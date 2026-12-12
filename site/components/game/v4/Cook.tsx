@@ -1,221 +1,198 @@
 "use client";
 
 /**
- * **クッキングのミニゲーム（V-C03）。** 入力はレシピ・習熟度・K の値・保存の口、出力は合図ごとの判定と、終わった1回（星）。
+ * **クッキング（V-C03）の試作。島に並べたコンロ（K-70）で、1台に1品ずつ並行に作る。**
+ * 入力は選んだレシピ・習熟度・K の値・保存の口、出力はできあがった1品（星）。
  *
- * かまどの上に合図（フライ返しの輪）が出て、外の輪が縮んで内の輪に重なった瞬間に「火加減」を押す。
- * 判定は `cook.ts` が持つ。ここは時計を回して絵を動かし、押した時刻を渡すだけ。
- * 毎フレームの動き（輪・時計）は React の外で DOM に書く（`docs/island-design.md` 3章「動きは React の外で」）。
+ * コンロごとに1回（`CookRun`）を持ち、保存の口にコンロの番号（`slot`）ごとに置く。時計は壁の時計で進み、
+ * 合図が出たらコンロが光る。出ているうちに1回押せば押せた（V-C03-3）。判定と星は `cook.ts` が持つ。
+ * 画面が見えなくなったら（ほかの画面・閉じた）出ていた合図は逃した扱い、戻ったら次の合図の手前から（V-C03-11）。
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { cookLeave, cookTap, cookTick, newCook, windows, type CookMark, type CookRecipe, type CookRun } from "./cook";
-import { starCap, type CookK } from "./k";
-import { begin, loadRun, newSeed, saveRun, type Store } from "./run";
-import { Stars, V4Icon, useGameClock } from "./ui";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { cookBack, cookLeave, cookTap, cookTick, liveSignal, newCook, type CookRecipe, type CookRun } from "./cook";
+import type { CookK } from "./k";
+import { begin, clearRun, loadRun, newSeed, saveRun, type Store } from "./run";
+import Stoves, { paintStove, type StoveFace, type StoveServed } from "./Stoves";
 
-const GRADE_WORD: Record<CookMark["g"], string> = { perfect: "ちょうど！", ok: "まにあった", miss: "のがした" };
+/** コンロの番号の上限（K-70 の最後の段） */
+const SLOTS_MAX = 6;
+
+const memoOf = (r: CookRecipe) =>
+  r.fail ? `${r.fail.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3日")}の配信でも、${r.fail.line}` : undefined;
+const dishOf = (r: CookRecipe) => ({ id: r.id, name: r.name, art: r.art });
+const marksOf = (r: CookRun) => r.marks.map((m) => m?.g ?? null);
+/** 鍵を1つ外した写し */
+function without<T>(x: Record<string, T>, key: string): Record<string, T> {
+  const out = { ...x };
+  delete out[key];
+  return out;
+}
+/** 島にいるあいだの調理の時計（壁の時計で進める） */
+const tOf = (r: CookRun, wall: number) => r.elapsed + Math.max(0, wall - r.seenAt);
 
 export default function Cook({
   store,
   recipe,
   lv,
   k,
-  onStep,
   onDone,
 }: {
   store: Store;
   recipe: CookRecipe;
   lv: number;
   k: CookK;
-  onStep?: (i: number, mark: CookMark, run: CookRun) => void;
   onDone?: (run: CookRun) => void;
 }) {
-  const [run, setRun] = useState<CookRun | null>(null);
-  const [pop, setPop] = useState<{ g: CookMark["g"]; n: number } | null>(null);
-  const runRef = useRef<CookRun | null>(null);
-  const ringRef = useRef<SVGCircleElement>(null);
-  const sigRef = useRef<HTMLDivElement>(null);
-  const clockRef = useRef<SVGCircleElement>(null);
+  const [runs, setRuns] = useState<Record<string, CookRun>>({});
+  const [last, setLast] = useState<Record<string, StoveServed>>({});
+  const [pops, setPops] = useState<Record<string, { g: "hit" | "miss"; n: number }>>({});
+  const runsRef = useRef<Record<string, CookRun>>({});
+  const rootRef = useRef<HTMLUListElement>(null);
   const popN = useRef(0);
+  const done = useRef(onDone);
+  done.current = onDone;
 
-  /* 状態が変わったときだけ保存して描き直す */
-  const commit = useCallback(
-    (next: CookRun, prev: CookRun | null) => {
-      runRef.current = next;
+  /* 1台の1回を置き換える。合図・判定・出来が変わったとき（と、離れた・戻ったとき）だけ保存して描き直す */
+  const put = useCallback(
+    (next: CookRun, prev: CookRun | undefined, force = false) => {
+      const slot = next.slot;
+      runsRef.current = { ...runsRef.current, [slot]: next };
+      const moved = force || !prev || next.shown !== prev.shown || next.marks !== prev.marks || next.result !== prev.result;
+      if (!moved) return;
       saveRun(store, next);
-      setRun(next);
+      setRuns(runsRef.current);
       if (prev) {
         next.marks.forEach((m, i) => {
-          if (m && !prev.marks[i]) {
-            onStep?.(i, m, next);
-            if (m.by !== "leave") setPop({ g: m.g, n: ++popN.current });
+          if (m && !prev.marks[i] && m.by !== "leave") {
+            const n = ++popN.current;
+            setPops((x) => ({ ...x, [slot]: { g: m.g, n } }));
           }
         });
       }
-      if (next.result && !prev?.result) onDone?.(next);
+      if (next.result && !prev?.result) done.current?.(next);
     },
-    [store, onStep, onDone],
+    [store],
   );
 
-  /* 開いたとき: 終わっていない1回が在れば、続きから（出ていた合図は逃した扱い。V-X08-4） */
+  /* 開いたとき: 作りかけの1品は、離れていたあいだを足して続きから（次の合図の手前で止まって待っていた） */
   useEffect(() => {
-    const prev = loadRun<CookRun>(store, "cook");
-    if (!prev) return;
-    if (prev.doneAt === null) commit(cookLeave(prev, Date.now()), prev);
-    else {
-      runRef.current = prev;
-      setRun(prev);
+    const now = Date.now();
+    const got: Record<string, CookRun> = {};
+    for (let n = 1; n <= SLOTS_MAX; n++) {
+      const r = loadRun<CookRun>(store, "cook", String(n));
+      if (r) got[r.slot] = r.result ? r : cookBack(r, now);
     }
-  }, [store, commit]);
+    runsRef.current = got;
+    for (const r of Object.values(got)) saveRun(store, r);
+    setRuns(got);
+  }, [store]);
 
-  const running = !!run && !run.result;
-
-  const draw = (r: CookRun, t: number) => {
-    const w = windows(r.k, r.lv);
-    const i = r.at.findIndex((at, j) => !r.marks[j] && at - r.k.leadMs <= t && t <= at + w.ok);
-    const ring = ringRef.current;
-    const sig = sigRef.current;
-    if (ring && sig) {
-      if (i < 0) sig.style.opacity = "0";
-      else {
-        const at = r.at[i];
-        const before = (at - t) / r.k.leadMs;
-        const rad = t <= at ? 30 * (1 + 1.5 * before) : 30 * (1 - (0.35 * (t - at)) / w.ok);
-        ring.setAttribute("r", rad.toFixed(2));
-        sig.style.opacity = t <= at ? "1" : String(Math.max(0, 1 - (t - at) / w.ok));
+  /* 毎フレーム: 時計を進めて合図を出し、絵を動かす。見えなくなったら離れた、見えたら戻った */
+  useEffect(() => {
+    let id = 0;
+    let live = document.visibilityState !== "hidden";
+    const frame = () => {
+      const now = Date.now();
+      for (const r of Object.values(runsRef.current)) {
+        if (r.result) {
+          paintStove(rootRef.current, Number(r.slot), r.result.failed ? r.elapsed / r.durMs : 1, -1);
+          continue;
+        }
+        const next = cookTick(r, tOf(r, now), now);
+        put(next, r);
+        const i = liveSignal(next);
+        paintStove(rootRef.current, Number(next.slot), next.elapsed / next.durMs, i < 0 ? -1 : 1 - (next.elapsed - next.at[i]) / next.grace);
       }
-    }
-    const c = clockRef.current;
-    if (c) c.style.strokeDashoffset = String((1 - Math.min(1, t / r.durMs)) * 100);
-  };
+      id = requestAnimationFrame(frame);
+    };
+    const away = () => {
+      if (!live) return;
+      live = false;
+      cancelAnimationFrame(id);
+      const now = Date.now();
+      for (const r of Object.values(runsRef.current)) {
+        if (!r.result) put(cookLeave(cookTick(r, tOf(r, now), now), now), r, true);
+      }
+    };
+    const back = () => {
+      if (live || document.visibilityState === "hidden") return;
+      live = true;
+      const now = Date.now();
+      for (const r of Object.values(runsRef.current)) {
+        if (!r.result) put(cookBack(r, now), r, true);
+      }
+      id = requestAnimationFrame(frame);
+    };
+    const vis = () => (document.visibilityState === "hidden" ? away() : back());
+    document.addEventListener("visibilitychange", vis);
+    window.addEventListener("pagehide", away);
+    window.addEventListener("pageshow", back);
+    if (live) id = requestAnimationFrame(frame);
+    return () => {
+      /* ほかのミニゲームへ移った・面を閉じた: 離れたのと同じに扱う */
+      away();
+      document.removeEventListener("visibilitychange", vis);
+      window.removeEventListener("pagehide", away);
+      window.removeEventListener("pageshow", back);
+    };
+  }, [put]);
 
-  const clock = useGameClock({
-    running,
-    base: run?.elapsed ?? 0,
-    onFrame: (t) => {
-      const r = runRef.current;
-      if (!r || r.result) return;
-      const next = cookTick(r, t, Date.now());
-      if (next.shown !== r.shown || next.marks !== r.marks || next.result) commit(next, r);
-      else runRef.current = next;
-      draw(next, t);
-    },
-    onHide: (t) => {
-      const r = runRef.current;
-      if (!r || r.result) return;
-      commit(cookLeave(cookTick(r, t, Date.now()), Date.now()), r);
-    },
-  });
-
-  const start = () => {
-    const { run: r } = begin(store, "cook", () => newCook(newSeed(), recipe, lv, k, Date.now()));
-    setPop(null);
-    runRef.current = r;
-    setRun(r);
-  };
-
-  const tap = (e: React.PointerEvent) => {
-    e.preventDefault();
-    const r = runRef.current;
-    if (!r || r.result) return;
-    commit(cookTap(r, clock.current(), Date.now()), r);
-  };
-
-  /* 合図の判定の字は少しで消す */
+  /* 判定の字は少しで消す */
   useEffect(() => {
-    if (!pop) return;
-    const id = window.setTimeout(() => setPop(null), 650);
+    if (!Object.keys(pops).length) return;
+    const id = window.setTimeout(() => setPops({}), 700);
     return () => window.clearTimeout(id);
-  }, [pop]);
+  }, [pops]);
 
-  const shown = run?.recipe ?? recipe;
-  const phase = !run ? "ready" : run.result ? "done" : "cook";
+  const start = (no: number) => {
+    const slot = String(no);
+    const { run } = begin(store, "cook", () => newCook(newSeed(), recipe, lv, k, Date.now(), slot), undefined, slot);
+    setLast((x) => without(x, slot));
+    put(run, undefined);
+  };
+
+  const tap = (no: number) => {
+    const r = runsRef.current[String(no)];
+    if (!r || r.result) return;
+    const now = Date.now();
+    put(cookTap(r, tOf(r, now), now), r);
+  };
+
+  const collect = (no: number) => {
+    const slot = String(no);
+    const r = runsRef.current[slot];
+    if (!r?.result) return;
+    clearRun(store, "cook", slot);
+    const res = r.result;
+    runsRef.current = without(runsRef.current, slot);
+    setRuns(runsRef.current);
+    setLast((x) => ({ ...x, [slot]: { dish: dishOf(r.recipe), star: res.failed ? null : res.star, memo: res.failed ? memoOf(r.recipe) : undefined } }));
+  };
+
+  const count = Math.max(k.stoves, ...Object.keys(runs).map(Number));
+  const faces = useMemo<StoveFace[]>(() => {
+    const out: StoveFace[] = [];
+    for (let no = 1; no <= count; no++) {
+      const r = runs[String(no)];
+      if (!r) out.push({ no, kind: "empty", last: last[String(no)] ?? null });
+      else if (r.result?.failed) out.push({ no, kind: "burnt", dish: dishOf(r.recipe), marks: marksOf(r), memo: memoOf(r.recipe) });
+      else if (r.result) out.push({ no, kind: "ready", dish: dishOf(r.recipe), marks: marksOf(r) });
+      else out.push({ no, kind: "cook", dish: dishOf(r.recipe), marks: marksOf(r), live: liveSignal(r) >= 0, pop: pops[String(no)] ?? null });
+    }
+    if (count < SLOTS_MAX) out.push({ no: count + 1, kind: "locked" });
+    return out;
+  }, [runs, last, pops, count]);
 
   return (
-    <div className={`gv4-game gv4-cook is-${phase}`}>
+    <div className="gv4-game gv4-stoves">
       <header className="gv4-ghead">
-        <img src={shown.art} alt="" width={44} height={44} />
+        <img src={recipe.art} alt="" width={44} height={44} />
         <div className="gv4-ghead-main">
-          <b>{shown.name}</b>
-          <Stars n={starCap(run?.lv ?? lv)} size={14} label={`星${starCap(run?.lv ?? lv)}まで`} />
+          <b>{recipe.name}</b>
         </div>
-        {phase === "cook" && run && (
-          <svg className="gv4-clock" viewBox="0 0 40 40" aria-hidden>
-            <circle cx="20" cy="20" r="15.9" pathLength={100} className="gv4-clock-bg" />
-            <circle ref={clockRef} cx="20" cy="20" r="15.9" pathLength={100} className="gv4-clock-fg" />
-          </svg>
-        )}
       </header>
-
-      <div className="gv4-cook-scene" onPointerDown={phase === "cook" ? tap : undefined}>
-        <img className="gv4-stove" src={shown.stove} alt="" draggable={false} />
-        {phase === "cook" && (
-          <div className="gv4-sig" ref={sigRef} aria-hidden>
-            <svg viewBox="-80 -80 160 160">
-              <circle r="30" className="gv4-sig-target" />
-              <circle ref={ringRef} r="75" className="gv4-sig-ring" />
-            </svg>
-            <span className="gv4-sig-mark">
-              <V4Icon name="spatula" size={34} />
-            </span>
-          </div>
-        )}
-        {pop && (
-          <span key={pop.n} className={`gv4-pop is-${pop.g}`} role="status">
-            {GRADE_WORD[pop.g]}
-          </span>
-        )}
-        {phase === "done" && run?.result && (
-          <div className={`gv4-result ${run.result.failed ? "is-fail" : ""}`}>
-            <img src={run.recipe.art} alt="" width={132} height={132} />
-            {run.result.failed ? (
-              <>
-                <b>こげてしまった…</b>
-                {run.recipe.fail && (
-                  <p className="gv4-memo">
-                    {run.recipe.fail.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3日")}の配信でも、{run.recipe.fail.line}
-                  </p>
-                )}
-              </>
-            ) : (
-              <>
-                <b>{run.recipe.name}ができた！</b>
-                <Stars n={run.result.star ?? 0} size={26} />
-              </>
-            )}
-          </div>
-        )}
-      </div>
-
-      {run && (
-        <ol className="gv4-dots" aria-label="合図">
-          {run.marks.map((m, i) => (
-            <li key={i} className={m ? `is-${m.g}` : i < run.shown ? "is-now" : undefined}>
-              <span className="gv4-sr">{m ? GRADE_WORD[m.g] : "まだ"}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-
-      <div className="gv4-foot">
-        {phase === "ready" && (
-          <button type="button" className="gv4-go is-gold" onClick={start}>
-            <V4Icon name="pot" /> 火にかける
-          </button>
-        )}
-        {phase === "cook" && (
-          <button type="button" className="gv4-big" onPointerDown={tap}>
-            <V4Icon name="flame" size={30} />
-            <span>火加減</span>
-          </button>
-        )}
-        {phase === "done" && (
-          <button type="button" className="gv4-go" onClick={start}>
-            もう一度つくる
-          </button>
-        )}
-      </div>
+      <Stoves faces={faces} rootRef={rootRef} canStart onStart={start} onTap={tap} onCollect={collect} />
     </div>
   );
 }

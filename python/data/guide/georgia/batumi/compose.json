@@ -1,7 +1,7 @@
 {
  "_meta": {
   "何か": "バトゥミのガイドブックの面（/travel/georgia/batumi）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
-  "行った": "行った箱（カード・話・一言）はまだ無い（行った担当が足す）",
+  "行った": "行った箱は、黒海ぞいの大通り・ヨーロッパ広場・音楽噴水・ヒンカリ。厚い話は記事（sunset・night）へ繋ぐ",
   "どんな街": "問いは日本語の頁がバトゥミを語る3つ（材料の about.why_src）。前の街の問いを写していない",
   "題": "「バトゥミ観光ガイド」が頭（docs/island-misses.md #332・#333）"
  },
@@ -28,7 +28,66 @@
  },
  "cards": {},
  "say": {},
- "items": {},
+ "items": {
+  "todo/boulevard": {
+   "story": {
+    "text": "海沿いの石浜で、晴れそうな日は毎日、夕日を見ていました。海に沈む夕日を見られる場所は、珍しいと思います。",
+    "facts": [
+     "hJHBl9gsvfw@4080#fact",
+     "DsQR_ARegqc@1800#place"
+    ]
+   },
+   "article": "sunset"
+  },
+  "see/boulevard": {
+   "story": {
+    "text": "海沿いの石浜で、晴れそうな日は毎日、夕日を見ていました。海に沈む夕日を見られる場所は、珍しいと思います。",
+    "facts": [
+     "hJHBl9gsvfw@4080#fact",
+     "DsQR_ARegqc@1800#place"
+    ]
+   },
+   "article": "sunset"
+  },
+  "see/europe": {
+   "story": {
+    "text": "建物はチェコ・ドイツ・フランスを混ぜたようで、夜に見に行くと、ジョージアで一番好きな場所だと思いました。",
+    "facts": [
+     "SEG85OZzU0I@1750#place",
+     "B-HpGmWTtgA@2520#place"
+    ]
+   },
+   "article": "night"
+  },
+  "todo/fountain": {
+   "story": {
+    "text": "夜は、噴水が音楽に合わせて踊ります。最初はジャズのような心地いい音楽で、そのあと噴水が激しくなって、水しぶきが飛んできました。",
+    "facts": [
+     "B-HpGmWTtgA@2790#fact",
+     "B-HpGmWTtgA@3060#fact"
+    ]
+   },
+   "article": "night"
+  },
+  "see/fountain": {
+   "story": {
+    "text": "夜は、噴水が音楽に合わせて踊ります。最初はジャズのような心地いい音楽で、そのあと噴水が激しくなって、水しぶきが飛んできました。",
+    "facts": [
+     "B-HpGmWTtgA@2790#fact",
+     "B-HpGmWTtgA@3060#fact"
+    ]
+   },
+   "article": "night"
+  },
+  "eat/khinkali": {
+   "story": {
+    "text": "豚が好きではないので、チキンのヒンカリを食べました。好みの味ではありませんでしたが、小籠包に近い料理でした。",
+    "facts": [
+     "lbrLNb6ERmY@3750#food"
+    ]
+   }
+  }
+ },
  "about": {
   "vegas": {
    "q": "なぜ「黒海のラスベガス」？",

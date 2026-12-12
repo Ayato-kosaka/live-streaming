@@ -275,7 +275,22 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      "url": "https://jp.trip.com/moments/detail/batumi-20813-143629873/",
      "seen": "2026-12-11"
     }
-   ]
+   ],
+   "went": {
+    "date": "2025-10-17",
+    "scene": {
+     "v": "hJHBl9gsvfw",
+     "t": 4080,
+     "date": "2025-10-17"
+    },
+    "story": [
+     "海沿いの石浜で、晴れそうな日は毎日、夕日を見ていました。海に沈む夕日を見られる場所は、珍しいと思います。"
+    ],
+    "more": {
+     "href": "/travel/georgia/batumi/sunset",
+     "title": "バトゥミの黒海の夕日を見に通った【2025年10月】"
+    }
+   }
   },
   {
    "id": "alinino",
@@ -324,7 +339,22 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      "url": "https://en.wikivoyage.org/wiki/Batumi",
      "seen": "2026-12-11"
     }
-   ]
+   ],
+   "went": {
+    "date": "2025-09-28",
+    "scene": {
+     "v": "B-HpGmWTtgA",
+     "t": 2790,
+     "date": "2025-11-11"
+    },
+    "story": [
+     "夜は、噴水が音楽に合わせて踊ります。最初はジャズのような心地いい音楽で、そのあと噴水が激しくなって、水しぶきが飛んできました。"
+    ],
+    "more": {
+     "href": "/travel/georgia/batumi/night",
+     "title": "ヨーロッパ広場の噴水と、観覧車の夜【2025年11月】"
+    }
+   }
   },
   {
    "id": "cablecar",
@@ -538,6 +568,21 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-11"
      }
     ],
+    "went": {
+     "date": "2025-09-23",
+     "scene": {
+      "v": "B-HpGmWTtgA",
+      "t": 2520,
+      "date": "2025-11-11"
+     },
+     "story": [
+      "建物はチェコ・ドイツ・フランスを混ぜたようで、夜に見に行くと、ジョージアで一番好きな場所だと思いました。"
+     ],
+     "more": {
+      "href": "/travel/georgia/batumi/night",
+      "title": "ヨーロッパ広場の噴水と、観覧車の夜【2025年11月】"
+     }
+    },
     "geo": {
      "lat": 41.650992,
      "lon": 41.636074
@@ -647,6 +692,21 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-11"
      }
     ],
+    "went": {
+     "date": "2025-10-17",
+     "scene": {
+      "v": "hJHBl9gsvfw",
+      "t": 4080,
+      "date": "2025-10-17"
+     },
+     "story": [
+      "海沿いの石浜で、晴れそうな日は毎日、夕日を見ていました。海に沈む夕日を見られる場所は、珍しいと思います。"
+     ],
+     "more": {
+      "href": "/travel/georgia/batumi/sunset",
+      "title": "バトゥミの黒海の夕日を見に通った【2025年10月】"
+     }
+    },
     "geo": {
      "lat": 41.653612,
      "lon": 41.634536
@@ -802,6 +862,21 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-11"
      }
     ],
+    "went": {
+     "date": "2025-09-28",
+     "scene": {
+      "v": "B-HpGmWTtgA",
+      "t": 2790,
+      "date": "2025-11-11"
+     },
+     "story": [
+      "夜は、噴水が音楽に合わせて踊ります。最初はジャズのような心地いい音楽で、そのあと噴水が激しくなって、水しぶきが飛んできました。"
+     ],
+     "more": {
+      "href": "/travel/georgia/batumi/night",
+      "title": "ヨーロッパ広場の噴水と、観覧車の夜【2025年11月】"
+     }
+    },
     "geo": {
      "lat": 41.641342,
      "lon": 41.613206
@@ -1784,7 +1859,18 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
       "seen": "2026-12-11"
      }
-    ]
+    ],
+    "went": {
+     "date": "2025-10-09",
+     "scene": {
+      "v": "lbrLNb6ERmY",
+      "t": 3750,
+      "date": "2025-10-09"
+     },
+     "story": [
+      "豚が好きではないので、チキンのヒンカリを食べました。好みの味ではありませんでしたが、小籠包に近い料理でした。"
+     ]
+    }
    },
    {
     "id": "adjaruli",
@@ -3583,7 +3669,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
    {
     "icon": "passport",
     "label": "パスポート",
-    "why": "日本の人は、1年以内の滞在なら査証が要らない。",
+    "why": "日本の人は、1年までの滞在なら査証が要らない。",
     "src": [
      {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
@@ -3745,7 +3831,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-12-11",
- "updated": "2026-12-11",
- "hash": "96ec1384fe5e71b0"
+ "updated": "2026-12-12",
+ "hash": "7700142f8471774c"
 }
 /* END GUIDE */;

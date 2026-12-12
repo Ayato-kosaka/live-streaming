@@ -9,7 +9,9 @@
 
 トビリシは人口130万人超の首都（Wikipedia）。数の下限は首都の表のまま（やりたいこと8・見たいもの22・食べたいもの23・買いたいもの9・店9）。
 日帰りの遠出（ムツヘタ・シグナギ・ジョージアの年代記）は `cities.json` の tbilisi の `trips` と枠で持つ。
-この台本は「行った」の箱を書かない（行った担当の仕事。#1536）。行った箱を足すときは `city.pre_trip` を外す。
+トビリシは「行った」街（2025-07〜2026-09に滞在）。骨組み（外の出どころの事実）のほかに、行った箱を配信の facts
+（streams/2025-07〜2026-09）から肉付けしている（下の「行った」。`.claude/skills/city-guide/briefs/articles.md`）。
+facts から品は作らず、骨組みの品のうち配信で行った所・食べたものにだけ結んだ。厚い所は記事。
 店に結ぶ品は、wander-lush「The 50 Best Georgian Restaurants in Tbilisi」（2026年12月2日更新）が店ごとに挙げた品だけ。
 """
 
@@ -130,111 +132,111 @@ STORES = {
 
 # ------------------------------------------------------------------ 見たいもの
 see = [
-    {"key": "narikala", "town": "old", "name": "ナリカラ要塞", "local": loc("ნარიყალა", "Narikala", "o_narikala"),
+    {"key": "narikala", "town": "tbilisi", "name": "ナリカラ要塞", "local": loc("ნარიყალა", "Narikala", "o_narikala"),
      "rank": 1, "what": t("旧市街とクラ川を見下ろす丘の上の要塞。4世紀に砦が築かれ、いまの城壁の多くは16〜17世紀のもの。下の庭に、1996〜97年に建て直した聖ニコライ教会がある。", "nar"),
      "went": False, **at("narikala"),
      "info": [{"label": "行き方", "text": "リケ公園から、2012年に開いたロープウェイで上れる。1台に8人まで乗れる", "src": s("tbl")},
               {"label": "景色", "text": "城壁の上から、街を360度見わたせる", "src": s("euro")}],
      "maps": maps("Narikala Fortress"), "links": {"todo": ["cable", "oldtown"]},
      "photo": photo("narikala", "丘の上に残るナリカラ要塞の城壁と旧市街")},
-    {"key": "baths", "town": "old", "name": "硫黄温泉（アバノトゥバニ）", "local": loc("აბანოთუბანი", "Abanotubani", "o_baths"),
+    {"key": "baths", "town": "tbilisi", "name": "硫黄温泉（アバノトゥバニ）", "local": loc("აბანოთუბანი", "Abanotubani", "o_baths"),
      "rank": 1, "what": t("「トビリシ」の名は「暖かい場所」の意味で、硫黄の温泉が多いことに由来する。温泉街アバノトゥバニは、ナリカラ要塞のふもとに在る。", "tbl", "aba"),
      "went": False, **at("baths"),
      "info": [{"label": "いわれ", "text": "王のハヤブサが落ちた所に温泉がわき、そこに新しい都を築いた、という伝説がある", "src": s("aba")},
               {"label": "ひとこと", "text": "詩人プーシキンも、この湯を気に入っていた", "src": s("euro")}],
      "maps": maps("Chreli Abano"), "links": {"todo": ["baths"]},
      "photo": photo("baths", "硫黄温泉の丸い屋根が並ぶアバノトゥバニ")},
-    {"key": "peace", "town": "old", "name": "平和橋", "local": loc("მშვიდობის ხიდი", "Mshvidobis khidi", "o_peace"),
+    {"key": "peace", "town": "tbilisi", "name": "平和橋", "local": loc("მშვიდობის ხიდი", "Mshvidobis khidi", "o_peace"),
      "rank": 1, "what": t("リケ公園と旧市街を結ぶ、弓なりの歩行者の橋。鉄とガラスでできていて、たくさんの LED で光る。長さ150mで、2010年5月6日に開いた。", "pbr"),
      "went": False, **at("peace"),
      "info": [{"label": "景色", "text": "橋の上から、メテヒ教会・ヴァフタング・ゴルガサリ王の像・ナリカラ要塞が見える", "src": s("pbr")}],
      "maps": maps("Bridge of Peace"), "links": {"todo": ["oldtown"]},
      "photo": photo("peace", "クラ川にかかる平和橋とリケ公園")},
-    {"key": "sioni", "town": "old", "name": "シオニ大聖堂", "local": loc("სიონის ღვთისმშობლის მიძინების ტაძარი", "Sionis ghvtismshoblis mizhinebis tadzari", "o_sioni"),
+    {"key": "sioni", "town": "tbilisi", "name": "シオニ大聖堂", "local": loc("სიონის ღვთისმშობლის მიძინების ტაძარი", "Sionis ghvtismshoblis mizhinebis tadzari", "o_sioni"),
      "rank": 2, "what": t("旧市街のシオニ通りに建つ大聖堂。6〜7世紀に建ち、何度も壊されては建て直された。いまの形は13世紀のものがもとで、17〜19世紀に手が入った。2004年に至聖三者大聖堂ができるまで、ジョージア正教会の総本山だった。", "sio"),
      "went": False, **at("sioni"),
      "info": [{"label": "見もの", "text": "ジョージアにキリスト教をもたらした聖ニノの十字架が安置されている", "src": s("euro")}],
      "maps": maps("Sioni Cathedral"), "links": {"todo": ["oldtown"]},
      "photo": photo("sioni", "旧市街に建つシオニ大聖堂")},
-    {"key": "anchiskhati", "town": "old", "name": "アンチスハティ教会", "local": loc("ანჩისხატი", "Anchiskhati", "o_anchiskhati"),
+    {"key": "anchiskhati", "town": "tbilisi", "name": "アンチスハティ教会", "local": loc("ანჩისხატი", "Anchiskhati", "o_anchiskhati"),
      "rank": 3, "what": t("トビリシに残る教会でいちばん古い。6世紀の建物で、1675年に、クラルジェティのアンチャ修道院から救世主のイコンが移されてから、この名になった。", "anc"),
      "went": False, **at("anchiskhati"), "info": [], "maps": maps("Anchiskhati Basilica"), "links": {"todo": ["oldtown"]},
      "photo": photo("anchiskhati", "れんがの鐘楼が立つアンチスハティ教会")},
-    {"key": "metekhi", "town": "old", "name": "メテヒ教会", "local": loc("მეტეხის ეკლესია", "Metekhis ekleisa", "o_metekhi"),
+    {"key": "metekhi", "town": "tbilisi", "name": "メテヒ教会", "local": loc("მეტეხის ეკლესია", "Metekhis ekleisa", "o_metekhi"),
      "rank": 2, "what": t("クラ川の左岸の崖の上に建つ教会。いまの建物は、1278〜1289年にデメトレ2世の時代に建てられた。旧市街から川ごしに見える。", "met"),
      "went": False, **at("metekhi"), "info": [], "maps": maps("Metekhi Church"), "links": {"todo": ["oldtown"]},
      "photo": photo("metekhi", "崖の上に建つメテヒ教会")},
-    {"key": "clock", "town": "old", "name": "ガブリアゼ人形劇場の時計塔", "local": loc("რეზო გაბრიაძის მარიონეტების თეატრი", "Rezo Gabriadzis marionetebis teatri", "o_clock"),
+    {"key": "clock", "town": "tbilisi", "name": "ガブリアゼ人形劇場の時計塔", "local": loc("რეზო გაბრიაძის მარიონეტების თეატრი", "Rezo Gabriadzis marionetebis teatri", "o_clock"),
      "rank": 3, "what": t("旧市街のシャヴテリ通りにある、レゾ・ガブリアゼ（1936〜2021）の人形劇場。脚本家・演出家・画家・彫刻家でもあった人で、劇場の横に立つ時計塔が目印。", "rez", "wvt"),
      "went": False, **at("clock"), "info": [], "maps": maps("Rezo Gabriadze Marionette Theatre"), "links": {"todo": ["oldtown"]},
      "photo": photo("clock", "人形劇場の傾いた時計塔")},
-    {"key": "kartlis", "town": "old", "name": "カルトリの母の像", "local": loc("ქართვლის დედა", "Kartlis Deda", "o_kartlis"),
+    {"key": "kartlis", "town": "tbilisi", "name": "カルトリの母の像", "local": loc("ქართვლის დედა", "Kartlis Deda", "o_kartlis"),
      "rank": 2, "what": t("ソロラキの丘の上に建つ、高さ20mのアルミの像。民族衣装の女の人が、左手にワインの鉢（仲間をむかえる）、右手に剣（敵をむかえる）を持つ。1958年、トビリシ1500年の年に建った。", "kde"),
      "went": False, **at("kartlis"), "info": [], "maps": maps("Kartlis Deda"), "links": {"todo": ["cable"]},
      "photo": photo("kartlis", "丘の上に立つカルトリの母の像")},
-    {"key": "botanical", "town": "old", "name": "国立植物園", "local": loc("ეროვნული ბოტანიკური ბაღი", "Erovnuli botanikuri bagi", "o_botanical"),
+    {"key": "botanical", "town": "tbilisi", "name": "国立植物園", "local": loc("ეროვნული ბოტანიკური ბაღი", "Erovnuli botanikuri bagi", "o_botanical"),
      "rank": 3, "what": t("ナリカラ要塞のふもとの谷に広がる、161haの植物園。4,500をこえる分類群の植物を集めている。正門はナリカラ要塞の麓にある。", "bot"),
      "went": False, **at("botanical"), "info": [], "maps": maps("National Botanical Garden of Georgia"), "links": {"todo": ["cable"]},
      "photo": photo("botanical", "谷あいに広がる国立植物園")},
-    {"key": "rike", "town": "old", "name": "リケ公園", "local": loc("რიყის პარკი", "Rikis park", "o_rike"),
+    {"key": "rike", "town": "tbilisi", "name": "リケ公園", "local": loc("რიყის პარკი", "Rikis park", "o_rike"),
      "rank": 3, "what": t("クラ川の左岸の公園。平和橋で旧市街とつながり、2012年からここのロープウェイ乗り場とナリカラ要塞のあいだを、ゴンドラが結んでいる。", "pbr", "tbl"),
      "went": False, **at("rike"), "info": [], "maps": maps("Rike Park"), "links": {"todo": ["cable"]},
      "photo": photo("rike", "リケ公園の遊歩道")},
-    {"key": "sameba", "town": "old", "name": "至聖三者大聖堂（サメバ）", "local": loc("წმინდა სამების საკათედრო ტაძარი", "Tsminda samebis sakatedro tadzari", "o_sameba"),
+    {"key": "sameba", "town": "tbilisi", "name": "至聖三者大聖堂（サメバ）", "local": loc("წმინდა სამების საკათედრო ტაძარი", "Tsminda samebis sakatedro tadzari", "o_sameba"),
      "rank": 2, "what": t("ジョージア正教会の中心の大聖堂。1995〜2004年に建ち、十字架の先までの高さは86.1m。東方正教会の大聖堂で世界で3番目に高い。", "sam"),
      "went": False, **at("sameba"), "info": [], "maps": maps("Holy Trinity Cathedral of Tbilisi"), "links": {"todo": ["oldtown"]},
      "photo": photo("sameba", "夕暮れの至聖三者大聖堂の中庭")},
-    {"key": "rustaveli", "town": "rustaveli", "name": "ルスタヴェリ通り", "local": loc("შოთა რუსთაველის გამზირი", "Shota Rustavelis gamziri", "o_rustaveli_ave"),
+    {"key": "rustaveli", "town": "tbilisi", "name": "ルスタヴェリ通り", "local": loc("შოთა რუსთაველის გამზირი", "Shota Rustavelis gamziri", "o_rustaveli_ave"),
      "rank": 1, "what": t("自由広場から約1.5km続く、トビリシのいちばんの大通り。国会議事堂・オペラ劇場・ルスタヴェリ劇場・国立博物館などが並ぶ。", "rus"),
      "went": False, **at("rustaveli_ave"), "info": [], "maps": maps("Shota Rustaveli Avenue"), "links": {"todo": ["rustaveli"]},
      "photo": photo("rustaveli_ave", "並木のつづくルスタヴェリ通り")},
-    {"key": "freedom", "town": "rustaveli", "name": "自由広場", "local": loc("თავისუფლების მოედანი", "Tavisuplebis moedani", "o_freedom"),
+    {"key": "freedom", "town": "tbilisi", "name": "自由広場", "local": loc("თავისუფლების მოედანი", "Tavisuplebis moedani", "o_freedom"),
      "rank": 2, "what": t("ルスタヴェリ通りの東の端の広場。ソ連の時代にはレーニン像が立ち、1991年8月に倒された。2006年11月23日に、竜を退治する聖ゲオルギオスの自由記念碑が建った。", "fre"),
      "went": False, **at("freedom"), "info": [], "maps": maps("Freedom Square"), "links": {"todo": ["rustaveli"]},
      "photo": photo("freedom", "自由広場の聖ゲオルギオスの記念碑")},
-    {"key": "museum", "town": "rustaveli", "name": "ジョージア国立博物館", "local": loc("საქართველოს ეროვნული მუზეუმი", "Sakartvelos erovnuli muzeumi", "o_museum"),
+    {"key": "museum", "town": "tbilisi", "name": "ジョージア国立博物館", "local": loc("საქართველოს ეროვნული მუზეუმი", "Sakartvelos erovnuli muzeumi", "o_museum"),
      "rank": 2, "what": t("トビリシの十数の博物館などをたばねる組織の名前で、ルスタヴェリ通りの本館が代表の見学先。同じ建物の4階に、ソ連の占領をあつかう展示がある。", "gnm", "wvt"),
      "went": False, **at("museum"), "info": [], "maps": maps("Georgian National Museum"), "links": {"todo": ["rustaveli"]},
      "photo": photo("museum", "ルスタヴェリ通りの国立博物館の建物")},
-    {"key": "drybridge", "town": "rustaveli", "name": "ドライブリッジの蚤の市", "local": loc("მშრალი ხიდი", "Mshrali khidi", "o_drybridge"),
+    {"key": "drybridge", "town": "tbilisi", "name": "ドライブリッジの蚤の市", "local": loc("მშრალი ხიდი", "Mshrali khidi", "o_drybridge"),
      "rank": 1, "what": t("クラ川ぞいの「乾いた橋」とそのまわりにひらく蚤の市。宝石・古道具・古い剣・楽器・電化製品が並び、値切るのがふつう。旅行者に人気で、値段は高めと書かれている。", "wvt"),
      "went": False, **at("drybridge"), "info": [], "maps": maps("Dry Bridge Market"), "links": {"todo": ["rustaveli"]},
      "photo": photo("drybridge", "古道具が並ぶドライブリッジの蚤の市")},
-    {"key": "kashveti", "town": "rustaveli", "name": "カシュヴェティ教会", "local": loc("ქაშვეთის წმინდა გიორგის სახელობის ტაძარი", "Kashvetis tsminda giorgis sakhelobis tadzari", "o_kashveti"),
+    {"key": "kashveti", "town": "tbilisi", "name": "カシュヴェティ教会", "local": loc("ქაშვეთის წმინდა გიორგის სახელობის ტაძარი", "Kashvetis tsminda giorgis sakhelobis tadzari", "o_kashveti"),
      "rank": 3, "what": t("ルスタヴェリ通り9番の教会。11世紀のサムタヴィシ教会を手本に、1904〜1910年に建てた。", "wvt"),
      "went": False, **at("kashveti"), "info": [], "maps": maps("Kashveti Church"), "links": {"todo": ["rustaveli"]},
      "photo": photo("kashveti", "ルスタヴェリ通りに建つカシュヴェティ教会")},
-    {"key": "opera", "town": "rustaveli", "name": "オペラ・バレエ劇場", "local": loc("თბილისის ოპერისა და ბალეტის თეატრი", "Tbilisis operisa da baletis teatri", "o_opera"),
+    {"key": "opera", "town": "tbilisi", "name": "オペラ・バレエ劇場", "local": loc("თბილისის ოპერისა და ბალეტის თეატრი", "Tbilisis operisa da baletis teatri", "o_opera"),
      "rank": 2, "what": t("1851年に始まった、ジョージアのおもなオペラ劇場。1896年から、ムーア風の建物をつかっている。", "opr"),
      "went": False, **at("opera"), "info": [], "maps": maps("Tbilisi Opera and Ballet Theatre"), "links": {"todo": ["rustaveli"]},
      "photo": photo("opera", "ムーア風のオペラ・バレエ劇場の外観")},
-    {"key": "mtatsminda", "town": "mtatsminda", "name": "ムタツミンダ公園", "local": loc("მთაწმინდის პარკი", "Mtatsmindis parki", "o_mtatsminda"),
+    {"key": "mtatsminda", "town": "tbilisi", "name": "ムタツミンダ公園", "local": loc("მთაწმინდის პარკი", "Mtatsmindis parki", "o_mtatsminda"),
      "rank": 1, "what": t("ムタツミンダ山の上の公園。標高770mの、トビリシでいちばん高い所にあり、観覧車・ジェットコースター・回転ブランコなどがある。町から、1905年に作られたケーブルカーで上れる。", "mtp"),
      "went": False, **at("mtatsminda"),
      "info": [{"label": "行き方", "text": "ケーブルカーは、チョンカゼ通りと公園を結ぶ。上り下りの高さは約300m", "src": s("tbl", "mtp")}],
      "maps": maps("Mtatsminda Park"), "links": {"todo": ["mtatsminda"]},
      "photo": photo("mtatsminda", "ムタツミンダ公園から見下ろす街")},
-    {"key": "pantheon", "town": "mtatsminda", "name": "ムタツミンダ霊園", "local": loc("მთაწმინდის პანთეონი", "Mtatsmindis panteoni", "o_pantheon"),
+    {"key": "pantheon", "town": "tbilisi", "name": "ムタツミンダ霊園", "local": loc("მთაწმინდის პანთეონი", "Mtatsmindis panteoni", "o_pantheon"),
      "rank": 3, "what": t("ムタツミンダ山の斜面の、マモダヴィティ教会のまわりにある墓地。作家・芸術家・学者・国民的な英雄が眠り、1929年に正式にできた。", "pan"),
      "went": False, **at("pantheon"), "info": [], "maps": maps("Mtatsminda Pantheon"), "links": {"todo": ["mtatsminda"]},
      "photo": photo("pantheon", "斜面に建つマモダヴィティ教会")},
-    {"key": "tvtower", "town": "mtatsminda", "name": "トビリシ・テレビ塔", "local": loc("თბილისის ტელეანძა", "Tbilisis teleandza", "o_tvtower"),
+    {"key": "tvtower", "town": "tbilisi", "name": "トビリシ・テレビ塔", "local": loc("თბილისის ტელეანძა", "Tbilisis teleandza", "o_tvtower"),
      "rank": 3, "what": t("1972年に建った、高さ274.5mの電波塔。標高719.2mの山の上に立つ。", "tvt"),
      "went": False, **at("tvtower"), "info": [], "maps": maps("Tbilisi TV Broadcasting Tower"), "links": {"todo": ["mtatsminda"]},
      "photo": photo("tvtower", "山の上に立つトビリシ・テレビ塔")},
-    {"key": "dezerter", "town": "chugureti", "name": "デゼルテリ市場", "local": loc("დეზერტირების ბაზრობა", "Dezertirebis bazroba", "o_dezerter"),
+    {"key": "dezerter", "town": "tbilisi", "name": "デゼルテリ市場", "local": loc("დეზერტირების ბაზრობა", "Dezertirebis bazroba", "o_dezerter"),
      "rank": 2, "what": t("駅前広場とディナモ・アリーナのあいだにある、トビリシのおもな野菜・果物の市場。チーズとチュルチヘラも並ぶ。旅行者にも地元の人にも知られている。", "wvt"),
      "went": False, **at("dezerter"), "info": [], "maps": maps("Dezerter Bazaar"), "links": {"todo": ["food"]},
      "photo": photo("dezerter", "市場で売られるトクラピの束")},
-    {"key": "fabrika", "town": "chugureti", "name": "ファブリカ", "local": loc("Fabrika", "Fabrika", "o_fabrika"),
+    {"key": "fabrika", "town": "tbilisi", "name": "ファブリカ", "local": loc("Fabrika", "Fabrika", "o_fabrika"),
      "rank": 3, "what": t("エグナテ・ニノシヴィリ通り8番の、バーとカフェが集まる大きな中庭。夜は地元の人と旅行者でにぎわうと書かれている。", "wvt"),
      "went": False, **at("fabrika"), "info": [], "maps": maps("Fabrika Tbilisi"),
      "photo": photo("fabrika", "カフェが並ぶファブリカの中庭")},
-    {"key": "turtle", "town": "turtle", "name": "タートルレイク", "local": loc("კუს ტბა", "Kus tba", "o_turtle"),
+    {"key": "turtle", "town": "tbilisi", "name": "タートルレイク", "local": loc("კუს ტბა", "Kus tba", "o_turtle"),
      "rank": 3, "what": t("トビリシの丘の上の湖。週末の行楽地で、足こぎボートや水遊びができる。湖のまわりに軽食の店やレストランがあり、湖と街、遠くの山が見える。", "wvt"),
      "went": False, **at("turtle"), "info": [], "maps": maps("Turtle Lake"),
      "photo": photo("turtle", "丘の上のタートルレイク")},
-    {"key": "vake", "town": "turtle", "name": "ヴァケ公園", "local": loc("ვაკის პარკი", "Vakis parki", "o_vake"),
+    {"key": "vake", "town": "tbilisi", "name": "ヴァケ公園", "local": loc("ვაკის პარკი", "Vakis parki", "o_vake"),
      "rank": 3, "what": t("ヴァケ地区の公園で、1946年に開いた。広い階段と、噴水が段になって続くカスケードが公園の真ん中を通り、丘の上に第二次世界大戦の記念碑がある。", "vak"),
      "went": False, **at("vake"), "info": [], "maps": maps("Vake Park"),
      "photo": photo("vake", "ヴァケ公園の木立と広場")},
@@ -583,12 +585,100 @@ unknown = [
     {"what": "ジョージアの年代記への行き方", "why": "Wikivoyage は景色と作りだけを書き、行き方が無い。トビリシ湖のそばの丘とだけ書いた"},
 ]
 
+# ---------------------------------------------------------------- 行った（配信の facts から肉付け。品は骨組みのまま）
+import json as _json
+
+
+def _days() -> dict:
+    """動画の id → 配信の日（MM-DD）。facts.json の date_local（見張りの ref と同じ物差し）"""
+    out = {}
+    for p in sorted((ROOT / "streams").glob("*/*/*.facts.json")):
+        d = _json.loads(p.read_text(encoding="utf-8"))
+        out[d["video_id"]] = d["date_local"][5:]
+    return out
+
+
+_DAY = _days()
+
+
+def fx(fid: str) -> dict:
+    """facts の行の結び（`<動画>@<秒>#<種類>`）を、材料の形（ref・url つき）にする"""
+    v, rest = fid.split("@")
+    t, kind = rest.split("#")
+    t = int(t)
+    if v not in _DAY:
+        raise BookError(f"facts の行「{fid}」の配信が streams に無い")
+    return {"id": fid, "ref": f"{_DAY[v]} {t // 3600}:{t % 3600 // 60:02d}:{t % 60:02d}", "video": v, "t": t, "kind": kind,
+            "url": f"https://www.youtube.com/watch?v={v}&t={t}s"}
+
+
+def went(xs: list, key: str, ids: list, scene: str) -> None:
+    """品（鍵）に行った行と場面を付ける。場面は結んだ行のどれか（一言に選ぶ品は、一言の行）"""
+    x = next((x for x in xs if x["key"] == key), None)
+    if x is None or scene not in ids:
+        raise BookError(f"行った: 品「{key}」が無いか、場面「{scene}」が結んだ行に無い")
+    x["went"] = {"facts": [fx(i) for i in ids]}
+    sc = fx(scene)
+    x["scene"] = {"id": sc["id"], "video": sc["video"], "t": sc["t"], "url": sc["url"]}
+
+
+ROPE = "B-q2T09qPig"    # 06-16 ロープウェイで上まで行き、マザー・オブ・ジョージアを見た回
+GARDEN = "tAzhhh0cZMg"  # 06-05 国立植物園と日本庭園を回った回
+PEACE = "anL82TSPG4c"   # 06-28 平和橋・旧市街・メテヒ教会を歩いた回
+HILL = "q30MlzefQ8c"    # 09-06 山頂の遊園地まで急坂を歩いて登った回
+CHURCH = "P42mKwqpTLM"  # 09-08 チュルチヘラを初めて買った回
+HACHA = "F7iiCj2EXXg"   # 08-29 焼きたてのハチャプリを食べた回
+
+went(see, "botanical", [f"{GARDEN}@4360#price", f"{GARDEN}@4770#place", f"{GARDEN}@5140#fact", f"{GARDEN}@7650#place",
+                        f"{GARDEN}@7810#quote", f"{GARDEN}@8150#place", f"{ROPE}@4840#fact"], f"{GARDEN}@7810#quote")
+went(see, "kartlis", [f"{ROPE}@3700#place", f"{ROPE}@5530#place", f"{ROPE}@5620#fact"], f"{ROPE}@5530#place")
+went(see, "metekhi", [f"{PEACE}@13000#place", f"{PEACE}@13300#place", f"{PEACE}@13420#move", f"{PEACE}@13780#place"],
+     f"{PEACE}@13300#place")
+went(see, "peace", [f"{PEACE}@9430#place", f"{PEACE}@9520#quote", f"{PEACE}@10320#fact"], f"{PEACE}@9520#quote")
+went(see, "mtatsminda", [f"{HILL}@4350#move", f"{HILL}@4590#caution", f"{HILL}@6120#place", f"{HILL}@6300#place"], f"{HILL}@6300#place")
+went(see, "tvtower", ["NCb2zLT5s2A@1560#place", f"{HILL}@6330#place"], f"{HILL}@6330#place")
+went(see, "drybridge", ["woTaKTXvVSk@1185#fact", "woTaKTXvVSk@1270#fact", "woTaKTXvVSk@1400#fact", "woTaKTXvVSk@1450#fact"],
+     "woTaKTXvVSk@1270#fact")
+
+went(todos, "cable", [f"{ROPE}@3760#place", f"{ROPE}@3900#price", f"{ROPE}@4560#caution", f"{ROPE}@4650#place", f"{ROPE}@4780#move"],
+     f"{ROPE}@4650#place")
+went(todos, "oldtown", ["fSYAepSlDLI@4650#fact", "fSYAepSlDLI@4710#fact", f"{PEACE}@10770#caution", f"{PEACE}@10800#fact",
+                        f"{PEACE}@10830#food"], f"{PEACE}@10800#fact")
+went(todos, "mtatsminda", [f"{HILL}@4350#move", f"{HILL}@4590#caution", f"{HILL}@6120#place", f"{HILL}@6480#caution"],
+     f"{HILL}@6120#place")
+went(todos, "food", ["DEtaZ7dq2j4@2670#price", "DEtaZ7dq2j4@3240#price", f"{PEACE}@6040#price", f"{HACHA}@9480#quote", f"{HACHA}@9510#food"],
+     f"{HACHA}@9480#quote")
+
+went(eat_items, "khinkali", ["XvM9McCVK48@1810#place", "8FwBXXD97Ik@4740#place", "8FwBXXD97Ik@4860#food"], "8FwBXXD97Ik@4860#food")
+went(eat_items, "shkmeruli", [f"{PEACE}@6040#price", f"{PEACE}@6180#food"], f"{PEACE}@6180#food")
+went(eat_items, "churchkhela", [f"{CHURCH}@1770#fact", f"{CHURCH}@3720#fact", f"{CHURCH}@3840#food"], f"{CHURCH}@3840#food")
+
+went(buy_items, "churchkhela", [f"{CHURCH}@2910#food", f"{CHURCH}@3360#food", f"{CHURCH}@4740#caution"], f"{CHURCH}@3360#food")
+
+
+def own(key: str, text: str, ids: list) -> None:
+    """基本情報の札に、行った人の話を1つ足す（出どころの無い、facts だけを持つ字。行った箱に入る）"""
+    g = next(g for g in basics["guide"] if g["key"] == key)
+    g["points"].append({"text": text, "facts": [fx(i) for i in ids]})
+
+
+own("transit", "バスは1回60円ぐらいでした。5から始まるバスは乗り方が難しく、現金払い。手を上げて乗ったバスは、クレジットカードで払えました。"
+               "22番は降ろしてくれないので、乗らないほうがいいです。",
+    ["Pnbi01M0t0I@1740#price", "IGZMcJAIkyE@280#caution", "IGZMcJAIkyE@780#move", "DEtaZ7dq2j4@1300#caution"])
+own("pay", "財布を忘れた日も、クレジットカードで払えました。",
+    ["P42mKwqpTLM@2700#caution"])
+own("sim", "SIMは物理SIMで、月1,000円で使い放題です。5月26日の配信では、毎日のようにSIMが切れていました。",
+    ["Ub1u-839v48@3600#fact", "Ub1u-839v48@3900#price", "Ub1u-839v48@3930#caution"])
+own("safety", "トビリシは事故が多く、毎日のように事故現場を見ました。人も多く明るく、犬も少ない道が、いちばん安心して散歩できるコースです。",
+    ["tAzhhh0cZMg@2140#caution", "tAzhhh0cZMg@2380#caution", "yab3DX7lsRM@4140#move"])
+
+
 book = {
     "_meta": {
         "何か": "トビリシを「ガイドブック型の街の面」（/travel/georgia/tbilisi）にするための材料。首都（人口130万人超。Wikipedia）なので、数の下限は首都の表のまま。焼くのは python/guidebook_bake.py",
         "見張り": "python3 python/guide_book_check.py georgia/tbilisi（出どころの無い事実・座標の無い店・枠の外の座標）。マイマップの CSV も同じ道具が書く（--mymaps）",
         "出どころ": "事実を持つ欄には src（https と見た日）。座標は OpenStreetMap（Nominatim）。値段と「いまも」は2024年以降の出どころ（Wikivoyage の2023年以前の値段は unknown へ）。確かめきれないものは unknown へ",
-        "行った": "トビリシは2026年に滞在した街だが、この材料は「行った」の箱を持たない（行った担当の仕事）。行った箱を足すときは city.pre_trip を外す",
+        "行った": "行った街（2025-07〜2026-09）。行った箱は配信の facts から肉付けした（上の「行った」。品は骨組みのまま、facts から品を作らない）",
         "店": "店に結ぶ品は、wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）が店ごとに挙げた品だけ。店のいまの品書きそのものではない（unknown に書いた）",
         "円": "円は100円＝1.6047ラリ・1ユーロ＝2.8128ラリ（2026年12月10日のジョージア国立銀行のレート。1ラリ＝約62.3円）で直し、10円で丸めた",
         "地図": "多角形（range.polygon）は、その地区に入っている目印の座標を囲んで外へ広げた、おおよその範囲。区の境ではない。ムツヘタ・シグナギ・ジョージアの年代記は見どころマップの外（矢印）",
@@ -597,7 +687,7 @@ book = {
         "キャッチの手本": "型3の愛称「コーカサスの真珠」は、日本語の頁（見どころ・やること25選。2026年11月16日更新）の字。手本は「『東欧のパリ』と称えられた街」（ブカレスト）",
         "地区の名前": "日本語の頁（eurasia.travel・ほか）で一帯をそう呼んでいる名前だけ（旧市街・ルスタヴェリ通り・ムタツミンダ・チュグレティ・タートルレイク）。サメバ（アヴラバリ）は旧市街の範囲に入れた",
     },
-    "city": {"key": "georgia/tbilisi", "name": "トビリシ", "town": "tbilisi", "pre_trip": True,
+    "city": {"key": "georgia/tbilisi", "name": "トビリシ", "town": "tbilisi",
              "local": {"text": "თბილისი", "lang": "ka", "roman": "Tbilisi", "src": s("o_town")}},
     "rate": {"text": "1ラリは約62円。ジョージアのラリ（GEL）は変動相場で、円は100円＝1.6047ラリ・1ユーロ＝2.8128ラリ（2026年12月10日のジョージア国立銀行のレート）で直した。",
              "src": s("nbg"), "unit": "ラリ", "eur_local": 2.8128, "eur_jpy": 175.28, "date": "2026-12-10"},
@@ -617,7 +707,7 @@ book = {
 compose = {
     "_meta": {
         "何か": "トビリシのガイドブックの面（/travel/georgia/tbilisi）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
-        "行った": "行った箱（カード・話・一言）はまだ無い（行った担当が足す）",
+        "行った": "行った街。話（story）は facts の行をつないだあやとの一人称（docs/guide-blog.md）で、記事のある品は要約だけ（article）。カードはその日のあやと島カードが無いので付けていない。一言は節に1つ",
         "どんな街": "問いは日本語の頁がトビリシを語る3つ（材料の about.why_src）。前の街の問いを写していない",
         "題": "「トビリシ観光ガイド」が頭（docs/island-misses.md #332・#333）",
     },
@@ -633,8 +723,57 @@ compose = {
     "published": "2026-12-11",
     "cover": {"catch": 0},
     "cards": {},
-    "say": {},
-    "items": {},
+    "say": {"see": "peace", "todo": "food"},
+    "items": {
+        "todo/cable": {"story": {"text": "ロープウェイ乗り場は、45人ぐらい並んでいて、ディズニーランド並みの混みようでした。調べでは150円ぐらいのはずでした。"
+                                         "極度の高所恐怖症なのでゴンドラは結構怖かったのですが、上からは赤い屋根の街が真下に見えました。",
+                                 "facts": ["B-q2T09qPig@3760#place", "B-q2T09qPig@3900#price", "B-q2T09qPig@4560#caution", "B-q2T09qPig@4650#place"]},
+                       "article": "ropeway"},
+        "see/kartlis": {"story": {"text": "自由の女神像のような、マザー・オブ・ジョージア。大きいのですが、見えるのは後ろ姿だけで、正面を見るにはドローン撮影が必要みたいです。"
+                                          "像の奥の教会まで行ってみると、行き止まりでした。",
+                                  "facts": ["B-q2T09qPig@3700#place", "B-q2T09qPig@5530#place", "B-q2T09qPig@5620#fact"]},
+                        "article": "ropeway"},
+        "see/botanical": {"story": {"text": "入場は200円。200円なら満喫しようと思い、地図の番号を見て、滝（5番）と日本庭園（26番）を回ることにしました。"
+                                            "日本庭園は、めっちゃ日本っぽかったです。",
+                                    "facts": ["tAzhhh0cZMg@4360#price", "tAzhhh0cZMg@4770#place", "tAzhhh0cZMg@7650#place", "tAzhhh0cZMg@7810#quote"]},
+                          "article": "botanical"},
+        "see/metekhi": {"story": {"text": "坂を登れば着くと思って、坂を登って向かいました。教会の前からは、ロープウェイとマザー・オブ・ジョージアが見えます。"
+                                          "中は撮影禁止で撮れませんでしたが、景色はよかったです。",
+                                  "facts": ["anL82TSPG4c@13420#move", "anL82TSPG4c@13300#place", "anL82TSPG4c@13780#place"]}},
+        "see/peace": {"story": {"text": "平和橋は、毎日の散歩ルートです。夜はオレンジのライトアップに、白い光がほんのり混じっていて、きれいでした。"
+                                        "橋の中は涼しく風も吹いて、新大阪駅のガラス張りの天井に似ています。",
+                                "facts": ["anL82TSPG4c@9430#place", "anL82TSPG4c@10320#fact"]}},
+        "see/mtatsminda": {"story": {"text": "山頂までは、急坂を歩いて登ることにしました。頭が痛くなって、休憩しながらでした。"
+                                             "上の遊園地には、バケツから水が落ちるプールとペンギンがありました。",
+                                     "facts": ["q30MlzefQ8c@4350#move", "q30MlzefQ8c@4590#caution", "q30MlzefQ8c@6300#place"]},
+                           "article": "hill"},
+        "see/tvtower": {"story": {"text": "テレビ塔は、配信ではジョージアで一番の観光名所として、東京タワーだと紹介しました。"
+                                          "遊園地の中に立っていて、下から見たのは、9月6日が初めてでした。",
+                                  "facts": ["NCb2zLT5s2A@1560#place", "q30MlzefQ8c@6330#place"]}},
+        "see/drybridge": {"story": {"text": "絵の蚤の市で、ザクロの絵を見て感動しました。観光地では、ChatGPTで描いたような絵が高く売られているのをよく見ますが、"
+                                            "ここの絵はちゃんと描いてあって、心に刺さります。どの絵も欲しいのに、飾る家がありません。パリのモンマルトルの丘より感動しました。",
+                                    "facts": ["woTaKTXvVSk@1185#fact", "woTaKTXvVSk@1270#fact", "woTaKTXvVSk@1400#fact", "woTaKTXvVSk@1450#fact"]}},
+        "todo/oldtown": {"story": {"text": "旧市街は、建物がかなり古く、店はお土産屋とジョージア料理屋が多めでした。テラス街は高めで、キャッチも多いです。"
+                                           "夜は客引きがいなくなって、雰囲気だけが残るので、夜に行くのが好きです。寿司のような店より、ジョージア料理のほうがおいしいと思います。",
+                                   "facts": ["fSYAepSlDLI@4650#fact", "fSYAepSlDLI@4710#fact", "anL82TSPG4c@10770#caution", "anL82TSPG4c@10800#fact", "anL82TSPG4c@10830#food"]}},
+        "todo/mtatsminda": {"story": {"text": "展望デッキを見つけて、深夜3時の花火はここから見ると決めました。ところが、遊園地で道草を食いすぎて、時間がなくなって焦りました。",
+                                      "facts": ["q30MlzefQ8c@6120#place", "q30MlzefQ8c@6480#caution"]},
+                            "article": "hill"},
+        "todo/food": {"story": {"text": "ハチャプリは、店によって800円、1,100円もしました。別の店のメニューでも700円ぐらいで、高いと思いました。"
+                                        "8月29日に食べた焼きたてのチーズのハチャプリは、顔ぐらいの大きさがありました。",
+                                "facts": ["DEtaZ7dq2j4@2670#price", "DEtaZ7dq2j4@3240#price", "anL82TSPG4c@6040#price", "F7iiCj2EXXg@9480#quote", "F7iiCj2EXXg@9510#food"]}},
+        "eat/khinkali": {"story": {"text": "ヒンカリ屋の前を通ると、おばちゃんが生地をこねているのが見えました。専門店はポスターに描かれている店でした。"
+                                           "ただ、食べたことのあるヒンカリは、肉があまりおいしくないと感じました。",
+                                   "facts": ["XvM9McCVK48@1810#place", "8FwBXXD97Ik@4740#place", "8FwBXXD97Ik@4860#food"]}},
+        "eat/shkmeruli": {"story": {"text": "ハチャプリは700円ぐらいで高いので、私ならシュクメルリにします。",
+                                    "facts": ["anL82TSPG4c@6040#price", "anL82TSPG4c@6180#food"]}},
+        "eat/churchkhela": {"story": {"text": "ナッツの入ったグミを、糸で吊るしたもの。値段が高く、現地の人が食べるのも見たことがなくて、観光用の菓子だと思っていました。"
+                                              "ジョージアに1年住んでいて、1回も食べていませんでした。",
+                                      "facts": ["P42mKwqpTLM@3840#food", "P42mKwqpTLM@1770#fact", "P42mKwqpTLM@3720#fact"]}},
+        "buy/churchkhela": {"story": {"text": "いちばん黒いチュルチヘラを、試しに買いました。びっくりするおいしさはなく、ナッツにブドウゼリーをまとわせたような、材料どおりの味です。"
+                                              "買って10分で折れましたが、紐でつながっているので落ちはしません。",
+                                      "facts": ["P42mKwqpTLM@2910#food", "P42mKwqpTLM@3360#food", "P42mKwqpTLM@4740#caution"]}},
+    },
     "about": {"name": {"q": "なぜ「暖かい場所」？", "icon": "hotspring"}, "falcon": {"q": "ハヤブサが都を決めた？", "icon": "bird"},
               "mother": {"q": "カルトリの母が持つものは？", "icon": "statue"}},
     "areas": {"old": {"color": "#ffd98a", "plan": [2, 3, 2]}, "rustaveli": {"color": "#ffc4d2", "plan": [2, 2, 2]},

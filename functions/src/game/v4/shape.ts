@@ -46,6 +46,13 @@ export const NAMES = {
    * （いまの遊ぶ人の書類 `gamePlayers` に1つも書かない）。移行は読まない・写さない
    */
   trial: "gameTrial",
+  /**
+   * 新（段12）: **切り替えの前の試しの市場の出品**は `gameTrial/market/gameListings/{id}`
+   * （試しの入れ物の下。人ごとの書類 ID は `{接頭辞}_{uid}` なので重ならない）。入れ物の名前を
+   * 本番と同じ `gameListings` にして、本番の出品の索引（`firestore.indexes.json`）をそのまま使う。
+   * いまの市場の口（`gameListings` を読む）からは見えない
+   */
+  trialMarket: "market",
 } as const;
 
 /**
@@ -142,8 +149,15 @@ export type Trip4 = {
   startedAt: number;
   endsAt: number;
   haul: Haul4;
-  /** 珍品（無ければ null） */
+  /**
+   * 珍品。前の冒険から移した旅は、移行で決めた品（無ければ null）。新しい旅は null で、当たりは `hit`
+   */
   rare: string | null;
+  /**
+   * 珍品の当たり（新しい旅だけ。段4で足した欄）。出発のときに K-24 で引き、**どの珍品かは受け取るときに**
+   * その都市のまだ持っていない珍品から決める（V-E04-1）。前の冒険から移した旅には無い
+   */
+  hit?: boolean;
   /**
    * 受け取ったときの旅歩きの経験値。前の冒険から移した旅は、図鑑に初めて載った
    * 上乗せも含めて移行のときに決めた差（VM-16）。**受け取りで上乗せを足し直さない**
@@ -161,8 +175,9 @@ export type PetState4 = {
   energyAt: number;
   care: Record<string, number>;
   tricks: Record<string, number>;
+  /** 満腹度（ある時点の値と、その時刻 `fullAt`。時間で減る。K-72。病気の欄は置かない。U-04 のご回答） */
   full?: number;
-  sick?: boolean;
+  fullAt?: number;
 };
 
 /** 人×島の待ち（表1-3 の `local.{島}`） */
@@ -174,11 +189,9 @@ export type Local4 = {
    * 一度も採っていないポイントは書かず、本人と島から決まる始めの場所に出る（`gather.ts`）
    */
   spots?: Record<string, number>;
+  /** 飲食店街 → 席の番号の順に、使った時刻（使っていない席は 0。段6で読み方を決めた。`gourmet.ts`） */
   seats: Record<string, number[]>;
   shots: Record<string, number>;
-  /** U-06 が C のときだけ: 章の島ごとの持ち物 */
-  bag?: Record<ItemKey4, number>;
-  bagAt?: Record<ItemKey4, number>;
 };
 
 /** ミニゲームの途中（表1-7） */
@@ -247,14 +260,22 @@ export type Life4 = {
   bag: Record<ItemKey4, number>;
   bagAt: Record<ItemKey4, number>;
   stamina: {v: number; at: number};
+  /**
+   * 島の休む場所で休み始めた時刻（V-D03-4・K-75。休んでいなければ欄を置かない）。休んでいるあいだは、
+   * スタミナを読むときに休む速さを足す（`stamina.ts`。表8-2 で読み方を決めた欄）
+   */
+  rest?: {at: number};
   trips: Record<string, Trip4>;
   edit: {queue: {key: ItemKey4; at: number}[];
     lanes: Record<string, {key: ItemKey4; startedAt: number; endsAt: number}>;
     done: {key: ItemKey4; at: number}[]};
   buffs: Record<string, {at: number; left: number; trip: string | null}>;
-  play: Partial<Record<"cook" | "gourmet" | "photo", Play4>>;
+  /** ミニゲームの途中。クッキングはコンロの番号ごと（`play.cook.<コンロの番号>`。表1-7・V-C03-8） */
+  play: {cook?: Record<string, Play4>; gourmet?: Play4; photo?: Play4};
   local: Record<string, Local4>;
   daily?: {day: string; at: number; tasks: DailyTask4[]};
+  /** 美食家で、料理ごとに直近に解いた問題（古い順。K-36 の `avoidRecent` 件まで。段6で足した欄） */
+  quizRecent?: Record<string, string[]>;
   playDay?: {day: string; n: number};
   stall: {day: string; n: number; sold: number; coins: number};
   ads?: unknown;

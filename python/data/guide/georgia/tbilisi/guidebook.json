@@ -3,7 +3,7 @@
   "何か": "トビリシを「ガイドブック型の街の面」（/travel/georgia/tbilisi）にするための材料。首都（人口130万人超。Wikipedia）なので、数の下限は首都の表のまま。焼くのは python/guidebook_bake.py",
   "見張り": "python3 python/guide_book_check.py georgia/tbilisi（出どころの無い事実・座標の無い店・枠の外の座標）。マイマップの CSV も同じ道具が書く（--mymaps）",
   "出どころ": "事実を持つ欄には src（https と見た日）。座標は OpenStreetMap（Nominatim）。値段と「いまも」は2024年以降の出どころ（Wikivoyage の2023年以前の値段は unknown へ）。確かめきれないものは unknown へ",
-  "行った": "トビリシは2026年に滞在した街だが、この材料は「行った」の箱を持たない（行った担当の仕事）。行った箱を足すときは city.pre_trip を外す",
+  "行った": "行った街（2025-07〜2026-09）。行った箱は配信の facts から肉付けした（上の「行った」。品は骨組みのまま、facts から品を作らない）",
   "店": "店に結ぶ品は、wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）が店ごとに挙げた品だけ。店のいまの品書きそのものではない（unknown に書いた）",
   "円": "円は100円＝1.6047ラリ・1ユーロ＝2.8128ラリ（2026年12月10日のジョージア国立銀行のレート。1ラリ＝約62.3円）で直し、10円で丸めた",
   "地図": "多角形（range.polygon）は、その地区に入っている目印の座標を囲んで外へ広げた、おおよその範囲。区の境ではない。ムツヘタ・シグナギ・ジョージアの年代記は見どころマップの外（矢印）",
@@ -16,7 +16,6 @@
   "key": "georgia/tbilisi",
   "name": "トビリシ",
   "town": "tbilisi",
-  "pre_trip": true,
   "local": {
    "text": "თბილისი",
    "lang": "ka",
@@ -962,7 +961,50 @@
      "seen": "2026-12-11"
     }
    ],
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "B-q2T09qPig@3760#place",
+      "ref": "06-16 1:02:40",
+      "video": "B-q2T09qPig",
+      "t": 3760,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=B-q2T09qPig&t=3760s"
+     },
+     {
+      "id": "B-q2T09qPig@3900#price",
+      "ref": "06-16 1:05:00",
+      "video": "B-q2T09qPig",
+      "t": 3900,
+      "kind": "price",
+      "url": "https://www.youtube.com/watch?v=B-q2T09qPig&t=3900s"
+     },
+     {
+      "id": "B-q2T09qPig@4560#caution",
+      "ref": "06-16 1:16:00",
+      "video": "B-q2T09qPig",
+      "t": 4560,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=B-q2T09qPig&t=4560s"
+     },
+     {
+      "id": "B-q2T09qPig@4650#place",
+      "ref": "06-16 1:17:30",
+      "video": "B-q2T09qPig",
+      "t": 4650,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=B-q2T09qPig&t=4650s"
+     },
+     {
+      "id": "B-q2T09qPig@4780#move",
+      "ref": "06-16 1:19:40",
+      "video": "B-q2T09qPig",
+      "t": 4780,
+      "kind": "move",
+      "url": "https://www.youtube.com/watch?v=B-q2T09qPig&t=4780s"
+     }
+    ]
+   },
    "links": {
     "see": [
      "narikala",
@@ -973,6 +1015,12 @@
    },
    "photo": {
     "drawn": "do"
+   },
+   "scene": {
+    "id": "B-q2T09qPig@4650#place",
+    "video": "B-q2T09qPig",
+    "t": 4650,
+    "url": "https://www.youtube.com/watch?v=B-q2T09qPig&t=4650s"
    }
   },
   {
@@ -1217,7 +1265,50 @@
      "seen": "2026-12-11"
     }
    ],
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "fSYAepSlDLI@4650#fact",
+      "ref": "03-28 1:17:30",
+      "video": "fSYAepSlDLI",
+      "t": 4650,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=fSYAepSlDLI&t=4650s"
+     },
+     {
+      "id": "fSYAepSlDLI@4710#fact",
+      "ref": "03-28 1:18:30",
+      "video": "fSYAepSlDLI",
+      "t": 4710,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=fSYAepSlDLI&t=4710s"
+     },
+     {
+      "id": "anL82TSPG4c@10770#caution",
+      "ref": "06-28 2:59:30",
+      "video": "anL82TSPG4c",
+      "t": 10770,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=anL82TSPG4c&t=10770s"
+     },
+     {
+      "id": "anL82TSPG4c@10800#fact",
+      "ref": "06-28 3:00:00",
+      "video": "anL82TSPG4c",
+      "t": 10800,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=anL82TSPG4c&t=10800s"
+     },
+     {
+      "id": "anL82TSPG4c@10830#food",
+      "ref": "06-28 3:00:30",
+      "video": "anL82TSPG4c",
+      "t": 10830,
+      "kind": "food",
+      "url": "https://www.youtube.com/watch?v=anL82TSPG4c&t=10830s"
+     }
+    ]
+   },
    "links": {
     "see": [
      "peace",
@@ -1230,6 +1321,12 @@
    },
    "photo": {
     "drawn": "do"
+   },
+   "scene": {
+    "id": "anL82TSPG4c@10800#fact",
+    "video": "anL82TSPG4c",
+    "t": 10800,
+    "url": "https://www.youtube.com/watch?v=anL82TSPG4c&t=10800s"
    }
   },
   {
@@ -1338,7 +1435,42 @@
      "seen": "2026-12-11"
     }
    ],
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "q30MlzefQ8c@4350#move",
+      "ref": "09-06 1:12:30",
+      "video": "q30MlzefQ8c",
+      "t": 4350,
+      "kind": "move",
+      "url": "https://www.youtube.com/watch?v=q30MlzefQ8c&t=4350s"
+     },
+     {
+      "id": "q30MlzefQ8c@4590#caution",
+      "ref": "09-06 1:16:30",
+      "video": "q30MlzefQ8c",
+      "t": 4590,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=q30MlzefQ8c&t=4590s"
+     },
+     {
+      "id": "q30MlzefQ8c@6120#place",
+      "ref": "09-06 1:42:00",
+      "video": "q30MlzefQ8c",
+      "t": 6120,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=q30MlzefQ8c&t=6120s"
+     },
+     {
+      "id": "q30MlzefQ8c@6480#caution",
+      "ref": "09-06 1:48:00",
+      "video": "q30MlzefQ8c",
+      "t": 6480,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=q30MlzefQ8c&t=6480s"
+     }
+    ]
+   },
    "links": {
     "see": [
      "mtatsminda",
@@ -1348,6 +1480,12 @@
    },
    "photo": {
     "drawn": "do"
+   },
+   "scene": {
+    "id": "q30MlzefQ8c@6120#place",
+    "video": "q30MlzefQ8c",
+    "t": 6120,
+    "url": "https://www.youtube.com/watch?v=q30MlzefQ8c&t=6120s"
    }
   },
   {
@@ -1587,7 +1725,50 @@
      "seen": "2026-12-11"
     }
    ],
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "DEtaZ7dq2j4@2670#price",
+      "ref": "07-26 0:44:30",
+      "video": "DEtaZ7dq2j4",
+      "t": 2670,
+      "kind": "price",
+      "url": "https://www.youtube.com/watch?v=DEtaZ7dq2j4&t=2670s"
+     },
+     {
+      "id": "DEtaZ7dq2j4@3240#price",
+      "ref": "07-26 0:54:00",
+      "video": "DEtaZ7dq2j4",
+      "t": 3240,
+      "kind": "price",
+      "url": "https://www.youtube.com/watch?v=DEtaZ7dq2j4&t=3240s"
+     },
+     {
+      "id": "anL82TSPG4c@6040#price",
+      "ref": "06-28 1:40:40",
+      "video": "anL82TSPG4c",
+      "t": 6040,
+      "kind": "price",
+      "url": "https://www.youtube.com/watch?v=anL82TSPG4c&t=6040s"
+     },
+     {
+      "id": "F7iiCj2EXXg@9480#quote",
+      "ref": "08-29 2:38:00",
+      "video": "F7iiCj2EXXg",
+      "t": 9480,
+      "kind": "quote",
+      "url": "https://www.youtube.com/watch?v=F7iiCj2EXXg&t=9480s"
+     },
+     {
+      "id": "F7iiCj2EXXg@9510#food",
+      "ref": "08-29 2:38:30",
+      "video": "F7iiCj2EXXg",
+      "t": 9510,
+      "kind": "food",
+      "url": "https://www.youtube.com/watch?v=F7iiCj2EXXg&t=9510s"
+     }
+    ]
+   },
    "links": {
     "see": [
      "dezerter"
@@ -1603,6 +1784,12 @@
    },
    "photo": {
     "drawn": "do"
+   },
+   "scene": {
+    "id": "F7iiCj2EXXg@9480#quote",
+    "video": "F7iiCj2EXXg",
+    "t": 9480,
+    "url": "https://www.youtube.com/watch?v=F7iiCj2EXXg&t=9480s"
    }
   },
   {
@@ -1803,7 +1990,7 @@
  "see": [
   {
    "key": "narikala",
-   "town": "old",
+   "town": "tbilisi",
    "name": "ナリカラ要塞",
    "local": {
     "text": "ნარიყალა",
@@ -1891,7 +2078,7 @@
   },
   {
    "key": "baths",
-   "town": "old",
+   "town": "tbilisi",
    "name": "硫黄温泉（アバノトゥバニ）",
    "local": {
     "text": "აბანოთუბანი",
@@ -1983,7 +2170,7 @@
   },
   {
    "key": "peace",
-   "town": "old",
+   "town": "tbilisi",
    "name": "平和橋",
    "local": {
     "text": "მშვიდობის ხიდი",
@@ -2007,7 +2194,34 @@
      }
     ]
    },
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "anL82TSPG4c@9430#place",
+      "ref": "06-28 2:37:10",
+      "video": "anL82TSPG4c",
+      "t": 9430,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=anL82TSPG4c&t=9430s"
+     },
+     {
+      "id": "anL82TSPG4c@9520#quote",
+      "ref": "06-28 2:38:40",
+      "video": "anL82TSPG4c",
+      "t": 9520,
+      "kind": "quote",
+      "url": "https://www.youtube.com/watch?v=anL82TSPG4c&t=9520s"
+     },
+     {
+      "id": "anL82TSPG4c@10320#fact",
+      "ref": "06-28 2:52:00",
+      "video": "anL82TSPG4c",
+      "t": 10320,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=anL82TSPG4c&t=10320s"
+     }
+    ]
+   },
    "lat": 41.692977,
    "lon": 44.808057,
    "coord_src": [
@@ -2055,11 +2269,17 @@
      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Tbilisi_Peace_Bridge_and_Rike_Park.jpg/500px-Tbilisi_Peace_Bridge_and_Rike_Park.jpg",
      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Tbilisi_Peace_Bridge_and_Rike_Park.jpg/960px-Tbilisi_Peace_Bridge_and_Rike_Park.jpg"
     }
+   },
+   "scene": {
+    "id": "anL82TSPG4c@9520#quote",
+    "video": "anL82TSPG4c",
+    "t": 9520,
+    "url": "https://www.youtube.com/watch?v=anL82TSPG4c&t=9520s"
    }
   },
   {
    "key": "sioni",
-   "town": "old",
+   "town": "tbilisi",
    "name": "シオニ大聖堂",
    "local": {
     "text": "სიონის ღვთისმშობლის მიძინების ტაძარი",
@@ -2135,7 +2355,7 @@
   },
   {
    "key": "anchiskhati",
-   "town": "old",
+   "town": "tbilisi",
    "name": "アンチスハティ教会",
    "local": {
     "text": "ანჩისხატი",
@@ -2199,7 +2419,7 @@
   },
   {
    "key": "metekhi",
-   "town": "old",
+   "town": "tbilisi",
    "name": "メテヒ教会",
    "local": {
     "text": "მეტეხის ეკლესია",
@@ -2223,7 +2443,42 @@
      }
     ]
    },
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "anL82TSPG4c@13000#place",
+      "ref": "06-28 3:36:40",
+      "video": "anL82TSPG4c",
+      "t": 13000,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=anL82TSPG4c&t=13000s"
+     },
+     {
+      "id": "anL82TSPG4c@13300#place",
+      "ref": "06-28 3:41:40",
+      "video": "anL82TSPG4c",
+      "t": 13300,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=anL82TSPG4c&t=13300s"
+     },
+     {
+      "id": "anL82TSPG4c@13420#move",
+      "ref": "06-28 3:43:40",
+      "video": "anL82TSPG4c",
+      "t": 13420,
+      "kind": "move",
+      "url": "https://www.youtube.com/watch?v=anL82TSPG4c&t=13420s"
+     },
+     {
+      "id": "anL82TSPG4c@13780#place",
+      "ref": "06-28 3:49:40",
+      "video": "anL82TSPG4c",
+      "t": 13780,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=anL82TSPG4c&t=13780s"
+     }
+    ]
+   },
    "lat": 41.690152,
    "lon": 44.811248,
    "coord_src": [
@@ -2259,11 +2514,17 @@
      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Tbilisi_The_Metekhi_Church_of_Assumption_IMG_8842_1920.jpg/500px-Tbilisi_The_Metekhi_Church_of_Assumption_IMG_8842_1920.jpg",
      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Tbilisi_The_Metekhi_Church_of_Assumption_IMG_8842_1920.jpg/960px-Tbilisi_The_Metekhi_Church_of_Assumption_IMG_8842_1920.jpg"
     }
+   },
+   "scene": {
+    "id": "anL82TSPG4c@13300#place",
+    "video": "anL82TSPG4c",
+    "t": 13300,
+    "url": "https://www.youtube.com/watch?v=anL82TSPG4c&t=13300s"
    }
   },
   {
    "key": "clock",
-   "town": "old",
+   "town": "tbilisi",
    "name": "ガブリアゼ人形劇場の時計塔",
    "local": {
     "text": "რეზო გაბრიაძის მარიონეტების თეატრი",
@@ -2332,7 +2593,7 @@
   },
   {
    "key": "kartlis",
-   "town": "old",
+   "town": "tbilisi",
    "name": "カルトリの母の像",
    "local": {
     "text": "ქართვლის დედა",
@@ -2356,7 +2617,34 @@
      }
     ]
    },
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "B-q2T09qPig@3700#place",
+      "ref": "06-16 1:01:40",
+      "video": "B-q2T09qPig",
+      "t": 3700,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=B-q2T09qPig&t=3700s"
+     },
+     {
+      "id": "B-q2T09qPig@5530#place",
+      "ref": "06-16 1:32:10",
+      "video": "B-q2T09qPig",
+      "t": 5530,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=B-q2T09qPig&t=5530s"
+     },
+     {
+      "id": "B-q2T09qPig@5620#fact",
+      "ref": "06-16 1:33:40",
+      "video": "B-q2T09qPig",
+      "t": 5620,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=B-q2T09qPig&t=5620s"
+     }
+    ]
+   },
    "lat": 41.68812,
    "lon": 44.804603,
    "coord_src": [
@@ -2391,11 +2679,17 @@
      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Kartlis_Deda_statue%2C_Tbilisi.jpg/250px-Kartlis_Deda_statue%2C_Tbilisi.jpg",
      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Kartlis_Deda_statue%2C_Tbilisi.jpg/500px-Kartlis_Deda_statue%2C_Tbilisi.jpg"
     }
+   },
+   "scene": {
+    "id": "B-q2T09qPig@5530#place",
+    "video": "B-q2T09qPig",
+    "t": 5530,
+    "url": "https://www.youtube.com/watch?v=B-q2T09qPig&t=5530s"
    }
   },
   {
    "key": "botanical",
-   "town": "old",
+   "town": "tbilisi",
    "name": "国立植物園",
    "local": {
     "text": "ეროვნული ბოტანიკური ბაღი",
@@ -2419,7 +2713,66 @@
      }
     ]
    },
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "tAzhhh0cZMg@4360#price",
+      "ref": "06-05 1:12:40",
+      "video": "tAzhhh0cZMg",
+      "t": 4360,
+      "kind": "price",
+      "url": "https://www.youtube.com/watch?v=tAzhhh0cZMg&t=4360s"
+     },
+     {
+      "id": "tAzhhh0cZMg@4770#place",
+      "ref": "06-05 1:19:30",
+      "video": "tAzhhh0cZMg",
+      "t": 4770,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=tAzhhh0cZMg&t=4770s"
+     },
+     {
+      "id": "tAzhhh0cZMg@5140#fact",
+      "ref": "06-05 1:25:40",
+      "video": "tAzhhh0cZMg",
+      "t": 5140,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=tAzhhh0cZMg&t=5140s"
+     },
+     {
+      "id": "tAzhhh0cZMg@7650#place",
+      "ref": "06-05 2:07:30",
+      "video": "tAzhhh0cZMg",
+      "t": 7650,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=tAzhhh0cZMg&t=7650s"
+     },
+     {
+      "id": "tAzhhh0cZMg@7810#quote",
+      "ref": "06-05 2:10:10",
+      "video": "tAzhhh0cZMg",
+      "t": 7810,
+      "kind": "quote",
+      "url": "https://www.youtube.com/watch?v=tAzhhh0cZMg&t=7810s"
+     },
+     {
+      "id": "tAzhhh0cZMg@8150#place",
+      "ref": "06-05 2:15:50",
+      "video": "tAzhhh0cZMg",
+      "t": 8150,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=tAzhhh0cZMg&t=8150s"
+     },
+     {
+      "id": "B-q2T09qPig@4840#fact",
+      "ref": "06-16 1:20:40",
+      "video": "B-q2T09qPig",
+      "t": 4840,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=B-q2T09qPig&t=4840s"
+     }
+    ]
+   },
    "lat": 41.685066,
    "lon": 44.802658,
    "coord_src": [
@@ -2455,11 +2808,17 @@
      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Botanic_Garden%2C_Tbilisi.jpg/500px-Botanic_Garden%2C_Tbilisi.jpg",
      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Botanic_Garden%2C_Tbilisi.jpg/960px-Botanic_Garden%2C_Tbilisi.jpg"
     }
+   },
+   "scene": {
+    "id": "tAzhhh0cZMg@7810#quote",
+    "video": "tAzhhh0cZMg",
+    "t": 7810,
+    "url": "https://www.youtube.com/watch?v=tAzhhh0cZMg&t=7810s"
    }
   },
   {
    "key": "rike",
-   "town": "old",
+   "town": "tbilisi",
    "name": "リケ公園",
    "local": {
     "text": "რიყის პარკი",
@@ -2528,7 +2887,7 @@
   },
   {
    "key": "sameba",
-   "town": "old",
+   "town": "tbilisi",
    "name": "至聖三者大聖堂（サメバ）",
    "local": {
     "text": "წმინდა სამების საკათედრო ტაძარი",
@@ -2592,7 +2951,7 @@
   },
   {
    "key": "rustaveli",
-   "town": "rustaveli",
+   "town": "tbilisi",
    "name": "ルスタヴェリ通り",
    "local": {
     "text": "შოთა რუსთაველის გამზირი",
@@ -2656,7 +3015,7 @@
   },
   {
    "key": "freedom",
-   "town": "rustaveli",
+   "town": "tbilisi",
    "name": "自由広場",
    "local": {
     "text": "თავისუფლების მოედანი",
@@ -2720,7 +3079,7 @@
   },
   {
    "key": "museum",
-   "town": "rustaveli",
+   "town": "tbilisi",
    "name": "ジョージア国立博物館",
    "local": {
     "text": "საქართველოს ეროვნული მუზეუმი",
@@ -2789,7 +3148,7 @@
   },
   {
    "key": "drybridge",
-   "town": "rustaveli",
+   "town": "tbilisi",
    "name": "ドライブリッジの蚤の市",
    "local": {
     "text": "მშრალი ხიდი",
@@ -2813,7 +3172,42 @@
      }
     ]
    },
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "woTaKTXvVSk@1185#fact",
+      "ref": "07-30 0:19:45",
+      "video": "woTaKTXvVSk",
+      "t": 1185,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=woTaKTXvVSk&t=1185s"
+     },
+     {
+      "id": "woTaKTXvVSk@1270#fact",
+      "ref": "07-30 0:21:10",
+      "video": "woTaKTXvVSk",
+      "t": 1270,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=woTaKTXvVSk&t=1270s"
+     },
+     {
+      "id": "woTaKTXvVSk@1400#fact",
+      "ref": "07-30 0:23:20",
+      "video": "woTaKTXvVSk",
+      "t": 1400,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=woTaKTXvVSk&t=1400s"
+     },
+     {
+      "id": "woTaKTXvVSk@1450#fact",
+      "ref": "07-30 0:24:10",
+      "video": "woTaKTXvVSk",
+      "t": 1450,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=woTaKTXvVSk&t=1450s"
+     }
+    ]
+   },
    "lat": 41.700505,
    "lon": 44.802592,
    "coord_src": [
@@ -2849,11 +3243,17 @@
      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/2025-03-30_Dry_Bridge_Market%2C_Tbilisi_5.jpg/500px-2025-03-30_Dry_Bridge_Market%2C_Tbilisi_5.jpg",
      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/2025-03-30_Dry_Bridge_Market%2C_Tbilisi_5.jpg/960px-2025-03-30_Dry_Bridge_Market%2C_Tbilisi_5.jpg"
     }
+   },
+   "scene": {
+    "id": "woTaKTXvVSk@1270#fact",
+    "video": "woTaKTXvVSk",
+    "t": 1270,
+    "url": "https://www.youtube.com/watch?v=woTaKTXvVSk&t=1270s"
    }
   },
   {
    "key": "kashveti",
-   "town": "rustaveli",
+   "town": "tbilisi",
    "name": "カシュヴェティ教会",
    "local": {
     "text": "ქაშვეთის წმინდა გიორგის სახელობის ტაძარი",
@@ -2916,7 +3316,7 @@
   },
   {
    "key": "opera",
-   "town": "rustaveli",
+   "town": "tbilisi",
    "name": "オペラ・バレエ劇場",
    "local": {
     "text": "თბილისის ოპერისა და ბალეტის თეატრი",
@@ -2980,7 +3380,7 @@
   },
   {
    "key": "mtatsminda",
-   "town": "mtatsminda",
+   "town": "tbilisi",
    "name": "ムタツミンダ公園",
    "local": {
     "text": "მთაწმინდის პარკი",
@@ -3004,7 +3404,42 @@
      }
     ]
    },
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "q30MlzefQ8c@4350#move",
+      "ref": "09-06 1:12:30",
+      "video": "q30MlzefQ8c",
+      "t": 4350,
+      "kind": "move",
+      "url": "https://www.youtube.com/watch?v=q30MlzefQ8c&t=4350s"
+     },
+     {
+      "id": "q30MlzefQ8c@4590#caution",
+      "ref": "09-06 1:16:30",
+      "video": "q30MlzefQ8c",
+      "t": 4590,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=q30MlzefQ8c&t=4590s"
+     },
+     {
+      "id": "q30MlzefQ8c@6120#place",
+      "ref": "09-06 1:42:00",
+      "video": "q30MlzefQ8c",
+      "t": 6120,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=q30MlzefQ8c&t=6120s"
+     },
+     {
+      "id": "q30MlzefQ8c@6300#place",
+      "ref": "09-06 1:45:00",
+      "video": "q30MlzefQ8c",
+      "t": 6300,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=q30MlzefQ8c&t=6300s"
+     }
+    ]
+   },
    "lat": 41.69304,
    "lon": 44.779477,
    "coord_src": [
@@ -3057,11 +3492,17 @@
      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Mtatsminda_park_January_2013_11.jpg/500px-Mtatsminda_park_January_2013_11.jpg",
      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Mtatsminda_park_January_2013_11.jpg/960px-Mtatsminda_park_January_2013_11.jpg"
     }
+   },
+   "scene": {
+    "id": "q30MlzefQ8c@6300#place",
+    "video": "q30MlzefQ8c",
+    "t": 6300,
+    "url": "https://www.youtube.com/watch?v=q30MlzefQ8c&t=6300s"
    }
   },
   {
    "key": "pantheon",
-   "town": "mtatsminda",
+   "town": "tbilisi",
    "name": "ムタツミンダ霊園",
    "local": {
     "text": "მთაწმინდის პანთეონი",
@@ -3125,7 +3566,7 @@
   },
   {
    "key": "tvtower",
-   "town": "mtatsminda",
+   "town": "tbilisi",
    "name": "トビリシ・テレビ塔",
    "local": {
     "text": "თბილისის ტელეანძა",
@@ -3149,7 +3590,26 @@
      }
     ]
    },
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "NCb2zLT5s2A@1560#place",
+      "ref": "07-20 0:26:00",
+      "video": "NCb2zLT5s2A",
+      "t": 1560,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=NCb2zLT5s2A&t=1560s"
+     },
+     {
+      "id": "q30MlzefQ8c@6330#place",
+      "ref": "09-06 1:45:30",
+      "video": "q30MlzefQ8c",
+      "t": 6330,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=q30MlzefQ8c&t=6330s"
+     }
+    ]
+   },
    "lat": 41.695812,
    "lon": 44.785003,
    "coord_src": [
@@ -3185,11 +3645,17 @@
      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Teleandza.Tbilisi.jpg/500px-Teleandza.Tbilisi.jpg",
      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Teleandza.Tbilisi.jpg/960px-Teleandza.Tbilisi.jpg"
     }
+   },
+   "scene": {
+    "id": "q30MlzefQ8c@6330#place",
+    "video": "q30MlzefQ8c",
+    "t": 6330,
+    "url": "https://www.youtube.com/watch?v=q30MlzefQ8c&t=6330s"
    }
   },
   {
    "key": "dezerter",
-   "town": "chugureti",
+   "town": "tbilisi",
    "name": "デゼルテリ市場",
    "local": {
     "text": "დეზერტირების ბაზრობა",
@@ -3253,7 +3719,7 @@
   },
   {
    "key": "fabrika",
-   "town": "chugureti",
+   "town": "tbilisi",
    "name": "ファブリカ",
    "local": {
     "text": "Fabrika",
@@ -3312,7 +3778,7 @@
   },
   {
    "key": "turtle",
-   "town": "turtle",
+   "town": "tbilisi",
    "name": "タートルレイク",
    "local": {
     "text": "კუს ტბა",
@@ -3371,7 +3837,7 @@
   },
   {
    "key": "vake",
-   "town": "turtle",
+   "town": "tbilisi",
    "name": "ヴァケ公園",
    "local": {
     "text": "ვაკის პარკი",
@@ -3844,7 +4310,34 @@
       "maps": "https://www.google.com/maps/search/?api=1&query=Kade+Tbilisi"
      }
     ],
-    "went": false,
+    "went": {
+     "facts": [
+      {
+       "id": "XvM9McCVK48@1810#place",
+       "ref": "06-07 0:30:10",
+       "video": "XvM9McCVK48",
+       "t": 1810,
+       "kind": "place",
+       "url": "https://www.youtube.com/watch?v=XvM9McCVK48&t=1810s"
+      },
+      {
+       "id": "8FwBXXD97Ik@4740#place",
+       "ref": "07-19 1:19:00",
+       "video": "8FwBXXD97Ik",
+       "t": 4740,
+       "kind": "place",
+       "url": "https://www.youtube.com/watch?v=8FwBXXD97Ik&t=4740s"
+      },
+      {
+       "id": "8FwBXXD97Ik@4860#food",
+       "ref": "07-19 1:21:00",
+       "video": "8FwBXXD97Ik",
+       "t": 4860,
+       "kind": "food",
+       "url": "https://www.youtube.com/watch?v=8FwBXXD97Ik&t=4860s"
+      }
+     ]
+    },
     "pork_note": {
      "text": "具は肉・魚・野菜と書かれている。豚を使うかは、出どころに書かれていない。",
      "src": [
@@ -3854,6 +4347,12 @@
        "seen": "2026-12-11"
       }
      ]
+    },
+    "scene": {
+     "id": "8FwBXXD97Ik@4860#food",
+     "video": "8FwBXXD97Ik",
+     "t": 4860,
+     "url": "https://www.youtube.com/watch?v=8FwBXXD97Ik&t=4860s"
     }
    },
    {
@@ -4137,7 +4636,32 @@
       "maps": "https://www.google.com/maps/search/?api=1&query=Salobie+Bia+Tbilisi"
      }
     ],
-    "went": false
+    "went": {
+     "facts": [
+      {
+       "id": "anL82TSPG4c@6040#price",
+       "ref": "06-28 1:40:40",
+       "video": "anL82TSPG4c",
+       "t": 6040,
+       "kind": "price",
+       "url": "https://www.youtube.com/watch?v=anL82TSPG4c&t=6040s"
+      },
+      {
+       "id": "anL82TSPG4c@6180#food",
+       "ref": "06-28 1:43:00",
+       "video": "anL82TSPG4c",
+       "t": 6180,
+       "kind": "food",
+       "url": "https://www.youtube.com/watch?v=anL82TSPG4c&t=6180s"
+      }
+     ]
+    },
+    "scene": {
+     "id": "anL82TSPG4c@6180#food",
+     "video": "anL82TSPG4c",
+     "t": 6180,
+     "url": "https://www.youtube.com/watch?v=anL82TSPG4c&t=6180s"
+    }
    },
    {
     "key": "kharcho",
@@ -4620,7 +5144,40 @@
      ]
     },
     "stores": [],
-    "went": false
+    "went": {
+     "facts": [
+      {
+       "id": "P42mKwqpTLM@1770#fact",
+       "ref": "09-08 0:29:30",
+       "video": "P42mKwqpTLM",
+       "t": 1770,
+       "kind": "fact",
+       "url": "https://www.youtube.com/watch?v=P42mKwqpTLM&t=1770s"
+      },
+      {
+       "id": "P42mKwqpTLM@3720#fact",
+       "ref": "09-08 1:02:00",
+       "video": "P42mKwqpTLM",
+       "t": 3720,
+       "kind": "fact",
+       "url": "https://www.youtube.com/watch?v=P42mKwqpTLM&t=3720s"
+      },
+      {
+       "id": "P42mKwqpTLM@3840#food",
+       "ref": "09-08 1:04:00",
+       "video": "P42mKwqpTLM",
+       "t": 3840,
+       "kind": "food",
+       "url": "https://www.youtube.com/watch?v=P42mKwqpTLM&t=3840s"
+      }
+     ]
+    },
+    "scene": {
+     "id": "P42mKwqpTLM@3840#food",
+     "video": "P42mKwqpTLM",
+     "t": 3840,
+     "url": "https://www.youtube.com/watch?v=P42mKwqpTLM&t=3840s"
+    }
    },
    {
     "key": "gozinaki",
@@ -4924,7 +5481,40 @@
       "maps": "https://www.google.com/maps/search/?api=1&query=Dezerter+Bazaar+Tbilisi"
      }
     ],
-    "went": false
+    "went": {
+     "facts": [
+      {
+       "id": "P42mKwqpTLM@2910#food",
+       "ref": "09-08 0:48:30",
+       "video": "P42mKwqpTLM",
+       "t": 2910,
+       "kind": "food",
+       "url": "https://www.youtube.com/watch?v=P42mKwqpTLM&t=2910s"
+      },
+      {
+       "id": "P42mKwqpTLM@3360#food",
+       "ref": "09-08 0:56:00",
+       "video": "P42mKwqpTLM",
+       "t": 3360,
+       "kind": "food",
+       "url": "https://www.youtube.com/watch?v=P42mKwqpTLM&t=3360s"
+      },
+      {
+       "id": "P42mKwqpTLM@4740#caution",
+       "ref": "09-08 1:19:00",
+       "video": "P42mKwqpTLM",
+       "t": 4740,
+       "kind": "caution",
+       "url": "https://www.youtube.com/watch?v=P42mKwqpTLM&t=4740s"
+      }
+     ]
+    },
+    "scene": {
+     "id": "P42mKwqpTLM@3360#food",
+     "video": "P42mKwqpTLM",
+     "t": 3360,
+     "url": "https://www.youtube.com/watch?v=P42mKwqpTLM&t=3360s"
+    }
    },
    {
     "key": "tklapi",
@@ -5382,6 +5972,43 @@
         "seen": "2026-12-11"
        }
       ]
+     },
+     {
+      "text": "バスは1回60円ぐらいでした。5から始まるバスは乗り方が難しく、現金払い。手を上げて乗ったバスは、クレジットカードで払えました。22番は降ろしてくれないので、乗らないほうがいいです。",
+      "facts": [
+       {
+        "id": "Pnbi01M0t0I@1740#price",
+        "ref": "07-11 0:29:00",
+        "video": "Pnbi01M0t0I",
+        "t": 1740,
+        "kind": "price",
+        "url": "https://www.youtube.com/watch?v=Pnbi01M0t0I&t=1740s"
+       },
+       {
+        "id": "IGZMcJAIkyE@280#caution",
+        "ref": "09-01 0:04:40",
+        "video": "IGZMcJAIkyE",
+        "t": 280,
+        "kind": "caution",
+        "url": "https://www.youtube.com/watch?v=IGZMcJAIkyE&t=280s"
+       },
+       {
+        "id": "IGZMcJAIkyE@780#move",
+        "ref": "09-01 0:13:00",
+        "video": "IGZMcJAIkyE",
+        "t": 780,
+        "kind": "move",
+        "url": "https://www.youtube.com/watch?v=IGZMcJAIkyE&t=780s"
+       },
+       {
+        "id": "DEtaZ7dq2j4@1300#caution",
+        "ref": "07-26 0:21:40",
+        "video": "DEtaZ7dq2j4",
+        "t": 1300,
+        "kind": "caution",
+        "url": "https://www.youtube.com/watch?v=DEtaZ7dq2j4&t=1300s"
+       }
+      ]
      }
     ]
    },
@@ -5428,6 +6055,19 @@
         "seen": "2026-12-11"
        }
       ]
+     },
+     {
+      "text": "財布を忘れた日も、クレジットカードで払えました。",
+      "facts": [
+       {
+        "id": "P42mKwqpTLM@2700#caution",
+        "ref": "09-08 0:45:00",
+        "video": "P42mKwqpTLM",
+        "t": 2700,
+        "kind": "caution",
+        "url": "https://www.youtube.com/watch?v=P42mKwqpTLM&t=2700s"
+       }
+      ]
      }
     ]
    },
@@ -5462,6 +6102,35 @@
         "name": "Wikivoyage「Georgia」",
         "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
         "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "SIMは物理SIMで、月1,000円で使い放題です。5月26日の配信では、毎日のようにSIMが切れていました。",
+      "facts": [
+       {
+        "id": "Ub1u-839v48@3600#fact",
+        "ref": "05-26 1:00:00",
+        "video": "Ub1u-839v48",
+        "t": 3600,
+        "kind": "fact",
+        "url": "https://www.youtube.com/watch?v=Ub1u-839v48&t=3600s"
+       },
+       {
+        "id": "Ub1u-839v48@3900#price",
+        "ref": "05-26 1:05:00",
+        "video": "Ub1u-839v48",
+        "t": 3900,
+        "kind": "price",
+        "url": "https://www.youtube.com/watch?v=Ub1u-839v48&t=3900s"
+       },
+       {
+        "id": "Ub1u-839v48@3930#caution",
+        "ref": "05-26 1:05:30",
+        "video": "Ub1u-839v48",
+        "t": 3930,
+        "kind": "caution",
+        "url": "https://www.youtube.com/watch?v=Ub1u-839v48&t=3930s"
        }
       ]
      }
@@ -5508,6 +6177,35 @@
         "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
         "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
         "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "トビリシは事故が多く、毎日のように事故現場を見ました。人も多く明るく、犬も少ない道が、いちばん安心して散歩できるコースです。",
+      "facts": [
+       {
+        "id": "tAzhhh0cZMg@2140#caution",
+        "ref": "06-05 0:35:40",
+        "video": "tAzhhh0cZMg",
+        "t": 2140,
+        "kind": "caution",
+        "url": "https://www.youtube.com/watch?v=tAzhhh0cZMg&t=2140s"
+       },
+       {
+        "id": "tAzhhh0cZMg@2380#caution",
+        "ref": "06-05 0:39:40",
+        "video": "tAzhhh0cZMg",
+        "t": 2380,
+        "kind": "caution",
+        "url": "https://www.youtube.com/watch?v=tAzhhh0cZMg&t=2380s"
+       },
+       {
+        "id": "yab3DX7lsRM@4140#move",
+        "ref": "04-18 1:09:00",
+        "video": "yab3DX7lsRM",
+        "t": 4140,
+        "kind": "move",
+        "url": "https://www.youtube.com/watch?v=yab3DX7lsRM&t=4140s"
        }
       ]
      }

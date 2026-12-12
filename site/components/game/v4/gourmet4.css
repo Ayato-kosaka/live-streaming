@@ -1,0 +1,138 @@
+/*
+ * 確かめ台の美食家の欄（`GourmetBench`）。色と厚みは島の札（`app/css/tokens.css`）から引く。
+ * 席は2列（広い面は通りを横に並べる）。押せる席だけが厚みを持ち、準備中の席は平らに置く。押す的は 48px 以上。
+ * 食事の1回は、試作の台の型（`v4.css` の `.gv4-game`）をそのまま借りる。
+ */
+
+.gm4-meta {
+  margin-top: 4px;
+}
+
+.gm4-streets {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 0;
+}
+@media (min-width: 900px) {
+  .gm4-streets {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.gm4-sh {
+  margin: 0 0 6px;
+  font-size: var(--fs-body);
+  font-weight: 900;
+}
+
+.gm4-seats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gm4-seat {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 6px 8px;
+  border: 2.5px solid var(--frame-dark);
+  border-radius: var(--r-2);
+  background: #fff;
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-deep);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.gm4-seat:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.gm4-seat:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.gm4-seat.is-wait {
+  border-style: dashed;
+  border-color: var(--frame);
+  background: var(--paper-2);
+  box-shadow: none;
+  cursor: default;
+}
+
+.gm4-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--paper-2);
+}
+.gm4-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gm4-photo.is-blank {
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+}
+.gm4-open {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  padding: 2px 8px;
+  border: 2px solid #fff;
+  border-radius: var(--r-pill);
+  background: #3fae5a;
+  color: #fff;
+  font-size: var(--fs-note);
+  font-weight: 900;
+}
+
+.gm4-dish {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: 6px 2px 0;
+}
+.gm4-dish b {
+  font-size: var(--fs-note);
+  font-weight: 900;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.gm4-shop {
+  color: var(--ink-2);
+  font-size: var(--fs-note);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.gm4-rare {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: #fff1c2;
+  box-shadow: inset 0 0 0 2px var(--frame);
+  font-size: var(--fs-note);
+  font-weight: 800;
+}
+.gm4-rare.is-rare {
+  background: #ffe0ea;
+}
+
+.gm4-bench {
+  --gv4-h: auto;
+  margin: 12px 0 0;
+}
+.gm4-game {
+  min-height: 560px;
+}

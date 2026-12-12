@@ -11,14 +11,20 @@
  *    書かずに保守中（VM-4）。島民レベルで開く趣味を開き、今日のデイリーが無ければ作り
  *    （VM-11）、各部品の `settle`（時間の限りのある段の締め切りなど。VM-10）を呼ぶ
  * 2. **二重**: 同じ操作の番号が控えにあれば、前の結果を返して何もしない（G-92）
- * 3. **部品の `run`**: 写しを書き換えて、結果（`got`）と行動（`events`）を返す。断ったら
+ * 3. **部品の `run`**: 写しに各部品の `beforeOp`（受ける操作の名前を見て、その前に片付けるもの。
+ *    休むのをやめるなど）を当ててから、写しを書き換えて、結果（`got`）と行動（`events`）を返す。断ったら
  *    写しを捨てる（頭で変わった分だけを書く）。続けて**スタミナの見張り**（`stamina.ts` の
  *    `staminaGuard`。段3）: 部品が `stamina` に書いていない動き（書いていない操作が減らす・
  *    K-12 と違う量を減らす・`eat` でない操作が戻す）は断って写しを捨てる（V-D03-2・V-D03-3・V-D03-8）
  * 4. **行動の数え（`credit`）**: 行動ごとに、導入クエストの数え（`noteEvent`）と
  *    デイリーの進み（`dailyHit`。達成したらその場で K-06 を付ける）。続けて、届いた手順を
- *    終え（K-04）、島民レベルで開く趣味を開く（K-03）。変わらなくなるまで繰り返す
+ *    終え（K-77）、島民レベルで開く趣味を開く（K-03）。変わらなくなるまで繰り返す。島民レベルが
+ *    上がったら、上がる前の上限で読んだスタミナを書いておく（`pinStamina`。V-D03-1）
  * 5. 操作の番号と結果を控え（直近 `OPS_KEEP` 件）、`rev` と `updatedAt` を進める
+ *
+ * 人ごとの書類のほかの書類（市場の出品。段12）は、操作の `reads` が取引の中で読む問いを出し、
+ * 口が読んで `c.side` に入れ、`run` が書くもの（`puts`）を返し、口が同じ取引で書く。ここは
+ * 問いと書くものを受け渡すだけで、置き場を知らない。
  *
  * 画面に返す形は `view4`（種・操作の控え・デイリーの操作の番号は返さない）。
  *
@@ -28,10 +34,16 @@
 import {OPS_KEEP, OP_ID} from "../reducer";
 import {WEAR_DEFAULT} from "../rules.gen";
 import {level4} from "./catalog";
+import {giveStarter} from "./cook";
 import {dailyHit, ensureDaily} from "./daily";
 import {day4} from "./day";
 import {K} from "./k.gen";
-import {staminaGuard, staminaView, type StaminaUse} from "./stamina";
+import {
+  pinStamina,
+  staminaGuard,
+  staminaView,
+  type StaminaUse,
+} from "./stamina";
 import {
   advanceIntro,
   choosable,
@@ -75,12 +87,49 @@ export type Ctx4 = {
   /** 操作の番号（`me` のときは空） */
   op: string;
   place: Place4;
+  /**
+   * 人ごとの書類のほかに読んだ書類（段12。市場の出品）。操作の `reads` は取引の中で、
+   * 部品の `look` は取引のあとで読む。名前は `Read4` の `name`
+   */
+  side?: Readonly<Record<string, readonly Row4[]>>;
 };
+
+/* ============================================ 人ごとの書類のほかの書類（段12） */
+
+/**
+ * 人ごとの書類のほかに読み書きする入れ物（段12。#1773）。道は行き先（試し・本番）ごとに
+ * `serve.ts` が決める（部品は道を知らない）
+ */
+export type SideCol4 = "listings";
+
+/** 読む問い。`id` があれば1件、無ければ条件で引く */
+export type Read4 = {
+  /** 読んだものを入れる名前（`c.side[name]`） */
+  name: string;
+  col: SideCol4;
+  id?: string;
+  where?: readonly (readonly [string, "==" | "<=",
+    string | number | boolean])[];
+  order?: readonly (readonly [string, "asc" | "desc"])[];
+  limit?: number;
+  /** 取引の外の読みを、温かいインスタンスで持つ時間（ms。古くてよい売り台だけ） */
+  cacheMs?: number;
+};
+
+/** 読んだ1件 */
+export type Row4 = {id: string; data: Json};
+
+/** 書く1件（中身の全部を書く。同じ取引で読んだものに重ねて作る） */
+export type Put4 = {col: SideCol4; id: string; data: Json};
 
 /** 部品の `run` が返す結果 */
 export type Done4 =
-  | {ok: true; got?: Json; events?: string[]}
-  | {ok: false; why: string};
+  | {ok: true; got?: Json; events?: string[]; puts?: Put4[]}
+  /**
+   * 断っても書くもの（`puts`）は、人の書類を変えない片付けだけ（期限の過ぎた出品を売り台から
+   * 下げる。G-44）。書いた回は、口が同じ操作を1度だけやり直す（`serve.ts`）
+   */
+  | {ok: false; why: string; puts?: Put4[]};
 
 /** 操作の部品の1つ（`B` は形を見たあとの本文） */
 export type OpDef4<B> = {
@@ -97,6 +146,16 @@ export type OpDef4<B> = {
    * 操作がスタミナを動かしたら、受け口が断る**（段3。試しだけの操作は見張りの外）
    */
   stamina?: StaminaUse;
+  /**
+   * 始めた1回の中の段の呼び出し（合図を出した・押した・終える）。1日の枠は `game4-act` でなく
+   * `game4-play`（K-63 × 1回の段の呼び出しの上限）で数える（V-X08-2。段5）
+   */
+  inPlay?: boolean;
+  /**
+   * 取引の中で、人ごとの書類のほかに読む書類（段12。市場の出品）。読んだものは `c.side` に入り、
+   * `run` が返す `puts` を同じ取引で書く
+   */
+  reads?(body: B, c: Ctx4): Read4[];
   /** 書類の写しを書き換える。断るときは `{ok: false}`（写しは捨てる） */
   run(s: Life4, body: B, c: Ctx4): Done4;
 };
@@ -108,6 +167,8 @@ export type AnyOp4 = {
   trialOnly?: boolean;
   hobby?: Hobby4;
   stamina?: StaminaUse;
+  inPlay?: boolean;
+  reads?(body: unknown, c: Ctx4): Read4[];
   run(s: Life4, body: unknown, c: Ctx4): Done4;
 };
 
@@ -127,8 +188,19 @@ export type Part4 = {
   ops: readonly AnyOp4[];
   /** 取引の頭で呼ぶ（時間の限りのある段の締め切りなど）。変えたら true */
   settle?: (s: Life4, now: number) => boolean;
+  /**
+   * 操作を受ける前に、その操作の名前を見て、操作の写しに当てる（読み出しでは呼ばない。同じ操作の
+   * 番号の2度目・形や関所で断った操作でも呼ばない。部品が断れば、写しごと捨てる）。島の休む場所で
+   * 休んでいる人が、ほかの操作をしたら立たせる、など（段3の `rest`）
+   */
+  beforeOp?: (s: Life4, type: string, now: number) => void;
   /** 画面に返す形に足す欄（鍵は部品の名前） */
   view?: (s: Life4, c: Ctx4) => unknown;
+  /**
+   * 画面に返す形のために、取引のあとで読む書類（取引の外。段12。市場の売り台と自分の出品）。
+   * 読んだものは `view` の `c.side` に入る
+   */
+  look?: (c: Ctx4) => Read4[];
 };
 
 /** 部品をまとめた並び */
@@ -193,15 +265,16 @@ function clone<T>(v: T): T {
 }
 
 /**
- * **始めた人の書類**（表1-3 の形。`v` は 4）。はじめの配りもの（V-B04-3）のうち、
- * ここで渡すのはコイン（K-66）だけ。最初のレシピとその材料は、レシピを本物の料理に決める
- * クッキングの段（5段目）がここに足す。
+ * **始めた人の書類**（表1-3 の形。`v` は 4）。はじめの配りもの（V-B04-3）のコイン（K-66）と、
+ * 最初のレシピとその材料（段5。`cook.ts` の `giveStarter`）を渡す。
  * @param {string} uid 本人
  * @param {number} now いま
+ * @param {string} island 章の島（はじめの配りものを置く先。持ち物は章をまたいで書類の直下に持つ。U-06）
  * @return {Life4} 書類
  */
-export function fresh4(uid: string, now: number): Life4 {
-  return {
+export function fresh4(uid: string, now: number,
+  island: string = LEDGER_PREFIX): Life4 {
+  const s: Life4 = {
     island: LEDGER_PREFIX,
     uid,
     made: now,
@@ -238,6 +311,8 @@ export function fresh4(uid: string, now: number): Life4 {
     local: {},
     stall: {day: "", n: 0, sold: 0, coins: 0},
   };
+  giveStarter(s, island, now);
+  return s;
 }
 
 /* ======================================================= 行動の数え */
@@ -299,6 +374,7 @@ export function credit(
   c: Ctx4,
 ): Progress4 {
   const p = noProgress();
+  const lv0 = residentLevel(s.residentXp);
   for (const ev of events) {
     noteEvent(s, ev);
     const t = dailyHit(s, ev, c.op, c.now);
@@ -313,6 +389,7 @@ export function credit(
     p.coins += g.coins;
   }
   settleProgress(s, c, p);
+  pinStamina(s, lv0, c.now);
   return p;
 }
 
@@ -332,6 +409,8 @@ export type Out4 =
       got?: Json;
       /** 同じ番号の2度目だった */
       again?: boolean;
+      /** 人ごとの書類のほかに書くもの（段12。同じ取引で書く） */
+      puts: Put4[];
     };
 
 /**
@@ -344,14 +423,16 @@ export type Out4 =
 export function prepare(raw: Json | null, c: Ctx4, reg: Reg4): Life4 | null {
   let s: Life4;
   if (!raw || typeof raw.made !== "number") {
-    s = {...clone(raw ?? {}), ...fresh4(c.uid, c.now)} as Life4;
+    s = {...clone(raw ?? {}), ...fresh4(c.uid, c.now, c.world.island)} as Life4;
   } else if (raw.v !== DATA_VERSION) {
     return null;
   } else {
     s = clone(raw) as unknown as Life4;
   }
   const p = noProgress();
+  const lv0 = residentLevel(s.residentXp);
   settleProgress(s, c, p);
+  pinStamina(s, lv0, c.now);
   ensureDaily(s, c.world, c.uid, c.now);
   for (const part of reg.parts) part.settle?.(s, c.now);
   return s;
@@ -389,7 +470,7 @@ export function me4(raw: Json | null, c: Ctx4, reg: Reg4): Out4 {
   if (!s) return {kind: "maintenance"};
   const write = changed(s, raw);
   if (write) stamp(s, c.now);
-  return {kind: "done", s, write, ok: true};
+  return {kind: "done", s, write, ok: true, puts: []};
 }
 
 /**
@@ -413,7 +494,7 @@ export function act4(
   const headOnly = (ok: boolean, extra: Partial<Out4> = {}): Out4 => {
     const write = changed(s, raw);
     if (write) stamp(s, c.now);
-    return {kind: "done", s, write, ok, ...extra} as Out4;
+    return {kind: "done", s, write, ok, puts: [], ...extra} as Out4;
   };
   const prev = (s.ops ?? []).find((o) => isObj(o) && o.op === act.op);
   if (prev) {
@@ -428,8 +509,9 @@ export function act4(
   }
   const work = clone(s);
   const before = new Set(Object.keys(work.hobbies ?? {}));
+  for (const part of reg.parts) part.beforeOp?.(work, act.type, c.now);
   const r = def.run(work, act.body, c);
-  if (!r.ok) return headOnly(false, {why: r.why});
+  if (!r.ok) return headOnly(false, {why: r.why, puts: r.puts ?? []});
   const guard = def.trialOnly ? null :
     staminaGuard(def.stamina, s, work, c.now);
   if (guard) return headOnly(false, {why: guard});
@@ -442,7 +524,8 @@ export function act4(
   const got: Json = {...(r.got ?? {}), ...(moved ? {progress: p} : {})};
   work.ops = [...(work.ops ?? []), {op: act.op, got}].slice(-OPS_KEEP);
   stamp(work, c.now);
-  return {kind: "done", s: work, write: true, ok: true, got};
+  return {kind: "done", s: work, write: true, ok: true, got,
+    puts: r.puts ?? []};
 }
 
 /* ======================================================= 画面に返す形 */

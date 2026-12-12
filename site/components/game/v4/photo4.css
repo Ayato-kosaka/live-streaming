@@ -1,0 +1,115 @@
+/*
+ * 確かめ台の名所写真家の欄（`PhotoBench`）。遊ぶ枠（空・丘・枠・フラッシュ・判定の字）は試作の `v4.css` を
+ * そのまま使い、ここは展望台の並びと、遠くが見えない景色（霧・雲）だけを持つ。色と厚みは島の札
+ * （`app/css/tokens.css`）から引く。押す的は 48px 以上。
+ */
+
+.ph4-meta {
+  margin-top: 4px;
+}
+
+.ph4-bench {
+  --gv4-h: auto;
+  max-width: 560px;
+  margin: 12px auto 0;
+}
+/* 景色の縦横を、スマホと広い面で近づける（枠と影の大きさの見え方を揃える） */
+.ph4-game {
+  min-height: 560px;
+}
+@media (min-width: 900px) {
+  .ph4-game {
+    min-height: 640px;
+  }
+}
+
+/* 影（撮っている名所によらない共通の形）。大きさだけが手がかり */
+.ph4-shape {
+  position: absolute;
+  z-index: 1;
+  height: auto;
+  fill: #2a2418;
+  opacity: 0.32;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+/* 遠くが見えない景色。名所が無い島は霞、機会が無いときは雲 */
+.ph4-view.is-empty .gv4-view-sky {
+  background: linear-gradient(#c9dbe8, #e6eef2 62%, #f5efe0);
+}
+.ph4-view.is-cloudy .gv4-view-sky {
+  background: linear-gradient(#9aa3b0, #c4c9d0 62%, #dcdcd6);
+}
+.ph4-view.is-cloudy .gv4-view-hills {
+  filter: saturate(0.45) brightness(0.92);
+}
+.ph4-fog {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 22% at 22% 38%, rgba(255, 255, 255, 0.85), transparent 70%),
+    radial-gradient(46% 24% at 72% 30%, rgba(255, 255, 255, 0.8), transparent 70%),
+    radial-gradient(60% 26% at 50% 58%, rgba(255, 255, 255, 0.7), transparent 72%);
+}
+.ph4-view.is-cloudy .ph4-fog {
+  background:
+    radial-gradient(40% 22% at 22% 38%, rgba(236, 238, 242, 0.95), transparent 70%),
+    radial-gradient(46% 24% at 72% 30%, rgba(226, 229, 234, 0.95), transparent 70%),
+    radial-gradient(60% 26% at 50% 58%, rgba(240, 241, 244, 0.85), transparent 72%);
+}
+
+/* 撮影の機会（空いている数だけ色が付く） */
+.ph4-chances {
+  display: flex;
+  gap: 2px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.ph4-chances li {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: #b3b5c2;
+  opacity: 0.55;
+}
+.ph4-chances li.is-on {
+  color: var(--accent-deep);
+  opacity: 1;
+}
+
+.ph4-deck {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  width: 100%;
+}
+.ph4-deck .lv4-sub {
+  margin: 0;
+  text-align: center;
+}
+.ph4-guide {
+  font-weight: 800;
+}
+
+/* 全部外れたとき。何の名所かは出さず、影だけを置く */
+.ph4-blank {
+  position: relative;
+  width: min(220px, 60%);
+  aspect-ratio: 4 / 3;
+}
+.ph4-blank .ph4-shape {
+  opacity: 0.18;
+}
+
+/* 押せないとき（名所が無い・天候が悪い・スタミナが足りない）は、厚みを消して平らに置く */
+.ph4 .gv4-go:disabled {
+  opacity: 0.55;
+  box-shadow: none;
+  transform: translateY(4px);
+  cursor: default;
+}

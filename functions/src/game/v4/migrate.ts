@@ -10,7 +10,9 @@
  *   （VM-16〜VM-18: いまの `errand.collect`・`cook.collect`・`farm.harvest` と同じ計算）
  * - 一覧と対応表のどちらにも無い鍵が1つでも在れば、その書類は書かずに止める（VM-22・VM-32）。
  *   `lifeOf` が読むときに黙って落とす鍵（4.5）を、移行で消さないため
- * - ご判断待ちの分岐は `answers.ts` の表だけを読む
+ * - 2026-12-12 のご回答（6章）の形だけを持つ: 園芸の経験値は写さず記録にも残さない（U-10・VM-12）・
+ *   病気の子は治して満腹度を上限で置く（U-04・VM-28）・導入クエストは全員に頭から置く（M-2・VM-23）・
+ *   持ち物は章をまたいで書類の直下に持つ（U-06）。答えごとの分岐は置かない（表8-1 T-01）
  */
 
 import {createHash} from "crypto";
@@ -21,7 +23,6 @@ import {
   GAME_ISLAND,
   HENS,
   HOBBIES,
-  PET,
   PETS,
   PLOTS,
   STOVES,
@@ -37,7 +38,6 @@ import {
   type QuestNeed,
 } from "../rules.gen";
 import {lifeOf, reduce, type Got, type IslandView, type Life} from "../reducer";
-import {ANSWERS, type Answers} from "./answers";
 import {
   DISHES4,
   INITIAL_OLD,
@@ -82,7 +82,7 @@ export type Row = {id: string; place: string; field: string; dest: Dest};
 const P = "gamePlayers/{島}_{uid}";
 const I = "gameIsland/{島}";
 const L = "gameListings/{id}";
-/** 表2-1（推奨の答えのときの行き先）。`rowsFor` が答えで R24・R25 を差し替える */
+/** 表2-1（2026-12-12 のご回答の行き先） */
 const ROW_LIST: ReadonlyArray<[string, string, string, Dest]> = [
   ["R01", P, "書類 ID", "keep"],
   ["R02", P, "island・uid", "keep"],
@@ -95,7 +95,7 @@ const ROW_LIST: ReadonlyArray<[string, string, string, Dest]> = [
   ["R09", P, "cooked", "convert"],
   ["R10", P, "xp.errand", "convert"],
   ["R11", P, "xp.cook", "convert"],
-  ["R12", P, "xp.farm", "convert"],
+  ["R12", P, "xp.farm", "drop"],
   ["R13", P, "xp.pet", "convert"],
   ["R14", P, "dex", "convert"],
   ["R15", P, "seeds", "convert"],
@@ -149,25 +149,19 @@ export const NOT_WRITTEN: readonly string[] =
   ["R53", "R54", "R55", "R56", "R57"];
 
 /**
- * 答えに合わせた57行（表6-2: U-04 で R24・R25 の行き先が変わる）。
- * @param {Answers} a 答え
+ * 57行（表2-1）。
  * @return {Row[]} 57行
  */
-export function rowsFor(a: Answers = ANSWERS): Row[] {
-  return ROW_LIST.map(([id, place, field, dest]) => {
-    let d = dest;
-    if (id === "R24") d = a.U04 === "A" ? "keep" : a.U04 === "C" ? "drop" : d;
-    if (id === "R25") d = a.U04 === "A" ? "keep" : "drop";
-    return {id, place, field, dest: d};
-  });
+export function rowsFor(): Row[] {
+  return ROW_LIST.map(([id, place, field, dest]) => ({id, place, field, dest}));
 }
 
 /* ================================================================ 共通 */
 
 /** 書類の中身 */
 export type Data = Record<string, unknown>;
-/** 移行の場（時刻と答え） */
-export type Ctx = {now: number; answers?: Answers};
+/** 移行の場（時刻） */
+export type Ctx = {now: number};
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const num = (v: unknown): number =>
@@ -290,13 +284,10 @@ export function unknownOfPlayer(raw: Data): string[] {
  */
 export function unknownOfPlayer4(doc: Data): string[] {
   const out: string[] = [];
-  const bags: unknown[] = [doc.bag];
-  if (isObj(doc.local)) {
-    for (const l of Object.values(doc.local)) if (isObj(l)) bags.push(l.bag);
-  }
-  for (const b of bags) {
-    if (!isObj(b)) continue;
-    for (const k of Object.keys(b)) if (!knownBagKey4(k)) out.push(`bag:${k}`);
+  if (isObj(doc.bag)) {
+    for (const k of Object.keys(doc.bag)) {
+      if (!knownBagKey4(k)) out.push(`bag:${k}`);
+    }
   }
   if (isObj(doc.trips)) {
     for (const t of Object.values(doc.trips)) {
@@ -380,21 +371,12 @@ function collect(
 }
 
 /**
- * 導入クエストの手順の島民経験値（K-04）。
- * @param {string} ev 手順
- * @return {number} 島民経験値
- */
-function introXp(ev: string): number {
-  return K["K-04"].find((s) => s.ev === ev)?.xp ?? 0;
-}
-
-/**
  * **人ごとの書類を Ver.4 の形にする**（表2-1 の R01〜R37。VM-12〜VM-25）。
  * - `made` が無い（まだ始めていない）書類と、`v` が 4 の書類は書かない（VM-4）
  * - 一覧と対応表に無い鍵が在れば、書かずに止める（VM-22）
  * - 写す前の中身を `pre` に置く（VM-35）。ジュエルの台帳は読まない・書かない（VM-2）
  * @param {Data} raw 書類の中身
- * @param {Ctx} ctx 移行の時刻と答え
+ * @param {Ctx} ctx 移行の時刻
  * @return {PlayerOut} 結果
  */
 export function migratePlayer(raw: Data, ctx: Ctx): PlayerOut {
@@ -412,11 +394,10 @@ export function migratePlayer(raw: Data, ctx: Ctx): PlayerOut {
 /**
  * `migratePlayer` の本体（読めない鍵が無いと確かめたあと）。
  * @param {Data} raw 書類の中身
- * @param {Ctx} ctx 移行の時刻と答え
+ * @param {Ctx} ctx 移行の時刻
  * @return {PlayerOut} 結果
  */
 function convertPlayer(raw: Data, ctx: Ctx): PlayerOut {
-  const a = ctx.answers ?? ANSWERS;
   const now = ctx.now;
   const rows = new Set<string>(["R01", "R02", "R03", "R35", "R37"]);
   const has = (k: string, row: string) => {
@@ -486,9 +467,7 @@ function convertPlayer(raw: Data, ctx: Ctx): PlayerOut {
   has("farmN", "R20");
   rows.add("R04");
 
-  /* --- 経験値（VM-12・VM-13） */
-  const farmXp = life1.xp.farm ?? 0;
-  const farmMapped = mapXp("farm", farmXp);
+  /* --- 経験値（VM-13）。園芸の経験値（xp.farm）は写さず、記録にも残さない（U-10・VM-12。R12） */
   const xp = {
     travel: Math.max(mapXp("errand", life1.xp.errand ?? 0),
       floorXp4(oldLevel(life1.xp.errand ?? 0, oldCap("errand")))),
@@ -499,7 +478,6 @@ function convertPlayer(raw: Data, ctx: Ctx): PlayerOut {
     pet: Math.max(mapXp("pet", life1.xp.pet ?? 0),
       floorXp4(oldLevel(life1.xp.pet ?? 0, oldCap("pet")))),
   };
-  if (a.U10 === "C") xp[a.U10to] += farmMapped;
   if (isObj(raw.xp)) for (const r of ["R10", "R11", "R12", "R13"]) rows.add(r);
 
   /* --- 図鑑・最高品質・見た印（VM-20） */
@@ -539,36 +517,20 @@ function convertPlayer(raw: Data, ctx: Ctx): PlayerOut {
   has("wear", "R21");
   has("wear", "R22");
 
-  /* --- ペット（VM-28。U-04 の答えで分ける） */
+  /* --- ペット（VM-28。U-04 のご回答）: 病気の子は治して戻し（病気の欄を写さない）、満腹度は
+     上限（K-72）で置き、時刻を移行の時刻にする。散歩の時刻（walkAt）は写さない（R25） */
   const petState: Record<string, PetState4> = {};
   for (const id of life1.pets) {
-    const was = life1.petState[id];
-    const fresh: PetState4 = {bond: 0, energy: Number(K["K-17"].max),
-      energyAt: now, care: {}, tricks: {}};
-    if (a.U04 === "A") {
-      petState[id] = {...fresh, full: was.full, sick: was.sick};
-    } else if (a.U04 === "B") petState[id] = {...fresh, full: PET.full};
-    else petState[id] = fresh;
+    petState[id] = {bond: 0, energy: Number(K["K-17"].max), energyAt: now,
+      full: Number(K["K-72"].max), fullAt: now, care: {}, tricks: {}};
   }
   has("pets", "R23");
   has("petState", "R24");
   has("walkAt", "R25");
   has("rares", "R26");
 
-  /* --- 導入クエスト（VM-23・6.3。M-2 の答えで分ける） */
-  const done: Record<string, number> = {};
-  let resident = 0;
-  if (a.M2 !== "A") {
-    const evs: string[] = [];
-    if (!life1.tutorial.errand) evs.push("dispatch");
-    if (!life1.tutorial.cook) evs.push("cook");
-    if (life1.pets.length > 0) evs.push("adoptPet");
-    for (const ev of evs) {
-      done[ev] = now;
-      if (a.M2 === "B") resident += introXp(ev);
-    }
-  }
-  if (a.U10 === "A") resident += farmMapped;
+  /* --- 導入クエスト（VM-23・6.3。M-2 のご回答 A）: 全員に頭から置き、終えた扱いの手順を作らない。
+     島民経験値は手順を終えたときに K-77 で入るので、移行では 0。`tutorial` は VM-15 で読んだあと消す */
   has("tutorial", "R27");
 
   /* --- 日ごとの数え・控え */
@@ -584,20 +546,9 @@ function convertPlayer(raw: Data, ctx: Ctx): PlayerOut {
     .filter((o): o is {op: string} => isObj(o) && typeof o.op === "string")
     .map((o) => ({op: o.op, old: true}));
 
-  /* --- 持ち物の置き場（U-06。C だけ章の島ごと） */
-  const local: Record<string, unknown> = {};
-  const top: Data = {bag, bagAt};
-  if (a.U06 === "C") {
-    local[String(GAME_ISLAND)] = {points: {}, seats: {}, shots: {}, bag, bagAt};
-    top.bag = {};
-    top.bagAt = {};
-  }
-
   const legacy: Data = {
     from: PREV_VERSION,
     at: now,
-    farmXp,
-    farmLevel: oldLevel(farmXp, oldCap("farm")),
     refund,
     refundSeeds,
     refundFert,
@@ -621,7 +572,7 @@ function convertPlayer(raw: Data, ctx: Ctx): PlayerOut {
     starterAt: raw.made,
     legacy,
     pre: clone(raw),
-    residentXp: resident,
+    residentXp: 0,
     xp,
     hobbies,
     recipes: clone(raw.recipes ?? []),
@@ -635,22 +586,22 @@ function convertPlayer(raw: Data, ctx: Ctx): PlayerOut {
     petState,
     rares: clone(raw.rares ?? {}),
     decks: {},
-    intro: {done},
+    intro: {done: {}},
     story: {done: {}},
     coins: life1.coins + refund,
-    ...top,
+    bag,
+    bagAt,
     stamina: {v: Number(K["K-11"]), at: now},
     trips,
     edit: {queue: [], lanes: {}, done: []},
     buffs: {},
     play: {},
-    local,
+    local: {},
     stall: {day: "", n: 0, sold: 0, coins: 0},
   });
   for (const k of ["ads", "adTicket", "jewelDebt"]) {
     if (raw[k] !== undefined) doc[k] = clone(raw[k]);
   }
-  if (a.U04 === "A" && raw.walkAt !== undefined) doc.walkAt = raw.walkAt;
   return {kind: "write", doc, rows: [...rows].sort()};
 }
 
@@ -1248,14 +1199,9 @@ function measurePlayer(m: Measure, p: string, d: Data): void {
         .filter((t) => isObj(t) && t.old === true).length;
     }
     if (OLD_JOBS.some((k) => d[k] !== undefined)) m.leftover += 1;
-    const bags = [d.bag, ...(isObj(d.local) ? Object.values(d.local)
-      .map((l) => isObj(l) ? l.bag : undefined) : [])];
-    for (const b of bags) {
-      if (!isObj(b)) continue;
-      for (const [k, n] of Object.entries(b)) {
-        if (k.startsWith("m:")) add(m.foods, k, num(n));
-        if (k.startsWith("d:")) m.dishes += num(n);
-      }
+    for (const [k, n] of Object.entries(isObj(d.bag) ? d.bag : {})) {
+      if (k.startsWith("m:")) add(m.foods, k, num(n));
+      if (k.startsWith("d:")) m.dishes += num(n);
     }
     const xp = isObj(d.xp) ? d.xp : {};
     m.levels[p] = {travel: level4(num(xp.travel)), cook: level4(num(xp.cook)),

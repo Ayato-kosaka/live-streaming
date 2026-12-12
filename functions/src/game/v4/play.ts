@@ -5,7 +5,7 @@
  *
  * 1回は「始める」「段を送る」「終える」の3つの操作で組み、どれも1操作1取引（G-92）。
  *
- * - **始める**: 同じ趣味の1回が残っていれば、それを返すだけ（続きから再開。引き直さない・
+ * - **始める**: 同じ置き場の1回が残っていれば、それを返すだけ（続きから再開。引き直さない・
  *   材料や席を重ねて使わない・始めた回数に数えない）。無ければ、その日に始めた回数（K-63）を
  *   見てから、呼ぶ側の `make` に中身を作らせて置く。`make` が材料・席・撮影の機会・スタミナを
  *   使うのは、この新しい1回のときだけ
@@ -19,6 +19,10 @@
  *
  * 中身（合図の並び・問いと選択肢・撮る対象）の作り方と判定は、段ごとの操作の部品が持つ。
  * ここは形と順番だけを持つ（3〜7段の担当が、中身の関数を渡すだけで使える）。
+ *
+ * **1回の置き場**（`PlaySlot`）は、美食家・名所写真家は趣味ごとに1つ（`play.gourmet`・`play.photo`）、
+ * クッキングはコンロごとに1つ（`play.cook.<コンロの番号>`。V-C03-8・表1-7）。どの関数も置き場の名前を
+ * 受け取り、同じ置き場の1回だけを見る（空いているコンロでは、別のコンロの1品と関係なく始められる）。
  */
 
 import {bumpDay, todayCount} from "./day";
@@ -26,8 +30,72 @@ import {K} from "./k.gen";
 import {type Life4, type Play4} from "./shape";
 
 /** ミニゲームを持つ趣味（`play` の鍵） */
-export type PlaySlot = "cook" | "gourmet" | "photo";
-export const PLAY_SLOTS: readonly PlaySlot[] = ["cook", "gourmet", "photo"];
+export type PlayHobby = "cook" | "gourmet" | "photo";
+export const PLAY_SLOTS: readonly PlayHobby[] = ["cook", "gourmet", "photo"];
+
+/** コンロ1台の置き場（`play.cook.<コンロの番号>`。番号は1から） */
+export type StoveSlot = `cook.${number}`;
+
+/** 1回の置き場（美食家・名所写真家は趣味ごと、クッキングはコンロごと） */
+export type PlaySlot = "gourmet" | "photo" | StoveSlot;
+
+/**
+ * コンロの番号の置き場。
+ * @param {number} no コンロの番号（1から）
+ * @return {StoveSlot} 置き場
+ */
+export function stoveSlot(no: number): StoveSlot {
+  return `cook.${no}`;
+}
+
+/**
+ * コンロの1回を並べた入れ物から、コンロの番号の鍵だけを残す（前の形の `play.cook` の欄を持ち越さない）。
+ * @param {unknown} row 入れ物
+ * @return {Record<string, Play4>} 番号 → 1回
+ */
+export function stoveRow(row: unknown): Record<string, Play4> {
+  const out: Record<string, Play4> = {};
+  if (typeof row !== "object" || row === null) return out;
+  for (const [k, v] of Object.entries(row as Record<string, unknown>)) {
+    if (/^[1-9]\d*$/.test(k) && typeof v === "object" && v !== null) {
+      out[k] = v as Play4;
+    }
+  }
+  return out;
+}
+
+/**
+ * 置き場の1回を読む。
+ * @param {Life4} s 書類
+ * @param {PlaySlot} slot 置き場
+ * @return {Play4 | undefined} 1回
+ */
+export function playAt(s: Life4, slot: PlaySlot): Play4 | undefined {
+  const m = /^cook\.(\d+)$/.exec(slot);
+  if (m) return stoveRow(s.play?.cook)[m[1]];
+  return (s.play as Record<string, Play4 | undefined> | undefined)?.[slot];
+}
+
+/**
+ * 置き場に1回を置く・外す（`null`）。
+ * @param {Life4} s 書類（書き換える）
+ * @param {PlaySlot} slot 置き場
+ * @param {Play4 | null} p 1回
+ */
+function putPlay(s: Life4, slot: PlaySlot, p: Play4 | null): void {
+  const m = /^cook\.(\d+)$/.exec(slot);
+  if (m) {
+    const row = stoveRow(s.play?.cook);
+    if (p) row[m[1]] = p;
+    else delete row[m[1]];
+    s.play = {...s.play, cook: row};
+    return;
+  }
+  const rest = {...s.play} as Record<string, Play4 | undefined>;
+  if (p) rest[slot] = p;
+  else delete rest[slot];
+  s.play = rest as Life4["play"];
+}
 
 /** 1段の控え（表1-7 の `steps`） */
 export type PlayStep = Play4["steps"][number];
@@ -57,7 +125,7 @@ export function playsLeft(s: Life4, now: number): number {
 /**
  * **1回を始める。** 残っている1回があれば、それを返す（`make` を呼ばない）。
  * @param {Life4} s 書類（書き換える）
- * @param {PlaySlot} slot 趣味
+ * @param {PlaySlot} slot 置き場
  * @param {number} now いま
  * @param {Function} make 新しい1回の中身を作る（材料などを使う）。断るなら理由の字
  * @return {{play: Play4, resumed: boolean} | {why: string}} 1回か、断る理由
@@ -68,14 +136,14 @@ export function beginPlay(
   now: number,
   make: () => Fresh | {why: string},
 ): {play: Play4; resumed: boolean} | {why: string} {
-  const cur = s.play?.[slot];
+  const cur = playAt(s, slot);
   if (cur) return {play: cur, resumed: true};
   if (playsLeft(s, now) <= 0) return {why: "limit"};
   const f = make();
   if ("why" in f) return f;
   const play: Play4 = {id: f.id, startedAt: now, seed: f.seed, plan: f.plan,
     steps: [], shownAt: null, paid: f.paid};
-  s.play = {...s.play, [slot]: play};
+  putPlay(s, slot, play);
   s.playDay = bumpDay(s.playDay, now);
   return {play, resumed: false};
 }
@@ -83,11 +151,11 @@ export function beginPlay(
 /**
  * 時間の限りのある段を出した時刻を控える（出したときにだけ呼ぶ）。
  * @param {Life4} s 書類（書き換える）
- * @param {PlaySlot} slot 趣味
+ * @param {PlaySlot} slot 置き場
  * @param {number} now いま
  */
 export function markShown(s: Life4, slot: PlaySlot, now: number): void {
-  const p = s.play?.[slot];
+  const p = playAt(s, slot);
   if (p && p.shownAt === null) p.shownAt = now;
 }
 
@@ -95,7 +163,7 @@ export function markShown(s: Life4, slot: PlaySlot, now: number): void {
  * **取引の頭で呼ぶ。** 時間の限りのある段が出ていて、締め切りを過ぎていれば「逃した」として
  * 足す（VM-10）。締め切りを持たない段（`deadline` が null を返す）は進めない。
  * @param {Life4} s 書類（書き換える）
- * @param {PlaySlot} slot 趣味
+ * @param {PlaySlot} slot 置き場
  * @param {number} now いま
  * @param {Function} deadline 出した時刻からの締め切り（無ければ null）
  * @return {boolean} 足したか
@@ -106,7 +174,7 @@ export function settlePlay(
   now: number,
   deadline: (plan: Play4["plan"], i: number, shownAt: number) => number | null,
 ): boolean {
-  const p = s.play?.[slot];
+  const p = playAt(s, slot);
   if (!p || p.shownAt === null) return false;
   const i = p.steps.length;
   const due = deadline(p.plan, i, p.shownAt);
@@ -124,7 +192,7 @@ export type StepOut =
 /**
  * **段を1つ送る。** 判定の済んだ段は書き換えずに前の判定を返す。段は順に1つずつ。
  * @param {Life4} s 書類（書き換える）
- * @param {PlaySlot} slot 趣味
+ * @param {PlaySlot} slot 置き場
  * @param {number} i 段の番号
  * @param {unknown} input 入力
  * @param {number} now いま
@@ -141,7 +209,7 @@ export function stepPlay(
   total: number,
   judge: (plan: Play4["plan"], i: number, input: unknown) => string | null,
 ): StepOut {
-  const p = s.play?.[slot];
+  const p = playAt(s, slot);
   if (!p) return {why: "no-play"};
   if (!Number.isInteger(i) || i < 0) return {why: "bad-request"};
   if (i < p.steps.length) return {step: p.steps[i], already: true};
@@ -157,15 +225,13 @@ export function stepPlay(
 /**
  * **1回を終える**（外して返す）。残っていなければ null。
  * @param {Life4} s 書類（書き換える）
- * @param {PlaySlot} slot 趣味
+ * @param {PlaySlot} slot 置き場
  * @return {Play4 | null} 終えた1回
  */
 export function endPlay(s: Life4, slot: PlaySlot): Play4 | null {
-  const p = s.play?.[slot];
+  const p = playAt(s, slot);
   if (!p) return null;
-  const rest = {...s.play};
-  delete rest[slot];
-  s.play = rest;
+  putPlay(s, slot, null);
   return p;
 }
 

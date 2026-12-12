@@ -38,6 +38,8 @@ export type View4 = {
   };
   /** 基本採集（`gather.ts` の `gatherView`。段3） */
   gather: Gather4;
+  /** 旅歩き（`travel.ts` の `travelView`。段4） */
+  travel: Travel4;
   /** 試しの書類のときだけ（押せる行動の並び） */
   trial?: { events: string[] } | null;
 };
@@ -52,6 +54,34 @@ export type Gather4 = {
   waiting: Record<PointKind4, { n: number; nextAt: number | null }>;
   canShake: boolean;
   have: Record<string, number>;
+};
+
+/** 乗り物の4段（K-21。短い順） */
+export type Ride4 = "walk" | "bus" | "mini" | "flix";
+
+/** 旅歩きの欄（都市・乗り物・かかる時間と、出ている旅の帰る時刻だけ。持ち帰る数・確率・山札の種は返らない） */
+export type Travel4 = {
+  level: number;
+  slots: number;
+  trips: { slot: string; city: string | null; ride: string | null; startedAt: number; endsAt: number; ready: boolean; old: boolean }[];
+  cities: { id: string; name: string; lv: number; open: boolean; rares: { have: number; of: number } }[];
+  rides: { id: Ride4; name: string; min: number; lv: number; open: boolean }[];
+  /** 決まりの表（`content/game.ts`）に無い、都市でしか出ない素材と新しい珍品の名前（珍品の絵が無ければ `art` は null） */
+  names?: { foods: Record<string, string>; rares: Record<string, { name: string; art: string | null }> };
+};
+
+/** 受け取ったもの（`travel.ts` の `Received`。珍品が先） */
+export type Received4 = {
+  rare: string | null;
+  slot: string;
+  city: string | null;
+  ride: string | null;
+  items: Record<string, number>;
+  coins: number;
+  xp: number;
+  firstCity: boolean;
+  level: { from: number; to: number };
+  opened: { cities: string[]; rides: Ride4[] };
 };
 
 /** 採れたもの（`gather.ts` の `Gathered`） */

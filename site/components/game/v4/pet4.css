@@ -1,0 +1,222 @@
+/*
+ * 確かめ台のペットの欄（`PetBench`）。色と厚みは島の札（`app/css/tokens.css`）から引く。
+ * 1匹を1枚の札に（広い画面では2枚横に）並べ、迎える子は1行ずつ（迎える前の確かめは、押した行の下に開く）。
+ * 押す的は 48px 以上。
+ */
+
+.pt4-h {
+  margin: 14px 0 4px;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.pt4-msg {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: var(--r-2);
+  background: #eef8e6;
+  font-weight: 800;
+}
+.pt4-msg.is-bad {
+  background: #fff0e6;
+}
+
+.pt4-pets {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 900px) {
+  .pt4-pets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.pt4-pet {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 2.5px solid var(--frame);
+  border-radius: var(--r-2);
+  background: var(--paper);
+}
+.pt4-pet.is-low {
+  background: #fff7ec;
+}
+
+.pt4-who {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.pt4-who img,
+.pt4-noart {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+.pt4-who-t {
+  display: grid;
+  min-width: 0;
+}
+.pt4-who-t b {
+  font-size: 17px;
+}
+.pt4-mood {
+  justify-self: start;
+  margin-top: 2px;
+  padding: 1px 10px;
+  border-radius: var(--r-pill);
+  background: #e6f4d8;
+  font-size: 13px;
+  font-weight: 800;
+}
+.pt4-mood.is-low {
+  background: #ffe2c4;
+}
+
+.pt4-meter {
+  display: grid;
+  grid-template-columns: 3.5em minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.pt4-k {
+  font-size: 13px;
+  font-weight: 800;
+}
+.pt4-bar {
+  position: relative;
+  height: 12px;
+  overflow: hidden;
+  border: 2px solid var(--frame-dark);
+  border-radius: var(--r-pill);
+  background: #fffdf3;
+}
+.pt4-bar > span {
+  display: block;
+  height: 100%;
+  background: #8fc96a;
+}
+.pt4-bar > span.is-low {
+  background: #f0a050;
+}
+.pt4-bar.is-energy > span {
+  background: #f5c84a;
+}
+.pt4-n {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt4-cares {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 6px;
+}
+.pt4-care {
+  flex-direction: column;
+  min-width: 0;
+  padding: 2px 8px;
+  line-height: 1.2;
+}
+.pt4-care small {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pt4-feed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.pt4-select {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 10px;
+  border: 2.5px solid var(--frame);
+  border-radius: var(--r-2);
+  background: #fffdf3;
+  color: var(--ink);
+  font: inherit;
+}
+.pt4-feed .lv4-sub {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.pt4-tricks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  margin: 0;
+}
+
+.pt4-shop {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pt4-shop li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 2px solid var(--frame);
+  border-radius: var(--r-2);
+  background: var(--paper);
+}
+.pt4-shop li.is-home {
+  border-style: dashed;
+  background: transparent;
+}
+.pt4-shop img,
+.pt4-shop .pt4-noart {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+.pt4-grow {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.pt4-home {
+  justify-self: start;
+  margin-top: 2px;
+  padding: 1px 10px;
+  border-radius: var(--r-pill);
+  background: #e6f4d8;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.pt4-ask {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 12px;
+  border: 2.5px solid var(--frame-dark);
+  border-radius: var(--r-2);
+  background: #fffbe8;
+}
+.pt4-ask p {
+  margin: 0 0 6px;
+}
+.pt4-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

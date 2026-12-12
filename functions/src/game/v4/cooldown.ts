@@ -7,7 +7,8 @@
  * | 採集ポイント | ポイントごと | `local.{島}.points`（ポイント → 使った時刻） | K-09 |
  * | 店の空席 | 席ごと | `local.{島}.seats`（飲食店街 → 使った時刻の並び） | K-15 |
  * | 撮影の機会 | 機会ごと | `local.{島}.shots`（機会 → 使った時刻） | K-16 |
- * | ペット | 元気は量・世話は種類ごと | `petState.{ペット}.energy/energyAt`・`care` | K-17・K-18 |
+ * | ペット | 元気は量・世話は種類ごと（ご飯を除く） | `petState.{ペット}.energy/energyAt`・`care` |
+ * | | | | K-17・K-18 |
  *
  * - **どれも「使った1つが、それぞれの時間のあとに1つずつ戻る」形**（V-D06-2）。全部が一斉に
  *   戻る形・決まった時刻に戻る形を置かない
@@ -17,8 +18,12 @@
  *   採集ポイントの種類・世話の種類）だけで決まり、対象を受け取らない
  * - **時間短縮（ジュエル・広告）は受け取らない**（V-D06-6）。ここの関数には進める量の引数が無い
  *
- * スタミナ（K-11・K-13）は4系統の外だが、同じ「ある時点の値とその時刻」の形なので、
+ * スタミナ（K-11・K-13・K-74）は4系統の外だが、同じ「ある時点の値とその時刻」の形なので、
  * 量の部品（`meterRead` ほか）を共に使う。
+ *
+ * **ペットのご飯は、ここで区切らない**（V-C08-4。表8-1 T-09）。ご飯は間隔でなく満腹度（K-72）で
+ * 区切るので、世話の間隔（K-18）の `feed` を読まない（`recoverMs("care", "feed")` は投げる）。
+ * 満腹度は時間で減る唯一の値（V-G06-1 の例外。V-C08-5）で、戻る向きの4系統とは別に `pet.ts` が持つ。
  *
  * 画面とサーバーを知らない純粋な関数だけを置く。数は K（`k.gen.ts`）からだけ読む。
  */
@@ -33,13 +38,13 @@ export type System4 = "point" | "seat" | "shot" | "care";
 /** 採集ポイントの種類（K-09） */
 export type PointKind = "pick" | "shake";
 
-/** 世話の種類（K-18） */
-export type CareKind = keyof typeof K["K-18"];
+/** 世話の種類のうち、間隔で区切るもの（K-18。ご飯は満腹度で区切るので外す。V-C08-4） */
+export type CareKind = Exclude<keyof typeof K["K-18"], "feed">;
 
 /**
  * 系統ごとの、1つが戻るまでの時間（ms）。
  * @param {System4} system 系統
- * @param {string} sub 採集ポイントの種類（`point`）・世話の種類（`care`）
+ * @param {string} sub 採集ポイントの種類（`point`）・世話の種類（`care`。ご飯は無い）
  * @return {number} 戻るまでの時間（ms）
  */
 export function recoverMs(system: System4, sub?: string): number {
@@ -50,8 +55,9 @@ export function recoverMs(system: System4, sub?: string): number {
   if (system === "seat") return K["K-15"].recoverMin * MIN;
   if (system === "shot") return K["K-16"].recoverMin * MIN;
   const care = K["K-18"] as Readonly<Record<string, number>>;
-  const m = sub ? care[sub] : undefined;
-  if (typeof m !== "number") throw new Error(`知らない世話: ${String(sub)}`);
+  /* ご飯は満腹度で区切る（V-C08-4）。K-18 の `feed` を読まない */
+  const m = sub && sub !== "feed" ? care[sub] : undefined;
+  if (typeof m !== "number") throw new Error(`間隔の無い世話: ${String(sub)}`);
   return m * MIN;
 }
 
@@ -215,11 +221,24 @@ export type Meter = {v: number; at: number};
 export type MeterRule = {max: number; stepMs: number};
 
 /**
- * スタミナの決まり（K-11・K-13）。島民レベルでは変えない（V-D03-1）。
+ * スタミナの上限（V-D03-1）: 島民レベル1で K-11、レベルが1つ上がるごとに K-74 の `perLevel` ずつ
+ * 増え、増える分は `maxBonus` で止まる（数値の試算 `sim.mjs` の `staminaCap` と同じ式）。
+ * @param {number} level 島民レベル（1 から）
+ * @return {number} 上限
+ */
+export function staminaMax(level: number): number {
+  const g = K["K-74"];
+  const lv = Number.isFinite(level) ? Math.max(1, Math.floor(level)) : 1;
+  return K["K-11"] + Math.min(g.maxBonus, g.perLevel * (lv - 1));
+}
+
+/**
+ * スタミナの決まり（上限は島民レベルで決まる K-11 ＋ K-74。戻る速さは K-13）。
+ * @param {number} level 島民レベル（1 から。省けば 1）
  * @return {MeterRule} 決まり
  */
-export function staminaRule(): MeterRule {
-  return {max: K["K-11"], stepMs: K["K-13"].secPerPoint * 1000};
+export function staminaRule(level = 1): MeterRule {
+  return {max: staminaMax(level), stepMs: K["K-13"].secPerPoint * 1000};
 }
 
 /**
