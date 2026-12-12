@@ -85,9 +85,6 @@
   background: #f4ffe9;
   font-weight: 800;
 }
-.sh4-later {
-  margin: 0;
-}
 /* 持っている数を1行に、買う・使うを同じ幅で並べる（3つ横の狭い札でも、ボタンが段違いにならない） */
 .sh4-row {
   display: grid;

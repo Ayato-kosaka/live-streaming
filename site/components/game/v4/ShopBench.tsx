@@ -4,14 +4,12 @@
  * **島のくらし Ver.4 の確かめ台の、売店とアプリのバフの欄。**（#1772。`/me/game-v4` だけが使う）
  *
  * 口が返す `shop`（`functions/src/game/v4/shop.ts` の `shopView`）を並べ、本物の操作を送る:
- * 食材とバフの品を買う（`shop.buy`）・バフを使う（`buff.use`）・動画素材を売る（`shop.sell`）。
+ * 食材とバフの品を買う（`shop.buy`）・バフを使う（`buff.use`）・動画素材と写真素材を売る（`shop.sell`）。
  * 食材と料理を売る欄はクッキングの欄（`CookBench`）にある。
  *
  * - **アプリの名前・紹介・アイコンは `content/apps.ts` から引く**（V-D04-1。ここに字を書き写さない）。
  *   アプリの紹介のページ（`/apps/<slug>`）への入口を置く（V-D04-6。インストールは求めない）
  * - 効いているバフは、残りの回数（旅のバフは付いた旅枠）を出す。効く趣味が開いていなければ、買う・使うを押せない
- * - 撮影の機会のバフ（`nanikore`）の効き目を読む名所写真家（段7）が入るまでは、「名所写真家の撮影ができたら効きます」と出す
- *   （口が名所写真家の欄 `photo` を返すようになったら、出さない）
  *
  * 遊ぶ島の画面ではない。運営とテスターが、決まりどおりに買えて効くかを本物の口で見るための台。
  */
@@ -40,7 +38,7 @@ export type Shop4 = {
   bought: { n: number; cap: number };
   sold: { coins: number; cap: number };
   buffs: Buff4[];
-  media: { key: string; dish: string; name: string; star: number; n: number; value: number }[];
+  media: { key: string; kind: "video" | "photo"; dish: string; name: string; star: number; n: number; value: number }[];
 };
 
 const HOBBY: Record<string, string> = { travel: "旅歩き", gourmet: "美食家", photo: "名所写真家" };
@@ -87,8 +85,6 @@ type Props = {
 export default function ShopBench({ v, busy, onSend }: Props) {
   const shop = (v as View4 & { shop?: Shop4 }).shop;
   if (!shop) return null;
-  /* 名所写真家の欄（段7）が口から返るまでは、撮影の機会のバフの効き目を読む遊びが無い */
-  const photoLive = "photo" in (v as Record<string, unknown>);
   const capLeft = shop.bought.cap - shop.bought.n;
 
   return (
@@ -112,7 +108,6 @@ export default function ShopBench({ v, busy, onSend }: Props) {
               <p className="sh4-eff">{effect(b)}</p>
               {a?.tagline ? <p className="lv4-sub sh4-tagline">{a.tagline}</p> : null}
               {on ? <p className="sh4-state" role="status">{on}</p> : null}
-              {b.on === "shot" && !photoLive ? <p className="lv4-sub sh4-later">名所写真家の撮影ができたら効きます</p> : null}
               {!b.open ? <p className="lv4-sub">{HOBBY[b.hobby] ?? b.hobby}が開くと買えます</p> : null}
               <div className="sh4-row">
                 <span className="sh4-have">持っている {b.have}</span>
@@ -155,7 +150,7 @@ export default function ShopBench({ v, busy, onSend }: Props) {
           {shop.media.map((m) => (
             <li key={m.key}>
               <span className="sh4-grow">
-                <b>{m.name}の動画素材</b> ×{m.n}
+                <b>{m.name}の{m.kind === "photo" ? "写真素材" : "動画素材"}</b> ×{m.n}
                 <Stars n={m.star} size={12} />
               </span>
               <button type="button" className="lv4-btn" disabled={busy || shop.sold.coins + m.value > shop.sold.cap}

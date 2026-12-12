@@ -1123,7 +1123,7 @@ const breaks = {
       "{ [key]: Math.max(Number((_b = s.best) === null || _b === void 0 ? void 0 : _b[key]) || 0, star) }", "{ [key]: star }"),
     red: ["GM-7"]},
   "gm-census": {why: "動画素材の鍵を、Ver.4 の一覧で読めない鍵にする",
-    patches: B("game/v4/catalog", "if (kind === \"d\" || kind === \"v\") {", "if (kind === \"d\") {"),
+    patches: B("game/v4/catalog", "if (kind === \"d\" || kind === \"v\" || kind === \"f\") {", "if (kind === \"d\" || kind === \"f\") {"),
     red: ["GM-7"]},
   "gm-dishview": {why: "画面の料理に配信を付けない",
     patches: B("game/v4/gourmet", "v: d.v, photo: d.photo,", "v: \"\", photo: d.photo,"),

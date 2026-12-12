@@ -59,6 +59,10 @@ const RARE_SET = new Set(RARES4);
 const DINE_SET = new Set(QUIZ_DISHES4.map((d) => d.id));
 /** アプリのバフの品（表1-4 の `b:<アプリ>`。段11） */
 const BUFF_SET = new Set<string>(BUFF_APPS4);
+/**
+ * 写真素材 `f:<名所>:<星>` の名所（建った姿の絵のある予定地。名所写真家の段7。`photo.ts` の `landmarks4` と同じ）
+ */
+const PHOTO_SET = new Set(plotOrder().map((p) => p.id));
 
 /**
  * 食材の名前（いまの素材の一覧、無ければ都市でしか出ない素材）。どちらにも無ければ id のまま。
@@ -123,10 +127,10 @@ export function knownBagKey4(key: string): boolean {
   if (rest.length) return false;
   if (kind === "m") return star === undefined && FOOD_SET.has(id);
   if (kind === "b") return star === undefined && BUFF_SET.has(id);
-  if (kind === "d" || kind === "v") {
+  if (kind === "d" || kind === "v" || kind === "f") {
     const n = Number(star);
-    return (kind === "d" ? DISH_SET : DINE_SET).has(id) &&
-      Number.isInteger(n) && n >= 1 && n <= Number(K["K-53"]);
+    return (kind === "d" ? DISH_SET : kind === "v" ? DINE_SET : PHOTO_SET)
+      .has(id) && Number.isInteger(n) && n >= 1 && n <= Number(K["K-53"]);
   }
   return false;
 }

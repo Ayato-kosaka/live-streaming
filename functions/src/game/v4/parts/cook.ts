@@ -15,7 +15,8 @@
  *   U-07 の推奨 A）→ `buyRecipe`
  * - `dish.eat` `{key}` → 料理を1皿食べてスタミナを戻す（K-14。上限なら断る）→ `eat`
  * - `shop.sell` `{key, n}` → 食材・料理・動画素材を売店に売る（K-57 の買い取り値と1日の上限）
- *   → `sellShop`（動画素材は `sellMedia` も。段11で足した。値は `shop.ts` の `mediaPrice`）
+ *   → `sellShop`（メディア素材は `sellMedia` も。動画素材は段11・写真素材は段7で足した。
+ *   値は `shop.ts` の `mediaPrice`）
  *
  * - **コンロごとに1品**（`play.cook.<コンロの番号>`。V-C03-8・表1-7）。空いているコンロには、ほかの
  *   コンロの1品と関係なく別の料理を入れられる。並ぶ台数は島の発展の段で決まる（K-70。はじめ3台）
@@ -385,13 +386,13 @@ const eatOp = defineOp<{key: string}>({
 });
 
 /**
- * 売店の買い取り値（1つ。K-57）。売れない品は null。動画素材（`v:`）は段11で足した（`shop.ts` の
- * `mediaPrice`。写真素材は名所写真家の段が足す）。
+ * 売店の買い取り値（1つ。K-57）。売れない品は null。メディア素材（動画素材 `v:` は段11・
+ * 写真素材 `f:` は段7で足した）は `shop.ts` の `mediaPrice`。
  * @param {string} key 品の鍵
  * @return {number | null} コイン
  */
 export function sellPrice(key: string): number | null {
-  if (key.startsWith("v:")) return mediaPrice(key);
+  if (isMediaKey(key)) return mediaPrice(key);
   if (key.startsWith("m:")) {
     const f = key.slice(2);
     return FOOD_IDS.has(f) ? foodValue(f) : null;
@@ -399,6 +400,15 @@ export function sellPrice(key: string): number | null {
   const d = parseDishKey(key);
   const r = d ? recipe4(d.dish) : null;
   return d && r ? dishValue(r, d.star) : null;
+}
+
+/**
+ * メディア素材の鍵か（動画素材 `v:`・写真素材 `f:`。表1-4）。
+ * @param {string} key 品の鍵
+ * @return {boolean} メディア素材か
+ */
+function isMediaKey(key: string): boolean {
+  return key.startsWith("v:") || key.startsWith("f:");
 }
 
 /** 売れる食材（Ver.4 の食材の一覧。`catalog.ts` の `FOODS4`） */
@@ -442,7 +452,7 @@ const sellOp = defineOp<{key: string; n: number}>({
     s.stall = {day, n: same ? Number(s.stall.n) || 0 : 0,
       sold: (same ? Number(s.stall.sold) || 0 : 0) + b.n, coins: paid + coins};
     return {ok: true, got: {sold: {key: b.key, n: b.n, coins}},
-      events: b.key.startsWith("v:") ?
+      events: isMediaKey(b.key) ?
         ["sellShop", "sellMedia"] : ["sellShop"]};
   },
 });
