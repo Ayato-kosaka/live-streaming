@@ -10,12 +10,12 @@
  * ## 何を見るか
  *
  *   1. **同じ種なら同じ結果**（2回回して突き合わせる）
- *   2. **K-01〜K-67 が欠けずに在る**（`k.mjs`）。試作で確定のものは仮の範囲を持つ
+ *   2. **K-01 からいちばん大きい番号まで欠けずに在る**（`k.mjs`）。試作で確定のものは仮の範囲を持つ
  *   3. **制約と対照が揃っている**: 制約ごとに対照が1つ以上・`k.mjs` が名指す制約が在る・(a)〜(k) が全部制約になっている
  *   4. **素の値で全部の制約が合格**（落ちたら 1。数値の仕様 3章と食い違う）
  *   5. **対照が狙いどおりに落ちる**: `BREAK=` の値で、狙った制約が落ち、ほかは落ちない（申告した結びつきだけは一緒に
  *      落ちてよい）。狙いが落ちない対照は、測りが数えていない（2）
- *   6. **数値の仕様の表が揃っている**: `docs/island-game-v4-balance.md` の 2章に K-01〜K-67、1章に BAL の全部
+ *   6. **数値の仕様の表が揃っている**: `docs/island-game-v4-balance.md` の 2章に全部の K、1章に BAL の全部
  *   7. **試作で確定の値は、仮の範囲の端でも全部の制約が合格する**（`k.mjs` の `edges` を1つずつ当てる。落ちたら 1。
  *      端を持たない試作の値は名前を出す）
  *
@@ -42,9 +42,12 @@ const say = (ok, msg) => console.log(`${ok ? "ok  " : "NG  "} ${msg}`);
   if (a !== b) problems.push("決まった種で結果が揺れる");
 }
 
-// 2. K-01〜K-67
+// 2. K-01 からいちばん大きい番号まで
 {
-  const want = Array.from({ length: 67 }, (_, i) => `K-${String(i + 1).padStart(2, "0")}`);
+  // K-01 から、いちばん大きい番号まで欠けずに在る（番号は振り直さない。意味が変わった K は新しい番号を足し、古い番号は
+  // `retired`〈廃止予定。実装の手直しで外す〉を付けて残す）
+  const top = Math.max(67, ...K_IDS.map((x) => Number(x.slice(2))));
+  const want = Array.from({ length: top }, (_, i) => `K-${String(i + 1).padStart(2, "0")}`);
   const missing = want.filter((x) => !K_IDS.includes(x));
   const extra = K_IDS.filter((x) => !want.includes(x));
   const k = cloneK();
@@ -66,7 +69,7 @@ const say = (ok, msg) => console.log(`${ok ? "ok  " : "NG  "} ${msg}`);
   const dangling = [...new Set(K_IDS.flatMap((id) => k[id].bal))].filter((b) => !ids.has(b));
   const letters = new Set(CHECKS.map((c) => c.letter).filter(Boolean));
   const lackLetters = "abcdefghijk".split("").filter((x) => !letters.has(x));
-  const unlinked = K_IDS.filter((id) => !k[id].bal.length && id !== "K-36");
+  const unlinked = K_IDS.filter((id) => !k[id].bal.length && id !== "K-36" && !k[id].retired);
   const ok = !noBreak.length && !dangling.length && !lackLetters.length && !unlinked.length;
   say(ok, `制約 ${ids.size}・対照の無い制約 ${noBreak.length}・在らない制約を名指す K ${dangling.length}・制約になっていない (a)〜(k) ${lackLetters.length}・どの制約にも効かない K ${unlinked.length}`);
   if (!ok) problems.push(`制約と対照: 対照なし ${noBreak.join(" ")} 宙に浮いた名指し ${dangling.join(" ")} 無い項目 ${lackLetters.join(" ")} 効かない K ${unlinked.join(" ")}`);
@@ -110,9 +113,12 @@ if (baseFails.size) problems.push(`素の値で落ちた制約: ${[...baseFails]
   const tried = [], bad = [], noEdge = [];
   for (const id of K_IDS) {
     const e = k0[id];
-    if (e.how !== "試作で確定") continue;
+    if (e.how !== "試作で確定" || e.retired) continue;
     if (!e.edges) { noEdge.push(id); continue; }
     for (const edge of e.edges) {
+      /* オーナーが確定した欄（fixed）は、端で動かさない（動かすと、確定した値の外を確かめてしまう） */
+      const moved = Object.keys(edge).filter((x) => e.fixed?.keys.includes(x));
+      if (moved.length) { bad.push(`${id} ${JSON.stringify(edge)} → 確定した欄 ${moved.join("・")} を動かしている`); continue; }
       const k = cloneK();
       if (k[id].value !== null && typeof k[id].value === "object" && !Array.isArray(k[id].value)) Object.assign(k[id].value, edge);
       else k[id].value = edge;

@@ -3669,7 +3669,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
    {
     "icon": "passport",
     "label": "パスポート",
-    "why": "日本の人は、1年以内の滞在なら査証が要らない。",
+    "why": "日本の人は、1年までの滞在なら査証が要らない。",
     "src": [
      {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
@@ -3832,6 +3832,6 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-11",
  "updated": "2026-12-12",
- "hash": "4c97502bbbf5ebcd"
+ "hash": "7700142f8471774c"
 }
 /* END GUIDE */;

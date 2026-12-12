@@ -1079,7 +1079,7 @@ add("OP-6 見積もりの秒は、数値の試算の前提と同じ（BAL-30 と
   const pick = A.walkPick + A.actPick;
   const want = {gather: pick, trip: A.dispatch,
     cook: A.walkStove + SIM.cookSec(k, 1) + 3 * pick, dine: SIM.dineSec(k),
-    photo: SIM.photoSec() / 0.6, edit: A.admin + SIM.photoSec(), pet: A.petCare};
+    photo: SIM.photoSec() / k["K-40"].value.hitBase, edit: A.admin + SIM.photoSec(), pet: A.petCare};
   for (const [type, sec] of Object.entries(want)) {
     const got = env.dl.unitSec({type, target: "pick"});
     need(Math.abs(got - sec) < 1e-9, `${type} ${got} 秒（試算 ${sec}）`);
@@ -1148,8 +1148,9 @@ const breaks = {
     red: ["IQ-5"]},
   "dl-twice": {why: "同じ日でもデイリーを作り直す",
     patches: B("game/v4/daily", "if (s.daily && s.daily.day === (0, day_1.day4)(now))", "if (false)"),
-    /* 作り直すと進みが消えるので、デイリーと導入の進みを読む確かめも赤くなる */
-    red: ["DL-1", "DL-2", "DL-5", "IQ-1", "IQ-4", "OP-2", "OP-5"]},
+    /* 作り直すと進みが消えるので、デイリーと導入の進みを読む確かめも赤くなる。デイリーが5件（K-05。2026-12-12）になってから、
+       段の終わりの条件を歩く IQ-3 も赤くなる */
+    red: ["DL-1", "DL-2", "DL-5", "IQ-1", "IQ-3", "IQ-4", "OP-2", "OP-5"]},
   "dl-day": {why: "日の区切りを世界時の0時にする",
     patches: B("game/v4/day", "(0, rules_gen_1.adDay)(now)", "new Date(now).toISOString().slice(0, 10)"),
     red: ["DL-2"]},

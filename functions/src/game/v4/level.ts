@@ -33,6 +33,8 @@ export type World4 = {
   island: string;
   /** 建っている名所の数 */
   landmarks: number;
+  /** 開いている旅枠の数（段4。`travel.ts` の `tripSlotsOf`。無ければ、はじめから在る1つ） */
+  tripSlots?: number;
 };
 
 /* ======================================================= 島民レベル */

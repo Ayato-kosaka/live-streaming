@@ -142,8 +142,15 @@ export type Trip4 = {
   startedAt: number;
   endsAt: number;
   haul: Haul4;
-  /** 珍品（無ければ null） */
+  /**
+   * 珍品。前の冒険から移した旅は、移行で決めた品（無ければ null）。新しい旅は null で、当たりは `hit`
+   */
   rare: string | null;
+  /**
+   * 珍品の当たり（新しい旅だけ。段4で足した欄）。出発のときに K-24 で引き、**どの珍品かは受け取るときに**
+   * その都市のまだ持っていない珍品から決める（V-E04-1）。前の冒険から移した旅には無い
+   */
+  hit?: boolean;
   /**
    * 受け取ったときの旅歩きの経験値。前の冒険から移した旅は、図鑑に初めて載った
    * 上乗せも含めて移行のときに決めた差（VM-16）。**受け取りで上乗せを足し直さない**
@@ -174,6 +181,7 @@ export type Local4 = {
    * 一度も採っていないポイントは書かず、本人と島から決まる始めの場所に出る（`gather.ts`）
    */
   spots?: Record<string, number>;
+  /** 飲食店街 → 席の番号の順に、使った時刻（使っていない席は 0。段6で読み方を決めた。`gourmet.ts`） */
   seats: Record<string, number[]>;
   shots: Record<string, number>;
   /** U-06 が C のときだけ: 章の島ごとの持ち物 */
@@ -255,6 +263,8 @@ export type Life4 = {
   play: Partial<Record<"cook" | "gourmet" | "photo", Play4>>;
   local: Record<string, Local4>;
   daily?: {day: string; at: number; tasks: DailyTask4[]};
+  /** 美食家で、料理ごとに直近に解いた問題（古い順。K-36 の `avoidRecent` 件まで。段6で足した欄） */
+  quizRecent?: Record<string, string[]>;
   playDay?: {day: string; n: number};
   stall: {day: string; n: number; sold: number; coins: number};
   ads?: unknown;

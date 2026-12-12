@@ -536,7 +536,15 @@ add("ST-1 スタミナの上限は K-11 で、始めた人は満タン。島民�
 add("ST-2 スタミナが減るのは、揺する・掘る・入店・撮影の機会の3つだけで、量は K-12。書いていない操作が減らしたら受け口が断る（V-D03-2）", (env) => {
   const K = env.K;
   const declared = Object.values(env.real.ops).filter((o) => o.stamina).map((o) => `${o.type}:${o.stamina}`);
-  need(same(declared, ["gather:shake"]), `スタミナに触る本物の操作が採集の1つでない: ${declared.join(",")}`);
+  /* スタミナに触ってよい本物の操作（段ごとに1行足す。段5で料理を食べる dish.eat（回復する側）、
+     段6で美食家の入店を足した） */
+  const spends = ["gather:shake", "dish.eat:eat", "gourmet.enter:dine"];
+  need(same([...declared].sort(), [...spends].sort()), `スタミナに触る本物の操作が表と違う: ${declared.join(",")}`);
+  /* 減らす側は K-12 の行動だけ（eat は回復する側） */
+  const uses = declared.filter((d) => !d.endsWith(":eat"));
+  need(uses.includes("gather:shake") &&
+    uses.every((d) => Object.keys(K["K-12"]).includes(d.split(":")[1])),
+  `スタミナを減らす本物の操作に K-12 の行動でないものがある: ${declared.join(",")}`);
   need(same([...env.st.STAMINA_ACTS].sort(), Object.keys(K["K-12"]).filter((k) => k !== "pick").sort()),
     "スタミナを使う行動が K-12 の3つでない");
   const c = ctx();
@@ -656,7 +664,8 @@ add("ST-6 コイン・ジュエル・広告でスタミナを戻さない。戻�
   const eat = act(env, s, {type: "good.eat"});
   need(eat.ok && env.st.staminaNow(eat.s, T0) > 10, `食べる操作が断られた（${eat.why}）`);
   const up = Object.values(env.real.ops).filter((o) => o.stamina === "eat").map((o) => o.type);
-  need(!up.length, `この段の本物の操作に、スタミナを戻すものがある: ${up.join(",")}`);
+  /* 戻すのは料理を食べる操作（段5の dish.eat）だけ */
+  need(up.every((t) => t === "dish.eat"), `料理を食べる操作でないのにスタミナを戻すものがある: ${up.join(",")}`);
   need(K["K-11"] > 10, "見本の前提が崩れた");
   return true;
 });
@@ -725,6 +734,9 @@ const SIM_KS = ["K-08", "K-09", "K-10", "K-11", "K-12", "K-13", "K-14"];
 
 add("SIM-1 採集とスタミナの式は試算と同じ: 試算と同じ遊び方（採集だけ）で、回ごとに採れた数と最後のスタミナが一致する", (env) => {
   const k = KSRC.cloneK();
+  /* 島民レベルでスタミナの上限が増える形（K-74。2026-12-12）は、実装の手直しで入れる。それまでは増え方を 0 にして突き合わせる
+     （移行の文書の「実装の手直しの一覧」。手直しのときにこの行を外す） */
+  k["K-74"].value.perLevel = 0;
   for (const id of SIM_KS) need(same(k[id].value, env.K[id]), `${id} の写しが正本と違う`);
   /* 旅枠と編集の枠を 0 にして、試算の「採集だけを回す人」を採集だけにする。開き方の違う3つの回を2日 */
   const persona = {label: "採集だけ（見張り）", days: 2, policy: "gatherMax", start: "allOpen",
