@@ -1148,8 +1148,9 @@ const breaks = {
     red: ["IQ-5"]},
   "dl-twice": {why: "同じ日でもデイリーを作り直す",
     patches: B("game/v4/daily", "if (s.daily && s.daily.day === (0, day_1.day4)(now))", "if (false)"),
-    /* 作り直すと進みが消えるので、デイリーと導入の進みを読む確かめも赤くなる */
-    red: ["DL-1", "DL-2", "DL-5", "IQ-1", "IQ-4", "OP-2", "OP-5"]},
+    /* 作り直すと進みが消えるので、デイリーと導入の進みを読む確かめも赤くなる。デイリーが5件（K-05。2026-12-12）になってから、
+       段の終わりの条件を歩く IQ-3 も赤くなる */
+    red: ["DL-1", "DL-2", "DL-5", "IQ-1", "IQ-3", "IQ-4", "OP-2", "OP-5"]},
   "dl-day": {why: "日の区切りを世界時の0時にする",
     patches: B("game/v4/day", "(0, rules_gen_1.adDay)(now)", "new Date(now).toISOString().slice(0, 10)"),
     red: ["DL-2"]},
