@@ -294,6 +294,19 @@ def fetch_remote(repo: str, sha: str, rel: str, into: Path, fp: str | None, shee
     return d, f"{1 + len(parts)}ファイル {got / 1e6:.1f}MB を取った"
 
 
+def here_branch() -> str:
+    """今いる枝。claude/ で始まらない（master・切り離した HEAD）・取れないときは空。
+
+    remote.py が --branch の既定に使う（既定が serene の固定で、別の枝の担当が渡し忘れると止まった。#1680）。
+    """
+    try:
+        b = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--abbrev-ref", "HEAD"],
+                           capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+    return b if b.startswith("claude/") else ""
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--key", required=True, help="RSA 秘密鍵（PEM）")

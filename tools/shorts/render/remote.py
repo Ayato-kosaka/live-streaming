@@ -83,7 +83,17 @@ import decrypt  # noqa: E402
 import seal  # noqa: E402
 from req import Bad, compare_files, norm_pem  # noqa: E402
 
-BRANCH = "claude/serene-darwin-sf09tt"
+BRANCH = "claude/serene-darwin-sf09tt"  # 今いる枝が claude/ でないときの最後の頼り（#1680）
+
+
+def here_branch() -> str:
+    """--branch を渡さないときの作業枝。今いる枝（claude/…）を使う。
+
+    既定が serene の固定だと、別の枝で働く担当が --branch を忘れたとき、他人の枝に
+    依頼を積んで結果を待ちきれずに止まった（#1680）。今いる枝が claude/ でない
+    （master・切り離した HEAD）ときだけ、これまでの既定に戻す。
+    """
+    return decrypt.here_branch() or BRANCH
 REQ_DIR = "shorts/render/"
 CAS = "render/cas/"
 # 撮影の素材（#1441）の私有の置き場。寿命の決まりの掛からない道（gcs.py の SHORT_LIVED に入れない）。
@@ -1165,7 +1175,7 @@ def main() -> int:
     p.add_argument("--name", required=True)
     p.add_argument("--key", required=True)
     p.add_argument("--out", required=True, help="出来たものを落とす場所（リポジトリの外）")
-    p.add_argument("--branch", default=BRANCH)
+    p.add_argument("--branch", default=None, help="作業枝。既定は今いる枝（claude/…）")
     p.add_argument("--draft", action="store_true", help="下書きの段（縦横半分・双子なし・最低限の検査）")
     p.add_argument("--no-twin", action="store_true", help="本番の段で双子を回さない")
     p.add_argument("--timeout", type=float, default=2400)
@@ -1179,7 +1189,7 @@ def main() -> int:
     f.add_argument("--name", required=True)
     f.add_argument("--key", required=True)
     f.add_argument("--out", required=True)
-    f.add_argument("--branch", default=BRANCH)
+    f.add_argument("--branch", default=None, help="作業枝。既定は今いる枝（claude/…）")
     f.add_argument("--timeout", type=float, default=2400)
     f.add_argument("--keep-branch", action="store_true")
     f.add_argument("--all", action="store_true", help="mp4・work 一式も落とす")
@@ -1188,6 +1198,8 @@ def main() -> int:
     pp = sub.add_parser("probe", help="指示書の頭のコマを段ごとに sha256 にする（ランナーの job と突き合わせる）")
     pp.add_argument("edit")
     a = ap.parse_args()
+    if a.cmd in ("up", "fetch") and not a.branch:
+        a.branch = here_branch()
     if a.cmd == "probe":
         print(json.dumps(probe_stages(Path(a.edit)), ensure_ascii=False))
         return 0

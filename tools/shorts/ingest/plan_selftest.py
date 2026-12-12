@@ -23,6 +23,8 @@ plan.py は「Cookie を握って取りに行く前に、依頼を断れる最�
 - captions（字幕だけの道）: 動画ごとに1本・置き場は `<id>/captions`・whisper も区間も持たない。
   **fetch / analyze の列（matrix / fetch / count）に入れず、captions / captions_count に分ける**。
   字幕だけの依頼では count が 0、captions の無い依頼では captions_count が 0
+- 枝を作った push（before が 0000…）: compare を引かず、依頼の置き場を既定の枝の一覧と blob の sha で
+  突き合わせて、無いもの・中身の違うものだけを拾う（#1680。422 と300件の打ち切りで0件と読んでいた）
 """
 
 from __future__ import annotations
@@ -180,6 +182,76 @@ def main() -> int:
     o = outputs(a)
     check(o.get("count") == "1" and o.get("captions_count") == "0",
           "captions の無い依頼では captions_count が 0（字幕の job を起こさない）")
+
+    # 枝を作った push（before が 0000…）。compare が 422 を返す・暗号文の300件で打ち切られる、の
+    # どちらでも依頼を0件と読んでいた（#1680）。依頼の置き場だけを既定の枝の一覧と突き合わせる
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        rq = root / plan.REQ_DIR
+        rq.mkdir(parents=True)
+        (rq / "old.json").write_text('{"a": 1}')      # 既定の枝と同じ中身 → 拾わない
+        (rq / "edited.json").write_text('{"a": 2}')   # 既定の枝と中身が違う → 拾う
+        (rq / "new.json").write_text('{"a": 3}')      # 既定の枝に無い → 拾う
+        (rq / "note.txt").write_text("x")             # 依頼でない → 拾わない
+        asked: list[str] = []
+
+        def hub(api: str):
+            asked.append(api)
+            return [{"type": "file", "path": f"{plan.REQ_DIR}old.json",
+                     "sha": plan.blob_sha(rq / "old.json")},
+                    {"type": "file", "path": f"{plan.REQ_DIR}edited.json", "sha": "0" * 40},
+                    {"type": "file", "path": f"{plan.REQ_DIR}gone.json", "sha": "1" * 40}]
+
+        old_repo = os.environ.get("GITHUB_REPOSITORY")
+        os.environ["GITHUB_REPOSITORY"] = "o/r"
+        try:
+            got = plan.requests_unlike("master", root=root, get=hub)
+
+            class NotFound(Exception):
+                code = 404
+
+            def hub404(api: str):
+                raise NotFound(api)
+
+            fresh = plan.requests_unlike("master", root=root, get=hub404)
+        finally:
+            if old_repo is None:
+                os.environ.pop("GITHUB_REPOSITORY")
+            else:
+                os.environ["GITHUB_REPOSITORY"] = old_repo
+        check(got == [f"{plan.REQ_DIR}edited.json", f"{plan.REQ_DIR}new.json"],
+              f"枝を作った push: 既定の枝に無い・中身の違う依頼だけを拾う（{got}）")
+        check(asked == [f"repos/o/r/contents/{plan.REQ_DIR.rstrip('/')}?ref=master"],
+              f"枝を作った push: compare を引かず、置き場の一覧を1回だけ引く（{asked}）")
+        check(len(fresh) == 3, f"既定の枝に置き場が無い（404）なら、手元の依頼を全部拾う（{len(fresh)}件）")
+        nb = plan.new_branch_files
+        mine = [f"{plan.REQ_DIR}new.json"]
+
+        def c422(base, head):
+            raise NotFound("422")  # code は何でも、通らなければ突き合わせへ
+
+        def cbig(base, head):
+            return [f"shorts/.work/x/payload.enc.{i:03d}" for i in range(plan.COMPARE_CAP)]
+
+        def cnone(base, head):
+            return ["tools/x.py"]
+
+        def cgood(base, head):
+            return [f"{plan.REQ_DIR}a.json", "tools/x.py"]
+
+        un = lambda d: mine  # noqa: E731
+        check(nb("master", "h", compare=c422, unlike=un) == mine,
+              "枝を作った push: compare が通らない（422）なら、置き場の突き合わせで拾う")
+        check(nb("master", "h", compare=cbig, unlike=un) == mine,
+              "枝を作った push: compare が300件で打ち切られたら、置き場の突き合わせで拾う")
+        check(nb("master", "h", compare=cnone, unlike=un) == mine,
+              "枝を作った push: compare に依頼が1件も無ければ、置き場の突き合わせで拾う")
+        check(nb("master", "h", compare=cgood, unlike=un) == cgood("", ""),
+              "[対照] compare で依頼が見えれば、これまでどおり compare の答えを使う")
+        b = b'{"a": 1}'
+        want = subprocess.run(["git", "hash-object", "--stdin"], input=b, capture_output=True,
+                              check=True).stdout.decode().strip()
+        check(plan.blob_sha(rq / "old.json") == want, "blob の sha が git hash-object と同じ")
 
     print(f"\nNG  plan の見張り {len(fails)}件落ちた" if fails else "\nOK  plan の見張り 全部通った")
     return 1 if fails else 0

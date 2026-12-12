@@ -299,6 +299,70 @@ def compare_files(base: str, head: str, removed: bool = False) -> list[str]:
             if f.get("status") in ("added", "modified", "renamed", "copied") + (("removed",) if removed else ())]
 
 
+def _gh_json(api: str):
+    import urllib.request
+
+    req = urllib.request.Request(f"https://api.github.com/{api}",
+                                 headers={"Accept": "application/vnd.github+json"})
+    tok = os.environ.get("GH_TOKEN")
+    if tok:
+        req.add_header("Authorization", f"Bearer {tok}")
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r)
+
+
+def blob_sha(p: Path) -> str:
+    """git の blob の sha（`git hash-object` と同じ）。浅い checkout でも引ける。"""
+    b = p.read_bytes()
+    return hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest()
+
+
+def requests_unlike(default: str, root: Path | None = None, get=None) -> list[str]:
+    """手元の依頼の置き場のうち、既定の枝に無い・中身が違うもの（枝を作った push 用）。
+
+    compare を引かない。既定の枝の置き場の一覧（名前と blob の sha）を1回だけ取り、手元の
+    ファイルの blob の sha と比べる。get は見張りが偽の GitHub に差し替えるため。
+    """
+    root = root or ROOT
+    get = get or _gh_json
+    d = root / REQ_DIR
+    if not d.is_dir():
+        return []
+    try:
+        listed = get(f"repos/{os.environ['GITHUB_REPOSITORY']}/contents/"
+                     f"{REQ_DIR.rstrip('/')}?ref={default}")
+    except Exception as e:  # noqa: BLE001  既定の枝に置き場が無い（404）なら全部が新しい
+        if getattr(e, "code", None) != 404:
+            raise
+        listed = []
+    there = {x.get("path"): x.get("sha") for x in listed or [] if x.get("type") == "file"}
+    return [f"{REQ_DIR}{p.name}" for p in sorted(d.glob("*.json"))
+            if there.get(f"{REQ_DIR}{p.name}") != blob_sha(p)]
+
+
+COMPARE_CAP = 300  # compare の files はここで打ち切られる（GitHub の上限）
+
+
+def new_branch_files(default: str, head: str, compare=None, unlike=None) -> list[str]:
+    """枝を作った push で足された依頼。まず既定の枝との compare、駄目なら置き場の突き合わせ。
+
+    compare は 422 を返す・作業枝に積んだ暗号文で300件に打ち切られて依頼が埋もれる、の
+    どちらでも依頼を0件と読んでいた（#1680）。この道は依頼の置き場が変わった push でしか
+    起きないので、compare で依頼が1件も無いのも読み損ねとみて、置き場を既定の枝と突き合わせる。
+    """
+    compare = compare or compare_files
+    unlike = unlike or requests_unlike
+    try:
+        files = compare(default, head)
+    except Exception as e:  # noqa: BLE001  urllib の HTTPError（422 など）・切れた接続
+        print(f"compare が通らない（{getattr(e, 'code', type(e).__name__)}）。{REQ_DIR} を {default} と突き合わせる")
+        return unlike(default)
+    if len(files) >= COMPARE_CAP or not any(f.startswith(REQ_DIR) for f in files):
+        print(f"compare に依頼が見えない（{len(files)}件）。{REQ_DIR} を {default} と突き合わせる")
+        return unlike(default)
+    return files
+
+
 def changed_requests() -> list[str]:
     """この push で足された・書き換えられた依頼ファイル。"""
     # **push の `commits[]` から added / modified を読まない。** Actions に届く
@@ -310,9 +374,11 @@ def changed_requests() -> list[str]:
     before = ev.get("before") or ""
     head = ev.get("after") or os.environ.get("GITHUB_SHA", "")
     if not before.strip("0"):
-        before = (ev.get("repository") or {}).get("default_branch") or "master"
-        print(f"枝を作った push。{before} と比べる")
-    files = compare_files(before, head)
+        default = (ev.get("repository") or {}).get("default_branch") or "master"
+        print(f"枝を作った push。{default} と比べる")
+        files = new_branch_files(default, head)
+    else:
+        files = compare_files(before, head)
     seen: list[str] = []
     for f in files:
         if f.startswith(REQ_DIR) and f.endswith(".json") and f not in seen:
