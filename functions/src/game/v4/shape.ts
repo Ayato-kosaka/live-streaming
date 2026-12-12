@@ -1,0 +1,278 @@
+/**
+ * 島のくらし Ver.4 の**データの形**（`docs/island-game-v4-migration.md` 1章）。
+ *
+ * - 型は表1-3（人ごとの書類）・表1-6（島の書類）・表1-7（ミニゲームの途中）・
+ *   表1-8（デイリー）のまま。置き場の名前は表1-2
+ * - **切り替えまで、どの口からも読まない**（`http.ts`・`index.ts` から辿れない）。
+ *   いまの遊びの動きは1つも変えない
+ * - 新しい入れ物は2つだけ: 切り替えの目印 `gameConfig/switch`（VM-8）と、
+ *   移行の実行の記録 `gameMigration/{実行の番号}`（VM-7）
+ *
+ * 数は `k.gen.ts`（K の写し）だけを使う。ここに書いてある数は版の番号だけ。
+ *
+ * **firebase の部品を読まない**（`ledger.ts`・`store.ts` を import しない）。移行の下見を、
+ * 資格情報も firebase の部品も無いところで回せるようにするため。名前がいまの口と同じことは
+ * 見張り（`game_v4_migrate_selftest.mjs` の「名前」）が確かめる
+ */
+
+/** データの版（VM-4）。`v` がこれの書類だけが Ver.4 の形 */
+export const DATA_VERSION = 4;
+/** 前の版（`legacy.from`） */
+export const PREV_VERSION = 3;
+
+/**
+ * 台帳の接頭辞（VM-1）。**章の島（`GAME_ISLAND`）から切り離して固定する。**
+ * 章が変わっても、新しく始める人も、この字で人ごとの書類を引く
+ */
+export const LEDGER_PREFIX = "balkans";
+
+/** 置き場の名前（表1-2）。いまの口（`store.ts`・`ledger.ts`）と同じ名前 */
+export const NAMES = {
+  players: "gamePlayers",
+  jewels: "jewels",
+  islands: "gameIsland",
+  shards: "shards",
+  listings: "gameListings",
+  /** 新: 切り替えの目印の入れ物（書類は `switch` の1件だけ） */
+  config: "gameConfig",
+  switchDoc: "switch",
+  /** 新: 移行の実行の記録。**人を指す字を持たない** */
+  migrations: "gameMigration",
+} as const;
+
+/**
+ * 人ごとの書類の ID（VM-1）。
+ * @param {string} uid その人
+ * @return {string} `balkans_{uid}`
+ */
+export function playerDocId(uid: string): string {
+  return `${LEDGER_PREFIX}_${uid}`;
+}
+
+/* ------------------------------------------------------- 切り替えの目印 */
+
+/** 目印の段（VM-8） */
+export type SwitchMode = "v3" | "stop" | "check" | "v4";
+const MODES: readonly SwitchMode[] = ["v3", "stop", "check", "v4"];
+
+/** 切り替えの目印 `gameConfig/switch`（VM-8） */
+export type SwitchDoc = {
+  mode: SwitchMode;
+  /** 保守の窓が始まる時刻 T */
+  cutoverAt: number | null;
+  /** 市場の新しい出品（と種と肥料の販売）を止める時刻 */
+  marketStopAt: number | null;
+  /** 目印を読めたか。**読めなければ開けない**（表1-9） */
+  readable: boolean;
+};
+
+/**
+ * 目印を読む。**無い・形が違うときは `stop`（保守中）として読む**（表1-9:
+ * 目印が読めないときは開けない）。
+ * @param {unknown} raw 書類の中身（無ければ undefined）
+ * @return {SwitchDoc} 目印
+ */
+export function switchOf(raw: unknown): SwitchDoc {
+  const o = isObj(raw) ? raw : null;
+  const mode = o && MODES.includes(o.mode as SwitchMode) ?
+    o.mode as SwitchMode : null;
+  const at = (x: unknown) =>
+    typeof x === "number" && Number.isFinite(x) ? x : null;
+  if (!o || !mode) {
+    return {mode: "stop", cutoverAt: null, marketStopAt: null,
+      readable: false};
+  }
+  return {mode, cutoverAt: at(o.cutoverAt), marketStopAt: at(o.marketStopAt),
+    readable: true};
+}
+
+/**
+ * Ver.4 の口が、その取引を通してよいか（VM-4・VM-8）。
+ * - `v4`: 通す。ただし `v` が 4 でない始めた人の書類は、書かずに保守中
+ * - `check`: 運営の操作だけ通す
+ * - `v3`・`stop`・読めない: 保守中
+ * @param {SwitchDoc} sw 目印
+ * @param {boolean} operator 運営の操作か
+ * @param {Record<string, unknown> | null} doc 人ごとの書類（読む前なら null）
+ * @return {boolean} 通してよいか
+ */
+export function v4Open(
+  sw: SwitchDoc,
+  operator: boolean,
+  doc: Record<string, unknown> | null,
+): boolean {
+  if (!sw.readable) return false;
+  const modeOk = sw.mode === "v4" || (sw.mode === "check" && operator);
+  if (!modeOk) return false;
+  if (!doc) return true;
+  return typeof doc.made !== "number" || doc.v === DATA_VERSION;
+}
+
+/* ------------------------------------------------------- 人ごとの書類 */
+
+/** Ver.4 の趣味（`xp` の鍵。V-C10-1） */
+export const HOBBIES4 = ["travel", "cook", "gourmet", "photo", "pet"] as const;
+export type Hobby4 = typeof HOBBIES4[number];
+
+/** 趣味を開いた理由（VM-15） */
+export type HobbyBy = "switch" | "level" | "choice";
+
+/** 持ち物の鍵（表1-4）: `m:<食材>`・`d:<料理>:<星>`・`v:`・`f:`・`b:` */
+export type ItemKey4 = string;
+/** 図鑑の鍵（表1-5）: `d:`・`o:`・`l:`・`t:`・`m:`・`r:`・`p:`・`k:` */
+export type DexKey4 = string;
+
+/** 旅の持ち帰り（出発のときに決める。V-C01-3） */
+export type Haul4 = {items: Record<ItemKey4, number>; coins: number};
+
+/** 出ている旅1件（表1-3 の `trips`） */
+export type Trip4 = {
+  /** 都市（前の冒険から移した旅は null） */
+  city: string | null;
+  /** 乗り物の段（前の冒険から移した旅は null） */
+  ride: string | null;
+  startedAt: number;
+  endsAt: number;
+  haul: Haul4;
+  /** 珍品（無ければ null） */
+  rare: string | null;
+  /**
+   * 受け取ったときの旅歩きの経験値。前の冒険から移した旅は、図鑑に初めて載った
+   * 上乗せも含めて移行のときに決めた差（VM-16）。**受け取りで上乗せを足し直さない**
+   */
+  xp: number;
+  buff: string | null;
+  /** 前の冒険から移した旅（VM-16） */
+  old: boolean;
+};
+
+/** ペットの様子（表1-3 の `petState`。満腹と病気は U-04 の答えで決まる） */
+export type PetState4 = {
+  bond: number;
+  energy: number;
+  energyAt: number;
+  care: Record<string, number>;
+  tricks: Record<string, number>;
+  full?: number;
+  sick?: boolean;
+};
+
+/** 人×島の待ち（表1-3 の `local.{島}`） */
+export type Local4 = {
+  points: Record<string, number>;
+  seats: Record<string, number[]>;
+  shots: Record<string, number>;
+  /** U-06 が C のときだけ: 章の島ごとの持ち物 */
+  bag?: Record<ItemKey4, number>;
+  bagAt?: Record<ItemKey4, number>;
+};
+
+/** ミニゲームの途中（表1-7） */
+export type Play4 = {
+  id: string;
+  startedAt: number;
+  /** 乱数のもと。**画面に返さない** */
+  seed: number;
+  /** 始めたときに決めた中身。正しい項目と対象の正体は返さない */
+  plan: Record<string, unknown>;
+  steps: {i: number; input: unknown; judge: string; at: number}[];
+  shownAt: number | null;
+  /** 始めたときに使ったものの控え。返さない */
+  paid: Record<string, unknown>;
+};
+
+/** デイリー1件（表1-8） */
+export type DailyTask4 = {
+  id: string;
+  type: string;
+  target: string | null;
+  need: number;
+  n: number;
+  done: number | null;
+  op: string | null;
+};
+
+/** 操作の控え（VM-25: 前の版の操作は `old` を付けて `got` を持たない） */
+export type OpRecord4 = {op: string; got?: unknown; old?: boolean};
+
+/** 人ごとの書類 `gamePlayers/{接頭辞}_{uid}`（表1-3） */
+export type Life4 = {
+  island: string;
+  uid: string;
+  made: number;
+  v: number;
+  rev: number;
+  updatedAt: number;
+  ops: OpRecord4[];
+  jewelDebt?: number;
+  starterAt: number;
+  legacy?: Record<string, unknown>;
+  pre?: Record<string, unknown>;
+  residentXp: number;
+  xp: Record<Hobby4, number>;
+  hobbies: Partial<Record<Hobby4, {at: number; by: HobbyBy}>>;
+  recipes: string[];
+  dex: Record<DexKey4, number>;
+  best: Record<DexKey4, number>;
+  fails: Record<string, number>;
+  seen: DexKey4[];
+  cooked: Record<string, number>;
+  wear: {item: DexKey4 | null; x: number; y: number; s: number;
+    pet: string | null};
+  pets: string[];
+  petState: Record<string, PetState4>;
+  rares: Record<string, number>;
+  decks: Record<string, {seed: number; drawn: number; count: number}>;
+  intro: {done: Record<string, number>};
+  story: {done: Record<string, number>};
+  coins: number;
+  bag: Record<ItemKey4, number>;
+  bagAt: Record<ItemKey4, number>;
+  stamina: {v: number; at: number};
+  trips: Record<string, Trip4>;
+  edit: {queue: {key: ItemKey4; at: number}[];
+    lanes: Record<string, {key: ItemKey4; startedAt: number; endsAt: number}>;
+    done: {key: ItemKey4; at: number}[]};
+  buffs: Record<string, {at: number; left: number; trip: string | null}>;
+  play: Partial<Record<"cook" | "gourmet" | "photo", Play4>>;
+  local: Record<string, Local4>;
+  daily?: {day: string; at: number; tasks: DailyTask4[]};
+  playDay?: {day: string; n: number};
+  stall: {day: string; n: number; sold: number; coins: number};
+  ads?: unknown;
+  adTicket?: unknown;
+};
+
+/** 島の書類 `gameIsland/{島}`（表1-6） */
+export type Island4 = {
+  island: string;
+  first?: number | null;
+  rolledAt?: number;
+  /** 数えの種類（V-F01-2）→ 回数 */
+  counts: Record<Count4, number>;
+  /** 料理 → 皿数（記録） */
+  cooks: Record<string, number>;
+  /** 施設・名所 → 開いた時刻。一度書いたら動かさない */
+  open: Record<string, number>;
+  base: Record<string, Record<string, number>>;
+  people: Record<string, number>;
+  v: number;
+  legacy?: Record<string, unknown>;
+  pre?: Record<string, unknown> | null;
+};
+
+/** 共同クエストの数えの種類（V-F01-2・表1-6） */
+export const COUNTS4 =
+  ["cook", "trip", "dine", "shot", "gather", "edit"] as const;
+export type Count4 = typeof COUNTS4[number];
+
+/* ------------------------------------------------------- 読み手（VM-5） */
+
+/**
+ * 値が素のオブジェクトか。
+ * @param {unknown} v 値
+ * @return {boolean} そうなら true
+ */
+export function isObj(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
