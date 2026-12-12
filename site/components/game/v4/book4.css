@@ -1,0 +1,238 @@
+/*
+ * 確かめ台の図鑑と着せ替えの欄（`BookBench`）。色と厚みは島の札（`app/css/tokens.css`）から引く。
+ * 着せ替えの2枠を上に（広い画面では横に2つ）、図鑑は部の切り替えと、札の格子。
+ * 押す的は 48px 以上。
+ */
+
+.bk4-total {
+  margin-left: 6px;
+  font-size: var(--fs-note);
+  font-weight: 800;
+}
+
+.bk4-h {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.bk4-msg {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: var(--r-2);
+  background: #eef8e6;
+  font-weight: 800;
+}
+.bk4-msg.is-bad {
+  background: #fff0e6;
+}
+
+.bk4-wear {
+  margin: 10px 0 14px;
+}
+.bk4-slots {
+  display: grid;
+  gap: 10px;
+}
+@media (min-width: 900px) {
+  .bk4-slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.bk4-slot {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 2.5px solid var(--frame);
+  border-radius: var(--r-2);
+  background: #fffdf3;
+}
+.bk4-k {
+  font-size: var(--fs-note);
+  font-weight: 800;
+}
+.bk4-now {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.bk4-now img,
+.bk4-now .bk4-noart {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--r-2);
+  object-fit: cover;
+}
+.bk4-now b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bk4-sel {
+  width: 100%;
+  min-width: 0;
+}
+
+.bk4-noart {
+  display: block;
+  background: var(--paper-2);
+}
+
+.bk4-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.bk4-tab {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 4px 2px;
+  border: 2.5px solid var(--frame);
+  border-radius: var(--r-2);
+  background: #fffdf3;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-note);
+  font-weight: 800;
+  cursor: pointer;
+}
+.bk4-tab span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.bk4-tab.is-on {
+  border-color: var(--frame-dark);
+  background: linear-gradient(#ffe08a 0 46%, var(--gold));
+}
+.bk4-n {
+  font-weight: 700;
+}
+
+.bk4-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bk4-tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 6px;
+  border: 2px solid var(--frame);
+  border-radius: var(--r-2);
+  background: var(--paper);
+  text-align: center;
+}
+.bk4-tile.is-shadow {
+  border-style: dashed;
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+.bk4-pic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  font-size: 28px;
+  font-weight: 900;
+}
+.bk4-tile.is-small .bk4-pic {
+  width: 48px;
+  height: 48px;
+  font-size: 22px;
+}
+.bk4-pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-2);
+  object-fit: contain;
+}
+.bk4-pic img.is-photo {
+  object-fit: cover;
+}
+.bk4-got {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #eef8e6;
+  color: #3f7a1e;
+  font-size: 0.8em;
+}
+.bk4-mark {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--frame-dark);
+  border-radius: 50%;
+  background: #fffdf3 center / 14px 14px no-repeat;
+}
+.bk4-mark.is-video {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='4' width='10' height='8' rx='2' fill='%235a3b1c'/%3E%3Cpath d='M11 7l4-2v6l-4-2z' fill='%235a3b1c'/%3E%3C/svg%3E");
+}
+.bk4-mark.is-camera {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='4' width='14' height='10' rx='2' fill='%235a3b1c'/%3E%3Crect x='5' y='2' width='6' height='3' rx='1' fill='%235a3b1c'/%3E%3Ccircle cx='8' cy='9' r='3' fill='%23fffdf3'/%3E%3C/svg%3E");
+}
+.bk4-name {
+  max-width: 100%;
+  font-size: var(--fs-note);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.bk4-star {
+  color: #e0a100;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+.bk4-src {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 12px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.bk4-groups {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bk4-group {
+  min-width: 0;
+  padding: 10px;
+  border: 2.5px solid var(--frame);
+  border-radius: var(--r-2);
+  background: #fffdf3;
+}
+.bk4-group.is-shadow {
+  border-style: dashed;
+  background: var(--paper-2);
+}
+.bk4-group-h {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  margin: 0 0 8px;
+}

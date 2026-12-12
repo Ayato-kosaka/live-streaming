@@ -1,0 +1,88 @@
+/**
+ * **図鑑と着せ替えの部品**（段10。`docs/island-game-v4.md` 17章 V-E03-1〜V-E03-6・
+ * V-A02-1〜V-A02-4、22章 V-H03-1〜V-H03-5。#1771）。
+ *
+ * 操作は1つ。**スタミナを書かない**（着せ替えはスタミナを使わない。V-D03-3）・始めた1回の中の段の
+ * 呼び出しでない（`inPlay` を付けない）・行動を出さない（図鑑の報酬は K-55 の上乗せと着せ替えだけ。
+ * V-E03-6。付け替えで導入クエスト・デイリー・島民経験値は進まない）。
+ *
+ * | 操作 | 本文 | すること |
+ * | --- | --- | --- |
+ * | `wear.set` | `{item, pet, x?, y?, s?}` | 品1枠とペット1枠を付け替える（`null` で外す）。 |
+ * | | | 位置と大きさは、いまの決まり `WEAR_RANGE` の中だけ（送らなければ、いまのまま） |
+ *
+ * - 品は、図鑑に自分で載せた対象のうち、手に持つ絵を持つもの（料理・外食の料理・珍品・名所の写真。
+ *   `bookview.ts` の `holdArt4`）。載っていなければ `not-dex`、絵が無ければ `no-art` で断る。
+ *   市場で買っただけの品は図鑑に載らない（段12）ので付けられない。コインで買う道は無い（V-A02-2）
+ * - ペットは迎えた子だけ（`no-pet`）。キャラクターの有無で変えない（V-A02-4。口はキャラクターを読まない）
+ * - 付けた品は図鑑の記録から描くので、品を売っても食べても外れない（V-A02-3）
+ * - 付けた品をキャラクターの札（アラート・住人）へ写す口は、いまの版の `wardrobe.ts`。料理のほかの対象を
+ *   受けるように直すのは、切り替えの PR（移行の文書 表2-15）
+ *
+ * 画面に返す欄 `book`（`bookview.ts` の `bookView4`）は、5つの部の並び（影絵と分母）・全体の数・着せ替え。
+ */
+
+import {WEAR_RANGE} from "../../rules.gen";
+import {bookView4, canWear4, holdArt4} from "../bookview";
+import {bookKind4} from "../book";
+import {isPet} from "../catalog";
+import {defineOp, type Part4} from "../engine";
+
+/** 着せ替えの本文（位置と大きさは送ったときだけ変える） */
+type WearBody = {
+  item: string | null;
+  pet: string | null;
+  x?: number;
+  y?: number;
+  s?: number;
+};
+
+/**
+ * 範囲の中の数か（送らなければ通す）。
+ * @param {unknown} v 値
+ * @param {number[]} r 範囲（下・上）
+ * @return {boolean} 通すか
+ */
+function within(v: unknown, r: readonly number[]): boolean {
+  return v === undefined ||
+    (typeof v === "number" && Number.isFinite(v) && v >= r[0] && v <= r[1]);
+}
+
+const wearOp = defineOp<WearBody>({
+  type: "wear.set",
+  parse(b) {
+    const item = b.item ?? null;
+    const pet = b.pet ?? null;
+    if (item !== null &&
+      !(typeof item === "string" && bookKind4(item)?.wear)) return null;
+    if (pet !== null && !(typeof pet === "string" && isPet(pet))) return null;
+    if (!within(b.x, WEAR_RANGE.x) || !within(b.y, WEAR_RANGE.y) ||
+      !within(b.s, WEAR_RANGE.s)) return null;
+    return {item, pet,
+      ...(b.x !== undefined ? {x: b.x as number} : {}),
+      ...(b.y !== undefined ? {y: b.y as number} : {}),
+      ...(b.s !== undefined ? {s: b.s as number} : {})};
+  },
+  run(s, b) {
+    if (b.item !== null) {
+      if (s.dex?.[b.item] === undefined) return {ok: false, why: "not-dex"};
+      if (!holdArt4(b.item) || !canWear4(s, b.item)) {
+        return {ok: false, why: "no-art"};
+      }
+    }
+    if (b.pet !== null && !(s.pets ?? []).includes(b.pet)) {
+      return {ok: false, why: "no-pet"};
+    }
+    const w = s.wear;
+    s.wear = {item: b.item, pet: b.pet, x: b.x ?? w.x, y: b.y ?? w.y,
+      s: b.s ?? w.s};
+    return {ok: true, got: {wear: bookView4(s).wear}};
+  },
+});
+
+/** 図鑑と着せ替えの部品 */
+export const bookPart: Part4 = {
+  name: "book",
+  ops: [wearOp],
+  view: (s) => bookView4(s),
+};

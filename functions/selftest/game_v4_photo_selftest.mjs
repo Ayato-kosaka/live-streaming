@@ -1069,8 +1069,8 @@ const breaks = {
       "rarity: order < 3 ? \"common\" : order < 6 ? \"uncommon\" : \"rare\""),
     red: ["PH-9", "SIM-2"]},
   "ph-dexbest": {why: "図鑑の最高品質を、いまの星で上書きする",
-    patches: B("game/v4/photo",
-      "{ [key]: Math.max(Number((_b = s.best) === null || _b === void 0 ? void 0 : _b[key]) || 0, star) }", "{ [key]: star }"),
+    /* 図鑑と最高品質の入口は book.ts の1本（段10。#1771） */
+    patches: B("game/v4/book", "if (star > was)", "if (star !== was)"),
     red: ["PH-10"]},
   "ph-census": {why: "写真素材の鍵を、Ver.4 の一覧で読めない鍵にする",
     patches: B("game/v4/catalog", "if (kind === \"d\" || kind === \"v\" || kind === \"f\") {", "if (kind === \"d\" || kind === \"v\") {"),
