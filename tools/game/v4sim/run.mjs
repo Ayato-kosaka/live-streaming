@@ -45,7 +45,7 @@ function kTable(k) {
   const rows = ["| 番号 | 何を決める値か | 案の値 | 決め方 | 仮の範囲 | 効く制約 | 根拠 |", "| --- | --- | --- | --- | --- | --- | --- |"];
   for (const id of K_IDS) {
     const e = k[id];
-    rows.push(`| ${id} | ${e.what} | ${fmtValue(id, e.value).replace(/\|/g, "／")} | ${e.how} | ${e.range ?? "—"} | ${e.bal.length ? e.bal.join("・") : "確かめ表"} | ${e.basis} |`);
+    rows.push(`| ${id} | ${e.what} | ${fmtValue(id, e.value).replace(/\|/g, "／")} | ${e.how}${e.by ? `。決めた人: ${e.by}` : ""} | ${e.range ?? "—"} | ${e.bal.length ? e.bal.join("・") : "確かめ表"} | ${e.basis} |`);
   }
   return rows.join("\n");
 }

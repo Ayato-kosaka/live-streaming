@@ -64,3 +64,57 @@ export function itemCount4(s: Life4, island: string, key: ItemKey4): number {
   const bag = ANSWERS.U06 === "C" ? s.local?.[island]?.bag : s.bag;
   return Number(bag?.[key]) || 0;
 }
+
+/**
+ * 持ち物から減らす（U-06 の置き場。段5で足した）。足りなければ何も変えずに false。0 になった鍵は
+ * 個数と時刻（`bagAt`）の両方から消す（空の鍵を書類に残さない）。
+ * @param {Life4} s 書類（書き換える）
+ * @param {string} island 章の島
+ * @param {ItemKey4} key 品の鍵（表1-4）
+ * @param {number} n 個数（1 以上）
+ * @return {boolean} 減らせたか
+ */
+export function takeItem4(
+  s: Life4,
+  island: string,
+  key: ItemKey4,
+  n: number,
+): boolean {
+  if (!(n > 0) || itemCount4(s, island, key) < n) return false;
+  type M = Record<ItemKey4, number>;
+  const drop = (bag: M, at: M) => {
+    const left = (Number(bag[key]) || 0) - n;
+    const b = {...bag};
+    const t = {...at};
+    if (left > 0) b[key] = left;
+    else {
+      delete b[key];
+      delete t[key];
+    }
+    return {b, t};
+  };
+  if (ANSWERS.U06 === "C") {
+    const l = localOf(s, island);
+    const {b, t} = drop(l.bag ?? {}, l.bagAt ?? {});
+    l.bag = b;
+    l.bagAt = t;
+    return true;
+  }
+  const {b, t} = drop(s.bag ?? {}, s.bagAt ?? {});
+  s.bag = b;
+  s.bagAt = t;
+  return true;
+}
+
+/**
+ * 持ち物の全部（U-06 の置き場。1 以上の鍵だけ。段5で足した）。
+ * @param {Life4} s 書類
+ * @param {string} island 章の島
+ * @return {Array<[ItemKey4, number]>} 鍵と個数
+ */
+export function bagEntries4(s: Life4, island: string): [ItemKey4, number][] {
+  const bag = ANSWERS.U06 === "C" ? s.local?.[island]?.bag : s.bag;
+  return Object.entries(bag ?? {})
+    .map(([k, n]) => [k, Number(n) || 0] as [ItemKey4, number])
+    .filter(([, n]) => n > 0);
+}

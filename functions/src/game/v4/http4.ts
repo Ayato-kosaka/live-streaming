@@ -20,6 +20,7 @@ import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
 import type {GameDeps, GameReq, GameRes} from "../http";
 import {parseAct4} from "./engine";
+import {K} from "./k.gen";
 import {REG4} from "./parts";
 import {
   readSwitch4,
@@ -30,10 +31,22 @@ import {
 } from "./serve";
 import {type Db} from "./store";
 
-/** 1人1日の枠（`islandRate` の `kind`）。いまの口（`game-me`・`game-act`）と分ける */
+/**
+ * ミニゲームの1回が、始める呼び出しのあとに呼ぶ段の呼び出しの上限（余裕を含む）。クッキングは
+ * 合図がいちばん多い 5 つ（K-27）で 11 回（出した 5・押した 5・終える 1）。美食家は K-34 の問題数 + 1
+ * （答える 3・終える 1）で 4 回。段の呼び出しは始めた1回の中で数える（V-X08-2）
+ */
+export const PLAY_CALLS = 16;
+
+/**
+ * 1人1日の枠（`islandRate` の `kind`）。いまの口（`game-me`・`game-act`）と分ける。
+ * 段の呼び出し（操作の `inPlay`）は `game4-act` を使わず、`game4-play`（K-63 × `PLAY_CALLS`）で
+ * 数える。始める呼び出しは `game4-act` で数え、1回の数は K-63 で数える（段5）
+ */
 export const V4_QUOTA = {
   "game4-me": 1500,
   "game4-act": 800,
+  "game4-play": K["K-63"] * PLAY_CALLS,
 } as const;
 
 /** いまの口から借りる関所（`GAME_OPEN`・`GAME_TESTERS`） */
@@ -106,7 +119,8 @@ export async function handleV4(
     refuse(res, parsed ? 403 : 400, parsed ? "closed" : "bad-request");
     return true;
   }
-  const kind = isAct ? "game4-act" : "game4-me";
+  const kind = !isAct ? "game4-me" :
+    parsed?.def.inPlay ? "game4-play" : "game4-act";
   if (!(await deps.takeQuota(who.uid, kind, V4_QUOTA[kind]))) {
     refuse(res, 429, "limit");
     return true;
