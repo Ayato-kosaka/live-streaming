@@ -28,6 +28,7 @@
  */
 
 import {GAME_ISLAND} from "../rules.gen";
+import {planCard4} from "./alert4";
 import {landmark4} from "./catalog";
 import {stoveTierOf, stovesOpen} from "./cook";
 import {
@@ -323,6 +324,12 @@ export type Job4 = {
   route: "trial" | "live";
   /** 操作（`me` のときは null） */
   act: {act: Act4; def: AnyOp4} | null;
+  /**
+   * 本人のキャラクターの書類の道（V-A06-1）。キャラクターを持つ人だけ。無ければ札に写さない。
+   * 引き当ては、いまの版の結んだチャンネルの1か所（`wardrobe.ts`。C-4）で、口（`http4.ts`）が
+   * 渡すのは切り替えの PR から（移行の文書 表8-5）。Ver.4 の側はキャラクターの入れ物の名前を持たない
+   */
+  card?: string | null;
 };
 
 /* ============================================ 人ごとの書類のほかの書類（段12） */
@@ -470,6 +477,10 @@ export async function serve4(db: Db, j0: Job4, reg: Reg4): Promise<Served4> {
   const side = looks.length ?
     await readSide(db, null, r.route, looks, job.now) : {};
   const c: Ctx4 = {...r.c, side};
+  if (r.ok && r.wrote && job.act?.act.type === CARD_OP4) {
+    await syncCard4(db, {route: r.route, uid: job.uid, now: job.now,
+      card: job.card ?? null});
+  }
   return {
     route: r.route,
     ok: r.ok,
@@ -479,6 +490,52 @@ export async function serve4(db: Db, j0: Job4, reg: Reg4): Promise<Served4> {
     wrote: r.wrote,
     unknown: unknownOfPlayer4(r.s as unknown as Json).length,
   };
+}
+
+/* ============================================ 配信のアラートの札（段13） */
+
+/** 着せ替えを変える操作（図鑑の段 #1771。札に写すのはこの操作のあと） */
+export const CARD_OP4 = "wear.set";
+
+/** 札に写した結果 */
+export type CardSync4 =
+  | {ok: true; changed: boolean}
+  | {ok: false; why: "trial" | "no-character"};
+
+/** 点つきの欄を書ける取引（firebase-admin の `Transaction.update`） */
+type TxUpdate4 = {update(ref: DocRef, v: Json): unknown};
+
+/**
+ * **本人のキャラクターの札に、着せ替えの品と連れているペットを写す**（V-A06-1・V-A02-4・R55）。
+ * 本番の行き先だけ（切り替えの前の試しは、キャラクターの書類に1つも書かない。VM-38）。写す先は、
+ * 口がキャラクターを持つ人にだけ渡す書類の道（`Job4.card`）で、書類が無ければ写さない（作らない）。
+ * キャラクターと人ごとの書類を1つの取引で読み、変わったときだけ `wearing.item`・`wearing.pet` を
+ * 書く（`wearing.dish` は書かない）。
+ * @param {Db} db 置き場
+ * @param {object} job 行き先・本人・いま・キャラクターの書類の道
+ * @return {Promise<CardSync4>} 写した結果
+ */
+export async function syncCard4(
+  db: Db,
+  job: {route: "trial" | "live"; uid: string; now: number;
+    card: string | null},
+): Promise<CardSync4> {
+  if (job.route !== "live") return {ok: false, why: "trial"};
+  const path = job.card;
+  if (!path) return {ok: false, why: "no-character"};
+  const ref = db.doc(path);
+  return db.runTransaction(async (tx: Tx): Promise<CardSync4> => {
+    const ch = await tx.get(ref);
+    const p = await tx.get(db.doc(pathOf("live", job.uid)));
+    if (!ch.exists) return {ok: false, why: "no-character"};
+    if (!p.exists) return {ok: true, changed: false};
+    /* 札に読むのは着せ替え・図鑑・迎えた子だけ（欄が欠けていれば写さない側に倒れる） */
+    const s = (p.data() ?? {}) as unknown as Life4;
+    const patch = planCard4((ch.data() ?? {}) as Json, s, job.uid,
+      new Date(job.now).toISOString());
+    if (patch) (tx as unknown as TxUpdate4).update(ref, patch);
+    return {ok: true, changed: patch !== null};
+  });
 }
 
 /**

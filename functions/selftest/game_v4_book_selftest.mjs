@@ -130,7 +130,16 @@ const ISL = "balkans";
 const ME = "uidSELFTESTBOOKBOOKBOOKBOOK";
 /** 名所が8つ建った島（名所写真家が撮れる） */
 const W8 = {island: ISL, landmarks: 8, tripSlots: 1};
-const STARTER = "hottarakashi-bread";
+/**
+ * はじめのレシピ（K-66。物語の段 #1817 で、ほったらかしパンは物語で開くレシピになり、はじめのレシピは
+ * K-66 の料理になった。名前を写さず、正本から読む）
+ */
+const STARTER = load("game/v4/k.gen").K["K-66"].recipe;
+/** ペットのご飯にできる料理（ご飯の印 `PET_FOOD4` の最初の1つ。正本から読む） */
+const PET_FOOD = (() => {
+  const t = load("game/v4/content4").PET_FOOD4;
+  return Object.keys(t).find((id) => t[id].ok);
+})();
 const SLOT = "trip-1";
 
 let opN = 0;
@@ -523,13 +532,17 @@ add("BK-3 最高品質は下がらず、載った時刻も動かない。品を�
   const bag = Object.keys(s.bag).filter((k) => /^(d|v|f):/.test(k));
   need(bag.length >= 3, `持ち物の料理・素材が足りない: ${bag}`);
   const dishKey = bag.find((k) => k.startsWith("d:"));
-  /* ご飯にあげる（迎えた子の満腹度を空にして、同じ皿をもう1皿持たせてから） */
+  /* ご飯にあげる（迎えた子の満腹度を空にして、ご飯にできる料理を1皿〈図鑑に載せて〉持たせてから。はじめの
+     レシピ〈K-66〉はご飯にできない料理なので、ご飯の印〈PET_FOOD4〉のある料理を使う。移行の文書 表8-4） */
   const pre = adoptBefore(env, s, c3);
   s = finish(env, pre).s;
   const pet = pre.body.pet;
   s.petState[pet] = {...s.petState[pet], full: 0, fullAt: c3.now};
-  s.bag[dishKey] += 1;
-  const fed = act(env, s, {type: "pet.feed", pet, key: dishKey}, c3);
+  const foodKey = `d:${PET_FOOD}:1`;
+  s.bag[foodKey] = (s.bag[foodKey] ?? 0) + 1;
+  s.bagAt = {...s.bagAt, [foodKey]: c3.now};
+  s.dex = {...s.dex, [`d:${PET_FOOD}`]: c3.now};
+  const fed = act(env, s, {type: "pet.feed", pet, key: foodKey}, c3);
   need(fed.ok, `ご飯にあげられない（${fed.why}）`);
   s = fed.s;
   const eat = act(env, s, {type: "dish.eat", key: dishKey}, c3);
