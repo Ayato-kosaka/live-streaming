@@ -39,7 +39,7 @@ export const PERSONAS = {
   P1: { label: "5分×1日3回", sessions: S5x3, days: 14, policy: "balanced", island: ISLANDS.base, choice: "photo", daily: true },
   P2: { label: "30分×1日1回", sessions: S30, days: 30, policy: "balanced", island: ISLANDS.base, choice: "gourmet", daily: true },
   P3: { label: "2時間つづけて", sessions: S120, days: 14, policy: "balanced", island: ISLANDS.base, choice: "photo", daily: true },
-  P4: { label: "ログアウト型（1日2回、受け取りと仕込みだけ）", sessions: SOUT, days: 14, policy: "logout", island: ISLANDS.base },
+  P4: { label: "1日2回・数分だけ開く人（受け取りと、次の旅・編集を始めるだけ）", sessions: SOUT, days: 14, policy: "logout", island: ISLANDS.base },
   P5: { label: "はじめての日（2時間）", sessions: S120, days: 1, policy: "balanced", island: ISLANDS.base, choice: "photo" },
   P6: { label: "趣味を全部開いたあと（2時間・はじめの島）", sessions: S120, days: 7, policy: "balanced", island: ISLANDS.base, start: "allOpen" },
   P6d: { label: "趣味を全部開いたあと（2時間・育った島）", sessions: S120, days: 7, policy: "balanced", island: ISLANDS.dev, start: "allOpen" },
@@ -392,15 +392,15 @@ export const CHECKS = [
   },
   {
     id: "BAL-17", axis: "趣味ごとの稼ぎ",
-    title: "長く遊ぶ人ほど稼げるが、短い人とログアウト型を置いていかない",
-    persona: "P2・P3・P4", metric: "1日あたりの新しいコイン: 2時間 ÷ 30分・ログアウト型 ÷ 30分",
-    pass: "2時間 ÷ 30分 1.5〜3.5・ログアウト型 ÷ 30分 0.3〜0.9",
-    basis: "原則6（遊びたいときに遊べる）・CN-11。時間は4倍でも稼ぎは比例させない（待ちで頭打ち）。ログアウト型は旅だけで3割以上",
+    title: "長く遊ぶ人ほど稼げるが、短い人と1日2回だけ開く人を置いていかない",
+    persona: "P2・P3・P4", metric: "1日あたりの新しいコイン: 2時間 ÷ 30分・1日2回だけ開く人 ÷ 30分",
+    pass: "2時間 ÷ 30分 1.5〜3.5・1日2回だけ開く人 ÷ 30分 0.3〜0.9",
+    basis: "原則6（遊びたいときに遊べる）・CN-11。時間は4倍でも稼ぎは比例させない（待ちで頭打ち）。1日2回だけ開く人は旅だけで3割以上",
     ks: ["K-22", "K-45", "K-57"],
     measure(ctx) {
       const per = (n) => ctx.run(n).reduce((s, r) => s + inTotal(r.st), 0) / ctx.run(n).length / PERSONAS[n].days;
       const a = per("P3") / per("P2"), b = per("P4") / per("P2");
-      return { value: `2時間 ${f2(a)}・ログアウト型 ${f2(b)}`, ok: a >= 1.5 && a <= 3.5 && b >= 0.3 && b <= 0.9 };
+      return { value: `2時間 ${f2(a)}・1日2回だけ開く人 ${f2(b)}`, ok: a >= 1.5 && a <= 3.5 && b >= 0.3 && b <= 0.9 };
     },
   },
   {
@@ -520,8 +520,8 @@ export const CHECKS = [
     id: "BAL-25", axis: "品質と希少性",
     title: "星に値打ちの差があり、腕前と習熟で上がっていき、上限は1つの章で終わらない",
     persona: "計算・P2（30日）", metric: "①星5 ÷ 星1 の値打ち ②Lv1 の料理の失敗の割合 ③30分の型がクッキング・美食家・名所写真家の Lv6（星5 の段）に届くまでの日数 ④5つの趣味が Lv10 に届くまでの日数（15〜30日の伸びから外挿）",
-    pass: "① 2倍以上 ② 10% 以下 ③ どれも 7〜30日 ④ どれも 60日以上",
-    basis: "調査 H1・H3・H8（確認済み: 星1〜5・Lv6 で星5・上限はふつう Lv10）。早すぎると目標が消え、遅すぎると届かない。章（1つの国）をおよそ1か月と置いた仮定（出所なし。5-1）で、上限は2つ目の章まで残す",
+    pass: "① 2倍以上 ② 10% 以下 ③ どれも 7〜30日 ④ いちばん早い趣味が 90日以上・いちばん遅い趣味が 365日以内",
+    basis: "調査 H1・H3・H8（確認済み: 星1〜5・Lv6 で星5・上限はふつう Lv10）。早すぎると目標が消え、遅すぎると届かない。章（1つの国）をおよそ1か月と置いた仮定（出所なし。5-1）。④は、あやと（2026-12-12、J-7「ハートピアに倣う。趣味のレベルは章をまたぐので、すぐ上限に届かなくてよい」）に倣う。調査 H17（確認済み: 上限は Lv10〈上級で 13〜14〉で、伸びを縛るのは育成券。上限までの日数は確認できなかった）なので、日数はハートピアの値として写さず、上限を3つ目の章（およそ3か月）より先に置き、1年のうちには届く線にした",
     ks: ["K-26", "K-69", "K-71", "K-32", "K-38", "K-41", "K-49", "K-51", "K-54"],
     measure(ctx) {
       const k = ctx.k, m = v(k, "K-54"), q = m[m.length - 1] / m[0];
@@ -551,7 +551,7 @@ export const CHECKS = [
     persona: "P2（30日）", metric: "図鑑（レシピ・外食の料理・名所）に載ったもののうち、最高の星が5 のものの割合",
     pass: "5〜60%",
     basis: "原則8（積み上げを大切に）。図鑑の量は配信から足す中身で決まるので測らず（1章の確かめ表）、星の埋まりで、章のあいだ目標が残るかを見る",
-    ks: ["K-30", "K-35", "K-40", "K-51", "K-52"],
+    ks: ["K-71", "K-35", "K-40", "K-51", "K-52"],
     measure(ctx) {
       let lo = 1, hi = 0;
       for (const r of ctx.run("P2")) {
@@ -722,7 +722,7 @@ export const CHECKS = [
   {
     id: "BAL-35", axis: "章と移行",
     title: "3つ目より先の趣味は、デイリーの島民経験値で1つずつ開く（30分の型で3日目・7日目・12日目ごろ）",
-    persona: "P2・P5・P4", metric: "①30分の型（デイリーあり）で3つ目・4つ目・5つ目の趣味が開く日（はじめの日を1日目と数える）②はじめての日に続けて2時間遊んでも4つ目は開かない ③ログアウト型が旅歩き Lv4（FlixBus）に届くまでの日数",
+    persona: "P2・P5・P4", metric: "①30分の型（デイリーあり）で3つ目・4つ目・5つ目の趣味が開く日（はじめの日を1日目と数える）②はじめての日に続けて2時間遊んでも4つ目は開かない ③1日2回だけ開く人が旅歩き Lv4（FlixBus）に届くまでの日数",
     pass: "① 3つ目 2〜4日目・4つ目 6〜8日目・5つ目 11〜13日目 ② 開かない ③ 7日以内",
     basis: "あやと（2026-12-12、J-2「1日30分遊ぶ人で、3つ目の趣味が3日目ごろ、4つ目が7日目ごろ、5つ目が12日目ごろ。デイリーの経験値が間接的に解放の条件になる」）・調査 H16（確認済み: 3つ目より先はデイリーの勲章で1日ずつ進む）。前の線（1週間で全部そろう・BAL-35 の旧の線）は置き換えた",
     ks: ["K-78", "K-77", "K-05", "K-06", "K-25", "K-26"],
@@ -891,7 +891,7 @@ export const BREAKS = {
   "BAL-14": { kind: "値", note: "K-47 はじめのペットを 6000 に", apply: (k) => { k["K-47"].value.byOrder[0] = 6000; } },
   "BAL-15": { kind: "値", note: "K-70 はじめの島のコンロを 8台に（クッキングが1分あたり稼ぎすぎる）", apply: (k) => { k["K-70"].value.byTier[0] = 8; } },
   "BAL-16": { kind: "値", note: "K-15 空席の戻りを 3分に（外食の上限が時間だけで決まる）", apply: (k) => { k["K-15"].value.recoverMin = 3; } },
-  "BAL-17": { kind: "値", note: "K-57 地域の素材の買い取りを 40・K-22 徒歩とバスのコインを 5・15 に（ログアウト型だけが得をする）", apply: (k) => { k["K-57"].value.buyback.regional = 40; k["K-22"].value.coins.walk = 5; k["K-22"].value.coins.bus = 15; } },
+  "BAL-17": { kind: "値", note: "K-57 地域の素材の買い取りを 40・K-22 徒歩とバスのコインを 5・15 に（1日2回だけ開く人だけが得をする）", apply: (k) => { k["K-57"].value.buyback.regional = 40; k["K-22"].value.coins.walk = 5; k["K-22"].value.coins.bus = 15; } },
   "BAL-18": { kind: "値", note: "K-49 元気を使わない世話の経験値を 1〜2 に", apply: (k) => { Object.assign(k["K-49"].value.xp, { pet: 1, feed: 2, bath: 2, walk: 2 }); } },
   "BAL-19": { kind: "値", note: "K-44 編集1本の基礎を 30分に", apply: (k) => { k["K-44"].value.baseMin = 30; } },
   "BAL-20": { kind: "値", note: "K-44 美食家のレベルでの短縮を Lv ごと 1% に", apply: (k) => { k["K-44"].value.cutPerLevel = 0.01; } },

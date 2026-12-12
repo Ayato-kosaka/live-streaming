@@ -116,6 +116,9 @@ if (baseFails.size) problems.push(`素の値で落ちた制約: ${[...baseFails]
     if (e.how !== "試作で確定" || e.retired) continue;
     if (!e.edges) { noEdge.push(id); continue; }
     for (const edge of e.edges) {
+      /* オーナーが確定した欄（fixed）は、端で動かさない（動かすと、確定した値の外を確かめてしまう） */
+      const moved = Object.keys(edge).filter((x) => e.fixed?.keys.includes(x));
+      if (moved.length) { bad.push(`${id} ${JSON.stringify(edge)} → 確定した欄 ${moved.join("・")} を動かしている`); continue; }
       const k = cloneK();
       if (k[id].value !== null && typeof k[id].value === "object" && !Array.isArray(k[id].value)) Object.assign(k[id].value, edge);
       else k[id].value = edge;
