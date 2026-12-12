@@ -10,9 +10,12 @@
  * | 2 | `trial` | `trial.event`・`trial.xp`・`trial.reset`（切り替えの前の試しだけ） |
  * | 3 | `gather` | `gather`（基本採集。揺する・掘るはスタミナ K-12） |
  * | 4 | `travel` | `trip.go`・`trip.take`（旅歩き。スタミナを使わない） |
+ * | 5 | `cook` | `cook.start`・`cook.show`・`cook.step`・`cook.end`・ |
+ * | | | `recipe.buy`・`dish.eat`・`shop.sell`（クッキング・食べる・売店） |
  */
 
 import {registry, type Part4} from "./engine";
+import {cookPart} from "./parts/cook";
 import {gatherPart} from "./parts/gather";
 import {levelPart} from "./parts/level";
 import {trialPart} from "./parts/trial";
@@ -20,7 +23,7 @@ import {travelPart} from "./parts/travel";
 
 /** 部品の並び（順は画面に足す欄の順） */
 export const PARTS: readonly Part4[] = [levelPart, gatherPart, trialPart,
-  travelPart];
+  travelPart, cookPart];
 
 /** 口が使う並び */
 export const REG4 = registry(PARTS);

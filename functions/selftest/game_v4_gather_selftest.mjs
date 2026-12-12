@@ -536,7 +536,11 @@ add("ST-1 スタミナの上限は K-11 で、始めた人は満タン。島民�
 add("ST-2 スタミナが減るのは、揺する・掘る・入店・撮影の機会の3つだけで、量は K-12。書いていない操作が減らしたら受け口が断る（V-D03-2）", (env) => {
   const K = env.K;
   const declared = Object.values(env.real.ops).filter((o) => o.stamina).map((o) => `${o.type}:${o.stamina}`);
-  need(same(declared, ["gather:shake"]), `スタミナに触る本物の操作が採集の1つでない: ${declared.join(",")}`);
+  /* 段5から料理を食べる操作（eat）が並ぶ。減らす側は K-12 の行動だけ */
+  const uses = declared.filter((d) => !d.endsWith(":eat"));
+  need(uses.includes("gather:shake") &&
+    uses.every((d) => Object.keys(K["K-12"]).includes(d.split(":")[1])),
+  `スタミナを減らす本物の操作に K-12 の行動でないものがある: ${declared.join(",")}`);
   need(same([...env.st.STAMINA_ACTS].sort(), Object.keys(K["K-12"]).filter((k) => k !== "pick").sort()),
     "スタミナを使う行動が K-12 の3つでない");
   const c = ctx();
@@ -656,7 +660,8 @@ add("ST-6 コイン・ジュエル・広告でスタミナを戻さない。戻�
   const eat = act(env, s, {type: "good.eat"});
   need(eat.ok && env.st.staminaNow(eat.s, T0) > 10, `食べる操作が断られた（${eat.why}）`);
   const up = Object.values(env.real.ops).filter((o) => o.stamina === "eat").map((o) => o.type);
-  need(!up.length, `この段の本物の操作に、スタミナを戻すものがある: ${up.join(",")}`);
+  /* 戻すのは料理を食べる操作（段5の dish.eat）だけ */
+  need(up.every((t) => t === "dish.eat"), `料理を食べる操作でないのにスタミナを戻すものがある: ${up.join(",")}`);
   need(K["K-11"] > 10, "見本の前提が崩れた");
   return true;
 });
