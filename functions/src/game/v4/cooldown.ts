@@ -22,7 +22,8 @@
  * 量の部品（`meterRead` ほか）を共に使う。
  *
  * **ペットのご飯は、ここで区切らない**（V-C08-4。表8-1 T-09）。ご飯は間隔でなく満腹度（K-72）で
- * 区切るので、世話の間隔（K-18）の `feed` を読まない（`recoverMs("care", "feed")` は投げる）。
+ * 区切るので、世話の間隔（K-18）に `feed` は無い（2026-12-13 に K から外した。
+ * `recoverMs("care", "feed")` は投げる）。
  * 満腹度は時間で減る唯一の値（V-G06-1 の例外。V-C08-5）で、戻る向きの4系統とは別に `pet.ts` が持つ。
  *
  * 画面とサーバーを知らない純粋な関数だけを置く。数は K（`k.gen.ts`）からだけ読む。
@@ -38,8 +39,8 @@ export type System4 = "point" | "seat" | "shot" | "care";
 /** 採集ポイントの種類（K-09） */
 export type PointKind = "pick" | "shake";
 
-/** 世話の種類のうち、間隔で区切るもの（K-18。ご飯は満腹度で区切るので外す。V-C08-4） */
-export type CareKind = Exclude<keyof typeof K["K-18"], "feed">;
+/** 世話の種類のうち、間隔で区切るもの（K-18。ご飯は満腹度で区切るので K-18 に無い。V-C08-4） */
+export type CareKind = keyof typeof K["K-18"];
 
 /**
  * 系統ごとの、1つが戻るまでの時間（ms）。
@@ -55,8 +56,8 @@ export function recoverMs(system: System4, sub?: string): number {
   if (system === "seat") return K["K-15"].recoverMin * MIN;
   if (system === "shot") return K["K-16"].recoverMin * MIN;
   const care = K["K-18"] as Readonly<Record<string, number>>;
-  /* ご飯は満腹度で区切る（V-C08-4）。K-18 の `feed` を読まない */
-  const m = sub && sub !== "feed" ? care[sub] : undefined;
+  /* ご飯は満腹度で区切る（V-C08-4）ので K-18 に無く、ここで投げる */
+  const m = sub ? care[sub] : undefined;
   if (typeof m !== "number") throw new Error(`間隔の無い世話: ${String(sub)}`);
   return m * MIN;
 }

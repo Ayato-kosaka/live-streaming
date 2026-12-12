@@ -324,7 +324,7 @@ add("PC-4 ご飯のほかの世話は、種類ごとに K-18 の間隔で区切�
   const f = setFull(petDoc(env, {pets: [P1], dishes: 5}), P1, 0);
   const f1 = act(env, f, feed(P1));
   const f2 = act(env, f1.s, feed(P1), ctx({now: T0 + MIN}));
-  need(f1.ok && f2.ok, `満腹度に空きがあるのに、K-18 の feed（${K["K-18"].feed} 分）で区切った（${f2.why}）`);
+  need(f1.ok && f2.ok, `満腹度に空きがあるのに、ご飯を間隔（1分）で区切った（${f2.why}）`);
   const F = K["K-72"];
   const room = F.max - F.perDish;
   const atRoom = act(env, setFull(petDoc(env, {pets: [P1], dishes: 2}), P1, room), feed(P1));
@@ -855,10 +855,10 @@ const breaks = {
     patches: B("game/v4/pet", "const last = (_c = (_b = (_a = s.petState) === null || _a === void 0 ? void 0 : _a[id]) === null || _b === void 0 ? void 0 : _b.care) === null || _c === void 0 ? void 0 : _c[kind];",
       "const last0 = (_c = (_b = (_a = s.petState) === null || _a === void 0 ? void 0 : _a[id]) === null || _b === void 0 ? void 0 : _b.care) === null || _c === void 0 ? void 0 : _c[kind]; const last = Math.floor((last0 + 32400000) / 86400000) === Math.floor((now + 32400000) / 86400000) ? last0 : undefined;"),
     red: ["PC-4"]},
-  "pc-feedgap": {why: "ご飯も K-18 の feed の間隔で区切る",
+  "pc-feedgap": {why: "ご飯も、ほかの世話のように間隔（30分）で区切る",
     patches: B2("game/v4/pet", [
       ["if (!feedRoom(cur))\n        return { why: \"full\" };",
-        "if (!feedRoom(cur) || now - Number((((s.petState || {})[id] || {}).care || {}).feed || 0) < k_gen_1.K[\"K-18\"].feed * 60000)\n        return { why: \"full\" };"],
+        "if (!feedRoom(cur) || now - Number((((s.petState || {})[id] || {}).care || {}).feed || 0) < 30 * 60000)\n        return { why: \"full\" };"],
       ["p.fullAt = now;\n    return", "p.fullAt = now;\n    p.care = Object.assign(Object.assign({}, p.care), { feed: now });\n    return"],
     ]),
     red: ["PC-4"]},

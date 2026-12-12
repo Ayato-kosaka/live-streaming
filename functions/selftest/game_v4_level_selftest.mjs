@@ -464,7 +464,7 @@ add("LV-1 島民レベルは K-78 の表で読み、上限を置かず表の先�
   let last = 0;
   for (let xp = 0; xp <= 40000; xp += 7) {
     const lv = env.lv.residentLevel(xp);
-    need(lv === SIM.islandLevel(k, xp, "K-78"), `${xp} で試算と違う（${lv}）`);
+    need(lv === SIM.islandLevel(k, xp), `${xp} で試算と違う（${lv}）`);
     need(lv >= last, "経験値が増えてレベルが下がった");
     last = lv;
   }
@@ -1016,9 +1016,9 @@ add("CD-2 戻る時間は系統と種類だけで決まり、K から読む（�
     "空席");
   need(cd.recoverMs("shot") === K["K-16"].recoverMin * MIN && cd.sizeOf("shot") === K["K-16"].count,
     "撮影の機会");
-  /* ご飯は間隔で区切らず満腹度（K-72）で区切る（V-C08-4・移行の文書 T-09）。K-18 の feed は読まない */
+  /* ご飯は間隔で区切らず満腹度（K-72）で区切る（V-C08-4・移行の文書 T-09）。K-18 に feed は無い */
   for (const [c, m] of Object.entries(K["K-18"])) {
-    if (c !== "feed") need(cd.recoverMs("care", c) === m * MIN, `世話 ${c}`);
+    need(c !== "feed" && cd.recoverMs("care", c) === m * MIN, `世話 ${c}（K-18 に feed を戻した）`);
   }
   let feedGap = true;
   try {
@@ -1026,7 +1026,7 @@ add("CD-2 戻る時間は系統と種類だけで決まり、K から読む（�
   } catch {
     feedGap = false;
   }
-  need(!feedGap, "ご飯に間隔（K-18 の feed）を返す");
+  need(!feedGap, "ご飯に間隔を返す");
   need(cd.energyRule().max === K["K-17"].max && cd.energyRule().stepMs === K["K-17"].secPerPoint * 1000,
     "ペットの元気");
   need(cd.recoverMs.length === 2 && cd.takeSlot.length === 4 && cd.meterRead.length === 3,

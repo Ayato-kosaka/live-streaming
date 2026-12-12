@@ -142,7 +142,7 @@ function life(env, uid, {coins = 1000, bag = {}} = {}) {
   const c = ctx({uid});
   const s = env.en.fresh4(uid, c.now);
   s.daily = {day: env.day.day4(c.now), at: c.now, tasks: []};
-  const evs = [...(K["K-04"] ?? []), ...(K["K-77"] ?? [])].map((x) => x.ev);
+  const evs = K["K-77"].map((x) => x.ev);
   s.intro = {done: Object.fromEntries(evs.map((ev) => [ev, c.now])), seen: {}};
   s.coins = coins;
   s.bag = {...bag};
