@@ -370,6 +370,11 @@ export type IslandDef = {
   seedShed?: HouseDef | null;
   vet?: HouseDef | null;
   coop?: HouseDef | null;
+  /**
+   * 宿（Ver.4 の物語の建物。NPC の居場所と台所を兼ねる。物語の仕様 VS-11）。いまの島は持たず、Ver.4 の島の定義
+   * （`components/game/v4/island4.ts`）だけが持つ
+   */
+  inn?: HouseDef | null;
   /** 最初の1枚（引き）。スマホ（幅 430 まで）と、それより広い画面（interaction.md 1.11） */
   poster: { phone: PosterDef; wide: PosterDef };
 };
