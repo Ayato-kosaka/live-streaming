@@ -191,6 +191,50 @@
    }
   }
  },
+ "albanian-cheese": {
+  "job": "albanian-cheese",
+  "v": 1,
+  "prompt_sha": "fb3e711be3",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1dc289-cf94-83ee-9714-8f98421d25a0",
+  "drawn": "2026-12-12",
+  "step": 25,
+  "thread": "s25-rare-papanasi",
+  "refs": [
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-9ea08809.png",
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/material/albanian-cheese.webp",
+  "w": 320,
+  "h": 229,
+  "anchor": [
+   0.464,
+   0.974
+  ],
+  "cutout": false,
+  "specks_dropped": 10,
+  "obj_h_raw": 968,
+  "need_h": 320.0,
+  "scale": 0.2249,
+  "bytes": 8972,
+  "shadow": {
+   "px": 2,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 968px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 33px（物の 0.00%。湯気・煙なら目で見る）・白い縁 3/4858（0.06%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 8.8KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
  "apps-workshop": {
   "job": "apps-workshop",
   "v": 1,
@@ -377,64 +421,109 @@
    }
   }
  },
- "bus-stop": {
-  "job": "bus-stop",
+ "bulgarian-yogurt": {
+  "job": "bulgarian-yogurt",
   "v": 1,
-  "prompt_sha": "d6c452efb5",
-  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1dbeda-1b68-83ee-92d2-37ea9013d5c3",
+  "prompt_sha": "8344cdec89",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1dc44a-2b74-83ee-b6d3-195ac4daedd4",
   "drawn": "2026-12-12",
-  "step": 27,
-  "thread": "s27-rest-bench",
+  "step": 25,
+  "thread": "s25-bulgarian-yogurt",
   "refs": [
-   "ref-walked-countries-han-walked-countries-han-10a50fe7.png",
-   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-9ea08809.png"
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-9ea08809.png",
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
   ],
-  "file": "/game/prop/bus-stop.webp",
-  "w": 763,
-  "h": 707,
+  "file": "/game/material/bulgarian-yogurt.webp",
+  "w": 320,
+  "h": 376,
   "anchor": [
-   0.497,
-   0.973
+   0.441,
+   0.979
   ],
   "cutout": false,
-  "specks_dropped": 50,
-  "obj_h_raw": 1088,
-  "need_h": 672.0,
-  "scale": 0.6176,
-  "bytes": 60564,
+  "specks_dropped": 11,
+  "obj_h_raw": 1108,
+  "need_h": 320.0,
+  "scale": 0.3242,
+  "bytes": 11784,
   "shadow": {
-   "px": 8419,
-   "q95_before": 217,
-   "scale": 0.53
+   "px": 0,
+   "dropped": true
   },
   "checks": {
    "A1": {
     "ok": true,
-    "value": "物の背 1088px / 要 672px"
+    "value": "物の背 1108px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/4578（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 11.5KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
+ "bus-stop": {
+  "job": "bus-stop3",
+  "v": 3,
+  "prompt_sha": "cff70609f5",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1dc9b6-0b94-83ec-8815-18eb3896e12d",
+  "drawn": "2026-12-12",
+  "step": 27,
+  "thread": "s27-rest-bench-v3",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-10a50fe7.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-9ea08809.png"
+  ],
+  "why": "A7: 背の壁のガラスが半透明（影でない半端な alpha が物の 13%）。床の石の板も目録の NEGATIVE（台を置かない）に掛かる／v2（2026-12-12）は壁と床が直ったが、影が真下にあり右下に落ちていない（A8）",
+  "file": "/game/prop/bus-stop.webp",
+  "w": 976,
+  "h": 708,
+  "anchor": [
+   0.485,
+   0.973
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 969,
+  "need_h": 672.0,
+  "scale": 0.6935,
+  "bytes": 58610,
+  "shadow": {
+   "px": 65972,
+   "q95_before": 161,
+   "scale": 0.714
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 969px / 要 672px"
    },
    "A6": {
     "ok": true,
-    "value": "上45%の白 20.4%"
+    "value": "上45%の白 6.8%"
    },
    "A7": {
-    "ok": false,
-    "value": "影でない半端な alpha 113028px（物の 13.28%。湯気・煙なら目で見る）・白い縁 14/7113（0.20%）・穴 0（0px。目で見る）・離れた粒 0"
+    "ok": true,
+    "value": "影でない半端な alpha 160px（物の 0.02%。湯気・煙なら目で見る）・白い縁 19/7771（0.24%）・穴 2（4583px。目で見る）・離れた粒 0"
    },
    "A8": {
     "ok": true,
-    "value": "縁差 0.008・暗5% 0.31・彩度 0.20・影 11.0・影の重心 +289px（右が +）・色 #6A7386・黄土の上で 中央値 19.9 段・90%点 45.6 段暗く（線 10・25。7481px）"
+    "value": "縁差 -0.004・暗5% 0.33・彩度 0.32・影 54.0・影の重心 +57px（右が +）・色 #4D5879・黄土の上で 中央値 36.6 段・90%点 50.1 段暗く（線 10・25。63899px）"
    },
    "A9": {
-    "ok": true,
-    "value": "足元の線 左 -0.8°・右 +1.6°（戸口の向きは目で見る）"
+    "ok": false,
+    "value": "足元の線 左 -12.7°・右 +1.5°（戸口の向きは目で見る）"
    },
    "A11": {
-    "ok": true,
-    "value": "足もとの雪の縁 10px（背の 0.9%）・下12%の芝色 1.2%"
+    "ok": false,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 39.0%"
    },
    "A12": {
-    "ok": false,
-    "value": "webp 59.1KB / 見込み 29.3KB ×1.5 = 43.9KB"
+    "ok": true,
+    "value": "webp 57.2KB / 見込み 83.0KB ×1.5 = 124.6KB"
    }
   }
  },
@@ -2107,6 +2196,50 @@
    }
   }
  },
+ "danube-fish": {
+  "job": "danube-fish",
+  "v": 1,
+  "prompt_sha": "cf30aa47de",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1dc44a-2b74-83ee-b6d3-195ac4daedd4",
+  "drawn": "2026-12-12",
+  "step": 25,
+  "thread": "s25-bulgarian-yogurt",
+  "refs": [
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-9ea08809.png",
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/material/danube-fish.webp",
+  "w": 320,
+  "h": 183,
+  "anchor": [
+   0.373,
+   0.967
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 789,
+  "need_h": 320.0,
+  "scale": 0.2183,
+  "bytes": 10316,
+  "shadow": {
+   "px": 14,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 789px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 178px（物の 0.03%。湯気・煙なら目で見る）・白い縁 0/4907（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 10.1KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
  "discount-store": {
   "job": "discount-store",
   "v": 1,
@@ -2165,6 +2298,50 @@
    "A12": {
     "ok": false,
     "value": "webp 74.2KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
+ "dish-acqua-pazza": {
+  "job": "dish-acqua-pazza",
+  "v": 1,
+  "prompt_sha": "d087f8d0be",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1dc5f0-7b68-83ec-99be-746a2cd56a76",
+  "drawn": "2026-12-12",
+  "step": 26,
+  "thread": "s26-dish-okonomiyaki",
+  "refs": [
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-9ea08809.png",
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/dish/acqua-pazza.webp",
+  "w": 512,
+  "h": 428,
+  "anchor": [
+   0.403,
+   0.977
+  ],
+  "cutout": false,
+  "specks_dropped": 19,
+  "obj_h_raw": 1065,
+  "need_h": 512.0,
+  "scale": 0.3838,
+  "bytes": 30274,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1065px / 要 512px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 2px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/5200（0.00%）・穴 1（480px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 29.6KB / 見込み 39.1KB ×1.5 = 58.6KB"
    }
   }
  },
@@ -2620,6 +2797,50 @@
    }
   }
  },
+ "dish-okonomiyaki": {
+  "job": "dish-okonomiyaki",
+  "v": 1,
+  "prompt_sha": "9a830961ca",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1dc5f0-7b68-83ec-99be-746a2cd56a76",
+  "drawn": "2026-12-12",
+  "step": 26,
+  "thread": "s26-dish-okonomiyaki",
+  "refs": [
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-9ea08809.png",
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/dish/okonomiyaki.webp",
+  "w": 512,
+  "h": 426,
+  "anchor": [
+   0.495,
+   0.977
+  ],
+  "cutout": false,
+  "specks_dropped": 30,
+  "obj_h_raw": 1049,
+  "need_h": 512.0,
+  "scale": 0.3876,
+  "bytes": 36324,
+  "shadow": {
+   "px": 1,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1049px / 要 512px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 1/4638（0.02%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 35.5KB / 見込み 39.1KB ×1.5 = 58.6KB"
+   }
+  }
+ },
  "dish-olive-margherita": {
   "job": "dish-olive-margherita",
   "v": 1,
@@ -2877,8 +3098,8 @@
     "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
    },
    "A12": {
-    "ok": false,
-    "value": "webp 54.6KB / 見込み 29.3KB ×1.5 = 43.9KB"
+    "ok": true,
+    "value": "webp 54.6KB / 見込み 108.5KB ×1.5 = 162.7KB"
    }
   }
  },
@@ -2938,8 +3159,8 @@
     "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
    },
    "A12": {
-    "ok": false,
-    "value": "webp 50.5KB / 見込み 29.3KB ×1.5 = 43.9KB"
+    "ok": true,
+    "value": "webp 50.5KB / 見込み 108.5KB ×1.5 = 162.7KB"
    }
   }
  },
@@ -2956,18 +3177,18 @@
    "ref-cooked-dishes-mehana-cooked-dishes-mehana4-9ea08809.png"
   ],
   "file": "/game/prop/eatery-oldtown.webp",
-  "w": 808,
-  "h": 804,
+  "w": 707,
+  "h": 704,
   "anchor": [
    0.535,
-   0.978
+   0.977
   ],
   "cutout": false,
   "specks_dropped": 26,
   "obj_h_raw": 1119,
-  "need_h": 768.0,
-  "scale": 0.6863,
-  "bytes": 71450,
+  "need_h": 672.0,
+  "scale": 0.6005,
+  "bytes": 60102,
   "shadow": {
    "px": 3279,
    "q95_before": 233,
@@ -2976,7 +3197,7 @@
   "checks": {
    "A1": {
     "ok": true,
-    "value": "物の背 1119px / 要 768px"
+    "value": "物の背 1119px / 要 672px"
    },
    "A6": {
     "ok": true,
@@ -2999,8 +3220,8 @@
     "value": "足もとの雪の縁 31px（背の 2.8%）・下12%の芝色 12.6%"
    },
    "A12": {
-    "ok": false,
-    "value": "webp 69.8KB / 見込み 29.3KB ×1.5 = 43.9KB"
+    "ok": true,
+    "value": "webp 58.7KB / 見込み 94.9KB ×1.5 = 142.4KB"
    }
   }
  },
@@ -3826,7 +4047,7 @@
    },
    "A12": {
     "ok": true,
-    "value": "webp 11.6KB / 見込み 29.3KB ×1.5 = 43.9KB"
+    "value": "webp 11.6KB / 見込み 23.7KB ×1.5 = 35.6KB"
    }
   }
  },
@@ -3878,8 +4099,8 @@
     "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
    },
    "A12": {
-    "ok": false,
-    "value": "webp 74.0KB / 見込み 29.3KB ×1.5 = 43.9KB"
+    "ok": true,
+    "value": "webp 74.0KB / 見込み 124.3KB ×1.5 = 186.4KB"
    }
   }
  },
@@ -4331,8 +4552,8 @@
     "value": "足もとの雪の縁 7px（背の 0.8%）・下12%の芝色 0.0%"
    },
    "A12": {
-    "ok": false,
-    "value": "webp 55.1KB / 見込み 29.3KB ×1.5 = 43.9KB"
+    "ok": true,
+    "value": "webp 55.1KB / 見込み 83.0KB ×1.5 = 124.6KB"
    }
   }
  },
@@ -5168,6 +5389,94 @@
    "scale": 0.489
   }
  },
+ "rare-carousel": {
+  "job": "rare-carousel",
+  "v": 1,
+  "prompt_sha": "d975c21109",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1dc289-cf94-83ee-9714-8f98421d25a0",
+  "drawn": "2026-12-12",
+  "step": 25,
+  "thread": "s25-rare-papanasi",
+  "refs": [
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-9ea08809.png",
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/item/rare-carousel.webp",
+  "w": 360,
+  "h": 548,
+  "anchor": [
+   0.496,
+   0.98
+  ],
+  "cutout": false,
+  "specks_dropped": 24,
+  "obj_h_raw": 1176,
+  "need_h": 320.0,
+  "scale": 0.4472,
+  "bytes": 31816,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1176px / 要 320px"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 28px（物の 0.00%。湯気・煙なら目で見る）・白い縁 109/7818（1.39%）・穴 4（29612px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": false,
+    "value": "webp 31.1KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
+ "rare-commemorative-mic": {
+  "job": "rare-commemorative-mic",
+  "v": 1,
+  "prompt_sha": "8210424889",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1dc289-cf94-83ee-9714-8f98421d25a0",
+  "drawn": "2026-12-12",
+  "step": 25,
+  "thread": "s25-rare-papanasi",
+  "refs": [
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-9ea08809.png",
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/item/rare-commemorative-mic.webp",
+  "w": 360,
+  "h": 573,
+  "anchor": [
+   0.485,
+   0.977
+  ],
+  "cutout": false,
+  "specks_dropped": 2,
+  "obj_h_raw": 1095,
+  "need_h": 320.0,
+  "scale": 0.5,
+  "bytes": 24228,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1095px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 8px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/4006（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 23.7KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
  "rare-dragon-shaver": {
   "job": "rare-dragon-shaver",
   "v": 1,
@@ -5253,6 +5562,50 @@
    "A12": {
     "ok": true,
     "value": "webp 19.2KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
+ "rare-papanasi": {
+  "job": "rare-papanasi",
+  "v": 1,
+  "prompt_sha": "b43aa74425",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1dc289-cf94-83ee-9714-8f98421d25a0",
+  "drawn": "2026-12-12",
+  "step": 25,
+  "thread": "s25-rare-papanasi",
+  "refs": [
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-9ea08809.png",
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/item/rare-papanasi.webp",
+  "w": 360,
+  "h": 320,
+  "anchor": [
+   0.503,
+   0.975
+  ],
+  "cutout": false,
+  "specks_dropped": 4,
+  "obj_h_raw": 1032,
+  "need_h": 320.0,
+  "scale": 0.2956,
+  "bytes": 19942,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1032px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 47px（物の 0.01%。湯気・煙なら目で見る）・白い縁 9/4404（0.20%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 19.5KB / 見込み 19.5KB ×1.5 = 29.3KB"
    }
   }
  },
@@ -5567,7 +5920,7 @@
    },
    "A12": {
     "ok": true,
-    "value": "webp 28.0KB / 見込み 29.3KB ×1.5 = 43.9KB"
+    "value": "webp 28.0KB / 見込み 39.0KB ×1.5 = 58.5KB"
    }
   }
  },
@@ -5603,6 +5956,94 @@
    "px": 10195,
    "q95_before": 227,
    "scale": 0.507
+  }
+ },
+ "romanian-honey": {
+  "job": "romanian-honey",
+  "v": 1,
+  "prompt_sha": "0d9127b9fb",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1dc44a-2b74-83ee-b6d3-195ac4daedd4",
+  "drawn": "2026-12-12",
+  "step": 25,
+  "thread": "s25-bulgarian-yogurt",
+  "refs": [
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-9ea08809.png",
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/material/romanian-honey.webp",
+  "w": 320,
+  "h": 301,
+  "anchor": [
+   0.516,
+   0.977
+  ],
+  "cutout": false,
+  "specks_dropped": 44,
+  "obj_h_raw": 1020,
+  "need_h": 320.0,
+  "scale": 0.2809,
+  "bytes": 17154,
+  "shadow": {
+   "px": 28,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1020px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 27px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/5490（0.00%）・穴 2（2192px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 16.8KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
+ "sarmale-cabbage": {
+  "job": "sarmale-cabbage",
+  "v": 1,
+  "prompt_sha": "051dc23443",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1dc44a-2b74-83ee-b6d3-195ac4daedd4",
+  "drawn": "2026-12-12",
+  "step": 25,
+  "thread": "s25-bulgarian-yogurt",
+  "refs": [
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-9ea08809.png",
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/material/sarmale-cabbage.webp",
+  "w": 320,
+  "h": 282,
+  "anchor": [
+   0.525,
+   0.975
+  ],
+  "cutout": false,
+  "specks_dropped": 4,
+  "obj_h_raw": 1072,
+  "need_h": 320.0,
+  "scale": 0.2516,
+  "bytes": 11384,
+  "shadow": {
+   "px": 1,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1072px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 5px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/4958（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 11.1KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
   }
  },
  "sarmale-diner-built": {
@@ -5770,8 +6211,8 @@
   },
   "checks": {
    "A1": {
-    "ok": false,
-    "value": "物の背 1219px / 要 2800px"
+    "ok": true,
+    "value": "物の背 2800px（4倍に拡大したあと。拡大前 1219px）/ 要 2800px"
    },
    "A6": {
     "ok": true,
@@ -6604,6 +7045,50 @@
    "A2": {
     "ok": false,
     "value": "いちばん重なる相手 goods-xmas-chalet・IoU 0.852（15品で）"
+   }
+  }
+ },
+ "white-beans": {
+  "job": "white-beans",
+  "v": 1,
+  "prompt_sha": "02d6f6bc1c",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1dc289-cf94-83ee-9714-8f98421d25a0",
+  "drawn": "2026-12-12",
+  "step": 25,
+  "thread": "s25-rare-papanasi",
+  "refs": [
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-9ea08809.png",
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/material/white-beans.webp",
+  "w": 320,
+  "h": 338,
+  "anchor": [
+   0.723,
+   0.976
+  ],
+  "cutout": false,
+  "specks_dropped": 1,
+  "obj_h_raw": 1080,
+  "need_h": 320.0,
+  "scale": 0.2985,
+  "bytes": 19956,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1080px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 26px（物の 0.00%。湯気・煙なら目で見る）・白い縁 4/4923（0.08%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 19.5KB / 見込み 19.5KB ×1.5 = 29.3KB"
    }
   }
  },
