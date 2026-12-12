@@ -13,6 +13,8 @@
  *   順にめくる（V-C02-6）。量とコインは乗り物の段で決まり（K-22）、都市によらない（V-C02-1）。旅歩きの
  *   レベルの上乗せは決まった数で、山札の続きからめくる（V-C02-7。確率にしない）。珍品の当たりだけを確率
  *   （K-24）で引く。経験値は乗り物の段で決まる（K-26）。時間短縮で縮めても、どれも変わらない
+ * - 使って待っているスペリーブ（`buff.ts`。段11）は、珍品の残っている都市へ出す旅1回に付き、当たりの確率を
+ *   K-20 倍にする（V-D04-2）。付いた旅は `buff` に `spelieve` を持ち、受け取ると効き目が終わる
  * - 山札の種は書類の `decks` にだけ持ち、画面に返さない（V-C02-6）
  *
  * ## 受け取る（`receive`）
@@ -33,6 +35,7 @@
  */
 
 import {addItem4} from "./bag";
+import {boardTrip, landTrip, rareMult} from "./buff";
 import {rng, seedOf} from "./daily";
 import {K} from "./k.gen";
 import {dexBonus, firstDex, gainHobbyXp, hobbyLevel4} from "./mastery";
@@ -337,15 +340,17 @@ export function dispatchTrip(
     items[key] = (items[key] ?? 0) + 1;
   }
   const left = raresLeft(city, s.rares);
+  /* スペリーブ（V-D04-2）: 珍品の残っている都市への旅にだけ付ける。付かなければ次の旅まで残る */
+  const boarded = left.length > 0 && boardTrip(s, slot);
   const hit = left.length > 0 &&
-    rareRoll4(city.id, deck.seed, deck.count) < K["K-24"][ride];
+    rareRoll4(city.id, deck.seed, deck.count) < K["K-24"][ride] * rareMult(boarded);
   s.decks = {...decks, [city.id]: {seed: deck.seed,
     drawn: deck.drawn + size.items, count: deck.count + 1}};
 
   const trip: Trip4 = {
     city: city.id, ride, startedAt: now, endsAt: now + rideMs(ride),
     haul: {items, coins: size.coins}, rare: null, hit,
-    xp: K["K-26"][ride], buff: null, old: false,
+    xp: K["K-26"][ride], buff: boarded ? "spelieve" : null, old: false,
   };
   s.trips = {...(isObj(s.trips) ? s.trips : {}), [slot]: trip};
 
@@ -396,6 +401,7 @@ export function receiveTrip(
   const rest = {...trips};
   delete rest[slot];
   s.trips = rest;
+  landTrip(s, slot);
 
   const items: Record<string, number> = {};
   const haulItems = isObj(t.haul) && isObj(t.haul.items) ? t.haul.items : {};
