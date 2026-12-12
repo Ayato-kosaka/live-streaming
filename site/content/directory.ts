@@ -128,6 +128,14 @@ const CITY_Q: Record<string, Line> = {
         "ガルニ ゲガルド geghard エチミアジン ホル・ヴィラップ khor virap セヴァン sevanavank ホロヴァツ khorovats ラヴァシュ lavash ドラム コーカサス",
     ),
   },
+  /* 行った街。探し言葉は面に在る語だけ */
+  "georgia/kazbegi": {
+    note: "どんな街か・やりたいこと8選・見どころ・食べもの・買いもの・ことば",
+    q: q(
+      "ジョージア georgia カズベキ kazbegi ステパンツミンダ stepantsminda ゲルゲティ gergeti 三位一体教会 カズベク山 kazbek " +
+        "ダリアリ渓谷 グヴェレティの滝 ジュタ トルソ渓谷 グダウリ ジョージア軍用道路 ヒンカリ khinkali ハチャプリ ラリ コーカサス",
+    ),
+  },
   /* 2026-11-23 に公開した行った街。探し言葉は面に在る語だけ（記事6本は記事の名簿から別の行で並ぶ） */
   "albania/tirana": {
     note: "どんな街か・やりたいこと8選・見どころ・食べもの・買いもの。行った人の話つき",

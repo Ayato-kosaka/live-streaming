@@ -234,6 +234,8 @@ MJS_ROOTS = (
     REPO / ".claude" / "skills" / "ec2-chrome",
     # 街のガイドの絵の一括（guide_art_selftest.py）。偽の EC2 で回す。道具が `.claude/` の下なので名指しで足す
     REPO / ".claude" / "skills" / "chatgpt-image",
+    # 島のくらし Ver.4 の数値の試算（v4sim_selftest.mjs）。依存なしの node で、制約と対照（BREAK=）を数秒で回す
+    REPO / "tools" / "game" / "v4sim",
 )
 
 # 1本にかける上限。止まった見張りは「落ちた」であって「待つもの」ではない
