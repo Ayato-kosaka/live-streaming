@@ -1,6 +1,6 @@
 /* eslint-disable */
 /**
- * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-01〜K-67）
+ * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-01〜K-78 の 78 件）
  *
  * `functions/tools/v4k.mjs --write` が、正本の値（`value`）だけを写したもの。
  * ずれたら `functions/selftest/game_v4_migrate_selftest.mjs` が落ちる。
@@ -8,27 +8,27 @@
  */
 
 export const K = {
-  /** 島民レベルの、次の段に要る島民経験値の表と上限 */
+  /** 廃止予定（実装の手直しで外す）。島民レベルの、次の段に要る島民経験値の表と上限 */
   "K-01": {"need":[150,300,450,500,550],"growAfter":50,"cap":null},
   /** 島民レベルが上がったときのコイン */
   "K-02": {"base":50,"perLevel":25},
   /** 趣味を開く島民レベルの段 */
   "K-03": {"travel":1,"cook":2,"choice":3,"remaining":4,"pet":5},
-  /** 導入クエストの手順ごとの島民経験値 */
+  /** 廃止予定（実装の手直しで外す）。導入クエストの手順ごとの島民経験値 */
   "K-04": [{"stage":1,"ev":"pick","xp":50,"label":"初めて拾う"},{"stage":1,"ev":"shake","xp":50,"label":"初めて揺する・掘る"},{"stage":1,"ev":"dispatch","xp":50,"label":"初めて旅に出す"},{"stage":2,"ev":"cook","xp":80,"label":"初めて料理を作る（はじめの配りもの）"},{"stage":2,"ev":"eat","xp":40,"label":"料理を食べる"},{"stage":2,"ev":"sellShop","xp":40,"label":"売店で売る"},{"stage":2,"ev":"buyRecipe","xp":40,"label":"レシピ屋でレシピを買う"},{"stage":2,"ev":"n:cook:11","xp":100,"label":"料理を11回作る"},{"stage":3,"ev":"media1","xp":100,"label":"選んだ趣味を初めて遊ぶ"},{"stage":3,"ev":"enqueue","xp":60,"label":"編集所に素材を入れる"},{"stage":3,"ev":"receiveTrip","xp":60,"label":"旅を受け取る"},{"stage":3,"ev":"receiveEdit","xp":80,"label":"編集を受け取る"},{"stage":3,"ev":"trip2city","xp":50,"label":"2つ目の都市へ旅に出す"},{"stage":3,"ev":"n:choice:11","xp":100,"label":"選んだ趣味を11回遊ぶ"},{"stage":4,"ev":"media2","xp":120,"label":"残りの趣味を初めて遊ぶ"},{"stage":4,"ev":"sellMedia","xp":60,"label":"素材を売店で売る"},{"stage":4,"ev":"cook2","xp":80,"label":"2つ目のレシピで作る"},{"stage":4,"ev":"dispatch2","xp":90,"label":"もう一度旅に出す"},{"stage":4,"ev":"n:second:11","xp":150,"label":"残りの趣味を11回遊ぶ"},{"stage":5,"ev":"adoptPet","xp":120,"label":"ペットを迎える"},{"stage":5,"ev":"petCare","xp":80,"label":"ペットの世話をする"}],
-  /** デイリーの件数 */
-  "K-05": 3,
+  /** デイリーの件数（出せる型の数がこれより少ない日は、型の数まで） */
+  "K-05": 5,
   /** デイリー1件のコインと島民経験値 */
-  "K-06": {"coins":40,"xp":40},
+  "K-06": {"coins":25,"xp":40},
   /** デイリーの型ごとの量の幅（求める拘束の長さ） */
-  "K-07": {"types":{"gather":[3,6],"trip":[1,1],"cook":[1,2],"dine":[1,2],"photo":[1,2],"edit":[1,2],"pet":[2,3]},"maxMin":10,"totalMaxMin":15},
+  "K-07": {"types":{"gather":[3,6],"trip":[1,1],"cook":[1,2],"dine":[1,2],"photo":[1,2],"edit":[1,2],"pet":[2,3]},"maxMin":10,"totalMaxMin":20},
   /** 基本採集で同時に出ているポイントの割合 */
   "K-08": {"pickSpots":20,"shakeSpots":10,"activeShare":0.7},
   /** 基本採集のポイントごとのクールダウン */
   "K-09": {"pickMin":12,"shakeMin":15},
   /** 基本採集で出る食材の種類と量 */
   "K-10": {"perPick":1,"perShake":1,"pickKinds":5,"shakeKinds":5},
-  /** スタミナの上限 */
+  /** スタミナの上限（島民 Lv1。レベルでの増え方は K-74） */
   "K-11": 100,
   /** 行動ごとのスタミナの消費（力の要る採集・美食家の入店・撮影の機会） */
   "K-12": {"shake":9,"dine":12,"photo":10,"pick":0},
@@ -50,8 +50,8 @@ export const K = {
   "K-20": {"spelieveRareMult":2,"audioGuideUses":5,"nanitabeyoUses":4},
   /** 旅の4段の時間 */
   "K-21": {"walk":10,"bus":60,"mini":180,"flix":480},
-  /** 旅の段ごとの食材とコインの量 */
-  "K-22": {"items":{"walk":2,"bus":5,"mini":10,"flix":18},"coins":{"walk":15,"bus":45,"mini":100,"flix":220},"citySizeStep":0},
+  /** 旅の段ごとの食材とコインの量（旅歩きのレベルの、食材の上乗せを含む） */
+  "K-22": {"items":{"walk":2,"bus":5,"mini":10,"flix":18},"coins":{"walk":15,"bus":45,"mini":100,"flix":220},"citySizeStep":0,"levelBonus":[0,0,0,0,0,1,1,2,2,3]},
   /** 都市ごとの山札の中身の割合 */
   "K-23": {"deck":{"pick":3,"shake":2,"regionalA":3,"regionalB":2}},
   /** 珍品を持ち帰る確率 */
@@ -60,15 +60,15 @@ export const K = {
   "K-25": {"cities":[1,1,2,3,4,5],"vehicles":{"walk":1,"bus":1,"mini":2,"flix":4}},
   /** 旅歩きの経験値 */
   "K-26": {"walk":6,"bus":20,"mini":45,"flix":90},
-  /** クッキングのミニゲームの長さと合図の数 */
+  /** 廃止予定（実装の手直しで外す）。クッキングのミニゲームの長さと合図の数 */
   "K-27": {"baseSec":20,"secPerSignal":5,"signalsByTier":[3,3,4,4,5,5]},
-  /** 判定の幅（ちょうど・間に合った・逃した） */
+  /** 廃止予定（実装の手直しで外す）。判定の幅（ちょうど・間に合った・逃した） */
   "K-28": {"perfectBase":0.35,"perfectPerLevel":0.05,"perfectMax":0.85,"missBase":0.1,"missPerLevel":0.006,"missMin":0.04,"windowMs":{"perfect":150,"ok":400},"widenPerLevel":0.08},
-  /** 失敗になる、逃した合図の数 */
+  /** 廃止予定（実装の手直しで外す）。失敗になる、逃した合図の数 */
   "K-29": 2,
-  /** 料理の星の決め方（操作の出来と習熟度の配分） */
+  /** 廃止予定（実装の手直しで外す）。料理の星の決め方（操作の出来と習熟度の配分） */
   "K-30": {"score":"(2×ちょうど + 1×間に合った) ÷ (2×合図の数)","starAt":[0,0.5,0.65,0.8,0.92]},
-  /** コンロの数の段（同時に作れる皿数） */
+  /** 廃止予定（実装の手直しで外す）。コンロの数の段（同時に作れる皿数） */
   "K-31": {"tiers":[1,2,3,4]},
   /** クッキングの経験値 */
   "K-32": {"base":7,"perStar":2},
@@ -91,7 +91,7 @@ export const K = {
   /** 名所写真家の経験値 */
   "K-41": {"base":7,"perStar":2},
   /** 編集所の予約の枠 */
-  "K-42": 50,
+  "K-42": 80,
   /** 同時処理枠の段と、開く共同クエストの量 */
   "K-43": {"initial":2,"tiers":[3,4,5,6],"need":[300,1000,3000,10000]},
   /** 編集1本の基礎の処理時間と、美食家のレベルでの短縮 */
@@ -109,7 +109,7 @@ export const K = {
   /** 芸を覚えるまでの練習の回数 */
   "K-50": {"base":12,"perLevel":1,"min":6},
   /** 趣味ごとの必要経験値の表と上限 */
-  "K-51": {"cum":[0,60,160,320,600,1200,2000,3200,5000,8000],"cap":10},
+  "K-51": {"cum":[0,60,160,320,600,1200,2300,4000,6600,10500],"cap":10},
   /** 星の上限が上がる趣味のレベル */
   "K-52": {"capByLevel":[[1,3],[4,4],[6,5]]},
   /** 星の段の数 */
@@ -131,7 +131,7 @@ export const K = {
   /** 切り替えで、品質を持たない料理（調理中の皿・持ち物・出品・図鑑の最高品質）に付ける既定の星 */
   "K-61": 3,
   /** 切り替えのときの趣味の経験値の写しと、園芸の経験値の扱い */
-  "K-62": {"mode":"levelFraction","oldCum":[0,100,250,550,1050,1600,2800,4500,7500,12000],"oldCap":{"travel":8,"cook":10,"pet":6},"capFraction":0,"garden":"U-10 の推奨 B: 換えずに記録として残す"},
+  "K-62": {"mode":"levelFraction","oldCum":[0,100,250,550,1050,1600,2800,4500,7500,12000],"oldCap":{"travel":8,"cook":10,"pet":6},"capFraction":0,"garden":"消す（換えず、記録にも残さない。あやと 2026-12-12、U-10）"},
   /** ミニゲームを1日に始められる回数の上限 */
   "K-63": 500,
   /** 待ち時間の試算の合格線 */
@@ -142,4 +142,26 @@ export const K = {
   "K-66": {"recipe":"R01","pick":9,"shake":0,"coins":300},
   /** 切り替えで、開いた畑の区画を振り替える施設と段 */
   "K-67": {"to":"tripSlot","overflow":"stove","skipInitial":true,"notTo":"editSlot"},
+  /** クッキングの1品の秒と合図の数（レシピが開く習熟度のレベルごと） */
+  "K-68": {"baseSec":80,"perSignalSec":10,"signalsByLevel":[1,1,1,1,1,4]},
+  /** 合図が出ているあいだの秒（押せる猶予）と、習熟度での広がり */
+  "K-69": {"baseSec":3,"widenLv2":0.2,"widenLv10":0.5},
+  /** 島のコンロの台数の段（並行して別々の料理を作れる数） */
+  "K-70": {"byTier":[3,4,5,6]},
+  /** 料理の星の出方（習熟度ごと） */
+  "K-71": {"starDist":[0.3,0.35,0.25,0.07,0.03],"highPerLevel":0.015},
+  /** ペットの満腹の量・減る速さ・ご飯1皿で戻る量と、機嫌が下がる線 */
+  "K-72": {"max":100,"lossPerHour":2.5,"perDish":35,"moodLine":30,"growthMult":0.5},
+  /** ショートの提案の付せんの特典（1人1日の件数と、編集を早める分） */
+  "K-73": {"perDay":1,"editMin":30},
+  /** 島民レベルでのスタミナの上限の増え方 */
+  "K-74": {"perLevel":5,"maxBonus":50},
+  /** 島の休む場所でのスタミナの戻る速さ */
+  "K-75": {"secPerPoint":10},
+  /** ゲームの日の切れ目（日本時間の時） */
+  "K-76": {"hourJst":0},
+  /** 導入クエストの手順ごとの島民経験値（続けて遊べば3つ目の趣味まで開き、その先はデイリーで開く形） */
+  "K-77": [{"stage":1,"ev":"pick","xp":50,"label":"初めて拾う"},{"stage":1,"ev":"shake","xp":50,"label":"初めて揺する・掘る"},{"stage":1,"ev":"dispatch","xp":50,"label":"初めて旅に出す"},{"stage":2,"ev":"cook","xp":80,"label":"初めて料理を作る（はじめの配りもの）"},{"stage":2,"ev":"eat","xp":40,"label":"料理を食べる"},{"stage":2,"ev":"sellShop","xp":40,"label":"売店で売る"},{"stage":2,"ev":"buyRecipe","xp":40,"label":"レシピ屋でレシピを買う"},{"stage":2,"ev":"receiveTrip","xp":40,"label":"旅から受け取る"},{"stage":2,"ev":"n:cook:40","xp":360,"label":"料理を40回作る"},{"stage":3,"ev":"media1","xp":40,"label":"選んだ趣味を初めて遊ぶ"},{"stage":3,"ev":"enqueue","xp":30,"label":"素材を編集所に入れる"},{"stage":3,"ev":"receiveEdit","xp":40,"label":"編集を受け取る"},{"stage":3,"ev":"trip2city","xp":30,"label":"2つ目の都市へ旅に出す"},{"stage":4,"ev":"media2","xp":40,"label":"残りの趣味を初めて遊ぶ"},{"stage":4,"ev":"sellMedia","xp":30,"label":"素材を売店で売る"},{"stage":4,"ev":"cook2","xp":30,"label":"2つ目のレシピで作る"},{"stage":4,"ev":"dispatch2","xp":30,"label":"もう一度旅に出す"},{"stage":5,"ev":"adoptPet","xp":60,"label":"ペットを迎える"},{"stage":5,"ev":"petCare","xp":40,"label":"ペットの世話をする"}],
+  /** 島民レベルの、次の段に要る島民経験値の表と上限（3つ目より先の趣味はデイリーの島民経験値で開く形） */
+  "K-78": {"need":[150,600,1100,1000,1100],"growAfter":50,"cap":null},
 } as const;

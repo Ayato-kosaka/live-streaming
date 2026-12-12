@@ -66,6 +66,8 @@ export type Travel4 = {
   trips: { slot: string; city: string | null; ride: string | null; startedAt: number; endsAt: number; ready: boolean; old: boolean }[];
   cities: { id: string; name: string; lv: number; open: boolean; rares: { have: number; of: number } }[];
   rides: { id: Ride4; name: string; min: number; lv: number; open: boolean }[];
+  /** 決まりの表（`content/game.ts`）に無い、都市でしか出ない素材と新しい珍品の名前（珍品の絵が無ければ `art` は null） */
+  names?: { foods: Record<string, string>; rares: Record<string, { name: string; art: string | null }> };
 };
 
 /** 受け取ったもの（`travel.ts` の `Received`。珍品が先） */

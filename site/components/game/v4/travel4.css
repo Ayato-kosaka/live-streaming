@@ -162,3 +162,8 @@
 .tr4-full {
   align-self: center;
 }
+
+/* 絵がまだ無い珍品は、名前だけを大きく出す */
+.tr4-rare.is-noart {
+  grid-template-columns: 1fr;
+}

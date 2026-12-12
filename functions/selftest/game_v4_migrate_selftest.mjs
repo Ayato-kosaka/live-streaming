@@ -15,7 +15,7 @@
  * - 4.4 件数の突き合わせ（C-01〜C-12）: 正しい移行で通り、わざと崩した「後」で落ちる
  * - 4.5 `lifeOf` の落とし穴（L-1・L-2）
  * - そのほか: 57行の行き先・K の写し・K-62 の前提・置き場の名前・目印・下見・実行の記録・
- *   ご判断待ちの分岐（6.2・6.3）
+ *   2026-12-12 のご回答の形（U-04・U-06・U-10・M-2。6章。答えごとの分岐を持たない）
  *
  * ## 対照
  *
@@ -24,6 +24,7 @@
  */
 
 import {spawnSync} from "node:child_process";
+import {existsSync, readFileSync, readdirSync} from "node:fs";
 import {join} from "node:path";
 import {pathToFileURL} from "node:url";
 import {FUNCTIONS, REPO, blind, build, load, makeDb, runAll} from "./game_harness.mjs";
@@ -47,7 +48,7 @@ const CHAIN = {
   "game/v4/shape": ["game/v4/shape"],
   "game/v4/catalog": ["game/v4/catalog", "game/rules.gen", "game/v4/k.gen", "game/v4/shape"],
 };
-CHAIN["game/v4/migrate"] = ["game/v4/migrate", "game/v4/answers", "game/reducer",
+CHAIN["game/v4/migrate"] = ["game/v4/migrate", "game/reducer",
   ...CHAIN["game/v4/catalog"]];
 CHAIN["game/v4/store"] = ["game/v4/store", ...CHAIN["game/v4/migrate"]];
 CHAIN["game/v4/read"] = ["game/v4/read", ...CHAIN["game/v4/migrate"]];
@@ -230,11 +231,10 @@ const need = (cond, why) => {
  * 1件を写す（写せなければ投げる）。
  * @param {object} env 一式
  * @param {object} raw 書類
- * @param {object} answers 答え
  * @return {object} 書く中身
  */
-function one(env, raw, answers) {
-  const r = env.M.migratePlayer(structuredClone(raw), {now: T, answers});
+function one(env, raw) {
+  const r = env.M.migratePlayer(structuredClone(raw), {now: T});
   need(r.kind === "write", `写らない: ${r.kind} ${JSON.stringify(r.unknown ?? r.why)}`);
   return r.doc;
 }
@@ -258,7 +258,6 @@ const itemsOf = (cards) => {
   for (const c of cards) out[`m:${c}`] = (out[`m:${c}`] ?? 0) + 1;
   return out;
 };
-const k04 = (env, ev) => env.K["K-04"].find((s) => s.ev === ev).xp;
 
 /* ================================================================ 確かめ */
 
@@ -331,7 +330,6 @@ add("S-03 仕上がった調理が皿になり、図鑑・島の料理の数え�
   const disc = R.dexHobby(R.dexKey.dish(SLUG)) === "cook" ? R.DISCOVERY_XP : 0;
   const want = C.mapXp("cook", R.cookXp(SLUG) + disc);
   need(doc.xp.cook === want, `クッキングの経験値 ${doc.xp.cook}（期待 ${want}）`);
-  need(doc.intro.done.cook === T, "調理を受け取ったのに料理の手順が終わっていない");
   const isl = plan.writes["gameIsland/balkans"];
   const sh = plan.writes["gameIsland/balkans/shards/0"];
   need(sh.cooks[SLUG] === 5 && sh.counts.cook === 5, "数え札に移行の皿が足されていない");
@@ -339,7 +337,7 @@ add("S-03 仕上がった調理が皿になり、図鑑・島の料理の数え�
   return true;
 });
 
-add("S-04 実った区画が、いまの収穫の数の食材になり、園芸の経験値は legacy に残る", (env) => {
+add("S-04 実った区画が、いまの収穫の数の食材になり、園芸の経験値は写さず記録にも残さない（U-10）", (env) => {
   const {R} = env;
   const raw = player("s04", {farm: {"field-1": {crop: "flour", startedAt: T - 9 * H,
     endsAt: T - H, fert: true}}, farmN: 4, deck: {seed: 999, drawn: 0, count: 0},
@@ -348,9 +346,11 @@ add("S-04 実った区画が、いまの収穫の数の食材になり、園芸�
   const n = R.harvestYield(999, 4, true);
   need(doc.bag["m:flour"] === 2 + n, `小麦が ${doc.bag["m:flour"]}（期待 ${2 + n}）`);
   need(doc.farm === undefined && doc.farmN === undefined, "farm か farmN が残った");
-  const disc = R.dexHobby(R.dexKey.crop("flour")) === "farm" ? R.DISCOVERY_XP : 0;
-  need(doc.legacy.farmXp === 300 + R.farmXp("flour") + disc,
-    `legacy.farmXp ${doc.legacy.farmXp}`);
+  need(doc.legacy.farmXp === undefined && doc.legacy.farmLevel === undefined &&
+    doc.xp.farm === undefined && doc.residentXp === 0,
+  `園芸の経験値が残った・島民経験値に入った（${JSON.stringify({legacy: doc.legacy.farmXp, xp: doc.xp})}）`);
+  const base = one(env, player("s04b", {xp: {errand: 0, cook: 0, farm: 0, pet: 0}}));
+  need(eq(doc.xp, base.xp), "園芸の経験値で、ほかの趣味の経験値が変わった");
   need(doc.legacy.harvest["m:flour"] === n, "収穫の控えが違う");
   return true;
 });
@@ -391,14 +391,14 @@ add("S-07 趣味のレベルを下げず、野鳥冒険とクッキングを swi
   return true;
 });
 
-add("S-08 ペットは残り、病気は治り満腹度は上限・walkAt は消える（U-04 B）", (env) => {
-  const {R, K} = env;
+add("S-08 ペットは残り、病気は治り満腹度は上限（K-72）・walkAt は消える（U-04）", (env) => {
+  const {K} = env;
   const doc = one(env, player("s08", {pets: ["kuro"], petState: {kuro: {full: 0, sick: true}},
     walkAt: T - H}));
   need(eq(doc.pets, ["kuro"]), "ペットが残っていない");
   const p = doc.petState.kuro;
-  need(eq(p, {full: R.PET.full, bond: 0, energy: K["K-17"].max, energyAt: T, care: {},
-    tricks: {}}), `ペットの状態が違う: ${JSON.stringify(p)}`);
+  need(eq(p, {full: K["K-72"].max, fullAt: T, bond: 0, energy: K["K-17"].max, energyAt: T,
+    care: {}, tricks: {}}), `ペットの状態が違う: ${JSON.stringify(p)}`);
   need(doc.walkAt === undefined, "walkAt が残った");
   need(doc.hobbies.pet?.by === "switch", "ペットの趣味が開いていない");
   return true;
@@ -499,13 +499,15 @@ add("S-14 島の開きを K-67 で写し、進んでいる島クエストの割�
   return true;
 });
 
-add("S-15 冒険を受け取ったことのある人は旅の手順を終えた扱い（M-2 B）", (env) => {
-  const raw = player("s15", {tutorial: {cook: true, errand: false}});
-  const doc = one(env, raw);
-  need(doc.intro.done.dispatch === T && doc.intro.done.cook === undefined,
-    `手順: ${JSON.stringify(doc.intro.done)}`);
-  need(doc.residentXp === k04(env, "dispatch"), `島民経験値 ${doc.residentXp}`);
-  need(doc.tutorial === undefined && doc.starterAt === raw.made, "tutorial か starterAt が違う");
+add("S-15 導入クエストは全員に頭から置き、終えた扱いの手順を作らない。島民経験値は 0（M-2）", (env) => {
+  for (const tutorial of [{cook: true, errand: true}, {cook: false, errand: false}]) {
+    const raw = player("s15", {tutorial, pets: ["kuro"], petState: {kuro: {full: 50}},
+      xp: {errand: 2000, cook: 900, farm: 0, pet: 300}});
+    const doc = one(env, raw);
+    need(eq(doc.intro, {done: {}}), `手順: ${JSON.stringify(doc.intro)}`);
+    need(doc.residentXp === 0, `島民経験値 ${doc.residentXp}`);
+    need(doc.tutorial === undefined && doc.starterAt === raw.made, "tutorial か starterAt が違う");
+  }
   return true;
 });
 
@@ -642,8 +644,8 @@ add("L-1 一覧から外した素材は lifeOf が落とし、移行はその鍵
   const cut = env.with({
     "game/reducer": [[`MATERIAL_IDS = new Set(rules_gen_1.MATERIALS${drop})`,
       `MATERIAL_IDS = new Set(rules_gen_1.MATERIALS${cut0})`]],
-    "game/v4/catalog": [[`exports.FOODS4 = rules_gen_1.MATERIALS${drop};`,
-      `exports.FOODS4 = rules_gen_1.MATERIALS${cut0};`]],
+    "game/v4/catalog": [[`exports.FOODS4 = rules_gen_1.MATERIALS${drop}\n`,
+      `exports.FOODS4 = rules_gen_1.MATERIALS${cut0}\n`]],
   });
   const raw = player("l1", {bag: {"m:rice": 2, "m:flour": 1}});
   const life = cut.reducer.lifeOf(structuredClone(raw));
@@ -670,16 +672,16 @@ add("L-2 Ver.4 の読み手は鍵を落とさず、読めない鍵を数える",
 
 add("57行 行き先の件数と、変換が57行の全部を通ること", (env) => {
   const {M} = env;
-  const count = (a) => {
-    const rows = M.rowsFor(a);
+  const count = () => {
+    const rows = M.rowsFor();
     const n = {keep: 0, convert: 0, drop: 0, new: 0};
     for (const r of rows) n[r.dest] += 1;
     need(new Set(rows.map((r) => r.id)).size === 57, "行が57でない");
     return `${n.keep}/${n.convert}/${n.drop}/${n.new}`;
   };
-  const A = (U04) => ({U04, U06: "A", U10: "B", U10to: "travel", M2: "B", M1: "A"});
-  need(count(undefined) === "23/25/7/2", `推奨: ${count(undefined)}`);
-  need(count(A("A")) === "25/24/6/2" && count(A("C")) === "23/24/8/2", "U-04 の分岐の件数が違う");
+  /* そのまま・変換・捨てる・新しい欄（ご回答の形。園芸の経験値 R12 は捨てる） */
+  need(count() === "23/24/8/2", `行き先の件数: ${count()}`);
+  need(M.rowsFor().find((r) => r.id === "R12")?.dest === "drop", "R12（園芸の経験値）を捨てない");
   const snap = {...sample(env),
     [P("r1")]: player("r1", {adTicket: {day: "2026-12-19", n: 1}, jewelMonth: "2026-12",
       errand: {tier: "s", startedAt: T - 2 * H, endsAt: T - H}, orders: [], shelf: {}}),
@@ -761,29 +763,22 @@ add("記録 実行の記録は件数と合否だけで、人を指す字を持�
   return true;
 });
 
-add("答え U-04・U-06・U-10・M-2 の分岐（6.2・6.3）", (env) => {
-  const {C, K, R} = env;
+add("答え 2026-12-12 のご回答の形だけを持つ: 持ち物は書類の直下（U-06）。答えを渡しても形は変わらず、答えの表を読むところが無い（6章。U-04・U-10・M-2 は S-08・S-04・S-15）", (env) => {
   const raw = player("u1", {pets: ["kuro"], petState: {kuro: {full: 10, sick: true}},
     walkAt: T - H, xp: {errand: 0, cook: 0, farm: 300, pet: 0},
-    tutorial: {cook: false, errand: true}});
-  const A = (o) => ({U04: "B", U06: "A", U10: "B", U10to: "travel", M2: "B", M1: "A", ...o});
-  const a = one(env, raw, A({U04: "A"}));
-  need(a.petState.kuro.full === 10 && a.petState.kuro.sick === true && a.walkAt === T - H,
-    "U-04 A でいまのままにならない");
-  need(!("full" in one(env, raw, A({U04: "C"})).petState.kuro), "U-04 C で満腹を置いた");
-  const u6 = one(env, raw, A({U06: "C"}));
-  need(eq(u6.bag, {}) && u6.local.balkans?.bag["m:flour"] === 2, "U-06 C で章の島に置かない");
-  const farm = C.mapXp("farm", 300);
-  const b = one(env, raw);
-  need(one(env, raw, A({U10: "A"})).residentXp === b.residentXp + farm, "U-10 A");
-  need(one(env, raw, A({U10: "C"})).xp.travel === b.xp.travel + farm, "U-10 C");
-  need(eq(one(env, raw, A({M2: "A"})).intro.done, {}), "M-2 A で手順を終えた扱いにした");
-  const m2c = one(env, raw, A({M2: "C"}));
-  need(m2c.residentXp === 0 && m2c.intro.done.adoptPet === T && m2c.intro.done.cook === T,
-    "M-2 C");
-  need(b.residentXp === k04(env, "cook") + k04(env, "adoptPet"),
-    `M-2 B の島民経験値 ${b.residentXp}`);
-  need(K["K-61"] >= 1 && R.PET.full > 0, "前提");
+    tutorial: {cook: true, errand: true}});
+  const doc = one(env, raw);
+  /* U-06: 持ち物は章をまたいで書類の直下に持つ（章の島の置き場を作らない） */
+  need(doc.bag["m:flour"] === 2 && eq(doc.local, {}), "U-06: 持ち物を章の島の置き場に置いた");
+  /* 答えを渡しても形は変わらない（分岐を持たない） */
+  const other = env.M.migratePlayer(structuredClone(raw),
+    {now: T, answers: {U04: "A", U06: "C", U10: "A", M2: "C"}});
+  need(other.kind === "write" && eq(other.doc, doc), "答えを渡すと形が変わる");
+  /* 答えの表（answers.ts）を読むところが無い */
+  const src = join(FUNCTIONS, "src/game/v4");
+  const bad = readdirSync(src, {recursive: true}).filter((f) => /\.ts$/.test(f))
+    .filter((f) => /from "\.{1,2}\/answers"|\bANSWERS\b/.test(readFileSync(join(src, f), "utf8")));
+  need(!bad.length && !existsSync(join(src, "answers.ts")), `答えの表を読んでいる: ${bad.join(", ")}`);
   return true;
 });
 
@@ -792,7 +787,7 @@ add("答え U-04・U-06・U-10・M-2 の分岐（6.2・6.3）", (env) => {
 /** 表0-1 の約束 → 見張る足（名前の頭） */
 const PROMISES = {
   "約1 遊べていた趣味を開いたまま": ["S-07", "S-08"],
-  "約2 ペットと世話を残す": ["S-08", "答え"],
+  "約2 ペットと世話を残す": ["S-08"],
   "約3 コイン・図鑑・着せ替え・ペットを引き継ぐ": ["C-03", "C-07", "S-09"],
   "約4 ジュエルの台帳を書き換えない": ["S-01", "C-08", "名前"],
   "約5 趣味のレベルを下げない": ["S-07", "C-06", "K-62"],
@@ -825,16 +820,17 @@ const breaks = {
   s02: red(P1(MJ, "endsAt: job.endsAt,", "endsAt: now,"), "S-02", "旅の終わる時刻を移行の時刻にする"),
   s03: red(P1(MJ, "Object.entries(playerCooks)", "Object.entries({})"), "S-03",
     "移行で受け取った皿を島に足さない"),
-  s04: red(P1(MJ, "const farmXp = (_j = life1.xp.farm)", "const farmXp = (_j = life0.xp.farm)"),
-    "S-04", "収穫の経験値を園芸の控えに足さない"),
+  s04: red(P1(MJ, "    const legacy = {\n        from: shape_1.PREV_VERSION,",
+    "    const legacy = {\n        farmXp: life1.xp.farm,\n        from: shape_1.PREV_VERSION,"),
+  "S-04", "園芸の経験値を記録に残す（U-10 の前の形）"),
   s05: red(P1(MJ, "const refundFert = life0.fert * (0, rules_gen_1.fertilizerPrice)();",
     "const refundFert = 0;"), "S-05", "肥料を返さない"),
   s06: red(P1(MJ, "if (k === \"m:veg\" || life0.bag[k] !== undefined)", "if (true)"), "S-06",
     "lifeOf が落とした鍵を持ち物に戻さない"),
   s07: red(P1(MJ, "travel: { at: now, by: \"switch\" },", "travel: { at: now, by: \"level\" },"),
     "S-07", "旅歩きを switch で開かない"),
-  s08: red(P1(MJ, "{ full: rules_gen_1.PET.full }", "{ full: was.full, sick: was.sick }"),
-    "S-08", "病気を治さず満腹度を戻さない"),
+  s08: red(P1(MJ, "full: Number(k_gen_1.K[\"K-72\"].max), fullAt: now,", "full: 0, fullAt: now,"),
+    "S-08", "満腹度を上限で置かない"),
   s09: red(P1(MJ, "(0, catalog_1.isRare)(w.dish) ? `r:${w.dish}` : null", "null"), "S-09",
     "珍品の着せ替えを外す"),
   s10: red(P1(MJ, "if (!(raw.status === \"open\" || raw.live === true)) {",
@@ -846,8 +842,8 @@ const breaks = {
   s13: red(P1("game/reducer", "hens[rules_gen_1.HENS[0].id] = old;", "void old;"), "S-13",
     "第1版の errand を旅にしない（いまの読み手が1羽目の野鳥に引き継がない）"),
   s14: red(P1(MJ, "b[carry] -= c.ratio *", "b[carry] -= 0 *"), "S-14", "島クエストの進みを写さない"),
-  s15: red(P1(MJ, "evs.push(\"dispatch\");", "void 0;"), "S-15",
-    "冒険を受け取った人の旅の手順を終えた扱いにしない"),
+  s15: red(P1(MJ, "intro: { done: {} },", "intro: { done: { dispatch: now } },"), "S-15",
+    "冒険を受け取った人の旅の手順を終えた扱いにする（M-2 の前の形）"),
   i1: red(P1(MJ, "    if (raw.preKey !== undefined)\n        return { kind: \"skip\", why: \"already\" };\n", ""),
     "I-1", "写し済みの出品を飛ばさない"),
   i2: red(P1(MJ, ": s[p]);", ": {});"), "I-2",
@@ -883,7 +879,8 @@ const breaks = {
     "下見でも書く"),
   rec: red(P1("game/v4/store", "stops: r.stops.length,", "stops: r.stops,"), "記録",
     "記録に止まる理由の字を入れる"),
-  ans: red(P1(MJ, "if (a.U06 === \"C\") {", "if (false) {"), "答え", "U-06 C の分岐を外す"),
+  ans: red(P1(MJ, "        local: {},", "        local: { [raw.island]: { bag } },"), "答え",
+    "持ち物を章の島の置き場にも置く（U-06 の前の C の形）"),
 };
 
 await runAll({

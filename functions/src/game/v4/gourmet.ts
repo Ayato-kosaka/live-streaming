@@ -28,6 +28,8 @@
  * - 席に出る店と料理は、**その席が戻った時刻・本人・席**の種で、いまの習熟度で出会える料理から K-37 の重みで引く。
  *   開き直しても変わらない。まだ戻っていない席は「準備中」と戻る時刻だけを返し、何が出るかは返さない
  * - 引く料理は在庫が K-36 の下限に届いたものだけ（V-C05-8）。出る料理を時刻・天候で変えない（V-C04-10）
+ * - なに食べよ（`buff.ts`。段11）が効いているあいだは、入った席を「戻る時間ぶん前に使った」と書く。席はすぐ空き、
+ *   戻った時刻（入った時刻）の種で次の店が出る（V-D04-4）。習熟度で出会える料理の外は出さない（V-D04-6）
  *
  * 数値の試算（`tools/game/v4sim/sim.mjs` の `doDine`・`dishPool`・`quizStar`）と同じ式。突き合わせは
  * `functions/selftest/game_v4_gourmet_selftest.mjs` の SIM-1〜SIM-3。
@@ -36,6 +38,7 @@
  */
 
 import {addItem4, localOf} from "./bag";
+import {spendBuff} from "./buff";
 import {recoverMs, slotWait} from "./cooldown";
 import {rng, seedOf} from "./daily";
 import {K} from "./k.gen";
@@ -511,7 +514,8 @@ export function enterShop(
     const qs = makePlan(seed >>> 0, d.id, recentOf(s, d.id), stock);
     if (!qs.length) return {why: "seat"};
     const l = localOf(s, island);
-    times[req.seat] = now;
+    /* なに食べよ（V-D04-4）が効いていれば、使った席はすぐ戻り、戻った時刻（いま）の種で次の店が出る */
+    times[req.seat] = spendBuff(s, "nanitabeyo") ? now - seatMs() : now;
     l.seats = {...l.seats, [street.id]: times};
     const plan: GourmetPlan = {dish: d.id, street: street.id, seat: req.seat,
       lv, qs};

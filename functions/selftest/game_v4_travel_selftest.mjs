@@ -11,8 +11,8 @@
  * 期待する値は、この見張りが K と仕様の条から別に組む（受け口の関数の答えを写さない）。
  * **旅の式は、数値の試算（`tools/game/v4sim/`）と突き合わせる**（SIM-1・SIM-2）。
  *
- * 足（確かめ）は条ごと。名前の頭は 旅 TR・都市の中身 CT・珍品 RA・習熟度 XP・行動の数え EV・
- * スタミナ ST・移行の形 MIG・試算との突き合わせ SIM。
+ * 足（確かめ）は条ごと。名前の頭は 旅 TR・都市の中身 CT・習熟度の上乗せ LB・珍品 RA・習熟度 XP・
+ * 行動の数え EV・スタミナ ST・移行の形 MIG・試算との突き合わせ SIM。
  *
  * ## 対照
  *
@@ -90,6 +90,9 @@ function envOf(patches) {
     parts: one("game/v4/parts"),
     cat: one("game/v4/catalog"),
     ga: one("game/v4/gather"),
+    co: one("game/v4/cook"),
+    c4: one("game/v4/content4"),
+    rules: one("game/rules.gen"),
     mig: one("game/v4/migrate"),
     h4: one("game/v4/http4", {crypto: fixedCrypto(7)}),
     /** 細工を足して読み直す（K の差し替え。J-6・J-7・SIM-1） */
@@ -168,6 +171,16 @@ const view = (env, s, c = ctx()) => env.en.view4(s, c, env.reg).travel;
 const go = (city, ride) => ({type: "trip.go", city, ride});
 const take = (slot) => ({type: "trip.take", slot});
 const capLv = (K) => K["K-51"].cap;
+/**
+ * 旅歩きのレベルの上乗せ（V-C02-7）を、この見張りが K-22 の `levelBonus` から別に読む（Lv1 から順。表より上は最後の数）。
+ * @param {object} K K
+ * @param {number} lv レベル
+ * @return {number} 枚数
+ */
+function bonusOf(K, lv) {
+  const t = K["K-22"].levelBonus ?? [];
+  return t.length ? t[Math.min(lv, t.length) - 1] : 0;
+}
 
 /**
  * Ver.4 の口を叩く道具（関所は あやと・テスター `UID.t`）。
@@ -342,12 +355,13 @@ add("TR-5 画面には都市・乗り物・かかる時間と帰る時刻だけ�
 add("TR-6 同じ長さなら、都市によらず食材の数・コイン・経験値・時間が同じ（V-C02-1・V-C02-4・V-C02-5・K-21・K-22・K-26）", (env) => {
   const K = env.K;
   const s0 = quiet(env, ctx(), capLv(K));
+  const plus = bonusOf(K, capLv(K));
   for (const c of env.tr.CITIES4) {
     for (const ride of RIDES) {
       const r = act(env, structuredClone(s0), go(c.id, ride));
       need(r.ok, `${c.id}・${ride}: 出せない（${r.why}）`);
       const t = r.s.trips["trip-1"];
-      need(total(t.haul.items) === K["K-22"].items[ride] && t.haul.coins === K["K-22"].coins[ride] &&
+      need(total(t.haul.items) === K["K-22"].items[ride] + plus && t.haul.coins === K["K-22"].coins[ride] &&
         t.xp === K["K-26"][ride] && t.endsAt - t.startedAt === K["K-21"][ride] * MIN,
       `${c.id}・${ride}: 規模が長さで決まらない（食材 ${total(t.haul.items)}・コイン ${t.haul.coins}・経験値 ${t.xp}）`);
     }
@@ -365,7 +379,7 @@ add("TR-7 都市は配信の順に並び、乗り物の段とともに旅歩き�
   const K = env.K;
   const k25 = K["K-25"];
   const ids = env.tr.CITIES4.map((c) => c.id);
-  need(same(ids, ["tirana", "skopje", "sofia", "bucharest", "belgrade", "split"]), `都市が配信の順でない: ${ids}`);
+  need(same(ids, ["tirana", "skopje", "sofia", "bucharest", "timisoara", "belgrade"]), `都市が配信の順でない: ${ids}`);
   need(ids.length === k25.cities.length, "都市の数と K-25 の都市の行の数が違う");
   for (let lv = 1; lv <= capLv(K); lv++) {
     const s = quiet(env, ctx(), lv);
@@ -445,28 +459,124 @@ add("TR-8 一般の食材は都市ごとの山札から順にめくる。1周の
 
 /* ---------------- 都市の中身（V-C02-3・V-C02-4） ---------------- */
 
-add("CT-1 都市の中身は食材の一覧の中で組み、地域の素材は採集で出ない食材、珍品は1つの都市にだけ置く（V-C02-3・V-C02-4・暫定の表）", (env) => {
+add("CT-1 都市ごとに、拾う・揺するの食材と、地域の素材2種と、珍品1つ以上を決め、どれも一覧と名前の表に在る（V-C02-3）", (env) => {
   const foods = new Set(env.cat.FOODS4);
   const pools = env.ga.GATHER_FOODS;
   const pick = new Set(pools.pick.map((x) => x.food));
   const shake = new Set(pools.shake.map((x) => x.food));
   const rares = new Set(env.cat.RARES4);
-  const owner = {};
-  const pairs = new Set();
+  const names = view(env, quiet(env)).names;
   for (const c of env.tr.CITIES4) {
-    need(c.pick.every((f) => pick.has(f)) && c.shake.every((f) => shake.has(f)),
-      `${c.id}: 拾う・揺するの山札に、その採集で出ない食材がある`);
+    need(c.pick.length > 0 && c.shake.length > 0 && c.pick.every((f) => pick.has(f)) && c.shake.every((f) => shake.has(f)),
+      `${c.id}: 拾う・揺するの山札が無いか、その採集で出ない食材がある`);
     need(c.regional.length === 2 && c.regional.every((f) => foods.has(f) && !pick.has(f) && !shake.has(f)),
-      `${c.id}: 地域の素材が、採集で出る食材か一覧に無い食材`);
-    pairs.add(c.regional.join("+"));
+      `${c.id}: 地域の素材が2種でないか、採集で出る食材か一覧に無い食材`);
+    need(c.regional.every((f) => env.co.foodClass(f) === "regional"), `${c.id}: 地域の素材を地域の値打ち（K-57）で読まない`);
+    need(c.rares.length >= 1, `${c.id}: 珍品が無い`);
     for (const r of c.rares) {
       need(rares.has(r), `${c.id}: 珍品の一覧に無い ${r}`);
+      const n = names.rares[r];
+      need(n && n.name && n.name !== r, `${c.id}: 珍品 ${r} の名前が画面に届かない`);
+    }
+    const own = c.regional[0];
+    need(env.cat.foodName4(own) !== own && (names.foods[own] === env.cat.foodName4(own)),
+      `${c.id}: その都市の素材 ${own} の名前が画面に届かない`);
+  }
+  return true;
+});
+
+add("CT-2 後の都市を上位互換にしない: どの都市にもそこでしか出ない素材と珍品が在り、山札の割合と量の規模は後ろで増えない（V-C02-4・BAL-09）", (env) => {
+  const K = env.K;
+  const cities = env.tr.CITIES4;
+  /* そこでしか出ない素材: 地域の素材の1つ目は、ほかの都市の山札のどこにも無い */
+  const inDeck = (c) => new Set([...c.pick, ...c.shake, ...c.regional]);
+  for (const c of cities) {
+    const own = c.regional[0];
+    const also = cities.filter((x) => x !== c && inDeck(x).has(own)).map((x) => x.id);
+    need(!also.length, `${c.id} の素材 ${own} が ${also} でも出る`);
+  }
+  /* そこでしか出ない珍品: どの珍品も1つの都市にだけ在り、一覧の珍品はどれもどこかの都市に在る */
+  const owner = {};
+  for (const c of cities) {
+    for (const r of c.rares) {
       need(!owner[r], `${r} が ${owner[r]} と ${c.id} の2つの都市に在る`);
       owner[r] = c.id;
     }
   }
-  need(pairs.size === env.tr.CITIES4.length, "地域の素材の組が同じ都市がある");
-  need(Object.keys(owner).length === rares.size, "どの都市にも置いていない珍品がある");
+  need(Object.keys(owner).length === new Set(env.cat.RARES4).size, "どの都市にも置いていない珍品がある");
+  /* 山札の割合はどの都市も同じ（K-23）。違うのは中身だけ */
+  const d = K["K-23"].deck;
+  for (const c of cities) {
+    const cards = env.tr.deckCards(c);
+    const own = cards.filter((f) => f === c.regional[0]).length;
+    need(cards.length === d.pick + d.shake + d.regionalA + d.regionalB && own === d.regionalA,
+      `${c.id}: 山札の枚数か、その都市の素材の枚数が K-23 と違う（${cards.length}・${own}）`);
+  }
+  need(new Set(cities.map((c) => [...env.tr.deckCards(c)].sort().join(","))).size === cities.length, "中身が同じ都市がある");
+  /* 量の規模: どのレベル・どの乗り物でも、後ろの都市の食材とコインが前の都市より多くない */
+  for (let lv = 1; lv <= capLv(K); lv++) {
+    for (const ride of RIDES) {
+      const h = cities.map((_, i) => env.tr.haulSize(ride, i, lv));
+      for (let i = 1; i < h.length; i++) {
+        need(h[i].items <= h[i - 1].items && h[i].coins <= h[i - 1].coins,
+          `Lv${lv}・${ride}: ${cities[i].id} の量が ${cities[i - 1].id} より多い（${h[i].items}・${h[i].coins}）`);
+      }
+    }
+  }
+  return true;
+});
+
+add("CT-3 どの都市の素材も、少なくとも1皿のレシピが使う。足した皿は配信で作った料理の記録に在る（BAL-09・V-C03-7）", (env) => {
+  const recipes = env.co.RECIPES4;
+  const foods = new Set(env.cat.FOODS4);
+  for (const c of env.tr.CITIES4) {
+    const own = c.regional[0];
+    const by = recipes.filter((r) => (r.uses[own] ?? 0) > 0).map((r) => r.id);
+    need(by.length > 0, `${c.id}: その都市の素材 ${own} を使うレシピが無い`);
+  }
+  for (const r of recipes) {
+    need(Object.keys(r.uses).every((f) => foods.has(f)), `${r.id}: 一覧に無い食材を使う`);
+    need(env.cat.isDish(r.id) && env.cat.knownBagKey4(`d:${r.id}:1`), `${r.id}: 料理の一覧に無い`);
+  }
+  /* 足した皿（いまの料理の表に無いもの）は、料理の記録（site/content/recipes.ts）の slug */
+  const now = new Set(env.rules.GAME_RECIPES.map((r) => r.slug));
+  const added = recipes.filter((r) => !now.has(r.id));
+  need(added.length === env.c4.NEW_DISHES4.length, "足した皿の数が中身の表と違う");
+  for (const r of added) need(RECIPE_SRC.includes(`slug: "${r.id}",`), `${r.id}: 配信で作った料理の記録に無い`);
+  return true;
+});
+
+/* ---------------- 習熟度の上乗せ（V-C02-7） ---------------- */
+
+add("LB-1 旅歩きのレベルの上乗せは K-22 の levelBonus のとおりの決まった数で、どの乗り物にも付き、山札の続きからめくる。コインには付けない（V-C02-7）", (env) => {
+  const K = env.K;
+  const t = K["K-22"].levelBonus;
+  need(Array.isArray(t) && t.length === capLv(K) && t.some((n) => n > 0), "K-22 に上乗せの表が無い");
+  need(t.every((n, i) => Number.isInteger(n) && n >= 0 && (i === 0 || n >= t[i - 1])), "上乗せがレベルとともに減る");
+  const city = env.tr.CITIES4[0];
+  for (let lv = 1; lv <= capLv(K); lv++) {
+    for (const ride of RIDES) {
+      if (lv < K["K-25"].vehicles[ride]) continue;
+      for (const seed of [7, 8, 9]) {
+        const s = quiet(env, ctx({seed}), lv);
+        const r = act(env, s, go(city.id, ride), ctx({seed}));
+        need(r.ok, `Lv${lv}・${ride}: 出せない（${r.why}）`);
+        const trip = r.s.trips["trip-1"];
+        const n = K["K-22"].items[ride] + bonusOf(K, lv);
+        need(total(trip.haul.items) === n, `Lv${lv}・${ride}・種 ${seed}: 食材が ${total(trip.haul.items)}（K のとおりなら ${n}）`);
+        need(trip.haul.coins === K["K-22"].coins[ride], `Lv${lv}・${ride}: コインに上乗せが付いた（${trip.haul.coins}）`);
+        /* 山札の続き: 1周目のはじめから n 枚が、そのまま持ち帰りになる */
+        const deck = r.s.decks[city.id];
+        need(deck.drawn === n, `Lv${lv}・${ride}: 山札の進みが持ち帰りの数と違う（${deck.drawn}）`);
+        const want = {};
+        for (let j = 0; j < n; j++) {
+          const k = `m:${env.tr.cardAt4(city, deck.seed, j)}`;
+          want[k] = (want[k] ?? 0) + 1;
+        }
+        need(same(sorted(trip.haul.items), sorted(want)), `Lv${lv}・${ride}: 上乗せの札が山札の続きでない`);
+      }
+    }
+  }
   return true;
 });
 
@@ -489,13 +599,13 @@ add("RA-1 珍品の当たりは出発で K-24 の確率で引き、どれかは�
     const tol = 4 * Math.sqrt((p * (1 - p)) / N) + 1e-9;
     need(Math.abs(hits / N - p) <= tol, `${ride}: 当たりの割合 ${(hits / N).toFixed(4)} が K-24 の ${p} と違う`);
   }
-  /* 珍品の無い都市・全部持っている都市では当たらない */
-  const owned = {...s0, rares: {[tr.findCity("tirana").rares[0]]: 1}};
-  for (let i = 0; i < 500; i++) {
-    for (const [s, city] of [[owned, "tirana"], [s0, "bucharest"]]) {
-      const w = structuredClone(s);
-      tr.dispatchTrip(w, city, "flix", 1, i, T0);
-      need(!w.trips["trip-1"].hit, `${city}: 持てる珍品が無いのに当たった`);
+  /* その都市の珍品を全部持っている都市では当たらない（どの都市にも珍品が在る。V-C02-3） */
+  for (const c of tr.CITIES4) {
+    const owned = {...s0, rares: Object.fromEntries(c.rares.map((r) => [r, 1]))};
+    for (let i = 0; i < 200; i++) {
+      const w = structuredClone(owned);
+      tr.dispatchTrip(w, c.id, "flix", 1, i, T0);
+      need(!w.trips["trip-1"].hit, `${c.id}: 持てる珍品が無いのに当たった`);
     }
   }
   /* 同じ都市へ並べて出した2本が両方当たった: 先に受け取ったほうが持ち帰り、あとのほうは当たりが無くなる */
@@ -511,7 +621,8 @@ add("RA-1 珍品の当たりは出発で K-24 の確率で引き、どれかは�
   need(first.ok && first.got.trip.rare === rare && first.s.rares[rare] === 1, "当たった旅で、その都市の珍品を持ち帰らない");
   const second = act(env, first.s, take("trip-1"), ctx({now: end, world: W2}));
   need(second.ok && second.got.trip.rare === null && second.s.rares[rare] === 1 &&
-    total(second.got.trip.items) === K["K-22"].items.flix, "全部持っているのに、同じ珍品をもう1つ持ち帰った・食材まで無くした");
+    total(second.got.trip.items) === K["K-22"].items.flix + bonusOf(K, capLv(K)),
+  "全部持っているのに、同じ珍品をもう1つ持ち帰った・食材まで無くした");
   return true;
 });
 
@@ -590,7 +701,7 @@ add("XP-2 習熟度のレベルは経験値だけで決まり（U-03 推奨 A: �
   return true;
 });
 
-const K51 = "\"K-51\": { \"cum\": [0, 60, 160, 320, 600, 1200, 2000, 3200, 5000, 8000], \"cap\": 10 },";
+const K51 = "\"K-51\": { \"cum\": [0, 60, 160, 320, 600, 1200, 2300, 4000, 6600, 10500], \"cap\": 10 },";
 add("XP-3 J-7 の答えが B になっても、K-51 の差し替えだけで、レベルと開く都市・乗り物が替わる", (env) => {
   const fast = [0, 30, 80, 160, 300, 600, 1000, 1600, 2500, 4000];
   const e2 = env.with({"game/v4/k.gen": [[K51, `"K-51": { "cum": ${JSON.stringify(fast)}, "cap": 10 },`]]});
@@ -756,6 +867,8 @@ const SIM = await import(pathToFileURL(join(REPO, "tools/game/v4sim/sim.mjs")).h
 const KSRC = await import(pathToFileURL(join(REPO, "tools/game/v4sim/k.mjs")).href);
 const CONTENT = await import(pathToFileURL(join(REPO, "tools/game/v4sim/content.mjs")).href);
 const SIM_SRC = readFileSync(join(REPO, "tools/game/v4sim/sim.mjs"), "utf8");
+/** 配信で作った料理の記録（足した皿の出どころ。CT-3） */
+const RECIPE_SRC = readFileSync(join(REPO, "site/content/recipes.ts"), "utf8");
 const SIM_KS = ["K-21", "K-22", "K-23", "K-24", "K-25", "K-26", "K-51", "K-55"];
 const K24 = "\"K-24\": { \"walk\": 0.01, \"bus\": 0.04, \"mini\": 0.1, \"flix\": 0.2 },";
 
@@ -880,21 +993,27 @@ add("SIM-2 旅と習熟度の K は試算の写しと同じで、レベルの表
     need(SIM_SRC.includes(src), `試算の式が変わった（この見張りの写しを直す）: ${src}`);
   }
   /* 後の都市ほど増やす割合（いまは 0）を入れても、実装は試算と同じ丸めで増やす */
-  const e2 = env.with({"game/v4/k.gen": [["\"citySizeStep\": 0 }", "\"citySizeStep\": 0.15 }"]]});
+  const e2 = env.with({"game/v4/k.gen": [["\"citySizeStep\": 0,", "\"citySizeStep\": 0.15,"]]});
   const k22 = e2.K["K-22"];
   for (let i = 0; i < e2.tr.CITIES4.length; i++) {
     for (const len of RIDES) {
-      const h = e2.tr.haulSize(len, i, 1);
+      const h = e2.tr.haulSize(len, i, 1);  /* Lv1 は上乗せ 0 */
       need(h.items === Math.round(k22.items[len] * (1 + k22.citySizeStep * i)) &&
         h.coins === Math.round(k22.coins[len] * (1 + k22.citySizeStep * i)), `${i}・${len}: 都市の割合の丸めが試算と違う`);
     }
   }
-  /* 上乗せ（V-C02-7）の K はまだ無い。在れば、レベルごとの決まった数をそのまま足す */
-  need(env.tr.levelBonus(capLv(env.K)) === 0, "K に無い上乗せを足した");
-  const e3 = env.with({"game/v4/k.gen": [["\"citySizeStep\": 0 }", "\"citySizeStep\": 0, \"levelBonus\": [0, 0, 1, 1, 2, 2, 3, 3, 4, 4] }"]]});
+  /* 上乗せ（V-C02-7）: 実装と試算が同じ表を同じに読み、試算は出発のときのレベルで足す */
+  need(SIM_SRC.includes("+ levelBonus(k, lvOf(st, \"travel\"))"), "試算が上乗せを足していない（この見張りの写しを直す）");
+  for (let lv = 1; lv <= capLv(env.K) + 2; lv++) {
+    need(env.tr.levelBonus(lv) === SIM.levelBonus(k, lv), `Lv${lv}: 上乗せが試算と違う`);
+  }
+  /* K の表を差し替えれば、実装は直さずにその数を足す */
+  const now = `"levelBonus": [${env.K["K-22"].levelBonus.join(", ")}]`;
+  const alt = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4];
+  const e3 = env.with({"game/v4/k.gen": [[now, `"levelBonus": [${alt.join(", ")}]`]]});
   for (let lv = 1; lv <= 10; lv++) {
     const h = e3.tr.haulSize("bus", 0, lv);
-    need(h.items === e3.K["K-22"].items.bus + [0, 0, 1, 1, 2, 2, 3, 3, 4, 4][lv - 1], `Lv${lv}: 上乗せが K のとおりでない`);
+    need(h.items === e3.K["K-22"].items.bus + alt[lv - 1], `Lv${lv}: 上乗せが K のとおりでない`);
   }
   return true;
 });
@@ -925,19 +1044,51 @@ const breaks = {
   "tr-citysize": {why: "後の都市ほど量とコインを増やす（上位互換にする）",
     patches: B("game/v4/travel", "const grow = 1 + Number(k.citySizeStep) * cityIndex;",
       "const grow = 1 + 0.25 * cityIndex;"),
-    red: ["TR-3", "TR-6", "SIM-1", "SIM-2"]},
+    red: ["TR-3", "TR-6", "CT-2", "SIM-1", "SIM-2"]},
   "tr-lock": {why: "レベルで開いていない都市・乗り物にも出せる",
     patches: B("game/v4/travel", "if (lv < cityLevel(i) || lv < rideLevel(ride))", "if (false)"),
     red: ["TR-7", "XP-3"]},
   "tr-deck": {why: "山札を順にめくらず、毎回でたらめに引く",
     patches: B("game/v4/travel", "return cards[index - cycle * n];", "return cards[Math.floor(Math.random() * n)];"),
-    red: ["TR-8"]},
+    red: ["TR-8", "LB-1"]},
   "ct-rare2": {why: "同じ珍品を2つの都市に置く",
-    patches: B("game/v4/travel", "regional: [\"rice\", \"chicken\"], rares: [\"gear\"] },",
-      "regional: [\"rice\", \"chicken\"], rares: [\"gear\", \"dragon-shaver\"] },"),
+    patches: B("game/v4/content4", "regional: [\"white-beans\", \"chicken\"], rares: [\"gear\"],",
+      "regional: [\"white-beans\", \"chicken\"], rares: [\"gear\", \"dragon-shaver\"],"),
+    red: ["CT-2"]},
+  "ct-norare": {why: "後ろの都市に珍品を置かない（いまの暫定の表の形）",
+    patches: B("game/v4/content4", "regional: [\"banana\", \"rice\"], rares: [\"commemorative-mic\"],",
+      "regional: [\"banana\", \"rice\"], rares: [],"),
+    red: ["CT-1", "CT-2"]},
+  "ct-noregion": {why: "地域の素材のかわりに、採集で出る食材を置く",
+    patches: B("game/v4/content4", "regional: [\"egg\", \"milk\"], rares: [\"carousel\"],",
+      "regional: [\"egg\", \"flour\"], rares: [\"carousel\"],"),
     red: ["CT-1"]},
+  "ct-shared": {why: "その都市の素材を、ほかの都市でも出す（3種の組み替えの形）",
+    patches: B("game/v4/content4", "regional: [\"banana\", \"rice\"], rares: [\"commemorative-mic\"],",
+      "regional: [\"egg\", \"rice\"], rares: [\"commemorative-mic\"],"),
+    red: ["CT-2"]},
+  "ct-norecipe": {why: "ベオグラードの素材を使う皿を置かない",
+    patches: B("game/v4/content4", "uses: { \"banana\": 2, \"milk\": 1, \"honey\": 1 },",
+      "uses: { \"milk\": 1, \"honey\": 1 },"),
+    red: ["CT-3"]},
+  "ct-madeup": {why: "配信で作っていない料理を足す",
+    patches: B("game/v4/content4", "{ id: \"egg-sandwich\", tier: 1,", "{ id: \"egg-toast\", tier: 1,"),
+    red: ["CT-3"]},
+  "lb-none": {why: "旅歩きのレベルの上乗せを足さない",
+    patches: B("game/v4/travel", "items: Math.round(k.items[r] * grow) + levelBonus(level),",
+      "items: Math.round(k.items[r] * grow),"),
+    red: ["TR-6", "RA-1", "LB-1", "SIM-2"]},
+  "lb-luck": {why: "上乗せを決まった数でなく、山札の種しだいで付ける",
+    patches: B("game/v4/travel", "const size = haulSize(ride, i, lv);",
+      "const size = haulSize(ride, i, lv); if (deck.seed % 2) size.items -= levelBonus(lv);"),
+    red: ["TR-6", "LB-1"]},
+  "lb-coins": {why: "上乗せをコインにも付ける",
+    patches: B("game/v4/travel", "coins: Math.round(k.coins[r] * grow),",
+      "coins: Math.round(k.coins[r] * grow) + levelBonus(level),"),
+    red: ["TR-6", "LB-1", "SIM-1"]},
   "ra-rate": {why: "珍品の当たりを K-24 でなく半々で引く",
-    patches: B("game/v4/travel", "< k_gen_1.K[\"K-24\"][ride];", "< 0.5;"),
+    patches: B("game/v4/travel", "< k_gen_1.K[\"K-24\"][ride] * (0, buff_1.rareMult)(boarded);",
+      "< 0.5 * (0, buff_1.rareMult)(boarded);"),
     red: ["RA-1"]},
   "ra-dup": {why: "受け取りで、持っている珍品をもう1つ持ち帰る",
     patches: B("game/v4/travel", "rare = (_c = raresLeft(city, s.rares)[0]) !== null && _c !== void 0 ? _c : null;",
@@ -967,7 +1118,7 @@ const breaks = {
     red: ["XP-2"]},
   "xp-fixed": {why: "レベルの表を K-51 でなく、いまの値の写しで読む",
     patches: B("game/v4/mastery", "return (0, catalog_1.level4)(Number((_a = s.xp) === null || _a === void 0 ? void 0 : _a[h]) || 0);",
-      "{ const x = Number((_a = s.xp) === null || _a === void 0 ? void 0 : _a[h]) || 0; return [0, 60, 160, 320, 600, 1200, 2000, 3200, 5000, 8000].filter((c) => x >= c).length; }"),
+      "{ const x = Number((_a = s.xp) === null || _a === void 0 ? void 0 : _a[h]) || 0; return [0, 60, 160, 320, 600, 1200, 2300, 4000, 6600, 10500].filter((c) => x >= c).length; }"),
     red: ["XP-3"]},
   "ev-take": {why: "受け取っても行動を数えない",
     patches: B("game/v4/parts/travel", "events: [\"receiveTrip\"] };", "events: [] };"),

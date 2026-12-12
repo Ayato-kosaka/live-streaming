@@ -1,0 +1,161 @@
+/**
+ * 島のくらし Ver.4 の**旅歩きの中身**（`docs/island-game-v4.md` 10章 V-C02-2〜V-C02-4、
+ * `docs/island-game-v4-balance.md` の BAL-09。#1765 の残り）。
+ *
+ * 都市ごとに「持ち帰る食材の中身と出やすさ・その都市の地域の素材・その都市の珍品」を決める（V-C02-3）。
+ * 後の都市を上位互換にしないため、**違いは中身だけで付ける**（V-C02-4）:
+ * - 山札の枚数の割合（K-23）・量とコイン（K-22）・地域の素材の値打ち（K-57 の `regional`）は、どの都市も同じ
+ * - どの都市にも、**そこでしか出ない素材**（`CITY_FOODS4`。山札の `regionalA` の札）と**珍品**を1つ以上置く
+ * - どの都市の素材も、少なくとも1皿のレシピが使う（BAL-09。`DISH_SWAPS4`・`NEW_DISHES4`）
+ *
+ * 都市と品の名前は、あやとが実際に行った都市と、そこで実際に食べた・見た・買ったものから取った
+ * （出どころは各行の `from`。`streams/` の議事録と `site/content/recipes.ts` の料理の記録）。
+ * 視聴者さんの名前・ハンドル・チャットの字は入れない。
+ *
+ * 出やすさ（V-C02-6）: 1周 10枚（K-23）のうち、その都市の素材 3枚（30%）・都市をまたぐ地域の素材 2枚（20%）・
+ * 拾う食材 3枚・揺する／掘る食材 2枚（各 10%）。拾う・揺する／掘るの食材は、その都市で作った料理の材料から選んだ。
+ *
+ * 値だけを置き、何も読まない（`catalog.ts`・`travel.ts`・`cook.ts` が読む）。
+ */
+
+/* ======================================================= 都市 */
+
+/** 都市1つ（V-C02-3: 持ち帰る食材の中身と出やすさ・地域の素材・珍品） */
+export type City4 = {
+  id: string;
+  name: string;
+  /** 山札の「拾う」の札に入る食材（K-23 の `pick` の枚数を、並びの順に1枚ずつ配る） */
+  pick: readonly string[];
+  /** 山札の「揺する・掘る」の札に入る食材（K-23 の `shake`） */
+  shake: readonly string[];
+  /**
+   * 地域の素材の2種。1つ目は**その都市でしか出ない素材**（K-23 の `regionalA` の枚数）、2つ目は都市をまたぐ
+   * 地域の素材（鶏肉・ミルクとチーズ・お米のどれか。`regionalB` の枚数）
+   */
+  regional: readonly [string, string];
+  /** その都市の珍品（V-C02-3。少なくとも1つ） */
+  rares: readonly string[];
+  /** 配信で行った日（並びの出どころ。V-C02-2） */
+  from: string;
+};
+
+/**
+ * **都市の並び（配信で行った順。V-C02-2）。** 第1章（バルカン諸国周遊）で配信した6都市（K-25 の `cities` の数）。
+ * スプリトはまだ配信していないので入れず、乗り換えで1日配信したティミショアラを入れた。
+ */
+export const CITIES4: readonly City4[] = [
+  {id: "tirana", name: "ティラナ",
+    pick: ["flour", "tomato", "spice"], shake: ["olive", "garlic"],
+    regional: ["albanian-cheese", "milk"], rares: ["dragon-shaver"],
+    from: "2026-09-28〜10-11 アルバニア"},
+  {id: "skopje", name: "スコピエ",
+    pick: ["paprika", "tomato", "spice"], shake: ["onion", "potato"],
+    regional: ["white-beans", "chicken"], rares: ["gear"],
+    from: "2026-10-12〜11-11 北マケドニア"},
+  {id: "sofia", name: "ソフィア",
+    pick: ["spice", "paprika", "flour"], shake: ["onion", "carrot"],
+    regional: ["bulgarian-yogurt", "rice"], rares: ["strawberry-yogurt"],
+    from: "2026-11-12〜11-20 ブルガリア"},
+  {id: "bucharest", name: "ブカレスト",
+    pick: ["honey", "spice", "tomato"], shake: ["carrot", "onion"],
+    regional: ["romanian-honey", "chicken"], rares: ["papanasi"],
+    from: "2026-11-21〜12-05 ルーマニア"},
+  {id: "timisoara", name: "ティミショアラ",
+    pick: ["flour", "honey", "paprika"], shake: ["potato", "garlic"],
+    regional: ["egg", "milk"], rares: ["carousel"],
+    from: "2026-12-06 ルーマニア（セルビアへの乗り換え）"},
+  {id: "belgrade", name: "ベオグラード",
+    pick: ["honey", "flour", "tomato"], shake: ["garlic", "olive"],
+    regional: ["banana", "rice"], rares: ["commemorative-mic"],
+    from: "2026-12-06〜12-12 セルビア"},
+];
+
+/* ======================================================= その都市でしか出ない素材 */
+
+/** その都市でしか出ない素材（地域の素材。K-57 の買い取り値は `regional`） */
+export type CityFood4 = {id: string; name: string; city: string; from: string};
+
+/** **その都市でしか出ない素材**（V-C02-4。並びは都市の順） */
+export const CITY_FOODS4: readonly CityFood4[] = [
+  {id: "albanian-cheese", name: "アルバニアのチーズ", city: "tirana",
+    from: "2026-10-08 チーズケーキの買い出しで、店を変えてクリームチーズを手に入れた（0BqO781Gq2Q）"},
+  {id: "white-beans", name: "白インゲン豆", city: "skopje",
+    from: "2026-11-09 タヴチェ・グラフチェの白インゲンを、じっくりゆでて作った（WiSPWzjqZZA）"},
+  {id: "bulgarian-yogurt", name: "ブルガリアのヨーグルト", city: "sofia",
+    from: "2026-11-18 ビリヤニの鶏肉を、ヨーグルトとスパイスで一晩漬けた（sOvaH0tBzSg）"},
+  {id: "romanian-honey", name: "ルーマニアのはちみつ", city: "bucharest",
+    from: "2026-12-02 すき焼きの砂糖のかわり・12-03 カレーの隠し味に使った（sM7InNg3vA0・PVvrm5ddR3M）"},
+  {id: "egg", name: "たまご", city: "timisoara",
+    from: "2026-12-06 乗り換え待ちの朝に、チーズマックマフィン（ウィズエッグ）を食べた（j1xXGb6KfDc）"},
+  {id: "banana", name: "バナナ", city: "belgrade",
+    from: "2026-12-07 誕生日のお祝いに、カフェで味が未知のバナナケーキを選んだ（L0B8yAUmF04）"},
+];
+
+/* ======================================================= 珍品 */
+
+/**
+ * 新しい珍品（いまの珍品の一覧 `rules.gen.ts` の `RARE_ITEMS` に無いもの）。`art` は絵の鍵で、
+ * 絵がまだ無いものは null（確かめ台では絵なしで出す。描く一覧は #1765 の残りの PR）。
+ */
+export type NewRare4 = {
+  id: string; name: string; city: string; art: string | null; from: string;
+};
+
+/** **新しい珍品**（ブカレスト・ティミショアラ・ベオグラード。前の3都市は、いまの珍品を置く） */
+export const NEW_RARES4: readonly NewRare4[] = [
+  {id: "papanasi", name: "パパナシ", city: "bucharest", art: null,
+    from: "2026-12-05 ルーマニアの最後の日に、パパナシの店で食べた（1wQXy-RaWN4）"},
+  {id: "carousel", name: "回転木馬", city: "timisoara", art: null,
+    from: "2026-12-06 クリスマスマーケットで、ブルガリアで見たのと同じ回転木馬を見た（j1xXGb6KfDc）"},
+  {id: "commemorative-mic", name: "2000人記念のマイク", city: "belgrade", art: null,
+    from: "2026-12-09 チャンネル登録2,000人の記念に、マイクを買いに行った（aarhUj-otyI）"},
+];
+
+/* ======================================================= レシピ（BAL-09） */
+
+/**
+ * いまの料理の材料を、その都市の素材に替える（`instead` が null なら足す）。料理は配信で作ったときの都市の
+ * 素材を使う（V-C03-7 の「配信で実際に作った料理」のまま、材料だけを都市の素材で読む）。
+ */
+export type DishSwap4 = {
+  dish: string;
+  food: string;
+  n: number;
+  /** 替える前の材料（その数だけ減らす）。null なら足すだけ */
+  instead: string | null;
+  from: string;
+};
+
+/** **都市の素材を使う、いまの料理**（BAL-09） */
+export const DISH_SWAPS4: readonly DishSwap4[] = [
+  {dish: "choco-cheesecake", food: "albanian-cheese", n: 1, instead: "milk",
+    from: "クリームチーズはティラナの店で買った"},
+  {dish: "tavce-gravce", food: "white-beans", n: 1, instead: null,
+    from: "白インゲンの料理（いまの表は豆を持たない）"},
+  {dish: "biryani", food: "bulgarian-yogurt", n: 1, instead: "milk",
+    from: "ヨーグルトで漬けた鶏肉"},
+  {dish: "chicken-sukiyaki", food: "romanian-honey", n: 1, instead: "honey",
+    from: "砂糖のかわりの蜂蜜"},
+  {dish: "chicken-curry", food: "romanian-honey", n: 1, instead: "honey",
+    from: "隠し味の蜂蜜"},
+];
+
+/**
+ * 都市の素材を使う料理が、いまの料理の表に無い都市のために足す1皿（配信で実際に作った料理だけ。V-C03-7）。
+ * `id` は料理の記録（`site/content/recipes.ts`）の slug。`tier` は難しさの段（K-33 の段）。
+ * レシピの開き方の物語は保留なので、ここでは書かない。
+ */
+export type NewDish4 = {
+  id: string;
+  tier: number;
+  uses: Readonly<Record<string, number>>;
+  from: string;
+};
+
+/** **足す料理**（ティミショアラのたまご・ベオグラードのバナナを使う皿） */
+export const NEW_DISHES4: readonly NewDish4[] = [
+  {id: "egg-sandwich", tier: 1, uses: {"egg": 2, "flour": 1},
+    from: "2025-02-03 イギリス・チェスター。コンロが無く、卵サンドで乗り切った（u9jY4KyIHKQ）"},
+  {id: "fruit-juice", tier: 2, uses: {"banana": 2, "milk": 1, "honey": 1},
+    from: "2026-08-20 ジョージア。ほぼバナナジュースになったフルーツジュース（qMmJYgQww8Y）"},
+];
