@@ -284,6 +284,7 @@ add("GA-1 押すと採れて持ち物に入る。1操作で終わり、ミニゲ
     need(got.food === p.food && got.point === p.id, "画面に出した食材と、採れた食材が違う");
     need(got.n > 0 && (r.s.bag[key] ?? 0) - (s0.bag[key] ?? 0) === got.n && r.s.bagAt[key] === c.now,
       `${kind}: 持ち物に入らない`);
+    need(view(env, r.s, c).have[p.food] - g.have[p.food] === got.n, `${kind}: 画面の持ち物の数が増えない`);
     need(!Object.keys(r.s.play ?? {}).length, `${kind}: ミニゲームの1回を作った`);
     const added = Object.keys(r.s).filter((k) => !(k in s0));
     need(!added.length, `書類に欄が増えた（道具・耐久など）: ${added.join(",")}`);

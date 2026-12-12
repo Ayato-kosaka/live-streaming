@@ -26,7 +26,7 @@
  * 画面とサーバーを知らない純粋な関数だけを置く。数は K（`k.gen.ts`）からだけ読む。
  */
 
-import {addItem4, localOf} from "./bag";
+import {addItem4, itemCount4, localOf} from "./bag";
 import {recoverMs, slotWait, type PointKind} from "./cooldown";
 import {rng, seedOf, spotsOf} from "./daily";
 import {K} from "./k.gen";
@@ -332,6 +332,8 @@ export type GatherView = {
   waiting: Record<PointKind, {n: number; nextAt: number | null}>;
   /** いまのスタミナで揺する・掘るができるか（V-D03-5 の見せ方の手がかり） */
   canShake: boolean;
+  /** 採集で出る食材の、いま持っている数（食材 → 個数。0 も返す） */
+  have: Record<string, number>;
 };
 
 /**
@@ -364,6 +366,12 @@ export function gatherView(
         cost: x.kind === "shake" ? staminaCost("shake") : 0};
     })
     .sort((a, b) => a.kind.localeCompare(b.kind) || a.spot - b.spot);
-  return {points, spots, waiting,
+  const have: Record<string, number> = {};
+  for (const kind of POINT_KINDS) {
+    for (const f of GATHER_FOODS[kind]) {
+      have[f.food] = itemCount4(s, island, `m:${f.food}`);
+    }
+  }
+  return {points, spots, waiting, have,
     canShake: staminaNow(s, now) >= staminaCost("shake")};
 }

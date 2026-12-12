@@ -52,3 +52,15 @@ export function addItem4(
   s.bag = {...s.bag, [key]: (Number(s.bag?.[key]) || 0) + n};
   s.bagAt = {...s.bagAt, [key]: now};
 }
+
+/**
+ * 持ち物の個数を読む（U-06 の置き場）。
+ * @param {Life4} s 書類
+ * @param {string} island 章の島
+ * @param {ItemKey4} key 品の鍵（表1-4）
+ * @return {number} 個数
+ */
+export function itemCount4(s: Life4, island: string, key: ItemKey4): number {
+  const bag = ANSWERS.U06 === "C" ? s.local?.[island]?.bag : s.bag;
+  return Number(bag?.[key]) || 0;
+}
