@@ -29,38 +29,41 @@ export const STARS = 5;
 export const LV_MIN = 1;
 export const LV_MAX = 10;
 
-/** クッキング（K-27〜K-30）。秒・ms・割合 */
+/**
+ * クッキング（K-68〜K-71。島のコンロで作る形。決定の記録 0082）。秒・割合。
+ * 正は `tools/game/v4sim/k.mjs`。サーバー（`functions/src/game/v4/cook.ts`）も同じ値を読む
+ */
 export type CookK = {
-  /** K-27 1回の長さの土台（秒） */
+  /** K-68 1品の長さの土台（秒） */
   baseSec: number;
-  /** K-27 合図1つあたりに足す長さ（秒） */
-  secPerSignal: number;
-  /** K-27 レシピの難しさ（段1〜6）ごとの合図の数 */
-  signalsByTier: readonly number[];
-  /** K-28 「ちょうど」の幅（± ms。Lv1） */
-  perfectMs: number;
-  /** K-28 「間に合った」の幅（± ms。Lv1） */
-  okMs: number;
-  /** K-28 習熟度が1つ上がるごとに、幅が広がる割合 */
-  widenPerLevel: number;
-  /** K-29 この数だけ逃したら失敗 */
-  failAt: number;
-  /** K-30 出来（0〜1）が、この値以上で星2・3・4・5（星1 は 0 から） */
-  starAt: readonly number[];
-  /** 試作だけの値（K ではない）: 合図が出てから、押す時刻まで（ms） */
-  leadMs: number;
+  /** K-68 合図1つあたりに足す長さ（秒） */
+  perSignalSec: number;
+  /** K-68 レシピが開く習熟度（Lv1〜6）ごとの合図の数 */
+  signalsByLevel: readonly number[];
+  /** K-69 合図が出ているあいだ（Lv1。秒） */
+  graceSec: number;
+  /** K-69 Lv2 で広がる割合 */
+  widenLv2: number;
+  /** K-69 Lv10 で広がる割合（そのあいだは等しく伸びる） */
+  widenLv10: number;
+  /** K-70 島に並ぶコンロの台数（はじめの段。共同クエストで増える） */
+  stoves: number;
+  /** K-71 Lv1 の星1〜5 の出やすさ */
+  starDist: readonly number[];
+  /** K-71 習熟度が1つ上がるごとに、星4・星5 に足す割合（星1 からその2倍を引く） */
+  highPerLevel: number;
 };
 
 export const COOK_K: CookK = {
-  baseSec: 20,
-  secPerSignal: 5,
-  signalsByTier: [3, 3, 4, 4, 5, 5],
-  perfectMs: 150,
-  okMs: 400,
-  widenPerLevel: 0.08,
-  failAt: 2,
-  starAt: [0.5, 0.65, 0.8, 0.92],
-  leadMs: 1200,
+  baseSec: 80,
+  perSignalSec: 10,
+  signalsByLevel: [1, 1, 1, 1, 1, 4],
+  graceSec: 3,
+  widenLv2: 0.2,
+  widenLv10: 0.5,
+  stoves: 3,
+  starDist: [0.3, 0.35, 0.25, 0.07, 0.03],
+  highPerLevel: 0.015,
 };
 
 /** 名所写真家（K-40）。距離は撮影の枠の半分の大きさを 1 とした、枠の真ん中から対象の真ん中まで */
@@ -120,13 +123,10 @@ export type Knob = { key: string; k: string; label: string; min: number; max: nu
 
 /** 仮の範囲（数値の仕様 表2-1 の「仮の範囲」）。範囲の書いていない値は、試作で触れる広さに置いた */
 export const COOK_KNOBS: readonly Knob[] = [
-  { key: "baseSec", k: "K-27", label: "1回の長さの土台", min: 10, max: 40, step: 1, unit: "秒" },
-  { key: "secPerSignal", k: "K-27", label: "合図1つで足す長さ", min: 2, max: 10, step: 1, unit: "秒" },
-  { key: "perfectMs", k: "K-28", label: "ちょうどの幅", min: 120, max: 180, step: 10, unit: "±ms" },
-  { key: "okMs", k: "K-28", label: "間に合ったの幅", min: 350, max: 450, step: 10, unit: "±ms" },
-  { key: "widenPerLevel", k: "K-28", label: "Lv ごとに広がる", min: 0.05, max: 0.1, step: 0.01, unit: "割" },
-  { key: "failAt", k: "K-29", label: "失敗になる逃した数", min: 2, max: 3, step: 1, unit: "つ" },
-  { key: "leadMs", k: "試作", label: "合図が見えてから押すまで", min: 800, max: 2000, step: 100, unit: "ms" },
+  { key: "baseSec", k: "K-68", label: "1品の長さの土台", min: 80, max: 120, step: 5, unit: "秒" },
+  { key: "perSignalSec", k: "K-68", label: "合図1つで足す長さ", min: 5, max: 20, step: 1, unit: "秒" },
+  { key: "graceSec", k: "K-69", label: "合図が出ているあいだ（Lv1）", min: 2.5, max: 4, step: 0.1, unit: "秒" },
+  { key: "stoves", k: "K-70", label: "並べるコンロ", min: 3, max: 6, step: 1, unit: "台" },
 ];
 
 export const PHOTO_KNOBS: readonly Knob[] = [

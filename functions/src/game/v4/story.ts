@@ -1,0 +1,571 @@
+/**
+ * 島のくらし Ver.4 の**物語**（`docs/island-game-v4-story.md` VS-1〜VS-24。
+ * 決定の記録 0083。V-G01-1〜V-G01-4）。
+ *
+ * - 章の骨組み `STORY` は**画面と共通の取り決め**（手順の id を変えない）。台詞と思い出の場面は
+ *   持たない（台本 `tools/game/story/scenario.js` と画面が持つ。VS-24）
+ * - 第1話〜第7話（メイン）は1つずつ順に進む。次の章は、前の章を終えて、かつその章の段の
+ *   趣味が開いていれば始まる（VS-13）。第5話は選んだ趣味で `c5g` か `c5p` の一方（VS-14）。
+ *   レシピの物語（ほったらかしパン）は第3話のあと、メインと並行に進む（VS-20）
+ * - 手順の種類は id の頭で分ける:
+ *   - `k77:<ev>`: 導入クエスト（K-77）の手順。**記録しない。** その行動を「した」かを
+ *     `level.ts` の `stepProgress`（`intro.seen`）で読む。`intro.done` は経験値が入ったかで、
+ *     K-77 の並びの順と段の関所で遅れるので、物語の進みには使わない
+ *   - `choose`: 3つ目の趣味を選んだか（書類の `hobbies` を読むだけ。記録しない）
+ *   - `talk:`・`go:`・`memory:`・`tap:`: 画面が送ったら、いまの手順なら記録する
+ *     （`tap:` の回数は画面が数え、サーバーは1度記録する）
+ *   - `quiz:<id>`: 選んだものが正解のときだけ記録する（正解はここに持つ）
+ *   - `wait:<id>`: 直前の手順を記録した時刻＋待ち時間を、サーバーの時計が過ぎていれば記録する
+ *   - `own:<食材>:<n>`: 袋にその食材が n 個以上あれば記録する（袋は書かない）
+ *   - `reward:recipe:<slug>`: 物語で開くレシピを1つ開いて記録する
+ * - 物語だけの手順は行動を出さず、島民経験値・コイン・袋を動かさない（VS-12・VS-19）。
+ *   島民経験値は K-77 の手順（`level.ts` の `advanceIntro`）からだけ入る
+ * - 記録は人ごとの書類の `story.done`。**鍵は `<章>:<手順>`**（同じ手順の id が2つの章に出る。
+ *   宿の台所 `go:kitchen` は第3話とパンの両方で、手順の id だけを鍵にすると、パンで台所へ
+ *   歩く手順が第3話の記録で済んでしまう）。`story` が空の人（いまの遊ぶ人も）は第1話から
+ *   始まる（VS-17）
+ * - **章を終えた記録**は `story.done["<章>"]`（値は時刻。手順の鍵とぶつからない）。記録のある章は、
+ *   あとで骨組みに手順を足しても終えたまま（V-G01-3）。最後の手順が K-77 や `choose` の章は
+ *   `story.step` が来ないので、どの `story.step` でも、手順から見て終えていて記録の無い章を、
+ *   同じ書き込みでまとめて書く（`sealChapters`）
+ *
+ * 画面とサーバーを知らない純粋な関数だけを置く。書類（`Life4`）は呼ぶ側が写したものを渡し、
+ * ここは書き換えるだけ。待ち時間は VS-20 の値としてここに置く（K に入れない）。
+ */
+
+import {itemCount4} from "./bag";
+import {K} from "./k.gen";
+import {
+  STAGES,
+  chosenOf,
+  introSteps,
+  otherOf,
+  stepProgress,
+} from "./level";
+import {type Life4} from "./shape";
+
+/* ======================================================= 章の骨組み */
+
+/**
+ * 章が始まるのに開いていなければならない趣味（VS-13）。`chosen:` は選ぶ段で選んだ趣味
+ * （第5話の分かれ）、`remaining` は選ばなかった残りの趣味
+ */
+export type Need4 =
+  | "cook"
+  | "chosen:gourmet"
+  | "chosen:photo"
+  | "remaining"
+  | "pet";
+
+/** 章1つ */
+export type Chapter4 = {
+  id: string;
+  /** メイン（第1話〜第7話）か、レシピの物語か */
+  kind: "main" | "recipe";
+  /** 段（K-03 の段の番号。段の趣味が開いていないとき、開く島民レベルを出すのに使う） */
+  stage: number;
+  /** 先に終えている章（どれか1つ。第6話は第5話の2通りのどちらか） */
+  after: readonly string[];
+  /** 段の趣味（無ければ null） */
+  need: Need4 | null;
+  /** 手順の id（並びの順） */
+  steps: readonly string[];
+};
+
+/** **章の骨組み**（物語の仕様 表3-1・表4-1。画面と共通の取り決め。id を変えない） */
+export const STORY: readonly Chapter4[] = [
+  {id: "c1", kind: "main", stage: 1, after: [], need: null, steps: [
+    "talk:bird.c1", "memory:c1", "go:hostel", "talk:nextlevel.c1",
+    "k77:pick", "k77:shake", "talk:nextlevel.c1end"]},
+  {id: "c2", kind: "main", stage: 1, after: ["c1"], need: null, steps: [
+    "go:busstop", "talk:takashi.c2", "k77:dispatch", "memory:c2",
+    "talk:takashi.c2end"]},
+  {id: "c3", kind: "main", stage: 2, after: ["c2"], need: "cook", steps: [
+    "go:kitchen", "talk:chef.c3", "reward:recipe:assassins-pasta",
+    "k77:cook", "talk:nextlevel.c3", "memory:c3", "k77:eat",
+    "k77:receiveTrip", "talk:chef.c3end"]},
+  {id: "c4", kind: "main", stage: 2, after: ["c3"], need: null, steps: [
+    "talk:nextlevel.c4", "tap:dishes", "memory:c4", "k77:sellShop",
+    "go:recipe", "talk:fred.c4", "k77:buyRecipe", "k77:n:cook:40",
+    "talk:nextlevel.c4end", "choose"]},
+  {id: "c5g", kind: "main", stage: 3, after: ["c4"],
+    need: "chosen:gourmet", steps: [
+      "talk:nextlevel.c5g", "go:diner", "k77:media1", "memory:c5g",
+      "go:edit", "k77:enqueue", "k77:receiveEdit", "talk:takashi.c5",
+      "k77:trip2city", "talk:nextlevel.c5end"]},
+  {id: "c5p", kind: "main", stage: 3, after: ["c4"],
+    need: "chosen:photo", steps: [
+      "talk:bird.c5p", "go:tower", "k77:media1", "memory:c5p", "go:edit",
+      "k77:enqueue", "k77:receiveEdit", "talk:takashi.c5",
+      "k77:trip2city", "talk:bird.c5end"]},
+  {id: "c6", kind: "main", stage: 4, after: ["c5g", "c5p"],
+    need: "remaining", steps: [
+      "talk:nextlevel.c6", "k77:media2", "k77:sellMedia", "k77:cook2",
+      "talk:takashi.c6", "k77:dispatch2", "memory:c6",
+      "talk:takashi.c6end"]},
+  {id: "c7", kind: "main", stage: 5, after: ["c6"], need: "pet", steps: [
+    "talk:bird.c7", "go:store", "go:diner-back", "talk:kitten.c7",
+    "memory:c7", "go:petshop", "k77:adoptPet", "k77:petCare",
+    "talk:bird.c7end"]},
+  {id: "bread", kind: "recipe", stage: 2, after: ["c3"], need: null, steps: [
+    "talk:fred.bread", "memory:bread1", "go:market", "own:flour:2",
+    "go:kitchen", "talk:chef.bread", "quiz:water", "tap:knead",
+    "wait:ferment", "tap:lid", "memory:bread2", "wait:rest", "tap:bake",
+    "memory:bread3", "reward:recipe:hottarakashi-bread"]},
+];
+
+const HOUR = 3_600_000;
+
+/** **待つ手順の待ち時間**（VS-20。発酵8時間・二度目2時間。K に入れない） */
+export const STORY_WAIT_MS: Readonly<Record<string, number>> = {
+  ferment: 8 * HOUR,
+  rest: 2 * HOUR,
+};
+
+/** 3択の問い（VS-5・表4-1 の水の量）。**正解は画面に返さない** */
+export type Quiz4 = {choices: readonly string[]; answer: string};
+
+/** **3択の問い**（ほったらかしパンの水の量。500ml のペットボトルでコップ1杯と3分の1） */
+export const STORY_QUIZ: Readonly<Record<string, Quiz4>> = {
+  water: {choices: ["250ml", "375ml", "500ml"], answer: "375ml"},
+};
+
+/* ======================================================= 手順の種類 */
+
+/** 画面が `story.step` で送って記録する手順の種類 */
+export const RECORDED_KINDS = ["talk", "go", "memory", "tap", "quiz", "wait",
+  "own", "reward"] as const;
+type Recorded4 = typeof RECORDED_KINDS[number];
+
+/** 手順の種類（`k77` と `choose` は書類を読むだけで、記録しない） */
+export type StepKind4 = "k77" | "choose" | Recorded4;
+
+/**
+ * 手順の id の種類（頭で分ける）。知らない形なら null。
+ * @param {string} step 手順の id
+ * @return {StepKind4 | null} 種類
+ */
+export function kindOf(step: string): StepKind4 | null {
+  if (step === "choose") return "choose";
+  const i = step.indexOf(":");
+  if (i <= 0 || i === step.length - 1) return null;
+  const head = step.slice(0, i);
+  if (head === "k77") return "k77";
+  return (RECORDED_KINDS as readonly string[]).includes(head) ?
+    head as Recorded4 : null;
+}
+
+/**
+ * 画面が送って記録する手順か。
+ * @param {string} step 手順の id
+ * @return {boolean} 記録する手順なら true
+ */
+export function recorded(step: string): boolean {
+  const k = kindOf(step);
+  return k !== null && k !== "k77" && k !== "choose";
+}
+
+/**
+ * 手順の id の頭を除いた残り（`wait:ferment` → `ferment`）。
+ * @param {string} step 手順の id
+ * @return {string} 残り
+ */
+function argOf(step: string): string {
+  return step.slice(step.indexOf(":") + 1);
+}
+
+/**
+ * `own:<食材>:<n>` を読む。
+ * @param {string} step 手順の id
+ * @return {{key: string, n: number} | null} 袋の鍵と個数
+ */
+export function ownOf(step: string): {key: string; n: number} | null {
+  const m = /^own:([a-z0-9-]+):(\d+)$/.exec(step);
+  return m ? {key: `m:${m[1]}`, n: Number(m[2])} : null;
+}
+
+/**
+ * `reward:recipe:<slug>` を読む。
+ * @param {string} step 手順の id
+ * @return {string | null} レシピの slug
+ */
+export function rewardOf(step: string): string | null {
+  const m = /^reward:recipe:([a-z0-9-]+)$/.exec(step);
+  return m ? m[1] : null;
+}
+
+/** 画面が送ってよい手順の id（記録する手順の全部） */
+export const STEP_IDS: ReadonlySet<string> = new Set(
+  STORY.flatMap((ch) => ch.steps).filter(recorded));
+
+/* ======================================================= 進みを読む */
+
+/**
+ * 章を id で引く。
+ * @param {string} id 章
+ * @return {Chapter4 | null} 章
+ */
+export function chapterOf(id: string): Chapter4 | null {
+  return STORY.find((ch) => ch.id === id) ?? null;
+}
+
+/**
+ * 記録の鍵（`<章>:<手順>`）。
+ * @param {Chapter4} ch 章
+ * @param {string} step 手順の id
+ * @return {string} 鍵
+ */
+export function doneKey(ch: Chapter4, step: string): string {
+  return `${ch.id}:${step}`;
+}
+
+/**
+ * `story.done` の鍵の時刻（無ければ null）。
+ * @param {Life4} s 書類
+ * @param {string} key 鍵（`<章>:<手順>` か `<章>`）
+ * @return {number | null} 時刻
+ */
+function timeOf(s: Life4, key: string): number | null {
+  const t = s.story?.done?.[key];
+  return typeof t === "number" && Number.isFinite(t) ? t : null;
+}
+
+/**
+ * 手順を記録した時刻（記録していなければ null）。
+ * @param {Life4} s 書類
+ * @param {Chapter4} ch 章
+ * @param {string} step 手順の id
+ * @return {number | null} 時刻
+ */
+function doneAt(s: Life4, ch: Chapter4, step: string): number | null {
+  return timeOf(s, doneKey(ch, step));
+}
+
+/**
+ * 章を終えた記録の時刻（`story.done["<章>"]`。無ければ null）。
+ * @param {Life4} s 書類
+ * @param {Chapter4} ch 章
+ * @return {number | null} 時刻
+ */
+export function sealedAt(s: Life4, ch: Chapter4): number | null {
+  return timeOf(s, ch.id);
+}
+
+/**
+ * K-77 の手順の進み（`intro.seen` から。K-77 に無い行動なら null）。
+ * @param {Life4} s 書類
+ * @param {string} step `k77:<ev>`
+ * @return {{n: number, need: number} | null} 進み
+ */
+function k77Progress(
+  s: Life4,
+  step: string,
+): {n: number; need: number} | null {
+  const ev = argOf(step);
+  const row = introSteps().find((r) => r.ev === ev);
+  return row ? stepProgress(s, row) : null;
+}
+
+/**
+ * 手順が済んでいるか。
+ * @param {Life4} s 書類
+ * @param {Chapter4} ch 章
+ * @param {string} step 手順の id
+ * @return {boolean} 済んでいれば true
+ */
+export function stepDone(s: Life4, ch: Chapter4, step: string): boolean {
+  const k = kindOf(step);
+  if (k === "k77") {
+    const p = k77Progress(s, step);
+    return p !== null && p.n >= p.need;
+  }
+  if (k === "choose") return chosenOf(s) !== null;
+  return doneAt(s, ch, step) !== null;
+}
+
+/**
+ * 章のいまの手順（並びの順で、まだ済んでいない最初の1つ。全部済んでいれば null）。
+ * @param {Life4} s 書類
+ * @param {Chapter4} ch 章
+ * @return {string | null} 手順の id
+ */
+export function stepNow(s: Life4, ch: Chapter4): string | null {
+  return ch.steps.find((st) => !stepDone(s, ch, st)) ?? null;
+}
+
+/**
+ * 章を終えたか（章の記録がある、または、いまの手順が無い。記録のある章は、あとで手順を
+ * 足しても終えたまま。V-G01-3）。
+ * @param {Life4} s 書類
+ * @param {Chapter4} ch 章
+ * @return {boolean} 終えていれば true
+ */
+export function chapterDone(s: Life4, ch: Chapter4): boolean {
+  return sealedAt(s, ch) !== null || stepNow(s, ch) === null;
+}
+
+/**
+ * 段の趣味が開いているか（VS-13）。
+ * @param {Life4} s 書類
+ * @param {Need4 | null} need 段の趣味
+ * @return {boolean} 開いていれば true
+ */
+function needMet(s: Life4, need: Need4 | null): boolean {
+  if (need === null) return true;
+  const c = chosenOf(s);
+  if (need === "chosen:gourmet") return c === "gourmet";
+  if (need === "chosen:photo") return c === "photo";
+  if (need === "remaining") return c !== null && !!s.hobbies?.[otherOf(c)];
+  return !!s.hobbies?.[need];
+}
+
+/**
+ * 章が始まっているか（先の章を終えていて、段の趣味が開いている。VS-13）。
+ * @param {Life4} s 書類
+ * @param {Chapter4} ch 章
+ * @return {boolean} 始まっていれば true
+ */
+export function chapterOpen(s: Life4, ch: Chapter4): boolean {
+  const before = ch.after.length === 0 || ch.after.some((id) => {
+    const a = chapterOf(id);
+    return a !== null && chapterDone(s, a);
+  });
+  return before && needMet(s, ch.need);
+}
+
+/**
+ * いまのメインの章（第1話から順に、まだ終えていない最初の1つ。第5話は選んだ趣味のほう。
+ * 第7話まで終えていれば null）。始まっているかは `chapterOpen` で見る。
+ * @param {Life4} s 書類
+ * @return {Chapter4 | null} 章
+ */
+export function mainNow(s: Life4): Chapter4 | null {
+  const c = chosenOf(s);
+  for (const ch of STORY) {
+    if (ch.kind !== "main") continue;
+    const branch = ch.need === "chosen:gourmet" || ch.need === "chosen:photo";
+    if (branch && c !== null && ch.need !== `chosen:${c}`) continue;
+    if (!chapterDone(s, ch)) return ch;
+  }
+  return null;
+}
+
+/**
+ * 始まっていて、まだ終えていない章（いまのメインの章と、レシピの物語）。
+ * @param {Life4} s 書類
+ * @return {Chapter4[]} 章
+ */
+export function openChapters(s: Life4): Chapter4[] {
+  const out: Chapter4[] = [];
+  const m = mainNow(s);
+  if (m && chapterOpen(s, m)) out.push(m);
+  for (const ch of STORY) {
+    if (ch.kind !== "recipe") continue;
+    if (chapterOpen(s, ch) && !chapterDone(s, ch)) out.push(ch);
+  }
+  return out;
+}
+
+/**
+ * 段の趣味が開く島民レベル（K-03。章が始まっていないときに画面に出す。VS-13）。
+ * @param {Chapter4} ch 章
+ * @return {number} 島民レベル
+ */
+export function levelOfChapter(ch: Chapter4): number {
+  const u = K["K-03"] as Readonly<Record<string, number>>;
+  return u[STAGES[Math.max(0, Math.min(STAGES.length, ch.stage) - 1)]];
+}
+
+/**
+ * 待つ手順の締め切り（直前の手順を記録した時刻＋待ち時間。いまの手順が待つ手順でなければ null）。
+ * @param {Life4} s 書類
+ * @param {Chapter4} ch 章
+ * @return {number | null} 時刻
+ */
+export function waitUntil(s: Life4, ch: Chapter4): number | null {
+  const st = stepNow(s, ch);
+  if (st === null || kindOf(st) !== "wait") return null;
+  const ms = STORY_WAIT_MS[argOf(st)];
+  const i = ch.steps.indexOf(st);
+  const from = i > 0 ? doneAt(s, ch, ch.steps[i - 1]) : null;
+  return typeof ms === "number" && from !== null ? from + ms : null;
+}
+
+/* ======================================================= 進める */
+
+/**
+ * **物語で開くレシピを1つ開く**（V-C03-7・VS-15・VS-19）。袋・コイン・島民経験値には触らない。
+ * いまの書類のレシピの欄（`recipes`。持っているレシピの slug の並び）に足すだけ。
+ * TODO(物語): Ver.4 のレシピ屋の側の「レシピを1つ開く関数」ができたら差し替える。
+ * @param {Life4} s 書類（書き換える）
+ * @param {string} slug レシピ
+ * @return {boolean} 新しく開いたら true（持っていれば false）
+ */
+export function openRecipe(s: Life4, slug: string): boolean {
+  const own = Array.isArray(s.recipes) ? s.recipes : [];
+  if (own.includes(slug)) return false;
+  s.recipes = [...own, slug];
+  return true;
+}
+
+/**
+ * 手順を記録する。
+ * @param {Life4} s 書類（書き換える）
+ * @param {Chapter4} ch 章
+ * @param {string} step 手順の id
+ * @param {number} now いま
+ */
+function mark(s: Life4, ch: Chapter4, step: string, now: number): void {
+  s.story = {...s.story,
+    done: {...(s.story?.done ?? {}), [doneKey(ch, step)]: now}};
+}
+
+/**
+ * 手順から見て終えていて、章の記録が無い章に、記録を書く（V-G01-3）。
+ * @param {Life4} s 書類（書き換える）
+ * @param {number} now いま
+ * @return {string[]} 記録を書いた章
+ */
+export function sealChapters(s: Life4, now: number): string[] {
+  const out: string[] = [];
+  for (const ch of STORY) {
+    if (sealedAt(s, ch) !== null || stepNow(s, ch) !== null) continue;
+    s.story = {...s.story, done: {...(s.story?.done ?? {}), [ch.id]: now}};
+    out.push(ch.id);
+  }
+  return out;
+}
+
+/** 手順を進めた結果 */
+export type Stepped4 = {
+  chapter: string;
+  step: string;
+  /** 開いたレシピ（報酬の手順だけ） */
+  recipe?: string;
+  /** この手順で章を終えたか */
+  finished: boolean;
+  /** 章を終えた記録を書いた章（この章と、K-77 や `choose` で終えていた章） */
+  sealed: string[];
+};
+
+/**
+ * **いまの手順を1つ進める**（画面が送る手順だけ。VS-5・VS-6）。断るときは理由を返し、
+ * 何も変えない。行動は出さない（島民経験値・コインを動かさない。VS-12・VS-19）。
+ * 同じ書き込みで、終えた章の記録も書く（`sealChapters`）。
+ * @param {Life4} s 書類（書き換える）
+ * @param {string} step 手順の id
+ * @param {string | undefined} pick 3択の問いで選んだもの
+ * @param {string} island 章の島（袋を読む）
+ * @param {number} now いま（サーバーの時計）
+ * @return {Stepped4 | {why: string}} 結果か、断る理由
+ */
+export function takeStep(
+  s: Life4,
+  step: string,
+  pick: string | undefined,
+  island: string,
+  now: number,
+): Stepped4 | {why: string} {
+  if (!STEP_IDS.has(step)) return {why: "bad-request"};
+  const ch = openChapters(s).find((x) => stepNow(s, x) === step);
+  if (!ch) return {why: "not-now"};
+  const k = kindOf(step);
+  let recipe: string | undefined;
+  if (k === "quiz") {
+    const q = STORY_QUIZ[argOf(step)];
+    if (!q || pick === undefined || !q.choices.includes(pick)) {
+      return {why: "bad-request"};
+    }
+    if (pick !== q.answer) return {why: "wrong"};
+  } else if (k === "wait") {
+    const at = waitUntil(s, ch);
+    if (at === null || now < at) return {why: "not-yet"};
+  } else if (k === "own") {
+    const o = ownOf(step);
+    if (!o || itemCount4(s, island, o.key) < o.n) return {why: "no-item"};
+  } else if (k === "reward") {
+    const slug = rewardOf(step);
+    if (!slug) return {why: "bad-request"};
+    openRecipe(s, slug);
+    recipe = slug;
+  }
+  mark(s, ch, step, now);
+  const sealed = sealChapters(s, now);
+  return {chapter: ch.id, step, ...(recipe ? {recipe} : {}),
+    finished: chapterDone(s, ch), sealed};
+}
+
+/* ======================================================= 画面に返す形 */
+
+/** 章のいまの手順（画面に返す形） */
+export type StoryStep4 = {
+  chapter: string;
+  step: string;
+  /** 待つ手順なら、待ちの締め切りの時刻（サーバーの時計） */
+  until: number | null;
+  /** K-77 の手順なら、その進み（料理を40回作るの「12/40」） */
+  progress?: {n: number; need: number};
+  /** 3択の問いなら、選択肢（**正解は返さない**） */
+  choices?: readonly string[];
+};
+
+/** 画面に返す `story` 欄 */
+export type StoryView4 = {
+  /** いまのメインの章（第7話まで終えていれば null） */
+  chapter: string | null;
+  /** その章が始まっているか（段の趣味が開いていなければ false。VS-13） */
+  ready: boolean;
+  /** 始まっていなければ、段の趣味が開く島民レベル（VS-13） */
+  level: number | null;
+  /** いまのメインの章のいまの手順（始まっていなければ null） */
+  step: StoryStep4 | null;
+  /** 始まっていて、まだ終えていない章と、それぞれのいまの手順 */
+  open: StoryStep4[];
+  /** 終えた章 */
+  done: string[];
+};
+
+/**
+ * 章のいまの手順を、画面に返す形にする。
+ * @param {Life4} s 書類
+ * @param {Chapter4} ch 章
+ * @return {StoryStep4 | null} 手順
+ */
+function stepView(s: Life4, ch: Chapter4): StoryStep4 | null {
+  const st = stepNow(s, ch);
+  if (st === null) return null;
+  const k = kindOf(st);
+  const out: StoryStep4 = {chapter: ch.id, step: st, until: waitUntil(s, ch)};
+  if (k === "k77") {
+    const p = k77Progress(s, st);
+    if (p) out.progress = p;
+  }
+  if (k === "quiz") {
+    const q = STORY_QUIZ[argOf(st)];
+    if (q) out.choices = [...q.choices];
+  }
+  return out;
+}
+
+/**
+ * **画面に返す `story` 欄。**
+ * @param {Life4} s 書類
+ * @return {StoryView4} 欄
+ */
+export function storyView(s: Life4): StoryView4 {
+  const m = mainNow(s);
+  const ready = m !== null && chapterOpen(s, m);
+  const open: StoryStep4[] = [];
+  for (const ch of openChapters(s)) {
+    const v = stepView(s, ch);
+    if (v) open.push(v);
+  }
+  return {
+    chapter: m ? m.id : null,
+    ready,
+    level: m && !ready ? levelOfChapter(m) : null,
+    step: m && ready ? stepView(s, m) : null,
+    open,
+    done: STORY.filter((ch) => chapterDone(s, ch)).map((ch) => ch.id),
+  };
+}

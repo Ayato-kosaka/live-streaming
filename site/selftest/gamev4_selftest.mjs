@@ -6,9 +6,11 @@
  *
  * ## 何を見ているか（足は8本）
  *
- *  1. cook-judge  クッキングの合図の判定（ちょうど・間に合った・逃した。K-28 の幅と、習熟度で広がること）と、合図の数・1回の長さ（K-27）
- *  2. cook-star   出来から星（K-30）・習熟度の上限（K-52）・逃した数で失敗（K-29。数値の仕様の「2つ逃すと失敗」）
- *  3. cook-leave  合図が出ているあいだに離れたら、その合図は逃した扱い。まだ出ていない合図は残り、時計は進まない（V-X08-4）
+ *  1. cook-judge  島のコンロの合図: 出ているうちに1回押せば押せた、出ているあいだ（K-69。習熟度で広がる）を過ぎたら逃した。
+ *                 合図の数と1品の長さ（K-68）・合図の時刻・コンロの台数（K-70）。値が正（k.mjs の K-68〜K-71）と同じ
+ *  2. cook-star   1つ逃したら失敗。星は押す上手さで変わらず、習熟度で決まる確率（K-71）と上限（K-52）で決まる
+ *  3. cook-leave  合図が出ているあいだに離れたら、その合図は逃した扱い。まだ出ていない合図は残り、離れているあいだは
+ *                 次の合図の手前で止まって待つ。合図が残っていなければ、離れていてもできあがる（V-C03-11・V-X08-4）
  *  4. photo-best  撮影の1回の星（K-40）と、3回のいちばん良い出来を採ること・上限（V-C06-4・V-C06-5）。
  *                 カメラの速さが正（`tools/game/v4sim/k.mjs` の K-40 cameraSpeed・cameraSlowPerLevel）と同じ
  *  5. photo-fail  3回とも失敗なら写真は無く、正体を明かさない。1回でも成功なら明かす（V-C06-4）
@@ -16,8 +18,9 @@
  *  7. quiz-stock  問題の在庫: 1品 K-36 の下限以上・A と B の両方・根拠のファイルと節が在る・視聴者さんを指す字が無い・
  *                 問題の数・選択肢・1問の制限時間が正（k.mjs の K-34）と同じ・
  *                 機械の検査（`auditQuestion`）が悪い問題を落とす・出す問題の引き方（A と B・選択肢の数・直近を避ける）
- *  8. resume      途中で離れて開き直すと、同じ1回の続きになる（3つとも）。中身（合図の並び・撮る対象・問いと選択肢）は
- *                 引き直さず、判定の済んだ段を保ち、材料・機会・席は重ねて使わない。終えるまで次の1回を始めない（V-X08-4）
+ *  8. resume      途中で離れて開き直すと、同じ1回の続きになる（3つとも。クッキングはコンロごと）。中身（合図の並び・撮る対象・
+ *                 問いと選択肢）は引き直さず、判定の済んだ段を保ち、材料・機会・席は重ねて使わない。終えるまで同じ置き場の次の1回を
+ *                 始めない（クッキングは、空いているほかのコンロで別の1品を始められる。V-X08-4・V-C03-8）
  *
  * 部品の TS を**その場で tsc に通して**動かす（`farm_selftest.mjs` と同じ手）。写しを置くと、本体を直したのに確かめが古いまま通る。
  *
@@ -41,14 +44,15 @@ const TSC = join(SITE, "node_modules", ".bin", "tsc");
 const V4 = join(SITE, "components", "game", "v4");
 const FILES = ["k.ts", "run.ts", "cook.ts", "photo.ts", "quiz.ts", "quizStock.ts", "log.ts"];
 const SRC = Object.fromEntries(FILES.map((f) => [f, readFileSync(join(V4, f), "utf8")]));
-/** 数の正（K-01〜K-67）。試作の k.ts は写しなので、オーナーが決めた値を片方だけ直していないかを見る */
+/** 数の正（K-01〜K-78）。試作の k.ts は写しなので、オーナーが決めた値を片方だけ直していないかを見る */
 const KSRC = (await import(pathToFileURL(join(ROOT, "tools", "game", "v4sim", "k.mjs")).href)).cloneK();
 
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
 const CONTROLS = [
-  ["widen", "cook-judge", "cook.ts", "const f = 1 + k.widenPerLevel * (Math.max(1, lv) - 1);", "const f = 1;"],
-  ["failat", "cook-star", "cook.ts", "const failed = miss >= k.failAt;", "const failed = miss > k.failAt;"],
-  ["cookleave", "cook-leave", "cook.ts", "m === null && i < run.shown ?", "m === null && false ?"],
+  ["widen", "cook-judge", "cook.ts", "const widen = lv <= 1 ? 0 : k.widenLv2 + (k.widenLv10 - k.widenLv2) * Math.min(1, (lv - 2) / 8);", "const widen = 0;"],
+  ["onemiss", "cook-star", "cook.ts", "if (miss > 0) return", "if (miss > 1) return"],
+  ["cookleave", "cook-leave", "cook.ts", "  const i = liveSignal(run);\n  if (i < 0) return { ...run, seenAt: wall };", "  const i = -1;\n  if (i < 0) return { ...run, seenAt: wall };"],
+  ["hold", "cook-leave", "cook.ts", "const stop = next >= 0 ? Math.max(left.elapsed, left.at[next] - COOK_HOLD_MS) : left.durMs;", "const stop = left.durMs;"],
   ["best", "photo-best", "photo.ts", "if (s !== null && (star === null || s > star)) {", "if (s !== null) {"],
   ["reveal", "photo-fail", "photo.ts", "return { star, best, revealed: star !== null };", "return { star, best, revealed: true };"],
   ["clamp", "quiz-score", "quiz.ts", "return Math.min(max, Math.max(0, right - wrong));", "return Math.min(max, right - wrong);"],
@@ -109,68 +113,117 @@ function check(m) {
     if (!cond) bad[leg].push(what);
   };
   const K = m.COOK_K;
-  const recipe = { id: "r", name: "パン", tier: 1, art: "", stove: "" };
+  const recipe = { id: "r", name: "パン", level: 1, art: "" };
+  const big = { id: "b", name: "ビリヤニ", level: 6, art: "" };
+  /** 調理の時計を t まで、1秒刻みで進める（画面の毎フレームと同じ進め方） */
+  const runTo = (run, t, wall = 0) => {
+    let r = run;
+    for (let x = r.elapsed; x < t && !r.result; x = Math.min(t, x + 1000)) r = m.cookTick(r, Math.min(t, x + 1000), wall);
+    return r;
+  };
 
   /* 1. cook-judge */
   {
-    const w1 = m.windows(K, 1);
-    ok("cook-judge", w1.perfect === 150 && w1.ok === 400, `Lv1 の幅が ±150・±400 ms（${w1.perfect}・${w1.ok}）`);
-    ok("cook-judge", m.judgeDt(150, w1) === "perfect" && m.judgeDt(-150, w1) === "perfect", "±150ms はちょうど");
-    ok("cook-judge", m.judgeDt(151, w1) === "ok" && m.judgeDt(-400, w1) === "ok", "151〜400ms は間に合った");
-    ok("cook-judge", m.judgeDt(401, w1) === "miss", "401ms は逃した");
-    const w5 = m.windows(K, 5);
-    ok("cook-judge", Math.abs(w5.perfect - 198) < 1e-6, `Lv5 のちょうどの幅は 150 × 1.32 = 198ms（${w5.perfect}）`);
-    ok("cook-judge", m.judgeDt(190, w1) === "ok" && m.judgeDt(190, w5) === "perfect", "190ms は Lv1 で間に合った・Lv5 でちょうど（習熟度で広がる）");
-    ok("cook-judge", m.signalsFor(K, 1) === 3 && m.signalsFor(K, 3) === 4 && m.signalsFor(K, 6) === 5, "合図の数は難しさで 3・4・5");
-    ok("cook-judge", m.cookDurMs(K, 3) === 35000 && m.cookDurMs(K, 5) === 45000, "1回は 35〜45 秒（K-27 の既定）");
-    const at = m.planSignals(7, K, 4, 40000);
-    ok("cook-judge", JSON.stringify(at) === JSON.stringify(m.planSignals(7, K, 4, 40000)), "同じ種なら同じ並び");
-    ok("cook-judge", at.every((t, i) => (i === 0 || t > at[i - 1]) && t >= K.leadMs && t <= 40000 - K.okMs - 1000), "合図は順に並び、はじめと終わりを空ける");
-    let run = m.newCook(11, recipe, 1, K, 0);
-    run = m.cookTap(run, run.at[0] - K.leadMs - 500, 1);
-    ok("cook-judge", run.marks.every((x) => x === null) && run.taps.length === 1, "合図の出ていないときの空振りは、判定に入れない");
-    run = m.cookTap(run, run.at[0] + 100, 2);
-    ok("cook-judge", run.marks[0]?.g === "perfect" && run.marks[0]?.dt === 100, "合図の 100ms あとに押すと、ちょうど");
-    run = m.cookTap(run, run.at[1] - 800, 3);
-    ok("cook-judge", run.marks[1]?.g === "miss" && run.marks[1]?.by === "early", "合図が出ていて 800ms 早く押すと、逃した（連打で当てさせない）");
+    const K68 = KSRC["K-68"].value;
+    const K69 = KSRC["K-69"].value;
+    const K70 = KSRC["K-70"].value;
+    const K71 = KSRC["K-71"].value;
+    ok("cook-judge", K.baseSec === K68.baseSec && K.perSignalSec === K68.perSignalSec && JSON.stringify(K.signalsByLevel) === JSON.stringify(K68.signalsByLevel), "1品の秒と合図の数が正（K-68）と同じ");
+    ok("cook-judge", K.graceSec === K69.baseSec && K.widenLv2 === K69.widenLv2 && K.widenLv10 === K69.widenLv10, "合図が出ているあいだが正（K-69）と同じ");
+    ok("cook-judge", K.stoves === K70.byTier[0] && JSON.stringify(K.starDist) === JSON.stringify(K71.starDist) && K.highPerLevel === K71.highPerLevel, "はじめのコンロの台数（K-70）と星の出方（K-71）が正と同じ");
+    ok("cook-judge", [1, 2, 3, 4, 5].every((lv) => m.signalsFor(K, lv) === 1) && m.signalsFor(K, 6) === 4, "合図の数はレシピが開く習熟度で Lv1〜5 は1つ・Lv6 は4つ");
+    ok("cook-judge", m.dishMs(K, 1) === 90000 && m.dishMs(K, 4) === 120000, "1品は合図1つで 90 秒・4つで 120 秒（K-68 の既定）");
+    ok("cook-judge", m.graceMs(K, 1) === 3000 && m.graceMs(K, 2) === 3600 && m.graceMs(K, 10) === 4500 && m.graceMs(K, 12) === 4500, "合図が出ているあいだは Lv1 3秒・Lv2 3.6秒・Lv10 から 4.5秒（K-69）");
+    ok("cook-judge", m.graceMs(K, 6) > m.graceMs(K, 3) && m.graceMs(K, 3) > m.graceMs(K, 2), "習熟度が上がると、合図が出ているあいだが広がる");
+    ok("cook-judge", JSON.stringify(m.signalTimes(4, 120000)) === "[24000,48000,72000,96000]" && JSON.stringify(m.signalTimes(1, 90000)) === "[45000]", "合図は1品の長さを等しく割った時刻に出る");
+    let run = m.newCook(11, recipe, 1, K, 0, "1");
+    ok("cook-judge", run.at[0] === 45000 && run.grace === 3000 && run.slot === "1", "1品はコンロの番号と合図の時刻・猶予を持つ");
+    run = m.cookTap(run, run.at[0] - 500, 1);
+    ok("cook-judge", run.marks[0] === null && run.taps.length === 1 && !run.result, "合図の出ていないときの空振りは、判定に入れない");
+    run = m.cookTap(run, run.at[0] + run.grace, 2);
+    ok("cook-judge", run.marks[0]?.g === "hit", "合図が出ているあいだの終わりに押しても、押せた");
+    let late = m.newCook(12, recipe, 1, K, 0, "1");
+    late = m.cookTick(late, late.at[0], 1);
+    ok("cook-judge", late.shown === 1 && m.liveSignal(late) === 0, "合図の時刻に合図が出る");
+    late = m.cookTick(late, late.at[0] + late.grace + 1, 2);
+    ok("cook-judge", late.marks[0]?.g === "miss" && late.marks[0]?.by === "late", "出ているあいだを過ぎたら逃した");
+    let lv2 = m.newCook(13, recipe, 2, K, 0, "2");
+    lv2 = m.cookTap(m.cookTick(lv2, lv2.at[0], 1), lv2.at[0] + 3500, 2);
+    ok("cook-judge", lv2.marks[0]?.g === "hit", "Lv2 では 3.5 秒あとに押しても押せた（Lv1 なら逃した）");
   }
 
   /* 2. cook-star */
   {
-    const P = { g: "perfect", dt: 0, by: "tap" };
-    const O = { g: "ok", dt: 300, by: "tap" };
-    const X = { g: "miss", dt: null, by: "late" };
-    ok("cook-star", m.cookResult([P, P, P], K, 1).star === 3, "全部ちょうどでも Lv1 は星3まで");
-    ok("cook-star", m.cookResult([P, P, P], K, 6).star === 5, "全部ちょうどで Lv6 は星5");
-    const r1 = m.cookResult([P, O, O], K, 6);
-    ok("cook-star", Math.abs(r1.score - 4 / 6) < 1e-9 && r1.star === 3, `出来 4/6 は星3（${r1.star}）`);
-    ok("cook-star", m.cookResult([O, O, O], K, 6).star === 2, "全部間に合ったは出来 0.5 で星2");
-    const r2 = m.cookResult([P, X, P], K, 6);
-    ok("cook-star", !r2.failed && r2.star === 3, "1つ逃しても失敗ではない");
-    const r3 = m.cookResult([X, X, P], K, 6);
-    ok("cook-star", r3.failed && r3.star === null, "2つ逃すと失敗（K-29 の既定 2）。星は無い");
-    let run = m.newCook(5, recipe, 1, K, 0);
-    run = m.cookTick(run, run.at[1] + K.okMs + 1, 9);
-    ok("cook-star", run.result?.failed === true && run.doneAt === 9, "押さないまま2つ過ぎたら、その場で失敗して終わる");
+    ok("cook-star", m.cookStar(K, 1, 0.1) === 1 && m.cookStar(K, 1, 0.5) === 2 && m.cookStar(K, 1, 0.8) === 3, "Lv1 の星は K-71 の配分（0.3・0.35・0.25）で 1・2・3");
+    ok("cook-star", m.cookStar(K, 1, 0.95) === 3 && m.cookStar(K, 1, 0.99) === 3, "Lv1 は星3まで（K-52）");
+    ok("cook-star", m.cookStar(K, 6, 0.1) === 1 && m.cookStar(K, 6, 0.16) === 2 && m.cookStar(K, 6, 0.9) === 5, "Lv6 は星1 が減り（0.15）、星5 が出る（0.895 から）");
+    let lows = 0;
+    let highs = 0;
+    for (let i = 0; i < 1000; i++) {
+      const x = (i + 0.5) / 1000;
+      if (m.cookStar(K, 1, x) === 1) lows++;
+      if (m.cookStar(K, 10, x) >= 4) highs++;
+    }
+    ok("cook-star", lows === 300 && highs === 370, `習熟度が上がると高い星が出やすい（Lv1 の星1 ${lows}/1000・Lv10 の星4以上 ${highs}/1000）`);
+    const playAll = (seed, dt, lv) => {
+      let r = m.newCook(seed, recipe, lv, K, 0, "1");
+      r = runTo(r, r.at[0]);
+      r = m.cookTap(r, r.at[0] + dt, 1);
+      return runTo(r, r.durMs, 2);
+    };
+    const a = playAll(77, 0, 6);
+    const b = playAll(77, K.graceSec * 1000, 6);
+    ok("cook-star", !a.result.failed && a.result.star === b.result.star, "押した早さで星は変わらない（同じ種なら同じ星）");
+    ok("cook-star", a.result.star === m.cookStar(K, 6, m.rng(77)()), "星は始めた種で引く");
+    let x = m.newCook(5, big, 6, K, 0, "1");
+    x = runTo(x, x.at[0]);
+    x = m.cookTap(x, x.at[0] + 10, 1);
+    x = runTo(x, x.at[1] + x.grace + 1, 2);
+    ok("cook-star", x.result?.failed === true && x.result.star === null && x.doneAt === 2, "4つのうち1つ逃したら、その場で失敗して終わる。星は無い");
+    ok("cook-star", x.marks[2] === null && x.shown === 2, "逃したあとの合図は出さない");
+    let y = m.newCook(6, big, 6, K, 0, "1");
+    for (const at of y.at) {
+      y = runTo(y, at);
+      y = m.cookTap(y, at + 1000, 3);
+    }
+    ok("cook-star", !y.result, "全部押しても、1品の長さまでは、できあがらない");
+    y = runTo(y, y.durMs, 4);
+    ok("cook-star", y.result && !y.result.failed && y.result.hit === 4 && y.result.star >= 1, "全部押して1品の長さまで進むと、できあがる");
   }
 
   /* 3. cook-leave */
   {
-    let run = m.newCook(21, recipe, 1, K, 0);
-    run = m.cookTap(run, run.at[0], 1);
-    const t = run.at[1] - K.leadMs + 50;
-    run = m.cookTick(run, t, 2);
-    ok("cook-leave", run.shown === 2, "2つ目の合図が出た");
+    let run = m.newCook(21, big, 1, K, 0, "1");
+    run = runTo(run, run.at[0]);
+    run = m.cookTap(run, run.at[0] + 100, 1);
+    run = runTo(run, run.at[1] + 50, 2);
+    ok("cook-leave", run.shown === 2 && m.liveSignal(run) === 1, "2つ目の合図が出た");
     const left = m.cookLeave(run, 3);
-    ok("cook-leave", left.marks[0]?.g === "perfect", "判定の済んだ合図は保つ");
+    ok("cook-leave", left.marks[0]?.g === "hit", "判定の済んだ合図は保つ");
     ok("cook-leave", left.marks[1]?.g === "miss" && left.marks[1]?.by === "leave", "出ていた合図は、押していないので逃した");
     ok("cook-leave", left.marks[2] === null, "まだ出ていない合図は残る");
-    ok("cook-leave", left.elapsed === run.elapsed, "離れても時計は進まない");
-    const back = m.cookTap(left, left.at[2], 4);
-    ok("cook-leave", back.marks[2]?.g === "perfect" && back.marks[1]?.by === "leave", "戻ってから残りの合図だけを押す");
-    let quiet = m.newCook(22, recipe, 1, K, 0);
-    quiet = m.cookTick(quiet, 500, 1);
-    ok("cook-leave", m.cookLeave(quiet, 2).marks.every((x) => x === null), "合図の出ていないときに離れても、何も判定しない");
+    let quiet = m.newCook(22, big, 1, K, 0, "1");
+    quiet = runTo(quiet, quiet.at[0]);
+    quiet = m.cookTap(quiet, quiet.at[0] + 100, 100);
+    quiet = runTo(quiet, quiet.at[0] + 5000, 200);
+    const gone = m.cookLeave(quiet, 1000);
+    ok("cook-leave", gone.marks.every((x, i) => (i === 0 ? x?.g === "hit" : x === null)), "合図の出ていないときに離れても、何も判定しない");
+    const back = m.cookBack(gone, 1000 + 3 * 3600_000);
+    ok("cook-leave", back.elapsed === back.at[1] - m.COOK_HOLD_MS && back.shown === 1 && !back.result, "3時間離れても、次の合図の手前で止まって待つ（逃した扱いにしない）");
+    let on = runTo(back, back.at[1], 2);
+    ok("cook-leave", m.liveSignal(on) === 1, "戻ってから、次の合図が出る");
+    on = m.cookTap(on, on.at[1] + 200, 3);
+    ok("cook-leave", on.marks[1]?.g === "hit", "戻ってから出た合図を押せる");
+    const brief = m.cookBack(m.cookLeave(quiet, 1000), 3000);
+    ok("cook-leave", brief.elapsed === quiet.elapsed + 2000, "少しだけ離れたときは、離れていたあいだの分だけ進む");
+    let last = m.newCook(23, recipe, 1, K, 0, "1");
+    last = runTo(last, last.at[0]);
+    last = m.cookTap(last, last.at[0] + 10, 1);
+    const fin = m.cookBack(m.cookLeave(last, 5), 5 + 3600_000);
+    ok("cook-leave", fin.result && !fin.result.failed && fin.elapsed === fin.durMs, "合図が残っていなければ、離れていてもできあがる");
+    const open = m.newCook(24, recipe, 1, K, 0, "1");
+    const shut = m.cookBack({ ...runTo(open, open.at[0] + 10) }, 50);
+    ok("cook-leave", shut.marks[0]?.g === "miss" && shut.marks[0]?.by === "leave", "出ていたまま閉じて開き直すと、出ていた合図は逃した");
   }
 
   /* 4. photo-best */
@@ -281,20 +334,24 @@ function check(m) {
     const store = memStore();
     let spent = 0;
     const spend = () => spent++;
-    /* クッキング */
-    const a = m.begin(store, "cook", () => m.newCook(31, recipe, 1, K, 100), spend);
-    let run = m.cookTap(a.run, a.run.at[0] + 20, 101);
+    /* クッキング（コンロごと） */
+    const a = m.begin(store, "cook", () => m.newCook(31, recipe, 1, K, 100, "1"), spend, "1");
+    let run = runTo(a.run, a.run.at[0], 101);
+    run = m.cookTap(run, run.at[0] + 20, 101);
     m.saveRun(store, run);
-    const b = m.begin(store, "cook", () => m.newCook(99, recipe, 1, K, 200), spend);
-    ok("resume", b.resumed && b.run.id === a.run.id, "クッキング: 開き直すと同じ1回の続き");
-    ok("resume", JSON.stringify(b.run.at) === JSON.stringify(a.run.at), "クッキング: 合図の並びは引き直さない");
-    ok("resume", b.run.marks[0]?.g === "perfect", "クッキング: 判定の済んだ合図を保つ");
+    const b = m.begin(store, "cook", () => m.newCook(99, recipe, 1, K, 200, "1"), spend, "1");
+    ok("resume", b.resumed && b.run.id === a.run.id, "クッキング: 開き直すと同じ1品の続き");
+    ok("resume", JSON.stringify(b.run.at) === JSON.stringify(a.run.at) && b.run.seed === 31, "クッキング: 合図の並びと種は引き直さない");
+    ok("resume", b.run.marks[0]?.g === "hit", "クッキング: 判定の済んだ合図を保つ");
     ok("resume", spent === 1, `クッキング: 材料は重ねて使わない（使った回数 ${spent}）`);
-    ok("resume", m.hasOpenRun(store, "cook"), "クッキング: 終えるまで次の1回を始めない");
-    let fin = m.cookTick(b.run, b.run.durMs + 1, 300);
+    ok("resume", m.hasOpenRun(store, "cook", "1"), "クッキング: 終えるまで同じコンロに次の1品を入れない");
+    let other = 0;
+    const two = m.begin(store, "cook", () => m.newCook(55, recipe, 1, K, 210, "2"), () => other++, "2");
+    ok("resume", !two.resumed && two.run.slot === "2" && other === 1 && spent === 1 && m.hasOpenRun(store, "cook", "1"), "クッキング: 空いているほかのコンロには、別の1品を並べて入れられる");
+    const fin = runTo(b.run, b.run.durMs, 300);
     m.saveRun(store, fin);
-    const c = m.begin(store, "cook", () => m.newCook(77, recipe, 1, K, 400), spend);
-    ok("resume", !c.resumed && c.run.seed === 77 && spent === 2, "クッキング: 終えたあとは次の1回を始められる");
+    const c = m.begin(store, "cook", () => m.newCook(77, recipe, 1, K, 400, "1"), spend, "1");
+    ok("resume", !c.resumed && c.run.seed === 77 && spent === 2, "クッキング: できあがったあとは同じコンロに次の1品を入れられる");
     /* 撮影 */
     const subjects = ["a", "b", "c", "d", "e"].map((id) => ({ id, name: id, shape: "", photo: "", card: false, place: "", date: "", v: "" }));
     const p = m.begin(store, "photo", () => m.newPhoto(41, subjects, 1, m.PHOTO_K, 100), spend);
