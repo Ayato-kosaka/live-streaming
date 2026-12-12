@@ -1855,3 +1855,5 @@ issue を立てる。帳面はどの枝にあっても数える（作業枝に�
 - https://github.com/Ayato-kosaka/live-streaming/issues/1558#issuecomment-7356384036（野良猫の回: 子猫と仲良くなる画は無いので配信から切り抜く。あやとの書いた原稿で整えて本編集へ。落ちは「撫でようとしたら逃げられた」）
 - https://github.com/Ayato-kosaka/live-streaming/issues/1559#issuecomment-7356155191（クッキーの回: あやとが書き直した原稿＝この字で本編集へ）
 - https://github.com/Ayato-kosaka/live-streaming/issues/1552#issuecomment-7361497780（クスクスの回 cous-p1-v3 を「2026/12/04」に出す。時刻の指定は無いので 21:30 JST）
+- https://github.com/Ayato-kosaka/live-streaming/issues/1551#issuecomment-7391906958（まとめのショート（絶景 #1556・スイーツ #1557）の島の記事の置き場を3案から「A」＝まとめは記事を作らず、説明に出てくる場所ごとの島のページを並べる）
+- https://github.com/Ayato-kosaka/live-streaming/issues/1661#issuecomment-7591304472（操作の報告「あやと島カードの47枚（/cards/import）インポートしました」）
