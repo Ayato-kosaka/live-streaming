@@ -33,6 +33,8 @@
  */
 
 import {addItem4} from "./bag";
+import {foodName4, rareInfo4} from "./catalog";
+import {CITIES4, CITY_FOODS4, type City4} from "./content4";
 import {rng, seedOf} from "./daily";
 import {K} from "./k.gen";
 import {dexBonus, firstDex, gainHobbyXp, hobbyLevel4} from "./mastery";
@@ -52,54 +54,11 @@ export const RIDE_NAMES: Readonly<Record<Ride4, string>> = {
   flix: "FlixBus",
 };
 
-/** 都市1つ（V-C02-3: 持ち帰る食材の中身と出やすさ・地域の素材・珍品） */
-export type City4 = {
-  id: string;
-  name: string;
-  /** 山札の「拾う」の札に入る食材（K-23 の `pick` の枚数を、並びの順に1枚ずつ配る） */
-  pick: readonly string[];
-  /** 山札の「揺する・掘る」の札に入る食材（K-23 の `shake`） */
-  shake: readonly string[];
-  /** 地域の素材の2種（K-23 の `regionalA`・`regionalB` の枚数） */
-  regional: readonly [string, string];
-  /** その都市の珍品（V-C02-3） */
-  rares: readonly string[];
-};
-
 /**
- * **都市の並び（配信で行った順。V-C02-2）。【暫定】**
- *
- * 第1章（バルカン諸国周遊）の滞在の表（`site/content/stays.ts`）の順に6都市（K-25 の `cities` の数）。
- * 中身は、いまの食材と珍品の一覧（`catalog.ts`）の中で組んだ仮の表:
- * - 拾う・揺する・掘るの札は、採集の食材（`gather.ts` の `GATHER_FOODS`）を都市ごとにずらして配る
- * - 地域の素材は、採集で出ない3つ（鶏肉・ミルクとチーズ・お米）の並びを都市ごとに変える（6通り）。
- *   **いまの一覧では、都市ごとに「そこでしか出ない素材」を置けない**（V-C02-4。足りない分は中身の段で一覧に足す）
- * - 珍品は、いまの3つを元の配信の国の都市に置く（髭剃り=アルバニア 10/09・ギア=北マケドニア 11/07・
- *   いちごヨーグルト=ブルガリア）。**ブカレスト・ベオグラード・スプリトの珍品はまだ無い**（V-C02-3 の
- *   「各都市に少なくとも1つ」は中身の段で足す。それまで、その都市の当たりは受け取るときに無くなる）
- *
- * 配信から本物の都市と素材と珍品を足す段（V-A06-2）で、この表ごと置き換える。部品はこの表しか読まない。
+ * **都市の並びと中身**（配信で行った順の6都市。V-C02-2〜V-C02-4）は `content4.ts` の `CITIES4` に置く。
+ * 部品はこの表しか読まない。
  */
-export const CITIES4: readonly City4[] = [
-  {id: "tirana", name: "ティラナ",
-    pick: ["flour", "tomato", "paprika"], shake: ["olive", "potato"],
-    regional: ["chicken", "milk"], rares: ["dragon-shaver"]},
-  {id: "skopje", name: "スコピエ",
-    pick: ["tomato", "paprika", "spice"], shake: ["potato", "carrot"],
-    regional: ["rice", "chicken"], rares: ["gear"]},
-  {id: "sofia", name: "ソフィア",
-    pick: ["paprika", "spice", "honey"], shake: ["carrot", "onion"],
-    regional: ["milk", "rice"], rares: ["strawberry-yogurt"]},
-  {id: "bucharest", name: "ブカレスト",
-    pick: ["spice", "honey", "flour"], shake: ["onion", "garlic"],
-    regional: ["chicken", "rice"], rares: []},
-  {id: "belgrade", name: "ベオグラード",
-    pick: ["honey", "flour", "tomato"], shake: ["garlic", "olive"],
-    regional: ["rice", "milk"], rares: []},
-  {id: "split", name: "スプリト",
-    pick: ["flour", "paprika", "honey"], shake: ["olive", "carrot"],
-    regional: ["milk", "chicken"], rares: []},
-];
+export {CITIES4, type City4};
 
 /**
  * 都市を引く。
@@ -148,14 +107,14 @@ export function rideMs(r: Ride4): number {
 }
 
 /**
- * **旅歩きのレベルの上乗せ（V-C02-7。決まった数）。** K の値は `K-22` の `levelBonus`（レベル → 枚数）で読む。
- * **いまの K には値が無いので 0**（数値の試算も上乗せを置いていない）。値が足されたら、ここを直さずに効く。
- * @param {number} level 旅歩きのレベル
+ * **旅歩きのレベルの上乗せ（V-C02-7。決まった数で、確率にしない）。** K-22 の `levelBonus`（Lv1 から順に、
+ * レベル → 枚数）を読む。表より上のレベルは表の最後の数。どの乗り物の段にも同じ数を足し、コインには足さない。
+ * 数値の試算（`tools/game/v4sim/sim.mjs` の `levelBonus`）と同じ読み。
+ * @param {number} level 旅歩きのレベル（出発のとき）
  * @return {number} 上乗せの枚数
  */
 export function levelBonus(level: number): number {
-  const t = (K["K-22"] as unknown as {levelBonus?: readonly number[]})
-    .levelBonus;
+  const t: readonly number[] = K["K-22"].levelBonus;
   if (!Array.isArray(t) || !t.length) return 0;
   const v = Number(t[Math.min(Math.max(1, Math.floor(level)), t.length) - 1]);
   return Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0;
@@ -479,6 +438,14 @@ export type TravelView = {
   cities: {id: string; name: string; lv: number; open: boolean;
     rares: {have: number; of: number}}[];
   rides: {id: Ride4; name: string; min: number; lv: number; open: boolean}[];
+  /**
+   * 名前の表（画面の決まりの表 `site/content/game.ts` に無い、都市でしか出ない素材と新しい珍品のため）。
+   * 都市の素材は食材 → 名前、珍品は珍品 → 名前と絵の鍵（絵がまだ無ければ null）。中身の出やすさは返さない
+   */
+  names: {
+    foods: Record<string, string>;
+    rares: Record<string, {name: string; art: string | null}>;
+  };
 };
 
 /**
@@ -510,5 +477,11 @@ export function travelView(s: Life4, slots: number, now: number): TravelView {
     })),
     rides: RIDES4.map((r) => ({id: r, name: RIDE_NAMES[r], min: K["K-21"][r],
       lv: rideLevel(r), open: lv >= rideLevel(r)})),
+    names: {
+      foods: Object.fromEntries(
+        CITY_FOODS4.map((f) => [f.id, foodName4(f.id)])),
+      rares: Object.fromEntries(CITIES4.flatMap((c) => c.rares)
+        .map((r) => [r, rareInfo4(r)])),
+    },
   };
 }

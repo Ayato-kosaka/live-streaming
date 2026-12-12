@@ -50,8 +50,8 @@ export const K = {
   "K-20": {"spelieveRareMult":2,"audioGuideUses":5,"nanitabeyoUses":4},
   /** 旅の4段の時間 */
   "K-21": {"walk":10,"bus":60,"mini":180,"flix":480},
-  /** 旅の段ごとの食材とコインの量 */
-  "K-22": {"items":{"walk":2,"bus":5,"mini":10,"flix":18},"coins":{"walk":15,"bus":45,"mini":100,"flix":220},"citySizeStep":0},
+  /** 旅の段ごとの食材とコインの量（旅歩きのレベルの、食材の上乗せを含む） */
+  "K-22": {"items":{"walk":2,"bus":5,"mini":10,"flix":18},"coins":{"walk":15,"bus":45,"mini":100,"flix":220},"citySizeStep":0,"levelBonus":[0,0,0,0,0,1,1,2,2,3]},
   /** 都市ごとの山札の中身の割合 */
   "K-23": {"deck":{"pick":3,"shake":2,"regionalA":3,"regionalB":2}},
   /** 珍品を持ち帰る確率 */

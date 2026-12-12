@@ -5,7 +5,8 @@
  * - Ver.4 の食材の一覧と、いまの素材 id → Ver.4 の食材 id の対応表を、ここ1か所に置く。
  *   **既定は同じ id で、いまの素材と作物の全部が Ver.4 の一覧に載る**（VM-22 の原則）。
  *   一覧から外す素材は、先に `FOOD_MAP` に写し先を書く（VM-22 の順を入れ替えない）
- * - 料理・ペット・珍品の一覧は、いまの一覧のまま（Ver.4 の中身の段で置き換える）
+ * - 旅歩きの中身（`content4.ts`）で、都市でしか出ない素材・新しい珍品・足す料理を、いまの一覧の後ろに足す
+ *   （V-C02-3・V-C02-4・BAL-09。いまの id は変えない）。ペットの一覧は、いまの一覧のまま
  * - 数は `k.gen.ts`（K の写し）といまの決まり（`rules.gen.ts`）からだけ読む
  */
 
@@ -22,29 +23,58 @@ import {
   plotOrder,
   type HobbyId,
 } from "../rules.gen";
+import {CITY_FOODS4, NEW_DISHES4, NEW_RARES4} from "./content4";
 import {K} from "./k.gen";
 import {COUNTS4, type Count4} from "./shape";
 
 /* ------------------------------------------------------- 一覧と対応表 */
 
-/** Ver.4 の食材の一覧（既定はいまの素材の全部。作物も素材の一覧に在る） */
-export const FOODS4: readonly string[] = MATERIALS.map((m) => m.id);
+/**
+ * Ver.4 の食材の一覧（既定はいまの素材の全部。作物も素材の一覧に在る）。後ろに、都市でしか出ない素材
+ * （`content4.ts` の `CITY_FOODS4`）を足す
+ */
+export const FOODS4: readonly string[] = MATERIALS.map<string>((m) => m.id)
+  .concat(CITY_FOODS4.map((f) => f.id));
 /**
  * 対応表: いまの素材 id → Ver.4 の食材 id。**載っていない id は同じ id に写す。**
  * `veg`（野菜を分ける前の袋）は対応表ではなく、いまの読み方（`lifeOf`）で野菜に配り直す
  */
 export const FOOD_MAP: Readonly<Record<string, string>> = {};
-/** Ver.4 の料理の一覧（いまの料理のまま） */
-export const DISHES4: readonly string[] = GAME_RECIPES.map((r) => r.slug);
+/** Ver.4 の料理の一覧（いまの料理の後ろに、都市の素材を使う足す料理 `NEW_DISHES4`） */
+export const DISHES4: readonly string[] = GAME_RECIPES
+  .map<string>((r) => r.slug).concat(NEW_DISHES4.map((d) => d.id));
 /** Ver.4 のペットの一覧 */
 export const PETS4: readonly string[] = PETS.map((p) => p.id);
-/** Ver.4 の珍品の一覧 */
-export const RARES4: readonly string[] = RARE_ITEMS.map((r) => r.id);
+/** Ver.4 の珍品の一覧（いまの珍品の後ろに、新しい珍品 `NEW_RARES4`） */
+export const RARES4: readonly string[] = RARE_ITEMS.map<string>((r) => r.id)
+  .concat(NEW_RARES4.map((r) => r.id));
 
 const FOOD_SET = new Set(FOODS4);
 const DISH_SET = new Set(DISHES4);
 const PET_SET = new Set(PETS4);
 const RARE_SET = new Set(RARES4);
+
+/**
+ * 食材の名前（いまの素材の一覧、無ければ都市でしか出ない素材）。どちらにも無ければ id のまま。
+ * @param {string} id 食材
+ * @return {string} 名前
+ */
+export function foodName4(id: string): string {
+  return MATERIALS.find((m) => m.id === id)?.name ??
+    CITY_FOODS4.find((f) => f.id === id)?.name ?? id;
+}
+
+/**
+ * 珍品の名前と絵の鍵（いまの珍品の一覧、無ければ新しい珍品。絵がまだ無ければ `art` は null）。
+ * @param {string} id 珍品
+ * @return {object} 名前と絵の鍵（`name`・`art`）
+ */
+export function rareInfo4(id: string): {name: string; art: string | null} {
+  const now = RARE_ITEMS.find((r) => r.id === id);
+  if (now) return {name: now.name, art: now.art};
+  const add = NEW_RARES4.find((r) => r.id === id);
+  return add ? {name: add.name, art: add.art} : {name: id, art: null};
+}
 
 /**
  * いまの素材 id を Ver.4 の食材 id に写す。一覧と対応表のどちらにも無ければ null。
