@@ -386,6 +386,7 @@
         },
         "kazbegi": {
           "name": "カズベキ",
+          "pop": {"n": 1326, "src": "https://en.wikipedia.org/wiki/Stepantsminda", "seen": "2026-12-11"},
           "bbox": [42.58, 42.73, 44.55, 44.72],
           "heads": ["カズベキ", "カズベギ", "ステパンツミンダ", "カズベキ周辺", "山の上の町"],
           "places": {
@@ -414,7 +415,12 @@
           },
           "trips": {
             "gergeti-trinity": {"name": "ゲルゲティ三位一体教会"},
-            "kazbegi-waterfall": {"name": "カズベキの滝"}
+            "kazbegi-waterfall": {"name": "カズベキの滝"},
+            "dariali": {"name": "ダリアリ渓谷", "bbox": [42.68, 42.79, 44.58, 44.68]},
+            "juta": {"name": "ジュタ", "bbox": [42.56, 42.66, 44.60, 44.80]},
+            "truso": {"name": "トルソ渓谷", "bbox": [42.60, 42.78, 44.28, 44.52]},
+            "gudauri": {"name": "グダウリ", "bbox": [42.43, 42.57, 44.40, 44.56]},
+            "ananuri": {"name": "アナヌリ", "bbox": [42.14, 42.20, 44.67, 44.74]}
           }
         },
         "batumi": {

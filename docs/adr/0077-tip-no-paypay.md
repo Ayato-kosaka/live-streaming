@@ -1,4 +1,4 @@
-# 0076 島の投げ銭で PayPay は使わない（デジタルコンテンツで 9.48%）
+# 0077 島の投げ銭で PayPay は使わない（デジタルコンテンツで 9.48%）
 
 - 日付: 2026-12-11
 - 状態: 採用
@@ -49,6 +49,6 @@ Stripe がデジタルコンテンツに当たると答えたので、次のと�
 - 付箋の例（`site/content/themes.ts`・`site/components/live/AskPrivate.tsx`）を、PayPay を使わない例に
 - コードのコメント（`functions/src/tip.ts`・`site/content/tip.ts`・`site/app/tokushoho/page.tsx`）と、真似で確かめられないことの表（`tools/tip/tip_devices.mjs`）。動きは変えない
 - 特商法の表記は、もともと PayPay を書いていない（0025 の決定4）ので直さない
-- 決定の記録 0025・0026・0035 の状態を「採用（0076 で一部を置き換え）」にする
+- 決定の記録 0025・0026・0035 の状態を「採用（0077 で一部を置き換え）」にする
 - 変えないもの: Functions の見張り（`functions/selftest/*`）の入力に在る PayPay の字（視聴者さんがそう書いてくるかもしれない入力として残す）・記録（`docs/island-misses.md`）・調べもの（`docs/island-game-research.md`）
 - #1479 は、JCB の確かめが残っているので開いたまま

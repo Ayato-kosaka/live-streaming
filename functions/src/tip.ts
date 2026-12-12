@@ -254,7 +254,7 @@ const PRODUCT_WHAT = "メッセージを、あやとの配信のアラートに�
  *
  * **どの支払い方法を出すかは、コードで絞らない。** Stripe のダッシュボードの設定が決める
  * （カード・Apple Pay・Google Pay。Link とコンビニ払いは出さない。PayPay は使わない。
- * 決定の記録 0025・0050・0076）。
+ * 決定の記録 0025・0050・0077）。
  * 本番とテストで設定の ID が違うので、ID は鍵と対の環境変数で受ける
  * （`STRIPE_TIP_PMC` ↔ `STRIPE_SECRET_KEY`、
  * `STRIPE_TIP_PMC_TEST` ↔ `STRIPE_SECRET_KEY_TEST`。

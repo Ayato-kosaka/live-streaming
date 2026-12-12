@@ -1,0 +1,134 @@
+{
+ "_meta": {
+  "何か": "カズベキのガイドブックの面（/travel/georgia/kazbegi）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
+  "行った": "行った箱（カード・話・一言）はまだ無い（行った担当が足す）。企画「カズベキ遠征」の物語は伝説の面が持つので、ここに書かない",
+  "どんな街": "問いは日本語の頁がカズベキを語る3つ（材料の about.why_src）。前の街の問いを写していない",
+  "題": "「カズベキ観光ガイド」が頭（docs/island-misses.md #332・#333）。ステパンツミンダは日本語の頁でも「ステパンツミンダ（カズベキ）」と併記される"
+ },
+ "title": "カズベキ観光ガイド【2026年】見どころマップ・やりたいこと・グルメ｜ジョージア",
+ "description": {
+  "text": "ジョージアの山の町カズベキ（ステパンツミンダ）の観光ガイド。見どころマップと、やりたいこと{todo}つ（ゲルゲティ三位一体教会まで歩く、ジュタの谷、グダウリ、ジョージア軍用道路）、ヒンカリとハチャプリ。",
+  "facts": []
+ },
+ "persona": [
+  "コーカサスを周る20〜30代の個人旅行者。トビリシから日帰りか1泊で、カズベキに何日いて何をするか決めかねている（いちばん大事な読み手）",
+  "ゲルゲティ三位一体教会とカズベク山の景色を見たい人",
+  "トビリシからマルシュルートカで行く行きかたを探している人"
+ ],
+ "terms": [
+  "カズベキ 観光",
+  "カズベキ 見どころ",
+  "カズベキ 地図",
+  "ステパンツミンダ 観光",
+  "カズベキ トビリシ 日帰り"
+ ],
+ "published": "2026-12-11",
+ "cover": {
+  "catch": 0
+ },
+ "cards": {},
+ "say": {},
+ "items": {},
+ "about": {
+  "name": {
+   "q": "なぜ名前が違う？",
+   "icon": "signpost"
+  },
+  "kazbek": {
+   "q": "カズベク山って？",
+   "icon": "mountain"
+  },
+  "church": {
+   "q": "なぜ山の上に教会？",
+   "icon": "church"
+  }
+ },
+ "areas": {
+  "town": {
+   "color": "#ffd98a",
+   "plan": [
+    2,
+    1,
+    2
+   ]
+  },
+  "gergeti": {
+   "color": "#d9ccf5",
+   "plan": [
+    1,
+    2,
+    2
+   ]
+  },
+  "dariali": {
+   "color": "#bfe3d0",
+   "plan": [
+    2,
+    2,
+    1
+   ]
+  }
+ },
+ "summary": {
+  "season": {
+   "icon": "sun",
+   "value": "6〜9月",
+   "lead": "平年の最高気温が16.4〜20.2℃",
+   "to": "#guide-season"
+  },
+  "safety": {
+   "icon": "border",
+   "value": "国境が近い",
+   "lead": "外務省はレベル2を出している",
+   "to": "#guide-safety"
+  },
+  "budget": {
+   "icon": "wallet",
+   "label": "乗り物の目安",
+   "value": "トビリシへ15ラリ",
+   "lead": "広場からマルシュルートカで",
+   "to": "#budget"
+  },
+  "transit": {
+   "icon": "bus",
+   "value": "マルシュルートカ",
+   "lead": "朝は1時間おき、最終は18時",
+   "to": "#guide-transit"
+  }
+ },
+ "guides": {
+  "airport": {
+   "icon": "bus",
+   "lead": "トビリシのディドゥベ駅からマルシュルートカで"
+  },
+  "transit": {
+   "icon": "taxi",
+   "lead": "町は歩ける。タクシーは乗る前に値段を決める"
+  },
+  "pay": {
+   "icon": "currency",
+   "lead": "通貨はラリ。小さな札を持つ"
+  },
+  "sim": {
+   "icon": "sim",
+   "lead": "電波はマグティ、連絡は WhatsApp"
+  },
+  "safety": {
+   "icon": "key",
+   "lead": "国境の近さと、野犬と、荒い運転に気をつける"
+  },
+  "phrases": {
+   "icon": "phrase"
+  }
+ },
+ "season": {
+  "lead": "歩きやすいのは6〜9月"
+ },
+ "pack": {
+  "passport": "passport",
+  "coat": "jacket",
+  "boots": "shoes",
+  "bottle": "bottle",
+  "insurance": "firstaid"
+ }
+}

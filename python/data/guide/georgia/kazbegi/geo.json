@@ -1,0 +1,209 @@
+{
+ "town": {
+  "q": "Stepantsminda, Georgia",
+  "lat": 42.65799,
+  "lon": 44.640808,
+  "name": "სტეფანწმინდა",
+  "osm": "https://www.openstreetmap.org/relation/15904860",
+  "type": "town",
+  "addr": "სტეფანწმინდა, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 4700, Georgia"
+ },
+ "gergeti": {
+  "q": "Gergeti Trinity Church",
+  "lat": 42.662386,
+  "lon": 44.62048,
+  "name": "გერგეთის სამების ეკლესია",
+  "osm": "https://www.openstreetmap.org/way/122024199",
+  "type": "place_of_worship",
+  "addr": "გერგეთის სამების ეკლესია, სტეფანწმინდა-სამება, გერგეტი, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 4700, Georgia"
+ },
+ "gveleti": {
+  "q": "Gveleti Waterfall",
+  "lat": 42.704829,
+  "lon": 44.61758,
+  "name": "გველეთის ჩანჩქერი",
+  "osm": "https://www.openstreetmap.org/node/10311278620",
+  "type": "guidepost",
+  "addr": "გველეთის ჩანჩქერი, მცხეთა — სტეფანწმინდა — ლარსი, გველეთი, ცდო, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 4700, Georgia"
+ },
+ "zakagori": {
+  "q": "Zakagori fortress",
+  "lat": 42.611505,
+  "lon": 44.374031,
+  "name": "ზაქაგორის ციხე",
+  "osm": "https://www.openstreetmap.org/way/716821999",
+  "type": "castle",
+  "addr": "ზაქაგორის ციხე, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 4700, Georgia"
+ },
+ "friendship": {
+  "q": "Russia-Georgia Friendship Monument Gudauri",
+  "lat": 42.492275,
+  "lon": 44.452905,
+  "name": "Georgia-Russia Friendship Monument",
+  "osm": "https://www.openstreetmap.org/relation/8379643",
+  "type": "monument",
+  "addr": "Georgia-Russia Friendship Monument, მცხეთა — სტეფანწმინდა — ლარსი, გუდაური, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 47"
+ },
+ "jvari": {
+  "q": "Jvari Pass Georgia",
+  "lat": 42.504463,
+  "lon": 44.453732,
+  "name": "ჯვრის უღელტეხილი",
+  "osm": "https://www.openstreetmap.org/node/308521444",
+  "type": "yes",
+  "addr": "ჯვრის უღელტეხილი, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 4700, Georgia"
+ },
+ "gudauri": {
+  "q": "Gudauri",
+  "lat": 42.476558,
+  "lon": 44.477029,
+  "name": "გუდაური",
+  "osm": "https://www.openstreetmap.org/way/537488614",
+  "type": "village",
+  "addr": "გუდაური, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, Georgia"
+ },
+ "maisi": {
+  "q": "Restaurant Maisi Stepantsminda",
+  "lat": 42.666072,
+  "lon": 44.628391,
+  "name": "Maisi",
+  "osm": "https://www.openstreetmap.org/way/1206948263",
+  "type": "restaurant",
+  "addr": "Maisi, ბეთლემის ქუჩა, გერგეტი, სტეფანწმინდა, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 4700, Georgia"
+ },
+ "goodfood": {
+  "q": "Kazbegi Good Food Stepantsminda",
+  "lat": 42.659084,
+  "lon": 44.641078,
+  "name": "ყაზბეგი გუდ ფუდ",
+  "osm": "https://www.openstreetmap.org/node/1207165689",
+  "type": "cafe",
+  "addr": "ყაზბეგი გუდ ფუდ, E117, მცხეთა — სტეფანწმინდა — ლარსი, გერგეტი, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 4700, Georgia"
+ },
+ "travertine": {
+  "q": "Jvari pass travertine",
+  "lat": 42.531887,
+  "lon": 44.471268,
+  "name": "ჯვრის უღელტეხილის ტრავერტინის ბუნების ძეგლი",
+  "osm": "https://www.openstreetmap.org/relation/21661506",
+  "type": "nature_reserve",
+  "addr": "ჯვრის უღელტეხილის ტრავერტინის ბუნების ძეგლი, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, Georgia"
+ },
+ "kazbek": {
+  "q": "მყინვარწვერი",
+  "lat": 42.696941,
+  "lon": 44.518111,
+  "name": "მყინვარწვერი - Казбек",
+  "osm": "https://www.openstreetmap.org/node/427975406",
+  "type": "peak",
+  "addr": "მყინვარწვერი - Казбек, Пригородный район, Osetia de Nord, Северо-Кавказский федеральный округ, Rusia"
+ },
+ "museum": {
+  "q": "ალექსანდრე ყაზბეგის სახლ-მუზეუმი",
+  "lat": 42.660662,
+  "lon": 44.643271,
+  "name": "სტეფანწმინდის ისტორიული მუზეუმი. ალექსანდრე ყაზბეგის სახლ-მუზეუმი",
+  "osm": "https://www.openstreetmap.org/way/293945171",
+  "type": "museum",
+  "addr": "სტეფანწმინდის ისტორიული მუზეუმი. ალექსანდრე ყაზბეგის სახლ-მუზეუმი, 2, ალექსანდრე ყაზბეგის ქუჩა, გერგეტი, სტეფანწმინდა, ყ"
+ },
+ "juta": {
+  "q": "ჯუთა",
+  "lat": 42.578289,
+  "lon": 44.742106,
+  "name": "ჯუთა",
+  "osm": "https://www.openstreetmap.org/way/1412220164",
+  "type": "river",
+  "addr": "ჯუთა, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 4700, Georgia"
+ },
+ "sno": {
+  "q": "სნოს ციხე",
+  "lat": 42.605547,
+  "lon": 44.638316,
+  "name": "სნოს ციხე",
+  "osm": "https://www.openstreetmap.org/way/963447458",
+  "type": "tower",
+  "addr": "სნოს ციხე, შ 147, სნო, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 4700, Georgia"
+ },
+ "truso": {
+  "q": "ტრუსოს ხეობა",
+  "lat": 42.619413,
+  "lon": 44.349948,
+  "name": "თრუსოს ხეობა",
+  "osm": "https://www.openstreetmap.org/way/1313553559",
+  "type": "valley",
+  "addr": "თრუსოს ხეობა, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, Georgia"
+ },
+ "pansheti": {
+  "q": "ფანშეტი",
+  "lat": 42.634241,
+  "lon": 44.618656,
+  "name": "ფანშეტი",
+  "osm": "https://www.openstreetmap.org/node/430591135",
+  "type": "village",
+  "addr": "ფანშეტი, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 4700, Georgia"
+ },
+ "square": {
+  "q": "სტეფანწმინდა მოედანი",
+  "lat": 42.658128,
+  "lon": 44.640722,
+  "name": "ალექსანდრე ყაზბეგის მოედანი",
+  "osm": "https://www.openstreetmap.org/node/12367474156",
+  "type": "square",
+  "addr": "ალექსანდრე ყაზბეგის მოედანი, გერგეტი, სტეფანწმინდა, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 4700, Georgia"
+ },
+ "dariali_gorge": {
+  "q": "დარიალის ხეობა",
+  "lat": 42.736217,
+  "lon": 44.636671,
+  "name": "დარიალის ხეობა",
+  "osm": "https://www.openstreetmap.org/node/2705926994",
+  "type": "gorge",
+  "addr": "დარიალის ხეობა, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 4700, Georgia"
+ },
+ "kazbegya": {
+  "q": "Kazbegya restaurant",
+  "lat": 42.658817,
+  "lon": 44.641061,
+  "name": "Kazbegya",
+  "osm": "https://www.openstreetmap.org/node/6590569187",
+  "type": "restaurant",
+  "addr": "Kazbegya, თერგდალეულთა ქუჩა, გერგეტი, სტეფანწმინდა, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 4700, Georgia"
+ },
+ "ananuri": {
+  "q": "Ananuri",
+  "lat": 42.177032,
+  "lon": 44.6906,
+  "name": "ანანური",
+  "osm": "https://www.openstreetmap.org/node/1128864982",
+  "type": "village",
+  "addr": "ანანური, დუშეთის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 1800, Georgia"
+ },
+ "supermarket": {
+  "q": "Stepantsminda supermarket",
+  "lat": 42.659842,
+  "lon": 44.642578,
+  "name": "სუპერმარკეტი სკა",
+  "osm": "https://www.openstreetmap.org/node/9931345817",
+  "type": "convenience",
+  "addr": "სუპერმარკეტი სკა, ალექსანდრე ყაზბეგის ქუჩა, გერგეტი, სტეფანწმინდა, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 4700, Georg"
+ },
+ "nikora": {
+  "q": "Nikora Stepantsminda",
+  "lat": 42.652569,
+  "lon": 44.640681,
+  "name": "ნიკორა",
+  "osm": "https://www.openstreetmap.org/node/10943918105",
+  "type": "convenience",
+  "addr": "ნიკორა, ალექსანდრე ყაზბეგის ქუჩა, გერგეტი, სტეფანწმინდა, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 4700, Georgia"
+ },
+ "market": {
+  "q": "Stepantsminda shop",
+  "lat": 42.659157,
+  "lon": 44.642054,
+  "name": "Market Mini Shop",
+  "osm": "https://www.openstreetmap.org/node/1207165762",
+  "type": "convenience",
+  "addr": "Market Mini Shop, შოთა რუსთაველის ქუჩა, გერგეტი, სტეფანწმინდა, ყაზბეგის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 4700, Georgia"
+ }
+}

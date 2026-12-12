@@ -248,6 +248,8 @@ writeFileSync(
   ),
 );
 copyFileSync(join(SITE, "lib", "builtAt.ts"), join(WORK, "builtAt.ts"));
+/* `walked.ts` が日を切る1か所（日本時間。何も読まない1枚。#376）。写さないと `./guideDay` が引けず、組み立てで 2 になる */
+copyFileSync(join(SITE, "lib", "guideDay.ts"), join(WORK, "guideDay.ts"));
 
 /* **道具そのもの。** 無いときと、あって落ちたときで言うことが変わる（下の catch） */
 const TSC = join(SITE, "node_modules", ".bin", "tsc");

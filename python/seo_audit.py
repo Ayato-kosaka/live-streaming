@@ -1175,6 +1175,9 @@ PRESETS = {
         # ケルン（記事だけの街。2026-12-05 に入口の面と記事3本の公開前の印を外した。ADR 0045）
         "jsonld:/travel/germany/cologne=BreadcrumbList+ItemList",
         "jsonld:/travel/germany/cologne/arrival=Article", "jsonld:/travel/germany/cologne/cathedral=Article", "jsonld:/travel/germany/cologne/airport=Article",
+        # ベルリン（記事だけの街。2026-12-10 に入口の面と記事3本の公開前の印を外した。ADR 0045）
+        "jsonld:/travel/germany/berlin=BreadcrumbList+ItemList",
+        "jsonld:/travel/germany/berlin/arrival=Article", "jsonld:/travel/germany/berlin/wall=Article", "jsonld:/travel/germany/berlin/sweets=Article",
         # リエージュ（記事だけの街。2026-12-10 に入口の面と記事3本の公開前の印を外した。ADR 0045）
         "jsonld:/travel/belgium/liege=BreadcrumbList+ItemList",
         "jsonld:/travel/belgium/liege/waffle=Article", "jsonld:/travel/belgium/liege/walk=Article", "jsonld:/travel/belgium/liege/outdoors=Article",

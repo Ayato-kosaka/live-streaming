@@ -354,13 +354,66 @@ const urlOf = (path) => {
   return u + (u.includes("?") ? "&" : "?") + "gamemock=1";
 };
 
+/**
+ * 面を開く。開き直すときは、いちど空のページを挟む（2026-12-11。run 48800473927）。
+ * 決めるボタンで扉に入った直後は、まだ同じ道（`/`）に居ることがある。そこへ同じ道で開き直すと、ブラウザは読み直しとして
+ * 履歴の状態（近景の段と入った扉の控え）を残し、島は「戻るで扉の前へ帰ってきた」（`backStack.ts` の `doorBack`）として
+ * 自分で近景へ降り始める。そのあいだ「島を歩く」は組み立て中（`aria-disabled`）で押せず、遅い CI の 1280×800 では
+ * 組み立てが 30 秒を超えて落ちていた。測りたいのは表紙からなので、履歴を持ち越さない
+ */
 async function open(p, path) {
+  if (p.url() !== "about:blank") await p.goto("about:blank").catch(() => {});
   await p.goto(urlOf(path), { waitUntil: "load", timeout: 60000 }).catch(() => {});
   await p.waitForSelector(".gi-frame", { timeout: 30000 });
 }
+/**
+ * 「島を歩く」が押せなかったときに、押せない理由を数で残す（2026-12-11。1280×800 だけが CI で時々 30 秒待って落ち、
+ * Playwright の呼び出しの記録が 120 字で切れて理由が読めなかった）。ページの中の仕事が止まっていても待ち続けないよう、
+ * 読むのは 5 秒まで。描くコマの間（2 秒ぶん）・ボタンの矩形と、その中心にいちばん上で出ている要素・枠の段を読む
+ */
+async function whyNoClick(p) {
+  const read = p.evaluate(async () => {
+    const gaps = [];
+    let last = performance.now();
+    const t0 = last;
+    await new Promise((ok) => {
+      const f = (t) => {
+        gaps.push(Math.round(t - last));
+        last = t;
+        if (t - t0 > 2000) ok();
+        else requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    });
+    const b = document.querySelector(".gi-walk");
+    const r = b?.getBoundingClientRect();
+    const top = r ? document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) : null;
+    const f = document.querySelector(".gi-frame");
+    const cs = b ? getComputedStyle(b) : null;
+    return {
+      frames: gaps.length,
+      gapMax: Math.max(0, ...gaps),
+      rect: r ? [r.x, r.y, r.width, r.height].map(Math.round).join(",") : null,
+      top: top ? `${top.tagName.toLowerCase()}.${String(top.className).split(" ")[0]}` : null,
+      vis: cs ? `${cs.visibility}/${cs.opacity}/${cs.pointerEvents}` : null,
+      view: f?.dataset.view ?? null,
+      live: f?.dataset.live ?? null,
+      scrollY: Math.round(scrollY),
+      busy: b?.className ?? null,
+    };
+  });
+  const cap = new Promise((ok) => setTimeout(() => ok({ stalled: "5 秒たってもページの中で答えが返らない（メインの仕事が止まっている）" }), 5000));
+  return Promise.race([read, cap]).catch((e) => ({ readErr: String(e).slice(0, 160) }));
+}
+
 async function enterNear(p) {
   await p.waitForSelector(".gi-walk", { state: "visible", timeout: 30000 });
-  await p.click(".gi-walk");
+  try {
+    await p.click(".gi-walk");
+  } catch (e) {
+    const log = String(e).split("\n").filter((l) => l.trim()).slice(0, 12).join(" / ");
+    throw new Error(`島を歩くが押せない: ${log} / ページの中: ${JSON.stringify(await whyNoClick(p))}`);
+  }
   await p.waitForFunction(
     () => {
       const f = document.querySelector(".gi-frame");
@@ -781,7 +834,8 @@ async function once(view, plant) {
   const ctx = await b.newContext({ viewport: { width: view.w, height: view.h }, deviceScaleFactor: 2 });
   await net(ctx);
   await offline(ctx);
-  const r = await run(ctx, view, plant).catch((e) => ({ skip: String(e).slice(0, 120) }));
+  /* 理由が読める長さで残す（押せないときの記録と、ページの中の数。`whyNoClick`） */
+  const r = await run(ctx, view, plant).catch((e) => ({ skip: String(e).slice(0, 1400) }));
   await ctx.close();
   return r;
 }
