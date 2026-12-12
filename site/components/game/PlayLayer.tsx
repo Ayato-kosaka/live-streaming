@@ -43,7 +43,7 @@ import { RESIDENTS } from "@/content/residents";
 import { greetOf, linesOf } from "@/content/chatter";
 import { GAME_ISLAND, PET, PETS, PLOTS, SKIP, STOVES, WALK_SPEED, WEAR_DEFAULT, findCrop, isPlaced, plotOrder, type ActResult, type HobbyId, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
 import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";
-import { liteLevel, markRunning } from "./guard";
+import { liteLevel, markRunning, watchLost } from "./guard";
 import { mockFlagOf } from "./local";
 import { holdBack, markDoor } from "./backStack";
 import { UI_ART, hasGameArt } from "./art";
@@ -627,6 +627,8 @@ export default function PlayLayer(props: PlayProps) {
        段は印を置く前に読む（置いた印を、前に落ちた印と読まない） */
     const lite = poster ? 0 : liteLevel();
     const unmark = poster ? null : markRunning();
+    /* 描く置き場（WebGL）を失って戻らなければ、段を上げて読み直す（島の絵が消えて札だけ残るのを止める。`guard.ts`） */
+    const unlost = poster ? null : watchLost(els.host, () => window.location.reload());
     createScene({
       def,
       host: els.host,
@@ -675,6 +677,7 @@ export default function PlayLayer(props: PlayProps) {
       bindZoom?.(null);
       made?.destroy();
       scene.current = null;
+      unlost?.();
       unmark?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 描き手は1回だけ作る
