@@ -1139,6 +1139,7 @@ PRESETS = {
         "jsonld:/travel/albania/tirana/walk=Article", "jsonld:/travel/albania/tirana/sufllaqe=Article",
         "jsonld:/travel/albania/tirana/airport=Article", "jsonld:/travel/albania/tirana/hostel=Article",
         "jsonld:/travel/albania/tirana/gjelltore=Article", "jsonld:/travel/albania/tirana/mosque=Article",
+        "jsonld:/travel/georgia/kazbegi=Article+ItemList+FAQPage",
         # エレバン（行った街。2026-11-23 に公開前の印を外した。ソフィアと同じ線と、記事7本）
         "jsonld:/travel/armenia/yerevan=Article+ItemList+FAQPage",
         "jsonld:/travel/armenia/yerevan/sevan=Article",

@@ -65,7 +65,12 @@ export const CITIES: CityRow[] = [
   /* 行く前の街（2026-12-12〜12-19 に滞在。#1618）。国の面はまだ無い（`travel.ts` の `CITY_ONLY`）。公開前の印は公開の枝で外した（運営が確かめてから出す） */
   { country: "croatia", slug: "split", name: "スプリト" },
   /* 行った街（2025-08・2026-08 に滞在）。小さな町（人口1,326人。ADR 0046）。公開前の印は公開の枝で外す（運営が確かめてから出す。#1536） */
-  { country: "georgia", slug: "kazbegi", name: "カズベキ", draft: true },
+  { country: "georgia", slug: "kazbegi", name: "カズベキ" },
+  /* 行った街（2025-08〜09 に滞在）。ガイドは書かず記事だけ（入口の面。#1536・ADR 0045）。公開前の印は公開の枝で外す（運営が確かめてから出す） */
+  { country: "georgia", slug: "kutaisi", name: "クタイシ", entry: true, draft: true },
+  { country: "georgia", slug: "borjomi", name: "ボルジョミ", entry: true, draft: true },
+  { country: "georgia", slug: "zugdidi", name: "ズグディディ", entry: true, draft: true },
+  { country: "georgia", slug: "mestia", name: "メスティア", entry: true, draft: true },
   /* 行った街（2025-04-24〜05-21 のうちカイロ・ルクソール）。ガイドは書かず記事だけ（入口の面。#1534・ADR 0045）。
      2026-12-05 に公開前の印を外した（運営が本番の390幅・記事を見て） */
   { country: "egypt", slug: "cairo", name: "カイロ", entry: true },
