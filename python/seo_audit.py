@@ -1165,7 +1165,7 @@ PRESETS = {
         "jsonld:/travel/georgia/kutaisi=BreadcrumbList+ItemList", "jsonld:/travel/georgia/borjomi=BreadcrumbList+ItemList", "jsonld:/travel/georgia/zugdidi=BreadcrumbList+ItemList", "jsonld:/travel/georgia/mestia=BreadcrumbList+ItemList",
         "jsonld:/travel/georgia/kutaisi/cheese-bread=Article", "jsonld:/travel/georgia/kutaisi/walk=Article",
         "jsonld:/travel/georgia/borjomi/arrival=Article", "jsonld:/travel/georgia/borjomi/falls-hike=Article", "jsonld:/travel/georgia/borjomi/quiet-town=Article",
-        "jsonld:/travel/georgia/zugdidi/walk=Article", "jsonld:/travel/georgia/zugdidi/eat-drink=Article", "jsonld:/travel/georgia/mestia/first-days=Article",
+        "jsonld:/travel/georgia/zugdidi/walk=Article", "jsonld:/travel/georgia/zugdidi/eat-drink=Article", "jsonld:/travel/georgia/mestia/first-days=Article", "jsonld:/travel/georgia/batumi/sunset=Article", "jsonld:/travel/georgia/batumi/night=Article",
         # ヨルダン（記事だけの街。2026-12-05 にアンマン・ペトラ・死海の入口の面3枚と記事8本の公開前の印を外した。ADR 0045）
         "jsonld:/travel/jordan/amman=BreadcrumbList+ItemList", "jsonld:/travel/jordan/petra=BreadcrumbList+ItemList", "jsonld:/travel/jordan/dead-sea=BreadcrumbList+ItemList",
         "jsonld:/travel/jordan/amman/arrival=Article", "jsonld:/travel/jordan/amman/citadel=Article", "jsonld:/travel/jordan/amman/walk=Article", "jsonld:/travel/jordan/amman/food=Article",
