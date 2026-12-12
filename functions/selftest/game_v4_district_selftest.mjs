@@ -24,7 +24,7 @@
  */
 
 import {execFileSync} from "node:child_process";
-import {mkdtempSync, writeFileSync} from "node:fs";
+import {mkdtempSync, readFileSync, writeFileSync} from "node:fs";
 import {register} from "node:module";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
@@ -73,6 +73,8 @@ const foodAt = load("game/v4/gather", {holder}).foodAt;
 const OPS = Object.keys(load("game/v4/parts", {holder}).REG4.ops);
 
 const D = DM.ISLAND4;
+/** 絵の目録（`site/public/game/art.json`）。島に置く物の絵が届いているかを見る */
+const ART = JSON.parse(readFileSync(join(SITE, "public/game/art.json"), "utf8"));
 const geo = LAY.makeGeo(D);
 const NET = geo.roadNet();
 const FEET = geo.buildings().map((b) => b.foot);
@@ -215,6 +217,10 @@ function envOf(patches) {
     ops: [...OPS],
     assume: {...ASSUME},
     def: "site/components/game/v4/district.ts:ISLAND4",
+    SHAKE_TREES4: [...DM.SHAKE_TREES4],
+    decor: clone(D.decor),
+    studio: D.seedShed?.art ?? null,
+    art: ART,
   };
   const east = (p) => p[0] >= DM.DISTRICTS4[2].x0;
   switch (patches.tag) {
@@ -239,6 +245,7 @@ function envOf(patches) {
       break;
     case "r-op": env.ops = env.ops.filter((o) => o !== "rest.stop"); break;
     case "sim-deck": env.assume.walkDeck = 10; break;
+    case "d-tree": env.SHAKE_TREES4 = [0, 1]; break;
     default: break;
   }
   return env;
@@ -463,6 +470,34 @@ add("SIM-1 試算の歩く秒の仮定（v4sim の ASSUME）を配置が守る: 
     for (const [what, s, max] of rows) need(s <= max, `${what} ${r1(s)} 秒（試算 ${max}）`);
   }));
 
+add("D-8 島の物（V-D05-9）: 飲食店街ごとに地区の店構えが3つ、休む場所ごとにベンチが2つ、乗り場に停留所、展望台の点のすぐ奥に展望台、揺する木は口の表で揺する番号の点だけ、掘る所は畑の外の掘る番号の点に置き、編集所は編集所の絵。どの物の絵も目録に届いている",
+  wrap((env) => {
+    const at = (zone) => env.decor.filter((p) => p.zone === zone);
+    for (const d of env.DISTRICTS4) {
+      const shops = at(`eats-${d.id}`);
+      need(shops.length === 3 && shops.every((p) => p.art === `eatery-${d.id}`), `${d.id} の店構え ${shops.map((p) => p.art)}`);
+      const benches = at(`rest-${d.id}`);
+      need(benches.length === 2 && benches.every((p) => p.art === "rest-bench"), `${d.id} の休む場所 ${benches.map((p) => p.art)}`);
+    }
+    need(at("ride-stop").map((p) => p.art).join() === "bus-stop", `乗り場 ${at("ride-stop").map((p) => p.art)}`);
+    const deck = at("deck");
+    need(deck.length === 1 && deck[0].art === "lookout-deck" && Math.hypot(deck[0].x - env.DECK4[0], deck[0].y - env.DECK4[1]) <= 20,
+      `展望台 ${JSON.stringify(deck)}`);
+    const shakeIdx = env.GATHER4.shake.map((_, i) => i).filter((i) => verbOf(i) === "shake");
+    need(same(shakeIdx, env.SHAKE_TREES4), `揺する木の番号 ${env.SHAKE_TREES4}（口の表 ${shakeIdx}）`);
+    const near = (list, p) => list.some((q) => Math.hypot(q.x - p[0], q.y - p[1]) <= 20);
+    env.GATHER4.shake.forEach((p, i) => {
+      const tree = near(at("gather-shake"), p);
+      const dig = near(at("gather-dig"), p);
+      if (env.SHAKE_TREES4.includes(i)) need(tree && !dig, `揺する ${i} (${p}) に木が無い`);
+      else need(!tree && (dig || inFarm(p)), `掘る ${i} (${p}) に掘る所が無い`);
+    });
+    need(env.studio === "shorts-studio", `編集所の絵 ${env.studio}`);
+    const keys = new Set([...env.decor.filter((p) => /^(eats-|rest-|ride-stop|deck|gather-)/.test(p.zone ?? "")).map((p) => p.art), env.studio]);
+    const missing = [...keys].filter((k) => !env.art[k]?.src);
+    need(missing.length === 0, `絵が届いていない ${missing}`);
+  }));
+
 /**
  * 点が同じか。
  * @param {number[]} a 点
@@ -479,9 +514,9 @@ const breaks = {
   "d-gap": {why: "新市街の範囲の西を 100 ずらした（隙間）", red: [checks[0].name]},
   "d-street": {why: "飲食店街の1つを口に無い通りに組んだ", red: [checks[1].name]},
   "d-pick": {why: "拾う所を1つ減らした", red: [checks[2].name]},
-  "d-deck": {why: "展望台を旧市街の飲食店街へ移した", red: [checks[3].name]},
+  "d-deck": {why: "展望台を旧市街の飲食店街へ移した（展望台の絵は元の点に残る）", red: [checks[3].name, checks[14].name]},
   "d-rest": {why: "バザールの休む場所を旧市街へ移した", red: [checks[4].name]},
-  "d-spread": {why: "旧市街の採集の場所を1か所に寄せた", red: [checks[5].name]},
+  "d-spread": {why: "旧市街の採集の場所を1か所に寄せた（揺する木と掘る所の物は元の点に残る）", red: [checks[5].name, checks[14].name]},
   "d-tool": {why: "宿の背を 200 にした定義を道具に渡した", red: [checks[6].name]},
   "s-id": {why: "placeOf が petshop を引けない", red: [checks[7].name]},
   "s-ride": {why: "乗り場の点を旧市街の東へ移した", red: [checks[8].name]},
@@ -490,6 +525,7 @@ const breaks = {
   "r-full": {why: "上限でも休み始める", red: [checks[11].name]},
   "r-op": {why: "口から rest.stop を外した", red: [checks[12].name]},
   "sim-deck": {why: "試算の展望台までの秒を 10 にした", red: [checks[13].name]},
+  "d-tree": {why: "揺する木を、口の表で掘る所の番号（1）に置いた", red: [checks[14].name]},
 };
 for (const [tag, b] of Object.entries(breaks)) b.patches = {tag};
 

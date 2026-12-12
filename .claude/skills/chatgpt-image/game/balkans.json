@@ -363,6 +363,56 @@
     ]
    ],
    "why": "物語の先生: 既存の出会った人4枚を参照に作りをそろえ、正面 → 横向きを同じ会話で（同じ人に見えるように）"
+  },
+  "26": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "key": "dish-ajillo"
+    }
+   ],
+   "thread": "chunk:5",
+   "why": "Ver.4 の珍品と地域の素材: 持ち物の札。5枚ごとに会話を分ける"
+  },
+  "27": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "key": "dish-ajillo"
+    }
+   ],
+   "thread": "all",
+   "why": "Ver.4 で足した料理2皿: 配信の写真が無い（サムネイルは顔だけ）ので、議事録の器と具を頼み文に書いた"
+  },
+  "28": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    }
+   ],
+   "thread": "chunk:4",
+   "why": "Ver.4 の島の物: 島の絵2枚。店構え3つは同じ会話で続けて描く"
+  },
+  "29": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "key": "seed-shed"
+    }
+   ],
+   "why": "ショート編集所: 島の絵2枚と、同じ建物に置く種の小屋。1品1つの会話"
   }
  },
  "items": {
@@ -1191,6 +1241,11 @@
    "fix": "In the previous version the ribbon stake stood at the BACK-left corner, behind the snow. This time the thin wooden stake with the big red ribbon bow must stand at the FRONT-left inside corner of the bed, nearest to the viewer, just behind the front plank and to the right of the front-left corner post, so it is fully visible in front of the snow. Everything else exactly as described.",
    "why": "0066 表3 は「手前の角に赤いリボンの杭」。v1 は奥の左の角に立った（2026-12-09 運営が目で見た）",
    "trim_haze": true
+  },
+  "bus-stop": {
+   "v": 3,
+   "fix": "Make the shelter's back wall a solid pale cream (#F3E6CC) painted wooden panel instead of glass, so nothing is see-through anywhere. No floor slab, step or paving under the shelter: the iron posts and the bench legs stand directly on the ground. SHADOW: the light comes from the upper left, so the soft, blurred contact shadow falls toward the lower RIGHT of the shelter and the sign post, exactly like the attached reference buildings; no shadow centred under the bench, no hard edge. Keep everything else (green iron frame, curved roof with snow, garland and red bow, bench, round bus sign without any letters) the same.",
+   "why": "A7: 背の壁のガラスが半透明（影でない半端な alpha が物の 13%）。床の石の板も目録の NEGATIVE（台を置かない）に掛かる／v2（2026-12-12）は壁と床が直ったが、影が真下にあり右下に落ちていない（A8）"
   },
   "npc-takashi": {
    "v": 2,

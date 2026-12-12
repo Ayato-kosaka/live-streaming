@@ -40,16 +40,16 @@ const art = (no: number, closed: boolean) => `/game/stove/stove-${((no - 1) % 8)
 export function paintStove(root: HTMLElement | null, no: number, p: number, g: number): void {
   const el = root?.querySelector<HTMLElement>(`[data-stove="${no}"]`);
   if (!el) return;
-  const bar = el.querySelector<HTMLElement>(".st4-bar i");
+  const bar = el.querySelector<HTMLElement>(".sv4-bar i");
   if (bar) bar.style.transform = `scaleX(${Math.max(0, Math.min(1, p)).toFixed(4)})`;
-  const ring = el.querySelector<SVGCircleElement>(".st4-ring");
+  const ring = el.querySelector<SVGCircleElement>(".sv4-ring");
   if (ring) ring.style.strokeDashoffset = String(g < 0 ? 100 : (1 - Math.max(0, Math.min(1, g))) * 100);
 }
 
 function Dots({ marks, live }: { marks: (StoveGrade | null)[]; live: boolean }) {
   const now = marks.findIndex((m) => m === null);
   return (
-    <ol className="st4-dots" aria-label="合図">
+    <ol className="sv4-dots" aria-label="合図">
       {marks.map((m, i) => (
         <li key={i} className={m ? `is-${m}` : live && i === now ? "is-now" : undefined}>
           <span className="gv4-sr">{m ? POP[m] : "まだ"}</span>
@@ -63,7 +63,7 @@ function Pic({ dish, size, dim }: { dish: StoveDish; size: number; dim?: boolean
   return dish.art ? (
     <img className={dim ? "is-dim" : undefined} src={dish.art} alt="" width={size} height={size} draggable={false} />
   ) : (
-    <span className="st4-noart" style={{ width: size, height: size }} aria-hidden="true" />
+    <span className="sv4-noart" style={{ width: size, height: size }} aria-hidden="true" />
   );
 }
 
@@ -87,13 +87,13 @@ export default function Stoves({
   onCollect: (no: number) => void;
 }) {
   return (
-    <ul className="st4-row" ref={rootRef} aria-label="コンロ">
+    <ul className="sv4-row" ref={rootRef} aria-label="コンロ">
       {faces.map((f) => {
         if (f.kind === "locked") {
           return (
-            <li key={f.no} className="st4 is-locked" data-stove={f.no} aria-label="まだ使えないコンロ">
-              <div className="st4-pot">
-                <img className="st4-art" src={art(f.no, true)} alt="" draggable={false} />
+            <li key={f.no} className="sv4 is-locked" data-stove={f.no} aria-label="まだ使えないコンロ">
+              <div className="sv4-pot">
+                <img className="sv4-art" src={art(f.no, true)} alt="" draggable={false} />
               </div>
             </li>
           );
@@ -101,18 +101,18 @@ export default function Stoves({
         if (f.kind === "empty") {
           const last = f.last;
           return (
-            <li key={f.no} className="st4 is-empty" data-stove={f.no}>
-              <div className="st4-pot">
-                <img className="st4-art" src={art(f.no, false)} alt="" draggable={false} />
+            <li key={f.no} className="sv4 is-empty" data-stove={f.no}>
+              <div className="sv4-pot">
+                <img className="sv4-art" src={art(f.no, false)} alt="" draggable={false} />
                 {last ? (
-                  <div className={`st4-out${last.star === null ? " is-fail" : ""}`} role="status">
+                  <div className={`sv4-out${last.star === null ? " is-fail" : ""}`} role="status">
                     <Pic dish={last.dish} size={56} dim={last.star === null} />
                     {last.star === null ? <b>こげてしまった…</b> : <Stars n={last.star} size={14} />}
                   </div>
                 ) : null}
               </div>
-              {last?.memo ? <p className="st4-memo">{last.memo}</p> : null}
-              <button type="button" className="st4-btn is-gold" disabled={busy || !canStart} onClick={() => onStart(f.no)}>
+              {last?.memo ? <p className="sv4-memo">{last.memo}</p> : null}
+              <button type="button" className="sv4-btn is-gold" disabled={busy || !canStart} onClick={() => onStart(f.no)}>
                 <V4Icon name="pot" size={20} />
                 火にかける
               </button>
@@ -126,40 +126,40 @@ export default function Stoves({
           onTap(f.no);
         };
         return (
-          <li key={f.no} className={`st4 is-${f.kind}${live ? " is-live" : ""}`} data-stove={f.no}>
-            <div className="st4-pot" onPointerDown={live ? tap : undefined}>
-              <img className="st4-art" src={art(f.no, false)} alt="" draggable={false} />
-              <span className="st4-dish">
+          <li key={f.no} className={`sv4 is-${f.kind}${live ? " is-live" : ""}`} data-stove={f.no}>
+            <div className="sv4-pot" onPointerDown={live ? tap : undefined}>
+              <img className="sv4-art" src={art(f.no, false)} alt="" draggable={false} />
+              <span className="sv4-dish">
                 <Pic dish={f.dish} size={f.kind === "cook" ? 40 : 64} dim={f.kind === "burnt"} />
               </span>
               {f.kind === "cook" ? (
-                <span className="st4-sig" aria-hidden>
-                  <svg className="st4-sigring" viewBox="0 0 40 40">
-                    <circle cx="20" cy="20" r="17" className="st4-ring-bg" />
-                    <circle cx="20" cy="20" r="17" pathLength={100} className="st4-ring" />
+                <span className="sv4-sig" aria-hidden>
+                  <svg className="sv4-sigring" viewBox="0 0 40 40">
+                    <circle cx="20" cy="20" r="17" className="sv4-ring-bg" />
+                    <circle cx="20" cy="20" r="17" pathLength={100} className="sv4-ring" />
                   </svg>
                   <V4Icon name="spatula" size={26} />
                 </span>
               ) : null}
               {f.kind === "cook" && f.pop ? (
-                <span key={f.pop.n} className={`st4-pop is-${f.pop.g}`} role="status">
+                <span key={f.pop.n} className={`sv4-pop is-${f.pop.g}`} role="status">
                   {POP[f.pop.g]}
                 </span>
               ) : null}
-              {f.kind === "burnt" ? <b className="st4-burnt">こげてしまった…</b> : null}
+              {f.kind === "burnt" ? <b className="sv4-burnt">こげてしまった…</b> : null}
             </div>
-            <span className="st4-bar" aria-hidden>
+            <span className="sv4-bar" aria-hidden>
               <i />
             </span>
             <Dots marks={f.marks} live={live} />
-            {f.kind === "burnt" && f.memo ? <p className="st4-memo">{f.memo}</p> : null}
+            {f.kind === "burnt" && f.memo ? <p className="sv4-memo">{f.memo}</p> : null}
             {f.kind === "cook" ? (
-              <button type="button" className="st4-btn is-hot" disabled={!live} onPointerDown={tap}>
+              <button type="button" className="sv4-btn is-hot" disabled={!live} onPointerDown={tap}>
                 <V4Icon name="flame" size={20} />
                 火加減
               </button>
             ) : (
-              <button type="button" className={`st4-btn${f.kind === "ready" ? " is-gold" : ""}`} disabled={busy} onClick={() => onCollect(f.no)}>
+              <button type="button" className={`sv4-btn${f.kind === "ready" ? " is-gold" : ""}`} disabled={busy} onClick={() => onCollect(f.no)}>
                 {f.kind === "ready" ? "受け取る" : "片づける"}
               </button>
             )}

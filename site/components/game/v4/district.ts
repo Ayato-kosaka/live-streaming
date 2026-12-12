@@ -18,7 +18,7 @@
  */
 
 import type { AreaDef, IslandDef, XY } from "../islands/types";
-import { EAT_AREAS, INN, REST_AREAS, RIDE_AREA, SHOP_SLOTS, makeIsland4 } from "./island4";
+import { DECK_AT, EAT_AREAS, INN, REST_AREAS, RIDE_AREA, SHOP_SLOTS, makeIsland4 } from "./island4";
 import { BALKANS } from "../islands/balkans";
 
 /* ---------------------------------------------------------------- 地区（V-D05-1） */
@@ -123,8 +123,8 @@ export const GATHER4: { pick: readonly XY[]; shake: readonly XY[] } = {
 
 /* ---------------------------------------------------------------- 展望台（V-D05-4・V-C06-2） */
 
-/** 展望台（広場の北のまん中に1か所。北の山すその名所の予定地が見える） */
-export const DECK4: XY = [BALKANS.square.x, BALKANS.square.y - BALKANS.square.ry + 55];
+/** 展望台（広場の北のまん中に1か所。北の山すその名所の予定地が見える）。点は島の定義が持つ（展望台の絵を置くため） */
+export const DECK4: XY = DECK_AT;
 
 /* ---------------------------------------------------------------- コンロ（K-70・V-C03-8） */
 
@@ -225,8 +225,18 @@ const EATS_STORY = EATS4.find((e) => e.district === "bazaar")!;
 /** 宿の近くの採集の場所（宿の北東の揺する木。揺する・掘るの 0） */
 const GATHER_NEAR: XY = GATHER4.shake[0];
 
-/** Ver.4 の島の定義（採集の場所に掛かる木も抜いたもの） */
-export const ISLAND4: IslandDef = makeIsland4([...GATHER4.pick, ...GATHER4.shake]);
+/**
+ * 揺する・掘るの点のうち、揺する木の番号（オリーブ）。口の採集の表（`functions/src/game/v4/gather.ts` の
+ * `GATHER_FOODS.shake`。5種の先頭がオリーブで、番号を5で割った余りで食材が決まる `foodAt`）と同じ。
+ * 地区の配置の自己テストが、口の表と食い違わないかを見る
+ */
+export const SHAKE_TREES4: readonly number[] = [0, 5];
+
+/** Ver.4 の島の定義（採集の場所に掛かる木も抜き、揺する木と掘る所の物を置いたもの） */
+export const ISLAND4: IslandDef = makeIsland4([...GATHER4.pick, ...GATHER4.shake], {
+  trees: GATHER4.shake.filter((_, i) => SHAKE_TREES4.includes(i)),
+  digs: GATHER4.shake.filter((_, i) => !SHAKE_TREES4.includes(i)),
+});
 
 const placeList: Omit<Place4, "district">[] = [
   {

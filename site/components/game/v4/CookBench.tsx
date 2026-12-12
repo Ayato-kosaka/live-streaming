@@ -20,7 +20,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { recipeBySlug } from "@/content/recipes";
-import { dishSrc } from "@/lib/held";
+import { dishPic4 } from "./pics";
 import type { Api4, Body4, Res4, View4 } from "./api4";
 import { foodName } from "./GatherBench";
 import Stoves, { paintStove, type StoveFace, type StoveServed } from "./Stoves";
@@ -112,13 +112,12 @@ const WHY: Record<string, string> = {
 };
 
 const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
-const dishOf = (id: string) => ({ id, name: dishName(id), art: dishSrc(id) ?? null });
+const dishOf = (id: string) => ({ id, name: dishName(id), art: dishPic4(id) });
 /**
- * 料理の絵。旅歩きの中身が足した皿（卵サンドなど）はまだ絵が無いので、同じ大きさの空きにする
- * （確かめ台では絵なしで出してよい。描く一覧は #1765 の残りの PR）。
+ * 料理の絵（旅歩きの中身が足した皿も、目録の絵で出す）。絵の無い料理は、同じ大きさの空きにする。
  */
 function DishPic({ id, size, lazy }: { id: string; size: number; lazy?: boolean }) {
-  const src = dishSrc(id);
+  const src = dishPic4(id);
   return src
     ? <img src={src} alt="" width={size} height={size} loading={lazy ? "lazy" : undefined} />
     : <span className="ck4-noart" style={{ width: size, height: size }} aria-hidden="true" />;

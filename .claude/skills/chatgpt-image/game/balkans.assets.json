@@ -527,6 +527,58 @@
    ],
    "refs": "REF 出会った人の4枚（フレッド・ネクストレベルニキの正面と横向き）",
    "how": "1人ずつ正面 → 横向きを同じ会話で"
+  },
+  {
+   "step": 26,
+   "title": "島のくらし Ver.4 の珍品と地域の素材（2026-12-12）",
+   "keys": [
+    "rare-papanasi",
+    "rare-carousel",
+    "rare-commemorative-mic",
+    "albanian-cheese",
+    "white-beans",
+    "bulgarian-yogurt",
+    "romanian-honey",
+    "sarmale-cabbage",
+    "danube-fish"
+   ],
+   "refs": "REF1 作った料理の家・REF2 アヒージョ（持ち物の札の画風）",
+   "how": "5枚ごとに会話を分ける"
+  },
+  {
+   "step": 27,
+   "title": "島のくらし Ver.4 で足した料理2皿（2026-12-12）",
+   "keys": [
+    "dish-okonomiyaki",
+    "dish-acqua-pazza"
+   ],
+   "refs": "REF1 作った料理の家・REF2 アヒージョ",
+   "how": "1つの会話で続けて描く"
+  },
+  {
+   "step": 28,
+   "title": "島のくらし Ver.4 の島の物（飲食店の店構え・展望台・休む場所・乗り場・揺する木・掘る所。2026-12-12）",
+   "keys": [
+    "eatery-bazaar",
+    "eatery-newtown",
+    "eatery-oldtown",
+    "lookout-deck",
+    "rest-bench",
+    "bus-stop",
+    "gather-shake-tree",
+    "gather-dig-spot"
+   ],
+   "refs": "REF1 歩いた国・REF2 作った料理",
+   "how": "4枚ごとに会話を分ける（店構え3つは同じ会話）"
+  },
+  {
+   "step": 29,
+   "title": "島のくらし Ver.4 のショート編集所（2026-12-12）",
+   "keys": [
+    "shorts-studio"
+   ],
+   "refs": "REF1 歩いた国・REF2 作った料理・REF3 種の小屋",
+   "how": "1品1つの会話。焼いたあと AI の 4倍拡大で 1単位 10px にする（G-130）"
   }
  ],
  "assets": [
@@ -9828,6 +9880,959 @@
    "estWebpBytes": 600000,
    "note": "2026-12-09 に足した（第2版の新しい施設。G-130 の 17.1 で絵が無かった3つ）",
    "drawStep": 24
+  },
+  {
+   "key": "rare-papanasi",
+   "manifestKeys": [
+    "rare-papanasi"
+   ],
+   "ja": "珍品: パパナシ（ブカレスト。揚げドーナツ2段にサワークリームとジャム）",
+   "group": "rare",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    360,
+    360
+   ],
+   "bakePx": "360×360",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/item/rare-papanasi.webp",
+   "usedBy": "島のくらし Ver.4（旅歩きの中身）",
+   "layoutCount": 0,
+   "subject": "VIEW: an item for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the object itself, filling about 85% of the image in its longest direction; no shadow under it, no table, no hand, no box, no snow, no sparkles or glow rings.\n\nSUBJECT: A rare treasure item: Romanian papanasi on a small round white plate: a big golden fried ring doughnut with a small round golden doughnut ball sitting on top of it, covered with a thick spoonful of white sour cream and glossy dark-red sour-cherry jam running down the sides, a light dusting of powdered sugar.",
+   "specificChecks": "字・ロゴが無い／ドーナツ2段とサワークリームとジャム",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
+   "drawStep": 26,
+   "bakeAs": "item",
+   "bakeWidth": 360
+  },
+  {
+   "key": "rare-carousel",
+   "manifestKeys": [
+    "rare-carousel"
+   ],
+   "ja": "珍品: 回転木馬（ティミショアラ。クリスマスマーケットの回転木馬を手に持てる置物に）",
+   "group": "rare",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    360,
+    360
+   ],
+   "bakePx": "360×360",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/item/rare-carousel.webp",
+   "usedBy": "島のくらし Ver.4（旅歩きの中身）",
+   "layoutCount": 0,
+   "subject": "VIEW: an item for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the object itself, filling about 85% of the image in its longest direction; no shadow under it, no table, no hand, no box, no snow, no sparkles or glow rings.\n\nSUBJECT: A rare treasure item: a small hand-sized music-box carousel ornament: a round red-and-white striped canopy roof with a small golden ball on top and tiny warm bulbs along the canopy edge, twisted golden poles, three little white toy carousel horses with red saddles (toy figures, not real animals), on a round polished wooden base with a gold rim.",
+   "specificChecks": "字・ロゴが無い／ひと目で回転木馬と分かる",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 22000,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）。容量の見込みは、柱と馬と飾りの細かさから 22KB（描けた絵は 31KB）",
+   "drawStep": 26,
+   "bakeAs": "item",
+   "bakeWidth": 360
+  },
+  {
+   "key": "rare-commemorative-mic",
+   "manifestKeys": [
+    "rare-commemorative-mic"
+   ],
+   "ja": "珍品: 2000人記念のマイク（ベオグラード。配信用の小さなワイヤレスマイクに記念のリボン）",
+   "group": "rare",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    360,
+    360
+   ],
+   "bakePx": "360×360",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/item/rare-commemorative-mic.webp",
+   "usedBy": "島のくらし Ver.4（旅歩きの中身）",
+   "layoutCount": 0,
+   "subject": "VIEW: an item for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the object itself, filling about 85% of the image in its longest direction; no shadow under it, no table, no hand, no box, no snow, no sparkles or glow rings.\n\nSUBJECT: A rare treasure item: a small black wireless clip-on microphone set for live streaming: a compact rounded black transmitter box with a tiny round foam-covered microphone head clipped on top, tied with a big festive red and gold rosette ribbon, a small round gold medal with only a star shape hanging from the ribbon (no numbers, no letters).",
+   "specificChecks": "字・数字・ロゴが無い／配信のマイクと記念のリボン",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
+   "drawStep": 26,
+   "bakeAs": "item",
+   "bakeWidth": 360
+  },
+  {
+   "key": "albanian-cheese",
+   "manifestKeys": [
+    "albanian-cheese"
+   ],
+   "ja": "地域の素材: アルバニアのチーズ（ティラナ。白いクリームチーズの塊）",
+   "group": "material",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/material/albanian-cheese.webp",
+   "usedBy": "島のくらし Ver.4（旅歩きの中身）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food ingredient for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the ingredient (and its container if named), filling about 85% of the image; no shadow, no table, no cloth, no hand, no text tag, no snow.\n\nSUBJECT: a soft block of fresh white cream cheese resting on its opened silver foil wrapper, one corner cut away to show the smooth creamy inside, a small butter knife with a dab of cheese lying beside it.",
+   "specificChecks": "字が無い／ひと目でチーズと分かる",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
+   "drawStep": 26,
+   "bakeAs": "item",
+   "bakeWidth": 320
+  },
+  {
+   "key": "white-beans",
+   "manifestKeys": [
+    "white-beans"
+   ],
+   "ja": "地域の素材: 白インゲン豆（スコピエ。乾いた白インゲン豆の小袋）",
+   "group": "material",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/material/white-beans.webp",
+   "usedBy": "島のくらし Ver.4（旅歩きの中身）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food ingredient for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the ingredient (and its container if named), filling about 85% of the image; no shadow, no table, no cloth, no hand, no text tag, no snow.\n\nSUBJECT: a small open burlap sack with its top rolled down, full of dry plump white kidney beans, a few white beans spilled in front of it.",
+   "specificChecks": "字が無い／乾いた白い豆（畑の豆のさやと見分ける）",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
+   "drawStep": 26,
+   "bakeAs": "item",
+   "bakeWidth": 320
+  },
+  {
+   "key": "bulgarian-yogurt",
+   "manifestKeys": [
+    "bulgarian-yogurt"
+   ],
+   "ja": "地域の素材: ブルガリアのヨーグルト（ソフィア。素焼きの壺のヨーグルト）",
+   "group": "material",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/material/bulgarian-yogurt.webp",
+   "usedBy": "島のくらし Ver.4（旅歩きの中身）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food ingredient for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the ingredient (and its container if named), filling about 85% of the image; no shadow, no table, no cloth, no hand, no text tag, no snow.\n\nSUBJECT: a round unglazed terracotta clay pot filled with thick white plain yogurt, a smooth swirl on top, a wooden spoon resting in it and a dollop of yogurt on the rim; a small white cloth tied around the neck of the pot.",
+   "specificChecks": "字が無い／素焼きの壺の白いヨーグルト",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
+   "drawStep": 26,
+   "bakeAs": "item",
+   "bakeWidth": 320
+  },
+  {
+   "key": "romanian-honey",
+   "manifestKeys": [
+    "romanian-honey"
+   ],
+   "ja": "地域の素材: ルーマニアのはちみつ（ブカレスト。はちみつの瓶）",
+   "group": "material",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/material/romanian-honey.webp",
+   "usedBy": "島のくらし Ver.4（旅歩きの中身）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food ingredient for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the ingredient (and its container if named), filling about 85% of the image; no shadow, no table, no cloth, no hand, no text tag, no snow.\n\nSUBJECT: a round glass jar of golden amber honey with a red-and-white checked cloth cap tied with string, a plain round label showing only a small honeycomb picture (no letters), a wooden honey dipper dripping honey leaning against the jar.",
+   "specificChecks": "字が無い／いまの「あまいもの」の札（はちみつの壺）と見分ける",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
+   "drawStep": 26,
+   "bakeAs": "item",
+   "bakeWidth": 320
+  },
+  {
+   "key": "sarmale-cabbage",
+   "manifestKeys": [
+    "sarmale-cabbage"
+   ],
+   "ja": "地域の素材: サルマーレのキャベツ（ティミショアラ。キャベツとロールキャベツの葉）",
+   "group": "material",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/material/sarmale-cabbage.webp",
+   "usedBy": "島のくらし Ver.4（旅歩きの中身）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food ingredient for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the ingredient (and its container if named), filling about 85% of the image; no shadow, no table, no cloth, no hand, no text tag, no snow.\n\nSUBJECT: a whole round pale-green cabbage head with big loose outer leaves, and in front of it one large pale cabbage leaf neatly rolled into a little parcel like a Romanian sarmale cabbage roll.",
+   "specificChecks": "字が無い／畑のキャベツの札と見分ける（巻いた葉）",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
+   "drawStep": 26,
+   "bakeAs": "item",
+   "bakeWidth": 320
+  },
+  {
+   "key": "danube-fish",
+   "manifestKeys": [
+    "danube-fish"
+   ],
+   "ja": "地域の素材: ドナウの川魚（ベオグラード。銀色の川魚1尾）",
+   "group": "material",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/material/danube-fish.webp",
+   "usedBy": "島のくらし Ver.4（旅歩きの中身）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food ingredient for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the ingredient (and its container if named), filling about 85% of the image; no shadow, no table, no cloth, no hand, no text tag, no snow.\n\nSUBJECT: one whole fresh river fish lying on its side and curved a little, like a carp with big shiny silver-bronze scales, a rounded tail fin and a cheerful round eye, resting on two big green leaves.",
+   "specificChecks": "字が無い／ひと目で魚と分かる",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
+   "drawStep": 26,
+   "bakeAs": "item",
+   "bakeWidth": 320
+  },
+  {
+   "key": "dish-okonomiyaki",
+   "manifestKeys": [
+    "okonomiyaki"
+   ],
+   "ja": "料理の絵: ジョージア風お好み焼き（2026-06-12 の配信で作った。ソースは自作）",
+   "group": "dish",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 80,
+    "h": 64,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs dish）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    512,
+    512
+   ],
+   "bakePx": "512×512",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "food",
+   "file": "/game/dish/okonomiyaki.webp",
+   "usedBy": "島のくらし Ver.4（旅歩きの中身）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food item for the game's cookbook, seen from the front and above at about 50 degrees, the vessel's round rim drawn as a wide ellipse, the whole dish centred and nothing cropped. SCENE: PNG with a fully transparent background; only the dish and its vessel, filling about 90% of the image width; no shadow under it, no table, no cloth, no cutlery unless named, no snow, no steam clouds hiding the food. SUBJECT: a homemade okonomiyaki on a flat round white plate: one thick round savoury cabbage pancake, golden-brown, with shreds of green cabbage showing at the edges, its top brushed with a glossy dark reddish-brown homemade fruit sauce and thin white mayonnaise lines drizzled in a zigzag, a little melted white cheese peeking out at one edge; no bonito flakes, no seaweed, no meat.",
+   "specificChecks": "手・人・字が無い／影が無い／白い平皿のお好み焼き",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 40000,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
+   "drawStep": 27,
+   "bakeAs": "dish",
+   "bakeWidth": 512
+  },
+  {
+   "key": "dish-acqua-pazza",
+   "manifestKeys": [
+    "acqua-pazza"
+   ],
+   "ja": "料理の絵: アクアパッツァ（2026-08-07 カズベキの配信で作った。黒いフライパン）",
+   "group": "dish",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 80,
+    "h": 64,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs dish）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    512,
+    512
+   ],
+   "bakePx": "512×512",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "food",
+   "file": "/game/dish/acqua-pazza.webp",
+   "usedBy": "島のくらし Ver.4（旅歩きの中身）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food item for the game's cookbook, seen from the front and above at about 50 degrees, the vessel's round rim drawn as a wide ellipse, the whole dish centred and nothing cropped. SCENE: PNG with a fully transparent background; only the dish and its vessel, filling about 90% of the image width; no shadow under it, no table, no cloth, no cutlery unless named, no snow, no steam clouds hiding the food. SUBJECT: acqua pazza cooked and served in a black round frying pan with a long black handle: one big white fish fillet with golden skin in the middle, simmered in a light golden olive-oil broth with halved red tomatoes, strips of red and green pepper and sliced button mushrooms around it, a little chopped green parsley on top.",
+   "specificChecks": "手・人・字が無い／影が無い／黒いフライパンの白身魚とトマト",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 40000,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
+   "drawStep": 27,
+   "bakeAs": "dish",
+   "bakeWidth": 512
+  },
+  {
+   "key": "eatery-bazaar",
+   "manifestKeys": [
+    "eatery-bazaar"
+   ],
+   "ja": "飲食店の店構え: バザール（スコピエの旧バザールの小さな食堂。焼き台と平たいパン）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 80,
+    "h": 96,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    640,
+    768
+   ],
+   "bakePx": "720×828",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/eatery-bazaar.webp",
+   "usedBy": "島のくらし Ver.4 の島（island4.ts）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small eatery front from the Old Bazaar of Skopje, about 1.6 characters tall and a little narrower than tall: a low whitewashed stone-and-timber shop with a wide overhanging roof of rounded terracotta (#C8663E) tiles on carved dark wooden brackets, a rounded snow cap along the ridge and the eaves but most tiles still showing, warm bulbs under the eaves. COLOURS: terracotta roof, white walls, dark brown timber. The whole front is one wide open wooden shopfront with folding wooden shutters propped up above it; inside, glowing warm amber, a charcoal grill counter with short grilled meat skewers and a stack of round flat breads, two shiny copper pots hanging. SIGNATURE: a round wooden hanging sign at the upper left showing only a picture of a skewer and a round flat bread (no letters). Two small low wooden stools in front.",
+   "specificChecks": "引きで「焼き台の食堂」と分かる／ほかの2つの店と色と形で見分ける／字が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 111073,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）。容量の見込みは、描けた市場の屋台3つ（物 400×560px・平均 50.6KB）の面積比",
+   "drawStep": 28
+  },
+  {
+   "key": "eatery-newtown",
+   "manifestKeys": [
+    "eatery-newtown"
+   ],
+   "ja": "飲食店の店構え: 新市街（ティラナの色を塗った外壁のカフェ。チーズケーキの棚）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 80,
+    "h": 96,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    640,
+    768
+   ],
+   "bakePx": "720×828",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/eatery-newtown.webp",
+   "usedBy": "島のくらし Ver.4 の島（island4.ts）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small cafe front from the new town of Tirana, about 1.6 characters tall and a little narrower than tall: a simple box-shaped one-storey building with a low flat roof edged with a rounded snow cap, its front wall painted in bold cheerful colour blocks and wide stripes of turquoise (#3FB8AF), sunflower yellow (#F2C14E) and coral pink (#F08A7E). COLOURS: turquoise, yellow and coral, so it reads differently from a tiled-roof house. A rounded turquoise-and-white striped awning over a big glass shopfront glowing warm amber, with a glass counter of round white cheesecakes and golden pastries inside. SIGNATURE: a round hanging sign at the upper left showing only a picture of a coffee cup and a slice of cake (no letters). A small round bistro table with two chairs in front.",
+   "specificChecks": "引きで「色を塗ったカフェ」と分かる／ほかの2つの店と色と形で見分ける／字が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 111073,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）。容量の見込みは、描けた市場の屋台3つ（物 400×560px・平均 50.6KB）の面積比",
+   "drawStep": 28
+  },
+  {
+   "key": "eatery-oldtown",
+   "manifestKeys": [
+    "eatery-oldtown"
+   ],
+   "ja": "飲食店の店構え: 旧市街（ソフィアとブカレストの旧市街の石造りの食堂。土鍋の吊り看板）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 80,
+    "h": 84,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅。描けた絵が幅広（ほぼ正方形）だったので、背 84 で焼いて店の置き場の間（93 単位）に収める"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    640,
+    672
+   ],
+   "bakePx": "720×732",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/eatery-oldtown.webp",
+   "usedBy": "島のくらし Ver.4 の島（island4.ts）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small old-town restaurant front from Sofia and Bucharest, about 1.6 characters tall and a little narrower than tall: a cream stone (#EADBC0) Belle Epoque shopfront with one big round-arched window and an arched wooden door, both framed in dark bottle green (#2F6B4F), a short pitched roof of dark slate-grey rounded tiles with a rounded snow cap on the ridge but most tiles showing, a fir garland with red bows over the arch. COLOURS: cream stone, bottle green and red. Behind the arched window, glowing warm amber, red-and-white checked curtains and a table with a steaming clay pot. SIGNATURE: a wrought-iron hanging sign at the upper left shaped like a round clay cooking pot with a lid and a wisp of steam (no letters). A small wrought-iron lantern beside the door.",
+   "specificChecks": "引きで「石造りの食堂」と分かる／ほかの2つの店と色と形で見分ける／字が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 97189,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）。容量の見込みは、描けた市場の屋台3つ（物 400×560px・平均 50.6KB）の面積比",
+   "drawStep": 28
+  },
+  {
+   "key": "lookout-deck",
+   "manifestKeys": [
+    "lookout-deck"
+   ],
+   "ja": "展望台（広場の北のまん中。木の段と手すりと、遠くを見る双眼鏡）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 84,
+    "h": 70,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    672,
+    560
+   ],
+   "bakePx": "752×620",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/lookout-deck.webp",
+   "usedBy": "島のくらし Ver.4 の島（island4.ts）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small wooden lookout platform, about 1.2 characters tall and wider than tall: three low wooden steps at the front lead up to a square deck of warm honey-brown (#C98A4B) planks with a sturdy rounded wooden railing on three sides, soft snow caps on the top rail and the posts, a fir garland with red bows along the railing and warm bulbs on the corner posts. SIGNATURE: a teal (#2E8B8B) coin-operated sightseeing binocular viewer on a short iron post at the back of the deck, turned away from us toward the far mountains. The deck is empty, nobody on it.",
+   "specificChecks": "引きで「上って遠くを見る台」と分かる（双眼鏡）／字が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 85040,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）。容量の見込みは、描けた市場の屋台3つ（物 400×560px・平均 50.6KB）の面積比",
+   "drawStep": 28
+  },
+  {
+   "key": "rest-bench",
+   "manifestKeys": [
+    "rest-bench"
+   ],
+   "ja": "休む場所のベンチ（背もたれの高い木のベンチ・キリムの膝掛け・小さなランタン）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 60,
+    "h": 46,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    480,
+    368
+   ],
+   "bakePx": "560×428",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/rest-bench.webp",
+   "usedBy": "島のくらし Ver.4 の島（island4.ts）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A cosy wooden resting bench, about 0.75 character tall: a high curved backrest and rounded armrests of warm honey-brown wood on dark iron legs, a folded red patterned kilim blanket and a round mustard-yellow cushion on the seat, a thin snow cap on the top of the backrest only, a small iron lantern on a short post at the right end glowing warm amber.",
+   "specificChecks": "引きで「座って休める所」と分かる／いまのベンチ（雪の積もったベンチ）と見分ける／字が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 39917,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）。容量の見込みは、描けた市場の屋台3つ（物 400×560px・平均 50.6KB）の面積比",
+   "drawStep": 28
+  },
+  {
+   "key": "bus-stop",
+   "manifestKeys": [
+    "bus-stop"
+   ],
+   "ja": "乗り場の停留所（緑の鉄の小屋根・ベンチ・バスの絵の丸い標識）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 70,
+    "h": 84,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    560,
+    672
+   ],
+   "bakePx": "640×732",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/bus-stop.webp",
+   "usedBy": "島のくらし Ver.4 の島（island4.ts）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small old-town tram and bus stop, about 1.4 characters tall: a slim dark green (#2F6B4F) cast-iron shelter with a gently curved roof with a rounded snow cap, a clear glass back wall, a short wooden bench inside, and beside it a round stop sign on a green pole showing only a simple picture of a small red bus on a white disc (no letters, no numbers); warm bulbs along the roof edge and a small fir garland with a red bow.",
+   "specificChecks": "引きで「乗り物の停留所」と分かる（バスの絵の標識）／字・数字が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 85040,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）。容量の見込みは、描けた市場の屋台3つ（物 400×560px・平均 50.6KB）の面積比",
+   "drawStep": 28
+  },
+  {
+   "key": "gather-shake-tree",
+   "manifestKeys": [
+    "gather-shake-tree"
+   ],
+   "ja": "揺する木（冬のオリーブの木。実がたくさん・幹に赤いリボン）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 80,
+    "h": 110,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    640,
+    880
+   ],
+   "bakePx": "720×940",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F2",
+   "view": "front",
+   "file": "/game/prop/gather-shake-tree.webp",
+   "usedBy": "島のくらし Ver.4 の島（island4.ts）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small rounded olive tree, about 1.8 characters tall, with a short twisted grey trunk and a round fluffy crown of silvery green leaves, soft snow caps on the top of the crown with plenty of green showing, many clusters of plump dark purple and green olives hanging all over the crown, and a red ribbon tied in a bow around the trunk.",
+   "specificChecks": "引きで「実のなった木」と分かる／幹の根もとが絵の下端のまん中／字が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 127271,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）。容量の見込みは、描けた市場の屋台3つ（物 400×560px・平均 50.6KB）の面積比",
+   "drawStep": 28
+  },
+  {
+   "key": "gather-dig-spot",
+   "manifestKeys": [
+    "gather-dig-spot"
+   ],
+   "ja": "掘る所の地面（雪の中の掘り返した土・赤いリボンの杭・小さな移植ごて）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 56,
+    "h": 30,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    448,
+    240
+   ],
+   "bakePx": "528×300",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/gather-dig-spot.webp",
+   "usedBy": "島のくらし Ver.4 の島（island4.ts）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small digging spot, about 0.5 character tall and twice as wide as tall: a low rounded mound of freshly turned dark brown soil with a few small pebbles, soft snow around its edge only, a short wooden stake with a red ribbon on top pushed into the back of the mound, and a small garden trowel with a red handle stuck in the soil at the front.",
+   "specificChecks": "引きで「掘れる所」と分かる／平らな地面の板にしない（土の盛りだけ）／字が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 24297,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）。容量の見込みは、描けた市場の屋台3つ（物 400×560px・平均 50.6KB）の面積比",
+   "drawStep": 28
+  },
+  {
+   "key": "shorts-studio",
+   "manifestKeys": [
+    "shorts-studio"
+   ],
+   "ja": "ショート編集所: 種の小屋の建物に置く小さな動画の編集所（カチンコの吊り看板・窓に編集の机と縦の画面）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 260,
+    "h": 280,
+    "note": "背は島の定義の描く背（G-130。建物は2倍）。1単位 10px で焼く（ChatGPT の絵は縮めず、焼いたあと AI の 4倍拡大で 10px/単位にする）"
+   },
+   "family": "K_TOWN",
+   "k": 0.1,
+   "kEffective": 0.1,
+   "pxPerUnit": 10.0,
+   "objectPx": [
+    2600,
+    2800
+   ],
+   "bakePx": "ChatGPT の寸法のまま（縮めない）",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/facility/shorts-studio.webp",
+   "usedBy": "ショート編集所（Ver.4。いまの種の小屋の建物。V-B08-1・物語の場所 edit）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small cosy video editing studio in a Balkan old town, about 1.8 characters tall and about as wide as tall: walls of smooth cream lime plaster framed by dark timber corner beams, and a steep gable roof of rounded plum-purple (#8E5A8C) tiles: a rounded snow cap along the ridge and the eaves but most of the purple tiles still showing, warm bulbs along the roof edge. A light wooden door in the middle of the front with a small fir wreath. SIGNATURE: a big wooden hanging sign shaped like a film clapperboard with plain black and white diagonal stripes (no letters), hanging from an iron bracket at the upper left. A big window glowing warm amber shows a wooden desk with a laptop and a tall upright phone-shaped screen showing only bright colour blocks (no text), a small ring light and a little microphone on a stand; a garland of film-strip frames with colourful squares hangs above the window.",
+   "specificChecks": "カチンコの吊り看板（字が無い）／窓に編集の机と縦の画面（字・ロゴが無い）／種の小屋と色と形で見分ける",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A11",
+    "A12",
+    "A15"
+   ],
+   "replaces": [
+    "seed-shed（Ver.4 の島の編集所の置き場だけ。いまの島の種の小屋はそのまま）"
+   ],
+   "estWebpBytes": 600000,
+   "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
+   "drawStep": 29
   }
  ],
  "keep": [
