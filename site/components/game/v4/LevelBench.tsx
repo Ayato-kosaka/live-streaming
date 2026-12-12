@@ -26,6 +26,7 @@ import GourmetBench from "./GourmetBench";
 import PhotoBench from "./PhotoBench";
 import ShopBench, { shopLine } from "./ShopBench";
 import StudioBench, { editNext, studioLine } from "./StudioBench";
+import { boostLine, boostOf } from "./Boost";
 import MarketBench, { marketLine } from "./MarketBench";
 import { V4Defs } from "./ui";
 import PetBench from "./PetBench";
@@ -101,6 +102,12 @@ const WHY: Record<string, string> = {
   "listing-limit": "売りに出せる数がいっぱいです。売れるか取り下げるか、受け取ってから出してください。",
   "sold-out": "その値段までで買えるものが、もう残っていません。",
   gone: "その出品は、もう片づいています。",
+  jewels: "ジュエルが足りません。",
+  "ad-off": "いまは広告を出していません。",
+  "ad-limit": "今日の広告は、ここまでです。また明日見られます。",
+  ticket: "広告を最後まで見られませんでした。もう一度押してください。",
+  "not-done": "広告を最後まで見てから進みます。",
+  "no-target": "早められるものがありません。",
 };
 
 /** 進んだものを1行に */
@@ -165,7 +172,7 @@ export default function LevelBench() {
     if (r.ok) {
       setWhy(null);
       const got = gatheredLine(r.got?.gathered as Gathered4 | undefined) ?? travelLine(r.got) ?? shopLine(r.got)
-        ?? marketLine(r.got) ?? studioLine(r.got);
+        ?? marketLine(r.got) ?? studioLine(r.got) ?? boostLine(r.got);
       const moved = progressLine(r.got?.progress);
       setNote([got, moved].filter(Boolean).join("・") || "数えました（進みはありません）");
     } else {
@@ -237,6 +244,7 @@ export default function LevelBench() {
   const step = view.intro.step;
   const trial = view.place === "trial";
   const openHobbies = view.hobbies.filter((h) => h.open).map((h) => h.id);
+  const boost = boostOf(view);
 
   return (
     <div className="lv4">
@@ -269,6 +277,7 @@ export default function LevelBench() {
               {view.stamina.nextAt ? <span className="ga4-next">次の1つ {clock(view.stamina.nextAt)}</span> : null}
             </dd>
           </div>
+          {boost?.jewels ? <div><dt>ジュエル</dt><dd>{boost.jewels.n}</dd></div> : null}
         </dl>
       </section>
 
@@ -277,7 +286,7 @@ export default function LevelBench() {
       <StoryBench v={view} busy={busy} setBusy={setBusy} api={api} setView={setView} />
       <GatherBench g={view.gather} stamina={view.stamina} busy={busy}
         onTake={(point) => void send({ type: "gather", point })} />
-      <TravelBench t={view.travel} busy={busy} onSend={send} />
+      <TravelBench t={view.travel} boost={boost} busy={busy} onSend={send} />
       <CookBench view={view} api={api} onView={setView} />
       <GourmetBench v={view} busy={busy} setBusy={setBusy} api={api} setView={setView} />
       <PhotoBench v={view} busy={busy} setBusy={setBusy} api={api} setView={setView} />
@@ -367,6 +376,12 @@ export default function LevelBench() {
                 +{n}
               </button>
             ))}
+            {boost?.trial ? (
+              <button type="button" className="lv4-btn" disabled={busy}
+                onClick={() => void send({ type: "trial.jewels" })}>
+                ジュエルを {boost.trial} 個受け取る
+              </button>
+            ) : null}
             <button type="button" className="lv4-btn is-sub" disabled={busy}
               onClick={() => void send({ type: "trial.reset" })}>
               始めからやり直す

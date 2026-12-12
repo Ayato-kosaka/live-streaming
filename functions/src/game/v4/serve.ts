@@ -170,14 +170,35 @@ export type Job4 = {
 /**
  * 人ごとの書類のほかの入れ物の道（行き先ごと）。切り替えの前の試しは試しの入れ物の下に置き、
  * 本番の入れ物（いまの市場が読む `gameListings`）に1つも書かない（VM-38）。
+ *
+ * ジュエルの台帳（`jewels`。時間短縮。表8-4）は本人の書類の下: 本番はいまの台帳
+ * `gamePlayers/{接頭辞}_{uid}/jewels` をそのまま引き継いで使い（V-X07-2・VM-2）、試しは
+ * 試しの書類の下 `gameTrial/{接頭辞}_{uid}/jewels`（本番の台帳に1つも書かない。VM-38）。
  * @param {"trial" | "live"} route 関所の答え
  * @param {SideCol4} col 入れ物
+ * @param {string} uid 本人（ジュエルの台帳の道に使う）
  * @return {string} 道
  */
-export function sidePath(route: "trial" | "live", col: SideCol4): string {
+export function sidePath(
+  route: "trial" | "live",
+  col: SideCol4,
+  uid = "",
+): string {
+  if (col === "jewels") return `${pathOf(route, uid)}/${NAMES.jewels}`;
   const name = {listings: NAMES.listings}[col];
   return route === "trial" ? `${NAMES.trial}/${NAMES.trialMarket}/${name}` :
     name;
+}
+
+/**
+ * 広告（見本）を出してよいか（時間短縮の広告。表8-4）。試しの書類では出す（運営とテスターが流れを
+ * 確かめる。本物の広告ではない）。本番の書類では、いまの口と同じ `GAME_ADS_MOCK`（いまの G-57。
+ * 本物の広告は入れない）。
+ * @param {"trial" | "live"} route 関所の答え
+ * @return {boolean} 出してよいなら true
+ */
+export function adsOn4(route: "trial" | "live"): boolean {
+  return route === "trial" || process.env.GAME_ADS_MOCK === "1";
 }
 
 /** 問い（firebase-admin の `Query` のうち、使うもの） */
@@ -210,6 +231,7 @@ function rowOf(d: DocSnap): Row4 {
  * @param {"trial" | "live"} route 関所の答え
  * @param {Read4[]} reads 問い
  * @param {number} now いま（控えの古さを見る）
+ * @param {string} uid 本人（ジュエルの台帳の道）
  * @return {Promise<Record<string, Row4[]>>} 名前 → 行
  */
 async function readSide(
@@ -218,10 +240,11 @@ async function readSide(
   route: "trial" | "live",
   reads: readonly Read4[],
   now: number,
+  uid: string,
 ): Promise<Record<string, Row4[]>> {
   const out: Record<string, Row4[]> = {};
   for (const r of reads) {
-    const path = sidePath(route, r.col);
+    const path = sidePath(route, r.col, uid);
     const key = JSON.stringify([path, r.id, r.where, r.order, r.limit]);
     const kept = tx || !r.cacheMs ? undefined : lookCache.get(db)?.get(key);
     if (kept && r.cacheMs && Math.abs(now - kept.at) < r.cacheMs) {
@@ -257,16 +280,18 @@ async function readSide(
  * @param {Db} db 置き場
  * @param {"trial" | "live"} route 関所の答え
  * @param {Put4[]} puts 書いたもの
+ * @param {string} uid 本人（ジュエルの台帳の道）
  */
 function dropCache(
   db: Db,
   route: "trial" | "live",
   puts: readonly Put4[],
+  uid: string,
 ): void {
   const m = lookCache.get(db);
   if (!m) return;
   for (const p of puts) {
-    const path = JSON.stringify(sidePath(route, p.col));
+    const path = JSON.stringify(sidePath(route, p.col, uid));
     for (const k of [...m.keys()]) if (k.startsWith(`[${path},`)) m.delete(k);
   }
 }
@@ -306,7 +331,7 @@ export async function serve4(db: Db, job: Job4, reg: Reg4): Promise<Served4> {
   /* 画面に返す形の、取引の外の読み（売り台・自分の出品）。書いたあとの中身を読む */
   const looks = reg.parts.flatMap((p) => p.look?.(r.c) ?? []);
   const side = looks.length ?
-    await readSide(db, null, r.route, looks, job.now) : {};
+    await readSide(db, null, r.route, looks, job.now, job.uid) : {};
   const c: Ctx4 = {...r.c, side};
   return {
     route: r.route,
@@ -335,17 +360,20 @@ async function once4(db: Db, job: Job4, reg: Reg4): Promise<Once4> {
     const snap = await tx.get(ref);
     const raw = snap.exists ? (snap.data() ?? null) as Json | null : null;
     const c0: Ctx4 = {uid: job.uid, now: job.now, world: job.world,
-      seed: job.seed, op: job.act?.act.op ?? "", place: route};
+      seed: job.seed, op: job.act?.act.op ?? "", place: route,
+      ads: adsOn4(route)};
     const reads = job.act?.def.reads?.(job.act.act.body, c0) ?? [];
     const c: Ctx4 = reads.length ?
-      {...c0, side: await readSide(db, tx, route, reads, job.now)} : c0;
+      {...c0, side: await readSide(db, tx, route, reads, job.now, job.uid)} :
+      c0;
     const out = job.act ?
       act4(raw, job.act.act, job.act.def, c, reg) :
       me4(raw, c, reg);
     if (out.kind === "maintenance") return {route: "maintenance"};
     if (out.write) tx.set(ref, out.s as unknown as Json);
     for (const p of out.puts) {
-      tx.set(db.collection(sidePath(route, p.col)).doc(p.id), p.data);
+      tx.set(db.collection(sidePath(route, p.col, job.uid)).doc(p.id),
+        p.data);
     }
     return {
       route,
@@ -358,6 +386,8 @@ async function once4(db: Db, job: Job4, reg: Reg4): Promise<Once4> {
       puts: out.puts,
     };
   });
-  if (isRead1(out) && out.puts.length) dropCache(db, out.route, out.puts);
+  if (isRead1(out) && out.puts.length) {
+    dropCache(db, out.route, out.puts, job.uid);
+  }
   return out;
 }

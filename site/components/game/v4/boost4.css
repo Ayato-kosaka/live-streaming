@@ -1,0 +1,43 @@
+/*
+ * 確かめ台の時間短縮のボタン（`Boost`）。旅枠と編集の欄の下に、ジュエルと広告の2つを並べる。
+ * 色と厚みは島の札（`app/css/tokens.css`）と台のボタン（`level4.css` の `lv4-btn`）から引く。押す的は 48px 以上。
+ */
+
+.bo4 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+  margin: 6px 0 0;
+}
+.bo4-btn {
+  gap: 6px;
+  max-width: 100%;
+  font-size: var(--fs-note);
+  white-space: normal;
+  text-align: left;
+}
+.bo4-jewel {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+.bo4-ad {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 14px;
+  border: 2px dashed var(--frame);
+  border-radius: var(--r-pill);
+  background: #fffbe8;
+  font-size: var(--fs-note);
+  font-weight: 800;
+}
+
+/* 旅枠の行の中では、行の幅いっぱいに折り返す */
+.tr4-trip .bo4 {
+  grid-column: 1 / -1;
+  margin: 0;
+}

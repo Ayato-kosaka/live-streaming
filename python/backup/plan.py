@@ -175,10 +175,17 @@ SUBS = {
     ),
 }
 
-# **取らない**下の入れ物。かたち → なぜ取らないか。**いまは無い。**
+# **取らない**下の入れ物。かたち → なぜ取らないか。
 # 見張り（run.py の `SUBCOL_PROBE`）が知らないかたちを見つけたら、
 # `SUBS` かここに理由と一緒に足す。どちらにも無いあいだは `::warning::` が出続ける
-SUB_SKIP: dict[str, str] = {}
+SUB_SKIP: dict[str, str] = {
+    # `gamePlayers/*/jewels` を `collection_group("jewels")` で読むと一緒に返る（`dump_subs`）
+    "gameTrial/*/jewels": (
+        "Ver.4 の試しの書類の、試しのジュエルの台帳（時間短縮を切り替えの前に確かめるため。"
+        "`docs/island-game-v4-migration.md` 表8-4）。親の `gameTrial` と同じく**消えても困らない**"
+        "（VM-38）。本番のジュエルは `gamePlayers/*/jewels` で取っている"
+    ),
+}
 
 # ---------------------------------------------------------------- BigQuery
 
