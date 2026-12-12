@@ -477,6 +477,9 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   /* バトゥミの行った記事（#1536） */
   { country: "georgia", city: "batumi", slug: "sunset", crumb: "黒海の夕日" },
   { country: "georgia", city: "batumi", slug: "night", crumb: "夜の広場と噴水" },
+  /* カズベキの記事（#1228。マトカ渓谷と同じ型。街の面は公開済み。企画「カズベキ遠征」の伝説の面と重ならない2本。公開前の印を付けて出し、運営が公開の PR で外す） */
+  { country: "georgia", city: "kazbegi", slug: "bus", draft: true, crumb: "雨のバス停" },
+  { country: "georgia", city: "kazbegi", slug: "valley", draft: true, crumb: "谷までの道" },
 ];
 
 /* 街の面が無い記事を立てない（`travelCity` が止める）。パンくずの1つ上が行き止まりになる */
