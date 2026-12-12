@@ -66,6 +66,8 @@ export const SOLO_PAGES: ReadonlySet<string> = new Set([
   "travel/georgia/borjomi/quiet-town",
   "travel/georgia/zugdidi/walk",
   "travel/georgia/zugdidi/eat-drink",
+  "travel/georgia/batumi/sunset",
+  "travel/georgia/batumi/night",
   "travel/georgia/mestia/first-days",
   "travel/georgia/tbilisi/ropeway",
   "travel/georgia/tbilisi/botanical",
