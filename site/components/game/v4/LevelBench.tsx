@@ -4,9 +4,9 @@
  * **島のくらし Ver.4 の確かめ台（`/me/game-v4` の中身）。**（#1763）
  *
  * 島民レベル・趣味の解放とロードマップ・導入クエスト・その日のデイリー・スタミナ・基本採集（段3。`GatherBench`）を、
- * 本物の口（`/island-api/game/v4/*`）から読んで並べる。切り替えの前は、運営とテスターだけが試しの書類（`gameTrial`）で
+ * 旅歩き（段4。`TravelBench`）を、本物の口（`/island-api/game/v4/*`）から読んで並べる。切り替えの前は、運営とテスターだけが試しの書類（`gameTrial`）で
  * 動かせる。試しの書類のときだけ、行動を1つ数える・趣味の経験値を足す・始めからやり直す、の操作を出す（あとの段の
- * 遊びができるまでの代わり。本物の操作ができた行動（拾う・揺する）は、試しの操作から外す）。
+ * 遊びができるまでの代わり。本物の操作ができた行動（拾う・揺する・旅に出す・受け取る）は、試しの操作から外す）。
  *
  * 遊ぶ島の画面ではない。運営とテスターが、決まりどおりに進むかを見るための台。
  *
@@ -19,6 +19,7 @@ import { useAuth } from "@/lib/auth";
 import { onLocal } from "../local";
 import { realApi4, type Body4, type Gathered4, type Hobby4, type Progress4, type Res4, type View4 } from "./api4";
 import GatherBench, { clock, foodName } from "./GatherBench";
+import TravelBench, { travelLine } from "./TravelBench";
 import "./level4.css";
 
 const HOBBY: Record<Hobby4, string> = {
@@ -75,6 +76,10 @@ const WHY: Record<string, string> = {
   "not-now": "そのポイントは、まだ戻っていません。",
   stamina: "スタミナが足りません。",
   "stamina-guard": "その操作は受け付けられませんでした。",
+  level: "旅歩きのレベルが上がると行けます。",
+  full: "旅枠が空いていません。帰った旅を受け取ってから出してください。",
+  "not-yet": "その旅は、まだ帰っていません。",
+  "no-trip": "その旅枠に旅は出ていません。",
   down: "島に届きませんでした。電波の良いところで、もう一度押してください。",
 };
 
@@ -92,7 +97,7 @@ function progressLine(p: Progress4 | undefined): string | null {
 }
 
 /** 本物の操作ができた行動（試しの操作には出さない） */
-const REAL = new Set(["pick", "shake"]);
+const REAL = new Set(["pick", "shake", "dispatch", "receiveTrip", "trip2city", "dispatch2"]);
 
 /** 試しの操作の並び（遊びの流れの順。名前の無いものは後ろ。本物の操作ができた行動は外す） */
 function eventOrder(events: string[]): string[] {
@@ -139,7 +144,7 @@ export default function LevelBench() {
     if (r.me) setView(r.me);
     if (r.ok) {
       setWhy(null);
-      const got = gatheredLine(r.got?.gathered as Gathered4 | undefined);
+      const got = gatheredLine(r.got?.gathered as Gathered4 | undefined) ?? travelLine(r.got);
       const moved = progressLine(r.got?.progress);
       setNote([got, moved].filter(Boolean).join("・") || "数えました（進みはありません）");
     } else {
@@ -180,7 +185,9 @@ export default function LevelBench() {
   const send = useCallback(async (body: Body4) => {
     setBusy(true);
     try {
-      take(await api.act(body));
+      const r = await api.act(body);
+      take(r);
+      return r;
     } finally {
       setBusy(false);
     }
@@ -246,6 +253,7 @@ export default function LevelBench() {
 
       <GatherBench g={view.gather} stamina={view.stamina} busy={busy}
         onTake={(point) => void send({ type: "gather", point })} />
+      <TravelBench t={view.travel} busy={busy} onSend={send} />
 
       <div className="lv4-cols">
         <section className="lv4-card" aria-labelledby="lv4-daily">
