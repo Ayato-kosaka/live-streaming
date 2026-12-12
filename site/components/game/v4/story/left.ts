@@ -1,0 +1,36 @@
+/**
+ * **待つ手順の残り時間**（VS-20。発酵8時間・二度目2時間）。締め切りの時刻はサーバーが返す
+ * （`StoryStep4.until`。サーバーの時計）。画面は残りを字にするだけで、待ち時間の値を持たない。
+ *
+ * React も `@/` も読まない（見張りがその場で tsc に通して読むため）。
+ */
+
+/**
+ * 残り時間を「あと7時間12分」の形に。分は切り上げる（「あと0分」を出さない）。
+ * 締め切りが無い・過ぎたときは null（もう見に行ってよい）。
+ * @param until 締め切りの時刻（ミリ秒）
+ * @param now いま（ミリ秒）
+ * @return 字か null
+ */
+export function waitLeft(until: number | null, now: number): string | null {
+  if (until === null) return null;
+  const ms = until - now;
+  if (ms <= 0) return null;
+  const min = Math.ceil(ms / 60_000);
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  if (h === 0) return `あと${m}分`;
+  return m === 0 ? `あと${h}時間` : `あと${h}時間${m}分`;
+}
+
+/**
+ * 次に残り時間の字が変わるまでのミリ秒（分の切れ目。過ぎていれば null）。
+ * @param until 締め切りの時刻
+ * @param now いま
+ * @return ミリ秒か null
+ */
+export function nextTick(until: number | null, now: number): number | null {
+  if (until === null || until <= now) return null;
+  const ms = until - now;
+  return (ms % 60_000) || 60_000;
+}
