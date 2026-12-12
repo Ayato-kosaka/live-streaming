@@ -2948,7 +2948,7 @@ export const QUIZ_STOCK: readonly StockQuestion[] = [
    "しょうゆをかけた",
    "半分残した"
   ],
-  "hint": "寒い日に温かい料理がよくて選んだスープ。途中で味を変えた。",
+  "hint": "温かい料理がよくて選んだスープ。途中で味を変えた。",
   "src": [
    {
     "file": "streams/2026/11/2026-11-05_2159_rrGvgfbFNIc.md",
@@ -4159,7 +4159,7 @@ export const QUIZ_STOCK: readonly StockQuestion[] = [
    "何ものせずに頼んだ",
    "売り切れで買えなかった"
   ],
-  "hint": "チョコのペーストもあったが、かけるとそれ一色になってしまう。",
+  "hint": "もう1つの候補は、かけると全部その味になってしまうのでやめた。",
   "src": [
    {
     "file": "streams/2026/11/2026-11-19_2200_KjB_aBsTIf0.md",

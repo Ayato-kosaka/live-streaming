@@ -67,6 +67,7 @@ sys.path.insert(0, str(ROOT / "python"))
 
 import guide_facts as gf  # noqa: E402  名前の見つけかた・比べる形（squash）は事実の道具と同じものを使う
 import stays as stays_mod  # noqa: E402  章と滞在の読みかた
+import ts_read  # noqa: E402  TS の欄を読む口はここ1本（`python/ts_readers_selftest.py` が自前の読み方を数える）
 
 STOCK = ROOT / "tools" / "game" / "quiz" / "stock"
 OUT = ROOT / "site" / "components" / "game" / "v4" / "quizStock.ts"
@@ -111,28 +112,26 @@ def json_block(text: str):
 
 def read_k() -> dict:
     """K-34・K-36 の値（`QUIZ_K`）と、選択肢の数の幅の端（`QUIZ_KNOBS` の choices の max）。"""
-    src = K_TS.read_text(encoding="utf-8")
-    i = src.index("export const QUIZ_K:")
-    body = src[i : src.index("};", i)]
+    src = ts_read.code_only(K_TS.read_text(encoding="utf-8"))
+    got = ts_read.fields(ts_read.object_body(src, "QUIZ_K"))
     k = {}
     for key in ("questions", "choices", "correct", "minStock", "avoidRecent"):
-        m = re.search(rf"\b{key}:\s*(\d+)", body)
-        if not m:
+        if not got.get(key, "").isdigit():
             raise ValueError(f"k.ts の QUIZ_K に {key} が無い")
-        k[key] = int(m.group(1))
-    knobs = src[src.index("export const QUIZ_KNOBS") :]
-    m = re.search(r'key:\s*"choices"[^}]*\bmax:\s*(\d+)', knobs)
-    if not m:
+        k[key] = int(got[key])
+    knob = next((f for f in map(ts_read.fields, ts_read.objects(ts_read.array_body(src, "QUIZ_KNOBS")))
+                 if f.get("key") == "choices"), {})
+    if not knob.get("max", "").isdigit():
         raise ValueError("k.ts の QUIZ_KNOBS に choices の幅が無い")
-    k["choicesMax"] = int(m.group(1))
+    k["choicesMax"] = int(knob["max"])
     return k
 
 
 def game_island() -> str:
-    m = re.search(r'export const GAME_ISLAND = "([^"]+)"', GAME_TS.read_text(encoding="utf-8"))
-    if not m:
+    slug = ts_read.const_string(ts_read.code_only(GAME_TS.read_text(encoding="utf-8")), "GAME_ISLAND")
+    if not slug:
         raise ValueError("game.ts に GAME_ISLAND が無い")
-    return m.group(1)
+    return slug
 
 
 def chapter_countries(slug: str) -> list[str]:
@@ -152,19 +151,14 @@ def chapter_countries(slug: str) -> list[str]:
 
 def _sofia_like(f: Path, country: str, city: str) -> list[dict]:
     """手で組んだガイド（ソフィア）: 札は `FOOD_KIND`、行ったは `<街>-went.ts` の `eat/<品>`。"""
-    src = f.read_text(encoding="utf-8")
-    m = re.search(r"const FOOD_KIND[^=]*=\s*\{(.*?)\n\};", src, re.S)
-    if not m:
+    food_kind = ts_read.read_map(f.read_text(encoding="utf-8"), "FOOD_KIND")
+    if not food_kind:
         return []
     went_f = f.with_name(f.stem + "-went.ts")
     went = json_block(went_f.read_text(encoding="utf-8"))["items"] if went_f.exists() else {}
     out = []
-    for line in m.group(1).splitlines():
-        km = re.match(r'\s*"?([\w-]+)"?:\s*\[([^\]]*)\]', line)
-        if not km:
-            continue
-        iid = km.group(1)
-        kinds = re.findall(r'"([^"]+)"', km.group(2))
+    for iid, raw in food_kind:
+        kinds = re.findall(r'"([^"]+)"', raw)
         w = went.get(f"eat/{iid}", {}).get("went")
         out.append({"key": f"{country}/{city}/{iid}", "id": iid, "name": iid, "kinds": kinds, "went": w, "file": rel(went_f if w else f)})
     return out
