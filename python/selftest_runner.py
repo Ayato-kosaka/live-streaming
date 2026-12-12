@@ -236,6 +236,8 @@ MJS_ROOTS = (
     REPO / ".claude" / "skills" / "chatgpt-image",
     # 島のくらし Ver.4 の数値の試算（v4sim_selftest.mjs）。依存なしの node で、制約と対照（BREAK=）を数秒で回す
     REPO / "tools" / "game" / "v4sim",
+    # 島のくらし Ver.4 の美食家のクイズの在庫（quiz_stock_selftest.py）。本物の在庫と焼いた TS を、足6本と対照（BREAK=）で数秒
+    REPO / "tools" / "game" / "quiz",
 )
 
 # 1本にかける上限。止まった見張りは「落ちた」であって「待つもの」ではない

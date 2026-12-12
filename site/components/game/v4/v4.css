@@ -948,10 +948,19 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
   font-size: 13.5px;
   font-weight: 800;
 }
+/* 選択欄は、いちばん長い選択肢の幅まで広がって列ごと押し広げる（390 幅で横にはみ出した）。
+   幅は枠に合わせ、収まらない名前は省略記号で切る。全文は開いた一覧と title で読める */
 .gv4-pick select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   min-height: 48px;
   padding: 0 12px;
   border: 2px solid var(--frame);
