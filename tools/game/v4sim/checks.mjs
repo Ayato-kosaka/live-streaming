@@ -1,0 +1,818 @@
+/**
+ * **島のくらし Ver.4 の数値の制約（BAL-01〜BAL-36）と、その対照（`BREAKS`）。**
+ *
+ * - 制約1つ = 何を測るか・どの遊ぶ人の型か・合格の範囲・根拠・測る関数（`measure`）
+ * - 型（`PERSONAS`）は、数値の仕様 `docs/island-game-v4-balance.md` 0章の定義をそのまま写す
+ * - 対照（`BREAKS`）は、K の値を壊して「その制約だけ」が落ちることを確かめるためのもの。`run.mjs` の `BREAK=` と
+ *   自己検査（`v4sim_selftest.mjs`）が使う
+ *
+ * 値は `k.mjs` から読む。ここに書いてある数は、型の定義（遊ぶ時刻と長さ）と、乱数の種と、モンテカルロの回数だけ。
+ */
+
+import { v, cloneK } from "./k.mjs";
+import { RECIPES, LANDMARKS, STREETS, CITIES } from "./content.mjs";
+import {
+  simulate, rng, ASSUME, DAY, hobbyLevel, starCap, dishValue, editReward, cookOutcome, cookSec, quizStar, dineSec,
+  shotStar, photoStar, photoSec, editSec, landmarkPool, dishPool,
+} from "./sim.mjs";
+
+export const SEEDS = [1, 2, 3];
+const MC = 4000;
+
+/* ------------------------------------------------------------ 遊ぶ人の型（0章） */
+
+/** 島の施設の段（共同クエストで開く）。はじめ = 旅枠1・コンロ1・同時処理枠2・名所1 */
+export const ISLANDS = {
+  base: { tripSlots: 1, stoves: 1, editSlots: 2, landmarks: 1 },
+  dev: { tripSlots: 2, stoves: 2, editSlots: 4, landmarks: 4 },
+  max: { tripSlots: 3, stoves: 4, editSlots: 6, landmarks: 8 },
+};
+
+const S5x3 = [{ at: 480, len: 5 }, { at: 750, len: 5 }, { at: 1260, len: 5 }];
+const S30 = [{ at: 1260, len: 30 }];
+const S120 = [{ at: 1200, len: 120 }];
+const SOUT = [{ at: 450, len: 2 }, { at: 1350, len: 2 }];
+
+export const PERSONAS = {
+  P1: { label: "5分×1日3回", sessions: S5x3, days: 14, policy: "balanced", island: ISLANDS.base, choice: "photo", daily: true },
+  P2: { label: "30分×1日1回", sessions: S30, days: 30, policy: "balanced", island: ISLANDS.base, choice: "gourmet", daily: true },
+  P3: { label: "2時間つづけて", sessions: S120, days: 14, policy: "balanced", island: ISLANDS.base, choice: "photo", daily: true },
+  P4: { label: "ログアウト型（1日2回、受け取りと仕込みだけ）", sessions: SOUT, days: 14, policy: "logout", island: ISLANDS.base },
+  P5: { label: "はじめての日（2時間）", sessions: S120, days: 1, policy: "balanced", island: ISLANDS.base, choice: "photo" },
+  P6: { label: "趣味を全部開いたあと（2時間・はじめの島）", sessions: S120, days: 7, policy: "balanced", island: ISLANDS.base, start: "allOpen" },
+  P6d: { label: "趣味を全部開いたあと（2時間・育った島）", sessions: S120, days: 7, policy: "balanced", island: ISLANDS.dev, start: "allOpen" },
+  P6m: { label: "趣味を全部開いたあと（2時間・全部建った島）", sessions: S120, days: 7, policy: "balanced", island: ISLANDS.max, start: "allOpen" },
+  P6g: { label: "外食だけを回す人（2時間）", sessions: S120, days: 4, policy: "gourmetMax", island: ISLANDS.base, start: "allOpen" },
+  P6p: { label: "撮影を先に回す人（2時間）", sessions: S120, days: 4, policy: "photoMax", island: ISLANDS.base, start: "allOpen" },
+  P6G: { label: "採集だけを回す人（2時間）", sessions: S120, days: 4, policy: "gatherMax", island: ISLANDS.base, start: "allOpen" },
+  P2ad: { label: "30分×1日1回・広告を1日3回", sessions: S30, days: 30, policy: "balanced", island: ISLANDS.base, choice: "gourmet", daily: true, ads: true },
+  P8: { label: "8時間休まず（連打の上限の確かめ）", sessions: [{ at: 600, len: 480 }], days: 2, policy: "balanced", island: ISLANDS.max, start: "allOpen" },
+};
+
+/** 共同クエストの母数（0章）。人数と、型の混ざり方 */
+export const COMMUNITIES = {
+  small: { n: 5, mix: { P1: 1, P2: 2, P3: 1, P4: 1 } },
+  large: { n: 200, mix: { P1: 60, P2: 60, P3: 30, P4: 50 } },
+  solo: { n: 1, mix: { P2: 1 } },
+};
+
+/* ------------------------------------------------------------ 測る道具 */
+
+export function makeCtx(k) {
+  const cache = new Map();
+  return {
+    k,
+    /** 型を種ごとに回した結果（同じ k の中では1回だけ回す） */
+    run(name) {
+      if (!cache.has(name)) cache.set(name, SEEDS.map((s) => simulate(k, PERSONAS[name], s)));
+      return cache.get(name);
+    },
+  };
+}
+
+const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+const inTotal = (st) => sum(st.ledger.in) - (st.ledger.in.starter ?? 0);
+const firstEvent = (st, ev) => st.events.find((e) => e.ev === ev)?.t ?? null;
+const pct = (x) => `${(x * 100).toFixed(1)}%`;
+const f2 = (x) => x.toFixed(2);
+const worst = (arr, f) => arr.reduce((a, b) => (f(b) > f(a) ? b : a));
+
+/** モンテカルロの期待値（種は固定） */
+function mc(seed, n, f) {
+  const R = rng(seed);
+  let s = 0;
+  for (let i = 0; i < n; i++) s += f(R);
+  return s / n;
+}
+
+function pickWeighted(pool, R) {
+  const tot = pool.reduce((s, x) => s + x.w, 0);
+  let x = R() * tot;
+  for (const p of pool) { if (x < p.w) return p; x -= p.w; }
+  return pool[pool.length - 1];
+}
+
+/** 遊ぶ時間1分あたりのコイン（期待値）。クッキングは手持ちの基本の食材の料理を、コンロ1つで */
+export function hobbyRates(k, lv) {
+  const r01 = RECIPES.find((r) => r.id === v(k, "K-66").recipe);
+  const cook = mc(11, MC, (R) => { const s = cookOutcome(k, lv, r01.tier, 0.6, R); return s ? dishValue(k, r01, s) : 0; })
+    / (ASSUME.walkStove + cookSec(k, r01.tier)) * 60;
+  const dpool = dishPool(k, 0, lv);
+  const gourmet = mc(12, MC, (R) => editReward(k, "video", quizStar(k, lv, 0.7, R), pickWeighted(dpool, R).d.rarity)) / dineSec(k) * 60;
+  const lpool = landmarkPool(k, LANDMARKS.length, lv);
+  const photo = mc(13, MC, (R) => { const s = photoStar(k, lv, 0.6, R); return s ? editReward(k, "photo", s, pickWeighted(lpool, R).m.rarity) : 0; }) / photoSec() * 60;
+  return { cook, gourmet, photo };
+}
+
+/** 共同クエストの各計画が開く日（人数 n・型の混ざり方 mix）。数えは累計で、重みは K-60、条件は 基準 × n^α（K-59） */
+export function coopDays(ctx, com) {
+  const k = ctx.k, W = v(k, "K-60").weights, alpha = v(k, "K-59").alpha;
+  const totalMix = sum(com.mix);
+  const perDay = { cook: 0, trip: 0, dine: 0, photo: 0, gather: 0, edit: 0 };
+  for (const [name, m] of Object.entries(com.mix)) {
+    const runs = ctx.run(name);
+    for (const key of Object.keys(perDay)) {
+      const avg = runs.reduce((s, r) => s + r.st.counts[key], 0) / runs.length / PERSONAS[name].days;
+      perDay[key] += avg * (m / totalMix) * com.n;
+    }
+  }
+  const weighted = (kind) => (kind === "all" ? Object.keys(perDay).reduce((s, x) => s + perDay[x] * W[x], 0) : perDay[kind] * W[kind]);
+  const out = {};
+  for (const p of v(k, "K-60").projects) {
+    const need = p.base * Math.pow(com.n, alpha);
+    const rate = weighted(p.count);
+    out[p.id] = rate > 0 ? need / rate : Infinity;
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------ 制約 */
+
+/**
+ * @typedef {{ id: string, axis: string, letter?: string, title: string, persona: string, metric: string, pass: string,
+ *   basis: string, ks: string[], measure: (ctx: any) => { value: string, ok: boolean } }} Check
+ */
+
+/** @type {Check[]} */
+export const CHECKS = [
+  /* ---------------- 待ちのバランス ---------------- */
+  {
+    id: "BAL-01", axis: "待ちのバランス", letter: "a",
+    title: "2時間つづけて遊ぶ人に、何もできない時間がほとんど無い",
+    persona: "P3・P5・P6・P6d・P6m", metric: "1回の遊びのうち、何もできない時間の割合（回ごとの最悪）",
+    pass: "K-64 の idleMax（5%）以下",
+    basis: "原則6（遊びたいときに遊べる）・CN-11 図5a（待ちが原因で遊べなくなった割合）・V-D06-5。5% は 2時間で6分",
+    ks: ["K-08", "K-09", "K-12", "K-13", "K-15", "K-16", "K-64"],
+    measure(ctx) {
+      let w = 0;
+      for (const n of ["P3", "P5", "P6", "P6d", "P6m"]) for (const r of ctx.run(n)) for (const m of r.sessions) w = Math.max(w, m.idle / m.len);
+      return { value: pct(w), ok: w <= v(ctx.k, "K-64").idleMax };
+    },
+  },
+  {
+    id: "BAL-02", axis: "待ちのバランス", letter: "b",
+    title: "開いている趣味と基本採集が、全部同時に待ちになる時間を作らない",
+    persona: "P1・P2・P3・P5・P6・P6d・P6m・P6g・P6p", metric: "続けて何もできなかった最長の秒数（全部の回・全部の種の最悪）",
+    pass: "K-64 の stretchMaxSec（60秒）以下",
+    basis: "V-D06-5（基本採集と旅歩きだけの始めの段で全部が待ちにならない）・原則6。60秒は「次のポイントへ歩けば何かある」の範囲（G-133 の端から端 60秒）",
+    ks: ["K-08", "K-09", "K-12", "K-13", "K-14", "K-64", "K-66"],
+    measure(ctx) {
+      let w = 0;
+      for (const n of ["P1", "P2", "P3", "P5", "P6", "P6d", "P6m", "P6g", "P6p"]) for (const r of ctx.run(n)) for (const m of r.sessions) w = Math.max(w, m.maxRun);
+      return { value: `${w}秒`, ok: w <= v(ctx.k, "K-64").stretchMaxSec };
+    },
+  },
+  {
+    id: "BAL-03", axis: "待ちのバランス",
+    title: "撮影の機会と空席を使い切ったあと、次が戻るまでの待ちが短い",
+    persona: "計算（型によらない）", metric: "続けて使い切ったあと、最初の1つが戻るまでの秒（撮影・入店の大きいほう）",
+    pass: "K-64 の mediaWaitMaxSec（300秒）以下",
+    basis: "オーナーの目安「5分くらいなら待てる」（Ver.4 9節。確定値ではない）・V-C07-4",
+    ks: ["K-15", "K-16", "K-34", "K-64"],
+    measure(ctx) {
+      const k = ctx.k, o = v(k, "K-16"), f = v(k, "K-15");
+      const photo = Math.max(0, o.recoverMin * 60 - o.count * photoSec());
+      const dine = Math.max(0, f.recoverMin * 60 - f.streets * f.seatsPerStreet * dineSec(k));
+      const w = Math.max(photo, dine);
+      return { value: `撮影 ${photo}秒・入店 ${dine}秒`, ok: w <= v(k, "K-64").mediaWaitMaxSec };
+    },
+  },
+  {
+    id: "BAL-04", axis: "待ちのバランス",
+    title: "5分と30分の遊び方でも、開いたら何かできる",
+    persona: "P1・P2", metric: "1回の遊びのうち、何もできない時間の割合（回ごとの最悪）",
+    pass: "K-64 の idleMaxShort（5%）以下",
+    basis: "原則6・V-D06-5（短い・中くらいの型）。オーナーの目安 5分・30分（Ver.4 15節）",
+    ks: ["K-08", "K-09", "K-21", "K-64", "K-66"],
+    measure(ctx) {
+      let w = 0;
+      for (const n of ["P1", "P2"]) for (const r of ctx.run(n)) for (const m of r.sessions) w = Math.max(w, m.idle / m.len);
+      return { value: pct(w), ok: w <= v(ctx.k, "K-64").idleMaxShort };
+    },
+  },
+  {
+    id: "BAL-05", axis: "待ちのバランス",
+    title: "時間短縮（広告）は効くが、見ない人を置いていかない",
+    persona: "P2 と P2ad", metric: "広告を1日3回見る人の30日の新しいコインの、見ない人に対する上乗せ",
+    pass: "0% より大きく、25% 以下",
+    basis: "原則3（課金や広告で差がつきすぎない）・V-C01-6（待てば同じものが手に入る）。25% は「1週間で2日ぶん弱」の差",
+    ks: ["K-65", "K-21"],
+    measure(ctx) {
+      const a = ctx.run("P2ad").reduce((s, r) => s + inTotal(r.st), 0), b = ctx.run("P2").reduce((s, r) => s + inTotal(r.st), 0);
+      const g = a / b - 1;
+      return { value: `+${pct(g)}`, ok: g > 0 && g <= 0.25 };
+    },
+  },
+  {
+    id: "BAL-06", axis: "待ちのバランス",
+    title: "ミニゲームの1日の上限は、人が遊ぶ量では届かない",
+    persona: "P8", metric: "8時間休まず遊んだ日のミニゲームの開始回数（クッキング・入店・撮影の合計）",
+    pass: "K-63 が、その回数の 1.2倍以上",
+    basis: "V-B09-3（機械の連打だけを止める）。人の遊びを止めない",
+    ks: ["K-63"],
+    measure(ctx) {
+      const m = Math.max(...ctx.run("P8").map((r) => (r.st.starts.cook + r.st.starts.dine + r.st.starts.photo) / PERSONAS.P8.days));
+      return { value: `8時間で ${Math.round(m)} 回・上限 ${v(ctx.k, "K-63")}`, ok: v(ctx.k, "K-63") >= 1.2 * m };
+    },
+  },
+
+  /* ---------------- 素材 ---------------- */
+  {
+    id: "BAL-07", axis: "素材", letter: "d",
+    title: "旅歩きと基本採集の、どちらかが常に得にならない",
+    persona: "P6G と計算", metric: "①採集だけを2時間回す人の1日の採集の値打ち ÷ 旅の値打ち ②いまから10分で手に入る基本の食材: 採集 ÷ 徒歩の旅",
+    pass: "① 1.0 以下（採集は旅より得にならない）② 1.0 より大きい（いますぐ要るときは採集が早い）",
+    basis: "V-D01-5（採集は旅より常に得にならない）と、Ver.4 15節（どちらかが常に得にならない）を両側の線にした",
+    ks: ["K-08", "K-09", "K-10", "K-22", "K-57"],
+    measure(ctx) {
+      const k = ctx.k;
+      const r1 = Math.max(...ctx.run("P6G").map((r) => r.st.gatherValue / r.st.travelValue));
+      const g = v(k, "K-08"), spots = Math.round(g.pickSpots * g.activeShare);
+      const now = spots * Math.min(1, 10 / v(k, "K-09").pickMin) * v(k, "K-10").perPick;
+      const r2 = now / v(k, "K-22").items.walk;
+      return { value: `① ${f2(r1)} ② ${f2(r2)}`, ok: r1 <= 1.0 && r2 > 1.0 };
+    },
+  },
+  {
+    id: "BAL-08", axis: "素材",
+    title: "旅の4段は、帰ってくるまでの間ごとに別の段が得になる",
+    persona: "計算", metric: "段ごとの持ち帰りの値打ち（食材は買い取り値で換算＋コイン）と、1時間あたりの値打ち",
+    pass: "値打ちは長いほど大きく、1時間あたりは長いほど小さい（4段とも）",
+    basis: "V-C02-5。開いている人は短い旅を回し、ログアウトする人は戻るまでに収まる一番長い旅を出す。どの段も使われる",
+    ks: ["K-21", "K-22", "K-23", "K-57"],
+    measure(ctx) {
+      const k = ctx.k, D = v(k, "K-21"), T = v(k, "K-22"), d = v(k, "K-23").deck, bb = v(k, "K-57").buyback;
+      const per = ((d.pick + d.shake) * bb.basic + (d.regionalA + d.regionalB) * bb.regional) / (d.pick + d.shake + d.regionalA + d.regionalB);
+      const L = ["walk", "bus", "mini", "flix"];
+      const val = L.map((x) => T.items[x] * per + T.coins[x]);
+      const hr = L.map((x, i) => val[i] / (D[x] / 60));
+      let ok = true;
+      for (let i = 1; i < 4; i++) ok = ok && val[i] > val[i - 1] && hr[i] < hr[i - 1] && D[L[i]] > D[L[i - 1]];
+      return { value: L.map((x, i) => `${x} ${Math.round(val[i])}（${Math.round(hr[i])}/時）`).join("・"), ok };
+    },
+  },
+  {
+    id: "BAL-09", axis: "素材", letter: "i",
+    title: "新しい都市は、古い都市の上位版にならない",
+    persona: "計算", metric: "後の都市の持ち帰りの増え方・古い都市にしかない素材と珍品",
+    pass: "後の都市の量の上乗せ 0 以下・どの都市にも、その都市の素材を使うレシピと珍品がある",
+    basis: "Ver.4 15節（新しいものが古いものの単純な上位互換にならない）・V-C02-1・V-C02-4",
+    ks: ["K-22", "K-23", "K-25"],
+    measure(ctx) {
+      const k = ctx.k, step = v(k, "K-22").citySizeStep;
+      const used = CITIES.map((_, i) => RECIPES.some((r) => r.city === i && r.reg > 0));
+      const rares = CITIES.every((c) => c.rares.length > 0);
+      return { value: `上乗せ ${step}・素材を使うレシピがある都市 ${used.filter(Boolean).length}/${CITIES.length}`, ok: step <= 0 && used.every(Boolean) && rares };
+    },
+  },
+
+  /* ---------------- コインの収支 ---------------- */
+  {
+    id: "BAL-10", axis: "コインの収支", letter: "e",
+    title: "売店で買って作って売っても、コインは増えない",
+    persona: "計算", metric: "基本の食材だけの料理を星5 で売った値 ÷ その食材を売店で買った値（最大のレシピ）。買い取り値 ÷ 販売値",
+    pass: "どちらも 1.0 以下",
+    basis: "V-B07-3（同じ品の買い取り値は販売値を超えない）・V-B09-3（無限にコインが増える輪を作らない）",
+    ks: ["K-54", "K-56", "K-57"],
+    measure(ctx) {
+      const k = ctx.k, s = v(k, "K-57"), top = v(k, "K-53");
+      const basics = RECIPES.filter((r) => r.reg === 0);
+      const loop = Math.max(...basics.map((r) => dishValue(k, r, top) / ((r.pick + r.shake) * s.sale.basic)));
+      const bb = s.buyback.basic / s.sale.basic;
+      return { value: `料理 ${f2(loop)}・買い取り ${f2(bb)}`, ok: loop <= 1.0 && bb <= 1.0 };
+    },
+  },
+  {
+    id: "BAL-11", axis: "コインの収支",
+    title: "市場は売店より損にならず、売店との輪も作らない",
+    persona: "計算", metric: "市場のいちばん低い段（買い取り値の倍率）・いちばん高い段 × 買い取り値 ÷ 売店の販売値・手数料",
+    pass: "低い段 1.0 以上・高い段 1.0 以下・手数料 0 より大きい",
+    basis: "V-B07-3・V-B07-5。手数料はコインの出口",
+    ks: ["K-57", "K-58"],
+    measure(ctx) {
+      const k = ctx.k, m = v(k, "K-58"), s = v(k, "K-57");
+      const hi = Math.max(...m.tiers) * s.buyback.basic / s.sale.basic;
+      return { value: `低い段 ${Math.min(...m.tiers)}・高い段 ${f2(hi)}・手数料 ${m.fee}`, ok: Math.min(...m.tiers) >= 1.0 && hi <= 1.0 && m.fee > 0 };
+    },
+  },
+  {
+    id: "BAL-12", axis: "コインの収支",
+    title: "コインの入口が1つの趣味に偏らない",
+    persona: "P2・P3", metric: "趣味の稼ぎ（旅・クッキング・美食家・名所写真家・採集の売り）のうち、いちばん大きい趣味の割合と、旅の割合",
+    pass: "いちばん大きい趣味 50% 以下・旅 10% 以上",
+    basis: "Ver.4 15節（趣味ごとの稼ぎ）・原則7（どれか1つだけを回せば良い形にしない）",
+    ks: ["K-22", "K-45", "K-56", "K-57"],
+    measure(ctx) {
+      let top = 0, trav = 1;
+      for (const n of ["P2", "P3"]) for (const r of ctx.run(n)) {
+        const h = r.st.hobbyCoins, t = sum(h);
+        top = Math.max(top, Math.max(...Object.values(h)) / t);
+        trav = Math.min(trav, h.travel / t);
+      }
+      return { value: `最大 ${pct(top)}・旅 ${pct(trav)}`, ok: top <= 0.5 && trav >= 0.1 };
+    },
+  },
+  {
+    id: "BAL-13", axis: "コインの収支",
+    title: "コインに使い道があり、貯まるだけにならない",
+    persona: "P2（30日）", metric: "30日の出たコイン ÷ 入ったコイン",
+    pass: "0.3 以上 0.9 以下",
+    basis: "原則8（積み上げを大切に）と V-B09-3 の間。使い道が無いと貯まるだけ、使いすぎると増える楽しみが無い",
+    ks: ["K-19", "K-33", "K-47"],
+    measure(ctx) {
+      const xs = ctx.run("P2").map((r) => sum(r.st.ledger.out) / inTotal(r.st));
+      const lo = Math.min(...xs), hi = Math.max(...xs);
+      return { value: `${f2(lo)}〜${f2(hi)}`, ok: lo >= 0.3 && hi <= 0.9 };
+    },
+  },
+  {
+    id: "BAL-14", axis: "コインの収支",
+    title: "はじめのペットとレシピに、無理なく手が届く",
+    persona: "P2（30日）", metric: "ペットが開いてから1匹目を迎えるまでの日数・30日で持っているレシピの数",
+    pass: "2日以内・全部（20）",
+    basis: "調査 H4（確認済み: はじめの1匹はコインで迎える）。30分の型が置いていかれない（原則6）",
+    ks: ["K-33", "K-47"],
+    measure(ctx) {
+      let d = 0, rec = Infinity;
+      for (const r of ctx.run("P2")) {
+        const u = r.st.unlockDay.pet, a = firstEvent(r.st, "adopt");
+        d = Math.max(d, u === undefined || a === null ? Infinity : (a - u) / DAY);
+        rec = Math.min(rec, r.st.recipes.size);
+      }
+      return { value: `${d === Infinity ? "迎えられない" : `${d.toFixed(1)}日`}・レシピ ${rec}`, ok: d <= 2 && rec >= RECIPES.length };
+    },
+  },
+
+  /* ---------------- 趣味ごとの稼ぎ ---------------- */
+  {
+    id: "BAL-15", axis: "趣味ごとの稼ぎ",
+    title: "クッキング・美食家・名所写真家の、遊ぶ時間あたりの稼ぎがそろう",
+    persona: "計算（Lv1 と Lv6・ふつうの腕前）", metric: "遊ぶ1分あたりのコインの期待値の、いちばん大きい ÷ いちばん小さい",
+    pass: "2.0 以下（Lv1・Lv6 とも）",
+    basis: "Ver.4 15節（趣味ごとの稼ぎ）・原則7。好きな趣味を選んで損をしない",
+    ks: ["K-27", "K-34", "K-40", "K-45", "K-54", "K-56"],
+    measure(ctx) {
+      const out = [];
+      let ok = true;
+      for (const lv of [1, 6]) {
+        const r = hobbyRates(ctx.k, lv), xs = Object.values(r), q = Math.max(...xs) / Math.min(...xs);
+        ok = ok && q <= 2.0;
+        out.push(`Lv${lv} ${f2(q)}（料理 ${Math.round(r.cook)}・外食 ${Math.round(r.gourmet)}・撮影 ${Math.round(r.photo)}/分）`);
+      }
+      return { value: out.join("・"), ok };
+    },
+  },
+  {
+    id: "BAL-16", axis: "趣味ごとの稼ぎ", letter: "f",
+    title: "無料の外食を編集に回すだけで、コインが青天井にならない",
+    persona: "計算（Lv6）・P6g と P6", metric: "①空席と遊ぶ時間だけで決まる、外食1時間の稼ぎの上限（スタミナは料理で戻せるので数えない）÷ ふつうに遊ぶ人の1時間の新しいコイン ②外食だけを回す人の1日の新しいコイン ÷ ふつうに遊ぶ人",
+    pass: "どちらも 1.3 以下",
+    basis: "Ver.4 15節（無料の外食→編集の上限）・V-B09-3。外食はお金がかからない代わりに、空席（K-15）と時間で上限がつく",
+    ks: ["K-12", "K-15", "K-34", "K-45"],
+    measure(ctx) {
+      const k = ctx.k, f = v(k, "K-15");
+      const perHour = Math.min((f.streets * f.seatsPerStreet * 60) / f.recoverMin, 3600 / dineSec(k));
+      const cap = perHour * hobbyRates(k, 6).gourmet * dineSec(k) / 60;
+      const p6 = ctx.run("P6").reduce((s, r) => s + inTotal(r.st), 0) / SEEDS.length / PERSONAS.P6.days / (S120[0].len / 60);
+      const g = ctx.run("P6g").reduce((s, r) => s + inTotal(r.st), 0) / PERSONAS.P6g.days;
+      const b = ctx.run("P6").reduce((s, r) => s + inTotal(r.st), 0) / PERSONAS.P6.days;
+      const q1 = cap / p6, q2 = g / b;
+      return { value: `① ${f2(q1)}（上限 ${Math.round(cap)}/時）② ${f2(q2)}`, ok: q1 <= 1.3 && q2 <= 1.3 };
+    },
+  },
+  {
+    id: "BAL-17", axis: "趣味ごとの稼ぎ",
+    title: "長く遊ぶ人ほど稼げるが、短い人とログアウト型を置いていかない",
+    persona: "P2・P3・P4", metric: "1日あたりの新しいコイン: 2時間 ÷ 30分・ログアウト型 ÷ 30分",
+    pass: "2時間 ÷ 30分 1.5〜3.5・ログアウト型 ÷ 30分 0.3〜0.9",
+    basis: "原則6（遊びたいときに遊べる）・CN-11。時間は4倍でも稼ぎは比例させない（待ちで頭打ち）。ログアウト型は旅だけで3割以上",
+    ks: ["K-22", "K-45", "K-57"],
+    measure(ctx) {
+      const per = (n) => ctx.run(n).reduce((s, r) => s + inTotal(r.st), 0) / ctx.run(n).length / PERSONAS[n].days;
+      const a = per("P3") / per("P2"), b = per("P4") / per("P2");
+      return { value: `2時間 ${f2(a)}・ログアウト型 ${f2(b)}`, ok: a >= 1.5 && a <= 3.5 && b >= 0.3 && b <= 0.9 };
+    },
+  },
+  {
+    id: "BAL-18", axis: "趣味ごとの稼ぎ",
+    title: "ペットは元気が0でも世話が続けられる",
+    persona: "計算", metric: "元気を使わない世話の種類と、その経験値の速さ ÷ 全部の世話の経験値の速さ",
+    pass: "3種類以上・0.4 以上",
+    basis: "V-C08-3（元気が0でも、なでる・ご飯・お風呂・散歩はできる）。ペットはコインを稼がない（世話の楽しみ）",
+    ks: ["K-17", "K-18", "K-49"],
+    measure(ctx) {
+      const k = ctx.k, iv = v(k, "K-18"), xp = v(k, "K-49").xp, en = v(k, "K-17");
+      const costs = { play: en.play, trick: en.trick };
+      const rate = (c) => xp[c] / iv[c];
+      const all = Object.keys(iv).reduce((s, c) => s + rate(c), 0);
+      const free = Object.keys(iv).filter((c) => !(costs[c] > 0));
+      const q = free.reduce((s, c) => s + rate(c), 0) / all;
+      return { value: `${free.length}種類・${f2(q)}`, ok: free.length >= 3 && q >= 0.4 };
+    },
+  },
+
+  /* ---------------- 編集所 ---------------- */
+  {
+    id: "BAL-19", axis: "編集所", letter: "c",
+    title: "2時間集め続けても、入れ直しに戻らず、閉じたあと数時間で全部上がる",
+    persona: "P3・P6", metric: "閉じたときに入りきらなかった素材の数・閉じてから最後の1本が上がるまでの時間（最悪）",
+    pass: "0個・K-64 の editDoneMaxHours（6時間）以内",
+    basis: "オーナーの目安「2時間遊んで20個集めても、20回ログインし直さない」（Ver.4 11節）・V-D06-5",
+    ks: ["K-42", "K-43", "K-44", "K-64"],
+    measure(ctx) {
+      let unq = 0, dr = 0;
+      for (const n of ["P3", "P6"]) for (const r of ctx.run(n)) for (const m of r.sessions) { unq = Math.max(unq, m.unqueued); dr = Math.max(dr, m.drainSec); }
+      return { value: `${unq}個・${(dr / 3600).toFixed(1)}時間`, ok: unq === 0 && dr <= v(ctx.k, "K-64").editDoneMaxHours * 3600 };
+    },
+  },
+  {
+    id: "BAL-20", axis: "編集所",
+    title: "同時処理枠と美食家のレベルが、待ちを目に見えて縮める",
+    persona: "計算（P3 の閉じたときの最大の列）", metric: "枠2 → 枠6 で最後の1本までが縮む割合・美食家 Lv9 で1本の時間が縮む割合",
+    pass: "40% 以上・30% 以上",
+    basis: "V-D05-4（共同クエストで枠が増える）・V-C04（美食家の習熟が編集を早める）。増えたのが分かる差",
+    ks: ["K-43", "K-44"],
+    measure(ctx) {
+      const k = ctx.k, q = Math.max(...ctx.run("P3").flatMap((r) => r.sessions.map((m) => m.queueAtClose)), 1);
+      const drain = (slots) => Math.ceil(q / slots) * editSec(k, 1);
+      const a = 1 - drain(Math.max(...v(k, "K-43").tiers)) / drain(v(k, "K-43").initial);
+      const b = 1 - editSec(k, 9) / editSec(k, 1);
+      return { value: `${pct(a)}・${pct(b)}`, ok: a >= 0.4 && b >= 0.3 };
+    },
+  },
+  {
+    id: "BAL-21", axis: "編集所",
+    title: "編集を待つ価値がある（すぐ売るより高い）",
+    persona: "計算", metric: "編集の報酬 ÷ そのまま売った値",
+    pass: "2〜4倍",
+    basis: "調査 H12（確認済み: 加工すると素材のまま売るより高い）。2倍未満なら待たない、4倍を超えると売る道が死ぬ",
+    ks: ["K-46"],
+    measure(ctx) {
+      const q = 1 / v(ctx.k, "K-46").directShare;
+      return { value: `${f2(q)}倍`, ok: q >= 2 && q <= 4 };
+    },
+  },
+
+  /* ---------------- 品質と希少性 ---------------- */
+  {
+    id: "BAL-22", axis: "品質と希少性", letter: "h",
+    title: "3回撮っていちばん良い1枚を採っても、星が上がりすぎない",
+    persona: "計算（ふつうの腕前）", metric: "Lv10 で星5 になる割合・3回のいちばん良い星と1回の星の差（Lv1・Lv10）",
+    pass: "30% 以下・1.0 以下",
+    basis: "Ver.4 9節（★5 10% が3回なら 27.1%。説明用の仮値）。3回撮る形（V-C07-1）で、星5 が当たり前にならない",
+    ks: ["K-40", "K-52"],
+    measure(ctx) {
+      const k = ctx.k;
+      const p5 = mc(21, MC, (R) => (photoStar(k, 10, 0.6, R) === 5 ? 1 : 0));
+      let up = 0;
+      for (const lv of [1, 10]) {
+        const one = mc(22 + lv, MC, (R) => { for (;;) { const s = shotStar(k, lv, 0.6, R); if (s) return s; } });
+        const best = mc(24 + lv, MC, (R) => { for (;;) { const s = photoStar(k, lv, 0.6, R); if (s) return s; } });
+        up = Math.max(up, best - one);
+      }
+      return { value: `星5 ${pct(p5)}・差 ${f2(up)}`, ok: p5 <= 0.3 && up <= 1.0 };
+    },
+  },
+  {
+    id: "BAL-23", axis: "品質と希少性", letter: "i",
+    title: "新しい名所は、古い名所の上位版にならない",
+    persona: "計算", metric: "同じ希少度の名所の、出やすさ × 値打ちの、建った順による差",
+    pass: "差なし（1.00）",
+    basis: "Ver.4 15節（新しいものが古いものの単純な上位互換にならない）・V-C06-9（出やすさは希少度だけで決め、建った順で変えない）",
+    ks: ["K-39", "K-45"],
+    measure(ctx) {
+      const k = ctx.k, pool = landmarkPool(k, LANDMARKS.length, 10);
+      let q = 1;
+      for (const rar of ["common", "uncommon", "rare"]) {
+        const xs = pool.filter((p) => p.m.rarity === rar).map((p) => p.w * editReward(k, "photo", 3, rar));
+        if (xs.length > 1) q = Math.max(q, Math.max(...xs) / Math.min(...xs));
+      }
+      return { value: f2(q), ok: Math.abs(q - 1) < 1e-9 };
+    },
+  },
+  {
+    id: "BAL-24", axis: "品質と希少性",
+    title: "珍しいものは珍しいが、手が届かないほどではない",
+    persona: "P2（30日）・計算（Lv6）", metric: "30分の型が30日に出した旅の数 × 珍品の確率（期待値。2つで1都市ぶん）・外食と撮影で珍しい店と名所に当たる割合",
+    pass: "2つ以上・3〜20%",
+    basis: "調査 H2（確認済み: 希少さは出る条件と必要レベルで付く）。原則8（積み上げを大切に）。確率のものは期待値で見る（種の運の振れ幅を測らない）",
+    ks: ["K-24", "K-37", "K-39"],
+    measure(ctx) {
+      const k = ctx.k, p = v(k, "K-24");
+      const ex = Math.min(...ctx.run("P2").map((r) => Object.entries(r.st.tripLens).reduce((a, [L, n]) => a + n * p[L], 0)));
+      const dp = dishPool(k, 0, 6), lp = landmarkPool(k, LANDMARKS.length, 6);
+      const share = (pool, f) => pool.filter((x) => f(x) === "rare").reduce((a, x) => a + x.w, 0) / pool.reduce((a, x) => a + x.w, 0);
+      const q = (share(dp, (x) => x.d.rarity) + share(lp, (x) => x.m.rarity)) / 2;
+      return { value: `珍品 ${ex.toFixed(1)}・珍しい素材 ${pct(q)}`, ok: ex >= 2 && q >= 0.03 && q <= 0.2 };
+    },
+  },
+  {
+    id: "BAL-25", axis: "品質と希少性",
+    title: "星に値打ちの差があり、腕前と習熟で上がっていき、上限は1つの章で終わらない",
+    persona: "計算・P2（30日）", metric: "①星5 ÷ 星1 の値打ち ②Lv1 の料理の失敗の割合 ③30分の型がクッキング・美食家・名所写真家の Lv6（星5 の段）に届くまでの日数 ④5つの趣味が Lv10 に届くまでの日数（15〜30日の伸びから外挿）",
+    pass: "① 2倍以上 ② 10% 以下 ③ どれも 7〜30日 ④ どれも 60日以上",
+    basis: "調査 H1・H3（確認済み: 星1〜5・Lv6 で星5・上限 Lv10）。早すぎると目標が消え、遅すぎると届かない。章（1つの国）がおよそ1か月なので、上限は2つ目の章まで残す",
+    ks: ["K-26", "K-28", "K-29", "K-30", "K-32", "K-38", "K-41", "K-49", "K-51", "K-54"],
+    measure(ctx) {
+      const k = ctx.k, m = v(k, "K-54"), q = m[m.length - 1] / m[0];
+      const fail = mc(31, MC, (R) => (cookOutcome(k, 1, 1, 0.6, R) ? 0 : 1));
+      let lo = Infinity, hi = 0, cap = Infinity;
+      const top = v(k, "K-51").cum[v(k, "K-51").cap - 1];
+      for (const r of ctx.run("P2")) {
+        for (const h of ["cook", "gourmet", "photo"]) {
+          const t = firstEvent(r.st, `lv:${h}:6`), d = t === null ? Infinity : t / DAY;
+          lo = Math.min(lo, d); hi = Math.max(hi, d);
+        }
+        const a = r.st.xpByDay[15], b = r.st.xp, days = PERSONAS.P2.days - 15;
+        for (const h of Object.keys(b)) {
+          const rate = (b[h] - a[h]) / days;
+          const d = b[h] >= top ? (firstEvent(r.st, `lv:${h}:10`) ?? 0) / DAY : rate > 0 ? PERSONAS.P2.days + (top - b[h]) / rate : Infinity;
+          cap = Math.min(cap, d);
+        }
+      }
+      const fd = (d) => (d === Infinity ? "届かない" : `${d.toFixed(1)}日`);
+      return { value: `① ${f2(q)}倍 ② ${pct(fail)} ③ ${fd(lo)}〜${fd(hi)} ④ いちばん早い趣味 ${fd(cap)}`, ok: q >= 2 && fail <= 0.1 && lo >= 7 && hi <= 30 && cap >= 60 };
+    },
+  },
+  {
+    id: "BAL-26", axis: "品質と希少性",
+    title: "星5 の図鑑は、30日で埋まりきらず、手が届かないほどでもない",
+    persona: "P2（30日）", metric: "図鑑（レシピ・外食の料理・名所）に載ったもののうち、最高の星が5 のものの割合",
+    pass: "5〜60%",
+    basis: "原則8（積み上げを大切に）。図鑑の量は配信から足す中身で決まるので測らず（1章の確かめ表）、星の埋まりで、章のあいだ目標が残るかを見る",
+    ks: ["K-30", "K-35", "K-40", "K-51", "K-52"],
+    measure(ctx) {
+      let lo = 1, hi = 0;
+      for (const r of ctx.run("P2")) {
+        const d = r.st.dex, all = [...d.recipe.values(), ...d.dine.values(), ...d.landmark.values()];
+        const x = all.filter((s) => s === 5).length / all.length;
+        lo = Math.min(lo, x); hi = Math.max(hi, x);
+      }
+      return { value: `${pct(lo)}〜${pct(hi)}`, ok: lo >= 0.05 && hi <= 0.6 };
+    },
+  },
+
+  /* ---------------- スタミナとバフ ---------------- */
+  {
+    id: "BAL-27", axis: "スタミナとバフ", letter: "j",
+    title: "スタミナが0でも詰まない",
+    persona: "計算", metric: "①拾う採集のスタミナ・拾う食材だけで作れるレシピ（Lv1）②0 から撮影か入店1回ぶんまで戻る時間",
+    pass: "① 0・1つ以上 ② 30分以内",
+    basis: "V-D03-9（スタミナの輪: 拾う → 作る → 食べる）・原則6。試算で、拾う食材だけのレシピが無いと0のまま動けなくなることを確かめた（3章）",
+    ks: ["K-12", "K-13", "K-66"],
+    measure(ctx) {
+      const k = ctx.k, c = v(k, "K-12");
+      const pickOnly = RECIPES.filter((r) => r.tier === 1 && r.shake === 0 && r.reg === 0).length;
+      const sec = v(k, "K-13").secPerPoint * Math.max(c.dine, c.photo);
+      return { value: `① ${c.pick}・${pickOnly}つ ② ${Math.round(sec / 60)}分`, ok: c.pick === 0 && pickOnly >= 1 && sec <= 1800 };
+    },
+  },
+  {
+    id: "BAL-28", axis: "スタミナとバフ",
+    title: "揺するで集めた食材を食べても、スタミナが増え続けない",
+    persona: "計算", metric: "食材1つぶんの回復（星5）÷ 揺する1回のスタミナ",
+    pass: "1.0 以下",
+    basis: "V-D03-9（スタミナを使って集め、食べて戻す輪が、増える輪にならない）",
+    ks: ["K-12", "K-14"],
+    measure(ctx) {
+      const e = v(ctx.k, "K-14"), q = (e.perIngredient * Math.max(...e.starMult)) / v(ctx.k, "K-12").shake;
+      return { value: f2(q), ok: q <= 1.0 };
+    },
+  },
+  {
+    id: "BAL-29", axis: "スタミナとバフ",
+    title: "アプリのバフは値段に見合うが、買わないと損でもない",
+    persona: "計算（Lv6）", metric: "オーディオガイド・なに食べよ: 効く回数ぶんの稼ぎ ÷ 値段。スペリーブ: 珍品1つを早める値段 ÷ FlixBus 1回の値打ち",
+    pass: "0.6〜1.3・1〜5",
+    basis: "V-D04-8（必ず買うほうが得にならず、見合わなくもない）。調査 H10 の値段は確認できなかったので倣わない",
+    ks: ["K-19", "K-20", "K-24", "K-22"],
+    measure(ctx) {
+      const k = ctx.k, p = v(k, "K-19"), u = v(k, "K-20"), r = hobbyRates(k, 6);
+      const audio = (u.audioGuideUses * r.photo * photoSec() / 60) / p.audioGuide;
+      const nani = (u.nanitabeyoUses * r.gourmet * dineSec(k) / 60) / p.nanitabeyo;
+      const dp = v(k, "K-24").flix * (u.spelieveRareMult - 1);
+      const T = v(k, "K-22"), flix = T.items.flix * 9.5 + T.coins.flix;
+      const spe = (p.spelieve / dp) / flix;
+      return { value: `オーディオ ${f2(audio)}・なに食べよ ${f2(nani)}・スペリーブ ${f2(spe)}`, ok: [audio, nani].every((x) => x >= 0.6 && x <= 1.3) && spe >= 1 && spe <= 5 };
+    },
+  },
+
+  /* ---------------- デイリー ---------------- */
+  {
+    id: "BAL-30", axis: "デイリーの達成できること", letter: "g",
+    title: "デイリーは、どの状態の人にも出せる・終わる",
+    persona: "状態の組み合わせ（はじめて・途中・全部開いた・ペット無し・名所未建築・スタミナ0）", metric: "その状態で出せる依頼の型の数・1件にかかる遊びの時間・1回で回れる量",
+    pass: "型の数が K-05 以上・1件 K-07 の maxMin 以内・合計 totalMaxMin 以内・量が1回で回れる数以内",
+    basis: "V-G02-3（開いている趣味から出す）・V-G02-5（長い拘束を求めない）。ハートピアの5件（調査 H9）は、はじめての段で型が足りない",
+    ks: ["K-05", "K-07", "K-08"],
+    measure(ctx) {
+      const k = ctx.k, D = v(k, "K-07"), g = v(k, "K-08");
+      const spots = { pick: Math.round(g.pickSpots * g.activeShare), shake: Math.round(g.shakeSpots * g.activeShare) };
+      const sec = {
+        pick: ASSUME.walkPick + ASSUME.actPick, shake: ASSUME.walkPick + ASSUME.actPick, trip: ASSUME.dispatch,
+        cook: ASSUME.walkStove + cookSec(k, 1) + 3 * (ASSUME.walkPick + ASSUME.actPick), dine: dineSec(k), photo: photoSec() / 0.6,
+        edit: ASSUME.admin + photoSec(), pet: ASSUME.petCare,
+      };
+      const typeOf = { gather: ["pick", "shake"], trip: ["trip"], cook: ["cook"], dine: ["dine"], photo: ["photo"], edit: ["edit"], pet: ["pet"] };
+      const combos = {
+        はじめて: { cook: 0, dine: 0, photo: 0, pet: 0, landmarks: 1 },
+        途中_クッキングまで: { cook: 1, dine: 0, photo: 0, pet: 0, landmarks: 1 },
+        途中_名所未建築で写真家を選んだ: { cook: 1, dine: 0, photo: 1, pet: 0, landmarks: 0 },
+        全部開いた: { cook: 1, dine: 1, photo: 1, pet: 1, landmarks: 1 },
+        ペット無し: { cook: 1, dine: 1, photo: 1, pet: 0, landmarks: 1 },
+        名所未建築: { cook: 1, dine: 1, photo: 1, pet: 1, landmarks: 0 },
+      };
+      let ok = true, minTypes = Infinity, maxMin = 0, maxTot = 0;
+      for (const c of Object.values(combos)) {
+        const avail = [];
+        for (const [t, kinds] of Object.entries(typeOf)) for (const x of kinds) {
+          const on = x === "pick" || x === "shake" || x === "trip" ? true
+            : x === "photo" ? c.photo && c.landmarks > 0
+              : x === "edit" ? (c.dine || (c.photo && c.landmarks > 0))
+                : x === "pet" ? c.pet : c[x];
+          if (!on) continue;
+          const n = D.types[t][1];
+          const fits = x === "pick" || x === "shake" ? n <= spots[x] : true;
+          avail.push({ x, min: (n * sec[x]) / 60, fits });
+        }
+        minTypes = Math.min(minTypes, avail.length);
+        const mins = avail.map((a) => a.min).sort((a, b) => b - a);
+        maxMin = Math.max(maxMin, mins[0]);
+        const tot = mins.slice(0, v(k, "K-05")).reduce((a, b) => a + b, 0);
+        maxTot = Math.max(maxTot, tot);
+        ok = ok && avail.length >= v(k, "K-05") && avail.every((a) => a.fits && a.min <= D.maxMin) && tot <= D.totalMaxMin;
+      }
+      return { value: `型 最少 ${minTypes}・1件 最長 ${maxMin.toFixed(1)}分・合計 最長 ${maxTot.toFixed(1)}分`, ok };
+    },
+  },
+  {
+    id: "BAL-31", axis: "デイリーの達成できること",
+    title: "デイリーとレベルの報酬は上乗せにとどまる",
+    persona: "P2（30日）", metric: "新しいコインのうち、デイリーと島民レベルの報酬の割合",
+    pass: "25% 以下",
+    basis: "V-G02-8（デイリーをしない人の成長の道を細らせない）・原則1（交流させない＝義務にしない）",
+    ks: ["K-02", "K-05", "K-06"],
+    measure(ctx) {
+      const x = Math.max(...ctx.run("P2").map((r) => ((r.st.ledger.in.daily ?? 0) + (r.st.ledger.in.level ?? 0)) / inTotal(r.st)));
+      return { value: pct(x), ok: x <= 0.25 };
+    },
+  },
+
+  /* ---------------- 共同クエスト ---------------- */
+  {
+    id: "BAL-32", axis: "共同クエスト", letter: "k",
+    title: "少ない人数でも共同クエストが進む",
+    persona: "5人（P1・P2×2・P3・P4）と1人（P2）", metric: "はじめの名所・旅枠2・同時処理枠3 が開く日（5人）、はじめの名所が開く日（1人）",
+    pass: "5人: 名所 7日以内・旅枠2 と枠3 14日以内。1人: 名所 14日以内",
+    basis: "V-F01-3（1人でも始められる）・原則1（交流させない）。人数の係数は K-59",
+    ks: ["K-31", "K-43", "K-59", "K-60"],
+    measure(ctx) {
+      const s = coopDays(ctx, COMMUNITIES.small), o = coopDays(ctx, COMMUNITIES.solo);
+      const ok = s["名所1"] <= 7 && s["旅枠2"] <= 14 && s["同時処理枠3"] <= 14 && o["名所1"] <= 14;
+      return { value: `5人: 名所 ${s["名所1"].toFixed(1)}日・旅枠2 ${s["旅枠2"].toFixed(1)}日・枠3 ${s["同時処理枠3"].toFixed(1)}日／1人: 名所 ${o["名所1"].toFixed(1)}日`, ok };
+    },
+  },
+  {
+    id: "BAL-33", axis: "共同クエスト",
+    title: "大勢でも、共同クエストが一瞬で終わらない",
+    persona: "200人（P1・P2 3割ずつ・P3 15%・P4 25%）", metric: "はじめの名所が開く日・最後の計画（同時処理枠6）が開く日",
+    pass: "0.5日以上・30日以上",
+    basis: "Ver.4 15節（共同クエストの母数）。章（1つの国）がおよそ1か月なので、最後の計画は章の終わりまで残る",
+    ks: ["K-59", "K-60"],
+    measure(ctx) {
+      const d = coopDays(ctx, COMMUNITIES.large), last = Math.max(...Object.values(d));
+      return { value: `名所 ${d["名所1"].toFixed(2)}日・最後 ${last.toFixed(1)}日`, ok: d["名所1"] >= 0.5 && last >= 30 };
+    },
+  },
+
+  /* ---------------- 章と移行 ---------------- */
+  {
+    id: "BAL-34", axis: "章と移行",
+    title: "導入クエストだけで最後の趣味まで開き、はじめての日の10分で料理に届く",
+    persona: "計算・P5", metric: "ペットが開く段までの導入クエストの経験値 ÷ そこまでに要る島民経験値・はじめての日に初めて料理を作るまでの分",
+    pass: "1.0 以上・10分以内",
+    basis: "V-A05-3（導入クエストの経験値だけで最後の段まで届く）・CN-2a の6（待ちの長い遊びを最初に置かない）",
+    ks: ["K-01", "K-03", "K-04", "K-66"],
+    measure(ctx) {
+      const k = ctx.k, u = v(k, "K-03"), need = v(k, "K-01").need;
+      let req = 0;
+      for (let lv = 1; lv < u.pet; lv++) req += need[lv - 1];
+      const got = v(k, "K-04").filter((s) => s.stage < 5).reduce((a, s) => a + s.xp, 0);
+      let first = 0;
+      for (const r of ctx.run("P5")) { const t = firstEvent(r.st, "intro:cook"); first = Math.max(first, t === null ? Infinity : (t - PERSONAS.P5.sessions[0].at * 60) / 60); }
+      return { value: `${f2(got / req)}・${first === Infinity ? "作れない" : `${first.toFixed(1)}分`}`, ok: got >= req && first <= 10 };
+    },
+  },
+  {
+    id: "BAL-35", axis: "章と移行",
+    title: "趣味は1つずつ開き、30分の型でも1週間で全部そろう",
+    persona: "P2・P4", metric: "30分の型でペット（最後の趣味）が開く日（はじめの日を1日目と数える）・ログアウト型が旅歩き Lv4（FlixBus）に届くまでの日数",
+    pass: "2〜7日目（はじめの日には全部開かず、1週間のうちに全部開く）・7日以内",
+    basis: "原則7（1つずつ慣れてから次）・原則6。ハートピアは解放をデイリーの勲章に結び付けている（調査 H7 確認済み）が、段ごとの量は食い違い（低）で日数は出せないので倣わない。速さは4章でご判断を仰ぐ",
+    ks: ["K-01", "K-04", "K-25", "K-26", "K-51"],
+    measure(ctx) {
+      let lo = Infinity, hi = 0, f = 0;
+      for (const r of ctx.run("P2")) { const u = r.st.unlockDay.pet; const d = u === undefined ? Infinity : Math.floor(u / DAY); lo = Math.min(lo, d); hi = Math.max(hi, d); }
+      for (const r of ctx.run("P4")) { const t = firstEvent(r.st, "lv:travel:4"); f = Math.max(f, t === null ? Infinity : t / DAY); }
+      const dd = (x) => (x === Infinity ? "開かない" : `${x + 1}日目`);
+      return { value: `${lo === hi ? dd(lo) : `${dd(lo)}〜${dd(hi)}`}・${f === Infinity ? "届かない" : `${f.toFixed(1)}日`}`, ok: lo >= 1 && hi <= 6 && f <= 7 };
+    },
+  },
+  {
+    id: "BAL-36", axis: "章と移行",
+    title: "切り替えで、星とレベルが損も得もしない",
+    persona: "計算", metric: "調理中の皿の既定の星が、Lv1 の星の中央値と上限の間か・経験値の写しでレベルが下がる段の数",
+    pass: "間にある・0",
+    basis: "V-C10-7（レベルを下げない）・原則8（積み上げた成果を大切に）",
+    ks: ["K-61", "K-62", "K-51", "K-52"],
+    measure(ctx) {
+      const k = ctx.k, s = v(k, "K-61");
+      const xs = [];
+      const R = rng(41);
+      for (let i = 0; i < MC; i++) { const x = cookOutcome(k, 1, 1, 0.6, R); if (x) xs.push(x); }
+      xs.sort((a, b) => a - b);
+      const med = xs[Math.floor(xs.length / 2)], cap = starCap(k, 1);
+      const m = v(k, "K-62"), cum = v(k, "K-51").cum;
+      let drops = 0;
+      for (let L = 1; L <= 10; L++) for (const fr of [0, 0.5, 0.99]) {
+        const oldXp = m.oldCum[L - 1] + fr * ((m.oldCum[L] ?? m.oldCum[L - 1]) - m.oldCum[L - 1]);
+        const newXp = cum[L - 1] + fr * ((cum[L] ?? cum[L - 1]) - cum[L - 1]);
+        void oldXp;
+        if (hobbyLevel(k, newXp) < L) drops++;
+      }
+      return { value: `既定 ${s}（中央値 ${med}・上限 ${cap}）・下がる段 ${drops}`, ok: s >= med && s <= cap && drops === 0 };
+    },
+  },
+];
+
+/* ------------------------------------------------------------ 対照（BREAK=） */
+
+/**
+ * 制約ごとに、K の値を壊して「その制約だけ」を落とす。`apply(k)` は写しを書き換える。
+ * `kind`: 値 = 遊びの値を壊す（本物の対照）／線 = 合格線（K-64 など）を壊す（測りが効いているかの対照）
+ */
+export const BREAKS = {
+  "BAL-01": { kind: "線", note: "K-64 の idleMax を -0.01 に（2時間の型の測りが効いているか）", apply: (k) => { k["K-64"].value.idleMax = -0.01; } },
+  "BAL-02": { kind: "値", note: "K-66 はじめの拾う食材を 3（1回ぶん）に", apply: (k) => { k["K-66"].value.pick = 3; } },
+  "BAL-03": { kind: "値", note: "K-16 撮影の機会の戻りを 12分に", apply: (k) => { k["K-16"].value.recoverMin = 12; } },
+  "BAL-04": { kind: "線", note: "K-64 の idleMaxShort を -0.01 に（5分・30分の型の測りが効いているか）", apply: (k) => { k["K-64"].value.idleMaxShort = -0.01; } },
+  "BAL-05": { kind: "値", note: "K-65 広告の1日の回数を 30 に", apply: (k) => { k["K-65"].value.adPerDayAssumed = 30; } },
+  "BAL-06": { kind: "値", note: "K-63 を 100回に", apply: (k) => { k["K-63"].value = 100; } },
+  "BAL-07": { kind: "値", note: "K-09 拾う採集の戻りを 8分に", apply: (k) => { k["K-09"].value.pickMin = 8; } },
+  "BAL-08": { kind: "値", note: "K-22 バスの持ち帰りを 食材1・コイン5 に（徒歩より少ない）", apply: (k) => { k["K-22"].value.items.bus = 1; k["K-22"].value.coins.bus = 5; } },
+  "BAL-09": { kind: "値", note: "K-22 後の都市ほど量を 5% ずつ増やす", apply: (k) => { k["K-22"].value.citySizeStep = 0.05; } },
+  "BAL-10": { kind: "値", note: "K-57 基本の食材の販売値を 13 に", apply: (k) => { k["K-57"].value.sale.basic = 13; } },
+  "BAL-11": { kind: "値", note: "K-58 手数料を 0 に", apply: (k) => { k["K-58"].value.fee = 0; } },
+  "BAL-12": { kind: "値", note: "K-45 写真の編集の基礎を 25 に（名所写真家の割合が5割を超える）", apply: (k) => { k["K-45"].value.base.photo = 25; } },
+  "BAL-13": { kind: "値", note: "K-33 レシピと K-47 ペットの値段を 1/10 に", apply: (k) => { k["K-33"].value.byTier = k["K-33"].value.byTier.map((x) => x / 10); k["K-47"].value.byOrder = k["K-47"].value.byOrder.map((x) => x / 10); } },
+  "BAL-14": { kind: "値", note: "K-47 はじめのペットを 2400 に", apply: (k) => { k["K-47"].value.byOrder[0] = 2400; } },
+  "BAL-15": { kind: "値", alsoFails: ["BAL-16"], note: "K-27 合図1つの秒を 26 に（クッキングが遅い）。BAL-16 も一緒に落ちる（料理が減り、2時間の型の1時間の稼ぎが下がるため）", apply: (k) => { k["K-27"].value.secPerSignal = 26; } },
+  "BAL-16": { kind: "値", note: "K-15 空席の戻りを 3分に（外食の上限が時間だけで決まる）", apply: (k) => { k["K-15"].value.recoverMin = 3; } },
+  "BAL-17": { kind: "値", note: "K-57 地域の素材の買い取りを 40・K-22 徒歩とバスのコインを 5・15 に（ログアウト型だけが得をする）", apply: (k) => { k["K-57"].value.buyback.regional = 40; k["K-22"].value.coins.walk = 5; k["K-22"].value.coins.bus = 15; } },
+  "BAL-18": { kind: "値", note: "K-49 元気を使わない世話の経験値を 1〜2 に", apply: (k) => { Object.assign(k["K-49"].value.xp, { pet: 1, feed: 2, bath: 2, walk: 2 }); } },
+  "BAL-19": { kind: "値", note: "K-44 編集1本の基礎を 30分に", apply: (k) => { k["K-44"].value.baseMin = 30; } },
+  "BAL-20": { kind: "値", note: "K-44 美食家のレベルでの短縮を Lv ごと 1% に", apply: (k) => { k["K-44"].value.cutPerLevel = 0.01; } },
+  "BAL-21": { kind: "値", note: "K-46 直接売る値を編集の 0.8 に", apply: (k) => { k["K-46"].value.directShare = 0.8; } },
+  "BAL-22": { kind: "値", note: "K-40 星の出方を 星5 に寄せる", apply: (k) => { k["K-40"].value.starDist = [0.05, 0.1, 0.2, 0.3, 0.35]; } },
+  "BAL-23": { kind: "値", note: "K-39 後に建った名所ほど出やすく（1つごと +50%）", apply: (k) => { k["K-39"].value.newerWeightBonus = 0.5; } },
+  "BAL-24": { kind: "値", note: "K-37・K-39 珍しい店と名所の出やすさを 0 に", apply: (k) => { k["K-37"].value.weights.rare = 0; k["K-39"].value.weights.rare = 0; } },
+  "BAL-25": { kind: "値", note: "K-54 星の倍率を 1・1.25・1.5・1.75・1.95 に（星5 が星1 の2倍に届かない）", apply: (k) => { k["K-54"].value = [1, 1.25, 1.5, 1.75, 1.95]; } },
+  "BAL-26": { kind: "値", note: "K-52 星5 の段を Lv11（届かない）に", apply: (k) => { k["K-52"].value.capByLevel = [[1, 3], [4, 4], [11, 5]]; } },
+  "BAL-27": { kind: "値", note: "K-13 スタミナの戻りを 1点 200秒に", apply: (k) => { k["K-13"].value.secPerPoint = 200; } },
+  "BAL-28": { kind: "値", note: "K-12 揺するのスタミナを 7 に", apply: (k) => { k["K-12"].value.shake = 7; } },
+  "BAL-29": { kind: "値", note: "K-19 オーディオガイドを 1000 に", apply: (k) => { k["K-19"].value.audioGuide = 1000; } },
+  "BAL-30": { kind: "値", note: "K-07 採集の依頼の量を 4〜20 に", apply: (k) => { k["K-07"].value.types.gather = [4, 20]; } },
+  "BAL-31": { kind: "値", note: "K-06 デイリー1件のコインを 90 に", apply: (k) => { k["K-06"].value.coins = 90; } },
+  "BAL-32": { kind: "値", note: "K-59 人数の係数を 1.5 に", apply: (k) => { k["K-59"].value.alpha = 1.5; } },
+  "BAL-33": { kind: "値", note: "K-60 計画の基準を全部 1/20 に", apply: (k) => { for (const p of k["K-60"].value.projects) p.base /= 20; } },
+  "BAL-34": { kind: "値", note: "K-01 Lv4→5 に要る量を 600 に（導入クエストでは届かない）", apply: (k) => { k["K-01"].value.need[3] = 600; } },
+  "BAL-35": { kind: "値", note: "K-04 Lv3 にする手順を外す（30分の型が初日に全部開く）", apply: (k) => { k["K-04"].value = k["K-04"].value.filter((x) => !x.ev.startsWith("lv:")); let need = [0, 0, 0, 0]; for (const x of k["K-04"].value) if (x.stage < 5) need[x.stage - 1] += x.xp; k["K-01"].value.need = [...need, k["K-01"].value.need[4]]; } },
+  "BAL-36": { kind: "値", note: "K-61 既定の星を 4 に", apply: (k) => { k["K-61"].value = 4; } },
+};
+
+/** 制約を全部測る */
+export function evaluate(k) {
+  const ctx = makeCtx(k);
+  return CHECKS.map((c) => {
+    let r;
+    try { r = c.measure(ctx); } catch (e) { r = { value: `測れない: ${e.message}`, ok: false }; }
+    return { id: c.id, axis: c.axis, letter: c.letter ?? "", title: c.title, persona: c.persona, metric: c.metric, pass: c.pass, value: r.value, ok: r.ok };
+  });
+}
+
+/**
+ * 対照を1つ回す。合格 = 狙った制約が落ち、ほかに落ちたのが `alsoFails`（申告した結びつき）だけ。
+ * 素の状態で落ちている制約は数えない（素で落ちているものは 3章に書く）
+ */
+export function runBreak(id, baseFails = new Set()) {
+  const b = BREAKS[id];
+  const k = cloneK();
+  b.apply(k);
+  const res = evaluate(k);
+  const newly = res.filter((r) => !r.ok && !baseFails.has(r.id)).map((r) => r.id);
+  const target = res.find((r) => r.id === id);
+  const extra = newly.filter((x) => x !== id);
+  const allowed = new Set(b.alsoFails ?? []);
+  const ok = !target.ok && extra.every((x) => allowed.has(x));
+  return { id, kind: b.kind, note: b.note, ok, targetFailed: !target.ok, extra, value: target.value };
+}

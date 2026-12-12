@@ -1,0 +1,114 @@
+/**
+ * 島のくらし Ver.4 の数値の試算（`tools/game/v4sim/`）を、依存なしの node だけで確かめる。
+ *
+ *     node tools/game/v4sim/v4sim_selftest.mjs
+ *
+ * 0＝ぜんぶ通った / 1＝見つかった（制約が落ちた・表が欠けた） / 2＝数えるものが無い（対照が効かない・測れない）。
+ *
+ * `python/selftest_runner.py` の MJS_ROOTS に `tools/game/v4sim` を足してあるので、PR ごとに走る。
+ *
+ * ## 何を見るか
+ *
+ *   1. **同じ種なら同じ結果**（2回回して突き合わせる）
+ *   2. **K-01〜K-66 が欠けずに在る**（`k.mjs`）。試作で確定のものは仮の範囲を持つ
+ *   3. **制約と対照が揃っている**: 制約ごとに対照が1つ以上・`k.mjs` が名指す制約が在る・(a)〜(k) が全部制約になっている
+ *   4. **素の値で全部の制約が合格**（落ちたら 1。数値の仕様 3章と食い違う）
+ *   5. **対照が狙いどおりに落ちる**: `BREAK=` の値で、狙った制約が落ち、ほかは落ちない（申告した結びつきだけは一緒に
+ *      落ちてよい）。狙いが落ちない対照は、測りが数えていない（2）
+ *   6. **数値の仕様の表が揃っている**: `docs/island-game-v4-balance.md` の 2章に K-01〜K-66、1章に BAL の全部
+ *
+ * 対照が効かないときは、数を出さずに 2 で止まる（`docs/island-standards.md` §15。0件はいちばん合格に見える）。
+ */
+
+import { readFileSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { cloneK, K_IDS } from "./k.mjs";
+import { CHECKS, BREAKS, evaluate, runBreak } from "./checks.mjs";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const DOC = join(HERE, "..", "..", "..", "docs", "island-game-v4-balance.md");
+
+const problems = [];
+const noCount = [];
+const say = (ok, msg) => console.log(`${ok ? "ok  " : "NG  "} ${msg}`);
+
+// 1. 同じ種なら同じ結果
+{
+  const a = JSON.stringify(evaluate(cloneK())), b = JSON.stringify(evaluate(cloneK()));
+  say(a === b, "同じ種で2回回して、同じ表になる");
+  if (a !== b) problems.push("決まった種で結果が揺れる");
+}
+
+// 2. K-01〜K-66
+{
+  const want = Array.from({ length: 66 }, (_, i) => `K-${String(i + 1).padStart(2, "0")}`);
+  const missing = want.filter((x) => !K_IDS.includes(x));
+  const extra = K_IDS.filter((x) => !want.includes(x));
+  const k = cloneK();
+  const bad = K_IDS.filter((id) => {
+    const e = k[id];
+    if (!e.what || e.value === undefined || !e.basis) return true;
+    if (e.how !== "試算で確定" && e.how !== "試作で確定") return true;
+    return e.how === "試作で確定" && !e.range;
+  });
+  say(!missing.length && !extra.length && !bad.length, `K の表 ${K_IDS.length} 件（欠け ${missing.length}・余り ${extra.length}・書きかけ ${bad.length}）`);
+  if (missing.length || extra.length || bad.length) problems.push(`K の表: 欠け ${missing.join(" ")} 余り ${extra.join(" ")} 書きかけ ${bad.join(" ")}`);
+}
+
+// 3. 制約と対照
+{
+  const ids = new Set(CHECKS.map((c) => c.id));
+  const noBreak = CHECKS.filter((c) => !BREAKS[c.id]).map((c) => c.id);
+  const k = cloneK();
+  const dangling = [...new Set(K_IDS.flatMap((id) => k[id].bal))].filter((b) => !ids.has(b));
+  const letters = new Set(CHECKS.map((c) => c.letter).filter(Boolean));
+  const lackLetters = "abcdefghijk".split("").filter((x) => !letters.has(x));
+  const unlinked = K_IDS.filter((id) => !k[id].bal.length && id !== "K-36");
+  const ok = !noBreak.length && !dangling.length && !lackLetters.length && !unlinked.length;
+  say(ok, `制約 ${ids.size}・対照の無い制約 ${noBreak.length}・在らない制約を名指す K ${dangling.length}・制約になっていない (a)〜(k) ${lackLetters.length}・どの制約にも効かない K ${unlinked.length}`);
+  if (!ok) problems.push(`制約と対照: 対照なし ${noBreak.join(" ")} 宙に浮いた名指し ${dangling.join(" ")} 無い項目 ${lackLetters.join(" ")} 効かない K ${unlinked.join(" ")}`);
+}
+
+// 4. 素の値
+const base = evaluate(cloneK());
+const baseFails = new Set(base.filter((r) => !r.ok).map((r) => r.id));
+say(!baseFails.size, `素の値で ${base.length} の制約のうち ${base.length - baseFails.size} が合格`);
+if (baseFails.size) problems.push(`素の値で落ちた制約: ${[...baseFails].join(" ")}`);
+
+// 5. 対照
+{
+  const res = Object.keys(BREAKS).map((id) => runBreak(id, baseFails));
+  const dead = res.filter((r) => !r.targetFailed).map((r) => r.id);
+  const wide = res.filter((r) => r.targetFailed && !r.ok).map((r) => `${r.id}（ほかに ${r.extra.join("・")}）`);
+  say(!dead.length && !wide.length, `対照 ${res.length}: 狙いどおり ${res.filter((r) => r.ok).length}・狙いが落ちない ${dead.length}・ほかも落とす ${wide.length}`);
+  if (dead.length) noCount.push(`狙いが落ちない対照: ${dead.join(" ")}`);
+  if (wide.length) problems.push(`ほかの制約も落とす対照: ${wide.join(" ")}`);
+}
+
+// 6. 数値の仕様の表
+{
+  if (!existsSync(DOC)) {
+    say(false, "docs/island-game-v4-balance.md が無い");
+    problems.push("数値の仕様が無い");
+  } else {
+    const md = readFileSync(DOC, "utf8");
+    const ch = (n) => { const m = md.split(/\n## /).find((x) => x.startsWith(`${n}.`) || x.startsWith(`${n}章`)); return m ?? ""; };
+    const ch1 = ch(1), ch2 = ch(2);
+    const kMiss = K_IDS.filter((id) => !new RegExp(`^\\| ${id} \\|`, "m").test(ch2));
+    const bMiss = CHECKS.map((c) => c.id).filter((id) => !new RegExp(`\\| ${id} \\|`).test(ch1));
+    say(!kMiss.length && !bMiss.length, `数値の仕様: 2章の K ${K_IDS.length - kMiss.length}/${K_IDS.length}・1章の制約 ${CHECKS.length - bMiss.length}/${CHECKS.length}`);
+    if (kMiss.length || bMiss.length) problems.push(`数値の仕様の表の欠け: ${[...kMiss, ...bMiss].join(" ")}`);
+  }
+}
+
+if (noCount.length) {
+  console.log(`\n数えるものが無い（2）: ${noCount.join(" / ")}`);
+  process.exitCode = 2;
+} else if (problems.length) {
+  console.log(`\n見つかった（1）:\n- ${problems.join("\n- ")}`);
+  process.exitCode = 1;
+} else {
+  console.log("\nぜんぶ通った（0）");
+  process.exitCode = 0;
+}
