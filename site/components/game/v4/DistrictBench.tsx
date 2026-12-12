@@ -5,7 +5,8 @@
  *
  * Ver.4 の島の配置（`district.ts`・`island4.ts`）を、いまの島の引きの絵（`poster.wide`）の上に重ねて見せる。
  * 地区（バザール・新市街・旧市街）・飲食店街・基本採集の場所・展望台・休む場所・宿と宿の台所（コンロの置き場）・
- * 乗り場・売店・市場・レシピ屋・編集所・ペットの家。
+ * 乗り場・売店・市場・レシピ屋・編集所・ペットの家。島に立つ NPC（`keepers.ts`。乗り場のタカシおじさんと案内鳥・
+ * 宿の台所のシェフおじ・宿の前のネクストレベルニキ・レシピ屋のフレッド）は、Ver.4 の島の表の立ち位置に絵で立たせる。
  *
  * - **歩く**: 地図か行き先の一覧を押すと、いまいる所からそこまで歩く。秒は道の網の上の最短（`layout.ts`。
  *   島の地形の確かめと同じ物差し）。歩く絵は縮めて見せ、秒は本物の歩く速さで出す
@@ -20,7 +21,8 @@
 
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import type { MaterialId } from "@/content/game";
-import { gameSize, materialArt, smallSrc } from "../art";
+import { ART, gameSize, materialArt, smallSrc } from "../art";
+import { keepersOn } from "../keepers";
 import { makeGeo, WALK_SPEED } from "../layout";
 import { BALKANS } from "../islands/balkans";
 import type { XY } from "../islands/types";
@@ -123,6 +125,8 @@ const NEW_PATHS = D.paths.filter((p) => !OLD_PATHS.has(p.id));
 const NEW_AREAS = D.areas.filter((a) => !OLD_AREAS.has(a.id) || a.id === "market-square");
 /** いまの島の市場の面（宿が建つ所。引きの絵の古い市場を雪で覆う） */
 const OLD_MARKET = BALKANS.areas.find((a) => a.id === "market-square");
+/** 島に立つ NPC と立つ所（Ver.4 の島の表。`placeOf` の立ち位置）。奥から並べる */
+const NPCS = keepersOn(D).sort((a, b) => a.at[1] - b.at[1]);
 /** 名前を出す向き（混む所だけ。既定は点の上） */
 const LABEL_AT: Record<string, "below" | "right" | "left"> = {
   kitchen: "below",
@@ -366,6 +370,12 @@ export default function DistrictBench({ v, busy, setBusy, api, setView }: Props)
             <Pic key={`b${i}`} k="bench" x={p.x} y={p.y + 10} w={62} flip={p.flip} />
           ))}
           {D.decor.filter((p) => p.zone === "ride-stop").map((p, i) => <Pic key={`r${i}`} k="adventure-signpost" x={p.x} y={p.y} w={60} />)}
+          {/* 島に立つ NPC（島の上と同じ縮尺。足元が立ち位置） */}
+          {NPCS.map(({ keeper, at: [x, y] }) => {
+            const a = ART[keeper.id];
+            const e = gameSize(keeper.id);
+            return a?.src && e ? <Pic key={keeper.id} k={keeper.id} x={x} y={y} w={e.w * a.k} /> : null;
+          })}
 
           {/* 採集の場所（出ているものは食材の絵） */}
           {(viewId === "all" ? [] : DESTS.filter((d) => d.kind === "gather" && inBox(d.at, view.box))).map((d) => {

@@ -1633,6 +1633,15 @@
    0.944
   ]
  },
+ "npc-guide": {
+  "src": "/tip/bird-receive.webp",
+  "w": 278,
+  "h": 284,
+  "anchor": [
+   0.466,
+   0.898
+  ]
+ },
  "npc-nextlevel": {
   "src": "/game/npc/npc-nextlevel.webp",
   "w": 200,
