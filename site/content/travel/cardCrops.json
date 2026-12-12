@@ -63,6 +63,22 @@
   "small": "/travel/france/south-france/eze-card-480.webp",
   "src": "/travel/france/south-france/eze-card-960.webp"
  },
+ "/travel/georgia/borjomi/bus-960.webp": {
+  "small": "/travel/georgia/borjomi/bus-card-480.webp",
+  "src": "/travel/georgia/borjomi/bus-card-960.webp"
+ },
+ "/travel/georgia/kutaisi/cheese-960.webp": {
+  "small": "/travel/georgia/kutaisi/cheese-card-480.webp",
+  "src": "/travel/georgia/kutaisi/cheese-card-960.webp"
+ },
+ "/travel/georgia/mestia/towers-960.webp": {
+  "small": "/travel/georgia/mestia/towers-card-480.webp",
+  "src": "/travel/georgia/mestia/towers-card-960.webp"
+ },
+ "/travel/georgia/zugdidi/market-960.webp": {
+  "small": "/travel/georgia/zugdidi/market-card-480.webp",
+  "src": "/travel/georgia/zugdidi/market-card-960.webp"
+ },
  "/travel/germany/berlin/station-960.webp": {
   "small": "/travel/germany/berlin/station-card-480.webp",
   "src": "/travel/germany/berlin/station-card-960.webp"
