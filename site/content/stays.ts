@@ -139,7 +139,7 @@ export const STAYS: Stay[] = [
   { country: "azerbaijan", cities: ["baku"], from: "2025-06-29", to: "2025-07-18" },
   {
     country: "georgia",
-    cities: ["トビリシ", "kutaisi", "zugdidi", "mestia", "kazbegi", "borjomi", "batumi"],
+    cities: ["tbilisi", "kutaisi", "zugdidi", "mestia", "kazbegi", "borjomi", "batumi"],
     from: "2025-07-19",
     to: "2026-04-18",
     guides: [
@@ -169,13 +169,22 @@ export const STAYS: Stay[] = [
      （`docs/island-misses.md` #24）。 */
   {
     country: "georgia",
-    cities: ["トビリシ", "kazbegi"],
+    cities: ["tbilisi", "kazbegi"],
     from: "2026-05-23",
     to: "2026-09-11",
     guides: [
       {
+        name: "ジョージア・トビリシ",
+        city: "tbilisi",
+        /* 頭はトビリシの面の表紙と同じキャッチ（`content/guidebook/georgia-tbilisi.ts` の `lead`）。後ろは面の題と同じ */
+        lead: "「コーカサスの真珠」と称えられた街。観光ガイドと見どころマップ",
+        icon: "oldtown",
+      },
+      {
         name: "ジョージア・カズベキ",
         city: "kazbegi",
+        /* トビリシの案内（滞在の頭 2026-05-23 から）に続いて、カズベキに居はじめた日（配信の最初の回 2026-08-01）から替わる */
+        from: "2026-08-01",
         /* 頭はカズベキの面の表紙と同じキャッチ（`content/guidebook/georgia-kazbegi.ts` の `lead`）。後ろは面の題と同じ */
         lead: "コーカサスの峰に抱かれた 山の町 カズベキ。観光ガイドと見どころマップ",
         icon: "mountain",
