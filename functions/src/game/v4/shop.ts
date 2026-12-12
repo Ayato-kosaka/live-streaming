@@ -1,13 +1,17 @@
 /**
- * 島のくらし Ver.4 の**売店**（`docs/island-game-v4.md` 19章 V-B07-1〜V-B07-4・V-B04・V-B05、9章のバフ。
- * 段11。#1772）。
+ * 島のくらし Ver.4 の**売店**（`docs/island-game-v4.md` 19章 V-B07-1〜V-B07-4・
+ * V-B04・V-B05、9章のバフ。段11。#1772）。
  *
- * | 向き | 品 | 値段 | 1日の上限（K-57） |
- * | --- | --- | --- | --- |
- * | 売店が売る（遊ぶ人が買う） | 食材のうち K-57 の `sale` に値段のある分け方（いまは基本の食材だけ） | K-57 `sale` | `saleCapPerDay`（買った食材の数） |
- * | 〃 | アプリのバフの品 `b:<アプリ>`（`buff.ts`） | K-19 | なし（重ねて使えない。V-D04-5） |
- * | 売店が買い取る（遊ぶ人が売る） | 食材・料理（`parts/cook.ts` の `shop.sell`。段5） | K-57 `buyback`・K-56 | `buybackCapPerDay`（受け取ったコイン） |
- * | 〃 | 動画素材 `v:<外食の料理>:<星>`（段11で足した） | K-45 × K-54 × 希少度 × K-46 | 同じ |
+ * 品ごとの値段と1日の上限（K-57）:
+ *
+ * - **売店が売る（遊ぶ人が買う）**
+ *   - 食材のうち K-57 の `sale` に値段のある分け方（いまは基本の食材だけ）。
+ *     値段は K-57 `sale`。上限は `saleCapPerDay`（買った食材の数）
+ *   - アプリのバフの品 `b:<アプリ>`（`buff.ts`）。値段は K-19。上限なし
+ *     （重ねて使えない。V-D04-5）
+ * - **売店が買い取る（遊ぶ人が売る）**。上限はどれも `buybackCapPerDay`（受け取ったコイン）
+ *   - 食材・料理（`parts/cook.ts` の `shop.sell`。段5）。値段は K-57 `buyback`・K-56
+ *   - 動画素材 `v:<外食の料理>:<星>`（段11で足した）。値段は K-45 × K-54 × 希少度 × K-46
  *
  * - 売店は料理・珍品・メディア素材・地域の素材を売らない（V-B07-4。K-57 に販売値の無い品は売らない）
  * - 同じ品の買い取り値は販売値を超えない（V-B07-3）。売店で買った食材だけで作った料理を売っても、
@@ -54,7 +58,10 @@ export function foodSalePrice(food: string): number | null {
   return typeof p === "number" && p > 0 ? p : null;
 }
 
-/** 売店が売る食材（Ver.4 の食材の一覧の順） */
+/**
+ * 売店が売る食材（Ver.4 の食材の一覧の順）。
+ * @return {string[]} 食材
+ */
 export function saleFoods4(): string[] {
   return FOODS4.filter((f) => foodSalePrice(f) !== null);
 }
@@ -184,7 +191,9 @@ export function editReward4(
  * @param {string} key 鍵
  * @return {{dish: string, star: number} | null} 料理と星
  */
-export function parseMediaKey(key: string): {dish: string; star: number} | null {
+export function parseMediaKey(
+  key: string,
+): {dish: string; star: number} | null {
   const m = /^v:([a-z0-9-]+):(\d+)$/.exec(key);
   if (!m) return null;
   const star = Number(m[2]);
@@ -257,7 +266,8 @@ export function shopView(s: Life4, island: string, now: number): ShopView4 {
   media.sort((a, b) => a.dish.localeCompare(b.dish) || b.star - a.star);
   return {
     foods: saleFoods4().map((f) => ({key: `m:${f}`, food: f,
-      price: foodSalePrice(f) as number, have: itemCount4(s, island, `m:${f}`)})),
+      price: foodSalePrice(f) as number,
+      have: itemCount4(s, island, `m:${f}`)})),
     bought: {n: boughtToday(s, now), cap: K["K-57"].saleCapPerDay},
     sold: {coins: soldToday(s, now), cap: K["K-57"].buybackCapPerDay},
     buffs: BUFFS4.map((d) => ({

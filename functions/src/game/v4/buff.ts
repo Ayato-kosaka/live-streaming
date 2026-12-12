@@ -1,13 +1,17 @@
 /**
- * 島のくらし Ver.4 の**アプリのバフ3つ**（`docs/island-game-v4.md` 9章 V-D04-1〜V-D04-8。段11。#1772）。
+ * 島のくらし Ver.4 の**アプリのバフ3つ**（`docs/island-game-v4.md` 9章 V-D04-1〜V-D04-8。
+ * 段11。#1772）。
  *
  * あやとが作った3つのアプリを、売店で買う「回数で効く」バフにする。バフなしでも全部遊べる（V-D04-6）。
  *
- * | アプリ（`site/content/apps.ts` の slug） | 効く趣味 | 値段 | 効き目 |
- * | --- | --- | --- | --- |
- * | `spelieve`（スペリーブ） | 旅歩き | K-19 `spelieve` | 使ったあとに出発する旅1回の、珍品の当たりの確率を K-20 `spelieveRareMult` 倍（V-D04-2） |
- * | `nanikore`（なにこれオーディオガイド） | 名所写真家 | K-19 `audioGuide` | K-20 `audioGuideUses` 回の撮影の機会のぶん、機会の数が減らない（V-D04-3） |
- * | `nanitabeyo`（なに食べよ） | 美食家 | K-19 `nanitabeyo` | K-20 `nanitabeyoUses` 回の入店のぶん、使った席がすぐ次の店で埋まる（V-D04-4） |
+ * アプリ（`site/content/apps.ts` の slug）ごとの、効く趣味・値段・効き目:
+ *
+ * - `spelieve`（スペリーブ）: 旅歩き。値段は K-19 `spelieve`。使ったあとに出発する旅1回の、
+ *   珍品の当たりの確率を K-20 `spelieveRareMult` 倍（V-D04-2）
+ * - `nanikore`（なにこれオーディオガイド）: 名所写真家。値段は K-19 `audioGuide`。
+ *   K-20 `audioGuideUses` 回の撮影の機会のぶん、機会の数が減らない（V-D04-3）
+ * - `nanitabeyo`（なに食べよ）: 美食家。値段は K-19 `nanitabeyo`。
+ *   K-20 `nanitabeyoUses` 回の入店のぶん、使った席がすぐ次の店で埋まる（V-D04-4）
  *
  * ## 持ち方（表1-3 の `buffs`・表1-4 の `b:<アプリ>`）
  *
@@ -20,9 +24,10 @@
  *
  * ## 趣味の側が読む口（1行で読める）
  *
- * - 旅歩き（`travel.ts` の `dispatchTrip`）: `boardTrip(s, 旅枠)` で付け、`rareMult(付いたか)` を確率に掛ける。
- *   受け取り（`receiveTrip`）で `landTrip(s, 旅枠)`
- * - 美食家（`gourmet.ts` の `enterShop`）: 席を使うときに `spendBuff(s, "nanitabeyo")`。真なら席をすぐ戻す
+ * - 旅歩き（`travel.ts` の `dispatchTrip`）: `boardTrip(s, 旅枠)` で付け、
+ *   `rareMult(付いたか)` を確率に掛ける。受け取り（`receiveTrip`）で `landTrip(s, 旅枠)`
+ * - 美食家（`gourmet.ts` の `enterShop`）: 席を使うときに `spendBuff(s, "nanitabeyo")`。
+ *   真なら席をすぐ戻す
  * - 名所写真家（段7）: 撮影の機会を使うときに `spendBuff(s, "nanikore")`。真なら機会を減らさない
  *
  * バフは**スタミナに触らない・星を上げない・開いていないものを開かない**（V-D04-6）。この3つの口は、確率の倍率と
@@ -116,7 +121,8 @@ export type Active4 = {at: number; left: number; trip: string | null};
 export function activeBuff(s: Life4, app: BuffApp4): Active4 | null {
   const b = isObj(s.buffs) ? s.buffs[app] : undefined;
   if (!isObj(b)) return null;
-  return {at: Number(b.at) || 0, left: Math.max(0, Math.floor(Number(b.left) || 0)),
+  return {at: Number(b.at) || 0,
+    left: Math.max(0, Math.floor(Number(b.left) || 0)),
     trip: typeof b.trip === "string" ? b.trip : null};
 }
 

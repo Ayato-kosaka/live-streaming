@@ -405,7 +405,8 @@ const sellOp = defineOp<{key: string; n: number}>({
     s.stall = {day, n: same ? Number(s.stall.n) || 0 : 0,
       sold: (same ? Number(s.stall.sold) || 0 : 0) + b.n, coins: paid + coins};
     return {ok: true, got: {sold: {key: b.key, n: b.n, coins}},
-      events: b.key.startsWith("v:") ? ["sellShop", "sellMedia"] : ["sellShop"]};
+      events: b.key.startsWith("v:") ?
+        ["sellShop", "sellMedia"] : ["sellShop"]};
   },
 });
 

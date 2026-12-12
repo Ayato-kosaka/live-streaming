@@ -301,8 +301,9 @@ export function dispatchTrip(
   const left = raresLeft(city, s.rares);
   /* スペリーブ（V-D04-2）: 珍品の残っている都市への旅にだけ付ける。付かなければ次の旅まで残る */
   const boarded = left.length > 0 && boardTrip(s, slot);
+  const roll = rareRoll4(city.id, deck.seed, deck.count);
   const hit = left.length > 0 &&
-    rareRoll4(city.id, deck.seed, deck.count) < K["K-24"][ride] * rareMult(boarded);
+    roll < K["K-24"][ride] * rareMult(boarded);
   s.decks = {...decks, [city.id]: {seed: deck.seed,
     drawn: deck.drawn + size.items, count: deck.count + 1}};
 
