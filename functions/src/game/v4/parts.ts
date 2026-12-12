@@ -1,0 +1,21 @@
+/**
+ * **Ver.4 の操作の部品の並び。** 口（`http4.ts`）はここだけを見る。
+ *
+ * あとの段（3〜7段）の担当は、`parts/<名前>.ts` に `Part4` を1つ作り、下の並びに1行足す。
+ * 操作の名前が重なると `registry` が投げる（読み込んだ時点で落ちる）。
+ *
+ * | 段 | 部品 | 操作 |
+ * | --- | --- | --- |
+ * | 2 | `level` | `choose`（選ぶ段で選ぶ） |
+ * | 2 | `trial` | `trial.event`・`trial.xp`・`trial.reset`（切り替えの前の試しだけ） |
+ */
+
+import {registry, type Part4} from "./engine";
+import {levelPart} from "./parts/level";
+import {trialPart} from "./parts/trial";
+
+/** 部品の並び（順は画面に足す欄の順） */
+export const PARTS: readonly Part4[] = [levelPart, trialPart];
+
+/** 口が使う並び */
+export const REG4 = registry(PARTS);

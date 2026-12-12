@@ -1,0 +1,294 @@
+"use client";
+
+/**
+ * **島のくらし Ver.4 の確かめ台（`/me/game-v4` の中身）。**（#1763）
+ *
+ * 島民レベル・趣味の解放とロードマップ・導入クエスト・その日のデイリーを、本物の口（`/island-api/game/v4/*`）から
+ * 読んで並べる。切り替えの前は、運営とテスターだけが試しの書類（`gameTrial`）で動かせる。試しの書類のときだけ、
+ * 行動を1つ数える・趣味の経験値を足す・始めからやり直す、の操作を出す（あとの段の遊びができるまでの代わり）。
+ *
+ * 遊ぶ島の画面ではない。運営とテスターが、決まりどおりに進むかを見るための台。
+ *
+ * 手元の配り（127.0.0.1・localhost）で `?v4mock=1` を付けたときだけ、ログインを待たずに口を呼ぶ（撮影の台が
+ * 口の答えを差し込むため。`components/game/local.ts` の `onLocal`）。本番の面では、付けてもログインが要る。
+ */
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useAuth } from "@/lib/auth";
+import { onLocal } from "../local";
+import { realApi4, type Body4, type Hobby4, type Progress4, type Res4, type View4 } from "./api4";
+import "./level4.css";
+
+const HOBBY: Record<Hobby4, string> = {
+  travel: "旅歩き",
+  cook: "クッキング",
+  gourmet: "美食家",
+  photo: "名所写真家",
+  pet: "ペット",
+};
+
+/** 行動の名前（試しの操作の札と、デイリーの依頼の名前） */
+const EV: Record<string, string> = {
+  pick: "拾う",
+  shake: "揺する・掘る",
+  dispatch: "旅に出す",
+  receiveTrip: "旅を受け取る",
+  trip2city: "2つ目の都市へ旅に出す",
+  dispatch2: "もう一度旅に出す",
+  cook: "料理を作る",
+  cook2: "2つ目のレシピで作る",
+  eat: "料理を食べる",
+  sellShop: "売店で売る",
+  buyRecipe: "レシピを買う",
+  dine: "店で食べる",
+  photo: "名所を撮る",
+  enqueue: "編集所に素材を入れる",
+  receiveEdit: "編集を受け取る",
+  sellMedia: "素材を売る",
+  adoptPet: "ペットを迎える",
+  petCare: "ペットの世話をする",
+};
+
+/** デイリーの依頼の名前 */
+function taskName(t: { type: string; target: string | null; need: number }): string {
+  const what: Record<string, string> = {
+    gather: t.target === "shake" ? "木を揺する・掘る" : "素材を拾う",
+    trip: "旅を受け取る",
+    cook: "料理を作る",
+    dine: "店で食べる",
+    photo: "名所を撮る",
+    edit: "編集を受け取る",
+    pet: "ペットの世話をする",
+  };
+  return `${what[t.type] ?? t.type}（${t.need}回）`;
+}
+
+const WHY: Record<string, string> = {
+  signin: "ログインすると開きます。",
+  closed: "この台は、運営とテスターだけが使えます。",
+  maintenance: "いまは切り替えの作業中です。少し待ってから開き直してください。",
+  quota: "今日の操作の上限に届きました。",
+  "bad-request": "その操作は受け付けられませんでした。",
+  locked: "その趣味はまだ開いていません。",
+  down: "島に届きませんでした。電波の良いところで、もう一度押してください。",
+};
+
+/** 進んだものを1行に */
+function progressLine(p: Progress4 | undefined): string | null {
+  if (!p) return null;
+  const out: string[] = [];
+  if (p.intro.length) out.push(`導入クエストを ${p.intro.length} つ達成`);
+  if (p.daily.length) out.push(`デイリーを ${p.daily.length} 件達成`);
+  if (p.xp) out.push(`島民経験値 +${p.xp}`);
+  if (p.levels.length) out.push(`島民レベル ${p.levels[p.levels.length - 1]} に上がった`);
+  if (p.coins) out.push(`コイン +${p.coins}`);
+  for (const h of p.unlocked) out.push(`${HOBBY[h]}が開いた`);
+  return out.length ? out.join("・") : null;
+}
+
+/** 試しの操作の並び（遊びの流れの順。名前の無いものは後ろ） */
+function eventOrder(events: string[]): string[] {
+  const known = Object.keys(EV).filter((e) => events.includes(e));
+  return [...known, ...events.filter((e) => !EV[e])];
+}
+
+function nextLine(v: View4): string {
+  const n = v.next;
+  if (!n) return `すべての趣味が開いています。次の島民レベルで コイン ${v.resident.nextCoins}`;
+  const what = n.what === "choice" ? "次の趣味を選べる" : `${HOBBY[n.what]}が開く`;
+  return n.xpLeft > 0 ? `島民レベル ${n.level} で${what}（あと ${n.xpLeft}）` : `いま${what}`;
+}
+
+export default function LevelBench() {
+  const auth = useAuth();
+  const mock = useMemo(() => onLocal() && new URLSearchParams(window.location.search).has("v4mock"), []);
+  const token = useCallback(async () => (mock ? "mock" : auth.token()), [mock, auth]);
+  const api = useMemo(() => realApi4(token), [token]);
+  const signedIn = mock || !!auth.user;
+
+  const [view, setView] = useState<View4 | null>(null);
+  const [why, setWhy] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [xpHobby, setXpHobby] = useState<Hobby4>("cook");
+
+  const take = useCallback((r: Res4) => {
+    if (r.me) setView(r.me);
+    if (r.ok) {
+      setWhy(null);
+      setNote(progressLine(r.got?.progress) ?? "数えました（進みはありません）");
+    } else {
+      setWhy(r.why);
+      if (r.me) setNote(WHY[r.why] ?? `断られました（${r.why}）`);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!signedIn) return;
+    let live = true;
+    api.me().then((r) => {
+      if (!live) return;
+      if (r.ok) {
+        setView(r.me);
+        setWhy(null);
+      } else {
+        setWhy(r.why);
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, [api, signedIn]);
+
+  const send = useCallback(async (body: Body4) => {
+    setBusy(true);
+    try {
+      take(await api.act(body));
+    } finally {
+      setBusy(false);
+    }
+  }, [api, take]);
+
+  if (!signedIn) {
+    return (
+      <div className="lv4">
+        <p className="lv4-msg">{auth.user === undefined ? "読み込んでいます…" : WHY.signin}</p>
+        {auth.user === null ? (
+          <button type="button" className="lv4-btn is-gold" onClick={() => void auth.signIn()}>ログインする</button>
+        ) : null}
+      </div>
+    );
+  }
+  if (!view) {
+    return (
+      <div className="lv4">
+        <p className="lv4-msg">{why ? (WHY[why] ?? `開けませんでした（${why}）`) : "読み込んでいます…"}</p>
+      </div>
+    );
+  }
+
+  const r = view.resident;
+  const pct = r.need > 0 ? Math.min(100, Math.round((r.into / r.need) * 100)) : 100;
+  const step = view.intro.step;
+  const trial = view.place === "trial";
+  const openHobbies = view.hobbies.filter((h) => h.open).map((h) => h.id);
+
+  return (
+    <div className="lv4">
+      {trial ? (
+        <p className="lv4-band" role="status">試しの書類で動いています。本番の持ち物には書きません。</p>
+      ) : null}
+
+      <section className="lv4-card lv4-head" aria-label="島民レベル">
+        <div className="lv4-lv">
+          <span className="lv4-lv-k">島民レベル</span>
+          <span className="lv4-lv-v">{r.level}</span>
+        </div>
+        <div className="lv4-bar-wrap">
+          <div className="lv4-bar" role="progressbar" aria-valuemin={0} aria-valuemax={r.need} aria-valuenow={r.into}>
+            <span style={{ width: `${pct}%` }} />
+          </div>
+          <p className="lv4-sub">
+            次のレベルまで {Math.max(0, r.need - r.into)}（累計 {r.xp}）
+          </p>
+          <p className="lv4-next">{nextLine(view)}</p>
+        </div>
+        <dl className="lv4-stats">
+          <div><dt>コイン</dt><dd>{view.coins}</dd></div>
+          <div><dt>スタミナ</dt><dd>{view.stamina.v}/{view.stamina.max}</dd></div>
+        </dl>
+      </section>
+
+      {note ? <p className={`lv4-note${why ? " is-why" : ""}`} role="status">{note}</p> : null}
+
+      <div className="lv4-cols">
+        <section className="lv4-card" aria-labelledby="lv4-daily">
+          <h2 id="lv4-daily" className="lv4-h">今日のデイリー</h2>
+          <p className="lv4-sub">
+            1件ごとに コイン {view.daily.reward.coins}・島民経験値 {view.daily.reward.xp}
+          </p>
+          <ul className="lv4-list">
+            {view.daily.tasks.map((t) => (
+              <li key={t.id} className={t.done ? "is-done" : ""}>
+                <span className="lv4-check" aria-hidden="true">{t.done ? "✓" : ""}</span>
+                <span className="lv4-grow">{taskName(t)}</span>
+                <span className="lv4-n">{t.n}/{t.need}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="lv4-card" aria-labelledby="lv4-intro">
+          <h2 id="lv4-intro" className="lv4-h">導入クエスト（{view.intro.done}/{view.intro.total}）</h2>
+          {step ? (
+            <div className={`lv4-step${step.reachable ? "" : " is-wait"}`}>
+              <p className="lv4-step-t">{step.label}</p>
+              <p className="lv4-sub">
+                {step.reachable ? `${step.n}/${step.need}・達成で島民経験値 ${step.xp}` : "島民レベルが上がると進めます"}
+              </p>
+            </div>
+          ) : (
+            <p className="lv4-sub">すべて達成しました。</p>
+          )}
+        </section>
+
+        <section className="lv4-card" aria-labelledby="lv4-hobby">
+          <h2 id="lv4-hobby" className="lv4-h">趣味</h2>
+          <ul className="lv4-list">
+            {view.hobbies.map((h) => (
+              <li key={h.id} className={h.open ? "" : "is-locked"}>
+                <span className="lv4-grow">{HOBBY[h.id]}</span>
+                <span className="lv4-n">{h.open ? `Lv${h.level}` : "まだ"}</span>
+              </li>
+            ))}
+          </ul>
+          {view.choice.length ? (
+            <div className="lv4-choice">
+              <p className="lv4-sub">次に始める趣味を1つ選んでください。</p>
+              <div className="lv4-row">
+                {view.choice.map((h) => (
+                  <button key={h} type="button" className="lv4-btn is-gold" disabled={busy}
+                    onClick={() => void send({ type: "choose", hobby: h })}>
+                    {HOBBY[h]}を選ぶ
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </section>
+      </div>
+
+      {trial && view.trial ? (
+        <section className="lv4-card lv4-ops" aria-labelledby="lv4-ops">
+          <h2 id="lv4-ops" className="lv4-h">試しの操作</h2>
+          <p className="lv4-sub">遊びができるまでの代わりに、行動を1つ数えます。</p>
+          <div className="lv4-row">
+            {eventOrder(view.trial.events).map((ev) => (
+              <button key={ev} type="button" className="lv4-btn" disabled={busy}
+                onClick={() => void send({ type: "trial.event", ev })}>
+                {EV[ev] ?? ev}
+              </button>
+            ))}
+          </div>
+          <div className="lv4-row lv4-xp">
+            <label className="lv4-sub" htmlFor="lv4-xp-h">趣味の経験値</label>
+            <select id="lv4-xp-h" className="lv4-sel" value={xpHobby}
+              onChange={(e) => setXpHobby(e.target.value as Hobby4)}>
+              {openHobbies.map((h) => <option key={h} value={h}>{HOBBY[h]}</option>)}
+            </select>
+            {[60, 300].map((n) => (
+              <button key={n} type="button" className="lv4-btn" disabled={busy || !openHobbies.includes(xpHobby)}
+                onClick={() => void send({ type: "trial.xp", hobby: xpHobby, n })}>
+                +{n}
+              </button>
+            ))}
+            <button type="button" className="lv4-btn is-sub" disabled={busy}
+              onClick={() => void send({ type: "trial.reset" })}>
+              始めからやり直す
+            </button>
+          </div>
+        </section>
+      ) : null}
+    </div>
+  );
+}

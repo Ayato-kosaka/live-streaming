@@ -1,0 +1,127 @@
+/**
+ * **島のくらし Ver.4 の口（`/island-api/game/v4/*`）と話す。**（#1763）
+ *
+ * 口は `functions/src/game/v4/http4.ts`。読み出し（`GET /game/v4/me`）と操作（`POST /game/v4/act`）の2つだけで、
+ * あとの段の遊び（採集・旅歩き・クッキング・美食家・名所写真家）も、操作の `type` を足すだけでこの2つに乗る。
+ * 切り替えの目印（`gameConfig/switch`）が立つまでは、運営とテスターだけが通れて、書く先は試しの書類（`gameTrial`）。
+ *
+ * 画面は「何をしたいか」と操作の番号（`op`）だけを送る。届かなかったときのやり直しは同じ番号で送る
+ * （口は同じ番号の2度目に前の答えを返す。G-92）。合言葉はほかの口と同じ `authorization: Bearer <ID トークン>`。
+ */
+
+import { API_BASE } from "@/lib/api";
+import { newOp } from "../api";
+
+/** 趣味（Ver.4 の5つ） */
+export type Hobby4 = "travel" | "cook" | "gourmet" | "photo" | "pet";
+
+/** 口が返す形（`engine.ts` の `view4`） */
+export type View4 = {
+  place: "trial" | "live";
+  day: string;
+  coins: number;
+  stamina: { v: number; max: number };
+  resident: { level: number; xp: number; into: number; need: number; nextCoins: number };
+  next: { what: Hobby4 | "choice"; level: number; xpLeft: number } | null;
+  hobbies: { id: Hobby4; open: boolean; by: string | null; level: number }[];
+  choice: Hobby4[];
+  intro: {
+    done: number;
+    total: number;
+    step: { ev: string; label: string; xp: number; stage: number; reachable: boolean; n: number; need: number } | null;
+  };
+  daily: {
+    day: string;
+    reward: { coins: number; xp: number };
+    tasks: { id: string; type: string; target: string | null; need: number; n: number; done: boolean }[];
+  };
+  /** 試しの書類のときだけ（押せる行動の並び） */
+  trial?: { events: string[] } | null;
+};
+
+/** 1つの操作で進んだもの（`engine.ts` の `Progress4`） */
+export type Progress4 = {
+  intro: string[];
+  daily: string[];
+  xp: number;
+  levels: number[];
+  coins: number;
+  unlocked: Hobby4[];
+};
+
+/** 断られた理由 */
+export type Why4 = "signin" | "closed" | "maintenance" | "quota" | "bad-request" | "down" | string;
+
+export type Res4 =
+  | { ok: true; me: View4; got?: { progress?: Progress4 } & Record<string, unknown> }
+  | { ok: false; why: Why4; me?: View4 };
+
+/** 送る中身（`op` は付けて送る） */
+export type Body4 = { type: string } & Record<string, unknown>;
+
+type Token = () => Promise<string | null>;
+
+const WAIT_MS = 12000;
+const RETRY_MS = [700, 2000];
+
+async function call(path: string, init: RequestInit, token: Token): Promise<{ status: number; body: Res4 | null }> {
+  const t = await token();
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), WAIT_MS);
+  try {
+    const res = await fetch(`${API_BASE}/game/v4${path}`, {
+      ...init,
+      signal: ctl.signal,
+      headers: { "content-type": "application/json", ...(t ? { authorization: `Bearer ${t}` } : {}) },
+    });
+    let body: Res4 | null = null;
+    try {
+      body = (await res.json()) as Res4;
+    } catch {
+      body = null;
+    }
+    return { status: res.status, body };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * 答えを読む。5xx と届かなかったときは、同じ中身（同じ操作の番号）でやり直す。
+ * @param send 送る
+ * @return 答え
+ */
+async function withRetry(send: () => Promise<{ status: number; body: Res4 | null }>): Promise<Res4> {
+  for (let i = 0; ; i++) {
+    try {
+      const r = await send();
+      /* 理由つきで断られた（保守中の 503 を含む）か、答えた。中身の無い 5xx だけやり直す */
+      if (r.body && (r.status < 500 || r.body.ok === false)) return r.body;
+    } catch {
+      /* 届かなかった。やり直す */
+    }
+    if (i >= RETRY_MS.length) return { ok: false, why: "down" };
+    await new Promise((ok) => setTimeout(ok, RETRY_MS[i]));
+  }
+}
+
+/** Ver.4 の口 */
+export type Api4 = {
+  me(): Promise<Res4>;
+  act(body: Body4): Promise<Res4>;
+};
+
+/**
+ * 本物の口。
+ * @param token 合言葉（押すたびに取り直す）
+ * @return 口
+ */
+export function realApi4(token: Token): Api4 {
+  return {
+    me: () => withRetry(() => call("/me", { method: "GET" }, token)),
+    act: (body) => {
+      const op = newOp();
+      return withRetry(() => call("/act", { method: "POST", body: JSON.stringify({ ...body, op }) }, token));
+    },
+  };
+}

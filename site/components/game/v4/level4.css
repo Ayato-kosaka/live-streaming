@@ -1,0 +1,255 @@
+/*
+ * 島のくらし Ver.4 の確かめ台（`LevelBench`）の見た目。色と厚みは島の札（`app/css/tokens.css`）から引く。
+ * 押せるものは厚み（下の影）で押せると分かり、押すと沈む。押す的は 48px 以上。
+ */
+
+.lv4 {
+  max-width: 1120px;
+  margin: 0 auto;
+  color: var(--ink);
+}
+
+.lv4-msg {
+  margin: 0 0 14px;
+  font-size: var(--fs-body);
+}
+
+.lv4-band {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 2px dashed var(--frame);
+  border-radius: var(--r-2);
+  background: var(--paper-2);
+  font-size: var(--fs-note);
+  font-weight: 700;
+}
+
+.lv4-card {
+  margin: 0 0 14px;
+  padding: 16px;
+  border: 2.5px solid var(--frame);
+  border-radius: var(--r-3);
+  background: var(--paper);
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-dark);
+}
+
+.lv4-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 16px;
+  align-items: center;
+}
+
+.lv4-lv {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border: 3px solid var(--frame-dark);
+  border-radius: 50%;
+  background: linear-gradient(#ffe08a 0 46%, var(--gold));
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep);
+  text-align: center;
+}
+.lv4-lv-k {
+  align-self: end;
+  font-size: 11px;
+  font-weight: 800;
+}
+.lv4-lv-v {
+  align-self: start;
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.lv4-bar {
+  height: 16px;
+  overflow: hidden;
+  border: 2px solid var(--frame-dark);
+  border-radius: var(--r-pill);
+  background: var(--paper-2);
+}
+.lv4-bar span {
+  display: block;
+  height: 100%;
+  background: var(--grass);
+}
+
+.lv4-sub {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: var(--fs-note);
+}
+
+.lv4-next {
+  margin: 6px 0 0;
+  font-weight: 800;
+}
+
+.lv4-stats {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 10px;
+  margin: 0;
+}
+.lv4-stats div {
+  flex: 1;
+  padding: 8px 12px;
+  border: 2px solid var(--frame);
+  border-radius: var(--r-2);
+  background: var(--paper-2);
+}
+.lv4-stats dt {
+  color: var(--ink-2);
+  font-size: var(--fs-note);
+}
+.lv4-stats dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.lv4-note {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: var(--r-2);
+  background: #e3f7df;
+  font-weight: 700;
+}
+.lv4-note.is-why {
+  background: #ffe3ea;
+}
+
+.lv4-cols {
+  display: grid;
+  gap: 0 14px;
+}
+@media (min-width: 900px) {
+  .lv4-cols {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.lv4-h {
+  margin: 0;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-head);
+}
+
+.lv4-list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lv4-list li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 0;
+  border-bottom: 1.5px solid var(--rule);
+}
+.lv4-list li:last-child {
+  border-bottom: 0;
+}
+.lv4-list li.is-done .lv4-grow {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+.lv4-list li.is-locked {
+  color: var(--ink-3);
+}
+
+.lv4-check {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--frame);
+  border-radius: 8px;
+  background: var(--paper-2);
+  color: var(--grass-lo);
+  font-weight: 900;
+}
+
+.lv4-grow {
+  flex: 1;
+}
+
+.lv4-n {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.lv4-step {
+  margin: 10px 0 0;
+  padding: 12px;
+  border: 2px solid var(--frame);
+  border-radius: var(--r-2);
+  background: var(--paper-2);
+}
+.lv4-step.is-wait {
+  opacity: 0.7;
+}
+.lv4-step-t {
+  margin: 0;
+  font-weight: 800;
+}
+
+.lv4-choice {
+  margin: 12px 0 0;
+}
+
+.lv4-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+}
+
+.lv4-xp {
+  align-items: center;
+}
+
+.lv4-sel {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 2px solid var(--frame);
+  border-radius: var(--r-2);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.lv4-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 2.5px solid var(--frame-dark);
+  border-radius: var(--r-pill);
+  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.lv4-btn.is-gold {
+  background: linear-gradient(#ffe08a 0 46%, var(--gold));
+}
+.lv4-btn.is-sub {
+  border-color: var(--frame);
+  background: #fffdf3;
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-dark);
+}
+.lv4-btn:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+.lv4-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

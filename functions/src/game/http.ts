@@ -10,6 +10,7 @@
  * | `POST /game/act` | ログイン済み | 1操作（`Act`）→ `ActResult` |
  * | `POST /game/market` | ログイン済み | 市場の1操作（`MarketAct`）→ `ActResult` |
  * | `POST /game/jewels` | あやとだけ | テスト・運営のジュエルを付ける |
+ * | `/game/v4/*` | 切り替えまでは試す人だけ | Ver.4 の口（`v4/http4.ts`。#1763） |
  *
  * ## 出す前の関所（#1632 Q5）
  *
@@ -164,6 +165,14 @@ export async function handleGame(
   deps: GameDeps,
 ): Promise<boolean> {
   if (!q.path.startsWith("/game/")) return false;
+  /* Ver.4 の口（段2・#1763）。道が `/game/v4/` のときだけ読み込んで渡し、ここから下
+     （いまの口）は通らない。関所の材料（`GAME_OPEN`・`GAME_TESTERS`）は、いまの口と同じものを渡す */
+  if (q.path.startsWith("/game/v4/")) {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const v4: typeof import("./v4/http4") = require("./v4/http4");
+    return v4.handleV4(q, res, deps,
+      {open: gameOpen(), testers: gameTesters()});
+  }
   const now = (deps.now ?? Date.now)();
 
   /* ---------------- 誰でも ---------------- */
