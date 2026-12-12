@@ -21,6 +21,8 @@
  *    終え（K-77）、島民レベルで開く趣味を開く（K-03）。変わらなくなるまで繰り返す。島民レベルが
  *    上がったら、上がる前の上限で読んだスタミナを書いておく（`pinStamina`。V-D03-1）
  * 5. 操作の番号と結果を控え（直近 `OPS_KEEP` 件）、`rev` と `updatedAt` を進める
+ * 6. **共同クエストの数え（段13）**: 通った操作の行動を `coop.ts` の `tallyOf4` に通し、足す数えを
+ *    返す（口が同じ取引で島の数え札に足す。試しだけの操作は数えない。V-F01-2）
  *
  * 人ごとの書類のほかの書類（市場の出品。段12）は、操作の `reads` が取引の中で読む問いを出し、
  * 口が読んで `c.side` に入れ、`run` が書くもの（`puts`）を返し、口が同じ取引で書く。ここは
@@ -35,6 +37,7 @@ import {OPS_KEEP, OP_ID} from "../reducer";
 import {WEAR_DEFAULT} from "../rules.gen";
 import {level4} from "./catalog";
 import {giveStarter} from "./cook";
+import {tallyOf4, type Tally4} from "./coop";
 import {dailyHit, ensureDaily} from "./daily";
 import {day4} from "./day";
 import {K} from "./k.gen";
@@ -420,6 +423,11 @@ export type Out4 =
       again?: boolean;
       /** 人ごとの書類のほかに書くもの（段12。同じ取引で書く） */
       puts: Put4[];
+      /**
+       * 島の共同クエストに足す数え（段13。通った操作の行動から `tallyOf4` が出す。口が同じ取引で
+       * 数え札に足す）。試しだけの操作・断った操作・同じ番号の2度目は持たない
+       */
+      tally?: Tally4 | null;
     };
 
 /**
@@ -533,8 +541,10 @@ export function act4(
   const got: Json = {...(r.got ?? {}), ...(moved ? {progress: p} : {})};
   work.ops = [...(work.ops ?? []), {op: act.op, got}].slice(-OPS_KEEP);
   stamp(work, c.now);
+  /* 共同クエストの数え（V-F01-2）。数えるのはここの1か所で、各段の操作は変えない */
+  const tally = def.trialOnly ? null : tallyOf4(r.events ?? [], r.got);
   return {kind: "done", s: work, write: true, ok: true, got,
-    puts: r.puts ?? []};
+    puts: r.puts ?? [], tally};
 }
 
 /* ======================================================= 画面に返す形 */

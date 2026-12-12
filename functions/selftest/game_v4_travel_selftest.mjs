@@ -1049,7 +1049,9 @@ const breaks = {
     patches: B("game/v4/travel", "if (lv < cityLevel(i) || lv < rideLevel(ride))", "if (false)"),
     red: ["TR-7", "XP-3"]},
   "tr-deck": {why: "山札を順にめくらず、毎回でたらめに引く",
-    patches: B("game/v4/travel", "return cards[index - cycle * n];", "return cards[Math.floor(Math.random() * n)];"),
+    /* Math.random だと、まれに偶然そろって赤にならない。呼ぶたびに進む決まった列にする（2026-12-13） */
+    patches: B("game/v4/travel", "return cards[index - cycle * n];",
+      "return cards[((globalThis.__trRe = (Math.imul(globalThis.__trRe ?? 0x9e3779b9, 1103515245) + 12345) >>> 0) >>> 16) % n];"),
     red: ["TR-8", "LB-1"]},
   "ct-rare2": {why: "同じ珍品を2つの都市に置く",
     patches: B("game/v4/content4", "regional: [\"white-beans\", \"chicken\"], rares: [\"gear\"],",
