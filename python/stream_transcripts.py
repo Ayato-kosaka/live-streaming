@@ -211,13 +211,37 @@ def _load(name: str, path: Path):
     return mod
 
 
+# 自動の ja しか無く ja-orig が無い回の、採らない理由の頭。manifest の note にこの頭で残り、
+# caption は none（ja の字幕が無いのと同じ扱い）になる
+TRANSLATED = "訳された字幕しか無い"
+
+
 def caption_kind(info: dict, files: dict[str, Path]) -> tuple[str, Path, str] | None:
-    """使う字幕を選ぶ。手動の ja があればそれ、無ければ自動の ja-orig、無ければ自動の ja。"""
+    """使う字幕を選ぶ。手動の ja があればそれ、無ければ自動の ja-orig。
+
+    **自動の ja は採らない。** 話した言葉が日本語と見られた回は ja-orig が在る。ja-orig が無く
+    自動の ja だけが在るのは、YouTube が別の言葉（ルーマニア語など）と聞き取った字幕を
+    日本語に訳したもので、話した中身とかけ離れる（j1xXGb6KfDc。12/06 に ok として採っていた）。
+    採らない理由は translated_from で出す。
+    """
     manual = info.get("subtitles") or {}
-    for lang, src in (("ja", "manual"), ("ja-orig", "auto"), ("ja", "auto")):
+    for lang, src in (("ja", "manual"), ("ja-orig", "auto")):
         if lang in files and (src == "auto" or lang in manual):
             return lang, files[lang], ("手動" if lang in manual else "自動")
     return None
+
+
+def translated_from(info: dict, files: dict[str, Path]) -> str | None:
+    """自動の ja だけが取れて ja-orig が無いとき、YouTube が聞き取った元の言葉（en・ro など）を返す。
+
+    元の言葉が一覧に無ければ「不明」。訳の回でなければ None。
+    """
+    manual = info.get("subtitles") or {}
+    if "ja" not in files or "ja-orig" in files or "ja" in manual:
+        return None
+    origs = sorted(k[: -len("-orig")] for k in (info.get("automatic_captions") or {})
+                   if k.endswith("-orig") and k != "ja-orig")
+    return ",".join(origs) or "不明"
 
 
 def grab_captions(dl, vid: str, work: Path, client: str) -> dict:
@@ -246,6 +270,10 @@ def grab_captions(dl, vid: str, work: Path, client: str) -> dict:
         return {"ok": True, "lang": lang, "path": path, "kind": kind, "info": info, "rc": rc}
     have = [k for k in list((info.get("automatic_captions") or {})) +
             list((info.get("subtitles") or {})) if k.startswith("ja")]
+    orig = translated_from(info, files)
+    if orig is not None:
+        why = f"{TRANSLATED}（自動の ja は {orig} からの訳。ja-orig が無いので採らない）"
+        return {"ok": False, "why": why, "info": info, "rc": rc, "translated": orig}
     if "HTTP Error 429" in text:
         why = "429"
     elif "Sign in to confirm" in text:
@@ -380,7 +408,8 @@ def write_one(item: dict, cap: dict | None, chat: list[dict], fetched: str,
                    note=st.music_note(head["caption_desc"], n_music))
     else:
         why = (cap or {}).get("why") or "取りに行かなかった"
-        row.update(caption="none" if why == "ja の字幕が無い" else "error", chars=0, note=why)
+        none = why == "ja の字幕が無い" or why.startswith(TRANSLATED)
+        row.update(caption="none" if none else "error", chars=0, note=why)
     return row
 
 
@@ -482,7 +511,8 @@ def fetch(todo_path: Path, out_dir: Path | None = None, budget_min: float = BUDG
             # 取れなかったら、次の口で1回だけ当たり直す。「字幕が無い」も口によって
             # 一覧が空で返ることがあるので、無いと決める前に別の口でもう一度見る。
             # **429 だけは当たり直さない。** 口を変えても同じ IP なので、締め出しを延ばすだけ
-            if not cap["ok"] and cap["why"] != "429":
+            # 訳しか無い回も当たり直さない。字幕の一覧は回のもので、口を変えても ja-orig は出てこない
+            if not cap["ok"] and cap["why"] != "429" and not cap.get("translated"):
                 alt = next_client(dl, good)
                 print(f"   取れなかった（{cap['why']}）。口 {alt} で当たり直す", flush=True)
                 for p in work.glob("src.*"):

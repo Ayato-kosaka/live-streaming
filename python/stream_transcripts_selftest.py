@@ -208,6 +208,74 @@ def check_drive() -> None:
 
 # ---------------------------------------------------------------- 集め方
 
+class FakeDl:
+    """yt-dlp の代わり。頼まれた作業場所に、こしらえた info.json と字幕を置くだけ。"""
+
+    def __init__(self, auto: list[str], manual: list[str], files: list[str]):
+        self.auto, self.manual, self.files = auto, manual, files
+
+    def yt_args(self, client):
+        return ["yt-dlp"]
+
+    def run_ytdlp(self, cmd, log, timeout):
+        work = Path(cmd[cmd.index("-o") + 1]).parent
+        info = {"automatic_captions": {k: [{}] for k in self.auto},
+                "subtitles": {k: [{}] for k in self.manual}}
+        (work / "src.info.json").write_text(json.dumps(info), encoding="utf-8")
+        ev = [{"tStartMs": 1000, "segs": [{"utf8": "こんにちは"}]}]
+        for lang in self.files:
+            (work / f"src.{lang}.json3").write_text(json.dumps({"events": ev}), encoding="utf-8")
+        log.write_text("", encoding="utf-8")
+        return 0
+
+    def why_failed(self, text):
+        return "どの口も通らなかった"
+
+
+def check_caption() -> None:
+    """自動の ja は、ja-orig が無ければ採らない（j1xXGb6KfDc。ルーマニア語と聞き取った字幕の訳を ok にした）。"""
+    print("字幕の選び方（grab_captions・write_one）")
+    item = {"video_id": "j1xXGb6KfDc", "title": "t", "start": "2026-12-06T05:20:00+00:00",
+            "tries": 0}
+
+    def grab(auto, manual, files):
+        with tempfile.TemporaryDirectory() as d:
+            cap = tr.grab_captions(FakeDl(auto, manual, files), item["video_id"], Path(d), "web")
+            if cap.get("ok"):
+                cap["rows"] = st.read_captions(cap["path"])
+            with tempfile.TemporaryDirectory() as r:
+                row = tr.write_one(item, cap, [], "2026-12-12", Path(r))
+                wrote = sorted(p.name.split(".", 1)[1] for p in Path(r).rglob("*.txt"))
+        return cap, row, wrote
+
+    # j1xXGb6KfDc の形: 元の言葉が ro（ro-orig）で、ja はその訳。ja-orig は無い
+    cap, row, wrote = grab(["ro-orig", "ro", "ja", "en"], [], ["ja"])
+    check("訳された ja は ok にしない", cap["ok"], False)
+    check("訳された ja の回は caption が none", row["caption"], "none")
+    check("訳された ja の回は、元の言葉と採らない理由が note に残る",
+          row["note"].startswith(tr.TRANSLATED) and "ro" in row["note"] and "ja-orig" in row["note"],
+          True)
+    check("訳された ja の回は、文字起こしを書かない", wrote, ["chat.txt"])
+    check("訳された ja の回は、口を変えて当たり直さない印が付く", cap.get("translated"), "ro")
+    # 元の言葉が一覧に無くても、ja-orig が無ければ採らない
+    cap, row, _ = grab(["ja"], [], ["ja"])
+    check("元の言葉が分からなくても、自動の ja だけなら採らない",
+          (cap["ok"], row["caption"], tr.TRANSLATED in row["note"]), (False, "none", True))
+    # ja-orig が在る回は、これまでどおり ja-orig を採る
+    cap, row, wrote = grab(["ja-orig", "ja", "en"], [], ["ja-orig", "ja"])
+    check("ja-orig が在れば ja-orig を ok で採る", (cap["ok"], cap.get("lang"), row["caption"]),
+          (True, "ja-orig", "ok"))
+    check("ja-orig の回は文字起こしを書く", wrote, ["chat.txt", "transcript.txt"])
+    # 手動の ja は、ja-orig が無くてもこれまでどおり採る（人が付けた字幕は訳ではない）
+    cap, row, _ = grab(["en-orig", "en", "ja"], ["ja"], ["ja"])
+    check("手動の ja は ja-orig が無くても採る", (cap["ok"], cap.get("kind"), row["caption"]),
+          (True, "手動", "ok"))
+    # ja の字幕がそもそも無い回は、これまでどおり「ja の字幕が無い」
+    cap, row, _ = grab(["en-orig", "en"], [], [])
+    check("ja の字幕が無い回の理由は変わらない", (cap["why"], row["caption"]),
+          ("ja の字幕が無い", "none"))
+
+
 def check_merge() -> None:
     print("集め方（merge）")
     with tempfile.TemporaryDirectory() as d:
@@ -369,6 +437,7 @@ def main() -> int:
     check_split()
     check_select()
     check_drive()
+    check_caption()
     check_merge()
     check_chain()
     check_cookie_jobs()
