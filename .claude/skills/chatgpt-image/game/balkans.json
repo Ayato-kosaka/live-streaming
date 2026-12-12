@@ -1191,6 +1191,16 @@
    "fix": "In the previous version the ribbon stake stood at the BACK-left corner, behind the snow. This time the thin wooden stake with the big red ribbon bow must stand at the FRONT-left inside corner of the bed, nearest to the viewer, just behind the front plank and to the right of the front-left corner post, so it is fully visible in front of the snow. Everything else exactly as described.",
    "why": "0066 表3 は「手前の角に赤いリボンの杭」。v1 は奥の左の角に立った（2026-12-09 運営が目で見た）",
    "trim_haze": true
+  },
+  "npc-takashi": {
+   "v": 2,
+   "fix": "SHADOW: under the feet only a soft, blurred, slightly darker round contact shadow that fades out gradually at its edge, exactly like the attached reference villagers; not a flat pale-blue puddle, no hard outline around the shadow, no ground patch.",
+   "why": "第1版は足元の影が縁のくっきりした青い水たまりで、既存の出会った人のぼかした影とそろわない（2026-12-12 見比べ）。描き直しは新しい会話で"
+  },
+  "npc-takashi-side": {
+   "v": 2,
+   "fix": "SHADOW: under the feet only a soft, blurred, slightly darker round contact shadow that fades out gradually at its edge, exactly like the attached reference villagers; not a flat pale-blue puddle, no hard outline around the shadow, no ground patch.",
+   "why": "第1版は足元の影が縁のくっきりした青い水たまりで、既存の出会った人のぼかした影とそろわない（2026-12-12 見比べ）。描き直しは新しい会話で"
   }
  },
  "refs_note": "参照 {\"file\": …} は、配信の写真の置き場（game_art.py の --refs）からの相対の道。写真そのものは置かない（オーナーの写真・配信の静止画）"

@@ -1597,6 +1597,24 @@
    "of": "45504cc3d59e"
   }
  },
+ "npc-chef": {
+  "src": "/game/npc/npc-chef.webp",
+  "w": 175,
+  "h": 366,
+  "anchor": [
+   0.531,
+   0.959
+  ]
+ },
+ "npc-chef-side": {
+  "src": "/game/npc/npc-chef-side.webp",
+  "w": 186,
+  "h": 366,
+  "anchor": [
+   0.487,
+   0.959
+  ]
+ },
  "npc-fred": {
   "src": "/game/npc/npc-fred.webp",
   "w": 182,
@@ -1631,6 +1649,24 @@
   "anchor": [
    0.513,
    0.962
+  ]
+ },
+ "npc-takashi": {
+  "src": "/game/npc/npc-takashi.webp",
+  "w": 179,
+  "h": 362,
+  "anchor": [
+   0.503,
+   0.97
+  ]
+ },
+ "npc-takashi-side": {
+  "src": "/game/npc/npc-takashi-side.webp",
+  "w": 177,
+  "h": 358,
+  "anchor": [
+   0.5,
+   0.978
   ]
  },
  "oldtown-terrace:before": {
