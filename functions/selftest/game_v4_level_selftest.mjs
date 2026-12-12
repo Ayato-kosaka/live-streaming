@@ -325,25 +325,25 @@ const add = (name, run) => checks.push({name, run});
 
 add("SW-1 切り替え前は、あやととテスターの分を試しの書類にだけ書き、いまの書類に1つも書かない", async (env) => {
   for (const sw of [null, {mode: "v3"}]) {
-    const before = {[P(UID.owner)]: v3Doc(UID.owner), [P(UID.t)]: v3Doc(UID.t),
-      ...(sw ? {"gameConfig/switch": sw} : {})};
+    /* テスターはいまの書類を持たない人（書けば新しく作ってしまう）、あやとはいまの形の書類を持つ人 */
+    const before = {[P(UID.owner)]: v3Doc(UID.owner), ...(sw ? {"gameConfig/switch": sw} : {})};
     const f = seedDb(before);
     const {call, clock} = v4Caller(env, f);
-    for (const who of ["Bearer owner", "Bearer t"]) {
+    for (const who of ["Bearer t", "Bearer owner"]) {
       const r = await call("GET", "/game/v4/me", who);
-      need(r.status === 200 && r.body.ok && r.body.me.place === "trial",
-        `${who} の読み出しが試しにならない（${r.status}）`);
       for (const e of ["pick", "shake", "dispatch"]) {
         const a = await call("POST", "/game/v4/act", who, {...ev(e), op: newOp()});
-        need(a.status === 200 && a.body.ok, `${who} の ${e} が断られた（${a.body.why}）`);
+        need(a.status === 200 && a.body.ok, `${who} の ${e} が断られた（${a.status}・${a.body.why}）`);
       }
       clock.t += DAY;
       await call("GET", "/game/v4/me", who);
+      const bad = f.stats.writes.filter((p) => !p.startsWith("gameTrial/"));
+      need(!bad.length, `${who}: 試しの書類の外に書いた: ${[...new Set(bad)].join(", ")}`);
+      need(r.status === 200 && r.body.ok && r.body.me.place === "trial",
+        `${who} の読み出しが試しにならない（${r.status}）`);
     }
-    const bad = f.stats.writes.filter((p) => !p.startsWith("gameTrial/"));
-    need(!bad.length, `試しの書類の外に書いた: ${bad.join(", ")}`);
-    need(same(dump(f)[P(UID.owner)], before[P(UID.owner)]) &&
-      same(dump(f)[P(UID.t)], before[P(UID.t)]), "いまの書類が変わった");
+    need(same(dump(f)[P(UID.owner)], before[P(UID.owner)]) && dump(f)[P(UID.t)] === undefined,
+      "いまの書類が変わった・増えた");
     need(dump(f)[TR(UID.owner)]?.v === 4 && dump(f)[TR(UID.t)]?.v === 4,
       "試しの書類が Ver.4 の形で無い");
   }
