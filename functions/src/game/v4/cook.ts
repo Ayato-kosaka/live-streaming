@@ -52,7 +52,7 @@
 import {GAME_RECIPES, recipeLevel} from "../rules.gen";
 import {addItem4} from "./bag";
 import {food4, level4} from "./catalog";
-import {DISH_SWAPS4, NEW_DISHES4} from "./content4";
+import {DISH_SWAPS4, NEW_DISHES4, PET_FOOD4} from "./content4";
 import {rng} from "./daily";
 import {GATHER_FOODS} from "./gather";
 import {K} from "./k.gen";
@@ -86,6 +86,11 @@ export type Recipe4 = {
   uses: Readonly<Record<string, number>>;
   /** 最初のレシピ（はじめの配りもの。V-B04-3） */
   starter: boolean;
+  /**
+   * ペットのご飯にできるか（V-C08-7。`content4.ts` の `PET_FOOD4`。印の無い料理は
+   * できない。段9）
+   */
+  pet: boolean;
 };
 
 /** 段の数（K-33 の値段の段。K-68 の合図の数の段と同じ長さ） */
@@ -134,11 +139,13 @@ export const RECIPES4: readonly Recipe4[] = GAME_RECIPES.map((r) => ({
   tier: Math.min(TIERS, Math.max(1, recipeLevel(r.slug))),
   uses: swapCityFoods(r.slug, foodsOf(r.uses)),
   starter: !!r.starter,
+  pet: PET_FOOD4[r.slug]?.ok === true,
 })).concat(NEW_DISHES4.map((d) => ({
   id: d.id,
   tier: Math.min(TIERS, Math.max(1, d.tier)),
   uses: {...d.uses},
   starter: false,
+  pet: PET_FOOD4[d.id]?.ok === true,
 })));
 
 const BY_ID = new Map(RECIPES4.map((r) => [r.id, r]));

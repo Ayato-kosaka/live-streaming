@@ -15,7 +15,10 @@
  * 出やすさ（V-C02-6）: 1周 10枚（K-23）のうち、その都市の素材 3枚（30%）・都市をまたぐ地域の素材 2枚（20%）・
  * 拾う食材 3枚・揺する／掘る食材 2枚（各 10%）。拾う・揺する／掘るの食材は、その都市で作った料理の材料から選んだ。
  *
- * 値だけを置き、何も読まない（`catalog.ts`・`travel.ts`・`cook.ts` が読む）。
+ * 末尾に、ペット（段9。#1770）の中身を置く: 料理ごとのご飯の印（`PET_FOOD4`。V-C08-7）と芸の並び
+ * （`PET_TRICKS4`。V-C08-8）。
+ *
+ * 値だけを置き、何も読まない（`catalog.ts`・`travel.ts`・`cook.ts`・`pet.ts` が読む）。
  */
 
 /* ======================================================= 都市 */
@@ -158,4 +161,50 @@ export const NEW_DISHES4: readonly NewDish4[] = [
     from: "2025-02-03 イギリス・チェスター。コンロが無く、卵サンドで乗り切った（u9jY4KyIHKQ）"},
   {id: "fruit-juice", tier: 2, uses: {"banana": 2, "milk": 1, "honey": 1},
     from: "2026-08-20 ジョージア。ほぼバナナジュースになったフルーツジュース（qMmJYgQww8Y）"},
+];
+
+/* ======================================================= ペット（段9。#1770） */
+
+/**
+ * 料理ごとの「ペットのご飯にできるか」の印（V-C08-7）。レシピの表（`cook.ts` の `RECIPES4`）が、
+ * 料理ごとにこの印を持つ。**ここに無い料理は、ご飯にできない**（毎週足される料理は、印を付けるまで
+ * 安全な側に倒す）。現実に猫や犬に与えてはいけない食材（玉ねぎ・長ねぎ・にんにく・チョコレート・
+ * レーズン・唐辛子）を主に使う料理は `false`。`why` は、そう決めた材料（配信の作りかたと料理の記録
+ * `site/content/recipes.ts` から取った）。
+ */
+export type PetFood4 = {ok: boolean; why: string};
+
+/** **料理ごとの、ペットのご飯の印** */
+export const PET_FOOD4: Readonly<Record<string, PetFood4>> = {
+  "hottarakashi-bread": {ok: true, why: "小麦だけのパン"},
+  "cheese-olive-focaccia": {ok: true, why: "小麦・オリーブ・チーズのパン"},
+  "egg-sandwich": {ok: true, why: "たまごと小麦"},
+  "fruit-juice": {ok: true, why: "バナナとミルク"},
+  "assassins-pasta": {ok: false, why: "唐辛子で辛く焼くパスタ"},
+  "choco-cheesecake": {ok: false, why: "チョコレート"},
+  "chicken-cream-stew": {ok: false, why: "玉ねぎを煮込む"},
+  "olive-margherita": {ok: false, why: "にんにくを炒めたソース"},
+  "ajillo": {ok: false, why: "にんにくを主に使う"},
+  "raisin-walnut-bread": {ok: false, why: "レーズン"},
+  "tavce-gravce": {ok: false, why: "玉ねぎとスパイス"},
+  "biryani": {ok: false, why: "玉ねぎとスパイス"},
+  "chicken-couscous": {ok: false, why: "玉ねぎとスパイスのスープ"},
+  "chicken-sukiyaki": {ok: false, why: "長ねぎと玉ねぎ"},
+  "chicken-curry": {ok: false, why: "玉ねぎとスパイスのカレー"},
+};
+
+/**
+ * ペットの芸（V-C08-8）。遊ぶ・芸の練習を K-50 の回数重ねると、上から順に1つずつ覚える。
+ * 覚えた芸は、図鑑の「ペット」の部に `k:<ペット>.<芸>` で載る（表1-5）。
+ */
+export type PetTrick4 = {id: string; name: string};
+
+/** **芸の並び**（覚える順） */
+export const PET_TRICKS4: readonly PetTrick4[] = [
+  {id: "sit", name: "おすわり"},
+  {id: "paw", name: "おて"},
+  {id: "highfive", name: "ハイタッチ"},
+  {id: "spin", name: "くるりん"},
+  {id: "roll", name: "ごろん"},
+  {id: "jump", name: "ジャンプ"},
 ];
