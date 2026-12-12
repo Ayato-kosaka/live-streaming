@@ -9,7 +9,7 @@
 
 カズベキは人口1,326人（2014年の国勢調査）の小さな町（docs/adr/0046）。見たいもの・店は、出どころで確かめられた全部。
 日帰りの遠出（ダリアリ渓谷・ジュタ・トルソ渓谷・グダウリ）は `cities.json` の kazbegi の `trips` と枠で持つ。
-この台本は「行った」の箱を書かない（行った担当の仕事。#1536）。行った箱を足すときは `city.pre_trip` を外す。
+行った箱は下の「行った」の段（行った担当が足した。#1536）。行く前の面だけの印（`city.pre_trip`）は外した。
 企画「カズベキ遠征」（`site/content/projects.ts` の slug kazbegi）の物語はここに書かない（伝説の面が持つ）。
 店に結ぶ品は、2026年に見た店の品書き（Wheree・Restaurant Guru）か HappyCow の欄に載っている品だけ。
 """
@@ -445,12 +445,61 @@ unknown = [
     {"what": "アナヌリの要塞", "why": "座標を確かめられず（OpenStreetMap で引けたのは村の点だけ）、見たいものに入れていない。道の途中の寄り道としてだけ載せた"},
 ]
 
+# ------------------------------------------------------------------ 行った（配信の facts。行った担当が足す）
+# カズベキに居たのは 2025-08-07〜08-12 と 2026-08-02〜08-16。facts は `streams/YYYY/MM/<stem>.facts.json`（`python/guide_facts.py`）。
+# **ガイドの品にだけ肉付けする**（facts から品を作らない）。骨組みの字（出どころつき）には混ぜず、行った箱に入る字だけを持つ。
+# 企画「カズベキ遠征」（教会・滝・湖・料理）の話は伝説の面が持つので、ここでは重ならない2つ（バス停の待ちと、谷までの道）だけ。
+# 結んだ理由:
+#   - バス（2026-08-16）→ 「トビリシから行く」の札: 町から出る乗り合いのバスの話。行き先は配信の行に無いので、窓の字にも書かない
+#   - 谷（2025-08-10）→ 「治安と山のコツ」の札: 歩道の無い車道・大型トラック・転落事故の跡・トンネルの爆破。谷の名前は配信で言っていないので、品（見たいもの）には結ばない
+import json as _json
+
+
+def _days() -> dict:
+    """動画の id → 配信の日（MM-DD）。facts.json の date_local（見張りの ref と同じ物差し）"""
+    out = {}
+    for p in sorted((ROOT / "streams").glob("*/*/*.facts.json")):
+        d = _json.loads(p.read_text(encoding="utf-8"))
+        out[d["video_id"]] = d["date_local"][5:]
+    return out
+
+
+_DAY = _days()
+
+
+def fx(fid: str) -> dict:
+    """facts の行の結び（`<動画>@<秒>#<種類>`）を、材料の形（ref・url つき）にする"""
+    v, rest = fid.split("@")
+    t, kind = rest.split("#")
+    t = int(t)
+    if v not in _DAY:
+        raise BookError(f"facts の行「{fid}」の配信が streams に無い")
+    return {"id": fid, "ref": f"{_DAY[v]} {t // 3600}:{t % 3600 // 60:02d}:{t % 60:02d}", "video": v, "t": t, "kind": kind,
+            "url": f"https://www.youtube.com/watch?v={v}&t={t}s"}
+
+
+def own(key: str, text: str, ids: list) -> None:
+    """基本情報の札に、行った人の話を1つ足す（出どころの無い、facts だけを持つ字。行った箱に入る）"""
+    g = next(g for g in basics["guide"] if g["key"] == key)
+    g["points"].append({"text": text, "facts": [fx(i) for i in ids]})
+
+
+BUS = "X9_x5stfZ7s"  # 2026-08-16 カズベキのバス停で待った回
+VALLEY = "d8DnZ_S586s"  # 2025-08-10 パン屋から谷まで歩いた回
+WENT_BUS = ("雨の日のバス停には時刻表が無くて、1時間に1回出発とだけ言われました。1本目は満席で乗れず、待ったすえ、誰かが席を譲ってくれて乗れました。",
+            [f"{BUS}@150#move", f"{BUS}@690#move", f"{BUS}@5370#move"])
+WENT_VALLEY = ("谷まで歩いた日は、歩道の無い車道を大型トラックがたくさん走っていて、急斜面の下には転落事故の跡もありました。"
+               "谷に着くと、トンネルを爆破するというので、警備員の車で離れました。",
+               [f"{VALLEY}@1620#caution", f"{VALLEY}@1770#fact", f"{VALLEY}@2370#caution"])
+own("airport", *WENT_BUS)
+own("safety", *WENT_VALLEY)
+
 book = {
     "_meta": {
         "何か": "カズベキ（ステパンツミンダ）を「ガイドブック型の街の面」（/travel/georgia/kazbegi）にするための材料。小さな町（人口1,326人）で、見たいもの・店は出どころで確かめられた全部。焼くのは python/guidebook_bake.py",
         "見張り": "python3 python/guide_book_check.py georgia/kazbegi（出どころの無い事実・座標の無い店・枠の外の座標）。マイマップの CSV も同じ道具が書く（--mymaps）",
         "出どころ": "事実を持つ欄には src（https と見た日）。座標は OpenStreetMap（Nominatim）。値段と「いまも」は2024年以降の出どころ（Wikivoyage の2023年以前の書き込みの値段は unknown へ）。確かめきれないものは unknown へ",
-        "行った": "カズベキは2025年8月と2026年8月に滞在した街だが、この材料は「行った」の箱を持たない（行った担当の仕事）。行った箱を足すときは city.pre_trip を外す。企画「カズベキ遠征」の物語はここに書かない（伝説の面が持つ）",
+        "行った": "カズベキは2025年8月と2026年8月に滞在した街。行った箱は「行った」の段（配信の facts の行だけを持つ。骨組みの字には混ぜない）。企画「カズベキ遠征」の物語はここに書かない（伝説の面が持つ）",
         "店": "店に結ぶ品は、Wheree（2026年）・Restaurant Guru の品書きと、HappyCow の欄に載っている品だけ。Wikivoyage の店の欄（Cozy Corner・Lunch at Maia・Shorena's）は2023年7月の書き込みなので使っていない",
         "円": "円は 100円＝1.6047ラリ・1ユーロ＝2.8128ラリ（2026年12月10日のジョージア国立銀行のレート。1ラリ＝約62.3円）で直し、10円で丸めた",
         "地図": "多角形（range.polygon）は、その地区に入っている目印の座標を囲んで外へ広げた、おおよその範囲。区の境ではない。ジュタ・トルソ渓谷・グダウリの3つは見どころマップの外（矢印）",
@@ -459,8 +508,7 @@ book = {
         "キャッチの手本": "型3の愛称は日本語の頁に見つからなかったので、型2（手本「アルプスに抱かれた 中世の街 ザルツブルク」）を先頭にした。『コーカサス山脈の絶景』は VELTRA の字",
         "小さな町": "人口は cities.json の kazbegi の pop（Wikipedia の2014年の国勢調査 1,326人。2026-12-11 に見た）。見たいもの・店の下限は求めない（docs/adr/0046-small-town-bounds.md）",
     },
-    "city": {"key": "georgia/kazbegi", "name": "カズベキ", "town": "kazbegi", "pre_trip": True,
-             "local": {"text": "სტეფანწმინდა", "lang": "ka", "roman": "Stepantsminda", "src": s("o_town")}},
+    "city": {"key": "georgia/kazbegi", "name": "カズベキ", "town": "kazbegi", "local": {"text": "სტეფანწმინდა", "lang": "ka", "roman": "Stepantsminda", "src": s("o_town")}},
     "rate": {"text": "1ラリは約62円。ジョージアのラリ（GEL）は変動相場で、円は100円＝1.6047ラリ・1ユーロ＝2.8128ラリ（2026年12月10日のジョージア国立銀行のレート）で直した。",
              "src": s("nbg"), "unit": "ラリ", "eur_local": 2.8128, "eur_jpy": 175.28, "date": "2026-12-10"},
     "cover": {"catch": catch, "photo": photo("gergeti", "緑の稜線の上に立つゲルゲティ三位一体教会")},
@@ -479,7 +527,7 @@ book = {
 compose = {
     "_meta": {
         "何か": "カズベキのガイドブックの面（/travel/georgia/kazbegi）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
-        "行った": "行った箱（カード・話・一言）はまだ無い（行った担当が足す）。企画「カズベキ遠征」の物語は伝説の面が持つので、ここに書かない",
+        "行った": "行った箱は記事への要約だけ（バスの待ちと、谷までの道。カードと一言は付けていない）。企画「カズベキ遠征」の物語は伝説の面が持つので、ここに書かない",
         "どんな街": "問いは日本語の頁がカズベキを語る3つ（材料の about.why_src）。前の街の問いを写していない",
         "題": "「カズベキ観光ガイド」が頭（docs/island-misses.md #332・#333）。ステパンツミンダは日本語の頁でも「ステパンツミンダ（カズベキ）」と併記される",
     },
@@ -496,7 +544,10 @@ compose = {
     "cover": {"catch": 0},
     "cards": {},
     "say": {},
-    "items": {},
+    "items": {
+        "guide/airport": {"story": {"text": WENT_BUS[0], "facts": WENT_BUS[1]}, "article": "bus"},
+        "guide/safety": {"story": {"text": WENT_VALLEY[0], "facts": WENT_VALLEY[1]}, "article": "valley"},
+    },
     "about": {"name": {"q": "なぜ名前が違う？", "icon": "signpost"}, "kazbek": {"q": "カズベク山って？", "icon": "mountain"},
               "church": {"q": "なぜ山の上に教会？", "icon": "church"}},
     "areas": {"town": {"color": "#ffd98a", "plan": [2, 1, 2]}, "gergeti": {"color": "#d9ccf5", "plan": [1, 2, 2]},

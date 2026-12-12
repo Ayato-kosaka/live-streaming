@@ -713,7 +713,7 @@ function petCare(st) {
       if ((c === "trick" || c === "play") && p.tricks < PET_TRICKS.length) {
         p.trickPractice++;
         const need = Math.max(v(k, "K-50").min, v(k, "K-50").base - v(k, "K-50").perLevel * (lvOf(st, "pet") - 1));
-        // 芸は図鑑に載っても K-55 の上乗せを足さない（移行の文書 表2-15・表2-16。足すと K-18 の仮の範囲の端で BAL-25 ④ が落ちる）
+        // 芸は図鑑に載っても K-55 の上乗せを足さない（移行の文書 表2-15・表2-17。足すと K-18 の仮の範囲の端で BAL-25 ④ が落ちる）
         if (p.trickPractice >= need) { p.tricks++; p.trickPractice = 0; }
       }
       st.actSec.pet += ASSUME.petCare;

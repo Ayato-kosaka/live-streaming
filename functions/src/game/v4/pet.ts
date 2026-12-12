@@ -266,7 +266,7 @@ export function hasPet(s: Life4, id: string): boolean {
 
 /**
  * 迎えた結果（`got.adopted`）。`bonus` は、迎えた子が図鑑に初めて載った経験値の上乗せ（K-55。V-E03-6・
- * 移行の文書 表2-15・表2-16。ほかの部の「初めて見つけた」と同じ）
+ * 移行の文書 表2-15・表2-17。ほかの部の「初めて見つけた」と同じ）
  */
 export type Adopted4 = {pet: string; price: number; n: number; bonus: number};
 
@@ -308,7 +308,7 @@ export type Cared4 = {
   to: number;
   /**
    * この世話で覚えた芸（無ければ null）。芸は図鑑に載っても上乗せ（K-55）を足さない（移行の文書 表2-15・
-   * 表2-16。世話を重ねると自然に覚えるもので、足すとペットの習熟が試算の線より早く上限に届く）
+   * 表2-17。世話を重ねると自然に覚えるもので、足すとペットの習熟が試算の線より早く上限に届く）
    */
   trick: string | null;
 };

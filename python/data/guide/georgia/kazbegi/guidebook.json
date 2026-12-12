@@ -3,7 +3,7 @@
   "何か": "カズベキ（ステパンツミンダ）を「ガイドブック型の街の面」（/travel/georgia/kazbegi）にするための材料。小さな町（人口1,326人）で、見たいもの・店は出どころで確かめられた全部。焼くのは python/guidebook_bake.py",
   "見張り": "python3 python/guide_book_check.py georgia/kazbegi（出どころの無い事実・座標の無い店・枠の外の座標）。マイマップの CSV も同じ道具が書く（--mymaps）",
   "出どころ": "事実を持つ欄には src（https と見た日）。座標は OpenStreetMap（Nominatim）。値段と「いまも」は2024年以降の出どころ（Wikivoyage の2023年以前の書き込みの値段は unknown へ）。確かめきれないものは unknown へ",
-  "行った": "カズベキは2025年8月と2026年8月に滞在した街だが、この材料は「行った」の箱を持たない（行った担当の仕事）。行った箱を足すときは city.pre_trip を外す。企画「カズベキ遠征」の物語はここに書かない（伝説の面が持つ）",
+  "行った": "カズベキは2025年8月と2026年8月に滞在した街。行った箱は「行った」の段（配信の facts の行だけを持つ。骨組みの字には混ぜない）。企画「カズベキ遠征」の物語はここに書かない（伝説の面が持つ）",
   "店": "店に結ぶ品は、Wheree（2026年）・Restaurant Guru の品書きと、HappyCow の欄に載っている品だけ。Wikivoyage の店の欄（Cozy Corner・Lunch at Maia・Shorena's）は2023年7月の書き込みなので使っていない",
   "円": "円は 100円＝1.6047ラリ・1ユーロ＝2.8128ラリ（2026年12月10日のジョージア国立銀行のレート。1ラリ＝約62.3円）で直し、10円で丸めた",
   "地図": "多角形（range.polygon）は、その地区に入っている目印の座標を囲んで外へ広げた、おおよその範囲。区の境ではない。ジュタ・トルソ渓谷・グダウリの3つは見どころマップの外（矢印）",
@@ -16,7 +16,6 @@
   "key": "georgia/kazbegi",
   "name": "カズベキ",
   "town": "kazbegi",
-  "pre_trip": true,
   "local": {
    "text": "სტეფანწმინდა",
    "lang": "ka",
@@ -3672,6 +3671,35 @@
         "seen": "2026-12-11"
        }
       ]
+     },
+     {
+      "text": "雨の日のバス停には時刻表が無くて、1時間に1回出発とだけ言われました。1本目は満席で乗れず、待ったすえ、誰かが席を譲ってくれて乗れました。",
+      "facts": [
+       {
+        "id": "X9_x5stfZ7s@150#move",
+        "ref": "08-16 0:02:30",
+        "video": "X9_x5stfZ7s",
+        "t": 150,
+        "kind": "move",
+        "url": "https://www.youtube.com/watch?v=X9_x5stfZ7s&t=150s"
+       },
+       {
+        "id": "X9_x5stfZ7s@690#move",
+        "ref": "08-16 0:11:30",
+        "video": "X9_x5stfZ7s",
+        "t": 690,
+        "kind": "move",
+        "url": "https://www.youtube.com/watch?v=X9_x5stfZ7s&t=690s"
+       },
+       {
+        "id": "X9_x5stfZ7s@5370#move",
+        "ref": "08-16 1:29:30",
+        "video": "X9_x5stfZ7s",
+        "t": 5370,
+        "kind": "move",
+        "url": "https://www.youtube.com/watch?v=X9_x5stfZ7s&t=5370s"
+       }
+      ]
      }
     ]
    },
@@ -3854,6 +3882,35 @@
         "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
         "url": "https://georgia.travel/kazbegi",
         "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "谷まで歩いた日は、歩道の無い車道を大型トラックがたくさん走っていて、急斜面の下には転落事故の跡もありました。谷に着くと、トンネルを爆破するというので、警備員の車で離れました。",
+      "facts": [
+       {
+        "id": "d8DnZ_S586s@1620#caution",
+        "ref": "08-10 0:27:00",
+        "video": "d8DnZ_S586s",
+        "t": 1620,
+        "kind": "caution",
+        "url": "https://www.youtube.com/watch?v=d8DnZ_S586s&t=1620s"
+       },
+       {
+        "id": "d8DnZ_S586s@1770#fact",
+        "ref": "08-10 0:29:30",
+        "video": "d8DnZ_S586s",
+        "t": 1770,
+        "kind": "fact",
+        "url": "https://www.youtube.com/watch?v=d8DnZ_S586s&t=1770s"
+       },
+       {
+        "id": "d8DnZ_S586s@2370#caution",
+        "ref": "08-10 0:39:30",
+        "video": "d8DnZ_S586s",
+        "t": 2370,
+        "kind": "caution",
+        "url": "https://www.youtube.com/watch?v=d8DnZ_S586s&t=2370s"
        }
       ]
      }

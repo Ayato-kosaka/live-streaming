@@ -2261,7 +2261,22 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
       "seen": "2026-12-11"
      }
-    ]
+    ],
+    "went": {
+     "date": "2026-08-16",
+     "scene": {
+      "v": "X9_x5stfZ7s",
+      "t": 150,
+      "date": "2026-08-16"
+     },
+     "story": [
+      "雨の日のバス停には時刻表が無くて、1時間に1回出発とだけ言われました。1本目は満席で乗れず、待ったすえ、誰かが席を譲ってくれて乗れました。"
+     ],
+     "more": {
+      "href": "/travel/georgia/kazbegi/bus",
+      "title": "カズベキのバス停で待った日【2026年8月】"
+     }
+    }
    },
    {
     "id": "transit",
@@ -2419,7 +2434,22 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
       "url": "https://georgia.travel/kazbegi",
       "seen": "2026-12-11"
      }
-    ]
+    ],
+    "went": {
+     "date": "2025-08-10",
+     "scene": {
+      "v": "d8DnZ_S586s",
+      "t": 1620,
+      "date": "2025-08-10"
+     },
+     "story": [
+      "谷まで歩いた日は、歩道の無い車道を大型トラックがたくさん走っていて、急斜面の下には転落事故の跡もありました。谷に着くと、トンネルを爆破するというので、警備員の車で離れました。"
+     ],
+     "more": {
+      "href": "/travel/georgia/kazbegi/valley",
+      "title": "カズベキの谷まで行った日【2025年8月】"
+     }
+    }
    },
    {
     "id": "phrases",
@@ -2790,7 +2820,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-12-11",
- "updated": "2026-12-11",
- "hash": "f47675da0a671070"
+ "updated": "2026-12-12",
+ "hash": "430779a3e99eba7c"
 }
 /* END GUIDE */;
