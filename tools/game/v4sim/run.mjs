@@ -28,7 +28,8 @@ export function fmtValue(id, value) {
   if (id === "K-04") {
     const by = {};
     for (const s of value) by[s.stage] = (by[s.stage] ?? 0) + s.xp;
-    return `${value.length}手順。段ごとの合計 ${Object.entries(by).map(([s, x]) => `段${s} ${x}`).join("・")}（手順は k.mjs）`;
+    const ends = value.filter((s) => /^(lv|n):/.test(s.ev)).map((s) => `段${s.stage} ${s.ev}`).join("・");
+    return `${value.length}手順。段ごとの合計 ${Object.entries(by).map(([s, x]) => `段${s} ${x}`).join("・")}。段の終わり ${ends || "なし"}（手順は k.mjs）`;
   }
   if (id === "K-60") {
     const w = Object.entries(value.weights).map(([a, b]) => `${a} ${b}`).join("・");
