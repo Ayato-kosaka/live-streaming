@@ -15,6 +15,8 @@
  * 出やすさ（V-C02-6）: 1周 10枚（K-23）のうち、その都市の素材 3枚（30%）・都市をまたぐ地域の素材 2枚（20%）・
  * 拾う食材 3枚・揺する／掘る食材 2枚（各 10%）。拾う・揺する／掘るの食材は、その都市で作った料理の材料から選んだ。
  *
+ * 足す料理のあとに、物語で開くレシピの印（`STORY_RECIPES4`。V-C03-7・物語の仕様 VS-15・VS-20）を置く。
+ *
  * 末尾に、ペット（段9。#1770）の中身を置く: 料理ごとのご飯の印（`PET_FOOD4`。V-C08-7）と芸の並び
  * （`PET_TRICKS4`。V-C08-8）。
  *
@@ -146,7 +148,7 @@ export const DISH_SWAPS4: readonly DishSwap4[] = [
 /**
  * 都市の素材を使う料理が、いまの料理の表に無い都市のために足す1皿（配信で実際に作った料理だけ。V-C03-7）。
  * `id` は料理の記録（`site/content/recipes.ts`）の slug。`tier` は難しさの段（K-33 の段）。
- * レシピの開き方の物語は保留なので、ここでは書かない。
+ * 物語で開くかどうかは、ここでは書かない（`STORY_RECIPES4`）。
  */
 export type NewDish4 = {
   id: string;
@@ -162,6 +164,27 @@ export const NEW_DISHES4: readonly NewDish4[] = [
   {id: "fruit-juice", tier: 2, uses: {"banana": 2, "milk": 1, "honey": 1},
     from: "2026-08-20 ジョージア。ほぼバナナジュースになったフルーツジュース（qMmJYgQww8Y）"},
 ];
+
+/* ======================================================= 物語で開くレシピ */
+
+/**
+ * 物語で開くレシピ1つ（V-C03-7）。`chapter` は開く章（物語の骨組み `story.ts` の `STORY` の章の id。
+ * その章の `reward:recipe:<料理>` の手順で開く）、`from` はその場面（物語の仕様 表3-1・表4-1）。
+ */
+export type StoryRecipe4 = {chapter: string; from: string};
+
+/**
+ * **物語で開くレシピの印**（V-C03-7・物語の仕様 VS-15・VS-19・VS-20）。ここに載った料理は、レシピ屋に並べず、
+ * コインでも買えない。物語の手順から `cook.ts` の `openStoryRecipe` で開く（コイン・島民経験値は動かさない）。
+ * ここに無い料理は、これまでどおりレシピ屋でコインで買う。物語の付いたレシピは、切り替えのあとに配信の旅の
+ * 順で1つずつ足す（VS-21）。いまの版の料理の表（`site/content/game.ts`）は切り替えまで触らない。
+ */
+export const STORY_RECIPES4: Readonly<Record<string, StoryRecipe4>> = {
+  "assassins-pasta": {chapter: "c3",
+    from: "第3話 暗殺者のパスタ。宿の台所のシェフおじが渡す（VS-15）"},
+  "hottarakashi-bread": {chapter: "bread",
+    from: "レシピの物語 ほったらかしパン。焼き上げると開く（VS-20 表4-1）"},
+};
 
 /* ======================================================= ペット（段9。#1770） */
 

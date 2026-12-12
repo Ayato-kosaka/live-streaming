@@ -12,7 +12,7 @@
  *   料理・経験値・図鑑・最高品質・失敗の記録を付け、コンロを空ける → 成功なら `cook`
  *   （最初のレシピでなければ `cook2` も）
  * - `recipe.buy` `{recipe}` → レシピ屋でコインで買う（K-33。並ぶ幅は習熟度。
- *   U-07 の推奨 A）→ `buyRecipe`
+ *   U-07 の推奨 A）→ `buyRecipe`。物語で開くレシピ（V-C03-7）は `story` で断る
  * - `dish.eat` `{key}` → 料理を1皿食べてスタミナを戻す（K-14。上限なら断る）→ `eat`
  * - `shop.sell` `{key, n}` → 食材・料理・動画素材を売店に売る（K-57 の買い取り値と1日の上限）
  *   → `sellShop`（メディア素材は `sellMedia` も。動画素材は段11・写真素材は段7で足した。
@@ -352,6 +352,8 @@ const buyOp = defineOp<{recipe: string}>({
     const r = recipe4(b.recipe);
     if (!r) return {ok: false, why: "bad-request"};
     if ((s.recipes ?? []).includes(r.id)) return {ok: false, why: "owned"};
+    /* 物語で開くレシピはレシピ屋で売らない（V-C03-7・物語の仕様 VS-19） */
+    if (r.story) return {ok: false, why: "story"};
     if (!shelf(s).some((x) => x.id === r.id)) {
       return {ok: false, why: "not-yet"};
     }
