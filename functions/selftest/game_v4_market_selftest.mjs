@@ -178,7 +178,13 @@ function place(env, docs) {
     .map(([p, d]) => ({id: p.slice(LP.length), ...d.v}));
   const bag = (uid, key) => Number(doc(uid)?.bag?.[key]) || 0;
   const coins = (uid) => Number(doc(uid)?.coins) || 0;
-  return {f, clock, call, quota, post, me, doc, listings, bag, coins};
+  /** 書類を手で書き換える（改造した端末の見本を作るため。版を上げて、読みかけの取引をやり直させる） */
+  const set = (uid, fn) => {
+    const d = f.docs.get(TR(uid));
+    fn(d.v);
+    d.ver += 1;
+  };
+  return {f, clock, call, quota, post, me, doc, listings, bag, coins, set};
 }
 
 /**
@@ -545,6 +551,21 @@ add("MK-8 名前を出さない・相手を選べない: 売り台と答えに�
     const r = await p.post(SELLER, body);
     need(r.status === 400 && r.why === "bad-request", `${JSON.stringify(body)} を形で断らない（${r.status} ${r.why}）`);
   }
+  /* 改造した端末: 持っていない数を出す・足りないコインで買う・受け取りを2度送る → 断られ、何も動かない */
+  const n0 = p.listings().length;
+  const poor = await p.post(OTHER, {type: "market.list", key: food, lot: 10, step: 0});
+  need(!poor.ok && poor.why === "no-item" && p.bag(OTHER, food) === 9 && p.listings().length === n0,
+    `持っていない数を出せた（${poor.why}・${p.bag(OTHER, food)}）`);
+  const c0 = p.coins(OTHER);
+  p.set(OTHER, (d) => (d.coins = pr[2] - 1));
+  const broke = await p.post(OTHER, {type: "market.buy", key: food, qty: 1, maxStep: 4});
+  need(!broke.ok && broke.why === "coins" && p.coins(OTHER) === pr[2] - 1 && p.bag(OTHER, food) === 9 &&
+    p.listings().find((x) => x.id === l.got.market.id).left === 1, `足りないコインで買えた（${broke.why}）`);
+  p.set(OTHER, (d) => (d.coins = c0));
+  const once = await p.post(OTHER, {type: "market.claim"});
+  const twice = await p.post(OTHER, {type: "market.claim"});
+  need(once.ok && !twice.ok && twice.why === "gone" && p.coins(OTHER) === c0 + once.got.market.coins,
+    `受け取りを2度できた（${JSON.stringify(twice.got ?? twice.why)}）`);
   /* 答えに、ほかの人の名前・出品の id・出した時刻が入らない */
   const seen = JSON.stringify([await p.me(BUYER), b]);
   for (const bad of [SELLER, OTHER, l.got.market.id, cheap.got.market.id, String(T0 + MIN)]) {
