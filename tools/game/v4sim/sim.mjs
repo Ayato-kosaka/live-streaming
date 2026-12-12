@@ -817,7 +817,7 @@ function useAds(st) {
   if (!st.persona.ads) return;
   const d = Math.floor(st.t / DAY);
   if (st.ads.day !== d) st.ads = { day: d, used: 0 };
-  while (st.ads.used < a.adPerDayAssumed) {
+  while (st.ads.used < a.adPerDay) {
     const tr = st.trips.filter(Boolean).sort((x, y) => y.end - x.end)[0];
     if (!tr || tr.end <= st.t) break;
     tr.end = Math.max(st.t, tr.end - a.adMin * 60);
@@ -829,7 +829,7 @@ function watchAd(st) {
   const k = st.k, a = v(k, "K-65");
   const d = Math.floor(st.t / DAY);
   if (st.ads.day !== d) st.ads = { day: d, used: 0 };
-  if (st.ads.used >= a.adPerDayAssumed) return 0;
+  if (st.ads.used >= a.adPerDay) return 0;
   const tr = st.trips.filter((x) => x && x.end > st.t).sort((x, y) => x.end - y.end)[0];
   if (!tr) return 0;
   tr.end = Math.max(st.t, tr.end - a.adMin * 60);

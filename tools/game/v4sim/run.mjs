@@ -7,7 +7,7 @@
  * 書くもの（`results/`）:
  *   - `summary.md`   — 制約ごとの判定・型ごとの数・対照の結果（数値の仕様 3章の元）
  *   - `summary.json` — 同じものを機械向けに
- *   - `k_table.md`   — K-01〜K-66 の表（数値の仕様 2章の元）
+ *   - `k_table.md`   — K-01〜K-67 の表（数値の仕様 2章の元）
  *
  * 種は固定（`checks.mjs` の SEEDS）なので、同じ値なら同じ表になる。合否の判定と終了コードは
  * `v4sim_selftest.mjs` が持つ（この本は表を作るだけ）。
@@ -34,7 +34,8 @@ export function fmtValue(id, value) {
     const w = Object.entries(value.weights).map(([a, b]) => `${a} ${b}`).join("・");
     return `${value.projects.length}計画（基準 ${value.projects.map((p) => `${p.id} ${p.base}`).join("・")}）。重み ${w}`;
   }
-  if (id === "K-62") return `レベルと段の中の割合をそのまま写す（旧の累計 ${value.oldCum.join("・")}）。園芸: ${value.garden}`;
+  if (id === "K-62") return `いまの表と上限で読んだレベルと、段の中の割合をそのまま写す（旧の累計 ${value.oldCum.join("・")}・いまの上限 旅歩き ${value.oldCap.travel}・クッキング ${value.oldCap.cook}・ペット ${value.oldCap.pet}。上限で止まっている趣味は割合 ${value.capFraction}）。園芸: ${value.garden}`;
+  if (id === "K-67") return `開いた畑の区画（はじめから在る区画を除く）1つにつき、旅枠の次の段を1つ開いた扱い。旅枠の段が尽きたらコンロ。同時処理枠へは回さない`;
   const s = JSON.stringify(value);
   return s.replace(/"([^"]+)":/g, "$1: ").replace(/"/g, "").replace(/,/g, ", ");
 }
@@ -124,7 +125,7 @@ if (brk) {
   ].join("\n");
   writeFileSync(join(OUT, "summary.md"), md);
   writeFileSync(join(OUT, "summary.json"), JSON.stringify({ seeds: SEEDS, checks: res, controls: ctrls, k: Object.fromEntries(K_IDS.map((id) => [id, { value: k[id].value, how: k[id].how, bal: k[id].bal }])) }, null, 1) + "\n");
-  writeFileSync(join(OUT, "k_table.md"), `# K-01〜K-66 の案（\`node tools/game/v4sim/run.mjs\` が書き出す。値の正は k.mjs）\n\n${kTable(k)}\n`);
+  writeFileSync(join(OUT, "k_table.md"), `# K-01〜K-67 の案（\`node tools/game/v4sim/run.mjs\` が書き出す。値の正は k.mjs）\n\n${kTable(k)}\n`);
   console.log(`制約 ${res.length}（合格 ${pass}・不合格 ${res.length - pass}: ${[...baseFails].join(" ") || "なし"}）`);
   console.log(`対照 ${ctrls.length}（狙いどおり ${ctrls.filter((c) => c.ok).length}${ctrls.some((c) => !c.ok) ? `・違う ${ctrls.filter((c) => !c.ok).map((c) => c.id).join(" ")}` : ""}）`);
   console.log(`results/summary.md・summary.json・k_table.md を書いた（${(ms / 1000).toFixed(1)}秒）`);

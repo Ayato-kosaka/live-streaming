@@ -10,12 +10,14 @@
  * ## 何を見るか
  *
  *   1. **同じ種なら同じ結果**（2回回して突き合わせる）
- *   2. **K-01〜K-66 が欠けずに在る**（`k.mjs`）。試作で確定のものは仮の範囲を持つ
+ *   2. **K-01〜K-67 が欠けずに在る**（`k.mjs`）。試作で確定のものは仮の範囲を持つ
  *   3. **制約と対照が揃っている**: 制約ごとに対照が1つ以上・`k.mjs` が名指す制約が在る・(a)〜(k) が全部制約になっている
  *   4. **素の値で全部の制約が合格**（落ちたら 1。数値の仕様 3章と食い違う）
  *   5. **対照が狙いどおりに落ちる**: `BREAK=` の値で、狙った制約が落ち、ほかは落ちない（申告した結びつきだけは一緒に
  *      落ちてよい）。狙いが落ちない対照は、測りが数えていない（2）
- *   6. **数値の仕様の表が揃っている**: `docs/island-game-v4-balance.md` の 2章に K-01〜K-66、1章に BAL の全部
+ *   6. **数値の仕様の表が揃っている**: `docs/island-game-v4-balance.md` の 2章に K-01〜K-67、1章に BAL の全部
+ *   7. **試作で確定の値は、仮の範囲の端でも全部の制約が合格する**（`k.mjs` の `edges` を1つずつ当てる。落ちたら 1。
+ *      端を持たない試作の値は名前を出す）
  *
  * 対照が効かないときは、数を出さずに 2 で止まる（`docs/island-standards.md` §15。0件はいちばん合格に見える）。
  */
@@ -40,9 +42,9 @@ const say = (ok, msg) => console.log(`${ok ? "ok  " : "NG  "} ${msg}`);
   if (a !== b) problems.push("決まった種で結果が揺れる");
 }
 
-// 2. K-01〜K-66
+// 2. K-01〜K-67
 {
-  const want = Array.from({ length: 66 }, (_, i) => `K-${String(i + 1).padStart(2, "0")}`);
+  const want = Array.from({ length: 67 }, (_, i) => `K-${String(i + 1).padStart(2, "0")}`);
   const missing = want.filter((x) => !K_IDS.includes(x));
   const extra = K_IDS.filter((x) => !want.includes(x));
   const k = cloneK();
@@ -100,6 +102,27 @@ if (baseFails.size) problems.push(`素の値で落ちた制約: ${[...baseFails]
     say(!kMiss.length && !bMiss.length, `数値の仕様: 2章の K ${K_IDS.length - kMiss.length}/${K_IDS.length}・1章の制約 ${CHECKS.length - bMiss.length}/${CHECKS.length}`);
     if (kMiss.length || bMiss.length) problems.push(`数値の仕様の表の欠け: ${[...kMiss, ...bMiss].join(" ")}`);
   }
+}
+
+// 7. 仮の範囲の端
+{
+  const k0 = cloneK();
+  const tried = [], bad = [], noEdge = [];
+  for (const id of K_IDS) {
+    const e = k0[id];
+    if (e.how !== "試作で確定") continue;
+    if (!e.edges) { noEdge.push(id); continue; }
+    for (const edge of e.edges) {
+      const k = cloneK();
+      if (k[id].value !== null && typeof k[id].value === "object" && !Array.isArray(k[id].value)) Object.assign(k[id].value, edge);
+      else k[id].value = edge;
+      const fails = evaluate(k).filter((r) => !r.ok).map((r) => r.id);
+      tried.push(id);
+      if (fails.length) bad.push(`${id} ${JSON.stringify(edge)} → ${fails.join("・")}`);
+    }
+  }
+  say(!bad.length, `仮の範囲の端 ${tried.length} 通り（K ${new Set(tried).size} 件）: 落ちた ${bad.length}・端を持たない試作の値 ${noEdge.join("・") || "なし"}`);
+  if (bad.length) problems.push(`仮の範囲の端で落ちた: ${bad.join(" / ")}`);
 }
 
 if (noCount.length) {

@@ -104,7 +104,11 @@ export function hobbyRates(k, lv) {
   return { cook, gourmet, photo };
 }
 
-/** 共同クエストの各計画が開く日（人数 n・型の混ざり方 mix）。数えは累計で、重みは K-60、条件は 基準 × n^α（K-59） */
+/**
+ * 共同クエストの各計画が開く日（人数 n・型の混ざり方 mix）。重みは K-60、条件は 基準 × n^α（K-59）。
+ * 計画は種類（名所・旅枠・コンロ・同時処理枠）ごとに、前の1つが開いてから次の1つが始まる（いまの G-120・移行の仕様 VM-26）。
+ * なので、同じ種類の後の計画は、前の計画の基準を足した量を、はじめから数えて届いた日に開く
+ */
 export function coopDays(ctx, com) {
   const k = ctx.k, W = v(k, "K-60").weights, alpha = v(k, "K-59").alpha;
   const totalMix = sum(com.mix);
@@ -118,8 +122,10 @@ export function coopDays(ctx, com) {
   }
   const weighted = (kind) => (kind === "all" ? Object.keys(perDay).reduce((s, x) => s + perDay[x] * W[x], 0) : perDay[kind] * W[kind]);
   const out = {};
+  const cum = {};
   for (const p of v(k, "K-60").projects) {
-    const need = p.base * Math.pow(com.n, alpha);
+    cum[p.kind] = (cum[p.kind] ?? 0) + p.base;
+    const need = cum[p.kind] * Math.pow(com.n, alpha);
     const rate = weighted(p.count);
     out[p.id] = rate > 0 ? need / rate : Infinity;
   }
@@ -151,8 +157,8 @@ export const CHECKS = [
   },
   {
     id: "BAL-02", axis: "待ちのバランス", letter: "b",
-    title: "開いている趣味と基本採集が、全部同時に待ちになる時間を作らない",
-    persona: "P1・P2・P3・P5・P6・P6d・P6m・P6g・P6p", metric: "続けて何もできなかった最長の秒数（全部の回・全部の種の最悪）",
+    title: "開いている趣味と基本採集が、全部同時に待ちになる時間が続かない（続けて1分を超えない）",
+    persona: "P1・P2・P3・P5・P6・P6d・P6m・P6g・P6p", metric: "続けて何もできなかった最長の秒数（全部の回・全部の種の最悪）。短い待ちの回数と合計は BAL-01・BAL-04 が見る",
     pass: "K-64 の stretchMaxSec（60秒）以下",
     basis: "V-D06-5（基本採集と旅歩きだけの始めの段で全部が待ちにならない）・原則6。60秒は「次のポイントへ歩けば何かある」の範囲（G-133 の端から端 60秒）",
     ks: ["K-08", "K-09", "K-12", "K-13", "K-14", "K-64", "K-66"],
@@ -195,7 +201,7 @@ export const CHECKS = [
     title: "時間短縮（広告）は効くが、見ない人を置いていかない",
     persona: "P2 と P2ad", metric: "広告を1日3回見る人の30日の新しいコインの、見ない人に対する上乗せ",
     pass: "0% より大きく、25% 以下",
-    basis: "原則3（課金や広告で差がつきすぎない）・V-C01-6（待てば同じものが手に入る）。25% は「1週間で2日ぶん弱」の差",
+    basis: "V-D06-6（時間短縮はジュエルと広告。いまの G-50〜G-57）・原則3（投げ銭の特典は時間短縮まで。無課金の人は待てばよい）・V-C01-6（待てば同じものが手に入る）。25% は運営の線（「1週間で2日ぶん弱」の差）。差は K-65 の広告の1日の回数の上限で守る",
     ks: ["K-65", "K-21"],
     measure(ctx) {
       const a = ctx.run("P2ad").reduce((s, r) => s + inTotal(r.st), 0), b = ctx.run("P2").reduce((s, r) => s + inTotal(r.st), 0);
@@ -300,7 +306,7 @@ export const CHECKS = [
     title: "コインの入口が1つの趣味に偏らない",
     persona: "P2・P3", metric: "趣味の稼ぎ（旅・クッキング・美食家・名所写真家・採集の売り）のうち、いちばん大きい趣味の割合と、旅の割合",
     pass: "いちばん大きい趣味 50% 以下・旅 10% 以上",
-    basis: "Ver.4 15節（趣味ごとの稼ぎ）・原則7（どれか1つだけを回せば良い形にしない）",
+    basis: "Ver.4 15節（趣味ごとの稼ぎ）。設計の原則には直接の条が無い（原則7 は「各趣味は1つのコンセプト」で、稼ぎの偏りは言っていない）",
     ks: ["K-22", "K-45", "K-56", "K-57"],
     measure(ctx) {
       let top = 0, trav = 1;
@@ -349,7 +355,7 @@ export const CHECKS = [
     title: "クッキング・美食家・名所写真家の、遊ぶ時間あたりの稼ぎがそろう",
     persona: "計算（Lv1 と Lv6・ふつうの腕前）", metric: "遊ぶ1分あたりのコインの期待値の、いちばん大きい ÷ いちばん小さい",
     pass: "2.0 以下（Lv1・Lv6 とも）",
-    basis: "Ver.4 15節（趣味ごとの稼ぎ）・原則7。好きな趣味を選んで損をしない",
+    basis: "Ver.4 15節（趣味ごとの稼ぎ）。好きな趣味を選んで損をしない（設計の原則には直接の条が無い）",
     ks: ["K-27", "K-34", "K-40", "K-45", "K-54", "K-56"],
     measure(ctx) {
       const out = [];
@@ -445,7 +451,7 @@ export const CHECKS = [
     title: "編集を待つ価値がある（すぐ売るより高い）",
     persona: "計算", metric: "編集の報酬 ÷ そのまま売った値",
     pass: "2〜4倍",
-    basis: "調査 H12（確認済み: 加工すると素材のまま売るより高い）。2倍未満なら待たない、4倍を超えると売る道が死ぬ",
+    basis: "調査 H12（確認済み: 料理は素材のまま売るより高い。目安 1.3〜3倍）を、編集に形だけ倣う。2〜4倍は運営の線（2倍未満なら待たない、4倍を超えると売る道が死ぬ）で、調査の値ではない",
     ks: ["K-46"],
     measure(ctx) {
       const q = 1 / v(ctx.k, "K-46").directShare;
@@ -459,7 +465,7 @@ export const CHECKS = [
     title: "3回撮っていちばん良い1枚を採っても、星が上がりすぎない",
     persona: "計算（ふつうの腕前）", metric: "Lv10 で星5 になる割合・3回のいちばん良い星と1回の星の差（Lv1・Lv10）",
     pass: "30% 以下・1.0 以下",
-    basis: "Ver.4 9節（★5 10% が3回なら 27.1%。説明用の仮値）。3回撮る形（V-C07-1）で、星5 が当たり前にならない",
+    basis: "Ver.4 9節（★5 10% が3回なら 27.1%。説明用の仮値で確定値ではない。30% の線は4章 J-8 で伺う）。3回撮る形（V-C07-1）で、星5 が当たり前にならない",
     ks: ["K-40", "K-52"],
     measure(ctx) {
       const k = ctx.k;
@@ -511,7 +517,7 @@ export const CHECKS = [
     title: "星に値打ちの差があり、腕前と習熟で上がっていき、上限は1つの章で終わらない",
     persona: "計算・P2（30日）", metric: "①星5 ÷ 星1 の値打ち ②Lv1 の料理の失敗の割合 ③30分の型がクッキング・美食家・名所写真家の Lv6（星5 の段）に届くまでの日数 ④5つの趣味が Lv10 に届くまでの日数（15〜30日の伸びから外挿）",
     pass: "① 2倍以上 ② 10% 以下 ③ どれも 7〜30日 ④ どれも 60日以上",
-    basis: "調査 H1・H3（確認済み: 星1〜5・Lv6 で星5・上限 Lv10）。早すぎると目標が消え、遅すぎると届かない。章（1つの国）がおよそ1か月なので、上限は2つ目の章まで残す",
+    basis: "調査 H1・H3・H8（確認済み: 星1〜5・Lv6 で星5・上限はふつう Lv10）。早すぎると目標が消え、遅すぎると届かない。章（1つの国）をおよそ1か月と置いた仮定（出所なし。5-1）で、上限は2つ目の章まで残す",
     ks: ["K-26", "K-28", "K-29", "K-30", "K-32", "K-38", "K-41", "K-49", "K-51", "K-54"],
     measure(ctx) {
       const k = ctx.k, m = v(k, "K-54"), q = m[m.length - 1] / m[0];
@@ -650,7 +656,7 @@ export const CHECKS = [
     title: "デイリーとレベルの報酬は上乗せにとどまる",
     persona: "P2（30日）", metric: "新しいコインのうち、デイリーと島民レベルの報酬の割合",
     pass: "25% 以下",
-    basis: "V-G02-8（デイリーをしない人の成長の道を細らせない）・原則1（交流させない＝義務にしない）",
+    basis: "V-G02-8（デイリーをしない人の成長の道を細らせない）・原則4（急かさない。毎日の義務にしない）",
     ks: ["K-02", "K-05", "K-06"],
     measure(ctx) {
       const x = Math.max(...ctx.run("P2").map((r) => ((r.st.ledger.in.daily ?? 0) + (r.st.ledger.in.level ?? 0)) / inTotal(r.st)));
@@ -677,7 +683,7 @@ export const CHECKS = [
     title: "大勢でも、共同クエストが一瞬で終わらない",
     persona: "200人（P1・P2 3割ずつ・P3 15%・P4 25%）", metric: "はじめの名所が開く日・最後の計画（同時処理枠6）が開く日",
     pass: "0.5日以上・30日以上",
-    basis: "Ver.4 15節（共同クエストの母数）。章（1つの国）がおよそ1か月なので、最後の計画は章の終わりまで残る",
+    basis: "Ver.4 15節（共同クエストの母数）。章（1つの国）をおよそ1か月と置いた仮定（出所なし。5-1）で、最後の計画は章の終わりまで残る。計画は種類ごとに順に始まる（いまの G-120）",
     ks: ["K-59", "K-60"],
     measure(ctx) {
       const d = coopDays(ctx, COMMUNITIES.large), last = Math.max(...Object.values(d));
@@ -708,7 +714,7 @@ export const CHECKS = [
     title: "趣味は1つずつ開き、30分の型でも1週間で全部そろう",
     persona: "P2・P4", metric: "30分の型でペット（最後の趣味）が開く日（はじめの日を1日目と数える）・ログアウト型が旅歩き Lv4（FlixBus）に届くまでの日数",
     pass: "2〜7日目（はじめの日には全部開かず、1週間のうちに全部開く）・7日以内",
-    basis: "原則7（1つずつ慣れてから次）・原則6。ハートピアは解放をデイリーの勲章に結び付けている（調査 H7 確認済み）が、段ごとの量は食い違い（低）で日数は出せないので倣わない。速さは4章でご判断を仰ぐ",
+    basis: "V-G01-2（各趣味を自分で一度遊んでから次へ。問い「操作」）・原則6。下の線（はじめの日には全部開かない）は運営の線で、仕様の条には無い（4章 J-2・仕様 27章 U-13 で伺う）。ハートピアは解放をデイリーの勲章に結び付けている（調査 H7 確認済み）が、段ごとの量は食い違い（低）で日数は出せないので倣わない",
     ks: ["K-01", "K-04", "K-25", "K-26", "K-51"],
     measure(ctx) {
       let lo = Infinity, hi = 0, f = 0;
@@ -721,10 +727,10 @@ export const CHECKS = [
   {
     id: "BAL-36", axis: "章と移行",
     title: "切り替えで、星とレベルが損も得もしない",
-    persona: "計算", metric: "調理中の皿の既定の星が、Lv1 の星の中央値と上限の間か・経験値の写しでレベルが下がる段の数",
-    pass: "間にある・0",
-    basis: "V-C10-7（レベルを下げない）・原則8（積み上げた成果を大切に）",
-    ks: ["K-61", "K-62", "K-51", "K-52"],
+    persona: "計算", metric: "①品質の無い料理の既定の星が、Lv1 の星の中央値と上限の間か ②いまの経験値を K-62 で写したとき、いまの表と上限で読むレベルから下がる・上がる経験値の数と、写しが減る向きになる数（旅歩き・クッキング・ペット、いまの上限の先まで5ずつ）③新しい上限 ≧ いまの各趣味の上限 ④畑の区画の振り替え先に同時処理枠が無い",
+    pass: "① 間にある ② どれも0・0 は 0 に写る ③ はい ④ はい",
+    basis: "V-C10-7（レベルを下げない）・V-X07-1・原則8（積み上げた成果を大切に）・移行の仕様 VM-13・VM-26（K-61・K-62・K-67 の守る線）",
+    ks: ["K-61", "K-62", "K-51", "K-52", "K-67"],
     measure(ctx) {
       const k = ctx.k, s = v(k, "K-61");
       const xs = [];
@@ -732,15 +738,33 @@ export const CHECKS = [
       for (let i = 0; i < MC; i++) { const x = cookOutcome(k, 1, 1, 0.6, R); if (x) xs.push(x); }
       xs.sort((a, b) => a - b);
       const med = xs[Math.floor(xs.length / 2)], cap = starCap(k, 1);
-      const m = v(k, "K-62"), cum = v(k, "K-51").cum;
-      let drops = 0;
-      for (let L = 1; L <= 10; L++) for (const fr of [0, 0.5, 0.99]) {
-        const oldXp = m.oldCum[L - 1] + fr * ((m.oldCum[L] ?? m.oldCum[L - 1]) - m.oldCum[L - 1]);
-        const newXp = cum[L - 1] + fr * ((cum[L] ?? cum[L - 1]) - cum[L - 1]);
-        void oldXp;
-        if (hobbyLevel(k, newXp) < L) drops++;
+      const m = v(k, "K-62"), L51 = v(k, "K-51"), cum = L51.cum;
+      const oldLevel = (xp, capL) => { let lv = 1; for (let i = 1; i < m.oldCum.length && i < capL; i++) if (xp >= m.oldCum[i]) lv = i + 1; return lv; };
+      const mapXp = (xp, capL) => {
+        const L = oldLevel(xp, capL), lo = m.oldCum[L - 1], hi = m.oldCum[L];
+        const fr = L >= capL || hi === undefined ? m.capFraction : (xp - lo) / (hi - lo);
+        const nlo = cum[L - 1], nhi = cum[L] ?? cum[L - 1];
+        return nlo + Math.min(fr, 1) * (nhi - nlo);
+      };
+      let drops = 0, gains = 0, back = 0;
+      const top = m.oldCum[m.oldCum.length - 1] + 3000;
+      for (const capL of Object.values(m.oldCap)) {
+        let prev = -Infinity;
+        for (let xp = 0; xp <= top; xp += 5) {
+          const nx = mapXp(xp, capL), nl = hobbyLevel(k, nx), ol = oldLevel(xp, capL);
+          if (nl < ol) drops++;
+          if (nl > ol) gains++;
+          if (nx < prev - 1e-9) back++;
+          prev = nx;
+        }
       }
-      return { value: `既定 ${s}（中央値 ${med}・上限 ${cap}）・下がる段 ${drops}`, ok: s >= med && s <= cap && drops === 0 };
+      const zero = mapXp(0, 10) === 0;
+      const capOk = Object.values(m.oldCap).every((c) => L51.cap >= c);
+      const f = v(k, "K-67"), farmOk = f.to !== "editSlot" && f.overflow !== "editSlot";
+      return {
+        value: `① 既定 ${s}（中央値 ${med}・上限 ${cap}）② 下がる ${drops}・上がる ${gains}・減る向き ${back}・0→0 ${zero ? "はい" : "いいえ"} ③ 新しい上限 ${L51.cap}・いまの上限 ${Object.values(m.oldCap).join("・")} ④ 振り替え先 ${f.to}（尽きたら ${f.overflow}）`,
+        ok: s >= med && s <= cap && drops === 0 && gains === 0 && back === 0 && zero && capOk && farmOk,
+      };
     },
   },
 ];
@@ -756,7 +780,7 @@ export const BREAKS = {
   "BAL-02": { kind: "値", note: "K-66 はじめの拾う食材を 3（1回ぶん）に", apply: (k) => { k["K-66"].value.pick = 3; } },
   "BAL-03": { kind: "値", note: "K-16 撮影の機会の戻りを 12分に", apply: (k) => { k["K-16"].value.recoverMin = 12; } },
   "BAL-04": { kind: "線", note: "K-64 の idleMaxShort を -0.01 に（5分・30分の型の測りが効いているか）", apply: (k) => { k["K-64"].value.idleMaxShort = -0.01; } },
-  "BAL-05": { kind: "値", note: "K-65 広告の1日の回数を 30 に", apply: (k) => { k["K-65"].value.adPerDayAssumed = 30; } },
+  "BAL-05": { kind: "値", note: "K-65 広告の1日の回数を 30 に", apply: (k) => { k["K-65"].value.adPerDay = 30; } },
   "BAL-06": { kind: "値", note: "K-63 を 100回に", apply: (k) => { k["K-63"].value = 100; } },
   "BAL-07": { kind: "値", note: "K-09 拾う採集の戻りを 8分に", apply: (k) => { k["K-09"].value.pickMin = 8; } },
   "BAL-08": { kind: "値", note: "K-22 バスの持ち帰りを 食材1・コイン5 に（徒歩より少ない）", apply: (k) => { k["K-22"].value.items.bus = 1; k["K-22"].value.coins.bus = 5; } },
