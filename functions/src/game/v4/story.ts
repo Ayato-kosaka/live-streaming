@@ -12,11 +12,15 @@
  *     `level.ts` の `stepProgress`（`intro.seen`）で読む。`intro.done` は経験値が入ったかで、
  *     K-77 の並びの順と段の関所で遅れるので、物語の進みには使わない
  *   - `choose`: 3つ目の趣味を選んだか（書類の `hobbies` を読むだけ。記録しない）
- *   - `talk:`・`go:`・`memory:`・`tap:`: 画面が送ったら、いまの手順なら記録する
- *     （`tap:` の回数は画面が数え、サーバーは1度記録する）
+ *   - `talk:`・`go:`・`memory:`・`tap:`・`open:<画面>`: 画面が送ったら、いまの手順なら記録する
+ *     （`tap:` の回数は画面が数え、サーバーは1度記録する。`open:` は画面を開いた）。
+ *     `go:` は着いた場所の手順なので、始まっている章のいまの手順が同じ `go:` なら、どれも
+ *     同じ書き込みで記録する（第4話とパンの `go:market`）
  *   - `quiz:<id>`: 選んだものが正解のときだけ記録する（正解はここに持つ）
  *   - `wait:<id>`: 直前の手順を記録した時刻＋待ち時間を、サーバーの時計が過ぎていれば記録する
  *   - `own:<食材>:<n>`: 袋にその食材が n 個以上あれば記録する（袋は書かない）
+ *   - `wear:<枠>`: 着せ替えの枠（`dish` は品の枠に料理、`pet` はペットの枠に迎えた子）が
+ *     付いていれば記録する（書類の `wear` を読むだけ。付け替えは図鑑の部品の `wear.set`）
  *   - `reward:recipe:<slug>`: 物語で開くレシピを1つ開いて記録する
  * - 物語だけの手順は行動を出さず、島民経験値・コイン・袋を動かさない（VS-12・VS-19）。
  *   島民経験値は K-77 の手順（`level.ts` の `advanceIntro`）からだけ入る
@@ -34,6 +38,7 @@
  */
 
 import {itemCount4} from "./bag";
+import {bookKind4, type BookPart4} from "./book";
 import {openStoryRecipe} from "./cook";
 import {K} from "./k.gen";
 import {
@@ -83,30 +88,31 @@ export const STORY: readonly Chapter4[] = [
     "talk:takashi.c2end"]},
   {id: "c3", kind: "main", stage: 2, after: ["c2"], need: "cook", steps: [
     "go:kitchen", "talk:chef.c3", "reward:recipe:assassins-pasta",
-    "k77:cook", "talk:nextlevel.c3", "memory:c3", "k77:eat",
-    "k77:receiveTrip", "talk:chef.c3end"]},
+    "k77:cook", "talk:nextlevel.c3", "memory:c3", "k77:eat", "open:book",
+    "wear:dish", "k77:receiveTrip", "talk:chef.c3end"]},
   {id: "c4", kind: "main", stage: 2, after: ["c3"], need: null, steps: [
     "talk:nextlevel.c4", "tap:dishes", "memory:c4", "k77:sellShop",
-    "go:recipe", "talk:fred.c4", "k77:buyRecipe", "k77:n:cook:40",
-    "talk:nextlevel.c4end", "choose"]},
+    "go:market", "go:recipe", "talk:fred.c4", "k77:buyRecipe",
+    "k77:n:cook:40", "open:level", "talk:nextlevel.c4end", "choose"]},
   {id: "c5g", kind: "main", stage: 3, after: ["c4"],
     need: "chosen:gourmet", steps: [
       "talk:nextlevel.c5g", "go:diner", "k77:media1", "memory:c5g",
-      "go:edit", "k77:enqueue", "k77:receiveEdit", "talk:takashi.c5",
-      "k77:trip2city", "talk:nextlevel.c5end"]},
+      "go:rest", "go:edit", "k77:enqueue", "k77:receiveEdit",
+      "talk:takashi.c5", "k77:trip2city", "open:daily",
+      "talk:nextlevel.c5end"]},
   {id: "c5p", kind: "main", stage: 3, after: ["c4"],
     need: "chosen:photo", steps: [
-      "talk:bird.c5p", "go:tower", "k77:media1", "memory:c5p", "go:edit",
-      "k77:enqueue", "k77:receiveEdit", "talk:takashi.c5",
-      "k77:trip2city", "talk:bird.c5end"]},
+      "talk:bird.c5p", "go:tower", "k77:media1", "memory:c5p", "go:rest",
+      "go:edit", "k77:enqueue", "k77:receiveEdit", "talk:takashi.c5",
+      "k77:trip2city", "open:daily", "talk:bird.c5end"]},
   {id: "c6", kind: "main", stage: 4, after: ["c5g", "c5p"],
     need: "remaining", steps: [
-      "talk:nextlevel.c6", "k77:media2", "k77:sellMedia", "k77:cook2",
-      "talk:takashi.c6", "k77:dispatch2", "memory:c6",
+      "talk:nextlevel.c6", "k77:media2", "k77:sellMedia", "open:buffs",
+      "k77:cook2", "talk:takashi.c6", "k77:dispatch2", "memory:c6",
       "talk:takashi.c6end"]},
   {id: "c7", kind: "main", stage: 5, after: ["c6"], need: "pet", steps: [
     "talk:bird.c7", "go:store", "go:diner-back", "talk:kitten.c7",
-    "memory:c7", "go:petshop", "k77:adoptPet", "k77:petCare",
+    "memory:c7", "go:petshop", "k77:adoptPet", "k77:petCare", "wear:pet",
     "talk:bird.c7end"]},
   {id: "bread", kind: "recipe", stage: 2, after: ["c3"], need: null, steps: [
     "talk:fred.bread", "memory:bread1", "go:market", "own:flour:2",
@@ -135,7 +141,7 @@ export const STORY_QUIZ: Readonly<Record<string, Quiz4>> = {
 
 /** 画面が `story.step` で送って記録する手順の種類 */
 export const RECORDED_KINDS = ["talk", "go", "memory", "tap", "quiz", "wait",
-  "own", "reward"] as const;
+  "own", "reward", "open", "wear"] as const;
 type Recorded4 = typeof RECORDED_KINDS[number];
 
 /** 手順の種類（`k77` と `choose` は書類を読むだけで、記録しない） */
@@ -194,6 +200,27 @@ export function rewardOf(step: string): string | null {
   const m = /^reward:recipe:([a-z0-9-]+)$/.exec(step);
   return m ? m[1] : null;
 }
+
+/** 着せ替えの品の枠で「料理」と数える図鑑の部（作った料理と、外食の料理。V-E03-1） */
+const DISH_PARTS: readonly BookPart4[] = ["cook", "dine"];
+
+/**
+ * **`wear:<枠>` が見る着せ替えの枠**（書類の `wear` を読むだけ。書かない）。
+ * - `dish`: 品の枠に、図鑑に載せた料理（外食の料理を含む）が付いている
+ * - `pet`: ペットの枠に、迎えた子が付いている
+ */
+export const WEAR_SLOTS: Readonly<Record<string, (s: Life4) => boolean>> = {
+  dish: (s) => {
+    const k = s.wear?.item;
+    if (typeof k !== "string" || s.dex?.[k] === undefined) return false;
+    const part = bookKind4(k)?.part;
+    return part !== undefined && DISH_PARTS.includes(part);
+  },
+  pet: (s) => {
+    const p = s.wear?.pet;
+    return typeof p === "string" && Array.isArray(s.pets) && s.pets.includes(p);
+  },
+};
 
 /** 画面が送ってよい手順の id（記録する手順の全部） */
 export const STEP_IDS: ReadonlySet<string> = new Set(
@@ -437,6 +464,7 @@ export type Stepped4 = {
 /**
  * **いまの手順を1つ進める**（画面が送る手順だけ。VS-5・VS-6）。断るときは理由を返し、
  * 何も変えない。行動は出さない（島民経験値・コインを動かさない。VS-12・VS-19）。
+ * `go:` は、始まっている章のいまの手順が同じなら、どれも記録する（着いたのは同じ場所）。
  * 同じ書き込みで、終えた章の記録も書く（`sealChapters`）。
  * @param {Life4} s 書類（書き換える）
  * @param {string} step 手順の id
@@ -469,6 +497,10 @@ export function takeStep(
   } else if (k === "own") {
     const o = ownOf(step);
     if (!o || itemCount4(s, island, o.key) < o.n) return {why: "no-item"};
+  } else if (k === "wear") {
+    const worn = WEAR_SLOTS[argOf(step)];
+    if (!worn) return {why: "bad-request"};
+    if (!worn(s)) return {why: "not-worn"};
   } else if (k === "reward") {
     const slug = rewardOf(step);
     if (!slug) return {why: "bad-request"};
@@ -476,7 +508,11 @@ export function takeStep(
     openStoryRecipe(s, slug);
     recipe = slug;
   }
+  // 着いた場所の手順は、同じ場所を待つほかの章（パンの市場）も同じ書き込みで済む
+  const also = k === "go" ?
+    openChapters(s).filter((x) => x !== ch && stepNow(s, x) === step) : [];
   mark(s, ch, step, now);
+  for (const x of also) mark(s, x, step, now);
   const sealed = sealChapters(s, now);
   return {chapter: ch.id, step, ...(recipe ? {recipe} : {}),
     finished: chapterDone(s, ch), sealed};
