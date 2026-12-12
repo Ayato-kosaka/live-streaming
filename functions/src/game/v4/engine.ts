@@ -92,15 +92,21 @@ export type Ctx4 = {
    * 部品の `look` は取引のあとで読む。名前は `Read4` の `name`
    */
   side?: Readonly<Record<string, readonly Row4[]>>;
+  /**
+   * 広告（見本）を出してよいか（時間短縮の広告。表8-6）。口が行き先から決める（`serve.ts` の
+   * `adsOn4`）。無ければ出さない
+   */
+  ads?: boolean;
 };
 
 /* ============================================ 人ごとの書類のほかの書類（段12） */
 
 /**
  * 人ごとの書類のほかに読み書きする入れ物（段12。#1773）。道は行き先（試し・本番）ごとに
- * `serve.ts` が決める（部品は道を知らない）
+ * `serve.ts` が決める（部品は道を知らない）。`jewels` は本人の書類の下のジュエルの台帳
+ * （時間短縮。表8-6）
  */
-export type SideCol4 = "listings";
+export type SideCol4 = "listings" | "jewels";
 
 /** 読む問い。`id` があれば1件、無ければ条件で引く */
 export type Read4 = {
@@ -108,7 +114,7 @@ export type Read4 = {
   name: string;
   col: SideCol4;
   id?: string;
-  where?: readonly (readonly [string, "==" | "<=",
+  where?: readonly (readonly [string, "==" | "<=" | ">",
     string | number | boolean])[];
   order?: readonly (readonly [string, "asc" | "desc"])[];
   limit?: number;

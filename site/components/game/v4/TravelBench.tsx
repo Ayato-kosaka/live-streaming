@@ -6,7 +6,8 @@
  * 口が返す `travel`（`functions/src/game/v4/travel.ts` の `travelView`）を並べる。行き先の都市と乗り物を選んで
  * `{type: "trip.go", city, ride}` を送り、帰った旅は `{type: "trip.take", slot}` で受け取る。旅のあいだも、ほかの欄は
  * そのまま押せる（V-C01-1）。選ぶところには都市・乗り物・かかる時間だけを出し、持ち帰る数と確率は出さない（V-C01-5）。
- * 受け取ったときは、珍品を食材より先に大きく出す（V-E04-3）。
+ * 受け取ったときは、珍品を食材より先に大きく出す（V-E04-3）。帰っていない旅には、時間短縮のボタン（`Boost`。ジュエル・広告）を
+ * 出す（V-C01-6）。
  *
  * 見た目の作り込みはあとの段（島の上の乗り場と旅の演出）。ここは、決まりどおりに進むかを運営とテスターが見るための台。
  */
@@ -15,6 +16,7 @@ import { useEffect, useState } from "react";
 import { findRare } from "@/content/game";
 import { gameSize } from "../art";
 import type { Received4, Res4, Ride4, Travel4 } from "./api4";
+import Boost, { type Boost4 } from "./Boost";
 import { clock, foodName } from "./GatherBench";
 import "./travel4.css";
 
@@ -49,12 +51,14 @@ export function travelLine(got: Record<string, unknown> | undefined): string | n
 
 type Props = {
   t: Travel4;
+  /** 時間短縮（口が返す `boost`。無ければボタンを出さない） */
+  boost?: Boost4;
   busy: boolean;
   /** 送って、口の答えを返す（受け取ったものを出すため） */
   onSend: (body: { type: string } & Record<string, unknown>) => Promise<Res4>;
 };
 
-export default function TravelBench({ t, busy, onSend }: Props) {
+export default function TravelBench({ t, boost, busy, onSend }: Props) {
   const openCities = t.cities.filter((c) => c.open);
   const openRides = t.rides.filter((r) => r.open);
   const [city, setCity] = useState<string>(openCities[0]?.id ?? "");
@@ -80,6 +84,7 @@ export default function TravelBench({ t, busy, onSend }: Props) {
     const r = await onSend(body);
     if (r.ok && body.type === "trip.take") setGot((r.got?.trip as Received4 | undefined) ?? null);
     setNow(Date.now());
+    return r;
   };
 
   /* 珍品の名前と絵: 決まりの表に在ればそれ、無ければ口が返す名前の表（絵がまだ無い品は、絵なしで出す） */
@@ -149,6 +154,10 @@ export default function TravelBench({ t, busy, onSend }: Props) {
                   <span className="lv4-sub">{clock(x.endsAt)} に帰る</span>
                 </span>
               )}
+              {!ready && boost && boost.trips[slot] ? (
+                <Boost b={boost} aim={{ target: "trip", slot }} cost={boost.trips[slot]} label="いますぐ帰ってくる"
+                  busy={busy} onSend={send} />
+              ) : null}
             </li>
           );
         })}
