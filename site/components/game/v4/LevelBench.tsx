@@ -4,7 +4,7 @@
  * **島のくらし Ver.4 の確かめ台（`/me/game-v4` の中身）。**（#1763）
  *
  * 島民レベル・趣味の解放とロードマップ・導入クエスト・その日のデイリー・スタミナ・基本採集（段3。`GatherBench`）を、
- * 旅歩き（段4。`TravelBench`）を、名所写真家（段7。`PhotoBench`）を、売店とアプリのバフ（段11。`ShopBench`）を、本物の口（`/island-api/game/v4/*`）から読んで並べる。切り替えの前は、運営とテスターだけが試しの書類（`gameTrial`）で
+ * 旅歩き（段4。`TravelBench`）を、名所写真家（段7。`PhotoBench`）を、売店とアプリのバフ（段11。`ShopBench`）を、市場（段12。`MarketBench`）を、本物の口（`/island-api/game/v4/*`）から読んで並べる。切り替えの前は、運営とテスターだけが試しの書類（`gameTrial`）で
  * 動かせる。試しの書類のときだけ、行動を1つ数える・趣味の経験値を足す・始めからやり直す、の操作を出す（あとの段の
  * 遊びができるまでの代わり。本物の操作ができた行動（拾う・揺する・旅に出す・受け取る）は、試しの操作から外す）。
  *
@@ -24,6 +24,8 @@ import CookBench, { COOK_EVENTS } from "./CookBench";
 import GourmetBench from "./GourmetBench";
 import PhotoBench from "./PhotoBench";
 import ShopBench, { shopLine } from "./ShopBench";
+import MarketBench, { marketLine } from "./MarketBench";
+import { V4Defs } from "./ui";
 import "./level4.css";
 
 const HOBBY: Record<Hobby4, string> = {
@@ -89,6 +91,9 @@ const WHY: Record<string, string> = {
   limit: "今日の分の上限に届きました。",
   active: "同じバフが効いています。使い切ってから使えます。",
   "no-item": "持っていません。",
+  "listing-limit": "売りに出せる数がいっぱいです。売れるか取り下げるか、受け取ってから出してください。",
+  "sold-out": "その値段までで買えるものが、もう残っていません。",
+  gone: "その出品は、もう片づいています。",
 };
 
 /** 進んだものを1行に */
@@ -152,7 +157,8 @@ export default function LevelBench() {
     if (r.me) setView(r.me);
     if (r.ok) {
       setWhy(null);
-      const got = gatheredLine(r.got?.gathered as Gathered4 | undefined) ?? travelLine(r.got) ?? shopLine(r.got);
+      const got = gatheredLine(r.got?.gathered as Gathered4 | undefined) ?? travelLine(r.got) ?? shopLine(r.got)
+        ?? marketLine(r.got);
       const moved = progressLine(r.got?.progress);
       setNote([got, moved].filter(Boolean).join("・") || "数えました（進みはありません）");
     } else {
@@ -227,6 +233,8 @@ export default function LevelBench() {
 
   return (
     <div className="lv4">
+      {/* 星の光は台の頭に1回だけ置く（クッキングが閉じていても、売店と市場の星が塗られるように） */}
+      <V4Defs />
       {trial ? (
         <p className="lv4-band" role="status">試しの書類で動いています。本番の持ち物には書きません。</p>
       ) : null}
@@ -266,6 +274,7 @@ export default function LevelBench() {
       <GourmetBench v={view} busy={busy} setBusy={setBusy} api={api} setView={setView} />
       <PhotoBench v={view} busy={busy} setBusy={setBusy} api={api} setView={setView} />
       <ShopBench v={view} busy={busy} onSend={send} />
+      <MarketBench v={view} busy={busy} onSend={send} />
 
       <div className="lv4-cols">
         <section className="lv4-card" aria-labelledby="lv4-daily">
