@@ -1,14 +1,16 @@
 /**
  * **クッキングの部品**（段5。`docs/island-game-v4.md` 11章・18章・7章 V-D03-6・
- * 19章 V-B07。#1766）。操作は7つ（本文 → 何を → 出す行動）。
+ * 19章 V-B07。#1766。島のコンロで作る形は決定の記録 0082・表8-1 の T-06）。
+ * 操作は7つ（本文 → 何を → 出す行動）。
  *
- * - `cook.start` `{recipe, plates}` → 材料を皿数ぶん使って1回を始める。残っている
- *   1回があれば、本文を読まずに続きから
- * - `cook.show` `{i}` → 合図 i を出した（サーバーの時計で控える。締め切りはここから）
- * - `cook.step` `{i, t}` → 合図 i を押した、遊んでいる時間の時刻 `t`（押さずに
- *   過ぎた・離れたは `null`）。サーバーが判定する
- * - `cook.end` `{}` → 星を決めて、料理・経験値・図鑑・最高品質・失敗の記録を付け、
- *   1回を消す → 成功なら `cook`（最初のレシピでなければ `cook2` も）
+ * - `cook.start` `{stove, recipe}` → 島のコンロ `stove`（1から）に、材料を1品ぶん使って料理を入れる。
+ *   そのコンロに作りかけの1品があれば、本文のレシピを読まずに続きから
+ * - `cook.show` `{stove, i}` → そのコンロの合図 i が出た（サーバーの時計で控える。締め切りはここから）
+ * - `cook.step` `{stove, i, t}` → 合図 i を押した、調理の時計の時刻 `t`（押さずに過ぎた・離れたは
+ *   `null`）。合図の出ているあいだなら押せた、過ぎていれば逃した。サーバーが判定する
+ * - `cook.end` `{stove}` → できあがった（または逃して失敗した）1品を受け取る。星を K-71 の確率で決めて、
+ *   料理・経験値・図鑑・最高品質・失敗の記録を付け、コンロを空ける → 成功なら `cook`
+ *   （最初のレシピでなければ `cook2` も）
  * - `recipe.buy` `{recipe}` → レシピ屋でコインで買う（K-33。並ぶ幅は習熟度。
  *   U-07 の推奨 A）→ `buyRecipe`
  * - `dish.eat` `{key}` → 料理を1皿食べてスタミナを戻す（K-14。上限なら断る）→ `eat`
@@ -16,46 +18,51 @@
  *   → `sellShop`（メディア素材は `sellMedia` も。動画素材は段11・写真素材は段7で足した。
  *   値は `shop.ts` の `mediaPrice`）
  *
- * - **判定はサーバー**（V-X08-1）。画面が送るのは押した時刻だけで、判定・星・料理の数は送らせない。
- *   何を信じ、何を信じないかは `cook.ts` の頭と PR の表
- * - 1回の形は `play.ts`（始める・段・締め切り・終える）。途中で離れて戻ったときは、判定の済んだ合図を
+ * - **コンロごとに1品**（`play.cook.<コンロの番号>`。V-C03-8・表1-7）。空いているコンロには、ほかの
+ *   コンロの1品と関係なく別の料理を入れられる。並ぶ台数は島の発展の段で決まる（K-70。はじめ3台）
+ * - **判定はサーバー**（V-X08-1）。画面が送るのは合図が出たことと押した時刻だけで、判定・星・料理の数は
+ *   送らせない。何を信じ、何を信じないかは `cook.ts` の頭と PR の表
+ * - 1品の形は `play.ts`（始める・段・締め切り・終える）。島を離れているあいだは、合図が出ないので
+ *   次の合図の手前で止まって待つ（`cookClock`）。途中で離れて戻ったときは、判定の済んだ合図を
  *   保ち、合図の並びを引き直さず、材料を重ねて使わない（V-X08-4・V-C03-11）。続きを開く呼び出し
- *   （2度目の `cook.start`）は、出ていた合図を逃した扱いにする（出ていたあいだに離れたのと同じ）
- * - `cook.show`・`cook.step`・`cook.end` は始めた1回の中の段の呼び出し
+ *   （作りかけのコンロへの `cook.start`）は、出ていた合図を逃した扱いにする（出ていたあいだに離れたのと同じ）
+ * - `cook.show`・`cook.step`・`cook.end` は始めた1品の中の段の呼び出し
  *   （`inPlay`）。1日の枠は `game4-act` を使わず `game4-play` で数える
- *   （V-X08-2。1回の数は `cook.start` の K-63 で数える。`http4.ts`）
+ *   （V-X08-2。1品の数は `cook.start` の K-63 で数える。`http4.ts`）
  * - **スタミナを使わない**（V-D03-2・V-D03-3）。スタミナに触るのは食べる `dish.eat` だけで、`stamina: "eat"`
  *   を書く（受け口の見張りが、ほかの操作がスタミナを動かしたら断る）
  * - 共同クエストの数え（V-C03-12「島で作られた料理の数」）は、数え札を書く段（13段目）が `cook` の
- *   行動と `got.cooked` の皿数から数える
+ *   行動から数える（成功した1品で1つ）
  */
 
 import {addItem4, bagEntries4, itemCount4, takeItem4} from "../bag";
 import {FOODS4} from "../catalog";
 import {
+  cookClock,
   cookDeadline,
-  cookDurMs,
   cookLevel,
-  cookOutcome,
   cookXp,
+  dishMs,
   dishValue,
   doneOf,
   failedOf,
   foodValue,
+  graceMs,
   ingredientCount,
   judgeInput,
   makePlan,
   planOf,
   recipe4,
   recipePrice4,
-  resumeClock,
   shelf,
   signalsOf,
+  starOfSeed,
   starterRecipe,
   stovesOpen,
+  COOK_PROTO,
   RECIPES4,
+  STOVES_MAX,
   type CookPlan,
-  type Win,
 } from "../cook";
 import {day4} from "../day";
 import {defineOp, type Ctx4, type Part4} from "../engine";
@@ -64,33 +71,39 @@ import {
   beginPlay,
   endPlay,
   markShown,
+  playAt,
   publicPlay,
   settlePlay,
   stepPlay,
+  stoveRow,
+  stoveSlot,
 } from "../play";
 import {dishKey, parseDishKey, starCap} from "../quality";
 import {mediaPrice} from "../shop";
 import {eatGain, eatStamina} from "../stamina";
 import {type Life4, type Play4} from "../shape";
 
-/* ======================================================= 1回の形 */
+/* ======================================================= 1品の形 */
 
-/** 画面に返す1回（種・控え・先の合図の時刻を返さない） */
+/** 画面に返す1品（種・控え・先の合図の時刻を返さない） */
 export type CookPlay4 = {
+  /** コンロの番号（1から） */
+  stove: number;
   id: string;
   startedAt: number;
   recipe: string;
-  plates: number;
   n: number;
   durMs: number;
   lv: number;
   cap: number;
+  /** 合図が出ているあいだ（ms。K-69） */
+  grace: number;
   steps: {i: number; judge: string}[];
-  /** いま出す合図（判定の済んでいない最初の1つ）だけ。終わっていれば null */
-  next: {i: number; at: number; lead: number; win: Win} | null;
-  /** いまの合図を出した控えがあるか */
+  /** 次に出る合図（判定の済んでいない最初の1つ）だけ。逃したか、残っていなければ null */
+  next: {i: number; at: number} | null;
+  /** いまの合図が出ている控えがあるか */
   shown: boolean;
-  /** 続きから戻る、遊んでいる時間の時刻 */
+  /** 調理の時計（サーバーの時計で見積もった値。離れていたら、次の合図の手前で止まっている） */
   clock: number;
   failed: boolean;
   /** 終えられる（`cook.end` を呼べる） */
@@ -98,42 +111,50 @@ export type CookPlay4 = {
 };
 
 /**
- * 画面に返す1回。
- * @param {Play4} p 1回
+ * 画面に返す1品。
+ * @param {number} stove コンロの番号
+ * @param {Play4} p 1品
  * @param {CookPlan} plan 中身
+ * @param {number} now いま
  * @return {CookPlay4} 形
  */
-export function publicCook(p: Play4, plan: CookPlan): CookPlay4 {
+export function publicCook(
+  stove: number,
+  p: Play4,
+  plan: CookPlan,
+  now: number,
+): CookPlay4 {
   const failed = failedOf(p);
   const total = failed ? p.steps.length : plan.n;
   const pub = publicPlay(p, total, (x, i) => {
     const q = x as unknown as CookPlan;
-    return {i, at: q.at[i], lead: q.lead, win: q.win};
+    return {i, at: q.at[i]};
   });
   return {
-    id: pub.id, startedAt: pub.startedAt, recipe: plan.recipe,
-    plates: plan.plates,
+    stove, id: pub.id, startedAt: pub.startedAt, recipe: plan.recipe,
     n: plan.n, durMs: plan.durMs, lv: plan.lv, cap: starCap(plan.lv),
+    grace: plan.grace,
     steps: pub.steps, next: pub.next as CookPlay4["next"],
-    shown: p.shownAt !== null && !failed, clock: resumeClock(p, plan),
-    failed, done: doneOf(p, plan),
+    shown: p.shownAt !== null && !failed, clock: cookClock(p, plan, now),
+    failed, done: doneOf(p, plan, now),
   };
 }
 
 /**
- * 残っている1回と中身（無い・形が違えば null）。
+ * コンロの作りかけの1品と中身（無い・形が違えば null）。
  * @param {Life4} s 書類
- * @return {{p: Play4, plan: CookPlan} | null} 1回
+ * @param {number} stove コンロの番号
+ * @return {{p: Play4, plan: CookPlan} | null} 1品
  */
-function cur(s: Life4): {p: Play4; plan: CookPlan} | null {
-  const p = s.play?.cook;
+function cur(s: Life4, stove: number): {p: Play4; plan: CookPlan} | null {
+  const p = playAt(s, stoveSlot(stove));
   const plan = p ? planOf(p) : null;
   return p && plan ? {p, plan} : null;
 }
 
 /**
  * 続きを開いた: 出ていて判定の済んでいない合図を、逃した扱いにする（V-X08-4）。
- * @param {Play4} p 1回（書き換える）
+ * @param {Play4} p 1品（書き換える）
  * @param {CookPlan} plan 中身
  * @param {number} now いま
  */
@@ -144,74 +165,85 @@ function leaveShown(p: Play4, plan: CookPlan, now: number): void {
   p.shownAt = null;
 }
 
+/**
+ * コンロの番号の本文か（1〜K-70 のいちばん多い段）。
+ * @param {unknown} x 本文の値
+ * @return {boolean} 番号か
+ */
+function okStove(x: unknown): x is number {
+  return typeof x === "number" && Number.isInteger(x) && x >= 1 &&
+    x <= STOVES_MAX;
+}
+
 /* ======================================================= 調理 */
 
-const maxPlates = Math.max(...K["K-31"].tiers);
-
-const startOp = defineOp<{recipe: string | null; plates: number}>({
+const startOp = defineOp<{stove: number; recipe: string | null}>({
   type: "cook.start",
   hobby: "cook",
   parse(b) {
     const recipe = b.recipe === undefined ? null :
       typeof b.recipe === "string" && recipe4(b.recipe) ? b.recipe : undefined;
-    const plates = b.plates === undefined ? 1 : b.plates;
-    if (recipe === undefined || typeof plates !== "number" ||
-      !Number.isInteger(plates) || plates < 1 || plates > maxPlates) {
-      return null;
-    }
-    return {recipe, plates};
+    if (recipe === undefined || !okStove(b.stove)) return null;
+    return {stove: b.stove, recipe};
   },
   run(s, b, c) {
-    const open = s.play?.cook;
+    const slot = stoveSlot(b.stove);
+    const open = playAt(s, slot);
     if (!open && !b.recipe) return {ok: false, why: "no-play"};
-    const r = beginPlay(s, "cook", c.now, () => {
+    if (!open && b.stove > stovesOpen(c.world)) {
+      return {ok: false, why: "stove"};
+    }
+    const r = beginPlay(s, slot, c.now, () => {
       const rec = recipe4(String(b.recipe));
       if (!rec || !(s.recipes ?? []).includes(rec.id)) {
         return {why: "no-recipe"};
       }
-      if (b.plates > stovesOpen(c.world)) return {why: "stove"};
       const isl = c.world.island;
       for (const [f, n] of Object.entries(rec.uses)) {
-        if (itemCount4(s, isl, `m:${f}`) < n * b.plates) {
-          return {why: "no-material"};
-        }
+        if (itemCount4(s, isl, `m:${f}`) < n) return {why: "no-material"};
       }
       const items: Record<string, number> = {};
       for (const [f, n] of Object.entries(rec.uses)) {
-        takeItem4(s, isl, `m:${f}`, n * b.plates);
-        items[`m:${f}`] = n * b.plates;
+        takeItem4(s, isl, `m:${f}`, n);
+        items[`m:${f}`] = n;
       }
-      const seed = c.seed >>> 0;
-      return {id: c.op, seed, plan: makePlan(rec, b.plates, cookLevel(s), seed),
+      return {id: c.op, seed: c.seed >>> 0, plan: makePlan(rec, cookLevel(s)),
         paid: {items}};
     });
     if ("why" in r) return {ok: false, why: r.why};
     const plan = planOf(r.play);
     if (!plan) return {ok: false, why: "bad-play"};
     if (r.resumed) leaveShown(r.play, plan, c.now);
-    const play = publicCook(r.play, plan);
-    return {ok: true, got: {cook: {resumed: r.resumed, play}}};
+    const play = publicCook(b.stove, r.play, plan, c.now);
+    return {ok: true, got: {cook: {stove: b.stove, resumed: r.resumed, play}}};
   },
 });
 
-const showOp = defineOp<{i: number}>({
+const showOp = defineOp<{stove: number; i: number}>({
   type: "cook.show",
   hobby: "cook",
   inPlay: true,
-  parse: (b) => typeof b.i === "number" && Number.isInteger(b.i) && b.i >= 0 &&
-    b.i < 100 ? {i: b.i} : null,
+  parse: (b) => okStove(b.stove) && typeof b.i === "number" &&
+    Number.isInteger(b.i) && b.i >= 0 && b.i < 100 ?
+    {stove: b.stove, i: b.i} : null,
   run(s, b, c) {
-    const x = cur(s);
+    const x = cur(s, b.stove);
     if (!x) return {ok: false, why: "no-play"};
-    if (doneOf(x.p, x.plan) || b.i !== x.p.steps.length) {
+    const {p, plan} = x;
+    if (failedOf(p) || b.i !== p.steps.length || b.i >= plan.n) {
       return {ok: false, why: "bad-request"};
     }
-    markShown(s, "cook", c.now);
-    return {ok: true, got: {cook: {shown: b.i}}};
+    /* 調理の時計が合図の時刻に届く前には出せない（早く出して1品を縮める道を作らない） */
+    if (p.shownAt === null &&
+      cookClock(p, plan, c.now, false) < plan.at[b.i] - COOK_PROTO.earlyMs) {
+      return {ok: false, why: "early"};
+    }
+    markShown(s, stoveSlot(b.stove), c.now);
+    return {ok: true, got: {cook: {stove: b.stove, shown: b.i}}};
   },
 });
 
-const stepOp = defineOp<{i: number; t: number | null}>({
+const stepOp = defineOp<{stove: number; i: number; t: number | null}>({
   type: "cook.step",
   hobby: "cook",
   inPlay: true,
@@ -221,43 +253,47 @@ const stepOp = defineOp<{i: number; t: number | null}>({
     const okT = b.t === null ||
       (typeof b.t === "number" && Number.isFinite(b.t) && b.t >= 0 &&
         b.t <= 3_600_000);
-    return okI && okT ? {i: b.i as number, t: b.t as number | null} : null;
+    return okStove(b.stove) && okI && okT ?
+      {stove: b.stove, i: b.i as number, t: b.t as number | null} : null;
   },
   run(s, b, c) {
-    const x = cur(s);
+    const x = cur(s, b.stove);
     if (!x) return {ok: false, why: "no-play"};
     const {p, plan} = x;
     if (b.i >= p.steps.length) {
-      /* 失敗に届いたあとの合図は出さない。押した合図は、出した控えのあるものだけ（V-X08-2） */
-      if (doneOf(p, plan)) return {ok: false, why: "bad-request"};
+      /* 逃したあとの合図は出さない。押した合図は、出した控えのあるものだけ（V-X08-2） */
+      if (failedOf(p) || b.i >= plan.n) return {ok: false, why: "bad-request"};
       if (b.t !== null) {
         const prev = p.steps.map((st) => (st.input as {t?: unknown} | null)?.t)
           .filter((t): t is number => typeof t === "number");
         const floor = Math.max(0, ...prev);
-        const early = b.t < plan.at[b.i] - plan.lead;
+        const early = b.t < plan.at[b.i];
         if (p.shownAt === null || b.t < floor || early) {
           return {ok: false, why: "bad-request"};
         }
       }
     }
-    const out = stepPlay(s, "cook", b.i, {t: b.t}, c.now, plan.n,
+    const slot = stoveSlot(b.stove);
+    const out = stepPlay(s, slot, b.i, {t: b.t}, c.now, plan.n,
       (q, i, input) => judgeInput(q as unknown as CookPlan, i, input));
     if ("why" in out) return {ok: false, why: out.why};
-    const after = cur(s);
+    const after = cur(s, b.stove);
     if (!after) return {ok: false, why: "bad-play"};
-    return {ok: true, got: {cook: {step: {i: out.step.i, judge: out.step.judge},
-      already: out.already, play: publicCook(after.p, after.plan)}}};
+    return {ok: true, got: {cook: {stove: b.stove,
+      step: {i: out.step.i, judge: out.step.judge}, already: out.already,
+      play: publicCook(b.stove, after.p, after.plan, c.now)}}};
   },
 });
 
-/** 調理を終えた結果（`got.cooked`） */
+/** 1品を受け取った結果（`got.cooked`） */
 export type Cooked4 = {
+  stove: number;
   dish: string;
-  plates: number;
   failed: boolean;
   star: number | null;
-  perfect: number;
-  ok: number;
+  /** 押せた合図の数 */
+  hit: number;
+  /** 逃した合図の数 */
   miss: number;
   /** 入ったクッキングの経験値 */
   xp: number;
@@ -265,30 +301,31 @@ export type Cooked4 = {
   first: boolean;
 };
 
-const endOp = defineOp<Record<string, never>>({
+const endOp = defineOp<{stove: number}>({
   type: "cook.end",
   hobby: "cook",
   inPlay: true,
-  parse: () => ({}),
-  run(s, _b, c) {
-    const x = cur(s);
+  parse: (b) => okStove(b.stove) ? {stove: b.stove} : null,
+  run(s, b, c) {
+    const x = cur(s, b.stove);
     if (!x) return {ok: false, why: "no-play"};
     const {p, plan} = x;
-    if (!doneOf(p, plan)) return {ok: false, why: "not-done"};
-    const out = cookOutcome(p.steps.map((st) => st.judge), plan.n, plan.lv);
-    endPlay(s, "cook");
+    if (!doneOf(p, plan, c.now)) return {ok: false, why: "not-done"};
+    endPlay(s, stoveSlot(b.stove));
     const dish = plan.recipe;
-    const base = {dish, plates: plan.plates, perfect: out.perfect, ok: out.ok,
-      miss: out.miss};
-    if (out.failed || out.star === null) {
+    const hit = p.steps.filter((st) => st.judge === "hit").length;
+    const miss = p.steps.length - hit;
+    const base = {stove: b.stove, dish, hit, miss};
+    if (failedOf(p)) {
       /* 材料は始めたときに使ったまま。失敗の記録だけを残し、経験値にしない（V-C03-4） */
       if (s.fails?.[dish] === undefined) s.fails = {...s.fails, [dish]: c.now};
       const got: Cooked4 = {...base, failed: true, star: null, xp: 0,
         first: false};
       return {ok: true, got: {cooked: got}};
     }
-    const star = out.star;
-    addItem4(s, c.world.island, dishKey(dish, star), plan.plates, c.now);
+    /* 星は押す上手さで決めず、始めたときの習熟度と種で引く（K-71。V-C03-5） */
+    const star = starOfSeed(plan.lv, p.seed);
+    addItem4(s, c.world.island, dishKey(dish, star), 1, c.now);
     const dk = `d:${dish}`;
     const first = s.dex?.[dk] === undefined;
     if (first) s.dex = {...s.dex, [dk]: c.now};
@@ -428,13 +465,18 @@ export type CookView4 = {
   xp: number;
   /** 星の上限（K-52） */
   cap: number;
-  /** 開いたコンロ（同時に作れる皿数） */
+  /** 島に並んだコンロの台数（K-70） */
   stoves: number;
-  /** 持っているレシピ（`can` はいまの材料で作れる皿数。コンロの数まで） */
-  recipes: {id: string; tier: number; uses: Record<string, number>;
+  /** いまの習熟度で、合図が出ているあいだ（ms。K-69。次に入れる1品から効く） */
+  grace: number;
+  /**
+   * 持っているレシピ（`level` はレシピが開く習熟度、`signals`・`sec` は合図の数と1品の秒。
+   * `can` はいまの材料で作れる品数）
+   */
+  recipes: {id: string; level: number; uses: Record<string, number>;
     signals: number; sec: number; can: number; starter: boolean}[];
   /** レシピ屋に並ぶもの */
-  shelf: {id: string; tier: number; price: number}[];
+  shelf: {id: string; level: number; price: number}[];
   /** 持っている料理（星ごと。`value` は売店の買い取り値、`gain` は食べて戻るスタミナ） */
   dishes: {key: string; dish: string; star: number; n: number; value: number;
     gain: number}[];
@@ -444,7 +486,8 @@ export type CookView4 = {
   stall: {coins: number; cap: number};
   /** 失敗の記録（料理 → 初めて失敗した時刻。V-C03-4） */
   fails: {dish: string; at: number}[];
-  play: CookPlay4 | null;
+  /** 並んだコンロ（番号の順）と、その上の作りかけの1品 */
+  row: {stove: number; play: CookPlay4 | null}[];
 };
 
 /**
@@ -459,13 +502,14 @@ export function cookView(s: Life4, c: Ctx4): CookView4 {
   const stoves = stovesOpen(c.world);
   const own = new Set(s.recipes ?? []);
   const recipes = RECIPES4.filter((r) => own.has(r.id)).map((r) => {
-    let can = stoves;
+    let can = Infinity;
     for (const [f, n] of Object.entries(r.uses)) {
       can = Math.min(can, Math.floor(itemCount4(s, isl, `m:${f}`) / n));
     }
     const signals = signalsOf(r.tier);
-    return {id: r.id, tier: r.tier, uses: {...r.uses}, signals,
-      sec: cookDurMs(signals) / 1000, can, starter: r.starter};
+    return {id: r.id, level: r.tier, uses: {...r.uses}, signals,
+      sec: dishMs(signals) / 1000, can: Number.isFinite(can) ? can : 0,
+      starter: r.starter};
   });
   const dishes: CookView4["dishes"] = [];
   const foods: CookView4["foods"] = [];
@@ -483,29 +527,50 @@ export function cookView(s: Life4, c: Ctx4): CookView4 {
   }
   dishes.sort((a, b) => a.dish.localeCompare(b.dish) || b.star - a.star);
   foods.sort((a, b) => a.food.localeCompare(b.food));
-  const x = cur(s);
+  const busy = Object.keys(stoveRow(s.play?.cook)).map(Number);
+  const last = Math.max(stoves, ...busy);
+  const row: CookView4["row"] = [];
+  for (let no = 1; no <= last; no++) {
+    const x = cur(s, no);
+    row.push({stove: no, play: x ? publicCook(no, x.p, x.plan, c.now) : null});
+  }
   return {
     level: lv,
     xp: Number(s.xp?.cook) || 0,
     cap: starCap(lv),
     stoves,
+    grace: graceMs(lv),
     recipes,
     shelf: shelf(s).map((r) =>
-      ({id: r.id, tier: r.tier, price: recipePrice4(r)})),
+      ({id: r.id, level: r.tier, price: recipePrice4(r)})),
     dishes,
     foods,
     stall: {coins: soldToday(s, c.now), cap: K["K-57"].buybackCapPerDay},
     fails: Object.entries(s.fails ?? {})
       .filter(([d, at]) => recipe4(d) && typeof at === "number")
       .map(([dish, at]) => ({dish, at: at as number})),
-    play: x ? publicCook(x.p, x.plan) : null,
+    row,
   };
+}
+
+/**
+ * 取引の頭: どのコンロでも、出ていて締め切りを過ぎた合図を逃した扱いにする（VM-10）。
+ * @param {Life4} s 書類（書き換える）
+ * @param {number} now いま
+ * @return {boolean} 書き換えたか
+ */
+function settleStoves(s: Life4, now: number): boolean {
+  let moved = false;
+  for (const no of Object.keys(stoveRow(s.play?.cook))) {
+    if (settlePlay(s, stoveSlot(Number(no)), now, cookDeadline)) moved = true;
+  }
+  return moved;
 }
 
 /** クッキングの部品 */
 export const cookPart: Part4 = {
   name: "cook",
   ops: [startOp, showOp, stepOp, endOp, buyOp, eatOp, sellOp],
-  settle: (s, now) => settlePlay(s, "cook", now, cookDeadline),
+  settle: settleStoves,
   view: (s, c) => cookView(s, c),
 };

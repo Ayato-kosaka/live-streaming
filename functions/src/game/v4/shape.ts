@@ -270,7 +270,8 @@ export type Life4 = {
     lanes: Record<string, {key: ItemKey4; startedAt: number; endsAt: number}>;
     done: {key: ItemKey4; at: number}[]};
   buffs: Record<string, {at: number; left: number; trip: string | null}>;
-  play: Partial<Record<"cook" | "gourmet" | "photo", Play4>>;
+  /** ミニゲームの途中。クッキングはコンロの番号ごと（`play.cook.<コンロの番号>`。表1-7・V-C03-8） */
+  play: {cook?: Record<string, Play4>; gourmet?: Play4; photo?: Play4};
   local: Record<string, Local4>;
   daily?: {day: string; at: number; tasks: DailyTask4[]};
   /** 美食家で、料理ごとに直近に解いた問題（古い順。K-36 の `avoidRecent` 件まで。段6で足した欄） */
