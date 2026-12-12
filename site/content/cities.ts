@@ -69,7 +69,7 @@ export const CITIES: CityRow[] = [
   /* 行く前の街として材料を組んだ首都（2026年に滞在。「行った」の箱は行った担当が足す）。公開前の印は公開の枝で外す（運営が確かめてから出す。#1536） */
   { country: "georgia", slug: "tbilisi", name: "トビリシ", draft: true },
   /* 行った街（2025-09〜2026-02 に長く滞在）。人口24万人あまりの港町。公開前の印は公開の枝で外す（運営が確かめてから出す。#1536） */
-  { country: "georgia", slug: "batumi", name: "バトゥミ", draft: true },
+  { country: "georgia", slug: "batumi", name: "バトゥミ" },
   /* 行った街（2025-08〜09 に滞在）。ガイドは書かず記事だけ（入口の面。#1536・ADR 0045）。公開前の印は公開の枝で外す（運営が確かめてから出す） */
   { country: "georgia", slug: "kutaisi", name: "クタイシ", entry: true },
   { country: "georgia", slug: "borjomi", name: "ボルジョミ", entry: true },

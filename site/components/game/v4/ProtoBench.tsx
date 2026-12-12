@@ -129,6 +129,10 @@ const TABS: readonly { id: Game; label: string }[] = [
 
 const KNOBS: Record<Game, readonly Knob[]> = { cook: COOK_KNOBS, photo: PHOTO_KNOBS, quiz: QUIZ_KNOBS };
 
+/** 選択欄の字。閉じた欄は枠の幅で省略記号に切れる（v4.css の `.gv4-pick select`）ので、同じ字を title にも出す */
+const recipeLabel = (r: (typeof RECIPES)[number]) => `段${r.tier}・${r.name}`;
+const dishLabel = (d: (typeof QUIZ_DISHES)[number] | undefined) => (d ? `${d.name}（${d.city}・在庫 ${stockOf(QUIZ_STOCK, d.id)}問）` : "");
+
 function Slider({ knob, value, onChange, disabled }: { knob: Pick<Knob, "k" | "label" | "min" | "max" | "step" | "unit">; value: number; onChange: (v: number) => void; disabled?: boolean }) {
   return (
     <label className="gv4-knob">
@@ -309,10 +313,10 @@ export default function ProtoBench() {
               <>
                 <label className="gv4-pick">
                   <span>レシピ（難しさ）</span>
-                  <select value={bench.recipe} onChange={(e) => save({ ...bench, recipe: e.target.value })}>
+                  <select value={bench.recipe} title={recipeLabel(recipe)} onChange={(e) => save({ ...bench, recipe: e.target.value })}>
                     {RECIPES.map((r) => (
                       <option key={r.id} value={r.id}>
-                        段{r.tier}・{r.name}
+                        {recipeLabel(r)}
                       </option>
                     ))}
                   </select>
@@ -336,10 +340,10 @@ export default function ProtoBench() {
               <>
                 <label className="gv4-pick">
                   <span>店と料理</span>
-                  <select value={bench.dish} onChange={(e) => save({ ...bench, dish: e.target.value })}>
+                  <select value={bench.dish} title={dishLabel(QUIZ_DISHES.find((d) => d.id === bench.dish))} onChange={(e) => save({ ...bench, dish: e.target.value })}>
                     {QUIZ_DISHES.map((d) => (
                       <option key={d.id} value={d.id}>
-                        {d.name}（{d.city}・在庫 {stockOf(QUIZ_STOCK, d.id)}問）
+                        {dishLabel(d)}
                       </option>
                     ))}
                   </select>
