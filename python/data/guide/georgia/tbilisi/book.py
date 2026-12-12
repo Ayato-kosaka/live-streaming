@@ -745,7 +745,8 @@ compose = {
                                 "facts": ["anL82TSPG4c@9430#place", "anL82TSPG4c@10320#fact"]}},
         "see/mtatsminda": {"story": {"text": "山頂までは、急坂を歩いて登ることにしました。頭が痛くなって、休憩しながらでした。"
                                              "上の遊園地には、バケツから水が落ちるプールとペンギンがありました。",
-                                     "facts": ["q30MlzefQ8c@4350#move", "q30MlzefQ8c@4590#caution", "q30MlzefQ8c@6300#place"]}},
+                                     "facts": ["q30MlzefQ8c@4350#move", "q30MlzefQ8c@4590#caution", "q30MlzefQ8c@6300#place"]},
+                           "article": "hill"},
         "see/tvtower": {"story": {"text": "テレビ塔は、配信ではジョージアで一番の観光名所として、東京タワーだと紹介しました。"
                                           "遊園地の中に立っていて、下から見たのは、9月6日が初めてでした。",
                                   "facts": ["NCb2zLT5s2A@1560#place", "q30MlzefQ8c@6330#place"]}},
@@ -756,7 +757,8 @@ compose = {
                                            "夜は客引きがいなくなって、雰囲気だけが残るので、夜に行くのが好きです。寿司のような店より、ジョージア料理のほうがおいしいと思います。",
                                    "facts": ["fSYAepSlDLI@4650#fact", "fSYAepSlDLI@4710#fact", "anL82TSPG4c@10770#caution", "anL82TSPG4c@10800#fact", "anL82TSPG4c@10830#food"]}},
         "todo/mtatsminda": {"story": {"text": "展望デッキを見つけて、深夜3時の花火はここから見ると決めました。ところが、遊園地で道草を食いすぎて、時間がなくなって焦りました。",
-                                      "facts": ["q30MlzefQ8c@6120#place", "q30MlzefQ8c@6480#caution"]}},
+                                      "facts": ["q30MlzefQ8c@6120#place", "q30MlzefQ8c@6480#caution"]},
+                            "article": "hill"},
         "todo/food": {"story": {"text": "ハチャプリは、店によって800円、1,100円もしました。別の店のメニューでも700円ぐらいで、高いと思いました。"
                                         "8月29日に食べた焼きたてのチーズのハチャプリは、顔ぐらいの大きさがありました。",
                                 "facts": ["DEtaZ7dq2j4@2670#price", "DEtaZ7dq2j4@3240#price", "anL82TSPG4c@6040#price", "F7iiCj2EXXg@9480#quote", "F7iiCj2EXXg@9510#food"]}},

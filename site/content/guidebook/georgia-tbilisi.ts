@@ -592,7 +592,11 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     },
     "story": [
      "展望デッキを見つけて、深夜3時の花火はここから見ると決めました。ところが、遊園地で道草を食いすぎて、時間がなくなって焦りました。"
-    ]
+    ],
+    "more": {
+     "href": "/travel/georgia/tbilisi/hill",
+     "title": "山頂の遊園地まで歩いて登ってきた【2026年9月】"
+    }
    }
   },
   {
@@ -1820,7 +1824,11 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      },
      "story": [
       "山頂までは、急坂を歩いて登ることにしました。頭が痛くなって、休憩しながらでした。上の遊園地には、バケツから水が落ちるプールとペンギンがありました。"
-     ]
+     ],
+     "more": {
+      "href": "/travel/georgia/tbilisi/hill",
+      "title": "山頂の遊園地まで歩いて登ってきた【2026年9月】"
+     }
     },
     "geo": {
      "lat": 41.69304,
@@ -4267,6 +4275,6 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-11",
  "updated": "2026-12-12",
- "hash": "1a41ee53a566ab7f"
+ "hash": "1cd14177f07425b0"
 }
 /* END GUIDE */;
