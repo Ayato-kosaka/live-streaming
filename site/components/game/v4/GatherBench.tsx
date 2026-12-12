@@ -18,9 +18,9 @@ const KINDS: PointKind4[] = ["pick", "shake"];
 const KIND_NAME: Record<PointKind4, string> = { pick: "拾う", shake: "揺する・掘る" };
 const VERB: Record<string, string> = { pick: "拾う", shake: "揺する", dig: "掘る" };
 
-/** 食材の名前（決まりの表 `content/game.ts`） */
-export function foodName(id: string): string {
-  return MATERIALS.find((m) => m.id === id)?.name ?? id;
+/** 食材の名前（決まりの表 `content/game.ts`。無ければ口が返す名前の表 `travel.names.foods`） */
+export function foodName(id: string, more?: Record<string, string>): string {
+  return MATERIALS.find((m) => m.id === id)?.name ?? more?.[id] ?? id;
 }
 
 /** 時刻を「14:05」に（島の時計は日本時間） */

@@ -194,3 +194,11 @@
   color: var(--ink-2);
   font-size: 12.5px;
 }
+
+/* 絵がまだ無い皿（旅歩きの中身が足した皿）は、同じ大きさの空き（確かめ台では絵なしで出してよい） */
+.ck4-noart {
+  display: inline-block;
+  flex: none;
+  border-radius: 10px;
+  background: rgba(120, 80, 20, 0.08);
+}

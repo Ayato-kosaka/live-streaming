@@ -103,7 +103,16 @@ const WHY: Record<string, string> = {
 };
 
 const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
-const dishArt = (id: string) => dishSrc(id) ?? `/game/dish-128/${id}.webp`;
+/**
+ * 料理の絵。旅歩きの中身が足した皿（卵サンドなど）はまだ絵が無いので、同じ大きさの空きにする
+ * （確かめ台では絵なしで出してよい。描く一覧は #1765 の残りの PR）。
+ */
+function DishPic({ id, size, lazy }: { id: string; size: number; lazy?: boolean }) {
+  const src = dishSrc(id);
+  return src
+    ? <img src={src} alt="" width={size} height={size} loading={lazy ? "lazy" : undefined} />
+    : <span className="ck4-noart" style={{ width: size, height: size }} aria-hidden="true" />;
+}
 const day = (at: number) =>
   new Date(at).toLocaleDateString("ja-JP", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Tokyo" });
 const memoDay = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3日");
@@ -119,7 +128,8 @@ export default function CookBench({ view, api, onView }: Props) {
   const c = (view as View4 & { cook?: Cook4 }).cook;
   const open = view.hobbies.some((h) => h.id === "cook" && h.open);
   if (!c) return null;
-  return <CookCard c={c} open={open} stamina={view.stamina} coins={view.coins} api={api} onView={onView} />;
+  return <CookCard c={c} open={open} stamina={view.stamina} coins={view.coins} names={view.travel?.names?.foods}
+    api={api} onView={onView} />;
 }
 
 type Phase = "idle" | "run" | "away" | "done";
@@ -129,6 +139,7 @@ function CookCard({
   open,
   stamina,
   coins,
+  names,
   api,
   onView,
 }: {
@@ -136,6 +147,8 @@ function CookCard({
   open: boolean;
   stamina: View4["stamina"];
   coins: number;
+  /** 都市でしか出ない素材の名前（口の `travel.names.foods`） */
+  names?: Record<string, string>;
   api: Api4;
   onView: (v: View4) => void;
 }) {
@@ -382,7 +395,7 @@ function CookCard({
       <div className="ck4-cols">
         <div className={`gv4-game gv4-cook is-${phase === "run" ? "cook" : phase === "done" ? "done" : "ready"}`}>
           <header className="gv4-ghead">
-            {shown ? <img src={dishArt(shown)} alt="" width={44} height={44} /> : null}
+            {shown ? <DishPic id={shown} size={44} /> : null}
             <div className="gv4-ghead-main">
               <b>{shown ? dishName(shown) : "レシピがありません"}</b>
               <span className="ck4-meta">
@@ -423,7 +436,7 @@ function CookCard({
             ) : null}
             {phase === "done" && result ? (
               <div className={`gv4-result${result.failed ? " is-fail" : ""}`}>
-                <img src={dishArt(result.dish)} alt="" width={120} height={120} />
+                <DishPic id={result.dish} size={120} />
                 {result.failed ? (
                   <>
                     <b>こげてしまった…</b>
@@ -496,11 +509,11 @@ function CookCard({
                   disabled={phase === "run" || phase === "away"}
                   onClick={() => setSel(r.id)}
                 >
-                  <img src={dishArt(r.id)} alt="" width={40} height={40} loading="lazy" />
+                  <DishPic id={r.id} size={40} lazy />
                   <span className="ck4-rmain">
                     <b>{dishName(r.id)}</b>
                     <span className="ck4-uses">
-                      {Object.entries(r.uses).map(([f, n]) => `${foodName(f)} ${n}`).join("・")}
+                      {Object.entries(r.uses).map(([f, n]) => `${foodName(f, names)} ${n}`).join("・")}
                     </span>
                   </span>
                   <span className={`ck4-can${r.can > 0 ? "" : " is-zero"}`}>{r.can > 0 ? `${r.can}皿まで` : "材料なし"}</span>
@@ -525,7 +538,7 @@ function CookCard({
             <ul className="ck4-list">
               {c.shelf.map((r) => (
                 <li key={r.id}>
-                  <img src={dishArt(r.id)} alt="" width={32} height={32} loading="lazy" />
+                  <DishPic id={r.id} size={32} lazy />
                   <span className="ck4-grow">{dishName(r.id)}</span>
                   <button type="button" className="lv4-btn" disabled={busy || coins < r.price}
                     onClick={() => void act({ type: "recipe.buy", recipe: r.id }, () => `${dishName(r.id)}のレシピを買いました（コイン −${r.price}）`)}>
@@ -543,7 +556,7 @@ function CookCard({
             <ul className="ck4-list">
               {c.dishes.map((d) => (
                 <li key={d.key}>
-                  <img src={dishArt(d.dish)} alt="" width={32} height={32} loading="lazy" />
+                  <DishPic id={d.dish} size={32} lazy />
                   <span className="ck4-grow">
                     <b>{dishName(d.dish)}</b> ×{d.n}
                     <Stars n={d.star} size={12} />
@@ -573,10 +586,10 @@ function CookCard({
               {c.foods.map((f) => (
                 <li key={f.key}>
                   <span className="ck4-grow">
-                    <b>{foodName(f.food)}</b> ×{f.n}
+                    <b>{foodName(f.food, names)}</b> ×{f.n}
                   </span>
                   <button type="button" className="lv4-btn" disabled={busy || c.stall.coins + f.value > c.stall.cap}
-                    onClick={() => void act({ type: "shop.sell", key: f.key, n: 1 }, () => `${foodName(f.food)}を売りました（コイン +${f.value}）`)}>
+                    onClick={() => void act({ type: "shop.sell", key: f.key, n: 1 }, () => `${foodName(f.food, names)}を売りました（コイン +${f.value}）`)}>
                     1つ売る {f.value}
                   </button>
                 </li>

@@ -32,6 +32,14 @@ function left(ms: number): string {
   return h ? `あと ${h}:${String(m).padStart(2, "0")}:${ss}` : `あと ${m}:${ss}`;
 }
 
+/** 珍品の名前と絵の場所（絵が無ければ src は null） */
+function rareOf(id: string, t: Travel4): { name: string; src: string | null } {
+  const now = findRare(id);
+  if (now) return { name: now.name, src: gameSize(now.art)?.src ?? null };
+  const add = t.names?.rares[id];
+  return { name: add?.name ?? id, src: add?.art ? gameSize(add.art)?.src ?? null : null };
+}
+
 /** 旅の操作で起きたことを1行に（確かめ台の上の知らせ。中身は欄の中に出す） */
 export function travelLine(got: Record<string, unknown> | undefined): string | null {
   const sent = got?.sent as { endsAt: number } | undefined;
@@ -74,7 +82,8 @@ export default function TravelBench({ t, busy, onSend }: Props) {
     setNow(Date.now());
   };
 
-  const rare = got?.rare ? findRare(got.rare) : undefined;
+  /* 珍品の名前と絵: 決まりの表に在ればそれ、無ければ口が返す名前の表（絵がまだ無い品は、絵なしで出す） */
+  const rare = got?.rare ? rareOf(got.rare, t) : undefined;
   const items = got ? Object.entries(got.items).filter(([, n]) => n > 0) : [];
 
   return (
@@ -86,9 +95,9 @@ export default function TravelBench({ t, busy, onSend }: Props) {
       {got ? (
         <div className="tr4-got" role="status">
           {rare ? (
-            <div className="tr4-rare">
+            <div className={`tr4-rare${rare.src ? "" : " is-noart"}`}>
               <span className="tr4-rare-tag">珍品</span>
-              <img src={gameSize(rare.art)?.src ?? ""} alt="" width={72} height={72} />
+              {rare.src ? <img src={rare.src} alt="" width={72} height={72} /> : null}
               <b className="tr4-rare-name">{rare.name}</b>
             </div>
           ) : null}
@@ -96,7 +105,7 @@ export default function TravelBench({ t, busy, onSend }: Props) {
             {name(got.city)}から帰ってきました{got.firstCity ? "（はじめての都市）" : ""}
           </p>
           <p className="lv4-sub">
-            {items.map(([k, n]) => `${foodName(k.replace(/^m:/, ""))} ${n}`).join("・") || "食材なし"}
+            {items.map(([k, n]) => `${foodName(k.replace(/^m:/, ""), t.names?.foods)} ${n}`).join("・") || "食材なし"}
             ・コイン +{got.coins}・旅歩きの経験値 +{got.xp}
           </p>
           {got.level.to > got.level.from ? (
