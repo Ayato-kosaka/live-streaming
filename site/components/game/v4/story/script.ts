@@ -4,7 +4,8 @@
  * `tools/game/story/scenario.js` から写し、品名と場所の名前だけを本番に合わせた（VS-24）。
  *
  * - **台詞は、サーバーの手順の id ごとに持つ**（`functions/src/game/v4/story.ts` の `STORY`）。
- *   画面が `story.step` で送る手順（`talk:`・`go:`・`memory:`・`tap:`・`quiz:`・`wait:`・`own:`・`reward:`）は、
+ *   画面が `story.step` で送る手順（`talk:`・`go:`・`memory:`・`tap:`・`quiz:`・`wait:`・`own:`・`reward:`・
+ *   `open:`・`wear:`）は、
  *   サーバーの `STEP_IDS` と過不足なく一致させる（`site/selftest/story_script_selftest.mjs` が見張る）
  * - 導入クエストの手順（`k77:`）と `choose` は、サーバーが行動から読む。ここには「何をすればよいか」の
  *   一言（`guide`）だけを持ち、`story.step` は送らない
@@ -77,8 +78,8 @@ export type Memory = {
 export type StepScript =
   /** NPC と話す（会話は1回3行まで。VS-2） */
   | { kind: "talk"; who: Who; lines: readonly Line[] }
-  /** 指定の場所へ歩く */
-  | { kind: "go"; act: string; lead?: Line }
+  /** 指定の場所へ歩く（同じ場所へ2つの章で歩くときは、章ごとの一言を `by` に持つ） */
+  | { kind: "go"; act: string; lead?: Line; by?: Readonly<Record<string, Line>> }
   /** 思い出の場面を見る（読み飛ばせる。VS-4） */
   | { kind: "memory"; memory: Memory }
   /** 決まった回数押す（回数は画面が数える。VS-5） */
@@ -91,6 +92,10 @@ export type StepScript =
   | { kind: "own"; act: string; lack: string; lead?: Line }
   /** 物語で開くレシピを受け取る（VS-15・VS-20） */
   | { kind: "reward"; act: string; recipe: string }
+  /** 画面を開く（図鑑・島民レベル・デイリー・アプリの棚。`act` は「〇〇を開く」） */
+  | { kind: "open"; act: string; lead?: Line }
+  /** 着せ替えで付ける（付いているかはサーバーが見る。`lack` は付いていないときの一言） */
+  | { kind: "wear"; act: string; lack: string; lead?: Line }
   /** 導入クエストの手順と、趣味を選ぶ手順。案内の一言だけ（送らない）。章で言い方が変わるときは `by` */
   | { kind: "guide"; act: string; by?: Readonly<Record<string, string>> };
 
@@ -123,7 +128,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "k77:pick": { kind: "guide", act: "宿のまわりで、落ちているものを拾う" },
   "k77:shake": { kind: "guide", act: "木を揺するか、土を掘る" },
   "talk:nextlevel.c1end": { kind: "talk", who: "nextlevel", lines: [
-    { who: "nextlevel", text: "いいね、その調子" },
+    { who: "nextlevel", text: "いいね。いま拾ったぶんも、島の名所が建つ力になるんだ" },
     { who: "nextlevel", text: "ここで暮らすなら、乗り場にも顔を出しておくといいよ。みんなをタカシって呼ぶおじさんがいるんだ" },
   ] },
 
@@ -151,6 +156,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "talk:chef.c3": { kind: "talk", who: "chef", lines: [
     { who: "chef", text: "おっ、新入りか。この台所は、わしの城みたいなもんだ" },
     { who: "chef", text: "お近づきのしるしに、あやとがティラナで作ってたパスタを教えよう。フライパン1つで、麺を揚げて作るんだ" },
+    { who: "chef", text: "鍋がときどき呼ぶから、そのとき1回押すんだ" },
   ] },
   "reward:recipe:assassins-pasta": { kind: "reward", act: "レシピを教わる", recipe: "暗殺者のパスタ" },
   "k77:cook": { kind: "guide", act: "コンロで料理を作る" },
@@ -165,11 +171,16 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "GRd0d7d7Ngg", at: 3750,
     links: [{ label: "料理のページ「暗殺者のパスタ」", href: "/kitchen/assassins-pasta" }],
   } },
-  "k77:eat": { kind: "guide", act: "自分の分の料理も食べる" },
+  "k77:eat": { kind: "guide", act: "自分の分も食べて、元気をつけよう" },
+  "open:book": { kind: "open", act: "図鑑を開く",
+    lead: { who: "chef", text: "作った料理は図鑑に載るんだ。あやとが作った回の配信も見られるぞ" } },
+  "wear:dish": { kind: "wear", act: "着せ替えで、作った料理を手に持つ",
+    lack: "まだ料理を手に持っていません。着せ替えで料理を付けてから、もう一度押してください。",
+    lead: { who: "nextlevel", text: "そのパスタ、持って歩いたら、みんな振り向くよ" } },
   "k77:receiveTrip": { kind: "guide", act: "旅から帰ってきたら、乗り場で受け取る" },
   "talk:chef.c3end": { kind: "talk", who: "chef", lines: [
     { who: "chef", text: "焦げ目がうまいんだ、あのパスタは" },
-    { who: "chef", text: "作ったものは、人と一緒に食べるもんだ。また来いよ" },
+    { who: "chef", text: "フレッドが、一晩ほったらかすパンの話をしてたぞ。レシピ屋に寄ってみな" },
   ] },
 
   /* ───────── 第4話 ネクストレベル ───────── */
@@ -186,6 +197,11 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     lead: { who: "nextlevel", text: "ピカピカだ。これは……ネクストレベル！" },
   } },
   "k77:sellShop": { kind: "guide", act: "売店で、あまったものを売る" },
+  /* 市場はパンの章でも歩く（同じ場所。第4話とパンが同時に市場の前なら、1度着けば両方とも済む） */
+  "go:market": { kind: "go", act: "市場へ行く", by: {
+    c4: { who: "nextlevel", text: "市場では、ほかの人が出した材料が買えるし、作った料理も並べられるよ" },
+    bread: { who: "fred", text: "まずは小麦だね。市場まで歩いて、買っておいで" },
+  } },
   "go:recipe": { kind: "go", act: "レシピ屋へ行く",
     lead: { who: "nextlevel", text: "レシピ屋にも行ってみなよ。旅先の料理を集めてる人がいるんだ" } },
   "talk:fred.c4": { kind: "talk", who: "fred", lines: [
@@ -193,10 +209,13 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     { who: "fred", text: "気になるレシピがあったら、持っていってね" },
   ] },
   "k77:buyRecipe": { kind: "guide", act: "レシピ屋でレシピを1つ買う" },
-  "k77:n:cook:40": { kind: "guide", act: "宿のみんなに、料理を40回ふるまう" },
+  "k77:n:cook:40": { kind: "guide", act: "宿のみんなに、料理を40回ふるまう（コンロは並べて使える）" },
+  "open:level": { kind: "open", act: "島民レベルを開く",
+    lead: { who: "nextlevel", text: "40回も作ったら、腕が上がったね。島民レベルも上がって、新しい趣味を1つ始められるよ" } },
   "talk:nextlevel.c4end": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "みんな大喜びだったよ。すっかり宿の一員だね" },
-    { who: "nextlevel", text: "そうだ、つぎに覚えることを決めよう。ぼくは料理通りへ、案内鳥は展望台へ案内できるよ" },
+    { who: "nextlevel", text: "旅も料理も、島の『趣味』なんだ。つぎに覚える趣味を決めよう" },
+    { who: "nextlevel", text: "ぼくは料理通りへ、案内鳥は展望台へ案内できるよ" },
   ] },
   choose: { kind: "guide", act: "つぎに始める趣味を、美食家か名所写真家から1つ選ぶ" },
 
@@ -217,6 +236,10 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "cpOZCgtD4GI", at: 2100,
     links: [{ label: "記事「ティラナのスフラキ」", href: "/travel/albania/tirana/sufllaqe" }],
   } },
+  "go:rest": { kind: "go", act: "近くの休む場所へ行く", by: {
+    c5g: { who: "nextlevel", text: "食べ歩くと疲れるね。ここで休むと、すぐ元気が戻るよ" },
+    c5p: { who: "bird", text: "歩き回ると疲れるね。ここで休むと、すぐ元気が戻るよ" },
+  } },
   "go:edit": { kind: "go", act: "ショート編集所へ行く" },
   "k77:enqueue": { kind: "guide", act: "編集所に素材を入れる" },
   "k77:receiveEdit": { kind: "guide", act: "編集ができたら受け取る" },
@@ -225,13 +248,15 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     { who: "takashi", text: "そろそろ、もう少し遠くの街へも行ってみないか" },
   ] },
   "k77:trip2city": { kind: "guide", act: "2つ目の街へ旅に出す" },
+  "open:daily": { kind: "open", act: "今日のデイリーを開く",
+    lead: { who: "takashi", text: "島のみんなの頼まれごとも、気が向いたら手伝ってやってくれ。島民レベルが上がって、次の趣味が開くぞ" } },
   "talk:nextlevel.c5end": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "いい顔で食べるね。次は、ミートボールのスープの食堂も行ってみなよ" },
   ] },
 
   /* ───────── 第5話（名所写真家）夕日の大階段 ───────── */
   "talk:bird.c5p": { kind: "talk", who: "bird", lines: [
-    { who: "bird", text: "広場の展望台にのぼると、島の名所が見えるんだ" },
+    { who: "bird", text: "広場の展望台から見える名所は、島のみんなで建てたものなんだ" },
     { who: "bird", text: "あやとも、ティラナで白い大階段を見に行ったんだよ。いまなら夕日の時間だね" },
   ] },
   "go:tower": { kind: "go", act: "広場の展望台へ行く" },
@@ -253,6 +278,8 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   ] },
   "k77:media2": { kind: "guide", act: "まだやっていない趣味を1回やる（店で食べるか、名所を撮る）" },
   "k77:sellMedia": { kind: "guide", act: "撮った素材を、売店で売る" },
+  "open:buffs": { kind: "open", act: "売店のアプリの棚を開く",
+    lead: { who: "nextlevel", text: "あやとが作ったアプリなんだって。旅や食べ歩きの助けになるよ" } },
   "k77:cook2": { kind: "guide", act: "2つ目のレシピで料理を作る" },
   "talk:takashi.c6": { kind: "talk", who: "takashi", lines: [
     { who: "takashi", text: "タカシ、聞いたか。あやとがティラナを出て、北マケドニアへ向かう朝の話だ" },
@@ -273,9 +300,9 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   /* ───────── 第7話 弟頑張れ ───────── */
   "talk:bird.c7": { kind: "talk", who: "bird", lines: [
     { who: "bird", text: "料理通りの奥の店先に、子猫の兄弟がいるんだって" },
-    { who: "bird", text: "あやとはスコピエで、店先の子猫におやつをあげたんだ。売店で買っていこう" },
+    { who: "bird", text: "あやとはスコピエで、店先の子猫におやつをあげたんだ。売店に寄っていこう" },
   ] },
-  "go:store": { kind: "go", act: "売店で猫のおやつを買う" },
+  "go:store": { kind: "go", act: "売店に寄る" },
   "go:diner-back": { kind: "go", act: "料理通りの奥の店へ行く" },
   "talk:kitten.c7": { kind: "talk", who: "kitten", lines: [
     { who: "kitten", text: "にゃあ（おやつのにおいに気づいて、寄ってきた）" },
@@ -295,9 +322,12 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     lead: { who: "bird", text: "ペットの家に行ってみよう。あの子に、また会えるかもしれないよ" } },
   "k77:adoptPet": { kind: "guide", act: "ペットの家で、子猫を迎える" },
   "k77:petCare": { kind: "guide", act: "迎えた子をなでる" },
+  "wear:pet": { kind: "wear", act: "着せ替えで、迎えた子を連れて歩く",
+    lack: "まだ連れて歩いていません。着せ替えで迎えた子を付けてから、もう一度押してください。",
+    lead: { who: "bird", text: "いっしょに歩くと、うれしそうだね" } },
   "talk:bird.c7end": { kind: "talk", who: "bird", lines: [
     { who: "bird", text: "あやとのときは、なでさせてもらえなかったんだって" },
-    { who: "bird", text: "よかったね。これからは、いっしょに暮らせるよ" },
+    { who: "bird", text: "よかったね。おなかがすいたら、作った料理をあげてね" },
   ] },
 
   /* ───────── レシピの物語 ほったらかしパン ───────── */
@@ -311,8 +341,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     quotes: ["放置してたら勝手に生地の発酵とかが出来上がってる"],
     video: "urwD3EmjTxs", at: 510,
   } },
-  "go:market": { kind: "go", act: "市場へ行く",
-    lead: { who: "fred", text: "まずは小麦だね。市場まで歩いて、買っておいで" } },
+  /* 市場へ行く（`go:market`）は第4話の行に、章ごとの一言で持つ */
   "own:flour:2": { kind: "own", act: "小麦を2つそろえる", lack: "小麦がまだ2つそろっていません。市場か売店で買ってから、もう一度押してください。" },
   "talk:chef.bread": { kind: "talk", who: "chef", lines: [
     { who: "chef", text: "パンか。……はかりは、無いな。あるのはペットボトルとコップだけだ" },
@@ -350,6 +379,7 @@ export const STORY_WHY: Readonly<Record<string, string>> = {
   "not-yet": "生地は、まだふくらんでいる途中です。",
   wrong: "ちがうみたい。ヒントを見て、もう一度選んでください。",
   "no-item": "まだそろっていません。",
+  "not-worn": "まだ付いていません。着せ替えで付けてから、もう一度押してください。",
   "bad-request": "うまく進めませんでした。もう一度押してください。",
   down: "島に届きませんでした。電波の良いところで、もう一度押してください。",
 };
@@ -373,6 +403,16 @@ export function chapterLabel(id: string): string {
  */
 export function guideAct(s: Extract<StepScript, { kind: "guide" }>, chapter: string): string {
   return s.by?.[chapter] ?? s.act;
+}
+
+/**
+ * 歩く手順の一言（同じ場所へ2つの章で歩く手順は、その章の一言）。
+ * @param s 台本
+ * @param chapter 章
+ * @return 一言（無ければ undefined）
+ */
+export function goLead(s: Extract<StepScript, { kind: "go" }>, chapter: string): Line | undefined {
+  return s.by?.[chapter] ?? s.lead;
 }
 
 /**

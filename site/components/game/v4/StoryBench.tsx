@@ -7,7 +7,9 @@
  * ほったらかしパン）ごとに、いまの手順を台本（`story/script.ts`）で出す。画面が送るのは
  * `{type: "story.step", step, pick?}` だけ（`functions/src/game/v4/parts/story.ts`）。
  *
- * - 話す・歩く・思い出を見る・押す・3択・待つ・品をそろえる・レシピを受け取る、は押したら手順を送る
+ * - 話す・歩く・思い出を見る・押す・3択・待つ・品をそろえる・レシピを受け取る・画面を開く・着せ替えで付ける、は
+ *   押したら手順を送る。画面を開く手順は「〇〇を開く」を押すと開いたことにする（本物の画面は開かない）。着せ替えの
+ *   手順は、着せ替えの欄で付けてから「着せ替えで付けたら押す」を押す（口が `not-worn` で断ったら付けかたを出す）
  * - 導入クエストの手順（`k77:`）と趣味を選ぶ手順は送らない。「つぎ」の一言と、口が返した進みだけ出す
  *   （行動はほかの欄で本物の操作をすると、口が読んで進む）
  * - 3択の正解は画面に無い。選んだ字を送り、口が `wrong` で断ったらヒントを出す
@@ -20,11 +22,11 @@
 
 import { useState } from "react";
 import type { Api4, StoryStep4, Stepped4, Story4, View4 } from "./api4";
-import { STEPS, STORY_WHY, chapterLabel, guideAct } from "./story/script";
+import { STEPS, STORY_WHY, chapterLabel, goLead, guideAct } from "./story/script";
 import { waitLeft } from "./story/left";
 import Talk, { Say } from "./story/Talk";
 import MemoryCard from "./story/MemoryCard";
-import { Quiz3, TapStep, WaitStep } from "./story/Steps";
+import { OpenStep, Quiz3, TapStep, WaitStep, WearStep } from "./story/Steps";
 import "./story/story4.css";
 
 /** 章の進みの札（第5話は2通りのどちらか） */
@@ -64,6 +66,10 @@ function whyLine(why: string, st: StoryStep4, story: Story4 | undefined): string
     const s = STEPS[st.step];
     return s && s.kind === "own" ? s.lack : STORY_WHY["no-item"];
   }
+  if (why === "not-worn") {
+    const s = STEPS[st.step];
+    return s && s.kind === "wear" ? s.lack : STORY_WHY["not-worn"];
+  }
   if (why === "not-yet") {
     const now = story?.open.find((x) => x.chapter === st.chapter);
     const left = waitLeft(now?.until ?? st.until, Date.now());
@@ -93,13 +99,15 @@ function StepView({ st, busy, wrong, send }: {
       );
     case "talk":
       return <Talk key={st.step} who={s.who} lines={s.lines} busy={busy} onDone={done} />;
-    case "go":
+    case "go": {
+      const lead = goLead(s, st.chapter);
       return (
         <>
-          {s.lead ? <Say line={s.lead} /> : null}
+          {lead ? <Say line={lead} /> : null}
           <button type="button" className="lv4-btn is-gold st4-go" disabled={busy} onClick={done}>{s.act}</button>
         </>
       );
+    }
     case "memory":
       return <MemoryCard key={st.step} m={s.memory} busy={busy} onDone={done} />;
     case "tap":
@@ -117,6 +125,10 @@ function StepView({ st, busy, wrong, send }: {
       );
     case "reward":
       return <button type="button" className="lv4-btn is-gold st4-go" disabled={busy} onClick={done}>{s.act}</button>;
+    case "open":
+      return <OpenStep s={s} busy={busy} onDone={done} />;
+    case "wear":
+      return <WearStep s={s} busy={busy} onDone={done} />;
   }
 }
 

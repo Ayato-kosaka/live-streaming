@@ -54,6 +54,7 @@ const SPEC = readFileSync(join(ROOT, "docs", "island-game-v4-story.md"), "utf8")
 const CONTROLS = [
   ["drop", "steps", "script.ts", '"tap:lid":', '"tap:lids":'],
   ["guide", "steps", "script.ts", '"go:busstop": { kind: "go",', '"go:busstop": { kind: "guide",'],
+  ["goby", "steps", "script.ts", 'c5p: { who: "bird", text: "歩き回ると', 'c5x: { who: "bird", text: "歩き回ると'],
   ["at", "memory", "script.ts", 'video: "nb2Cg9rmlM0", at: 930', 'video: "nb2Cg9rmlM0", at: 900'],
   ["quote", "memory", "script.ts", 'quotes: ["最後の1席になんとか間に合った"]', 'quotes: ["最後の1席に間に合った"]'],
   ["comments", "no-chat", "script.ts", 'video: "-XSFRIeEpSw", at: 60,', 'video: "-XSFRIeEpSw", at: 60, ...({ comments: ["いいね"] } as object),'],
@@ -227,9 +228,15 @@ function check({ m, texts }) {
       const head = kindOf(id);
       const want = head === "k77" || head === "choose" ? "guide" : head;
       ok("steps", s.kind === want, `${id} の種類が ${s.kind}（${want} のはず）`);
-      if (s.kind === "guide" && s.by) {
+      if ((s.kind === "guide" || s.kind === "go") && s.by) {
         for (const ch of Object.keys(s.by)) {
           ok("steps", STORY.some((c) => c.id === ch && c.steps.includes(id)), `${id} の章ごとの一言に、その手順の無い章 ${ch}`);
+        }
+        // 歩く手順で共通の一言（lead）が無いなら、その手順を持つ章はどれも章ごとの一言を持つ（無いと黙って何も言わない）
+        if (s.kind === "go" && !s.lead) {
+          for (const c of STORY.filter((c) => c.steps.includes(id))) {
+            ok("steps", Object.hasOwn(s.by, c.id), `${id} を歩く章 ${c.id} に、章ごとの一言が無い`);
+          }
         }
       }
       if (s.kind === "talk") ok("steps", s.lines.length >= 1 && s.lines.length <= 3, `${id} の会話が ${s.lines.length} 行（1〜3行。VS-2）`);

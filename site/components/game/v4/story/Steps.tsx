@@ -1,11 +1,15 @@
 "use client";
 
 /**
- * **物語の中だけの操作**（VS-5）: 決まった回数押す（`TapStep`）・3択の問い（`Quiz3`）・実時間で待つ（`WaitStep`）。
+ * **物語の中だけの操作**（VS-5）: 決まった回数押す（`TapStep`）・3択の問い（`Quiz3`）・実時間で待つ（`WaitStep`）・
+ * 画面を開く（`OpenStep`）・着せ替えで付ける（`WearStep`）。
  *
  * - 押す回数は画面が数え、数え終えたら手順を1度送る（サーバーは回数を見ない）
  * - 3択の選択肢はサーバーが返したものを並べ、選んだ字だけを送る。**正解は画面に無い**（判定はサーバー）
  * - 待ちの残り時間は、サーバーが返した締め切りの時刻から数える。過ぎるまでは「ようすを見る」を押せない
+ * - 画面を開く・着せ替えで付けるは、確かめ台では本物の画面を開かない。「〇〇を開く」を押すと開いたことにし、
+ *   着せ替えは、着せ替えの欄で付けてから「着せ替えで付けたら押す」を押す（付いているかはサーバーが見る）。
+ *   島の画面で本物の図鑑・島民レベル・デイリー・売店の棚を開くのは、あとの段
  */
 
 import { useEffect, useState } from "react";
@@ -95,5 +99,26 @@ export function WaitStep({ s, until, busy, onDone }: {
         ようすを見る
       </button>
     </div>
+  );
+}
+
+/** 画面を開く（確かめ台では、押すと開いたことにする） */
+export function OpenStep({ s, busy, onDone }: { s: Of<"open">; busy: boolean; onDone: () => void }) {
+  return (
+    <>
+      {s.lead ? <Say line={s.lead} /> : null}
+      <button type="button" className="lv4-btn is-gold st4-go" disabled={busy} onClick={onDone}>{s.act}</button>
+    </>
+  );
+}
+
+/** 着せ替えで付ける（付けるのは着せ替えの欄。付けたら押す） */
+export function WearStep({ s, busy, onDone }: { s: Of<"wear">; busy: boolean; onDone: () => void }) {
+  return (
+    <>
+      {s.lead ? <Say line={s.lead} /> : null}
+      <p className="st4-act">{s.act}</p>
+      <button type="button" className="lv4-btn is-gold st4-go" disabled={busy} onClick={onDone}>着せ替えで付けたら押す</button>
+    </>
   );
 }
