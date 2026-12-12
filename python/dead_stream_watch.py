@@ -239,6 +239,7 @@ PAGES: dict[str, str] = {
     "streamPeaks.ts": "コメントがいちばん重なった秒（配信カードの押しどころ）",
     "months.ts": "月ごとのふりかえりの、その月の配信ぜんぶ（/months/<年-月>）",
     # 街のガイドブック（`content/guidebook/<国>-<街>.ts`。焼くのは `python/guidebook_bake.py`。#1228）
+    "georgia-batumi.ts": "バトゥミのガイドブック（/travel/georgia/batumi）の、行った所の場面・一言のリンク",
     "north-macedonia-skopje.ts": "スコピエのガイドブック（/travel/north-macedonia/skopje）の、行った所の場面・一言・あやとの1日の額のリンク",
     "albania-tirana.ts": "ティラナのガイドブック（/travel/albania/tirana）の、行った所の場面・一言のリンク",
     "turkey-istanbul.ts": "イスタンブールのガイドブック（/travel/turkey/istanbul）の、行った所の場面・一言のリンク",
@@ -370,7 +371,7 @@ PAGES: dict[str, str] = {
 # 街のガイドも押し出す側。一言も額も「押せば、その場面で本人がそう言っている」が証拠で、
 # 行き先はその1本しかない
 FRONT = ("projects.ts", "countries.ts", "recipes.ts", "apps.ts", "voices.ts",
-         "countryStats.ts", "nordic.ts", "north-macedonia-skopje.ts", "albania-tirana.ts", "armenia-yerevan.ts", "egypt-siwa.ts", "uk-london.ts", "bulgaria-sofia-went.ts",
+         "countryStats.ts", "nordic.ts", "north-macedonia-skopje.ts", "georgia-batumi.ts", "albania-tirana.ts", "armenia-yerevan.ts", "egypt-siwa.ts", "uk-london.ts", "bulgaria-sofia-went.ts",
          "skopje-prices.ts", "sofia-prices.ts", "skopje-matka.ts", "skopje-vodno.ts", "skopje-kale.ts", "sofia-yogurt.ts",
          "sofia-xmas.ts", "sofia-banitsa.ts", "sofia-hotspring.ts", "sofia-nevsky.ts", "sofia-mekitsa.ts", "sofia-biryani.ts", "sofia-xmas-hotwine.ts", "sofia-flixbus.ts",
          "bucharest-couscous.ts", "bucharest-nightlife.ts", "bucharest-starbucks.ts", "bucharest-curry.ts", "bucharest-sukiyaki.ts", "bucharest-military-museum.ts", "bucharest-sarmale.ts", "bucharest-papanasi.ts", "timisoara-mcdonalds.ts", "belgrade-ice.ts", "skopje-stray-cats.ts", "skopje-cookie.ts",
