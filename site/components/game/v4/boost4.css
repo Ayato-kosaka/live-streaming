@@ -17,6 +17,10 @@
   white-space: normal;
   text-align: left;
 }
+/* 残りの回数は1かたまりで折り返す（「3」と「回」を分けない） */
+.bo4-left {
+  white-space: nowrap;
+}
 .bo4-jewel {
   flex: none;
   width: 18px;

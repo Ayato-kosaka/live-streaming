@@ -106,7 +106,9 @@ export default function Boost({ b, aim, cost, label, busy, onSend }: Props) {
             const t = r.ok ? (r.got?.ad as { ticket: string; waitMs: number } | undefined) : undefined;
             if (t) setAd({ ticket: t.ticket, until: Date.now() + t.waitMs + AD_PAD_MS });
           }}>
-          {b.ads.left > 0 ? `広告を見て ${b.adMin} 分早める（今日あと ${b.ads.left} 回）` : "広告は、また明日見られます"}
+          {b.ads.left > 0 ? (
+            <span>広告を見て {b.adMin} 分早める<span className="bo4-left">（今日あと {b.ads.left} 回）</span></span>
+          ) : "広告は、また明日見られます"}
         </button>
       ) : null}
     </div>
