@@ -17,6 +17,12 @@
  * ふつうに閉じた・裏へ回した（`pagehide`・`visibilitychange`）ときは印を消すので、落ちたと読むのは、見えているあいだに
  * ページの処理ごと消えたときだけ。
  * 画面には何も出さない（`docs/island-standards.md` §6）。
+ *
+ * **ページは生きたまま、描く置き場（WebGL）だけを失うこともある**（2026-12-11 の付箋「画面が一部しか表示されない」）。
+ * 記憶の足りない端末で置き場を取り上げられると、島の絵が消えて上に重ねた札とボタンだけが残る。戻ってくれば
+ * Pixi が描き直すが、戻らなければそのまま止まる。`watchLost` は、見えているあいだに失って `LOST_MS` のうちに
+ * 戻らなければ、落ちたのと同じに段を1つ上げ、呼び手に知らせる（呼び手は読み直して、軽い段で始め直す）。
+ * 裏へ回したあいだに失うのは端末のふつうの片づけなので数えず、見えるところへ戻ってから測りはじめる。
  */
 
 /** 歩く画面が動いている印（`{ t }`。最後に生きていた時刻） */
@@ -32,6 +38,8 @@ const STALE_MS = 24 * 60 * 60 * 1000;
 const KEEP_MS = 24 * 60 * 60 * 1000;
 /** 印の時刻を書き直す間（動いているあいだ） */
 const BEAT_MS = 60 * 1000;
+/** 描く置き場（WebGL）を失ってから、戻るのを待つ長さ。過ぎても戻らなければ、落ちたのと同じに扱う */
+const LOST_MS = 4000;
 
 export type Lite = 0 | 1 | 2 | 3;
 export const LITE_MAX: Lite = 3;
@@ -95,5 +103,47 @@ export function markRunning(): () => void {
     window.removeEventListener("pageshow", set);
     document.removeEventListener("visibilitychange", vis);
     clear();
+  };
+}
+
+/**
+ * 描く置き場（WebGL）を失ったまま戻らないのを見張る。`host` は描き手の画布を入れる箱（画布の出来事は泡立たないので、
+ * 捕まえる側で受ける）。見えているあいだに失って `LOST_MS` のうちに戻らなければ、段を1つ上げて `giveUp` を呼ぶ。
+ * 返す関数で止める
+ */
+export function watchLost(host: HTMLElement, giveUp: () => void): () => void {
+  let down = false;
+  let timer = 0;
+  /* 測るのは見えているあいだだけ（裏へ回したら止め、戻ったら測り直す） */
+  const arm = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      if (!down) return;
+      const lv = Math.min(LITE_MAX, liteLevel() + 1) as Lite;
+      put(LITE, { lv, t: Date.now() });
+      read = lv;
+      giveUp();
+    }, LOST_MS);
+  };
+  const lost = () => {
+    down = true;
+    if (document.visibilityState !== "hidden") arm();
+  };
+  const back = () => {
+    down = false;
+    window.clearTimeout(timer);
+  };
+  const vis = () => {
+    if (document.visibilityState === "hidden") window.clearTimeout(timer);
+    else if (down) arm();
+  };
+  host.addEventListener("webglcontextlost", lost, true);
+  host.addEventListener("webglcontextrestored", back, true);
+  document.addEventListener("visibilitychange", vis);
+  return () => {
+    window.clearTimeout(timer);
+    host.removeEventListener("webglcontextlost", lost, true);
+    host.removeEventListener("webglcontextrestored", back, true);
+    document.removeEventListener("visibilitychange", vis);
   };
 }
