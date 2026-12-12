@@ -98,6 +98,14 @@ import { ARTICLE as BERLIN_SWEETS } from "./germany/berlin-sweets";
 import { ARTICLE as COLOGNE_ARRIVAL } from "./germany/cologne-arrival";
 import { ARTICLE as COLOGNE_CATHEDRAL } from "./germany/cologne-cathedral";
 import { ARTICLE as COLOGNE_AIRPORT } from "./germany/cologne-airport";
+import { ARTICLE as KUTAISI_CHEESE_BREAD } from "./georgia/kutaisi-cheese-bread";
+import { ARTICLE as KUTAISI_WALK } from "./georgia/kutaisi-walk";
+import { ARTICLE as BORJOMI_ARRIVAL } from "./georgia/borjomi-arrival";
+import { ARTICLE as BORJOMI_FALLS_HIKE } from "./georgia/borjomi-falls-hike";
+import { ARTICLE as BORJOMI_QUIET_TOWN } from "./georgia/borjomi-quiet-town";
+import { ARTICLE as ZUGDIDI_WALK } from "./georgia/zugdidi-walk";
+import { ARTICLE as ZUGDIDI_EAT_DRINK } from "./georgia/zugdidi-eat-drink";
+import { ARTICLE as MESTIA_FIRST_DAYS } from "./georgia/mestia-first-days";
 
 /**
  * 記事（`/travel/<国>/<街>/<話>`）の中身（焼いたもの）の名簿。鍵は `<国>/<街>/<話>`。
@@ -204,6 +212,14 @@ const ARTICLES: Record<string, GuideArticle> = {
   "germany/cologne/arrival": COLOGNE_ARRIVAL,
   "germany/cologne/cathedral": COLOGNE_CATHEDRAL,
   "germany/cologne/airport": COLOGNE_AIRPORT,
+  "georgia/kutaisi/cheese-bread": KUTAISI_CHEESE_BREAD,
+  "georgia/kutaisi/walk": KUTAISI_WALK,
+  "georgia/borjomi/arrival": BORJOMI_ARRIVAL,
+  "georgia/borjomi/falls-hike": BORJOMI_FALLS_HIKE,
+  "georgia/borjomi/quiet-town": BORJOMI_QUIET_TOWN,
+  "georgia/zugdidi/walk": ZUGDIDI_WALK,
+  "georgia/zugdidi/eat-drink": ZUGDIDI_EAT_DRINK,
+  "georgia/mestia/first-days": MESTIA_FIRST_DAYS,
 };
 
 /** 記事の中身。**無ければ書き出しを止める**（名簿に在るのに中身の無い記事を黙って出さない） */

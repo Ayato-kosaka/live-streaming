@@ -8,7 +8,7 @@ import { rng } from "@/components/island/geometry";
 import { Sprite, spriteWidth } from "@/components/island/Sprite";
 import Icon from "@/components/ui/IconCore";
 import { walkKey } from "./walkKeys";
-import { hasVoice, linesOf } from "@/content/chatter";
+import { linesOf } from "@/content/chatter";
 import { UI } from "@/content/voice";
 import { charPlace } from "@/content/characterBox";
 import { AYATO_ASPECT } from "@/lib/ayatoArt";
@@ -18,13 +18,11 @@ import { useWalkedWord } from "./ChapCountries";
 import IsleGround, { Building } from "./IsleGround";
 import IsleSheet from "./IsleSheet";
 import {
-  callOut,
   createFolk,
   folkAt,
   folkPose,
   hush,
   resetTalk,
-  rotateInvites,
   stepFolk,
   talkTo,
   type Folk,
@@ -278,10 +276,7 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
   const sceneVb = useRef("");
   const sceneTf = useRef("");
   const snapCam = useRef(true);
-  const landedAt = useRef(performance.now());
-  const spokeFirst = useRef(false);
   const dice = useRef(rng(4711));
-  const inviteSlot = useRef(-1);
   const boxRef = useRef(box);
   boxRef.current = box;
   const wideRef = useRef(wide);
@@ -308,8 +303,8 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
     () => createFolk(spec.folk, ground, world.r, world.start),
     [spec.folk, ground, world.r, world.start],
   );
-  /* 島を移ったら、挨拶と声かけの控えをまっさらにする。
-     ここを持ち越すと、前の島で誰かと話した人は、次の島では誰にも声をかけられない */
+  /* 島を移ったら、挨拶の控えをまっさらにする。
+     ここを持ち越すと、前の島で誰かと話した人は、次の島で最初の挨拶を聞けない */
   useEffect(() => resetTalk(), [spec.slug]);
 
   /* 島の外周は寄りの度合いを決めるのに何度も要る。島ごとに1回で足りる */
@@ -756,11 +751,6 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
         stepFolk(folk, castWait, ground, dice.current);
         castWait = 0;
       }
-      const slot = Math.floor(t / 9000);
-      if (slot !== inviteSlot.current) {
-        inviteSlot.current = slot;
-        rotateInvites(folk, slot, (v) => hasVoice(v.icon));
-      }
 
       // --- あやと ---
       const me = avatar.current;
@@ -799,15 +789,8 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
       }
       setAyatoDir(ayatoRef.current, turn.current.dir);
 
-      /* そばに来た人に、住人のほうから声をかける（`docs/island-play.md`）。
-         条件がそろった1回だけで、あとは毎回 null が返る */
-      if (!spokeFirst.current && folk.length) {
-        const who = callOut(folk, me, t - landedAt.current);
-        if (who) {
-          spokeFirst.current = true;
-          openTalkRef.current?.(folk.indexOf(who));
-        }
-      }
+      /* 住人の側からは話しかけない。話すのは、押してそばまで歩いたときだけ
+         （あやと 2026-12-11。決定の記録 0072・`docs/island-design.md` 3章の6） */
 
       // --- 話しかけに行った相手のそばまで来たか ---
       if (walkingTo.current !== null) {

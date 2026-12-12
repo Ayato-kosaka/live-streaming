@@ -139,7 +139,7 @@ export const STAYS: Stay[] = [
   { country: "azerbaijan", cities: ["baku"], from: "2025-06-29", to: "2025-07-18" },
   {
     country: "georgia",
-    cities: ["トビリシ", "クタイシ", "ズグディディ", "メスティア", "kazbegi", "ボルジョミ", "batumi"],
+    cities: ["トビリシ", "kutaisi", "zugdidi", "mestia", "kazbegi", "borjomi", "batumi"],
     from: "2025-07-19",
     to: "2026-04-18",
     guides: [

@@ -98,7 +98,8 @@ for (const d of list) {
     let mk = "";
     for (let k = 0; k < 25 && !mk; k++) {
       await pg.waitForTimeout(400);
-      /* 島に降りて9秒すると住人のほうから話しかけてくる（`folk.ts` の CALL_AFTER）。
+      /* 前は、島に降りて9秒すると住人のほうから話しかけてきた（`folk.ts` の CALL_AFTER。
+         2026-12-11 に外した。決定の記録 0072）。地面を押して住人を拾った回のために残す。
          話しているあいだ札は `opacity: 0`（`chain.css`）なので、閉じてから見る。
          閉じないと、歩いて着いたあとの札を「出ず」と読む */
       await shut();
