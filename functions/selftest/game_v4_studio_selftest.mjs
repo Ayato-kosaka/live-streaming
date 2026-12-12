@@ -560,7 +560,7 @@ add("LK-1 改造した画面が、終わる時刻・報酬・特典の数を言�
   const none = await call("POST", "/game/v4/act", "Bearer t", {...add1({[V(env, 5)]: 1}), op: newOp()});
   need(!none.body?.ok, "持っていない素材を入れられる");
   /* 時間短縮（`boost.*`）は、ジュエルか広告で払って、縮める量をサーバーが K-65 から決める3つだけ
-     （表8-4。言い張れないことは game_v4_boost_selftest の LK-1） */
+     （表8-5。言い張れないことは game_v4_boost_selftest の LK-1） */
   const types = Object.keys(env.reg.ops).filter((x) => /^edit\.|tip|note|sticky|boost/.test(x));
   need(same(types.sort(), ["boost.ad", "boost.jewel", "boost.ticket", "edit.add", "edit.back", "edit.take"]),
     `画面から特典や時刻を書ける操作がある: ${types}`);

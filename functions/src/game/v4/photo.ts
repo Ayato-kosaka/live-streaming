@@ -62,13 +62,14 @@
 
 import {plotOrder, type Plot} from "../rules.gen";
 import {addItem4, localOf} from "./bag";
+import {firstDex} from "./book";
 import {audioGuideLeft, spendBuff} from "./buff";
 import {mapState, recoverMs, sizeOf, takeFromMap} from "./cooldown";
 import {rng} from "./daily";
 import {pickIndex, type Rarity4} from "./gourmet";
 import {K} from "./k.gen";
 import {type World4} from "./level";
-import {dexBonus, firstDex, gainHobbyXp, hobbyLevel4} from "./mastery";
+import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
 import {endPlay, playsLeft, stepPlay, type StepOut} from "./play";
 import {starCap} from "./quality";
 import {beginPaid, canPay, staminaCost} from "./stamina";
@@ -634,8 +635,8 @@ export function finishPhoto(
   const item = photoKey(m.plot.id, star);
   addItem4(s, island, item, 1, now);
   const key = `l:${m.plot.id}`;
-  const first = firstDex(s, key, now);
-  s.best = {...s.best, [key]: Math.max(Number(s.best?.[key]) || 0, star)};
+  /* 図鑑と最高品質の入口は `book.ts` の1本（段10） */
+  const first = firstDex(s, key, now, star);
   /* 経験値の入口は趣味の習熟度の部品の1本（`mastery.ts`。段4） */
   const xp = gainHobbyXp(s, "photo", photoXp(star, first)).xp;
   return {star, item, xp, first, landmark: landmarkView(m)};

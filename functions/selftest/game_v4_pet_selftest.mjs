@@ -437,7 +437,12 @@ add("PC-7 ご飯にできるのは、図鑑に載った料理の皿で、料理�
   for (const g of R.GAME_RECIPES) {
     if (g.uses.onion || g.uses.garlic) need(!ck.recipe4(g.slug).pet, `${g.slug}: 玉ねぎ・にんにくを使うのに印がある`);
   }
-  need(ck.starterRecipe().pet, "はじめのレシピをご飯にできない（ご飯が遠い）");
+  /* ご飯が遠くない: コインもクッキングの習熟度も要らずに手に入るレシピ（はじめの配りもの・物語で開くレシピ）か、
+     Lv1 のレシピ屋に並ぶレシピに、印のあるものがある。はじめの配りもの（レーズンとくるみのパン。物語の仕様
+     VS-16）はレーズンで印が無いので、第3話のあとのレシピの物語で開くほったらかしパンがこれに当たる */
+  const near = ck.RECIPES4.filter((r) => r.pet && (r.starter || r.story || r.tier === 1)).map((r) => r.id);
+  need(near.includes(BREAD), `ペットが開く前に手が届くご飯が無い（ご飯が遠い。${near}）`);
+  need(!ck.starterRecipe().pet && ck.recipe4(BREAD).story, "はじめのレシピと物語で開くパンの印が、物語の仕様 VS-16 の形でない");
   need(ck.RECIPES4.filter((r) => r.pet).length === Object.values(marks).filter((m) => m.ok).length,
     "印の表に無い料理に印が付いた");
   /* 作ったことのある料理（図鑑に載った）だけ */
@@ -894,8 +899,8 @@ const breaks = {
     patches: B("game/v4/pet", "const trick = kind === \"play\" || kind === \"trick\" ?", "const trick = true ?"),
     red: ["PC-8"]},
   "pc-star": {why: "迎えた子に、図鑑の最高品質（星）を書く",
-    patches: B("game/v4/pet", "(0, mastery_1.firstDex)(s, `p:${id}`, now);",
-      "(0, mastery_1.firstDex)(s, `p:${id}`, now); s.best = Object.assign(Object.assign({}, s.best), { [`p:${id}`]: 1 });"),
+    patches: B("game/v4/pet", "    return { pet: id, price, n: s.pets.length, bonus };",
+      "    s.best = Object.assign(Object.assign({}, s.best), { [`p:${id}`]: 1 });\n    return { pet: id, price, n: s.pets.length, bonus };"),
     red: ["PC-9"]},
   "pa-price": {why: "迎える値段を、何匹目でもはじめの1匹の値にする",
     patches: B("game/v4/pet", "const price = adoptPrice(pets.length);", "const price = adoptPrice(0);"),

@@ -1,6 +1,6 @@
 /**
  * **島のくらし Ver.4 の時間短縮（ジュエル・広告）が、仕様（`docs/island-game-v4.md` V-D06-6・V-C01-6・
- * V-B08-9・V-D03-8・V-X07-2、いまの `docs/island-game.md` G-50〜G-57。読み方は移行の文書の表8-4）
+ * V-B08-9・V-D03-8・V-X07-2、いまの `docs/island-game.md` G-50〜G-57。読み方は移行の文書の表8-5）
  * どおりか。**
  *
  *     node functions/selftest/game_v4_boost_selftest.mjs

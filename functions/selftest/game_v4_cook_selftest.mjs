@@ -94,6 +94,7 @@ function envOf(patches) {
     part: one("game/v4/parts/cook"),
     rules: one("game/rules.gen"),
     c4: one("game/v4/content4"),
+    story: one("game/v4/story"),
     h4: one("game/v4/http4", {crypto: fixedCrypto(7)}),
   };
   env.reg = env.en.registry(env.parts.PARTS);
@@ -110,8 +111,17 @@ const DAY = 24 * H;
 const ISL = "balkans";
 const ME = "uidSELFTESTCOOKCOOKCOOKCOOK";
 const W1 = {island: ISL, landmarks: 1};
-/** いまの表の最初のレシピ（はじめの配りもの）と、段1のもう1品 */
-const STARTER = "hottarakashi-bread";
+/**
+ * 調理の確かめに使う1品（ほったらかしパン。小麦2 だけで、合図1つ）。物語で開くレシピ（VS-20）なので、
+ * 書類のレシピの欄に入れて使う（いまの版から持ち越した人も持っている）
+ */
+const BREAD = "hottarakashi-bread";
+/** はじめの配りもののレシピ（物語の仕様 VS-16・V-B04-3。小麦2・はちみつ1。K-66 の `recipe`） */
+const STARTER = "raisin-walnut-bread";
+/** 物語で開くレシピ（V-C03-7。第3話の暗殺者のパスタ・レシピの物語のほったらかしパン） */
+const STORY_DISHES = ["assassins-pasta", "hottarakashi-bread"];
+/** レシピ屋で買う段1の1品（旅歩きの中身が足した卵サンド） */
+const BUY = "egg-sandwich";
 /**
  * レシピの難しさの段の元（いまの料理は `recipeLevel`、旅歩きの中身が足した皿は表に書いた段）。
  * @param {object} env 一式
@@ -124,7 +134,8 @@ function levelOf(env, id) {
 }
 /** レシピの表の料理（いまの料理の表の後ろに、旅歩きの中身が足した皿。BAL-09） */
 const dishIds = (env) => [...env.rules.GAME_RECIPES.map((r) => r.slug), ...env.c4.NEW_DISHES4.map((d) => d.id)];
-const SECOND = "raisin-walnut-bread";
+/** 段1のもう1品（はじめの配りもののレシピ。コンロに別々の料理を並べる確かめに使う） */
+const SECOND = STARTER;
 /** 合図の多い料理（レシピが開く習熟度の高い1品。K-68 で合図が4つ） */
 const BIG = "biryani";
 /** クッキングが開く島民経験値（K-03 の cook の段に届く量。多めに） */
@@ -250,7 +261,7 @@ const dk = (dish, star) => `d:${dish}:${star}`;
  * @param {object} o 決めるもの
  * @return {object} 書類（読み出しのあと）
  */
-function cook(env, {xp = 0, bag = {}, coins = 1000, recipes = [STARTER], c = ctx()} = {}) {
+function cook(env, {xp = 0, bag = {}, coins = 1000, recipes = [BREAD], c = ctx()} = {}) {
   const s = env.en.fresh4(c.uid, c.now, c.world.island);
   s.residentXp = OPEN_XP;
   s.daily = {day: env.day.day4(c.now), at: c.now, tasks: []};
@@ -341,7 +352,7 @@ const add = (name, run) => checks.push({name, run});
 add("CK-1 コンロに入れると材料が1品ぶん減り、取り消しは無い。スタミナを使わず、スタミナ 0 でも作れる。材料が足りない・料理を選ばないときは何も書かない（V-C03-1・V-C03-11・V-D03-2・V-D03-3）", (env) => {
   const s0 = cook(env, {bag: {"m:flour": 9}});
   s0.stamina = {v: 0, at: T0};
-  const r = act(env, s0, {type: "cook.start", stove: 1, recipe: STARTER});
+  const r = act(env, s0, {type: "cook.start", stove: 1, recipe: BREAD});
   need(r.ok && !r.got.cook.resumed && r.got.cook.stove === 1, `始められない（${r.why}）`);
   need(r.s.bag["m:flour"] === 7, `材料が1品ぶん（2）減らない（${r.s.bag["m:flour"]}）`);
   need(same(pl(r.s).paid, {items: {"m:flour": 2}}), "使った材料を、そのコンロの1品に控えない");
@@ -350,7 +361,7 @@ add("CK-1 コンロに入れると材料が1品ぶん減り、取り消しは無
   const decl = env.part.cookPart.ops.filter((o) => o.stamina).map((o) => `${o.type}:${o.stamina}`);
   need(same(decl, ["dish.eat:eat"]), `スタミナに触ると書いた操作が、食べる1つでない: ${decl.join(",")}`);
   const poor = cook(env, {bag: {"m:flour": 1}});
-  const no = act(env, poor, {type: "cook.start", stove: 1, recipe: STARTER});
+  const no = act(env, poor, {type: "cook.start", stove: 1, recipe: BREAD});
   need(!no.ok && no.why === "no-material" && !no.write && same(no.s.bag, poor.bag) && !pl(no.s),
     `材料が足りないのに始めた・書いた（${no.why}）`);
   const nr = act(env, s0, {type: "cook.start", stove: 1, recipe: BIG});
@@ -368,34 +379,34 @@ add("CK-2 コンロははじめ3台（K-70 の最初の段）で、島の発展�
     need(env.cook.stovesOpen({...W1, stoveTier: t}) === by[Math.min(t, by.length - 1)], `発展の段 ${t}: コンロの台数が K-70 と違う`);
   }
   need(env.cook.STOVES_MAX === Math.max(...by), "コンロの番号の上限が K-70 の最後の段でない");
-  const s0 = cook(env, {bag: stockAll(env, [[STARTER, 9], [SECOND, 1]]), recipes: [STARTER, SECOND]});
+  const s0 = cook(env, {bag: stockAll(env, [[BREAD, 9], [SECOND, 1]]), recipes: [BREAD, SECOND]});
   const v0 = view(env, s0);
   need(v0.stoves === by[0] && same(v0.row.map((x) => [x.stove, x.play]), [[1, null], [2, null], [3, null]]),
     `画面のコンロの並びが、3台の空きでない（${JSON.stringify(v0.row)}）`);
-  const over = act(env, s0, {type: "cook.start", stove: by[0] + 1, recipe: STARTER});
+  const over = act(env, s0, {type: "cook.start", stove: by[0] + 1, recipe: BREAD});
   need(!over.ok && over.why === "stove" && !over.write, `開いていないコンロで始めた（${over.why}）`);
   const grown = ctx({world: {...W1, stoveTier: by.length - 1}});
-  const last = act(env, s0, {type: "cook.start", stove: Math.max(...by), recipe: STARTER}, grown);
+  const last = act(env, s0, {type: "cook.start", stove: Math.max(...by), recipe: BREAD}, grown);
   need(last.ok && view(env, last.s, grown).row.length === Math.max(...by), `島の発展で増えたコンロで始められない（${last.why}）`);
   for (const stove of [0, -1, 1.5, "1", null, undefined, env.cook.STOVES_MAX + 1]) {
-    need(env.en.parseAct4({type: "cook.start", op: newOp(), stove, recipe: STARTER}, env.reg) === null,
+    need(env.en.parseAct4({type: "cook.start", op: newOp(), stove, recipe: BREAD}, env.reg) === null,
       `コンロの番号 ${String(stove)} を受けた`);
   }
   /* 3台に別々の料理を入れる */
   let s = s0;
   const flour = s0.bag["m:flour"];
-  for (const [stove, recipe] of [[1, STARTER], [2, SECOND], [3, STARTER]]) {
+  for (const [stove, recipe] of [[1, BREAD], [2, SECOND], [3, BREAD]]) {
     const r = act(env, s, {type: "cook.start", stove, recipe}, ctx({seed: 100 + stove}));
     need(r.ok && !r.got.cook.resumed && r.got.cook.play.recipe === recipe, `コンロ ${stove} に始められない（${r.why}）`);
     s = r.s;
   }
-  const used = stockAll(env, [[STARTER, 2], [SECOND, 1]]);
+  const used = stockAll(env, [[BREAD, 2], [SECOND, 1]]);
   need(Object.entries(used).every(([key, n]) => (s.bag[key] ?? 0) === s0.bag[key] - n), `材料が1品ずつ減らない（${JSON.stringify(s.bag)}）`);
   need(same(Object.keys(s.play.cook).sort(), ["1", "2", "3"]) && new Set([1, 2, 3].map((no) => pl(s, no).id)).size === 3,
     "コンロごとに別の1品にならない");
-  need(same(view(env, s).row.map((x) => x.play?.recipe), [STARTER, SECOND, STARTER]), "画面に、コンロごとの1品を返さない");
+  need(same(view(env, s).row.map((x) => x.play?.recipe), [BREAD, SECOND, BREAD]), "画面に、コンロごとの1品を返さない");
   /* 埋まったコンロに入れ直しても、そのコンロの1品の続きを返すだけ */
-  const again = act(env, s, {type: "cook.start", stove: 2, recipe: STARTER});
+  const again = act(env, s, {type: "cook.start", stove: 2, recipe: BREAD});
   need(again.ok && again.got.cook.resumed && again.got.cook.play.recipe === SECOND && same(again.s.bag, s.bag) &&
     flour - s.bag["m:flour"] === used["m:flour"], "埋まったコンロに、もう1品を重ねた");
   return true;
@@ -403,10 +414,10 @@ add("CK-2 コンロははじめ3台（K-70 の最初の段）で、島の発展�
 
 add("CK-3 3台を並行して回す: 合図はコンロごとに出て、1台で押す・逃す・離れて戻るは、ほかのコンロに響かない。離れているあいだ、合図の出ていないコンロは次の合図の手前で止まって待ち、合図の残っていないコンロはできあがり、出ていた合図は逃した扱い（V-C03-8・V-C03-11・V-X08-4）", (env) => {
   const hold = env.cook.COOK_PROTO.holdMs;
-  let s = cook(env, {bag: stock(env, STARTER, 3)});
+  let s = cook(env, {bag: stock(env, BREAD, 3)});
   const t0 = [T0, T0 + 1000, T0 + 2000];
   for (const no of [1, 2, 3]) {
-    const r = act(env, s, {type: "cook.start", stove: no, recipe: STARTER}, ctx({now: t0[no - 1], seed: 10 + no}));
+    const r = act(env, s, {type: "cook.start", stove: no, recipe: BREAD}, ctx({now: t0[no - 1], seed: 10 + no}));
     need(r.ok && !r.got.cook.resumed, `コンロ ${no} を始められない（${r.why}）`);
     s = r.s;
   }
@@ -450,7 +461,7 @@ add("CK-3 3台を並行して回す: 合図はコンロごとに出て、1台で
   }
   need(!got[1].failed && got[2].failed && !got[3].failed && got[1].star >= 1 && got[3].star >= 1,
     `コンロごとの出来が違う（${JSON.stringify(got)}）`);
-  need(fin.cooked[STARTER] === 2 && fin.fails[STARTER] === done.now && Object.keys(fin.play.cook).length === 0,
+  need(fin.cooked[BREAD] === 2 && fin.fails[BREAD] === done.now && Object.keys(fin.play.cook).length === 0,
     "1品ずつ終えられない・作った数が合わない");
   return true;
 });
@@ -462,8 +473,8 @@ add("JD-1 合図の判定は押せた・逃したの2つだけ: 合図が出て�
   const g = graceWant(K, 1);
   const cases = [[0, "hit"], [1, "hit"], [Math.floor(g / 2), "hit"], [g, "hit"], [g + 1, "miss"], [g + 4000, "miss"], [null, "miss"]];
   for (const [dt, want] of cases) {
-    const s0 = cook(env, {bag: stock(env, STARTER, 1)});
-    const a = act(env, s0, {type: "cook.start", stove: 1, recipe: STARTER});
+    const s0 = cook(env, {bag: stock(env, BREAD, 1)});
+    const a = act(env, s0, {type: "cook.start", stove: 1, recipe: BREAD});
     const at = a.got.cook.play.next.at;
     const b = act(env, a.s, {type: "cook.show", stove: 1, i: 0}, ctx({now: T0 + at}));
     const t = dt === null ? null : at + dt;
@@ -476,7 +487,7 @@ add("JD-1 合図の判定は押せた・逃したの2つだけ: 合図が出て�
     "判定に、押せた・逃したの外の段がある");
   /* 終えるときに星5・成功を名乗っても、星は種で決まる */
   const seed = seedFor(K, 1, 1);
-  const p = play(env, cook(env, {bag: stock(env, STARTER, 1)}), {recipe: STARTER}, [0], ctx({seed}), {star: 5, failed: false});
+  const p = play(env, cook(env, {bag: stock(env, BREAD, 1)}), {recipe: BREAD}, [0], ctx({seed}), {star: 5, failed: false});
   need(p.end.ok && p.end.got.cooked.star === 1, `画面が名乗った星を信じた（${p.end.got?.cooked?.star}）`);
   return true;
 });
@@ -492,8 +503,8 @@ add("JD-2 猶予はクッキングの習熟度で広がる（K-69: Lv2 で +20%�
     need(g >= prev, `Lv${lv}: 猶予が狭くなった`);
     prev = g;
     for (const [dt, want] of [[g, "hit"], [g + 1, "miss"]]) {
-      const s0 = cook(env, {xp: xpOf(K, lv), bag: stock(env, STARTER, 1)});
-      const a = act(env, s0, {type: "cook.start", stove: 1, recipe: STARTER});
+      const s0 = cook(env, {xp: xpOf(K, lv), bag: stock(env, BREAD, 1)});
+      const a = act(env, s0, {type: "cook.start", stove: 1, recipe: BREAD});
       const pp = a.got.cook.play;
       need(pp.lv === lv && pp.grace === g && view(env, s0).grace === g, `Lv${lv}: 猶予が K-69 から組んだ ${g}ms でない（${pp.grace}）`);
       const b = act(env, a.s, {type: "cook.show", stove: 1, i: 0}, ctx({now: T0 + pp.next.at}));
@@ -502,8 +513,8 @@ add("JD-2 猶予はクッキングの習熟度で広がる（K-69: Lv2 で +20%�
     }
   }
   /* 途中で習熟度が上がっても、始めたときの猶予のまま */
-  const s0 = cook(env, {xp: 0, bag: stock(env, STARTER, 1)});
-  const a = act(env, s0, {type: "cook.start", stove: 1, recipe: STARTER});
+  const s0 = cook(env, {xp: 0, bag: stock(env, BREAD, 1)});
+  const a = act(env, s0, {type: "cook.start", stove: 1, recipe: BREAD});
   const up = structuredClone(a.s);
   up.xp.cook = xpOf(K, 10);
   const at = a.got.cook.play.next.at;
@@ -550,9 +561,9 @@ add("JD-4 星は押す上手さでは決めず、始めたときの習熟度で�
     for (let seed = 1; seed <= 12; seed++) {
       const c = ctx({seed});
       const want = starWant(K, lv, draw(seed));
-      const fresh = () => cook(env, {xp: xpOf(K, lv), bag: stock(env, STARTER, 1)});
-      const fast = play(env, fresh(), {recipe: STARTER}, [0], c);
-      const slow = play(env, fresh(), {recipe: STARTER}, [graceWant(K, lv)], c);
+      const fresh = () => cook(env, {xp: xpOf(K, lv), bag: stock(env, BREAD, 1)});
+      const fast = play(env, fresh(), {recipe: BREAD}, [0], c);
+      const slow = play(env, fresh(), {recipe: BREAD}, [graceWant(K, lv)], c);
       need(fast.end.got.cooked.star === want && slow.end.got.cooked.star === want && fast.play.cap === capOf(K, lv),
         `Lv${lv} 種${seed}: 星が K-71 から引いた ${want} でない（頭 ${fast.end.got.cooked.star}・終わり ${slow.end.got.cooked.star}）`);
     }
@@ -573,21 +584,21 @@ add("JD-4 星は押す上手さでは決めず、始めたときの習熟度で�
 
 add("JD-5 成功した調理ごとに経験値（K-32。星が高いほど多い）と、初めての料理に上乗せ（K-55）。図鑑・最高品質・作った回数を付け、できた料理は星ごとに持つ（V-C03-10・V-E01-3）", (env) => {
   const K = env.K;
-  const s0 = cook(env, {bag: stock(env, STARTER, 2)});
-  const a = play(env, s0, {recipe: STARTER}, [0], ctx({seed: seedFor(K, 1, 3)}));
+  const s0 = cook(env, {bag: stock(env, BREAD, 2)});
+  const a = play(env, s0, {recipe: BREAD}, [0], ctx({seed: seedFor(K, 1, 3)}));
   const xp1 = K["K-32"].base + K["K-32"].perStar * (3 - 1) + K["K-55"];
   need(a.end.got.cooked.star === 3 && a.end.got.cooked.xp === xp1 && a.s.xp.cook === xp1 && a.end.got.cooked.first,
     `初めての経験値が K-32 + K-55 でない（${a.s.xp.cook}／${xp1}）`);
-  need(a.s.dex[`d:${STARTER}`] === a.now && a.s.best[`d:${STARTER}`] === 3 && a.s.cooked[STARTER] === 1,
+  need(a.s.dex[`d:${BREAD}`] === a.now && a.s.best[`d:${BREAD}`] === 3 && a.s.cooked[BREAD] === 1,
     "図鑑・最高品質・作った回数を付けない");
   const c2 = ctx({now: T0 + H, seed: seedFor(K, 1, 1)});
-  const b = play(env, me(env, a.s, c2), {recipe: STARTER, stove: 2}, [0], c2);
+  const b = play(env, me(env, a.s, c2), {recipe: BREAD, stove: 2}, [0], c2);
   const xp2 = K["K-32"].base;
   need(b.end.got.cooked.star === 1 && b.end.got.cooked.xp === xp2 && b.s.xp.cook === xp1 + xp2 && !b.end.got.cooked.first,
     `2度目の経験値が K-32 だけでない（${b.s.xp.cook - xp1}／${xp2}）`);
-  need(b.s.dex[`d:${STARTER}`] === a.now && b.s.best[`d:${STARTER}`] === 3 && b.s.cooked[STARTER] === 2,
+  need(b.s.dex[`d:${BREAD}`] === a.now && b.s.best[`d:${BREAD}`] === 3 && b.s.cooked[BREAD] === 2,
     "最高品質が下がった・図鑑の初めての時刻を書き換えた・作った回数が1品ずつでない");
-  need(b.s.bag[dk(STARTER, 3)] === 1 && b.s.bag[dk(STARTER, 1)] === 1, "できた料理を、星ごとに1皿ずつ持たない");
+  need(b.s.bag[dk(BREAD, 3)] === 1 && b.s.bag[dk(BREAD, 1)] === 1, "できた料理を、星ごとに1皿ずつ持たない");
   return true;
 });
 
@@ -634,7 +645,7 @@ add("JD-6 合図の数はレシピが開く習熟度で決まり（K-68 の sign
 
 add("RS-1 途中で離れて戻っても、同じコンロの1品を続きから進める: 押せた合図を保ち、合図の並び・種を引き直さず、材料を重ねて使わず、K-63 の始めた回数にも数えない。終えるまで、そのコンロに次の1品は入れない（空いているほかのコンロには入れられる）（V-X08-4・V-C03-11・V-C03-8）", (env) => {
   const K = env.K;
-  const s0 = cook(env, {xp: xpOf(K, 6), recipes: [BIG, STARTER], bag: stockAll(env, [[BIG, 1], [STARTER, 2]])});
+  const s0 = cook(env, {xp: xpOf(K, 6), recipes: [BIG, BREAD], bag: stockAll(env, [[BIG, 1], [BREAD, 2]])});
   const a = act(env, s0, {type: "cook.start", stove: 1, recipe: BIG});
   const plan = structuredClone(pl(a.s).plan);
   const at = plan.at;
@@ -642,7 +653,7 @@ add("RS-1 途中で離れて戻っても、同じコンロの1品を続きから
   const r0 = act(env, b.s, {type: "cook.step", stove: 1, i: 0, t: at[0]}, ctx({now: T0 + at[0] + 800}));
   need(r0.got.cook.step.judge === "hit", "見本の前提（押せた）が崩れた");
   const c2 = ctx({now: T0 + 2 * H, seed: 999});
-  const back = act(env, me(env, r0.s, c2), {type: "cook.start", stove: 1, recipe: STARTER}, c2);
+  const back = act(env, me(env, r0.s, c2), {type: "cook.start", stove: 1, recipe: BREAD}, c2);
   need(back.ok && back.got.cook.resumed && pl(back.s).id === pl(a.s).id && back.got.cook.play.recipe === BIG, `続きから戻らない（${back.why}）`);
   need(same(pl(back.s).plan, plan) && pl(back.s).seed === pl(a.s).seed, "戻ったら合図の並び・種を引き直した");
   need(same(back.s.bag, a.s.bag) && same(back.s.playDay, a.s.playDay), "戻ったら材料を重ねて使った・始めた回数に数えた");
@@ -651,9 +662,9 @@ add("RS-1 途中で離れて戻っても、同じコンロの1品を続きから
   need(again.ok && again.got.cook.already && again.got.cook.step.judge === "hit" && pl(again.s).steps[0].judge === "hit",
     "押せた合図を、送り直しで判定し直した");
   /* 空いているほかのコンロには、別の1品を入れられる */
-  const other = act(env, again.s, {type: "cook.start", stove: 2, recipe: STARTER}, c2);
+  const other = act(env, again.s, {type: "cook.start", stove: 2, recipe: BREAD}, c2);
   need(other.ok && !other.got.cook.resumed && pl(other.s, 1).id === pl(a.s).id && same(pl(other.s, 1).steps, pl(again.s).steps) &&
-    other.s.bag["m:flour"] === a.s.bag["m:flour"] - stock(env, STARTER, 1)["m:flour"],
+    other.s.bag["m:flour"] === a.s.bag["m:flour"] - stock(env, BREAD, 1)["m:flour"],
   "ほかのコンロに別の1品を入れられない・入れたら続きの1品が動いた");
   return true;
 });
@@ -701,8 +712,8 @@ add("RS-2 合図が出ていたあいだに離れて戻ると、その合図は�
 });
 
 add("RS-3 出した合図の締め切り（出した時刻 + 猶予 + 通信の幅）を過ぎたら、次の呼び出しの頭で逃した扱いにする。締め切りまでは待つ。締め切りのあとに届いた「押した」は通さない（VM-10）", (env) => {
-  const s0 = cook(env, {bag: stock(env, STARTER, 1)});
-  const a = act(env, s0, {type: "cook.start", stove: 1, recipe: STARTER});
+  const s0 = cook(env, {bag: stock(env, BREAD, 1)});
+  const a = act(env, s0, {type: "cook.start", stove: 1, recipe: BREAD});
   const plan = pl(a.s).plan;
   const shownAt = T0 + plan.at[0];
   const b = act(env, a.s, {type: "cook.show", stove: 1, i: 0}, ctx({now: shownAt}));
@@ -743,7 +754,7 @@ add("RS-4 押した言い分には限りを置く: 合図の時刻より前に�
   const back = act(env, c1.s, {type: "cook.step", stove: 1, i: 1, t: at[0] + 99}, ctx({now: T0 + at[1] + 100}));
   need(!back.ok && back.why === "bad-request", "前に押した時刻より前の時刻を受けた");
   /* 合図を全部押しても、1品の長さに届くまでは終えられない */
-  const one = act(env, cook(env, {bag: stock(env, STARTER, 1)}), {type: "cook.start", stove: 1, recipe: STARTER});
+  const one = act(env, cook(env, {bag: stock(env, BREAD, 1)}), {type: "cook.start", stove: 1, recipe: BREAD});
   const t1 = pl(one.s).plan.at[0];
   const dur = pl(one.s).plan.durMs;
   const first = act(env, one.s, {type: "cook.end", stove: 1}, ctx({now: T0 + 1000}));
@@ -767,24 +778,24 @@ add("RC-1 レシピ屋に並ぶのは、持っていない・難しさがクッ�
   for (let lv = 1; lv <= 6; lv++) {
     const s = cook(env, {xp: xpOf(K, lv)});
     const shelf = view(env, s).shelf;
-    const want = dishIds(env).filter((id) => id !== STARTER && tierOf(id) <= lv);
+    const want = dishIds(env).filter((id) => id !== BREAD && !STORY_DISHES.includes(id) && tierOf(id) <= lv);
     need(same(shelf.map((x) => x.id).sort(), [...want].sort()), `Lv${lv}: 並ぶレシピが違う（${shelf.map((x) => x.id)}）`);
     need(shelf.every((x) => x.price === K["K-33"].byTier[tierOf(x.id) - 1]), `Lv${lv}: 値段が K-33 でない`);
     need(shelf.length >= prev, `Lv${lv}: 習熟度が上がって並ぶ幅が狭くなった`);
     prev = shelf.length;
   }
   const s = cook(env, {coins: 1000});
-  const price = K["K-33"].byTier[tierOf(SECOND) - 1];
-  const r = act(env, s, {type: "recipe.buy", recipe: SECOND});
-  need(r.ok && r.s.coins === 1000 - price && r.s.recipes.includes(SECOND), `買えない・コインが K-33 だけ減らない（${r.why}）`);
-  need(!view(env, r.s).shelf.some((x) => x.id === SECOND), "買ったレシピがまだ並ぶ");
-  const own = act(env, r.s, {type: "recipe.buy", recipe: SECOND});
+  const price = K["K-33"].byTier[tierOf(BUY) - 1];
+  const r = act(env, s, {type: "recipe.buy", recipe: BUY});
+  need(r.ok && r.s.coins === 1000 - price && r.s.recipes.includes(BUY), `買えない・コインが K-33 だけ減らない（${r.why}）`);
+  need(!view(env, r.s).shelf.some((x) => x.id === BUY), "買ったレシピがまだ並ぶ");
+  const own = act(env, r.s, {type: "recipe.buy", recipe: BUY});
   need(!own.ok && own.why === "owned", "持っているレシピを買えた");
-  const hi = env.rules.GAME_RECIPES.find((x) => tierOf(x.slug) > 1).slug;
+  const hi = env.rules.GAME_RECIPES.find((x) => tierOf(x.slug) > 1 && !STORY_DISHES.includes(x.slug)).slug;
   const ny = act(env, s, {type: "recipe.buy", recipe: hi});
   need(!ny.ok && ny.why === "not-yet" && !ny.write, `習熟度より難しいレシピを買えた（${ny.why}）`);
   const poor = cook(env, {coins: price - 1});
-  const pc = act(env, poor, {type: "recipe.buy", recipe: SECOND});
+  const pc = act(env, poor, {type: "recipe.buy", recipe: BUY});
   need(!pc.ok && pc.why === "coins" && pc.s.coins === price - 1 && !pc.write, "コインが足りないのに買えた・書いた");
   return true;
 });
@@ -795,19 +806,19 @@ add("EAT-1 料理を食べると K-14（材料の数 × 星の倍率）だけ戻
   const K = env.K;
   const e = K["K-14"];
   const star = 3;
-  const s0 = cook(env, {bag: {[dk(STARTER, star)]: 2}});
+  const s0 = cook(env, {bag: {[dk(BREAD, star)]: 2}});
   s0.stamina = {v: 10, at: T0};
-  const r = act(env, s0, {type: "dish.eat", key: dk(STARTER, star)});
+  const r = act(env, s0, {type: "dish.eat", key: dk(BREAD, star)});
   const gain = e.perIngredient * 2 * e.starMult[star - 1];
   need(r.ok && Math.abs(r.got.ate.gain - gain) < 1e-9 && env.st.staminaNow(r.s, T0) === Math.floor(10 + gain),
     `戻りが K-14 と違う（${r.got?.ate?.gain}／${gain}）`);
-  need(r.s.bag[dk(STARTER, star)] === 1, "食べても料理が減らない");
-  const full = cook(env, {bag: {[dk(STARTER, star)]: 1}});
+  need(r.s.bag[dk(BREAD, star)] === 1, "食べても料理が減らない");
+  const full = cook(env, {bag: {[dk(BREAD, star)]: 1}});
   /* 上限は島民レベルで増える（K-11 ＋ K-74）ので、その人の上限で満タンにしておく */
   full.stamina = {v: env.st.staminaRuleOf(full).max, at: T0};
-  const f = act(env, full, {type: "dish.eat", key: dk(STARTER, star)});
-  need(!f.ok && f.why === "full" && f.s.bag[dk(STARTER, star)] === 1 && !f.write, `上限で食べた・料理を減らした（${f.why}）`);
-  const none = act(env, s0, {type: "dish.eat", key: dk(STARTER, 5)});
+  const f = act(env, full, {type: "dish.eat", key: dk(BREAD, star)});
+  need(!f.ok && f.why === "full" && f.s.bag[dk(BREAD, star)] === 1 && !f.write, `上限で食べた・料理を減らした（${f.why}）`);
+  const none = act(env, s0, {type: "dish.eat", key: dk(BREAD, 5)});
   need(!none.ok && none.why === "no-item", "持っていない料理を食べた");
   need(env.en.parseAct4({type: "dish.eat", op: newOp(), key: "m:flour"}, env.reg) === null, "食材を食べる本文を受けた");
   return true;
@@ -818,13 +829,13 @@ add("EAT-1 料理を食べると K-14（材料の数 × 星の倍率）だけ戻
 add("SH-1 売店に食材・料理を売ると K-57 の買い取り値（料理は K-56 × 材料 × K-54）が入り、星ごとに分けて持つ。1日の上限（K-57）を超える売りは断り、日が替われば戻る（V-B07-1・V-B07-3・V-E01-6）", (env) => {
   const K = env.K;
   const bb = K["K-57"].buyback;
-  const bag = {"m:flour": 5, "m:chicken": 2, [dk(STARTER, 1)]: 3, [dk(STARTER, 4)]: 1};
+  const bag = {"m:flour": 5, "m:chicken": 2, [dk(BREAD, 1)]: 3, [dk(BREAD, 4)]: 1};
   let s = cook(env, {bag, coins: 0});
   const v = view(env, s);
-  need(same(v.dishes.map((d) => d.key), [dk(STARTER, 4), dk(STARTER, 1)]), "星ごとに分けて持たない");
+  need(same(v.dishes.map((d) => d.key), [dk(BREAD, 4), dk(BREAD, 1)]), "星ごとに分けて持たない");
   const dish = (star) => Math.round(K["K-56"].factor * bb.basic * 2 * K["K-54"][star - 1]);
-  const sales = [["m:flour", 5, 5 * bb.basic], ["m:chicken", 1, bb.regional], [dk(STARTER, 1), 2, 2 * dish(1)],
-    [dk(STARTER, 4), 1, dish(4)]];
+  const sales = [["m:flour", 5, 5 * bb.basic], ["m:chicken", 1, bb.regional], [dk(BREAD, 1), 2, 2 * dish(1)],
+    [dk(BREAD, 4), 1, dish(4)]];
   let total = 0;
   for (const [key, n, coins] of sales) {
     const r = act(env, s, {type: "shop.sell", key, n});
@@ -832,9 +843,9 @@ add("SH-1 売店に食材・料理を売ると K-57 の買い取り値（料理�
     need(r.ok && r.got.sold.coins === coins && r.s.coins === total, `${key}×${n}: 買い取り値が違う（${r.got?.sold?.coins}／${coins}）`);
     s = r.s;
   }
-  need(s.bag[dk(STARTER, 1)] === 1 && !s.bag[dk(STARTER, 4)] && !s.bag["m:flour"], "売った数だけ持ち物から減らない");
+  need(s.bag[dk(BREAD, 1)] === 1 && !s.bag[dk(BREAD, 4)] && !s.bag["m:flour"], "売った数だけ持ち物から減らない");
   need(view(env, s).stall.coins === total, "その日の買い取りの合計を数えない");
-  const over = act(env, s, {type: "shop.sell", key: dk(STARTER, 1), n: 5});
+  const over = act(env, s, {type: "shop.sell", key: dk(BREAD, 1), n: 5});
   need(!over.ok && over.why === "no-item", "持っている数より多く売れた");
   need(env.en.parseAct4({type: "shop.sell", op: newOp(), key: "m:nothing", n: 1}, env.reg) === null, "無い食材を売る本文を受けた");
   /* 1日の上限 */
@@ -888,12 +899,17 @@ add("SH-2 売店で買った食材で星5 の料理を作って売っても、�
 
 /* ---------------- はじめの配りもの（V-B04-3） ---------------- */
 
-add("GIFT-1 始めた人に1度だけ、最初のレシピ（拾う食材だけで作れる、いまの表の最初の1品）と、それを作れる材料（K-66）を渡す（V-B04-3）", (env) => {
+add("GIFT-1 始めた人に1度だけ、最初のレシピと、それを作れる材料（K-66）を渡す。最初のレシピは K-66 の recipe が名指すレーズンとくるみのパン（拾う食材だけ）で、いまの版の表の starter の印（ほったらかしパン）は読まない。物語で開くレシピは最初のレシピにしない（V-B04-3・物語の仕様 VS-16）", (env) => {
   const K = env.K;
+  need(K["K-66"].recipe === STARTER, `K-66 の recipe がレーズンとくるみのパンでない（${K["K-66"].recipe}）`);
+  const old = env.rules.GAME_RECIPES.find((r) => r.starter);
+  need(old && old.slug === BREAD, "いまの版の表の starter の印を動かした（切り替えまで触らない）");
   const s = env.en.fresh4(ME, T0, ISL);
-  const first = env.rules.GAME_RECIPES.find((r) => r.starter);
-  need(first && first.slug === STARTER && same(s.recipes, [STARTER]), `最初のレシピを渡さない（${s.recipes}）`);
+  need(same(s.recipes, [STARTER]), `最初のレシピを渡さない・ほかのレシピも渡した（${s.recipes}）`);
   const r = env.cook.recipe4(STARTER);
+  need(env.cook.starterRecipe() === r && r.starter && !r.story, "最初のレシピが K-66 の料理でない・物語で開くレシピになっている");
+  need(env.cook.RECIPES4.filter((x) => x.starter).length === 1, "最初のレシピの印が1つでない");
+  need(same(r.uses, {flour: 2, honey: 1}), `最初のレシピの材料が小麦2・はちみつ1 でない（${JSON.stringify(r.uses)}）`);
   const pick = new Set(env.ga.GATHER_FOODS.pick.map((f) => f.food));
   need(Object.keys(r.uses).every((f) => pick.has(f)), "最初のレシピに、拾う食材でないものが要る");
   const foods = Object.entries(s.bag).filter(([key]) => key.startsWith("m:"));
@@ -902,9 +918,89 @@ add("GIFT-1 始めた人に1度だけ、最初のレシピ（拾う食材だけ�
   need(foods.every(([key]) => r.uses[key.slice(2)]), "最初のレシピに使わない材料を渡した");
   const plates = Math.min(...Object.entries(r.uses).map(([f, n]) => Math.floor((s.bag[`m:${f}`] ?? 0) / n)));
   need(plates >= 1, "渡した材料で最初のレシピを1皿も作れない");
+  need(s.bag["m:flour"] === 6 && s.bag["m:honey"] === 3, `K-66 の拾う食材9 を1皿の割合で配っていない（${JSON.stringify(s.bag)}）`);
   need(s.coins === K["K-66"].coins, "はじめのコインが K-66 と違う");
+  /* 渡したものだけで、スタミナを使わずにコンロで作れる（V-D03-9） */
+  const c = ctx();
+  const opened = me(env, {...structuredClone(s), residentXp: OPEN_XP,
+    daily: {day: env.day.day4(c.now), at: c.now, tasks: []}}, c);
+  const go = act(env, opened, {type: "cook.start", stove: 1, recipe: STARTER}, c);
+  need(go.ok, `渡したもので最初のレシピを作り始められない（${go.why}）`);
   const again = me(env, me(env, s));
   need(same(again.bag, s.bag) && same(again.recipes, s.recipes), "読み出しのたびに配り直した");
+  return true;
+});
+
+/* ---------------- 物語で開くレシピ（V-C03-7・物語の仕様 VS-15・VS-19） ---------------- */
+
+add("STORY-1 物語で開くレシピ（暗殺者のパスタ・ほったらかしパン）は、レシピの表（Ver.4 の側）に印を持ち、どの習熟度でもレシピ屋に並ばず、コインが足りていても recipe.buy で買えない（story で断り、何も書かない）。印は物語の骨組みのレシピを開く手順と同じ料理だけ（V-C03-7・VS-15・VS-19）", (env) => {
+  const marked = env.cook.RECIPES4.filter((r) => r.story).map((r) => r.id).sort();
+  need(same(marked, [...STORY_DISHES].sort()), `物語で開くレシピの印が違う（${marked}）`);
+  need(same(Object.keys(env.c4.STORY_RECIPES4).sort(), [...STORY_DISHES].sort()), "印の表に、表に無い料理がある");
+  /* 物語の骨組み（story.ts）でレシピを開く手順の料理 = 印のある料理 */
+  const rewards = env.story.STORY.flatMap((ch) => ch.steps.map((st) => env.story.rewardOf(st)).filter(Boolean)
+    .map((id) => `${ch.id}:${id}`)).sort();
+  const want = Object.entries(env.c4.STORY_RECIPES4).map(([id, x]) => `${x.chapter}:${id}`).sort();
+  need(same(rewards, want), `物語の手順で開くレシピと、印の表の章が違う（手順 ${rewards}・印 ${want}）`);
+  for (let lv = 1; lv <= 10; lv++) {
+    const s = cook(env, {xp: xpOf(env.K, lv), coins: 100000, recipes: []});
+    const ids = view(env, s).shelf.map((x) => x.id);
+    need(!ids.some((id) => STORY_DISHES.includes(id)), `Lv${lv}: 物語で開くレシピがレシピ屋に並んだ（${ids}）`);
+    need(!env.cook.shelf(s).some((r) => r.story), `Lv${lv}: 並びに物語で開くレシピが入った`);
+    for (const id of STORY_DISHES) {
+      const b = act(env, s, {type: "recipe.buy", recipe: id});
+      need(!b.ok && b.why === "story" && !b.write && b.s.coins === 100000 && !(b.s.recipes ?? []).includes(id),
+        `Lv${lv}: 物語で開くレシピ ${id} を買えた・story で断らない・書いた（${b.why}）`);
+    }
+  }
+  /* 印の無いレシピは、これまでどおり買える（物語の付いていないレシピ。K-33 のコインの出口） */
+  const buy = act(env, cook(env, {coins: 1000, recipes: []}), {type: "recipe.buy", recipe: STARTER});
+  need(buy.ok && buy.s.recipes.includes(STARTER), `印の無いレシピを買えない（${buy.why}）`);
+  return true;
+});
+
+add("STORY-2 レシピを1つ開く関数（openStoryRecipe）は、印のあるレシピを書類のレシピの欄に足すだけで、コイン・袋・島民経験値・趣味の経験値・行動の数え・物語の進みに触らない。2回開いても何も変わらず、印の無いレシピ・表に無い料理は開かない。開いたレシピはコンロで作れ、レシピ屋では持っている扱い（V-C03-7・VS-19）", (env) => {
+  const c = ctx();
+  const base = cook(env, {bag: stock(env, "assassins-pasta", 1), recipes: [STARTER], c});
+  base.story = {done: {"c1:talk:bird.c1": c.now}};
+  for (const id of STORY_DISHES) {
+    const s = structuredClone(base);
+    const before = structuredClone(s);
+    const ownBefore = s.recipes;
+    need(env.cook.openStoryRecipe(s, id) === true, `${id}: 開いたのに true を返さない`);
+    need(same(s.recipes, [...before.recipes, id]), `${id}: レシピの欄に1つだけ足していない（${s.recipes}）`);
+    need(same(ownBefore, before.recipes), `${id}: 前のレシピの欄の並びを、その場で書き換えた`);
+    const {recipes: _r1, ...rest} = s;
+    const {recipes: _r0, ...rest0} = before;
+    need(same(rest, rest0), `${id}: レシピの欄のほかを書き換えた（コイン・袋・経験値・行動の数え・物語の進み）`);
+    /* 2回目は何も変えない */
+    const once = structuredClone(s);
+    need(env.cook.openStoryRecipe(s, id) === false && same(s, once), `${id}: 2回開いたら変わった`);
+    /* 開いたレシピは、持っている扱い（買えない）で、コンロで作れる */
+    const got = me(env, s, c);
+    const b = act(env, got, {type: "recipe.buy", recipe: id}, c);
+    need(!b.ok && b.why === "owned", `${id}: 開いたレシピを、まだ持っていない扱いにした（${b.why}）`);
+    need(view(env, got).recipes.some((r) => r.id === id), `${id}: 開いたレシピが、持っているレシピに出ない`);
+  }
+  const p = structuredClone(base);
+  need(env.cook.openStoryRecipe(p, "assassins-pasta"), "パスタを開けない");
+  const go = act(env, me(env, p, c), {type: "cook.start", stove: 1, recipe: "assassins-pasta"}, c);
+  need(go.ok, `開いたパスタをコンロで作り始められない（${go.why}）`);
+  /* いまの版から持ち越した人（もう持っている）は何も変えない */
+  const carried = structuredClone(base);
+  carried.recipes = [BREAD, STARTER];
+  const c0 = structuredClone(carried);
+  need(env.cook.openStoryRecipe(carried, BREAD) === false && same(carried, c0), "持ち越したパンを開き直した");
+  /* 印の無いレシピ・表に無い料理は開かない（レシピ屋で買うものを物語の口から開かせない） */
+  for (const id of [BUY, "biryani", "no-such-dish", ""]) {
+    const s = structuredClone(base);
+    const s0 = structuredClone(s);
+    need(env.cook.openStoryRecipe(s, id) === false && same(s, s0), `印の無い・表に無い ${id || "（空）"} を開いた`);
+  }
+  /* レシピの欄が無い書類にも足せる */
+  const bare = structuredClone(base);
+  delete bare.recipes;
+  need(env.cook.openStoryRecipe(bare, BREAD) === true && same(bare.recipes, [BREAD]), "レシピの欄が無い書類に足せない");
   return true;
 });
 
@@ -912,14 +1008,15 @@ add("GIFT-1 始めた人に1度だけ、最初のレシピ（拾う食材だけ�
 
 add("EV-1 成功した調理は cook（最初のレシピでなければ cook2 も）として数え、失敗は数えない。買う・食べる・売るも、その行動として数える（K-04）", (env) => {
   const seen = (s, ev) => s.intro?.seen?.[ev] ?? 0;
-  const s0 = cook(env, {bag: {"m:flour": 6, "m:honey": 1}, recipes: [STARTER, SECOND]});
+  /* 最初のレシピは K-66 の料理（レーズンとくるみのパン）。物語で開いたパンは2つ目のレシピ */
+  const s0 = cook(env, {bag: stockAll(env, [[STARTER, 2], [BREAD, 1]]), recipes: [STARTER, BREAD]});
   const fl = play(env, s0, {recipe: STARTER}, [null, null, null]);
   need(seen(fl.s, "cook") === 0, "失敗した調理を cook に数えた");
   const c1 = ctx({now: T0 + H});
   const a = play(env, me(env, fl.s, c1), {recipe: STARTER}, [0, 0, 0], c1);
   need(seen(a.s, "cook") === 1 && seen(a.s, "cook2") === 0, "最初のレシピの調理を cook だけに数えない");
   const c2 = ctx({now: T0 + 2 * H});
-  const b = play(env, me(env, a.s, c2), {recipe: SECOND}, [0, 0, 0], c2);
+  const b = play(env, me(env, a.s, c2), {recipe: BREAD}, [0, 0, 0], c2);
   need(seen(b.s, "cook2") === 1, "2つ目のレシピの調理を cook2 に数えない");
   const key = Object.keys(b.s.bag).find((k) => k.startsWith("d:"));
   const sold = act(env, b.s, {type: "shop.sell", key, n: 1}, c2);
@@ -935,7 +1032,7 @@ add("EV-1 成功した調理は cook（最初のレシピでなければ cook2 �
 
 add("H-1 口を通しても、1回の呼び出しは1取引で、画面に返すのは出す合図だけ（種・控え・先の合図の時刻を返さない）。画面が送る判定は読まない（V-X08-1・V-X08-2・表1-7）", async (env) => {
   const tc = ctx({uid: UID.t});
-  const doc = cook(env, {bag: stock(env, STARTER, 1), c: tc});
+  const doc = cook(env, {bag: stock(env, BREAD, 1), c: tc});
   const f = makeDb();
   f.docs.set(`gameTrial/${ISL}_${UID.t}`, {v: structuredClone(doc), ver: 0});
   const {call, clock} = v4Caller(env, f);
@@ -948,7 +1045,7 @@ add("H-1 口を通しても、1回の呼び出しは1取引で、画面に返す
     need(!/"(seed|plan|paid|shownAt)"/.test(text), `${body.type}: 画面に種・控えを返した`);
     return r.body;
   };
-  const st = await post({type: "cook.start", stove: 1, recipe: STARTER});
+  const st = await post({type: "cook.start", stove: 1, recipe: BREAD});
   const nx = st.got.cook.play.next;
   need(same(Object.keys(nx).sort(), ["at", "i"]), "出す合図の外を返した");
   clock.t = T0 + nx.at;
@@ -967,7 +1064,7 @@ add("H-1 口を通しても、1回の呼び出しは1取引で、画面に返す
 add("QT-1 1日の枠は始めた1品で数える: 合図を出した・押した・終えるの呼び出しは game4-act を使わず、game4-play（K-63 × 1回の段の呼び出しの上限）で数える。始める呼び出しは game4-act（V-X08-2・K-63）", async (env) => {
   const K = env.K;
   const tc = ctx({uid: UID.t});
-  const doc = cook(env, {xp: xpOf(K, 6), recipes: [BIG, STARTER], bag: stockAll(env, [[BIG, 1], [STARTER, 1]]), c: tc});
+  const doc = cook(env, {xp: xpOf(K, 6), recipes: [BIG, BREAD], bag: stockAll(env, [[BIG, 1], [BREAD, 1]]), c: tc});
   const f = makeDb();
   f.docs.set(`gameTrial/${ISL}_${UID.t}`, {v: structuredClone(doc), ver: 0});
   const {call, quota, clock} = v4Caller(env, f);
@@ -1005,7 +1102,7 @@ add("QT-1 1日の枠は始めた1品で数える: 合図を出した・押した
     `game4-play の上限が K-63 × 1回の段の呼び出しでない（${cap}）`);
   /* 1日の枠を使い切ると、新しい1品は始められない */
   quota.set(`game4-act_${UID.t}`, env.h4.V4_QUOTA["game4-act"]);
-  const no = await call("POST", "/game/v4/act", "Bearer t", {op: newOp(), type: "cook.start", stove: 2, recipe: STARTER});
+  const no = await call("POST", "/game/v4/act", "Bearer t", {op: newOp(), type: "cook.start", stove: 2, recipe: BREAD});
   need(no.status === 429, `game4-act を使い切ったのに始められた（${no.status}）`);
   return true;
 });
@@ -1043,7 +1140,7 @@ add("SIM-1 コンロの台数・合図の数・1品の長さ・合図の時刻�
   /* 1品を通しで作っても、星は試算が同じ種から引く星 */
   for (const lv of [1, 6, 10]) {
     for (const seed of [3, 4, 5]) {
-      const p = play(env, cook(env, {xp: xpOf(env.K, lv), bag: stock(env, STARTER, 1)}), {recipe: STARTER}, [0], ctx({seed}));
+      const p = play(env, cook(env, {xp: xpOf(env.K, lv), bag: stock(env, BREAD, 1)}), {recipe: BREAD}, [0], ctx({seed}));
       need(p.end.got.cooked.star === SIM.cookStar(k, lv, SIM.rng(seed)), `Lv${lv} 種${seed}: できた料理の星が試算と違う`);
     }
   }
@@ -1245,8 +1342,24 @@ const breaks = {
       "if (false)\n            return { ok: false, why: \"not-done\" };"),
     red: ["RS-4"]},
   "rc-shelf": {why: "習熟度に関わらず、全部のレシピを並べる",
-    patches: B("game/v4/cook", "!own.has(r.id) && r.tier <= lv)", "!own.has(r.id))"),
+    patches: B("game/v4/cook", "!own.has(r.id) && !r.story && r.tier <= lv)", "!own.has(r.id) && !r.story)"),
     red: ["RC-1"]},
+  "story-shelf": {why: "物語で開くレシピもレシピ屋に並べる（並ぶので買える）",
+    patches: B("game/v4/cook", "!own.has(r.id) && !r.story && r.tier <= lv)", "!own.has(r.id) && r.tier <= lv)"),
+    red: ["RC-1", "STORY-1"]},
+  "story-buy": {why: "物語で開くレシピを、習熟度が足りない扱いで断る（story で断らない）",
+    patches: B("game/v4/parts/cook", "if (r.story)\n            return { ok: false, why: \"story\" };", ""),
+    red: ["STORY-1"]},
+  "story-mark": {why: "物語で開くレシピの印を、ほったらかしパンに付けない",
+    patches: B("game/v4/content4", "\"hottarakashi-bread\": { chapter: \"bread\",", "\"hottarakashi-breadX\": { chapter: \"bread\","),
+    red: ["STORY-1", "STORY-2"]},
+  "story-again": {why: "もう持っているレシピも、開くたびに欄に足す",
+    patches: B("game/v4/cook", "if (own.includes(r.id))\n        return false;\n    s.recipes = [...own, r.id];",
+      "s.recipes = [...own, r.id];"),
+    red: ["STORY-2"]},
+  "story-any": {why: "印の無いレシピも、物語の口から開く",
+    patches: B("game/v4/cook", "if (!r || !r.story)\n        return false;", "if (!r)\n        return false;"),
+    red: ["STORY-2"]},
   "eat-take": {why: "食べても料理を減らさない",
     patches: B("game/v4/parts/cook", "(0, bag_1.takeItem4)(s, c.world.island, b.key, 1);", ""),
     red: ["EAT-1"]},
@@ -1260,6 +1373,10 @@ const breaks = {
   "gift-none": {why: "始めた人に最初のレシピと材料を渡さない",
     patches: B("game/v4/engine", "(0, cook_1.giveStarter)(s, island, now);", ""),
     red: ["GIFT-1"]},
+  "gift-old": {why: "最初のレシピを、K-66 ではなく、いまの版の表の starter の印（ほったらかしパン）から引く",
+    patches: B("game/v4/cook", "const STARTER = k_gen_1.K[\"K-66\"].recipe;",
+      "const STARTER = rules_gen_1.GAME_RECIPES.find((r) => r.starter).slug;"),
+    red: ["GIFT-1", "EV-1"]},
   "qt-act": {why: "段の呼び出しも game4-act の枠で数える",
     patches: B("game/v4/http4",
       "(parsed === null || parsed === void 0 ? void 0 : parsed.def.inPlay) ? \"game4-play\" : \"game4-act\"", "\"game4-act\""),

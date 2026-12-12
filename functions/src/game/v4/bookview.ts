@@ -1,0 +1,350 @@
+/**
+ * 島のくらし Ver.4 の**図鑑の並びと着せ替え**（`docs/island-game-v4.md` 17章 V-E03-1・V-E03-4・
+ * V-E03-5・V-A02-1〜V-A02-3・V-E06-1、22章 V-H03-1〜V-H03-5。段10。#1771）。
+ *
+ * - 図鑑の5つの部（料理・外食・名所・旅の記録・ペット）を、全部の対象（分母）と、載った対象で並べる。
+ *   載った対象は、載った時刻の新しい順に先頭（いまの G-141）。まだのものは、そのあとに、もとの並び
+ *   （料理はレシピの値段の順・名所は見た日の順・ほかは一覧の順）で影絵にする（V-E03-4）。**影絵は鍵も
+ *   返さない**（鍵・名前・出典・絵・星は、載ったものだけ。名所の正体は撮れるまで明かさない。V-C06-2）
+ * - 項目ごとに、元になった配信（日付と動画の id）を持つ（V-E03-5）。外食は美食家の在庫（`quiz.gen.ts`）、
+ *   名所は予定地の `seen`、旅の記録は `content4.ts` の `src`。**料理は、名前と同じく画面が料理の
+ *   記録（`site/content/recipes.ts` の `streams`）から引く**（サーバーは料理の slug だけを持つ。
+ *   `GAME_RECIPES` の決まり）。ペットは、投げ銭のアラートの季節の動物で、配信の入口を持たない
+ * - 動画素材と写真素材・外食と名所の絵は、`mediaRef4` の1本で引く（写真の道・配信の id・日付の共通の参照。
+ *   美食家と名所写真家が画面に返す絵と同じ表を読む）。書類には鍵だけを持ち、写真の道を写さない（V-H03-2）
+ * - 着せ替えは品1枠とペット1枠（V-A02-1）。品は、図鑑に自分で載せた対象のうち、手に持つ絵を持つもの
+ *   （`holdArt4`）。図鑑の記録から描くので、品を売っても食べても外れない（V-A02-2・V-A02-3）
+ * - 返すのは、品の鍵・名前・星・時刻・絵・出典だけ。あやと島カードの持ち主・視聴者さんの名前・
+ *   チャンネル・uid は返さない（V-H03-5）
+ *
+ * 画面とサーバーを知らない純粋な関数だけを置く。
+ */
+
+import {PETS} from "../rules.gen";
+import {bookKind4, type BookPart4} from "./book";
+import {foodName4, rareInfo4} from "./catalog";
+import {RECIPES4, recipe4, recipePrice4} from "./cook";
+import {
+  CITIES4,
+  CITY_FOODS4,
+  NEW_RARES4,
+  PET_TRICKS4,
+  RARE_SRC4,
+  type StreamSrc4,
+} from "./content4";
+import {landmarkOf, landmarkView, landmarks4} from "./photo";
+import {QUIZ_DISHES4} from "./quiz.gen";
+import {type Life4} from "./shape";
+
+/* ======================================================= 絵の参照（22章） */
+
+/**
+ * 素材の絵の参照（V-H03-1・V-H03-2）。`photo` は写真の道（あやと島カードの写真か、無ければ独自の絵）、
+ * `card` はあやと島カードの写真か、`mark` はカード風の枠に付ける印（動画素材はビデオ・写真素材はカメラ）
+ */
+export type MediaRef4 = {
+  photo: string;
+  card: boolean;
+  v: string;
+  date: string;
+  mark: "video" | "camera";
+};
+
+/**
+ * **素材の絵の参照（1本だけ）。** 動画素材 `v:` と外食 `o:` は美食家の在庫の料理、写真素材 `f:` と
+ * 名所 `l:` は名所写真家の名所から引く。ほかの鍵は null。
+ * @param {string} key 持ち物か図鑑の鍵
+ * @return {MediaRef4 | null} 参照
+ */
+export function mediaRef4(key: string): MediaRef4 | null {
+  const [head, id] = key.split(":");
+  if (!id) return null;
+  if (head === "v" || head === "o") {
+    const d = QUIZ_DISHES4.find((x) => x.id === id);
+    return d ? {photo: d.photo, card: d.card, v: d.v, date: d.date,
+      mark: "video"} : null;
+  }
+  if (head === "f" || head === "l") {
+    const m = landmarkOf(id);
+    if (!m) return null;
+    const lv = landmarkView(m);
+    return {photo: lv.photo, card: lv.card, v: lv.videoId, date: lv.date,
+      mark: "camera"};
+  }
+  return null;
+}
+
+/* ======================================================= 手に持つ絵 */
+
+/** 手に持つ絵（品の枠に付けたときに描くもの。描き方は8段目） */
+export type Hold4 =
+  | {kind: "dish"; recipe: string}
+  | ({kind: "media"} & MediaRef4)
+  | {kind: "rare"; art: string};
+
+/**
+ * その対象が手に持つ絵を持つか（V-A02-2）。料理はレシピ（絵は料理の記録の絵）、外食と名所は素材の絵、
+ * 珍品は絵の鍵（まだ描いていない新しい珍品は持たない）。品の枠に付けられない種類は null。
+ * @param {string} key 図鑑の鍵
+ * @return {Hold4 | null} 絵
+ */
+export function holdArt4(key: string): Hold4 | null {
+  const k = bookKind4(key);
+  if (!k?.wear) return null;
+  const id = key.slice(k.head.length + 1);
+  if (k.head === "d") return recipe4(id) ? {kind: "dish", recipe: id} : null;
+  if (k.head === "r") {
+    const art = rareInfo4(id).art;
+    return art ? {kind: "rare", art} : null;
+  }
+  const m = mediaRef4(key);
+  return m ? {kind: "media", ...m} : null;
+}
+
+/**
+ * 品の枠に付けられるか（図鑑に自分で載せた・手に持つ絵を持つ。V-A02-2）。
+ * @param {Life4} s 書類
+ * @param {string} key 図鑑の鍵
+ * @return {boolean} 付けられるか
+ */
+export function canWear4(s: Life4, key: string): boolean {
+  return s.dex?.[key] !== undefined && holdArt4(key) !== null;
+}
+
+/* ======================================================= 図鑑の並び */
+
+/**
+ * 図鑑の項目1つ。まだのもの（影絵）は `key: null` と `at: null` だけ（料理は失敗の記録も、旅の記録と
+ * ペットは子の項目も）。影絵からは対象を辿れない（名所の正体は撮れるまで明かさない。V-C06-2）
+ */
+export type BookItem4 = {
+  key: string | null;
+  /** 載った時刻（まだなら null） */
+  at: number | null;
+  name?: string;
+  /** 最高品質（料理・外食・名所） */
+  best?: number;
+  /** 作ろうとして失敗したことがある（料理） */
+  failed?: true;
+  /** 元になった配信（料理は画面が料理の記録から引く） */
+  src?: StreamSrc4 & {t?: number};
+  /** 素材の絵（外食・名所） */
+  art?: MediaRef4;
+  /** 品の枠に付けられる */
+  wear?: true;
+  /** ペットの枠で連れて歩ける（迎えた子） */
+  walk?: true;
+  /** 旅の記録は都市ごとの地域の素材と珍品、ペットは覚えた芸 */
+  items?: BookItem4[];
+};
+
+/** 図鑑の部1つ */
+export type BookSection4 = {
+  id: BookPart4;
+  /** 載った数と分母（部の中の鍵の数。旅の記録は都市・地域の素材・珍品の鍵を重ねずに数える） */
+  got: number;
+  of: number;
+  items: BookItem4[];
+};
+
+/** 対象の一覧の1行（鍵と、載ったときに付ける中身） */
+type Entry = {key: string; fill: () => Omit<BookItem4, "key" | "at">};
+
+/**
+ * 1つの項目にする（まだのものも中身を付けて数え・並べ、画面に返す前に `veil` が影絵にする）。
+ * @param {Life4} s 書類
+ * @param {Entry} e 一覧の1行
+ * @return {BookItem4} 項目
+ */
+function itemOf(s: Life4, e: Entry): BookItem4 {
+  const at = s.dex?.[e.key];
+  const got = at !== undefined;
+  const b = got && bookKind4(e.key)?.best ? Number(s.best?.[e.key]) || 0 : 0;
+  return {key: e.key, at: got ? Number(at) || 0 : null, ...e.fill(),
+    ...(b > 0 ? {best: b} : {}),
+    ...(canWear4(s, e.key) ? {wear: true as const} : {})};
+}
+
+/**
+ * **影絵にする。** まだのものから、鍵・名前・出典・絵を外す（料理の失敗の印と、子の項目だけ残す）。
+ * 画面に返す図鑑は、必ずここを通す（V-E03-4・V-C06-2）。
+ * @param {BookItem4[]} items 並べた項目
+ * @return {BookItem4[]} 画面に返す項目
+ */
+function veil(items: BookItem4[]): BookItem4[] {
+  return items.map((x) => {
+    const kids = x.items ? {items: veil(x.items)} : {};
+    if (x.at !== null) return {...x, ...kids};
+    return {key: null, at: null, ...(x.failed ? {failed: true as const} : {}),
+      ...kids};
+  });
+}
+
+/**
+ * 載ったものを載った時刻の新しい順に先頭、まだのものはもとの並びで後ろ（G-141）。
+ * @param {BookItem4[]} items もとの並びの項目
+ * @return {BookItem4[]} 並べたもの
+ */
+function g141(items: BookItem4[]): BookItem4[] {
+  const got = items.map((x, i) => ({x, i})).filter((v) => v.x.at !== null)
+    .sort((a, b) => Number(b.x.at) - Number(a.x.at) || a.i - b.i)
+    .map((v) => v.x);
+  return [...got, ...items.filter((x) => x.at === null)];
+}
+
+/**
+ * 料理の部（作った料理・最高品質・失敗の記録）。並びはレシピの値段の順。
+ * @param {Life4} s 書類
+ * @return {BookItem4[]} 項目（並べる前）
+ */
+function cookItems(s: Life4): BookItem4[] {
+  const order = RECIPES4.map((r, i) => ({r, i}))
+    .sort((a, b) => recipePrice4(a.r) - recipePrice4(b.r) || a.i - b.i);
+  return order.map(({r}) => {
+    const it = itemOf(s, {key: `d:${r.id}`, fill: () => ({})});
+    if (s.fails?.[r.id] !== undefined) it.failed = true;
+    return it;
+  });
+}
+
+/**
+ * 外食の部（美食家の在庫の店と料理）。
+ * @param {Life4} s 書類
+ * @return {BookItem4[]} 項目
+ */
+function dineItems(s: Life4): BookItem4[] {
+  return QUIZ_DISHES4.map((d) => itemOf(s, {key: `o:${d.id}`, fill: () => {
+    const art = mediaRef4(`o:${d.id}`);
+    return {name: d.name, src: {date: d.date, v: d.v},
+      ...(art ? {art} : {})};
+  }}));
+}
+
+/**
+ * 名所の部（撮れる名所）。並びは見た日の順。
+ * @param {Life4} s 書類
+ * @return {BookItem4[]} 項目
+ */
+function sightItems(s: Life4): BookItem4[] {
+  const order = landmarks4().map((m, i) => ({m, i}))
+    .sort((a, b) => a.m.plot.seen.date.localeCompare(b.m.plot.seen.date) ||
+      a.i - b.i);
+  return order.map(({m}) => itemOf(s, {key: `l:${m.plot.id}`, fill: () => {
+    const art = mediaRef4(`l:${m.plot.id}`);
+    return {name: m.plot.name,
+      src: {date: m.plot.seen.date, v: m.plot.seen.videoId,
+        ...(m.plot.seen.t ? {t: Number(m.plot.seen.t)} : {})},
+      ...(art ? {art} : {})};
+  }}));
+}
+
+/**
+ * 珍品の出典（新しい珍品は `NEW_RARES4`、いまの珍品は `RARE_SRC4`）。
+ * @param {string} id 珍品
+ * @return {StreamSrc4 | null} 出典
+ */
+function rareSrc(id: string): StreamSrc4 | null {
+  return NEW_RARES4.find((r) => r.id === id)?.src ?? RARE_SRC4[id] ?? null;
+}
+
+/**
+ * 旅の記録の部（都市ごとに、行ったこと・見つけた地域の素材・珍品）。地域の素材 `m:` は都市を持たないので、
+ * 出る都市の全部に並べる（表1-5 の下の注）。都市をまたぐ地域の素材の出典は、その行の都市の配信。
+ * @param {Life4} s 書類
+ * @return {BookItem4[]} 都市の項目（中に素材と珍品）
+ */
+function tripItems(s: Life4): BookItem4[] {
+  return CITIES4.map((c) => {
+    const foods = c.regional.map((f) => {
+      const own = CITY_FOODS4.find((x) => x.id === f)?.src ?? c.src;
+      return itemOf(s, {key: `m:${f}`,
+        fill: () => ({name: foodName4(f), src: own})});
+    });
+    const rares = c.rares.map((r) => itemOf(s, {key: `r:${r}`,
+      fill: () => ({name: rareInfo4(r).name, src: rareSrc(r) ?? c.src})}));
+    const city = itemOf(s, {key: `t:${c.id}`,
+      fill: () => ({name: c.name, src: c.src})});
+    return {...city, items: [...foods, ...rares]};
+  });
+}
+
+/**
+ * ペットの部（迎えた動物と、覚えた芸）。芸は、ペットの段が書く図鑑の `k:<ペット>.<芸>` を、芸の並び
+ * （`PET_TRICKS4`。覚える順）で子に並べる。まだ迎えていない子の芸も影絵で並べ、分母に入れる。
+ * @param {Life4} s 書類
+ * @return {BookItem4[]} 項目
+ */
+function petItems(s: Life4): BookItem4[] {
+  return PETS.map((p) => {
+    const items = PET_TRICKS4.map((t) => itemOf(s, {key: `k:${p.id}.${t.id}`,
+      fill: () => ({name: t.name})}));
+    const it = itemOf(s, {key: `p:${p.id}`, fill: () => ({name: p.name})});
+    if (it.at !== null && (s.pets ?? []).includes(p.id)) it.walk = true;
+    return {...it, items};
+  });
+}
+
+/**
+ * 部の中の鍵（重ねずに）と、そのうち載った数。
+ * @param {BookItem4[]} items 項目
+ * @return {{got: number, of: number}} 数
+ */
+function countOf(items: BookItem4[]): {got: number; of: number} {
+  const all = new Map<string, boolean>();
+  const walk = (xs: BookItem4[]) => {
+    for (const x of xs) {
+      const k = String(x.key);
+      all.set(k, (all.get(k) ?? false) || x.at !== null);
+      if (x.items) walk(x.items);
+    }
+  };
+  walk(items);
+  return {got: [...all.values()].filter(Boolean).length, of: all.size};
+}
+
+/** 画面に返す着せ替え（V-A02-1） */
+export type WearView4 = {
+  item: string | null;
+  pet: string | null;
+  x: number;
+  y: number;
+  s: number;
+  /** 付けた品の手に持つ絵（外れた・描けない品なら null） */
+  hold: Hold4 | null;
+};
+
+/** 画面に返す図鑑の欄 */
+export type BookView4 = {
+  parts: BookSection4[];
+  /** 全部の部の、載った数と分母（V-E06-1） */
+  total: {got: number; of: number};
+  wear: WearView4;
+};
+
+/** 部の並び（V-E03-1 の順） */
+export const BOOK_PARTS4: readonly BookPart4[] =
+  ["cook", "dine", "sight", "trip", "pet"];
+
+/**
+ * **画面に返す図鑑の欄。**
+ * @param {Life4} s 書類
+ * @return {BookView4} 形
+ */
+export function bookView4(s: Life4): BookView4 {
+  const raw: Record<BookPart4, BookItem4[]> = {
+    cook: cookItems(s),
+    dine: dineItems(s),
+    sight: sightItems(s),
+    trip: tripItems(s),
+    pet: petItems(s),
+  };
+  const parts = BOOK_PARTS4.map((id) => ({id, ...countOf(raw[id]),
+    items: veil(g141(raw[id]))}));
+  const total = parts.reduce((a, p) => ({got: a.got + p.got, of: a.of + p.of}),
+    {got: 0, of: 0});
+  const w = s.wear ?? {item: null, x: 0, y: 0, s: 0, pet: null};
+  const item = typeof w.item === "string" && canWear4(s, w.item) ?
+    w.item : null;
+  return {parts, total, wear: {item, pet: w.pet ?? null, x: w.x, y: w.y,
+    s: w.s, hold: item ? holdArt4(item) : null}};
+}

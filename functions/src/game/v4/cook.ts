@@ -14,8 +14,12 @@
  *   クッキングのレベル（`recipeLevel`。いまの G-113 の形）をそのまま使い、K-33 の段の数で頭を打つ。
  *   レシピに「難しさ」の段は置かない（V-C03-6）
  * - 材料は食材だけ（V-C03-1「食材をコンロに入れ」）。いまの表の「添える料理」（アヒージョのパン）は読まない
- * - 最初のレシピ（V-B04-3）は、いまの表で `starter` の1品（ほったらかしパン。小麦だけ）。K-66 の
- *   `recipe` は試算の仮の id（`R01`）で、実装はこの1品として読む
+ * - 最初のレシピ（V-B04-3）は、K-66 の `recipe` が名指す料理（いまはレーズンとくるみのパン。小麦2・はちみつ1。
+ *   拾う食材だけ）。いまの版の表の `starter` の印（ほったらかしパン）は読まない（物語の仕様 VS-16。いまの版の
+ *   表は切り替えまで触らない）
+ * - **物語で開くレシピ**（V-C03-7。`content4.ts` の `STORY_RECIPES4`。Ver.4 では暗殺者のパスタと
+ *   ほったらかしパン）は、レシピ屋に並べず、コインで買えない。物語の手順から `openStoryRecipe` で開く
+ *   （VS-15・VS-19）
  * - レシピ屋に並ぶ幅は、クッキングの習熟度で決まる（開く習熟度 ≦ レベル。いまの G-113 の形）。値段は K-33
  *
  * ## 島のコンロの1品（V-C03-1〜V-C03-6・V-C03-8・V-C03-11・V-X08）
@@ -52,7 +56,12 @@
 import {GAME_RECIPES, recipeLevel} from "../rules.gen";
 import {addItem4} from "./bag";
 import {food4, level4} from "./catalog";
-import {DISH_SWAPS4, NEW_DISHES4, PET_FOOD4} from "./content4";
+import {
+  DISH_SWAPS4,
+  NEW_DISHES4,
+  PET_FOOD4,
+  STORY_RECIPES4,
+} from "./content4";
 import {rng} from "./daily";
 import {GATHER_FOODS} from "./gather";
 import {K} from "./k.gen";
@@ -84,8 +93,13 @@ export type Recipe4 = {
   tier: number;
   /** 食材 → 個数（1皿ぶん） */
   uses: Readonly<Record<string, number>>;
-  /** 最初のレシピ（はじめの配りもの。V-B04-3） */
+  /** 最初のレシピ（はじめの配りもの。K-66 の `recipe`。V-B04-3） */
   starter: boolean;
+  /**
+   * 物語で開くレシピか（V-C03-7。`content4.ts` の `STORY_RECIPES4`）。印のあるレシピはレシピ屋に並ばず、
+   * コインで買えない
+   */
+  story: boolean;
   /**
    * ペットのご飯にできるか（V-C08-7。`content4.ts` の `PET_FOOD4`。印の無い料理は
    * できない。段9）
@@ -95,6 +109,9 @@ export type Recipe4 = {
 
 /** 段の数（K-33 の値段の段。K-68 の合図の数の段と同じ長さ） */
 const TIERS = K["K-33"].byTier.length;
+
+/** 最初のレシピの料理（K-66 の `recipe`。V-B04-3） */
+const STARTER: string = K["K-66"].recipe;
 
 /**
  * いまの料理の表から、食材だけを Ver.4 の食材 id で読む。
@@ -138,13 +155,15 @@ export const RECIPES4: readonly Recipe4[] = GAME_RECIPES.map((r) => ({
   id: r.slug,
   tier: Math.min(TIERS, Math.max(1, recipeLevel(r.slug))),
   uses: swapCityFoods(r.slug, foodsOf(r.uses)),
-  starter: !!r.starter,
+  starter: r.slug === STARTER,
+  story: !!STORY_RECIPES4[r.slug],
   pet: PET_FOOD4[r.slug]?.ok === true,
 })).concat(NEW_DISHES4.map((d) => ({
   id: d.id,
   tier: Math.min(TIERS, Math.max(1, d.tier)),
   uses: {...d.uses},
-  starter: false,
+  starter: d.id === STARTER,
+  story: !!STORY_RECIPES4[d.id],
   pet: PET_FOOD4[d.id]?.ok === true,
 })));
 
@@ -160,11 +179,11 @@ export function recipe4(id: string): Recipe4 | null {
 }
 
 /**
- * 最初のレシピ（はじめの配りもの。K-66・V-B04-3）。
- * @return {Recipe4 | null} レシピ
+ * 最初のレシピ（はじめの配りもの。K-66 の `recipe` が名指す料理。V-B04-3）。
+ * @return {Recipe4 | null} レシピ（表に無ければ null）
  */
 export function starterRecipe(): Recipe4 | null {
-  return RECIPES4.find((r) => r.starter) ?? null;
+  return recipe4(STARTER);
 }
 
 /**
@@ -533,15 +552,37 @@ export function recipePrice4(r: Recipe4): number {
 }
 
 /**
- * レシピ屋にいま並ぶレシピ（持っていない・開く習熟度がクッキングの習熟度以下。V-C03-7）。
+ * レシピ屋にいま並ぶレシピ（持っていない・物語で開くレシピでない・開く習熟度がクッキングの習熟度以下。
+ * V-C03-7）。
  * @param {Life4} s 書類
  * @return {Recipe4[]} 並び（開く習熟度の低い順、同じ段は表の順）
  */
 export function shelf(s: Life4): Recipe4[] {
   const lv = cookLevel(s);
   const own = new Set(s.recipes ?? []);
-  return RECIPES4.filter((r) => !own.has(r.id) && r.tier <= lv)
+  return RECIPES4.filter((r) => !own.has(r.id) && !r.story && r.tier <= lv)
     .sort((a, b) => a.tier - b.tier);
+}
+
+/**
+ * **物語で開くレシピを1つ開く**（V-C03-7・物語の仕様 VS-15・VS-19・VS-20。物語の手順
+ * `reward:recipe:<料理>` から呼ぶ）。書類のレシピの欄（`recipes`）に足すだけで、コイン・袋・島民経験値・
+ * 趣味の経験値・行動の数えには触らない（物語の報酬はレシピだけ）。画面とサーバーを知らない純粋な関数で、
+ * 書類は呼ぶ側が写したものを渡す。
+ * - もう持っている（2回目・いまの版から持ち越した）ときは何も変えない
+ * - 物語で開くレシピの印（`STORY_RECIPES4`）の無い料理・表に無い料理は開かない（レシピ屋で買うものを
+ *   物語の口から開かせない）
+ * @param {Life4} s 書類（新しく開いたときだけ `recipes` を書き換える）
+ * @param {string} id 料理（`STORY_RECIPES4` の鍵）
+ * @return {boolean} 新しく開いたら true（持っていた・物語で開くレシピでなければ false）
+ */
+export function openStoryRecipe(s: Life4, id: string): boolean {
+  const r = recipe4(id);
+  if (!r || !r.story) return false;
+  const own = Array.isArray(s.recipes) ? s.recipes : [];
+  if (own.includes(r.id)) return false;
+  s.recipes = [...own, r.id];
+  return true;
 }
 
 /* ======================================================= はじめの配りもの */
@@ -549,7 +590,8 @@ export function shelf(s: Life4): Recipe4[] {
 /**
  * **はじめの配りもののうち、最初のレシピと材料**（V-B04-3・K-66）。コインは段2が渡す。
  * 材料は K-66 の `pick`・`shake` の数を、最初のレシピの拾う食材・揺する掘る食材に、1皿の割合で順に配る
- * （いまの最初のレシピは小麦だけなので、小麦が K-66 の `pick` 個）。
+ * （いまの最初のレシピはレーズンとくるみのパン〈小麦2・はちみつ1〉なので、K-66 の `pick` 9 は小麦6・
+ * はちみつ3 で、3皿ぶん）。
  * @param {Life4} s 書類（書き換える）
  * @param {string} island 章の島（持ち物の置き場。U-06）
  * @param {number} now いま
