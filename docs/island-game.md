@@ -2,6 +2,8 @@
 
 種別: 仕様
 
+**次の版は [`island-game-v4.md`](./island-game-v4.md)**（Ver.4。[決定の記録 0079](./adr/0079-game-v4-structure.md)）。切り替えの PR までは、この文書が本番の決まりである。
+
 **これは仕様である。拘束力がある。** 遊び（ゲーム）の画面・口・数を触る前に読む。
 変えるときは、先に決定の記録（[`adr/`](./adr/README.md)）を1枚書き、同じ PR でここを直す。
 経緯は [`adr/0055`](./adr/0055-island-game-v1.md)・[`adr/0056`](./adr/0056-game-skip-jewels-ads.md)・[`adr/0058`](./adr/0058-game-review-guards.md)・[`adr/0051`](./adr/0051-island-game-owner-answers.md)（あやとの答え）・[`adr/0054`](./adr/0054-game-quests-market-real-island.md)（建設クエスト・市場・いまの島）・[`adr/0059`](./adr/0059-game-walk-fullscreen-watch-buildbook.md)（歩くときの全画面・HUD の絵・建物図鑑）・[`adr/0064`](./adr/0064-game-walkers-live.md)（近景のほかの人）・[`adr/0066`](./adr/0066-game-farm-on-island-map.md)（畑の島の上の置き場）・[`adr/0068`](./adr/0068-game-hobby-levels-and-scale.md)（第2版: 趣味ごとの習熟度・共同クエスト・島クエスト・売店・ペットの散歩・移動の省略をやめる・建物2倍の縮尺と街並み） が、調べたことと出どころは [`island-game-research.md`](./island-game-research.md)（記録）が持つ。
