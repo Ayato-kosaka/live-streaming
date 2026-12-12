@@ -1471,6 +1471,21 @@ curl -sS -X POST "https://<島のホスト>/island-api/game/jewels" \
 **12章の口の一覧（`api_trust_selftest.mjs --routes`）には入らない。** あちらは `functions/src/*.ts` の照合式を数えるので、
 `functions/src/game/` の下の口は数の外。口を足したら、上の表と見張りを同じ回に直す。
 
+## 16. 画面で起きた出来事（`/clientlog`。決定の記録 0086）
+
+| メソッド | パス | 誰が | 何を |
+| --- | --- | --- | --- |
+| `POST` | `/clientlog` | 誰でも（ログインしていれば ID トークンを付ける） | 画面で起きた出来事を1件、Cloud Logging に `clientlog` の印で1行書く。返事は中身の無い 204。**Firestore には書かない** |
+
+- 体: `{kind, path, part?, msg?, stack?, build, device, lite?, at}`。`kind` は `render`・`error`・`rejection`・`gl-lost`・`lite` のどれか。`path` は問い合わせの字と `#` から先を落とした道。`msg` は先頭200字、`stack` は先頭8行
+- uid は ID トークンから読む（体の uid は信じない）。ログインしていなければ端末ID（`cid`）で数える
+- 上限: 体は2KB まで。端末ID または uid ごとに1日50件（`islandRate`）。超えたものと、形の違うものは黙って捨てて 204 を返す（画面は何もしない）
+- **名前・メール・入力した字・URL の問い合わせ・IP は、送らない・書かない**
+- 画面の側は、同じ出来事（`kind` と `msg` が同じもの）を1ページ1回、1ページで5件まで送る。拾うのは島の道（`/island`・`/game` まわり・`/me/game-v4`）から始める
+- 読むのは `python/admin/clientlog_read.py`（`run_admin_script.yml`）。公開のログに出すのは日付・種類・道・版ごとの件数だけ。字・履歴・uid は `_seal.py` で暗号化して受け取る
+
+---
+
 ## 確かめかた
 
 ### 配ったあと、本番で見るところ（2026-10-13 の3件）
