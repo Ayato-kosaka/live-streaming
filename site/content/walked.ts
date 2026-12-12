@@ -1,5 +1,6 @@
 import { AHEAD_COUNTRIES, COUNTRIES } from "./countries";
-import { chapterNow, tripDate, type Chapter } from "./chapters";
+import { guideDay } from "@/lib/guideDay";
+import { chapterNow, type Chapter } from "./chapters";
 import { chapterCountrySlugs } from "./stayChapters";
 
 /**
@@ -28,10 +29,15 @@ import { chapterCountrySlugs } from "./stayChapters";
  * 国の表には国だけが居る（`docs/spec/model.md` M-17）。前は国境まで歩いた区間（`iran-border`）が
  * 国の行として居て、ここで「国境は数えない」と外していた（#1355 で国の表から出した）。
  *
- * ## 日付は旅の土地の暦で切る
+ * ## 日付は日本時間で切る
  *
- * `tripDate`（中央ヨーロッパ夏時間）。日本時間で切ると、日本の夜のあいだじゅう
- * 翌日の国を数える（`components/nordic/where.ts`）。
+ * 島の［いまここ］（`lib/stayHere.ts`）と同じ1か所（`lib/guideDay.ts` の `guideDay`）で切る
+ * （`docs/island-standards.md` §28.2）。毎晩の焼き直し（`python/stays.py`）も日本時間で、
+ * 「まだ着いていない国は滞在ではない」をそこで切っている。
+ *
+ * 前は旅の暦（`content/chapters.ts` の `tripDate`。UTC+2）で切っていた。国を移る日の日本時間 00:00〜07:00 は、
+ * 表紙が「いま クロアチア」と言っているのに、ここは前の国までしか数えなかった（`docs/island-misses.md` #376）。
+ * 旅程の1日（`/nordic` の「◯日目」）は現地の暦のままでよい——あちらは旅程表の番号で、国の数ではない。
  *
  * ## 旅程は「予定」であることを承知で使う
  *
@@ -41,7 +47,7 @@ import { chapterCountrySlugs } from "./stayChapters";
  * 歩き終わった国が `COUNTRIES` に書き込まれたら、そちらが勝つ（下の `known`）。
  */
 export function countriesWalked(now: Date = new Date()): number {
-  const day = tripDate(now);
+  const day = guideDay(now);
   /* 歩いている最中の国は `walkingCountries()` が1本で持つ。**ここで絞り直さない**
      ——`/map` の年表も島の札も同じものを読むので、式が増えると数が割れる */
   return WALKED_DONE + walkingCountries().filter((c) => c.entered <= day).length;
@@ -117,7 +123,7 @@ export function chapterCountries(c: Chapter, now: Date = new Date()): ChapterCou
     return k ? [{ slug: k.slug, name: k.name, stays: k.stays, href: `/travel/${k.slug}` }] : [];
   });
   const known = new Set(done.map((k) => k.slug));
-  const day = tripDate(now);
+  const day = guideDay(now);
   /* 章は**その国に入った日に動いていた章**で引く（`app/travel/page.tsx` の年表と
      同じ決めかた）。日付だけで決まるので、焼き込んでも答えは動かない。 */
   const walking = walkingCountries()
