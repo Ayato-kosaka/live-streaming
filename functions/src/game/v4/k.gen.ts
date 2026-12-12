@@ -1,6 +1,6 @@
 /* eslint-disable */
 /**
- * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-01〜K-67）
+ * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-01〜K-78 の 78 件）
  *
  * `functions/tools/v4k.mjs --write` が、正本の値（`value`）だけを写したもの。
  * ずれたら `functions/selftest/game_v4_migrate_selftest.mjs` が落ちる。
