@@ -10,7 +10,7 @@
  * - **アプリの名前・紹介・アイコンは `content/apps.ts` から引く**（V-D04-1。ここに字を書き写さない）。
  *   アプリの紹介のページ（`/apps/<slug>`）への入口を置く（V-D04-6。インストールは求めない）
  * - 効いているバフは、残りの回数（旅のバフは付いた旅枠）を出す。効く趣味が開いていなければ、買う・使うを押せない
- * - 撮影の機会のバフ（`nanikore`）の効き目を読む名所写真家（段7）が入るまでは、「段7で効きます」と出す
+ * - 撮影の機会のバフ（`nanikore`）の効き目を読む名所写真家（段7）が入るまでは、「名所写真家の撮影ができたら効きます」と出す
  *   （口が名所写真家の欄 `photo` を返すようになったら、出さない）
  *
  * 遊ぶ島の画面ではない。運営とテスターが、決まりどおりに買えて効くかを本物の口で見るための台。
@@ -112,7 +112,7 @@ export default function ShopBench({ v, busy, onSend }: Props) {
               <p className="sh4-eff">{effect(b)}</p>
               {a?.tagline ? <p className="lv4-sub sh4-tagline">{a.tagline}</p> : null}
               {on ? <p className="sh4-state" role="status">{on}</p> : null}
-              {b.on === "shot" && !photoLive ? <p className="lv4-sub sh4-later">段7で効きます</p> : null}
+              {b.on === "shot" && !photoLive ? <p className="lv4-sub sh4-later">名所写真家の撮影ができたら効きます</p> : null}
               {!b.open ? <p className="lv4-sub">{HOBBY[b.hobby] ?? b.hobby}が開くと買えます</p> : null}
               <div className="sh4-row">
                 <span className="sh4-have">持っている {b.have}</span>
