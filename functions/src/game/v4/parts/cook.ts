@@ -422,6 +422,8 @@ export type CookView4 = {
   foods: {key: string; food: string; n: number; value: number}[];
   /** 売店のその日の買い取り（K-57） */
   stall: {coins: number; cap: number};
+  /** 失敗の記録（料理 → 初めて失敗した時刻。V-C03-4） */
+  fails: {dish: string; at: number}[];
   play: CookPlay4 | null;
 };
 
@@ -473,6 +475,9 @@ export function cookView(s: Life4, c: Ctx4): CookView4 {
     dishes,
     foods,
     stall: {coins: soldToday(s, c.now), cap: K["K-57"].buybackCapPerDay},
+    fails: Object.entries(s.fails ?? {})
+      .filter(([d, at]) => recipe4(d) && typeof at === "number")
+      .map(([dish, at]) => ({dish, at: at as number})),
     play: x ? publicCook(x.p, x.plan) : null,
   };
 }
