@@ -43,7 +43,7 @@
 
 1. **数の門を先に置く。** 台本 `python/data/guide/<国>/<街>/book.py` に、鍵だけの骨（todo 8・見たいもの 22・料理 23・土産 9・店 9）を先に並べ、`guide_book_check` で数が出ることを見てから中身を埋める
 2. **写真は最初の一手で Actions に流す**（`actions.md` の写真）。作業箱から Wikimedia に取りに行かない。**429・403 が返ったら、出口も名乗りも替えずに止まって待つ**（#337 #338）。待つあいだに事実を集める
-3. **国の表**: 新しい国・街なら、先に `python/data/guide/cities.json` に国（`flag` `tz` `money`）と、街・日帰りの `bbox` を足す（座標の枠がここから決まる）
+3. **国の表と通貨**: 新しい国・街なら、先に `python/data/guide/cities.json` に国（`flag` `tz` `money`）と、街・日帰りの `bbox` を足す。道具に渡すのは `<国>/<街>` だけで、座標の枠と国旗はこの表から、通貨は材料の `rate`（`unit` `eur_local` `eur_jpy` `date`。欠けると `guide_book_check` が赤・`guidebook_bake` が止まる）から決まる（#1292）
 4. **事実**: 出どころは Wikipedia（日本語・英語）・Wikivoyage・観光局・外務省 海外安全ホームページ・店の献立（PDF も）・2024年以降のニュース。
    1本ずつの WebFetch を作業箱で重ねない——`actions.md` の調べで1回にまとめる（無ければ、1つの出どころから複数の項目を取る）
 5. **台本から書く**: `python3 python/guide_book_build.py build <国>/<街>`。座標は `… geo <国>/<街> 鍵=問い …`（枠の外は捨てる）。「地図で見る」の `maps(…)` の字は **Google の地図の札の名前**に寄せ、**通り・広場の行は EC2 の Chrome で開いて札が出るのを見る**（#353）、借りた写真の欄は `… photo <国>/<街> 鍵=File:… …`。**JSON を手で直さない**

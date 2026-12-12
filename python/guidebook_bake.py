@@ -85,6 +85,10 @@ SAID_BY = {"あやと"}
 SAID_LOOSE = re.compile(r"[\s、。，．,.・！!？?]")
 
 
+#: 材料の rate に要る欄。街ごとの通貨はここから決まり、焼く側は決め打ちしない（#1292）
+RATE_FIELDS = ("unit", "eur_local", "eur_jpy", "date")
+
+
 class Stop(Exception):
     """材料が無い（終了 2）。"""
 
@@ -416,10 +420,13 @@ class Book:
 
     def rate(self) -> dict:
         """面に出す円の直しかた。通貨の名前・1ユーロあたりの現地の額・参照レートの日は材料の rate が持つ
-        （スコピエのデナル・eur_mkd・2026-11-13 を決め打ちしていた。#1292）"""
+        （スコピエのデナル・eur_mkd・2026-11-13 を決め打ちしていた。#1292）。欠けていれば、ほかの街の値で埋めずに止める"""
         r = self.g["rate"]
-        per_eur = r.get("eur_local", r.get("eur_mkd"))
-        return {"unit": r.get("unit", "デナル"), "yen": round(r["eur_jpy"] / per_eur, 2), "date": r.get("date", "2026-11-13")}
+        miss = [f for f in RATE_FIELDS if f not in r]
+        if miss:
+            raise Stop(f"{self.key} の材料の rate に {'・'.join(miss)} が無い（通貨の名前・1ユーロあたりの現地の額・"
+                       "1ユーロの円・参照レートの日を材料に書く。#1292）")
+        return {"unit": r["unit"], "yen": round(r["eur_jpy"] / r["eur_local"], 2), "date": r["date"]}
 
     def see(self) -> tuple[list[dict], list[dict]]:
         sq = self.center()

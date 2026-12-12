@@ -149,7 +149,36 @@ def cases(real: dict) -> list[tuple[str, object, set[str], set[str]]]:
         ("やりたいことに札の絵の当てが無い", lambda d: next(t for t in d["todo"] if not t["went"]).pop("photo"), {"写真の候補が無い"}, set()),
         ("描いた絵の当て（drawn: do）は通る", lambda d: next(t for t in d["todo"] if not t["went"]).__setitem__("photo", {"drawn": "do"}), set(), set()),
         ("描いた絵の当ての種類が違う", lambda d: next(t for t in d["todo"] if not t["went"]).__setitem__("photo", {"drawn": "see"}), {"写真の候補が無い"}, set()),
+        # 通貨は街ごとに材料の rate が持つ（焼く側の決め打ちを外した。#1292）
+        ("通貨の名前が無い", lambda d: d["rate"].pop("unit"), {"rate: unit が無い"}, set()),
+        ("レートの日が日付でない", lambda d: d["rate"].__setitem__("date", "11月13日"), {"YYYY-MM-DD"}, set()),
     ]
+
+
+#: 街を変えると、座標の枠・国旗・通貨が変わるかの対照に使う、もう1つの街（スコピエと国も通貨も違う）
+OTHER = "romania/bucharest"
+
+
+def place_and_money() -> list[tuple[bool, str]]:
+    """街の名前と国を渡すと、座標の枠と国旗（cities.json）と通貨（材料の rate）がその街のものになるか。
+    前はスコピエの枠・🇲🇰・デナルが道具に決め打ちだった（#1292）。焼く側は rate が欠けたら止まる（ほかの街の値で埋めない）"""
+    import guidebook_bake as bake
+    out: list[tuple[bool, str]] = []
+    a, b = gb.Book(KEY), gb.Book(OTHER)
+    out.append((a.flag == "🇲🇰" and b.flag == "🇷🇴", f"国旗が街で変わる（{a.flag} / {b.flag}）"))
+    out.append((bool(a.boxes) and bool(b.boxes) and not set(a.boxes) & set(b.boxes), f"座標の枠が街で変わる（{a.boxes[:1]} / {b.boxes[:1]}）"))
+    lat, lon = 44.4268, 26.1025  # ブカレストの中心
+    out.append((b.in_box(lat, lon) and not a.in_box(lat, lon), "ブカレストの座標はブカレストの枠に入り、スコピエの枠には入らない"))
+    ra, rb = bake.Book(KEY).rate(), bake.Book(OTHER).rate()
+    out.append((ra["unit"] == "デナル" and rb["unit"] == "レイ" and ra["yen"] != rb["yen"], f"通貨が街で変わる（{ra} / {rb}）"))
+    nb = bake.Book(KEY)
+    nb.g["rate"].pop("unit")
+    try:
+        nb.rate()
+        out.append((False, "rate に unit が無いのに焼けた（デナルで埋めた）"))
+    except bake.Stop as e:
+        out.append(("unit" in str(e), f"rate に unit が無いと止まる（{e}）"))
+    return out
 
 
 def main() -> int:
@@ -179,6 +208,8 @@ def main() -> int:
         with contextlib.redirect_stdout(io.StringIO()):
             rc = gb.main(["--book", str(tmp / "none.json"), KEY])
         (ok if rc == 2 else ng).append(f"材料が無いと 2（{rc}）")
+    for good, line in place_and_money():
+        (ok if good else ng).append(line)
     for line in ok:
         print(f"  ok  {line}")
     for line in ng:

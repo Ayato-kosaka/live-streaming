@@ -20,7 +20,7 @@
    在るものだけ。しかも `went` の行の街・遠出と `town` が合うときだけ通る（オフリドの項目に、スコピエの行を結んでも落ちる）
 
 5. **動画の欄（導線: 検索 → ブログ → ショート → アーカイブ → ライブ）** — 行った項目は `scene`（その項目の went の行の1つ）を持つ。
-   `short` は `python/data/shorts.json`（`site/content/shorts.ts` の元）に在る北マケドニア（🇲🇰）のショートで、当てた理由（`shorts.items` の `basis` と facts）がある。
+   `short` は `python/data/shorts.json`（`site/content/shorts.ts` の元）に在るその国（国の表 `cities.json` の `flag`。スコピエなら 🇲🇰）のショートで、当てた理由（`shorts.items` の `basis` と facts）がある。
    行っていない項目には付けない（ショートの日付は出した日で、撮った日ではないので、日付では当てない）
 
 ほかに、面の形の約束（表紙のひとこと3案・25字、どんな街の札2〜3枚・60字、エリア4〜6・多角形4〜8点、やりたいこと8まで・見出し30字、
@@ -308,6 +308,14 @@ class Book:
 
     def check_shape(self) -> None:
         d = self.d
+        # 通貨は街ごとに材料の rate が持つ。焼く側（guidebook_bake.py の rate()）は決め打ちしないので、ここで欄を揃える（#1292）
+        rate = d.get("rate") or {}
+        miss = [f for f in ("unit", "eur_local", "eur_jpy", "date") if f not in rate]
+        if miss:
+            self.err("rate", f"{'・'.join(miss)} が無い（通貨の名前・1ユーロあたりの現地の額・1ユーロの円・参照レートの日）")
+        elif not DAY.match(str(rate["date"])) or not all(
+                isinstance(rate[f], (int, float)) and rate[f] > 0 for f in ("eur_local", "eur_jpy")):
+            self.err("rate", "eur_local・eur_jpy は正の数、date は YYYY-MM-DD")
         catch = (d.get("cover") or {}).get("catch") or []
         if len(catch) != 3:
             self.err("cover.catch", f"ひとことの紹介は3案（{len(catch)}案）")
