@@ -22,7 +22,6 @@
  * 渡し、ここは書き換えるだけ。数は K（`k.gen.ts`）からだけ読む。
  */
 
-import {type CoopView4} from "./coop";
 import {K} from "./k.gen";
 import {HOBBIES4, type Hobby4, type Life4} from "./shape";
 
@@ -47,8 +46,12 @@ export type World4 = {
    * 書類を重ねて組み直す。`serve.ts` の `trialWorld4`）
    */
   open?: Record<string, number>;
-  /** 島の発展の板（段13。`coop.ts` の `coopView4`。口が島の書類から読んだときだけ） */
-  coop?: CoopView4;
+  /**
+   * 島の発展の板（段13。`coop.ts` の `coopView4` の答え。口が島の書類から読んだときだけ）。
+   * 形は `coop.ts` の `CoopView4`。ここで `coop.ts` を読み込まないのは、物語の台本の見張り
+   * （`site/selftest/story_script_selftest.mjs`）が、この1枚を物語の骨組みと一緒に単独で通すため
+   */
+  coop?: {rows: readonly unknown[]; counts: Readonly<Record<string, number>>};
 };
 
 /* ======================================================= 島民レベル */
