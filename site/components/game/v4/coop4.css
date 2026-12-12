@@ -1,0 +1,158 @@
+/*
+ * 確かめ台の島の発展の欄（`CoopBench`）。色と厚みは島の札（`app/css/tokens.css`）から引く。
+ * 4行（名所・旅・コンロ・編集）を縦に、広い画面では2列に。遊んだ回数は6つの小さな札、アラートの姿は2枠。
+ */
+
+.co4-rows {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 900px) {
+  .co4-rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.co4-row {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+  padding: 12px;
+  border: 2.5px solid var(--frame);
+  border-radius: var(--r-2);
+  background: #fffdf3;
+}
+.co4-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+}
+.co4-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 900;
+}
+.co4-num {
+  font-size: 18px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.co4-next {
+  color: var(--ink-2);
+  font-size: var(--fs-note);
+  font-weight: 800;
+}
+.co4-bar {
+  height: 14px;
+  overflow: hidden;
+  border: 2px solid var(--frame-dark);
+  border-radius: var(--r-pill);
+  background: var(--paper-2);
+}
+.co4-bar span {
+  display: block;
+  height: 100%;
+  background: var(--grass);
+}
+.co4-by {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.co4-chip {
+  padding: 2px 10px;
+  border: 2px solid var(--frame);
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  font-size: var(--fs-note);
+  font-weight: 800;
+}
+
+.co4-h {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 900;
+}
+.co4-counts,
+.co4-card {
+  margin: 14px 0 0;
+}
+.co4-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+@media (min-width: 900px) {
+  .co4-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.co4-grid div {
+  min-width: 0;
+  padding: 8px;
+  border: 2px solid var(--frame);
+  border-radius: var(--r-2);
+  background: var(--paper);
+  text-align: center;
+}
+.co4-grid dt {
+  font-size: var(--fs-note);
+  font-weight: 800;
+}
+.co4-grid dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.co4-slots {
+  display: grid;
+  gap: 10px;
+}
+@media (min-width: 900px) {
+  .co4-slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.co4-slot {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 2.5px solid var(--frame);
+  border-radius: var(--r-2);
+  background: #fffdf3;
+}
+.co4-slot img,
+.co4-noart {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--r-2);
+  object-fit: cover;
+}
+.co4-noart {
+  display: block;
+  background: var(--paper-2);
+}
+.co4-slot > span {
+  display: grid;
+  min-width: 0;
+}
+.co4-slot b {
+  overflow-wrap: anywhere;
+}
+.co4-k {
+  font-size: var(--fs-note);
+  font-weight: 800;
+}

@@ -61,7 +61,7 @@ export type Tally4 = {
 
 /**
  * 通った操作の結果から、足す数えを出す（数えるところはここの1か所）。足すものが無ければ null。
- * @param {readonly string[]} events 操作の行動
+ * @param {string[]} events 操作の行動
  * @param {unknown} got 操作の結果（成功した調理の料理を記録に足す）
  * @return {Tally4 | null} 足す数え
  */
@@ -168,7 +168,7 @@ export type Sum4 = {
 
 /**
  * 数え札を足し合わせる。人数は、直近 `QUEST.activeDays` 日に遊んだ人（いまの G-34）。
- * @param {readonly unknown[]} shards 数え札の中身
+ * @param {unknown[]} shards 数え札の中身
  * @param {number} now いま
  * @return {Sum4} 足し合わせたもの
  */
