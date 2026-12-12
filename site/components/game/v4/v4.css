@@ -5,7 +5,7 @@
  */
 
 .gv4-bench {
-  --gv4-h: 600px;
+  --gv4-h: 640px;
   --gv4-leaf: #3fae5a;
   --gv4-leaf-bg: #e3f7df;
   --gv4-miss: #8b8fa3;
@@ -63,9 +63,11 @@
     gap: 24px;
     align-items: start;
   }
+  /* 島の看板（`.ih`、高さ 93px）が 900px から上に貼り付くので、その下に貼る */
   .gv4-stage {
     position: sticky;
-    top: 12px;
+    top: 105px;
+    scroll-margin-top: 105px;
   }
 }
 
@@ -143,8 +145,8 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 112px;
-  padding: 10px 16px 18px;
+  min-height: 92px;
+  padding: 8px 16px 16px;
 }
 
 .gv4-go {
@@ -210,6 +212,11 @@
   transform: translateX(-50%);
   animation: gv4-pop 650ms ease-out both;
 }
+.gv4-pop .gv4-stars {
+  padding: 2px 6px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.92);
+}
 .gv4-pop.is-perfect {
   background: linear-gradient(#ffc93a, #f59f0b);
 }
@@ -229,15 +236,18 @@
   flex: 1;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   gap: 10px;
+  min-height: 0;
   padding: 14px 20px 0;
+  overflow-y: auto;
   animation: gv4-in 360ms ease-out both;
 }
 .gv4-reveal-name {
-  font-size: 19px;
-  line-height: 1.35;
+  font-size: 17px;
+  line-height: 1.4;
   text-align: center;
+  text-wrap: balance;
 }
 .gv4-card {
   position: relative;
@@ -643,7 +653,9 @@
   font-weight: 800;
 }
 .gv4-shop-intro {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
+  text-align: center;
+  text-wrap: pretty;
   font-size: 14.5px;
   line-height: 1.6;
 }
@@ -717,7 +729,7 @@
 }
 .gv4-opts {
   display: grid;
-  gap: 7px;
+  gap: 6px;
   margin: 2px 0 0;
   padding: 0;
   list-style: none;
@@ -812,7 +824,7 @@
 }
 .gv4-hint {
   position: relative;
-  margin: 4px 0 8px;
+  margin: 0;
   padding: 10px 12px 10px 34px;
   border-radius: 12px;
   background: #fff6cf;

@@ -179,8 +179,6 @@ export default function Quiz({
           <p className="gv4-shop-where">
             {d.city}・{day(d.date)}の配信
           </p>
-          <p className="gv4-shop-intro">{d.intro}</p>
-          <p className="gv4-memo">{d.memory}</p>
         </div>
       )}
 
@@ -197,6 +195,8 @@ export default function Quiz({
           </div>
           <p className="gv4-q">{asked.q}</p>
           <p className="gv4-q-sub">あてはまるものを、ぜんぶ選ぼう</p>
+          {phase === "ask" && (run?.hint ? <p className="gv4-hint">{asked.hint}</p> : null)}
+          {phase === "review" && <p className="gv4-hint is-after">{asked.hint}</p>}
           <ul className="gv4-opts">
             {asked.opts.map((o, i) => {
               const on = phase === "ask" ? picked.includes(i) : !!ans?.picked.includes(i);
@@ -211,8 +211,6 @@ export default function Quiz({
               );
             })}
           </ul>
-          {phase === "ask" && (run?.hint ? <p className="gv4-hint">{asked.hint}</p> : null)}
-          {phase === "review" && <p className="gv4-hint is-after">{asked.hint}</p>}
         </div>
       )}
 
@@ -229,6 +227,8 @@ export default function Quiz({
           <p className="gv4-memo">
             {run.result.pts} / {run.result.max} 点
           </p>
+          <p className="gv4-shop-intro">{d.intro}</p>
+          <p className="gv4-memo">{d.memory}</p>
         </div>
       )}
 
