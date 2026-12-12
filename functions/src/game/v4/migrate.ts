@@ -608,10 +608,8 @@ function convertPlayer(raw: Data, ctx: Ctx): PlayerOut {
   };
   if (w.dish !== null && item === null) legacy.wear = w.dish;
 
+  /* 知らない欄は `unknownOfPlayer` で止めてあるので、ここで写すのは知っている欄だけ */
   const doc: Data = {};
-  for (const [k, v] of Object.entries(raw)) {
-    if (!KNOWN3.includes(k)) doc[k] = v;
-  }
   Object.assign(doc, {
     island: raw.island,
     uid: raw.uid,

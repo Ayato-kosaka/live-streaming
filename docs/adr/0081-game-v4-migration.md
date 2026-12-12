@@ -90,3 +90,10 @@
   6. V-A05-6 か 5.3 に、いまの遊ぶ人の導入クエストの扱い（M-2）を置く
   7. V-X07-3 に、締め切りの方式（T までに終わる用事だけ受け付ける）を書く
 - `docs/README.md` に、`docs/island-game-v4-migration.md` の行を足した（D-8）
+
+## 追記（2026-12-12 #1762 の実装）
+
+- 移行の道具は `functions/src/game/v4/` に置いた（形・一覧と対応表・変換・読み書き・読み手）。どの口からも辿れないので、切り替えまでいまの遊びの動きは変わらない。firebase の部品を読まないので、下見は資格情報の無いところでも回せる
+- 変換の自己テストの置き場を、VM-37 のはじめの字（`python/admin/` の `*_selftest.py`）から `functions/selftest/game_v4_migrate_selftest.mjs` に直した。VM-16〜VM-18 の「いまと同じ計算」を、いまの `reducer.ts` から直に使うため、変換を TypeScript に置いたからである。本番を読むだけの下見の入口（`python/admin/game_v4_dryrun.py`）とその自己テストは Python に置いた
+- 条の字だけでは決まらなかった10か所の読み方は、`docs/island-game-v4-migration.md` の表2-6 に置いた。VM-15 を字のとおり読むと始めた人の全員にペットが開くことは、同じ文書の7章の10に挙げた
+- この追記の段では、`firestore.rules`・`python/backup/plan.py`・`island-db.md` 4.2 の h・`tip.ts` の島の字は変えていない（影響の1行目は、切り替えの PR に残る）
