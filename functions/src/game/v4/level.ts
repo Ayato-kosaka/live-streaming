@@ -2,28 +2,26 @@
  * 島のくらし Ver.4 の**島民レベル・趣味の解放・導入クエスト**
  * （`docs/island-game-v4.md` 5.1〜5.3。V-A04・V-A05・V-G01）。
  *
- * - 島民レベルは島民経験値（`residentXp`）から**読むたびに** K-01 の表で決める。上限は置かず、
+ * - 島民レベルは島民経験値（`residentXp`）から**読むたびに** K-78 の表で決める。上限は置かず、
  *   表の先は同じ決まりで伸ばす。経験値は足すだけなので、レベルは下がらない（V-A04-3）
  * - 上がったときの報酬はコイン（K-02）と、決まった段での趣味の解放（K-03）の2つだけ
- *   （V-A04-4）。スタミナの上限はレベルで変えない
- * - 島民経験値の入口は、導入クエスト（K-04）とデイリー（K-06）だけ（V-A04-2・U-02 の A）。
+ *   （V-A04-4）。スタミナの上限は、報酬ではなく、レベルから決まる値（K-74。`stamina.ts`）
+ * - 島民経験値の入口は、導入クエスト（K-77）とデイリー（K-06）だけ（V-A04-2・U-02 の A）。
  *   ここには入口の関数を `gainResident` の1本しか置かない
  * - 趣味を開く順は 旅歩き → クッキング → 美食家か名所写真家を選ぶ → 残りの1つ → ペット
  *   （V-A05-1）。選ぶ段では、その場で選ぶ（券を使わない。V-A05-2）。名所が1つも建っていない
- *   島では、名所写真家を選べず、残りの段でも名所が建つまで開かない（U-11 の B）
- * - 導入クエストは K-04 の手順を**並びの順に1つずつ**見せる。手順の行動は、出る前にしてあっても
+ *   島でも、名所写真家を選べ、残りの段でも開く（U-11 のご回答 C。撮影を始めないのは展望台の側。V-C06-2）
+ * - 導入クエストは K-77 の手順を**並びの順に1つずつ**見せる。手順の行動は、出る前にしてあっても
  *   数えておき、出たときにすぐ済みにする（同じことを2回させない。原則4。試算と同じ読み）。
  *   手順の段（`stage`）は K-03 の段で、その段に届くまで出さない（開いている趣味だけから作る）
- * - 段の終わりの条件（U-13）は K-04 の `ev` の書き方で読む: `lv:<趣味>:<段>` は趣味の
- *   レベル（B）、`n:<趣味>:<回数>` は遊んだ回数（C）。趣味は `travel` などのほか、
- *   `choice`（選んだ趣味）と `second`（残りの趣味）。**値の差し替えだけで A・B・C を替えられる**
+ * - 導入クエストを続けて遊ぶと3つ目の趣味（選ぶ段）まで開き、その先（4つ目・5つ目）はデイリーの
+ *   島民経験値で開く（V-A05-3・V-G01-2。J-2 のご回答）。回数の条件はクッキングの段の終わりにだけ
+ *   置く（K-77 の `n:<趣味>:<回数>`。はじめから数える）。ほかの手順は一度ずつの行動
  *
  * 画面とサーバーを知らない純粋な関数だけを置く。書類（`Life4`）は呼ぶ側が写したものを
  * 渡し、ここは書き換えるだけ。数は K（`k.gen.ts`）からだけ読む。
  */
 
-import {ANSWERS} from "./answers";
-import {level4} from "./catalog";
 import {K} from "./k.gen";
 import {HOBBIES4, type Hobby4, type Life4} from "./shape";
 
@@ -40,28 +38,28 @@ export type World4 = {
 /* ======================================================= 島民レベル */
 
 /**
- * レベル `lv` から次のレベルに要る島民経験値（K-01。表の先は `growAfter` ずつ伸ばす）。
+ * レベル `lv` から次のレベルに要る島民経験値（K-78。表の先は `growAfter` ずつ伸ばす）。
  * @param {number} lv いまのレベル
  * @return {number} 要る量
  */
 export function needAt(lv: number): number {
-  const {need, growAfter} = K["K-01"];
+  const {need, growAfter} = K["K-78"];
   const i = Math.max(0, Math.floor(lv) - 1);
   if (i < need.length) return need[i];
   return need[need.length - 1] + growAfter * (i - need.length + 1);
 }
 
 /**
- * レベルの上限（K-01 の `cap`。null なら置かない）。
+ * レベルの上限（K-78 の `cap`。null なら置かない）。
  * @return {number | null} 上限
  */
 function capLevel(): number | null {
-  const cap = K["K-01"].cap as number | null;
+  const cap = K["K-78"].cap as number | null;
   return typeof cap === "number" && cap >= 1 ? cap : null;
 }
 
 /**
- * 島民経験値の累計 → 島民レベル（K-01）。
+ * 島民経験値の累計 → 島民レベル（K-78）。
  * @param {number} xp 累計
  * @return {number} レベル（1から）
  */
@@ -168,25 +166,16 @@ export function otherOf(h: Media): Media {
 }
 
 /**
- * 名所写真家を開いてよい島か（U-11。B なら名所が1つ以上建っていること）。
- * @param {World4} world 島の様子
- * @return {boolean} 開いてよいか
- */
-export function photoReady(world: World4): boolean {
-  return ANSWERS.U11 !== "B" || world.landmarks > 0;
-}
-
-/**
- * いま選べる趣味（選ぶ段に届いていて、まだ選んでいないときだけ）。
+ * いま選べる趣味（選ぶ段に届いていて、まだ選んでいないときだけ）。名所が1つも建っていない島でも
+ * 名所写真家を選べる（U-11 のご回答 C。V-A05-2）ので、島の様子では絞らない。
  * @param {Life4} s 書類
- * @param {World4} world 島の様子
+ * @param {World4} _world 島の様子（呼ぶ側の形をそろえるために受ける。ここでは読まない）
  * @return {Media[]} 選べる趣味
  */
-export function choosable(s: Life4, world: World4): Media[] {
+export function choosable(s: Life4, _world: World4): Media[] {
   const lv = residentLevel(s.residentXp);
   if (lv < K["K-03"].choice || chosenOf(s)) return [];
-  return MEDIA.filter((h) =>
-    !s.hobbies?.[h] && (h !== "photo" || photoReady(world)));
+  return MEDIA.filter((h) => !s.hobbies?.[h]);
 }
 
 /**
@@ -211,13 +200,14 @@ export function choose(
 
 /**
  * 島民レベルで開く趣味を開く（V-A05-1。何度呼んでも同じ）。開いたものを返す。
- * 開いた趣味は閉じない（切り替えの時点で開いていたものも。V-A05-6）。
+ * 開いた趣味は閉じない（切り替えの時点で開いていたものも。V-A05-6）。名所が0の島でも、
+ * 残りの段で名所写真家を開く（U-11 のご回答 C）。
  * @param {Life4} s 書類（書き換える）
- * @param {World4} world 島の様子
+ * @param {World4} _world 島の様子（呼ぶ側の形をそろえるために受ける。ここでは読まない）
  * @param {number} now いま
  * @return {Hobby4[]} 新しく開いた趣味
  */
-export function syncUnlocks(s: Life4, world: World4, now: number): Hobby4[] {
+export function syncUnlocks(s: Life4, _world: World4, now: number): Hobby4[] {
   const lv = residentLevel(s.residentXp);
   const u = K["K-03"];
   const out: Hobby4[] = [];
@@ -229,10 +219,7 @@ export function syncUnlocks(s: Life4, world: World4, now: number): Hobby4[] {
   if (lv >= u.travel) open("travel");
   if (lv >= u.cook) open("cook");
   const c = chosenOf(s);
-  if (c && lv >= u.remaining) {
-    const o = otherOf(c);
-    if (o !== "photo" || photoReady(world)) open(o);
-  }
+  if (c && lv >= u.remaining) open(otherOf(c));
   if (lv >= u.pet) open("pet");
   return out;
 }
@@ -266,20 +253,21 @@ export function nextUnlock(s: Life4): Next4 | null {
 
 /* ======================================================= 導入クエスト */
 
-/** 導入クエストの手順（K-04 の1行） */
+/** 導入クエストの手順（K-77 の1行） */
 export type IntroStep = {stage: number; ev: string; xp: number; label: string};
 
 /**
- * 手順の一覧（K-04 の並び）。
+ * 手順の一覧（K-77 の並び）。
  * @return {IntroStep[]} 手順
  */
 export function introSteps(): readonly IntroStep[] {
-  return K["K-04"] as readonly IntroStep[];
+  return K["K-77"] as readonly IntroStep[];
 }
 
 /**
- * 趣味を遊んだと数える行動（段の終わりの `n:` の条件で数える。U-13 の C）。
- * 旅歩きは「旅に出す」、美食家は「入って食べる」、名所写真家は「撮る」、ペットは「世話」
+ * 趣味を遊んだと数える行動（クッキングの段の終わりの `n:` の条件で数える。V-G01-2）。
+ * 旅歩きは「旅に出す」、クッキングは「作れた」、美食家は「入って食べる」、名所写真家は「撮る」、
+ * ペットは「世話」（数値の試算 `sim.mjs` の `plays` と同じ行動）
  */
 export const PLAY_EV: Readonly<Record<Hobby4, string>> = {
   travel: "dispatch",
@@ -292,31 +280,20 @@ export const PLAY_EV: Readonly<Record<Hobby4, string>> = {
 /** 手順の条件（`ev` の書き方を読んだもの） */
 export type Cond =
   | {kind: "once"; ev: string}
-  | {kind: "lv" | "count"; slot: string; n: number};
+  | {kind: "count"; hobby: Hobby4; n: number};
 
 /**
- * 手順の `ev` を読む（`lv:<趣味>:<段>`・`n:<趣味>:<回数>`・それ以外は1度の行動）。
+ * 手順の `ev` を読む（`n:<趣味>:<回数>` は、その趣味を遊んだ回数。それ以外は1度の行動）。
+ * 趣味の名前でない `n:` の形は読まない（1度の行動として読み、自己テストが K-77 の形を見張る）。
  * @param {string} ev 手順の `ev`
  * @return {Cond} 条件
  */
 export function condOf(ev: string): Cond {
-  const m = /^(lv|n):([a-z]+):(\d+)$/.exec(ev);
-  if (!m) return {kind: "once", ev};
-  return {kind: m[1] === "lv" ? "lv" : "count", slot: m[2], n: Number(m[3])};
-}
-
-/**
- * 条件の趣味（`choice` は選んだ趣味、`second` は残りの趣味。まだ選んでいなければ null）。
- * @param {Life4} s 書類
- * @param {string} slot 条件の趣味
- * @return {Hobby4 | null} 趣味
- */
-function hobbyOfSlot(s: Life4, slot: string): Hobby4 | null {
-  if ((HOBBIES4 as readonly string[]).includes(slot)) return slot as Hobby4;
-  const c = chosenOf(s);
-  if (slot === "choice") return c;
-  if (slot === "second") return c ? otherOf(c) : null;
-  return null;
+  const m = /^n:([a-z]+):(\d+)$/.exec(ev);
+  if (!m || !(HOBBIES4 as readonly string[]).includes(m[1])) {
+    return {kind: "once", ev};
+  }
+  return {kind: "count", hobby: m[1] as Hobby4, n: Number(m[2])};
 }
 
 /**
@@ -342,16 +319,11 @@ export function stepProgress(
 ): {n: number; need: number} {
   const c = condOf(step.ev);
   if (c.kind === "once") return {n: Math.min(1, seenOf(s, c.ev)), need: 1};
-  const h = hobbyOfSlot(s, c.slot);
-  if (!h) return {n: 0, need: c.n};
-  const got = c.kind === "lv" ?
-    level4(Number(s.xp?.[h]) || 0) :
-    seenOf(s, PLAY_EV[h]);
-  return {n: Math.min(c.n, got), need: c.n};
+  return {n: Math.min(c.n, seenOf(s, PLAY_EV[c.hobby])), need: c.n};
 }
 
 /**
- * 行動を数える上限（K-04 に出てくる行動だけを数え、上限で止める。書類を太らせない）。
+ * 行動を数える上限（K-77 に出てくる行動だけを数え、上限で止める。書類を太らせない）。
  * @param {string} ev 行動
  * @return {number} 上限（数えない行動は 0）
  */
@@ -360,12 +332,7 @@ export function seenCap(ev: string): number {
   for (const step of introSteps()) {
     const c = condOf(step.ev);
     if (c.kind === "once" && c.ev === ev) cap = Math.max(cap, 1);
-    if (c.kind !== "count") continue;
-    const evs = c.slot === "choice" || c.slot === "second" ?
-      [PLAY_EV.gourmet, PLAY_EV.photo] :
-      (HOBBIES4 as readonly string[]).includes(c.slot) ?
-        [PLAY_EV[c.slot as Hobby4]] : [];
-    if (evs.includes(ev)) cap = Math.max(cap, c.n);
+    if (c.kind === "count" && PLAY_EV[c.hobby] === ev) cap = Math.max(cap, c.n);
   }
   return cap;
 }
@@ -406,7 +373,7 @@ export function noteEvent(s: Life4, ev: string): void {
 export type IntroGain = {steps: string[]; gain: Gain};
 
 /**
- * 出ている手順が済んでいれば終えて、島民経験値（K-04）を付ける。続けて済んでいる手順も、
+ * 出ている手順が済んでいれば終えて、島民経験値（K-77）を付ける。続けて済んでいる手順も、
  * 段に届くかぎり続けて終える。
  * @param {Life4} s 書類（書き換える）
  * @param {number} now いま

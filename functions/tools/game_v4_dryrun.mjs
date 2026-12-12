@@ -48,9 +48,8 @@ const now = Number(process.argv[3]) || Date.now();
 
 const require = createRequire(import.meta.url);
 const M = require(join(LIB, "migrate.js"));
-const {ANSWERS} = require(join(LIB, "answers.js"));
 
-const ctx = {now, answers: ANSWERS};
+const ctx = {now};
 const before = M.measure(snap);
 const plan = M.planMigrate(snap, ctx);
 const after = M.measure(M.applyPlan(snap, plan));
@@ -60,8 +59,8 @@ const paths = Object.keys(snap);
 const count = (re) => paths.filter((p) => re.test(p)).length;
 const out = [];
 const n = plan.n;
-out.push(`答え: U-04=${ANSWERS.U04} U-06=${ANSWERS.U06} U-10=${ANSWERS.U10} ` +
-  `M-2=${ANSWERS.M2}（answers.ts）`);
+/* 変換は 2026-12-12 のご回答の形だけを持つ（移行の文書 6章。答えごとの分岐は置かない） */
+out.push("答え: 2026-12-12 のご回答の形（U-04・U-06・U-10・M-2。移行の文書 6章）");
 out.push(`書類: 人=${count(/^gamePlayers\/[^/]+$/)}（始めた=${before.started} ` +
   `始めていない=${before.notStarted} 写し済み=${before.v4}） ` +
   `ジュエル=${count(/\/jewels\//)} 島=${count(/^gameIsland\/[^/]+$/)} ` +
@@ -74,7 +73,7 @@ out.push(`写す: 人=${n.players} 飛ばす人=${n.playersSkip} 止まる人=${
 const stops = [...new Set(plan.stops)].sort();
 out.push(`止まる理由: ${stops.length} 種類${stops.length ? `（${stops.join(" ")}）` : ""}`);
 out.push(`57行: 変換が通る行=${plan.rows.length} ＋ 移行で書かない行=${M.NOT_WRITTEN.length}` +
-  ` / ${M.rowsFor(ANSWERS).length}`);
+  ` / ${M.rowsFor().length}`);
 if (!stops.length) {
   let trips = 0;
   let dishes = 0;

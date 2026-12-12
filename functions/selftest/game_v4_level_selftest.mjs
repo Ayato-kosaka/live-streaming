@@ -9,8 +9,9 @@
  *
  * 本物の `lib/game/v4/*.js` と `lib/game/http.js` を、偽の Firestore（`game_harness.mjs`）で回す。
  * 本番にも資格情報にも触らない。期待する値は、この見張りが K と仕様の条から別に組む
- * （受け口の関数の答えを写さない）。島民レベルの読みと見積もりの秒は、数値の試算
- * （`tools/game/v4sim/`）の関数と突き合わせる。
+ * （受け口の関数の答えを写さない）。島民レベルの読み・スタミナの上限・見積もりの秒は、数値の試算
+ * （`tools/game/v4sim/`）の関数と突き合わせる。1日30分の人（試算の P2）の趣味が開く日は、試算が
+ * 日ごとにしたこと（終えた手順とデイリーの数）を、実装の受け口で数え直して確かめる（UN-5）。
  *
  * 足（確かめ）は条ごと。名前の頭は 切り替え SW・島民レベル LV・解放 UN・導入クエスト IQ・
  * デイリー DL・クールダウン CD・ミニゲームの途中 PL・受け口 OP。
@@ -184,39 +185,57 @@ const ev = (e) => ({type: "trial.event", ev: e});
 const xpTo = (env, hobby, lv) =>
   ({type: "trial.xp", hobby, n: Math.max(1, env.K["K-51"].cum[lv - 1])});
 
+/** 趣味を遊んだと数える行動（見張りが別に持つ。数値の試算の `plays` と同じ） */
+const PLAY = {travel: "dispatch", cook: "cook", gourmet: "dine", photo: "photo", pet: "petCare"};
+
+/** K-77 の回数の条件（`n:<趣味>:<回数>`）を、見張りの側で読む */
+const countOf = (e) => {
+  const m = /^n:([a-z]+):(\d+)$/.exec(e);
+  return m ? {hobby: m[1], n: Number(m[2])} : null;
+};
+
 /**
- * K-04 の手順を、並びの順に1つずつ本人の操作で終える（選ぶ段では `pick` を選ぶ）。
+ * K-77 の手順を、並びの順に1つずつ本人の操作で終える（選ぶ段では `pick` を選ぶ）。
+ * 導入クエストだけでは、選ぶ段の先の段に届かない（その先はデイリーの島民経験値。J-2）。
+ * `fill` のときは、届かない段の手順の前で、島民経験値をその段の頭まで足す（デイリーの代わり）。
+ * `fill` でないときは、届かない段の手順の前で止める。
  * @param {object} env 一式
  * @param {object} s0 書類
  * @param {string} pick 選ぶ趣味
  * @param {object} c 文脈
- * @return {{s: object, log: object[]}} 終えたあとの書類と、手順ごとの記録
+ * @param {boolean} fill 届かない段の前で島民経験値を足すか
+ * @return {{s: object, log: object[], filled: number}} 終えたあとの書類・手順ごとの記録・足した量
  */
-function walkIntro(env, s0, pick = "gourmet", c = ctx()) {
+function walkIntro(env, s0, pick = "gourmet", c = ctx(), fill = true) {
   let s = s0;
   const log = [];
+  let filled = 0;
   const other = pick === "gourmet" ? "photo" : "gourmet";
-  const PLAY = {travel: "dispatch", cook: "cook", gourmet: "dine", photo: "photo", pet: "petCare"};
-  for (const st of env.K["K-04"]) {
+  const STAGE_KEY = ["travel", "cook", "choice", "remaining", "pet"];
+  for (const st of env.K["K-77"]) {
+    const head = env.lv.levelFloor(env.K["K-03"][STAGE_KEY[st.stage - 1]]);
+    if (s.residentXp < head) {
+      if (!fill) break;
+      filled += head - s.residentXp;
+      env.lv.gainResident(s, head - s.residentXp);
+      env.lv.syncUnlocks(s, c.world, c.now);
+    }
     if (!s.hobbies[pick] && env.lv.choosable(s, c.world).includes(pick)) {
       s = drive(env, s, [{type: "choose", hobby: pick}], c);
     }
     const xp0 = s.residentXp;
-    const m = /^(lv|n):([a-z]+):(\d+)$/.exec(st.ev);
-    const slot = (h) => (h === "choice" ? pick : h === "second" ? other : h);
+    const n = countOf(st.ev);
     let bodies;
-    if (!m) {
+    if (!n) {
       const e = st.ev === "media1" ? PLAY[pick] : st.ev === "media2" ? PLAY[other] : st.ev;
       bodies = [ev(e)];
-    } else if (m[1] === "lv") {
-      bodies = [xpTo(env, slot(m[2]), Number(m[3]))];
     } else {
-      bodies = Array.from({length: Number(m[3])}, () => ev(PLAY[slot(m[2])]));
+      bodies = Array.from({length: n.n}, () => ev(PLAY[n.hobby]));
     }
     s = drive(env, s, bodies, c);
     log.push({ev: st.ev, xp: s.residentXp - xp0, done: s.intro.done[st.ev] !== undefined});
   }
-  return {s, log};
+  return {s, log, filled};
 }
 
 /* ---------------------------------------------------------------- 見本の遊び */
@@ -434,16 +453,18 @@ add("SW-4 いまの口の動きは変わらない（Ver.4 の口は道の頭が 
 
 const SIM = await import(pathToFileURL(join(REPO, "tools/game/v4sim/sim.mjs")).href);
 const KSRC = await import(pathToFileURL(join(REPO, "tools/game/v4sim/k.mjs")).href);
+const CHK = await import(pathToFileURL(join(REPO, "tools/game/v4sim/checks.mjs")).href);
+const CONTENT = await import(pathToFileURL(join(REPO, "tools/game/v4sim/content.mjs")).href);
 const KSIM = KSRC.cloneK();
 
-add("LV-1 島民レベルは K-01 の表で読み、上限を置かず表の先は伸ばす（試算の読みと同じ・下がらない）", (env) => {
-  const {need: nd, growAfter} = env.K["K-01"];
+add("LV-1 島民レベルは K-78 の表で読み、上限を置かず表の先は伸ばす（試算の読みと同じ・下がらない）", (env) => {
+  const {need: nd, growAfter} = env.K["K-78"];
   const k = KSIM;
   for (const [id, val] of Object.entries(env.K)) k[id].value = structuredClone(val);
   let last = 0;
   for (let xp = 0; xp <= 40000; xp += 7) {
     const lv = env.lv.residentLevel(xp);
-    need(lv === SIM.islandLevel(k, xp), `${xp} で試算と違う（${lv}）`);
+    need(lv === SIM.islandLevel(k, xp, "K-78"), `${xp} で試算と違う（${lv}）`);
     need(lv >= last, "経験値が増えてレベルが下がった");
     last = lv;
   }
@@ -455,18 +476,26 @@ add("LV-1 島民レベルは K-01 の表で読み、上限を置かず表の先�
   return true;
 });
 
-add("LV-2 上がったときの報酬は1段ごとに K-02 のコインだけ（スタミナの上限は変えない）", (env) => {
+add("LV-2 上がったときの報酬は1段ごとに K-02 のコインだけ。スタミナの上限は島民レベルから決まる（K-11＋K-74。試算と同じ）", (env) => {
   const s = env.en.fresh4(ME, T0);
   const coins0 = s.coins;
-  const nd = env.K["K-01"].need;
+  const nd = env.K["K-78"].need;
   const g = env.lv.gainResident(s, nd[0] + nd[1]);
   const k2 = env.K["K-02"];
   const want = (k2.base + k2.perLevel * 2) + (k2.base + k2.perLevel * 3);
   need(same(g.levels, [2, 3]) && g.coins === want && s.coins === coins0 + want,
     `コイン ${g.coins}（${want} のはず）`);
-  need(env.cd.staminaRule().max === env.K["K-11"], "スタミナの上限が K-11 でない");
+  const g74 = env.K["K-74"];
+  const cap = (lv) => env.K["K-11"] + Math.min(g74.maxBonus, g74.perLevel * (lv - 1));
+  const k = KSIM;
+  for (const [id, val] of Object.entries(env.K)) k[id].value = structuredClone(val);
+  for (const lv of [1, 2, 3, 5, 8, 11, 12, 40]) {
+    need(env.cd.staminaRule(lv).max === cap(lv) && SIM.staminaCap(k, lv) === cap(lv),
+      `Lv${lv} のスタミナの上限 ${env.cd.staminaRule(lv).max}（${cap(lv)} のはず）`);
+  }
+  need(env.cd.staminaRule().max === env.K["K-11"], "Lv1 の上限が K-11 でない");
   const s2 = drive(env, s, [ev("pick")]);
-  need(env.en.view4(s2, ctx(), env.reg).stamina.max === env.K["K-11"], "レベルでスタミナの上限が変わった");
+  need(env.en.view4(s2, ctx(), env.reg).stamina.max === cap(3), "画面の上限が島民レベルで変わらない");
   return true;
 });
 
@@ -525,21 +554,21 @@ add("UN-1 開く順は 旅歩き→クッキング→選ぶ→残り→ペット
   return true;
 });
 
-add("UN-2 選ぶ段はその場で1度だけ。段の前は選べない。名所0の島では名所写真家を選べず、建つまで開かない（U-11 B）", (env) => {
+add("UN-2 選ぶ段はその場で1度だけ。段の前は選べない。名所0の島でも名所写真家を選べ、残りの段でも開く（U-11 のご回答 C）", (env) => {
   const u = env.K["K-03"];
   const pre = atLevel(env, u.choice - 1);
   need(env.lv.choose(pre, "gourmet", W1, T0) === "not-now", "段の前に選べた");
   const s = atLevel(env, u.choice);
   need(env.lv.choose(s, "pet", W1, T0) === "bad-request", "選ぶ段の外の趣味を選べた");
-  need(same(env.lv.choosable(s, W0), ["gourmet"]), "名所0の島で名所写真家を選べる");
-  need(env.lv.choose(s, "photo", W0, T0) === "not-now", "名所0の島で名所写真家を選べた");
-  need(env.lv.choose(s, "gourmet", W0, T0) === null, "美食家を選べない");
-  need(env.lv.choose(s, "photo", W1, T0) === "not-now", "2度選べた");
-  env.lv.gainResident(s, env.lv.levelFloor(u.remaining) - s.residentXp);
-  env.lv.syncUnlocks(s, W0, T0);
-  need(!s.hobbies.photo, "名所0の島で名所写真家が開いた");
-  env.lv.syncUnlocks(s, W1, T0);
-  need(s.hobbies.photo?.by === "level", "名所が建っても開かない");
+  need(same(env.lv.choosable(s, W0), ["gourmet", "photo"]), "名所0の島で名所写真家を選べない");
+  need(env.lv.choose(s, "photo", W0, T0) === null, "名所0の島で名所写真家を選べない");
+  need(env.lv.choose(s, "gourmet", W0, T0) === "not-now", "2度選べた");
+  /* 美食家を選んだ人にも、名所0の島で、残りの段に名所写真家が開く */
+  const t = atLevel(env, u.choice);
+  need(env.lv.choose(t, "gourmet", W0, T0) === null, "美食家を選べない");
+  env.lv.gainResident(t, env.lv.levelFloor(u.remaining) - t.residentXp);
+  env.lv.syncUnlocks(t, W0, T0);
+  need(t.hobbies.photo?.by === "level", "名所0の島で、残りの段の名所写真家が開かない");
   return true;
 });
 
@@ -577,14 +606,102 @@ add("UN-4 個人のロードマップは次に開く1つと、そこまでの島
   return true;
 });
 
-/* ---------------- 導入クエスト（V-G01-2・K-04・V-A05-3） ---------------- */
+/** デイリーの依頼を数える行動（見張りが別に持つ。旅と編集は受け取り） */
+const DAILY_EV = {trip: "receiveTrip", cook: "cook", dine: "dine", photo: "photo",
+  edit: "receiveEdit", pet: "petCare"};
 
-add("IQ-1 手順は並びの順に1つずつ、段に届くまで出さず、終えたら K-04 の島民経験値が入る", (env) => {
-  const {s, log} = walkIntro(env, quiet(env));
-  const steps = env.K["K-04"];
-  need(log.every((x, i) => x.done && x.xp === steps[i].xp),
-    `手順の経験値が K-04 と違う: ${JSON.stringify(log.find((x, i) => !x.done || x.xp !== steps[i].xp))}`);
-  need(s.residentXp === steps.reduce((a, x) => a + x.xp, 0), "合計が K-04 の合計と違う");
+/**
+ * 数値の試算の P2（1日30分）を1つの種で回し、試算が日ごとにしたこと（終えた導入クエストの手順・
+ * 終えたデイリーの数・迎えたペット）を、実装の受け口（`prepare`・`credit`・`choose`）で同じ日に
+ * 数え直す。島民経験値・レベル・解放・デイリーの件数は、実装の式（K-77・K-06・K-78・K-03・K-05・K-76）
+ * だけで決まる。
+ * @param {object} env 一式
+ * @param {number} seed 試算の種
+ * @return {{sim: object, impl: object, why: string | null}} 開いた日（はじめの日を1日目）と、合わなかった理由
+ */
+function replayP2(env, seed) {
+  const k = KSRC.cloneK();
+  for (const [id, val] of Object.entries(env.K)) k[id].value = structuredClone(val);
+  const P2 = CHK.PERSONAS.P2;
+  const {st, sessions} = SIM.simulate(k, P2, seed);
+  const first = st.persona.choice;
+  const second = first === "photo" ? "gourmet" : "photo";
+  const world = {island: "balkans", landmarks: P2.island.landmarks};
+  /* 試算の時刻は、はじめの日の日本時間0時からの秒 */
+  const DAY0 = Date.UTC(2026, 11, 19, 15, 0, 0);
+  const at = (t) => DAY0 + t * 1000;
+  const c = (now) => ({uid: ME, now, world, seed: 1, op: newOp(), place: "trial"});
+  let s = env.en.fresh4(ME, at(sessions[0].t0));
+  const step = (evs, now) => {
+    env.en.credit(s, evs, c(now));
+    if (env.lv.choosable(s, world).includes(first)) {
+      env.lv.choose(s, first, world, now);
+      env.lv.syncUnlocks(s, world, now);
+    }
+  };
+  const impl = {};
+  for (let d = 0; d < P2.days; d++) {
+    const S = sessions.find((m) => m.day === d);
+    const now = at(S.t0);
+    const end = at(S.t0 + S.len);
+    s.pets = st.events.filter((e) => e.ev === "adopt" && e.t < S.t0).map((_e, i) => `p${i}`);
+    s = env.en.prepare(s, c(now), env.reg);
+    const log = st.dailyLog.find((x) => x.day === d);
+    if (!log || s.daily.tasks.length !== log.tasks.length) {
+      return {why: `種 ${seed} の ${d + 1}日目: デイリーの件数 実装 ${s.daily.tasks.length}・試算 ${log?.tasks.length}`};
+    }
+    /* 試算で終えたデイリーの数だけ、実装の依頼を、数える行動で終える（報酬は実装の受け口が付ける） */
+    const done = log.tasks.filter((x) => x.done).length;
+    for (const t of s.daily.tasks.slice(0, done)) {
+      step(Array.from({length: t.need}, () => t.type === "gather" ? t.target : DAILY_EV[t.type]), end);
+    }
+    if (s.daily.tasks.filter((t) => t.done !== null).length !== done) {
+      return {why: `種 ${seed} の ${d + 1}日目: 終えたデイリーの数が試算と違う`};
+    }
+    /* 試算でこの日に終えた手順を、実装でも終える（デイリーは上で数えたので、ここでは数えない） */
+    const keep = s.daily;
+    s.daily = null;
+    for (const e of st.events) {
+      if (!e.ev.startsWith("intro:") || Math.floor(e.t / SIM.DAY) !== d) continue;
+      const x = e.ev.slice("intro:".length);
+      const n = countOf(x);
+      step(n ? Array.from({length: n.n}, () => PLAY[n.hobby]) :
+        [x === "media1" ? PLAY[first] : x === "media2" ? PLAY[second] : x], end);
+      if (s.intro.done[x] === undefined) {
+        return {why: `種 ${seed} の ${d + 1}日目: 試算で終えた手順 ${x} を、実装が終えない`};
+      }
+    }
+    s.daily = keep;
+    for (const h of Object.keys(s.hobbies)) impl[h] ??= d + 1;
+  }
+  const sim = {};
+  for (const [h, t] of Object.entries(st.unlockDay)) sim[h] = Math.floor(t / SIM.DAY) + 1;
+  return {sim, impl, first, second, why: null};
+}
+
+add("UN-5 1日30分の人（数値の試算の P2）は、3つ目・4つ目・5つ目の趣味が 3日目・7日目・12〜13日目に開く（試算の遊び方を実装の式で数え直す。J-2）", (env) => {
+  const got = [];
+  for (const seed of CHK.SEEDS) {
+    const r = replayP2(env, seed);
+    need(!r.why, r.why);
+    for (const h of ["cook", r.first, r.second, "pet"]) {
+      need(r.impl[h] === r.sim[h], `種 ${seed}: ${h} が開く日 実装 ${r.impl[h]}日目・試算 ${r.sim[h]}日目`);
+    }
+    got.push([r.impl[r.first], r.impl[r.second], r.impl.pet]);
+  }
+  need(got.every(([a, b, c]) => a === 3 && b === 7 && c >= 12 && c <= 13),
+    `開く日（3つ目・4つ目・5つ目）: ${JSON.stringify(got)}`);
+  return true;
+});
+
+/* ---------------- 導入クエスト（V-G01-2・K-77・V-A05-3） ---------------- */
+
+add("IQ-1 手順は並びの順に1つずつ、段に届くまで出さず、終えたら K-77 の島民経験値が入る", (env) => {
+  const {s, log, filled} = walkIntro(env, quiet(env));
+  const steps = env.K["K-77"];
+  need(log.length === steps.length && log.every((x, i) => x.done && x.xp === steps[i].xp),
+    `手順の経験値が K-77 と違う: ${JSON.stringify(log.find((x, i) => !x.done || x.xp !== steps[i].xp))}`);
+  need(s.residentXp === steps.reduce((a, x) => a + x.xp, 0) + filled, "合計が K-77 の合計と違う");
   /* 段に届くまで出さない: はじめの段で、2段目の「売店で売る」をしても終えない */
   const t = drive(env, quiet(env), [ev("sellShop")]);
   need(t.intro.done.sellShop === undefined && env.lv.introNext(t).ev === steps[0].ev,
@@ -611,69 +728,56 @@ add("IQ-2 先にやってあった手順は、出たときにすぐ済みにす�
   return true;
 });
 
-add("IQ-3 段の終わりの条件は K-04 の書き方で読む（n: は回数・lv: はレベル）。値を差し替えるだけで替わる", (env) => {
-  /* いまの K-04（U-13 の推奨 C の形）: 「料理を N 回作る」は回数で終わり、レベルでは終わらない */
-  const st = env.K["K-04"].find((x) => x.ev.startsWith("n:cook:"));
-  need(!!st, "K-04 に n:cook が無い（U-13 の推奨 C の形でない）");
-  const N = Number(st.ev.split(":")[2]);
+add("IQ-3 クッキングの段の終わりは K-77 の回数（n:cook:N。はじめから数える）で読み、趣味のレベルでは終わらない。回数は値の差し替えだけで替わる", (env) => {
+  /* K-77 の回数の条件は、どれも趣味の名前で書く（実装は、趣味の名前でない n: を1度の行動として読むため） */
+  const counts = env.K["K-77"].filter((x) => x.ev.startsWith("n:"));
+  need(counts.length >= 1 && counts.every((x) => countOf(x.ev) && PLAY[countOf(x.ev).hobby]),
+    `K-77 の回数の条件の形: ${counts.map((x) => x.ev).join(", ")}`);
+  const st = counts.find((x) => countOf(x.ev).hobby === "cook");
+  need(!!st, "K-77 にクッキングの回数の条件が無い");
+  const N = countOf(st.ev).n;
   need(N >= 2, `段の終わりの回数 ${N}（見本の前提: 先に作った1回のあとに、まだ届かない回が要る）`);
-  /* その段の、条件つきの手順の前までを本人の操作で終える */
+  /* その段の、回数の条件の前までを本人の操作で終える */
   const toLv = (e, s0) => {
     let s = s0;
-    for (const x of e.K["K-04"]) {
-      if (x.stage > st.stage || (x.stage === st.stage && x.ev.includes(":"))) break;
-      if (x.ev.includes(":")) continue;
+    for (const x of e.K["K-77"]) {
+      if (x.stage > st.stage || (x.stage === st.stage && countOf(x.ev))) break;
+      if (countOf(x.ev)) continue;
       s = drive(e, s, [ev(x.ev)]);
     }
     return s;
   };
   let s = toLv(env, quiet(env));
   s = drive(env, s, [xpTo(env, "cook", 6)]);
-  need(s.intro.done[st.ev] === undefined, "C の形なのにレベルで終えた");
+  need(s.intro.done[st.ev] === undefined, "趣味のレベルで終えた");
   /* 回数ははじめから数える: 手順「初めて料理を作る」の1回も入る */
   const have = s.intro.seen?.cook ?? 0;
   need(have >= 1 && have < N, `先に作った回数 ${have}（見本の前提）`);
   const before = s.residentXp;
   s = drive(env, s, Array.from({length: N - 1 - have}, () => ev("cook")));
-  need(s.intro.done[st.ev] === undefined, "C の形で回数に届く前に終えた");
+  need(s.intro.done[st.ev] === undefined, "回数に届く前に終えた");
   s = drive(env, s, [ev("cook")]);
   need(s.intro.done[st.ev] !== undefined && s.residentXp - before === st.xp,
-    "C の形で回数に届いて終えない");
-  /* B の形（U-13 の答えが B）に値だけ差し替える: 「クッキングを Lv3」は経験値で終わり、回数では終わらない */
-  const b = env.with({"game/v4/k.gen": [[`"ev": "${st.ev}"`, "\"ev\": \"lv:cook:3\""]]});
-  let u = toLv(b, quiet(b));
-  u = drive(b, u, Array.from({length: N}, () => ev("cook")));
-  need(u.intro.done["lv:cook:3"] === undefined, "B の形なのに回数で終えた");
-  u = drive(b, u, [xpTo(b, "cook", 3)]);
-  need(u.intro.done["lv:cook:3"] !== undefined, "B の形でレベルに届いて終えない");
-  /* A の形（U-13 の答えが A）は回数を1にするだけ: 開いた趣味を一度遊べば、待たずに次の段の頭を出す */
-  const a = env.with({"game/v4/k.gen": [[`"ev": "${st.ev}"`, "\"ev\": \"n:cook:1\""]]});
-  const w = toLv(a, quiet(a));
-  need(w.intro.done["n:cook:1"] !== undefined && a.lv.introNext(w)?.stage === st.stage + 1,
-    `A の形で次の段の頭を出さない: ${JSON.stringify(a.lv.introNext(w))}`);
+    "回数に届いて終えない");
+  /* 値だけ差し替える（回数を2に）: 先に作った1回のあと、もう1回で終える */
+  const two = env.with({"game/v4/k.gen": [[`"ev": "${st.ev}"`, "\"ev\": \"n:cook:2\""]]});
+  let u = toLv(two, quiet(two));
+  need(u.intro.done["n:cook:2"] === undefined, "差し替えた回数に届く前に終えた");
+  u = drive(two, u, [ev("cook")]);
+  need(u.intro.done["n:cook:2"] !== undefined, "差し替えた回数で終えない");
   return true;
 });
 
-add("IQ-4 導入クエストだけで最後の段（ペット）まで届く。デイリーをしない人も届く（V-A05-3）", (env) => {
-  const {s} = walkIntro(env, quiet(env));
+add("IQ-4 導入クエストだけで3つ目の趣味（選ぶ段）まで届き、その先の段には届かない（4つ目から先はデイリーの島民経験値。V-A05-3・J-2）", (env) => {
+  const {s, log} = walkIntro(env, quiet(env), "gourmet", ctx(), false);
   const u = env.K["K-03"];
-  need(env.lv.residentLevel(s.residentXp) >= u.pet && s.hobbies.pet,
-    `導入クエストだけで Lv${env.lv.residentLevel(s.residentXp)}`);
-  need(Object.values(s.daily.tasks).length === 0, "デイリーを使った（見本の前提）");
-  const upto = env.K["K-04"].filter((x) => x.stage < 5).reduce((a, x) => a + x.xp, 0);
-  need(upto >= env.lv.levelFloor(u.pet), "ペットの段の前までの合計が足りない");
-  return true;
-});
-
-add("IQ-5 切り替えで終えた扱いの手順（M-2 B）は飛ばし、残りを並びの順に出す", (env) => {
-  const s = quiet(env);
-  s.intro = {done: {dispatch: T0 - H, cook: T0 - H}};
-  s.residentXp = 50 + 80;
-  const n = env.lv.introNext(s);
-  need(n.ev === "pick", `次: ${n.ev}`);
-  const t = drive(env, s, [ev("pick"), ev("shake")]);
-  need(env.lv.introNext(t).ev === "eat", `終えた扱いの手順を出した: ${env.lv.introNext(t).ev}`);
-  need(t.intro.done.cook === T0 - H, "終えた扱いの時刻を書き換えた");
+  const lv = env.lv.residentLevel(s.residentXp);
+  need(lv >= u.choice && s.hobbies.gourmet?.by === "choice", `導入クエストだけで Lv${lv}・選ぶ段に届かない`);
+  need(lv < u.remaining && !s.hobbies.photo && !s.hobbies.pet, `導入クエストだけで Lv${lv}・4つ目が開いた`);
+  need(log.every((x) => x.done) && log.length < env.K["K-77"].length, "届く手順を残した・全部終えた");
+  const nx = env.lv.introNext(s);
+  need(nx && env.en.view4(s, ctx(), env.reg).intro.step.reachable === false, "届かない段の手順を届くと出した");
+  need(s.daily.tasks.length === 0, "デイリーを使った（見本の前提）");
   return true;
 });
 
@@ -684,7 +788,8 @@ add("DL-1 当日の初回アクセスで作って書き、同じ日の2度目は
   const {call, clock} = v4Caller(env, f);
   const r1 = await call("GET", "/game/v4/me", "Bearer owner");
   const d1 = dump(f)[TR(UID.owner)].daily;
-  need(r1.body.me.daily.tasks.length === env.K["K-05"] && d1?.at === T0, "初回に作らない");
+  /* はじめの日に出せるのは 拾う・揺する・掘る・旅 の3種類（K-05 がそれより多ければ種類の数まで） */
+  need(r1.body.me.daily.tasks.length === Math.min(env.K["K-05"], 3) && d1?.at === T0, "初回に作らない");
   const w1 = f.stats.writes.length;
   clock.t += 5 * H;
   const r2 = await call("GET", "/game/v4/me", "Bearer owner");
@@ -702,14 +807,19 @@ add("DL-1 当日の初回アクセスで作って書き、同じ日の2度目は
   return true;
 });
 
-add("DL-2 日の区切りは、いまのゲームの adDay（日本時間の朝4時）にそろえる", (env) => {
-  const before = Date.UTC(2026, 11, 20, 18, 59, 59);
-  const after = Date.UTC(2026, 11, 20, 19, 0, 0);
+add("DL-2 日の区切りは日本時間の K-76 時（0時。島の記録と同じ）で、いまのゲームの朝4時（adDay）ではない", (env) => {
+  const h = env.K["K-76"].hourJst;
+  const before = Date.UTC(2026, 11, 20, 15 + h, 0, 0) - 1000;
+  const after = before + 1000;
   need(env.day.day4(before) === "2026-12-20" && env.day.day4(after) === "2026-12-21",
-    `4時で切らない: ${env.day.day4(before)} / ${env.day.day4(after)}`);
+    `K-76 時で切らない: ${env.day.day4(before)} / ${env.day.day4(after)}`);
   for (let t = T0; t < T0 + 3 * DAY; t += 37 * MIN) {
-    need(env.day.day4(t) === env.rules.adDay(t), "adDay と違う日");
+    const want = new Date(t + 9 * H - h * H).toISOString().slice(0, 10);
+    need(env.day.day4(t) === want, `${new Date(t).toISOString()} の日が ${env.day.day4(t)}（${want} のはず）`);
   }
+  /* 日本時間の0時から4時のあいだは、いまのゲームの日（前の日）と違う日になる */
+  const night = Date.UTC(2026, 11, 20, 17, 0, 0);
+  need(h !== 0 || env.day.day4(night) !== env.rules.adDay(night), "朝4時（adDay）で切っている");
   const s = env.en.fresh4(ME, before - H);
   env.dl.ensureDaily(s, W1, ME, before - H);
   need(env.dl.ensureDaily(s, W1, ME, before) === false &&
@@ -755,15 +865,26 @@ function okFor(t, s, w) {
   return false;
 }
 
+/** 依頼の種類（型と対象。見張りが別に持つ） */
+const ALL_KINDS = [{type: "gather", target: "pick"}, {type: "gather", target: "shake"},
+  {type: "trip"}, {type: "cook"}, {type: "dine"}, {type: "photo"}, {type: "edit"}, {type: "pet"}];
+
 /**
- * 件数・量の幅・時間の上限を見る。
+ * 件数・種類・量の幅・時間の上限を見る。
  * @param {object} env 一式
  * @param {object} d デイリー
+ * @param {object} s 書類
+ * @param {object} w 島の様子
  * @return {string | null} 落ちた理由
  */
-function bounds(env, d) {
+function bounds(env, d, s, w) {
   const D = env.K["K-07"];
-  if (d.tasks.length !== env.K["K-05"]) return `件数 ${d.tasks.length}`;
+  const kinds = ALL_KINDS.filter((t) => okFor(t, s, w)).length;
+  if (d.tasks.length !== Math.min(env.K["K-05"], kinds)) {
+    return `件数 ${d.tasks.length}（出せる種類 ${kinds}）`;
+  }
+  const keys = d.tasks.map((t) => `${t.type}:${t.target ?? ""}`);
+  if (new Set(keys).size !== keys.length) return `同じ種類を重ねた: ${keys.join(",")}`;
   let total = 0;
   for (const t of d.tasks) {
     const [lo, hi] = D.types[t.type];
@@ -776,7 +897,7 @@ function bounds(env, d) {
   return null;
 }
 
-add("DL-3 作り方は決定的（日付と uid と状態だけ）で、件数 K-05・量は K-07 の幅・1件10分以内・合計15分以内", (env) => {
+add("DL-3 作り方は決定的（日付と uid と状態だけ）で、件数は K-05（出せる種類の数まで。重ねない）・量は K-07 の幅・1件と合計の分は K-07 の上限まで", (env) => {
   const run = (e) => {
     for (const st of states(e)) {
       for (let d = 0; d < 40; d++) {
@@ -785,7 +906,7 @@ add("DL-3 作り方は決定的（日付と uid と状態だけ）で、件数 K
           const a = e.dl.makeDaily(st.s, st.world, uid, now);
           const b = e.dl.makeDaily(structuredClone(st.s), st.world, uid, now + 3 * H);
           if (!same(a.tasks, b.tasks)) return `${st.name} で同じ日に違う中身`;
-          const why = bounds(e, a);
+          const why = bounds(e, a, st.s, st.world);
           if (why) return `${st.name}: ${why}`;
         }
       }
@@ -822,7 +943,7 @@ add("DL-4 作った依頼は、どの状態でも達成できる型だけ（V-G0
  */
 function withTasks(env, tasks) {
   const s = env.en.fresh4(ME, T0);
-  s.intro = {done: Object.fromEntries(env.K["K-04"].map((x) => [x.ev, T0])), seen: {}};
+  s.intro = {done: Object.fromEntries(env.K["K-77"].map((x) => [x.ev, T0])), seen: {}};
   s.daily = {day: env.day.day4(T0), at: T0, tasks: tasks.map((t, i) => ({
     id: `d${i}`, target: null, n: 0, done: null, op: null, ...t}))};
   return s;
@@ -1078,7 +1199,7 @@ add("OP-6 見積もりの秒は、数値の試算の前提と同じ（BAL-30 と
   }
   const pick = A.walkPick + A.actPick;
   const want = {gather: pick, trip: A.dispatch,
-    cook: A.walkStove + SIM.cookSec(k, 1) + 3 * pick, dine: SIM.dineSec(k),
+    cook: A.walkStove + A.startSec + SIM.dishSec(k, CONTENT.RECIPES[0]) + A.admin + 3 * pick, dine: SIM.dineSec(k),
     photo: SIM.photoSec() / k["K-40"].value.hitBase, edit: A.admin + SIM.photoSec(), pet: A.petCare};
   for (const [type, sec] of Object.entries(want)) {
     const got = env.dl.unitSec({type, target: "pick"});
@@ -1113,13 +1234,18 @@ const breaks = {
   "lv-entry": {why: "数える行動のたびに島民経験値を足す（入口を増やす）",
     patches: B("game/v4/engine", "(0, level_1.noteEvent)(s, ev);",
       "(0, level_1.noteEvent)(s, ev); (0, level_1.gainResident)(s, 1);"),
-    red: ["LV-3", "IQ-1", "IQ-3", "DL-5"]},
+    red: ["LV-3", "IQ-1", "IQ-3", "DL-5", "UN-5"]},
   "un-order": {why: "選ぶ段で残りも開く",
     patches: B("game/v4/level", "if (c && lv >= u.remaining)", "if (c && lv >= u.choice)"),
-    red: ["UN-1"]},
-  "un-u11": {why: "名所0の島でも名所写真家を選べる（U-11 を見ない）",
-    patches: B("game/v4/level", "answers_1.ANSWERS.U11 !== \"B\" || world.landmarks > 0", "true"),
+    red: ["UN-1", "IQ-4", "UN-5"]},
+  "un-u11": {why: "名所0の島では名所写真家を選べない（U-11 のご回答 C を読まず、前の B の形にする）",
+    patches: B("game/v4/level", "return !((_a = s.hobbies) === null || _a === void 0 ? void 0 : _a[h]); });",
+      "return !((_a = s.hobbies) === null || _a === void 0 ? void 0 : _a[h]) && (h !== \"photo\" || _world.landmarks > 0); });"),
     red: ["UN-2"]},
+  "un-pace": {why: "デイリーを1日3件に戻す（K-05 を読まない）",
+    patches: B("game/v4/daily", "Math.min(Math.max(0, Math.floor(k_gen_1.K[\"K-05\"])), pool.length)",
+      "Math.min(3, pool.length)"),
+    red: ["UN-5", "DL-3"]},
   "un-keep": {why: "開いている趣味を、島民レベルの理由で開き直す",
     patches: B("game/v4/level", "if ((_a = s.hobbies) === null || _a === void 0 ? void 0 : _a[h])\n            return;",
       "if (((_a = s.hobbies) === null || _a === void 0 ? void 0 : _a[h]) && s.hobbies[h].by === \"level\")\n            return;"),
@@ -1131,28 +1257,23 @@ const breaks = {
     red: ["IQ-1"]},
   "iq-seen": {why: "先にやってあった行動を数えない",
     patches: B("game/v4/level", "if (!cap)\n            continue;", "continue;"),
-    red: ["IQ-1", "IQ-2", "IQ-3", "IQ-4", "IQ-5", "LV-3"]},
-  "iq-cond": {why: "段の終わりの条件を読まない（全部1度の行動として読む）",
-    patches: B("game/v4/level", "/^(lv|n):([a-z]+):(\\d+)$/", "/^$/"),
-    red: ["IQ-1", "IQ-3", "IQ-4", "LV-3"]},
-  "iq-count": {why: "回数の条件をレベルで読む（U-13 の C を B として読む）",
-    patches: B("game/v4/level", "const got = c.kind === \"lv\" ?", "const got = c.kind !== \"once\" ?"),
-    /* いまの K-04 が C の形なので、導入クエストを最後まで歩く確かめ（IQ-1・IQ-4・LV-3）も赤くなる */
-    red: ["IQ-1", "IQ-3", "IQ-4", "LV-3"]},
+    red: ["IQ-1", "IQ-2", "IQ-3", "IQ-4", "LV-3", "UN-5"]},
+  "iq-cond": {why: "段の終わりの回数の条件を読まない（全部1度の行動として読む）",
+    patches: B("game/v4/level", "/^n:([a-z]+):(\\d+)$/", "/^$/"),
+    red: ["IQ-1", "IQ-3", "IQ-4", "LV-3", "UN-5"]},
+  "iq-count": {why: "回数の条件を1度の行動として数える（1回で終える）",
+    patches: B("game/v4/level", "need: c.n }", "need: 1 }"),
+    red: ["IQ-1", "IQ-3", "UN-5"]},
   "iq-xp": {why: "手順を終えても島民経験値を付けない",
     patches: B("game/v4/level", "gainResident(s, st.xp)", "gainResident(s, 0)"),
-    red: ["IQ-1", "IQ-2", "IQ-3", "IQ-4", "LV-3"]},
-  "iq-skip": {why: "終えた扱いの手順を数で読み、並びの頭から出す",
-    patches: B("game/v4/level", "introSteps().find((st) => done[st.ev] === undefined)",
-      "introSteps().find((st, i) => i >= Object.keys(done).length)"),
-    red: ["IQ-5"]},
+    red: ["IQ-1", "IQ-2", "IQ-3", "IQ-4", "UN-5"]},
   "dl-twice": {why: "同じ日でもデイリーを作り直す",
     patches: B("game/v4/daily", "if (s.daily && s.daily.day === (0, day_1.day4)(now))", "if (false)"),
     /* 作り直すと進みが消えるので、デイリーと導入の進みを読む確かめも赤くなる。デイリーが5件（K-05。2026-12-12）になってから、
        段の終わりの条件を歩く IQ-3 も赤くなる */
     red: ["DL-1", "DL-2", "DL-5", "IQ-1", "IQ-3", "IQ-4", "OP-2", "OP-5"]},
-  "dl-day": {why: "日の区切りを世界時の0時にする",
-    patches: B("game/v4/day", "(0, rules_gen_1.adDay)(now)", "new Date(now).toISOString().slice(0, 10)"),
+  "dl-day": {why: "日の区切りを、いまのゲームの朝4時にする（K-76 を読まない）",
+    patches: B("game/v4/day", "k_gen_1.K[\"K-76\"].hourJst * 3600000", "4 * 3600000"),
     red: ["DL-2"]},
   "dl-time": {why: "1件と合計の時間の上限を見ない",
     patches: {"game/v4/daily": [["taskMin(kind, need) > D.maxMin", "false"],
@@ -1167,7 +1288,7 @@ const breaks = {
   "dl-carry": {why: "前の日の依頼を持ち越す",
     patches: B("game/v4/daily", "s.daily = makeDaily(s, world, uid, now);",
       "s.daily = s.daily ? {...s.daily, day: (0, day_1.day4)(now)} : makeDaily(s, world, uid, now);"),
-    red: ["DL-1", "DL-6"]},
+    red: ["DL-1", "DL-6", "UN-5"]},
   "cd-each": {why: "使った分が一斉に戻る（いちばん新しい1つが戻るまで、全部戻らない）",
     patches: B("game/v4/cooldown", ".filter((t) => t + ms > now)",
       ".filter((t, _i, xs) => Math.max(...xs) + ms > now)"),
