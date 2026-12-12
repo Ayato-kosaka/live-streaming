@@ -260,6 +260,8 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+/* 歩く画面が続けて落ちた端末（`guard.ts` の段 3・0076）は、島を歩くを出さない。箱は残す（全景の札の解を変えない） */
+.gi-frame[data-still] .gi-walk { visibility: hidden; }
 .gi-walk-art { flex: none; display: block; width: 50px; height: 50px; filter: drop-shadow(0 1.5px 0 rgba(168, 97, 21, 0.35)); }
 .gi-walk-cap { flex: 1; text-align: center; white-space: nowrap; text-shadow: 0 1px 0 #fff3c4; }
 /* 足踏み: かかとを軸に、つま先を上げて下ろす（1.2 秒に1歩）。足あとは上から順に浮かんで消える */

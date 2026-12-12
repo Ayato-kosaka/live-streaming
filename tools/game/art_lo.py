@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """
-建物の絵（家・施設・名所。1単位 10px。G-130）の**小さい写し**を焼いて、目録に並べる。
+建物の絵（家・施設・名所。1単位 10px。G-130）の**小さい写し**と**中くらいの写し**を焼いて、目録に並べる。
 
-島の描き手（`components/game/scene.ts`）は、引きと遠くの建物をこの写し（1単位 `LO_PPU` px 前後）で描き、
-近景のカメラの周り（画面の外の1画面ぶんまで）に入った建物だけ、元の絵を後から読んで差し替える。
-元の絵は 62枚で 25MB あり、島に入るたびに全部を読むとスマホで出せなかった（#1660）。
+島の描き手（`components/game/scene.ts`）は、引きと遠くの建物を小さい写し（`lo`。1単位 `LO_PPU` px 前後）で描き、
+近景のカメラの周りに入った建物だけ、細かい絵を後から読んで差し替える。元の絵は 62枚で 25MB あり、島に入るたびに
+全部を読むとスマホで出せなかった（#1660）。差し替える細かい絵は、近景が1単位 `MD_PPU` px で足りる端末（スマホ）では
+中くらいの写し（`md`）、足りない端末（PC・タブレット）では元の絵。元の絵を開くと1枚 31〜42MB になり、スマホで
+近景を歩くと描くプロセスが落ちた（#375・G-156）
 
 - 写すのは `site/public/game/{house,facility,plot}/` の絵のうち、長い辺が `MIN_SIDE` px を超えるもの
   （1単位 10px の建物の絵。古い端末の絵の上限 2048px を越える）。屋台や小物の小さい絵は写さない
-- 写しは `site/public/game/lo/<元と同じ置き場>/<元と同じ名>.webp`。縮める割合は `LO_PPU ÷ ART_PX_PER_UNIT`
-  （`layout.ts` の数を読む）。縮めるときは透明の縁が黒ずまないよう、色に透明度を掛けてから縮める
-- 目録の行に `lo: {src, w, h, of}` を足す（`of` は元の絵の中身のハッシュの頭 12 字）。元の絵が描き直されて
-  ハッシュが合わなくなった写しは焼き直す。目録の行を書き直す道具（`game_art.py`・`plotbefore.mjs`）は `lo` を
-  持ち越さないので、その行は写しが無いまま（描き手は元の絵を読む）になり、`--check` と `gamedef.mjs` が落ちる
+- 写しは `site/public/game/<lo|md>/<元と同じ置き場>/<元と同じ名>.webp`。縮める割合は `LO_PPU`（`MD_PPU`）÷
+  `ART_PX_PER_UNIT`（`layout.ts` の数を読む）。縮めるときは透明の縁が黒ずまないよう、色に透明度を掛けてから縮める
+- 目録の行に `lo: {src, w, h, of}` と `md: {src, w, h, of}` を足す（`of` は元の絵の中身のハッシュの頭 12 字）。
+  元の絵が描き直されてハッシュが合わなくなった写しは焼き直す。目録の行を書き直す道具（`game_art.py`・`plotbefore.mjs`）は
+  `lo`・`md` を持ち越さないので、その行は写しが無いまま（描き手は元の絵を読む）になり、`--check` と `gamedef.mjs` が落ちる
 
   python3 tools/game/art_lo.py            # 焼く（変わっていない写しは焼き直さない）・目録に並べる・重さの表
   python3 tools/game/art_lo.py --force    # 全部焼き直す
@@ -36,11 +38,14 @@ REPO = Path(__file__).resolve().parents[2]
 PUB = REPO / "site" / "public"
 ART = PUB / "game" / "art.json"
 LAYOUT = REPO / "site" / "components" / "game" / "layout.ts"
-LO_DIR = "/game/lo/"
 DIRS = ("/game/house/", "/game/facility/", "/game/plot/")
 #: 写しの細かさ（1 ワールド単位あたりの px）。引きは 1単位 0.5px 以下、近景のスマホでも 5px なので、
 #: 遠くの建物はこれで足り、近くの建物だけ元の絵（10px）に差し替える
 LO_PPU = 2.5
+#: 中くらいの写しの細かさ。スマホの近景（画面の横幅 390px・画素比 2 で 1単位 5px）にちょうど足りる。開くと元の絵の 1/4
+MD_PPU = 5.0
+#: 写しの段（目録の鍵 → 細かさ・置き場）
+TIERS = {"lo": (LO_PPU, "/game/lo/"), "md": (MD_PPU, "/game/md/")}
 #: これより長い辺を持つ絵だけ写す
 MIN_SIDE = 2048
 #: webp の質（色・透明度）。写しは引きで 1単位 1px 前後に縮めて映すので、元の絵（q70〜85）より下げても見分けが付かない。
@@ -65,8 +70,8 @@ def wants_lo(e: dict) -> bool:
     return s.startswith(DIRS) and max(e.get("w", 0), e.get("h", 0)) > MIN_SIDE
 
 
-def lo_src(src: str) -> str:
-    return LO_DIR + src[len("/game/") :]
+def tier_src(tier: str, src: str) -> str:
+    return TIERS[tier][1] + src[len("/game/") :]
 
 
 def bake(src_path: Path, out: Path, w: int, h: int) -> None:
@@ -85,20 +90,22 @@ def main() -> int:
     if a.art != ART and not a.check:
         sys.exit("--art は --check のときだけ")
 
-    f = LO_PPU / art_ppu()
+    ppu = art_ppu()
     art = json.loads(a.art.read_text(encoding="utf-8"))
     by_src: dict[str, list[str]] = {}
     for k, e in art.items():
         if wants_lo(e):
             by_src.setdefault(e["src"], []).append(k)
-        elif "lo" in e:
-            if a.check:
-                print(f"余り: {k} は写さない絵なのに lo を持つ")
-            else:
-                del e["lo"]
+            continue
+        for tier in TIERS:
+            if tier in e:
+                if a.check:
+                    print(f"余り: {k} は写さない絵なのに {tier} を持つ")
+                else:
+                    del e[tier]
 
     bad = 0
-    hi_total = lo_total = 0
+    total = {"hi": 0, **{t: 0 for t in TIERS}}
     rows = []
     for src, keys in sorted(by_src.items()):
         path = PUB / src.lstrip("/")
@@ -107,42 +114,52 @@ def main() -> int:
             bad += 1
             continue
         e0 = art[keys[0]]
-        w, h = max(1, round(e0["w"] * f)), max(1, round(e0["h"] * f))
-        want = {"src": lo_src(src), "w": w, "h": h, "of": digest(path)}
-        out = PUB / want["src"].lstrip("/")
-        fresh = out.is_file() and all(art[k].get("lo") == want for k in keys)
-        if a.check:
-            if not fresh:
-                print(f"古い・無い: {src}（{', '.join(keys)}）")
-                bad += 1
-        elif a.force or not fresh:
-            bake(path, out, w, h)
-        if not a.check:
-            for k in keys:
-                art[k]["lo"] = want
-        hi, lo = path.stat().st_size, out.stat().st_size if out.is_file() else 0
-        hi_total += hi
-        lo_total += lo
-        rows.append((src, e0["w"], e0["h"], w, h, hi, lo))
-
-    used = {lo_src(s) for s in by_src}
-    for p in sorted((PUB / LO_DIR.strip("/")).rglob("*.webp")) if (PUB / LO_DIR.strip("/")).is_dir() else []:
-        rel = "/" + p.relative_to(PUB).as_posix()
-        if rel not in used:
+        of = digest(path)
+        row = [src, e0["w"], e0["h"], path.stat().st_size]
+        total["hi"] += row[-1]
+        for tier, (tppu, _) in TIERS.items():
+            f = tppu / ppu
+            w, h = max(1, round(e0["w"] * f)), max(1, round(e0["h"] * f))
+            want = {"src": tier_src(tier, src), "w": w, "h": h, "of": of}
+            out = PUB / want["src"].lstrip("/")
+            fresh = out.is_file() and all(art[k].get(tier) == want for k in keys)
             if a.check:
-                print(f"余りの写し: {rel}")
-                bad += 1
-            else:
-                p.unlink()
+                if not fresh:
+                    print(f"古い・無い: {src} の {tier}（{', '.join(keys)}）")
+                    bad += 1
+            elif a.force or not fresh:
+                bake(path, out, w, h)
+            if not a.check:
+                for k in keys:
+                    art[k][tier] = want
+            size = out.stat().st_size if out.is_file() else 0
+            total[tier] += size
+            row += [f"{w}×{h}", size]
+        rows.append(row)
+
+    for tier, (_, tdir) in TIERS.items():
+        used = {tier_src(tier, s) for s in by_src}
+        root = PUB / tdir.strip("/")
+        for p in sorted(root.rglob("*.webp")) if root.is_dir() else []:
+            rel = "/" + p.relative_to(PUB).as_posix()
+            if rel not in used:
+                if a.check:
+                    print(f"余りの写し: {rel}")
+                    bad += 1
+                else:
+                    p.unlink()
 
     if not a.check:
         ART.write_text(json.dumps(dict(sorted(art.items())), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
-    print(f"\n| 元の絵 | 元（px） | 写し（px） | 元（KB） | 写し（KB） |")
-    print("| --- | --- | --- | --- | --- |")
-    for src, w0, h0, w, h, hi, lo in rows:
-        print(f"| {src} | {w0}×{h0} | {w}×{h} | {hi // 1024} | {lo // 1024} |")
-    print(f"\n{len(rows)}枚: 元 {hi_total / 1e6:.1f}MB → 写し {lo_total / 1e6:.2f}MB（1単位 {LO_PPU}px）")
+    print("\n| 元の絵 | 元（px） | 元（KB） | 小（px） | 小（KB） | 中（px） | 中（KB） |")
+    print("| --- | --- | --- | --- | --- | --- | --- |")
+    for src, w0, h0, hi, lo_wh, lo, md_wh, md in rows:
+        print(f"| {src} | {w0}×{h0} | {hi // 1024} | {lo_wh} | {lo // 1024} | {md_wh} | {md // 1024} |")
+    print(
+        f"\n{len(rows)}枚: 元 {total['hi'] / 1e6:.1f}MB → 小さい写し {total['lo'] / 1e6:.2f}MB（1単位 {LO_PPU}px）"
+        f"・中くらいの写し {total['md'] / 1e6:.2f}MB（1単位 {MD_PPU}px）"
+    )
     if a.check:
         print(f"落ちた行: {bad}")
     return 1 if bad else 0

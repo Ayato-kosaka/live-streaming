@@ -65,7 +65,7 @@ export const CITIES: CityRow[] = [
   /* 行く前の街（2026-12-12〜12-19 に滞在。#1618）。国の面はまだ無い（`travel.ts` の `CITY_ONLY`）。公開前の印は公開の枝で外した（運営が確かめてから出す） */
   { country: "croatia", slug: "split", name: "スプリト" },
   /* 行った街（2025-08・2026-08 に滞在）。小さな町（人口1,326人。ADR 0046）。公開前の印は公開の枝で外す（運営が確かめてから出す。#1536） */
-  { country: "georgia", slug: "kazbegi", name: "カズベキ", draft: true },
+  { country: "georgia", slug: "kazbegi", name: "カズベキ" },
   /* 行った街（2025-09〜2026-02 に長く滞在）。人口24万人あまりの港町。公開前の印は公開の枝で外す（運営が確かめてから出す。#1536） */
   { country: "georgia", slug: "batumi", name: "バトゥミ", draft: true },
   /* 行った街（2025-04-24〜05-21 のうちカイロ・ルクソール）。ガイドは書かず記事だけ（入口の面。#1534・ADR 0045）。
@@ -102,8 +102,8 @@ export const CITIES: CityRow[] = [
   /* 行った街（2025-03-28〜03-30 のうちケルン）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。
      2026-12-10 に公開した（#1615）。ベルリン（2024-12）は別の行 */
   { country: "germany", slug: "cologne", name: "ケルン", entry: true },
-  /* 行った街（2024-12-10〜12-25 のうちベルリン）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。公開前の印を付けておき、運営が出すときに外す */
-  { country: "germany", slug: "berlin", name: "ベルリン", entry: true, draft: true },
+  /* 行った街（2024-12-10〜12-25 のうちベルリン）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。2026-12-10 に公開した */
+  { country: "germany", slug: "berlin", name: "ベルリン", entry: true },
 ];
 
 /** 名簿の街。無ければ `undefined` */

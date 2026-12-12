@@ -57,7 +57,7 @@ import {
   AYATO_WALK_ROW,
   AYATO_WALK_SRC,
 } from "@/lib/ayatoArt";
-import { ART, FARM_BED_W, bridgeArt, farmArt, gameSize, hasGameArt, loOf, plotArt, plotKitArt, rideArt, sceneDish, spriteArt, stoveArt, townArt, unplaced, type Art } from "./art";
+import { ART, FARM_BED_W, bridgeArt, farmArt, gameSize, hasGameArt, loOf, mdOf, plotArt, plotKitArt, rideArt, sceneDish, spriteArt, stoveArt, townArt, unplaced, type Art } from "./art";
 import { bedLooks, farmStage, type BedLook, type FarmStage } from "./farm";
 import { KEEPERS, STORE_AT, STORE_LABEL } from "./keepers";
 import { rideOf } from "./rides";
@@ -88,6 +88,7 @@ import {
 } from "./layout";
 import { farIn, farLayout, type FarOut } from "./farLayout";
 import type { BridgeDef, HouseDef, IslandDef, PlotSite, PosterDef, Rect } from "./islands/types";
+import type { Lite } from "./guard";
 
 export { ACROSS, FOOT, SPAN_H };
 /** ジョイスティックの半径（画面 px）と、効き始め（割合） */
@@ -228,6 +229,8 @@ export type SceneOpts = {
   folk: FolkIn[];
   /** 最初の1枚を作るとき（住人・札・あやとを描かず、この窓だけを描く） */
   poster?: PosterDef;
+  /** 軽くする段（`guard.ts`。前の歩く画面が端末の中で落ちていたら上がる。決定の記録 0076） */
+  lite?: Lite;
   ev: SceneEvents;
 };
 
@@ -395,6 +398,8 @@ function watched(ev: SceneEvents, trail: Trail, frameNo: () => number): SceneEve
 export async function createScene(opts: SceneOpts): Promise<Scene> {
   const { def, host, surface, keys: keyEl, stick: stickEls } = opts;
   const poster = opts.poster ?? null;
+  /** 軽くする段（`guard.ts`）。1 から描く細かさを画素比 1 にして元の絵を開かない、2 から細かい地面を描かない */
+  const lite: Lite = poster ? 0 : (opts.lite ?? 0);
   /** 確かめる道具の口（`window.__gameCam`）を出すか。モックサーバー（手元の配り）のときだけ */
   const probe = !poster && mockFlagOf() !== null;
   const trail: Trail = [];
@@ -425,7 +430,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   const vw = () => (poster ? Math.round(poster.w * poster.res) : host.clientWidth || window.innerWidth);
   const vh = () => (poster ? Math.round(poster.h * poster.res) : host.clientHeight || window.innerHeight);
-  const res = poster ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+  const res = poster ? 1 : lite >= 1 ? 1 : Math.min(window.devicePixelRatio || 1, 2);
   /** 近景の段（G-131 の2段。1 = ちかく、`NEAR_SMALL_K` = 見わたす）。映す世界の広さを何倍にするか */
   let nearK = 1;
   /**
@@ -515,16 +520,19 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     upRun ??= pump();
   }
 
-  /** 読んだ絵を、割合 `f`（読んだ絵の 1px に対する）まで縮めて画素の置き場にする。縮めなかったら `f` は 1 */
-  function texOf(img: HTMLImageElement, f: number): { t: Texture; f: number } {
-    if (f >= 0.8) return { t: new Texture({ source: new ImageSource({ resource: img, autoGenerateMipmaps: true }) }), f: 1 };
+  /**
+   * 読んだ絵を、割合 `f`（読んだ絵の 1px に対する）まで縮めて画素の置き場にする。縮めなかったら `f` は 1。
+   * `mip` が偽なら縮めた段（ミップマップ。画素の 1/3 を足す）を作らない（近景でしか使わない細かい絵）
+   */
+  function texOf(img: HTMLImageElement, f: number, mip = true): { t: Texture; f: number } {
+    if (f >= 0.8) return { t: new Texture({ source: new ImageSource({ resource: img, autoGenerateMipmaps: mip }) }), f: 1 };
     const cv = document.createElement("canvas");
     cv.width = Math.max(1, Math.round(img.naturalWidth * f));
     cv.height = Math.max(1, Math.round(img.naturalHeight * f));
     const c = cv.getContext("2d")!;
     c.imageSmoothingQuality = "high";
     c.drawImage(img, 0, 0, cv.width, cv.height);
-    return { t: new Texture({ source: new CanvasSource({ resource: cv, autoGenerateMipmaps: true }) }), f: cv.width / img.naturalWidth };
+    return { t: new Texture({ source: new CanvasSource({ resource: cv, autoGenerateMipmaps: mip }) }), f: cv.width / img.naturalWidth };
   }
 
   /**
@@ -696,8 +704,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   let finePending = false;
   await cut(649);
   const FINE = 256;
-  /** 持っておく板の数。板の画素の合計が約 48MB に収まる数（解像度 2 で 45枚・3.5 で 14枚）。行き来で描き直さない */
-  const fineKeep = (R: number) => Math.max(12, Math.floor(48e6 / ((FINE * R) ** 2 * 4)));
+  /**
+   * 持っておく板の数。板の画素の合計が約 48MB に収まる数（解像度 2 で 45枚・3.5 で 14枚）。行き来で描き直さない。
+   * 歩く画面が端末の中で落ちたことのある端末（`guard.ts` の段 1）は半分の 24MB（0076）
+   */
+  const fineKeep = (R: number) => (lite >= 1 ? Math.max(9, Math.floor(24e6 / ((FINE * R) ** 2 * 4))) : Math.max(12, Math.floor(48e6 / ((FINE * R) ** 2 * 4))));
   /** 近景の倍率と端末の画素の比から、板の解像度（px/単位）。2〜3.5 の 0.5 きざみ（にじまない最小で、重さを抑える） */
   const fineResNow = () => Math.max(2, Math.min(3.5, Math.ceil(sN() * res * 2) / 2));
   function fineDrop(key: string) {
@@ -709,7 +720,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     fineTiles.delete(key);
   }
   function stepFine(v: View, now: number) {
-    const want = !poster && (mode === "near" ? !tr || tr.target === "near" : !!tr && tr.target === "near");
+    const want = !poster && lite < 2 && (mode === "near" ? !tr || tr.target === "near" : !!tr && tr.target === "near");
     fine.visible = want;
     if (!want) {
       for (const g of baseGround) g.visible = true;
@@ -4263,20 +4274,39 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     };
     walk(stage);
   }
-  /** 元の絵を読んで差し替える（読み終わる前に要らなくなったら捨てる） */
+  /**
+   * 中くらいの写し（1単位 5px）で足りるとみなす、映る細かさとの比。スマホ（横幅 440px まで・画素比 2）の近景は
+   * 写しの 1.1〜1.25倍の細かさで映すが、その拡大は見分けがつかない。足りない端末（PC の画素比 2・タブレット）は元の絵
+   */
+  const MD_SLACK = 1.25;
+  /** 細かい絵を読んでいる数（一度に読むのは1枚。開いた画素が同時に積み上がらないように） */
+  let sharping = 0;
+  /**
+   * 細かい絵を読んで差し替える（読み終わる前に要らなくなったら捨てる）。近景の細かさが中くらいの写しで足りる端末
+   * （スマホ）はそれを、足りない端末は元の絵を読む。元の絵は開くと1枚 31〜42MB で、縮めた写しを作るとさらに
+   * 15MB・絵の置き場に 20MB を握り、スマホで近景を歩くと描くプロセスが落ちた（#375・G-156）。
+   * 近景でしか使わないので、縮めた段（ミップマップ）は作らない
+   */
   function sharpen(url: string) {
     if (hiTex.has(url)) return;
     hiTex.set(url, null);
-    void loadImage(url).then((img) => {
+    const k = kOf.get(url) ?? 1;
+    const md = mdOf(url);
+    const base = md && k * pxMax <= md.f * MD_SLACK ? md : null;
+    sharping++;
+    void loadImage(base ? base.src : url).then((img) => {
+      sharping--;
       if (!alive || !img || hiTex.get(url) !== null) return;
-      const hi = texOf(img, Math.min(1, (kOf.get(url) ?? 1) * pxMax * 1.1));
+      const f0 = base ? base.f : 1;
+      const got = texOf(img, Math.min(1, (k * pxMax * 1.1) / f0), false);
+      const hi = { t: got.t, f: f0 * got.f };
       owned.push(hi.t);
       srcUrl.set(hi.t.source, url);
       hiTex.set(url, hi);
       swapTex(url, hi);
     });
   }
-  /** 写しに戻して、元の絵の画素を捨てる */
+  /** 小さい写しに戻して、細かい絵の画素を捨てる */
   function blunt(url: string) {
     const hi = hiTex.get(url);
     if (hi === undefined) return;
@@ -4290,34 +4320,47 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     hi.t.destroy(true);
   }
   let sharpAt = -1e9;
+  /** 細かい絵を持っておく数（近い順。中くらいの写しなら1枚 約 10MB） */
+  const HI_MAX = 6;
+  /** 細かい絵に差し替える近さ・持っておく近さ（画面の外の、画面の幅・高さの何倍まで） */
+  const SHARP_IN = 0.35;
+  const SHARP_KEEP = 1;
   /**
-   * 近景のカメラの周り（画面の外の1画面ぶんまで）に入った建物だけ、元の絵（1単位 10px）に差し替える。
-   * 2画面ぶんより離れた建物と、引きの建物は写しに戻す（元の絵は写しの 16倍の画素で、スマホの絵の置き場に全部は入らない）
+   * 近景のカメラの周り（画面の外の 0.35画面ぶんまで）に入った建物だけ、小さい写しを細かい絵に差し替える。一度に読むのは
+   * 1枚で、近い順。1画面ぶんより離れた建物・近い順で `HI_MAX` 枚を越えた建物・引きの建物は小さい写しに戻す。
+   * 映る細かさが小さい写しで足りるとき（見わたす・画素比 1）は差し替えない（#375・G-156）
    */
   function stepSharp(now: number) {
-    if (poster || !loTex.size || now - sharpAt < 250) return;
+    if (poster || lite >= 1 || !loTex.size || now - sharpAt < 250) return;
     sharpAt = now;
     const near = mode === "near" ? !tr || tr.target === "near" : !!tr && tr.target === "near";
-    const want = new Set<string>();
-    const keep = new Set<string>();
+    /** 道 → 画面からの離れ（画面の幅・高さの何倍か。画面に掛かっていれば 0） */
+    const dist = new Map<string, number>();
     if (near) {
       const v = nearView();
+      const ppuNow = sN() * res;
       for (const c of things.children) {
         if (!(c instanceof Sprite) || !c.visible) continue;
         const url = srcUrl.get(c.texture.source);
         if (!url) continue;
+        const lo = loTex.get(url);
+        if (lo && (lo.f / (kOf.get(url) ?? 1)) * MD_SLACK >= ppuNow) continue;
         const tw = c.texture.width * Math.abs(c.scale.x);
         const th = c.texture.height * Math.abs(c.scale.y);
         const x0 = c.x - tw * (c.scale.x < 0 ? 1 - c.anchor.x : c.anchor.x);
         const y0 = c.y - th * c.anchor.y;
         const dx = Math.max(v.x0 - (x0 + tw), x0 - (v.x0 + v.w), 0) / v.w;
         const dy = Math.max(v.y0 - (y0 + th), y0 - (v.y0 + v.h), 0) / v.h;
-        if (dx <= 1 && dy <= 1) want.add(url);
-        if (dx <= 2 && dy <= 2) keep.add(url);
+        const d = Math.max(dx, dy);
+        if (d <= SHARP_KEEP && d < (dist.get(url) ?? Infinity)) dist.set(url, d);
       }
     }
-    for (const url of want) sharpen(url);
+    const order = [...dist.entries()].sort((a, b) => a[1] - b[1]).slice(0, HI_MAX);
+    const keep = new Set(order.map(([u]) => u));
     for (const url of [...hiTex.keys()]) if (!keep.has(url)) blunt(url);
+    if (sharping) return;
+    const next = order.find(([u, d]) => d <= SHARP_IN && !hiTex.has(u));
+    if (next) sharpen(next[0]);
   }
 
   const SEE_A = 0.45;
@@ -4571,7 +4614,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       others: () => [...walkers.values()].filter((v) => v.box.visible).map((v) => ({ icon: v.icon, x: v.box.x, y: v.box.y })),
       /** 連れているペットの足元（ワールド単位）。連れていなければ null */
       pet: () => (pet.id && petBox.visible ? { id: pet.id, x: pet.x, y: pet.y } : null),
-      /** 建物の絵の細かさ: 元の絵に差し替えた道・読んでいる数・写しで描いている数（`stepSharp`） */
+      /** 建物の絵の細かさ: 細かい絵（中くらいの写しか元の絵）に差し替えた道・読んでいる数・写しで描いている数（`stepSharp`） */
       sharp: () => ({
         hi: [...hiTex.entries()].filter(([, v]) => v).map(([k]) => k),
         loading: [...hiTex.values()].filter((v) => !v).length,
