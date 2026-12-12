@@ -106,6 +106,8 @@ import { ARTICLE as BORJOMI_QUIET_TOWN } from "./georgia/borjomi-quiet-town";
 import { ARTICLE as ZUGDIDI_WALK } from "./georgia/zugdidi-walk";
 import { ARTICLE as ZUGDIDI_EAT_DRINK } from "./georgia/zugdidi-eat-drink";
 import { ARTICLE as MESTIA_FIRST_DAYS } from "./georgia/mestia-first-days";
+import { ARTICLE as KAZBEGI_BUS } from "./georgia/kazbegi-bus";
+import { ARTICLE as KAZBEGI_VALLEY } from "./georgia/kazbegi-valley";
 
 /**
  * 記事（`/travel/<国>/<街>/<話>`）の中身（焼いたもの）の名簿。鍵は `<国>/<街>/<話>`。
@@ -220,6 +222,8 @@ const ARTICLES: Record<string, GuideArticle> = {
   "georgia/zugdidi/walk": ZUGDIDI_WALK,
   "georgia/zugdidi/eat-drink": ZUGDIDI_EAT_DRINK,
   "georgia/mestia/first-days": MESTIA_FIRST_DAYS,
+  "georgia/kazbegi/bus": KAZBEGI_BUS,
+  "georgia/kazbegi/valley": KAZBEGI_VALLEY,
 };
 
 /** 記事の中身。**無ければ書き出しを止める**（名簿に在るのに中身の無い記事を黙って出さない） */
