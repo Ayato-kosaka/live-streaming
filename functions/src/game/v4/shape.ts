@@ -167,7 +167,13 @@ export type PetState4 = {
 
 /** 人×島の待ち（表1-3 の `local.{島}`） */
 export type Local4 = {
+  /** 採集ポイント → 使った時刻 */
   points: Record<string, number>;
+  /**
+   * 採集ポイント → 出る場所の番号（段3で足した欄）。採ったときに、戻ったあと出る場所を決めて書く。
+   * 一度も採っていないポイントは書かず、本人と島から決まる始めの場所に出る（`gather.ts`）
+   */
+  spots?: Record<string, number>;
   seats: Record<string, number[]>;
   shots: Record<string, number>;
   /** U-06 が C のときだけ: 章の島ごとの持ち物 */
