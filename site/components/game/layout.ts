@@ -816,12 +816,13 @@ export function makeGeo(def: IslandDef) {
   };
 }
 
-/** 第2版の新しい施設（G-136）。[遊び場の鍵, 家]。欄の無い島は空 */
+/** 第2版の新しい施設（G-136）と Ver.4 の宿。[遊び場の鍵, 家]。欄の無い島は空 */
 export function newFacilities(def: IslandDef): [string, HouseDef][] {
   const out: [string, HouseDef][] = [];
   if (def.seedShed) out.push(["seedShed", def.seedShed]);
   if (def.vet) out.push(["vet", def.vet]);
   if (def.coop) out.push(["coop", def.coop]);
+  if (def.inn) out.push(["inn", def.inn]);
   return out;
 }
 
