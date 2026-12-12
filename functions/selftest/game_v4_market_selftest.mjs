@@ -707,7 +707,7 @@ const breaks = {
     patches: B("game/v4/parts/market", "s.coins = (Number(s.coins) || 0) - f.spent;\n", ""),
     red: ["MK-3", "MK-4", "MK-5"]},
   "mk-race": {why: "買いの候補を取引の外で読む（同時の買いで数え直さない）",
-    patches: B("game/v4/serve", "side: await readSide(db, tx, route, reads, job.now)", "side: await readSide(db, null, route, reads, job.now)"),
+    patches: B("game/v4/serve", "side: await readSide(db, tx, route, reads, job.now, job.uid)", "side: await readSide(db, null, route, reads, job.now, job.uid)"),
     red: ["MK-5"]},
   "mk-sweep": {why: "期限切れを下げた買いを、やり直さない",
     patches: B("game/v4/serve", "await once4(db, job, reg) : first;", "first : first;"),
