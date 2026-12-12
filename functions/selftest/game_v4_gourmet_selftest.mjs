@@ -905,9 +905,10 @@ add("QZ-9 答えはサーバーが判定し、正しい項目は画面に先に�
     }
     return [];
   };
+  /* 美食家の欄だけでなく、口が返した本文の全体（ほかの欄も）を見る */
   for (const b of bodies) {
-    const leak = bad(b.me.gourmet);
-    need(!leak.length, `画面に返す美食家の欄に、正しい項目・種・控えがある: ${leak.join(" ")}`);
+    const leak = bad(b.me);
+    need(!leak.length, `口が返した本文に、正しい項目・種・控えがある: ${leak.join(" ")}`);
   }
   /* 入った直後: いまの問いは字だけ、まだの問いは字も無い、答え合わせはまだ無い */
   const entered = bodies[1].me.gourmet.play;
