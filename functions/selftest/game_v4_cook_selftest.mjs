@@ -787,8 +787,10 @@ add("QT-1 1日の枠は始めた1回で数える: 合図を出した・押した
   need(used("game4-act") === 1, `始める1回のほかに game4-act を使った（${used("game4-act")}）`);
   need(used("game4-play") === 2 * n + 1, `段の呼び出しを game4-play で数えない（${used("game4-play")} / ${2 * n + 1}）`);
   const inPlay = Object.values(env.reg.ops).filter((o) => o.inPlay).map((o) => o.type).sort();
-  /* 段の呼び出しの印を付けてよい操作（段ごとに1行足す。段6で美食家の答える・終えるを足した） */
-  const steps = ["cook.end", "cook.show", "cook.step", "gourmet.answer", "gourmet.finish"];
+  /* 段の呼び出しの印を付けてよい操作（段ごとに1行足す。段6で美食家の答える・終えるを、
+     段7で名所写真家の撮る・終えるを足した） */
+  const steps = ["cook.end", "cook.show", "cook.step", "gourmet.answer", "gourmet.finish",
+    "photo.finish", "photo.shoot"];
   need(same(inPlay, [...steps].sort()), `段の呼び出しの印が違う: ${inPlay.join(",")}`);
   const cap = env.h4.V4_QUOTA["game4-play"];
   need(cap === env.K["K-63"] * env.h4.PLAY_CALLS && env.h4.PLAY_CALLS >= 2 * Math.max(...env.K["K-27"].signalsByTier) + 1,

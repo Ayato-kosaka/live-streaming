@@ -537,8 +537,9 @@ add("ST-2 スタミナが減るのは、揺する・掘る・入店・撮影の�
   const K = env.K;
   const declared = Object.values(env.real.ops).filter((o) => o.stamina).map((o) => `${o.type}:${o.stamina}`);
   /* スタミナに触ってよい本物の操作（段ごとに1行足す。段5で料理を食べる dish.eat（回復する側）、
-     段6で美食家の入店を足した） */
-  const spends = ["gather:shake", "dish.eat:eat", "gourmet.enter:dine"];
+     段6で美食家の入店、段7で名所写真家の撮影を足した） */
+  const spends = ["gather:shake", "dish.eat:eat", "gourmet.enter:dine",
+    "photo.start:photo"];
   need(same([...declared].sort(), [...spends].sort()), `スタミナに触る本物の操作が表と違う: ${declared.join(",")}`);
   /* 減らす側は K-12 の行動だけ（eat は回復する側） */
   const uses = declared.filter((d) => !d.endsWith(":eat"));
