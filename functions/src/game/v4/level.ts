@@ -33,6 +33,10 @@ export type World4 = {
   landmarks: number;
   /** 開いている旅枠の数（段4。`travel.ts` の `tripSlotsOf`。無ければ、はじめから在る1つ） */
   tripSlots?: number;
+  /**
+   * 開いている編集所の同時処理枠の数（段8。`studio.ts` の `editLanesOf`。無ければ K-43 の初めの数）
+   */
+  editLanes?: number;
 };
 
 /* ======================================================= 島民レベル */

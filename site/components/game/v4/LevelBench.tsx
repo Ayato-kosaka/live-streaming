@@ -4,7 +4,7 @@
  * **島のくらし Ver.4 の確かめ台（`/me/game-v4` の中身）。**（#1763）
  *
  * 島民レベル・趣味の解放とロードマップ・導入クエスト・その日のデイリー・スタミナ・基本採集（段3。`GatherBench`）を、
- * 旅歩き（段4。`TravelBench`）を、名所写真家（段7。`PhotoBench`）を、売店とアプリのバフ（段11。`ShopBench`）を、市場（段12。`MarketBench`）を、ペット（段9。`PetBench`）を、本物の口（`/island-api/game/v4/*`）から読んで並べる。切り替えの前は、運営とテスターだけが試しの書類（`gameTrial`）で
+ * 旅歩き（段4。`TravelBench`）を、名所写真家（段7。`PhotoBench`）を、ショート編集所（段8。`StudioBench`）を、売店とアプリのバフ（段11。`ShopBench`）を、市場（段12。`MarketBench`）を、ペット（段9。`PetBench`）を、本物の口（`/island-api/game/v4/*`）から読んで並べる。切り替えの前は、運営とテスターだけが試しの書類（`gameTrial`）で
  * 動かせる。試しの書類のときだけ、行動を1つ数える・趣味の経験値を足す・始めからやり直す、の操作を出す（あとの段の
  * 遊びができるまでの代わり。本物の操作ができた行動（拾う・揺する・旅に出す・受け取る）は、試しの操作から外す）。
  *
@@ -24,6 +24,7 @@ import CookBench, { COOK_EVENTS } from "./CookBench";
 import GourmetBench from "./GourmetBench";
 import PhotoBench from "./PhotoBench";
 import ShopBench, { shopLine } from "./ShopBench";
+import StudioBench, { editNext, studioLine } from "./StudioBench";
 import MarketBench, { marketLine } from "./MarketBench";
 import { V4Defs } from "./ui";
 import PetBench from "./PetBench";
@@ -92,6 +93,9 @@ const WHY: Record<string, string> = {
   limit: "今日の分の上限に届きました。",
   active: "同じバフが効いています。使い切ってから使えます。",
   "no-item": "持っていません。",
+  "queue-full": "予約の列がいっぱいです。仕上がった分だけ、また入れられます。",
+  "no-done": "仕上がった編集はまだありません。",
+  started: "編集が始まった素材は、列から戻せません。",
   "listing-limit": "売りに出せる数がいっぱいです。売れるか取り下げるか、受け取ってから出してください。",
   "sold-out": "その値段までで買えるものが、もう残っていません。",
   gone: "その出品は、もう片づいています。",
@@ -111,7 +115,7 @@ function progressLine(p: Progress4 | undefined): string | null {
 }
 
 /** 本物の操作ができた行動（試しの操作には出さない） */
-const REAL = new Set(["pick", "shake", "dispatch", "receiveTrip", "trip2city", "dispatch2", ...COOK_EVENTS, "dine", "photo", "sellMedia", "adoptPet", "petCare"]);
+const REAL = new Set(["pick", "shake", "dispatch", "receiveTrip", "trip2city", "dispatch2", ...COOK_EVENTS, "dine", "photo", "sellMedia", "enqueue", "receiveEdit", "adoptPet", "petCare"]);
 
 /** 試しの操作の並び（遊びの流れの順。名前の無いものは後ろ。本物の操作ができた行動は外す） */
 function eventOrder(events: string[]): string[] {
@@ -127,9 +131,9 @@ function gatheredLine(g: Gathered4 | undefined): string | null {
   return `${foodName(g.food)}を ${g.n} つ${did}${g.stamina ? `（スタミナ −${g.stamina}）` : ""}`;
 }
 
-/** 次に何かが戻る時刻（採集のポイントか、スタミナの次の1つ。読み直す合図） */
+/** 次に何かが戻る時刻（採集のポイントか、スタミナの次の1つか、次に仕上がる編集。読み直す合図） */
 function nextChange(v: View4): number | null {
-  const at = [v.stamina.nextAt, v.gather.waiting.pick.nextAt, v.gather.waiting.shake.nextAt]
+  const at = [v.stamina.nextAt, v.gather.waiting.pick.nextAt, v.gather.waiting.shake.nextAt, editNext(v)]
     .filter((x): x is number => typeof x === "number");
   return at.length ? Math.min(...at) : null;
 }
@@ -159,7 +163,7 @@ export default function LevelBench() {
     if (r.ok) {
       setWhy(null);
       const got = gatheredLine(r.got?.gathered as Gathered4 | undefined) ?? travelLine(r.got) ?? shopLine(r.got)
-        ?? marketLine(r.got);
+        ?? marketLine(r.got) ?? studioLine(r.got);
       const moved = progressLine(r.got?.progress);
       setNote([got, moved].filter(Boolean).join("・") || "数えました（進みはありません）");
     } else {
@@ -274,6 +278,7 @@ export default function LevelBench() {
       <CookBench view={view} api={api} onView={setView} />
       <GourmetBench v={view} busy={busy} setBusy={setBusy} api={api} setView={setView} />
       <PhotoBench v={view} busy={busy} setBusy={setBusy} api={api} setView={setView} />
+      <StudioBench v={view} busy={busy} onSend={send} />
       <ShopBench v={view} busy={busy} onSend={send} />
       <MarketBench v={view} busy={busy} onSend={send} />
       <PetBench v={view} busy={busy} setBusy={setBusy} api={api} setView={setView} />
