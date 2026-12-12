@@ -69,7 +69,7 @@ const CONTROLS = [
   /* 描き手が、島の表ではなく前の式で並べる */
   ["draw-scene", "draw", "scene.ts", "for (const { keeper: k, at } of keepersOn(def)) {", 'for (const { keeper: k, at } of KEEPERS.map((keeper) => ({ keeper, at: (keeper.at === "recipe" ? def.recipe : def.store)!.stand }))) {'],
   /* 確かめ台が、いまの島の表から立たせる */
-  ["draw-bench", "draw", "DistrictBench.tsx", "const NPCS = keepersOn(D)", "const NPCS = keepersOn(BALKANS)"],
+  ["draw-bench", "draw", "DistrictBench.tsx", "const NPCS = keepersOn(D)\n", "const NPCS = keepersOn(BALKANS)\n"],
 ];
 
 const LEGS = ["v4-stand", "now-two", "art", "unknown", "names", "draw"];
@@ -218,7 +218,7 @@ function check(m, text) {
     ok("draw", count(s, "keepersOn(def)") === 1, "描き手が主を keepersOn(def) で並べていない");
     ok("draw", count(s, 'k.at === "recipe"') === 0 && count(s, "def.store)!.stand") === 0 && count(s, "of KEEPERS") === 0 && count(s, "KEEPERS.map") === 0, "描き手に前の「レシピ屋以外はみな売店の前」の式が残っている");
     const b = text["DistrictBench.tsx"];
-    ok("draw", count(b, "const D = ISLAND4;") === 1 && count(b, "const NPCS = keepersOn(D)") === 1, "確かめ台が Ver.4 の島の表から立たせていない");
+    ok("draw", count(b, "const D = ISLAND4;") === 1 && count(b, "const NPCS = keepersOn(D)\n") === 1, "確かめ台が Ver.4 の島の表から立たせていない");
   }
 
   return bad;

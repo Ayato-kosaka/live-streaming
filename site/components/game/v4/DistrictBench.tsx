@@ -125,12 +125,26 @@ const NEW_PATHS = D.paths.filter((p) => !OLD_PATHS.has(p.id));
 const NEW_AREAS = D.areas.filter((a) => !OLD_AREAS.has(a.id) || a.id === "market-square");
 /** いまの島の市場の面（宿が建つ所。引きの絵の古い市場を雪で覆う） */
 const OLD_MARKET = BALKANS.areas.find((a) => a.id === "market-square");
-/** 島に立つ NPC と立つ所（Ver.4 の島の表。`placeOf` の立ち位置）。奥から並べる */
-const NPCS = keepersOn(D).sort((a, b) => a.at[1] - b.at[1]);
-/** 名前を出す向き（混む所だけ。既定は点の上） */
-const LABEL_AT: Record<string, "below" | "right" | "left"> = {
+/**
+ * 島に立つ NPC と立つ所（Ver.4 の島の表。`placeOf` の立ち位置）。絵は島の上と同じ縮尺で、`w` は幅・`h` は足元から頭までの背
+ * （ワールド単位）。奥から並べる
+ */
+const NPCS = keepersOn(D)
+  .flatMap(({ keeper, at }) => {
+    const a = ART[keeper.id];
+    const e = gameSize(keeper.id);
+    return a?.src && e ? [{ id: keeper.id, at, w: e.w * a.k, h: e.h * e.anchor[1] * a.k }] : [];
+  })
+  .sort((a, b) => a.at[1] - b.at[1]);
+/** 行き先の点にそのまま立つ NPC の背（宿のネクストレベルニキ・レシピ屋のフレッド。名前を頭の上へ上げる。立たなければ 0） */
+const headOn = (p: XY) => NPCS.find(({ at }) => at[0] === p[0] && at[1] === p[1])?.h ?? 0;
+/**
+ * 名前を出す向き（混む所だけ。既定は点の上）。乗り場は、広場の中に立つタカシおじさん（西）と案内鳥（南東）と、
+ * 北の道しるべを避けて、点の右の少し上（`upright`）
+ */
+const LABEL_AT: Record<string, "below" | "right" | "left" | "upright"> = {
   kitchen: "below",
-  busstop: "right",
+  busstop: "upright",
   market: "left",
   edit: "below",
   "rest-bazaar": "below",
@@ -371,11 +385,9 @@ export default function DistrictBench({ v, busy, setBusy, api, setView }: Props)
           ))}
           {D.decor.filter((p) => p.zone === "ride-stop").map((p, i) => <Pic key={`r${i}`} k="adventure-signpost" x={p.x} y={p.y} w={60} />)}
           {/* 島に立つ NPC（島の上と同じ縮尺。足元が立ち位置） */}
-          {NPCS.map(({ keeper, at: [x, y] }) => {
-            const a = ART[keeper.id];
-            const e = gameSize(keeper.id);
-            return a?.src && e ? <Pic key={keeper.id} k={keeper.id} x={x} y={y} w={e.w * a.k} /> : null;
-          })}
+          {NPCS.map(({ id, at: [x, y], w }) => (
+            <Pic key={id} k={id} x={x} y={y} w={w} />
+          ))}
 
           {/* 採集の場所（出ているものは食材の絵） */}
           {(viewId === "all" ? [] : DESTS.filter((d) => d.kind === "gather" && inBox(d.at, view.box))).map((d) => {
@@ -399,11 +411,11 @@ export default function DistrictBench({ v, busy, setBusy, api, setView }: Props)
           {/* 名前 */}
           {shown.filter((d) => d.kind !== "gather" && d.kind !== "start" && (viewId !== "all" || ALL_LABELS.has(d.key))).map((d) => {
             const side = LABEL_AT[d.key];
-            const dx = side === "right" ? u(14) : side === "left" ? -u(14) : 0;
-            const dy = side === "below" ? u(26) : side ? u(5) : -u(14);
+            const dx = side === "right" || side === "upright" ? u(14) : side === "left" ? -u(14) : 0;
+            const dy = side === "below" ? u(26) : side === "upright" ? -u(8) : side ? u(5) : -u(14) - headOn(d.at);
             return (
               <text key={`t-${d.key}`} x={d.at[0] + dx} y={d.at[1] + dy} fontSize={fs} strokeWidth={u(3.5)}
-                className={`ds4-lb${side === "right" ? " is-start" : side === "left" ? " is-end" : ""}`}>
+                className={`ds4-lb${side === "right" || side === "upright" ? " is-start" : side === "left" ? " is-end" : ""}`}>
                 {label(d)}
               </text>
             );
