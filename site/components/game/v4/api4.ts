@@ -20,7 +20,8 @@ export type View4 = {
   place: "trial" | "live";
   day: string;
   coins: number;
-  stamina: { v: number; max: number };
+  /** `nextAt` は次の1つが戻る時刻（満タンなら null） */
+  stamina: { v: number; max: number; nextAt: number | null };
   resident: { level: number; xp: number; into: number; need: number; nextCoins: number };
   next: { what: Hobby4 | "choice"; level: number; xpLeft: number } | null;
   hobbies: { id: Hobby4; open: boolean; by: string | null; level: number }[];
@@ -35,8 +36,32 @@ export type View4 = {
     reward: { coins: number; xp: number };
     tasks: { id: string; type: string; target: string | null; need: number; n: number; done: boolean }[];
   };
+  /** 基本採集（`gather.ts` の `gatherView`。段3） */
+  gather: Gather4;
   /** 試しの書類のときだけ（押せる行動の並び） */
   trial?: { events: string[] } | null;
+};
+
+/** 採集ポイントの種類（拾う・揺する。揺するの中に掘るがある） */
+export type PointKind4 = "pick" | "shake";
+
+/** 基本採集の欄（出ているポイントだけ。戻るのを待っているものは数と時刻だけ） */
+export type Gather4 = {
+  points: { id: string; kind: PointKind4; spot: number; food: string; verb: "pick" | "shake" | "dig"; cost: number }[];
+  spots: Record<PointKind4, number>;
+  waiting: Record<PointKind4, { n: number; nextAt: number | null }>;
+  canShake: boolean;
+  have: Record<string, number>;
+};
+
+/** 採れたもの（`gather.ts` の `Gathered`） */
+export type Gathered4 = {
+  point: string;
+  kind: PointKind4;
+  food: string;
+  verb: "pick" | "shake" | "dig";
+  n: number;
+  stamina: number;
 };
 
 /** 1つの操作で進んだもの（`engine.ts` の `Progress4`） */

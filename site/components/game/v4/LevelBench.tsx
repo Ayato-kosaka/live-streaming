@@ -3,9 +3,10 @@
 /**
  * **島のくらし Ver.4 の確かめ台（`/me/game-v4` の中身）。**（#1763）
  *
- * 島民レベル・趣味の解放とロードマップ・導入クエスト・その日のデイリーを、本物の口（`/island-api/game/v4/*`）から
- * 読んで並べる。切り替えの前は、運営とテスターだけが試しの書類（`gameTrial`）で動かせる。試しの書類のときだけ、
- * 行動を1つ数える・趣味の経験値を足す・始めからやり直す、の操作を出す（あとの段の遊びができるまでの代わり）。
+ * 島民レベル・趣味の解放とロードマップ・導入クエスト・その日のデイリー・スタミナ・基本採集（段3。`GatherBench`）を、
+ * 本物の口（`/island-api/game/v4/*`）から読んで並べる。切り替えの前は、運営とテスターだけが試しの書類（`gameTrial`）で
+ * 動かせる。試しの書類のときだけ、行動を1つ数える・趣味の経験値を足す・始めからやり直す、の操作を出す（あとの段の
+ * 遊びができるまでの代わり。本物の操作ができた行動（拾う・揺する）は、試しの操作から外す）。
  *
  * 遊ぶ島の画面ではない。運営とテスターが、決まりどおりに進むかを見るための台。
  *
@@ -16,7 +17,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { onLocal } from "../local";
-import { realApi4, type Body4, type Hobby4, type Progress4, type Res4, type View4 } from "./api4";
+import { realApi4, type Body4, type Gathered4, type Hobby4, type Progress4, type Res4, type View4 } from "./api4";
+import GatherBench, { clock, foodName } from "./GatherBench";
 import "./level4.css";
 
 const HOBBY: Record<Hobby4, string> = {
@@ -70,6 +72,9 @@ const WHY: Record<string, string> = {
   quota: "今日の操作の上限に届きました。",
   "bad-request": "その操作は受け付けられませんでした。",
   locked: "その趣味はまだ開いていません。",
+  "not-now": "そのポイントは、まだ戻っていません。",
+  stamina: "スタミナが足りません。",
+  "stamina-guard": "その操作は受け付けられませんでした。",
   down: "島に届きませんでした。電波の良いところで、もう一度押してください。",
 };
 
@@ -86,10 +91,28 @@ function progressLine(p: Progress4 | undefined): string | null {
   return out.length ? out.join("・") : null;
 }
 
-/** 試しの操作の並び（遊びの流れの順。名前の無いものは後ろ） */
+/** 本物の操作ができた行動（試しの操作には出さない） */
+const REAL = new Set(["pick", "shake"]);
+
+/** 試しの操作の並び（遊びの流れの順。名前の無いものは後ろ。本物の操作ができた行動は外す） */
 function eventOrder(events: string[]): string[] {
-  const known = Object.keys(EV).filter((e) => events.includes(e));
-  return [...known, ...events.filter((e) => !EV[e])];
+  const left = events.filter((e) => !REAL.has(e));
+  const known = Object.keys(EV).filter((e) => left.includes(e));
+  return [...known, ...left.filter((e) => !EV[e])];
+}
+
+/** 採れたものを1行に */
+function gatheredLine(g: Gathered4 | undefined): string | null {
+  if (!g) return null;
+  const did = g.verb === "pick" ? "拾いました" : g.verb === "dig" ? "掘りました" : "揺すって採りました";
+  return `${foodName(g.food)}を ${g.n} つ${did}${g.stamina ? `（スタミナ −${g.stamina}）` : ""}`;
+}
+
+/** 次に何かが戻る時刻（採集のポイントか、スタミナの次の1つ。読み直す合図） */
+function nextChange(v: View4): number | null {
+  const at = [v.stamina.nextAt, v.gather.waiting.pick.nextAt, v.gather.waiting.shake.nextAt]
+    .filter((x): x is number => typeof x === "number");
+  return at.length ? Math.min(...at) : null;
 }
 
 function nextLine(v: View4): string {
@@ -116,7 +139,9 @@ export default function LevelBench() {
     if (r.me) setView(r.me);
     if (r.ok) {
       setWhy(null);
-      setNote(progressLine(r.got?.progress) ?? "数えました（進みはありません）");
+      const got = gatheredLine(r.got?.gathered as Gathered4 | undefined);
+      const moved = progressLine(r.got?.progress);
+      setNote([got, moved].filter(Boolean).join("・") || "数えました（進みはありません）");
     } else {
       setWhy(r.why);
       if (r.me) setNote(WHY[r.why] ?? `断られました（${r.why}）`);
@@ -139,6 +164,18 @@ export default function LevelBench() {
       live = false;
     };
   }, [api, signedIn]);
+
+  /* ポイントやスタミナが戻る時刻に、読み直す（開いたままでも押せるものが増える） */
+  const due = view ? nextChange(view) : null;
+  useEffect(() => {
+    if (!due) return;
+    const timer = setTimeout(() => {
+      void api.me().then((r) => {
+        if (r.ok) setView(r.me);
+      });
+    }, Math.min(30 * 60_000, Math.max(1000, due - Date.now() + 500)));
+    return () => clearTimeout(timer);
+  }, [api, due]);
 
   const send = useCallback(async (body: Body4) => {
     setBusy(true);
@@ -195,11 +232,20 @@ export default function LevelBench() {
         </div>
         <dl className="lv4-stats">
           <div><dt>コイン</dt><dd>{view.coins}</dd></div>
-          <div><dt>スタミナ</dt><dd>{view.stamina.v}/{view.stamina.max}</dd></div>
+          <div>
+            <dt>スタミナ</dt>
+            <dd>
+              {view.stamina.v}/{view.stamina.max}
+              {view.stamina.nextAt ? <span className="ga4-next">次の1つ {clock(view.stamina.nextAt)}</span> : null}
+            </dd>
+          </div>
         </dl>
       </section>
 
       {note ? <p className={`lv4-note${why ? " is-why" : ""}`} role="status">{note}</p> : null}
+
+      <GatherBench g={view.gather} stamina={view.stamina} busy={busy}
+        onTake={(point) => void send({ type: "gather", point })} />
 
       <div className="lv4-cols">
         <section className="lv4-card" aria-labelledby="lv4-daily">

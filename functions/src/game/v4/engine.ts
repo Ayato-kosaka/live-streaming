@@ -12,7 +12,9 @@
  *    （VM-11）、各部品の `settle`（時間の限りのある段の締め切りなど。VM-10）を呼ぶ
  * 2. **二重**: 同じ操作の番号が控えにあれば、前の結果を返して何もしない（G-92）
  * 3. **部品の `run`**: 写しを書き換えて、結果（`got`）と行動（`events`）を返す。断ったら
- *    写しを捨てる（頭で変わった分だけを書く）
+ *    写しを捨てる（頭で変わった分だけを書く）。続けて**スタミナの見張り**（`stamina.ts` の
+ *    `staminaGuard`。段3）: 部品が `stamina` に書いていない動き（書いていない操作が減らす・
+ *    K-12 と違う量を減らす・`eat` でない操作が戻す）は断って写しを捨てる（V-D03-2・V-D03-3・V-D03-8）
  * 4. **行動の数え（`credit`）**: 行動ごとに、導入クエストの数え（`noteEvent`）と
  *    デイリーの進み（`dailyHit`。達成したらその場で K-06 を付ける）。続けて、届いた手順を
  *    終え（K-04）、島民レベルで開く趣味を開く（K-03）。変わらなくなるまで繰り返す
@@ -26,10 +28,10 @@
 import {OPS_KEEP, OP_ID} from "../reducer";
 import {WEAR_DEFAULT} from "../rules.gen";
 import {level4} from "./catalog";
-import {meterRead, staminaRule} from "./cooldown";
 import {dailyHit, ensureDaily} from "./daily";
 import {day4} from "./day";
 import {K} from "./k.gen";
+import {staminaGuard, staminaView, type StaminaUse} from "./stamina";
 import {
   advanceIntro,
   choosable,
@@ -90,6 +92,11 @@ export type OpDef4<B> = {
   trialOnly?: boolean;
   /** 開いていなければ `locked` で断る趣味 */
   hobby?: Hobby4;
+  /**
+   * スタミナに触るなら、その形（使う行動か、料理を食べる `eat`。`stamina.ts`）。**書いていない
+   * 操作がスタミナを動かしたら、受け口が断る**（段3。試しだけの操作は見張りの外）
+   */
+  stamina?: StaminaUse;
   /** 書類の写しを書き換える。断るときは `{ok: false}`（写しは捨てる） */
   run(s: Life4, body: B, c: Ctx4): Done4;
 };
@@ -100,6 +107,7 @@ export type AnyOp4 = {
   parse(body: Json): unknown;
   trialOnly?: boolean;
   hobby?: Hobby4;
+  stamina?: StaminaUse;
   run(s: Life4, body: unknown, c: Ctx4): Done4;
 };
 
@@ -422,6 +430,9 @@ export function act4(
   const before = new Set(Object.keys(work.hobbies ?? {}));
   const r = def.run(work, act.body, c);
   if (!r.ok) return headOnly(false, {why: r.why});
+  const guard = def.trialOnly ? null :
+    staminaGuard(def.stamina, s, work, c.now);
+  if (guard) return headOnly(false, {why: guard});
   const p = credit(work, r.events ?? [], c);
   for (const h of Object.keys(work.hobbies ?? {}) as Hobby4[]) {
     if (!before.has(h) && !p.unlocked.includes(h)) p.unlocked.push(h);
@@ -455,8 +466,7 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
     place: c.place,
     day: today,
     coins: s.coins,
-    stamina: {v: meterRead(s.stamina, staminaRule(), c.now).v,
-      max: staminaRule().max},
+    stamina: staminaView(s, c.now),
     resident: {
       level: lv,
       xp: s.residentXp,
