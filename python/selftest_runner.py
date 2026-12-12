@@ -251,7 +251,9 @@ FRESH_PYC = True
 # 列の外の見張りが同じものに書かないことは、2026-10-24 に全部を strace にかけて確かめた
 LANES: dict[str, tuple[tuple[str, ...], str]] = {
     "functions/lib": (
-        ("functions/selftest/",),
+        ("functions/selftest/",
+         # 島のくらし Ver.4 の移行の下見。tsc で lib を書き出し、下見の道具に lib を読ませる
+         "python/admin/game_v4_dryrun_selftest.py"),
         "どれも tsc で functions/lib/ へ書き出してから、その lib を読む"
         "（predeploy は npm run build で同じところへ書く）。"
         "並べると、片方が書いている途中の lib をもう片方が読む"),
