@@ -17,7 +17,7 @@
  *   採集ポイントの種類・世話の種類）だけで決まり、対象を受け取らない
  * - **時間短縮（ジュエル・広告）は受け取らない**（V-D06-6）。ここの関数には進める量の引数が無い
  *
- * スタミナ（K-11・K-13）は4系統の外だが、同じ「ある時点の値とその時刻」の形なので、
+ * スタミナ（K-11・K-13・K-74）は4系統の外だが、同じ「ある時点の値とその時刻」の形なので、
  * 量の部品（`meterRead` ほか）を共に使う。
  *
  * 画面とサーバーを知らない純粋な関数だけを置く。数は K（`k.gen.ts`）からだけ読む。
@@ -215,11 +215,24 @@ export type Meter = {v: number; at: number};
 export type MeterRule = {max: number; stepMs: number};
 
 /**
- * スタミナの決まり（K-11・K-13）。島民レベルでは変えない（V-D03-1）。
+ * スタミナの上限（V-D03-1）: 島民レベル1で K-11、レベルが1つ上がるごとに K-74 の `perLevel` ずつ
+ * 増え、増える分は `maxBonus` で止まる（数値の試算 `sim.mjs` の `staminaCap` と同じ式）。
+ * @param {number} level 島民レベル（1 から）
+ * @return {number} 上限
+ */
+export function staminaMax(level: number): number {
+  const g = K["K-74"];
+  const lv = Number.isFinite(level) ? Math.max(1, Math.floor(level)) : 1;
+  return K["K-11"] + Math.min(g.maxBonus, g.perLevel * (lv - 1));
+}
+
+/**
+ * スタミナの決まり（上限は島民レベルで決まる K-11 ＋ K-74。戻る速さは K-13）。
+ * @param {number} level 島民レベル（1 から。省けば 1）
  * @return {MeterRule} 決まり
  */
-export function staminaRule(): MeterRule {
-  return {max: K["K-11"], stepMs: K["K-13"].secPerPoint * 1000};
+export function staminaRule(level = 1): MeterRule {
+  return {max: staminaMax(level), stepMs: K["K-13"].secPerPoint * 1000};
 }
 
 /**
