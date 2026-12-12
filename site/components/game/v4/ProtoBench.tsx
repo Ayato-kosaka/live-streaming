@@ -102,17 +102,30 @@ type Bench = {
 
 const DEFAULT: Bench = { game: "cook", lv: { cook: 1, photo: 1, quiz: 1 }, cook: COOK_K, photo: PHOTO_K, quiz: QUIZ_K, recipe: RECIPES[0].id, dish: QUIZ_DISHES[0].id };
 const BENCH_KEY = "gv4.bench";
+/**
+ * 控えの形。2 から、K の値は**既定から替えたものだけ**を控える。丸ごと控えると、既定を直しても
+ * （2026-12-12 の K-34・K-40）前に操作盤を触った人の画面は古い値のまま動く。1 の控え（K を丸ごと持つ）は K を読まない
+ */
+const BENCH_V = 2;
+
+/** 既定から替えた値だけ */
+function diffOf<T extends object>(now: T, def: T): Partial<T> {
+  const out: Partial<T> = {};
+  for (const key of Object.keys(now) as (keyof T)[]) if (JSON.stringify(now[key]) !== JSON.stringify(def[key])) out[key] = now[key];
+  return out;
+}
 
 function readBench(store: Store): Bench {
   try {
     const b = JSON.parse(store.get(BENCH_KEY) || "null");
     if (!b) return DEFAULT;
+    const kv = b.v === BENCH_V;
     return {
       game: (["cook", "photo", "quiz"] as const).includes(b.game) ? b.game : DEFAULT.game,
       lv: { ...DEFAULT.lv, ...b.lv },
-      cook: { ...COOK_K, ...b.cook },
-      photo: { ...PHOTO_K, ...b.photo },
-      quiz: { ...QUIZ_K, ...b.quiz },
+      cook: { ...COOK_K, ...(kv ? b.cook : {}) },
+      photo: { ...PHOTO_K, ...(kv ? b.photo : {}) },
+      quiz: { ...QUIZ_K, ...(kv ? b.quiz : {}) },
       recipe: RECIPES.some((r) => r.id === b.recipe) ? b.recipe : DEFAULT.recipe,
       dish: QUIZ_DISHES.some((d) => d.id === b.dish) ? b.dish : DEFAULT.dish,
     };
@@ -216,7 +229,7 @@ export default function ProtoBench() {
   const save = useCallback(
     (b: Bench) => {
       setBench(b);
-      store?.set(BENCH_KEY, JSON.stringify(b));
+      store?.set(BENCH_KEY, JSON.stringify({ ...b, v: BENCH_V, cook: diffOf(b.cook, COOK_K), photo: diffOf(b.photo, PHOTO_K), quiz: diffOf(b.quiz, QUIZ_K) }));
     },
     [store],
   );

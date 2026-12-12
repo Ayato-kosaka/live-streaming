@@ -180,7 +180,8 @@ export const CHECKS = [
       const photo = Math.max(0, o.recoverMin * 60 - o.count * photoSec());
       const dine = Math.max(0, f.recoverMin * 60 - f.streets * f.seatsPerStreet * dineSec(k));
       const w = Math.max(photo, dine);
-      return { value: `撮影 ${photo}秒・入店 ${dine}秒`, ok: w <= v(k, "K-64").mediaWaitMaxSec };
+      /* 1問の秒（K-34）は小数を持つので、字にするときだけ 0.1秒に丸める（判定は丸めない） */
+      return { value: `撮影 ${+photo.toFixed(1)}秒・入店 ${+dine.toFixed(1)}秒`, ok: w <= v(k, "K-64").mediaWaitMaxSec };
     },
   },
   {
@@ -616,7 +617,7 @@ export const CHECKS = [
       const spots = { pick: Math.round(g.pickSpots * g.activeShare), shake: Math.round(g.shakeSpots * g.activeShare) };
       const sec = {
         pick: ASSUME.walkPick + ASSUME.actPick, shake: ASSUME.walkPick + ASSUME.actPick, trip: ASSUME.dispatch,
-        cook: ASSUME.walkStove + cookSec(k, 1) + 3 * (ASSUME.walkPick + ASSUME.actPick), dine: dineSec(k), photo: photoSec() / 0.6,
+        cook: ASSUME.walkStove + cookSec(k, 1) + 3 * (ASSUME.walkPick + ASSUME.actPick), dine: dineSec(k), photo: photoSec() / v(k, "K-40").hitBase,
         edit: ASSUME.admin + photoSec(), pet: ASSUME.petCare,
       };
       const typeOf = { gather: ["pick", "shake"], trip: ["trip"], cook: ["cook"], dine: ["dine"], photo: ["photo"], edit: ["edit"], pet: ["pet"] };
@@ -787,7 +788,7 @@ export const BREAKS = {
   "BAL-09": { kind: "値", note: "K-22 後の都市ほど量を 5% ずつ増やす", apply: (k) => { k["K-22"].value.citySizeStep = 0.05; } },
   "BAL-10": { kind: "値", note: "K-57 基本の食材の販売値を 13 に", apply: (k) => { k["K-57"].value.sale.basic = 13; } },
   "BAL-11": { kind: "値", note: "K-58 手数料を 0 に", apply: (k) => { k["K-58"].value.fee = 0; } },
-  "BAL-12": { kind: "値", note: "K-45 写真の編集の基礎を 25 に（名所写真家の割合が5割を超える）", apply: (k) => { k["K-45"].value.base.photo = 25; } },
+  "BAL-12": { kind: "値", alsoFails: ["BAL-15"], note: "K-45 写真の編集の基礎を 25 に（名所写真家の割合が5割を超える）。BAL-15 も一緒に落ちる（写真の1分の稼ぎが外食の2倍を超えるため。外食の1問を 16.7秒に延ばしてから結びついた）", apply: (k) => { k["K-45"].value.base.photo = 25; } },
   "BAL-13": { kind: "値", note: "K-33 レシピと K-47 ペットの値段を 1/10 に", apply: (k) => { k["K-33"].value.byTier = k["K-33"].value.byTier.map((x) => x / 10); k["K-47"].value.byOrder = k["K-47"].value.byOrder.map((x) => x / 10); } },
   "BAL-14": { kind: "値", note: "K-47 はじめのペットを 2400 に", apply: (k) => { k["K-47"].value.byOrder[0] = 2400; } },
   "BAL-15": { kind: "値", alsoFails: ["BAL-16"], note: "K-27 合図1つの秒を 26 に（クッキングが遅い）。BAL-16 も一緒に落ちる（料理が減り、2時間の型の1時間の稼ぎが下がるため）", apply: (k) => { k["K-27"].value.secPerSignal = 26; } },
