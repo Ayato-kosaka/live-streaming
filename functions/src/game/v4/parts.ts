@@ -12,18 +12,20 @@
  * | 4 | `travel` | `trip.go`・`trip.take`（旅歩き。スタミナを使わない） |
  * | 5 | `cook` | `cook.start`・`cook.show`・`cook.step`・`cook.end`・ |
  * | | | `recipe.buy`・`dish.eat`・`shop.sell`（クッキング・食べる・売店） |
+ * | 6 | `gourmet` | `gourmet.enter`・`.answer`・`.finish`（美食家。入店はスタミナ K-12） |
  */
 
 import {registry, type Part4} from "./engine";
 import {cookPart} from "./parts/cook";
 import {gatherPart} from "./parts/gather";
+import {gourmetPart} from "./parts/gourmet";
 import {levelPart} from "./parts/level";
 import {trialPart} from "./parts/trial";
 import {travelPart} from "./parts/travel";
 
 /** 部品の並び（順は画面に足す欄の順） */
 export const PARTS: readonly Part4[] = [levelPart, gatherPart, trialPart,
-  travelPart, cookPart];
+  travelPart, cookPart, gourmetPart];
 
 /** 口が使う並び */
 export const REG4 = registry(PARTS);

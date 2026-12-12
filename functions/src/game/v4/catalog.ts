@@ -23,6 +23,7 @@ import {
   type HobbyId,
 } from "../rules.gen";
 import {K} from "./k.gen";
+import {QUIZ_DISHES4} from "./quiz.gen";
 import {COUNTS4, type Count4} from "./shape";
 
 /* ------------------------------------------------------- 一覧と対応表 */
@@ -45,6 +46,8 @@ const FOOD_SET = new Set(FOODS4);
 const DISH_SET = new Set(DISHES4);
 const PET_SET = new Set(PETS4);
 const RARE_SET = new Set(RARES4);
+/** 外食の料理（動画素材 `v:` の鍵。美食家の在庫の店と料理。段6） */
+const DINE_SET = new Set(QUIZ_DISHES4.map((d) => d.id));
 
 /**
  * いまの素材 id を Ver.4 の食材 id に写す。一覧と対応表のどちらにも無ければ null。
@@ -86,10 +89,10 @@ export function knownBagKey4(key: string): boolean {
   const [kind, id, star, ...rest] = key.split(":");
   if (rest.length) return false;
   if (kind === "m") return star === undefined && FOOD_SET.has(id);
-  if (kind === "d") {
+  if (kind === "d" || kind === "v") {
     const n = Number(star);
-    return DISH_SET.has(id) && Number.isInteger(n) && n >= 1 &&
-      n <= Number(K["K-53"]);
+    return (kind === "d" ? DISH_SET : DINE_SET).has(id) &&
+      Number.isInteger(n) && n >= 1 && n <= Number(K["K-53"]);
   }
   return false;
 }
