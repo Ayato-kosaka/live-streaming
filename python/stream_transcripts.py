@@ -219,25 +219,35 @@ TRANSLATED = "訳された字幕しか無い"
 def caption_kind(info: dict, files: dict[str, Path]) -> tuple[str, Path, str] | None:
     """使う字幕を選ぶ。手動の ja があればそれ、無ければ自動の ja-orig。
 
-    **自動の ja は採らない。** 話した言葉が日本語と見られた回は ja-orig が在る。ja-orig が無く
-    自動の ja だけが在るのは、YouTube が別の言葉（ルーマニア語など）と聞き取った字幕を
-    日本語に訳したもので、話した中身とかけ離れる（j1xXGb6KfDc。12/06 に ok として採っていた）。
-    採らない理由は translated_from で出す。
+    **一覧（info）に ja-orig が無い回の自動の ja は採らない。** 話した言葉が日本語と見られた回は
+    一覧に ja-orig が在る。ja-orig が無く自動の ja だけが在るのは、YouTube が別の言葉
+    （ルーマニア語など）と聞き取った字幕を日本語に訳したもので、話した中身とかけ離れる
+    （j1xXGb6KfDc。12/06 に ok として採っていた）。採らない理由は translated_from で出す。
+    一覧に ja-orig が在る回の自動の ja は訳ではなく ja-orig と同じ字幕なので、ja-orig の
+    ファイルだけ取りこぼしたときは、これまでどおり控えに採る。訳かどうかはファイルではなく一覧で決める。
     """
     manual = info.get("subtitles") or {}
-    for lang, src in (("ja", "manual"), ("ja-orig", "auto")):
+    order = [("ja", "manual"), ("ja-orig", "auto")]
+    if "ja-orig" in (info.get("automatic_captions") or {}):
+        order.append(("ja", "auto"))
+    for lang, src in order:
         if lang in files and (src == "auto" or lang in manual):
             return lang, files[lang], ("手動" if lang in manual else "自動")
     return None
 
 
 def translated_from(info: dict, files: dict[str, Path]) -> str | None:
-    """自動の ja だけが取れて ja-orig が無いとき、YouTube が聞き取った元の言葉（en・ro など）を返す。
+    """自動の ja だけが取れて、一覧（info）に ja-orig が無いとき、YouTube が聞き取った元の言葉
+    （en・ro など）を返す。
 
-    元の言葉が一覧に無ければ「不明」。訳の回でなければ None。
+    元の言葉が一覧に無ければ「不明」。訳の回でなければ None。一覧に自動の ja すら無い
+    （info が読めなかった）ときは訳とも決められないので None（取れなかった扱いで当たり直す）。
     """
     manual = info.get("subtitles") or {}
+    auto = info.get("automatic_captions") or {}
     if "ja" not in files or "ja-orig" in files or "ja" in manual:
+        return None
+    if "ja" not in auto or "ja-orig" in auto:
         return None
     origs = sorted(k[: -len("-orig")] for k in (info.get("automatic_captions") or {})
                    if k.endswith("-orig") and k != "ja-orig")

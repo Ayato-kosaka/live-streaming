@@ -266,6 +266,17 @@ def check_caption() -> None:
     check("ja-orig が在れば ja-orig を ok で採る", (cap["ok"], cap.get("lang"), row["caption"]),
           (True, "ja-orig", "ok"))
     check("ja-orig の回は文字起こしを書く", wrote, ["chat.txt", "transcript.txt"])
+    # 一覧に ja-orig が在るのにファイルを取りこぼした回の ja は、訳ではない（ja-orig と同じ字幕）。
+    # 訳と決めつけて none にせず、これまでどおり自動の ja を控えに採る
+    cap, row, _ = grab(["ja-orig", "ja", "en"], [], ["ja"])
+    check("一覧に ja-orig が在る回は、ja-orig を取りこぼしても自動の ja を採る",
+          (cap["ok"], cap.get("lang"), cap.get("kind"), row["caption"]), (True, "ja", "自動", "ok"))
+    check("一覧に ja-orig が在る回は、訳と言わない",
+          tr.translated_from({"automatic_captions": {"ja-orig": [], "ja": []}},
+                             {"ja": Path("src.ja.json3")}), None)
+    # info が読めなかった回は、訳とも決められない。取れなかった扱いにして当たり直す
+    check("info が読めない回は、訳と言わない",
+          tr.translated_from({}, {"ja": Path("src.ja.json3")}), None)
     # 手動の ja は、ja-orig が無くてもこれまでどおり採る（人が付けた字幕は訳ではない）
     cap, row, _ = grab(["en-orig", "en", "ja"], ["ja"], ["ja"])
     check("手動の ja は ja-orig が無くても採る", (cap["ok"], cap.get("kind"), row["caption"]),
