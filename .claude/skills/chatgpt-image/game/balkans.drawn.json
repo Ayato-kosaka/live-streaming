@@ -4636,45 +4636,46 @@
   }
  },
  "npc-takashi": {
-  "job": "npc-takashi",
-  "v": 1,
-  "prompt_sha": "5bde4ac12b",
-  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1d9208-d3f8-83ec-82d8-248f29081cd9",
+  "job": "npc-takashi2",
+  "v": 2,
+  "prompt_sha": "909e33aa8c",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1d94f5-4dc4-83ec-a684-f114fd33026f",
   "drawn": "2026-12-12",
   "step": 25,
-  "thread": "s25-npc-takashi",
+  "thread": "s25-npc-takashi-v2",
   "refs": [
    "ref-npc-fred-npc-fred2-40e05b2a.png",
    "ref-npc-fred-side-npc-fred-side2-c1639d66.png",
    "ref-npc-nextlevel-npc-nextlevel2-42461efb.png",
    "ref-npc-nextlevel-side-npc-nextlevel-side2-4a2a06c7.png"
   ],
+  "why": "第1版は足元の影が縁のくっきりした青い水たまりで、既存の出会った人のぼかした影とそろわない（2026-12-12 見比べ）。描き直しは新しい会話で",
   "file": "/game/npc/npc-takashi.webp",
-  "w": 179,
-  "h": 362,
+  "w": 185,
+  "h": 368,
   "anchor": [
-   0.503,
-   0.97
+   0.449,
+   0.954
   ],
   "cutout": false,
-  "specks_dropped": 0,
-  "obj_h_raw": 1571,
+  "specks_dropped": 4,
+  "obj_h_raw": 1392,
   "need_h": 344.4,
-  "scale": 0.2193,
-  "bytes": 11856,
+  "scale": 0.2474,
+  "bytes": 11880,
   "shadow": {
-   "px": 26711,
-   "q95_before": 233,
-   "scale": 0.494
+   "px": 35602,
+   "q95_before": 212,
+   "scale": 0.542
   },
   "checks": {
    "A1": {
     "ok": true,
-    "value": "物の背 1571px / 要 344px"
+    "value": "物の背 1392px / 要 344px"
    },
    "A7": {
     "ok": true,
-    "value": "影でない半端な alpha 242px（物の 0.03%。湯気・煙なら目で見る）・白い縁 36/8119（0.44%）・穴 1（15410px。目で見る）・離れた粒 0"
+    "value": "影でない半端な alpha 13px（物の 0.00%。湯気・煙なら目で見る）・白い縁 7/7182（0.10%）・穴 1（11345px。目で見る）・離れた粒 0"
    },
    "A12": {
     "ok": true,
@@ -4683,49 +4684,50 @@
   }
  },
  "npc-takashi-side": {
-  "job": "npc-takashi-side",
-  "v": 1,
-  "prompt_sha": "d26fa7bb61",
-  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1d9208-d3f8-83ec-82d8-248f29081cd9",
+  "job": "npc-takashi-side2",
+  "v": 2,
+  "prompt_sha": "be0e65bbce",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1d94f5-4dc4-83ec-a684-f114fd33026f",
   "drawn": "2026-12-12",
   "step": 25,
-  "thread": "s25-npc-takashi",
+  "thread": "s25-npc-takashi-v2",
   "refs": [
    "ref-npc-fred-npc-fred2-40e05b2a.png",
    "ref-npc-fred-side-npc-fred-side2-c1639d66.png",
    "ref-npc-nextlevel-npc-nextlevel2-42461efb.png",
    "ref-npc-nextlevel-side-npc-nextlevel-side2-4a2a06c7.png"
   ],
+  "why": "第1版は足元の影が縁のくっきりした青い水たまりで、既存の出会った人のぼかした影とそろわない（2026-12-12 見比べ）。描き直しは新しい会話で",
   "file": "/game/npc/npc-takashi-side.webp",
-  "w": 177,
-  "h": 358,
+  "w": 185,
+  "h": 370,
   "anchor": [
-   0.5,
-   0.978
+   0.489,
+   0.949
   ],
   "cutout": false,
-  "specks_dropped": 0,
-  "obj_h_raw": 1555,
+  "specks_dropped": 1,
+  "obj_h_raw": 1358,
   "need_h": 344.4,
-  "scale": 0.2215,
-  "bytes": 11572,
+  "scale": 0.2536,
+  "bytes": 12538,
   "shadow": {
-   "px": 12737,
-   "q95_before": 213,
-   "scale": 0.54
+   "px": 52431,
+   "q95_before": 210,
+   "scale": 0.548
   },
   "checks": {
    "A1": {
     "ok": true,
-    "value": "物の背 1555px / 要 344px"
+    "value": "物の背 1358px / 要 344px"
    },
    "A7": {
     "ok": true,
-    "value": "影でない半端な alpha 4px（物の 0.00%。湯気・煙なら目で見る）・白い縁 2/8545（0.02%）・穴 2（36586px。目で見る）・離れた粒 0"
+    "value": "影でない半端な alpha 18px（物の 0.00%。湯気・煙なら目で見る）・白い縁 7/7338（0.10%）・穴 1（30390px。目で見る）・離れた粒 0"
    },
    "A12": {
     "ok": true,
-    "value": "webp 11.3KB / 見込み 19.5KB ×1.5 = 29.3KB"
+    "value": "webp 12.2KB / 見込み 19.5KB ×1.5 = 29.3KB"
    }
   }
  },
