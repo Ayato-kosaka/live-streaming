@@ -337,7 +337,7 @@
    ],
    "why": "第2版の新しい施設: 島の絵2枚。1品1つの会話"
   },
-  "25": {
+  "26": {
    "refs": [
     {
      "key": "cooked-dishes-mehana"
@@ -349,7 +349,7 @@
    "thread": "chunk:5",
    "why": "Ver.4 の珍品と地域の素材: 持ち物の札。5枚ごとに会話を分ける"
   },
-  "26": {
+  "27": {
    "refs": [
     {
      "key": "cooked-dishes-mehana"
@@ -361,7 +361,7 @@
    "thread": "all",
    "why": "Ver.4 で足した料理2皿: 配信の写真が無い（サムネイルは顔だけ）ので、議事録の器と具を頼み文に書いた"
   },
-  "27": {
+  "28": {
    "refs": [
     {
      "key": "walked-countries-han"
@@ -373,7 +373,7 @@
    "thread": "chunk:4",
    "why": "Ver.4 の島の物: 島の絵2枚。店構え3つは同じ会話で続けて描く"
   },
-  "28": {
+  "29": {
    "refs": [
     {
      "key": "walked-countries-han"

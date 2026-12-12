@@ -517,7 +517,7 @@
    "how": "1品1つの会話。焼いたあと AI の 4倍拡大で 1単位 10px にする（G-130）"
   },
   {
-   "step": 25,
+   "step": 26,
    "title": "島のくらし Ver.4 の珍品と地域の素材（2026-12-12）",
    "keys": [
     "rare-papanasi",
@@ -534,7 +534,7 @@
    "how": "5枚ごとに会話を分ける"
   },
   {
-   "step": 26,
+   "step": 27,
    "title": "島のくらし Ver.4 で足した料理2皿（2026-12-12）",
    "keys": [
     "dish-okonomiyaki",
@@ -544,7 +544,7 @@
    "how": "1つの会話で続けて描く"
   },
   {
-   "step": 27,
+   "step": 28,
    "title": "島のくらし Ver.4 の島の物（飲食店の店構え・展望台・休む場所・乗り場・揺する木・掘る所。2026-12-12）",
    "keys": [
     "eatery-bazaar",
@@ -560,7 +560,7 @@
    "how": "4枚ごとに会話を分ける（店構え3つは同じ会話）"
   },
   {
-   "step": 28,
+   "step": 29,
    "title": "島のくらし Ver.4 のショート編集所（2026-12-12）",
    "keys": [
     "shorts-studio"
@@ -9735,7 +9735,7 @@
    "replaces": [],
    "estWebpBytes": 20000,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
-   "drawStep": 25,
+   "drawStep": 26,
    "bakeAs": "item",
    "bakeWidth": 360
   },
@@ -9781,7 +9781,7 @@
    "replaces": [],
    "estWebpBytes": 22000,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）。容量の見込みは、柱と馬と飾りの細かさから 22KB（描けた絵は 31KB）",
-   "drawStep": 25,
+   "drawStep": 26,
    "bakeAs": "item",
    "bakeWidth": 360
   },
@@ -9827,7 +9827,7 @@
    "replaces": [],
    "estWebpBytes": 20000,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
-   "drawStep": 25,
+   "drawStep": 26,
    "bakeAs": "item",
    "bakeWidth": 360
   },
@@ -9873,7 +9873,7 @@
    "replaces": [],
    "estWebpBytes": 20000,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
-   "drawStep": 25,
+   "drawStep": 26,
    "bakeAs": "item",
    "bakeWidth": 320
   },
@@ -9919,7 +9919,7 @@
    "replaces": [],
    "estWebpBytes": 20000,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
-   "drawStep": 25,
+   "drawStep": 26,
    "bakeAs": "item",
    "bakeWidth": 320
   },
@@ -9965,7 +9965,7 @@
    "replaces": [],
    "estWebpBytes": 20000,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
-   "drawStep": 25,
+   "drawStep": 26,
    "bakeAs": "item",
    "bakeWidth": 320
   },
@@ -10011,7 +10011,7 @@
    "replaces": [],
    "estWebpBytes": 20000,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
-   "drawStep": 25,
+   "drawStep": 26,
    "bakeAs": "item",
    "bakeWidth": 320
   },
@@ -10057,7 +10057,7 @@
    "replaces": [],
    "estWebpBytes": 20000,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
-   "drawStep": 25,
+   "drawStep": 26,
    "bakeAs": "item",
    "bakeWidth": 320
   },
@@ -10103,7 +10103,7 @@
    "replaces": [],
    "estWebpBytes": 20000,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
-   "drawStep": 25,
+   "drawStep": 26,
    "bakeAs": "item",
    "bakeWidth": 320
   },
@@ -10149,7 +10149,7 @@
    "replaces": [],
    "estWebpBytes": 40000,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
-   "drawStep": 26,
+   "drawStep": 27,
    "bakeAs": "dish",
    "bakeWidth": 512
   },
@@ -10195,7 +10195,7 @@
    "replaces": [],
    "estWebpBytes": 40000,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
-   "drawStep": 26,
+   "drawStep": 27,
    "bakeAs": "dish",
    "bakeWidth": 512
   },
@@ -10247,7 +10247,7 @@
    "replaces": [],
    "estWebpBytes": 111073,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）。容量の見込みは、描けた市場の屋台3つ（物 400×560px・平均 50.6KB）の面積比",
-   "drawStep": 27
+   "drawStep": 28
   },
   {
    "key": "eatery-newtown",
@@ -10297,7 +10297,7 @@
    "replaces": [],
    "estWebpBytes": 111073,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）。容量の見込みは、描けた市場の屋台3つ（物 400×560px・平均 50.6KB）の面積比",
-   "drawStep": 27
+   "drawStep": 28
   },
   {
    "key": "eatery-oldtown",
@@ -10347,7 +10347,7 @@
    "replaces": [],
    "estWebpBytes": 97189,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）。容量の見込みは、描けた市場の屋台3つ（物 400×560px・平均 50.6KB）の面積比",
-   "drawStep": 27
+   "drawStep": 28
   },
   {
    "key": "lookout-deck",
@@ -10397,7 +10397,7 @@
    "replaces": [],
    "estWebpBytes": 85040,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）。容量の見込みは、描けた市場の屋台3つ（物 400×560px・平均 50.6KB）の面積比",
-   "drawStep": 27
+   "drawStep": 28
   },
   {
    "key": "rest-bench",
@@ -10447,7 +10447,7 @@
    "replaces": [],
    "estWebpBytes": 39917,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）。容量の見込みは、描けた市場の屋台3つ（物 400×560px・平均 50.6KB）の面積比",
-   "drawStep": 27
+   "drawStep": 28
   },
   {
    "key": "bus-stop",
@@ -10497,7 +10497,7 @@
    "replaces": [],
    "estWebpBytes": 85040,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）。容量の見込みは、描けた市場の屋台3つ（物 400×560px・平均 50.6KB）の面積比",
-   "drawStep": 27
+   "drawStep": 28
   },
   {
    "key": "gather-shake-tree",
@@ -10545,7 +10545,7 @@
    "replaces": [],
    "estWebpBytes": 127271,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）。容量の見込みは、描けた市場の屋台3つ（物 400×560px・平均 50.6KB）の面積比",
-   "drawStep": 27
+   "drawStep": 28
   },
   {
    "key": "gather-dig-spot",
@@ -10592,7 +10592,7 @@
    "replaces": [],
    "estWebpBytes": 24297,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）。容量の見込みは、描けた市場の屋台3つ（物 400×560px・平均 50.6KB）の面積比",
-   "drawStep": 27
+   "drawStep": 28
   },
   {
    "key": "shorts-studio",
@@ -10644,7 +10644,7 @@
    ],
    "estWebpBytes": 600000,
    "note": "2026-12-12 に足した（島のくらし Ver.4 の絵。#1713・PR #1818 表4・旅歩きの中身の絵の無い品）",
-   "drawStep": 28
+   "drawStep": 29
   }
  ],
  "keep": [
