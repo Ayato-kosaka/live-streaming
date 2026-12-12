@@ -16,7 +16,7 @@
 
 import {level4} from "./catalog";
 import {K} from "./k.gen";
-import {type DexKey4, type Hobby4, type Life4} from "./shape";
+import {type Hobby4, type Life4} from "./shape";
 
 /**
  * 趣味のいまのレベル（K-51 の表と上限）。
@@ -52,18 +52,11 @@ export function gainHobbyXp(s: Life4, h: Hobby4, n: number): HobbyGain {
   return {hobby: h, xp: add, from, to: hobbyLevel4(s, h)};
 }
 
-/**
- * 図鑑に載せる（表1-5 の鍵）。初めて載ったときだけ時刻を書いて true を返す（載った時刻は動かさない）。
- * @param {Life4} s 書類（書き換える）
- * @param {DexKey4} key 図鑑の鍵
- * @param {number} now いま
- * @return {boolean} 初めて載ったか
+/*
+ * 図鑑に載せる入口は `book.ts` の `firstDex` の1本（段10。#1771）。ここからも同じ関数を読めるように
+ * 残す（並行の段が、この名前で読んでいる）。新しく書くところは `book.ts` から読む
  */
-export function firstDex(s: Life4, key: DexKey4, now: number): boolean {
-  if (s.dex && s.dex[key] !== undefined) return false;
-  s.dex = {...s.dex, [key]: now};
-  return true;
-}
+export {firstDex} from "./book";
 
 /**
  * 図鑑に初めて載ったときの経験値の上乗せ（K-55。V-C10-4）。
