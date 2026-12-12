@@ -673,6 +673,42 @@ function fieldTarget(open: Record<string, number>): Project4 | null {
   return nextTier(r.to, open) ?? nextTier(r.overflow, open);
 }
 
+/** Ver.4 の施設の id（共同クエストの段が書く。いまの島の書類には無い） */
+const V4_FACILITY = /^(?:trip|lane)-\d{1,3}$/;
+
+/**
+ * **いまの島の `open` を、Ver.4 の施設の id にする**（R43。VM-26・K-67）。`stove-<n>` と名所の id は
+ * そのまま・`hen-<n>` は `trip-<n>`・開いた畑の区画（はじめから在る区画を除く）は K-67 の振り替え先。
+ * Ver.4 の施設の id（`trip-<n>`・`lane-<n>`）はそのまま。開いた時刻は動かさない。移行の取引と、
+ * 切り替えの前の試しの島の様子（`serve.ts` の `trialWorld4`。段13）が同じ1本を通る。
+ * @param {Record<string, number>} open いまの島の `open`
+ * @return {{open: Record<string, number>, legacy: Record<string, number>}}
+ *   Ver.4 の `open` と、振り替えずに控えに残すもの
+ */
+export function openOf4(open: Readonly<Record<string, number>>): {
+  open: Record<string, number>;
+  legacy: Record<string, number>;
+} {
+  const open4: Record<string, number> = {};
+  const legacy: Record<string, number> = {};
+  const fields: [string, number][] = [];
+  for (const [id, t] of Object.entries(open)) {
+    if (STOVE_IDS.has(id) || PLOT_IDS.has(id) || V4_FACILITY.test(id)) {
+      open4[id] = t;
+    } else if (HEN_IDS.has(id)) open4[id.replace(/^hen-/, "trip-")] = t;
+    else if (INITIAL_OLD.has(id) && K["K-67"].skipInitial) legacy[id] = t;
+    else fields.push([id, t]);
+  }
+  fields.sort((x, y) => FIELDS.findIndex((f) => f.id === x[0]) -
+    FIELDS.findIndex((f) => f.id === y[0]));
+  for (const [id, t] of fields) {
+    const to = fieldTarget(open4);
+    if (to) open4[to.id] = t;
+    else legacy[id] = t;
+  }
+  return {open: open4, legacy};
+}
+
 /**
  * **島の書類と数え札を Ver.4 の形にする**（R39〜R46・R52。VM-26）。
  * `playerCooks` は、移行で受け取った調理中の皿（人ごとの書類の `legacy.cooks` の合計。R40）。
@@ -747,22 +783,7 @@ export function migrateIsland(
 
   /* --- 開いた施設と名所（R43。VM-26・K-67）。開いた時刻は動かさない */
   const open = isObj(r.open) ? r.open as Record<string, number> : {};
-  const open4: Record<string, number> = {};
-  const legacyOpen: Record<string, number> = {};
-  const fields: [string, number][] = [];
-  for (const [id, t] of Object.entries(open)) {
-    if (STOVE_IDS.has(id) || PLOT_IDS.has(id)) open4[id] = t;
-    else if (HEN_IDS.has(id)) open4[id.replace(/^hen-/, "trip-")] = t;
-    else if (INITIAL_OLD.has(id) && K["K-67"].skipInitial) legacyOpen[id] = t;
-    else fields.push([id, t]);
-  }
-  fields.sort((x, y) => FIELDS.findIndex((f) => f.id === x[0]) -
-    FIELDS.findIndex((f) => f.id === y[0]));
-  for (const [id, t] of fields) {
-    const to = fieldTarget(open4);
-    if (to) open4[to.id] = t;
-    else legacyOpen[id] = t;
-  }
+  const {open: open4, legacy: legacyOpen} = openOf4(open);
   if (r.open !== undefined) rows.add("R43");
 
   /* --- 進んでいる共同クエスト（R44。VM-26）: 進みの割合を保って写す */

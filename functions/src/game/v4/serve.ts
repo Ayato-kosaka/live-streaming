@@ -17,12 +17,29 @@
  * - 本番の書類で `v` が 4 でない始めた人の書類は、書かずに保守中（VM-4）
  * - 島の様子（建っている名所の数）は取引の外で読む（いまの口と同じ。開いた名所は閉じない
  *   ので、古く読んでも「まだ建っていない」に見えるだけ。G-33）
+ * - **共同クエスト（段13）**: 通った操作の数え（`act4` の `tally`）は、人ごとの書類と**同じ取引で**
+ *   島の数え札を読み直して足す（2人が同時に足しても、取引が読み直すので抜けも重なりもしない）。
+ *   数え札のまとめ（`islandNow4`）は1分に1回まで（いまの G-93）で、変わったときだけ島の書類を書く。
+ *   切り替えの前の試しは `gameTrial/island/gameIsland/{島}` にだけ書き、本番の島で開いているものを
+ *   重ねて島の様子を組む（`trialWorld4`）。本番の島の書類は、移行で Ver.4 の形（`v` が 4）になった
+ *   ものだけを書く
  *
  * firebase の部品を読まない（置き場はつないだものを受け取る。見張りは偽の置き場を渡す）。
  */
 
 import {GAME_ISLAND} from "../rules.gen";
 import {landmark4} from "./catalog";
+import {stoveTierOf, stovesOpen} from "./cook";
+import {
+  addShard4,
+  bookChanged4,
+  bookOf4,
+  coopView4,
+  step4,
+  sumShards4,
+  type Book4,
+  type Tally4,
+} from "./coop";
 import {
   act4,
   me4,
@@ -38,7 +55,7 @@ import {
   type SideCol4,
 } from "./engine";
 import {type World4} from "./level";
-import {unknownOfPlayer4} from "./migrate";
+import {openOf4, unknownOfPlayer4} from "./migrate";
 import {
   NAMES,
   isObj,
@@ -49,7 +66,7 @@ import {
   type SwitchDoc,
 } from "./shape";
 import {type Db, type DocRef, type DocSnap, type Tx} from "./store";
-import {editLanesOf} from "./studio";
+import {editLanesOf, lanesOf} from "./studio";
 import {tripSlotsOf} from "./travel";
 
 /** 切り替えの目印の道 */
@@ -119,22 +136,165 @@ export async function readSwitch4(db: Db): Promise<SwitchRead> {
 }
 
 /**
- * 島の様子を読む（建っている名所の数と id。島の書類の `open` のうち名所の id。開いている旅枠の数と、
- * 編集所の同時処理枠の数（段8））。
- * 建った名所の id（`built`）は名所写真家（段7。`photo.ts` の `builtOf`）が撮る対象を引くのに読む。
+ * 島の書類の `open` から島の様子を組む（建っている名所の数と id・開いている旅枠の数・編集所の
+ * 同時処理枠の数（段8）・コンロの段（段13））。建った名所の id（`built`）は名所写真家（段7。
+ * `photo.ts` の `builtOf`）が撮る対象を引くのに読む。`book` を渡せば、島の発展の板（`coop`）を足す。
+ * @param {string} island 章の島
+ * @param {Record<string, number>} open 島の書類の `open`
+ * @param {Book4 | null} book 島の書類（共同クエストの進み。無ければ板を足さない）
+ * @return {World4} 島の様子
+ */
+export function worldOf4(
+  island: string,
+  open: Record<string, number>,
+  book: Book4 | null,
+): World4 {
+  const built = Object.keys(open).filter((id) => landmark4(id));
+  const world: World4 & {built: string[]} = {island,
+    landmarks: built.length, tripSlots: tripSlotsOf(open),
+    editLanes: editLanesOf(open), stoveTier: stoveTierOf(open), built, open};
+  if (book) {
+    world.coop = coopView4({...book, open}, {landmarks: built.length,
+      tripSlots: world.tripSlots ?? 1, stoves: stovesOpen(world),
+      lanes: lanesOf(world)});
+  }
+  return world;
+}
+
+/**
+ * 島の書類の `open` を数の表として読む。
+ * @param {unknown} v 島の書類の中身
+ * @return {Record<string, number>} 開いたもの
+ */
+function openRead(v: unknown): Record<string, number> {
+  return bookOf4(isObj(v) ? {open: v.open} : {}).open;
+}
+
+/**
+ * 島の様子を読む（本番の島の書類 `gameIsland/{島}`。取引の外）。行き先が試しのときは、口
+ * （`serve4`）が試しの島の書類を重ねて組み直す（`trialWorld4`）ので、本番の `open` を持たせて返す。
  * @param {Db} db 置き場
  * @return {Promise<World4>} 島の様子
  */
 export async function readWorld(db: Db): Promise<World4> {
   const island = String(GAME_ISLAND);
   const d = await db.doc(`${NAMES.islands}/${island}`).get();
-  const v = d.exists ? d.data() : undefined;
-  const open = v && isObj(v.open) ? v.open : {};
-  const built = Object.keys(open).filter((id) => landmark4(id));
-  const world: World4 & {built: string[]} = {island,
-    landmarks: built.length, tripSlots: tripSlotsOf(open),
-    editLanes: editLanesOf(open), built};
-  return world;
+  return worldOf4(island, openRead(d.exists ? d.data() : undefined), null);
+}
+
+/* ============================================ 共同クエスト（段13） */
+
+/** 数え札の数（いまの島と同じ10枚。同じ1枚に集まると書き込みが詰まる） */
+export const SHARDS4 = 10;
+/** 数え札のまとめの間（いまの G-93） */
+export const ROLL_MS4 = 60_000;
+
+/**
+ * 行き先の島の書類の道。切り替えの前の試しは試しの入れ物の下（VM-38）。
+ * @param {"trial" | "live"} route 関所の答え
+ * @param {string} island 章の島
+ * @return {string} 道
+ */
+export function islandPath4(route: "trial" | "live", island: string): string {
+  return route === "trial" ?
+    `${NAMES.trial}/${NAMES.trialIsland}/${NAMES.islands}/${island}` :
+    `${NAMES.islands}/${island}`;
+}
+
+/**
+ * 数え札の道（種から1枚を選ぶ）。
+ * @param {"trial" | "live"} route 関所の答え
+ * @param {string} island 章の島
+ * @param {number} seed 取引の種
+ * @return {string} 道
+ */
+export function shardPath4(
+  route: "trial" | "live",
+  island: string,
+  seed: number,
+): string {
+  const n = Math.abs(Math.floor(Number(seed) || 0)) % SHARDS4;
+  return `${islandPath4(route, island)}/${NAMES.shards}/${n}`;
+}
+
+/**
+ * Ver.4 の形の書類か（本番の島は、移行で `v` が 4 になったものだけを書く）。
+ * @param {unknown} v 書類の中身
+ * @return {boolean} 書いてよいか
+ */
+function writable4(v: unknown): boolean {
+  return !isObj(v) || v.v === 4;
+}
+
+/** 温かいインスタンスに持つ、島のまとめ（置き場ごと・道ごと） */
+const rollCache = new WeakMap<object, Map<string, {at: number; book: Book4}>>();
+
+/**
+ * **数え札をまとめて、共同クエストを進める**（1分に1回まで。いまの G-93）。島の書類と数え札を
+ * 取引の中で読み、変わったときだけ書く（開いた時刻・始まったときの数と人数は一度書いたら動かさない。
+ * G-33）。試しの島は、本番の島で開いているもの（`openOf4` で Ver.4 の id にしたもの）を開いたものに
+ * 重ねてから進める。本番の島は、Ver.4 の形の書類だけを書く。
+ * @param {Db} db 置き場
+ * @param {"trial" | "live"} route 関所の答え
+ * @param {string} island 章の島
+ * @param {number} now いま
+ * @param {Record<string, number>} live 本番の島の `open`（試しのときに重ねる）
+ * @return {Promise<Book4>} まとめたあとの島の書類
+ */
+export async function islandNow4(
+  db: Db,
+  route: "trial" | "live",
+  island: string,
+  now: number,
+  live: Record<string, number>,
+): Promise<Book4> {
+  const path = islandPath4(route, island);
+  const kept = rollCache.get(db)?.get(path);
+  if (kept && Math.abs(now - kept.at) < ROLL_MS4) return kept.book;
+  const ref = db.doc(path);
+  const book = await db.runTransaction(async (tx: Tx): Promise<Book4> => {
+    const cur = await tx.get(ref);
+    const shards = await (tx as unknown as TxQuery4)
+      .get(db.collection(`${path}/${NAMES.shards}`) as unknown as Query4);
+    const raw = cur.exists ? cur.data() ?? null : null;
+    const prev = bookOf4(raw);
+    if (route === "trial") {
+      prev.open = {...openOf4(live).open, ...prev.open};
+    }
+    const docs = shards.docs.map((d) => d.data() ?? {});
+    const was = Number(isObj(raw) ? raw.rolledAt : 0) || 0;
+    if (was && Math.abs(now - was) < ROLL_MS4) return prev;
+    if (route === "live" && (!writable4(raw) || !docs.every(writable4))) {
+      return prev;
+    }
+    const next = step4(prev, sumShards4(docs, now), now);
+    if (!bookChanged4(bookOf4(raw), next)) return next;
+    tx.set(ref, {...(raw ?? {}), island, counts: next.counts,
+      cooks: next.cooks, open: next.open, base: next.base,
+      people: next.people, first: next.first, rolledAt: now, v: 4});
+    return next;
+  });
+  const m = rollCache.get(db) ?? new Map();
+  m.set(path, {at: now, book});
+  rollCache.set(db, m);
+  return book;
+}
+
+/**
+ * 行き先の島の様子（口が島の書類から読んだ `World4` だけを組み直す。呼ぶ側が組んだ様子は、
+ * そのまま使う）。試しは本番の島で開いているものに試しの島で開いたものを重ね、本番は本番の島。
+ * @param {Db} db 置き場
+ * @param {Job4} job 取引に渡すもの
+ * @return {Promise<World4>} 島の様子
+ */
+export async function trialWorld4(db: Db, job: Job4): Promise<World4> {
+  const live = job.world.open;
+  if (!live) return job.world;
+  const book = await islandNow4(db, job.route, job.world.island, job.now,
+    live);
+  const open = job.route === "trial" ? {...openOf4(live).open, ...book.open} :
+    book.open;
+  return worldOf4(job.world.island, open, book);
 }
 
 /** 口が返すもの */
@@ -293,12 +453,14 @@ const isRead1 = (o: Once4): o is Read1 =>
  *
  * **断ったのに出品を書いた回（期限の過ぎた出品を売り台から下げた買い）は、1度だけやり直す**
  * （いまの市場の #1633 の見直し 1 と同じ）。下げた出品が問いの窓を空けるので、その先の売り中に届く。
+ * 島の様子は、取引の前に行き先の島の書類から組み直す（`trialWorld4`。数え札のまとめを含む）。
  * @param {Db} db 置き場
- * @param {Job4} job 取引に渡すもの
+ * @param {Job4} j0 取引に渡すもの
  * @param {Reg4} reg 操作の部品の並び
  * @return {Promise<Served4>} 結果
  */
-export async function serve4(db: Db, job: Job4, reg: Reg4): Promise<Served4> {
+export async function serve4(db: Db, j0: Job4, reg: Reg4): Promise<Served4> {
+  const job: Job4 = {...j0, world: await trialWorld4(db, j0)};
   const first = await once4(db, job, reg);
   const r = isRead1(first) && !first.ok && first.puts.length ?
     await once4(db, job, reg) : first;
@@ -317,6 +479,30 @@ export async function serve4(db: Db, job: Job4, reg: Reg4): Promise<Served4> {
     wrote: r.wrote,
     unknown: unknownOfPlayer4(r.s as unknown as Json).length,
   };
+}
+
+/**
+ * 数え札に足すもの（取引の中で読み直す。書くのは呼ぶ側が、ほかの読みのあとで）。本番の島で、
+ * 移行の前の形の数え札には書かない。
+ * @param {Db} db 置き場
+ * @param {Tx} tx 取引
+ * @param {"trial" | "live"} route 関所の答え
+ * @param {Job4} job 取引に渡すもの
+ * @param {Tally4} t 足す数え
+ * @return {Promise<{ref: DocRef, data: Json} | null>} 書くもの
+ */
+async function shardPut4(
+  db: Db,
+  tx: Tx,
+  route: "trial" | "live",
+  job: Job4,
+  t: Tally4,
+): Promise<{ref: DocRef; data: Json} | null> {
+  const ref = db.doc(shardPath4(route, job.world.island, job.seed));
+  const d = await tx.get(ref);
+  const had = d.exists ? (d.data() ?? {}) as Json : null;
+  if (route === "live" && !writable4(had)) return null;
+  return {ref, data: addShard4(had, t, job.uid, job.now) as Json};
 }
 
 /**
@@ -343,10 +529,14 @@ async function once4(db: Db, job: Job4, reg: Reg4): Promise<Once4> {
       act4(raw, job.act.act, job.act.def, c, reg) :
       me4(raw, c, reg);
     if (out.kind === "maintenance") return {route: "maintenance"};
+    /* 共同クエストの数え（V-F01-2）: 書く前に、数え札を同じ取引で読み直す */
+    const shard = out.ok && out.tally ?
+      await shardPut4(db, tx, route, job, out.tally) : null;
     if (out.write) tx.set(ref, out.s as unknown as Json);
     for (const p of out.puts) {
       tx.set(db.collection(sidePath(route, p.col)).doc(p.id), p.data);
     }
+    if (shard) tx.set(shard.ref, shard.data);
     return {
       route,
       ok: out.ok,

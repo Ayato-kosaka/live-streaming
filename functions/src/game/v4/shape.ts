@@ -53,6 +53,12 @@ export const NAMES = {
    * いまの市場の口（`gameListings` を読む）からは見えない
    */
   trialMarket: "market",
+  /**
+   * 新（段13）: **切り替えの前の試しの島の書類**は `gameTrial/island/gameIsland/{島}`（数え札は
+   * その下の `shards/{n}`）。試しの共同クエストの数えと開いたものを、本番の島の書類（いまの共同
+   * クエストが読む `gameIsland`）に1つも書かずに試す。目印が `v4` になったあとは口から辿らない
+   */
+  trialIsland: "island",
 } as const;
 
 /**
