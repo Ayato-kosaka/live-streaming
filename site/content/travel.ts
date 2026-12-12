@@ -470,9 +470,9 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "georgia", city: "zugdidi", slug: "eat-drink", crumb: "ワインとピザ" },
   { country: "georgia", city: "mestia", slug: "first-days", crumb: "乗り合い車と石の塔" },
   /* トビリシの記事（街の面は公開済み。#1536） */
-  { country: "georgia", city: "tbilisi", slug: "ropeway", crumb: "ロープウェイで上まで", draft: true },
-  { country: "georgia", city: "tbilisi", slug: "botanical", crumb: "国立植物園", draft: true },
-  { country: "georgia", city: "tbilisi", slug: "hill", crumb: "山頂の遊園地と夜景", draft: true },
+  { country: "georgia", city: "tbilisi", slug: "ropeway", crumb: "ロープウェイで上まで" },
+  { country: "georgia", city: "tbilisi", slug: "botanical", crumb: "国立植物園" },
+  { country: "georgia", city: "tbilisi", slug: "hill", crumb: "山頂の遊園地と夜景" },
 ];
 
 /* 街の面が無い記事を立てない（`travelCity` が止める）。パンくずの1つ上が行き止まりになる */
