@@ -32,6 +32,7 @@ import {
   makeDb,
   runAll,
 } from "./game_harness.mjs";
+import {must, readArray} from "../../tools/sprites/tsread.mjs";
 
 build();
 
@@ -573,8 +574,9 @@ add("BK-4 図鑑の項目は、元になった配信（日付と動画）を持�
   need(!miss.length, miss.slice(0, 4).join(" / "));
   /* 料理: 料理の記録の配信 */
   const rec = readFileSync(join(REPO, "site/content/recipes.ts"), "utf8");
-  const blocks = rec.split(/\n\s*slug: "/).slice(1);
-  const vids = Object.fromEntries(blocks.map((bl) => [bl.slice(0, bl.indexOf("\"")), /videoId: "[\w-]{11}"/.test(bl)]));
+  const rows = must(readArray(rec, "RECIPES", {keys: ["slug"], nested: {streams: ["videoId", "date"]}}),
+    "recipes.ts の RECIPES");
+  const vids = Object.fromEntries(rows.map((r) => [r.slug, r.streams.some((x) => x.videoId && x.date)]));
   const noVid = env.ck.RECIPES4.map((r) => r.id).filter((id) => !vids[id]);
   need(!noVid.length, `料理の記録に配信の無いレシピ: ${noVid}`);
   return true;
