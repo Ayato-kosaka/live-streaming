@@ -182,7 +182,7 @@ SUB_SKIP: dict[str, str] = {
     # `gamePlayers/*/jewels` を `collection_group("jewels")` で読むと一緒に返る（`dump_subs`）
     "gameTrial/*/jewels": (
         "Ver.4 の試しの書類の、試しのジュエルの台帳（時間短縮を切り替えの前に確かめるため。"
-        "`docs/island-game-v4-migration.md` 表8-5）。親の `gameTrial` と同じく**消えても困らない**"
+        "`docs/island-game-v4-migration.md` 表8-6）。親の `gameTrial` と同じく**消えても困らない**"
         "（VM-38）。本番のジュエルは `gamePlayers/*/jewels` で取っている"
     ),
 }

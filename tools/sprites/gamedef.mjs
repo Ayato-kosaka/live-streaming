@@ -7,6 +7,7 @@
  *   node tools/sprites/gamedef.mjs --walk     # 歩く秒の表も出す（広場 → 地区・地区の中の組・名所）
  *   node tools/sprites/gamedef.mjs --art      # 建物の絵の細かさの表も出す（G-130 の 1単位 10px）
  *   node tools/sprites/gamedef.mjs --decor    # 飾り（森の木・街灯・広場の物）を決まりから置き直し、balkans.ts の間に書く
+ *   node tools/sprites/gamedef.mjs --def site/components/game/v4/district.ts:ISLAND4   # Ver.4 の島を数える（V-D05-8）
  *
  * 描き手も書き出しも要らない（TS をそのまま読む。Node 22 の型の取り除き）。長いログは出さない。
  * 第2版（0068）で、作り直しの並び（`layout.json`）との突き合わせをやめた（地図をゼロから組み直したので、写しの元が無い）。
@@ -27,7 +28,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { register } from "node:module";
-import { join } from "node:path";
+import { isAbsolute, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { repoRoot } from "./repo.mjs";
 
@@ -52,7 +53,21 @@ export async function resolve(spec, ctx, next) {
 }`),
 );
 const BAL_FILE = join(SITE, "components/game/islands/balkans.ts");
-const { BALKANS: DEF } = await import(pathToFileURL(BAL_FILE).href);
+/*
+ * `--def <ファイル>:<名前>` で、いまの島の代わりに別の定義を数える（Ver.4 の島 `site/components/game/v4/district.ts:ISLAND4`。
+ * V-D05-8: 街並みの決まりと、この道具は地区の配置にもそのまま効く）。ファイルは置き場の頭からの道か、絶対の道
+ * （地区の配置の見張り `functions/selftest/game_v4_district_selftest.mjs` が、わざと崩した定義を一時の置き場に書いて渡す）。
+ * 名前が関数なら、引数なしで呼んだ答えを数える。`--decor` とは組まない
+ */
+const DEF_ARG = args.includes("--def") ? args[args.indexOf("--def") + 1] : null;
+const DEF = await (async () => {
+  if (!DEF_ARG) return (await import(pathToFileURL(BAL_FILE).href)).BALKANS;
+  const [file, name] = DEF_ARG.split(":");
+  const v = (await import(pathToFileURL(isAbsolute(file) ? file : join(ROOT, file)).href))[name];
+  if (!v) throw new Error(`--def: ${DEF_ARG} が無い`);
+  return typeof v === "function" ? v() : v;
+})();
+if (DEF_ARG && args.includes("--decor")) throw new Error("--def と --decor は組まない（飾りを書き戻すのはいまの島だけ）");
 const LAY = await import(pathToFileURL(join(SITE, "components/game/layout.ts")).href);
 const { makeGeo, polyDist, CELL, WALK_SEC, BUILD_H, PROP_H, STREET, AVATAR_H, ART_PX_PER_UNIT, newFacilities } = LAY;
 const { ART, artSize, gameSize, hasGameArt } = await import(pathToFileURL(join(SITE, "components/game/art.ts")).href);
@@ -487,7 +502,8 @@ if (W) {
   row("歩く", `島の端から端 ${WALK_SEC.across} 秒以内`, W.across.length === 0, `${wp.across} 秒（${wp.acrossEnds.map((p) => `(${p.join(", ")})`).join(" 〜 ")}）`);
   {
     const c = clone(DEF);
-    c.paths = c.paths.filter((p) => p.id !== "town-avenue-n");
+    /* Ver.4 の島（--def）は宿の通り `inn-street` も東西をつなぐので、それも外す（いまの島には無い） */
+    c.paths = c.paths.filter((p) => p.id !== "town-avenue-n" && p.id !== "inn-street");
     control("歩く", "街の北の大通りを外した定義（回り道になる）", walkProblems(c).across);
   }
 }

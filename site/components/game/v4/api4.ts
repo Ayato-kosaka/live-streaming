@@ -20,8 +20,8 @@ export type View4 = {
   place: "trial" | "live";
   day: string;
   coins: number;
-  /** `nextAt` は次の1つが戻る時刻（満タンなら null） */
-  stamina: { v: number; max: number; nextAt: number | null };
+  /** `nextAt` は次の1つが戻る時刻（満タンなら null）。`restAt` は島の休む場所で休み始めた時刻（休んでいなければ null） */
+  stamina: { v: number; max: number; nextAt: number | null; restAt?: number | null };
   resident: { level: number; xp: number; into: number; need: number; nextCoins: number };
   next: { what: Hobby4 | "choice"; level: number; xpLeft: number } | null;
   hobbies: { id: Hobby4; open: boolean; by: string | null; level: number }[];

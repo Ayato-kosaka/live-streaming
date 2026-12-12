@@ -130,8 +130,7 @@ const ISL = "balkans";
 const ME = "uidSELFTESTBOOKBOOKBOOKBOOK";
 /** 名所が8つ建った島（名所写真家が撮れる） */
 const W8 = {island: ISL, landmarks: 8, tripSlots: 1};
-/** 見本の料理（ペットのご飯の印があり、手に持つ絵もある）。#1817 で K-66 のはじめのレシピから外れ、物語で開く
- *  レシピになったので、書類（`life`）に開いた形で持たせる */
+/** 見本の料理（ペットのご飯にもなる1品）。最初のレシピ（K-66）とは限らないので、作る前にレシピを持たせる（#1817 で最初のレシピが替わった） */
 const STARTER = "hottarakashi-bread";
 const SLOT = "trip-1";
 
@@ -188,14 +187,13 @@ function life(env, c = ctx()) {
     .map((h) => [h, {at: c.now, by: "level"}]));
   s.xp = {...s.xp, photo: K["K-51"].cum[5]};
   s.coins = 5000;
-  s.recipes = [...new Set([...(s.recipes ?? []), STARTER])];
   return env.en.me4(s, c, env.reg).s;
 }
 
 /* ---------------------------------------------------------------- 遊びを終える手前まで */
 
 /**
- * クッキング: はじめのレシピをコンロ1で始め、合図を全部ちょうどで押した、終える手前。
+ * クッキング: 見本の料理をコンロ1で始め、合図を全部ちょうどで押した、終える手前。
  * @param {object} env 一式
  * @param {object} s 書類
  * @param {object} c 文脈
@@ -204,6 +202,7 @@ function life(env, c = ctx()) {
 function cookBefore(env, s, c) {
   const r = env.ck.recipe4(STARTER);
   const s0 = clone(s);
+  s0.recipes = [...new Set([...(s0.recipes ?? []), STARTER])];
   for (const [f, k] of Object.entries(r.uses)) s0.bag[`m:${f}`] = (s0.bag[`m:${f}`] ?? 0) + k;
   const start = act(env, s0, {type: "cook.start", stove: 1, recipe: STARTER}, c);
   need(start.ok, `調理を始められない（${start.why}）`);

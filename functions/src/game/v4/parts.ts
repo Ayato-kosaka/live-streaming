@@ -26,7 +26,7 @@
  * | 10 | `book` | `wear.set`（図鑑と着せ替え。品1枠とペット1枠。スタミナを使わない） |
  * | 短縮 | `boost` | `boost.jewel`・`boost.ticket`・`boost.ad`・`trial.jewels` |
  * | | | （旅1つと編集の1本をジュエルか広告で縮める。ジュエルの台帳を |
- * | | | 同じ取引で読み書きする。スタミナを使わない。表8-5） |
+ * | | | 同じ取引で読み書きする。スタミナを使わない。表8-6） |
  */
 
 import {registry, type Part4} from "./engine";

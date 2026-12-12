@@ -93,7 +93,7 @@ export type Ctx4 = {
    */
   side?: Readonly<Record<string, readonly Row4[]>>;
   /**
-   * 広告（見本）を出してよいか（時間短縮の広告。表8-5）。口が行き先から決める（`serve.ts` の
+   * 広告（見本）を出してよいか（時間短縮の広告。表8-6）。口が行き先から決める（`serve.ts` の
    * `adsOn4`）。無ければ出さない
    */
   ads?: boolean;
@@ -104,7 +104,7 @@ export type Ctx4 = {
 /**
  * 人ごとの書類のほかに読み書きする入れ物（段12。#1773）。道は行き先（試し・本番）ごとに
  * `serve.ts` が決める（部品は道を知らない）。`jewels` は本人の書類の下のジュエルの台帳
- * （時間短縮。表8-5）
+ * （時間短縮。表8-6）
  */
 export type SideCol4 = "listings" | "jewels";
 

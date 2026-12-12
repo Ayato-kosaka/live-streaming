@@ -1,0 +1,228 @@
+/*
+ * 確かめ台の島の地区の欄（`DistrictBench`）。色と厚みは島の札（`app/css/tokens.css`）から引く。
+ * 地図はいまの島の引きの絵に、Ver.4 で足した道・面・置き場を重ねる。押す的は 48px 以上。
+ */
+
+.ds4-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+}
+.ds4-tab {
+  min-height: 48px;
+  padding: 6px 14px;
+  border: 2.5px solid var(--frame);
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-deep);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-note);
+  font-weight: 800;
+  cursor: pointer;
+}
+.ds4-tab.is-on {
+  background: #fff1c2;
+  box-shadow: none;
+  transform: translateY(var(--pop-d1));
+}
+
+.ds4-map {
+  position: relative;
+  width: 100%;
+  margin: 12px auto 0;
+  overflow: hidden;
+  border: 2.5px solid var(--frame-dark);
+  border-radius: var(--r-2);
+  background: #dfe9ee;
+}
+.ds4-map svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.ds4-poster {
+  opacity: 0.92;
+}
+
+/* 地区の色（ごく薄く。境は点線） */
+.ds4-tint {
+  pointer-events: none;
+}
+.ds4-tint.is-bazaar {
+  fill: rgb(232 140 60 / 0.1);
+}
+.ds4-tint.is-newtown {
+  fill: rgb(70 130 220 / 0.08);
+}
+.ds4-tint.is-oldtown {
+  fill: rgb(70 170 110 / 0.1);
+}
+.ds4-edge {
+  stroke: rgb(120 60 30 / 0.55);
+}
+
+/* Ver.4 で足した道と面（石畳。島の敷石の絵を敷き詰めた模様は、部品の側で `url(#ds4-cob)` として塗る） */
+.ds4-cob-base {
+  fill: #d8c8ad;
+}
+.ds4-snow {
+  fill: #eef2f3;
+}
+.ds4-lane {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ds4-area {
+  stroke: #a88b60;
+  stroke-width: 4;
+}
+.ds4-area.is-eats {
+  stroke: #d08a2e;
+  stroke-width: 8;
+}
+.ds4-area.is-rest {
+  stroke: #6b9a4a;
+  stroke-width: 8;
+}
+.ds4-slot {
+  fill: rgb(255 255 255 / 0.45);
+  stroke: #8a6a42;
+  stroke-dasharray: 6 5;
+}
+
+/* 採集の場所 */
+.ds4-gather circle {
+  fill: #fffbea;
+  stroke: #6b8f3a;
+  stroke-width: 3;
+}
+.ds4-gather-off {
+  fill: rgb(90 90 90 / 0.35);
+}
+
+/* 展望台（名所が見えないあいだは灰色） */
+.ds4-deck circle:first-child {
+  fill: #ffe27a;
+  stroke: #9a6b12;
+}
+.ds4-deck circle:last-child {
+  fill: #9a6b12;
+}
+.ds4-deck.is-blind circle:first-child {
+  fill: #d9d9d9;
+  stroke: #777;
+}
+.ds4-deck.is-blind circle:last-child {
+  fill: #777;
+}
+
+/* 名前（白いふちどり） */
+.ds4-lb {
+  fill: var(--ink);
+  stroke: #fff;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font-weight: 900;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.ds4-lb.is-start {
+  text-anchor: start;
+}
+.ds4-lb.is-end {
+  text-anchor: end;
+}
+.ds4-lb.is-district {
+  fill: #7a3b12;
+}
+
+/* いまここ */
+.ds4-me circle {
+  fill: #e8483a;
+  stroke: #fff;
+}
+.ds4-me .ds4-me-c {
+  fill: #fff;
+  stroke: none;
+}
+
+.ds4-here {
+  margin: 10px 0 0;
+}
+.ds4-here p {
+  margin: 4px 0 0;
+}
+.ds4-now {
+  font-weight: 900;
+}
+.ds4-dist {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border: 2px solid var(--frame);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-note);
+  font-weight: 800;
+}
+.ds4-rest {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--r-2);
+  background: #e2f2d4;
+  font-weight: 800;
+}
+.ds4-say {
+  color: var(--ink-2);
+}
+.ds4-msg {
+  color: #b23a2a;
+  font-weight: 800;
+}
+
+.ds4-dests {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ds4-dest {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 10px;
+  border: 2.5px solid var(--frame-dark);
+  border-radius: var(--r-2);
+  background: var(--paper);
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-deep);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ds4-dest:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.ds4-dest.is-here {
+  background: #fff1c2;
+  opacity: 1;
+}
+.ds4-dest.is-rest {
+  background: #eef7e4;
+}
+.ds4-dest.is-eats {
+  background: #fff3df;
+}
+.ds4-dn {
+  font-weight: 900;
+}
+.ds4-ds {
+  color: var(--ink-2);
+  font-size: var(--fs-note);
+}
