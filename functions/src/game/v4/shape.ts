@@ -261,7 +261,19 @@ export type Life4 = {
   trips: Record<string, Trip4>;
   edit: {queue: {key: ItemKey4; at: number}[];
     lanes: Record<string, {key: ItemKey4; startedAt: number; endsAt: number}>;
-    done: {key: ItemKey4; at: number}[]};
+    done: {key: ItemKey4; at: number}[];
+    /**
+     * 進める分の残り（ms。時間短縮と付せんの特典。処理中の枠が無いあいだだけ残る。段8で足した欄。
+     * 無ければ 0）
+     */
+    boost?: number;
+    /** 付せんの特典を付けた日と、その日に付けた件数（K-73。段8で足した欄） */
+    tip?: {day: string; n: number};
+    /**
+     * 付せんの口が書く印（ゲームの日 → その日に貼った数。K-73 の `perDay` まで。`tip4.ts`）。
+     * 取引の頭で特典に換え、過ぎた日の分は消す（段8で足した欄）
+     */
+    tips?: Record<string, number>};
   buffs: Record<string, {at: number; left: number; trip: string | null}>;
   play: Partial<Record<"cook" | "gourmet" | "photo", Play4>>;
   local: Record<string, Local4>;

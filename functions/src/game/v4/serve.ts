@@ -45,6 +45,7 @@ import {
   type SwitchDoc,
 } from "./shape";
 import {type Db, type DocRef, type Tx} from "./store";
+import {editLanesOf} from "./studio";
 import {tripSlotsOf} from "./travel";
 
 /** 切り替えの目印の道 */
@@ -114,7 +115,8 @@ export async function readSwitch4(db: Db): Promise<SwitchRead> {
 }
 
 /**
- * 島の様子を読む（建っている名所の数と id。島の書類の `open` のうち名所の id。開いている旅枠の数）。
+ * 島の様子を読む（建っている名所の数と id。島の書類の `open` のうち名所の id。開いている旅枠の数と、
+ * 編集所の同時処理枠の数（段8））。
  * 建った名所の id（`built`）は名所写真家（段7。`photo.ts` の `builtOf`）が撮る対象を引くのに読む。
  * @param {Db} db 置き場
  * @return {Promise<World4>} 島の様子
@@ -126,7 +128,8 @@ export async function readWorld(db: Db): Promise<World4> {
   const open = v && isObj(v.open) ? v.open : {};
   const built = Object.keys(open).filter((id) => landmark4(id));
   const world: World4 & {built: string[]} = {island,
-    landmarks: built.length, tripSlots: tripSlotsOf(open), built};
+    landmarks: built.length, tripSlots: tripSlotsOf(open),
+    editLanes: editLanesOf(open), built};
   return world;
 }
 

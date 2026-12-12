@@ -139,8 +139,11 @@ export type Part4 = {
   /** 部品の名前（`level`・`gather` など） */
   name: string;
   ops: readonly AnyOp4[];
-  /** 取引の頭で呼ぶ（時間の限りのある段の締め切りなど）。変えたら true */
-  settle?: (s: Life4, now: number) => boolean;
+  /**
+   * 取引の頭で呼ぶ（時間の限りのある段の締め切り・編集所の列を進めるなど。島の様子は段8で足した）。
+   * 変えたら true
+   */
+  settle?: (s: Life4, now: number, world: World4) => boolean;
   /**
    * 操作を受ける前に、その操作の名前を見て、操作の写しに当てる（読み出しでは呼ばない。同じ操作の
    * 番号の2度目・形や関所で断った操作でも呼ばない。部品が断れば、写しごと捨てる）。島の休む場所で
@@ -380,7 +383,7 @@ export function prepare(raw: Json | null, c: Ctx4, reg: Reg4): Life4 | null {
   settleProgress(s, c, p);
   pinStamina(s, lv0, c.now);
   ensureDaily(s, c.world, c.uid, c.now);
-  for (const part of reg.parts) part.settle?.(s, c.now);
+  for (const part of reg.parts) part.settle?.(s, c.now, c.world);
   return s;
 }
 
