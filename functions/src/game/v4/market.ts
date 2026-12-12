@@ -20,7 +20,7 @@
  *
  * - 出せる品は食材・料理・メディア素材（動画素材・写真素材）だけ（V-B06-1・表1-4）。鍵の頭の表
  *   `MARKET_KINDS4` から引き、値段のもとは売店の買い取り値（`parts/cook.ts` の `sellPrice`）。
- *   写真素材（`f:`）は、名所写真家の段が売店の買い取り値を足せば、ここを変えずに出せる
+ *   写真素材（`f:`）は、名所写真家の段（段7）が売店の買い取り値を足したので、ここを変えずに出せる
  * - 出品の鍵に星を入れる（V-B06-2・V-E01-6）。同じ料理でも星ごとに別の品
  * - 買った品は持ち物に入るだけで、図鑑・最高品質・経験値・導入クエスト・デイリー・共同クエストの
  *   数えに入れない（V-B06-3・V-E03-2・V-C10-4・V-F01-2）
@@ -37,6 +37,7 @@ import {type Row4} from "./engine";
 import {dishOf} from "./gourmet";
 import {K} from "./k.gen";
 import {sellPrice} from "./parts/cook";
+import {landmarkOf} from "./photo";
 import {isStar} from "./quality";
 import {isObj} from "./shape";
 
@@ -359,7 +360,7 @@ export function board4(
 }
 
 /**
- * メディア素材の名前（動画素材は外食の料理の名前。写真素材の名前は名所写真家の段が足す）。
+ * メディア素材の名前（動画素材は外食の料理、写真素材は名所の名前）。
  * 食材と料理の名前は画面が引く。
  * @param {string} key 品の鍵
  * @return {string | null} 名前
@@ -367,5 +368,6 @@ export function board4(
 export function mediaName4(key: string): string | null {
   const k = marketKind4(key);
   if (k?.head === "v") return dishOf(k.id)?.name ?? null;
+  if (k?.head === "f") return landmarkOf(k.id)?.plot.name ?? null;
   return null;
 }

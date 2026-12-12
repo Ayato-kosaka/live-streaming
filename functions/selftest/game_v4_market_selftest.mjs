@@ -82,6 +82,7 @@ function envOf(patches) {
     sh: one("game/v4/shop"),
     ck: one("game/v4/cook"),
     go: one("game/v4/gourmet"),
+    ph: one("game/v4/photo"),
     cat: one("game/v4/catalog"),
     sv: one("game/v4/serve"),
     st: one("game/v4/stamina"),
@@ -253,7 +254,8 @@ add("MK-1 出せるのは食材・料理・動画素材・写真素材（星ご�
   for (const f of env.cat.FOODS4) keys.push(`m:${f}`, `m:${f}:3`);
   for (const r of env.ck.RECIPES4) keys.push(`d:${r.id}`, `d:${r.id}:1`, `d:${r.id}:9`);
   for (const d of env.qg.QUIZ_DISHES4) keys.push(`v:${d.id}:2`, `v:${d.id}`);
-  for (const id of ["landmark-1", "rila", "x"]) keys.push(`f:${id}:3`, `f:${id}`);
+  const marks = env.ph.landmarks4().map((m) => m.plot.id);
+  for (const id of [...marks, "landmark-1", "x"]) keys.push(`f:${id}:3`, `f:${id}`);
   keys.push("b:spelieve", "r:dragon-shaver", "recipe:x", "jewel", "coins", "x:y", "m:", "d::3");
   let listable = 0;
   for (const key of keys) {
@@ -268,6 +270,9 @@ add("MK-1 出せるのは食材・料理・動画素材・写真素材（星ご�
     if (expect) listable += 1;
   }
   need(listable >= env.cat.FOODS4.length + env.ck.RECIPES4.length, `出せる鍵が少なすぎる（${listable}）`);
+  /* 名所写真家の段（段7）が写真素材の買い取り値を足したので、撮れる名所の写真素材は全部出せる */
+  need(marks.length > 0 && marks.every((id) => mk.marketPrices4(`f:${id}:3`) !== null),
+    "撮れる名所の写真素材が出せない（段7の買い取り値が読めていない）");
   /* 口: 形で断る（400・枠を使わない・何も書かない） */
   const food = basicFood(env);
   const p = place(env, {[SELLER]: life(env, SELLER, {bag: {"b:spelieve": 2, [`m:${food}`]: 3}})});
@@ -295,6 +300,7 @@ add("MK-2 値段は売店の買い取り値 × K-58 の段からしか選べな�
   const keys = [...env.cat.FOODS4.map((f) => `m:${f}`)];
   for (const r of env.ck.RECIPES4) for (let s = 1; s <= K["K-53"]; s++) keys.push(`d:${r.id}:${s}`);
   for (const d of env.qg.QUIZ_DISHES4) for (let s = 1; s <= K["K-53"]; s++) keys.push(`v:${d.id}:${s}`);
+  for (const m of env.ph.landmarks4()) for (let s = 1; s <= K["K-53"]; s++) keys.push(`f:${m.plot.id}:${s}`);
   let sold = 0;
   for (const key of keys) {
     const got = mk.marketPrices4(key);
@@ -606,9 +612,10 @@ add("MK-9 1人が同時に出しておけるのは K-58 の口数まで。受け
 
 /* ---------------- 買った品（V-B06-3） ---------------- */
 
-add("MK-10 買った品は図鑑・最高品質・経験値・導入クエスト・デイリーのどれにも入らない。買った料理は食べる・売ることができ、買った動画素材は売れる。市場の操作はスタミナを使わず、0 でもできる（V-B06-3・V-D03-3）", async (env) => {
+add("MK-10 買った品は図鑑・最高品質・経験値・導入クエスト・デイリーのどれにも入らない。買った料理は食べる・売ることができ、買った動画素材と写真素材は売れる。市場の操作はスタミナを使わず、0 でもできる（V-B06-3・V-D03-3）", async (env) => {
   const dish = dishKey(env);
   const media = `v:${env.qg.QUIZ_DISHES4[0].id}:2`;
+  const photo = `f:${env.ph.landmarks4()[0].plot.id}:2`;
   const buyer = life(env, BUYER, {coins: 1000});
   buyer.stamina = {v: 0, at: T0};
   /* その日のデイリーを置く（買うで進まないことを見る） */
@@ -616,18 +623,20 @@ add("MK-10 買った品は図鑑・最高品質・経験値・導入クエスト
     {id: "d1", type: "cook", target: null, need: 1, n: 0, done: null},
     {id: "d2", type: "sellShop", target: null, need: 1, n: 0, done: null},
   ]};
-  const seller = life(env, SELLER, {bag: {[dish]: 3, [media]: 2}});
+  const seller = life(env, SELLER, {bag: {[dish]: 3, [media]: 2, [photo]: 2}});
   seller.stamina = {v: 0, at: T0};
   const p = place(env, {[SELLER]: seller, [BUYER]: buyer});
   await list(p, SELLER, dish, 3, 0);
   await list(p, SELLER, media, 1, 0);
+  await list(p, SELLER, photo, 1, 0);
   const keep = (d) => JSON.stringify({dex: d.dex, best: d.best, seen: d.seen, xp: d.xp, rx: d.residentXp,
     intro: d.intro, daily: d.daily, cooked: d.cooked, fails: d.fails});
   const was = keep(p.doc(BUYER));
   const r = await p.post(BUYER, {type: "market.buy", key: dish, qty: 2, maxStep: 0});
   const m = await p.post(BUYER, {type: "market.buy", key: media, qty: 1, maxStep: 0});
-  need(r.ok && m.ok, `スタミナ 0 で買えない（${r.why} ${m.why}）`);
-  need(!r.got.progress && !m.got.progress, "買って進み（導入クエスト・デイリー・経験値）が付いた");
+  const f = await p.post(BUYER, {type: "market.buy", key: photo, qty: 1, maxStep: 0});
+  need(r.ok && m.ok && f.ok, `スタミナ 0 で買えない（${r.why} ${m.why} ${f.why}）`);
+  need(!r.got.progress && !m.got.progress && !f.got.progress, "買って進み（導入クエスト・デイリー・経験値）が付いた");
   need(keep(p.doc(BUYER)) === was, "買った品が図鑑・最高品質・経験値・導入クエスト・デイリーに入った");
   need(p.doc(BUYER).stamina.v === 0 && p.doc(SELLER).stamina.v === 0, "市場の操作でスタミナが動いた");
   need(!p.f.stats.writes.some((w) => w.startsWith("gameIsland")), "買って島の数え（共同クエスト）に書いた");
@@ -637,9 +646,13 @@ add("MK-10 買った品は図鑑・最高品質・経験値・導入クエスト
   need(sell.ok && p.bag(BUYER, dish) === 0, `買った料理を売店に売れない（${sell.why}）`);
   const sellM = await p.post(BUYER, {type: "shop.sell", key: media, n: 1});
   need(sellM.ok, `買った動画素材を売店に売れない（${sellM.why}）`);
+  const sellF = await p.post(BUYER, {type: "shop.sell", key: photo, n: 1});
+  need(sellF.ok && p.bag(BUYER, photo) === 0, `買った写真素材を売店に売れない（${sellF.why}）`);
   const dex = p.doc(BUYER).dex ?? {};
   need(!Object.keys(dex).some((k) => k === `d:${env.ck.starterRecipe().id}` || k.startsWith("o:")),
     "買った料理・動画素材が、食べる・売るのあとで図鑑に載った");
+  need(!Object.keys(dex).some((k) => k.startsWith("l:")),
+    "買った写真素材が、売るのあとで図鑑に載った");
   return true;
 });
 

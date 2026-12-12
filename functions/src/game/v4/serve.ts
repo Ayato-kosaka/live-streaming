@@ -118,7 +118,8 @@ export async function readSwitch4(db: Db): Promise<SwitchRead> {
 }
 
 /**
- * 島の様子を読む（建っている名所の数。島の書類の `open` のうち名所の id。開いている旅枠の数）。
+ * 島の様子を読む（建っている名所の数と id。島の書類の `open` のうち名所の id。開いている旅枠の数）。
+ * 建った名所の id（`built`）は名所写真家（段7。`photo.ts` の `builtOf`）が撮る対象を引くのに読む。
  * @param {Db} db 置き場
  * @return {Promise<World4>} 島の様子
  */
@@ -127,8 +128,10 @@ export async function readWorld(db: Db): Promise<World4> {
   const d = await db.doc(`${NAMES.islands}/${island}`).get();
   const v = d.exists ? d.data() : undefined;
   const open = v && isObj(v.open) ? v.open : {};
-  const landmarks = Object.keys(open).filter((id) => landmark4(id)).length;
-  return {island, landmarks, tripSlots: tripSlotsOf(open)};
+  const built = Object.keys(open).filter((id) => landmark4(id));
+  const world: World4 & {built: string[]} = {island,
+    landmarks: built.length, tripSlots: tripSlotsOf(open), built};
+  return world;
 }
 
 /** 口が返すもの */

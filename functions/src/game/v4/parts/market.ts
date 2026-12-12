@@ -239,7 +239,7 @@ export type MarketView4 = {
   buyMax: number;
   /** 手数料の割合（K-58） */
   fee: number;
-  /** 動画素材の名前（食材と料理の名前は画面が引く） */
+  /** 動画素材と写真素材の名前（食材と料理の名前は画面が引く） */
   names: Record<string, string>;
 };
 
