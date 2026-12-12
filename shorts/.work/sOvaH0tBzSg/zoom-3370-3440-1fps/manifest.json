@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "sOvaH0tBzSg__zoom-3370-3440-1fps",
+ "mode": "zoom",
+ "dest": "sOvaH0tBzSg/zoom-3370-3440-1fps",
+ "video": "sOvaH0tBzSg",
+ "channel": null,
+ "request": "workflow_dispatch",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1263,
+  "tar_gz": 1019,
+  "encrypted": 1024
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1024,
+   "sha256": "8f432630bbe83e5653163d14e2686cf7829c20a49711ce7ce9e811334fb683f6"
+  }
+ ],
+ "hmac_sha256": "bed67692811769980e61fc4a330a19fc0f90e10ff2796142d54b64786283c9bf",
+ "pubkey_sha256": "9bc5480415abd012bb4b58b6b160850faffb59a3a77ed535645b86f1d0e24888",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/49006954934",
+ "created_at": "2026-12-12T18:09:33+00:00"
+}
