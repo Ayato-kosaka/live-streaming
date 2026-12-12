@@ -35,12 +35,13 @@
  */
 
 import {addItem4} from "./bag";
+import {firstDex} from "./book";
 import {boardTrip, landTrip, rareMult} from "./buff";
 import {foodName4, rareInfo4} from "./catalog";
 import {CITIES4, CITY_FOODS4, type City4} from "./content4";
 import {rng, seedOf} from "./daily";
 import {K} from "./k.gen";
-import {dexBonus, firstDex, gainHobbyXp, hobbyLevel4} from "./mastery";
+import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
 import {isObj, type Life4, type Trip4} from "./shape";
 
 /* ======================================================= 乗り物と都市 */

@@ -49,3 +49,6 @@ export const LANDMARKS = ["common", "common", "uncommon", "common", "uncommon", 
   .map((rarity, i) => ({ id: `名所${i + 1}`, rarity, order: i }));
 
 export const PET_CARES = ["pet", "feed", "bath", "play", "trick", "walk"];
+
+/** 1匹が覚える芸の数（実装の `functions/src/game/v4/content4.ts` の `PET_TRICKS4` と同じ6つ。V-C08-8） */
+export const PET_TRICKS = ["sit", "paw", "highfive", "spin", "roll", "jump"];

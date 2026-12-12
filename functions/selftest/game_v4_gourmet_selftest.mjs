@@ -1119,8 +1119,8 @@ const breaks = {
       "if (s.play && s.play[slot]) payStamina(s, act, now); return (0, play_1.beginPlay)(s, slot, now, () => {"),
     red: ["GM-6"]},
   "gm-best": {why: "図鑑の最高品質を、いまの星で上書きする",
-    patches: B("game/v4/gourmet",
-      "{ [key]: Math.max(Number((_b = s.best) === null || _b === void 0 ? void 0 : _b[key]) || 0, star) }", "{ [key]: star }"),
+    /* 図鑑と最高品質の入口は book.ts の1本（段10。#1771） */
+    patches: B("game/v4/book", "if (star > was)", "if (star !== was)"),
     red: ["GM-7"]},
   "gm-census": {why: "動画素材の鍵を、Ver.4 の一覧で読めない鍵にする",
     patches: B("game/v4/catalog", "if (kind === \"d\" || kind === \"v\" || kind === \"f\") {", "if (kind === \"d\" || kind === \"f\") {"),

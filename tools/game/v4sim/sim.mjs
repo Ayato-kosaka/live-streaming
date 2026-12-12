@@ -9,7 +9,7 @@
  * 値は全部 `k.mjs` から読む。ここに数を書かない（書いてあるのは、歩く秒・操作の秒などの試算の仮定だけで、頭の `ASSUME` に置く）。
  */
 
-import { CITIES, RECIPES, STREETS, LANDMARKS, PET_CARES } from "./content.mjs";
+import { CITIES, RECIPES, STREETS, LANDMARKS, PET_CARES, PET_TRICKS } from "./content.mjs";
 import { v } from "./k.mjs";
 
 /** 試算の仮定（K ではない。配置と操作の秒は8段目と試作で決まる） */
@@ -709,9 +709,11 @@ function petCare(st) {
       st.petXp += g.xp[c]; st.petXpLost += g.xp[c] * (1 - mult);
       gainXp(st, "pet", g.xp[c] * mult);
       daily(st, "pet");
-      if (c === "trick" || c === "play") {
+      // 芸は1匹6つまで。覚えきった子は練習を数えない（実装の practice と同じ）
+      if ((c === "trick" || c === "play") && p.tricks < PET_TRICKS.length) {
         p.trickPractice++;
         const need = Math.max(v(k, "K-50").min, v(k, "K-50").base - v(k, "K-50").perLevel * (lvOf(st, "pet") - 1));
+        // 芸は図鑑に載っても K-55 の上乗せを足さない（移行の文書 表2-15・表2-16。足すと K-18 の仮の範囲の端で BAL-25 ④ が落ちる）
         if (p.trickPractice >= need) { p.tricks++; p.trickPractice = 0; }
       }
       st.actSec.pet += ASSUME.petCare;
@@ -896,6 +898,7 @@ function adoptPet(st) {
   if (st.coins < price) return 0;
   st.coins -= price; add(st, "out", "pet", price);
   st.pets.push(newPet(k, st.t));
+  gainXp(st, "pet", v(k, "K-55")); // 迎えた子が図鑑に初めて載る（K-55 の上乗せ。V-E03-6）
   st.events.push({ t: st.t, ev: "adopt" });
   intro(st, "adoptPet");
   return ASSUME.admin;

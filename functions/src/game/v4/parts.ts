@@ -21,9 +21,11 @@
  * | | | 同じ取引で読み書きする。スタミナを使わない） |
  * | 9 | `pet` | `pet.adopt`・`pet.care`・`pet.feed`（ペットを迎える・世話・ご飯。スタミナを使わない） |
  * | 物語 | `story` | `story.step`（物語のいまの手順を1つ進める。行動を出さない） |
+ * | 10 | `book` | `wear.set`（図鑑と着せ替え。品1枠とペット1枠。スタミナを使わない） |
  */
 
 import {registry, type Part4} from "./engine";
+import {bookPart} from "./parts/book";
 import {cookPart} from "./parts/cook";
 import {gatherPart} from "./parts/gather";
 import {gourmetPart} from "./parts/gourmet";
@@ -40,7 +42,7 @@ import {travelPart} from "./parts/travel";
 /** 部品の並び（順は画面に足す欄の順） */
 export const PARTS: readonly Part4[] = [levelPart, gatherPart, trialPart,
   travelPart, cookPart, gourmetPart, photoPart, restPart, shopPart, marketPart,
-  petPart, storyPart];
+  petPart, storyPart, bookPart];
 
 /** 口が使う並び */
 export const REG4 = registry(PARTS);
