@@ -153,6 +153,12 @@ export const signalsOf = (k, r) => v(k, "K-68").signalsByLevel[r.tier - 1];
 /** 1品が上がるまでの秒（K-68） */
 export const dishSec = (k, r) => v(k, "K-68").baseSec + v(k, "K-68").perSignalSec * signalsOf(k, r);
 
+/** 合図の出る時刻（秒。1品を始めてから）: 1品の長さを合図の数 + 1 に等しく割った区切り。実装（functions/src/game/v4/cook.ts の signalTimes）も同じ */
+export const signalTimes = (k, r) => {
+  const n = signalsOf(k, r), dur = dishSec(k, r);
+  return Array.from({ length: n }, (_, j) => (dur * (j + 1)) / (n + 1));
+};
+
 /** 合図が出ているあいだの秒（K-69。習熟度で広がる。Lv2 で widenLv2、Lv10 で widenLv10 の上乗せ） */
 export function signalWindow(k, lv) {
   const w = v(k, "K-69");
@@ -188,9 +194,9 @@ export function cookBatch(k, lv, dishes, skill, R) {
   const sig = [];
   let end = 0;
   dishes.forEach((r, i) => {
-    const s0 = (i + 1) * ASSUME.startSec, n = signalsOf(k, r), dur = dishSec(k, r);
-    for (let j = 0; j < n; j++) sig.push({ i, t: s0 + (dur * (j + 1)) / (n + 1) });
-    end = Math.max(end, s0 + dur);
+    const s0 = (i + 1) * ASSUME.startSec;
+    for (const t of signalTimes(k, r)) sig.push({ i, t: s0 + t });
+    end = Math.max(end, s0 + dishSec(k, r));
   });
   sig.sort((a, b) => a.t - b.t || a.i - b.i);
   const failed = dishes.map(() => false);

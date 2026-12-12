@@ -191,7 +191,7 @@ function life(env, c = ctx()) {
 /* ---------------------------------------------------------------- 遊びを終える手前まで */
 
 /**
- * クッキング: はじめのレシピを1皿で始め、合図を全部ちょうどで押した、終える手前。
+ * クッキング: はじめのレシピをコンロ1で始め、合図を全部ちょうどで押した、終える手前。
  * @param {object} env 一式
  * @param {object} s 書類
  * @param {object} c 文脈
@@ -201,22 +201,24 @@ function cookBefore(env, s, c) {
   const r = env.ck.recipe4(STARTER);
   const s0 = clone(s);
   for (const [f, k] of Object.entries(r.uses)) s0.bag[`m:${f}`] = (s0.bag[`m:${f}`] ?? 0) + k;
-  const start = act(env, s0, {type: "cook.start", recipe: STARTER, plates: 1}, c);
+  const start = act(env, s0, {type: "cook.start", stove: 1, recipe: STARTER}, c);
   need(start.ok, `調理を始められない（${start.why}）`);
   let cur = start.s;
   let p = start.got.cook.play;
   let now = c.now;
-  for (let guard = 0; guard < 40 && !p.done; guard++) {
+  for (let guard = 0; guard < 40 && !p.done && p.next; guard++) {
     const i = p.next.i;
-    const sh = act(env, cur, {type: "cook.show", i}, {...c, now});
+    now += Math.max(0, p.next.at - p.clock);
+    const sh = act(env, cur, {type: "cook.show", stove: 1, i}, {...c, now});
     need(sh.ok, `合図 ${i} を出せない（${sh.why}）`);
     now += 100;
-    const st = act(env, sh.s, {type: "cook.step", i, t: p.next.at}, {...c, now});
+    const st = act(env, sh.s, {type: "cook.step", stove: 1, i, t: p.next.at}, {...c, now});
     need(st.ok, `合図 ${i} を送れない（${st.why}）`);
     cur = st.s;
     p = st.got.cook.play;
   }
-  return {s: cur, c: {...c, now}, body: {type: "cook.end"}};
+  if (!p.done) now += Math.max(0, p.durMs - p.clock);
+  return {s: cur, c: {...c, now}, body: {type: "cook.end", stove: 1}};
 }
 
 /**

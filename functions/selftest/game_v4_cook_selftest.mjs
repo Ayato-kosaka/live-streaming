@@ -1,18 +1,19 @@
 /**
  * **島のくらし Ver.4 のクッキングが、仕様（`docs/island-game-v4.md` 11章・18章・7章 V-D03-6・
- * 19章 V-B07・23章 V-X08）どおりか。**（段5。#1766）
+ * 19章 V-B07・23章 V-X08）どおりか。**（段5。#1766。島のコンロで並行に作る形〈決定の記録 0082〉に直した）
  *
  *     node functions/selftest/game_v4_cook_selftest.mjs
- *     BREAK=jd-k29 node functions/selftest/game_v4_cook_selftest.mjs   # 対照を1本だけ
+ *     BREAK=jd-twomiss node functions/selftest/game_v4_cook_selftest.mjs   # 対照を1本だけ
  *
  * 終了コード 0=通った / 1=落ちた / 2=見張れない（偽物が壊れている）。
  *
  * 本物の `lib/game/v4/*.js` を、偽の Firestore（`game_harness.mjs`）で回す。本番にも資格情報にも触らない。
  * 期待する値は、この見張りが K と仕様の条から別に組む（受け口の関数の答えを写さない）。
- * **判定と星の式は、数値の試算（`tools/game/v4sim/`）と試作（`site/components/game/v4/cook.ts`）の
- * 両方と突き合わせる**（SIM・PROTO。式が違うと、試算の制約が通っても・試作で触った手触りでも、本番で崩れるため）。
+ * **合図の数・1品の長さ・合図の時刻・猶予・星の式は、数値の試算（`tools/game/v4sim/`）と試作
+ * （`site/components/game/v4/cook.ts`）の両方と突き合わせる**（SIM・PROTO。式が違うと、試算の制約が通っても・
+ * 試作で触った手触りでも、本番で崩れるため）。
  *
- * 足（確かめ）は条ごと。名前の頭は 調理 CK・判定と星 JD・続きから RS・レシピ屋 RC・食べる EAT・
+ * 足（確かめ）は条ごと。名前の頭は 調理とコンロ CK・合図の判定と星 JD・続きから RS・レシピ屋 RC・食べる EAT・
  * 売店 SH・はじめの配りもの GIFT・行動の数え EV・口 H・試算との突き合わせ SIM・試作との突き合わせ PROTO。
  *
  * ## 対照
@@ -124,6 +125,8 @@ function levelOf(env, id) {
 /** レシピの表の料理（いまの料理の表の後ろに、旅歩きの中身が足した皿。BAL-09） */
 const dishIds = (env) => [...env.rules.GAME_RECIPES.map((r) => r.slug), ...env.c4.NEW_DISHES4.map((d) => d.id)];
 const SECOND = "raisin-walnut-bread";
+/** 合図の多い料理（レシピが開く習熟度の高い1品。K-68 で合図が4つ） */
+const BIG = "biryani";
 /** クッキングが開く島民経験値（K-03 の cook の段に届く量。多めに） */
 const OPEN_XP = 5000;
 
@@ -173,14 +176,70 @@ function capOf(K, lv) {
   for (const [at, s] of K["K-52"].capByLevel) if (lv >= at) cap = s;
   return Math.min(cap, K["K-53"]);
 }
-/** 出来 → 星（K-30。この見張りが組む） */
-function starOf(K, perfect, ok, n) {
-  const score = (2 * perfect + ok) / (2 * n);
-  let star = 0;
-  K["K-30"].starAt.forEach((at, i) => {
-    if (score >= at) star = i + 1;
-  });
-  return star;
+/**
+ * 種から引く1つ目の数（0 以上 1 未満。mulberry32）。この見張りが別に書く（星は始めたときの種で引く。V-C03-5）。
+ * @param {number} seed 種
+ * @return {number} 引いた数
+ */
+function draw(seed) {
+  const a = ((seed >>> 0) + 0x6d2b79f5) >>> 0;
+  let t = a;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+/**
+ * 料理の星（K-71 の配分を習熟度で星4・星5 に寄せ、引いた数で読み、K-52 で頭打ち。この見張りが組む）。
+ * @param {object} K 正本
+ * @param {number} lv 始めたときの習熟度
+ * @param {number} x 引いた数
+ * @return {number} 星
+ */
+function starWant(K, lv, x) {
+  const c = K["K-71"];
+  const up = c.highPerLevel * (lv - 1);
+  const d = c.starDist.map((p, i) => p + (i >= 3 ? up : 0) - (i === 0 ? 2 * up : 0));
+  let acc = 0;
+  let star = d.length;
+  for (let i = 0; i < d.length; i++) {
+    acc += d[i];
+    if (x < acc) {
+      star = i + 1;
+      break;
+    }
+  }
+  return Math.min(star, capOf(K, lv));
+}
+/**
+ * 習熟度 lv で星が star になる種（この見張りの式で探す）。
+ * @param {object} K 正本
+ * @param {number} lv 習熟度
+ * @param {number} star 星
+ * @return {number} 種
+ */
+function seedFor(K, lv, star) {
+  for (let seed = 1; seed < 100_000; seed++) if (starWant(K, lv, draw(seed)) === star) return seed;
+  throw new Error(`Lv${lv} で星${star} の種が無い`);
+}
+/** 合図の数（K-68。レシピが開く習熟度ごと。この見張りが組む） */
+const signalsWant = (K, tier) => {
+  const by = K["K-68"].signalsByLevel;
+  return by[Math.min(by.length, tier) - 1];
+};
+/** 1品の長さ（ms。K-68 の土台 + 合図1つあたり × 合図の数） */
+const durWant = (K, n) => (K["K-68"].baseSec + K["K-68"].perSignalSec * n) * 1000;
+/** 合図の出る時刻（ms。1品の長さを合図の数 + 1 に等しく割った区切り） */
+const atWant = (n, dur) => Array.from({length: n}, (_, j) => Math.round((dur * (j + 1)) / (n + 1)));
+/**
+ * 合図が出ているあいだ（押せる猶予。ms。K-69: Lv1 で baseSec、Lv2 で +widenLv2、Lv10 で +widenLv10、間はまっすぐ）。
+ * @param {object} K 正本
+ * @param {number} lv 習熟度
+ * @return {number} 猶予
+ */
+function graceWant(K, lv) {
+  const w = K["K-69"];
+  const widen = lv <= 1 ? 0 : lv >= 10 ? w.widenLv10 : w.widenLv2 + ((w.widenLv10 - w.widenLv2) * (lv - 2)) / 8;
+  return Math.round(w.baseSec * (1 + widen) * 1000);
 }
 /** 料理の持ち物の鍵（V-E01-6。この見張りが組む） */
 const dk = (dish, star) => `d:${dish}:${star}`;
@@ -203,41 +262,56 @@ function cook(env, {xp = 0, bag = {}, coins = 1000, recipes = [STARTER], c = ctx
   return me(env, s, c);
 }
 
-/** 1皿ぶんの材料を n 皿ぶん */
+/** 1品ぶんの材料を n 品ぶん */
 function stock(env, id, n) {
   const r = env.cook.recipe4(id);
   return Object.fromEntries(Object.entries(r.uses).map(([f, k]) => [`m:${f}`, k * n]));
 }
+/** いくつかの料理の材料を足し合わせる（`[[料理, 品数], …]`） */
+function stockAll(env, pairs) {
+  const out = {};
+  for (const [id, n] of pairs) {
+    for (const [key, k] of Object.entries(stock(env, id, n))) out[key] = (out[key] ?? 0) + k;
+  }
+  return out;
+}
+/** 書類の、コンロ no の1品（`play.cook.<番号>`） */
+const pl = (s, no = 1) => s.play?.cook?.[String(no)];
 
 /**
- * 1回を遊ぶ。`taps[j]` は j 番目の合図の押し方: 数（合図の時刻からの差 ms）か、`null`（押さずに過ぎた）。
- * 合図ごとに `cook.show` → `cook.step` を送り、最後に `cook.end` を送る。
+ * コンロ1台で1品を作る。`taps[j]` は j 番目の合図の押し方: 数（合図の時刻からの差 ms）か、`null`（押さずに逃した）。
+ * 調理の時計が合図の時刻に届いた時刻に `cook.show` を送り、100ms あとに `cook.step` を送る。
+ * 最後に、できあがりの時刻（失敗なら、すぐ）に `cook.end` を送る。
  * @param {object} env 一式
  * @param {object} s 書類
- * @param {object} body 始める本文
+ * @param {object} body 始める本文（`stove` が無ければ 1）
  * @param {Array<number | null>} taps 押し方
  * @param {object} c 文脈
- * @return {object} `{start, s, before, play, end}`
+ * @param {object} extra 終える本文に足す欄（画面が名乗る星など）
+ * @return {object} `{start, s, before, play, end, now}`
  */
-function play(env, s, body, taps, c = ctx()) {
-  const start = act(env, s, {type: "cook.start", ...body}, c);
+function play(env, s, body, taps, c = ctx(), extra = {}) {
+  const stove = body.stove ?? 1;
+  const start = act(env, s, {type: "cook.start", stove, ...body}, c);
   need(start.ok, `始められない（${start.why}）`);
   let cur = start.s;
   let p = start.got.cook.play;
   let now = c.now;
   for (const tap of taps) {
-    if (p.done) break;
+    if (p.done || !p.next) break;
     const i = p.next.i;
-    const sh = act(env, cur, {type: "cook.show", i}, {...c, now});
+    now += Math.max(0, p.next.at - p.clock);
+    const sh = act(env, cur, {type: "cook.show", stove, i}, {...c, now});
     need(sh.ok, `合図 ${i} を出せない（${sh.why}）`);
     now += 100;
     const t = tap === null ? null : p.next.at + tap;
-    const r = act(env, sh.s, {type: "cook.step", i, t}, {...c, now});
+    const r = act(env, sh.s, {type: "cook.step", stove, i, t}, {...c, now});
     need(r.ok, `合図 ${i} を送れない（${r.why}）`);
     cur = r.s;
     p = r.got.cook.play;
   }
-  const end = act(env, cur, {type: "cook.end"}, {...c, now});
+  if (!p.done) now += Math.max(0, p.durMs - p.clock);
+  const end = act(env, cur, {type: "cook.end", stove, ...extra}, {...c, now});
   return {start, s: end.s, before: cur, play: p, end, now};
 }
 
@@ -264,298 +338,422 @@ const add = (name, run) => checks.push({name, run});
 
 /* ---------------- 調理（11章） ---------------- */
 
-add("CK-1 始めると材料が皿数ぶん減り、取り消しは無い。スタミナを使わず、スタミナ 0 でも作れる。材料が足りなければ何も書かない（V-C03-1・V-C03-11・V-D03-2・V-D03-3）", (env) => {
+add("CK-1 コンロに入れると材料が1品ぶん減り、取り消しは無い。スタミナを使わず、スタミナ 0 でも作れる。材料が足りない・料理を選ばないときは何も書かない（V-C03-1・V-C03-11・V-D03-2・V-D03-3）", (env) => {
   const s0 = cook(env, {bag: {"m:flour": 9}});
   s0.stamina = {v: 0, at: T0};
-  const r = act(env, s0, {type: "cook.start", recipe: STARTER});
-  need(r.ok && !r.got.cook.resumed, `始められない（${r.why}）`);
-  need(r.s.bag["m:flour"] === 7, `材料が1皿ぶん（2）減らない（${r.s.bag["m:flour"]}）`);
-  need(same(r.s.play.cook.paid, {items: {"m:flour": 2}}), "使った材料を1回に控えない");
+  const r = act(env, s0, {type: "cook.start", stove: 1, recipe: STARTER});
+  need(r.ok && !r.got.cook.resumed && r.got.cook.stove === 1, `始められない（${r.why}）`);
+  need(r.s.bag["m:flour"] === 7, `材料が1品ぶん（2）減らない（${r.s.bag["m:flour"]}）`);
+  need(same(pl(r.s).paid, {items: {"m:flour": 2}}), "使った材料を、そのコンロの1品に控えない");
   need(env.st.staminaNow(r.s, T0) === 0 && r.s.stamina.v === 0, "調理でスタミナが動いた");
   need(!Object.keys(env.reg.ops).some((t) => /^cook\.(cancel|undo|abort|quit)/.test(t)), "調理を取り消す操作がある");
   const decl = env.part.cookPart.ops.filter((o) => o.stamina).map((o) => `${o.type}:${o.stamina}`);
   need(same(decl, ["dish.eat:eat"]), `スタミナに触ると書いた操作が、食べる1つでない: ${decl.join(",")}`);
   const poor = cook(env, {bag: {"m:flour": 1}});
-  const no = act(env, poor, {type: "cook.start", recipe: STARTER});
-  need(!no.ok && no.why === "no-material" && !no.write && same(no.s.bag, poor.bag) && !no.s.play?.cook,
+  const no = act(env, poor, {type: "cook.start", stove: 1, recipe: STARTER});
+  need(!no.ok && no.why === "no-material" && !no.write && same(no.s.bag, poor.bag) && !pl(no.s),
     `材料が足りないのに始めた・書いた（${no.why}）`);
-  const nr = act(env, s0, {type: "cook.start", recipe: "biryani"});
+  const nr = act(env, s0, {type: "cook.start", stove: 1, recipe: BIG});
   need(!nr.ok && nr.why === "no-recipe" && !nr.write, `持っていないレシピで始めた（${nr.why}）`);
+  const bare = act(env, s0, {type: "cook.start", stove: 2});
+  need(!bare.ok && bare.why === "no-play" && !bare.write, `空のコンロに、料理を選ばずに始めた（${bare.why}）`);
   return true;
 });
 
-add("CK-2 皿数は開いたコンロの数まで（K-31）で本人が選び、材料は皿数ぶん使い、できた皿は全部同じ星（V-C03-8）", (env) => {
+add("CK-2 コンロははじめ3台（K-70 の最初の段）で、島の発展の段で増える。1台に1品ずつ、別々の料理を並べて始められ、材料は1品ずつ使う。開いていないコンロには入れられず、埋まったコンロに重ねられない（V-C03-8・V-F02-1）", (env) => {
   const K = env.K;
-  const s0 = cook(env, {bag: {"m:flour": 20}});
-  need(env.cook.stovesOpen(W1) === K["K-31"].tiers[0], "はじめのコンロの数が K-31 の最初の段でない");
-  const w1 = act(env, s0, {type: "cook.start", recipe: STARTER, plates: 2});
-  need(!w1.ok && w1.why === "stove" && !w1.write, `コンロより多い皿数で始めた（${w1.why}）`);
-  const c3 = ctx({world: {...W1, stoves: 3}});
-  const v = view(env, s0, c3);
-  need(v.stoves === 3 && v.recipes[0].can === 3, `画面の作れる皿数がコンロの数と材料から決まらない（${v.recipes[0].can}）`);
-  const p = play(env, s0, {recipe: STARTER, plates: 3}, [0, 0, 0], c3);
-  const star = p.end.got.cooked.star;
-  need(p.end.ok && p.end.got.cooked.plates === 3 && p.s.bag[dk(STARTER, star)] === 3,
-    `3皿でできた皿が3つにならない（${JSON.stringify(p.s.bag)}）`);
-  need(p.s.bag["m:flour"] === 20 - 6, `材料が皿数ぶん（6）減らない（${p.s.bag["m:flour"]}）`);
-  need(Object.keys(p.s.bag).filter((k) => k.startsWith("d:")).length === 1, "皿ごとに星が分かれた");
-  const max = Math.max(...K["K-31"].tiers);
-  need(env.en.parseAct4({type: "cook.start", op: newOp(), recipe: STARTER, plates: max + 1}, env.reg) === null &&
-    env.en.parseAct4({type: "cook.start", op: newOp(), recipe: STARTER, plates: 0}, env.reg) === null,
-  "K-31 の外の皿数を受けた");
-  return true;
-});
-
-/* ---------------- 判定と星（11章・18章） ---------------- */
-
-add("JD-1 合図は1つずつサーバーが判定する: 押した時刻と合図の時刻の差を K-28 の幅で、ちょうど・間に合った・逃した。画面が送る判定・星は読まない（V-C03-3・V-X08-1）", (env) => {
-  const w = env.K["K-28"].windowMs;
-  const cases = [[0, "perfect"], [w.perfect, "perfect"], [-w.perfect, "perfect"], [w.perfect + 1, "ok"],
-    [-(w.perfect + 1), "ok"], [w.ok, "ok"], [-w.ok, "ok"], [w.ok + 1, "miss"], [-(w.ok + 1), "miss"]];
-  for (const [dt, want] of cases) {
-    const s0 = cook(env, {bag: {"m:flour": 2}});
-    const a = act(env, s0, {type: "cook.start", recipe: STARTER});
-    const at = a.got.cook.play.next.at;
-    const b = act(env, a.s, {type: "cook.show", i: 0});
-    const r = act(env, b.s, {type: "cook.step", i: 0, t: at + dt, judge: "perfect", grade: "perfect", star: 5});
-    need(r.ok && r.got.cook.step.judge === want, `差 ${dt}ms が ${want} にならない（${r.got?.cook?.step?.judge ?? r.why}）`);
-    need(same(r.s.play.cook.steps[0].input, {t: at + dt}), "入力の外（画面の判定など）を書類に残した");
+  const by = K["K-70"].byTier;
+  need(by[0] === 3 && env.cook.stovesOpen(W1) === by[0], `はじめのコンロが3台（K-70 の最初の段）でない（${env.cook.stovesOpen(W1)}）`);
+  for (let t = 0; t <= by.length + 1; t++) {
+    need(env.cook.stovesOpen({...W1, stoveTier: t}) === by[Math.min(t, by.length - 1)], `発展の段 ${t}: コンロの台数が K-70 と違う`);
   }
-  /* 全部「間に合った」の端で押し、終えるときに星5 を名乗っても、星は出来から決まる */
-  const p = play(env, cook(env, {bag: {"m:flour": 2}}), {recipe: STARTER}, [w.ok, w.ok, -w.ok]);
-  const want = starOf(env.K, 0, 3, 3);
-  need(p.end.ok && p.end.got.cooked.star === want, `星が出来から決まらない（${p.end.got.cooked.star}／${want}）`);
+  need(env.cook.STOVES_MAX === Math.max(...by), "コンロの番号の上限が K-70 の最後の段でない");
+  const s0 = cook(env, {bag: stockAll(env, [[STARTER, 9], [SECOND, 1]]), recipes: [STARTER, SECOND]});
+  const v0 = view(env, s0);
+  need(v0.stoves === by[0] && same(v0.row.map((x) => [x.stove, x.play]), [[1, null], [2, null], [3, null]]),
+    `画面のコンロの並びが、3台の空きでない（${JSON.stringify(v0.row)}）`);
+  const over = act(env, s0, {type: "cook.start", stove: by[0] + 1, recipe: STARTER});
+  need(!over.ok && over.why === "stove" && !over.write, `開いていないコンロで始めた（${over.why}）`);
+  const grown = ctx({world: {...W1, stoveTier: by.length - 1}});
+  const last = act(env, s0, {type: "cook.start", stove: Math.max(...by), recipe: STARTER}, grown);
+  need(last.ok && view(env, last.s, grown).row.length === Math.max(...by), `島の発展で増えたコンロで始められない（${last.why}）`);
+  for (const stove of [0, -1, 1.5, "1", null, undefined, env.cook.STOVES_MAX + 1]) {
+    need(env.en.parseAct4({type: "cook.start", op: newOp(), stove, recipe: STARTER}, env.reg) === null,
+      `コンロの番号 ${String(stove)} を受けた`);
+  }
+  /* 3台に別々の料理を入れる */
+  let s = s0;
+  const flour = s0.bag["m:flour"];
+  for (const [stove, recipe] of [[1, STARTER], [2, SECOND], [3, STARTER]]) {
+    const r = act(env, s, {type: "cook.start", stove, recipe}, ctx({seed: 100 + stove}));
+    need(r.ok && !r.got.cook.resumed && r.got.cook.play.recipe === recipe, `コンロ ${stove} に始められない（${r.why}）`);
+    s = r.s;
+  }
+  const used = stockAll(env, [[STARTER, 2], [SECOND, 1]]);
+  need(Object.entries(used).every(([key, n]) => (s.bag[key] ?? 0) === s0.bag[key] - n), `材料が1品ずつ減らない（${JSON.stringify(s.bag)}）`);
+  need(same(Object.keys(s.play.cook).sort(), ["1", "2", "3"]) && new Set([1, 2, 3].map((no) => pl(s, no).id)).size === 3,
+    "コンロごとに別の1品にならない");
+  need(same(view(env, s).row.map((x) => x.play?.recipe), [STARTER, SECOND, STARTER]), "画面に、コンロごとの1品を返さない");
+  /* 埋まったコンロに入れ直しても、そのコンロの1品の続きを返すだけ */
+  const again = act(env, s, {type: "cook.start", stove: 2, recipe: STARTER});
+  need(again.ok && again.got.cook.resumed && again.got.cook.play.recipe === SECOND && same(again.s.bag, s.bag) &&
+    flour - s.bag["m:flour"] === used["m:flour"], "埋まったコンロに、もう1品を重ねた");
   return true;
 });
 
-add("JD-2 判定の幅はクッキングの習熟度で広がる（K-28 の widenPerLevel）。幅は始めたときの習熟度で決まり、画面には出す合図の幅だけを返す（V-C03-3・16章）", (env) => {
-  const k = env.K["K-28"];
-  for (const lv of [1, 3, 6, 10]) {
-    const f = 1 + k.widenPerLevel * (lv - 1);
-    const okW = k.windowMs.ok * f;
-    const pfW = k.windowMs.perfect * f;
-    for (const [dt, want] of [[Math.floor(pfW), "perfect"], [Math.floor(okW), "ok"], [Math.floor(okW) + 1, "miss"]]) {
-      const s0 = cook(env, {xp: xpOf(env.K, lv), bag: {"m:flour": 2}});
-      const a = act(env, s0, {type: "cook.start", recipe: STARTER});
-      const nx = a.got.cook.play.next;
-      need(a.got.cook.play.lv === lv && Math.abs(nx.win.ok - okW) < 1e-9 && Math.abs(nx.win.perfect - pfW) < 1e-9,
-        `Lv${lv}: 返した幅が K-28 から組んだ幅と違う（${JSON.stringify(nx.win)}）`);
-      const b = act(env, a.s, {type: "cook.show", i: 0});
-      const r = act(env, b.s, {type: "cook.step", i: 0, t: nx.at + dt});
+add("CK-3 3台を並行して回す: 合図はコンロごとに出て、1台で押す・逃す・離れて戻るは、ほかのコンロに響かない。離れているあいだ、合図の出ていないコンロは次の合図の手前で止まって待ち、合図の残っていないコンロはできあがり、出ていた合図は逃した扱い（V-C03-8・V-C03-11・V-X08-4）", (env) => {
+  const hold = env.cook.COOK_PROTO.holdMs;
+  let s = cook(env, {bag: stock(env, STARTER, 3)});
+  const t0 = [T0, T0 + 1000, T0 + 2000];
+  for (const no of [1, 2, 3]) {
+    const r = act(env, s, {type: "cook.start", stove: no, recipe: STARTER}, ctx({now: t0[no - 1], seed: 10 + no}));
+    need(r.ok && !r.got.cook.resumed, `コンロ ${no} を始められない（${r.why}）`);
+    s = r.s;
+  }
+  const at = pl(s, 1).plan.at[0];
+  /* 合図の時刻より前には出せない */
+  const early = act(env, s, {type: "cook.show", stove: 1, i: 0}, ctx({now: T0 + 10_000}));
+  need(!early.ok && early.why === "early" && !early.write, `合図の時刻より前に合図を出せた（${early.why}）`);
+  /* コンロ1: 合図が出て、押す */
+  const sh1 = act(env, s, {type: "cook.show", stove: 1, i: 0}, ctx({now: T0 + at}));
+  const hit = act(env, sh1.s, {type: "cook.step", stove: 1, i: 0, t: at}, ctx({now: T0 + at + 300}));
+  need(hit.ok && hit.got.cook.step.judge === "hit", `コンロ1 の合図を押せない（${hit.got?.cook?.step?.judge ?? hit.why}）`);
+  /* コンロ2: 合図が出たまま押さずに、島を離れる（コンロ3 は合図の前） */
+  const sh2 = act(env, hit.s, {type: "cook.show", stove: 2, i: 0}, ctx({now: t0[1] + at}));
+  need(sh2.ok, `コンロ2 の合図を出せない（${sh2.why}）`);
+  const away = sh2.s;
+  need(same(pl(away, 1).steps.map((x) => x.judge), ["hit"]) && pl(away, 2).steps.length === 0 &&
+    pl(away, 3).steps.length === 0 && pl(away, 3).shownAt === null, "1台の合図が、ほかのコンロの1品を動かした");
+  /* 3時間あとに戻る */
+  const back = ctx({now: T0 + 3 * H});
+  const s1 = me(env, away, back);
+  const [r1, r2, r3] = view(env, s1, back).row.map((x) => x.play);
+  need(r1.done && !r1.failed && r1.clock === r1.durMs, `合図の残っていないコンロ1 が、離れているあいだにできあがらない（${r1.clock}）`);
+  need(r2.done && r2.failed && same(r2.steps, [{i: 0, judge: "miss"}]), `出ていたコンロ2 の合図を、逃した扱いにしない（${JSON.stringify(r2.steps)}）`);
+  need(!r3.done && !r3.failed && r3.steps.length === 0 && !r3.shown && r3.clock === at - hold,
+    `合図の出ていないコンロ3 が、次の合図の手前で止まらない（${r3.clock}／${at - hold}）`);
+  /* 戻ったら、コンロ3 は続きから進み、合図を押せる */
+  const re = act(env, s1, {type: "cook.start", stove: 3}, back);
+  need(re.ok && re.got.cook.resumed && re.got.cook.play.clock === at - hold, `コンロ3 を続きから戻せない（${re.why}）`);
+  const sh3 = act(env, re.s, {type: "cook.show", stove: 3, i: 0}, ctx({now: back.now + hold}));
+  const hit3 = act(env, sh3.s, {type: "cook.step", stove: 3, i: 0, t: at}, ctx({now: back.now + hold + 400}));
+  need(hit3.ok && hit3.got.cook.step.judge === "hit", "戻ってから出たコンロ3 の合図を押せない");
+  /* できあがり: 1 と 3 は料理、2 は失敗 */
+  let fin = hit3.s;
+  const done = ctx({now: back.now + hold + (pl(fin, 3).plan.durMs - at)});
+  const got = {};
+  for (const no of [1, 2, 3]) {
+    const e = act(env, fin, {type: "cook.end", stove: no}, done);
+    need(e.ok, `コンロ ${no} を終えられない（${e.why}）`);
+    got[no] = e.got.cooked;
+    fin = e.s;
+  }
+  need(!got[1].failed && got[2].failed && !got[3].failed && got[1].star >= 1 && got[3].star >= 1,
+    `コンロごとの出来が違う（${JSON.stringify(got)}）`);
+  need(fin.cooked[STARTER] === 2 && fin.fails[STARTER] === done.now && Object.keys(fin.play.cook).length === 0,
+    "1品ずつ終えられない・作った数が合わない");
+  return true;
+});
+
+/* ---------------- 合図の判定と星（11章・18章） ---------------- */
+
+add("JD-1 合図の判定は押せた・逃したの2つだけ: 合図が出ているあいだ（猶予 K-69）に1回押せば、早くても遅くても押せた。猶予を過ぎた・押さなかったら逃した。画面が送る判定・星は読まない（V-C03-3・V-X08-1）", (env) => {
+  const K = env.K;
+  const g = graceWant(K, 1);
+  const cases = [[0, "hit"], [1, "hit"], [Math.floor(g / 2), "hit"], [g, "hit"], [g + 1, "miss"], [g + 4000, "miss"], [null, "miss"]];
+  for (const [dt, want] of cases) {
+    const s0 = cook(env, {bag: stock(env, STARTER, 1)});
+    const a = act(env, s0, {type: "cook.start", stove: 1, recipe: STARTER});
+    const at = a.got.cook.play.next.at;
+    const b = act(env, a.s, {type: "cook.show", stove: 1, i: 0}, ctx({now: T0 + at}));
+    const t = dt === null ? null : at + dt;
+    const r = act(env, b.s, {type: "cook.step", stove: 1, i: 0, t, judge: "hit", grade: "perfect", star: 5},
+      ctx({now: T0 + at + 100}));
+    need(r.ok && r.got.cook.step.judge === want, `差 ${dt}ms が ${want} にならない（${r.got?.cook?.step?.judge ?? r.why}）`);
+    need(same(pl(r.s).steps[0].input, {t}), "入力の外（画面の判定など）を書類に残した");
+  }
+  need(env.cook.isGrade("hit") && env.cook.isGrade("miss") && !["perfect", "ok", "good"].some(env.cook.isGrade),
+    "判定に、押せた・逃したの外の段がある");
+  /* 終えるときに星5・成功を名乗っても、星は種で決まる */
+  const seed = seedFor(K, 1, 1);
+  const p = play(env, cook(env, {bag: stock(env, STARTER, 1)}), {recipe: STARTER}, [0], ctx({seed}), {star: 5, failed: false});
+  need(p.end.ok && p.end.got.cooked.star === 1, `画面が名乗った星を信じた（${p.end.got?.cooked?.star}）`);
+  return true;
+});
+
+add("JD-2 猶予はクッキングの習熟度で広がる（K-69: Lv2 で +20%・Lv10 で +50%、間はまっすぐ）。猶予は始めたときの習熟度で決まり、途中で上がっても変えない（V-C03-3・16章）", (env) => {
+  const K = env.K;
+  const w = K["K-69"];
+  need(graceWant(K, 1) === w.baseSec * 1000 && graceWant(K, 2) === Math.round(w.baseSec * (1 + w.widenLv2) * 1000) &&
+    graceWant(K, 10) === Math.round(w.baseSec * (1 + w.widenLv10) * 1000), "見本の前提（K-69 の読み方）が崩れた");
+  let prev = 0;
+  for (const lv of [1, 2, 3, 6, 10]) {
+    const g = graceWant(K, lv);
+    need(g >= prev, `Lv${lv}: 猶予が狭くなった`);
+    prev = g;
+    for (const [dt, want] of [[g, "hit"], [g + 1, "miss"]]) {
+      const s0 = cook(env, {xp: xpOf(K, lv), bag: stock(env, STARTER, 1)});
+      const a = act(env, s0, {type: "cook.start", stove: 1, recipe: STARTER});
+      const pp = a.got.cook.play;
+      need(pp.lv === lv && pp.grace === g && view(env, s0).grace === g, `Lv${lv}: 猶予が K-69 から組んだ ${g}ms でない（${pp.grace}）`);
+      const b = act(env, a.s, {type: "cook.show", stove: 1, i: 0}, ctx({now: T0 + pp.next.at}));
+      const r = act(env, b.s, {type: "cook.step", stove: 1, i: 0, t: pp.next.at + dt}, ctx({now: T0 + pp.next.at + 100}));
       need(r.ok && r.got.cook.step.judge === want, `Lv${lv}: 差 ${dt}ms が ${want} にならない（${r.got?.cook?.step?.judge}）`);
     }
   }
-  /* 途中で習熟度が上がっても、始めたときの幅のまま */
-  const s0 = cook(env, {xp: 0, bag: {"m:flour": 2}});
-  const a = act(env, s0, {type: "cook.start", recipe: STARTER});
+  /* 途中で習熟度が上がっても、始めたときの猶予のまま */
+  const s0 = cook(env, {xp: 0, bag: stock(env, STARTER, 1)});
+  const a = act(env, s0, {type: "cook.start", stove: 1, recipe: STARTER});
   const up = structuredClone(a.s);
-  up.xp.cook = xpOf(env.K, 10);
-  const b = act(env, up, {type: "cook.show", i: 0});
-  const r = act(env, b.s, {type: "cook.step", i: 0, t: a.got.cook.play.next.at + k.windowMs.ok + 1});
-  need(r.ok && r.got.cook.step.judge === "miss", "途中で上がった習熟度で幅を広げた");
+  up.xp.cook = xpOf(K, 10);
+  const at = a.got.cook.play.next.at;
+  const b = act(env, up, {type: "cook.show", stove: 1, i: 0}, ctx({now: T0 + at}));
+  const r = act(env, b.s, {type: "cook.step", stove: 1, i: 0, t: at + graceWant(K, 1) + 1}, ctx({now: T0 + at + 100}));
+  need(r.ok && r.got.cook.step.judge === "miss", "途中で上がった習熟度で猶予を広げた");
   return true;
 });
 
-add("JD-3 逃した合図が K-29 に届いたら失敗: そのあとの合図は出さず、材料は戻らず、料理も経験値も無く、失敗の記録を1度だけ残す。1つ少なければ成功（V-C03-4）", (env) => {
+add("JD-3 合図を1つ逃したら失敗: そのあとの合図は出さず、すぐ終えられ、材料は戻らず、料理も経験値も無く、失敗の記録を1度だけ残す。全部押せたら成功（V-C03-4）", (env) => {
   const K = env.K;
-  const k29 = K["K-29"];
-  const n = K["K-27"].signalsByTier[0];
-  need(k29 >= 1 && k29 <= n, "見本の前提（K-29 が段1の合図の数以下）が崩れた");
-  const almost = Array.from({length: n}, (_, j) => (j < k29 - 1 ? null : 0));
-  const ok = play(env, cook(env, {bag: {"m:flour": 2}}), {recipe: STARTER}, almost);
-  need(ok.end.ok && !ok.end.got.cooked.failed && ok.end.got.cooked.star >= 1,
-    `逃した数が K-29 より1つ少ないのに失敗にした（${JSON.stringify(ok.end.got?.cooked)}）`);
-  const s0 = cook(env, {bag: {"m:flour": 2}});
-  const fl = play(env, s0, {recipe: STARTER}, Array(n).fill(null));
-  need(fl.play.failed && fl.play.done && fl.play.next === null && fl.play.steps.length === k29,
-    `K-29 に届いたあとも合図を出した（${fl.play.steps.length} 個）`);
-  const more = act(env, fl.before, {type: "cook.show", i: k29});
-  need(!more.ok && more.why === "bad-request", "失敗に届いたあとの合図を出せた");
+  const n = signalsWant(K, levelOf(env, BIG));
+  need(n >= 2, "見本の前提（合図の多い料理）が崩れた");
+  const lv6 = xpOf(K, 6);
+  const fresh = () => cook(env, {xp: lv6, recipes: [BIG], bag: stock(env, BIG, 1)});
+  const ok = play(env, fresh(), {recipe: BIG}, Array(n).fill(0));
+  need(ok.end.ok && !ok.end.got.cooked.failed && ok.end.got.cooked.hit === n, `全部押せたのに成功にしない（${JSON.stringify(ok.end.got?.cooked)}）`);
+  /* 2つ目を逃す */
+  const fl = play(env, fresh(), {recipe: BIG}, Array.from({length: n}, (_, j) => (j === 1 ? null : 0)));
+  need(fl.play.failed && fl.play.done && fl.play.next === null && fl.play.steps.length === 2,
+    `逃したあとも合図を出した・終えられない（${fl.play.steps.length} 個）`);
+  const more = act(env, fl.before, {type: "cook.show", stove: 1, i: 2}, ctx({now: fl.now}));
+  need(!more.ok && more.why === "bad-request", "失敗のあとの合図を出せた");
   const got = fl.end.got.cooked;
-  need(fl.end.ok && got.failed && got.star === null && got.xp === 0 && got.miss === k29, `失敗にならない（${JSON.stringify(got)}）`);
-  need(!Object.keys(fl.s.bag).some((key) => key.startsWith("d:")) && (fl.s.bag["m:flour"] ?? 0) === 0,
+  need(fl.end.ok && got.failed && got.star === null && got.xp === 0 && got.miss === 1 && got.hit === 1, `失敗にならない（${JSON.stringify(got)}）`);
+  need(!Object.keys(fl.s.bag).some((key) => key.startsWith("d:")) && Object.keys(stock(env, BIG, 1)).every((key) => !fl.s.bag[key]),
     "失敗で料理ができた・材料が戻った");
-  need((fl.s.xp.cook ?? 0) === 0 && !fl.s.dex?.[`d:${STARTER}`] && !fl.s.cooked?.[STARTER], "失敗が経験値・図鑑・作った数になった");
-  need(fl.s.fails?.[STARTER] === fl.now && !fl.s.play?.cook, "失敗の記録を残さない・1回を消さない");
+  need(fl.s.xp.cook === lv6 && !fl.s.dex?.[`d:${BIG}`] && !fl.s.cooked?.[BIG], "失敗が経験値・図鑑・作った数になった");
+  need(fl.s.fails?.[BIG] === fl.now && !pl(fl.s), "失敗の記録を残さない・1品をコンロから下ろさない");
+  /* 最後の合図だけ逃しても失敗。2度目の失敗で、最初の記録を書き換えない */
   const later = ctx({now: T0 + DAY});
-  const fl2 = play(env, me(env, {...fl.s, bag: {"m:flour": 2}, bagAt: {"m:flour": T0}}, later), {recipe: STARTER},
-    Array(n).fill(null), later);
-  need(fl2.s.fails[STARTER] === fl.now, "2度目の失敗で、最初の失敗の記録を書き換えた");
-  need(same(view(env, fl2.s, later).fails, [{dish: STARTER, at: fl.now}]), "画面に失敗の記録を返さない");
+  const bag = stock(env, BIG, 1);
+  const again = me(env, {...fl.s, bag, bagAt: Object.fromEntries(Object.keys(bag).map((k) => [k, later.now]))}, later);
+  const fl2 = play(env, again, {recipe: BIG}, Array.from({length: n}, (_, j) => (j === n - 1 ? null : 0)), later);
+  need(fl2.end.got.cooked.failed && fl2.play.steps.length === n, "最後の合図を逃しても失敗にしない");
+  need(fl2.s.fails[BIG] === fl.now, "2度目の失敗で、最初の失敗の記録を書き換えた");
+  need(same(view(env, fl2.s, later).fails, [{dish: BIG, at: fl.now}]), "画面に失敗の記録を返さない");
   return true;
 });
 
-add("JD-4 星は出来（K-30）の段で決まり、クッキングの習熟度の星の上限（K-52）で頭打ちになる（V-C03-5・V-E01-4）", (env) => {
+add("JD-4 星は押す上手さでは決めず、始めたときの習熟度で寄せた K-71 の確率で引き、習熟度の星の上限（K-52）で頭打ちにする。猶予の頭で押しても終わりで押しても、同じ種なら同じ星（V-C03-5・V-E01-4）", (env) => {
   const K = env.K;
-  const w = K["K-28"].windowMs;
-  const n = K["K-27"].signalsByTier[0];
-  for (const lv of [1, 3, 4, 5, 6, 10]) {
-    const p = play(env, cook(env, {xp: xpOf(K, lv), bag: {"m:flour": 2}}), {recipe: STARTER}, Array(n).fill(0));
-    const want = Math.min(starOf(K, n, 0, n), capOf(K, lv));
-    need(p.end.got.cooked.star === want && p.play.cap === capOf(K, lv),
-      `Lv${lv}: 全部ちょうどの星が上限で頭打ちにならない（${p.end.got.cooked.star}／${want}）`);
+  for (const lv of [1, 3, 4, 6, 10]) {
+    for (let seed = 1; seed <= 12; seed++) {
+      const c = ctx({seed});
+      const want = starWant(K, lv, draw(seed));
+      const fresh = () => cook(env, {xp: xpOf(K, lv), bag: stock(env, STARTER, 1)});
+      const fast = play(env, fresh(), {recipe: STARTER}, [0], c);
+      const slow = play(env, fresh(), {recipe: STARTER}, [graceWant(K, lv)], c);
+      need(fast.end.got.cooked.star === want && slow.end.got.cooked.star === want && fast.play.cap === capOf(K, lv),
+        `Lv${lv} 種${seed}: 星が K-71 から引いた ${want} でない（頭 ${fast.end.got.cooked.star}・終わり ${slow.end.got.cooked.star}）`);
+    }
   }
-  const lv = 10;
-  const kinds = {p: 0, o: w.ok, m: null};
-  for (const pat of ["ppp", "ppo", "poo", "ooo", "ppm", "oom", "pom"]) {
-    const taps = [...pat].map((ch) => kinds[ch === "p" ? "p" : ch === "o" ? "o" : "m"]);
-    const p = play(env, cook(env, {xp: xpOf(K, lv), bag: {"m:flour": 2}}), {recipe: STARTER}, taps);
-    const pf = [...pat].filter((ch) => ch === "p").length;
-    const ok = [...pat].filter((ch) => ch === "o").length;
-    const want = Math.min(starOf(K, pf, ok, n), capOf(K, lv));
-    need(p.end.got.cooked.star === want, `${pat}: 星が K-30 の段と違う（${p.end.got.cooked.star}／${want}）`);
-  }
+  /* 習熟度が上がると高い星が出やすく、上限の外の星は出ない */
+  const tally = (lv) => {
+    const d = [0, 0, 0, 0, 0, 0];
+    for (let seed = 1; seed <= 400; seed++) d[env.cook.starOfSeed(lv, seed)]++;
+    return d;
+  };
+  const d1 = tally(1);
+  const d4 = tally(4);
+  const d10 = tally(10);
+  need(d1[4] + d1[5] === 0 && d4[5] === 0 && d10[5] > 0, "星の上限（K-52）の外の星が出た・上限の星が出ない");
+  need(d10[4] + d10[5] > d4[4] + d4[5] && d10[1] < d1[1], "習熟度が上がっても、高い星が出やすくならない");
   return true;
 });
 
-add("JD-5 成功した調理ごとに経験値（K-32。星が高いほど多い）と、初めての料理に上乗せ（K-55）。図鑑・最高品質・作った回数を付け、皿数では増やさない（V-C03-10・V-E01-3）", (env) => {
+add("JD-5 成功した調理ごとに経験値（K-32。星が高いほど多い）と、初めての料理に上乗せ（K-55）。図鑑・最高品質・作った回数を付け、できた料理は星ごとに持つ（V-C03-10・V-E01-3）", (env) => {
   const K = env.K;
-  const w = K["K-28"].windowMs;
-  const c2 = ctx({world: {...W1, stoves: 2}});
-  const s0 = cook(env, {bag: {"m:flour": 6}, c: c2});
-  const a = play(env, s0, {recipe: STARTER}, [0, 0, 0], c2);
-  const star1 = Math.min(starOf(K, 3, 0, 3), capOf(K, 1));
-  const xp1 = K["K-32"].base + K["K-32"].perStar * (star1 - 1) + K["K-55"];
-  need(a.end.got.cooked.xp === xp1 && a.s.xp.cook === xp1 && a.end.got.cooked.first, `初めての経験値が K-32 + K-55 でない（${a.s.xp.cook}／${xp1}）`);
-  need(a.s.dex[`d:${STARTER}`] === a.now && a.s.best[`d:${STARTER}`] === star1 && a.s.cooked[STARTER] === 1,
+  const s0 = cook(env, {bag: stock(env, STARTER, 2)});
+  const a = play(env, s0, {recipe: STARTER}, [0], ctx({seed: seedFor(K, 1, 3)}));
+  const xp1 = K["K-32"].base + K["K-32"].perStar * (3 - 1) + K["K-55"];
+  need(a.end.got.cooked.star === 3 && a.end.got.cooked.xp === xp1 && a.s.xp.cook === xp1 && a.end.got.cooked.first,
+    `初めての経験値が K-32 + K-55 でない（${a.s.xp.cook}／${xp1}）`);
+  need(a.s.dex[`d:${STARTER}`] === a.now && a.s.best[`d:${STARTER}`] === 3 && a.s.cooked[STARTER] === 1,
     "図鑑・最高品質・作った回数を付けない");
-  const c2b = ctx({world: c2.world, now: T0 + H});
-  const b = play(env, me(env, a.s, c2b), {recipe: STARTER, plates: 2}, [w.ok, w.ok, w.ok], c2b);
-  const star2 = Math.min(starOf(K, 0, 3, 3), capOf(K, 1));
-  const xp2 = K["K-32"].base + K["K-32"].perStar * (star2 - 1);
-  need(star2 < star1 && b.end.got.cooked.xp === xp2 && b.s.xp.cook === xp1 + xp2 && !b.end.got.cooked.first,
-    `2度目の経験値が K-32 だけでない・皿数で増えた（${b.s.xp.cook - xp1}／${xp2}）`);
-  need(b.s.dex[`d:${STARTER}`] === a.now && b.s.best[`d:${STARTER}`] === star1 && b.s.cooked[STARTER] === 2,
-    "最高品質が下がった・図鑑の初めての時刻を書き換えた・作った回数が1回ずつでない");
+  const c2 = ctx({now: T0 + H, seed: seedFor(K, 1, 1)});
+  const b = play(env, me(env, a.s, c2), {recipe: STARTER, stove: 2}, [0], c2);
+  const xp2 = K["K-32"].base;
+  need(b.end.got.cooked.star === 1 && b.end.got.cooked.xp === xp2 && b.s.xp.cook === xp1 + xp2 && !b.end.got.cooked.first,
+    `2度目の経験値が K-32 だけでない（${b.s.xp.cook - xp1}／${xp2}）`);
+  need(b.s.dex[`d:${STARTER}`] === a.now && b.s.best[`d:${STARTER}`] === 3 && b.s.cooked[STARTER] === 2,
+    "最高品質が下がった・図鑑の初めての時刻を書き換えた・作った回数が1品ずつでない");
+  need(b.s.bag[dk(STARTER, 3)] === 1 && b.s.bag[dk(STARTER, 1)] === 1, "できた料理を、星ごとに1皿ずつ持たない");
   return true;
 });
 
-add("JD-6 合図の数と長さはレシピの難しさで決まり（K-27）、どの料理も同じ操作。並びは始めたときに種で決まり、まだ出していない合図の時刻と種は画面に返さない（V-C03-2・V-C03-6・表1-7）", (env) => {
+add("JD-6 合図の数はレシピが開く習熟度で決まり（K-68 の signalsByLevel）、1品の長さは合図の数から（K-68）、合図は1品を等しく割った時刻に出る。どの料理も同じ操作で、まだ出ていない合図の時刻・種は画面に返さない（V-C03-2・V-C03-6・表1-7）", (env) => {
   const K = env.K;
-  const k27 = K["K-27"];
+  const tiers = K["K-33"].byTier.length;
   need(same(env.part.cookPart.ops.map((o) => o.type),
     ["cook.start", "cook.show", "cook.step", "cook.end", "recipe.buy", "dish.eat", "shop.sell"]), "料理ごとの操作がある・操作が足りない");
   const all = env.cook.RECIPES4;
   need(same(all.map((r) => r.id), dishIds(env)), "レシピの表が、いまの料理の表と足した皿の並びでない");
   for (const r of all) {
-    const tier = Math.min(k27.signalsByTier.length, Math.max(1, levelOf(env, r.id)));
+    const tier = Math.min(tiers, Math.max(1, levelOf(env, r.id)));
+    const n = signalsWant(K, tier);
+    const dur = durWant(K, n);
+    const at = atWant(n, dur);
     const s0 = cook(env, {recipes: [r.id], bag: stock(env, r.id, 1)});
-    const a = act(env, s0, {type: "cook.start", recipe: r.id});
+    const vr = view(env, s0).recipes.find((x) => x.id === r.id);
+    need(vr && vr.signals === n && vr.sec === dur / 1000 && vr.level === tier, `${r.id}: 画面のレシピの合図の数・秒が違う`);
+    const a = act(env, s0, {type: "cook.start", stove: 1, recipe: r.id});
     need(a.ok, `${r.id}: 始められない（${a.why}）`);
-    const n = k27.signalsByTier[tier - 1];
-    const dur = (k27.baseSec + k27.secPerSignal * n) * 1000;
-    const pl = a.got.cook.play;
-    need(pl.n === n && pl.durMs === dur && dur <= 60_000, `${r.id}: 合図の数・長さが K-27 と違う（${pl.n}・${pl.durMs}）`);
-    const at = a.s.play.cook.plan.at;
-    need(at.length === n && at.every((x, j) => x > 0 && x < dur && (j === 0 || x > at[j - 1])), `${r.id}: 合図の並びが1回の中に順に収まらない`);
+    const pp = a.got.cook.play;
+    need(pp.n === n && pp.durMs === dur && same(pl(a.s).plan.at, at),
+      `${r.id}: 合図の数・長さ・時刻が K-68 と違う（${pp.n}・${pp.durMs}・${pl(a.s).plan.at}）`);
     let s = a.s;
-    let p = pl;
+    let p = pp;
     for (let i = 0; i < n; i++) {
-      const shown = JSON.stringify([p, view(env, s)]);
-      need(!/"(seed|plan|paid)"/.test(shown) && same(Object.keys(p.next).sort(), ["at", "i", "lead", "win"]) &&
+      const shown = JSON.stringify([p, view(env, s, ctx({now: T0 + at[i]}))]);
+      need(!/"(seed|plan|paid|shownAt)"/.test(shown) && same(Object.keys(p.next).sort(), ["at", "i"]) &&
         p.next.i === i && p.next.at === at[i], `${r.id}: 画面に種・控え・先の合図を返した（合図 ${i}）`);
-      const b = act(env, s, {type: "cook.show", i});
-      const st = act(env, b.s, {type: "cook.step", i, t: at[i]});
+      const b = act(env, s, {type: "cook.show", stove: 1, i}, ctx({now: T0 + at[i]}));
+      const st = act(env, b.s, {type: "cook.step", stove: 1, i, t: at[i]}, ctx({now: T0 + at[i] + 100}));
+      need(st.ok && st.got.cook.step.judge === "hit", `${r.id}: 合図 ${i} を押せない`);
       s = st.s;
       p = st.got.cook.play;
     }
-    need(p.done && p.next === null, `${r.id}: 全部押しても終えられない`);
+    need(p.next === null && !p.done, `${r.id}: 合図が終わったら、1品の長さを待たずにできあがった`);
+    const fin = act(env, s, {type: "cook.end", stove: 1}, ctx({now: T0 + dur}));
+    need(fin.ok && !fin.got.cooked.failed, `${r.id}: 1品の長さで終えられない（${fin.why}）`);
   }
-  const s0 = cook(env, {bag: {"m:flour": 4}});
-  const x = act(env, s0, {type: "cook.start", recipe: STARTER}, ctx({seed: 11}));
-  const y = act(env, s0, {type: "cook.start", recipe: STARTER}, ctx({seed: 11}));
-  const z = act(env, s0, {type: "cook.start", recipe: STARTER}, ctx({seed: 12}));
-  need(same(x.s.play.cook.plan.at, y.s.play.cook.plan.at) && !same(x.s.play.cook.plan.at, z.s.play.cook.plan.at),
-    "合図の並びが種で決まらない");
   return true;
 });
 
-/* ---------------- 続きから（V-X08-4） ---------------- */
+/* ---------------- 続きから（V-X08-4・V-C03-11） ---------------- */
 
-add("RS-1 途中で離れて戻っても、判定の済んだ合図を引き直さず、合図の並びも変えず、材料を重ねて使わない。K-63 の始めた回数にも数えない（V-X08-4・V-C03-11）", (env) => {
-  const w = env.K["K-28"].windowMs;
-  const s0 = cook(env, {bag: {"m:flour": 9}});
-  const a = act(env, s0, {type: "cook.start", recipe: STARTER});
-  const plan = structuredClone(a.s.play.cook.plan);
+add("RS-1 途中で離れて戻っても、同じコンロの1品を続きから進める: 押せた合図を保ち、合図の並び・種を引き直さず、材料を重ねて使わず、K-63 の始めた回数にも数えない。終えるまで、そのコンロに次の1品は入れない（空いているほかのコンロには入れられる）（V-X08-4・V-C03-11・V-C03-8）", (env) => {
+  const K = env.K;
+  const s0 = cook(env, {xp: xpOf(K, 6), recipes: [BIG, STARTER], bag: stockAll(env, [[BIG, 1], [STARTER, 2]])});
+  const a = act(env, s0, {type: "cook.start", stove: 1, recipe: BIG});
+  const plan = structuredClone(pl(a.s).plan);
   const at = plan.at;
-  const b = act(env, a.s, {type: "cook.show", i: 0});
-  const r0 = act(env, b.s, {type: "cook.step", i: 0, t: at[0] + w.ok});
-  need(r0.got.cook.step.judge === "ok", "見本の前提（間に合った）が崩れた");
+  const b = act(env, a.s, {type: "cook.show", stove: 1, i: 0}, ctx({now: T0 + at[0]}));
+  const r0 = act(env, b.s, {type: "cook.step", stove: 1, i: 0, t: at[0]}, ctx({now: T0 + at[0] + 800}));
+  need(r0.got.cook.step.judge === "hit", "見本の前提（押せた）が崩れた");
   const c2 = ctx({now: T0 + 2 * H, seed: 999});
-  const back = act(env, me(env, r0.s, c2), {type: "cook.start", recipe: STARTER}, c2);
-  need(back.ok && back.got.cook.resumed && back.s.play.cook.id === a.s.play.cook.id, `続きから戻らない（${back.why}）`);
-  need(same(back.s.play.cook.plan, plan), "戻ったら合図の並びを引き直した");
-  need(back.s.bag["m:flour"] === 7 && same(back.s.playDay, a.s.playDay), "戻ったら材料を重ねて使った・始めた回数に数えた");
-  need(same(back.got.cook.play.steps, [{i: 0, judge: "ok"}]), "判定の済んだ合図を保たない");
-  const again = act(env, back.s, {type: "cook.step", i: 0, t: at[0]}, c2);
-  need(again.ok && again.got.cook.already && again.got.cook.step.judge === "ok" && again.s.play.cook.steps[0].judge === "ok",
-    "判定の済んだ合図を、送り直しで引き直した");
-  const other = act(env, again.s, {type: "cook.start", recipe: STARTER, plates: 1}, c2);
-  need(other.got.cook.resumed && other.s.play.cook.id === a.s.play.cook.id && other.s.bag["m:flour"] === 7,
-    "終える前に、同じ趣味の次の1回を始めた");
+  const back = act(env, me(env, r0.s, c2), {type: "cook.start", stove: 1, recipe: STARTER}, c2);
+  need(back.ok && back.got.cook.resumed && pl(back.s).id === pl(a.s).id && back.got.cook.play.recipe === BIG, `続きから戻らない（${back.why}）`);
+  need(same(pl(back.s).plan, plan) && pl(back.s).seed === pl(a.s).seed, "戻ったら合図の並び・種を引き直した");
+  need(same(back.s.bag, a.s.bag) && same(back.s.playDay, a.s.playDay), "戻ったら材料を重ねて使った・始めた回数に数えた");
+  need(same(back.got.cook.play.steps, [{i: 0, judge: "hit"}]), "押せた合図を保たない");
+  const again = act(env, back.s, {type: "cook.step", stove: 1, i: 0, t: null}, c2);
+  need(again.ok && again.got.cook.already && again.got.cook.step.judge === "hit" && pl(again.s).steps[0].judge === "hit",
+    "押せた合図を、送り直しで判定し直した");
+  /* 空いているほかのコンロには、別の1品を入れられる */
+  const other = act(env, again.s, {type: "cook.start", stove: 2, recipe: STARTER}, c2);
+  need(other.ok && !other.got.cook.resumed && pl(other.s, 1).id === pl(a.s).id && same(pl(other.s, 1).steps, pl(again.s).steps) &&
+    other.s.bag["m:flour"] === a.s.bag["m:flour"] - stock(env, STARTER, 1)["m:flour"],
+  "ほかのコンロに別の1品を入れられない・入れたら続きの1品が動いた");
   return true;
 });
 
-add("RS-2 合図が出ていたあいだに離れて戻ると、その合図は逃した扱い。まだ出していない合図は、戻ってから出す（離れているあいだ時間を進めない）（V-X08-4）", (env) => {
-  const s0 = cook(env, {bag: {"m:flour": 2}});
-  const a = act(env, s0, {type: "cook.start", recipe: STARTER});
-  const at = a.s.play.cook.plan.at;
-  const win = a.s.play.cook.plan.win;
-  const b = act(env, a.s, {type: "cook.show", i: 0});
-  const r0 = act(env, b.s, {type: "cook.step", i: 0, t: at[0]});
-  /* 合図1を出したまま離れ、締め切りの前に開き直す */
-  const shown = act(env, r0.s, {type: "cook.show", i: 1});
-  const c1 = ctx({now: T0 + 1000});
-  const back = act(env, me(env, shown.s, c1), {type: "cook.start"}, c1);
+add("RS-2 合図が出ていたあいだに離れて戻ると、その合図は逃した扱い（失敗）。合図の出ていないあいだに離れると、時計は次の合図の手前で止まって待ち、戻ってから合図を出す。合図が残っていなければ、離れていてもできあがる（V-C03-11・V-X08-4）", (env) => {
+  const K = env.K;
+  const hold = env.cook.COOK_PROTO.holdMs;
+  const s0 = cook(env, {xp: xpOf(K, 6), recipes: [BIG], bag: stock(env, BIG, 1)});
+  const a = act(env, s0, {type: "cook.start", stove: 1, recipe: BIG});
+  const {at, durMs} = pl(a.s).plan;
+  /* 合図0 が出たまま離れ、締め切りの前に開き直す */
+  const shown = act(env, a.s, {type: "cook.show", stove: 1, i: 0}, ctx({now: T0 + at[0]}));
+  const c1 = ctx({now: T0 + at[0] + 1000});
+  const back = act(env, me(env, shown.s, c1), {type: "cook.start", stove: 1}, c1);
   const p = back.got.cook.play;
-  need(back.ok && same(p.steps, [{i: 0, judge: "perfect"}, {i: 1, judge: "miss"}]), `出ていた合図を逃した扱いにしない（${JSON.stringify(p.steps)}）`);
-  need(p.next.i === 2 && !p.shown && p.clock === at[1] + win.ok, `続きの時計が、逃した合図の幅の終わりでない（${p.clock}）`);
-  /* 合図1を出さずに3時間離れる: 時間を進めず、合図1から出す */
+  need(back.ok && same(p.steps, [{i: 0, judge: "miss"}]) && p.failed && p.done && p.next === null,
+    `出ていた合図を、逃した扱いにしない（${JSON.stringify(p.steps)}）`);
+  /* 始めてすぐ3時間離れる: 合図0 の手前で止まり、逃した扱いにしない */
   const c3 = ctx({now: T0 + 3 * H});
-  const idle = act(env, me(env, r0.s, c3), {type: "cook.start"}, c3);
+  const idle = act(env, me(env, a.s, c3), {type: "cook.start", stove: 1}, c3);
   const q = idle.got.cook.play;
-  need(idle.ok && same(q.steps, [{i: 0, judge: "perfect"}]) && q.next.i === 1 && !q.shown && q.clock === at[0],
-    `まだ出していない合図を、離れているあいだに逃した扱いにした（${JSON.stringify(q.steps)}）`);
+  need(idle.ok && q.steps.length === 0 && !q.failed && !q.shown && q.next.i === 0 && q.clock === at[0] - hold,
+    `離れているあいだ、合図0 の手前で止まらない（${q.clock}／${at[0] - hold}・${JSON.stringify(q.steps)}）`);
+  /* 合図0 を押してから3時間離れる: 合図1 の手前で止まり、戻ってから出して押せる */
+  const sh0 = act(env, a.s, {type: "cook.show", stove: 1, i: 0}, ctx({now: T0 + at[0]}));
+  const h0 = act(env, sh0.s, {type: "cook.step", stove: 1, i: 0, t: at[0]}, ctx({now: T0 + at[0] + 200}));
+  const away = act(env, me(env, h0.s, c3), {type: "cook.start", stove: 1}, c3);
+  const w = away.got.cook.play;
+  need(same(w.steps, [{i: 0, judge: "hit"}]) && w.next.i === 1 && !w.shown && w.clock === at[1] - hold,
+    `押したあと離れているあいだ、合図1 の手前で止まらない（${w.clock}／${at[1] - hold}）`);
+  let s = away.s;
+  let now = c3.now + hold;
+  for (let i = 1; i < at.length; i++) {
+    const x = act(env, s, {type: "cook.show", stove: 1, i}, ctx({now}));
+    const y = act(env, x.s, {type: "cook.step", stove: 1, i, t: at[i]}, ctx({now: now + 1}));
+    need(x.ok && y.ok && y.got.cook.step.judge === "hit", `戻ってから出した合図 ${i} を押せない（${x.why ?? y.why}）`);
+    s = y.s;
+    now += i + 1 < at.length ? at[i + 1] - at[i] : 0;
+  }
+  /* 合図を全部押してから離れると、離れているあいだにできあがる */
+  const later = ctx({now: now + 3 * H});
+  const fin = view(env, me(env, s, later), later).row[0].play;
+  need(fin.done && !fin.failed && fin.clock === durMs, `合図の残っていない1品が、離れているあいだにできあがらない（${fin.clock}）`);
   return true;
 });
 
-add("RS-3 出した合図の締め切り（出した時刻 + 押すまで + 間に合った幅 + 通信の幅）を過ぎたら、次の呼び出しの頭で逃した扱いにする。締め切りまでは待つ（VM-10）", (env) => {
-  const s0 = cook(env, {bag: {"m:flour": 2}});
-  const a = act(env, s0, {type: "cook.start", recipe: STARTER});
-  const plan = a.s.play.cook.plan;
-  const b = act(env, a.s, {type: "cook.show", i: 0});
-  need(b.s.play.cook.shownAt === T0, "出した時刻をサーバーの時計で控えない");
-  const due = T0 + plan.lead + plan.win.ok + env.cook.COOK_PROTO.netMs;
+add("RS-3 出した合図の締め切り（出した時刻 + 猶予 + 通信の幅）を過ぎたら、次の呼び出しの頭で逃した扱いにする。締め切りまでは待つ。締め切りのあとに届いた「押した」は通さない（VM-10）", (env) => {
+  const s0 = cook(env, {bag: stock(env, STARTER, 1)});
+  const a = act(env, s0, {type: "cook.start", stove: 1, recipe: STARTER});
+  const plan = pl(a.s).plan;
+  const shownAt = T0 + plan.at[0];
+  const b = act(env, a.s, {type: "cook.show", stove: 1, i: 0}, ctx({now: shownAt}));
+  need(pl(b.s).shownAt === shownAt, "出した時刻をサーバーの時計で控えない");
+  const due = shownAt + graceWant(env.K, 1) + env.cook.COOK_PROTO.netMs;
   const onDue = me(env, b.s, ctx({now: due}));
-  need(onDue.play.cook.steps.length === 0 && onDue.play.cook.shownAt === T0, "締め切りの前に逃した扱いにした");
+  need(pl(onDue).steps.length === 0 && pl(onDue).shownAt === shownAt, "締め切りの前に逃した扱いにした");
   const after = me(env, b.s, ctx({now: due + 1}));
-  need(same(after.play.cook.steps.map((x) => x.judge), ["miss"]) && after.play.cook.shownAt === null,
-    "締め切りを過ぎた合図を逃した扱いにしない");
-  const late = act(env, b.s, {type: "cook.step", i: 0, t: plan.at[0]}, ctx({now: due + 1}));
-  need(late.ok && late.got.cook.already && late.got.cook.step.judge === "miss", "締め切りのあとに届いた「ちょうど」を通した");
+  need(same(pl(after).steps.map((x) => x.judge), ["miss"]) && pl(after).shownAt === null, "締め切りを過ぎた合図を逃した扱いにしない");
+  const late = act(env, b.s, {type: "cook.step", stove: 1, i: 0, t: plan.at[0]}, ctx({now: due + 1}));
+  need(late.ok && late.got.cook.already && late.got.cook.step.judge === "miss", "締め切りのあとに届いた「押した」を通した");
   return true;
 });
 
-add("RS-4 押した時刻の言い分には限りを置く: 出していない合図は押せず、順番を飛ばせず、見える前・前に押した時刻より前の時刻は断る。出し直しで締め切りを延ばせない（V-X08-2）", (env) => {
-  const s0 = cook(env, {bag: {"m:flour": 2}});
-  const a = act(env, s0, {type: "cook.start", recipe: STARTER});
-  const plan = a.s.play.cook.plan;
-  const at = plan.at;
-  const unseen = act(env, a.s, {type: "cook.step", i: 0, t: at[0]});
+add("RS-4 押した言い分には限りを置く: 合図の時刻より前には出せず、出していない合図は押せず、順番を飛ばせず、合図より前・前に押した時刻より前の時刻は断る。出し直しで締め切りを延ばせない。できあがる前には終えられない（V-X08-2）", (env) => {
+  const K = env.K;
+  const early = env.cook.COOK_PROTO.earlyMs;
+  const s0 = cook(env, {xp: xpOf(K, 6), recipes: [BIG], bag: stock(env, BIG, 1)});
+  const a = act(env, s0, {type: "cook.start", stove: 1, recipe: BIG});
+  const {at} = pl(a.s).plan;
+  const unseen = act(env, a.s, {type: "cook.step", stove: 1, i: 0, t: at[0]}, ctx({now: T0 + at[0]}));
   need(!unseen.ok && unseen.why === "bad-request" && !unseen.write, `出していない合図を押せた（${unseen.why}）`);
-  const skip = act(env, a.s, {type: "cook.show", i: 1});
+  const soon = act(env, a.s, {type: "cook.show", stove: 1, i: 0}, ctx({now: T0 + at[0] - early - 1}));
+  need(!soon.ok && soon.why === "early" && !soon.write, `合図の時刻より前に出せた（${soon.why}）`);
+  const skip = act(env, a.s, {type: "cook.show", stove: 1, i: 1}, ctx({now: T0 + at[1]}));
   need(!skip.ok && skip.why === "bad-request", "順番を飛ばして合図を出せた");
-  const b = act(env, a.s, {type: "cook.show", i: 0});
-  const early = act(env, b.s, {type: "cook.step", i: 0, t: at[0] - plan.lead - 1});
-  need(!early.ok && early.why === "bad-request", "合図が見える前の時刻を受けた");
-  const jump = act(env, b.s, {type: "cook.step", i: 1, t: at[1]});
+  const b = act(env, a.s, {type: "cook.show", stove: 1, i: 0}, ctx({now: T0 + at[0] - early}));
+  need(b.ok, `合図の時刻の少し前（通信の揺れの幅）に出せない（${b.why}）`);
+  const c0 = ctx({now: T0 + at[0] + 100});
+  const before = act(env, b.s, {type: "cook.step", stove: 1, i: 0, t: at[0] - 1}, c0);
+  need(!before.ok && before.why === "bad-request", "合図の時刻より前の時刻を受けた");
+  const jump = act(env, b.s, {type: "cook.step", stove: 1, i: 1, t: at[1]}, c0);
   need(!jump.ok && jump.why === "bad-request", "順番を飛ばして押せた");
-  const r0 = act(env, b.s, {type: "cook.step", i: 0, t: at[0] + 100});
-  const c1 = act(env, r0.s, {type: "cook.show", i: 1});
-  const back = act(env, c1.s, {type: "cook.step", i: 1, t: at[0] + 99});
+  const re = act(env, b.s, {type: "cook.show", stove: 1, i: 0}, ctx({now: T0 + at[0] + 2000}));
+  need(re.ok && pl(re.s).shownAt === T0 + at[0] - early, "出し直しで、出した時刻（締め切り）を延ばした");
+  const r0 = act(env, b.s, {type: "cook.step", stove: 1, i: 0, t: at[0] + 100}, c0);
+  const c1 = act(env, r0.s, {type: "cook.show", stove: 1, i: 1}, ctx({now: T0 + at[1]}));
+  const back = act(env, c1.s, {type: "cook.step", stove: 1, i: 1, t: at[0] + 99}, ctx({now: T0 + at[1] + 100}));
   need(!back.ok && back.why === "bad-request", "前に押した時刻より前の時刻を受けた");
-  const re = act(env, c1.s, {type: "cook.show", i: 1}, ctx({now: T0 + 4000}));
-  need(re.s.play.cook.shownAt === T0, "出し直しで、出した時刻（締め切り）を延ばした");
+  /* 合図を全部押しても、1品の長さに届くまでは終えられない */
+  const one = act(env, cook(env, {bag: stock(env, STARTER, 1)}), {type: "cook.start", stove: 1, recipe: STARTER});
+  const t1 = pl(one.s).plan.at[0];
+  const dur = pl(one.s).plan.durMs;
+  const first = act(env, one.s, {type: "cook.end", stove: 1}, ctx({now: T0 + 1000}));
+  need(!first.ok && first.why === "not-done" && !first.write, `合図の前に終えられた（${first.why}）`);
+  const os = act(env, one.s, {type: "cook.show", stove: 1, i: 0}, ctx({now: T0 + t1}));
+  const oh = act(env, os.s, {type: "cook.step", stove: 1, i: 0, t: t1}, ctx({now: T0 + t1}));
+  const notYet = act(env, oh.s, {type: "cook.end", stove: 1}, ctx({now: T0 + dur - early - 1}));
+  need(!notYet.ok && notYet.why === "not-done" && !notYet.write, `できあがる前に終えられた（${notYet.why}）`);
+  const fin = act(env, oh.s, {type: "cook.end", stove: 1}, ctx({now: T0 + dur - early}));
+  need(fin.ok && !fin.got.cooked.failed, `できあがりの時刻に終えられない（${fin.why}）`);
   return true;
 });
 
@@ -657,6 +855,8 @@ add("SH-2 売店で買った食材で星5 の料理を作って売っても、�
   const K = env.K;
   const sale = K["K-57"].sale.basic;
   const top = K["K-53"];
+  /* 星は種で引く（K-71）ので、Lv10 で星5 になる種で作る */
+  const top5 = seedFor(K, 10, top);
   need(K["K-57"].buyback.basic <= sale, "基本の食材の買い取り値が販売値を超える");
   const basics = env.cook.RECIPES4.filter((r) => Object.keys(r.uses).every((f) => env.cook.foodClass(f) === "basic"));
   need(basics.length >= 2, "基本の食材だけの料理が見本に足りない");
@@ -675,7 +875,7 @@ add("SH-2 売店で買った食材で星5 の料理を作って売っても、�
         s.bag[`m:${f}`] = (s.bag[`m:${f}`] ?? 0) + n;
         s.bagAt[`m:${f}`] = now;
       }
-      const p = play(env, me(env, s, c), {recipe: r.id}, Array(8).fill(0), c);
+      const p = play(env, me(env, s, c), {recipe: r.id}, Array(8).fill(0), {...c, seed: top5});
       need(p.end.got.cooked.star === top, `${r.id}: 見本の前提（星5）が崩れた（${p.end.got.cooked.star}）`);
       const sold = act(env, p.s, {type: "shop.sell", key: dk(r.id, top), n: 1}, ctx({now: p.now}));
       need(sold.ok, `${r.id}: 売れない（${sold.why}）`);
@@ -735,7 +935,7 @@ add("EV-1 成功した調理は cook（最初のレシピでなければ cook2 �
 
 add("H-1 口を通しても、1回の呼び出しは1取引で、画面に返すのは出す合図だけ（種・控え・先の合図の時刻を返さない）。画面が送る判定は読まない（V-X08-1・V-X08-2・表1-7）", async (env) => {
   const tc = ctx({uid: UID.t});
-  const doc = cook(env, {bag: {"m:flour": 2}, c: tc});
+  const doc = cook(env, {bag: stock(env, STARTER, 1), c: tc});
   const f = makeDb();
   f.docs.set(`gameTrial/${ISL}_${UID.t}`, {v: structuredClone(doc), ver: 0});
   const {call, clock} = v4Caller(env, f);
@@ -748,24 +948,26 @@ add("H-1 口を通しても、1回の呼び出しは1取引で、画面に返す
     need(!/"(seed|plan|paid|shownAt)"/.test(text), `${body.type}: 画面に種・控えを返した`);
     return r.body;
   };
-  const st = await post({type: "cook.start", recipe: STARTER});
+  const st = await post({type: "cook.start", stove: 1, recipe: STARTER});
   const nx = st.got.cook.play.next;
-  need(same(Object.keys(nx).sort(), ["at", "i", "lead", "win"]), "出す合図の外を返した");
-  await post({type: "cook.show", i: 0});
+  need(same(Object.keys(nx).sort(), ["at", "i"]), "出す合図の外を返した");
+  clock.t = T0 + nx.at;
+  await post({type: "cook.show", stove: 1, i: 0});
   clock.t += 200;
-  const step = await post({type: "cook.step", i: 0, t: nx.at + 5000, judge: "perfect", star: 5});
+  const step = await post({type: "cook.step", stove: 1, i: 0, t: nx.at + 5000, judge: "hit", star: 5});
   need(step.got.cook.step.judge === "miss", "画面の判定を信じた");
   const m = await call("GET", "/game/v4/me", "Bearer t");
-  need(m.status === 200 && same(m.body.me.cook.play.steps, [{i: 0, judge: "miss"}]) &&
+  need(m.status === 200 && same(m.body.me.cook.row[0].play.steps, [{i: 0, judge: "miss"}]) &&
     !/"(seed|plan|paid)"/.test(JSON.stringify(m.body)), "読み出しが判定を返さない・種や控えを返した");
   const saved = f.docs.get(`gameTrial/${ISL}_${UID.t}`).v;
-  need(same(saved.play.cook.steps[0].input, {t: nx.at + 5000}), "書類に入力の外を残した");
+  need(same(saved.play.cook["1"].steps[0].input, {t: nx.at + 5000}), "書類に入力の外を残した");
   return true;
 });
 
-add("QT-1 1日の枠は始めた1回で数える: 合図を出した・押した・終えるの段の呼び出しは game4-act を使わず、game4-play（K-63 × 1回の段の呼び出しの上限）で数える。始める呼び出しは game4-act（V-X08-2・K-63）", async (env) => {
+add("QT-1 1日の枠は始めた1品で数える: 合図を出した・押した・終えるの呼び出しは game4-act を使わず、game4-play（K-63 × 1回の段の呼び出しの上限）で数える。始める呼び出しは game4-act（V-X08-2・K-63）", async (env) => {
+  const K = env.K;
   const tc = ctx({uid: UID.t});
-  const doc = cook(env, {bag: {"m:flour": 2}, c: tc});
+  const doc = cook(env, {xp: xpOf(K, 6), recipes: [BIG, STARTER], bag: stockAll(env, [[BIG, 1], [STARTER, 1]]), c: tc});
   const f = makeDb();
   f.docs.set(`gameTrial/${ISL}_${UID.t}`, {v: structuredClone(doc), ver: 0});
   const {call, quota, clock} = v4Caller(env, f);
@@ -774,17 +976,21 @@ add("QT-1 1日の枠は始めた1回で数える: 合図を出した・押した
     need(r.status === 200 && r.body.ok, `${body.type} が通らない（${r.status} ${r.body?.why}）`);
     return r.body;
   };
-  const st = await post({type: "cook.start", recipe: STARTER});
-  let nx = st.got.cook.play.next;
+  const t0 = clock.t;
+  const st = await post({type: "cook.start", stove: 1, recipe: BIG});
+  let p = st.got.cook.play;
   let n = 0;
-  while (nx) {
-    await post({type: "cook.show", i: nx.i});
+  while (p.next) {
+    clock.t = t0 + p.next.at;
+    await post({type: "cook.show", stove: 1, i: p.next.i});
     clock.t += 100;
-    const r = await post({type: "cook.step", i: nx.i, t: nx.at});
+    const r = await post({type: "cook.step", stove: 1, i: p.next.i, t: p.next.at});
     n++;
-    nx = r.got.cook.play?.next ?? null;
+    p = r.got.cook.play;
   }
-  await post({type: "cook.end"});
+  need(n === signalsWant(K, levelOf(env, BIG)) && n >= 2, `見本の前提（合図の多い料理）が崩れた（${n}）`);
+  clock.t = t0 + p.durMs;
+  await post({type: "cook.end", stove: 1});
   const used = (kind) => quota.get(`${kind}_${UID.t}`) ?? 0;
   need(used("game4-act") === 1, `始める1回のほかに game4-act を使った（${used("game4-act")}）`);
   need(used("game4-play") === 2 * n + 1, `段の呼び出しを game4-play で数えない（${used("game4-play")} / ${2 * n + 1}）`);
@@ -795,13 +1001,11 @@ add("QT-1 1日の枠は始めた1回で数える: 合図を出した・押した
     "photo.finish", "photo.shoot"];
   need(same(inPlay, [...steps].sort()), `段の呼び出しの印が違う: ${inPlay.join(",")}`);
   const cap = env.h4.V4_QUOTA["game4-play"];
-  need(cap === env.K["K-63"] * env.h4.PLAY_CALLS && env.h4.PLAY_CALLS >= 2 * Math.max(...env.K["K-27"].signalsByTier) + 1,
+  need(cap === K["K-63"] * env.h4.PLAY_CALLS && env.h4.PLAY_CALLS >= 2 * Math.max(...K["K-68"].signalsByLevel) + 1,
     `game4-play の上限が K-63 × 1回の段の呼び出しでない（${cap}）`);
-  /* 1日の枠を使い切っても、始めた1回の続きは game4-act の残りと関係なく進む（逆に段の枠は始める枠を使わない） */
+  /* 1日の枠を使い切ると、新しい1品は始められない */
   quota.set(`game4-act_${UID.t}`, env.h4.V4_QUOTA["game4-act"]);
-  const more = cook(env, {bag: {"m:flour": 2}, c: tc});
-  f.docs.set(`gameTrial/${ISL}_${UID.t}`, {v: structuredClone(more), ver: 1});
-  const no = await call("POST", "/game/v4/act", "Bearer t", {op: newOp(), type: "cook.start", recipe: STARTER});
+  const no = await call("POST", "/game/v4/act", "Bearer t", {op: newOp(), type: "cook.start", stove: 2, recipe: STARTER});
   need(no.status === 429, `game4-act を使い切ったのに始められた（${no.status}）`);
   return true;
 });
@@ -811,40 +1015,36 @@ add("QT-1 1日の枠は始めた1回で数える: 合図を出した・押した
 const SIM = await import(pathToFileURL(join(REPO, "tools/game/v4sim/sim.mjs")).href);
 const KSRC = await import(pathToFileURL(join(REPO, "tools/game/v4sim/k.mjs")).href);
 const CONTENT = await import(pathToFileURL(join(REPO, "tools/game/v4sim/content.mjs")).href);
-const SIM_KS = ["K-14", "K-27", "K-29", "K-30", "K-51", "K-52", "K-53", "K-54", "K-56", "K-57"];
+const SIM_KS = ["K-14", "K-51", "K-52", "K-53", "K-54", "K-56", "K-57", "K-68", "K-69", "K-70", "K-71"];
 
-/**
- * 判定の並び（"p"・"o"・"m"）を全部。
- * @param {number} n 合図の数
- * @return {string[][]} 並び
- */
-function allSeqs(n) {
-  let out = [[]];
-  for (let i = 0; i < n; i++) out = out.flatMap((xs) => ["p", "o", "m"].map((g) => [...xs, g]));
-  return out;
-}
-const GRADE = {p: "perfect", o: "ok", m: "miss"};
-
-add("SIM-1 出来と星・1回の長さ・星の上限・習熟度の式は試算と同じ（試算の cookOutcome・cookSec・starCap・hobbyLevel と、全部の判定の並び・Lv1〜12 で一致する）", (env) => {
+add("SIM-1 コンロの台数・合図の数・1品の長さ・合図の時刻・猶予・星・星の上限・習熟度の式は試算と同じ（試算の stovesOf・signalsOf・dishSec・signalTimes・signalWindow・cookStar・starCap・hobbyLevel と、全部のレシピ・Lv1〜12・種で一致する）", (env) => {
   const k = KSRC.cloneK();
   for (const id of SIM_KS) need(same(k[id].value, env.K[id]), `${id} の写しが正本と違う`);
-  /* 試算は判定を確率で引く（K-28 の確率の欄）。その欄だけを「ちょうど 0.3・逃す 0.2」に固定し、
-     引く値を選んで、決まった判定の並びを試算に渡す（判定から星を決める式は触らない） */
-  k["K-28"].value = {...k["K-28"].value, perfectBase: 0.3, perfectPerLevel: 0, perfectMax: 1,
-    missBase: 0.2, missPerLevel: 0, missMin: 0};
-  const draw = {m: 0.1, p: 0.35, o: 0.9};
-  const tiers = env.K["K-27"].signalsByTier;
-  for (let tier = 1; tier <= tiers.length; tier++) {
-    const n = tiers[tier - 1];
-    need(SIM.cookSec(k, tier) * 1000 === env.cook.cookDurMs(env.cook.signalsOf(tier)), `段${tier}: 1回の長さが試算と違う`);
-    for (let lv = 1; lv <= 12; lv++) {
-      for (const seq of allSeqs(n)) {
-        let j = 0;
-        const sim = SIM.cookOutcome(k, lv, tier, 0.6, () => draw[seq[j++]]);
-        const impl = env.cook.cookOutcome(seq.map((g) => GRADE[g]), n, lv);
-        const got = impl.failed ? 0 : impl.star;
-        need(sim === got, `段${tier} Lv${lv} ${seq.join("")}: 試算 ${sim} / 実装 ${got}`);
-      }
+  for (let t = 0; t <= 5; t++) {
+    need(SIM.stovesOf(k, t) === env.cook.stovesOpen({...W1, stoveTier: t}), `発展の段 ${t}: コンロの台数が試算と違う`);
+  }
+  for (const r of [...env.cook.RECIPES4, ...CONTENT.RECIPES]) {
+    const n = env.cook.signalsOf(r.tier);
+    need(SIM.signalsOf(k, r) === n && SIM.dishSec(k, r) * 1000 === env.cook.dishMs(n),
+      `${r.id}: 合図の数・1品の長さが試算と違う（試算 ${SIM.signalsOf(k, r)}・${SIM.dishSec(k, r)}秒）`);
+    need(same(SIM.signalTimes(k, r).map((x) => Math.round(x * 1000)), env.cook.signalTimes(n, env.cook.dishMs(n))),
+      `${r.id}: 合図の時刻が試算と違う`);
+  }
+  for (let lv = 1; lv <= 12; lv++) {
+    need(Math.round(SIM.signalWindow(k, lv) * 1000) === env.cook.graceMs(lv), `Lv${lv}: 猶予が試算と違う`);
+    for (let j = 0; j < 1000; j++) {
+      const x = (j + 0.5) / 1000;
+      need(SIM.cookStar(k, lv, () => x) === env.cook.cookStar(lv, x), `Lv${lv} 引いた数 ${x}: 星が試算と違う`);
+    }
+    for (let seed = 0; seed < 200; seed++) {
+      need(SIM.cookStar(k, lv, SIM.rng(seed)) === env.cook.starOfSeed(lv, seed), `Lv${lv} 種${seed}: 種から引いた星が試算と違う`);
+    }
+  }
+  /* 1品を通しで作っても、星は試算が同じ種から引く星 */
+  for (const lv of [1, 6, 10]) {
+    for (const seed of [3, 4, 5]) {
+      const p = play(env, cook(env, {xp: xpOf(env.K, lv), bag: stock(env, STARTER, 1)}), {recipe: STARTER}, [0], ctx({seed}));
+      need(p.end.got.cooked.star === SIM.cookStar(k, lv, SIM.rng(seed)), `Lv${lv} 種${seed}: できた料理の星が試算と違う`);
     }
   }
   for (let lv = 1; lv <= 15; lv++) need(SIM.starCap(k, lv) === env.q.starCap(lv), `Lv${lv}: 星の上限が試算と違う`);
@@ -912,38 +1112,48 @@ try {
   blind(`試作を読めない: ${String(e).slice(0, 200)}`);
 }
 
-add("PROTO-1 合図の並び・判定の幅・判定・出来と星は、試作（site/components/game/v4/cook.ts）と同じ式（種300・Lv1〜10・全部の判定の並び）", (env) => {
+add("PROTO-1 合図の数・1品の長さ・合図の時刻・猶予・星の式と、離れて戻ったときに止める時刻は、試作（site/components/game/v4/cook.ts）と同じ（レシピ Lv1〜6・Lv1〜12・種300）", (env) => {
   const K = env.K;
   const P = PROTO;
   const ck = P.COOK_K;
-  need(ck.baseSec === K["K-27"].baseSec && ck.secPerSignal === K["K-27"].secPerSignal &&
-    same(ck.signalsByTier, K["K-27"].signalsByTier) && ck.perfectMs === K["K-28"].windowMs.perfect &&
-    ck.okMs === K["K-28"].windowMs.ok && ck.widenPerLevel === K["K-28"].widenPerLevel && ck.failAt === K["K-29"] &&
-    same([0, ...ck.starAt], K["K-30"].starAt) && ck.leadMs === env.cook.COOK_PROTO.leadMs, "試作の値が K と違う");
-  for (const n of new Set(K["K-27"].signalsByTier)) {
-    const dur = P.cookDurMs(ck, n);
-    need(dur === env.cook.cookDurMs(n), `合図 ${n}: 1回の長さが試作と違う`);
+  need(ck.baseSec === K["K-68"].baseSec && ck.perSignalSec === K["K-68"].perSignalSec &&
+    same(ck.signalsByLevel, K["K-68"].signalsByLevel) && ck.graceSec === K["K-69"].baseSec &&
+    ck.widenLv2 === K["K-69"].widenLv2 && ck.widenLv10 === K["K-69"].widenLv10 && ck.stoves === K["K-70"].byTier[0] &&
+    same(ck.starDist, K["K-71"].starDist) && ck.highPerLevel === K["K-71"].highPerLevel &&
+    P.COOK_HOLD_MS === env.cook.COOK_PROTO.holdMs, "試作の値が K と違う");
+  for (let level = 1; level <= K["K-68"].signalsByLevel.length; level++) {
+    const n = P.signalsFor(ck, level);
+    const dur = P.dishMs(ck, n);
+    need(n === env.cook.signalsOf(level) && dur === env.cook.dishMs(n) && same(P.signalTimes(n, dur), env.cook.signalTimes(n, dur)),
+      `レシピ Lv${level}: 合図の数・長さ・時刻が試作と違う`);
+  }
+  for (let lv = 1; lv <= 12; lv++) {
+    need(P.graceMs(ck, lv) === env.cook.graceMs(lv), `Lv${lv}: 猶予が試作と違う`);
+    for (let j = 0; j < 1000; j++) {
+      const x = (j + 0.5) / 1000;
+      need(P.cookStar(ck, lv, x) === env.cook.cookStar(lv, x), `Lv${lv} 引いた数 ${x}: 星が試作と違う`);
+    }
     for (let seed = 0; seed < 300; seed++) {
-      need(same(P.planSignals(seed, ck, n, dur), env.cook.planSignals(seed, n, dur)), `種 ${seed}・合図 ${n}: 並びが試作と違う`);
+      need(P.cookStar(ck, lv, P.rng(seed)()) === env.cook.starOfSeed(lv, seed), `Lv${lv} 種${seed}: 種から引いた星が試作と違う`);
     }
   }
-  for (let lv = 1; lv <= 10; lv++) {
-    const a = P.windows(ck, lv);
-    const b = env.cook.windows(lv);
-    need(same(a, b), `Lv${lv}: 判定の幅が試作と違う`);
-    for (let dt = -1200; dt <= 1200; dt += 7) {
-      need(P.judgeDt(dt, a) === env.cook.judgeDt(dt, b), `Lv${lv} 差 ${dt}: 判定が試作と違う`);
-    }
-    for (const n of new Set(K["K-27"].signalsByTier)) {
-      for (const seq of allSeqs(n)) {
-        const marks = seq.map((g) => ({g: GRADE[g], dt: 0, by: "tap"}));
-        const a2 = P.cookResult(marks, ck, lv);
-        const b2 = env.cook.cookOutcome(seq.map((g) => GRADE[g]), n, lv);
-        need(a2.failed === b2.failed && a2.star === b2.star && Math.abs(a2.score - b2.score) < 1e-12,
-          `Lv${lv} ${seq.join("")}: 出来と星が試作と違う（試作 ${a2.star} / 実装 ${b2.star}）`);
-      }
-    }
-  }
+  /* 離れて戻ったとき、次の合図の手前で止める時刻が同じ（始めてすぐ離れる・合図0 を押してから離れる） */
+  const s0 = cook(env, {xp: xpOf(K, 6), recipes: [BIG], bag: stock(env, BIG, 1)});
+  const a = act(env, s0, {type: "cook.start", stove: 1, recipe: BIG});
+  const {at} = pl(a.s).plan;
+  const later = ctx({now: T0 + 3 * H});
+  const rec = {id: BIG, name: BIG, level: levelOf(env, BIG), art: ""};
+  let r = P.newCook(1, rec, 6, ck, 0, "1");
+  r = P.cookBack(P.cookLeave(P.cookTick(r, 1000, 1000), 1000), 3 * H);
+  const srv0 = view(env, me(env, a.s, later), later).row[0].play.clock;
+  need(same(r.at, at) && r.elapsed === srv0, `始めてすぐ離れたときに止める時刻が試作と違う（試作 ${r.elapsed}／実装 ${srv0}）`);
+  const sh = act(env, a.s, {type: "cook.show", stove: 1, i: 0}, ctx({now: T0 + at[0]}));
+  const h = act(env, sh.s, {type: "cook.step", stove: 1, i: 0, t: at[0]}, ctx({now: T0 + at[0]}));
+  let q = P.newCook(1, rec, 6, ck, 0, "1");
+  q = P.cookTap(P.cookTick(q, at[0], at[0]), at[0], at[0]);
+  q = P.cookBack(P.cookLeave(q, at[0]), 3 * H);
+  const srv1 = view(env, me(env, h.s, later), later).row[0].play.clock;
+  need(q.marks[0]?.g === "hit" && q.elapsed === srv1, `押してから離れたときに止める時刻が試作と違う（試作 ${q.elapsed}／実装 ${srv1}）`);
   return true;
 });
 
@@ -953,59 +1163,86 @@ add("PROTO-1 合図の並び・判定の幅・判定・出来と星は、試作�
 const B = (name, from, to) => ({[name]: [[from, to]]});
 
 const breaks = {
-  "ck-pay": {why: "始めても材料を使わない",
-    patches: B("game/v4/parts/cook", "(0, bag_1.takeItem4)(s, isl, `m:${f}`, n * b.plates);", ""),
+  "ck-pay": {why: "コンロに入れても材料を使わない",
+    patches: B("game/v4/parts/cook", "(0, bag_1.takeItem4)(s, isl, `m:${f}`, n);", ""),
     red: ["CK-1", "CK-2", "JD-3", "RS-1"]},
-  "ck-stove": {why: "コンロの数より多い皿数でも始める",
-    patches: B("game/v4/parts/cook", "if (b.plates > (0, cook_1.stovesOpen)(c.world))", "if (false)"),
+  "ck-stove": {why: "開いていないコンロでも始める",
+    patches: B("game/v4/parts/cook", "if (!open && b.stove > (0, cook_1.stovesOpen)(c.world)) {", "if (false) {"),
     red: ["CK-2"]},
-  "jd-win": {why: "「間に合った」の幅を K-28 の倍で読む",
-    patches: B("game/v4/cook", "if (a <= w.ok)", "if (a <= w.ok * 2)"),
-    red: ["JD-1", "JD-2", "PROTO-1"]},
+  "ck-k70": {why: "島の発展の段を見ず、コンロをいつもはじめの台数にする",
+    patches: B("game/v4/cook", "return by[Math.min(tier, by.length - 1)];", "return by[0];"),
+    red: ["CK-2", "SIM-1"]},
+  "ck-shared": {why: "コンロの番号を見ず、どのコンロも1台目の1品にする",
+    patches: B("game/v4/play", "return `cook.${no}`;", "return `cook.1`;"),
+    red: ["CK-2", "CK-3", "RS-1"]},
   "trust-client": {why: "画面が送った判定を信じる",
     patches: {"game/v4/parts/cook": [
-      ["return okI && okT ? { i: b.i, t: b.t } : null;", "return okI && okT ? { i: b.i, t: b.t, judge: b.judge } : null;"],
+      ["{ stove: b.stove, i: b.i, t: b.t } : null;", "{ stove: b.stove, i: b.i, t: b.t, judge: b.judge } : null;"],
       ["(q, i, input) => (0, cook_1.judgeInput)(q, i, input)", "(q, i, input) => b.judge || (0, cook_1.judgeInput)(q, i, input)"]]},
     red: ["JD-1", "H-1"]},
-  "jd-widen": {why: "習熟度で判定の幅を広げない",
-    patches: B("game/v4/cook", "const f = 1 + k.widenPerLevel * (Math.max(1, lv) - 1);", "const f = 1;"),
-    red: ["JD-2", "PROTO-1"]},
-  "jd-k29": {why: "逃した数が K-29 を「超えたら」失敗にする（届いただけでは失敗にしない）",
-    patches: B("game/v4/cook", "const failed = miss >= k_gen_1.K[\"K-29\"];", "const failed = miss > k_gen_1.K[\"K-29\"];"),
-    red: ["JD-3", "EV-1", "SIM-1", "PROTO-1"]},
+  "jd-grace": {why: "押せたかを、押した時刻の精度（合図から 150ms 以内）で決める",
+    patches: B("game/v4/cook", "t <= plan.at[i] + plan.grace ?", "t <= plan.at[i] + 150 ?"),
+    red: ["JD-1", "JD-2", "JD-4"]},
+  "jd-widen": {why: "習熟度で猶予を広げない",
+    patches: B("game/v4/cook", "return Math.round(w.baseSec * (1 + widen) * 1000);", "return Math.round(w.baseSec * 1000);"),
+    red: ["JD-2", "JD-4", "SIM-1", "PROTO-1"]},
+  "jd-twomiss": {why: "逃した合図が1つでは失敗にしない（2つで失敗）",
+    patches: B("game/v4/cook", "return p.steps.some((x) => x.judge === \"miss\");",
+      "return p.steps.filter((x) => x.judge === \"miss\").length >= 2;"),
+    red: ["CK-3", "JD-3", "RS-2", "EV-1"]},
+  "jd-skill": {why: "押すのが遅いと、星を引き直す（押す上手さで星が変わる）",
+    patches: B("game/v4/parts/cook", "(0, cook_1.starOfSeed)(plan.lv, p.seed);",
+      "(0, cook_1.starOfSeed)(plan.lv, p.seed + (p.steps.some((st) => st.input && st.input.t > plan.at[st.i]) ? 1 : 0));"),
+    red: ["JD-4"]},
+  "jd-k71": {why: "習熟度で高い星を出やすくしない",
+    patches: B("game/v4/cook", "const up = c.highPerLevel * (lv - 1);", "const up = 0;"),
+    red: ["JD-4", "SH-2", "SIM-1", "PROTO-1"]},
   "jd-cap": {why: "星の上限（K-52）で頭打ちにしない",
-    patches: B("game/v4/quality", "return Math.min(cap, exports.STARS);", "return exports.STARS;"),
-    red: ["JD-4", "JD-5", "SIM-1", "PROTO-1"]},
+    patches: B("game/v4/cook", "return Math.min(star, (0, quality_1.starCap)(lv));", "return star;"),
+    red: ["JD-4", "SIM-1", "PROTO-1"]},
   "jd-first": {why: "初めての料理に K-55 を上乗せしない",
     patches: B("game/v4/cook", "(first ? Number(k_gen_1.K[\"K-55\"]) : 0)", "0"),
     red: ["JD-5"]},
   "jd-reveal": {why: "画面に、まだ出していない合図の時刻も返す",
-    patches: B("game/v4/parts/cook", "return { i, at: q.at[i], lead: q.lead, win: q.win };",
-      "return { i, at: q.at[i], lead: q.lead, win: q.win, plan: q.at };"),
+    patches: B("game/v4/parts/cook", "return { i, at: q.at[i] };", "return { i, at: q.at[i], plan: q.at };"),
     red: ["JD-6", "H-1"]},
-  "jd-plan": {why: "合図の並びのずらし幅を試作の倍にする",
-    patches: B("game/v4/cook", "(r() - 0.5) * slot * 0.5", "(r() - 0.5) * slot"),
-    red: ["PROTO-1"]},
-  "rs-replan": {why: "続きから戻らず、新しい1回を始め直す",
+  "jd-even": {why: "合図の時刻を、1品の長さを等しく割った区切りにしない",
+    patches: B("game/v4/cook", "Math.round((durMs * (j + 1)) / (n + 1))", "Math.round((durMs * (j + 1)) / (n + 2))"),
+    red: ["JD-6", "SIM-1", "PROTO-1"]},
+  "jd-dur": {why: "1品の長さを合図の数で延ばさない",
+    patches: B("game/v4/cook", "return Math.round((k.baseSec + k.perSignalSec * n) * 1000);", "return Math.round(k.baseSec * 1000);"),
+    red: ["JD-6", "SIM-1", "PROTO-1"]},
+  "rs-replan": {why: "続きから戻らず、新しい1品を始め直す",
     patches: B("game/v4/play", "if (cur)\n        return { play: cur, resumed: true };",
       "if (cur && false)\n        return { play: cur, resumed: true };"),
-    red: ["RS-1", "RS-2"]},
+    red: ["CK-2", "CK-3", "RS-1", "RS-2"]},
   "rs-rejudge": {why: "判定の済んだ合図を、送り直しで判定し直す",
     patches: B("game/v4/play", "if (i < p.steps.length)\n        return { step: p.steps[i], already: true };",
       "if (i < p.steps.length)\n        p.steps = p.steps.slice(0, i);"),
     red: ["RS-1", "RS-3"]},
-  "rs-leave": {why: "出ていた合図のあいだに離れても、逃した扱いにしない",
+  "rs-leave": {why: "合図が出ていたあいだに離れても、逃した扱いにしない",
     patches: B("game/v4/parts/cook",
       "if (p.shownAt === null || (0, cook_1.failedOf)(p) || p.steps.length >= plan.n)", "if (true)"),
     red: ["RS-2"]},
+  "rs-hold": {why: "離れているあいだも、調理の時計を次の合図の先まで進める",
+    patches: B("game/v4/cook", "const stop = left ? (hold ? near : Infinity) : plan.durMs;",
+      "const stop = left ? Infinity : plan.durMs;"),
+    red: ["CK-3", "RS-2", "PROTO-1"]},
   "rs-deadline": {why: "出した合図に締め切りを置かない",
-    patches: B("game/v4/cook", "return shownAt + x.lead + x.win.ok + exports.COOK_PROTO.netMs;", "return null;"),
-    red: ["RS-3"]},
+    patches: B("game/v4/cook", "return shownAt + x.grace + exports.COOK_PROTO.netMs;", "return null;"),
+    red: ["CK-3", "RS-3"]},
+  "rs-early": {why: "合図の時刻より前でも、合図を出せる",
+    patches: B("game/v4/parts/cook", "< plan.at[b.i] - cook_1.COOK_PROTO.earlyMs) {", "< -1) {"),
+    red: ["CK-3", "RS-4"]},
   "rs-noshow": {why: "出していない合図も押せる",
     patches: B("game/v4/parts/cook", "if (p.shownAt === null || b.t < floor || early) {", "if (b.t < floor || early) {"),
     red: ["RS-4"]},
   "rs-reshow": {why: "出し直すたびに、出した時刻（締め切り）を延ばす",
     patches: B("game/v4/play", "if (p && p.shownAt === null)\n        p.shownAt = now;", "if (p)\n        p.shownAt = now;"),
+    red: ["RS-4"]},
+  "rs-notdone": {why: "できあがる前でも終えられる",
+    patches: B("game/v4/parts/cook", "if (!(0, cook_1.doneOf)(p, plan, c.now))\n            return { ok: false, why: \"not-done\" };",
+      "if (false)\n            return { ok: false, why: \"not-done\" };"),
     red: ["RS-4"]},
   "rc-shelf": {why: "習熟度に関わらず、全部のレシピを並べる",
     patches: B("game/v4/cook", "!own.has(r.id) && r.tier <= lv)", "!own.has(r.id))"),

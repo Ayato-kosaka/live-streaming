@@ -4,7 +4,7 @@
  * **Ver.4 のミニゲーム3つを触る台（試作の面 `/me/game-proto` の中身）。**
  *
  * 部品（`Cook`・`Photo`・`Quiz`）に入力（レシピ・撮る対象の候補・店と問題）と、習熟度・K の値・保存の口を渡す。
- * 操作盤で習熟度・難しさ・K の値をその場で替え、終わった1回ごとに記録（`log.ts`）へ書く。
+ * 操作盤で習熟度・料理・K の値をその場で替え、終わった1回ごとに記録（`log.ts`）へ書く。
  * 記録は「同じ値で何回やったか・平均の星・失敗・1回の秒数」に束ねて見せ、書き出して持ち帰れる。
  *
  * 入力のデータは島の中身から引く（料理の名前は `content/recipes.ts`、名所は `content/game.ts` の `PLOTS`）。
@@ -12,13 +12,13 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { PLOTS } from "@/content/game";
+import { PLOTS, recipeLevel } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { dishSrc } from "@/lib/held";
 import Cook from "./Cook";
 import Photo from "./Photo";
 import Quiz from "./Quiz";
-import type { CookRecipe } from "./cook";
+import { graceMs, signalsFor, dishMs, type CookRecipe } from "./cook";
 import {
   COOK_K,
   COOK_KNOBS,
@@ -48,23 +48,25 @@ import "./v4.css";
 
 /* ---- 入力のデータ ---- */
 
-/** レシピ（難しさ 1〜6 を1品ずつ）。料理の名前は島の料理の表から引く */
-const COOK_PICK: readonly { slug: string; tier: number; stove: number; fail?: CookRecipe["fail"] }[] = [
-  { slug: "hottarakashi-bread", tier: 1, stove: 1 },
+/**
+ * レシピ（開く習熟度の低いものから高いものまで）。料理の名前は島の料理の表から、開く習熟度は島の料理の段（`recipeLevel`）から
+ * 引く。合図の数は開く習熟度で決まる（K-68。V-C03-6）
+ */
+const COOK_PICK: readonly { slug: string; fail?: CookRecipe["fail"] }[] = [
+  { slug: "hottarakashi-bread" },
   /* 2026-11-02 の配信のレーズンくるみパンは「木製の靴」のように硬かった（streams/2026/11/2026-11-02_2200_nRsDFgZmBqQ.md「ひとことで」）。V-C03-4 の例 */
-  { slug: "raisin-walnut-bread", tier: 2, stove: 1, fail: { date: "2026-11-02", v: "nRsDFgZmBqQ", line: "木の靴みたいに硬いパンになった。" } },
-  { slug: "assassins-pasta", tier: 3, stove: 4 },
-  { slug: "tavce-gravce", tier: 4, stove: 3 },
-  { slug: "chicken-sukiyaki", tier: 5, stove: 7 },
-  { slug: "biryani", tier: 6, stove: 2 },
+  { slug: "raisin-walnut-bread", fail: { date: "2026-11-02", v: "nRsDFgZmBqQ", line: "木の靴みたいに硬いパンになった。" } },
+  { slug: "assassins-pasta" },
+  { slug: "tavce-gravce" },
+  { slug: "chicken-sukiyaki" },
+  { slug: "biryani" },
 ];
 
 const RECIPES: readonly CookRecipe[] = COOK_PICK.map((p) => ({
   id: p.slug,
   name: recipeBySlug(p.slug)?.name ?? p.slug,
-  tier: p.tier,
+  level: Math.min(6, Math.max(1, recipeLevel(p.slug))),
   art: dishSrc(p.slug) ?? `/game/dish-128/${p.slug}.webp`,
-  stove: `/game/stove/stove-${p.stove}-open.webp`,
   fail: p.fail,
 }));
 
@@ -108,6 +110,14 @@ const BENCH_KEY = "gv4.bench";
  */
 const BENCH_V = 2;
 
+/** 控えのうち、いまの K に在る欄だけ（2026-12-12 にクッキングの K が入れ替わり、前の欄が控えに残っている） */
+function known<T extends object>(saved: unknown, def: T): Partial<T> {
+  const out: Partial<T> = {};
+  if (typeof saved !== "object" || saved === null) return out;
+  for (const key of Object.keys(def) as (keyof T)[]) if (key in saved) out[key] = (saved as T)[key];
+  return out;
+}
+
 /** 既定から替えた値だけ */
 function diffOf<T extends object>(now: T, def: T): Partial<T> {
   const out: Partial<T> = {};
@@ -123,7 +133,7 @@ function readBench(store: Store): Bench {
     return {
       game: (["cook", "photo", "quiz"] as const).includes(b.game) ? b.game : DEFAULT.game,
       lv: { ...DEFAULT.lv, ...b.lv },
-      cook: { ...COOK_K, ...(kv ? b.cook : {}) },
+      cook: { ...COOK_K, ...(kv ? known(b.cook, COOK_K) : {}) },
       photo: { ...PHOTO_K, ...(kv ? b.photo : {}) },
       quiz: { ...QUIZ_K, ...(kv ? b.quiz : {}) },
       recipe: RECIPES.some((r) => r.id === b.recipe) ? b.recipe : DEFAULT.recipe,
@@ -143,7 +153,7 @@ const TABS: readonly { id: Game; label: string }[] = [
 const KNOBS: Record<Game, readonly Knob[]> = { cook: COOK_KNOBS, photo: PHOTO_KNOBS, quiz: QUIZ_KNOBS };
 
 /** 選択欄の字。閉じた欄は枠の幅で省略記号に切れる（v4.css の `.gv4-pick select`）ので、同じ字を title にも出す */
-const recipeLabel = (r: (typeof RECIPES)[number]) => `段${r.tier}・${r.name}`;
+const recipeLabel = (r: (typeof RECIPES)[number]) => `${r.name}（合図 ${signalsFor(COOK_K, r.level)}つ）`;
 const dishLabel = (d: (typeof QUIZ_DISHES)[number] | undefined) => (d ? `${d.name}（${d.city}・在庫 ${stockOf(QUIZ_STOCK, d.id)}問）` : "");
 
 function Slider({ knob, value, onChange, disabled }: { knob: Pick<Knob, "k" | "label" | "min" | "max" | "step" | "unit">; value: number; onChange: (v: number) => void; disabled?: boolean }) {
@@ -195,7 +205,7 @@ const fmtStar = (x: number) => x.toFixed(2);
 
 /** 既定の値から替えたところだけを短く（記録の束を見分ける） */
 const DEFAULT_K: Record<Game, object> = { cook: COOK_K, photo: PHOTO_K, quiz: QUIZ_K };
-const STEP_NAME: Record<Game, string> = { cook: "K-30 星の区切り", photo: "K-40 星の区切り", quiz: "K-35 星の区切り" };
+const STEP_NAME: Record<Game, string> = { cook: "", photo: "K-40 星の区切り", quiz: "K-35 星の区切り" };
 function kDiff(g: Game, k: object): string {
   const now = k as Record<string, unknown>;
   const def = DEFAULT_K[g] as Record<string, unknown>;
@@ -205,7 +215,6 @@ function kDiff(g: Game, k: object): string {
       const knob = KNOBS[g].find((x) => x.key === key);
       const v = Array.isArray(now[key]) ? (now[key] as unknown[]).join("/") : String(now[key]);
       if (knob) return `${knob.label} ${v}`;
-      if (key === "signalsByTier") return `K-27 合図の数 ${v}`;
       if (key === "starAt" || key === "starR") return `${STEP_NAME[g]} ${v}`;
       return `${key} ${v}`;
     });
@@ -237,7 +246,8 @@ export default function ProtoBench() {
   /* 遊んでいる1回があるあいだ、その趣味の値は1回が持っている（操作盤で動かしても、次の1回から効く） */
   const refreshOpen = useCallback(() => {
     if (!store) return;
-    setOpen({ cook: hasOpenRun(store, "cook"), photo: hasOpenRun(store, "photo"), quiz: hasOpenRun(store, "quiz") });
+    const stove = Array.from({ length: 6 }, (_, i) => String(i + 1)).some((slot) => hasOpenRun(store, "cook", slot));
+    setOpen({ cook: stove, photo: hasOpenRun(store, "photo"), quiz: hasOpenRun(store, "quiz") });
   }, [store]);
 
   useEffect(() => {
@@ -259,10 +269,11 @@ export default function ProtoBench() {
 
   const g = bench.game;
   const lv = bench.lv[g];
-  const rows = useMemo(() => summarize(log.filter((e) => e.game === g)), [log, g]);
+  /* クッキングは、コンロの形（2026-12-12）になってからの記録だけを束ねる（前の形の記録は K の欄が違う） */
+  const rows = useMemo(() => summarize(log.filter((e) => e.game === g && (g !== "cook" || "perSignalSec" in e.k))), [log, g]);
   const nowKey = kKey(bench[g]);
   const recipe = RECIPES.find((r) => r.id === bench.recipe) ?? RECIPES[0];
-  const tierIdx = recipe.tier - 1;
+  const signals = signalsFor(bench.cook, recipe.level);
 
   const setK = (key: string, v: number) => save({ ...bench, [g]: { ...bench[g], [key]: v } });
 
@@ -325,7 +336,7 @@ export default function ProtoBench() {
             {g === "cook" && (
               <>
                 <label className="gv4-pick">
-                  <span>レシピ（難しさ）</span>
+                  <span>火にかける料理</span>
                   <select value={bench.recipe} title={recipeLabel(recipe)} onChange={(e) => save({ ...bench, recipe: e.target.value })}>
                     {RECIPES.map((r) => (
                       <option key={r.id} value={r.id}>
@@ -334,18 +345,8 @@ export default function ProtoBench() {
                     ))}
                   </select>
                 </label>
-                <Slider
-                  knob={{ k: "K-27", label: `段${recipe.tier}の合図の数`, min: 2, max: 6, step: 1, unit: "つ" }}
-                  value={bench.cook.signalsByTier[tierIdx]}
-                  onChange={(v) => {
-                    const xs = bench.cook.signalsByTier.slice();
-                    xs[tierIdx] = v;
-                    save({ ...bench, cook: { ...bench.cook, signalsByTier: xs } });
-                  }}
-                />
                 <p className="gv4-calc">
-                  1回 {bench.cook.baseSec + bench.cook.secPerSignal * bench.cook.signalsByTier[tierIdx]} 秒・ちょうど ±{Math.round(bench.cook.perfectMs * (1 + bench.cook.widenPerLevel * (lv - 1)))}ms・間に合った ±
-                  {Math.round(bench.cook.okMs * (1 + bench.cook.widenPerLevel * (lv - 1)))}ms（Lv{lv}）
+                  1品 {dishMs(bench.cook, signals) / 1000} 秒・合図 {signals}つ・押せる猶予 {(graceMs(bench.cook, lv) / 1000).toFixed(2)} 秒（Lv{lv}）
                 </p>
               </>
             )}
@@ -376,7 +377,6 @@ export default function ProtoBench() {
               <Slider key={knob.key} knob={knob} value={(bench[g] as unknown as Record<string, number>)[knob.key]} onChange={(v) => setK(knob.key, clampKnob(knob, v))} />
             ))}
 
-            {g === "cook" && <Steps k="K-30" label="出来（0〜1）がこの値以上で" values={bench.cook.starAt} min={0} max={1} step={0.01} onChange={(xs) => save({ ...bench, cook: { ...bench.cook, starAt: xs } })} />}
             {g === "photo" && <Steps k="K-40" label="離れ（枠の半分を1）がこの値以下で" values={bench.photo.starR} min={0} max={1.2} step={0.01} down onChange={(xs) => save({ ...bench, photo: { ...bench.photo, starR: xs } })} />}
             {g === "quiz" && <Steps k="K-35" label="合計の点（満点6のとき）がこの値以上で" values={bench.quiz.starAt} min={0} max={6} step={1} onChange={(xs) => save({ ...bench, quiz: { ...bench.quiz, starAt: xs } })} />}
           </section>
@@ -417,10 +417,10 @@ export default function ProtoBench() {
                 </thead>
                 <tbody>
                   {rows.map((r, i) => (
-                    <tr key={i} className={kKey(r.k) === nowKey && r.lv === lv && (g !== "cook" || r.tier === recipe.tier) ? "is-now" : undefined}>
+                    <tr key={i} className={kKey(r.k) === nowKey && r.lv === lv && (g !== "cook" || r.signals === signals) ? "is-now" : undefined}>
                       <td>
                         {r.lv}
-                        {r.tier ? `・段${r.tier}` : ""}
+                        {r.signals ? `・合図${r.signals}` : ""}
                       </td>
                       <td className="gv4-vals">{kDiff(g, r.k)}</td>
                       <td>{r.n}</td>
