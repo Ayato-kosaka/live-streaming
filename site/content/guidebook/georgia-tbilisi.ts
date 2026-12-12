@@ -87,7 +87,19 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "name": "旧市街",
     "color": "#ffd98a",
     "lead": "クラ川の西、ナリカラ要塞のふもとに、教会・温泉・橋・人形劇場が集まる",
-    "see": [],
+    "see": [
+     "narikala",
+     "baths",
+     "peace",
+     "sioni",
+     "anchiskhati",
+     "metekhi",
+     "clock",
+     "kartlis",
+     "botanical",
+     "rike",
+     "sameba"
+    ],
     "plan": [
      2,
      3,
@@ -152,7 +164,14 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "name": "ルスタヴェリ通り周辺",
     "color": "#ffc4d2",
     "lead": "自由広場から続く大通りのまわりに、国立博物館・オペラ劇場・教会が並ぶ",
-    "see": [],
+    "see": [
+     "rustaveli",
+     "freedom",
+     "museum",
+     "drybridge",
+     "kashveti",
+     "opera"
+    ],
     "plan": [
      2,
      2,
@@ -207,7 +226,11 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "name": "ムタツミンダ",
     "color": "#d9ccf5",
     "lead": "街を見下ろす山の上に、遊園地の公園とテレビ塔",
-    "see": [],
+    "see": [
+     "mtatsminda",
+     "pantheon",
+     "tvtower"
+    ],
     "plan": [
      1,
      2,
@@ -262,7 +285,10 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "name": "チュグレティ",
     "color": "#bfe3d0",
     "lead": "バーとカフェが集まるファブリカの中庭と、野菜とチーズの大きな市場がある",
-    "see": [],
+    "see": [
+     "dezerter",
+     "fabrika"
+    ],
     "plan": [
      2,
      1,
@@ -322,7 +348,10 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "name": "タートルレイク周辺",
     "color": "#bcd9f2",
     "lead": "街の西の丘の上に、湖とヴァケ公園がある",
-    "see": [],
+    "see": [
+     "turtle",
+     "vake"
+    ],
     "plan": [
      1,
      1,
@@ -412,7 +441,22 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "url": "https://en.wikipedia.org/wiki/Tbilisi_Botanical_Garden",
      "seen": "2026-12-11"
     }
-   ]
+   ],
+   "went": {
+    "date": "2026-06-16",
+    "scene": {
+     "v": "B-q2T09qPig",
+     "t": 4650,
+     "date": "2026-06-16"
+    },
+    "story": [
+     "ロープウェイ乗り場は、45人ぐらい並んでいて、ディズニーランド並みの混みようでした。調べでは150円ぐらいのはずでした。極度の高所恐怖症なのでゴンドラは結構怖かったのですが、上からは赤い屋根の街が真下に見えました。"
+    ],
+    "more": {
+     "href": "/travel/georgia/tbilisi/ropeway",
+     "title": "ロープウェイで上まで行ってきた【2026年6月】"
+    }
+   }
   },
   {
    "id": "baths",
@@ -489,7 +533,18 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "url": "https://en.wikipedia.org/wiki/Holy_Trinity_Cathedral_of_Tbilisi",
      "seen": "2026-12-11"
     }
-   ]
+   ],
+   "went": {
+    "date": "2026-03-28",
+    "scene": {
+     "v": "anL82TSPG4c",
+     "t": 10800,
+     "date": "2026-06-28"
+    },
+    "story": [
+     "旧市街は、建物がかなり古く、店はお土産屋とジョージア料理屋が多めでした。テラス街は高めで、キャッチも多いです。夜は客引きがいなくなって、雰囲気だけが残るので、夜に行くのが好きです。寿司のような店より、ジョージア料理のほうがおいしいと思います。"
+    ]
+   }
   },
   {
    "id": "mtatsminda",
@@ -527,7 +582,18 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "url": "https://en.wikipedia.org/wiki/Tbilisi_TV_Broadcasting_Tower",
      "seen": "2026-12-11"
     }
-   ]
+   ],
+   "went": {
+    "date": "2026-09-06",
+    "scene": {
+     "v": "q30MlzefQ8c",
+     "t": 6120,
+     "date": "2026-09-06"
+    },
+    "story": [
+     "展望デッキを見つけて、深夜3時の花火はここから見ると決めました。ところが、遊園地で道草を食いすぎて、時間がなくなって焦りました。"
+    ]
+   }
   },
   {
    "id": "rustaveli",
@@ -612,7 +678,19 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "lobio",
     "kharcho",
     "kubdari"
-   ]
+   ],
+   "went": {
+    "date": "2025-07-26",
+    "scene": {
+     "v": "F7iiCj2EXXg",
+     "t": 9480,
+     "date": "2026-08-29"
+    },
+    "story": [
+     "ハチャプリは、店によって800円、1,100円もしました。別の店のメニューでも700円ぐらいで、高いと思いました。8月29日に食べた焼きたてのチーズのハチャプリは、顔ぐらいの大きさがありました。"
+    ],
+    "say": "僕の顔ぐらいでかい。でかいよね。"
+   }
   },
   {
    "id": "mtskheta",
@@ -746,7 +824,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "geo": {
      "lat": 41.687729,
      "lon": 44.809111
-    }
+    },
+    "area": "old"
    },
    {
     "id": "baths",
@@ -815,7 +894,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "geo": {
      "lat": 41.687454,
      "lon": 44.810772
-    }
+    },
+    "area": "old"
    },
    {
     "id": "peace",
@@ -867,10 +947,23 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-11"
      }
     ],
+    "went": {
+     "date": "2026-06-28",
+     "scene": {
+      "v": "anL82TSPG4c",
+      "t": 9520,
+      "date": "2026-06-28"
+     },
+     "story": [
+      "平和橋は、毎日の散歩ルートです。夜はオレンジのライトアップに、白い光がほんのり混じっていて、きれいでした。橋の中は涼しく風も吹いて、新大阪駅のガラス張りの天井に似ています。"
+     ],
+     "say": "こういうのって意外と遠くで見た方が綺麗やね"
+    },
     "geo": {
      "lat": 41.692977,
      "lon": 44.808057
-    }
+    },
+    "area": "old"
    },
    {
     "id": "sioni",
@@ -930,7 +1023,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "geo": {
      "lat": 41.691314,
      "lon": 44.807525
-    }
+    },
+    "area": "old"
    },
    {
     "id": "anchiskhati",
@@ -980,7 +1074,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "geo": {
      "lat": 41.695502,
      "lon": 44.806873
-    }
+    },
+    "area": "old"
    },
    {
     "id": "metekhi",
@@ -1027,10 +1122,22 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-11"
      }
     ],
+    "went": {
+     "date": "2026-06-28",
+     "scene": {
+      "v": "anL82TSPG4c",
+      "t": 13300,
+      "date": "2026-06-28"
+     },
+     "story": [
+      "坂を登れば着くと思って、坂を登って向かいました。教会の前からは、ロープウェイとマザー・オブ・ジョージアが見えます。中は撮影禁止で撮れませんでしたが、景色はよかったです。"
+     ]
+    },
     "geo": {
      "lat": 41.690152,
      "lon": 44.811248
-    }
+    },
+    "area": "old"
    },
    {
     "id": "clock",
@@ -1085,7 +1192,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "geo": {
      "lat": 41.695838,
      "lon": 44.80657
-    }
+    },
+    "area": "old"
    },
    {
     "id": "kartlis",
@@ -1132,10 +1240,26 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-11"
      }
     ],
+    "went": {
+     "date": "2026-06-16",
+     "scene": {
+      "v": "B-q2T09qPig",
+      "t": 5530,
+      "date": "2026-06-16"
+     },
+     "story": [
+      "自由の女神像のような、マザー・オブ・ジョージア。大きいのですが、見えるのは後ろ姿だけで、正面を見るにはドローン撮影が必要みたいです。像の奥の教会まで行ってみると、行き止まりでした。"
+     ],
+     "more": {
+      "href": "/travel/georgia/tbilisi/ropeway",
+      "title": "ロープウェイで上まで行ってきた【2026年6月】"
+     }
+    },
     "geo": {
      "lat": 41.68812,
      "lon": 44.804603
-    }
+    },
+    "area": "old"
    },
    {
     "id": "botanical",
@@ -1182,10 +1306,26 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-11"
      }
     ],
+    "went": {
+     "date": "2026-06-05",
+     "scene": {
+      "v": "tAzhhh0cZMg",
+      "t": 7810,
+      "date": "2026-06-05"
+     },
+     "story": [
+      "入場は200円。200円なら満喫しようと思い、地図の番号を見て、滝（5番）と日本庭園（26番）を回ることにしました。日本庭園は、めっちゃ日本っぽかったです。"
+     ],
+     "more": {
+      "href": "/travel/georgia/tbilisi/botanical",
+      "title": "国立植物園に行ってきた【2026年6月】"
+     }
+    },
     "geo": {
      "lat": 41.685066,
      "lon": 44.802658
-    }
+    },
+    "area": "old"
    },
    {
     "id": "rike",
@@ -1240,7 +1380,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "geo": {
      "lat": 41.693199,
      "lon": 44.809987
-    }
+    },
+    "area": "old"
    },
    {
     "id": "sameba",
@@ -1290,7 +1431,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "geo": {
      "lat": 41.697547,
      "lon": 44.816522
-    }
+    },
+    "area": "old"
    },
    {
     "id": "rustaveli",
@@ -1340,7 +1482,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "geo": {
      "lat": 41.695203,
      "lon": 44.800361
-    }
+    },
+    "area": "rustaveli"
    },
    {
     "id": "freedom",
@@ -1390,7 +1533,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "geo": {
      "lat": 41.693652,
      "lon": 44.80115
-    }
+    },
+    "area": "rustaveli"
    },
    {
     "id": "museum",
@@ -1445,7 +1589,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "geo": {
      "lat": 41.696607,
      "lon": 44.800298
-    }
+    },
+    "area": "rustaveli"
    },
    {
     "id": "drybridge",
@@ -1492,10 +1637,22 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-11"
      }
     ],
+    "went": {
+     "date": "2025-07-30",
+     "scene": {
+      "v": "woTaKTXvVSk",
+      "t": 1270,
+      "date": "2025-07-30"
+     },
+     "story": [
+      "絵の蚤の市で、ザクロの絵を見て感動しました。観光地では、ChatGPTで描いたような絵が高く売られているのをよく見ますが、ここの絵はちゃんと描いてあって、心に刺さります。どの絵も欲しいのに、飾る家がありません。パリのモンマルトルの丘より感動しました。"
+     ]
+    },
     "geo": {
      "lat": 41.700505,
      "lon": 44.802592
-    }
+    },
+    "area": "rustaveli"
    },
    {
     "id": "kashveti",
@@ -1545,7 +1702,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "geo": {
      "lat": 41.697989,
      "lon": 44.799315
-    }
+    },
+    "area": "rustaveli"
    },
    {
     "id": "opera",
@@ -1595,7 +1753,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "geo": {
      "lat": 41.701107,
      "lon": 44.796309
-    }
+    },
+    "area": "rustaveli"
    },
    {
     "id": "mtatsminda",
@@ -1652,11 +1811,23 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-11"
      }
     ],
+    "went": {
+     "date": "2026-09-06",
+     "scene": {
+      "v": "q30MlzefQ8c",
+      "t": 6300,
+      "date": "2026-09-06"
+     },
+     "story": [
+      "山頂までは、急坂を歩いて登ることにしました。頭が痛くなって、休憩しながらでした。上の遊園地には、バケツから水が落ちるプールとペンギンがありました。"
+     ]
+    },
     "geo": {
      "lat": 41.69304,
      "lon": 44.779477
     },
-    "line": "中心から2.5km"
+    "line": "中心から2.5km",
+    "area": "mtatsminda"
    },
    {
     "id": "pantheon",
@@ -1706,7 +1877,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "geo": {
      "lat": 41.695887,
      "lon": 44.789002
-    }
+    },
+    "area": "mtatsminda"
    },
    {
     "id": "tvtower",
@@ -1753,10 +1925,22 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-11"
      }
     ],
+    "went": {
+     "date": "2025-07-20",
+     "scene": {
+      "v": "q30MlzefQ8c",
+      "t": 6330,
+      "date": "2026-09-06"
+     },
+     "story": [
+      "テレビ塔は、配信ではジョージアで一番の観光名所として、東京タワーだと紹介しました。遊園地の中に立っていて、下から見たのは、9月6日が初めてでした。"
+     ]
+    },
     "geo": {
      "lat": 41.695812,
      "lon": 44.785003
-    }
+    },
+    "area": "mtatsminda"
    },
    {
     "id": "dezerter",
@@ -1807,7 +1991,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "lat": 41.721198,
      "lon": 44.794198
     },
-    "line": "中心から3.9km"
+    "line": "中心から3.9km",
+    "area": "chugureti"
    },
    {
     "id": "fabrika",
@@ -1854,7 +2039,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "geo": {
      "lat": 41.709559,
      "lon": 44.802776
-    }
+    },
+    "area": "chugureti"
    },
    {
     "id": "turtle",
@@ -1902,7 +2088,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "lat": 41.700391,
      "lon": 44.754455
     },
-    "line": "中心から4.8km"
+    "line": "中心から4.8km",
+    "area": "turtle"
    },
    {
     "id": "vake",
@@ -1950,7 +2137,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "lat": 41.708538,
      "lon": 44.747792
     },
-    "line": "中心から5.6km"
+    "line": "中心から5.6km",
+    "area": "turtle"
    },
    {
     "id": "chronicle",
@@ -2285,7 +2473,18 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
       "seen": "2026-12-11"
      }
-    ]
+    ],
+    "went": {
+     "date": "2026-06-07",
+     "scene": {
+      "v": "8FwBXXD97Ik",
+      "t": 4860,
+      "date": "2026-07-19"
+     },
+     "story": [
+      "ヒンカリ屋の前を通ると、おばちゃんが生地をこねているのが見えました。専門店はポスターに描かれている店でした。ただ、食べたことのあるヒンカリは、肉があまりおいしくないと感じました。"
+     ]
+    }
    },
    {
     "id": "imeruli",
@@ -2462,7 +2661,18 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
       "seen": "2026-12-11"
      }
-    ]
+    ],
+    "went": {
+     "date": "2026-06-28",
+     "scene": {
+      "v": "anL82TSPG4c",
+      "t": 6180,
+      "date": "2026-06-28"
+     },
+     "story": [
+      "ハチャプリは700円ぐらいで高いですが、おすすめはシュクメルリです。"
+     ]
+    }
    },
    {
     "id": "kharcho",
@@ -2796,7 +3006,18 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
       "seen": "2026-12-11"
      }
-    ]
+    ],
+    "went": {
+     "date": "2026-09-08",
+     "scene": {
+      "v": "P42mKwqpTLM",
+      "t": 3840,
+      "date": "2026-09-08"
+     },
+     "story": [
+      "ナッツの入ったグミを、糸で吊るしたもの。値段が高く、現地の人が食べるのも見たことがなくて、観光用の菓子だと思っていました。ジョージアに1年住んでいて、1回も食べていませんでした。"
+     ]
+    }
    },
    {
     "id": "gozinaki",
@@ -3184,7 +3405,18 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
       "seen": "2026-12-11"
      }
-    ]
+    ],
+    "went": {
+     "date": "2026-09-08",
+     "scene": {
+      "v": "P42mKwqpTLM",
+      "t": 3360,
+      "date": "2026-09-08"
+     },
+     "story": [
+      "いちばん黒いチュルチヘラを、試しに買いました。びっくりするおいしさはなく、ナッツにブドウゼリーをまとわせたような、材料どおりの味です。買って10分で折れましたが、紐でつながっているので落ちはしません。"
+     ]
+    }
    },
    {
     "id": "tklapi",
@@ -3561,7 +3793,18 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
       "seen": "2026-12-11"
      }
-    ]
+    ],
+    "went": {
+     "date": "2025-07-26",
+     "scene": {
+      "v": "Pnbi01M0t0I",
+      "t": 1740,
+      "date": "2026-07-11"
+     },
+     "story": [
+      "バスは1回60円ぐらいでした。5から始まるバスは乗り方が難しく、現金払い。手を上げて乗ったバスは、クレジットカードで払えました。22番は降ろしてくれないので、乗らないほうがいいです。"
+     ]
+    }
    },
    {
     "id": "pay",
@@ -3607,7 +3850,18 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
       "seen": "2026-12-11"
      }
-    ]
+    ],
+    "went": {
+     "date": "2026-09-08",
+     "scene": {
+      "v": "P42mKwqpTLM",
+      "t": 2700,
+      "date": "2026-09-08"
+     },
+     "story": [
+      "財布を忘れた日も、クレジットカードで払えました。"
+     ]
+    }
    },
    {
     "id": "sim",
@@ -3634,7 +3888,18 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
       "seen": "2026-12-11"
      }
-    ]
+    ],
+    "went": {
+     "date": "2026-05-26",
+     "scene": {
+      "v": "Ub1u-839v48",
+      "t": 3600,
+      "date": "2026-05-26"
+     },
+     "story": [
+      "SIMは物理SIMで、月1,000円で使い放題です。5月26日の配信では、毎日のようにSIMが切れていました。"
+     ]
+    }
    },
    {
     "id": "safety",
@@ -3674,7 +3939,18 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
       "seen": "2026-12-11"
      }
-    ]
+    ],
+    "went": {
+     "date": "2026-04-18",
+     "scene": {
+      "v": "tAzhhh0cZMg",
+      "t": 2140,
+      "date": "2026-06-05"
+     },
+     "story": [
+      "トビリシは事故が多く、毎日のように事故現場を見ました。人も多く明るく、犬も少ない道が、いちばん安心して散歩できるコースです。"
+     ]
+    }
    },
    {
     "id": "phrases",
@@ -3991,6 +4267,6 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-11",
  "updated": "2026-12-12",
- "hash": "950cb0d88b4b11c9"
+ "hash": "1a41ee53a566ab7f"
 }
 /* END GUIDE */;

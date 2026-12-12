@@ -361,6 +361,8 @@ SOLO = [
     "travel/georgia/zugdidi/walk",
     "travel/georgia/zugdidi/eat-drink",
     "travel/georgia/mestia/first-days",
+    "travel/georgia/tbilisi/ropeway",
+    "travel/georgia/tbilisi/botanical",
     "travel/armenia/yerevan/sevan",
     "travel/armenia/yerevan/bus",
     "travel/armenia/yerevan/lake",
