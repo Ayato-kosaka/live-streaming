@@ -1,0 +1,121 @@
+/*
+ * 確かめ台の市場の欄（`MarketBench`）。色と厚みは島の札（`app/css/tokens.css`）から引く。
+ * 品は札を縦に（広い画面では2つ横に）並べる。押す的は 48px 以上。
+ */
+
+.mk4-h {
+  margin: 14px 0 4px;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.mk4-list {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 700px) {
+  .mk4-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.mk4-item {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 2px solid var(--frame);
+  border-radius: var(--r-2);
+  background: var(--paper);
+}
+.mk4-item.is-closed {
+  border-style: dashed;
+  background: transparent;
+}
+.mk4-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: center;
+  min-width: 0;
+}
+.mk4-name b {
+  font-size: 16px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.mk4-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-note);
+  font-weight: 800;
+}
+.mk4-state {
+  margin: 0;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.mk4-k {
+  margin: 4px 0 0;
+  font-size: var(--fs-note);
+  font-weight: 900;
+}
+.mk4-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mk4-btns .lv4-btn {
+  white-space: nowrap;
+}
+.mk4-claim {
+  margin: 4px 0 2px;
+}
+.mk4-full {
+  margin: 0;
+}
+.mk4-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 6px;
+}
+@media (min-width: 700px) {
+  .mk4-chips {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.mk4-chip {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 2px 6px;
+  border: 2.5px solid var(--frame);
+  border-radius: var(--r-2);
+  background: var(--paper);
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-dark);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mk4-chip.is-on {
+  border-color: var(--frame-dark);
+  background: linear-gradient(#ffe08a 0 46%, var(--gold));
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep);
+}
+.mk4-chip:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.mk4-chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

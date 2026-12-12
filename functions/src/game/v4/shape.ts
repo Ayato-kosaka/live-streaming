@@ -46,6 +46,13 @@ export const NAMES = {
    * （いまの遊ぶ人の書類 `gamePlayers` に1つも書かない）。移行は読まない・写さない
    */
   trial: "gameTrial",
+  /**
+   * 新（段12）: **切り替えの前の試しの市場の出品**は `gameTrial/market/gameListings/{id}`
+   * （試しの入れ物の下。人ごとの書類 ID は `{接頭辞}_{uid}` なので重ならない）。入れ物の名前を
+   * 本番と同じ `gameListings` にして、本番の出品の索引（`firestore.indexes.json`）をそのまま使う。
+   * いまの市場の口（`gameListings` を読む）からは見えない
+   */
+  trialMarket: "market",
 } as const;
 
 /**
