@@ -268,7 +268,10 @@ export function meterUse(
 }
 
 /**
- * 量を足す（料理を食べる。上限で止める）。
+ * 量を足す（料理を食べる。上限で止める）。端数（星の倍率で 19.8 など）は、量に
+ * 入れずに、次の1つまでの時間を進めて持つ（`v` はいつも整数。続けて読んだ値は
+ * 「`v` ＋ 経った時間 ÷ 刻み」の連続な値の切り捨てと同じになり、数値の試算の
+ * `stamina()` と一致する）。
  * @param {unknown} m 書類の欄
  * @param {number} n 足す量
  * @param {MeterRule} rule 決まり
@@ -282,8 +285,16 @@ export function meterAdd(
   now: number,
 ): Meter {
   const r = meterRead(m, rule, now);
-  const v = Math.min(rule.max, r.v + Math.max(0, n));
-  return v >= rule.max ? {v, at: now} : {v, at: r.at};
+  const add = Math.max(0, n);
+  const whole = Math.floor(add);
+  let v = r.v + whole;
+  let at = r.at - Math.round((add - whole) * rule.stepMs);
+  if (now - at >= rule.stepMs) {
+    v += 1;
+    at += rule.stepMs;
+  }
+  v = Math.min(rule.max, v);
+  return v >= rule.max ? {v, at: now} : {v, at};
 }
 
 /**
