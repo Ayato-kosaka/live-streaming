@@ -139,9 +139,18 @@ export const STAYS: Stay[] = [
   { country: "azerbaijan", cities: ["baku"], from: "2025-06-29", to: "2025-07-18" },
   {
     country: "georgia",
-    cities: ["tbilisi", "kutaisi", "zugdidi", "mestia", "kazbegi", "borjomi", "バトゥミ"],
+    cities: ["tbilisi", "kutaisi", "zugdidi", "mestia", "kazbegi", "borjomi", "batumi"],
     from: "2025-07-19",
     to: "2026-04-18",
+    guides: [
+      {
+        name: "ジョージア・バトゥミ",
+        city: "batumi",
+        /* 頭はバトゥミの面の表紙と同じキャッチ（`content/guidebook/georgia-batumi.ts` の `lead`）。後ろは面の題と同じ */
+        lead: "「黒海のラスベガス」と称えられた街。観光ガイドと見どころマップ",
+        icon: "sea",
+      },
+    ],
   },
   /* 2026-04-29〜05-08 はアルメニアの中を歩いて、イランとの国境の街メグリまで行った（枝の旅「イランまで歩く」）。
      **国境は国ではないので、行を分けない**——街の1つ（メグリ）として、この行に入っている */
