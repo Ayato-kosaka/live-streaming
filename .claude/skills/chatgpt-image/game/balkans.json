@@ -336,6 +336,56 @@
     }
    ],
    "why": "第2版の新しい施設: 島の絵2枚。1品1つの会話"
+  },
+  "25": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "key": "dish-ajillo"
+    }
+   ],
+   "thread": "chunk:5",
+   "why": "Ver.4 の珍品と地域の素材: 持ち物の札。5枚ごとに会話を分ける"
+  },
+  "26": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "key": "dish-ajillo"
+    }
+   ],
+   "thread": "all",
+   "why": "Ver.4 で足した料理2皿: 配信の写真が無い（サムネイルは顔だけ）ので、議事録の器と具を頼み文に書いた"
+  },
+  "27": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    }
+   ],
+   "thread": "chunk:4",
+   "why": "Ver.4 の島の物: 島の絵2枚。店構え3つは同じ会話で続けて描く"
+  },
+  "28": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "key": "seed-shed"
+    }
+   ],
+   "why": "ショート編集所: 島の絵2枚と、同じ建物に置く種の小屋。1品1つの会話"
   }
  },
  "items": {
@@ -1164,6 +1214,11 @@
    "fix": "In the previous version the ribbon stake stood at the BACK-left corner, behind the snow. This time the thin wooden stake with the big red ribbon bow must stand at the FRONT-left inside corner of the bed, nearest to the viewer, just behind the front plank and to the right of the front-left corner post, so it is fully visible in front of the snow. Everything else exactly as described.",
    "why": "0066 表3 は「手前の角に赤いリボンの杭」。v1 は奥の左の角に立った（2026-12-09 運営が目で見た）",
    "trim_haze": true
+  },
+  "bus-stop": {
+   "v": 2,
+   "fix": "Make the shelter's back wall a solid pale cream (#F3E6CC) painted wooden panel instead of glass, so nothing is see-through anywhere. No floor slab, step or paving under the shelter: the iron posts and the bench legs stand directly on the ground. Keep everything else (green iron frame, curved roof, bench, round bus sign) the same.",
+   "why": "A7: 背の壁のガラスが半透明（影でない半端な alpha が物の 13%）。床の石の板も目録の NEGATIVE（台を置かない）に掛かる"
   }
  },
  "refs_note": "参照 {\"file\": …} は、配信の写真の置き場（game_art.py の --refs）からの相対の道。写真そのものは置かない（オーナーの写真・配信の静止画）"

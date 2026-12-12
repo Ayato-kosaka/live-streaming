@@ -123,8 +123,9 @@ export const CITY_FOODS4: readonly CityFood4[] = [
 /* ======================================================= 珍品 */
 
 /**
- * 新しい珍品（いまの珍品の一覧 `rules.gen.ts` の `RARE_ITEMS` に無いもの）。`art` は絵の鍵で、
- * 絵がまだ無いものは null（確かめ台では絵なしで出す。描く一覧は #1765 の残りの PR）。
+ * 新しい珍品（いまの珍品の一覧 `rules.gen.ts` の `RARE_ITEMS` に無いもの）。
+ * `art` は絵の鍵（`site/public/game/art.json`）で、絵がまだ無いものは null
+ * （確かめ台では絵なしで出す）。いまの3つは描いた（`/game/item/rare-*.webp`）。
  */
 export type NewRare4 = {
   id: string; name: string; city: string; art: string | null; from: string;
@@ -134,13 +135,14 @@ export type NewRare4 = {
 
 /** **新しい珍品**（ブカレスト・ティミショアラ・ベオグラード。前の3都市は、いまの珍品を置く） */
 export const NEW_RARES4: readonly NewRare4[] = [
-  {id: "papanasi", name: "パパナシ", city: "bucharest", art: null,
+  {id: "papanasi", name: "パパナシ", city: "bucharest", art: "rare-papanasi",
     from: "2026-12-05 ルーマニアの最後の日に、パパナシの店で食べた（1wQXy-RaWN4）",
     src: {date: "2026-12-05", v: "1wQXy-RaWN4"}},
-  {id: "carousel", name: "回転木馬", city: "timisoara", art: null,
+  {id: "carousel", name: "回転木馬", city: "timisoara", art: "rare-carousel",
     from: "2026-12-06 クリスマスマーケットで、ブルガリアで見たのと同じ回転木馬を見た（j1xXGb6KfDc）",
     src: {date: "2026-12-06", v: "j1xXGb6KfDc"}},
-  {id: "commemorative-mic", name: "2000人記念のマイク", city: "belgrade", art: null,
+  {id: "commemorative-mic", name: "2000人記念のマイク", city: "belgrade",
+    art: "rare-commemorative-mic",
     from: "2026-12-09 チャンネル登録2,000人の記念に、マイクを買いに行った（aarhUj-otyI）",
     src: {date: "2026-12-09", v: "aarhUj-otyI"}},
 ];
@@ -202,7 +204,8 @@ export type NewDish4 = {
 export const NEW_DISHES4: readonly NewDish4[] = [
   {id: "okonomiyaki", tier: 1, uses: {"sarmale-cabbage": 2, "flour": 1},
     from: "2026-06-12 ジョージア。キャベツと小麦粉で、ソースから自作したお好み焼き（7msFTwtmLrE）"},
-  {id: "acqua-pazza", tier: 2, uses: {"danube-fish": 2, "tomato": 1, "olive": 1},
+  {id: "acqua-pazza", tier: 2,
+    uses: {"danube-fish": 2, "tomato": 1, "olive": 1},
     from: "2026-08-07 ジョージア・カズベキ。白身魚をトマトとオリーブオイルで煮た（dkmw3DHDMX4）"},
 ];
 

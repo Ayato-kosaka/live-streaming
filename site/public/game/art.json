@@ -113,6 +113,15 @@
    0.958
   ]
  },
+ "bus-stop": {
+  "src": "/game/prop/bus-stop.webp",
+  "w": 763,
+  "h": 707,
+  "anchor": [
+   0.497,
+   0.973
+  ]
+ },
  "canyon-boathouse:before": {
   "src": "/game/plot/canyon-boathouse-before.webp",
   "w": 4697,
@@ -813,6 +822,33 @@
    "of": "92f18d25d1da"
   }
  },
+ "eatery-bazaar": {
+  "src": "/game/prop/eatery-bazaar.webp",
+  "w": 646,
+  "h": 797,
+  "anchor": [
+   0.452,
+   0.981
+  ]
+ },
+ "eatery-newtown": {
+  "src": "/game/prop/eatery-newtown.webp",
+  "w": 680,
+  "h": 800,
+  "anchor": [
+   0.494,
+   0.979
+  ]
+ },
+ "eatery-oldtown": {
+  "src": "/game/prop/eatery-oldtown.webp",
+  "w": 808,
+  "h": 804,
+  "anchor": [
+   0.535,
+   0.978
+  ]
+ },
  "errand-bird": {
   "src": "/game/ui/errand-bird-fly.webp",
   "w": 388,
@@ -1040,6 +1076,24 @@
   "anchor": [
    0.51,
    0.951
+  ]
+ },
+ "gather-dig-spot": {
+  "src": "/game/prop/gather-dig-spot.webp",
+  "w": 393,
+  "h": 256,
+  "anchor": [
+   0.473,
+   0.969
+  ]
+ },
+ "gather-shake-tree": {
+  "src": "/game/prop/gather-shake-tree.webp",
+  "w": 813,
+  "h": 919,
+  "anchor": [
+   0.469,
+   0.978
   ]
  },
  "goods-xmas-chalet": {
@@ -1346,6 +1400,15 @@
    "h": 1737,
    "of": "8254836849fd"
   }
+ },
+ "lookout-deck": {
+  "src": "/game/prop/lookout-deck.webp",
+  "w": 884,
+  "h": 590,
+  "anchor": [
+   0.491,
+   0.975
+  ]
  },
  "market-canopy": {
   "src": "/game/facility/market-canopy.webp",
@@ -2029,6 +2092,15 @@
    "of": "7156a83e5c52"
   }
  },
+ "rest-bench": {
+  "src": "/game/prop/rest-bench.webp",
+  "w": 532,
+  "h": 392,
+  "anchor": [
+   0.468,
+   0.964
+  ]
+ },
  "rice": {
   "src": "/game/material/rice.webp",
   "w": 339,
@@ -2200,6 +2272,27 @@
    "w": 1532,
    "h": 1438,
    "of": "ac26513dc509"
+  }
+ },
+ "shorts-studio": {
+  "src": "/game/facility/shorts-studio.webp",
+  "w": 2871,
+  "h": 2919,
+  "anchor": [
+   0.506,
+   0.979
+  ],
+  "lo": {
+   "src": "/game/lo/facility/shorts-studio.webp",
+   "w": 718,
+   "h": 730,
+   "of": "89aa3e877e69"
+  },
+  "md": {
+   "src": "/game/md/facility/shorts-studio.webp",
+   "w": 1436,
+   "h": 1460,
+   "of": "89aa3e877e69"
   }
  },
  "space-capsule:before": {

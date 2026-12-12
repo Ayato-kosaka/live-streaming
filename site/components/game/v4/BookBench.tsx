@@ -16,10 +16,10 @@
  */
 
 import { useState } from "react";
-import { MATERIALS, findPet, findRare } from "@/content/game";
+import { findPet, findRare } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
-import { dishSrc } from "@/lib/held";
-import { gameSize, materialArt } from "../art";
+import { gameSize } from "../art";
+import { dishPic4, foodPic4, rarePic4 } from "./pics";
 import type { Api4, Body4, View4 } from "./api4";
 import "./book4.css";
 
@@ -85,16 +85,13 @@ function nameOf(it: Item): string {
 function picOf(it: Item): string | null {
   if (!it.key) return null;
   const id = idOf(it.key);
-  if (it.key.startsWith("d:")) return dishSrc(id);
+  if (it.key.startsWith("d:")) return dishPic4(id);
   if (it.art) return it.art.photo;
   if (it.key.startsWith("r:")) {
     const r = findRare(id);
-    return r ? gameSize(r.art)?.src ?? null : null;
+    return r ? gameSize(r.art)?.src ?? null : rarePic4(id);
   }
-  if (it.key.startsWith("m:")) {
-    const m = MATERIALS.find((x) => x.id === id);
-    return m ? materialArt(m.id) : null;
-  }
+  if (it.key.startsWith("m:")) return foodPic4(id);
   if (it.key.startsWith("p:")) {
     const p = findPet(id);
     return p ? gameSize(p.art)?.src ?? null : null;
@@ -105,7 +102,7 @@ function picOf(it: Item): string | null {
 /** 手に持つ絵 */
 function holdSrc(h: Hold | null): string | null {
   if (!h) return null;
-  if (h.kind === "dish") return dishSrc(h.recipe);
+  if (h.kind === "dish") return dishPic4(h.recipe);
   if (h.kind === "media") return h.photo;
   return gameSize(h.art)?.src ?? null;
 }

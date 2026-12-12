@@ -737,10 +737,13 @@ add("WR-2 品の枠に付けられるのは、図鑑に自分で載せた、手�
   s.bag[`d:${notMine}:3`] = 1;
   const n1 = act(env, s, {type: "wear.set", item: `d:${notMine}`, pet: null});
   need(!n1.ok && n1.why === "not-dex", `図鑑に無い料理を付けた（${n1.why}）`);
-  const noArt = env.c4.NEW_RARES4.find((r) => !r.art);
-  need(noArt, "絵の無い珍品が無い（見本が組めない）");
-  s.dex[`r:${noArt.id}`] = T0;
-  const n2 = act(env, s, {type: "wear.set", item: `r:${noArt.id}`, pet: null});
+  /* 絵の無い珍品（新しい珍品は全部描いたので、1つの絵の鍵を外した写しで見る） */
+  const bare = env.c4.NEW_RARES4[0];
+  const envNo = envOf({...env.patches, "game/v4/content4": [...(env.patches["game/v4/content4"] ?? []),
+    [`art: "${bare.art}"`, "art: null"]]});
+  need(!envNo.c4.NEW_RARES4[0].art, "絵の鍵を外せない（見本が組めない）");
+  s.dex[`r:${bare.id}`] = T0;
+  const n2 = act(envNo, s, {type: "wear.set", item: `r:${bare.id}`, pet: null});
   need(!n2.ok && n2.why === "no-art", `絵の無い珍品を付けた（${n2.why}）`);
   for (const k of [`t:${env.c4.CITIES4[0].id}`, `m:${env.c4.CITIES4[0].regional[0]}`, `p:${env.rules.PETS[0].id}`]) {
     s.dex[k] = T0;
