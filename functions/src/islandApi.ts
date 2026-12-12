@@ -1461,6 +1461,39 @@ async function listStickies(q: {
 }
 
 /**
+ * **ショートの提案の付せんの特典の印**（島のくらし Ver.4。V-A06-4・K-73。#1769）。
+ *
+ * 公開の付箋が貼れたあとに1回呼ぶ。ショートのテーマに貼ったログインした人の、Ver.4 の
+ * 試しの書類に「その日に貼った」の印だけを書く（`game/v4/tip4.ts`。字・名前・リンク・
+ * 絵・宛先は写さない）。**付箋の振る舞い（貼れる・見える・返す形）は変えない**:
+ * 読み込みも書き込みも、しくじったら記録に1行出して黙る（付箋は貼れたまま）。
+ *
+ * `game/` の下は、ここで要るときだけ読む（ほかの口の起動を重くしない。`/game/` の口と同じ）。
+ * @param {string} theme 宛先の id
+ * @param {string} uid 貼った人
+ * @param {number} now 貼った時刻
+ */
+async function noteShortTip(
+  theme: string,
+  uid: string,
+  now: number,
+): Promise<void> {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const tip: typeof import("./game/v4/tip4") = require("./game/v4/tip4");
+    if (!tip.isShortTheme4(theme)) return;
+    await tip.markTip4(
+      db as unknown as import("./game/v4/tip4").TipDb,
+      uid,
+      theme,
+      now,
+    );
+  } catch (e) {
+    logger.warn("short tip mark failed", String(e));
+  }
+}
+
+/**
  * **非公開の付箋**だけを、新しい順に取る。あやとの机の「まだ」「ぜんぶ」の棚に混ぜる。
  *
  * しまったものは出さない（あちらは `?archived=1` の棚。`seenStickies` と同じ決め）。
@@ -4339,6 +4372,10 @@ export const islandApi = onRequest(
             {private: true, contact: contactTo, env: env || null} :
             {}),
         });
+        /* ショートの提案の付箋の特典の印（島のくらし Ver.4。V-A06-4）。
+           **貼れたあとに書く。** しくじっても付箋は貼れたまま（`noteShortTip`）。
+           非公開の付箋とログインしていない人には書かない（書類を引く人が居ない） */
+        if (!priv && who) await noteShortTip(theme, who.uid, now);
         res.json({
           note: {
             id: ref.id,

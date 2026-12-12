@@ -1,0 +1,148 @@
+/*
+ * 確かめ台のショート編集所の欄（`StudioBench`）。色と厚みは島の札（`app/css/tokens.css`）から引く。
+ * 編集中の枠は1本ずつ縦に（広い画面では2つ横に）、素材は1行ずつ。押す的は 48px 以上。
+ */
+
+.st4-h {
+  margin: 14px 0 4px;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.st4-lanes,
+.st4-items {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 700px) {
+  .st4-lanes,
+  .st4-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.st4-lanes li,
+.st4-items li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  min-height: 56px;
+  padding: 6px 6px 6px 12px;
+  border: 2px solid var(--frame);
+  border-radius: var(--r-2);
+  background: var(--paper);
+}
+.st4-lanes li {
+  border-style: dashed;
+  background: transparent;
+}
+.st4-lanes li.is-on {
+  border-style: solid;
+  background: #fffbe8;
+}
+.st4-no {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--frame);
+  color: var(--paper);
+  font-weight: 900;
+}
+.st4-grow {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+}
+.st4-what {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: center;
+  min-width: 0;
+}
+.st4-what b {
+  overflow-wrap: anywhere;
+}
+.st4-bar {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: #efe6cc;
+}
+.st4-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gold);
+}
+.st4-btns {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+}
+.st4-items .lv4-btn {
+  white-space: nowrap;
+}
+.st4-last {
+  margin: 8px 0 0;
+  font-weight: 800;
+}
+
+.st4-done {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 2.5px dashed var(--frame);
+  border-radius: var(--r-2);
+}
+.st4-done.is-on {
+  border-style: solid;
+  border-color: var(--frame-dark);
+  background: #f4ffe9;
+}
+.st4-done-t {
+  margin: 0;
+  font-weight: 800;
+}
+
+.st4-tip {
+  display: grid;
+  gap: 2px;
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--r-2);
+  background: #fff1c2;
+}
+.st4-tip-t {
+  margin: 0;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.st4-tip p {
+  margin: 0;
+}
+.st4-link {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--ink-2);
+  font-size: var(--fs-note);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
