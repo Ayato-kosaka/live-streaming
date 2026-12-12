@@ -31,7 +31,11 @@ import {
   type AnyOp4,
   type Ctx4,
   type Json,
+  type Put4,
+  type Read4,
   type Reg4,
+  type Row4,
+  type SideCol4,
 } from "./engine";
 import {type World4} from "./level";
 import {unknownOfPlayer4} from "./migrate";
@@ -44,7 +48,7 @@ import {
   type Life4,
   type SwitchDoc,
 } from "./shape";
-import {type Db, type DocRef, type Tx} from "./store";
+import {type Db, type DocRef, type DocSnap, type Tx} from "./store";
 import {tripSlotsOf} from "./travel";
 
 /** 切り替えの目印の道 */
@@ -155,36 +159,199 @@ export type Job4 = {
   act: {act: Act4; def: AnyOp4} | null;
 };
 
+/* ============================================ 人ごとの書類のほかの書類（段12） */
+
+/**
+ * 人ごとの書類のほかの入れ物の道（行き先ごと）。切り替えの前の試しは試しの入れ物の下に置き、
+ * 本番の入れ物（いまの市場が読む `gameListings`）に1つも書かない（VM-38）。
+ * @param {"trial" | "live"} route 関所の答え
+ * @param {SideCol4} col 入れ物
+ * @return {string} 道
+ */
+export function sidePath(route: "trial" | "live", col: SideCol4): string {
+  const name = {listings: NAMES.listings}[col];
+  return route === "trial" ? `${NAMES.trial}/${NAMES.trialMarket}/${name}` :
+    name;
+}
+
+/** 問い（firebase-admin の `Query` のうち、使うもの） */
+type Query4 = {
+  where(field: string, op: string, v: unknown): Query4;
+  orderBy(field: string, dir: "asc" | "desc"): Query4;
+  limit(n: number): Query4;
+  get(): Promise<{docs: DocSnap[]}>;
+};
+/** 問いも読める取引（firebase-admin の `Transaction.get`） */
+type TxQuery4 = {get(q: Query4): Promise<{docs: DocSnap[]}>};
+
+/** 取引の外の読みの控え（置き場ごと・道と問いごと） */
+const lookCache =
+  new WeakMap<object, Map<string, {at: number; rows: Row4[]}>>();
+
+/**
+ * 読んだ1件を行にする。
+ * @param {DocSnap} d 読み
+ * @return {Row4} 行
+ */
+function rowOf(d: DocSnap): Row4 {
+  return {id: d.id, data: (d.data() ?? {}) as Json};
+}
+
+/**
+ * 人ごとの書類のほかの書類を読む（`tx` があれば取引の中、無ければ取引の外で控えを使う）。
+ * @param {Db} db 置き場
+ * @param {Tx | null} tx 取引（取引の外なら null）
+ * @param {"trial" | "live"} route 関所の答え
+ * @param {Read4[]} reads 問い
+ * @param {number} now いま（控えの古さを見る）
+ * @return {Promise<Record<string, Row4[]>>} 名前 → 行
+ */
+async function readSide(
+  db: Db,
+  tx: Tx | null,
+  route: "trial" | "live",
+  reads: readonly Read4[],
+  now: number,
+): Promise<Record<string, Row4[]>> {
+  const out: Record<string, Row4[]> = {};
+  for (const r of reads) {
+    const path = sidePath(route, r.col);
+    const key = JSON.stringify([path, r.id, r.where, r.order, r.limit]);
+    const kept = tx || !r.cacheMs ? undefined : lookCache.get(db)?.get(key);
+    if (kept && r.cacheMs && Math.abs(now - kept.at) < r.cacheMs) {
+      out[r.name] = kept.rows;
+      continue;
+    }
+    let rows: Row4[];
+    if (r.id !== undefined) {
+      const ref = db.collection(path).doc(r.id);
+      const d = tx ? await tx.get(ref) : await ref.get();
+      rows = d.exists ? [rowOf(d)] : [];
+    } else {
+      let q = db.collection(path) as unknown as Query4;
+      for (const [f, op, v] of r.where ?? []) q = q.where(f, op, v);
+      for (const [f, dir] of r.order ?? []) q = q.orderBy(f, dir);
+      if (r.limit) q = q.limit(r.limit);
+      const snap = tx ?
+        await (tx as unknown as TxQuery4).get(q) : await q.get();
+      rows = snap.docs.map(rowOf);
+    }
+    out[r.name] = rows;
+    if (!tx && r.cacheMs) {
+      const m = lookCache.get(db) ?? new Map();
+      m.set(key, {at: now, rows});
+      lookCache.set(db, m);
+    }
+  }
+  return out;
+}
+
+/**
+ * 書いた入れ物の控えを捨てる（自分の取引で書いた出品を、次の答えの売り台に出す）。
+ * @param {Db} db 置き場
+ * @param {"trial" | "live"} route 関所の答え
+ * @param {Put4[]} puts 書いたもの
+ */
+function dropCache(
+  db: Db,
+  route: "trial" | "live",
+  puts: readonly Put4[],
+): void {
+  const m = lookCache.get(db);
+  if (!m) return;
+  for (const p of puts) {
+    const path = JSON.stringify(sidePath(route, p.col));
+    for (const k of [...m.keys()]) if (k.startsWith(`[${path},`)) m.delete(k);
+  }
+}
+
+/* ============================================ 取引 */
+
+/** 1回の取引で書類まで読んだ結果（画面に返す形は、取引のあとで組む） */
+type Read1 = {route: "trial" | "live"; ok: boolean; why?: string; got?: Json;
+  s: Life4; c: Ctx4; wrote: boolean; puts: Put4[]};
+/** 1回の取引の結果 */
+type Once4 = {route: "closed" | "maintenance"} | Read1;
+
+/**
+ * 書類まで読んだ結果か。
+ * @param {Once4} o 結果
+ * @return {boolean} 読んだなら true
+ */
+const isRead1 = (o: Once4): o is Read1 =>
+  o.route === "trial" || o.route === "live";
+
 /**
  * **1操作1取引。** 目印を読み直し、書類を読み、受け口で次の状態にして、変わったときだけ書く。
+ * 人ごとの書類のほかの書類（市場の出品）は、操作の問いを同じ取引で読み、書くものを同じ取引で書く。
+ *
+ * **断ったのに出品を書いた回（期限の過ぎた出品を売り台から下げた買い）は、1度だけやり直す**
+ * （いまの市場の #1633 の見直し 1 と同じ）。下げた出品が問いの窓を空けるので、その先の売り中に届く。
  * @param {Db} db 置き場
  * @param {Job4} job 取引に渡すもの
  * @param {Reg4} reg 操作の部品の並び
  * @return {Promise<Served4>} 結果
  */
 export async function serve4(db: Db, job: Job4, reg: Reg4): Promise<Served4> {
-  return db.runTransaction(async (tx: Tx): Promise<Served4> => {
+  const first = await once4(db, job, reg);
+  const r = isRead1(first) && !first.ok && first.puts.length ?
+    await once4(db, job, reg) : first;
+  if (!isRead1(r)) return {route: r.route};
+  /* 画面に返す形の、取引の外の読み（売り台・自分の出品）。書いたあとの中身を読む */
+  const looks = reg.parts.flatMap((p) => p.look?.(r.c) ?? []);
+  const side = looks.length ?
+    await readSide(db, null, r.route, looks, job.now) : {};
+  const c: Ctx4 = {...r.c, side};
+  return {
+    route: r.route,
+    ok: r.ok,
+    ...(r.why ? {why: r.why} : {}),
+    ...(r.got ? {got: r.got} : {}),
+    me: view4(r.s, c, reg),
+    wrote: r.wrote,
+    unknown: unknownOfPlayer4(r.s as unknown as Json).length,
+  };
+}
+
+/**
+ * 1回の取引。
+ * @param {Db} db 置き場
+ * @param {Job4} job 取引に渡すもの
+ * @param {Reg4} reg 操作の部品の並び
+ * @return {Promise<Once4>} 結果
+ */
+async function once4(db: Db, job: Job4, reg: Reg4): Promise<Once4> {
+  const out = await db.runTransaction(async (tx: Tx): Promise<Once4> => {
     const r = switchRead(await tx.get(db.doc(SWITCH_PATH)));
     const route = routeOf(r, job.who);
     if (route !== job.route) return {route: "maintenance"};
     const ref: DocRef = db.doc(pathOf(route, job.uid));
     const snap = await tx.get(ref);
     const raw = snap.exists ? (snap.data() ?? null) as Json | null : null;
-    const c: Ctx4 = {uid: job.uid, now: job.now, world: job.world,
+    const c0: Ctx4 = {uid: job.uid, now: job.now, world: job.world,
       seed: job.seed, op: job.act?.act.op ?? "", place: route};
+    const reads = job.act?.def.reads?.(job.act.act.body, c0) ?? [];
+    const c: Ctx4 = reads.length ?
+      {...c0, side: await readSide(db, tx, route, reads, job.now)} : c0;
     const out = job.act ?
       act4(raw, job.act.act, job.act.def, c, reg) :
       me4(raw, c, reg);
     if (out.kind === "maintenance") return {route: "maintenance"};
     if (out.write) tx.set(ref, out.s as unknown as Json);
+    for (const p of out.puts) {
+      tx.set(db.collection(sidePath(route, p.col)).doc(p.id), p.data);
+    }
     return {
       route,
       ok: out.ok,
       ...(out.why ? {why: out.why} : {}),
       ...(out.got ? {got: out.got} : {}),
-      me: view4(out.s as Life4, c, reg),
-      wrote: out.write,
-      unknown: unknownOfPlayer4(out.s as unknown as Json).length,
+      s: out.s,
+      c: c0,
+      wrote: out.write || out.puts.length > 0,
+      puts: out.puts,
     };
   });
+  if (isRead1(out) && out.puts.length) dropCache(db, out.route, out.puts);
+  return out;
 }
