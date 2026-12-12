@@ -12,7 +12,7 @@
  *  4. photo-best  撮影の1回の星（K-40）と、3回のいちばん良い出来を採ること・上限（V-C06-4・V-C06-5）
  *  5. photo-fail  3回とも失敗なら写真は無く、正体を明かさない。1回でも成功なら明かす（V-C06-4）
  *  6. quiz-score  クイズの段階の点（K-35: 正しい項目 +1・誤り −1、0〜正しい項目の数）と星。全部まちがえても星1（V-C05-4）
- *  7. quiz-stock  問題の在庫: 4品・1品6問以上・A と B の両方・根拠のファイルと節が在る・視聴者さんを指す字が無い・
+ *  7. quiz-stock  問題の在庫: 1品 K-36 の下限以上・A と B の両方・根拠のファイルと節が在る・視聴者さんを指す字が無い・
  *                 機械の検査（`auditQuestion`）が悪い問題を落とす・出す問題の引き方（A と B・選択肢の数・直近を避ける）
  *  8. resume      途中で離れて開き直すと、同じ1回の続きになる（3つとも）。中身（合図の並び・撮る対象・問いと選択肢）は
  *                 引き直さず、判定の済んだ段を保ち、材料・機会・席は重ねて使わない。終えるまで次の1回を始めない（V-X08-4）
@@ -223,11 +223,12 @@ function check(m) {
   {
     const dishes = m.QUIZ_DISHES;
     const stock = m.QUIZ_STOCK;
-    ok("quiz-stock", dishes.length >= 3 && dishes.length <= 5, `料理は3〜5品（${dishes.length}）`);
+    // 料理の一覧（何品か）は規則で決まり、`tools/game/quiz/quiz_stock_selftest.py` の floor の足が見る。ここは焼いた在庫の形だけ
+    ok("quiz-stock", dishes.length >= 1, `料理が1品以上（${dishes.length}）`);
     ok("quiz-stock", new Set(stock.map((q) => q.id)).size === stock.length, "問題の番号が重ならない");
     for (const d of dishes) {
       const qs = stock.filter((q) => q.dish === d.id);
-      ok("quiz-stock", qs.length >= 6, `${d.id}: 6問以上（${qs.length}）`);
+      ok("quiz-stock", qs.length >= m.QUIZ_K.minStock, `${d.id}: K-36 の下限 ${m.QUIZ_K.minStock} 問以上（${qs.length}）`);
       ok("quiz-stock", qs.some((q) => q.kind === "A") && qs.some((q) => q.kind === "B"), `${d.id}: A と B の両方`);
       ok("quiz-stock", existsSync(join(SITE, "public", d.photo)), `${d.id}: 絵が在る（${d.photo}）`);
     }
