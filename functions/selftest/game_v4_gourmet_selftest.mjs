@@ -650,6 +650,24 @@ add("GM-10 1回の食事の報酬は1度だけ: 答え終える前は終えら�
   return true;
 });
 
+add("GM-11 1日の枠は始めた1回で数える: 答える・終えるは game4-act を使わず game4-play（K-63 × 1回の段の呼び出しの上限）で数え、入店は game4-act。1回の段の呼び出し（K-34 の問題数 + 1）は上限に収まる（V-X08-2・K-63）", async (env) => {
+  const f = seedDb(env, [UID.t]);
+  const {call, quota} = v4Caller(env, f);
+  const doc = () => f.docs.get(TR(UID.t)).v;
+  await httpMeal(call, "Bearer t", doc);
+  const used = (kind) => quota.get(`${kind}_${UID.t}`) ?? 0;
+  const calls = env.K["K-34"].questions + 1;
+  need(used("game4-act") === 1, `入店のほかに game4-act を使った（${used("game4-act")}）`);
+  need(used("game4-play") === calls, `答える・終えるを game4-play で数えない（${used("game4-play")} / ${calls}）`);
+  const ops = env.parts.PARTS.find((p) => p.name === "gourmet").ops;
+  const mark = Object.fromEntries(ops.map((o) => [o.type, !!o.inPlay]));
+  need(same(mark, {"gourmet.enter": false, "gourmet.answer": true, "gourmet.finish": true}),
+    `段の呼び出しの印が違う: ${JSON.stringify(mark)}`);
+  need(calls <= env.h4.PLAY_CALLS && env.h4.V4_QUOTA["game4-play"] === env.K["K-63"] * env.h4.PLAY_CALLS,
+    `1回の段の呼び出し ${calls} が上限 ${env.h4.PLAY_CALLS} に収まらない`);
+  return true;
+});
+
 /* ---------------- 食事のクイズ（12.2） ---------------- */
 
 add("QZ-0 サーバーの在庫は、島の画面の在庫（quizStock.ts）と1字も違わない。写しの道具の --check が通る（在庫を2か所に手で写さない）", (env) => {
@@ -1102,7 +1120,7 @@ const breaks = {
     red: ["GM-6"]},
   "gm-best": {why: "図鑑の最高品質を、いまの星で上書きする",
     patches: B("game/v4/gourmet",
-      "{ [key]: Math.max(Number((_c = s.best) === null || _c === void 0 ? void 0 : _c[key]) || 0, star) }", "{ [key]: star }"),
+      "{ [key]: Math.max(Number((_b = s.best) === null || _b === void 0 ? void 0 : _b[key]) || 0, star) }", "{ [key]: star }"),
     red: ["GM-7"]},
   "gm-census": {why: "動画素材の鍵を、Ver.4 の一覧で読めない鍵にする",
     patches: B("game/v4/catalog", "if (kind === \"d\" || kind === \"v\") {", "if (kind === \"d\") {"),
@@ -1114,6 +1132,9 @@ const breaks = {
     patches: B("game/v4/parts/gourmet", "return { ok: true, got: { entered: { resumed: r.resumed, id: r.play.id } } };",
       "return { ok: true, got: { entered: { resumed: r.resumed, id: r.play.id } }, events: [\"dine\"] };"),
     red: ["GM-9"]},
+  "gm-quota": {why: "答える・終えるを、始める呼び出しと同じ game4-act の枠で数える",
+    patches: B("game/v4/parts/gourmet", "inPlay: true,", ""),
+    red: ["GM-11"]},
   "gm-twice": {why: "終えたあとも1回を外さない（報酬を二度取れる）",
     patches: B("game/v4/gourmet", "(0, play_1.endPlay)(s, \"gourmet\");\n    const item", "const item"),
     red: ["GM-2", "GM-5", "GM-6", "GM-7", "GM-9", "GM-10", "QZ-5", "SIM-3"]},

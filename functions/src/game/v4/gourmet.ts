@@ -36,10 +36,10 @@
  */
 
 import {addItem4, localOf} from "./bag";
-import {level4} from "./catalog";
 import {recoverMs, slotWait} from "./cooldown";
 import {rng, seedOf} from "./daily";
 import {K} from "./k.gen";
+import {dexBonus, firstDex, gainHobbyXp, hobbyLevel4} from "./mastery";
 import {endPlay, stepPlay, type StepOut} from "./play";
 import {
   QUIZ_DISHES4,
@@ -120,12 +120,12 @@ export function streetOf(d: QuizDish4): Street4 | null {
 /* ======================================================= 習熟度と星 */
 
 /**
- * 美食家の習熟度（K-51 の表で読む）。
+ * 美食家の習熟度（K-51 の表で読む。趣味の習熟度の部品 `mastery.ts` の1本）。
  * @param {Life4} s 書類
  * @return {number} レベル
  */
 export function gourmetLevel(s: Life4): number {
-  return level4(Number(s.xp?.gourmet) || 0);
+  return hobbyLevel4(s, "gourmet");
 }
 
 /**
@@ -166,7 +166,7 @@ export function quizStar4(pts: number, max: number, lv: number): number {
  */
 export function dineXp(star: number, first: boolean): number {
   const x = K["K-38"];
-  return x.base + x.perStar * (star - 1) + (first ? K["K-55"] : 0);
+  return x.base + x.perStar * (star - 1) + (first ? dexBonus() : 0);
 }
 
 /**
@@ -625,11 +625,10 @@ export function finishMeal(
   const item = `v:${plan.dish}:${star}`;
   addItem4(s, island, item, 1, now);
   const key = `o:${plan.dish}`;
-  const first = s.dex?.[key] === undefined;
-  if (first) s.dex = {...s.dex, [key]: now};
+  const first = firstDex(s, key, now);
   s.best = {...s.best, [key]: Math.max(Number(s.best?.[key]) || 0, star)};
-  const xp = dineXp(star, first);
-  s.xp = {...s.xp, gourmet: (Number(s.xp?.gourmet) || 0) + xp};
+  /* 経験値の入口は趣味の習熟度の部品の1本（`mastery.ts`。段4） */
+  const xp = gainHobbyXp(s, "gourmet", dineXp(star, first)).xp;
   const avoidN = K["K-36"].avoidRecent;
   const seen = [...recentOf(s, plan.dish), ...plan.qs.map((q) => q.qid)];
   s.quizRecent = {...s.quizRecent,

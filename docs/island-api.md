@@ -1404,7 +1404,7 @@ ID トークンに印が載らなかったとき・支払い画面が `cs_live_`
 | `game-jewels` | 100 | `POST /game/jewels`（あやと） |
 | `game4-me` | 1500 | `GET /game/v4/me`（Ver.4 の口。いまの口の枠と分ける） |
 | `game4-act` | 800 | `POST /game/v4/act`（同じ。ミニゲームの段の呼び出しを除く） |
-| `game4-play` | K-63 × 16 | `POST /game/v4/act` のうち、ミニゲームの始めた1回の中の段の呼び出し（操作の `inPlay`。クッキングの合図を出した・押した・終える）。段の呼び出しは始めた1回の中で数える（V-X08-2）ので、始める呼び出しの枠を使わない。1回の数は K-63 で数える |
+| `game4-play` | K-63 × 16 | `POST /game/v4/act` のうち、ミニゲームの始めた1回の中の段の呼び出し（操作の `inPlay`。クッキングの合図を出した・押した・終える、美食家の答える・終える）。段の呼び出しは始めた1回の中で数える（V-X08-2）ので、始める呼び出しの枠を使わない。1回の数は K-63 で数える |
 
 15分の冒険と開いたかまどを、起きているあいだ回し続けても届かない数にしてある。
 近景の印（`gameWalk/{島}/walkers/{uid}`）はこの口を通らずブラウザが直接書く（`firestore.rules`。1秒に1回まで・位置 x・y は −500〜20,000。島を広げる分まで受ける。決定の記録 0068）。**ルールは `ship.yml` では出ない。手で配る**（`/island-ship` の5章）。
@@ -1450,7 +1450,7 @@ curl -sS -X POST "https://<島のホスト>/island-api/game/jewels" \
 - **切り替えの目印が立つまで、いまの遊ぶ人の書類（`gamePlayers`）には1つも書かない。** 試しの書類は退避しない（`python/backup/plan.py` の `SKIP`）。ブラウザからは読み書きできない（`firestore.rules` の終わりの全部拒否）
 - 断りの番号はいまの口と同じ（401 `signin`・403 `closed`・400 `bad-request`・429 `limit`）。足したのは 503 `maintenance` だけ。形の違う要求と、本番の書類で試しだけの操作（403 `closed`）は、**1日の枠を使わず何も書かない**（G-95）。遊びの決まりで断ったもの（`locked`・`not-now`）は 200
 - 目印は取引の外で1度読んで行き先を決め（枠を使う前に断るため）、取引の中でもう一度読む。食い違えば何も書かずに 503 `maintenance`
-- 1日の枠は `game4-me`・`game4-act`・`game4-play`（上の「1日の上限」の表）。いまの口の `game-me`・`game-act` とは分けて数える。ミニゲームの段の呼び出しは `game4-play` で数え、始める呼び出しの枠を使わない（見張りは `game_v4_cook_selftest.mjs` の QT-1）
+- 1日の枠は `game4-me`・`game4-act`・`game4-play`（上の「1日の上限」の表）。いまの口の `game-me`・`game-act` とは分けて数える。ミニゲームの段の呼び出しは `game4-play` で数え、始める呼び出しの枠を使わない（見張りは `game_v4_cook_selftest.mjs` の QT-1 と `game_v4_gourmet_selftest.mjs` の GM-11）
 - 見張りは `node functions/selftest/game_v4_level_selftest.mjs`（切り替えの前に書く先・関所・保守中・いまの口の道を変えないこと。SW-1〜SW-4・OP-1〜OP-6）
 
 ### 見張り

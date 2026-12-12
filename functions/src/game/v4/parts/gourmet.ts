@@ -13,6 +13,9 @@
  * - 行動 `dine` は**食事を終えたとき**に出す（導入クエストの「選んだ趣味を遊ぶ」とデイリーの「店で食べる」。
  *   V-C10-4「食事を終えた」）。入っただけ・答えただけでは数えない
  * - 島の数え（V-F01-2 の `dine`「終えた外食」）は、数え札を書く段で、この行動から数える（段3の採集と同じ）
+ * - 答える・終えるは始めた1回の中の段の呼び出し（`inPlay`）。1日の枠は `game4-act` でなく `game4-play`
+ *   （K-63 × `PLAY_CALLS`）で数える（V-X08-2。段5と同じ）。1回の呼び出しは K-34 の問題数 + 1 で、
+ *   `PLAY_CALLS` に収まる。入店は始める呼び出しなので `game4-act`
  *
  * 画面に返す欄 `gourmet`（`gourmet.ts` の `gourmetView`）は、飲食店街の席（空きあり・準備中）と、遊んでいる1回の
  * いまの問い。正しい項目は、判定の済んだ問いの分だけ。
@@ -58,6 +61,7 @@ const enterOp = defineOp<EnterReq>({
 const answerOp = defineOp<{i: number; picked: number[]}>({
   type: "gourmet.answer",
   hobby: "gourmet",
+  inPlay: true,
   parse: (b) => {
     const i = b.i;
     const picked = b.picked;
@@ -79,6 +83,7 @@ const answerOp = defineOp<{i: number; picked: number[]}>({
 const finishOp = defineOp<Record<string, never>>({
   type: "gourmet.finish",
   hobby: "gourmet",
+  inPlay: true,
   parse: () => ({}),
   run(s, _b, c) {
     const r = finishMeal(s, c.world.island, c.now);
