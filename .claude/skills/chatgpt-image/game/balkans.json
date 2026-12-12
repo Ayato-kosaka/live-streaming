@@ -337,6 +337,33 @@
    ],
    "why": "第2版の新しい施設: 島の絵2枚。1品1つの会話"
   },
+  "25": {
+   "refs": [
+    {
+     "key": "npc-fred"
+    },
+    {
+     "key": "npc-fred-side"
+    },
+    {
+     "key": "npc-nextlevel"
+    },
+    {
+     "key": "npc-nextlevel-side"
+    }
+   ],
+   "groups": [
+    [
+     "npc-takashi",
+     "npc-takashi-side"
+    ],
+    [
+     "npc-chef",
+     "npc-chef-side"
+    ]
+   ],
+   "why": "物語の先生: 既存の出会った人4枚を参照に作りをそろえ、正面 → 横向きを同じ会話で（同じ人に見えるように）"
+  },
   "26": {
    "refs": [
     {
@@ -1219,6 +1246,16 @@
    "v": 3,
    "fix": "Make the shelter's back wall a solid pale cream (#F3E6CC) painted wooden panel instead of glass, so nothing is see-through anywhere. No floor slab, step or paving under the shelter: the iron posts and the bench legs stand directly on the ground. SHADOW: the light comes from the upper left, so the soft, blurred contact shadow falls toward the lower RIGHT of the shelter and the sign post, exactly like the attached reference buildings; no shadow centred under the bench, no hard edge. Keep everything else (green iron frame, curved roof with snow, garland and red bow, bench, round bus sign without any letters) the same.",
    "why": "A7: 背の壁のガラスが半透明（影でない半端な alpha が物の 13%）。床の石の板も目録の NEGATIVE（台を置かない）に掛かる／v2（2026-12-12）は壁と床が直ったが、影が真下にあり右下に落ちていない（A8）"
+  },
+  "npc-takashi": {
+   "v": 2,
+   "fix": "SHADOW: under the feet only a soft, blurred, slightly darker round contact shadow that fades out gradually at its edge, exactly like the attached reference villagers; not a flat pale-blue puddle, no hard outline around the shadow, no ground patch.",
+   "why": "第1版は足元の影が縁のくっきりした青い水たまりで、既存の出会った人のぼかした影とそろわない（2026-12-12 見比べ）。描き直しは新しい会話で"
+  },
+  "npc-takashi-side": {
+   "v": 2,
+   "fix": "SHADOW: under the feet only a soft, blurred, slightly darker round contact shadow that fades out gradually at its edge, exactly like the attached reference villagers; not a flat pale-blue puddle, no hard outline around the shadow, no ground patch.",
+   "why": "第1版は足元の影が縁のくっきりした青い水たまりで、既存の出会った人のぼかした影とそろわない（2026-12-12 見比べ）。描き直しは新しい会話で"
   }
  },
  "refs_note": "参照 {\"file\": …} は、配信の写真の置き場（game_art.py の --refs）からの相対の道。写真そのものは置かない（オーナーの写真・配信の静止画）"

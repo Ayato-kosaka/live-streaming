@@ -173,6 +173,8 @@ export const K_LANDMARK = 0.2;
 export const K_TREE = 0.23;
 /** 小物・屋台・茂み・岩 */
 export const K_PROP = 0.125;
+/** 案内鳥（`npc-guide`）。背 36 前後（施設の主の 44 と、おつかいの小鳥の 29 のあいだ） */
+const K_GUIDE = 0.14;
 
 /** 借りる絵: 表紙の島のスプライト（`sprite`）か、遊ぶ島の目録のいまの絵（`game`）。`flat` は幅で合わせる平らな絵 */
 type Borrow = { sprite: string } | { game: string; flat?: boolean };
@@ -202,9 +204,14 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
   ["errand-birdhouse", K_TOWN, 122, 44, { game: "errand-post" }],
   /* 売店（市場の買い取り台を置く建物。LIDL 風の平屋の箱型の店で、看板はあやとステッカーのロゴ。会社の名前・ロゴは描かない）。届くまでは街の家の絵を借りる */
   ["discount-store", K_TOWN, 120, 140, { sprite: "hall-museum" }],
-  /* 施設の主（実際に出会った2人。`keepers.ts`）。届くまでは住人の仮の姿を借りる（住人の背 46 より少し高い） */
+  /* 施設の主（実際に出会った2人）と物語の先生2人（`keepers.ts`）。届くまでは住人の仮の姿を借りる（住人の背 46 より少し高い） */
   ["npc-fred", K_PROP, 52, 26, { sprite: "villager-male-d" }],
   ["npc-nextlevel", K_PROP, 52, 26, { sprite: "villager-male-f" }],
+  ["npc-takashi", K_PROP, 52, 26, { sprite: "villager-male-b" }],
+  ["npc-chef", K_PROP, 52, 26, { sprite: "villager-male-c" }],
+  /* 案内鳥（乗り場の広場。`keepers.ts`）。絵は送り状の案内鳥（`/tip/bird-receive.webp`。名札の `/tip/bird-s.webp` と同じ立ち姿）。
+     借りる絵は無い（おつかいの小鳥は別の役。目録の行が消えたら描かない。G-79） */
+  ["npc-guide", K_GUIDE, 36, 39, { game: "npc-guide" }],
   /* 空き地（割り当てたときに描く。いまは描かない） */
   ...(["lot-a", "lot-b", "lot-c", ...Array.from({ length: 15 }, (_, i) => `lot-r${String(i + 1).padStart(2, "0")}`)].map(
     (k): [string, number, number, number, Borrow] => [k, K_LANDMARK, 54, 110, { game: "plot-scaffold" }],

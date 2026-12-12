@@ -8,11 +8,13 @@
  *
  * - 並ぶ時刻は、口が返した「始めた時刻・終わる時刻」だけから出す（画面で数え直さない。V-B08-4）
  * - 1本の時間・同時に進む本数・予約の上限・報酬・付せんの特典の分は、口が返した数をそのまま出す（ここに値を書き写さない）
+ * - 編集中の1本があれば、時間短縮のボタン（`Boost`。ジュエル・広告）を出す（V-B08-9）
  *
  * 遊ぶ島の画面ではない。運営とテスターが、決まりどおりに列が進んで受け取れるかを本物の口で見るための台。
  */
 
 import type { Res4, View4 } from "./api4";
+import Boost, { boostOf } from "./Boost";
 import { clock } from "./GatherBench";
 import { Stars } from "./ui";
 import "./studio4.css";
@@ -80,6 +82,7 @@ export default function StudioBench({ v, busy, onSend }: Props) {
   const now = Date.now();
   const lanes = Array.from({ length: e.lanes }, (_, i) => e.busy.find((b) => b.lane === i + 1) ?? null);
   const short = e.min < e.baseMin;
+  const boost = boostOf(v);
 
   return (
     <section className="lv4-card st4" aria-labelledby="st4-h">
@@ -111,6 +114,10 @@ export default function StudioBench({ v, busy, onSend }: Props) {
           );
         })}
       </ul>
+      {boost && boost.edit ? (
+        <Boost b={boost} aim={{ target: "edit" }} cost={boost.edit} label="次の1本をいますぐ仕上げる"
+          busy={busy} onSend={onSend} />
+      ) : null}
 
       <h3 className="st4-h">予約の列</h3>
       <p className="lv4-sub">編集中と合わせて {e.used} / {e.cap} 本</p>

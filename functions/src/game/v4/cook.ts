@@ -539,6 +539,24 @@ export function stovesOpen(world: World4): number {
   return by[Math.min(tier, by.length - 1)];
 }
 
+/**
+ * 島の書類の `open` から、共同クエストで開いたコンロの段（0 から。V-F02-1・T-13）。K-60 の
+ * 「コンロ2」は `stove-2` で、K-70 の2つ目の段（4台）。開いた `stove-<n>`（2 以上）の数を段とする
+ * （いまのかまど `stove-2`〜`stove-5` も同じ id のまま。移行の R43）。段の外は `stovesOpen` が頭打ちにする。
+ * @param {Readonly<Record<string, unknown>> | null | undefined} open 島の `open`
+ * @return {number} 段
+ */
+export function stoveTierOf(
+  open: Readonly<Record<string, unknown>> | null | undefined,
+): number {
+  const got = new Set<number>();
+  for (const id of Object.keys(open ?? {})) {
+    const m = /^stove-(\d{1,3})$/.exec(id);
+    if (m && Number(m[1]) >= 2) got.add(Number(m[1]));
+  }
+  return got.size;
+}
+
 /** コンロの台数のいちばん多い段（K-70） */
 export const STOVES_MAX = Math.max(...K["K-70"].byTier);
 

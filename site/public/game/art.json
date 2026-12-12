@@ -1696,6 +1696,24 @@
    "of": "45504cc3d59e"
   }
  },
+ "npc-chef": {
+  "src": "/game/npc/npc-chef.webp",
+  "w": 175,
+  "h": 366,
+  "anchor": [
+   0.531,
+   0.959
+  ]
+ },
+ "npc-chef-side": {
+  "src": "/game/npc/npc-chef-side.webp",
+  "w": 186,
+  "h": 366,
+  "anchor": [
+   0.487,
+   0.959
+  ]
+ },
  "npc-fred": {
   "src": "/game/npc/npc-fred.webp",
   "w": 182,
@@ -1714,6 +1732,15 @@
    0.944
   ]
  },
+ "npc-guide": {
+  "src": "/tip/bird-receive.webp",
+  "w": 278,
+  "h": 284,
+  "anchor": [
+   0.466,
+   0.898
+  ]
+ },
  "npc-nextlevel": {
   "src": "/game/npc/npc-nextlevel.webp",
   "w": 200,
@@ -1730,6 +1757,24 @@
   "anchor": [
    0.513,
    0.962
+  ]
+ },
+ "npc-takashi": {
+  "src": "/game/npc/npc-takashi.webp",
+  "w": 185,
+  "h": 368,
+  "anchor": [
+   0.449,
+   0.954
+  ]
+ },
+ "npc-takashi-side": {
+  "src": "/game/npc/npc-takashi-side.webp",
+  "w": 185,
+  "h": 370,
+  "anchor": [
+   0.489,
+   0.949
   ]
  },
  "okonomiyaki": {

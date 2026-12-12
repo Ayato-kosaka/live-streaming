@@ -59,7 +59,7 @@ import {
 } from "@/lib/ayatoArt";
 import { ART, FARM_BED_W, bridgeArt, farmArt, gameSize, hasGameArt, loOf, mdOf, plotArt, plotKitArt, rideArt, sceneDish, spriteArt, stoveArt, townArt, unplaced, type Art } from "./art";
 import { bedLooks, farmStage, type BedLook, type FarmStage } from "./farm";
-import { KEEPERS, STORE_AT, STORE_LABEL } from "./keepers";
+import { STORE_AT, STORE_LABEL, keepersOn } from "./keepers";
 import { rideOf } from "./rides";
 import { NAMES } from "./words";
 import { GROUND_RES, paintGround, paintGroundAsync } from "./ground";
@@ -2167,19 +2167,18 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     });
   }
   /*
-   * 施設の主（実際に出会った2人。`keepers.ts`）。歩かない（楕円の幅 0）住人として並べ、近づくと「話す」。
-   * 立つのは施設の入口の東の脇（入口の前の立つ所はふさがない）。絵は目録の鍵、届くまでは住人の仮の姿
+   * 島に立つ NPC（施設の主・物語の先生・案内鳥。`keepers.ts`）。歩かない（楕円の幅 0）住人として並べ、近づくと「話す」。
+   * 立つ所は島の定義ごとに場所の ID で引く（`keepersOn`。目的地の印と同じ `keeperStand`）。その島の表に無い主は並べない
+   * （物語の先生2人と案内鳥は、Ver.4 の島の定義にだけ在る）。絵は目録の鍵、届くまでは住人の仮の姿
    */
   await cut(1929);
   if (!poster) {
     await cut(2004);
-    for (const k of KEEPERS) {
+    for (const { keeper: k, at } of keepersOn(def)) {
       await cut(2006);
-      const h = k.at === "recipe" ? def.recipe : def.store;
       const art = ART[k.id];
-      if (!h || !art?.src) continue;
-      const x = h.stand[0] + k.dx;
-      const y = h.stand[1] + k.dy;
+      if (!art?.src) continue;
+      const [x, y] = at;
       const box = new Container();
       const body = new Container();
       box.addChild(body);

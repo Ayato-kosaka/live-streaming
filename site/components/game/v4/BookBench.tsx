@@ -27,7 +27,7 @@ import "./book4.css";
 type Media = { photo: string; card: boolean; v: string; date: string; mark: "video" | "camera" };
 
 /** 手に持つ絵（`bookview.ts` の `Hold4`） */
-type Hold = { kind: "dish"; recipe: string } | ({ kind: "media" } & Media) | { kind: "rare"; art: string };
+export type Hold = { kind: "dish"; recipe: string } | ({ kind: "media" } & Media) | { kind: "rare"; art: string };
 
 /** 図鑑の項目（`bookview.ts` の `BookItem4`。まだのものは `key` も null） */
 type Item = {
@@ -99,8 +99,23 @@ function picOf(it: Item): string | null {
   return null;
 }
 
-/** 手に持つ絵 */
-function holdSrc(h: Hold | null): string | null {
+/**
+ * 品の名前を、図鑑の欄から引く（載っていなければ鍵の id。島の発展の欄のアラートの札も使う）。
+ * @param b 図鑑の欄
+ * @param key 品の鍵
+ */
+export function wearName(b: Book4 | undefined, key: string): string {
+  let hit: Item | null = null;
+  const walk = (xs: Item[]) => xs.forEach((x) => {
+    if (x.key === key) hit = x;
+    if (x.items) walk(x.items);
+  });
+  b?.parts.forEach((p) => walk(p.items));
+  return nameOf(hit ?? { key, at: 0 });
+}
+
+/** 手に持つ絵（島の発展の欄のアラートの札も使う） */
+export function holdSrc(h: Hold | null): string | null {
   if (!h) return null;
   if (h.kind === "dish") return dishPic4(h.recipe);
   if (h.kind === "media") return h.photo;
