@@ -3,7 +3,7 @@
   "何か": "バトゥミを「ガイドブック型の街の面」（/travel/georgia/batumi）にするための材料。人口は Wikipedia の2026年の値で24万6千人あまり（10万人以上）。焼くのは python/guidebook_bake.py",
   "見張り": "python3 python/guide_book_check.py georgia/batumi（出どころの無い事実・座標の無い店・枠の外の座標）。マイマップの CSV も同じ道具が書く（--mymaps）",
   "出どころ": "事実を持つ欄には src（https と見た日）。座標は OpenStreetMap（Nominatim）。店の座標は Wolt の店の頁の緯度経度。値段と「いまも」は2024年以降の出どころ（Wikivoyage の日付の無い値段は unknown へ）。確かめきれないものは unknown へ",
-  "行った": "バトゥミは2025年9月から2026年2月ごろまで長く滞在した街だが、この材料は「行った」の箱を持たない（行った担当の仕事）。行った箱を足すときは city.pre_trip を外す",
+  "行った": "バトゥミは2025年9月から2026年2月ごろまで長く滞在した街。行った箱は台本の末尾（went）が足す。行った担当の仕事（#1536）",
   "店": "店に結ぶ品は、2026年12月11日に見た Wolt の各店の品書きに載っている品だけ。値段は書かない（店内の値段と違うことがある。unknown）。Wikivoyage の店の欄（2018〜2022年の書き込み）は使っていない",
   "円": "円は 100円＝1.6047ラリ・1ユーロ＝2.8128ラリ（2026年12月10日のジョージア国立銀行のレート。1ラリ＝約62.3円）で直し、10円で丸めた",
   "地図": "多角形（range.polygon）は、その地区に入っている目印の座標を囲んで外へ広げた、おおよその範囲。区の境ではない。植物園・ゴニオ・マフンツェティ・ムティララ・ペトラ要塞・コブレティは見どころマップの外（矢印）",
@@ -16,7 +16,6 @@
   "key": "georgia/batumi",
   "name": "バトゥミ",
   "town": "batumi",
-  "pre_trip": true,
   "local": {
    "text": "ბათუმი",
    "lang": "ka",
@@ -643,7 +642,42 @@
      "seen": "2026-12-11"
     }
    ],
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "hJHBl9gsvfw@4080#fact",
+      "ref": "10-17 1:08:00",
+      "video": "hJHBl9gsvfw",
+      "t": 4080,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=hJHBl9gsvfw&t=4080s"
+     },
+     {
+      "id": "DsQR_ARegqc@1800#place",
+      "ref": "11-01 0:30:00",
+      "video": "DsQR_ARegqc",
+      "t": 1800,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=DsQR_ARegqc&t=1800s"
+     },
+     {
+      "id": "xxQ4XafROrQ@930#quote",
+      "ref": "10-28 0:15:30",
+      "video": "xxQ4XafROrQ",
+      "t": 930,
+      "kind": "quote",
+      "url": "https://www.youtube.com/watch?v=xxQ4XafROrQ&t=930s"
+     },
+     {
+      "id": "jEUDlyRvDWA@1200#fact",
+      "ref": "11-09 0:20:00",
+      "video": "jEUDlyRvDWA",
+      "t": 1200,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=jEUDlyRvDWA&t=1200s"
+     }
+    ]
+   },
    "links": {
     "see": [
      "boulevard",
@@ -653,6 +687,12 @@
    },
    "photo": {
     "drawn": "do"
+   },
+   "scene": {
+    "id": "hJHBl9gsvfw@4080#fact",
+    "video": "hJHBl9gsvfw",
+    "t": 4080,
+    "url": "https://www.youtube.com/watch?v=hJHBl9gsvfw&t=4080s"
    }
   },
   {
@@ -805,7 +845,42 @@
      "seen": "2026-12-11"
     }
    ],
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "2ekSjK7YSew@1110#place",
+      "ref": "09-28 0:18:30",
+      "video": "2ekSjK7YSew",
+      "t": 1110,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=2ekSjK7YSew&t=1110s"
+     },
+     {
+      "id": "B-HpGmWTtgA@2790#fact",
+      "ref": "11-11 0:46:30",
+      "video": "B-HpGmWTtgA",
+      "t": 2790,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=B-HpGmWTtgA&t=2790s"
+     },
+     {
+      "id": "B-HpGmWTtgA@3060#fact",
+      "ref": "11-11 0:51:00",
+      "video": "B-HpGmWTtgA",
+      "t": 3060,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=B-HpGmWTtgA&t=3060s"
+     },
+     {
+      "id": "B-HpGmWTtgA@2610#fact",
+      "ref": "11-11 0:43:30",
+      "video": "B-HpGmWTtgA",
+      "t": 2610,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=B-HpGmWTtgA&t=2610s"
+     }
+    ]
+   },
    "links": {
     "see": [
      "fountain",
@@ -814,6 +889,12 @@
    },
    "photo": {
     "drawn": "do"
+   },
+   "scene": {
+    "id": "B-HpGmWTtgA@2790#fact",
+    "video": "B-HpGmWTtgA",
+    "t": 2790,
+    "url": "https://www.youtube.com/watch?v=B-HpGmWTtgA&t=2790s"
    }
   },
   {
@@ -1383,7 +1464,34 @@
      }
     ]
    },
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "SEG85OZzU0I@1750#place",
+      "ref": "09-23 0:29:10",
+      "video": "SEG85OZzU0I",
+      "t": 1750,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=SEG85OZzU0I&t=1750s"
+     },
+     {
+      "id": "B-HpGmWTtgA@2520#place",
+      "ref": "11-11 0:42:00",
+      "video": "B-HpGmWTtgA",
+      "t": 2520,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=B-HpGmWTtgA&t=2520s"
+     },
+     {
+      "id": "B-HpGmWTtgA@2550#quote",
+      "ref": "11-11 0:42:30",
+      "video": "B-HpGmWTtgA",
+      "t": 2550,
+      "kind": "quote",
+      "url": "https://www.youtube.com/watch?v=B-HpGmWTtgA&t=2550s"
+     }
+    ]
+   },
    "lat": 41.650992,
    "lon": 41.636074,
    "coord_src": [
@@ -1419,6 +1527,12 @@
      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Europe_Square%2C_Batumi.jpg/500px-Europe_Square%2C_Batumi.jpg",
      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Europe_Square%2C_Batumi.jpg/960px-Europe_Square%2C_Batumi.jpg"
     }
+   },
+   "scene": {
+    "id": "B-HpGmWTtgA@2520#place",
+    "video": "B-HpGmWTtgA",
+    "t": 2520,
+    "url": "https://www.youtube.com/watch?v=B-HpGmWTtgA&t=2520s"
    }
   },
   {
@@ -1511,7 +1625,42 @@
      }
     ]
    },
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "hJHBl9gsvfw@4080#fact",
+      "ref": "10-17 1:08:00",
+      "video": "hJHBl9gsvfw",
+      "t": 4080,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=hJHBl9gsvfw&t=4080s"
+     },
+     {
+      "id": "DsQR_ARegqc@1800#place",
+      "ref": "11-01 0:30:00",
+      "video": "DsQR_ARegqc",
+      "t": 1800,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=DsQR_ARegqc&t=1800s"
+     },
+     {
+      "id": "xxQ4XafROrQ@930#quote",
+      "ref": "10-28 0:15:30",
+      "video": "xxQ4XafROrQ",
+      "t": 930,
+      "kind": "quote",
+      "url": "https://www.youtube.com/watch?v=xxQ4XafROrQ&t=930s"
+     },
+     {
+      "id": "jEUDlyRvDWA@1200#fact",
+      "ref": "11-09 0:20:00",
+      "video": "jEUDlyRvDWA",
+      "t": 1200,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=jEUDlyRvDWA&t=1200s"
+     }
+    ]
+   },
    "lat": 41.653612,
    "lon": 41.634536,
    "coord_src": [
@@ -1559,6 +1708,12 @@
      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Batumi_Boulevard_Alley.jpg/500px-Batumi_Boulevard_Alley.jpg",
      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Batumi_Boulevard_Alley.jpg/960px-Batumi_Boulevard_Alley.jpg"
     }
+   },
+   "scene": {
+    "id": "hJHBl9gsvfw@4080#fact",
+    "video": "hJHBl9gsvfw",
+    "t": 4080,
+    "url": "https://www.youtube.com/watch?v=hJHBl9gsvfw&t=4080s"
    }
   },
   {
@@ -1715,7 +1870,42 @@
      }
     ]
    },
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "2ekSjK7YSew@1110#place",
+      "ref": "09-28 0:18:30",
+      "video": "2ekSjK7YSew",
+      "t": 1110,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=2ekSjK7YSew&t=1110s"
+     },
+     {
+      "id": "B-HpGmWTtgA@2790#fact",
+      "ref": "11-11 0:46:30",
+      "video": "B-HpGmWTtgA",
+      "t": 2790,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=B-HpGmWTtgA&t=2790s"
+     },
+     {
+      "id": "B-HpGmWTtgA@3060#fact",
+      "ref": "11-11 0:51:00",
+      "video": "B-HpGmWTtgA",
+      "t": 3060,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=B-HpGmWTtgA&t=3060s"
+     },
+     {
+      "id": "B-HpGmWTtgA@2610#fact",
+      "ref": "11-11 0:43:30",
+      "video": "B-HpGmWTtgA",
+      "t": 2610,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=B-HpGmWTtgA&t=2610s"
+     }
+    ]
+   },
    "lat": 41.641342,
    "lon": 41.613206,
    "coord_src": [
@@ -1751,6 +1941,12 @@
      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Dancing_Fountain%2C_Batumi.jpg/500px-Dancing_Fountain%2C_Batumi.jpg",
      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Dancing_Fountain%2C_Batumi.jpg/960px-Dancing_Fountain%2C_Batumi.jpg"
     }
+   },
+   "scene": {
+    "id": "B-HpGmWTtgA@2790#fact",
+    "video": "B-HpGmWTtgA",
+    "t": 2790,
+    "url": "https://www.youtube.com/watch?v=B-HpGmWTtgA&t=2790s"
    }
   },
   {
@@ -3054,7 +3250,18 @@
       "maps": "https://www.google.com/maps/search/?api=1&query=Restaurant+Supra+Batumi"
      }
     ],
-    "went": false,
+    "went": {
+     "facts": [
+      {
+       "id": "lbrLNb6ERmY@3750#food",
+       "ref": "10-09 1:02:30",
+       "video": "lbrLNb6ERmY",
+       "t": 3750,
+       "kind": "food",
+       "url": "https://www.youtube.com/watch?v=lbrLNb6ERmY&t=3750s"
+      }
+     ]
+    },
     "pork_note": {
      "text": "具は羊・牛・豚のどれか。豚を使わないものもある。店の品書きには牛・きのこ・じゃがいも・チーズの品がある。",
      "src": [
@@ -3069,6 +3276,12 @@
        "seen": "2026-12-11"
       }
      ]
+    },
+    "scene": {
+     "id": "lbrLNb6ERmY@3750#food",
+     "video": "lbrLNb6ERmY",
+     "t": 3750,
+     "url": "https://www.youtube.com/watch?v=lbrLNb6ERmY&t=3750s"
     }
    },
    {

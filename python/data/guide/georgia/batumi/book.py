@@ -9,7 +9,7 @@
 
 バトゥミは人口が10万人を超える街（Wikipedia の2026年の値で24万6千人あまり）。数の下限は表のとおり。
 日帰りの遠出（ゴニオ・植物園・マフンツェティ・ムティララ・ペトラ要塞・コブレティ）は `cities.json` の batumi の `trips` と枠で持つ。
-この台本は「行った」の箱を書かない（行った担当の仕事。#1536）。行った箱を足すときは `city.pre_trip` を外す。
+行った箱は台本の末尾の `went`（行った担当。#1536）が足す。
 店に結ぶ品は、2026年12月11日に見た Wolt の各店の品書きに載っている品だけ。店の座標は Wolt の店の頁が持つ緯度経度。
 """
 
@@ -536,12 +536,68 @@ unknown = [
     {"what": "5月6日公園の動物園のコーナーが、いまも開いているか", "why": "Wikivoyage の欄は日付が無い。OpenStreetMap には「バトゥミ動物園」の点がある"},
 ]
 
+# ------------------------------------------------------------------ 行った（配信の facts。行った担当が足す）
+# バトゥミに居たのは 2025-09-19〜2026-02-17 ごろ。facts は `streams/<年>/<月>/<stem>.facts.json`（`python/guide_facts.py`）。
+# **ガイドの品にだけ肉付けする**（facts から品を作らない）。骨組みの字（出どころつき）には混ぜず、行った箱に入る字だけを持つ。
+# 結んだ品: 黒海ぞいの大通り（海岸の夕日の話）・ヨーロッパ広場・音楽噴水・ヒンカリ。結ばなかったもの: 観覧車（品が無い）・
+# ケーブルカー・植物園・ゴニオ要塞ほか（行った話の facts がまだ無い）
+
+import json as _json
+
+
+def _days() -> dict:
+    """動画の id → 配信の日（MM-DD）。facts.json の date_local（見張りの ref と同じ物差し）"""
+    out = {}
+    for p in sorted((ROOT / "streams").glob("*/*/*.facts.json")):
+        d = _json.loads(p.read_text(encoding="utf-8"))
+        out[d["video_id"]] = d["date_local"][5:]
+    return out
+
+
+_DAY = _days()
+
+
+def fx(fid: str) -> dict:
+    """facts の行の結び（`<動画>@<秒>#<種類>`）を、材料の形（ref・url つき）にする"""
+    v, rest = fid.split("@")
+    t, kind = rest.split("#")
+    t = int(t)
+    if v not in _DAY:
+        raise BookError(f"facts の行「{fid}」の配信が streams に無い")
+    return {"id": fid, "ref": f"{_DAY[v]} {t // 3600}:{t % 3600 // 60:02d}:{t % 60:02d}", "video": v, "t": t, "kind": kind,
+            "url": f"https://www.youtube.com/watch?v={v}&t={t}s"}
+
+
+def went(xs: list, key: str, ids: list, scene: str) -> None:
+    """品（鍵）に行った行と場面を付ける。場面は結んだ行のどれか"""
+    x = next((x for x in xs if x["key"] == key), None)
+    if x is None or scene not in ids:
+        raise BookError(f"行った: 品「{key}」が無いか、場面「{scene}」が結んだ行に無い")
+    x["went"] = {"facts": [fx(i) for i in ids]}
+    sc = fx(scene)
+    x["scene"] = {"id": sc["id"], "video": sc["video"], "t": sc["t"], "url": sc["url"]}
+
+
+SEA = ["hJHBl9gsvfw@4080#fact", "DsQR_ARegqc@1800#place", "xxQ4XafROrQ@930#quote", "jEUDlyRvDWA@1200#fact"]
+SQ = ["SEG85OZzU0I@1750#place", "B-HpGmWTtgA@2520#place", "B-HpGmWTtgA@2550#quote"]
+FT = ["2ekSjK7YSew@1110#place", "B-HpGmWTtgA@2790#fact", "B-HpGmWTtgA@3060#fact", "B-HpGmWTtgA@2610#fact"]
+SEA_STORY = {"text": "海沿いの石浜で、晴れそうな日は毎日、夕日を見ていました。海に沈む夕日を見られる場所は、珍しいと思います。",
+             "facts": ["hJHBl9gsvfw@4080#fact", "DsQR_ARegqc@1800#place"]}
+FT_STORY = {"text": "夜は、噴水が音楽に合わせて踊ります。最初はジャズのような心地いい音楽で、そのあと噴水が激しくなって、水しぶきが飛んできました。",
+            "facts": ["B-HpGmWTtgA@2790#fact", "B-HpGmWTtgA@3060#fact"]}
+went(todos, "boulevard", SEA, SEA[0])
+went(see, "boulevard", SEA, SEA[0])
+went(see, "europe", SQ, SQ[1])
+went(todos, "fountain", FT, FT[1])
+went(see, "fountain", FT, FT[1])
+went(eat_items, "khinkali", ["lbrLNb6ERmY@3750#food"], "lbrLNb6ERmY@3750#food")
+
 book = {
     "_meta": {
         "何か": "バトゥミを「ガイドブック型の街の面」（/travel/georgia/batumi）にするための材料。人口は Wikipedia の2026年の値で24万6千人あまり（10万人以上）。焼くのは python/guidebook_bake.py",
         "見張り": "python3 python/guide_book_check.py georgia/batumi（出どころの無い事実・座標の無い店・枠の外の座標）。マイマップの CSV も同じ道具が書く（--mymaps）",
         "出どころ": "事実を持つ欄には src（https と見た日）。座標は OpenStreetMap（Nominatim）。店の座標は Wolt の店の頁の緯度経度。値段と「いまも」は2024年以降の出どころ（Wikivoyage の日付の無い値段は unknown へ）。確かめきれないものは unknown へ",
-        "行った": "バトゥミは2025年9月から2026年2月ごろまで長く滞在した街だが、この材料は「行った」の箱を持たない（行った担当の仕事）。行った箱を足すときは city.pre_trip を外す",
+        "行った": "バトゥミは2025年9月から2026年2月ごろまで長く滞在した街。行った箱は台本の末尾（went）が足す。行った担当の仕事（#1536）",
         "店": "店に結ぶ品は、2026年12月11日に見た Wolt の各店の品書きに載っている品だけ。値段は書かない（店内の値段と違うことがある。unknown）。Wikivoyage の店の欄（2018〜2022年の書き込み）は使っていない",
         "円": "円は 100円＝1.6047ラリ・1ユーロ＝2.8128ラリ（2026年12月10日のジョージア国立銀行のレート。1ラリ＝約62.3円）で直し、10円で丸めた",
         "地図": "多角形（range.polygon）は、その地区に入っている目印の座標を囲んで外へ広げた、おおよその範囲。区の境ではない。植物園・ゴニオ・マフンツェティ・ムティララ・ペトラ要塞・コブレティは見どころマップの外（矢印）",
@@ -550,7 +606,7 @@ book = {
         "キャッチの手本": "型3の愛称「黒海のラスベガス」は、Wikipedia の英語版が書くあだ名で、Trip.com の関連記事の題にもある。手本の文言は「『東欧のパリ』と称えられた街」（ブカレスト）",
         "同行": "同時に動くトビリシの担当と、共有の行（cities.json・travel.ts・stays.ts・seo_targets.json・SOLO・guidebook/index.ts）がぶつかったら、master を取り込んで両方の行を残す",
     },
-    "city": {"key": "georgia/batumi", "name": "バトゥミ", "town": "batumi", "pre_trip": True,
+    "city": {"key": "georgia/batumi", "name": "バトゥミ", "town": "batumi",
              "local": {"text": "ბათუმი", "lang": "ka", "roman": "Batumi", "src": s("o_town")}},
     "rate": {"text": "1ラリは約62円。ジョージアのラリ（GEL）は変動相場で、円は100円＝1.6047ラリ・1ユーロ＝2.8128ラリ（2026年12月10日のジョージア国立銀行のレート）で直した。",
              "src": s("nbg"), "unit": "ラリ", "eur_local": 2.8128, "eur_jpy": 175.28, "date": "2026-12-10"},
@@ -570,7 +626,7 @@ book = {
 compose = {
     "_meta": {
         "何か": "バトゥミのガイドブックの面（/travel/georgia/batumi）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
-        "行った": "行った箱（カード・話・一言）はまだ無い（行った担当が足す）",
+        "行った": "行った箱は、黒海ぞいの大通り・ヨーロッパ広場・音楽噴水・ヒンカリ。厚い話は記事（sunset・night）へ繋ぐ",
         "どんな街": "問いは日本語の頁がバトゥミを語る3つ（材料の about.why_src）。前の街の問いを写していない",
         "題": "「バトゥミ観光ガイド」が頭（docs/island-misses.md #332・#333）",
     },
@@ -587,7 +643,16 @@ compose = {
     "cover": {"catch": 0},
     "cards": {},
     "say": {},
-    "items": {},
+    "items": {
+        "todo/boulevard": {"story": SEA_STORY, "article": "sunset"},
+        "see/boulevard": {"story": SEA_STORY, "article": "sunset"},
+        "see/europe": {"story": {"text": "建物はチェコ・ドイツ・フランスを混ぜたようで、夜に見に行くと、ジョージアで一番好きな場所だと思いました。",
+                                 "facts": ["SEG85OZzU0I@1750#place", "B-HpGmWTtgA@2520#place"]}, "article": "night"},
+        "todo/fountain": {"story": FT_STORY, "article": "night"},
+        "see/fountain": {"story": FT_STORY, "article": "night"},
+        "eat/khinkali": {"story": {"text": "豚が好きではないので、チキンのヒンカリを食べました。好みの味ではありませんでしたが、小籠包に近い料理でした。",
+                                   "facts": ["lbrLNb6ERmY@3750#food"]}},
+    },
     "about": {"vegas": {"q": "なぜ「黒海のラスベガス」？", "icon": "night"}, "alinino": {"q": "なぜ像が動く？", "icon": "statue"},
               "medea": {"q": "なぜメデアの像？", "icon": "crown"}},
     "areas": {"medea": {"color": "#ffd98a", "plan": [2, 1, 2]}, "boulevard": {"color": "#bfe3d0", "plan": [1, 2, 2]},

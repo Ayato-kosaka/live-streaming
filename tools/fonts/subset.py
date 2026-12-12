@@ -360,6 +360,8 @@ SOLO = [
     "travel/georgia/borjomi/quiet-town",
     "travel/georgia/zugdidi/walk",
     "travel/georgia/zugdidi/eat-drink",
+    "travel/georgia/batumi/sunset",
+    "travel/georgia/batumi/night",
     "travel/georgia/mestia/first-days",
     "travel/armenia/yerevan/sevan",
     "travel/armenia/yerevan/bus",
