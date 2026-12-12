@@ -536,7 +536,11 @@ add("ST-1 スタミナの上限は K-11 で、始めた人は満タン。島民�
 add("ST-2 スタミナが減るのは、揺する・掘る・入店・撮影の機会の3つだけで、量は K-12。書いていない操作が減らしたら受け口が断る（V-D03-2）", (env) => {
   const K = env.K;
   const declared = Object.values(env.real.ops).filter((o) => o.stamina).map((o) => `${o.type}:${o.stamina}`);
-  /* 段5から料理を食べる操作（eat）が並ぶ。減らす側は K-12 の行動だけ */
+  /* スタミナに触ってよい本物の操作（段ごとに1行足す。段5で料理を食べる dish.eat（回復する側）、
+     段6で美食家の入店を足した） */
+  const spends = ["gather:shake", "dish.eat:eat", "gourmet.enter:dine"];
+  need(same([...declared].sort(), [...spends].sort()), `スタミナに触る本物の操作が表と違う: ${declared.join(",")}`);
+  /* 減らす側は K-12 の行動だけ（eat は回復する側） */
   const uses = declared.filter((d) => !d.endsWith(":eat"));
   need(uses.includes("gather:shake") &&
     uses.every((d) => Object.keys(K["K-12"]).includes(d.split(":")[1])),

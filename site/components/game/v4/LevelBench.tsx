@@ -21,6 +21,7 @@ import { realApi4, type Body4, type Gathered4, type Hobby4, type Progress4, type
 import GatherBench, { clock, foodName } from "./GatherBench";
 import TravelBench, { travelLine } from "./TravelBench";
 import CookBench, { COOK_EVENTS } from "./CookBench";
+import GourmetBench from "./GourmetBench";
 import "./level4.css";
 
 const HOBBY: Record<Hobby4, string> = {
@@ -98,7 +99,7 @@ function progressLine(p: Progress4 | undefined): string | null {
 }
 
 /** 本物の操作ができた行動（試しの操作には出さない） */
-const REAL = new Set(["pick", "shake", "dispatch", "receiveTrip", "trip2city", "dispatch2", ...COOK_EVENTS]);
+const REAL = new Set(["pick", "shake", "dispatch", "receiveTrip", "trip2city", "dispatch2", ...COOK_EVENTS, "dine"]);
 
 /** 試しの操作の並び（遊びの流れの順。名前の無いものは後ろ。本物の操作ができた行動は外す） */
 function eventOrder(events: string[]): string[] {
@@ -256,6 +257,7 @@ export default function LevelBench() {
         onTake={(point) => void send({ type: "gather", point })} />
       <TravelBench t={view.travel} busy={busy} onSend={send} />
       <CookBench view={view} api={api} onView={setView} />
+      <GourmetBench v={view} busy={busy} setBusy={setBusy} api={api} setView={setView} />
 
       <div className="lv4-cols">
         <section className="lv4-card" aria-labelledby="lv4-daily">
