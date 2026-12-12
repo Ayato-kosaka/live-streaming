@@ -1,6 +1,7 @@
 /**
  * **島のくらし Ver.4 の物語（島民レベルの物語 第1話〜第7話・レシピの物語 ほったらかしパン）が、
- * 仕様（`docs/island-game-v4-story.md` VS-5・VS-6・VS-12〜VS-20。決定の記録 0083）どおりか。**
+ * 仕様（`docs/island-game-v4-story.md` VS-5・VS-6・VS-12〜VS-20・`island-game-v4.md` V-G01-3。
+ * 決定の記録 0083）どおりか。**
  *
  *     node functions/selftest/game_v4_story_selftest.mjs
  *     BREAK=st-order node functions/selftest/game_v4_story_selftest.mjs   # 対照を1本だけ
@@ -59,6 +60,11 @@ function closure(name, seen = new Set()) {
 const STOCK = "game/v4/quiz.gen";
 const only = (patches, names) =>
   Object.fromEntries(Object.entries(patches).filter(([k]) => names.has(k) && k !== STOCK));
+const merge = (a, b) => {
+  const out = {...a};
+  for (const [k, v] of Object.entries(b)) out[k] = [...(out[k] ?? []), ...v];
+  return out;
+};
 
 const cache = new Map();
 /**
@@ -85,6 +91,8 @@ function envOf(patches) {
     mg: one("game/v4/migrate"),
     parts: one("game/v4/parts"),
     h4: one("game/v4/http4", {crypto: fixedCrypto(7)}),
+    /** 細工を足した一式（骨組みに手順を足した表で読む、など） */
+    with: (extra) => envOf(merge(patches, extra)),
   };
   env.reg = env.en.registry(env.parts.PARTS);
   cache.set(key, env);
@@ -403,7 +411,11 @@ add("ST-3 物語の操作は行動を出さず、島民経験値・コイン・�
     need(slug ? added.every((x) => x === slug) : !added.length, `${id}: 報酬の手順でないのにレシピが開いた・違うレシピが開いた`);
     need(!slug || r.s.recipes.includes(slug), `${id}: 報酬の手順でレシピが開かない`);
     const keys = Object.keys(r.s.story.done).filter((k) => !(k in pre.story.done));
-    need(keys.length === 1, `${id}: 記録が1つでない（${keys}）`);
+    const steps = keys.filter((k) => k.includes(":"));
+    const sealed = keys.filter((k) => !k.includes(":"));
+    need(steps.length === 1, `${id}: 手順の記録が1つでない（${steps}）`);
+    need(same(sealed, r.got.story.sealed) && sealed.every((ch) => r.s.story.done[ch] === r.s.updatedAt),
+      `${id}: 章の記録が返したものと違う（${sealed} / ${r.got.story.sealed}）`);
   };
   for (const pick of ["gourmet", "photo"]) {
     const {s} = play(env, {pick, check});
@@ -414,6 +426,8 @@ add("ST-3 物語の操作は行動を出さず、島民経験値・コイン・�
     const five = pick === "gourmet" ? "c5g" : "c5p";
     need(v.chapter === null && v.step === null && !v.open.length, `${pick}: 第7話のあとも章が残る`);
     need(same(v.done, ["c1", "c2", "c3", "c4", five, "c6", "c7", "bread"]), `${pick}: 終えた章が違う: ${v.done}`);
+    const unsealed = v.done.filter((ch) => typeof s.story.done[ch] !== "number");
+    need(!unsealed.length, `${pick}: 章を終えた記録が無い: ${unsealed}`);
   }
   need(n > 60, `物語の操作を ${n} 回しか通していない`);
   return true;
@@ -711,6 +725,37 @@ add("ST-15 名所が0の島で名所写真家を選んだ人は、第5話の撮�
   return true;
 });
 
+add("ST-16 章を終えた記録（story.done[章]）は、章の最後の手順と同じ書き込みで書き、最後が K-77・choose の章は次の物語の操作でまとめて書く。骨組みの章に手順を足した表で読んでも、記録のある章は終えたまま（V-G01-3）", (env) => {
+  const at = play(env, {stop: "c5g", bread: false}).s;
+  for (const ch of ["c1", "c2", "c3"]) need(at.story.done[ch] === T0, `${ch} を終えた記録が無い`);
+  need(at.story.done.c4 === undefined && at.hobbies.gourmet?.by === "choice",
+    "見本が狙いの形でない（第4話を選ぶ段で終えて、まだ物語の操作が来ていない、になっていない）");
+  const t1 = T0 + H;
+  const r = act(env, at, step("talk:nextlevel.c5g"), ctx({now: t1}));
+  need(r.ok && same(r.got.story.sealed, ["c4"]) && r.s.story.done.c4 === t1,
+    `選ぶ段で終えた第4話の記録を、次の物語の操作で書かない: ${JSON.stringify(r.got?.story)}`);
+  /* 骨組みに手順を足した表（第1話の途中と、第4話の終わりに1つずつ） */
+  const more = env.with({"game/v4/story": [
+    ["\"k77:pick\", \"k77:shake\",", "\"k77:pick\", \"k77:shake\", \"talk:bird.c1more\","],
+    ["\"talk:nextlevel.c4end\", \"choose\"", "\"talk:nextlevel.c4end\", \"choose\", \"talk:nextlevel.c4more\""]]});
+  const s = r.s;
+  const c = ctx({now: t1});
+  const v = view(more, s, c);
+  need(v.chapter === "c5g" && v.ready && v.step.step === "go:diner" && same(v.done, ["c1", "c2", "c3", "c4"]),
+    `手順を足した表で読むと、終えた章が戻る: ${JSON.stringify(v)}`);
+  for (const id of ["talk:bird.c1more", "talk:nextlevel.c4more"]) {
+    const x = act(more, s, step(id), c);
+    need(!x.ok && x.why === "not-now", `終えた章に足した手順 ${id} を、いまの手順にした`);
+  }
+  need(act(more, s, step("go:diner"), c).ok, "手順を足した表で、続きの章を進められない");
+  /* 見本の確かめ: 記録が無ければ、足した手順で第1話に戻る（足した表が効いている） */
+  const bare = structuredClone(s);
+  for (const ch of ["c1", "c2", "c3", "c4"]) delete bare.story.done[ch];
+  const vb = view(more, bare, c);
+  need(vb.chapter === "c1" && vb.step?.step === "talk:bird.c1more", `足した表が効いていない: ${JSON.stringify(vb)}`);
+  return true;
+});
+
 /* ================================================================ 対照 */
 
 const B = (rel, from, to) => ({[rel]: [[from, to]]});
@@ -751,11 +796,11 @@ const breaks = {
   "st-resume": {why: "画面に、章の続きでなく章の頭の手順を返す",
     patches: B("game/v4/story", "const out = { chapter: ch.id, step: st, until: waitUntil(s, ch) };",
       "const out = { chapter: ch.id, step: ch.steps[0], until: waitUntil(s, ch) };"),
-    red: ["ST-4", "ST-5", "ST-6", "ST-7", "ST-8", "ST-14", "ST-15"]},
+    red: ["ST-4", "ST-5", "ST-6", "ST-7", "ST-8", "ST-14", "ST-15", "ST-16"]},
   "st-seen": {why: "K-77 の手順を、経験値の入る順（intro.done）で済ませる",
     patches: B("game/v4/story", "return row ? (0, level_1.stepProgress)(s, row) : null;",
       "return row ? { n: s.intro.done[ev] === undefined ? 0 : 1, need: 1 } : null;"),
-    red: ["ST-3", "ST-4", "ST-5", "ST-6", "ST-7", "ST-8", "ST-12", "ST-13", "ST-14", "ST-15"]},
+    red: ["ST-3", "ST-4", "ST-5", "ST-6", "ST-7", "ST-8", "ST-12", "ST-13", "ST-14", "ST-15", "ST-16"]},
   "st-wait": {why: "待ちの締め切りを見ない",
     patches: B("game/v4/story", "if (at === null || now < at)", "if (at === null)"),
     red: ["ST-7"]},
@@ -775,9 +820,16 @@ const breaks = {
     patches: B("game/v4/story", "return `${ch.id}:${step}`;", "return step;"),
     /* パンの台所へ歩く手順が第3話の記録で済み、パンを通す見本が途中で断られる */
     red: ["ST-3", "ST-5", "ST-7", "ST-8", "ST-10", "ST-11", "ST-12", "ST-14"]},
+  "st-seal": {why: "章を終えた記録を書かない（手順から見て終えたかだけで読む形に戻す）",
+    patches: B("game/v4/story", "const sealed = sealChapters(s, now);", "const sealed = [];"),
+    red: ["ST-3", "ST-16"]},
+  "st-sealread": {why: "章を終えた記録を読まず、いまの手順が無いかだけで終えたかを決める",
+    patches: B("game/v4/story", "return sealedAt(s, ch) !== null || stepNow(s, ch) === null;",
+      "return stepNow(s, ch) === null;"),
+    red: ["ST-16"]},
   "st-empty": {why: "story の欄が無い書類を読めない",
-    patches: B("game/v4/story", "const t = (_b = (_a = s.story) === null || _a === void 0 ? void 0 : _a.done) === null || _b === void 0 ? void 0 : _b[doneKey(ch, step)];",
-      "const t = s.story.done[doneKey(ch, step)];"),
+    patches: B("game/v4/story", "const t = (_b = (_a = s.story) === null || _a === void 0 ? void 0 : _a.done) === null || _b === void 0 ? void 0 : _b[key];",
+      "const t = s.story.done[key];"),
     red: ["ST-10"]},
   "sw-place": {why: "試しの書類でなく、いまの書類に書く",
     patches: B("game/v4/serve", "route === \"trial\" ? shape_1.NAMES.trial : shape_1.NAMES.players",

@@ -24,6 +24,10 @@
  *   宿の台所 `go:kitchen` は第3話とパンの両方で、手順の id だけを鍵にすると、パンで台所へ
  *   歩く手順が第3話の記録で済んでしまう）。`story` が空の人（いまの遊ぶ人も）は第1話から
  *   始まる（VS-17）
+ * - **章を終えた記録**は `story.done["<章>"]`（値は時刻。手順の鍵とぶつからない）。記録のある章は、
+ *   あとで骨組みに手順を足しても終えたまま（V-G01-3）。最後の手順が K-77 や `choose` の章は
+ *   `story.step` が来ないので、どの `story.step` でも、手順から見て終えていて記録の無い章を、
+ *   同じ書き込みでまとめて書く（`sealChapters`）
  *
  * 画面とサーバーを知らない純粋な関数だけを置く。書類（`Life4`）は呼ぶ側が写したものを渡し、
  * ここは書き換えるだけ。待ち時間は VS-20 の値としてここに置く（K に入れない）。
@@ -216,6 +220,17 @@ export function doneKey(ch: Chapter4, step: string): string {
 }
 
 /**
+ * `story.done` の鍵の時刻（無ければ null）。
+ * @param {Life4} s 書類
+ * @param {string} key 鍵（`<章>:<手順>` か `<章>`）
+ * @return {number | null} 時刻
+ */
+function timeOf(s: Life4, key: string): number | null {
+  const t = s.story?.done?.[key];
+  return typeof t === "number" && Number.isFinite(t) ? t : null;
+}
+
+/**
  * 手順を記録した時刻（記録していなければ null）。
  * @param {Life4} s 書類
  * @param {Chapter4} ch 章
@@ -223,8 +238,17 @@ export function doneKey(ch: Chapter4, step: string): string {
  * @return {number | null} 時刻
  */
 function doneAt(s: Life4, ch: Chapter4, step: string): number | null {
-  const t = s.story?.done?.[doneKey(ch, step)];
-  return typeof t === "number" && Number.isFinite(t) ? t : null;
+  return timeOf(s, doneKey(ch, step));
+}
+
+/**
+ * 章を終えた記録の時刻（`story.done["<章>"]`。無ければ null）。
+ * @param {Life4} s 書類
+ * @param {Chapter4} ch 章
+ * @return {number | null} 時刻
+ */
+export function sealedAt(s: Life4, ch: Chapter4): number | null {
+  return timeOf(s, ch.id);
 }
 
 /**
@@ -270,13 +294,14 @@ export function stepNow(s: Life4, ch: Chapter4): string | null {
 }
 
 /**
- * 章を終えたか。
+ * 章を終えたか（章の記録がある、または、いまの手順が無い。記録のある章は、あとで手順を
+ * 足しても終えたまま。V-G01-3）。
  * @param {Life4} s 書類
  * @param {Chapter4} ch 章
  * @return {boolean} 終えていれば true
  */
 export function chapterDone(s: Life4, ch: Chapter4): boolean {
-  return stepNow(s, ch) === null;
+  return sealedAt(s, ch) !== null || stepNow(s, ch) === null;
 }
 
 /**
@@ -395,6 +420,22 @@ function mark(s: Life4, ch: Chapter4, step: string, now: number): void {
     done: {...(s.story?.done ?? {}), [doneKey(ch, step)]: now}};
 }
 
+/**
+ * 手順から見て終えていて、章の記録が無い章に、記録を書く（V-G01-3）。
+ * @param {Life4} s 書類（書き換える）
+ * @param {number} now いま
+ * @return {string[]} 記録を書いた章
+ */
+export function sealChapters(s: Life4, now: number): string[] {
+  const out: string[] = [];
+  for (const ch of STORY) {
+    if (sealedAt(s, ch) !== null || stepNow(s, ch) !== null) continue;
+    s.story = {...s.story, done: {...(s.story?.done ?? {}), [ch.id]: now}};
+    out.push(ch.id);
+  }
+  return out;
+}
+
 /** 手順を進めた結果 */
 export type Stepped4 = {
   chapter: string;
@@ -403,11 +444,14 @@ export type Stepped4 = {
   recipe?: string;
   /** この手順で章を終えたか */
   finished: boolean;
+  /** 章を終えた記録を書いた章（この章と、K-77 や `choose` で終えていた章） */
+  sealed: string[];
 };
 
 /**
  * **いまの手順を1つ進める**（画面が送る手順だけ。VS-5・VS-6）。断るときは理由を返し、
  * 何も変えない。行動は出さない（島民経験値・コインを動かさない。VS-12・VS-19）。
+ * 同じ書き込みで、終えた章の記録も書く（`sealChapters`）。
  * @param {Life4} s 書類（書き換える）
  * @param {string} step 手順の id
  * @param {string | undefined} pick 3択の問いで選んだもの
@@ -446,8 +490,9 @@ export function takeStep(
     recipe = slug;
   }
   mark(s, ch, step, now);
+  const sealed = sealChapters(s, now);
   return {chapter: ch.id, step, ...(recipe ? {recipe} : {}),
-    finished: chapterDone(s, ch)};
+    finished: chapterDone(s, ch), sealed};
 }
 
 /* ======================================================= 画面に返す形 */
