@@ -1142,6 +1142,8 @@ PRESETS = {
         "jsonld:/travel/georgia/kazbegi=Article+ItemList+FAQPage",
         # エレバン（行った街。2026-11-23 に公開前の印を外した。ソフィアと同じ線と、記事7本）
         "jsonld:/travel/armenia/yerevan=Article+ItemList+FAQPage",
+        # バトゥミ（2026-12-11 に公開前の印を外した。運営が型の数と見張りを見て。ソフィアと同じ線）
+        "jsonld:/travel/georgia/batumi=Article+ItemList+FAQPage",
         "jsonld:/travel/armenia/yerevan/sevan=Article",
         "jsonld:/travel/armenia/yerevan/bus=Article",
         "jsonld:/travel/armenia/yerevan/lake=Article",
