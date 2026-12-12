@@ -3833,6 +3833,25 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "Bh9SiYFRLiY",
         "title": "🇷🇸セルビアでベオグラード要塞いこか！",
         "date": "2026-12-10"
+      },
+      {
+        "videoId": "4-62sUYXEIs",
+        "title": "🇷🇸セルビアで教会とクリスマスマーケットみにいこか！",
+        "date": "2026-12-11"
+      }
+    ]
+  },
+  "croatia": {
+    "クロアチア": [
+      {
+        "videoId": "G31iETcs5Fo",
+        "title": "🇷🇸セルビアでクリスマスマーケットみにいこか！",
+        "date": "2026-12-12"
+      },
+      {
+        "videoId": "9Uafe7wiY0Y",
+        "title": "🇷🇸セルビアからクロアチアに移動します",
+        "date": "2026-12-12"
       }
     ]
   }

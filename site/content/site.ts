@@ -127,8 +127,8 @@ export const LINKS: LinkItem[] = [
 
 /** サイトに出す数字の初期値。/island-api/state の stats で上書きされる。 */
 export const STATS_FALLBACK = {
-  streams: 872,
-  streamDays: 714,
+  streams: 875,
+  streamDays: 716,
   comments: 174931,
   people: 2503,
   /* **歩いた国の数はここに置かない。**「焼き込みから数える」まで来ていたが、
@@ -151,5 +151,5 @@ export const STATS_FALLBACK = {
      料理が増えるたびに同じことが起きるので、出どころを1つにする。 */
   recipes: RECIPES.length,
   since: "2024-10-28",
-  updatedAt: "2026-12-11",
+  updatedAt: "2026-12-12",
 };
