@@ -11,13 +11,15 @@
  *    書かずに保守中（VM-4）。島民レベルで開く趣味を開き、今日のデイリーが無ければ作り
  *    （VM-11）、各部品の `settle`（時間の限りのある段の締め切りなど。VM-10）を呼ぶ
  * 2. **二重**: 同じ操作の番号が控えにあれば、前の結果を返して何もしない（G-92）
- * 3. **部品の `run`**: 写しを書き換えて、結果（`got`）と行動（`events`）を返す。断ったら
+ * 3. **部品の `run`**: 写しに各部品の `beforeOp`（受ける操作の名前を見て、その前に片付けるもの。
+ *    休むのをやめるなど）を当ててから、写しを書き換えて、結果（`got`）と行動（`events`）を返す。断ったら
  *    写しを捨てる（頭で変わった分だけを書く）。続けて**スタミナの見張り**（`stamina.ts` の
  *    `staminaGuard`。段3）: 部品が `stamina` に書いていない動き（書いていない操作が減らす・
  *    K-12 と違う量を減らす・`eat` でない操作が戻す）は断って写しを捨てる（V-D03-2・V-D03-3・V-D03-8）
  * 4. **行動の数え（`credit`）**: 行動ごとに、導入クエストの数え（`noteEvent`）と
  *    デイリーの進み（`dailyHit`。達成したらその場で K-06 を付ける）。続けて、届いた手順を
- *    終え（K-04）、島民レベルで開く趣味を開く（K-03）。変わらなくなるまで繰り返す
+ *    終え（K-77）、島民レベルで開く趣味を開く（K-03）。変わらなくなるまで繰り返す。島民レベルが
+ *    上がったら、上がる前の上限で読んだスタミナを書いておく（`pinStamina`。V-D03-1）
  * 5. 操作の番号と結果を控え（直近 `OPS_KEEP` 件）、`rev` と `updatedAt` を進める
  *
  * 人ごとの書類のほかの書類（市場の出品。段12）は、操作の `reads` が取引の中で読む問いを出し、
@@ -36,7 +38,12 @@ import {giveStarter} from "./cook";
 import {dailyHit, ensureDaily} from "./daily";
 import {day4} from "./day";
 import {K} from "./k.gen";
-import {staminaGuard, staminaView, type StaminaUse} from "./stamina";
+import {
+  pinStamina,
+  staminaGuard,
+  staminaView,
+  type StaminaUse,
+} from "./stamina";
 import {
   advanceIntro,
   choosable,
@@ -181,6 +188,12 @@ export type Part4 = {
   ops: readonly AnyOp4[];
   /** 取引の頭で呼ぶ（時間の限りのある段の締め切りなど）。変えたら true */
   settle?: (s: Life4, now: number) => boolean;
+  /**
+   * 操作を受ける前に、その操作の名前を見て、操作の写しに当てる（読み出しでは呼ばない。同じ操作の
+   * 番号の2度目・形や関所で断った操作でも呼ばない。部品が断れば、写しごと捨てる）。島の休む場所で
+   * 休んでいる人が、ほかの操作をしたら立たせる、など（段3の `rest`）
+   */
+  beforeOp?: (s: Life4, type: string, now: number) => void;
   /** 画面に返す形に足す欄（鍵は部品の名前） */
   view?: (s: Life4, c: Ctx4) => unknown;
   /**
@@ -256,7 +269,7 @@ function clone<T>(v: T): T {
  * 最初のレシピとその材料（段5。`cook.ts` の `giveStarter`）を渡す。
  * @param {string} uid 本人
  * @param {number} now いま
- * @param {string} island 章の島（持ち物の置き場。U-06 が C のときだけ効く）
+ * @param {string} island 章の島（はじめの配りものを置く先。持ち物は章をまたいで書類の直下に持つ。U-06）
  * @return {Life4} 書類
  */
 export function fresh4(uid: string, now: number,
@@ -361,6 +374,7 @@ export function credit(
   c: Ctx4,
 ): Progress4 {
   const p = noProgress();
+  const lv0 = residentLevel(s.residentXp);
   for (const ev of events) {
     noteEvent(s, ev);
     const t = dailyHit(s, ev, c.op, c.now);
@@ -375,6 +389,7 @@ export function credit(
     p.coins += g.coins;
   }
   settleProgress(s, c, p);
+  pinStamina(s, lv0, c.now);
   return p;
 }
 
@@ -415,7 +430,9 @@ export function prepare(raw: Json | null, c: Ctx4, reg: Reg4): Life4 | null {
     s = clone(raw) as unknown as Life4;
   }
   const p = noProgress();
+  const lv0 = residentLevel(s.residentXp);
   settleProgress(s, c, p);
+  pinStamina(s, lv0, c.now);
   ensureDaily(s, c.world, c.uid, c.now);
   for (const part of reg.parts) part.settle?.(s, c.now);
   return s;
@@ -492,6 +509,7 @@ export function act4(
   }
   const work = clone(s);
   const before = new Set(Object.keys(work.hobbies ?? {}));
+  for (const part of reg.parts) part.beforeOp?.(work, act.type, c.now);
   const r = def.run(work, act.body, c);
   if (!r.ok) return headOnly(false, {why: r.why, puts: r.puts ?? []});
   const guard = def.trialOnly ? null :

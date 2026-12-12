@@ -175,8 +175,9 @@ export type PetState4 = {
   energyAt: number;
   care: Record<string, number>;
   tricks: Record<string, number>;
+  /** 満腹度（ある時点の値と、その時刻 `fullAt`。時間で減る。K-72。病気の欄は置かない。U-04 のご回答） */
   full?: number;
-  sick?: boolean;
+  fullAt?: number;
 };
 
 /** 人×島の待ち（表1-3 の `local.{島}`） */
@@ -191,9 +192,6 @@ export type Local4 = {
   /** 飲食店街 → 席の番号の順に、使った時刻（使っていない席は 0。段6で読み方を決めた。`gourmet.ts`） */
   seats: Record<string, number[]>;
   shots: Record<string, number>;
-  /** U-06 が C のときだけ: 章の島ごとの持ち物 */
-  bag?: Record<ItemKey4, number>;
-  bagAt?: Record<ItemKey4, number>;
 };
 
 /** ミニゲームの途中（表1-7） */
@@ -262,6 +260,11 @@ export type Life4 = {
   bag: Record<ItemKey4, number>;
   bagAt: Record<ItemKey4, number>;
   stamina: {v: number; at: number};
+  /**
+   * 島の休む場所で休み始めた時刻（V-D03-4・K-75。休んでいなければ欄を置かない）。休んでいるあいだは、
+   * スタミナを読むときに休む速さを足す（`stamina.ts`。表8-2 で読み方を決めた欄）
+   */
+  rest?: {at: number};
   trips: Record<string, Trip4>;
   edit: {queue: {key: ItemKey4; at: number}[];
     lanes: Record<string, {key: ItemKey4; startedAt: number; endsAt: number}>;
