@@ -8,6 +8,8 @@
  * - `edges` は、試作で確定の値の仮の範囲の端（値の一部を上書きする形）。自己検査が端ごとに全部の制約を回す
  * - `basis` は根拠。調査（`docs/island-game-research-heartopia.md`）の値は確度の札を付けて引き、
  *   「確認できなかった」「食い違い」の値は、ハートピアの値として使わない
+ * - `by` は、オーナー（あやと）が値を決めたときだけ置く「決めた人」（名前と日付と決めたこと）。表では決め方の欄に添える。
+ *   変えた理由は `basis` に書く
  *
  * いまの帯（G-64・G-116・G-122・G-124 ほか）は使わない（V-B09-2）。
  * `cloneK()` は毎回まっさらな写しを返す。`BREAK=` の対照は写しを壊すので、ほかの回に漏れない。
@@ -16,7 +18,7 @@
 const T = "試算で確定";
 const P = "試作で確定";
 
-/** @type {Record<string, {what: string, value: any, how: string, range?: string, basis: string, bal: string[]}>} */
+/** @type {Record<string, {what: string, value: any, how: string, by?: string, range?: string, basis: string, bal: string[]}>} */
 const K = {
   "K-01": {
     what: "島民レベルの、次の段に要る島民経験値の表と上限",
@@ -308,11 +310,13 @@ const K = {
   },
   "K-34": {
     what: "美食家のクイズの問題数・選択肢の数・制限時間",
-    value: { questions: 3, choices: 5, correct: 2, secPerQuestion: 15 },
+    // secPerQuestion は 15 ÷ 0.9 ≒ 16.7 秒（あやと 2026-12-12「速さ 0.9 倍」。#1713）。画面は ms で数えるので小数のまま持つ
+    value: { questions: 3, choices: 5, correct: 2, secPerQuestion: 16.7 },
     how: P,
+    by: "あやと（2026-12-12。難しさ 0.95 倍・速さ 0.9 倍）",
     range: "問題 2〜4・選択肢 4〜6（正しいもの 2）・1問 10〜20秒。ただし問題数 × 1問の秒を 36〜60秒に収める（30秒で BAL-03、80秒で BAL-15・BAL-16 が落ちた）",
     edges: [{ questions: 3, secPerQuestion: 12 }, { questions: 4, secPerQuestion: 10 }, { questions: 2, secPerQuestion: 18 }, { questions: 3, secPerQuestion: 20 }],
-    basis: "倣う先なし（以前の案の値は提案。Ver.4 8節）。配信を見ていない人も解ける（V-C05-2）",
+    basis: "倣う先なし（以前の案の値は提案。Ver.4 8節）。配信を見ていない人も解ける（V-C05-2）。1問の制限時間は、オーナーが試作を遊んで「速さ 0.9 倍」に遅くすると決めた（2026-12-12。#1713）ので 15秒 → 15 ÷ 0.9 ≒ 16.7秒にした。3問で 50.1秒で、帯（36〜60秒）の中",
     bal: ["BAL-15", "BAL-03", "BAL-16"],
   },
   "K-35": {
@@ -354,11 +358,14 @@ const K = {
   },
   "K-40": {
     what: "撮影のミニゲームの速さ・判定・星",
-    value: { hitBase: 0.6, hitPerLevel: 0.03, starDist: [0.27, 0.30, 0.25, 0.13, 0.05], highPerLevel: 0.006, cameraSlowPerLevel: 0.05 },
+    // cameraSpeed は Lv1 のカメラの速さ（試作 photo.ts の速さ。1 で、いちばん大きい揺れが約3秒で1往復）。
+    // 試算は速さを直接は読まず、速さで変わる1回の当たりを hitBase で受ける
+    value: { cameraSpeed: 0.95, hitBase: 0.61, hitPerLevel: 0.03, starDist: [0.27, 0.30, 0.25, 0.13, 0.05], highPerLevel: 0.006, cameraSlowPerLevel: 0.05 },
     how: P,
-    range: "1回の当たり 55〜65%（Lv1）・カメラの速さは Lv ごとに 3〜6% 遅くなる。当たり 67% 以上で BAL-22 が落ちた",
+    by: "あやと（2026-12-12。難しさ 0.95 倍・速さ 0.9 倍）",
+    range: "1回の当たり 55〜65%（Lv1）・カメラの速さは Lv ごとに 3〜6% 遅くなる。当たり 67% 以上で BAL-22 が落ちた。Lv1 のカメラの速さ（cameraSpeed）はオーナーが 0.95 に決めた",
     edges: [{ hitBase: 0.55 }, { hitBase: 0.65 }],
-    basis: "調査 H3（確認済み: 星の上限が趣味レベルで上がる）。3回のいちばん良い出来を採る効果を入れて、星5 が出すぎない（BAL-22）",
+    basis: "調査 H3（確認済み: 星の上限が趣味レベルで上がる）。3回のいちばん良い出来を採る効果を入れて、星5 が出すぎない（BAL-22）。オーナーが試作を遊んで「難しさ 0.95 倍」に下げると決めた（2026-12-12。#1713）ので、Lv1 のカメラの速さを 1 → 0.95 にし、1回の当たりを 0.60 → 0.61 に上げた。上げ幅は試作の判定（photo.ts の枠の動きと、撮れる距離 0.9）から数えた: 腕前を押す時刻のずれ（正規分布）とし、速さ1で当たり 0.60 になるずれ（標準偏差 約0.4〜0.5秒）のまま速さだけ 0.95 にすると、当たりは 0.610〜0.612（狙う瞬間の決め方5通り・各15,000回。1次の近似の上限は 0.624）。0.61 は仮の範囲（55〜65%）の中で、BAL-22 が落ちる 0.67 より下",
     bal: ["BAL-22"],
   },
   "K-41": {

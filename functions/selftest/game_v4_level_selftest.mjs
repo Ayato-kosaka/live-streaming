@@ -1079,7 +1079,7 @@ add("OP-6 見積もりの秒は、数値の試算の前提と同じ（BAL-30 と
   const pick = A.walkPick + A.actPick;
   const want = {gather: pick, trip: A.dispatch,
     cook: A.walkStove + SIM.cookSec(k, 1) + 3 * pick, dine: SIM.dineSec(k),
-    photo: SIM.photoSec() / 0.6, edit: A.admin + SIM.photoSec(), pet: A.petCare};
+    photo: SIM.photoSec() / k["K-40"].value.hitBase, edit: A.admin + SIM.photoSec(), pet: A.petCare};
   for (const [type, sec] of Object.entries(want)) {
     const got = env.dl.unitSec({type, target: "pick"});
     need(Math.abs(got - sec) < 1e-9, `${type} ${got} 秒（試算 ${sec}）`);

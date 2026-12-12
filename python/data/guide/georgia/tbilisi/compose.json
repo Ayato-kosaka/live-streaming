@@ -1,7 +1,7 @@
 {
  "_meta": {
   "何か": "トビリシのガイドブックの面（/travel/georgia/tbilisi）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
-  "行った": "行った箱（カード・話・一言）はまだ無い（行った担当が足す）",
+  "行った": "行った街。話（story）は facts の行をつないだあやとの一人称（docs/guide-blog.md）で、記事のある品は要約だけ（article）。カードはその日のあやと島カードが無いので付けていない。一言は節に1つ",
   "どんな街": "問いは日本語の頁がトビリシを語る3つ（材料の about.why_src）。前の街の問いを写していない",
   "題": "「トビリシ観光ガイド」が頭（docs/island-misses.md #332・#333）"
  },
@@ -27,8 +27,170 @@
   "catch": 0
  },
  "cards": {},
- "say": {},
- "items": {},
+ "say": {
+  "see": "peace",
+  "todo": "food"
+ },
+ "items": {
+  "todo/cable": {
+   "story": {
+    "text": "ロープウェイ乗り場は、45人ぐらい並んでいて、ディズニーランド並みの混みようでした。調べでは150円ぐらいのはずでした。極度の高所恐怖症なのでゴンドラは結構怖かったのですが、上からは赤い屋根の街が真下に見えました。",
+    "facts": [
+     "B-q2T09qPig@3760#place",
+     "B-q2T09qPig@3900#price",
+     "B-q2T09qPig@4560#caution",
+     "B-q2T09qPig@4650#place"
+    ]
+   },
+   "article": "ropeway"
+  },
+  "see/kartlis": {
+   "story": {
+    "text": "自由の女神像のような、マザー・オブ・ジョージア。大きいのですが、見えるのは後ろ姿だけで、正面を見るにはドローン撮影が必要みたいです。像の奥の教会まで行ってみると、行き止まりでした。",
+    "facts": [
+     "B-q2T09qPig@3700#place",
+     "B-q2T09qPig@5530#place",
+     "B-q2T09qPig@5620#fact"
+    ]
+   },
+   "article": "ropeway"
+  },
+  "see/botanical": {
+   "story": {
+    "text": "入場は200円。200円なら満喫しようと思い、地図の番号を見て、滝（5番）と日本庭園（26番）を回ることにしました。日本庭園は、めっちゃ日本っぽかったです。",
+    "facts": [
+     "tAzhhh0cZMg@4360#price",
+     "tAzhhh0cZMg@4770#place",
+     "tAzhhh0cZMg@7650#place",
+     "tAzhhh0cZMg@7810#quote"
+    ]
+   },
+   "article": "botanical"
+  },
+  "see/metekhi": {
+   "story": {
+    "text": "坂を登れば着くと思って、坂を登って向かいました。教会の前からは、ロープウェイとマザー・オブ・ジョージアが見えます。中は撮影禁止で撮れませんでしたが、景色はよかったです。",
+    "facts": [
+     "anL82TSPG4c@13420#move",
+     "anL82TSPG4c@13300#place",
+     "anL82TSPG4c@13780#place"
+    ]
+   }
+  },
+  "see/peace": {
+   "story": {
+    "text": "平和橋は、毎日の散歩ルートです。夜はオレンジのライトアップに、白い光がほんのり混じっていて、きれいでした。橋の中は涼しく風も吹いて、新大阪駅のガラス張りの天井に似ています。",
+    "facts": [
+     "anL82TSPG4c@9430#place",
+     "anL82TSPG4c@10320#fact"
+    ]
+   }
+  },
+  "see/mtatsminda": {
+   "story": {
+    "text": "山頂までは、急坂を歩いて登ることにしました。頭が痛くなって、休憩しながらでした。上の遊園地には、バケツから水が落ちるプールとペンギンがありました。",
+    "facts": [
+     "q30MlzefQ8c@4350#move",
+     "q30MlzefQ8c@4590#caution",
+     "q30MlzefQ8c@6300#place"
+    ]
+   },
+   "article": "hill"
+  },
+  "see/tvtower": {
+   "story": {
+    "text": "テレビ塔は、配信ではジョージアで一番の観光名所として、東京タワーだと紹介しました。遊園地の中に立っていて、下から見たのは、9月6日が初めてでした。",
+    "facts": [
+     "NCb2zLT5s2A@1560#place",
+     "q30MlzefQ8c@6330#place"
+    ]
+   }
+  },
+  "see/drybridge": {
+   "story": {
+    "text": "絵の蚤の市で、ザクロの絵を見て感動しました。観光地では、ChatGPTで描いたような絵が高く売られているのをよく見ますが、ここの絵はちゃんと描いてあって、心に刺さります。どの絵も欲しいのに、飾る家がありません。パリのモンマルトルの丘より感動しました。",
+    "facts": [
+     "woTaKTXvVSk@1185#fact",
+     "woTaKTXvVSk@1270#fact",
+     "woTaKTXvVSk@1400#fact",
+     "woTaKTXvVSk@1450#fact"
+    ]
+   }
+  },
+  "todo/oldtown": {
+   "story": {
+    "text": "旧市街は、建物がかなり古く、店はお土産屋とジョージア料理屋が多めでした。テラス街は高めで、キャッチも多いです。夜は客引きがいなくなって、雰囲気だけが残るので、夜に行くのが好きです。寿司のような店より、ジョージア料理のほうがおいしいと思います。",
+    "facts": [
+     "fSYAepSlDLI@4650#fact",
+     "fSYAepSlDLI@4710#fact",
+     "anL82TSPG4c@10770#caution",
+     "anL82TSPG4c@10800#fact",
+     "anL82TSPG4c@10830#food"
+    ]
+   }
+  },
+  "todo/mtatsminda": {
+   "story": {
+    "text": "展望デッキを見つけて、深夜3時の花火はここから見ると決めました。ところが、遊園地で道草を食いすぎて、時間がなくなって焦りました。",
+    "facts": [
+     "q30MlzefQ8c@6120#place",
+     "q30MlzefQ8c@6480#caution"
+    ]
+   },
+   "article": "hill"
+  },
+  "todo/food": {
+   "story": {
+    "text": "ハチャプリは、店によって800円、1,100円もしました。別の店のメニューでも700円ぐらいで、高いと思いました。8月29日に食べた焼きたてのチーズのハチャプリは、顔ぐらいの大きさがありました。",
+    "facts": [
+     "DEtaZ7dq2j4@2670#price",
+     "DEtaZ7dq2j4@3240#price",
+     "anL82TSPG4c@6040#price",
+     "F7iiCj2EXXg@9480#quote",
+     "F7iiCj2EXXg@9510#food"
+    ]
+   }
+  },
+  "eat/khinkali": {
+   "story": {
+    "text": "ヒンカリ屋の前を通ると、おばちゃんが生地をこねているのが見えました。専門店はポスターに描かれている店でした。ただ、食べたことのあるヒンカリは、肉があまりおいしくないと感じました。",
+    "facts": [
+     "XvM9McCVK48@1810#place",
+     "8FwBXXD97Ik@4740#place",
+     "8FwBXXD97Ik@4860#food"
+    ]
+   }
+  },
+  "eat/shkmeruli": {
+   "story": {
+    "text": "ハチャプリは700円ぐらいで高いので、私ならシュクメルリにします。",
+    "facts": [
+     "anL82TSPG4c@6040#price",
+     "anL82TSPG4c@6180#food"
+    ]
+   }
+  },
+  "eat/churchkhela": {
+   "story": {
+    "text": "ナッツの入ったグミを、糸で吊るしたもの。値段が高く、現地の人が食べるのも見たことがなくて、観光用の菓子だと思っていました。ジョージアに1年住んでいて、1回も食べていませんでした。",
+    "facts": [
+     "P42mKwqpTLM@3840#food",
+     "P42mKwqpTLM@1770#fact",
+     "P42mKwqpTLM@3720#fact"
+    ]
+   }
+  },
+  "buy/churchkhela": {
+   "story": {
+    "text": "いちばん黒いチュルチヘラを、試しに買いました。びっくりするおいしさはなく、ナッツにブドウゼリーをまとわせたような、材料どおりの味です。買って10分で折れましたが、紐でつながっているので落ちはしません。",
+    "facts": [
+     "P42mKwqpTLM@2910#food",
+     "P42mKwqpTLM@3360#food",
+     "P42mKwqpTLM@4740#caution"
+    ]
+   }
+  }
+ },
  "about": {
   "name": {
    "q": "なぜ「暖かい場所」？",
