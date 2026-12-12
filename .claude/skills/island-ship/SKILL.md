@@ -66,9 +66,12 @@ mcp__github__actions_run_trigger  method=run_workflow  workflow_id=run_admin_scr
   枝の名前を押すと、**新しいコミットが1つも載らないまま PR ができる**（#100）
 - 本文に **`Closes #NNN`** を書く。マージで GitHub が閉じ、`ship.yml` が閉じた issue に同じ1行を書く。
   指してはいるが閉じないなら `#NNN は閉じない` と1行（書かないと `Closes Check` が赤い）
-- 面（`site/app`）か部品（`site/components`）を触ったら、`site/content/updates.ts` に
+- 視聴者さんに見える置き場（面 `site/app`・部品 `site/components`・手書きの `site/content` ほか `site/` の下。あやとの机・焼き込み・絵は除く）を触ったら、`site/content/updates.ts` に
   **その人に何ができるようになったか**を1行（`on` は**本番に配る日**。「〜しました」で言い切る）。
-  内側だけの直しは足さない。忘れても `python/upkeep_watch.py` が翌朝鳴らす
+  書くほどでない直し（noindex のまま・字の直し・中の直し）は、本文に `島をなおしたところ: なし（理由）` を1行。
+  表の行を消す・書き換えるなら `島をなおしたところ: 消す（理由）`。どちらも無いと
+  `島をなおしたところの関所`（`python/updates_gate.py`）が赤くなり、札を付けても出ない（`docs/island-standards.md` §32.18）。
+  **枝を作り直したり、ほかの枝から写したりしたら、表の行を消していないかを見る**（#1659 が公開の行を消して出た。#373）
 
 マージは**マージコミット**（squash しない）。
 

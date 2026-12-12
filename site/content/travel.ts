@@ -453,13 +453,22 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "belgium", city: "liege", slug: "walk", crumb: "階段と旧市街" },
   { country: "belgium", city: "liege", slug: "outdoors", crumb: "公園と川べり" },
   /* ベルリンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
-  { country: "germany", city: "berlin", slug: "arrival", crumb: "着いた日とホステル", draft: true },
-  { country: "germany", city: "berlin", slug: "wall", crumb: "ベルリンの壁", draft: true },
-  { country: "germany", city: "berlin", slug: "sweets", crumb: "ケーキとチョコ", draft: true },
+  { country: "germany", city: "berlin", slug: "arrival", crumb: "着いた日とホステル" },
+  { country: "germany", city: "berlin", slug: "wall", crumb: "ベルリンの壁" },
+  { country: "germany", city: "berlin", slug: "sweets", crumb: "ケーキとチョコ" },
   /* ケルンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
   { country: "germany", city: "cologne", slug: "arrival", crumb: "着いた日" },
   { country: "germany", city: "cologne", slug: "cathedral", crumb: "ケルン大聖堂" },
   { country: "germany", city: "cologne", slug: "airport", crumb: "空港と出国" },
+  /* ジョージアの記事だけの4街（#1536。ガイドを書かず記事だけ。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、街と一緒に外す */
+  { country: "georgia", city: "kutaisi", slug: "cheese-bread", crumb: "チーズパン探し", draft: true },
+  { country: "georgia", city: "kutaisi", slug: "walk", crumb: "街歩きとバス", draft: true },
+  { country: "georgia", city: "borjomi", slug: "arrival", crumb: "着いた日とホステル", draft: true },
+  { country: "georgia", city: "borjomi", slug: "falls-hike", crumb: "滝と温水プール", draft: true },
+  { country: "georgia", city: "borjomi", slug: "quiet-town", crumb: "外国人のいない街の暮らし", draft: true },
+  { country: "georgia", city: "zugdidi", slug: "walk", crumb: "市場と宮殿の庭", draft: true },
+  { country: "georgia", city: "zugdidi", slug: "eat-drink", crumb: "ワインとピザ", draft: true },
+  { country: "georgia", city: "mestia", slug: "first-days", crumb: "乗り合い車と石の塔", draft: true },
 ];
 
 /* 街の面が無い記事を立てない（`travelCity` が止める）。パンくずの1つ上が行き止まりになる */

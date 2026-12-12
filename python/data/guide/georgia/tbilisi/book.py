@@ -94,7 +94,7 @@ for _k, _v in _GEO.items():
 
 STORES = {
     "asi": store("asi", "アシ・ヒンカリ（ヒンカリの店）", "Asi Khinkali", "old", "asi",
-                 "ヒンカリの店。wander-lush は、店のおすすめにシェフのヒンカリ・ジョージア風サラダ・ハチョエルボを挙げる。",
+                 "ヒンカリの店。wander-lush は、店の名物にシェフのヒンカリ・ジョージア風サラダ・ハチョエルボを挙げる。",
                  s("wl")),
     "daphna": store("daphna", "カフェ・ダフナ（ヒンカリの店）", "Cafe Daphna", "rustaveli", "daphna_cafe",
                     "ヒンカリとジョージア風サラダの店。wander-lush は、ヒンカリを食べる店に挙げる。ドライブリッジのそばにも店がある。",
@@ -546,7 +546,7 @@ basics = {
     ],
     "budget": {"days": [], "extras": []},
     "packing": [
-        {"key": "passport", "text": "パスポート。日本の人は、1年以内の滞在なら査証が要らない。", "src": s("mofa")},
+        {"key": "passport", "text": "パスポートを持っていく。日本の人は、ビザなしで1年まで滞在できる。", "src": s("mofa")},
         {"key": "coat", "text": "冬の上着。1月の平年の最高気温は6.9℃、最低は−0.6℃。", "src": s("tbl")},
         {"key": "boots", "text": "歩きやすい靴。旧市街とナリカラ要塞は坂が多く、歩道は荒れた所もある。", "src": s("wvt")},
         {"key": "bottle", "text": "水のボトル。水道の水は、飲むには安全といえない。ボトル入りのミネラルウォーターがすすめられている。", "src": s("mofa")},
@@ -637,9 +637,9 @@ compose = {
     "items": {},
     "about": {"name": {"q": "なぜ「暖かい場所」？", "icon": "hotspring"}, "falcon": {"q": "ハヤブサが都を決めた？", "icon": "bird"},
               "mother": {"q": "カルトリの母が持つものは？", "icon": "statue"}},
-    "areas": {"old": {"color": "#ffd98a", "plan": [2, 1, 2]}, "rustaveli": {"color": "#ffc4d2", "plan": [1, 1, 2]},
-              "mtatsminda": {"color": "#d9ccf5", "plan": [1, 2, 2]}, "chugureti": {"color": "#bfe3d0", "plan": [2, 2, 1]},
-              "turtle": {"color": "#bcd9f2", "plan": [2, 2, 2]}},
+    "areas": {"old": {"color": "#ffd98a", "plan": [2, 3, 2]}, "rustaveli": {"color": "#ffc4d2", "plan": [2, 2, 2]},
+              "mtatsminda": {"color": "#d9ccf5", "plan": [1, 2, 1]}, "chugureti": {"color": "#bfe3d0", "plan": [2, 1, 2]},
+              "turtle": {"color": "#bcd9f2", "plan": [1, 1, 1]}},
     "summary": {
         "season": {"icon": "sun", "value": "5〜6月・9〜10月", "lead": "平年の最高気温が20.0〜28.5℃", "to": "#guide-season"},
         "safety": {"icon": "key", "value": "タクシーに注意", "lead": "料金トラブルと野犬と荒い運転", "to": "#guide-safety"},

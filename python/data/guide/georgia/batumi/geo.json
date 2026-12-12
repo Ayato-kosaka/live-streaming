@@ -1,0 +1,263 @@
+{
+ "piazza": {
+  "q": "Piazza, Batumi",
+  "lat": 41.650169,
+  "lon": 41.640176,
+  "name": "Piazza Epigraph",
+  "osm": "https://www.openstreetmap.org/way/1105927220",
+  "type": "hotel",
+  "addr": "Piazza Epigraph, 27, ნოე ჟორდანიას ქუჩა, ძველი ბათუმი, Batumi, Adjara, 6000, Georgia"
+ },
+ "medea": {
+  "q": "Medea monument Batumi",
+  "lat": 41.651222,
+  "lon": 41.636482,
+  "name": "მედეას ქანდაკება",
+  "osm": "https://www.openstreetmap.org/node/960164372",
+  "type": "memorial",
+  "addr": "მედეას ქანდაკება, მემედ აბაშიძის ქუჩა, ძველი ბათუმი, Batumi, Adjara, 6000, Georgia"
+ },
+ "park6may": {
+  "q": "6 May Park, Batumi",
+  "lat": 41.647743,
+  "lon": 41.629189,
+  "name": "6 მაისი პარკი",
+  "osm": "https://www.openstreetmap.org/relation/3164797",
+  "type": "park",
+  "addr": "6 მაისი პარკი, რუსთაველი, Batumi, Adjara, Georgia"
+ },
+ "dolphin": {
+  "q": "Batumi Dolphinarium",
+  "lat": 41.647718,
+  "lon": 41.623528,
+  "name": "ბათუმის დელფინარიუმი",
+  "osm": "https://www.openstreetmap.org/way/96046853",
+  "type": "aquarium",
+  "addr": "ბათუმის დელფინარიუმი, 49, შოთა რუსთაველის ქუჩა, რუსთაველი, Batumi, Adjara, 6000, Georgia"
+ },
+ "town": {
+  "q": "Batumi, Georgia",
+  "lat": 41.65095,
+  "lon": 41.636009,
+  "name": "Batumi",
+  "osm": "https://www.openstreetmap.org/relation/2009237",
+  "type": "administrative",
+  "addr": "Batumi, Adjara, 6000, Georgia"
+ },
+ "europe": {
+  "q": "Europe Square, Batumi",
+  "lat": 41.650992,
+  "lon": 41.636074,
+  "name": "ევროპის მოედანი",
+  "osm": "https://www.openstreetmap.org/way/96052551",
+  "type": "pedestrian",
+  "addr": "ევროპის მოედანი, ძველი ბათუმი, Batumi, Adjara, 6000, Georgia"
+ },
+ "boulevard": {
+  "q": "Batumi Boulevard",
+  "lat": 41.653612,
+  "lon": 41.634536,
+  "name": "ბათუმის ბულვარი",
+  "osm": "https://www.openstreetmap.org/node/11034197892",
+  "type": "board",
+  "addr": "ბათუმის ბულვარი, ეგნატე ნინოშვილის ქუჩა, ძველი ბათუმი, Batumi, Adjara, 6000, Georgia"
+ },
+ "alphabetic": {
+  "q": "Alphabetic Tower, Batumi",
+  "lat": 41.655963,
+  "lon": 41.63935,
+  "name": "ანბანის კოშკი",
+  "osm": "https://www.openstreetmap.org/way/405852444",
+  "type": "tower",
+  "addr": "ანბანის კოშკი, 4, თენგიზ აბულაძის ქუჩა, ძველი ბათუმი, Batumi, Adjara, 6000, Georgia"
+ },
+ "alinino": {
+  "q": "Ali and Nino statue, Batumi",
+  "lat": 41.655576,
+  "lon": 41.643066,
+  "name": "ნინო და ალი",
+  "osm": "https://www.openstreetmap.org/node/3583075496",
+  "type": "artwork",
+  "addr": "ნინო და ალი, ბულვარი, რუსთაველი, Batumi, Adjara, 6000, Georgia"
+ },
+ "fountain": {
+  "q": "Dancing Fountains, Batumi",
+  "lat": 41.641342,
+  "lon": 41.613206,
+  "name": "მოცეკვავე შადრევანი",
+  "osm": "https://www.openstreetmap.org/way/93574740",
+  "type": "fountain",
+  "addr": "მოცეკვავე შადრევანი, ბულვარი, რუსთაველი, Batumi, Adjara, 6000, Georgia"
+ },
+ "cablecar": {
+  "q": "Argo Cable Car, Batumi",
+  "lat": 41.636619,
+  "lon": 41.650879,
+  "name": "საბაგირო \"არგო\"",
+  "osm": "https://www.openstreetmap.org/way/247589783",
+  "type": "gondola",
+  "addr": "საბაგირო \"არგო\", კახი კავსაძის II შესახვევი, ურეხი, კახაბერი, Batumi, Adjara, 6000, Georgia"
+ },
+ "cathedral": {
+  "q": "Batumi Cathedral of the Mother of God",
+  "lat": 41.646285,
+  "lon": 41.638567,
+  "name": "ღვთისმშობლის შობის სახელობის საკათედრო ტაძარი",
+  "osm": "https://www.openstreetmap.org/way/96042368",
+  "type": "place_of_worship",
+  "addr": "ღვთისმშობლის შობის სახელობის საკათედრო ტაძარი, 51, დემეტრე თავდადებულის ქუჩა, ძველი ბათუმი, Batumi, Adjara, 6000, Georgi"
+ },
+ "mosque": {
+  "q": "Orta Jame mosque, Batumi",
+  "lat": 41.648685,
+  "lon": 41.643775,
+  "name": "ბათუმის ცენტრალური მეჩეთი ორთა ჯამე",
+  "osm": "https://www.openstreetmap.org/way/322848695",
+  "type": "place_of_worship",
+  "addr": "ბათუმის ცენტრალური მეჩეთი ორთა ჯამე, 6, ჭაბუა ამირეჯიბის ქუჩა, ძველი ბათუმი, Batumi, Adjara, 6000, Georgia"
+ },
+ "armenian": {
+  "q": "ბათუმის სომხური ეკლესია",
+  "lat": 41.649617,
+  "lon": 41.639295,
+  "name": "ბათუმის წმინდა ქრისტეს სომხური ეკლესია",
+  "osm": "https://www.openstreetmap.org/way/323039114",
+  "type": "place_of_worship",
+  "addr": "ბათუმის წმინდა ქრისტეს სომხური ეკლესია, 23, კონსტანტინე გამსახურდიას ქუჩა, ძველი ბათუმი, Batumi, Adjara, 6000, Georgia"
+ },
+ "archaeo": {
+  "q": "ბათუმის არქეოლოგიური მუზეუმი",
+  "lat": 41.643151,
+  "lon": 41.632142,
+  "name": "არქეოლოგიური მუზეუმი",
+  "osm": "https://www.openstreetmap.org/way/159655038",
+  "type": "public",
+  "addr": "არქეოლოგიური მუზეუმი, 77, ილია ჭავჭავაძის ქუჩა, ბაგრატიონი II, Batumi, Adjara, 6000, Georgia"
+ },
+ "artmuseum": {
+  "q": "აჭარის ხელოვნების მუზეუმი",
+  "lat": 41.648622,
+  "lon": 41.633863,
+  "name": "ხელოვნების მუზეუმი",
+  "osm": "https://www.openstreetmap.org/way/96037255",
+  "type": "museum",
+  "addr": "ხელოვნების მუზეუმი, 8, ზურაბ გორგილაძის ქუჩა, ძველი ბათუმი, Batumi, Adjara, 6000, Georgia"
+ },
+ "lighthouse": {
+  "q": "Batumi lighthouse",
+  "lat": 41.655899,
+  "lon": 41.641072,
+  "name": "ბათუმის შუქურა",
+  "osm": "https://www.openstreetmap.org/way/1306367386",
+  "type": "lighthouse",
+  "addr": "ბათუმის შუქურა, ბულვარი, რუსთაველი, Batumi, Adjara, 6000, Georgia"
+ },
+ "botanical": {
+  "q": "Batumi Botanical Garden",
+  "lat": 41.701387,
+  "lon": 41.719877,
+  "name": "ბათუმის ბოტანიკური ბაღი",
+  "osm": "https://www.openstreetmap.org/relation/3338326",
+  "type": "garden",
+  "addr": "ბათუმის ბოტანიკური ბაღი, Batumi, Adjara, Georgia"
+ },
+ "gonio": {
+  "q": "Gonio Fortress",
+  "lat": 41.573264,
+  "lon": 41.573816,
+  "name": "გონიოს ციხე",
+  "osm": "https://www.openstreetmap.org/way/89927781",
+  "type": "castle",
+  "addr": "გონიოს ციხე, მატათა მოციქულის ქუჩა, გონიო, გონიო-კვარიათი, Batumi, Adjara, 6000, Georgia"
+ },
+ "makhuntseti": {
+  "q": "Makhuntseti Waterfall",
+  "lat": 41.574938,
+  "lon": 41.858308,
+  "name": "მახუნცეთის ჩანჩქერი",
+  "osm": "https://www.openstreetmap.org/node/2310298744",
+  "type": "waterfall",
+  "addr": "მახუნცეთის ჩანჩქერი, ზედა მახუნცეთი, ქედის მუნიციპალიტეტი, Adjara, 6100, Georgia"
+ },
+ "mtirala": {
+  "q": "Mtirala National Park",
+  "lat": 41.659939,
+  "lon": 41.852101,
+  "name": "მტირალას ეროვნული პარკი",
+  "osm": "https://www.openstreetmap.org/relation/7621483",
+  "type": "nature_reserve",
+  "addr": "მტირალას ეროვნული პარკი, ქობულეთის მუნიციპალიტეტი, Adjara, Georgia"
+ },
+ "petra": {
+  "q": "Petra Fortress",
+  "lat": 41.768285,
+  "lon": 41.753672,
+  "name": "პეტრას ციხე",
+  "osm": "https://www.openstreetmap.org/relation/14482579",
+  "type": "attraction",
+  "addr": "პეტრას ციხე, შეკვეთილი — ქობულეთი — ჩაქვი — მახინჯაური, ციხისძირი, ქობულეთის მუნიციპალიტეტი, Adjara, 6200, Georgia"
+ },
+ "kobuleti": {
+  "q": "Kobuleti, Georgia",
+  "lat": 41.81136,
+  "lon": 41.77932,
+  "name": "Kobuleti",
+  "osm": "https://www.openstreetmap.org/relation/13593738",
+  "type": "administrative",
+  "addr": "Kobuleti, ქობულეთის მუნიციპალიტეტი, Adjara, Georgia"
+ },
+ "zoo": {
+  "q": "Batumi Zoo",
+  "lat": 41.646347,
+  "lon": 41.624878,
+  "name": "ბათუმის ზოოპარკი",
+  "osm": "https://www.openstreetmap.org/way/1065860470",
+  "type": "zoo",
+  "addr": "ბათუმის ზოოპარკი, მიხეილ ლერმონტოვის ქუჩა, რუსთაველი, Batumi, Adjara, 6000, Georgia"
+ },
+ "port": {
+  "q": "Batumi Sea Port",
+  "lat": 41.649406,
+  "lon": 41.65941,
+  "name": "ბათუმის საზღვაო ნავსადგური",
+  "osm": "https://www.openstreetmap.org/way/96035137",
+  "type": "industrial",
+  "addr": "ბათუმის საზღვაო ნავსადგური, ბონი-გოროდოკი, Batumi, Adjara, Georgia"
+ },
+ "synagogue": {
+  "q": "Batumi Synagogue",
+  "lat": 41.647359,
+  "lon": 41.634442,
+  "name": "ბათუმის სინაგოგა",
+  "osm": "https://www.openstreetmap.org/way/323269574",
+  "type": "place_of_worship",
+  "addr": "ბათუმის სინაგოგა, 33, ვაჟა-ფშაველას ქუჩა, ძველი ბათუმი, Batumi, Adjara, 6000, Georgia"
+ },
+ "nobel": {
+  "q": "Nobel Brothers museum Batumi",
+  "lat": 41.661715,
+  "lon": 41.680482,
+  "name": "ძმები ნობელების სახელობის ტექნოლოგიური მუზეუმი",
+  "osm": "https://www.openstreetmap.org/way/278000635",
+  "type": "museum",
+  "addr": "ძმები ნობელების სახელობის ტექნოლოგიური მუზეუმი, 3, კონსტანტინე ლესელიძის ქუჩა, ბენზე, თამარი, Batumi, Adjara, 6000, Geor"
+ },
+ "holyspirit": {
+  "q": "Church of the Holy Spirit, Batumi",
+  "lat": 41.645737,
+  "lon": 41.649852,
+  "name": "სულიწმიდის კათოლიკური ეკლესია",
+  "osm": "https://www.openstreetmap.org/way/96042365",
+  "type": "place_of_worship",
+  "addr": "სულიწმიდის კათოლიკური ეკლესია, 62, თენგიზ მაქაცარიას ქუჩა, ბონი, ბონი-გოროდოკი, Batumi, Adjara, 6000, Georgia"
+ },
+ "chakvi": {
+  "q": "Chakvi, Georgia",
+  "lat": 41.718705,
+  "lon": 41.733456,
+  "name": "ჩაქვი",
+  "osm": "https://www.openstreetmap.org/relation/15061261",
+  "type": "administrative",
+  "addr": "ჩაქვი, ქობულეთის მუნიციპალიტეტი, Adjara, 6400, Georgia"
+ }
+}

@@ -48,15 +48,15 @@
    "color": "#ffd98a",
    "plan": [
     2,
-    1,
+    3,
     2
    ]
   },
   "rustaveli": {
    "color": "#ffc4d2",
    "plan": [
-    1,
-    1,
+    2,
+    2,
     2
    ]
   },
@@ -65,23 +65,23 @@
    "plan": [
     1,
     2,
-    2
+    1
    ]
   },
   "chugureti": {
    "color": "#bfe3d0",
    "plan": [
     2,
-    2,
-    1
+    1,
+    2
    ]
   },
   "turtle": {
    "color": "#bcd9f2",
    "plan": [
-    2,
-    2,
-    2
+    1,
+    1,
+    1
    ]
   }
  },

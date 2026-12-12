@@ -20,9 +20,9 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { PLOTS, QUEST, buildingPlots, plotOrder, questProgress, type IslandState, type Plot } from "@/content/game";
+import { PLOTS, QUEST, buildingPlots, isPlaced, plotOrder, questProgress, type IslandState, type Plot } from "@/content/game";
 import { hasGameArt, hasPlotArt, plotArt, plotBeforeSrc, smallSrc } from "./art";
-import { EMPTY_ISLAND, NeedList } from "./quest";
+import { EMPTY_ISLAND, NeedKinds, NeedList } from "./quest";
 import { Panel } from "./Help";
 import { Stars, type Play } from "./ui";
 import { HELP, NAMES, dateWord } from "./words";
@@ -138,7 +138,7 @@ function PlanQuest({ p, pl }: { p: Quest; pl: Plot }) {
  * 工事まえの建物を押したところ。**名前と影絵と、何が済めば始まるか**（配信・国・日付は建ってから）。
  * `pos` は置かれる順の何番目か（0 が次）。`full` は工事中が上限まで埋まっているか（G-151）
  */
-function YetNote({ pl, pos, full }: { pl: Plot; pos: number; full: boolean }) {
+function YetNote({ pl, pos, full, now, island, open }: { pl: Plot; pos: number; full: boolean; now: Plot[]; island: IslandState | null; open: (id: string) => void }) {
   /* 日付は約束しない（置く速さは島の人数と待ちで変わる。決定 5-4・§33.2）。何が済めば始まるかだけを言う */
   const when =
     pos > 0
@@ -157,6 +157,29 @@ function YetNote({ pl, pos, full }: { pl: Plot; pos: number; full: boolean }) {
         </div>
       </div>
       <p className="g-note gp-bp-yet">{when}</p>
+      {/* どうすれば建つか（記録 #372・G-154）: 工事が始まったら集めるものと、いま工事中の建物（押すとその共同クエスト） */}
+      <h3 className="gp-h3">共同クエスト</h3>
+      <p className="g-note">工事が始まったら、島のみんなで集めます</p>
+      <NeedKinds x={pl} />
+      {now.length > 0 && (
+        <>
+          <h3 className="gp-h3">いま工事中</h3>
+          <ul className="g-book gp-book gp-bp gp-bp-now">
+            {now.map((x) => {
+              const pct = progressOf2(x, island).pct;
+              return (
+                <li key={x.id} className={`g-page gp-bp-page ${STAGE_CLASS.plan}`}>
+                  <button type="button" className="gp-bp-btn" data-plot={x.id} onClick={() => open(x.id)}>
+                    <PlotArt id={x.id} stage="plan" pct={pct} />
+                    <b className="g-name">{x.name}</b>
+                    <Meter pct={pct} ready={!!island} />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
     </div>
   );
 }
@@ -264,9 +287,9 @@ export default function QuestSheet({ p, focus }: { p: Quest; focus?: string }) {
   const stageOf = (pl: Plot): Stage => {
     if (island?.open[pl.id]) return "built";
     if (!hasPlotArt(pl.id)) return "yet";
-    /* 置かれた時を持たない見本と、まだ島の答えが無いときは、絵の在る建物を工事中として見せる */
-    if (!island || !island.base) return "plan";
-    return island.base[pl.id] ? "plan" : "yet";
+    /* 島の上の姿と同じ見かたで分ける（置かれた時を持たない見本と、まだ島の答えが無いときは、見た日の順の頭から上限の軒数だけ
+       工事中。描き手と同じ `isPlaced`）。前は全部を工事中と言い、島の上の工事まえの区画を押すと「工事中」が開いた（記録 #372） */
+    return isPlaced(island ?? { open: {} }, pl.id) ? "plan" : "yet";
   };
   /* 並びは、建った時刻の新しい順に先頭、まだのものはそのあとに島に置かれる順（見た日の順。`plotOrder`。G-141） */
   const seen = plotOrder();
@@ -300,7 +323,16 @@ export default function QuestSheet({ p, focus }: { p: Quest; focus?: string }) {
           図鑑にもどる
         </button>
         {st === "plan" && <PlanQuest p={p} pl={cur} />}
-        {st === "yet" && <YetNote pl={cur} pos={posOf(cur)} full={full} />}
+        {st === "yet" && (
+          <YetNote
+            pl={cur}
+            pos={posOf(cur)}
+            full={full}
+            now={order.filter((pl) => stageOf(pl) === "plan")}
+            island={island}
+            open={(id) => setSel(id)}
+          />
+        )}
         {st === "built" && (
           <div className="gp-bp-detail" data-plot={cur.id}>
             <span className="gp-memory-head gp-bp-built-head">

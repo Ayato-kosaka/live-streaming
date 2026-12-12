@@ -90,7 +90,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "see": [],
     "plan": [
      2,
-     1,
+     3,
      2
     ],
     "src": [
@@ -154,8 +154,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "lead": "自由広場から続く大通りのまわりに、国立博物館・オペラ劇場・教会が並ぶ",
     "see": [],
     "plan": [
-     1,
-     1,
+     2,
+     2,
      2
     ],
     "src": [
@@ -211,7 +211,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "plan": [
      1,
      2,
-     2
+     1
     ],
     "src": [
      {
@@ -265,8 +265,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "see": [],
     "plan": [
      2,
-     2,
-     1
+     1,
+     2
     ],
     "src": [
      {
@@ -324,9 +324,9 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "lead": "街の西の丘の上に、湖とヴァケ公園がある",
     "see": [],
     "plan": [
-     2,
-     2,
-     2
+     1,
+     1,
+     1
     ],
     "src": [
      {
@@ -3008,7 +3008,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
    {
     "id": "asi",
     "name": "アシ・ヒンカリ（ヒンカリの店）",
-    "what": "ヒンカリの店。wander-lush は、店のおすすめにシェフのヒンカリ・ジョージア風サラダ・ハチョエルボを挙げる。",
+    "what": "ヒンカリの店。wander-lush は、店の名物にシェフのヒンカリ・ジョージア風サラダ・ハチョエルボを挙げる。",
     "maps": "https://www.google.com/maps/search/?api=1&query=Asi+Khinkali+Tbilisi",
     "src": [
      {
@@ -3827,8 +3827,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
   "pack": [
    {
     "icon": "passport",
-    "label": "パスポート",
-    "why": "日本の人は、1年以内の滞在なら査証が要らない。",
+    "label": "パスポートを持っていく",
+    "why": "日本の人は、ビザなしで1年まで滞在できる。",
     "src": [
      {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
@@ -3990,7 +3990,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-12-11",
- "updated": "2026-12-11",
- "hash": "9aca6fd1386fb48c"
+ "updated": "2026-12-12",
+ "hash": "950cb0d88b4b11c9"
 }
 /* END GUIDE */;
