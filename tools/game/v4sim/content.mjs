@@ -12,10 +12,12 @@ export const CITIES = [0, 1, 2, 3, 4, 5].map((i) => ({
 
 /**
  * 20レシピ。pick=拾う食材・shake=揺する掘る食材・reg=地域の素材（city の都市のもの）の数。
- * tier はレシピ屋に並ぶクッキングのレベル（1〜6）。R01 ははじめの配りもの（K-66）
+ * tier はレシピ屋に並ぶクッキングのレベル（1〜6）。
+ * 先頭の1品ははじめの配りもの（K-66 の recipe）。K-66 は料理の id で名指すので、この1品だけは実装と同じ料理の
+ * id（レーズンとくるみのパン。小麦2・はちみつ1 で、形は拾う3・揺する0・地域0）にする。ほかの id は仮
  */
 export const RECIPES = [
-  { id: "R01", tier: 1, pick: 3, shake: 0, reg: 0, city: null },
+  { id: "raisin-walnut-bread", tier: 1, pick: 3, shake: 0, reg: 0, city: null },
   { id: "R02", tier: 1, pick: 1, shake: 1, reg: 1, city: 0 },
   { id: "R03", tier: 1, pick: 2, shake: 0, reg: 1, city: 1 },
   { id: "R04", tier: 1, pick: 1, shake: 2, reg: 0, city: null },
