@@ -126,7 +126,7 @@ const DEVICES = [
 export const LIMITS = [
   ["ぜんぶ", "Google のログインの画面（YouTube でログイン → アカウントを選ぶ → 許可）", "試しの人はカスタムトークンで入る。Actions から本物の Google の画面は通せない（人の確認が出る）", "あやとの実機（iPhone・Android・PC）"],
   ["ぜんぶ", "本物の文字の板（キーボード）が出たときに、金額と「内容を確認する」が隠れないか", "真似の端末には文字の板が無い（`tip_screens.mjs` の `softKeys` が画面の背を縮めて真似る）", "実機"],
-  ["ぜんぶ", "PayPay・Apple Pay・Google Pay", "PayPay は Stripe の審査待ちで出ない。Apple Pay は Safari（WebKit）の `ApplePaySession` が要り、Chromium には無い。Google Pay は支払いの用意のあるブラウザでしか出ない", "実機（審査のあと）"],
+  ["ぜんぶ", "Apple Pay・Google Pay", "Apple Pay は Safari（WebKit）の `ApplePaySession` が要り、Chromium には無い。Google Pay は支払いの用意のあるブラウザでしか出ない", "実機"],
   ["iPhone", "Safari のポップアップの止め方（押してから間があくと、ログインの窓を開かせない）", "Chromium はポップアップを止めない。面は止められたら同じ画面のまま移る道（redirect）に切り替えるが、その道は真似では通らない", "iPhone の実機"],
   ["iPhone", "Safari の見た目（下のアドレスバーの伸び縮み・字の太さ・入ったときの拡大）", "描くのは Chromium。画面の大きさと UA だけを iPhone 13 にしている", "iPhone の実機"],
   ["LINE", "LINE の中での Google のログインの断り（「このブラウザまたはアプリは安全でない可能性があります」）", "Google が断るのは本物の LINE の中の画面。真似は UA の字を替えただけで、Google の画面にも行かない", "LINE の実機。面は「困ったときはこちら」の『LINE や X、Instagram から開いたら、ログインできない』で Safari・Chrome へ案内する"],

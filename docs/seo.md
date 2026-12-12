@@ -108,6 +108,7 @@
 | 2026-12-10 | **ロンドンとイギリス6街を検索に出した**（ガイド `/travel/uk/london`、国の面 `/travel/uk`、入口の面 `/travel/uk/{birmingham,liverpool,chester,glasgow,bath,bristol}`・記事 `birmingham/balti` `liverpool/dock` `chester/walls` `glasgow/walk` `bath/roman-baths` `bristol/walk` の公開前の印を外した。行った街（2025-01〜03）。ロンドンは運営が本番の390幅・型の数・見張りを見て、確かめ表6行とも合格で出した。ロンドンの「行った」記事 `london/guard`（衛兵交代式）も同じ PR で印を外した。#1535・#1363）
 | 2026-12-10 | **フランス（南フランス・パリ）を検索に出した**（入口の面 `/travel/france/{south-france,paris}`・記事 `south-france/{villages,baux-collioure}`・`paris/{arrival,walk,baguette,seine-cruise,first-week}` の公開前の印を外した。記事だけの街で、本文は配信の facts から。運営が本番の390幅と重い見張りを見て決めた。#1537） |
 | 2026-12-10 | **ブリュッセルを検索に出した**（入口の面 `/travel/belgium/brussels`・記事 `brussels/{choco-moules,saturday}` の公開前の印を外した。記事だけの街で、2024年11月のヨーロッパ周遊1回目。本文は配信の facts から。運営が本番の390幅と重い見張りを見て決めた。#1537） |
+| 2026-12-12 | **ジョージアの記事だけの4街を検索に出した**（入口の面 `/travel/georgia/{kutaisi,borjomi,zugdidi,mestia}`・記事 `kutaisi/{cheese-bread,walk}` `borjomi/{arrival,falls-hike,quiet-town}` `zugdidi/{walk,eat-drink}` `mestia/first-days` の公開前の印を外した。行った街（2025-08〜09）。本文は配信の facts から。運営が本番の390幅と重い見張りを見て決めた。#1536） |
 
 
 ---

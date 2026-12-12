@@ -569,7 +569,7 @@ const THEME_ROWS: Omit<Theme, "href">[] = [
     placeholder: "例）島の住人の絵が入ったマグカップがほしい。朝いちばんに使うから、大きいの",
   },
   {
-    /* 応援所の使いかたの質問（#1480。決定の記録 0027）。PayPay の払いかた・ログインのしかた・
+    /* 応援所の使いかたの質問（#1480。決定の記録 0027）。払いかた・ログインのしかた・
        金額の変えかた・表示の意味を**公開の付箋で**聞いて、あやとの返事が溜まり、次の人も読める。
        面は応援所の「困ったとき」（`components/live/TipHelp.tsx`。`id="help"`）。応援所の面がどの紙でもいちばん下に
        組み込んだ（`components/tip/TipFrame.tsx` の `TipAskSlot`。#1478）ので、`at: "help"` で着く
@@ -586,7 +586,7 @@ const THEME_ROWS: Omit<Theme, "href">[] = [
     page: "/tip",
     at: "help",
     lead: "応援所の使いかたで、分からないこと。",
-    placeholder: "例）PayPay で払うとき、どこを押せばいい？",
+    placeholder: "例）Apple Pay で払うとき、どこを押せばいい？",
     noPic: true,
   },
   {

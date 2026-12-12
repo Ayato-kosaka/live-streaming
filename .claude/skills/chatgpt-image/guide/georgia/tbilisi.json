@@ -1,0 +1,671 @@
+{
+ "ja": "トビリシ",
+ "items": {
+  "guidebook": "python/data/guide/georgia/tbilisi/guidebook.json"
+ },
+ "ec2_dir": "/home/ubuntu/chatgpt/tbilisi",
+ "stitch": "Georgian",
+ "style": "editorial",
+ "style_ref": ".claude/skills/chatgpt-image/guide/bulgaria/sofia-style.webp",
+ "scene": "Scene: Tbilisi, the capital of Georgia, on a warm late-afternoon in early autumn. On the upper left, on a steep rocky hill, stands the Narikala Fortress: a long crenellated wall of pale sandy-grey stone with two round towers, following the ridge, faithful to the photo. At the foot of the hill in the middle ground, a cluster of low round brick domes of the sulphur baths, with a little white steam, and below them a jumble of old-town rooftops in terracotta and ochre, with a few wooden balconies and the small domed spire of a brick church, and a calm green-brown river bending along the lower right. The foreground is a quiet, simple sloping lane of warm stone and dry grass with a few grapevine leaves, where one tiny walker, seen from behind, strolls down toward the old town. Warm golden light from the right, a clear soft-blue sky. Palette: warm earth ochre, terracotta, vine green, pale stone.",
+ "title": {
+  "name": "トビリシ",
+  "label": "観光ガイド",
+  "catch": "「コーカサスの真珠」と称えられた街",
+  "kicker": "ジョージア"
+ },
+ "cover": {
+  "v": 1,
+  "bias": 0.5,
+  "file": "トビリシ-観光ガイド",
+  "title": {
+   "x": 0.95,
+   "y": 0.94,
+   "anchor": "br",
+   "scale": 0.85
+  },
+  "alt": "夕方の光の丘の上に続く、薄い砂色の石のナリカラ要塞の城壁。ふもとに丸いれんがの硫黄温泉の屋根と、旧市街の屋根。坂の道を下る小さな旅人の後ろ姿。トビリシの絵",
+  "note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。ナリカラ要塞と硫黄温泉は写真を形の手本として渡した。手前は字を重ねるための静かな坂の道。3:2 で描かせて 16:9 に切った。字なし",
+  "photos": [
+   "site/public/guide/georgia/tbilisi/photos/tbilisi-img-8846-1920-45b31b9c-500.webp",
+   "site/public/guide/georgia/tbilisi/photos/2014-tbilisi-aznie-siarkowe-w-ab-e765c05c-500.webp"
+  ]
+ },
+ "cover_tall": {
+  "v": 1,
+  "bias": 0.5,
+  "file": "トビリシ-観光ガイド-縦",
+  "title": {
+   "x": 0.5,
+   "y": 0.955,
+   "anchor": "bc",
+   "scale": 1.2
+  },
+  "alt": "夕方の光の丘の上に続くナリカラ要塞の城壁と、ふもとの丸い屋根の硫黄温泉、旧市街の屋根。トビリシの絵",
+  "note": "横と同じ頼みかたで縦に。2:3 で描かせて 4:5 に切った。字なし",
+  "photos": [
+   "site/public/guide/georgia/tbilisi/photos/tbilisi-img-8846-1920-45b31b9c-500.webp",
+   "site/public/guide/georgia/tbilisi/photos/2014-tbilisi-aznie-siarkowe-w-ab-e765c05c-500.webp"
+  ]
+ },
+ "areamap": {
+  "v": 1,
+  "layout": "layout1.png",
+  "file": "トビリシ-見どころマップ-地区分け",
+  "ratio": 0.8,
+  "sizes": [
+   1200,
+   800
+  ],
+  "fix": "POSITIONS MATTER MORE THAN DECORATION. Before painting, trace the layout: the river, every road and the five district colors must stay where they are in the layout, and each landmark sits exactly on its numbered dot. The Kura river runs from the lower right toward the upper left through the right half of the picture; the Narikala Fortress (1) is on the hill just west of the river in the lower right, the Peace Bridge (2) crosses the river just north of it, Freedom Square (3) and the Opera (4) are in the pink district in the middle, Mtatsminda Park (5) is on the hill in the lilac district at the left of the middle, the Dezerter Bazaar (6) is in the green district at the top, and Turtle Lake (7) is a small lake at the far left in the blue district. Keep every icon small so that it fits on its own dot and does not cover its neighbours. Leave the middle of each district calm and empty (only the wash and the roads): names will be placed there later. ",
+  "prompt": "Paint an illustrated sightseeing map of central Tbilisi, Georgia, as a tall portrait image (2:3, 1024x1536), using the attached layout as the exact base. North is up. Keep the blue river, every white road, every green area and the five colored districts in exactly the same place and the same shape as in the layout; do not move, add or remove roads or districts. This is a calm, clean picture map: do NOT draw any houses, buildings, rooftops, trees, people, boats or cars, except for the seven landmarks below. The land between the roads stays flat warm cream paper with a faint watercolor texture; green areas are flat soft green watercolor washes; the river is a soft blue ribbon; roads are clean cream-white ribbons. Paint the five districts as flat translucent watercolor washes in their own colors from the layout (warm yellow for the old town, soft pink for the Rustaveli Avenue district, soft lavender for the Mtatsminda hill, soft mint green for the Chugureti district, soft sky blue for the Turtle Lake district), with gently darker soft edges, so the roads inside them stay visible. At each numbered dark dot in the layout, draw ONE small cute illustrated landmark (about 7% of the image width), standing exactly on its dot with a soft contact shadow; do NOT draw the numbers or the dots themselves: 1 the Narikala Fortress (a short crenellated wall of pale sandy stone with two round towers on a small rocky hill); 2 the Bridge of Peace (a slim curved pedestrian bridge of glass and steel in pale silver, crossing the river); 3 Freedom Square (a small round paved square with a slim column topped by a tiny golden figure); 4 the Opera and Ballet Theatre (a small pale building with a Moorish-style facade of arches and two little domes); 5 Mtatsminda Park (a small Ferris wheel on a green hill, with a tiny funicular car on a thin line); 6 the Dezerter Bazaar (a small shed with a green roof, with a few round baskets of vegetables in front); 7 Turtle Lake (a small blue lake with a tiny turtle-shaped island and two small trees on its shore). These seven landmarks are the only drawn objects on the map.",
+  "alt": "トビリシの見どころマップ（地区分け）。旧市街・ルスタヴェリ通り周辺・ムタツミンダ・チュグレティ・タートルレイク周辺の5つの地区を色で分け、名前を書いた絵地図。ナリカラ要塞・平和橋・自由広場・オペラ劇場・ムタツミンダ公園・デゼルテリ市場・タートルレイクの目印の絵と名前つき",
+  "note": "OpenStreetMap（OpenFreeMap のベクトルタイル）から作った字の無い下敷き（道・川・地区の色・目印7か所の番号。guide_art.py layout）を渡し、その配置どおりに、水彩の地図（#1228 の D2）として描かせた。北が上。地区の名前・題の帯・目印の名前は描かせず、こちらで面と同じ丸ゴシックで焼いた（#1262・#332。番号の点は足さない）。ムツヘタ・ジョージアの年代記・シグナギは地図の外（矢印）",
+  "bbox": {
+   "west": 44.745,
+   "east": 44.825,
+   "south": 41.655,
+   "north": 41.745
+  },
+  "districts": [
+   {
+    "id": "old",
+    "color": "#ffd98a",
+    "poly": [
+     [
+      41.6975,
+      44.8035
+     ],
+     [
+      41.6975,
+      44.8115
+     ],
+     [
+      41.693,
+      44.8145
+     ],
+     [
+      41.686,
+      44.815
+     ],
+     [
+      41.684,
+      44.81
+     ],
+     [
+      41.6855,
+      44.8045
+     ],
+     [
+      41.6915,
+      44.803
+     ]
+    ]
+   },
+   {
+    "id": "rustaveli",
+    "color": "#ffc4d2",
+    "poly": [
+     [
+      41.705,
+      44.793
+     ],
+     [
+      41.705,
+      44.8
+     ],
+     [
+      41.699,
+      44.8025
+     ],
+     [
+      41.6925,
+      44.8025
+     ],
+     [
+      41.6905,
+      44.7985
+     ],
+     [
+      41.695,
+      44.793
+     ]
+    ]
+   },
+   {
+    "id": "mtatsminda",
+    "color": "#d9ccf5",
+    "poly": [
+     [
+      41.7005,
+      44.774
+     ],
+     [
+      41.7005,
+      44.791
+     ],
+     [
+      41.6925,
+      44.792
+     ],
+     [
+      41.687,
+      44.786
+     ],
+     [
+      41.689,
+      44.776
+     ]
+    ]
+   },
+   {
+    "id": "chugureti",
+    "color": "#bfe3d0",
+    "poly": [
+     [
+      41.7255,
+      44.7905
+     ],
+     [
+      41.7255,
+      44.804
+     ],
+     [
+      41.7085,
+      44.805
+     ],
+     [
+      41.7065,
+      44.7985
+     ],
+     [
+      41.7085,
+      44.7925
+     ]
+    ]
+   },
+   {
+    "id": "turtle",
+    "color": "#bcd9f2",
+    "poly": [
+     [
+      41.7075,
+      44.748
+     ],
+     [
+      41.7075,
+      44.76
+     ],
+     [
+      41.695,
+      44.761
+     ],
+     [
+      41.694,
+      44.749
+     ]
+    ]
+   }
+  ],
+  "marks": [
+   {
+    "n": 1,
+    "what": "ナリカラ要塞",
+    "lat": 41.687729,
+    "lon": 44.809111
+   },
+   {
+    "n": 2,
+    "what": "平和橋",
+    "lat": 41.692977,
+    "lon": 44.808057
+   },
+   {
+    "n": 3,
+    "what": "自由広場",
+    "lat": 41.693652,
+    "lon": 44.80115
+   },
+   {
+    "n": 4,
+    "what": "オペラ・バレエ劇場",
+    "lat": 41.701107,
+    "lon": 44.796309
+   },
+   {
+    "n": 5,
+    "what": "ムタツミンダ公園",
+    "lat": 41.69304,
+    "lon": 44.779477
+   },
+   {
+    "n": 6,
+    "what": "デゼルテリ市場",
+    "lat": 41.721198,
+    "lon": 44.794198
+   },
+   {
+    "n": 7,
+    "what": "タートルレイク",
+    "lat": 41.700391,
+    "lon": 44.754455
+   }
+  ],
+  "title": {
+   "name": "トビリシ",
+   "label": "見どころマップ"
+  },
+  "names": [
+   {
+    "id": "narikala",
+    "label": [
+     "ナリカラ要塞"
+    ],
+    "x": 0.84,
+    "y": 0.72
+   },
+   {
+    "id": "bridge",
+    "label": [
+     "平和橋"
+    ],
+    "x": 0.78,
+    "y": 0.535
+   },
+   {
+    "id": "freedom",
+    "label": [
+     "自由広場"
+    ],
+    "x": 0.71,
+    "y": 0.625
+   },
+   {
+    "id": "opera",
+    "label": [
+     "オペラ劇場"
+    ],
+    "x": 0.66,
+    "y": 0.43
+   },
+   {
+    "id": "mtatsminda",
+    "label": [
+     "ムタツミンダ公園"
+    ],
+    "x": 0.5,
+    "y": 0.645
+   },
+   {
+    "id": "turtle",
+    "label": [
+     "タートルレイク"
+    ],
+    "x": 0.115,
+    "y": 0.535
+   }
+  ],
+  "areas": [
+   {
+    "id": "old",
+    "name": "旧市街",
+    "label": [
+     "旧市街"
+    ],
+    "local": "ძველი თბილისი",
+    "color": "#ffd98a",
+    "x": 0.89,
+    "y": 0.81,
+    "source": [
+     "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
+     "https://eurasia.travel/ja/georgia/tbilisi/"
+    ]
+   },
+   {
+    "id": "rustaveli",
+    "name": "ルスタヴェリ通り周辺",
+    "label": [
+     "ルスタヴェリ通り",
+     "周辺"
+    ],
+    "local": "შოთა რუსთაველის გამზირი",
+    "color": "#ffc4d2",
+    "x": 0.53,
+    "y": 0.755,
+    "source": [
+     "https://eurasia.travel/ja/georgia/tbilisi/",
+     "https://loudavymkrokem.cz/ja/tbilisi-georgia-travel-tips/"
+    ]
+   },
+   {
+    "id": "mtatsminda",
+    "name": "ムタツミンダ",
+    "label": [
+     "ムタツミンダ"
+    ],
+    "local": "მთაწმინდა",
+    "color": "#d9ccf5",
+    "x": 0.43,
+    "y": 0.52,
+    "source": [
+     "https://eurasia.travel/ja/georgia/tbilisi/",
+     "https://loudavymkrokem.cz/ja/tbilisi-georgia-travel-tips/"
+    ]
+   },
+   {
+    "id": "chugureti",
+    "name": "チュグレティ",
+    "label": [
+     "チュグレティ"
+    ],
+    "local": "ჭუღურეთი",
+    "color": "#bfe3d0",
+    "x": 0.44,
+    "y": 0.34,
+    "source": [
+     "https://eurasia.travel/ja/georgia/tbilisi/",
+     "https://en.wikivoyage.org/wiki/Tbilisi"
+    ]
+   },
+   {
+    "id": "turtle",
+    "name": "タートルレイク周辺",
+    "label": [
+     "タートルレイク",
+     "周辺"
+    ],
+    "local": "კუს ტბა",
+    "color": "#bcd9f2",
+    "x": 0.19,
+    "y": 0.635,
+    "source": [
+     "https://eurasia.travel/ja/georgia/tbilisi/",
+     "https://en.wikivoyage.org/wiki/Tbilisi"
+    ]
+   }
+  ],
+  "beyond": [
+   {
+    "id": "mtskheta",
+    "name": "ムツヘタ",
+    "local": "მცხეთა",
+    "lat": 41.846295,
+    "lon": 44.719559,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Tbilisi"
+    ],
+    "x": 0.2,
+    "y": 0.2,
+    "dir": "n"
+   },
+   {
+    "id": "chronicle",
+    "name": "ジョージアの年代記",
+    "local": "საქართველოს მატიანე",
+    "lat": 41.770666,
+    "lon": 44.810398,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Tbilisi"
+    ],
+    "x": 0.85,
+    "y": 0.2,
+    "dir": "n"
+   },
+   {
+    "id": "sighnaghi",
+    "name": "シグナギ",
+    "local": "სიღნაღი",
+    "lat": 41.618993,
+    "lon": 45.922812,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Kakheti"
+    ],
+    "x": 0.95,
+    "y": 0.33,
+    "dir": "e"
+   }
+  ],
+  "base": {
+   "by": "© OpenStreetMap contributors",
+   "licence": "https://www.openstreetmap.org/copyright"
+  }
+ },
+ "food": {
+  "model": "bulgaria/sofia:food-shopska-salata",
+  "note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。",
+  "items": {
+   "khinkali": {
+    "desc": "Georgian khinkali: five or six big plump dumplings with a twisted, pleated knot of dough on top pointing up, steaming, on a plain round white plate, one dumpling cut open to show the juicy minced-meat filling and a little broth, a few cracks of black pepper on top.",
+    "alt": "白い皿に盛ったヒンカリ。ねじった生地の頭が上を向き、1つは割って肉汁の詰め物が見える"
+   },
+   "imeruli": {
+    "desc": "Imeruli khachapuri: a round flat golden-brown cheese bread, one wedge cut away to show the stretchy melted white cheese filling inside, on a wooden board, a small piece of butter melting on top.",
+    "alt": "丸く平たいイメルリ・ハチャプリ。1切れ切り分けた断面にとろけたチーズ"
+   },
+   "adjaruli": {
+    "desc": "Adjaruli khachapuri: a boat-shaped baked bread with crisp golden edges, the open middle filled with melted white cheese, a glossy orange egg yolk in the center and a small cube of butter melting on it, on a round board.",
+    "alt": "舟の形のパンに、とろけたチーズと卵黄とバターをのせたアジャルリ・ハチャプリ"
+   },
+   "mtsvadi": {
+    "desc": "Georgian mtsvadi: two metal skewers of charcoal-grilled pork chunks with browned, slightly charred edges, laid across a long plain plate with sliced raw red onion rings and a few sprigs of fresh herbs.",
+    "alt": "炭火で焼いた肉の串2本と、輪切りの玉ねぎのムツヴァディ"
+   },
+   "lobio": {
+    "desc": "Georgian lobio: a small round brown clay pot of thick reddish-brown stewed kidney beans with a little steam, beside a golden round piece of cornbread (mchadi) and a few thin slices of red onion and a sprig of coriander.",
+    "alt": "素焼きの小さな壺に入った豆の煮込みと、トウモロコシのパンのロビオ"
+   },
+   "shkmeruli": {
+    "desc": "Shkmeruli: a small round dark brown clay pan of golden-browned chicken pieces in a thick white garlic cream sauce, still bubbling, with whole garlic cloves and a sprinkle of fresh herbs.",
+    "alt": "素焼きの鍋の中の、白いにんにくクリームで煮た鶏のシュクメルリ"
+   },
+   "kharcho": {
+    "desc": "Georgian kharcho: a deep round ceramic bowl of a reddish-orange beef soup with tender beef pieces and rice, topped with chopped fresh coriander, a thin sheen of red oil on top, steam rising, a spoon resting in it.",
+    "alt": "赤みのあるスープに牛肉と米、刻んだ香草を盛ったハルチョの深い鉢"
+   },
+   "elarji": {
+    "desc": "Elarji: a shallow brown clay dish of bright yellow cornmeal porridge, with long strings of stretchy white melted cheese pulled up by a wooden spoon held above it, a pinch of dried herbs on top.",
+    "alt": "黄色いとうもろこしの粥から、よく伸びる白いチーズが糸を引くエラルジ"
+   },
+   "kubdari": {
+    "desc": "Kubdari: a thick round flat bread with a golden crust cut in half to show a dense spiced minced-meat filling inside, one half propped against the other, on a plain round wooden board.",
+    "alt": "厚い丸いパンを割った切り口に、味つけした肉の具が詰まったクブダリ"
+   },
+   "satsivi": {
+    "desc": "Satsivi: a plain round white plate of cold sliced chicken covered in a thick cream-beige walnut sauce, with a sprinkle of red paprika oil, a scatter of bright red pomegranate seeds and a few fresh coriander leaves.",
+    "alt": "クリーム色のくるみのソースをかけた冷たい鶏肉に、ざくろの実と香草を散らしたサツィヴィ"
+   },
+   "chakhokhbili": {
+    "desc": "Chakhokhbili: a round dark clay pot of chicken pieces stewed in a bright red tomato sauce, with plenty of chopped fresh herbs and a few green pepper rings on top, steam rising.",
+    "alt": "赤いトマトで煮た鶏肉に、香草をたっぷりのせた土鍋のチャホフビリ"
+   },
+   "chashushuli": {
+    "desc": "Chashushuli: a shallow round ceramic dish of bite-size beef pieces in a thick glossy red tomato sauce with onion and chopped herbs, a slice of plain bread beside it.",
+    "alt": "とろりとしたトマトの煮汁に、ひと口大の肉を入れたチャシュシュリ"
+   },
+   "chakapuli": {
+    "desc": "Georgian chakapuli: a round dark clay pot of lamb stew with a green broth, full of fresh tarragon and parsley leaves and a few small sour green plums floating among tender pieces of meat, a ladle resting on the rim, steam rising.",
+    "alt": "緑の香草と小さな酸っぱい緑の実が浮かぶ、肉の煮込みの鍋チャカプリ"
+   },
+   "pkhali": {
+    "desc": "Georgian pkhali: three small round dumplings of minced vegetable and walnut paste, one bright green (spinach), one deep magenta-red (beetroot) and one pale green, each topped with ruby pomegranate seeds, on a plain white plate with a sprig of coriander.",
+    "alt": "緑とえんじ色の小さな丸い団子に、ざくろの実をのせて並べたプハリ"
+   },
+   "kupati": {
+    "desc": "Georgian kupati: a thick, browned, crisp-skinned sausage, cut on the diagonal into thick slices and fanned out on a plain round plate, with slices of raw onion and a small bowl of dark red sauce beside it.",
+    "alt": "こんがり焼いた太いソーセージを斜めに切って並べたクパティ"
+   },
+   "shoti": {
+    "desc": "Shoti: a long, canoe-shaped loaf of bread with two pointed ends and a golden-brown crust with a few dark baked spots, one end torn open to show the soft white crumb, on a plain wooden board.",
+    "alt": "両端がとがった、舟のような形の細長いパン、ショティ"
+   },
+   "churchkhela": {
+    "desc": "Churchkhela: three long candle-shaped sticks hanging from a string, each made of walnuts threaded on a string and dipped in a thick glossy brown-purple grape-juice coating, one cut across to show the walnuts inside, on a wooden surface.",
+    "alt": "くるみをぶどうの汁の膜で包んだ細長い棒が数本ぶら下がるチュルチヘラ"
+   },
+   "gozinaki": {
+    "desc": "Gozinaki: a small stack of glossy golden diamond-shaped bars of chopped walnuts set in honey, a few whole walnuts and a small jar of honey with a wooden dipper beside them, on a plain round plate.",
+    "alt": "刻んだくるみをはちみつで固めた、ひし形のゴズィナキ"
+   },
+   "tklapi": {
+    "desc": "Tklapi: thin sheets of dried fruit leather, one rolled into a tube and one unrolled, flat, in deep red and orange-yellow shades, on a small round wooden board with two fresh plums beside them.",
+    "alt": "薄く干した赤と橙の果物の板を、巻いたものと広げたもののトクラピ"
+   },
+   "wine": {
+    "desc": "Georgian wine: a glass of deep ruby-red wine, a round terracotta clay jar (qvevri) with a narrow neck standing behind it, and a bunch of dark purple grapes with a green leaf in front.",
+    "alt": "深い赤のワインのグラスと、素焼きの甕、ぶどうの房"
+   },
+   "chacha": {
+    "desc": "Chacha: a small clear shot glass filled with transparent grape spirit, next to a small bunch of pale green grapes and a few grape leaves, on a plain wooden surface.",
+    "alt": "透きとおったチャチャの小さなグラスと、ぶどうの房"
+   },
+   "borjomi": {
+    "desc": "Borjomi mineral water: a small green glass bottle with a plain silver cap and a plain unlabeled body, next to a tall glass of sparkling water with bubbles and a slice of lemon. No label text.",
+    "alt": "緑のガラスの小さな瓶と、水を注いだグラス"
+   },
+   "lagidze": {
+    "desc": "Lagidze water: a tall clear glass of fizzy soda tinted a bright natural pink-red, with bubbles, ice cubes and a thin slice of pear on the rim, a small empty glass bottle beside it.",
+    "alt": "ピンクがかった赤のシロップを混ぜた、氷と泡の炭酸のグラス"
+   },
+   "tarkhuna": {
+    "desc": "Tarkhuna: a tall clear glass of bright emerald-green tarragon lemonade with ice cubes and bubbles, a few fresh tarragon sprigs and a lemon slice on the rim.",
+    "alt": "鮮やかな緑のタラゴンのレモネードのグラスと、タラゴンの葉"
+   }
+  }
+ },
+ "buy": {
+  "model": "bulgaria/sofia:buy-rose-oil",
+  "note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。",
+  "items": {
+   "churchkhela": {
+    "desc": "A bundle of five long churchkhela sticks, tied together at the top with a plain string and standing slightly fanned out: each is a candle-shaped stick of walnuts coated in a glossy dark brown-purple grape-juice skin, one cut open at the end to show the walnuts inside.",
+    "alt": "くるみを包んだ茶色の細長い棒が束になって並ぶチュルチヘラ"
+   },
+   "tklapi": {
+    "desc": "Three tightly rolled tubes of tklapi dried fruit leather in deep red and orange-yellow, tied with a plain string, with a loose unrolled sheet leaning behind them.",
+    "alt": "くるくる巻いた、赤と橙の果物の干した板トクラピ"
+   },
+   "wine": {
+    "desc": "Two bottles of Georgian red wine, dark green glass with plain unlabeled bodies and corks, standing side by side with a few dark purple grapes and a green vine leaf in front.",
+    "alt": "赤ワインの瓶2本と、ぶどうの葉"
+   },
+   "chacha": {
+    "desc": "One clear glass bottle of chacha grape spirit with a plain cork and a plain unlabeled body, and a small clear shot glass beside it, a little bunch of pale grapes in front.",
+    "alt": "透きとおった酒の瓶と、小さなグラス"
+   },
+   "cognac": {
+    "desc": "A Georgian brandy in a clear bottle of amber liquid with a plain unlabeled body standing in an open plain dark cardboard gift box, with a round brandy glass holding a little amber brandy beside it.",
+    "alt": "箱に入った琥珀色のブランデーの瓶と、ふくらんだグラス"
+   },
+   "tea": {
+    "desc": "A small plain kraft-paper box of loose Georgian black tea leaves, open at the top to show the dark curled leaves, beside a white porcelain cup of amber tea with a little steam and a green tea sprig.",
+    "alt": "茶葉の入った小さな紙の箱と、琥珀色の紅茶のカップ"
+   },
+   "borjomi": {
+    "desc": "Two small green glass bottles of Borjomi mineral water, plain unlabeled bodies with silver caps, standing side by side with a few drops of condensation.",
+    "alt": "緑のガラスの小さな瓶が2本"
+   },
+   "tkemali": {
+    "desc": "A small glass jar of tkemali plum sauce, a reddish-green thick sauce, with a plain cap, and three fresh blue-purple and green plums with a leaf beside it.",
+    "alt": "赤みがかった緑のすもものソースの小瓶と、すもも"
+   },
+   "antiques": {
+    "desc": "A small group of flea-market antiques on a plain wooden surface: an old silver filigree bracelet and a ring with a red stone, a tarnished silver cup, and a little old wooden lute-like instrument (a panduri) leaning behind them.",
+    "alt": "古い銀の腕輪と赤い石の指輪、銀のカップ、うしろに立てかけた古い弦楽器"
+   }
+  }
+ },
+ "do": {
+  "note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の場所は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+  "shape": "card43",
+  "items": {
+   "cable": {
+    "ja": "ロープウェイでナリカラ要塞へ上りたい",
+    "desc": "the cable car ride up to Narikala Fortress; the view from the cabin is the hero. Composition: seen from inside a small gondola cabin, a big open window frame in the foreground with the thin cable and the cabin's edge; through the window, below, the green-brown Kura river, a slim curved pedestrian bridge and the terracotta rooftops of the old town; ahead on the hill, the long crenellated wall of Narikala Fortress in pale sandy-grey stone with round towers, faithful to the photo. In the lower left of the cabin, one tiny rider, seen from behind, holds the rail and looks out. Light: warm clear late-morning sun from the right, soft haze over the city. Palette: terracotta, river green-brown, pale sandy stone, soft blue sky.",
+    "alt": "ゴンドラの窓から見えるクラ川と旧市街の屋根、丘の上のナリカラ要塞の城壁。外を眺める小さな後ろ姿の絵",
+    "photos": [
+     "site/public/guide/georgia/tbilisi/photos/tbilisi-img-8846-1920-45b31b9c-500.webp"
+    ],
+    "ref": [
+     "site/public/guide/georgia/tbilisi/photos/tbilisi-img-8846-1920-45b31b9c-500.webp"
+    ]
+   },
+   "baths": {
+    "ja": "硫黄温泉に入りたい",
+    "desc": "the old sulphur bath district; the round brick domes are the hero. Composition: a low, close view of a cluster of low rounded brick domes and small tiled roofs of the sulphur baths, with small round skylight holes in the domes and white steam drifting from them, faithful to the photo; a narrow stone lane in the foreground leads to a small arched doorway on the right, and one tiny visitor in a light coat, seen from behind, walks toward it with a folded towel under the arm. A steep rocky hill with a hint of the fortress wall rises behind. Light: soft cool morning light, with warm light spilling from the doorway. Palette: warm brick red, pale steam white, grey-blue shadows, a little turquoise in the door.",
+    "alt": "丸いれんがの屋根が並ぶ硫黄温泉と、立ちのぼる白い湯けむり。入口へ歩く小さな後ろ姿の絵",
+    "photos": [
+     "site/public/guide/georgia/tbilisi/photos/2014-tbilisi-aznie-siarkowe-w-ab-e765c05c-500.webp"
+    ],
+    "ref": [
+     "site/public/guide/georgia/tbilisi/photos/2014-tbilisi-aznie-siarkowe-w-ab-e765c05c-500.webp"
+    ]
+   },
+   "oldtown": {
+    "ja": "旧市街を歩きたい",
+    "desc": "a walk through the old town; the carved wooden balconies are the hero. Composition: a narrow cobbled lane curving gently away from the lower left toward the middle, lined on both sides with old two- and three-storey houses in faded ochre, salmon-pink and pale blue, each with a carved wooden balcony overhanging the lane and vines trailing from the railings; far at the end of the lane, a slim brick church bell tower under a clear sky. Hanging flower pots and a few cafe chairs. One tiny walker in a light jacket, seen from behind, strolls up the lane. Light: low golden afternoon sun from the right, long soft shadows across the cobbles. Palette: faded ochre, salmon pink, dusty blue, warm brown wood, vine green.",
+    "alt": "木のバルコニーが張り出した石畳の路地と、奥の教会の鐘楼。歩く小さな後ろ姿の絵",
+    "photos": [
+     "site/public/guide/georgia/tbilisi/photos/tbilisi-86-anchiskhati-basilica-bd6ac6de-500.webp",
+     "site/public/guide/georgia/tbilisi/photos/rezo-gabriadze-marionette-theate-92026d1d-500.webp"
+    ],
+    "ref": [
+     "site/public/guide/georgia/tbilisi/photos/tbilisi-86-anchiskhati-basilica-bd6ac6de-500.webp",
+     "site/public/guide/georgia/tbilisi/photos/rezo-gabriadze-marionette-theate-92026d1d-500.webp"
+    ]
+   },
+   "mtatsminda": {
+    "ja": "ムタツミンダでケーブルカーに乗りたい",
+    "desc": "Mtatsminda hill above the city; the little funicular and the Ferris wheel are the heroes. Composition: a high, wide view from the hillside, with a small old-fashioned funicular car climbing a straight track on a steep green slope in the lower middle; at the top on the right, the round Ferris wheel with a few colourful cabins and the slim white TV tower behind it, faithful to the photo; below on the left, the whole city spreads out in a haze of terracotta roofs with the river and distant hills. One tiny visitor on the path at the lower left, seen from behind, looks at the view. Light: a late-afternoon glow with long clear shadows and a pale violet haze on the far hills. Palette: green hillside, terracotta, soft violet haze, a bit of red and yellow in the cabins.",
+    "alt": "山の斜面をのぼる小さなケーブルカーと、丘の上の観覧車。眼下に広がる街の絵",
+    "photos": [
+     "site/public/guide/georgia/tbilisi/photos/mtatsminda-park-january-2013-11-f54dc57d-500.webp"
+    ],
+    "ref": [
+     "site/public/guide/georgia/tbilisi/photos/mtatsminda-park-january-2013-11-f54dc57d-500.webp"
+    ]
+   },
+   "rustaveli": {
+    "ja": "ルスタヴェリ通りを歩きたい",
+    "desc": "a stroll along Rustaveli Avenue at dusk; the Moorish-style opera house is the hero. Composition: a wide tree-lined boulevard with tall plane trees on both sides and wide pavements, with the Opera and Ballet Theatre on the right: a pale cream facade with horseshoe-shaped arches, two small domes and fine geometric ornaments, faithful to the photo; warm lights glowing in its windows. Along the pavement a few tiny people walk and chat, one seen from behind in the lower left. Old-fashioned street lamps and a tram-like bus far down the avenue. Light: blue evening sky turning orange at the horizon, warm window lights. Palette: cream, deep green plane trees, dusk blue, warm orange lamp light.",
+    "alt": "並木の大通りと、窓に灯りがともるムーア風のオペラ劇場。歩く小さな人たちの絵",
+    "photos": [
+     "site/public/guide/georgia/tbilisi/photos/national-opera-house-tbilisi-geo-1ffb4b75-500.webp",
+     "site/public/guide/georgia/tbilisi/photos/rustaveli-avenue-tbilisi-2970701-70871dd2-500.webp"
+    ],
+    "ref": [
+     "site/public/guide/georgia/tbilisi/photos/national-opera-house-tbilisi-geo-1ffb4b75-500.webp",
+     "site/public/guide/georgia/tbilisi/photos/rustaveli-avenue-tbilisi-2970701-70871dd2-500.webp"
+    ]
+   },
+   "food": {
+    "ja": "ヒンカリとハチャプリを食べ歩きたい",
+    "desc": "a table meal of khinkali and khachapuri; the food is the hero. Composition: a top-down three-quarter view of a rustic dark wooden table; in the middle a large round white enamel plate with six big steaming khinkali, the twisted dough knots pointing up; on the right a golden boat-shaped Adjaruli khachapuri with a runny egg yolk and a piece of butter melting in the cheese, one hand (seen from the side) tearing off the edge of the bread to dip it; on the left a small bowl of coarse salt, black pepper and fresh coriander, and a tall glass of amber wine. Light: warm evening lamplight with soft steam rising and a cool blue dusk coming in from the left. Palette: creamy white, warm brown wood, golden cheese, a touch of herb green. No cloth on the table.",
+    "alt": "木の卓に並ぶ、湯気の立つヒンカリの皿と、卵黄がのった舟形のハチャプリ。パンをちぎる手元の絵"
+   },
+   "mtskheta": {
+    "ja": "ムツヘタへ世界遺産を見に行きたい",
+    "desc": "a day trip to Mtskheta, the old capital; the hilltop monastery over the river is the hero. Composition: a tall view from a path on a hillside: on a rocky summit in the upper middle, the small stone Jvari Monastery with a cross-shaped plan and a low cone-shaped dome, in warm sandy-grey stone, faithful to the photo; far below, the confluence of two rivers, one clear green and one muddy brown, joining at the old town with a tiny stone-roofed church. On the dry grass path in the lower left, one tiny traveller with a small backpack, seen from behind, walks toward the monastery. Light: crisp golden morning light with long shadows over the hills. Palette: dry golden grass, sandy stone, river green and brown, a pale blue sky.",
+    "alt": "川の合流点を見下ろす山の上の石造りの修道院と、道を行く小さな旅人の後ろ姿の絵",
+    "photos": [
+     "site/public/guide/georgia/tbilisi/photos/georgia-jvari-monastery-img-9345-479472b4-500.webp",
+     "site/public/guide/georgia/tbilisi/photos/svetitskhoveli-cathedral-09-23-3-bd0c90c1-500.webp"
+    ],
+    "ref": [
+     "site/public/guide/georgia/tbilisi/photos/georgia-jvari-monastery-img-9345-479472b4-500.webp",
+     "site/public/guide/georgia/tbilisi/photos/svetitskhoveli-cathedral-09-23-3-bd0c90c1-500.webp"
+    ]
+   },
+   "wine": {
+    "ja": "シグナギでワインの産地を歩きたい",
+    "desc": "wine country at Sighnaghi in Kakheti; the vineyard hill town is the hero. Composition: a wide view over rows of green grapevines with heavy purple grape bunches in the lower foreground, and a hill town of pale pastel houses with red-tiled roofs and a long stone wall with round towers on the ridge behind, faithful to the photo; beyond, a broad valley with the snowy Caucasus far away. In the lower right, on a stone ledge, a big clay qvevri jar half buried in the earth, and a small table with two glasses of amber wine. One tiny walker in a sun hat, seen from behind, strolls along a path between the vines. Light: warm soft late-afternoon sun with a golden haze. Palette: vine green, grape purple, terracotta roofs, pastel pink and cream, hazy blue mountains.",
+    "alt": "ぶどう畑と、丘の上のパステルの家と城壁の町シグナギ。土の甕とワインのグラス、畑の道を歩く小さな後ろ姿の絵",
+    "photos": [
+     "site/public/guide/georgia/tbilisi/photos/sighnagi-2009-61c412d3-500.webp"
+    ],
+    "ref": [
+     "site/public/guide/georgia/tbilisi/photos/sighnagi-2009-61c412d3-500.webp"
+    ]
+   }
+  }
+ }
+}
