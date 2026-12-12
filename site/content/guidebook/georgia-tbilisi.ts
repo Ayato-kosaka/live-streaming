@@ -2678,7 +2678,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "date": "2026-06-28"
      },
      "story": [
-      "ハチャプリは700円ぐらいで高いですが、おすすめはシュクメルリです。"
+      "ハチャプリは700円ぐらいで高いので、私ならシュクメルリにします。"
      ]
     }
    },
@@ -4275,6 +4275,6 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-11",
  "updated": "2026-12-12",
- "hash": "1cd14177f07425b0"
+ "hash": "f914925cc81579d4"
 }
 /* END GUIDE */;
