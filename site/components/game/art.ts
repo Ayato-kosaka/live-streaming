@@ -262,6 +262,16 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
   ["cliff-rock-b", K_LANDMARK, 70, 120, { sprite: "rock-large-b" }],
   ["mountain-ridge-1", K_LANDMARK, 180, 270, { sprite: "rock-tall-b" }],
   ["string-lights-depth", K_PROP, 80, 30, { sprite: "lantern" }],
+  /* 島のくらし Ver.4 の島（`v4/island4.ts`）だけが置く物。飲食店の店構え（地区ごと）・休む場所のベンチ・乗り場の停留所・
+     展望台・揺する木・掘る所（V-D05-9）。いまの島（`islands/balkans.ts`）は置かない */
+  ["eatery-bazaar", K_PROP, 96, 80, { game: "market-stall-1" }],
+  ["eatery-newtown", K_PROP, 96, 80, { game: "market-stall-2" }],
+  ["eatery-oldtown", K_PROP, 84, 80, { game: "market-stall-3" }],
+  ["rest-bench", K_PROP, 46, 60, { game: "bench" }],
+  ["bus-stop", K_PROP, 84, 70, { sprite: "signpost-flags" }],
+  ["lookout-deck", K_PROP, 70, 84, { game: "pergola" }],
+  ["gather-shake-tree", K_PROP, 110, 80, { game: "tree-olive" }],
+  ["gather-dig-spot", K_PROP, 30, 56, { sprite: "rock-small" }],
   /* 平らな地面の絵（flat の層。奥行きを背の欄に） */
   ["pond-ice", K_TOWN, 76, 156, { game: "paving-1", flat: true }],
   ["paving-yellow-1", K_TOWN, 50, 100, { game: "paving-1", flat: true }],

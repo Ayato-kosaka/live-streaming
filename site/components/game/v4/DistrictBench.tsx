@@ -15,13 +15,14 @@
  * - **採る**: 出ている採集ポイント（口の `gather.points`）は、その場所に食材の絵を出す。着くと採る札を出す
  * - **展望台**: 島に名所が1つも建っていないあいだは、遠くに何も見えないことを出す（口の `photo.ready`。V-C06-2）
  *
- * 遊ぶ島の画面ではない。配置が決まりどおりに歩けるかを、運営とテスターが見るための台。地図の見た目・地区の見た目・
- * 飲食店の店構えの絵はあとで決める（V-D05-9）。ここは、いまある絵だけで描く。
+ * 遊ぶ島の画面ではない。配置が決まりどおりに歩けるかを、運営とテスターが見るための台。Ver.4 で足した物（地区ごとの
+ * 飲食店の店構え・休む場所のベンチ・乗り場の停留所・展望台・揺する木・掘る所・編集所。V-D05-9）は、島の定義の飾りと
+ * 建物の絵を、島と同じ縮尺で引きの絵の上に重ねる。
  */
 
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import type { MaterialId } from "@/content/game";
-import { ART, gameSize, materialArt, smallSrc } from "../art";
+import { ART, K_PROP, gameSize, materialArt, smallSrc } from "../art";
 import { keepersOn } from "../keepers";
 import { makeGeo, WALK_SPEED } from "../layout";
 import { BALKANS } from "../islands/balkans";
@@ -156,6 +157,16 @@ const LABEL_AT: Record<string, "below" | "right" | "left" | "upright"> = {
 };
 /** 島ぜんぶの絵で名前を出す行き先（ほかの名前は寄ってから） */
 const ALL_LABELS = new Set(["hostel", "busstop", "deck", "eats-bazaar", "eats-newtown", "eats-oldtown"]);
+/** Ver.4 で足した飾り（店構え・ベンチ・停留所・展望台・揺する木・掘る所）。手前（南）を後に描く */
+const NEW_DECOR = D.decor.filter((p) => /^(eats-|rest-|ride-stop$|deck$|gather-)/.test(p.zone ?? "")).sort((a, b) => a.y - b.y);
+/** 飾りの絵の幅（単位）。島と同じ縮尺（小物の仲間） */
+const decorW = (k: string) => (gameSize(k)?.w ?? 0) * K_PROP;
+/** 編集所（種の小屋の建物。絵の背を定義の背に合わせる。`art.ts` の `townArt` と同じ縮尺） */
+const STUDIO = D.seedShed;
+const studioW = (() => {
+  const e = STUDIO ? gameSize(STUDIO.art) : null;
+  return STUDIO && e ? (e.w * STUDIO.h) / (e.h * e.anchor[1]) : 0;
+})();
 
 /** 目録の絵を、足元を (x, y) に合わせて幅 w で置く */
 function Pic({ k, x, y, w, src, flip }: { k: string; x: number; y: number; w: number; src?: string; flip?: boolean }) {
@@ -378,12 +389,9 @@ export default function DistrictBench({ v, busy, setBusy, api, setView }: Props)
               <ellipse key={`sv${i}`} cx={x} cy={y - 12} rx={26} ry={16} className="ds4-slot" strokeWidth={u(1.5)} />
             ),
           )}
-          {/* 飲食店街の店の置き場・休む場所のベンチ・乗り場の道しるべ */}
-          {EATS4.flatMap((e) => e.shops.map(([x, y], i) => <Pic key={`${e.street}${i}`} k={`market-stall-${(i % 3) + 1}`} x={x} y={y + 30} w={90} flip={i === 2} />))}
-          {D.decor.filter((p) => p.zone?.startsWith("rest-")).map((p, i) => (
-            <Pic key={`b${i}`} k="bench" x={p.x} y={p.y + 10} w={62} flip={p.flip} />
-          ))}
-          {D.decor.filter((p) => p.zone === "ride-stop").map((p, i) => <Pic key={`r${i}`} k="adventure-signpost" x={p.x} y={p.y} w={60} />)}
+          {/* 編集所（引きの絵の種の小屋の上に重ねる）と、Ver.4 で足した飾り（店構え・ベンチ・停留所・展望台・揺する木・掘る所） */}
+          {STUDIO && studioW ? <Pic k={STUDIO.art} x={STUDIO.x} y={STUDIO.y} w={studioW} /> : null}
+          {NEW_DECOR.map((p, i) => <Pic key={`n${i}`} k={p.art} x={p.x} y={p.y} w={decorW(p.art)} flip={p.flip} />)}
           {/* 島に立つ NPC（島の上と同じ縮尺。足元が立ち位置） */}
           {NPCS.map(({ id, at: [x, y], w }) => (
             <Pic key={id} k={id} x={x} y={y} w={w} />

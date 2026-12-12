@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth";
 import Here from "@/components/live/Here";
+import ClientLog from "@/components/clientlog/ClientLog";
 import { SITE } from "@/content/site";
 import { HANDOFF_SCRIPT } from "@/lib/handoff";
 
@@ -116,6 +117,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               どのページからも動かないと、`/board` を読んでいる人が島に出ない。
               ログインしていない人には何も起きない（取りにいくものも無い）。 */}
           <Here />
+          {/* 画面で起きた出来事を運営の記録へ送る（決定の記録 0086）。何も描かない。
+              ページより前に置く（歩く画面の段上げの知らせ先を、ページが動く前につなぐ） */}
+          <ClientLog />
           {children}
         </AuthProvider>
       </body>

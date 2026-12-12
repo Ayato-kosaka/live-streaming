@@ -127,6 +127,9 @@ const KNOWN_ROUTES = [
   "cardImport.ts q.method === 'POST' && q.path === '/cardimport/put'",
   "cardImport.ts q.method === 'POST' && q.path === '/cardimport/register'",
   "cards.ts q.method === 'GET' && q.path === '/cards'",
+  /* 画面で起きた出来事（決定の記録 0086）。誰でも叩ける。返事はいつも 204 で、
+     Cloud Logging に1行書くだけ。捨てる試験は `clientlog_selftest.mjs` */
+  "clientLog.ts q.method === 'POST' && q.path === '/clientlog'",
   "cards.ts q.method === 'GET' && q.path === '/cards/mine'",
   "cards.ts q.method === 'POST' && move",
   "donors.ts q.method === 'DELETE'",

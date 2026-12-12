@@ -20,6 +20,15 @@
    "of": "0f6d498cd23c"
   }
  },
+ "acqua-pazza": {
+  "src": "/game/dish/acqua-pazza.webp",
+  "w": 512,
+  "h": 428,
+  "anchor": [
+   0.403,
+   0.977
+  ]
+ },
  "adventure-gate": {
   "src": "/game/facility/adventure-gate.webp",
   "w": 838,
@@ -45,6 +54,15 @@
   "anchor": [
    0.393,
    0.976
+  ]
+ },
+ "albanian-cheese": {
+  "src": "/game/material/albanian-cheese.webp",
+  "w": 320,
+  "h": 229,
+  "anchor": [
+   0.464,
+   0.974
   ]
  },
  "apps-workshop": {
@@ -111,6 +129,24 @@
   "anchor": [
    0.476,
    0.958
+  ]
+ },
+ "bulgarian-yogurt": {
+  "src": "/game/material/bulgarian-yogurt.webp",
+  "w": 320,
+  "h": 376,
+  "anchor": [
+   0.441,
+   0.979
+  ]
+ },
+ "bus-stop": {
+  "src": "/game/prop/bus-stop.webp",
+  "w": 976,
+  "h": 708,
+  "anchor": [
+   0.485,
+   0.973
   ]
  },
  "canyon-boathouse:before": {
@@ -726,6 +762,15 @@
    0.959
   ]
  },
+ "danube-fish": {
+  "src": "/game/material/danube-fish.webp",
+  "w": 320,
+  "h": 183,
+  "anchor": [
+   0.373,
+   0.967
+  ]
+ },
  "discount-store": {
   "src": "/game/facility/discount-store.webp",
   "w": 5343,
@@ -812,6 +857,33 @@
    "h": 1536,
    "of": "92f18d25d1da"
   }
+ },
+ "eatery-bazaar": {
+  "src": "/game/prop/eatery-bazaar.webp",
+  "w": 646,
+  "h": 797,
+  "anchor": [
+   0.452,
+   0.981
+  ]
+ },
+ "eatery-newtown": {
+  "src": "/game/prop/eatery-newtown.webp",
+  "w": 680,
+  "h": 800,
+  "anchor": [
+   0.494,
+   0.979
+  ]
+ },
+ "eatery-oldtown": {
+  "src": "/game/prop/eatery-oldtown.webp",
+  "w": 707,
+  "h": 704,
+  "anchor": [
+   0.535,
+   0.977
+  ]
  },
  "errand-bird": {
   "src": "/game/ui/errand-bird-fly.webp",
@@ -1040,6 +1112,24 @@
   "anchor": [
    0.51,
    0.951
+  ]
+ },
+ "gather-dig-spot": {
+  "src": "/game/prop/gather-dig-spot.webp",
+  "w": 393,
+  "h": 256,
+  "anchor": [
+   0.473,
+   0.969
+  ]
+ },
+ "gather-shake-tree": {
+  "src": "/game/prop/gather-shake-tree.webp",
+  "w": 813,
+  "h": 919,
+  "anchor": [
+   0.469,
+   0.978
   ]
  },
  "goods-xmas-chalet": {
@@ -1346,6 +1436,15 @@
    "h": 1737,
    "of": "8254836849fd"
   }
+ },
+ "lookout-deck": {
+  "src": "/game/prop/lookout-deck.webp",
+  "w": 884,
+  "h": 590,
+  "anchor": [
+   0.491,
+   0.975
+  ]
  },
  "market-canopy": {
   "src": "/game/facility/market-canopy.webp",
@@ -1678,6 +1777,15 @@
    0.949
   ]
  },
+ "okonomiyaki": {
+  "src": "/game/dish/okonomiyaki.webp",
+  "w": 512,
+  "h": 426,
+  "anchor": [
+   0.495,
+   0.977
+  ]
+ },
  "oldtown-terrace:before": {
   "src": "/game/plot/oldtown-terrace-before.webp",
   "w": 4527,
@@ -1984,6 +2092,24 @@
    0.975
   ]
  },
+ "rare-carousel": {
+  "src": "/game/item/rare-carousel.webp",
+  "w": 360,
+  "h": 548,
+  "anchor": [
+   0.496,
+   0.98
+  ]
+ },
+ "rare-commemorative-mic": {
+  "src": "/game/item/rare-commemorative-mic.webp",
+  "w": 360,
+  "h": 573,
+  "anchor": [
+   0.485,
+   0.977
+  ]
+ },
  "rare-dragon-shaver": {
   "src": "/game/item/rare-dragon-shaver.webp",
   "w": 360,
@@ -2000,6 +2126,15 @@
   "anchor": [
    0.501,
    0.978
+  ]
+ },
+ "rare-papanasi": {
+  "src": "/game/item/rare-papanasi.webp",
+  "w": 360,
+  "h": 320,
+  "anchor": [
+   0.503,
+   0.975
   ]
  },
  "rare-strawberry-yogurt": {
@@ -2073,6 +2208,15 @@
    "h": 1636,
    "of": "7156a83e5c52"
   }
+ },
+ "rest-bench": {
+  "src": "/game/prop/rest-bench.webp",
+  "w": 532,
+  "h": 392,
+  "anchor": [
+   0.468,
+   0.964
+  ]
  },
  "rice": {
   "src": "/game/material/rice.webp",
@@ -2160,6 +2304,24 @@
    "of": "73d48aee50c2"
   }
  },
+ "romanian-honey": {
+  "src": "/game/material/romanian-honey.webp",
+  "w": 320,
+  "h": 301,
+  "anchor": [
+   0.516,
+   0.977
+  ]
+ },
+ "sarmale-cabbage": {
+  "src": "/game/material/sarmale-cabbage.webp",
+  "w": 320,
+  "h": 282,
+  "anchor": [
+   0.525,
+   0.975
+  ]
+ },
  "sarmale-diner:before": {
   "src": "/game/plot/sarmale-diner-before.webp",
   "w": 3977,
@@ -2245,6 +2407,27 @@
    "w": 1532,
    "h": 1438,
    "of": "ac26513dc509"
+  }
+ },
+ "shorts-studio": {
+  "src": "/game/facility/shorts-studio.webp",
+  "w": 2871,
+  "h": 2919,
+  "anchor": [
+   0.506,
+   0.979
+  ],
+  "lo": {
+   "src": "/game/lo/facility/shorts-studio.webp",
+   "w": 718,
+   "h": 730,
+   "of": "89aa3e877e69"
+  },
+  "md": {
+   "src": "/game/md/facility/shorts-studio.webp",
+   "w": 1436,
+   "h": 1460,
+   "of": "89aa3e877e69"
   }
  },
  "space-capsule:before": {
@@ -2922,6 +3105,15 @@
    "h": 1440,
    "of": "ad626c6292fa"
   }
+ },
+ "white-beans": {
+  "src": "/game/material/white-beans.webp",
+  "w": 320,
+  "h": 338,
+  "anchor": [
+   0.723,
+   0.976
+  ]
  },
  "white-stairs:before": {
   "src": "/game/plot/white-stairs-before.webp",

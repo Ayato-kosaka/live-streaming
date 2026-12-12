@@ -49,6 +49,10 @@ import {handleStampLine} from "./stampLine";
 /* 投げ銭アラートのログの写し(#1160)。中身は `alertLog.ts`。
    合言葉の関所と1日の枠は、ここの `alertboxExists` / `takeQuota` を渡す。 */
 import {handleAlertLog} from "./alertLog";
+/* 画面で起きた出来事（決定の記録 0086）。中身は `clientLog.ts`。
+   **Cloud Logging に1行書くだけで、Firestore には書かない**（1日の枠の
+   `takeQuota` だけ借りる）。uid は合言葉からだけ読む（`verifiedUid` を渡す）。 */
+import {handleClientLog} from "./clientLog";
 /* 締め切った宛先の表(#225)。**島の表（`site/content/themes.ts`）の写し**で、
    `functions/tools/shutthemes.mjs` が組み立てる。手で直さない。 */
 import {SHUT_THEMES} from "./shutThemes";
@@ -2835,6 +2839,25 @@ export const islandApi = onRequest(
           },
           res,
           {exists: alertboxExists, takeQuota},
+        )
+      ) {
+        return;
+      }
+
+      /* ---------------- 画面で起きた出来事(決定の記録 0086) ----------------
+         中身は `clientLog.ts`。扱ったら true（返事はいつも中身の無い 204）。
+         **本文は生のまま渡す**（sendBeacon は `text/plain` の字で届く）。 */
+      if (
+        await handleClientLog(
+          {
+            method,
+            path,
+            auth: req.headers.authorization,
+            body: raw,
+            bytes: Buffer.isBuffer(req.rawBody) ? req.rawBody.length : null,
+          },
+          res,
+          {uidOf: verifiedUid, takeQuota},
         )
       ) {
         return;

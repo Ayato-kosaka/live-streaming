@@ -14,7 +14,9 @@
  * - **宿の通り**（路地 `inn-street`）: かまどの広場の東の口から、西の大通りを渡って広場の西のふちまで。乗り場と宿を、
  *   遊び始めの位置（広場の真ん中）からまっすぐ歩ける並びにする
  * - **飲食店街3つ**（V-D05-2）・**休む場所3つ**（V-D05-5）・**乗り場**の小さな広場（物語の仕様 表2-1「乗り場の広場」）を、
- *   面（`areas`）と飾り（屋台・ベンチ・道しるべ）で置く。絵はいまある絵の範囲（店構え・展望台・休む場所の絵は8段目。V-D05-9）
+ *   面（`areas`）と飾り（地区ごとの店構え・休む場所のベンチ・停留所）で置く。**展望台**（広場の北のまん中）と、
+ *   **揺する木・掘る所**（採集の場所のうち揺する・掘るの点。`district.ts` から受ける）にも、その物を置く（V-D05-9）
+ * - **ショート編集所**: いまの種の小屋（`seedShed`）の建物を、編集所の絵（`shorts-studio`）で描く（V-B08-1）
  * - 新しい道・面・建物・採集の場所に掛かる木（区 `woods`）を抜く。空き地は道と面が埋める（G-137）
  *
  * 街並みと歩く秒の決まり（G-130〜G-138。V-D05-8）は、いまの島と同じ道具が数える:
@@ -123,24 +125,47 @@ export const RIDE_AREA: AreaDef = { id: "ride-stop", x: X_WEST - AV / 2 - 52, y:
 
 const NEW_AREAS: AreaDef[] = [...Object.values(EAT_AREAS), ...Object.values(REST_AREAS), RIDE_AREA];
 
-/* ---------------------------------------------------------------- 飾り（屋台・ベンチ・道しるべ） */
+/* ---------------------------------------------------------------- 飾り（店構え・ベンチ・停留所・展望台） */
+/** Ver.4 で足した物の当たりの半径（いまの島の表 `DECOR_R` に無い鍵。置き場の大きさは前の代わりの小物にそろえる） */
+const R4: Record<string, number> = {
+  "eatery-bazaar": 28,
+  "eatery-newtown": 28,
+  "eatery-oldtown": 28,
+  "rest-bench": 18,
+  "bus-stop": 8,
+  "gather-shake-tree": 12,
+};
 const prop = (art: string, x: number, y: number, zone: string, flip = false): PropDef => ({
   art,
   x,
   y,
-  r: DECOR_R[art] ?? 0,
+  r: R4[art] ?? DECOR_R[art] ?? 0,
   zone,
   ...(flip ? { flip: true } : {}),
 });
+/** 飲食店街の店構え（地区ごとに、組んだ飲食店街の街の形。V-D05-2） */
+const EATERY_ART: Record<keyof typeof EAT_AREAS, string> = {
+  bazaar: "eatery-bazaar",
+  newtown: "eatery-newtown",
+  oldtown: "eatery-oldtown",
+};
+/**
+ * 展望台の点（広場の北のまん中。V-D05-4・V-C06-2）。立つ所で、物語と確かめ台は `district.ts` の `DECK4` で読む。
+ * 展望台の絵は、この点のすぐ奥（北）に足元を置く（立つと手すりの上に頭が出る）
+ */
+export const DECK_AT: XY = [B.square.x, B.square.y - B.square.ry + 55];
 /** 飲食店街の店の置き場（面の北のふちに3つ。西の店が「奥」） */
 export const SHOP_SLOTS: Record<keyof typeof EAT_AREAS, XY[]> = Object.fromEntries(
   Object.entries(EAT_AREAS).map(([k, a]) => [k, [-0.62, 0, 0.62].map((t) => [Math.round(a.x + t * a.rx), Math.round(a.y - a.ry * (t === 0 ? 0.72 : 0.55))] as XY)]),
 ) as Record<keyof typeof EAT_AREAS, XY[]>;
 const NEW_PROPS: PropDef[] = [
-  ...Object.entries(SHOP_SLOTS).flatMap(([k, slots]) => slots.map(([x, y], i) => prop("xmas-chalet-small", x, y, `eats-${k}`, i === 2))),
-  ...Object.entries(REST_AREAS).flatMap(([k, a]) => [prop("bench-snow", a.x - a.rx * 0.45, a.y - a.ry * 0.2, `rest-${k}`), prop("bench-snow", a.x + a.rx * 0.45, a.y - a.ry * 0.2, `rest-${k}`, true)]),
-  prop("adventure-signpost", RIDE_AREA.x + 6, RIDE_AREA.y - RIDE_AREA.ry * 0.7, "ride-stop"),
+  ...(Object.entries(SHOP_SLOTS) as [keyof typeof EAT_AREAS, XY[]][]).flatMap(([k, slots]) => slots.map(([x, y], i) => prop(EATERY_ART[k], x, y, `eats-${k}`, i === 2))),
+  ...Object.entries(REST_AREAS).flatMap(([k, a]) => [prop("rest-bench", a.x - a.rx * 0.45, a.y - a.ry * 0.2, `rest-${k}`), prop("rest-bench", a.x + a.rx * 0.45, a.y - a.ry * 0.2, `rest-${k}`, true)]),
+  prop("bus-stop", RIDE_AREA.x + 6, RIDE_AREA.y - RIDE_AREA.ry * 0.7, "ride-stop"),
+  prop("lookout-deck", DECK_AT[0], DECK_AT[1] - 6, "deck"),
 ];
+/** 揺する木・掘る所に置く物（`district.ts` が、揺する・掘るの点を木と掘る所に分けて渡す） */
+export type GatherMarks4 = { trees: readonly XY[]; digs: readonly XY[] };
 
 /* ---------------------------------------------------------------- 木を抜く（新しい物に掛かる木） */
 const inRect = (x: number, y: number, r: Rect, pad: number) => x > r[0] - pad && x < r[2] + pad && y > r[1] - pad && y < r[3] + pad;
@@ -177,9 +202,10 @@ function keep(d: PropDef, extra: XY[]): boolean {
 /**
  * Ver.4 の島の定義を組む。採集の場所（`district.ts`）に掛かる木も抜くので、点を受け取る。
  * @param clearOf 木を抜くほかの点
+ * @param marks 揺する木と掘る所の点（その物を置く）
  * @return 定義
  */
-export function makeIsland4(clearOf: XY[] = []): IslandDef {
+export function makeIsland4(clearOf: XY[] = [], marks: GatherMarks4 = { trees: [], digs: [] }): IslandDef {
   const d: IslandDef = structuredClone(BALKANS);
   /* 市場を宿の西どなりへ */
   d.market = {
@@ -199,8 +225,18 @@ export function makeIsland4(clearOf: XY[] = []): IslandDef {
   /* 市場から門へ抜けていた路地は、宿が建つので外す */
   d.paths = [...d.paths.filter((p) => p.id !== "kitchen-gate-walk"), ...NEW_PATHS];
   d.areas = [...d.areas, ...NEW_AREAS];
-  d.decor = [...d.decor, ...NEW_PROPS];
+  /* 揺する木は点のすぐ奥（立つと木の前）、掘る所は点の上に置く。畑の柵の中の掘る所は畑の畝が掘る地面なので、
+     物を置かない（柵の中に飾りを置かない。G-136 の畑の確かめ） */
+  const box = d.farm?.box;
+  const inFarm = ([x, y]: XY) => !!box && x > box[0] && x < box[2] && y > box[1] && y < box[3];
+  const gather = [
+    ...marks.trees.map(([x, y], i) => prop("gather-shake-tree", x, y - 14, "gather-shake", i % 2 === 1)),
+    ...marks.digs.filter((p) => !inFarm(p)).map(([x, y], i) => prop("gather-dig-spot", x, y + 6, "gather-dig", i % 2 === 1)),
+  ];
+  d.decor = [...d.decor, ...NEW_PROPS, ...gather];
   d.inn = INN;
+  /* 種の小屋の建物は、Ver.4 ではショート編集所（V-B08-1）。足元・戸口・立つ所はそのまま */
+  if (d.seedShed) d.seedShed = { ...d.seedShed, art: "shorts-studio" };
   /* 料理の地区の範囲に宿も入れる（施設どうしの秒は G-133 で数える） */
   d.districts = (d.districts ?? []).map((q) => (q.id === "cooking" ? { ...q, spots: [...q.spots, "inn"] } : q));
   return d;

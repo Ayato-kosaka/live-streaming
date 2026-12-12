@@ -38,6 +38,20 @@ export default class Guard extends Component<Props, State> {
   componentDidCatch(error: unknown, info: ErrorInfo): void {
     /* 画面には仕組みを出さない。運営が開発者の道具で読めるように、どの板が投げたかだけ残す */
     console.error(`[game-v4] ${this.props.name} の板が描けませんでした`, error, info.componentStack);
+    /* 運営の記録にも1件送る（画面の出来事の記録。決定の記録 0086）。**送る側は投げたときにだけ読む**——
+       見張り（`site/selftest/gamev4_guard_selftest.mjs`）はこのファイル1枚を組み立てて読むので、
+       頭で読み込むと組み立てられない。送れなくても何もしない */
+    const e = error instanceof Error ? error : null;
+    import("../../clientlog/send")
+      .then((m) =>
+        m.reportClient({
+          kind: "render",
+          part: this.props.name,
+          msg: e ? `${e.name}: ${e.message}` : String(error),
+          stack: e?.stack ?? info.componentStack ?? undefined,
+        }),
+      )
+      .catch(() => {});
   }
 
   componentDidUpdate(prev: Props): void {
