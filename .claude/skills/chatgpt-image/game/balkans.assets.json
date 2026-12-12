@@ -515,6 +515,18 @@
    ],
    "refs": "REF1 歩いた国・REF2 作った料理",
    "how": "1品1つの会話。焼いたあと AI の 4倍拡大で 1単位 10px にする（G-130）"
+  },
+  {
+   "step": 25,
+   "title": "物語の先生（タカシおじさん・シェフおじ。2026-12-12 #1810）",
+   "keys": [
+    "npc-takashi",
+    "npc-takashi-side",
+    "npc-chef",
+    "npc-chef-side"
+   ],
+   "refs": "REF 出会った人の4枚（フレッド・ネクストレベルニキの正面と横向き）",
+   "how": "1人ずつ正面 → 横向きを同じ会話で"
   }
  ],
  "assets": [
@@ -8279,6 +8291,182 @@
    "estWebpBytes": 20000,
    "note": "2026-12-09 01:20 のオーナーの言葉で足した。12/09 第5周: 整えたひげ・腕組み・親指を外し、無精ひげ・腕を下ろすに（レビュー r4 stream 高）",
    "drawStep": 19
+  },
+  {
+   "key": "npc-takashi",
+   "manifestKeys": [
+    "npc-takashi"
+   ],
+   "ja": "出会った人: タカシおじさん（散歩の先生。正面）",
+   "group": "npc",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 34,
+    "h": 62,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    189,
+    344
+   ],
+   "bakePx": "189×344",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/npc/npc-takashi.webp",
+   "usedBy": "散歩の先生（島民レベルの物語 VS-8・VS-9）",
+   "layoutCount": 0,
+   "subject": "VIEW: facing the viewer, front view. SCENE: PNG with a fully transparent background; only the person, standing on nothing; no ground, no base, only a soft round contact shadow under the feet. The person is a two-heads-tall chibi villager of this cozy island (big round head, small rounded body, short legs, simple dot eyes and a small smile, rosy cheeks), painted as the same hand-made stylized 3D miniature as the attached island assets. A gentle island-style caricature, not a portrait: keep only the outfit and the signature details below.\n\nSUBJECT: Uncle Takashi, a friendly middle-aged Turkish man who teaches the island's walking trips: a medium, slightly slim build; very short close-cropped black-brown hair, almost a buzz cut, visibly thinner on the crown (no fringe, no volume); warm olive, sun-tanned skin; short rough stubble on the jaw, chin and around the mouth (a few days unshaven, a soft dark shadow; not a styled moustache, not a trimmed beard); kind eyes whose outer corners droop slightly, and a big warm, friendly smile; a plain pure-white crew-neck short-sleeved T-shirt with nothing on it at all (no logo, no print, no writing, no pattern, no pocket); coral-red knee-length shorts (a warm vermilion-leaning red, about #E5553F); simple grey-and-white sneakers; in one hand a small folded paper map (only soft coloured areas and a dotted path on it, no letters, no numbers); the other arm relaxed at his side.",
+   "specificChecks": "あやとから受け取った写真の特徴（12/12）: ごく短い黒茶の髪（頭頂が薄い）・無精ひげ・目尻の下がった笑顔・白い無地のTシャツ（ロゴ無し。決定の記録 0063）・朱色の短パン・小さな地図／ロゴ・字が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-12 物語（#1810・docs/island-game-v4-story.md VS-8・VS-9）の新しい NPC として足した",
+   "drawStep": 25
+  },
+  {
+   "key": "npc-takashi-side",
+   "manifestKeys": [
+    "npc-takashi-side"
+   ],
+   "ja": "出会った人: タカシおじさん（横向き。右を向く）",
+   "group": "npc",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 30,
+    "h": 62,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    167,
+    344
+   ],
+   "bakePx": "167×344",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/npc/npc-takashi-side.webp",
+   "usedBy": "散歩の先生（島民レベルの物語 VS-8・VS-9）",
+   "layoutCount": 0,
+   "subject": "VIEW: the same person as the previous image, now in side view facing RIGHT, walking a small step. SCENE: PNG with a fully transparent background; only the person, standing on nothing; no ground, no base, only a soft round contact shadow under the feet. The person is a two-heads-tall chibi villager of this cozy island (big round head, small rounded body, short legs, simple dot eyes and a small smile, rosy cheeks), painted as the same hand-made stylized 3D miniature as the attached island assets. A gentle island-style caricature, not a portrait: keep only the outfit and the signature details below.\n\nSUBJECT: Uncle Takashi, a friendly middle-aged Turkish man who teaches the island's walking trips: a medium, slightly slim build; very short close-cropped black-brown hair, almost a buzz cut, visibly thinner on the crown (no fringe, no volume); warm olive, sun-tanned skin; short rough stubble on the jaw, chin and around the mouth (a few days unshaven, a soft dark shadow; not a styled moustache, not a trimmed beard); kind eyes whose outer corners droop slightly, and a big warm, friendly smile; a plain pure-white crew-neck short-sleeved T-shirt with nothing on it at all (no logo, no print, no writing, no pattern, no pocket); coral-red knee-length shorts (a warm vermilion-leaning red, about #E5553F); simple grey-and-white sneakers; the same small folded paper map in his front hand (no letters, no numbers), the other arm swinging naturally, as in the previous image.",
+   "specificChecks": "正面と同じ人・右向き／短髪・無精ひげ・白い無地のTシャツ・朱色の短パン・地図／ロゴ・字が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-12 物語（#1810・docs/island-game-v4-story.md VS-8・VS-9）の新しい NPC として足した",
+   "drawStep": 25
+  },
+  {
+   "key": "npc-chef",
+   "manifestKeys": [
+    "npc-chef"
+   ],
+   "ja": "出会った人: シェフおじ（料理の先生。正面）",
+   "group": "npc",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 34,
+    "h": 62,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    189,
+    344
+   ],
+   "bakePx": "189×344",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/npc/npc-chef.webp",
+   "usedBy": "料理の先生（島民レベルの物語 VS-8・VS-9）",
+   "layoutCount": 0,
+   "subject": "VIEW: facing the viewer, front view. SCENE: PNG with a fully transparent background; only the person, standing on nothing; no ground, no base, only a soft round contact shadow under the feet. The person is a two-heads-tall chibi villager of this cozy island (big round head, small rounded body, short legs, simple dot eyes and a small smile, rosy cheeks), painted as the same hand-made stylized 3D miniature as the attached island assets. A gentle island-style caricature, not a portrait: keep only the outfit and the signature details below.\n\nSUBJECT: Chef Uncle, a cheerful former chef of about fifty who cooks big trays of home cooking every day in a hostel kitchen in Sofia and teaches the island's cooking: a lean, fit build (not big, not stout, no big belly); a handsome, easy-going middle-aged man with a big, warm, lively grin; short neat salt-and-pepper hair; clean-shaven; a pair of dark sunglasses pushed up on top of his head (his signature); a plain dark navy short-sleeved T-shirt and a plain white cook's apron tied at the waist and neck (no logo, no writing, no pattern, no chef's hat); dark grey trousers and dark brown shoes; holding a wooden spoon in one hand at chest height, the other arm relaxed at his side.",
+   "specificChecks": "ソフィアの宿の元シェフ（50歳ほど・細身）: 頭にのせたサングラス・白いエプロン・木べら／ロゴ・字・コック帽が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-12 物語（#1810・docs/island-game-v4-story.md VS-8・VS-9）の新しい NPC として足した",
+   "drawStep": 25
+  },
+  {
+   "key": "npc-chef-side",
+   "manifestKeys": [
+    "npc-chef-side"
+   ],
+   "ja": "出会った人: シェフおじ（横向き。右を向く）",
+   "group": "npc",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 30,
+    "h": 62,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    167,
+    344
+   ],
+   "bakePx": "167×344",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/npc/npc-chef-side.webp",
+   "usedBy": "料理の先生（島民レベルの物語 VS-8・VS-9）",
+   "layoutCount": 0,
+   "subject": "VIEW: the same person as the previous image, now in side view facing RIGHT, walking a small step. SCENE: PNG with a fully transparent background; only the person, standing on nothing; no ground, no base, only a soft round contact shadow under the feet. The person is a two-heads-tall chibi villager of this cozy island (big round head, small rounded body, short legs, simple dot eyes and a small smile, rosy cheeks), painted as the same hand-made stylized 3D miniature as the attached island assets. A gentle island-style caricature, not a portrait: keep only the outfit and the signature details below.\n\nSUBJECT: Chef Uncle, a cheerful former chef of about fifty who cooks big trays of home cooking every day in a hostel kitchen in Sofia and teaches the island's cooking: a lean, fit build (not big, not stout, no big belly); a handsome, easy-going middle-aged man with a big, warm, lively grin; short neat salt-and-pepper hair; clean-shaven; a pair of dark sunglasses pushed up on top of his head (his signature); a plain dark navy short-sleeved T-shirt and a plain white cook's apron tied at the waist and neck (no logo, no writing, no pattern, no chef's hat); dark grey trousers and dark brown shoes; the same wooden spoon in his front hand, the other arm swinging naturally, as in the previous image.",
+   "specificChecks": "正面と同じ人・右向き／頭のサングラス・エプロン・木べら／ロゴ・字が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-12 物語（#1810・docs/island-game-v4-story.md VS-8・VS-9）の新しい NPC として足した",
+   "drawStep": 25
   },
   {
    "key": "menu-bag",

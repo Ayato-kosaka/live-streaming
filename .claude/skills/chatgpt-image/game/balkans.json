@@ -336,6 +336,33 @@
     }
    ],
    "why": "第2版の新しい施設: 島の絵2枚。1品1つの会話"
+  },
+  "25": {
+   "refs": [
+    {
+     "key": "npc-fred"
+    },
+    {
+     "key": "npc-fred-side"
+    },
+    {
+     "key": "npc-nextlevel"
+    },
+    {
+     "key": "npc-nextlevel-side"
+    }
+   ],
+   "groups": [
+    [
+     "npc-takashi",
+     "npc-takashi-side"
+    ],
+    [
+     "npc-chef",
+     "npc-chef-side"
+    ]
+   ],
+   "why": "物語の先生: 既存の出会った人4枚を参照に作りをそろえ、正面 → 横向きを同じ会話で（同じ人に見えるように）"
   }
  },
  "items": {
