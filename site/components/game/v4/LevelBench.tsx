@@ -3,6 +3,7 @@
 /**
  * **島のくらし Ver.4 の確かめ台（`/me/game-v4` の中身）。**（#1763）
  *
+ * 物語（第1話〜第7話・ほったらかしパン。`StoryBench`）と、
  * 島民レベル・趣味の解放とロードマップ・導入クエスト・その日のデイリー・スタミナ・基本採集（段3。`GatherBench`）を、
  * 旅歩き（段4。`TravelBench`）を、名所写真家（段7。`PhotoBench`）を、売店とアプリのバフ（段11。`ShopBench`）を、市場（段12。`MarketBench`）を、ペット（段9。`PetBench`）を、本物の口（`/island-api/game/v4/*`）から読んで並べる。切り替えの前は、運営とテスターだけが試しの書類（`gameTrial`）で
  * 動かせる。試しの書類のときだけ、行動を1つ数える・趣味の経験値を足す・始めからやり直す、の操作を出す（あとの段の
@@ -27,6 +28,7 @@ import ShopBench, { shopLine } from "./ShopBench";
 import MarketBench, { marketLine } from "./MarketBench";
 import { V4Defs } from "./ui";
 import PetBench from "./PetBench";
+import StoryBench from "./StoryBench";
 import "./level4.css";
 
 const HOBBY: Record<Hobby4, string> = {
@@ -268,6 +270,7 @@ export default function LevelBench() {
 
       {note ? <p className={`lv4-note${why ? " is-why" : ""}`} role="status">{note}</p> : null}
 
+      <StoryBench v={view} busy={busy} setBusy={setBusy} api={api} setView={setView} />
       <GatherBench g={view.gather} stamina={view.stamina} busy={busy}
         onTake={(point) => void send({ type: "gather", point })} />
       <TravelBench t={view.travel} busy={busy} onSend={send} />
