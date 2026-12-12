@@ -1,6 +1,6 @@
 /**
  * **試算の仮の中身。** 本物の都市・レシピ・店・名所は配信から運営が足す（V-A06-2）ので、ここは数と形だけを持つ。
- * 数（6都市・20レシピ・3街×6店・8名所）は、第1章（バルカン）のいまの規模に近い仮定で、値の判定には効くが確定値ではない。
+ * 数（6都市・22レシピ〈うち物語で開く2つ〉・3街×6店・8名所）は、第1章（バルカン）のいまの規模に近い仮定で、値の判定には効くが確定値ではない。
  */
 
 /** 6都市。地域の素材2種と珍品2つずつ。並びは配信で行った順の仮定 */
@@ -11,10 +11,14 @@ export const CITIES = [0, 1, 2, 3, 4, 5].map((i) => ({
 }));
 
 /**
- * 20レシピ。pick=拾う食材・shake=揺する掘る食材・reg=地域の素材（city の都市のもの）の数。
- * tier はレシピ屋に並ぶクッキングのレベル（1〜6）。
- * 先頭の1品ははじめの配りもの（K-66 の recipe）。K-66 は料理の id で名指すので、この1品だけは実装と同じ料理の
- * id（レーズンとくるみのパン。小麦2・はちみつ1 で、形は拾う3・揺する0・地域0）にする。ほかの id は仮
+ * 22レシピ（はじめの配りもの1・レシピ屋で買う19・物語で開く2）。pick=拾う食材・shake=揺する掘る食材・
+ * reg=地域の素材（city の都市のもの）の数。tier はレシピ屋に並ぶクッキングのレベル（1〜6）。
+ * - 先頭の1品ははじめの配りもの（K-66 の recipe）。K-66 が料理の id で名指すので、実装と同じ料理の id
+ *   （レーズンとくるみのパン。小麦2・はちみつ1 で、形は拾う3・揺する0・地域0）にする
+ * - R02〜R20 はレシピ屋で買う仮のレシピ（id も仮）
+ * - story の付いた2品は物語で開くレシピ（V-C03-7）で、レシピ屋に並ばず、コインで買わない。Ver.4 の2つ
+ *   （`functions/src/game/v4/content4.ts` の `STORY_RECIPES4`）を、実装の表の段と形のまま置く（第3話の
+ *   暗殺者のパスタ: 段3・小麦1 トマト2 スパイス1 オリーブ1。レシピの物語のほったらかしパン: 段1・小麦2）
  */
 export const RECIPES = [
   { id: "raisin-walnut-bread", tier: 1, pick: 3, shake: 0, reg: 0, city: null },
@@ -37,7 +41,15 @@ export const RECIPES = [
   { id: "R18", tier: 5, pick: 2, shake: 2, reg: 1, city: 5 },
   { id: "R19", tier: 6, pick: 2, shake: 2, reg: 2, city: 5 },
   { id: "R20", tier: 6, pick: 3, shake: 1, reg: 2, city: 2 },
+  { id: "assassins-pasta", tier: 3, pick: 4, shake: 1, reg: 0, city: null, story: "c3" },
+  { id: "hottarakashi-bread", tier: 1, pick: 2, shake: 0, reg: 0, city: null, story: "bread" },
 ];
+
+/**
+ * 物語の待ち（秒。物語の仕様 VS-20 のほったらかしパンの発酵8時間・二度目2時間。K ではない。実装は
+ * `functions/src/game/v4/story.ts` の `STORY_WAIT_MS`）
+ */
+export const STORY_WAIT_SEC = { ferment: 8 * 3600, rest: 2 * 3600 };
 
 /** 3つの飲食店街 × 6店。希少度は 普通3・やや珍しい2・珍しい1 */
 const RAR6 = ["common", "common", "common", "uncommon", "uncommon", "rare"];

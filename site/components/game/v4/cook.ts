@@ -63,7 +63,7 @@ export type CookRun = RunBase & {
   result: CookResult | null;
 };
 
-/** 島を離れているあいだ、次の合図のどれだけ手前で止まるか（ms。K に無い値。サーバーの `COOK_PROTO.holdMs` と同じ） */
+/** 島を離れているあいだ、次の合図のどれだけ手前で止まるか（ms。正は k.mjs の K-80 `holdMs`。自己テスト PROTO-1 が突き合わせる） */
 export const COOK_HOLD_MS = 3000;
 
 /** そのレシピの合図の数（K-68 signalsByLevel。レシピが開く習熟度で増える） */

@@ -25,7 +25,7 @@ const OUT = join(HERE, "results");
 
 /** K の値を表の1セルに収まる字にする */
 export function fmtValue(id, value) {
-  if (id === "K-04" || id === "K-77") {
+  if (id === "K-77") {
     const by = {};
     for (const s of value) by[s.stage] = (by[s.stage] ?? 0) + s.xp;
     const ends = value.filter((s) => /^(lv|n):/.test(s.ev)).map((s) => `段${s.stage} ${s.ev}`).join("・");
@@ -45,7 +45,7 @@ function kTable(k) {
   const rows = ["| 番号 | 何を決める値か | 値 | 決め方 | 仮の範囲 | 効く制約 | 根拠 |", "| --- | --- | --- | --- | --- | --- | --- |"];
   for (const id of K_IDS) {
     const e = k[id];
-    rows.push(`| ${id} | ${e.what} | ${fmtValue(id, e.value).replace(/\|/g, "／")} | ${e.fixed ? `${e.fixed.keys.map((x) => `${x} ${JSON.stringify(e.value[x])}`).join("・")} は確定（決めた人: ${e.fixed.by}）。ほかの欄は${e.how}` : e.how}${e.by ? `。決めた人: ${e.by}` : ""} | ${e.range ?? "—"} | ${e.retired ? `—（${e.retired} に置き換え）` : e.bal.length ? e.bal.join("・") : "確かめ表"} | ${e.basis} |`);
+    rows.push(`| ${id} | ${e.what} | ${fmtValue(id, e.value).replace(/\|/g, "／")} | ${e.fixed ? `${e.fixed.keys.map((x) => `${x} ${JSON.stringify(e.value[x])}`).join("・")} は確定（決めた人: ${e.fixed.by}）。ほかの欄は${e.how}` : e.how}${e.by ? `。決めた人: ${e.by}` : ""} | ${e.range ?? "—"} | ${e.retired ? `—（${e.retired} に置き換え）` : e.bal.length ? e.bal.join("・") : e.check ?? "—"} | ${e.basis} |`);
   }
   return rows.join("\n");
 }

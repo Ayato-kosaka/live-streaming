@@ -57,7 +57,8 @@
  * （試算の `doPhoto` と同じ）。
  *
  * 画面とサーバーを知らない純粋な関数だけを置く。数は K（`k.gen.ts`）からだけ読む。
- * K に無い値は `PHOTO_PROTO` の1か所にまとめた（数値の仕様に足すかは PR の依頼事項）。
+ * 試作の台で確かめた通り道と判定の値（押す時刻のずれ・枠・振れ幅など）は K-79
+ * （2026-12-13 に、この本に置いていた値を、値を変えずに K に移した）。
  */
 
 import {plotOrder, type Plot} from "../rules.gen";
@@ -74,34 +75,6 @@ import {endPlay, playsLeft, stepPlay, type StepOut} from "./play";
 import {starCap} from "./quality";
 import {beginPaid, canPay, staminaCost} from "./stamina";
 import {type Life4, type Play4} from "./shape";
-
-/* ======================================================= K に無い値 */
-
-/**
- * **K に無い値**（試作の `photo.ts`・`k.ts` と、数値の仕様 表3-14 から写した。数値の仕様に足すかは依頼事項）。
- *
- * - `skillSdMs`: ふつうの腕前の、押す時刻のずれ（標準偏差。表3-14 の1行目「枠が重なって見える最初の近づき」）。
- *   判定の幅はこの値に比例する。テスターの手ざわりで当たりが K-40 より上に出るなら、ここを下げると幅が狭まる
- * - `hitMax`: 1回の当たりの上限（試算の `shotStar` の `Math.min(0.95, …)`）
- * - `frame`: 枠の大きさ（見える範囲を 1 とした幅と高さ。試作の `FRAME`）
- * - `swing`: 枠の振れ幅（枠の大きさの何倍まで振れるか。試作の 0.8）
- * - `hitR`: 当たりの縁での、枠と対象の離れ（枠の半分を 1。試作の撮れる距離 0.9）
- * - `jitter`: 細かい手ぶれの大きさ（試作の4つ目の成分。判定には使わない見た目だけ）
- * - `freezeMs`: 撮ったあと、次に押せるまでの間（試作の 700ms）
- * - `netMs`: 押した時刻の言い分に許す、通信の幅（押してから届くまで）
- * - `minRate`: 習熟度でカメラが遅くなる下限（Lv1 の速さに対する割合。試作の `camSpeed` の 0.5）
- */
-export const PHOTO_PROTO = {
-  skillSdMs: 492,
-  hitMax: 0.95,
-  frame: {w: 0.42, h: 0.46},
-  swing: 0.8,
-  hitR: 0.9,
-  jitter: 0.03,
-  freezeMs: 700,
-  netMs: 5000,
-  minRate: 0.5,
-} as const;
 
 /** 1回の機会で撮る回数（V-C06-3） */
 export const SHOTS4 = 3;
@@ -242,7 +215,7 @@ export function normInv(p: number): number {
  */
 export function hitRate(lv: number): number {
   const c = K["K-40"];
-  return Math.min(PHOTO_PROTO.hitMax,
+  return Math.min(K["K-79"].hitMax,
     c.hitBase + c.hitPerLevel * (Math.max(1, lv) - 1));
 }
 
@@ -269,7 +242,7 @@ export function starDist4(lv: number): number[] {
  */
 export function camSpeed4(lv: number): number {
   const c = K["K-40"];
-  return c.cameraSpeed * Math.max(PHOTO_PROTO.minRate,
+  return c.cameraSpeed * Math.max(K["K-79"].minRate,
     1 - c.cameraSlowPerLevel * (Math.max(1, lv) - 1));
 }
 
@@ -284,7 +257,7 @@ export type Widths4 = {bands: number[]};
 export function widths4(lv: number): Widths4 {
   const p = hitRate(lv);
   const d = starDist4(lv);
-  const sd = PHOTO_PROTO.skillSdMs;
+  const sd = K["K-79"].skillSdMs;
   const bands: number[] = [];
   let tail = 1;
   for (let k = 0; k < d.length; k++) {
@@ -323,7 +296,7 @@ export type Cam4 = {
 export function periodOf(lv: number): number {
   const half = widths4(lv).bands[0] / 1000 * camSpeed4(lv);
   return Math.PI * half /
-    Math.asin(Math.min(1, PHOTO_PROTO.hitR / (2 * PHOTO_PROTO.swing)));
+    Math.asin(Math.min(1, K["K-79"].hitR / (2 * K["K-79"].swing)));
 }
 
 /**
@@ -354,10 +327,10 @@ export function makeCam(r: () => number, lv: number): Cam4 {
  */
 export function camAt(c: Cam4, t: number): {x: number; y: number} {
   const s = t / 1000 * c.speed;
-  const F = PHOTO_PROTO.frame;
-  const m = PHOTO_PROTO.swing * Math.sin(Math.PI * (s - c.first) / c.period);
+  const F = K["K-79"].frame;
+  const m = K["K-79"].swing * Math.sin(Math.PI * (s - c.first) / c.period);
   const th = c.theta0 + c.spin * s;
-  const j = PHOTO_PROTO.jitter;
+  const j = K["K-79"].jitter;
   return {
     x: c.target.x + (m * Math.cos(th) +
       j * Math.sin(2 * Math.PI * c.jit.fx * s + c.jit.px)) * F.w,
@@ -526,10 +499,10 @@ export function shootPhoto(
   if (i === p.steps.length) {
     const prev = p.steps.length ?
       Number((p.steps[p.steps.length - 1].input as {t?: unknown})?.t) : null;
-    if (prev !== null && !(t >= prev + PHOTO_PROTO.freezeMs)) {
+    if (prev !== null && !(t >= prev + K["K-79"].freezeMs)) {
       return {why: "bad-request"};
     }
-    if (t > now - p.startedAt + PHOTO_PROTO.netMs) return {why: "bad-request"};
+    if (t > now - p.startedAt + K["K-79"].netMs) return {why: "bad-request"};
   }
   return stepPlay(s, "photo", i, {t}, now, SHOTS4, (plan, _i, input) => {
     const pl = planOf({...p, plan});
@@ -726,8 +699,8 @@ export function photoView(s: Life4, world: World4, now: number): PhotoView4 {
     chances: {free: st.free, size: sizeOf("shot"), nextAt: st.nextAt},
     guide: audioGuideLeft(s),
     playsLeft: playsLeft(s, now),
-    look: {frame: {...PHOTO_PROTO.frame}, swing: PHOTO_PROTO.swing,
-      jitter: PHOTO_PROTO.jitter, freezeMs: PHOTO_PROTO.freezeMs},
+    look: {frame: {...K["K-79"].frame}, swing: K["K-79"].swing,
+      jitter: K["K-79"].jitter, freezeMs: K["K-79"].freezeMs},
     dex: Object.keys(s.dex ?? {}).filter((k) => k.startsWith("l:")).length,
     play: p ? playView(p) : null,
   };

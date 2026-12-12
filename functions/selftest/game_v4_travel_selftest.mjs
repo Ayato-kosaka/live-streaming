@@ -162,7 +162,7 @@ const me = (env, raw, c = ctx()) => env.en.me4(raw, c, env.reg).s;
 function quiet(env, c = ctx(), lv = 1) {
   const s = env.en.fresh4(c.uid, c.now);
   s.daily = {day: env.day.day4(c.now), at: c.now, tasks: []};
-  s.intro = {done: Object.fromEntries(env.K["K-04"].map((x) => [x.ev, c.now])), seen: {}};
+  s.intro = {done: Object.fromEntries(env.K["K-77"].map((x) => [x.ev, c.now])), seen: {}};
   s.xp = {...s.xp, travel: env.K["K-51"].cum[lv - 1]};
   return me(env, s, c);
 }
@@ -735,7 +735,7 @@ function introAt(env, c) {
   return me(env, s, c);
 }
 
-add("EV-1 出すと dispatch、2度目から dispatch2、2つ目の都市へ初めて出すと trip2city、受け取ると receiveTrip とデイリーの旅を数える（K-04・V-B02）", (env) => {
+add("EV-1 出すと dispatch、2度目から dispatch2、2つ目の都市へ初めて出すと trip2city、受け取ると receiveTrip とデイリーの旅を数える（K-77・V-B02）", (env) => {
   const W2 = {...W1, tripSlots: 2};
   const c = ctx({world: W2});
   const s = introAt(env, c);
@@ -760,10 +760,10 @@ add("EV-1 出すと dispatch、2度目から dispatch2、2つ目の都市へ初�
 });
 
 const STEP3 = "{ \"stage\": 1, \"ev\": \"dispatch\", \"xp\": 50, \"label\": \"初めて旅に出す\" }";
-add("EV-2 J-6 の答えが B になっても、K-04 の差し替えだけで、受け取るだけの手順に替わる", (env) => {
+add("EV-2 J-6 の答えが B になっても、K-77 の差し替えだけで、受け取るだけの手順に替わる", (env) => {
   const e2 = env.with({"game/v4/k.gen": [[STEP3,
     "{ \"stage\": 1, \"ev\": \"receiveTrip\", \"xp\": 50, \"label\": \"旅を受け取る\" }"]]});
-  need(e2.K["K-04"][2].ev === "receiveTrip", "見本の差し替えが当たらない");
+  need(e2.K["K-77"][2].ev === "receiveTrip", "見本の差し替えが当たらない");
   const c = ctx();
   const s = introAt(e2, c);
   const a = act(e2, s, go("tirana", "walk"), c);
@@ -771,7 +771,7 @@ add("EV-2 J-6 の答えが B になっても、K-04 の差し替えだけで、�
   const t = a.s.trips["trip-1"].endsAt;
   const r = act(e2, a.s, take("trip-1"), ctx({now: t}));
   need(r.ok && r.s.intro.done.receiveTrip === t && r.got.progress.intro.includes("receiveTrip"),
-    "差し替えた K-04 で、受け取って手順が進まない");
+    "差し替えた K-77 で、受け取って手順が進まない");
   return true;
 });
 

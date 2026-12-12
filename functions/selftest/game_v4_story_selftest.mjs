@@ -979,9 +979,15 @@ const breaks = {
     patches: B("game/v4/story", "return sealedAt(s, ch) !== null || stepNow(s, ch) === null;",
       "return stepNow(s, ch) === null;"),
     red: ["ST-16"]},
-  "st-empty": {why: "story の欄が無い書類を読めない",
-    patches: B("game/v4/story", "const t = (_b = (_a = s.story) === null || _a === void 0 ? void 0 : _a.done) === null || _b === void 0 ? void 0 : _b[key];",
-      "const t = s.story.done[key];"),
+  /* 欄の欠けた書類は、取引の頭（`engine.ts` の `fill4`）でもそろえる（2026-12-11 の再発防止）。
+     story の欄の守りは2段になったので、両方を外して赤くなるかを見る（そろえる側だけの対照は
+     `game_v4_blank_selftest.mjs` の fill） */
+  "st-empty": {why: "story の欄が無い書類を読めない（取引の頭でもそろえない）",
+    patches: {
+      ...B("game/v4/story", "const t = (_b = (_a = s.story) === null || _a === void 0 ? void 0 : _a.done) === null || _b === void 0 ? void 0 : _b[key];",
+        "const t = s.story.done[key];"),
+      ...B("game/v4/engine", "fill4(s, c.uid, c.now);", ""),
+    },
     red: ["ST-10"]},
   "st-opencoins": {why: "画面を開く手順（open:）でコインを付ける",
     patches: B("game/v4/story", "    else if (k === \"wear\") {",
