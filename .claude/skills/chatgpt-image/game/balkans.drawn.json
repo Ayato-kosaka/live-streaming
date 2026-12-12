@@ -4357,6 +4357,100 @@
    }
   }
  },
+ "npc-chef": {
+  "job": "npc-chef",
+  "v": 1,
+  "prompt_sha": "5b83c71382",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1d92f7-e358-83ec-9054-6dd45ff44f35",
+  "drawn": "2026-12-12",
+  "step": 25,
+  "thread": "s25-npc-chef",
+  "refs": [
+   "ref-npc-fred-npc-fred2-40e05b2a.png",
+   "ref-npc-fred-side-npc-fred-side2-c1639d66.png",
+   "ref-npc-nextlevel-npc-nextlevel2-42461efb.png",
+   "ref-npc-nextlevel-side-npc-nextlevel-side2-4a2a06c7.png"
+  ],
+  "file": "/game/npc/npc-chef.webp",
+  "w": 175,
+  "h": 366,
+  "anchor": [
+   0.531,
+   0.959
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 1450,
+  "need_h": 344.4,
+  "scale": 0.2375,
+  "bytes": 11920,
+  "shadow": {
+   "px": 33350,
+   "q95_before": 205,
+   "scale": 0.561
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1450px / 要 344px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 39px（物の 0.01%。湯気・煙なら目で見る）・白い縁 37/7504（0.49%）・穴 1（7573px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 11.6KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
+ "npc-chef-side": {
+  "job": "npc-chef-side",
+  "v": 1,
+  "prompt_sha": "4073391f05",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1d92f7-e358-83ec-9054-6dd45ff44f35",
+  "drawn": "2026-12-12",
+  "step": 25,
+  "thread": "s25-npc-chef",
+  "refs": [
+   "ref-npc-fred-npc-fred2-40e05b2a.png",
+   "ref-npc-fred-side-npc-fred-side2-c1639d66.png",
+   "ref-npc-nextlevel-npc-nextlevel2-42461efb.png",
+   "ref-npc-nextlevel-side-npc-nextlevel-side2-4a2a06c7.png"
+  ],
+  "file": "/game/npc/npc-chef-side.webp",
+  "w": 186,
+  "h": 366,
+  "anchor": [
+   0.487,
+   0.959
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 1450,
+  "need_h": 344.4,
+  "scale": 0.2375,
+  "bytes": 12024,
+  "shadow": {
+   "px": 42117,
+   "q95_before": 131,
+   "scale": 0.878
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1450px / 要 344px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 3/7981（0.04%）・穴 2（27499px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 11.7KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
  "npc-fred": {
   "job": "npc-fred2",
   "v": 2,
@@ -4538,6 +4632,100 @@
    "A12": {
     "ok": true,
     "value": "webp 10.4KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
+ "npc-takashi": {
+  "job": "npc-takashi",
+  "v": 1,
+  "prompt_sha": "5bde4ac12b",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1d9208-d3f8-83ec-82d8-248f29081cd9",
+  "drawn": "2026-12-12",
+  "step": 25,
+  "thread": "s25-npc-takashi",
+  "refs": [
+   "ref-npc-fred-npc-fred2-40e05b2a.png",
+   "ref-npc-fred-side-npc-fred-side2-c1639d66.png",
+   "ref-npc-nextlevel-npc-nextlevel2-42461efb.png",
+   "ref-npc-nextlevel-side-npc-nextlevel-side2-4a2a06c7.png"
+  ],
+  "file": "/game/npc/npc-takashi.webp",
+  "w": 179,
+  "h": 362,
+  "anchor": [
+   0.503,
+   0.97
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 1571,
+  "need_h": 344.4,
+  "scale": 0.2193,
+  "bytes": 11856,
+  "shadow": {
+   "px": 26711,
+   "q95_before": 233,
+   "scale": 0.494
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1571px / 要 344px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 242px（物の 0.03%。湯気・煙なら目で見る）・白い縁 36/8119（0.44%）・穴 1（15410px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 11.6KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
+ "npc-takashi-side": {
+  "job": "npc-takashi-side",
+  "v": 1,
+  "prompt_sha": "d26fa7bb61",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1d9208-d3f8-83ec-82d8-248f29081cd9",
+  "drawn": "2026-12-12",
+  "step": 25,
+  "thread": "s25-npc-takashi",
+  "refs": [
+   "ref-npc-fred-npc-fred2-40e05b2a.png",
+   "ref-npc-fred-side-npc-fred-side2-c1639d66.png",
+   "ref-npc-nextlevel-npc-nextlevel2-42461efb.png",
+   "ref-npc-nextlevel-side-npc-nextlevel-side2-4a2a06c7.png"
+  ],
+  "file": "/game/npc/npc-takashi-side.webp",
+  "w": 177,
+  "h": 358,
+  "anchor": [
+   0.5,
+   0.978
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 1555,
+  "need_h": 344.4,
+  "scale": 0.2215,
+  "bytes": 11572,
+  "shadow": {
+   "px": 12737,
+   "q95_before": 213,
+   "scale": 0.54
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1555px / 要 344px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 4px（物の 0.00%。湯気・煙なら目で見る）・白い縁 2/8545（0.02%）・穴 2（36586px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 11.3KB / 見込み 19.5KB ×1.5 = 29.3KB"
    }
   }
  },
