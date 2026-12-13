@@ -3,7 +3,7 @@
  * V-C06-2・物語の仕様 VS-11 表2-2）
  *
  * 島の定義（`island4.ts`）の上に、Ver.4 で歩いて使う場所を1枚の表にする。地区・飲食店街・基本採集の場所・展望台・
- * コンロの置き場・休む場所・乗り場・物語が歩かせる11の場所（場所の ID）・新しい NPC の立ち位置。
+ * コンロの置き場・休む場所・乗り場・物語が歩かせる11の場所（場所の ID）・NPC の立ち位置（物語の先生2人・案内鳥・施設の主2人）。
  *
  * - **地区は3つ**（V-D05-1）。章（バルカン）で回った街の形に合わせ、西を「バザール」（スコピエの旧市街。川を渡った先の
  *   市場の街）、まん中を「新市街」（ティラナの広場）、東を「旧市街」（ソフィアとブカレストの石畳の旧市街）とする。
@@ -238,6 +238,14 @@ export const ISLAND4: IslandDef = makeIsland4([...GATHER4.pick, ...GATHER4.shake
   digs: GATHER4.shake.filter((_, i) => !SHAKE_TREES4.includes(i)),
 });
 
+/**
+ * **施設の主の立ち位置**（表2-1。フレッドはレシピ屋・ネクストレベルニキは宿）。主は施設の前の、遊ぶ人が立つ所（`at`）を
+ * ふさがない所に立てる（主の当たりは半径 10。#1810 2026-12-13）。フレッドはいまの島と同じ、レシピ屋の戸口の左の脇。
+ * ネクストレベルニキは宿の戸口の右の前庭（宿の足元の当たりの外で、宿の通りの路地の手前）
+ */
+const FRED_AT: XY = [I.recipe.stand[0] - 54, I.recipe.stand[1] - 8];
+const NEXTLEVEL_AT: XY = [INN.stand[0] + 60, INN.stand[1]];
+
 const placeList: Omit<Place4, "district">[] = [
   {
     id: "busstop",
@@ -245,13 +253,13 @@ const placeList: Omit<Place4, "district">[] = [
     at: [RIDE_AREA.x, RIDE_AREA.y],
     npc: { takashi: [RIDE_AREA.x - 22, RIDE_AREA.y + 6], guide: [RIDE_AREA.x + 24, RIDE_AREA.y + 30] },
   },
-  { id: "hostel", name: "宿", at: INN.stand, building: "inn" },
+  { id: "hostel", name: "宿", at: INN.stand, building: "inn", npc: { nextlevel: NEXTLEVEL_AT } },
   { id: "kitchen", name: "宿の台所", at: [INN.x, Y_FRONT + 22], building: "kitchen", npc: { chef: [INN.x + 150, Y_FRONT + 50] } },
   { id: "store", name: "売店", at: I.store!.stand, building: "store" },
   { id: "market", name: "市場", at: ISLAND4.market.stand, building: "market" },
   { id: "diner", name: "料理通り", at: [EATS_STORY.area.x, EATS_STORY.area.y], back: EATS_STORY.shops[0] },
   { id: "tower", name: "展望台", at: DECK4 },
-  { id: "recipe", name: "レシピ屋", at: I.recipe.stand, building: "recipe" },
+  { id: "recipe", name: "レシピ屋", at: I.recipe.stand, building: "recipe", npc: { fred: FRED_AT } },
   { id: "edit", name: "ショート編集所", at: I.seedShed!.stand, building: "seedShed" },
   { id: "petshop", name: "ペットの家", at: I.petShop!.stand, building: "petshop" },
   { id: "gather", name: "採集の場所", at: GATHER_NEAR },
