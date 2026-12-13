@@ -125,8 +125,8 @@ const V4 = [
   ["npc-takashi", "busstop", "takashi"],
   ["npc-guide", "busstop", "guide"],
   ["npc-chef", "kitchen", "chef"],
-  ["npc-nextlevel", "hostel", null],
-  ["npc-fred", "recipe", null],
+  ["npc-nextlevel", "hostel", "nextlevel"],
+  ["npc-fred", "recipe", "fred"],
 ];
 /** いまの島の主と、直す前の立つ所（施設の立つ所 [2075, 1514]・[1630, 1514] に、前の `dx`・`dy` を足した数） */
 const NOW = [

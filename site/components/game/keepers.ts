@@ -134,8 +134,9 @@ const ON_ISLAND = new Map<IslandDef, IslandKeepers>([
         "npc-takashi": { place: "busstop", npc: "takashi" },
         "npc-guide": { place: "busstop", npc: "guide" },
         "npc-chef": { place: "kitchen", npc: "chef" },
-        "npc-nextlevel": { place: "hostel" },
-        "npc-fred": { place: "recipe" },
+        /* 施設の前の、遊ぶ人が立つ所（`at`）はふさがない。地区の配置の表が空けてある脇に立つ（#1830） */
+        "npc-nextlevel": { place: "hostel", npc: "nextlevel" },
+        "npc-fred": { place: "recipe", npc: "fred" },
       },
     },
   ],
