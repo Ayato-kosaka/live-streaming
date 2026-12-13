@@ -364,3 +364,8 @@
     animation: none;
   }
 }
+
+/* 初めて起きたときの1行（`.st4-tip`）が出ているあいだは、物語の帯を引っ込める（帯と同じ場所に2枚重ねない） */
+.gi-play:has(> .st4-tip) > .play-band.st4-band {
+  visibility: hidden;
+}

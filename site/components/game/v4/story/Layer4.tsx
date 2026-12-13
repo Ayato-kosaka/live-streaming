@@ -53,6 +53,7 @@ import {
   type WearNow,
 } from "./aim";
 import "./story4.css";
+import Tips4 from "./Tips4";
 
 /** 開いている板 */
 type Panel =
@@ -369,11 +370,14 @@ export default function Layer4(host: StoryHost4) {
 
   /* ------------------------------------------------------------ 描く */
 
-  if (!story) return null;
+  /* 初めて起きたときの1行（VS-26）は、前の view と比べて起きたことを拾うので、物語の欄が無いときも描き続ける */
+  const tips = <Tips4 {...host} talking={shown !== null} />;
+  if (!story) return tips;
   const band = near && board === null && !shown ? bandOf(story) : null;
 
   return (
     <>
+      {tips}
       {band ? (
         <div className="play-band st4-band" role="status" aria-live="polite">
           <img src="/tip/bird-s.webp" alt="" width={34} height={34} />
