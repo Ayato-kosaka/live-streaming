@@ -20,6 +20,7 @@ import { gameSize } from "../art";
 import { PET_ASK } from "../words";
 import type { Api4, Body4, Res4, View4 } from "./api4";
 import { clock } from "./GatherBench";
+import { Head4 } from "./Help4";
 import "./pet4.css";
 
 /** ご飯のほかの世話 */
@@ -128,7 +129,7 @@ export default function PetBench({ v, busy, setBusy, api, setView }: Props) {
 
   return (
     <section className="lv4-card pt4" aria-labelledby="pt4-h">
-      <h2 id="pt4-h" className="lv4-h">ペット</h2>
+      <Head4 id="pt4-h" help="pet">ペット</Head4>
       {!p.open ? <p className="lv4-sub">ペットが開くと、迎えられます。</p> : (
         <p className="lv4-sub">
           ペットのレベル {p.level}・いっしょに暮らせる {p.have} / {p.cap} 匹

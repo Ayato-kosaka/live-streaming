@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { share } from "@/lib/share";
@@ -7,16 +7,17 @@ import Icon from "@/components/ui/Icon";
 import Phrase from "@/components/ui/Phrase";
 import { H, Sheet, Zone } from "@/components/streams/Sheet";
 import { crumbsOf } from "@/lib/pages";
-import { AYATO_H_PX, AYATO_SRC, AYATO_W } from "@/lib/ayatoArt";
 import { hrefOf } from "@/content/kinds";
 import { recipeBySlug } from "@/content/recipes";
 import { GAME_RECIPES, STARTER, materialKey, recipePrice, type MaterialId } from "@/content/game";
-import { PLAY_DESCRIPTION, PLAY_LEAD_PARTS, PLAY_NAME } from "@/content/play";
+import { PLAY_DESCRIPTION, PLAY_LEAD_PARTS, PLAY_NAME, PLAY_TITLE, PLAY_VERSION } from "@/content/play";
 import GameRulesLink from "@/components/me/GameRulesLink";
 import Notes from "@/components/live/Notes";
 import { HEN_NAME, HOBBY_TILE, NAMES } from "@/components/game/words";
 import { STORE_LABEL } from "@/components/game/keepers";
-import { pic } from "./art";
+import { ART_AR, Ayato, HERO_AR, Shot, Stand } from "./Stand";
+import { CHAPTERS4, Hero4 } from "@/components/game/v4/Play4Art";
+import { PLAY4_END_PARTS } from "@/components/game/v4/play4";
 import "./play.css";
 
 /**
@@ -56,7 +57,7 @@ import "./play.css";
 export const metadata: Metadata = share({
   /* 遊ぶのは表紙の島そのもの（G-11）なので、貼られたときの絵も表紙の島の1枚 */
   key: "home",
-  title: `${PLAY_NAME} — 配信の旅から生まれた島で、冒険・畑・料理・ペット`,
+  title: PLAY_TITLE,
   description: PLAY_DESCRIPTION,
   path: "/play",
 });
@@ -77,48 +78,6 @@ const STARTER_DISH = (() => {
   }
   return { slug: g.slug, name: r.name };
 })();
-
-const pct = (n: number) => `${(n * 100).toFixed(2)}%`;
-
-/**
- * 枠の中に絵を1枚立てる。`x`・`y` は足元の位置、`w` は絵の幅（どれも枠の割合）。
- * `ar` は枠の横÷縦。足元は絵の `anchor`（島と同じ決め）。
- */
-function Stand({ k, x, y, w, ar, eager, z }: { k: string; x: number; y: number; w: number; ar: number; eager?: boolean; z?: number }) {
-  const p = pic(k);
-  const hf = w * ar * (p.h / p.w);
-  const style: CSSProperties = { left: pct(x - p.ax * w), top: pct(y - p.ay * hf), width: pct(w), zIndex: z };
-  return (
-    <img className="pl-st" src={p.src} width={p.w} height={p.h} alt="" style={style} decoding="async" loading={eager ? undefined : "lazy"} />
-  );
-}
-
-/** あやとの決まった姿（遊ぶ人の姿）。`Stand` と同じ置き方で、絵は島と同じ1枚（`lib/ayatoArt.ts`） */
-function Ayato({ x, y, w, ar, eager, z }: { x: number; y: number; w: number; ar: number; eager?: boolean; z?: number }) {
-  const hf = w * ar * (AYATO_H_PX / AYATO_W);
-  const style: CSSProperties = { left: pct(x - 0.5 * w), top: pct(y - hf), width: pct(w), zIndex: z };
-  return (
-    <img className="pl-st" src={AYATO_SRC} width={AYATO_W} height={AYATO_H_PX} alt="" style={style} decoding="async" loading={eager ? undefined : "lazy"} />
-  );
-}
-
-/** 頭の1枚の横÷縦（`play.css` の `.pl-hero-art` の `aspect-ratio` と同じ） */
-const HERO_AR = 16 / 10;
-/** 章の中の描いた絵の横÷縦（`.pl-art`） */
-const ART_AR = 16 / 10;
-
-/** 画面の写しの寸法（`public/play/shot/*.webp`。390×844 の画面を 2 倍で撮り、幅 600 に縮めたもの） */
-const SHOT = { w: 600, h: 1298 } as const;
-type ShotId = "start" | "walk" | "menu" | "errand" | "farm" | "cook" | "level" | "pet" | "build" | "store" | "wear";
-
-/** 画面の写し1枚（スマホの枠に入れる。押せないので平ら） */
-function Shot({ id, alt }: { id: ShotId; alt: string }) {
-  return (
-    <figure className="pl-shot">
-      <img src={`/play/shot/${id}.webp`} width={SHOT.w} height={SHOT.h} alt={alt} loading="lazy" decoding="async" />
-    </figure>
-  );
-}
 
 /** 章1つ。番号つきの見出し・短い字・絵（どの章にも1枚以上。G-142） */
 type Chapter = { id: string; title: string; lines: string[][]; art: ReactNode };
@@ -260,6 +219,31 @@ const CHAPTERS: Chapter[] = [
   },
 ];
 
+/** いまの版の頭の絵。島の一角。かまどの広場に立つあやとと、冒険から戻る鳥 */
+function Hero3() {
+  return (
+    <div className="pl-hero-art" role="img" aria-label="かまどの広場に立つあやとと、冒険から戻ってくる鳥">
+      <Stand k="kitchen-plaza" x={0.5} y={0.99} w={0.86} ar={HERO_AR} eager z={1} />
+      <Stand k="tree-fir-snow" x={0.1} y={0.5} w={0.09} ar={HERO_AR} eager z={2} />
+      <Stand k="recipe-shop" x={0.25} y={0.55} w={0.26} ar={HERO_AR} eager z={3} />
+      <Stand k="xmas-tree-plaza" x={0.87} y={0.6} w={0.13} ar={HERO_AR} eager z={3} />
+      <Stand k="stove-1:open" x={0.42} y={0.78} w={0.17} ar={HERO_AR} eager z={5} />
+      <Ayato x={0.63} y={0.86} w={0.16} ar={HERO_AR} eager z={6} />
+      <Stand k="flower-box" x={0.85} y={0.95} w={0.11} ar={HERO_AR} eager z={7} />
+      <Stand k="errand-bird" x={0.75} y={0.3} w={0.08} ar={HERO_AR} eager z={8} />
+    </div>
+  );
+}
+
+/**
+ * 出す版の章・頭の絵・終わりの一言。版は `content/play.ts` の `PLAY_VERSION` の1行で決まる（V-X03-1。
+ * 切り替えの PR でそこを `4` にすると、題・頭の1行・説明の一文とあわせて Ver.4 の字と章に替わる）
+ */
+const SHOWN: { chapters: readonly Chapter[]; hero: ReactNode; end: string[] } =
+  PLAY_VERSION === 4
+    ? { chapters: CHAPTERS4, hero: <Hero4 />, end: PLAY4_END_PARTS }
+    : { chapters: CHAPTERS, hero: <Hero3 />, end: ["料理も、", "冒険のおみやげも、", "受け取りに来るまで", "なくならない。"] };
+
 /** 頭の大きいボタン。**同じ行き先・同じ字を、頭とはじめかたの2か所に置く**（読み終えた人の指の下にもう1つ） */
 function Go() {
   return (
@@ -280,17 +264,7 @@ export default function PlayPage() {
     <PageShell crumbs={crumbsOf("/play")}>
       <div className="pl">
         <div className="pl-hero">
-          {/* 島の一角。かまどの広場に立つあやとと、冒険から戻る鳥 */}
-          <div className="pl-hero-art" role="img" aria-label="かまどの広場に立つあやとと、冒険から戻ってくる鳥">
-            <Stand k="kitchen-plaza" x={0.5} y={0.99} w={0.86} ar={HERO_AR} eager z={1} />
-            <Stand k="tree-fir-snow" x={0.1} y={0.5} w={0.09} ar={HERO_AR} eager z={2} />
-            <Stand k="recipe-shop" x={0.25} y={0.55} w={0.26} ar={HERO_AR} eager z={3} />
-            <Stand k="xmas-tree-plaza" x={0.87} y={0.6} w={0.13} ar={HERO_AR} eager z={3} />
-            <Stand k="stove-1:open" x={0.42} y={0.78} w={0.17} ar={HERO_AR} eager z={5} />
-            <Ayato x={0.63} y={0.86} w={0.16} ar={HERO_AR} eager z={6} />
-            <Stand k="flower-box" x={0.85} y={0.95} w={0.11} ar={HERO_AR} eager z={7} />
-            <Stand k="errand-bird" x={0.75} y={0.3} w={0.08} ar={HERO_AR} eager z={8} />
-          </div>
+          {SHOWN.hero}
           <div className="phead pl-head">
             <h1>{PLAY_NAME}</h1>
             <p className="phead-lead">
@@ -301,11 +275,11 @@ export default function PlayPage() {
         </div>
 
         <Sheet>
-          {/* 目次。11章を番号つきで（体系的に。G-142） */}
+          {/* 目次。章を番号つきで（体系的に。G-142・V-X03-1） */}
           <Zone>
             <H>もくじ</H>
             <ol className="pl-toc">
-              {CHAPTERS.map((c) => (
+              {SHOWN.chapters.map((c) => (
                 <li key={c.id}>
                   <a href={`#${c.id}`}>{c.title}</a>
                 </li>
@@ -313,7 +287,7 @@ export default function PlayPage() {
             </ol>
           </Zone>
 
-          {CHAPTERS.map((c, i) => (
+          {SHOWN.chapters.map((c, i) => (
             <Zone key={c.id}>
               <div className="pl-ch" id={c.id}>
                 <H>
@@ -337,7 +311,7 @@ export default function PlayPage() {
           <Zone>
             <div className="pl-end">
               <p className="pl-p">
-                <Phrase parts={["料理も、", "冒険のおみやげも、", "受け取りに来るまで", "なくならない。"]} />
+                <Phrase parts={SHOWN.end} />
               </p>
               <Go />
             </div>

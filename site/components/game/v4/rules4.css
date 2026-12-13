@@ -1,0 +1,39 @@
+/*
+ * 運営の定数のページの Ver.4 の章（`Rules4.tsx`）。器・見出し・表は、いまの版の章（`components/me/gamerules.css` の `gr-*`）を
+ * そのまま使い、ここには K の値の読み方（欄の名前と値の並び）だけを置く。
+ */
+
+.r4-lead { margin: 0; }
+.r4-warn { margin: 0; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-1); background: #ffe3ea; color: var(--ink); }
+
+/* K の1件の値。数1つは大きめに、組は「欄の名前 → 値」の2列で */
+.r4-v { min-width: 0; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.r4-v > .r4-leaf { font-size: 16px; font-weight: 800; }
+
+.r4-kv { display: grid; gap: 2px 0; margin: 0; }
+.r4-kv-row {
+  display: grid;
+  grid-template-columns: minmax(96px, max-content) minmax(0, 1fr);
+  gap: var(--sp-3);
+  align-items: baseline;
+  padding: 3px 0;
+  border-bottom: 1px dashed rgba(91, 63, 21, 0.16);
+}
+.r4-kv-row:last-child { border-bottom: 0; }
+.r4-kv dt { min-width: 0; }
+.r4-kv dd { min-width: 0; margin: 0; font-weight: 700; }
+/* 入れ子の組は、1段下げる */
+.r4-kv .r4-kv { padding-left: var(--sp-2); border-left: 2px solid rgba(91, 63, 21, 0.14); }
+
+/* 欄の名前（正本の欄の名前のまま。コードで探せるように） */
+.r4-key {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.gr-left .r4-key + .r4-key { margin-left: 6px; }
+
+/* 組の並び（K-60・K-77）の表は、K の器の中で横に送る */
+.r4-sub { margin-top: var(--sp-1); }
+.r4-sub .gr-t td.gr-left { white-space: normal; min-width: 64px; }
