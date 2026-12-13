@@ -216,6 +216,9 @@ export type WalkerIn = { key: string; icon: string; x: number; y: number; left: 
 /** 自分の姿の今（印を書くため）。歩いているか・横向きのとき左か */
 export type Pose = { x: number; y: number; dir: "side" | "front" | "back"; left: boolean; walking: boolean; mode: Mode };
 
+/** 島の定義の遊び場に足す点（`Scene.setSpots`）。`art` は足元に置く絵（採集の場所に出ている食材） */
+export type ExtraSpot = { id: string; x: number; y: number; focus: boolean; art?: string | null };
+
 export type SceneOpts = {
   def: IslandDef;
   /** 絵の canvas を入れる箱（大きさ = 島の枠） */
@@ -232,6 +235,11 @@ export type SceneOpts = {
   /** 軽くする段（`guard.ts`。前の歩く画面が端末の中で落ちていたら上がる。決定の記録 0076） */
   lite?: Lite;
   ev: SceneEvents;
+  /**
+   * Ver.4 の島（`v4/Isle4.tsx`）だけが渡す。いまの島は渡さない（描き方も決めるボタンも、1つも変えない）。
+   * `drop` は決めるボタンの的にしない遊び場の鍵（Ver.4 に無い遊びの建物）
+   */
+  v4?: { drop: readonly string[] };
 };
 
 export type Scene = {
@@ -280,6 +288,11 @@ export type Scene = {
   setWalkers: (list: WalkerIn[]) => void;
   /** 自分の姿の今（印を書くため。`walkers.ts`） */
   pose: () => Pose;
+  /**
+   * 島の定義の遊び場に点を足す（Ver.4 の島だけが呼ぶ。`v4/Isle4.tsx`）。呼ぶたびに全部を差し替える。
+   * `focus` の点は決めるボタンの的になり、どの点も行き方（`setRoute`）の行き先になる。`art` の点は、その絵を足元に置く
+   */
+  setSpots: (list: ExtraSpot[]) => void;
   /** 主人公の足元（ワールド単位）・段・いま描いている倍率（px/単位）。確かめる道具のため */
   where: () => { x: number; y: number; mode: Mode; s: number; look: string | null; cam: { x: number; y: number }; looking: boolean };
   /** 確かめる道具だけが使う: その場へ移り、倍率 s（px/単位）で見る（島ぜんぶを1枚に撮る）。次の `setMode` で解ける */
@@ -414,6 +427,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const gate = { x: def.kitchen.gate[0], y: def.kitchen.gate[1] };
   /** 着せ替えの家（decisions2 1-7）。島の定義の欄は包み A が足す（契約の型にはまだ無いので、在れば読む） */
   const wardrobe = def.wardrobe ?? null;
+  /** 決めるボタンの的にしない遊び場（Ver.4 の島だけ。いまの島では空） */
+  const dropSpot = new Set(opts.v4?.drop ?? []);
+  /** 足した点（`setSpots`。Ver.4 の島だけ） */
+  let extra: ExtraSpot[] = [];
   const cp = def.centerpiece;
   /** 遊び場の立つ所。着せ替えの家は、島の定義の欄（包み A）が遊び場の表に入るまで、家の立つ所から作る */
   /**
@@ -425,7 +442,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const s = spotById(id) ?? (id === "wardrobe" && wardrobe ? { id, x: wardrobe.stand[0], y: wardrobe.stand[1], kind: "town" } : null);
     if (s) return s;
     const f = drawnFacilities.find(([k]) => k === id);
-    return f ? { id, x: f[1].stand[0], y: f[1].stand[1], kind: "town" } : null;
+    if (f) return { id, x: f[1].stand[0], y: f[1].stand[1], kind: "town" };
+    const e = extra.find((q) => q.id === id);
+    return e ? { id, x: e.x, y: e.y, kind: "extra" } : null;
   };
 
   const vw = () => (poster ? Math.round(poster.w * poster.res) : host.clientWidth || window.innerWidth);
@@ -464,6 +483,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   /* ------------------------------------------------------------ 絵を読む */
 
+  /**
+   * 描き手を片づけた（`destroy`）。片づけたあとに届いた絵は置かない（片づけた絵に触ると投げる）。
+   * 作っている途中で片づけられることがある（島の枠が歩く画面を Ver.4 の島に替えたとき・ページを離れたとき）
+   */
+  let gone = false;
   const tex = new Map<string, Texture>();
   /** 読んだ絵の画素が、元の絵の 1px の何倍か（1 なら元のまま。小さい写しなら 0.25 前後）。置くときに戻す */
   const shrink = new Map<string, number>();
@@ -508,6 +532,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       let px = 0;
       while (upQ.length && px < 1e6) {
         const t = upQ.shift()!;
+        /* 片づけた絵は送らない（画素の置き場がもう無い） */
+        if (gone || !t.source) continue;
         sendNow(t);
         px += t.source.pixelWidth * t.source.pixelHeight;
       }
@@ -577,8 +603,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   let openGate: () => void = () => {};
   function need(url: string, k: number | ((px: number) => number)): Promise<Texture | null> {
     const p = need0(url, k);
-    /* 作り終えて門が開いたとき、待たせていた続きを1つずつ別の仕事にする（まとめて動かすと、1回で 2 秒ほど止まる） */
-    return buildGate ? buildGate.then(yieldMain).then(() => p) : p;
+    /* 作り終えて門が開いたとき、待たせていた続きを1つずつ別の仕事にする（まとめて動かすと、1回で 2 秒ほど止まる）。
+       片づけたあとに届いた絵は、無かったことにする（受け手はどれも、絵が無ければ何もしない） */
+    return (buildGate ? buildGate.then(yieldMain).then(() => p) : p).then((t) => (gone ? null : t));
   }
   const needArt = (a: Art) => need(a.src, a.k);
 
@@ -1461,6 +1488,42 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
           b.bubble.visible = !poster;
         });
       }
+    }
+  }
+  /** 足した点の絵（`setSpots` の `art`。Ver.4 の島の採集の場所に出ている食材）。点の鍵 → 絵 */
+  const spotArt = new Map<string, { s: Sprite; src: string }>();
+  /** 足した点の絵の背（ワールド単位。地面に置いた食材1つぶん） */
+  const SPOT_ART_H = 18;
+  function setSpots(list: ExtraSpot[]) {
+    extra = list.slice();
+    const want = new Map(list.filter((e) => !!e.art).map((e) => [e.id, e]));
+    for (const [id, v] of spotArt) {
+      const e = want.get(id);
+      if (e && e.art === v.src) {
+        v.s.position.set(e.x, e.y);
+        v.s.zIndex = e.y;
+        continue;
+      }
+      v.s.destroy();
+      spotArt.delete(id);
+    }
+    if (poster) return;
+    for (const e of want.values()) {
+      if (spotArt.has(e.id) || !e.art) continue;
+      const src = e.art;
+      const sp = new Sprite(Texture.EMPTY);
+      sp.anchor.set(0.5, 1);
+      sp.position.set(e.x, e.y);
+      sp.zIndex = e.y;
+      sp.visible = false;
+      things.addChild(sp);
+      spotArt.set(e.id, { s: sp, src });
+      void need(src, (px) => SPOT_ART_H / px).then((t) => {
+        if (!t || spotArt.get(e.id)?.s !== sp) return;
+        sp.texture = t;
+        sp.scale.set(SPOT_ART_H / t.height);
+        sp.visible = true;
+      });
     }
   }
   /** 収穫した作物が跳ねてメニューへ飛ぶ（段4）。豊作なら跳ねが大きい */
@@ -2694,7 +2757,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     lookSrc = f.src;
     void need(f.src, (px) => f.h / px).then((t) => {
-      if (lookSrc !== f.src) return;
+      if (gone || lookSrc !== f.src) return;
       /* 描いた姿が届かなかった。影だけで歩かせず、あやとの姿で歩かせる（メニューの顔と同じ。レビュー第1周） */
       if (!t) return setLook({ kind: "ayato" });
       isAyato = false;
@@ -3973,6 +4036,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     let spot: string | null = null;
     let ratio = 1;
     for (const s of spots) {
+      if (dropSpot.has(s.id)) continue;
       /* 描いていない予定地は数えない（雪原の前で決めるボタンが出ていた。第3周・デザインの高）。工事まえは建設前の置き物を描くので数える（G-154） */
       if (s.id.startsWith("plot:") && plots.get(s.id.slice(5))?.stage == null) continue;
       /* 畑は柵の外形から測る（柵の西の端の区画は門の前から 217 離れている。決定の記録 0066 段3） */
@@ -3983,7 +4047,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         spot = s.id;
       }
     }
-    if (wardrobe) {
+    if (wardrobe && !dropSpot.has("wardrobe")) {
       const q = Math.hypot(me.x - wardrobe.stand[0], (me.y - wardrobe.stand[1]) * 1.4) / REACH;
       if (q < ratio) {
         ratio = q;
@@ -3991,10 +4055,19 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
     }
     for (const [id, h] of drawnFacilities) {
+      if (dropSpot.has(id)) continue;
       const q = Math.hypot(me.x - h.stand[0], (me.y - h.stand[1]) * 1.4) / REACH;
       if (q < ratio) {
         ratio = q;
         spot = id;
+      }
+    }
+    for (const e of extra) {
+      if (!e.focus) continue;
+      const q = Math.hypot(me.x - e.x, (me.y - e.y) * 1.4) / REACH;
+      if (q < ratio) {
+        ratio = q;
+        spot = e.id;
       }
     }
     return { spot, ratio };
@@ -4671,6 +4744,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     where: () => ({ x: me.x, y: me.y, mode, s: lastS, look: lookSrc, cam: { x: cam.x, y: cam.y }, looking }),
     setWalkers,
     pose: () => ({ x: me.x, y: me.y, dir: me.dir, left: me.left, walking: me.walking, mode: tr ? (tr.target as Mode) : mode }),
+    setSpots,
     peek(x, y, s) {
       me.x = x;
       me.y = y;
@@ -4684,6 +4758,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     posterPng: () => posterUrl,
     destroy() {
       alive = false;
+      gone = true;
       stop();
       io.disconnect();
       ro.disconnect();

@@ -1,0 +1,48 @@
+/* Ver.4 の島の包む側（`Isle4.tsx`）。板の中の見た目は各板の css が持ち、ここは板を島のシートに入れる枠だけ */
+
+/* 板は確かめ台で 1120px まで広がる作り。大きい画面ではシートを広げ、2〜3列の並びが詰まらないようにする */
+@media (min-width: 900px) {
+  .p4-sheets .g-sheet.is-wide {
+    width: min(880px, calc(100vw - 128px));
+  }
+}
+
+.p4-board {
+  max-width: none;
+  padding-top: 4px;
+}
+/* 板の外の枠（シート）が紙を持つので、板の頭の余白を詰める */
+.p4-board > .lv4-card:first-of-type,
+.p4-board > section:first-of-type {
+  margin-top: 0;
+}
+
+.p4-hobby {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  padding: 8px 0 4px;
+  text-align: center;
+}
+.p4-hobby-lv {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.p4-route {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p4-route .lv4-btn {
+  width: 100%;
+}
+
+/* メニューのタイルの名前は語の途中で折らない（「ショート編集所」は「ショート」と「編集所」のあいだでだけ折る。`Menu4.tsx`） */
+.gm-tile[data-tile="studio"] > span {
+  word-break: keep-all;
+}

@@ -3,7 +3,7 @@
 /**
  * **表紙の島の枠。** 止まった1枚と入口の札（`GameIsland.tsx` が焼く）の上に、HUD（島を歩く・メニュー・
  * 島の地図・今日の島・島をながめる）と押す面を最初から置いておき、島に触れたときに描き手と板の束
- * （`PlayLayer.tsx`）を取りにいく（G-83）。
+ * （`PlayLayer.tsx`。Ver.4 の島を描く人だけ、分かれ道 `PlayPick.tsx` が `v4/Isle4.tsx` を足して取る）を取りにいく（G-83）。
  *
  * ## 段（全景と近景）の持ち主はここ（interaction.md 1章）
  *
@@ -44,7 +44,8 @@ import type { Rect } from "./islands/types";
 import type { PlayEls } from "./PlayLayer";
 import type { Mode } from "./scene";
 
-const PlayLayer = dynamic(() => import("./PlayLayer"), { ssr: false });
+/* 歩く画面の束。分かれ道（`PlayPick.tsx`）が、いまの版の遊ぶ層と Ver.4 の島のどちらかを描く（切り替えの目印1つで決まる） */
+const PlayLayer = dynamic(() => import("./PlayPick"), { ssr: false });
 
 type Folk = { icon: string; days: number; score?: number };
 
@@ -506,7 +507,7 @@ export default function GameLive({
         /* 束と絵がそろったら、描き手を起こして歩く画面を作りはじめる（マウスのある広い画面が、読み込みのあとにやっているのと同じ）。
            作るのは割れ目ごとに主導権を返す仕事（`slice.ts`）なので、ページを送る指は止まらない。
            押してから作ると 6 秒近く待つが、先に作っておけば、押したあとは近景へ寄るだけになる */
-        const bundle = import("./PlayLayer");
+        const bundle = import("./PlayPick");
         const art = new Promise<void>((ok) => {
           stop = m.warmArt(m.firstArtSrcs(island), ok);
         });

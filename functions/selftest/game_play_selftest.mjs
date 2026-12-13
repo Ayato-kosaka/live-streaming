@@ -38,6 +38,8 @@
  * 20. おつかい鶏の数だけ同時に出せる。鶏を省くと空いている鶏へ出し、終わった鶏から受け取る。鶏ごとに時短できる（G-120）
  * 21. 行ける冒険の長さは野鳥冒険のレベルで決まる（`locked`）。受け取ると経験値。上がったレベルは `got.up` で1回（G-108・G-111）
  * 22. 第1版の書類（おつかいの1本・注文・棚）は、1羽目の鶏の用事に読み替え、書き戻さない（決定の記録 0068）
+ * 23. 島の開きは、切り替えの目印（`gameConfig/switch`）が Ver.4 のときだけ `v4: true` を足す。ほかの段・無い・
+ *     壊れた目印では1字も変えない（ログインしていない人の画面が、どちらの島を描くかに読む。#1713）
  *
  * ## 対照
  *
@@ -778,6 +780,38 @@ const checks = [
         `第1版の欄が残る ${JSON.stringify(doc).slice(0, 200)}`;
     },
   },
+  {
+    name: "23 島の開きは、切り替えの目印が Ver.4 のときだけ v4: true を足す。ほかの段・無い・壊れた目印では1字も変えない",
+    run: async (E) => {
+      const SW = "gameConfig/switch";
+      const plain = await E.call("GET", "/game/island");
+      if (plain.status !== 200 || "v4" in plain.body) return `目印が無いのに足した ${why(plain)}`;
+      /* Ver.4 でない段（試し・運営の確かめ・止める）と、形の壊れた目印は、いまの島のまま */
+      for (const mode of ["v3", "check", "stop", "v5"]) {
+        E.poke(SW, (v) => {
+          v.mode = mode;
+        });
+        const r = await E.call("GET", "/game/island");
+        if ("v4" in r.body) return `${mode} で足した ${why(r)}`;
+        if (!eq(r.body, plain.body)) return `${mode} で島の開きが変わった ${why(r)}`;
+      }
+      E.poke(SW, (v) => {
+        v.mode = "v4";
+      });
+      const on = await E.call("GET", "/game/island");
+      if (on.body.v4 !== true) return `Ver.4 で足さない ${why(on)}`;
+      /* 足すのは目印だけ。島の開きの中身は同じ */
+      const {v4: _v4, ...rest} = on.body;
+      if (!eq(rest, plain.body)) return `Ver.4 で島の開きが変わった ${why(on)}`;
+      if (!String(on.headers["Cache-Control"]).includes("s-maxage=60")) return `CDN ${JSON.stringify(on.headers)}`;
+      /* 目印を戻すと、戻る（配らずに切り替えを戻せる） */
+      E.poke(SW, (v) => {
+        v.mode = "v3";
+      });
+      const back = await E.call("GET", "/game/island");
+      return !("v4" in back.body) || `戻しても足したまま ${why(back)}`;
+    },
+  },
 ];
 
 /** 確かめの名前を、頭の番号から引く（並びが変わっても対照の狙いがずれない） */
@@ -965,6 +999,16 @@ const breaks = {
     why: "第1版の欄を書き戻す",
     patches: {"game/store": [["for (const k of OLD_FIELDS)\n        delete rest[k];", ""]]},
     red: [C(22)],
+  },
+  v4any: {
+    why: "切り替えの目印の段を見ずに、読めたら Ver.4 とみなす",
+    patches: {"game/store": [["return sw.readable && sw.mode === \"v4\";", "return sw.readable;"]]},
+    red: [C(23)],
+  },
+  v4never: {
+    why: "目印が Ver.4 でも、島の開きに足さない",
+    patches: {"game/http": [["res.json(v4 ? Object.assign({}, isl, { v4: true }) : isl);", "res.json(isl);"]]},
+    red: [C(23)],
   },
 };
 

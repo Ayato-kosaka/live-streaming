@@ -1,0 +1,1086 @@
+"use client";
+
+/**
+ * **Ver.4 の島を歩く層。**（#1713・#1810 の A-2。V4 仕様 21章・V-X02-1・V-X08-6）
+ *
+ * 島の枠（`../GameLive.tsx`）と分かれ道（`../PlayPick.tsx`）から、切り替えの目印で Ver.4 の島を描く人にだけ
+ * 読み込まれる。いまの版の遊ぶ層（`../PlayLayer.tsx`）と同じ枠の約束（`PlayProps`）で動き、描き手（`../scene.ts`）に
+ * Ver.4 の島の定義（`district.ts` の `ISLAND4`）を渡して、Ver.4 の口（`api4.ts`）だけを読む。
+ *
+ * ## 島の上
+ *
+ * - 3つの地区（バザール・新市街・旧市街）・建物・名所の予定地・基本採集の場所・休む場所・展望台・乗り場・飲食店街を、
+ *   歩いて行ける形で置く。採集の場所は、口の答えで出ているものだけ食材の絵を足元に置き、近づくと決めるボタンが
+ *   「拾う」「揺する」「掘る」になる。地区に入ったら、帯に地区の名前を1回出す
+ * - 休む場所に入ると `rest.start`、出ると `rest.stop` を送る（V-D03-4。`district.ts` の `restIntent`）
+ * - 施設に着いて決めるボタンを押すと、Ver.4 の板がシートで開く。板は確かめ台の部品（`*Bench.tsx`）を**中身を直さずに**
+ *   包み、**1枚ずつ受け止め（`Guard`）の中に置く。** 描けなかった板には「いま開けませんでした」とだけ出し、
+ *   口の答えが替わったら描き直す（V-X08-6）。島とほかの板は、そのまま動く
+ * - Ver.4 に無い遊びの建物（畑・冒険・動物病院・野鳥の巣箱）は、決めるボタンの的にしない（撤去は #1776）
+ *
+ * ## メニュー（V-X02-1。`Menu4.tsx`）
+ *
+ * 持ち物・島民レベル（デイリーを含む）・図鑑・着せ替え・5つの趣味・ショート編集所・島の発展・行き方・遊び方。
+ * 趣味のタイルは、その趣味のレベルと遊ぶ場所を出し、行き方を引ける（遊ぶのは、その場所まで歩いてから。V-D05-7）。
+ *
+ * ## 物語の層（#1810 の PR 4。`slot4.ts`）
+ *
+ * `StoryLayer4` が在れば、島の上に1つだけ描き、`StoryHost4` を渡す。物語の層が無いあいだも島は動く。
+ *
+ * ## まだ持たないもの（切り替えまでに足す。申し送りは #1810・#1776）
+ *
+ * ほかの人の歩く姿（`walkers.ts`）・ペットの散歩の距離・コインの増減の +N・メニューの赤い点。
+ */
+
+import "../game.css";
+import "./level4.css";
+import "./isle4.css";
+
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/lib/auth";
+import { useResidentShow } from "@/lib/liveStats";
+import Icon from "@/components/ui/IconCore";
+import { UI } from "@/content/voice";
+import { PLACES } from "@/components/island/layout";
+import { rosterOf } from "@/components/island/roster";
+import { PETS, PLOTS, STOVES, isPlaced, type IslandState, type MaterialId } from "@/content/game";
+import { recipeBySlug } from "@/content/recipes";
+import { RESIDENTS } from "@/content/residents";
+import { realApi } from "../api";
+import { liteLevel, markRunning, watchLost } from "../guard";
+import { holdBack, markDoor } from "../backStack";
+import { materialArt } from "../art";
+import { figureOf, type Look } from "../look";
+import { makeGeo } from "../layout";
+import { FOLK_MAX, createScene, type ExtraSpot, type Scene, type SceneView } from "../scene";
+import { keeperOf } from "../keepers";
+import { NAMES } from "../words";
+import { Sheet } from "../ui";
+import Talk, { type TalkNow } from "../Talk";
+import { talkLines } from "../talk";
+import { LandmarkSheet } from "../IslandSheet";
+import type { PlayProps } from "../PlayLayer";
+import { realApi4, type Body4, type Gathered4, type Hobby4, type Res4, type View4 } from "./api4";
+import { DECK4, DISTRICTS4, EATS4, GATHER4, ISLAND4, PLACES4, districtAt, placeOf, restIntent, restNear, type DistrictId4 } from "./district";
+import { foodName } from "./GatherBench";
+import { WHY, HeadCard, QuestCards, gatheredLine, nextChange, progressLine } from "./LevelBench";
+import { travelLine } from "./TravelBench";
+import { shopLine } from "./ShopBench";
+import { marketLine } from "./MarketBench";
+import { studioLine } from "./StudioBench";
+import { boostLine, boostOf } from "./Boost";
+import TravelBench from "./TravelBench";
+import CookBench from "./CookBench";
+import GourmetBench from "./GourmetBench";
+import PhotoBench from "./PhotoBench";
+import ShopBench from "./ShopBench";
+import StudioBench from "./StudioBench";
+import MarketBench from "./MarketBench";
+import PetBench from "./PetBench";
+import BookBench from "./BookBench";
+import CoopBench from "./CoopBench";
+import { V4Defs } from "./ui";
+import Guard from "./Guard";
+import Menu4, { HOBBY4_NAME, type Tile4 } from "./Menu4";
+import { StoryLayer4, type Board4, type StoryHost4 } from "./slot4";
+import Quiet from "./Quiet";
+
+/** 帯に1行を出しておく長さ */
+const SAY_MS = 3600;
+/** 島の開き（名所の予定地）を読み直す間 */
+const ISLAND_MS = 60_000;
+/** 遊び場の届く近さ（描き手の `REACH` と同じ物差し。縦は 1.4 倍に縮めて測る） */
+const REACH = 64;
+
+/** 日本時間で数えた通算日数（住人の顔ぶれの日替わりの種。いまの版の層と同じ数え方） */
+const jstDay = (d: Date) => Math.floor((d.getTime() + 9 * 3600000) / 86400000);
+
+/** Ver.4 に無い遊びの建物（決めるボタンの的にしない。撤去は #1776） */
+const DROP = ["farm", "errand", "vet", "coop"] as const;
+
+/** 板の見出し */
+const TITLE: Record<Board4, string> = {
+  level: "島民レベル",
+  book: "図鑑",
+  wear: "着せ替え",
+  bag: "持ち物",
+  store: "売店",
+  market: "市場",
+  cook: "クッキング",
+  travel: "旅歩き",
+  gourmet: "美食家",
+  photo: "名所写真家",
+  pet: "ペット",
+  studio: "ショート編集所",
+  coop: "島の発展",
+};
+
+/** 趣味の遊ぶ場所（場所の ID。`district.ts` の `PLACES4`） */
+const HOBBY_PLACE: Record<Hobby4, string> = {
+  travel: "busstop",
+  cook: "kitchen",
+  gourmet: "diner",
+  photo: "tower",
+  pet: "petshop",
+};
+
+/** 場所の ID → 描き手の遊び場の鍵（行き方の行き先） */
+const PLACE_SPOT: Record<string, string> = {
+  busstop: "busstop",
+  hostel: "inn",
+  kitchen: "kitchen",
+  store: "store",
+  market: "market",
+  diner: "eat:bazaar",
+  tower: "tower",
+  recipe: "recipe",
+  edit: "seedShed",
+  petshop: "petshop",
+};
+
+/** 島の画面だけが言い分ける断りの理由（確かめ台の字は台の言い方なので、島の上では置き換える） */
+const WHY_ISLE: Record<string, string> = {
+  signin: "ログインすると遊べます。",
+  closed: "いまは遊べません。少し待ってから開き直してください。",
+};
+const whyOf = (why: string) => WHY_ISLE[why] ?? WHY[why] ?? "うまくいきませんでした。もう一度押してください。";
+
+type Action = { label: string; run: () => void; tone: "main" | "go" };
+/** 開いているシート。板か、趣味の1枚か、行き方か、ログインの1行か */
+type Sheet4 = { kind: "board"; id: Board4 } | { kind: "hobby"; id: Hobby4 } | { kind: "route" } | { kind: "signin" } | { kind: "landmark"; id: string };
+
+/** 確かめる道具の口（手元の配りで `?v4mock=1` のときだけ。撮影の台が読む） */
+export type Game4Hook = {
+  where: () => ReturnType<Scene["where"]> | null;
+  peek: (x: number, y: number, s: number) => void;
+  near: (at: string) => void;
+  open: (b: Board4) => void;
+  menu: (o: boolean) => void;
+  focus: () => string | null;
+  spots: () => { id: string; x: number; y: number }[];
+};
+
+export default function Isle4(props: PlayProps & { first: unknown; mock: boolean }) {
+  const { els, folk, firstTap, onReady, mode, pendingAt, far, mock } = props;
+  const def = ISLAND4;
+  const geo = useMemo(() => makeGeo(def), [def]);
+  const auth = useAuth();
+  const router = useRouter();
+  const leave = useCallback((href: string) => router.push(href), [router]);
+  const scene = useRef<Scene | null>(null);
+  const [ready, setReady] = useState(false);
+  const [tick, setTick] = useState(0);
+  const [focus, setFocus] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<Sheet4 | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef(0);
+  const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [island, setIsland] = useState<IslandState | null>(null);
+  const [pos, setPos] = useState<StoryHost4["pos"]>(null);
+  const [claimed, setClaimed] = useState<{ label: string; run: () => void } | null>(null);
+  const [held, setHeld] = useState(false);
+  const show = useResidentShow();
+
+  /* ------------------------------------------------------------ 口 */
+
+  const signedIn = mock || !!auth.user;
+  const token = useCallback(async () => (mock ? "mock" : auth.token()), [mock, auth]);
+  const api = useMemo(() => realApi4(token), [token]);
+  const [view, setView] = useState<View4 | null>(() => (props.first as View4 | null) ?? null);
+  const [why, setWhy] = useState<string | null>(null);
+  const viewRef = useRef(view);
+  viewRef.current = view;
+
+  const say = useCallback((text: string) => {
+    setToast(text);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), SAY_MS);
+  }, []);
+
+  const reload = useCallback(async () => {
+    if (!signedIn) return;
+    const r = await api.me();
+    if (r.ok) {
+      setView(r.me);
+      setWhy(null);
+    } else setWhy(r.why);
+  }, [api, signedIn]);
+
+  useEffect(() => {
+    if (!signedIn || viewRef.current) return;
+    void reload();
+  }, [signedIn, reload]);
+
+  /* ポイントやスタミナが戻る時刻に読み直す（確かめ台と同じ。欄が無くても投げない） */
+  const due = view ? nextChange(view) : null;
+  useEffect(() => {
+    if (!due) return;
+    const timer = window.setTimeout(() => void reload(), Math.min(30 * 60_000, Math.max(1000, due - Date.now() + 500)));
+    return () => window.clearTimeout(timer);
+  }, [due, reload]);
+  /* 画面に戻ってきたら読み直す */
+  useEffect(() => {
+    const onShow = () => {
+      if (document.visibilityState === "visible") void reload();
+    };
+    document.addEventListener("visibilitychange", onShow);
+    return () => document.removeEventListener("visibilitychange", onShow);
+  }, [reload]);
+
+  /** 送った答えを映す。結果の1行は、板が開いていれば板の頭に、閉じていれば帯に出す */
+  const take = useCallback(
+    (r: Res4) => {
+      if (r.me) setView(r.me);
+      let line: string | null;
+      let bad = false;
+      if (r.ok) {
+        const got = gatheredLine(r.got?.gathered as Gathered4 | undefined) ?? travelLine(r.got) ?? shopLine(r.got)
+          ?? marketLine(r.got) ?? studioLine(r.got) ?? boostLine(r.got);
+        line = [got, progressLine(r.got?.progress)].filter(Boolean).join("・") || null;
+      } else {
+        line = whyOf(r.why);
+        bad = true;
+      }
+      if (!line) return;
+      if (sheetRef.current) setNote({ text: line, bad });
+      else say(line);
+    },
+    [say],
+  );
+
+  const send = useCallback(
+    async (body: Body4): Promise<Res4> => {
+      if (!signedIn) return { ok: false, why: "signin" };
+      setBusy(true);
+      try {
+        const r = await api.act(body);
+        take(r);
+        return r;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [api, signedIn, take],
+  );
+  /* 板の部品が口を直に呼んで受け取った答え（クッキング・美食家ほか）も、島の状態に映す */
+  const setViewFromBoard = useCallback((v: View4) => setView(v), []);
+  const boardApi = useMemo(
+    () => ({
+      me: async () => {
+        const r = await api.me();
+        if (r.me) setView(r.me);
+        return r;
+      },
+      act: async (body: Body4) => {
+        const r = await api.act(body);
+        if (r.me) setView(r.me);
+        return r;
+      },
+    }),
+    [api],
+  );
+
+  /* 名所の予定地の建ち具合（島で共有。ログインしていなくても読める） */
+  useEffect(() => {
+    let alive = true;
+    const read = () =>
+      void realApi(async () => null)
+        .island()
+        .then((s) => {
+          if (alive && s) setIsland(s);
+        });
+    read();
+    const id = window.setInterval(read, ISLAND_MS);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, []);
+
+  /* ------------------------------------------------------------ 描き手 */
+
+  const runAction = useRef<() => void>(() => {});
+  const arrive = useRef<(spot: string) => void>(() => {});
+  const moved = useRef<(x: number, y: number) => void>(() => {});
+  const [folkNear, setFolkNear] = useState<{ icon: string } | null>(null);
+  const up = useRef(props);
+  up.current = props;
+  const readyRef = useRef(onReady);
+  readyRef.current = onReady;
+  const roster = useMemo(() => rosterOf(folk.filter((f) => f.icon), FOLK_MAX, jstDay(new Date())), [folk]);
+
+  useEffect(() => {
+    let dead = false;
+    let made: Scene | null = null;
+    const lite = liteLevel();
+    const unmark = markRunning();
+    const unlost = watchLost(els.host, () => window.location.reload());
+    createScene({
+      def,
+      host: els.host,
+      surface: els.surface,
+      keys: els.keys,
+      stick: { base: els.stickBase, knob: els.stickKnob },
+      folk: roster.map((f) => ({ icon: f.icon, held: null })),
+      lite,
+      v4: { drop: DROP },
+      ev: {
+        onFocus: (id) => setFocus(id),
+        onReady: () => {
+          setReady(true);
+          readyRef.current();
+        },
+        onAction: () => runAction.current(),
+        onArrive: (id) => arrive.current(id),
+        onMode: (m, phase) => up.current.onMode(m, phase),
+        onFolk: (near) => setFolkNear(near && up.current.mode === "near" ? near : null),
+        onMove: (x, y) => {
+          moved.current(x, y);
+          up.current.onMove(x, y);
+        },
+        onFarTap: (id) => farTap.current(id),
+      },
+    })
+      .then((s) => {
+        if (dead) s.destroy();
+        else {
+          made = s;
+          scene.current = s;
+          setTick((n) => n + 1);
+        }
+      })
+      .catch(() => {
+        /* 描けない端末（WebGL が無い）。表紙の絵と入口のリンクがそのまま残る */
+      });
+    return () => {
+      dead = true;
+      made?.destroy();
+      scene.current = null;
+      unlost();
+      unmark();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 描き手は1回だけ作る
+  }, []);
+
+  const farTap = useRef<(id: string) => void>(() => {});
+
+  /* 描き手を呼んだ「押した」を渡す */
+  const tapped = useRef(false);
+  useEffect(() => {
+    if (!ready || tapped.current || !firstTap) return;
+    tapped.current = true;
+    scene.current?.tapAt(firstTap.x, firstTap.y);
+  }, [ready, firstTap]);
+
+  /* 段（島の枠が持つ）を描き手へ */
+  useEffect(() => {
+    if (!ready) return;
+    scene.current?.setMode(mode, pendingAt ? { at: pendingAt } : undefined);
+  }, [ready, mode, pendingAt]);
+  useEffect(() => {
+    if (far) scene.current?.setFar(far);
+  }, [far, tick]);
+  /* Ver.4 の島には、いまの版の案内（時計の輪・引きの札の輪）を出さない */
+  useEffect(() => {
+    up.current.onGuide(null);
+    up.current.onFresh(false);
+  }, []);
+
+  /* 姿: 描いたキャラクターを持つ人は、その姿で歩く（いまの版の層と同じ引き方。口で引けなければ住人の名簿をチャンネルで）。
+     持たない人・ログインしていない人・撮影の台は、あやとの決まった姿 */
+  const [charId, setCharId] = useState<string | null>(null);
+  const uid = mock ? null : (auth.user?.uid ?? null);
+  useEffect(() => {
+    if (!uid) return setCharId(null);
+    let alive = true;
+    void realApi(auth.token)
+      .character()
+      .then((id) => {
+        const known = auth.user?.channelId ? RESIDENTS.find((r) => r.channel === auth.user?.channelId)?.icon : undefined;
+        if (alive) setCharId(id ?? known ?? null);
+      });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 引き直すのは人が替わったときだけ
+  }, [uid]);
+  const look: Look = useMemo(() => (charId ? { kind: "char", id: charId } : { kind: "ayato" }), [charId]);
+  useEffect(() => {
+    scene.current?.setLook(figureOf(look));
+  }, [look, tick]);
+
+  /* 描き手の見た目（コンロの開いた数・名所の建ち具合・持った料理） */
+  const nStoves = (view as (View4 & { cook?: { stoves?: number } }) | null)?.cook?.stoves ?? 0;
+  const hold = (view as (View4 & { book?: { wear?: { item?: string | null; pet?: string | null; x: number; y: number; s: number; hold?: { kind: string; recipe?: string } | null } } }) | null)?.book?.wear;
+  const sceneView = useMemo<SceneView>(
+    () => ({
+      stoves: Object.fromEntries(STOVES.map((s, i) => [s.id, { open: i < nStoves, slug: null, endsAt: null }])),
+      errand: null,
+      built: Object.fromEntries(PLOTS.map((p) => [p.id, !!island?.open[p.id]])),
+      placed: Object.fromEntries(PLOTS.map((p) => [p.id, isPlaced(island ?? { open: {} }, p.id)])),
+      wear: hold
+        ? {
+            dish: hold.hold?.kind === "dish" && hold.hold.recipe && recipeBySlug(hold.hold.recipe) ? hold.hold.recipe : null,
+            x: hold.x,
+            y: hold.y,
+            s: hold.s,
+            pet: hold.pet && PETS.some((p) => p.id === hold.pet) ? hold.pet : null,
+          }
+        : null,
+      skew: 0,
+      guide: null,
+    }),
+    [nStoves, island, hold],
+  );
+  useEffect(() => {
+    scene.current?.setView(sceneView);
+  }, [sceneView, tick]);
+
+  /* 足した点（乗り場・展望台・飲食店街・採集の場所に出ている食材・行き方の行き先） */
+  const [goal, setGoal] = useState<{ x: number; y: number } | null>(null);
+  const points = view?.gather?.points;
+  const spots = useMemo<ExtraSpot[]>(() => {
+    const out: ExtraSpot[] = [
+      { id: "busstop", x: PLACES4.busstop.at[0], y: PLACES4.busstop.at[1], focus: true },
+      { id: "tower", x: DECK4[0], y: DECK4[1], focus: true },
+      ...EATS4.map((e) => ({ id: `eat:${e.district}`, x: e.area.x, y: e.area.y, focus: true })),
+    ];
+    for (const p of points ?? []) {
+      const at = GATHER4[p.kind]?.[p.spot];
+      if (!at) continue;
+      out.push({ id: `g:${p.id}`, x: at[0], y: at[1], focus: true, art: materialArt(p.food as MaterialId) });
+    }
+    if (goal) out.push({ id: "goal", x: goal.x, y: goal.y, focus: false });
+    return out;
+  }, [points, goal]);
+  useEffect(() => {
+    scene.current?.setSpots(spots);
+  }, [spots, tick]);
+
+  /* 板が開いている・物語が止めているあいだは歩かない */
+  const talkingRef = useRef<TalkNow | null>(null);
+  const [talk, setTalk] = useState<TalkNow | null>(null);
+  useEffect(() => {
+    scene.current?.setPaused(!!sheet || !!talk || held);
+  }, [sheet, talk, held, tick]);
+
+  /* ------------------------------------------------------------ 歩いた先（地区・休む場所） */
+
+  const district = useRef<DistrictId4 | null>(null);
+  /** いま中にいる休む場所（外は ""。まだ測っていなければ null）。入った・出たの1回だけ送る（歩くたびに送らない） */
+  const restAt = useRef<string | null>(null);
+  moved.current = (x, y) => {
+    const d = districtAt([x, y]);
+    if (up.current.mode === "near") {
+      if (district.current && district.current !== d) say(DISTRICTS4.find((q) => q.id === d)?.name ?? "");
+      district.current = d;
+    }
+    setPos((p) => (p && Math.abs(p.x - x) < 8 && Math.abs(p.y - y) < 8 && p.district === d ? p : { x, y, district: d }));
+    /* 休む場所（近づいて休む・離れると立つ。V-D03-4） */
+    const v = viewRef.current;
+    if (!v || !signedIn || up.current.mode !== "near") return;
+    const near = restNear([x, y])?.id ?? "";
+    if (restAt.current === near) return;
+    restAt.current = near;
+    const st = v.stamina;
+    const want = restIntent(near !== "", !!st?.restAt, !!st && st.v >= st.max);
+    if (!want) return;
+    void api.act({ type: want }).then((r) => {
+      if (r.me) setView(r.me);
+      if (r.ok && want === "rest.start") say("ベンチでひと休み");
+    });
+  };
+
+  /* ------------------------------------------------------------ シート */
+
+  const sheetRef = useRef(sheet);
+  sheetRef.current = sheet;
+  const openBoard = useCallback((id: Board4) => {
+    setNote(null);
+    setSheet({ kind: "board", id });
+    up.current.setMenuOpen(false);
+  }, []);
+  const closeSheet = useCallback(() => {
+    setSheet(null);
+    setNote(null);
+    els.keys.focus({ preventScroll: true });
+  }, [els.keys]);
+  const sheetOpen = sheet !== null;
+  const closeRef = useRef(closeSheet);
+  closeRef.current = closeSheet;
+  useEffect(() => {
+    if (!sheetOpen) return;
+    return holdBack(() => closeRef.current());
+  }, [sheetOpen]);
+  useEffect(() => {
+    if (!sheet) return;
+    const html = document.documentElement;
+    const was = html.style.overflow;
+    html.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = was;
+    };
+  }, [sheet]);
+
+  /** 遊ぶにはログインが要る板。ログインしていなければ1行の板（ログインのボタンは置かない。いまの G-86） */
+  const needIn = useCallback(
+    (id: Board4) => {
+      if (signedIn) openBoard(id);
+      else setSheet({ kind: "signin" });
+    },
+    [signedIn, openBoard],
+  );
+
+  /* ------------------------------------------------------------ 住人と話す（いまの版の層と同じ。近景だけ） */
+
+  const nameOf = useCallback(
+    (icon: string): string | null => keeperOf(icon)?.name ?? show.get(icon)?.name ?? null,
+    [show],
+  );
+  const isle = useMemo(
+    () => ({
+      built: island ? PLOTS.filter((pl) => !!island.open[pl.id]).map((pl) => pl.id) : [],
+      building: !!island && PLOTS.some((pl) => !island.open[pl.id] && isPlaced(island, pl.id)),
+    }),
+    [island],
+  );
+  const closeTalk = useCallback(
+    (refocus: boolean) => {
+      if (!talkingRef.current) return;
+      talkingRef.current = null;
+      setTalk(null);
+      scene.current?.talk(null);
+      up.current.onTalk(false);
+      if (refocus) els.keys.focus({ preventScroll: true });
+    },
+    [els.keys],
+  );
+  const openTalk = useCallback(
+    (icon: string) => {
+      if (up.current.mode !== "near" || sheetRef.current || talkingRef.current) return;
+      const lines = talkLines(icon, new Date(), Math.random, isle, false);
+      if (!lines.length) return;
+      up.current.setMenuOpen(false);
+      const t: TalkNow = { icon, name: nameOf(icon), lines, i: 0 };
+      talkingRef.current = t;
+      setTalk(t);
+      scene.current?.talk(icon);
+      up.current.onTalk(true);
+    },
+    [isle, nameOf],
+  );
+  const nextTalk = useCallback(() => {
+    const t = talkingRef.current;
+    if (!t) return;
+    if (t.i + 1 >= t.lines.length) return closeTalk(true);
+    const n = { ...t, i: t.i + 1 };
+    talkingRef.current = n;
+    setTalk(n);
+  }, [closeTalk]);
+  useEffect(() => {
+    if (!talk) return;
+    const off = () => closeTalk(false);
+    els.surface.addEventListener("pointerdown", off);
+    els.stickBase.addEventListener("pointerdown", off);
+    return () => {
+      els.surface.removeEventListener("pointerdown", off);
+      els.stickBase.removeEventListener("pointerdown", off);
+    };
+  }, [talk, closeTalk, els]);
+  useEffect(() => {
+    if (mode === "near") return;
+    setFolkNear(null);
+    closeTalk(false);
+  }, [mode, closeTalk]);
+
+  /* ------------------------------------------------------------ 遊び場で何をするか */
+
+  const gatherAt = useCallback(
+    (spot: string) => {
+      const id = spot.slice(2);
+      const p = viewRef.current?.gather?.points?.find((q) => q.id === id);
+      if (!p) return;
+      if (!signedIn) return setSheet({ kind: "signin" });
+      void send({ type: "gather", point: p.id });
+    },
+    [send, signedIn],
+  );
+
+  /** 遊び場1つで何をするか（決めるボタンと、押して着いたときで同じ） */
+  const doSpot = useCallback(
+    (id: string) => {
+      if (id.startsWith("g:")) return gatherAt(id);
+      if (id.startsWith("eat:")) return needIn("gourmet");
+      if (id.startsWith("town:")) {
+        const place = PLACES.find((p) => `town:${p.id}` === id);
+        if (!place) return;
+        markDoor(id);
+        leave(place.href);
+        return;
+      }
+      if (id.startsWith("plot:")) {
+        const plot = id.slice(5);
+        if (island?.open[plot]) setSheet({ kind: "landmark", id: plot });
+        else openBoard("coop");
+        return;
+      }
+      const board: Record<string, Board4> = {
+        kitchen: "cook",
+        recipe: "cook",
+        store: "store",
+        market: "market",
+        petshop: "pet",
+        seedShed: "studio",
+        busstop: "travel",
+        tower: "photo",
+        wardrobe: "wear",
+      };
+      if (board[id]) needIn(board[id]);
+    },
+    [gatherAt, needIn, leave, island, openBoard],
+  );
+  arrive.current = (id) => (id.startsWith("folk:") ? openTalk(id.slice(5)) : doSpot(id));
+  farTap.current = (id) => {
+    if (id.startsWith("plot:") || id.startsWith("town:")) return doSpot(id);
+    const name = id === "wardrobe" ? NAMES.wear : Object.values(PLACES4).find((p) => PLACE_SPOT[p.id] === id)?.name;
+    if (name) say(`${name}。島を歩いて、戸口から入ってね`);
+  };
+
+  const action: Action | null = useMemo(() => {
+    if (claimed) return { label: claimed.label, run: claimed.run, tone: "main" };
+    if (folkNear && mode === "near") return { label: "話す", run: () => openTalk(folkNear.icon), tone: "main" };
+    if (!focus) return null;
+    const run = () => doSpot(focus);
+    if (focus.startsWith("g:")) {
+      const p = view?.gather?.points?.find((q) => `g:${q.id}` === focus);
+      if (!p) return null;
+      const verb = p.verb === "pick" ? "拾う" : p.verb === "dig" ? "掘る" : "揺する";
+      return { label: `${foodName(p.food, view?.travel?.names?.foods)}を${verb}`, run, tone: "main" };
+    }
+    if (focus.startsWith("eat:")) return { label: "店に入る", run, tone: "main" };
+    if (focus.startsWith("town:")) {
+      const place = PLACES.find((p) => `town:${p.id}` === focus);
+      return place ? { label: `${place.label}へ`, run, tone: "go" } : null;
+    }
+    if (focus.startsWith("plot:")) {
+      const pl = PLOTS.find((p) => `plot:${p.id}` === focus);
+      if (!pl) return null;
+      const built = !!island?.open[pl.id];
+      if (!built) return { label: "島の発展を見る", run, tone: "main" };
+      return { label: pl.name.length > 8 ? "建物を見る" : `${pl.name}を見る`, run, tone: "main" };
+    }
+    const LABEL: Record<string, string> = {
+      kitchen: "宿の台所で料理する",
+      recipe: "レシピ屋に入る",
+      store: "売店に入る",
+      market: "市場をのぞく",
+      petshop: "ペットの家に入る",
+      seedShed: "ショート編集所に入る",
+      busstop: "旅に出る",
+      tower: "展望台にのぼる",
+      wardrobe: "着せ替えをする",
+    };
+    return LABEL[focus] ? { label: LABEL[focus], run, tone: "main" } : null;
+  }, [claimed, folkNear, mode, focus, doSpot, openTalk, view, island]);
+  runAction.current = () => action?.run();
+
+  /* Esc: 会話がいちばん先、次にシート（メニューの Esc は `Menu4.tsx`） */
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.isComposing) return;
+      if (talkingRef.current) {
+        e.preventDefault();
+        closeTalk(true);
+      } else if (sheetRef.current) {
+        e.preventDefault();
+        closeSheet();
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [closeSheet, closeTalk]);
+
+  /* ------------------------------------------------------------ 行き方（いまの G-128。物語の目的地の印もこれを使う） */
+
+  const routeTo = useCallback((to: string | readonly [number, number] | null) => {
+    if (to === null) {
+      setGoal(null);
+      scene.current?.setRoute(null);
+      return;
+    }
+    if (typeof to === "string") {
+      const spot = PLACE_SPOT[to];
+      if (spot) return scene.current?.setRoute(spot);
+      const p = placeOf(to);
+      if (!p) return;
+      to = p.at;
+    }
+    const at = { x: to[0], y: to[1] };
+    setGoal(at);
+    /* 足した点が描き手に渡ってから、行き先にする */
+    window.setTimeout(() => scene.current?.setRoute("goal"), 0);
+  }, []);
+  const nearTo = useCallback(
+    (to: string | readonly [number, number]) => {
+      const at = typeof to === "string" ? placeOf(to)?.at : to;
+      if (!at || !pos) return false;
+      return Math.hypot(pos.x - at[0], (pos.y - at[1]) * 1.4) < REACH;
+    },
+    [pos],
+  );
+
+  /* ------------------------------------------------------------ メニュー */
+
+  const onTile = useCallback(
+    (id: Tile4) => {
+      if (id === "howto") return leave("/play");
+      up.current.setMenuOpen(false);
+      if (id === "route") return setSheet({ kind: "route" });
+      if (id in HOBBY4_NAME) return setSheet({ kind: "hobby", id: id as Hobby4 });
+      needIn(id as Board4);
+    },
+    [leave, needIn],
+  );
+  /* シートを開いたら、パネルを閉じる（重ねない） */
+  useEffect(() => {
+    if (sheet) up.current.setMenuOpen(false);
+  }, [sheet]);
+
+  /* ------------------------------------------------------------ 確かめる道具の口（撮影の台だけ） */
+
+  useEffect(() => {
+    if (!mock) return;
+    const w = window as unknown as { __game4?: Game4Hook };
+    w.__game4 = {
+      where: () => scene.current?.where() ?? null,
+      peek: (x, y, s) => scene.current?.peek(x, y, s),
+      near: (at) => {
+        /* 同じ段へは描き手が動かないので、いったん引いてから降ろす（いまの版の道具と同じ） */
+        scene.current?.setMode("far", { instant: true });
+        scene.current?.setMode("near", { at, instant: true });
+      },
+      open: (b) => openBoard(b),
+      menu: (o) => up.current.setMenuOpen(o),
+      focus: () => focusRef.current,
+      spots: () => [...geo.spots.map((s) => ({ id: s.id, x: s.x, y: s.y })), ...spotsRef.current.map((s) => ({ id: s.id, x: s.x, y: s.y }))],
+    };
+    return () => {
+      delete w.__game4;
+    };
+  }, [mock, openBoard, geo]);
+  const focusRef = useRef(focus);
+  focusRef.current = focus;
+  const spotsRef = useRef(spots);
+  spotsRef.current = spots;
+
+  /* ------------------------------------------------------------ 物語の層に渡すもの（`slot4.ts`） */
+
+  const host: StoryHost4 = {
+    view,
+    pos,
+    mode,
+    focus,
+    board: sheet?.kind === "board" ? sheet.id : null,
+    placeOf,
+    near: nearTo,
+    open: needIn,
+    close: closeSheet,
+    send,
+    route: routeTo,
+    say,
+    claim: setClaimed,
+    hold: setHeld,
+  };
+
+  /* ------------------------------------------------------------ 画面 */
+
+  const boost = view ? boostOf(view) : undefined;
+  const boardOf = (id: Board4, v: View4): ReactNode => {
+    switch (id) {
+      case "level":
+        return (
+          <>
+            <Guard name="島民レベル" reset={v}>
+              <HeadCard view={v} jewels={boost?.jewels?.n ?? null} />
+            </Guard>
+            <Guard name="デイリー" reset={v}>
+              <QuestCards view={v} busy={busy} send={send} />
+            </Guard>
+          </>
+        );
+      case "book":
+        return (
+          <Guard name="図鑑" reset={v}>
+            <BookBench v={v} busy={busy} setBusy={setBusy} api={boardApi} setView={setViewFromBoard} />
+          </Guard>
+        );
+      case "wear":
+        return (
+          <Guard name="着せ替え" reset={v}>
+            <BookBench v={v} busy={busy} setBusy={setBusy} api={boardApi} setView={setViewFromBoard} />
+          </Guard>
+        );
+      case "bag":
+        return (
+          <Guard name="持ち物" reset={v}>
+            <Bag4 v={v} />
+          </Guard>
+        );
+      case "store":
+        return (
+          <Guard name="売店" reset={v}>
+            <ShopBench v={v} busy={busy} onSend={send} />
+          </Guard>
+        );
+      case "market":
+        return (
+          <Guard name="市場" reset={v}>
+            <MarketBench v={v} busy={busy} onSend={send} />
+          </Guard>
+        );
+      case "cook":
+        return (
+          <Guard name="クッキング" reset={v}>
+            <CookBench view={v} api={boardApi} onView={setViewFromBoard} />
+          </Guard>
+        );
+      case "travel":
+        return (
+          <Guard name="旅歩き" reset={v}>
+            <TravelBench t={v.travel} boost={boost} busy={busy} onSend={send} />
+          </Guard>
+        );
+      case "gourmet":
+        return (
+          <Guard name="美食家" reset={v}>
+            <GourmetBench v={v} busy={busy} setBusy={setBusy} api={boardApi} setView={setViewFromBoard} />
+          </Guard>
+        );
+      case "photo":
+        return (
+          <Guard name="名所写真家" reset={v}>
+            <PhotoBench v={v} busy={busy} setBusy={setBusy} api={boardApi} setView={setViewFromBoard} />
+          </Guard>
+        );
+      case "pet":
+        return (
+          <Guard name="ペット" reset={v}>
+            <PetBench v={v} busy={busy} setBusy={setBusy} api={boardApi} setView={setViewFromBoard} />
+          </Guard>
+        );
+      case "studio":
+        return (
+          <Guard name="ショート編集所" reset={v}>
+            <StudioBench v={v} busy={busy} onSend={send} />
+          </Guard>
+        );
+      case "coop":
+        return (
+          <Guard name="島の発展" reset={v}>
+            <CoopBench v={v} />
+          </Guard>
+        );
+    }
+  };
+
+  const sheets = sheet && (
+    <div className="play-sheets p4-sheets">
+      {sheet.kind === "board" && (
+        <Sheet title={TITLE[sheet.id]} onClose={closeSheet} wide>
+          <div className="lv4 p4-board">
+            <V4Defs />
+            {note ? <p className={`lv4-note${note.bad ? " is-why" : ""}`} role="status">{note.text}</p> : null}
+            {view ? boardOf(sheet.id, view) : <p className="lv4-msg">{why ? whyOf(why) : "読み込んでいます…"}</p>}
+          </div>
+        </Sheet>
+      )}
+      {sheet.kind === "hobby" && (
+        <Sheet title={HOBBY4_NAME[sheet.id]} onClose={closeSheet}>
+          <Hobby4Card
+            id={sheet.id}
+            v={view}
+            go={() => {
+              closeSheet();
+              routeTo(HOBBY_PLACE[sheet.id]);
+            }}
+          />
+        </Sheet>
+      )}
+      {sheet.kind === "route" && (
+        <Sheet title="行き方" onClose={closeSheet}>
+          <ul className="p4-route">
+            {Object.values(PLACES4).map((p) => (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  className="lv4-btn"
+                  onClick={() => {
+                    closeSheet();
+                    routeTo(p.id);
+                  }}
+                >
+                  {p.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Sheet>
+      )}
+      {sheet.kind === "signin" && (
+        <Sheet title="ログインすると遊べます" onClose={closeSheet}>
+          <div className="g-signin">
+            <img className="g-bird" src="/tip/bird-deliver.webp" alt="" width={110} height={110} />
+            <p className="g-lead">ログインすると、料理を作ったり、旅に出たりできます。</p>
+          </div>
+        </Sheet>
+      )}
+      {sheet.kind === "landmark" && <LandmarkSheet id={sheet.id} close={closeSheet} leave={leave} />}
+    </div>
+  );
+
+  const zoomBtn = useLookAround(scene, mode, els);
+
+  return (
+    <div className="gi-play p4" data-ready={ready ? "1" : undefined} data-sheet={sheet ? "1" : undefined}>
+      {toast && ready && (
+        <div className="play-band is-say" role="status" aria-live="polite">
+          <img src="/tip/bird-s.webp" alt="" width={34} height={34} />
+          <p>{toast}</p>
+        </div>
+      )}
+
+      {action && !sheet && !talk && zoomBtn.zoom === "big" && (
+        <button className={`play-act is-${action.tone}`} onClick={action.run} disabled={busy}>
+          <span>{action.label}</span>
+          {action.tone === "go" && <Icon name="right" size={18} />}
+        </button>
+      )}
+
+      {talk && <Talk t={talk} onNext={nextTalk} onClose={() => closeTalk(true)} />}
+
+      {zoomBtn.node}
+
+      <Menu4
+        slot={els.menuSlot}
+        watch={els.watch}
+        open={props.menuOpen}
+        setOpen={props.setMenuOpen}
+        view={view}
+        jewels={boost?.jewels?.n ?? null}
+        name={signedIn ? (auth.user?.name ?? null) : null}
+        look={look}
+        onTile={onTile}
+      />
+
+      {StoryLayer4 ? (
+        <Quiet reset={view}>
+          <StoryLayer4 {...host} />
+        </Quiet>
+      ) : null}
+
+      {sheets && createPortal(sheets, document.body)}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------ 包む側の小さな板 */
+
+/** 趣味の1枚（メニューの趣味のタイル）。レベルと遊ぶ場所。遊ぶのは、その場所まで歩いてから */
+function Hobby4Card({ id, v, go }: { id: Hobby4; v: View4 | null; go: () => void }) {
+  const h = v?.hobbies?.find((x) => x.id === id);
+  const place = placeOf(HOBBY_PLACE[id]);
+  const next = v?.next && v.next.what === id ? v.next.level : null;
+  return (
+    <div className="lv4 p4-hobby">
+      <p className="p4-hobby-lv">{h?.open ? `Lv.${h.level}` : next ? `島民レベル ${next} で始められます` : "まだ始めていません"}</p>
+      {place ? <p className="lv4-sub">遊ぶ場所: {place.name}</p> : null}
+      <button type="button" className="lv4-btn is-gold" onClick={go}>
+        行き方を見る
+      </button>
+    </div>
+  );
+}
+
+/** 持ち物（食材と料理。数だけ） */
+function Bag4({ v }: { v: View4 }) {
+  const cook = (v as View4 & { cook?: { foods?: { key: string; food: string; n: number }[]; dishes?: { key: string; dish: string; star: number; n: number }[] } }).cook;
+  const foods = cook?.foods ?? Object.entries(v.gather?.have ?? {}).map(([food, n]) => ({ key: food, food, n }));
+  const dishes = cook?.dishes ?? [];
+  const more = v.travel?.names?.foods;
+  return (
+    <section className="lv4-card" aria-label="持ち物">
+      <h3 className="lv4-h">食材</h3>
+      {foods.filter((f) => f.n > 0).length ? (
+        <ul className="lv4-list">
+          {foods
+            .filter((f) => f.n > 0)
+            .map((f) => (
+              <li key={f.key}>
+                <span className="lv4-grow">{foodName(f.food, more)}</span>
+                <span className="lv4-n">{f.n}</span>
+              </li>
+            ))}
+        </ul>
+      ) : (
+        <p className="lv4-sub">まだありません。</p>
+      )}
+      <h3 className="lv4-h">料理</h3>
+      {dishes.filter((d) => d.n > 0).length ? (
+        <ul className="lv4-list">
+          {dishes
+            .filter((d) => d.n > 0)
+            .map((d) => (
+              <li key={d.key}>
+                <span className="lv4-grow">
+                  {recipeBySlug(d.dish)?.name ?? d.dish}
+                  {d.star ? ` ${"★".repeat(d.star)}` : ""}
+                </span>
+                <span className="lv4-n">{d.n}</span>
+              </li>
+            ))}
+        </ul>
+      ) : (
+        <p className="lv4-sub">まだありません。</p>
+      )}
+    </section>
+  );
+}
+
+/** 見わたす ↔ もどる（いまの版の層と同じボタン。G-131・G-144） */
+function useLookAround(scene: { current: Scene | null }, mode: PlayProps["mode"], els: PlayProps["els"]) {
+  const [zoom, setZoom] = useState<"big" | "small">("big");
+  const flip = useCallback(() => {
+    const next = zoom === "big" ? "small" : "big";
+    setZoom(next);
+    scene.current?.setZoom(next);
+  }, [zoom, scene]);
+  useEffect(() => {
+    if (mode === "near") return;
+    setZoom("big");
+    scene.current?.setZoom("big", { instant: true });
+  }, [mode, scene]);
+  useEffect(() => {
+    els.stickBase.toggleAttribute("data-look", zoom === "small");
+  }, [zoom, els]);
+  const back = zoom === "small";
+  const node = (
+    <button type="button" className="gi-zoom" data-zoom={zoom} onClick={flip} aria-label={zoom === "big" ? UI.peek : UI.peekBack}>
+      <svg className="gi-zoom-art" viewBox="0 0 48 48" width={52} height={52} aria-hidden="true">
+        <circle cx="24" cy="24" r="21.5" fill={back ? "#d9efff" : "#fff8ea"} stroke="#a86115" strokeWidth="2.5" />
+        <path d="M17 15.5h4.4v6.2H17zM26.6 15.5H31v6.2h-4.4z" fill="#8f5524" stroke="#5b3a15" strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M21.4 19.5h5.2v4.2h-5.2z" fill="#6b4220" stroke="#5b3a15" strokeWidth="1.8" strokeLinejoin="round" />
+        <circle cx="17.6" cy="28.4" r="6.6" fill="#b8763a" stroke="#5b3a15" strokeWidth="2.2" />
+        <circle cx="30.4" cy="28.4" r="6.6" fill="#b8763a" stroke="#5b3a15" strokeWidth="2.2" />
+        <circle cx="17.6" cy="28.4" r="3.6" fill="#bfe3fb" stroke="#5b3a15" strokeWidth="1.4" />
+        <circle cx="30.4" cy="28.4" r="3.6" fill="#bfe3fb" stroke="#5b3a15" strokeWidth="1.4" />
+      </svg>
+      <span className="gi-zoom-cap" aria-hidden="true">
+        {zoom === "big" ? UI.peekCap : UI.peekBackCap}
+      </span>
+    </button>
+  );
+  return { zoom, node };
+}

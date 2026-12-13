@@ -53,7 +53,7 @@ import {
 } from "./reducer";
 /* くらしの書類とジュエルの台帳は、章の島でなく台帳の接頭辞で引く（V-G04-6・VM-1・VM-2。
    章が変わっても同じ書類と台帳。島の書類と市場は章の島のまま） */
-import {LEDGER_PREFIX} from "./v4/shape";
+import {LEDGER_PREFIX, NAMES as NAMES4, switchOf} from "./v4/shape";
 import {
   boardOf,
   fill,
@@ -270,6 +270,23 @@ export async function islandView(now: number): Promise<IslandView> {
   const v = viewOf(snap.exists ? snap.data() ?? {} : {});
   islandCache = {at: now, v};
   return v;
+}
+
+/**
+ * 切り替えの目印（`gameConfig/switch`）が Ver.4 か。島の開き（誰でも読む口）に
+ * `v4: true` を足すかを決める。ログインしていない人の画面は、Ver.4 の口に
+ * 入れない（名乗らないと目印を読む前に断る）ので、どちらの島を描くかをここで知る。
+ * 無い・読めない・ほかの段は false（いまの島のまま）。
+ * @return {Promise<boolean>} Ver.4 なら true
+ */
+export async function v4Switched(): Promise<boolean> {
+  try {
+    const d = await db.doc(`${NAMES4.config}/${NAMES4.switchDoc}`).get();
+    const sw = switchOf(d.exists ? d.data() : undefined);
+    return sw.readable && sw.mode === "v4";
+  } catch {
+    return false;
+  }
 }
 
 /**
