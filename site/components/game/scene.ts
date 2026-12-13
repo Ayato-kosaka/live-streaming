@@ -64,7 +64,7 @@ import { rideOf } from "./rides";
 import { NAMES } from "./words";
 import { GROUND_RES, paintGround, paintGroundAsync } from "./ground";
 import { sliceStart, tick as cut, yieldMain } from "./slice";
-import { hold } from "./hold";
+import { hold, paint } from "./hold";
 import type { Figure } from "./look";
 import { mockFlagOf, storeKey } from "./local";
 import {
@@ -4689,7 +4689,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       ripple.ellipse(0, 0, 10 + rippleT * 22, 4 + rippleT * 9).stroke({ width: 3, color: 0xffffff, alpha: 0.85 * (1 - rippleT) });
     } else ripple.visible = false;
 
-    renderer.render(stage);
+    /* 別の面へ出ていくあいだは絵だけ描かない（動き・選ばれた物は上で進めてある。`hold.ts` の `paint`） */
+    if (poster || !(paint.until > now)) renderer.render(stage);
 
     /* 切り替えの終わり（描いたあとで知らせる。動きを減らす設定では、頼まれた次の1フレームで終わる） */
     if (tr && (tr.T === 0 || now - tr.t0 >= tr.T)) {

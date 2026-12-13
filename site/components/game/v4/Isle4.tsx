@@ -61,7 +61,7 @@ import { RESIDENTS } from "@/content/residents";
 import { realApi } from "../api";
 import { liteLevel, markRunning, watchLost } from "../guard";
 import { holdBack, markDoor } from "../backStack";
-import { holdForLeave, releaseFrames } from "../hold";
+import { holdForLeave, releasePaint } from "../hold";
 import { materialArt } from "../art";
 import { figureOf, type Look } from "../look";
 import { makeGeo } from "../layout";
@@ -204,7 +204,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const geo = useMemo(() => makeGeo(def), [def]);
   const auth = useAuth();
   const router = useRouter();
-  /* 別の面へ出ていく。移り先が出るまで島を描き直さない（いまの版の島と同じ。`../hold.ts`） */
+  /* 別の面へ出ていく。移り先が出るまで島の絵を描き直さない（いまの版の島と同じ。`../hold.ts`） */
   const leave = useCallback(
     (href: string) => {
       holdForLeave();
@@ -212,7 +212,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     },
     [router],
   );
-  useEffect(() => releaseFrames, []);
+  useEffect(() => releasePaint, []);
   const scene = useRef<Scene | null>(null);
   const [ready, setReady] = useState(false);
   const [tick, setTick] = useState(0);
