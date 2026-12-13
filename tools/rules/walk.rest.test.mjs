@@ -131,7 +131,16 @@ await t("手に持つ料理つき", "ok", () =>
   put("uidA", fields("iconA", { dish: { stringValue: "banitsa" }, wx: { doubleValue: 0.72 }, wy: { doubleValue: 0.58 }, ws: { doubleValue: 0.32 } }), A),
 );
 await sleep(1100);
+/* 連れたペット（Ver.4 の V-A03-1）は種類の ID だけ受ける */
+await t("連れたペットつき（Ver.4）", "ok", () => put("uidA", fields("iconA", { pet: { stringValue: "cat-tabby" } }), A));
+await sleep(1100);
+await t("ペットの ID に大文字・記号", "deny", () => put("uidA", fields("iconA", { pet: { stringValue: "Cat<b>" } }), A));
+await sleep(1100); /* 前の確かめが誤って通っても、1秒の縛りで断られて見逃さないように */
+await t("ペットの ID が31字", "deny", () => put("uidA", fields("iconA", { pet: { stringValue: "a".repeat(31) } }), A));
+await sleep(1100); /* 前の確かめが誤って通っても、1秒の縛りで断られて見逃さないように */
+await t("ペットが字でない", "deny", () => put("uidA", fields("iconA", { pet: { integerValue: "3" } }), A));
 /* 島を広げたので、位置は 20,000 まで受ける（地図の担当の広げた島。決定の記録 0068 の第2版） */
+await sleep(1100);
 await t("広げた島の奥（19,500）", "ok", () => put("uidA", fields("iconA", { x: { doubleValue: 19500 }, y: { doubleValue: 19500 } }), A));
 await sleep(1100);
 await t("居なくなった印", "ok", () => put("uidA", fields("iconA", { gone: { booleanValue: true }, walking: { booleanValue: false } }), A));
