@@ -211,7 +211,17 @@ export type FolkIn = { icon: string; held: Held | null };
  * いまログインしているほかの人1人（`walkers.ts` が印から作る）。`key` は uid を潰した鍵（uid は渡さない）。
  * 描くのは近景だけ。絵は `icon`（描いたキャラクター）
  */
-export type WalkerIn = { key: string; icon: string; x: number; y: number; left: boolean; walking: boolean; held: Held | null };
+export type WalkerIn = {
+  key: string;
+  icon: string;
+  x: number;
+  y: number;
+  left: boolean;
+  walking: boolean;
+  held: Held | null;
+  /** 連れているペットの種類（V-A03-1）。描くのは Ver.4 の島（`v4` を渡した描き手）だけ。いまの島は描かない */
+  pet?: string | null;
+};
 
 /** 自分の姿の今（印を書くため）。歩いているか・横向きのとき左か */
 export type Pose = { x: number; y: number; dir: "side" | "front" | "back"; left: boolean; walking: boolean; mode: Mode };
@@ -2342,6 +2352,21 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     v: number;
     /** 前に新しい位置が届いた時刻（秒。`performance.now`）。0 はまだ */
     seen: number;
+    /** 連れているペット（Ver.4 の島だけ。V-A03-1）。連れていなければ null */
+    pet: WalkerPet | null;
+  };
+  /** ほかの人が連れているペット1匹（自分のペットと同じ絵と動き。大きさはほかの人と同じ割合で縮める） */
+  type WalkerPet = {
+    id: string;
+    box: Container;
+    fig: Sprite;
+    walk: Texture[];
+    sit: Texture | null;
+    x: number;
+    y: number;
+    t: number;
+    still: number;
+    left: boolean;
   };
   await cut(2038);
   const walkers = new Map<string, WalkerV>();
@@ -2392,6 +2417,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       t: 0,
       v: 0,
       seen: 0,
+      pet: null,
     };
     tag(box, `walker:${w.icon}`, "person", () => v.y);
     /* 見本の歩く人（`walkers.ts` の `mockWalk` の bots）は `art:<鍵>` で、島の住人の絵で描く。
@@ -2435,7 +2461,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       seen.add(w.key);
       let v = walkers.get(w.key);
       if (v && v.icon !== w.icon) {
-        v.box.destroy({ children: true });
+        dropWalker(v);
         walkers.delete(w.key);
         v = undefined;
       }
@@ -2475,10 +2501,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         if (h) layoutFolkHeld(v);
         else v.held.visible = false;
       }
+      const pet = walkerPets ? (w.pet ?? null) : null;
+      if (pet !== (v.pet?.id ?? null)) setWalkerPet(v, pet);
     }
     for (const [k, v] of walkers) {
       if (seen.has(k)) continue;
-      v.box.destroy({ children: true });
+      dropWalker(v);
       walkers.delete(k);
     }
     /* 同じ絵の住人を隠す（いま歩いている本人が、日替わりの住人と2人に見えない）。離れたら戻す */
@@ -2518,7 +2546,78 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         v.body.y = 0;
         v.body.rotation = 0;
       }
+      if (v.pet) stepWalkerPet(v, v.pet, dt, moving || v.walking);
     }
+  }
+  /** ほかの人の連れたペットを描くか（Ver.4 の島だけ。いまの島は切り替えまで1画素も変えない） */
+  const walkerPets = !!opts.v4;
+  /** ほかの人を片づける（連れているペットも） */
+  function dropWalker(v: WalkerV) {
+    v.pet?.box.destroy({ children: true });
+    v.pet = null;
+    v.box.destroy({ children: true });
+  }
+  /** ほかの人に連れさせるペットを替える（null で外す）。絵は自分のペットと同じ（歩き・座り） */
+  function setWalkerPet(v: WalkerV, id: string | null) {
+    v.pet?.box.destroy({ children: true });
+    v.pet = null;
+    const def = id ? findPet(id) : undefined;
+    if (!id || !def) return;
+    const box = new Container();
+    const sh = new Graphics();
+    sh.ellipse(0, 1, 10 * WALKER_SCALE, 3.5 * WALKER_SCALE).fill({ color: 0x2f3d26, alpha: 0.28 });
+    box.addChild(sh);
+    const fig = new Sprite(Texture.EMPTY);
+    fig.anchor.set(0.5, 0.97);
+    box.addChild(fig);
+    box.visible = false;
+    things.addChild(box);
+    const p: WalkerPet = { id, box, fig, walk: [], sit: null, x: v.x - PET_GAP * WALKER_SCALE, y: v.y - 4, t: 0, still: 0, left: false };
+    v.pet = p;
+    const h = PET_H * WALKER_SCALE;
+    const keys = [...def.walk, `${def.art}-sit`];
+    void Promise.all(keys.map((k) => (gameSize(k)?.src ? need(gameSize(k)!.src, (px) => h / px) : Promise.resolve(null)))).then((ts) => {
+      if (v.pet !== p) return;
+      p.walk = ts.slice(0, def.walk.length).filter((t): t is Texture => !!t);
+      p.sit = ts[ts.length - 1] ?? p.walk[0] ?? null;
+    });
+  }
+  /** ほかの人のうしろを、少し遅れてついて歩く（自分のペットの `stepPet` と同じ決まりを、ほかの人の大きさで） */
+  function stepWalkerPet(v: WalkerV, p: WalkerPet, dt: number, going: boolean) {
+    if (!p.walk.length) return;
+    const gap = PET_GAP * WALKER_SCALE;
+    const dx = v.x - p.x;
+    const dy = v.y - p.y;
+    const d = Math.hypot(dx, dy);
+    let moving = false;
+    if (d > 260) {
+      p.x = v.x - (v.left ? -gap : gap);
+      p.y = v.y - 4;
+    } else if (d > gap) {
+      const step = Math.min(d - gap, PET_SPEED * dt);
+      p.x += (dx / d) * step;
+      p.y += (dy / d) * step;
+      moving = step > 0.01;
+      if (Math.abs(dx) > 2) p.left = dx < 0;
+      const e = Math.hypot(v.x - p.x, v.y - p.y);
+      const leash = PET_LEASH * WALKER_SCALE;
+      if (e > leash) {
+        p.x = v.x - ((v.x - p.x) / e) * leash;
+        p.y = v.y - ((v.y - p.y) / e) * leash;
+      }
+    }
+    p.still = moving || going ? 0 : p.still + dt;
+    p.t = moving ? p.t + dt : 0;
+    const sitting = p.still > 0.6 && !!p.sit;
+    const tex = sitting ? p.sit! : p.walk.length > 1 && moving ? p.walk[Math.floor(p.t / 0.16) % p.walk.length] : p.walk[0];
+    if (p.fig.texture !== tex) p.fig.texture = tex;
+    const k = (PET_H * WALKER_SCALE) / tex.height;
+    p.fig.scale.set(p.left ? -k : k, k);
+    p.fig.y = moving && p.walk.length === 1 ? -Math.abs(Math.sin(p.t * 12)) * 3 : 0;
+    p.box.position.set(p.x, p.y);
+    p.box.zIndex = p.y + 0.4;
+    p.box.alpha = v.box.alpha;
+    p.box.visible = v.box.visible;
   }
 
   /* ---- あやとの歩く絵（遊ぶ人があやとの姿のときと、町の人としてのあやと） ---- */
@@ -4684,6 +4783,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       folk: () => folk.filter((f) => f.box.visible).map((f) => ({ icon: f.icon, x: f.x, y: f.y, talk: f.talk })),
       /** いま描いているほかの人（近景だけ。足元のワールド座標。`walkers.ts` の印から作った姿） */
       others: () => [...walkers.values()].filter((v) => v.box.visible).map((v) => ({ icon: v.icon, x: v.box.x, y: v.box.y })),
+      /** ほかの人が連れて描いているペット（Ver.4 の島だけ。足元のワールド座標と、連れている人の足元） */
+      otherPets: () =>
+        [...walkers.values()]
+          .filter((v) => v.pet?.box.visible && v.pet.walk.length)
+          .map((v) => ({ icon: v.icon, pet: v.pet!.id, x: v.pet!.x, y: v.pet!.y, by: { x: v.x, y: v.y } })),
+      /** いまの行き方の行き先（足あとの先。引いていなければ null） */
+      route: () => (route ? { id: route.id, x: route.x, y: route.y } : null),
       /** 連れているペットの足元（ワールド単位）。連れていなければ null */
       pet: () => (pet.id && petBox.visible ? { id: pet.id, x: pet.x, y: pet.y } : null),
       /** 建物の絵の細かさ: 細かい絵（中くらいの写しか元の絵）に差し替えた道・読んでいる数・写しで描いている数（`stepSharp`） */

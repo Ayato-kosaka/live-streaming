@@ -26,6 +26,8 @@
  * ## 物語の層（#1810 の PR 4。`slot4.ts`）
  *
  * `StoryLayer4` が在れば、島の上に1つだけ描き、`StoryHost4` を渡す。物語の層が無いあいだも島は動く。
+ * 物語の層が決めるボタンを隠しているあいだ（`hideAction`）は、ボタンも決めるキーも無い。物語の操作の断りは、島の画面の
+ * 字を出さない（`host4.ts` の `storyOp4`）。点を行き先にした印は、点を描き手に渡したあとで引く（`routeAfterSpots4`）
  *
  * ## いまの版の島から持ってきたもの（読み方は移行の文書 表8-13）
  *
@@ -33,6 +35,8 @@
  *   Ver.4 の島の名前に分ける。本人と結び付いた住人は出さない（`setSelf`）・住人の持たせた料理（`setHeld`）も同じ
  * - **連れたペット**（着せ替えの `book.wear.pet`。V-A02-1）。足元について歩く。歩いた距離は送らない（満腹度は時間でだけ
  *   減る。V-C08-6。いまの G-125 の距離の送りは置き換えた）
+ * - **ほかの人の連れたペット**（V-A03-1）。読んだ印に `pet` があれば、その人のうしろについて歩く（描き手が Ver.4 の島
+ *   だけで描く）。印に `pet` を書くのは、`firestore.rules` の `gameWalk` が `pet` を受けるようになってから（`walk4.ts`）
  * - **コインとジュエルの +N**（`purse4.tsx`）・**メニューの赤い点**（`fresh4.ts`・`useFresh4.ts`）
  * - **自動で歩く**（いまの G-128）・くらしが読めなかったときの読み直し・低い広い枠のメニューの一言
  */
@@ -92,6 +96,7 @@ import { V4Defs } from "./ui";
 import Guard from "./Guard";
 import Menu4, { HOBBY4_NAME, type Tile4 } from "./Menu4";
 import { StoryLayer4, type Board4, type StoryHost4 } from "./slot4";
+import { GOAL4, routeAfterSpots4, storyOp4 } from "./host4";
 import Quiet from "./Quiet";
 import { PurseBand4, usePurse4 } from "./purse4";
 import { useFresh4 } from "./useFresh4";
@@ -113,6 +118,9 @@ const jstDay = (d: Date) => Math.floor((d.getTime() + 9 * 3600000) / 86400000);
 
 /** 描き手が島に描ける着せ替え（迎えた子の絵・料理の絵が島に在るか） */
 const WEAR_OK = { pet: (id: string) => PETS.some((p) => p.id === id), dish: (slug: string) => !!recipeBySlug(slug) };
+
+/** 撮影の台（`?v4mock=1`）で、見本の歩く人のうち2人に連れさせるペット（ほかの人の画面のペット。V-A03-1） */
+const MOCK_PETS4 = PETS.slice(1, 3).map((p) => p.id);
 
 /** Ver.4 に無い遊びの建物（決めるボタンの的にしない。撤去は #1776） */
 const DROP = ["farm", "errand", "vet", "coop"] as const;
@@ -177,14 +185,16 @@ export type Game4Hook = {
   menu: (o: boolean) => void;
   focus: () => string | null;
   spots: () => { id: string; x: number; y: number }[];
-  /** 描き手へ渡した、ほかの人（近い順。`walkers.ts`） */
-  walkers: () => { icon: string; x: number; y: number; walking: boolean }[];
+  /** 描き手へ渡した、ほかの人（近い順。`walkers.ts`）と、その人が連れているペット */
+  walkers: () => { icon: string; x: number; y: number; walking: boolean; pet: string | null }[];
   /** 描き手へ渡した、連れているペット（連れていなければ null） */
   pet: () => string | null;
   /** メニューのタイルごとの赤い点 */
   fresh: () => Record<string, boolean>;
-  /** 行き方の道を引く（`StoryHost4.route` と同じ口） */
-  route: (to: string | null) => void;
+  /** 行き方の道を引く（`StoryHost4.route` と同じ口。場所の ID か点） */
+  route: (to: string | readonly [number, number] | null) => void;
+  /** 物語の層の決めるボタンを隠す（`StoryHost4.hideAction` と同じ口） */
+  hideAction: (on: boolean) => void;
 };
 
 export default function Isle4(props: PlayProps & { first: unknown; mock: boolean }) {
@@ -207,6 +217,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const [pos, setPos] = useState<StoryHost4["pos"]>(null);
   const [claimed, setClaimed] = useState<{ label: string; run: () => void } | null>(null);
   const [held, setHeld] = useState(false);
+  /** 物語の層が決めるボタンを隠しているか（物語の板を開いているあいだ。`StoryHost4.hideAction`） */
+  const [actionHidden, setActionHidden] = useState(false);
   const show = useResidentShow();
   /** 住人（キャラクター）の持たせている料理（いまの版の層と同じ。決定の記録 0057） */
   const heldDishes = useHeld();
@@ -293,17 +305,21 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     return () => document.removeEventListener("visibilitychange", onShow);
   }, [reload]);
 
-  /** 送った答えを映す。結果の1行は、板が開いていれば板の頭に、閉じていれば帯に出す */
+  /**
+   * 送った答えを映す。結果の1行は、板が開いていれば板の頭に、閉じていれば帯に出す。
+   * `quiet` のときは断りの字を出さない（物語の操作の断りは物語の層が自分の言い方で出す。`slot4.ts` の `send`）
+   */
   const take = useCallback(
-    (r: Res4) => {
+    (r: Res4, quiet = false) => {
       if (r.me) setView(r.me);
       let line: string | null;
       let bad = false;
       if (r.ok) {
-        const got = gatheredLine(r.got?.gathered as Gathered4 | undefined) ?? travelLine(r.got) ?? shopLine(r.got)
+        const got = gatheredLine(r.got?.gathered as Gathered4 | undefined) ?? travelLine(r.got) ?? shopLine(r.got, r.me.travel?.names?.foods)
           ?? marketLine(r.got) ?? studioLine(r.got) ?? boostLine(r.got);
         line = [got, progressLine(r.got?.progress)].filter(Boolean).join("・") || null;
       } else {
+        if (quiet) return;
         line = whyOf(r.why);
         bad = true;
       }
@@ -320,7 +336,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       setBusy(true);
       try {
         const r = await api.act(body);
-        take(r);
+        take(r, storyOp4(body.type));
         return r;
       } finally {
         setBusy(false);
@@ -511,7 +527,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const hasView = !!view;
   const walkLink = useMemo<WalkLink | null>(() => {
     if (!hasView) return null;
-    if (mock) return mockWalk(`mock:${charId ?? "ayato"}`, { bots: 3, at: () => scene.current?.pose() ?? null });
+    if (mock) return mockWalk(`mock:${charId ?? "ayato"}`, { bots: 3, at: () => scene.current?.pose() ?? null, pets: MOCK_PETS4 });
     return authUid ? restWalk(WALK_ISLAND4, authUid, auth.token) : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 鍵は人が替わったときだけ作り直す
   }, [hasView, mock, authUid, charId]);
@@ -548,11 +564,15 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       if (!at) continue;
       out.push({ id: `g:${p.id}`, x: at[0], y: at[1], focus: true, art: materialArt(p.food as MaterialId) });
     }
-    if (goal) out.push({ id: "goal", x: goal.x, y: goal.y, focus: false });
+    if (goal) out.push({ id: GOAL4, x: goal.x, y: goal.y, focus: false });
     return out;
   }, [points, goal]);
+  /** 描き手に引くのを待っている行き先（遊び場の鍵か `goal`。`routeTo` が置き、下の effect が引く） */
+  const routeWant = useRef<string | null>(null);
   useEffect(() => {
     scene.current?.setSpots(spots);
+    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */
+    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current);
   }, [spots, tick]);
 
   /* 板が開いている・物語が止めているあいだは歩かない */
@@ -780,7 +800,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     };
     return LABEL[focus] ? { label: LABEL[focus], run, tone: "main" } : null;
   }, [claimed, folkNear, mode, focus, doSpot, openTalk, view, island]);
-  runAction.current = () => action?.run();
+  /** 出す決めるボタン（物語の層が隠しているあいだは、ボタンも決めるキーも無い） */
+  const shownAction = actionHidden ? null : action;
+  runAction.current = () => shownAction?.run();
 
   /* Esc: 会話がいちばん先、次にシート（メニューの Esc は `Menu4.tsx`） */
   useEffect(() => {
@@ -800,7 +822,12 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
   /* ------------------------------------------------------------ 行き方（いまの G-128。物語の目的地の印もこれを使う） */
 
+  /*
+   * 点（NPC の立ち位置など）を行き先にするときは、点を足して（`setGoal`）、引くのは点を描き手に渡す effect に任せる
+   * （`routeWant`。描き手がまだ無いときも、できてから引く）。遊び場の鍵はその場で引き、前に足した点は外す
+   */
   const routeTo = useCallback((to: string | readonly [number, number] | null) => {
+    routeWant.current = null;
     if (to === null) {
       setGoal(null);
       scene.current?.setRoute(null);
@@ -808,15 +835,18 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     }
     if (typeof to === "string") {
       const spot = PLACE_SPOT[to];
-      if (spot) return scene.current?.setRoute(spot);
+      if (spot) {
+        setGoal(null);
+        if (scene.current) scene.current.setRoute(spot);
+        else routeWant.current = spot;
+        return;
+      }
       const p = placeOf(to);
       if (!p) return;
       to = p.at;
     }
-    const at = { x: to[0], y: to[1] };
-    setGoal(at);
-    /* 足した点が描き手に渡ってから、行き先にする */
-    window.setTimeout(() => scene.current?.setRoute("goal"), 0);
+    routeWant.current = GOAL4;
+    setGoal({ x: to[0], y: to[1] });
   }, []);
   const nearTo = useCallback(
     (to: string | readonly [number, number]) => {
@@ -890,10 +920,11 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       menu: (o) => up.current.setMenuOpen(o),
       focus: () => focusRef.current,
       spots: () => [...geo.spots.map((s) => ({ id: s.id, x: s.x, y: s.y })), ...spotsRef.current.map((s) => ({ id: s.id, x: s.x, y: s.y }))],
-      walkers: () => walkShown.current.map((x) => ({ icon: x.icon, x: x.x, y: x.y, walking: x.walking })),
+      walkers: () => walkShown.current.map((x) => ({ icon: x.icon, x: x.x, y: x.y, walking: x.walking, pet: x.pet ?? null })),
       pet: () => petRef.current,
       fresh: () => ({ ...freshRef.current }),
       route: (to) => routeTo(to),
+      hideAction: (on) => setActionHidden(on),
     };
     return () => {
       delete w.__game4;
@@ -924,6 +955,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     route: routeTo,
     say,
     claim: setClaimed,
+    hideAction: setActionHidden,
     hold: setHeld,
   };
 
@@ -1086,17 +1118,17 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
       <PurseBand4 purse={purse} />
 
-      {action && !sheet && !talk && zoomBtn.zoom === "big" && (
-        <button className={`play-act is-${action.tone}`} onClick={action.run} disabled={busy}>
-          <span>{action.label}</span>
-          {action.tone === "go" && <Icon name="right" size={18} />}
+      {shownAction && !sheet && !talk && zoomBtn.zoom === "big" && (
+        <button className={`play-act is-${shownAction.tone}`} onClick={shownAction.run} disabled={busy}>
+          <span>{shownAction.label}</span>
+          {shownAction.tone === "go" && <Icon name="right" size={18} />}
         </button>
       )}
 
       {/* 自動で歩く（いまの G-128）。行き方の足あとが出ているあいだ、決めるボタンの上に出る。歩いている途中・見わたしの
           あいだ・板・会話・メニュー・物語が歩くのを止めているあいだは出さない */}
       {route && !route.auto && mode === "near" && !sheet && !talk && !held && !props.menuOpen && zoomBtn.zoom === "big" && (
-        <button type="button" className={action ? "play-auto is-up" : "play-auto"} onClick={() => scene.current?.walkRoute()}>
+        <button type="button" className={shownAction ? "play-auto is-up" : "play-auto"} onClick={() => scene.current?.walkRoute()}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <ellipse cx="8" cy="15" rx="3.2" ry="4.6" fill="currentColor" transform="rotate(-12 8 15)" />
             <ellipse cx="16" cy="8" rx="3.2" ry="4.6" fill="currentColor" transform="rotate(12 16 8)" />

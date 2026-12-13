@@ -666,7 +666,7 @@ async function once4(db: Db, job: Job4, reg: Reg4): Promise<Once4> {
     if (awayOf4(raw?.away) !== (job.visit ?? null)) return {route: "moved"};
     const c0: Ctx4 = {uid: job.uid, now: job.now, world: job.world,
       seed: job.seed, op: job.act?.act.op ?? "", place: route,
-      ads: adsOn4(route)};
+      ads: adsOn4(route), card: !!job.card};
     const reads = job.act?.def.reads?.(job.act.act.body, c0) ?? [];
     const c: Ctx4 = reads.length ?
       {...c0, side: await readSide(db, tx, route, reads, job.now, job.uid)} :
