@@ -37,6 +37,7 @@ import {
   makeDb,
   runAll,
 } from "./game_harness.mjs";
+import {must, readArray} from "../../tools/sprites/tsread.mjs";
 
 build();
 
@@ -421,17 +422,20 @@ add("CH-1 本番の章はバルカンのまま（M-1）: 章の設定の1か所�
 
 add("CH-2 Ver.4 の章の島の並び（CHAPTERS4）は、site/content/chapters.ts の章と同じ字・同じ始まりの日で、章の順（表8-11 の1。名所の予定地の割り当ての基準）", async (env) => {
   const src = readFileSync(join(REPO, "site/content/chapters.ts"), "utf8");
+  // 焼き込みは寄せた読み口で読む（自前の正規表現を生やさない。tsread_selftest）
+  const site = must(readArray(src, "CHAPTERS", {keys: ["slug", "from"]}),
+    "site/content/chapters.ts の CHAPTERS");
   const list = env.prod.ch.CHAPTERS4;
   need(list.length >= 1, "並びが空");
   let at = -1;
   let prev = "";
   for (const c of list) {
-    const i = src.indexOf(`slug: "${c.id}"`);
+    const i = site.findIndex((r) => r.slug === c.id);
     need(i >= 0, `chapters.ts に ${c.id} が無い`);
     need(i > at, `章の順が chapters.ts と違う: ${c.id}`);
     at = i;
-    const m = /from: "(\d{4}-\d{2}-\d{2})"/.exec(src.slice(i, i + 400));
-    need(m && m[1] === c.from, `${c.id} の始まりの日が違う: ${c.from} / ${m?.[1]}`);
+    const from = site[i].from;
+    need(from === c.from, `${c.id} の始まりの日が違う: ${c.from} / ${from}`);
     need(c.from > prev, `始まりの日が章の順でない: ${c.id}`);
     prev = c.from;
   }
