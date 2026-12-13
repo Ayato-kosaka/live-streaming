@@ -1,16 +1,20 @@
 "use client";
 
 /**
- * **思い出の場面**（VS-4）。配信の日・場所・本人の一言と、配信のその時刻へのリンクを出す。
- * 押したときだけ、その時刻から `youtube-nocookie` の埋め込みに差し替える（開いただけで YouTube の束を
- * 取りに行かない。`components/guidebook/ShortPlayer.tsx` と同じ手）。読み飛ばせる（「とじる」）。
+ * **思い出の場面**（VS-4）。写真・配信の日・場所・本人の一言と、配信のその時刻へのリンクを出す。
+ * 写真（配信の画面から撮った1枚。`Memory.photo`）の上に再生の印を重ね、押したときだけ、その時刻から
+ * `youtube-nocookie` の埋め込みに差し替える（開いただけで YouTube の束を取りに行かない。
+ * `components/guidebook/ShortPlayer.tsx` と同じ手）。写真の無い場面は、時刻の札だけを出す。読み飛ばせる（「とじる」）。
+ *
+ * 写真の枠は 16:9 で先に場所を取る（`.st4-mem-frame` の `aspect-ratio`。`<img>` にも `width`・`height`）ので、
+ * 写真の読み込みが遅くても、下の字が跳ねない。
  *
  * **チャットのコメントは出さない**（U-S1 が未決。台本にも持たない）。
  */
 
 import { useState } from "react";
 import { Say } from "./Talk";
-import { dateLabel, memoryHref, timeLabel, type Memory } from "./script";
+import { dateLabel, MEMORY_PHOTO, memoryHref, timeLabel, type Memory } from "./script";
 
 type Props = {
   m: Memory;
@@ -33,7 +37,10 @@ export default function MemoryCard({ m, busy, onDone }: Props) {
               allowFullScreen
             />
           ) : (
-            <button type="button" className="st4-mem-play" onClick={() => setPlay(true)}>
+            <button type="button" className={m.photo ? "st4-mem-play has-photo" : "st4-mem-play"} onClick={() => setPlay(true)}>
+              {m.photo ? (
+                <img className="st4-mem-photo" src={m.photo} alt="" width={MEMORY_PHOTO.w} height={MEMORY_PHOTO.h} decoding="async" />
+              ) : null}
               <svg width="56" height="56" viewBox="0 0 24 24" aria-hidden>
                 <circle cx="12" cy="12" r="11" fill="url(#gv4-gold)" stroke="#7a5a26" strokeWidth="1.4" />
                 <path d="M10 7.6v8.8l6.6-4.4z" fill="#5b3f15" />
