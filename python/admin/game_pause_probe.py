@@ -21,6 +21,7 @@ uid も札も書類の ID も出さない。出すのは、口の答えの番号
 
 import json
 import sys
+import time
 
 import requests
 
@@ -111,6 +112,21 @@ def main() -> int:
         ok = got.startswith("503 maintenance")
         bad += 0 if ok else 1
         log.info("%s %s %s → %s", "○" if ok else "✕", method, path, got)
+
+    # 止めているあいだも進むジュエルの消える日（G-53。補正は再開のときに決める）。数と日付だけ出す
+    left = []
+    for d in client.collection_group("jewels").stream():
+        g = d.to_dict() or {}
+        exp, n_left = g.get("expiresAt"), g.get("left")
+        if isinstance(exp, (int, float)) and isinstance(n_left, (int, float)) and n_left > 0 and not g.get("revoked"):
+            left.append((exp, n_left))
+    if left:
+        first = time.strftime("%Y-%m-%d", time.gmtime(min(e for e, _ in left) / 1000))
+        soon = sum(n for e, n in left if e < since + 90 * 86400000)
+        log.info("使えるジュエル: %d 口・%d 個。いちばん早く消える日 %s（UTC）・90日以内に消える %d 個",
+                 len(left), sum(n for _, n in left), first, soon)
+    else:
+        log.info("使えるジュエル: 0 口")
 
     for label, kind, name in KEEP + SHOWN:
         n, after = count(client, kind, name, since)
