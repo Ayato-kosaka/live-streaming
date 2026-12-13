@@ -34,9 +34,11 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { rememberVisit } from "@/components/today/visit";
+import { GAME_PAUSED } from "@/content/game";
+import { hrefOf } from "@/content/kinds";
 import { UI } from "@/content/voice";
 import { doorBack, holdBack } from "./backStack";
-import { posterOf } from "./local";
+import { onLocal, posterOf } from "./local";
 import { holdFrames } from "./hold";
 import { liteLevel } from "./guard";
 import type { FarBoot, FarOut, Hud, HudKey } from "./farLayout";
@@ -46,6 +48,13 @@ import type { Mode } from "./scene";
 
 /* 歩く画面の束。分かれ道（`PlayPick.tsx`）が、いまの版の遊ぶ層と Ver.4 の島のどちらかを描く（切り替えの目印1つで決まる） */
 const PlayLayer = dynamic(() => import("./PlayPick"), { ssr: false });
+
+/**
+ * **島のくらしを止めているか**（`content/game.ts` の `GAME_PAUSED`。緊急停止 2026-12-13）。止めているあいだは、どの道からも
+ * 描き手（`PlayPick` から先。いまの版・Ver.4 とも）を起こさず、束も取りにいかない。押す・起こす・先読みの度に読む。
+ * 手元の配り（127.0.0.1・localhost）だけは開く（開発の確かめ。本番の面には運営にも抜け道を置かない）
+ */
+const paused = (): boolean => GAME_PAUSED && !onLocal();
 
 type Folk = { icon: string; days: number; score?: number };
 
@@ -175,6 +184,50 @@ function WalkArt() {
         />
         <path d="M18.6 13.2c.8-.9 2-1.2 3-.8M24.2 12.2c.9-.6 2-.7 2.9-.2" stroke="#e7d2ad" strokeWidth="1.3" strokeLinecap="round" fill="none" />
       </g>
+      {/* 光 */}
+      <path d="M10.5 12.5A17 17 0 0 1 20 6.6" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" fill="none" opacity="0.9" />
+    </svg>
+  );
+}
+
+/**
+ * 島のくらしを止めているあいだの札: 雪の丸い札の上に、金のリボンを掛けたプレゼントの箱（冬の市の島の「準備中」）。
+ * 縁・陰・光は島を歩くのブーツと同じ。動かさない（押して遊べる見た目にしない）
+ */
+function PausedArt() {
+  return (
+    <svg className="gi-walk-art" viewBox="0 0 48 48" width={44} height={44} aria-hidden="true">
+      <defs>
+        <radialGradient id="gi-pause-snow" cx="38%" cy="30%" r="75%">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.6" stopColor="#e3f1fb" />
+          <stop offset="1" stopColor="#bcd9ee" />
+        </radialGradient>
+        <linearGradient id="gi-pause-box" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#e2645a" />
+          <stop offset="0.55" stopColor="#c7443b" />
+          <stop offset="1" stopColor="#9c2f29" />
+        </linearGradient>
+      </defs>
+      <circle cx="24" cy="24" r="21.5" fill="url(#gi-pause-snow)" stroke="#a86115" strokeWidth="2.5" />
+      <ellipse cx="24.5" cy="38.6" rx="13" ry="2.4" fill="#7fa6c4" opacity="0.55" />
+      {/* 箱と蓋 */}
+      <rect x="13.4" y="22.6" width="21.6" height="14.6" rx="2" fill="url(#gi-pause-box)" stroke="#5b3a15" strokeWidth="2.2" strokeLinejoin="round" />
+      <rect x="11.4" y="17.6" width="25.6" height="6.4" rx="2" fill="#e8705f" stroke="#5b3a15" strokeWidth="2.2" strokeLinejoin="round" />
+      {/* 金のリボン（縦）と結び目 */}
+      <path d="M22.2 18.6h4v17.6h-4z" fill="#ffc93d" />
+      <path d="M22.2 18.6v17.6M26.2 18.6v17.6" stroke="#a86115" strokeWidth="1.1" />
+      <path
+        d="M24.2 17.6C21.4 12.4 15.6 12.2 16.4 15.6 17 18 21.2 18.2 24.2 17.6ZM24.2 17.6C27 12.4 32.8 12.2 32 15.6 31.4 18 27.2 18.2 24.2 17.6Z"
+        fill="#ffd34d"
+        stroke="#a86115"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <circle cx="24.2" cy="17.4" r="1.9" fill="#ffc93d" stroke="#a86115" strokeWidth="1.4" />
+      {/* 蓋の光と、きらめき */}
+      <path d="M14.6 20h6" stroke="#ffd2c4" strokeWidth="1.5" strokeLinecap="round" opacity="0.85" />
+      <path d="M37.6 9.4l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z" fill="#ffe58a" stroke="#c98a1d" strokeWidth="0.8" strokeLinejoin="round" />
       {/* 光 */}
       <path d="M10.5 12.5A17 17 0 0 1 20 6.6" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" fill="none" opacity="0.9" />
     </svg>
@@ -438,7 +491,15 @@ export default function GameLive({
 
   /* 歩く画面が続けて落ちた端末（`guard.ts` の段 3）は、描き手を起こさない。表紙の止まった島と入口の札のまま（0076） */
   const wake = useCallback(() => {
-    if (liteLevel() < 3) setWoke(true);
+    if (!paused() && liteLevel() < 3) setWoke(true);
+  }, []);
+  /**
+   * 「島を歩く」の箱に、止めているあいだの札を出すか（焼いた HTML は旗のまま。手元の配りだけ、画面が出てから島を歩くに戻す）。
+   * 押す・起こすの判断は `paused()` が毎回読む
+   */
+  const [pausedView, setPausedView] = useState(GAME_PAUSED);
+  useEffect(() => {
+    if (GAME_PAUSED && onLocal()) setPausedView(false);
   }, []);
   /** 歩く画面を作らない段（`guard.ts` の 3）。ボタンは箱を残したまま隠す（全景の札の解が変わらないように） */
   const [still, setStill] = useState(false);
@@ -466,7 +527,8 @@ export default function GameLive({
    * （第5周レビュー bugs 3。`backStack.ts` の `markDoor`）。紹介の面の「あやと島へ」（`/?walk=1`）も、ここで直接歩く画面を起こす
    */
   useEffect(() => {
-    if (liteLevel() >= 3) return;
+    /* 止めているあいだは、戻るの扉の印も `?walk=1` も読まない（古い履歴や紹介の面のリンクから降りない） */
+    if (paused() || liteLevel() >= 3) return;
     const at = doorBack();
     if (at) {
       setWoke(true);
@@ -494,7 +556,7 @@ export default function GameLive({
   wokeRef.current = woke;
   useEffect(() => {
     /* 歩く画面が端末の中で落ちたことのある端末（`guard.ts` の段 2 から）は、押すまで作らない */
-    if (wokeRef.current || liteLevel() >= 2) return;
+    if (wokeRef.current || paused() || liteLevel() >= 2) return;
     let idle = 0;
     let stop: (() => void) | null = null;
     let alive = true;
@@ -713,7 +775,7 @@ export default function GameLive({
 
   /* マウスのある広い画面は、画面が落ち着いたら待たずに島を動かす */
   useEffect(() => {
-    if (!window.matchMedia("(min-width: 640px) and (hover: hover) and (pointer: fine)").matches || liteLevel() >= 2) return;
+    if (paused() || !window.matchMedia("(min-width: 640px) and (hover: hover) and (pointer: fine)").matches || liteLevel() >= 2) return;
     let idle = 0;
     const go = () => {
       const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
@@ -785,7 +847,24 @@ export default function GameLive({
       {/* 止まった1枚と、入口の札（`GameIsland.tsx` が焼く） */}
       {children}
 
-      {/* 島を歩く（全景の下のまん中）。眠りで押されたら起こして、描けたら近景へ */}
+      {/* 島を歩く（全景の下のまん中）。眠りで押されたら起こして、描けたら近景へ。
+          **止めているあいだは同じ箱に「大型アップデート準備中」の札**を置き、押すと遊び方の面へ行くだけ（`GAME_PAUSED`）。
+          箱が同じなので、全景の入口の札の解は1つも動かない */}
+      {pausedView ? (
+        <Link
+          className="gi-walk is-paused"
+          href={hrefOf("/play")}
+          prefetch={false}
+          aria-label={`${UI.pausedNote}遊び方を見る`}
+          title={UI.pausedNote}
+        >
+          <PausedArt />
+          <span className="gi-walk-cap">
+            <span className="gi-pause-top">{UI.pausedTop}</span>
+            <span className="gi-pause-cap">{UI.pausedCap}</span>
+          </span>
+        </Link>
+      ) : (
       <button
         type="button"
         className={busy ? "gi-walk is-busy" : "gi-walk"}
@@ -818,6 +897,7 @@ export default function GameLive({
         {busy ? <span className="gi-walk-ring" aria-hidden="true" /> : <WalkArt />}
         <span className="gi-walk-cap">{busy ? UI.walkBusy : UI.walk}</span>
       </button>
+      )}
 
       {/* 0.5 秒を超えて待つときだけ、島の絵の上に暗転の幕。HUD（じゅんび中のボタン・時計）は幕の上に残る。字は読み上げの1行が持つ */}
       <div className="gi-veil" data-on={dim ? "1" : undefined} aria-hidden="true">
@@ -899,7 +979,8 @@ export default function GameLive({
         {said}
       </p>
 
-      {woke && els && (
+      {/* 止めているあいだは、何かの道で起きても描き手を置かない（束を取りにいかない） */}
+      {woke && els && !pausedView && (
         <PlayLayer
           island={island}
           els={els}

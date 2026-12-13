@@ -34,14 +34,16 @@ import {logger} from "firebase-functions";
 import {OP_ID, parseAct} from "./reducer";
 import {parseMarketAct} from "./market";
 import {
+  GamePaused,
   boardNow,
   ensureLife,
+  gate3,
+  gate3Public,
   grantByOperator,
   islandNow,
   loadMe,
   runAct,
   runMarket,
-  v4Switched,
   type Out,
 } from "./store";
 
@@ -188,18 +190,29 @@ export async function handleGame(
   const now = (deps.now ?? Date.now)();
 
   /* ---------------- 誰でも ---------------- */
-  if (q.method === "GET" && q.path === "/game/island") {
-    res.set(
-      "Cache-Control",
-      "public, max-age=30, s-maxage=60, stale-while-revalidate=300",
-    );
-    const [isl, v4] = await Promise.all([islandNow(now), v4Switched()]);
-    /* 切り替えの目印が Ver.4 のときだけ `v4: true` を足す（ログインしていない
-       人の画面が、どちらの島を描くかに読む）。ほかのときは前と1字も変えない */
-    res.json(v4 ? Object.assign({}, isl, {v4: true}) : isl);
-    return true;
-  }
-  if (q.method === "GET" && q.path === "/game/market") {
+  const isIsland = q.method === "GET" && q.path === "/game/island";
+  const isBoard = q.method === "GET" && q.path === "/game/market";
+  if (isIsland || isBoard) {
+    /* **止めているあいだ（目印が `stop`・`check`・読めない）は、誰でも読む2本も保守中**（VM-8）。
+       島の開きは数え札をまとめて書くので、止めているあいだは読みにも行かない。保守中の答えは
+       CDN に置かない（開け直したら、すぐ届く）。目印は温かいインスタンスで30秒控える（`GATE_CACHE_MS`） */
+    const gate = await gate3Public(now);
+    if (gate === "paused") {
+      res.set("Cache-Control", "no-store");
+      refuse(res, 503, "maintenance");
+      return true;
+    }
+    if (isIsland) {
+      res.set(
+        "Cache-Control",
+        "public, max-age=30, s-maxage=60, stale-while-revalidate=300",
+      );
+      const isl = await islandNow(now);
+      /* 切り替えの目印が Ver.4 のときだけ `v4: true` を足す（ログインしていない
+         人の画面が、どちらの島を描くかに読む）。ほかのときは前と1字も変えない */
+      res.json(gate === "v4" ? Object.assign({}, isl, {v4: true}) : isl);
+      return true;
+    }
     res.set(
       "Cache-Control",
       "public, max-age=10, s-maxage=30, stale-while-revalidate=60",
@@ -216,6 +229,38 @@ export async function handleGame(
   if (!mine) return false;
   res.set("Cache-Control", "no-store");
 
+  /* **いまの版の遊ぶ口は、目印が無い・`v3` のときだけ通す**（`store.ts` の `Gate3` の表）。
+     止めているあいだと切り替えたあとは、名乗りも1日の枠も見ずに、何も書かずに保守中と答える。
+     書く取引の中でも目印を読み直す（`mustPlay3`。入口で読んだあとに止めても書かない） */
+  if ((await gate3()) !== "v3") {
+    refuse(res, 503, "maintenance");
+    return true;
+  }
+  try {
+    return await mineRoute(q, res, deps, now);
+  } catch (e) {
+    if (e instanceof GamePaused || (e as Error)?.name === "GamePaused") {
+      refuse(res, 503, "maintenance");
+      return true;
+    }
+    throw e;
+  }
+}
+
+/**
+ * いまの版の遊ぶ口（目印が通したあと）。扱ったら true。
+ * @param {GameReq} q 要求
+ * @param {GameRes} res 返し口
+ * @param {GameDeps} deps 借りるもの
+ * @param {number} now いま
+ * @return {Promise<boolean>} 扱ったら true
+ */
+async function mineRoute(
+  q: GameReq,
+  res: GameRes,
+  deps: GameDeps,
+  now: number,
+): Promise<boolean> {
   /* ---------------- あやとだけ: テスト・運営のジュエル ---------------- */
   if (q.path === "/game/jewels") {
     const owner = await deps.ownerUid(q.auth);

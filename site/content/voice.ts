@@ -107,6 +107,12 @@ export const LETTER_TODO_NONE = ["やることの書き置きは、", "いまは
  */
 export const LETTER_TODO_NONE_NOTE = ["旅は進んでいます。", "配信は毎晩あります。"];
 
+/**
+ * 島のくらしを止めているあいだ（`content/game.ts` の `GAME_PAUSED`）の告知の一文。あやと 2026-12-13 の文例のまま。
+ * 折ってよいのは塊のあいだだけ（`components/ui/Phrase.tsx`）
+ */
+export const PAUSED_NOTE_PARTS = ["あやと島のくらしは、", "大型アップデート準備中です。", "もっと楽しく遊べる島を", "準備しています。"] as const;
+
 /** 押すもの・触るものの言葉。 */
 export const UI = {
   enter: "はいる",
@@ -127,6 +133,11 @@ export const UI = {
   walk: "島を歩く",
   /** 島を歩くを押してから、歩く画面が出るまで（ボタンの字と、0.5 秒を超えたら島の上の幕の字） */
   walkBusy: "じゅんび中…",
+  /** 島のくらしを止めているあいだ（`content/game.ts` の `GAME_PAUSED`）、「島を歩く」の箱に出す札の2行 */
+  pausedTop: "大型アップデート",
+  pausedCap: "準備中",
+  /** 止めているあいだの告知の一文（札の読み上げ・遊び方の面の頭）。あやと 2026-12-13 の文例のまま */
+  pausedNote: PAUSED_NOTE_PARTS.join(""),
   /** 右上の時計（0053。メニュー） */
   menu: "メニュー",
   /** 見わたす ↔ もどる（G-144。記録 #362）。見わたすは歩かずにカメラだけを動かす。札は短く、読み上げは言い切る */

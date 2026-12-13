@@ -74,6 +74,13 @@
   color: var(--ink-2);
 }
 .pl-go-arrow { flex: none; color: var(--frame-dark); }
+/* 島のくらしを止めているあいだの告知の札（`GAME_PAUSED`）。ボタンと同じ形で、押せる厚みと沈みは持たない。
+   金の縁（表紙の「準備中」の札と同じ黄）で、島の告知だと分かるようにする */
+.pl-pause {
+  background: linear-gradient(180deg, #fffbea 0%, #fff1c7 100%);
+  box-shadow: inset 0 0 0 3px #e6b23a, 0 2px 0 rgba(168, 97, 21, 0.25);
+}
+.pl-pause:active { transform: none; box-shadow: inset 0 0 0 3px #e6b23a, 0 2px 0 rgba(168, 97, 21, 0.25); }
 
 @media (min-width: 720px) {
   /* 広い画面では、絵と字を横に並べる。絵が 940px いっぱいに伸びると、1画面が絵だけになる */

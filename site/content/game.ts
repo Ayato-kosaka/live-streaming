@@ -37,6 +37,20 @@ export const GAME_ISLAND = "balkans";
  */
 export const GAME_PUBLIC = true;
 
+/**
+ * **島のくらしの一時停止（緊急停止 2026-12-13）。** true のあいだ、だれも島に降りて遊べない（いまの版・Ver.4 とも）。
+ *
+ * - 画面: 表紙と章の島の「島を歩く」は「大型アップデート準備中」の札になり、押すと遊び方の面（`/play`）へ行くだけ。
+ *   歩く画面の束（`components/game/PlayPick.tsx` から先。いまの版の `PlayLayer`・Ver.4 の `Isle4`）を1バイトも読み込まない。
+ *   `?walk=1`・戻るで扉の前へ降りる印・先読み・広い画面の自動起動も起こさない（`GameLive.tsx`）。遊び方の面の「あやと島へ」も
+ *   告知に替わる（`app/play/page.tsx`）。運営の試しの面（`/me/game-proto`）も告知だけ
+ * - サーバー: 切り替えの目印 `gameConfig/switch` を `stop` にする（ゲームの口の全部が保守中。`functions/src/game/store.ts` の `Gate3`）
+ * - 本番には、運営にも抜け道を置かない。**手元の配り（127.0.0.1・localhost）だけは開く**（開発の確かめを本番と分ける。`local.ts`）
+ * - **再開は、あやとの明示的な承認のあとにだけ行う**（あやと 2026-12-13「私の明示的な承認があるまで公開を再開しないでください」）。
+ *   この旗を false に倒す PR と、目印を戻す手順を同じ日に行う
+ */
+export const GAME_PAUSED = true;
+
 /* ---------------------------------------------------------------- 素材 */
 
 export type MaterialId =

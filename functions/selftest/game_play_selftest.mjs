@@ -38,8 +38,14 @@
  * 20. おつかい鶏の数だけ同時に出せる。鶏を省くと空いている鶏へ出し、終わった鶏から受け取る。鶏ごとに時短できる（G-120）
  * 21. 行ける冒険の長さは野鳥冒険のレベルで決まる（`locked`）。受け取ると経験値。上がったレベルは `got.up` で1回（G-108・G-111）
  * 22. 第1版の書類（おつかいの1本・注文・棚）は、1羽目の鶏の用事に読み替え、書き戻さない（決定の記録 0068）
- * 23. 島の開きは、切り替えの目印（`gameConfig/switch`）が Ver.4 のときだけ `v4: true` を足す。ほかの段・無い・
- *     壊れた目印では1字も変えない（ログインしていない人の画面が、どちらの島を描くかに読む。#1713）
+ * 23. 島の開きは、切り替えの目印（`gameConfig/switch`）が Ver.4 のときだけ `v4: true` を足す。無い・`v3` では
+ *     1字も変えない（ログインしていない人の画面が、どちらの島を描くかに読む。#1713）
+ * 24. **止めているあいだ**（目印が `stop`・`check`・壊れた目印）は、いまの版の口が全部 503 `maintenance`。
+ *     遊ぶ口（me・act・市場・運営のジュエル）は1日の枠を使わず、遊びの書類に1字も書かない。誰でも読む2本も保守中で、
+ *     CDN に置かない。目印を `v3` に戻すと、同じ人が止めた前の続きから遊べる（緊急停止 2026-12-13。VM-8）
+ * 25. 目印が `v4` のとき、いまの版の遊ぶ口は 503 `maintenance`（Ver.4 の書類にいまの版の形で書かない）。
+ *     誰でも読む2本は開いたまま（V3 への落ち込みで、Ver.4 の書類を書き換えない）
+ * 26. 入口で目印を読んだあと、取引の前に目印が `stop` に替わっても、その取引は1字も書かずに 503（取引の中で読み直す）
  *
  * ## 対照
  *
@@ -133,7 +139,7 @@ function envOf(patches) {
     .filter((p) => /^game(Players|Island|Listings)\//.test(p)).length;
   /* ちょうどその道への書き込みの数 */
   const wroteTo = (from, path) => fdb.stats.writes.slice(from).filter((p) => p === path).length;
-  return {http, fdb, clock, call, quota, op, act, me, pid, doc, poke, mark, wrote, wroteTo, held};
+  return {http, fdb, clock, call, quota, deps, op, act, me, pid, doc, poke, mark, wrote, wroteTo, held};
 }
 
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -781,35 +787,150 @@ const checks = [
     },
   },
   {
-    name: "23 島の開きは、切り替えの目印が Ver.4 のときだけ v4: true を足す。ほかの段・無い・壊れた目印では1字も変えない",
+    name: "23 島の開きは、切り替えの目印が Ver.4 のときだけ v4: true を足す。無い・v3 では1字も変えない",
     run: async (E) => {
       const SW = "gameConfig/switch";
       const plain = await E.call("GET", "/game/island");
       if (plain.status !== 200 || "v4" in plain.body) return `目印が無いのに足した ${why(plain)}`;
-      /* Ver.4 でない段（試し・運営の確かめ・止める）と、形の壊れた目印は、いまの島のまま */
-      for (const mode of ["v3", "check", "stop", "v5"]) {
+      /* 切り替えの前の段（`v3`）は、いまの島のまま（止める段は 24） */
+      /* 誰でも読む2本は目印を30秒控える（`GATE_CACHE_MS`）ので、替えるたびに控えの外まで時計を進める。
+         まとめ直しの時刻（`at`）は1分ごとに進むので、比べるのは中身 */
+      const pass = () => {
+        E.clock.t += 31_000;
+      };
+      const body = (b) => {
+        const {at: _at, ...rest} = b;
+        return rest;
+      };
+      for (const mode of ["v3"]) {
         E.poke(SW, (v) => {
           v.mode = mode;
         });
+        pass();
         const r = await E.call("GET", "/game/island");
         if ("v4" in r.body) return `${mode} で足した ${why(r)}`;
-        if (!eq(r.body, plain.body)) return `${mode} で島の開きが変わった ${why(r)}`;
+        if (!eq(body(r.body), body(plain.body))) return `${mode} で島の開きが変わった ${why(r)}`;
       }
       E.poke(SW, (v) => {
         v.mode = "v4";
       });
+      pass();
       const on = await E.call("GET", "/game/island");
       if (on.body.v4 !== true) return `Ver.4 で足さない ${why(on)}`;
       /* 足すのは目印だけ。島の開きの中身は同じ */
       const {v4: _v4, ...rest} = on.body;
-      if (!eq(rest, plain.body)) return `Ver.4 で島の開きが変わった ${why(on)}`;
+      if (!eq(body(rest), body(plain.body))) return `Ver.4 で島の開きが変わった ${why(on)}`;
       if (!String(on.headers["Cache-Control"]).includes("s-maxage=60")) return `CDN ${JSON.stringify(on.headers)}`;
       /* 目印を戻すと、戻る（配らずに切り替えを戻せる） */
       E.poke(SW, (v) => {
         v.mode = "v3";
       });
+      pass();
       const back = await E.call("GET", "/game/island");
       return !("v4" in back.body) || `戻しても足したまま ${why(back)}`;
+    },
+  },
+  {
+    name: "24 止めているあいだ（stop・check・壊れた目印）は、いまの版の口が全部 503 maintenance で、枠を使わず何も書かない。v3 に戻すと続きから遊べる",
+    run: async (E) => {
+      const SW = "gameConfig/switch";
+      /* 止める前に遊んでいる人（おつかいを出している最中） */
+      await E.me("Bearer a");
+      const s0 = await E.act("Bearer a", {type: "errand.start", tier: "s"});
+      if (!s0.body.ok) return `止める前に遊べない ${why(s0)}`;
+      const before = JSON.stringify(E.doc(E.pid(UID.a)));
+      const sumQ = () => [...E.quota.values()].reduce((a, b) => a + b, 0);
+      for (const mode of ["stop", "check", "v5"]) {
+        E.poke(SW, (v) => {
+          v.mode = mode;
+        });
+        /* 誰でも読む2本の控え（30秒）の外へ */
+        E.clock.t += 31_000;
+        const q0 = sumQ();
+        const w0 = E.mark();
+        const tries = [
+          ["me", await E.me("Bearer a")],
+          ["me（はじめての人）", await E.me("Bearer b")],
+          ["act", await E.act("Bearer a", {type: "errand.collect"})],
+          ["act（形の違う）", await E.call("POST", "/game/act", "Bearer a", {nope: 1})],
+          ["市場", await E.call("POST", "/game/market", "Bearer a", {op: E.op(), type: "claim"})],
+          ["運営のジュエル", await E.call("POST", "/game/jewels", "Bearer owner",
+            {op: E.op(), uid: UID.a, n: 5, source: "operator"})],
+          ["名乗らない me", await E.call("GET", "/game/me")],
+          ["島の開き", await E.call("GET", "/game/island")],
+          ["売り台", await E.call("GET", "/game/market")],
+        ];
+        for (const [what, r] of tries) {
+          if (r.status !== 503 || r.body.ok !== false || r.body.why !== "maintenance") return `${mode} の${what}が通った ${why(r)}`;
+          if (r.body.me) return `${mode} の${what}がくらしを返した`;
+        }
+        const pub = tries.filter(([w]) => w === "島の開き" || w === "売り台").map(([, r]) => r);
+        for (const r of pub) {
+          if (!String(r.headers["Cache-Control"]).includes("no-store")) return `${mode} の保守中を CDN に置く ${JSON.stringify(r.headers)}`;
+        }
+        if (E.wrote(w0)) return `${mode} で遊びの書類に書いた ${E.fdb.stats.writes.slice(w0).join(",")}`;
+        if (sumQ() !== q0) return `${mode} で1日の枠を使った`;
+        if (JSON.stringify(E.doc(E.pid(UID.a))) !== before) return `${mode} で持ち物が変わった`;
+        if (E.doc(E.pid(UID.b))) return `${mode} ではじめての人のくらしを作った`;
+      }
+      /* 止めているあいだに時間がたっても、戻すと続きから（用事は戻ったときのまま受け取れる） */
+      E.clock.t += 3 * DAY;
+      E.poke(SW, (v) => {
+        v.mode = "v3";
+      });
+      const back = await E.act("Bearer a", {type: "errand.collect"});
+      if (!back.body.ok) return `戻しても続きから遊べない ${why(back)}`;
+      const isl = await E.call("GET", "/game/island");
+      return isl.status === 200 || `戻しても島の開きが保守中 ${why(isl)}`;
+    },
+  },
+  {
+    name: "25 目印が v4 のとき、いまの版の遊ぶ口は 503 maintenance で何も書かない。誰でも読む2本は開いたまま",
+    run: async (E) => {
+      await E.me("Bearer a");
+      const before = JSON.stringify(E.doc(E.pid(UID.a)));
+      E.poke("gameConfig/switch", (v) => {
+        v.mode = "v4";
+      });
+      const w0 = E.mark();
+      const sumQ = () => [...E.quota.values()].reduce((a, b) => a + b, 0);
+      const q0 = sumQ();
+      for (const r of [
+        await E.me("Bearer a"),
+        await E.act("Bearer a", {type: "errand.start", tier: "s"}),
+        await E.call("POST", "/game/market", "Bearer a", {op: E.op(), type: "claim"}),
+        await E.call("POST", "/game/jewels", "Bearer owner", {op: E.op(), uid: UID.a, n: 5, source: "operator"}),
+      ]) {
+        if (r.status !== 503 || r.body.why !== "maintenance") return `v4 でいまの版の口が通った ${why(r)}`;
+      }
+      if (E.wrote(w0) || sumQ() !== q0) return "v4 でいまの版の口が書いた・枠を使った";
+      if (JSON.stringify(E.doc(E.pid(UID.a))) !== before) return "v4 で持ち物が変わった";
+      const isl = await E.call("GET", "/game/island");
+      const board = await E.call("GET", "/game/market");
+      if (isl.status !== 200 || isl.body.v4 !== true) return `v4 の島の開き ${why(isl)}`;
+      return board.status === 200 || `v4 の売り台 ${why(board)}`;
+    },
+  },
+  {
+    name: "26 入口で目印を読んだあと、取引の前に stop に替わっても、その取引は1字も書かずに 503",
+    run: async (E) => {
+      await E.me("Bearer a");
+      const before = JSON.stringify(E.doc(E.pid(UID.a)));
+      /* 1日の枠を数えたところ（入口の目印のあと・取引の前）で、目印を止める */
+      const take = E.deps.takeQuota;
+      E.deps.takeQuota = async (...a) => {
+        E.poke("gameConfig/switch", (v) => {
+          v.mode = "stop";
+        });
+        return take(...a);
+      };
+      const w0 = E.mark();
+      const r = await E.act("Bearer a", {type: "errand.start", tier: "s"});
+      if (r.status !== 503 || r.body.why !== "maintenance") return `取引が通った ${why(r)}`;
+      const m = await E.call("POST", "/game/market", "Bearer a", {op: E.op(), type: "claim"});
+      if (m.status !== 503 || m.body.why !== "maintenance") return `市場の取引が通った ${why(m)}`;
+      if (E.wrote(w0)) return `書いた ${E.fdb.stats.writes.slice(w0).join(",")}`;
+      return JSON.stringify(E.doc(E.pid(UID.a))) === before || "持ち物が変わった";
     },
   },
 ];
@@ -1002,13 +1123,34 @@ const breaks = {
   },
   v4any: {
     why: "切り替えの目印の段を見ずに、読めたら Ver.4 とみなす",
-    patches: {"game/store": [["return sw.readable && sw.mode === \"v4\";", "return sw.readable;"]]},
-    red: [C(23)],
+    patches: {"game/store": [[
+      "    if (sw.mode === \"v3\")\n        return \"v3\";\n    if (sw.mode === \"v4\")\n        return \"v4\";\n    return \"paused\";",
+      "    return \"v4\";",
+    ]]},
+    red: [C(23), C(24)],
   },
   v4never: {
     why: "目印が Ver.4 でも、島の開きに足さない",
-    patches: {"game/http": [["res.json(v4 ? Object.assign({}, isl, { v4: true }) : isl);", "res.json(isl);"]]},
-    red: [C(23)],
+    patches: {"game/http": [["res.json(gate === \"v4\" ? Object.assign({}, isl, { v4: true }) : isl);", "res.json(isl);"]]},
+    red: [C(23), C(25)],
+  },
+  readsOpen: {
+    why: "止めているあいだも、誰でも読む2本（島の開き・売り台）を開いたままにする",
+    patches: {"game/http": [["if (gate === \"paused\") {", "if (false) {"]]},
+    red: [C(24)],
+  },
+  playOpen: {
+    why: "いまの版の遊ぶ口の入口で、目印を見ない（取引の中の読み直しだけ残す）",
+    patches: {"game/http": [["if ((await (0, store_1.gate3)()) !== \"v3\") {", "if (false) {"]]},
+    red: [C(24), C(25)],
+  },
+  txOnce: {
+    why: "取引の中で目印を読み直さない（入口で読んだだけ）",
+    patches: {"game/store": [
+      ["        await mustPlay3(tx);\n        const snap = await tx.get(ref);", "        const snap = await tx.get(ref);"],
+      ["        await mustPlay3(tx);\n        const lRef", "        const lRef"],
+    ]},
+    red: [C(26)],
   },
 };
 

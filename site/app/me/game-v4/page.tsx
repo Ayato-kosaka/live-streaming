@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { share } from "@/lib/share";
 import PageShell, { PageHead } from "@/components/ui/PageShell";
 import LevelBench from "@/components/game/v4/LevelBench";
+import PausedGate from "@/components/game/PausedGate";
 
 export const metadata: Metadata = share({
   key: "home",
@@ -21,7 +22,10 @@ export default function GameV4Page() {
   return (
     <PageShell crumbs={[{ label: "島のくらし Ver.4 の確かめ台" }]}>
       <PageHead icon="hut-home" title="島のくらし Ver.4 の確かめ台" lead="島民レベル・趣味の解放・導入クエスト・デイリー・基本採集とスタミナが、決まりどおりに進むかを見る台です。" />
-      <LevelBench />
+      {/* 島のくらしを止めているあいだは、本番では告知だけ（`GAME_PAUSED`。手元の配りだけ開く） */}
+      <PausedGate>
+        <LevelBench />
+      </PausedGate>
     </PageShell>
   );
 }

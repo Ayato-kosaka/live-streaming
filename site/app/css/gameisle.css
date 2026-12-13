@@ -262,6 +262,15 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 }
 /* 歩く画面が続けて落ちた端末（`guard.ts` の段 3・0076）は、島を歩くを出さない。箱は残す（全景の札の解を変えない） */
 .gi-frame[data-still] .gi-walk { visibility: hidden; }
+/* 島のくらしを止めているあいだ（`GAME_PAUSED`。緊急停止 2026-12-13）の札。箱・金の札・縁は島を歩くと同じで、
+   光の輪と足踏みは出さない（遊べる見た目にしない）。押すと遊び方の面へ。字は2行（大型アップデート／準備中）。
+   軽い見え方の端末（段 3）でも出す（告知は誰にでも届ける） */
+.gi-walk.is-paused { text-decoration: none; padding-right: 14px; }
+.gi-walk.is-paused::after { animation: none; opacity: 0; }
+.gi-frame[data-still] .gi-walk.is-paused { visibility: visible; }
+.gi-walk.is-paused .gi-walk-cap { display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.12; }
+.gi-pause-top { font-size: 12.5px; font-weight: 800; letter-spacing: 0.02em; }
+.gi-pause-cap { font-size: 18px; letter-spacing: 0.12em; }
 .gi-walk-art { flex: none; display: block; width: 50px; height: 50px; filter: drop-shadow(0 1.5px 0 rgba(168, 97, 21, 0.35)); }
 .gi-walk-cap { flex: 1; text-align: center; white-space: nowrap; text-shadow: 0 1px 0 #fff3c4; }
 /* 足踏み: かかとを軸に、つま先を上げて下ろす（1.2 秒に1歩）。足あとは上から順に浮かんで消える */

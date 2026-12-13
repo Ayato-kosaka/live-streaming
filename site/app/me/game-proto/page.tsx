@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { share } from "@/lib/share";
 import PageShell, { PageHead } from "@/components/ui/PageShell";
 import ProtoBench from "@/components/game/v4/ProtoBench";
+import PausedGate from "@/components/game/PausedGate";
 
 export const metadata: Metadata = share({
   key: "home",
@@ -21,7 +22,10 @@ export default function GameProtoPage() {
   return (
     <PageShell crumbs={[{ label: "島のくらし Ver.4 の試作" }]}>
       <PageHead icon="hut-home" title="島のくらし Ver.4 の試作" lead="ミニゲームを遊んで、ちょうどいい手ざわりの値を探す台です。" />
-      <ProtoBench />
+      {/* 島のくらしを止めているあいだは、本番では告知だけ（`GAME_PAUSED`。手元の配りだけ開く） */}
+      <PausedGate>
+        <ProtoBench />
+      </PausedGate>
     </PageShell>
   );
 }

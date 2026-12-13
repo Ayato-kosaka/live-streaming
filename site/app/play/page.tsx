@@ -9,7 +9,8 @@ import { H, Sheet, Zone } from "@/components/streams/Sheet";
 import { crumbsOf } from "@/lib/pages";
 import { hrefOf } from "@/content/kinds";
 import { recipeBySlug } from "@/content/recipes";
-import { GAME_RECIPES, STARTER, materialKey, recipePrice, type MaterialId } from "@/content/game";
+import { GAME_PAUSED, GAME_RECIPES, STARTER, materialKey, recipePrice, type MaterialId } from "@/content/game";
+import { PAUSED_NOTE_PARTS, UI } from "@/content/voice";
 import { PLAY_DESCRIPTION, PLAY_LEAD_PARTS, PLAY_NAME, PLAY_TITLE, PLAY_VERSION } from "@/content/play";
 import GameRulesLink from "@/components/me/GameRulesLink";
 import Notes from "@/components/live/Notes";
@@ -244,8 +245,24 @@ const SHOWN: { chapters: readonly Chapter[]; hero: ReactNode; end: string[] } =
     ? { chapters: CHAPTERS4, hero: <Hero4 />, end: PLAY4_END_PARTS }
     : { chapters: CHAPTERS, hero: <Hero3 />, end: ["料理も、", "冒険のおみやげも、", "受け取りに来るまで", "なくならない。"] };
 
-/** 頭の大きいボタン。**同じ行き先・同じ字を、頭とはじめかたの2か所に置く**（読み終えた人の指の下にもう1つ） */
+/**
+ * 頭の大きいボタン。**同じ行き先・同じ字を、頭とはじめかたの2か所に置く**（読み終えた人の指の下にもう1つ）。
+ * **島のくらしを止めているあいだ（`GAME_PAUSED`）は、同じ場所に告知の札を置き、島へ降りるリンクを置かない**
+ * （遊び方の面から遊びを始めさせない。緊急停止 2026-12-13）
+ */
 function Go() {
+  if (GAME_PAUSED) {
+    return (
+      <div className="pl-go pl-pause" role="note">
+        <span className="pl-go-body">
+          <b>{`${UI.pausedTop}${UI.pausedCap}`}</b>
+          <i>
+            <Phrase parts={[...PAUSED_NOTE_PARTS]} />
+          </i>
+        </span>
+      </div>
+    );
+  }
   return (
     <Link prefetch={false} className="pl-go" href={ISLAND}>
       <span className="pl-go-body">
