@@ -40,6 +40,7 @@
 import {addItem4, localOf} from "./bag";
 import {firstDex} from "./book";
 import {spendBuff} from "./buff";
+import {CHAPTERS4} from "./chapter";
 import {recoverMs, slotWait} from "./cooldown";
 import {rng, seedOf} from "./daily";
 import {K} from "./k.gen";
@@ -60,8 +61,17 @@ import {type Life4, type Local4, type Play4} from "./shape";
 export type Rarity4 = "common" | "uncommon" | "rare";
 export const RARITIES4: readonly Rarity4[] = ["common", "uncommon", "rare"];
 
-/** 飲食店街（V-D05-2。章の島の地区ごとに1つ。数は K-15 の `streets`） */
-export type Street4 = {id: string; name: string; cities: readonly string[]};
+/**
+ * 飲食店街（V-D05-2。章の島の地区ごとに1つ。数は K-15 の `streets`）。`island` はその通りの在る章の島で、
+ * 無ければ最初の章の島（`chapter.ts` の `CHAPTERS4` の頭。バルカン）。前の章の通りは次の章の島に出さない
+ * （V-G04-4。`streetsOf4`）
+ */
+export type Street4 = {
+  id: string;
+  name: string;
+  cities: readonly string[];
+  island?: string;
+};
 
 /**
  * **飲食店街と、そこに入る街**（暫定の表。島の地区の配置の段〈14段目〉で地区の名前と組みを決め直す）。
@@ -98,6 +108,16 @@ export const RARITY4: Readonly<Record<string, Rarity4>> = {
   "banitsa": "uncommon",
   "musaka": "rare",
 };
+
+/**
+ * **その章の島の飲食店街**（V-G04-4。前の章の島の店は、その島を訪ねたときだけ出る）。
+ * @param {string} island 章の島
+ * @return {Street4[]} 飲食店街
+ */
+export function streetsOf4(island: string): Street4[] {
+  const first = CHAPTERS4[0]?.id;
+  return STREETS4.filter((st) => (st.island ?? first) === island);
+}
 
 /**
  * 料理を引く。
@@ -499,7 +519,7 @@ export function enterShop(
   op: string,
   stock: readonly QuizQ4[] = QUIZ_STOCK4,
 ): {play: Play4; resumed: boolean} | {why: string} {
-  const street = STREETS4.find((x) => x.id === req.street);
+  const street = streetsOf4(island).find((x) => x.id === req.street);
   if (!street || !Number.isInteger(req.seat) || req.seat < 0 ||
     req.seat >= seatCount()) {
     return {why: "bad-request"};
@@ -763,7 +783,7 @@ export function gourmetView(
     canPay: canPay(s, "dine", now),
     sec: K["K-34"].secPerQuestion,
     editMin: editMs4(lv) / 60_000,
-    streets: open ? STREETS4.map((st) => ({
+    streets: open ? streetsOf4(island).map((st) => ({
       id: st.id,
       name: st.name,
       seats: seatTimes(l, st.id).map((t, seat) => {

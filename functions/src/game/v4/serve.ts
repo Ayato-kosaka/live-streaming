@@ -23,13 +23,17 @@
  *   切り替えの前の試しは `gameTrial/island/gameIsland/{島}` にだけ書き、本番の島で開いているものを
  *   重ねて島の様子を組む（`trialWorld4`）。本番の島の書類は、移行で Ver.4 の形（`v` が 4）になった
  *   ものだけを書く
+ * - **章の島（#664・表8-10）**: 島の様子はいまの章の島（`chapter.ts` の `CHAPTER4`）を読む。前の章の
+ *   島を訪ねている人（書類の `away`）は、その島の様子（店・名所・数え札）に、施設の枠だけいまの章の
+ *   島のものを重ねる（`placeJob4`・`awayWorld4`）。取引の中で `away` を読み直し、組んだ様子と
+ *   食い違えば（同じ人がほかの口で島を移った）、組み直して1度だけやり直す
  *
  * firebase の部品を読まない（置き場はつないだものを受け取る。見張りは偽の置き場を渡す）。
  */
 
-import {GAME_ISLAND} from "../rules.gen";
 import {planCard4} from "./alert4";
 import {landmark4} from "./catalog";
+import {CHAPTER4, awayOf4, pastIslands4} from "./chapter";
 import {stoveTierOf, stovesOpen} from "./cook";
 import {
   addShard4,
@@ -157,9 +161,22 @@ export function worldOf4(
   if (book) {
     world.coop = coopView4({...book, open}, {landmarks: built.length,
       tripSlots: world.tripSlots ?? 1, stoves: stovesOpen(world),
-      lanes: lanesOf(world)});
+      lanes: lanesOf(world)}, island);
   }
   return world;
+}
+
+/**
+ * **前の章の島を訪ねているときの島の様子**（V-G04-4・V-G04-5・表8-10）。店・名所・採集・数え札・
+ * 売り台・島の発展の板は訪ねた島（`there`）、施設の枠（旅枠・同時処理枠・コンロ）はいまの章の島
+ * （`home`）のもの。旅と編集とコンロは章をまたいで持ち越すので、枠を島ごとに替えない。
+ * @param {World4} there 訪ねた島の様子
+ * @param {World4} home いまの章の島の様子
+ * @return {World4} 島の様子
+ */
+export function awayWorld4(there: World4, home: World4): World4 {
+  return {...there, tripSlots: home.tripSlots, editLanes: home.editLanes,
+    stoveTier: home.stoveTier};
 }
 
 /**
@@ -175,10 +192,13 @@ function openRead(v: unknown): Record<string, number> {
  * 島の様子を読む（本番の島の書類 `gameIsland/{島}`。取引の外）。行き先が試しのときは、口
  * （`serve4`）が試しの島の書類を重ねて組み直す（`trialWorld4`）ので、本番の `open` を持たせて返す。
  * @param {Db} db 置き場
+ * @param {string} island 島（既定はいまの章の島。前の章の島を訪ねるときは、その島）
  * @return {Promise<World4>} 島の様子
  */
-export async function readWorld(db: Db): Promise<World4> {
-  const island = String(GAME_ISLAND);
+export async function readWorld(
+  db: Db,
+  island: string = CHAPTER4,
+): Promise<World4> {
   const d = await db.doc(`${NAMES.islands}/${island}`).get();
   return worldOf4(island, openRead(d.exists ? d.data() : undefined), null);
 }
@@ -268,7 +288,7 @@ export async function islandNow4(
     if (route === "live" && (!writable4(raw) || !docs.every(writable4))) {
       return prev;
     }
-    const next = step4(prev, sumShards4(docs, now), now);
+    const next = step4(prev, sumShards4(docs, now), now, island);
     if (!bookChanged4(bookOf4(raw), next)) return next;
     tx.set(ref, {...(raw ?? {}), island, counts: next.counts,
       cooks: next.cooks, open: next.open, base: next.base,
@@ -298,6 +318,29 @@ export async function trialWorld4(db: Db, job: Job4): Promise<World4> {
   return worldOf4(job.world.island, open, book);
 }
 
+/**
+ * **取引に渡す島の様子を決める**（`serve4` の頭。表8-10）。いまの章の島の様子を組み、前の章の島が
+ * 在って、口がいまの章の島を渡したときだけ本人の書類の `away` を取引の外で読む。訪ねていれば、
+ * その島の様子に施設の枠だけいまの章の島のものを重ねる（`awayWorld4`）。取引の中で `away` を
+ * 読み直して、食い違えばやり直す（`once4`）。
+ * @param {Db} db 置き場
+ * @param {Job4} j0 口が渡したもの（`world` はいまの章の島）
+ * @return {Promise<Job4>} 島の様子と訪ねている島を決めたもの
+ */
+export async function placeJob4(db: Db, j0: Job4): Promise<Job4> {
+  const home = await trialWorld4(db, j0);
+  if (!pastIslands4().length || home.island !== CHAPTER4) {
+    return {...j0, world: home, visit: null};
+  }
+  const snap = await db.doc(pathOf(j0.route, j0.uid)).get();
+  const raw = snap.exists ? snap.data() : undefined;
+  const visit = awayOf4(isObj(raw) ? raw.away : undefined);
+  if (!visit) return {...j0, world: home, visit: null};
+  const live = await readWorld(db, visit);
+  const there = await trialWorld4(db, {...j0, world: live});
+  return {...j0, world: awayWorld4(there, home), visit};
+}
+
 /** 口が返すもの */
 export type Served4 =
   | {route: "closed" | "maintenance"}
@@ -324,6 +367,11 @@ export type Job4 = {
   route: "trial" | "live";
   /** 操作（`me` のときは null） */
   act: {act: Act4; def: AnyOp4} | null;
+  /**
+   * 訪ねている前の章の島（`placeJob4` が書類の `away` から決める。いまの章の島なら null。
+   * 無ければ null と同じ）。取引の中で書類の `away` と突き合わせる
+   */
+  visit?: string | null;
   /**
    * 本人のキャラクターの書類の道（V-A06-1）。キャラクターを持つ人だけ。無ければ札に写さない。
    * 引き当ては、いまの版の結んだチャンネルの1か所（`wardrobe.ts`。C-4）で、口（`http4.ts`）が
@@ -468,8 +516,11 @@ function dropCache(
 /** 1回の取引で書類まで読んだ結果（画面に返す形は、取引のあとで組む） */
 type Read1 = {route: "trial" | "live"; ok: boolean; why?: string; got?: Json;
   s: Life4; c: Ctx4; wrote: boolean; puts: Put4[]};
-/** 1回の取引の結果 */
-type Once4 = {route: "closed" | "maintenance"} | Read1;
+/**
+ * 1回の取引の結果（`moved` は、取引の中で読んだ書類の `away` が組んだ島の様子と食い違った。
+ * 何も書いていない）
+ */
+type Once4 = {route: "closed" | "maintenance" | "moved"} | Read1;
 
 /**
  * 書類まで読んだ結果か。
@@ -492,16 +543,26 @@ const isRead1 = (o: Once4): o is Read1 =>
  * @return {Promise<Served4>} 結果
  */
 export async function serve4(db: Db, j0: Job4, reg: Reg4): Promise<Served4> {
-  const job: Job4 = {...j0, world: await trialWorld4(db, j0)};
-  const first = await once4(db, job, reg);
+  let job = await placeJob4(db, j0);
+  let first = await once4(db, job, reg);
+  if (first.route === "moved") {
+    job = await placeJob4(db, j0);
+    first = await once4(db, job, reg);
+  }
   const r = isRead1(first) && !first.ok && first.puts.length ?
     await once4(db, job, reg) : first;
-  if (!isRead1(r)) return {route: r.route};
+  if (!isRead1(r)) {
+    return {route: r.route === "moved" ? "maintenance" : r.route};
+  }
+  /* 島を移った操作（`region.go`）のあとは、移った先の島の様子で画面に返す */
+  const moved = awayOf4(r.s.away) !== (job.visit ?? null);
+  const world = moved ? (await placeJob4(db, j0)).world : r.c.world;
   /* 画面に返す形の、取引の外の読み（売り台・自分の出品）。書いたあとの中身を読む */
-  const looks = reg.parts.flatMap((p) => p.look?.(r.c) ?? []);
+  const c1: Ctx4 = {...r.c, world};
+  const looks = reg.parts.flatMap((p) => p.look?.(c1) ?? []);
   const side = looks.length ?
     await readSide(db, null, r.route, looks, job.now, job.uid) : {};
-  const c: Ctx4 = {...r.c, side};
+  const c: Ctx4 = {...c1, side};
   if (r.ok && r.wrote && job.act?.act.type === CARD_OP4) {
     await syncCard4(db, {route: r.route, uid: job.uid, now: job.now,
       card: job.card ?? null});
@@ -602,6 +663,7 @@ async function once4(db: Db, job: Job4, reg: Reg4): Promise<Once4> {
     const ref: DocRef = db.doc(pathOf(route, job.uid));
     const snap = await tx.get(ref);
     const raw = snap.exists ? (snap.data() ?? null) as Json | null : null;
+    if (awayOf4(raw?.away) !== (job.visit ?? null)) return {route: "moved"};
     const c0: Ctx4 = {uid: job.uid, now: job.now, world: job.world,
       seed: job.seed, op: job.act?.act.op ?? "", place: route,
       ads: adsOn4(route)};

@@ -64,7 +64,9 @@ import {GuideSaid, liveChatId, sayOnLiveAsGuide} from "./liveChat";
 import {verifiedClaims} from "./idToken";
 /* 島のくらしのジュエル（決定の記録 0056）。**決まりの写しと台帳だけ**を読む
    （どちらも実行時に何も読み込まない1枚。遊びの中身はお金の道に引き込まない）。 */
-import {GAME_ISLAND, SKIP, jewelsForTip} from "./game/rules.gen";
+import {SKIP, jewelsForTip} from "./game/rules.gen";
+/* ジュエルの台帳は章の島でなく台帳の接頭辞で引く（V-G04-6・VM-2。章が変わっても同じ台帳） */
+import {LEDGER_PREFIX} from "./game/v4/shape";
 import {
   addTipGrant,
   cutTipGrant,
@@ -1030,7 +1032,8 @@ export async function recordPaid(
     const feed = feedRef ? await tx.get(feedRef) : null;
     /* 取引は読みが先。付けるなら、その人の台帳もここで読む */
     const book = jewels ?
-      await readBook(tx, db, GAME_ISLAND, String(md.uid), Date.now()) : null;
+      await readBook(tx, db, LEDGER_PREFIX, String(md.uid), Date.now()) :
+      null;
     if (cur.exists) return "already" as Outcome;
     tx.set(tipRef, {
       livemode,
@@ -1177,7 +1180,7 @@ async function onChargeTrouble(event: Stripe.Event): Promise<Outcome> {
      落ちたら投げて 5xx（Stripe が送り直し、2度目は取り消し済みで何もしない） */
   for (const d of q.docs) {
     const uid = String(d.data()?.uid ?? "");
-    if (uid) await revokeTipGrant(db, GAME_ISLAND, uid, d.id, Date.now());
+    if (uid) await revokeTipGrant(db, LEDGER_PREFIX, uid, d.id, Date.now());
   }
   return "status";
 }
@@ -1199,7 +1202,7 @@ async function cutTipJewels(pi: string, kept: number): Promise<void> {
   for (const d of q.docs) {
     const uid = String(d.data()?.uid ?? "");
     if (!uid) continue;
-    await cutTipGrant(db, GAME_ISLAND, uid, d.id, jewelsForTip(kept),
+    await cutTipGrant(db, LEDGER_PREFIX, uid, d.id, jewelsForTip(kept),
       Date.now());
   }
 }

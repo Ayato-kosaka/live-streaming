@@ -190,7 +190,12 @@ const startOp = defineOp<{stove: number; recipe: string | null}>({
     const slot = stoveSlot(b.stove);
     const open = playAt(s, slot);
     if (!open && !b.recipe) return {ok: false, why: "no-play"};
-    if (!open && b.stove > stovesOpen(c.world)) {
+    /* 新しく始めるのは、島のコンロの台数の中で、調理中の数が台数に届いていないときだけ（前の章から
+       持ち越した調理は、台数を超えていても続ける。V-G04-4。同じ島のあいだは、空いたコンロが台数の中に
+       在れば数も届いていない） */
+    const busy = Object.keys(stoveRow(s.play?.cook)).length;
+    if (!open && (b.stove > stovesOpen(c.world) ||
+      busy >= stovesOpen(c.world))) {
       return {ok: false, why: "stove"};
     }
     const r = beginPlay(s, slot, c.now, () => {
