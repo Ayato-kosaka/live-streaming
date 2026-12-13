@@ -21,6 +21,7 @@ import { GATHER4, ISLAND4, RESTS4, placeOf, restNear, type DistrictId4 } from ".
 import { waitLeft } from "./left";
 import {
   ISLE_WORDS,
+  NPCS,
   STEPS,
   STORY_WHY,
   chapterLabel,
@@ -567,4 +568,30 @@ export function whyLine(why: string, st: StepNow, story: StoryNow | null | undef
 export function goLeadOf(st: StepNow): Line | null {
   const s = scriptOf(st.step, "go");
   return s ? (goLead(s, st.chapter) ?? null) : null;
+}
+
+/**
+ * **帯の知らせで出す、歩く手順の一言の手順。** 層の板から進めた続きでなく今の手順になった歩く手順（読み直した・
+ * 島の行動で手前の手順が済んだ。例: 第4話の `k77:sellShop` のあとの `go:market`）の一言は、板を開かずに島の帯の知らせで
+ * 出す（NPC からは話しかけない。VS-2）。帯の手順が歩く手順で、一言があり、**まだ着いていない**ときだけ返す
+ * （着いたあとに「まずは宿へ行こう」と出さない）。1回だけにするのは描く側（出した一言を覚える）。
+ * @param story 物語の欄
+ * @param here いまのようす（足元がまだ無ければ出さない）
+ * @return 一言を出す手順（出さないなら null）
+ */
+export function leadToSay(story: StoryNow, here: Here): StepNow | null {
+  if (!here.pos) return null;
+  const st = bandStep(story);
+  if (!st || kindOf(st.step) !== "go" || !goLeadOf(st)) return null;
+  const a = arrivedGo(story, here);
+  return a && stepKey(a) === stepKey(st) ? null : st;
+}
+
+/**
+ * 歩く手順の一言を、島の帯の知らせの字にする（「案内鳥「まずは宿へ行こう。乗り場から歩いてすぐだよ」」）。
+ * @param line 一言
+ * @return 字
+ */
+export function leadSay(line: Line): string {
+  return `${NPCS[line.who].name}「${line.text}」`;
 }

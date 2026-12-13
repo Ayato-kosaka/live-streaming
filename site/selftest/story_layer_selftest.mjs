@@ -5,7 +5,7 @@
  *     node site/selftest/story_layer_selftest.mjs
  *     BREAK=band-recipe node site/selftest/story_layer_selftest.mjs   # 守りを1つ外した写しで回す → 1
  *
- * ## 何を見ているか（足は9本）
+ * ## 何を見ているか（足は10本）
  *
  *  1. band      上の帯の1行（VS-3）: メインの章の手順を先に出し、メインが段の趣味を待っているか終わっているときだけ
  *               レシピの物語の手順を出す。字は台本の字だけ（`act`・`guideAct`・「〇〇と話す」・「思い出を見る」）で、
@@ -24,6 +24,9 @@
  *               品をそろえる・待つ・画面を開く・身に付けるは遊び場の前では借りない。物語の先生は終えた会話の最後の1行で、
  *               会っていなければ借りない。フレッドとネクストレベルニキは借りない
  *  9. effects   決めるボタン（`claim`）・印（`route`）・歩かせない（`hold`）を、effect の中だけで呼ぶ（描くたびに呼ばない）
+ * 10. lead      歩く手順の一言は、着いたときに出さない。送ったあとに板へ出すのは次の手順の一言だけ（着いて送った手順そのものの
+ *               一言は出さない）。層の板から進めた続きでなく今の手順になった歩く手順は、まだ着いていなければ帯の知らせで
+ *               「（NPC の名前）「（一言）」」と出す。一言の無い手順・歩く手順でないもの・描き手が動き出す前は出さない
  *
  * 判断の TS（`aim.ts` と、それが読む台本・地区の配置・島の主の表）を**その場で tsc に通して**動かす（`story_npc_selftest.mjs`
  * と同じ手）。サーバーの章の骨組みも同じく通して読む（`story_script_selftest.mjs` と同じ手）。画面の部品と差し込み口は、
@@ -108,9 +111,13 @@ const CONTROLS = [
   ["effects-render", "effects", "Layer4.tsx",
     "const story: StoryNow | null = view?.story ?? null;\n",
     "const story: StoryNow | null = view?.story ?? null;\n  hostRef.current.hold(false);\n"],
+  /* 着いた歩く手順の一言も、帯の知らせに出す（着いたあとに「まずは宿へ行こう」） */
+  ["lead-arrived", "lead", "v4/story/aim.ts", "return a && stepKey(a) === stepKey(st) ? null : st;", "return st;"],
+  /* 送ったあとに、着いて送った歩く手順そのものの一言も板に出す */
+  ["lead-after", "lead", "Layer4.tsx", "const lead = unseenLead(next);", "const lead = unseenLead(st) ?? unseenLead(next);"],
 ];
 
-const LEGS = ["band", "aim", "talk", "go", "no-open", "slot", "chapters", "claim", "effects"];
+const LEGS = ["band", "aim", "talk", "go", "no-open", "slot", "chapters", "claim", "effects", "lead"];
 
 /* ======================================================= 組み立て */
 
@@ -508,6 +515,28 @@ function check(m, text) {
     ok("effects", outside.length === 0, `effect の外で呼んでいる: ${outside.map((c) => c[1]).join("・")}`);
     for (const name of ["claim", "route", "hold"]) ok("effects", calls.some((c) => c[1] === name), `${name} を呼んでいない`);
     ok("effects", !/\{[^}]*\b(claim|route|hold)\b[^}]*\}\s*=\s*host\b/.test(src), "host から claim・route・hold を取り出している（呼ぶ所が見えない）");
+  }
+
+  /* 10. lead */
+  {
+    const hostel = m.placeOf("hostel").at;
+    const story = storyAt("c1", "go:hostel");
+    const away = hereOf(m, [hostel[0] + 600, hostel[1] + 400]);
+    ok("lead", m.leadToSay(story, away)?.step === "go:hostel", "着いていない歩く手順の一言を、帯の知らせに出さない");
+    ok("lead", m.leadToSay(story, hereOf(m, hostel)) === null, "着いた歩く手順の一言を、帯の知らせに出す（着いたあとに「まずは宿へ行こう」）");
+    ok("lead", m.leadToSay(story, hereOf(m, null)) === null, "描き手が動き出す前（足元が無い）に出す");
+    ok("lead", m.leadToSay(storyAt("c2", "go:busstop"), away) === null, "一言の無い歩く手順（乗り場へ行く）を出す");
+    ok("lead", m.leadToSay(storyAt("c1", "talk:bird.c1"), away) === null, "歩く手順でないのに出す");
+    /* メインが段の趣味を待っているときは、帯に出るレシピの物語の歩く手順（章ごとの一言） */
+    const bread = m.leadToSay(storyAt("bread", "go:market", { main: false }), away);
+    ok("lead", bread?.step === "go:market" && m.goLeadOf(bread)?.who === "fred", "帯に出るレシピの物語の歩く手順の一言（フレッド）を出さない");
+    const said = m.leadSay(m.goLeadOf({ chapter: "c1", step: "go:hostel", until: null }));
+    ok("lead", said === "案内鳥「まずは宿へ行こう。乗り場から歩いてすぐだよ」", `帯の知らせの字が「（名前）「（一言）」」でない（${said}）`);
+    ok("lead", !BAN.test(said), `帯の知らせの字に仕組みの話がある（${said}）`);
+    const src = stripComments(text["Layer4.tsx"]);
+    const body = src.slice(src.indexOf("const after = "), src.indexOf("const hereNow = "));
+    ok("lead", body.length > 0 && body.includes("unseenLead(next)") && !body.includes("unseenLead(st)"), "送ったあとに、着いて送った手順そのものの一言を出す");
+    ok("lead", src.includes("leadToSay(story, here)") && /say\(leadSay\(/.test(src), "読み直したときの歩く手順の一言を、帯の知らせに出していない");
   }
 
   return bad;

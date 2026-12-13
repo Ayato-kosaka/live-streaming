@@ -9,8 +9,9 @@
  * - **会話の板**（VS-2）: NPC に近づくと「（名前）と話す」を借り、押すと1行ずつ出す（3行まで）。最後の行で手順を送る。
  *   物語の先生（タカシおじさん・シェフおじ・案内鳥）は、自分の手順でなくても、終えた会話の最後の1行を出す
  * - **思い出の場面**（VS-4）: どこでも「思い出を見る」を借りる。読み終えても読み飛ばしても手順を送る
- * - **歩く手順**: 行き先に着いたら1回だけ送る。歩く手順の一言（台本の `lead`・`by`）は、層の板で手前の手順を
- *   進めた続きか、着いたときに、1回だけ出す（表7-1 の市場・休む場所の一言）
+ * - **歩く手順**: 行き先に着いたら1回だけ送る。歩く手順の一言（台本の `lead`・`by`。表7-1 の市場・休む場所の一言）は
+ *   1回だけ出す。層の板で手前の手順を進めた続き（着いて次の歩く手順になったときを含む）は板に、読み直した・島の行動で
+ *   手前が済んだときは、まだ着いていなければ島の帯の知らせに出す（`aim.ts` の `leadToSay`）。着いたときには出さない
  * - **物語の中だけの操作**（VS-5）: 押す・3択・待つ・品をそろえる・レシピは板に `Steps.tsx` の部品を出す。
  *   画面を開く手順は、台本の一言（`lead`。表7-1 の教える一言）を1回出してから島の板を開くだけで、**層からは送らない**
  *   （板の部品が送る。`open4.ts`）。身に付ける手順も一言を出してから着せ替えを開き、着せ替えが替わったら送る
@@ -39,6 +40,8 @@ import {
   goLeadOf,
   kindOf,
   layerSends,
+  leadSay,
+  leadToSay,
   openBoardOf,
   stepKey,
   wantLabel,
@@ -145,15 +148,16 @@ export default function Layer4(host: StoryHost4) {
   };
 
   /**
-   * 進めたあと: レシピが開いた・章を読み終えたら一言。続けて出せる手順は板にそのまま出す（層の板から進めたときだけ）。
-   * 歩く手順の一言は、着いた手順と次の手順の分を出す
+   * 進めたあと: レシピが開いた・章を読み終えたら一言。次の手順が歩く手順なら、その一言を板に出す（着いて送った歩く手順
+   * そのものの一言は出さない。着いたあとに「まずは宿へ行こう」と出ていた）。続けて出せる手順は板にそのまま出す
+   * （層の板から進めたときだけ）
    */
   const after = (st: StepNow, r: Res4 & { ok: true }, fromBoard: boolean) => {
     const line = doneLine(r.got?.story as SteppedNow | undefined);
     if (line) say(line);
     const next = r.me.story?.open.find((x) => x.chapter === st.chapter) ?? null;
-    const lines = [unseenLead(st), unseenLead(next)].filter((l): l is Line => l !== null);
-    if (lines.length) return open({ kind: "lines", lines });
+    const lead = unseenLead(next);
+    if (lead) return open({ kind: "lines", lines: [lead] });
     /* 着いて送ったときは、板を開いていない（その間に開いた板を閉じない） */
     if (!fromBoard) return;
     if (next && chainable(next, hereNow(), r.me.story?.done ?? [])) {
@@ -315,6 +319,25 @@ export default function Layer4(host: StoryHost4) {
     // 送る関数は描くたびに作り直すので、鍵（着いた手順・送っている最中か）だけで見る
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [arrivedKey, busy]);
+
+  /* ------------------------------------------------------------ 歩く手順の一言（層の板から進めた続きでないとき）
+
+     読み直した・島の行動で手前の手順が済んで、歩く手順が今の手順になったときは、まだ着いていなければ、その一言を
+     島の帯の知らせで1回だけ出す（板は開かない。VS-2）。層の板から進めたときは `after` が先に板へ出して覚えるので、
+     ここでは出さない。近景で、板・会話・思い出を開いていないときだけ */
+
+  const leadSt = story && near && board === null && !shown && pos ? leadToSay(story, here) : null;
+  const leadKey = leadSt ? stepKey(leadSt) : "";
+  const leadRef = useRef(leadSt);
+  leadRef.current = leadSt;
+  useEffect(() => {
+    const st = leadRef.current;
+    if (!leadKey || !st) return;
+    const line = unseenLead(st);
+    if (line) say(leadSay(line));
+    // 一言を引く関数は描くたびに作り直すので、鍵（今の歩く手順）だけで見る
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leadKey]);
 
   /* ------------------------------------------------------------ 身に付ける手順（着せ替えが替わったら送る） */
 
