@@ -35,10 +35,12 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { rememberVisit } from "@/components/today/visit";
 import { GAME_PAUSED } from "@/content/game";
+import { useOwner } from "@/lib/auth";
 import { hrefOf } from "@/content/kinds";
 import { UI } from "@/content/voice";
 import { doorBack, holdBack } from "./backStack";
-import { onLocal, posterOf } from "./local";
+import { posterOf } from "./local";
+import { pausedFor } from "./pause";
 import { holdFrames } from "./hold";
 import { liteLevel } from "./guard";
 import type { FarBoot, FarOut, Hud, HudKey } from "./farLayout";
@@ -48,13 +50,6 @@ import type { Mode } from "./scene";
 
 /* 歩く画面の束。分かれ道（`PlayPick.tsx`）が、いまの版の遊ぶ層と Ver.4 の島のどちらかを描く（切り替えの目印1つで決まる） */
 const PlayLayer = dynamic(() => import("./PlayPick"), { ssr: false });
-
-/**
- * **島のくらしを止めているか**（`content/game.ts` の `GAME_PAUSED`。緊急停止 2026-12-13）。止めているあいだは、どの道からも
- * 描き手（`PlayPick` から先。いまの版・Ver.4 とも）を起こさず、束も取りにいかない。押す・起こす・先読みの度に読む。
- * 手元の配り（127.0.0.1・localhost）だけは開く（開発の確かめ。本番の面には運営にも抜け道を置かない）
- */
-const paused = (): boolean => GAME_PAUSED && !onLocal();
 
 type Folk = { icon: string; days: number; score?: number };
 
@@ -490,17 +485,24 @@ export default function GameLive({
   const chapter = !cover;
 
   /* 歩く画面が続けて落ちた端末（`guard.ts` の段 3）は、描き手を起こさない。表紙の止まった島と入口の札のまま（0076） */
+  /*
+   * **島のくらしを止めているか**（`content/game.ts` の `GAME_PAUSED`。緊急停止 2026-12-13）。止めているあいだは、どの道からも
+   * 描き手（`PlayPick` から先。いまの版・Ver.4 とも）を起こさず、束も取りにいかない。押す・起こす・先読みの度に読む。
+   * **あやと（ログインしたオーナー）と手元の配りだけは開く**（`pause.ts`。決定の記録 0089）。オーナーかどうかは画面が出てから
+   * 分かるので、`open` が変わったら下の道（戻るの扉・`?walk=1`・先読み・広い画面の自動起動）を読み直す
+   */
+  const open = !pausedFor(useOwner());
+  const openRef = useRef(open);
+  openRef.current = open;
+  const paused = useCallback(() => !openRef.current, []);
   const wake = useCallback(() => {
     if (!paused() && liteLevel() < 3) setWoke(true);
-  }, []);
+  }, [paused]);
   /**
-   * 「島を歩く」の箱に、止めているあいだの札を出すか（焼いた HTML は旗のまま。手元の配りだけ、画面が出てから島を歩くに戻す）。
-   * 押す・起こすの判断は `paused()` が毎回読む
+   * 「島を歩く」の箱に、止めているあいだの札を出すか（焼いた HTML は旗のまま。あやとと手元の配りだけ、画面が出てから島を歩くに戻す）
    */
   const [pausedView, setPausedView] = useState(GAME_PAUSED);
-  useEffect(() => {
-    if (GAME_PAUSED && onLocal()) setPausedView(false);
-  }, []);
+  useEffect(() => setPausedView(!open), [open]);
   /** 歩く画面を作らない段（`guard.ts` の 3）。ボタンは箱を残したまま隠す（全景の札の解が変わらないように） */
   const [still, setStill] = useState(false);
   useEffect(() => setStill(liteLevel() >= 3), []);
@@ -546,7 +548,7 @@ export default function GameLive({
     setWoke(true);
     focusNext.current = "surface";
     setWant("near");
-  }, []);
+  }, [open]);
 
   /*
    * 表紙を見ているあいだ、手の空いた時間に、歩く画面の束（描き手と板）と最初の一画面ぶんの絵を先読みする（`warm.ts`）。
@@ -612,7 +614,7 @@ export default function GameLive({
       stop?.();
     };
     /* 起きたら止めない（取りかけの絵は描き手がそのまま使う）。島が替わったときだけやり直す */
-  }, [island, wake]);
+  }, [island, wake, open]);
 
   /*
    * ---- 全景を解く（interaction.md 2.4） ----
@@ -789,7 +791,7 @@ export default function GameLive({
       if (cic) cic(idle);
       else window.clearTimeout(idle);
     };
-  }, [wake]);
+  }, [wake, open]);
 
   /*
    * 押す面。触れたら描き手を呼ぶ。引きで遊びの場所を押しても降りない（ワープを置かない。G-128・G-129）。

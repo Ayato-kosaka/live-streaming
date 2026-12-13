@@ -297,7 +297,7 @@ Chrome から取り直せる。これが既定**（`/doneru-cookie`）。あや�
 - **`.github/workflows/schedule_fetch_chat.yml` を手で起動しない。**
   最後の step が `YOUTUBE_COOKIES` の Secret を書き換える。編集は可、起動は不可
 - **`viewer-video/` の4つの mp4。** 視聴者さんのもの
-- **島のくらしの緊急停止（2026-12-13）を、あやとの明示的な承認なしに戻さない。** 切り替えの目印 `gameConfig/switch` の `mode: "stop"` と、`site/content/game.ts` の `GAME_PAUSED = true` の2つ。目印の書類は消さない（消すと切り替えの前と読まれ、いまの版の口が開く）。戻しかたは `docs/island-game.md` G-157・決定の記録 0088
+- **島のくらしの緊急停止（2026-12-13）を、あやとの明示的な承認なしに戻さない。** `site/content/game.ts` の `GAME_PAUSED = true`（あやと以外は画面から入れない）。切り替えの目印 `gameConfig/switch` は `mode: "v3"`（あやと「サーバーまで止めなくても良い」。決定の記録 0089）で、目印の書類は消さない。全員をサーバーでも止めるときは目印を `stop` にする（あやとも入れなくなる）。戻しかたは `docs/island-game.md` G-157・決定の記録 0088・0089
 - **自動生成のファイルを手で直さない**（`site/content/cityStreams.ts`、
   `site/content/nordic/*.json`、`site/content/sprites.json`、
   `site/content/characterBox.ts`、`site/content/nordicSun.ts`）。

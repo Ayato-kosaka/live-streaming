@@ -4,21 +4,21 @@
  * **島のくらしを止めているあいだ（`content/game.ts` の `GAME_PAUSED`）、運営の試しの面の中身を出さない。**（緊急停止 2026-12-13）
  *
  * 試しの面（`/me/game-proto` のミニゲーム・`/me/game-v4` の確かめ台）は索引に載せずリンクもしないが、URL を打てば誰でも開ける。
- * 止めているあいだは、本番の面では告知だけを出し、中身（遊べる部品）を描かない。**手元の配り（127.0.0.1・localhost）だけは開く**
- * （開発の確かめを本番と分ける。`local.ts`）。焼いた HTML は告知のまま（手元の配りだけ、画面が出てから中身に替わる）。
+ * 止めているあいだは、本番の面では告知だけを出し、中身（遊べる部品）を描かない。**あやと（ログインしたオーナー）と手元の配り
+ * （127.0.0.1・localhost）だけは開く**（`pause.ts`。決定の記録 0089）。焼いた HTML は告知のまま（開く人だけ、画面が出てから中身に替わる）。
  */
 
 import { useEffect, useState, type ReactNode } from "react";
 import Phrase from "@/components/ui/Phrase";
 import { GAME_PAUSED } from "@/content/game";
 import { PAUSED_NOTE_PARTS, UI } from "@/content/voice";
-import { onLocal } from "./local";
+import { useOwner } from "@/lib/auth";
+import { pausedFor } from "./pause";
 
 export default function PausedGate({ children }: { children: ReactNode }) {
+  const owner = useOwner();
   const [open, setOpen] = useState(!GAME_PAUSED);
-  useEffect(() => {
-    if (GAME_PAUSED && onLocal()) setOpen(true);
-  }, []);
+  useEffect(() => setOpen(!pausedFor(owner)), [owner]);
   if (open) return <>{children}</>;
   return (
     <div
