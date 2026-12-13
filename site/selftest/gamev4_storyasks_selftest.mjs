@@ -16,7 +16,8 @@
  *            前の点を指さない・描き手ができる前の頼みも捨てない・着いたあとに点が替わっても引き直さない（依頼4。04:01）
  *  4. pet    ほかの人の印の `pet`（英小文字・数字・ハイフン 30 字まで）を読み、近い順の人に渡し、描き手は Ver.4 の島だけで描く。
  *            いまの版の島は1画素も変えない（印に `pet` が無ければ渡すものは前と同じ・描き手は `v4` が無ければ描かない）。
- *            印に `pet` を書くのは、ルール（`firestore.rules` の `gameWalk`）が受けるようになってから（それまでは書かない）
+ *            書く側: Ver.4 の島の書く印に連れている子を載せ、形の合う字だけを `gameWalk` に書き（ルールが受ける形。PR #1835）、
+ *            連れる子を替えたら止まっていても書き直す。いまの版の層の書く印は前と同じ（ペットを載せない）
  *
  * TS は**その場で tsc に通して**動かす（`gamev4_islegaps_selftest.mjs` と同じ手）。写しを置かない。
  *
@@ -74,7 +75,11 @@ const CONTROLS = [
   ["v3pet", "pet", "scene.ts", "  const walkerPets = !!opts.v4;", "  const walkerPets = true;"],
   ["badpet", "pet", "walkers.ts", "    ...(r.pet && WALK_PET.test(r.pet) ? { pet: r.pet } : {}),", "    ...(r.pet ? { pet: r.pet } : {}),"],
   ["nopick", "pet", "walkers.ts", "      ...(r.pet ? { pet: r.pet } : {}),\n    }));", "    }));"],
-  ["earlywrite", "pet", "walkers.ts", "  if (m.wear?.dish) {\n    f.dish", "  if (m.pet) f.pet = { stringValue: m.pet };\n  if (m.wear?.dish) {\n    f.dish"],
+  ["nowrite", "pet", "walkers.ts", "  if (m.pet && WALK_PET.test(m.pet)) f.pet = { stringValue: m.pet };\n", ""],
+  ["badwrite", "pet", "walkers.ts", "  if (m.pet && WALK_PET.test(m.pet)) f.pet", "  if (m.pet) f.pet"],
+  ["nomark", "pet", "walk4.ts", "    pet: wear?.pet ?? null,\n", "    pet: null,\n"],
+  ["notick", "pet", "walkers.ts", "wear: m.wear, pet };", "wear: m.wear };"],
+  ["nopetmove", "pet", "walkers.ts", " ||\n        pet !== last.pet;", ";"],
 ];
 const LEGS = ["sell", "host", "route", "pet"];
 
@@ -91,6 +96,11 @@ type Wear = { dish: string | null; x: number; y: number; s: number; pet?: string
 type Pose = { x: number; y: number; dir: "side" | "front" | "back"; left: boolean; walking: boolean; mode: "far" | "near" };
 type WalkerIn = { key: string; icon: string; x: number; y: number; left: boolean; walking: boolean; held: Held | null; pet?: string | null };
 ${body}`;
+}
+
+/** walk4.ts の `@/` の型の道を、同じ形の型に差し替える */
+function walk4Src(src) {
+  return `type Wear = { dish: string | null; x: number; y: number; s: number; pet?: string | null };\n${src.replace(/^import type .*$/gm, "")}`;
 }
 
 /** TS のファイルを tsc に通して読む（型の文句は数えない。組み立てられたものだけ読む） */
@@ -281,7 +291,7 @@ function routeLeg(src, { host }) {
 
 /* ---------------------------------------------------------------- 4. pet */
 
-async function petLeg(src, { walkers }) {
+async function petLeg(src, { walkers, walk4 }) {
   const W = walkers;
   const base = { icon: "c1", x: 0, y: 0, dir: "side", left: false, walking: true, gone: false, dish: null, wx: NaN, wy: NaN, ws: NaN, at: 1 };
   const r1 = W.rowOf("k1", { ...base, pet: "kuro-bell" });
@@ -302,16 +312,61 @@ async function petLeg(src, { walkers }) {
   if (!same(pets, ["kuro", "kuro-bell", null])) return `見本の歩く人のペットが [${pets}]`;
   const none = await W.mockWalk("mock:me", { bots: 3, at: () => ({ x: 0, y: 0 }) }).read(0);
   if (none.some((r) => "pet" in r)) return "pets を渡さない見本（いまの版の島）の人がペットを連れる";
-  /* 書く側: ルールが pet を受けるまで、印に pet を書かない */
-  let body = null;
+  /* 書く側（ルールの `gameWalk` が `pet` を受けるようになった。運営 2026-12-13、PR #1835）: 形の合う字だけを書く */
+  const bodies = [];
   globalThis.fetch = async (_url, init) => {
-    body = JSON.parse(init.body);
+    bodies.push(JSON.parse(init.body));
     return { ok: true, json: async () => ({}) };
   };
-  await W.restWalk("balkansvfour", "u1", async () => "t").put({ icon: "c1", x: 1, y: 2, dir: "side", left: false, walking: true, wear: null, pet: "kuro" });
-  const fields = body?.writes?.[0]?.update?.fields ?? {};
-  if (!fields.icon) return "印の書き込みを読めない（身代わりが壊れている）";
-  if ("pet" in fields) return "ルールが pet を受ける前に、印に pet を書く（書類ごと断られて歩く姿が止まる）";
+  const fieldsOf = async (pet) => {
+    bodies.length = 0;
+    const m = { icon: "c1", x: 1, y: 2, dir: "side", left: false, walking: true, wear: null, ...(pet === undefined ? {} : { pet }) };
+    await W.restWalk("balkansvfour", "u1", async () => "t").put(m);
+    return bodies[0]?.writes?.[0]?.update?.fields ?? null;
+  };
+  const fk = await fieldsOf("kuro-bell");
+  if (!fk?.icon) return "印の書き込みを読めない（身代わりが壊れている）";
+  if (fk.pet?.stringValue !== "kuro-bell") return `連れているペットを印に書かない（${JSON.stringify(fk.pet)}）`;
+  for (const bad of ["Kuro", "x".repeat(31), null, undefined]) {
+    const f = await fieldsOf(bad);
+    if (f && "pet" in f) return `形の違うペットの字・無いペット（${bad}）を印に書く（ルールが書類ごと断り、歩く姿が止まる）`;
+  }
+  /* 書く印に、自分の連れているペットを載せる（Ver.4 の島。島に絵の在る子だけが着せ替えに入っている） */
+  const wear = { dish: null, x: 0.7, y: 0.6, s: 0.3, pet: "kuro" };
+  if (walk4.walkMark4({ kind: "char", id: "c1" }, wear)?.pet !== "kuro") return "Ver.4 の島の書く印に、連れているペットが載らない";
+  if (walk4.walkMark4({ kind: "char", id: "c1" }, { ...wear, pet: null })?.pet !== null) return "ペットを連れていない人の書く印に、ペットが載る";
+  /* 歩く姿の書き手: 印のペットを送り、連れる子を替えたら、止まっていてもすぐ書き直す */
+  globalThis.window = { setInterval: (f, ms) => setInterval(f, ms), clearInterval: (id) => clearInterval(id), addEventListener() {}, removeEventListener() {} };
+  globalThis.document = { visibilityState: "visible", addEventListener() {}, removeEventListener() {} };
+  const puts = [];
+  let mark = { icon: "c1", wear: null, pet: "kuro" };
+  const link = { self: async () => "me", put: async (m) => (puts.push(m), true), gone() {}, read: async () => [] };
+  const stopWalk = W.startWalk({
+    link,
+    pose: () => ({ x: 10, y: 10, dir: "front", left: false, walking: false, mode: "near" }),
+    mark: () => mark,
+    show: () => {},
+    now: () => Date.now(),
+    host: {},
+  });
+  const waitFor = async (cond, ms) => {
+    const t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      if (cond()) return true;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    return cond();
+  };
+  try {
+    if (!(await waitFor(() => puts.length >= 1, 3000))) return "歩く姿の書き手が、印を書かない（身代わりが壊れている）";
+    if (puts[0].pet !== "kuro") return `歩く姿の書き手が、連れているペットを印に載せない（${JSON.stringify(puts[0])}）`;
+    await new Promise((r) => setTimeout(r, W.WALK.writeMs + 100));
+    mark = { ...mark, pet: null };
+    if (!(await waitFor(() => puts.length >= 2, 2500))) return "連れる子を外しても、止まっているあいだ印を書き直さない（ほかの人の画面に前の子が残る）";
+    if (puts[1].pet !== null) return `外したペットを印に載せ続ける（${JSON.stringify(puts[1])}）`;
+  } finally {
+    stopWalk();
+  }
   const scene = src["scene.ts"];
   const isle = src["Isle4.tsx"];
   return first(
@@ -321,7 +376,7 @@ async function petLeg(src, { walkers }) {
     has(scene, "    v.pet?.box.destroy({ children: true });", "ほかの人を片づけても、ペットが残る"),
     has(isle, "pets: MOCK_PETS4 });", "Ver.4 の島の撮影の台で、見本の歩く人がペットを連れない"),
     /pets:/.test(src["PlayLayer.tsx"]) ? "いまの版の層が、見本の歩く人にペットを連れさせる" : null,
-    /\bpet\b/.test(src["walk4.ts"].slice(src["walk4.ts"].indexOf("export function walkMark4"), src["walk4.ts"].indexOf("/** 着せ替えの欄"))) ? "ルールが受ける前に、書く印にペットを載せる" : null,
+    has(src["PlayLayer.tsx"], "{ icon: look.id, wear: view.wear }", "いまの版の層の書く印が、前と違う（ペットを載せていないかを見られない）"),
   );
 }
 
@@ -340,11 +395,12 @@ async function runLegs(ctl) {
     "sell4.ts": src["sell4.ts"],
     "host4.ts": src["host4.ts"],
     "walkers.ts": walkersSrc(src["walkers.ts"]),
+    "walk4.ts": walk4Src(src["walk4.ts"]),
     "firebase.ts": 'export const FIREBASE = { projectId: "p", apiKey: "k" };\n',
     "hereKey.ts": "export async function hereKey(uid: string): Promise<string | null> { return `k-${uid}`; }\n",
   });
   try {
-    const mods = { sell: c.mods["sell4.ts"], host: c.mods["host4.ts"], walkers: c.mods["walkers.ts"] };
+    const mods = { sell: c.mods["sell4.ts"], host: c.mods["host4.ts"], walkers: c.mods["walkers.ts"], walk4: c.mods["walk4.ts"] };
     const guard = async (f) => {
       try {
         return await f();

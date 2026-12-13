@@ -75,8 +75,8 @@ export type WalkMark = {
   walking: boolean;
   wear: Wear | null;
   /**
-   * 連れているペットの種類（V-A03-1。Ver.4 の島だけが読む・描く）。いまの版の島の印には無い。
-   * 書くのは、`firestore.rules` の `gameWalk` が `pet` の欄を受けるようになってから（それまでの印は書類ごと断られる）
+   * 連れているペットの種類（V-A03-1。Ver.4 の島だけが書く・読む・描く）。いまの版の島の印には無い。
+   * ルール（`firestore.rules` の `gameWalk`）は英小文字・数字・ハイフンの30字までの字だけを受けるので、形の違う字は書かない
    */
   pet?: string | null;
 };
@@ -130,6 +130,8 @@ function fieldsOf(m: WalkMark, gone: boolean): Record<string, Val> {
     walking: { booleanValue: m.walking },
     gone: { booleanValue: gone },
   };
+  /* 連れているペット（Ver.4 の島だけ。形の違う字を書くと、ルールが書類ごと断って歩く姿が止まる） */
+  if (m.pet && WALK_PET.test(m.pet)) f.pet = { stringValue: m.pet };
   if (m.wear?.dish) {
     f.dish = { stringValue: m.wear.dish };
     f.wx = { doubleValue: r3(m.wear.x) };
@@ -294,8 +296,8 @@ export type WalkOpts = {
   link: WalkLink;
   /** 自分の姿の今（描き手の `pose`）。描き手がまだ無ければ null */
   pose: () => Pose | null;
-  /** 書いてよい人なら、その絵と手に持つもの。書かない人（キャラクターの無い人）は null */
-  mark: () => { icon: string; wear: Wear | null } | null;
+  /** 書いてよい人なら、その絵と手に持つもの・連れているペット（Ver.4 の島だけ）。書かない人（キャラクターの無い人）は null */
+  mark: () => { icon: string; wear: Wear | null; pet?: string | null } | null;
   /** 描き手へ渡す（近い順・上限まで） */
   show: (list: WalkerIn[]) => void;
   /** サーバーの時計（ミリ秒） */
@@ -340,7 +342,7 @@ export function startWalk(o: WalkOpts): () => void {
   void o.link.self().then((k) => (self = k));
 
   /* 書き手 */
-  let last: { x: number; y: number; walking: boolean; dish: string | null; at: number } | null = null;
+  let last: { x: number; y: number; walking: boolean; dish: string | null; pet: string | null; at: number } | null = null;
   let writing = false;
   let wrote = false;
 
@@ -367,14 +369,19 @@ export function startWalk(o: WalkOpts): () => void {
     const m = on && p ? o.mark() : null;
     if (m && p) {
       const dish = m.wear?.dish ?? null;
+      const pet = m.pet ?? null;
       const moved =
-        !last || Math.hypot(p.x - last.x, p.y - last.y) >= WALK.minMove || p.walking !== last.walking || dish !== last.dish;
+        !last ||
+        Math.hypot(p.x - last.x, p.y - last.y) >= WALK.minMove ||
+        p.walking !== last.walking ||
+        dish !== last.dish ||
+        pet !== last.pet;
       const since = last ? t - last.at : Infinity;
       const beat = p.walking ? WALK.walkBeatMs : WALK.beatMs;
       if (!writing && ((moved && since >= WALK.writeMs) || since >= beat)) {
         writing = true;
-        const mark: WalkMark = { icon: m.icon, x: p.x, y: p.y, dir: p.dir, left: p.left, walking: p.walking, wear: m.wear };
-        last = { x: p.x, y: p.y, walking: p.walking, dish, at: t };
+        const mark: WalkMark = { icon: m.icon, x: p.x, y: p.y, dir: p.dir, left: p.left, walking: p.walking, wear: m.wear, pet };
+        last = { x: p.x, y: p.y, walking: p.walking, dish, pet, at: t };
         void o.link
           .put(mark)
           .then((ok) => {
