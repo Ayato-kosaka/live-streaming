@@ -72,13 +72,22 @@ def poke(method: str, path: str, token: str | None, body: dict | None) -> str:
     return f"{res.status_code} {shown}" + (f"（cache-control: {cache}）" if cache else "")
 
 
+def ms(t) -> float | None:
+    """書類の書き換わった時刻（ミリ秒）。置き場の引きかたで型が違う（日時か、protobuf の Timestamp）"""
+    if t is None:
+        return None
+    if isinstance(getattr(t, "seconds", None), int):
+        return t.seconds * 1000 + t.nanos / 1e6
+    return t.timestamp() * 1000
+
+
 def count(client, kind: str, name: str, since_ms: int) -> tuple[int, int]:
     q = client.collection(name) if kind == "col" else client.collection_group(name)
     n = after = 0
     for d in q.select([]).stream():
         n += 1
-        t = d.update_time
-        if t is not None and t.timestamp() * 1000 > since_ms:
+        t = ms(d.update_time)
+        if t is not None and t > since_ms:
             after += 1
     return n, after
 
