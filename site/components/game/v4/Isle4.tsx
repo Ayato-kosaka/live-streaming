@@ -27,9 +27,14 @@
  *
  * `StoryLayer4` が在れば、島の上に1つだけ描き、`StoryHost4` を渡す。物語の層が無いあいだも島は動く。
  *
- * ## まだ持たないもの（切り替えまでに足す。申し送りは #1810・#1776）
+ * ## いまの版の島から持ってきたもの（読み方は移行の文書 表8-13）
  *
- * ほかの人の歩く姿（`walkers.ts`）・ペットの散歩の距離・コインの増減の +N・メニューの赤い点。
+ * - **ほかの人の歩く姿**（いまの G-102〜G-104。`walk4.ts`）。いまの版の道具（`../walkers.ts`）で、印の置き場だけ
+ *   Ver.4 の島の名前に分ける。本人と結び付いた住人は出さない（`setSelf`）・住人の持たせた料理（`setHeld`）も同じ
+ * - **連れたペット**（着せ替えの `book.wear.pet`。V-A02-1）。足元について歩く。歩いた距離は送らない（満腹度は時間でだけ
+ *   減る。V-C08-6。いまの G-125 の距離の送りは置き換えた）
+ * - **コインとジュエルの +N**（`purse4.tsx`）・**メニューの赤い点**（`fresh4.ts`・`useFresh4.ts`）
+ * - **自動で歩く**（いまの G-128）・くらしが読めなかったときの読み直し・低い広い枠のメニューの一言
  */
 
 import "../game.css";
@@ -40,9 +45,10 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { useResidentShow } from "@/lib/liveStats";
+import { useHeld, useResidentShow } from "@/lib/liveStats";
 import Icon from "@/components/ui/IconCore";
-import { UI } from "@/content/voice";
+import Say from "@/components/ui/Say";
+import { HERO, UI } from "@/content/voice";
 import { PLACES } from "@/components/island/layout";
 import { rosterOf } from "@/components/island/roster";
 import { PETS, PLOTS, STOVES, isPlaced, type IslandState, type MaterialId } from "@/content/game";
@@ -54,7 +60,8 @@ import { holdBack, markDoor } from "../backStack";
 import { materialArt } from "../art";
 import { figureOf, type Look } from "../look";
 import { makeGeo } from "../layout";
-import { FOLK_MAX, createScene, type ExtraSpot, type Scene, type SceneView } from "../scene";
+import { FOLK_MAX, createScene, type ExtraSpot, type Scene, type SceneView, type WalkerIn } from "../scene";
+import { mockWalk, restWalk, startWalk, type WalkLink } from "../walkers";
 import { keeperOf } from "../keepers";
 import { NAMES } from "../words";
 import { Sheet } from "../ui";
@@ -86,6 +93,9 @@ import Guard from "./Guard";
 import Menu4, { HOBBY4_NAME, type Tile4 } from "./Menu4";
 import { StoryLayer4, type Board4, type StoryHost4 } from "./slot4";
 import Quiet from "./Quiet";
+import { PurseBand4, usePurse4 } from "./purse4";
+import { useFresh4 } from "./useFresh4";
+import { WALK_ISLAND4, walkMark4, wearOf4, type WearIn4 } from "./walk4";
 
 /** 帯に1行を出しておく長さ */
 const SAY_MS = 3600;
@@ -93,9 +103,16 @@ const SAY_MS = 3600;
 const ISLAND_MS = 60_000;
 /** 遊び場の届く近さ（描き手の `REACH` と同じ物差し。縦は 1.4 倍に縮めて測る） */
 const REACH = 64;
+/** くらしが読めなかったときに読み直すまでの間（ミリ秒。最後の間をくり返す。いまの版の層と同じ） */
+const ME_RETRY_MS = [2000, 5000, 15000, 30000, 60000];
+/** 読み直さない断り（ログインしていない・切り替えの前でテスターではない） */
+const NO_RETRY = new Set(["signin", "closed"]);
 
 /** 日本時間で数えた通算日数（住人の顔ぶれの日替わりの種。いまの版の層と同じ数え方） */
 const jstDay = (d: Date) => Math.floor((d.getTime() + 9 * 3600000) / 86400000);
+
+/** 描き手が島に描ける着せ替え（迎えた子の絵・料理の絵が島に在るか） */
+const WEAR_OK = { pet: (id: string) => PETS.some((p) => p.id === id), dish: (slug: string) => !!recipeBySlug(slug) };
 
 /** Ver.4 に無い遊びの建物（決めるボタンの的にしない。撤去は #1776） */
 const DROP = ["farm", "errand", "vet", "coop"] as const;
@@ -160,6 +177,14 @@ export type Game4Hook = {
   menu: (o: boolean) => void;
   focus: () => string | null;
   spots: () => { id: string; x: number; y: number }[];
+  /** 描き手へ渡した、ほかの人（近い順。`walkers.ts`） */
+  walkers: () => { icon: string; x: number; y: number; walking: boolean }[];
+  /** 描き手へ渡した、連れているペット（連れていなければ null） */
+  pet: () => string | null;
+  /** メニューのタイルごとの赤い点 */
+  fresh: () => Record<string, boolean>;
+  /** 行き方の道を引く（`StoryHost4.route` と同じ口） */
+  route: (to: string | null) => void;
 };
 
 export default function Isle4(props: PlayProps & { first: unknown; mock: boolean }) {
@@ -183,6 +208,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const [claimed, setClaimed] = useState<{ label: string; run: () => void } | null>(null);
   const [held, setHeld] = useState(false);
   const show = useResidentShow();
+  /** 住人（キャラクター）の持たせている料理（いまの版の層と同じ。決定の記録 0057） */
+  const heldDishes = useHeld();
+  /** 行き方の行き先と、「自動で歩く」でその道を歩いている途中か（G-128。描き手が知らせる） */
+  const [route, setRouteNow] = useState<{ id: string; auto: boolean } | null>(null);
 
   /* ------------------------------------------------------------ 口 */
 
@@ -213,6 +242,40 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     if (!signedIn || viewRef.current) return;
     void reload();
   }, [signedIn, reload]);
+
+  /*
+   * **くらしが読めなかったら、押されるまで待たない**（いまの版の層と同じ）。口の目覚めの遅さ・電波の谷・保守の窓は、
+   * 待てば抜ける。2秒・5秒・15秒・30秒、そのあとは1分おきに読み直し、電波が戻った・画面に戻ってきたときはすぐ読む。
+   * ログインしていない・切り替えの前でテスターではない（`closed`）は、待っても替わらないので読み直さない
+   */
+  const retry = !!why && !NO_RETRY.has(why);
+  useEffect(() => {
+    if (!retry) return;
+    let gone = false;
+    let miss = 0;
+    let timer = 0;
+    const later = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void read(), ME_RETRY_MS[Math.min(miss++, ME_RETRY_MS.length - 1)]);
+    };
+    const read = async () => {
+      if (gone) return;
+      window.clearTimeout(timer);
+      await reload();
+      if (!gone) later();
+    };
+    later();
+    const wake = () => {
+      miss = 0;
+      void read();
+    };
+    window.addEventListener("online", wake);
+    return () => {
+      gone = true;
+      window.clearTimeout(timer);
+      window.removeEventListener("online", wake);
+    };
+  }, [retry, reload]);
 
   /* ポイントやスタミナが戻る時刻に読み直す（確かめ台と同じ。欄が無くても投げない） */
   const due = view ? nextChange(view) : null;
@@ -343,6 +406,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
           up.current.onMove(x, y);
         },
         onFarTap: (id) => farTap.current(id),
+        onRoute: (r) => setRouteNow(r),
       },
     })
       .then((s) => {
@@ -384,10 +448,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   useEffect(() => {
     if (far) scene.current?.setFar(far);
   }, [far, tick]);
-  /* Ver.4 の島には、いまの版の案内（時計の輪・引きの札の輪）を出さない */
+  /* Ver.4 の島には、いまの版の案内（時計の輪・引きの札の輪）を出さない（時計の赤い点は下の `useFresh4` が持つ） */
   useEffect(() => {
     up.current.onGuide(null);
-    up.current.onFresh(false);
   }, []);
 
   /* 姿: 描いたキャラクターを持つ人は、その姿で歩く（いまの版の層と同じ引き方。口で引けなければ住人の名簿をチャンネルで）。
@@ -412,25 +475,24 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   useEffect(() => {
     scene.current?.setLook(figureOf(look));
   }, [look, tick]);
+  /* 本人と結び付いた住人は、本人が島にいるあいだ出さない（いまの G-102・決定の記録 0073）。住人の持たせた料理も描く */
+  useEffect(() => {
+    scene.current?.setSelf(charId);
+  }, [charId, tick]);
+  useEffect(() => {
+    scene.current?.setHeld(heldDishes);
+  }, [heldDishes, tick]);
 
   /* 描き手の見た目（コンロの開いた数・名所の建ち具合・持った料理） */
   const nStoves = (view as (View4 & { cook?: { stoves?: number } }) | null)?.cook?.stoves ?? 0;
-  const hold = (view as (View4 & { book?: { wear?: { item?: string | null; pet?: string | null; x: number; y: number; s: number; hold?: { kind: string; recipe?: string } | null } } }) | null)?.book?.wear;
+  const hold = (view as (View4 & { book?: { wear?: WearIn4 } }) | null)?.book?.wear;
   const sceneView = useMemo<SceneView>(
     () => ({
       stoves: Object.fromEntries(STOVES.map((s, i) => [s.id, { open: i < nStoves, slug: null, endsAt: null }])),
       errand: null,
       built: Object.fromEntries(PLOTS.map((p) => [p.id, !!island?.open[p.id]])),
       placed: Object.fromEntries(PLOTS.map((p) => [p.id, isPlaced(island ?? { open: {} }, p.id)])),
-      wear: hold
-        ? {
-            dish: hold.hold?.kind === "dish" && hold.hold.recipe && recipeBySlug(hold.hold.recipe) ? hold.hold.recipe : null,
-            x: hold.x,
-            y: hold.y,
-            s: hold.s,
-            pet: hold.pet && PETS.some((p) => p.id === hold.pet) ? hold.pet : null,
-          }
-        : null,
+      wear: wearOf4(hold, WEAR_OK),
       skew: 0,
       guide: null,
     }),
@@ -439,6 +501,38 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   useEffect(() => {
     scene.current?.setView(sceneView);
   }, [sceneView, tick]);
+
+  /*
+   * いまログインしているほかの人（近景だけ。いまの G-102〜G-104。`walk4.ts`）。読むのはくらしが読めた人、書くのは
+   * 描いたキャラクターの姿で歩く人だけ。印の置き場は Ver.4 の島の名前（いまの版の島の人には見えない）。
+   * 撮影の台（`?v4mock=1`）では、同じ箱の別のタブと、島の住人の絵の見本の3人が歩く（いまの版の見本と同じ）
+   */
+  const authUid = auth.user?.uid ?? null;
+  const hasView = !!view;
+  const walkLink = useMemo<WalkLink | null>(() => {
+    if (!hasView) return null;
+    if (mock) return mockWalk(`mock:${charId ?? "ayato"}`, { bots: 3, at: () => scene.current?.pose() ?? null });
+    return authUid ? restWalk(WALK_ISLAND4, authUid, auth.token) : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 鍵は人が替わったときだけ作り直す
+  }, [hasView, mock, authUid, charId]);
+  const markRef = useRef<ReturnType<typeof walkMark4>>(null);
+  markRef.current = walkMark4(look, sceneView.wear);
+  const walkShown = useRef<WalkerIn[]>([]);
+  useEffect(() => {
+    if (!walkLink || !ready) return;
+    return startWalk({
+      link: walkLink,
+      pose: () => scene.current?.pose() ?? null,
+      mark: () => markRef.current,
+      show: (list) => {
+        walkShown.current = list;
+        scene.current?.setWalkers(list);
+      },
+      /* Ver.4 の板と同じく手元の時計（Ver.4 の口はサーバーの時計を返さない） */
+      now: () => Date.now(),
+      host: els.host,
+    });
+  }, [walkLink, ready, els.host]);
 
   /* 足した点（乗り場・展望台・飲食店街・採集の場所に出ている食材・行き方の行き先） */
   const [goal, setGoal] = useState<{ x: number; y: number } | null>(null);
@@ -733,17 +827,46 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     [pos],
   );
 
+  /* ------------------------------------------------------------ +N と赤い点 */
+
+  /** コインとジュエルの増減。板が開いている・話しているあいだは貯めて、閉じたあとに出す（`purse4.tsx`） */
+  const purse = usePurse4(view, !!sheet || !!talk);
+  /** メニューのタイルの赤い点と、時計の赤い点（`fresh4.ts`） */
+  const dots = useFresh4(view, mock);
+  const markTile = dots.mark;
+  useEffect(() => {
+    up.current.onFresh(dots.any);
+  }, [dots.any]);
+
+  /* 枠の大きさ（低い広い枠だけ、メニューの下に一言を出す。いまの版の層と同じ） */
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    const el = els.host;
+    const read = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [els.host]);
+  const tagline =
+    props.cover && box && box.w >= 640 && box.h < 640 ? (
+      <p className="gm-tagline">
+        <Say t={HERO.tagline} />
+      </p>
+    ) : null;
+
   /* ------------------------------------------------------------ メニュー */
 
   const onTile = useCallback(
     (id: Tile4) => {
+      markTile(id);
       if (id === "howto") return leave("/play");
       up.current.setMenuOpen(false);
       if (id === "route") return setSheet({ kind: "route" });
       if (id in HOBBY4_NAME) return setSheet({ kind: "hobby", id: id as Hobby4 });
       needIn(id as Board4);
     },
-    [leave, needIn],
+    [leave, needIn, markTile],
   );
   /* シートを開いたら、パネルを閉じる（重ねない） */
   useEffect(() => {
@@ -767,15 +890,23 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       menu: (o) => up.current.setMenuOpen(o),
       focus: () => focusRef.current,
       spots: () => [...geo.spots.map((s) => ({ id: s.id, x: s.x, y: s.y })), ...spotsRef.current.map((s) => ({ id: s.id, x: s.x, y: s.y }))],
+      walkers: () => walkShown.current.map((x) => ({ icon: x.icon, x: x.x, y: x.y, walking: x.walking })),
+      pet: () => petRef.current,
+      fresh: () => ({ ...freshRef.current }),
+      route: (to) => routeTo(to),
     };
     return () => {
       delete w.__game4;
     };
-  }, [mock, openBoard, geo]);
+  }, [mock, openBoard, geo, routeTo]);
   const focusRef = useRef(focus);
   focusRef.current = focus;
   const spotsRef = useRef(spots);
   spotsRef.current = spots;
+  const petRef = useRef<string | null>(null);
+  petRef.current = sceneView.wear?.pet ?? null;
+  const freshRef = useRef(dots.fresh);
+  freshRef.current = dots.fresh;
 
   /* ------------------------------------------------------------ 物語の層に渡すもの（`slot4.ts`） */
 
@@ -953,10 +1084,24 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         </div>
       )}
 
+      <PurseBand4 purse={purse} />
+
       {action && !sheet && !talk && zoomBtn.zoom === "big" && (
         <button className={`play-act is-${action.tone}`} onClick={action.run} disabled={busy}>
           <span>{action.label}</span>
           {action.tone === "go" && <Icon name="right" size={18} />}
+        </button>
+      )}
+
+      {/* 自動で歩く（いまの G-128）。行き方の足あとが出ているあいだ、決めるボタンの上に出る。歩いている途中・見わたしの
+          あいだ・板・会話・メニュー・物語が歩くのを止めているあいだは出さない */}
+      {route && !route.auto && mode === "near" && !sheet && !talk && !held && !props.menuOpen && zoomBtn.zoom === "big" && (
+        <button type="button" className={action ? "play-auto is-up" : "play-auto"} onClick={() => scene.current?.walkRoute()}>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <ellipse cx="8" cy="15" rx="3.2" ry="4.6" fill="currentColor" transform="rotate(-12 8 15)" />
+            <ellipse cx="16" cy="8" rx="3.2" ry="4.6" fill="currentColor" transform="rotate(12 16 8)" />
+          </svg>
+          <span>自動で歩く</span>
         </button>
       )}
 
@@ -973,7 +1118,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         jewels={boost?.jewels?.n ?? null}
         name={signedIn ? (auth.user?.name ?? null) : null}
         look={look}
+        fresh={dots.fresh}
         onTile={onTile}
+        extra={tagline}
       />
 
       {StoryLayer4 ? (
