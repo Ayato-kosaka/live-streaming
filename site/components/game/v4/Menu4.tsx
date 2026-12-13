@@ -13,9 +13,11 @@
  * - 着せ替えはメニューから開く（V-X02-1。島の上のきせかえ小屋からも開く）
  * - 並びと絵は8段目（見せ方）で決める。いまは島に在る絵を借りる
  * - 「？」を置かない（いまの G-139）。何ができるかの「？」は、タイルから開く板が持つ（V-X03-2）
+ * - 新しいもの・受け取れるものがあるタイルに赤い点（いまの G-139。色だけに頼らず、読み上げにも「新しいものがあります」）。
+ *   点を出す条件は `fresh4.ts`（移行の文書 表8-13）
  */
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AYATO_SRC } from "@/lib/ayatoArt";
 import { PETS } from "@/content/game";
@@ -68,7 +70,9 @@ export default function Menu4({
   jewels,
   name,
   look,
+  fresh,
   onTile,
+  extra,
 }: {
   /** パネルを出す所（`.gm-slot`） */
   slot: HTMLElement;
@@ -83,7 +87,11 @@ export default function Menu4({
   /** 自分の名前（ログインしている人だけ） */
   name: string | null;
   look: Look | null;
+  /** タイルごとの赤い点（`useFresh4.ts`） */
+  fresh?: Partial<Record<Tile4, boolean>>;
   onTile: (id: Tile4) => void;
+  /** パネルの下に足すもの（低い広い枠の一言。いまの版のメニューと同じ） */
+  extra?: ReactNode;
 }) {
   const first = useRef<HTMLButtonElement>(null);
   const live = useRef({ open, setOpen, watch, slot });
@@ -169,14 +177,28 @@ export default function Menu4({
         <ul className="gm-tiles">
           {TILES4.map((t, i) => {
             const h = t.id in HOBBY4_NAME ? lv(t.id as Hobby4) : undefined;
+            const dot = !!fresh?.[t.id];
             return (
               <li key={t.id}>
-                <button type="button" ref={i === 0 ? first : undefined} className="gm-tile" data-tile={t.id} onClick={() => onTile(t.id)}>
+                <button
+                  type="button"
+                  ref={i === 0 ? first : undefined}
+                  className="gm-tile"
+                  data-tile={t.id}
+                  aria-describedby={dot ? `gm-new-${t.id}` : undefined}
+                  onClick={() => onTile(t.id)}
+                >
                   <img src={t.img} alt="" width={56} height={56} draggable={false} />
                   <span>{t.label}</span>
                   {t.id === "level" && view?.resident ? <em className="gm-tile-lv">Lv.{view.resident.level}</em> : null}
                   {h?.open ? <em className="gm-tile-lv">Lv.{h.level}</em> : null}
+                  {dot && <i className="gm-tile-dot" aria-hidden="true" />}
                 </button>
+                {dot && (
+                  <span className="g-sr" id={`gm-new-${t.id}`}>
+                    新しいものがあります
+                  </span>
+                )}
               </li>
             );
           })}
@@ -189,6 +211,7 @@ export default function Menu4({
             </button>
           </li>
         </ul>
+        {extra && <div className="gm-today">{extra}</div>}
       </div>
     </>,
     slot,
