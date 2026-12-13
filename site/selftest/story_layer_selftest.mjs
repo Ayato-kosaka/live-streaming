@@ -5,7 +5,7 @@
  *     node site/selftest/story_layer_selftest.mjs
  *     BREAK=band-recipe node site/selftest/story_layer_selftest.mjs   # 守りを1つ外した写しで回す → 1
  *
- * ## 何を見ているか（足は10本）
+ * ## 何を見ているか（足は11本）
  *
  *  1. band      上の帯の1行（VS-3）: メインの章の手順を先に出し、メインが段の趣味を待っているか終わっているときだけ
  *               レシピの物語の手順を出す。字は台本の字だけ（`act`・`guideAct`・「〇〇と話す」・「思い出を見る」）で、
@@ -23,10 +23,14 @@
  *  8. claim     借りる決めるボタンの順: 近づいた NPC と話す・着いた所で押すは遊び場の前でも借りる。どこでもできる操作のうち
  *               品をそろえる・待つ・画面を開く・身に付けるは遊び場の前では借りない。物語の先生は終えた会話の最後の1行で、
  *               会っていなければ借りない。フレッドとネクストレベルニキは借りない
- *  9. effects   決めるボタン（`claim`）・印（`route`）・歩かせない（`hold`）を、effect の中だけで呼ぶ（描くたびに呼ばない）
+ *  9. effects   決めるボタン（`claim`）・印（`route`）・歩かせない（`hold`）・決めるボタンを隠す（`hideAction`）を、effect の
+ *               中だけで呼ぶ（描くたびに呼ばない）
  * 10. lead      歩く手順の一言は、着いたときに出さない。送ったあとに板へ出すのは次の手順の一言だけ（着いて送った手順そのものの
  *               一言は出さない）。層の板から進めた続きでなく今の手順になった歩く手順は、まだ着いていなければ帯の知らせで
  *               「（NPC の名前）「（一言）」」と出す。一言の無い手順・歩く手順でないもの・描き手が動き出す前は出さない
+ * 11. hide      物語の板を開いているあいだ、決めるボタンを隠す（表8-15）: 開く effect で `hideAction(true)`、その片付けで
+ *               `hideAction(false)`。板を開いているあいだは決めるボタンを借りない（板の「つぎへ」「とじる」を決めるボタンに
+ *               貸さない）。板を開いたら板の金のボタンにフォーカスを移し、板のキーは Esc と Enter・Space を受ける
  *
  * 判断の TS（`aim.ts` と、それが読む台本・地区の配置・島の主の表）を**その場で tsc に通して**動かす（`story_npc_selftest.mjs`
  * と同じ手）。サーバーの章の骨組みも同じく通して読む（`story_script_selftest.mjs` と同じ手）。画面の部品と差し込み口は、
@@ -115,9 +119,15 @@ const CONTROLS = [
   ["lead-arrived", "lead", "v4/story/aim.ts", "return a && stepKey(a) === stepKey(st) ? null : st;", "return st;"],
   /* 送ったあとに、着いて送った歩く手順そのものの一言も板に出す */
   ["lead-after", "lead", "Layer4.tsx", "const lead = unseenLead(next);", "const lead = unseenLead(st) ?? unseenLead(next);"],
+  /* 板を閉じても、決めるボタンを隠したままにする */
+  ["hide-cleanup", "hide", "Layer4.tsx", "      hostRef.current.hideAction(false);\n", ""],
+  /* 板を開いているあいだも、決めるボタンを借りる（板の「つぎへ」と決めるボタンが重なる） */
+  ["hide-claim", "hide", "Layer4.tsx", "const want = !shown && story && near", "const want = story && near"],
+  /* 板を開いても、板のボタンにフォーカスを移さない（キーボードで送れない） */
+  ["hide-focus", "hide", "Layer4.tsx", "(primaryOf(box) ?? box).focus({ preventScroll: true });", ""],
 ];
 
-const LEGS = ["band", "aim", "talk", "go", "no-open", "slot", "chapters", "claim", "effects", "lead"];
+const LEGS = ["band", "aim", "talk", "go", "no-open", "slot", "chapters", "claim", "effects", "lead", "hide"];
 
 /* ======================================================= 組み立て */
 
@@ -247,7 +257,7 @@ const EXPECT_GUIDE = {
   "k77:cook": "kitchen",
   "k77:eat": "kitchen",
   "k77:receiveTrip": "busstop",
-  "k77:sellShop": null,
+  "k77:sellShop": "store",
   "k77:buyRecipe": "recipe",
   "k77:n:cook:40": "kitchen",
   "k77:media1": "media:chosen",
@@ -510,11 +520,11 @@ function check(m, text) {
   {
     const src = stripComments(text["Layer4.tsx"]);
     const ranges = effectRanges(src);
-    const calls = [...src.matchAll(/\.(claim|route|hold)\(/g)];
+    const calls = [...src.matchAll(/\.(claim|route|hold|hideAction)\(/g)];
     const outside = calls.filter((c) => !ranges.some(([a, b]) => c.index > a && c.index < b));
     ok("effects", outside.length === 0, `effect の外で呼んでいる: ${outside.map((c) => c[1]).join("・")}`);
     for (const name of ["claim", "route", "hold"]) ok("effects", calls.some((c) => c[1] === name), `${name} を呼んでいない`);
-    ok("effects", !/\{[^}]*\b(claim|route|hold)\b[^}]*\}\s*=\s*host\b/.test(src), "host から claim・route・hold を取り出している（呼ぶ所が見えない）");
+    ok("effects", !/\{[^}]*\b(claim|route|hold|hideAction)\b[^}]*\}\s*=\s*host\b/.test(src), "host から claim・route・hold・hideAction を取り出している（呼ぶ所が見えない）");
   }
 
   /* 10. lead */
@@ -537,6 +547,25 @@ function check(m, text) {
     const body = src.slice(src.indexOf("const after = "), src.indexOf("const hereNow = "));
     ok("lead", body.length > 0 && body.includes("unseenLead(next)") && !body.includes("unseenLead(st)"), "送ったあとに、着いて送った手順そのものの一言を出す");
     ok("lead", src.includes("leadToSay(story, here)") && /say\(leadSay\(/.test(src), "読み直したときの歩く手順の一言を、帯の知らせに出していない");
+  }
+
+  /* 11. hide */
+  {
+    const src = stripComments(text["Layer4.tsx"]);
+    const bodies = effectRanges(src).map(([a, b]) => src.slice(a, b));
+    const hide = bodies.filter((b) => b.includes(".hideAction(true)"));
+    ok("hide", hide.length === 1, `決めるボタンを隠す effect が ${hide.length} 個（1個のはず）`);
+    ok("hide", hide.every((b) => /\.hideAction\(true\)[\s\S]*return \(\) => \{?[\s\S]*\.hideAction\(false\)/.test(b)),
+      "決めるボタンを隠す effect の片付けで、隠したのを戻していない（閉じても決めるボタンが出ない）");
+    ok("hide", hide.every((b) => /\}, \[holding\]\)$/.test(b + ")")), "決めるボタンを隠す effect が、板を開いているかの鍵だけで回っていない");
+    const at = src.indexOf("const want = ");
+    const claim = at < 0 ? "" : src.slice(at, src.indexOf("useEffect(", at));
+    ok("hide", /^const want = !shown && /.test(claim), "板を開いているあいだも、決めるボタンを借りる");
+    ok("hide", claim.length > 0 && !/ISLE_WORDS\.(next|close)|talkNext|shown\./.test(claim), "板の「つぎへ」「とじる」を決めるボタンに貸している");
+    ok("hide", bodies.some((b) => /primaryOf\(box\)[^;]*\.focus\(/.test(b)), "板を開いても、板のボタンにフォーカスを移さない");
+    const keys = bodies.find((b) => b.includes('addEventListener("keydown"')) ?? "";
+    ok("hide", keys.includes('"Escape"') && keys.includes('"Enter"') && keys.includes("primaryOf(boxRef.current)"), "板のキー（Esc・Enter・Space）を受けていない");
+    ok("hide", /ref=\{boxRef\}[^>]*role="dialog"[^>]*tabIndex=\{-1\}/.test(src), "板にフォーカスを移せない（ref・tabIndex が無い）");
   }
 
   return bad;
@@ -588,4 +617,4 @@ if (fails) {
   console.log("落ちた");
   process.exit(1);
 }
-console.log(`足 ${LEGS.length} 本・対照 ${CONTROLS.length} 本。島の上の物語の層は、帯・印・借りるボタンを仕様どおりに決め、画面を開く手順を層から送らない`);
+console.log(`足 ${LEGS.length} 本・対照 ${CONTROLS.length} 本。島の上の物語の層は、帯・印・借りるボタンを仕様どおりに決め、画面を開く手順を層から送らず、板を開いているあいだは決めるボタンを隠す`);

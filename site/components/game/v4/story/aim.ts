@@ -223,8 +223,8 @@ export function standOf(who: Who): XY | null {
  * 分かれ）、`media:remaining` は選ばなかった趣味の場所。**確かでないものは null**（間違った印より、印なし）。
  *
  * - 食べる（`eat`）は料理の板（宿の台所）にある。美食家の店で食べるのは `media1` / `media2`
- * - 売店で売る（`sellShop`）は null: 島の売店の板が売れるのは素材だけで、第4話で持っている料理と食材は料理の板で売る
- *   （V-B07-1 と板が食い違う。印を出すと売れない店へ歩かせる）
+ * - 売店で売る（`sellShop`）は売店: 島の売店の板の「売る」の欄が、食材・料理・メディア素材を買い取る（移行の文書 表8-15。
+ *   第4話で素材を持たない人も、食材か料理を1つ売れば進む）
  * - 趣味を選ぶ（`choose`）は島民レベルの板で選ぶ（場所ではない）
  */
 export const GUIDE_AT: Readonly<Record<string, string | null>> = {
@@ -234,7 +234,7 @@ export const GUIDE_AT: Readonly<Record<string, string | null>> = {
   cook: "kitchen",
   eat: "kitchen",
   receiveTrip: "busstop",
-  sellShop: null,
+  sellShop: "store",
   buyRecipe: "recipe",
   "n:cook:40": "kitchen",
   media1: "media:chosen",
