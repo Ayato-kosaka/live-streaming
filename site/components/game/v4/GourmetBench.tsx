@@ -23,6 +23,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Api4, Body4, Res4, View4 } from "./api4";
 import { clock } from "./GatherBench";
 import { Stars, V4Defs, V4Icon, useGameClock } from "./ui";
+import { Head4 } from "./Help4";
 import "./v4.css";
 import "./gourmet4.css";
 
@@ -198,7 +199,7 @@ export default function GourmetBench({ v, busy, setBusy, api, setView }: Props) 
   if (!g.open) {
     return (
       <section className="lv4-card gm4" aria-labelledby="gm4-h">
-        <h2 id="gm4-h" className="lv4-h">美食家</h2>
+        <Head4 id="gm4-h" help="gourmet">美食家</Head4>
         <p className="lv4-sub">美食家はまだ開いていません。</p>
       </section>
     );
@@ -212,7 +213,7 @@ export default function GourmetBench({ v, busy, setBusy, api, setView }: Props) 
   return (
     <section className="lv4-card gm4" aria-labelledby="gm4-h">
       <V4Defs />
-      <h2 id="gm4-h" className="lv4-h">美食家</h2>
+      <Head4 id="gm4-h" help="gourmet">美食家</Head4>
       {head}
       {msg ? <p className="lv4-note is-why" role="status">{msg}</p> : null}
 

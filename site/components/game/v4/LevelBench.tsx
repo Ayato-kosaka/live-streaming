@@ -35,6 +35,9 @@ import CoopBench from "./CoopBench";
 import StoryBench from "./StoryBench";
 import DistrictBench from "./DistrictBench";
 import Guard from "./Guard";
+import { Head4, Help4 } from "./Help4";
+import { useOpened } from "./useOpened";
+import type { SendStep4 } from "./open4";
 import "./level4.css";
 
 const HOBBY: Record<Hobby4, string> = {
@@ -168,7 +171,9 @@ function nextLine(v: View4): string {
 }
 
 /** 島民レベル・コイン・スタミナの頭の板（`Guard` の中で読む） */
-function HeadCard({ view, jewels }: { view: View4; jewels: number | null }) {
+function HeadCard({ view, jewels, opened }: { view: View4; jewels: number | null; opened: SendStep4 }) {
+  /* 島民レベルを開いたとき、物語のいまの手順が「島民レベルを開く」なら1回送る（`open4.ts`） */
+  useOpened("level", view.story, opened);
   const r = view.resident;
   const pct = r.need > 0 ? Math.min(100, Math.round((r.into / r.need) * 100)) : 100;
   return (
@@ -177,6 +182,7 @@ function HeadCard({ view, jewels }: { view: View4; jewels: number | null }) {
         <span className="lv4-lv-k">島民レベル</span>
         <span className="lv4-lv-v">{r.level}</span>
       </div>
+      <span className="lv4-head-q"><Help4 id="level" /></span>
       <div className="lv4-bar-wrap">
         <div className="lv4-bar" role="progressbar" aria-valuemin={0} aria-valuemax={r.need} aria-valuenow={r.into}>
           <span style={{ width: `${pct}%` }} />
@@ -202,12 +208,19 @@ function HeadCard({ view, jewels }: { view: View4; jewels: number | null }) {
 }
 
 /** 今日のデイリー・導入クエスト・趣味の板（`Guard` の中で読む） */
-function QuestCards({ view, busy, send }: { view: View4; busy: boolean; send: (body: Body4) => Promise<Res4> }) {
+function QuestCards({ view, busy, send, opened }: {
+  view: View4;
+  busy: boolean;
+  send: (body: Body4) => Promise<Res4>;
+  opened: SendStep4;
+}) {
+  /* 今日のデイリーを開いたとき、物語のいまの手順が「今日のデイリーを開く」なら1回送る（`open4.ts`） */
+  useOpened("daily", view.story, opened);
   const step = view.intro.step;
   return (
     <div className="lv4-cols">
       <section className="lv4-card" aria-labelledby="lv4-daily">
-        <h2 id="lv4-daily" className="lv4-h">今日のデイリー</h2>
+        <Head4 id="lv4-daily" help="daily">今日のデイリー</Head4>
         <p className="lv4-sub">
           1件ごとに コイン {view.daily.reward.coins}・島民経験値 {view.daily.reward.xp}
         </p>
@@ -335,7 +348,8 @@ export default function LevelBench() {
       const got = gatheredLine(r.got?.gathered as Gathered4 | undefined) ?? travelLine(r.got) ?? shopLine(r.got)
         ?? marketLine(r.got) ?? studioLine(r.got) ?? boostLine(r.got);
       const moved = progressLine(r.got?.progress);
-      setNote([got, moved].filter(Boolean).join("・") || "数えました（進みはありません）");
+      /* 物語の手順（売店のアプリの棚を開いたときの「開く」）は、進んだ手順が物語の欄に出るので、知らせの行を出さない */
+      setNote([got, moved].filter(Boolean).join("・") || (r.got?.story ? null : "数えました（進みはありません）"));
     } else {
       setWhy(r.why);
       if (r.me) setNote(WHY[r.why] ?? `断られました（${r.why}）`);
@@ -370,6 +384,13 @@ export default function LevelBench() {
     }, Math.min(30 * 60_000, Math.max(1000, due - Date.now() + 500)));
     return () => clearTimeout(timer);
   }, [api, due]);
+
+  /* 物語の「開く」手順を送る口（知らせの行と押せない間を出さない。進んだ手順は物語の欄に出る） */
+  const opened = useCallback<SendStep4>(async (body) => {
+    const r = await api.act(body);
+    if (r.me) setView(r.me);
+    return r;
+  }, [api]);
 
   const send = useCallback(async (body: Body4) => {
     setBusy(true);
@@ -414,7 +435,7 @@ export default function LevelBench() {
       ) : null}
 
       <Guard name="島民レベル" reset={view}>
-        <HeadCard view={view} jewels={boost?.jewels?.n ?? null} />
+        <HeadCard view={view} jewels={boost?.jewels?.n ?? null} opened={opened} />
       </Guard>
 
       {note ? <p className={`lv4-note${why ? " is-why" : ""}`} role="status">{note}</p> : null}
@@ -461,7 +482,7 @@ export default function LevelBench() {
       </Guard>
 
       <Guard name="デイリーと導入クエスト" reset={view}>
-        <QuestCards view={view} busy={busy} send={send} />
+        <QuestCards view={view} busy={busy} send={send} opened={opened} />
       </Guard>
 
       {trial && view.trial ? (

@@ -21,6 +21,7 @@ import { recipeBySlug } from "@/content/recipes";
 import type { Res4, View4 } from "./api4";
 import { foodName } from "./GatherBench";
 import { Stars } from "./ui";
+import { Head4 } from "./Help4";
 import "./market4.css";
 
 /** 売り台の品1つ */
@@ -131,7 +132,7 @@ export default function MarketBench({ v, busy, onSend }: Props) {
 
   return (
     <section className="lv4-card mk4" aria-labelledby="mk4-h">
-      <h2 id="mk4-h" className="lv4-h">市場</h2>
+      <Head4 id="mk4-h" help="market">市場</Head4>
       <p className="lv4-sub">
         売りに出している {m.slots.used} / {m.slots.cap}・受け取っていない出品 {m.unclaimed.n} / {m.unclaimed.cap}
       </p>

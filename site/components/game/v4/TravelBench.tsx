@@ -17,6 +17,7 @@ import { findRare } from "@/content/game";
 import { gameSize } from "../art";
 import type { Received4, Res4, Ride4, Travel4 } from "./api4";
 import Boost, { type Boost4 } from "./Boost";
+import { Head4 } from "./Help4";
 import { clock, foodName } from "./GatherBench";
 import "./travel4.css";
 
@@ -93,9 +94,9 @@ export default function TravelBench({ t, boost, busy, onSend }: Props) {
 
   return (
     <section className="lv4-card tr4" aria-labelledby="tr4-h">
-      <h2 id="tr4-h" className="lv4-h">
+      <Head4 id="tr4-h" help="travel">
         旅歩き <span className="tr4-lv">Lv{t.level}</span>
-      </h2>
+      </Head4>
 
       {got ? (
         <div className="tr4-got" role="status">

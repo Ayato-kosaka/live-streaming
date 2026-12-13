@@ -17,6 +17,7 @@ import type { Res4, View4 } from "./api4";
 import Boost, { boostOf } from "./Boost";
 import { clock } from "./GatherBench";
 import { Stars } from "./ui";
+import { Head4 } from "./Help4";
 import "./studio4.css";
 
 type Kind = "video" | "photo";
@@ -85,8 +86,8 @@ export default function StudioBench({ v, busy, onSend }: Props) {
   const boost = boostOf(v);
 
   return (
-    <section className="lv4-card st4" aria-labelledby="st4-h">
-      <h2 id="st4-h" className="lv4-h">ショート編集所</h2>
+    <section className="lv4-card st4" aria-labelledby="sd4-h">
+      <Head4 id="sd4-h" help="studio">ショート編集所</Head4>
       <p className="lv4-sub">
         同時に進む編集 {e.lanes} 本・1本 {span(e.min)}
         {short ? `（美食家 Lv${e.gourmetLv} で、${span(e.baseMin)}から短縮）` : ""}

@@ -1,0 +1,86 @@
+/*
+ * 島のくらし Ver.4 の板の「？」（`Help4.tsx`）。形は、いまの版の「？」（`app/css/gamepanel.css` の `.gp-q`・`.gp-tip`）と同じ。
+ * 見出しの行（`.hp4-head`）を吹き出しの基準にし、その下に出す。幅は板の中身の幅（`Help4.tsx` が測る）。
+ */
+
+.hp4-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.hp4-head > h2,
+.hp4-head > h3 { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+
+.hp4 { display: inline-flex; flex: none; margin: -12px 0; }
+
+/* 指の当たりは 44×48、見えている丸は 30px（丸だけが厚みを持つ） */
+.hp4-q {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.hp4-q > span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--frame-dark);
+  border-radius: 50%;
+  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-deep);
+  color: var(--frame-deep);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1;
+}
+.hp4-q:active > span,
+.hp4-q.is-on > span { transform: translateY(2px); box-shadow: 0 var(--pop-d0) 0 var(--frame-deep); background: #ffe08a; }
+.hp4-q:focus-visible { outline: none; }
+.hp4-q:focus-visible > span { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+
+/* 吹き出し。見出しの行の下に、板の中身の幅で出す。しっぽは押した「？」の真下（`--tail` は Help4.tsx が測る） */
+.hp4-tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(400px, calc(100vw - 16px));
+  max-width: 400px;
+  z-index: 20;
+  display: block;
+  padding: 12px 14px;
+  border: 2.5px solid var(--frame);
+  border-radius: 18px;
+  background: #fffdf3;
+  box-shadow: var(--shadow-2);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.7;
+  text-align: left;
+  word-break: auto-phrase;
+  text-wrap: pretty;
+  animation: hp4-in 0.14s ease-out;
+}
+.hp4-tip[hidden] { display: none; }
+.hp4-tip::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: calc(var(--tail, 40px) - 8px);
+  width: 14px;
+  height: 14px;
+  border-top: 2.5px solid var(--frame);
+  border-left: 2.5px solid var(--frame);
+  border-radius: 4px 0 0 0;
+  background: #fffdf3;
+  transform: rotate(45deg);
+}
+@keyframes hp4-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .hp4-tip { animation: none; } }

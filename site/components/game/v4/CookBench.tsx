@@ -25,6 +25,7 @@ import type { Api4, Body4, Res4, View4 } from "./api4";
 import { foodName } from "./GatherBench";
 import Stoves, { paintStove, type StoveFace, type StoveServed } from "./Stoves";
 import { Stars, V4Defs } from "./ui";
+import { Head4 } from "./Help4";
 import "./v4.css";
 import "./cook4.css";
 
@@ -437,7 +438,7 @@ function CookCard({
   if (!open) {
     return (
       <section className="lv4-card ck4" aria-labelledby="ck4-h">
-        <h2 id="ck4-h" className="lv4-h">クッキング</h2>
+        <Head4 id="ck4-h" help="cook">クッキング</Head4>
         <p className="lv4-sub">島民レベルが上がると開きます。</p>
       </section>
     );
@@ -447,7 +448,7 @@ function CookCard({
     <section className="lv4-card ck4" aria-labelledby="ck4-h">
       <V4Defs />
       <div className="ck4-top">
-        <h2 id="ck4-h" className="lv4-h">クッキング</h2>
+        <Head4 id="ck4-h" help="cook">クッキング</Head4>
         <p className="ck4-lv">
           <span>習熟度 Lv{c.level}</span>
           <span>経験値 {c.xp}</span>

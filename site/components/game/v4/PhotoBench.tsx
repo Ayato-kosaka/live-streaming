@@ -21,6 +21,7 @@ import type { Api4, Body4, Res4, View4 } from "./api4";
 import { clock } from "./GatherBench";
 import { camAt, type PhotoCam, type PhotoLook } from "./photoCam";
 import { Stars, V4Icon, useGameClock } from "./ui";
+import { Head4 } from "./Help4";
 import "./v4.css";
 import "./photo4.css";
 
@@ -212,7 +213,7 @@ export default function PhotoBench({ v, busy, setBusy, api, setView }: Props) {
   if (!p.open) {
     return (
       <section className="lv4-card ph4" aria-labelledby="ph4-h">
-        <h2 id="ph4-h" className="lv4-h">名所写真家</h2>
+        <Head4 id="ph4-h" help="photo">名所写真家</Head4>
         <p className="lv4-sub">名所写真家はまだ開いていません。</p>
       </section>
     );
@@ -227,7 +228,7 @@ export default function PhotoBench({ v, busy, setBusy, api, setView }: Props) {
 
   return (
     <section className="lv4-card ph4" aria-labelledby="ph4-h">
-      <h2 id="ph4-h" className="lv4-h">名所写真家</h2>
+      <Head4 id="ph4-h" help="photo">名所写真家</Head4>
       <p className="lv4-sub ph4-meta">
         習熟度 Lv{p.level}・星{p.cap}まで・撮影 スタミナ {p.cost}・撮った名所 {p.dex}
       </p>
