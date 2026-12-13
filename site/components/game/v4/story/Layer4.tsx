@@ -264,7 +264,9 @@ export default function Layer4(host: StoryHost4) {
   /* ------------------------------------------------------------ 目的地の印（帯の手順の行き先。替わったときだけ出し直す） */
 
   const aim = story ? aimOf(bandStep(story), here, story.done) : null;
-  const routeKey = aimKey(aim);
+  /* 描き手が動き出す（`pos` が来る）までは頼まない。描き手より先に頼んだ印は島の画面に捨てられ、行き先が替わるまで
+     出し直さないので、開いた直後の手順に印も矢印も出なかった。物語の板を開いているあいだも出さない（VS-3-1） */
+  const routeKey = pos && !shown ? aimKey(aim) : "";
   const aimRef = useRef(aim);
   aimRef.current = aim;
   const routed = useRef(false);

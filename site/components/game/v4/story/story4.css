@@ -297,6 +297,21 @@
 @keyframes st4-tip-in {
   from { opacity: 0; transform: translateY(-6px); }
 }
+/* 広い画面は、島の帯（`game.css` の 640px 以上の `.play-band`）と同じ上のまん中・同じ幅。左右 80px のままだと
+   画面いっぱいに伸びて、左上の「島をながめる」にかかっていた */
+@media (min-width: 640px) {
+  .st4-tip {
+    top: calc(14px + env(safe-area-inset-top));
+    left: 50%;
+    right: auto;
+    width: min(480px, calc(100% - 208px));
+    transform: translateX(-50%);
+    animation-name: st4-tip-in-wide;
+  }
+}
+@keyframes st4-tip-in-wide {
+  from { opacity: 0; transform: translate(-50%, -6px); }
+}
 @media (max-width: 639px) {
   .st4-tip .st4-face {
     width: 30px;
@@ -329,6 +344,21 @@
   font-size: var(--fs-note);
   font-weight: 800;
 }
+/*
+ * スマホでは進み（12/40）を字の下の段へ回す（島の帯の「つれていって」と同じ）。横に並べると字の幅が 116px まで細り、
+ * 「宿のみんなに、料理を40回ふるまう（コンロは…」と3行で切れた。段の切れ目は空の1つ（`::after`）で作る
+ */
+@media (max-width: 639px) {
+  .play-band.st4-band:has(> .st4-band-n)::after {
+    content: "";
+    flex-basis: 100%;
+    order: 1;
+    height: 0;
+  }
+  .st4-band-n {
+    order: 2;
+  }
+}
 
 /* 会話・思い出の場面・物語の操作の板（島の会話の板 `.gt` と同じ下の置き場・同じクリームの地と木の縁） */
 .lv4.st4-isle {
@@ -353,6 +383,14 @@
 .st4-isle .lv4-row {
   gap: 8px;
 }
+/*
+ * 物語の板が開いているあいだは、島の決めるボタン（`.play-act`）を隠す（島の会話の板 `.gt` が開いているときと同じ）。
+ * 隠さないと、広い画面では板の「つぎへ」と右下の「つぎへ」が2つ並び、スマホでは板の下から決めるボタンのふちがのぞく。
+ * 決めるボタンは物語が借りたまま（島の遊び場の字に戻さない）。板を送るのは板の中の釦だけ
+ */
+.gi-play:has(> .st4-isle) > .play-act {
+  visibility: hidden;
+}
 @keyframes st4-in {
   from {
     opacity: 0;
@@ -365,7 +403,12 @@
   }
 }
 
-/* 初めて起きたときの1行（`.st4-tip`）が出ているあいだは、物語の帯を引っ込める（帯と同じ場所に2枚重ねない） */
-.gi-play:has(> .st4-tip) > .play-band.st4-band {
+/*
+ * 初めて起きたときの1行（`.st4-tip`）が出ているあいだは、物語の帯と島の知らせ（`.play-band.is-say`）を引っ込める
+ * （同じ場所に2枚重ねない）。初めて拾ったときは、拾った知らせと1行が同時に出て、知らせの字が1行の上からのぞいていた。
+ * 1行は1人1回で、出したことはもう口に書いてあるので、こちらを見せる。知らせは、1行を押して消せば残りの間だけ戻る
+ */
+.gi-play:has(> .st4-tip) > .play-band.st4-band,
+.gi-play:has(> .st4-tip) > .play-band.is-say {
   visibility: hidden;
 }
