@@ -100,6 +100,11 @@ export type Ctx4 = {
    * `adsOn4`）。無ければ出さない
    */
   ads?: boolean;
+  /**
+   * 本人がキャラクターの書類を持つか（口が `Job4.card` を渡したか）。画面に返すのは有無だけで、
+   * 書類の道や名前は返さない（物語の初めて起きたときの1行。VS-26・#1810）。無ければ持たない
+   */
+  card?: boolean;
 };
 
 /* ============================================ 人ごとの書類のほかの書類（段12） */
@@ -650,6 +655,8 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
       nextCoins: levelCoins(lv + 1),
     },
     next: nextUnlock(s),
+    /* キャラクターを持つかだけ（書類の道は返さない。#1810） */
+    card: c.card === true,
     hobbies: HOBBIES4.map((h) => ({
       id: h,
       open: !!s.hobbies?.[h],

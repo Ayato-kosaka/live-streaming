@@ -65,7 +65,11 @@ export type StoryHost4 = {
   /** 板を開く・閉じる */
   open: (board: Board4) => void;
   close: () => void;
-  /** 口へ1操作を送り、返ってきた `me` を島の画面に映す（`story.step` など）。答えをそのまま返す */
+  /**
+   * 口へ1操作を送り、返ってきた `me` を島の画面に映す（`story.step` など）。答えをそのまま返す。
+   * **物語の操作（`type` が `story.` で始まるもの）が断られたときは、島の画面は断りの字を出さない**（板の頭にも帯にも。
+   * 物語の層が自分の言い方で出す。`host4.ts` の `storyOp4`）。ほかの操作の断りは、いままでどおり島の画面が出す
+   */
   send: (body: Body4) => Promise<Res4>;
   /**
    * 行き方の足あと（目的地の印に使う）。場所の ID か点（NPC の立ち位置は `keeperStand(def, id)` の点）。
@@ -76,6 +80,11 @@ export type StoryHost4 = {
   say: (text: string) => void;
   /** 決めるボタンを借りる（会話を始める「話す」など）。null で島の画面に返す */
   claim: (action: { label: string; run: () => void } | null) => void;
+  /**
+   * 物語の板を開いているあいだ、決めるボタンを隠す（true で隠す・false で戻す）。隠しているあいだは、決めるキー
+   * （スペース・Enter）でも決めるボタンを走らせない。借りた中身（`claim`）は消さない。effect の片づけで false に戻す
+   */
+  hideAction: (on: boolean) => void;
   /** 物語の板（会話・思い出の場面）を開いているあいだ、歩かせない */
   hold: (on: boolean) => void;
 };

@@ -8,6 +8,12 @@
   font-size: 16px;
   font-weight: 900;
 }
+/* 売る欄の中の分け（食材・料理・素材） */
+.sh4-sub {
+  margin: 10px 0 2px;
+  font-size: var(--fs-note);
+  font-weight: 800;
+}
 
 .sh4-buffs {
   display: grid;
