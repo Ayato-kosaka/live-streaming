@@ -12,6 +12,9 @@
  * | `POST /game/jewels` | あやとだけ | テスト・運営のジュエルを付ける |
  * | `/game/v4/*` | 切り替えまでは試す人だけ | Ver.4 の口（`v4/http4.ts`。#1763） |
  *
+ * 島の開きには、切り替えの目印が Ver.4 のときだけ `v4: true` が付く
+ * （ログインしていない人の画面が、どちらの島を描くかに読む。#1713）。
+ *
  * ## 出す前の関所（#1632 Q5）
  *
  * 環境の変数 `GAME_OPEN` が `"1"` でなければ、ログインの要る口は
@@ -38,6 +41,7 @@ import {
   loadMe,
   runAct,
   runMarket,
+  v4Switched,
   type Out,
 } from "./store";
 
@@ -181,7 +185,10 @@ export async function handleGame(
       "Cache-Control",
       "public, max-age=30, s-maxage=60, stale-while-revalidate=300",
     );
-    res.json(await islandNow(now));
+    const [isl, v4] = await Promise.all([islandNow(now), v4Switched()]);
+    /* 切り替えの目印が Ver.4 のときだけ `v4: true` を足す（ログインしていない
+       人の画面が、どちらの島を描くかに読む）。ほかのときは前と1字も変えない */
+    res.json(v4 ? Object.assign({}, isl, {v4: true}) : isl);
     return true;
   }
   if (q.method === "GET" && q.path === "/game/market") {

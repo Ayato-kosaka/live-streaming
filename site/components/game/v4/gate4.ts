@@ -1,0 +1,121 @@
+/**
+ * **島を歩く画面が、いまの版の島と Ver.4 の島のどちらを描くか。**（#1713・#1810 の A-2）
+ *
+ * 決めるのは切り替えの目印（`gameConfig/switch`）1つで、画面はその答えを口から受け取るだけ（V-X07-5）。
+ * デプロイ無しで、目印を Ver.4 にすると全員の島が Ver.4 に替わり、戻すと戻る。
+ *
+ * | 人 | 何で知るか | 目印が無い・`v3` | `v4` |
+ * | --- | --- | --- | --- |
+ * | ログインしている | Ver.4 の口（`GET /game/v4/me`）の答え | 運営とテスターは答える（Ver.4）・ほかの人は `closed`（いまの版） | 答える（Ver.4） |
+ * | ログインしていない | 誰でも読む島の開き（`GET /game/island`）の `v4` | 付かない（いまの版） | `v4: true`（Ver.4） |
+ *
+ * - **答えが分からないあいだ**（ログインの途中・口に届かない・保守中）は、この端末で前に決めた方（`HINT_KEY`）。
+ *   前に決めたことが無ければ、いまの版。テスターではない人の島は、目印が `v4` になるまで1画素も変わらない
+ * - 最初の1枚を作るとき（`?poster=`）は、いつもいまの版（表紙の止まった1枚は、いまの島の絵）
+ *
+ * 画面とサーバーを知らない純粋な関数（`layerOf`）と、端末に残す印の読み書きだけを置く。確かめは
+ * `site/selftest/gamev4_island_selftest.mjs`。
+ */
+
+/** どちらの島を描くか */
+export type Layer = "v3" | "v4";
+
+/** 決めるのに使うもの */
+export type GateIn = {
+  /** 最初の1枚を作るとき */
+  poster: boolean;
+  /** ログインしているか（まだ分からなければ undefined） */
+  signedIn: boolean | undefined;
+  /** Ver.4 の口の答え（`"ok"` か断られた理由。まだ聞いていなければ null。ログインしている人だけ） */
+  probe: string | null;
+  /** 誰でも読む島の開きの `v4`（まだ読んでいなければ null。ログインしていない人だけ） */
+  open: boolean | null;
+  /** この端末で前に決めた方（無ければ null） */
+  hint: Layer | null;
+};
+
+/**
+ * Ver.4 の口の答えのうち、目印を言い当てているもの。`ok` は Ver.4 で遊べる、`closed` は目印が立つ前で
+ * テスターではない、`signin` はログインが切れた（ログインしていない人と同じく、いまの版）。
+ * 保守中（`maintenance`）・届かない（`down`）・1日の枠（`limit`）は目印を言い当てないので、前に決めた方のまま
+ */
+const DECIDES: Record<string, Layer> = { ok: "v4", closed: "v3", signin: "v3" };
+
+/**
+ * どちらの島を描くか（上の表）。
+ * @param i 決めるのに使うもの
+ * @return 描く島
+ */
+export function layerOf(i: GateIn): Layer {
+  if (i.poster) return "v3";
+  const known = knownOf(i);
+  if (known) return known;
+  return i.hint === "v4" ? "v4" : "v3";
+}
+
+/**
+ * 答えが目印を言い当てていれば、その島（端末に残す印にもする）。分からなければ null。
+ * @param i 決めるのに使うもの
+ * @return 描く島か null
+ */
+export function knownOf(i: GateIn): Layer | null {
+  if (i.poster) return null;
+  if (i.signedIn === true) return i.probe !== null ? (DECIDES[i.probe] ?? null) : null;
+  if (i.signedIn === false) return i.open === null ? null : i.open ? "v4" : "v3";
+  return null;
+}
+
+/** 端末に残す印の鍵（決めた方。目印が言い当てられたときだけ書く） */
+export const HINT_KEY = "island-game:layer";
+
+/**
+ * 端末に残した印を読む。
+ * @return 前に決めた方（無ければ null）
+ */
+export function readHint(): Layer | null {
+  try {
+    const v = localStorage.getItem(HINT_KEY);
+    return v === "v4" || v === "v3" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 決めた方を端末に残す（いまの版に戻ったら消す。テスターではない人の端末には、何も残さない）。
+ * @param l 決めた方
+ */
+export function writeHint(l: Layer): void {
+  try {
+    if (l === "v4") localStorage.setItem(HINT_KEY, "v4");
+    else localStorage.removeItem(HINT_KEY);
+  } catch {
+    /* 覚えられない端末では、毎回いまの版の島から始めて、答えが来たら替わるだけ */
+  }
+}
+
+/**
+ * Ver.4 の口に1回だけ聞く（やり直さない。届かなければ `down` で、前に決めた方のまま）。
+ * テスターではない人は、目印が立つまで `closed`（口は1日の枠を使わず、何も書かない）。
+ * @param base 口の頭（`/island-api`）
+ * @param token 合言葉
+ * @return 答え（`ok` なら Ver.4 のくらし `me` も）
+ */
+export async function probe4(base: string, token: string | null): Promise<{ why: string; me: unknown }> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const res = await fetch(`${base}/game/v4/me`, {
+      method: "GET",
+      signal: ctl.signal,
+      headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    });
+    const body = (await res.json().catch(() => null)) as { ok?: boolean; why?: string; me?: unknown } | null;
+    if (body?.ok === true) return { why: "ok", me: body.me ?? null };
+    return { why: typeof body?.why === "string" ? body.why : "down", me: null };
+  } catch {
+    return { why: "down", me: null };
+  } finally {
+    clearTimeout(timer);
+  }
+}

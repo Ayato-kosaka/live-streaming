@@ -1,0 +1,84 @@
+/**
+ * **Ver.4 の島の画面に、物語の層を差し込む1か所。**（#1810。物語の PR 4 がここに載る）
+ *
+ * 島の画面（`Isle4.tsx`）は、下の `StoryLayer4` が在れば、島の上に1つだけ描き、`StoryHost4` を渡す。
+ * 物語の PR 4 は、**`StoryLayer4` の1行を自分の部品に差し替えるだけ**でよい（島の画面のほかのファイルは触らない）。
+ * 物語の層が無いあいだ（`null`）も、島は動く。
+ *
+ * - 物語の層は受け止め（`Isle4.tsx` の `Quiet`）の中で描く。物語の層が投げても、島と板はそのまま動き、
+ *   口の答え（`view`）が替わったら描き直しにいく（V-X08-6）
+ * - 島の画面が受け持つのは、歩く・決めるボタン・板・メニュー。会話の板・上の帯の1行・目的地の印・思い出の場面は
+ *   物語の層が受け持つ（`site/components/game/v4/story/`）
+ * - 渡す値・呼ぶ関数を変えるときは、先に #1810 に書く
+ */
+
+import type { ComponentType } from "react";
+import type { Body4, Res4, View4 } from "./api4";
+import type { DistrictId4, Place4 } from "./district";
+import type { Mode } from "../scene";
+
+/** 島の画面が開ける板（`open` に渡す名前） */
+export type Board4 =
+  /** 島民レベル・デイリー・導入クエスト・趣味（メニューの「島民レベル」） */
+  | "level"
+  /** 図鑑（着せ替えと同じ板。見出しだけ違う） */
+  | "book"
+  /** 着せ替え（メニューと、きせかえ小屋から開く。図鑑と同じ板） */
+  | "wear"
+  /** 持ち物 */
+  | "bag"
+  /** 売店（アプリの棚を含む） */
+  | "store"
+  /** 市場 */
+  | "market"
+  /** レシピ屋と宿の台所（クッキングの板） */
+  | "cook"
+  /** 乗り場（旅歩き） */
+  | "travel"
+  /** 飲食店街（美食家） */
+  | "gourmet"
+  /** 展望台（名所写真家） */
+  | "photo"
+  /** ペットの家 */
+  | "pet"
+  /** ショート編集所 */
+  | "studio"
+  /** 島の発展（共同クエストの進み） */
+  | "coop";
+
+/** 物語の層に渡すもの（`Isle4.tsx` が描くたびに作る） */
+export type StoryHost4 = {
+  /** 遊ぶ人の Ver.4 のくらし（口の `me`。読めていない・ログインしていなければ null）。物語の欄は `view.story` */
+  view: View4 | null;
+  /** 主人公の足元（ワールド座標）といる地区。描き手が動き出す前は null */
+  pos: { x: number; y: number; district: DistrictId4 } | null;
+  /** 全景（引き）か近景（歩く画面）か。会話・帯・印は近景だけで出す */
+  mode: Mode;
+  /** 決めるボタンが向いている遊び場の鍵（`kitchen`・`inn`・`busstop` など。無ければ null） */
+  focus: string | null;
+  /** 開いている板（開いていなければ null） */
+  board: Board4 | null;
+  /** 場所の ID から場所を引く（`district.ts` の `placeOf`。台本の `go:<ID>` の ID） */
+  placeOf: (id: string) => Place4 | null;
+  /** 場所の ID か、点（ワールド座標）に、いま主人公が着いているか（遊び場の届く近さ） */
+  near: (to: string | readonly [number, number]) => boolean;
+  /** 板を開く・閉じる */
+  open: (board: Board4) => void;
+  close: () => void;
+  /** 口へ1操作を送り、返ってきた `me` を島の画面に映す（`story.step` など）。答えをそのまま返す */
+  send: (body: Body4) => Promise<Res4>;
+  /**
+   * 行き方の足あと（目的地の印に使う）。場所の ID か点（NPC の立ち位置は `keeperStand(def, id)` の点）。
+   * null で消す。着いたら消える（いまの G-128 と同じ）
+   */
+  route: (to: string | readonly [number, number] | null) => void;
+  /** 島の上の帯に1行出す（3秒ほどで消える） */
+  say: (text: string) => void;
+  /** 決めるボタンを借りる（会話を始める「話す」など）。null で島の画面に返す */
+  claim: (action: { label: string; run: () => void } | null) => void;
+  /** 物語の板（会話・思い出の場面）を開いているあいだ、歩かせない */
+  hold: (on: boolean) => void;
+};
+
+/* 物語の PR 4 が、この1行を `export { default as StoryLayer4 } from "./story/…";` などに差し替える */
+export const StoryLayer4: ComponentType<StoryHost4> | null = null;

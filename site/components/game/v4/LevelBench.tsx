@@ -84,7 +84,7 @@ function taskName(t: { type: string; target: string | null; need: number }): str
   return `${what[t.type] ?? t.type}（${t.need}回）`;
 }
 
-const WHY: Record<string, string> = {
+export const WHY: Record<string, string> = {
   signin: "ログインすると開きます。",
   closed: "この台は、運営とテスターだけが使えます。",
   maintenance: "いまは切り替えの作業中です。少し待ってから開き直してください。",
@@ -118,7 +118,7 @@ const WHY: Record<string, string> = {
 };
 
 /** 進んだものを1行に */
-function progressLine(p: Progress4 | undefined): string | null {
+export function progressLine(p: Progress4 | undefined): string | null {
   if (!p) return null;
   const out: string[] = [];
   if (p.intro.length) out.push(`導入クエストを ${p.intro.length} つ達成`);
@@ -141,7 +141,7 @@ function eventOrder(events: string[]): string[] {
 }
 
 /** 採れたものを1行に */
-function gatheredLine(g: Gathered4 | undefined): string | null {
+export function gatheredLine(g: Gathered4 | undefined): string | null {
   if (!g) return null;
   const did = g.verb === "pick" ? "拾いました" : g.verb === "dig" ? "掘りました" : "揺すって採りました";
   return `${foodName(g.food)}を ${g.n} つ${did}${g.stamina ? `（スタミナ −${g.stamina}）` : ""}`;
@@ -151,7 +151,7 @@ function gatheredLine(g: Gathered4 | undefined): string | null {
  * 次に何かが戻る時刻（採集のポイントか、スタミナの次の1つか、次に仕上がる編集。読み直す合図）。
  * 板の外（台そのもの）で読むので、欄が無くても投げない（無い欄は読み直しの合図にしないだけ）
  */
-function nextChange(v: View4): number | null {
+export function nextChange(v: View4): number | null {
   let edit: number | null = null;
   try {
     edit = editNext(v);
@@ -171,7 +171,7 @@ function nextLine(v: View4): string {
 }
 
 /** 島民レベル・コイン・スタミナの頭の板（`Guard` の中で読む） */
-function HeadCard({ view, jewels, opened }: { view: View4; jewels: number | null; opened: SendStep4 }) {
+export function HeadCard({ view, jewels, opened }: { view: View4; jewels: number | null; opened: SendStep4 }) {
   /* 島民レベルを開いたとき、物語のいまの手順が「島民レベルを開く」なら1回送る（`open4.ts`） */
   useOpened("level", view.story, opened);
   const r = view.resident;
@@ -208,7 +208,7 @@ function HeadCard({ view, jewels, opened }: { view: View4; jewels: number | null
 }
 
 /** 今日のデイリー・導入クエスト・趣味の板（`Guard` の中で読む） */
-function QuestCards({ view, busy, send, opened }: {
+export function QuestCards({ view, busy, send, opened }: {
   view: View4;
   busy: boolean;
   send: (body: Body4) => Promise<Res4>;
