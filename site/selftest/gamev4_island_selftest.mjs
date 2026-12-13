@@ -198,7 +198,7 @@ function wireLeg(src) {
   /* 描き手の Ver.4 の口は、Ver.4 の島だけが使う */
   const layer = src["PlayLayer.tsx"];
   if (/\bv4:|setSpots\(/.test(layer)) return "いまの版の層が、描き手の Ver.4 の口を使う";
-  if (!/\bv4: \{ drop: DROP \}/.test(src["Isle4.tsx"]) || !/setSpots\(spots\)/.test(src["Isle4.tsx"])) return "Ver.4 の島が描き手の Ver.4 の口を使っていない";
+  if (!src["Isle4.tsx"].includes("v4: { drop: DROP }") || !/setSpots\(spots\)/.test(src["Isle4.tsx"])) return "Ver.4 の島が描き手の Ver.4 の口を使っていない";
   const scene = src["scene.ts"];
   if (!/const dropSpot = new Set\(opts\.v4\?\.drop \?\? \[\]\);/.test(scene) || !/let extra: ExtraSpot\[\] = \[\];/.test(scene)) {
     return "描き手の Ver.4 の口が、渡されないときに空で始まらない（いまの島が変わる）";
