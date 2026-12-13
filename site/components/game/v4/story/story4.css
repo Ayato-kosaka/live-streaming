@@ -255,3 +255,57 @@
 .st4-wait .lv4-btn {
   margin: 10px 0 0;
 }
+
+/*
+ * 初めて起きたときの1行（VS-26。`Tips4.tsx`）。字の出る場所（画面の上のまん中。島の帯 `.play-band` と同じ所・同じ幅）に、
+ * 案内鳥の一言（`Say`）で出す。押すと消える（読み飛ばせる）ので、指を取るのは吹き出しの1枚だけ。
+ * 板が開いているときは、板と同じくページの上に出して、板の上に重ねる（`is-over`。板は body の直下・z-index 2147483000）
+ */
+.st4-tip {
+  position: absolute;
+  top: calc(8px + env(safe-area-inset-top));
+  left: 80px;
+  right: 80px;
+  z-index: 1;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: st4-tip-in 0.22s ease-out;
+}
+.st4-tip.is-over {
+  position: fixed;
+  z-index: 2147483001;
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+.st4-tip .st4-say {
+  gap: 8px;
+  margin: 0;
+}
+.st4-tip .st4-face {
+  width: 40px;
+  height: 52px;
+}
+.st4-tip .st4-bubble {
+  padding: 14px 12px 8px;
+  box-shadow: var(--shadow-1);
+}
+.st4-tip .st4-bubble p {
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+@keyframes st4-tip-in {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+@media (max-width: 639px) {
+  .st4-tip .st4-face {
+    width: 30px;
+    height: 40px;
+  }
+  .st4-tip .st4-bubble {
+    padding: 12px 10px 6px;
+  }
+  .st4-tip .st4-bubble p {
+    font-size: 13px;
+  }
+}

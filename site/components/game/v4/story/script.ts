@@ -373,6 +373,23 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "reward:recipe:hottarakashi-bread": { kind: "reward", act: "レシピを受け取る", recipe: "ほったらかしパン" },
 };
 
+/**
+ * **初めて起きたときの1行**（VS-26。表7-1 の「物語の外で補うもの」の要旨）。言うのは案内鳥で、1人1回・読み飛ばせる。
+ * 鍵はサーバーの名前の表（`functions/src/game/v4/story.ts` の `TIP_NAMES`）と過不足なく一致させる
+ * （`site/selftest/story_tips_selftest.mjs` が見張る）。増えるものを1つだけ言い、数（何個・何時間・確率）は書かない。
+ * 趣味のレベルの1行は趣味ごと（増えるものは Ver.4 の仕様 V-C10-2 の「増える対象」）
+ */
+export const TIPS: Readonly<Record<string, string>> = {
+  pick: "いいね。拾ったものは、持ち物に入るよ",
+  "hobby:travel": "旅歩きの腕が上がったね。行ける街が、これからふえていくよ",
+  "hobby:cook": "クッキングの腕が上がったね。作れる料理が、これからふえていくよ",
+  "hobby:gourmet": "美食家の腕が上がったね。出会える店と料理が、これからふえていくよ",
+  "hobby:photo": "名所写真家の腕が上がったね。撮れる名所が、これからふえていくよ",
+  "hobby:pet": "ペットのお世話に慣れてきたね。いっしょに暮らせる子が、これからふえていくよ",
+  petHungry: "おなかがすいたみたい。作った料理を、ご飯にあげてみよう",
+  wearOpen: "ここで選んだ姿で、配信のアラートにも出るよ",
+};
+
 /** **断られたときの一言**（相手に分かる言葉で、次にすることを出す。仕組みの話はしない） */
 export const STORY_WHY: Readonly<Record<string, string>> = {
   "not-now": "先に済ませることがあるみたいです。もう一度見てから進めてください。",
