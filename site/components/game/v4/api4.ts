@@ -72,6 +72,19 @@ export type Story4 = {
   open: StoryStep4[];
   /** 終えた章 */
   done: string[];
+  /**
+   * 出した「初めて起きたときの1行」の名前（VS-26。`story.ts` の `TIP_NAMES` のうち記録のあるもの）。
+   * 1行を出したら `{type: "story.tip", tip}` を1回送る（1人1回。端末をまたいで守る）
+   */
+  tips: string[];
+};
+
+/** 「初めて起きたときの1行」を出したと書いた結果（`story.ts` の `Tipped4`。`got.tip`） */
+export type Tipped4 = {
+  tip: string;
+  at: number;
+  /** この操作で初めて書いたか（前に書いてあれば false で、何も変わらない） */
+  first: boolean;
 };
 
 /** 物語の手順を1つ進めた結果（`story.ts` の `Stepped4`。`got.story`） */

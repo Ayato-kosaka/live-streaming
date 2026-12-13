@@ -81,4 +81,4 @@ export type StoryHost4 = {
 };
 
 /* 物語の PR 4 が、この1行を `export { default as StoryLayer4 } from "./story/…";` などに差し替える */
-export const StoryLayer4: ComponentType<StoryHost4> | null = null;
+export { default as StoryLayer4 } from "./story/Layer4";

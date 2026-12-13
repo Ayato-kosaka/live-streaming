@@ -1,0 +1,99 @@
+"use client";
+
+/**
+ * **初めて起きたときの1行**（物語の仕様 VS-26・表7-1 の「物語の外で補うもの」）。物語の層（`Layer4.tsx`）が中に1つ描く。
+ *
+ * 初めて拾った・趣味のレベルが初めて上がった（趣味ごと）・迎えた子が初めてご飯をあげられるところまでおなかをすかせた、
+ * のどれかが起きたら、案内鳥の1行（台本 `TIPS`）を、その場で字の出る場所（画面の上のまん中）に出す。
+ *
+ * - 起きたかは `tips.ts` の `tipsBetween`（口の答えの前と今を比べる）。出したことのある名前（`view.story.tips`）は出さない
+ * - **1人1回。** 出したら `{type: "story.tip", tip}` を1回送る（口が `story.done` に覚え、端末を替えても2回出さない）
+ * - 読み飛ばせる: タップか8秒で消える。説明の板は開かない。同時に2つ起きたら、1つずつ順に出す
+ * - 出すのは近景（`mode === "near"`）で、会話の板が開いていないとき（`talking`）。開いている板（`board`）があるときは、
+ *   板はページの上に出るので、1行も板の上に重ねて出す。出ている途中で引きになった・会話が始まったら、そこで消す
+ *   （出したことにする。あとで同じことを2度言わない）
+ * - 着せ替えを初めて開いたとき（`wearOpen`）は出さない。キャラクターを持つ人かを `view` で読めない
+ *
+ * props は島の画面が物語の層に渡すもの（`slot4.ts` の `StoryHost4`）。会話の板は物語の層が持つので、
+ * 開いているかだけ `talking` で受ける（渡さなければ開いていないとみなす）。
+ */
+
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import type { StoryHost4 } from "../slot4";
+import { Say } from "./Talk";
+import { TIPS } from "./script";
+import { tipsBetween, type TipView } from "./tips";
+import "./story4.css";
+
+/** 1行が出ている長さ（ミリ秒。タップでも消える） */
+const SHOW_MS = 8000;
+
+type Props = StoryHost4 & {
+  /** 物語の会話の板（思い出の場面を含む）が開いているか */
+  talking?: boolean;
+};
+
+export default function Tips4({ view, mode, board, send, talking = false }: Props) {
+  /** 前の口の答え（比べる相手） */
+  const prev = useRef<TipView | null>(null);
+  /** この画面で並べた名前（同じ1行を2度並べない） */
+  const queued = useRef<Set<string>>(new Set());
+  /** 送った名前（出し直しても2度送らない） */
+  const sent = useRef<Set<string>>(new Set());
+  const sendRef = useRef(send);
+  sendRef.current = send;
+  const [queue, setQueue] = useState<string[]>([]);
+  const [shown, setShown] = useState<string | null>(null);
+
+  /* 口の答えが替わったら、起きたことを並べる */
+  useEffect(() => {
+    const got = tipsBetween(prev.current, view).filter((n) => !queued.current.has(n));
+    prev.current = view;
+    if (!got.length) return;
+    for (const n of got) queued.current.add(n);
+    setQueue((q) => [...q, ...got]);
+  }, [view]);
+
+  const can = mode === "near" && !talking;
+
+  /* 出せるときに、並びの頭を1つ出す（ほかの端末で出したものは、出さずに捨てる） */
+  useEffect(() => {
+    if (shown !== null || !can || queue.length === 0) return;
+    const [head, ...rest] = queue;
+    setQueue(rest);
+    if (view?.story?.tips?.includes(head) || !TIPS[head]) return;
+    setShown(head);
+    if (!sent.current.has(head)) {
+      sent.current.add(head);
+      void sendRef.current({ type: "story.tip", tip: head }).catch(() => {});
+    }
+  }, [shown, can, queue, view]);
+
+  /* 出ているあいだ: 8秒で消える。引きになった・会話が始まったら、そこで消す */
+  useEffect(() => {
+    if (shown === null) return;
+    if (!can) {
+      setShown(null);
+      return;
+    }
+    const t = setTimeout(() => setShown(null), SHOW_MS);
+    return () => clearTimeout(t);
+  }, [shown, can]);
+
+  if (shown === null || !can) return null;
+  const text = TIPS[shown];
+  if (!text) return null;
+  const node = (
+    <div
+      className={`st4-tip${board ? " is-over" : ""}`}
+      role="status"
+      aria-live="polite"
+      onClick={() => setShown(null)}
+    >
+      <Say line={{ who: "bird", text }} />
+    </div>
+  );
+  /* 板はページの上（body の直下）に出るので、板が開いているときは1行も板の上に重ねる */
+  return board && typeof document !== "undefined" ? createPortal(node, document.body) : node;
+}
