@@ -164,6 +164,14 @@ const VIEW = {r: 1000, n: 3};
 const SPREAD = 40;
 /** 採集の場所が道から離れてよい間（単位） */
 const OFF_ROAD = 60;
+/**
+ * NPC の当たりの半径（`scene.ts` が主の足元に置く当たり。中心は足元の 2 上、縦は 2 倍に数える楕円）と、
+ * 遊ぶ人の体の半径（主と同じ幅とみる）。立つ所から、この和より離す
+ */
+const NPC_R = 10;
+const ME_R = 10;
+/** 施設の主が「施設の前」にいるとみなす、立つ所からの距離（単位） */
+const KEEPER_NEAR = 80;
 
 /* ================================================================ 写しと対照 */
 
@@ -246,6 +254,8 @@ function envOf(patches) {
     case "r-op": env.ops = env.ops.filter((o) => o !== "rest.stop"); break;
     case "sim-deck": env.assume.walkDeck = 10; break;
     case "d-tree": env.SHAKE_TREES4 = [0, 1]; break;
+    case "s-block": env.PLACES4.recipe.npc.fred = clone(env.PLACES4.recipe.at); break;
+    case "s-keeper": delete env.PLACES4.hostel.npc; break;
     default: break;
   }
   return env;
@@ -397,15 +407,21 @@ add("S-2 置き場の要件（表2-2）: 遊び始め→乗り場 10 秒・乗�
     need(eats.shops.some((s) => same(s, P.diner.back)), "料理通りの奥の店が、店の置き場に無い");
   }));
 
-add("S-3 宿と NPC の立ち位置（VS-11・表2-1）: 宿の絵は住人の家、タカシおじさんは乗り場の面の中、シェフおじは宿の台所（かまどの広場）の中、どれも建物の足元に掛からず歩いて着く",
+add("S-3 宿と NPC の立ち位置（VS-11・表2-1）: 宿の絵は住人の家、タカシおじさんは乗り場の面の中、シェフおじは宿の台所（かまどの広場）の中、フレッドはレシピ屋・ネクストレベルニキは宿の前（立つ所から 80 単位以内）、どれも建物の足元に掛からず歩いて着く",
   wrap((env) => {
     need(D.inn?.art === "residents-ohrid-house", `宿の絵 ${D.inn?.art}`);
     const ride = D.areas.find((a) => a.id === "ride-stop");
     const {takashi, guide} = env.PLACES4.busstop.npc;
     const {chef} = env.PLACES4.kitchen.npc;
+    const fred = env.PLACES4.recipe.npc?.fred;
+    const nextlevel = env.PLACES4.hostel.npc?.nextlevel;
     need(ride && inEll(takashi, ride) && inEll(guide, ride, 20), "タカシおじさんか案内鳥が乗り場の外");
     need(inEll(chef, D.kitchen), "シェフおじが宿の台所の外");
-    for (const p of [takashi, guide, chef]) need(!inFoot(p) && reach(p), `(${p}) が建物の足元か、歩いて着かない`);
+    need(fred && Math.hypot(fred[0] - env.PLACES4.recipe.at[0], fred[1] - env.PLACES4.recipe.at[1]) <= KEEPER_NEAR,
+      `フレッドがレシピ屋の前にいない（${fred}）`);
+    need(nextlevel && Math.hypot(nextlevel[0] - env.PLACES4.hostel.at[0], nextlevel[1] - env.PLACES4.hostel.at[1]) <= KEEPER_NEAR,
+      `ネクストレベルニキが宿の前にいない（${nextlevel}）`);
+    for (const p of [takashi, guide, chef, fred, nextlevel]) need(!inFoot(p) && reach(p), `(${p}) が建物の足元か、歩いて着かない`);
   }));
 
 add("S-4 コンロの置き場（K-70・V-C03-8）: 置き場はみな宿の台所の中で、はじめの台数（K-70 の段1）は宿の戸口から近い順の頭、置き場どうしは 60 単位より離れる",
@@ -498,6 +514,23 @@ add("D-8 島の物（V-D05-9）: 飲食店街ごとに地区の店構えが3つ�
     need(missing.length === 0, `絵が届いていない ${missing}`);
   }));
 
+add("S-5 NPC の立ち位置が、遊ぶ人の立つ所をふさがない（#1810 2026-12-13）: どの NPC の当たり（半径 10。足元の楕円）も、場所の点・奥の店・建物の立つ所・コンロの置き場に立つ遊ぶ人の当たりと重ならない",
+  wrap((env) => {
+    const npcs = Object.values(env.PLACES4).flatMap((p) => Object.entries(p.npc ?? {}).map(([who, at]) => [`${p.id}.${who}`, at]));
+    const stands = [
+      ...Object.values(env.PLACES4).flatMap((p) => [[`${p.id} の点`, p.at], ...(p.back ? [[`${p.id} の奥の店`, p.back]] : [])]),
+      ...["inn", "recipe", "store", "market", "kitchen", "seedShed", "petShop"]
+        .filter((k) => D[k]?.stand).map((k) => [`${k} の立つ所`, D[k].stand]),
+      ...env.STOVES4.map((s, i) => [`コンロ ${i + 1}`, s]),
+    ];
+    for (const [who, n] of npcs) {
+      for (const [what, q] of stands) {
+        const d = Math.hypot(q[0] - n[0], (q[1] - (n[1] - 2)) * 2);
+        need(d >= NPC_R + ME_R, `${who} (${n}) が ${what} (${q}) をふさぐ（${r1(d)} 単位）`);
+      }
+    }
+  }));
+
 /**
  * 点が同じか。
  * @param {number[]} a 点
@@ -520,12 +553,14 @@ const breaks = {
   "d-tool": {why: "宿の背を 200 にした定義を道具に渡した", red: [checks[6].name]},
   "s-id": {why: "placeOf が petshop を引けない", red: [checks[7].name]},
   "s-ride": {why: "乗り場の点を旧市街の東へ移した", red: [checks[8].name]},
-  "s-npc": {why: "タカシおじさんを展望台に立たせた", red: [checks[9].name]},
+  "s-npc": {why: "タカシおじさんを展望台の点に立たせた（乗り場の外で、展望台の点もふさぐ）", red: [checks[9].name, checks[15].name]},
   "s-stove": {why: "はじめのコンロを奥の列にした", red: [checks[10].name]},
   "r-full": {why: "上限でも休み始める", red: [checks[11].name]},
   "r-op": {why: "口から rest.stop を外した", red: [checks[12].name]},
   "sim-deck": {why: "試算の展望台までの秒を 10 にした", red: [checks[13].name]},
   "d-tree": {why: "揺する木を、口の表で掘る所の番号（1）に置いた", red: [checks[14].name]},
+  "s-block": {why: "フレッドをレシピ屋の立つ所に重ねた", red: [checks[15].name]},
+  "s-keeper": {why: "ネクストレベルニキを宿の前から外した（立ち位置を消した）", red: [checks[9].name]},
 };
 for (const [tag, b] of Object.entries(breaks)) b.patches = {tag};
 
