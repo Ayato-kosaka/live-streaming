@@ -75,9 +75,17 @@ export type GameDeps = {
   /**
    * `hasCharacter` と同じ答えを返し、持っていれば近景で歩いて見える絵の
    * 通行証を置く（`wardrobe.ts` の `walkPass`。G-103）。
-   * `GET /game/me` だけが呼ぶ。借りていなければ `hasCharacter`
+   * `GET /game/me` と `GET /game/v4/me` が呼ぶ。いまの口は、借りていなければ `hasCharacter`
    */
   walkPass?: (uid: string, channelId: string | undefined) => Promise<boolean>;
+  /**
+   * 本人のキャラクターの書類の道。持っていなければ null。引き当ては `hasCharacter`・`walkPass` と
+   * 同じ1か所（`wardrobe.ts` の `characterIdOf`。C-4）から作り、取り付け（`islandApi.ts`）が渡す。
+   * Ver.4 の口（`v4/http4.ts`）だけが呼び、`Job4.card` に渡す（V-A06-1・移行の文書 表8-7）。
+   * **借りていなければ、持っていないとみなす**（画面に返す `card` は false・札に写さない）。
+   * 借りる形にする理由は `syncHeld` と同じ
+   */
+  characterPath?: (channelId: string | undefined) => Promise<string | null>;
 };
 
 export type GameReq = {
