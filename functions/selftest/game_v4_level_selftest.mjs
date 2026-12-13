@@ -425,9 +425,10 @@ add("SW-4 いまの口の動きは変わらない（Ver.4 の口は道の頭が 
     res.json({ok: true});
     return true;
   }};
-  const http = env.http(stub);
+  /* 置き場を先に差す（口の束は読み込んだときの置き場を持つ。後で差すと、前の確かめの置き場と目印を読む） */
   const f = seedDb();
   env.holder.db = f.db;
+  const http = env.http(stub);
   const clock = {t: T0};
   const {call} = caller(http, clock);
   const prev = process.env.GAME_TESTERS;

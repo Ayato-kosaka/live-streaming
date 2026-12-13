@@ -272,6 +272,92 @@ export async function islandView(now: number): Promise<IslandView> {
   return v;
 }
 
+/* ------------------------------------------------------------ 止める（目印） */
+
+/**
+ * **目印（`gameConfig/switch`）から決まる、いまの版の口の段**（VM-8・VM-38。緊急停止 2026-12-13）。
+ *
+ * | 目印 | 段 | いまの版の遊ぶ口（me・act・市場・運営のジュエル） | 誰でも読む2本（島の開き・売り台） |
+ * | --- | --- | --- | --- |
+ * | 無い・`v3` | `v3` | 通す（切り替えの前） | 開いたまま |
+ * | `v4` | `v4` | 保守中（切り替えたあとは Ver.4 の口だけが書く） | 開いたまま（島の開きに `v4: true`） |
+ * | `stop`・`check`・形が違う・読めない | `paused` | 保守中 | 保守中 |
+ *
+ * **いまの版の口は、Ver.4 の書類（`v` が 4）に書かない。** 目印が `v3` でも無いのでもないとき、いまの版の
+ * 遊ぶ口は1日の枠を使わず、何も書かずに `maintenance`（503）と答える。画面がいまの版の島に落ちても、
+ * いまの版の口で遊べず、Ver.4 の書類を書き換えない。
+ */
+export type Gate3 = "v3" | "v4" | "paused";
+
+const switchRef = () => db.doc(`${NAMES4.config}/${NAMES4.switchDoc}`);
+
+/**
+ * 目印の書類の読みから段を決める（上の表）。
+ * @param {object} d 書類の読み
+ * @return {Gate3} 段
+ */
+export function gate3Of(d: {exists: boolean; data(): unknown}): Gate3 {
+  if (!d.exists) return "v3";
+  const sw = switchOf(d.data());
+  if (!sw.readable) return "paused";
+  if (sw.mode === "v3") return "v3";
+  if (sw.mode === "v4") return "v4";
+  return "paused";
+}
+
+/**
+ * 目印を読む（取引の外。読めなければ保守中に倒す。表1-9: 目印が読めないときは開けない）。
+ * @return {Promise<Gate3>} 段
+ */
+export async function gate3(): Promise<Gate3> {
+  try {
+    return gate3Of(await switchRef().get());
+  } catch {
+    return "paused";
+  }
+}
+
+/**
+ * 誰でも読む2本（島の開き・売り台）が、目印の段を温かいインスタンスで控えておく間。売り台の控え
+ * （`BOARD_CACHE_MS`）と同じ長さにして、CDN の外れごとに目印を読み直さない。**遊ぶ口は控えを使わず毎回読み、
+ * 書く取引の中でも読み直す**（止めてから遊べる時間を作らない）。誰でも読む2本は書かないか、島の数え札を
+ * まとめるだけなので、止めてから最大30秒開いていても、遊ぶ人の書類は動かない
+ */
+export const GATE_CACHE_MS = BOARD_CACHE_MS;
+let gateCache: {at: number; v: Gate3} | null = null;
+
+/**
+ * 誰でも読む2本のための目印の段（`GATE_CACHE_MS` 控える）。
+ * @param {number} now いま
+ * @return {Promise<Gate3>} 段
+ */
+export async function gate3Public(now: number): Promise<Gate3> {
+  if (gateCache && Math.abs(now - gateCache.at) < GATE_CACHE_MS) {
+    return gateCache.v;
+  }
+  const v = await gate3();
+  gateCache = {at: now, v};
+  return v;
+}
+
+/** いまの版の遊ぶ口の取引が、目印を読み直して止まったとき（取引ごと捨て、何も書かない） */
+export class GamePaused extends Error {
+  /** 作る */
+  constructor() {
+    super("game paused");
+    this.name = "GamePaused";
+  }
+}
+
+/**
+ * 取引の中で目印を読み直し、`v3` でなければ止める（VM-8: 取引ごとに目印を読む）。**取引の最初の読みで呼ぶ。**
+ * 口の入口で `v3` と読んだあとに目印が `stop` に替わっても、その取引は1字も書かない。
+ * @param {FirebaseFirestore.Transaction} tx 取引
+ */
+async function mustPlay3(tx: FirebaseFirestore.Transaction): Promise<void> {
+  if (gate3Of(await tx.get(switchRef())) !== "v3") throw new GamePaused();
+}
+
 /**
  * 切り替えの目印（`gameConfig/switch`）が Ver.4 か。島の開き（誰でも読む口）に
  * `v4: true` を足すかを決める。ログインしていない人の画面は、Ver.4 の口に
@@ -280,13 +366,7 @@ export async function islandView(now: number): Promise<IslandView> {
  * @return {Promise<boolean>} Ver.4 なら true
  */
 export async function v4Switched(): Promise<boolean> {
-  try {
-    const d = await db.doc(`${NAMES4.config}/${NAMES4.switchDoc}`).get();
-    const sw = switchOf(d.exists ? d.data() : undefined);
-    return sw.readable && sw.mode === "v4";
-  } catch {
-    return false;
-  }
+  return (await gate3()) === "v4";
 }
 
 /**
@@ -405,6 +485,7 @@ export async function ensureLife(uid: string, now: number): Promise<Life> {
   if (life) return life;
   const seed = newSeed();
   return runTx(async (tx) => {
+    await mustPlay3(tx);
     const cur = await tx.get(ref);
     const had = cur.exists ? cur.data() ?? {} : {};
     const made = lifeOf(had);
@@ -468,8 +549,9 @@ export async function runAct(
   const wantsLots = (act.type === "skip" && act.source === "jewel") ||
     act.type === "tutorial.end";
   return runTx(async (tx): Promise<Out> => {
-    /* 読みは1本ずつ（くらし → ジュエル）。並べても SDK は取引の番号を待って
+    /* 読みは1本ずつ（目印 → くらし → ジュエル）。並べても SDK は取引の番号を待って
        順に送るので遅くならず、閉じた取引の答えを受けるところも1つに絞れる */
+    await mustPlay3(tx);
     const snap = await tx.get(ref);
     const lotsSnap = wantsLots ? await tx.get(lotsQuery(ref, now)) : null;
     const had = snap.exists ? snap.data() ?? {} : {};
@@ -581,7 +663,8 @@ async function marketTry(
   const seed = newSeed();
   const id = newId();
   return runTx(async (tx): Promise<MarketTry> => {
-    /* 読みが先。どの操作も、くらしと、触る出品を同じ取引で読む */
+    /* 読みが先。目印を読み直してから、どの操作も、くらしと、触る出品を同じ取引で読む */
+    await mustPlay3(tx);
     const lRef = m.type === "cancel" ? listings().doc(m.id) : null;
     const [snap, own, one, cands] = await Promise.all([
       tx.get(ref),
@@ -745,6 +828,7 @@ export async function grantByOperator(
 ): Promise<boolean> {
   const id = `${source}_${op}`;
   return runTx(async (tx) => {
+    await mustPlay3(tx);
     const book = await readBook(tx, db, LEDGER_PREFIX, uid, now);
     const g = await tx.get(book.player.collection(JEWELS).doc(id));
     if (g.exists) return false;
