@@ -402,6 +402,41 @@ export const STORY_WHY: Readonly<Record<string, string>> = {
 };
 
 /**
+ * **島の上の物語の層が出す、決まった字**（帯・決めるボタン・板の釦。`Layer4.tsx`）。手順ごとの字は上の台本の
+ * `act` などを使い、ここには手順に依らない字だけを置く
+ */
+export const ISLE_WORDS = {
+  /** 思い出の場面を開く（VS-4） */
+  memory: "思い出を見る",
+  /** 着せ替えの板を開く（VS-5 の身に付ける手順） */
+  wear: "着せ替えを開く",
+  /** 会話の板の次の行 */
+  next: "つぎへ",
+  /** 板を閉じる */
+  close: "とじる",
+} as const;
+
+/**
+ * NPC と話す押せるものの字（「案内鳥と話す」。VS-2）。
+ * @param who 話す人
+ * @return 字
+ */
+export function talkAct(who: Who): string {
+  return `${NPCS[who].name}と話す`;
+}
+
+/**
+ * メインの章が段の趣味を待っているときの1行（VS-13。開く島民レベルは口が返す）。
+ * @param chapter 待っている章
+ * @param level 開く島民レベル（無ければ null）
+ * @return 字
+ */
+export function waitChapterLine(chapter: string, level: number | null): string {
+  const no = CHAPTERS[chapter]?.no ?? chapterLabel(chapter);
+  return level !== null ? `島民レベル ${level} になると、${no}が始まります` : `前の話を読み終えると、${no}が始まります`;
+}
+
+/**
  * 章の題を1行に（「第1話 アルバニアにつきました」「第5話（美食家）ビッグマック基準で115点」）。
  * @param id 章
  * @return 題（知らない章なら id のまま）

@@ -1,0 +1,562 @@
+/**
+ * 島の上の物語の層（`site/components/game/v4/story/Layer4.tsx` と、判断の部品 `story/aim.ts`。物語の仕様
+ * `docs/island-game-v4-story.md` VS-2・VS-3・VS-4・VS-5・表7-1。#1810 の物語の PR 4）の確かめ。
+ *
+ *     node site/selftest/story_layer_selftest.mjs
+ *     BREAK=band-recipe node site/selftest/story_layer_selftest.mjs   # 守りを1つ外した写しで回す → 1
+ *
+ * ## 何を見ているか（足は9本）
+ *
+ *  1. band      上の帯の1行（VS-3）: メインの章の手順を先に出し、メインが段の趣味を待っているか終わっているときだけ
+ *               レシピの物語の手順を出す。字は台本の字だけ（`act`・`guideAct`・「〇〇と話す」・「思い出を見る」）で、
+ *               導入クエストの進み（12/40）を添える。待ちの章は始まる島民レベルの1行。物語の欄が無ければ出さない
+ *  2. aim       台本の全手順に目的地の決まりがある。導入クエストの行動ごとの場所は決めた表のとおりで、場所の ID は
+ *               地区の配置の表（`placeOf`）で引ける。押す手順は台所・コンロと言うものだけ台所。null は決めた種類だけ
+ *  3. talk      会話の手順の全員に、島の立ち位置がある（描き手と同じ `keeperStand(ISLAND4, "npc-…")`。案内鳥は
+ *               `npc-guide`、子猫は料理通りの奥の店）
+ *  4. go        歩く手順の全部の行き先が引け、`go:rest` は全地区でその地区の休む場所を指す。着いたら着いたと読み、
+ *               離れていれば読まない
+ *  5. no-open   画面を開く手順（`open:`）と導入クエスト（`k77:`・`choose`）を、層から送らない。層の送り口は1つで、
+ *               その頭で断っている。開く手順は板の名前（`Board4`）に1つずつ当たる
+ *  6. slot      島の画面の差し込み口（`slot4.ts` の最後の1行）が、この層を差している
+ *  7. chapters  層が持つ章の手順の並びの写し（`CHAPTER_STEPS`）が、サーバーの章の骨組み（`STORY`）と過不足・並びまで一致する
+ *  8. claim     借りる決めるボタンの順: 近づいた NPC と話す・着いた所で押すは遊び場の前でも借りる。どこでもできる操作のうち
+ *               品をそろえる・待つ・画面を開く・身に付けるは遊び場の前では借りない。物語の先生は終えた会話の最後の1行で、
+ *               会っていなければ借りない。フレッドとネクストレベルニキは借りない
+ *  9. effects   決めるボタン（`claim`）・印（`route`）・歩かせない（`hold`）を、effect の中だけで呼ぶ（描くたびに呼ばない）
+ *
+ * 判断の TS（`aim.ts` と、それが読む台本・地区の配置・島の主の表）を**その場で tsc に通して**動かす（`story_npc_selftest.mjs`
+ * と同じ手）。サーバーの章の骨組みも同じく通して読む（`story_script_selftest.mjs` と同じ手）。画面の部品と差し込み口は、
+ * 字がそのまま在るかだけを見る。
+ *
+ * ## 対照（わざと壊すと、その足だけが落ちる）
+ *
+ * 下の `CONTROLS` が、守りを1つずつ外した写しを組み、狙った足だけが落ちて、ほかの足は通ることを見る。**どの足にも対照がある。**
+ * `BREAK=<名前>` を渡すと、その写しだけで回して終了コード 1 を返す（手で赤を見るため）。
+ */
+
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative, resolve, sep } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const SITE = join(HERE, "..");
+const ROOT = join(SITE, "..");
+const TSC = join(SITE, "node_modules", ".bin", "tsc");
+const GAME = join(SITE, "components", "game");
+
+/** tsc に通して読む TS（`components/game/` からの道） */
+const TS = [
+  "keepers.ts",
+  "islands/balkans.ts",
+  "islands/types.ts",
+  "v4/district.ts",
+  "v4/island4.ts",
+  "v4/story/script.ts",
+  "v4/story/left.ts",
+  "v4/story/aim.ts",
+];
+/** 字だけを見るもの（鍵 → 道） */
+const TEXT = {
+  "Layer4.tsx": join(GAME, "v4", "story", "Layer4.tsx"),
+  "slot4.ts": join(GAME, "v4", "slot4.ts"),
+};
+const SRC = Object.fromEntries([
+  ...TS.map((f) => [f, readFileSync(join(GAME, f), "utf8")]),
+  ...Object.entries(TEXT).map(([k, p]) => [k, readFileSync(p, "utf8")]),
+]);
+/** サーバーの章の骨組みの入口 */
+const SERVER_ENTRY = join(ROOT, "functions", "src", "game", "v4", "story.ts");
+
+/** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
+const CONTROLS = [
+  /* メインの章が進められるのに、レシピの物語を先に帯へ出す */
+  ["band-recipe", "band", "v4/story/aim.ts",
+    "if (story.chapter !== null && story.ready) return story.step;",
+    "if (story.chapter !== null && story.ready && story.open.every((x) => x.chapter === story.chapter)) return story.step;"],
+  /* 帯に、導入クエストの進みを添えない */
+  ["band-n", "band", "v4/story/aim.ts", "n: p && p.need > 1 ?", "n: p && p.need > 99 ?"],
+  /* 食べる行動の印を、美食家の店に出す */
+  ["aim-eat", "aim", "v4/story/aim.ts", 'eat: "kitchen",', 'eat: "diner",'],
+  /* コンロで焼く手順に、台所の印を出さない */
+  ["aim-tap", "aim", "v4/story/aim.ts", 'return /台所|コンロ/.test(s.act) ? placeAim("kitchen") : null;', 'return /台所/.test(s.act) ? placeAim("kitchen") : null;'],
+  /* 案内鳥を、島の表に無い主の id で引く */
+  ["talk-bird", "talk", "v4/story/aim.ts", 'return who === "bird" ? "npc-guide" : `npc-${who}`;', "return `npc-${who}`;"],
+  /* 休む場所を、いる地区によらず1つ目にする */
+  ["go-rest", "go", "v4/story/aim.ts",
+    'if (id === "rest") return pointAim(RESTS4.find((r) => r.district === here.district)?.at);',
+    'if (id === "rest") return pointAim(RESTS4[0]?.at);'],
+  /* 画面を開く手順を、層からも送る */
+  ["send-open", "no-open", "v4/story/aim.ts", 'return k !== null && k !== "guide" && k !== "open";', 'return k !== null && k !== "guide";'],
+  /* 層の送り口の頭の断りを外す */
+  ["send-guard", "no-open", "Layer4.tsx",
+    "if (!layerSends(st.step) || sending.current) return null;",
+    "if (sending.current) return null;"],
+  /* 差し込み口を空に戻す */
+  ["slot-null", "slot", "slot4.ts",
+    'export { default as StoryLayer4 } from "./story/Layer4";',
+    "export const StoryLayer4: ComponentType<StoryHost4> | null = null;"],
+  /* 章の手順の写しから1つ落とす */
+  ["chapters-drop", "chapters", "v4/story/aim.ts", '"wait:ferment", "tap:lid", "memory:bread2"', '"wait:ferment", "memory:bread2"'],
+  /* 物語の先生の一言を、遊び場の前でも借りる（乗り場の「旅に出る」をふさぐ） */
+  ["claim-focus", "claim", "v4/story/aim.ts", "  if (here.focus === null) {\n    for (const who of TEACHERS) {", "  {\n    for (const who of TEACHERS) {"],
+  /* 品をそろえる・待つ手順を、遊び場の前でも借りる（市場の「市場をのぞく」をふさぐ） */
+  ["claim-weak", "claim", "v4/story/aim.ts", "(k !== null && WEAK.has(k) && here.focus === null)", "(k !== null && WEAK.has(k))"],
+  /* 描くたびに、歩かせないを返す */
+  ["effects-render", "effects", "Layer4.tsx",
+    "const story: StoryNow | null = view?.story ?? null;\n",
+    "const story: StoryNow | null = view?.story ?? null;\n  hostRef.current.hold(false);\n"],
+];
+
+const LEGS = ["band", "aim", "talk", "go", "no-open", "slot", "chapters", "claim", "effects"];
+
+/* ======================================================= 組み立て */
+
+/** 写しの字（`ctl` が狙うファイルだけ置き換える） */
+function variant(ctl, f) {
+  let src = SRC[f];
+  if (ctl && ctl[2] === f) {
+    const n = src.split(ctl[3]).length - 1;
+    if (n !== 1) throw new Error(`対照 ${ctl[0]}: 書き換える字が ${n} か所（1か所のはず）`);
+    src = src.replace(ctl[3], ctl[4]);
+  }
+  return src;
+}
+
+/** 組んだ写しの控え（TS の写しが同じなら、tsc を回し直さない） */
+const built = new Map();
+
+/** 判断の TS の写しを組んで読む */
+async function build(ctl) {
+  const tsCtl = ctl && TS.includes(ctl[2]) ? ctl : null;
+  const key = tsCtl ? tsCtl[0] : "clean";
+  if (built.has(key)) return built.get(key);
+  const dir = mkdtempSync(join(tmpdir(), `slayer-${key}-`));
+  for (const f of TS) {
+    const src = variant(tsCtl, f)
+      .replace(/from "(\.{1,2}\/[\w/.]+)"/g, 'from "$1.js"')
+      /* 島の定義の型が読む遊び場の鍵の型（`@/components/island/layout`）は、ここでは要らない。文字列で受ける */
+      .replace('import type { SpotId } from "@/components/island/layout";', "type SpotId = string;");
+    const out = join(dir, f);
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, src);
+  }
+  execFileSync(
+    TSC,
+    ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--strict", "--rootDir", dir, "--outDir", dir, ...TS.map((f) => join(dir, f))],
+    { stdio: "inherit" },
+  );
+  const js = (f) => import(pathToFileURL(join(dir, f.replace(/\.ts$/, ".js"))).href);
+  const m = { ...(await js("v4/story/script.ts")), ...(await js("v4/story/aim.ts")), ...(await js("v4/district.ts")), ...(await js("keepers.ts")) };
+  built.set(key, m);
+  return m;
+}
+
+/**
+ * 入口のファイルから、相対の読み込みを辿った一式を、置き場の形のまま tsc に通して読む（`story_script_selftest.mjs` と同じ）。
+ * @param {string} tag 置き場の名前
+ * @param {string} entry 入口のファイル
+ * @return {Promise<object>} 入口の export
+ */
+async function compileTree(tag, entry) {
+  const base = dirname(entry);
+  const dir = mkdtempSync(join(tmpdir(), `slayer-${tag}-`));
+  const seen = new Map();
+  const walk = (file) => {
+    if (seen.has(file)) return;
+    const src = readFileSync(file, "utf8");
+    seen.set(file, src);
+    for (const m of src.matchAll(/from "(\.{1,2}\/[\w./-]+)"/g)) {
+      const next = resolve(dirname(file), `${m[1]}.ts`);
+      if (!existsSync(next)) throw new Error(`読み込む先が無い: ${m[1]}（${relative(ROOT, file)}）`);
+      walk(next);
+    }
+  };
+  walk(entry);
+  const top = [...seen.keys()].reduce((a, f) => {
+    let d = a;
+    while (!f.startsWith(d + sep)) d = dirname(d);
+    return d;
+  }, base);
+  const out = [];
+  for (const [file, src] of seen) {
+    const to = join(dir, relative(top, file));
+    mkdirSync(dirname(to), { recursive: true });
+    writeFileSync(to, src.replace(/from "(\.{1,2}\/[\w./-]+)"/g, 'from "$1.js"'));
+    out.push(to);
+  }
+  execFileSync(
+    TSC,
+    ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", ...out],
+    { stdio: "inherit" },
+  );
+  return import(pathToFileURL(join(dir, relative(top, entry)).replace(/\.ts$/, ".js")).href);
+}
+
+/* サーバーの章の骨組みは一度だけ読む（対照は画面の側だけを壊す） */
+const SERVER = await compileTree("server", SERVER_ENTRY);
+
+/* ======================================================= 見る */
+
+const same = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === 2 && b.length === 2 && a[0] === b[0] && a[1] === b[1];
+const fmt = (p) => (p ? `[${p[0]}, ${p[1]}]` : "null");
+/** 島の画面の「着いた」（`Isle4.tsx` の `nearTo` と同じ物差し） */
+const REACH = 64;
+const nearOf = (pos) => (at) => !!pos && Math.hypot(pos[0] - at[0], (pos[1] - at[1]) * 1.4) < REACH;
+/** いまのようす（足元・遊び場・地区・採集ポイント） */
+const hereOf = (m, pos, { focus = null, points = [] } = {}) => ({
+  near: nearOf(pos),
+  focus,
+  pos,
+  district: pos ? m.districtAt(pos) : null,
+  points,
+});
+/** 1つの章だけが始まっている物語の欄 */
+const storyAt = (chapter, step, { main = true, done = [], extra = [], progress, until = null } = {}) => {
+  const st = { chapter, step, until, ...(progress ? { progress } : {}) };
+  return {
+    chapter: main ? chapter : null,
+    ready: true,
+    level: null,
+    step: main ? st : null,
+    open: [st, ...extra],
+    done,
+  };
+};
+/** 手順を持つ章（初めの1つ） */
+const chapterOf = (m, step) => Object.keys(m.CHAPTER_STEPS).find((c) => m.CHAPTER_STEPS[c].includes(step));
+const isMain = (c) => c !== "bread";
+const EMOJI = /\p{Extended_Pictographic}/u;
+/** 画面に出さない字（仕組みの話。`story_script_selftest.mjs` と同じ） */
+const BAN = /サーバー|記録|送信|データ|仕様|手順|エラー/;
+
+/** 決めた表（導入クエストの行動 → 場所の ID か決まり。null は印なし） */
+const EXPECT_GUIDE = {
+  "k77:pick": "gather:pick",
+  "k77:shake": "gather:shake",
+  "k77:dispatch": "busstop",
+  "k77:cook": "kitchen",
+  "k77:eat": "kitchen",
+  "k77:receiveTrip": "busstop",
+  "k77:sellShop": null,
+  "k77:buyRecipe": "recipe",
+  "k77:n:cook:40": "kitchen",
+  "k77:media1": "media:chosen",
+  "k77:enqueue": "edit",
+  "k77:receiveEdit": "edit",
+  "k77:trip2city": "busstop",
+  "k77:media2": "media:remaining",
+  "k77:sellMedia": "store",
+  "k77:cook2": "kitchen",
+  "k77:dispatch2": "busstop",
+  "k77:adoptPet": "petshop",
+  "k77:petCare": "petshop",
+  choose: null,
+};
+/** 押す手順の行き先（台本の `act` が台所・コンロと言うものだけ） */
+const EXPECT_TAP = { "tap:dishes": "kitchen", "tap:lid": "kitchen", "tap:bake": "kitchen", "tap:knead": null };
+/** 行き先を持たない種類 */
+const NO_AIM = new Set(["memory", "quiz", "wait", "open", "wear", "own", "reward"]);
+
+/**
+ * 字の中の `useEffect(` の呼び出しの範囲（括弧を数える。字の中の括弧は数えない）。
+ * @param {string} src 字
+ * @return {[number, number][]} 範囲
+ */
+function effectRanges(src) {
+  const out = [];
+  for (const m of src.matchAll(/\buseEffect\(/g)) {
+    let depth = 0;
+    let q = null;
+    for (let i = m.index + "useEffect".length; i < src.length; i++) {
+      const c = src[i];
+      if (q) {
+        if (c === "\\") i++;
+        else if (c === q) q = null;
+        continue;
+      }
+      if (c === '"' || c === "'" || c === "`") q = c;
+      else if (c === "(") depth++;
+      else if (c === ")" && --depth === 0) {
+        out.push([m.index, i]);
+        break;
+      }
+    }
+  }
+  return out;
+}
+const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'])\/\/.*$/gm, "$1");
+
+function check(m, text) {
+  const bad = Object.fromEntries(LEGS.map((l) => [l, []]));
+  const ok = (leg, cond, what) => {
+    if (!cond) bad[leg].push(what);
+  };
+  const ids = Object.keys(m.STEPS);
+
+  /* 1. band */
+  {
+    const both = { chapter: "c4", ready: true, level: null, step: { chapter: "c4", step: "talk:nextlevel.c4", until: null },
+      open: [{ chapter: "c4", step: "talk:nextlevel.c4", until: null }, { chapter: "bread", step: "talk:fred.bread", until: null }], done: ["c1", "c2", "c3"] };
+    ok("band", m.bandOf(both)?.text === m.talkAct("nextlevel"), `メインとレシピの物語が両方進められるのに、帯が「${m.bandOf(both)?.text}」（メインの手順のはず）`);
+    const waiting = { chapter: "c6", ready: false, level: 12, step: null, open: [{ chapter: "bread", step: "memory:bread1", until: null }], done: ["c1", "c2", "c3", "c4", "c5g"] };
+    ok("band", m.bandOf(waiting)?.text === m.ISLE_WORDS.memory, `メインが段の趣味を待っているのに、帯がレシピの物語の手順でない（${m.bandOf(waiting)?.text}）`);
+    const over = { chapter: null, ready: false, level: null, step: null, open: [{ chapter: "bread", step: "tap:knead", until: null }], done: [] };
+    ok("band", m.bandOf(over)?.text === "生地をこねる", `メインが終わっているのに、帯がレシピの物語の手順でない（${m.bandOf(over)?.text}）`);
+    const alone = { chapter: "c6", ready: false, level: 12, step: null, open: [], done: [] };
+    ok("band", m.bandOf(alone)?.text === m.waitChapterLine("c6", 12) && /12/.test(m.bandOf(alone)?.text ?? ""), `待ちの章の1行が違う（${m.bandOf(alone)?.text}）`);
+    ok("band", m.bandOf({ chapter: null, ready: false, level: null, step: null, open: [], done: [] }) === null, "全部読み終えて何も無いのに帯を出す");
+    ok("band", m.bandOf(null) === null && m.bandOf(undefined) === null, "物語の欄が無いのに帯を出す");
+    const cook = storyAt("c4", "k77:n:cook:40", { progress: { n: 12, need: 40 } });
+    ok("band", m.bandOf(cook)?.n === "12/40", `導入クエストの進みが添わない（${m.bandOf(cook)?.n}）`);
+    ok("band", m.bandOf(storyAt("c1", "k77:pick", { progress: { n: 0, need: 1 } }))?.n === null, "1回の行動に進みを添えている");
+    /* 全手順の帯の字は、台本の字だけ */
+    for (const id of ids) {
+      const ch = chapterOf(m, id);
+      const st = storyAt(ch, id, { main: isMain(ch) });
+      const got = m.bandOf(st)?.text ?? null;
+      const s = m.STEPS[id];
+      const want = s.kind === "guide" ? m.guideAct(s, ch) : s.kind === "talk" || s.kind === "quiz" ? m.talkAct(s.who) : s.kind === "memory" ? m.ISLE_WORDS.memory : s.act;
+      ok("band", got === want, `${id} の帯「${got}」が台本の字「${want}」でない`);
+      ok("band", !!got && !EMOJI.test(got) && !BAN.test(got), `${id} の帯の字「${got}」に絵文字か仕組みの話がある`);
+    }
+  }
+
+  /* 2. aim */
+  {
+    const keys = Object.keys(m.GUIDE_AT);
+    const guides = ids.filter((id) => m.STEPS[id].kind === "guide").map((id) => (id.startsWith("k77:") ? id.slice(4) : id));
+    ok("aim", guides.every((g) => keys.includes(g)) && keys.every((k) => guides.includes(k)), `導入クエストの行動と場所の表が合わない（表 ${keys.join("・")}）`);
+    const inn = m.placeOf("hostel").at;
+    const nearest = (kind) => m.GATHER4[kind].reduce((a, p) => (Math.hypot(p[0] - inn[0], p[1] - inn[1]) < Math.hypot(a[0] - inn[0], a[1] - inn[1]) ? p : a));
+    const points = [...m.GATHER4.pick.map((_, i) => ({ kind: "pick", spot: i })), ...m.GATHER4.shake.map((_, i) => ({ kind: "shake", spot: i }))];
+    const here = { district: "newtown", points };
+    for (const [id, want] of Object.entries(EXPECT_GUIDE)) {
+      const ev = id.startsWith("k77:") ? id.slice(4) : id;
+      ok("aim", m.GUIDE_AT[ev] === want, `${id} の場所が ${m.GUIDE_AT[ev]}（決めた表は ${want}）`);
+      const ch = chapterOf(m, id);
+      const st = { chapter: ch, step: id, until: null };
+      const a = m.aimOf(st, here, []);
+      if (want === null) ok("aim", a === null, `${id} に印を出している（印なしのはず）`);
+      else if (want.startsWith("gather:")) {
+        const kind = want.slice(7);
+        ok("aim", !!a && same(a.at, nearest(kind)), `${id} の印 ${fmt(a?.at)} が、宿にいちばん近い${kind}の点 ${fmt(nearest(kind))} でない`);
+        ok("aim", m.aimOf(st, { district: "newtown", points: [] }, []) === null, `${id}: 出ている点が無いのに印を出す`);
+      } else if (want === "media:chosen") {
+        ok("aim", m.aimOf({ ...st, chapter: "c5g" }, here, [])?.route === "diner" && m.aimOf({ ...st, chapter: "c5p" }, here, [])?.route === "tower", `${id} が選んだ趣味の場所（美食家は料理通り・名所写真家は展望台）でない`);
+      } else if (want === "media:remaining") {
+        ok("aim", m.aimOf(st, here, ["c5g"])?.route === "tower" && m.aimOf(st, here, ["c5p"])?.route === "diner" && m.aimOf(st, here, []) === null, `${id} が選ばなかった趣味の場所でない`);
+      } else {
+        const p = m.placeOf(want);
+        ok("aim", !!p && a?.route === want && same(a.at, p.at), `${id} の印 ${a?.route}・${fmt(a?.at)} が placeOf("${want}") でない`);
+      }
+    }
+    for (const id of ids) {
+      const s = m.STEPS[id];
+      const st = { chapter: chapterOf(m, id), step: id, until: null };
+      if (s.kind === "tap") {
+        const want = EXPECT_TAP[id];
+        ok("aim", want !== undefined, `${id}: 押す手順の行き先を決めていない`);
+        const a = m.aimOf(st, here, []);
+        ok("aim", want ? a?.route === want : a === null, `${id} の行き先 ${a?.route ?? null}（決めたのは ${want}）`);
+      } else if (NO_AIM.has(s.kind)) {
+        ok("aim", m.aimOf(st, here, []) === null, `${id}（${s.kind}）に印を出している`);
+      } else {
+        ok("aim", ["guide", "talk", "go"].includes(s.kind), `${id} の種類 ${s.kind} の行き先の決まりが無い`);
+      }
+    }
+  }
+
+  /* 3. talk */
+  {
+    const whos = new Set(ids.filter((id) => m.STEPS[id].kind === "talk").map((id) => m.STEPS[id].who));
+    for (const who of whos) {
+      const want = who === "kitten" ? m.placeOf("diner")?.back ?? null : m.keeperStand(m.ISLAND4, who === "bird" ? "npc-guide" : `npc-${who}`);
+      const got = m.standOf(who);
+      ok("talk", !!want && same(got, want), `${who} の立ち位置 ${fmt(got)} が島の表 ${fmt(want)} でない`);
+    }
+    for (const id of ids.filter((x) => m.STEPS[x].kind === "talk")) {
+      const a = m.aimOf({ chapter: chapterOf(m, id), step: id, until: null }, { district: null, points: [] }, []);
+      ok("talk", !!a && same(a.at, m.standOf(m.STEPS[id].who)), `${id} の印 ${fmt(a?.at)} が話す人の立ち位置でない`);
+    }
+  }
+
+  /* 4. go */
+  {
+    const gos = ids.filter((id) => m.STEPS[id].kind === "go");
+    for (const d of m.DISTRICTS4) {
+      for (const id of gos) {
+        const st = { chapter: chapterOf(m, id), step: id, until: null };
+        const a = m.aimOf(st, { district: d.id, points: [] }, []);
+        const goal = id.slice(3);
+        const want = goal === "rest" ? m.RESTS4.find((r) => r.district === d.id)?.at : goal === "diner-back" ? m.placeOf("diner")?.back : m.placeOf(goal)?.at;
+        ok("go", !!want && !!a && same(a.at, want), `${id}（${d.name}にいる）の行き先 ${fmt(a?.at)} が ${fmt(want)} でない`);
+        if (!a) continue;
+        /* 行き先に立てば着いた、離れていれば着いていない */
+        const story = storyAt(st.chapter, id, { main: isMain(st.chapter) });
+        const at = goal === "rest" ? m.RESTS4.find((r) => r.district === d.id).at : a.at;
+        const there = hereOf(m, at);
+        ok("go", m.arrivedGo(story, there)?.step === id, `${id}（${d.name}）: 行き先 ${fmt(at)} に立っても着いたと読まない`);
+        const away = hereOf(m, [at[0] + 400, at[1] + 400]);
+        ok("go", m.arrivedGo(story, away) === null, `${id}（${d.name}）: 離れているのに着いたと読む`);
+      }
+    }
+    ok("go", m.RESTS4.length === m.DISTRICTS4.length && m.DISTRICTS4.every((d) => m.RESTS4.some((r) => r.district === d.id)), "休む場所の無い地区がある");
+  }
+
+  /* 5. no-open */
+  {
+    for (const id of ids) {
+      const k = m.STEPS[id].kind;
+      const want = k !== "guide" && k !== "open";
+      ok("no-open", m.layerSends(id) === want, `${id}（${k}）を層から${m.layerSends(id) ? "送る" : "送らない"}（${want ? "送る" : "送らない"}はず）`);
+    }
+    ok("no-open", !m.layerSends("open:nothing") && !m.layerSends(""), "台本に無い手順を送る");
+    const WANT_BOARD = { "open:book": "book", "open:level": "level", "open:daily": "level", "open:buffs": "store" };
+    for (const id of ids.filter((x) => m.STEPS[x].kind === "open")) {
+      ok("no-open", m.openBoardOf(id) === WANT_BOARD[id], `${id} の開く板が ${m.openBoardOf(id)}（${WANT_BOARD[id]} のはず）`);
+    }
+    const layer = stripComments(text["Layer4.tsx"]);
+    ok("no-open", layer.split('type: "story.step"').length - 1 === 1, "層の送り口が1つでない");
+    ok("no-open", layer.split("if (!layerSends(st.step) || sending.current) return null;").length - 1 === 1, "層の送り口の頭で、送らない手順を断っていない");
+  }
+
+  /* 6. slot */
+  {
+    const lines = text["slot4.ts"].split("\n").filter((l) => l.trim() !== "");
+    const decl = lines.filter((l) => /^export\b.*\bStoryLayer4\b/.test(l));
+    ok("slot", decl.length === 1 && decl[0] === 'export { default as StoryLayer4 } from "./story/Layer4";', `差し込み口が層を差していない（${decl.join(" / ") || "無い"}）`);
+    ok("slot", lines[lines.length - 1] === 'export { default as StoryLayer4 } from "./story/Layer4";', "差し込み口が最後の1行でない");
+    ok("slot", /export default function Layer4\(host: StoryHost4\)/.test(text["Layer4.tsx"]), "層が StoryHost4 を受ける default export でない");
+  }
+
+  /* 7. chapters */
+  {
+    const server = Object.fromEntries(SERVER.STORY.map((c) => [c.id, [...c.steps]]));
+    const mine = m.CHAPTER_STEPS;
+    const chs = new Set([...Object.keys(server), ...Object.keys(mine)]);
+    for (const c of chs) {
+      ok("chapters", JSON.stringify(server[c] ?? null) === JSON.stringify(mine[c] ?? null), `${c} の手順の並びがサーバーと違う`);
+    }
+    ok("chapters", JSON.stringify(Object.keys(server)) === JSON.stringify(Object.keys(mine)), "章の並びがサーバーと違う");
+  }
+
+  /* 8. claim */
+  {
+    const want = (story, pos, opt) => m.wantOf(story, hereOf(m, pos, opt));
+    const kitchen = m.placeOf("kitchen").at;
+    const takashi = m.standOf("takashi");
+    const chef = m.standOf("chef");
+    const fred = m.standOf("fred");
+    const nextlevel = m.standOf("nextlevel");
+    const far = [100, 100];
+    /* 近づいた NPC と話す（乗り場の前でも） */
+    const c2 = storyAt("c2", "talk:takashi.c2", { done: ["c1"] });
+    const t = want(c2, takashi, { focus: "busstop" });
+    ok("claim", t?.kind === "talk" && t.who === "takashi" && m.wantLabel(t) === "タカシおじさんと話す", `近づいたタカシおじさんと話せない（${JSON.stringify(t)}）`);
+    ok("claim", want(c2, far) === null, "離れた NPC と話すを借りる");
+    /* 思い出の場面は遊び場の前でも */
+    const mem = want(storyAt("c2", "memory:c2", { done: ["c1"] }), takashi, { focus: "busstop" });
+    ok("claim", mem?.kind === "step" && m.wantLabel(mem) === m.ISLE_WORDS.memory, `思い出の場面を借りない（${JSON.stringify(mem)}）`);
+    /* 品をそろえる・待つは、遊び場の前では借りない */
+    const own = storyAt("bread", "own:flour:2", { main: false, done: ["c1", "c2", "c3"] });
+    ok("claim", want(own, far, { focus: "market" }) === null, "品をそろえる手順が、市場の前で決めるボタンをふさぐ");
+    ok("claim", want(own, far)?.kind === "step", "品をそろえる手順を、遊び場の外で借りない");
+    const wait = storyAt("bread", "wait:ferment", { main: false, until: 9e15 });
+    ok("claim", want(wait, far, { focus: "kitchen" }) === null && want(wait, far)?.kind === "step", "待つ手順の借り方が違う");
+    /* 画面を開く・身に付けるも、遊び場の前では借りない */
+    const book = storyAt("c3", "open:book");
+    ok("claim", want(book, far, { focus: "kitchen" }) === null && want(book, far)?.kind === "step", "画面を開く手順の借り方が違う");
+    const wear = storyAt("c3", "wear:dish");
+    ok("claim", want(wear, far)?.kind === "step" && m.wantLabel(want(wear, far)) === m.ISLE_WORDS.wear, "身に付ける手順が「着せ替えを開く」でない");
+    /* 押すは、行き先があれば着いたときだけ（台所の前でも）。行き先の無いものはどこでも */
+    const dishes = storyAt("c4", "tap:dishes", { done: ["c1", "c2", "c3"] });
+    ok("claim", want(dishes, far) === null, "台所でお皿を洗う手順を、台所の外で借りる");
+    ok("claim", want(dishes, kitchen, { focus: "kitchen" })?.kind === "step", "台所でお皿を洗う手順を、台所で借りない");
+    const knead = storyAt("bread", "tap:knead", { main: false });
+    ok("claim", want(knead, far, { focus: "kitchen" })?.kind === "step", "生地をこねる手順を、どこでも借りない");
+    /* 導入クエストの手順は借りない */
+    ok("claim", want(storyAt("c3", "k77:cook"), far) === null, "導入クエストの手順で決めるボタンを借りる");
+    /* 物語の先生: 終えた会話の最後の1行。会っていなければ借りない。遊び場の前では借りない */
+    const c3cook = storyAt("c3", "k77:cook", { done: ["c1", "c2"] });
+    const r = want(c3cook, chef);
+    const lastC3 = m.STEPS["talk:chef.c3"].lines.at(-1);
+    ok("claim", r?.kind === "recall" && r.who === "chef" && r.line === lastC3, `シェフおじの終えた会話の最後の1行を出さない（${JSON.stringify(r)}）`);
+    ok("claim", want(c3cook, chef, { focus: "kitchen" }) === null, "物語の先生の一言が、遊び場の前で決めるボタンをふさぐ");
+    ok("claim", want(storyAt("c3", "go:kitchen", { done: ["c1", "c2"] }), chef) === null, "まだ会っていないシェフおじの一言を借りる");
+    const breadQuiz = { chapter: null, ready: false, level: null, step: null, open: [{ chapter: "bread", step: "quiz:water", until: null, choices: ["a", "b", "c"] }], done: ["c1", "c2", "c3", "c4", "c5g", "c6", "c7"] };
+    const rb = m.recallOf("chef", breadQuiz);
+    ok("claim", rb === m.STEPS["talk:chef.bread"].lines.at(-1), `いちばん新しい場面（パン）の最後の1行でない（${rb?.text}）`);
+    const rt = want(c3cook, takashi);
+    ok("claim", rt?.kind === "recall" && rt.line === m.STEPS["talk:takashi.c2end"].lines.at(-1), `タカシおじさんの終えた会話の最後の1行でない（${JSON.stringify(rt)}）`);
+    const c5 = storyAt("c5g", "k77:enqueue", { done: ["c1", "c2", "c3", "c4"] });
+    ok("claim", want(c5, fred) === null && want(c5, nextlevel) === null, "フレッド・ネクストレベルニキの一言を借りる（島の立ち話に任せるはず）");
+    ok("claim", m.recallOf("fred", c5) === null && m.recallOf("nextlevel", c5) === null && m.recallOf("kitten", c5) === null, "物語の先生でない人の一言を出す");
+    /* 身に付けるの見当（品の枠は料理・外食の鍵、ペットの枠は迎えた子） */
+    ok("claim", m.wearFilled("wear:dish", { item: "d:assassins-pasta" }) && m.wearFilled("wear:dish", { item: "o:x" }) && !m.wearFilled("wear:dish", { item: "r:x" }) && !m.wearFilled("wear:dish", { item: null }) && !m.wearFilled("wear:dish", null), "品の枠の見当が違う");
+    ok("claim", m.wearFilled("wear:pet", { pet: "cat" }) && !m.wearFilled("wear:pet", { pet: null }) && !m.wearFilled("wear:pet", undefined), "ペットの枠の見当が違う");
+  }
+
+  /* 9. effects */
+  {
+    const src = stripComments(text["Layer4.tsx"]);
+    const ranges = effectRanges(src);
+    const calls = [...src.matchAll(/\.(claim|route|hold)\(/g)];
+    const outside = calls.filter((c) => !ranges.some(([a, b]) => c.index > a && c.index < b));
+    ok("effects", outside.length === 0, `effect の外で呼んでいる: ${outside.map((c) => c[1]).join("・")}`);
+    for (const name of ["claim", "route", "hold"]) ok("effects", calls.some((c) => c[1] === name), `${name} を呼んでいない`);
+    ok("effects", !/\{[^}]*\b(claim|route|hold)\b[^}]*\}\s*=\s*host\b/.test(src), "host から claim・route・hold を取り出している（呼ぶ所が見えない）");
+  }
+
+  return bad;
+}
+
+function show(bad) {
+  for (const leg of LEGS) {
+    if (!bad[leg].length) console.log(`ok  ${leg}`);
+    else for (const w of bad[leg]) console.log(`✕  ${leg}: ${w}`);
+  }
+}
+
+/** 写しの字だけのもの */
+const textOf = (ctl) => Object.fromEntries(Object.keys(TEXT).map((k) => [k, variant(ctl && ctl[2] === k ? ctl : null, k)]));
+
+const BREAK = process.env.BREAK || "";
+if (BREAK) {
+  const ctl = CONTROLS.find((c) => c[0] === BREAK);
+  if (!ctl) {
+    console.log(`BREAK=${BREAK} は無い（${CONTROLS.map((c) => c[0]).join(" / ")}）`);
+    process.exit(2);
+  }
+  const bad = check(await build(ctl), textOf(ctl));
+  show(bad);
+  const failed = LEGS.filter((l) => bad[l].length);
+  console.log(`BREAK=${BREAK}: 落ちた足 ${failed.join("・") || "なし"}（狙いは ${ctl[1]}）`);
+  process.exit(failed.length ? 1 : 0);
+}
+
+let fails = 0;
+const clean = check(await build(null), textOf(null));
+show(clean);
+if (LEGS.some((l) => clean[l].length)) fails++;
+
+for (const ctl of CONTROLS) {
+  const bad = check(await build(ctl), textOf(ctl));
+  const failed = LEGS.filter((l) => bad[l].length);
+  const only = failed.length === 1 && failed[0] === ctl[1];
+  console.log(`[対照] BREAK=${ctl[0]} → ${only ? `○ ${ctl[1]} だけが落ちる` : `✕ 落ちた足: ${failed.join("・") || "なし"}（狙いは ${ctl[1]}）`}`);
+  if (!only) fails++;
+}
+const covered = LEGS.filter((l) => CONTROLS.some((c) => c[1] === l));
+if (covered.length !== LEGS.length) {
+  console.log(`対照の無い足: ${LEGS.filter((l) => !covered.includes(l)).join("・")}`);
+  fails++;
+}
+
+if (fails) {
+  console.log("落ちた");
+  process.exit(1);
+}
+console.log(`足 ${LEGS.length} 本・対照 ${CONTROLS.length} 本。島の上の物語の層は、帯・印・借りるボタンを仕様どおりに決め、画面を開く手順を層から送らない`);
