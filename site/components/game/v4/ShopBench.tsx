@@ -18,6 +18,8 @@ import { appBySlug } from "@/content/apps";
 import type { Hobby4, Res4, View4 } from "./api4";
 import { foodName } from "./GatherBench";
 import { Stars } from "./ui";
+import { Head4 } from "./Help4";
+import { useOpened } from "./useOpened";
 import "./shop4.css";
 
 /** バフ1つ（`shop.ts` の `BuffView4`） */
@@ -84,14 +86,16 @@ type Props = {
 
 export default function ShopBench({ v, busy, onSend }: Props) {
   const shop = (v as View4 & { shop?: Shop4 }).shop;
+  /* 売店（アプリの棚）を開いたとき、物語のいまの手順が「アプリの棚を開く」なら1回送る（`open4.ts`） */
+  useOpened("buffs", v.story, onSend, !!shop);
   if (!shop) return null;
   const capLeft = shop.bought.cap - shop.bought.n;
 
   return (
     <section className="lv4-card sh4" aria-labelledby="sh4-h">
-      <h2 id="sh4-h" className="lv4-h">売店</h2>
+      <Head4 id="sh4-h" help="shop">売店</Head4>
 
-      <h3 className="sh4-h">アプリのバフ</h3>
+      <h3 className="sh4-h">アプリの棚</h3>
       <ul className="sh4-buffs">
         {shop.buffs.map((b) => {
           const a = appBySlug(b.app);

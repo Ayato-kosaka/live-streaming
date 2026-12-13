@@ -34,11 +34,19 @@
 }
 
 .lv4-head {
+  position: relative;
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 12px 16px;
   align-items: center;
 }
+/* 島民レベルの「？」（`Help4.tsx`）。見出しの無い板なので、板の右上に置き、帯をその幅だけ空ける */
+.lv4-head-q {
+  position: absolute;
+  top: 8px;
+  right: 2px;
+}
+.lv4-head .lv4-bar-wrap { padding-right: 30px; }
 
 .lv4-lv {
   display: grid;

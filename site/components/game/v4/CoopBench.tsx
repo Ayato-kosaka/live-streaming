@@ -17,6 +17,7 @@ import { findPet } from "@/content/game";
 import { gameSize } from "../art";
 import type { View4 } from "./api4";
 import { holdSrc, wearName, type Book4, type Hold } from "./BookBench";
+import { Head4 } from "./Help4";
 import "./coop4.css";
 
 type Kind = "cook" | "trip" | "dine" | "shot" | "gather" | "edit";
@@ -66,7 +67,7 @@ export default function CoopBench({ v }: Props) {
 
   return (
     <section className="lv4-card co4" aria-labelledby="co4-h">
-      <h2 id="co4-h" className="lv4-h">島の発展</h2>
+      <Head4 id="co4-h" help="coop">島の発展</Head4>
       {c.rows.length ? (
         <ul className="co4-rows">
           {c.rows.map((r) => {

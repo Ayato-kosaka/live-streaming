@@ -265,7 +265,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     },
     [api, signedIn, take],
   );
-  /* 板の部品が口を直に呼んで受け取った答え（クッキング・美食家ほか）も、島の状態に映す */
+  /* 板の部品が口を直に呼んで受け取った答え（クッキング・美食家ほか）も、島の状態に映す。
+   * 物語の「開く」手順（`open4.ts`）もここから送る（知らせの行と押せない間を出さない。進んだ手順は物語の欄に出る） */
   const setViewFromBoard = useCallback((v: View4) => setView(v), []);
   const boardApi = useMemo(
     () => ({
@@ -804,10 +805,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         return (
           <>
             <Guard name="島民レベル" reset={v}>
-              <HeadCard view={v} jewels={boost?.jewels?.n ?? null} />
+              <HeadCard view={v} jewels={boost?.jewels?.n ?? null} opened={boardApi.act} />
             </Guard>
             <Guard name="デイリー" reset={v}>
-              <QuestCards view={v} busy={busy} send={send} />
+              <QuestCards view={v} busy={busy} send={send} opened={boardApi.act} />
             </Guard>
           </>
         );

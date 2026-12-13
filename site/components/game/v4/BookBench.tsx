@@ -21,6 +21,8 @@ import { recipeBySlug } from "@/content/recipes";
 import { gameSize } from "../art";
 import { dishPic4, foodPic4, rarePic4 } from "./pics";
 import type { Api4, Body4, View4 } from "./api4";
+import { Head4 } from "./Help4";
+import { useOpened } from "./useOpened";
 import "./book4.css";
 
 /** 素材の絵の参照（`bookview.ts` の `MediaRef4`） */
@@ -169,6 +171,11 @@ export default function BookBench({ v, busy, setBusy, api, setView }: Props) {
   const b = (v as View4 & { book?: Book4 }).book;
   const [part, setPart] = useState<PartId>("cook");
   const [msg, setMsg] = useState<{ text: string; bad: boolean } | null>(null);
+  /* 図鑑を開いたとき、物語のいまの手順が「図鑑を開く」なら1回送る（`open4.ts`。送れなくても板は動く） */
+  useOpened("book", v.story, (body) => api.act(body).then((r) => {
+    if (r.me) setView(r.me);
+    return r;
+  }), !!b);
   if (!b) return null;
 
   const wearable: Item[] = [];
@@ -200,13 +207,13 @@ export default function BookBench({ v, busy, setBusy, api, setView }: Props) {
 
   return (
     <section className="lv4-card bk4" aria-labelledby="bk4-h">
-      <h2 id="bk4-h" className="lv4-h">
+      <Head4 id="bk4-h" help="book">
         図鑑 <span className="bk4-total">{b.total.got} / {b.total.of}</span>
-      </h2>
+      </Head4>
       {msg ? <p className={`bk4-msg${msg.bad ? " is-bad" : ""}`} role="status">{msg.text}</p> : null}
 
       <div className="bk4-wear">
-        <h3 className="bk4-h">着せ替え</h3>
+        <Head4 as="h3" className="bk4-h" help="wear">着せ替え</Head4>
         <div className="bk4-slots">
           <div className="bk4-slot">
             <span className="bk4-k">手に持つ品</span>

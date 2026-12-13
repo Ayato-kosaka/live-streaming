@@ -7,7 +7,7 @@
  *
  * 見本の口（`?gamemock=pet,levels,rich,nochar`。ペット1匹・趣味レベル4・コイン多め・あやとの姿）で島に降り、場面ごとに
  * 遊び場へ歩いて板を開き、390×844 の画面を 2 倍で撮って幅 600 に縮め、webp（質 `QUALITY`）で
- * `site/public/play/shot/<場面>.webp` に書く。寸法は `site/app/play/page.tsx` の `SHOT` と同じ。
+ * `site/public/play/shot/<場面>.webp` に書く。寸法は `site/app/play/Stand.tsx` の `SHOT` と同じ。
  * 書き終えたら、場面ごとと合計の重さ（前 → 後）を出す。ページのエラーが1つでもあれば終了コード 1。
  *
  * ## いつ撮り直すか
@@ -31,7 +31,7 @@ const BASE = process.env.BASE || `http://127.0.0.1:${SPORT}`;
 /* `nochar`: あやとの決まった姿で歩く（写しに視聴者さんのキャラクターを「自分」として載せない。G-28 で
    着せ替え・ペットはキャラクターの有無で分けないので、板は持っている人と同じに写る） */
 const MOCK = "pet,levels,rich,nochar";
-/** 撮る画面（CSS px）と倍率。縮めた先は `page.tsx` の `SHOT` */
+/** 撮る画面（CSS px）と倍率。縮めた先は `Stand.tsx` の `SHOT` */
 const VIEW = { width: 390, height: 844 };
 const DSF = 2;
 const OUT_W = 600;
