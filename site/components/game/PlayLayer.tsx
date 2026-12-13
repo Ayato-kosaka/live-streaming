@@ -46,6 +46,7 @@ import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";
 import { liteLevel, markRunning, watchLost } from "./guard";
 import { mockFlagOf } from "./local";
 import { holdBack, markDoor } from "./backStack";
+import { holdForLeave, releaseFrames } from "./hold";
 import { UI_ART, hasGameArt } from "./art";
 import { figureOf, lookKey, type Look } from "./look";
 import { makeGeo, newFacilities, type NearZoom } from "./layout";
@@ -193,7 +194,16 @@ export default function PlayLayer(props: PlayProps) {
   const geo = useMemo(() => makeGeo(def), [def]);
   const auth = useAuth();
   const router = useRouter();
-  const leave = useCallback((href: string) => router.push(href), [router]);
+  /* 別の面へ出ていく。移り先が出るまで島を描き直さない（描き直しの重い端末で、移り先の読み込みが待たされないように。`hold.ts`） */
+  const leave = useCallback(
+    (href: string) => {
+      holdForLeave();
+      router.push(href);
+    },
+    [router],
+  );
+  /* 島の層が外れるとき（移り先が出た）に止めを解く。戻ってきた島に持ち越さない */
+  useEffect(() => releaseFrames, []);
   const scene = useRef<Scene | null>(null);
   /**
    * 近景の段（G-131・G-144。記録 #362）。big = ちかく（歩く）、small = 見わたす（歩かずカメラだけ動く）。
