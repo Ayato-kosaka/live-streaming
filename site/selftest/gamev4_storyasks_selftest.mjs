@@ -1,0 +1,459 @@
+/**
+ * **物語の側（#1810）から島の画面の側への依頼**（2026-12-13）と、**ほかの人の画面の連れたペット**（V-A03-1）の、画面の側の見張り。
+ * 口の側（第4話の「売店で売る」が `shop.sell` で進む・くらしの `card`）は `functions/selftest/game_v4_storyasks_selftest.mjs`。
+ *
+ *     node site/selftest/gamev4_storyasks_selftest.mjs
+ *     BREAK=nodish node site/selftest/gamev4_storyasks_selftest.mjs   # 守りを1つ外した写しで回す → 1
+ *
+ * ## 足（4本）
+ *
+ *  1. sell   売店の板（`ShopBench.tsx`）は食材・料理・メディア素材を買い取る（V-B07-1）。行は口の `cook.foods`・`cook.dishes`・
+ *            `shop.media` から組み（`sell4.ts`）、押すとクッキングの板と同じ `shop.sell`（`{key, n: 1}`）を送る。1日の上限は3つで1つ。
+ *            売った1行は食材・料理・写真素材・動画素材のどれでも出る（依頼1。第4話の手順「売店で売る」が売店で進む）
+ *  2. host   `StoryHost4.hideAction`: 隠しているあいだは決めるボタンも決めるキーも無い。物語の操作（`story.`）の断りは、
+ *            島の画面が字を出さない。ほかの操作の断りは出す（依頼2）
+ *  3. route  点を行き先にした印は、点を描き手に渡したあとで引く（`setTimeout` に頼らない）。最初の印が出る・行き先が替わったら
+ *            前の点を指さない・描き手ができる前の頼みも捨てない・着いたあとに点が替わっても引き直さない（依頼4。04:01）
+ *  4. pet    ほかの人の印の `pet`（英小文字・数字・ハイフン 30 字まで）を読み、近い順の人に渡し、描き手は Ver.4 の島だけで描く。
+ *            いまの版の島は1画素も変えない（印に `pet` が無ければ渡すものは前と同じ・描き手は `v4` が無ければ描かない）。
+ *            書く側: Ver.4 の島の書く印に連れている子を載せ、形の合う字だけを `gameWalk` に書き（ルールが受ける形。PR #1835）、
+ *            連れる子を替えたら止まっていても書き直す。いまの版の層の書く印は前と同じ（ペットを載せない）
+ *
+ * TS は**その場で tsc に通して**動かす（`gamev4_islegaps_selftest.mjs` と同じ手）。写しを置かない。
+ *
+ * ## 対照（わざと壊すと、その足だけが落ちる）
+ *
+ * `BREAK=<名前>` で、その写しだけで回して終了コード 1 を返す。名前なしで回すと、全部の対照が狙った足だけを赤くすることも見る。
+ */
+
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const SITE = join(HERE, "..");
+const TSC = join(SITE, "node_modules", ".bin", "tsc");
+const GAME = join(SITE, "components", "game");
+const V4 = join(GAME, "v4");
+const read = (p) => readFileSync(p, "utf8");
+const SRC = {
+  "sell4.ts": read(join(V4, "sell4.ts")),
+  "host4.ts": read(join(V4, "host4.ts")),
+  "walkers.ts": read(join(GAME, "walkers.ts")),
+  "ShopBench.tsx": read(join(V4, "ShopBench.tsx")),
+  "slot4.ts": read(join(V4, "slot4.ts")),
+  "Isle4.tsx": read(join(V4, "Isle4.tsx")),
+  "walk4.ts": read(join(V4, "walk4.ts")),
+  "scene.ts": read(join(GAME, "scene.ts")),
+  "PlayLayer.tsx": read(join(GAME, "PlayLayer.tsx")),
+};
+
+function stop(why) {
+  console.log(`✕ 見張れません: ${why}`);
+  process.exit(2);
+}
+
+/** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
+const CONTROLS = [
+  ["nodish", "sell", "sell4.ts", "    ...(v.cook?.dishes ?? [])\n", "    ...([] as NonNullable<NonNullable<SellIn4[\"cook\"]>[\"dishes\"]>)\n"],
+  ["mediaonly", "sell", "ShopBench.tsx", "  const rows = sellRows4(v as View4 & SellIn4);", "  const rows = sellRows4({ shop });"],
+  ["nocap", "sell", "sell4.ts", "  return row.n > 0 && sold.coins + row.value <= sold.cap;", "  return row.n > 0;"],
+  ["mutesold", "sell", "sell4.ts", '  if (key.startsWith("m:")) return { kind: "food", id: key.slice(2) };\n', ""],
+  ["showhidden", "host", "Isle4.tsx", "  const shownAction = actionHidden ? null : action;", "  const shownAction = action;"],
+  ["keyhidden", "host", "Isle4.tsx", "  runAction.current = () => shownAction?.run();", "  runAction.current = () => action?.run();"],
+  ["loudstory", "host", "Isle4.tsx", "        take(r, storyOp4(body.type));", "        take(r);"],
+  ["mutestory", "host", "host4.ts", '  return type.startsWith("story.");', '  return type.startsWith("story") || type.startsWith("shop.");'],
+  ["timeout", "route", "Isle4.tsx", "    routeWant.current = GOAL4;\n    setGoal({ x: to[0], y: to[1] });",
+    '    setGoal({ x: to[0], y: to[1] });\n    window.setTimeout(() => scene.current?.setRoute("goal"), 0);'],
+  ["order", "route", "Isle4.tsx",
+    "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current);",
+    "    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current);\n    scene.current?.setSpots(spots);"],
+  ["nowait", "route", "host4.ts", "  if (want === GOAL4 && !spots.some((s) => s.id === GOAL4)) return want;\n", ""],
+  ["v3pet", "pet", "scene.ts", "  const walkerPets = !!opts.v4;", "  const walkerPets = true;"],
+  ["badpet", "pet", "walkers.ts", "    ...(r.pet && WALK_PET.test(r.pet) ? { pet: r.pet } : {}),", "    ...(r.pet ? { pet: r.pet } : {}),"],
+  ["nopick", "pet", "walkers.ts", "      ...(r.pet ? { pet: r.pet } : {}),\n    }));", "    }));"],
+  ["nowrite", "pet", "walkers.ts", "  if (m.pet && WALK_PET.test(m.pet)) f.pet = { stringValue: m.pet };\n", ""],
+  ["badwrite", "pet", "walkers.ts", "  if (m.pet && WALK_PET.test(m.pet)) f.pet", "  if (m.pet) f.pet"],
+  ["nomark", "pet", "walk4.ts", "    pet: wear?.pet ?? null,\n", "    pet: null,\n"],
+  ["notick", "pet", "walkers.ts", "wear: m.wear, pet };", "wear: m.wear };"],
+  ["nopetmove", "pet", "walkers.ts", " ||\n        pet !== last.pet;", ";"],
+];
+const LEGS = ["sell", "host", "route", "pet"];
+
+/* ---------------------------------------------------------------- 組み立て */
+
+/** walkers.ts の `@/` の道を小さな身代わりに差し替える（`walkers_selftest.mjs` と同じ手） */
+function walkersSrc(src) {
+  const body = src
+    .replace(/from "@\/lib\/firebase"/, 'from "./firebase"')
+    .replace(/from "@\/lib\/hereKey"/, 'from "./hereKey"')
+    .replace(/^import type .*$/gm, "");
+  return `type Held = { dish: string; x: number; y: number; s: number };
+type Wear = { dish: string | null; x: number; y: number; s: number; pet?: string | null };
+type Pose = { x: number; y: number; dir: "side" | "front" | "back"; left: boolean; walking: boolean; mode: "far" | "near" };
+type WalkerIn = { key: string; icon: string; x: number; y: number; left: boolean; walking: boolean; held: Held | null; pet?: string | null };
+${body}`;
+}
+
+/** walk4.ts の `@/` の型の道を、同じ形の型に差し替える */
+function walk4Src(src) {
+  return `type Wear = { dish: string | null; x: number; y: number; s: number; pet?: string | null };\n${src.replace(/^import type .*$/gm, "")}`;
+}
+
+/** TS のファイルを tsc に通して読む（型の文句は数えない。組み立てられたものだけ読む） */
+function compile(files) {
+  const work = mkdtempSync(join(tmpdir(), "gv4asks-"));
+  const out = join(work, "out");
+  mkdirSync(join(work, "src"));
+  for (const [name, src] of Object.entries(files)) writeFileSync(join(work, "src", name), src);
+  symlinkSync(join(SITE, "node_modules"), join(work, "node_modules"));
+  writeFileSync(
+    join(work, "tsconfig.json"),
+    JSON.stringify({
+      compilerOptions: {
+        target: "ES2022",
+        lib: ["dom", "ES2022"],
+        module: "commonjs",
+        moduleResolution: "node",
+        esModuleInterop: true,
+        skipLibCheck: true,
+        strict: true,
+        noEmitOnError: false,
+        outDir: out,
+        rootDir: join(work, "src"),
+      },
+      files: Object.keys(files).map((n) => join(work, "src", n)),
+    }),
+  );
+  try {
+    execFileSync(TSC, ["-p", join(work, "tsconfig.json")], { stdio: "pipe" });
+  } catch {
+    /* 型の文句はここでは数えない（tsc 2本が見る） */
+  }
+  const req = createRequire(join(work, "x.js"));
+  const mods = {};
+  try {
+    for (const name of Object.keys(files)) mods[name] = req(join(out, name.replace(/\.tsx?$/, ".js")));
+  } catch (e) {
+    rmSync(work, { recursive: true, force: true });
+    stop(`組み立てて読めない: ${String(e?.message ?? e).split("\n")[0]}`);
+  }
+  return { mods, done: () => rmSync(work, { recursive: true, force: true }) };
+}
+
+/** 字の中に、その字が在るか（在らなければ理由） */
+const has = (text, needle, why) => (text.includes(needle) ? null : why);
+const first = (...xs) => xs.find((x) => x !== null && x !== undefined && x !== true) ?? true;
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/* ---------------------------------------------------------------- 1. sell */
+
+/** 第4話の「売店で売る」の人（素材を持たない。食材と料理だけ）。値は口の形（`parts/cook.ts` の `cookView`・`shop.ts` の `shopView`） */
+function viewAtSellShop() {
+  return {
+    cook: {
+      foods: [
+        { key: "m:egg", food: "egg", n: 2, value: 4 },
+        { key: "m:flour", food: "flour", n: 0, value: 3 },
+      ],
+      dishes: [{ key: "d:assassins-pasta:2", dish: "assassins-pasta", star: 2, n: 1, value: 30, gain: 5 }],
+    },
+    shop: { media: [], sold: { coins: 0, cap: 300 } },
+  };
+}
+
+function sellLeg(src, { sell }) {
+  const v = viewAtSellShop();
+  const rows = sell.sellRows4(v);
+  const keys = rows.map((r) => r.key);
+  if (!same(keys, ["m:egg", "d:assassins-pasta:2"])) return `第4話の人の売る行が [${keys.join(", ")}]（食材と料理の2行のはず。持っていない品は並べない）`;
+  if (rows[0].kind !== "food" || rows[0].value !== 4 || rows[1].kind !== "dish" || rows[1].star !== 2 || rows[1].value !== 30) {
+    return `売る行の値が口の答えと違う（${JSON.stringify(rows)}）`;
+  }
+  for (const r of rows) {
+    const b = sell.sellBody4(r);
+    if (!same(b, { type: "shop.sell", key: r.key, n: 1 })) return `押すと送る中身がクッキングの板と違う（${JSON.stringify(b)}）`;
+  }
+  const media = sell.sellRows4({ ...v, shop: { media: [{ key: "f:white-stairs:3", kind: "photo", dish: "white-stairs", name: "白い階段", star: 3, n: 1, value: 50 }] } });
+  if (!same(media.map((r) => r.kind), ["food", "dish", "media"])) return `素材の行が食材と料理のあとに並ばない（${media.map((r) => r.kind)}）`;
+  if (!sell.canSell4({ n: 1, value: 30 }, { coins: 270, cap: 300 })) return "上限ちょうどまでの1つを売れない";
+  if (sell.canSell4({ n: 1, value: 31 }, { coins: 270, cap: 300 })) return "1日の買い取りの上限を超えて売れる";
+  const kinds = ["m:egg", "d:assassins-pasta:2", "v:shopska:1", "f:white-stairs:3"].map((k) => sell.soldOf4(k)?.kind);
+  if (!same(kinds, ["food", "dish", "video", "photo"])) return `売った1行の種類が読めない（${kinds}）`;
+  const shop = src["ShopBench.tsx"];
+  return first(
+    has(shop, "  const rows = sellRows4(v as View4 & SellIn4);", "売店の板が、口の答え全体（クッキングの欄を含む）から売る行を組まない"),
+    has(shop, "onClick={() => void onSend(sellBody4(r))}", "売店の板が、行を押して shop.sell を送らない"),
+    has(shop, "disabled={busy || !canSell4(r, shop.sold)}", "売店の板が、1日の買い取りの上限で押せなくならない"),
+    has(shop, '{group("food", "食材")}', "売店の板に食材を売る欄が無い"),
+    has(shop, '{group("dish", "料理")}', "売店の板に料理を売る欄が無い"),
+    has(shop, "const what = sold ? soldOf4(sold.key) : null;", "売った1行が、素材のほか（食材・料理）で出ない"),
+  );
+}
+
+/* ---------------------------------------------------------------- 2. host */
+
+function hostLeg(src, { host }) {
+  for (const [type, want] of [["story.step", true], ["story.tip", true], ["shop.sell", false], ["gather", false], ["storybook.open", false]]) {
+    if (host.storyOp4(type) !== want) return `${type} を物語の操作と${want ? "読まない" : "読む"}（断りの字を${want ? "島の画面が重ねて出す" : "出さない"}）`;
+  }
+  const slot = src["slot4.ts"];
+  const isle = src["Isle4.tsx"];
+  const takeAt = isle.indexOf("const take = useCallback(");
+  const take = isle.slice(takeAt, isle.indexOf("const send = useCallback(", takeAt));
+  return first(
+    has(slot, "  hideAction: (on: boolean) => void;", "物語の層に渡すものに hideAction が無い"),
+    has(isle, "    hideAction: setActionHidden,", "島の画面が物語の層に hideAction を渡さない"),
+    has(isle, "  const shownAction = actionHidden ? null : action;", "隠しているあいだも決めるボタンを出す"),
+    has(isle, "  runAction.current = () => shownAction?.run();", "隠しているあいだも決めるキーで決めるボタンが走る"),
+    /\{action && !sheet/.test(isle) ? "隠したボタンとは別に、決めるボタンを描く所がある" : null,
+    has(isle, "{shownAction && !sheet && !talk && zoomBtn.zoom === \"big\" && (", "決めるボタンが、隠すかどうかを見ない"),
+    has(isle, "        take(r, storyOp4(body.type));", "物語の操作の断りに、島の画面が字を出す"),
+    /\} else \{\n\s+if \(quiet\) return;\n\s+line = whyOf\(r\.why\);/.test(take) ? null : "静かにする印で、断りの字だけを止めていない",
+  );
+}
+
+/* ---------------------------------------------------------------- 3. route */
+
+/**
+ * 描き手の身代わり。行き方は、最後に渡された点から引く（`scene.ts` の `setRoute` と同じく、点が無ければ消える）
+ * @return 身代わり
+ */
+function fakeScene() {
+  const s = {
+    spots: [],
+    route: null,
+    calls: [],
+    setSpots(list) {
+      s.spots = list;
+      s.calls.push("spots");
+    },
+    setRoute(id) {
+      const p = id ? s.spots.find((x) => x.id === id) : null;
+      s.route = p ? { id, x: p.x, y: p.y } : null;
+      s.calls.push(`route:${id}`);
+    },
+  };
+  return s;
+}
+
+function routeLeg(src, { host }) {
+  const G = host.GOAL4;
+  const base = [{ id: "busstop", x: 10, y: 10 }];
+  const spotsOf = (goal, extra = []) => [...base, ...extra, ...(goal ? [{ id: G, x: goal.x, y: goal.y }] : [])];
+  /* 点を描き手に渡す effect（`Isle4.tsx`）: 点を渡してから、待っている行き先を引く */
+  const effect = (scene, spots, want) => {
+    scene?.setSpots(spots);
+    return host.routeAfterSpots4(scene, spots, want);
+  };
+  const sc = fakeScene();
+  /* 1回目の点（最初の印） */
+  let want = effect(sc, spotsOf({ x: 100, y: 200 }), G);
+  if (!sc.route || sc.route.x !== 100 || sc.route.y !== 200) return `点を行き先にしたのに、最初の印が出ない（${JSON.stringify(sc.route)}）`;
+  if (want !== null) return "引いたあとも、行き先を待ち続ける";
+  /* 行き先が替わる */
+  want = effect(sc, spotsOf({ x: 300, y: 400 }), G);
+  if (!sc.route || sc.route.x !== 300) return `行き先を替えたのに、前の点を指す（${JSON.stringify(sc.route)}）`;
+  /* 点がまだ渡っていない回（ほかの理由で effect が先に回った）は、引かずに待つ */
+  const s2 = fakeScene();
+  want = effect(s2, spotsOf(null), G);
+  if (want !== G || s2.calls.some((c) => c.startsWith("route:"))) return "点が渡る前に、点の無い行き先を引く（印が出ない）";
+  want = effect(s2, spotsOf({ x: 5, y: 6 }), want);
+  if (!s2.route || s2.route.x !== 5) return "点が渡ったあとに、待っていた行き先を引かない";
+  /* 描き手ができる前の頼みは捨てない */
+  want = effect(null, spotsOf({ x: 7, y: 8 }), G);
+  if (want !== G) return "描き手ができる前の頼みを捨てる";
+  const s3 = fakeScene();
+  want = effect(s3, spotsOf({ x: 7, y: 8 }), want);
+  if (!s3.route || s3.route.x !== 7) return "描き手ができたあとに、待っていた行き先を引かない";
+  /* 着いて消えたあと、採集の点が替わっても引き直さない */
+  s3.route = null;
+  want = effect(s3, spotsOf({ x: 7, y: 8 }, [{ id: "g:p1", x: 1, y: 1 }]), want);
+  if (s3.route) return "着いたあとに点が替わると、また印を出す";
+  /* 遊び場の鍵は、点を待たずに引く */
+  const s4 = fakeScene();
+  s4.setSpots([{ id: "kitchen", x: 50, y: 60 }]);
+  if (host.routeAfterSpots4(s4, s4.spots, "kitchen") !== null || s4.route?.id !== "kitchen") return "遊び場の鍵の行き先を引かない";
+  const isle = src["Isle4.tsx"];
+  const r0 = isle.indexOf("const routeTo = useCallback(");
+  const routeTo = isle.slice(r0, isle.indexOf("const nearTo = useCallback(", r0));
+  return first(
+    has(isle, "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current);\n  }, [spots, tick]);",
+      "点を渡す effect の中で、点を渡したあとに行き先を引かない"),
+    has(routeTo, "    routeWant.current = GOAL4;\n    setGoal({ x: to[0], y: to[1] });", "点を行き先にするとき、点を足して待つ形になっていない"),
+    /setTimeout/.test(routeTo) ? "行き先を setTimeout で引く（点が渡る前に引くことがある）" : null,
+    has(isle, "if (goal) out.push({ id: GOAL4, x: goal.x, y: goal.y, focus: false });", "足す点の鍵が、待つ行き先の鍵（GOAL4）と違う"),
+  );
+}
+
+/* ---------------------------------------------------------------- 4. pet */
+
+async function petLeg(src, { walkers, walk4 }) {
+  const W = walkers;
+  const base = { icon: "c1", x: 0, y: 0, dir: "side", left: false, walking: true, gone: false, dish: null, wx: NaN, wy: NaN, ws: NaN, at: 1 };
+  const r1 = W.rowOf("k1", { ...base, pet: "kuro-bell" });
+  if (r1?.pet !== "kuro-bell") return `印のペットを読まない（${JSON.stringify(r1)}）`;
+  for (const bad of ["Kuro", "kuro bell", "x".repeat(31), "../a"]) {
+    const r = W.rowOf("k2", { ...base, pet: bad });
+    if (!r) return `形の違うペットの字（${bad}）で、人まで捨てる`;
+    if ("pet" in r) return `形の違うペットの字（${bad}）を通す`;
+  }
+  if (!W.WALK_PET.test("x".repeat(30)) || W.WALK_PET.test("x".repeat(31))) return "ペットの字の長さが30字までになっていない";
+  const near = W.pickNear([{ ...W.rowOf("a", { ...base, pet: "kuro" }), key: "a" }, W.rowOf("b", base)], { x: 0, y: 0 });
+  const byKey = Object.fromEntries(near.map((w) => [w.key, w]));
+  if (byKey.a?.pet !== "kuro") return "読んだペットを描き手へ渡さない";
+  if ("pet" in (byKey.b ?? {})) return "ペットの無い印に、ペットの欄を足して渡す（いまの版の島に渡すものが変わる）";
+  /* 見本の歩く人: `pets` を渡したときだけ連れる */
+  const withPets = await W.mockWalk("mock:me", { bots: 3, at: () => ({ x: 0, y: 0 }), pets: ["kuro", "kuro-bell"] }).read(0);
+  const pets = withPets.filter((r) => r.key.startsWith("mock:bot:")).map((r) => r.pet ?? null);
+  if (!same(pets, ["kuro", "kuro-bell", null])) return `見本の歩く人のペットが [${pets}]`;
+  const none = await W.mockWalk("mock:me", { bots: 3, at: () => ({ x: 0, y: 0 }) }).read(0);
+  if (none.some((r) => "pet" in r)) return "pets を渡さない見本（いまの版の島）の人がペットを連れる";
+  /* 書く側（ルールの `gameWalk` が `pet` を受けるようになった。運営 2026-12-13、PR #1835）: 形の合う字だけを書く */
+  const bodies = [];
+  globalThis.fetch = async (_url, init) => {
+    bodies.push(JSON.parse(init.body));
+    return { ok: true, json: async () => ({}) };
+  };
+  const fieldsOf = async (pet) => {
+    bodies.length = 0;
+    const m = { icon: "c1", x: 1, y: 2, dir: "side", left: false, walking: true, wear: null, ...(pet === undefined ? {} : { pet }) };
+    await W.restWalk("balkansvfour", "u1", async () => "t").put(m);
+    return bodies[0]?.writes?.[0]?.update?.fields ?? null;
+  };
+  const fk = await fieldsOf("kuro-bell");
+  if (!fk?.icon) return "印の書き込みを読めない（身代わりが壊れている）";
+  if (fk.pet?.stringValue !== "kuro-bell") return `連れているペットを印に書かない（${JSON.stringify(fk.pet)}）`;
+  for (const bad of ["Kuro", "x".repeat(31), null, undefined]) {
+    const f = await fieldsOf(bad);
+    if (f && "pet" in f) return `形の違うペットの字・無いペット（${bad}）を印に書く（ルールが書類ごと断り、歩く姿が止まる）`;
+  }
+  /* 書く印に、自分の連れているペットを載せる（Ver.4 の島。島に絵の在る子だけが着せ替えに入っている） */
+  const wear = { dish: null, x: 0.7, y: 0.6, s: 0.3, pet: "kuro" };
+  if (walk4.walkMark4({ kind: "char", id: "c1" }, wear)?.pet !== "kuro") return "Ver.4 の島の書く印に、連れているペットが載らない";
+  if (walk4.walkMark4({ kind: "char", id: "c1" }, { ...wear, pet: null })?.pet !== null) return "ペットを連れていない人の書く印に、ペットが載る";
+  /* 歩く姿の書き手: 印のペットを送り、連れる子を替えたら、止まっていてもすぐ書き直す */
+  globalThis.window = { setInterval: (f, ms) => setInterval(f, ms), clearInterval: (id) => clearInterval(id), addEventListener() {}, removeEventListener() {} };
+  globalThis.document = { visibilityState: "visible", addEventListener() {}, removeEventListener() {} };
+  const puts = [];
+  let mark = { icon: "c1", wear: null, pet: "kuro" };
+  const link = { self: async () => "me", put: async (m) => (puts.push(m), true), gone() {}, read: async () => [] };
+  const stopWalk = W.startWalk({
+    link,
+    pose: () => ({ x: 10, y: 10, dir: "front", left: false, walking: false, mode: "near" }),
+    mark: () => mark,
+    show: () => {},
+    now: () => Date.now(),
+    host: {},
+  });
+  const waitFor = async (cond, ms) => {
+    const t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      if (cond()) return true;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    return cond();
+  };
+  try {
+    if (!(await waitFor(() => puts.length >= 1, 3000))) return "歩く姿の書き手が、印を書かない（身代わりが壊れている）";
+    if (puts[0].pet !== "kuro") return `歩く姿の書き手が、連れているペットを印に載せない（${JSON.stringify(puts[0])}）`;
+    await new Promise((r) => setTimeout(r, W.WALK.writeMs + 100));
+    mark = { ...mark, pet: null };
+    if (!(await waitFor(() => puts.length >= 2, 2500))) return "連れる子を外しても、止まっているあいだ印を書き直さない（ほかの人の画面に前の子が残る）";
+    if (puts[1].pet !== null) return `外したペットを印に載せ続ける（${JSON.stringify(puts[1])}）`;
+  } finally {
+    stopWalk();
+  }
+  const scene = src["scene.ts"];
+  const isle = src["Isle4.tsx"];
+  return first(
+    has(scene, "  const walkerPets = !!opts.v4;", "描き手が、ほかの人のペットを Ver.4 の島のほかでも描く"),
+    has(scene, "      const pet = walkerPets ? (w.pet ?? null) : null;", "描き手が、ほかの人のペットを描くかを Ver.4 の島で分けない"),
+    has(scene, "      if (v.pet) stepWalkerPet(v, v.pet, dt, moving || v.walking);", "ほかの人のペットが、その人について歩かない"),
+    has(scene, "    v.pet?.box.destroy({ children: true });", "ほかの人を片づけても、ペットが残る"),
+    has(isle, "pets: MOCK_PETS4 });", "Ver.4 の島の撮影の台で、見本の歩く人がペットを連れない"),
+    /pets:/.test(src["PlayLayer.tsx"]) ? "いまの版の層が、見本の歩く人にペットを連れさせる" : null,
+    has(src["PlayLayer.tsx"], "{ icon: look.id, wear: view.wear }", "いまの版の層の書く印が、前と違う（ペットを載せていないかを見られない）"),
+  );
+}
+
+/* ---------------------------------------------------------------- 回す */
+
+function swap(text, ctl) {
+  const n = text.split(ctl[3]).length - 1;
+  if (n !== 1) stop(`対照 ${ctl[0]}: 書き換える字が ${n} か所（1か所のはず）`);
+  return text.replace(ctl[3], ctl[4]);
+}
+
+async function runLegs(ctl) {
+  const src = { ...SRC };
+  if (ctl) src[ctl[2]] = swap(src[ctl[2]], ctl);
+  const c = compile({
+    "sell4.ts": src["sell4.ts"],
+    "host4.ts": src["host4.ts"],
+    "walkers.ts": walkersSrc(src["walkers.ts"]),
+    "walk4.ts": walk4Src(src["walk4.ts"]),
+    "firebase.ts": 'export const FIREBASE = { projectId: "p", apiKey: "k" };\n',
+    "hereKey.ts": "export async function hereKey(uid: string): Promise<string | null> { return `k-${uid}`; }\n",
+  });
+  try {
+    const mods = { sell: c.mods["sell4.ts"], host: c.mods["host4.ts"], walkers: c.mods["walkers.ts"], walk4: c.mods["walk4.ts"] };
+    const guard = async (f) => {
+      try {
+        return await f();
+      } catch (e) {
+        return `投げた: ${String(e?.message ?? e).split("\n")[0]}`;
+      }
+    };
+    return {
+      sell: await guard(() => sellLeg(src, mods)),
+      host: await guard(() => hostLeg(src, mods)),
+      route: await guard(() => routeLeg(src, mods)),
+      pet: await guard(() => petLeg(src, mods)),
+    };
+  } finally {
+    c.done();
+  }
+}
+
+/* 見本の行き来（localStorage）とタイマーの身代わり */
+const store = new Map();
+globalThis.localStorage = {
+  getItem: (k) => (store.has(k) ? store.get(k) : null),
+  setItem: (k, v) => store.set(k, String(v)),
+  removeItem: (k) => store.delete(k),
+};
+
+function show(r) {
+  let bad = 0;
+  for (const leg of LEGS) {
+    const good = r[leg] === true;
+    if (!good) bad++;
+    console.log(`  ${good ? "ok" : "NG"}   ${leg}${good ? "" : `  … ${r[leg]}`}`);
+  }
+  return bad;
+}
+
+const only = process.env.BREAK;
+if (only) {
+  const ctl = CONTROLS.find((c) => c[0] === only) ?? stop(`知らない BREAK: ${only}`);
+  console.log(`# 物語の側からの依頼と、ほかの人のペット（画面の側。BREAK=${only}）`);
+  process.exit(show(await runLegs(ctl)) ? 1 : 0);
+}
+
+console.log("# 物語の側からの依頼と、ほかの人のペット（画面の側）");
+let bad = show(await runLegs(null));
+console.log("\n# 対照: 守りを1本ずつ外すと、狙った足だけが落ちる");
+for (const ctl of CONTROLS) {
+  store.clear();
+  const got = await runLegs(ctl);
+  const red = LEGS.filter((l) => got[l] !== true);
+  const good = red.length === 1 && red[0] === ctl[1];
+  if (!good) bad++;
+  console.log(`  ${good ? "ok" : "NG"}   BREAK=${ctl[0]} → ${good ? `落ちたのは ${ctl[1]} だけ` : `落ちた: [${red.join(", ")}] 狙い: [${ctl[1]}]`}`);
+}
+console.log(`\n足 ${LEGS.length} 本・対照 ${CONTROLS.length} 本 / 落ちた ${bad}`);
+process.exit(bad ? 1 : 0);

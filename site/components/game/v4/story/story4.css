@@ -188,6 +188,35 @@
   font-weight: 800;
   cursor: pointer;
 }
+/*
+ * 写真のある場面（`MemoryCard.tsx`）。写真は枠いっぱいに敷き、切らずに収める（4:3 の写真は左右に紙の地が出る。
+ * 撮った人が名前・チャットを見て切り落とした形のまま見せる）。再生の印はまん中、時刻の札は下に紙の札で重ねる
+ */
+.st4-mem-play.has-photo {
+  position: relative;
+}
+.st4-mem-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.st4-mem-play.has-photo > svg {
+  position: relative;
+}
+.st4-mem-play.has-photo > span {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 12px;
+  border: 2px solid var(--frame-dark);
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  font-size: var(--fs-note);
+  white-space: nowrap;
+}
 .st4-mem-date {
   margin: 0;
   color: var(--ink-2);

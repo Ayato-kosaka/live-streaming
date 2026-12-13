@@ -4,8 +4,11 @@
  * **島のくらし Ver.4 の確かめ台の、売店とアプリのバフの欄。**（#1772。`/me/game-v4` だけが使う）
  *
  * 口が返す `shop`（`functions/src/game/v4/shop.ts` の `shopView`）を並べ、本物の操作を送る:
- * 食材とバフの品を買う（`shop.buy`）・バフを使う（`buff.use`）・動画素材と写真素材を売る（`shop.sell`）。
- * 食材と料理を売る欄はクッキングの欄（`CookBench`）にある。
+ * 食材とバフの品を買う（`shop.buy`）・バフを使う（`buff.use`）・食材と料理とメディア素材を売る（`shop.sell`）。
+ *
+ * - **売店は食材・料理・メディア素材を買い取る**（V-B07-1）。食材と料理の行は口の `cook.foods`・`cook.dishes`
+ *   （クッキングの板と同じ値・同じ `shop.sell`）から、メディア素材の行は `shop.media` から組む（`sell4.ts`）。
+ *   物語の第4話の「売店で売る」（K-77 の `sellShop`）は、素材をまだ持っていない時期に来るため（#1810）
  *
  * - **アプリの名前・紹介・アイコンは `content/apps.ts` から引く**（V-D04-1。ここに字を書き写さない）。
  *   アプリの紹介のページ（`/apps/<slug>`）への入口を置く（V-D04-6。インストールは求めない）
@@ -15,8 +18,10 @@
  */
 
 import { appBySlug } from "@/content/apps";
+import { recipeBySlug } from "@/content/recipes";
 import type { Hobby4, Res4, View4 } from "./api4";
 import { foodName } from "./GatherBench";
+import { canSell4, sellBody4, sellRows4, soldOf4, type SellIn4, type SellRow4 } from "./sell4";
 import { Stars } from "./ui";
 import { Head4 } from "./Help4";
 import { useOpened } from "./useOpened";
@@ -62,9 +67,21 @@ function state(b: Buff4): string | null {
 }
 
 const appName = (slug: string) => appBySlug(slug)?.name ?? slug;
+const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
 
-/** 売店の操作で起きたことを1行に（確かめ台の上の知らせ） */
-export function shopLine(got: Record<string, unknown> | undefined): string | null {
+/** 売る行の名前（食材・料理・メディア素材） */
+function rowName(r: SellRow4, foods?: Record<string, string>): string {
+  if (r.kind === "food") return foodName(r.food, foods);
+  if (r.kind === "dish") return dishName(r.dish);
+  return `${r.name}の${r.media === "photo" ? "写真素材" : "動画素材"}`;
+}
+
+/**
+ * 売店の操作で起きたことを1行に（確かめ台の上の知らせ）。
+ * @param got 口の答えの `got`
+ * @param foods 地域の素材の名前（口の `travel.names.foods`。無ければ食材の表の名前だけ）
+ */
+export function shopLine(got: Record<string, unknown> | undefined, foods?: Record<string, string>): string | null {
   const b = got?.bought as { key: string; n: number; coins: number } | undefined;
   if (b) {
     const what = b.key.startsWith("b:") ? appName(b.key.slice(2)) : foodName(b.key.replace(/^m:/, ""));
@@ -73,8 +90,11 @@ export function shopLine(got: Record<string, unknown> | undefined): string | nul
   const u = got?.used as { app: string } | undefined;
   if (u) return `${appName(u.app)}を使いました`;
   const sold = got?.sold as { key: string; n: number; coins: number } | undefined;
-  if (sold?.key.startsWith("v:")) return `動画素材を売りました（コイン +${sold.coins}）`;
-  return null;
+  const what = sold ? soldOf4(sold.key) : null;
+  if (!sold || !what) return null;
+  const name =
+    what.kind === "food" ? foodName(what.id, foods) : what.kind === "dish" ? dishName(what.id) : what.kind === "photo" ? "写真素材" : "動画素材";
+  return `${name}を売りました（コイン +${sold.coins}）`;
 }
 
 type Props = {
@@ -90,6 +110,30 @@ export default function ShopBench({ v, busy, onSend }: Props) {
   useOpened("buffs", v.story, onSend, !!shop);
   if (!shop) return null;
   const capLeft = shop.bought.cap - shop.bought.n;
+  const rows = sellRows4(v as View4 & SellIn4);
+  const names = v.travel?.names?.foods;
+  const group = (kind: SellRow4["kind"], label: string) => {
+    const list = rows.filter((r) => r.kind === kind);
+    if (!list.length) return null;
+    return (
+      <>
+        <h4 className="sh4-sub">{label}</h4>
+        <ul className="sh4-foods">
+          {list.map((r) => (
+            <li key={r.key}>
+              <span className="sh4-grow">
+                <b>{rowName(r, names)}</b> ×{r.n}
+                {r.kind === "food" ? null : <Stars n={r.star} size={12} />}
+              </span>
+              <button type="button" className="lv4-btn" disabled={busy || !canSell4(r, shop.sold)} onClick={() => void onSend(sellBody4(r))}>
+                売る {r.value}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </>
+    );
+  };
 
   return (
     <section className="lv4-card sh4" aria-labelledby="sh4-h">
@@ -147,25 +191,16 @@ export default function ShopBench({ v, busy, onSend }: Props) {
         ))}
       </ul>
 
-      <h3 className="sh4-h">素材を売る</h3>
+      <h3 className="sh4-h">売る</h3>
       <p className="lv4-sub">今日の買い取り {shop.sold.coins} / {shop.sold.cap} コイン</p>
-      {shop.media.length ? (
-        <ul className="sh4-foods">
-          {shop.media.map((m) => (
-            <li key={m.key}>
-              <span className="sh4-grow">
-                <b>{m.name}の{m.kind === "photo" ? "写真素材" : "動画素材"}</b> ×{m.n}
-                <Stars n={m.star} size={12} />
-              </span>
-              <button type="button" className="lv4-btn" disabled={busy || shop.sold.coins + m.value > shop.sold.cap}
-                onClick={() => void onSend({ type: "shop.sell", key: m.key, n: 1 })}>
-                売る {m.value}
-              </button>
-            </li>
-          ))}
-        </ul>
+      {rows.length ? (
+        <>
+          {group("food", "食材")}
+          {group("dish", "料理")}
+          {group("media", "素材")}
+        </>
       ) : (
-        <p className="lv4-sub">売れる素材はまだありません。</p>
+        <p className="lv4-sub">売れるものはまだありません。</p>
       )}
     </section>
   );

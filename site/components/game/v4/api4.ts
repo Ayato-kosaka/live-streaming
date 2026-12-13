@@ -40,6 +40,8 @@ export type View4 = {
   gather: Gather4;
   /** 旅歩き（`travel.ts` の `travelView`。段4） */
   travel: Travel4;
+  /** キャラクターを持つか（書類があるかだけ。書類の道や名前は返さない。`engine.ts` の `view4`。#1810） */
+  card?: boolean;
   /** 試しの書類のときだけ（押せる行動の並び） */
   trial?: { events: string[] } | null;
   /** 物語（`story.ts` の `storyView`。物語の部品が入る前の口は返さない） */

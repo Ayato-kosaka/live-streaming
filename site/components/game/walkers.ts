@@ -74,7 +74,15 @@ export type WalkMark = {
   left: boolean;
   walking: boolean;
   wear: Wear | null;
+  /**
+   * 連れているペットの種類（V-A03-1。Ver.4 の島だけが書く・読む・描く）。いまの版の島の印には無い。
+   * ルール（`firestore.rules` の `gameWalk`）は英小文字・数字・ハイフンの30字までの字だけを受けるので、形の違う字は書かない
+   */
+  pet?: string | null;
 };
+
+/** 連れているペットの種類の形（英小文字・数字・ハイフンで30字まで。ルールの `gameWalk` の `pet` と同じ） */
+export const WALK_PET = /^[a-z0-9-]{1,30}$/;
 
 /** 読んだ印。`key` は uid を潰した鍵、`at` はサーバーの時刻（ミリ秒） */
 export type WalkRow = WalkMark & { key: string; at: number; gone: boolean };
@@ -122,6 +130,8 @@ function fieldsOf(m: WalkMark, gone: boolean): Record<string, Val> {
     walking: { booleanValue: m.walking },
     gone: { booleanValue: gone },
   };
+  /* 連れているペット（Ver.4 の島だけ。形の違う字を書くと、ルールが書類ごと断って歩く姿が止まる） */
+  if (m.pet && WALK_PET.test(m.pet)) f.pet = { stringValue: m.pet };
   if (m.wear?.dish) {
     f.dish = { stringValue: m.wear.dish };
     f.wx = { doubleValue: r3(m.wear.x) };
@@ -231,6 +241,7 @@ export function restWalk(island: string, uid: string, token: () => Promise<strin
             wx: num(f.wx),
             wy: num(f.wy),
             ws: num(f.ws),
+            pet: f.pet?.stringValue ?? null,
             at: Date.parse(f.seenAt?.timestampValue ?? ""),
           });
           if (row) out.push(row);
@@ -255,9 +266,11 @@ type Raw = {
   wx: number;
   wy: number;
   ws: number;
+  /** 連れているペット（無い・形の違う字なら持たない） */
+  pet?: string | null;
   at: number;
 };
-/** 読んだ1枚を確かめて形にする（壊れた印は捨てる） */
+/** 読んだ1枚を確かめて形にする（壊れた印は捨てる。形の違うペットの字は捨てて、人は残す） */
 export function rowOf(key: string, r: Raw): WalkRow | null {
   if (!r.icon || !Number.isFinite(r.x) || !Number.isFinite(r.y) || !Number.isFinite(r.at)) return null;
   const wear: Wear | null =
@@ -272,6 +285,7 @@ export function rowOf(key: string, r: Raw): WalkRow | null {
     walking: !!r.walking,
     gone: !!r.gone,
     wear,
+    ...(r.pet && WALK_PET.test(r.pet) ? { pet: r.pet } : {}),
     at: r.at,
   };
 }
@@ -282,8 +296,8 @@ export type WalkOpts = {
   link: WalkLink;
   /** 自分の姿の今（描き手の `pose`）。描き手がまだ無ければ null */
   pose: () => Pose | null;
-  /** 書いてよい人なら、その絵と手に持つもの。書かない人（キャラクターの無い人）は null */
-  mark: () => { icon: string; wear: Wear | null } | null;
+  /** 書いてよい人なら、その絵と手に持つもの・連れているペット（Ver.4 の島だけ）。書かない人（キャラクターの無い人）は null */
+  mark: () => { icon: string; wear: Wear | null; pet?: string | null } | null;
   /** 描き手へ渡す（近い順・上限まで） */
   show: (list: WalkerIn[]) => void;
   /** サーバーの時計（ミリ秒） */
@@ -306,6 +320,8 @@ export function pickNear(rows: Iterable<WalkRow>, at: { x: number; y: number }, 
       left: r.left,
       walking: r.walking,
       held: r.wear?.dish ? ({ dish: r.wear.dish, x: r.wear.x, y: r.wear.y, s: r.wear.s } as Held) : null,
+      /* 連れているペットは、印にあるときだけ渡す（いまの版の島の印には無いので、渡すものは前と同じ） */
+      ...(r.pet ? { pet: r.pet } : {}),
     }));
 }
 
@@ -326,7 +342,7 @@ export function startWalk(o: WalkOpts): () => void {
   void o.link.self().then((k) => (self = k));
 
   /* 書き手 */
-  let last: { x: number; y: number; walking: boolean; dish: string | null; at: number } | null = null;
+  let last: { x: number; y: number; walking: boolean; dish: string | null; pet: string | null; at: number } | null = null;
   let writing = false;
   let wrote = false;
 
@@ -353,14 +369,19 @@ export function startWalk(o: WalkOpts): () => void {
     const m = on && p ? o.mark() : null;
     if (m && p) {
       const dish = m.wear?.dish ?? null;
+      const pet = m.pet ?? null;
       const moved =
-        !last || Math.hypot(p.x - last.x, p.y - last.y) >= WALK.minMove || p.walking !== last.walking || dish !== last.dish;
+        !last ||
+        Math.hypot(p.x - last.x, p.y - last.y) >= WALK.minMove ||
+        p.walking !== last.walking ||
+        dish !== last.dish ||
+        pet !== last.pet;
       const since = last ? t - last.at : Infinity;
       const beat = p.walking ? WALK.walkBeatMs : WALK.beatMs;
       if (!writing && ((moved && since >= WALK.writeMs) || since >= beat)) {
         writing = true;
-        const mark: WalkMark = { icon: m.icon, x: p.x, y: p.y, dir: p.dir, left: p.left, walking: p.walking, wear: m.wear };
-        last = { x: p.x, y: p.y, walking: p.walking, dish, at: t };
+        const mark: WalkMark = { icon: m.icon, x: p.x, y: p.y, dir: p.dir, left: p.left, walking: p.walking, wear: m.wear, pet };
+        last = { x: p.x, y: p.y, walking: p.walking, dish, pet, at: t };
         void o.link
           .put(mark)
           .then((ok) => {
@@ -441,9 +462,13 @@ const MOCK_BOT_ART = ["art:villager-b", "art:villager-c", "art:villager-e"];
  * サーバーの時刻の代わりに手元の時計。`who` が鍵（`?walkas=` の絵）
  *
  * `bots` を渡すと、タブが1つでも、島の住人の絵で `bots` 人が自分のそばを輪になって歩く
- * （オーナー 2026-12-09「ほかの人がモックで動いて見える」）。見本の画面だけ。`walkers_selftest.mjs` は渡さない（印の行き来だけを測る）
+ * （オーナー 2026-12-09「ほかの人がモックで動いて見える」）。見本の画面だけ。`walkers_selftest.mjs` は渡さない（印の行き来だけを測る）。
+ * `pets` を渡すと、見本の人の i 人目が `pets[i]` のペットを連れる（Ver.4 の島の撮影の台だけが渡す。V-A03-1）
  */
-export function mockWalk(who: string, opt: { bots?: number; at?: () => { x: number; y: number } | null } = {}): WalkLink {
+export function mockWalk(
+  who: string,
+  opt: { bots?: number; at?: () => { x: number; y: number } | null; pets?: readonly string[] } = {},
+): WalkLink {
   const all = (): Record<string, WalkRow> => {
     try {
       return JSON.parse(localStorage.getItem(MOCK_KEY) ?? "{}") as Record<string, WalkRow>;
@@ -482,6 +507,7 @@ export function mockWalk(who: string, opt: { bots?: number; at?: () => { x: numb
         left: Math.sin(a) > 0,
         walking: true,
         wear: null,
+        ...(opt.pets?.[i] ? { pet: opt.pets[i] } : {}),
         key: `mock:bot:${i}`,
         at: t,
         gone: false,

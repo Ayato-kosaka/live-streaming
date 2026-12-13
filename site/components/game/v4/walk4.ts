@@ -10,7 +10,8 @@
  *   テスターではない人の島を1画素も変えない）。名前は仮で、決めるのは切り替えの決定の記録（V-X07-6）。
  *   ルール（`firestore.rules` の `gameWalk/{island}`）は島の名前を英小文字 1〜20 字で受けるので、ルールは直さない
  * - **書く印**（`walkMark4`）。書くのは描いたキャラクターの姿で歩く人だけ（G-102）。手に持つのは料理だけ
- *   （印の欄はルールが決めていて、料理のほかの品と連れたペットの欄は無い）
+ *   （印の欄はルールが決めていて、料理のほかの品の欄は無い）。連れたペット（V-A03-1）は、島に絵の在る子だけを
+ *   種類の ID で載せる（ルールの `gameWalk` の `pet`。英小文字・数字・ハイフンの30字まで。読み方は表8-15）
  */
 
 import type { Wear } from "@/content/game";
@@ -19,14 +20,21 @@ import type { Wear } from "@/content/game";
 export const WALK_ISLAND4 = "balkansvfour";
 
 /**
- * 書く印の絵と手に持つもの（書かない人は null）。
+ * 書く印の絵と手に持つもの・連れているペット（書かない人は null）。
  * @param look いまの姿（描いたキャラクターなら `{kind: "char", id}`）
- * @param wear 描き手に渡している着せ替え（料理だけを印に載せる）
- * @return 印の絵と手に持つ料理
+ * @param wear 描き手に渡している着せ替え（料理と、連れて歩くペットを印に載せる。`wearOf4` が島に絵の在るものだけにしてある）
+ * @return 印の絵と手に持つ料理と、連れているペット
  */
-export function walkMark4(look: { kind: string; id?: string }, wear: Wear | null): { icon: string; wear: Wear | null } | null {
+export function walkMark4(
+  look: { kind: string; id?: string },
+  wear: Wear | null,
+): { icon: string; wear: Wear | null; pet: string | null } | null {
   if (look.kind !== "char" || !look.id) return null;
-  return { icon: look.id, wear: wear?.dish ? { dish: wear.dish, x: wear.x, y: wear.y, s: wear.s } : null };
+  return {
+    icon: look.id,
+    wear: wear?.dish ? { dish: wear.dish, x: wear.x, y: wear.y, s: wear.s } : null,
+    pet: wear?.pet ?? null,
+  };
 }
 
 /** 着せ替えの欄（口の `book.wear`。ここで読む欄だけ） */

@@ -55,7 +55,13 @@ export type Line = { who: Who; text: string };
 /** 思い出の場面の中のリンク（関連の記事・料理のページ・ショート） */
 export type MemoryLink = { label: string; href: string };
 
-/** **思い出の場面**（VS-4。写真の代わりに、配信のその時刻を出す） */
+/**
+ * 思い出の場面の写真の大きさ（横 960px・16:9）。画面の `<img>` の `width`・`height` と、写真の見張り
+ * （`site/selftest/story_photo_selftest.mjs`）が読む。チャットの欄を切り落とした写真は 4:3（縦 720px）まで
+ */
+export const MEMORY_PHOTO = { w: 960, h: 540, maxH: 720, maxBytes: 120 * 1024 } as const;
+
+/** **思い出の場面**（VS-4。写真・配信の日・本人の一言と、配信のその時刻を出す） */
 export type Memory = {
   /** 配信の日（`YYYY-MM-DD`） */
   date: string;
@@ -69,6 +75,12 @@ export type Memory = {
   video: string;
   /** その場面の時刻（秒） */
   at: number;
+  /**
+   * 写真の公開の道（`/game/story/memory-<場面の id>.webp`。例 `/game/story/memory-c1.webp`）。
+   * あやとの配信の画面の `at` の前後から撮った1枚で、視聴者さんの名前・アイコン・チャット・投げ銭の札が
+   * 写っていないものだけを置く（VS-4）。無い場面は、写真の代わりに時刻の札を出す
+   */
+  photo?: string;
   links?: readonly MemoryLink[];
   /** 場面の前に、NPC が言う一言 */
   lead?: Line;
