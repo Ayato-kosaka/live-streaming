@@ -18,7 +18,12 @@
  *   （手順が来たときにもう付いていれば、その場で送る）
  * - 島の遊び場の動きをふさがない: 品をそろえる・待つ・画面を開く・身に付ける手順と、物語の先生の一言は、遊び場の前
  *   （`focus` がある所）では決めるボタンを借りない（`aim.ts` の `wantOf`）
- * - 決めるボタン（`claim`）・印（`route`）・歩かせない（`hold`）は、effect の中だけで呼ぶ（描くたびに呼ばない）
+ * - **物語の板を開いているあいだは、決めるボタンを隠す**（`hideAction`。表8-15）。板は板の中のボタンで送る・閉じる。
+ *   開いた・中身が替わったら、板の金のボタン（送る・閉じる。無ければ板そのもの）にフォーカスを移すので、Enter・Space
+ *   でも送れる。フォーカスが板の外に出ていても、Enter・Space は板の金のボタンを押す。Esc は板を閉じる（思い出の場面は
+ *   読み飛ばし＝送る）
+ * - 決めるボタン（`claim`）・印（`route`）・歩かせない（`hold`）・決めるボタンを隠す（`hideAction`）は、effect の中だけで
+ *   呼ぶ（描くたびに呼ばない）
  */
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -222,26 +227,14 @@ export default function Layer4(host: StoryHost4) {
     void step(p.st);
   };
 
-  /* ------------------------------------------------------------ 決めるボタン（effect の中だけで借りる・返す） */
+  /* ------------------------------------------------------------ 決めるボタン（effect の中だけで借りる・返す）
+
+     借りるのは板を開く前（「（名前）と話す」など）だけ。板を開いているあいだは借りず、決めるボタンごと隠す（下）。
+     板の「つぎへ」「とじる」は板の中のボタンが受ける（決めるボタンと板のボタンを重ねて出さない。表8-15） */
 
   const want = !shown && story && near && board === null ? wantOf(story, here) : null;
   let act: Act | null = null;
-  if (shown) {
-    const p = shown;
-    if (p.kind === "talk") {
-      const last = p.i >= p.lines.length - 1;
-      act = { key: `talk:${stepKey(p.st)}:${p.i}`, label: last ? ISLE_WORDS.close : ISLE_WORDS.next, run: () => talkNext(p) };
-    } else if (p.kind === "memory") {
-      act = { key: `memory:${stepKey(p.st)}`, label: ISLE_WORDS.close, run: () => void step(p.st) };
-    } else if (p.kind === "open") {
-      const s = STEPS[p.st.step];
-      act = { key: `open:${stepKey(p.st)}`, label: s.kind === "open" ? s.act : ISLE_WORDS.close, run: () => openBoard(p.st) };
-    } else if (p.kind === "wear") {
-      act = { key: `wear:${stepKey(p.st)}`, label: ISLE_WORDS.wear, run: () => openWear(p.st) };
-    } else {
-      act = { key: `close:${p.kind}`, label: ISLE_WORDS.close, run: () => open(null) };
-    }
-  } else if (want) {
+  if (want) {
     const w = want;
     const key = w.kind === "recall" ? `recall:${w.who}` : `${w.kind}:${stepKey(w.st)}`;
     act = { key, label: wantLabel(w), run: () => begin(w) };
@@ -256,14 +249,35 @@ export default function Layer4(host: StoryHost4) {
     return () => hostRef.current.claim(null);
   }, [actKey, actLabel]);
 
-  /* ------------------------------------------------------------ 歩かせない（板を開いているあいだ） */
+  /* ------------------------------------------------------------ 歩かせない・決めるボタンを隠す（板を開いているあいだ）
+
+     開いたときに1回ずつ呼び、閉じた・層が外れた（受け止めが投げた層を外したときも）片付けで戻す */
 
   const holding = shown !== null;
   useEffect(() => {
     if (!holding) return;
     hostRef.current.hold(true);
-    return () => hostRef.current.hold(false);
+    hostRef.current.hideAction(true);
+    return () => {
+      hostRef.current.hold(false);
+      hostRef.current.hideAction(false);
+    };
   }, [holding]);
+
+  /* ------------------------------------------------------------ 板の中のボタンにフォーカス（キーボードでも送る）
+
+     板を開いた・中身が替わった・送り終えたときに、フォーカスが板の中に無ければ、板の金のボタン（送る・閉じる）へ移す。
+     金のボタンが無い・押せない（3択・待っている途中）ときは板そのものへ移す（3択の1つ目を Enter で選ばせない） */
+
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const panelKey = shown ? `${shown.kind}:${"st" in shown ? stepKey(shown.st) : ""}` : "";
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!panelKey || busy || !box) return;
+    const at = document.activeElement;
+    if (at && at !== box && box.contains(at)) return;
+    (primaryOf(box) ?? box).focus({ preventScroll: true });
+  }, [panelKey, busy]);
 
   /* ------------------------------------------------------------ 目的地の印（帯の手順の行き先。替わったときだけ出し直す） */
 
@@ -375,7 +389,10 @@ export default function Layer4(host: StoryHost4) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wearKey, wearSig, filled, busy]);
 
-  /* ------------------------------------------------------------ Esc（板を閉じる。思い出の場面は読み飛ばし＝送る） */
+  /* ------------------------------------------------------------ キー（板を開いているあいだ）
+
+     Esc は板を閉じる（思い出の場面は読み飛ばし＝送る）。Enter・Space は、押せるもの（ボタン・リンク・入力）に
+     フォーカスがあればそちらに任せ、無ければ板の金のボタンを押す（決めるボタンを隠しているので、島の決めるキーは効かない） */
 
   const escRef = useRef<() => void>(() => {});
   escRef.current = () => {
@@ -385,9 +402,19 @@ export default function Layer4(host: StoryHost4) {
   useEffect(() => {
     if (!holding) return;
     const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.isComposing) return;
+      if (e.isComposing) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        escRef.current();
+        return;
+      }
+      if ((e.key !== "Enter" && e.key !== " ") || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target instanceof Element ? e.target : null;
+      if (t?.closest("button, a, input, textarea, select, [contenteditable]")) return;
+      const b = primaryOf(boxRef.current);
+      if (!b) return;
       e.preventDefault();
-      escRef.current();
+      b.click();
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
@@ -411,7 +438,7 @@ export default function Layer4(host: StoryHost4) {
         </div>
       ) : null}
       {shown ? (
-        <div className="lv4 st4-isle" role="dialog" aria-label={titleOf(shown)}>
+        <div ref={boxRef} className="lv4 st4-isle" role="dialog" aria-label={titleOf(shown)} tabIndex={-1}>
           <V4Defs />
           <PanelBody
             p={shown}
@@ -427,6 +454,15 @@ export default function Layer4(host: StoryHost4) {
       ) : null}
     </>
   );
+}
+
+/**
+ * 板の金のボタン（送る・閉じる）のうち、押せるもの（無ければ null）。
+ * @param box 板
+ * @return ボタン
+ */
+function primaryOf(box: HTMLElement | null): HTMLButtonElement | null {
+  return box?.querySelector<HTMLButtonElement>("button.is-gold:not(:disabled)") ?? null;
 }
 
 /** 板の見出し（読み上げ用） */

@@ -5,20 +5,25 @@
  *     node site/selftest/story_tips_selftest.mjs
  *     BREAK=pick-step node site/selftest/story_tips_selftest.mjs   # 守りを1つ外した写しで回す → 1
  *
- * ## 何を見ているか（足は7本）
+ * ## 何を見ているか（足は8本）
  *
  *  1. names   台本の1行の表 `TIPS` の名前が、口の閉じた表（`functions/src/game/v4/story.ts` の `TIP_NAMES`）と過不足なく一致する。
  *             趣味の1行は Ver.4 の趣味（口の `HOBBIES4`）ごとに1つ。拾った数を読む「初めて拾う」が導入クエスト（K-77）の最初の手順
- *  2. words   1行の字が、1行で、数（何個・何時間・確率）・絵文字・仕組みの話を持たない。趣味の1行は、その趣味の名前を言う
+ *  2. words   1行の字が、1行で、数（何個・何時間・確率）・絵文字・仕組みの話を持たない。趣味の1行は、その趣味の名前を言う。
+ *             着せ替えの1行は、表7-1 の要旨（配信のアラートにもこの姿で出る）を言う
  *  3. pick    拾った数が 0 → 1 以上で出す。開いた直後（前の答えが無い）・もう拾っていた・まだ拾っていないでは出さない
  *  4. hobby   趣味のレベルが 1 → 2 以上で、その趣味の1行を出す（趣味ごと・同時なら趣味の並びの順）。2 → 3・開いた直後では出さない
  *  5. pet     迎えた子が、ご飯をあげられるところ（ペットの板と同じ `full.room`）までおなかをすかせたら出す。開いた直後でも出す。
  *             前の答えでもうすかせていた子・満腹の子・迎えた子がいないでは出さない
  *  6. told    出したことのある名前（`story.tips`）は出さない。1行を覚えない口（`story.tips` が無い）・答えが無いでは何も出さない
  *  7. order   同時に起きたら 拾う → 趣味 → おなか の順で、同じ名前を2度返さない。台本に無い名前（知らない趣味）は返さない
+ *  8. wear    着せ替えの板（`"wear"`）を開いて、口の答えの `card` が true なら `wearOpen` を出す（開いた直後の答えでも）。
+ *             `card` が false・欠ける（古い答え）・図鑑（`"book"`）やほかの板・板が閉じている・出したことがある・1行を覚えない口・
+ *             答えが無いでは出さない。前と今を比べる判断（拾う・趣味・おなか）には混ざらない。`Tips4.tsx` が開いている板と
+ *             答えをこの判断に渡す
  *
  * `tips.ts` と台本（`script.ts`）、口の名前の表（`story.ts` と、それが読む先）を**その場で tsc に通して**読む
- * （`story_script_selftest.mjs` と同じ手。写しを置くと、本体を直したのに確かめが古いまま通る）。
+ * （`story_script_selftest.mjs` と同じ手。写しを置くと、本体を直したのに確かめが古いまま通る）。`Tips4.tsx` は字だけを見る。
  *
  * ## 対照（わざと壊すと、その足だけが落ちる）
  *
@@ -38,7 +43,9 @@ const ROOT = join(SITE, "..");
 const TSC = join(SITE, "node_modules", ".bin", "tsc");
 const STORY_DIR = join(SITE, "components", "game", "v4", "story");
 const FILES = ["tips.ts", "script.ts"];
-const SRC = Object.fromEntries(FILES.map((f) => [f, readFileSync(join(STORY_DIR, f), "utf8")]));
+/** 字だけを見るもの */
+const TEXT = ["Tips4.tsx"];
+const SRC = Object.fromEntries([...FILES, ...TEXT].map((f) => [f, readFileSync(join(STORY_DIR, f), "utf8")]));
 const V4 = join(ROOT, "functions", "src", "game", "v4");
 
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
@@ -52,9 +59,13 @@ const CONTROLS = [
   ["told", "told", "tips.ts", "&& !told.includes(name) &&", "&&"],
   ["old-mouth", "told", "tips.ts", "if (!Array.isArray(told)) return [];", "if (!Array.isArray(told)) return tipsBetween(prev, { ...next, story: { tips: [] } });"],
   ["dup", "order", "tips.ts", " && out.indexOf(name) === i", ""],
+  ["wear-card", "wear", "tips.ts", " || v.card !== true) return [];", ") return [];"],
+  ["wear-board", "wear", "tips.ts", "if (board !== WEAR_BOARD || !v", "if (board === null || !v"],
+  ["wear-told", "wear", "tips.ts", "if (!Array.isArray(told) || told.includes(WEAR_OPEN)) return [];", "if (!Array.isArray(told)) return [];"],
+  ["wear-unwired", "wear", "Tips4.tsx", "wearOpenTip(board, view)", "wearOpenTip(null, view)"],
 ];
 
-const LEGS = ["names", "words", "pick", "hobby", "pet", "told", "order"];
+const LEGS = ["names", "words", "pick", "hobby", "pet", "told", "order", "wear"];
 
 /**
  * TS の一式をその場で tsc に通して読む。
@@ -123,19 +134,27 @@ const SERVER = await compileTree("server", join(V4, "story.ts"));
 const LEVEL = await compileTree("level", join(V4, "level.ts"));
 const SHAPE = await compileTree("shape", join(V4, "shape.ts"));
 
-/** 写しを組む。`ctl` は外す守り（null なら素のまま） */
-async function build(ctl) {
-  const files = {};
-  for (const f of FILES) {
-    let src = SRC[f];
-    if (ctl && ctl[2] === f) {
-      const n = src.split(ctl[3]).length - 1;
-      if (n !== 1) throw new Error(`対照 ${ctl[0]}: 書き換える字が ${n} か所（1か所のはず）`);
-      src = src.replace(ctl[3], ctl[4]);
-    }
-    files[f] = src;
+/**
+ * 写しの字（`ctl` が狙うファイルだけ置き換える）。
+ * @param {Array | null} ctl 外す守り
+ * @param {string} f ファイル
+ * @return {string} 字
+ */
+function variant(ctl, f) {
+  let src = SRC[f];
+  if (ctl && ctl[2] === f) {
+    const n = src.split(ctl[3]).length - 1;
+    if (n !== 1) throw new Error(`対照 ${ctl[0]}: 書き換える字が ${n} か所（1か所のはず）`);
+    src = src.replace(ctl[3], ctl[4]);
   }
-  return compile(ctl ? ctl[0] : "clean", files);
+  return src;
+}
+
+/** 写しを組む。`ctl` は外す守り（null なら素のまま）。字だけを見るものは `text` に入れる */
+async function build(ctl) {
+  const files = Object.fromEntries(FILES.map((f) => [f, variant(ctl, f)]));
+  const m = await compile(ctl && FILES.includes(ctl[2]) ? ctl[0] : "clean", files);
+  return { ...m, text: Object.fromEntries(TEXT.map((f) => [f, variant(ctl, f)])) };
 }
 
 /* ======================================================= 見本の答え */
@@ -162,6 +181,8 @@ function V(o = {}) {
 }
 
 /* ======================================================= 見る */
+
+const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'])\/\/.*$/gm, "$1");
 
 let CHECKS = 0;
 
@@ -200,6 +221,11 @@ function check(m) {
       ok("words", !BAN.test(text), `${name} が仕組みの話をしている: ${text}`);
       const h = /^hobby:(\w+)$/.exec(name);
       if (h) ok("words", text.includes(HOBBY_NAME[h[1]] ?? "\u0000"), `${name} が趣味の名前（${HOBBY_NAME[h[1]]}）を言わない: ${text}`);
+    }
+    /* 着せ替えの1行は、表7-1 の要旨（配信のアラートにもこの姿で出る）を言う（名前が無いのは names の足が見る） */
+    if (Object.hasOwn(m.TIPS, "wearOpen")) {
+      const w = m.TIPS.wearOpen;
+      ok("words", /配信/.test(w) && /アラート/.test(w) && /姿/.test(w), `wearOpen が表7-1 の要旨（配信のアラートにもこの姿で出る）を言わない: ${w}`);
     }
   }
 
@@ -260,6 +286,28 @@ function check(m) {
     const odd2 = structuredClone(odd);
     odd2.hobbies.find((h) => h.id === "fishing").level = 2;
     ok("order", eq(T(odd, odd2), []), `台本に無い名前を返した: ${T(odd, odd2).join("・")}`);
+  }
+
+  /* 8. wear */
+  {
+    const W = (board, v) => m.wearOpenTip(board, v);
+    const card = (o) => ({ ...V({ step: null, ...o }), card: true });
+    ok("wear", eq(W("wear", card(told)), ["wearOpen"]), "キャラクターを持つ人が着せ替えを開いたのに出ない");
+    ok("wear", eq(W("wear", card({ tips: ["pick", "petHungry"] })), ["wearOpen"]), "ほかの1行を出したことがあると、着せ替えの1行が出ない");
+    ok("wear", eq(W("wear", { ...V({ step: null, ...told }), card: false }), []), "キャラクターを持たない人（card が false）に出した");
+    ok("wear", eq(W("wear", V({ step: null, ...told })), []), "古い答え（card が欠ける）に出した");
+    ok("wear", eq(W("wear", { ...V({ step: null, ...told }), card: "true" }), []), "card が真偽でないのに出した");
+    for (const b of ["book", "bag", "store", "level", null]) {
+      ok("wear", eq(W(b, card(told)), []), `着せ替えでない板（${b}）で出した`);
+    }
+    ok("wear", eq(W("wear", card({ tips: ["wearOpen"] })), []), "出したことのある「着せ替え」を出した");
+    ok("wear", eq(W("wear", { ...V({ step: null }), card: true }), []), "1行を覚えない口で出した（毎回出てしまう）");
+    ok("wear", eq(W("wear", null), []), "答えが無いのに出した");
+    /* 開いた直後の答えでも出す（前の答えと比べない）。拾う・趣味・おなかの判断には混ざらない */
+    ok("wear", eq(T(null, card(told)), []) && eq(T(card(told), card(told)), []), "着せ替えの1行が、前と今を比べる判断に混ざった");
+    const tsx = stripComments(m.text["Tips4.tsx"]);
+    ok("wear", /wearOpenTip\(board, view\)/.test(tsx), "Tips4.tsx が、開いている板と答えを着せ替えの判断に渡していない");
+    ok("wear", /\}, \[board, view\]\);/.test(tsx), "Tips4.tsx が、板を開いた・答えが替わったときに着せ替えの判断を回していない");
   }
 
   return bad;

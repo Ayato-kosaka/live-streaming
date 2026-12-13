@@ -1,7 +1,8 @@
 /**
  * **初めて起きたときの1行が、いま起きたか**（物語の仕様 VS-26・表7-1 の「物語の外で補うもの」）。
  *
- * 口の答え（`view`）の前と今を比べて、出す1行の名前を返す純粋な関数だけを置く。出したかは口が覚える
+ * 口の答え（`view`）の前と今を比べて（着せ替えは、開いている板と今の答えを見て）、出す1行の名前を返す純粋な関数だけを
+ * 置く。出したかは口が覚える
  * （人ごとの書類の `story.done` に `tip:<名前>`。`view.story.tips` に名前で返る）ので、端末を替えても2回出さない。
  *
  * | 名前 | 起きたとき | 読む `view` の欄 |
@@ -9,13 +10,15 @@
  * | `pick` | 拾った数が 0 → 1 以上 | `intro.step`（導入クエスト K-77 の最初の手順「初めて拾う」`pick` の進み `n`。済むと次の手順に替わる） |
  * | `hobby:<趣味>` | その趣味のレベルが 1 → 2 以上（趣味ごと） | `hobbies[].level` |
  * | `petHungry` | 迎えた子の誰かが、ご飯をあげられるところまでおなかをすかせた | `pet.pets[].full.room`（ペットの板と同じ欄。口の `feedRoom` の答えで、式を写さない） |
+ * | `wearOpen` | キャラクターを持つ人が、着せ替えの板を開いた（`wearOpenTip`） | 島の画面の開いている板 `board` が `"wear"`（図鑑の `"book"` は同じ板でも数えない）と、`card === true`（口がキャラクターの書類の有無だけを返す。移行の文書 表8-15） |
  *
  * - 拾う・趣味のレベルは、前の答えがあるときだけ（開いた直後の答えでは、いつ起きたか分からない。開くたびに
  *   前のことを言わない）。おなかは時間で減って、離れているあいだに起きるので、開いた直後の答えでも出す
  *   （前の答えで、その子がもうおなかをすかせていたら出さない）
  * - 口の答えに `story.tips` が無い（1行を覚えない口）ときは何も返さない（覚えられないので、毎回出てしまう）
  * - 名前は台本の表 `TIPS` に在るものだけ（口の閉じた表と同じ。`site/selftest/story_tips_selftest.mjs` が突き合わせる）
- * - 着せ替えを初めて開いたとき（`wearOpen`）は、ここで決めない。キャラクターを持つ人かが `view` に無い
+ * - 着せ替えは、開いた直後の答えでも出す（板を開いたことは前の答えと比べなくても分かる）。キャラクターを持たない人・
+ *   古い答え（`card` が欠ける）には出さない（アラートに出る姿が無い）
  *
  * React も `@/` も読まない（見張りがその場で tsc に通して読むため）。
  */
@@ -32,6 +35,8 @@ export type TipView = {
   story?: { tips?: readonly string[] };
   /** ペットの欄（ペットの部品の無い口は返さない）。`full.room` は1皿ぶんの空きがあるか */
   pet?: { pets: readonly { id: string; full: { room: boolean } }[] };
+  /** キャラクターの書類を持つか（口が書類の有無だけを返す。古い答えでは欠ける） */
+  card?: boolean;
 };
 
 /** 導入クエストの「初めて拾う」の行動（K-77 の最初の手順） */
@@ -94,4 +99,23 @@ export function tipsBetween(prev: TipView | null, next: TipView | null): string[
   const before = prev ? hungryOf(prev) : new Set<string>();
   if ([...hungryOf(next)].some((id) => !before.has(id))) out.push("petHungry");
   return out.filter((name, i) => Object.hasOwn(TIPS, name) && !told.includes(name) && out.indexOf(name) === i);
+}
+
+/** 着せ替えの板（島の画面の `Board4`。図鑑は同じ板でも `"book"`） */
+const WEAR_BOARD = "wear";
+/** 着せ替えを開いたときの1行の名前 */
+const WEAR_OPEN = "wearOpen";
+
+/**
+ * **着せ替えを初めて開いた1行を、いま出すか**（`wearOpen`）。島の画面の開いている板が着せ替えで、キャラクターを持つ人
+ * （`card === true`）のときだけ名前を返す。出したことのある名前（`story.tips`）・1行を覚えない口・答えが無いときは返さない。
+ * @param board 島の画面の開いている板（開いていなければ null）
+ * @param v 今の答え
+ * @return 出す1行の名前（出さなければ空）
+ */
+export function wearOpenTip(board: string | null, v: TipView | null): string[] {
+  if (board !== WEAR_BOARD || !v || v.card !== true) return [];
+  const told = v.story?.tips;
+  if (!Array.isArray(told) || told.includes(WEAR_OPEN)) return [];
+  return [WEAR_OPEN];
 }

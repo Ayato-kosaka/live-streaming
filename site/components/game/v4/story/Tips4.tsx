@@ -3,16 +3,18 @@
 /**
  * **初めて起きたときの1行**（物語の仕様 VS-26・表7-1 の「物語の外で補うもの」）。物語の層（`Layer4.tsx`）が中に1つ描く。
  *
- * 初めて拾った・趣味のレベルが初めて上がった（趣味ごと）・迎えた子が初めてご飯をあげられるところまでおなかをすかせた、
- * のどれかが起きたら、案内鳥の1行（台本 `TIPS`）を、その場で字の出る場所（画面の上のまん中）に出す。
+ * 初めて拾った・趣味のレベルが初めて上がった（趣味ごと）・迎えた子が初めてご飯をあげられるところまでおなかをすかせた・
+ * キャラクターを持つ人が着せ替えを開いた、のどれかが起きたら、案内鳥の1行（台本 `TIPS`）を、その場で字の出る場所
+ * （画面の上のまん中）に出す。
  *
- * - 起きたかは `tips.ts` の `tipsBetween`（口の答えの前と今を比べる）。出したことのある名前（`view.story.tips`）は出さない
+ * - 起きたかは `tips.ts` の `tipsBetween`（口の答えの前と今を比べる）と `wearOpenTip`（開いている板が着せ替え `"wear"` で、
+ *   口の答えの `card` が true）。出したことのある名前（`view.story.tips`）は出さない
  * - **1人1回。** 出したら `{type: "story.tip", tip}` を1回送る（口が `story.done` に覚え、端末を替えても2回出さない）
  * - 読み飛ばせる: タップか8秒で消える。説明の板は開かない。同時に2つ起きたら、1つずつ順に出す
  * - 出すのは近景（`mode === "near"`）で、会話の板が開いていないとき（`talking`）。開いている板（`board`）があるときは、
  *   板はページの上に出るので、1行も板の上に重ねて出す。出ている途中で引きになった・会話が始まったら、そこで消す
  *   （出したことにする。あとで同じことを2度言わない）
- * - 着せ替えを初めて開いたとき（`wearOpen`）は出さない。キャラクターを持つ人かを `view` で読めない
+ * - 着せ替えの1行は、着せ替えの板の上に重ねて出す（板が開いているときと同じ）
  *
  * props は島の画面が物語の層に渡すもの（`slot4.ts` の `StoryHost4`）。会話の板は物語の層が持つので、
  * 開いているかだけ `talking` で受ける（渡さなければ開いていないとみなす）。
@@ -23,7 +25,7 @@ import { createPortal } from "react-dom";
 import type { StoryHost4 } from "../slot4";
 import { Say } from "./Talk";
 import { TIPS } from "./script";
-import { tipsBetween, type TipView } from "./tips";
+import { tipsBetween, wearOpenTip, type TipView } from "./tips";
 import "./story4.css";
 
 /** 1行が出ている長さ（ミリ秒。タップでも消える） */
@@ -54,6 +56,14 @@ export default function Tips4({ view, mode, board, send, talking = false }: Prop
     for (const n of got) queued.current.add(n);
     setQueue((q) => [...q, ...got]);
   }, [view]);
+
+  /* 着せ替えの板を開いた（キャラクターを持つ人だけ） */
+  useEffect(() => {
+    const got = wearOpenTip(board, view).filter((n) => !queued.current.has(n));
+    if (!got.length) return;
+    for (const n of got) queued.current.add(n);
+    setQueue((q) => [...q, ...got]);
+  }, [board, view]);
 
   const can = mode === "near" && !talking;
 

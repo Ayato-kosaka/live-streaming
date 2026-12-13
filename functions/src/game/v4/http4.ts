@@ -13,6 +13,14 @@
  * - 形の違う要求（知らない操作・形の違う本文・試しだけの操作を本番で）は、1日の枠を使わず
  *   何も書かない（G-95）。HTTP の番号はいまの口と同じ（`signin` 401・`closed` 403・
  *   `bad-request` 400・`limit` 429）。遊びの決まりで断ったもの（`locked`・`not-now`）は 200
+ * - **キャラクターの書類の道**（`Job4.card`。V-A06-1・移行の文書 表8-7）: `me` と `act` の両方で、
+ *   キャラクターを持つ人にだけ渡す（画面に返すくらしの `card` が true になり、本番の行き先の
+ *   `wear.set` のあとに札へ写す。切り替えの前の試しでは写さない＝`serve.ts` の `syncCard4`）。
+ *   引き当てはいまの版の1か所（`wardrobe.ts`。結んだチャンネルで1人だけ当たる。C-4）を借りる
+ *   （`deps.characterPath`）。道は口の中だけで使い、画面に返すのは有無だけ（表8-15）
+ * - **通行証**（`gameWalkPass`。G-103）: `me` のとき、いまの口（`GET /game/me`）と同じに
+ *   `deps.walkPass` で置く（ほかの人を読み、近景で歩く姿を見せるため）
+ * - 道も通行証も、引けない・置けないときは遊びの答えをそのまま返す（道が無ければ持たないとみなす）
  */
 
 import {randomInt} from "crypto";
@@ -73,10 +81,40 @@ function refuse(res: GameRes, code: number, why: string, me?: unknown): void {
 }
 
 /**
+ * **本人のキャラクターの書類の道を引き、`me` のときは通行証も置く**（V-A06-1・G-103）。
+ * 引き当てはいまの版の1か所（`wardrobe.ts`）で、`game/` からは借りる（`deps.characterPath`・
+ * `deps.walkPass`。借りる理由は `GameDeps.syncHeld` と同じ）。借りていなければ、持たないとみなし、
+ * 通行証は置かない。どちらも投げたら記録に残して、遊びの答えは返す（道は null・通行証は置かないだけ）。
+ * @param {GameDeps} deps 借りるもの
+ * @param {object} who ログインしている人（uid と結んだチャンネル）
+ * @param {boolean} isMe `GET /game/v4/me` か（通行証を置くのはこのときだけ）
+ * @return {Promise<string | null>} キャラクターの書類の道（持たなければ null）
+ */
+async function cardOf4(
+  deps: GameDeps,
+  who: {uid: string; channelId?: string},
+  isMe: boolean,
+): Promise<string | null> {
+  const warn = (what: string) => (e: unknown) => {
+    const why = e instanceof Error ? e.message : "?";
+    logger.warn(`game4: ${what} failed (${why})`);
+    return null;
+  };
+  const [path] = await Promise.all([
+    deps.characterPath ?
+      deps.characterPath(who.channelId).catch(warn("character path")) : null,
+    isMe && deps.walkPass ?
+      deps.walkPass(who.uid, who.channelId).catch(warn("walk pass")) : null,
+  ]);
+  return typeof path === "string" && path !== "" ? path : null;
+}
+
+/**
  * Ver.4 の口。扱ったら true。
  * @param {GameReq} q 要求
  * @param {GameRes} res 返し口
- * @param {GameDeps} deps 借りるもの（`whoIs`・`ownerUid`・`takeQuota`・`now`）
+ * @param {GameDeps} deps 借りるもの（`whoIs`・`ownerUid`・`takeQuota`・`now`・
+ *   `characterPath`・`walkPass`）
  * @param {Gate4} gate いまの口の関所
  * @return {Promise<boolean>} 扱ったら true
  */
@@ -126,14 +164,19 @@ export async function handleV4(
     return true;
   }
 
+  const [world, card] = await Promise.all([
+    readWorld(db),
+    cardOf4(deps, who, isMe),
+  ]);
   const out = await serve4(db, {
     uid: who.uid,
     who: w,
     now,
     seed: randomInt(0, 2 ** 32),
-    world: await readWorld(db),
+    world,
     route,
     act: parsed,
+    card,
   }, REG4);
   if (!("me" in out)) {
     refuse(res, out.route === "closed" ? 403 : 503, out.route);
