@@ -398,8 +398,11 @@ const PLAY_TS = read("site/content/play.ts");
 const STALE = (() => {
   const file = join(TMP, "k4.stale.ts");
   const src = read("site/components/game/v4/k4.gen.ts");
-  const out = src.replace(/("K-02": \{[^\n]*?"base":\s*)(\d+)/, (_, a, n) => `${a}${Number(n) + 1}`);
-  if (out === src) blind("古い写しを作れない（K-02 の base が見つからない）");
+  /* 写しは値を JSON の1行で書く（v4k.mjs）。読んだ値から同じ字を作って1か所だけ差し替える（TS を正規表現で読まない） */
+  const v = K4["K-02"].value;
+  const from = JSON.stringify(v);
+  if (src.split(from).length !== 2) blind(`古い写しを作れない（K-02 の値 ${from} が写しに1か所で無い）`);
+  const out = src.replace(from, JSON.stringify({...v, base: v.base + 1}));
   writeFileSync(file, out);
   return file;
 })();
