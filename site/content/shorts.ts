@@ -186,6 +186,7 @@ export const SHORTS: Record<string, Short[]> = {
     { id: "orqf4jZclh4", date: "2026-12-10", title: "🇲🇰北マケドニアのクッキーが美味しすぎた！" },
     { id: "V4tpP6bUbrA", date: "2026-12-11", title: "🇷🇴ルーマニアのスタバで初めて名前を聞かれたら、間違えられた！" },
     { id: "OAw_DRD05hk", date: "2026-12-12", title: "🇷🇴ルーマニアの建国記念日に、軍事博物館に行ってみた！" },
+    { id: "-0ngkUG4oBI", date: "2026-12-13", title: "人生初のすき焼きを、🇷🇴ルーマニアの友達に作ったら「料理の達人」って言われた！" },
   ],
 };
 
