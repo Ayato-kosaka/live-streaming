@@ -19,8 +19,8 @@
  *            の直下にある。板を開く鍵（`Board4`）の全部に、板がある
  *  4. quiet  物語の層（`slot4.ts` の `StoryLayer4`）は、物語の受け止め（`Quiet`）の中にだけ描く。受け止めは、投げたら
  *            何も描かず（島の上に壊れた1枚を出さない）、口の答えが替わったらもう一度描きにいく
- *  5. slot   物語の層の差し込み口は1か所（`slot4.ts` の `StoryLayer4` の1行）で、物語の層が無いあいだは null
- *            （島は物語の層なしで動く）
+ *  5. slot   物語の層の差し込み口は1か所（`slot4.ts` の `StoryLayer4` の1行）で、物語の層（`story/Layer4.tsx`）を差している。
+ *            島の画面は、差し込み口が空でも描かずに進む形のまま（中身の確かめは `story_layer_selftest.mjs`）
  *
  * TS は**その場で tsc に通して**動かす（`gamev4_guard_selftest.mjs` と同じ手）。写しを置かない。
  *
@@ -76,7 +76,7 @@ const CONTROLS = [
     "        <Quiet reset={view}>\n          <StoryLayer4 {...host} />\n        </Quiet>\n",
     "        <StoryLayer4 {...host} />\n"],
   ["loud", "quiet", "Quiet.tsx", "return this.state.down ? null : this.props.children;", 'return this.state.down ? "いま開けませんでした" : this.props.children;'],
-  ["filled", "slot", "slot4.ts", "export const StoryLayer4: ComponentType<StoryHost4> | null = null;", "export const StoryLayer4: ComponentType<StoryHost4> | null = () => null;"],
+  ["unplug", "slot", "slot4.ts", 'export { default as StoryLayer4 } from "./story/Layer4";', "export const StoryLayer4: ComponentType<StoryHost4> | null = null;"],
 ];
 const LEGS = ["gate", "wire", "guard", "quiet", "slot"];
 
@@ -259,10 +259,10 @@ function quietLeg(src, { Quiet, React }) {
 
 /* ---------------------------------------------------------------- 5. slot */
 
-function slotLeg(src, { slot }) {
-  const decl = src["slot4.ts"].match(/^export const StoryLayer4\b.*$/gm) ?? [];
+function slotLeg(src) {
+  const decl = src["slot4.ts"].match(/^export\b.*\bStoryLayer4\b.*$/gm) ?? [];
   if (decl.length !== 1) return `差し込み口が ${decl.length} 行`;
-  if (slot.StoryLayer4 !== null) return "物語の層が入る前なのに、差し込み口が空でない（島が物語の層なしで動くかを見られない）";
+  if (decl[0] !== 'export { default as StoryLayer4 } from "./story/Layer4";') return `差し込み口が物語の層を差していない（${decl[0]}）`;
   if (!/\{StoryLayer4 \? \(/.test(src["Isle4.tsx"])) return "差し込み口が空のとき、描かずに進む形になっていない";
   return true;
 }
@@ -278,8 +278,8 @@ function swap(text, ctl) {
 function runLegs(ctl) {
   const src = { ...SRC };
   if (ctl) src[ctl[2]] = swap(src[ctl[2]], ctl);
-  /* slot4.ts は型だけを読む（`import type`）ので、組み立てに渡すのは差し込み口の1行と型の頭だけで足りる */
-  const c = compile({ "gate4.ts": src["gate4.ts"], "Quiet.tsx": src["Quiet.tsx"], "slot4.ts": src["slot4.ts"] });
+  /* 差し込み口（slot4.ts）は物語の層の一式を読むので組み立てない。字だけを見る */
+  const c = compile({ "gate4.ts": src["gate4.ts"], "Quiet.tsx": src["Quiet.tsx"] });
   try {
     const gate = c.mods["gate4.ts"];
     return {
@@ -287,7 +287,7 @@ function runLegs(ctl) {
       wire: wireLeg(src),
       guard: guardLeg(src),
       quiet: quietLeg(src, { Quiet: c.mods["Quiet.tsx"].default, React: c.mods.React }),
-      slot: slotLeg(src, { slot: c.mods["slot4.ts"] }),
+      slot: slotLeg(src),
     };
   } finally {
     c.done();

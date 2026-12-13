@@ -22,7 +22,8 @@
  * | 12 | `market` | `market.list`・`.cancel`・`.buy`・`.claim`（市場。出品の書類を |
  * | | | 同じ取引で読み書きする。スタミナを使わない） |
  * | 9 | `pet` | `pet.adopt`・`pet.care`・`pet.feed`（ペットを迎える・世話・ご飯。スタミナを使わない） |
- * | 物語 | `story` | `story.step`（物語のいまの手順を1つ進める。行動を出さない） |
+ * | 物語 | `story` | `story.step`（物語のいまの手順を1つ進める。行動を出さない）・ |
+ * | | | `story.tip`（初めて起きたときの1行を出したと書く。1人1回。VS-26） |
  * | 10 | `book` | `wear.set`（図鑑と着せ替え。品1枠とペット1枠。スタミナを使わない） |
  * | 短縮 | `boost` | `boost.jewel`・`boost.ticket`・`boost.ad`・`trial.jewels` |
  * | | | （旅1つと編集の1本をジュエルか広告で縮める。ジュエルの台帳を |

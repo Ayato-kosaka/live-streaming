@@ -32,6 +32,9 @@
  *   あとで骨組みに手順を足しても終えたまま（V-G01-3）。最後の手順が K-77 や `choose` の章は
  *   `story.step` が来ないので、どの `story.step` でも、手順から見て終えていて記録の無い章を、
  *   同じ書き込みでまとめて書く（`sealChapters`）
+ * - **初めて起きたときの1行**（VS-26）を出したかも、同じ入れ物 `story.done` に **`tip:<名前>`** と時刻で書く
+ *   （1人1回を端末をまたいで守る。新しい欄は作らない）。名前は閉じた表 `TIP_NAMES` だけ。章の id は
+ *   `tip` でないので、章の記録（`<章>`・`<章>:<手順>`）とぶつからず、章の数えは鍵を名指しで読むので混ざらない
  *
  * 画面とサーバーを知らない純粋な関数だけを置く。書類（`Life4`）は呼ぶ側が写したものを渡し、
  * ここは書き換えるだけ。待ち時間は VS-20 の値としてここに置く（K に入れない）。
@@ -48,7 +51,7 @@ import {
   otherOf,
   stepProgress,
 } from "./level";
-import {type Life4} from "./shape";
+import {HOBBIES4, type Life4} from "./shape";
 
 /* ======================================================= 章の骨組み */
 
@@ -518,6 +521,75 @@ export function takeStep(
     finished: chapterDone(s, ch), sealed};
 }
 
+/* ======================================================= 初めて起きたときの1行 */
+
+/**
+ * **初めて起きたときの1行の名前**（VS-26。閉じた表。画面と共通の取り決め。名前を変えない）。
+ * - `pick`: 初めて拾った
+ * - `hobby:<趣味>`: その趣味のレベルが初めて上がった（趣味ごと。趣味は Ver.4 の5つ `HOBBIES4`）
+ * - `petHungry`: 迎えた子が、初めてご飯をあげられるところまでおなかをすかせた
+ * - `wearOpen`: キャラクターを持つ人が、初めて着せ替えを開いた
+ *
+ * 起きたかは画面が決める（口は見ない。出したら `story.tip` を1回送る）。ここは出したかを書くだけ
+ */
+export const TIP_NAMES: readonly string[] = [
+  "pick",
+  ...HOBBIES4.map((h) => `hobby:${h}`),
+  "petHungry",
+  "wearOpen",
+];
+
+/** 1行の記録の鍵の頭（章の id にも手順の頭にも無い字） */
+const TIP_HEAD = "tip:";
+
+/**
+ * 1行の記録の鍵（`tip:<名前>`）。
+ * @param {string} name 名前
+ * @return {string} 鍵
+ */
+export function tipKey(name: string): string {
+  return `${TIP_HEAD}${name}`;
+}
+
+/**
+ * 出した1行の名前（閉じた表の順。時刻の入っているものだけ）。
+ * @param {Life4} s 書類
+ * @return {string[]} 名前
+ */
+export function tipsOf(s: Life4): string[] {
+  return TIP_NAMES.filter((name) => timeOf(s, tipKey(name)) !== null);
+}
+
+/** 1行を出したと書いた結果 */
+export type Tipped4 = {
+  tip: string;
+  /** 出したと書いた時刻（前に書いてあれば、そのときの時刻） */
+  at: number;
+  /** この操作で初めて書いたか（2回目は何も書かない） */
+  first: boolean;
+};
+
+/**
+ * **初めて起きたときの1行を出したと書く**（VS-26。1人1回）。表に無い名前は断り、何も変えない。
+ * 前に書いてあれば何も変えない。島民経験値・コイン・袋・スタミナを動かさず、行動も出さない。
+ * @param {Life4} s 書類（書き換える）
+ * @param {string} name 名前
+ * @param {number} now いま（サーバーの時計）
+ * @return {Tipped4 | {why: string}} 結果か、断る理由
+ */
+export function markTip(
+  s: Life4,
+  name: string,
+  now: number,
+): Tipped4 | {why: string} {
+  if (!TIP_NAMES.includes(name)) return {why: "bad-request"};
+  const key = tipKey(name);
+  const at = timeOf(s, key);
+  if (at !== null) return {tip: name, at, first: false};
+  s.story = {...s.story, done: {...(s.story?.done ?? {}), [key]: now}};
+  return {tip: name, at: now, first: true};
+}
+
 /* ======================================================= 画面に返す形 */
 
 /** 章のいまの手順（画面に返す形） */
@@ -546,6 +618,8 @@ export type StoryView4 = {
   open: StoryStep4[];
   /** 終えた章 */
   done: string[];
+  /** 出した「初めて起きたときの1行」の名前（VS-26。`TIP_NAMES` のうち書いてあるもの） */
+  tips: string[];
 };
 
 /**
@@ -590,5 +664,6 @@ export function storyView(s: Life4): StoryView4 {
     step: m && ready ? stepView(s, m) : null,
     open,
     done: STORY.filter((ch) => chapterDone(s, ch)).map((ch) => ch.id),
+    tips: tipsOf(s),
   };
 }

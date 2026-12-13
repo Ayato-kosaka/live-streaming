@@ -14,7 +14,7 @@
  *  3. no-chat    台本にチャットのコメントの欄が無い（U-S1 が未決）。視聴者さんを指す字（@ハンドル・チャンネル ID）も無い
  *  4. no-answer  3択の正解が画面の側に無い（正解はサーバーだけが持つ）。正解の欄も、サーバーの正解の字も、選択肢の写しも無い
  *  5. npc        話す人の名前が、仕様の表2-1 の NPC と過不足なく一致する
- *  6. words      画面に出す字が、仕組みの話（サーバー・記録・送信・データ・仕様・手順）をしない
+ *  6. words      画面に出す字（台詞・断りの一言・初めて起きたときの1行 `TIPS`）が、仕組みの話（サーバー・記録・送信・データ・仕様・手順）をしない
  *  7. wait-left  待つ手順の残り時間の字（分は切り上げ・過ぎたら出さない）と、次に字が変わるまでの時間
  *
  * 台本（`script.ts`・`left.ts`）とサーバーの章の骨組み（`story.ts` と、それが読む `bag`・`k.gen`・`level`・`shape`）を
@@ -209,7 +209,7 @@ function check({ m, texts }) {
     if (!cond) bad[leg].push(what);
   };
   const { STORY, STEP_IDS, STORY_QUIZ, kindOf } = SERVER;
-  const data = { STEPS: m.STEPS, NPCS: m.NPCS, CHAPTERS: m.CHAPTERS, STORY_WHY: m.STORY_WHY };
+  const data = { STEPS: m.STEPS, NPCS: m.NPCS, CHAPTERS: m.CHAPTERS, STORY_WHY: m.STORY_WHY, TIPS: m.TIPS };
 
   /* 1. steps */
   {
