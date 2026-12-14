@@ -234,10 +234,11 @@ MJS_ROOTS = (
     REPO / ".claude" / "skills" / "ec2-chrome",
     # 街のガイドの絵の一括（guide_art_selftest.py）。偽の EC2 で回す。道具が `.claude/` の下なので名指しで足す
     REPO / ".claude" / "skills" / "chatgpt-image",
-    # 島のくらし Ver.4 の数値の試算（v4sim_selftest.mjs）。依存なしの node で、制約と対照（BREAK=）を数秒で回す
-    REPO / "tools" / "game" / "v4sim",
-    # 島のくらし Ver.4 の美食家のクイズの在庫（quiz_stock_selftest.py）。本物の在庫と焼いた TS を、足6本と対照（BREAK=）で数秒
-    REPO / "tools" / "game" / "quiz",
+    # 島のくらし Ver.4 の道具（`tools/game` の下を丸ごと拾う。下の置き場を1つずつ名指しすると、親を足したときに2回走る）:
+    #   v4sim/v4sim_selftest.mjs — 数値の試算。依存なしの node で、制約と対照（BREAK=）を数秒で回す
+    #   quiz/quiz_stock_selftest.py — 美食家のクイズの在庫。本物の在庫と焼いた TS を、足6本と対照（BREAK=）で数秒
+    #   legacy_residue_selftest.mjs — 旧版の残り（VU-62）と Bench の import（VU-12）が基準より増えない歯止め。対照つきで数十秒
+    REPO / "tools" / "game",
 )
 
 # 1本にかける上限。止まった見張りは「落ちた」であって「待つもの」ではない
