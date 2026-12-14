@@ -40,6 +40,7 @@
  * （札・住人・あやと・案内の輪は描かない。interaction.md 1.11）。表紙はこの絵を先に出し、描き手が届いたら入れ替える。
  */
 
+import { GATHER_SIZE, TOWN_PX, gatherShape, paintTown4 } from "./v4/town4";
 import { CanvasSource, Container, Graphics, ImageSource, Rectangle, Sprite, Texture, autoDetectRenderer, type Renderer } from "pixi.js";
 
 import { PLACES, type SpotId } from "@/components/island/layout";
@@ -1051,6 +1052,56 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
   }
 
+  /* ---- Ver.4 の街並み（一般住宅と施設の建物。型で描く仮の絵。VU-52〜VU-57）。押すと施設の点か `home:<id>` ---- */
+  await cut(951);
+  const townTexOf = new Map<HTMLCanvasElement, Texture>();
+  const townTex = (cv: HTMLCanvasElement) => {
+    let t = townTexOf.get(cv);
+    if (!t) {
+      t = new Texture({ source: new CanvasSource({ resource: cv }) });
+      owned.push(t);
+      townTexOf.set(cv, t);
+    }
+    return t;
+  };
+  /** 型で描いた絵を、足元のまん中に置く（canvas の下のふちのまん中が足元） */
+  const townSprite = (cv: HTMLCanvasElement, x: number, y: number, flip: boolean | undefined) => {
+    const sp = new Sprite(townTex(cv));
+    sp.anchor.set(0.5, 1);
+    sp.scale.set((flip ? -1 : 1) / TOWN_PX, 1 / TOWN_PX);
+    sp.position.set(x, y);
+    sp.zIndex = y;
+    things.addChild(sp);
+    return sp;
+  };
+  for (const h of def.homes ?? []) {
+    await cut(953);
+    const cv = paintTown4(h.kind, h.footprint.w, h.h, h.tint);
+    if (!cv) continue;
+    const s = townSprite(cv, h.x, h.y, h.flip);
+    tag(s, `home:${h.id}`, "prop", () => h.y);
+    hitSprites.push({ spot: h.spot ?? `home:${h.id}`, s });
+    const r = Math.min(72, h.footprint.w * 0.46);
+    obstacles.push({ x: h.x, y: h.y - 8, r });
+    if (h.footprint.d > 50) obstacles.push({ x: h.x, y: h.y - h.footprint.d / 2, r });
+    if (h.spot && !markY.has(h.spot)) markY.set(h.spot, h.y - h.h - 36);
+  }
+  /**
+   * 採集の置き物（VU-58）。品のアイコンを地面に置かず、「実っている姿」（採れる）と「採ったあとの姿」（戻るのを待つ）を
+   * 入れ替えて見せる。採れるかは `setSpots` が渡す点（採集の場所の立つ所）で決まる
+   */
+  const fixtures = (def.gatherSpots ?? []).map((g0) => {
+    const [fw, fh] = GATHER_SIZE[gatherShape(g0.ripe).shape] ?? [60, 50];
+    const mk = (key: string) => {
+      const cv = paintTown4(key, fw, fh);
+      return cv ? townSprite(cv, g0.x, g0.y, g0.flip) : null;
+    };
+    const ripe = mk(g0.ripe);
+    const idle = mk(g0.idle);
+    if (ripe) ripe.visible = false;
+    return { g: g0, ripe, idle };
+  });
+
   /* 広場のまん中の目印（バルカンは大きなツリー）。押すと全景から降り立つ点へ */
   /** 噴水の絵（表紙の島から借りた鉢）は水が描かれていないので、鉢の中に水を張る */
   function water(s: Sprite, x: number, y: number) {
@@ -1506,6 +1557,16 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const SPOT_ART_H = 18;
   function setSpots(list: ExtraSpot[]) {
     extra = list.slice();
+    if (fixtures.length) {
+      /* 置き物の島（Ver.4）: 採れる点の置き物を実らせ、ほかは採ったあとの姿。地面に品の絵は置かない（VU-58） */
+      const ripeAt = list.filter((e) => !!e.art);
+      for (const f of fixtures) {
+        const on = ripeAt.some((e) => Math.hypot(e.x - f.g.at[0], e.y - f.g.at[1]) <= 30);
+        if (f.ripe) f.ripe.visible = on;
+        if (f.idle) f.idle.visible = !on || !f.ripe;
+      }
+      return;
+    }
     const want = new Map(list.filter((e) => !!e.art).map((e) => [e.id, e]));
     for (const [id, v] of spotArt) {
       const e = want.get(id);
@@ -1581,18 +1642,20 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /* 冒険の入口（おつかいの小鳥）。行き先の札の立った道しるべと、門の札で「ここから出かける」を見せる */
   await cut(1416);
   const E = def.errand;
+  /* 冒険の入口を撤去した島（Ver.4。VU-59）は、道しるべ・門の札・小鳥を置かない */
+  const noErrand = !!def.noErrand;
   await cut(1418);
-  put("errand-post", E.x, E.y, 16, "errand");
+  if (!noErrand) put("errand-post", E.x, E.y, 16, "errand");
   await cut(1420);
-  put("signpost-flags", E.x - 58, E.y + 22, 10, "errand");
+  if (!noErrand) put("signpost-flags", E.x - 58, E.y + 22, 10, "errand");
   await cut(1422);
-  addSign({ label: NAMES.errand, at: "hang", x: E.x - 6, y: E.y - 128, z: E.y + 0.3, spot: "errand" });
+  if (!noErrand) addSign({ label: NAMES.errand, at: "hang", x: E.x - 6, y: E.y - 128, z: E.y + 0.3, spot: "errand" });
   await cut(1424);
-  markY.set("errand", E.y - 150);
+  if (!noErrand) markY.set("errand", E.y - 150);
   await cut(1426);
-  const birdHome = place(ART["errand-bird"], E.x + 44, E.y + 10, { label: "errand-bird" });
+  const birdHome = noErrand ? null : place(ART["errand-bird"], E.x + 44, E.y + 10, { label: "errand-bird" });
   await cut(1428);
-  const birdBack = place(ART["errand-bird-fly"], E.x + 44, E.y + 6, { label: "errand-bird-fly" });
+  const birdBack = noErrand ? null : place(ART["errand-bird-fly"], E.x + 44, E.y + 6, { label: "errand-bird-fly" });
   await cut(1430);
   if (birdBack) birdBack.visible = false;
   await cut(1432);

@@ -1,6 +1,7 @@
 /**
  * **島のくらし Ver.4 の地区の配置が、仕様（`docs/island-game-v4.md` 21章 V-D05-1〜V-D05-8・7章 V-D03-4・
- * 物語の仕様 `docs/island-game-v4-story.md` VS-11 表2-2）どおりか。**（段14。#1775）
+ * 物語の仕様 `docs/island-game-v4-story.md` VS-11 表2-2・画面の仕様 `docs/island-game-v4-screens.md` 12章 VU-48〜VU-58）
+ * どおりか。**（段14。#1775。街並みの作り直しで地区を地形と道の形にした）
  *
  *     node functions/selftest/game_v4_district_selftest.mjs
  *     BREAK=d-spread node functions/selftest/game_v4_district_selftest.mjs   # 対照を1本だけ
@@ -193,12 +194,12 @@ function gamedef(spec) {
   gamedefMemo.set(spec, code);
   return code;
 }
-/** 宿の背を 200 にした定義（G-130 の 270〜330 を外れる）を、一時の置き場に書く */
+/** 塔の背を 300 にした定義（VU-54 の塔の帯 450〜600 を外れる）を、一時の置き場に書く */
 const BROKEN_DEF = (() => {
   const dir = mkdtempSync(join(tmpdir(), "gv4-district-"));
   const file = join(dir, "broken.mjs");
   writeFileSync(file, `import {ISLAND4} from ${JSON.stringify(pathToFileURL(DISTRICT_FILE).href)};\n` +
-    "export const BROKEN = {...ISLAND4, inn: {...ISLAND4.inn, h: 200}};\n");
+    "export const BROKEN = {...ISLAND4, homes: ISLAND4.homes.map((h) => (h.spot === \"tower\" ? {...h, h: 300} : h))};\n");
   return `${file}:BROKEN`;
 })();
 
@@ -213,6 +214,9 @@ function envOf(patches) {
     DISTRICTS4: clone(DM.DISTRICTS4),
     EATS4: clone(DM.EATS4),
     GATHER4: clone(DM.GATHER4),
+    GATHER_FOODS4: clone(DM.GATHER_FOODS4),
+    homes: clone(D.homes ?? []),
+    gatherSpots: clone(D.gatherSpots ?? []),
     DECK4: clone(DM.DECK4),
     STOVES4: clone(DM.STOVES4),
     RESTS4: clone(DM.RESTS4),
@@ -228,11 +232,15 @@ function envOf(patches) {
     SHAKE_TREES4: [...DM.SHAKE_TREES4],
     decor: clone(D.decor),
     studio: D.seedShed?.art ?? null,
+    /** 対照の写しでないか（保留の行は本物の一式でだけ控える） */
+    real: !patches.tag,
     art: ART,
   };
   const east = (p) => p[0] >= DM.DISTRICTS4[2].x0;
   switch (patches.tag) {
-    case "d-gap": env.DISTRICTS4[1].x0 += 100; break;
+    case "d-xline": env.districtAt = (p) => (p[0] < 2900 ? "oldtown" : p[0] < 4000 ? "ring" : "newtown"); break;
+    case "d-food": env.GATHER_FOODS4.pick = [env.GATHER_FOODS4.pick[1], env.GATHER_FOODS4.pick[0], ...env.GATHER_FOODS4.pick.slice(2)]; break;
+    case "d-fixture": env.gatherSpots[0].idle = env.gatherSpots[0].ripe; break;
     case "d-street": env.EATS4[0].street = "s9"; break;
     case "d-pick": env.GATHER4.pick.pop(); break;
     case "d-deck": env.DECK4 = [env.EATS4[2].area.x, env.EATS4[2].area.y]; break;
@@ -252,7 +260,7 @@ function envOf(patches) {
       env.restIntent = (near, resting) => (near && !resting ? "rest.start" : !near && resting ? "rest.stop" : null);
       break;
     case "r-op": env.ops = env.ops.filter((o) => o !== "rest.stop"); break;
-    case "sim-deck": env.assume.walkDeck = 10; break;
+    case "sim-rest": env.assume.walkRest = 5; break;
     case "d-tree": env.SHAKE_TREES4 = [0, 1]; break;
     case "s-block": env.PLACES4.recipe.npc.fred = clone(env.PLACES4.recipe.at); break;
     case "s-keeper": delete env.PLACES4.hostel.npc; break;
@@ -280,17 +288,27 @@ const verbOf = (i) => foodAt("shake", i).verb;
 
 /* ---------------- 地区（V-D05） ---------------- */
 
-add("D-1 地区（V-D05-1）: 飲食店街の数（K-15 streets）と同じ数で、名前とならった街を持ち、範囲は島の西から東まで隙間も重なりもない",
+add("D-1 地区（V-D05-1・VU-48）: 飲食店街の数（K-15 streets）と同じ数で、名前とならった街を持つ。島の道はどこもどれかの地区で、どの地区も入口がその地区の中で歩いて着き、境目は x の線でない（同じ x の帯に旧市街と新市街が両方ある）。環状の大通りの上は境目の広場",
   wrap((env) => {
     const ds = env.DISTRICTS4;
     need(ds.length === K["K-15"].streets, `地区 ${ds.length}（飲食店街 ${K["K-15"].streets}）`);
     need(ds.every((d) => d.name && d.city && /^[a-z]+$/.test(d.id)), "名前・ならった街・id の無い地区");
-    need(ds[0].x0 === 0 && ds[ds.length - 1].x1 === D.world.w, "島の西のふちか東のふちが範囲の外");
-    for (let i = 1; i < ds.length; i++) need(ds[i].x0 === ds[i - 1].x1, `${ds[i - 1].id}〜${ds[i].id} の境が合わない`);
-    for (let x = 10; x < D.world.w; x += 200) {
-      const want = ds.find((d) => x >= d.x0 && x < d.x1)?.id;
-      need(env.districtAt([x, 1500]) === want, `x ${x} の地区が ${env.districtAt([x, 1500])}（範囲では ${want}）`);
+    const ids = new Set(ds.map((d) => d.id));
+    const cols = new Map();
+    for (const {p} of ROAD) {
+      const id = env.districtAt(p);
+      need(ids.has(id), `(${p}) の地区が ${id}`);
+      const col = Math.floor(p[0] / 200);
+      if (!cols.has(col)) cols.set(col, new Set());
+      cols.get(col).add(id);
     }
+    need([...cols.values()].some((c) => c.has("oldtown") && c.has("newtown")), "旧市街と新市街が x の線で分かれている（同じ x の帯に両方が無い）");
+    for (const d of ds) {
+      need(env.districtAt(d.entrance) === d.id, `${d.id} の入口 (${d.entrance}) が ${env.districtAt(d.entrance)}`);
+      need(reach(d.entrance), `${d.id} の入口に歩いて着かない`);
+    }
+    const ring = D.paths.find((p) => p.id === "ring");
+    need(ring && ring.pts.every((q) => env.districtAt(q) === "ring"), "環状の大通りの上が境目の広場でない");
   }));
 
 add("D-2 飲食店街（V-D05-2・V-C04-2）: 地区ごとに1つ、口の飲食店街（STREETS4）と1つずつ組み、店の置き場が2〜3つ、面は自分の地区の中で歩いて着く",
@@ -303,11 +321,11 @@ add("D-2 飲食店街（V-D05-2・V-C04-2）: 地区ごとに1つ、口の飲食
       need(e.shops.length >= 2 && e.shops.length <= 3, `${e.street} の店 ${e.shops.length}`);
       need(env.districtAt([e.area.x, e.area.y]) === e.district, `${e.street} の面が地区の外`);
       need(reach([e.area.x, e.area.y]), `${e.street} の面に歩いて着かない`);
-      need(D.areas.some((a) => a.id === e.area.id), `${e.street} の面が島の定義に無い`);
+      need(!inFoot([e.area.x, e.area.y]), `${e.street} の面が建物の足元`);
     }
   }));
 
-add("D-3 基本採集（V-D05-3・K-08）: 拾う所と揺する・掘る所が K-08 の数だけ在り、どの地区にも両方、島に揺する木と掘る所が両方在る。どれも道の脇か畑の中で、建物に掛からず歩いて着く",
+add("D-3 基本採集（V-D05-3・K-08・VU-58）: 拾う所と揺する・掘る所が K-08 の数だけ在り、どの地区にも両方、島に揺する木と掘る所が両方在る。場所ごとの食材は画面と口（SPOT_FOODS）で同じ。どれも道の脇か畑の中で、建物に掛からず歩いて着く",
   wrap((env) => {
     const {pick, shake} = env.GATHER4;
     need(pick.length === K["K-08"].pickSpots, `拾う所 ${pick.length}（K-08 ${K["K-08"].pickSpots}）`);
@@ -315,6 +333,10 @@ add("D-3 基本採集（V-D05-3・K-08）: 拾う所と揺する・掘る所が 
     for (const d of env.DISTRICTS4) {
       need(pick.some((p) => env.districtAt(p) === d.id), `${d.id} に拾う所が無い`);
       need(shake.some((p) => env.districtAt(p) === d.id), `${d.id} に揺する・掘る所が無い`);
+    }
+    for (const kind of ["pick", "shake"]) {
+      env.GATHER4[kind].forEach((_, i) => need(env.GATHER_FOODS4[kind][i] === foodAt(kind, i).food,
+        `${kind} ${i} の食材が画面 ${env.GATHER_FOODS4[kind][i]}・口 ${foodAt(kind, i).food}（場所ごとの表 VU-58 が食い違う）`));
     }
     const verbs = new Set(shake.map((_, i) => verbOf(i)));
     need(verbs.has("shake") && verbs.has("dig"), `揺する・掘るの片方が無い（${[...verbs]}）`);
@@ -326,13 +348,15 @@ add("D-3 基本採集（V-D05-3・K-08）: 拾う所と揺する・掘る所が 
     }
   }));
 
-add("D-4 展望台（V-D05-4・V-C06-2・表2-2）: 1か所で街の広場の面の中、名所の予定地が 1,000 単位以内に3つ以上（名所が見える）",
+add("D-4 名所写真家の塔（V-D05-4・V-C06-2・VU-57）: 1か所で旧市街の中、旧市街のいちばん高い所（旧市街の建物の立つ所のどれよりも北。余裕 50）、名所の予定地が 1,000 単位以内に3つ以上（名所が見える）、歩いて着く",
   wrap((env) => {
-    need(Array.isArray(env.DECK4) && env.DECK4.length === 2, "展望台が1点でない");
-    need(inEll(env.DECK4, D.square), `展望台 (${env.DECK4}) が広場の外`);
+    need(Array.isArray(env.DECK4) && env.DECK4.length === 2, "塔が1点でない");
+    need(env.districtAt(env.DECK4) === "oldtown", `塔 (${env.DECK4}) が旧市街の外（${env.districtAt(env.DECK4)}）`);
+    const top = Math.min(...env.homes.filter((h) => h.zone === "old" && h.stand).map((h) => h.stand[1]));
+    need(env.DECK4[1] <= top + 50, `塔の立つ所 y ${env.DECK4[1]} が、旧市街のいちばん高い立つ所 y ${top} より低い`);
     const seen = D.plotSites.filter((s) => Math.hypot(s.x - env.DECK4[0], s.y - env.DECK4[1]) <= VIEW.r);
     need(seen.length >= VIEW.n, `見える予定地 ${seen.length}`);
-    need(reach(env.DECK4), "展望台に歩いて着かない");
+    need(reach(env.DECK4), "塔に歩いて着かない");
   }));
 
 add("D-5 施設（V-D05-5・K-70）: 乗り場・編集所・売店・市場・レシピ屋・ペットの家・コンロの置き場・地区ごとの休む場所が歩いて着き、休む場所はその地区の飲食店街と展望台から 5 秒以内",
@@ -385,32 +409,39 @@ add("S-1 物語が歩かせる場所（VS-11 表2-2）: 場所の ID は英小�
     for (const id of ["nope", "", "toString", "__proto__", "diner-back"]) need(env.placeOf(id) === null, `知らない ID「${id}」で null を返さない`);
   }));
 
-add("S-2 置き場の要件（表2-2）: 遊び始め→乗り場 10 秒・乗り場→宿 5 秒・宿→台所と売店 5 秒・台所→市場 15 秒・料理通りと奥の店→ペットの家 15 秒・宿から 10 秒以内に拾う所と揺する・掘る所・レシピ屋はいまのまま・編集所は1か所・料理通りは店2〜3で奥の店が在る",
+add("S-2 置き場の要件（表2-2・VU-57）: 遊び始め→乗り場 10 秒・宿→台所 5 秒・台所→市場 15 秒・宿から 10 秒以内に拾う所と揺する・掘る所・レシピ屋と市場は旧市街の市場の通り・編集所は1か所・料理通りは店2〜3で奥の店が在る（乗り場→宿・宿→売店・ペットの家までの秒は VU-57 と食い違うので、保留として測って出す）",
   wrap((env) => {
     const P = env.PLACES4;
     const rows = [
       ["遊び始め → 乗り場", sec(SPAWN, P.busstop.at), NEAR],
-      ["乗り場 → 宿", sec(P.busstop.at, P.hostel.at), NEXT],
+      ["乗り場 → 宿", sec(P.busstop.at, P.hostel.at), NEXT, "VU-57 で乗り場を新市街の東の端、宿を旧市街のすそへ置いたため"],
       ["宿 → 宿の台所", sec(P.hostel.at, P.kitchen.at), NEXT],
-      ["宿 → 売店", sec(P.hostel.at, P.store.at), NEXT],
+      ["宿 → 売店", sec(P.hostel.at, P.store.at), NEXT, "VU-57 で売店を新市街の大通りへ置いたため"],
       ["宿の台所 → 市場", sec(P.kitchen.at, P.market.at), WALKABLE],
-      ["料理通り → ペットの家", sec(P.diner.at, P.petshop.at), WALKABLE],
-      ["奥の店 → ペットの家", sec(P.diner.back, P.petshop.at), WALKABLE],
+      ["料理通り → ペットの家", sec(P.diner.at, P.petshop.at), WALKABLE, "VU-57 で料理通りを旧市街の市場の通り、ペットの家を新市街の公園の脇へ置いたため"],
+      ["奥の店 → ペットの家", sec(P.diner.back, P.petshop.at), WALKABLE, "同上"],
       ["宿 → 拾う所", Math.min(...env.GATHER4.pick.map((p) => sec(P.hostel.at, p))), NEAR],
       ["宿 → 揺する・掘る所", Math.min(...env.GATHER4.shake.map((p) => sec(P.hostel.at, p))), NEAR],
     ];
-    for (const [what, s, max] of rows) need(s <= max, `${what} ${r1(s)} 秒（${max}）`);
-    need(same(P.recipe.at, BAL.recipe.stand) && same(D.recipe, BAL.recipe), "レシピ屋がいまの島から動いた");
+    for (const [what, s, max, held] of rows) {
+      if (held) heldNote(env, `S-2 ${what} ${r1(s)} 秒（表2-2 は ${max}。${held}）`, s <= max);
+      else need(s <= max, `${what} ${r1(s)} 秒（${max}）`);
+    }
+    /* レシピ屋は表2-2 の「いまのまま」でなく、VU-57 の「旧市街の川沿いの市場の通り」（市場と同じ通り） */
+    heldNote(env, "S-2 レシピ屋は表2-2 の「いまのまま」でなく VU-57 の市場の通りへ移した", same(P.recipe.at, BAL.recipe.stand));
+    for (const id of ["recipe", "market"]) {
+      need(Math.abs(P[id].at[1] - DM.MARKET_Y4) <= 60 && env.districtAt(P[id].at) === "oldtown", `${id} が旧市街の市場の通りに無い（${P[id].at}）`);
+    }
     need(Object.values(P).filter((p) => p.building === "seedShed").length === 1 && D.seedShed, "編集所が1か所でない");
     const eats = env.EATS4.find((e) => same([e.area.x, e.area.y], P.diner.at));
     need(eats && eats.shops.length >= 2 && eats.shops.length <= 3, "料理通りが飲食店街でないか、店が2〜3でない");
     need(eats.shops.some((s) => same(s, P.diner.back)), "料理通りの奥の店が、店の置き場に無い");
   }));
 
-add("S-3 宿と NPC の立ち位置（VS-11・表2-1）: 宿の絵は住人の家、タカシおじさんは乗り場の面の中、シェフおじは宿の台所（かまどの広場）の中、フレッドはレシピ屋・ネクストレベルニキは宿の前（立つ所から 80 単位以内）、どれも建物の足元に掛からず歩いて着く",
+add("S-3 宿と NPC の立ち位置（VS-11・表2-1・VU-57）: 宿は隊商宿、タカシおじさんはバスターミナルの車寄せの中、シェフおじは宿の台所（かまどの広場）の中、フレッドはレシピ屋・ネクストレベルニキは宿の前（立つ所から 80 単位以内）、どれも建物の足元に掛からず歩いて着く",
   wrap((env) => {
-    need(D.inn?.art === "residents-ohrid-house", `宿の絵 ${D.inn?.art}`);
-    const ride = D.areas.find((a) => a.id === "ride-stop");
+    need(D.inn?.art === "han" && env.homes.some((h) => h.spot === "inn" && h.kind === "han"), `宿が隊商宿でない（${D.inn?.art}）`);
+    const ride = D.areas.find((a) => a.id === "terminal-apron");
     const {takashi, guide} = env.PLACES4.busstop.npc;
     const {chef} = env.PLACES4.kitchen.npc;
     const fred = env.PLACES4.recipe.npc?.fred;
@@ -478,39 +509,50 @@ add("SIM-1 試算の歩く秒の仮定（v4sim の ASSUME）を配置が守る: 
     const rows = [
       ["次の採集ポイントまで（最寄りの平均）", nn.reduce((a, b) => a + b, 0) / nn.length, env.assume.walkPick],
       ["飲食店街まで（道の平均）", cover(env.EATS4.map((e) => [e.area.x, e.area.y])).mean, env.assume.walkStreet],
-      ["展望台まで（道の平均）", cover([env.DECK4]).mean, env.assume.walkDeck],
+      ["展望台まで（道の平均）", cover([env.DECK4]).mean, env.assume.walkDeck, "VU-57 で塔を旧市街のいちばん高い所へ移したため。試算の walkDeck の見直しが要る"],
       ["休む場所まで（道の平均）", cover(env.RESTS4.map((r) => r.at)).mean, env.assume.walkRest],
-      ["売店・市場・レシピ屋 → はじめのコンロ（いちばん遠い）",
-        Math.max(...["store", "market", "recipe"].map((id) => sec(env.PLACES4[id].at, env.STOVES4[0]))), env.assume.walkStove],
+      ["市場・レシピ屋 → はじめのコンロ（いちばん遠い）",
+        Math.max(...["market", "recipe"].map((id) => sec(env.PLACES4[id].at, env.STOVES4[0]))), env.assume.walkStove],
+      ["売店 → はじめのコンロ", sec(env.PLACES4.store.at, env.STOVES4[0]), env.assume.walkStove, "VU-57 で売店を新市街の大通りへ置いたため"],
     ];
-    for (const [what, s, max] of rows) need(s <= max, `${what} ${r1(s)} 秒（試算 ${max}）`);
+    for (const [what, s, max, held] of rows) {
+      if (held) heldNote(env, `SIM-1 ${what} ${r1(s)} 秒（試算 ${max}。${held}）`, s <= max);
+      else need(s <= max, `${what} ${r1(s)} 秒（試算 ${max}）`);
+    }
   }));
 
-add("D-8 島の物（V-D05-9）: 飲食店街ごとに地区の店構えが3つ、休む場所ごとにベンチが2つ、乗り場に停留所、展望台の点のすぐ奥に展望台、揺する木は口の表で揺する番号の点だけ、掘る所は畑の外の掘る番号の点に置き、編集所は編集所の絵。どの物の絵も目録に届いている",
+add("D-8 島の物（VU-57・VU-58）: 飲食店街ごとに建物の1階の店と店構えの小物、休む場所ごとにベンチが2つ、乗り場はバスターミナルの建物、塔の点のすぐ奥に塔の建物、揺する木は口の表で揺する番号の点だけ。採集の場所ごとに「実っている姿」と「採ったあとの姿」の違う2つの絵を持ち、品のアイコンを地面に置かない。編集所は事務所の1階。どの絵も目録に届いているか、型で描く表に在る",
   wrap((env) => {
     const at = (zone) => env.decor.filter((p) => p.zone === zone);
     for (const d of env.DISTRICTS4) {
-      const shops = at(`eats-${d.id}`);
-      need(shops.length === 3 && shops.every((p) => p.art === `eatery-${d.id}`), `${d.id} の店構え ${shops.map((p) => p.art)}`);
-      const benches = at(`rest-${d.id}`);
-      need(benches.length === 2 && benches.every((p) => p.art === "rest-bench"), `${d.id} の休む場所 ${benches.map((p) => p.art)}`);
+      need(env.homes.some((h) => h.spot === `eat:${d.id}`), `${d.id} の飲食店の建物が無い`);
+      const fronts = at(`eats-${d.id}`);
+      need(fronts.length >= 1 && fronts.every((p) => /^eatery-/.test(p.art)), `${d.id} の店構え ${fronts.map((p) => p.art)}`);
+      const r = env.RESTS4.find((q) => q.district === d.id);
+      const benches = at(r.id).filter((p) => p.art === "rest-bench");
+      need(benches.length === 2, `${d.id} の休む場所のベンチ ${benches.length}`);
     }
-    need(at("ride-stop").map((p) => p.art).join() === "bus-stop", `乗り場 ${at("ride-stop").map((p) => p.art)}`);
-    const deck = at("deck");
-    need(deck.length === 1 && deck[0].art === "lookout-deck" && Math.hypot(deck[0].x - env.DECK4[0], deck[0].y - env.DECK4[1]) <= 20,
-      `展望台 ${JSON.stringify(deck)}`);
+    const term = env.homes.find((h) => h.spot === "busstop");
+    need(term && term.kind === "bus-terminal" && Math.hypot(term.x - env.PLACES4.busstop.at[0], term.y - env.PLACES4.busstop.at[1]) <= 160,
+      `乗り場の建物 ${term?.kind}`);
+    const tower = env.homes.find((h) => h.spot === "tower");
+    need(tower && tower.band === "tower" && Math.hypot(tower.x - env.DECK4[0], tower.y - env.DECK4[1]) <= 60, `塔の建物 ${JSON.stringify(tower?.kind)}`);
     const shakeIdx = env.GATHER4.shake.map((_, i) => i).filter((i) => verbOf(i) === "shake");
     need(same(shakeIdx, env.SHAKE_TREES4), `揺する木の番号 ${env.SHAKE_TREES4}（口の表 ${shakeIdx}）`);
-    const near = (list, p) => list.some((q) => Math.hypot(q.x - p[0], q.y - p[1]) <= 20);
-    env.GATHER4.shake.forEach((p, i) => {
-      const tree = near(at("gather-shake"), p);
-      const dig = near(at("gather-dig"), p);
-      if (env.SHAKE_TREES4.includes(i)) need(tree && !dig, `揺する ${i} (${p}) に木が無い`);
-      else need(!tree && (dig || inFarm(p)), `掘る ${i} (${p}) に掘る所が無い`);
-    });
-    need(env.studio === "shorts-studio", `編集所の絵 ${env.studio}`);
-    const keys = new Set([...env.decor.filter((p) => /^(eats-|rest-|ride-stop|deck|gather-)/.test(p.zone ?? "")).map((p) => p.art), env.studio]);
-    const missing = [...keys].filter((k) => !env.art[k]?.src);
+    need(env.gatherSpots.length === env.GATHER4.pick.length + env.GATHER4.shake.length, `採集の置き物 ${env.gatherSpots.length}`);
+    for (const g of env.gatherSpots) {
+      need(g.ripe && g.idle && g.ripe !== g.idle, `${g.kind} ${g.spot} の姿が2つでない（${g.ripe}・${g.idle}）`);
+      need(!/^(item|food|icon|m)[-:]/.test(g.ripe), `${g.kind} ${g.spot} が品のアイコン ${g.ripe}`);
+    }
+    need(env.studio === "office-studio", `編集所の絵 ${env.studio}`);
+    const drawn = new Set(DM.TOWN_DRAWN);
+    const keys = new Set([
+      ...env.decor.filter((p) => /^(eats-|rest-|terminal|gather-)/.test(p.zone ?? "")).map((p) => p.art),
+      ...env.gatherSpots.flatMap((g) => [g.ripe, g.idle]),
+      ...env.homes.map((h) => h.kind),
+      env.studio,
+    ]);
+    const missing = [...keys].filter((k) => !env.art[k]?.src && !drawn.has(k));
     need(missing.length === 0, `絵が届いていない ${missing}`);
   }));
 
@@ -541,23 +583,37 @@ function same(a, b) {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
+/**
+ * **保留（仕様の食い違い）。** 表2-2（物語）と VU-57（画面）が食い違う秒は、確かめで落とさず、測った値を出す。
+ * 対照の写しでも同じ行を出さないよう、本物の一式で回った分だけ控える
+ */
+const HELD = new Map();
+function heldNote(env, line, ok) {
+  if (env.real && !ok) HELD.set(line.split(" ").slice(0, 3).join(" "), line);
+}
+process.on("exit", () => {
+  if (HELD.size) console.log(`保留（仕様の食い違い。報告して直す側を決める）:\n${[...HELD.values()].map((l) => `  - ${l}`).join("\n")}`);
+});
+
 /* ================================================================ 対照 */
 
 const breaks = {
-  "d-gap": {why: "新市街の範囲の西を 100 ずらした（隙間）", red: [checks[0].name]},
+  "d-xline": {why: "地区を x の線で3つに切った（飲食店街の面も地区の外になる）", red: [checks[0].name, checks[1].name]},
   "d-street": {why: "飲食店街の1つを口に無い通りに組んだ", red: [checks[1].name]},
-  "d-pick": {why: "拾う所を1つ減らした", red: [checks[2].name]},
-  "d-deck": {why: "展望台を旧市街の飲食店街へ移した（展望台の絵は元の点に残る）", red: [checks[3].name, checks[14].name]},
-  "d-rest": {why: "バザールの休む場所を旧市街へ移した", red: [checks[4].name]},
-  "d-spread": {why: "旧市街の採集の場所を1か所に寄せた（揺する木と掘る所の物は元の点に残る）", red: [checks[5].name, checks[14].name]},
-  "d-tool": {why: "宿の背を 200 にした定義を道具に渡した", red: [checks[6].name]},
+  "d-pick": {why: "拾う所を1つ減らした（置き物の数とも合わなくなる）", red: [checks[2].name, checks[14].name]},
+  "d-deck": {why: "塔の点を新市街の飲食店街へ移した（塔の建物は元の点に残る）", red: [checks[3].name, checks[14].name]},
+  "d-rest": {why: "旧市街の休む場所を境目の広場のベンチへ移した", red: [checks[4].name]},
+  "d-spread": {why: "東の採集の場所を1か所に寄せた（場所ごとの食材と地区の両方がそろわなくなる）", red: [checks[2].name, checks[5].name]},
+  "d-tool": {why: "塔の背を 300 にした定義を道具に渡した", red: [checks[6].name]},
   "s-id": {why: "placeOf が petshop を引けない", red: [checks[7].name]},
-  "s-ride": {why: "乗り場の点を旧市街の東へ移した", red: [checks[8].name]},
+  "s-ride": {why: "乗り場の点を旧市街の東へ移した（バスターミナルの建物から離れる）", red: [checks[8].name, checks[14].name]},
   "s-npc": {why: "タカシおじさんを展望台の点に立たせた（乗り場の外で、展望台の点もふさぐ）", red: [checks[9].name, checks[15].name]},
   "s-stove": {why: "はじめのコンロを奥の列にした", red: [checks[10].name]},
   "r-full": {why: "上限でも休み始める", red: [checks[11].name]},
   "r-op": {why: "口から rest.stop を外した", red: [checks[12].name]},
-  "sim-deck": {why: "試算の展望台までの秒を 10 にした", red: [checks[13].name]},
+  "sim-rest": {why: "試算の休む場所までの秒を 5 にした", red: [checks[13].name]},
+  "d-food": {why: "画面の拾う 0 と 1 の食材を入れ替えた（口の場所ごとの表と食い違う）", red: [checks[2].name]},
+  "d-fixture": {why: "採集の置き物 0 の「採ったあとの姿」を実っている姿と同じにした", red: [checks[14].name]},
   "d-tree": {why: "揺する木を、口の表で掘る所の番号（1）に置いた", red: [checks[14].name]},
   "s-block": {why: "フレッドをレシピ屋の立つ所に重ねた", red: [checks[15].name]},
   "s-keeper": {why: "ネクストレベルニキを宿の前から外した（立ち位置を消した）", red: [checks[9].name]},

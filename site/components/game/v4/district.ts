@@ -1,16 +1,15 @@
 /**
- * **島のくらし Ver.4 の地区の配置。**（段14。#1775。`docs/island-game-v4.md` 21章 V-D05-1〜V-D05-8・V-D03-4・
- * V-C06-2・物語の仕様 VS-11 表2-2）
+ * **島のくらし Ver.4 の地区の配置。**（`docs/island-game-v4-screens.md` 12章 VU-48・VU-57・VU-58、`docs/island-game-v4.md`
+ * 21章 V-D05-1〜V-D05-8・V-D03-4・V-C06-2・物語の仕様 VS-11 表2-2）
  *
- * 島の定義（`island4.ts`）の上に、Ver.4 で歩いて使う場所を1枚の表にする。地区・飲食店街・基本採集の場所・展望台・
- * コンロの置き場・休む場所・乗り場・物語が歩かせる11の場所（場所の ID）・NPC の立ち位置（物語の先生2人・案内鳥・施設の主2人）。
+ * 島の定義（`island4.ts`）の上に、Ver.4 で歩いて使う場所を1枚の表にする。地区・飲食店街・基本採集の場所・展望の塔・
+ * コンロの置き場・休む場所・乗り場・物語が歩かせる11の場所（場所の ID）・NPC の立ち位置。
  *
- * - **地区は3つ**（V-D05-1）。章（バルカン）で回った街の形に合わせ、西を「バザール」（スコピエの旧市街。川を渡った先の
- *   市場の街）、まん中を「新市街」（ティラナの広場）、東を「旧市街」（ソフィアとブカレストの石畳の旧市街）とする。
- *   数は飲食店街の数（K-15 の `streets`）と同じ。飲食店街は地区ごとに1つ（V-D05-2）で、口の飲食店街
- *   （`functions/src/game/v4/gourmet.ts` の `STREETS4`）の id と1つずつ組む
- * - **物語の場所の ID**（表2-2 の11行）は英小文字の短い名前（台本の `go:<ID>` と同じ）。`placeOf(id)` で引く。物語の担当は、
- *   目的地の印をこの点に出す
+ * - **地区は3つ**（VU-48）。旧市街（北の斜面と川沿い。スコピエ・プロヴディフ）・新市街（南の平地と海沿い。ソフィアと
+ *   ブカレストの大通り）・境目の広場（環状の大通りと広場。ティラナ）。**境目は x の線でなく、環状の大通りと広場からの近さで
+ *   決める**（`districtAt`）。数は飲食店街の数（K-15 の `streets`）と同じで、口の飲食店街（`gourmet.ts` の `STREETS4`）の
+ *   id と1つずつ組む: 旧市街 s2・境目の広場 s1・新市街 s3
+ * - **物語の場所の ID**（表2-2 の11行）は台本の `go:<ID>` と同じ名前。`placeOf(id)` で引く
  * - 秒は道の網の上の最短（`layout.ts` の `makeGeo().roadNet()`。G-133 と同じ物差し）。置き場の要件を秒で守っているかは
  *   `functions/selftest/game_v4_district_selftest.mjs` が数える
  *
@@ -18,12 +17,35 @@
  */
 
 import type { AreaDef, IslandDef, XY } from "../islands/types";
-import { DECK_AT, EAT_AREAS, INN, REST_AREAS, RIDE_AREA, SHOP_SLOTS, makeIsland4 } from "./island4";
-import { BALKANS } from "../islands/balkans";
+import { makeGeo } from "../layout";
+import {
+  COURTYARD,
+  EAT_FRONTS,
+  GATHER_ROWS4,
+  INN,
+  MARKET_STREET_Y,
+  NEW_CROSS,
+  OLD_GATE,
+  PLAZA,
+  REST_NEW,
+  REST_RING,
+  REST_OLD,
+  RING_PATH,
+  TERMINAL_AT,
+  TOWER_AT,
+  TOWN_AREAS,
+  makeIsland4,
+} from "./island4";
 
-/* ---------------------------------------------------------------- 地区（V-D05-1） */
+/* ---------------------------------------------------------------- 島の定義 */
 
-export type DistrictId4 = "bazaar" | "newtown" | "oldtown";
+/** 木の無い定義で地形を組み、その当たり（川・崖・陸）で森を置いた定義 */
+const BARE = makeIsland4(null);
+const BARE_GEO = makeGeo(BARE);
+
+/* ---------------------------------------------------------------- 地区（VU-48） */
+
+export type DistrictId4 = "oldtown" | "newtown" | "ring";
 
 export type District4 = {
   id: DistrictId4;
@@ -31,127 +53,134 @@ export type District4 = {
   name: string;
   /** ならった街 */
   city: string;
-  /** 範囲の西のふちと東のふち（x。南北は島ぜんぶ） */
+  /**
+   * 地区のおおよその東西のはし（x）。確かめ台の表示の枠だけに使い、**地区の判定には使わない**（判定は `districtAt`。
+   * 地区の境は環状の大通りと川と斜面で、x の線ではない）
+   */
   x0: number;
   x1: number;
+  /** 地区のおおよその外形の矩形 [左, 上, 右, 下]（確かめ台の表示の枠） */
+  box: [number, number, number, number];
   /** 組む飲食店街（口の `STREETS4` の id） */
   street: string;
+  /** 地区の入口（広場の真ん中から歩く秒を G-133 の 6〜15 秒で見る点。境目の広場は広場そのもの） */
+  entrance: XY;
 };
 
-/** 地区の境（西の大通りと、広場の東の路地） */
-const X_WEST = BALKANS.paths.find((p) => p.id === "west-avenue")!.pts[0][0];
-const X_SQ_E = BALKANS.paths.find((p) => p.id === "square-se")!.pts[0][0];
-
 export const DISTRICTS4: readonly District4[] = [
-  { id: "bazaar", name: "バザール", city: "スコピエ", x0: 0, x1: X_WEST, street: "s2" },
-  { id: "newtown", name: "新市街", city: "ティラナ", x0: X_WEST, x1: X_SQ_E, street: "s1" },
-  { id: "oldtown", name: "旧市街", city: "ソフィアとブカレスト", x0: X_SQ_E, x1: BALKANS.world.w, street: "s3" },
+  { id: "oldtown", name: "旧市街", city: "スコピエとプロヴディフ", x0: 300, x1: 5300, box: [300, 860, 5300, 2300], street: "s2", entrance: [OLD_GATE[0], 1420] },
+  { id: "ring", name: "境目の広場", city: "ティラナ", x0: 1700, x1: 5150, box: [1700, 1560, 5150, 2300], street: "s1", entrance: [PLAZA.x, PLAZA.y] },
+  { id: "newtown", name: "新市街", city: "ソフィアとブカレスト", x0: 1400, x1: 6100, box: [1400, 1700, 6100, 3300], street: "s3", entrance: [NEW_CROSS[0], 2010] },
 ];
 
+/** 環状の大通りの中心線からこの距離までと、広場（少し広げた楕円）の中が境目の広場 */
+const RING_BAND = 190;
+const segDist = (x: number, y: number, [ax, ay]: XY, [bx, by]: XY) => {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - ax - t * dx, y - ay - t * dy);
+};
+const inPoly = (x: number, y: number, poly: readonly XY[]) => {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i];
+    const [xj, yj] = poly[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+};
+
 /**
- * 点の属する地区。
+ * 点の属する地区。境目の広場（環状の大通りの帯と広場）→ 旧市街（川の東の斜面・川の西・北東の丘の原）→ 新市街（ほか）の順に見る。
  * @param p 点
  * @return 地区
  */
 export function districtAt(p: XY): DistrictId4 {
-  return (DISTRICTS4.find((d) => p[0] >= d.x0 && p[0] < d.x1) ?? DISTRICTS4[DISTRICTS4.length - 1]).id;
+  const [x, y] = p;
+  if (((x - PLAZA.x) / (PLAZA.rx + 60)) ** 2 + ((y - PLAZA.y) / (PLAZA.ry + 60)) ** 2 <= 1) return "ring";
+  for (let i = 1; i < RING_PATH.length; i++) if (segDist(x, y, RING_PATH[i - 1], RING_PATH[i]) <= RING_BAND) return "ring";
+  if (inPoly(x, y, TOWN_AREAS[0])) return "oldtown";
+  /* 町の外: 川の西（畑と岩の丘の城）と北の丘の原は旧市街の側、東と南の外れは新市街の側 */
+  if (x < 1640 || y < 1100) return "oldtown";
+  return "newtown";
 }
 
-/* ---------------------------------------------------------------- 飲食店街（V-D05-2・V-C04-2） */
+/* ---------------------------------------------------------------- 飲食店街（V-D05-2・VU-57） */
 
 export type Eats4 = {
   /** 口の飲食店街の id（`STREETS4`） */
   street: string;
   district: DistrictId4;
-  /** 店の前の面 */
+  /** 店の前の面（押すと店に入る所の目印。道の上） */
   area: AreaDef;
-  /** 店の置き場（3つ。はじめが「奥」の店） */
+  /** 店の置き場（建物の1階の店の前の立つ所。はじめが「奥」の店） */
   shops: XY[];
 };
 
-export const EATS4: readonly Eats4[] = DISTRICTS4.map((d) => ({
-  street: d.street,
-  district: d.id,
-  area: EAT_AREAS[d.id],
-  shops: SHOP_SLOTS[d.id],
-}));
-
-/* ---------------------------------------------------------------- 基本採集の場所（V-D05-3・K-08） */
-
-/**
- * **基本採集の場所。** 拾うは K-08 の `pickSpots` 個、揺する・掘るは `shakeSpots` 個。並びの番号が口の場所の番号
- * （`gather.ts` の `foodAt`）で、出る食材は番号で決まる。揺する・掘るの番号 0 と 5 はオリーブ（揺する木）、ほかは掘る所。
- * 地区に散らし（V-D05-3）、宿の近くに拾う所と揺する木を1つずつ置く（表2-2）。宿の北東の揺する木（揺する 0）は
- * 宿から 2.4 秒、宿の西（市場の西どなり）と東（宿の通り）の拾う所は 6 秒前後。掘る所のうち3つは、いまの島の畑の畝
- */
-export const GATHER4: { pick: readonly XY[]; shake: readonly XY[] } = {
-  pick: [
-    [1452, 1725],
-    [2455, 2052],
-    [1390, 2575],
-    [1920, 3075],
-    [1270, 3075],
-    [760, 3107],
-    [850, 2085],
-    [2246, 1063],
-    [3040, 3075],
-    [2475, 2740],
-    [3290, 2575],
-    [3590, 3075],
-    [3213, 1240],
-    [5990, 2117],
-    [4190, 3075],
-    [4940, 2117],
-    [3712, 2190],
-    [5190, 3075],
-    [5540, 2575],
-    [4540, 2575],
-  ],
-  shake: [
-    [2175, 1810],
-    [1546, 1237],
-    [680, 1289],
-    [2690, 1237],
-    [4340, 1237],
-    [2890, 1725],
-    [4780, 1440],
-    [4880, 1440],
-    [4980, 1440],
-    [5290, 1237],
-  ],
+const eatArea = (id: string, shops: readonly XY[]): AreaDef => {
+  const x = shops.reduce((a, p) => a + p[0], 0) / shops.length;
+  const y = shops.reduce((a, p) => a + p[1], 0) / shops.length;
+  return { id, x: Math.round(x), y: Math.round(y + 6), rx: 120, ry: 40, surface: "cobble-rough" };
 };
 
-/* ---------------------------------------------------------------- 展望台（V-D05-4・V-C06-2） */
+export const EATS4: readonly Eats4[] = DISTRICTS4.map((d) => {
+  const shops = EAT_FRONTS[d.id].map((p) => [p[0], p[1]] as XY);
+  return { street: d.street, district: d.id, area: eatArea(`eats-${d.id}`, shops), shops };
+});
 
-/** 展望台（広場の北のまん中に1か所。北の山すその名所の予定地が見える）。点は島の定義が持つ（展望台の絵を置くため） */
-export const DECK4: XY = DECK_AT;
+/* ---------------------------------------------------------------- 基本採集の場所（V-D05-3・K-08・VU-58） */
 
-/* ---------------------------------------------------------------- コンロ（K-70・V-C03-8） */
-
-/** 宿の戸口の前の路地の南のふち */
-const Y_FRONT = INN.y + 25 + 70;
 /**
- * **島のコンロの置き場**（宿の台所。かまどの広場の中に2列）。番号順に開く（K-70 の `byTier`）。はじめの3台は宿の戸口に
- * 近い前の列（まん中・西・東）、共同クエストで増える3台は奥の列に、はじめから置き場を空けておく
+ * **基本採集の場所。** 拾うは K-08 の `pickSpots` 個、揺する・掘るは `shakeSpots` 個。並びの番号が口の場所の番号で、
+ * 出る食材は**場所ごとの表**（`GATHER_FOODS4`。口の `functions/src/game/v4/gather.ts` の `SPOT_FOODS` と同じ）で決まる。
+ * 置き場は土地の使い方のまとまり（中庭の菜園・干し棚・市場の裏庭・巣箱・粉ひき小屋・オリーブの林・畑）ごと（VU-58）
+ */
+export const GATHER4: { pick: readonly XY[]; shake: readonly XY[] } = {
+  pick: GATHER_ROWS4.filter((r) => r.kind === "pick").map((r) => r.at),
+  shake: GATHER_ROWS4.filter((r) => r.kind === "shake").map((r) => r.at),
+};
+/** 場所ごとの食材（口の `SPOT_FOODS` と同じ並び。地区の配置の自己テストが突き合わせる） */
+export const GATHER_FOODS4: { pick: readonly string[]; shake: readonly string[] } = {
+  pick: GATHER_ROWS4.filter((r) => r.kind === "pick").map((r) => r.food),
+  shake: GATHER_ROWS4.filter((r) => r.kind === "shake").map((r) => r.food),
+};
+/** 揺する・掘るの場所のうち、揺する木（オリーブの林）の番号 */
+export const SHAKE_TREES4: readonly number[] = GATHER_ROWS4.filter((r) => r.kind === "shake" && r.group === "olive").map((r) => r.spot);
+
+/* ---------------------------------------------------------------- 名所写真家の塔（V-D05-4・V-C06-2・VU-57） */
+
+/** 名所写真家の塔の前の立つ所（旧市街のいちばん高い路地のまん中。島じゅうの名所が見える） */
+export const DECK4: XY = TOWER_AT;
+
+/* ---------------------------------------------------------------- コンロ（K-70・V-C03-8・VU-57） */
+
+/**
+ * **島のコンロの置き場**（隊商宿の中庭）。番号順に開く（K-70 の `byTier`）。宿の戸口の前の通り道（まん中）を空け、
+ * 戸口から近い順（はじめの2台は戸口の両わき、3・4台めは奥の列、共同クエストで増える2台は中庭の両はし）
  */
 export const STOVES4: readonly XY[] = [
-  [INN.x, Y_FRONT + 50],
-  [INN.x - 100, Y_FRONT + 50],
-  [INN.x + 100, Y_FRONT + 50],
-  [INN.x, Y_FRONT + 115],
-  [INN.x - 100, Y_FRONT + 115],
-  [INN.x + 100, Y_FRONT + 115],
+  [COURTYARD.x - 45, COURTYARD.y + 10],
+  [COURTYARD.x + 45, COURTYARD.y + 10],
+  [COURTYARD.x - 100, COURTYARD.y + 44],
+  [COURTYARD.x + 100, COURTYARD.y + 44],
+  [COURTYARD.x - 155, COURTYARD.y + 10],
+  [COURTYARD.x + 155, COURTYARD.y + 10],
 ];
 
-/* ---------------------------------------------------------------- 休む場所（V-D03-4・V-D05-5・K-75） */
+/* ---------------------------------------------------------------- 休む場所（V-D03-4・V-D05-5・K-75・VU-57） */
 
 export type Rest4 = { id: string; district: DistrictId4; area: AreaDef; at: XY };
 
-/** 休む場所（地区ごとに1つ。その地区の飲食店街と、新市街は展望台からも、歩いてすぐ） */
-export const RESTS4: readonly Rest4[] = DISTRICTS4.map((d) => {
-  const a = REST_AREAS[d.id];
-  return { id: `rest-${d.id}`, district: d.id, area: a, at: [a.x, a.y] as XY };
-});
+/**
+ * 休む場所。旧市街は浴場の前の中庭、新市街は公園のあずまや（VU-57。建物1つずつ）。境目の広場は建物を置かず、
+ * 広場の北東の角のベンチ（ティラナの店の向かい）。どれも入店と撮影の場所から歩いてすぐ（V-D05-5）
+ */
+export const RESTS4: readonly Rest4[] = [
+  { id: "rest-oldtown", district: "oldtown", area: REST_OLD, at: [REST_OLD.x, REST_OLD.y] },
+  { id: "rest-newtown", district: "newtown", area: REST_NEW, at: [REST_NEW.x, REST_NEW.y] },
+  { id: "rest-ring", district: "ring", area: REST_RING, at: [REST_RING.x, REST_RING.y] },
+];
 
 /** 休む場所に「近づいた」とみなす、面のふちからの距離（主人公の横幅1人ぶん。単位） */
 export const REST_REACH = 40;
@@ -183,7 +212,7 @@ export function restIntent(near: boolean, resting: boolean, full: boolean): "res
   return null;
 }
 
-/* ---------------------------------------------------------------- 物語が歩かせる場所（物語の仕様 VS-11 表2-2） */
+/* ---------------------------------------------------------------- 物語が歩かせる場所（物語の仕様 VS-11 表2-2・VU-57） */
 
 /**
  * 場所の ID（英小文字。物語の担当が目的地の印に使う）。物語の台本の歩く手順（`story/script.ts` の `go:<ID>`）と
@@ -219,46 +248,40 @@ export type Place4 = {
   npc?: Record<string, XY>;
 };
 
-const I = BALKANS;
-/** 料理通り（物語の第5〜7話）はバザールの飲食店街。奥の店はペットの家に近い西の端 */
-const EATS_STORY = EATS4.find((e) => e.district === "bazaar")!;
-/** 宿の近くの採集の場所（宿の北東の揺する木。揺する・掘るの 0） */
-const GATHER_NEAR: XY = GATHER4.shake[0];
+/** Ver.4 の島の定義（森の木は地形の当たりで置いた） */
+export const ISLAND4: IslandDef = makeIsland4(BARE_GEO);
 
+const I = ISLAND4;
+/** 料理通り（物語の第5〜7話。第7話はスコピエの旧市街）は旧市街の市場の通りの飲食店街。奥の店は西の店 */
+const EATS_STORY = EATS4.find((e) => e.district === "oldtown")!;
 /**
- * 揺する・掘るの点のうち、揺する木の番号（オリーブ）。口の採集の表（`functions/src/game/v4/gather.ts` の
- * `GATHER_FOODS.shake`。5種の先頭がオリーブで、番号を5で割った余りで食材が決まる `foodAt`）と同じ。
- * 地区の配置の自己テストが、口の表と食い違わないかを見る
+ * 宿の近くの採集の場所（中庭の菜園のうち宿にいちばん近い拾う所。物語の第1話「宿の近くで採集」）。
+ * 乗り場のそばの拾う所（VU-43 の最初の1回）は粉ひき小屋（拾う 14）
  */
-export const SHAKE_TREES4: readonly number[] = [0, 5];
-
-/** Ver.4 の島の定義（採集の場所に掛かる木も抜き、揺する木と掘る所の物を置いたもの） */
-export const ISLAND4: IslandDef = makeIsland4([...GATHER4.pick, ...GATHER4.shake], {
-  trees: GATHER4.shake.filter((_, i) => SHAKE_TREES4.includes(i)),
-  digs: GATHER4.shake.filter((_, i) => !SHAKE_TREES4.includes(i)),
-});
+/** 物語の「採集の場所」は乗り場のそばの拾う所（初めて降りて 30 秒のうちに手で1回拾う。VU-43。粉ひき小屋） */
+const GATHER_NEAR: XY = GATHER4.pick.reduce((a, p) => (Math.hypot(p[0] - TERMINAL_AT[0], p[1] - TERMINAL_AT[1]) < Math.hypot(a[0] - TERMINAL_AT[0], a[1] - TERMINAL_AT[1]) ? p : a));
 
 /**
  * **施設の主の立ち位置**（表2-1。フレッドはレシピ屋・ネクストレベルニキは宿）。主は施設の前の、遊ぶ人が立つ所（`at`）を
- * ふさがない所に立てる（主の当たりは半径 10。#1810 2026-12-13）。フレッドはいまの島と同じ、レシピ屋の戸口の左の脇。
- * ネクストレベルニキは宿の戸口の右の前庭（宿の足元の当たりの外で、宿の通りの路地の手前）
+ * ふさがない所に立てる（主の当たりは半径 10。#1810 2026-12-13）。フレッドはレシピ屋の戸口の左の脇、
+ * ネクストレベルニキは宿の戸口の右の前（中庭の北のふち）、シェフおじは中庭の奥の列のまん中
  */
-const FRED_AT: XY = [I.recipe.stand[0] - 54, I.recipe.stand[1] - 8];
-const NEXTLEVEL_AT: XY = [INN.stand[0] + 60, INN.stand[1]];
+const FRED_AT: XY = [I.recipe.stand[0] - 54, I.recipe.stand[1] - 6];
+const NEXTLEVEL_AT: XY = [INN.stand[0] + 70, INN.stand[1] - 4];
+const KITCHEN_AT: XY = [COURTYARD.x, COURTYARD.y + 26];
+const CHEF_AT: XY = [COURTYARD.x - 64, COURTYARD.y + 50];
+/** 乗り場の主（案内鳥とタカシおじさん）。バスターミナルの車寄せの両わき（立つ所はあける） */
+const TAKASHI_AT: XY = [TERMINAL_AT[0] - 70, TERMINAL_AT[1] + 4];
+const GUIDE_AT: XY = [TERMINAL_AT[0] + 70, TERMINAL_AT[1] + 10];
 
 const placeList: Omit<Place4, "district">[] = [
-  {
-    id: "busstop",
-    name: "乗り場",
-    at: [RIDE_AREA.x, RIDE_AREA.y],
-    npc: { takashi: [RIDE_AREA.x - 22, RIDE_AREA.y + 6], guide: [RIDE_AREA.x + 24, RIDE_AREA.y + 30] },
-  },
+  { id: "busstop", name: "乗り場", at: TERMINAL_AT, building: "busstop", npc: { takashi: TAKASHI_AT, guide: GUIDE_AT } },
   { id: "hostel", name: "宿", at: INN.stand, building: "inn", npc: { nextlevel: NEXTLEVEL_AT } },
-  { id: "kitchen", name: "宿の台所", at: [INN.x, Y_FRONT + 22], building: "kitchen", npc: { chef: [INN.x + 150, Y_FRONT + 50] } },
+  { id: "kitchen", name: "宿の台所", at: KITCHEN_AT, building: "kitchen", npc: { chef: CHEF_AT } },
   { id: "store", name: "売店", at: I.store!.stand, building: "store" },
-  { id: "market", name: "市場", at: ISLAND4.market.stand, building: "market" },
+  { id: "market", name: "市場", at: I.market.stand, building: "market" },
   { id: "diner", name: "料理通り", at: [EATS_STORY.area.x, EATS_STORY.area.y], back: EATS_STORY.shops[0] },
-  { id: "tower", name: "展望台", at: DECK4 },
+  { id: "tower", name: "展望の塔", at: DECK4, building: "tower" },
   { id: "recipe", name: "レシピ屋", at: I.recipe.stand, building: "recipe", npc: { fred: FRED_AT } },
   { id: "edit", name: "ショート編集所", at: I.seedShed!.stand, building: "seedShed" },
   { id: "petshop", name: "ペットの家", at: I.petShop!.stand, building: "petshop" },
@@ -278,3 +301,7 @@ export const PLACES4: Readonly<Record<PlaceId4, Place4>> = Object.fromEntries(
 export function placeOf(id: string): Place4 | null {
   return Object.hasOwn(PLACES4, id) ? (PLACES4 as Record<string, Place4>)[id] : null;
 }
+
+/** 市場の通りの中心の y（確かめの道具が読む） */
+export const MARKET_Y4 = MARKET_STREET_Y;
+export { TOWN_DRAWN } from "./island4";

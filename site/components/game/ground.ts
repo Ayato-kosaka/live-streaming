@@ -1199,7 +1199,8 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
     yield 1199;
     const { from, to, w } = def.errand.pier;
     yield 1201;
-    paintPier(ctx, from, to, w);
+    /* 桟橋の無い島（Ver.4。冒険の入口を撤去した。VU-59）は描かない */
+    if (w > 0 && !def.noErrand) paintPier(ctx, from, to, w);
   }
 
   /* 面（広場・橋のたもと・劇場の庭・ハンの中庭・水辺の公園） */
@@ -1331,6 +1332,10 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
     }
     c.globalCompositeOperation = "source-over";
   });
+
+  /* 街並みの地面（Ver.4 の島。車道・歩道と縁石・横断歩道・不ぞろいの石畳・階段・公園の砂利。VU-50・VU-51） */
+  yield 1334;
+  paintTown(ctx, def);
 
   /* 池（氷）と湯だまり */
   yield 1280;
@@ -2221,6 +2226,254 @@ function snowFloor(ctx: CanvasRenderingContext2D, geo: Geo, W: number, H: number
         ctx.globalAlpha = 0.42;
         ellipse(ctx, px, py, 2.1, 1.3, C.snowPath.rut);
         ctx.globalAlpha = 1;
+      }
+    }
+  }
+  ctx.restore();
+}
+
+/* ================================================================ 街並みの地面（VU-50・VU-51） */
+
+/**
+ * 街並みの地面の色。車道は冷たい灰のアスファルト、歩道は明るい敷石、縁石は白い花崗岩、旧市街の路地は大きさの
+ * そろわない丸い石、階段は段板と影、公園は砂利。冬の明るい絵に合わせて実物より少し明るく、彩度は低く保つ
+ */
+const TOWN_C = {
+  asphalt: "#646870",
+  asphaltWear: "#71757c",
+  mark: "#ecebe4",
+  walk: "#d3cec4",
+  walkJoint: "#b6b0a5",
+  curb: "#eeebe4",
+  curbUnder: "#8b877f",
+  rough: ["#bdb6a9", "#aaa295", "#c9c2b5", "#9d958a", "#b3a99a"],
+  roughJoint: "#6e675d",
+  step: "#cdc6b8",
+  stepEdge: "#f1ede5",
+  stepShadow: "#8a8276",
+  gravel: "#dcd2c0",
+  gravelDots: ["#bfb39e", "#ece5d7", "#a99c86", "#cfc3ad"],
+} as const;
+
+type TownLane = { pts: readonly XY[]; w: number; surface?: string };
+
+/** 折れ線を、間 step ごとの点（位置・向き・法線）に刻む */
+function* along(pts: readonly XY[], step: number): Generator<{ x: number; y: number; dx: number; dy: number }> {
+  let carry = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1];
+    const [bx, by] = pts[i];
+    const len = Math.hypot(bx - ax, by - ay);
+    if (!len) continue;
+    const dx = (bx - ax) / len;
+    const dy = (by - ay) / len;
+    for (let t = carry; t < len; t += step) yield { x: ax + dx * t, y: ay + dy * t, dx, dy };
+    carry = (step - ((len - carry) % step)) % step;
+  }
+}
+
+/** 2つの線分の交わり（無ければ null） */
+function crossAt(a: XY, b: XY, c: XY, d: XY): XY | null {
+  const den = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]);
+  if (Math.abs(den) < 1e-9) return null;
+  const t = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / den;
+  const u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / den;
+  return t >= -0.02 && t <= 1.02 && u >= -0.02 && u <= 1.02 ? [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])] : null;
+}
+
+/** 横断歩道（交わりから外へ d の所に、車道の幅いっぱいの白い縞） */
+function zebra(ctx: CanvasRenderingContext2D, x: number, y: number, dx: number, dy: number, road: number) {
+  const nx = -dy;
+  const ny = dx;
+  ctx.fillStyle = TOWN_C.mark;
+  for (let k = -road / 2 + 8; k <= road / 2 - 8; k += 15) {
+    ctx.beginPath();
+    const cx = x + nx * k;
+    const cy = y + ny * k;
+    const hl = 14;
+    const hw = 4;
+    ctx.moveTo(cx - dx * hl - nx * hw, cy - dy * hl - ny * hw);
+    ctx.lineTo(cx + dx * hl - nx * hw, cy + dy * hl - ny * hw);
+    ctx.lineTo(cx + dx * hl + nx * hw, cy + dy * hl + ny * hw);
+    ctx.lineTo(cx - dx * hl + nx * hw, cy - dy * hl + ny * hw);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+/** 不ぞろいの石畳（旧市街の路地。大きさと色のそろわない丸い石を、目地の上に詰める） */
+function roughStones(ctx: CanvasRenderingContext2D, r: () => number, pts: readonly XY[], w: number) {
+  for (const p of along(pts, 9)) {
+    for (let k = -w / 2 + 6; k <= w / 2 - 6; k += 10) {
+      const j = (r() - 0.5) * 5;
+      const x = p.x - p.dy * k + p.dx * j;
+      const y = p.y + p.dx * k + p.dy * j;
+      ctx.fillStyle = TOWN_C.rough[Math.floor(r() * TOWN_C.rough.length)];
+      ctx.beginPath();
+      ctx.ellipse(x, y, 3.6 + r() * 2.6, 3 + r() * 2.2, r() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+/** 砂利の粒 */
+function gravelDots(ctx: CanvasRenderingContext2D, r: () => number, inside: (x: number, y: number) => boolean, box: Box, n: number) {
+  for (let i = 0; i < n; i++) {
+    const x = box.x + r() * box.w;
+    const y = box.y + r() * box.h;
+    if (!inside(x, y)) continue;
+    ctx.fillStyle = TOWN_C.gravelDots[i % TOWN_C.gravelDots.length];
+    ctx.fillRect(x, y, 1.6 + r() * 1.6, 1.4 + r() * 1.2);
+  }
+}
+
+/**
+ * **街並みの地面**（Ver.4 の島。VU-50・VU-51）。画像でなく型で塗る。
+ * - 車道（`asphalt`）: 両側に歩道の帯（道の幅の 16%）と白い縁石、まん中に破線、アスファルト同士が交わる所の
+ *   すべての腕に横断歩道
+ * - 歩道（`sidewalk`）: 敷石の目地の格子。面（広場・車寄せ）も同じ
+ * - 不ぞろいの石畳（`cobble-rough`）: 旧市街の路地と市場の通り。目地の上に丸い石
+ * - 階段（`steps`）: 段板の明るい縁と影を 12 ごとに
+ * - 公園の砂利（`gravel`）: 砂色の下地に粒
+ */
+function paintTown(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
+  const paths: TownLane[] = def.paths;
+  const town = new Set(["asphalt", "sidewalk", "cobble-rough", "steps", "gravel"]);
+  if (!paths.some((p) => town.has(p.surface ?? "")) && !def.areas.some((a) => town.has(a.surface ?? ""))) return;
+  const r = rng(9091);
+  const asph = paths.filter((p) => p.surface === "asphalt");
+  const walkW = (p: TownLane) => Math.round(p.w * 0.16);
+  const visible = (p: TownLane) => hits(lineBox(p.pts, p.w / 2 + 10));
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  /* 砂利・石畳・歩道・階段の道（下から） */
+  for (const p of paths) {
+    if (!visible(p)) continue;
+    if (p.surface === "gravel") {
+      stroke(ctx, p.pts, p.w, TOWN_C.gravel);
+      const b = lineBox(p.pts, p.w / 2);
+      gravelDots(ctx, rng(9100 + Math.round(b.x)), () => true, b, Math.round((b.w * b.h) / 60));
+    } else if (p.surface === "cobble-rough") {
+      stroke(ctx, p.pts, p.w + 6, TOWN_C.curbUnder);
+      stroke(ctx, p.pts, p.w, TOWN_C.roughJoint);
+      roughStones(ctx, rng(9200 + Math.round(p.pts[0][0] + p.pts[0][1])), p.pts, p.w);
+    } else if (p.surface === "sidewalk") {
+      stroke(ctx, p.pts, p.w + 6, TOWN_C.curbUnder);
+      stroke(ctx, p.pts, p.w, TOWN_C.walk);
+      ctx.strokeStyle = TOWN_C.walkJoint;
+      ctx.lineWidth = 1.2;
+      for (const q of along(p.pts, 20)) {
+        ctx.beginPath();
+        ctx.moveTo(q.x + q.dy * (p.w / 2 - 3), q.y - q.dx * (p.w / 2 - 3));
+        ctx.lineTo(q.x - q.dy * (p.w / 2 - 3), q.y + q.dx * (p.w / 2 - 3));
+        ctx.stroke();
+      }
+    } else if (p.surface === "steps") {
+      stroke(ctx, p.pts, p.w + 10, TOWN_C.stepShadow);
+      stroke(ctx, p.pts, p.w, TOWN_C.step);
+      for (const q of along(p.pts, 12)) {
+        for (const [off, col, lw] of [[0, TOWN_C.stepEdge, 2.4], [3, TOWN_C.stepShadow, 2]] as const) {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = lw;
+          ctx.lineCap = "butt";
+          ctx.beginPath();
+          const x = q.x + q.dx * off;
+          const y = q.y + q.dy * off;
+          ctx.moveTo(x + q.dy * (p.w / 2 - 2), y - q.dx * (p.w / 2 - 2));
+          ctx.lineTo(x - q.dy * (p.w / 2 - 2), y + q.dx * (p.w / 2 - 2));
+          ctx.stroke();
+        }
+      }
+      ctx.lineCap = "round";
+    }
+  }
+  /* 面（歩道の広場・車寄せ・砂利の公園・石畳の小さな広場） */
+  for (const a of def.areas) {
+    if (!town.has(a.surface ?? "") || !hits(ebox(a.x, a.y, a.rx + 8, a.ry + 8))) continue;
+    const inside = (x: number, y: number) => ((x - a.x) / a.rx) ** 2 + ((y - a.y) / a.ry) ** 2 <= 1;
+    const b = ebox(a.x, a.y, a.rx, a.ry);
+    ellipse(ctx, a.x, a.y, a.rx + 5, a.ry + 4, TOWN_C.curbUnder);
+    if (a.surface === "gravel") {
+      ellipse(ctx, a.x, a.y, a.rx, a.ry, TOWN_C.gravel);
+      gravelDots(ctx, rng(9300 + Math.round(a.x)), inside, b, Math.round((b.w * b.h) / 50));
+    } else if (a.surface === "cobble-rough") {
+      ellipse(ctx, a.x, a.y, a.rx, a.ry, TOWN_C.roughJoint);
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(a.x, a.y, a.rx, a.ry, 0, 0, Math.PI * 2);
+      ctx.clip();
+      for (let y = a.y - a.ry; y <= a.y + a.ry; y += 10) roughStones(ctx, r, [[a.x - a.rx, y], [a.x + a.rx, y]], 12);
+      ctx.restore();
+    } else {
+      ellipse(ctx, a.x, a.y, a.rx, a.ry, TOWN_C.walk);
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(a.x, a.y, a.rx, a.ry, 0, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.strokeStyle = TOWN_C.walkJoint;
+      ctx.lineWidth = 1.2;
+      for (let x = b.x; x <= b.x + b.w; x += 22) {
+        ctx.beginPath();
+        ctx.moveTo(x, b.y);
+        ctx.lineTo(x, b.y + b.h);
+        ctx.stroke();
+      }
+      for (let y = b.y; y <= b.y + b.h; y += 22) {
+        ctx.beginPath();
+        ctx.moveTo(b.x, y);
+        ctx.lineTo(b.x + b.w, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+  /* 車道: 歩道の帯 → 縁石 → アスファルト（交わりで混ざるよう、層ごとに全部の道を塗る） */
+  const vis = asph.filter(visible);
+  for (const p of vis) stroke(ctx, p.pts, p.w, TOWN_C.walk);
+  for (const p of vis) stroke(ctx, p.pts, p.w - walkW(p) * 2 + 6, TOWN_C.curb);
+  for (const p of vis) stroke(ctx, p.pts, p.w - walkW(p) * 2 + 2, TOWN_C.curbUnder);
+  for (const p of vis) stroke(ctx, p.pts, p.w - walkW(p) * 2, TOWN_C.asphalt);
+  ctx.globalAlpha = 0.35;
+  for (const p of vis) stroke(ctx, p.pts, (p.w - walkW(p) * 2) * 0.42, TOWN_C.asphaltWear);
+  ctx.globalAlpha = 1;
+  /* まん中の破線（交わりの中は引かない） */
+  ctx.save();
+  ctx.setLineDash([24, 20]);
+  ctx.lineCap = "butt";
+  for (const p of vis) {
+    ctx.strokeStyle = TOWN_C.mark;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    p.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.stroke();
+  }
+  ctx.restore();
+  /* 交わり: 交わる道の車道を塗り直して破線を消し、すべての腕に横断歩道 */
+  for (const p of asph) {
+    for (const q of asph) {
+      if (p === q) continue;
+      for (let i = 1; i < p.pts.length; i++) {
+        for (let j = 1; j < q.pts.length; j++) {
+          const c = crossAt(p.pts[i - 1], p.pts[i], q.pts[j - 1], q.pts[j]);
+          if (!c || !hits(ebox(c[0], c[1], p.w, p.w))) continue;
+          const [ax, ay] = p.pts[i - 1];
+          const [bx, by] = p.pts[i];
+          const len = Math.hypot(bx - ax, by - ay) || 1;
+          const dx = (bx - ax) / len;
+          const dy = (by - ay) / len;
+          const road = p.w - walkW(p) * 2;
+          ellipse(ctx, c[0], c[1], q.w / 2 - walkW(q), q.w / 2 - walkW(q), TOWN_C.asphalt);
+          const out = q.w / 2 + 6;
+          for (const sgn of [-1, 1]) {
+            const x = c[0] + dx * out * sgn;
+            const y = c[1] + dy * out * sgn;
+            const t = ((x - ax) * dx + (y - ay) * dy) / len;
+            const firstOrLast = (i === 1 && sgn < 0) || (i === p.pts.length - 1 && sgn > 0);
+            if (firstOrLast && (t < 0 || t > 1)) continue;
+            zebra(ctx, x, y, dx, dy, road);
+          }
+        }
       }
     }
   }

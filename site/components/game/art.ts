@@ -128,9 +128,10 @@ export const ART: Record<string, Art> = {
   pergola: game("pergola", 0.17),
   "river-edge": game("river-edge", 0.24),
   "string-lights": game("string-lights", 0.19),
-  "tree-olive": game("tree-olive", 0.16),
-  "tree-plum": game("tree-plum", 0.155),
-  "tree-poplar": game("tree-poplar", 0.18),
+  /* オリーブ・すもも・ポプラの木の背は G-130 の木の帯（主人公の背の 2.5〜4 倍）に入れる（Ver.4 の島の林と公園と並木。VU-54） */
+  "tree-olive": game("tree-olive", 0.26),
+  "tree-plum": game("tree-plum", 0.25),
+  "tree-poplar": game("tree-poplar", 0.19),
 
   /* 広場と飾り（表紙の島から借りる） */
   fountain: spriteArt("fountain", 50),
