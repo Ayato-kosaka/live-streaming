@@ -1,0 +1,12 @@
+{
+  "_why": "公開の切り替えの前に 0 にするものの、区分ごとの基準（tools/game/legacy_residue.mjs の頭）。毎 PR の自己テストは、これより増えたら赤。減ったら node tools/game/legacy_residue.mjs --lower で下げる。上げない。切り替えには全区分 0 が要る（docs/island-game-v4-screens.md VU-62・VU-12）",
+  "_since": "2026-12-14",
+  "base": {
+    "island": 9,
+    "art": 13,
+    "words": 6,
+    "howto": 0,
+    "external": 2,
+    "bench": 17
+  }
+}
