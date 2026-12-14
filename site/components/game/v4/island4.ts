@@ -508,6 +508,7 @@ const INFILL: AreaDef[] = [];
  * 新市街は幅 230〜300・間隔 100・前庭 40 でそろえて並べる。隣どうしに同じ（型・色）の組を置かない
  */
 function fillHomes(slots: Slot[], seed: number): HomeDef[] {
+  const turn = { old: 0, new: 0 };
   const r = rng(seed);
   const out: HomeDef[] = [];
   let n = 0;
@@ -527,17 +528,15 @@ function fillHomes(slots: Slot[], seed: number): HomeDef[] {
       continue;
     }
     let x = s.x0;
-    let prev: string | null = null;
     ws.forEach((w, i) => {
       const cx = x + w / 2;
-      let kind = "";
-      let tint = 0;
-      for (let t = 0; t < 6; t++) {
-        kind = `home-${old ? "old" : "new"}-${1 + Math.floor(r() * (old ? OLD_KINDS : NEW_KINDS))}`;
-        tint = Math.floor(r() * 4);
-        if (`${kind}:${tint}` !== prev) break;
-      }
-      prev = `${kind}:${tint}`;
+      /*
+       * 型は地区ごとに歩幅 3 で巡らせる（旧市街 8・新市街 7 と互いに素なので、どの型も出て、隣どうしは型が違う。
+       * 同じ型・同じ色の家が隣り合わない。VU-55）。色は乱数
+       */
+      const kinds = old ? OLD_KINDS : NEW_KINDS;
+      const kind = `home-${old ? "old" : "new"}-${1 + ((turn[old ? "old" : "new"]++ * 3) % kinds)}`;
+      const tint = Math.floor(r() * 4);
       const yard = old ? 4 + Math.round(r() * 14) : NEW_YARD;
       const door = Math.round(s.door(cx) - yard);
       const h = old ? 220 + Math.round(r() * 80) : 300 + Math.round(r() * 100);
