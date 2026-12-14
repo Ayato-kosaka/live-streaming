@@ -75,7 +75,7 @@ const KEY_STEP = 0.03;
 export default function WearPanel(props: WearPanelProps) {
   const { who, onClose } = props;
   return (
-    <WorldPanel4 title="着せ替え" onClose={onClose} help={<Help4 id="wear" />} id="wear" tall>
+    <WorldPanel4 title="着せ替え" onClose={onClose} help={<Help4 id="wear" />} id="wear" tall={who !== "out"}>
       {who === "out" ? <SignedOut /> : who === "wait" ? <p className="wd-line">読み込んでいます…</p> : <Room {...props} />}
     </WorldPanel4>
   );
