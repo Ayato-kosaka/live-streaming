@@ -431,7 +431,8 @@ function check(m, text) {
       ok("no-open", m.layerSends(id) === want, `${id}（${k}）を層から${m.layerSends(id) ? "送る" : "送らない"}（${want ? "送る" : "送らない"}はず）`);
     }
     ok("no-open", !m.layerSends("open:nothing") && !m.layerSends(""), "台本に無い手順を送る");
-    const WANT_BOARD = { "open:book": "book", "open:level": "level", "open:daily": "level", "open:buffs": "store" };
+    /* 図鑑はクッキングの画面の図鑑の札、デイリー依頼は自分の画面（担当 A の取り込み 2026-12-14） */
+    const WANT_BOARD = { "open:book": "hobby:cook:book", "open:level": "level", "open:daily": "daily", "open:buffs": "store" };
     for (const id of ids.filter((x) => m.STEPS[x].kind === "open")) {
       ok("no-open", m.openBoardOf(id) === WANT_BOARD[id], `${id} の開く板が ${m.openBoardOf(id)}（${WANT_BOARD[id]} のはず）`);
     }
