@@ -74,6 +74,8 @@
 }
 
 /* 画面の下の一番の操作（いつも見える位置。VU-7） */
+/* 下の操作の帯を画面の下端に付ける（全画面の本文の下の余白があると、帯の下に中身がのぞく） */
+.u4-full[data-screen^="place-"] > .u4-body { padding-bottom: 0; }
 .pl4-foot {
   position: sticky;
   bottom: 0;

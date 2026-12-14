@@ -33,7 +33,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
     if (!sel) return;
     const r = await act({ type: "recipe.buy", recipe: sel.id });
     if (r.ok) {
-      notice({ text: `${dishName(sel.id)}のレシピを手に入れた`, art: dishPic4(sel.id), tone: "done" });
+      notice({ text: "レシピを手に入れた", art: dishPic4(sel.id), tone: "done" });
       setPick(null);
     }
   };
