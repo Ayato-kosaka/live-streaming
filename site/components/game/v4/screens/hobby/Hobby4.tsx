@@ -21,6 +21,7 @@ import type { HobbyScreenProps4, HobbyTab4 } from "../../slot4";
 import { useOpened } from "../../useOpened";
 import { FullScreen4, Tabs4 } from "../../ui/panel";
 import { Done4, Meter4, Stars4 } from "../../ui/state";
+import { iconSrc4 } from "../table4";
 import HobbyBook4 from "./HobbyBook4";
 import { NEED4, QUEST4, ROW_OF4, gainLook4, hobbyName4, plotArt4, type HobbyGain4, type HobbyRow4, type HobbyView4 } from "./hobby4";
 import "../../ui/ui4.css";
@@ -170,9 +171,18 @@ function Mastery({ h, row }: { h: Hobby4; row: HobbyRow4 }) {
                 </span>
                 {st.gains.length ? (
                   <ul className="hb5-chips">
-                    {st.gains.map((g, i) => (
-                      <Chip key={i} h={h} g={g} />
-                    ))}
+                    {st.gains
+                      .filter((g) => g.kind !== "skill")
+                      .map((g, i) => (
+                        <Chip key={i} h={h} g={g} />
+                      ))}
+                    {/* 伸びる能力は1つにまとめる（中身は「次のレベルで増えるもの」のカードで見せる） */}
+                    {st.gains.some((g) => g.kind === "skill") ? (
+                      <li className="hb5-chip">
+                        <img src={iconSrc4(h)} alt="" draggable={false} />
+                        <span>腕前が上がる</span>
+                      </li>
+                    ) : null}
                   </ul>
                 ) : (
                   <span className="hb5-chips is-none">―</span>
@@ -255,7 +265,7 @@ function Quest({ h, v }: { h: Hobby4; v: HobbyView4 }) {
 
 function Care({ v }: { v: HobbyView4 }) {
   const p = v.pet;
-  if (!p || !p.pets.length) return <p className="u5-empty">まだ迎えた子はいません。ペットの家で会えます</p>;
+  if (!p || !p.pets.length) return <p className="u5-empty">まだ迎えた子はいません</p>;
   const trick = (id: string) => p.trickNames.find((t) => t.id === id)?.name ?? "";
   return (
     <div className="hb5-care">
@@ -293,8 +303,8 @@ function Care({ v }: { v: HobbyView4 }) {
                   ))}
                 </ul>
                 {x.tricks.next ? (
-                  <div className="hb5-pet-row">
-                    <span>{trick(x.tricks.next.id)}の練習</span>
+                  <div className="hb5-pet-row is-wide">
+                    <span>次に覚える芸「{trick(x.tricks.next.id)}」</span>
                     <Meter4 n={x.tricks.next.n} need={x.tricks.next.need} label="芸の練習" />
                   </div>
                 ) : null}
@@ -303,7 +313,6 @@ function Care({ v }: { v: HobbyView4 }) {
           );
         })}
       </ul>
-      <p className="hb5-carenote">お世話は、ペットの家でできます</p>
     </div>
   );
 }

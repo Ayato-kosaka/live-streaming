@@ -183,23 +183,48 @@ function cookAt(lv: number): HobbyGain4[] {
 }
 
 /**
- * 美食家のそのレベルで増えるもの（その章の島の飲食店街に入る店。在庫の足りない料理は出ないので入れない）。
+ * その章の島の飲食店街に入る店（店ごとに、いちばん早く出会えるレベルと、その店の料理）。
+ * 1つの店に、段の違う料理がいくつか在るので、店は最初の段に1回だけ数える（同じ店を2度「増える」と見せない）。
+ * 在庫の足りない料理は出ないので入れない。
+ * @param {string} island 章の島
+ * @return {Map<string, {lv: number, ids: string[]}>} 店の名前 → 段と料理
+ */
+function shopsOf(island: string): Map<string, {lv: number; ids: string[]}> {
+  const streets = new Set(streetsOf4(island).map((x) => x.id));
+  const cap = K["K-51"].cap;
+  const out = new Map<string, {lv: number; ids: string[]}>();
+  for (const d of QUIZ_DISHES4) {
+    const r = RARITY4[d.id];
+    const st = streetOf(d);
+    if (!r || !st || !streets.has(st.id) || !servable(d.id)) continue;
+    let lv = 1;
+    while (lv <= cap && weightOf(r, lv) <= 0) lv++;
+    if (lv > cap) continue;
+    const cur = out.get(d.shop);
+    if (!cur) {
+      out.set(d.shop, {lv, ids: [d.id]});
+    } else {
+      cur.lv = Math.min(cur.lv, lv);
+      cur.ids.push(d.id);
+    }
+  }
+  return out;
+}
+
+/**
+ * 美食家のそのレベルで増えるもの（その章の島の飲食店街に入る店）。
  * @param {Life4} s 書類（行ったことのある店だけ名前と絵を返す）
  * @param {number} lv レベル
  * @param {string} island 章の島
  * @return {HobbyGain4[]} 並び
  */
 function gourmetAt(s: Life4, lv: number, island: string): HobbyGain4[] {
-  const streets = new Set(streetsOf4(island).map((x) => x.id));
   const out: HobbyGain4[] = [];
-  for (const d of QUIZ_DISHES4) {
-    const r = RARITY4[d.id];
-    const st = streetOf(d);
-    if (!r || !st || !streets.has(st.id) || !servable(d.id)) continue;
-    if (weightOf(r, lv) <= 0 || weightOf(r, lv - 1) > 0) continue;
-    const been = s.dex?.[`o:${d.id}`] !== undefined;
-    out.push({kind: "shop", name: been ? d.shop : null,
-      photo: been ? mediaRef4(`o:${d.id}`)?.photo ?? null : null});
+  for (const [shop, x] of shopsOf(island)) {
+    if (x.lv !== lv) continue;
+    const been = x.ids.find((id) => s.dex?.[`o:${id}`] !== undefined);
+    out.push({kind: "shop", name: been ? shop : null,
+      photo: been ? mediaRef4(`o:${been}`)?.photo ?? null : null});
   }
   out.push(...starGain(lv));
   if (grew(lv, (n) => -editMs4(n))) out.push({kind: "skill", id: "edit"});

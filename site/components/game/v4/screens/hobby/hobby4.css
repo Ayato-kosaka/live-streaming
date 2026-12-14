@@ -99,10 +99,13 @@
 /* ---------------------------------------------------------------- 図鑑（VU-22） */
 
 .hb5-grid { gap: 10px 8px; }
-.hb5-cell { display: grid; justify-items: center; gap: 4px; min-width: 0; }
+.hb5-cell { display: block; min-width: 0; }
+.hb5-cell.is-photo .u4-cell > img { width: 86%; height: 86%; border-radius: 12px; object-fit: cover; }
 .hb5-cell > span.u4-cell { cursor: default; }
 .hb5-cell-name {
+  display: block;
   width: 100%;
+  margin-top: 4px;
   overflow: hidden;
   color: var(--u4-ink);
   font-size: 13px;
@@ -225,5 +228,5 @@
 .hb5-bond { display: inline-flex; align-items: center; gap: 2px; color: var(--u4-alert); font-size: 16px; font-weight: 900; }
 .hb5-pet-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 13px; font-weight: 900; color: var(--u4-head); }
 .hb5-pet-row .u4-meter { width: 100%; }
+.hb5-pet-row.is-wide { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .hb5-care .hb5-tricks > li { background: var(--u4-ground-2); box-shadow: none; }
-.hb5-carenote { margin: 14px 4px 0; color: var(--u4-ink); font-size: 14px; font-weight: 700; text-align: center; opacity: 0.8; }

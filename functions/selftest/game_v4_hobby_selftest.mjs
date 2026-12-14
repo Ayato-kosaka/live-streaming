@@ -16,7 +16,7 @@
  *              読み出し（`view4`）は5つとも進みを返し、梯子は開いた趣味だけに付く
  * - HB-travel  旅歩きの梯子: 都市と乗り物は K-25 の段に1つずつ・持ち帰る食材の上乗せは K-22 が増える段に、その数で
  * - HB-cook    クッキングの梯子: レシピ屋に並ぶレシピ（物語で開くレシピを除く）が段ごとに1つずつ・星の上限が K-52 の段に
- * - HB-gourmet 美食家の梯子: その章の島の店が K-37 の希少度の段に1つずつ・星の上限が K-52 の段に
+ * - HB-gourmet 美食家の梯子: その章の島の店が、その店の料理の K-37 のいちばん早い段に1回だけ・星の上限が K-52 の段に
  * - HB-photo   名所写真家の梯子: その章の島の名所が K-39 の段（上限で頭打ち）に1つずつ
  * - HB-pet     ペットの梯子: いっしょに暮らせる子の数が K-48 の段に（レベル1を含む）
  * - HB-veil    行ったことのない店・撮っていない名所は、名前も絵も返さない（図鑑の影絵と同じ。V-E03-4・V-C06-2）
@@ -202,12 +202,15 @@ const checks = [
       const L = env.hv.hobbyLadder4({}, "gourmet", W);
       const g = env.K["K-37"].unlockLv;
       const streets = new Set(env.gourmet.streetsOf4(ISL).flatMap((s) => s.cities));
-      const want = new Array(capOf(env.K)).fill(0);
+      /* 店は、その店の料理のいちばん早い段に1回だけ（同じ店を2度「増える」と見せない） */
+      const first = new Map();
       for (const d of env.stock.QUIZ_DISHES4) {
         const r = env.gourmet.RARITY4[d.id];
         if (!r || !streets.has(d.city) || !env.gourmet.servable(d.id)) continue;
-        want[g[r] - 1] += 1;
+        first.set(d.shop, Math.min(first.get(d.shop) ?? Infinity, g[r]));
       }
+      const want = new Array(capOf(env.K)).fill(0);
+      for (const lv of first.values()) want[lv - 1] += 1;
       if (!same(counts(L, "shop"), want)) return `段ごとの店の数 ${counts(L, "shop")}（${want} のはず）`;
       if (want.reduce((a, b) => a + b, 0) === 0) return "店が1つも無い（在庫が読めていない）";
       for (const lv of [1, 4, 6]) if (at(L, lv, "star")[0]?.n !== starAt(env.K, lv)) return `Lv${lv} の動画素材の星の上限が違う`;
@@ -253,7 +256,7 @@ const checks = [
       if (open.length !== 1 || open[0].name !== dish.shop || !open[0].photo) return `行った店だけが名前と絵を返していない（${open.length} 件）`;
       if (g.some((x) => x.name === null && x.photo !== null)) return "行っていない店が絵を返す";
       const text = JSON.stringify(g);
-      const leak = env.stock.QUIZ_DISHES4.filter((d) => d.id !== dish.id && (text.includes(d.shop) || text.includes(d.photo)));
+      const leak = env.stock.QUIZ_DISHES4.filter((d) => d.shop !== dish.shop && (text.includes(d.shop) || text.includes(d.photo)));
       if (leak.length) return `行っていない店の正体が答えにある: ${leak.length} 件`;
       const p = env.hv.hobbyLadder4(s, "photo", W).flatMap((x) => x.gains).filter((x) => x.kind === "landmark");
       if (p.filter((x) => x.name !== null).map((x) => x.name).join() !== shot.plot.name) return "撮った名所だけが名前を返していない";
@@ -336,7 +339,7 @@ const breaks = {
   },
   veil: {
     why: "行ったことのない店の名前を返す",
-    patches: {[HV]: [["name: been ? d.shop : null,", "name: d.shop,"]]},
+    patches: {[HV]: [["name: been ? shop : null,", "name: shop,"]]},
     red: ["HB-veil"],
   },
   pets: {

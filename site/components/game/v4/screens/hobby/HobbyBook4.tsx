@@ -81,7 +81,7 @@ function Cell({ h, it, onPick }: { h: Hobby4; it: BookItem4; onPick: (it: BookIt
   }
   const name = nameOf(it);
   return (
-    <li className="hb5-cell">
+    <li className={it.art ? "hb5-cell is-photo" : "hb5-cell"}>
       <ItemCell4 art={picOf(h, it)} name={name} n={it.n ?? 0} star={it.best ?? 0} onClick={() => onPick(it)} />
       <span className="hb5-cell-name">{name}</span>
     </li>
