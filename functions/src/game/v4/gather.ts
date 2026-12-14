@@ -100,15 +100,46 @@ export function yieldOf(kind: PointKind): number {
   return kind === "shake" ? k.perShake : k.perPick;
 }
 
+const pick = (food: string): GatherFood => ({food, verb: "pick"});
+const dig = (food: string): GatherFood => ({food, verb: "dig"});
+const OLIVE: GatherFood = {food: "olive", verb: "shake"};
+
 /**
- * その場所で出る食材。
+ * **場所ごとの食材**（VU-58。土地の使い方のまとまりごとに食材を決め、場所の番号の余りで決めない）。
+ * 並びの番号が場所の番号で、長さは K-08 の `pickSpots`・`shakeSpots`。画面の置き場の表
+ * （`site/components/game/v4/island4.ts` の `GATHER_ROWS4`）と同じ並び・同じ食材にする
+ * （地区の配置の自己テスト D-3 が突き合わせる）。
+ *
+ * - 拾う 0〜5・17〜19: 旧市街と境目の家の中庭の菜園（トマト・パプリカ）／6〜7: パプリカの干し棚
+ * - 拾う 8〜10: 市場の通りの裏庭（スパイス）／11〜13: 森の縁の巣箱（はちみつ）／14〜16: 新市街の外れの粉ひき小屋（小麦粉）
+ * - 揺する 0〜3: 南の海沿いの斜面のオリーブの林／掘る 4〜7: 町の外れの畑／8〜9: 集合住宅の家庭菜園
+ */
+export const SPOT_FOODS: FoodTable = {
+  pick: [
+    pick("tomato"), pick("paprika"), pick("tomato"), pick("paprika"), pick("tomato"), pick("tomato"),
+    pick("paprika"), pick("paprika"),
+    pick("spice"), pick("spice"), pick("spice"),
+    pick("honey"), pick("honey"), pick("honey"),
+    pick("flour"), pick("flour"), pick("flour"),
+    pick("tomato"), pick("paprika"), pick("tomato"),
+  ],
+  shake: [
+    OLIVE, OLIVE, OLIVE, OLIVE,
+    dig("potato"), dig("carrot"), dig("onion"), dig("garlic"),
+    dig("potato"), dig("carrot"),
+  ],
+};
+
+/**
+ * その場所で出る食材（場所ごとの表 `SPOT_FOODS`）。場所の数の外の番号は `layout` が置き直すので来ないが、
+ * 来ても表の端に寄せて、表の外の食材を出さない。
  * @param {PointKind} kind 種類
  * @param {number} spot 場所
  * @return {GatherFood} 食材
  */
 export function foodAt(kind: PointKind, spot: number): GatherFood {
-  const pool = GATHER_FOODS[kind];
-  return pool[spot % pool.length];
+  const rows = SPOT_FOODS[kind];
+  return rows[Math.min(Math.max(Math.trunc(spot) || 0, 0), rows.length - 1)];
 }
 
 /**
