@@ -21,7 +21,7 @@ import type { Hobby4, LevelRow4, View4 } from "../api4";
 import { FullScreen4 } from "../ui/panel";
 import { Done4, Meter4 } from "../ui/state";
 import { MenuIcon4 } from "../Menu4";
-import { BIRD_LINES4, HOBBY_LINE4, HOBBY_NAME4, TEACHER4, personOf } from "./table4";
+import { BIRD_FIRST4, BIRD_LINES4, HOBBY_LINE4, HOBBY_NAME4, TEACHER4, personOf } from "./table4";
 import "../ui/ui4.css";
 import "./screens4.css";
 
@@ -33,7 +33,7 @@ import "./screens4.css";
 function storyOf(row: LevelRow4): { who: ReturnType<typeof personOf>; line: string; hobby: Hobby4 | null } {
   const h = row.hobbies.length === 1 ? row.hobbies[0] : null;
   if (h) return { who: personOf(TEACHER4[h]), line: HOBBY_LINE4[h], hobby: h };
-  return { who: personOf("bird"), line: BIRD_LINES4[(row.level - 1) % BIRD_LINES4.length], hobby: null };
+  return { who: personOf("bird"), line: row.level <= 1 ? BIRD_FIRST4 : BIRD_LINES4[(row.level - 2) % BIRD_LINES4.length], hobby: null };
 }
 
 export default function Level4({

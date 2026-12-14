@@ -1117,13 +1117,15 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const facility = boardId ? (hobbyOfBoard4(boardId) && !HobbyScreen4 ? hobbyOfBoard4(boardId)!.id : boardId) : null;
   const ownFrame = !!boardId && (SCREENS4.has(boardId) || (!!hobbyOfBoard4(boardId) && !!HobbyScreen4));
 
-  const sheets = sheet && (
+  /** 自分で枠を持つ画面を、いま描けるか（くらしが読めていない間は、行き方だけ描ける） */
+  const ownNow = ownFrame && (!!view || boardId === "route");
+  const sheets = sheet && !ownNow && (
     <div className="play-sheets p4-sheets">
-      {sheet.kind === "board" && ownFrame && (view ? boardOf(sheet.id, view) : sheet.id === "route" ? <Route4 view={null} onClose={closeSheet} onGo={goRoute} /> : (
+      {sheet.kind === "board" && ownFrame && (
         <Sheet title="あやと島" onClose={closeSheet}>
           <p className="lv4-msg">{why ? whyOf(why) : "読み込んでいます…"}</p>
         </Sheet>
-      ))}
+      )}
       {sheet.kind === "board" && !ownFrame && facility && (
         <Sheet title={TITLE[facility] ?? "あやと島"} onClose={closeSheet} wide>
           <div className="lv4 p4-board">
@@ -1144,6 +1146,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       {sheet.kind === "landmark" && <LandmarkSheet id={sheet.id} close={closeSheet} leave={leave} />}
     </div>
   );
+
+  /* 自分で枠を持つ画面は、シートの箱（`.play-sheets`。押す面を覆う）の外に出す */
+  const own = ownNow && boardId ? (view ? boardOf(boardId, view) : <Route4 view={null} onClose={closeSheet} onGo={goRoute} />) : null;
 
   /* HUD の置き場を、島の枠へ渡す（枠の「島をながめる」「見わたす」を左の列へ移す。`isle4.css`） */
   useEffect(() => {
@@ -1229,6 +1234,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         </Quiet>
       ) : null}
 
+      {own}
       {sheets && createPortal(sheets, document.body)}
       {notices.node}
     </div>

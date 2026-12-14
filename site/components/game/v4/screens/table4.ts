@@ -22,19 +22,25 @@ export type Icon4 = "level" | "daily" | "bag" | "wear" | Hobby4 | "route" | "how
 /** 画面を開くアイコンの絵 */
 export const iconSrc4 = (k: Icon4): string => `/game/ui/menu4/${k}.webp`;
 
-/** アイコンの地の色（色相を項目ごとに変え、明度をそろえる。VU-18） */
+/**
+ * アイコンの地の色（VU-18。色相を項目ごとに変え、明度をそろえる）。明度は見た目の明るさでそろえるため OKLCH の L を
+ * 1つにし、色相だけを回す。地は絵の主な色の反対側に置く（銅の鍋は青緑・茶色のかばんは空色。暖色どうしを並べない）。
+ * 同じ段で隣り合う項目は 35 度以上離す（基本: 島民レベル・デイリー依頼・持ち物・着せ替え／趣味: 旅歩き・クッキング・
+ * 美食家・ペット・名所写真家）
+ */
+const ground = (hue: number) => `oklch(0.885 0.075 ${hue})`;
 export const ICON_GROUND4: Record<Icon4, string> = {
-  level: "hsl(45 92% 82%)",
-  daily: "hsl(200 80% 84%)",
-  bag: "hsl(26 88% 83%)",
-  wear: "hsl(330 72% 86%)",
-  travel: "hsl(150 52% 80%)",
-  cook: "hsl(8 86% 85%)",
-  gourmet: "hsl(275 62% 87%)",
-  pet: "hsl(95 52% 80%)",
-  photo: "hsl(188 62% 80%)",
-  route: "hsl(58 70% 80%)",
-  howto: "hsl(222 64% 87%)",
+  level: ground(300),
+  daily: ground(95),
+  bag: ground(235),
+  wear: ground(15),
+  travel: ground(265),
+  cook: ground(195),
+  gourmet: ground(55),
+  pet: ground(340),
+  photo: ground(150),
+  route: ground(175),
+  howto: ground(120),
 };
 
 /** 趣味の名前（Ver.4 の5つ。メニューの並び: 旅歩き・クッキング・美食家・ペット・名所写真家） */
@@ -75,9 +81,10 @@ export const HOBBY_LINE4: Record<Hobby4, string> = {
   pet: "ペットの家の前で、小さな子猫が待っているみたい",
 };
 
-/** 島民レベルの画面の1行（趣味が開かないレベル。案内鳥の口調。レベルで順に回す） */
+/** 島民レベル1の1行（案内鳥） */
+export const BIRD_FIRST4 = "ようこそ、あやと島へ。ぼくが案内するよ";
+/** 島民レベルの画面の1行（趣味が開かない2以上のレベル。案内鳥の口調。レベルで順に回す） */
 export const BIRD_LINES4: readonly string[] = [
-  "ようこそ、あやと島へ。ぼくが案内するよ",
   "島のくらしにも、だいぶ慣れてきたね",
   "今日はどこを歩こうか。ぼくもついていくよ",
   "島のみんなが、きみのことを話していたよ",
@@ -105,7 +112,7 @@ export function dailyLook4(type: string, target: string | null): DailyLook4 {
     case "trip":
       return { who: "takashi", line: "タカシ、旅に出てこい。土産話を待っとるぞ", what: "旅から帰る", art: a("bus-stop", "/sprites/signpost.webp") };
     case "cook":
-      return { who: "chef", line: "腹をすかせた客がいる。料理を頼むぞ", what: "料理を作る", art: a("kitchen-plaza", "/tip/treat.webp") };
+      return { who: "chef", line: "腹をすかせた客がいる。料理を頼むぞ", what: "料理を作る", art: a("kitchen-arcade-w", "/tip/treat.webp") };
     case "dine":
       return { who: "nextlevel", line: "料理通りのお店、食べに行ってみてよ", what: "お店で食べる", art: a("eatery-bazaar", "/tip/treat.webp") };
     case "photo":
@@ -151,7 +158,7 @@ export function itemLook4(it: BagItem4): ItemLook4 {
 export const PLACE_ART4: Record<string, string> = {
   busstop: "bus-stop",
   hostel: "/sprites/hut-home.webp",
-  kitchen: "kitchen-plaza",
+  kitchen: "kitchen-arcade-w",
   store: "discount-store",
   market: "market-street",
   diner: "eatery-bazaar",

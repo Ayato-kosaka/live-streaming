@@ -36,14 +36,14 @@ export const HUD4 = {
   /** 左上の帯。高さは 48 以上（押せる大きさ）。右は右上のボタンの列を空ける */
   band: { left: 10, top: 10, height: 48, right: 82 },
   /** 右上のボタンの列。丸の径・ラベルを含めた1つの背・あいだ */
-  buttons: { right: 8, top: 8, size: 56, step: 80 },
+  buttons: { right: 8, top: 8, size: 56, step: 84 },
   /** 左下のスタミナ（ジョイスティックの上）。ジョイスティックの背 104 + 下のふち 16 の上に置く */
   stamina: { left: 10, bottom: 132, width: 172, height: 44 },
-  /** 知らせ（画面の下の中央。VU-45）。右下の操作のボタンの上 */
-  notice: { bottom: 150 },
+  /** 知らせ（画面の下の中央。VU-45）。左下のスタミナと右下の操作のボタンより上 */
+  notice: { bottom: 196 },
   /** 島をながめる（枠の `.gi-look`）・見わたす（`.gi-zoom`）は、左上の帯の下の左の列へ移す */
   look: { top: 64 },
-  zoom: { top: 156 },
+  zoom: { top: 158 },
 } as const;
 
 /**

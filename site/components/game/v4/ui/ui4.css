@@ -202,6 +202,7 @@
   min-height: 64px;
   padding: 8px 12px 4px 20px;
 }
+.u4-title:focus { outline: none; }
 .u4-title {
   flex: 1 1 auto;
   margin: 0;
@@ -209,6 +210,9 @@
   font-size: 20px;
   font-weight: 900;
 }
+/* 数が増える板（持ち物など）は、0件でも数百件でも同じ背（VU-9） */
+.u4-panel.is-tall { height: 80svh; }
+@media (min-width: 640px) { .u4-panel.is-tall { height: min(80svh, 760px); } }
 .u4-body {
   flex: 1 1 auto;
   min-height: 0;
@@ -242,9 +246,9 @@
   scrollbar-width: none;
 }
 .u4-tab {
-  flex: none;
+  flex: 1 0 auto;
   min-height: 48px;
-  padding: 0 14px;
+  padding: 0 10px;
   border: 0;
   border-radius: 999px;
   background: var(--u4-ground-2);
@@ -291,8 +295,10 @@
   position: fixed;
   z-index: calc(var(--u4-z) + 5);
   left: 50%;
-  bottom: calc(var(--h4-notice-bottom, 150px) + env(safe-area-inset-bottom));
+  bottom: calc(var(--h4-notice-bottom, 196px) + env(safe-area-inset-bottom));
   display: flex;
+  width: max-content;
+  white-space: nowrap;
   align-items: center;
   gap: 10px;
   max-width: calc(100vw - 32px);
@@ -321,7 +327,7 @@
   position: fixed;
   z-index: calc(var(--u4-z) + 6);
   left: 50%;
-  bottom: calc(var(--h4-notice-bottom, 150px) + 6px);
+  bottom: calc(var(--h4-notice-bottom, 196px) + 6px);
   width: 40px;
   height: 40px;
   object-fit: contain;
@@ -331,7 +337,7 @@
 }
 @keyframes u4-fly {
   0% { opacity: 1; transform: translate(-90px, 0) scale(1); }
-  100% { opacity: 0.2; transform: translate(var(--u4-fly-x, 140px), var(--u4-fly-y, -560px)) scale(0.6); }
+  100% { opacity: 0.2; transform: translate(var(--u4-fly-x, 131px), var(--u4-fly-y, -500px)) scale(0.6); }
 }
 
 .u4-cele {
@@ -387,3 +393,6 @@
   .u4-panel, .u4-notice, .u4-cele, .u4-cele > p { animation: none; }
   .u4-fly { display: none; }
 }
+
+/* 知らせの層（置き場の数を渡すだけの箱） */
+.u4-layer { display: contents; }

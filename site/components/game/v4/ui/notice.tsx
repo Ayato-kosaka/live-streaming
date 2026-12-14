@@ -14,8 +14,9 @@
  * 祝いは知らせより先に出す。位置は `hud4.ts` の `HUD4.notice`（CSS の `--h4-notice-bottom`）。
  */
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { hudVars4 } from "../hud4";
 import "./ui4.css";
 
 export type Notice4 = {
@@ -74,7 +75,8 @@ export function useNotices4() {
     typeof document === "undefined"
       ? null
       : createPortal(
-          <>
+          /* 置き場の数（`hud4.ts`）を、島の枠の外（body）へ出す知らせにも渡す */
+          <div className="u4-layer" style={hudVars4() as CSSProperties}>
             {gain && phase === "burst" && (
               <div className="u4-cele" role="status" aria-live="polite">
                 <p>{gain.title}</p>
@@ -105,7 +107,7 @@ export function useNotices4() {
                 {now.fly && now.art ? <img key={`f${now.id}`} className="u4-fly" src={now.art} alt="" width={40} height={40} /> : null}
               </>
             )}
-          </>,
+          </div>,
           document.body,
         );
   return { push, celebrate, node };
