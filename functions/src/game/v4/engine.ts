@@ -35,8 +35,10 @@
 
 import {OPS_KEEP, OP_ID} from "../reducer";
 import {WEAR_DEFAULT} from "../rules.gen";
+import {bagView4} from "./bagview";
 import {level4} from "./catalog";
 import {giveStarter} from "./cook";
+import {staminaMax} from "./cooldown";
 import {tallyOf4, type Tally4} from "./coop";
 import {dailyHit, ensureDaily} from "./daily";
 import {day4} from "./day";
@@ -55,6 +57,7 @@ import {
   introSteps,
   levelCoins,
   levelFloor,
+  levelRows4,
   needAt,
   nextUnlock,
   noteEvent,
@@ -655,6 +658,12 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
       nextCoins: levelCoins(lv + 1),
     },
     next: nextUnlock(s),
+    /*
+     * 島民レベルの画面の表（レベル1から現在の5つ先まで。VU-25・VU-27）。画面は式を組み直さない
+     */
+    levels: levelRows4(s, staminaMax),
+    /* 持ち物の画面の1つの欄（全種類・手に入れた新しい順・珍品。VU-31〜VU-33） */
+    bag: bagView4(s),
     /* キャラクターを持つかだけ（書類の道は返さない。#1810） */
     card: c.card === true,
     hobbies: HOBBIES4.map((h) => ({

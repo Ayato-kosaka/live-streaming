@@ -270,6 +270,85 @@ export function nextUnlock(s: Life4): Next4 | null {
   return null;
 }
 
+/* ======================================================= 島民レベルの画面の表 */
+
+/**
+ * 島民レベルの画面の1段（`docs/island-game-v4-screens.md` VU-25・VU-27）。数の変化は「前 → 後」で返し、
+ * 画面は式を組み直さない（VU-11）
+ */
+export type LevelRow4 = {
+  level: number;
+  /**
+   * そのレベルで開く趣味。選ぶ段（`pick: "one"`）は、選ぶ前は2つ・選んだあとは選んだ1つ。
+   * 残りの段（`pick: "other"`）は、選ぶ前は2つ・選んだあとは残りの1つ。開く趣味が無い段は空
+   */
+  hobbies: Hobby4[];
+  pick: "one" | "other" | null;
+  /**
+   * そのレベルで使えるようになる機能（オーナーへの問い #1846 の答えで中身が入る。いまは空。
+   * 空なら画面はカードを出さない）
+   */
+  features: string[];
+  /** スタミナの上限（そのレベルに上がる前 → 上がったあと。K-11・K-74。レベル1は同じ値） */
+  stamina: {from: number; to: number};
+  /** そのレベルに上がったときのコイン（K-02。レベル1は上がらないので 0） */
+  coins: number;
+  /** そのレベルから次のレベルまでに要る島民経験値（K-78） */
+  need: number;
+};
+
+/** 島民レベルの画面に、現在のレベルから少なくとも何段先まで返すか（VU-27） */
+export const LEVEL_AHEAD = 5;
+
+/**
+ * **島民レベルの画面の表**（レベル1から、現在のレベルの `LEVEL_AHEAD` 先まで。趣味が全部開く段までは必ず含む。
+ * その先は同じ決まり。上限があれば上限で止める）。
+ * スタミナの上限は呼ぶ側が渡す（`cooldown.ts` の `staminaMax`。この1枚は物語の見張りが単独で通すので、
+ * ほかの部品を読み込まない）。
+ * @param {Life4} s 書類
+ * @param {function(number): number} staminaMax レベル → スタミナの上限
+ * @return {LevelRow4[]} 表
+ */
+export function levelRows4(
+  s: Life4,
+  staminaMax: (lv: number) => number,
+): LevelRow4[] {
+  const lv = residentLevel(s.residentXp);
+  const u = K["K-03"] as Readonly<Record<StageKey, number>>;
+  const lastStage = Math.max(...STAGES.map((k) => u[k]));
+  const cap = capLevel();
+  let top = Math.max(lv + LEVEL_AHEAD, lastStage);
+  if (cap !== null) top = Math.min(top, cap);
+  const c = chosenOf(s);
+  const rows: LevelRow4[] = [];
+  for (let at = 1; at <= top; at++) {
+    const hobbies: Hobby4[] = [];
+    let pick: LevelRow4["pick"] = null;
+    for (const k of STAGES) {
+      if (u[k] !== at) continue;
+      if (k === "choice") {
+        pick = "one";
+        hobbies.push(...(c ? [c] : MEDIA));
+      } else if (k === "remaining") {
+        pick = "other";
+        hobbies.push(...(c ? [otherOf(c)] : MEDIA));
+      } else {
+        hobbies.push(k as Hobby4);
+      }
+    }
+    rows.push({
+      level: at,
+      hobbies: [...new Set(hobbies)],
+      pick,
+      features: [],
+      stamina: {from: staminaMax(Math.max(1, at - 1)), to: staminaMax(at)},
+      coins: at > 1 ? levelCoins(at) : 0,
+      need: needAt(at),
+    });
+  }
+  return rows;
+}
+
 /* ======================================================= 導入クエスト */
 
 /** 導入クエストの手順（K-77 の1行） */

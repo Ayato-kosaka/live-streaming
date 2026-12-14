@@ -1,68 +1,59 @@
 "use client";
 
 /**
- * **Ver.4 の島のメニューのパネル（V-X02-1）。**（#1713・#1810 の A-2）
+ * **Ver.4 の島のメニュー。**（VU-16〜VU-19。世界を残す板。縦持ちは下から上がる板、広い画面は中央の板）
  *
- * いまの版のメニュー（`../Menu.tsx`）と同じ置き方・閉じ方（時計の下の `.gm-slot` へ出す・幕・とじる・Esc・戻る・
- * 焦点が外へ出た・タイルを押した）で、タイルだけを Ver.4 の組みにする。いまの版のメニューは切り替えまで残す
- * （いまの版の島を描く人は、こちらを読み込まない）。
+ * | 段 | 中身 |
+ * | --- | --- |
+ * | 頭 | 自分の姿・名前・島民レベルの札（押すと島民レベルの画面）・コイン・ジュエル |
+ * | 基本（4列） | 島民レベル・デイリー依頼・持ち物・着せ替え |
+ * | 趣味（5列） | 旅歩き・クッキング・美食家・ペット・名所写真家 |
+ * | 下 | 小さなボタン「行き方」「遊び方」 |
  *
- * - タイルは12枚（3×4）: 持ち物・島民レベル（デイリーを含む）・図鑑・着せ替え・5つの趣味（旅歩き・クッキング・
- *   美食家・名所写真家・ペット）・ショート編集所・島の発展（共同クエストの進み。いまの建築観察を引き継ぐ）・行き方。
- *   遊び方（`/play`）は島の外へ出るので、下の段に置く
- * - 着せ替えはメニューから開く（V-X02-1。島の上のきせかえ小屋からも開く）
- * - 並びと絵は8段目（見せ方）で決める。いまは島に在る絵を借りる
- * - 「？」を置かない（いまの G-139）。何ができるかの「？」は、タイルから開く板が持つ（V-X03-2）
- * - 新しいもの・受け取れるものがあるタイルに赤い点（いまの G-139。色だけに頼らず、読み上げにも「新しいものがあります」）。
- *   点を出す条件は `fresh4.ts`（移行の文書 表8-13）
+ * - 基本と趣味は位置で別のまとまりにする。ラベルはいつも付ける。ページ送りを作らない。器具の比喩を使わない
+ * - まだ開いていない趣味は、位置を最初から取ってアイコンを影絵にし、押すと島民レベルの画面のその趣味が開くレベルを開く
+ *   （`onTile` に `locked` を渡す）。条件の説明文は書かない
+ * - アイコンは `site/public/game/ui/menu4/<鍵>.webp`（地の色＋手にする物。`screens/table4.ts`）
+ * - 赤い点は「新しく開いた趣味をまだ開いていない」だけ（VU-15。`fresh4.ts`）。色だけに頼らず、読み上げにも出す
+ * - 閉じ方: 幕・とじる・Esc・戻る・焦点が外へ出た・項目を押した。閉じたら焦点を HUD のメニューのボタンへ返す
  */
 
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AYATO_SRC } from "@/lib/ayatoArt";
-import { PETS } from "@/content/game";
 import { UI } from "@/content/voice";
-import { gameSize, menuTileArt, sceneDish } from "../art";
-import { petPic } from "../Hobby";
 import { figureOf, type Look } from "../look";
 import { Coin, Jewel } from "../ui";
 import { holdBack } from "../backStack";
 import type { Hobby4, View4 } from "./api4";
+import { HOBBY_NAME4, HOBBY_ORDER4, ICON_GROUND4, iconSrc4, type Icon4 } from "./screens/table4";
+import "./ui/ui4.css";
+import "./screens/screens4.css";
 
-/** タイルの名前（押すと何を開くか） */
-export type Tile4 = "bag" | "level" | "book" | "wear" | Hobby4 | "studio" | "coop" | "route" | "howto";
+/** 項目の名前（押すと何を開くか） */
+export type Tile4 = "level" | "daily" | "bag" | "wear" | Hobby4 | "route" | "howto";
 
-/** 趣味の名前（Ver.4 の5つ） */
-export const HOBBY4_NAME: Record<Hobby4, string> = {
-  travel: "旅歩き",
-  cook: "クッキング",
-  gourmet: "美食家",
-  photo: "名所写真家",
-  pet: "ペット",
-};
+/** 趣味の名前（`screens/table4.ts` と同じ表） */
+export const HOBBY4_NAME = HOBBY_NAME4;
 
-const art = (key: string, fallback: string) => gameSize(key)?.src ?? fallback;
-const tileImg = (id: string, fallback: string) => menuTileArt(id) ?? fallback;
-
-/** タイル（3×4）。絵は島に在るものを借りる（並びと絵は8段目） */
-export const TILES4: readonly { id: Exclude<Tile4, "howto">; label: string; img: string }[] = [
-  { id: "bag", label: "持ち物", img: tileImg("bag", "/tip/satchel.webp") },
-  { id: "level", label: "島民レベル", img: "/tip/bird-receive.webp" },
-  { id: "book", label: "図鑑", img: tileImg("book", "/tip/parcel.webp") },
-  { id: "wear", label: "着せ替え", img: art("wardrobe-house", "/tip/pipo-hop.webp") },
-  { id: "travel", label: HOBBY4_NAME.travel, img: art("bus-stop", "/tip/station.webp") },
-  { id: "cook", label: HOBBY4_NAME.cook, img: sceneDish("hottarakashi-bread") || "/tip/treat.webp" },
-  { id: "gourmet", label: HOBBY4_NAME.gourmet, img: art("eatery-bazaar", "/tip/treat.webp") },
-  { id: "photo", label: HOBBY4_NAME.photo, img: art("lookout-deck", "/tip/station.webp") },
-  { id: "pet", label: HOBBY4_NAME.pet, img: PETS[0] ? petPic(PETS[0].art) : "/tip/pipo-sit.webp" },
-  /* 「ショート」と「編集所」のあいだでだけ折る（`isle4.css` の keep-all。語の途中で折らない） */
-  { id: "studio", label: "ショート\u200b編集所", img: art("shorts-studio", "/tip/station.webp") },
-  { id: "coop", label: "島の発展", img: tileImg("island", "/game/plot/scaffold.webp") },
-  { id: "route", label: "行き方", img: "/sprites/signpost-flags.webp" },
+/** 基本（4列） */
+export const BASIC4: readonly { id: Tile4 & Icon4; label: string }[] = [
+  { id: "level", label: "島民レベル" },
+  { id: "daily", label: "デイリー依頼" },
+  { id: "bag", label: "持ち物" },
+  { id: "wear", label: "着せ替え" },
 ];
 
+/** アイコンの丸（地の色＋絵）。HUD のボタンも同じものを使う（VU-6） */
+export function MenuIcon4({ k, size, locked = false }: { k: Icon4; size: number; locked?: boolean }) {
+  return (
+    <span className={locked ? "m4-ico is-locked" : "m4-ico"} style={{ width: size, height: size, background: locked ? "hsl(40 30% 88%)" : ICON_GROUND4[k] }} aria-hidden="true">
+      <img src={iconSrc4(k)} alt="" width={Math.round(size * 0.84)} height={Math.round(size * 0.84)} draggable={false} />
+    </span>
+  );
+}
+
 export default function Menu4({
-  slot,
   watch,
   open,
   setOpen,
@@ -74,10 +65,8 @@ export default function Menu4({
   onTile,
   extra,
 }: {
-  /** パネルを出す所（`.gm-slot`） */
-  slot: HTMLElement;
-  /** 時計（`.gm-watch`）。Esc・とじるで閉じたら焦点をここへ */
-  watch: HTMLElement;
+  /** 閉じたら焦点を返す所（HUD のメニューのボタン） */
+  watch: HTMLElement | null;
   open: boolean;
   setOpen: (o: boolean) => void;
   /** Ver.4 のくらし（読めていなければ null。見出しは姿だけ） */
@@ -87,29 +76,31 @@ export default function Menu4({
   /** 自分の名前（ログインしている人だけ） */
   name: string | null;
   look: Look | null;
-  /** タイルごとの赤い点（`useFresh4.ts`） */
+  /** 項目ごとの赤い点（`useFresh4.ts`） */
   fresh?: Partial<Record<Tile4, boolean>>;
-  onTile: (id: Tile4) => void;
-  /** パネルの下に足すもの（低い広い枠の一言。いまの版のメニューと同じ） */
+  /** 項目を押した（`locked` はまだ開いていない趣味の影絵） */
+  onTile: (id: Tile4, locked?: boolean) => void;
+  /** 板の下に足すもの（低い広い枠の一言） */
   extra?: ReactNode;
 }) {
   const first = useRef<HTMLButtonElement>(null);
-  const live = useRef({ open, setOpen, watch, slot });
-  live.current = { open, setOpen, watch, slot };
+  const panel = useRef<HTMLElement>(null);
+  const live = useRef({ open, setOpen, watch });
+  live.current = { open, setOpen, watch };
 
   const close = useCallback((refocus: boolean) => {
     live.current.setOpen(false);
-    if (refocus) live.current.watch.focus({ preventScroll: true });
+    if (refocus) live.current.watch?.focus({ preventScroll: true });
   }, []);
 
-  /* 開いたとき: 戻るの1段を板と分け合って持つ・キーボードで開いたときだけ焦点を最初のタイルへ（`../Menu.tsx` と同じ） */
+  /* 開いたとき: 戻るの1段を持つ・キーボードで開いたときだけ焦点を最初の項目へ */
   useEffect(() => {
     if (!open) return;
-    const { watch: w, slot: sl } = live.current;
+    const w = live.current.watch;
     const release = holdBack(() => live.current.setOpen(false));
     let keyboard = false;
     try {
-      keyboard = document.activeElement === w && w.matches(":focus-visible");
+      keyboard = !!w && document.activeElement === w && w.matches(":focus-visible");
     } catch {
       keyboard = false;
     }
@@ -119,16 +110,16 @@ export default function Menu4({
       e.preventDefault();
       close(true);
     };
-    const root = w.closest(".gm") ?? sl;
+    const root = panel.current;
     const out = (e: Event) => {
       const to = (e as FocusEvent).relatedTarget as Node | null;
-      if (to && !root.contains(to)) live.current.setOpen(false);
+      if (to && root && !root.contains(to) && to !== w) live.current.setOpen(false);
     };
     window.addEventListener("keydown", key);
-    root.addEventListener("focusout", out);
+    root?.addEventListener("focusout", out);
     return () => {
       window.removeEventListener("keydown", key);
-      root.removeEventListener("focusout", out);
+      root?.removeEventListener("focusout", out);
       release();
     };
   }, [open, close]);
@@ -136,84 +127,99 @@ export default function Menu4({
   if (!open) return null;
   const fig = look ? figureOf(look) : null;
   const face = fig?.kind === "char" ? fig.src : AYATO_SRC;
-  const lv = (id: Hobby4) => view?.hobbies?.find((h) => h.id === id);
+  const opened = (id: Hobby4) => !!view?.hobbies?.find((h) => h.id === id)?.open;
+
+  const item = (id: Tile4 & Icon4, label: string, size: number, i: number, locked = false) => {
+    const dot = !!fresh?.[id] && !locked;
+    return (
+      <li key={id}>
+        <button
+          type="button"
+          ref={i === 0 ? first : undefined}
+          className="m4-item"
+          data-tile={id}
+          data-locked={locked ? "1" : undefined}
+          aria-describedby={dot ? `gm-new-${id}` : undefined}
+          onClick={() => onTile(id, locked)}
+        >
+          <span className="m4-ico-box">
+            <MenuIcon4 k={id} size={size} locked={locked} />
+            {dot && <i className="gm-tile-dot" aria-hidden="true" />}
+          </span>
+          <span className="m4-label">{label}</span>
+        </button>
+        {dot && (
+          <span className="g-sr" id={`gm-new-${id}`}>
+            新しいものがあります
+          </span>
+        )}
+      </li>
+    );
+  };
 
   return createPortal(
     <>
-      <div className="gm-scrim" onClick={() => close(false)} aria-hidden="true" />
-      <div id="gm-panel" className="gm-panel" role="group" aria-label={UI.menu}>
-        <header className="gm-head">
-          <span className="gm-me">
+      <div className="u4-scrim" onClick={() => close(false)} aria-hidden="true" />
+      <section id="gm-panel" ref={panel} className="u4-panel m4" role="dialog" aria-modal="true" aria-label={UI.menu}>
+        <header className="m4-head">
+          <span className="m4-me">
             <img
               src={face}
               alt=""
-              width={48}
-              height={48}
+              width={56}
+              height={56}
               draggable={false}
               onError={(e) => {
                 const img = e.currentTarget;
                 if (!img.src.endsWith(AYATO_SRC)) img.src = AYATO_SRC;
-                else if (img.parentElement) img.parentElement.style.display = "none";
               }}
             />
           </span>
-          {view && (
-            <div className="gm-who">
-              {name && <b className="gm-name">{name}</b>}
-              <span className="gm-purse">
-                {jewels ? <Jewel n={jewels} size={16} /> : null}
-                <Coin n={view.coins} size={18} />
-              </span>
-            </div>
-          )}
-          <button type="button" className="gm-close" aria-label={UI.close} onClick={() => close(true)}>
-            <span>
-              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden>
-                <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
-              </svg>
+          <div className="m4-who">
+            {name ? <b className="m4-name">{name}</b> : null}
+            {view ? (
+              <button type="button" className="m4-lv" onClick={() => onTile("level")}>
+                島民レベル <b>{view.resident.level}</b>
+              </button>
+            ) : null}
+          </div>
+          {view ? (
+            <span className="m4-purse">
+              <Coin n={view.coins} size={20} />
+              {jewels ? <Jewel n={jewels} size={18} /> : null}
             </span>
+          ) : null}
+          <button type="button" className="u4-x" aria-label={UI.close} onClick={() => close(true)}>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
+            </svg>
           </button>
         </header>
-        <ul className="gm-tiles">
-          {TILES4.map((t, i) => {
-            const h = t.id in HOBBY4_NAME ? lv(t.id as Hobby4) : undefined;
-            const dot = !!fresh?.[t.id];
-            return (
-              <li key={t.id}>
-                <button
-                  type="button"
-                  ref={i === 0 ? first : undefined}
-                  className="gm-tile"
-                  data-tile={t.id}
-                  aria-describedby={dot ? `gm-new-${t.id}` : undefined}
-                  onClick={() => onTile(t.id)}
-                >
-                  <img src={t.img} alt="" width={56} height={56} draggable={false} />
-                  <span>{t.label}</span>
-                  {t.id === "level" && view?.resident ? <em className="gm-tile-lv">Lv.{view.resident.level}</em> : null}
-                  {h?.open ? <em className="gm-tile-lv">Lv.{h.level}</em> : null}
-                  {dot && <i className="gm-tile-dot" aria-hidden="true" />}
-                </button>
-                {dot && (
-                  <span className="g-sr" id={`gm-new-${t.id}`}>
-                    新しいものがあります
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-        <ul className="gm-links">
-          <li>
-            <button type="button" className="gm-link" data-tile="howto" onClick={() => onTile("howto")}>
-              <img src="/sprites/signboard.webp" alt="" width={36} height={36} draggable={false} />
-              <span>遊び方</span>
-            </button>
-          </li>
-        </ul>
-        {extra && <div className="gm-today">{extra}</div>}
-      </div>
+        <div className="u4-body m4-body">
+          <ul className="m4-basic" aria-label="基本">
+            {BASIC4.map((t, i) => item(t.id, t.label, 64, i))}
+          </ul>
+          <ul className="m4-hobby" aria-label="趣味">
+            {HOBBY_ORDER4.map((id, i) => item(id, HOBBY_NAME4[id], 52, i + 4, !!view && !opened(id)))}
+          </ul>
+          <ul className="m4-links">
+            <li>
+              <button type="button" className="m4-link" data-tile="route" onClick={() => onTile("route")}>
+                <MenuIcon4 k="route" size={32} />
+                <span>行き方</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" className="m4-link" data-tile="howto" onClick={() => onTile("howto")}>
+                <MenuIcon4 k="howto" size={32} />
+                <span>遊び方</span>
+              </button>
+            </li>
+          </ul>
+          {extra && <div className="gm-today">{extra}</div>}
+        </div>
+      </section>
     </>,
-    slot,
+    document.body,
   );
 }

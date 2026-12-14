@@ -1,0 +1,114 @@
+"use client";
+
+/**
+ * **行動への返事: 知らせ・短い祝い・増えたもののカード。**（VU-45。決まった位置で必ず返す）
+ *
+ * | 返事 | 位置・長さ | 呼び方 |
+ * | --- | --- | --- |
+ * | 品を手に入れた（品のイラストが持ち物のボタンへ飛ぶ） | 画面の下の中央・1.5秒 | `push({ text: "トマト +1", art, fly: true })` |
+ * | 経験値が入った（趣味のアイコンつき） | 同じ位置・1.5秒 | `push({ text: "旅歩き +30", art })` |
+ * | デイリー依頼を達成した | 同じ位置・2秒 | `push({ text: …, tone: "done", ms: 2000 })` |
+ * | 習熟度・島民レベルが上がった・新しく使えるようになった | 1.2秒の短い祝いの全画面 → 増えたもののカード（押して閉じる） | `celebrate({ title, rows })` |
+ *
+ * 使い方: 画面の根で `const notices = useNotices4();` を1つ持ち、`{notices.node}` を描く。知らせは来た順に1つずつ出し、
+ * 祝いは知らせより先に出す。位置は `hud4.ts` の `HUD4.notice`（CSS の `--h4-notice-bottom`）。
+ */
+
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { hudVars4 } from "../hud4";
+import "./ui4.css";
+
+export type Notice4 = {
+  text: ReactNode;
+  /** 左に置く絵（品・趣味のアイコン） */
+  art?: string | null;
+  /** 品の絵を持ち物のボタンへ飛ばす */
+  fly?: boolean;
+  tone?: "plain" | "done";
+  /** 出しておく長さ（既定 1500ms） */
+  ms?: number;
+};
+
+export type Gain4 = {
+  /** 祝いの全画面の1行（「島民レベル 4」など） */
+  title: string;
+  /** 増えたもの（絵と字）。無ければカードを出さず祝いだけ */
+  rows: { art: string; label: ReactNode }[];
+};
+
+/** 祝いの全画面の長さ */
+export const CELEBRATE_MS = 1200;
+
+/**
+ * 知らせと祝いを持つ口。
+ * @return push（知らせ）・celebrate（祝い）・node（描くもの）
+ */
+export function useNotices4() {
+  const [queue, setQueue] = useState<(Notice4 & { id: number })[]>([]);
+  const [gains, setGains] = useState<(Gain4 & { id: number })[]>([]);
+  const [phase, setPhase] = useState<"burst" | "card">("burst");
+  const seq = useRef(0);
+  const push = useCallback((n: Notice4) => setQueue((q) => [...q, { ...n, id: ++seq.current }]), []);
+  const celebrate = useCallback((g: Gain4) => setGains((q) => [...q, { ...g, id: ++seq.current }]), []);
+
+  const now = queue[0];
+  const gain = gains[0];
+  /* 祝いのあいだは知らせを待たせる */
+  useEffect(() => {
+    if (!now || gain) return;
+    const t = window.setTimeout(() => setQueue((q) => q.slice(1)), now.ms ?? 1500);
+    return () => window.clearTimeout(t);
+  }, [now, gain]);
+  useEffect(() => {
+    if (!gain) return;
+    setPhase("burst");
+    const t = window.setTimeout(() => {
+      if (gain.rows.length) setPhase("card");
+      else setGains((q) => q.slice(1));
+    }, CELEBRATE_MS);
+    return () => window.clearTimeout(t);
+  }, [gain]);
+  const closeGain = useCallback(() => setGains((q) => q.slice(1)), []);
+
+  const node =
+    typeof document === "undefined"
+      ? null
+      : createPortal(
+          /* 置き場の数（`hud4.ts`）を、島の枠の外（body）へ出す知らせにも渡す */
+          <div className="u4-layer" style={hudVars4() as CSSProperties}>
+            {gain && phase === "burst" && (
+              <div className="u4-cele" role="status" aria-live="polite">
+                <p>{gain.title}</p>
+              </div>
+            )}
+            {gain && phase === "card" && (
+              <div className="u4-gain" role="dialog" aria-label={gain.title}>
+                <h2>{gain.title}</h2>
+                <ul>
+                  {gain.rows.map((r, i) => (
+                    <li key={i}>
+                      <img src={r.art} alt="" width={44} height={44} />
+                      <span>{r.label}</span>
+                    </li>
+                  ))}
+                </ul>
+                <button type="button" className="u4-btn" onClick={closeGain} autoFocus>
+                  とじる
+                </button>
+              </div>
+            )}
+            {now && !gain && (
+              <>
+                <div key={now.id} className={now.tone === "done" ? "u4-notice is-done" : "u4-notice"} role="status" aria-live="polite">
+                  {now.art ? <img src={now.art} alt="" width={40} height={40} /> : null}
+                  <span>{now.text}</span>
+                </div>
+                {now.fly && now.art ? <img key={`f${now.id}`} className="u4-fly" src={now.art} alt="" width={40} height={40} /> : null}
+              </>
+            )}
+          </div>,
+          document.body,
+        );
+  return { push, celebrate, node };
+}

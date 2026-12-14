@@ -489,11 +489,17 @@ export function chainable(st: StepNow, here: Pick<Here, "near" | "district" | "p
 
 /* ======================================================= 板を開く・身に付ける */
 
-/** 画面を開く手順が開く板（`slot4.ts` の `Board4`。島民レベルとデイリーは同じ板・アプリの棚は売店の板） */
-export const OPEN_BOARD: Readonly<Record<string, "book" | "level" | "store">> = {
-  "open:book": "book",
+/** 開く手順が開く板の名前（`slot4.ts` の `Board4` のうち、ここで使うもの） */
+export type OpenBoard4 = "hobby:cook:book" | "level" | "daily" | "store";
+
+/**
+ * 画面を開く手順が開く板（`slot4.ts` の `Board4`）。図鑑はクッキングの画面の図鑑の札（VU-22）・デイリー依頼は
+ * 島民レベルと別の画面（VU-28）・アプリの棚は売店の板
+ */
+export const OPEN_BOARD: Readonly<Record<string, OpenBoard4>> = {
+  "open:book": "hobby:cook:book",
   "open:level": "level",
-  "open:daily": "level",
+  "open:daily": "daily",
   "open:buffs": "store",
 };
 
@@ -502,7 +508,7 @@ export const OPEN_BOARD: Readonly<Record<string, "book" | "level" | "store">> = 
  * @param step 手順の id
  * @return 板（開く手順でなければ null）
  */
-export function openBoardOf(step: string): "book" | "level" | "store" | null {
+export function openBoardOf(step: string): OpenBoard4 | null {
   return Object.hasOwn(OPEN_BOARD, step) ? OPEN_BOARD[step] : null;
 }
 

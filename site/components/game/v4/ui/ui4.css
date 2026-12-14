@@ -1,0 +1,398 @@
+/*
+ * **Ver.4 の画面の土台の見た目。**（VU-1〜VU-5・VU-31・VU-45。部品は同じ箱の `*.tsx`）
+ *
+ * - 色の役割は5つだけ（VU-2）。値は島の色のトークン（`app/css/tokens.css`）から取り、ここで役割の名前を付ける。
+ *   画面の css は `--u4-*` の5つ（と、その字の色）だけを読む。手本のゲームの値を写さない
+ * - 板の型（HUD・ボタン・知らせ）は厚みを1種類だけ持つ（下へ 3px の影）。紙の型（一覧・格子・カード）は平ら（VU-4）
+ * - 本文 16px 以上・ラベル 12px 以上・押せる大きさ 48px 以上・字と地の対比 4.5:1 以上（VU-1）
+ */
+
+:root {
+  /* 1. 地（暖かい白の紙） */
+  --u4-ground: var(--paper, #fffae4);
+  --u4-ground-2: var(--paper-2, #fdf1cf);
+  --u4-ink: var(--ink, #5b3f15);
+  /* 2. 主役の操作と値（1色。紙の上の字で 7:1・白い字を載せて 7:1） */
+  --u4-main: var(--accent-2, #005f80);
+  /* 3. 見出しと選択中（1色。紙の上の字で 4.6:1） */
+  --u4-head: var(--frame-deep, #a86115);
+  /* 4. 注意（赤い点だけ） */
+  --u4-alert: var(--flower-c, #f4595f);
+  /* 5. 達成（緑。地は明るい緑、字は濃い緑で 6:1） */
+  --u4-done: var(--grass2-hi, #8aee85);
+  --u4-done-ink: var(--marker-ink, #3f5200);
+  /* 板の厚み（1種類） */
+  --u4-thick: 0 3px 0 rgba(91, 63, 21, 0.28);
+  --u4-z: 2147483000;
+}
+
+/* ================================================================ 状態の部品4つ（`state.tsx`） */
+
+/* 数（右下。1 は出さない） */
+.u4-count {
+  position: absolute;
+  right: 4px;
+  bottom: 3px;
+  min-width: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--u4-main);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 22px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+/* 星（左下） */
+.u4-stars {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  display: inline-flex;
+  gap: 0;
+}
+.u4-stars.is-inline { position: static; }
+.u4-stars svg { display: block; }
+/* 帯と分数 */
+.u4-meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.u4-meter-bar {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 40px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--u4-ground-2);
+  box-shadow: inset 0 0 0 1.5px rgba(91, 63, 21, 0.25);
+  overflow: hidden;
+}
+.u4-meter-bar > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: var(--u4-main);
+}
+.u4-meter-n {
+  flex: none;
+  color: var(--u4-main);
+  font-size: 16px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+/* 済みの印（帯と同じ位置に出す） */
+.u4-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 12px 0 8px;
+  border-radius: 999px;
+  background: var(--u4-done);
+  color: var(--u4-done-ink);
+  font-size: 15px;
+  font-weight: 900;
+}
+
+/* ================================================================ 板の型のボタン（厚みは1種類） */
+
+.u4-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--u4-main);
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 900;
+  box-shadow: var(--u4-thick);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.u4-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(91, 63, 21, 0.28); }
+.u4-btn:disabled { opacity: 0.5; cursor: default; }
+.u4-btn.is-sub { background: #fff; color: var(--u4-main); box-shadow: var(--u4-thick), inset 0 0 0 2px var(--u4-main); }
+.u4-btn:focus-visible,
+.u4-x:focus-visible,
+.u4-tab:focus-visible,
+.u4-cell:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
+
+/* 閉じる・戻る（48px の丸） */
+.u4-x {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--u4-ground-2);
+  color: var(--u4-ink);
+  cursor: pointer;
+}
+
+/* 赤い点（数を付けない。VU-15） */
+.u4-dot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+  background: var(--u4-alert);
+}
+
+/* ================================================================ 世界を残す板・全画面（`panel.tsx`） */
+
+.u4-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--u4-z);
+  background: rgba(12, 40, 52, 0.42);
+}
+.u4-panel {
+  position: fixed;
+  z-index: var(--u4-z);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 86svh;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-radius: 22px 22px 0 0;
+  background: var(--u4-ground);
+  color: var(--u4-ink);
+  box-shadow: 0 -6px 24px rgba(12, 40, 52, 0.25);
+  animation: u4-rise 0.2s ease-out;
+}
+@keyframes u4-rise {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+/* 広い画面は同じ型を中央に置く（VU-1） */
+@media (min-width: 640px) {
+  .u4-panel {
+    left: 50%;
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    width: min(560px, calc(100vw - 48px));
+    max-height: min(86svh, 760px);
+    border-radius: 22px;
+    transform: translate(-50%, -50%);
+    animation: none;
+  }
+}
+.u4-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 8px 12px 4px 20px;
+}
+.u4-title:focus { outline: none; }
+.u4-title {
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--u4-head);
+  font-size: 20px;
+  font-weight: 900;
+}
+/* 数が増える板（持ち物など）は、0件でも数百件でも同じ背（VU-9） */
+.u4-panel.is-tall { height: 80svh; }
+@media (min-width: 640px) { .u4-panel.is-tall { height: min(80svh, 760px); } }
+.u4-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px 20px;
+}
+
+.u4-full {
+  position: fixed;
+  inset: 0;
+  z-index: var(--u4-z);
+  display: flex;
+  flex-direction: column;
+  background: var(--u4-ground);
+  color: var(--u4-ink);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.u4-full > .u4-head { padding-left: 8px; }
+.u4-full > .u4-head,
+.u4-full > .u4-body { width: 100%; max-width: 560px; margin: 0 auto; box-sizing: border-box; }
+
+/* ================================================================ 札（`panel.tsx` の `Tabs4`） */
+
+.u4-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0 0 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.u4-tab {
+  flex: 1 0 auto;
+  min-height: 48px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--u4-ground-2);
+  color: var(--u4-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.u4-tab[aria-selected="true"] { background: var(--u4-head); color: #fff; }
+
+/* ================================================================ 品のマス（`ItemCell4.tsx`）。紙の型で平ら */
+
+.u4-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 520px) { .u4-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 640px) { .u4-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.u4-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--u4-ground-2);
+  cursor: pointer;
+}
+.u4-cell > img { width: 70%; height: 70%; object-fit: contain; }
+.u4-cell[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--u4-head); }
+.u4-cell.is-dim > img { filter: grayscale(1) opacity(0.45); }
+.u4-cell.is-shadow > img { filter: brightness(0) opacity(0.25); }
+
+/* ================================================================ 知らせ・短い祝い・増えたもののカード（`notice.tsx`） */
+
+.u4-notice {
+  position: fixed;
+  z-index: calc(var(--u4-z) + 5);
+  left: 50%;
+  bottom: calc(var(--h4-notice-bottom, 196px) + env(safe-area-inset-bottom));
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  min-height: 52px;
+  padding: 6px 20px 6px 8px;
+  border-radius: 999px;
+  background: var(--u4-ground);
+  color: var(--u4-ink);
+  font-size: 17px;
+  font-weight: 900;
+  box-shadow: var(--u4-thick), 0 6px 16px rgba(12, 40, 52, 0.22);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: u4-pop 0.18s ease-out;
+}
+.u4-notice > img { width: 40px; height: 40px; object-fit: contain; }
+.u4-notice b { color: var(--u4-main); }
+.u4-notice.is-done { background: var(--u4-done); color: var(--u4-done-ink); }
+.u4-notice.is-done b { color: var(--u4-done-ink); }
+@keyframes u4-pop {
+  from { transform: translate(-50%, 10px); opacity: 0; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}
+/* 品のイラストが持ち物のボタンへ飛ぶ */
+.u4-fly {
+  position: fixed;
+  z-index: calc(var(--u4-z) + 6);
+  left: 50%;
+  bottom: calc(var(--h4-notice-bottom, 196px) + 6px);
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  pointer-events: none;
+  animation: u4-fly 0.7s ease-in 0.45s forwards;
+  opacity: 0;
+}
+@keyframes u4-fly {
+  0% { opacity: 1; transform: translate(-90px, 0) scale(1); }
+  100% { opacity: 0.2; transform: translate(var(--u4-fly-x, 131px), var(--u4-fly-y, -500px)) scale(0.6); }
+}
+
+.u4-cele {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--u4-z) + 20);
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 207, 77, 0.95), rgba(255, 207, 77, 0.55) 45%, rgba(12, 40, 52, 0.5) 75%);
+  animation: u4-cele 1.2s ease-out forwards;
+  pointer-events: none;
+}
+.u4-cele > p {
+  margin: 0;
+  color: var(--u4-ink);
+  font-size: 32px;
+  font-weight: 900;
+  text-align: center;
+  animation: u4-cele-t 1.2s ease-out;
+}
+@keyframes u4-cele {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes u4-cele-t {
+  0% { transform: scale(0.6); }
+  25% { transform: scale(1.08); }
+  40% { transform: scale(1); }
+}
+.u4-gain {
+  position: fixed;
+  z-index: calc(var(--u4-z) + 10);
+  left: 50%;
+  top: 50%;
+  width: min(340px, calc(100vw - 40px));
+  padding: 20px 20px 16px;
+  border-radius: 22px;
+  background: var(--u4-ground);
+  color: var(--u4-ink);
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(12, 40, 52, 0.35);
+  transform: translate(-50%, -50%);
+}
+.u4-gain h2 { margin: 0 0 4px; color: var(--u4-head); font-size: 22px; font-weight: 900; }
+.u4-gain ul { display: grid; gap: 8px; margin: 12px 0 16px; padding: 0; list-style: none; }
+.u4-gain li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; background: var(--u4-ground-2); font-size: 17px; font-weight: 800; text-align: left; }
+.u4-gain li img { width: 44px; height: 44px; object-fit: contain; }
+.u4-gain li b { color: var(--u4-main); }
+
+@media (prefers-reduced-motion: reduce) {
+  .u4-panel, .u4-notice, .u4-cele, .u4-cele > p { animation: none; }
+  .u4-fly { display: none; }
+}
+
+/* 知らせの層（置き場の数を渡すだけの箱） */
+.u4-layer { display: contents; }

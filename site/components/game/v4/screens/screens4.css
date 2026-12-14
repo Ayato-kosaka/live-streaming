@@ -1,0 +1,354 @@
+/* Ver.4 の画面（メニュー `Menu4.tsx`・HUD `Hud4.tsx`・島民レベル・デイリー依頼・持ち物・行き方）。色は `ui/ui4.css` の役割の5色 */
+
+.m4-ico {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: inset 0 -3px 0 rgba(91, 63, 21, 0.12);
+}
+.m4-ico > img { display: block; object-fit: contain; }
+/* まだ開いていない趣味: 同じ形の影絵（VU-17） */
+.m4-ico.is-locked > img { filter: brightness(0) opacity(0.3); }
+
+.m4 { max-height: 90svh; }
+.m4-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 8px 16px;
+}
+.m4-me {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--u4-ground-2);
+}
+.m4-me > img { width: 56px; height: 56px; object-fit: cover; object-position: 50% 12%; }
+.m4-who { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.m4-name { overflow: hidden; color: var(--u4-ink); font-size: 16px; font-weight: 900; white-space: nowrap; text-overflow: ellipsis; }
+.m4-lv {
+  justify-self: start;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--u4-head);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.m4-lv b { font-size: 17px; }
+.m4-purse { display: grid; justify-items: end; gap: 2px; flex: none; font-size: 15px; }
+
+.m4-body { padding-top: 4px; }
+.m4-basic,
+.m4-hobby,
+.m4-links {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.m4-basic { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.m4-hobby {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 2px dashed rgba(168, 97, 21, 0.35);
+}
+.m4-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--u4-ink);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.m4-item:active .m4-ico { transform: translateY(2px); }
+.m4-item:focus-visible,
+.m4-link:focus-visible,
+.m4-lv:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
+.m4-ico-box { position: relative; display: block; }
+.m4-label {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  word-break: keep-all;
+}
+.m4-basic .m4-label { font-size: 14px; }
+.m4-item[data-locked] .m4-label { color: rgba(91, 63, 21, 0.62); }
+/* 赤い点（数を付けない。VU-15） */
+.m4-ico-box .gm-tile-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+  background: var(--u4-alert);
+}
+
+.m4-links {
+  grid-template-columns: repeat(2, max-content);
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.m4-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--u4-ground-2);
+  color: var(--u4-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------------- HUD（`screens/Hud4.tsx`。置き場は `hud4.ts`） */
+
+.h4 { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.h4[hidden] { display: none; }
+.h4-btn {
+  position: absolute;
+  right: calc(var(--h4-btn-right) + env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 72px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--u4-ink);
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.h4-btn .m4-ico { box-shadow: var(--u4-thick), 0 0 0 3px #fff; }
+.h4-btn:active .m4-ico { transform: translateY(2px); box-shadow: 0 1px 0 rgba(91, 63, 21, 0.28), 0 0 0 3px #fff; }
+.h4-btn:focus-visible { outline: 3px solid #fffdf6; outline-offset: 2px; border-radius: 12px; }
+.h4-cap {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(255, 250, 228, 0.94);
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.h4-st {
+  position: absolute;
+  left: calc(var(--h4-st-left) + env(safe-area-inset-left));
+  bottom: calc(var(--h4-st-bottom) + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: var(--h4-st-w);
+  height: var(--h4-st-h);
+  padding: 0 12px 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 250, 228, 0.94);
+  box-shadow: 0 2px 8px rgba(12, 40, 52, 0.2);
+  box-sizing: border-box;
+}
+.h4-st-ico { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--u4-main); color: #fff; }
+.h4-st .u4-meter { flex: 1 1 auto; gap: 6px; }
+.h4-st .u4-meter-bar { height: 10px; min-width: 32px; }
+.h4-st .u4-meter-n { font-size: 16px; }
+.h4-menu { background: var(--u4-ground); color: var(--u4-head); }
+
+/* ---------------------------------------------------------------- 共通 */
+
+.u4-panel.is-tall .u5-empty { margin-top: 28svh; }
+.u5-empty { margin: 24px 8px; color: var(--u4-ink); font-size: 17px; font-weight: 800; text-align: center; }
+
+/* ---------------------------------------------------------------- 島民レベル（`Level4.tsx`） */
+
+.lv5-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--u4-head);
+  color: #fff;
+}
+.lv5-arrow {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  cursor: pointer;
+}
+.lv5-arrow:disabled { opacity: 0.3; cursor: default; }
+.lv5-arrow:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+.lv5-title { margin: 0; font-size: 18px; font-weight: 900; }
+.lv5-title b { font-size: 26px; }
+.lv5-page.is-future .lv5-who,
+.lv5-page.is-future .lv5-cards { opacity: 0.5; filter: saturate(0.4); }
+.lv5-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--u4-ground-2);
+}
+.lv5-art { display: grid; place-items: end center; flex: none; width: 96px; height: 120px; }
+.lv5-art > img { max-width: 96px; max-height: 120px; width: auto; height: auto; object-fit: contain; }
+.lv5-name { color: var(--u4-head); font-size: 15px; font-weight: 900; }
+.lv5-line { margin: 4px 0 0; font-size: 17px; font-weight: 700; line-height: 1.55; }
+.lv5-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lv5-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 96px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(168, 97, 21, 0.22);
+}
+.lv5-card-h { color: var(--u4-head); font-size: 13px; font-weight: 900; }
+.lv5-card-v { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 16px; }
+.lv5-hobby { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; }
+.lv5-num { color: var(--u4-ink); font-size: 18px; font-weight: 800; }
+.lv5-num b { color: var(--u4-main); font-size: 24px; font-weight: 900; }
+.lv5-state { display: grid; gap: 6px; min-height: 56px; margin: 16px 0 0; align-content: center; justify-items: start; }
+.lv5-state .u4-meter { width: 100%; }
+.lv5-state-h { color: var(--u4-head); font-size: 13px; font-weight: 900; }
+.lv5-now { display: flex; justify-content: center; margin: 18px 0 8px; }
+.lv5-now .u4-btn { min-width: 220px; }
+
+/* ---------------------------------------------------------------- デイリー依頼（`Daily4.tsx`） */
+
+.dl5-top { display: flex; align-items: baseline; justify-content: space-between; margin: 0 4px 12px; }
+.dl5-day { font-size: 17px; font-weight: 800; }
+.dl5-sum { color: var(--u4-head); font-size: 16px; font-weight: 900; }
+.dl5-sum b { font-size: 22px; }
+.dl5-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.dl5-card {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(168, 97, 21, 0.22);
+}
+.dl5-card.is-done { background: #f4fdf0; }
+.dl5-who { display: flex; align-items: center; gap: 10px; }
+.dl5-face {
+  display: block;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--u4-ground-2);
+}
+.dl5-face > img { width: 56px; height: auto; min-height: 56px; object-fit: cover; object-position: 50% 0; transform: scale(1.7); transform-origin: 50% 8%; }
+.dl5-line { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.5; }
+.dl5-line b { display: block; color: var(--u4-head); font-size: 13px; font-weight: 900; }
+.dl5-what { display: flex; align-items: center; gap: 10px; font-size: 17px; }
+.dl5-what > img { width: 48px; height: 48px; object-fit: contain; }
+.dl5-foot { display: flex; align-items: center; gap: 12px; min-height: 32px; }
+.dl5-prog { flex: 1 1 auto; min-width: 0; }
+.dl5-reward { display: inline-flex; gap: 10px; flex: none; font-size: 16px; font-weight: 900; color: var(--u4-main); }
+.dl5-reward > span { display: inline-flex; align-items: center; gap: 4px; }
+
+/* ---------------------------------------------------------------- 持ち物（`Bag4.tsx`） */
+
+.bg5-purse { display: inline-flex; gap: 10px; font-size: 15px; }
+.bg5-detail { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.bg5-back {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 0 14px 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--u4-ground-2);
+  color: var(--u4-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.bg5-big { display: grid; place-items: center; width: 200px; height: 200px; border-radius: 24px; background: var(--u4-ground-2); }
+.bg5-big > img { width: 168px; height: 168px; object-fit: contain; }
+.bg5-name { margin: 4px 0 0; color: var(--u4-ink); font-size: 20px; font-weight: 900; }
+.bg5-meta { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 17px; font-weight: 800; }
+.bg5-from { margin: 0; color: var(--u4-ink); font-size: 16px; }
+.bg5-verbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 8px 0 4px; }
+
+/* ---------------------------------------------------------------- 行き方（`Route4.tsx`） */
+
+.rt5-area + .rt5-area { margin-top: 14px; }
+.rt5-h { margin: 0 4px 8px; color: var(--u4-head); font-size: 16px; font-weight: 900; }
+.rt5-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rt5-place {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 112px;
+  padding: 8px 6px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--u4-ground-2);
+  color: var(--u4-ink);
+  font: inherit;
+  font-size: 16px;
+  text-align: center;
+  cursor: pointer;
+}
+.rt5-place:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
+.rt5-place.is-dim .rt5-art img { filter: grayscale(1) opacity(0.5); }
+.rt5-place.is-dim b { color: rgba(91, 63, 21, 0.62); }
+.rt5-art { display: grid; place-items: center; flex: none; width: 96px; height: 68px; }
+.rt5-art > img { max-width: 96px; max-height: 68px; width: auto; height: auto; object-fit: contain; }
+.rt5-place b { font-weight: 800; line-height: 1.3; word-break: keep-all; }
+.rt5-hobby { position: absolute; top: 6px; right: 6px; }

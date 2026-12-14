@@ -15,11 +15,9 @@
  *            歩いた距離（いまの `pet.walk`）を送らない（V-C08-6）
  *  3. purse  コインとジュエルの +N（`v4/money4.ts`・`v4/purse4.tsx`）。はじめて読めたときは出さない・変わらなければ
  *            出さない・増減の向き。板と会話のあいだは貯める。並びはジュエル、コイン（G-152）
- *  4. dot    メニューの赤い点（`v4/fresh4.ts`）。**条件ごとに、そのタイルだけに点が出る・出ない**（表8-14）。
- *            受け取れるもの（帰った旅・終えられる1品・仕上がった編集・選べる次の趣味）と、新しいもの（島民レベル・
- *            図鑑・趣味のレベルと開いた趣味・共同クエスト・持ち物の種類）。はじめて見た数・コインが増えただけ・終えた
- *            デイリー・市場の売り上げ・おなかのすいたペットでは出さない。開くと「新しい」は消え、「受け取れる」は残る。
- *            メニューのタイルと時計に渡る
+ *  4. dot    メニューの赤い点（`v4/fresh4.ts`。VU-15）。**新しく開いた趣味だけに点が出る。** レベル・図鑑・持ち物・
+ *            受け取れるもの（帰った旅・終えられる1品・仕上がった編集）・終わっていないデイリー依頼・コインでは出さない。
+ *            はじめて見た数では出さない。その画面を開くと消える。メニューの項目と HUD のメニューのボタンに渡る
  *  5. extra  ほかに持ってきたもの: 自動で歩く（G-128）・くらしが読めなかったときの読み直し・低い広い枠のメニューの一言
  *  6. v3     いまの版の島を変えない: いまの版の層・メニュー・道具が Ver.4 の部品を読まない。印の置き場と赤い点の覚えの
  *            置き場が、いまの版と別
@@ -80,15 +78,16 @@ const CONTROLS = [
     '          {purse.jewels !== 0 && <PurseDiff4 kind="jewel" n={purse.jewels} />}\n          {purse.coins !== 0 && <PurseDiff4 kind="coin" n={purse.coins} />}',
     '          {purse.coins !== 0 && <PurseDiff4 kind="coin" n={purse.coins} />}\n          {purse.jewels !== 0 && <PurseDiff4 kind="jewel" n={purse.jewels} />}'],
   ["nofirst", "dot", "fresh4.ts", "    if (v === undefined || now[id] < v) {", "    if (now[id] < (v ?? 0)) {"],
-  ["tripclock", "dot", "fresh4.ts", "filter((t) => t.ready || t.endsAt <= now)", "filter((t) => t.ready)"],
-  ["dailydot", "dot", "fresh4.ts", "  out.level = v.choice?.length ? 1 : 0;", "  out.level = v.choice?.length || (v.daily?.tasks ?? []).every((t) => t.done) ? 1 : 0;"],
-  ["coinsdot", "dot", "fresh4.ts", "  out.level = v.resident?.level ?? 0;", "  out.level = (v.resident?.level ?? 0) + v.coins;"],
-  ["nomenudot", "dot", "Menu4.tsx", '                  {dot && <i className="gm-tile-dot" aria-hidden="true" />}\n', ""],
+  ["lvdot", "dot", "fresh4.ts", "out[h.id] = h.open ? 1 : 0;", "out[h.id] = h.open ? 1 + h.level : 0;"],
+  ["dailydot", "dot", "fresh4.ts", "out[h.id] = h.open ? 1 : 0;", "out[h.id] = (h.open ? 1 : 0) + (v.daily?.tasks ?? []).filter((t) => !t.done).length;"],
+  ["coinsdot", "dot", "fresh4.ts", "out[h.id] = h.open ? 1 : 0;", "out[h.id] = (h.open ? 1 : 0) + v.coins;"],
+  ["nomenudot", "dot", "Menu4.tsx", '            {dot && <i className="gm-tile-dot" aria-hidden="true" />}\n', ""],
+  ["nohuddot", "dot", "Isle4.tsx", "        dot={dots.any}\n", "        dot={false}\n"],
   ["nowatch", "dot", "Isle4.tsx", "    up.current.onFresh(dots.any);", "    up.current.onFresh(false);"],
   ["noauto", "extra", "Isle4.tsx", "        onRoute: (r) => setRouteNow(r),\n", ""],
   ["retryclosed", "extra", "Isle4.tsx", 'const NO_RETRY = new Set(["signin", "closed"]);', 'const NO_RETRY = new Set(["signin"]);'],
-  ["sharedseen", "v3", "fresh4.ts", 'export const SEEN_KEY4 = "menu4-seen-1";', 'export const SEEN_KEY4 = "menu-seen-2";'],
-  ["leak", "v3", "PlayLayer.tsx", 'import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";', 'import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";\nimport { readyOf4 } from "./v4/fresh4";'],
+  ["sharedseen", "v3", "fresh4.ts", 'export const SEEN_KEY4 = "menu4-seen-2";', 'export const SEEN_KEY4 = "menu-seen-2";'],
+  ["leak", "v3", "PlayLayer.tsx", 'import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";', 'import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";\nimport { countsOf4 } from "./v4/fresh4";'],
 ];
 const LEGS = ["walk", "pet", "purse", "dot", "extra", "v3"];
 
@@ -256,31 +255,26 @@ function baseView() {
     boost: { jewels: { n: 5, debt: 0, nextExpiry: null } },
   };
 }
-/** 受け取れるものの条件。[条件, 書き換え, 点の出るタイル（出ないなら null）] */
-const READY = [
-  ["帰った旅", (v) => (v.travel.trips = [{ slot: "1", city: "c", ride: "walk", startedAt: NOW - 9e5, endsAt: NOW + 9e5, ready: true, old: false }]), "travel"],
-  ["帰る時刻を過ぎた旅（読み直す前）", (v) => (v.travel.trips = [{ slot: "1", city: "c", ride: "walk", startedAt: NOW - 9e5, endsAt: NOW - 1, ready: false, old: false }]), "travel"],
-  ["出ている途中の旅", (v) => (v.travel.trips = [{ slot: "1", city: "c", ride: "walk", startedAt: NOW - 9e5, endsAt: NOW + 60_000, ready: false, old: false }]), null],
-  ["終えられる1品", (v) => (v.cook.row = [{ stove: 1, play: { done: true } }]), "cook"],
-  ["調理の途中の1品", (v) => (v.cook.row = [{ stove: 1, play: { done: false } }]), null],
-  ["仕上がった編集", (v) => (v.edit.done = { n: 2, coins: 40, items: [] }), "studio"],
-  ["終わる時刻を過ぎた編集（読み直す前）", (v) => (v.edit.busy = [{ lane: 1, endsAt: NOW - 1 }]), "studio"],
-  ["編集の途中", (v) => (v.edit.busy = [{ lane: 1, endsAt: NOW + 60_000 }]), null],
-  ["選べる次の趣味", (v) => (v.choice = ["gourmet", "photo"]), "level"],
-  ["終えたデイリー（受け取る手順が無い）", (v) => (v.daily.tasks = v.daily.tasks.map((t) => ({ ...t, n: t.need, done: true }))), null],
-  ["市場の売り上げ（メニューにタイルが無い）", (v) => (v.market.mine = [{ id: "l1", proceeds: 300, left: 0, expired: false, status: "sold" }]), null],
+/**
+ * 赤い点の条件（VU-15: 新しく使えるようになった・まだ開いていないものだけ。数を付けない）。
+ * [条件, 書き換え, 点の出る項目（出ないなら null）]
+ */
+const NEW = [
+  ["趣味が開いた", (v) => (v.hobbies[2].open = true), "gourmet"],
+  ["島民レベルが上がった", (v) => (v.resident.level = 4), null],
+  ["図鑑に載った", (v) => (v.book.total.got = 5), null],
+  ["趣味のレベルが上がった", (v) => (v.hobbies[0].level = 3), null],
+  ["共同クエストで施設が増えた", (v) => (v.coop.rows[1].now = 2), null],
+  ["持ち物の種類が増えた", (v) => v.cook.foods.push({ key: "m:flour", food: "flour", n: 1 }), null],
+  ["帰った旅（受け取れる）", (v) => (v.travel.trips = [{ slot: "1", city: "c", ride: "walk", startedAt: NOW - 9e5, endsAt: NOW - 1, ready: true, old: false }]), null],
+  ["終えられる1品（受け取れる）", (v) => (v.cook.row = [{ stove: 1, play: { done: true } }]), null],
+  ["仕上がった編集（受け取れる）", (v) => (v.edit.done = { n: 2, coins: 40, items: [] }), null],
+  ["選べる次の趣味", (v) => (v.choice = ["gourmet", "photo"]), null],
+  ["終わっていないデイリー依頼", (v) => (v.daily.tasks[0].n = 1), null],
+  ["終えたデイリー依頼", (v) => (v.daily.tasks = v.daily.tasks.map((t) => ({ ...t, n: t.need, done: true }))), null],
+  ["市場の売り上げ", (v) => (v.market.mine = [{ id: "l1", proceeds: 300, left: 0, expired: false, status: "sold" }]), null],
   ["おなかのすいたペット（急かさない）", (v) => (v.pet.pets = [{ id: "kuro", full: { v: 10, max: 100, low: true } }]), null],
   ["コインが増えただけ", (v) => (v.coins += 500), null],
-];
-/** 新しいものの条件（前に開いたときの数を覚えたあとに書き換える）。[条件, 書き換え, 点の出るタイル] */
-const NEW = [
-  ["島民レベルが上がった", (v) => (v.resident.level = 4), "level"],
-  ["図鑑に載った", (v) => (v.book.total.got = 5), "book"],
-  ["趣味のレベルが上がった", (v) => (v.hobbies[0].level = 3), "travel"],
-  ["趣味が開いた", (v) => (v.hobbies[2].open = true), "gourmet"],
-  ["共同クエストで施設が増えた", (v) => (v.coop.rows[1].now = 2), "coop"],
-  ["持ち物の種類が増えた", (v) => v.cook.foods.push({ key: "m:flour", food: "flour", n: 1 }), "bag"],
-  ["同じ食材が増えただけ", (v) => (v.cook.foods[0].n = 5), null],
   ["ジュエルが増えただけ", (v) => (v.boost.jewels.n = 50), null],
 ];
 
@@ -293,73 +287,43 @@ function dotLeg(src, { fresh }) {
   };
   const dotsFor = (v, seen) => {
     const counts = fresh.countsOf4(v);
-    return fresh.dotsOf4(fresh.settleSeen4(seen, counts), counts, fresh.readyOf4(v, NOW));
+    return fresh.dotsOf4(fresh.settleSeen4(seen, counts), counts);
   };
   const base = baseView();
   const seen0 = fresh.settleSeen4({}, fresh.countsOf4(base));
-  /* はじめて見た数では出さない（受け取れるものが無ければ、どのタイルにも点が無い） */
+  /* はじめて見た数では出さない（開いている趣味が最初から在っても、点は無い） */
   const bad0 = want("はじめて見た数", dotsFor(base, {}), null) ?? want("前と同じ数", dotsFor(base, seen0), null);
   if (bad0) return bad0;
-  for (const [label, edit, tile] of READY) {
-    const v = baseView();
-    edit(v);
-    const b = want(label, dotsFor(v, seen0), tile);
-    if (b) return b;
-    /* 受け取れるものは、覚えが無くても（はじめて見た人でも）出る */
-    if (tile) {
-      const b2 = want(`${label}（はじめて見た人）`, dotsFor(v, {}), tile);
-      if (b2) return b2;
-    }
-  }
   for (const [label, edit, tile] of NEW) {
     const v = baseView();
     edit(v);
     const b = want(label, dotsFor(v, seen0), tile);
     if (b) return b;
     if (tile) {
-      /* そのタイルを開くと消える（覚えを今の数にする） */
+      /* その画面を開くと消える（覚えを今の数にする） */
       const counts = fresh.countsOf4(v);
       const b2 = want(`${label}（開いたあと）`, dotsFor(v, { ...seen0, [tile]: counts[tile] }), null);
       if (b2) return b2;
     }
   }
-  /* 受け取れるものは、タイルを開いても消えない */
-  {
-    const v = baseView();
-    READY[0][1](v);
-    const counts = fresh.countsOf4(v);
-    const b = want("帰った旅（タイルを開いたあと）", dotsFor(v, { ...seen0, travel: counts.travel }), "travel");
-    if (b) return b;
-  }
-  /* 減ったら覚えも下げる（使って減ってから、また増えたときに出す） */
+  /* 減ったら覚えも下げる（閉じてからまた開いたときに出す） */
   {
     const v1 = baseView();
-    v1.cook.foods[0].n = 0;
+    v1.hobbies[0].open = false;
     const seen1 = fresh.settleSeen4(seen0, fresh.countsOf4(v1));
-    if (seen1.bag !== 0) return `持ち物の種類が減っても覚えを下げない（${seen1.bag}）`;
-    const v2 = baseView();
-    const b = want("使い切ってからまた手に入れた", dotsFor(v2, seen1), "bag");
+    if (seen1.travel !== 0) return `開いていた趣味が閉じても覚えを下げない（${seen1.travel}）`;
+    const b = want("閉じてからまた開いた", dotsFor(baseView(), seen1), "travel");
     if (b) return b;
-  }
-  /* 次に受け取れる時刻（その時に数え直す） */
-  {
-    const v = baseView();
-    v.travel.trips = [
-      { slot: "1", endsAt: NOW + 90_000, ready: false },
-      { slot: "2", endsAt: NOW - 5, ready: true },
-    ];
-    v.edit.busy = [{ lane: 1, endsAt: NOW + 30_000 }];
-    const at = fresh.nextReady4(v, NOW);
-    if (at !== NOW + 30_000) return `次に受け取れる時刻が ${at}（${NOW + 30_000} のはず）`;
   }
   const menu = src["Menu4.tsx"];
   const isle = src["Isle4.tsx"];
   return first(
-    has(menu, '{dot && <i className="gm-tile-dot" aria-hidden="true" />}', "メニューのタイルに点を描かない"),
+    has(menu, '{dot && <i className="gm-tile-dot" aria-hidden="true" />}', "メニューの項目に点を描かない"),
     has(menu, "新しいものがあります", "点を色だけに頼る（読み上げの字が無い）"),
     has(isle, "fresh={dots.fresh}", "Ver.4 の島がメニューへ点を渡さない"),
-    has(isle, "up.current.onFresh(dots.any);", "時計の点（どれかのタイルに点）を島の枠へ渡さない"),
-    has(isle, "markTile(id);", "タイルを開いても、覚えを今の数にしない"),
+    has(isle, "dot={dots.any}", "HUD のメニューのボタンに点を渡さない"),
+    has(isle, "up.current.onFresh(dots.any);", "どれかに点があることを島の枠へ渡さない"),
+    has(isle, "markTile(id);", "項目を開いても、覚えを今の数にしない"),
   );
 }
 
@@ -447,7 +411,7 @@ if (only) {
 
 console.log("# Ver.4 の島に、いまの版の島にあったものが揃っている");
 let bad = show(runLegs(null));
-console.log(`  （赤い点の条件: 受け取れる ${READY.length} 行・新しい ${NEW.length} 行）`);
+console.log(`  （赤い点の条件: ${NEW.length} 行）`);
 console.log("\n# 対照: 守りを1本ずつ外すと、狙った足だけが落ちる");
 for (const ctl of CONTROLS) {
   const got = runLegs(ctl);
