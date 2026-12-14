@@ -524,8 +524,8 @@ export function takeStep(
   mark(s, ch, step, now);
   for (const x of also) mark(s, x, step, now);
   const sealed = sealChapters(s, now);
-  return {chapter: ch.id, step, ...(recipe ? {recipe} : {}), ...(had ? {had} : {}),
-    finished: chapterDone(s, ch), sealed};
+  return {chapter: ch.id, step, ...(recipe ? {recipe} : {}),
+    ...(had ? {had} : {}), finished: chapterDone(s, ch), sealed};
 }
 
 /* ======================================================= 初めて起きたときの1行 */
