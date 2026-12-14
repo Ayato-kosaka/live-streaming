@@ -539,6 +539,8 @@
   color: var(--accent-2);
   font-style: normal;
   font-weight: 900;
+  /* 名前と場所は行の途中で割らない（「バ/ルカン」と割れていた） */
+  white-space: nowrap;
 }
 .st4-say .st4-em {
   font-weight: 800;
@@ -574,6 +576,8 @@
 .gi-play:has(> .st4-isle.is-talk) > :not(.st4-isle):not(.st4-tip),
 body:has(.st4-isle.is-talk) .gm,
 body:has(.st4-isle.is-talk) .gi-stick,
+body:has(.st4-isle.is-talk) .gi-look,
+body:has(.st4-isle.is-talk) .gi-zoom,
 body:has(.st4-isle.is-talk) .gi-atlas {
   visibility: hidden;
 }

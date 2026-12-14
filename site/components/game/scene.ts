@@ -2933,13 +2933,16 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const ROUTE_STEP = 34;
   await cut(2500);
   const ROUTE_REDRAW = 48;
-  /** 点の行き先の印を出す高さ（足元から。人の背 46 前後＋印の間） */
-  const ROUTE_MARK_UP = 58;
+  /** 点の行き先の印を出す高さ（足元から。人の背 46 前後＋印の間。58 では頭から指1本ぶん浮いていた） */
+  const ROUTE_MARK_UP = 50;
+  /** 着いて足あとを消したあとも、印だけ残す行き先（話す相手の頭の上。次に行き先が来るまで。VU-43） */
+  let pin: { id: string; x: number; y: number } | null = null;
   /** 「自動で歩く」で行き方の道を歩いている途中か。ジョイスティック・矢印・着いた・見わたすで止まる（G-128） */
   await cut(2503);
   let autoRoute = false;
   const emitRoute = () => ev.onRoute?.(route ? { id: route.id, auto: autoRoute } : null);
   function setRoute(id: string | null) {
+    pin = null;
     const s = id ? spotOf(id) : null;
     route = s && id ? { id, x: s.x, y: s.y, fx: NaN, fy: NaN } : null;
     /* 自動で歩いている途中に行き先が替わった・消えたら、前の行き先へは歩き続けない */
@@ -2963,15 +2966,32 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     autoRoute = !!me.target;
     emitRoute();
   }
+  /** 行き先の印を、行き先が画面の中なら頭の上に出す（出せたら true） */
+  function markAt(t: number, v: View, at: { id: string; x: number; y: number }) {
+    const inView = at.x > v.x0 && at.x < v.x0 + v.w && at.y - 120 > v.y0 && at.y < v.y0 + v.h;
+    if (!inView) return false;
+    const top = markY.get(at.id) ?? at.y - ROUTE_MARK_UP;
+    routeMark.position.set(at.x, top + Math.sin(t * 4) * 5);
+    routeMark.scale.set(1 / lastS);
+    routeMark.visible = true;
+    return true;
+  }
   function drawRoute(t: number, v: View) {
     if (!route || mode !== "near" || tr) {
       routeDots.visible = false;
       routeArrow.visible = false;
-      routeMark.visible = false;
+      /* 着いたあとも、物語が次の行き先を出すか消すまで、相手の頭の上の印は残す（近くに別の決めるボタンが
+         先に出ていても、誰と話すのかが見える。2026-12-14 の通しで、印も足あとも無い所で止まった） */
+      if (!(pin && mode === "near" && !tr && markAt(t, v, pin))) routeMark.visible = false;
       return;
     }
-    /* 着いたら消える（`ARRIVE_STOP`。話す・着くの近さ `ARRIVE` の内側。島の画面が同じ定数から引く） */
-    if (Math.hypot(me.x - route.x, (me.y - route.y) * 1.4) < ARRIVE_STOP) return setRoute(null);
+    /* 着いたら足あとは消える（`ARRIVE_STOP`。話す・着くの近さ `ARRIVE` の内側。島の画面が同じ定数から引く） */
+    if (Math.hypot(me.x - route.x, (me.y - route.y) * 1.4) < ARRIVE_STOP) {
+      const was = { id: route.id, x: route.x, y: route.y };
+      setRoute(null);
+      pin = was;
+      return;
+    }
     if (!(Math.hypot(me.x - route.fx, me.y - route.fy) < ROUTE_REDRAW)) {
       route.fx = me.x;
       route.fy = me.y;
@@ -3000,13 +3020,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     routeDots.alpha = 0.7 + 0.3 * Math.sin(t * 3);
     /* 行き先（戸口の上の高さまで）が画面の中なら矢印は出さず、相手の頭の上に印を出す（VS-3・VU-43）。
        印の高さは、遊び場なら案内の矢印と同じ高さ、点（NPC の立ち位置・採集ポイント）なら人の背の上 */
-    const inView = route.x > v.x0 && route.x < v.x0 + v.w && route.y - 120 > v.y0 && route.y < v.y0 + v.h;
-    if (inView) {
+    if (markAt(t, v, route)) {
       routeArrow.visible = false;
-      const top = markY.get(route.id) ?? route.y - ROUTE_MARK_UP;
-      routeMark.position.set(route.x, top + Math.sin(t * 4) * 5);
-      routeMark.scale.set(1 / lastS);
-      routeMark.visible = true;
       return;
     }
     routeMark.visible = false;

@@ -321,7 +321,7 @@ function check(opt) {
   /* 島の画面は足元を縦横 8 の遊びで受け取る（測る物差しで hypot(8, 8×1.4)）。止まった所で必ず ARRIVE の内に入ること */
   ok("one", cut >= Math.hypot(8, 8 * 1.4), `止まる近さ ${STOP} が、足元の遊びを越えて ARRIVE ${ARRIVE} の内に入らない`);
   const route = scene.slice(scene.indexOf("function drawRoute("), scene.indexOf("function drawRoute(") + 1200);
-  ok("one", /< ARRIVE_STOP\) return setRoute\(null\)/.test(route) && !/REACH \* 0\.6/.test(scene), "足あとが ARRIVE_STOP で消えない（別の数で消えている）");
+  ok("one", /< ARRIVE_STOP\) \{\s*const was = [^;]+;\s*setRoute\(null\);/.test(route) && !/REACH \* 0\.6/.test(scene), "足あとが ARRIVE_STOP で消えない（別の数で消えている）");
   ok("one", /const REACH = ARRIVE;/.test(isle) && /import \{[^}]*\bARRIVE\b[^}]*\} from "\.\.\/scene"/.test(isle), "島の画面の話す・着くの近さが、描き手の ARRIVE から引かれていない");
   ok("one", /hostRef\.current\.route\(a\.at\)/.test(layer) && !/hostRef\.current\.route\(a\.route\)/.test(layer), "物語の層が、印を「着いた」を見る点へ引いていない");
 
@@ -389,7 +389,7 @@ const CONTROLS = [
   /* 描き手が null を受けても輪を外さない */
   ["scene-keep", ["stoves"], () => ({ text: patched("scene.ts", "if (v.stoves === null) dropStoves();", "") })],
   /* 足あとが、直す前の 67.2 で消える */
-  ["route-672", ["one"], () => ({ text: patched("scene.ts", "< ARRIVE_STOP) return setRoute(null);", "< REACH * 0.6) return setRoute(null);") })],
+  ["route-672", ["one"], () => ({ text: patched("scene.ts", "(me.y - route.y) * 1.4) < ARRIVE_STOP) {", "(me.y - route.y) * 1.4) < REACH * 0.6) {") })],
   /* 島の画面の話す近さを、別の数で持つ */
   ["isle-64", ["one"], () => ({ text: patched("Isle4.tsx", "const REACH = ARRIVE;", "const REACH = 64;") })],
   /* 物語の層が、遊び場の鍵の点へ印を引く（台所は「着いた」の点から 60 ずれていた） */
