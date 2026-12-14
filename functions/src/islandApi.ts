@@ -2798,8 +2798,9 @@ export const islandApi = onRequest(
               syncHeld: syncHeldDish,
               hasCharacter,
               walkPass,
-              /* Ver.4 の着せ替え（手に持つ品・連れて歩く子）を写す先。キャラクターを持つ人だけ
-                 道が返り、`wear.set` のあとに札へ写す（`game/v4/serve.ts` の `syncCard4`。VU-36） */
+              /* Ver.4 の着せ替え（手に持つ品・連れて歩く子）を写す先。
+                 キャラクターを持つ人だけ道が返り、`wear.set` のあとに札へ写す
+                 （`game/v4/serve.ts` の `syncCard4`。VU-36） */
               characterPath,
             },
           )

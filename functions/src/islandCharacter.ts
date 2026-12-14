@@ -655,16 +655,21 @@ export type Wear4Out = {
   pet: string | null;
 };
 
-/** 珍品の絵の鍵（`rules.gen.ts` の `RARE_ITEMS`・`content4.ts` の `NEW_RARES4` の `art`） */
+/**
+ * 珍品の絵の鍵（`rules.gen.ts` の `RARE_ITEMS`・`content4.ts` の
+ * `NEW_RARES4` の `art`）
+ */
 const RARE_ART = /^rare-[a-z0-9][a-z0-9-]{0,63}$/;
 /** ペットの id（`rules.gen.ts` の `PETS`） */
 const PET_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
-/** 写真の道。同じ置き場の絵だけ（`//` で始まる外の道・`..`・問い合わせの字は通さない） */
-const PHOTO_PATH = /^\/[A-Za-z0-9_-][A-Za-z0-9._/-]{0,199}\.(?:webp|png|jpe?g)$/;
+/** 写真の道。同じ置き場の絵だけ（`//` で始まる外の道・問い合わせの字は通さない） */
+const PHOTO_PATH =
+  /^\/[A-Za-z0-9_-][A-Za-z0-9._/-]{0,199}\.(?:webp|png|jpe?g)$/;
 
 /**
- * 書類の `wearing.item`（`game/v4/alert4.ts` の `planCard4` が書く `{key, hold, x, y, s, at, by}`）を、
- * 返す形にそろえる。**形の崩れたものは持っていないことにする。** 写した人（`by`）・品の鍵は返さない。
+ * 書類の `wearing.item`（`game/v4/alert4.ts` の `planCard4` が書く
+ * `{key, hold, x, y, s, at, by}`）を、返す形にそろえる。
+ * **形の崩れたものは持っていないことにする。** 写した人（`by`）・品の鍵は返さない。
  * @param {unknown} raw `wearing.item` に入っている値
  * @return {object | null} 品と位置。持っていなければ null
  */
@@ -688,7 +693,8 @@ function item4Of(raw: unknown): Wear4Out["item"] {
 }
 
 /**
- * 書類の `wearing` から、Ver.4 の着せ替えの写し（`wearing.item`・`wearing.pet`。V-A06-1・V-C09-4）を読む。
+ * 書類の `wearing` から、Ver.4 の着せ替えの写し（`wearing.item`・`wearing.pet`。
+ * V-A06-1・V-C09-4）を読む。
  * **Ver.4 がまだ一度も写していない書類（どちらの欄も無い）は null**。そのときアラートは、いまの版の
  * 持つ料理（`wearing.dish`。R55）を描く。写したあとは、品も子も無い人でも `{item: null, pet: null}`
  * （Ver.4 で外したら、古い料理に戻さない）。

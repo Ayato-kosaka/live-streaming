@@ -508,7 +508,8 @@ export async function hasCharacter(
 /**
  * **本人のキャラクターの書類の道**（Ver.4 の口が、着せ替えのあとに札へ写す先。V-A06-1・V-A02-4。
  * `functions/src/game/http.ts` の `GameDeps.characterPath`）。持っていなければ null。
- * 引き当ては `hasCharacter`・`walkPass`・持つ料理の写し（`syncHeldDish`）と同じ1か所（`characterIdOf`）。
+ * 引き当ては `hasCharacter`・`walkPass`・持つ料理の写し（`syncHeldDish`）と
+ * 同じ1か所（`characterIdOf`）。
  * 結んだチャンネルだけで引き、2人当たれば決めない（C-4）。画面から送られた値は使わない。
  * @param {string | undefined} channelId 結んだチャンネル（`whoIs` のもの）
  * @return {Promise<string | null>} 書類の道（`islandCharacter/{id}`）
