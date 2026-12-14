@@ -351,6 +351,13 @@ export default function Layer4(host: StoryHost4) {
        着いたにならなかった。宿の台所は 60 ずれていた。調査 2026-12-14） */
     hostRef.current.route(a.at);
     routed.current = true;
+    /* 着いた手順を送った直後は、自動の歩きがまだ前の行き先へ進んでいて、新しい行き先が描き手に届く前に前の行き先へ
+       「着いた」になり、印も足あとも消えることがある（2026-12-14 の通しで、宿に着いたあとネクストレベルニキへの道が
+       出なかった）。少し待ってもう1回だけ同じ行き先を頼む */
+    const again = window.setTimeout(() => {
+      if (aimRef.current && aimKey(aimRef.current) === aimKey(a)) hostRef.current.route(a.at);
+    }, 450);
+    return () => window.clearTimeout(again);
   }, [routeKey]);
 
   /* 足あとが消えた（着いた所まで寄ってから離れた）ら、引き直す。描き手は `ARRIVE_STOP` で足あとを消すので、
