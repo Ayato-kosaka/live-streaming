@@ -3,10 +3,10 @@
   "_since": "2026-12-14",
   "base": {
     "island": 9,
-    "art": 13,
-    "words": 6,
+    "art": 0,
+    "words": 3,
     "howto": 0,
-    "external": 2,
-    "bench": 17
+    "external": 0,
+    "bench": 11
   }
 }
