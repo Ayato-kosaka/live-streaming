@@ -1,15 +1,148 @@
 {
  "meta": {
   "about": "島のくらしのメニューのアイコン（11点）。ChatGPT（EC2 の Chrome、プロジェクト「あやと島案内鳥」）で1点ずつ描き、cutout.py（透過で来なければ）→ tidy.py → 正方形に余白をそろえて site/public/game/ui/menu4/<鍵>.webp（256・q85）と <鍵>-128.webp（128）に焼いた。地の色の丸・角丸の板は画面側が CSS で敷く（絵は物だけ）",
-  "drawn": "2026-12-14",
+  "drawn": "2026-12-14（daily・bag・photo は同じ日の v3）",
   "howToAsk": "頼み文 = head + 'SUBJECT: ' + subject + '\\n\\n' + common。同じ会話の続きで描くとき（1会話8枚まで）はそのまま送る。新しい会話の1枚目だけ、出来上がった level と cook の絵を2枚添えて、頭に refPreface を足す（画風・光・大きさを合わせるため）。道具は chatgpt_image.py（新しい会話）・chatgpt_image.py --more <会話の URL>（続き）",
   "head": "Please draw one menu icon for a cozy slow-life game. It is one of a set of 11 icons that must look like one family (same style, light, view and size), while each icon's shape and colour stay clearly different from the others.\n\n",
   "common": "STYLE: a hand-made stylized 3D miniature, like a small painted toy or a clay-and-felt figurine: soft, rounded, chunky forms with readable materials. No outlines and no dark contour lines anywhere; shapes are separated only by colour and light. Soft ambient light with a warm bounce; key light from the upper left front, a faint cool fill from the back right; every surface has a gentle vertical gradient, slightly lighter at the top. Bright, clean, cheerful colours with high saturation and high brightness together, never neon, never muddy, never dark. All corners and edges softly rounded; no sharp transitions. At most 4 main colour regions.\nVIEW: the same view for every icon in this set: a three-quarter front view, the object turned about 25 degrees to the right and seen from slightly above, so its front and a little of its top and one side are visible.\nCOMPOSITION: exactly one main object (small attached parts are fine), centred, filling about 80% of the square image in its widest or tallest direction, nothing cropped. A bold, simple silhouette that is still recognisable when the icon is shrunk to 40 pixels.\nOUTPUT: a square 1024x1024 PNG with a fully transparent background. No ground, no contact shadow, no drop shadow, no backdrop circle, no frame, no badge plate or tile behind the object.\nNEGATIVE: no text, no letters, no numbers, no logos, no symbols made of characters, no writing of any kind. No people, no hands, no faces unless the subject is an animal. No photorealism, no grain or noise texture, no harsh specular highlights, no black or brown outlines, no pixel art, no flat vector-icon look. No second object, no scenery around the object.",
-  "refPrefaceUsedFor": "会話2の1枚目（photo v1）と会話3の1枚目（howto v2）",
+  "refPrefaceUsedFor": "会話2の1枚目（photo v1）と会話3の1枚目（howto v2）・会話4の1枚目（daily v3。会話4で bag v3・photo v3 を続けて描いた）",
   "refPreface": "The two attached images are icons already finished for this same set. Match their style, materials, light, colour brightness, finish and size exactly, but draw only the new subject below.",
   "bake": "256×256 は物の長い辺 232px（余白 12px）× scale、128×128 は 116px（余白 6px）× scale。scale は見た目の重さをそろえる縮め（40px で不透明が 47% 前後になるよう、0.9〜1）。地の alpha 8 以下を 0 に。webp q85 method 6",
   "review": "40px で地の色の角丸の板に載せた一覧（contact.png）・白黒のシルエットの1列（bw40.png）・40px の平均色の ΔE2000 とシルエットの IoU（review.json）",
   "reviewResult": {
+   "date": "2026-12-14（daily・bag・photo を v3 にしたあと）",
+   "how": "背 40px（256 の正方形の枠ごと縮める。表示と同じ）。影絵は alpha 128 以上、重なりは IoU（重なった画素 ÷ どちらかに在る画素）。平均色は alpha で重みを付け、ΔE2000（game_art.py の de2000）",
+   "mean_rgb_40px": {
+    "level": [
+     244,
+     184,
+     57
+    ],
+    "daily": [
+     231,
+     167,
+     106
+    ],
+    "bag": [
+     183,
+     92,
+     44
+    ],
+    "wear": [
+     137,
+     189,
+     154
+    ],
+    "travel": [
+     145,
+     107,
+     62
+    ],
+    "cook": [
+     221,
+     139,
+     85
+    ],
+    "gourmet": [
+     182,
+     193,
+     204
+    ],
+    "pet": [
+     198,
+     178,
+     183
+    ],
+    "photo": [
+     99,
+     97,
+     106
+    ],
+    "route": [
+     223,
+     189,
+     125
+    ],
+    "howto": [
+     230,
+     194,
+     226
+    ]
+   },
+   "closest_colour_de2000": [
+    [
+     14.5,
+     "level",
+     "route"
+    ],
+    [
+     18.7,
+     "bag",
+     "cook"
+    ],
+    [
+     19.2,
+     "daily",
+     "cook"
+    ],
+    [
+     26.4,
+     "daily",
+     "travel"
+    ],
+    [
+     27.8,
+     "level",
+     "daily"
+    ]
+   ],
+   "most_overlapping_silhouette_iou": [
+    [
+     0.823,
+     "gourmet",
+     "pet"
+    ],
+    [
+     0.818,
+     "route",
+     "howto"
+    ],
+    [
+     0.766,
+     "cook",
+     "pet"
+    ],
+    [
+     0.76,
+     "gourmet",
+     "route"
+    ],
+    [
+     0.756,
+     "cook",
+     "gourmet"
+    ]
+   ],
+   "redrawn_max_iou": [
+    [
+     0.587,
+     "level",
+     "daily"
+    ],
+    [
+     0.57,
+     "level",
+     "bag"
+    ],
+    [
+     0.562,
+     "bag",
+     "wear"
+    ]
+   ],
+   "note": "描き直した3点（デイリー依頼・持ち物・名所写真家）と、ほかのどの品との影絵の重なりも 0.59 以下（前は 0.82〜0.85）。描き直していない組では、美食家とペット・行き方と遊び方が 0.82 で残る（皿と猫の頭はどちらも丸、地図と本はどちらも横長の塊）"
+  },
+  "reviewResultBefore": {
    "date": "2026-12-14",
    "mean_rgb_40px": {
     "level": [
@@ -132,7 +265,8 @@
      "route"
     ]
    ],
-   "note": "平均色で 10 を下回るのは 島民レベルと行き方（9.7。金のロゼットと地図で形も色の組も違う。行き方は下の小さなボタン）だけ。白黒の形だけで見ると、デイリー依頼・持ち物・名所写真家が角の丸い箱で近い（色が珊瑚・茶・紺で分かれる）"
+   "note": "平均色で 10 を下回るのは 島民レベルと行き方（9.7。金のロゼットと地図で形も色の組も違う。行き方は下の小さなボタン）だけ。白黒の形だけで見ると、デイリー依頼・持ち物・名所写真家が角の丸い箱で近い（色が珊瑚・茶・紺で分かれる）",
+   "note_v3": "v2 の11点で測った数（2026-12-14 の最初の見直し。測り方の細部の記録は無いので、数は同じ表の中で比べる。v3 のあとの数は reviewResult）"
   }
  },
  "icons": {
@@ -150,42 +284,54 @@
   },
   "daily": {
    "label": "デイリー依頼",
-   "v": "v2",
-   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202731-18cc-83ec-a1f2-e43db96e53e9",
-   "subject": "a single tear-off day-calendar pad standing upright: a stack of white paper sheets on a thick coral-red backing board that shows clearly around the sides and bottom, with a wide coral-red binding strip and two rings across the top, and on the front sheet one big bright green check mark. No numbers, no letters, no grid. Coral red should be the dominant colour, with white sheets and the green check. This icon means 'daily requests'.",
-   "prompt_sha": "bb055f4885",
+   "v": "v3",
+   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b203ad3-0100-83e8-a56f-dea1146638ae",
+   "subject": "a tall, narrow paper request scroll hanging straight down, fully unrolled, about twice as tall as it is wide: a thick round coral-red wooden roller across the top and another across the bottom (both rollers stick out a little on each side), a short coral-red hanging cord in a small loop above the top roller, and on the pale peach paper three big bright green check marks stacked in one column. No numbers, no letters, no lines of writing, no grid, no boxes. Coral red and pale peach are the main colours, with the green checks. This icon means 'daily requests'.",
+   "prompt_sha": "aae46d100b",
    "files": [
     "site/public/game/ui/menu4/daily.webp",
     "site/public/game/ui/menu4/daily-128.webp"
    ],
-   "scale": 0.929,
-   "why": "v1 は白い紙が大半で、40px の平均色が行き方・遊び方・ペットと ΔE2000 7 前後まで寄った。珊瑚の赤の台紙を周りに見せて赤を主にした",
+   "scale": 1.0,
+   "why": "v2（日めくりの台紙）は背 40px の白黒の影絵が角の丸い四角で、持ち物・美食家と重なりが 0.82〜0.84 あった（2026-12-14 オーナーの指摘「見分けにくい」）。縦に長い掛け軸の依頼書（上下の巻き軸・吊りひも・緑のチェック3つ）にして、影絵を細長い「工」の形に離した。色は珊瑚の赤と淡い桃のまま",
    "history": [
     {
      "v": "v1",
      "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202366-b970-83ec-a0d8-ebe25a0d8d8b",
      "subject": "a single tear-off day-calendar pad standing upright: a thick stack of white paper sheets with a coral-red binding strip across the top, and on the front sheet one big bright green check mark. No numbers, no letters, no grid. Main colours coral red and white, with the green check. This icon means 'daily requests'.",
      "adopted": false
+    },
+    {
+     "v": "v2",
+     "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202731-18cc-83ec-a1f2-e43db96e53e9",
+     "subject": "a single tear-off day-calendar pad standing upright: a stack of white paper sheets on a thick coral-red backing board that shows clearly around the sides and bottom, with a wide coral-red binding strip and two rings across the top, and on the front sheet one big bright green check mark. No numbers, no letters, no grid. Coral red should be the dominant colour, with white sheets and the green check. This icon means 'daily requests'.",
+     "adopted": false
     }
    ]
   },
   "bag": {
    "label": "持ち物",
-   "v": "v2",
-   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202731-18cc-83ec-a1f2-e43db96e53e9",
-   "subject": "a rounded leather backpack with a front pocket, a flap with one brass buckle, a top carry loop and two shoulder straps visible at the back. Plump and soft, not a briefcase. Main colour a rich, deep caramel brown leather (darker and less orange than copper, like milk chocolate caramel), with cream stitching; the front pocket in the same leather. This icon means 'inventory'.",
-   "prompt_sha": "8fd12485a8",
+   "v": "v3",
+   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b203ad3-0100-83e8-a56f-dea1146638ae",
+   "subject": "a soft leather satchel bag with one wide, thick leather shoulder strap that rises from both upper corners of the bag and arches high above it in a big round loop, so the strap loop is about as tall as the bag itself and there is a big open gap between the strap and the top of the bag. The bag body is low and wide with rounded bottom corners, a front flap and one brass buckle. Main colour a rich, deep caramel brown leather (darker and less orange than copper, like milk chocolate caramel), with cream stitching; the strap in the same leather. This icon means 'inventory'.",
+   "prompt_sha": "78b410609b",
    "files": [
     "site/public/game/ui/menu4/bag.webp",
     "site/public/game/ui/menu4/bag-128.webp"
    ],
-   "scale": 0.9,
-   "why": "v1（明るいキャラメル）はクッキングの銅の鍋と 40px の平均色が ΔE2000 4.9 で、どちらも橙の塊に見えた。濃いキャラメルの茶にした（同じ頼みで2枚返り、1枚目を採った）",
+   "scale": 1.0,
+   "why": "v2（丸いリュック）は影絵が丸い塊で、美食家の皿と重なりが 0.85、デイリー依頼と 0.84 あった。太い肩ひもが鞄の上に大きく輪を描く革の鞄にして、上半分が抜けた輪の影絵にした。色は濃いキャラメルの革のまま",
    "history": [
     {
      "v": "v1",
      "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202366-b970-83ec-a0d8-ebe25a0d8d8b",
      "subject": "a rounded leather backpack with a front pocket, a flap with one buckle and two short shoulder straps visible at the back. Plump and soft, not a briefcase. Main colour warm caramel tan leather (lighter and more yellow-brown than copper), with cream stitching and a cream canvas front pocket. This icon means 'inventory'.",
+     "adopted": false
+    },
+    {
+     "v": "v2",
+     "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202731-18cc-83ec-a1f2-e43db96e53e9",
+     "subject": "a rounded leather backpack with a front pocket, a flap with one brass buckle, a top carry loop and two shoulder straps visible at the back. Plump and soft, not a briefcase. Main colour a rich, deep caramel brown leather (darker and less orange than copper, like milk chocolate caramel), with cream stitching; the front pocket in the same leather. This icon means 'inventory'.",
      "adopted": false
     }
    ]
@@ -270,21 +416,27 @@
   },
   "photo": {
    "label": "名所写真家",
-   "v": "v2",
-   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202731-18cc-83ec-a1f2-e43db96e53e9",
-   "subject": "a classic vintage camera with a big round lens facing toward the viewer at three-quarter angle. The body is mostly deep navy blue leather; brass appears only as a thin top plate, a small shutter button and a thin ring around the lens; the lens glass is dark blue. Navy blue must be the clearly dominant colour. This icon means 'landmark photographer'.",
-   "prompt_sha": "755b3d5b65",
+   "v": "v3",
+   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b203ad3-0100-83e8-a56f-dea1146638ae",
+   "subject": "a classic vintage camera with a big round lens facing toward the viewer, mounted on top of a tall tripod with three long, sturdy legs that spread wide apart at the bottom, with open space between the legs; the tripod is clearly taller than the camera. The camera body is mostly deep navy blue leather; brass appears only as a thin top plate, a small shutter button and a thin ring around the lens; the lens glass is dark blue. The tripod legs are slim and painted the same deep navy blue, with small brass feet. Navy blue must be the clearly dominant colour. This icon means 'landmark photographer'.",
+   "prompt_sha": "ce5108b201",
    "files": [
     "site/public/game/ui/menu4/photo.webp",
     "site/public/game/ui/menu4/photo-128.webp"
    ],
-   "scale": 0.9,
-   "why": "v1 は真鍮が半分を占め、島民レベルの金と色で寄り、平均色が茶で旅歩きと ΔE2000 6.5。紺を主に、真鍮は縁だけにした",
+   "scale": 1.0,
+   "why": "v2（正面のカメラ）は影絵が横長の箱で、行き方の地図と重なりが 0.82 あった。三脚に載せたカメラにして、脚の開いた背の高い影絵にした。三脚も紺に塗り、紺が主の色のまま",
    "history": [
     {
      "v": "v1",
      "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202731-18cc-83ec-a1f2-e43db96e53e9",
      "subject": "a classic vintage camera with a big round lens facing toward the viewer at three-quarter angle, a brass top plate and a navy leather body. Main colours navy blue and brass. This icon means 'landmark photographer'.",
+     "adopted": false
+    },
+    {
+     "v": "v2",
+     "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202731-18cc-83ec-a1f2-e43db96e53e9",
+     "subject": "a classic vintage camera with a big round lens facing toward the viewer at three-quarter angle. The body is mostly deep navy blue leather; brass appears only as a thin top plate, a small shutter button and a thin ring around the lens; the lens glass is dark blue. Navy blue must be the clearly dominant colour. This icon means 'landmark photographer'.",
      "adopted": false
     }
    ]
