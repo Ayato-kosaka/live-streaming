@@ -195,7 +195,9 @@
     animation: none;
   }
 }
+/* 見出しの行は「？」の吹き出しの基準（`Help4.tsx`。吹き出しは行のすぐ下に出る。基準が無いと板の下の端、画面の外に出る） */
 .u4-head {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
