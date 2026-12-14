@@ -25,7 +25,7 @@
  * ## Ver.4 の着せ替え（手に持つ品と、連れて歩く子。VU-36・V-A06-1・V-C09-4）
  *
  * 料理のほかに、外食・名所の写真・珍品も手に持つ（`carryOf`）。位置と大きさの決まりは料理と同じ
- * （`heldRect`・`containIn`・`WEAR_RANGE`）。連れて歩く子は、体の足もとの横に立たせる（`petBox`）。
+ * （`heldRect`・`containIn`・`WEAR_RANGE`）。連れて歩く子は、体の足もとの横に、持ち主の足の前へ少し重ねて立たせる（`petBox`）。
  * どちらを描くか（Ver.4 の写しか、いまの版の持つ料理か）は、名簿の1人ごとに `wearOf` が決める。
  */
 import { GAME_RECIPES, WEAR_RANGE, findPet } from "../content/game";
@@ -145,10 +145,18 @@ export function petSrc(id: unknown): string | null {
 
 /** 子の背は、体の背（測った外接矩形の高さ）の 0.4。島の近景と同じ割合（`scene.ts` の `PET_H` 24 ÷ `AVATAR_H` 60） */
 export const PET_SHARE = 0.4;
-/** 子の枠の横幅（背に対する比）。いまの子の絵の横長さ（0.8〜1.48）がみな背いっぱいで収まる幅 */
-export const PET_SLOT_AR = 1.5;
-/** 子の枠を、体の外接矩形の中へ食い込ませる割合（枠の幅に対して）。体のすぐ横の足もとに立たせる */
-export const PET_TUCK = 0.25;
+/**
+ * 子の絵を、体の外接矩形の中へ食い込ませる割合（子の絵の幅に対して）。子は持ち主の足の**前**に少し重なって並ぶ。
+ * 子を足すと箱に収める範囲が横に広がり、そのぶん体が縮む。0.65 は、子の顔を持ち主の足に隠させずに、
+ * 体の縮みを2割未満に収める数（`ayato` の絵と城主のピポで体の背が子の無い人の 83%。0.25・体の外に並べると 61%）
+ */
+export const PET_TUCK = 0.65;
+
+/** 子の絵の縦横比（幅÷高さ）。読めないうちの代わりの数（いまの子の絵は 0.76〜1.48） */
+const PET_AR_FALLBACK = 1;
+
+/** 子を立たせる側と、その子の絵の縦横比（幅÷高さ。絵を読んで測った数） */
+export type PetAt = { side: "left" | "right"; ar: number };
 
 /**
  * 子を立たせる側。品を右に持つ人（`x` が 0.5 以上）と何も持たない人は左、左に持つ人は右（品と子を重ねない）。
@@ -160,38 +168,40 @@ export function petSide(carry: { x: number } | null): "left" | "right" {
 
 /**
  * 子の枠（絵の枠に対する割合 `[左, 上, 幅, 高さ]`）。**体の足もと**（体の外接矩形の下の辺）に下の辺をそろえ、
- * 体の横へ `PET_TUCK` だけ食い込ませる。子の絵はこの枠の中に、下の辺と体の側の辺へ寄せて縦横比のまま置く。
- * 枠は絵が届く前から決まっているので、子の絵が届いても体の大きさは跳ねない。
+ * 体の横から `PET_TUCK` だけ食い込ませる。枠は子の絵の縦横比そのまま（余白の無い枠。余白のぶん体を縮めない）。
  * @param body 描かれた体の範囲（枠に対する割合）
  * @param ar 絵の枠の縦横比（幅÷高さ）
+ * @param petAr 子の絵の縦横比（幅÷高さ）
  */
 export function petBox(
   body: readonly [number, number, number, number],
   ar: number,
   side: "left" | "right",
+  petAr: number,
 ): [number, number, number, number] {
   const a = ar > 0 && Number.isFinite(ar) ? ar : 1;
+  const pa = petAr > 0 && Number.isFinite(petAr) ? petAr : PET_AR_FALLBACK;
   const h = PET_SHARE * body[3];
-  /* 高さの割合 h の PET_SLOT_AR 倍の長さを、幅の割合へ（枠の幅 = 高さ × a） */
-  const w = (h * PET_SLOT_AR) / a;
+  /* 高さの割合 h の pa 倍の長さを、幅の割合へ（枠の幅 = 高さ × a） */
+  const w = (h * pa) / a;
   const y = body[1] + body[3] - h;
   const x = side === "left" ? body[0] - w * (1 - PET_TUCK) : body[0] + body[2] - w * PET_TUCK;
   return [x, y, w, h];
 }
 
 /**
- * 体・手に持つ品・子を合わせた範囲（枠に対する割合）。**アラートの箱に収めるときだけ使う**（字と重ねない。C-13）。
+ * 体・手に持つ品・子を合わせた範囲（枠に対する割合）。**アラートの箱に収めるときだけ使う**（品も子も箱からはみ出さない。C-13）。
  * 品だけなら `heldUnion` と同じ答え（料理だけの人の置き方を1px も変えない）。何も無ければ体のまま。
  */
 export function wearUnion(
   body: readonly [number, number, number, number],
   ar: number,
   carry: { x: number; y: number; s: number } | null,
-  pet: "left" | "right" | null,
+  pet: PetAt | null,
 ): [number, number, number, number] {
   const u = carry ? heldUnion(body, { dish: "", x: carry.x, y: carry.y, s: carry.s }, ar) : ([...body] as [number, number, number, number]);
   if (!pet) return u;
-  const p = petBox(body, ar, pet);
+  const p = petBox(body, ar, pet.side, pet.ar);
   const x0 = Math.min(u[0], p[0]);
   const y0 = Math.min(u[1], p[1]);
   const x1 = Math.max(u[0] + u[2], p[0] + p[2]);
