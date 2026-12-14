@@ -16,6 +16,7 @@ import type { ComponentType } from "react";
 import type { Body4, Hobby4, Res4, View4 } from "./api4";
 import type { DistrictId4, Place4 } from "./district";
 import type { Mode } from "../scene";
+import HobbyScreen from "./screens/hobby/Hobby4";
 
 /** 島の画面が開ける板（`open` に渡す名前） */
 export type Board4 =
@@ -96,7 +97,8 @@ export type WearScreenProps4 = {
  * 次の段（趣味の画面・着せ替え）が、この2行を自分の部品に差し替える。null のあいだ、趣味の画面はその趣味の施設の板で代え、
  * 着せ替えは開かない（持ち物の「手に持つ」も出さない）
  */
-export const HobbyScreen4: ComponentType<HobbyScreenProps4> | null = null;
+/** 趣味の画面（VU-20〜VU-24。`screens/hobby/Hobby4.tsx`） */
+export const HobbyScreen4: ComponentType<HobbyScreenProps4> | null = HobbyScreen;
 export const WearScreen4: ComponentType<WearScreenProps4> | null = null;
 
 /** 物語の層に渡すもの（`Isle4.tsx` が描くたびに作る） */

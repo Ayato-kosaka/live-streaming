@@ -88,8 +88,26 @@ export function WorldPanel4({
  * @param onBack 戻る（島へ）
  * @param help 見出しの右の「？」（`Help4`。1つだけ。§33.13）
  * @param id 撮影と確かめの目印（`data-screen`）
+ * @param lead 見出しの字の前に置くもの（趣味の画面のアイコン。VU-20）
+ * @param tail 見出しの字の後ろ・「？」の前に置くもの（趣味の画面の習熟度の札。VU-20）
  */
-export function FullScreen4({ title, onBack, children, help, id }: { title: string; onBack: () => void; children: ReactNode; help?: ReactNode; id?: string }) {
+export function FullScreen4({
+  title,
+  onBack,
+  children,
+  help,
+  id,
+  lead,
+  tail,
+}: {
+  title: string;
+  onBack: () => void;
+  children: ReactNode;
+  help?: ReactNode;
+  id?: string;
+  lead?: ReactNode;
+  tail?: ReactNode;
+}) {
   const ref = useFocusHead();
   return createPortal(
     <section className="u4-full" role="dialog" aria-modal="true" aria-label={title} data-screen={id}>
@@ -97,9 +115,11 @@ export function FullScreen4({ title, onBack, children, help, id }: { title: stri
         <button type="button" className="u4-x" aria-label="島へもどる" onClick={onBack}>
           <BackMark />
         </button>
+        {lead}
         <h2 className="u4-title" ref={ref} tabIndex={-1}>
           {title}
         </h2>
+        {tail}
         {help}
       </header>
       <div className="u4-body">{children}</div>

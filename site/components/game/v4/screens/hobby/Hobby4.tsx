@@ -1,0 +1,318 @@
+"use client";
+
+/**
+ * **趣味の画面（5つとも同じ型）。**（VU-20〜VU-24。`slot4.ts` の `HobbyScreen4` に差し込む）
+ *
+ * - 全画面。見出しは趣味のアイコン・名前・習熟度の札・「？」（1つだけ）
+ * - 札は 習熟度・図鑑・島クエスト（ペットは 習熟度・図鑑・お世話）。メニューから開くといつも習熟度から。
+ *   板の名前に札が付いていれば（物語の「図鑑を開く」は `hobby:cook:book`）、その札から
+ * - 遊ぶ操作（旅に出す・料理する・撮る・世話する）と行き方は置かない
+ * - 中身は口の値だけで描く（`hobbies[]` の進みと梯子・`book` の部・`coop` の行・`pet`）。式を組み直さない（VU-27）
+ * - まだ開いていない趣味の画面は作らない（VU-24。メニューの影絵は島民レベルの画面へ行く）。開いていない趣味の板が
+ *   開かれたら、島へ戻す
+ */
+
+import { useEffect, useState } from "react";
+import { gameSize } from "../../../art";
+import type { Hobby4 } from "../../api4";
+import { Help4 } from "../../Help4";
+import { MenuIcon4 } from "../../Menu4";
+import type { HobbyScreenProps4, HobbyTab4 } from "../../slot4";
+import { useOpened } from "../../useOpened";
+import { FullScreen4, Tabs4 } from "../../ui/panel";
+import { Done4, Meter4, Stars4 } from "../../ui/state";
+import { iconSrc4 } from "../table4";
+import HobbyBook4 from "./HobbyBook4";
+import { NEED4, QUEST4, ROW_OF4, gainLook4, hobbyName4, plotArt4, type HobbyGain4, type HobbyRow4, type HobbyView4 } from "./hobby4";
+import "../../ui/ui4.css";
+import "../screens4.css";
+import "./hobby4.css";
+
+/** 札の並び（VU-20 の順で固定） */
+const TABS: Record<"main" | "pet", readonly { id: HobbyTab4; label: string }[]> = {
+  main: [
+    { id: "mastery", label: "習熟度" },
+    { id: "book", label: "図鑑" },
+    { id: "quest", label: "島クエスト" },
+  ],
+  pet: [
+    { id: "mastery", label: "習熟度" },
+    { id: "book", label: "図鑑" },
+    { id: "care", label: "お世話" },
+  ],
+};
+
+/**
+ * 札を、その趣味の並びにある札に直す（ペットに島クエストは無く、ほかにお世話は無い）。
+ * @param h 趣味
+ * @param t 頼まれた札
+ * @return 札
+ */
+const tabFor = (h: Hobby4, t: HobbyTab4): HobbyTab4 => (TABS[h === "pet" ? "pet" : "main"].some((x) => x.id === t) ? t : "mastery");
+
+export default function Hobby4(props: HobbyScreenProps4) {
+  /* 板が替わったら（ほかの趣味・札つきで開き直した）、札を頼まれた札から始め直す */
+  return <HobbyScreen key={`${props.id}:${props.tab}`} {...props} />;
+}
+
+function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
+  const v = view as unknown as HobbyView4;
+  const row = v.hobbies.find((h) => h.id === id);
+  const [tab, setTab] = useState<HobbyTab4>(() => tabFor(id, asked));
+  /* 図鑑の札を開いたとき、物語のいまの手順が「図鑑を開く」なら1回送る（`open4.ts`。送れなくても札は動く） */
+  useOpened("book", view.story, api.act, tab === "book");
+  /* まだ開いていない趣味の画面は作らない（VU-24） */
+  const shut = !row?.open;
+  useEffect(() => {
+    if (shut) close();
+  }, [shut, close]);
+  if (!row || shut) return null;
+
+  return (
+    <FullScreen4
+      title={hobbyName4(id)}
+      onBack={close}
+      id={`hobby-${id}`}
+      lead={<MenuIcon4 k={id} size={44} />}
+      tail={
+        <span className="hb5-badge" aria-label={`習熟度 レベル${row.level}`}>
+          Lv<b>{row.level}</b>
+        </span>
+      }
+      help={<Help4 id={id} />}
+    >
+      <Tabs4 tabs={TABS[id === "pet" ? "pet" : "main"]} value={tab} onChange={setTab} label={`${hobbyName4(id)}の札`} />
+      <div role="tabpanel" data-tab={tab}>
+        {tab === "mastery" ? <Mastery h={id} row={row} /> : null}
+        {tab === "book" ? <HobbyBook4 h={id} v={v} /> : null}
+        {tab === "quest" ? <Quest h={id} v={v} /> : null}
+        {tab === "care" ? <Care v={v} /> : null}
+      </div>
+    </FullScreen4>
+  );
+}
+
+/* ================================================================ 習熟度（VU-21） */
+
+/** 増えるもの1つのカード（イラストつき） */
+function GainCard({ h, g }: { h: Hobby4; g: HobbyGain4 }) {
+  const look = gainLook4(h, g);
+  return (
+    <li className="hb5-gain">
+      <span className="hb5-gain-art">
+        {look.stars ? <Stars4 n={look.stars} size={22} inline /> : <img src={look.art ?? ""} alt="" className={look.shade ? "is-shade" : undefined} draggable={false} />}
+      </span>
+      <span className="hb5-gain-txt">
+        <span className="hb5-gain-what">{look.what}</span>
+        <b className="hb5-gain-label">{look.label}</b>
+      </span>
+    </li>
+  );
+}
+
+/** 梯子の1段の中の、小さい絵と字 */
+function Chip({ h, g }: { h: Hobby4; g: HobbyGain4 }) {
+  const look = gainLook4(h, g);
+  return (
+    <li className="hb5-chip" title={`${look.what} ${look.label}`}>
+      {look.stars ? <Stars4 n={look.stars} size={13} inline /> : <img src={look.art ?? ""} alt="" className={look.shade ? "is-shade" : undefined} draggable={false} />}
+      <span>{look.stars ? look.what : look.label}</span>
+    </li>
+  );
+}
+
+function Mastery({ h, row }: { h: Hobby4; row: HobbyRow4 }) {
+  const lv = row.level;
+  const top = !(Number(row.need) > 0);
+  const ladder = row.ladder ?? [];
+  /* 次に増えるもの（次のレベルで増えるものが無ければ、その先で最初に増える段） */
+  const next = ladder.find((s) => s.level > lv && s.gains.length) ?? null;
+  return (
+    <div className="hb5-mastery">
+      <section className="hb5-lvcard" aria-label="いまのレベル">
+        <MenuIcon4 k={h} size={96} />
+        <div className="hb5-lvmain">
+          <p className="hb5-lv">
+            レベル <b>{lv}</b>
+          </p>
+          <div className="hb5-lvstate">
+            {top ? (
+              <Done4 label="いちばん上のレベル" />
+            ) : (
+              <>
+                <span className="hb5-state-h">次のレベルまで</span>
+                <Meter4 n={row.into ?? 0} need={row.need ?? 0} label="次のレベルまで" />
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {next ? (
+        <section className="hb5-sec">
+          <h3 className="hb5-h">{next.level === lv + 1 ? "次のレベルで増えるもの" : `レベル${next.level}で増えるもの`}</h3>
+          <ul className="hb5-gains">
+            {next.gains.map((g, i) => (
+              <GainCard key={i} h={h} g={g} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="hb5-sec">
+        <h3 className="hb5-h">レベルごとに増えるもの</h3>
+        <ol className="hb5-ladder">
+          {ladder.map((st) => {
+            const state = st.level <= lv ? "done" : st.level === lv + 1 ? "next" : "later";
+            return (
+              <li key={st.level} className={`hb5-step is-${state}`} data-state={state}>
+                <span className="hb5-step-lv">
+                  Lv<b>{st.level}</b>
+                </span>
+                {st.gains.length ? (
+                  <ul className="hb5-chips">
+                    {st.gains
+                      .filter((g) => g.kind !== "skill")
+                      .map((g, i) => (
+                        <Chip key={i} h={h} g={g} />
+                      ))}
+                    {/* 伸びる能力は1つにまとめる（中身は「次のレベルで増えるもの」のカードで見せる） */}
+                    {st.gains.some((g) => g.kind === "skill") ? (
+                      <li className="hb5-chip">
+                        <img src={iconSrc4(h)} alt="" draggable={false} />
+                        <span>腕前が上がる</span>
+                      </li>
+                    ) : null}
+                  </ul>
+                ) : (
+                  <span className="hb5-chips is-none">―</span>
+                )}
+                <span className="hb5-step-st">
+                  {state === "done" ? <Done4 label="済み" /> : state === "next" ? <span className="hb5-next">次</span> : <span className="hb5-later">これから</span>}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    </div>
+  );
+}
+
+/* ================================================================ 島クエスト（VU-23） */
+
+function Quest({ h, v }: { h: Hobby4; v: HobbyView4 }) {
+  const rows = v.coop?.rows ?? [];
+  const row = rows.find((r) => r.hobby === h) ?? rows.find((r) => r.kind === ROW_OF4[h]);
+  if (!row) return <p className="u5-empty">島のようすを読み込めませんでした。少し待ってから開き直してください。</p>;
+  const q = QUEST4[row.kind];
+  const art = gameSize(q.art)?.src ?? "";
+  const max = row.max ?? row.next ?? row.now;
+  const land = row.kind === "landmark";
+  const nextName = land ? (row.plot?.name ?? q.next(0)) : q.next(row.next ?? 0);
+  const nextArt = (land && row.plot ? plotArt4(row.plot.id) : null) ?? art;
+  const need = row.need ?? 0;
+  return (
+    <div className="hb5-quest">
+      <section className="hb5-qhead">
+        <span className="hb5-qhead-art">
+          <img src={art} alt="" draggable={false} />
+        </span>
+        <div className="hb5-qhead-main">
+          <p className="hb5-qtitle">{q.title}</p>
+          <p className="hb5-qnum">
+            <b>{row.now}</b>
+            <span>
+              {" "}
+              / {max} {q.unit}
+            </span>
+          </p>
+        </div>
+      </section>
+
+      {row.next !== null ? (
+        <section className="hb5-sec">
+          <h3 className="hb5-h">次に増えるもの</h3>
+          <div className="hb5-qnext">
+            <span className="hb5-qnext-art">
+              <img src={nextArt} alt="" draggable={false} />
+            </span>
+            <b className="hb5-qnext-name">{nextName}</b>
+          </div>
+          <h3 className="hb5-h">島のみんなで集めています</h3>
+          <ul className="hb5-needs">
+            {row.by.map((k) =>
+              NEED4[k] ? (
+                <li key={k}>
+                  <img src={NEED4[k].art} alt="" draggable={false} />
+                  <span>{NEED4[k].label}</span>
+                </li>
+              ) : null,
+            )}
+          </ul>
+          <div className="hb5-qmeter">{need > 0 ? <Meter4 n={row.have ?? 0} need={need} label="島の進み" /> : <p className="hb5-qwait">島のみんなが遊ぶと、ここから進みます</p>}</div>
+        </section>
+      ) : (
+        <div className="hb5-qall">
+          <Done4 label="ぜんぶそろいました" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ================================================================ お世話（ペット。VU-20） */
+
+function Care({ v }: { v: HobbyView4 }) {
+  const p = v.pet;
+  if (!p || !p.pets.length) return <p className="u5-empty">まだ迎えた子はいません</p>;
+  const trick = (id: string) => p.trickNames.find((t) => t.id === id)?.name ?? "";
+  return (
+    <div className="hb5-care">
+      <p className="hb5-count">
+        <span>いっしょに暮らしている子</span>
+        <b>{p.have}</b> / {p.cap}
+      </p>
+      <ul className="hb5-pets">
+        {p.pets.map((x) => {
+          const art = x.art ? gameSize(x.art)?.src : null;
+          return (
+            <li key={x.id} className="hb5-pet">
+              <span className="hb5-pet-art">{art ? <img src={art} alt="" draggable={false} /> : null}</span>
+              <div className="hb5-pet-main">
+                <p className="hb5-pet-name">
+                  <b>{x.name}</b>
+                  <span className="hb5-bond" aria-label={`なかよし ${x.bond}`}>
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                      <path d="M12 20.5s-7.5-4.6-7.5-10.1A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.8C19.5 15.9 12 20.5 12 20.5z" fill="#f4595f" />
+                    </svg>
+                    {x.bond}
+                  </span>
+                </p>
+                <div className="hb5-pet-row">
+                  <span>おなか</span>
+                  <Meter4 n={x.full.v} need={x.full.max} label="おなか" />
+                </div>
+                <div className="hb5-pet-row">
+                  <span>げんき</span>
+                  <Meter4 n={x.energy.v} need={x.energy.max} label="げんき" />
+                </div>
+                <ul className="hb5-tricks" aria-label="覚えた芸">
+                  {x.tricks.learned.map((t) => (
+                    <li key={t}>{trick(t)}</li>
+                  ))}
+                </ul>
+                {x.tricks.next ? (
+                  <div className="hb5-pet-row is-wide">
+                    <span>次に覚える芸「{trick(x.tricks.next.id)}」</span>
+                    <Meter4 n={x.tricks.next.n} need={x.tricks.next.need} label="芸の練習" />
+                  </div>
+                ) : null}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
