@@ -1,4 +1,4 @@
-import type { Held } from "@/site/lib/held";
+import type { Carry, Held } from "@/site/lib/held";
 
 /**
  * スプレッドシートの Viewers 表の1行。
@@ -48,6 +48,11 @@ export interface AlertboxCharacter {
    * **絵には焼いていない。** `site/lib/held.ts` の `heldOf` を通して、絵の上に重ねる（`CharFit`）。
    */
   held?: unknown;
+  /**
+   * Ver.4 の着せ替えの写し（手に持つ品と、連れて歩く子。VU-36・V-A06-1・V-C09-4）。Ver.4 がまだ写していない人は null、
+   * 前の口は欄ごと返さない。どちらを描くかは `site/lib/held.ts` の `wearOf` が決める
+   */
+  wear4?: unknown;
 }
 
 /** 名前1つぶん。**当てるのはこの並びに対して。**（`matching.utils.ts`） */
@@ -61,6 +66,13 @@ export interface AlertViewer {
   videoUrl: string | null;
   /** 持たせている料理（`heldOf` を通したもの）。持っていなければ null */
   held: Held | null;
+  /**
+   * 手に持つ品（`wearOf` が決めたもの。Ver.4 の品か、まだ写していない人はいまの版の料理）。持っていなければ null。
+   * **アラートに重ねるのはこちら**（`held` は名簿の形の見張りのために残している）
+   */
+  carry: Carry | null;
+  /** 連れて歩く子の絵（Ver.4 で連れている人だけ）。いなければ null */
+  pet: string | null;
 }
 
 // {"amount":500,"assetID":null,"message":"こんにちは。これは通知テストです。","messageType":1,"nickname":"Doneru","test":true,"type":"donation"} 

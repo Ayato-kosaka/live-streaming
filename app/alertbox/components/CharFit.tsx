@@ -22,10 +22,31 @@
  * - 料理の絵が読めなかったら料理だけ出さない（名簿は読み直さない。体は出る）
  * - 測れなかった絵・面の大きさがまだ無いときは、料理を出さない（どこに枠があるか分からないので）
  * - **`held` が無ければ、前と1画素も変わらない**（同じ式・同じ要素）
+ *
+ * ## 手に持つ品と、連れて歩く子（Ver.4。VU-36・V-A06-1・V-C09-4）
+ *
+ * 料理の決まりを、そのまま料理以外の品（外食・名所の写真・珍品）と子に広げる。式は全部 `site/lib/held.ts`。
+ * - 品（`carry`）は料理と同じ位置・大きさの決まり。料理と珍品は絵を縦横比のまま、写真は白い縁の1枚にして持つ
+ * - 子（`pet`）は体の足もとの横（`petBox`）。品を右に持つ人は左、左に持つ人は右に立ち、持ち主のほうを向く。
+ *   島と同じく体の背の 0.4。持ち主の足の**前**に少し重ねて描く（後ろに回すと、持ち主を向いた子の顔が足に隠れる）。
+ *   子の枠は子の絵の縦横比そのまま（絵を読んで測る）。余白のぶん体を縮めない。子の絵を測り終わるまでは全体を出さない
+ *   （先に体だけ出すと、子が来た瞬間に体が縮んで跳ぶ）
+ * - 四角に収めるのは**体・品・子を合わせた範囲**（`wearUnion`）。品も子も四角からはみ出さない。品だけなら料理と同じ答え
+ * - `data-char="content"` は体だけ（顔の穴は顔を見る）。品は `data-char="held"`、子は `data-char="pet"`
+ * - 品・子の絵が読めなかったら、そのものだけ出さない（名簿は読み直さない。体は出る）
+ * - **品も子も無ければ、前と1画素も変わらない**（同じ式・同じ要素）。いまの版の料理だけの人も、前と同じ1枚
+ *
+ * ### 季節のマスコット（`/alert-season`）と重ならない理由
+ *
+ * 品も子も、この箱（`CharBox`）の中に体と一緒に収める（`wearUnion`）ので、箱の外へは1画素も出ない。
+ * - 貯金箱のマスコット（豚・季節のピポ）は、アラートが出ていないときだけ出る（`index.tsx` の `!notification`）。
+ *   アラートの絵と同じ時に画面に居ることが無い
+ * - 段の主役（台本・動画の段）が滞在する上の帯（`headroom`）と、〜999円の下の隅の猫の家族（`charBottom`）は、
+ *   箱の外に空けてある帯。箱が縮むだけで、品と子はその帯に入らない
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Image } from "react-native";
-import { dishSrc, heldRect, heldUnion, type Held } from "@/site/lib/held";
+import { PHOTO_EDGE, PHOTO_EDGE_BOTTOM, heldRect, petBox, petSide, wearUnion, type Carry, type Held, type PetAt } from "@/site/lib/held";
 
 type Box = { x: number; y: number; w: number; h: number };
 type Fit = { natW: number; natH: number; box: Box };
@@ -134,18 +155,34 @@ type Props = {
   onContent?: (h: number | null) => void;
   /** 絵が読めなかった。その URL は出さない（何を出し直すかは親が決める） */
   onError?: (url: string) => void;
-  /** 持たせている料理（`heldOf` を通したもの）。**その人の絵のときだけ**渡す（既定の絵には渡さない） */
-  held?: Held | null;
+  /**
+   * 手に持つ品（`wearOf` が決めたもの。いまの版の料理も、この形で来る）。**その人の絵のときだけ**渡す
+   * （既定の絵・動画の下敷きには渡さない）
+   */
+  carry?: Carry | null;
+  /** 連れて歩く子の絵（`petSrc` を通したもの）。渡し方は `carry` と同じ */
+  pet?: string | null;
 };
 
 type Rect = { left: number; top: number; width: number; height: number };
 
 /**
- * 体と料理を合わせた範囲で四角に収めたときの、絵・体・料理の矩形（px）。
- * `fitContent` と同じ収め方（真ん中・はみ出さない）を、合わせた範囲に当てる。
+ * 体・手に持つ品・子を合わせた範囲で四角に収めたときの、絵・体・品・子の矩形（px）。
+ * `fitContent` と同じ収め方（真ん中・はみ出さない）を、合わせた範囲（`wearUnion`）に当てる。
+ * 品だけなら、前の料理の置き方（`fitHeld`）と同じ答え。
+ * @param carry 手に持つ品の位置と大きさ（無ければ null）
+ * @param pet 子を立たせる側と子の絵の縦横比（連れていなければ null）
  */
-export function fitHeld(fit: Fit, held: Held, aw: number, ah: number): { img: Rect; content: Rect; dish: Rect } {
-  const [x, y, w, h] = heldUnion([fit.box.x, fit.box.y, fit.box.w, fit.box.h], held, fit.natW / fit.natH);
+export function fitWear(
+  fit: Fit,
+  carry: { x: number; y: number; s: number } | null,
+  pet: PetAt | null,
+  aw: number,
+  ah: number
+): { img: Rect; content: Rect; carry: Rect | null; pet: Rect | null } {
+  const ar = fit.natW / fit.natH;
+  const body0 = [fit.box.x, fit.box.y, fit.box.w, fit.box.h] as const;
+  const [x, y, w, h] = wearUnion(body0, ar, carry, pet);
   const at = fitContent({ ...fit, box: { x, y, w, h } }, aw, ah);
   const body = {
     left: at.img.left + fit.box.x * at.img.width,
@@ -153,19 +190,37 @@ export function fitHeld(fit: Fit, held: Held, aw: number, ah: number): { img: Re
     width: fit.box.w * at.img.width,
     height: fit.box.h * at.img.height,
   };
-  const r = heldRect(held, at.img.width, at.img.height);
-  return { img: at.img, content: body, dish: { left: at.img.left + r.x, top: at.img.top + r.y, width: r.w, height: r.h } };
+  const r = carry ? heldRect({ dish: "", ...carry }, at.img.width, at.img.height) : null;
+  const p = pet ? petBox(body0, ar, pet.side, pet.ar) : null;
+  return {
+    img: at.img,
+    content: body,
+    carry: r ? { left: at.img.left + r.x, top: at.img.top + r.y, width: r.w, height: r.h } : null,
+    pet: p
+      ? { left: at.img.left + p[0] * at.img.width, top: at.img.top + p[1] * at.img.height, width: p[2] * at.img.width, height: p[3] * at.img.height }
+      : null,
+  };
+}
+
+/**
+ * 体と料理を合わせた範囲で四角に収めたときの、絵・体・料理の矩形（px）。`fitWear` の品だけの場合。
+ */
+export function fitHeld(fit: Fit, held: Held, aw: number, ah: number): { img: Rect; content: Rect; dish: Rect } {
+  const at = fitWear(fit, held, null, aw, ah);
+  return { img: at.img, content: at.content, dish: at.carry! };
 }
 
 /** 測っている途中は undefined、測れなかった（読めない・画面が無い）ときは null */
 const initial = (url: string): Measured | undefined =>
   cache.has(url) ? cache.get(url) : typeof document === "undefined" ? null : undefined;
 
-export const CharFit: React.FC<Props> = ({ url, width, height, onContent, onError, held }) => {
+export const CharFit: React.FC<Props> = ({ url, width, height, onContent, onError, carry, pet }) => {
   const [fit, setFit] = useState<Measured | undefined>(() => initial(url));
-  /* 読めなかった料理の絵。料理だけ出さない（体は出す） */
-  const [dishBad, setDishBad] = useState<string | null>(null);
-  const dish = held ? dishSrc(held.dish) : null;
+  /* 読めなかった品・子の絵。そのものだけ出さない（体は出す） */
+  const [carryBad, setCarryBad] = useState<string | null>(null);
+  const [petBad, setPetBad] = useState<string | null>(null);
+  /* 子の絵の大きさ（枠の縦横比に使う）。測っている途中は undefined */
+  const [petFit, setPetFit] = useState<Measured | undefined>(() => (pet ? initial(pet) : null));
   /* 読めなかったことを知らせるのは URL ごとに1回（測るほうと `<Image>` の両方が気づいても1回） */
   const told = useRef<string | null>(null);
   const onErrorRef = useRef(onError);
@@ -187,13 +242,31 @@ export const CharFit: React.FC<Props> = ({ url, width, height, onContent, onErro
       alive = false;
     };
   }, [url, fail]);
-  /* 料理を重ねるか。測れた絵で、面の大きさがあって、料理の絵が読めているときだけ */
-  const withDish =
-    !!held && !!dish && dishBad !== dish && !!fit && fit !== BROKEN && width > 0 && height > 0
-      ? fitHeld(fit, held, width, height)
-      : null;
-  const contentH = withDish
-    ? withDish.content.height
+  useEffect(() => {
+    if (!pet) {
+      setPetFit(null);
+      return;
+    }
+    let alive = true;
+    setPetFit(initial(pet));
+    measure(pet).then((f) => {
+      if (alive) setPetFit(f);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [pet]);
+  /* 品・子を重ねるか。測れた絵で、面の大きさがあって、その絵が読めているときだけ。子の側は品で決める
+     （品の絵が読めなくても、子は跳ねない） */
+  const measured = !!fit && fit !== BROKEN && width > 0 && height > 0;
+  const holding = carry && carryBad !== carry.src ? carry : null;
+  /* 子は、読めて大きさを測れた絵のときだけ（読めなかった子は出さない。名簿は読み直さない） */
+  const petWant = !!pet && petBad !== pet && petFit !== BROKEN && petFit !== null;
+  const petAt: PetAt | null =
+    petWant && petFit ? { side: petSide(carry ?? null), ar: petFit.natW / petFit.natH } : null;
+  const worn = measured && (holding || petAt) ? fitWear(fit, holding, petAt, width, height) : null;
+  const contentH = worn
+    ? worn.content.height
     : fit && fit !== BROKEN && width > 0 && height > 0 ? fitContent(fit, width, height).content.height : null;
   useEffect(() => {
     onContent?.(contentH);
@@ -213,14 +286,16 @@ export const CharFit: React.FC<Props> = ({ url, width, height, onContent, onErro
       />
     );
   }
-  // 測り終わるまで出さない（先に外枠で出すと、測れた瞬間に絵が跳ぶ）。温めてあるので一瞬
-  if (fit === undefined) return null;
+  // 測り終わるまで出さない（先に外枠で出すと、測れた瞬間に絵が跳ぶ）。温めてあるので一瞬。子の絵も同じ
+  if (fit === undefined || (petWant && petFit === undefined)) return null;
   /* 測れなかった絵は外枠で収める（上の辺を四角の上に）。中身は外枠いっぱいとみなす */
-  const at = withDish
-    ? withDish
+  const at = worn
+    ? worn
     : fit
       ? fitContent(fit, width, height)
       : { img: { left: 0, top: 0, width, height }, content: { left: 0, top: 0, width, height } };
+  const carryAt = worn?.carry ?? null;
+  const petRect = worn?.pet ?? null;
   return (
     <>
       <Image
@@ -229,19 +304,60 @@ export const CharFit: React.FC<Props> = ({ url, width, height, onContent, onErro
         onError={fail}
         style={{ position: "absolute", ...at.img }}
       />
-      {withDish && dish ? (
-        <Image
-          testID="held-dish"
-          source={{ uri: dish }}
-          resizeMode="contain"
-          onError={() => setDishBad(dish)}
-          style={{ position: "absolute", ...withDish.dish }}
+      {/* 連れて歩く子。持ち主の足の**前**（後ろに回すと、持ち主を向いた子の顔が足に隠れる）。絵は右向きなので、
+          右に立つときだけ左右を返す。枠は子の絵の縦横比そのまま */}
+      {petRect && petAt && pet ? (
+        <img
+          src={pet}
+          alt=""
+          aria-hidden
+          data-pet={petAt.side}
+          onError={() => setPetBad(pet)}
+          style={{
+            position: "absolute",
+            ...petRect,
+            objectFit: "contain",
+            transform: petAt.side === "right" ? "scaleX(-1)" : undefined,
+            pointerEvents: "none",
+          }}
         />
       ) : null}
-      <div data-char="content" aria-hidden style={{ position: "absolute", ...at.content, pointerEvents: "none" }} />
-      {withDish ? (
-        <div data-char="held" aria-hidden style={{ position: "absolute", ...withDish.dish, pointerEvents: "none" }} />
+      {carryAt && holding && !holding.photo ? (
+        <Image
+          testID={holding.src.startsWith("/game/dish/") ? "held-dish" : "held-item"}
+          source={{ uri: holding.src }}
+          resizeMode="contain"
+          onError={() => setCarryBad(holding.src)}
+          style={{ position: "absolute", ...carryAt }}
+        />
       ) : null}
+      {/* 外食・名所の写真は、白い縁の1枚にして持つ（品の正方形いっぱい。写真は縁の中を覆う） */}
+      {carryAt && holding && holding.photo ? (
+        <div
+          data-held="photo"
+          aria-hidden
+          style={{
+            position: "absolute",
+            ...carryAt,
+            boxSizing: "border-box",
+            padding: `${carryAt.width * PHOTO_EDGE}px ${carryAt.width * PHOTO_EDGE}px ${carryAt.width * PHOTO_EDGE_BOTTOM}px`,
+            background: "#fffdf8",
+            border: "1px solid rgba(60, 40, 20, 0.22)",
+            borderRadius: carryAt.width * 0.03,
+            pointerEvents: "none",
+          }}
+        >
+          <img
+            src={holding.src}
+            alt=""
+            onError={() => setCarryBad(holding.src)}
+            style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }}
+          />
+        </div>
+      ) : null}
+      <div data-char="content" aria-hidden style={{ position: "absolute", ...at.content, pointerEvents: "none" }} />
+      {carryAt ? <div data-char="held" aria-hidden style={{ position: "absolute", ...carryAt, pointerEvents: "none" }} /> : null}
+      {petRect ? <div data-char="pet" aria-hidden style={{ position: "absolute", ...petRect, pointerEvents: "none" }} /> : null}
     </>
   );
 };
