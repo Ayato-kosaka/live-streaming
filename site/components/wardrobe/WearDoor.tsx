@@ -59,7 +59,8 @@ export default function WearDoor({ shelf, at }: { shelf: ShelfHook; at: "me" | "
           <img src={pic} alt="" />
           <span className="wd-door-t">
             <b>着せ替え</b>
-            <i>{gameOpen ? "姿・手に持つもの・いっしょに歩く子" : "いまの姿と、配信での姿"}</i>
+            {/* 狭い幅で語の途中で折れないよう、ひとまとまりずつ折る */}
+            <i>{(gameOpen ? ["姿・", "手に持つもの・", "いっしょに歩く子"] : ["いまの姿と、", "配信での姿"]).map((w) => <span key={w}>{w}</span>)}</i>
           </span>
           <span className="wd-door-go" aria-hidden="true">
             ›

@@ -241,7 +241,8 @@ span.wd-look { cursor: default; }
   gap: 12px;
   width: 100%;
   min-height: 72px;
-  margin: 0;
+  /* /me の紙の並び（`.panel` の下の間）とそろえる。間が無いと、次の紙の見出しの札が入口の下の端に重なる */
+  margin: 0 0 var(--sp-6, 32px);
   padding: 8px 14px 8px 8px;
   border: var(--bw-2, 2px) solid var(--frame-dark, #7a4b14);
   border-radius: var(--r-1, 14px);
@@ -257,4 +258,5 @@ span.wd-look { cursor: default; }
 .wd-door-t { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; }
 .wd-door-t b { font-size: 18px; font-weight: 900; }
 .wd-door-t i { font-style: normal; font-size: 16px; font-weight: 700; color: var(--ink-2, #7a5a2a); }
+.wd-door-t i > span { display: inline-block; }
 .wd-door-go { flex: none; font-size: 20px; font-weight: 900; }
