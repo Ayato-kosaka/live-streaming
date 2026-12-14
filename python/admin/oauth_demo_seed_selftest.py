@@ -326,14 +326,28 @@ def case_find_guide():
     print("\n[6] 案内鳥の引き方")
     store, _ = world()
     g = seed.find_guide(store)
-    ok("islandUsers のハンドルで引ける", g["channelId"] == GUIDE and g["via"] == "islandUsers"
+    ok("islandUsers のハンドルで引ける", g["channelId"] == GUIDE and g["via"] == "islandUsers の名乗り"
        and g["users"] == 1 and g["lastSeen"] == "2026-12-12", g["lastSeen"])
 
     store.data["islandUsers"]["uGuide"].pop("handle")
     asked = []
     g = seed.find_guide(store, ask=lambda h: (asked.append(h), {GUIDE})[1])
-    ok("無ければ YouTube に訊く", g["channelId"] == GUIDE and g["via"] == "youtube"
+    ok("無ければ YouTube に訊く", g["channelId"] == GUIDE and g["via"] == "YouTube のハンドル"
        and asked == [seed.GUIDE_HANDLE] and g["users"] == 1)
+    store.data["islandUsers"]["uOther"]["lastSeenAt"] = 1797044400000
+    named = []
+    g = seed.find_guide(store, titles=lambda ids: (named.append(list(ids)),
+                                                    {GUIDE: "あやと島案内鳥", OTHER: "別の人"})[1])
+    ok("名乗りが無ければ、12-12 以降のログインを YouTube の名前で引く",
+       g["channelId"] == GUIDE and named == [sorted([GUIDE, OTHER])], g["via"])
+    g = seed.find_guide(store, ask=lambda h: {OTHER},
+                        titles=lambda ids: {GUIDE: "あやと島案内鳥", OTHER: "別の人"})
+    ok("名前で引けたらハンドルには訊かない", g["channelId"] == GUIDE)
+    try:
+        seed.find_guide(store, titles=lambda ids: {GUIDE: "あやと島案内鳥 ", OTHER: "x"})
+        ok("名前が1字でも違えば当てない", False)
+    except seed.Stop:
+        ok("名前が1字でも違えば当てない", True)
     try:
         seed.find_guide(store)
         ok("訊けないなら止まる", False)

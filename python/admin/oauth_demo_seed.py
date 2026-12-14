@@ -109,6 +109,10 @@ WIDTHS = (128, 256)
 
 #: 案内鳥。`islandUsers.handle` は `@` 付きで入る（`POST /me`）
 GUIDE_HANDLE = "@ayatojima-guide"
+#: YouTube のチャンネルの名前（`guide_token.py` の GUIDE と同じ）
+GUIDE_NAME = "あやと島案内鳥"
+#: 撮影のために案内鳥でログインした日（日本時間）。ここから後に来た人だけ YouTube に訊く
+LOGIN_DAY = "2026-12-12"
 
 #: キャラクターの絵の元
 ART_DIR = os.path.join(
@@ -154,15 +158,21 @@ def _docs(query) -> list:
     return [(d.id, d.to_dict() or {}) for d in query.stream()]
 
 
-def find_guide(store, ask=None) -> dict:
+def find_guide(store, ask=None, titles=None) -> dict:
     """案内鳥のチャンネルを引く。**入力には書かせない。**
 
-    1. `islandUsers` の `handle`（ログインのときに YouTube へ `mine=true` で確かめた値）
-    2. 無ければ YouTube の `channels.list(forHandle)`
+    上から順に、当たったところで止める。どの道も**1つに決まらなければ止める。**
+
+    1. `islandUsers` の `handle` / `name` / `nickname`（ログインのときに YouTube へ
+       `mine=true` で確かめた値から入る）
+    2. `islandUsers` のうち 2026-12-12 以降に来た人のチャンネルを YouTube に訊き、
+       名前が「あやと島案内鳥」ちょうどのもの（`guide_token.py` と同じ決め）
+    3. YouTube の `channels.list(forHandle)`
 
     Args:
         store: Firestore（読むだけで足りる）
-        ask: ハンドル → チャンネルIDの集合 を返す関数。None なら YouTube には訊かない
+        ask: ハンドル → チャンネルIDの集合 を返す関数。None なら訊かない
+        titles: チャンネルIDの一覧 → {ID: 名前} を返す関数。None なら訊かない
 
     Returns:
         `channelId`・引いた道・結んでいるログインの数・最後に来た日・島に名前か顔を出しているか
@@ -170,20 +180,28 @@ def find_guide(store, ask=None) -> dict:
     Raises:
         Stop: 1つに決まらない
     """
-    hits = _docs(store.collection(USERS).where("handle", "==", GUIDE_HANDLE))
+    users_col = store.collection(USERS)
+    hits = (_docs(users_col.where("handle", "==", GUIDE_HANDLE))
+            + _docs(users_col.where("name", "==", GUIDE_HANDLE))
+            + _docs(users_col.where("name", "==", GUIDE_NAME))
+            + _docs(users_col.where("nickname", "==", GUIDE_NAME)))
     cids = {v.get("channelId") for _, v in hits if v.get("channelId")}
-    via = "islandUsers"
-    if len(cids) > 1:
-        raise Stop(f"ハンドルで {len(cids)} つのチャンネルに当たりました。決めません")
-    if not cids:
-        if ask is None:
-            raise Stop("islandUsers にハンドルで当たる人がいません")
+    via = "islandUsers の名乗り"
+    recent = [v for _, v in _docs(users_col)
+              if jst_day(v.get("lastSeenAt")) >= LOGIN_DAY]
+    linked = sorted({v.get("channelId") for v in recent if v.get("channelId")})
+    if not cids and titles is not None and linked:
+        got = titles(linked)
+        cids = {c for c, t in got.items() if t == GUIDE_NAME}
+        via = f"{LOGIN_DAY} 以降のログインを YouTube の名前で"
+    if not cids and ask is not None:
         cids = set(ask(GUIDE_HANDLE))
-        via = "youtube"
-        if len(cids) != 1:
-            raise Stop(f"YouTube のハンドルで {len(cids)} つに当たりました。決めません")
+        via = "YouTube のハンドル"
+    if len(cids) != 1:
+        raise Stop(f"{len(cids)} つに当たりました（{via}。{LOGIN_DAY} 以降のログイン "
+                   f"{len(recent)} 件・うちチャンネルを結んだもの {len(linked)} 件）。決めません")
     cid = next(iter(cids))
-    users = _docs(store.collection(USERS).where("channelId", "==", cid))
+    users = _docs(users_col.where("channelId", "==", cid))
     seen = sorted(jst_day(v.get("lastSeenAt")) for _, v in users if v.get("lastSeenAt"))
     first = sorted(jst_day(v.get("firstSeenAt")) for _, v in users if v.get("firstSeenAt"))
     return {
@@ -559,15 +577,37 @@ def check(store, bucket, guide: dict, http=_get) -> tuple:
     return ok, lines
 
 
-def _youtube_ask():
-    """ハンドル → チャンネルIDの集合 を YouTube に訊く関数（`characters_link` と同じ道）。"""
-    def ask(handle: str) -> set:
-        from youtube_api.client import execute_api_request, get_youtube_client
+def _youtube():
+    """YouTube に訊く2つの関数（`characters_link` と同じ道。Doneru の札で枠を食わない）。
 
-        r = execute_api_request(
-            get_youtube_client(log).channels().list(part="id", forHandle=handle), logger=log)
+    Returns:
+        (ハンドル → チャンネルIDの集合, チャンネルIDの一覧 → {ID: 名前})
+    """
+    def client():
+        from youtube_api.client import get_youtube_client
+
+        return get_youtube_client(log)
+
+    def run(req):
+        from youtube_api.client import execute_api_request
+
+        return execute_api_request(req, logger=log)
+
+    def ask(handle: str) -> set:
+        r = run(client().channels().list(part="id", forHandle=handle))
         return {str(i.get("id")) for i in (r.get("items") or []) if i.get("id")}
-    return ask
+
+    def titles(ids: list) -> dict:
+        out = {}
+        yt = client()
+        for i in range(0, len(ids), 50):
+            r = run(yt.channels().list(part="snippet", id=",".join(ids[i:i + 50]),
+                                       maxResults=50))
+            for it in r.get("items") or []:
+                out[str(it.get("id"))] = ((it.get("snippet") or {}).get("title") or "")
+        return out
+
+    return ask, titles
 
 
 def main() -> int:
@@ -599,7 +639,7 @@ def main() -> int:
         return 0
 
     try:
-        guide = find_guide(store, _youtube_ask())
+        guide = find_guide(store, *_youtube())
     except Stop as e:
         log.error("案内鳥のチャンネルを引けません: %s", e)
         notice(f"{mode}: 止めた（案内鳥のチャンネルを引けない: {e}）")
