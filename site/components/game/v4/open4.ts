@@ -8,7 +8,9 @@
  * - 「開いた」は、板が出たとき（島ではシートを開いたとき・確かめ台では欄が出たとき）。出たあとに手順が替わっても送らない
  *   （確かめ台は欄がいつも出ているので、手順が替わるたびに送ると、物語の「開く」を見る前に進んでしまう）
  * - **同じ手順を2回送らない。** 送った手順はこの端末で覚え、板を閉じて開き直しても送らない。届かなかったとき
- *   （`down`・投げた）だけ忘れて、次に開いたときにもう一度送る
+ *   （`down`・投げた）と、**混み合い・保守で断られたとき（`quota`・`maintenance`）**は忘れて、次に開いたときにもう一度
+ *   送る（VU-44。混み合いで断られると、前は読み込み直すまで「送った」扱いのまま止まっていた。調査 2026-12-14）。
+ *   手順の中身で断られた（`not-now` など）ときは送り直さない
  * - 送るのは手順の名前だけ。進んだかどうかは口が決める（いまの手順でなければ `not-now` で断る）
  */
 
@@ -20,6 +22,9 @@ export type Opened4 = "book" | "level" | "daily" | "buffs";
 
 /** 手順を送る口（確かめ台は `api.act`、島のシートは島の送り口） */
 export type SendStep4 = (body: { type: "story.step"; step: string }) => Promise<{ ok: boolean; why?: string }>;
+
+/** 送り直してよい断り（混み合い・保守。届かなかった `down` は別に見る）。VU-44 */
+const AGAIN = new Set(["quota", "maintenance"]);
 
 /** この端末で送った手順（開き直しても2回目を送らない） */
 const SENT = new Set<string>();
@@ -53,6 +58,7 @@ export function sendOpen(what: Opened4, story: OpenStory4 | null | undefined, se
   send({ type: "story.step", step }).then(
     (r) => {
       if (!r.ok && r.why === "down") sent.delete(step);
+      else if (!r.ok && AGAIN.has(r.why ?? "")) sent.delete(step);
     },
     () => sent.delete(step),
   );

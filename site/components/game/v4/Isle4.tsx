@@ -55,7 +55,7 @@ import Say from "@/components/ui/Say";
 import { HERO, UI } from "@/content/voice";
 import { PLACES } from "@/components/island/layout";
 import { rosterOf } from "@/components/island/roster";
-import { MATERIALS, PETS, PLOTS, STOVES, isPlaced, type IslandState, type MaterialId } from "@/content/game";
+import { MATERIALS, PETS, PLOTS, isPlaced, type IslandState, type MaterialId } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { RESIDENTS } from "@/content/residents";
 import { realApi } from "../api";
@@ -65,7 +65,7 @@ import { holdForLeave, releasePaint } from "../hold";
 import { materialArt } from "../art";
 import { figureOf, type Look } from "../look";
 import { makeGeo } from "../layout";
-import { FOLK_MAX, createScene, type ExtraSpot, type Scene, type SceneView, type WalkerIn } from "../scene";
+import { ARRIVE, FOLK_MAX, createScene, type ExtraSpot, type Scene, type SceneView, type WalkerIn } from "../scene";
 import { mockWalk, restWalk, startWalk, type WalkLink } from "../walkers";
 import { keeperOf } from "../keepers";
 import { NAMES } from "../words";
@@ -110,8 +110,11 @@ import { WALK_ISLAND4, walkMark4, wearOf4, type WearIn4 } from "./walk4";
 const SAY_MS = 3600;
 /** 島の開き（名所の予定地）を読み直す間 */
 const ISLAND_MS = 60_000;
-/** 遊び場の届く近さ（描き手の `REACH` と同じ物差し。縦は 1.4 倍に縮めて測る） */
-const REACH = 64;
+/**
+ * 遊び場・物語の行き先に着いたか・話せるかの近さ（縦は 1.4 倍に縮めて測る）。**描き手の `ARRIVE` から引く**
+ * （足あと・自動の歩きが止まる近さ `ARRIVE_STOP` も同じ定数から出る。VU-43）
+ */
+const REACH = ARRIVE;
 /** くらしが読めなかったときに読み直すまでの間（ミリ秒。最後の間をくり返す。いまの版の層と同じ） */
 const ME_RETRY_MS = [2000, 5000, 15000, 30000, 60000];
 /** 読み直さない断り（ログインしていない・切り替えの前でテスターではない） */
@@ -525,12 +528,12 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     scene.current?.setHeld(heldDishes);
   }, [heldDishes, tick]);
 
-  /* 描き手の見た目（コンロの開いた数・名所の建ち具合・持った料理） */
-  const nStoves = (view as (View4 & { cook?: { stoves?: number } }) | null)?.cook?.stoves ?? 0;
+  /* 描き手の見た目（名所の建ち具合・持った料理）。**V3 のかまどの輪は描かない**（`stoves: null`。Ver.4 のコンロは宿の
+     台所の中にある。輪の4台目がシェフおじの真ん前に布をかぶって描かれ、絵の 99% を隠して物語が進まなかった。VU-43） */
   const hold = (view as (View4 & { book?: { wear?: WearIn4 } }) | null)?.book?.wear;
   const sceneView = useMemo<SceneView>(
     () => ({
-      stoves: Object.fromEntries(STOVES.map((s, i) => [s.id, { open: i < nStoves, slug: null, endsAt: null }])),
+      stoves: null,
       errand: null,
       built: Object.fromEntries(PLOTS.map((p) => [p.id, !!island?.open[p.id]])),
       placed: Object.fromEntries(PLOTS.map((p) => [p.id, isPlaced(island ?? { open: {} }, p.id)])),
@@ -538,7 +541,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       skew: 0,
       guide: null,
     }),
-    [nStoves, island, hold],
+    [island, hold],
   );
   useEffect(() => {
     scene.current?.setView(sceneView);
