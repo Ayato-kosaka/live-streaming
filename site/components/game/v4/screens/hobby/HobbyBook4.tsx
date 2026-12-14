@@ -1,0 +1,201 @@
+"use client";
+
+/**
+ * **趣味の画面の図鑑の札。**（VU-22）
+ *
+ * - その趣味の部だけ（料理=クッキング・外食=美食家・名所=名所写真家・旅の記録=旅歩き・ペット=ペット）。
+ *   中身は口の `book` の部（`bookview.ts`。並びは載った新しい順・まだのものは後ろ。影絵は鍵も名前も来ない）
+ * - 上に「n / m」。格子は絵が主役で、名前は押したあとの詳しい板で見せる。まだのものは影絵と「？？？」
+ * - 押すと大きいイラスト・名前・いちばん良い星・数・元の配信の日付とサムネイル・配信への1押し
+ * - 旅の記録は都市ごと、ペットは迎えた子ごとにまとめる（子の中に素材・珍品／覚えた芸）
+ */
+
+import { useState } from "react";
+import { findPet, findRare } from "@/content/game";
+import { recipeBySlug } from "@/content/recipes";
+import { gameSize } from "../../../art";
+import type { Hobby4 } from "../../api4";
+import { dishPic4, foodPic4, rarePic4 } from "../../pics";
+import { ItemCell4 } from "../../ui/ItemCell4";
+import { Stars4 } from "../../ui/state";
+import { iconSrc4 } from "../table4";
+import { BOOK_LABEL4, PART_OF4, type BookItem4, type HobbyView4 } from "./hobby4";
+
+const idOf = (key: string) => key.slice(key.indexOf(":") + 1);
+const watch = (v: string, t?: number) => `https://www.youtube.com/watch?v=${v}${t ? `&t=${t}s` : ""}`;
+const thumb = (v: string) => `https://i.ytimg.com/vi/${v}/mqdefault.jpg`;
+const day = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3日");
+
+/** 料理の配信（料理の記録。作った回があればその回） */
+function dishStream(slug: string): { date: string; v: string; t?: number } | null {
+  const ss = recipeBySlug(slug)?.streams ?? [];
+  const s = ss.find((x) => x.label === "調理") ?? ss[0];
+  return s ? { date: s.date, v: s.videoId } : null;
+}
+
+/** 項目の名前（口が返す名前。料理は料理の記録から引く） */
+function nameOf(it: BookItem4): string {
+  if (!it.key) return "？？？";
+  if (it.key.startsWith("d:")) return recipeBySlug(idOf(it.key))?.name ?? "";
+  return it.name ?? "";
+}
+
+/** 項目の絵（品の表から引く。引けなければ趣味のアイコン） */
+function picOf(h: Hobby4, it: BookItem4): string {
+  const icon = iconSrc4(h);
+  if (!it.key) return icon;
+  const id = idOf(it.key);
+  if (it.key.startsWith("d:")) return dishPic4(id) ?? icon;
+  if (it.art) return it.art.photo;
+  if (it.key.startsWith("r:")) {
+    const r = findRare(id);
+    return (r ? gameSize(r.art)?.src : rarePic4(id)) ?? icon;
+  }
+  if (it.key.startsWith("m:")) return foodPic4(id) ?? icon;
+  if (it.key.startsWith("p:")) {
+    const p = findPet(id);
+    return (p ? gameSize(p.art)?.src : null) ?? icon;
+  }
+  return icon;
+}
+
+/** 数の言葉（口が数を返す料理と珍品だけ） */
+function countLine(it: BookItem4): string | null {
+  if (!it.key || !it.n) return null;
+  if (it.key.startsWith("d:")) return `作った数 ${it.n}皿`;
+  if (it.key.startsWith("r:")) return `見つけた数 ${it.n}こ`;
+  return null;
+}
+
+/** 格子の1マス（まだのものは押せない影絵） */
+function Cell({ h, it, onPick }: { h: Hobby4; it: BookItem4; onPick: (it: BookItem4) => void }) {
+  if (!it.key) {
+    return (
+      <li className="hb5-cell">
+        <span className="u4-cell is-shadow" aria-label="まだ載っていない">
+          <img src={iconSrc4(h)} alt="" width={64} height={64} draggable={false} />
+        </span>
+        <span className="hb5-cell-name is-shadow">？？？</span>
+      </li>
+    );
+  }
+  const name = nameOf(it);
+  return (
+    <li className="hb5-cell">
+      <ItemCell4 art={picOf(h, it)} name={name} n={it.n ?? 0} star={it.best ?? 0} onClick={() => onPick(it)} />
+      <span className="hb5-cell-name">{name}</span>
+    </li>
+  );
+}
+
+/** 押したあとの詳しい板 */
+function Detail({ h, it, group, back }: { h: Hobby4; it: BookItem4; group: BookItem4 | null; back: () => void }) {
+  const key = it.key ?? "";
+  const stream = key.startsWith("d:") ? dishStream(idOf(key)) : (it.src ?? group?.src ?? null);
+  const recipe = key.startsWith("d:") ? recipeBySlug(idOf(key)) : null;
+  const pet = key.startsWith("p:") ? findPet(idOf(key)) : null;
+  const count = countLine(it);
+  const photo = !!it.art;
+  return (
+    <div className="hb5-detail" data-item={key}>
+      <button type="button" className="bg5-back" onClick={back}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        図鑑にもどる
+      </button>
+      <div className={photo ? "bg5-big is-photo" : "bg5-big"}>
+        <img src={picOf(h, it)} alt="" width={168} height={168} draggable={false} />
+      </div>
+      <h3 className="bg5-name">{nameOf(it)}</h3>
+      {recipe?.local ? <p className="hb5-local">{recipe.local}</p> : null}
+      {group?.key ? <p className="bg5-from">{group.name}で見つけたもの</p> : null}
+      {pet?.from ? <p className="bg5-from">{pet.from}で出会った子</p> : null}
+      {it.best || count ? (
+        <p className="bg5-meta">
+          {it.best ? <Stars4 n={it.best} size={22} inline /> : null}
+          {count ? <span>{count}</span> : null}
+        </p>
+      ) : null}
+      {it.items && key.startsWith("p:") ? (
+        <ul className="hb5-tricks is-big" aria-label="覚えた芸">
+          {it.items.map((t, i) => (
+            <li key={t.key ?? `t${i}`} className={t.key ? undefined : "is-shadow"}>
+              {t.key ? t.name : "？？？"}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {stream ? (
+        <a className="hb5-stream" href={watch(stream.v, stream.t)} target="_blank" rel="noopener noreferrer">
+          <img src={thumb(stream.v)} alt="" width={160} height={90} loading="lazy" />
+          <span className="hb5-stream-txt">
+            <span>{day(stream.date)}の配信</span>
+            <b>配信を見る</b>
+          </span>
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
+export default function HobbyBook4({ h, v }: { h: Hobby4; v: HobbyView4 }) {
+  const [pick, setPick] = useState<{ it: BookItem4; group: BookItem4 | null } | null>(null);
+  const part = v.book?.parts.find((p) => p.id === PART_OF4[h]);
+  if (!part) return <p className="u5-empty">図鑑を読み込めませんでした。少し待ってから開き直してください。</p>;
+  if (pick) return <Detail h={h} it={pick.it} group={pick.group} back={() => setPick(null)} />;
+
+  const grouped = part.id === "trip" || part.id === "pet";
+  return (
+    <div className="hb5-book">
+      <p className="hb5-count">
+        <span>{BOOK_LABEL4[h]}</span>
+        <b>{part.got}</b> / {part.of}
+      </p>
+      {grouped ? (
+        <ul className="hb5-groups">
+          {part.items.map((g, i) => {
+            const kids = g.items ?? [];
+            const got = kids.filter((x) => x.key).length;
+            return (
+              <li key={g.key ?? `g${i}`} className={g.key ? "hb5-group" : "hb5-group is-shadow"}>
+                <p className="hb5-group-h">
+                  <b>{g.key ? g.name : "？？？"}</b>
+                  <span>
+                    {got} / {kids.length}
+                  </span>
+                </p>
+                {part.id === "pet" ? (
+                  <div className="hb5-petrow">
+                    <ul className="u4-grid hb5-grid is-one">
+                      <Cell h={h} it={{ ...g, items: g.items }} onPick={(it) => setPick({ it, group: null })} />
+                    </ul>
+                    <ul className="hb5-tricks" aria-label="覚えた芸">
+                      {kids.map((t, j) => (
+                        <li key={t.key ?? `t${j}`} className={t.key ? undefined : "is-shadow"}>
+                          {t.key ? t.name : "？？？"}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <ul className="u4-grid hb5-grid">
+                    {kids.map((x, j) => (
+                      <Cell key={x.key ?? `s${j}`} h={h} it={x} onPick={(it) => setPick({ it, group: g })} />
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <ul className="u4-grid hb5-grid">
+          {part.items.map((x, i) => (
+            <Cell key={x.key ?? `s${i}`} h={h} it={x} onPick={(it) => setPick({ it, group: null })} />
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
