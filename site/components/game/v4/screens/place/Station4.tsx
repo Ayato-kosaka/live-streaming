@@ -112,11 +112,11 @@ export default function Station4({ view, busy, send, notice, onBack }: PlaceProp
   const first = ready[0];
   const main = first ? (
     <button type="button" className="u4-btn" disabled={busy} onClick={() => void take(first.slot)}>
-      {cityOf(first.city)?.name ?? "旅"}から帰ってきた旅を受け取る
+      帰ってきた旅を受け取る
     </button>
   ) : (
     <>
-      {full ? <p className="pl4-foot-line">帰ってきた旅を受け取ると、次の旅に出られます</p> : null}
+      {full ? <p className="pl4-foot-line">旅から帰ってきたら、次の旅に出られます</p> : null}
       <button type="button" className="u4-btn" disabled={busy || full || !pick || !by} onClick={() => void go()}>
         {pick && by ? `${pick.name}へ ${by.name}で出発` : "行き先を選んでね"}
       </button>

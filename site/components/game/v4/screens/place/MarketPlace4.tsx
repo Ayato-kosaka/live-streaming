@@ -113,7 +113,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
     const g = r.got?.market as { did: string; n: number; coins: number } | undefined;
     const text =
       g?.did === "list"
-        ? `${g.n}つを売りに出した`
+        ? `${g.n}こを売りに出した`
         : g?.did === "cancel"
           ? "取り下げて、持ち物にもどした"
           : g?.did === "claim"
@@ -175,7 +175,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
                 disabled={busy || view.coins < lot5.coins}
                 onClick={() => void act({ type: "market.buy", key: x.b.key, qty: lot5.n, maxStep: lot5.maxStep })}
               >
-                {lot5.n}つ
+                {lot5.n}こ買う
               </button>
             ) : null
           }
@@ -214,7 +214,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
             {m.lots.map((l) => (
               <li key={l}>
                 <button type="button" className="mp4-chip" aria-pressed={l === n} disabled={l > x.s.n} onClick={() => setLot(l)}>
-                  {l}つ
+                  {l}こ
                 </button>
               </li>
             ))}
@@ -238,7 +238,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
         <>
           {full ? <p className="pl4-foot-line">いまは、これ以上は売りに出せません</p> : null}
           <button type="button" className="u4-btn" disabled={busy || full || lots.length === 0} onClick={() => void act({ type: "market.list", key: x.s.key, lot: n, step })}>
-            {n}つを売りに出す
+            {n}こを売りに出す
           </button>
         </>
       );
