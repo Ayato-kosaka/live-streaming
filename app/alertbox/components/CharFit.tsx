@@ -35,6 +35,14 @@
  * - `data-char="content"` は体だけ（顔の穴は顔を見る）。品は `data-char="held"`、子は `data-char="pet"`
  * - 品・子の絵が読めなかったら、そのものだけ出さない（名簿は読み直さない。体は出る）
  * - **品も子も無ければ、前と1画素も変わらない**（同じ式・同じ要素）。いまの版の料理だけの人も、前と同じ1枚
+ *
+ * ### 季節のマスコット（`/alert-season`）と重ならない理由
+ *
+ * 品も子も、この箱（`CharBox`）の中に体と一緒に収める（`wearUnion`）ので、箱の外へは1画素も出ない。
+ * - 貯金箱のマスコット（豚・季節のピポ）は、アラートが出ていないときだけ出る（`index.tsx` の `!notification`）。
+ *   アラートの絵と同じ時に画面に居ることが無い
+ * - 段の主役（台本・動画の段）が滞在する上の帯（`headroom`）と、〜999円の下の隅の猫の家族（`charBottom`）は、
+ *   箱の外に空けてある帯。箱が縮むだけで、品と子はその帯に入らない
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Image } from "react-native";
