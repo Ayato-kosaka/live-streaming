@@ -38,7 +38,7 @@ import { GAME_PAUSED } from "@/content/game";
 import { useOwner } from "@/lib/auth";
 import { hrefOf } from "@/content/kinds";
 import { UI } from "@/content/voice";
-import { doorBack, holdBack } from "./backStack";
+import { doorBack, holdBack, replaceUrl } from "./backStack";
 import { posterOf } from "./local";
 import { pausedFor } from "./pause";
 import { holdFrames } from "./hold";
@@ -541,10 +541,9 @@ export default function GameLive({
     const u = new URL(window.location.href);
     if (u.searchParams.get("walk") !== "1") return;
     u.searchParams.delete("walk");
-    /* Next.js の印（__NA）を外して渡すと、Next.js が自分の道も書き換える（読み直しで、もう一度歩く画面を起こさない） */
-    const st: Record<string, unknown> = { ...((window.history.state as Record<string, unknown> | null) ?? {}) };
-    delete st.__NA;
-    window.history.replaceState(st, "", u.pathname + u.search + u.hash);
+    /* 道から外す（読み直しで、もう一度歩く画面を起こさない）。Next.js の印は落とさない（落とすと、板を × で閉じたときに
+       ページが読み直されて表紙へ戻る。`backStack.ts` の `replaceUrl`） */
+    replaceUrl(u.pathname + u.search + u.hash);
     setWoke(true);
     focusNext.current = "surface";
     setWant("near");

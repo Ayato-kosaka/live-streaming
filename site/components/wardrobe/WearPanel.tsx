@@ -1,0 +1,512 @@
+"use client";
+
+/**
+ * **着せ替え。島のくらし・`/me`・`/tip` の3つの入口が開く、ただ1つの部品。**（VU-34〜VU-37。`docs/island-game-v4-screens.md` 8章）
+ *
+ * 世界を残す板（`WorldPanel4`）。上に大きな見本（いまの姿＋手に持つ品＋足元の子）と、キャラクターを持つ人には
+ * 「配信での姿」（投げ銭のアラートと同じ式で収めた小さな見本）。下に札3つ。
+ *
+ * | 札 | 中身 | 押すと |
+ * | --- | --- | --- |
+ * | 姿 | キャラクターの絵の棚（あやとが描いた絵だけ）。1枚の人にも「いまの姿」として見せる。キャラクターの無い人は、あやとの姿 | 着替える（`POST /me/wardrobe`。棚を足す・消すのはあやとだけ） |
+ * | 手に持つもの | 図鑑に載った料理・外食・名所の写真・珍品（`model.ts` の `holdsOf`） | 持つ。見本の上で指で動かし、つまみで大きさ（`WEAR_RANGE`） |
+ * | いっしょに歩く子 | 迎えた子（なかよし度・おなか） | 連れて歩く |
+ *
+ * - **保存のボタンを置かない。** 選んだらすぐ見本に映し、少し待って `wear.set` を送る（指を動かしているあいだは送らない。
+ *   離したら送る。閉じたら残りを送る）。断られたら口の答えに戻し、理由を1行（VU-35）
+ * - ログインしていない人には、あやとの姿と、ログインの1押しだけ（VU-35）
+ * - くらしが読めない入口（ゲームを止めているあいだの `/me`・`/tip`）では、姿の札だけ（札の並びを出さない）
+ * - 送る値はサーバーが確かめ直す（図鑑・迎えた子・幅。`functions/src/game/v4/parts/book.ts`）。ここは幅の中へ入れて送るだけ
+ */
+
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { AYATO_SRC } from "@/lib/ayatoArt";
+import { readySignIn, useAuth } from "@/lib/auth";
+import { WEAR_RANGE } from "@/content/game";
+import type { Body4, Res4, View4 } from "@/components/game/v4/api4";
+import { WorldPanel4, Tabs4 } from "@/components/game/v4/ui/panel";
+import { ItemCell4 } from "@/components/game/v4/ui/ItemCell4";
+import { Help4 } from "@/components/game/v4/Help4";
+import { outfitName, outfitPic, type MyShelf, type ShelfHook } from "@/components/me/Wardrobe";
+import { Dressed } from "./Dressed";
+import type { Rect } from "./fit";
+import { WEAR_WHY, carryAt, clampWear, holdsOf, petsOf, sameWear, wearNowOf, type WearNow } from "./model";
+import "@/components/game/v4/ui/ui4.css";
+import "./wardrobe.css";
+
+/** くらしの読み（`wait` 読んでいる・`ok` 読めた・`off` この入口では着せ替えのくらしを開かない・`down` 読めなかった） */
+export type WearGame = "wait" | "ok" | "off" | "down";
+
+export type WearPanelProps = {
+  /** ログインしているか（`wait` は決まるまで） */
+  who: "wait" | "in" | "out";
+  /** くらしの口の答え（図鑑・迎えた子・いまの着せ替え） */
+  view: View4 | null;
+  game: WearGame;
+  /** 着せ替えを送る（答えは呼ぶ側が自分の画面に映す） */
+  act: (body: Body4) => Promise<Res4>;
+  /** キャラクターの棚（`useMyShelf`）。読みに行かない人（チャンネルを結んでいない・見本の台）は null */
+  shelf: ShelfHook | null;
+  /** 持ち物の「手に持つ」で選んだ品（開いたときに持たせる） */
+  item?: string | null;
+  /** 配信での姿の札に出す名前（無ければ出さない） */
+  name?: string | null;
+  onClose: () => void;
+  /** くらしを読み直す（`down` のとき） */
+  onRetry?: () => void;
+};
+
+type Tab = "look" | "hold" | "pet";
+const TABS: readonly { id: Tab; label: string }[] = [
+  { id: "look", label: "姿" },
+  { id: "hold", label: "手に持つもの" },
+  { id: "pet", label: "いっしょに歩く子" },
+];
+
+/** 見本の箱（px）。左の大きな見本と、右の配信での姿 */
+const STAGE_H = 232;
+const MINI_W = 112;
+const MINI_H = 150;
+/** 送るまで待つ（つまみを動かしている途中で何度も送らない） */
+const SEND_MS = 450;
+/** 矢印のキーで動かす幅 */
+const KEY_STEP = 0.03;
+
+export default function WearPanel(props: WearPanelProps) {
+  const { who, onClose } = props;
+  return (
+    <WorldPanel4 title="着せ替え" onClose={onClose} help={<Help4 id="wear" />} id="wear" tall={who !== "out"}>
+      {who === "out" ? <SignedOut /> : who === "wait" ? <p className="wd-line">読み込んでいます…</p> : <Room {...props} />}
+    </WorldPanel4>
+  );
+}
+
+/** ログインしていない人: あやとの姿と、ログインの1押しだけ */
+function SignedOut() {
+  const { signIn, busy, error } = useAuth();
+  const go = useRef<HTMLButtonElement>(null);
+  /* 押してからログインの一式を取りに行くと、iPhone がポップアップを塞ぐ。出たときに先に取っておく（`SignIn.tsx` と同じ） */
+  useEffect(() => {
+    void readySignIn().catch(() => {});
+  }, []);
+  return (
+    <div className="wd-out">
+      <Stage body={AYATO_SRC} carry={null} pet={null} mini={null} movable={false} />
+      <button ref={go} type="button" className="u4-btn wd-signin" onClick={() => void signIn()} disabled={busy}>
+        {busy ? "つないでいます…" : "YouTubeでログイン"}
+      </button>
+      {error ? (
+        <p className="wd-say" role="status">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** 棚の読み（読みに行かない人は「キャラクターが無い」と同じ） */
+const shelfOf = (shelf: ShelfHook | null): MyShelf => shelf?.s ?? { st: "none" };
+
+function Room({ view, game, act, shelf, item, name, onRetry }: WearPanelProps) {
+  const s = shelfOf(shelf);
+  const outfits = s.st === "ok" ? s.w.outfits : [];
+  const hasChar = outfits.length > 0;
+  const worn = s.st === "ok" ? (outfits.find((o) => o.id === s.w.wearing.outfit) ?? outfits[0] ?? null) : null;
+  const body = (worn && outfitPic(worn, 640)) || AYATO_SRC;
+  const miniBody = (worn && outfitPic(worn, 256)) || body;
+
+  const live = game === "ok" && !!view;
+  const holds = useMemo(() => (live ? holdsOf(view) : []), [live, view]);
+  const pets = useMemo(() => (live ? petsOf(view) : []), [live, view]);
+  const server = wearNowOf(live ? view : null);
+  const [draft, setDraft] = useState<WearNow>(server);
+  const [tab, setTab] = useState<Tab>(item ? "hold" : "look");
+  const [say, setSay] = useState("");
+
+  /* ---------------------------------------------------------------- 送る（保存のボタンは無い） */
+  const sent = useRef<WearNow>(server);
+  const latest = useRef<WearNow>(draft);
+  latest.current = draft;
+  const timer = useRef<number>(0);
+  const dragging = useRef(false);
+  const inFlight = useRef(0);
+  const alive = useRef(true);
+  const actRef = useRef(act);
+  actRef.current = act;
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
+  const push = useCallback(async (w: WearNow) => {
+    if (sameWear(w, sent.current)) return;
+    const before = sent.current;
+    sent.current = w;
+    inFlight.current++;
+    let r: Res4;
+    try {
+      r = await actRef.current({ type: "wear.set", item: w.item, pet: w.pet, x: w.x, y: w.y, s: w.s });
+    } catch {
+      r = { ok: false, why: "down" };
+    }
+    inFlight.current--;
+    if (r.ok || !alive.current) return;
+    /* 断られた: 口の答え（無ければ送る前）に戻して、理由を1行 */
+    const back = r.me ? wearNowOf(r.me) : before;
+    sent.current = back;
+    setDraft(back);
+    setSay(WEAR_WHY[r.why] ?? WEAR_WHY.down);
+  }, []);
+
+  const change = useCallback(
+    (w: WearNow, soon = false) => {
+      setDraft(w);
+      setSay("");
+      window.clearTimeout(timer.current);
+      if (dragging.current) return;
+      timer.current = window.setTimeout(() => void push(w), soon ? 0 : SEND_MS);
+    },
+    [push],
+  );
+
+  /* 閉じたら、まだ送っていない分を送る */
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      if (!sameWear(latest.current, sent.current)) void push(latest.current);
+    },
+    [push],
+  );
+
+  /* 口の答えが替わった（ほかの板で着せ替えた・読み直した）。送っている途中・指を動かしている途中でなければ合わせる */
+  const serverKey = `${server.item}|${server.pet}|${server.x}|${server.y}|${server.s}`;
+  useEffect(() => {
+    if (inFlight.current || dragging.current || timer.current) return;
+    sent.current = server;
+    setDraft(server);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serverKey]);
+  /* 送り終わったら、待ちの印を消す（上の「合わせる」が待ちと見ないように） */
+  useEffect(() => {
+    if (sameWear(draft, sent.current)) timer.current = 0;
+  });
+
+  /* 持ち物の「手に持つ」から来た: その品を持たせて、すぐ送る */
+  const picked = useRef(false);
+  useEffect(() => {
+    if (picked.current || !item || !live) return;
+    picked.current = true;
+    if (holds.some((h) => h.key === item) && latest.current.item !== item) change({ ...latest.current, item }, true);
+  }, [item, live, holds, change]);
+
+  /* ---------------------------------------------------------------- 見本 */
+  const holding = holds.find((h) => h.key === draft.item) ?? null;
+  const carry = carryAt(holding, draft);
+  const petOne = pets.find((p) => p.id === draft.pet) ?? null;
+  const petSrc = petOne?.src ?? null;
+  const movable = live && tab === "hold" && !!carry;
+  const onMove = (x: number, y: number) => {
+    dragging.current = true;
+    setDraft((d) => ({ ...d, x: clampWear("x", x), y: clampWear("y", y) }));
+  };
+  const onMoveEnd = () => {
+    dragging.current = false;
+    change(latest.current);
+  };
+  const nudge = (dx: number, dy: number) => change({ ...latest.current, x: clampWear("x", latest.current.x + dx), y: clampWear("y", latest.current.y + dy) });
+
+  const mini = hasChar ? { body: miniBody, name: name ?? null } : null;
+
+  return (
+    <div className="wd">
+      <div className="wd-top">
+        <Stage body={body} carry={carry} pet={petSrc} mini={mini} movable={movable} onMove={onMove} onMoveEnd={onMoveEnd} onNudge={nudge} />
+        {movable ? (
+          <label className="wd-size">
+            <span>大きさ</span>
+            <input
+              type="range"
+              min={WEAR_RANGE.s[0]}
+              max={WEAR_RANGE.s[1]}
+              step={0.01}
+              value={draft.s}
+              onChange={(e) => change({ ...latest.current, s: clampWear("s", Number(e.target.value)) })}
+            />
+          </label>
+        ) : null}
+        {live ? <Tabs4 tabs={TABS} value={tab} onChange={setTab} label="着せ替えの札" /> : null}
+      </div>
+      {say ? (
+        <p className="wd-say" role="status">
+          {say}
+        </p>
+      ) : null}
+      {tab === "look" || !live ? <Looks shelf={shelf} hasChar={hasChar} /> : null}
+      {live && tab === "hold" ? (
+        holds.length ? (
+          <ul className="u4-grid wd-grid">
+            <li>
+              <button type="button" className="u4-cell wd-none" aria-pressed={!draft.item} onClick={() => change({ ...latest.current, item: null }, true)}>
+                なし
+              </button>
+            </li>
+            {holds.map((h) => (
+              <li key={h.key}>
+                <ItemCell4 art={h.pic} name={h.name} selected={draft.item === h.key} onClick={() => change({ ...latest.current, item: h.key }, true)} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="wd-line">料理を作ると、ここに並びます。</p>
+        )
+      ) : null}
+      {live && tab === "pet" ? (
+        pets.length ? (
+          <ul className="wd-pets">
+            <li>
+              <button type="button" className="wd-petone is-none" aria-pressed={!draft.pet} onClick={() => change({ ...latest.current, pet: null }, true)}>
+                <b>ひとりで歩く</b>
+              </button>
+            </li>
+            {pets.map((p) => (
+              <li key={p.id}>
+                <button type="button" className="wd-petone" aria-pressed={draft.pet === p.id} onClick={() => change({ ...latest.current, pet: p.id }, true)}>
+                  <img src={p.src} alt="" width={64} height={64} loading="lazy" draggable={false} />
+                  <span className="wd-petone-t">
+                    <b>{p.name}</b>
+                    <span className="wd-bond">
+                      <span aria-hidden="true">♥</span> なかよし度 {p.bond}
+                    </span>
+                    <span className="wd-full" role="img" aria-label={`おなか ${p.full.max ? Math.round((p.full.v / p.full.max) * 100) : 0}%${p.full.low ? "。おなかがすいています" : ""}`}>
+                      <span className="wd-full-k" aria-hidden="true">
+                        おなか
+                      </span>
+                      <span className="wd-full-bar" aria-hidden="true">
+                        <i style={{ width: `${p.full.max ? Math.round((p.full.v / p.full.max) * 100) : 0}%` }} className={p.full.low ? "is-low" : undefined} />
+                      </span>
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="wd-line">ペットの家で子を迎えると、いっしょに歩けます。</p>
+        )
+      ) : null}
+      {game === "down" && onRetry ? (
+        <p className="wd-line">
+          手に持つものと、いっしょに歩く子を読めませんでした。
+          <button type="button" className="u4-btn is-sub wd-retry" onClick={onRetry}>
+            もう一度よみこむ
+          </button>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** 姿の札: キャラクターの棚。1枚の人にも「いまの姿」として。キャラクターの無い人は、あやとの姿 */
+function Looks({ shelf, hasChar }: { shelf: ShelfHook | null; hasChar: boolean }) {
+  const s = shelfOf(shelf);
+  if (s.st === "wait") {
+    return (
+      <ul className="wd-looks" aria-busy="true">
+        <li>
+          <span className="wd-look is-wait" />
+        </li>
+      </ul>
+    );
+  }
+  if (s.st === "down") {
+    return (
+      <p className="wd-line">
+        姿の棚を読めませんでした。
+        {shelf ? (
+          <button type="button" className="u4-btn is-sub wd-retry" onClick={shelf.reload}>
+            もう一度よみこむ
+          </button>
+        ) : null}
+      </p>
+    );
+  }
+  if (!hasChar || s.st !== "ok") {
+    return (
+      <ul className="wd-looks">
+        <li>
+          <span className="wd-look is-on" aria-current="true">
+            <span className="wd-look-pic">
+              <img src={AYATO_SRC} alt="" loading="lazy" draggable={false} />
+              <Check />
+            </span>
+            <span className="wd-look-name">いまの姿</span>
+          </span>
+        </li>
+      </ul>
+    );
+  }
+  const now = s.w.wearing.outfit;
+  const one = s.w.outfits.length === 1;
+  return (
+    <>
+      <ul className="wd-looks">
+        {s.w.outfits.map((o) => {
+          const on = o.id === now || one;
+          const src = outfitPic(o, 256);
+          const going = shelf?.busy === o.id;
+          const label = one ? "いまの姿" : outfitName(o);
+          const inner = (
+            <>
+              <span className="wd-look-pic">
+                {src ? <img src={src} alt="" loading="lazy" decoding="async" draggable={false} /> : null}
+                {on ? <Check /> : null}
+                {going ? <span className="wd-look-going" aria-hidden="true" /> : null}
+              </span>
+              <span className="wd-look-name">{label}</span>
+            </>
+          );
+          return (
+            <li key={o.id}>
+              {one ? (
+                <span className="wd-look is-on" aria-current="true">
+                  {inner}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  className={on ? "wd-look is-on" : "wd-look"}
+                  aria-pressed={on}
+                  aria-label={going ? `${label}（着替えています）` : label}
+                  disabled={!!shelf?.busy}
+                  onClick={() => void shelf?.wear(o.id)}
+                >
+                  {inner}
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {shelf?.say ? (
+        <p className="wd-say" role="status">
+          {shelf.say}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+const Check = () => (
+  <span className="wd-check" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 24 24">
+      <path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  </span>
+);
+
+/**
+ * 見本の段。左に大きな見本、右に配信での姿（キャラクターを持つ人だけ）。
+ * `movable` のとき、見本の上を指でなぞると品が付いてくる（押した所へすぐ移る）。矢印のキーでも動く
+ */
+function Stage({
+  body,
+  carry,
+  pet,
+  mini,
+  movable,
+  onMove,
+  onMoveEnd,
+  onNudge,
+}: {
+  body: string;
+  carry: ReturnType<typeof carryAt>;
+  pet: string | null;
+  mini: { body: string; name: string | null } | null;
+  movable: boolean;
+  onMove?: (x: number, y: number) => void;
+  onMoveEnd?: () => void;
+  onNudge?: (dx: number, dy: number) => void;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const frame = useRef<Rect | null>(null);
+  const drag = useRef<number | null>(null);
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const read = () => setW(Math.round(el.clientWidth));
+    read();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const at = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const f = frame.current;
+    const r = box.current?.getBoundingClientRect();
+    if (!f || !r || f.width <= 0 || f.height <= 0) return null;
+    return { x: (e.clientX - r.left - f.left) / f.width, y: (e.clientY - r.top - f.top) / f.height };
+  };
+  const down = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!movable || !onMove) return;
+    const p = at(e);
+    if (!p) return;
+    drag.current = e.pointerId;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    onMove(p.x, p.y);
+  };
+  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (drag.current !== e.pointerId || !onMove) return;
+    const p = at(e);
+    if (p) onMove(p.x, p.y);
+  };
+  const up = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (drag.current !== e.pointerId) return;
+    drag.current = null;
+    onMoveEnd?.();
+  };
+  const key = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (!movable || !onNudge) return;
+    const d: Record<string, [number, number]> = { ArrowLeft: [-KEY_STEP, 0], ArrowRight: [KEY_STEP, 0], ArrowUp: [0, -KEY_STEP], ArrowDown: [0, KEY_STEP] };
+    const v = d[e.key];
+    if (!v) return;
+    e.preventDefault();
+    onNudge(v[0], v[1]);
+  };
+  /* 体を収める範囲: 横は箱の 6 割（品と子の置き場を左右に残す）、縦は床から上の 8 割強（頭の上に品を置ける） */
+  const area: Rect = { left: w * 0.2, top: STAGE_H * 0.13, width: w * 0.6, height: STAGE_H * 0.8 };
+  return (
+    <div className={mini ? "wd-stage has-mini" : "wd-stage"}>
+      <div
+        ref={box}
+        className={movable ? "wd-big is-movable" : "wd-big"}
+        style={{ height: STAGE_H }}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+        onKeyDown={key}
+        tabIndex={movable ? 0 : undefined}
+        role={movable ? "group" : undefined}
+        aria-label={movable ? "手に持つものの位置。指でなぞるか、矢印のキーで動かします" : undefined}
+        aria-hidden={movable ? undefined : true}
+      >
+        <span className="wd-floor" aria-hidden="true" />
+        {w > 0 ? <Dressed body={body} carry={carry} pet={pet} width={w} height={STAGE_H} area={area} mode="stage" frame={frame} cue={movable} /> : null}
+      </div>
+      {mini ? (
+        <figure className="wd-mini">
+          <figcaption>配信での姿</figcaption>
+          <div className="wd-mini-box" style={{ width: MINI_W, height: MINI_H }} aria-hidden="true">
+            <span className="wd-mini-plate">{mini.name ?? ""}</span>
+            <div className="wd-mini-char">
+              <Dressed body={mini.body} carry={carry} pet={pet} width={MINI_W - 12} height={MINI_H - 40} mode="alert" />
+            </div>
+          </div>
+        </figure>
+      ) : null}
+    </div>
+  );
+}

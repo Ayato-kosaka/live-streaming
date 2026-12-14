@@ -109,6 +109,27 @@ export function holdBack(onPop: () => void, name = "overlay"): () => void {
   };
 }
 
+/**
+ * 履歴の段を増やさずに、いまの段の道を書き換える（紹介の面の「あやと島へ」の `?walk=1` を外す）。
+ *
+ * Next.js は履歴の口（`history.replaceState`）を包んでいて、印（`__NA`）の無い状態を渡されると、印と木を写したうえで
+ * 自分の道も書き換える。だから印を外して渡す（外さないと、Next.js の道は `?walk=1` のまま残る）。
+ *
+ * ところが、`/?walk=1` を直に開いたときの1回目の描画では、Next.js はまだ口を包んでいない（包むのは Next.js の外側の
+ * 部品の effect で、島の部品の effect より後に走る）。そこで印を外して渡すと、**印が履歴から落ちる。** その上に積んだ段
+ * （近景・メニュー・板）もみな印を持たず、板を「×」で閉じて段を戻したとき、Next.js は印の無い段をよそのページと見て
+ * ページを読み直す（島の上でなく表紙へ戻される。2026-12-14、撮影の道具が見つけた）。書き換えたあとに印が消えていたら、戻す。
+ * @param url 書き換えたあとの道（同じページの中）
+ */
+export function replaceUrl(url: string): void {
+  const was = (window.history.state as Record<string, unknown> | null) ?? {};
+  const st: Record<string, unknown> = { ...was };
+  delete st.__NA;
+  window.history.replaceState(st, "", url);
+  const now = (window.history.state as Record<string, unknown> | null) ?? {};
+  if (was.__NA !== undefined && now.__NA === undefined) window.history.replaceState({ ...now, __NA: was.__NA }, "");
+}
+
 /** 確かめの道具のための口（いま積んでいる段の名前。下から） */
 export function backLayers(): string[] {
   return stack.map((l) => l.name);

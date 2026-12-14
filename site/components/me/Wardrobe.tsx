@@ -8,24 +8,15 @@ import {
   type Wardrobe as Shelf,
 } from "@/lib/api";
 import { useAuth, withRead } from "@/lib/auth";
-import Icon from "@/components/ui/IconCore";
-import { HeldOver } from "@/components/ui/HeldDish";
-import { heldOf } from "@/lib/held";
-import "./wardrobe.css";
 
-/* 着せ替え（棚）。**本人が、自分のキャラクターの棚から「いま着る絵」を選ぶ。**
+/* 着せ替えの棚（キャラクターの絵）を読んで、着替える。**本人が、自分のキャラクターの棚から「いま着る絵」を選ぶ。**
    決まりは `docs/island-character.md` 5章（C-1〜C-9）、理由は決定の記録 0040。
 
-   ## 出すのは、選ぶものがある人にだけ
+   ## 並べるのは、着せ替えの板（1か所）
 
-   棚が1枚以下・キャラクターが居ない・読めなかった人には**何も出さない。**
-   `/me` でも `/tip` でも、ここは主役ではない。読めなかったときに札を出して場所を取ると、
-   選ぶものの無い大多数の人に、使わない紙を1枚見せることになる。
-
-   ## 2か所で同じ部品
-
-   `/me`（`MyPage.tsx`）と応援所（`components/tip/TipWear.tsx`）は、同じ `useMyShelf` と
-   同じ `Wardrobe` を使う。**並べ方・押したときの動き・断られたときの字を1か所に置く**
+   棚を並べて押させるのは、着せ替えの板（`components/wardrobe/WearPanel.tsx` の「姿」の札）だけ。
+   島のくらし・`/me`（`MyPage.tsx`）・応援所（`components/tip/TipWear.tsx`）の3つの入口が同じ板を開く（VU-34）。
+   ここは棚の読み（`useMyShelf`）と、絵・名前の引き方だけを持つ。**押したときの動き・断られたときの字を1か所に置く**
    （`docs/island-standards.md` 33.1）。 */
 
 /** 棚の読み。`none` は「読めたが、選ぶものが無い」 */
@@ -51,7 +42,7 @@ export function outfitName(o: Outfit): string {
   return Number.isNaN(d.getTime()) ? "この絵" : `${d.getFullYear()}年${d.getMonth() + 1}月の絵`;
 }
 
-/** 選ぶものがあるか（棚が2枚以上）。**1枚以下の人には着せ替えを出さない** */
+/** 選ぶものがあるか（棚が2枚以上）。`/me` の立ち位置の絵を、棚の「いま着ている1枚」から引くか（`MyPage.tsx`） */
 export const canPick = (s: MyShelf): s is Extract<MyShelf, { st: "ok" }> =>
   s.st === "ok" && s.w.outfits.length >= 2;
 
@@ -154,85 +145,4 @@ export function useMyShelf(on: boolean): ShelfHook {
   }, [on, load]);
 
   return { s, busy, say, wear, reload };
-}
-
-/**
- * 棚の絵を並べて、押すと着替える。**選ぶものが無い人には何も描かない。**
- *
- * いま着ている1枚は、印（チェック）と字の両方で言う（色だけで言わない）。
- * 押しているあいだは、どれも押せない（1日の回数を二重押しで減らさない）。
- *
- * `stage` を付けると、棚の上に**いま着ている1枚を大きく**出す（`/me`）。
- * `/me` の名前の横の絵は 84px で、着替えても目が行かない（2026-12-03 の録画で、
- * 押した本人が変わったことに気づきにくかった）。押した手元で、大きく入れ替わるのを見せる。
- * 入れ替わったときだけ1回はずむ（開いたときは、はずまない）。
- */
-export default function Wardrobe({ shelf, stage = false }: { shelf: ShelfHook; stage?: boolean }) {
-  const { s, busy, say, wear } = shelf;
-  const worn = wornOutfit(s);
-  const wornId = worn?.id ?? null;
-  /* 最初に見た1枚。これと違う1枚になったら「着替えた」 */
-  const first = useRef<string | null>(null);
-  if (first.current === null && wornId) first.current = wornId;
-  const changed = !!wornId && first.current !== null && first.current !== wornId;
-  useEffect(() => {
-    if (changed) first.current = "";
-  }, [changed]);
-  if (!canPick(s)) return null;
-  const now = s.w.wearing.outfit;
-  const big = worn ? outfitPic(worn, 640) : null;
-  return (
-    <div className="wr">
-      {stage && worn && (
-        <div className="wr-stage" aria-live="polite">
-          <span className="wr-stage-pic">
-            {big ? (
-              <img key={worn.id} src={big} alt="" decoding="async" data-pop={changed ? "" : undefined} />
-            ) : null}
-            {/* 持たせた料理（決定の記録 0057）。棚のマスには出さない——どの絵を着ても同じ料理なので */}
-            {big ? <HeldOver key={`held-${worn.id}`} held={heldOf(s.w.wearing.dish)} /> : null}
-          </span>
-          <span className="wr-stage-name">
-            <span className="wr-stage-k">いま着ている</span>
-            {outfitName(worn)}
-          </span>
-        </div>
-      )}
-      <ul className="wr-grid">
-        {s.w.outfits.map((o) => {
-          const on = o.id === now;
-          const src = outfitPic(o, 256);
-          const going = busy === o.id;
-          return (
-            <li key={o.id}>
-              <button
-                type="button"
-                className="wr-one"
-                aria-pressed={on}
-                disabled={!!busy}
-                data-going={going ? "" : undefined}
-                onClick={() => void wear(o.id)}
-              >
-                <span className="wr-pic">
-                  {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : null}
-                  {on && (
-                    <span className="wr-mark" aria-hidden>
-                      <Icon name="check" size={14} />
-                    </span>
-                  )}
-                </span>
-                <span className="wr-name">{outfitName(o)}</span>
-                <span className="wr-state">{going ? "着替えています…" : on ? "いま着ている" : "これを着る"}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      {say && (
-        <p className="wr-say" role="status">
-          {say}
-        </p>
-      )}
-    </div>
-  );
 }

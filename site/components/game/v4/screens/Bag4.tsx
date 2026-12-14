@@ -14,6 +14,7 @@
 import { useMemo, useState } from "react";
 import { Coin, Jewel } from "../../ui";
 import type { BagItem4, BagTab4, Body4, Res4, View4 } from "../api4";
+import { Help4 } from "../Help4";
 import { WorldPanel4, Tabs4 } from "../ui/panel";
 import { ItemCell4 } from "../ui/ItemCell4";
 import { Stars4 } from "../ui/state";
@@ -81,7 +82,7 @@ export default function Bag4({
   );
 
   return (
-    <WorldPanel4 title="持ち物" onClose={onClose} head={head} id="bag" tall>
+    <WorldPanel4 title="持ち物" onClose={onClose} head={head} help={<Help4 id="bag" />} id="bag" tall>
       {sel ? (
         <div className="bg5-detail" data-item={sel.it.key}>
           <button type="button" className="bg5-back" onClick={() => setPick(null)}>

@@ -69,7 +69,6 @@ import { makeGeo } from "../layout";
 import { ARRIVE, FOLK_MAX, createScene, type ExtraSpot, type Scene, type SceneView, type WalkerIn } from "../scene";
 import { mockWalk, restWalk, startWalk, type WalkLink } from "../walkers";
 import { keeperOf } from "../keepers";
-import { NAMES } from "../words";
 import { Sheet } from "../ui";
 import Talk, { type TalkNow } from "../Talk";
 import { talkLines } from "../talk";
@@ -787,7 +786,6 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         petshop: "pet",
         busstop: "travel",
         tower: "photo",
-        ...(WearScreen4 ? { wardrobe: "wear" as const } : {}),
       };
       if (board[id]) {
         setCookAt(id === "recipe" ? "recipe" : "kitchen");
@@ -799,7 +797,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   arrive.current = (id) => (id.startsWith("folk:") ? openTalk(id.slice(5)) : doSpot(id));
   farTap.current = (id) => {
     if (id.startsWith("plot:") || id.startsWith("town:")) return doSpot(id);
-    const name = id === "wardrobe" ? NAMES.wear : Object.values(PLACES4).find((p) => PLACE_SPOT[p.id] === id)?.name;
+    const name = Object.values(PLACES4).find((p) => PLACE_SPOT[p.id] === id)?.name;
     if (name) say(`${name}。島を歩いて、戸口から入ってね`);
   };
 
@@ -834,7 +832,6 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       petshop: "ペットの家に入る",
       busstop: "旅に出る",
       tower: "展望台にのぼる",
-      ...(WearScreen4 ? { wardrobe: "着せ替えをする" } : {}),
     };
     return LABEL[focus] ? { label: LABEL[focus], run, tone: "main" } : null;
   }, [claimed, folkNear, mode, focus, doSpot, openTalk, view, island]);
@@ -940,9 +937,12 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         }
         return needIn(hobbyBoard4(h));
       }
-      /* 着せ替えの画面は次の段。それまで開かない */
-      if (id === "wear" && !WearScreen4) return;
-      if (id === "wear") setWearItem(null);
+      /* 着せ替えは、ログインしていなくても開く（板がログインの1押しを出す。VU-35）。島のきせかえ小屋からは開かない（VU-37） */
+      if (id === "wear") {
+        if (!WearScreen4) return;
+        setWearItem(null);
+        return openBoard("wear");
+      }
       if (id === "level") setLevelAt(null);
       needIn(id);
     },
@@ -1134,7 +1134,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const ownFrame = !!boardId && (SCREENS4.has(boardId) || (!!hobbyOfBoard4(boardId) && !!HobbyScreen4));
 
   /** 自分で枠を持つ画面を、いま描けるか（くらしが読めていない間は、行き方だけ描ける） */
-  const ownNow = ownFrame && (!!view || boardId === "route");
+  const ownNow = ownFrame && (!!view || boardId === "route" || (boardId === "wear" && !!WearScreen4));
   const sheets = sheet && !ownNow && (
     <div className="play-sheets p4-sheets">
       {sheet.kind === "board" && ownFrame && (
@@ -1164,7 +1164,14 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   );
 
   /* 自分で枠を持つ画面は、シートの箱（`.play-sheets`。押す面を覆う）の外に出す */
-  const own = ownNow && boardId ? (view ? boardOf(boardId, view) : <Route4 view={null} onClose={closeSheet} onGo={goRoute} />) : null;
+  const own =
+    ownNow && boardId
+      ? view
+        ? boardOf(boardId, view)
+        : boardId === "wear" && WearScreen4
+          ? <WearScreen4 view={null} item={null} busy={busy} api={boardApi} close={closeSheet} />
+          : <Route4 view={null} onClose={closeSheet} onGo={goRoute} />
+      : null;
 
   /* HUD の置き場を、島の枠へ渡す（枠の「島をながめる」「見わたす」を左の列へ移す。`isle4.css`） */
   useEffect(() => {

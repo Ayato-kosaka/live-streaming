@@ -195,14 +195,18 @@
     animation: none;
   }
 }
+/* 見出しの行は「？」の吹き出しの基準（`Help4.tsx`。吹き出しは行のすぐ下に出る。基準が無いと板の下の端、画面の外に出る） */
 .u4-head {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 64px;
   padding: 8px 12px 4px 20px;
 }
-.u4-title:focus { outline: none; }
+/* 開いたときに焦点を移す見出し（読み上げのため）。押すものではないので、読み込みのときの輪を出さない（押せるものの輪は残す） */
+.u4-title:focus,
+.u4-title:focus-visible { outline: none; }
 .u4-title {
   flex: 1 1 auto;
   margin: 0;
@@ -210,6 +214,9 @@
   font-size: 20px;
   font-weight: 900;
 }
+/* 「？」を持つ見出しは字の幅だけ取り、「？」を字のすぐ右に置く（残りは `.u4-fill`） */
+.u4-title.is-help { flex: 0 1 auto; }
+.u4-fill { flex: 1 1 auto; }
 /* 数が増える板（持ち物など）は、0件でも数百件でも同じ背（VU-9） */
 .u4-panel.is-tall { height: 80svh; }
 @media (min-width: 640px) { .u4-panel.is-tall { height: min(80svh, 760px); } }

@@ -10,6 +10,7 @@
 
 import type { View4 } from "../api4";
 import { DISTRICTS4, PLACES4, PLACE_IDS4 } from "../district";
+import { Help4 } from "../Help4";
 import { WorldPanel4 } from "../ui/panel";
 import { MenuIcon4 } from "../Menu4";
 import { HOBBY_NAME4, PLACE_HOBBY4, placeArt4 } from "./table4";
@@ -22,7 +23,7 @@ export default function Route4({ view, onClose, onGo }: { view: View4 | null; on
     return !h || !!view?.hobbies?.find((x) => x.id === h)?.open;
   };
   return (
-    <WorldPanel4 title="行き方" onClose={onClose} id="route">
+    <WorldPanel4 title="行き方" onClose={onClose} help={<Help4 id="route" />} id="route">
       {DISTRICTS4.map((d) => {
         const places = PLACE_IDS4.map((id) => PLACES4[id]).filter((p) => p.district === d.id);
         if (!places.length) return null;
