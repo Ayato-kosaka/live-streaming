@@ -86,8 +86,8 @@ export function hobbyXp4(s: Life4, h: Hobby4): HobbyXp4 {
 
 /** 能力（伸びるもの。V-C10-2） */
 export type HobbySkill4 =
-  /** 旅歩き: 持ち帰る食材が増える（K-22） */
-  | "haul"
+  /** 旅歩き: 持ち帰る食材が増える（K-22。増える数は返さない。V-C01-5） */
+  | "carry"
   /** クッキング: 押せる時間がのびる（K-69） */
   | "grace"
   /** クッキング: 高い星が出やすくなる（K-71） */
@@ -117,8 +117,8 @@ export type HobbyGain4 =
   | {kind: "landmark"; name: string | null; photo: string | null}
   /** いっしょに暮らせる子の数 */
   | {kind: "pets"; n: number}
-  /** 伸びる能力（`n` は持ち帰る食材の上乗せの数だけ） */
-  | {kind: "skill"; id: HobbySkill4; n?: number};
+  /** 伸びる能力（どれだけ伸びるかの数は返さない。画面で仕組みを説明しない。V-C01-5） */
+  | {kind: "skill"; id: HobbySkill4};
 
 /** 梯子の1段 */
 export type HobbyStep4 = {level: number; gains: HobbyGain4[]};
@@ -160,7 +160,7 @@ function travelAt(lv: number): HobbyGain4[] {
     }
   }
   if (grew(lv, levelBonus)) {
-    out.push({kind: "skill", id: "haul", n: levelBonus(lv)});
+    out.push({kind: "skill", id: "carry"});
   }
   return out;
 }

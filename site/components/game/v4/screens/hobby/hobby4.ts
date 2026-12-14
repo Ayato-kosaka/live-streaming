@@ -16,7 +16,7 @@ import { HOBBY_NAME4, iconSrc4 } from "../table4";
 /* ================================================================ 口の欄の形 */
 
 /** 伸びる能力（`hobbyview.ts` の `HobbySkill4`） */
-export type HobbySkill4 = "haul" | "grace" | "cookLuck" | "edit" | "rareMeet" | "camera" | "trick";
+export type HobbySkill4 = "carry" | "grace" | "cookLuck" | "edit" | "rareMeet" | "camera" | "trick";
 
 /** そのレベルで増えるもの1つ（`hobbyview.ts` の `HobbyGain4`） */
 export type HobbyGain4 =
@@ -27,7 +27,7 @@ export type HobbyGain4 =
   | { kind: "shop"; name: string | null; photo: string | null }
   | { kind: "landmark"; name: string | null; photo: string | null }
   | { kind: "pets"; n: number }
-  | { kind: "skill"; id: HobbySkill4; n?: number };
+  | { kind: "skill"; id: HobbySkill4 };
 
 /** 梯子の1段 */
 export type HobbyStep4 = { level: number; gains: HobbyGain4[] };
@@ -146,15 +146,14 @@ const STAR_WHAT: Partial<Record<Hobby4, string>> = {
 };
 
 /**
- * 伸びる能力の1行（遊ぶ人の言葉。内部の数は出さない。持ち帰る食材だけ遊ぶ人の数）。
+ * 伸びる能力の1行（遊ぶ人の言葉。どれだけ伸びるかの数は出さない。V-C01-5）。
  * @param id 能力
- * @param n 持ち帰る食材の上乗せ
  * @return 字
  */
-function skillLine(id: HobbySkill4, n?: number): string {
+function skillLine(id: HobbySkill4): string {
   switch (id) {
-    case "haul":
-      return `旅で持ち帰る食材 +${n ?? 1}`;
+    case "carry":
+      return "旅で持ち帰る食材が増える";
     case "grace":
       return "ちょうどいい時を逃しにくくなる";
     case "cookLuck":
@@ -194,7 +193,7 @@ export function gainLook4(h: Hobby4, g: HobbyGain4): GainLook4 {
     case "pets":
       return { art: icon, label: `${g.n}匹`, what: "いっしょに暮らせる子" };
     case "skill":
-      return { art: icon, label: skillLine(g.id, g.n), what: "上手になる" };
+      return { art: icon, label: skillLine(g.id), what: "上手になる" };
   }
 }
 

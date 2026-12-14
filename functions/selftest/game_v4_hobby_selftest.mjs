@@ -171,8 +171,9 @@ const checks = [
         if (!same(at(L, lv, "ride").map((g) => g.id).sort(), rides.sort())) return `Lv${lv} の乗り物が違う`;
         const b = env.K["K-22"].levelBonus;
         const up = lv >= 2 && b[lv - 1] > b[lv - 2];
-        const haul = at(L, lv, "skill").filter((g) => g.id === "haul");
-        if (up !== (haul.length === 1) || (up && haul[0].n !== b[lv - 1])) return `Lv${lv} の持ち帰りの上乗せが違う`;
+        const carry = at(L, lv, "skill").filter((g) => g.id === "carry");
+        if (up !== (carry.length === 1)) return `Lv${lv} の持ち帰りの上乗せが違う`;
+        if (carry.some((g) => "n" in g)) return `Lv${lv} で持ち帰る数を返した（V-C01-5）`;
       }
       const c0 = at(L, 1, "city")[0];
       if (!c0.name || c0.food !== env.content.CITIES4[0].regional[0]) return "都市の名前か絵に使う素材が無い";
