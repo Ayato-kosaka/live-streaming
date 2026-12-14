@@ -13,8 +13,9 @@
  *   歩いて行ける形で置く。採集の場所は、口の答えで出ているものだけ食材の絵を足元に置き、近づくと決めるボタンが
  *   「拾う」「揺する」「掘る」になる。地区に入ったら、帯に地区の名前を1回出す
  * - 休む場所に入ると `rest.start`、出ると `rest.stop` を送る（V-D03-4。`district.ts` の `restIntent`）
- * - 施設に着いて決めるボタンを押すと、Ver.4 の板がシートで開く。板は確かめ台の部品（`*Bench.tsx`）を**中身を直さずに**
- *   包み、**1枚ずつ受け止め（`Guard`）の中に置く。** 描けなかった板には「いま開けませんでした」とだけ出し、
+ * - 施設に着いて決めるボタンを押すと、Ver.4 の板が開く。乗り場・宿の台所・レシピ屋・売店・市場は施設の画面
+ *   （`screens/place/`。全画面）、まだ画面の無い施設は確かめ台の部品（`*Bench.tsx`）を**中身を直さずに**シートで包む。
+ *   どれも**1枚ずつ受け止め（`Guard`）の中に置く。** 描けなかった板には「いま開けませんでした」とだけ出し、
  *   口の答えが替わったら描き直す（V-X08-6）。島とほかの板は、そのまま動く
  * - Ver.4 に無い遊びの建物（畑・冒険・動物病院・野鳥の巣箱）は、決めるボタンの的にしない（撤去は #1776）
  *
@@ -76,17 +77,15 @@ import { LandmarkSheet } from "../IslandSheet";
 import type { PlayProps } from "../PlayLayer";
 import { realApi4, type Body4, type Hobby4, type Res4, type View4 } from "./api4";
 import { DECK4, DISTRICTS4, EATS4, GATHER4, ISLAND4, PLACES4, districtAt, placeOf, restIntent, restNear, type DistrictId4 } from "./district";
-import { travelLine } from "./TravelBench";
-import { shopLine } from "./ShopBench";
-import { marketLine } from "./MarketBench";
 import { boostLine, boostOf } from "./Boost";
-import TravelBench from "./TravelBench";
-import CookBench from "./CookBench";
 import GourmetBench from "./GourmetBench";
 import PhotoBench from "./PhotoBench";
-import ShopBench from "./ShopBench";
-import MarketBench from "./MarketBench";
 import PetBench from "./PetBench";
+import Station4 from "./screens/place/Station4";
+import Kitchen4 from "./screens/place/Kitchen4";
+import RecipeShop4 from "./screens/place/RecipeShop4";
+import Store4 from "./screens/place/Store4";
+import MarketPlace4 from "./screens/place/MarketPlace4";
 import { V4Defs } from "./ui";
 import Guard from "./Guard";
 import Menu4, { HOBBY4_NAME, type Tile4 } from "./Menu4";
@@ -140,8 +139,8 @@ const TITLE: Partial<Record<Board4, string>> = {
   pet: "ペット",
 };
 
-/** 自分で見出しと枠を持つ画面（`screens/`。全画面と世界を残す板） */
-const SCREENS4: ReadonlySet<Board4> = new Set<Board4>(["level", "daily", "bag", "route", "wear"]);
+/** 自分で見出しと枠を持つ画面（`screens/`。全画面と世界を残す板。施設の画面は `screens/place/`） */
+const SCREENS4: ReadonlySet<Board4> = new Set<Board4>(["level", "daily", "bag", "route", "wear", "store", "market", "cook", "travel"]);
 /** 世界を残す板（開いていても HUD を消さない。VU-5・VU-14） */
 const WORLD4: ReadonlySet<Board4> = new Set<Board4>(["bag", "route", "wear"]);
 
@@ -210,6 +209,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const [tick, setTick] = useState(0);
   const [focus, setFocus] = useState<string | null>(null);
   const [sheet, setSheet] = useState<Sheet4 | null>(null);
+  /** クッキングの板を、宿の台所とレシピ屋のどちらで開いたか（板の名前はどちらも `cook`） */
+  const [cookAt, setCookAt] = useState<"kitchen" | "recipe">("kitchen");
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef(0);
   const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
@@ -339,7 +340,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       let line: string | null;
       let bad = false;
       if (r.ok) {
-        line = travelLine(r.got) ?? shopLine(r.got, r.me.travel?.names?.foods) ?? marketLine(r.got) ?? boostLine(r.got);
+        /* 旅・売店・市場・クッキングの結果は、施設の画面が自分の知らせで返す（`screens/place/`） */
+        line = boostLine(r.got);
       } else {
         if (quiet) return;
         line = whyOf(r.why);
@@ -650,6 +652,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     els.keys.focus({ preventScroll: true });
   }, [els.keys]);
   const sheetOpen = sheet !== null;
+  /* 板を閉じたら、クッキングの板は宿の台所に戻す（レシピ屋で開いたのは、レシピ屋に着いたときだけ） */
+  useEffect(() => {
+    if (!sheetOpen) setCookAt("kitchen");
+  }, [sheetOpen]);
   const closeRef = useRef(closeSheet);
   closeRef.current = closeSheet;
   useEffect(() => {
@@ -780,7 +786,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         tower: "photo",
         ...(WearScreen4 ? { wardrobe: "wear" as const } : {}),
       };
-      if (board[id]) needIn(board[id]);
+      if (board[id]) {
+        setCookAt(id === "recipe" ? "recipe" : "kitchen");
+        needIn(board[id]);
+      }
     },
     [gatherAt, needIn, leave, island, openBoard],
   );
@@ -1070,25 +1079,29 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "store":
         return (
           <Guard name="売店" reset={v}>
-            <ShopBench v={v} busy={busy} onSend={send} />
+            <Store4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
           </Guard>
         );
       case "market":
         return (
           <Guard name="市場" reset={v}>
-            <MarketBench v={v} busy={busy} onSend={send} />
+            <MarketPlace4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
           </Guard>
         );
       case "cook":
-        return (
-          <Guard name="クッキング" reset={v}>
-            <CookBench view={v} api={boardApi} onView={setViewFromBoard} />
+        return cookAt === "recipe" ? (
+          <Guard name="レシピ屋" reset={v}>
+            <RecipeShop4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
+          </Guard>
+        ) : (
+          <Guard name="宿の台所" reset={v}>
+            <Kitchen4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
           </Guard>
         );
       case "travel":
         return (
-          <Guard name="旅歩き" reset={v}>
-            <TravelBench t={v.travel} boost={boost} busy={busy} onSend={send} />
+          <Guard name="乗り場" reset={v}>
+            <Station4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
           </Guard>
         );
       case "gourmet":

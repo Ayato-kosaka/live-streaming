@@ -1,0 +1,254 @@
+"use client";
+
+/**
+ * **乗り場の画面（旅歩き）。**（VU-60・VU-61・V-C01・V-C02・V-E04-3。全画面）
+ *
+ * - 上に乗り場のイラスト。行き先の都市（絵）と乗り物（絵）を選んで、画面の下の1つのボタンで出す
+ * - 出ている旅は、行き先と乗り物の絵と、残りの時間の帯。帰ってきた旅は、画面の下のボタンが「受け取る」に替わる
+ *   （一番の操作は1つ。VU-7）
+ * - 受け取ったら、持ち帰った品の絵を出す。珍品は食材より先に大きく、どの配信の都市かを添える（V-E04-3）
+ * - 選ぶところには都市・乗り物・かかる時間だけを出し、持ち帰る数と確率を出さない（V-C01-5）。まだ行けない都市・
+ *   乗れない乗り物は影絵にし、押すと「レベルが上がると行けます」を知らせで返す（数を出さない。VU-61）
+ * - 時間短縮（ジュエル・広告）は出ている旅にだけ置く（`Hurry4.tsx`）
+ *
+ * 口は確かめ台と同じ: 出す `{type: "trip.go", city, ride}`・受け取る `{type: "trip.take", slot}`。
+ */
+
+import { useEffect, useMemo, useState } from "react";
+import { Coin } from "../../../ui";
+import type { BagItem4, Body4, Received4, Ride4 } from "../../api4";
+import { boostLine, boostOf } from "../../Boost";
+import { ItemCell4 } from "../../ui/ItemCell4";
+import { itemLook4 } from "../table4";
+import Hurry4 from "./Hurry4";
+import { Lock4, PlaceScreen4, useAct4, type PlaceProps4 } from "./facility4";
+import { cityArt4, rideArt4 } from "./look4";
+
+/** かかる時間を「10分」「8時間」「1時間30分」に */
+const span = (min: number) => (min % 60 === 0 ? `${min / 60}時間` : min > 60 ? `${Math.floor(min / 60)}時間${min % 60}分` : `${min}分`);
+
+/** 帰るまでの残りを「あと 9:41」「あと 2:05:00」に */
+function left(ms: number): string {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const ss = String(s % 60).padStart(2, "0");
+  return h ? `あと ${h}:${String(m).padStart(2, "0")}:${ss}` : `あと ${m}:${ss}`;
+}
+
+/** 配信の日付（`2025-10-03` → 2025年10月3日の配信） */
+const streamDay = (date: string) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(date);
+  return m ? `${m[1]}年${Number(m[2])}月${Number(m[3])}日の配信` : null;
+};
+
+/** 受け取った旅（持ち帰った品は、受け取ったあとの持ち物から絵を引く） */
+type Got = { r: Received4; rare: BagItem4 | null; items: { it: BagItem4; n: number; art: string; name: string }[] };
+
+export default function Station4({ view, busy, send, notice, onBack }: PlaceProps4) {
+  const t = view.travel;
+  const boost = boostOf(view);
+  const act = useAct4(send, notice);
+  const openCities = t.cities.filter((c) => c.open);
+  const openRides = t.rides.filter((r) => r.open);
+  const [city, setCity] = useState<string>(openCities[openCities.length - 1]?.id ?? "");
+  const [ride, setRide] = useState<Ride4>(openRides[0]?.id ?? "walk");
+  const [got, setGot] = useState<Got | null>(null);
+  const [fresh, setFresh] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+
+  /* 帰っていない旅があるあいだだけ、1秒ごとに残りを進める（受け取れるかは口が決める） */
+  const waiting = t.trips.some((x) => x.endsAt > now);
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [waiting]);
+
+  const cityOf = (id: string | null) => t.cities.find((c) => c.id === id);
+  const rideOf = (id: string | null) => t.rides.find((r) => r.id === id);
+  const pick = t.cities.find((c) => c.id === city && c.open);
+  const by = t.rides.find((r) => r.id === ride && r.open);
+  const full = t.trips.length >= t.slots;
+  const ready = useMemo(() => t.trips.filter((x) => x.ready || x.endsAt <= now), [t.trips, now]);
+
+  const go = async () => {
+    if (!pick || !by) return;
+    const r = await act({ type: "trip.go", city: pick.id, ride: by.id });
+    if (r.ok) {
+      const sent = r.got?.sent as { slot?: string } | undefined;
+      setFresh(sent?.slot ?? null);
+      setNow(Date.now());
+      notice({ text: `${pick.name}へ、${by.name}で出発した`, art: cityArt4(pick.id) });
+    }
+  };
+
+  /* 時間短縮の結果は知らせで返す（ジュエルで帰った・広告で早めた） */
+  const hurry = async (body: Body4) => {
+    const r = await act(body);
+    if (r.ok && r.got?.boost) notice({ text: boostLine(r.got) ?? "", tone: "done" });
+    return r;
+  };
+
+  const take = async (slot: string) => {
+    const r = await act({ type: "trip.take", slot });
+    if (!r.ok) return;
+    const rec = (r.got?.trip as Received4 | undefined) ?? null;
+    setNow(Date.now());
+    if (!rec) return;
+    const bag = r.me.bag?.items ?? [];
+    const rare = rec.rare ? (bag.find((x) => x.tab === "rare" && x.id === rec.rare) ?? null) : null;
+    const items: Got["items"] = [];
+    for (const [key, n] of Object.entries(rec.items)) {
+      if (!(n > 0)) continue;
+      const it = bag.find((x) => x.key === key);
+      const look = it ? itemLook4(it) : null;
+      if (it && look?.art) items.push({ it, n, art: look.art, name: look.name });
+    }
+    setGot({ r: rec, rare, items });
+  };
+
+  /* 一番の操作（1つ）: 帰ってきた旅があれば受け取る、なければ出す */
+  const first = ready[0];
+  const main = first ? (
+    <button type="button" className="u4-btn" disabled={busy} onClick={() => void take(first.slot)}>
+      {cityOf(first.city)?.name ?? "旅"}から帰ってきた旅を受け取る
+    </button>
+  ) : (
+    <>
+      {full ? <p className="pl4-foot-line">帰ってきた旅を受け取ると、次の旅に出られます</p> : null}
+      <button type="button" className="u4-btn" disabled={busy || full || !pick || !by} onClick={() => void go()}>
+        {pick && by ? `${pick.name}へ ${by.name}で出発` : "行き先を選んでね"}
+      </button>
+    </>
+  );
+
+  const rare = got?.rare ? itemLook4(got.rare) : null;
+  const rareFrom = got?.rare?.from;
+
+  return (
+    <PlaceScreen4 place="busstop" title="乗り場" help="travel" onBack={onBack} main={main}>
+      <h3 className="pl4-h">出ている旅</h3>
+      <ul className="st4-trips">
+        {Array.from({ length: Math.max(t.slots, t.trips.length) }, (_, i) => {
+          const x = t.trips[i];
+          if (!x) {
+            return (
+              <li key={`free-${i}`} className="st4-trip is-free">
+                旅に出られます
+              </li>
+            );
+          }
+          const c = cityOf(x.city);
+          const r = rideOf(x.ride);
+          const home = x.ready || x.endsAt <= now;
+          const total = Math.max(1, x.endsAt - x.startedAt);
+          const pct = home ? 100 : Math.round(Math.min(1, Math.max(0, (now - x.startedAt) / total)) * 100);
+          const cost = boost?.trips[x.slot];
+          const cls = ["st4-trip", home ? "is-ready" : "", fresh === x.slot ? "is-new" : ""].filter(Boolean).join(" ");
+          return (
+            <li key={x.slot} className={cls} data-slot={x.slot}>
+              <span className="st4-city">{cityArt4(x.city) ? <img src={cityArt4(x.city)!} alt="" width={56} height={56} /> : null}</span>
+              <span className="st4-where">
+                {c?.name ?? "旅"}
+                {rideArt4(x.ride) ? <img src={rideArt4(x.ride)!} alt={r?.name ?? ""} width={44} height={26} /> : null}
+              </span>
+              {home ? (
+                <span className="st4-home">
+                  <span className="u4-done">帰ってきた</span>
+                </span>
+              ) : (
+                <span className="st4-time">
+                  <span className="st4-road" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="旅の残り">
+                    <span className="u4-meter-bar" aria-hidden="true">
+                      <i style={{ width: `${pct}%` }} />
+                    </span>
+                    <b className="st4-left">{left(x.endsAt - now)}</b>
+                  </span>
+                </span>
+              )}
+              {!home && boost && cost ? <Hurry4 b={boost} aim={{ target: "trip", slot: x.slot }} cost={cost} label="いますぐ帰る" busy={busy} send={hurry} /> : null}
+            </li>
+          );
+        })}
+      </ul>
+
+      <h3 className="pl4-h">行き先</h3>
+      <ul className="st4-pick is-city" aria-label="行き先">
+        {t.cities.map((c) => {
+          const art = cityArt4(c.id);
+          return (
+            <li key={c.id}>
+              <button
+                type="button"
+                className={c.open ? "st4-card" : "st4-card is-locked"}
+                aria-pressed={c.open && c.id === city}
+                aria-label={c.open ? c.name : `${c.name}（まだ行けません）`}
+                onClick={() => (c.open ? setCity(c.id) : notice({ text: "旅歩きのレベルが上がると行けます" }))}
+              >
+                <span className="st4-card-art">{art ? <img src={art} alt="" width={96} height={76} loading="lazy" draggable={false} /> : null}</span>
+                <b>{c.name}</b>
+                {c.open ? null : <Lock4 />}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      <h3 className="pl4-h">乗り物</h3>
+      <ul className="st4-pick is-ride" aria-label="乗り物">
+        {t.rides.map((r) => {
+          const art = rideArt4(r.id);
+          return (
+            <li key={r.id}>
+              <button
+                type="button"
+                className={r.open ? "st4-card" : "st4-card is-locked"}
+                aria-pressed={r.open && r.id === ride}
+                aria-label={r.open ? `${r.name} ${span(r.min)}` : `${r.name}（まだ乗れません）`}
+                onClick={() => (r.open ? setRide(r.id) : notice({ text: "旅歩きのレベルが上がると乗れます" }))}
+              >
+                <span className="st4-card-art">{art ? <img src={art} alt="" width={80} height={46} loading="lazy" draggable={false} /> : null}</span>
+                <b>{r.name}</b>
+                {r.open ? <small>{span(r.min)}</small> : <Lock4 />}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      {got ? (
+        <>
+          <div className="st4-got-scrim" onClick={() => setGot(null)} aria-hidden="true" />
+          <div className="st4-got" role="dialog" aria-modal="true" aria-label="帰ってきた旅" data-got="trip">
+            <h3>{cityOf(got.r.city)?.name ?? "旅"}から帰ってきた</h3>
+            {rare?.art ? (
+              <div className="st4-rare">
+                <img src={rare.art} alt="" width={132} height={132} draggable={false} />
+                <b>{rare.name}</b>
+                {rareFrom?.src ? <span>{[rareFrom.city, streamDay(rareFrom.src.date)].filter(Boolean).join("・")}</span> : null}
+              </div>
+            ) : null}
+            {got.items.length ? (
+              <ul className="u4-grid">
+                {got.items.map((x) => (
+                  <li key={x.it.key}>
+                    <ItemCell4 art={x.art} name={x.name} n={x.n} star={x.it.star} />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {got.r.coins > 0 ? (
+              <span className="st4-coins">
+                <Coin n={`+${got.r.coins.toLocaleString("ja-JP")}`} size={24} />
+              </span>
+            ) : null}
+            <button type="button" className="u4-btn" onClick={() => setGot(null)} autoFocus>
+              持ち物に入れた
+            </button>
+          </div>
+        </>
+      ) : null}
+    </PlaceScreen4>
+  );
+}
