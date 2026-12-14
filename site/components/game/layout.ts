@@ -69,7 +69,7 @@ export const STREET = {
   yard: { min: 20, max: 60, spread: 4 },
   gap: { min: 80, max: 125, spread: 8 },
   align: 2,
-  road: { avenue: [150, 180], alley: [70, 100] },
+  road: { avenue: [150, 180], alley: [70, 100], lane: [50, 70] },
   emptySquare: 240,
   emptyCell: 20,
 } as const;
@@ -229,7 +229,10 @@ export const ROAD_CELL = 20;
 /** 建物1つ（家・施設・名所の予定地）。街並みの決まり（G-134）と歩く秒を数える道具が読む */
 export type Building = {
   id: string;
-  kind: "house" | "facility" | "landmark";
+  /** home は Ver.4 の島の型で描く建物（一般住宅と新しい施設の建物。`IslandDef.homes`） */
+  kind: "house" | "facility" | "landmark" | "home";
+  /** 高さの帯（Ver.4 の島の型で描く建物だけ。VU-52） */
+  band?: import("./islands/types").HeightBand;
   /** 属する通り（`PathDef.id`） */
   street: string | null;
   /** 戸口の点（足元の正面のまん中） */
@@ -477,6 +480,8 @@ export function makeGeo(def: IslandDef) {
       ...(s.bridge ? { plot: s.id } : {}),
     })),
     ...(kitchen.colonnade ?? []).map((c) => ({ id: c.id, r: c.foot })),
+    /* 型で描く建物（Ver.4 の島の一般住宅と新しい施設の建物。VU-55〜VU-57）。絵の有る無しにかかわらず足元を持つ（描き手が型から描く） */
+    ...(def.homes ?? []).map((h) => ({ id: h.id, r: footOf(h) })),
     /* 畑は柵の4辺だけが当たり。柵の中（畝の上も）は歩ける・門の幅は空ける（G-150。0066 段2 の「柵の中は歩けない」を改めた） */
     ...(def.farm ? farmFence(def.farm).map((r) => ({ id: "farm", r })) : []),
   ];
@@ -572,7 +577,9 @@ export function makeGeo(def: IslandDef) {
     if (def.store) one("store", "facility", def.store);
     if (def.petShop) one("petshop", "facility", def.petShop);
     if (def.wardrobe) one("wardrobe", "facility", def.wardrobe);
-    for (const [id, h] of newFacilities(def)) one(id, "facility", h);
+    /* 型で描く施設の建物（`homes` の `spot`）と同じ施設は、型の建物の1軒として数える（足元を2重に数えない） */
+    for (const [id, h] of newFacilities(def)) if (!(def.homes ?? []).some((x) => x.spot === id)) one(id, "facility", h);
+    for (const h of def.homes ?? []) out.push({ id: h.id, kind: "home", band: h.band, street: h.street, door: [h.x, h.y], foot: footOf(h), stand: h.stand, h: h.h });
     /* 名所は、絵の有る無しにかかわらず置き場ぜんぶ（絵が届いた日に、並びを崩さずに建つ） */
     for (const p of def.plotSites)
       out.push({ id: `plot:${p.id}`, kind: "landmark", street: p.street ?? null, door: [p.x, p.y], foot: [p.x - p.w / 2, p.y - p.d, p.x + p.w / 2, p.y], stand: p.stand, h: p.h });
@@ -827,6 +834,6 @@ export function newFacilities(def: IslandDef): [string, HouseDef][] {
 }
 
 /** 家の足元 [左, 上, 右, 下]（足元は y − d .. y、戸口は南の y） */
-export function footOf(h: HouseDef): Rect {
+export function footOf(h: { x: number; y: number; footprint: { w: number; d: number } }): Rect {
   return [h.x - h.footprint.w / 2, h.y - h.footprint.d, h.x + h.footprint.w / 2, h.y];
 }
