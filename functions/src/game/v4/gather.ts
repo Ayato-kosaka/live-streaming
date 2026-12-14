@@ -116,7 +116,8 @@ const OLIVE: GatherFood = {food: "olive", verb: "shake"};
  */
 export const SPOT_FOODS: FoodTable = {
   pick: [
-    pick("tomato"), pick("paprika"), pick("tomato"), pick("paprika"), pick("tomato"), pick("tomato"),
+    pick("tomato"), pick("paprika"), pick("tomato"),
+    pick("paprika"), pick("tomato"), pick("tomato"),
     pick("paprika"), pick("paprika"),
     pick("spice"), pick("spice"), pick("spice"),
     pick("honey"), pick("honey"), pick("honey"),
