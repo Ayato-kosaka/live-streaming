@@ -13,6 +13,7 @@
  */
 
 import type { ComponentType } from "react";
+import GameWear from "@/components/wardrobe/GameWear";
 import type { Body4, Hobby4, Res4, View4 } from "./api4";
 import type { DistrictId4, Place4 } from "./district";
 import type { Mode } from "../scene";
@@ -83,9 +84,12 @@ export type HobbyScreenProps4 = {
   open: (board: Board4) => void;
 };
 
-/** 着せ替えの画面に渡すもの（`item` は持ち物の「手に持つ」で選んだ品。無ければ null） */
+/**
+ * 着せ替えの画面に渡すもの（`item` は持ち物の「手に持つ」で選んだ品。無ければ null）。
+ * `view` はログインしていない・まだ読めていないとき null（板はログインの1押しか、読み込み中を出す。VU-35）
+ */
 export type WearScreenProps4 = {
-  view: View4;
+  view: View4 | null;
   item: string | null;
   busy: boolean;
   api: { me: () => Promise<Res4>; act: (body: Body4) => Promise<Res4> };
@@ -97,7 +101,8 @@ export type WearScreenProps4 = {
  * 着せ替えは開かない（持ち物の「手に持つ」も出さない）
  */
 export const HobbyScreen4: ComponentType<HobbyScreenProps4> | null = null;
-export const WearScreen4: ComponentType<WearScreenProps4> | null = null;
+/** 着せ替え（VU-34。`/me`・`/tip` と同じ部品。`components/wardrobe/`） */
+export const WearScreen4: ComponentType<WearScreenProps4> | null = GameWear;
 
 /** 物語の層に渡すもの（`Isle4.tsx` が描くたびに作る） */
 export type StoryHost4 = {
