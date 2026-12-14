@@ -93,23 +93,27 @@
   align-items: flex-end;
   margin: 0 0 10px;
 }
+/*
+ * 顔（VU-40・VU-41）。人物の表（`art.json`）の全身の絵から `face` の四角を切り出して、丸い枠に入れる（`Talk.tsx` の
+ * `Face`。大きさは部品が渡す）。縁は box-shadow で描く（枠の外に出すので、切り出しの位置がずれない）。
+ * 表に行がまだ無い人物は、同じ大きさの枠だけ（頭文字や字で代えない。VU-10）
+ */
 .st4-face {
+  position: relative;
   flex: none;
-  width: 56px;
-  height: 72px;
-  object-fit: contain;
-  object-position: bottom;
-}
-.st4-face.is-tag {
-  display: grid;
-  place-items: center;
-  height: 56px;
-  margin-bottom: 8px;
-  border: 2.5px solid var(--frame-dark);
+  display: block;
+  overflow: hidden;
   border-radius: 50%;
-  color: #fffdf3;
-  font-size: 24px;
-  font-weight: 900;
+  background: #f6e7c3;
+  box-shadow: 0 0 0 3px #fffdf3, 0 0 0 5px var(--frame);
+}
+.st4-face img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+.st4-face.is-wait {
+  background: var(--paper-2);
 }
 .st4-bubble {
   position: relative;
@@ -310,10 +314,6 @@
   gap: 8px;
   margin: 0;
 }
-.st4-tip .st4-face {
-  width: 40px;
-  height: 52px;
-}
 .st4-tip .st4-bubble {
   padding: 14px 12px 8px;
   box-shadow: var(--shadow-1);
@@ -342,10 +342,6 @@
   from { opacity: 0; transform: translate(-50%, -6px); }
 }
 @media (max-width: 639px) {
-  .st4-tip .st4-face {
-    width: 30px;
-    height: 40px;
-  }
   .st4-tip .st4-bubble {
     padding: 12px 10px 6px;
   }
@@ -359,8 +355,27 @@
  * 指は取らない（下の島の入口へ通す。island-design「画面に固定した帯は、指を取るところだけを最小に」）。
  * 島の画面の知らせ（`.play-band.is-say`）が出ているあいだは、物語の帯を引っ込める（同じ場所に2枚重ねない）
  */
+/*
+ * 次にやることの帯（VU-43）。背 44px 以上・字 16px 以上。**押せる**（押すと目的地を引き直す: 画面の中なら頭の上の印、
+ * 外なら端の矢印と足あと）。押せるのは帯の箱だけで、ほかは島へ通す。置き場は島の帯のまま（四隅の割り当ては `hud4.ts`）
+ */
 .play-band.st4-band {
-  pointer-events: none;
+  min-height: 48px;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.play-band.st4-band p {
+  font-size: 16px;
+}
+.play-band.st4-band:active {
+  transform: translateY(2px);
+}
+.play-band.st4-band:focus-visible {
+  outline: 3px solid var(--accent-2);
+  outline-offset: 2px;
 }
 .gi-play:has(> .play-band.is-say) > .play-band.st4-band {
   visibility: hidden;
@@ -439,4 +454,159 @@
 .gi-play:has(> .st4-tip) > .play-band.st4-band,
 .gi-play:has(> .st4-tip) > .play-band.is-say {
   visibility: hidden;
+}
+
+/* ------------------------------------------------------------------ 会話の板（VU-40）
+
+   画面の下の大きな角丸の板。左上に顔（人物の表から切り出した丸）と名前の札、右上に「スキップ」（いつも同じ位置）。
+   本文は1ページ3行まで・17px。強調は1色（`--accent-2`）。本文の箱そのものを押すと、途中なら全文・全文なら次へ。
+   ページが替わっても板の背は変えない（3行ぶんの背を取っておく） */
+
+.lv4.st4-isle.is-talk {
+  overflow: visible;
+  padding: 0;
+  border-width: 3px;
+  border-radius: 26px;
+  background: #fffdf5;
+  box-shadow: 0 10px 28px rgba(60, 40, 10, 0.26);
+}
+.st4-talk {
+  position: relative;
+  padding: 30px 18px 14px;
+}
+.st4-talk-head {
+  position: absolute;
+  top: -42px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.st4-talk-head .st4-name {
+  position: static;
+  margin: 0 0 30px;
+  padding: 4px 14px;
+  font-size: 15px;
+  box-shadow: 0 2px 0 rgba(60, 40, 10, 0.2);
+}
+.st4-skip {
+  margin: 0 0 22px auto;
+  min-width: 88px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 2px solid var(--frame);
+  border-radius: var(--r-pill);
+  background: rgba(255, 253, 245, 0.94);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.st4-skip:disabled {
+  opacity: 0.5;
+}
+.st4-talk-text {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: calc(3 * 1.7em + 8px);
+  margin: 0;
+  padding: 4px 30px 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.7;
+  text-align: left;
+  cursor: pointer;
+}
+.st4-talk-text:focus-visible {
+  outline: 3px solid var(--accent-2);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+.st4-talk-words {
+  display: block;
+  white-space: pre-wrap;
+}
+.st4-em {
+  color: var(--accent-2);
+  font-style: normal;
+  font-weight: 900;
+}
+.st4-say .st4-em {
+  font-weight: 800;
+}
+/* 全文が出たら、右下に次への印（小さな三角が上下する） */
+.st4-talk-more {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 11px solid var(--frame-dark);
+  animation: st4-more 0.9s ease-in-out infinite;
+}
+@keyframes st4-more {
+  50% { transform: translateY(4px); }
+}
+.st4-talk-end {
+  margin-top: 6px;
+}
+@media (max-width: 639px) {
+  .st4-talk {
+    padding: 28px 14px 12px;
+  }
+  .st4-talk-text {
+    font-size: 16.5px;
+  }
+}
+
+/* 会話のあいだは HUD・帯・印を消す（VU-40・VU-14）。島の上の層の兄弟と、島の枠のメニュー・ジョイスティック・島の連なり */
+.gi-play:has(> .st4-isle.is-talk) > :not(.st4-isle):not(.st4-tip),
+body:has(.st4-isle.is-talk) .gm,
+body:has(.st4-isle.is-talk) .gi-stick,
+body:has(.st4-isle.is-talk) .gi-atlas {
+  visibility: hidden;
+}
+
+/* 案内鳥が飛んで来る（最初の会話・あいさつの前。VU-42）。右上から画面の下の板の上へ */
+.st4-fly {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 120px;
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  pointer-events: none;
+  animation: st4-fly 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes st4-fly {
+  from {
+    opacity: 0;
+    transform: translate(60vw, -70vh) scale(0.6) rotate(-12deg);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st4-fly {
+    animation: none;
+  }
+  .st4-talk-more {
+    animation: none;
+  }
 }

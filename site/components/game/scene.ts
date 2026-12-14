@@ -110,6 +110,19 @@ const READY_MAX_MS = 6000;
 const CHAR_FIGURE = 46;
 /** 島を歩く住人の上限（重さのため。表紙の島の `outToday` と同じ考え） */
 export const FOLK_MAX = 10;
+
+/**
+ * **着いた・話せるの近さ**（VU-43。足元から相手の点まで、縦は 1.4 倍に縮めて測る）。物語の「話す」「着いた」と、
+ * 島の画面の `near`（`v4/Isle4.tsx`）はこの近さで決める。足あと・自動の歩きは、下の `ARRIVE_STOP` で止める。
+ * 前は足あとが 67.2（描き手の `REACH` 112 × 0.6）で消えて自動の歩きも止まり、話せるのは 64 未満だったので、
+ * 自動で歩くと、話す手順と行く手順がみな「あと少し届かない」所で止まった（調査 2026-12-14）
+ */
+export const ARRIVE = 64;
+/**
+ * 足あとが消え、自動の歩きが止まる近さ。**`ARRIVE` から引く**（別の数を持たない）。島の画面は足元を縦横 8 の遊びで
+ * 受け取る（測る物差しで最大 hypot(8, 8×1.4) ≈ 13.8）ので、その分より内側で止めて、止まった所で必ず `ARRIVE` の内に入る
+ */
+export const ARRIVE_STOP = ARRIVE - 16;
 /** 工事の動きの長さ（秒）。足場が揺れて、ガチャンガチャンのあとに建物が出る */
 const BUILD_SEC = 2.2;
 const SEEN_KEY = "island-game:built-seen";
@@ -146,8 +159,12 @@ const WALKER_JUMP_SEC = 5;
 const WALKER_MIN_SPEED = 30;
 
 export type SceneView = {
-  /** 開いているかまどと、その用事（終わる時刻はサーバーの時計） */
-  stoves: Record<string, { open: boolean; slug: string | null; endsAt: number | null }>;
+  /**
+   * 開いているかまどと、その用事（終わる時刻はサーバーの時計）。**null は「この島に V3 のかまどの輪を描かない」**
+   * （Ver.4 の島。絵・当たり・通れない円をみな外す。VU-43・調査 2026-12-14: 次に開くかまどがシェフおじの真ん前に
+   * 描かれ、絵の 99% を隠して進めなかった）
+   */
+  stoves: Record<string, { open: boolean; slug: string | null; endsAt: number | null }> | null;
   /** おつかい（`tier` は長さの id。乗り物を選ぶ。`rides.ts`） */
   errand: { endsAt: number; tier?: string } | null;
   /** 建った予定地 */
@@ -1226,6 +1243,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   };
   await cut(1121);
   const stoves = new Map<string, StoveV>();
+  /** かまどの通れない円（`stoves: null` の島では外す） */
+  const stoveObs: Ob[] = [];
+  /** V3 のかまどの輪を外したか（`stoves: null`。外したら戻さない） */
+  let stovesGone = false;
   await cut(1123);
   for (const st of STOVES) {
     await cut(1142);
@@ -1256,7 +1277,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     bubble.position.set(at.x, at.y - 96);
     bubble.visible = false;
     over.addChild(bubble);
-    obstacles.push({ x: at.x, y: at.y - 4, r: 30 });
+    const ob = { x: at.x, y: at.y - 4, r: 30 };
+    obstacles.push(ob);
+    stoveObs.push(ob);
     stoves.set(st.id, { s, smoke, bubble, bubbleDish, dish: null, open: null, endsAt: null });
   }
 
@@ -2894,6 +2917,15 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   routeArrow.visible = false;
   await cut(2493);
   over.addChild(routeArrow);
+  /**
+   * 行き方の行き先が画面の中のとき、相手の頭の上に出す印（VS-3・VU-43。前は画面の中では矢印を隠すだけで、印が無かった）。
+   * 下向きの三角に白い縁。画面の px で 1 倍（毎フレーム 1/倍率 に縮める）
+   */
+  const routeMark = new Graphics();
+  routeMark.poly([-17, -30, 17, -30, 0, 0]).fill({ color: 0xffffff, alpha: 0.95 });
+  routeMark.poly([-11, -26, 11, -26, 0, -6]).fill(0xff8a3d);
+  routeMark.visible = false;
+  over.addChild(routeMark);
   /** 行き方（G-128）。足あとは足元から 48 動くたびに引き直す（道さがしは押して歩くのと同じ `plan`） */
   await cut(2496);
   let route: { id: string; x: number; y: number; fx: number; fy: number } | null = null;
@@ -2901,6 +2933,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const ROUTE_STEP = 34;
   await cut(2500);
   const ROUTE_REDRAW = 48;
+  /** 点の行き先の印を出す高さ（足元から。人の背 46 前後＋印の間） */
+  const ROUTE_MARK_UP = 58;
   /** 「自動で歩く」で行き方の道を歩いている途中か。ジョイスティック・矢印・着いた・見わたすで止まる（G-128） */
   await cut(2503);
   let autoRoute = false;
@@ -2918,6 +2952,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       routeDots.clear();
       routeDots.visible = false;
       routeArrow.visible = false;
+      routeMark.visible = false;
     }
     emitRoute();
   }
@@ -2932,10 +2967,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (!route || mode !== "near" || tr) {
       routeDots.visible = false;
       routeArrow.visible = false;
+      routeMark.visible = false;
       return;
     }
-    /* 着いたら消える（話せる近さの半分まで寄ったら） */
-    if (Math.hypot(me.x - route.x, (me.y - route.y) * 1.4) < REACH * 0.6) return setRoute(null);
+    /* 着いたら消える（`ARRIVE_STOP`。話す・着くの近さ `ARRIVE` の内側。島の画面が同じ定数から引く） */
+    if (Math.hypot(me.x - route.x, (me.y - route.y) * 1.4) < ARRIVE_STOP) return setRoute(null);
     if (!(Math.hypot(me.x - route.fx, me.y - route.fy) < ROUTE_REDRAW)) {
       route.fx = me.x;
       route.fy = me.y;
@@ -2962,12 +2998,18 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     routeDots.visible = true;
     routeDots.alpha = 0.7 + 0.3 * Math.sin(t * 3);
-    /* 行き先（戸口の上の高さまで）が画面の中なら矢印は出さない */
+    /* 行き先（戸口の上の高さまで）が画面の中なら矢印は出さず、相手の頭の上に印を出す（VS-3・VU-43）。
+       印の高さは、遊び場なら案内の矢印と同じ高さ、点（NPC の立ち位置・採集ポイント）なら人の背の上 */
     const inView = route.x > v.x0 && route.x < v.x0 + v.w && route.y - 120 > v.y0 && route.y < v.y0 + v.h;
     if (inView) {
       routeArrow.visible = false;
+      const top = markY.get(route.id) ?? route.y - ROUTE_MARK_UP;
+      routeMark.position.set(route.x, top + Math.sin(t * 4) * 5);
+      routeMark.scale.set(1 / lastS);
+      routeMark.visible = true;
       return;
     }
+    routeMark.visible = false;
     const m = 34 / lastS;
     const cx = v.x0 + v.w / 2;
     const cy = v.y0 + v.h / 2;
@@ -3028,14 +3070,37 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (pl.site.bridge && !pl.front) pl.front = splitBridge(pl.s, art, pl.site.d, `plot:${pl.site.id}`);
   }
 
+  /**
+   * **V3 のかまどの輪を島から外す**（`stoves: null`。Ver.4 の島）。絵と吹き出しと煙を隠し（隠した絵は押しても当たらない）、
+   * 通れない円を外して道さがしの升を引き直す。1回だけ
+   */
+  function dropStoves() {
+    if (stovesGone) return;
+    stovesGone = true;
+    for (const st of stoves.values()) {
+      st.s.visible = false;
+      st.bubble.visible = false;
+      st.smoke.visible = false;
+      st.open = null;
+      st.endsAt = null;
+    }
+    for (const ob of stoveObs) {
+      const i = obstacles.indexOf(ob);
+      if (i >= 0) obstacles.splice(i, 1);
+    }
+    buildGrid();
+  }
+
   function applyView(v: SceneView) {
     view = v;
     const waits: Promise<unknown>[] = [];
     /* 布をかぶせて見せるのは、次に開く1口だけ。残りの閉じた口は、地面に塗った石の台座だけにする
        （布の袋が5つ並んで、ゲームの中心の場所が物置に見えていた。第3周・デザインの高。台座は ground.ts） */
-    const nextShut = STOVES.find((u) => !v.stoves[u.id]?.open)?.id ?? null;
-    for (const [id, st] of stoves) {
-      const s = v.stoves[id];
+    if (v.stoves === null) dropStoves();
+    const vs = v.stoves ?? {};
+    const nextShut = v.stoves === null ? null : (STOVES.find((u) => !vs[u.id]?.open)?.id ?? null);
+    for (const [id, st] of v.stoves === null ? [] : stoves) {
+      const s = vs[id];
       const open = !!s?.open;
       const shown = open || id === nextShut;
       st.s.visible = shown;

@@ -11,7 +11,10 @@
  *   一言（`guide`）だけを持ち、`story.step` は送らない
  * - **3択の正解は持たない。** 選択肢もサーバーが返す（`StoryStep4.choices`）。ここは問いとヒントだけ
  * - 思い出の場面は、表3-1・表4-1 の動画 ID と時刻を持つ。**チャットのコメントは持たない**（U-S1 が未決）
- * - 話す人は表2-1 の NPC の名前で出す。タカシおじさん・シェフおじ・子猫の絵はまだ無いので、名前の札だけ
+ * - 話す人は表2-1 の NPC の名前で出す。**顔の絵は人物の表（`site/public/game/art.json` の `npc-*` の行と、その `face`
+ *   の切り出し）1つから引く**（VU-11・VU-41）。ここは鍵だけを持ち、絵の道を持たない。台本の人物と人物の表は
+ *   `site/selftest/story_face_selftest.mjs` が突き合わせる
+ * - 強調（`em`）は1色で、初めて出る固有名詞と場所の名前だけ（VU-40）
  * - 視聴者さんの名前・チャンネル・チャットの本文は入れない
  *
  * React も `@/` も読まない（見張りがその場で tsc に通して読むため）。
@@ -20,17 +23,21 @@
 /** 話す人（表2-1 の NPC と、第7話の子猫） */
 export type Who = "bird" | "nextlevel" | "takashi" | "chef" | "fred" | "kitten";
 
-/** NPC の名前と絵（絵が無ければ null。名前の札だけ出す） */
-export type Npc = { name: string; art: string | null; color: string };
+/**
+ * NPC の名前と、人物の表の鍵（`art` は `site/public/game/art.json` の行の鍵。顔はその行の `face` で切り出す。
+ * 表に行がまだ無い人物は、同じ大きさの枠だけ取っておく。名前の頭文字や字で代えない。VU-10）
+ */
+export type Npc = { name: string; art: string; color: string };
 
-/** **話す人**（表2-1。名前は配信での呼び名のまま。VS-9） */
+/** **話す人**（表2-1。名前は配信での呼び名のまま。VS-9。絵は人物の表の鍵） */
 export const NPCS: Readonly<Record<Who, Npc>> = {
-  bird: { name: "案内鳥", art: "/tip/bird-s.webp", color: "#3d7fb8" },
-  nextlevel: { name: "ネクストレベルニキ", art: "/game/npc/npc-nextlevel.webp", color: "#3f8a4f" },
-  takashi: { name: "タカシおじさん", art: null, color: "#2f8f83" },
-  chef: { name: "シェフおじ", art: null, color: "#c2701f" },
-  fred: { name: "フレッド", art: "/game/npc/npc-fred.webp", color: "#b5483b" },
-  kitten: { name: "子猫", art: null, color: "#6b6258" },
+  bird: { name: "案内鳥", art: "npc-guide", color: "#3d7fb8" },
+  nextlevel: { name: "ネクストレベルニキ", art: "npc-nextlevel", color: "#3f8a4f" },
+  takashi: { name: "タカシおじさん", art: "npc-takashi", color: "#2f8f83" },
+  chef: { name: "シェフおじ", art: "npc-chef", color: "#c2701f" },
+  fred: { name: "フレッド", art: "npc-fred", color: "#b5483b" },
+  /* 子猫の絵（島の立ち姿と顔）はまだ無い。人物の表に `npc-kitten` の行が入るまで、顔は枠だけ（自己テストが待ちとして数える） */
+  kitten: { name: "子猫", art: "npc-kitten", color: "#6b6258" },
 };
 
 /** 章の題 */
@@ -49,8 +56,11 @@ export const CHAPTERS: Readonly<Record<string, ChapterScript>> = {
   bread: { no: "レシピの物語", title: "ほったらかしパン" },
 };
 
-/** 台詞の1行 */
-export type Line = { who: Who; text: string };
+/**
+ * 台詞の1行。`em` は強調する語（1色。初めて出る固有名詞と場所の名前だけ。VU-40）。どれも `text` の中に在ること
+ * （`site/selftest/story_script_selftest.mjs` の em の足）
+ */
+export type Line = { who: Who; text: string; em?: readonly string[] };
 
 /** 思い出の場面の中のリンク（関連の記事・料理のページ・ショート） */
 export type MemoryLink = { label: string; href: string };
@@ -120,8 +130,8 @@ export function sends(s: StepScript): boolean {
 export const STEPS: Readonly<Record<string, StepScript>> = {
   /* ───────── 第1話 アルバニアにつきました ───────── */
   "talk:bird.c1": { kind: "talk", who: "bird", lines: [
-    { who: "bird", text: "おはよう。ここはあやと島。いまは、バルカンの島なんだ" },
-    { who: "bird", text: "ぼくは案内鳥。あやとが旅した街のものが、少しずつこの島に集まってくるよ" },
+    { who: "bird", text: "おはよう。ここはあやと島。いまは、バルカンの島なんだ", em: ["あやと島", "バルカン"] },
+    { who: "bird", text: "ぼくは案内鳥。あやとが旅した街のものが、少しずつこの島に集まってくるよ", em: ["案内鳥"] },
     { who: "bird", text: "あやとも、この朝にバルカンへ着いたんだ。ちょっと見てみる？" },
   ] },
   "memory:c1": { kind: "memory", memory: {
@@ -132,7 +142,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     links: [{ label: "記事「ティラナ空港からバスで市街へ」", href: "/travel/albania/tirana/airport" }],
   } },
   "go:hostel": { kind: "go", act: "宿へ行く",
-    lead: { who: "bird", text: "まずは宿へ行こう。乗り場から歩いてすぐだよ" } },
+    lead: { who: "bird", text: "まずは宿へ行こう。乗り場から歩いてすぐだよ", em: ["宿"] } },
   "talk:nextlevel.c1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "やあ、新しい人だね。この宿へようこそ" },
     { who: "nextlevel", text: "朝ごはん、まだでしょ。宿のまわりに、拾えるものが落ちてるよ" },
@@ -141,14 +151,14 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "k77:shake": { kind: "guide", act: "木を揺するか、土を掘る" },
   "talk:nextlevel.c1end": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "いいね。いま拾ったぶんも、島の名所が建つ力になるんだ" },
-    { who: "nextlevel", text: "ここで暮らすなら、乗り場にも顔を出しておくといいよ。みんなをタカシって呼ぶおじさんがいるんだ" },
+    { who: "nextlevel", text: "ここで暮らすなら、乗り場にも顔を出しておくといいよ。みんなをタカシって呼ぶおじさんがいるんだ", em: ["乗り場", "タカシ"] },
   ] },
 
   /* ───────── 第2話 結構好きかもしれん ───────── */
   "go:busstop": { kind: "go", act: "乗り場へ行く" },
   "talk:takashi.c2": { kind: "talk", who: "takashi", lines: [
     { who: "takashi", text: "やあ、タカシ！ ……ん？ 日本の人は、みんなタカシだろう？" },
-    { who: "takashi", text: "わしはジョージアから、いろんな国を回ってきた。旅はいいぞ" },
+    { who: "takashi", text: "わしはジョージアから、いろんな国を回ってきた。旅はいいぞ", em: ["ジョージア"] },
     { who: "takashi", text: "まずは近くの街まで、旅に出してごらん。何を持ち帰るかは、帰ってのお楽しみだ" },
   ] },
   "k77:dispatch": { kind: "guide", act: "乗り場から、はじめての旅に出す" },
@@ -160,14 +170,14 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   } },
   "talk:takashi.c2end": { kind: "talk", who: "takashi", lines: [
     { who: "takashi", text: "いい顔になったな、タカシ。旅は、帰りを待つのも楽しいもんだ" },
-    { who: "takashi", text: "宿の台所に、料理の好きなおやじがいる。会ってみるといい" },
+    { who: "takashi", text: "宿の台所に、料理の好きなおやじがいる。会ってみるといい", em: ["宿の台所"] },
   ] },
 
   /* ───────── 第3話 暗殺者のパスタ ───────── */
   "go:kitchen": { kind: "go", act: "宿の台所へ行く" },
   "talk:chef.c3": { kind: "talk", who: "chef", lines: [
     { who: "chef", text: "おっ、新入りか。この台所は、わしの城みたいなもんだ" },
-    { who: "chef", text: "お近づきのしるしに、あやとがティラナで作ってたパスタを教えよう。フライパン1つで、麺を揚げて作るんだ" },
+    { who: "chef", text: "お近づきのしるしに、あやとがティラナで作ってたパスタを教えよう。フライパン1つで、麺を揚げて作るんだ", em: ["ティラナ"] },
     { who: "chef", text: "鍋がときどき呼ぶから、そのとき1回押すんだ" },
   ] },
   "reward:recipe:assassins-pasta": { kind: "reward", act: "レシピを教わる", recipe: "暗殺者のパスタ" },
@@ -192,7 +202,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "k77:receiveTrip": { kind: "guide", act: "旅から帰ってきたら、乗り場で受け取る" },
   "talk:chef.c3end": { kind: "talk", who: "chef", lines: [
     { who: "chef", text: "焦げ目がうまいんだ、あのパスタは" },
-    { who: "chef", text: "フレッドが、一晩ほったらかすパンの話をしてたぞ。レシピ屋に寄ってみな" },
+    { who: "chef", text: "フレッドが、一晩ほったらかすパンの話をしてたぞ。レシピ屋に寄ってみな", em: ["フレッド", "レシピ屋"] },
   ] },
 
   /* ───────── 第4話 ネクストレベル ───────── */
@@ -426,7 +436,37 @@ export const ISLE_WORDS = {
   next: "つぎへ",
   /** 板を閉じる */
   close: "とじる",
+  /** 会話を最後まで飛ばす（会話の板の右上。手順は送るので、物語の進みは失わない。VU-40） */
+  skip: "スキップ",
+  /** ログインしていない人への、案内鳥のあいさつの最後の1押し（VU-42） */
+  signIn: "ログインしてはじめる",
+  /** 初めの会話のあと、手で1回やらせる（近くの食材を拾う。VU-43）。帯の1行 */
+  warm: "近くの食材を拾う",
 } as const;
+
+/**
+ * **ログインしていない人への、案内鳥のあいさつ**（VU-42。3行まで。最後はログインの1押しで終える。物語の進みは
+ * ログインした人だけに残るので、ここでは手順を送らない）
+ */
+export const GREET: readonly Line[] = [
+  { who: "bird", text: "おはよう。ここはあやと島。いまは、バルカンの島なんだ", em: ["あやと島", "バルカン"] },
+  { who: "bird", text: "ぼくは案内鳥。あやとが旅した街のものが、少しずつこの島に集まってくるよ", em: ["案内鳥"] },
+  { who: "bird", text: "ログインすると、ここから島のくらしが始まるよ。いっしょに歩こう" },
+];
+
+/** 初めの会話のあと、手で1回やらせるときの案内鳥の1行（VU-43。近くの食材を拾う） */
+export const WARM_LINE: Line = { who: "bird", text: "まずは、足もとの食材を拾ってみよう。印のところだよ" };
+
+/**
+ * **開き直したときの、案内鳥の言い直し**（VU-44。話す手順なら1行で。台詞を新しく作らず、名前と場所の印だけを言う）。
+ * @param who 会う人
+ * @return 1行
+ */
+export function resumeLine(who: Who): Line {
+  return who === "bird"
+    ? { who: "bird", text: "おかえり。ぼくはここにいるよ。印のところまで来てね" }
+    : { who: "bird", text: `おかえり。${NPCS[who].name}が待ってるよ。印のところまで行ってみよう` };
+}
 
 /**
  * NPC と話す押せるものの字（「案内鳥と話す」。VS-2）。
