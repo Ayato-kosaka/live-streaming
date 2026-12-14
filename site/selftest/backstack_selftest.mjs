@@ -24,6 +24,10 @@
  *  9. 歩く画面の扉 → ページ → 端末の戻る で、扉の段に帰り、扉の id が読める（表紙に戻されない）。
  *     戻った先で近景の段を持ち直しても積み増さず、もう一度の戻るで全景、その次でページを離れる。
  *     扉を通らずに開いた近景や全景では、扉の id を返さない
+ * 11. 紹介の面の「あやと島へ」（`/?walk=1`）を直に開いて `?walk=1` を外しても（`replaceUrl`）、Next.js の印（`__NA`）が
+ *     履歴に残る。Next.js がまだ履歴の口を包んでいない1回目の描画でも、包んだあとでも。そのあと板を「×」で閉じても、
+ *     端末の戻るで全景へ戻っても、ページを読み直さない（2026-12-14。印が落ちて、× で表紙へ戻されていた）。
+ *     **対照**: 印を戻す行を抜いた写しでは、包む前の描画で読み直す（落ちなければ確かめが効いていない）
  *
  * `backStack.ts` は**その場で tsc に通して**動かす（`walkers_selftest.mjs` と同じ手）。履歴は小さな身代わり。
  */
@@ -42,6 +46,13 @@ const dir = mkdtempSync(join(tmpdir(), "backstack-"));
 writeFileSync(join(dir, "backStack.ts"), readFileSync(join(SITE, "components", "game", "backStack.ts"), "utf8"));
 execFileSync(TSC, ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--outDir", dir, join(dir, "backStack.ts")], {stdio: "inherit"});
 
+/* 対照の写し（11）: `replaceUrl` の、消えた印を戻す行を抜く */
+const KEEP_NA = "if (was.__NA !== undefined && now.__NA === undefined) window.history.replaceState({ ...now, __NA: was.__NA }, \"\");";
+const src0 = readFileSync(join(SITE, "components", "game", "backStack.ts"), "utf8");
+const dirBroken = mkdtempSync(join(tmpdir(), "backstack-broken-"));
+writeFileSync(join(dirBroken, "backStack.ts"), src0.replace(KEEP_NA, ""));
+execFileSync(TSC, ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--outDir", dirBroken, join(dirBroken, "backStack.ts")], {stdio: "inherit"});
+
 /* 履歴の身代わり。go は1拍おいて popstate を出す（ブラウザと同じく非同期） */
 const BASE = {__NA: true, tree: "t"};
 let entries;
@@ -59,13 +70,15 @@ globalThis.window = {
     get state() {
       return entries[idx].state;
     },
-    pushState(s) {
+    pushState(s, _u, url) {
       entries.splice(idx + 1);
       entries.push({state: s});
       idx++;
+      if (url) moveTo(url);
     },
-    replaceState(s) {
+    replaceState(s, _u, url) {
       entries[idx] = {...entries[idx], state: s};
+      if (url) moveTo(url);
     },
     go(n) {
       setTimeout(() => {
@@ -85,14 +98,22 @@ globalThis.window = {
   addEventListener(type, f) {
     if (type === "popstate") listeners.push(f);
   },
-  location: {pathname: "/"},
+  location: {pathname: "/", search: ""},
   sessionStorage: (() => {
     const m = new Map();
     return {getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k)};
   })(),
 };
 
+/** 道を書き換えたとき、場所も替える（`replaceUrl` の確かめ。11） */
+function moveTo(url) {
+  const u = new URL(url, "http://x");
+  window.location.pathname = u.pathname;
+  window.location.search = u.search;
+}
+
 const B = await import(pathToFileURL(join(dir, "backStack.js")).href);
+const BROKEN = await import(pathToFileURL(join(dirBroken, "backStack.js")).href);
 
 let fails = 0;
 const ok = (name, cond, note = "") => {
@@ -109,11 +130,12 @@ const back = async () => {
 const where = () => `履歴 ${idx + 1}/${entries.length}・段 [${B.backLayers().join(",")}]${left ? "・ページの外" : ""}`;
 
 /** 島の部品の身代わり（React の effect と同じく、閉じたら手放す） */
-function part(name) {
+const part = (name) => partOf(B, name);
+function partOf(M, name) {
   const p = {open: false, pops: 0, release: null};
   p.hold = () => {
     p.open = true;
-    p.release = B.holdBack(() => {
+    p.release = M.holdBack(() => {
       p.pops++;
       p.open = false;
       /* 閉じた描画の effect の片づけ（戻るで閉じたあとの手放し） */
@@ -293,6 +315,75 @@ reset();
   ok("10 控えは1回だけ使う", B.doorBack() === null, where());
   near.drop();
   await settle();
+}
+
+/* 11 */
+/**
+ * `/?walk=1` を直に開いて歩く画面へ降り、板を開いて「×」で閉じ、端末の戻るで全景へ戻る。
+ * Next.js の身代わり: 戻るで着いた段に印（`__NA`）が無ければ、ページを読み直す（`app-router.js` の popstate）。
+ * `wrapped` は Next.js が履歴の口を包んだあと（印の無い状態を渡されると、印と木を写して、自分の道も書き換える）
+ */
+async function walkIn(M, wrapped) {
+  reset();
+  window.location.pathname = "/";
+  window.location.search = "?walk=1&v4mock=1";
+  let reload = 0;
+  let nextUrl = null;
+  const next = () => {
+    if (!entries[idx].state?.__NA) reload++;
+  };
+  listeners.push(next);
+  const raw = {push: window.history.pushState, replace: window.history.replaceState};
+  if (wrapped) {
+    const copy = (d) => {
+      const cur = entries[idx].state ?? {};
+      return {...d, ...(cur.__NA ? {__NA: cur.__NA} : {}), ...(cur.tree ? {tree: cur.tree} : {})};
+    };
+    window.history.pushState = function (d, u, url) {
+      if (d?.__NA) return raw.push.call(this, d, u, url);
+      if (url) nextUrl = url;
+      return raw.push.call(this, copy(d), u, url);
+    };
+    window.history.replaceState = function (d, u, url) {
+      if (d?.__NA) return raw.replace.call(this, d, u, url);
+      if (url) nextUrl = url;
+      return raw.replace.call(this, copy(d), u, url);
+    };
+  }
+  try {
+    M.replaceUrl("/?v4mock=1");
+    const url = window.location.search;
+    const near = partOf(M, "near");
+    const sheet = partOf(M, "overlay");
+    near.hold();
+    await settle();
+    sheet.hold();
+    await settle();
+    sheet.drop();
+    await settle();
+    const afterX = reload;
+    const nearAfterX = near.open && idx === 1;
+    await back();
+    return {afterX, reload, url, nearAfterX, nextUrl, back: !near.open && idx === 0 && !left, tree: entries.every((e) => e.state?.tree === "t")};
+  } finally {
+    listeners.splice(listeners.indexOf(next), 1);
+    window.history.pushState = raw.push;
+    window.history.replaceState = raw.replace;
+    window.location.search = "";
+  }
+}
+{
+  const a = await walkIn(B, false);
+  ok("11 直に開いた1回目の描画: ?walk=1 を外す", a.url === "?v4mock=1", a.url);
+  ok("11 直に開いた1回目の描画: 板を × で閉じても読み直さず、近景に居る", a.afterX === 0 && a.nearAfterX, JSON.stringify(a));
+  ok("11 直に開いた1回目の描画: 戻るで全景へ。読み直さない・木を消さない", a.reload === 0 && a.back && a.tree, JSON.stringify(a));
+  const w = await walkIn(B, true);
+  ok("11 包んだあと: Next.js に印の無い状態で渡し、Next.js の道も書き換えさせる", w.nextUrl === "/?v4mock=1" && w.url === "?v4mock=1", JSON.stringify(w));
+  ok("11 包んだあと: × でも戻るでも読み直さない", w.reload === 0 && w.nearAfterX && w.back, JSON.stringify(w));
+  /* 対照（最後に回す。写しの段の持ち手は、ほかの確かめに混ぜない） */
+  const c = await walkIn(BROKEN, false);
+  const caught = c.afterX > 0 || c.reload > 0;
+  ok("11 [対照] 印を戻す行を抜いた写しでは、× で読み直す（表紙へ戻される）", caught, JSON.stringify(c));
 }
 
 console.log(fails ? `\n${fails} 件 見つかった` : "\nぜんぶ通った");

@@ -14,10 +14,15 @@
  * `/play` へ出ていたので、閉じた段を戻す `history.go(-1)`（`backStack.ts`）が移動を打ち消し、`/` に残っていた（記録 #362）。
  * そこで `PlayLayer.tsx` の `onTile` で、遊び方の分かれ道がメニューを閉じる行より先に在るかも見る。
  *
+ * 2026-12-14、撮影の道具: 紹介の面の「あやと島へ」（`/?walk=1`）から降りると、板を「×」で閉じたときに表紙へ戻された。
+ * `?walk=1` を外すときに `history.replaceState` を直に呼んで Next.js の印（`__NA`）を外していたため（直に開いた1回目の
+ * 描画では、Next.js がまだ印を写し直さない）。そこで、外すのが `backStack.ts` の `replaceUrl` かも見る
+ * （`replaceUrl` が印を残すことは `backstack_selftest.mjs` の 11 が見る）。
+ *
  * ## 対照
  *
- * わざと「島を歩く」を抜いた写しと、メニューを閉じてから遊び方へ出る写しでも回し、この確かめが落ちることを見る
- * （落ちなければ確かめが効いていない）。
+ * わざと「島を歩く」を抜いた写しと、メニューを閉じてから遊び方へ出る写しと、`?walk=1` を直に外す写し（前の形）でも回し、
+ * この確かめが落ちることを見る（落ちなければ確かめが効いていない）。
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -74,6 +79,25 @@ const closeFirst = play.slice(0, tileAt) + tail;
 const howCaught = closeFirst !== play && !howtoFirst(closeFirst);
 console.log(`[対照] 閉じてから遊び方へ出る写し → ${howCaught ? "○ 落ちる" : "✕ 落ちない（確かめが効いていない）"}`);
 if (!howCaught) bad++;
+
+/** `?walk=1` を外すのが `replaceUrl` か（履歴の口を直に呼ばない） */
+const WALK = "replaceUrl(u.pathname + u.search + u.hash);";
+function walkKeeps(s) {
+  const at = s.indexOf('u.searchParams.get("walk")');
+  const end = at < 0 ? -1 : s.indexOf("}, [open]);", at);
+  if (end < 0) return false;
+  const body = s.slice(at, end);
+  return body.includes(WALK) && !body.includes("window.history.replaceState");
+}
+const walkOk = walkKeeps(src);
+console.log(`${walkOk ? "ok" : "✕"}  「あやと島へ」の ?walk=1 は replaceUrl で外す（Next.js の印を落とさない）`);
+if (!walkOk) bad++;
+/* 対照: 前の形（印を外して履歴の口を直に呼ぶ） */
+const OLD_WALK = 'const st = { ...window.history.state };\n    delete st.__NA;\n    window.history.replaceState(st, "", u.pathname + u.search + u.hash);';
+const rawWalk = src.replace(WALK, OLD_WALK);
+const walkCaught = rawWalk !== src && !walkKeeps(rawWalk);
+console.log(`[対照] ?walk=1 を直に外す写し → ${walkCaught ? "○ 落ちる" : "✕ 落ちない（確かめが効いていない）"}`);
+if (!walkCaught) bad++;
 
 if (bad) {
   console.log("落ちた");
