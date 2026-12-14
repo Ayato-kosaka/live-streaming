@@ -5,7 +5,7 @@
  *
  * | 部品 | いつ使うか | 使い方 |
  * | --- | --- | --- |
- * | `WorldPanel4` | **世界を残す板**（メニュー・持ち物・着せ替え・行き方）。島を暗くして上に板。縦持ちは下から上がる板、広い画面は中央の板。数が増える板は `tall`（同じ背） | `<WorldPanel4 title="持ち物" onClose={close} tall>…</WorldPanel4>` |
+ * | `WorldPanel4` | **世界を残す板**（メニュー・持ち物・着せ替え・行き方）。島を暗くして上に板。縦持ちは下から上がる板、広い画面は中央の板。数が増える板は `tall`（同じ背）。見出しの右の「？」は `help` | `<WorldPanel4 title="持ち物" onClose={close} help={<Help4 id="bag" />} tall>…</WorldPanel4>` |
  * | `FullScreen4` | **全画面**（島民レベル・デイリー依頼・趣味・施設）。島を隠す。左上に戻る | `<FullScreen4 title="島民レベル" onBack={close} help={<Help4 id="level" />}>…</FullScreen4>` |
  * | `Tabs4` | 板の中の札。ラベルはいつも付ける | `<Tabs4 tabs={[{id, label}]} value={tab} onChange={setTab} />` |
  *
@@ -43,6 +43,7 @@ function useFocusHead() {
  * @param title 見出し（板の名前）
  * @param onClose 閉じる（幕を押す・×）
  * @param head 見出しの右に足すもの（通貨など）
+ * @param help 見出しのすぐ右の「？」（`Help4`。1つだけ。§33.13）
  * @param id 撮影と確かめの目印（`data-panel`）
  */
 export function WorldPanel4({
@@ -50,6 +51,7 @@ export function WorldPanel4({
   onClose,
   children,
   head,
+  help,
   id,
   tall = false,
 }: {
@@ -57,6 +59,7 @@ export function WorldPanel4({
   onClose: () => void;
   children: ReactNode;
   head?: ReactNode;
+  help?: ReactNode;
   id?: string;
   /** 数が増える板（0件でも数百件でも同じ背にする。VU-9） */
   tall?: boolean;
@@ -67,9 +70,11 @@ export function WorldPanel4({
       <div className="u4-scrim" onClick={onClose} aria-hidden="true" />
       <section className={tall ? "u4-panel is-tall" : "u4-panel"} role="dialog" aria-modal="true" aria-label={title} data-panel={id}>
         <header className="u4-head">
-          <h2 className="u4-title" ref={ref} tabIndex={-1}>
+          <h2 className={help ? "u4-title is-help" : "u4-title"} ref={ref} tabIndex={-1}>
             {title}
           </h2>
+          {help}
+          {help ? <span className="u4-fill" aria-hidden="true" /> : null}
           {head}
           <button type="button" className="u4-x" aria-label="とじる" onClick={onClose}>
             <CloseMark />

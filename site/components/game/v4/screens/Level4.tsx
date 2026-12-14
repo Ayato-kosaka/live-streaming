@@ -10,6 +10,8 @@
  * - 趣味の習熟度とデイリー依頼は入れない。「いまやること」のボタンを1つ（物語の次の目的地か、デイリー依頼の画面）
  * - レベルの表は口が返す（`view.levels`。`functions/src/game/v4/level.ts` の `levelRows4`）。式を組み直さない
  * - 「使えるようになる機能」は口の配列（#1846 の答えまで空）。空ならカードを出さない
+ * - 縦の釣り合い: 人物のイラストを大きく（画面の高さに合わせて最大 240px）、「いまやること」は画面の下に寄せる
+ *   （中身が少ないレベルでも下半分が空かない。中身が多ければ下へ流れる）
  */
 
 import { useMemo, useState } from "react";
@@ -64,6 +66,7 @@ export default function Level4({
 
   return (
     <FullScreen4 title="島民レベル" onBack={onBack} help={<Help4 id="level" />} id="level">
+      <div className="lv5-wrap">
       <div className="lv5-ribbon">
         <button type="button" className="lv5-arrow" aria-label="前のレベル" disabled={lv <= first} onClick={() => setLv(clamp(lv - 1))}>
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
@@ -85,6 +88,7 @@ export default function Level4({
           いまやること
         </button>
       </div>
+      </div>
     </FullScreen4>
   );
 }
@@ -98,7 +102,7 @@ function LevelPage({ row, state, view }: { row: LevelRow4; state: "past" | "now"
     <div className={`lv5-page is-${state}`} data-state={state}>
       <figure className="lv5-who">
         <span className="lv5-art">
-          <img src={s.who.art} alt="" width={120} height={150} draggable={false} />
+          <img src={s.who.art} alt="" width={176} height={240} draggable={false} />
         </span>
         <figcaption>
           <b className="lv5-name">{s.who.name}</b>
