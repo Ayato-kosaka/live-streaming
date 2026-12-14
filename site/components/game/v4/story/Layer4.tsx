@@ -48,7 +48,7 @@ import { V4Defs } from "../ui";
 import MemoryCard from "./MemoryCard";
 import { OpenStep, Quiz3, TapStep, WaitStep } from "./Steps";
 import { Say, TalkPage } from "./Talk";
-import { GREET, ISLE_WORDS, NPCS, STEPS, WARM_LINE, resumeLine, talkAct, type Line, type Who } from "./script";
+import { GREET, ISLE_WORDS, NPCS, STEPS, WARM_LINE, hadLine, resumeLine, talkAct, type Line, type Who } from "./script";
 import {
   aimKey,
   aimOf,
@@ -166,6 +166,8 @@ export default function Layer4(host: StoryHost4) {
     try {
       return await hostRef.current.send({ type: "story.step", step: st.step, ...(pick === undefined ? {} : { pick }) });
     } catch {
+      /* 届かなかった。板は開いたままなので、読み込み直さずにもう一度押せる（VU-44） */
+      say(whyLine("down", st, storyRef.current, Date.now()));
       return null;
     } finally {
       sending.current = false;
@@ -195,7 +197,9 @@ export default function Layer4(host: StoryHost4) {
    * （層の板から進めたときだけ）
    */
   const after = (st: StepNow, r: Res4 & { ok: true }, fromBoard: boolean) => {
-    const line = doneLine(r.got?.story as SteppedNow | undefined);
+    /* もう持っていたレシピ（移行者のほったらかしパン）は「もう作れるね」で終える（VU-47）。ほかは開いた・読み終えたの一言 */
+    const got = r.got?.story as (SteppedNow & { had?: string }) | undefined;
+    const line = got?.had ? hadLine(got.had) : doneLine(got);
     if (line) say(line);
     const next = r.me.story?.open.find((x) => x.chapter === st.chapter) ?? null;
     const lead = unseenLead(next);

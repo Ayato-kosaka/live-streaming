@@ -691,7 +691,7 @@ add("ST-11 切り替えまでは、物語の操作も試しの書類（gameTrial
   return true;
 });
 
-add("ST-12 報酬の手順は、物語で開くレシピを1つ開くだけ（パン・暗殺者のパスタ）。袋・コイン・島民経験値は動かず、持っていれば重ねない（VS-15・VS-19・V-C03-7）", (env) => {
+add("ST-12 報酬の手順は、物語で開くレシピを1つ開くだけ（パン・暗殺者のパスタ）。袋・コイン・島民経験値は動かず、持っていれば重ねず「持っていた」を返す（VS-15・VS-19・V-C03-7・VU-47）", (env) => {
   for (const [stop, slug, chapter] of [["c3/reward:recipe:assassins-pasta", PASTA, "c3"],
     ["bread/reward:recipe:hottarakashi-bread", BREAD, "bread"]]) {
     const at = play(env, {stop}).s;
@@ -711,6 +711,10 @@ add("ST-12 報酬の手順は、物語で開くレシピを1つ開くだけ（�
     const owned = me(env, {...structuredClone(at), recipes: [...at.recipes.filter((x) => x !== slug), slug]});
     const o = act(env, owned, step(id));
     need(o.ok && o.s.recipes.filter((x) => x === slug).length === 1, `${slug} を重ねて持たせた`);
+    /* 持っていた人には「開いた」と言わず「持っていた」を返す（VU-47。移行者のほったらかしパン）。持っていない人には返さない */
+    need(o.got.story.had === slug && o.got.story.recipe === undefined,
+      `${slug} を持っていた人に「持っていた」を返さない（had ${o.got.story.had}・recipe ${o.got.story.recipe}）`);
+    need(r.got.story.had === undefined, `${slug} を持っていない人に「持っていた」を返した`);
   }
   return true;
 });
@@ -963,8 +967,11 @@ const breaks = {
     patches: B("game/v4/story", "out.choices = [...q.choices];", "out.choices = [...q.choices]; out.answer = q.answer;"),
     red: ["ST-8"]},
   "st-reward": {why: "報酬の手順でレシピを開かない",
-    patches: B("game/v4/story", "        (0, cook_1.openStoryRecipe)(s, slug);\n", ""),
+    patches: B("game/v4/story", "if ((0, cook_1.openStoryRecipe)(s, slug))", "if (false)"),
     red: ["ST-3", "ST-12"]},
+  "st-had": {why: "もう持っていたレシピも「開いた」と返す（移行者のほったらかしパンに、同じものを2度渡したと言う。VU-47）",
+    patches: B("game/v4/story", "            had = slug;", "            recipe = slug;"),
+    red: ["ST-12"]},
   "st-own": {why: "袋の個数を見ない",
     patches: B("game/v4/story", "(0, bag_1.itemCount4)(s, island, o.key) < o.n", "false"),
     red: ["ST-13"]},

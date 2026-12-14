@@ -469,6 +469,17 @@ export function resumeLine(who: Who): Line {
 }
 
 /**
+ * **報酬の手順で、もう持っていたレシピの一言**（VU-47。切り替えの前から遊んでいた人のほったらかしパン。同じものを
+ * 2度渡さず、「もう作れるね」で終える。口の `got.story.had`）。
+ * @param slug レシピ
+ * @return 一言
+ */
+export function hadLine(slug: string): string {
+  const s = Object.hasOwn(STEPS, `reward:recipe:${slug}`) ? STEPS[`reward:recipe:${slug}`] : null;
+  return `${s && s.kind === "reward" ? s.recipe : slug}は、もう作れるね`;
+}
+
+/**
  * NPC と話す押せるものの字（「案内鳥と話す」。VS-2）。
  * @param who 話す人
  * @return 字
