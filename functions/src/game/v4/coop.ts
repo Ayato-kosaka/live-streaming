@@ -34,7 +34,7 @@ import {
 } from "./catalog";
 import {islandPlots4} from "./chapter";
 import {K} from "./k.gen";
-import {COUNTS4, isObj, type Count4} from "./shape";
+import {COUNTS4, isObj, type Count4, type Hobby4} from "./shape";
 
 /* ======================================================= 数え */
 
@@ -350,18 +350,49 @@ function sorted(o: Record<string, unknown>): [string, unknown][] {
 
 /* ======================================================= 画面に返す形 */
 
-/** 施設と名所の1行（島の発展の板） */
+/** 施設と名所の1行（島の発展の板・趣味の画面の島クエストの札） */
 export type CoopRow4 = {
   kind: "landmark" | "tripSlot" | "stove" | "editSlot";
+  /** その行を見せる趣味の画面（VU-23。`HOBBY_ROW4` の逆引き） */
+  hobby: Hobby4;
   /** いまの数（名所は建った数・旅枠と同時処理枠は枠の数・コンロは台数） */
   now: number;
   /** 次の段の数（全部開いていれば null） */
   next: number | null;
+  /** 最大の数（名所はその章の島の予定地の数・施設は表のいちばん上の段） */
+  max: number;
   /** 次の段までの進み（0〜1。始まっていなければ 0） */
   ratio: number;
+  /** 次の段までの進みの、島の数え（重みを掛けて切り捨て）と要る量（始まっていなければ 0 と 0） */
+  have: number;
+  need: number;
   /** 進める遊び（数えの種類） */
   by: Count4[];
+  /** 名所の行だけ: いま建てている名所（建てていなければ null） */
+  plot?: {id: string; name: string} | null;
 };
+
+/**
+ * **趣味の画面の島クエストの札に出す行**（VU-23）。ペットは行を持たない（V-F02-1）。美食家は、編集の
+ * 材料の動画素材が美食家から出るので、ショート編集所の同時処理枠
+ */
+export const HOBBY_ROW4: Readonly<Record<Exclude<Hobby4, "pet">,
+  CoopRow4["kind"]>> = {
+    travel: "tripSlot",
+    cook: "stove",
+    gourmet: "editSlot",
+    photo: "landmark",
+  };
+
+/**
+ * 行の種類から、その行を見せる趣味。
+ * @param {string} kind 行の種類
+ * @return {Hobby4} 趣味
+ */
+function hobbyOfRow(kind: CoopRow4["kind"]): Hobby4 {
+  const hit = Object.entries(HOBBY_ROW4).find(([, k]) => k === kind);
+  return (hit?.[0] ?? "photo") as Hobby4;
+}
 
 /** 島の発展の板に返す形（人を指す字は返さない。V-G07-1） */
 export type CoopView4 = {
@@ -377,11 +408,23 @@ export type CoopView4 = {
  * @return {number} 進み
  */
 function ratioOf(b: Book4, p: Project4): number {
+  const {have, need} = amountOf(b, p);
+  return need > 0 ? Math.max(0, Math.min(1, have / need)) : 0;
+}
+
+/**
+ * 計画の進みの量（島の数えと要る量。始まっていなければ 0 と 0）。帯と分数に出すので整数にする
+ * （数えは切り捨て・要る量は `goal4` のまま）。
+ * @param {Book4} b 島の書類
+ * @param {Project4} p 計画
+ * @return {{have: number, need: number}} 量
+ */
+function amountOf(b: Book4, p: Project4): {have: number; need: number} {
   const at = b.base[p.id];
-  if (!at) return 0;
+  if (!at) return {have: 0, need: 0};
   const need = goal4(p, b.people[p.id] ?? 1);
-  const have = progress4(p, b.counts, at);
-  return Math.max(0, Math.min(1, have / need));
+  const have = Math.floor(Math.max(0, progress4(p, b.counts, at)));
+  return {have: Math.min(have, need), need};
 }
 
 /**
@@ -400,18 +443,31 @@ export function coopView4(
   const byTier = K["K-70"].byTier;
   const rows: CoopRow4[] = [];
   const building = buildingOf4(b);
-  const mark = building[0] ?? null;
-  rows.push({kind: "landmark", now: now.landmarks,
-    next: plotsOf(island).some((p) => b.open[p.id] === undefined) ?
+  /* 建てている名所のうち、いちばん進んでいるもの（板の帯と、次に建つ名所の名前） */
+  const mark = building.map((p) => ({p, r: ratioOf(b, p)}))
+    .sort((x, y) => y.r - x.r)[0]?.p ?? null;
+  const plots = plotsOf(island);
+  const plot = mark ? PLOTS.find((x) => x.id === mark.id) ?? null : null;
+  rows.push({kind: "landmark", hobby: hobbyOfRow("landmark"),
+    now: now.landmarks,
+    next: plots.some((p) => b.open[p.id] === undefined) ?
       now.landmarks + 1 : null,
-    ratio: mark ? Math.max(...building.map((p) => ratioOf(b, p))) : 0,
-    by: [...COUNTS4].filter((k) => weight4(k) > 0)});
+    max: Math.max(plots.length, now.landmarks),
+    ratio: mark ? ratioOf(b, mark) : 0,
+    ...(mark ? amountOf(b, mark) : {have: 0, need: 0}),
+    by: [...COUNTS4].filter((k) => weight4(k) > 0),
+    plot: plot ? {id: plot.id, name: plot.name} : null});
   const facility = (kind: CoopRow4["kind"], cur: number,
     nextNum: (p: Project4) => number) => {
     const p = nextOf4(kind, b.open);
-    const any = p ?? projects4().find((x) => x.kind === kind);
-    rows.push({kind, now: cur, next: p ? Math.max(cur, nextNum(p)) : null,
-      ratio: p ? ratioOf(b, p) : 0, by: any ? kindsOf(any) : []});
+    const all = projects4().filter((x) => x.kind === kind);
+    const any = p ?? all[0];
+    const top = Math.max(cur, ...all.map(nextNum));
+    rows.push({kind, hobby: hobbyOfRow(kind), now: cur,
+      next: p ? Math.max(cur, nextNum(p)) : null, max: top,
+      ratio: p ? ratioOf(b, p) : 0,
+      ...(p ? amountOf(b, p) : {have: 0, need: 0}),
+      by: any ? kindsOf(any) : []});
   };
   facility("tripSlot", now.tripSlots, (p) => p.tier);
   facility("stove", now.stoves,

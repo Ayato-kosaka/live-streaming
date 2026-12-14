@@ -42,6 +42,7 @@ import {staminaMax} from "./cooldown";
 import {tallyOf4, type Tally4} from "./coop";
 import {dailyHit, ensureDaily} from "./daily";
 import {day4} from "./day";
+import {hobbyLadder4, hobbyXp4} from "./hobbyview";
 import {K} from "./k.gen";
 import {
   pinStamina,
@@ -666,11 +667,17 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
     bag: bagView4(s),
     /* キャラクターを持つかだけ（書類の道は返さない。#1810） */
     card: c.card === true,
+    /*
+     * 趣味の画面の習熟度の札（VU-21）: 経験値の進み（5つとも）と、開いた趣味のレベルの梯子
+     * （`hobbyview.ts`）。画面は式を組み直さない
+     */
     hobbies: HOBBIES4.map((h) => ({
       id: h,
       open: !!s.hobbies?.[h],
       by: s.hobbies?.[h]?.by ?? null,
       level: level4(Number(s.xp?.[h]) || 0),
+      ...hobbyXp4(s, h),
+      ...(s.hobbies?.[h] ? {ladder: hobbyLadder4(s, h, c.world)} : {}),
     })),
     choice: choosable(s, c.world),
     intro: {

@@ -124,6 +124,11 @@ export type BookItem4 = {
   name?: string;
   /** 最高品質（料理・外食・名所） */
   best?: number;
+  /**
+   * 手に入れた数（趣味の画面の図鑑の札。VU-22）。書類が数を持つものだけ: 料理は作った皿数
+   * （`cooked`）・珍品は持ち帰った数（`rares`）。外食・名所・地域の素材は数を持たないので付けない
+   */
+  n?: number;
   /** 作ろうとして失敗したことがある（料理） */
   failed?: true;
   /** 元になった配信（料理は画面が料理の記録から引く） */
@@ -201,7 +206,9 @@ function cookItems(s: Life4): BookItem4[] {
   const order = RECIPES4.map((r, i) => ({r, i}))
     .sort((a, b) => recipePrice4(a.r) - recipePrice4(b.r) || a.i - b.i);
   return order.map(({r}) => {
-    const it = itemOf(s, {key: `d:${r.id}`, fill: () => ({})});
+    const made = Math.floor(Number(s.cooked?.[r.id]) || 0);
+    const it = itemOf(s, {key: `d:${r.id}`,
+      fill: () => (made > 0 ? {n: made} : {})});
     if (s.fails?.[r.id] !== undefined) it.failed = true;
     return it;
   });
@@ -260,8 +267,12 @@ function tripItems(s: Life4): BookItem4[] {
       return itemOf(s, {key: `m:${f}`,
         fill: () => ({name: foodName4(f), src: own})});
     });
-    const rares = c.rares.map((r) => itemOf(s, {key: `r:${r}`,
-      fill: () => ({name: rareInfo4(r).name, src: rareSrc(r) ?? c.src})}));
+    const rares = c.rares.map((r) => {
+      const got = Math.floor(Number(s.rares?.[r]) || 0);
+      return itemOf(s, {key: `r:${r}`,
+        fill: () => ({name: rareInfo4(r).name, src: rareSrc(r) ?? c.src,
+          ...(got > 0 ? {n: got} : {})})});
+    });
     const city = itemOf(s, {key: `t:${c.id}`,
       fill: () => ({name: c.name, src: c.src})});
     return {...city, items: [...foods, ...rares]};
