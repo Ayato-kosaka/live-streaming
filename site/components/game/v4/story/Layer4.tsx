@@ -355,7 +355,8 @@ export default function Layer4(host: StoryHost4) {
        「着いた」になり、印も足あとも消えることがある（2026-12-14 の通しで、宿に着いたあとネクストレベルニキへの道が
        出なかった）。少し待ってもう1回だけ同じ行き先を頼む */
     const again = window.setTimeout(() => {
-      if (aimRef.current && aimKey(aimRef.current) === aimKey(a)) hostRef.current.route(a.at);
+      const now = aimRef.current;
+      if (now && aimKey(now) === aimKey(a)) hostRef.current.route(now.at);
     }, 450);
     return () => window.clearTimeout(again);
   }, [routeKey]);
