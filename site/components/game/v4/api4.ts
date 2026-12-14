@@ -46,6 +46,50 @@ export type View4 = {
   trial?: { events: string[] } | null;
   /** 物語（`story.ts` の `storyView`。物語の部品が入る前の口は返さない） */
   story?: Story4;
+  /** 島民レベルの表（1 から、いまのレベルの5つ先まで。`level.ts` の `levelRows4`。VU-27） */
+  levels?: LevelRow4[];
+  /** 持ち物（全種類を1つの欄で。新しく手に入れた順。`bagview.ts` の `bagView4`。VU-31） */
+  bag?: { items: BagItem4[] };
+};
+
+/** 島民レベルの表の1行（`level.ts` の `LevelRow4`）。端末で式を組み直さない */
+export type LevelRow4 = {
+  level: number;
+  /** そのレベルで開く趣味 */
+  hobbies: Hobby4[];
+  /** 選ぶ段なら "one"（選んだ1つ・選ぶ前は候補）・残りの1つなら "other" */
+  pick: "one" | "other" | null;
+  /** 使えるようになる機能（#1846 の答えまで空） */
+  features: string[];
+  /** スタミナの上限（前 → 後） */
+  stamina: { from: number; to: number };
+  /** 上がったときのコイン */
+  coins: number;
+  /** そのレベルへ上がるのに要る経験値 */
+  need: number;
+};
+
+/** 持ち物の種類の札（すべては端末が足す） */
+export type BagTab4 = "food" | "dish" | "media" | "rare" | "tool";
+
+/** 持ち物の1つ（`bagview.ts` の `BagItem4`） */
+export type BagItem4 = {
+  key: string;
+  tab: BagTab4;
+  id: string;
+  star: number;
+  n: number;
+  /** 手に入れた時刻（並びの順） */
+  at: number;
+  name?: string;
+  /** 動画・写真の素材の絵と配信 */
+  media?: { photo: string; card: boolean; v: string; date: string; mark: "video" | "camera" };
+  /** 珍品の絵の鍵（絵の表に無い新しい珍品） */
+  rareArt?: string | null;
+  /** どこで手に入れたか（都市・配信の日付） */
+  from?: { city?: string; src?: { date: string; v: string } };
+  /** 手に持てる品なら、着せ替えの品の鍵 */
+  hold?: string;
 };
 
 /** 物語の章のいまの手順（`story.ts` の `StoryStep4`） */

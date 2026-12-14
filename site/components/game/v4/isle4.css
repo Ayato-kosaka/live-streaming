@@ -17,32 +17,19 @@
   margin-top: 0;
 }
 
-.p4-hobby {
-  display: grid;
-  gap: 10px;
-  justify-items: center;
-  padding: 8px 0 4px;
-  text-align: center;
+/*
+ * HUD の四隅（VU-13。置き場の数は `hud4.ts` の1か所。島の画面が枠に `--h4-*` と `data-v4` を付ける）。
+ * 枠の時計のメニューは使わない（HUD のメニューのボタンに替える。器具の比喩を使わない。VU-19）。左上は物語の帯なので、
+ * 枠の「島をながめる」と「見わたす」は帯の下の左の列へ移す。右上の列は、メニュー・持ち物・デイリー依頼
+ */
+.gi-frame[data-v4] .gm-watch { display: none; }
+.gi-frame[data-v4] .gi-look { top: var(--h4-look-top); }
+.gi-frame[data-v4] .gi-zoom {
+  left: env(safe-area-inset-left);
+  right: auto;
+  top: calc(var(--h4-zoom-top) + env(safe-area-inset-top));
 }
-.p4-hobby-lv {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 900;
-}
-
-.p4-route {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.p4-route .lv4-btn {
-  width: 100%;
-}
-
-/* メニューのタイルの名前は語の途中で折らない（「ショート編集所」は「ショート」と「編集所」のあいだでだけ折る。`Menu4.tsx`） */
-.gm-tile[data-tile="studio"] > span {
-  word-break: keep-all;
-}
+/* 帯の1行（地区の名前・断り）は、左上の物語の帯と重ねない */
+.p4 .play-band { top: calc(var(--h4-look-top, 64px) + 4px + env(safe-area-inset-top)); }
+/* 住人と話しているあいだは HUD も隠す（枠の決まりと同じ） */
+.gi-frame[data-talk] .h4 { visibility: hidden; }

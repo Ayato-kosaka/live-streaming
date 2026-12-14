@@ -1,0 +1,87 @@
+"use client";
+
+/**
+ * **デイリー依頼の画面。**（VU-28〜VU-30。島民レベルと別の全画面）
+ *
+ * - 上に島の日付と「達成 n / 件数」（この画面の中だけ。HUD のボタンには数を出さない）
+ * - 依頼はカードの縦の並び。全件同じ型・同じ背。カードの中は「誰の頼みか（顔と一言）→ 何を（イラストと名前）→
+ *   どこまで（帯と分数）→ 何がもらえるか（コインと島民経験値のアイコンと数）」の順
+ * - 受ける・受け取るボタンを置かない。達成したら帯の位置に「達成」の印（島の上の知らせは `Isle4.tsx`）
+ * - 依頼主は島の NPC（型ごとの割り当てと一言は `table4.ts` の `dailyLook4`）。視聴者さんのキャラクターにしない
+ * - 更新の時刻・持ち越さないことは書かない（§6）
+ */
+
+import { UI_ART } from "../../art";
+import { Help4 } from "../Help4";
+import { useOpened } from "../useOpened";
+import type { SendStep4 } from "../open4";
+import type { View4 } from "../api4";
+import { FullScreen4 } from "../ui/panel";
+import { Done4, Meter4 } from "../ui/state";
+import { MenuIcon4 } from "../Menu4";
+import { dailyLook4, personOf } from "./table4";
+import "../ui/ui4.css";
+import "./screens4.css";
+
+/** 島の日付（`2026-12-14` → 12月14日） */
+const dayLabel = (day: string) => {
+  const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(day);
+  return m ? `${Number(m[1])}月${Number(m[2])}日` : day;
+};
+
+export default function Daily4({ view, onBack, opened }: { view: View4; onBack: () => void; opened: SendStep4 }) {
+  useOpened("daily", view.story, opened);
+  const d = view.daily;
+  const tasks = d?.tasks ?? [];
+  const done = tasks.filter((t) => t.done).length;
+  return (
+    <FullScreen4 title="デイリー依頼" onBack={onBack} help={<Help4 id="daily" />} id="daily">
+      <div className="dl5-top">
+        <span className="dl5-day">{dayLabel(d?.day ?? view.day)}</span>
+        <span className="dl5-sum">
+          達成 <b>{done}</b> / {tasks.length}
+        </span>
+      </div>
+      {tasks.length ? (
+        <ul className="dl5-list">
+          {tasks.map((t) => {
+            const look = dailyLook4(t.type, t.target);
+            const who = personOf(look.who);
+            return (
+              <li key={t.id} className={t.done ? "dl5-card is-done" : "dl5-card"} data-type={t.type}>
+                <div className="dl5-who">
+                  <span className="dl5-face">
+                    <img src={who.art} alt="" width={56} height={56} draggable={false} />
+                  </span>
+                  <p className="dl5-line">
+                    <b>{who.name}</b>
+                    {look.line}
+                  </p>
+                </div>
+                <div className="dl5-what">
+                  <img src={look.art} alt="" width={48} height={48} draggable={false} />
+                  <b>{look.what}</b>
+                </div>
+                <div className="dl5-foot">
+                  <span className="dl5-prog">{t.done ? <Done4 /> : <Meter4 n={t.n} need={t.need} label={look.what} />}</span>
+                  <span className="dl5-reward" aria-label={`コイン ${d.reward.coins}・島民経験値 ${d.reward.xp}`}>
+                    <span>
+                      <img src={UI_ART.coin} alt="" width={24} height={24} />
+                      {d.reward.coins}
+                    </span>
+                    <span>
+                      <MenuIcon4 k="level" size={26} />
+                      {d.reward.xp}
+                    </span>
+                  </span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="u5-empty">今日の依頼は、まだ届いていないよ</p>
+      )}
+    </FullScreen4>
+  );
+}
