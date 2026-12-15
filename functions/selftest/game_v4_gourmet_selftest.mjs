@@ -668,6 +668,43 @@ add("GM-11 1日の枠は始めた1回で数える: 答える・終えるは game
   return true;
 });
 
+add("GM-12 同じ通りの空いた席に、同じ料理を並べない（2席に同じ店が2枚並ぶと、選べるのが1つに見える）。重ならない席の料理は席ごとの種のまま（seatDish と同じ）で、引き直した席の料理でも入れる（V-C04-3・K-15）", (env) => {
+  const {go} = env;
+  let clash = 0;
+  let kept = 0;
+  let entered = false;
+  for (let i = 0; i < 120; i++) {
+    const uid = `uidSELFTESTSEAT${String(i).padStart(12, "0")}`;
+    const c = ctx({uid});
+    const s = quiet(env, c);
+    const lv = go.gourmetLevel(s);
+    for (const st of view(env, s, c).streets) {
+      const street = go.STREETS4.find((x) => x.id === st.id);
+      const pool = go.poolOf(street, lv);
+      const shown = st.seats.filter((x) => x.free && x.dish).map((x) => x.dish.id);
+      if (pool.length >= 2) need(new Set(shown).size === shown.length, `${st.id}: 空いた席に同じ料理が並んだ（${shown.join("・")}）`);
+      /* 席ごとの種で引いた料理（引き直す前） */
+      const raw = st.seats.map((x) => go.seatDish(ISL, uid, street, x.seat, 0, lv)?.id ?? null);
+      if (raw[0] && raw[0] === raw[1]) {
+        clash += 1;
+        need(st.seats[0].dish?.id === raw[0], `${st.id}: 先に引く席（番号の小さい席）の料理まで変わった`);
+        if (!entered && st.seats[1].dish) {
+          const w = {street: st.id, seat: 1, dish: st.seats[1].dish};
+          const e = act(env, s, enterBody(w, {dish: w.dish.id}), c);
+          need(e.ok && planIn(e.s).dish === w.dish.id, `引き直した席の料理で入れない（${e.why}）`);
+          entered = true;
+        }
+      } else {
+        kept += 1;
+        need(same(st.seats.map((x) => x.dish?.id ?? null), raw), `${st.id}: 重ならない席の料理が、席ごとの種と違う`);
+      }
+    }
+  }
+  /* 重なりが起きない並びでは、この確かめは何も見ていない */
+  need(clash > 0 && kept > 0 && entered, `席ごとの種で重なる人が見つからない（重なり ${clash}・重ならない ${kept}）`);
+  return true;
+});
+
 /* ---------------- 食事のクイズ（12.2） ---------------- */
 
 add("QZ-0 サーバーの在庫は、島の画面の在庫（quizStock.ts）と1字も違わない。写しの道具の --check が通る（在庫を2か所に手で写さない）", (env) => {
@@ -1101,9 +1138,12 @@ const breaks = {
   "gm-reroll": {why: "席に出る料理を、決まった種でなく呼ぶたびに変わる数で引く",
     /* Math.random だと、まれに GM-2 が偶然そろって赤にならない（2026-12-13 に1回）。
      * 呼ぶたびに進む決まった列なら、毎回同じ赤になる */
-    patches: B("game/v4/gourmet", "const x = (0, daily_1.rng)((0, daily_1.seedOf)(key))();",
-      "const x = (globalThis.__gmRe = (Math.imul(globalThis.__gmRe ?? 0x9e3779b9, 1103515245) + 12345) >>> 0) / 4294967296;"),
-    red: ["GM-2", "GM-3", "GM-4"]},
+    patches: B("game/v4/gourmet", "const r = (0, daily_1.rng)((0, daily_1.seedOf)(",
+      "const r = (0, daily_1.rng)((globalThis.__gmRe = (Math.imul(globalThis.__gmRe ?? 0x9e3779b9, 1103515245) + 12345) >>> 0) + 0 * (0, daily_1.seedOf)("),
+    red: ["GM-2", "GM-3", "GM-4", "GM-12"]},
+  "gm-samedish": {why: "同じ通りの席の料理を、先の席に出た料理と重なっても引き直さない",
+    patches: B("game/v4/gourmet", "if (!taken.has(first.id))\n        return first;", "return first;"),
+    red: ["GM-12"]},
   "gm-unlock": {why: "習熟度で開く希少度（K-37 の unlockLv）を見ない",
     patches: B("game/v4/gourmet", "if (lv < g.unlockLv[rarity])\n        return 0;", ""),
     red: ["GM-4", "SIM-2"]},
@@ -1111,7 +1151,11 @@ const breaks = {
     patches: B("game/v4/gourmet", "const l = (0, bag_1.localOf)(s, island);", "s.coins -= 10; const l = (0, bag_1.localOf)(s, island);"),
     red: ["GM-5"]},
   "gm-noseat": {why: "空いていない席にも入れる",
-    patches: B("game/v4/gourmet", "if ((0, cooldown_1.slotWait)(times[req.seat], seatMs(), now) > 0)\n            return { why: \"seat\" };", ""),
+    /* 入る側の席の確かめと、席の料理を引く側の「空いた席だけ引く」の両方を外す（どちらか一方でも入れない） */
+    patches: {"game/v4/gourmet": [
+      ["if ((0, cooldown_1.slotWait)(times[req.seat], seatMs(), now) > 0)\n            return { why: \"seat\" };", ""],
+      [".filter((o) => (0, cooldown_1.slotWait)(o.t, ms, now) <= 0)", ""],
+    ]},
     red: ["GM-5"]},
   "gm-redraw": {why: "続きから戻ると、1回を作り直す（出題を引き直す）",
     patches: B("game/v4/gourmet", "return (0, stamina_1.beginPaid)(s, \"gourmet\", \"dine\", now, () => {",

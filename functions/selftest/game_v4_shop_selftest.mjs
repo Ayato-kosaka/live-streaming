@@ -411,7 +411,7 @@ add("BF-4 なに食べよは美食家のバフで、K-20 回の入店のぶん�
     const seat = gview(env, m.s, c).streets.find((x) => x.id === m.where.street).seats[m.where.seat];
     if (i < uses) {
       need(used === now - seatMs(K), `${i + 1} 回目: 席を「戻る時間ぶん前に使った」と書かない`);
-      const next = go.seatDish(ISL, ME, st, m.where.seat, now, lv);
+      const next = go.streetDishes(ISL, ME, st, m.s.local[ISL].seats[m.where.street], lv, now)[m.where.seat];
       need(seat.free && seat.backAt === null && seat.dish?.id === next.id,
         `${i + 1} 回目: 使った席がすぐ次の店で埋まらない`);
       need((m.s.buffs.nanitabeyo?.left ?? 0) === uses - i - 1, `${i + 1} 回目のあとの残りが違う`);
