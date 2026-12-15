@@ -30,7 +30,11 @@
  *   会話のあいだは HUD・帯・印を消す（`story4.css` の `.is-talk`）
  * - **最初の会話は自動で始まる**（VU-42。物語の進みが無い人が島を開いたとき、案内鳥が飛んで来て話しかける。この1回・
  *   案内鳥だけ）。ログインしていない人にも案内鳥のあいさつを出し、最後は「閉じる」で終える（ログインのボタンは置かない）
- * - **手で1回やらせる**（VU-43）: 最初の会話（と続けて開く思い出の場面）のあと、近くの食材を拾うまで、帯と印はそこを指す
+ * - **手で1回やらせる**（VU-43）: 物語の第1話の「宿のまわりで、落ちているものを拾う」がその1回（宿は乗り場から歩いてすぐ）。
+ *   物語の手順と別の「近くの食材を拾う」を帯に出していたが、帯は「近くの食材」・物語は「宿へ行く」・決めるボタンは
+ *   「トマトを拾う」と3つが食い違い、手順どおりに進む人が宿へ行けずに止まった（受入の巡回 2026-12-15）。
+ *   帯・印・決めるボタンは、いつも物語のいまの手順の1つだけを指す（島の画面は `aim.ts` の `isleActFits` で、
+ *   手順に合わない島のボタンを出さない）
  * - **目的地をいつも示す**（VU-43）: 印は手順の「着いた」を見る点そのもの（`aim.at`）へ引く（足あとの止まる所と、
  *   着いた・話せるの近さが同じ点・同じ定数 `ARRIVE` になる）。足あとが消えた（着いて離れた）ら、手順が変わらなくても
  *   引き直す。帯を押しても引き直す
@@ -40,15 +44,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "@/lib/auth";
 import { ARRIVE } from "../../scene";
-import type { XY } from "../../islands/types";
 import type { Res4, View4 } from "../api4";
-import { GATHER4 } from "../district";
 import type { StoryHost4 } from "../slot4";
 import { V4Defs } from "../ui";
 import MemoryCard from "./MemoryCard";
 import { OpenStep, Quiz3, TapStep, WaitStep } from "./Steps";
 import { Say, TalkPage } from "./Talk";
-import { GREET, ISLE_WORDS, NPCS, STEPS, WARM_LINE, hadLine, resumeLine, talkAct, type Line, type Who } from "./script";
+import { GREET, ISLE_WORDS, NPCS, STEPS, hadLine, resumeLine, talkAct, type Line, type Who } from "./script";
 import {
   aimKey,
   aimOf,
@@ -108,8 +110,6 @@ type WithWear = { book?: { wear?: WearNow } };
 const FIRST_TALK = "talk:bird.c1";
 /** 案内鳥が飛んで来るあいだ（ミリ秒。動きを減らす設定では 0） */
 const FLY_MS = 900;
-/** 手で1回やらせる食材（拾う所。VU-43） */
-type Warm = { kind: "pick"; spot: number; at: XY };
 
 /** 動きを減らす設定か */
 const reduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -125,8 +125,6 @@ export default function Layer4(host: StoryHost4) {
   const [busy, setBusy] = useState(false);
   /** 案内鳥が飛んで来ている（最初の会話・あいさつの前。VU-42） */
   const [flying, setFlying] = useState(false);
-  /** 手で1回やらせている食材（VU-43。拾ったら・手順が進んだら外す） */
-  const [warm, setWarm] = useState<Warm | null>(null);
   /** 目的地を引き直した回数（足あとが消えた・帯を押したときに増やす。VU-43） */
   const [routeN, setRouteN] = useState(0);
   const [wrong, setWrong] = useState(false);
@@ -135,8 +133,6 @@ export default function Layer4(host: StoryHost4) {
   const seen = useRef(new Set<string>());
   /** 身に付ける手順の断りの一言を出した手順（1回だけ） */
   const lackSaid = useRef(new Set<string>());
-  /** 自動で始めた最初の会話を終えた（続きの板を閉じたら、手で1回やらせる。VU-43） */
-  const warmDue = useRef(false);
 
   const near = mode === "near";
   /** 板は、近景で、島の板が閉じていて、物語の欄が読めているときだけ出す（ログインしていない人のあいさつは物語の欄なし） */
@@ -269,9 +265,8 @@ export default function Layer4(host: StoryHost4) {
   };
   /** 会話の板の「スキップ」（最後まで飛ばして手順を送る。物語の進みは失わない。VU-40） */
   const talkSkip = (p: Extract<Panel, { kind: "talk" }>) => void talkDone(p);
-  /** 会話を終えて手順を送る。自動で始めた最初の会話なら、続きのあとに手で1回やらせる（VU-43） */
+  /** 会話を終えて手順を送る */
   const talkDone = async (p: Extract<Panel, { kind: "talk" }>) => {
-    if (p.auto) warmDue.current = true;
     await step(p.st);
   };
   /** あいさつの「つぎへ」（最後のページは「閉じる」なので、ここには来ない） */
@@ -331,8 +326,8 @@ export default function Layer4(host: StoryHost4) {
 
   /* ------------------------------------------------------------ 目的地の印（帯の手順の行き先。替わったときだけ出し直す） */
 
-  /* 手で1回やらせている間は、その食材を指す（VU-43）。ほかは帯の手順の行き先 */
-  const aim: Aim | null = warm ? { route: warm.at, at: warm.at } : story ? aimOf(bandStep(story), here, story.done) : null;
+  /* 帯の手順の行き先（帯・印・決めるボタンは同じ1つの手順を指す。VU-43） */
+  const aim: Aim | null = story ? aimOf(bandStep(story), here, story.done) : null;
   /* 描き手が動き出す（`pos` が来る）までは頼まない。描き手より先に頼んだ印は島の画面に捨てられ、行き先が替わるまで
      出し直さないので、開いた直後の手順に印も矢印も出なかった。物語の板を開いているあいだも出さない（VS-3-1）。
      引き直した回数（`routeN`）も鍵に入れる（足あとが消えたら、手順が変わらなくても出し直す。VU-43） */
@@ -415,41 +410,6 @@ export default function Layer4(host: StoryHost4) {
     // 開くのは鍵（始める種類）が立ったときだけ。開く関数は描くたびに作り直す
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startKey]);
-
-  /* ------------------------------------------------------------ 手で1回やらせる（VU-43）
-
-     最初の会話（と続けて開いた思い出の場面）を閉じたら、いまの足元にいちばん近い「拾う」食材を、帯と印で指す。
-     その食材が島から消えた（拾った）・手順が第1話の頭から先へ進んで宿に着いた・ほかの板を開いたまま離れた、で外す */
-
-  const points = view?.gather?.points;
-  const warmStartKey = warmDue.current && story && near && board === null && !shown && pos ? "go" : "";
-  useEffect(() => {
-    if (!warmStartKey || !pos) return;
-    warmDue.current = false;
-    const spots = GATHER4.pick;
-    let best: Warm | null = null;
-    let bestD = Infinity;
-    for (const p of points ?? []) {
-      const at = p.kind === "pick" ? spots[p.spot] : undefined;
-      if (!at) continue;
-      const d = Math.hypot(at[0] - pos.x, (at[1] - pos.y) * 1.4);
-      if (d < bestD) {
-        best = { kind: "pick", spot: p.spot, at };
-        bestD = d;
-      }
-    }
-    if (!best) return;
-    setWarm(best);
-    say(WARM_LINE.text);
-    // 始めるのは鍵が立ったときだけ（足元・出ている食材は、そのときの値を読む）
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [warmStartKey]);
-  /* 拾った（その食材が出ている一覧から消えた）・物語の「拾う」の手順まで来た、で外す */
-  const warmLeft = !!warm && !!points && !points.some((p) => p.kind === warm.kind && p.spot === warm.spot);
-  const warmPast = !!warm && !!story?.step && story.step.step === "k77:pick";
-  useEffect(() => {
-    if (warmLeft || warmPast) setWarm(null);
-  }, [warmLeft, warmPast]);
 
   /* ------------------------------------------------------------ 開き直したとき（VU-44）
 
@@ -599,8 +559,8 @@ export default function Layer4(host: StoryHost4) {
       {bird}
     </>
   );
-  /* 帯（VU-43。背 44px 以上・字 16px 以上。押すと目的地を引き直す）。手で1回やらせているあいだは、その1行 */
-  const band = story && near && board === null && !shown && !flying ? (warm ? { text: ISLE_WORDS.warm, n: null } : bandOf(story)) : null;
+  /* 帯（VU-43。背 44px 以上・字 16px 以上。押すと目的地を引き直す） */
+  const band = story && near && board === null && !shown && !flying ? bandOf(story) : null;
   const isTalk = shown?.kind === "talk" || shown?.kind === "greet";
 
   return (

@@ -260,10 +260,12 @@ const GATHER_NEAR: XY = GATHER4.pick.reduce((a, p) => (Math.hypot(p[0] - TERMINA
 /**
  * **施設の主の立ち位置**（表2-1。フレッドはレシピ屋・ネクストレベルニキは宿）。主は施設の前の、遊ぶ人が立つ所（`at`）を
  * ふさがない所に立てる（主の当たりは半径 10。#1810 2026-12-13）。フレッドはレシピ屋の戸口の左の脇、
- * ネクストレベルニキは中庭の口の右（環状の大通りの北の歩道）、シェフおじは中庭のまん中（前の列の2台のあいだの奥。コンロの絵に隠れない）
+ * ネクストレベルニキは宿の戸口（中庭の口。宿に着いた所）のすぐ右前、シェフおじは中庭のまん中（前の列の2台のあいだの奥。コンロの絵に隠れない）
+ * - ネクストレベルニキ: 前は口の右 70 に立ち、宿に着いても話せる近さ（`ARRIVE` 64）の外で、決めるボタンは「宿の台所で料理する」が
+ *   先に出ていた（受入の巡回 2026-12-15）。宿に着いた所から話せる近さの内に立てる（着けば「ネクストレベルニキと話す」が出る）
  */
 const FRED_AT: XY = [I.recipe.stand[0] - 54, I.recipe.stand[1] - 6];
-const NEXTLEVEL_AT: XY = [INN.stand[0] + 70, INN.stand[1] - 4];
+const NEXTLEVEL_AT: XY = [INN.stand[0] + 40, INN.stand[1] - 18];
 const KITCHEN_AT: XY = [COURTYARD.x, COURTYARD.y + 35];
 const CHEF_AT: XY = [COURTYARD.x, COURTYARD.y - 20];
 /**

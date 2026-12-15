@@ -87,7 +87,8 @@ import { V4Defs } from "./ui";
 import Guard from "./Guard";
 import Menu4, { HOBBY4_NAME, type Tile4 } from "./Menu4";
 import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4, type StoryHost4 } from "./slot4";
-import { aimOf, bandStep } from "./story/aim";
+import { aimOf, bandStep, isleActFits } from "./story/aim";
+import { WORLD_BOARDS4 } from "./story/tips";
 import { hudVars4 } from "./hud4";
 import Hud4 from "./screens/Hud4";
 import Level4 from "./screens/Level4";
@@ -146,8 +147,8 @@ const TITLE: Partial<Record<Board4, string>> = {
 
 /** 自分で見出しと枠を持つ画面（`screens/`。全画面と世界を残す板。施設の画面は `screens/place/`） */
 const SCREENS4: ReadonlySet<Board4> = new Set<Board4>(["level", "daily", "bag", "route", "wear", "store", "market", "cook", "recipe", "travel", "gourmet", "photo", "pet"]);
-/** 世界を残す板（開いていても HUD を消さない。VU-5・VU-14） */
-const WORLD4: ReadonlySet<Board4> = new Set<Board4>(["bag", "route", "wear"]);
+/** 世界を残す板（開いていても HUD を消さない。VU-5・VU-14）。案内鳥の1行と同じ表（`story/tips.ts`）から引く */
+const WORLD4: ReadonlySet<string> = new Set<string>(WORLD_BOARDS4);
 
 /** 食材の名前（決まりの表に無い都市の素材は、口の `travel.names`） */
 const foodLabel = (id: string, more?: Record<string, string>) => MATERIALS.find((m) => m.id === id)?.name ?? more?.[id] ?? id;
@@ -833,17 +834,20 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     if (name) say(`${name}。島を歩いて、戸口から入ってね`);
   };
 
+  /* 物語の手順に合わない島のボタンは出さない（帯・印・決めるボタンは、いまの手順の1つだけ。VU-43。`aim.ts` の `isleActFits`） */
+  const story = view?.story ?? null;
   const action: Action | null = useMemo(() => {
     if (claimed) return { label: claimed.label, run: claimed.run, tone: "main" };
-    if (folkNear && mode === "near") return { label: "話す", run: () => openTalk(folkNear.icon), tone: "main" };
+    if (folkNear && mode === "near" && isleActFits(story, { kind: "folk" })) return { label: "話す", run: () => openTalk(folkNear.icon), tone: "main" };
     if (!focus) return null;
     const run = () => doSpot(focus);
     if (focus.startsWith("g:")) {
       const p = view?.gather?.points?.find((q) => `g:${q.id}` === focus);
-      if (!p) return null;
+      if (!p || !isleActFits(story, { kind: "gather", verb: p.verb })) return null;
       const verb = p.verb === "pick" ? "拾う" : p.verb === "dig" ? "掘る" : "揺する";
       return { label: `${foodLabel(p.food, view?.travel?.names?.foods)}を${verb}`, run, tone: "main" };
     }
+    if (!isleActFits(story, { kind: "spot", id: focus })) return null;
     if (focus.startsWith("eat:")) return { label: "店に入る", run, tone: "main" };
     if (focus.startsWith("town:")) {
       const place = PLACES.find((p) => `town:${p.id}` === focus);
@@ -867,7 +871,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       seedShed: "ショート編集所に入る",
     };
     return LABEL[focus] ? { label: LABEL[focus], run, tone: "main" } : null;
-  }, [claimed, folkNear, mode, focus, doSpot, openTalk, view, island]);
+  }, [claimed, folkNear, mode, focus, doSpot, openTalk, view, island, story]);
   /** 出す決めるボタン（物語の層が隠しているあいだは、ボタンも決めるキーも無い） */
   const shownAction = actionHidden ? null : action;
   runAction.current = () => shownAction?.run();

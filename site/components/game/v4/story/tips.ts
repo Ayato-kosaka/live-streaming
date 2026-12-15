@@ -112,12 +112,14 @@ export function tipsBetween(prev: TipView | null, next: TipView | null): string[
 export const WORLD_BOARDS4: readonly string[] = ["bag", "route", "wear"];
 
 /**
- * **いま開いている板の上に、1行を出してよいか。** 板が開いていない・世界を残す板なら true、全画面なら false。
+ * **いま開いている板の上に、1行を出してよいか。** 板が開いていない・世界を残す板（着せ替えを除く）なら true、全画面と
+ * 着せ替えなら false（着せ替えは品の棚と姿が画面の上まで来て、案内鳥の吹き出しが重なる。開いているあいだに起きた1行は
+ * 閉じてから出す）。
  * @param board 島の画面の開いている板（開いていなければ null）
  * @return 出してよいか
  */
 export function tipShowsOver(board: string | null): boolean {
-  return board === null || WORLD_BOARDS4.includes(board);
+  return board === null || (board !== WEAR_BOARD && WORLD_BOARDS4.includes(board));
 }
 
 const WEAR_BOARD = "wear";

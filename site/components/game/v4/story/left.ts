@@ -34,3 +34,13 @@ export function nextTick(until: number | null, now: number): number | null {
   const ms = until - now;
   return (ms % 60_000) || 60_000;
 }
+
+/**
+ * 締め切りの時刻を「14:05」の形に（日本時間）。待つ手順の板が「14:05 ごろ」と出す。
+ * 検証用の画面（`GatherBench`）の同じ関数を、遊ぶ人の画面から読まないためにここに置く（VU-12）。
+ * @param at 時刻（ミリ秒）
+ * @return 字
+ */
+export function clock(at: number): string {
+  return new Date(at).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tokyo" });
+}

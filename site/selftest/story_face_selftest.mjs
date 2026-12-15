@@ -122,7 +122,7 @@ async function script(src) {
 /** 字からコメントを除く */
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'])\/\/.*$/gm, "$1");
 
-/** 台本の台詞をみな集める（手順の会話・一言・思い出の場面の前の一言・あいさつ・手で1回の1行） */
+/** 台本の台詞をみな集める（手順の会話・一言・思い出の場面の前の一言・あいさつ） */
 function allLines(m) {
   const out = [];
   for (const [id, s] of Object.entries(m.STEPS)) {
@@ -132,7 +132,6 @@ function allLines(m) {
     if (s.kind === "memory" && s.memory.lead) out.push([id, s.memory.lead]);
   }
   for (const l of m.GREET) out.push(["GREET", l]);
-  out.push(["WARM_LINE", m.WARM_LINE]);
   return out;
 }
 

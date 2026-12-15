@@ -487,6 +487,40 @@ export function chainable(st: StepNow, here: Pick<Here, "near" | "district" | "p
   return false;
 }
 
+/* ======================================================= 島のボタンを、いまの手順の横に出すか（VU-43） */
+
+/** 島の画面の決めるボタンの種類（物語の層が借りない、島の画面のボタン） */
+export type IsleAct =
+  /** 近くの住人と「話す」 */
+  | { kind: "folk" }
+  /** 採集ポイント（`verb` は口の採り方 pick・shake・dig） */
+  | { kind: "gather"; verb: string }
+  /** 施設・建物（描き手の遊び場の鍵） */
+  | { kind: "spot"; id: string };
+
+/** 短く、行き先の決まった手順（このあいだは島のボタンを出さない。帯・印・決めるボタンが同じ1つを指す） */
+const ONLY_STORY = new Set<StepScript["kind"]>(["talk", "go", "memory", "quiz", "reward", "tap"]);
+
+/**
+ * **島の決めるボタンを、いまの物語の手順の横に出してよいか**（VU-43「次にやることはいつも1つ」）。
+ * - 帯の手順が、話す・歩く・思い出・3択・レシピ・押す（短く、行き先の決まった手順）のあいだは、島のボタン
+ *   （住人と話す・拾う・施設に入る）を出さない。宿の前で「ネクストレベルニキと話す」の手順なのに「宿の台所で料理する」が
+ *   先に出ていた（受入の巡回 2026-12-15）
+ * - 導入の「拾う」「揺する」（第1話。手で1回やらせる）のあいだは、その採り方の食材だけ
+ * - ほか（長く続く手順・待つ・画面を開く・身に付ける・帯の無い人）は、島のボタンをそのまま出す（遊び場をふさがない）
+ * @param story 物語の欄（無ければ出す）
+ * @param act 島のボタン
+ * @return 出してよいか
+ */
+export function isleActFits(story: StoryNow | null | undefined, act: IsleAct): boolean {
+  const st = story ? bandStep(story) : null;
+  if (!st) return true;
+  const k = kindOf(st.step);
+  if (k !== null && ONLY_STORY.has(k)) return false;
+  if (st.step === "k77:pick" || st.step === "k77:shake") return act.kind === "gather" && act.verb === st.step.slice("k77:".length);
+  return true;
+}
+
 /* ======================================================= 板を開く・身に付ける */
 
 /** 開く手順が開く板の名前（`slot4.ts` の `Board4` のうち、ここで使うもの） */
