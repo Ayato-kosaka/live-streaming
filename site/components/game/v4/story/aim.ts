@@ -415,13 +415,33 @@ export type Want =
 const STRONG = new Set<StepScript["kind"]>(["memory", "reward", "quiz", "tap"]);
 /** 遊び場の前では借りない手順（長く続く・メニューからも開ける） */
 const WEAK = new Set<StepScript["kind"]>(["open", "wear", "own", "wait"]);
+/** 短く、行き先の決まった手順（このあいだは島のボタンと物語の先生の一言を出さない。帯・印・決めるボタンが同じ1つを指す） */
+const ONLY_STORY = new Set<StepScript["kind"]>(["talk", "go", "memory", "quiz", "reward", "tap"]);
+
+/**
+ * 導入クエストの行動の場所の「まわり」（縦は 1.4 倍に縮めて測る）。行動の場所の主が立つ所まで入る近さ
+ * （乗り場とタカシおじさん 約 71・宿の台所とシェフおじ 約 77）
+ */
+const OWN_NEAR = 160;
+
+/**
+ * 帯の手順が、いまここで決めるボタンを持つか（短く行き先の決まった手順か、導入クエストの行動の場所のまわりにいる）。
+ * このあいだは物語の先生の一言を借りない（乗り場で「旅に出す」の手順なのに「タカシおじさんと話す」が出ていた。受入の巡回 2026-12-15）
+ */
+function bandOwnsHere(band: StepNow, here: Here, done: readonly string[]): boolean {
+  const k = kindOf(band.step);
+  if (k !== null && ONLY_STORY.has(k)) return true;
+  if (k !== "guide" || !here.pos) return false;
+  const a = aimOf(band, here, done);
+  return a !== null && Math.hypot(here.pos[0] - a.at[0], (here.pos[1] - a.at[1]) * 1.4) < OWN_NEAR;
+}
 
 /**
  * **借りる決めるボタン。** 上から順に1つ:
  * 1. 始まっている章のいまの手順（帯の手順を先に）が `talk:` で、その NPC に近づいている → その NPC と話す。
  *    `tap:` で行き先（台所）に着いている → 押す
  * 2. 帯の手順が、どこでもできる物語の操作 → それを始める（品をそろえる・待つ・画面を開く・身に付けるは、遊び場の前では借りない）
- * 3. 物語の先生に近づいていて、遊び場の前でない → 終えた会話の最後の1行
+ * 3. 物語の先生に近づいていて、遊び場の前でなく、帯の手順がここで決めるボタンを持たない → 終えた会話の最後の1行
  * @param story 物語の欄
  * @param here いまのようす
  * @return 借りるもの（借りないなら null）
@@ -446,7 +466,7 @@ export function wantOf(story: StoryNow, here: Here): Want | null {
     const anywhere = k === "tap" ? aimOf(band, here, story.done) === null : k !== null && STRONG.has(k);
     if (anywhere || (k !== null && WEAK.has(k) && here.focus === null)) return { kind: "step", st: band };
   }
-  if (here.focus === null) {
+  if (here.focus === null && !(band && bandOwnsHere(band, here, story.done))) {
     for (const who of TEACHERS) {
       const at = standOf(who);
       if (!at || !here.near(at)) continue;
@@ -497,9 +517,6 @@ export type IsleAct =
   | { kind: "gather"; point: string }
   /** 施設・建物（描き手の遊び場の鍵） */
   | { kind: "spot"; id: string };
-
-/** 短く、行き先の決まった手順（このあいだは島のボタンを出さない。帯・印・決めるボタンが同じ1つを指す） */
-const ONLY_STORY = new Set<StepScript["kind"]>(["talk", "go", "memory", "quiz", "reward", "tap"]);
 
 /**
  * **島の決めるボタンを、いまの物語の手順の横に出してよいか**（VU-43「次にやることはいつも1つ」）。

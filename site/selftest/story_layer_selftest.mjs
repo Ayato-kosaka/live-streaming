@@ -118,7 +118,9 @@ const CONTROLS = [
   /* 章の手順の写しから1つ落とす */
   ["chapters-drop", "chapters", "v4/story/aim.ts", '"wait:ferment", "tap:lid", "memory:bread2"', '"wait:ferment", "memory:bread2"'],
   /* 物語の先生の一言を、遊び場の前でも借りる（乗り場の「旅に出る」をふさぐ） */
-  ["claim-focus", "claim", "v4/story/aim.ts", "  if (here.focus === null) {\n    for (const who of TEACHERS) {", "  {\n    for (const who of TEACHERS) {"],
+  ["claim-focus", "claim", "v4/story/aim.ts", "  if (here.focus === null && !(band && bandOwnsHere(band, here, story.done))) {", "  if (!(band && bandOwnsHere(band, here, story.done))) {"],
+  /* 帯の手順の行動の場所でも、物語の先生の一言を借りる（乗り場の「旅に出る」の横に「タカシおじさんと話す」） */
+  ["claim-owns", "claim", "v4/story/aim.ts", "  if (here.focus === null && !(band && bandOwnsHere(band, here, story.done))) {", "  if (here.focus === null) {"],
   /* 品をそろえる・待つ手順を、遊び場の前でも借りる（市場の「市場をのぞく」をふさぐ） */
   ["claim-weak", "claim", "v4/story/aim.ts", "(k !== null && WEAK.has(k) && here.focus === null)", "(k !== null && WEAK.has(k))"],
   /* 描くたびに、歩かせないを返す */
@@ -535,10 +537,15 @@ function check(m, text) {
     ok("claim", want(storyAt("c3", "k77:cook"), far) === null, "導入クエストの手順で決めるボタンを借りる");
     /* 物語の先生: 終えた会話の最後の1行。会っていなければ借りない。遊び場の前では借りない */
     const c3cook = storyAt("c3", "k77:cook", { done: ["c1", "c2"] });
-    const r = want(c3cook, chef);
+    const c3eat = storyAt("c3", "k77:receiveTrip", { done: ["c1", "c2"] });
+    const r = want(c3eat, chef);
     const lastC3 = m.STEPS["talk:chef.c3"].lines.at(-1);
     ok("claim", r?.kind === "recall" && r.who === "chef" && r.line === lastC3, `シェフおじの終えた会話の最後の1行を出さない（${JSON.stringify(r)}）`);
-    ok("claim", want(c3cook, chef, { focus: "kitchen" }) === null, "物語の先生の一言が、遊び場の前で決めるボタンをふさぐ");
+    /* 帯の手順の行動の場所のまわりでは、物語の先生の一言を借りない（次にやることはいつも1つ。VU-43） */
+    ok("claim", want(c3cook, chef) === null, "宿の台所で料理する手順なのに、台所のシェフおじの一言を借りる");
+    const c2go = storyAt("c2", "k77:dispatch", { done: ["c1"] });
+    ok("claim", want(c2go, takashi) === null, "乗り場で旅に出す手順なのに、タカシおじさんの一言を借りる");
+    ok("claim", want(c3eat, chef, { focus: "kitchen" }) === null, "物語の先生の一言が、遊び場の前で決めるボタンをふさぐ");
     ok("claim", want(storyAt("c3", "go:kitchen", { done: ["c1", "c2"] }), chef) === null, "まだ会っていないシェフおじの一言を借りる");
     const breadQuiz = { chapter: null, ready: false, level: null, step: null, open: [{ chapter: "bread", step: "quiz:water", until: null, choices: ["a", "b", "c"] }], done: ["c1", "c2", "c3", "c4", "c5g", "c6", "c7"] };
     const rb = m.recallOf("chef", breadQuiz);
