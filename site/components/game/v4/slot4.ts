@@ -13,38 +13,100 @@
  */
 
 import type { ComponentType } from "react";
-import type { Body4, Res4, View4 } from "./api4";
+import GameWear from "@/components/wardrobe/GameWear";
+import type { Body4, Hobby4, Res4, View4 } from "./api4";
 import type { DistrictId4, Place4 } from "./district";
 import type { Mode } from "../scene";
+import HobbyScreen from "./screens/hobby/Hobby4";
 
 /** 島の画面が開ける板（`open` に渡す名前） */
 export type Board4 =
-  /** 島民レベル・デイリー・導入クエスト・趣味（メニューの「島民レベル」） */
+  /** 島民レベル（全画面。VU-25） */
   | "level"
-  /** 図鑑（着せ替えと同じ板。見出しだけ違う） */
-  | "book"
-  /** 着せ替え（メニューと、きせかえ小屋から開く。図鑑と同じ板） */
-  | "wear"
-  /** 持ち物 */
+  /** デイリー依頼（全画面。VU-28） */
+  | "daily"
+  /** 持ち物（世界を残す板。VU-31） */
   | "bag"
+  /** 着せ替え（世界を残す板。VU-34。中身は次の段の `WearScreen4`） */
+  | "wear"
+  /** 行き方（世界を残す板。VU-38） */
+  | "route"
   /** 売店（アプリの棚を含む） */
   | "store"
   /** 市場 */
   | "market"
-  /** レシピ屋と宿の台所（クッキングの板） */
+  /** 宿の台所（クッキングの施設） */
   | "cook"
-  /** 乗り場（旅歩き） */
+  /** レシピ屋（クッキングの施設。台所とは別の戸口・別の画面） */
+  | "recipe"
+  /** 乗り場（旅歩きの施設） */
   | "travel"
-  /** 飲食店街（美食家） */
+  /** 飲食店街（美食家の施設） */
   | "gourmet"
-  /** 展望台（名所写真家） */
+  /** 展望台（名所写真家の施設） */
   | "photo"
   /** ペットの家 */
   | "pet"
-  /** ショート編集所 */
-  | "studio"
-  /** 島の発展（共同クエストの進み） */
-  | "coop";
+  /** 趣味の画面（全画面。VU-20。中身は次の段の `HobbyScreen4`） */
+  | HobbyBoard4;
+
+/** 趣味の画面の札（VU-20 の順。ペットだけ3つ目が「お世話」） */
+export type HobbyTab4 = "mastery" | "book" | "quest" | "care";
+
+/** 趣味の画面の板の名前（`hobby:<趣味>` は習熟度から。`hobby:<趣味>:<札>` はその札から） */
+export type HobbyBoard4 = `hobby:${Hobby4}` | `hobby:${Hobby4}:${HobbyTab4}`;
+
+/**
+ * 趣味の画面の板の名前を作る。
+ * @param id 趣味
+ * @param tab 札（無ければ習熟度）
+ * @return 板の名前
+ */
+export const hobbyBoard4 = (id: Hobby4, tab?: HobbyTab4): HobbyBoard4 => (tab ? `hobby:${id}:${tab}` : `hobby:${id}`);
+
+/**
+ * 板の名前が趣味の画面なら、趣味と札を読む。
+ * @param b 板の名前
+ * @return 趣味と札（趣味の画面でなければ null）
+ */
+export function hobbyOfBoard4(b: Board4): { id: Hobby4; tab: HobbyTab4 } | null {
+  const m = /^hobby:(travel|cook|gourmet|photo|pet)(?::(mastery|book|quest|care))?$/.exec(b);
+  return m ? { id: m[1] as Hobby4, tab: (m[2] as HobbyTab4 | undefined) ?? "mastery" } : null;
+}
+
+/** 趣味の画面に渡すもの（次の段の担当がこの形で作る） */
+export type HobbyScreenProps4 = {
+  view: View4;
+  id: Hobby4;
+  tab: HobbyTab4;
+  busy: boolean;
+  send: (body: Body4) => Promise<Res4>;
+  /** 板の部品が口を直に呼ぶとき（答えは島の画面に映す） */
+  api: { me: () => Promise<Res4>; act: (body: Body4) => Promise<Res4> };
+  close: () => void;
+  open: (board: Board4) => void;
+};
+
+/**
+ * 着せ替えの画面に渡すもの（`item` は持ち物の「手に持つ」で選んだ品。無ければ null）。
+ * `view` はログインしていない・まだ読めていないとき null（板はログインの1押しか、読み込み中を出す。VU-35）
+ */
+export type WearScreenProps4 = {
+  view: View4 | null;
+  item: string | null;
+  busy: boolean;
+  api: { me: () => Promise<Res4>; act: (body: Body4) => Promise<Res4> };
+  close: () => void;
+};
+
+/*
+ * 次の段（趣味の画面・着せ替え）が、この2行を自分の部品に差し替える。null のあいだ、趣味の画面はその趣味の施設の板で代え、
+ * 着せ替えは開かない（持ち物の「手に持つ」も出さない）
+ */
+/** 趣味の画面（VU-20〜VU-24。`screens/hobby/Hobby4.tsx`） */
+export const HobbyScreen4: ComponentType<HobbyScreenProps4> | null = HobbyScreen;
+/** 着せ替え（VU-34。`/me`・`/tip` と同じ部品。`components/wardrobe/`） */
+export const WearScreen4: ComponentType<WearScreenProps4> | null = GameWear;
 
 /** 物語の層に渡すもの（`Isle4.tsx` が描くたびに作る） */
 export type StoryHost4 = {

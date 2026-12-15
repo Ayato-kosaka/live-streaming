@@ -862,7 +862,7 @@ add("CD-3 ゲームの口の答えは、素材の絵と出典（配信と日付�
   };
   walk(body);
   need(!badKeys.length, `人を指す欄がある: ${badKeys}`);
-  const ok = new Set(["key", "at", "name", "best", "failed", "src", "art", "wear", "walk", "items"]);
+  const ok = new Set(["key", "at", "name", "best", "n", "failed", "src", "art", "wear", "walk", "items"]);
   const items = [];
   const each = (xs) => xs.forEach((x) => {
     items.push(x);

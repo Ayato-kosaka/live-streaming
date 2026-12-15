@@ -6,16 +6,24 @@
  *
  * 終了コード 0=通った / 1=落ちた / 2=見張れない（偽物が壊れている）。
  *
- * 見るのは4つの条（`docs/island-game-v4.md`）と、物語の仕様の1つの条（`docs/island-game-v4-story.md` VS-25）。
+ * 見るのは、画面の仕様（`docs/island-game-v4-screens.md`）の VU-39・VU-63、仕組みの仕様（`docs/island-game-v4.md`）の
+ * V-X03-2・V-X04-1、物語の仕様（`docs/island-game-v4-story.md`）の VS-25。
  *
- * - **V-X03-2 「？」の字**（`site/components/game/v4/help4.ts`）: V-X03-2 が挙げる板を全部持つ・いまの版の字
- *   （畑・種・肥料・病気・病院代など）が1つも無い・です・ます の2〜3文で数を書かない・内輪の言葉が無い。
- *   板の部品（`*Bench.tsx`）がその字の「？」を見出しに置いている
+ * - **VU-39 遊び方の面**（`site/components/game/v4/play4.ts`・`site/app/play/page.tsx`）: 10の章の並び・字に旧版の字と数が
+ *   無い・版を分ける定数が無い（VU-63）・章と節ごとに図の置き場が在り、借りた絵を使わない・島のくらしの一時停止を
+ *   解く前に、全部の置き場に絵が在る
+ * - **VU-39 「？」の字は遊び方の節から引く**（`help4.ts`）: 「？」の字が遊び方の節の字と同じ・どの「？」も遊び方の
+ *   1つの節に在る・V-X03-2 の画面を全部持つ・旧版の字（畑・種・肥料・病気・病院代など）が無い・2〜3文で数を書かない・
+ *   内輪の言葉が無い。どの「？」も Ver.4 の画面のどこかの見出しに置いてある（画面の作り直しで置き場が替わっても、
+ *   `site/components/game/v4/` と、ゲーム・`/me`・`/tip` で同じ部品の着せ替え `site/components/wardrobe/` の全部の
+ *   ファイルから探す）。遊ぶ人の画面ができた「？」（`ON_PLAYER`）は、検証用の画面（`*Bench.tsx`）の外に置いてある
+ * - **「？」の説明の位置**（`Help4.tsx`・`help4.css`・`ui/panel.tsx`・`ui/ui4.css`）: 説明は押した「？」の見出しの行の
+ *   すぐ下に、画面の中で出る。見出しの行（板の `.u4-head`・見出しの部品の `.hp4-head`）が吹き出しの基準で、吹き出しは
+ *   その行の下に出し、幅と左右は見出しの下の中身（`.u4-body`）にそろえて画面の端から 8px の内側に収める
+ *   （2026-12-14 に直した。基準が無いと吹き出しが板の下の端、390×844 で y=852 の画面の外に出ていた）
  * - **VS-25 「開く」の手順**（`open4.ts`）: 図鑑・島民レベル・今日のデイリー・売店のアプリの棚を開いたとき、
  *   **いまの手順がその手順のときだけ1回**送る（2回目は送らない。届かなかったときだけ送り直す）。
- *   板の部品がその板の名前で送っていて、名前が物語の骨組み（`lib/game/v4/story.js` の `STORY`）に在る
- * - **V-X03-1 遊び方の面の Ver.4 の章**（`play4.ts`・`Play4Art.tsx`）: 7つの章の並び・字にいまの版の字と数が
- *   無い・切り替えの1行（`site/content/play.ts` の `PLAY_VERSION`）がいまの版のまま・章の絵の写しが在る
+ *   画面がその名前で送っていて、名前が物語の骨組み（`lib/game/v4/story.js` の `STORY`）に在る
  * - **V-X04-1 運営の定数のページ**（`rules4.ts`）: 写し（`k4.gen.ts`）の K を全部、1回ずつ載せる・載せた
  *   島民レベルの式が口（`lib/game/v4/level.js`）と同じ数を出す・写しが正（`tools/game/v4sim/k.mjs`）と同じ
  *
@@ -28,7 +36,7 @@
  */
 
 import {execFileSync} from "node:child_process";
-import {mkdtempSync, readFileSync, writeFileSync} from "node:fs";
+import {existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync} from "node:fs";
 import {register} from "node:module";
 import {tmpdir} from "node:os";
 import {basename, join} from "node:path";
@@ -103,36 +111,46 @@ const STORY = load("game/v4/story", {holder}).STORY;
 const K = load("game/v4/k.gen", {holder}).K;
 
 const read = (rel) => readFileSync(join(REPO, rel), "utf8");
-/** 絵の目録と、遊び方の面の写しの表（`app/play/art.ts` の `pic` が両方を引く） */
-const ART = JSON.parse(read("site/public/game/art.json"));
-const PLAY_LONG = JSON.parse(read("site/content/playArt.json")).long;
 
 /* ================================================================ 物差し */
 
-/** V-X03-2 が挙げる板（5つの趣味・島民レベルとデイリー・図鑑・着せ替え・売店・市場・ショート編集所・島の発展） */
+/** V-X03-2 が挙げる画面（5つの趣味・島民レベル・デイリー依頼・図鑑・着せ替え・売店・市場・ショート編集所・島の発展） */
 const X03_2_BOARDS = [
   "travel", "cook", "gourmet", "photo", "pet", "level", "daily", "book",
   "wear", "shop", "market", "studio", "coop",
 ];
-/** V-X03-1 の章（島民レベルとデイリー・5つの趣味と趣味のレベル・基本採集とスタミナ・品質と図鑑・着せ替えとペット・経済・共同クエスト） */
-const X03_1_CHAPTERS = ["level", "hobby", "gather", "book", "wear", "economy", "coop"];
+/**
+ * 遊ぶ人の画面ができた「？」。検証用の画面（`*Bench.tsx`。VU-12 で遊ぶ人の画面から外す）に置いてあるだけでは数えない。
+ * 施設の画面（飲食店・塔・ペットの家・ショート編集所）と趣味の画面の札（図鑑・島クエスト）が遊ぶ人の画面に「？」を
+ * 置いたら、ここに足す（2026-12-15。着せ替えの「？」は `site/components/wardrobe/` にしか無く、見張りが検証用の
+ * 図鑑の画面の「？」で通っていた）
+ */
+const ON_PLAYER = ["travel", "cook", "level", "daily", "wear", "shop", "market"];
+/** VU-39 の章（はじめかた・歩きかた・メニュー・5つの趣味・島民レベル・デイリー依頼・持ち物・着せ替え・物語・島の地区） */
+const VU39_CHAPTERS = ["start", "walk", "menu", "hobby", "level", "daily", "bag", "wear", "story", "district"];
 
 /**
  * いまの版（Ver.3）にしか無い字。`site/components/game/words.ts` の `HELP`・`HOBBY_HELP`・`WHY` から。
- * 種は「種類」を除く。ペットの病気と病院代は Ver.4 に無い（V-C08-6）
+ * 種は「種類」を除く。ペットの病気と病院代は Ver.4 に無い（V-C08-6）。
+ * 「島クエスト」は Ver.4 の趣味の画面の札の名前（VU-20。あやと 2026-12-14）なので、ここに入れない
  */
 const OLD_WORDS = [
   /畑/, /種(?!類)/, /肥料/, /豊作/, /病気/, /病院/, /野鳥/, /冒険/, /かまど/,
   /作物/, /収穫/, /園芸/, /巣箱/, /植え/, /苗/, /水やり/, /きせかえ小屋/,
-  /おつかい/, /建築観察/, /島クエスト/, /工事中/,
+  /おつかい/, /建築観察/, /工事中/,
 ];
-/** 遊ぶ人に見せない内輪の言葉（§33.12。仕組みの名前・仕様の番号・名乗り） */
+/**
+ * 遊ぶ人に見せない内輪の言葉（§33.12。仕組みの名前・仕様の番号・名乗り）。
+ * 「習熟度」と「島クエスト」は趣味の画面の札の名前（VU-20）なので外す。ほかの「〜クエスト」は内輪
+ */
 const INNER_WORDS = [
-  /バフ/, /習熟度/, /クエスト/, /K-\d/, /V-[A-Z]/, /VS-\d/, /Claude/, /仕様/,
+  /バフ/, /(?<!島)クエスト/, /K-\d/, /V-[A-Z]/, /VS-\d/, /VU-\d/, /Claude/, /仕様/,
   /確率/, /パラメータ/, /倍率/,
 ];
 /** 数（何個・いくら・確率・何時間）。「一度押す」は数の説明ではないので数えない */
 const NUMBER = /[0-9０-９%％]|円|倍|[一二三四五六七八九十百千]+(個|回|枚|割|秒|分|時間|日|人|つ|品)/;
+/** 遊び方の面の借りた絵（島の絵の写しを立てる・旧版の画面の写し・ほったらかしパン。VU-39・VU-47） */
+const BORROWED = /<Stand\b|<Ayato\b|<Shot\b|\bpic\(|\/play\/shot\/|playArt|hottarakashi-bread/;
 
 /**
  * 字の並びから、当たった物差しを返す。
@@ -144,25 +162,49 @@ function hits(text, list) {
   return list.map((re) => text.match(re)?.[0]).filter(Boolean);
 }
 
+/** 章と節を平らにする（章 → 節の順） */
+const sectionsOf = (play) => play.flatMap((c) => [
+  {where: `章 ${c.id}`, title: c.title, lines: c.lines, tip: c.tip, fig: c.fig},
+  ...(c.parts ?? []).map((p) => ({where: `節 ${c.id}/${p.id}`, title: p.title, lines: p.lines, tip: p.tip, fig: p.fig})),
+]);
+const joinLines = (lines) => lines.map((l) => l.join("")).join("");
+
 /* ================================================================ 確かめ */
 
 const checks = [
   {
-    name: "X03-2 板: 「？」の字の表が、V-X03-2 の挙げる板を全部持ち、名前と字がそろう",
+    key: "boards",
+    name: "X03-2 画面: 「？」の名前の表が、V-X03-2 の挙げる画面を全部持ち、名前と字がそろう",
     run: (e) => {
       const ids = [...e.boards];
       const miss = X03_2_BOARDS.filter((id) => !ids.includes(id));
-      if (miss.length) return `表に無い板: ${miss.join("・")}`;
+      if (miss.length) return `表に無い画面: ${miss.join("・")}`;
       const extra = ids.filter((id) => !X03_2_BOARDS.includes(id));
-      if (extra.length) return `V-X03-2 に無い板: ${extra.join("・")}`;
+      if (extra.length) return `V-X03-2 に無い画面: ${extra.join("・")}`;
       for (const id of X03_2_BOARDS) {
         if (!e.help[id]?.trim()) return `${id} の字が無い`;
         if (!e.names[id]?.trim()) return `${id} の名前が無い`;
+        if (!e.place[id]?.trim()) return `${id} を置く画面が決まっていない（HELP4_PLACE）`;
       }
       return true;
     },
   },
   {
+    key: "one",
+    name: "VU-39 1か所: 「？」の字と名前は遊び方の節と同じで、どの「？」も遊び方のちょうど1つの節に在る",
+    run: (e) => {
+      const secs = sectionsOf(e.play).filter((x) => x.tip);
+      for (const id of X03_2_BOARDS) {
+        const at = secs.filter((x) => x.tip === id);
+        if (at.length !== 1) return `「？」${id} が遊び方の ${at.length} か所に在る`;
+        if (e.help[id] !== joinLines(at[0].lines)) return `「？」${id} の字が、遊び方の ${at[0].where} と違う（2か所で書いている）`;
+        if (e.names[id] !== at[0].title) return `「？」${id} の名前が、遊び方の ${at[0].where} の題と違う`;
+      }
+      return true;
+    },
+  },
+  {
+    key: "old",
     name: "X03-2 いまの版の字: 「？」の字と名前に、畑・種・肥料・病気・病院代などが1つも無い",
     run: (e) => {
       for (const id of Object.keys(e.help)) {
@@ -173,26 +215,26 @@ const checks = [
     },
   },
   {
-    name: "X03-2 書き方: です・ます の2〜3文で、数を書かない（§6）",
+    key: "style",
+    name: "VU-39 書き方: 「？」の字は2〜3文で、数を書かない（§33.13・§6）",
     run: (e) => {
       for (const [id, text] of Object.entries(e.help)) {
         const n = text.match(NUMBER);
         if (n) return `${id} に数: ${n[0]}`;
-        const ss = text.split("。").filter((s) => s.trim());
         if (!text.endsWith("。")) return `${id} が「。」で終わらない`;
+        const ss = text.split("。").filter((s) => s.trim());
         if (ss.length < 2 || ss.length > 3) return `${id} が ${ss.length} 文`;
-        const bad = ss.find((s) => !/(です|ます|ません|ください)$/.test(s));
-        if (bad) return `${id} の文が です・ます で終わらない: ${bad}`;
       }
       return true;
     },
   },
   {
-    name: "X03-2 内輪の言葉: 「？」の字と遊び方の章に、バフ・習熟度・クエスト・仕様の番号が無い（§33.12）",
+    key: "inner",
+    name: "X03-2 内輪の言葉: 「？」の字と遊び方の章に、バフ・クエスト・仕様の番号が無い（§33.12）",
     run: (e) => {
       const all = [
         ...Object.entries(e.help).map(([id, t]) => [`？ ${id}`, t]),
-        ...e.play.map((c) => [`章 ${c.id}`, `${c.title}\n${c.lines.flat().join("")}`]),
+        ...sectionsOf(e.play).map((x) => [x.where, `${x.title}\n${joinLines(x.lines)}`]),
       ];
       for (const [where, text] of all) {
         const got = hits(text, INNER_WORDS);
@@ -202,22 +244,99 @@ const checks = [
     },
   },
   {
-    name: "X03-2 板の部品: 板ごとに、その板の字の「？」を見出しに置き、いまの版の HELP を読まない",
+    key: "placed",
+    name: "X03-2 画面: どの「？」も Ver.4 の画面（着せ替えの部品を含む）のどこかの見出しに置いてあり、遊ぶ人の画面ができたものは検証用の画面の外に在り、いまの版の HELP を読む画面が無い",
     run: (e) => {
-      const has = (src, id) =>
-        new RegExp(`<Head4[^>]*\\bhelp="${id}"`).test(src) ||
-        new RegExp(`<Help4 id="${id}"`).test(src);
-      for (const [file, ids] of Object.entries(e.wiring)) {
-        const src = e.src[file];
-        for (const id of ids) if (!has(src, id)) return `${file} に「？」(${id}) が無い`;
-        if (/\bHELP\b[^;]*from "\.\.\/words"/.test(src)) return `${file} が いまの版の HELP を読む`;
+      const placed = new Set();
+      const player = new Set();
+      for (const [file, src] of Object.entries(e.v4src)) {
+        /* 見出し（`Head4`）・施設の画面の枠（`PlaceScreen4`）など、部品の `help="…"` と、`<Help4 id="…"` */
+        for (const m of src.matchAll(/<[A-Z]\w*\b[^>]*\bhelp="([a-z]+)"|<Help4 id="([a-z]+)"/g)) {
+          placed.add(m[1] ?? m[2]);
+          if (!/Bench\.tsx$/.test(file)) player.add(m[1] ?? m[2]);
+        }
+        if (/\bHELP\b[^;]*from "(?:\.\.\/)+words"/.test(src)) return `${file} が いまの版の HELP を読む`;
       }
-      const placed = Object.values(e.wiring).flat();
-      const miss = X03_2_BOARDS.filter((id) => !placed.includes(id));
-      return miss.length ? `「？」を置く板の無い字: ${miss.join("・")}` : true;
+      const miss = X03_2_BOARDS.filter((id) => !placed.has(id));
+      if (miss.length) return `どの画面にも置いていない「？」: ${miss.join("・")}`;
+      const benchOnly = ON_PLAYER.filter((id) => !player.has(id));
+      return benchOnly.length ? `検証用の画面にしか置いていない「？」: ${benchOnly.join("・")}` : true;
     },
   },
   {
+    key: "h-pos",
+    name: "X03-2 位置: 「？」の説明は、見出しの行を基準にそのすぐ下へ、見出しの下の中身の幅で、画面の端から 8px の内側に出る",
+    run: (e) => {
+      /* CSS の1つの決まりの中身（字で探す。セレクタが行頭に在る形だけ） */
+      const rule = (css, sel) => {
+        const at = css.search(new RegExp(`(^|\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{`));
+        return at < 0 ? null : css.slice(at, css.indexOf("}", at));
+      };
+      const tip = rule(e.css["help4.css"], ".hp4-tip");
+      if (!tip) return "help4.css に吹き出し（.hp4-tip）の決まりが無い";
+      if (!/position: absolute;/.test(tip) || !/\btop: calc\(100% \+ \d+px\);/.test(tip)) {
+        return "吹き出しが、基準の行のすぐ下（top: calc(100% + …)）に出ない";
+      }
+      for (const [file, sel] of [["ui/ui4.css", ".u4-head"], ["help4.css", ".hp4-head"]]) {
+        const r = rule(e.css[file], sel);
+        if (!r || !/position: relative;/.test(r)) return `見出しの行（${sel}）が吹き出しの基準になっていない（基準が無いと、板の下の端の外に出る）`;
+      }
+      const panel = e.v4src["ui/panel.tsx"] ?? "";
+      const heads = [...panel.matchAll(/<header className="u4-head">([\s\S]*?)<\/header>/g)].map((m) => m[1]);
+      if (heads.length < 2 || !heads.every((h) => h.includes("{help}"))) return "板と全画面が、「？」を見出しの行（.u4-head）の中に置かない";
+      const help = e.v4src["Help4.tsx"] ?? "";
+      if (!help.includes('t.closest(".u4-head")') || !help.includes('querySelector(":scope > .u4-body")')) {
+        return "吹き出しの幅と左右を、見出しの下の中身（.u4-body）にそろえない";
+      }
+      if (!/let start = 8;/.test(help) || !/let edge = window\.innerWidth - 8;/.test(help)) return "吹き出しを画面の端から 8px の内側に収めない";
+      return true;
+    },
+  },
+  {
+    key: "u-fit",
+    name: "VU-45・VU-31 共通の型: 知らせは長い字を画面の幅の中で折り返し、品のマスは縦長の絵でも正方形のまま（趣味の画面に写しを置かない）",
+    run: (e) => {
+      const css = e.css["ui/ui4.css"];
+      const rule = (sel) => {
+        const at = css.search(new RegExp(`(^|\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{`));
+        return at < 0 ? "" : css.slice(at, css.indexOf("}", at));
+      };
+      const note = rule(".u4-notice");
+      if (!note) return "ui4.css に知らせ（.u4-notice）の決まりが無い";
+      if (/white-space: nowrap;/.test(note) || !/max-width: calc\(100vw - \d+px\);/.test(note)) return "知らせが1行のまま画面の幅を超えてはみ出す（折り返さない）";
+      const words = rule(".u4-notice > span");
+      if (!/min-width: 0;/.test(words) || !/overflow-wrap: anywhere;/.test(words)) return "知らせの字が、絵の横で縮まず・区切りの無い字で折り返さない";
+      const cell = rule(".u4-cell");
+      if (!/aspect-ratio: 1;/.test(cell) || !/min-height: 0;/.test(cell) || !/overflow: hidden;/.test(cell)) return "品のマスが、縦長の絵の背に引っ張られて縦に伸びる（min-height: 0 と overflow: hidden が無い）";
+      if (/\.u4-cell \{[^}]*min-height: 0/.test(e.css["hobby4.css"])) return "趣味の画面（hobby4.css）に、品のマスの決まりの写しが残っている";
+      return true;
+    },
+  },
+  {
+    key: "u-16",
+    name: "VU-1 字: 板の札・デイリーの話し手の名札・配信での姿の名札は 16px 以上。配信での姿の名札は「…」で切らずに2行まで折り返し、絵の背はその段を引く",
+    run: (e) => {
+      /* 決まりの中身（セレクタが行頭に在る最初の1つ）と、その font-size の値（字を数で取り出すので正規表現にしない） */
+      const body = (file, sel) => {
+        const css = e.css[file];
+        const at = css.indexOf(`\n${sel} {`);
+        return at < 0 ? null : css.slice(at, css.indexOf("}", at));
+      };
+      for (const [file, sel] of [["ui/ui4.css", ".u4-tab"], ["screens4.css", ".dl5-line b"], ["wardrobe.css", ".wd-mini-plate"]]) {
+        const r = body(file, sel);
+        const px = r === null ? NaN : parseFloat(r.split("font-size:")[1] ?? "");
+        if (!(px >= 16)) return `${sel}（${file}）の字が 16px 未満（${r === null ? "決まりが無い" : `${px}px`}）`;
+      }
+      const plate = body("wardrobe.css", ".wd-mini-plate");
+      if (/white-space: nowrap;/.test(plate) || !/-webkit-line-clamp: 2;/.test(plate)) return "配信での姿の名札が1行で「…」に切れる（16px では1行に5字半しか入らない）";
+      if (!/text-wrap: balance;/.test(plate)) return "配信での姿の名札の2行の長さがそろわない（「ためしのひ／と」のように1字だけ落ちる）";
+      const panel = e.v4src["wardrobe/WearPanel.tsx"] ?? "";
+      if (!panel.includes("height={MINI_H - 18 - MINI_PLATE}")) return "配信での姿の絵の背が、名札の段（MINI_PLATE）を引いていない（2行の名札で足が切れる）";
+      return true;
+    },
+  },
+  {
+    key: "s-now",
     name: "VS-25 送る時: いまの手順がその板の「開く」のときだけ送り、物語を読む前と別の手順のときは送らない",
     run: async (e) => {
       const story = (...steps) => ({open: steps.map((step) => ({step}))});
@@ -241,6 +360,7 @@ const checks = [
     },
   },
   {
+    key: "s-once",
     name: "VS-25 1回だけ: 2回目は送らず、断られても送り直さず、届かなかったときだけ次に開いたとき送り直す",
     run: async (e) => {
       const story = {open: [{step: "open:book"}]};
@@ -271,34 +391,40 @@ const checks = [
     },
   },
   {
-    name: "VS-25 板: 図鑑・島民レベル・デイリー・アプリの棚の板が、その名前で送り、名前が物語の骨組みに在る",
+    key: "s-board",
+    name: "VS-25 画面: 図鑑・島民レベル・デイリー・アプリの棚の画面が、その名前で送り、名前が物語の骨組みに在る",
     run: (e) => {
-      const want = {"BookBench.tsx": ["book"], "LevelBench.tsx": ["level", "daily"], "ShopBench.tsx": ["buffs"]};
-      for (const [file, list] of Object.entries(want)) {
-        for (const what of list) {
-          if (!new RegExp(`useOpened\\("${what}"`).test(e.src[file])) return `${file} が open:${what} を送らない`;
-        }
+      const want = ["book", "level", "daily", "buffs"];
+      const all = Object.values(e.v4src).join("\n");
+      for (const what of want) {
+        if (!new RegExp(`useOpened\\("${what}"`).test(all)) return `open:${what} を送る画面が無い`;
       }
       const steps = new Set(e.story.flatMap((c) => c.steps));
-      const lost = Object.values(want).flat().filter((w) => !steps.has(`open:${w}`));
+      const lost = want.filter((w) => !steps.has(`open:${w}`));
       return lost.length ? `物語の骨組みに無い手順: ${lost.map((w) => `open:${w}`).join("・")}` : true;
     },
   },
   {
-    name: "X03-1 章: 遊び方の面の Ver.4 の章が、V-X03-1 の7つの章をこの順で持つ",
+    key: "chapters",
+    name: "VU-39 章: 遊び方の面が VU-39 の10の章をこの順で持ち、どの段落も「。」で終わる",
     run: (e) => {
       const ids = e.play.map((c) => c.id);
-      if (ids.join() !== X03_1_CHAPTERS.join()) return `章の並び: ${ids.join("・")}`;
-      if (e.playIds.join() !== X03_1_CHAPTERS.join()) return `章の名前の表: ${e.playIds.join("・")}`;
-      const thin = e.play.find((c) => !c.title.trim() || !c.lines.length || c.lines.some((l) => !l.length));
-      return thin ? `${thin.id} の題か段落が空` : true;
+      if (ids.join() !== VU39_CHAPTERS.join()) return `章の並び: ${ids.join("・")}`;
+      if (e.playIds.join() !== VU39_CHAPTERS.join()) return `章の名前の表: ${e.playIds.join("・")}`;
+      for (const x of sectionsOf(e.play)) {
+        if (!x.title.trim() || !x.lines.length || x.lines.some((l) => !l.length)) return `${x.where} の題か段落が空`;
+        const open = x.lines.find((l) => !l[l.length - 1].endsWith("。"));
+        if (open) return `${x.where} の段落が「。」で終わらない: ${open.join("")}`;
+      }
+      return true;
     },
   },
   {
-    name: "X03-1 字: Ver.4 の章・題・一文に、いまの版の字が無く、数は「5つ」だけ",
+    key: "words",
+    name: "VU-39 字: 遊び方の章・節・題・一文に、いまの版の字が無く、数は「5つ」だけ",
     run: (e) => {
       const all = [
-        ...e.play.map((c) => [`章 ${c.id}`, `${c.title}\n${c.lines.flat().join("")}`]),
+        ...sectionsOf(e.play).map((x) => [x.where, `${x.title}\n${joinLines(x.lines)}`]),
         ["題", e.playHead.join("\n")],
       ];
       for (const [where, text] of all) {
@@ -311,25 +437,39 @@ const checks = [
     },
   },
   {
-    name: "X03-1 切り替え: 版の1行（content/play.ts の PLAY_VERSION）は1か所で、いまの版（3）のまま",
+    key: "version",
+    name: "VU-63 版の定数: 遊び方の字（content/play.ts）と面に、版を分ける定数が無く、面は Ver.4 の章だけを出す",
     run: (e) => {
-      const lines = e.playTs.split("\n").filter((l) => /export const PLAY_VERSION\b/.test(l));
-      if (lines.length !== 1) return `PLAY_VERSION の行が ${lines.length} 本`;
-      if (!/= 3 as 3 \| 4;/.test(lines[0])) return `いまの版でない: ${lines[0].trim()}`;
-      const page = e.src["page.tsx"].match(/PLAY_VERSION === 4/g)?.length ?? 0;
-      return page === 1 ? true : `遊び方の面が版を ${page} か所で見る（1か所で選ぶ）`;
+      for (const [file, src] of [["site/content/play.ts", e.playTs], ["site/app/play/page.tsx", e.page]]) {
+        const m = src.match(/\bPLAY_VER\w*|\bVERSION\s*===?\s*[34]|=== 4\b/);
+        if (m) return `${file} に版を分ける字: ${m[0]}`;
+      }
+      return /\bPLAY4_CHAPTERS\b/.test(e.page) ? true : "遊び方の面が Ver.4 の章（PLAY4_CHAPTERS）を出していない";
     },
   },
   {
-    name: "X03-1 絵: Ver.4 の章の絵の鍵が、絵の目録と遊び方の写しの表の両方に在る",
+    key: "figs",
+    name: "VU-39 図: 章と節ごとに図の置き場（名前と何を撮るか）が在り、借りた絵を使わず、一時停止を解く前に全部の置き場に絵が在る",
     run: (e) => {
-      const keys = [...e.src["Play4Art.tsx"].matchAll(/\bk="([^"]+)"/g)].map((m) => m[1]);
-      if (keys.length < X03_1_CHAPTERS.length) return `絵の鍵が ${keys.length} 個`;
-      const lost = keys.filter((k) => !e.art[k] || !e.long[k]);
-      return lost.length ? `写しの無い絵: ${[...new Set(lost)].join("・")}` : true;
+      const figs = [e.hero, ...sectionsOf(e.play).map((x) => x.fig)];
+      const ids = new Set();
+      for (const [i, f] of figs.entries()) {
+        if (!f || typeof f.id !== "string" || !/^[a-z0-9-]+$/.test(f.id)) return `図の置き場の名前が無い（${i} 番目）`;
+        if (!f.shot?.trim()) return `図 ${f.id} に、何を撮るかが無い`;
+        if (ids.has(f.id)) return `図の置き場 ${f.id} が2つ`;
+        ids.add(f.id);
+      }
+      for (const [file, src] of [["page.tsx", e.page], ["play4.ts", e.play4Src]]) {
+        const m = src.match(BORROWED);
+        if (m) return `${file} が借りた絵を使う: ${m[0]}`;
+      }
+      const miss = [...ids].filter((id) => !e.figHave.has(id));
+      if (!e.paused && miss.length) return `一時停止を解くのに、絵の無い図の置き場が ${miss.length} 個: ${miss.join("・")}`;
+      return true;
     },
   },
   {
+    key: "r-layout",
     name: "X04-1 章立て: 写しの K を全部、1回ずつ載せ、外した K を章に残していない",
     run: (e) => {
       const lay = e.rules.layout4(e.k4, e.chapters);
@@ -343,6 +483,7 @@ const checks = [
     },
   },
   {
+    key: "r-formula",
     name: "X04-1 式: 載せた島民レベルの式（要る量・頭の累計・上がったときのコイン）が、口と同じ数を出す（Lv1〜60）",
     run: (e) => {
       for (let lv = 1; lv <= 60; lv++) {
@@ -359,6 +500,7 @@ const checks = [
     },
   },
   {
+    key: "r-copy",
     name: "X04-1 写し: 面が読む K の写し（k4.gen.ts）が、正（k.mjs）と同じ（v4k.mjs --check）",
     run: (e) => {
       try {
@@ -374,25 +516,41 @@ const checks = [
 
 /* ================================================================ 一式 */
 
-const BENCH = {
-  "TravelBench.tsx": ["travel"],
-  "CookBench.tsx": ["cook"],
-  "GourmetBench.tsx": ["gourmet"],
-  "PhotoBench.tsx": ["photo"],
-  "PetBench.tsx": ["pet"],
-  "LevelBench.tsx": ["level", "daily"],
-  "BookBench.tsx": ["book", "wear"],
-  "ShopBench.tsx": ["shop"],
-  "MarketBench.tsx": ["market"],
-  "StudioBench.tsx": ["studio"],
-  "CoopBench.tsx": ["coop"],
-};
-const SRC = {
-  ...Object.fromEntries(Object.keys(BENCH).map((f) => [f, read(`site/components/game/v4/${f}`)])),
-  "Play4Art.tsx": read("site/components/game/v4/Play4Art.tsx"),
-  "page.tsx": read("site/app/play/page.tsx"),
-};
+/** ゲーム・`/me`・`/tip` で同じ部品の着せ替え（「？」の置き場はここ。`WearPanel.tsx`） */
+const WARDROBE = join(SITE, "components/wardrobe");
+/**
+ * `site/components/game/v4/` と `site/components/wardrobe/` の全部の .ts・.tsx（深さを問わない）。画面の作り直しで
+ * ファイルの名前と置き場が替わっても、「？」の置き場と「開く」の送り手をここから探す。着せ替えのものは `wardrobe/…` の名前
+ */
+const V4SRC = (() => {
+  const out = {};
+  const walk = (root, dir, tag) => {
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) walk(root, p, tag);
+      else if (/\.tsx?$/.test(name)) out[`${tag}${p.slice(root.length + 1)}`] = readFileSync(p, "utf8");
+    }
+  };
+  walk(V4, V4, "");
+  const v4n = Object.keys(out).length;
+  if (v4n < 10) blind(`Ver.4 の画面のファイルが ${v4n} 本しか無い`);
+  walk(WARDROBE, WARDROBE, "wardrobe/");
+  if (Object.keys(out).length === v4n) blind("着せ替えの部品（site/components/wardrobe/）のファイルが1本も無い");
+  return out;
+})();
+const PAGE = read("site/app/play/page.tsx");
 const PLAY_TS = read("site/content/play.ts");
+/** 島のくらしの一時停止（`content/game.ts` の `GAME_PAUSED`）。字で読む（画面の側の表を丸ごと読まない） */
+const PAUSED = (() => {
+  const m = read("site/content/game.ts").match(/export const GAME_PAUSED\s*=\s*(true|false)\b/);
+  if (!m) blind("content/game.ts に GAME_PAUSED の行が無い");
+  return m[1] === "true";
+})();
+/** 図の置き場に絵が在るもの（`site/public/play/fig/<id>.webp`） */
+const FIG_HAVE = new Set(PLAY4.play4Figs().map((f) => f.id)
+  .filter((id) => existsSync(join(SITE, "public/play/fig", `${id}.webp`))));
+console.log(`# 遊び方の図: 置き場 ${PLAY4.play4Figs().length} 個のうち、絵が在るのは ${FIG_HAVE.size} 個` +
+  `（島のくらしの一時停止 ${PAUSED ? "中。解く前に全部そろえる" : "は解いている。全部そろっていなければ赤"}）`);
 
 /** 写しの K を1つだけ古くした置き場（v4k.mjs の V4K_SITE_OUT に渡す） */
 const STALE = (() => {
@@ -419,16 +577,26 @@ async function envOf(patches) {
     boards: [...HELP.HELP4_BOARDS],
     help: {...HELP.HELP4},
     names: {...HELP.HELP4_NAME},
-    wiring: clone(BENCH),
-    src: {...SRC},
+    place: {...HELP.HELP4_PLACE},
+    v4src: {...V4SRC},
+    css: {
+      "ui/ui4.css": read("site/components/game/v4/ui/ui4.css"),
+      "help4.css": read("site/components/game/v4/help4.css"),
+      "hobby4.css": read("site/components/game/v4/screens/hobby/hobby4.css"),
+      "screens4.css": read("site/components/game/v4/screens/screens4.css"),
+      "wardrobe.css": read("site/components/wardrobe/wardrobe.css"),
+    },
     open: OPEN,
     story: clone(STORY),
     play: clone(PLAY4.PLAY4_CHAPTERS),
     playIds: [...PLAY4.PLAY4_IDS],
     playHead: [PLAY4.PLAY4_TITLE_TAIL, ...PLAY4.PLAY4_LEAD_PARTS, PLAY4.PLAY4_DESCRIPTION, ...PLAY4.PLAY4_END_PARTS],
+    hero: clone(PLAY4.PLAY4_HERO),
     playTs: PLAY_TS,
-    art: ART,
-    long: PLAY_LONG,
+    page: PAGE,
+    play4Src: V4SRC["play4.ts"],
+    paused: PAUSED,
+    figHave: new Set(FIG_HAVE),
     rules: RULES,
     k4: K4,
     k: K,
@@ -441,20 +609,63 @@ async function envOf(patches) {
     if (!patched.has(patches.tag)) patched.set(patches.tag, await importPatched(file, pairs));
     return patched.get(patches.tag);
   };
+  const chapter = (id) => env.play.find((c) => c.id === id);
+  const part = (cid, pid) => chapter(cid).parts.find((p) => p.id === pid);
+  /* 置き場の名前が替わっても当たるよう、字で探して崩す。当たらなければ対照を当てられないので投げる */
+  const swap = (re, to) => {
+    let n = 0;
+    for (const k of Object.keys(env.v4src)) {
+      const next = env.v4src[k].replace(re, (...a) => {
+        n += 1;
+        return typeof to === "function" ? to(...a) : to;
+      });
+      env.v4src[k] = next;
+    }
+    if (!n) throw new Error(`細工が当たらない: ${re}`);
+  };
   switch (patches.tag) {
     case "h-board": env.boards = env.boards.filter((id) => id !== "market"); delete env.help.market; break;
-    case "h-old": env.help.pet += "病気になったら病院へ連れていきます。"; break;
-    case "h-old-farm": env.help.shop = env.help.shop.replace("食材を買えるお店です。", "畑の食材を買えるお店です。"); break;
-    case "h-count": env.help.cook = env.help.cook.replace("ときどき", "1品につき2回"); break;
-    case "h-long":
-      env.help.level += "島民レベルの上がりかたは、島の掲示板で見られます。島のみんなで見せ合えます。";
+    case "h-place": delete env.place.studio; break;
+    case "t-two": env.help.cook = env.help.cook.replace("料理ができる。", "料理ができあがる。"); break;
+    case "t-dup": {
+      const p = part("hobby", "cook");
+      chapter("level").parts = [{...p, id: "cook2", fig: {...p.fig, id: "cook2"}}];
       break;
+    }
+    case "h-old": env.help.pet = env.help.pet.replace("いっしょに島を歩く。", "いっしょに島を歩き、病気のときは病院へ。"); break;
+    case "h-old-farm": env.help.shop = env.help.shop.replace("売店では食材を買えて", "売店では畑の食材を買えて"); break;
+    case "h-count": env.help.cook = env.help.cook.replace("ときどき", "1品につき2回"); break;
+    case "h-long": env.help.level += "島のみんなで見せ合える。"; break;
     case "h-inner": env.help.shop = env.help.shop.replace("アプリの棚には", "アプリのバフには"); break;
     case "w-board":
-      env.src["MarketBench.tsx"] = env.src["MarketBench.tsx"].replace('help="market"', 'help="shop"');
+      swap(/(<[A-Z]\w*\b[^>]*\bhelp=)"market"|<Help4 id="market"/g, (m, head) => (head ? `${head}"shop"` : '<Help4 id="shop"'));
       break;
-    case "w-old":
-      env.src["PetBench.tsx"] = env.src["PetBench.tsx"].replace("import { PET_ASK }", "import { HELP, PET_ASK }");
+    case "w-wear": {
+      /* 着せ替えの部品の「？」を外す（検証用の図鑑の画面の「？」だけが残る） */
+      const f = Object.keys(env.v4src).find((k) => k.startsWith("wardrobe/") && /<Help4 id="wear"/.test(env.v4src[k]));
+      if (!f) throw new Error("細工が当たらない: 着せ替えの部品に <Help4 id=\"wear\" が無い");
+      env.v4src[f] = env.v4src[f].replace(/<Help4 id="wear" \/>/g, "null");
+      break;
+    }
+    case "w-old": {
+      const f = Object.keys(env.v4src).find((k) => !/Bench\.tsx$/.test(k) && k.endsWith(".tsx"));
+      env.v4src[f] = `import { HELP } from "../words";\n${env.v4src[f]}`;
+      break;
+    }
+    case "w-anchor": env.css["ui/ui4.css"] = env.css["ui/ui4.css"].replace(/(\n\.u4-head \{\n)  position: relative;\n/, "$1"); break;
+    case "w-below": env.css["help4.css"] = env.css["help4.css"].replace("top: calc(100% + 8px);", "bottom: -8px;"); break;
+    case "f-nowrap": env.css["ui/ui4.css"] = env.css["ui/ui4.css"].replace(/(\n\.u4-notice \{\n)/, "$1  white-space: nowrap;\n"); break;
+    case "f-grow": env.css["ui/ui4.css"] = env.css["ui/ui4.css"].replace(/(\n\.u4-cell \{[^}]*?)  min-height: 0;\n/, "$1"); break;
+    case "f-copy": env.css["hobby4.css"] += "\n.hb5-cell .u4-cell { min-height: 0; overflow: hidden; }\n"; break;
+    case "g-tab": env.css["ui/ui4.css"] = env.css["ui/ui4.css"].replace(/(\n\.u4-tab \{[^}]*?font-size: )16px/, "$115px"); break;
+    case "g-name": env.css["screens4.css"] = env.css["screens4.css"].replace(/(\n\.dl5-line b \{[^}]*?font-size: )16px/, "$113px"); break;
+    case "g-plate": env.css["wardrobe.css"] = env.css["wardrobe.css"].replace("-webkit-line-clamp: 2;", "white-space: nowrap;"); break;
+    case "g-orphan": env.css["wardrobe.css"] = env.css["wardrobe.css"].replace("text-wrap: balance;", ""); break;
+    case "g-feet":
+      env.v4src["wardrobe/WearPanel.tsx"] = env.v4src["wardrobe/WearPanel.tsx"].replace("height={MINI_H - 18 - MINI_PLATE}", "height={MINI_H - 40}");
+      break;
+    case "w-width":
+      env.v4src["Help4.tsx"] = env.v4src["Help4.tsx"].replace('querySelector(":scope > .u4-body")', 'querySelector(":scope")');
       break;
     case "o-now":
       env.open = await viaPatch(join(V4, "open4.ts"),
@@ -466,17 +677,25 @@ async function envOf(patches) {
     case "o-retry":
       env.open = await viaPatch(join(V4, "open4.ts"), [['if (!r.ok && r.why === "down")', "if (!r.ok)"]]);
       break;
-    case "o-board":
-      env.src["ShopBench.tsx"] = env.src["ShopBench.tsx"].replace('useOpened("buffs"', 'useOpened("shop"');
-      break;
+    case "o-board": swap(/useOpened\("buffs"/g, 'useOpened("shop"'); break;
     case "o-story":
       env.story = env.story.map((c) => ({...c, steps: c.steps.filter((s) => s !== "open:level")}));
       break;
     case "p-order": [env.play[1], env.play[2]] = [env.play[2], env.play[1]]; break;
-    case "p-old": env.play[2].lines[0].push("畑でも採れる。"); break;
-    case "p-count": env.play[5].lines[0].push("1日に10回まで売れる。"); break;
-    case "p-switch": env.playTs = env.playTs.replace("PLAY_VERSION = 3 as", "PLAY_VERSION = 4 as"); break;
-    case "p-art": env.src["Play4Art.tsx"] = env.src["Play4Art.tsx"].replace('k="tree-olive"', 'k="no-such-art"'); break;
+    case "p-dot": {
+      const c = chapter("story");
+      c.lines = [[...c.lines[0].slice(0, -1), "思い出が見られる"], ...c.lines.slice(1)];
+      break;
+    }
+    case "p-old": chapter("walk").lines = [...chapter("walk").lines, ["畑でも採れる。"]]; break;
+    case "p-count": chapter("bag").lines = [...chapter("bag").lines, ["1日に10回まで売れる。"]]; break;
+    case "p-switch": env.playTs += "\nexport const PLAY_VER" + "SION = 4 as 3 | 4;\n"; break;
+    case "p-fig": chapter("start").fig = undefined; break;
+    case "p-borrow":
+      if (!env.page.includes("<Fig fig={fig} />")) throw new Error("細工が当たらない: <Fig fig={fig} />");
+      env.page = env.page.replace("<Fig fig={fig} />", '<Stand k="kitchen-plaza" x={0.5} y={0.9} w={0.8} ar={1.6} />');
+      break;
+    case "p-open": env.paused = false; env.figHave.delete("start"); break;
     case "r-twice": env.chapters[1] = {...env.chapters[1], ks: [...env.chapters[1].ks, "K-02"]}; break;
     case "r-ghost": env.chapters[0] = {...env.chapters[0], ks: [...env.chapters[0].ks, "K-01"]}; break;
     case "r-need":
@@ -492,30 +711,49 @@ async function envOf(patches) {
 
 /* ================================================================ 対照 */
 
+const C = Object.fromEntries(checks.map((c) => [c.key, c.name]));
 const breaks = {
-  "h-board": {why: "「？」の字の表から市場を外した", red: [checks[0].name]},
-  "h-old": {why: "ペットの「？」に病気と病院の文を足した（3文→4文にもなる）", red: [checks[1].name, checks[2].name]},
-  "h-old-farm": {why: "売店の「？」に畑を足した", red: [checks[1].name]},
-  "h-count": {why: "クッキングの「？」に回数を書いた", red: [checks[2].name]},
-  "h-long": {why: "島民レベルの「？」を4文にした", red: [checks[2].name]},
-  "h-inner": {why: "アプリの棚を「アプリのバフ」と書いた", red: [checks[3].name]},
-  "w-board": {why: "市場の板の「？」を売店の字にした", red: [checks[4].name]},
-  "w-old": {why: "ペットの板が いまの版の HELP を読む", red: [checks[4].name]},
-  "o-now": {why: "いまの手順かどうかを見ずに送る", red: [checks[5].name]},
-  "o-once": {why: "送った覚えを見ない（2回目も送る）", red: [checks[6].name]},
-  "o-retry": {why: "not-now で断られても忘れて送り直す", red: [checks[6].name]},
-  "o-board": {why: "売店の板が open:shop（物語に無い名前）を送る", red: [checks[7].name]},
-  "o-story": {why: "物語の骨組みから open:level を外した", red: [checks[7].name]},
-  "p-order": {why: "趣味の章と採集の章を入れ替えた", red: [checks[8].name]},
-  "p-old": {why: "採集の章に畑を足した", red: [checks[9].name]},
-  "p-count": {why: "経済の章に回数を書いた", red: [checks[9].name]},
-  "p-switch": {why: "版の1行を 4 にした", red: [checks[10].name]},
-  "p-art": {why: "採集の章の絵を写しの無い鍵にした", red: [checks[11].name]},
-  "r-twice": {why: "K-02 を2つの章に載せた", red: [checks[12].name]},
-  "r-ghost": {why: "写しに無い K-01（外した K）を章に載せた", red: [checks[12].name]},
-  "r-need": {why: "表の先の伸びを1つ多くした", red: [checks[13].name]},
-  "r-star": {why: "画面の星の上限の1段目を1つ上げた", red: [checks[13].name]},
-  "r-copy": {why: "K-02 の base だけ古い写しを --check に渡した", red: [checks[14].name]},
+  "h-board": {why: "「？」の名前の表から市場を外した", red: [C.boards, C.one]},
+  "h-place": {why: "ショート編集所の「？」を置く画面を決めていない", red: [C.boards]},
+  "t-two": {why: "クッキングの「？」の字を、遊び方と別に書いた", red: [C.one]},
+  "t-dup": {why: "クッキングの節を、遊び方の別の章にもう1つ置いた", red: [C.one]},
+  "h-old": {why: "ペットの「？」に病気と病院を足した", red: [C.one, C.old]},
+  "h-old-farm": {why: "売店の「？」に畑を足した", red: [C.one, C.old]},
+  "h-count": {why: "クッキングの「？」に回数を書いた", red: [C.one, C.style]},
+  "h-long": {why: "島民レベルの「？」を4文にした", red: [C.one, C.style]},
+  "h-inner": {why: "アプリの棚を「アプリのバフ」と書いた", red: [C.one, C.inner]},
+  "w-board": {why: "市場の「？」を売店の字にした（市場の「？」がどこにも無い）", red: [C.placed]},
+  "w-old": {why: "Ver.4 の画面が いまの版の HELP を読む", red: [C.placed]},
+  "w-anchor": {why: "板の見出しの行（.u4-head）から、吹き出しの基準（position: relative）を外した（12/14 の直しを戻す）", red: [C["h-pos"]]},
+  "w-below": {why: "吹き出しを基準の行の下ではなく、下の端に出す", red: [C["h-pos"]]},
+  "w-width": {why: "吹き出しの幅を、見出しの下の中身にそろえない", red: [C["h-pos"]]},
+  "w-wear": {why: "着せ替えの部品（components/wardrobe/）から「？」を外した（検証用の図鑑の画面にだけ残る）", red: [C.placed]},
+  "f-nowrap": {why: "知らせを1行に戻した（white-space: nowrap。12/14 の所見で長い字が右へはみ出した）", red: [C["u-fit"]]},
+  "f-grow": {why: "品のマスから min-height: 0 を外した（縦長の絵でマスが縦に伸びる）", red: [C["u-fit"]]},
+  "f-copy": {why: "趣味の画面に、品のマスの決まりの写しを戻した", red: [C["u-fit"]]},
+  "g-tab": {why: "板の札の字を 15px に戻した（12/14 の所見）", red: [C["u-16"]]},
+  "g-name": {why: "デイリーの話し手の名札を 13px に戻した（12/14 の所見）", red: [C["u-16"]]},
+  "g-plate": {why: "配信での姿の名札を1行（「…」で切る）に戻した", red: [C["u-16"]]},
+  "g-orphan": {why: "配信での姿の名札の2行をそろえない（1字だけ次の行に落ちる）", red: [C["u-16"]]},
+  "g-feet": {why: "配信での姿の絵の背を、名札の段を見ない前の式に戻した", red: [C["u-16"]]},
+  "o-now": {why: "いまの手順かどうかを見ずに送る", red: [C["s-now"]]},
+  "o-once": {why: "送った覚えを見ない（2回目も送る）", red: [C["s-once"]]},
+  "o-retry": {why: "not-now で断られても忘れて送り直す", red: [C["s-once"]]},
+  "o-board": {why: "売店の画面が open:shop（物語に無い名前）を送る", red: [C["s-board"]]},
+  "o-story": {why: "物語の骨組みから open:level を外した", red: [C["s-board"]]},
+  "p-order": {why: "歩きかたの章とメニューの章を入れ替えた", red: [C.chapters]},
+  "p-dot": {why: "物語の章の段落を「。」で終えない", red: [C.chapters]},
+  "p-old": {why: "歩きかたの章に畑を足した", red: [C.words]},
+  "p-count": {why: "持ち物の章に回数を書いた", red: [C.words]},
+  "p-switch": {why: "遊び方の字に版を分ける定数を戻した", red: [C.version]},
+  "p-fig": {why: "はじめかたの章の図の置き場を外した", red: [C.figs]},
+  "p-borrow": {why: "遊び方の面の図を、島の絵の写し（建物）に戻した", red: [C.figs]},
+  "p-open": {why: "一時停止を解いたのに、はじめかたの図の絵が無い", red: [C.figs]},
+  "r-twice": {why: "K-02 を2つの章に載せた", red: [C["r-layout"]]},
+  "r-ghost": {why: "写しに無い K-01（外した K）を章に載せた", red: [C["r-layout"]]},
+  "r-need": {why: "表の先の伸びを1つ多くした", red: [C["r-formula"]]},
+  "r-star": {why: "画面の星の上限の1段目を1つ上げた", red: [C["r-formula"]]},
+  "r-copy": {why: "K-02 の base だけ古い写しを --check に渡した", red: [C["r-copy"]]},
 };
 for (const [tag, b] of Object.entries(breaks)) b.patches = {tag};
 

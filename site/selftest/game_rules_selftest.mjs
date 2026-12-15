@@ -121,7 +121,6 @@ for (const u of [...G.STOVES, ...G.FIELDS, ...G.HENS, ...G.PLOTS]) {
   ids.add(u.id);
 }
 const ART = JSON.parse(readFileSync(join(REPO, "site", "public", "game", "art.json"), "utf8"));
-const PLAY_LONG = JSON.parse(readFileSync(join(REPO, "site", "content", "playArt.json"), "utf8")).long ?? {};
 const undrawn = [];
 const needOk = (n, where) => {
   ok(Number.isInteger(n.count) && n.count > 0, `中身の数が正の整数でない: ${where} ${G.needKey(n)} ${n.count}`);
@@ -148,7 +147,8 @@ for (const p of G.PLOTS) {
   }
   ok(p.needs.every((n) => n.kind !== "crop" || G.cropLevel(n.crop) <= G.findHobby("farm").max), `名所の作物が園芸の上限までに植えられない: ${p.id}`);
   for (const n of p.needs) needOk(n, p.id);
-  /* 絵（建った・まだ）と、遊び方の面（/play）の写し。絵は描けたものから入る（0054 決定16）。絵の行が在れば、ファイルと写しまで揃う */
+  /* 絵（建った・まだ）。絵は描けたものから入る（0054 決定16）。絵の行が在れば、ファイルまで揃う。
+     遊び方の面（/play）の名所の小さい写しは、Ver.4 の遊び方の図（画面の撮影。VU-39）に替えて消した（VU-62） */
   if (!ART[`${p.id}:built`] && !ART[`${p.id}:plan`]) {
     undrawn.push(p.id);
     continue;
@@ -157,11 +157,6 @@ for (const p of G.PLOTS) {
     const row = ART[`${p.id}:${st}`];
     ok(row && existsSync(join(REPO, "site", "public", ...row.src.split("/").filter(Boolean))), `名所の絵が無い: ${p.id}:${st}`);
   }
-  ok(PLAY_LONG[`${p.id}:built`] > 0, `遊び方の面の写しの表に無い: ${p.id}:built`);
-  /* 写しを焼く道具の名前を、下の知らせの字に書かない。このファイルは子を起こす（spawnSync）ので、棚卸し
-     （python/watch_census_selftest.py）が字の中の道具名を「ここから走っている」と数え、手で回す断り
-     （python/watch_excuses.py）を「古い」と言って CI を赤くした（2026-12-09）。焼きかたは表の _why が持つ */
-  ok(existsSync(join(REPO, "site", "public", "play", `${p.id}-built.webp`)), `遊び方の面の写しが焼けていない: ${p.id}（焼きかたは site/content/playArt.json の _why）`);
 }
 if (undrawn.length) console.log(`（参考）絵がまだ無い名所 ${undrawn.length}件: ${undrawn.join(" ")}`);
 {

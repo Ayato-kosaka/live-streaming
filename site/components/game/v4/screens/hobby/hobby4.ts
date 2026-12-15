@@ -1,0 +1,251 @@
+/**
+ * **趣味の画面が読む口の欄の形と、増えるもの・島クエストの見せ方の表。**（VU-20〜VU-23）
+ *
+ * - 口の欄の形は、サーバーの返り値の写し（`functions/src/game/v4/hobbyview.ts`・`coop.ts`・`bookview.ts`・`pet.ts`）。
+ *   画面は式を組み直さない（VU-27）。ここに在るのは、口の値 → 絵と字の割り当てだけ
+ * - 名前と絵は品の表（料理の記録・`pics.ts`・`art.json`）とメニューのアイコンを引く。ここで名前や絵を書き写さない（VU-11）
+ * - 字は遊ぶ人の言葉だけ（VU-8）。「上限」「累計」「旅枠」「同時処理」「合図」などの内部の言い方を出さない
+ */
+
+import { recipeBySlug } from "@/content/recipes";
+import { gameSize } from "../../../art";
+import type { Hobby4, View4 } from "../../api4";
+import { dishPic4, foodPic4 } from "../../pics";
+import { HOBBY_NAME4, iconSrc4 } from "../table4";
+
+/* ================================================================ 口の欄の形 */
+
+/** 伸びる能力（`hobbyview.ts` の `HobbySkill4`） */
+export type HobbySkill4 = "carry" | "grace" | "cookLuck" | "edit" | "rareMeet" | "camera" | "trick";
+
+/** そのレベルで増えるもの1つ（`hobbyview.ts` の `HobbyGain4`） */
+export type HobbyGain4 =
+  | { kind: "city"; id: string; name: string; food: string }
+  | { kind: "ride"; id: "walk" | "bus" | "mini" | "flix"; name: string }
+  | { kind: "recipe"; id: string }
+  | { kind: "star"; n: number }
+  | { kind: "shop"; name: string | null; photo: string | null }
+  | { kind: "landmark"; name: string | null; photo: string | null }
+  | { kind: "pets"; n: number }
+  | { kind: "skill"; id: HobbySkill4 };
+
+/** 梯子の1段 */
+export type HobbyStep4 = { level: number; gains: HobbyGain4[] };
+
+/** 趣味1つ（`engine.ts` の `view4` の `hobbies[]`） */
+export type HobbyRow4 = {
+  id: Hobby4;
+  open: boolean;
+  by: string | null;
+  level: number;
+  xp?: number;
+  into?: number;
+  need?: number;
+  cap?: number;
+  ladder?: HobbyStep4[];
+};
+
+/** 島の発展の1行（`coop.ts` の `CoopRow4`） */
+export type CoopRow4 = {
+  kind: "landmark" | "tripSlot" | "stove" | "editSlot";
+  hobby?: Hobby4;
+  now: number;
+  next: number | null;
+  max?: number;
+  ratio: number;
+  have?: number;
+  need?: number;
+  by: string[];
+  plot?: { id: string; name: string } | null;
+};
+
+/** 図鑑の項目（`bookview.ts` の `BookItem4`。まだのものは `key` も null） */
+export type BookItem4 = {
+  key: string | null;
+  at: number | null;
+  name?: string;
+  best?: number;
+  n?: number;
+  failed?: true;
+  src?: { date: string; v: string; t?: number };
+  art?: { photo: string; card: boolean; v: string; date: string; mark: "video" | "camera" };
+  items?: BookItem4[];
+};
+
+/** 図鑑の部 */
+export type BookPart4 = "cook" | "dine" | "sight" | "trip" | "pet";
+
+/** 図鑑の欄 */
+export type BookView4 = { parts: { id: BookPart4; got: number; of: number; items: BookItem4[] }[] };
+
+/** ペット1匹の様子（`pet.ts` の `PetOne4`） */
+export type PetOne4 = {
+  id: string;
+  name: string;
+  art: string | null;
+  bond: number;
+  energy: { v: number; max: number };
+  full: { v: number; max: number; low: boolean };
+  tricks: { learned: string[]; next: { id: string; n: number; need: number } | null };
+};
+
+/** ペットの欄（`pet.ts` の `PetView4`。お世話の札が読む所だけ） */
+export type PetView4 = {
+  cap: number;
+  have: number;
+  pets: PetOne4[];
+  trickNames: { id: string; name: string }[];
+};
+
+/** 趣味の画面が読む口の答え（`View4` に、ほかの部品の欄を足したもの） */
+export type HobbyView4 = Omit<View4, "hobbies"> & {
+  hobbies: HobbyRow4[];
+  book?: BookView4;
+  coop?: { rows?: CoopRow4[] };
+  pet?: PetView4;
+};
+
+/* ================================================================ 部と趣味（VU-22） */
+
+/** 趣味 → 図鑑の部（1対1） */
+export const PART_OF4: Record<Hobby4, BookPart4> = { cook: "cook", gourmet: "dine", photo: "sight", travel: "trip", pet: "pet" };
+
+/** 図鑑の札の上の「n / m」の言葉 */
+export const BOOK_LABEL4: Record<Hobby4, string> = {
+  cook: "作った料理",
+  gourmet: "食べた料理",
+  photo: "撮った名所",
+  travel: "旅で見つけたもの",
+  pet: "迎えた子と覚えた芸",
+};
+
+/* ================================================================ 増えるもの（VU-21） */
+
+/** 増えるもの1つの見せ方 */
+export type GainLook4 = {
+  /** 絵（星の行は null。星の部品で描く） */
+  art: string | null;
+  /** 絵を影絵にする（まだ行っていない店・撮っていない名所） */
+  shade?: boolean;
+  /** 名前（1行目） */
+  label: string;
+  /** 何が増えたか（2行目） */
+  what: string;
+  /** 星の行の数 */
+  stars?: number;
+};
+
+/** 乗り物の絵（乗り場の絵の表。徒歩は旅歩きのアイコン） */
+const RIDE_ART: Record<string, string> = { bus: "errand-citybus", mini: "errand-minibus", flix: "errand-coach" };
+
+/** 星の行の言葉（何の星か。VU-21 の表） */
+const STAR_WHAT: Partial<Record<Hobby4, string>> = {
+  cook: "作れる料理の星",
+  gourmet: "作れる動画素材の星",
+  photo: "撮れる写真素材の星",
+};
+
+/**
+ * 伸びる能力の1行（遊ぶ人の言葉。どれだけ伸びるかの数は出さない。V-C01-5）。
+ * @param id 能力
+ * @return 字
+ */
+function skillLine(id: HobbySkill4): string {
+  switch (id) {
+    case "carry":
+      return "旅で持ち帰る食材が増える";
+    case "grace":
+      return "ちょうどいい時を逃しにくくなる";
+    case "cookLuck":
+      return "いい星の料理ができやすくなる";
+    case "edit":
+      return "ショートの編集が早くなる";
+    case "rareMeet":
+      return "珍しい店に出会いやすくなる";
+    case "camera":
+      return "カメラの動きがゆっくりになる";
+    case "trick":
+      return "芸を早く覚えるようになる";
+  }
+}
+
+/**
+ * 増えるもの1つの絵と字。
+ * @param h 趣味
+ * @param g 増えるもの
+ * @return 見せ方（絵が引けなければ趣味のアイコン）
+ */
+export function gainLook4(h: Hobby4, g: HobbyGain4): GainLook4 {
+  const icon = iconSrc4(h);
+  switch (g.kind) {
+    case "city":
+      return { art: foodPic4(g.food) ?? icon, label: g.name, what: "行ける都市" };
+    case "ride":
+      return { art: (RIDE_ART[g.id] ? gameSize(RIDE_ART[g.id])?.src : null) ?? iconSrc4("travel"), label: g.name, what: "乗れる乗り物" };
+    case "recipe":
+      return { art: dishPic4(g.id) ?? icon, label: recipeBySlug(g.id)?.name ?? "新しいレシピ", what: "作れるレシピ" };
+    case "star":
+      return { art: null, label: `星${g.n}まで`, what: STAR_WHAT[h] ?? "星", stars: g.n };
+    case "shop":
+      return g.name ? { art: g.photo ?? icon, label: g.name, what: "入れる店" } : { art: icon, shade: true, label: "？？？", what: "入れる店" };
+    case "landmark":
+      return g.name ? { art: g.photo ?? icon, label: g.name, what: "撮れる名所" } : { art: icon, shade: true, label: "？？？", what: "撮れる名所" };
+    case "pets":
+      return { art: icon, label: `${g.n}匹`, what: "いっしょに暮らせる子" };
+    case "skill":
+      return { art: icon, label: skillLine(g.id), what: "上手になる" };
+  }
+}
+
+/**
+ * 習熟度が上がった瞬間の、増えたもののカードの行（第1工程の祝いの部品 `ui/notice.tsx` の `Gain4` の `rows`）。
+ * 島民レベルの返事（`screens/reply4.ts`）が、趣味のレベルが上がったときに呼ぶ。
+ * @param row 上がったあとの趣味の行（口の答え）
+ * @param from 上がる前のレベル（その次の段から、いまのレベルまでを全部出す）
+ * @return 行（増えるものが無ければ空。祝いだけ出る）
+ */
+export function hobbyGainRows4(row: HobbyRow4 | undefined, from: number): { art: string; label: string }[] {
+  if (!row?.ladder) return [];
+  const out: { art: string; label: string }[] = [];
+  for (const st of row.ladder) {
+    if (st.level <= from || st.level > row.level) continue;
+    for (const g of st.gains) {
+      const look = gainLook4(row.id, g);
+      out.push({ art: look.art ?? iconSrc4(row.id), label: look.stars ? `${look.what} ${look.label}` : `${look.what}　${look.label}` });
+    }
+  }
+  return out.slice(0, 6);
+}
+
+/* ================================================================ 島クエスト（VU-23） */
+
+/** 趣味 → 島の発展の行（ペットは持たない。口が `hobby` を返さないときの読み） */
+export const ROW_OF4: Partial<Record<Hobby4, CoopRow4["kind"]>> = { travel: "tripSlot", cook: "stove", gourmet: "editSlot", photo: "landmark" };
+
+/** 島クエストの行の見せ方 */
+export const QUEST4: Record<CoopRow4["kind"], { title: string; unit: string; art: string; next: (n: number) => string }> = {
+  tripSlot: { title: "乗り場から出せる旅", unit: "つ", art: "bus-stop", next: (n) => `${n}つ目の旅` },
+  stove: { title: "宿の台所のコンロ", unit: "台", art: "stove-4:open", next: (n) => `${n}台目のコンロ` },
+  editSlot: { title: "ショート編集所の編集の机", unit: "台", art: "shorts-studio", next: (n) => `${n}台目の編集の机` },
+  landmark: { title: "島に建つ名所", unit: "つ", art: "lookout-deck", next: () => "次の名所" },
+};
+
+/** 進める遊び（数えの種類）→ 絵と言葉 */
+export const NEED4: Record<string, { art: string; label: string }> = {
+  cook: { art: iconSrc4("cook"), label: "料理を作る" },
+  trip: { art: iconSrc4("travel"), label: "旅から帰る" },
+  dine: { art: iconSrc4("gourmet"), label: "お店で食べる" },
+  shot: { art: iconSrc4("photo"), label: "名所を撮る" },
+  gather: { art: gameSize("gather-shake-tree")?.src ?? iconSrc4("bag"), label: "食材を拾う" },
+  edit: { art: gameSize("shorts-studio")?.src ?? iconSrc4("gourmet"), label: "ショートを仕上げる" },
+};
+
+/**
+ * 名所の絵（建った姿）。
+ * @param id 名所
+ * @return 絵
+ */
+export const plotArt4 = (id: string): string | null => gameSize(`${id}:built`)?.src ?? null;
+
+/** 趣味の名前（表の1か所を引く） */
+export const hobbyName4 = (h: Hobby4) => HOBBY_NAME4[h];

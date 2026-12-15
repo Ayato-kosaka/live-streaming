@@ -618,6 +618,17 @@ export function heldOf(raw: unknown): Held | null {
   if (!v) return null;
   const slug = typeof v.slug === "string" ? v.slug : "";
   if (!DISH_SLUG.test(slug)) return null;
+  const at = posOf(v);
+  return at ? {dish: slug, ...at} : null;
+}
+
+/**
+ * 持つ品の位置と大きさ（`x`・`y`・`s`。絵の枠に対する割合）を読む。数でない・`s` が 0 以下なら null。
+ * 0〜1 の外へは出さない（読む側の守り。幅の確かめは書く口と画面の `heldOf` が持つ）。
+ * @param {Json} v 入れ物
+ * @return {object | null} 位置と大きさ
+ */
+function posOf(v: Json): {x: number; y: number; s: number} | null {
   const num = (k: string): number | null =>
     typeof v[k] === "number" && Number.isFinite(v[k]) ? (v[k] as number) : null;
   const x = num("x");
@@ -625,7 +636,76 @@ export function heldOf(raw: unknown): Held | null {
   const s = num("s");
   if (x === null || y === null || s === null || s <= 0) return null;
   const in01 = (n: number) => Math.min(1, Math.max(0, n));
-  return {dish: slug, x: in01(x), y: in01(y), s: in01(s)};
+  return {x: in01(x), y: in01(y), s: in01(s)};
+}
+
+/**
+ * Ver.4 の手に持つ絵の、アラートに返す字（`game/v4/bookview.ts` の `Hold4` から、描くのに要るものだけ）。
+ * 絵の道を引くのは画面の `site/lib/held.ts`（料理の slug・珍品の絵の鍵）。写真だけは道そのものを返す
+ * （外食と名所の写真は、口が自分の表から決めた同じ置き場の道。`bookview.ts` の `mediaRef4`）。
+ */
+export type Hold4Out =
+  | {kind: "dish"; recipe: string}
+  | {kind: "rare"; art: string}
+  | {kind: "media"; photo: string};
+
+/** Ver.4 の着せ替えの写し（V-A06-1・V-C09-4）。品と位置、連れて歩く子 */
+export type Wear4Out = {
+  item: {hold: Hold4Out; x: number; y: number; s: number} | null;
+  pet: string | null;
+};
+
+/**
+ * 珍品の絵の鍵（`rules.gen.ts` の `RARE_ITEMS`・`content4.ts` の
+ * `NEW_RARES4` の `art`）
+ */
+const RARE_ART = /^rare-[a-z0-9][a-z0-9-]{0,63}$/;
+/** ペットの id（`rules.gen.ts` の `PETS`） */
+const PET_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
+/** 写真の道。同じ置き場の絵だけ（`//` で始まる外の道・問い合わせの字は通さない） */
+const PHOTO_PATH =
+  /^\/[A-Za-z0-9_-][A-Za-z0-9._/-]{0,199}\.(?:webp|png|jpe?g)$/;
+
+/**
+ * 書類の `wearing.item`（`game/v4/alert4.ts` の `planCard4` が書く
+ * `{key, hold, x, y, s, at, by}`）を、返す形にそろえる。
+ * **形の崩れたものは持っていないことにする。** 写した人（`by`）・品の鍵は返さない。
+ * @param {unknown} raw `wearing.item` に入っている値
+ * @return {object | null} 品と位置。持っていなければ null
+ */
+function item4Of(raw: unknown): Wear4Out["item"] {
+  const v = (typeof raw === "object" && raw ? raw : null) as Json | null;
+  const h = (v && typeof v.hold === "object" && v.hold ? v.hold : null) as
+    Json | null;
+  if (!v || !h) return null;
+  let hold: Hold4Out | null = null;
+  if (h.kind === "dish" && typeof h.recipe === "string" &&
+    DISH_SLUG.test(h.recipe)) hold = {kind: "dish", recipe: h.recipe};
+  if (h.kind === "rare" && typeof h.art === "string" &&
+    RARE_ART.test(h.art)) hold = {kind: "rare", art: h.art};
+  if (h.kind === "media" && typeof h.photo === "string" &&
+    PHOTO_PATH.test(h.photo) && !h.photo.split("/").includes("..")) {
+    hold = {kind: "media", photo: h.photo};
+  }
+  if (!hold) return null;
+  const at = posOf(v);
+  return at ? {hold, ...at} : null;
+}
+
+/**
+ * 書類の `wearing` から、Ver.4 の着せ替えの写し（`wearing.item`・`wearing.pet`。
+ * V-A06-1・V-C09-4）を読む。
+ * **Ver.4 がまだ一度も写していない書類（どちらの欄も無い）は null**。そのときアラートは、いまの版の
+ * 持つ料理（`wearing.dish`。R55）を描く。写したあとは、品も子も無い人でも `{item: null, pet: null}`
+ * （Ver.4 で外したら、古い料理に戻さない）。
+ * @param {unknown} raw `wearing` に入っている値
+ * @return {Wear4Out | null} 写し。Ver.4 がまだ写していなければ null
+ */
+export function wear4Of(raw: unknown): Wear4Out | null {
+  const w = (typeof raw === "object" && raw ? raw : null) as Json | null;
+  if (!w || !("item" in w || "pet" in w)) return null;
+  const pet = typeof w.pet === "string" && PET_ID.test(w.pet) ? w.pet : null;
+  return {item: item4Of(w.item), pet};
 }
 
 /**
@@ -695,6 +775,10 @@ export function shapeFull(id: string, v: Json): Json {
       (typeof v.wearing === "object" && v.wearing ?
         v.wearing as Json : {}).dish,
     ),
+    /* Ver.4 の着せ替え（手に持つ品と、連れて歩く子。VU-36・V-A06-1・V-C09-4）。書くのは Ver.4 の口だけ
+       （`game/v4/serve.ts` の `syncCard4`。キャラクターを持つ人だけ）。Ver.4 がまだ写していない人は
+       null で、アラートはいまの `held` を描く。`held` は消さずに返し続ける（前の版のアラートが読む。R55） */
+    wear4: wear4Of(v.wearing),
   };
 }
 

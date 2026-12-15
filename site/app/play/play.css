@@ -1,40 +1,25 @@
 /* 遊び方の面（`app/play/page.tsx`）。
-   絵は島のくらしの絵の小さい写し（`app/play/art.ts`）。字は「これからすること」だけ。
+   図は実際のゲームの画面の写し（`public/play/fig/`。`./figs.ts`）。字は「これからすること」だけ。
 
    押せるものの合図は厚み1種類（`docs/island-design.md` 3-3）。
    - 「あやと島へ」は1枚の板なので厚みを付ける
    - 目次は文中のリンクなので厚みを付けない
-   - 絵の窓・画面の写しは押せないので、完全に平ら（落ち影だけ） */
-
-/* 絵の窓の地は島の季節（冬のバルカン）の雪の地面にそろえる。夏の芝の黄緑だと、島と案内の面で季節が食い違う（r3） */
-.pl { --pl-grass-hi: #ffffff; --pl-grass: #eef4f6; --pl-grass-lo: #dde8ec; }
+   - 画面の写しは押せないので、完全に平ら（落ち影だけ） */
 
 /* ---- 頭 ---------------------------------------------------------- */
 
 .pl-hero { margin: 0 0 var(--sp-5); }
 
-/* 絵の窓。島の芝の上の一角。押せないので平ら（落ち影だけ） */
-.pl-hero-art,
-.pl-art {
-  position: relative;
-  overflow: hidden;
-  background:
-    radial-gradient(70% 60% at 50% 72%, color-mix(in srgb, var(--pl-grass-hi) 70%, #fff) 0%, transparent 70%),
-    linear-gradient(180deg, var(--pl-grass-hi) 0%, var(--pl-grass) 62%, var(--pl-grass-lo) 100%);
-}
+/* 頭の1枚（広い画面の島の全景の写し）。押せないので平ら（落ち影だけ） */
 .pl-hero-art {
+  margin: 0;
+  overflow: hidden;
   aspect-ratio: 16 / 10;
   border-radius: var(--r-2);
   box-shadow: var(--shadow-1);
+  background: var(--paper-2);
 }
-
-/* 立てた絵1枚。位置と幅は面が割合で渡す（`Stand`） */
-.pl-st {
-  position: absolute;
-  display: block;
-  height: auto;
-  max-width: none;
-}
+.pl-hero-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 .pl-head { margin: var(--sp-4) 0 var(--sp-3); }
 
@@ -83,16 +68,16 @@
 .pl-pause:active { transform: none; box-shadow: inset 0 0 0 3px #e6b23a, 0 2px 0 rgba(168, 97, 21, 0.25); }
 
 @media (min-width: 720px) {
-  /* 広い画面では、絵と字を横に並べる。絵が 940px いっぱいに伸びると、1画面が絵だけになる */
-  .pl-hero {
+  /* 広い画面では、絵と字を横に並べる。絵が 940px いっぱいに伸びると、1画面が絵だけになる（絵が在るときだけ） */
+  .pl-hero.has-art {
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     column-gap: var(--sp-5);
     align-items: center;
   }
-  .pl-hero-art { grid-row: 1 / span 2; }
-  .pl-head { margin-top: 0; }
-  .pl-hero > .pl-go { align-self: start; }
+  .pl-hero.has-art .pl-hero-art { grid-row: 1 / span 2; }
+  .pl-hero.has-art .pl-head { margin-top: 0; }
+  .pl-hero.has-art > .pl-go { align-self: start; }
 }
 
 /* ---- 紙の中 ------------------------------------------------------- */
@@ -106,7 +91,7 @@
   color: var(--zk-ink-2);
 }
 
-/* 目次。11章を2列（広い画面は3列）に。指で押す行なので、1行を 48px の押しどころにする（reachwatch。字は 21px の高さしかなく割れた） */
+/* 目次。章を2列（広い画面は3列）に。指で押す行なので、1行を 48px の押しどころにする（reachwatch。字は 21px の高さしかなく割れた） */
 .pl-toc {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -120,7 +105,7 @@
 .pl-toc a { display: flex; align-items: center; min-height: 48px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--frame); text-underline-offset: 3px; }
 @media (min-width: 720px) { .pl-toc { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-/* 章。番号の丸（押せないので平ら）・字・絵。広い画面では字と絵を横に */
+/* 章。番号の丸（押せないので平ら）・字・図。広い画面では字と図を横に（図が在るときだけ） */
 .pl-ch { scroll-margin-top: 72px; }
 .pl-ch-n {
   display: inline-grid;
@@ -138,20 +123,14 @@
 .pl-ch-body { display: grid; gap: var(--sp-3); }
 .pl-ch-text .pl-p:last-child { margin-bottom: 0; }
 @media (min-width: 720px) {
-  .pl-ch-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; column-gap: var(--sp-5); }
+  .pl-ch-body.has-art { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; column-gap: var(--sp-5); }
 }
 
-/* 描いた絵の窓（雪の地面）。押せないので平ら */
-.pl-art {
-  width: min(100%, 520px);
-  aspect-ratio: 16 / 10;
-  margin: 0 auto;
-  border-radius: var(--r-1);
-}
+/* 趣味ごと・施設ごとの節。たたんで並べる（`Fold`。`docs/island-design.md` 4章） */
+.pl-parts { display: grid; gap: var(--sp-2); margin-top: var(--sp-4); }
+.pl-part { scroll-margin-top: 72px; }
 
 /* 画面の写し。スマホの枠に入れて、落ち影だけ（押せない） */
-.pl-shots { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
-.pl-shots.is-art { flex-direction: column; align-items: center; }
 .pl-shot {
   margin: 0 auto;
   width: min(62vw, 240px);
@@ -160,8 +139,6 @@
   background: #3b2a12;
   box-shadow: var(--shadow-1);
 }
-.pl-shots .pl-shot { margin: 0; width: min(42vw, 220px); }
-.pl-shots.is-art .pl-shot { width: min(62vw, 240px); }
 .pl-shot img { display: block; width: 100%; height: auto; border-radius: 20px; }
 
 /* 最後の一言と、もう1つの入口 */

@@ -7,9 +7,10 @@
  *
  * ## 足（4本）
  *
- *  1. sell   売店の板（`ShopBench.tsx`）は食材・料理・メディア素材を買い取る（V-B07-1）。行は口の `cook.foods`・`cook.dishes`・
- *            `shop.media` から組み（`sell4.ts`）、押すとクッキングの板と同じ `shop.sell`（`{key, n: 1}`）を送る。1日の上限は3つで1つ。
- *            売った1行は食材・料理・写真素材・動画素材のどれでも出る（依頼1。第4話の手順「売店で売る」が売店で進む）
+ *  1. sell   遊ぶ人の売店の画面（`screens/place/Store4.tsx`。検証用の `ShopBench.tsx` ではない）は食材・料理・メディア素材を
+ *            買い取る（V-B07-1）。行は口の `cook.foods`・`cook.dishes`・`shop.media` から組み（`sell4.ts`）、種類で分けずに1つの
+ *            格子に並べ、選んで押すとクッキングの板と同じ `shop.sell`（`{key, n: 1}`）を送る。1日の上限は3つで1つ。
+ *            売ったら、品の種類（食材・料理・写真素材・動画素材）によらず知らせが出る（依頼1。第4話の手順「売店で売る」が売店で進む）
  *  2. host   `StoryHost4.hideAction`: 隠しているあいだは決めるボタンも決めるキーも無い。物語の操作（`story.`）の断りは、
  *            島の画面が字を出さない。ほかの操作の断りは出す（依頼2）
  *  3. route  点を行き先にした印は、点を描き手に渡したあとで引く（`setTimeout` に頼らない）。最初の印が出る・行き先が替わったら
@@ -43,7 +44,8 @@ const SRC = {
   "sell4.ts": read(join(V4, "sell4.ts")),
   "host4.ts": read(join(V4, "host4.ts")),
   "walkers.ts": read(join(GAME, "walkers.ts")),
-  "ShopBench.tsx": read(join(V4, "ShopBench.tsx")),
+  /* 遊ぶ人の売店（2026-12-15 から。前は検証用の `ShopBench.tsx` を読んでいた） */
+  "Store4.tsx": read(join(V4, "screens", "place", "Store4.tsx")),
   "slot4.ts": read(join(V4, "slot4.ts")),
   "Isle4.tsx": read(join(V4, "Isle4.tsx")),
   "walk4.ts": read(join(V4, "walk4.ts")),
@@ -59,7 +61,9 @@ function stop(why) {
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
 const CONTROLS = [
   ["nodish", "sell", "sell4.ts", "    ...(v.cook?.dishes ?? [])\n", "    ...([] as NonNullable<NonNullable<SellIn4[\"cook\"]>[\"dishes\"]>)\n"],
-  ["mediaonly", "sell", "ShopBench.tsx", "  const rows = sellRows4(v as View4 & SellIn4);", "  const rows = sellRows4({ shop });"],
+  ["mediaonly", "sell", "Store4.tsx", "  const rows = sellRows4(view as View4 & SellIn4)", "  const rows = sellRows4({ shop } as View4 & SellIn4)"],
+  ["onlyfood", "sell", "Store4.tsx", "    .filter((x) => !!x.look.art);", "    .filter((x) => !!x.look.art && x.r.kind === \"food\");"],
+  ["nosoldline", "sell", "Store4.tsx", "    if (sold) notice({", "    if (sold && sold.coins > 99999) notice({"],
   ["nocap", "sell", "sell4.ts", "  return row.n > 0 && sold.coins + row.value <= sold.cap;", "  return row.n > 0;"],
   ["mutesold", "sell", "sell4.ts", '  if (key.startsWith("m:")) return { kind: "food", id: key.slice(2) };\n', ""],
   ["showhidden", "host", "Isle4.tsx", "  const shownAction = actionHidden ? null : action;", "  const shownAction = action;"],
@@ -183,14 +187,18 @@ function sellLeg(src, { sell }) {
   if (sell.canSell4({ n: 1, value: 31 }, { coins: 270, cap: 300 })) return "1日の買い取りの上限を超えて売れる";
   const kinds = ["m:egg", "d:assassins-pasta:2", "v:shopska:1", "f:white-stairs:3"].map((k) => sell.soldOf4(k)?.kind);
   if (!same(kinds, ["food", "dish", "video", "photo"])) return `売った1行の種類が読めない（${kinds}）`;
-  const shop = src["ShopBench.tsx"];
+  const shop = src["Store4.tsx"];
+  /* 売る行を組むところ（`const rows = …;`）。種類で絞ると、食材か料理の欄が消える */
+  const rowsAt = shop.indexOf("const rows = sellRows4(");
+  const rowsDef = rowsAt < 0 ? "" : shop.slice(rowsAt, shop.indexOf(";", rowsAt));
   return first(
-    has(shop, "  const rows = sellRows4(v as View4 & SellIn4);", "売店の板が、口の答え全体（クッキングの欄を含む）から売る行を組まない"),
-    has(shop, "onClick={() => void onSend(sellBody4(r))}", "売店の板が、行を押して shop.sell を送らない"),
-    has(shop, "disabled={busy || !canSell4(r, shop.sold)}", "売店の板が、1日の買い取りの上限で押せなくならない"),
-    has(shop, '{group("food", "食材")}', "売店の板に食材を売る欄が無い"),
-    has(shop, '{group("dish", "料理")}', "売店の板に料理を売る欄が無い"),
-    has(shop, "const what = sold ? soldOf4(sold.key) : null;", "売った1行が、素材のほか（食材・料理）で出ない"),
+    has(shop, "  const rows = sellRows4(view as View4 & SellIn4)", "売店の画面が、口の答え全体（クッキングの欄を含む）から売る行を組まない"),
+    /\bkind\b/.test(rowsDef) ? "売店の画面が、売る行を品の種類で絞る（食材・料理・素材のどれかが並ばない）" : null,
+    has(shop, '<ul className="u4-grid" aria-label="売る">', "売店の画面に売る品の格子が無い"),
+    has(shop, "{rows.map(({ r, look }) => (", "売店の画面が、売る行を格子に並べない"),
+    has(shop, "const ok = canSell4(x.r, shop.sold);", "売店の画面が、1日の買い取りの上限を見ない"),
+    has(shop, "disabled={busy || !ok} onClick={() => void act(sellBody4(x.r))}", "売店の画面が、選んだ品を押して shop.sell を送らない・上限で押せなくならない"),
+    /if \(sold\) notice\(\{/.test(shop) ? null : "売ったときの知らせが、品の種類によらず出ない",
   );
 }
 
@@ -210,7 +218,7 @@ function hostLeg(src, { host }) {
     has(isle, "  const shownAction = actionHidden ? null : action;", "隠しているあいだも決めるボタンを出す"),
     has(isle, "  runAction.current = () => shownAction?.run();", "隠しているあいだも決めるキーで決めるボタンが走る"),
     /\{action && !sheet/.test(isle) ? "隠したボタンとは別に、決めるボタンを描く所がある" : null,
-    has(isle, "{shownAction && !sheet && !talk && zoomBtn.zoom === \"big\" && (", "決めるボタンが、隠すかどうかを見ない"),
+    has(isle, "{shownAction && !sheet && !talk && (", "決めるボタンが、隠すかどうかを見ない"),
     has(isle, "        take(r, storyOp4(body.type));", "物語の操作の断りに、島の画面が字を出す"),
     /\} else \{\n\s+if \(quiet\) return;\n\s+line = whyOf\(r\.why\);/.test(take) ? null : "静かにする印で、断りの字だけを止めていない",
   );

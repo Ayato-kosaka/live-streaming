@@ -14,7 +14,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { HELP4, help4Label, type Help4Id } from "./help4";
 import "./help4.css";
 
-/** 「？」と吹き出し。吹き出しは見出しの行の下に、板（いちばん近い `section`）の中身の幅で出る */
+/** 「？」と吹き出し。吹き出しは見出しの行の下に、板（いちばん近い `section`。板の見出しの行なら、その下の中身）の幅で出る */
 export function Help4({ id }: { id: Help4Id }) {
   const [open, setOpen] = useState(false);
   const tipId = useId();
@@ -31,17 +31,24 @@ export function Help4({ id }: { id: Help4Id }) {
     const b = btn.current;
     const t = tip.current;
     if (!b || !t) return;
-    const card = t.closest("section");
+    /* 板の見出しの行（`ui/panel.tsx` の `.u4-head`）に置いた「？」は、板そのものに余白が無いので、すぐ下の中身（`.u4-body`）の幅にそろえる */
+    const head = t.closest(".u4-head");
+    const card = (head?.parentElement?.querySelector(":scope > .u4-body") as HTMLElement | null) ?? t.closest("section");
+    let start = 8;
     let edge = window.innerWidth - 8;
     if (card) {
       const cs = getComputedStyle(card);
+      const r = card.getBoundingClientRect();
       const inner = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       t.style.width = `${Math.max(200, Math.min(400, Math.round(inner)))}px`;
-      edge = Math.min(edge, card.getBoundingClientRect().right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight));
+      start = Math.max(start, r.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft));
+      edge = Math.min(edge, r.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight));
     }
     t.style.left = "0px";
+    const under = start - t.getBoundingClientRect().left;
+    if (under > 0) t.style.left = `${Math.round(under)}px`;
     const over = t.getBoundingClientRect().right - edge;
-    if (over > 0) t.style.left = `${-Math.round(over)}px`;
+    if (over > 0) t.style.left = `${Math.round((under > 0 ? under : 0) - over)}px`;
     const bb = b.getBoundingClientRect();
     const tb = t.getBoundingClientRect();
     const x = Math.min(tb.width - 22, Math.max(22, bb.left + bb.width / 2 - tb.left));

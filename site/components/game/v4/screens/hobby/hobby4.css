@@ -1,0 +1,233 @@
+/*
+ * 趣味の画面（`Hobby4.tsx`・`HobbyBook4.tsx`。VU-20〜VU-23）。
+ * 色は `--u4-*` だけを読む（ui4.css の役の色）。字は 13px 以上・押せるところは 48px 以上。
+ */
+
+/* ---------------------------------------------------------------- 見出し（アイコン・名前・習熟度の札） */
+
+.hb5-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  flex: none;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--u4-head);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+}
+.hb5-badge b { font-size: 20px; }
+
+.hb5-sec { margin: 18px 0 0; }
+.hb5-h { margin: 0 4px 8px; color: var(--u4-head); font-size: 15px; font-weight: 900; }
+.hb5-count { display: flex; align-items: baseline; gap: 6px; margin: 0 4px 12px; color: var(--u4-ink); font-size: 16px; font-weight: 800; }
+.hb5-count > span { flex: 1 1 auto; color: var(--u4-head); font-size: 15px; font-weight: 900; }
+.hb5-count b { color: var(--u4-main); font-size: 24px; font-weight: 900; }
+
+/* ---------------------------------------------------------------- 習熟度（VU-21） */
+
+.hb5-lvcard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--u4-ground-2);
+}
+.hb5-lvcard .m4-ico { flex: none; border-radius: 24px; }
+.hb5-lvmain { display: grid; flex: 1 1 auto; gap: 10px; min-width: 0; }
+.hb5-lv { margin: 0; color: var(--u4-head); font-size: 18px; font-weight: 900; }
+.hb5-lv b { font-size: 44px; line-height: 1; }
+.hb5-lvstate { display: grid; gap: 6px; min-height: 56px; align-content: center; justify-items: start; }
+.hb5-lvstate .u4-meter { width: 100%; }
+.hb5-state-h { color: var(--u4-head); font-size: 13px; font-weight: 900; }
+
+.hb5-gains {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hb5-gain {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  padding: 12px 10px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(168, 97, 21, 0.22);
+  text-align: center;
+}
+.hb5-gain-art { display: grid; place-items: center; width: 80px; height: 80px; border-radius: 18px; background: var(--u4-ground-2); }
+.hb5-gain-art > img { width: 68px; height: 68px; object-fit: contain; }
+.hb5-gain-art > img.is-shade,
+.hb5-chip > img.is-shade { filter: brightness(0) opacity(0.25); }
+.hb5-gain-txt { display: grid; gap: 2px; }
+.hb5-gain-what { color: var(--u4-head); font-size: 13px; font-weight: 900; }
+.hb5-gain-label { color: var(--u4-ink); font-size: 16px; font-weight: 900; line-height: 1.35; }
+
+.hb5-ladder { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.hb5-step {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(168, 97, 21, 0.14);
+}
+.hb5-step.is-next { box-shadow: inset 0 0 0 3px var(--u4-main); }
+.hb5-step.is-later { background: transparent; }
+.hb5-step.is-later .hb5-chips { opacity: 0.6; }
+.hb5-step-lv { color: var(--u4-head); font-size: 13px; font-weight: 900; text-align: center; }
+.hb5-step-lv b { font-size: 20px; }
+.hb5-step-st { display: flex; justify-content: center; }
+.hb5-step-st .u4-done { font-size: 13px; }
+.hb5-next { padding: 4px 12px; border-radius: 999px; background: var(--u4-main); color: #fff; font-size: 14px; font-weight: 900; }
+.hb5-later { color: var(--u4-ink); font-size: 13px; font-weight: 800; opacity: 0.7; }
+.hb5-chips { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0; padding: 0; list-style: none; }
+.hb5-chips.is-none { color: var(--u4-ink); opacity: 0.4; font-weight: 800; }
+.hb5-chip { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font-size: 13px; font-weight: 800; line-height: 1.3; }
+.hb5-chip > img { flex: none; width: 28px; height: 28px; object-fit: contain; }
+
+/* ---------------------------------------------------------------- 図鑑（VU-22） */
+
+.hb5-grid { gap: 10px 8px; }
+.hb5-cell { display: block; min-width: 0; }
+/* 縦長の絵（珍品など）でマスが伸びないのは、品のマスの共通の型（`ui/ui4.css` の `.u4-cell`）が持つ */
+.hb5-cell.is-photo .u4-cell > img { width: 86%; height: 86%; border-radius: 12px; object-fit: cover; }
+.hb5-cell > span.u4-cell { cursor: default; }
+.hb5-cell-name {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  overflow: hidden;
+  color: var(--u4-ink);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hb5-cell-name.is-shadow { opacity: 0.45; }
+.hb5-groups { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.hb5-group { padding: 10px; border-radius: 18px; background: var(--u4-ground-2); }
+.hb5-group-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 4px 8px; font-size: 16px; }
+.hb5-group-h b { color: var(--u4-ink); font-weight: 900; }
+.hb5-group-h span { color: var(--u4-head); font-size: 14px; font-weight: 900; }
+.hb5-group.is-shadow .hb5-group-h b { opacity: 0.45; }
+.hb5-group .u4-cell { background: #fff; }
+.hb5-petrow { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: start; gap: 10px; }
+.hb5-grid.is-one { grid-template-columns: 1fr; }
+.hb5-tricks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.hb5-tricks > li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--u4-ink);
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1.5px rgba(168, 97, 21, 0.22);
+}
+.hb5-tricks > li.is-shadow { background: transparent; opacity: 0.5; }
+.hb5-tricks.is-big { justify-content: center; }
+
+.hb5-detail { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.hb5-detail .bg5-big.is-photo { overflow: hidden; }
+.hb5-detail .bg5-big.is-photo > img { width: 200px; height: 200px; object-fit: cover; }
+.hb5-local { margin: -4px 0 0; color: var(--u4-ink); font-size: 14px; font-weight: 700; opacity: 0.75; }
+.hb5-stream {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 360px;
+  margin: 8px 0 0;
+  padding: 8px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--u4-thick), inset 0 0 0 1.5px rgba(168, 97, 21, 0.22);
+  color: var(--u4-ink);
+  text-decoration: none;
+  text-align: left;
+}
+.hb5-stream > img { flex: none; width: 128px; height: 72px; border-radius: 10px; object-fit: cover; background: var(--u4-ground-2); }
+.hb5-stream-txt { display: grid; gap: 4px; font-size: 14px; font-weight: 800; }
+.hb5-stream-txt b { color: var(--u4-main); font-size: 17px; font-weight: 900; }
+.hb5-stream:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- 島クエスト（VU-23） */
+
+.hb5-qhead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--u4-ground-2);
+}
+.hb5-qhead-art { display: grid; place-items: center; flex: none; width: 96px; height: 96px; }
+.hb5-qhead-art > img { max-width: 96px; max-height: 96px; object-fit: contain; }
+.hb5-qhead-main { display: grid; gap: 6px; min-width: 0; }
+.hb5-qtitle { margin: 0; color: var(--u4-head); font-size: 15px; font-weight: 900; line-height: 1.4; }
+.hb5-qnum { margin: 0; color: var(--u4-ink); font-size: 18px; font-weight: 800; }
+.hb5-qnum b { color: var(--u4-main); font-size: 40px; font-weight: 900; line-height: 1; }
+.hb5-qnext {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(168, 97, 21, 0.22);
+}
+.hb5-qnext-art { display: grid; place-items: center; flex: none; width: 88px; height: 88px; border-radius: 16px; background: var(--u4-ground-2); }
+.hb5-qnext-art > img { max-width: 80px; max-height: 80px; object-fit: contain; }
+.hb5-qnext-name { color: var(--u4-ink); font-size: 18px; font-weight: 900; }
+.hb5-needs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.hb5-needs > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  background: var(--u4-ground-2);
+  font-size: 15px;
+  font-weight: 800;
+}
+.hb5-needs img { width: 36px; height: 36px; object-fit: contain; }
+.hb5-qmeter { padding: 0 4px; }
+.hb5-qmeter .u4-meter { width: 100%; }
+.hb5-qwait { margin: 0; color: var(--u4-ink); font-size: 15px; font-weight: 700; }
+.hb5-qall { display: flex; justify-content: center; margin: 24px 0 0; }
+
+/* ---------------------------------------------------------------- お世話（ペット） */
+
+.hb5-pets { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.hb5-pet {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(168, 97, 21, 0.22);
+}
+.hb5-pet-art { display: grid; place-items: center; flex: none; width: 88px; height: 88px; border-radius: 18px; background: var(--u4-ground-2); }
+.hb5-pet-art > img { max-width: 80px; max-height: 80px; object-fit: contain; }
+.hb5-pet-main { display: grid; flex: 1 1 auto; gap: 8px; min-width: 0; }
+.hb5-pet-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; font-size: 18px; }
+.hb5-bond { display: inline-flex; align-items: center; gap: 2px; color: var(--u4-alert); font-size: 16px; font-weight: 900; }
+.hb5-pet-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 13px; font-weight: 900; color: var(--u4-head); }
+.hb5-pet-row .u4-meter { width: 100%; }
+.hb5-pet-row.is-wide { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.hb5-care .hb5-tricks > li { background: var(--u4-ground-2); box-shadow: none; }

@@ -1,0 +1,154 @@
+/* ペットの家の画面（`PetHouse4.tsx`）。施設の画面の型（`facility4.css`）の上に、子の絵と様子と世話だけ。
+ * 色は `ui/ui4.css` の役割の5色。子の絵は大きい絵（`/game/pet/lg/`。背480）を縮めて出す（VU-60） */
+
+/* ---------------------------------------------------------------- うちの子（子を選ぶ） */
+
+.pt5-who { display: flex; gap: 10px; margin: 0 0 8px; padding: 0; overflow-x: auto; list-style: none; }
+.pt5-who-b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--u4-ground-2);
+  cursor: pointer;
+}
+.pt5-who-b > img { width: 48px; height: 48px; object-fit: contain; }
+.pt5-who-b[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--u4-head); background: #fff; }
+
+/* ---------------------------------------------------------------- 子の絵と様子 */
+
+.pt5-pet { padding: 4px 0 0; }
+.pt5-stage { position: relative; display: grid; place-items: end center; height: 200px; }
+.pt5-rug {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 210px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--u4-ground-2);
+  box-shadow: inset 0 0 0 4px rgba(168, 97, 21, 0.18);
+  transform: translateX(-50%);
+}
+.pt5-art { position: relative; width: auto; height: 184px; max-width: 80%; object-fit: contain; object-position: 50% 100%; margin-bottom: 18px; }
+.pt5-art.is-wait { width: 140px; height: 140px; border-radius: 50%; background: var(--u4-ground-2); }
+.pt5-art.is-happy { animation: pt5-hop 0.6s ease-out; }
+@keyframes pt5-hop {
+  0%, 100% { transform: none; }
+  30% { transform: translateY(-16px) scale(1.04); }
+  60% { transform: translateY(0) scale(0.98, 1.02); }
+}
+.pt5-cheer {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--u4-main);
+  font-size: 16px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: var(--u4-thick);
+  transform: translateX(-50%);
+  animation: pt5-cheer 2.2s ease-out both;
+  pointer-events: none;
+}
+@keyframes pt5-cheer {
+  0% { opacity: 0; transform: translate(-50%, 8px); }
+  12% { opacity: 1; transform: translate(-50%, 0); }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.pt5-name { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; }
+.pt5-name h3 { margin: 0; color: var(--u4-head); font-size: 21px; font-weight: 900; }
+.pt5-mood {
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--u4-done);
+  color: var(--u4-done-ink);
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 24px;
+}
+.pt5-mood.is-low { background: var(--u4-ground-2); color: var(--u4-ink); }
+.pt5-bond { display: inline-flex; align-items: center; gap: 4px; color: var(--u4-main); font-size: 17px; font-weight: 900; }
+.pt5-bond svg { color: var(--u4-head); }
+.pt5-meters { display: grid; gap: 8px; margin: 14px 0 0; }
+.pt5-meters > div { display: grid; grid-template-columns: 4.5em 1fr; align-items: center; gap: 8px; }
+.pt5-meters dt { font-size: 15px; font-weight: 900; }
+.pt5-meters dd { margin: 0; min-width: 0; }
+
+/* ---------------------------------------------------------------- お世話（5つ。単色の図） */
+
+.pt5-cares { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pt5-care {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 92px;
+  padding: 8px 2px 6px;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--u4-ink);
+  font: inherit;
+  box-shadow: var(--u4-thick), inset 0 0 0 2px var(--u4-ground-2);
+  cursor: pointer;
+}
+.pt5-care:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(91, 63, 21, 0.28), inset 0 0 0 2px var(--u4-ground-2); }
+.pt5-care:disabled { cursor: default; box-shadow: none; background: var(--u4-ground-2); }
+.pt5-care:disabled .pt5-care-ico { background: rgba(91, 63, 21, 0.1); color: rgba(91, 63, 21, 0.45); }
+.pt5-care-ico { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--u4-main); color: #fff; }
+.pt5-care b { font-size: 15px; font-weight: 900; }
+.pt5-care small { min-height: 15px; font-size: 12px; font-weight: 800; line-height: 15px; }
+.pt5-care:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- 芸 */
+
+.pt5-tricks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0 0; }
+.pt5-tricks-k { display: inline-flex; align-items: center; gap: 4px; color: var(--u4-head); font-size: 15px; font-weight: 900; }
+.pt5-tricks ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pt5-tricks li { padding: 2px 12px; border-radius: 999px; background: var(--u4-ground-2); font-size: 14px; font-weight: 800; line-height: 26px; }
+.pt5-tricks-none { font-size: 15px; font-weight: 700; }
+.pt5-next { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; margin-top: 8px; font-size: 15px; font-weight: 800; }
+
+/* ---------------------------------------------------------------- ご飯（料理の絵の格子） */
+
+.pt5-dishes { margin-bottom: 4px; }
+/* 迎える前の確かめ（板は施設の型の受け取りの板と同じ `.st4-got`） */
+.pt5-ask > img { width: 140px; height: 140px; object-fit: contain; }
+.pt5-ask > p { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.6; }
+
+/* ---------------------------------------------------------------- 迎える（出会った子の絵の格子） */
+
+.pt5-shop { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.pt5-cand {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 8px 12px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--u4-ground-2);
+  color: var(--u4-ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.pt5-cand[aria-pressed="true"] { background: #fff; box-shadow: inset 0 0 0 3px var(--u4-head); }
+.pt5-cand.is-home { cursor: default; }
+.pt5-cand-art { display: grid; place-items: end center; width: 100%; height: 112px; }
+.pt5-cand-art > img { max-width: 100%; height: 104px; object-fit: contain; }
+.pt5-cand b { font-size: 17px; font-weight: 900; }
+.pt5-cand small { font-size: 13px; font-weight: 700; }
+.pt5-cand .u4-done { position: absolute; top: 8px; right: 8px; min-height: 26px; font-size: 13px; }
+.pt5-cand:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .pt5-art.is-happy, .pt5-cheer { animation: none; } }

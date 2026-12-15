@@ -58,6 +58,7 @@ import {
   saveRole,
   shapeFull,
   storageUrl,
+  wear4Of,
   type Held,
   type Json,
   type Role,
@@ -248,6 +249,11 @@ async function readShelf(id: string, had: Json): Promise<Json> {
       outfit: typeof w.outfit === "string" ? w.outfit : null,
       /* 持つ料理（0057）。絵には焼いていないので、画面は上に重ねて出す */
       dish: heldOf(w.dish),
+      /* Ver.4 の着せ替えの写し（手に持つ品と連れて歩く子。V-A06-1・
+         V-C09-4）。アラートの名簿と同じ形・同じ関数（`wear4Of`）。
+         Ver.4 がまだ写していなければ null で、画面は `dish` を描く
+         （`/me` の立ち位置がアラートと同じ姿を出す。`wearOf`） */
+      wear4: wear4Of(w),
     },
     outfits,
   };
@@ -503,6 +509,22 @@ export async function hasCharacter(
   channelId: string | undefined,
 ): Promise<boolean> {
   return (await characterIdOf(channelId)) !== null;
+}
+
+/**
+ * **本人のキャラクターの書類の道**（Ver.4 の口が、着せ替えのあとに札へ写す先。V-A06-1・V-A02-4。
+ * `functions/src/game/http.ts` の `GameDeps.characterPath`）。持っていなければ null。
+ * 引き当ては `hasCharacter`・`walkPass`・持つ料理の写し（`syncHeldDish`）と
+ * 同じ1か所（`characterIdOf`）。
+ * 結んだチャンネルだけで引き、2人当たれば決めない（C-4）。画面から送られた値は使わない。
+ * @param {string | undefined} channelId 結んだチャンネル（`whoIs` のもの）
+ * @return {Promise<string | null>} 書類の道（`islandCharacter/{id}`）
+ */
+export async function characterPath(
+  channelId: string | undefined,
+): Promise<string | null> {
+  const id = await characterIdOf(channelId);
+  return id ? CHARACTERS.doc(id).path : null;
 }
 
 /** 近景でほかの人に歩いて見える絵の通行証（`firestore.rules` の `gameWalk` が突き合わせる） */

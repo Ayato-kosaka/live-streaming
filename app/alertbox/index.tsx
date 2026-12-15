@@ -50,7 +50,7 @@ import {
   matchViewerByNickname,
   toViewers,
 } from "./matching.utils";
-import { heldOf } from "@/site/lib/held";
+import { heldOf, wearOf } from "@/site/lib/held";
 import { changedIconUrl, createCharRefetch, shownCharUrl } from "./charRefetch";
 import { speak } from "./tts.utils";
 import { getMainTextStyle, getSubMessageStyle } from "./styles.utils";
@@ -267,6 +267,14 @@ export default function AlertBox() {
      * 幅の外・絵の無い料理は、本番と同じく `heldOf` が落とす
      */
     held?: string;
+    /**
+     * 試し表示で、その人が Ver.4 の品を手に持っていることにする（`種類:値,x,y,s`。VU-36）。種類は `dish`（料理の id）・
+     * `rare`（珍品の絵の鍵）・`media`（写真の道）。例 `rare:rare-gear,0.72,0.58,0.32`。幅の外・絵の無い品は、本番と同じく
+     * `wearOf` が落とす。`item` か `pet` を渡すと、その人は Ver.4 が写した人になる（`held` は描かない）
+     */
+    item?: string;
+    /** 試し表示で、その人が連れて歩く子（`content/game.ts` の `PETS` の id。例 `pipo-castle`） */
+    pet?: string;
     /** 試し表示の投げ銭の出どころ（`island`・`youtube`。無ければ Doneru）。額の後ろの字の分かれを撮るため（`previewTip`） */
     from?: string;
     /** 試し表示の島の応援で、応援した人が選んだことにする配信エフェクトの id（`site/content/tip.ts`）。島の応援のときだけ運ぶ */
@@ -526,6 +534,16 @@ export default function AlertBox() {
       if (pv(params.video) || pv(params.emoji) || pv(params.char)) {
         const char = pv(params.char);
         const [dish, x, y, s] = (pv(params.held) ?? "").split(",");
+        /* Ver.4 の品（`種類:値,x,y,s`）と子。どちらかを渡すと、Ver.4 が写した人として名簿に載る */
+        const [what, ix, iy, is] = (pv(params.item) ?? "").split(",");
+        const cut = what ? what.indexOf(":") : -1;
+        const kind = cut > 0 ? what.slice(0, cut) : "";
+        const val = cut > 0 ? what.slice(cut + 1) : "";
+        const hold = kind === "dish" ? { kind, recipe: val } : kind === "rare" ? { kind, art: val } : kind === "media" ? { kind, photo: val } : null;
+        const wear4 =
+          pv(params.item) || pv(params.pet)
+            ? { item: hold ? { hold, x: Number(ix), y: Number(iy), s: Number(is) } : null, pet: pv(params.pet) }
+            : null;
         const v = toViewers([
           {
             id: "preview",
@@ -536,8 +554,9 @@ export default function AlertBox() {
             scene: null,
             videoUrl: pv(params.video),
             held: dish ? { dish, x: Number(x), y: Number(y), s: Number(s) } : null,
+            wear4,
           },
-        ], heldOf);
+        ], heldOf, wearOf);
         normViewersRef.current = v;
         setNormViewers(v);
       }
@@ -594,7 +613,7 @@ export default function AlertBox() {
     const fetchCharacters = async (): Promise<boolean> => {
       try {
         const characters = await getAlertboxCharacters(alertboxId);
-        const normViewers = toViewers(characters, heldOf);
+        const normViewers = toViewers(characters, heldOf, wearOf);
         /* **差し替えるのは取れたときだけ。** 下の catch で空にしない。
            取り直しがこけた回に名簿を捨てると、それまで出ていた人まで
            既定の絵に落ちる。いちばん悪い壊れ方なので、こけた回は
@@ -1576,11 +1595,18 @@ export default function AlertBox() {
                   (() => {
                     // 読めなかった絵は、読み直しで決まった URL か既定の絵に置き換える（決まるまでは出さない）
                     const url = shownCharUrl(displaySource.url, imageUrl(notification.type), charFix);
-                    /* 持たせた料理（決定の記録 0057）は**その人の絵のときだけ**重ねる。既定の絵には重ねない。
-                       スパチャ・Doneru・島の投げ銭・もう一度出す、のどれもここを通る */
-                    const held = url && url !== imageUrl(notification.type) ? matchedViewer(notification)?.held ?? null : null;
+                    /* 手に持つ品（いまの版の料理も。決定の記録 0057）と連れて歩く子（Ver.4。VU-36）は、**その人の絵のときだけ**
+                       重ねる。既定の絵には重ねない。スパチャ・Doneru・島の投げ銭・もう一度出す、のどれもここを通る */
+                    const mine = url && url !== imageUrl(notification.type) ? matchedViewer(notification) : null;
                     return url ? (
-                      <CharFit url={url} width={winW} height={charAreaH} onError={(u) => onCharError(u, "main")} held={held} />
+                      <CharFit
+                        url={url}
+                        width={winW}
+                        height={charAreaH}
+                        onError={(u) => onCharError(u, "main")}
+                        carry={mine?.carry ?? null}
+                        pet={mine?.pet ?? null}
+                      />
                     ) : null;
                   })()
                 )}

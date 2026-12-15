@@ -6,7 +6,7 @@ import { charFit } from "@/content/characterBox";
 import { useResidentDays } from "@/lib/residentDays";
 import { charImg } from "@/lib/charImg";
 import { useHeld } from "@/lib/liveStats";
-import type { Held } from "@/lib/held";
+import type { Carry, Held } from "@/lib/held";
 import { HeldOver } from "@/components/ui/HeldDish";
 
 /* キャラクターの絵は `lib/charImg.ts`（口ごしに置き場から）。
@@ -49,6 +49,7 @@ export default function MeHero({
   channelId,
   wear,
   held,
+  carry,
 }: {
   /** 島に出す名前。決めていなければログインの名前 */
   name: string;
@@ -69,6 +70,11 @@ export default function MeHero({
    * 渡されなければ島の便りのほうを見る。
    */
   held?: Held | null;
+  /**
+   * Ver.4 の着せ替えで手に持つ品（`lib/held.ts` の `wearOf` の `carry`。アラートと同じ）。**渡されたら、`held` より先に出す**
+   * （null は「持っていない」。Ver.4 で外した人に、古い料理を出さない）。Ver.4 がまだ写していない人には渡さない
+   */
+  carry?: Carry | null;
 }) {
   const live = useResidentDays();
   const island = useHeld();
@@ -105,7 +111,7 @@ export default function MeHero({
             style={charFit(pic.id, 0.72, true)}
           />
         ) : null}
-        {pic ? <HeldOver held={held !== undefined ? held : island.get(pic.id)} /> : null}
+        {pic ? (carry !== undefined ? <HeldOver carry={carry} /> : <HeldOver held={held !== undefined ? held : island.get(pic.id)} />) : null}
         {face ? (
           <img className={`mh-face${pic ? " is-badge" : ""}`} src={face} alt="" />
         ) : (

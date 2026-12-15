@@ -897,6 +897,37 @@ add("SIM-2 スタミナの読み・使う・食べる式は試算と同じ: 試�
   return true;
 });
 
+add("GA-9 出る食材は場所ごとの表（VU-58）で、番号の余りで決めない。保存済みの場所の番号が表の外（K-08 を減らした前の書類）でも、読むと表の中の空いた場所に置き直し、表の中の番号はそのまま残す", (env) => {
+  for (const kind of KINDS) {
+    const rows = env.ga.SPOT_FOODS[kind];
+    const n = spotsN(env.K, kind);
+    need(rows.length === n, `${kind}: 場所ごとの表 ${rows.length} 行（K-08 は ${n}）`);
+    rows.forEach((r, i) => {
+      need(env.ga.GATHER_FOODS[kind].some((y) => y.food === r.food && y.verb === r.verb), `${kind} ${i}: 種類の外の食材 ${r.food}`);
+      need(same(env.ga.foodAt(kind, i), r), `${kind} ${i}: foodAt が表と違う（${env.ga.foodAt(kind, i).food}・表は ${r.food}）`);
+    });
+    for (const bad of [-1, n, n + 7, 2.5]) {
+      need(rows.some((r) => same(r, env.ga.foodAt(kind, bad))), `${kind}: 表の外の番号 ${bad} で表に無い食材`);
+    }
+  }
+  /* 番号の余りでは決めていない: 菜園のトマトの並び（0・2）と、余りの並び（0・5・10…が同じ食材）が違う */
+  const mod = (kind, i) => env.ga.GATHER_FOODS[kind][i % env.ga.GATHER_FOODS[kind].length].food;
+  need(KINDS.some((kind) => env.ga.SPOT_FOODS[kind].some((r, i) => r.food !== mod(kind, i))), "場所ごとの表が、番号の余りの並びと同じ");
+  /* 置き直し（移行）: 表の外・負・端数・重なりは置き直し、表の中の番号は残す */
+  for (const kind of KINDS) {
+    const n = spotsN(env.K, kind);
+    const id = (i) => env.ga.pointId(kind, i);
+    const l = {spots: {[id(0)]: n + 3, [id(1)]: 3, [id(2)]: -1, [id(3)]: 3, [id(4)]: 1.5}};
+    const lay = env.ga.layout(l, ME, ISL, kind);
+    need(lay.length === wantN(env.K, kind), `${kind}: 置いた数 ${lay.length}`);
+    need(lay.every((x) => Number.isInteger(x) && x >= 0 && x < n), `${kind}: 表の外の場所が残った（${lay.join(",")}）`);
+    need(new Set(lay).size === lay.length, `${kind}: 置き直しで重なった（${lay.join(",")}）`);
+    need(lay[1] === 3, `${kind}: 表の中の番号 3 を残さない（${lay[1]}）`);
+    need(lay[3] !== 3, `${kind}: 同じ番号 3 を2つに残した`);
+  }
+  return true;
+});
+
 /* ================================================================ 対照 */
 
 const B = (rel, from, to) => ({[rel]: [[from, to]]});
@@ -912,7 +943,7 @@ const breaks = {
     patches: {"game/v4/gather": [["if (!others.has(x))", "if (true)"],
       ["if (Number.isInteger(v) && v >= 0 && v < total && !used.has(v)) {",
         "if (Number.isInteger(v) && v >= 0 && v < total) {"]]},
-    red: ["GA-3"]},
+    red: ["GA-3", "GA-9"]},
   "ga-reroll": {why: "戻る場所を、決まった種でなく呼ぶたびに変わる数で選ぶ",
     /* Math.random だと、まれに偶然そろって赤にならない。呼ぶたびに進む決まった列にする（2026-12-13） */
     patches: B("game/v4/gather",
@@ -981,9 +1012,17 @@ const breaks = {
   "pay-short": {why: "足りるかを見ずに始める",
     patches: B("game/v4/stamina", "if (!canPay(s, act, now))\n            return { why: \"stamina\" };", ""),
     red: ["ST-3", "PAY-2"]},
+  "ga-modulo": {why: "出る食材を、場所ごとの表でなく番号の余りで決める（前の決め方）",
+    patches: B("game/v4/gather", "return rows[Math.min(Math.max(Math.trunc(spot) || 0, 0), rows.length - 1)];",
+      "return exports.GATHER_FOODS[kind][spot % exports.GATHER_FOODS[kind].length];"),
+    red: ["GA-9"]},
+  "ga-migrate": {why: "保存済みの場所の番号を、表の外でも読んだまま使う（置き直さない）",
+    patches: B("game/v4/gather", "if (Number.isInteger(v) && v >= 0 && v < total && !used.has(v)) {",
+      "if (Number.isInteger(v) && !used.has(v)) {"),
+    red: ["GA-9"]},
   "sim-share": {why: "同時に出るポイントを、場所の全部にする（K-08 の割合を見ない）",
     patches: B("game/v4/gather", "return (0, daily_1.spotsOf)(kind);", "return spotCount(kind);"),
-    red: ["GA-3", "SIM-1"]},
+    red: ["GA-3", "SIM-1", "GA-9"]},
 };
 
 /* 対照の「赤くなる確かめ」は足の頭の名前（`GA-1` など）で書き、ここで確かめの名前に直す */

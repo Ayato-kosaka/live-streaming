@@ -1,0 +1,1850 @@
+{
+  "meta": {
+    "title": "Ver.4 の街並みの絵の目録（旧市街・境目の広場・新市街）",
+    "date": "2026-12-14",
+    "sources": [
+      "docs/island-game-v4-screens.md 12章（VU-48〜VU-58）",
+      "site/components/game/v4/island4.ts（homes・gatherSpots・TOWN_DRAWN）",
+      "site/components/game/v4/town4.ts（届くまでの型で描く仮の絵）"
+    ],
+    "note": "背・幅は世界の単位（主人公の背 60）。家は左右の裏返しと色4つで使い回すので、左右の差が強すぎない形にする。参考にしたゲームの名前は文に入れない",
+    "placement": "2026-12-15 画像の第2便: 置き場を /game/town4/ から、建物は /game/house/（一般住宅）・/game/facility/（施設・町の門と壁）、採集の置き物は /game/prop/ に改めた。建物は1単位 10px（G-130）に焼くので、tools/game/art_lo.py の写し（lo・md）の置き場に置く"
+  },
+  "style": "STYLE:\nA single game asset for a cozy life-sim game, painted as a hand-made stylized 3D miniature. Soft, rounded, toy-like forms with readable materials: chunky rounded roof tiles, thick timber beams, rounded stone blocks, smooth lime plaster. No outlines and no dark contour lines anywhere; shapes are separated only by colour and light. Very strong soft ambient light like bright winter daylight with a warm sky bounce; key light from the upper left front, a faint cool fill from the back right; every surface has a gentle vertical gradient, about 8% lighter at the top. Bright, clean, cheerful colours with high saturation and high brightness together, never neon, never muddy, never dark. All corners and edges softly rounded; no sharp transitions. Windows are few and large and glow warm amber (#FFD27A) even in daylight.\nSetting: a Balkan old town (Bulgarian National Revival houses, white Ohrid houses with dark timber, an Ottoman bazaar, Belle Epoque Sofia and Bucharest) in the winter Christmas-market season, in bright daytime. Snow appears only as soft rounded caps on roof ridges, eaves, window sills, railings and wall tops; at least half of every roof surface keeps its own colour. Festive touches only: warm-white bulbs, red ribbons, fir garlands.\nCamera: a front-facing three-quarter view from above, like the buildings of a cozy island life-sim game. The camera faces the front of the object squarely (no rotation, not an isometric corner view) and looks down about 30 degrees, so the whole front face and the top of the roof are visible and the side walls are hidden. The main door is in the middle of the front face, facing the viewer. The whole object is visible and centred, nothing cropped.\nSize: draw the object as large as the image allows, filling about 90% of the image in its tallest or widest direction. Sizes are given in \"characters\": one character is a two-heads-tall chibi person; every door is at least 0.9 character tall.\nProportions: low walls and big roofs (the roof is 40-55% of a building's height); at most 5 main colour regions; one oversized signature element that stays recognisable when the whole image is shrunk to 40 pixels tall.\nOutput: PNG with a fully transparent background. No ground plane, no base tile, no lawn; only a thin rim of snow right at the foot, plus a soft blurred contact shadow in cool blue-grey (#4A5578, about 45% opacity) falling toward the lower right.\nPalette to stay within: snow #F6F8FC / #DFE7F3 / #B9C5DF, ochre paving #EDC76A / #D9A845, grey cobbles #CFCAC0 / #A9A39A, lime plaster #F4EEE2, Turkish blue #3F8FB5, ochre yellow #E6B54A, Balkan dark red #B5473A, dark timber #6B4A32 / #8C6444, roof terracotta #D9824E / #C2603A, lead grey #8E99A6, copper #C47A3D, brass #D9A441, gold #E8C15A, verdigris #6FA89A, fir green #5FA272 / #3E7D5C, festive red #D2433C, window glow #FFD27A.\nA line starting with VIEW replaces the Camera paragraph. A line starting with SCENE replaces the Output and Size paragraphs.",
+  "negative": "NEGATIVE:\nNo text, no letters, no numbers, no logos, no signs with writing (signs carry pictures only). No flags, no coats of arms, no national or city emblems. No religious symbols or buildings: no crosses, no crescents, no icons, no minarets, no onion domes, nothing that looks like a church, mosque or shrine. No people, no faces, no animals and no statues of people, unless the subject line asks for one. No mansard roofs and no rows of Paris-style dormer windows. No heavy snow: never more than half of a roof white, no falling snow, no snowdrifts hiding walls or doors. No night scene, no dark sky, no fog, no dramatic shadows. No isometric 45-degree corner view unless the VIEW line asks for it. No ground tile, platform, lawn, grass or base plate under the object. No alcohol bottles. No photorealism, no grain or noise texture, no harsh specular highlights, no black or brown outlines, no pixel art, no flat vector-icon look.",
+  "reference": "REFERENCE: Match the style, lighting, camera angle, door scale, snow amount and material treatment of the attached reference images exactly.",
+  "anchors": {
+    "F1": "正面の壁の根もとのまん中（接地影は含めない）。tidy のあと、影を除いた不透明の範囲の下端とその左右のまん中を測って anchor に入れる。layout の (x, y) ＝ 足場の手前のまん中に置く",
+    "F2": "幹の根もとのまん中（雪の縁・影を除く）。layout の点に置く",
+    "F3": "橋の手前の縁のまん中。橋面は地面と同じ高さに描き、手前の面（アーチ・脚）は縁より下へ垂れ、欄干は上へ立つ。軸 (x, y) の橋は、足元を (x, y + artW/2) に置く（artW は layout.bridges の描く幅）",
+    "F4": "柱・杭の根もとを結ぶ線のまん中。門・回廊・傘の綱・電球の綱・崖のように左右に長いもの。layout の柱の線（y）に置く",
+    "F5": "平らな地面の絵の中心。flat の層に置き、zIndex を持たない",
+    "none": "島に置かない（設定画・UI）"
+  },
+  "checks": [
+    {
+      "id": "A1",
+      "name": "密度",
+      "rule": "影を除いた物の背が h ÷ k px 以上（縮めるだけ。拡大しない）。1単位あたり 5px 以上（decisions 6章）。足りなければ描き直す"
+    },
+    {
+      "id": "A2",
+      "name": "40px 白黒の見分け",
+      "rule": "街の9軒・レシピ屋・名所の建った7つを、背 40px・白黒にして1列に並べ、1枚ずつ名前が言える。影絵（不透明の形）を同じ背にそろえて重ねたとき、どの2枚も重なり（IoU）0.80 以下"
+    },
+    {
+      "id": "A3",
+      "name": "24px 色の見分け",
+      "rule": "街の9軒とレシピ屋を背 24px に縮め、屋根と壁の平均色（Lab）がどの2軒のあいだでも ΔE2000 で 10 以上離れている。描く前に主な色の割り当て表で見込みを確かめ、頼み書きの fix に入れる（2026-12-08 運営の決定。レシピ屋もここで測る）"
+    },
+    {
+      "id": "A4",
+      "name": "文字なし",
+      "rule": "100% で隅まで見て、字・数字・字に見える線（看板・紙・本の背・文字盤）が1つも無い"
+    },
+    {
+      "id": "A5",
+      "name": "旗・紋・宗教の印なし",
+      "rule": "旗・紋章・十字・三日月・尖塔・玉ねぎの丸屋根・像が無い。丸屋根は低く平たく頂の飾りが無い"
+    },
+    {
+      "id": "A6",
+      "name": "雪は屋根の半分まで",
+      "rule": "物の上 45% の帯で、白い画素（明度 92 以上・彩度 8 以下）が不透明の画素の 50% 以下。屋根の色が引きで読める"
+    },
+    {
+      "id": "A7",
+      "name": "透過のきれいさ",
+      "rule": "紺 #282840 と緑 #66CC66 の上で、縮めた全体と境目の4倍を見る。白いふち・穴・ゴミの粒が無い。影以外の alpha は 0 か 250 以上（tidy.py）"
+    },
+    {
+      "id": "A8",
+      "name": "線と影",
+      "rule": "tools/sprites/audit.py で、黒い縁取りが無い・影が右下・彩度が絵の紙の幅に入る"
+    },
+    {
+      "id": "A9",
+      "name": "カメラ",
+      "rule": "正面の3/4（回していない・斜め45°でない）。戸口が正面のまん中でこちらを向く。足元の線・長い辺の傾きが 3° 以内"
+    },
+    {
+      "id": "A10",
+      "name": "足元",
+      "rule": "anchor を測って art.json に入れ、島に置いたとき足元が layout の点から 2 単位以内。浮いて見えない・めり込まない"
+    },
+    {
+      "id": "A11",
+      "name": "台なし",
+      "rule": "地面の板・芝・台座が無い。足もとの雪の縁は物の背の 6% 以下"
+    },
+    {
+      "id": "A12",
+      "name": "容量",
+      "rule": "webp q85 で、表の見込みの 1.5 倍以下。初回の全部で 3.5 MB 以下（寄りに入って読む分だけ先に読む）"
+    },
+    {
+      "id": "A13",
+      "name": "島の上で見る",
+      "rule": "Actions で書き出しを焼き、引き（0.40 px/単位）と寄り（スマホ 1.68・PC 2.46）を撮って表だけ読む（CLAUDE.md「重いものは GitHub Actions に」・docs/island-verify.md 1章）。隣どうしで重ならない・色が沈まない・道と取り違えない"
+    },
+    {
+      "id": "A14",
+      "name": "設定画の目線",
+      "rule": "設定画で、雪が屋根の半分を越えない・9軒が1軒ずつ違う・川が山から海へ・引きで冬のバルカンの旧市街、を運営の目で見る。#1422 に貼って知らせる（答えを待たない。decisions 7章3）"
+    },
+    {
+      "id": "A15",
+      "name": "戸口と屋根の大きさ",
+      "rule": "街の9軒・レシピ屋・着せ替えの家で、戸口の高さが 0.45 人ぶん（27 単位）以上、屋根の高さが物の背の 25% 以上。100% で目で測る（STYLE の「戸口 0.9 人ぶん以上・屋根 40〜55%」は頼み方の文で、受け入れの線はこちら）",
+      "decided": "2026-12-08 運営の決定: 基準の2軒（戸口 0.44〜0.58 人ぶん・屋根は背の 26%）は見た目がよいので描き直さずに残し、戸口と屋根の受け入れの線を「戸口 0.45 人ぶん以上・屋根は背の 25% 以上」に直す。STYLE の文は変えない"
+    }
+  ],
+  "order": [
+    {
+      "step": 1,
+      "title": "旧市街の家（基準の家）",
+      "keys": [
+        "home-old-1"
+      ],
+      "refs": "walked-countries-han・residents-ohrid-house",
+      "how": "以後の旧市街の家の REF になる"
+    },
+    {
+      "step": 2,
+      "title": "旧市街の家 残り7型・市場の店2・隊商宿・浴場・塔・町の門と城壁",
+      "keys": [
+        "hammam",
+        "han",
+        "shop-old-1",
+        "shop-old-2",
+        "tower",
+        "home-old-2",
+        "home-old-3",
+        "home-old-4",
+        "home-old-5",
+        "home-old-6",
+        "home-old-7",
+        "home-old-8",
+        "city-gate",
+        "city-wall"
+      ],
+      "refs": "step 1 の絵",
+      "how": "1枚ずつ。塔は配信の入口の時計塔と影絵で見分ける"
+    },
+    {
+      "step": 3,
+      "title": "新市街の集合住宅（基準）",
+      "keys": [
+        "home-new-1"
+      ],
+      "refs": "legends-rotunda・about-ayato-house",
+      "how": "SETTING を新市街の文に差し替えて描く"
+    },
+    {
+      "step": 4,
+      "title": "新市街の残り（集合住宅6型・カフェ・塗った集合住宅・事務所・あずまや・バスターミナル）",
+      "keys": [
+        "bus-terminal",
+        "cafe-block",
+        "gazebo",
+        "office-studio",
+        "tirana-block",
+        "home-new-2",
+        "home-new-3",
+        "home-new-4",
+        "home-new-5",
+        "home-new-6",
+        "home-new-7"
+      ],
+      "refs": "step 3 の絵",
+      "how": "1枚ずつ"
+    },
+    {
+      "step": 5,
+      "title": "採集の置き物（実っている姿・採ったあとの姿）",
+      "keys": [
+        "gather-hive-ripe",
+        "gather-hive-idle",
+        "gather-mill-ripe",
+        "gather-mill-idle",
+        "gather-olive-ripe",
+        "gather-olive-idle",
+        "gather-rack-ripe",
+        "gather-rack-idle",
+        "gather-spice-ripe",
+        "gather-spice-idle"
+      ],
+      "refs": "tree-olive・market-stall-veg",
+      "how": "置き物ごとに1つの会話で、実っている姿 → 採ったあとの姿の順に、同じ構図で続けて描く（24px で同じ物と分かる）"
+    }
+  ],
+  "assets": [
+    {
+      "key": "bus-terminal",
+      "manifestKeys": [
+        "bus-terminal"
+      ],
+      "ja": "新市街のバスターミナル（乗り場）",
+      "group": "facility",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 400,
+        "h": 300,
+        "count": 1
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "newtown"
+      ],
+      "refs": [
+        "legends-rotunda",
+        "about-ayato-house",
+        "eatery-newtown"
+      ],
+      "variants": null,
+      "file": "/game/facility/bus-terminal.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan new town on the flat land by the sea (the boulevards of Sofia, Calea Victoriei in Bucharest, painted blocks of Tirana): straight avenues with wide pavements, tree rows, even city blocks, a park. SUBJECT: A small intercity bus terminal at the end of the avenue that leaves the island: a long canopy roof on steel columns over a boarding platform, a glass waiting room with a ticket window (no letters), a route map board with pictures only, a parked friendly round coach bus in front. This is where visitors first arrive on the island.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "cafe-block",
+      "manifestKeys": [
+        "cafe-block"
+      ],
+      "ja": "新市街の大通りのカフェの入った集合住宅（飲食店街 s3）",
+      "group": "facility",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 280,
+        "h": 350,
+        "count": 1
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "newtown"
+      ],
+      "refs": [
+        "legends-rotunda",
+        "about-ayato-house",
+        "eatery-newtown"
+      ],
+      "variants": null,
+      "file": "/game/facility/cafe-block.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan new town on the flat land by the sea (the boulevards of Sofia, Calea Victoriei in Bucharest, painted blocks of Tirana): straight avenues with wide pavements, tree rows, even city blocks, a park. SUBJECT: A new-town apartment block whose ground floor is a grand avenue cafe (Sofia / Bucharest): tall arched cafe windows, a striped awning, small round tables and bistro chairs outside under heaters, upper storeys with balconies.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "gazebo",
+      "manifestKeys": [
+        "gazebo"
+      ],
+      "ja": "新市街の公園のあずまや（休む場所）",
+      "group": "facility",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 130,
+        "h": 190,
+        "count": 1
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "newtown"
+      ],
+      "refs": [
+        "legends-rotunda",
+        "about-ayato-house",
+        "eatery-newtown"
+      ],
+      "variants": null,
+      "file": "/game/facility/gazebo.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan new town on the flat land by the sea (the boulevards of Sofia, Calea Victoriei in Bucharest, painted blocks of Tirana): straight avenues with wide pavements, tree rows, even city blocks, a park. SUBJECT: A park gazebo of the new town: an open octagonal pavilion with slender white wrought-iron columns, a green metal roof with a small finial, wooden benches inside, a lantern hanging in the middle. Snow on the roof.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "hammam",
+      "manifestKeys": [
+        "hammam"
+      ],
+      "ja": "旧市街の浴場（休む場所）",
+      "group": "facility",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 220,
+        "h": 260,
+        "count": 1
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown"
+      ],
+      "refs": [
+        "walked-countries-han",
+        "residents-ohrid-house",
+        "eatery-bazaar"
+      ],
+      "variants": null,
+      "file": "/game/facility/hammam.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: A small old-town bathhouse (hammam) facing a little courtyard: a low stone building with several small rounded domes with tiny glass skylights, a wide arched entrance, a wisp of warm steam from the domes, wooden benches and towels on a rail beside the door. No religious symbols.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "han",
+      "manifestKeys": [
+        "han"
+      ],
+      "ja": "旧市街の隊商宿（宿と台所）",
+      "group": "facility",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 330,
+        "h": 285,
+        "count": 1
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown"
+      ],
+      "refs": [
+        "walked-countries-han",
+        "residents-ohrid-house",
+        "eatery-bazaar"
+      ],
+      "variants": null,
+      "file": "/game/facility/han.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: A two-storey caravanserai (han) seen from the courtyard side: a ground-floor arcade of round stone arches around a courtyard, an upper floor gallery (covered wooden corridor with railing) running the whole width, a hipped terracotta roof with chimneys. The central arch is the entrance. Warm light in the arches. Snow on the roof and railing.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "office-studio",
+      "manifestKeys": [
+        "office-studio"
+      ],
+      "ja": "新市街の事務所の1階のショート編集所",
+      "group": "facility",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 260,
+        "h": 340,
+        "count": 1
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "newtown"
+      ],
+      "refs": [
+        "legends-rotunda",
+        "about-ayato-house",
+        "eatery-newtown"
+      ],
+      "variants": null,
+      "file": "/game/facility/office-studio.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan new town on the flat land by the sea (the boulevards of Sofia, Calea Victoriei in Bucharest, painted blocks of Tirana): straight avenues with wide pavements, tree rows, even city blocks, a park. SUBJECT: A new-town office block whose ground floor is a small video editing studio: big shop window showing a monitor with a film-strip picture, a ring light and a director's chair; upper floors of plain offices with tall windows. No letters.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "shop-old-1",
+      "manifestKeys": [
+        "shop-old-1"
+      ],
+      "ja": "旧市街の市場の通りの1階の店（飲食店街 s2）",
+      "group": "facility",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 130,
+        "h": 240,
+        "count": 1
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown"
+      ],
+      "refs": [
+        "walked-countries-han",
+        "residents-ohrid-house",
+        "eatery-bazaar"
+      ],
+      "variants": null,
+      "file": "/game/facility/shop-old-1.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: A ground-floor shop of the old bazaar street (Skopje), type 1 of 2: a low stone and timber building with a wide wooden shop opening and folding wooden shutters, a small cooking counter with copper pots, a tiled roof with deep eaves. Grill smoke and skewers.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "shop-old-2",
+      "manifestKeys": [
+        "shop-old-2"
+      ],
+      "ja": "旧市街の市場の通りの1階の店（飲食店街 s2）",
+      "group": "facility",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 150,
+        "h": 260,
+        "count": 1
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown"
+      ],
+      "refs": [
+        "walked-countries-han",
+        "residents-ohrid-house",
+        "eatery-bazaar"
+      ],
+      "variants": null,
+      "file": "/game/facility/shop-old-2.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: A ground-floor shop of the old bazaar street (Skopje), type 2 of 2: a low stone and timber building with a wide wooden shop opening and folding wooden shutters, a small cooking counter with copper pots, a tiled roof with deep eaves. Baked pastries in the window.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "tirana-block",
+      "manifestKeys": [
+        "tirana-block"
+      ],
+      "ja": "新市街の塗った集合住宅（飲食店街 s1）",
+      "group": "facility",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 240,
+        "h": 330,
+        "count": 1
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "newtown"
+      ],
+      "refs": [
+        "legends-rotunda",
+        "about-ayato-house",
+        "eatery-newtown"
+      ],
+      "variants": null,
+      "file": "/game/facility/tirana-block.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan new town on the flat land by the sea (the boulevards of Sofia, Calea Victoriei in Bucharest, painted blocks of Tirana): straight avenues with wide pavements, tree rows, even city blocks, a park. SUBJECT: A boldly painted apartment block on the ring square (Tirana): facade painted in big blocks of bright colour (orange, turquoise, yellow) with geometric patterns, a ground-floor restaurant with a wide window and a lamp, balconies with plants. Snow on the roof edge.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "tower",
+      "manifestKeys": [
+        "tower"
+      ],
+      "ja": "旧市街の名所写真家の塔",
+      "group": "facility",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 120,
+        "h": 540,
+        "count": 1
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown"
+      ],
+      "refs": [
+        "walked-countries-han",
+        "residents-ohrid-house",
+        "eatery-bazaar"
+      ],
+      "variants": null,
+      "file": "/game/facility/tower.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: A tall slender stone lookout tower at the highest place of the old town, about 9 characters tall, square in plan, rough rounded stone blocks, an open viewing storey at the top with round arches on all sides and a low pyramid roof of dark tiles, a small brass telescope on a stand visible in the arch. A wooden door at the foot. It must read clearly different in silhouette from a clock tower (no clock face, open arches at the top).",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "gather-hive-idle",
+      "manifestKeys": [
+        "gather-hive-idle"
+      ],
+      "ja": "採集の置き物 hive（採ったあとの姿）",
+      "group": "gather",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 70,
+        "h": 60
+      },
+      "family": "K_PROP",
+      "k": 0.125,
+      "kEffective": 0.125,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown"
+      ],
+      "refs": [
+        "market-stall-veg",
+        "crop-paprika-ripe"
+      ],
+      "variants": null,
+      "file": "/game/prop/gather-hive-idle.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: Two wooden beehives at a forest edge closed, quiet, a little snow on the lids. The two states (ripe / after harvest) must read as the same object at 24px.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "gather-hive-ripe",
+      "manifestKeys": [
+        "gather-hive-ripe"
+      ],
+      "ja": "採集の置き物 hive（実っている姿）",
+      "group": "gather",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 70,
+        "h": 60
+      },
+      "family": "K_PROP",
+      "k": 0.125,
+      "kEffective": 0.125,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown"
+      ],
+      "refs": [
+        "market-stall-veg",
+        "crop-paprika-ripe"
+      ],
+      "variants": null,
+      "file": "/game/prop/gather-hive-ripe.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: Two wooden beehives at a forest edge with a honeycomb frame pulled up, golden honey dripping, bees. The two states (ripe / after harvest) must read as the same object at 24px.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "gather-mill-idle",
+      "manifestKeys": [
+        "gather-mill-idle"
+      ],
+      "ja": "採集の置き物 mill（採ったあとの姿）",
+      "group": "gather",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 110,
+        "h": 100
+      },
+      "family": "K_PROP",
+      "k": 0.125,
+      "kEffective": 0.125,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "newtown"
+      ],
+      "refs": [
+        "market-stall-veg",
+        "crop-paprika-ripe"
+      ],
+      "variants": null,
+      "file": "/game/prop/gather-mill-idle.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan new town on the flat land by the sea (the boulevards of Sofia, Calea Victoriei in Bucharest, painted blocks of Tirana): straight avenues with wide pavements, tree rows, even city blocks, a park. SUBJECT: A small flour mill shed on the edge of the new town with a millstone and no sacks, the door closed. The two states (ripe / after harvest) must read as the same object at 24px.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "gather-mill-ripe",
+      "manifestKeys": [
+        "gather-mill-ripe"
+      ],
+      "ja": "採集の置き物 mill（実っている姿）",
+      "group": "gather",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 110,
+        "h": 100
+      },
+      "family": "K_PROP",
+      "k": 0.125,
+      "kEffective": 0.125,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "newtown"
+      ],
+      "refs": [
+        "market-stall-veg",
+        "crop-paprika-ripe"
+      ],
+      "variants": null,
+      "file": "/game/prop/gather-mill-ripe.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan new town on the flat land by the sea (the boulevards of Sofia, Calea Victoriei in Bucharest, painted blocks of Tirana): straight avenues with wide pavements, tree rows, even city blocks, a park. SUBJECT: A small flour mill shed on the edge of the new town with a millstone and full flour sacks by the door. The two states (ripe / after harvest) must read as the same object at 24px.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "gather-olive-idle",
+      "manifestKeys": [
+        "gather-olive-idle"
+      ],
+      "ja": "採集の置き物 olive（採ったあとの姿）",
+      "group": "gather",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 70,
+        "h": 110
+      },
+      "family": "K_PROP",
+      "k": 0.125,
+      "kEffective": 0.125,
+      "anchorRule": "F2",
+      "view": "front",
+      "district": [
+        "newtown"
+      ],
+      "refs": [
+        "tree-olive"
+      ],
+      "variants": null,
+      "file": "/game/prop/gather-olive-idle.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan new town on the flat land by the sea (the boulevards of Sofia, Calea Victoriei in Bucharest, painted blocks of Tirana): straight avenues with wide pavements, tree rows, even city blocks, a park. SUBJECT: A small olive tree on a sunny southern slope after harvest, only leaves, the cloth folded. The two states (ripe / after harvest) must read as the same object at 24px.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "gather-olive-ripe",
+      "manifestKeys": [
+        "gather-olive-ripe"
+      ],
+      "ja": "採集の置き物 olive（実っている姿）",
+      "group": "gather",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 70,
+        "h": 110
+      },
+      "family": "K_PROP",
+      "k": 0.125,
+      "kEffective": 0.125,
+      "anchorRule": "F2",
+      "view": "front",
+      "district": [
+        "newtown"
+      ],
+      "refs": [
+        "tree-olive"
+      ],
+      "variants": null,
+      "file": "/game/prop/gather-olive-ripe.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan new town on the flat land by the sea (the boulevards of Sofia, Calea Victoriei in Bucharest, painted blocks of Tirana): straight avenues with wide pavements, tree rows, even city blocks, a park. SUBJECT: A small olive tree on a sunny southern slope heavy with dark purple and green olives, a cloth spread under it. The two states (ripe / after harvest) must read as the same object at 24px.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "gather-rack-idle",
+      "manifestKeys": [
+        "gather-rack-idle"
+      ],
+      "ja": "採集の置き物 rack（採ったあとの姿）",
+      "group": "gather",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 70,
+        "h": 60
+      },
+      "family": "K_PROP",
+      "k": 0.125,
+      "kEffective": 0.125,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown"
+      ],
+      "refs": [
+        "market-stall-veg",
+        "crop-paprika-ripe"
+      ],
+      "variants": null,
+      "file": "/game/prop/gather-rack-idle.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: A wooden drying rack with strings of red paprika with empty strings. The two states (ripe / after harvest) must read as the same object at 24px.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "gather-rack-ripe",
+      "manifestKeys": [
+        "gather-rack-ripe"
+      ],
+      "ja": "採集の置き物 rack（実っている姿）",
+      "group": "gather",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 70,
+        "h": 60
+      },
+      "family": "K_PROP",
+      "k": 0.125,
+      "kEffective": 0.125,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown"
+      ],
+      "refs": [
+        "market-stall-veg",
+        "crop-paprika-ripe"
+      ],
+      "variants": null,
+      "file": "/game/prop/gather-rack-ripe.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: A wooden drying rack with strings of red paprika fully hung with bright red peppers. The two states (ripe / after harvest) must read as the same object at 24px.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "gather-spice-idle",
+      "manifestKeys": [
+        "gather-spice-idle"
+      ],
+      "ja": "採集の置き物 spice（採ったあとの姿）",
+      "group": "gather",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 70,
+        "h": 60
+      },
+      "family": "K_PROP",
+      "k": 0.125,
+      "kEffective": 0.125,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown"
+      ],
+      "refs": [
+        "market-stall-veg",
+        "crop-paprika-ripe"
+      ],
+      "variants": null,
+      "file": "/game/prop/gather-spice-idle.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: A back-yard shelf of a market street with empty folded sacks. The two states (ripe / after harvest) must read as the same object at 24px.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "gather-spice-ripe",
+      "manifestKeys": [
+        "gather-spice-ripe"
+      ],
+      "ja": "採集の置き物 spice（実っている姿）",
+      "group": "gather",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 70,
+        "h": 60
+      },
+      "family": "K_PROP",
+      "k": 0.125,
+      "kEffective": 0.125,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown"
+      ],
+      "refs": [
+        "market-stall-veg",
+        "crop-paprika-ripe"
+      ],
+      "variants": null,
+      "file": "/game/prop/gather-spice-ripe.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: A back-yard shelf of a market street with open sacks of red paprika powder, cumin and dried herbs. The two states (ripe / after harvest) must read as the same object at 24px.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "home-new-1",
+      "manifestKeys": [
+        "home-new-1"
+      ],
+      "ja": "新市街の集合住宅",
+      "group": "home",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 325,
+        "h": 317,
+        "count": 1
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "newtown"
+      ],
+      "refs": [
+        "legends-rotunda",
+        "about-ayato-house",
+        "eatery-newtown"
+      ],
+      "variants": {
+        "tints": 4,
+        "flip": true
+      },
+      "file": "/game/house/home-new-1.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan new town on the flat land by the sea (the boulevards of Sofia, Calea Victoriei in Bucharest, painted blocks of Tirana): straight avenues with wide pavements, tree rows, even city blocks, a park. SUBJECT: An ordinary apartment block of the new town, type 1 of 7, about 6 characters tall and wider than tall. Four to five storeys of a late-19th/early-20th century city block: cream facade with tall windows and wrought-iron balconies, a shop or entrance hall on the ground floor with a canopy, flat or low hipped roof with snow. Keep the base line straight (it stands in a uniform row on an avenue). It will be shown mirrored and in four colour tints.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "home-new-2",
+      "manifestKeys": [
+        "home-new-2"
+      ],
+      "ja": "新市街の集合住宅",
+      "group": "home",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 325,
+        "h": 317,
+        "count": 0
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "newtown"
+      ],
+      "refs": [
+        "legends-rotunda",
+        "about-ayato-house",
+        "eatery-newtown"
+      ],
+      "variants": {
+        "tints": 4,
+        "flip": true
+      },
+      "file": "/game/house/home-new-2.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan new town on the flat land by the sea (the boulevards of Sofia, Calea Victoriei in Bucharest, painted blocks of Tirana): straight avenues with wide pavements, tree rows, even city blocks, a park. SUBJECT: An ordinary apartment block of the new town, type 2 of 7, about 6 characters tall and wider than tall. Four to five storeys of a late-19th/early-20th century city block: pale green Secession facade with stucco garlands, a shop or entrance hall on the ground floor with a canopy, flat or low hipped roof with snow. Keep the base line straight (it stands in a uniform row on an avenue). It will be shown mirrored and in four colour tints.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ],
+      "note": "いまの島では未使用の型（行が足りない）。家並みが伸びたときの控え"
+    },
+    {
+      "key": "home-new-3",
+      "manifestKeys": [
+        "home-new-3"
+      ],
+      "ja": "新市街の集合住宅",
+      "group": "home",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 265,
+        "h": 343,
+        "count": 1
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "newtown"
+      ],
+      "refs": [
+        "legends-rotunda",
+        "about-ayato-house",
+        "eatery-newtown"
+      ],
+      "variants": {
+        "tints": 4,
+        "flip": true
+      },
+      "file": "/game/house/home-new-3.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan new town on the flat land by the sea (the boulevards of Sofia, Calea Victoriei in Bucharest, painted blocks of Tirana): straight avenues with wide pavements, tree rows, even city blocks, a park. SUBJECT: An ordinary apartment block of the new town, type 3 of 7, about 6 characters tall and wider than tall. Four to five storeys of a late-19th/early-20th century city block: ochre neoclassical facade with a cornice and pilasters, a shop or entrance hall on the ground floor with a canopy, flat or low hipped roof with snow. Keep the base line straight (it stands in a uniform row on an avenue). It will be shown mirrored and in four colour tints.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "home-new-4",
+      "manifestKeys": [
+        "home-new-4"
+      ],
+      "ja": "新市街の集合住宅",
+      "group": "home",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 285,
+        "h": 358,
+        "count": 1
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "newtown"
+      ],
+      "refs": [
+        "legends-rotunda",
+        "about-ayato-house",
+        "eatery-newtown"
+      ],
+      "variants": {
+        "tints": 4,
+        "flip": true
+      },
+      "file": "/game/house/home-new-4.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan new town on the flat land by the sea (the boulevards of Sofia, Calea Victoriei in Bucharest, painted blocks of Tirana): straight avenues with wide pavements, tree rows, even city blocks, a park. SUBJECT: An ordinary apartment block of the new town, type 4 of 7, about 6 characters tall and wider than tall. Four to five storeys of a late-19th/early-20th century city block: white modernist facade with long horizontal balconies, a shop or entrance hall on the ground floor with a canopy, flat or low hipped roof with snow. Keep the base line straight (it stands in a uniform row on an avenue). It will be shown mirrored and in four colour tints.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "home-new-5",
+      "manifestKeys": [
+        "home-new-5"
+      ],
+      "ja": "新市街の集合住宅",
+      "group": "home",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 325,
+        "h": 317,
+        "count": 0
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "newtown"
+      ],
+      "refs": [
+        "legends-rotunda",
+        "about-ayato-house",
+        "eatery-newtown"
+      ],
+      "variants": {
+        "tints": 4,
+        "flip": true
+      },
+      "file": "/game/house/home-new-5.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan new town on the flat land by the sea (the boulevards of Sofia, Calea Victoriei in Bucharest, painted blocks of Tirana): straight avenues with wide pavements, tree rows, even city blocks, a park. SUBJECT: An ordinary apartment block of the new town, type 5 of 7, about 6 characters tall and wider than tall. Four to five storeys of a late-19th/early-20th century city block: brick-red facade with bay windows, a shop or entrance hall on the ground floor with a canopy, flat or low hipped roof with snow. Keep the base line straight (it stands in a uniform row on an avenue). It will be shown mirrored and in four colour tints.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ],
+      "note": "いまの島では未使用の型（行が足りない）。家並みが伸びたときの控え"
+    },
+    {
+      "key": "home-new-6",
+      "manifestKeys": [
+        "home-new-6"
+      ],
+      "ja": "新市街の集合住宅",
+      "group": "home",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 375,
+        "h": 380,
+        "count": 1
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "newtown"
+      ],
+      "refs": [
+        "legends-rotunda",
+        "about-ayato-house",
+        "eatery-newtown"
+      ],
+      "variants": {
+        "tints": 4,
+        "flip": true
+      },
+      "file": "/game/house/home-new-6.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan new town on the flat land by the sea (the boulevards of Sofia, Calea Victoriei in Bucharest, painted blocks of Tirana): straight avenues with wide pavements, tree rows, even city blocks, a park. SUBJECT: An ordinary apartment block of the new town, type 6 of 7, about 6 characters tall and wider than tall. Four to five storeys of a late-19th/early-20th century city block: light grey facade with a mansard roof and dormers, a shop or entrance hall on the ground floor with a canopy, flat or low hipped roof with snow. Keep the base line straight (it stands in a uniform row on an avenue). It will be shown mirrored and in four colour tints.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "home-new-7",
+      "manifestKeys": [
+        "home-new-7"
+      ],
+      "ja": "新市街の集合住宅",
+      "group": "home",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 265,
+        "h": 315,
+        "count": 1
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "newtown"
+      ],
+      "refs": [
+        "legends-rotunda",
+        "about-ayato-house",
+        "eatery-newtown"
+      ],
+      "variants": {
+        "tints": 4,
+        "flip": true
+      },
+      "file": "/game/house/home-new-7.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan new town on the flat land by the sea (the boulevards of Sofia, Calea Victoriei in Bucharest, painted blocks of Tirana): straight avenues with wide pavements, tree rows, even city blocks, a park. SUBJECT: An ordinary apartment block of the new town, type 7 of 7, about 6 characters tall and wider than tall. Four to five storeys of a late-19th/early-20th century city block: blue-grey facade with a corner tower, a shop or entrance hall on the ground floor with a canopy, flat or low hipped roof with snow. Keep the base line straight (it stands in a uniform row on an avenue). It will be shown mirrored and in four colour tints.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "home-old-1",
+      "manifestKeys": [
+        "home-old-1"
+      ],
+      "ja": "旧市街の一般住宅",
+      "group": "home",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 113,
+        "h": 234,
+        "count": 3
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown"
+      ],
+      "refs": [
+        "walked-countries-han",
+        "residents-ohrid-house",
+        "eatery-bazaar"
+      ],
+      "variants": {
+        "tints": 4,
+        "flip": true
+      },
+      "file": "/game/house/home-old-1.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: An ordinary family house of the old town, type 1 of 8, about 4 characters tall and a little narrower than tall. Two storeys: a rounded stone ground floor, an upper floor of lime plaster that juts out over the street on dark timber brackets (a Plovdiv-style bay), a hipped terracotta tile roof with one chimney. Ochre plaster, green shutters. A wooden door at ground level in the middle, small props of daily life (a bench, a pot of winter herbs, firewood). Snow caps on the roof and sills. The house will be shown mirrored and in four colour tints, so keep it symmetric enough to flip.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "home-old-2",
+      "manifestKeys": [
+        "home-old-2"
+      ],
+      "ja": "旧市街の一般住宅",
+      "group": "home",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 144,
+        "h": 257,
+        "count": 3
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown"
+      ],
+      "refs": [
+        "walked-countries-han",
+        "residents-ohrid-house",
+        "eatery-bazaar"
+      ],
+      "variants": {
+        "tints": 4,
+        "flip": true
+      },
+      "file": "/game/house/home-old-2.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: An ordinary family house of the old town, type 2 of 8, about 4 characters tall and a little narrower than tall. Two storeys: a rounded stone ground floor, an upper floor of lime plaster that juts out over the street on dark timber brackets (a Plovdiv-style bay), a hipped terracotta tile roof with one chimney. Pale blue plaster, a wooden balcony. A wooden door at ground level in the middle, small props of daily life (a bench, a pot of winter herbs, firewood). Snow caps on the roof and sills. The house will be shown mirrored and in four colour tints, so keep it symmetric enough to flip.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "home-old-3",
+      "manifestKeys": [
+        "home-old-3"
+      ],
+      "ja": "旧市街の一般住宅",
+      "group": "home",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 99,
+        "h": 262,
+        "count": 3
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown"
+      ],
+      "refs": [
+        "walked-countries-han",
+        "residents-ohrid-house",
+        "eatery-bazaar"
+      ],
+      "variants": {
+        "tints": 4,
+        "flip": true
+      },
+      "file": "/game/house/home-old-3.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: An ordinary family house of the old town, type 3 of 8, about 4 characters tall and a little narrower than tall. Two storeys: a rounded stone ground floor, an upper floor of lime plaster that juts out over the street on dark timber brackets (a Plovdiv-style bay), a hipped terracotta tile roof with one chimney. White plaster with dark beams, a carved eave. A wooden door at ground level in the middle, small props of daily life (a bench, a pot of winter herbs, firewood). Snow caps on the roof and sills. The house will be shown mirrored and in four colour tints, so keep it symmetric enough to flip.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "home-old-4",
+      "manifestKeys": [
+        "home-old-4"
+      ],
+      "ja": "旧市街の一般住宅",
+      "group": "home",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 116,
+        "h": 276,
+        "count": 3
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown"
+      ],
+      "refs": [
+        "walked-countries-han",
+        "residents-ohrid-house",
+        "eatery-bazaar"
+      ],
+      "variants": {
+        "tints": 4,
+        "flip": true
+      },
+      "file": "/game/house/home-old-4.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: An ordinary family house of the old town, type 4 of 8, about 4 characters tall and a little narrower than tall. Two storeys: a rounded stone ground floor, an upper floor of lime plaster that juts out over the street on dark timber brackets (a Plovdiv-style bay), a hipped terracotta tile roof with one chimney. Rose plaster, two small arched windows. A wooden door at ground level in the middle, small props of daily life (a bench, a pot of winter herbs, firewood). Snow caps on the roof and sills. The house will be shown mirrored and in four colour tints, so keep it symmetric enough to flip.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "home-old-5",
+      "manifestKeys": [
+        "home-old-5"
+      ],
+      "ja": "旧市街の一般住宅",
+      "group": "home",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 123,
+        "h": 272,
+        "count": 3
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown"
+      ],
+      "refs": [
+        "walked-countries-han",
+        "residents-ohrid-house",
+        "eatery-bazaar"
+      ],
+      "variants": {
+        "tints": 4,
+        "flip": true
+      },
+      "file": "/game/house/home-old-5.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: An ordinary family house of the old town, type 5 of 8, about 4 characters tall and a little narrower than tall. Two storeys: a rounded stone ground floor, an upper floor of lime plaster that juts out over the street on dark timber brackets (a Plovdiv-style bay), a hipped terracotta tile roof with one chimney. Cream plaster, a deep overhang with painted under-eave. A wooden door at ground level in the middle, small props of daily life (a bench, a pot of winter herbs, firewood). Snow caps on the roof and sills. The house will be shown mirrored and in four colour tints, so keep it symmetric enough to flip.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "home-old-6",
+      "manifestKeys": [
+        "home-old-6"
+      ],
+      "ja": "旧市街の一般住宅",
+      "group": "home",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 110,
+        "h": 272,
+        "count": 3
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown"
+      ],
+      "refs": [
+        "walked-countries-han",
+        "residents-ohrid-house",
+        "eatery-bazaar"
+      ],
+      "variants": {
+        "tints": 4,
+        "flip": true
+      },
+      "file": "/game/house/home-old-6.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: An ordinary family house of the old town, type 6 of 8, about 4 characters tall and a little narrower than tall. Two storeys: a rounded stone ground floor, an upper floor of lime plaster that juts out over the street on dark timber brackets (a Plovdiv-style bay), a hipped terracotta tile roof with one chimney. Terracotta-red plaster, a tiny roof terrace. A wooden door at ground level in the middle, small props of daily life (a bench, a pot of winter herbs, firewood). Snow caps on the roof and sills. The house will be shown mirrored and in four colour tints, so keep it symmetric enough to flip.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "home-old-7",
+      "manifestKeys": [
+        "home-old-7"
+      ],
+      "ja": "旧市街の一般住宅",
+      "group": "home",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 112,
+        "h": 253,
+        "count": 3
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown"
+      ],
+      "refs": [
+        "walked-countries-han",
+        "residents-ohrid-house",
+        "eatery-bazaar"
+      ],
+      "variants": {
+        "tints": 4,
+        "flip": true
+      },
+      "file": "/game/house/home-old-7.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: An ordinary family house of the old town, type 7 of 8, about 4 characters tall and a little narrower than tall. Two storeys: a rounded stone ground floor, an upper floor of lime plaster that juts out over the street on dark timber brackets (a Plovdiv-style bay), a hipped terracotta tile roof with one chimney. Grey stone house with a wooden gallery. A wooden door at ground level in the middle, small props of daily life (a bench, a pot of winter herbs, firewood). Snow caps on the roof and sills. The house will be shown mirrored and in four colour tints, so keep it symmetric enough to flip.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "home-old-8",
+      "manifestKeys": [
+        "home-old-8"
+      ],
+      "ja": "旧市街の一般住宅",
+      "group": "home",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 104,
+        "h": 254,
+        "count": 3
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown"
+      ],
+      "refs": [
+        "walked-countries-han",
+        "residents-ohrid-house",
+        "eatery-bazaar"
+      ],
+      "variants": {
+        "tints": 4,
+        "flip": true
+      },
+      "file": "/game/house/home-old-8.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: An ordinary family house of the old town, type 8 of 8, about 4 characters tall and a little narrower than tall. Two storeys: a rounded stone ground floor, an upper floor of lime plaster that juts out over the street on dark timber brackets (a Plovdiv-style bay), a hipped terracotta tile roof with one chimney. Yellow plaster corner house with a rounded bay. A wooden door at ground level in the middle, small props of daily life (a bench, a pot of winter herbs, firewood). Snow caps on the roof and sills. The house will be shown mirrored and in four colour tints, so keep it symmetric enough to flip.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "city-gate",
+      "manifestKeys": [
+        "city-gate"
+      ],
+      "ja": "町の門（旧市街の入口）",
+      "group": "prop",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 120,
+        "h": 170
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown",
+        "ring"
+      ],
+      "refs": [
+        "walked-countries-han"
+      ],
+      "variants": null,
+      "file": "/game/facility/city-gate.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: A stone city gate where the old town meets the ring: a single round arch in a thick stone wall stub, ivy, an iron lantern on each side. No coats of arms.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "key": "city-wall",
+      "manifestKeys": [
+        "city-wall"
+      ],
+      "ja": "城壁の跡",
+      "group": "prop",
+      "priority": "must",
+      "status": "new",
+      "world": {
+        "w": 160,
+        "h": 90
+      },
+      "family": "K_TOWN",
+      "k": 0.18,
+      "kEffective": 0.18,
+      "anchorRule": "F1",
+      "view": "front",
+      "district": [
+        "oldtown",
+        "ring"
+      ],
+      "refs": [
+        "walked-countries-han"
+      ],
+      "variants": null,
+      "file": "/game/facility/city-wall.webp",
+      "usedBy": "島のくらし Ver.4 の島（island4.ts の homes・gatherSpots）。届くまでは town4.ts が型で描く",
+      "subject": "SETTING: a winter Balkan old town climbing a hillside (Plovdiv, the Old Bazaar of Skopje, Dubrovnik): narrow winding cobbled alleys, small squares, stone stairs, a riverside market street. SUBJECT: A short stretch of ruined old city wall: rounded stone blocks, a broken top with snow, a bit of ivy.",
+      "checks": [
+        "A1",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    }
+  ],
+  "keep": [],
+  "retire": [
+    {
+      "keys": "errand-post・signpost-flags・errand-bird・errand-bird-fly・pier",
+      "why": "冒険の入口の撤去（VU-59）。Ver.4 の島では描かない"
+    }
+  ],
+  "lineup": {
+    "A2": [
+      "tower",
+      "art:streams-clock-tower",
+      "han",
+      "hammam",
+      "shop-old-1",
+      "shop-old-2",
+      "city-gate",
+      "bus-terminal",
+      "cafe-block",
+      "gazebo",
+      "office-studio",
+      "tirana-block"
+    ],
+    "A3": [
+      [
+        "home-new-1",
+        "home-new-2",
+        "home-new-3",
+        "home-new-4",
+        "home-new-5",
+        "home-new-6",
+        "home-new-7",
+        "home-old-1",
+        "home-old-2",
+        "home-old-3",
+        "home-old-4",
+        "home-old-5",
+        "home-old-6",
+        "home-old-7",
+        "home-old-8"
+      ],
+      [
+        "bus-terminal",
+        "cafe-block",
+        "gazebo",
+        "hammam",
+        "han",
+        "office-studio",
+        "shop-old-1",
+        "shop-old-2",
+        "tirana-block",
+        "tower"
+      ]
+    ],
+    "why": "A2 は施設と町の門（1軒ずつ別の形。VU-55）と、塔と配信の入口の時計塔（VU-57）。A3 は一般住宅どうし・施設どうし（2026-12-15 画像の第2便の依頼）"
+  }
+}

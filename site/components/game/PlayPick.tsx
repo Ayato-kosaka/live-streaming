@@ -22,7 +22,7 @@ import { API_BASE } from "@/lib/api";
 import PlayLayer, { type PlayProps } from "./PlayLayer";
 import { realApi } from "./api";
 import { mockFlagOf, onLocal } from "./local";
-import { knownOf, layerOf, probe4, readHint, writeHint } from "./v4/gate4";
+import { knownOf, layerOf, probe4, readHint, waitOf, writeHint } from "./v4/gate4";
 
 const Isle4 = dynamic(() => import("./v4/Isle4"), { ssr: false });
 
@@ -104,6 +104,9 @@ export default function PlayPick(props: PlayProps) {
     if (known) writeHint(known);
   }, [known]);
 
+  /* 前に決めたことの無い端末で、ログインしている人の答えを待つあいだは、どちらも描かない（表紙のまま。島の枠は
+     描き手の onReady まで表紙を出している）。いまの版の島を一瞬写して、いまの版の口を叩かない */
+  if (waitOf(gate)) return null;
   if (layerOf(gate) === "v4") return <Isle4 {...props} first={probe?.uid === uid && probe.why === "ok" ? probe.me : null} mock={v4mock} />;
   return <PlayLayer {...props} />;
 }

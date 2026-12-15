@@ -12,8 +12,9 @@ import Fold from "@/components/ui/Fold";
 import Icon from "@/components/ui/IconCore";
 import IslandMe from "@/components/live/IslandMe";
 import MeHero from "./MeHero";
-import Wardrobe, { canPick, outfitPic, useMyShelf, wornOutfit } from "./Wardrobe";
-import { heldOf } from "@/lib/held";
+import { outfitPic, useMyShelf, wornOutfit } from "./Wardrobe";
+import WearDoor from "@/components/wardrobe/WearDoor";
+import { heldOf, wearOf } from "@/lib/held";
 import MyStuff, { type Bag } from "./MyStuff";
 import ReadAgain, { WaitingPanel } from "./ReadAgain";
 import { TOOL_LINE } from "./tools";
@@ -151,6 +152,9 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
         wear={wornSrc && shelf.s.st === "ok" ? { id: shelf.s.who, src: wornSrc } : undefined}
         /* 棚が読めていれば、持つ料理もそこから（島の便りより新しい）。前の口は欄を返さない */
         held={shelf.s.st === "ok" && shelf.s.w.wearing.dish !== undefined ? heldOf(shelf.s.w.wearing.dish) : undefined}
+        /* Ver.4 の着せ替えを写した人は、その品（図鑑から選んだ料理・珍品・写真）。アラートと同じ `wearOf` で決める
+           （写していない人は undefined で、上の持つ料理のまま） */
+        carry={shelf.s.st === "ok" && shelf.s.w.wearing.wear4 ? wearOf({ wear4: shelf.s.w.wearing.wear4 }).carry : undefined}
       />
 
       {/* 島の管理（`/me/desk`）。**あやとだけ。じぶんのものより上。**
@@ -180,16 +184,10 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
         </section>
       )}
 
-      {/* 着せ替え。**選ぶものがある人にだけ**（棚が2枚以上）。それ以外・読めないときは
-          紙ごと出さない（`Wardrobe.tsx` の頭）。じぶんのものより上に置くのは、押した絵が
-          立ち位置の1枚に写るのを、同じ画面の中で見られるようにするため。 */}
-      {canPick(shelf.s) && (
-        <section className="panel paper wr-panel">
-          <h2>着せ替え</h2>
-          <p className="wr-lead">えらんだ絵で、島と配信に出ます。</p>
-          <Wardrobe shelf={shelf} stage />
-        </section>
-      )}
+      {/* 着せ替えの入口。押すと、島のくらしと同じ着せ替えの板が開く（VU-34。`components/wardrobe/`）。
+          出すのは、キャラクターを持つ人と、島のくらしを開いているときのログインした人（`WearDoor.tsx`）。
+          じぶんのものより上に置くのは、着替えた絵が立ち位置の1枚に写るのを、同じ画面の中で見られるようにするため。 */}
+      <WearDoor shelf={shelf} at="me" />
 
       <MyStuff
         stickies={stickies}

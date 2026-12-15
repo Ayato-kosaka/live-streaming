@@ -538,6 +538,9 @@ add("MK-8 名前を出さない・相手を選べない: 売り台と答えに�
     d.expiresAt === T0 + K["K-58"].expiryHours * H, `本文の値段・相手・数・期限が効いた: ${JSON.stringify(d)}`);
   p.clock.t += MIN;
   const cheap = await list(p, OTHER, food, 1, 0);
+  /* 出してから買うまでに時を進める。買う人の持ち物は「手に入れた時刻」（`bagAt`）を返すので、同じ時刻に買うと、
+     自分が買った時刻を出品の時刻の漏れと見分けられない（2026-12-15。持ち物の返り値に時刻が入ってから赤だった） */
+  p.clock.t += MIN;
   /* 改造した端末: 出品の id・相手・値段を書いて買う → いちばん安いものから、出品の値段で */
   const b = await p.post(BUYER, {type: "market.buy", key: food, qty: 1, maxStep: 4, id: l.got.market.id,
     seller: SELLER, price: 1});
@@ -719,6 +722,10 @@ const breaks = {
   "mk-anon": {why: "売り台に出した人を出す",
     patches: B("game/v4/market", ".map(([step, v]) => ({ step, price: v.price, qty: v.qty })),",
       ".map(([step, v]) => ({ step, price: v.price, qty: v.qty, by: [...ls].find((l) => l.key === key && l.step === step)?.seller })),"),
+    red: ["MK-8"]},
+  "mk-at": {why: "買った品の「手に入れた時刻」に、出品の時刻を写す（出した時刻が買う人に漏れる）",
+    patches: B("game/v4/parts/market", "(0, bag_1.addItem4)(s, island, b.key, f.bought, c.now);",
+      "(0, bag_1.addItem4)(s, island, b.key, f.bought, byId.get(f.fills[0].id).createdAt);"),
     red: ["MK-8"]},
   "mk-lot": {why: "決まった口の外の個数でも出せる",
     patches: B("game/v4/parts/market", "if (!prices || !isInt(lot) || !market_1.MARKET_LOTS4.includes(lot))", "if (!prices || !isInt(lot) || lot < 1)"),

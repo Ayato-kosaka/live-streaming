@@ -72,6 +72,14 @@ const LAY = await import(pathToFileURL(join(SITE, "components/game/layout.ts")).
 const { makeGeo, polyDist, CELL, WALK_SEC, BUILD_H, PROP_H, STREET, AVATAR_H, ART_PX_PER_UNIT, newFacilities } = LAY;
 const { ART, artSize, gameSize, hasGameArt } = await import(pathToFileURL(join(SITE, "components/game/art.ts")).href);
 const { FIELDS } = await import(pathToFileURL(join(SITE, "content/game.ts")).href);
+/**
+ * Ver.4 の島（`--def site/components/game/v4/district.ts:ISLAND4`）か。地区ごとの並べ方の決まり（`townRules`）を持つ島は、
+ * 建物の高さを帯（`band`）で、前庭・間・足元の線を通りの地区（`PathDef.zone`）の決まりで数える（VU-52〜VU-54）。
+ * 野鳥冒険・畑・機能ごとの5つの地区は持たない（VU-48・VU-59）
+ */
+const V4 = !!DEF.townRules;
+/** 高さの帯（VU-52）。旧市街の家・新市街の街区・塔・あずまや・施設（G-130 の家と施設） */
+const BAND_H = { old: [220, 300], new: [300, 400], tower: [450, 600], pavilion: [120, 220], facility: BUILD_H.house };
 
 let bad = 0;
 const rows = [];
@@ -145,7 +153,7 @@ function streetsOf(def) {
 function heightProblems(def) {
   const out = [];
   for (const b of makeGeo(def).buildings()) {
-    const [lo, hi] = b.kind === "landmark" ? BUILD_H.landmark : BUILD_H.house;
+    const [lo, hi] = b.kind === "landmark" ? BUILD_H.landmark : b.band ? BAND_H[b.band] : BUILD_H.house;
     if (!(b.h >= lo && b.h <= hi)) out.push(`${b.id} ${b.h}（${lo}〜${hi}）`);
   }
   return out;
@@ -229,6 +237,15 @@ if (!DECOR_ONLY) {
   const c = clone(DEF);
   c.town.apps.h = BUILD_H.house[0] - 1;
   control("建物", `街の家 apps の背を ${BUILD_H.house[0] - 1} にした定義`, heightProblems(c));
+  if (V4) {
+    const bands = Object.entries(BAND_H).map(([k, [lo, hi]]) => `${k} ${lo}〜${hi}`).join("・");
+    const homes = DEF.homes ?? [];
+    row("建物", `型で描く建物の高さの帯（${bands}。VU-52）`, homes.length > 0 && p.length === 0, `${homes.length} 軒（旧市街 ${homes.filter((h) => h.band === "old").length}・新市街 ${homes.filter((h) => h.band === "new").length}・塔 ${homes.filter((h) => h.band === "tower").length}）`);
+    const c2 = clone(DEF);
+    const old = c2.homes.find((h) => h.band === "old");
+    old.h = 310;
+    control("建物", `旧市街の家 ${old.id} の背を 310 にした定義（旧市街の帯の外・新市街の帯の内）`, heightProblems(c2));
+  }
   const q = propProblems(DEF);
   const kinds = [...new Set(DEF.decor.map((d) => d.art).filter((k) => k.startsWith("tree-") || k.startsWith("lamp-")))];
   row(
@@ -249,6 +266,28 @@ if (!DECOR_ONLY) {
 }
 
 /* ------------------------------------------------------------ 2. 正面と並び（G-134） */
+
+/**
+ * 通りの並べ方の決まり。地区ごとの決まり（`townRules`。VU-53）を持つ島は、通りの地区（`PathDef.zone`）の決まりで数える。
+ * 無い島・地区の無い通りは全島一律（G-134 の `STREET`）
+ */
+function ruleOf(def, street) {
+  const zone = def.paths.find((p) => p.id === street)?.zone;
+  return (zone && def.townRules?.[zone]) || STREET;
+}
+/** 隣り合う2軒の足元のあいだを、ほかの道・面が抜けるか（石段・路地・中庭が抜ける組は、間の決まりで数えない） */
+function crossedBetween(def, street, a, b) {
+  const x0 = a.foot[2];
+  const x1 = b.foot[0];
+  if (x1 - x0 < 4) return false;
+  const ys = [Math.min(a.foot[1], b.foot[1]), Math.max(a.foot[3], b.foot[3])];
+  for (let x = x0 + 2; x < x1; x += 6)
+    for (let y = ys[0]; y <= ys[1]; y += 10) {
+      if (def.paths.some((p) => p.id !== street && polyDist(x, y, p.pts) <= p.w / 2)) return true;
+      if (def.areas.some((q) => inEllipse(x, y, q))) return true;
+    }
+  return false;
+}
 
 function frontProblems(def) {
   const roads = roadsOf(def);
@@ -276,11 +315,12 @@ function yardProblems(def) {
   for (const [st, list] of streetsOf(def)) {
     const road = roads.find((r) => r.id === st);
     if (!road) continue;
+    const R = ruleOf(def, st);
     const ys = list.map((b) => ({ id: b.id, yard: polyDist(b.door[0], b.door[1], road.pts) - road.w / 2 }));
     per[st] = ys;
-    for (const y of ys) if (y.yard < STREET.yard.min || y.yard > STREET.yard.max) band.push(`${y.id} ${r1(y.yard)}`);
+    for (const y of ys) if (y.yard < R.yard.min || y.yard > R.yard.max) band.push(`${y.id} ${r1(y.yard)}`);
     const v = ys.map((y) => y.yard);
-    if (v.length > 1 && Math.max(...v) - Math.min(...v) > STREET.yard.spread) spread.push(`${st} 差 ${r1(Math.max(...v) - Math.min(...v))}`);
+    if (R.yard.spread !== null && v.length > 1 && Math.max(...v) - Math.min(...v) > R.yard.spread) spread.push(`${st} 差 ${r1(Math.max(...v) - Math.min(...v))}`);
   }
   return { band, spread, per };
 }
@@ -293,16 +333,19 @@ function gapProblems(def) {
   for (const [st, list] of streetsOf(def)) {
     const road = roads.find((r) => r.id === st);
     if (!road || list.length < 2) continue;
+    const R = ruleOf(def, st);
     const h = horizontalAt(road, list[0].door[0], list[0].door[1]);
     const s = [...list].sort((a, b) => (h ? a.foot[0] - b.foot[0] : a.foot[1] - b.foot[1]));
     const gaps = [];
     for (let i = 0; i < s.length - 1; i++) {
       const g = h ? s[i + 1].foot[0] - s[i].foot[2] : s[i + 1].foot[1] - s[i].foot[3];
+      /* 地区ごとの決まりの島: あいだを別の道・面が抜ける組（石段・路地・交差する大通り・中庭）は数えない */
+      if (def.townRules && h && crossedBetween(def, st, s[i], s[i + 1])) continue;
       gaps.push(g);
       all.push(g);
-      if (g < STREET.gap.min || g > STREET.gap.max) band.push(`${st} ${s[i].id}〜${s[i + 1].id} ${r1(g)}`);
+      if (g < R.gap.min || g > R.gap.max) band.push(`${st} ${s[i].id}〜${s[i + 1].id} ${r1(g)}`);
     }
-    if (Math.max(...gaps) - Math.min(...gaps) > STREET.gap.spread) spread.push(`${st} 差 ${r1(Math.max(...gaps) - Math.min(...gaps))}`);
+    if (R.gap.spread !== null && gaps.length && Math.max(...gaps) - Math.min(...gaps) > R.gap.spread) spread.push(`${st} 差 ${r1(Math.max(...gaps) - Math.min(...gaps))}`);
   }
   return { band, spread, all };
 }
@@ -313,13 +356,15 @@ function alignProblems(def) {
   for (const [st, list] of streetsOf(def)) {
     const road = roads.find((r) => r.id === st);
     if (!road || list.length < 2) continue;
+    const R = ruleOf(def, st);
+    if (R.align === null) continue;
     const h = horizontalAt(road, list[0].door[0], list[0].door[1]);
     const edge = list.map((b) => {
       if (h) return b.foot[3];
       const roadX = road.pts[0][0];
       return Math.abs(b.foot[0] - roadX) < Math.abs(b.foot[2] - roadX) ? b.foot[0] : b.foot[2];
     });
-    if (Math.max(...edge) - Math.min(...edge) > STREET.align) out.push(`${st} 差 ${r1(Math.max(...edge) - Math.min(...edge))}`);
+    if (Math.max(...edge) - Math.min(...edge) > R.align) out.push(`${st} 差 ${r1(Math.max(...edge) - Math.min(...edge))}`);
   }
   return out;
 }
@@ -358,8 +403,9 @@ if (!DECOR_ONLY) {
   row("並び", `建物の間の差が通りごとに ${STREET.gap.spread} 以内`, g.spread.length === 0, g.spread.length ? `外: ${g.spread.join("・")}` : "外 0");
   {
     const c = clone(DEF);
-    c.town.map.x -= 5;
-    control("並び", "街の家 map を 5 西へずらした定義（差 10）", gapProblems(c).spread);
+    /* Ver.4 の島は map の両どなりのうち東の間を石段が抜ける（数えない）ので、西の間だけで差 10 にする */
+    c.town.map.x -= V4 ? 10 : 5;
+    control("並び", `街の家 map を ${V4 ? 10 : 5} 西へずらした定義（差 10）`, gapProblems(c).spread);
   }
   const a = alignProblems(DEF);
   row("並び", `足元の道側のふちの差が通りごとに ${STREET.align} 以内`, a.length === 0, a.length ? `外: ${a.join("・")}` : "外 0");
@@ -367,6 +413,29 @@ if (!DECOR_ONLY) {
     const c = clone(DEF);
     c.town.map.y -= 3;
     control("並び", "街の家 map の足元を 3 北へずらした定義", alignProblems(c));
+  }
+  if (V4) {
+    const R = DEF.townRules;
+    const zoneOf = (st) => DEF.paths.find((q) => q.id === st)?.zone ?? "—";
+    const per = (z) => Object.entries(y.per).filter(([st]) => zoneOf(st) === z).flatMap(([, v]) => v.map((q) => q.yard));
+    /* 地区の通りの外れ（「<通り> ...」で始まる行）だけを拾う */
+    const inZone = (list, z) => list.filter((m) => zoneOf(m.split(" ")[0]) === z || (DEF.homes ?? []).some((h) => h.zone === z && m.startsWith(`${h.id} `)));
+    const oy = per("old");
+    const oBad = [...inZone(y.band, "old"), ...inZone(g.band, "old")];
+    row("並び", `旧市街の前庭 ${R.old.yard.min}〜${R.old.yard.max}・間 ${R.old.gap.min}〜${R.old.gap.max}・足元の線は路地に沿う（VU-53）`, oBad.length === 0 && oy.length > 0, `前庭 ${oy.length} 軒（${r1(Math.min(...oy))}〜${r1(Math.max(...oy))}）${oBad.length ? `。外: ${oBad.slice(0, 4).join("・")}` : ""}`);
+    const ny = per("new");
+    const nBad = [...inZone(y.band, "new"), ...inZone(y.spread, "new"), ...inZone(g.band, "new"), ...inZone(g.spread, "new"), ...inZone(a, "new")];
+    row("並び", `新市街の前庭 ${R.new.yard.min}〜${R.new.yard.max}（差 ${R.new.yard.spread}）・間 ${R.new.gap.min}〜${R.new.gap.max}（差 ${R.new.gap.spread}）・足元の線の差 ${R.new.align}（VU-53）`, nBad.length === 0 && ny.length > 0, `前庭 ${ny.length} 軒（${r1(Math.min(...ny))}〜${r1(Math.max(...ny))}）${nBad.length ? `。外: ${nBad.slice(0, 4).join("・")}` : ""}`);
+    const c = clone(DEF);
+    const h = c.homes.find((q) => q.zone === "old" && q.role === "home");
+    h.y -= 25;
+    control("並び", `旧市街の家 ${h.id} の戸口を 25 北へ寄せた定義（前庭が 20 を超える）`, yardProblems(c).band);
+    const c2 = clone(DEF);
+    const list = c2.homes.filter((q) => q.zone === "old" && q.role === "home").sort((p, q) => p.x - q.x);
+    const pair = list.find((q, i) => list[i + 1] && list[i + 1].street === q.street && list[i + 1].x - list[i + 1].footprint.w / 2 - (q.x + q.footprint.w / 2) < 30);
+    pair.footprint = { ...pair.footprint, w: pair.footprint.w - 60 };
+    pair.x -= 30;
+    control("並び", `旧市街の家 ${pair.id} を 60 細くした定義（東どなりとの間が 30 を超える）`, gapProblems(c2).band);
   }
 }
 
@@ -386,7 +455,7 @@ function roadProblems(def) {
       out.push(`橋 ${b.id} につながる道が無い`);
       continue;
     }
-    const grade = touch.some((p) => p.grade === "avenue") ? "avenue" : "alley";
+    const grade = touch.some((p) => p.grade === "avenue") ? "avenue" : touch.every((p) => p.grade === "lane") ? "lane" : "alley";
     const band = STREET.road[grade];
     if (b.walkW < band[0] || b.walkW > band[1]) out.push(`橋 ${b.id} 板 ${b.walkW}（つながる道は ${grade} ${band.join("〜")}）`);
   }
@@ -398,7 +467,7 @@ if (!DECOR_ONLY) {
   const av = DEF.paths.filter((q) => q.grade === "avenue").length;
   row(
     "道",
-    `格と幅（大通り ${STREET.road.avenue.join("〜")}・路地 ${STREET.road.alley.join("〜")}・橋の板は道の格）`,
+    `格と幅（大通り ${STREET.road.avenue.join("〜")}・路地 ${STREET.road.alley.join("〜")}・旧市街の細い路地と石段 ${STREET.road.lane.join("〜")}・橋の板は道の格）`,
     p.length === 0,
     `${n - p.length}/${n}（大通り ${av}・路地 ${DEF.paths.length - av}・橋 ${DEF.bridges.length}）${p.length ? `。外: ${p.slice(0, 4).join("・")}` : ""}`,
   );
@@ -410,13 +479,20 @@ if (!DECOR_ONLY) {
 
 /* ------------------------------------------------------------ 4. 地区（G-136） */
 
-const DISTRICT_WANT = {
-  town: Object.keys(DEF.town).map((k) => `town:${k}`),
-  cooking: ["kitchen", "recipe", "market", "store"],
-  garden: ["farm", "seedShed"],
-  pet: ["petshop", "wardrobe", "vet"],
-  errand: ["coop", "errand"],
-};
+/** 地区と、その中に在るはずの施設。Ver.4 の島は都市の形の3つの地区（VU-48・VU-57） */
+const DISTRICT_WANT = V4
+  ? {
+      ring: Object.keys(DEF.town).map((k) => `town:${k}`),
+      oldtown: ["kitchen", "recipe", "market", "inn"],
+      newtown: ["store", "petshop", "seedShed"],
+    }
+  : {
+      town: Object.keys(DEF.town).map((k) => `town:${k}`),
+      cooking: ["kitchen", "recipe", "market", "store"],
+      garden: ["farm", "seedShed"],
+      pet: ["petshop", "wardrobe", "vet"],
+      errand: ["coop", "errand"],
+    };
 function districtProblems(def) {
   const g = makeGeo(def);
   const out = [];
@@ -447,10 +523,11 @@ if (!DECOR_ONLY) {
   const summary = Object.entries(DISTRICT_WANT)
     .map(([k, v]) => `${k} ${v.length}`)
     .join("・");
-  row("地区", "5つの地区が名前と範囲を持ち、決めた施設がその中に在る", p.length === 0, p.length ? p.slice(0, 4).join("・") : summary);
+  row("地区", `${Object.keys(DISTRICT_WANT).length}つの地区が名前と範囲を持ち、決めた施設がその中に在る`, p.length === 0, p.length ? p.slice(0, 4).join("・") : summary);
   const c = clone(DEF);
-  c.districts.find((d) => d.id === "pet").spots = ["petshop", "wardrobe"];
-  control("地区", "ペットの地区から動物病院を外した定義", districtProblems(c));
+  if (V4) c.districts.find((d) => d.id === "oldtown").spots = ["kitchen", "recipe", "market"];
+  else c.districts.find((d) => d.id === "pet").spots = ["petshop", "wardrobe"];
+  control("地区", V4 ? "旧市街から宿を外した定義" : "ペットの地区から動物病院を外した定義", districtProblems(c));
 }
 
 /* ------------------------------------------------------------ 5. 歩く秒（G-133） */
@@ -459,11 +536,12 @@ function walkProblems(def) {
   const wp = makeGeo(def).walkPlan();
   const district = [];
   for (const [id, s] of Object.entries(wp.districts)) {
-    if (id === "town") continue;
+    if (id === "town" || id === "ring") continue;
     if (!(s >= WALK_SEC.district[0] && s <= WALK_SEC.district[1])) district.push(`${id} ${s}`);
   }
   const inside = [];
-  for (const [id, v] of Object.entries(wp.inDistrict)) for (const p of v.pairs) if (!(p.s <= WALK_SEC.inDistrict)) inside.push(`${id} ${p.a}〜${p.b} ${p.s}`);
+  /* Ver.4 の島の地区は都市の形（旧市街・新市街）で、施設どうしの秒は物語の表（VS-11 表2-2）で数える（地区の配置の自己テスト S-2） */
+  if (!def.townRules) for (const [id, v] of Object.entries(wp.inDistrict)) for (const p of v.pairs) if (!(p.s <= WALK_SEC.inDistrict)) inside.push(`${id} ${p.a}〜${p.b} ${p.s}`);
   const landmark = Object.entries(wp.landmarks)
     .filter(([, s]) => !(s <= WALK_SEC.landmark))
     .map(([id, s]) => `${id} ${s}`);
@@ -473,19 +551,19 @@ function walkProblems(def) {
 const W = DECOR_ONLY ? null : walkProblems(DEF);
 if (W) {
   const { wp } = W;
-  const ds = Object.entries(wp.districts).filter(([k]) => k !== "town");
+  const ds = Object.entries(wp.districts).filter(([k]) => k !== "town" && k !== "ring");
   row("歩く", `広場の真ん中 → 地区の入口 ${WALK_SEC.district.join("〜")} 秒`, W.district.length === 0, `${ds.map(([k, s]) => `${k} ${s}`).join("・")}${W.district.length ? `。外: ${W.district.join("・")}` : ""}`);
   {
     const c = clone(DEF);
-    c.districts.find((d) => d.id === "cooking").entrance = [DEF.square.x, DEF.square.y];
-    control("歩く", "料理の地区の入口を広場の真ん中にした定義", walkProblems(c).district);
+    c.districts.find((d) => d.id === (V4 ? "oldtown" : "cooking")).entrance = [DEF.square.x, DEF.square.y];
+    control("歩く", `${V4 ? "旧市街" : "料理の地区"}の入口を広場の真ん中にした定義`, walkProblems(c).district);
   }
   const pairs = Object.values(wp.inDistrict).flatMap((v) => v.pairs);
   const worst = Object.entries(wp.inDistrict)
     .map(([k, v]) => `${k} ${v.worst ? `${v.worst.s}（${v.worst.a}〜${v.worst.b}）` : "—"}`)
     .join("・");
-  row("歩く", `地区の中の施設どうし（戸口から戸口）${WALK_SEC.inDistrict} 秒以内`, W.inside.length === 0, `${pairs.length - W.inside.length}/${pairs.length} 組。いちばん遠い組: ${worst}${W.inside.length ? `。外: ${W.inside.join("・")}` : ""}`);
-  {
+  if (!V4) row("歩く", `地区の中の施設どうし（戸口から戸口）${WALK_SEC.inDistrict} 秒以内`, W.inside.length === 0, `${pairs.length - W.inside.length}/${pairs.length} 組。いちばん遠い組: ${worst}${W.inside.length ? `。外: ${W.inside.join("・")}` : ""}`);
+  if (!V4) {
     const c = clone(DEF);
     c.districts.find((d) => d.id === "errand").spots = ["coop", "errand", "town:about"];
     control("歩く", "おつかいの地区に街の家 about を入れた定義", walkProblems(c).inside);
@@ -503,8 +581,10 @@ if (W) {
   {
     const c = clone(DEF);
     /* Ver.4 の島（--def）は宿の通り `inn-street` も東西をつなぐので、それも外す（いまの島には無い） */
-    c.paths = c.paths.filter((p) => p.id !== "town-avenue-n" && p.id !== "inn-street");
-    control("歩く", "街の北の大通りを外した定義（回り道になる）", walkProblems(c).across);
+    /* Ver.4 の島は、島の外へ出る大通りと東の通りを外す（東西の行き来が海沿いの大通りへ回り道になる） */
+    const cut = V4 ? ["ring", "boulevard"] : ["town-avenue-n", "inn-street"];
+    c.paths = c.paths.filter((p) => !cut.includes(p.id));
+    control("歩く", V4 ? "環状の大通りと島の外へ出る大通りを外した定義（回り道になる）" : "街の北の大通りを外した定義（回り道になる）", walkProblems(c).across);
   }
 }
 
@@ -590,6 +670,32 @@ if (!DECOR_ONLY) {
   );
 }
 
+/**
+ * 森は町の外だけ（VU-54。Ver.4 の島）。区 `woods` の木が町の外形（`townArea`）の中に無いか
+ * @param def 定義
+ * @return 町の中に入った木
+ */
+function woodsInTown(def) {
+  const inPoly = (x, y, poly) => {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i];
+      const [xj, yj] = poly[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  return def.decor.filter((d) => d.zone === "woods" && (def.townArea ?? []).some((p) => inPoly(d.x, d.y, p))).map((d) => `${d.art}(${d.x},${d.y})`);
+}
+if (V4 && !DECOR_ONLY) {
+  const w = woodsInTown(DEF);
+  const n = DEF.decor.filter((d) => d.zone === "woods").length;
+  row("空き地", "森（区 woods の木）は町の外形の外だけ（VU-54）", w.length === 0 && n > 0 && (DEF.townArea ?? []).length > 0, `森の木 ${n} 本・町の中 ${w.length}${w.length ? `（${w.slice(0, 3).join("・")}）` : ""}`);
+  const c = clone(DEF);
+  c.decor.push({ art: "tree-fir-snow", x: DEF.square.x, y: DEF.square.y + 120, r: 18, zone: "woods" });
+  control("空き地", "広場の南に森の木を1本足した定義", woodsInTown(c));
+}
+
 /* ------------------------------------------------------------ 7. 当たり（降り立つ点から着く・立つ所・川・飾り・畑） */
 
 const geo = makeGeo(DEF);
@@ -600,9 +706,10 @@ function obstaclesOf() {
     if (d.r) ob.push({ x: d.x, y: d.y, r: d.r });
     for (const px of DEF.posts[d.art] ?? []) ob.push({ x: d.x + (d.flip ? -px : px), y: d.y - 4, r: 9 });
   }
-  for (const s of Object.values(geo.stoveAt)) ob.push({ x: s.x, y: s.y - 4, r: 30 });
+  /* Ver.4 の島は V3 のかまどの輪と野鳥冒険の門を持たない（VU-59。コンロは宿の中庭の置き場 `STOVES4`） */
+  if (!V4) for (const s of Object.values(geo.stoveAt)) ob.push({ x: s.x, y: s.y - 4, r: 30 });
   if (DEF.centerpiece) ob.push({ x: DEF.centerpiece.x, y: DEF.centerpiece.y, r: DEF.centerpiece.r });
-  for (const [x, y] of DEF.errand.posts) ob.push({ x, y, r: 12 });
+  if (!DEF.noErrand) for (const [x, y] of DEF.errand.posts) ob.push({ x, y, r: 12 });
   return ob;
 }
 const OBB = 160;
@@ -672,7 +779,8 @@ if (!DECOR_ONLY) {
   const targets = [
     ...geo.spots.map((s) => [s.id, [s.x, s.y]]),
     ...newFacilities(DEF).map(([id, h]) => [id, h.stand]),
-    ["errand:pier-end", [DEF.errand.pier.to[0], DEF.errand.pier.to[1] - 12]],
+    ...(DEF.noErrand ? [] : [["errand:pier-end", [DEF.errand.pier.to[0], DEF.errand.pier.to[1] - 12]]]),
+    ...(DEF.homes ?? []).filter((h) => h.spot).map((h) => [h.id, h.stand]),
   ];
   geo.setOpen({});
   const free = grid();
@@ -733,9 +841,11 @@ if (!DECOR_ONLY) {
   const onFoot = [];
   const onBridge = [];
   const feet = geo.buildings().map((b) => b.foot);
+  /* 通りの上に置く物（市場の屋台・飲食店の看板とテラス席・乗り場に停まったバス。VU-57）は、道の幅の上でよい */
+  const ON_STREET = new Set(["market", "eats-oldtown", "eats-ring", "eats-newtown", "terminal"]);
   for (const d of DEF.decor) {
     for (const [x, y] of feetOf(d)) {
-      if (roads.some((p) => polyDist(x, y, p.pts) < p.w / 2)) onPath.push(d);
+      if (!(V4 && ON_STREET.has(d.zone)) && roads.some((p) => polyDist(x, y, p.pts) < p.w / 2)) onPath.push(d);
       if (geo.inRiver(x, y)) wet.push(d);
       if (feet.some((f) => inRect(x, y, f))) onFoot.push(d);
       if (geo.bridges.some((b) => segDist(x, y, b.ends[0], b.ends[1]) < b.artW / 2)) onBridge.push(d);

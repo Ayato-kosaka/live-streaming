@@ -1199,7 +1199,8 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
     yield 1199;
     const { from, to, w } = def.errand.pier;
     yield 1201;
-    paintPier(ctx, from, to, w);
+    /* 桟橋の無い島（Ver.4。冒険の入口を撤去した。VU-59）は描かない */
+    if (w > 0 && !def.noErrand) paintPier(ctx, from, to, w);
   }
 
   /* 面（広場・橋のたもと・劇場の庭・ハンの中庭・水辺の公園） */
@@ -1332,6 +1333,10 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
     c.globalCompositeOperation = "source-over";
   });
 
+  /* 街並みの地面（Ver.4 の島。車道・歩道と縁石・横断歩道・不ぞろいの石畳・階段・公園の砂利。VU-50・VU-51） */
+  yield 1334;
+  paintTown(ctx, def);
+
   /* 池（氷）と湯だまり */
   yield 1280;
   if (def.pond) {
@@ -1384,9 +1389,12 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
     });
   }
 
-  /* かまど8口の台座（灰の石の輪）。絵にしないで、かまどの置き場（`stoveAt`）に塗る（目録 assets.md 表7） */
+  /*
+   * かまど8口の台座（灰の石の輪）。絵にしないで、かまどの置き場（`stoveAt`）に塗る（目録 assets.md 表7）。
+   * Ver.4 の島（並べ方の決まり `townRules` を持つ島）は V3 のかまどの輪を描かない（コンロは宿の中庭の飾り）ので、台座も塗らない
+   */
   yield 1320;
-  for (const at of Object.values(geo.stoveAt)) {
+  for (const at of def.townRules ? [] : Object.values(geo.stoveAt)) {
     yield 1390;
     const box = ebox(at.x, at.y, 34, 20);
     soft(ctx, 1.5, box, (c) => {
@@ -1594,16 +1602,18 @@ function smoothClosed(ctx: CanvasRenderingContext2D, pts: readonly XY[]) {
 }
 
 /**
- * **北の山**（第4周・デザインの高「灰色の三角を重ねた平らな板・下のふちが一直線・雪の頂も平ら」）。
- * 全景で最初に目に入る島の上ふちなので、多角形を一色で塗らずに次の順で描く。当たり（入れない地面）は多角形のまま。
+ * **北の山**（旧市街の奥の高台）。第4周の描き方（峰ごとに明るい面と影の面を縦に並べる）は、全景で「灰色の板の並び」に
+ * 見えた（まとめ役の所見 2026-12-16）。雪の積もった岩山を、**横に重なる岩の段**（石垣の段・あつ森の崖の層）で描く。
+ * 当たり（入れない地面）は多角形のまま。
  *
  * 1. ふちのゆらぎ — 多角形の辺を約 22 単位ごとに切り、尾根と裾を少しずつ揺らす（定規で引いた線に見せない）
- * 2. 岩肌 — 上ほど濃く・下ほど明るい青みの灰。空気の青みで奥へ溶ける（ハートピアの遠くの山）
- * 3. 峰ごとの陰影 — 北西からの光で、峰から下る稜（すじ）の西を明るい面・東を影の面にし、谷のすじは揺らす。面の中に岩のひだを数本
- * 4. 尾根の雪と、峰の丸い雪の冠 — 冠も光の側（白）と影の側（薄い青）に分け、稜に沿って雪のすじを垂らす
+ * 2. 地は雪の斜面 — 上ほど空気の青み、下ほど白い。尾根のふちに青みの影を引いて、奥の雪原から形を浮かせる
+ * 3. 岩の段 — 裾から尾根へ 4 段。段ごとに切れ切れの岩の帯（長さ 120〜420・間 40〜150）を、上の段ほど短く・薄く・青みに寄せて
+ *    重ねる。帯は正面に横の層と縦の割れ目、上に雪の庇とつらら、下に落ちる影。奥の段から描き、手前の段が上に重なる
+ * 4. 峰の雪の冠 — 尾根の高い角に、丸い縁の冠（光の側は白、影の側は薄い青）
  * 5. 裾 — 下のふちを雪の斜面でぼかしてなじませ、ふちの上に吹きだまりを並べて一直線を切る（裾の林は飾りのモミ）
  *
- * 乱数は別の種で、範囲（近景の板）の外でも同じ数だけ引く（板ごとに同じ山になる）。設定画の描き方の山の絵は art_requests.md
+ * 乱数は別の種で、範囲（近景の板）の外でも同じ数だけ引く（板ごとに同じ山になる）。描く前に全部の段を決めてから描く
  */
 function paintMountain(ctx: CanvasRenderingContext2D, poly: readonly XY[]) {
   const rm = rng(4421);
@@ -1635,155 +1645,156 @@ function paintMountain(ctx: CanvasRenderingContext2D, poly: readonly XY[]) {
   }
   const top = Math.min(...poly.map((p) => p[1]));
   const bottom = Math.max(...poly.map((p) => p[1]));
+  const x0 = Math.min(...poly.map((p) => p[0]));
+  const x1 = Math.max(...poly.map((p) => p[0]));
   const box = lineBox(poly, 40);
-  /* 縦の線 x で、多角形の南のふち（いちばん下の交わり）の y */
-  const southAt = (x: number) => {
-    let yb = -Infinity;
+  /* 縦の線 x で、多角形の南のふち（いちばん下の交わり）と北のふち（いちばん上の交わり）の y */
+  const edgeAt = (x: number, pick: (a: number, b: number) => number, none: number) => {
+    let yb = Number.NaN;
     for (let i = 0; i < n; i++) {
       const [ax, ay] = poly[i];
       const [bx, by] = poly[(i + 1) % n];
       if (ax === bx || x < Math.min(ax, bx) || x > Math.max(ax, bx)) continue;
-      yb = Math.max(yb, ay + ((by - ay) * (x - ax)) / (bx - ax));
+      const y = ay + ((by - ay) * (x - ax)) / (bx - ax);
+      yb = Number.isNaN(yb) ? y : pick(yb, y);
     }
-    return Number.isFinite(yb) ? yb : bottom;
+    return Number.isNaN(yb) ? none : yb;
   };
+  const southAt = (x: number) => edgeAt(x, Math.max, bottom);
+  const northAt = (x: number) => edgeAt(x, Math.min, top);
   /* 頂は、尾根のいちばん高い所から 60 単位までの角。両隣より高い角（主峰）は冠を大きく */
   const peaks = poly
     .map((p, i) => ({ x: p[0], y: p[1], main: p[1] < poly[(i + n - 1) % n][1] && p[1] < poly[(i + 1) % n][1] }))
     .filter((p) => p.y < top + 60)
     .sort((a, b) => a.x - b.x);
-  /* 峰ごとの乱数は先に引く（範囲の外でも同じ数） */
-  const jit = peaks.map(() => Array.from({ length: 16 }, () => rm()));
+  const jit = peaks.map(() => Array.from({ length: 4 }, () => rm()));
+
+  /* 岩の段を先に全部決める（範囲の外でも同じ数だけ引く） */
+  type Band = { pts: XY[]; h: number; tier: number; cracks: [number, number][]; drips: [number, number][] };
+  const TIERS = 4;
+  const bands: Band[] = [];
+  for (let t = 0; t < TIERS; t++) {
+    let x = x0 + 30 + rm() * 90;
+    while (x < x1 - 80) {
+      const len = Math.max(120, 150 + rm() * 270 - t * 40);
+      const gap = 40 + rm() * 110;
+      const xa = x;
+      const xb = Math.min(x1 - 40, x + len);
+      if (xb - xa < 80) break;
+      const f = 0.14 + t * 0.2;
+      const pts: XY[] = [];
+      for (let px = xa; px <= xb + 0.1; px += (xb - xa) / Math.max(2, Math.round((xb - xa) / 22))) {
+        const sy = southAt(px);
+        const ny = northAt(px);
+        pts.push([px, sy - (sy - ny) * f + (rm() - 0.5) * 8]);
+      }
+      const h = (34 - t * 5) * (0.8 + rm() * 0.4);
+      const cracks: [number, number][] = [];
+      for (let c = xa + 14 + rm() * 30; c < xb - 10; c += 26 + rm() * 34) cracks.push([c, (rm() - 0.5) * 6]);
+      const drips: [number, number][] = [];
+      for (let c = xa + 10 + rm() * 40; c < xb - 10; c += 40 + rm() * 70) drips.push([c, 4 + rm() * 7]);
+      bands.push({ pts, h, tier: t, cracks, drips });
+      x = xb + gap;
+    }
+  }
 
   ctx.save();
   polyPath(ctx, outline);
   const g = ctx.createLinearGradient(0, top, 0, bottom);
-  g.addColorStop(0, "#8d97b0");
-  g.addColorStop(0.55, "#a6afc3");
-  g.addColorStop(1, "#c4ccdc");
+  g.addColorStop(0, "#d9e0ec");
+  g.addColorStop(0.5, "#e9eef6");
+  g.addColorStop(1, "#f5f7fb");
   ctx.fillStyle = g;
   ctx.fill();
   ctx.clip();
 
-  peaks.forEach((pk, i) => {
-    const j = jit[i];
-    const { x, y } = pk;
-    const yb = southAt(x);
-    const d = yb - y;
-    const xl = i > 0 ? (x + peaks[i - 1].x) / 2 : x - 130;
-    const xr = i < peaks.length - 1 ? (x + peaks[i + 1].x) / 2 : x + 130;
-    /* 峰から裾へ下る稜（すじ）。少し揺らす */
-    /* 稜は峰ごとに左右へ傾ける（縦の線の並んだ幕に見せない） */
-    const lean = (i % 2 ? 1 : -1) * (14 + j[0] * 16);
-    const spur: XY[] = [
-      [x, y],
-      [x + lean * 0.3 + (j[1] - 0.5) * 8, y + d * 0.3],
-      [x + lean * 0.65 + (j[2] - 0.5) * 10, y + d * 0.62],
-      [x + lean + 4, yb + 40],
-    ];
-    /* 谷のすじは、尾根の鞍から裾へ斜めに下りる */
-    const valley = (vx: number, k: number): XY[] => {
-      const v = (j[k] - 0.5) * 2 * 26;
-      return [
-        [vx + v, yb + 40],
-        [vx + v * 0.55 + (j[k + 1] - 0.5) * 12, y + d * 0.55],
-        [vx + (j[k + 2] - 0.5) * 10, top - 40],
-      ];
-    };
-    /* 東の影の面（上ほど濃い） */
-    polyPath(ctx, [...spur, ...valley(xr, 3)]);
-    const sh = ctx.createLinearGradient(0, y, 0, yb + 20);
-    sh.addColorStop(0, "rgba(58, 68, 104, 0.46)");
-    sh.addColorStop(1, "rgba(58, 68, 104, 0.1)");
-    ctx.fillStyle = sh;
-    ctx.fill();
-    /* 西の明るい面 */
-    polyPath(ctx, [...spur, ...valley(xl, 6)]);
-    const li = ctx.createLinearGradient(0, y, 0, yb + 20);
-    li.addColorStop(0, "rgba(255, 255, 255, 0.34)");
-    li.addColorStop(1, "rgba(255, 255, 255, 0.04)");
-    ctx.fillStyle = li;
-    ctx.fill();
-    /* 稜の際を強める（稜の東の影の芯・西の光の芯） */
-    stroke(ctx, spur.map(([sx, sy]) => [sx + 7, sy] as XY), 12, "rgba(48, 56, 92, 0.16)");
-    stroke(ctx, spur.map(([sx, sy]) => [sx - 5, sy] as XY), 8, "rgba(255, 255, 255, 0.16)");
-    /* 岩の段（あつ森の崖の横の層）。面ごとに短い段を重ね、上に光の線・下に影の線 */
-    ctx.lineCap = "round";
-    for (let k = 0; k < 6; k++) {
-      const east = k % 2 === 0;
-      const t = (k + 1) / 7;
-      const cy0 = y + d * (0.18 + t * 0.62);
-      const span = (east ? xr - x : x - xl) * (0.5 + j[(9 + k) % 16] * 0.35);
-      const cx0 = x + (east ? 1 : -1) * (14 + span * 0.5) + lean * t;
-      const half = Math.min(46, span * 0.45);
-      const tilt = (east ? 1 : -1) * (3 + j[(10 + k) % 16] * 5);
-      ctx.beginPath();
-      ctx.moveTo(cx0 - half, cy0 - tilt);
-      ctx.quadraticCurveTo(cx0, cy0 - 3, cx0 + half, cy0 + tilt);
-      ctx.lineWidth = 2.2;
-      ctx.strokeStyle = "rgba(48, 56, 92, 0.26)";
-      ctx.stroke();
-      ctx.translate(0, -2.2);
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
-      ctx.stroke();
-      ctx.translate(0, 2.2);
-    }
-    /* 稜に沿って垂れる雪のすじ（光の側に寄せる） */
-    ctx.beginPath();
-    ctx.moveTo(spur[1][0] - 4, spur[1][1] - 6);
-    ctx.quadraticCurveTo(spur[1][0] - 6, (spur[1][1] + spur[2][1]) / 2, spur[2][0] - 5, spur[2][1] - d * 0.08);
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = "rgba(250, 252, 255, 0.6)";
-    ctx.stroke();
-  });
-
-  /* 尾根の雪（北のふちに沿った白い帯と、その下の薄い青の影） */
-  if (ridge.length > 1) {
-    stroke(ctx, ridge.map(([x, y]) => [x, y + 14] as XY), 4, "rgba(150, 162, 194, 0.45)");
-    stroke(ctx, ridge.map(([x, y]) => [x, y + 5] as XY), 14, "rgba(250, 252, 255, 0.92)");
+  /* 雪の斜面のうねり（段のあいだの吹きだまりの影。横に長い楕円をうすく） */
+  for (const b of bands) {
+    const [mx, my] = b.pts[Math.floor(b.pts.length / 2)];
+    ellipse(ctx, mx, my - 18, (b.pts[b.pts.length - 1][0] - b.pts[0][0]) * 0.6, 22, "rgba(176, 190, 220, 0.16)");
   }
-  /* 峰の雪の冠。丸い縁で、稜に沿って垂れる。影の側は薄い青、光の側は白 */
+
+  /* 岩の段（奥の段から） */
+  const ROCK_TOP = ["#a3a9b8", "#a9b0c0", "#b2b9c9", "#bcc3d2"];
+  const ROCK_BOT = ["#7a8193", "#838a9d", "#8f97a9", "#9ba3b5"];
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  for (let t = TIERS - 1; t >= 0; t--) {
+    for (const b of bands) {
+      if (b.tier !== t) continue;
+      const bb = lineBox(b.pts, b.h + 20);
+      if (!hits(bb)) continue;
+      const face: XY[] = [...b.pts, ...b.pts.slice().reverse().map(([x, y], i) => [x, y + b.h * (0.86 + 0.14 * Math.sin(i * 1.7))] as XY)];
+      /* 下に落ちる影 */
+      ctx.save();
+      ctx.translate(3, 8);
+      polyPath(ctx, face);
+      ctx.fillStyle = "rgba(70, 82, 118, 0.2)";
+      ctx.fill();
+      ctx.restore();
+      /* 正面 */
+      const ys = b.pts.map((p) => p[1]);
+      const fg = ctx.createLinearGradient(0, Math.min(...ys), 0, Math.max(...ys) + b.h);
+      fg.addColorStop(0, ROCK_TOP[t]);
+      fg.addColorStop(1, ROCK_BOT[t]);
+      polyPath(ctx, face);
+      ctx.fillStyle = fg;
+      ctx.fill();
+      /* 横の層（上に光・下に影） */
+      for (const k of [0.38, 0.68]) {
+        ctx.beginPath();
+        b.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y + b.h * k) : ctx.moveTo(x, y + b.h * k)));
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = "rgba(52, 58, 84, 0.26)";
+        ctx.stroke();
+        ctx.beginPath();
+        b.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y + b.h * k - 2) : ctx.moveTo(x, y + b.h * k - 2)));
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+        ctx.stroke();
+      }
+      /* 縦の割れ目（段ごとに互い違い） */
+      const yOf = (x: number) => {
+        for (let i = 1; i < b.pts.length; i++) if (x <= b.pts[i][0]) return b.pts[i - 1][1] + ((b.pts[i][1] - b.pts[i - 1][1]) * (x - b.pts[i - 1][0])) / (b.pts[i][0] - b.pts[i - 1][0] || 1);
+        return b.pts[b.pts.length - 1][1];
+      };
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(48, 54, 80, 0.3)";
+      b.cracks.forEach(([cx, tilt], i) => {
+        const y = yOf(cx);
+        const a = i % 2 ? 0.38 : 0.08;
+        ctx.beginPath();
+        ctx.moveTo(cx, y + b.h * a + 2);
+        ctx.lineTo(cx + tilt, y + b.h * (a + 0.3));
+        ctx.stroke();
+      });
+      /* 雪の庇（上のふち）と、その下の青い影・つらら */
+      stroke(ctx, b.pts.map(([x, y]) => [x, y + 4] as XY), 4, "rgba(140, 152, 190, 0.5)");
+      stroke(ctx, b.pts.map(([x, y]) => [x, y - 3] as XY), 13, "#f7f9fd");
+      for (const [dx, dl] of b.drips) {
+        const y = yOf(dx);
+        ellipse(ctx, dx, y + 3 + dl * 0.4, 3.2, dl * 0.6, "#f7f9fd");
+      }
+    }
+  }
+
+  /* 尾根のふち（奥の雪原から形を浮かせる青みの縁と、白い雪の帯） */
+  if (ridge.length > 1) {
+    stroke(ctx, ridge.map(([x, y]) => [x, y + 16] as XY), 5, "rgba(150, 162, 194, 0.4)");
+    stroke(ctx, ridge.map(([x, y]) => [x, y + 6] as XY), 14, "rgba(250, 252, 255, 0.95)");
+  }
+  /* 峰の雪の冠（丸い縁。影の側は薄い青、光の側は白） */
   peaks.forEach((pk, i) => {
     const j = jit[i];
     const { x, y } = pk;
-    const cw = pk.main ? 74 : 52;
-    const chh = pk.main ? 62 : 44;
-    const cap: XY[] = [
-      [x - cw, y + chh * 0.42],
-      [x - cw * 0.5, y + chh * 0.1],
-      [x, y - 6],
-      [x + cw * 0.55, y + chh * 0.12],
-      [x + cw, y + chh * 0.5],
-      [x + cw * 0.72, y + chh * 0.62],
-      [x + cw * 0.48, y + chh * (0.92 + j[12] * 0.22)],
-      [x + cw * 0.3, y + chh * 0.66],
-      [x + 6, y + chh * (1.18 + j[13] * 0.25)],
-      [x - cw * 0.15, y + chh * 0.7],
-      [x - cw * 0.42, y + chh * (0.96 + j[14] * 0.2)],
-      [x - cw * 0.66, y + chh * 0.6],
-    ];
+    const cw = pk.main ? 56 : 40;
+    const chh = pk.main ? 40 : 30;
     ctx.save();
     ctx.translate(1.5, 3);
-    smoothClosed(ctx, cap);
-    ctx.fillStyle = "rgba(70, 82, 120, 0.22)";
-    ctx.fill();
+    ellipse(ctx, x, y + chh * 0.35, cw, chh * 0.55, "rgba(70, 82, 120, 0.18)");
     ctx.restore();
-    smoothClosed(ctx, cap);
-    ctx.fillStyle = "#d3dbea";
-    ctx.fill();
-    ctx.save();
-    smoothClosed(ctx, cap);
-    ctx.clip();
-    ctx.beginPath();
-    ctx.moveTo(x - cw - 10, y - 20);
-    ctx.lineTo(x + 2, y - 20);
-    ctx.lineTo(x + 4 + (j[15] - 0.5) * 8, y + chh * 1.5);
-    ctx.lineTo(x - cw - 10, y + chh * 1.5);
-    ctx.closePath();
-    ctx.fillStyle = "#fbfcff";
-    ctx.fill();
-    ctx.restore();
+    ellipse(ctx, x, y + chh * 0.3, cw, chh * 0.55, "#d3dbea");
+    ellipse(ctx, x - cw * 0.18 + (j[0] - 0.5) * 6, y + chh * 0.22, cw * 0.78, chh * 0.45, "#fbfcff");
   });
 
   /* 裾の雪の斜面。下のふちを雪の色でぼかし、地面の雪とつなぐ（範囲は山の中だけ） */
@@ -1792,9 +1803,10 @@ function paintMountain(ctx: CanvasRenderingContext2D, poly: readonly XY[]) {
   }
   ctx.restore();
 
+  /* 尾根の外の影（山の北の雪原に、山の形をうすく落とす。奥の雪原と山の白が溶けない） */
+  if (ridge.length > 1) stroke(ctx, ridge.map(([x, y]) => [x, y - 4] as XY), 6, "rgba(150, 162, 194, 0.35)");
+
   /* 裾の吹きだまり。ふちの上に並べて一直線を切る（青い影 → 白い盛り上がり） */
-  const x0 = Math.min(...poly.map((p) => p[0]));
-  const x1 = Math.max(...poly.map((p) => p[0]));
   for (let x = x0 + 18; x < x1 - 18; ) {
     const px = x + (rm() - 0.5) * 14;
     const rx = 12 + rm() * 34;
@@ -2221,6 +2233,563 @@ function snowFloor(ctx: CanvasRenderingContext2D, geo: Geo, W: number, H: number
         ctx.globalAlpha = 0.42;
         ellipse(ctx, px, py, 2.1, 1.3, C.snowPath.rut);
         ctx.globalAlpha = 1;
+      }
+    }
+  }
+  ctx.restore();
+}
+
+/* ================================================================ 街並みの地面（VU-50・VU-51） */
+
+/**
+ * 街並みの地面の色。車道は冷たい灰のアスファルト、歩道は明るい敷石、縁石は白い花崗岩、旧市街の路地は大きさの
+ * そろわない丸い石、階段は段板と影、公園は砂利。冬の明るい絵に合わせて実物より少し明るく、彩度は低く保つ
+ */
+const TOWN_C = {
+  asphalt: "#646870",
+  asphaltWear: "#71757c",
+  mark: "#ecebe4",
+  walk: "#d3cec4",
+  walkJoint: "#b6b0a5",
+  curb: "#eeebe4",
+  curbUnder: "#8b877f",
+  rough: ["#bdb6a9", "#aaa295", "#c9c2b5", "#9d958a", "#b3a99a"],
+  roughJoint: "#6e675d",
+  step: "#cdc6b8",
+  stepEdge: "#f1ede5",
+  stepShadow: "#8a8276",
+  gravel: "#dcd2c0",
+  gravelDots: ["#bfb39e", "#ece5d7", "#a99c86", "#cfc3ad"],
+} as const;
+
+type TownLane = { pts: readonly XY[]; w: number; surface?: string };
+
+/** 折れ線を、間 step ごとの点（位置・向き・法線）に刻む */
+function* along(pts: readonly XY[], step: number): Generator<{ x: number; y: number; dx: number; dy: number }> {
+  let carry = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1];
+    const [bx, by] = pts[i];
+    const len = Math.hypot(bx - ax, by - ay);
+    if (!len) continue;
+    const dx = (bx - ax) / len;
+    const dy = (by - ay) / len;
+    for (let t = carry; t < len; t += step) yield { x: ax + dx * t, y: ay + dy * t, dx, dy };
+    carry = (step - ((len - carry) % step)) % step;
+  }
+}
+
+/** 2つの線分の交わり（無ければ null） */
+function crossAt(a: XY, b: XY, c: XY, d: XY): XY | null {
+  const den = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]);
+  if (Math.abs(den) < 1e-9) return null;
+  const t = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / den;
+  const u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / den;
+  return t >= -0.02 && t <= 1.02 && u >= -0.02 && u <= 1.02 ? [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])] : null;
+}
+
+/** 横断歩道（交わりから外へ d の所に、車道の幅いっぱいの白い縞） */
+function zebra(ctx: CanvasRenderingContext2D, x: number, y: number, dx: number, dy: number, road: number) {
+  const nx = -dy;
+  const ny = dx;
+  ctx.fillStyle = TOWN_C.mark;
+  for (let k = -road / 2 + 8; k <= road / 2 - 8; k += 15) {
+    ctx.beginPath();
+    const cx = x + nx * k;
+    const cy = y + ny * k;
+    const hl = 14;
+    const hw = 4;
+    ctx.moveTo(cx - dx * hl - nx * hw, cy - dy * hl - ny * hw);
+    ctx.lineTo(cx + dx * hl - nx * hw, cy + dy * hl - ny * hw);
+    ctx.lineTo(cx + dx * hl + nx * hw, cy + dy * hl + ny * hw);
+    ctx.lineTo(cx - dx * hl + nx * hw, cy - dy * hl + ny * hw);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+/** 不ぞろいの石畳（旧市街の路地。大きさと色のそろわない丸い石を、目地の上に詰める） */
+function roughStones(ctx: CanvasRenderingContext2D, r: () => number, pts: readonly XY[], w: number) {
+  for (const p of along(pts, 9)) {
+    for (let k = -w / 2 + 6; k <= w / 2 - 6; k += 10) {
+      const j = (r() - 0.5) * 5;
+      const x = p.x - p.dy * k + p.dx * j;
+      const y = p.y + p.dx * k + p.dy * j;
+      ctx.fillStyle = TOWN_C.rough[Math.floor(r() * TOWN_C.rough.length)];
+      ctx.beginPath();
+      ctx.ellipse(x, y, 3.6 + r() * 2.6, 3 + r() * 2.2, r() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+/** 砂利の粒 */
+function gravelDots(ctx: CanvasRenderingContext2D, r: () => number, inside: (x: number, y: number) => boolean, box: Box, n: number) {
+  for (let i = 0; i < n; i++) {
+    const x = box.x + r() * box.w;
+    const y = box.y + r() * box.h;
+    if (!inside(x, y)) continue;
+    ctx.fillStyle = TOWN_C.gravelDots[i % TOWN_C.gravelDots.length];
+    ctx.fillRect(x, y, 1.6 + r() * 1.6, 1.4 + r() * 1.2);
+  }
+}
+
+/** 車の色（駐車場。冬の街の落ち着いた色。白い屋根の雪） */
+const CAR_C = ["#b5473f", "#3f6a8c", "#d8c9a6", "#5b6b4c", "#8a8f99", "#c77a3a", "#2f3d52"];
+
+/** 角の丸い四角の道（塗る前に呼ぶ） */
+function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, rad: number) {
+  const r = Math.min(rad, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/**
+ * 植え込みの帯（低い生け垣。上に雪、手前の面に濃い影で厚みを見せる）。`pts` は帯の中心の折れ線
+ */
+function hedge(ctx: CanvasRenderingContext2D, pts: readonly XY[], w: number) {
+  stroke(ctx, pts.map(([x, y]) => [x + 1, y + 5] as XY), w + 2, "rgba(40, 52, 70, 0.28)");
+  stroke(ctx, pts, w, "#3d6a4e");
+  stroke(ctx, pts.map(([x, y]) => [x, y + w * 0.22] as XY), w * 0.5, "#2f5640");
+  stroke(ctx, pts.map(([x, y]) => [x, y - w * 0.22] as XY), w * 0.55, "#f6f8fc");
+}
+
+/** 上から見た車1台（3/4 の見下ろし。屋根に雪）。足元のまん中 x・y、向き（縦に止める） */
+function car(ctx: CanvasRenderingContext2D, x: number, y: number, color: string) {
+  const w = 22;
+  const h = 34;
+  ellipse(ctx, x + 2, y + 3, w * 0.62, h * 0.55, "rgba(40, 48, 66, 0.25)");
+  roundRectPath(ctx, x - w / 2, y - h / 2, w, h, 6);
+  ctx.fillStyle = color;
+  ctx.fill();
+  /* 前と後ろの窓 */
+  roundRectPath(ctx, x - w / 2 + 3, y - h / 2 + 5, w - 6, 6, 2);
+  ctx.fillStyle = "#33405a";
+  ctx.fill();
+  roundRectPath(ctx, x - w / 2 + 3, y + h / 2 - 10, w - 6, 5, 2);
+  ctx.fill();
+  /* 屋根の雪 */
+  roundRectPath(ctx, x - w / 2 + 3, y - h / 2 + 12, w - 6, h - 24, 4);
+  ctx.fillStyle = "#f7f9fd";
+  ctx.fill();
+}
+
+/**
+ * 予定地の足元の空き区画の形（`paintLots` と、島の定義の飾り `v4/island4.ts` の `lotDecor` が同じ決まりで引く）。
+ * 新市街の予定地を x の順に並べ、偶数番目が小さな公園・奇数番目が駐車場。旧市街は中庭の菜園。町の外は null
+ * @param def 島の定義
+ * @return 予定地の id → 形
+ */
+export function lotKinds(def: Pick<Geo["def"], "paths" | "plotSites">): Map<string, "park" | "parking" | "garden"> {
+  const zoneOf = (street: string | undefined) => def.paths.find((p) => p.id === street)?.zone ?? null;
+  const out = new Map<string, "park" | "parking" | "garden">();
+  const fresh = def.plotSites.filter((p) => zoneOf(p.street) === "new").sort((a, b) => a.x - b.x || a.y - b.y);
+  fresh.forEach((p, i) => out.set(p.id, i % 2 === 0 ? "park" : "parking"));
+  for (const p of def.plotSites) if (zoneOf(p.street) === "old") out.set(p.id, "garden");
+  return out;
+}
+
+/**
+ * 空き区画の矩形（予定地の足元の奥のふちから、通りの歩道の手前まで）。`lotKinds` と同じく、島の定義の飾りも引く
+ * @param site 予定地
+ * @param streetEdge 通りの北のふちの y（無ければ戸口の 30 手前）
+ * @return 矩形
+ */
+export function lotRect(site: { x: number; y: number; w: number; d: number }, streetEdge: number | null): { x0: number; y0: number; x1: number; y1: number } {
+  const edge = streetEdge ?? site.y + 30;
+  return { x0: site.x - site.w / 2 + 6, x1: site.x + site.w / 2 - 6, y0: site.y - site.d - 4, y1: Math.max(site.y + 8, Math.min(site.y + 34, edge - 8)) };
+}
+
+/**
+ * 空き区画の木・ベンチ・街灯（`paintLots` の地面の上に立つ絵）。島の定義の飾りには入れない: 予定地の足元に立つので、
+ * 名所が置かれたら描き手が消す（`scene.ts` の `lotDecor`）。飾りの決まり（足元が建物・予定地の足元に乗らない。
+ * `tools/sprites/gamedef.mjs`）は、残り続ける飾りのためのもの。当たりも持たない（置かれたあとに通れない円を残さない）
+ * @param def 島の定義（道と名所の予定地）
+ * @return 予定地ごとの絵と足元
+ */
+export function lotProps(def: Pick<Geo["def"], "paths" | "plotSites">): { site: string; art: string; x: number; y: number; flip: boolean }[] {
+  const out: { site: string; art: string; x: number; y: number; flip: boolean }[] = [];
+  const kinds = lotKinds(def);
+  for (const site of def.plotSites) {
+    const kind = kinds.get(site.id);
+    if (!kind) continue;
+    const st = def.paths.find((p) => p.id === site.street);
+    const edge = st && st.pts.length ? Math.min(...st.pts.map((q) => q[1])) - st.w / 2 : null;
+    const { x0, y0, x1, y1 } = lotRect(site, edge);
+    const at = (art: string, x: number, y: number, flip = false) => out.push({ site: site.id, art, x, y, flip });
+    const cx = (x0 + x1) / 2;
+    if (kind === "park") {
+      const cy = y0 + (y1 - y0) * 0.46;
+      at("tree-fir-snow", x0 + 30, y0 + 34);
+      at("tree-plum", x1 - 30, y0 + 36, true);
+      at("tree-plum", x0 + 34, y1 - 14);
+      at("tree-fir-snow", x1 - 32, y1 - 12, true);
+      at("bench-snow", cx - 78, cy + 12);
+      at("bench-snow", cx + 78, cy + 12, true);
+      at("lamp-gas-snow", cx + 22, y1 - 6);
+    } else if (kind === "parking") {
+      at("lamp-gas-snow", x0 + 10, y1 - 6);
+      at("lamp-gas-snow", x1 - 10, y1 - 6);
+    } else {
+      at("tree-plum", x0 + 22, y0 + 26);
+      at("flower-box", x1 - 30, y0 + 30, true);
+    }
+  }
+  return out;
+}
+
+/**
+ * **街の中の空き区画**（VU-54「町の中の空きは、家・中庭・広場で埋める」）。名所の予定地は、置かれるまで何も描かない
+ * （`scene.ts` の `bare`）ので、地面が雪の白い四角のまま残った（まとめ役の所見 2026-12-16）。予定地の足元から通りの手前までを、
+ * 地区に合う地面で塗る（`lotKinds`）。地面なので、名所が置かれても建っても、その絵の下に隠れる。木・ベンチ・街灯は島の定義の
+ * 飾り（`lot:<予定地>` の区。描き手が、予定地が置かれたら消す）
+ * - 新市街の小さな公園: 雪の芝・奥と両脇の植え込み・通りから入る砂利の小道と丸い広場・まん中の花壇
+ * - 新市街の駐車場: 縁石・アスファルト・白い区画線・止まった車・隅に寄せた雪
+ * - 旧市街の中庭の菜園: 低い石の縁・雪をかぶった畝（木の枠と芽）
+ * 町の外（丘の原・川・城の丘）の予定地は塗らない（雪の原のまま）
+ */
+function paintLots(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
+  const kinds = lotKinds(def);
+  for (const site of def.plotSites) {
+    const kind = kinds.get(site.id);
+    if (!kind) continue;
+    const street = def.paths.find((p) => p.id === site.street)!;
+    const edge = street.pts.length ? Math.min(...street.pts.map((q) => q[1])) - street.w / 2 : null;
+    const { x0, y0, x1, y1 } = lotRect(site, edge);
+    const box = { x: x0 - 10, y: y0 - 10, w: x1 - x0 + 20, h: y1 - y0 + 24 };
+    if (!hits(box)) continue;
+    /* 乱数は区画ごとの種（近景の板ごとに描いても、同じ区画は同じ絵） */
+    const r = rng(9071 + Math.round(site.x) * 7 + Math.round(site.y));
+    const w = x1 - x0;
+    const h = y1 - y0;
+    const cx = (x0 + x1) / 2;
+    if (kind === "garden") {
+      /* 中庭の菜園: 低い石の縁（手前に厚み）と、雪をかぶった畝を横に並べる */
+      roundRectPath(ctx, x0 + 2, y0 + 6, w - 4, h - 4, 12);
+      ctx.fillStyle = "rgba(120, 134, 170, 0.25)";
+      ctx.fill();
+      roundRectPath(ctx, x0, y0, w, h - 4, 12);
+      ctx.fillStyle = "#d9cfbd";
+      ctx.fill();
+      roundRectPath(ctx, x0 + 5, y0 + 5, w - 10, h - 16, 9);
+      ctx.fillStyle = "#f3f5fa";
+      ctx.fill();
+      const beds = Math.max(1, Math.min(3, Math.floor((h - 24) / 30)));
+      const bw = Math.min(w - 40, 260);
+      for (let i = 0; i < beds; i++) {
+        const by = y0 + 16 + i * ((h - 34) / beds);
+        const bh = Math.min(20, (h - 34) / beds - 6);
+        roundRectPath(ctx, cx - bw / 2, by, bw, bh, 5);
+        ctx.fillStyle = "#9b7650";
+        ctx.fill();
+        /* 枠の中は黒い土。雪は枠の奥の縁にだけ残し、冬の菜っ葉（キャベツ・ケール）が並んで見えるように */
+        roundRectPath(ctx, cx - bw / 2 + 3, by + 2, bw - 6, bh - 5, 4);
+        ctx.fillStyle = "#5e4331";
+        ctx.fill();
+        roundRectPath(ctx, cx - bw / 2 + 2, by - 1, bw - 4, 5, 3);
+        ctx.fillStyle = "#fbfcff";
+        ctx.fill();
+        for (let x = cx - bw / 2 + 12; x < cx + bw / 2 - 8; x += 15 + r() * 5) {
+          const kale = r() < 0.35;
+          const y = by + bh * 0.5;
+          ellipse(ctx, x, y + 1, 6, 4.2, kale ? "#3f6b48" : "#4f8f4e");
+          ellipse(ctx, x - 1, y - 0.5, 3.8, 2.6, kale ? "#6f5a8e" : "#8cc47a");
+          ellipse(ctx, x + 1.5, y - 2.2, 1.8, 1, "#ffffff");
+        }
+      }
+      continue;
+    }
+    if (kind === "parking") {
+      roundRectPath(ctx, x0, y0, w, h, 10);
+      ctx.fillStyle = TOWN_C.curb;
+      ctx.fill();
+      roundRectPath(ctx, x0 + 5, y0 + 5, w - 10, h - 10, 8);
+      ctx.fillStyle = TOWN_C.asphalt;
+      ctx.fill();
+      const rows = h > 150 ? 2 : 1;
+      const stallW = 34;
+      const rowH = 46;
+      ctx.strokeStyle = TOWN_C.mark;
+      ctx.lineWidth = 2;
+      const k = Math.floor((w - 24) / stallW);
+      const sx = x0 + (w - k * stallW) / 2;
+      for (let row = 0; row < rows; row++) {
+        const ry = row === 0 ? y0 + 10 : y1 - 10 - rowH;
+        ctx.beginPath();
+        for (let i = 0; i <= k; i++) {
+          ctx.moveTo(sx + i * stallW, ry);
+          ctx.lineTo(sx + i * stallW, ry + rowH);
+        }
+        ctx.stroke();
+        for (let i = 0; i < k; i++) if (r() < 0.45) car(ctx, sx + i * stallW + stallW / 2, ry + rowH / 2 + 2, CAR_C[Math.floor(r() * CAR_C.length)]);
+      }
+      /* 隅に寄せた雪の山 */
+      for (const [ex, ey] of [[x0 + 14, y1 - 12], [x1 - 14, y0 + 14]] as XY[]) {
+        ellipse(ctx, ex + 2, ey + 3, 20, 9, C.snowShadow);
+        ellipse(ctx, ex, ey, 19, 9, "#fbfcff");
+      }
+      continue;
+    }
+    /* 小さな公園 */
+    roundRectPath(ctx, x0, y0, w, h, 16);
+    ctx.fillStyle = TOWN_C.curb;
+    ctx.fill();
+    roundRectPath(ctx, x0 + 4, y0 + 4, w - 8, h - 8, 13);
+    const lawn = ctx.createLinearGradient(0, y0, 0, y1);
+    lawn.addColorStop(0, "#e8eef7");
+    lawn.addColorStop(1, "#f6f8fc");
+    ctx.fillStyle = lawn;
+    ctx.fill();
+    /* 芝の上の吹きだまりの影（雪の起伏） */
+    for (let i = 0; i < 5; i++) ellipse(ctx, x0 + 30 + r() * (w - 60), y0 + 24 + r() * (h - 48), 26 + r() * 20, 7 + r() * 4, "rgba(176, 190, 220, 0.22)");
+    /* 通り（手前）から入る小道と、まん中の丸い広場（砂利） */
+    const cy = y0 + h * 0.46;
+    const pr = Math.min(58, h * 0.32);
+    stroke(ctx, [[cx, y1 + 2], [cx, cy]], 26, TOWN_C.curbUnder);
+    stroke(ctx, [[cx, y1 + 2], [cx, cy]], 22, TOWN_C.gravel);
+    ellipse(ctx, cx, cy, pr + 3, pr * 0.62 + 3, TOWN_C.curbUnder);
+    ellipse(ctx, cx, cy, pr, pr * 0.62, TOWN_C.gravel);
+    gravelDots(ctx, r, (px, py) => ((px - cx) / pr) ** 2 + ((py - cy) / (pr * 0.62)) ** 2 <= 1 || (Math.abs(px - cx) < 11 && py > cy), { x: cx - pr, y: cy - pr, w: pr * 2, h: y1 - cy + pr }, Math.round((pr * pr * 2) / 40));
+    /* まん中の丸い花壇（植え込みの輪・雪・赤い実と黄色い花） */
+    const fr = pr * 0.45;
+    ellipse(ctx, cx + 1, cy + 4, fr + 5, fr * 0.6 + 4, "rgba(40, 52, 70, 0.22)");
+    ellipse(ctx, cx, cy, fr + 4, fr * 0.6 + 3, "#2f5640");
+    ellipse(ctx, cx, cy - 2, fr, fr * 0.6, "#f6f8fc");
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      ellipse(ctx, cx + Math.cos(a) * fr * 0.62, cy - 2 + Math.sin(a) * fr * 0.36, 3.2, 2.6, i % 3 ? "#c8343c" : "#e8b23a");
+    }
+    /* 奥と両脇の植え込み（通りの側は開ける） */
+    hedge(ctx, [[x0 + 14, y0 + 12], [x1 - 14, y0 + 12]], 14);
+    hedge(ctx, [[x0 + 12, y0 + 18], [x0 + 12, y1 - 18]], 12);
+    hedge(ctx, [[x1 - 12, y0 + 18], [x1 - 12, y1 - 18]], 12);
+  }
+}
+
+/** 石垣の石の色（石灰岩と砂岩。冬の明るい絵に合わせて少し明るく） */
+const WALL_STONE = ["#d6cbb6", "#cbbfa8", "#ded5c2", "#c2b59d", "#d1c5ae"];
+
+/**
+ * **旧市街の段の石垣**（VU-48「斜面を段々に上がる家並み」・VU-50「斜面と城壁の名残・階段」）。旧市街の等高線の路地
+ * （東西に長い `lane`）の南のふち（段の下り）に、正面が見える石垣を積む。路地はそれぞれ1つの段の上で、下の段の家並みの
+ * 屋根越しに石垣が見え、石段（`steps`。あとで塗る）が石垣を切って上り下りする。全景で旧市街が平らな板の並びに見えた
+ * （まとめ役の所見 2026-12-16）のを、段々の丘に見せる。石は路地ごとの種で、範囲の外でも同じ数だけ引く
+ */
+function terraceWalls(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
+  const H = 30;
+  for (const p of def.paths) {
+    if (p.zone !== "old" || p.grade !== "lane" || p.surface !== "cobble-rough") continue;
+    const xs = p.pts.map((q) => q[0]);
+    if (Math.max(...xs) - Math.min(...xs) < 800) continue;
+    const r = rng(9400 + Math.round(p.pts[0][0] + p.pts[0][1]));
+    const top = offsetLine(p.pts, p.w / 2 + 2);
+    /* 石の並び（3段。段ごとに幅をゆらし、目地をずらす） */
+    const stones: { x: number; y: number; w: number; row: number; c: string }[] = [];
+    for (let row = 0; row < 3; row++) {
+      let x = top[0][0] - (row % 2) * 9;
+      while (x < top[top.length - 1][0]) {
+        const w = 14 + r() * 16;
+        stones.push({ x, y: 0, w, row, c: WALL_STONE[Math.floor(r() * WALL_STONE.length)] });
+        x += w + 1.5;
+      }
+    }
+    const box = lineBox(top, H + 24);
+    if (!hits(box)) continue;
+    const yAt = (x: number) => {
+      for (let i = 1; i < top.length; i++) if (x <= top[i][0]) return top[i - 1][1] + ((top[i][1] - top[i - 1][1]) * (x - top[i - 1][0])) / (top[i][0] - top[i - 1][0] || 1);
+      return top[top.length - 1][1];
+    };
+    const face: XY[] = [...top, ...top.slice().reverse().map(([x, y]) => [x, y + H] as XY)];
+    /* 石垣の下に落ちる影（下の段の地面に、青みの帯をぼかして） */
+    soft(ctx, 6, { x: box.x, y: box.y + H, w: box.w, h: 40 }, (c) => stroke(c, top.map(([x, y]) => [x, y + H + 8] as XY), 18, "rgba(120, 134, 170, 0.38)"));
+    polyPath(ctx, face);
+    ctx.fillStyle = "#9d927f";
+    ctx.fill();
+    ctx.save();
+    polyPath(ctx, face);
+    ctx.clip();
+    const rowH = (H - 4) / 3;
+    for (const st of stones) {
+      if (st.x + st.w < box.x || st.x > box.x + box.w) continue;
+      const y = yAt(st.x + st.w / 2) + 4 + st.row * rowH;
+      roundRectPath(ctx, st.x, y + 0.6, st.w, rowH - 1.4, 3);
+      ctx.fillStyle = st.c;
+      ctx.fill();
+      /* 石の上の光と下の影 */
+      ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+      ctx.fillRect(st.x + 2, y + 1.2, st.w - 4, 1.6);
+      ctx.fillStyle = "rgba(70, 60, 48, 0.2)";
+      ctx.fillRect(st.x + 2, y + rowH - 3, st.w - 4, 1.4);
+    }
+    /* 下へいくほど暗く（段の高さ） */
+    const sh = ctx.createLinearGradient(0, box.y, 0, box.y + box.h);
+    sh.addColorStop(0, "rgba(60, 54, 70, 0)");
+    sh.addColorStop(1, "rgba(60, 54, 70, 0.22)");
+    ctx.fillStyle = sh;
+    ctx.fillRect(box.x, box.y, box.w, box.h);
+    ctx.restore();
+    /* 笠石と、その上の雪 */
+    stroke(ctx, top.map(([x, y]) => [x, y + 3] as XY), 6, "#e3dccd");
+    stroke(ctx, top.map(([x, y]) => [x, y + 1] as XY), 5, "#f8fafd");
+  }
+}
+
+/**
+ * **街並みの地面**（Ver.4 の島。VU-50・VU-51）。画像でなく型で塗る。
+ * - 車道（`asphalt`）: 両側に歩道の帯（道の幅の 16%）と白い縁石、まん中に破線、アスファルト同士が交わる所の
+ *   すべての腕に横断歩道
+ * - 歩道（`sidewalk`）: 敷石の目地の格子。面（広場・車寄せ）も同じ
+ * - 不ぞろいの石畳（`cobble-rough`）: 旧市街の路地と市場の通り。目地の上に丸い石
+ * - 階段（`steps`）: 段板の明るい縁と影を 12 ごとに
+ * - 公園の砂利（`gravel`）: 砂色の下地に粒
+ */
+function paintTown(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
+  const paths: TownLane[] = def.paths;
+  const town = new Set(["asphalt", "sidewalk", "cobble-rough", "steps", "gravel"]);
+  if (!paths.some((p) => town.has(p.surface ?? "")) && !def.areas.some((a) => town.has(a.surface ?? ""))) return;
+  const r = rng(9091);
+  const asph = paths.filter((p) => p.surface === "asphalt");
+  const walkW = (p: TownLane) => Math.round(p.w * 0.16);
+  const visible = (p: TownLane) => hits(lineBox(p.pts, p.w / 2 + 10));
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  /* 空き区画（名所の予定地の足元。置かれるまで白い四角に見えないように） */
+  paintLots(ctx, def);
+  /* 旧市街の段の石垣（路地の南のふち。石段はあとで塗って石垣を切る） */
+  terraceWalls(ctx, def);
+  /* 砂利・石畳・歩道・階段の道（下から） */
+  for (const p of paths) {
+    if (!visible(p)) continue;
+    if (p.surface === "gravel") {
+      stroke(ctx, p.pts, p.w, TOWN_C.gravel);
+      const b = lineBox(p.pts, p.w / 2);
+      gravelDots(ctx, rng(9100 + Math.round(b.x)), () => true, b, Math.round((b.w * b.h) / 60));
+    } else if (p.surface === "cobble-rough") {
+      stroke(ctx, p.pts, p.w + 6, TOWN_C.curbUnder);
+      stroke(ctx, p.pts, p.w, TOWN_C.roughJoint);
+      roughStones(ctx, rng(9200 + Math.round(p.pts[0][0] + p.pts[0][1])), p.pts, p.w);
+    } else if (p.surface === "sidewalk") {
+      stroke(ctx, p.pts, p.w + 6, TOWN_C.curbUnder);
+      stroke(ctx, p.pts, p.w, TOWN_C.walk);
+      ctx.strokeStyle = TOWN_C.walkJoint;
+      ctx.lineWidth = 1.2;
+      for (const q of along(p.pts, 20)) {
+        ctx.beginPath();
+        ctx.moveTo(q.x + q.dy * (p.w / 2 - 3), q.y - q.dx * (p.w / 2 - 3));
+        ctx.lineTo(q.x - q.dy * (p.w / 2 - 3), q.y + q.dx * (p.w / 2 - 3));
+        ctx.stroke();
+      }
+    } else if (p.surface === "steps") {
+      stroke(ctx, p.pts, p.w + 10, TOWN_C.stepShadow);
+      stroke(ctx, p.pts, p.w, TOWN_C.step);
+      for (const q of along(p.pts, 12)) {
+        for (const [off, col, lw] of [[0, TOWN_C.stepEdge, 2.4], [3, TOWN_C.stepShadow, 2]] as const) {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = lw;
+          ctx.lineCap = "butt";
+          ctx.beginPath();
+          const x = q.x + q.dx * off;
+          const y = q.y + q.dy * off;
+          ctx.moveTo(x + q.dy * (p.w / 2 - 2), y - q.dx * (p.w / 2 - 2));
+          ctx.lineTo(x - q.dy * (p.w / 2 - 2), y + q.dx * (p.w / 2 - 2));
+          ctx.stroke();
+        }
+      }
+      ctx.lineCap = "round";
+    }
+  }
+  /* 面（歩道の広場・車寄せ・砂利の公園・石畳の小さな広場） */
+  for (const a of def.areas) {
+    if (!town.has(a.surface ?? "") || !hits(ebox(a.x, a.y, a.rx + 8, a.ry + 8))) continue;
+    const inside = (x: number, y: number) => ((x - a.x) / a.rx) ** 2 + ((y - a.y) / a.ry) ** 2 <= 1;
+    const b = ebox(a.x, a.y, a.rx, a.ry);
+    ellipse(ctx, a.x, a.y, a.rx + 5, a.ry + 4, TOWN_C.curbUnder);
+    if (a.surface === "gravel") {
+      ellipse(ctx, a.x, a.y, a.rx, a.ry, TOWN_C.gravel);
+      gravelDots(ctx, rng(9300 + Math.round(a.x)), inside, b, Math.round((b.w * b.h) / 50));
+    } else if (a.surface === "cobble-rough") {
+      ellipse(ctx, a.x, a.y, a.rx, a.ry, TOWN_C.roughJoint);
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(a.x, a.y, a.rx, a.ry, 0, 0, Math.PI * 2);
+      ctx.clip();
+      for (let y = a.y - a.ry; y <= a.y + a.ry; y += 10) roughStones(ctx, r, [[a.x - a.rx, y], [a.x + a.rx, y]], 12);
+      ctx.restore();
+    } else {
+      ellipse(ctx, a.x, a.y, a.rx, a.ry, TOWN_C.walk);
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(a.x, a.y, a.rx, a.ry, 0, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.strokeStyle = TOWN_C.walkJoint;
+      ctx.lineWidth = 1.2;
+      for (let x = b.x; x <= b.x + b.w; x += 22) {
+        ctx.beginPath();
+        ctx.moveTo(x, b.y);
+        ctx.lineTo(x, b.y + b.h);
+        ctx.stroke();
+      }
+      for (let y = b.y; y <= b.y + b.h; y += 22) {
+        ctx.beginPath();
+        ctx.moveTo(b.x, y);
+        ctx.lineTo(b.x + b.w, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+  /* 車道: 歩道の帯 → 縁石 → アスファルト（交わりで混ざるよう、層ごとに全部の道を塗る） */
+  const vis = asph.filter(visible);
+  for (const p of vis) stroke(ctx, p.pts, p.w, TOWN_C.walk);
+  for (const p of vis) stroke(ctx, p.pts, p.w - walkW(p) * 2 + 6, TOWN_C.curb);
+  for (const p of vis) stroke(ctx, p.pts, p.w - walkW(p) * 2 + 2, TOWN_C.curbUnder);
+  for (const p of vis) stroke(ctx, p.pts, p.w - walkW(p) * 2, TOWN_C.asphalt);
+  ctx.globalAlpha = 0.35;
+  for (const p of vis) stroke(ctx, p.pts, (p.w - walkW(p) * 2) * 0.42, TOWN_C.asphaltWear);
+  ctx.globalAlpha = 1;
+  /* まん中の破線（交わりの中は引かない） */
+  ctx.save();
+  ctx.setLineDash([24, 20]);
+  ctx.lineCap = "butt";
+  for (const p of vis) {
+    ctx.strokeStyle = TOWN_C.mark;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    p.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.stroke();
+  }
+  ctx.restore();
+  /* 交わり: 交わる道の車道を塗り直して破線を消し、すべての腕に横断歩道 */
+  for (const p of asph) {
+    for (const q of asph) {
+      if (p === q) continue;
+      for (let i = 1; i < p.pts.length; i++) {
+        for (let j = 1; j < q.pts.length; j++) {
+          const c = crossAt(p.pts[i - 1], p.pts[i], q.pts[j - 1], q.pts[j]);
+          if (!c || !hits(ebox(c[0], c[1], p.w, p.w))) continue;
+          const [ax, ay] = p.pts[i - 1];
+          const [bx, by] = p.pts[i];
+          const len = Math.hypot(bx - ax, by - ay) || 1;
+          const dx = (bx - ax) / len;
+          const dy = (by - ay) / len;
+          const road = p.w - walkW(p) * 2;
+          ellipse(ctx, c[0], c[1], q.w / 2 - walkW(q), q.w / 2 - walkW(q), TOWN_C.asphalt);
+          const out = q.w / 2 + 6;
+          for (const sgn of [-1, 1]) {
+            const x = c[0] + dx * out * sgn;
+            const y = c[1] + dy * out * sgn;
+            const t = ((x - ax) * dx + (y - ay) * dy) / len;
+            const firstOrLast = (i === 1 && sgn < 0) || (i === p.pts.length - 1 && sgn > 0);
+            if (firstOrLast && (t < 0 || t > 1)) continue;
+            zebra(ctx, x, y, dx, dy, road);
+          }
+        }
       }
     }
   }

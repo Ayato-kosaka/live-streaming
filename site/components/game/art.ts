@@ -128,9 +128,10 @@ export const ART: Record<string, Art> = {
   pergola: game("pergola", 0.17),
   "river-edge": game("river-edge", 0.24),
   "string-lights": game("string-lights", 0.19),
-  "tree-olive": game("tree-olive", 0.16),
-  "tree-plum": game("tree-plum", 0.155),
-  "tree-poplar": game("tree-poplar", 0.18),
+  /* オリーブ・すもも・ポプラの木の背は G-130 の木の帯（主人公の背の 2.5〜4 倍）に入れる（Ver.4 の島の林と公園と並木。VU-54） */
+  "tree-olive": game("tree-olive", 0.26),
+  "tree-plum": game("tree-plum", 0.25),
+  "tree-poplar": game("tree-poplar", 0.19),
 
   /* 広場と飾り（表紙の島から借りる） */
   fountain: spriteArt("fountain", 50),
@@ -212,6 +213,12 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
   /* 案内鳥（乗り場の広場。`keepers.ts`）。絵は送り状の案内鳥（`/tip/bird-receive.webp`。名札の `/tip/bird-s.webp` と同じ立ち姿）。
      借りる絵は無い（おつかいの小鳥は別の役。目録の行が消えたら描かない。G-79） */
   ["npc-guide", K_GUIDE, 36, 39, { game: "npc-guide" }],
+  /* 子猫2匹（物語の第7話。料理通りの奥の店の前に座る島の立ち姿。会話の顔は `npc-kitten`）。人物と同じ縮尺で背 20 前後。
+     借りる絵は無い（目録の行が消えたら描かない） */
+  ["npc-kittens", K_PROP, 20, 22, { game: "npc-kittens" }],
+  /* Ver.4 の島の宿の中庭のコンロ（開いた姿・布をかぶせた姿）。V3 のかまどと同じ絵と縮尺（K_STOVE）で、置き場は島の定義の飾り */
+  ["court-stove-open", K_STOVE, 75, 71, { game: "stove-1:open" }],
+  ["court-stove-closed", K_STOVE, 76, 70, { game: "stove-1:closed" }],
   /* 空き地（割り当てたときに描く。いまは描かない） */
   ...(["lot-a", "lot-b", "lot-c", ...Array.from({ length: 15 }, (_, i) => `lot-r${String(i + 1).padStart(2, "0")}`)].map(
     (k): [string, number, number, number, Borrow] => [k, K_LANDMARK, 54, 110, { game: "plot-scaffold" }],
@@ -350,6 +357,19 @@ export function townArt(h: HouseDef): Art {
   const b = WINTER.find((r) => r[0] === h.art)?.[4];
   if (b) return borrow(b, h.h, h.footprint.w);
   return { ...spriteArt(h.sprite, h.h), provisional: true };
+}
+
+/**
+ * Ver.4 の街並みの1つ（一般住宅・施設の建物・採集の置き物・町の門と城壁。目録 `town4.json` の鍵）の絵。
+ * **目録に同じ鍵の絵が届いていればその絵、届くまでは null**（描き手は `town4.ts` の型で描く）。
+ * 縮尺は背から決まる（`townArt` と同じ。絵を描き直して画素が変わっても、映る背は定義の `h` のまま）。
+ * 絵の担当が目録に行を足すだけで、その鍵の物だけが絵に替わる（コードは直さない）
+ */
+export function town4Art(key: string, h: number): Art | null {
+  if (!hasGameArt(key)) return null;
+  const e = GAME[key];
+  const k = h / (e.h * e.anchor[1]);
+  return { ...game(key, k), k };
 }
 
 /**

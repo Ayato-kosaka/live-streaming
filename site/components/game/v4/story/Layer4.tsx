@@ -24,16 +24,33 @@
  *   読み飛ばし＝送る）
  * - 決めるボタン（`claim`）・印（`route`）・歩かせない（`hold`）・決めるボタンを隠す（`hideAction`）は、effect の中だけで
  *   呼ぶ（描くたびに呼ばない）
+ *
+ * Ver.4 の画面の仕様（`docs/island-game-v4-screens.md` VU-40〜VU-44）で足したもの:
+ * - **会話の板**（VU-40）: 下の板・名前の札・顔（人物の表から）・1字ずつ・押すと全文／次へ・右上の「スキップ」。
+ *   会話のあいだは HUD・帯・印を消す（`story4.css` の `.is-talk`）
+ * - **最初の会話は自動で始まる**（VU-42。物語の進みが無い人が島を開いたとき、案内鳥が飛んで来て話しかける。この1回・
+ *   案内鳥だけ）。ログインしていない人にも案内鳥のあいさつを出し、最後は「閉じる」で終える（ログインのボタンは置かない）
+ * - **手で1回やらせる**（VU-43）: 物語の第1話の「宿のまわりで、落ちているものを拾う」がその1回（宿は乗り場から歩いてすぐ）。
+ *   物語の手順と別の「近くの食材を拾う」を帯に出していたが、帯は「近くの食材」・物語は「宿へ行く」・決めるボタンは
+ *   「トマトを拾う」と3つが食い違い、手順どおりに進む人が宿へ行けずに止まった（受入の巡回 2026-12-15）。
+ *   帯・印・決めるボタンは、いつも物語のいまの手順の1つだけを指す（島の画面は `aim.ts` の `isleActFits` で、
+ *   手順に合わない島のボタンを出さない）
+ * - **目的地をいつも示す**（VU-43）: 印は手順の「着いた」を見る点そのもの（`aim.at`）へ引く（足あとの止まる所と、
+ *   着いた・話せるの近さが同じ点・同じ定数 `ARRIVE` になる）。足あとが消えた（着いて離れた）ら、手順が変わらなくても
+ *   引き直す。帯を押しても引き直す
+ * - **開き直したとき**（VU-44）: 帯が次の1つを出し、話す手順なら案内鳥が1行で言い直す
  */
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useAuth } from "@/lib/auth";
+import { ARRIVE } from "../../scene";
 import type { Res4, View4 } from "../api4";
 import type { StoryHost4 } from "../slot4";
 import { V4Defs } from "../ui";
 import MemoryCard from "./MemoryCard";
 import { OpenStep, Quiz3, TapStep, WaitStep } from "./Steps";
-import { Say } from "./Talk";
-import { ISLE_WORDS, NPCS, STEPS, talkAct, type Line, type Who } from "./script";
+import { Say, TalkPage } from "./Talk";
+import { GREET, ISLE_WORDS, NPCS, STEPS, hadLine, resumeLine, talkAct, type Line, type Who } from "./script";
 import {
   aimKey,
   aimOf,
@@ -53,6 +70,8 @@ import {
   wantOf,
   wearFilled,
   whyLine,
+  type Aim,
+  type Band,
   type Here,
   type StepNow,
   type SteppedNow,
@@ -60,13 +79,19 @@ import {
   type Want,
   type WearNow,
 } from "./aim";
+import { GATHER4 } from "../district";
+import { foodName4 } from "../screens/place/look4";
+import { cookOf4 } from "../screens/place/useStoves4";
+import { VERB_JA, boardStepOf, dishShort, eatFull, gatherLead, wantOff } from "./now";
 import "./story4.css";
 import Tips4 from "./Tips4";
 
 /** 開いている板 */
 type Panel =
-  /** 自分の手順の会話（`i` は出している行） */
-  | { kind: "talk"; st: StepNow; who: Who; lines: readonly Line[]; i: number }
+  /** 自分の手順の会話（`i` は出している行。`auto` は島を開いたときに自動で始めた最初の会話。VU-42） */
+  | { kind: "talk"; st: StepNow; who: Who; lines: readonly Line[]; i: number; auto?: boolean }
+  /** ログインしていない人への、案内鳥のあいさつ（VU-42。最後は「閉じる」。ログインのボタンは置かない） */
+  | { kind: "greet"; i: number }
   /** 物語の先生の、終えた会話の最後の1行 */
   | { kind: "recall"; line: Line }
   /** 歩く手順の一言 */
@@ -86,14 +111,42 @@ type Act = { key: string; label: string; run: () => void };
 /** 着せ替えの欄（口の `book.wear`） */
 type WithWear = { book?: { wear?: WearNow } };
 
+/** 最初の会話の手順（第1話の頭。物語の進みが無い人の、いまの手順） */
+const FIRST_TALK = "talk:bird.c1";
+/** 案内鳥が飛んで来るあいだ（ミリ秒。動きを減らす設定では 0） */
+const FLY_MS = 900;
+
+/** 動きを減らす設定か */
+const reduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * 採集ポイントのうち、その点にいちばん近いもの（島の上の置き場は `district.ts` の `GATHER4`）。
+ * @param points ポイント（1つ以上）
+ * @param x 点
+ * @param y 点
+ * @return いちばん近いポイント
+ */
+function nearestPoint<P extends { kind: string; spot: number }>(points: readonly P[], x: number, y: number): P {
+  const d = (p: P) => {
+    const at = (GATHER4 as Readonly<Record<string, readonly (readonly [number, number])[]>>)[p.kind]?.[p.spot];
+    return at ? Math.hypot(at[0] - x, (at[1] - y) * 1.4) : Infinity;
+  };
+  return points.reduce((a, b) => (d(b) < d(a) ? b : a));
+}
+
 export default function Layer4(host: StoryHost4) {
   const hostRef = useRef(host);
   hostRef.current = host;
   const { view, pos, mode, focus, board } = host;
   const story: StoryNow | null = view?.story ?? null;
 
+  const auth = useAuth();
   const [panel, setPanel] = useState<Panel | null>(null);
   const [busy, setBusy] = useState(false);
+  /** 案内鳥が飛んで来ている（最初の会話・あいさつの前。VU-42） */
+  const [flying, setFlying] = useState(false);
+  /** 目的地を引き直した回数（足あとが消えた・帯を押したときに増やす。VU-43） */
+  const [routeN, setRouteN] = useState(0);
   const [wrong, setWrong] = useState(false);
   const sending = useRef(false);
   /** 出した歩く手順の一言・画面を開く手順の一言（同じ一言を2回出さない） */
@@ -102,8 +155,8 @@ export default function Layer4(host: StoryHost4) {
   const lackSaid = useRef(new Set<string>());
 
   const near = mode === "near";
-  /** 板は、近景で、島の板が閉じていて、物語の欄が読めているときだけ出す */
-  const shown = story && near && board === null ? panel : null;
+  /** 板は、近景で、島の板が閉じていて、物語の欄が読めているときだけ出す（ログインしていない人のあいさつは物語の欄なし） */
+  const shown = (story || panel?.kind === "greet") && near && board === null ? panel : null;
   const here: Here = {
     near: (at) => host.near(at),
     focus,
@@ -111,6 +164,30 @@ export default function Layer4(host: StoryHost4) {
     district: pos?.district ?? null,
     points: view?.gather?.points ?? [],
   };
+
+  /*
+   * いまの手順の料理の材料が足りない（第3話のパスタ・第4話の40回）: 帯・印は、足りない食材の採集の場所を指す（物語の手順で
+   * 売店の品を買わせない。`now.ts` の `dishShort`・`gatherLead`）
+   */
+  const cookNow = view ? cookOf4(view) : undefined;
+  const short = view
+    ? dishShort(
+        story,
+        cookNow?.recipes,
+        (f) => view.bag?.items.find((x) => x.key === `m:${f}`)?.n ?? 0,
+        (cookNow?.row ?? []).flatMap((r) => (r.play ? [r.play.recipe] : [])),
+        {
+          gatherable: (f) => Object.hasOwn(view.gather?.have ?? {}, f),
+          batch: cookNow?.stoves ?? 1,
+          out: (f) => (view.gather?.points ?? []).some((p) => p.food === f),
+        },
+      )
+    : null;
+  /* 足りない食材のポイントのうち、いま立っている所にいちばん近いもの（宿から測ると、行ったり来たりになる） */
+  const lead0 = gatherLead(short, view?.gather?.points ?? []);
+  const lead = lead0 && pos && lead0.points.length > 1 ? { ...lead0, points: [nearestPoint(lead0.points, pos.x, pos.y)] } : lead0;
+  /* 食べる手順で元気が満タン（食べる操作は断られる。V-D03-6）: 帯・印は、元気を使う採集（揺する・掘る）を指す（`now.ts` の `eatFull`） */
+  const full = eatFull(story, view?.stamina);
 
   /* ------------------------------------------------------------ 送る */
 
@@ -129,6 +206,8 @@ export default function Layer4(host: StoryHost4) {
     try {
       return await hostRef.current.send({ type: "story.step", step: st.step, ...(pick === undefined ? {} : { pick }) });
     } catch {
+      /* 届かなかった。板は開いたままなので、読み込み直さずにもう一度押せる（VU-44） */
+      say(whyLine("down", st, storyRef.current, Date.now()));
       return null;
     } finally {
       sending.current = false;
@@ -158,7 +237,9 @@ export default function Layer4(host: StoryHost4) {
    * （層の板から進めたときだけ）
    */
   const after = (st: StepNow, r: Res4 & { ok: true }, fromBoard: boolean) => {
-    const line = doneLine(r.got?.story as SteppedNow | undefined);
+    /* もう持っていたレシピ（移行者のほったらかしパン）は「もう作れるね」で終える（VU-47）。ほかは開いた・読み終えたの一言 */
+    const got = r.got?.story as (SteppedNow & { had?: string }) | undefined;
+    const line = got?.had ? hadLine(got.had) : doneLine(got);
     if (line) say(line);
     const next = r.me.story?.open.find((x) => x.chapter === st.chapter) ?? null;
     const lead = unseenLead(next);
@@ -221,23 +302,38 @@ export default function Layer4(host: StoryHost4) {
     open({ kind: "step", st: w.st });
   };
 
-  /** 会話の板の「つぎへ」「とじる」 */
+  /** 会話の板の「つぎへ」（最後のページでは手順を送る） */
   const talkNext = (p: Extract<Panel, { kind: "talk" }>) => {
     if (p.i < p.lines.length - 1) return open({ ...p, i: p.i + 1 });
-    void step(p.st);
+    void talkDone(p);
   };
+  /** 会話の板の「スキップ」（最後まで飛ばして手順を送る。物語の進みは失わない。VU-40） */
+  const talkSkip = (p: Extract<Panel, { kind: "talk" }>) => void talkDone(p);
+  /** 会話を終えて手順を送る */
+  const talkDone = async (p: Extract<Panel, { kind: "talk" }>) => {
+    await step(p.st);
+  };
+  /** あいさつの「つぎへ」（最後のページは「閉じる」なので、ここには来ない） */
+  const greetNext = (i: number) => open({ kind: "greet", i: Math.min(i + 1, GREET.length - 1) });
 
   /* ------------------------------------------------------------ 決めるボタン（effect の中だけで借りる・返す）
 
      借りるのは板を開く前（「（名前）と話す」など）だけ。板を開いているあいだは借りず、決めるボタンごと隠す（下）。
      板の「つぎへ」「とじる」は板の中のボタンが受ける（決めるボタンと板のボタンを重ねて出さない。表8-15） */
 
-  const want = !shown && story && near && board === null ? wantOf(story, here) : null;
+  /* 板でする手順・島に行き先を持つ手順のあいだは、帯の手順ではない会話（ほかの章の会話・先生の一言）を借りない（`now.ts` の `wantOff`） */
+  const want0 = !shown && story && near && board === null ? wantOf(story, here) : null;
+  const want = wantOff(story, here, want0) ? null : want0;
   let act: Act | null = null;
   if (want) {
     const w = want;
     const key = w.kind === "recall" ? `recall:${w.who}` : `${w.kind}:${stepKey(w.st)}`;
     act = { key, label: wantLabel(w), run: () => begin(w) };
+  } else if (!shown && near && board === null && !full) {
+    /* 板でする手順（食べるは持ち物の板。VU-32）: 決めるボタンでその板を開く（帯・決めるボタンが同じ1つを指す。VU-43。`now.ts`）。
+       満タンで食べられないあいだは借りない（島の採集のボタンを出す） */
+    const b = boardStepOf(story);
+    if (b) act = { key: `board:${stepKey(b.st)}`, label: b.act, run: () => hostRef.current.open(b.board) };
   }
   const runRef = useRef<() => void>(() => {});
   runRef.current = act?.run ?? (() => {});
@@ -281,10 +377,27 @@ export default function Layer4(host: StoryHost4) {
 
   /* ------------------------------------------------------------ 目的地の印（帯の手順の行き先。替わったときだけ出し直す） */
 
-  const aim = story ? aimOf(bandStep(story), here, story.done) : null;
+  /* 帯の手順の行き先（帯・印・決めるボタンは同じ1つの手順を指す。VU-43） */
+  /* 板でする手順（食べる）は島に行き先を持たない（`now.ts` の `BOARD_STEP`。台所へ印を引くと、台所の画面に食べるが無く止まった）。
+     手順の料理の材料が足りないあいだは、足りない食材の採集ポイントのうち宿にいちばん近いものへ引く（また実るのを待つあいだは
+     引かない）。食べる手順で満タンのあいだは、揺する・掘るのポイントへ引く（`now.ts` の `gatherLead`・`eatFull`） */
+  const gatherTo = (kind: string, points: Here["points"]): Aim | null =>
+    story ? aimOf({ ...(bandStep(story) ?? { chapter: "", until: null }), step: `k77:${kind}` }, { ...here, points }, story.done) : null;
+  const aim: Aim | null = !story
+    ? null
+    : full
+      ? gatherTo("shake", here.points.filter((p) => p.kind === "shake"))
+      : boardStepOf(story)
+        ? null
+        : lead
+          ? lead.points.length
+            ? gatherTo(lead.points[0].kind, lead.points)
+            : null
+          : aimOf(bandStep(story), here, story.done);
   /* 描き手が動き出す（`pos` が来る）までは頼まない。描き手より先に頼んだ印は島の画面に捨てられ、行き先が替わるまで
-     出し直さないので、開いた直後の手順に印も矢印も出なかった。物語の板を開いているあいだも出さない（VS-3-1） */
-  const routeKey = pos && !shown ? aimKey(aim) : "";
+     出し直さないので、開いた直後の手順に印も矢印も出なかった。物語の板を開いているあいだも出さない（VS-3-1）。
+     引き直した回数（`routeN`）も鍵に入れる（足あとが消えたら、手順が変わらなくても出し直す。VU-43） */
+  const routeKey = pos && !shown && !flying && aim ? `${aimKey(aim)}#${routeN}` : "";
   const aimRef = useRef(aim);
   aimRef.current = aim;
   const routed = useRef(false);
@@ -295,8 +408,35 @@ export default function Layer4(host: StoryHost4) {
       routed.current = false;
       return;
     }
-    hostRef.current.route(a.route);
+    /* 印は「着いた」を見る点そのものへ引く（遊び場の鍵の点と、手順の着く点がずれていると、足あとの消えた所で
+       着いたにならなかった。宿の台所は 60 ずれていた。調査 2026-12-14） */
+    hostRef.current.route(a.at);
     routed.current = true;
+    /* 着いた手順を送った直後は、自動の歩きがまだ前の行き先へ進んでいて、新しい行き先が描き手に届く前に前の行き先へ
+       「着いた」になり、印も足あとも消えることがある（2026-12-14 の通しで、宿に着いたあとネクストレベルニキへの道が
+       出なかった）。少し待ってもう1回だけ同じ行き先を頼む */
+    const again = window.setTimeout(() => {
+      const now = aimRef.current;
+      if (now && aimKey(now) === aimKey(a)) hostRef.current.route(now.at);
+    }, 450);
+    return () => window.clearTimeout(again);
+  }, [routeKey]);
+
+  /* 足あとが消えた（着いた所まで寄ってから離れた）ら、引き直す。描き手は `ARRIVE_STOP` で足あとを消すので、
+     `ARRIVE` の内に入ったら「消えた」と見て、`ARRIVE` から十分に離れたら出し直す（VU-43） */
+  const aimAt = aim ? aim.at : null;
+  const gone = useRef(false);
+  const dist = aimAt && pos ? Math.hypot(pos.x - aimAt[0], (pos.y - aimAt[1]) * 1.4) : null;
+  const awayKey = dist === null ? "" : dist < ARRIVE ? "in" : dist > ARRIVE + 24 ? "out" : "mid";
+  useEffect(() => {
+    if (awayKey === "in") gone.current = true;
+    else if (awayKey === "out" && gone.current) {
+      gone.current = false;
+      setRouteN((n) => n + 1);
+    } else if (awayKey === "") gone.current = false;
+  }, [awayKey]);
+  useEffect(() => {
+    gone.current = false;
   }, [routeKey]);
   useEffect(
     () => () => {
@@ -304,6 +444,80 @@ export default function Layer4(host: StoryHost4) {
     },
     [],
   );
+
+  /* ------------------------------------------------------------ 板の操作のあとの思い出の場面（VU-43）
+
+     帯の手順が、導入クエストの行動（旅に出す・食べ歩き…）から思い出の場面に替わったら、その場で場面を開く（板は島の画面が
+     閉じる。`now.ts` の `closeAfter`）。旅に出した直後の第2話の場面が、乗り場の板を閉じて決めるボタンを押すまで出なかった。
+     開き直したとき（前の帯が無い）は開かない */
+
+  const bandNow = story ? bandStep(story) : null;
+  const bandKey = bandNow ? stepKey(bandNow) : "";
+  const lastBand = useRef("");
+  const bandRef = useRef(bandNow);
+  bandRef.current = bandNow;
+  useEffect(() => {
+    const was = lastBand.current;
+    lastBand.current = bandKey;
+    const st = bandRef.current;
+    if (!was || !st || kindOf(st.step) !== "memory") return;
+    if (kindOf(was.slice(was.indexOf(":") + 1)) !== "guide") return;
+    setPanel((p) => p ?? { kind: "memory", st });
+  }, [bandKey]);
+
+  /* ------------------------------------------------------------ 最初の会話・あいさつ（VU-42）
+
+     物語の進みが無い人（いまの手順が第1話の頭の「案内鳥と話す」で、終えた章が無い）が島を開いたら、案内鳥が飛んで来て、
+     最初の会話が自動で始まる（VS-2「NPC からは話しかけない」の例外は、この1回・案内鳥だけ）。ログインしていない人
+     （物語の欄が無い）には、案内鳥のあいさつを出し、最後は「閉じる」で終える。どちらもこのページで1回だけ */
+
+  const signedOut = auth.user === null && !view;
+  const fresh = !!story && story.step?.step === FIRST_TALK && story.done.length === 0;
+  const startKey = near && board === null && !shown && pos ? (fresh ? "talk" : signedOut ? "greet" : "") : "";
+  const started = useRef(false);
+  const storyRef = useRef(story);
+  storyRef.current = story;
+  useEffect(() => {
+    if (!startKey || started.current) return;
+    const fly = reduced() ? 0 : FLY_MS;
+    setFlying(true);
+    const t = window.setTimeout(() => {
+      setFlying(false);
+      started.current = true;
+      if (startKey === "greet") return open({ kind: "greet", i: 0 });
+      const st = storyRef.current?.step;
+      const s = STEPS[FIRST_TALK];
+      if (st && st.step === FIRST_TALK && s.kind === "talk") open({ kind: "talk", st, who: s.who, lines: s.lines, i: 0, auto: true });
+    }, fly);
+    return () => {
+      window.clearTimeout(t);
+      setFlying(false);
+    };
+    // 開くのは鍵（始める種類）が立ったときだけ。開く関数は描くたびに作り直す
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startKey]);
+
+  /* ------------------------------------------------------------ 開き直したとき（VU-44）
+
+     島を開いたときの帯の手順が「話す」なら、案内鳥が1行で言い直す（島の帯の知らせ。板は開かない）。このページで1回。
+     最初の会話（自動で始まる）のときは言わない */
+
+  const resumeReady = !!story && !!pos && near && board === null && !shown && !flying;
+  const resumeRef = useRef<Who | null>(null);
+  {
+    const st = story && !fresh ? bandStep(story) : null;
+    const s = st ? STEPS[st.step] : null;
+    resumeRef.current = s && s.kind === "talk" ? s.who : null;
+  }
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (!resumeReady || resumed.current) return;
+    resumed.current = true;
+    const who = resumeRef.current;
+    if (who) say(resumeLine(who).text);
+    // 1回だけ。島を開いて、近景で物語の欄と足元がそろったときに見る
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumeReady]);
 
   /* ------------------------------------------------------------ 歩く手順（着いたら1回送る） */
 
@@ -424,27 +638,50 @@ export default function Layer4(host: StoryHost4) {
 
   /* 初めて起きたときの1行（VS-26）は、前の view と比べて起きたことを拾うので、物語の欄が無いときも描き続ける */
   const tips = <Tips4 {...host} talking={shown !== null} />;
-  if (!story) return tips;
-  const band = near && board === null && !shown ? bandOf(story) : null;
+  const bird = flying ? <img className="st4-fly" src="/tip/bird-fly.webp" alt="" width={120} height={120} aria-hidden="true" /> : null;
+  if (!story && !shown) return (
+    <>
+      {tips}
+      {bird}
+    </>
+  );
+  /* 帯（VU-43。背 44px 以上・字 16px 以上。押すと目的地を引き直す） */
+  const band0 = story && near && board === null && !shown && !flying ? bandOf(story) : null;
+  /* 足りない食材を採る（待つ）・満タンなら揺すっておなかをすかせる、の1行（帯は印と同じ1つを指す。VU-43） */
+  const names = view?.travel?.names?.foods;
+  const shake0 = full ? (view?.gather?.points ?? []).find((p) => p.kind === "shake") : undefined;
+  const band: (Band & { wait?: boolean }) | null = !band0
+    ? null
+    : lead
+      ? lead.verb
+        ? { text: `${foodName4(lead.food, names)}を${VERB_JA[lead.verb] ?? "拾う"}`, n: band0.n }
+        : { text: `${foodName4(lead.food, names)}が、また実るのを待つ`, n: band0.n, wait: true }
+      : full
+        ? { text: shake0?.food ? `${foodName4(shake0.food, names)}を${shake0.verb === "dig" ? "掘って" : "揺すって"}、おなかをすかせる` : "おなかがすくまで、島を歩く", n: null }
+        : band0;
+  const isTalk = shown?.kind === "talk" || shown?.kind === "greet";
 
   return (
     <>
       {tips}
+      {bird}
       {band ? (
-        <div className="play-band st4-band" role="status" aria-live="polite">
+        <button type="button" className="play-band st4-band" aria-live="polite" data-wait={band.wait ? "gather" : undefined} onClick={() => setRouteN((n) => n + 1)}>
           <img src="/tip/bird-s.webp" alt="" width={34} height={34} />
           <p>{band.text}</p>
           {band.n ? <b className="st4-band-n">{band.n}</b> : null}
-        </div>
+        </button>
       ) : null}
       {shown ? (
-        <div ref={boxRef} className="lv4 st4-isle" role="dialog" aria-label={titleOf(shown)} tabIndex={-1}>
+        <div ref={boxRef} className={isTalk ? "lv4 st4-isle is-talk" : "lv4 st4-isle"} role="dialog" aria-label={titleOf(shown)} tabIndex={-1}>
           <V4Defs />
           <PanelBody
             p={shown}
             busy={busy}
             wrong={wrong}
             onTalk={talkNext}
+            onSkip={talkSkip}
+            onGreet={greetNext}
             onStep={(st, pick) => void step(st, pick)}
             onOpen={openBoard}
             onWear={openWear}
@@ -470,6 +707,8 @@ function titleOf(p: Panel): string {
   switch (p.kind) {
     case "talk":
       return talkAct(p.who);
+    case "greet":
+      return talkAct("bird");
     case "recall":
       return talkAct(p.line.who);
     case "lines":
@@ -486,11 +725,13 @@ function titleOf(p: Panel): string {
 }
 
 /** 板の中身 */
-function PanelBody({ p, busy, wrong, onTalk, onStep, onOpen, onWear, onClose }: {
+function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, onWear, onClose }: {
   p: Panel;
   busy: boolean;
   wrong: boolean;
   onTalk: (p: Extract<Panel, { kind: "talk" }>) => void;
+  onSkip: (p: Extract<Panel, { kind: "talk" }>) => void;
+  onGreet: (i: number) => void;
   onStep: (st: StepNow, pick?: string) => void;
   onOpen: (st: StepNow) => void;
   onWear: (st: StepNow) => void;
@@ -502,17 +743,28 @@ function PanelBody({ p, busy, wrong, onTalk, onStep, onOpen, onWear, onClose }: 
     </div>
   );
   switch (p.kind) {
-    case "talk": {
-      const last = p.i >= p.lines.length - 1;
+    case "talk":
+      /* 下の板（VU-40）。押すと全文／次へ、右上の「スキップ」で最後まで飛ばして手順を送る */
+      return <TalkPage key={p.i} line={p.lines[p.i]} busy={busy} onNext={() => onTalk(p)} onSkip={() => onSkip(p)} />;
+    case "greet": {
+      /* ログインしていない人へのあいさつ（VU-42）。最後のページは「閉じる」だけで終える（ログインのボタンは置かない。
+         ADR 0051 決定3。#147 が通るまで）。「スキップ」は最後のページへ */
+      const last = p.i >= GREET.length - 1;
       return (
-        <>
-          <Say key={p.i} line={p.lines[p.i]} />
-          <div className="lv4-row st4-end">
-            <button type="button" className="lv4-btn is-gold" disabled={busy} onClick={() => onTalk(p)}>
-              {last ? ISLE_WORDS.close : ISLE_WORDS.next}
-            </button>
-          </div>
-        </>
+        <TalkPage
+          key={p.i}
+          line={GREET[p.i]}
+          busy={busy}
+          onNext={() => onGreet(p.i)}
+          onSkip={last ? null : () => onGreet(GREET.length - 2)}
+          end={
+            last ? (
+              <div className="lv4-row st4-end">
+                <button type="button" className="lv4-btn is-gold" onClick={onClose}>{ISLE_WORDS.close}</button>
+              </div>
+            ) : undefined
+          }
+        />
       );
     }
     case "recall":
