@@ -1252,14 +1252,15 @@ async function tutorial(t, goal = "end") {
       } else await sleep(700);
       continue;
     }
-    if (s.act && !s.actOff && actFits(now, s.act)) {
-      await page.click(SEL.act).catch(() => {});
-      await sleep(t.pace ?? 900);
-      continue;
-    }
+    /* 帯の行き先へ「自動で歩く」が出ていれば、先に歩く（行き先に着くまでのそばの施設の決めるボタンは、いまの手順ではない） */
     if (s.auto) {
       await page.click(SEL.auto).catch(() => {});
       await settle(page, 40_000);
+      continue;
+    }
+    if (s.act && !s.actOff && actFits(now, s.act)) {
+      await page.click(SEL.act).catch(() => {});
+      await sleep(t.pace ?? 900);
       continue;
     }
     await sleep(700);
