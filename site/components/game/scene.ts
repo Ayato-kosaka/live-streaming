@@ -135,9 +135,23 @@ const SEEN_KEY = "island-game:built-seen";
 const FADE_MS = 150;
 /** 住人を押したとき、その人のこの手前で止まって話す（interaction.md 4.2） */
 const TALK_GAP = 40;
-/** 最初の2人は降り立つ点のこの近さを家にし、この半径で歩く（近景に降りてすぐ話せる。interaction.md 4.1） */
+/**
+ * 最初の2人は降り立つ点の近くを家にし、この半径で歩く（近景に降りてすぐ話せる。interaction.md 4.1）。
+ * 家は降り立つ点から `FOLK_GAP_ME` 空けた輪の上（そこからこの幅まで）に取る（主人公に重ならない）
+ */
 const NEAR_HOME = 80;
 const NEAR_WANDER = 60;
+/**
+ * **住人が空ける距離**（単位。足元どうし。奥行きは近さの式と同じく縦を 1.4 倍で測る）。主人公からは主人公の背
+ * （`AVATAR_H` 60）の2倍、島に立つ NPC（物語の相手・施設の主・案内鳥）の立ち位置からは 1.5 倍。
+ * 住人が主人公のまわりに固まる・話す相手の前に立って隠す、を止める（Q1-4）。住人は、ここより内を行き先に選ばない。
+ * 立ち止まった主人公・NPC のこの内に居れば、少し待ってから外へ歩いて場所を空ける。
+ * 話している住人・いま決めるボタンの的の住人（話そうとして近づいた人）は縛らない
+ */
+const FOLK_GAP_ME = AVATAR_H * 2;
+const FOLK_GAP_KEEPER = AVATAR_H * 1.5;
+/** 近すぎる住人が、場所を空けに歩き出すまでの間（秒） */
+const FOLK_MAKE_ROOM = 0.6;
 /** 話し終わった住人が、また歩き出すまでの間（秒。前の島の `hush` と同じ） */
 const FOLK_RESUME = 0.4;
 /** 橋の絵を手前の欄干で2枚に分ける高さ（単位）。渡る人を、橋板の上・手前の欄干のうしろに描くため */
@@ -2305,6 +2319,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     talk: boolean;
     /** 主人公が話しに近づいている（止まって待つ） */
     hold: boolean;
+    /** 島に立つ NPC（歩かない。住人が空ける距離の相手。`FOLK_GAP_KEEPER`） */
+    keeper: boolean;
   };
   await cut(1845);
   const folk: FolkV[] = [];
@@ -2323,6 +2339,18 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
   }
   await cut(1847);
+  /** 島に立つ NPC の立ち位置（下で並べるもの。住人はここから `FOLK_GAP_KEEPER` 空ける） */
+  const keeperAt: [number, number][] = poster ? [] : keepersOn(def).filter(({ keeper }) => !!ART[keeper.id]?.src).map(({ at }) => [at[0], at[1]]);
+  /**
+   * 住人がそこに立ってよいか（主人公の足元から `FOLK_GAP_ME`、NPC の立ち位置から `FOLK_GAP_KEEPER` 空いている）。
+   * @param x 足元
+   * @param y 足元
+   * @param mx 主人公の足元
+   * @param my 主人公の足元
+   * @return 空いているか
+   */
+  const roomy = (x: number, y: number, mx: number, my: number) =>
+    Math.hypot(x - mx, (y - my) * 1.4) >= FOLK_GAP_ME && keeperAt.every(([kx, ky]) => Math.hypot(x - kx, (y - ky) * 1.4) >= FOLK_GAP_KEEPER);
   if (!poster) {
     await cut(1916);
     const r = rng(77);
@@ -2331,20 +2359,25 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     type Home = { x: number; y: number; hx: number; hy: number; rx: number; ry: number };
     await cut(1921);
     const homes: Home[] = [];
+    /* 家は降り立つ点（主人公が立つ所）と NPC の立ち位置から空ける。空いた所が見つからなければ、空けない所で妥協する */
     const pick = (hx: number, hy: number, rx: number, ry: number): { x: number; y: number } => {
-      for (let k = 0; k < 40; k++) {
+      let fallback: { x: number; y: number } | null = null;
+      for (let k = 0; k < 60; k++) {
         const a = r() * Math.PI * 2;
         const d = Math.sqrt(r());
         const x = hx + Math.cos(a) * rx * d;
         const y = hy + Math.sin(a) * ry * d;
-        if (clearOf(x, y, 10)) return { x, y };
+        if (!clearOf(x, y, 10)) continue;
+        if (roomy(x, y, def.spawn.x, def.spawn.y)) return { x, y };
+        fallback ??= { x, y };
       }
-      return { x: hx, y: hy };
+      return fallback ?? { x: hx, y: hy };
     };
     await cut(1933);
     for (let i = 0; i < 2; i++) {
       await cut(1935);
-      const c = pick(def.spawn.x, def.spawn.y + 10, NEAR_HOME, NEAR_HOME * 0.6);
+      const ring = FOLK_GAP_ME + NEAR_HOME;
+      const c = pick(def.spawn.x, def.spawn.y + 10, ring, ring * 0.6);
       homes.push({ ...c, hx: c.x, hy: c.y, rx: NEAR_WANDER, ry: NEAR_WANDER * 0.6 });
     }
     await cut(1939);
@@ -2393,6 +2426,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         t: r() * 10,
         talk: false,
         hold: false,
+        keeper: false,
       };
       folk.push(v);
       tag(box, "folk", "person", () => v.y);
@@ -2457,6 +2491,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         t: 0,
         talk: false,
         hold: false,
+        keeper: true,
       };
       folk.push(v);
       obstacles.push({ x, y: y - 2, r: 10 });
@@ -4292,21 +4327,41 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         f.body.rotation = 0;
         continue;
       }
+      /* いま決めるボタンの的の住人（話そうとして主人公が近づいた人）は、空ける距離に縛らない */
+      const free = f.keeper || f === folkNear;
       if (f.wait > 0) {
         f.wait -= dt;
         f.body.y = 0;
         f.body.rotation = 0;
+        /* 立ち止まった主人公・NPC の近くで待っているなら、早めに歩き出して場所を空ける（Q1-4） */
+        if (!free && !me.walking && f.wait > FOLK_MAKE_ROOM && !roomy(f.x, f.y, me.x, me.y)) f.wait = FOLK_MAKE_ROOM;
         if (f.wait <= 0) {
-          /* 自分の楕円の中で、次に歩いていく点を選ぶ */
+          /* 自分の楕円の中で、次に歩いていく点を選ぶ（主人公・NPC から空けた所だけ） */
           const a = r() * Math.PI * 2;
           const d = Math.sqrt(r());
-          const nx = f.hx + Math.cos(a) * f.rx * d;
-          const ny = f.hy + Math.sin(a) * f.ry * d;
-          if (walkable(nx, ny) && obstacles.every((o) => Math.hypot(nx - o.x, (ny - o.y) * 2) > o.r + 10)) {
+          let nx = f.hx + Math.cos(a) * f.rx * d;
+          let ny = f.hy + Math.sin(a) * f.ry * d;
+          if (!free && !roomy(nx, ny, me.x, me.y) && !roomy(f.x, f.y, me.x, me.y)) {
+            /* 楕円の中が主人公でふさがっていて、自分も近すぎる: 主人公から離れる向きへ、空ける距離の外まで歩く */
+            const ax = f.x - me.x;
+            const ay = (f.y - me.y) * 1.4;
+            const al = Math.hypot(ax, ay) || 1;
+            nx = me.x + (ax / al) * (FOLK_GAP_ME + 12);
+            ny = me.y + ((ay / al) * (FOLK_GAP_ME + 12)) / 1.4;
+          }
+          const ok = free || roomy(nx, ny, me.x, me.y);
+          if (ok && walkable(nx, ny) && obstacles.every((o) => Math.hypot(nx - o.x, (ny - o.y) * 2) > o.r + 10)) {
             f.tx = nx;
             f.ty = ny;
           } else f.wait = 0.5;
         }
+        continue;
+      }
+      /* 歩いている先に主人公が来て立ち止まったら、そこへは行かずに選び直す */
+      if (!free && !me.walking && !roomy(f.tx, f.ty, me.x, me.y)) {
+        f.tx = f.x;
+        f.ty = f.y;
+        f.wait = FOLK_MAKE_ROOM;
         continue;
       }
       const dx = f.tx - f.x;
