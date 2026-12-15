@@ -1937,38 +1937,39 @@
   }
  },
  "home-old-6": {
-  "job": "home-old-63",
-  "v": 3,
-  "prompt_sha": "e116acf0c8",
-  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b214b8e-978c-83ee-8fc0-ea9448ca73c3",
+  "job": "home-old-64",
+  "v": 4,
+  "prompt_sha": "57518d52f0",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2161b5-02c0-83ec-afe1-f2dca903f20e",
   "drawn": "2026-12-15",
   "step": 2,
-  "thread": "s2-home-old-2-v3",
+  "thread": "s2-home-old-2-v4",
   "refs": [
    "ref-art-walked-countries-han-6c38d5f7.png"
   ],
+  "why": "A3: 深い赤の壁が旧市街のばら（4）と紫（8）に 9.3・9.7 で寄った。濃い胡桃の木の壁に",
   "upscaled": {
    "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
-   "x": 2.217,
+   "x": 2.276,
    "obj_h": 2718
   },
   "file": "/game/house/home-old-6.webp",
-  "w": 2565,
-  "h": 2835,
+  "w": 2422,
+  "h": 2834,
   "anchor": [
-   0.501,
-   0.978
+   0.494,
+   0.98
   ],
   "cutout": false,
-  "specks_dropped": 3,
-  "obj_h_raw": 1227,
+  "specks_dropped": 20,
+  "obj_h_raw": 1195,
   "need_h": 1511.1,
-  "scale": 2.2168,
-  "bytes": 220002,
+  "scale": 2.2762,
+  "bytes": 214264,
   "shadow": {
-   "px": 8138,
-   "q95_before": 182,
-   "scale": 0.632
+   "px": 4533,
+   "q95_before": 178,
+   "scale": 0.646
   },
   "ppu": {
    "px_per_unit": 10.0,
@@ -1979,31 +1980,27 @@
   "checks": {
    "A1": {
     "ok": true,
-    "value": "物の背 1227px（焼いた背 2718px） / 要 1511px"
+    "value": "物の背 1195px（焼いた背 2718px） / 要 1511px"
    },
    "A6": {
     "ok": true,
-    "value": "上45%の白 10.4%"
+    "value": "上45%の白 8.6%"
    },
    "A7": {
     "ok": true,
-    "value": "影でない半端な alpha 1px（物の 0.00%。湯気・煙なら目で見る）・白い縁 7/5051（0.14%）・穴 0（0px。目で見る）・離れた粒 0"
+    "value": "影でない半端な alpha 3px（物の 0.00%。湯気・煙なら目で見る）・白い縁 4/4881（0.08%）・穴 0（0px。目で見る）・離れた粒 0"
    },
    "A8": {
     "ok": true,
-    "value": "縁差 0.004・暗5% 0.31・彩度 0.58・影 13.5・影の重心 +277px（右が +）・色 #676985・黄土の上で 中央値 33.9 段・90%点 50.6 段暗く（線 10・25。7617px）"
+    "value": "縁差 0.004・暗5% 0.29・彩度 0.51・影 9.2・影の重心 +232px（右が +）・色 #6A6A82・黄土の上で 中央値 35.7 段・90%点 50.6 段暗く（線 10・25。4304px）"
    },
    "A9": {
     "ok": true,
-    "value": "足元の線 左 +1.0°・右 -1.0°（戸口の向きは目で見る）"
+    "value": "足元の線 左 -0.1°・右 +0.1°（戸口の向きは目で見る）"
    },
    "A11": {
     "ok": true,
-    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
-   },
-   "A3": {
-    "ok": false,
-    "value": "いちばん近い相手 home-old-4・ΔE2000 9.2（15軒で）"
+    "value": "足もとの雪の縁 2px（背の 0.2%）・下12%の芝色 0.0%"
    }
   }
  },

@@ -176,13 +176,14 @@
    ]
   },
   "home-old-6": {
-   "v": 3,
-   "fix": "This is an ORDINARY family home of the old town: modest and quiet, plainer than the public buildings, no shop front, no awning, no sign. OLD-TOWN LOOK: a big hipped tile roof (about 40% of the height) and an upper floor that juts out on short dark brackets. THIS REPLACES THE STONE GROUND FLOOR, THE TIMBER AND THE ROOF COLOUR WRITTEN BELOW: the whole house, ground floor included, is smoothly plastered and painted in the one wall colour given here, so that the painted walls cover about a third of the image; no bare stone walls, no exposed timber frame. Nothing stands in front of the walls: no bench, no woodpile, no potted plants, no barrels; only a small wreath on the door. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: deep maroon walls (#7A2E3A) from the ground to the eaves; a dark brown wooden-shingle roof (#5A3E2B); white window frames.",
+   "v": 4,
+   "fix": "This is an ORDINARY family home of the old town: modest and quiet, plainer than the public buildings, no shop front, no awning, no sign. OLD-TOWN LOOK: a big hipped tile roof (about 40% of the height) and an upper floor that juts out on short dark brackets. THIS REPLACES THE STONE GROUND FLOOR, THE TIMBER AND THE ROOF COLOUR WRITTEN BELOW: the whole house, ground floor included, is smoothly plastered and painted in the one wall colour given here, so that the painted walls cover about a third of the image; no bare stone walls, no exposed timber frame. Nothing stands in front of the walls: no bench, no woodpile, no potted plants, no barrels; only a small wreath on the door. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: deep walnut-brown painted walls (#583B34) from the ground to the eaves; a dark brown wooden-shingle roof (#5A3E2B); thin white window frames; no red or maroon anywhere on the walls.",
    "refs": [
     {
      "art": "walked-countries-han"
     }
-   ]
+   ],
+   "why": "A3: 深い赤の壁が旧市街のばら（4）と紫（8）に 9.3・9.7 で寄った。濃い胡桃の木の壁に"
   },
   "home-old-7": {
    "v": 2,
