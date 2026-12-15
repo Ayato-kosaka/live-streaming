@@ -360,6 +360,19 @@ export function townArt(h: HouseDef): Art {
 }
 
 /**
+ * Ver.4 の街並みの1つ（一般住宅・施設の建物・採集の置き物・町の門と城壁。目録 `town4.json` の鍵）の絵。
+ * **目録に同じ鍵の絵が届いていればその絵、届くまでは null**（描き手は `town4.ts` の型で描く）。
+ * 縮尺は背から決まる（`townArt` と同じ。絵を描き直して画素が変わっても、映る背は定義の `h` のまま）。
+ * 絵の担当が目録に行を足すだけで、その鍵の物だけが絵に替わる（コードは直さない）
+ */
+export function town4Art(key: string, h: number): Art | null {
+  if (!hasGameArt(key)) return null;
+  const e = GAME[key];
+  const k = h / (e.h * e.anchor[1]);
+  return { ...game(key, k), k };
+}
+
+/**
  * 初日から在る橋の絵の鍵（`BridgeDef.id` → 目録）。絵が届くまでは描き手が板を並べて描く。
  * 銅像の橋は予定地なので、ここではなく予定地の絵（`statue-bridge:built` / `:plan`）
  */

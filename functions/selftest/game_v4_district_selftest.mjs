@@ -57,9 +57,16 @@ const DISTRICT_FILE = join(SITE, "components/game/v4/district.ts");
 let DM;
 let LAY;
 let ASSUME;
+let ARTM;
+let T4;
+let MANI;
 try {
   DM = await import(pathToFileURL(DISTRICT_FILE).href);
   LAY = await import(pathToFileURL(join(SITE, "components/game/layout.ts")).href);
+  ARTM = await import(pathToFileURL(join(SITE, "components/game/art.ts")).href);
+  T4 = await import(pathToFileURL(join(SITE, "components/game/v4/town4.ts")).href);
+  /* `art.ts` が読む目録と同じ1つ（同じ URL の JSON は1度しか読まれない）。S-6 は、これに偽の行を足して戻す */
+  MANI = (await import(pathToFileURL(join(SITE, "public/game/art.json")).href, {with: {type: "json"}})).default;
   ASSUME = (await import(pathToFileURL(join(REPO, "tools/game/v4sim/sim.mjs")).href)).ASSUME;
 } catch (e) {
   blind(`配置の表を読めない: ${String(e?.stack ?? e).slice(0, 300)}`);
@@ -201,6 +208,8 @@ const BROKEN_DEF = (() => {
   return `${file}:BROKEN`;
 })();
 
+/** 島の描き手（S-6 は、街並みを置く所が絵の差し替え口を通るかを見る） */
+const SCENE_SRC = readFileSync(join(SITE, "components/game/scene.ts"), "utf8");
 const clone = (v) => structuredClone(v);
 /**
  * 確かめに渡す一式（表は写し。対照はこの写しを崩す）。
@@ -233,6 +242,12 @@ function envOf(patches) {
     /** 対照の写しでないか（保留の行は本物の一式でだけ控える） */
     real: !patches.tag,
     art: ART,
+    town4Art: ARTM.town4Art,
+    mani: MANI,
+    PROP_SIZE4: T4.PROP_SIZE4,
+    GATHER_SIZE: T4.GATHER_SIZE,
+    gatherShape: T4.gatherShape,
+    sceneSrc: SCENE_SRC,
   };
   const east = (p) => p[0] >= DM.DISTRICTS4[2].x0;
   switch (patches.tag) {
@@ -262,6 +277,12 @@ function envOf(patches) {
     case "d-tree": env.SHAKE_TREES4 = [0, 1]; break;
     case "s-block": env.PLACES4.recipe.npc.fred = clone(env.PLACES4.recipe.at); break;
     case "s-keeper": delete env.PLACES4.hostel.npc; break;
+    case "a-none": env.town4Art = () => null; break;
+    case "a-all":
+      env.town4Art = (k, h) => (k.startsWith("home-") && Object.keys(env.mani).some((m) => m.startsWith("home-") && env.mani[m]?.src)
+        ? {src: "/game/any.webp", foot: [0.5, 1], k: h / 400} : ARTM.town4Art(k, h));
+      break;
+    case "a-scene": env.sceneSrc = SCENE_SRC.replace("townPiece(h.kind,", "paintTown4(h.kind,"); break;
     default: break;
   }
   return env;
@@ -590,6 +611,42 @@ function same(a, b) {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
+add("S-6 絵の差し替え口（town4.json の 37 枚）: 一般住宅・施設の建物・採集の置き物・町の門と城壁は、目録に同じ鍵の絵が届いた物だけ絵で描き、ほかは型で描く。目録に偽の行を1つ足すと、その鍵の物だけが絵に替わり（縮尺は定義の背）、消すと戻る。描き手は3か所ともこの口を通って置く",
+  wrap((env) => {
+    const pieces = [
+      ...env.homes.map((h) => [h.kind, h.h]),
+      ...env.gatherSpots.flatMap((g) => {
+        const fh = (env.GATHER_SIZE[env.gatherShape(g.ripe).shape] ?? [60, 50])[1];
+        return [[g.ripe, fh], [g.idle, fh]];
+      }),
+      ...env.decor.filter((d) => !env.art[d.art] && env.PROP_SIZE4[d.art]).map((d) => [d.art, env.PROP_SIZE4[d.art][1]]),
+    ];
+    need(pieces.length > 0 && pieces.some(([k]) => k === "city-gate"), `街並みの物 ${pieces.length}`);
+    const swapped = () => pieces.filter(([k, h]) => env.town4Art(k, h)).map(([k]) => k);
+    const before = swapped();
+    need(before.every((k) => env.mani[k]?.src), `目録に無い鍵が絵になった ${before.filter((k) => !env.mani[k]?.src)}`);
+    const fake = pieces.find(([k]) => !env.mani[k]?.src && /^home-old-/.test(k))?.[0];
+    need(fake, "偽の行を足す鍵（まだ絵の無い旧市街の家）が無い");
+    const want = pieces.filter(([k]) => k === fake).length;
+    env.mani[fake] = {src: "/game/fake.webp", w: 400, h: 400, anchor: [0.5, 0.95]};
+    try {
+      const after = swapped();
+      need(after.length - before.length === want && after.filter((k) => k === fake).length === want,
+        `偽の行 ${fake} で絵に替わった物 ${after.length - before.length}（その鍵の物 ${want}）`);
+      const a = env.town4Art(fake, 100);
+      need(a && a.src === "/game/fake.webp" && Math.abs(a.k * 400 * 0.95 - 100) < 1e-6, `偽の行の絵の縮尺 ${a?.k}`);
+    } finally {
+      delete env.mani[fake];
+    }
+    need(swapped().length === before.length, "偽の行を消しても型の絵に戻らない");
+    for (const [what, re] of [
+      ["一般住宅と施設の建物", /townPiece\(h\.kind,/],
+      ["採集の置き物", /townPiece\(key, fw, fh,/],
+      ["町の門と城壁", /townPiece\(d\.art,/],
+      ["口の中身", /const a = town4Art\(key, h\);\s*if \(a\) return place\(a,/],
+    ]) need(re.test(env.sceneSrc), `描き手が差し替え口を通らない: ${what}`);
+  }));
+
 /* ================================================================ 対照 */
 
 const breaks = {
@@ -612,6 +669,9 @@ const breaks = {
   "d-tree": {why: "揺する木を、口の表で掘る所の番号（1）に置いた", red: [checks[14].name]},
   "s-block": {why: "フレッドをレシピ屋の立つ所に重ねた", red: [checks[15].name]},
   "s-keeper": {why: "ネクストレベルニキを宿の前から外した（立ち位置を消した）", red: [checks[9].name]},
+  "a-none": {why: "差し替え口が目録を見ない（絵が届いても型で描く）", red: [checks[16].name]},
+  "a-all": {why: "家の絵が1枚届くと、どの家もその絵になる", red: [checks[16].name]},
+  "a-scene": {why: "描き手が一般住宅を差し替え口を通さず型で描く", red: [checks[16].name]},
 };
 for (const [tag, b] of Object.entries(breaks)) b.patches = {tag};
 
