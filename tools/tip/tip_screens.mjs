@@ -55,13 +55,16 @@
  *
  * ## 着せ替えの札（#1469 の受け入れの3・#1564。下の `wear`。`ONLY=wear` で絞れる）
  *
- * 「◯◯として届ける」の行の右端の札（`site/components/tip/TipWear.tsx`）は、**棚が2枚以上ある人にだけ出る**。
+ * 「◯◯として届ける」の行の右端の札（`site/components/tip/TipWear.tsx`）は、**キャラクターの棚に絵が1枚でもある人に出る**。
+ * 押すと、島のくらし・`/me` と同じ着せ替えの板（`components/wardrobe/WearPanel.tsx`。世界を残す板。VU-34。2026-12-14 に
+ * 着せ替えを1つの部品にした。前は行の下に棚を広げ、棚が2枚以上の人にだけ札を出していた）が開く。
  * 口の差し替えの棚（`GET /me/wardrobe`）は、既定では「選ぶものが無い」（`{ character: null }`。札は出ず、ほかの段は前と同じ絵）。
  * `wear` だけ、棚が `WEAR_SHELF` 枚（既定 3）の人として、金額の段（`form` と同じ画面）を ①札が閉じている（`wear-closed`）
- * ②札を押して棚が開いた（`wear-open`）の2つで、段ごとと同じ幅・同じ物差しで撮って数える。そのうえで、
- * 札が「◯◯として届ける」の字に重ならないか、開いた棚の下で額のボタン・数の欄・演出の札がまだ押せるかを見る。
+ * ②札を押して着せ替えの板が開いた（`wear-open`）の2つで、段ごとと同じ幅・同じ物差しで撮って数える。そのうえで、
+ * 札が「◯◯として届ける」の字に重ならないか、板に姿が並びいま着ている1枚に印があるか、板を「とじる」で閉じたあと
+ * 額のボタン・数の欄・演出の札が押せるかを見る。
  * 棚の絵は応援所のピポ（`site/public/tip/pipo-*.webp`）。**視聴者さんのキャラクターの絵は使わない**（公開の枝に置く）。
- * 対照は `WEAR_SHELF=1`（1枚では札が出ないので、`wear` が「札が出ない」で赤になる）。
+ * 対照は `WEAR_SHELF=0`（絵が1枚も無い人には札が出ないので、`wear` が「札が出ない」で赤になる）。
  *
  * ## 対照（`--drill`。`docs/island-standards.md` §15）
  *
@@ -151,7 +154,7 @@ const DRILL_MODE = process.argv.slice(3).includes("--drill");
 /** 回す部分を絞る（`ONLY=states,keys` のように。既定は全部）: back・amount・states・keys・soft・still・wear */
 const ONLY = new Set((process.env.ONLY || "").split(",").filter(Boolean));
 const runs = (k) => !ONLY.size || ONLY.has(k);
-/** 着せ替えの札（`wear`）を撮るときの棚の枚数。対照は 1（札が出ない） */
+/** 着せ替えの札（`wear`）を撮るときの棚の枚数。対照は 0（札が出ない） */
 const WEAR_SHELF = Math.max(0, Math.floor(Number(process.env.WEAR_SHELF || 3)) || 0);
 
 if (!PORT || (!DRILL_MODE && !existsSync(join(DIST, "tip.html")))) {
@@ -1355,8 +1358,8 @@ const shelfOf = (n) => {
 
 /**
  * 1つの幅で、着せ替えの札。棚が `WEAR_SHELF` 枚の人として、金額の段（`form` と同じ画面）を
- * ①札が閉じている（`wear-closed`）②札を押して棚が開いた（`wear-open`）で撮り、段ごとと同じ物差しで数える。
- * そのうえで、札が「◯◯として届ける」の字に重ならないか・開いた棚の下で額と演出がまだ押せるかを見る
+ * ①札が閉じている（`wear-closed`）②札を押して着せ替えの板が開いた（`wear-open`）で撮り、段ごとと同じ物差しで数える。
+ * そのうえで、札が「◯◯として届ける」の字に重ならないか・板を閉じたあと額と演出が押せるかを見る
  */
 async function wear(browser, base, v) {
   const t = v.tag;
@@ -1401,31 +1404,41 @@ async function wear(browser, base, v) {
       `札 ${row.size}px・${row.wrapped ? "字の下へ折り返す" : "字と同じ行"}・行の背 ${row.rowH}px${row.hit ? "・字に重なる" : ""}${row.art ? "" : "・絵が読めない"}`,
     );
 
-    /* ② 押して開く */
+    /* ② 押すと、島のくらし・/me と同じ着せ替えの板（`components/wardrobe/WearPanel.tsx`。世界を残す板）が開く */
     await page.locator("button.tip-wear-go").click();
+    const PANEL = '.u4-panel[data-panel="wear"]';
     const opened = await page
-      .waitForFunction((n) => document.querySelectorAll(".tip-wear .wr-one").length === n, WEAR_SHELF, { timeout: 5000 })
+      .waitForFunction(([sel, n]) => document.querySelectorAll(`${sel} .wd-looks .wd-look`).length === n, [PANEL, WEAR_SHELF], { timeout: 10000 })
       .then(() => true)
       .catch(() => false);
-    await page.waitForFunction(() => [...document.querySelectorAll(".tip-wear img")].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 5000 }).catch(() => {});
+    await page.waitForFunction((sel) => [...document.querySelectorAll(`${sel} img`)].every((i) => i.complete && i.naturalWidth > 0), PANEL, { timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(400);
-    const shelf = await page.evaluate(() => ({
-      expanded: document.querySelector("button.tip-wear-go")?.getAttribute("aria-expanded"),
-      label: (document.querySelector("button.tip-wear-go")?.textContent ?? "").trim(),
-      n: document.querySelectorAll(".tip-wear .wr-one").length,
-      worn: document.querySelectorAll(".tip-wear .wr-one[aria-pressed='true']").length,
-      art: [...document.querySelectorAll(".tip-wear img")].every((i) => i.complete && i.naturalWidth > 0),
-    }));
+    const shelf = await page.evaluate((sel) => {
+      const p = document.querySelector(sel);
+      return {
+        modal: p?.getAttribute("aria-modal"),
+        title: (p?.querySelector(".u4-title")?.textContent ?? "").trim(),
+        n: p ? p.querySelectorAll(".wd-looks .wd-look").length : 0,
+        worn: p ? p.querySelectorAll(".wd-looks .wd-look.is-on").length : 0,
+        art: p ? [...p.querySelectorAll("img")].every((i) => i.complete && i.naturalWidth > 0) : false,
+        /* 姿の名前（板は body へ出すので、面の字を数える seeState からは見えない。ここで見る） */
+        names: p ? [...p.querySelectorAll(".wd-looks .wd-look")].map((e) => (e.textContent ?? "").trim()) : [],
+      };
+    }, PANEL);
     check(
-      `${t} 着せ替え: 札を押すと、行の下に棚が開く（${WEAR_SHELF} 枚・いま着ている1枚に印・札は「閉じる」）`,
-      opened && shelf.expanded === "true" && shelf.n === WEAR_SHELF && shelf.worn === 1 && shelf.label === "閉じる" && shelf.art,
+      `${t} 着せ替え: 札を押すと、着せ替えの板が開く（姿 ${WEAR_SHELF} 枚・いま着ている1枚に印）`,
+      opened && shelf.modal === "true" && shelf.title === "着せ替え" && shelf.n === WEAR_SHELF && shelf.worn === 1 && shelf.art &&
+        WEAR_NAMES.slice(0, WEAR_SHELF).filter(Boolean).every((w) => shelf.names.some((x) => x.includes(w))),
       JSON.stringify(shelf),
     );
     if (!opened) return;
-    await seeState(page, t, "wear-open", { now: "金額", done: 1, has: ["閉じる", "いま着ている", "これを着る", "1周年"] });
+    /* 面の字（応援所の紙）は板の下に残っている。板の字は上の shelf で見た */
+    await seeState(page, t, "wear-open", { now: "金額", done: 1, has: ["として届ける"] });
 
-    /* 開いたまま、額のボタン・数の欄・演出の札が押せる（棚が上にかぶって押せなくしない）。
-       押す前に、真ん中を突いて自分が返るかも見る（かぶっていれば、かぶったものの名前を出す） */
+    /* ③ 板の「とじる」で閉じると、額のボタン・数の欄・演出の札が押せる（板は世界を残す板で、開いているあいだは
+       応援所の紙の上に重なる。閉じたあとに何もかぶっていない。真ん中を突いて自分が返るかを見る） */
+    const closedOk = await page.locator(`${PANEL} button.u4-x`).click({ timeout: 5000 }).then(() => true).catch(() => false);
+    await page.waitForFunction((sel) => !document.querySelector(sel), PANEL, { timeout: 5000 }).catch(() => {});
     const covered = await page.evaluate(() => {
       const out = [];
       const targets = [
@@ -1450,19 +1463,19 @@ async function wear(browser, base, v) {
     const inField = await page.evaluate(() => document.activeElement === document.querySelector("input#tip-yen"));
     /* 1,000 では5つ選べて、既定は粉雪。ふわふわハートに選び直す */
     const fxOk = await tryClick(page.locator(".tip-fx-tile[data-fx='heart']"));
-    const fx = await page.evaluate(() => ({
+    const fx = await page.evaluate((sel) => ({
       heart: document.querySelector(".tip-fx-tile[data-fx='heart']")?.getAttribute("aria-pressed"),
-      stillOpen: document.querySelector("button.tip-wear-go")?.getAttribute("aria-expanded") === "true" && !!document.querySelector(".tip-wear .wr-one"),
-    }));
+      gone: !document.querySelector(sel),
+    }), PANEL);
     check(
-      `${t} 着せ替え: 棚を開いたまま、額のボタン（1,000）・数の欄・演出の札（ふわふわハート）が押せる`,
-      !covered.length && yenOk && afterYen.pressed.some((p) => p.includes("1,000")) && fieldOk && inField && fxOk && fx.heart === "true" && fx.stillOpen,
+      `${t} 着せ替え: 板を「とじる」で閉じると、額のボタン（1,000）・数の欄・演出の札（ふわふわハート）が押せる`,
+      closedOk && fx.gone && !covered.length && yenOk && afterYen.pressed.some((p) => p.includes("1,000")) && fieldOk && inField && fxOk && fx.heart === "true",
       [
+        closedOk && fx.gone ? "" : "板が閉じない",
         covered.length ? `かぶっている [${covered.join(", ")}]` : "",
         `額 ${yenOk ? afterYen.pressed.join("/") || "沈まない" : "押せない"}`,
         `欄 ${fieldOk && inField ? "入れた" : "入れない"}`,
         `演出 ${fxOk ? `ハート ${fx.heart}` : "押せない"}`,
-        fx.stillOpen ? "棚は開いたまま" : "棚が閉じた",
       ]
         .filter(Boolean)
         .join("・"),
