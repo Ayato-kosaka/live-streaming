@@ -403,3 +403,5 @@
 @media (prefers-reduced-motion: reduce) {
   .pl4-foot-line.kc4-first { animation: none; }
 }
+/* 一番の操作の字を、句の切れ目でだけ折る（`Kitchen4.tsx`） */
+.kc4-nowrap { display: inline-block; max-width: 100%; }
