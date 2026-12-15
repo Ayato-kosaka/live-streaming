@@ -293,6 +293,26 @@ const checks = [
     },
   },
   {
+    key: "u-fit",
+    name: "VU-45・VU-31 共通の型: 知らせは長い字を画面の幅の中で折り返し、品のマスは縦長の絵でも正方形のまま（趣味の画面に写しを置かない）",
+    run: (e) => {
+      const css = e.css["ui/ui4.css"];
+      const rule = (sel) => {
+        const at = css.search(new RegExp(`(^|\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{`));
+        return at < 0 ? "" : css.slice(at, css.indexOf("}", at));
+      };
+      const note = rule(".u4-notice");
+      if (!note) return "ui4.css に知らせ（.u4-notice）の決まりが無い";
+      if (/white-space: nowrap;/.test(note) || !/max-width: calc\(100vw - \d+px\);/.test(note)) return "知らせが1行のまま画面の幅を超えてはみ出す（折り返さない）";
+      const words = rule(".u4-notice > span");
+      if (!/min-width: 0;/.test(words) || !/overflow-wrap: anywhere;/.test(words)) return "知らせの字が、絵の横で縮まず・区切りの無い字で折り返さない";
+      const cell = rule(".u4-cell");
+      if (!/aspect-ratio: 1;/.test(cell) || !/min-height: 0;/.test(cell) || !/overflow: hidden;/.test(cell)) return "品のマスが、縦長の絵の背に引っ張られて縦に伸びる（min-height: 0 と overflow: hidden が無い）";
+      if (/\.u4-cell \{[^}]*min-height: 0/.test(e.css["hobby4.css"])) return "趣味の画面（hobby4.css）に、品のマスの決まりの写しが残っている";
+      return true;
+    },
+  },
+  {
     key: "s-now",
     name: "VS-25 送る時: いまの手順がその板の「開く」のときだけ送り、物語を読む前と別の手順のときは送らない",
     run: async (e) => {
@@ -536,7 +556,11 @@ async function envOf(patches) {
     names: {...HELP.HELP4_NAME},
     place: {...HELP.HELP4_PLACE},
     v4src: {...V4SRC},
-    css: {"ui/ui4.css": read("site/components/game/v4/ui/ui4.css"), "help4.css": read("site/components/game/v4/help4.css")},
+    css: {
+      "ui/ui4.css": read("site/components/game/v4/ui/ui4.css"),
+      "help4.css": read("site/components/game/v4/help4.css"),
+      "hobby4.css": read("site/components/game/v4/screens/hobby/hobby4.css"),
+    },
     open: OPEN,
     story: clone(STORY),
     play: clone(PLAY4.PLAY4_CHAPTERS),
@@ -605,6 +629,9 @@ async function envOf(patches) {
     }
     case "w-anchor": env.css["ui/ui4.css"] = env.css["ui/ui4.css"].replace(/(\n\.u4-head \{\n)  position: relative;\n/, "$1"); break;
     case "w-below": env.css["help4.css"] = env.css["help4.css"].replace("top: calc(100% + 8px);", "bottom: -8px;"); break;
+    case "f-nowrap": env.css["ui/ui4.css"] = env.css["ui/ui4.css"].replace(/(\n\.u4-notice \{\n)/, "$1  white-space: nowrap;\n"); break;
+    case "f-grow": env.css["ui/ui4.css"] = env.css["ui/ui4.css"].replace(/(\n\.u4-cell \{[^}]*?)  min-height: 0;\n/, "$1"); break;
+    case "f-copy": env.css["hobby4.css"] += "\n.hb5-cell .u4-cell { min-height: 0; overflow: hidden; }\n"; break;
     case "w-width":
       env.v4src["Help4.tsx"] = env.v4src["Help4.tsx"].replace('querySelector(":scope > .u4-body")', 'querySelector(":scope")');
       break;
@@ -669,6 +696,9 @@ const breaks = {
   "w-below": {why: "吹き出しを基準の行の下ではなく、下の端に出す", red: [C["h-pos"]]},
   "w-width": {why: "吹き出しの幅を、見出しの下の中身にそろえない", red: [C["h-pos"]]},
   "w-wear": {why: "着せ替えの部品（components/wardrobe/）から「？」を外した（検証用の図鑑の画面にだけ残る）", red: [C.placed]},
+  "f-nowrap": {why: "知らせを1行に戻した（white-space: nowrap。12/14 の所見で長い字が右へはみ出した）", red: [C["u-fit"]]},
+  "f-grow": {why: "品のマスから min-height: 0 を外した（縦長の絵でマスが縦に伸びる）", red: [C["u-fit"]]},
+  "f-copy": {why: "趣味の画面に、品のマスの決まりの写しを戻した", red: [C["u-fit"]]},
   "o-now": {why: "いまの手順かどうかを見ずに送る", red: [C["s-now"]]},
   "o-once": {why: "送った覚えを見ない（2回目も送る）", red: [C["s-once"]]},
   "o-retry": {why: "not-now で断られても忘れて送り直す", red: [C["s-once"]]},

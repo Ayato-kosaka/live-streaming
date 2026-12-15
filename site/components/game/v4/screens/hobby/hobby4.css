@@ -100,9 +100,7 @@
 
 .hb5-grid { gap: 10px 8px; }
 .hb5-cell { display: block; min-width: 0; }
-/* 縦長の絵（珍品など）でマスが伸びないように、マスの背は幅から決める */
-.hb5-cell .u4-cell { min-height: 0; overflow: hidden; }
-.hb5-cell .u4-cell > img { max-height: 70%; }
+/* 縦長の絵（珍品など）でマスが伸びないのは、品のマスの共通の型（`ui/ui4.css` の `.u4-cell`）が持つ */
 .hb5-cell.is-photo .u4-cell > img { width: 86%; height: 86%; border-radius: 12px; object-fit: cover; }
 .hb5-cell > span.u4-cell { cursor: default; }
 .hb5-cell-name {

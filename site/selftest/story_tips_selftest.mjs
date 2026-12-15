@@ -5,7 +5,7 @@
  *     node site/selftest/story_tips_selftest.mjs
  *     BREAK=pick-step node site/selftest/story_tips_selftest.mjs   # 守りを1つ外した写しで回す → 1
  *
- * ## 何を見ているか（足は8本）
+ * ## 何を見ているか（足は9本）
  *
  *  1. names   台本の1行の表 `TIPS` の名前が、口の閉じた表（`functions/src/game/v4/story.ts` の `TIP_NAMES`）と過不足なく一致する。
  *             趣味の1行は Ver.4 の趣味（口の `HOBBIES4`）ごとに1つ。拾った数を読む「初めて拾う」が導入クエスト（K-77）の最初の手順
@@ -21,6 +21,9 @@
  *             `card` が false・欠ける（古い答え）・図鑑（`"book"`）やほかの板・板が閉じている・出したことがある・1行を覚えない口・
  *             答えが無いでは出さない。前と今を比べる判断（拾う・趣味・おなか）には混ざらない。`Tips4.tsx` が開いている板と
  *             答えをこの判断に渡す
+ *  9. full    全画面（島民レベル・デイリー依頼・趣味・施設）を開いているあいだは1行を出さない（`tipShowsOver`）。板が開いていない・
+ *             世界を残す板（持ち物・着せ替え・行き方。VU-5）では出す。`Tips4.tsx` が出せるかの判断にこれを入れ、世界を残す板の並びが
+ *             島の画面（`Isle4.tsx` の `WORLD4`）と同じ（2026-12-14 の所見: ペットのおなかの1行が全画面の見出しに8秒重なった）
  *
  * `tips.ts` と台本（`script.ts`）、口の名前の表（`story.ts` と、それが読む先）を**その場で tsc に通して**読む
  * （`story_script_selftest.mjs` と同じ手。写しを置くと、本体を直したのに確かめが古いまま通る）。`Tips4.tsx` は字だけを見る。
@@ -63,9 +66,13 @@ const CONTROLS = [
   ["wear-board", "wear", "tips.ts", "if (board !== WEAR_BOARD || !v", "if (board === null || !v"],
   ["wear-told", "wear", "tips.ts", "if (!Array.isArray(told) || told.includes(WEAR_OPEN)) return [];", "if (!Array.isArray(told)) return [];"],
   ["wear-unwired", "wear", "Tips4.tsx", "wearOpenTip(board, view)", "wearOpenTip(null, view)"],
+  ["full-any", "full", "tips.ts", "return board === null || WORLD_BOARDS4.includes(board);", "return true;"],
+  ["full-unwired", "full", "Tips4.tsx", " && tipShowsOver(board);", ";"],
 ];
 
-const LEGS = ["names", "words", "pick", "hobby", "pet", "told", "order", "wear"];
+const LEGS = ["names", "words", "pick", "hobby", "pet", "told", "order", "wear", "full"];
+/** 島の画面（世界を残す板の並び `WORLD4` を持つ。字だけを見る） */
+const ISLE4 = readFileSync(join(SITE, "components", "game", "v4", "Isle4.tsx"), "utf8");
 
 /**
  * TS の一式をその場で tsc に通して読む。
@@ -308,6 +315,23 @@ function check(m) {
     const tsx = stripComments(m.text["Tips4.tsx"]);
     ok("wear", /wearOpenTip\(board, view\)/.test(tsx), "Tips4.tsx が、開いている板と答えを着せ替えの判断に渡していない");
     ok("wear", /\}, \[board, view\]\);/.test(tsx), "Tips4.tsx が、板を開いた・答えが替わったときに着せ替えの判断を回していない");
+  }
+
+  /* 9. full */
+  {
+    const S = (b) => m.tipShowsOver(b);
+    ok("full", S(null) === true, "板が開いていないのに出さない");
+    for (const b of ["bag", "route", "wear"]) ok("full", S(b) === true, `世界を残す板（${b}）の上に出さない`);
+    for (const b of ["level", "daily", "store", "market", "cook", "travel", "gourmet", "photo", "pet", "hobby:pet", "hobby:cook:book"]) {
+      ok("full", S(b) === false, `全画面（${b}）の見出しに重ねて出す`);
+    }
+    const tsx = stripComments(m.text["Tips4.tsx"]);
+    ok("full", /const can = [^;]*tipShowsOver\(board\);/.test(tsx), "Tips4.tsx が、全画面を開いているかを出せるかの判断に入れていない");
+    /* 島の画面の世界を残す板と同じ並び（片方だけ足した日に、1行が新しい板の見出しに重なる・世界を残す板で出なくなる） */
+    const isle = /const WORLD4[^\n]*new Set<Board4>\(\[([^\]]*)\]\)/.exec(stripComments(ISLE4));
+    const want = isle ? [...isle[1].matchAll(/"(\w+)"/g)].map((x) => x[1]).sort() : null;
+    ok("full", want !== null && eq([...m.WORLD_BOARDS4].sort(), want),
+      `世界を残す板の並びが島の画面と違う（tips.ts ${JSON.stringify(m.WORLD_BOARDS4)} / Isle4.tsx ${JSON.stringify(want)}）`);
   }
 
   return bad;
