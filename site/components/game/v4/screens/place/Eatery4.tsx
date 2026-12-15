@@ -240,7 +240,10 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
           <Stars4 n={done.r.star} size={30} inline />
           <p className="ea4-word">{STAR_WORD[done.r.star] ?? ""}</p>
           <p className="ea4-src">
-            {d.shop}・{d.city}・{dayOf(d.date)}の配信
+            <span>
+              {d.shop}・{d.city}
+            </span>
+            <span>{dayOf(d.date)}の配信</span>
           </p>
           {d.intro ? <p className="ea4-intro">{d.intro}</p> : null}
           {d.memory ? <p className="ea4-memory">{d.memory}</p> : null}

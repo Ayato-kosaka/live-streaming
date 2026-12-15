@@ -80,7 +80,7 @@
   margin: 0 0 12px;
   overflow: hidden;
   aspect-ratio: 16 / 10;
-  max-height: 34svh;
+  max-height: 30svh;
   width: 100%;
   border-radius: 22px;
   background: var(--u4-ground-2);
@@ -209,7 +209,7 @@ div.ea4-opt { cursor: default; }
 }
 .ea4-done-name { margin: 4px 0 0; color: var(--u4-head); font-size: 21px; font-weight: 900; line-height: 1.4; }
 .ea4-word { margin: 0; font-size: 17px; font-weight: 900; }
-.ea4-src { margin: 6px 0 0; font-size: 14px; font-weight: 800; }
+.ea4-src { display: grid; gap: 2px; margin: 6px 0 0; font-size: 14px; font-weight: 800; }
 .ea4-intro { margin: 8px 0 0; font-size: 16px; line-height: 1.7; text-align: left; }
 .ea4-memory {
   margin: 8px 0 0;

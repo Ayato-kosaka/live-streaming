@@ -37,7 +37,7 @@ const whyOf = (why: string) => WHY[why] ?? whyPlace4(why);
 /** 1回撮ったときの一言 */
 const SHOT_WORD = (star: number | null) => (star === null ? "ぶれた…" : star >= 5 ? "ぴったり！" : star >= 3 ? "いい感じ！" : "とれた");
 /** 撮れた星の一言 */
-const STAR_WORD = ["", "撮れた！", "いい写真！", "きれいに撮れた！", "見事な一枚！", "最高の一枚！"];
+const STAR_WORD = ["", "まずまずの一枚", "いい写真！", "きれいに撮れた！", "見事な一枚！", "最高の一枚！"];
 const dayOf = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3日");
 
 /** 景色の影（撮っている名所によらない共通の形。大きさだけが手がかり。V-C06-2） */

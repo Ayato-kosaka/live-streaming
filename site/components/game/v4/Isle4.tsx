@@ -583,13 +583,15 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     });
   }, [walkLink, ready, els.host]);
 
-  /* 足した点（乗り場・展望台・飲食店街・採集の場所に出ている食材・行き方の行き先） */
+  /* 足した点（乗り場・展望台・ショート編集所・飲食店街・採集の場所に出ている食材・行き方の行き先） */
   const [goal, setGoal] = useState<{ x: number; y: number } | null>(null);
   const points = view?.gather?.points;
   const spots = useMemo<ExtraSpot[]>(() => {
     const out: ExtraSpot[] = [
       { id: "busstop", x: PLACES4.busstop.at[0], y: PLACES4.busstop.at[1], focus: true },
       { id: "tower", x: DECK4[0], y: DECK4[1], focus: true },
+      /* ショート編集所の戸口（島の施設からだけ開く全画面。VU-16。島の定義の遊び場に入っていないので、ここで足す） */
+      { id: "seedShed", x: PLACES4.edit.at[0], y: PLACES4.edit.at[1], focus: true },
       ...EATS4.map((e) => ({ id: `eat:${e.district}`, x: e.area.x, y: e.area.y, focus: true })),
     ];
     for (const p of points ?? []) {
