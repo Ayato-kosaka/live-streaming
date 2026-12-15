@@ -374,7 +374,8 @@ export function seatDish(
   backAt: number,
   lv: number,
 ): QuizDish4 | null {
-  return drawSeat(poolOf(street, lv), island, uid, street, seat, backAt, new Set());
+  const pool = poolOf(street, lv);
+  return drawSeat(pool, island, uid, street, seat, backAt, new Set());
 }
 
 /**
@@ -399,7 +400,8 @@ function drawSeat(
   taken: ReadonlySet<string>,
 ): QuizDish4 | null {
   if (!pool.length) return null;
-  const r = rng(seedOf(`gourmet:${island}:${uid}:${street.id}:${seat}:${backAt}`));
+  const key = `gourmet:${island}:${uid}:${street.id}:${seat}:${backAt}`;
+  const r = rng(seedOf(key));
   const first = pool[pickIndex(pool.map((p) => p.w), r())].d;
   if (!taken.has(first.id)) return first;
   const rest = pool.filter((p) => !taken.has(p.d.id));

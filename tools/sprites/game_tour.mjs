@@ -660,6 +660,11 @@ function spotOf(G, where) {
     return p ? [p[0] - 44, p[1] + 2] : null;
   }
   if (kind === "place") return G.district.placeOf(id)?.at ?? null;
+  /* 島の上の点そのもの（`at:2700,1000`。地面や景色を確かめる撮影で使う） */
+  if (kind === "at") {
+    const p = String(id ?? "").split(",").map(Number);
+    return p.length === 2 && p.every(Number.isFinite) ? p : null;
+  }
   if (kind === "island") {
     /* 島の真ん中（`island:center`）。島の中から全景を見る（表紙の全景はロゴと「島を歩く」が写るので使わない） */
     const w = G.district.ISLAND4?.world;
