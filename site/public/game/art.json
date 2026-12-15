@@ -1368,23 +1368,23 @@
  },
  "hammam": {
   "src": "/game/facility/hammam.webp",
-  "w": 2331,
-  "h": 2709,
+  "w": 2759,
+  "h": 2732,
   "anchor": [
-   0.462,
-   0.979
+   0.49,
+   0.976
   ],
   "lo": {
    "src": "/game/lo/facility/hammam.webp",
-   "w": 583,
-   "h": 677,
-   "of": "f28b311e16e7"
+   "w": 690,
+   "h": 683,
+   "of": "0f1959ceb08b"
   },
   "md": {
    "src": "/game/md/facility/hammam.webp",
-   "w": 1166,
-   "h": 1354,
-   "of": "f28b311e16e7"
+   "w": 1380,
+   "h": 1366,
+   "of": "0f1959ceb08b"
   }
  },
  "han": {

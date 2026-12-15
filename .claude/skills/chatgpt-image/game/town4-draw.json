@@ -234,9 +234,10 @@
    "trim_haze": true
   },
   "hammam": {
-   "v": 3,
-   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. SHAPE: a compact bath house a little taller than wide: one large high central dome rising well above two small side domes, and a narrow front. No steam, no smoke and no glow anywhere. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: bright white walls (#F2F2EE) and large pale blue-grey lead domes (#A9B8C8) filling the upper half; a Turkish-blue door; no terracotta.",
-   "trim_haze": true
+   "v": 4,
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. SHAPE: a squat bath house exactly as wide as it is tall (the dome included): a low square stone block with one big shallow central dome on a short drum and two small domes at the front corners, and a wide arched entrance in the middle. No steam, no smoke and no glow anywhere. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: bright white limewashed walls (#F4F4F0) and large slate-blue lead domes (#7F9CC8) filling the upper half; a Turkish-blue door; only two small warm windows; no terracotta and no honey-coloured stone.",
+   "trim_haze": true,
+   "why": "A2: 影絵が市場の店2（0.838）と事務所（0.853）に重なった。幅と背を同じにして、低い箱に大きな浅い円屋根1つ。A3: 塔に 9.7 で寄った。白い壁と青い鉛の円屋根に"
   },
   "tower": {
    "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. SHAPE: very tall and slender, about four and a half times taller than wide; a straight square shaft; the open viewing storey at the top is a little wider than the shaft, with a projecting balcony rail. It must not look like a clock tower: no clock, no bell, no spire, no antenna. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: cool light grey limestone (#B8B4AA) and a dark slate-grey (#4E5A6C) pyramid roof; no warm honey-coloured stone."
