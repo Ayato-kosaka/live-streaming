@@ -140,6 +140,8 @@ const CONTROLS = [
   /* 話す・歩く手順のあいだも、島のボタン（宿の台所で料理する・トマトを拾う）を出す */
   ["isle-only", "isle", "v4/story/aim.ts", "if (k !== null && ONLY_STORY.has(k)) return false;", ""],
   /* 島の画面が、施設のボタンをこの判断に通さない */
+  /* 料理を作る手順で、島の外へ出るボタン・ほかの施設・住人と話すを出す（40回のあいだ「やってほしいことへ」が出ていた） */
+  ["isle-cook", "isle", "v4/story/aim.ts", '  if (COOKING.test(st.step)) return act.kind === "gather" || (act.kind === "spot" && act.id === "kitchen");\n', ""],
   ["isle-unwired", "isle", "Isle4.tsx", '    if (!isleActFits(story, { kind: "spot", id: focus }) || !spotOk(focus)) return null;\n', ""],
 ];
 
@@ -631,8 +633,14 @@ function check(m, text) {
     ok("isle", F(c1pick, pick) && !F(c1pick, shake) && !F(c1pick, kitchen) && !F(c1pick, folk), "第1話の「拾う」で、拾う食材だけを出していない");
     const c1shake = storyAt("c1", "k77:shake");
     ok("isle", F(c1shake, shake) && !F(c1shake, pick), "第1話の「揺する」で、揺する食材だけを出していない");
+    /* 料理を作る手順（40回・第3話のパスタ）: 決めるボタンは台所と採集だけ（島の外へ出るボタン・ほかの施設・住人と話すを出さない。まとめ役の決定 2026-12-16 の3） */
     const cook40 = storyAt("c4", "k77:n:cook:40", { progress: { n: 3, need: 40 } });
-    ok("isle", F(cook40, store) && F(cook40, folk) && F(cook40, pick), "長く続く手順（料理40回）のあいだ、島のボタンをふさぐ");
+    const town = { kind: "spot", id: "town:request" };
+    ok("isle", F(cook40, kitchen) && F(cook40, pick) && F(cook40, shake), "料理40回のあいだ、台所・採集のボタンをふさぐ");
+    ok("isle", !F(cook40, store) && !F(cook40, folk) && !F(cook40, town), "料理40回のあいだ、島の外へ出るボタン・ほかの施設・住人と話すを出す");
+    const pasta = storyAt("c3", "k77:cook");
+    ok("isle", F(pasta, kitchen) && F(pasta, pick) && !F(pasta, town) && !F(pasta, store), "第3話のパスタのあいだ、台所と採集のほかのボタンを出す");
+    ok("isle", F(storyAt("c4", "k77:buyRecipe"), store), "料理でない導入クエストの行動で、施設のボタンをふさぐ（絞りは onlyPlace の役目）");
     const isle = stripComments(text["Isle4.tsx"]);
     const act = isle.slice(isle.indexOf("const action: Action | null = useMemo("), isle.indexOf("const shownAction ="));
     /* 字のまま当てる（正規表現にすると `: "` が tsread の見張りに「TS を字で読む読み手」と数えられる） */

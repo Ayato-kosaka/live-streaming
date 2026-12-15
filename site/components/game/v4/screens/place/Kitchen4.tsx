@@ -17,7 +17,7 @@
 import { useState } from "react";
 import { recipeBySlug } from "@/content/recipes";
 import { dishPic4, foodPic4 } from "../../pics";
-import { VERB_JA, dishShort, firstDish, gatherLead, newestFirst } from "../../story/now";
+import { VERB_JA, distFrom, dishShort, firstDish, gatherLead, leadLine, newestFirst } from "../../story/now";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { foodName4 } from "./look4";
@@ -67,7 +67,8 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
    * その採集の場所を指す）。物語の手順で売店の品を買わせない（`now.ts` の `dishShort`・`gatherLead`）
    */
   const short = dishShort(view.story ?? null, c.recipes, have, st.faces.flatMap((f) => (f.kind === "cook" || f.kind === "ready" ? [f.dish] : [])), opt);
-  const lead = gatherLead(short, view.gather?.points ?? []);
+  /* 足りない食材のポイントがどれも出ていなければ、台所からいちばん近いポイント（島に戻ったときの帯と同じ1つ。待たせない） */
+  const lead = gatherLead(short, view.gather?.points ?? [], distFrom("kitchen"));
 
   const fire = (no: number) => {
     if (!cur) return;
@@ -86,11 +87,7 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
       </button>
     ) : empty && short && lead && cur?.id === short.dish ? (
       <>
-        <p className="pl4-foot-line">
-          {lead.verb
-            ? `${foodName4(lead.food, names)}が足りないよ。島で${VERB_JA[lead.verb] ?? "拾う"}とそろうよ`
-            : `${foodName4(lead.food, names)}が足りないよ。島でまた実るのを待とう`}
-        </p>
+        <p className="pl4-foot-line">{leadLine(lead, (f) => foodName4(f, names))}</p>
         <button type="button" className="u4-btn" onClick={onBack}>
           {lead.verb ? `${foodName4(lead.food, names)}を${(VERB_JA[lead.verb] ?? "拾う").replace(/う$/, "い").replace(/る$/, "り")}に行く` : "島にもどる"}
         </button>

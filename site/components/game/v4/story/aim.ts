@@ -525,7 +525,10 @@ export type IsleAct =
  *   先に出ていた（受入の巡回 2026-12-15）
  * - 導入の「拾う」「揺する」（第1話。手で1回やらせる）のあいだは、その種類の採集ポイントだけ（揺する所の「掘る」も含む。
  *   帯は「木を揺するか、土を掘る」）
- * - ほか（長く続く手順・待つ・画面を開く・身に付ける・帯の無い人）は、島のボタンをそのまま出す（遊び場をふさがない）
+ * - 料理を作る手順（第3話のパスタ・第4話の40回・第6話の2つ目のレシピ）のあいだは、宿の台所と採集ポイントだけ
+ *   （決めるボタンは「料理を作る」の1つ。島の外へ出るボタン・ほかの施設・住人と話すを出さない。まとめ役の決定 2026-12-16 の3。
+ *   40回のあいだ「やってほしいことへ」が出て、島の外のページへ出ていた）。施設は押して入れる（売店は自由に使える）
+ * - ほか（待つ・画面を開く・身に付ける・帯の無い人）は、島のボタンをそのまま出す（遊び場をふさがない）
  * @param story 物語の欄（無ければ出す）
  * @param act 島のボタン
  * @return 出してよいか
@@ -536,8 +539,12 @@ export function isleActFits(story: StoryNow | null | undefined, act: IsleAct): b
   const k = kindOf(st.step);
   if (k !== null && ONLY_STORY.has(k)) return false;
   if (st.step === "k77:pick" || st.step === "k77:shake") return act.kind === "gather" && act.point === st.step.slice("k77:".length);
+  if (COOKING.test(st.step)) return act.kind === "gather" || (act.kind === "spot" && act.id === "kitchen");
   return true;
 }
+
+/** 料理を作る物語の手順（第3話の作る・第4話の40回・第6話の2つ目のレシピ。`now.ts` の `COOK_STEP` と同じ） */
+export const COOKING = /^k77:(cook|cook2|n:cook:\d+)$/;
 
 /* ======================================================= 板を開く・身に付ける */
 
