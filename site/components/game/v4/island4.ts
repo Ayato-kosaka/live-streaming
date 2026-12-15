@@ -273,6 +273,23 @@ const INN_D = 100;
 const INN_H = 285;
 /** 宿の中庭（台所。コンロを並べる）。宿の棟の正面の南。南は環状の大通りへ開く */
 const COURT = { x: INN_X, y: 1615, rx: 200, ry: 72 } as const;
+/**
+ * **中庭のコンロの置き場**（K-70・V-C03-8。`district.ts` の `STOVES4` がこの並び）。中庭の口（宿の立つ所）から近い順に、
+ * はじめの3台（K-70 の段1）は口の両わきの前の列と奥の列の西、4台めは奥の列の東、共同クエストで増える2台は中庭の両はし。
+ * 奥の列は前の列の絵の上のふちより奥に置き、前のコンロの絵が奥に立つ人を隠さない。まん中（口から宿の戸口への通り道）は空ける
+ */
+const STOVE_SLOTS: XY[] = (
+  [
+    [-75, 45],
+    [75, 45],
+    [-80, -35],
+    [100, -35],
+    [-165, 5],
+    [165, 5],
+  ] as XY[]
+).map(([dx, dy]) => [COURT.x + dx, COURT.y + dy]);
+/** はじめから開いているコンロの数（K-70 の段1）。島の絵は、遊ぶ人の段を受けるまでこの数を開いた姿で描く */
+const STOVES_OPEN_AT_START = 3;
 /** 宿の立つ所は中庭の口（環状の大通りの北の歩道。広場から見える） */
 export const INN: HouseDef = { ...house("inn-court", INN_X, INN_DOOR, INN_W, INN_D, INN_H, "han"), stand: [INN_X, 1700] };
 
@@ -287,6 +304,8 @@ const SKOPJE_SHOPS: [number, number][] = [
   [1850, 130],
   [2075, 150],
 ];
+/** 料理通りの奥の店（西のスコピエの店）の前の立つ所（物語の第7話で子猫が待つ所） */
+const EAT_BACK: XY = [SKOPJE_SHOPS[0][0], BAZAAR_DOOR + STAND_OLD + 8];
 /** 市場（屋台は通りの北のふちに並ぶ。立つ所は通りの上） */
 const MARKET_X = 2400;
 
@@ -463,7 +482,7 @@ const PATHS: PathDef[] = [
   path("tower-terrace", "lane", "cobble-rough", [[STEP_X.tower, TOWER_DOOR + 35], [TOWER_X + 60, TOWER_DOOR + 35]], W_LANE, "old"),
   steps("steps-far-e", STEP_X.far, yAt(LANE2, STEP_X.far), yAt(RING, STEP_X.far) - 30),
   /* 宿の戸口の前（中庭の北のふち）と、中庭の口から環状の大通りへ */
-  path("inn-court", "lane", "cobble-rough", [[COURT.x - 150, INN_DOOR + 35], [COURT.x + 150, INN_DOOR + 35]], W_LANE, "old"),
+  path("inn-court", "lane", "cobble-rough", [[COURT.x - 40, INN_DOOR + 35], [COURT.x + 40, INN_DOOR + 35]], W_LANE, "old"),
   path("inn-gate", "lane", "cobble-rough", [[COURT.x, INN_DOOR + 35], [COURT.x, RING_N]], W_LANE, "old"),
   /* 旧市街のすそ: 川沿いの路地（市場の通りから南へ。環状の大通りと島の外へ出る大通りを渡り、公園の小道へ続く）と、
      市場の通りの西の橋のたもとから川沿いを下りて川沿いの路地へ出るすその路地 */
@@ -781,6 +800,9 @@ const DECOR_R4: Record<string, number> = {
   "city-gate": 0,
   "city-wall": 22,
   "courtyard-well": 16,
+  "court-stove-open": 0,
+  "court-stove-closed": 0,
+  "npc-kittens": 0,
   "flower-box": 6,
   cheshma: 16,
 };
@@ -1063,6 +1085,10 @@ function decorOf(geo: Geo4 | null): PropDef[] {
     if (!nearPath(x, y, 16) && clearOf(x, y, 14)) placed.push(prop("park", "tree-plum", x, y, dx > 0));
   }
   /* 市場の屋台・飲食店街の店構え・バスターミナルのバス */
+  /* 宿の中庭のコンロ（はじめの段の数だけ開いた姿、残りは布をかぶせた姿。押すと宿の台所へ） */
+  STOVE_SLOTS.forEach(([x, y], i) => placed.push(prop("kitchen-stoves", i < STOVES_OPEN_AT_START ? "court-stove-open" : "court-stove-closed", x, y, i % 2 === 1, "kitchen")));
+  /* 子猫2匹（第7話。料理通りの奥の店の前。戸口の東の脇の軒下に座らせ、通りと遊ぶ人の立つ所はあける） */
+  placed.push(prop("story-kittens", "npc-kittens", EAT_BACK[0] + 34, BAZAAR_DOOR + 6));
   /* バスは乗り場の建物の前（島の外へ出る大通り）に停まる */
   placed.push(...STALLS, ...EATERY_FRONT, prop("terminal", "errand-coach", TERMINAL_X, Y_BLVD + 20));
   /* 城壁の門（市場の通りの東の端の石段の口。環状の大通りから旧市街へ入る門）と名残の壁 */
@@ -1105,6 +1131,7 @@ export const PLAZA = SQUARE;
 export const RING_PATH: readonly XY[] = RING;
 export const TOWN_AREAS: readonly (readonly XY[])[] = TOWN_AREA;
 export const COURTYARD = COURT;
+export const STOVES_AT: readonly XY[] = STOVE_SLOTS;
 export const TERMINAL_AT: XY = TERMINAL_STAND;
 export const TOWER_AT: XY = FACILITIES.find((f) => f.id === "tower")!.stand;
 export const FACILITY_HOMES: readonly HomeDef[] = FACILITIES;

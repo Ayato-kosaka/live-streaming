@@ -213,6 +213,12 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
   /* 案内鳥（乗り場の広場。`keepers.ts`）。絵は送り状の案内鳥（`/tip/bird-receive.webp`。名札の `/tip/bird-s.webp` と同じ立ち姿）。
      借りる絵は無い（おつかいの小鳥は別の役。目録の行が消えたら描かない。G-79） */
   ["npc-guide", K_GUIDE, 36, 39, { game: "npc-guide" }],
+  /* 子猫2匹（物語の第7話。料理通りの奥の店の前に座る島の立ち姿。会話の顔は `npc-kitten`）。人物と同じ縮尺で背 20 前後。
+     借りる絵は無い（目録の行が消えたら描かない） */
+  ["npc-kittens", K_PROP, 20, 22, { game: "npc-kittens" }],
+  /* Ver.4 の島の宿の中庭のコンロ（開いた姿・布をかぶせた姿）。V3 のかまどと同じ絵と縮尺（K_STOVE）で、置き場は島の定義の飾り */
+  ["court-stove-open", K_STOVE, 75, 71, { game: "stove-1:open" }],
+  ["court-stove-closed", K_STOVE, 76, 70, { game: "stove-1:closed" }],
   /* 空き地（割り当てたときに描く。いまは描かない） */
   ...(["lot-a", "lot-b", "lot-c", ...Array.from({ length: 15 }, (_, i) => `lot-r${String(i + 1).padStart(2, "0")}`)].map(
     (k): [string, number, number, number, Borrow] => [k, K_LANDMARK, 54, 110, { game: "plot-scaffold" }],

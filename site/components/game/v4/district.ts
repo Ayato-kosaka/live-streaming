@@ -31,6 +31,7 @@ import {
   REST_RING,
   REST_OLD,
   RING_PATH,
+  STOVES_AT,
   TERMINAL_AT,
   TOWER_AT,
   TOWN_AREAS,
@@ -158,16 +159,10 @@ export const DECK4: XY = TOWER_AT;
 /**
  * **島のコンロの置き場**（隊商宿の中庭）。番号順に開く（K-70 の `byTier`）。宿の戸口の前の通り道（まん中）を空け、
  * 中庭の口（宿の立つ所）から近い順（はじめの3台は口の両わきの前の列と奥の列の西、4台めは奥の列の東、共同クエストで増える
- * 2台は中庭の両はし。奥の列は前の列の絵の上のふちより奥に置き、前のコンロの絵が奥に立つ人を隠さない）
+ * 2台は中庭の両はし。奥の列は前の列の絵の上のふちより奥に置き、前のコンロの絵が奥に立つ人を隠さない）。
+ * 並びは島の定義（`island4.ts` の `STOVE_SLOTS`）が持ち、島の絵（中庭の飾りのコンロ）と同じ点を使う
  */
-export const STOVES4: readonly XY[] = [
-  [COURTYARD.x - 75, COURTYARD.y + 45],
-  [COURTYARD.x + 75, COURTYARD.y + 45],
-  [COURTYARD.x - 80, COURTYARD.y - 35],
-  [COURTYARD.x + 100, COURTYARD.y - 35],
-  [COURTYARD.x - 165, COURTYARD.y + 5],
-  [COURTYARD.x + 165, COURTYARD.y + 5],
-]
+export const STOVES4: readonly XY[] = STOVES_AT;
 
 /* ---------------------------------------------------------------- 休む場所（V-D03-4・V-D05-5・K-75・VU-57） */
 
