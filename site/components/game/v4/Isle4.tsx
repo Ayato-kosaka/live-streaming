@@ -53,10 +53,10 @@ import { useAuth } from "@/lib/auth";
 import { useHeld, useResidentShow } from "@/lib/liveStats";
 import Icon from "@/components/ui/IconCore";
 import Say from "@/components/ui/Say";
-import { HERO, UI } from "@/content/voice";
+import { HERO } from "@/content/voice";
 import { PLACES } from "@/components/island/layout";
 import { rosterOf } from "@/components/island/roster";
-import { MATERIALS, PETS, PLOTS, isPlaced, type IslandState, type MaterialId } from "@/content/game";
+import { MATERIALS, PETS, PLOTS, isPlaced, plotOrder, type IslandState, type MaterialId } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { RESIDENTS } from "@/content/residents";
 import { charImg } from "@/lib/charImg";
@@ -547,18 +547,24 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /* 宿の中庭のコンロの開いている台数（口の `cook.stoves`。K-70）。描き手が島の定義の並びの前からこの台数を開いた姿で描く。
      クッキングがまだ開いていない人は欄が無いので、島の定義の姿（はじめの3台）のまま */
   const courtOpen = (view as (View4 & { cook?: { stoves?: number } }) | null)?.cook?.stoves ?? null;
+  /*
+   * 島に描く予定地は、**建った名所と、いま建てている1つだけ**（見た日の順の頭。ほかの予定地は何も置かない＝雪のまま。
+   * 描き手は `v4` を渡すと置かれていない予定地を描かない）。置かれた時を持たない島（見本・巡回の偽の DB）では
+   * `isPlaced` が建設中の上限の軒数を返すので、ここで1つに絞る（工事の姿が島に何軒も並ばない。Q1-2）
+   */
+  const building = useMemo(() => plotOrder().find((p) => !island?.open[p.id] && isPlaced(island ?? { open: {} }, p.id))?.id ?? null, [island]);
   const sceneView = useMemo<SceneView>(
     () => ({
       stoves: null,
       errand: null,
       built: Object.fromEntries(PLOTS.map((p) => [p.id, !!island?.open[p.id]])),
-      placed: Object.fromEntries(PLOTS.map((p) => [p.id, isPlaced(island ?? { open: {} }, p.id)])),
+      placed: Object.fromEntries(PLOTS.map((p) => [p.id, !!island?.open[p.id] || p.id === building])),
       wear: wearOf4(hold, WEAR_OK),
       skew: 0,
       guide: null,
       court: courtOpen,
     }),
-    [island, hold, courtOpen],
+    [island, building, hold, courtOpen],
   );
   useEffect(() => {
     scene.current?.setView(sceneView);
@@ -1223,7 +1229,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
           : <Route4 view={null} onClose={closeSheet} onGo={goRoute} />
       : null;
 
-  /* HUD の置き場を、島の枠へ渡す（枠の「島をながめる」「見わたす」を左の列へ移す。`isle4.css`） */
+  /* HUD の置き場を、島の枠へ渡す（枠の「島をながめる」を左上の帯の下へ移す。`isle4.css`） */
   useEffect(() => {
     const frame = els.host.closest<HTMLElement>(".gi-frame");
     if (!frame) return;
@@ -1237,8 +1243,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   }, [els.host]);
   /** HUD を消す（会話・全画面。世界を残す板とメニューのあいだは残す。VU-14） */
   const hudHidden = !!talk || held || (!!boardId && !WORLD4.has(boardId)) || sheet?.kind === "landmark" || sheet?.kind === "signin" || sheet?.kind === "studio";
+  /* 島民レベル・習熟度の祝いは、会話・全画面のあいだ待たせ、閉じてから出す（カードが会話と台所の画面をふさいでいた。Q1-3） */
+  const holdGain = notices.hold;
+  useEffect(() => holdGain(hudHidden), [hudHidden, holdGain]);
 
-  const zoomBtn = useLookAround(scene, mode, els);
 
   return (
     <div className="gi-play p4" data-ready={ready ? "1" : undefined} data-sheet={sheet ? "1" : undefined}>
@@ -1251,16 +1259,16 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
       <PurseBand4 purse={purse} />
 
-      {shownAction && !sheet && !talk && zoomBtn.zoom === "big" && (
+      {shownAction && !sheet && !talk && (
         <button className={`play-act is-${shownAction.tone}`} onClick={shownAction.run} disabled={busy}>
           <span>{shownAction.label}</span>
           {shownAction.tone === "go" && <Icon name="right" size={18} />}
         </button>
       )}
 
-      {/* 自動で歩く（いまの G-128）。行き方の足あとが出ているあいだ、決めるボタンの上に出る。歩いている途中・見わたしの
-          あいだ・板・会話・メニュー・物語が歩くのを止めているあいだは出さない */}
-      {route && !route.auto && mode === "near" && !sheet && !talk && !held && !props.menuOpen && zoomBtn.zoom === "big" && (
+      {/* 自動で歩く（いまの G-128）。行き方の足あとが出ているあいだ、決めるボタンの上に出る。歩いている途中・板・会話・
+          メニュー・物語が歩くのを止めているあいだは出さない。Ver.4 に「見わたす」は置かない（VU-13。左上は帯と「島をながめる」だけ） */}
+      {route && !route.auto && mode === "near" && !sheet && !talk && !held && !props.menuOpen && (
         <button type="button" className={shownAction ? "play-auto is-up" : "play-auto"} onClick={() => scene.current?.walkRoute()}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <ellipse cx="8" cy="15" rx="3.2" ry="4.6" fill="currentColor" transform="rotate(-12 8 15)" />
@@ -1272,7 +1280,6 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
       {talk && <Talk t={talk} onNext={nextTalk} onClose={() => closeTalk(true)} />}
 
-      {zoomBtn.node}
 
       <Hud4
         ref={menuBtn}
@@ -1313,40 +1320,4 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       {notices.node}
     </div>
   );
-}
-
-/** 見わたす ↔ もどる（いまの版の層と同じボタン。G-131・G-144） */
-function useLookAround(scene: { current: Scene | null }, mode: PlayProps["mode"], els: PlayProps["els"]) {
-  const [zoom, setZoom] = useState<"big" | "small">("big");
-  const flip = useCallback(() => {
-    const next = zoom === "big" ? "small" : "big";
-    setZoom(next);
-    scene.current?.setZoom(next);
-  }, [zoom, scene]);
-  useEffect(() => {
-    if (mode === "near") return;
-    setZoom("big");
-    scene.current?.setZoom("big", { instant: true });
-  }, [mode, scene]);
-  useEffect(() => {
-    els.stickBase.toggleAttribute("data-look", zoom === "small");
-  }, [zoom, els]);
-  const back = zoom === "small";
-  const node = (
-    <button type="button" className="gi-zoom" data-zoom={zoom} onClick={flip} aria-label={zoom === "big" ? UI.peek : UI.peekBack}>
-      <svg className="gi-zoom-art" viewBox="0 0 48 48" width={52} height={52} aria-hidden="true">
-        <circle cx="24" cy="24" r="21.5" fill={back ? "#d9efff" : "#fff8ea"} stroke="#a86115" strokeWidth="2.5" />
-        <path d="M17 15.5h4.4v6.2H17zM26.6 15.5H31v6.2h-4.4z" fill="#8f5524" stroke="#5b3a15" strokeWidth="1.8" strokeLinejoin="round" />
-        <path d="M21.4 19.5h5.2v4.2h-5.2z" fill="#6b4220" stroke="#5b3a15" strokeWidth="1.8" strokeLinejoin="round" />
-        <circle cx="17.6" cy="28.4" r="6.6" fill="#b8763a" stroke="#5b3a15" strokeWidth="2.2" />
-        <circle cx="30.4" cy="28.4" r="6.6" fill="#b8763a" stroke="#5b3a15" strokeWidth="2.2" />
-        <circle cx="17.6" cy="28.4" r="3.6" fill="#bfe3fb" stroke="#5b3a15" strokeWidth="1.4" />
-        <circle cx="30.4" cy="28.4" r="3.6" fill="#bfe3fb" stroke="#5b3a15" strokeWidth="1.4" />
-      </svg>
-      <span className="gi-zoom-cap" aria-hidden="true">
-        {zoom === "big" ? UI.peekCap : UI.peekBackCap}
-      </span>
-    </button>
-  );
-  return { zoom, node };
 }
