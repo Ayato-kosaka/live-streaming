@@ -14,7 +14,8 @@
  * 捌けて受け取れる**ことは LO-1。**改造したクライアントが言い張れるものが無い**ことは LK-1。
  *
  * 足（確かめ）は条ごと。名前の頭は 編集所 ED（V-B08-n が ED-n）・共同と個人 FT（V-F03-n が FT-n）・
- * 付せんの特典 TP（V-A06-n が TP-n）・付せんの口 API・行動の数え EV・ログアウト LO・言い張り LK・試算 SIM。
+ * 付せんの特典 TP（V-A06-n が TP-n）・付せんの口 API・行動の数え EV・ログアウト LO・言い張り LK・試算 SIM・
+ * 画面に返す素材の絵 VW。
  *
  * ## 対照
  *
@@ -77,6 +78,8 @@ function envOf(patches) {
   if (cache.has(key)) return cache.get(key);
   const holder = {};
   const qg = load(STOCK, {holder});
+  /** 美食家の在庫（料理の写真。VW-1 が素材の絵の参照を、受け口と別に引く） */
+  const dishes = qg.QUIZ_DISHES4;
   const one = (name, stubs = {}) =>
     load(name, {holder, patches: only(patches, closure(name)), stubs: {[STOCK]: qg, ...stubs}});
   const env = {
@@ -92,6 +95,7 @@ function envOf(patches) {
     en: one("game/v4/engine"),
     parts: one("game/v4/parts"),
     h4: one("game/v4/http4", {crypto: fixedCrypto(7)}),
+    dishes,
   };
   /* 編集所の一式は、受け口（parts）と同じ読み込みの中の1枚を使う（細工が同じものに当たるように） */
   env.ed = load("game/v4/studio", {holder,
@@ -534,6 +538,38 @@ add("LO-1 列を K-42 本で埋めてログアウトし、時刻だけ進めて�
 
 /* ---------------- 言い張れないこと ---------------- */
 
+add("VW-1 画面に返す素材の行（持ち物の素材・編集中・つぎに編集・できあがり）は、持ち物と図鑑と同じ素材の絵の参照（料理の写真・名所の写真と、動画か写真かの印）を持ち、それ以外の欄（クイズの答えなど）を持たない（V-H03-1・VU-60・Q-11）", (env) => {
+  const {v: vs, f: fs} = samples(env);
+  const keys = [1, 2, 3, 4, 5].map((star) => V(env, star));
+  const fk = F(env);
+  /* 動画5本と写真1本を入れ、動画1本と写真1本を持ち物に残す */
+  let s = quiet(env, {media: {...Object.fromEntries(keys.map((k) => [k, 2])), [fk]: 2}});
+  s = ok(act(env, s, add1({...Object.fromEntries(keys.map((k) => [k, 1])), [fk]: 1})), "動画5本と写真1本を入れる");
+  /* 初めの2本が上がった直後に読む（時刻は口が返した終わる時刻から。2本が上がり、2本が編集中、2本が待ち） */
+  const first = Math.min(...view(env, s).busy.map((b) => b.endsAt));
+  const c = ctx({now: first + MIN});
+  const v = view(env, me(env, s, c), c);
+  const parts = {media: v.media, busy: v.busy, queue: v.queue, done: v.done.items};
+  for (const [k, xs] of Object.entries(parts)) need(xs.length > 0, `見本に ${k} の行が無い（見張れない）`);
+  const all = Object.values(parts).flat();
+  need(all.some((x) => x.key === fk), "写真素材の行が、編集所の画面に出ない");
+  /* 期待する絵は、受け口を通さずに引く（料理は美食家の在庫の写真・名所は名所の見え方の写真） */
+  const dish = env.dishes.find((d) => d.id === vs.common);
+  const lm = env.ph.landmarks4().find((l) => l.plot.id === fs.common);
+  need(dish && dish.photo && lm, "見本の料理か名所が引けない（見張れない）");
+  const want = {v: {photo: dish.photo, mark: "video"}, f: {photo: env.ph.landmarkView(lm).photo, mark: "camera"}};
+  for (const [k, xs] of Object.entries(parts)) {
+    for (const x of xs) {
+      const w = want[x.key.split(":")[0]];
+      need(x.media && x.media.photo === w.photo, `${k} の ${x.key} に素材の絵が無い・違う（${x.media && x.media.photo}）`);
+      need(x.media.mark === w.mark, `${k} の ${x.key} の印が違う（${x.media.mark}）`);
+      const extra = Object.keys(x.media).filter((f) => !["photo", "card", "v", "date", "mark"].includes(f));
+      need(!extra.length, `${k} の ${x.key} の絵の参照に、ほかの欄がある: ${extra}`);
+    }
+  }
+  return true;
+});
+
 add("LK-1 改造した画面が、終わる時刻・報酬・特典の数を言い張れない（口から余計な欄を送っても無視・形の違う本文は断る・付せんの特典を書く操作が無い）", async (env) => {
   const K = env.K;
   const vk = V(env, 2, "rare");
@@ -838,7 +874,7 @@ const breaks = {
   "ed-photo": {why: "写真素材を列に入れない（動画だけ）",
     patches: B("game/v4/studio", "const m = /^[vf]:[a-z0-9-]{1,60}:(\\d{1,2})$/.exec(key);",
       "const m = /^[v]:[a-z0-9-]{1,60}:(\\d{1,2})$/.exec(key);"),
-    red: ["ED-1", "ED-5", "ED-7", "FT-2", "LO-1"]},
+    red: ["ED-1", "ED-5", "ED-7", "FT-2", "LO-1", "VW-1"]},
   "ed-hobby": {why: "編集所を美食家の趣味にする",
     patches: B("game/v4/parts/studio", "type: \"edit.add\",", "type: \"edit.add\", hobby: \"gourmet\","),
     red: ["ED-1", "FT-2"]},
@@ -879,6 +915,12 @@ const breaks = {
     patches: B("game/v4/studio", "e.done.push({ key: l.key, at: now });",
       "e.done.push({ key: l.key.replace(/:\\d+$/, \":1\"), at: now });"),
     red: ["ED-9"]},
+  "vw-noart": {why: "画面に返す素材の行に、素材の絵の参照を付けない",
+    patches: B("game/v4/studio", "const media = (0, bookview_1.mediaRef4)(key);", "const media = null;"),
+    red: ["VW-1"]},
+  "vw-extra": {why: "素材の絵の参照に、絵のほかの欄を足す（画面に、絵のほかの手がかりが出る）",
+    patches: B("game/v4/studio", "const media = (0, bookview_1.mediaRef4)(key);", "const media = Object.assign({ key }, (0, bookview_1.mediaRef4)(key));"),
+    red: ["VW-1"]},
   "ed-noboost": {why: "時間の短縮を、編集に効かせない",
     patches: B("game/v4/studio", "function useBoost(e, lanes, now, ms) {\n", "function useBoost(e, lanes, now, ms) {\n    return;\n"),
     red: ["ED-9", "TP-4"]},

@@ -28,6 +28,7 @@
  */
 
 import {addItem4, bagEntries4, itemCount4, takeItem4} from "./bag";
+import {mediaRef4, type MediaRef4} from "./bookview";
 import {day4} from "./day";
 import {editMs4, gourmetLevel} from "./gourmet";
 import {K} from "./k.gen";
@@ -404,12 +405,17 @@ export function boostEdit(
 
 /* ======================================================= 画面に返す形 */
 
-/** 素材1つの見え方 */
+/**
+ * 素材1つの見え方。`media` は素材の絵の参照（写真の道・配信。持ち物と図鑑と同じ `mediaRef4` の1本。
+ * V-H03-1）。編集所の画面が、編集中・待ち・できた分・持っている素材を絵で並べる（VU-60）。
+ * 在庫から外した品は null
+ */
 export type MediaLine4 = {
   key: string;
   kind: "video" | "photo";
   name: string;
   star: number;
+  media: MediaRef4 | null;
 };
 
 /**
@@ -420,9 +426,10 @@ export type MediaLine4 = {
 function lineOf(key: string): MediaLine4 {
   const v = parseMediaKey(key);
   const star = Number(key.slice(key.lastIndexOf(":") + 1)) || 1;
-  return v ? {key, kind: v.kind, name: v.name, star: v.star} :
+  const media = mediaRef4(key);
+  return v ? {key, kind: v.kind, name: v.name, star: v.star, media} :
     {key, kind: key.startsWith("v:") ? "video" : "photo",
-      name: key.split(":")[1] ?? key, star};
+      name: key.split(":")[1] ?? key, star, media};
 }
 
 /** 画面に返す編集所の欄 */

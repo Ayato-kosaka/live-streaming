@@ -1,0 +1,236 @@
+"use client";
+
+/**
+ * **ショート編集所の画面。**（VU-60・VU-61・VU-16。仕組みは `docs/island-game-v4.md` 14章 V-B08）
+ *
+ * 施設の画面の型（`facility4.tsx` の `PlaceScreen4`。乗り場・台所と同じ）。上に編集所のイラスト。メニューからは
+ * 開かない（島の施設だけ。VU-16）。断りは知らせで1行返す（`ui/notice.tsx`）。
+ *
+ * - **素材の絵**（動画と写真。口の `media`。持ち物と図鑑と同じ参照 `mediaRef4`。V-H03-1）を持ち物と同じマス
+ *   （`ItemCell4`）で並べ、選んで「編集に入れる」（`edit.add`）
+ * - 編集中の1本は、素材の写真と**残りの時間の帯**（`TimeLeft4`。帯は進んだ分・字は「あと12分」）。時刻は口が返した
+ *   始めた時刻と終わる時刻だけから出す（V-B08-4）。時間短縮（ジュエル・広告。V-B08-9）は乗り場と同じ `Hurry4`
+ * - 始まる前の素材は、選んで持ち物にもどせる（`edit.back`。V-B08-8）
+ * - **仕上がり**は、できた素材の写真とコインの数を並べ、主役のボタン「受け取る」（`edit.take`）。受け取ったら
+ *   乗り場の受け取りと同じ板で、仕上がった素材の写真と「コイン +N」を返す（全画面では HUD の財布が消えているため）
+ * - 主役のボタンは1つ（VU-7）: 仕上がりがあれば「受け取る」、無ければ「編集に入れる」
+ * - 画面に「同時処理」「予約の列」などの内部の言い方と、列の上限・報酬の式を出さない（VU-8）
+ */
+
+import { useEffect, useRef, useState } from "react";
+import { Coin } from "../../../ui";
+import { placeOf } from "../../district";
+import type { Body4, Res4 } from "../../api4";
+import { boostLine, boostOf } from "../../Boost";
+import { ItemCell4 } from "../../ui/ItemCell4";
+import { Stars4 } from "../../ui/state";
+import Hurry4 from "./Hurry4";
+import { PlaceScreen4, useAct4, type PlaceProps4 } from "./facility4";
+import { Badge4, Mark4 } from "./Marks4";
+import { TimeLeft4, useNow4 } from "./Time4";
+import { clock4, editRoomOf, type Line4 } from "./fields4";
+import "./editroom4.css";
+
+/** 素材の写真（絵の無い素材は並べない。VU-10） */
+const photoOf = (x: Line4) => x.media?.photo ?? null;
+/** 素材の名前（動画か写真かを添える） */
+const nameOf = (x: Line4) => `${x.name}（${x.kind === "video" ? "動画" : "写真"}）`;
+
+/** 素材の写真の小さなカード（写真・動画か写真の印） */
+function Thumb({ x, size = 64 }: { x: Line4; size?: number }) {
+  const src = photoOf(x);
+  return (
+    <span className="er4-thumb" style={{ width: size, height: size }}>
+      {src ? <img src={src} alt="" draggable={false} /> : null}
+      <Badge4 k={x.kind === "video" ? "video" : "camera"} />
+    </span>
+  );
+}
+
+export default function EditRoom4({ view, busy, send, api, notice, onBack }: PlaceProps4) {
+  const e = editRoomOf(view);
+  const now = useNow4(15_000);
+  const act = useAct4(send, notice);
+  /** 入れる素材（鍵 → 本数） */
+  const [sel, setSel] = useState<Record<string, number>>({});
+  /** もどす素材（始まる前の1つ） */
+  const [back, setBack] = useState<string | null>(null);
+  /** 受け取った（乗り場の受け取りと同じ板） */
+  const [got, setGot] = useState<{ coins: number; items: Line4[] } | null>(null);
+  const apiRef = useRef(api);
+  apiRef.current = api;
+
+  /* 次の1本が仕上がる時刻に、読み直す */
+  const due = e?.busy.length ? Math.min(...e.busy.map((b) => b.endsAt)) : null;
+  useEffect(() => {
+    if (!due) return;
+    const timer = window.setTimeout(() => void apiRef.current.me(), Math.min(30 * 60_000, Math.max(1000, due - Date.now() + 500)));
+    return () => window.clearTimeout(timer);
+  }, [due]);
+
+  const title = placeOf("edit")?.name ?? "ショート編集所";
+  if (!e) return null;
+
+  const room = Math.max(0, e.cap - e.used);
+  const media = e.media.filter((m) => photoOf(m));
+  const chosen = Object.entries(sel).filter(([k, n]) => n > 0 && media.some((m) => m.key === k));
+  const total = chosen.reduce((a, [, n]) => a + n, 0);
+  /* 選ぶ・外す（入れられる数を超えるときは、知らせで1行） */
+  const toggle = (key: string, have: number) => {
+    if (sel[key]) {
+      const rest = { ...sel };
+      delete rest[key];
+      setSel(rest);
+      return;
+    }
+    const n = Math.min(have, room - total);
+    if (n < 1) return notice({ text: "いまはこれ以上入れられません。仕上がってから、また入れてね。" });
+    setSel({ ...sel, [key]: n });
+  };
+  const add = async () => {
+    if (!total) return;
+    const r = await act({ type: "edit.add", items: Object.fromEntries(chosen) });
+    if (r.ok) setSel({});
+  };
+  const take = async () => {
+    const items = e.done.items;
+    const r = await act({ type: "edit.take" });
+    if (!r.ok) return;
+    const t = (r.got?.edit as { taken?: { n: number; coins: number } } | undefined)?.taken;
+    if (t) setGot({ coins: t.coins, items });
+  };
+  /* 時間短縮の結果は知らせで返す（乗り場と同じ） */
+  const hurry = async (body: Body4): Promise<Res4> => {
+    const r = await act(body);
+    if (r.ok && r.got?.boost) notice({ text: boostLine(r.got) ?? "", tone: "done" });
+    return r;
+  };
+
+  const lanes = Array.from({ length: e.lanes }, (_, i) => e.busy.find((b) => b.lane === i + 1) ?? null);
+  const queue = e.queue.filter((q) => photoOf(q));
+  const backNow = queue.find((q) => q.key === back) ?? null;
+  const boost = boostOf(view);
+  const doneItems = e.done.items.filter((x) => photoOf(x));
+
+  /* 一番の操作（1つ）: 仕上がりがあれば受け取る、無ければ選んだ素材を編集に入れる */
+  const main = e.done.n ? (
+    <button type="button" className="u4-btn" disabled={busy} onClick={() => void take()}>
+      仕上がったショートを受け取る
+    </button>
+  ) : media.length ? (
+    <>
+      {room < 1 ? <p className="pl4-foot-line">いまは編集でいっぱいです。仕上がったら、また入れてね</p> : null}
+      <button type="button" className="u4-btn" disabled={busy || !total} onClick={() => void add()}>
+        <Mark4 k="film" size={22} />
+        {total ? `編集に入れる（${total}本）` : "入れる素材を選んでね"}
+      </button>
+    </>
+  ) : null;
+
+  return (
+    <PlaceScreen4 place="edit" title={title} help="studio" onBack={onBack} main={main}>
+      {e.done.n ? (
+        <section className="er4-done" aria-label="できあがり">
+          <h3 className="pl4-h">できあがり</h3>
+          <ul className="er4-done-list">
+            {doneItems.slice(0, 8).map((x) => (
+              <li key={x.key}>
+                <Thumb x={x} size={72} />
+                <Stars4 n={x.star} size={12} />
+                {x.n > 1 ? <span className="u4-count">{x.n}</span> : null}
+              </li>
+            ))}
+          </ul>
+          <p className="er4-done-coins">
+            <Coin n={`+${e.done.coins.toLocaleString("ja-JP")}`} size={22} />
+          </p>
+        </section>
+      ) : null}
+
+      <h3 className="pl4-h">
+        編集中
+        {e.lastAt && e.lastAt > now ? <small className="er4-last">ぜんぶ仕上がるのは {clock4(e.lastAt)}ごろ</small> : null}
+      </h3>
+      <ul className="er4-lanes">
+        {lanes.map((b, i) =>
+          b ? (
+            <li key={i} className="er4-lane">
+              <Thumb x={b} />
+              <span className="er4-lane-main">
+                <span className="er4-lane-name">
+                  <b>{b.name}</b>
+                  <Stars4 n={b.star} size={14} inline />
+                </span>
+                <TimeLeft4 from={b.startedAt} to={b.endsAt} now={now} label={`${b.name}の編集`} />
+              </span>
+            </li>
+          ) : (
+            <li key={i} className="er4-lane is-free">
+              あいています
+            </li>
+          ),
+        )}
+      </ul>
+      {e.busy.length && boost && boost.edit ? <Hurry4 b={boost} aim={{ target: "edit" }} cost={boost.edit} label="いますぐ仕上げる" busy={busy} send={hurry} /> : null}
+
+      {queue.length ? (
+        <>
+          <h3 className="pl4-h">つぎに編集</h3>
+          <ul className="u4-grid er4-queue">
+            {queue.map((q, i) => (
+              <li key={`${q.key}-${i}`} className="er4-cell">
+                <ItemCell4 art={photoOf(q)!} name={nameOf(q)} n={q.n} star={q.star} selected={back === q.key} onClick={() => setBack(back === q.key ? null : q.key)} />
+                <Badge4 k={q.kind === "video" ? "video" : "camera"} size={12} />
+              </li>
+            ))}
+          </ul>
+          {backNow ? (
+            <button type="button" className="u4-btn is-sub er4-back" disabled={busy} onClick={() => void act({ type: "edit.back", key: backNow.key, n: 1 }).then((r) => r.ok && setBack(null))}>
+              <Mark4 k="back" size={18} />
+              {backNow.name}を持ち物にもどす
+            </button>
+          ) : null}
+        </>
+      ) : null}
+
+      <h3 className="pl4-h">素材</h3>
+      {media.length ? (
+        <ul className="u4-grid er4-media">
+          {media.map((m) => (
+            <li key={m.key} className="er4-cell">
+              <ItemCell4 art={photoOf(m)!} name={nameOf(m)} n={m.n} star={m.star} selected={!!sel[m.key]} onClick={() => toggle(m.key, m.n)} />
+              <Badge4 k={m.kind === "video" ? "video" : "camera"} size={12} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="pl4-empty">動画と写真の素材は、料理通りのお店と、名所を撮ると手に入るよ。</p>
+      )}
+
+      {got ? (
+        <>
+          <div className="st4-got-scrim" onClick={() => setGot(null)} aria-hidden="true" />
+          <div className="st4-got" role="dialog" aria-modal="true" aria-label="ショートが仕上がった" data-got="edit">
+            <h3>ショートが仕上がった！</h3>
+            <ul className="er4-got-list">
+              {got.items
+                .filter((x) => photoOf(x))
+                .slice(0, 6)
+                .map((x) => (
+                  <li key={x.key}>
+                    <Thumb x={x} size={72} />
+                  </li>
+                ))}
+            </ul>
+            <span className="st4-coins">
+              <Coin n={`+${got.coins.toLocaleString("ja-JP")}`} size={24} />
+            </span>
+            <button type="button" className="u4-btn" onClick={() => setGot(null)} autoFocus>
+              コインを受け取った
+            </button>
+          </div>
+        </>
+      ) : null}
+    </PlaceScreen4>
+  );
+}
