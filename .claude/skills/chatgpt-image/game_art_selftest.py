@@ -23,6 +23,9 @@
 11. 配信の写真の参照・料理の焼き方
 12. 第5周の落ちの直し: アーチの橋の A9（水平は通り、傾けた橋と斜め45°は落ちる）・縁の靄（trim_haze）・alpha の丸め（alpha_step）・
     区画に重ねる作物（bakeAs overlay。下の絵と同じ縦横・同じ足元・土の箱に収まる）
+13. 画像の第2便: 描き直しで art.json の face を残す（対照: 残す項目から外すと捨てる）・島の絵（art.json の鍵）を参照に・
+    段の番号を目録の order から・組ごとの A3（組をまたぐ対は測らない）・1単位 ppu px への拡大（足りない絵だけ AI）・
+    車輪と脚で立つ物の A9（水平の車は通り、傾けた車と斜め45°の家は落ちる）
 """
 from __future__ import annotations
 
@@ -534,6 +537,21 @@ def main() -> int:
          and "焼いた背" in dr2["h0"]["checks"]["A1"]["value"],
          f"13e 1単位 10px（背 100 → {dr['h0']['ppu']['obj_h']}px）: 足りない絵だけ AI で拡大（{len(calls)}回）し、"
          f"多い絵は縮める（{dr['h1']['ppu']['obj_h']}px）。A1 は焼いた背で見る")
+    # 13f 車輪で立つ物: 半分ずつの線は車輪のあいだで ∧ に折れるが、接地の線が水平なら通す（傾けた車・V の字は落ちる）
+    def car(tilt_deg=0.0):
+        b = np.zeros((600, 1400, 4), np.uint8)
+        b[150:460, 150:1250] = (0xF2, 0xC2, 0x30, 255)             # 車体（下端 460）
+        yy, xx = np.mgrid[0:600, 0:1400]
+        for cx in (360, 1040):                                        # 車輪（下端 540。あいだは 80px 上の車体の下）
+            b[(yy - 460) ** 2 + (xx - cx) ** 2 <= 80 ** 2] = (0x40, 0x40, 0x48, 255)
+        if tilt_deg:
+            return np.asarray(Image.fromarray(b, "RGBA").rotate(tilt_deg, resample=Image.BICUBIC, expand=False))
+        return b
+    c_flat = g.measure(car(), 100, None, None)["A9"]
+    c_tilt = g.measure(car(5), 100, None, None)["A9"]
+    c_v = g.measure(house(tilt=True), 100, None, None)["A9"]
+    want(c_flat[0] and "接地の線" in c_flat[1] and not c_tilt[0] and not c_v[0],
+         f"13f 車輪で立つ水平の車は A9 を通る（{c_flat[1][-30:]}）。5° 傾けた車（{c_tilt[1][:24]}）と斜め45°の家は落ちる")
     print("通った" if not bad else f"落ちた {len(bad)}")
     return 1 if bad else 0
 

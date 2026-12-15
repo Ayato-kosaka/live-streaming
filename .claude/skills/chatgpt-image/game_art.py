@@ -1098,7 +1098,25 @@ def measure(tidy, need: float, est: int | None, webp_bytes: int | None, final_h:
         return math.degrees(math.atan(p[0]))
     mid = (x0 + x1) / 2
     la_, ra_ = slope(xs[xs < mid]), slope(xs[xs >= mid])
-    r["A9"] = (abs(la_) <= 3 and abs(ra_) <= 3, f"足元の線 左 {la_:+.1f}°・右 {ra_:+.1f}°（戸口の向きは目で見る）")
+    a9 = abs(la_) <= 3 and abs(ra_) <= 3
+    a9t = f"足元の線 左 {la_:+.1f}°・右 {ra_:+.1f}°（戸口の向きは目で見る）"
+    if not a9 and len(xs) >= 8:
+        # 車輪・脚で立つ物: 半分ずつの線は車輪と車輪のあいだの車体の下で ∧ に折れて落ちる（2026-12-15 市バス
+        # 左 −9.5°・右 +4.7°。路線バスと小型バスも同じ形で落ちていた）。左右の外側 40% でいちばん下の点
+        # （地に着く車輪・脚）どうしを結ぶ線が 3° 以内で、そのあいだにその線より下へ出る列が無いときだけ通す。
+        # 斜め45°の V の字はまん中の角が線より下へ出るので落ちたまま、まっすぐ傾いた下端は線そのものが傾くので落ちたまま
+        span = xs.max() - xs.min()
+        lx, rx = xs[xs <= xs.min() + span * 0.4], xs[xs >= xs.max() - span * 0.4]
+        xl, xr = lx[np.argmax(bot[lx])], rx[np.argmax(bot[rx])]
+        yl, yr = float(bot[xl]), float(bot[xr])
+        if xr > xl:
+            ca = math.degrees(math.atan((yr - yl) / (xr - xl)))
+            inner = xs[(xs > xl) & (xs < xr)]
+            below = float((bot[inner] - (yl + (inner - xl) * (yr - yl) / (xr - xl))).max()) if len(inner) else 0.0
+            if abs(ca) <= 3 and below <= max(4.0, oh * 0.03):
+                a9 = True
+                a9t += f"・車輪と脚の接地の線 {ca:+.1f}°（あいだに線より下の列なし）で通す"
+    r["A9"] = (a9, a9t)
     # A11 台なし・足もとの雪の縁は物の背の 6% 以下
     rim_rows = 0
     # 雪は白から青みの影の雪（#B9C5DF・彩度 0.12〜0.17）まで。明るく（いちばん暗い成分 0.70 以上）・色の幅 0.20 以下・

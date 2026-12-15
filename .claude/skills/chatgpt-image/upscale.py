@@ -5,7 +5,8 @@ ChatGPT の絵は長い辺 1536px までなので、背 270〜600 単位の建�
 島の建物 39枚を同じ型の拡大で 10px に届かせた（`docs/island-game.md` 17.1）。その手順を道具にしたもの:
 
 1. 透明な所の色を、いちばん近い見えている画素の色で埋める（埋めないと、拡大が縁に黒いにじみを足す）
-2. 色を 4倍に拡大する（256px の升に切って、縁を 16px 重ねて回す。メモリを 1GB 前後に抑える）
+2. 色を 4倍に拡大する（384px の升に切って、縁を 16px 重ねて回す）。欲しい倍率が 4 より小さければ、先に「4倍して欲しい寸法の
+   1.15 倍」まで縮めてから拡大する（計算は入力の画素に比例。2026-12-15、共用の箱で1枚 10分を超えたので）
 3. **縁の黒い線を消す:** 元の絵を Lanczos で同じ寸法に伸ばした絵の、近く（7px）の最小と最大の間に色を収める
    （この型の拡大は輪郭に黒い線を足す。2026-12-09 に同じやり方で消した。元の寸法に縮めた色の差は平均 3〜8）
 4. 透明度は Lanczos で伸ばす（拡大の型は透明度を知らない）
@@ -26,7 +27,9 @@ from pathlib import Path
 WEIGHTS_URL = "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.2.4/RealESRGAN_x4plus_anime_6B.pth"
 WEIGHTS = Path.home() / ".cache/realesrgan/RealESRGAN_x4plus_anime_6B.pth"
 NAME = "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）"
-TILE, OVERLAP, CLAMP_PX = 256, 16, 7
+TILE, OVERLAP, CLAMP_PX = 384, 16, 7
+#: 4倍の拡大の前に、4倍してちょうど欲しい寸法の何倍になるまで縮めるか（計算は入力の画素に比例する。×1.7 の家なら 1/4 で済む）
+HEADROOM = 1.15
 
 _net = None
 
@@ -137,7 +140,11 @@ def upscale(arr, scale: float, enlarge=None):
     from scipy import ndimage as ndi
     H, W = arr.shape[:2]
     filled = fill_clear(arr)
-    rgb = filled[..., :3].astype(np.float32) / 255
+    pre = min(1.0, scale * HEADROOM / 4)
+    src = filled[..., :3]
+    if pre < 0.95:   # 欲しい寸法の 1.15 倍に届く分だけ拡大する。色の上限・下限は元の寸法の絵から取るので、細部は元の絵を越えない
+        src = np.asarray(Image.fromarray(src).resize((max(1, round(W * pre)), max(1, round(H * pre))), Image.LANCZOS))
+    rgb = src.astype(np.float32) / 255
     big = (enlarge or x4)(rgb)
     BH, BW = big.shape[:2]
     base = np.asarray(Image.fromarray(filled[..., :3]).resize((BW, BH), Image.LANCZOS)).astype(np.float32) / 255

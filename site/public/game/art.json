@@ -365,6 +365,27 @@
    "of": "f4ef93fa59b6"
   }
  },
+ "city-timisoara": {
+  "src": "/game/house/city-timisoara.webp",
+  "w": 3408,
+  "h": 3135,
+  "anchor": [
+   0.497,
+   0.978
+  ],
+  "lo": {
+   "src": "/game/lo/house/city-timisoara.webp",
+   "w": 852,
+   "h": 784,
+   "of": "f18637f14633"
+  },
+  "md": {
+   "src": "/game/md/house/city-timisoara.webp",
+   "w": 1704,
+   "h": 1568,
+   "of": "f18637f14633"
+  }
+ },
  "cobble-street:before": {
   "src": "/game/plot/cobble-street-before.webp",
   "w": 4787,
@@ -910,6 +931,15 @@
   "anchor": [
    0.48,
    0.98
+  ]
+ },
+ "errand-citybus": {
+  "src": "/game/facility/errand-citybus.webp",
+  "w": 1119,
+  "h": 571,
+  "anchor": [
+   0.451,
+   0.956
   ]
  },
  "errand-coach": {
