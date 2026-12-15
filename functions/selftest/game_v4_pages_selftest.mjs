@@ -15,7 +15,12 @@
  * - **VU-39 「？」の字は遊び方の節から引く**（`help4.ts`）: 「？」の字が遊び方の節の字と同じ・どの「？」も遊び方の
  *   1つの節に在る・V-X03-2 の画面を全部持つ・旧版の字（畑・種・肥料・病気・病院代など）が無い・2〜3文で数を書かない・
  *   内輪の言葉が無い。どの「？」も Ver.4 の画面のどこかの見出しに置いてある（画面の作り直しで置き場が替わっても、
- *   `site/components/game/v4/` の全部のファイルから探す）
+ *   `site/components/game/v4/` と、ゲーム・`/me`・`/tip` で同じ部品の着せ替え `site/components/wardrobe/` の全部の
+ *   ファイルから探す）。遊ぶ人の画面ができた「？」（`ON_PLAYER`）は、検証用の画面（`*Bench.tsx`）の外に置いてある
+ * - **「？」の説明の位置**（`Help4.tsx`・`help4.css`・`ui/panel.tsx`・`ui/ui4.css`）: 説明は押した「？」の見出しの行の
+ *   すぐ下に、画面の中で出る。見出しの行（板の `.u4-head`・見出しの部品の `.hp4-head`）が吹き出しの基準で、吹き出しは
+ *   その行の下に出し、幅と左右は見出しの下の中身（`.u4-body`）にそろえて画面の端から 8px の内側に収める
+ *   （2026-12-14 に直した。基準が無いと吹き出しが板の下の端、390×844 で y=852 の画面の外に出ていた）
  * - **VS-25 「開く」の手順**（`open4.ts`）: 図鑑・島民レベル・今日のデイリー・売店のアプリの棚を開いたとき、
  *   **いまの手順がその手順のときだけ1回**送る（2回目は送らない。届かなかったときだけ送り直す）。
  *   画面がその名前で送っていて、名前が物語の骨組み（`lib/game/v4/story.js` の `STORY`）に在る
@@ -114,6 +119,13 @@ const X03_2_BOARDS = [
   "travel", "cook", "gourmet", "photo", "pet", "level", "daily", "book",
   "wear", "shop", "market", "studio", "coop",
 ];
+/**
+ * 遊ぶ人の画面ができた「？」。検証用の画面（`*Bench.tsx`。VU-12 で遊ぶ人の画面から外す）に置いてあるだけでは数えない。
+ * 施設の画面（飲食店・塔・ペットの家・ショート編集所）と趣味の画面の札（図鑑・島クエスト）が遊ぶ人の画面に「？」を
+ * 置いたら、ここに足す（2026-12-15。着せ替えの「？」は `site/components/wardrobe/` にしか無く、見張りが検証用の
+ * 図鑑の画面の「？」で通っていた）
+ */
+const ON_PLAYER = ["travel", "cook", "level", "daily", "wear", "shop", "market"];
 /** VU-39 の章（はじめかた・歩きかた・メニュー・5つの趣味・島民レベル・デイリー依頼・持ち物・着せ替え・物語・島の地区） */
 const VU39_CHAPTERS = ["start", "walk", "menu", "hobby", "level", "daily", "bag", "wear", "story", "district"];
 
@@ -233,15 +245,51 @@ const checks = [
   },
   {
     key: "placed",
-    name: "X03-2 画面: どの「？」も Ver.4 の画面のどこかの見出しに置いてあり、いまの版の HELP を読む画面が無い",
+    name: "X03-2 画面: どの「？」も Ver.4 の画面（着せ替えの部品を含む）のどこかの見出しに置いてあり、遊ぶ人の画面ができたものは検証用の画面の外に在り、いまの版の HELP を読む画面が無い",
     run: (e) => {
       const placed = new Set();
+      const player = new Set();
       for (const [file, src] of Object.entries(e.v4src)) {
-        for (const m of src.matchAll(/<Head4[^>]*\bhelp="([a-z]+)"|<Help4 id="([a-z]+)"/g)) placed.add(m[1] ?? m[2]);
+        /* 見出し（`Head4`）・施設の画面の枠（`PlaceScreen4`）など、部品の `help="…"` と、`<Help4 id="…"` */
+        for (const m of src.matchAll(/<[A-Z]\w*\b[^>]*\bhelp="([a-z]+)"|<Help4 id="([a-z]+)"/g)) {
+          placed.add(m[1] ?? m[2]);
+          if (!/Bench\.tsx$/.test(file)) player.add(m[1] ?? m[2]);
+        }
         if (/\bHELP\b[^;]*from "(?:\.\.\/)+words"/.test(src)) return `${file} が いまの版の HELP を読む`;
       }
       const miss = X03_2_BOARDS.filter((id) => !placed.has(id));
-      return miss.length ? `どの画面にも置いていない「？」: ${miss.join("・")}` : true;
+      if (miss.length) return `どの画面にも置いていない「？」: ${miss.join("・")}`;
+      const benchOnly = ON_PLAYER.filter((id) => !player.has(id));
+      return benchOnly.length ? `検証用の画面にしか置いていない「？」: ${benchOnly.join("・")}` : true;
+    },
+  },
+  {
+    key: "h-pos",
+    name: "X03-2 位置: 「？」の説明は、見出しの行を基準にそのすぐ下へ、見出しの下の中身の幅で、画面の端から 8px の内側に出る",
+    run: (e) => {
+      /* CSS の1つの決まりの中身（字で探す。セレクタが行頭に在る形だけ） */
+      const rule = (css, sel) => {
+        const at = css.search(new RegExp(`(^|\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{`));
+        return at < 0 ? null : css.slice(at, css.indexOf("}", at));
+      };
+      const tip = rule(e.css["help4.css"], ".hp4-tip");
+      if (!tip) return "help4.css に吹き出し（.hp4-tip）の決まりが無い";
+      if (!/position: absolute;/.test(tip) || !/\btop: calc\(100% \+ \d+px\);/.test(tip)) {
+        return "吹き出しが、基準の行のすぐ下（top: calc(100% + …)）に出ない";
+      }
+      for (const [file, sel] of [["ui/ui4.css", ".u4-head"], ["help4.css", ".hp4-head"]]) {
+        const r = rule(e.css[file], sel);
+        if (!r || !/position: relative;/.test(r)) return `見出しの行（${sel}）が吹き出しの基準になっていない（基準が無いと、板の下の端の外に出る）`;
+      }
+      const panel = e.v4src["ui/panel.tsx"] ?? "";
+      const heads = [...panel.matchAll(/<header className="u4-head">([\s\S]*?)<\/header>/g)].map((m) => m[1]);
+      if (heads.length < 2 || !heads.every((h) => h.includes("{help}"))) return "板と全画面が、「？」を見出しの行（.u4-head）の中に置かない";
+      const help = e.v4src["Help4.tsx"] ?? "";
+      if (!help.includes('t.closest(".u4-head")') || !help.includes('querySelector(":scope > .u4-body")')) {
+        return "吹き出しの幅と左右を、見出しの下の中身（.u4-body）にそろえない";
+      }
+      if (!/let start = 8;/.test(help) || !/let edge = window\.innerWidth - 8;/.test(help)) return "吹き出しを画面の端から 8px の内側に収めない";
+      return true;
     },
   },
   {
@@ -425,21 +473,26 @@ const checks = [
 
 /* ================================================================ 一式 */
 
+/** ゲーム・`/me`・`/tip` で同じ部品の着せ替え（「？」の置き場はここ。`WearPanel.tsx`） */
+const WARDROBE = join(SITE, "components/wardrobe");
 /**
- * `site/components/game/v4/` の全部の .ts・.tsx（深さを問わない）。画面の作り直しでファイルの名前と置き場が替わっても、
- * 「？」の置き場と「開く」の送り手をここから探す
+ * `site/components/game/v4/` と `site/components/wardrobe/` の全部の .ts・.tsx（深さを問わない）。画面の作り直しで
+ * ファイルの名前と置き場が替わっても、「？」の置き場と「開く」の送り手をここから探す。着せ替えのものは `wardrobe/…` の名前
  */
 const V4SRC = (() => {
   const out = {};
-  const walk = (dir) => {
+  const walk = (root, dir, tag) => {
     for (const name of readdirSync(dir)) {
       const p = join(dir, name);
-      if (statSync(p).isDirectory()) walk(p);
-      else if (/\.tsx?$/.test(name)) out[p.slice(V4.length + 1)] = readFileSync(p, "utf8");
+      if (statSync(p).isDirectory()) walk(root, p, tag);
+      else if (/\.tsx?$/.test(name)) out[`${tag}${p.slice(root.length + 1)}`] = readFileSync(p, "utf8");
     }
   };
-  walk(V4);
-  if (Object.keys(out).length < 10) blind(`Ver.4 の画面のファイルが ${Object.keys(out).length} 本しか無い`);
+  walk(V4, V4, "");
+  const v4n = Object.keys(out).length;
+  if (v4n < 10) blind(`Ver.4 の画面のファイルが ${v4n} 本しか無い`);
+  walk(WARDROBE, WARDROBE, "wardrobe/");
+  if (Object.keys(out).length === v4n) blind("着せ替えの部品（site/components/wardrobe/）のファイルが1本も無い");
   return out;
 })();
 const PAGE = read("site/app/play/page.tsx");
@@ -483,6 +536,7 @@ async function envOf(patches) {
     names: {...HELP.HELP4_NAME},
     place: {...HELP.HELP4_PLACE},
     v4src: {...V4SRC},
+    css: {"ui/ui4.css": read("site/components/game/v4/ui/ui4.css"), "help4.css": read("site/components/game/v4/help4.css")},
     open: OPEN,
     story: clone(STORY),
     play: clone(PLAY4.PLAY4_CHAPTERS),
@@ -535,13 +589,25 @@ async function envOf(patches) {
     case "h-long": env.help.level += "島のみんなで見せ合える。"; break;
     case "h-inner": env.help.shop = env.help.shop.replace("アプリの棚には", "アプリのバフには"); break;
     case "w-board":
-      swap(/(<Head4[^>]*\bhelp=)"market"|<Help4 id="market"/g, (m, head) => (head ? `${head}"shop"` : '<Help4 id="shop"'));
+      swap(/(<[A-Z]\w*\b[^>]*\bhelp=)"market"|<Help4 id="market"/g, (m, head) => (head ? `${head}"shop"` : '<Help4 id="shop"'));
       break;
+    case "w-wear": {
+      /* 着せ替えの部品の「？」を外す（検証用の図鑑の画面の「？」だけが残る） */
+      const f = Object.keys(env.v4src).find((k) => k.startsWith("wardrobe/") && /<Help4 id="wear"/.test(env.v4src[k]));
+      if (!f) throw new Error("細工が当たらない: 着せ替えの部品に <Help4 id=\"wear\" が無い");
+      env.v4src[f] = env.v4src[f].replace(/<Help4 id="wear" \/>/g, "null");
+      break;
+    }
     case "w-old": {
       const f = Object.keys(env.v4src).find((k) => !/Bench\.tsx$/.test(k) && k.endsWith(".tsx"));
       env.v4src[f] = `import { HELP } from "../words";\n${env.v4src[f]}`;
       break;
     }
+    case "w-anchor": env.css["ui/ui4.css"] = env.css["ui/ui4.css"].replace(/(\n\.u4-head \{\n)  position: relative;\n/, "$1"); break;
+    case "w-below": env.css["help4.css"] = env.css["help4.css"].replace("top: calc(100% + 8px);", "bottom: -8px;"); break;
+    case "w-width":
+      env.v4src["Help4.tsx"] = env.v4src["Help4.tsx"].replace('querySelector(":scope > .u4-body")', 'querySelector(":scope")');
+      break;
     case "o-now":
       env.open = await viaPatch(join(V4, "open4.ts"),
         [["story.open.some((s) => s.step === step) ? step : null", "step"]]);
@@ -599,6 +665,10 @@ const breaks = {
   "h-inner": {why: "アプリの棚を「アプリのバフ」と書いた", red: [C.one, C.inner]},
   "w-board": {why: "市場の「？」を売店の字にした（市場の「？」がどこにも無い）", red: [C.placed]},
   "w-old": {why: "Ver.4 の画面が いまの版の HELP を読む", red: [C.placed]},
+  "w-anchor": {why: "板の見出しの行（.u4-head）から、吹き出しの基準（position: relative）を外した（12/14 の直しを戻す）", red: [C["h-pos"]]},
+  "w-below": {why: "吹き出しを基準の行の下ではなく、下の端に出す", red: [C["h-pos"]]},
+  "w-width": {why: "吹き出しの幅を、見出しの下の中身にそろえない", red: [C["h-pos"]]},
+  "w-wear": {why: "着せ替えの部品（components/wardrobe/）から「？」を外した（検証用の図鑑の画面にだけ残る）", red: [C.placed]},
   "o-now": {why: "いまの手順かどうかを見ずに送る", red: [C["s-now"]]},
   "o-once": {why: "送った覚えを見ない（2回目も送る）", red: [C["s-once"]]},
   "o-retry": {why: "not-now で断られても忘れて送り直す", red: [C["s-once"]]},
