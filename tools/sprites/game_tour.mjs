@@ -1473,7 +1473,9 @@ async function tutorial(t, goal = "end") {
     }
     const gain = await page.$(".u4-gain button.u4-btn");
     if (gain) {
-      await gain.click().catch(() => {});
+      /* 祝いの札は出てくるあいだ動いている。止まるのを待つと押せないまま30秒たち、止まりに数えていた（長い回、第3話の
+         クッキング レベル 2 の札。2026-12-16）。コンロと同じく、止まるのを待たずに押す */
+      await gain.click({ timeout: 3000, force: true }).catch(() => {});
       await sleep(600);
       continue;
     }
