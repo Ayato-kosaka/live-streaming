@@ -89,7 +89,8 @@ function check(src) {
     const own = /const SCREENS4[^\n]*new Set<Board4>\(\[([^\]]*)\]\)/.exec(isle);
     if (!own) return "SCREENS4 が見つからない";
     for (const board of Object.keys(BOARDS)) if (!own[1].includes(`"${board}"`)) return `${board} が自分の枠を持つ画面（SCREENS4）に無い`;
-    if (!/setCookAt\(id === "recipe" \? "recipe" : "kitchen"\)/.test(isle)) return "レシピ屋に着いても、レシピ屋を開かない";
+    // 字のまま当てる（正規表現にすると `: "` が tsread の見張りに「TS を字で読む読み手」と数えられる）
+    if (!isle.includes('setCookAt(id === "recipe" ? "recipe" : "kitchen");')) return "レシピ屋に着いても、レシピ屋を開かない";
     if (!/cookAt === "recipe" \?/.test(body)) return "case \"cook\" がレシピ屋と台所を分けない";
     return true;
   })();
