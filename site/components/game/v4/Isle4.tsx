@@ -88,7 +88,7 @@ import Guard from "./Guard";
 import Menu4, { HOBBY4_NAME, type Tile4 } from "./Menu4";
 import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4, type StoryHost4 } from "./slot4";
 import { aimOf, bandStep, isleActFits } from "./story/aim";
-import { closeAfter, onlyPlace, spotFits } from "./story/now";
+import { closeAfter, hudAim, onlyPlace, spotFits } from "./story/now";
 import { WORLD_BOARDS4 } from "./story/tips";
 import { hudVars4 } from "./hud4";
 import Hud4 from "./screens/Hud4";
@@ -1310,6 +1310,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         near={mode === "near"}
         dot={dots.any}
         menuOpen={props.menuOpen}
+        aim={mode === "near" && !sheet && !actionHidden ? hudAim(story) : null}
         onButton={(id) => {
           if (id === "menu") return props.setMenuOpen(!props.menuOpen);
           props.setMenuOpen(false);

@@ -86,10 +86,14 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
   const have = (food: string) => view.bag?.items.find((x) => x.key === `m:${food}`)?.n ?? 0;
   const cookNow = cookOf4(view);
   const short = dishShort(view.story ?? null, cookNow?.recipes, have, (cookNow?.row ?? []).flatMap((r) => (r.play ? [r.play.recipe] : [])));
+  /* 売れる行（絵の引けない品は出さない。VU-10） */
+  const rows = sellRows4(view as View4 & SellIn4)
+    .map((r) => ({ r, look: lookOf4(r.key, view) }))
+    .filter((x) => !!x.look.art);
   const [start] = useState(() =>
     storeStart(
       view.story ?? null,
-      sellRows4(view as View4 & SellIn4).filter((r) => !!lookOf4(r.key, view).art),
+      rows.map((x) => x.r),
       short,
     ),
   );
@@ -111,9 +115,6 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
   const names = view.travel?.names?.foods;
   const foods = shop.foods.filter((f) => !!foodPic4(f.food));
   const buffs = shop.buffs.filter((b) => !!appBySlug(b.app)?.logo);
-  const rows = sellRows4(view as View4 & SellIn4)
-    .map((r) => ({ r, look: lookOf4(r.key, view) }))
-    .filter((x) => !!x.look.art);
   const buyLeft = shop.bought.cap - shop.bought.n;
 
   let main = null;

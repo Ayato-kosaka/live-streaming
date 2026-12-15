@@ -74,6 +74,8 @@ const CONTROLS = [
   ["only-board", "only", NOW, "  if (Object.hasOwn(BOARD_STEP, st.step)) return null;\n", ""],
   /* 島の画面の決めるボタンが、施設の絞りを通さない */
   ["only-unwired", "only", "Isle4.tsx", ' || !spotOk(focus)) return null;', ") return null;"],
+  /* 図鑑を開く手順で、メニューのボタンに印を付けない */
+  ["only-hud", "only", NOW, '  if (k === "open" || k === "wear" || st.step === "choose") return "menu";\n', ""],
   /* 食べる手順で、台所へ印を引く */
   ["only-aim", "only", "Layer4.tsx", "!story || boardStepOf(story) ? null :", "!story ? null :"],
   /* 手順の料理の材料が足りなくても、足りない材料を返さない（帯・印・台所が売店を指さない） */
@@ -263,7 +265,14 @@ function check(m, text) {
     ok("only", !m.spotFits(null, "kitchen", spotOf) && m.spotFits(undefined, "kitchen", spotOf), "絞り null・undefined の読み方が違う");
     const eat = m.boardStepOf(storyAt("c3", "k77:eat", ["c1", "c2"]));
     ok("only", eat?.board === "bag" && !!eat.act, "食べる手順に、持ち物を開く決めるボタンが無い");
+    /* 島に行き先を持たない手順の印: 食べる → 持ち物・図鑑 → メニュー・旅の受け取り → 島の上（null） */
+    const hud = { "k77:eat": "bag", "open:book": "menu", "wear:dish": "menu", "k77:receiveTrip": null, "talk:chef.c3end": null };
+    for (const [id, exp] of Object.entries(hud)) {
+      const got = m.hudAim(storyAt("c3", id, ["c1", "c2"]));
+      ok("only", got === exp, `第3話「${id}」の HUD の印が ${String(got)}（${String(exp)} のはず）`);
+    }
     const isle = stripComments(text["Isle4.tsx"]);
+    ok("only", isle.includes("hudAim(story)"), "島の画面が、HUD の印に hudAim を使っていない");
     ok("only", isle.includes("const only = onlyPlace(story,") && isle.includes(' || !spotOk(focus)) return null;') && isle.includes("focus: focus && !spotOk(focus) ? null : focus,"),
       "島の画面の決めるボタンと、物語の層に渡す遊び場が、施設の絞りを通していない");
     const layer = stripComments(text["Layer4.tsx"]);

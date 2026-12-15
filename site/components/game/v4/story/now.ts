@@ -216,3 +216,25 @@ export function dishShort(
     .filter(([, n]) => n > 0);
   return short.length ? { dish: r.id, short } : null;
 }
+
+/* ======================================================= 7. 島に行き先を持たない手順の印（HUD のボタン） */
+
+/** 印を付ける HUD のボタン（`hud4.ts` の `HudButton4` のうち、物語の手順が指すもの） */
+export type HudAim = "menu" | "bag" | "daily";
+
+/**
+ * **島に行き先を持たない手順の目的地の印**（VU-43「目的地は必ず示す」）。食べるは持ち物のボタン、デイリー依頼はデイリー依頼の
+ * ボタン、ほかの画面を開く手順（図鑑はクッキングの画面の図鑑の札。VU-22）・身に付ける・趣味を選ぶはメニューのボタンに印を付ける。
+ * 島に行き先のある手順は null（島の上の印と足あと）
+ * @param story 物語の欄
+ * @return 印を付ける HUD のボタン
+ */
+export function hudAim(story: StoryNow | null | undefined): HudAim | null {
+  const st = story ? bandStep(story) : null;
+  if (!st) return null;
+  if (boardStepOf(story)?.board === "bag") return "bag";
+  if (st.step === "open:daily") return "daily";
+  const k = kindOf(st.step);
+  if (k === "open" || k === "wear" || st.step === "choose") return "menu";
+  return null;
+}
