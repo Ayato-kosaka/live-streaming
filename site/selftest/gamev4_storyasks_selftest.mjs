@@ -218,7 +218,7 @@ function hostLeg(src, { host }) {
     has(isle, "  const shownAction = actionHidden ? null : action;", "隠しているあいだも決めるボタンを出す"),
     has(isle, "  runAction.current = () => shownAction?.run();", "隠しているあいだも決めるキーで決めるボタンが走る"),
     /\{action && !sheet/.test(isle) ? "隠したボタンとは別に、決めるボタンを描く所がある" : null,
-    has(isle, "{shownAction && !sheet && !talk && zoomBtn.zoom === \"big\" && (", "決めるボタンが、隠すかどうかを見ない"),
+    has(isle, "{shownAction && !sheet && !talk && (", "決めるボタンが、隠すかどうかを見ない"),
     has(isle, "        take(r, storyOp4(body.type));", "物語の操作の断りに、島の画面が字を出す"),
     /\} else \{\n\s+if \(quiet\) return;\n\s+line = whyOf\(r\.why\);/.test(take) ? null : "静かにする印で、断りの字だけを止めていない",
   );
