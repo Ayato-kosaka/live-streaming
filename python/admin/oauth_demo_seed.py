@@ -32,28 +32,38 @@ Google の OAuth 審査（#147）で、YouTube の読み取り許可のデモ動
 
 - `islandCharacter/oauth147-guide-demo` — `channelId` は案内鳥。**`images` を持たせない。**
   公開の図鑑（`/friends`）は `images.plain.sizes.128` の無い人を出さないので、そこに並ばない
-- `islandCharacter/oauth147-guide-demo/wardrobe/oauth147demoA`・`…/oauth147demoB` — 棚の2枚
+- `islandCharacter/oauth147-guide-demo/wardrobe/oauth147demoA`・`…/oauth147demoB` — 棚の2枚。
+  絵は **Hosting がもう配っている** `https://ayato-arigato.com/tip/bird-receive.webp`・
+  `bird-deliver.webp` の URL をそのまま書く（Storage に置かない）
 - `islandCards/oauth147demo1__oauth147guide` ほか2枚 — 写真は `islandStreamEventImage` の
   `role: "card"` から、新しい日を3日ぶん1枚ずつ。ID にチャンネル ID を入れないので、
   毎晩のカード作り（`python/island_cards.py` の `<画像>__<チャンネル>`）とは重ならない
-- Cloud Storage は `island/characters/oauth147-guide-demo/` と
-  `island/wardrobe/oauth147-guide-demo/` の下だけ。どちらもこの書類ID専用の道
+- Cloud Storage は `island/characters/oauth147-guide-demo/` の下に3個（背景なしの元・128・256）。
+  カードに乗る絵と立ち位置の絵の口（`/island-api/characters/{id}/plain-128.webp`）は、
+  **書類を読まずにこの道だけを見る**ので、ここにだけは要る
 
-絵はリポジトリの案内鳥（`site/public/tip/bird-receive.webp`・`bird-deliver.webp`。
-`/tip` で案内鳥が出てくる絵）を png に焼いて置く。
+## Storage は Actions から書かない（#283）
+
+Actions のサービスアカウントには `storage.objects.create` が無い（2026-12-15 の apply が
+403 で止まった。書類は1件も書かれていない）。置くのも消すのも**島の口に頼む**
+（`characters_add.py` と同じ道。札は `_owner.owner_token`）。
+
+- 置く: 先に印つきの書類を置き、`POST /characters/{id}` に絵だけ送る。口は書類に `images` も
+  書くので、**すぐに `images` だけ外す**（外すまでの数秒は、公開の `/characters` に絵つきで載る）
+- 消す: `DELETE /characters/{id}`。口は `island/characters/{id}/`・`island/wardrobe/{id}/` と
+  棚と書類を消す。**棚の書類を印を見ずに消す**ので、印なしの1枚が棚に在るときは呼ばない
 
 ## 消すもの
 
-印の付いた書類だけ。**決め打ちの ID でも、印が無ければ消さない。** Storage は上の2つの
-道の下だけで、キャラクターの書類が印なしで在るときは道にも触らない。
+印の付いた書類だけ。**決め打ちの ID でも、印が無ければ消さない。** Storage は上の口に消させ、
+口が断ったときは何が残ったかを出す。
 
 ## 公開の面に出るもの（置いているあいだ）
 
 - 公開のカードの壁（`/cards`）に3枚出る。`GET /cards` は全員ぶんを返す口で、絞る欄が無い
-- 公開の図鑑（`/friends`）には出ない（上の `images`）。ただし撮影中に**着せ替えを押すと**
-  口が `images` を書くので出るようになる。押さない
-- **焼き直し（`rebake.yml`）が走ると、図鑑の焼き込みに入って本番に出る。** 置くのは焼き直しの
-  あいだを避け、次の取り込みが走る前に消す
+- 公開の図鑑（`/friends`）には出ない（上の `images`）。撮影中に着せ替えを押しても、棚の絵が
+  Storage に無いので口の `wear` は断る（`images` は書かれない）
+- **焼き直し（`rebake.yml`）が走ると、図鑑の焼き込みに入って本番に出る。** 走り出したら消す
 
 ## ログに出すもの
 
@@ -65,14 +75,11 @@ import io
 import json
 import os
 import sys
-import uuid
 from datetime import datetime, timedelta, timezone
-from urllib.parse import quote
 
 from _fs import args, log, notice
 
-from config import BQ_PROJECT_ID  # noqa: E402  `_fs` が道を通してある
-from logsafe import mask  # noqa: E402
+from logsafe import mask  # noqa: E402  `_fs` が道を通してある
 
 #: 印。**消すときに見るのはこれだけ**
 MARK_KEY = "demo"
@@ -99,10 +106,15 @@ CARD_IDS = (
     "oauth147demo3__oauth147guide",
 )
 
-#: この書類ID専用の、Storage の道
+#: この書類ID専用の、Storage の道。**書くのも消すのも島の口**（Actions からは書けない。#283）
 CHAR_DIR = f"island/characters/{CHAR_ID}/"
 WARDROBE_DIR = f"island/wardrobe/{CHAR_ID}/"
 PREFIXES = (CHAR_DIR, WARDROBE_DIR)
+
+#: 棚の絵の置き場。Hosting がもう公開で配っている案内鳥の絵（`site/public/tip/`）
+HOSTED = "https://ayato-arigato.com/tip/"
+
+EMOJI = "🐦"
 
 #: 焼く幅。元（278px・299px）より大きい幅は焼かない（引き伸ばさない）
 WIDTHS = (128, 256)
@@ -118,7 +130,6 @@ LOGIN_DAY = "2026-12-12"
 ART_DIR = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "..", "..", "site", "public", "tip")
 
-BUCKET = f"{BQ_PROJECT_ID}.firebasestorage.app"
 API = "https://live-streaming-d3cac.web.app/island-api"
 
 USERS = "islandUsers"
@@ -248,70 +259,47 @@ def pick_images(store) -> list:
     raise Stop(f"カードの写真が {len(out)} 日ぶんしかありません（{len(CARD_IDS)} 日要る）")
 
 
-def storage_url(path: str, token: str) -> str:
-    """Storage の1ファイルを合言葉つきで開ける URL（`islandCharacter.ts` の `storageUrl`）。"""
-    return ("https://firebasestorage.googleapis.com/v0/b/"
-            f"{BUCKET}/o/{quote(path, safe='')}?alt=media&token={token}")
-
-
 def render(src: str) -> dict:
-    """案内鳥の絵を、置く形（png・幅ごと）に焼く。
+    """案内鳥の絵を、口に送る形（png の base64・幅ごと）に焼く。
 
     Args:
         src: 元の絵のファイル名（`site/public/tip/` の中）
 
     Returns:
-        置き場の名前の後ろ（`plain-128.png` ほか）→ (中身, 幅, 高さ)
+        `{"full": base64, "sizes": {"128": base64, "256": base64}}`
+        （`characters_add.py` が口に送るのと同じ形）
     """
+    import base64
+
     from PIL import Image
+
+    def png(pic) -> str:
+        buf = io.BytesIO()
+        pic.save(buf, format="PNG", optimize=True)
+        return base64.b64encode(buf.getvalue()).decode("ascii")
 
     with Image.open(os.path.join(ART_DIR, src)) as im:
         im = im.convert("RGBA")
         w0, h0 = im.size
-        out = {}
-
-        def put(name, pic):
-            buf = io.BytesIO()
-            pic.save(buf, format="PNG", optimize=True)
-            out[name] = (buf.getvalue(), pic.size[0], pic.size[1])
-
-        put("plain-full.png", im)
-        for w in WIDTHS:
-            if w < w0:
-                put(f"plain-{w}.png", im.resize((w, round(h0 * w / w0)), Image.LANCZOS))
-    return out
+        return {
+            "full": png(im),
+            "sizes": {str(w): png(im.resize((w, round(h0 * w / w0)), Image.LANCZOS))
+                      for w in WIDTHS if w < w0},
+        }
 
 
-def upload(bucket, path: str, data: bytes) -> str:
-    """1ファイル置いて、合言葉つきの URL を返す。置いたものにも印を付ける。"""
-    token = str(uuid.uuid4())
-    blob = bucket.blob(path)
-    blob.metadata = {"firebaseStorageDownloadTokens": token, MARK_KEY: MARK}
-    blob.upload_from_string(data, content_type="image/png")
-    return storage_url(path, token)
+def hosted(src: str) -> dict:
+    """棚の1枚の絵。**Hosting で配っている案内鳥の絵の URL をそのまま書く。**
 
-
-def place_art(bucket, src: str, dirs: list) -> dict:
-    """1枚ぶんの絵を、渡された道ぜんぶに置く。
-
-    Returns:
-        最初の道に置いたものの、書類に書く形（`saveRole` が返すのと同じ欄）
+    置き場（Storage）に棚の絵を置かないので、撮影中に着せ替えを押しても、口の
+    `wear` は写すものが無く 404 で断る（キャラクターに `images` を書かない＝
+    公開の図鑑に並ばない）。
     """
-    files = render(src)
-    pic = None
-    for d in dirs:
-        urls = {name: upload(bucket, d + name, data) for name, (data, _, _) in files.items()}
-        if pic is None:
-            full, w, h = files["plain-full.png"]
-            pic = {
-                "url": urls["plain-full.png"],
-                "bytes": len(full),
-                "sizes": {str(x): urls[f"plain-{x}.png"] for x in WIDTHS
-                          if f"plain-{x}.png" in urls},
-                "w": w,
-                "h": h,
-            }
-    return pic
+    from PIL import Image
+
+    with Image.open(os.path.join(ART_DIR, src)) as im:
+        w, h = im.size
+    return {"url": HOSTED + src, "w": w, "h": h}
 
 
 def card_doc(cid: str, im: dict, now_ms: int) -> dict:
@@ -334,7 +322,7 @@ def char_doc(cid: str, now_iso: str) -> dict:
     """キャラクターの中身。**`images` も名前も持たせない**（公開の図鑑と名前の引き当てに出さない）。"""
     return {
         "channelId": cid,
-        "emoji": "🐦",
+        "emoji": EMOJI,
         "wearing": {"outfit": WORN, "at": now_iso, "by": "oauth_demo_seed"},
         "createdBy": "oauth_demo_seed",
         "updatedAt": now_iso,
@@ -363,12 +351,8 @@ def doc_paths() -> list:
 
 
 def blob_paths() -> list:
-    """apply が置く Storage の名前ぜんぶ（決め打ち）。"""
-    names = ["plain-full.png"] + [f"plain-{w}.png" for w in WIDTHS]
-    out = [CHAR_DIR + n for n in names]
-    for o in OUTFITS:
-        out += [f"{WARDROBE_DIR}{o['id']}/{n}" for n in names]
-    return out
+    """口が置く Storage の名前（口が png を見て付ける名前。決め打ち）。"""
+    return [CHAR_DIR + "plain-full.png"] + [f"{CHAR_DIR}plain-{w}.png" for w in WIDTHS]
 
 
 def _ref(store, path: str):
@@ -387,6 +371,9 @@ def blockers(store, guide: dict) -> list:
         snap = _ref(store, p).get()
         if snap.exists and not marked(snap.to_dict()):
             why.append(f"{p} が印なしで在ります（上書きしない）")
+    shelf = _docs(_ref(store, f"{CHARACTERS}/{CHAR_ID}").collection("wardrobe"))
+    if any(not marked(v) for _, v in shelf):
+        why.append("棚に印なしの1枚が在ります（上書きしない）")
     if guide["users"] < 1:
         why.append("案内鳥のチャンネルを結んだログインが islandUsers に無い（/me に出ない）")
     others = [i for i, _ in _docs(store.collection(CHARACTERS)
@@ -403,23 +390,35 @@ def plan(store, guide: dict, images: list) -> list:
     now = datetime.now(timezone.utc)
     now_iso = now.strftime("%Y-%m-%dT%H:%M:%S.000Z")
     now_ms = int(now.timestamp() * 1000)
-    pic = {"url": "<置いた絵の URL>", "sizes": {str(w): "<URL>" for w in WIDTHS}}
     rows = [(f"{CHARACTERS}/{CHAR_ID}", char_doc(guide["channelId"], now_iso))]
-    rows += [(f"{CHARACTERS}/{CHAR_ID}/wardrobe/{o['id']}", outfit_doc(o, pic))
-             for o in OUTFITS]
+    rows += [(f"{CHARACTERS}/{CHAR_ID}/wardrobe/{o['id']}",
+              outfit_doc(o, {"url": HOSTED + o["src"]})) for o in OUTFITS]
     rows += [(f"{CARDS}/{c}", card_doc(guide["channelId"], im, now_ms))
              for c, im in zip(CARD_IDS, images)]
     return rows
 
 
-def apply(store, bucket, guide: dict, images: list) -> list:
+def apply(store, api, guide: dict, images: list) -> list:
     """置く。**止める理由が1つでもあれば、1バイトも書かずに止める。**
+
+    1. キャラクターの書類を、印つきで置く（口は、無い人を名前なしでは作らない）
+    2. 口（`POST /characters/{id}`）に絵を頼む。Storage に書けるのは Functions だけ（#283）。
+       口は書類に `images` も書く
+    3. **すぐに `images` を外す。** 外すと公開の図鑑（`/friends`）に並ばない。カードの絵は
+       書類を読まずに Storage から出る（`islandCharacter.ts`「短い名前で絵を返す」）ので残る
+    4. 棚の2枚とカード3枚を置く
+
+    Args:
+        store: Firestore
+        api: `(method, path, body) -> dict`。オーナーの札で島の口を叩く
+        guide: `find_guide` の答え
+        images: `pick_images` の答え
 
     Returns:
         書いた書類の道
 
     Raises:
-        Stop: 止める理由があった
+        Stop: 止める理由があった・口が断った
     """
     why = blockers(store, guide)
     if why:
@@ -427,32 +426,37 @@ def apply(store, bucket, guide: dict, images: list) -> list:
     now = datetime.now(timezone.utc)
     now_iso = now.strftime("%Y-%m-%dT%H:%M:%S.000Z")
     now_ms = int(now.timestamp() * 1000)
-    # 絵が先。書類が先だと、絵の無いキャラクターを口が返す瞬間ができる
-    pics = {}
-    for o in OUTFITS:
-        dirs = [f"{WARDROBE_DIR}{o['id']}/"]
-        if o["id"] == WORN:
-            # いま着ている1枚は、いまの置き場にも（カードの絵はここから出る）
-            dirs.append(CHAR_DIR)
-        pics[o["id"]] = place_art(bucket, o["src"], dirs)
-    wrote = []
     char = _ref(store, f"{CHARACTERS}/{CHAR_ID}")
-    for o in OUTFITS:
-        char.collection("wardrobe").document(o["id"]).set(outfit_doc(o, pics[o["id"]]))
-        wrote.append(f"{CHARACTERS}/{CHAR_ID}/wardrobe/{o['id']}")
     char.set(char_doc(guide["channelId"], now_iso))
-    wrote.append(f"{CHARACTERS}/{CHAR_ID}")
+    try:
+        api("POST", f"/characters/{CHAR_ID}",
+            {"emoji": EMOJI, "plain": render(OUTFITS[0]["src"])})
+    except (Stop, SystemExit) as e:
+        raise Stop(f"口が絵を受けませんでした（{e}）。置いた書類は remove で消せます") from None
+    # 口が書いた欄のうち `images` だけ外し、こちらの欄を書き戻す（印・着ているもの）
+    after = dict(char.get().to_dict() or {})
+    after.pop("images", None)
+    after.update(char_doc(guide["channelId"], now_iso))
+    char.set(after)
+    wrote = [f"{CHARACTERS}/{CHAR_ID}"]
+    for o in OUTFITS:
+        char.collection("wardrobe").document(o["id"]).set(outfit_doc(o, hosted(o["src"])))
+        wrote.append(f"{CHARACTERS}/{CHAR_ID}/wardrobe/{o['id']}")
     for c, im in zip(CARD_IDS, images):
         store.collection(CARDS).document(c).set(card_doc(guide["channelId"], im, now_ms))
         wrote.append(f"{CARDS}/{c}")
     return wrote
 
 
-def remove(store, bucket) -> dict:
+def remove(store, api) -> dict:
     """印の付いたものだけ消す。**印の無いものは、決め打ちの ID でも残す。**
 
+    Storage（`island/characters/{id}/`・`island/wardrobe/{id}/`）は口の
+    `DELETE /characters/{id}` に消してもらう。あの口は棚の書類も**印を見ずに**消すので、
+    棚に印なしの1枚が在るとき・キャラクターが印なしのときは呼ばない（Storage は残る）。
+
     Returns:
-        消した書類・残した書類（印なし）・消した Storage の数
+        消した書類・残した書類（印なし）・Storage を口に消してもらえたか
     """
     gone, kept = [], []
     char = _ref(store, f"{CHARACTERS}/{CHAR_ID}")
@@ -477,22 +481,22 @@ def remove(store, bucket) -> dict:
             gone.append(f"{CHARACTERS}/{CHAR_ID}/wardrobe/{ref.id}")
         else:
             kept.append(f"{CHARACTERS}/{CHAR_ID}/wardrobe/{ref.id}")
-    if csnap.exists:
+    storage = "触っていない（キャラクターか棚に印なしが在る）"
+    if ours and not any("/wardrobe/" in k for k in kept):
+        try:
+            api("DELETE", f"/characters/{CHAR_ID}", None)
+            storage = "口が消した"
+        except (Stop, SystemExit) as e:
+            storage = f"口が断った（{e}）。{CHAR_DIR} の絵が残る"
+    snap = char.get()
+    if snap.exists:
         if ours:
             char.delete()
-            gone.append(f"{CHARACTERS}/{CHAR_ID}")
         else:
             kept.append(f"{CHARACTERS}/{CHAR_ID}")
-    blobs = 0
-    # **道は、書類がこちらのもの（か、もう無い）ときだけ消す。**
-    # 着せ替えを押すと口がいまの置き場へ写すので、apply が置いた名前の外にも
-    # 増えることがある。どちらもこの書類ID専用の道なので、道の下ごと消す
-    if ours:
-        for prefix in PREFIXES:
-            for b in list(bucket.list_blobs(prefix=prefix)):
-                b.delete()
-                blobs += 1
-    return {"gone": gone, "kept": kept, "blobs": blobs, "storage": ours}
+    if csnap.exists and ours:
+        gone.append(f"{CHARACTERS}/{CHAR_ID}")
+    return {"gone": gone, "kept": kept, "storage": storage}
 
 
 def _get(url: str):
@@ -506,7 +510,7 @@ def _get(url: str):
         return 0, type(e).__name__, b""
 
 
-def check(store, bucket, guide: dict, http=_get) -> tuple:
+def check(store, guide: dict, http=_get) -> tuple:
     """置いたものが在るか、`/me` が読む形に合っているかを見る。**書かない。**
 
     Returns:
@@ -538,17 +542,13 @@ def check(store, bucket, guide: dict, http=_get) -> tuple:
         src = (plain.get("sizes") or {}).get("256") or plain.get("url")
         st, ty, body = http(src) if src else (0, "URL なし", b"")
         say(marked(v) and st == 200 and ty.startswith("image/") and len(body) > 0,
-            f"棚 {i}: 印 {marked(v)}・256 の絵 {st} {ty} {len(body)}B")
+            f"棚 {i}: 印 {marked(v)}・絵 {st} {ty} {len(body)}B")
     on_friends = bool((((cv.get("images") or {}).get("plain") or {}).get("sizes") or {})
                       .get("128"))
-    lines.append(f"-- 公開の図鑑（/friends）に並ぶ形か: {on_friends}"
-                 "（images.plain.sizes.128 が在ると並ぶ。着せ替えを押すと立つ）")
-    blobs = [b.name for p in PREFIXES for b in bucket.list_blobs(prefix=p)]
-    say(any(n.startswith(CHAR_DIR + "plain-128") for n in blobs),
-        f"Storage の専用の道に {len(blobs)} 個（カードの絵は {CHAR_DIR}plain-128）")
+    say(not on_friends, "キャラクターに images が無い（公開の図鑑 /friends に並ばない）")
     st, ty, body = http(f"{API}/characters/{CHAR_ID}/plain-128.webp")
-    say(st == 200 and ty.startswith("image/"),
-        f"カードに乗る絵の口: {st} {ty} {len(body)}B")
+    say(st == 200 and ty.startswith("image/") and len(body) > 0,
+        f"カードと立ち位置の絵の口（Storage）: {st} {ty} {len(body)}B")
     cards = _docs(store.collection(CARDS).where("channelId", "==", cid))
     say(sorted(i for i, _ in cards) == sorted(CARD_IDS) and all(marked(v) for _, v in cards),
         f"案内鳥のチャンネルのカード {len(cards)} 枚・うち印 {sum(marked(v) for _, v in cards)} 枚")
@@ -557,6 +557,10 @@ def check(store, bucket, guide: dict, http=_get) -> tuple:
         iv = im.to_dict() or {}
         say(im.exists and bool(iv.get("url")) and (iv.get("role") or "card") == "card",
             f"カード {i}: 写真 {v.get('streamEventImageId')}（{v.get('day')}）")
+    marks = [_ref(store, p).get() for p in doc_paths()]
+    lines.append(f"-- 決め打ちの書類 {len(doc_paths())} 件のうち、在る {sum(m.exists for m in marks)}"
+                 f"・印つき {sum(marked(m.to_dict()) for m in marks if m.exists)}"
+                 f"（キャラクター {len(chars)} 人・棚 {len(shelf)} 枚・カード {len(cards)} 枚）")
     # 公開の面。**チャンネル ID は返さない口**なので、絵の書類 ID で数える
     st, _, body = http(f"{API}/cards")
     try:
@@ -569,7 +573,7 @@ def check(store, bucket, guide: dict, http=_get) -> tuple:
         got = [c for c in json.loads(body).get("characters", []) if c.get("id") == CHAR_ID]
         lines.append(f"-- 公開の /characters に {len(got)} 件"
                      f"・図鑑の絵（128）: {bool(got and ((got[0].get('plain') or {}).get('sizes') or {}).get('128'))}"
-                     "（口は最大30分控える）")
+                     "（/friends は 128 の在る人だけ並べる。口は最大30分控える）")
     except (ValueError, AttributeError):
         lines.append(f"-- 公開の /characters を読めませんでした（{st}）")
     lines.append(f"-- 案内鳥のログインが島に名前か顔を出す設定か: {guide['shown']}"
@@ -615,25 +619,26 @@ def main() -> int:
     if mode not in ("plan", "apply", "remove", "check"):
         log.error('入力は {"mode": "plan" | "apply" | "remove" | "check"} です')
         return 1
-    from google.cloud import storage
-
     from _fs import db, readonly
 
     client = db()
     # 下見と確かめは**書く口を塞いだ写し**で回す（`_fs.readonly`）
     store = client if mode in ("apply", "remove") else readonly(client)
-    bucket = storage.Client(project=BQ_PROJECT_ID).bucket(BUCKET)
+
+    def api(method: str, path: str, body):
+        """オーナーの札で島の口を叩く（`characters_add` と同じ道）。札も uid も出さない。"""
+        from _owner import call, owner_token
+
+        return call(method, path, owner_token(client), body)
 
     if mode == "remove":
-        r = remove(store, bucket)
+        r = remove(store, api)
         for p in r["gone"]:
             log.info("消した: %s", p)
         for p in r["kept"]:
             log.warning("印が無いので残した: %s", p)
-        if not r["storage"]:
-            log.warning("キャラクターの書類が印なしで在るので、Storage の道には触っていません")
         line = (f"remove: 書類 {len(r['gone'])} 件を消した・印なしで残した {len(r['kept'])} 件・"
-                f"Storage {r['blobs']} 個を消した")
+                f"Storage は{r['storage']}")
         log.info(line)
         notice(line)
         return 0
@@ -652,7 +657,7 @@ def main() -> int:
            f"最後 {guide['lastSeen'] or '不明'}")
 
     if mode == "check":
-        ok, lines = check(store, bucket, guide)
+        ok, lines = check(store, guide)
         for ln in lines:
             log.info("%s", ln)
         bad = [ln for ln in lines if ln.startswith("NG ")]
@@ -677,19 +682,19 @@ def main() -> int:
             shown = {k: (mask(v) if k == "channelId" else v) for k, v in fields.items()}
             log.info("書く %s %s", p, json.dumps(shown, ensure_ascii=False, default=str))
         for p in blob_paths():
-            log.info("置く gs://%s/%s", BUCKET, p)
-        log.info("消すとき: 上の書類のうち印（%s: %s）の付いたものと、%s・%s の下",
+            log.info("口（POST /characters/%s）が置く: %s", CHAR_ID, p)
+        log.info("消すとき: 上の書類のうち印（%s: %s）の付いたものと、口の DELETE で %s・%s の下",
                  MARK_KEY, MARK, CHAR_DIR, WARDROBE_DIR)
         notice(f"plan: 書く書類 {len(doc_paths())} 件 {doc_paths()}")
         notice("plan: カードの写真 " + " / ".join(f"{im['id']}（{im['day']}）" for im in images))
-        notice(f"plan: Storage {len(blob_paths())} 個（{CHAR_DIR}・{WARDROBE_DIR} の下だけ）")
+        notice(f"plan: Storage は口が {len(blob_paths())} 個（{CHAR_DIR} の下だけ）・棚の絵は {HOSTED}")
         notice(f"plan: 止める理由 {len(why)} 件" + (f" {why}" if why else ""))
         for w in why:
             log.warning("止める理由: %s", w)
         return 0
 
     try:
-        wrote = apply(store, bucket, guide, images)
+        wrote = apply(store, api, guide, images)
     except Stop as e:
         log.error("置きません: %s", e)
         notice(f"apply: 止めた（{e}）")
