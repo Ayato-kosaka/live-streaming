@@ -136,8 +136,22 @@ function levelOf(env, id) {
 const dishIds = (env) => [...env.rules.GAME_RECIPES.map((r) => r.slug), ...env.c4.NEW_DISHES4.map((d) => d.id)];
 /** 段1のもう1品（はじめの配りもののレシピ。コンロに別々の料理を並べる確かめに使う） */
 const SECOND = STARTER;
-/** 合図の多い料理（レシピが開く習熟度の高い1品。K-68 で合図が4つ） */
+/** 合図の多い料理（レシピが開く習熟度の高い1品。`multi` の一式で合図が4つ） */
 const BIG = "biryani";
+
+/**
+ * **合図の多い料理を見る一式。** K-68 は 2026-12-16 に、どの料理も合図1つにした（1品目 60秒以内・押すのは1品に1回まで。
+ * #384）。合図が2つ以上のときの決まり（1つ逃したら失敗・離れて戻る・押す順・1日の枠）は、K-68 で合図を増やしたときにも
+ * 守る仕組みなので、Lv6 の合図を前の値（4つ）に戻した K で見る。いまの対照の細工はそのまま重ねる
+ * @param {object} env いまの一式
+ * @return {object} 合図の多い一式
+ */
+const MULTI_FROM = "\"signalsByLevel\": [1, 1, 1, 1, 1, 1]";
+const MULTI_TO = "\"signalsByLevel\": [1, 1, 1, 1, 1, 4]";
+function multi(env) {
+  const kg = env.patches["game/v4/k.gen"] ?? [];
+  return envOf({...env.patches, "game/v4/k.gen": [...kg, [MULTI_FROM, MULTI_TO]]});
+}
 /** クッキングが開く島民経験値（K-03 の cook の段に届く量。多めに） */
 const OPEN_XP = 5000;
 
@@ -524,7 +538,8 @@ add("JD-2 猶予はクッキングの習熟度で広がる（K-69: Lv2 で +20%�
   return true;
 });
 
-add("JD-3 合図を1つ逃したら失敗: そのあとの合図は出さず、すぐ終えられ、材料は戻らず、料理も経験値も無く、失敗の記録を1度だけ残す。全部押せたら成功（V-C03-4）", (env) => {
+add("JD-3 合図を1つ逃したら失敗: そのあとの合図は出さず、すぐ終えられ、材料は戻らず、料理も経験値も無く、失敗の記録を1度だけ残す。全部押せたら成功（V-C03-4）", (env0) => {
+  const env = multi(env0);
   const K = env.K;
   const n = signalsWant(K, levelOf(env, BIG));
   need(n >= 2, "見本の前提（合図の多い料理）が崩れた");
@@ -669,7 +684,8 @@ add("RS-1 途中で離れて戻っても、同じコンロの1品を続きから
   return true;
 });
 
-add("RS-2 合図が出ていたあいだに離れて戻ると、その合図は逃した扱い（失敗）。合図の出ていないあいだに離れると、時計は次の合図の手前で止まって待ち、戻ってから合図を出す。合図が残っていなければ、離れていてもできあがる（V-C03-11・V-X08-4）", (env) => {
+add("RS-2 合図が出ていたあいだに離れて戻ると、その合図は逃した扱い（失敗）。合図の出ていないあいだに離れると、時計は次の合図の手前で止まって待ち、戻ってから合図を出す。合図が残っていなければ、離れていてもできあがる（V-C03-11・V-X08-4）", (env0) => {
+  const env = multi(env0);
   const K = env.K;
   const hold = env.K["K-80"].holdMs;
   const s0 = cook(env, {xp: xpOf(K, 6), recipes: [BIG], bag: stock(env, BIG, 1)});
@@ -728,7 +744,8 @@ add("RS-3 出した合図の締め切り（出した時刻 + 猶予 + 通信の�
   return true;
 });
 
-add("RS-4 押した言い分には限りを置く: 合図の時刻より前には出せず、出していない合図は押せず、順番を飛ばせず、合図より前・前に押した時刻より前の時刻は断る。出し直しで締め切りを延ばせない。できあがる前には終えられない（V-X08-2）", (env) => {
+add("RS-4 押した言い分には限りを置く: 合図の時刻より前には出せず、出していない合図は押せず、順番を飛ばせず、合図より前・前に押した時刻より前の時刻は断る。出し直しで締め切りを延ばせない。できあがる前には終えられない（V-X08-2）", (env0) => {
+  const env = multi(env0);
   const K = env.K;
   const early = env.K["K-80"].earlyMs;
   const s0 = cook(env, {xp: xpOf(K, 6), recipes: [BIG], bag: stock(env, BIG, 1)});
@@ -1061,7 +1078,8 @@ add("H-1 口を通しても、1回の呼び出しは1取引で、画面に返す
   return true;
 });
 
-add("QT-1 1日の枠は始めた1品で数える: 合図を出した・押した・終えるの呼び出しは game4-act を使わず、game4-play（K-63 × 1回の段の呼び出しの上限）で数える。始める呼び出しは game4-act（V-X08-2・K-63）", async (env) => {
+add("QT-1 1日の枠は始めた1品で数える: 合図を出した・押した・終えるの呼び出しは game4-act を使わず、game4-play（K-63 × 1回の段の呼び出しの上限）で数える。始める呼び出しは game4-act（V-X08-2・K-63）", async (env0) => {
+  const env = multi(env0);
   const K = env.K;
   const tc = ctx({uid: UID.t});
   const doc = cook(env, {xp: xpOf(K, 6), recipes: [BIG, BREAD], bag: stockAll(env, [[BIG, 1], [BREAD, 1]]), c: tc});
