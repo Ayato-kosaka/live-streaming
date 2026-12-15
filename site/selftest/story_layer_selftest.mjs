@@ -144,6 +144,8 @@ const CONTROLS = [
   ["isle-cook", "isle", "v4/story/aim.ts", '  if (COOKING.test(st.step)) return act.kind === "gather" || (act.kind === "spot" && act.id === "kitchen");\n', ""],
   /* 物語の先生（ひとことを持たない主）にも島の「話す」を出す（押しても会話が出ず、乗り場で「旅に出る」をふさいでいた） */
   ["isle-words", "isle", "Isle4.tsx", " && hasWords(near.icon) ? near : null", " ? near : null"],
+  /* 住人が話せる近さから出た瞬間に「話す」を消す */
+  ["isle-hold", "isle", "Isle4.tsx", "else folkLeave.current = window.setTimeout(() => setFolkNear(null), FOLK_HOLD_MS);", "else setFolkNear(null);"],
   ["isle-unwired", "isle", "Isle4.tsx", '    if (!isleActFits(story, { kind: "spot", id: focus }) || !spotOk(focus)) return null;\n', ""],
 ];
 
@@ -656,8 +658,14 @@ function check(m, text) {
     /* 島の「話す」は、ひとことを持つ人だけ（物語の先生は物語の層の「（名前）と話す」から話す。受入の巡回 npc-folk 2026-12-16） */
     ok(
       "isle",
-      isle.includes('setFolkNear(near && up.current.mode === "near" && hasWords(near.icon) ? near : null)') && isle.includes("return !k || k.lines.some(sayable);"),
+      isle.includes('folkSeen(near && up.current.mode === "near" && hasWords(near.icon) ? near : null)') && isle.includes("return !k || k.lines.some(sayable);"),
       "ひとことを持たない物語の先生にも、島の「話す」を出す（押しても会話が出ない）",
+    );
+    /* 住人が話せる近さから出ても「話す」を少し残す（押そうとした指の下で消えていた） */
+    ok(
+      "isle",
+      isle.includes("else folkLeave.current = window.setTimeout(() => setFolkNear(null), FOLK_HOLD_MS);") && /const FOLK_HOLD_MS = [1-9]\d{2,};/.test(isle),
+      "住人が話せる近さから出た瞬間に「話す」を消す（押そうとした指の下で消える）",
     );
   }
 
