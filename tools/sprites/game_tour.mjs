@@ -305,6 +305,9 @@ export const SCENES = [
   { id: "district-newtown-wide", label: "街並み：新市街（引き）", do: [["peek", "district:newtown", 0.45], ["wait", 1500], ["shot"]] },
   { id: "district-oldtown", label: "街並み：旧市街", do: [["peek", "district:oldtown", 0.75], ["wait", 1500], ["shot"]] },
   { id: "district-oldtown-wide", label: "街並み：旧市街（引き）", do: [["peek", "district:oldtown", 0.45], ["wait", 1500], ["shot"]] },
+  /* 横に長い施設の絵（第3便 I3）が区画に収まって、隣の建物と通りに重ならないか（2026-12-16） */
+  { id: "town-cafe-wide", label: "街並み：大通りの西の角（カフェとペットの家。引き）", do: [["peek", "at:2000,2230", 0.45], ["wait", 1500], ["shot"]] },
+  { id: "town-terminal-wide", label: "街並み：乗り場と売店（引き）", do: [["peek", "at:3250,2230", 0.45], ["wait", 1500], ["shot"]] },
   /*
    * 住人との会話。物語の帯が「話す・行く」などの短い手順のあいだは、島のボタン（住人と話す）を出さない（VU-43。`aim.ts` の
    * `isleActFits`）。初めての人も既存の人も、降りた直後は「案内鳥と話す」なので、物語を第2話の「はじめての旅に出す」
@@ -341,7 +344,8 @@ export const VIDEOS = [
       ["tile", "travel"], ["wait", 1200], ["close"],
       ["tile", "bag"], ["wait", 1200], ["close"],
       ["tile", "wear"], ["wait", 1200], ["close"],
-      ["tile", "book"], ["wait", 1200], ["close"],
+      /* 図鑑はメニューの項目ではなく、各趣味の図鑑の札（VU-16・VU-22）。クッキングの札を開いて図鑑のタブへ */
+      ["tile", "cook"], ["wait", 800], ["tab", "図鑑"], ["wait", 1200], ["close"],
       ["tile", "route"], ["wait", 1200], ["close"],
       ["menu"], ["wait", 600], ["closeMenu"], ["wait", 600],
     ],
@@ -917,14 +921,6 @@ async function op(t, [name0, ...args]) {
       }
       case "tile": {
         await op(t, ["menu"]);
-        /*
-         * メニューから外した項目（VU-16）の古い名前。図鑑は各趣味の図鑑の札（VU-22）なので、クッキングの札を開く。
-         * 動画の台本（`VIDEOS` の menu-flow）が今の名前になったら、この読み替えは消す
-         */
-        if (args[0] === "book") {
-          t.notes.retiredTile = [...(t.notes.retiredTile ?? []), "book→cook"];
-          args = ["cook"];
-        }
         const el = await page.$(SEL.tile(args[0]));
         if (!el) throw new Missing(`メニューに「${args[0]}」のタイルが無い`);
         try {

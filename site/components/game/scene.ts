@@ -41,6 +41,7 @@
  */
 
 import { GATHER_SIZE, PROP_SIZE4, TOWN_PX, gatherShape, paintTown4 } from "./v4/town4";
+import { LOT_W4 } from "./v4/island4";
 import { CanvasSource, Container, Graphics, ImageSource, Rectangle, Sprite, Texture, autoDetectRenderer, type Renderer } from "pixi.js";
 
 import { PLACES, type SpotId } from "@/components/island/layout";
@@ -1145,22 +1146,27 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 街並みの1つ（`town4.json` の鍵）を置く。**目録に同じ鍵の絵が届いていればその絵**（`town4Art`）、届くまでは型で描いた絵。
    * 絵の担当が目録に行を足すだけで、その鍵の物だけが絵に替わる（コードは直さない。`game_v4_district_selftest` の S-6）
    */
-  const townPiece = (key: string, w: number, h: number, x: number, y: number, flip: boolean | undefined, tint = 0): Sprite | null => {
-    const a = town4Art(key, h);
+  const townPiece = (key: string, w: number, h: number, x: number, y: number, flip: boolean | undefined, tint = 0, fitW?: number): Sprite | null => {
+    const a = town4Art(key, h, fitW);
     if (a) return place(a, x, y, { flip, label: key });
     const cv = paintTown4(key, w, h, tint);
     return cv ? townSprite(cv, x, y, flip) : null;
   };
   for (const h of def.homes ?? []) {
     await cut(953);
-    const s = townPiece(h.kind, h.footprint.w, h.h, h.x, h.y, h.flip, h.tint);
+    /* 区画の幅を持つ施設（横に長い絵）は、その幅に収める（`LOT_W4`） */
+    const s = townPiece(h.kind, h.footprint.w, h.h, h.x, h.y, h.flip, h.tint, LOT_W4[h.id]);
     if (!s) continue;
     tag(s, `home:${h.id}`, "prop", () => h.y);
     hitSprites.push({ spot: h.spot ?? `home:${h.id}`, s });
     const r = Math.min(72, h.footprint.w * 0.46);
     obstacles.push({ x: h.x, y: h.y - 8, r });
     if (h.footprint.d > 50) obstacles.push({ x: h.x, y: h.y - h.footprint.d / 2, r });
-    if (h.spot && !markY.has(h.spot)) markY.set(h.spot, h.y - h.h - 36);
+    /* 印は映った屋根の上（区画に収めて背が低くなった施設は、定義の背より低い。絵の読み込みを待たず目録の寸法で出す） */
+    const fit = LOT_W4[h.id];
+    const g = fit ? gameSize(h.kind) : null;
+    const shown = g ? Math.min(h.h, (fit * g.h * g.anchor[1]) / g.w) : h.h;
+    if (h.spot && !markY.has(h.spot)) markY.set(h.spot, h.y - shown - 36);
   }
   /**
    * 採集の置き物（VU-58）。品のアイコンを地面に置かず、「実っている姿」（採れる）と「採ったあとの姿」（戻るのを待つ）を

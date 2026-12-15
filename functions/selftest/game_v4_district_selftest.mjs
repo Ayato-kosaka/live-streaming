@@ -60,11 +60,13 @@ let ASSUME;
 let ARTM;
 let T4;
 let MANI;
+let IM4;
 try {
   DM = await import(pathToFileURL(DISTRICT_FILE).href);
   LAY = await import(pathToFileURL(join(SITE, "components/game/layout.ts")).href);
   ARTM = await import(pathToFileURL(join(SITE, "components/game/art.ts")).href);
   T4 = await import(pathToFileURL(join(SITE, "components/game/v4/town4.ts")).href);
+  IM4 = await import(pathToFileURL(join(SITE, "components/game/v4/island4.ts")).href);
   /* `art.ts` が読む目録と同じ1つ（同じ URL の JSON は1度しか読まれない）。S-6 は、これに偽の行を足して戻す */
   MANI = (await import(pathToFileURL(join(SITE, "public/game/art.json")).href, {with: {type: "json"}})).default;
   ASSUME = (await import(pathToFileURL(join(REPO, "tools/game/v4sim/sim.mjs")).href)).ASSUME;
@@ -248,6 +250,10 @@ function envOf(patches) {
     GATHER_SIZE: T4.GATHER_SIZE,
     gatherShape: T4.gatherShape,
     sceneSrc: SCENE_SRC,
+    LOT_W4: {...IM4.LOT_W4},
+    /** 通りに面した建物の足元（`makeGeo().buildings()`）と、道（S-7 が絵の左右と比べる） */
+    feet: clone(LAY.makeGeo(D).buildings().map((b) => ({id: b.id, street: b.street, foot: b.foot}))),
+    paths: clone(D.paths),
   };
   const east = (p) => p[0] >= DM.DISTRICTS4[2].x0;
   switch (patches.tag) {
@@ -279,10 +285,11 @@ function envOf(patches) {
     case "s-keeper": delete env.PLACES4.hostel.npc; break;
     case "a-none": env.town4Art = () => null; break;
     case "a-all":
-      env.town4Art = (k, h) => (k.startsWith("home-") && Object.keys(env.mani).some((m) => m.startsWith("home-") && env.mani[m]?.src)
-        ? {src: "/game/any.webp", foot: [0.5, 1], k: h / 400} : ARTM.town4Art(k, h));
+      env.town4Art = (k, h, w) => (k.startsWith("home-") && Object.keys(env.mani).some((m) => m.startsWith("home-") && env.mani[m]?.src)
+        ? {src: "/game/any.webp", foot: [0.5, 1], k: h / 400} : ARTM.town4Art(k, h, w));
       break;
     case "a-scene": env.sceneSrc = SCENE_SRC.replace("townPiece(h.kind,", "paintTown4(h.kind,"); break;
+    case "a-lot": env.LOT_W4 = {}; break;
     default: break;
   }
   return env;
@@ -653,8 +660,44 @@ add("S-6 絵の差し替え口（town4.json の 37 枚）: 一般住宅・施設
       ["一般住宅と施設の建物", /townPiece\(h\.kind,/],
       ["採集の置き物", /townPiece\(key, fw, fh,/],
       ["町の門と城壁", /townPiece\(d\.art,/],
-      ["口の中身", /const a = town4Art\(key, h\);\s*if \(a\) return place\(a,/],
+      ["口の中身", /const a = town4Art\(key, h, fitW\);\s*if \(a\) return place\(a,/],
+      ["区画の幅", /townPiece\(h\.kind, [^\n]*LOT_W4\[h\.id\]\)/],
     ]) need(re.test(env.sceneSrc), `描き手が差し替え口を通らない: ${what}`);
+  }));
+
+add("S-7 新市街の施設の絵（目録に届いた絵を、描き手と同じ縮尺で置いた左右）が、区画（LOT_W4）に収まり、同じ通りのほかの建物の足元と、通りを横切る道に重ならない（第3便 I3 の横に長い絵。2026-12-16）",
+  wrap((env) => {
+    const bad = [];
+    let seen = 0;
+    for (const h of env.homes.filter((q) => q.role === "facility" && q.zone === "new")) {
+      const m = env.mani[h.kind];
+      if (!m?.w) continue;
+      seen++;
+      /* 差し替え口が絵を返さない物は型で描く（足元の幅で描くので、はみ出さない） */
+      const a = env.town4Art(h.kind, h.h, env.LOT_W4[h.id]);
+      if (!a) continue;
+      const w = m.w * a.k;
+      const fx = h.flip ? 1 - a.foot[0] : a.foot[0];
+      const [l, r] = [h.x - w * fx, h.x + w * (1 - fx)];
+      if (env.LOT_W4[h.id] && w > env.LOT_W4[h.id] + 0.5) bad.push(`${h.id} 幅 ${w.toFixed(0)}（区画 ${env.LOT_W4[h.id]}）`);
+      for (const b of env.feet) {
+        if (b.id === h.id || b.street !== h.street) continue;
+        const ov = Math.min(r, b.foot[2]) - Math.max(l, b.foot[0]);
+        if (ov > 0) bad.push(`${h.id} [${l.toFixed(0)}, ${r.toFixed(0)}] が ${b.id} の足元に ${ov.toFixed(0)}`);
+      }
+      for (const p of env.paths) {
+        if (p.id === h.street) continue;
+        for (let i = 0; i + 1 < p.pts.length; i++) {
+          const [[x0, y0], [x1, y1]] = [p.pts[i], p.pts[i + 1]];
+          if (Math.abs(x1 - x0) > Math.abs(y1 - y0) || (h.y - Math.min(y0, y1)) * (h.y - Math.max(y0, y1)) > 0) continue;
+          const x = x0 + ((x1 - x0) * (h.y - y0)) / (y1 - y0 || 1);
+          const ov = Math.min(r, x + p.w / 2) - Math.max(l, x - p.w / 2);
+          if (ov > 0) bad.push(`${h.id} [${l.toFixed(0)}, ${r.toFixed(0)}] が道 ${p.id} に ${ov.toFixed(0)}`);
+        }
+      }
+    }
+    need(seen > 0, "絵の届いた新市街の施設が1つも無い");
+    need(bad.length === 0, bad.slice(0, 4).join("・"));
   }));
 
 /* ================================================================ 対照 */
@@ -682,6 +725,7 @@ const breaks = {
   "a-none": {why: "差し替え口が目録を見ない（絵が届いても型で描く）", red: [checks[16].name]},
   "a-all": {why: "家の絵が1枚届くと、どの家もその絵になる", red: [checks[16].name]},
   "a-scene": {why: "描き手が一般住宅を差し替え口を通さず型で描く", red: [checks[16].name]},
+  "a-lot": {why: "施設の区画の幅を外した（横に長いカフェと乗り場の絵が、背から決めた幅のまま隣と道に重なる）", red: [checks[17].name]},
 };
 for (const [tag, b] of Object.entries(breaks)) b.patches = {tag};
 

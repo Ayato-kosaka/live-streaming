@@ -2485,13 +2485,16 @@ function paintLots(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
         const by = y0 + 16 + i * ((h - 34) / beds);
         const bh = Math.min(20, (h - 34) / beds - 6);
         roundRectPath(ctx, cx - bw / 2, by, bw, bh, 5);
-        ctx.fillStyle = "#9b7650";
+        ctx.fillStyle = "#bb9b7a";
         ctx.fill();
-        /* 枠の中は黒い土。雪は枠の奥の縁にだけ残し、冬の菜っ葉（キャベツ・ケール）が並んで見えるように */
+        /*
+         * 枠の中は土。雪は枠の奥の縁にだけ残し、冬の菜っ葉（キャベツ・ケール）が並んで見えるように。
+         * 土は雪の白と並ぶので、黒い土（#5e4331）では引きの画で濃い縞に見えた（2026-12-16 受入）。湿った明るい土にする
+         */
         roundRectPath(ctx, cx - bw / 2 + 3, by + 2, bw - 6, bh - 5, 4);
-        ctx.fillStyle = "#5e4331";
+        ctx.fillStyle = "#93765e";
         ctx.fill();
-        roundRectPath(ctx, cx - bw / 2 + 2, by - 1, bw - 4, 5, 3);
+        roundRectPath(ctx, cx - bw / 2 + 2, by - 1, bw - 4, 6, 3);
         ctx.fillStyle = "#fbfcff";
         ctx.fill();
         for (let x = cx - bw / 2 + 12; x < cx + bw / 2 - 8; x += 15 + r() * 5) {

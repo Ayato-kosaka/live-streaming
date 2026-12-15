@@ -365,10 +365,14 @@ export function townArt(h: HouseDef): Art {
  * 縮尺は背から決まる（`townArt` と同じ。絵を描き直して画素が変わっても、映る背は定義の `h` のまま）。
  * 絵の担当が目録に行を足すだけで、その鍵の物だけが絵に替わる（コードは直さない）
  */
-export function town4Art(key: string, h: number): Art | null {
+export function town4Art(key: string, h: number, fitW?: number): Art | null {
   if (!hasGameArt(key)) return null;
   const e = GAME[key];
-  const k = h / (e.h * e.anchor[1]);
+  /*
+   * 区画の幅（`fitW`。`island4.ts` の `LOT_W4`）を持つ施設は、背から決めた幅がそれを超えるとき、その幅に収まるまで縮める。
+   * 縦横の比が注文より横に長い絵（第3便のカフェ・乗り場）が、隣の建物と通りに重ならないように（背が低くなる）
+   */
+  const k = Math.min(h / (e.h * e.anchor[1]), fitW ? fitW / e.w : Infinity);
   return { ...game(key, k), k };
 }
 
