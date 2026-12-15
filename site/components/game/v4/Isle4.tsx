@@ -70,6 +70,7 @@ import { ARRIVE, FOLK_MAX, createScene, type ExtraSpot, type Scene, type SceneVi
 import { mockWalk, restWalk, startWalk, type WalkLink } from "../walkers";
 import { keeperOf } from "../keepers";
 import { Sheet } from "../ui";
+import { SignIn4 } from "./ui/SignIn4";
 import Talk, { type TalkNow } from "../Talk";
 import { talkLines } from "../talk";
 import { LandmarkSheet } from "../IslandSheet";
@@ -674,7 +675,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     };
   }, [sheet]);
 
-  /** 遊ぶにはログインが要る板。ログインしていなければ1行の板（ログインのボタンは置かない。いまの G-86） */
+  /** 遊ぶにはログインが要る板。ログインしていなければ、1行とログインの1押しの板（VU-35・VU-42） */
   const needIn = useCallback(
     (id: Board4) => {
       if (signedIn) openBoard(id);
@@ -1156,6 +1157,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
           <div className="g-signin">
             <img className="g-bird" src="/tip/bird-deliver.webp" alt="" width={110} height={110} />
             <p className="g-lead">ログインすると、料理を作ったり、旅に出たりできます。</p>
+            {/* ログインの1押し（VU-35・VU-42。いまの版の G-86 は遊びの中にボタンを置かない。Ver.4 の公開の前に #147 と合わせる） */}
+            <SignIn4 />
           </div>
         </Sheet>
       )}

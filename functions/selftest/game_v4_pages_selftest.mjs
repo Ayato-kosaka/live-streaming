@@ -335,6 +335,26 @@ const checks = [
     },
   },
   {
+    key: "s-in",
+    name: "VU-35・VU-42 ログイン: ログインが要る板を開いた未ログインの人に、1行とログインの1押し（押すとログインし、断られた理由は 16px の1行）を出す",
+    run: (e) => {
+      const isle = e.v4src["Isle4.tsx"] ?? "";
+      const at = isle.indexOf('sheet.kind === "signin"');
+      if (at < 0) return "島の画面に、ログインの板（sheet.kind === \"signin\"）が無い";
+      const sheet = isle.slice(at, isle.indexOf("</Sheet>", at));
+      if (!sheet.includes("<SignIn4 />")) return "ログインの板に、ログインの1押し（SignIn4）を置いていない";
+      const btn = e.v4src["ui/SignIn4.tsx"] ?? "";
+      if (!/<button type="button" className="u4-btn" onClick=\{\(\) => void signIn\(\)\}/.test(btn)) return "ログインの1押しが、板の型のボタン（u4-btn）で signIn を呼ばない";
+      if (!btn.includes("readySignIn()")) return "ログインの一式を先に取っておかない（押してから取りに行くと iPhone がポップアップを塞ぐ）";
+      /* 字の大きさは決まりの中の font-size の値（TS ではなく CSS を読む。字を数で取り出すので正規表現にしない） */
+      const css = e.css["ui/ui4.css"];
+      const whyAt = css.indexOf("\n.u4-signin-why {");
+      const px = whyAt < 0 ? NaN : parseFloat(css.slice(whyAt, css.indexOf("}", whyAt)).split("font-size:")[1] ?? "");
+      if (!(px >= 16)) return `断られた理由の1行が 16px 未満（${whyAt < 0 ? "決まりが無い" : `${px}px`}）`;
+      return true;
+    },
+  },
+  {
     key: "s-now",
     name: "VS-25 送る時: いまの手順がその板の「開く」のときだけ送り、物語を読む前と別の手順のときは送らない",
     run: async (e) => {
@@ -662,6 +682,9 @@ async function envOf(patches) {
     case "g-feet":
       env.v4src["wardrobe/WearPanel.tsx"] = env.v4src["wardrobe/WearPanel.tsx"].replace("height={MINI_H - 18 - MINI_PLATE}", "height={MINI_H - 40}");
       break;
+    case "i-gone": env.v4src["Isle4.tsx"] = env.v4src["Isle4.tsx"].replace("<SignIn4 />", ""); break;
+    case "i-dead": env.v4src["ui/SignIn4.tsx"] = env.v4src["ui/SignIn4.tsx"].replace("onClick={() => void signIn()}", "onClick={() => undefined}"); break;
+    case "i-small": env.css["ui/ui4.css"] = env.css["ui/ui4.css"].replace(/(\n\.u4-signin-why \{[^}]*font-size: )16px/, "$113px"); break;
     case "w-width":
       env.v4src["Help4.tsx"] = env.v4src["Help4.tsx"].replace('querySelector(":scope > .u4-body")', 'querySelector(":scope")');
       break;
@@ -733,6 +756,9 @@ const breaks = {
   "g-name": {why: "デイリーの話し手の名札を 13px に戻した（12/14 の所見）", red: [C["u-16"]]},
   "g-plate": {why: "配信での姿の名札を1行（「…」で切る）に戻した", red: [C["u-16"]]},
   "g-feet": {why: "配信での姿の絵の背を、名札の段を見ない前の式に戻した", red: [C["u-16"]]},
+  "i-gone": {why: "ログインの板から、ログインの1押しを外した（1行だけの板に戻す）", red: [C["s-in"]]},
+  "i-dead": {why: "ログインの1押しを押しても signIn を呼ばない", red: [C["s-in"]]},
+  "i-small": {why: "断られた理由の1行を 13px にした", red: [C["s-in"]]},
   "o-now": {why: "いまの手順かどうかを見ずに送る", red: [C["s-now"]]},
   "o-once": {why: "送った覚えを見ない（2回目も送る）", red: [C["s-once"]]},
   "o-retry": {why: "not-now で断られても忘れて送り直す", red: [C["s-once"]]},
