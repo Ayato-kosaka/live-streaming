@@ -66,6 +66,8 @@ const CONTROLS = [
   ["closedv4", "gate", "gate4.ts", 'closed: "v3"', 'closed: "v4"'],
   ["poster", "gate", "gate4.ts", '  if (i.poster) return "v3";\n', ""],
   ["hintfirst", "gate", "gate4.ts", "  const known = knownOf(i);\n  if (known) return known;\n", ""],
+  ["waitall", "gate", "gate4.ts", "i.signedIn !== false && i.probe === null;", "i.signedIn !== false;"],
+  ["nowait", "wire", "PlayPick.tsx", "  if (waitOf(gate)) return null;\n", ""],
   ["eager", "wire", "PlayPick.tsx", 'const Isle4 = dynamic(() => import("./v4/Isle4"), { ssr: false });', 'import Isle4 from "./v4/Isle4";'],
   ["ungate", "wire", "PlayPick.tsx", 'if (layerOf(gate) === "v4") return <Isle4', "if (gate) return <Isle4"],
   ["bypass", "wire", "GameLive.tsx", 'dynamic(() => import("./PlayPick")', 'dynamic(() => import("./PlayLayer")'],
@@ -141,7 +143,7 @@ function answerOf(mode, who) {
 /** 誰でも読む島の開きの `v4`（`functions/src/game/http.ts`。目印が `v4` のときだけ true） */
 const openOf = (mode) => mode === "v4";
 
-function gateLeg({ layerOf, knownOf }) {
+function gateLeg({ layerOf, knownOf, waitOf }) {
   const bad = [];
   const want = (label, got, exp) => {
     if (got !== exp) bad.push(`${label}: ${got}（${exp} のはず）`);
@@ -179,6 +181,17 @@ function gateLeg({ layerOf, knownOf }) {
   /* 端末に残す印は、目印を言い当てたときだけ */
   want("保守中は印を書かない", knownOf({ poster: false, signedIn: true, probe: "maintenance", open: null, hint: null }), null);
   want("最初の1枚は印を書かない", knownOf({ poster: true, signedIn: true, probe: "ok", open: null, hint: null }), null);
+  /* 前に決めたことの無い端末でログインしている人の答えを待つあいだは、どちらも描かない（いまの版を一瞬写さない）。
+     答えが返ったら待たない（届かない・保守中でも。いまの版へ落ちる）。印のある端末・ログインしていない人・最初の1枚は待たない */
+  if (typeof waitOf !== "function") return "待つかを決める関数（waitOf）が無い";
+  const w = (signedIn, probe, hint, poster = false) => waitOf({ poster, signedIn, probe, open: null, hint });
+  want("答え待ち・印なしは待つ", w(true, null, null), true);
+  want("ログインの途中・印なしは待つ", w(undefined, null, null), true);
+  want("答え待ち・印 v4 は待たない", w(true, null, "v4"), false);
+  want("答え待ち・印 v3 は待たない", w(true, null, "v3"), false);
+  for (const why of ["ok", "closed", "down", "maintenance", "limit", "signin"]) want(`答え ${why}・印なしは待たない`, w(true, why, null), false);
+  want("ログインしていない人は待たない", w(false, null, null), false);
+  want("最初の1枚は待たない", w(true, null, null, true), false);
   return bad.length ? bad.slice(0, 4).join(" / ") : true;
 }
 
@@ -195,6 +208,9 @@ function wireLeg(src) {
   if (uses.length !== 1) return `Ver.4 の島を描く所が ${uses.length} か所`;
   const line = pick.slice(pick.lastIndexOf("\n", uses[0].index), uses[0].index);
   if (!/if \(layerOf\(gate\) === "v4"\) return $/.test(line)) return "Ver.4 の島を、分かれ道の表で決めずに描く";
+  /* 前に決めたことの無い端末で答えを待つあいだは、Ver.4 の島もいまの版の層も描かない（Ver.4 の島を決める前に止める） */
+  const waitAt = pick.indexOf("  if (waitOf(gate)) return null;\n");
+  if (waitAt < 0 || waitAt > uses[0].index) return "答えを待つあいだに、いまの版の島を描く（waitOf で止めない）";
   /* 描き手の Ver.4 の口は、Ver.4 の島だけが使う */
   const layer = src["PlayLayer.tsx"];
   if (/\bv4:|setSpots\(/.test(layer)) return "いまの版の層が、描き手の Ver.4 の口を使う";
