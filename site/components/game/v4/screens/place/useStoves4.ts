@@ -13,10 +13,12 @@
  * - 画面を離れたら時計を止め、戻ったら作りかけのコンロを「続きから」でサーバーに開き直してもらう
  * - 口は1本ずつ順に叩く（合図を出したと届く前に、押したが届かないように）
  * - 絵は毎フレーム React の外で書く（`paint`。`docs/island-design.md` 3章）
+ * - 合図が出たら、短い音を1回鳴らす（`chime4.ts`。火にかけたとき＝人が押したときに鳴らす口を開く。#384 ⑪）
  */
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { Body4, Res4, View4 } from "../../api4";
+import { chime4, unlockChime4 } from "./chime4";
 
 export type Grade4 = "hit" | "miss";
 
@@ -222,6 +224,7 @@ export function useStoves4(
           if (l.shown !== nx.i && t >= nx.at) {
             l.shown = nx.i;
             redraw();
+            chime4();
             void show(no, nx.i);
           } else if (l.shown === nx.i && t > nx.at + p.grace) {
             void step(no, nx.i, null);
@@ -269,6 +272,7 @@ export function useStoves4(
   }, [pops]);
 
   const start = async (no: number, recipe: string): Promise<boolean> => {
+    unlockChime4();
     setBusy(true);
     try {
       const r = await call({ type: "cook.start", stove: no, recipe });

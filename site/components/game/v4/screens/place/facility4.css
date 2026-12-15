@@ -292,10 +292,21 @@
 .kc4-stove.is-live { background: #fff3d6; box-shadow: 0 0 0 3px #ffb02e, 0 0 18px rgba(255, 160, 30, 0.75); animation: kc4-shake 0.5s ease-in-out infinite; }
 .kc4-stove.is-live .kc4-sig { opacity: 1; }
 .kc4-stove.is-live .kc4-dish { opacity: 0.25; }
+/* 合図のあいだ、鍋（コンロの絵）が跳ねて揺れる（#384 ⑪「押さないといけないのに気づかない」）。輪は跳ねない */
+.kc4-stove.is-live .kc4-art { animation: kc4-hop 0.42s ease-in-out infinite; transform-origin: 50% 100%; }
 @keyframes kc4-shake {
   0%, 100% { transform: rotate(0); }
   25% { transform: rotate(-2deg); }
   75% { transform: rotate(2deg); }
+}
+@keyframes kc4-hop {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  30% { transform: translateY(-7px) rotate(-5deg); }
+  60% { transform: translateY(-2px) rotate(4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kc4-stove.is-live,
+  .kc4-stove.is-live .kc4-art { animation: none; }
 }
 /* 押した・逃したの一言 */
 .kc4-pop {
@@ -382,4 +393,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .kc4-stove.is-live, .kc4-pop, .st4-trip.is-new .st4-where img { animation: none; }
+}
+/* 初めての1品の合図のあいだだけの1行（`Kitchen4.tsx` の FIRST_TAP4。光っている鍋と同じ色） */
+.pl4-foot-line.kc4-first { color: #b35c00; animation: kc4-first 0.84s ease-in-out infinite; }
+@keyframes kc4-first {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl4-foot-line.kc4-first { animation: none; }
 }
