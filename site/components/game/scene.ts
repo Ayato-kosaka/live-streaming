@@ -67,7 +67,7 @@ import { GROUND_RES, paintGround, paintGroundAsync } from "./ground";
 import { sliceStart, tick as cut, yieldMain } from "./slice";
 import { hold, paint } from "./hold";
 import type { Figure } from "./look";
-import { mockFlagOf, storeKey } from "./local";
+import { mockFlagOf, onLocal, storeKey } from "./local";
 import {
   ACROSS,
   AVATAR_H,
@@ -468,8 +468,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const poster = opts.poster ?? null;
   /** 軽くする段（`guard.ts`）。1 から描く細かさを画素比 1 にして元の絵を開かない、2 から細かい地面を描かない */
   const lite: Lite = poster ? 0 : (opts.lite ?? 0);
-  /** 確かめる道具の口（`window.__gameCam`）を出すか。モックサーバー（手元の配り）のときだけ */
-  const probe = !poster && mockFlagOf() !== null;
+  /**
+   * 確かめる道具の口（`window.__gameCam`）を出すか。モックサーバー（手元の配り）のときと、手元の配りの Ver.4 の撮影の台
+   * （`?v4mock=1`。予定地の姿・住人の近さを Ver.4 の島で数える。Q1）のときだけ
+   */
+  const probe = !poster && (mockFlagOf() !== null || (!!opts.v4 && onLocal() && new URLSearchParams(window.location.search).has("v4mock")));
   const trail: Trail = [];
   /** 描いたフレームの数（確かめる道具が、切り替えが何フレームで終わったかを数える） */
   let frameNo = 0;
