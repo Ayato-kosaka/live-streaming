@@ -134,13 +134,13 @@ const CONTROLS = [
   /* 板を閉じても、決めるボタンを隠したままにする */
   ["hide-cleanup", "hide", "Layer4.tsx", "      hostRef.current.hideAction(false);\n", ""],
   /* 板を開いているあいだも、決めるボタンを借りる（板の「つぎへ」と決めるボタンが重なる） */
-  ["hide-claim", "hide", "Layer4.tsx", "const want = !shown && story && near", "const want = story && near"],
+  ["hide-claim", "hide", "Layer4.tsx", "const want0 = !shown && story && near", "const want0 = story && near"],
   /* 板を開いても、板のボタンにフォーカスを移さない（キーボードで送れない） */
   ["hide-focus", "hide", "Layer4.tsx", "(primaryOf(box) ?? box).focus({ preventScroll: true });", ""],
   /* 話す・歩く手順のあいだも、島のボタン（宿の台所で料理する・トマトを拾う）を出す */
   ["isle-only", "isle", "v4/story/aim.ts", "if (k !== null && ONLY_STORY.has(k)) return false;", ""],
   /* 島の画面が、施設のボタンをこの判断に通さない */
-  ["isle-unwired", "isle", "Isle4.tsx", '    if (!isleActFits(story, { kind: "spot", id: focus })) return null;\n', ""],
+  ["isle-unwired", "isle", "Isle4.tsx", '    if (!isleActFits(story, { kind: "spot", id: focus }) || !spotOk(focus)) return null;\n', ""],
 ];
 
 const LEGS = ["band", "aim", "talk", "go", "no-open", "slot", "chapters", "claim", "effects", "lead", "hide", "isle"];
@@ -602,9 +602,9 @@ function check(m, text) {
     ok("hide", hide.every((b) => /\.hideAction\(true\)[\s\S]*return \(\) => \{?[\s\S]*\.hideAction\(false\)/.test(b)),
       "決めるボタンを隠す effect の片付けで、隠したのを戻していない（閉じても決めるボタンが出ない）");
     ok("hide", hide.every((b) => /\}, \[holding\]\)$/.test(b + ")")), "決めるボタンを隠す effect が、板を開いているかの鍵だけで回っていない");
-    const at = src.indexOf("const want = ");
+    const at = src.indexOf("const want0 = ");
     const claim = at < 0 ? "" : src.slice(at, src.indexOf("useEffect(", at));
-    ok("hide", /^const want = !shown && /.test(claim), "板を開いているあいだも、決めるボタンを借りる");
+    ok("hide", /^const want0 = !shown && /.test(claim), "板を開いているあいだも、決めるボタンを借りる");
     ok("hide", claim.length > 0 && !/ISLE_WORDS\.(next|close)|talkNext|shown\./.test(claim), "板の「つぎへ」「とじる」を決めるボタンに貸している");
     ok("hide", bodies.some((b) => /primaryOf\(box\)[^;]*\.focus\(/.test(b)), "板を開いても、板のボタンにフォーカスを移さない");
     const keys = bodies.find((b) => b.includes('addEventListener("keydown"')) ?? "";
@@ -639,7 +639,7 @@ function check(m, text) {
     for (const [what, needle] of [
       ["住人と話す", 'folkNear && mode === "near" && isleActFits(story, { kind: "folk" })'],
       ["採集", 'isleActFits(story, { kind: "gather", point: p.kind })'],
-      ["施設", 'if (!isleActFits(story, { kind: "spot", id: focus })) return null;'],
+      ["施設", 'if (!isleActFits(story, { kind: "spot", id: focus }) || !spotOk(focus)) return null;'],
     ]) ok("isle", act.includes(needle), `島の画面の決めるボタン（${what}）が、物語の手順に合うかを見ていない`);
     const layer = stripComments(text["Layer4.tsx"]);
     ok("isle", !/warm|ISLE_WORDS\.warm|WARM_LINE/.test(layer), "物語と別に「近くの食材」を帯・印に出す形が、層に戻っている");
