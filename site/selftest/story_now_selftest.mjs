@@ -86,6 +86,8 @@ const CONTROLS = [
   ["only-hud", "only", NOW, '  if (k === "open" || k === "wear" || st.step === "choose") return "menu";\n', ""],
   /* 島に行き先を持つ手順でも、先生の一言を借りる（レシピ屋の前でフレッドの「話す」が残る） */
   ["only-recall", "only", NOW, "  return aimOf(st, here, story.done) !== null;\n}", "  return false;\n}"],
+  /* ほかの章の会話を、帯の手順と同じに扱う（パンの章の「フレッドと話す」がレシピ屋の前で残る） */
+  ["only-side", "only", NOW, '(w.kind === "talk" && w.st?.step !== bandStep(story)?.step)', "false"],
   /* 食べる手順で、台所へ印を引く */
   ["only-aim", "only", "Layer4.tsx", "!story || boardStepOf(story) ? null :", "!story ? null :"],
   /* 手順の料理の材料が足りなくても、足りない材料を返さない（帯・印・台所が売店を指さない） */
@@ -291,7 +293,15 @@ function check(m, text) {
       const got = m.recallOff(storyAt(ch, id, ch === "c3" ? ["c1", "c2"] : ["c1", "c2", "c3"]), HERE0);
       ok("only", got === exp, `「${id}」で先生の一言を借りない判断が ${got}（${exp} のはず）`);
     }
-    ok("only", stripComments(text["Layer4.tsx"]).includes('want0?.kind === "recall" && recallOff(story, here) ? null : want0'), "物語の層が、先生の一言を借りるかに recallOff を使っていない");
+    /* ほかの章の会話（第3話のあとに始まるパンの章の「フレッドと話す」）は、レシピを買うあいだ借りない。帯の会話は借りる */
+    const buy = storyAt("c4", "k77:buyRecipe", ["c1", "c2", "c3"]);
+    const bread = { ...buy, open: [...buy.open, step("bread", "talk:fred.bread")] };
+    ok("only", m.wantOff(bread, HERE0, { kind: "talk", st: step("bread", "talk:fred.bread") }), "レシピを買う手順で、パンの章の「フレッドと話す」が決めるボタンを取る");
+    const fred = storyAt("c4", "talk:fred.c4", ["c1", "c2", "c3"]);
+    ok("only", !m.wantOff(fred, HERE0, { kind: "talk", st: fred.step }), "帯の会話（フレッドと話す）を返している");
+    const cook40 = { ...storyAt("c4", "k77:n:cook:40", ["c1", "c2", "c3"]) };
+    ok("only", !m.wantOff({ ...cook40, open: [...cook40.open, step("bread", "talk:fred.bread")] }, HERE0, { kind: "talk", st: step("bread", "talk:fred.bread") }), "歩き回る手順で、パンの章の会話まで返している");
+    ok("only", stripComments(text["Layer4.tsx"]).includes("const want = wantOff(story, here, want0) ? null : want0;"), "物語の層が、借りるかに wantOff を使っていない");
     const eat = m.boardStepOf(storyAt("c3", "k77:eat", ["c1", "c2"]));
     ok("only", eat?.board === "bag" && !!eat.act, "食べる手順に、持ち物を開く決めるボタンが無い");
     /* 島に行き先を持たない手順の印: 食べる → 持ち物・図鑑 → メニュー・旅の受け取り → 島の上（null） */

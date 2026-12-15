@@ -285,3 +285,19 @@ export function recallOff(story: StoryNow | null | undefined, here: Here): boole
   if (k !== "guide" && k !== "go") return false;
   return aimOf(st, here, story.done) !== null;
 }
+
+/**
+ * **借りかけた決めるボタンを、いまの手順のために返すか。** 帯の手順ではない会話（ほかに始まっている章の会話・終えた会話の
+ * 最後の1行）は、`recallOff` が「借りない」と言う手順のあいだ借りない。第4話「レシピを買う」のあいだ、第3話を終えて
+ * 始まったパンの章の「フレッドと話す」がレシピ屋の前で決めるボタンを取り、レシピ屋に入れなかった（通しのプレイ
+ * 2026-12-15）。帯の手順の会話は返さない。レシピを買ったあと（歩き回る手順）は、パンの章の会話をまた借りる
+ * @param story 物語の欄
+ * @param here いまのようす
+ * @param w 借りかけたもの（`aim.ts` の `wantOf` の答え）
+ * @return 返すか
+ */
+export function wantOff(story: StoryNow | null | undefined, here: Here, w: { kind: string; st?: StepNow } | null): boolean {
+  if (!w || !story) return false;
+  const side = w.kind === "recall" || (w.kind === "talk" && w.st?.step !== bandStep(story)?.step);
+  return side && recallOff(story, here);
+}
