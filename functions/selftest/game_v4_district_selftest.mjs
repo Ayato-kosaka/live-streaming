@@ -254,6 +254,8 @@ function envOf(patches) {
     /** 通りに面した建物の足元（`makeGeo().buildings()`）と、道（S-7 が絵の左右と比べる） */
     feet: clone(LAY.makeGeo(D).buildings().map((b) => ({id: b.id, street: b.street, foot: b.foot}))),
     paths: clone(D.paths),
+    store: clone(D.store),
+    townArt: ARTM.townArt,
   };
   const east = (p) => p[0] >= DM.DISTRICTS4[2].x0;
   switch (patches.tag) {
@@ -665,16 +667,21 @@ add("S-6 絵の差し替え口（town4.json の 37 枚）: 一般住宅・施設
     ]) need(re.test(env.sceneSrc), `描き手が差し替え口を通らない: ${what}`);
   }));
 
-add("S-7 新市街の施設の絵（目録に届いた絵を、描き手と同じ縮尺で置いた左右）が、区画（LOT_W4）に収まり、同じ通りのほかの建物の足元と、通りを横切る道に重ならない（第3便 I3 の横に長い絵。2026-12-16）",
+add("S-7 新市街の施設と売店の絵（目録に届いた絵を、描き手と同じ縮尺で置いた左右）が、区画（LOT_W4）に収まり、同じ通りのほかの建物の足元と、通りを横切る道に重ならない（第3便 I3 の横に長い絵。2026-12-16）",
   wrap((env) => {
     const bad = [];
     let seen = 0;
-    for (const h of env.homes.filter((q) => q.role === "facility" && q.zone === "new")) {
-      const m = env.mani[h.kind];
+    /* 施設の建物（差し替え口）と、売店（家の絵。描き手の家の id は store） */
+    const pieces = [
+      ...env.homes.filter((q) => q.role === "facility" && q.zone === "new").map((h) => ({h, key: h.kind, art: () => env.town4Art(h.kind, h.h, env.LOT_W4[h.id])})),
+      ...(env.store ? [{h: {...env.store, id: "store"}, key: env.store.art, art: () => env.townArt(env.store, env.LOT_W4.store)}] : []),
+    ];
+    for (const {h, key, art} of pieces) {
+      const m = env.mani[key];
       if (!m?.w) continue;
       seen++;
       /* 差し替え口が絵を返さない物は型で描く（足元の幅で描くので、はみ出さない） */
-      const a = env.town4Art(h.kind, h.h, env.LOT_W4[h.id]);
+      const a = art();
       if (!a) continue;
       const w = m.w * a.k;
       const fx = h.flip ? 1 - a.foot[0] : a.foot[0];
@@ -725,7 +732,7 @@ const breaks = {
   "a-none": {why: "差し替え口が目録を見ない（絵が届いても型で描く）", red: [checks[16].name]},
   "a-all": {why: "家の絵が1枚届くと、どの家もその絵になる", red: [checks[16].name]},
   "a-scene": {why: "描き手が一般住宅を差し替え口を通さず型で描く", red: [checks[16].name]},
-  "a-lot": {why: "施設の区画の幅を外した（横に長いカフェと乗り場の絵が、背から決めた幅のまま隣と道に重なる）", red: [checks[17].name]},
+  "a-lot": {why: "施設の区画の幅を外した（横に長いカフェ・乗り場と売店の絵が、背から決めた幅のまま隣と道に重なる）", red: [checks[17].name]},
 };
 for (const [tag, b] of Object.entries(breaks)) b.patches = {tag};
 

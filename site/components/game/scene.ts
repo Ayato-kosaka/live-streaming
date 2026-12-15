@@ -1089,14 +1089,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   await cut(923);
   for (const { id, spot, h, label } of houses) {
     await cut(933);
-    const art = townArt(h);
+    /* Ver.4 の島（`townRules` を持つ）の家は、区画の幅（`LOT_W4`）に収める。いまの島の家は前のまま */
+    const fit = def.townRules ? LOT_W4[id] : undefined;
+    const art = townArt(h, fit);
     const s = place(art, h.x, h.y, { flip: h.flip, label: `house:${id}`, kind: "house" });
     if (s) hitSprites.push({ spot, s });
     /* 当たりは足元の広さから。奥行きのある家は奥にもう1つ（家のうしろへ入りこまない） */
     const r = Math.min(72, h.footprint.w * 0.46);
     obstacles.push({ x: h.x, y: h.y - 8, r });
     if (h.footprint.d > 50) obstacles.push({ x: h.x, y: h.y - h.footprint.d / 2, r });
-    markY.set(spot, h.y - h.h - 36);
+    const g = fit ? gameSize(h.art) : null;
+    markY.set(spot, h.y - (g ? Math.min(h.h, (fit! * g.h * g.anchor[1]) / g.w) : h.h) - 36);
     /* 近景の札は軒に下ろす（interaction.md 1.5）。足元の下の札の家（住んでる人・やってほしいこと）は前に立て札 */
     if (h.signAnchor === "below") addSign({ label, at: "stand", x: h.x, y: h.nearSignAnchorY, top: true, spot });
     else addSign({ label, at: "hang", x: h.x, y: h.nearSignAnchorY, z: h.y + 0.2, spot });
