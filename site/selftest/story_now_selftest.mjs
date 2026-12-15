@@ -313,6 +313,7 @@ function check(m, text) {
         k.includes('gatherLead(short, reach, distFrom("kitchen"))') &&
         k.includes("const reach = reachable(view.gather);") &&
         k.includes("recipes.find((r) => r.can > 0 && r.id !== cur.id)") &&
+        k.includes("!named && cur && cur.can < 1") &&
         k.includes("fired.current = cur.id;") &&
         k.includes("setSel(nextDish);") &&
         !/また実る/.test(k + lay),

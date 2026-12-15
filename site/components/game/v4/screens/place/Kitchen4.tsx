@@ -17,7 +17,7 @@
 import { useEffect, useRef, useState } from "react";
 import { recipeBySlug } from "@/content/recipes";
 import { dishPic4, foodPic4 } from "../../pics";
-import { VERB_JA, distFrom, dishShort, firstDish, gatherLead, leadLine, newestFirst, reachable } from "../../story/now";
+import { VERB_JA, distFrom, dishShort, firstDish, gatherLead, leadLine, newestFirst, reachable, stepDish } from "../../story/now";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { foodName4 } from "./look4";
@@ -83,10 +83,13 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
   /*
    * 火にかけた料理の材料が尽きて、空いたコンロがまだあるなら、選びを次に作れる料理（教わった新しい順の最初）に移す。
    * 押し続けるだけで、いまある材料のまま並べて作れる（K-68〜K-71「コンロは並べて使える」。第4話の40回は、どの料理でも数える）。
-   * 自分で選んだ品は、火にかけるまで動かさない
+   * 自分で選んだ品は、火にかけるまで動かさない。手順が料理を名指すあいだ（第3話のパスタ）は動かさない（次にやることは
+   * パスタの1つ。VU-43）
    */
   const fired = useRef<string | null>(null);
-  const nextDish = cur && cur.can < 1 && fired.current === cur.id && empty ? recipes.find((r) => r.can > 0 && r.id !== cur.id)?.id ?? null : null;
+  const named = stepDish(view.story ?? null);
+  const nextDish =
+    !named && cur && cur.can < 1 && fired.current === cur.id && empty ? recipes.find((r) => r.can > 0 && r.id !== cur.id)?.id ?? null : null;
   useEffect(() => {
     if (!nextDish) return;
     fired.current = null;
