@@ -1298,6 +1298,7 @@ async function tutorial(t, goal = "end") {
     for (const h of me?.hobbies ?? []) if (h.open && !hobbies[h.id]) hobbies[h.id] = { sec: sec(), level: me.resident?.level ?? null, by: h.by };
   };
   let sig = "";
+  let lastWhere = null;
   /* 待ちのあいだに進める1回の幅（コンロは合図（3秒）を飛ばさない幅。ほかは旅・採集の戻りの秒に比べて十分小さい幅） */
   const tickClock = async (s) => advance(t, /にこみ/.test(s.wait ?? "") ? 1500 : 20_000);
   while (Date.now() - r0 < T.maxSec * 1000) {
@@ -1335,6 +1336,9 @@ async function tutorial(t, goal = "end") {
       sig = sg;
       idleFrom = tick;
     }
+    /* 「自動で歩く」で歩いているあいだ（主人公が動いている）は止まりに数えない（市場から海沿いのオリーブの林までは 40 秒を超える） */
+    if (s.where && lastWhere && Math.hypot(s.where.x - lastWhere.x, s.where.y - lastWhere.y) > 24) idleFrom = tick;
+    lastWhere = s.where ?? lastWhere;
     if (snaps.size) await snap(now, s);
     if (goalReached(goal, { step: now, hobbies, moved })) {
       reached = true;
@@ -1454,7 +1458,10 @@ async function tutorial(t, goal = "end") {
     /* 帯の行き先へ「自動で歩く」が出ていれば、先に歩く（行き先に着くまでのそばの施設の決めるボタンは、いまの手順ではない） */
     if (s.auto) {
       await page.click(SEL.auto).catch(() => {});
+      const w0 = s.where;
       await settle(page, 40_000);
+      const w1 = (await look(page)).where;
+      if (w0 && w1 && Math.hypot(w1.x - w0.x, w1.y - w0.y) > 24) idleFrom = Date.now();
       continue;
     }
     if (s.act && !s.actOff && actFits(now, s.act)) {
