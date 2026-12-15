@@ -604,7 +604,7 @@ export default function Layer4(host: StoryHost4) {
   );
   /* 帯（VU-43。背 44px 以上・字 16px 以上。押すと目的地を引き直す） */
   const band0 = story && near && board === null && !shown && !flying ? bandOf(story) : null;
-  const band = band0 && short ? { text: `${recipeBySlug(short.dish)?.name ?? "料理"}の材料を、売店で買う`, n: null } : band0;
+  const band = band0 && short ? { text: `${recipeBySlug(short.dish)?.name ?? "料理"}の材料を買う`, n: null } : band0;
   const isTalk = shown?.kind === "talk" || shown?.kind === "greet";
 
   return (

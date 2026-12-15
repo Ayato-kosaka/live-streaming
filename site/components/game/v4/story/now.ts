@@ -238,3 +238,17 @@ export function hudAim(story: StoryNow | null | undefined): HudAim | null {
   if (k === "open" || k === "wear" || st.step === "choose") return "menu";
   return null;
 }
+
+/**
+ * **レシピ屋の板の最初の選び。** 第4話「レシピを買う」の手順なら、並んでいるうちコインで買える最初のレシピを選んだ形で開く
+ * （画面の下の1つのボタンが「買う」。VU-43）。買えるものが無ければ最初のレシピ。ほかの手順は何も選ばない
+ * @param story 物語の欄
+ * @param shelf 並んでいるレシピ（並びのまま）
+ * @param coins 持っているコイン
+ * @return 選ぶレシピの id（選ばないなら null）
+ */
+export function recipeStart(story: StoryNow | null | undefined, shelf: readonly { id: string; price: number }[], coins: number): string | null {
+  const st = story ? bandStep(story) : null;
+  if (st?.step !== "k77:buyRecipe") return null;
+  return (shelf.find((r) => r.price <= coins) ?? shelf[0])?.id ?? null;
+}

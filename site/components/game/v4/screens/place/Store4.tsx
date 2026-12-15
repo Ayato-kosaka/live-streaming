@@ -138,16 +138,18 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
     main = (
       <PickBar4
         art={dishPic4(short.dish)}
-        name={`${recipeBySlug(short.dish)?.name ?? "料理"}の材料`}
+        name="足りない材料"
         sub={
           <>
             <Price4 n={total} />
-            <span>{set.map((x) => `${foodName4(x.f.food, names)}×${x.n}`).join("・")}</span>
+            <span>
+              {recipeBySlug(short.dish)?.name ?? "料理"}の分: {set.map((x) => `${foodName4(x.f.food, names)}×${x.n}`).join("・")}
+            </span>
           </>
         }
         action={
           <button type="button" className="u4-btn" disabled={busy || out || view.coins < total} onClick={() => void buySet()}>
-            {out ? "今日はおしまい" : view.coins < total ? "コイン不足" : "まとめて買う"}
+            {out ? "今日はおしまい" : view.coins < total ? "コイン不足" : "買う"}
           </button>
         }
       />

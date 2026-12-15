@@ -44,6 +44,7 @@ const GAME = join(SITE, "components", "game");
 const TEXT = {
   "Kitchen4.tsx": join(GAME, "v4", "screens", "place", "Kitchen4.tsx"),
   "Store4.tsx": join(GAME, "v4", "screens", "place", "Store4.tsx"),
+  "RecipeShop4.tsx": join(GAME, "v4", "screens", "place", "RecipeShop4.tsx"),
   "Bag4.tsx": join(GAME, "v4", "screens", "Bag4.tsx"),
   "Isle4.tsx": join(GAME, "v4", "Isle4.tsx"),
   "Layer4.tsx": join(GAME, "v4", "story", "Layer4.tsx"),
@@ -66,6 +67,8 @@ const CONTROLS = [
   ["dish-unwired", "dish", "Kitchen4.tsx", "useState<string>(() => firstDish(view.story ?? null, recipes))", 'useState<string>(recipes.find((r) => r.can > 0)?.id ?? "")'],
   /* 売る手順でも「買う」の札で開く */
   ["store-sell", "store", NOW, 'if (st?.step === "k77:sellShop") return', 'if (st?.step === "k77:sellShop-") return'],
+  /* 第4話「レシピを買う」でも、レシピ屋を何も選ばない形で開く */
+  ["store-recipe", "store", NOW, 'if (st?.step !== "k77:buyRecipe") return null;', "return null;"],
   /* 売店の画面が「買う」の札で開く形に戻る */
   ["store-unwired", "store", "Store4.tsx", "useState<Tab>(start.tab)", 'useState<Tab>("buy")'],
   /* 食べる手順でも「すべて」の札で開く */
@@ -225,6 +228,10 @@ function check(m, text) {
     const c = m.storeStart(storyAt("c4", "k77:buyRecipe", ["c1", "c2", "c3"]), rows);
     ok("store", c.tab === "buy" && c.pick === null, `ほかの手順で ${JSON.stringify(c)}（買うの札・選びなしのはず）`);
     ok("store", m.storeStart(null, rows).tab === "buy", "物語の欄が無い人で、買うの札で開かない");
+    const shelf = [{ id: "a", price: 900 }, { id: "b", price: 200 }];
+    ok("store", m.recipeStart(storyAt("c4", "k77:buyRecipe", ["c1", "c2", "c3"]), shelf, 400) === "b", "「レシピを買う」で、買えるレシピを選んだ形で開かない");
+    ok("store", m.recipeStart(storyAt("c4", "talk:fred.c4", ["c1", "c2", "c3"]), shelf, 400) === null, "ほかの手順で、レシピ屋が選んだ形で開く");
+    ok("store", stripComments(text["RecipeShop4.tsx"]).includes("useState<string | null>(() => recipeStart(view.story ?? null, shelf, view.coins))"), "レシピ屋の画面が、最初の選びに recipeStart を使っていない");
     const s = stripComments(text["Store4.tsx"]);
     ok("store", s.includes("storeStart(") && s.includes("useState<Tab>(start.tab)") && s.includes("useState<string | null>(start.pick)"), "売店の画面が、最初の札と選びに storeStart を使っていない");
   }
