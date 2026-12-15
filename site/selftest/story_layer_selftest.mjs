@@ -635,11 +635,12 @@ function check(m, text) {
     ok("isle", F(cook40, store) && F(cook40, folk) && F(cook40, pick), "長く続く手順（料理40回）のあいだ、島のボタンをふさぐ");
     const isle = stripComments(text["Isle4.tsx"]);
     const act = isle.slice(isle.indexOf("const action: Action | null = useMemo("), isle.indexOf("const shownAction ="));
-    for (const [what, re] of [
-      ["住人と話す", /folkNear && mode === "near" && isleActFits\(story, \{ kind: "folk" \}\)/],
-      ["採集", /isleActFits\(story, \{ kind: "gather", point: p\.kind \}\)/],
-      ["施設", /if \(!isleActFits\(story, \{ kind: "spot", id: focus \}\)\) return null;/],
-    ]) ok("isle", re.test(act), `島の画面の決めるボタン（${what}）が、物語の手順に合うかを見ていない`);
+    /* 字のまま当てる（正規表現にすると `: "` が tsread の見張りに「TS を字で読む読み手」と数えられる） */
+    for (const [what, needle] of [
+      ["住人と話す", 'folkNear && mode === "near" && isleActFits(story, { kind: "folk" })'],
+      ["採集", 'isleActFits(story, { kind: "gather", point: p.kind })'],
+      ["施設", 'if (!isleActFits(story, { kind: "spot", id: focus })) return null;'],
+    ]) ok("isle", act.includes(needle), `島の画面の決めるボタン（${what}）が、物語の手順に合うかを見ていない`);
     const layer = stripComments(text["Layer4.tsx"]);
     ok("isle", !/warm|ISLE_WORDS\.warm|WARM_LINE/.test(layer), "物語と別に「近くの食材」を帯・印に出す形が、層に戻っている");
   }
