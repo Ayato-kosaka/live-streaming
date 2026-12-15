@@ -4,6 +4,7 @@
  * | 位置 | 置くもの | 描く人 |
  * | --- | --- | --- |
  * | 左上 | 「次にやること」の帯（1行。押すと目的地） | 物語の層（`story/Layer4.tsx`）。**置き場と大きさはここの `HUD4.band`** |
+ * | 左上（帯の下） | 「島をながめる」1つ（島の表紙へ戻る出口） | 島の枠（`GameLive.tsx` の `.gi-look`）。置き場はここの `HUD4.look` |
  * | 右上 | メニュー・持ち物・デイリー依頼のボタン（メニューと同じアイコン） | `screens/Hud4.tsx` |
  * | 左下 | スタミナ（帯と分数）。島の上で常に出す数はこれだけ | `screens/Hud4.tsx` |
  * | 右下 | その場の操作（話す・拾う・入る・揺する・掘る） | `Isle4.tsx`（`.play-act`） |
@@ -41,9 +42,11 @@ export const HUD4 = {
   stamina: { left: 10, bottom: 132, width: 172, height: 44 },
   /** 知らせ（画面の下の中央。VU-45）。左下のスタミナと右下の操作のボタンより上 */
   notice: { bottom: 196 },
-  /** 島をながめる（枠の `.gi-look`）・見わたす（`.gi-zoom`）は、左上の帯の下の左の列へ移す */
+  /**
+   * 島をながめる（枠の `.gi-look`。島の表紙へ戻る出口）は、左上の帯の下に1つだけ置く。**「見わたす」（双眼鏡）は置かない**
+   * （左上は帯の役。似た2つが並び、鳥見の名残に見えた。VU-13）
+   */
   look: { top: 64 },
-  zoom: { top: 158 },
 } as const;
 
 /**
@@ -67,7 +70,6 @@ export function hudVars4(): Record<string, string> {
     "--h4-st-h": `${HUD4.stamina.height}px`,
     "--h4-notice-bottom": `${HUD4.notice.bottom}px`,
     "--h4-look-top": `${HUD4.look.top}px`,
-    "--h4-zoom-top": `${HUD4.zoom.top}px`,
   };
 }
 
