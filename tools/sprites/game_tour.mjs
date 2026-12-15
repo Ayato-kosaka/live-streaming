@@ -76,11 +76,42 @@ export const DEVICES = [
   { id: "pc", label: "PC", ctx: { viewport: { width: 1280, height: 800 } }, dpr: 1 },
 ];
 
-/** 遊ぶ人の状態 */
+/**
+ * 遊ぶ人の状態。`named: true` の状態は、`states` でその状態を名指しした場面・動画だけを回す（名指しの無い場面は回さない）。
+ * `rich` は、既存の人の書類を、5つの趣味が全部開いた人に上げたもの（遊び方の図と同じ人。`play_figs.mjs` の `rich`）。
+ * まだ開いていない趣味の画面は作らない（VU-24）ので、5つの趣味の画面と札は、この人で撮る
+ */
 export const STATES = [
   { id: "new", label: "新規" },
   { id: "existing", label: "既存" },
+  {
+    id: "rich",
+    label: "5つの趣味が開いた人",
+    from: "existing",
+    named: true,
+    /**
+     * @param {object} doc 移行した書類
+     * @param {number} now いま
+     * @return {Promise<object>} 手を入れた書類（遊び方の図の `rich` と同じ1つの式）
+     */
+    async patch(doc, now) {
+      const { STATES: FIG_STATES } = await import("./play_figs.mjs");
+      return FIG_STATES.find((s) => s.id === "rich").patch(doc, now);
+    },
+    /**
+     * @param {object} db 偽の置き場
+     * @param {number} now いま
+     * @return {Promise<void>}
+     */
+    async seed(db, now) {
+      const { STATES: FIG_STATES } = await import("./play_figs.mjs");
+      return FIG_STATES.find((s) => s.id === "rich").seed(db, now);
+    },
+  },
 ];
+
+/** その場面・動画を、その状態で回すか（`states` の名指しが無ければ、名指しを求めない状態だけ） */
+const runsIn = (x, state) => (x.states ? x.states.includes(state.id) : !state.named);
 
 /**
  * **既存の人の書類（Ver.3 の形）。** 移行（`migratePlayer`）に通して Ver.4 の書類にしてから置く。
@@ -176,7 +207,7 @@ export const SEL = {
 /** 確かめの口（手元の配りで `?v4mock=1` のときだけ出る。`site/components/game/v4/Isle4.tsx` の `Game4Hook`） */
 export const HOOK = "__game4";
 
-/** 5つの趣味（メニューのタイルの id・板の id・名前） */
+/** 5つの趣味（メニューのタイルの id・名前）。趣味の画面の板は `hobby:<id>`（`site/components/game/v4/slot4.ts` の `hobbyBoard4`） */
 const HOBBIES = [
   { id: "travel", name: "旅歩き" },
   { id: "cook", name: "クッキング" },
@@ -184,12 +215,16 @@ const HOBBIES = [
   { id: "photo", name: "名所写真家" },
   { id: "pet", name: "ペット" },
 ];
-/** 趣味の画面に在ってほしいタブ（V3 の情報設計を引き継ぐ。オーナー 2026-12-14 の4） */
+/**
+ * 趣味の画面に在ってほしい札（V3 の情報設計を引き継ぐ。オーナー 2026-12-14 の4。VU-20・VU-23）。
+ * ペットは島の発展の行を持たないので、3つ目が「お世話」（`screens/hobby/Hobby4.tsx` の `TABS`）
+ */
 const HOBBY_TABS = [
   { id: "mastery", text: "習熟度" },
   { id: "dex", text: "図鑑" },
   { id: "quest", text: "島クエスト" },
 ];
+const PET_TABS = [...HOBBY_TABS.slice(0, 2), { id: "care", text: "お世話" }];
 
 /** 物語の NPC の名前（決めるボタンは「（名前）と話す」。`site/components/game/v4/story/script.ts` の `NPCS`） */
 const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takashi: "タカシおじさん", chef: "シェフおじ", fred: "フレッド" };
@@ -210,7 +245,8 @@ const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takas
  * | `find <字>` | 板の中で、その字を含む見出しまで送る |
  * | `far` | 「島をながめる」で全景へ |
  * | `zoomOut` | 「見わたす」で引いた近景へ |
- * | `peek <所> [倍率]` | 主人公とカメラをその所へ置く（`district:<id>`・`npc:<who>`・`place:<id>`。倍率はいまの近景に掛ける数） |
+ * | `near <遊び場>` | 近景をその遊び場（島の定義の点の id。例 `seedShed`＝ショート編集所の戸口）の前へ降ろし直す（確かめの口の `near`） |
+| `peek <所> [倍率]` | 主人公とカメラをその所へ置く（`district:<id>`・`npc:<who>`・`place:<id>`・`island:center`。倍率はいまの近景に掛ける数） |
  * | `press <字>` | 決めるボタンの字がその字を含めば押す |
  * | `waitAct <字>` | 決めるボタンにその字が出るまで待つ（住人が通りかかるのを待つ） |
  * | `page <道>` | サイトの面を開く（`/play`） |
@@ -232,11 +268,12 @@ export const SCENES = [
   { id: "route", label: "行き方", do: [["tile", "route"], ["wait", 800], ["sheetShots"]] },
   ...HOBBIES.flatMap((h) => [
     { id: `tile-${h.id}`, label: `${h.name}（メニューの趣味）`, do: [["tile", h.id], ["wait", 800], ["shot"]] },
-    { id: `hobby-${h.id}`, label: `${h.name}の画面`, do: [["board", h.id], ["wait", 1200], ["sheetShots"]] },
-    ...HOBBY_TABS.map((t) => ({
+    { id: `hobby-${h.id}`, label: `${h.name}の画面`, states: ["rich"], do: [["board", `hobby:${h.id}`], ["wait", 1200], ["sheetShots"]] },
+    ...(h.id === "pet" ? PET_TABS : HOBBY_TABS).map((t) => ({
       id: `hobby-${h.id}-${t.id}`,
       label: `${h.name}：${t.text}タブ`,
-      do: [["board", h.id], ["wait", 800], ["tab", t.text], ["wait", 600], ["shot"]],
+      states: ["rich"],
+      do: [["board", `hobby:${h.id}`], ["wait", 800], ["tab", t.text], ["wait", 600], ["shot"]],
     })),
   ]),
   { id: "studio", label: "ショート編集所（メニュー）", do: [["tile", "studio"], ["wait", 800], ["sheetShots"]] },
@@ -349,7 +386,7 @@ const pick = (env, all) => {
 /**
  * **台本を外から渡す**（`SCRIPT=<.mjs の道>`）。そのファイルが export する `DEVICES`・`STATES`・`SCENES` を頭の台本の
  * 代わりに使う（操作の名前はこのファイルの表のまま）。状態に `from: "existing"` と `patch(書類, いま)` を持たせると、既存の人の
- * 書類を移行したあとに手を入れた人で撮れる。遊び方の面の図（`tools/sprites/play_figs.mjs`）が、図の置き場ごとの撮り方を渡す
+ * 書類を移行したあとに手を入れた人で撮れる。`seed(置き場, いま)` を持たせると、島の書類（建った名所など）も置ける。遊び方の面の図（`tools/sprites/play_figs.mjs`）が、図の置き場ごとの撮り方を渡す
  */
 const EXT = process.env.SCRIPT ? await import(pathToFileURL(fromRoot(process.env.SCRIPT)).href) : {};
 const ONLY_DEVICES = pick("DEVICES", EXT.DEVICES ?? DEVICES);
@@ -452,6 +489,8 @@ async function makeServer(G, state) {
     if (out.kind !== "write") blind(`既存の人の書類を移行できない（${out.kind}）`);
     await db.doc(G.sv.pathOf("live", uid)).set(state.patch ? await state.patch(out.doc, now) : out.doc);
   }
+  /* 島の書類（みんなで建てた名所など。遊ぶ人の書類の外）を置く状態は、ここで置く */
+  if (state.seed) await state.seed(db, Date.now());
   async function answer(method, path, body) {
     const route = G.sv.routeOf(await G.sv.readSwitch4(db), who);
     if (route === "closed" || route === "maintenance") return [route === "closed" ? 403 : 503, { ok: false, why: route }];
@@ -546,6 +585,11 @@ function spotOf(G, where) {
     return p ? [p[0], p[1] + 34] : null;
   }
   if (kind === "place") return G.district.placeOf(id)?.at ?? null;
+  if (kind === "island") {
+    /* 島の真ん中（`island:center`）。島の中から全景を見る（表紙の全景はロゴと「島を歩く」が写るので使わない） */
+    const w = G.district.ISLAND4?.world;
+    return w ? [w.w / 2, w.h / 2] : null;
+  }
   return null;
 }
 
@@ -787,6 +831,17 @@ async function op(t, [name0, ...args]) {
         const s = await look(page);
         if (s.zoom !== "small") await page.click(SEL.zoom);
         return;
+      }
+      case "near": {
+        const ok = await page.evaluate(([H, at]) => {
+          const g = window[H];
+          if (!g.spots().some((s) => s.id === at)) return false;
+          g.near(at);
+          return true;
+        }, [HOOK, args[0]]);
+        if (!ok) throw new Missing(`遊び場「${args[0]}」が島に無い`);
+        t.notes.at = args[0];
+        return sleep(800);
       }
       case "peek": {
         const p = spotOf(t.G, args[0]);
@@ -1135,7 +1190,7 @@ function watchErrors(page, box) {
 
 /** 静止画の台本を、1つの端末×状態で回す */
 async function runScenes(browser, pw, G, dev, state, rows) {
-  const scenes = ONLY_SCENES.filter((s) => !s.states || s.states.includes(state.id));
+  const scenes = ONLY_SCENES.filter((s) => runsIn(s, state));
   if (!scenes.length) return;
   const server = await makeServer(G, state);
   const ctx = await newContext(browser, pw, dev, null);
@@ -1400,8 +1455,10 @@ async function contactSheet(browser, rows, meta) {
           const more = r.files.length > 1 ? `<i>+${r.files.length - 1}</i>` : "";
           return `<td><img src="${esc(r.files[0])}" style="width:${w}px">${more}${r.jsErrors ? `<em>JS ${r.jsErrors}</em>` : ""}</td>`;
         }
-        const tone = r?.missing ? "miss" : "bad";
-        const word = !r ? "−" : r.missing ? "無い" : "失敗";
+        /* その状態では回さない場面（`runsIn`。例: 5つの趣味の画面は、趣味が全部開いた人だけ）は、色を付けずに空ける */
+        if (!r) return `<td><div class="off" style="width:${w}px">−</div></td>`;
+        const tone = r.missing ? "miss" : "bad";
+        const word = r.missing ? "無い" : "失敗";
         const img = r?.files?.[0] ? `<img src="${esc(r.files[0])}" style="width:${w}px;opacity:.45">` : "";
         return `<td><div class="${tone}" style="width:${w}px"><b>${word}</b><span>${esc(r?.reason ?? "")}</span></div>${img}</td>`;
       })
@@ -1421,10 +1478,10 @@ th.lab b{display:block;font-size:13px} th.lab small{color:#888;font-weight:norma
 td img{display:block;border:1px solid #ccc} td i,td em{font-size:11px;font-style:normal;color:#666;margin-right:6px}
 td em{color:#b00020}
 .miss,.bad{box-sizing:border-box;min-height:60px;padding:6px;border-radius:4px;font-size:11px}
-.miss{background:#eee;color:#555}.bad{background:#fde7e9;color:#a00}
+.miss{background:#eee;color:#555}.bad{background:#fde7e9;color:#a00}.off{color:#bbb;text-align:center;font-size:14px}
 .miss b,.bad b{display:block;font-size:14px}
 ul{padding-left:18px}
-</style><body><h1>島のくらし 受入の巡回 一覧</h1><p class="meta">${esc(meta.date)}・${esc(meta.sha)}・行＝場面 / 列＝端末と状態。灰色＝画面に無い・赤＝撮れなかった</p>
+</style><body><h1>島のくらし 受入の巡回 一覧</h1><p class="meta">${esc(meta.date)}・${esc(meta.sha)}・行＝場面 / 列＝端末と状態。灰色＝画面に無い・赤＝撮れなかった・−＝その状態では回さない</p>
 <table><thead><tr><th class="lab">場面</th>${th}</tr></thead><tbody>${body}</tbody></table>
 ${vids.length ? `<h2 style="font-size:16px">動画</h2><ul>${vlist}</ul>` : ""}
 </body></html>`;
@@ -1481,7 +1538,7 @@ async function main() {
         console.log(`── ${dev.label}・${state.label}`);
         await runScenes(browser, pw, G, dev, state, rows);
         for (const v of ONLY_VIDEOS) {
-          if (v.states && !v.states.includes(state.id)) continue;
+          if (!runsIn(v, state)) continue;
           await runVideo(browser, pw, G, dev, state, v, rows);
         }
       }

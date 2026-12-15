@@ -98,6 +98,8 @@ const DRILLS = [
   ["遊び方の字に版を分ける定数を戻す", {overlay: plus("site/content/play.ts", "export const PLAY_VERSION = 4 as 3 | 4;")}, "howto"],
   ["遊び方の面に島の絵の写し（建物）を戻す", {overlay: plus("site/app/play/page.tsx", 'export const X = <Stand k="kitchen-plaza" />;')}, "howto"],
   ["遊び方の字に旧版の字（園芸）を戻す", {overlay: plus(`${V4}/play4.ts`, 'export const OLD = "園芸";')}, "howto"],
+  ["遊び方の面に図の外の絵（島の料理の絵）を置く", {overlay: plus("site/app/play/page.tsx", 'export const DISH = <img src="/game/dish/assassins-pasta.webp" alt="" />;')}, "howto"],
+  ["遊び方の面が島の絵を鍵で引く", {overlay: plus("site/app/play/page.tsx", 'export const HUT = gameSize("kitchen-plaza");')}, "howto"],
   ["アラートへ渡す口が、連れて歩く子（wearing.pet）を読まなくなる", {overlay: withoutWord("pet")}, "external"],
   ["アラートへ渡す口が、手に持つ品（wearing.item）を読まなくなる", {overlay: withoutWord("item")}, "external"],
   ["Bench 以外の画面が検証用の画面を import する", {overlay: plus(`${V4}/Menu4.tsx`, 'import CookBench from "./CookBench";')}, "bench"],
@@ -106,6 +108,8 @@ const DRILLS = [
   ["コメントの中の旧版の字と import は数えない",
     {overlay: plus(`${V4}/Isle4.tsx`, '/* 野鳥冒険・かまど */ // import X from "./CookBench"; "vet-clinic"')}, null],
   ["検証用の画面どうしの import は数えない", {overlay: plus(`${V4}/ProtoBench.tsx`, 'import X from "./CookBench";')}, null],
+  ["遊び方の面の図（/play/fig/）と、道しるべの札の絵は数えない",
+    {overlay: plus("site/app/play/page.tsx", 'export const F = <img src="/play/fig/hero.webp" alt="" />;\nexport const T = <img className="tile-icon" src="/sprites/signpost.webp" alt="" />;')}, null],
 ];
 
 console.log("\n# 対照: 1行足した写しで数え直すと、狙った区分だけが動く");

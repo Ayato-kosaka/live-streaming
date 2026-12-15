@@ -42,14 +42,18 @@ export function outfitName(o: Outfit): string {
   return Number.isNaN(d.getTime()) ? "この絵" : `${d.getFullYear()}年${d.getMonth() + 1}月の絵`;
 }
 
-/** 選ぶものがあるか（棚が2枚以上）。`/me` の立ち位置の絵を、棚の「いま着ている1枚」から引くか（`MyPage.tsx`） */
+/**
+ * 棚に絵があるか（1枚でも）。着せ替えの板（`WearPanel.tsx`）と入口の札（`WearDoor.tsx`・`TipWear.tsx`）と同じ条件。
+ * `/me` の立ち位置の絵を、棚の「いま着ている1枚」から引くか（`MyPage.tsx`）
+ */
 export const canPick = (s: MyShelf): s is Extract<MyShelf, { st: "ok" }> =>
-  s.st === "ok" && s.w.outfits.length >= 2;
+  s.st === "ok" && s.w.outfits.length >= 1;
 
-/** いま着ている1枚。選ぶものが無い人は null */
+/** いま着ている1枚。棚が1枚だけなら、その1枚（板も、その1枚に印を付ける）。絵の無い人は null */
 export function wornOutfit(s: MyShelf): Outfit | null {
   if (!canPick(s)) return null;
-  return s.w.outfits.find((o) => o.id === s.w.wearing.outfit) ?? null;
+  const os = s.w.outfits;
+  return os.find((o) => o.id === s.w.wearing.outfit) ?? (os.length === 1 ? os[0] : null);
 }
 
 const SAY = {

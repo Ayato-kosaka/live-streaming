@@ -224,9 +224,9 @@ export const ROW_OF4: Partial<Record<Hobby4, CoopRow4["kind"]>> = { travel: "tri
 
 /** 島クエストの行の見せ方 */
 export const QUEST4: Record<CoopRow4["kind"], { title: string; unit: string; art: string; next: (n: number) => string }> = {
-  tripSlot: { title: "同時に出せる旅", unit: "つ", art: "bus-stop", next: (n) => `${n}つ目の旅` },
+  tripSlot: { title: "乗り場から出せる旅", unit: "つ", art: "bus-stop", next: (n) => `${n}つ目の旅` },
   stove: { title: "宿の台所のコンロ", unit: "台", art: "stove-4:open", next: (n) => `${n}台目のコンロ` },
-  editSlot: { title: "ショート編集所で同時に編集できる本数", unit: "本", art: "shorts-studio", next: (n) => `${n}本目の編集の机` },
+  editSlot: { title: "ショート編集所の編集の机", unit: "台", art: "shorts-studio", next: (n) => `${n}台目の編集の机` },
   landmark: { title: "島に建つ名所", unit: "つ", art: "lookout-deck", next: () => "次の名所" },
 };
 
