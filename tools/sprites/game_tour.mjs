@@ -140,22 +140,25 @@ export const SEL = {
   far: ".gi-look",
   /** 近景の「見わたす」（引いた近景） */
   zoom: ".gi-zoom",
-  /** メニューを開く時計 */
-  menuButton: ".gm-watch",
-  /** メニューのパネル */
-  menuPanel: ".gm-panel",
-  /** メニューのタイル（`data-tile` が持ち物・趣味などの id）。遊び方の小さいボタンも同じ印 */
-  tile: (id) => `.gm-panel [data-tile="${id}"]`,
+  /** メニューを開くボタン（HUD のいちばん上。`site/components/game/v4/screens/Hud4.tsx`） */
+  menuButton: '.h4-btn[data-hud="menu"]',
+  /** メニューのパネル（`Menu4.tsx`。板と同じ `.u4-panel` に `.m4` が付く） */
+  menuPanel: "#gm-panel",
+  /** メニューのタイル（`data-tile` が持ち物・趣味などの id）。行き方・遊び方の小さいボタンも同じ印 */
+  tile: (id) => `#gm-panel [data-tile="${id}"]`,
   /** メニューのタイル全部 */
-  tiles: ".gm-panel [data-tile]",
-  /** 開いている板（シート）と、その中の送れる体・閉じるボタン */
-  sheet: ".g-sheet",
-  sheetBody: ".g-sheet .g-sheet-body",
-  sheetClose: ".g-sheet .g-close",
+  tiles: "#gm-panel [data-tile]",
+  /**
+   * 開いている板と、その中の送れる体・閉じるボタン。世界を残す板（`.u4-panel`）・全画面（`.u4-full`。`ui/panel.tsx`）と、
+   * 自分の枠をまだ持たない施設の板（`.g-sheet`。`components/game/ui.tsx` の `Sheet`）。メニュー（`.m4`）は板に数えない
+   */
+  sheet: ".u4-panel:not(.m4), .u4-full, .g-sheet",
+  sheetBody: ":is(.u4-panel:not(.m4), .u4-full) > .u4-body, .g-sheet .g-sheet-body",
+  sheetClose: ":is(.u4-panel:not(.m4), .u4-full) > .u4-head .u4-x, .g-sheet .g-close",
   /** 板の中のタブ */
-  tab: ".g-sheet [role=tab]",
+  tab: ":is(.u4-panel:not(.m4), .u4-full, .g-sheet) [role=tab]",
   /** 板の中の「？」（ゲーム内の遊び方） */
-  help: ".g-sheet .hp4-q",
+  help: ":is(.u4-panel:not(.m4), .u4-full, .g-sheet) .hp4-q",
   /** 決めるボタン（話す・入る・拾うなど）と「自動で歩く」 */
   act: ".play-act",
   auto: ".play-auto",
@@ -343,9 +346,15 @@ const pick = (env, all) => {
   const want = v.split(",").map((s) => s.trim()).filter(Boolean);
   return all.filter((x) => want.some((w) => (w.endsWith("*") ? x.id.startsWith(w.slice(0, -1)) : x.id === w)));
 };
-const ONLY_DEVICES = pick("DEVICES", DEVICES);
-const ONLY_STATES = pick("STATES", STATES);
-const ONLY_SCENES = pick("SCENES", SCENES);
+/**
+ * **台本を外から渡す**（`SCRIPT=<.mjs の道>`）。そのファイルが export する `DEVICES`・`STATES`・`SCENES` を頭の台本の
+ * 代わりに使う（操作の名前はこのファイルの表のまま）。状態に `from: "existing"` と `patch(書類, いま)` を持たせると、既存の人の
+ * 書類を移行したあとに手を入れた人で撮れる。遊び方の面の図（`tools/sprites/play_figs.mjs`）が、図の置き場ごとの撮り方を渡す
+ */
+const EXT = process.env.SCRIPT ? await import(pathToFileURL(fromRoot(process.env.SCRIPT)).href) : {};
+const ONLY_DEVICES = pick("DEVICES", EXT.DEVICES ?? DEVICES);
+const ONLY_STATES = pick("STATES", EXT.STATES ?? STATES);
+const ONLY_SCENES = pick("SCENES", EXT.SCENES ?? SCENES);
 const ONLY_VIDEOS = ["0", "none", "no"].includes(process.env.VIDEOS || "") ? [] : pick("VIDEOS", VIDEOS);
 const DEBUG = process.env.DEBUG === "1";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -437,11 +446,11 @@ async function makeServer(G, state) {
   let n = 0;
   let last = null;
   await db.doc(G.sv.SWITCH_PATH).set({ mode: "v4", cutoverAt: 0, marketStopAt: null });
-  if (state.id === "existing") {
+  if (state.id === "existing" || state.from === "existing") {
     const now = Date.now();
     const out = G.mig.migratePlayer({ ...EXISTING_V3(now), uid }, { now });
     if (out.kind !== "write") blind(`既存の人の書類を移行できない（${out.kind}）`);
-    await db.doc(G.sv.pathOf("live", uid)).set(out.doc);
+    await db.doc(G.sv.pathOf("live", uid)).set(state.patch ? await state.patch(out.doc, now) : out.doc);
   }
   async function answer(method, path, body) {
     const route = G.sv.routeOf(await G.sv.readSwitch4(db), who);

@@ -16,8 +16,7 @@
 ## 焼いた先
 
 `site/public/game/dish-128/<slug>.webp`。元の絵が描き直されたら、ここを回し直す
-（`--check` が「写しが元の絵と違う」で落ちる）。縮め方は `tools/game/playthumbs.py` と同じ
-（透明のふちが黒く滲まないよう、掛けた形で縮める）。
+（`--check` が「写しが元の絵と違う」で落ちる）。透明のふちが黒く滲まないよう、掛けた形で縮める。
 """
 
 from __future__ import annotations
@@ -34,7 +33,7 @@ OUT = REPO / "site" / "public" / "game" / "dish-128"
 
 #: 長辺。島の上でいちばん寄せたとき（段 1・dpr2）に、手に持つ料理が 60px 前後になる
 LONG = 128
-#: webp の質。`tools/game/playthumbs.py` とそろえる
+#: webp の質（透明のふちを持つ小さい写しの質。前の遊び方の面の絵の写しと同じ値）
 QUALITY = 86
 
 
