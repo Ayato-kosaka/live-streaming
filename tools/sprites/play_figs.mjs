@@ -16,7 +16,8 @@
  * 置き場と `FIGS` が1対1でなければ、撮らずに 2 で落ちる。
  *
  * 画面を作り直したら、**同じ道具を同じ置き場で回し直す**（`FIGS=<id>` で絞れる）。施設の画面がまだ前の形の図
- * （下の `now` 付きの行）は、その画面が入ると撮り方が板を開く形に替わるので、入ったあとに回し直す（表の右の列に出る）。
+ * （下の `now` 付きの行。2026-12-15 に飲食店・塔・ペットの家・編集所の画面が入り、いまは1つも無い）は、その画面が入ると
+ * 撮り方が板を開く形に替わるので、入ったあとに回し直す（表の右の列に出る）。
  *
  * ## 焼き方（いまのサイトの画像の決まり）
  *
@@ -83,6 +84,8 @@ export const STATES = [
         residentXp: xp,
         hobbies: { ...doc.hobbies, gourmet: { at: now, by: "choice" }, photo: { at: now, by: "level" }, pet: doc.hobbies?.pet ?? { at: now, by: "level" } },
         xp: { ...doc.xp, gourmet: doc.xp?.cook ?? 0, photo: doc.xp?.pet ?? 0 },
+        /* 美食家で手に入れた動画素材（`v:<料理>:<星>`）。ショート編集所の図に、選べる素材の格子が写る（空の編集所を図にしない） */
+        bag: { ...doc.bag, "v:byrek:3": 2, "v:sufllaqe:2": 1, "v:qofte:1": 1 },
         /* 物語は第1話を終え、第2話の乗り場まで来たところ（次はタカシおじさんと話す。物語の図はその会話） */
         story: { ...doc.story, done: { ...doc.story?.done, c1: now - 3_600_000, "c2:go:busstop": now - 60_000 } },
       };
@@ -90,25 +93,20 @@ export const STATES = [
   },
 ];
 
-/* 施設の画面がまだ前の形（検証用の画面か、画面が無い）かを、島の層と板の名前の字で見る */
-const ISLE4 = readFileSync(repoPath("site", "components", "game", "v4", "Isle4.tsx"), "utf8");
-const SLOT4 = readFileSync(repoPath("site", "components", "game", "v4", "slot4.ts"), "utf8");
-/** 島の層が、その検証用の画面（`*Bench.tsx`）をまだ板に出しているか（VU-12） */
-const benchOn = (name) => new RegExp(`from\\s+["']\\./${name}["']`).test(ISLE4);
-/** 板の名前（`slot4.ts` の `Board4`）がまだ無いか */
-const boardOff = (id) => !new RegExp(`\\|\\s*"${id}"`).test(SLOT4);
-
 /**
  * **図の置き場ごとの撮り方。** `device`・`state`（上の `STATES`）・`do`（game_tour の操作。最後に `shot` を1回）。
  * `fresh` は島を開き直してから撮る。
  *
  * `now` は、施設の画面がまだ前の形のあいだの撮り方（`on` が真のあいだだけ `do` の代わりに使う）。検証用の画面は
- * 内部の数と言い方を出す（VU-8・VU-12）ので図にせず、島の上の建物の前に立った姿を撮る。画面が入れば `on` が偽になり、
- * 同じ道具を回し直すだけで `do`（板を開いて撮る）に替わる。
+ * 内部の数と言い方を出す（VU-8・VU-12）ので図にせず、島の上の建物の前に立った姿を撮る。画面が入れば `on` を偽にし、
+ * 同じ道具を回し直すだけで `do`（板を開いて撮る）に替わる。いまの行は全部 `do` で撮る
  */
 export const FIGS = [
-  /* 頭の1枚: 広い画面で島をながめた全景 */
-  { id: "hero", device: "pc", state: "rich", do: [["far"], ["wait", 2500], ["shot"]] },
+  /*
+   * 頭の1枚: 広い画面で、島の中から引いた全景（歩いている島の画面のまま、真ん中から引く）。
+   * 表紙の全景（`far`）はロゴと「島を歩く」が写るので使わない
+   */
+  { id: "hero", device: "pc", state: "rich", do: [["peek", "island:center", 0.07], ["wait", 2500], ["shot"]] },
   /* はじめかた: 初めて降りた直後。案内鳥が話しかけてくる（VU-41）。降りた直後にしか出ないので、島を開き直して字が出そろうまで待つ */
   { id: "start", device: "phone", state: "new", fresh: true, do: [["wait", 4500], ["shot"]] },
   /* 歩きかた: 広場の売店の前に立つ。上の帯・右の HUD・左下のスティック・右下の決めるボタン */
@@ -118,27 +116,10 @@ export const FIGS = [
   { id: "hobby", device: "phone", state: "rich", do: [["board", "hobby:travel"], ["wait", 1200], ["shot"]] },
   { id: "travel", device: "phone", state: "rich", do: [["board", "travel"], ["wait", 1200], ["shot"]] },
   { id: "cook", device: "phone", state: "rich", do: [["board", "cook"], ["wait", 1200], ["shot"]] },
-  {
-    id: "gourmet",
-    device: "phone",
-    state: "rich",
-    do: [["board", "gourmet"], ["wait", 1200], ["shot"]],
-    now: { why: "飲食店の画面が入ったら撮り直す", on: benchOn("GourmetBench"), do: [["peek", "place:diner", 0.7], ["wait", 2200], ["shot"]] },
-  },
-  {
-    id: "photo",
-    device: "phone",
-    state: "rich",
-    do: [["board", "photo"], ["wait", 1200], ["shot"]],
-    now: { why: "塔の画面が入ったら撮り直す", on: benchOn("PhotoBench"), do: [["peek", "place:tower", 0.7], ["wait", 2200], ["shot"]] },
-  },
-  {
-    id: "pet",
-    device: "phone",
-    state: "rich",
-    do: [["board", "pet"], ["wait", 1200], ["shot"]],
-    now: { why: "ペットの家の画面が入ったら撮り直す", on: benchOn("PetBench"), do: [["peek", "place:petshop", 0.7], ["wait", 2200], ["shot"]] },
-  },
+  /* 飲食店・塔・ペットの家: 施設の画面（全画面）。検証用の画面（`*Bench.tsx`）は図にしない（VU-12） */
+  { id: "gourmet", device: "phone", state: "rich", do: [["board", "gourmet"], ["wait", 1200], ["shot"]] },
+  { id: "photo", device: "phone", state: "rich", do: [["board", "photo"], ["wait", 1200], ["shot"]] },
+  { id: "pet", device: "phone", state: "rich", do: [["board", "pet"], ["wait", 1200], ["shot"]] },
   /* 図鑑: クッキングの画面の図鑑の札（料理の絵の格子） */
   { id: "book", device: "phone", state: "rich", do: [["board", "hobby:cook:book"], ["wait", 1400], ["shot"]] },
   /* 島クエスト: 旅歩きの画面の島クエストの札 */
@@ -149,18 +130,16 @@ export const FIGS = [
   { id: "shop", device: "phone", state: "rich", do: [["board", "store"], ["wait", 1200], ["shot"]] },
   /* 市場: 手元の DB には、ほかの人の出品が無い。自分の品を売りに出す札（持ち物の格子）を撮る */
   { id: "market", device: "phone", state: "rich", do: [["board", "market"], ["wait", 1200], ["tab", "売りに出す"], ["wait", 900], ["shot"]] },
-  {
-    id: "studio",
-    device: "phone",
-    state: "rich",
-    do: [["board", "studio"], ["wait", 1200], ["shot"]],
-    now: { why: "編集所の画面（板の名前 studio）が入ったら撮り直す", on: boardOff("studio"), do: [["peek", "place:edit", 0.7], ["wait", 2200], ["shot"]] },
-  },
+  /*
+   * ショート編集所: 板の名前（`Board4`）を持たず、島の施設の戸口だけから開く全画面（VU-16・VU-60）。
+   * 戸口（島の定義の遊び場 `seedShed`）の前へ降ろし、決めるボタン「ショート編集所に入る」で入る
+   */
+  { id: "studio", device: "phone", state: "rich", do: [["near", "seedShed"], ["wait", 1500], ["press", "ショート編集所"], ["wait", 2500], ["shot"]] },
   { id: "wear", device: "phone", state: "rich", do: [["board", "wear"], ["wait", 1400], ["shot"]] },
   /* 物語: 物語の NPC と話す（会話の板・名前の札・顔の絵）。はじめかたの図（案内鳥）と重ねない。住人は主役にしない */
   { id: "story", device: "phone", state: "rich", do: [["peek", "npc:takashi"], ["wait", 1500], ["press", "話す"], ["wait", 3500], ["shot"]] },
-  /* 島の地区: 縦持ちで島をながめた全景 */
-  { id: "district", device: "phone", state: "rich", do: [["far"], ["wait", 2500], ["shot"]] },
+  /* 島の地区: 縦持ちで、島の中から引いた全景（新市街・バザール・旧市街が1枚に入る引き。表紙の全景は使わない） */
+  { id: "district", device: "phone", state: "rich", do: [["peek", "island:center", 0.06], ["wait", 2500], ["shot"]] },
 ];
 
 /** その図をいまどう撮るか（施設の画面がまだ前の形なら `now`） */
