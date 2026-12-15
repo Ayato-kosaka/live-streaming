@@ -675,10 +675,10 @@ export default function Layer4(host: StoryHost4) {
   /* 足りない食材を採る（出ていなければ、いちばん近いポイントを採って空いた所に実りを出す）・満タンなら揺すっておなかをすかせる、の1行（帯は印と同じ1つを指す。VU-43） */
   const names = view?.travel?.names?.foods;
   const shake0 = full ? (view?.gather?.points ?? []).find((p) => p.kind === "shake") : undefined;
-  const band: (Band & { wait?: boolean }) | null = !band0
+  const band: (Band & { wait?: boolean; one?: boolean }) | null = !band0
     ? null
     : lead
-      ? { text: leadBand(lead, (f) => foodName4(f, names)), n: band0.n, wait: !lead.verb }
+      ? { text: leadBand(lead, (f) => foodName4(f, names)), n: band0.n, wait: !lead.verb, one: true }
       : full
         ? { text: shake0?.food ? `${foodName4(shake0.food, names)}を${shake0.verb === "dig" ? "掘って" : "揺すって"}、おなかをすかせる` : "おなかがすくまで、島を歩く", n: null }
         : band0;
@@ -689,7 +689,14 @@ export default function Layer4(host: StoryHost4) {
       {tips}
       {bird}
       {band ? (
-        <button type="button" className="play-band st4-band" aria-live="polite" data-wait={band.wait ? "gather" : undefined} onClick={() => setRouteN((n) => n + 1)}>
+        <button
+          type="button"
+          className="play-band st4-band"
+          aria-live="polite"
+          data-wait={band.wait ? "gather" : undefined}
+          data-one={band.one ? "1" : undefined}
+          onClick={() => setRouteN((n) => n + 1)}
+        >
           <img src="/tip/bird-s.webp" alt="" width={34} height={34} />
           <p>{band.text}</p>
           {band.n ? <b className="st4-band-n">{band.n}</b> : null}

@@ -88,7 +88,7 @@ import Guard from "./Guard";
 import Menu4, { HOBBY4_NAME, type Tile4 } from "./Menu4";
 import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4, type StoryHost4 } from "./slot4";
 import { aimOf, bandStep, isleActFits } from "./story/aim";
-import { closeAfter, eatFull, hudAim, menuAim, onlyPlace, spotFits, wearStart } from "./story/now";
+import { closeAfter, eatFull, hudAim, menuAim, nearestGatherAt, onlyPlace, reachable, spotFits, wearStart } from "./story/now";
 import { holdsOf } from "@/components/wardrobe/model";
 import { WORLD_BOARDS4 } from "./story/tips";
 import { hudVars4 } from "./hud4";
@@ -1126,7 +1126,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const jewels = boost?.jewels?.n ?? null;
   const goRoute = (id: string) => {
     closeSheet();
-    routeTo(id);
+    /* 採集の場所は、いま採れるポイントのうち立っている所にいちばん近いもの（決まった1点へ引かない。#384 の12） */
+    const g = id === "gather" && pos ? nearestGatherAt(reachable(view?.gather), pos.x, pos.y) : null;
+    routeTo(g ?? id);
   };
   const holdItem = WearScreen4
     ? (item: string) => {

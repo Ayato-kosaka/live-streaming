@@ -132,7 +132,7 @@ const CONTROLS = [
   /* 送ったあとに、着いて送った歩く手順そのものの一言も板に出す */
   ["lead-after", "lead", "Layer4.tsx", "const lead = unseenLead(next);", "const lead = unseenLead(st) ?? unseenLead(next);"],
   /* 板を閉じても、決めるボタンを隠したままにする */
-  ["hide-cleanup", "hide", "Layer4.tsx", "      hostRef.current.hideAction(false);\n", ""],
+  ["hide-cleanup", "hide", "Layer4.tsx", "    return () => hostRef.current.hideAction(false);\n", "    return () => {};\n"],
   /* 板を開いているあいだも、決めるボタンを借りる（板の「つぎへ」と決めるボタンが重なる） */
   ["hide-claim", "hide", "Layer4.tsx", "const want0 = !shown && story && near", "const want0 = story && near"],
   /* 板を開いても、板のボタンにフォーカスを移さない（キーボードで送れない） */
@@ -147,6 +147,12 @@ const CONTROLS = [
   /* 住人が話せる近さから出た瞬間に「話す」を消す */
   ["isle-hold", "isle", "Isle4.tsx", "else folkLeave.current = window.setTimeout(() => setFolkNear(null), FOLK_HOLD_MS);", "else setFolkNear(null);"],
   ["isle-unwired", "isle", "Isle4.tsx", '    if (!isleActFits(story, { kind: "spot", id: focus }) || !spotOk(focus)) return null;\n', ""],
+  /* 物語の手順のあいだ、住人の「話す」を出さない（チュートリアル中に住人と話せない。#384） */
+  ["isle-folk", "isle", "v4/story/aim.ts", '  if (act.kind === "folk") return true;\n', ""],
+  /* どこでもできる物語の手順（思い出を見る…）が、住人のそばでも「話す」より先に決めるボタンを取る（#384） */
+  ["isle-here", "isle", "Isle4.tsx", "if (claimed && (claimed.here || !folkOk))", "if (claimed)"],
+  /* 物語の板のどれでも歩かせない（待つ手順の板を開いたままだと歩けない。#384） */
+  ["isle-walk", "isle", "Layer4.tsx", "const stopsWalk = shown !== null && STOPS_WALK.has(shown.kind);", "const stopsWalk = shown !== null;"],
 ];
 
 const LEGS = ["band", "aim", "talk", "go", "no-open", "slot", "chapters", "claim", "effects", "lead", "hide", "isle"];
@@ -628,20 +634,22 @@ function check(m, text) {
     const store = { kind: "spot", id: "store" };
     ok("isle", F(null, kitchen) && F(undefined, folk), "物語の欄が無い人に、島のボタンを出さない");
     const goInn = storyAt("c1", "go:hostel");
-    ok("isle", !F(goInn, pick) && !F(goInn, kitchen) && !F(goInn, folk), "「宿へ行く」の手順で、拾う・施設・住人のボタンを出す");
+    ok("isle", !F(goInn, pick) && !F(goInn, kitchen), "「宿へ行く」の手順で、拾う・施設のボタンを出す");
+    /* 住人と「話す」は、どの手順のあいだも出す（物語の途中でも島を歩き、住人と話せる。オーナー 2026-12-16 #384） */
+    ok("isle", F(goInn, folk) && F(storyAt("c1", "memory:c1"), folk) && F(storyAt("c1", "talk:nextlevel.c1"), folk), "物語の手順のあいだ、住人と話せない（「宿へ行く」・思い出・話す）");
     const niki = storyAt("c1", "talk:nextlevel.c1");
     ok("isle", !F(niki, kitchen), "「ネクストレベルニキと話す」の手順で「宿の台所で料理する」を出す");
     ok("isle", !F(storyAt("c1", "memory:c1"), store), "思い出の手順で、施設のボタンを出す");
     ok("isle", !F(storyAt("c4", "tap:dishes"), kitchen), "お皿を洗う手順で、台所のボタンを出す（物語の押すと重なる）");
     const c1pick = storyAt("c1", "k77:pick");
-    ok("isle", F(c1pick, pick) && !F(c1pick, shake) && !F(c1pick, kitchen) && !F(c1pick, folk), "第1話の「拾う」で、拾う食材だけを出していない");
+    ok("isle", F(c1pick, pick) && !F(c1pick, shake) && !F(c1pick, kitchen) && F(c1pick, folk), "第1話の「拾う」で、拾う食材と住人の「話す」だけを出していない");
     const c1shake = storyAt("c1", "k77:shake");
     ok("isle", F(c1shake, shake) && !F(c1shake, pick), "第1話の「揺する」で、揺する食材だけを出していない");
     /* 料理を作る手順（40回・第3話のパスタ）: 決めるボタンは台所と採集だけ（島の外へ出るボタン・ほかの施設・住人と話すを出さない。まとめ役の決定 2026-12-16 の3） */
     const cook40 = storyAt("c4", "k77:n:cook:40", { progress: { n: 3, need: 40 } });
     const town = { kind: "spot", id: "town:request" };
     ok("isle", F(cook40, kitchen) && F(cook40, pick) && F(cook40, shake), "料理40回のあいだ、台所・採集のボタンをふさぐ");
-    ok("isle", !F(cook40, store) && !F(cook40, folk) && !F(cook40, town), "料理40回のあいだ、島の外へ出るボタン・ほかの施設・住人と話すを出す");
+    ok("isle", !F(cook40, store) && !F(cook40, town) && F(cook40, folk), "料理40回のあいだ、島の外へ出るボタン・ほかの施設を出す（住人とは話せる）");
     const pasta = storyAt("c3", "k77:cook");
     ok("isle", F(pasta, kitchen) && F(pasta, pick) && !F(pasta, town) && !F(pasta, store), "第3話のパスタのあいだ、台所と採集のほかのボタンを出す");
     ok("isle", F(storyAt("c4", "k77:buyRecipe"), store), "料理でない導入クエストの行動で、施設のボタンをふさぐ（絞りは onlyPlace の役目）");
@@ -655,6 +663,12 @@ function check(m, text) {
     ]) ok("isle", act.includes(needle), `島の画面の決めるボタン（${what}）が、物語の手順に合うかを見ていない`);
     const layer = stripComments(text["Layer4.tsx"]);
     ok("isle", !/warm|ISLE_WORDS\.warm|WARM_LINE/.test(layer), "物語と別に「近くの食材」を帯・印に出す形が、層に戻っている");
+    /* その場でしかできない手順（NPC と話す・行き先で押す）だけが住人の「話す」より先。どこでもできる手順は住人が先（#384） */
+    ok("isle", act.includes("if (claimed && (claimed.here || !folkOk))") && layer.includes('const here = w.kind !== "step" || kindOf(w.st.step) === "tap";') && layer.includes("here: actHere"),
+      "住人のそばで、どこでもできる物語の手順が「話す」より先に決めるボタンを取る");
+    /* 歩かせないのは会話の板と思い出の場面だけ（押す・3択・待つ・品をそろえる・レシピの板のあいだは歩ける。#384） */
+    ok("isle", layer.includes("const stopsWalk = shown !== null && STOPS_WALK.has(shown.kind);") && layer.includes('new Set<Panel["kind"]>(["talk", "greet", "recall", "lines", "memory", "open", "wear"])') && !/STOPS_WALK[^;]*"step"/.test(layer),
+      "物語の会話・思い出の場面のほかの板（待つ・3択…）のあいだも歩かせない");
     /* 島の「話す」は、ひとことを持つ人だけ（物語の先生は物語の層の「（名前）と話す」から話す。受入の巡回 npc-folk 2026-12-16） */
     ok(
       "isle",

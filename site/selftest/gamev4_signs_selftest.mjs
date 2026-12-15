@@ -1,0 +1,239 @@
+/**
+ * **島のくらし Ver.4 の行き方の名前・地区の名前・まだ開いていない趣味の1行**（オーナーの受入 2026-12-16 #384 の6・13・15）。
+ * 仕様 `docs/island-game-v4-screens.md` VU-17・VU-38・VU-13、物語の仕様 VS-3-1。
+ *
+ *     node site/selftest/gamev4_signs_selftest.mjs
+ *     BREAK=names-tower node site/selftest/gamev4_signs_selftest.mjs   # 対照を1本だけ → 1
+ *
+ * 終了コード 0=通った / 1=落ちた / 2=見張れない。
+ *
+ * 足（確かめ）:
+ *  1. names     行き方の一覧の行き先の名前が、島で見える施設の名前と同じ字。島の近景には札を貼らないので、見える名前は
+ *               施設の前の決めるボタンの字（`signs4.ts` の `SPOT_ACT4`）と、施設の画面の見出し（`screens/place/*.tsx` の
+ *               `PlaceScreen4` の `title`）。ボタンのある行き先はボタンの字に名前が入り、画面のある行き先は見出しが名前と同じ。
+ *               どちらも無い行き先は `ROUTE_NOSIGN4`（採集の場所）だけ。島に名前の見えない「宿」の戸口は一覧に出さない。
+ *               行き方の画面と島の決めるボタンが、この表を読む
+ *  2. district  島の帯に地区の名前（旧市街・新市街）を出さない（案内鳥が話すのは物語の案内だけ）。島の画面の知らせは案内鳥の
+ *               顔を付けない（`tell`）
+ *  3. lock      まだ開いていない趣味を押したら、メニューの中に「島民レベル N で始められます」の1行（島民レベルの画面へ飛ばない）
+ *
+ * TS は本体をそのまま Node の型の取り除きで読む（`story_now_selftest.mjs` と同じ手）。対照の写しは、読み込みの口が URL の印
+ * （`?ctl=名前`）の付いた組だけ字を置き換えて読む。画面の部品（TSX）は字がそのまま在るかだけを見る。
+ * どの足にも、守りを1本外すと狙った足だけが落ちる対照（`BREAK=`）がある（`docs/island-standards.md` §15）。
+ */
+
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { register } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+process.removeAllListeners("warning");
+const HERE = dirname(fileURLToPath(import.meta.url));
+const SITE = join(HERE, "..");
+const V4 = join(SITE, "components", "game", "v4");
+const PLACE_DIR = join(V4, "screens", "place");
+
+/** 字だけを見るもの（鍵 → 道） */
+const TEXT = {
+  "Isle4.tsx": join(V4, "Isle4.tsx"),
+  "Menu4.tsx": join(V4, "Menu4.tsx"),
+  "Route4.tsx": join(V4, "screens", "Route4.tsx"),
+  ...Object.fromEntries(readdirSync(PLACE_DIR).filter((f) => f.endsWith(".tsx")).map((f) => [f, join(PLACE_DIR, f)])),
+};
+const TEXT_SRC = Object.fromEntries(Object.entries(TEXT).map(([k, p]) => [k, readFileSync(p, "utf8")]));
+/** 対照が字を置き換える TS（`v4/` からの道） */
+const TS_SRC = { "signs4.ts": readFileSync(join(V4, "signs4.ts"), "utf8"), "district.ts": readFileSync(join(V4, "district.ts"), "utf8") };
+
+/** 対照: [名前, 落ちるはずの足, ファイル, 外す字, 入れる字] */
+const CONTROLS = [
+  /* 塔のボタンの字だけを書き直す（行き方は「展望の塔」、島のボタンは「展望台にのぼる」と食い違っていた） */
+  ["names-tower", "names", "signs4.ts", 'tower: `${name("tower")}にのぼる`,', 'tower: "展望台にのぼる",'],
+  /* 行き先の表の名前だけを1字変える（施設の画面の見出し「宿の台所」と食い違う） */
+  ["names-kitchen", "names", "district.ts", '{ id: "kitchen", name: "宿の台所",', '{ id: "kitchen", name: "宿のだいどころ",'],
+  /* 島に名前の見えない「宿」の戸口を、行き方に戻す */
+  ["names-hostel", "names", "signs4.ts", 'export const ROUTE_HIDE4: readonly PlaceId4[] = ["hostel"];', "export const ROUTE_HIDE4: readonly PlaceId4[] = [];"],
+  /* 行き方の画面が、表を通さずに行き先を並べる */
+  ["names-unwired", "names", "Route4.tsx", "const places = ROUTE_IDS4.map((id) => PLACES4[id])", "const places = Object.values(PLACES4).map((p) => p)"],
+  /* 地区に入ったら、帯に地区の名前を出す */
+  ["district-say", "district", "Isle4.tsx", 'if (up.current.mode === "near") district.current = d;', 'if (up.current.mode === "near") {\n      if (district.current && district.current !== d) say(d);\n      district.current = d;\n    }'],
+  /* 島の画面の知らせに案内鳥の顔を付ける */
+  ["district-bird", "district", "Isle4.tsx", 'const tell = useCallback((text: string) => say(text, ""), [say]);', "const tell = useCallback((text: string) => say(text), [say]);"],
+  /* まだ開いていない趣味を押すと、島民レベルの画面へ飛ぶ */
+  ["lock-jump", "lock", "Menu4.tsx", "onClick={() => (locked ? setLock(id as Hobby4) : onTile(id))}", "onClick={() => onTile(id)}"],
+  /* 1行に、始められる島民レベルを出さない */
+  ["lock-line", "lock", "Menu4.tsx", "return lv ? `島民レベル ${lv} で始められます` : ", "return lv ? `まだ始められません` : "],
+];
+const LEGS = ["names", "district", "lock"];
+
+/* 読み込みの口: `@/…` と拡張子の無い import を site/ の .ts に向け、`?ctl=名前` の付いた組は、その対照が狙う TS の字を置き換えて読む */
+register(
+  "data:text/javascript," +
+    encodeURIComponent(`
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+const SITE = ${JSON.stringify(pathToFileURL(SITE + "/").href)};
+let PATCH = {};
+export function initialize(d) { PATCH = d.patch; }
+const json = (r, ctx) => (r.url.split("?")[0].endsWith(".json") ? { ...r, importAttributes: { ...(ctx.importAttributes || {}), type: "json" } } : r);
+export async function resolve(spec, ctx, next) {
+  const p = ctx.parentURL ?? "";
+  const tag = p.includes("?ctl=") ? p.slice(p.indexOf("?ctl=")) : "";
+  if (spec.startsWith("@/")) spec = SITE + spec.slice(2);
+  let r;
+  try { r = await next(spec, ctx); } catch (e) {
+    for (const ext of [".ts", ".tsx", "/index.ts"]) { try { r = await next(spec + ext, ctx); break; } catch {} }
+    if (!r) throw e;
+  }
+  if (tag && r.url.startsWith(SITE) && !r.url.includes("?")) r = { ...r, url: r.url + tag };
+  return json(r, ctx);
+}
+export async function load(url, ctx, next) {
+  const i = url.indexOf("?ctl=");
+  if (i < 0 || !url.endsWith(".ts", i)) return next(url, ctx);
+  const file = fileURLToPath(url.slice(0, i));
+  let src = readFileSync(file, "utf8");
+  for (const [f, a, b] of PATCH[url.slice(i + 5)] ?? []) if (file.endsWith(f)) src = src.replace(a, b);
+  return { format: "module-typescript", source: src, shortCircuit: true };
+}`),
+  { data: { patch: Object.fromEntries(CONTROLS.filter((c) => c[2] in TS_SRC).map((c) => [c[0], [["/components/game/v4/" + c[2], c[3], c[4]]]])) } },
+);
+
+/** 写しの字（`ctl` が狙うファイルだけ置き換える。1か所だけのはず） */
+function variant(src, ctl, f) {
+  if (!ctl || ctl[2] !== f) return src;
+  const n = src.split(ctl[3]).length - 1;
+  if (n !== 1) throw new Error(`対照 ${ctl[0]}: 書き換える字が ${f} に ${n} か所（1か所のはず）`);
+  return src.replace(ctl[3], ctl[4]);
+}
+
+/** 表の TS の組を読む（`ctl` が TS を狙うときだけ、その写し） */
+async function build(ctl) {
+  const tsCtl = ctl && ctl[2] in TS_SRC ? ctl : null;
+  if (tsCtl) variant(TS_SRC[tsCtl[2]], tsCtl, tsCtl[2]);
+  const tag = tsCtl ? `?ctl=${tsCtl[0]}` : "";
+  const js = (f) => import(pathToFileURL(join(V4, f)).href + tag);
+  return { ...(await js("district.ts")), ...(await js("signs4.ts")) };
+}
+
+const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
+
+/**
+ * 施設の画面の見出し（行き先の ID → 見出しの字の並び）。`<PlaceScreen4 place="ID" title="字"` か、`title={title}` と
+ * `const title = placeOf("ID")?.name`（行き先の表の名前）の組。字のまま当てる（TS を正規表現で読まない）
+ * @param {Record<string, string>} text 字
+ * @param {(id: string) => string} nameOf 行き先の表の名前
+ * @return {Map<string, string[]>}
+ */
+function titles(text, nameOf) {
+  const out = new Map();
+  for (const [f, src0] of Object.entries(text)) {
+    if (!(f in TEXT) || !TEXT[f].startsWith(PLACE_DIR)) continue;
+    const src = stripComments(src0);
+    const head = '<PlaceScreen4 place="';
+    for (let at = src.indexOf(head); at >= 0; at = src.indexOf(head, at + 1)) {
+      const idEnd = src.indexOf('"', at + head.length);
+      const id = src.slice(at + head.length, idEnd);
+      const rest = src.slice(idEnd + 1, idEnd + 40);
+      let t = null;
+      if (rest.startsWith(' title="')) t = rest.slice(8, rest.indexOf('"', 8));
+      else if (rest.startsWith(" title={title}") && src.includes(`const title = placeOf("${id}")?.name`)) t = nameOf(id);
+      else t = `（読めない見出し ${rest.slice(0, 20)}）`;
+      out.set(id, [...(out.get(id) ?? []), t]);
+    }
+  }
+  return out;
+}
+
+/**
+ * 足ごとの落ちた理由。
+ * @param {object} m 表の TS の組
+ * @param {Record<string, string>} text 画面の部品の字
+ * @return {Record<string, string[]>}
+ */
+function check(m, text) {
+  const bad = Object.fromEntries(LEGS.map((l) => [l, []]));
+  const ok = (leg, cond, why) => {
+    if (!cond) bad[leg].push(why);
+  };
+
+  /* 1. names */
+  {
+    const nameOf = (id) => m.PLACES4[id]?.name;
+    const tt = titles(text, nameOf);
+    ok("names", !m.ROUTE_IDS4.includes("hostel"), "行き方に、島に名前の見えない「宿」の戸口が出る（入れるのは中庭の「宿の台所」だけ）");
+    ok("names", JSON.stringify([...m.ROUTE_NOSIGN4]) === JSON.stringify(["gather"]), `札の無い行き先が ${JSON.stringify(m.ROUTE_NOSIGN4)}（採集の場所だけのはず。足すなら理由を表に書く）`);
+    const seen = new Set();
+    for (const id of m.ROUTE_IDS4) {
+      const name = nameOf(id);
+      ok("names", !!name && !seen.has(name), `行き方の名前「${name}」が無いか2つある`);
+      seen.add(name);
+      const spot = m.PLACE_SPOT4[id];
+      const label = spot ? m.SPOT_ACT4[spot] : undefined;
+      const heads = tt.get(id) ?? [];
+      if (m.ROUTE_NOSIGN4.includes(id)) continue;
+      ok("names", !!label || heads.length > 0, `行き方の「${name}」が、島のどこにも名前を見せない（決めるボタンも施設の画面も無い）`);
+      if (spot) ok("names", typeof label === "string" && label.includes(name), `行き方の「${name}」と、島の決めるボタン「${label}」の字が合わない`);
+      for (const h of heads) ok("names", h === name, `行き方の「${name}」と、施設の画面の見出し「${h}」の字が合わない`);
+    }
+    const isle = stripComments(text["Isle4.tsx"]);
+    ok("names", isle.includes("return SPOT_ACT4[focus] ? { label: SPOT_ACT4[focus], run, tone: \"main\" } : null;") && !isle.includes("const LABEL: Record<string, string>"),
+      "島の決めるボタンが、看板の字の表（SPOT_ACT4）を読まずに自分の字を持つ");
+    const route = stripComments(text["Route4.tsx"]);
+    ok("names", route.includes("const places = ROUTE_IDS4.map((id) => PLACES4[id])"), "行き方の画面が、行き先の表（ROUTE_IDS4）を読まない");
+  }
+
+  /* 2. district */
+  {
+    const isle = stripComments(text["Isle4.tsx"]);
+    const at = isle.indexOf("moved.current = (x, y) => {");
+    const moved = at < 0 ? "" : isle.slice(at, isle.indexOf("\n  };", at));
+    ok("district", moved.length > 0 && !/\bsay\(|\btell\(/.test(moved.slice(0, moved.indexOf("const v = viewRef.current;"))), "地区に入ったら、帯に地区の名前を出す");
+    ok("district", !isle.includes("DISTRICTS4"), "島の画面が地区の名前の表を読む（帯に地区の名前を出す口が残る）");
+    ok("district", isle.includes('const tell = useCallback((text: string) => say(text, ""), [say]);') && isle.includes('{toast.img === "" ? null : <img'),
+      "島の画面の知らせに、案内鳥の顔を付ける（案内鳥が話すのは物語の案内だけ）");
+  }
+
+  /* 3. lock */
+  {
+    const menu = stripComments(text["Menu4.tsx"]);
+    ok("lock", menu.includes("onClick={() => (locked ? setLock(id as Hobby4) : onTile(id))}"), "まだ開いていない趣味を押すと、メニューの外（島民レベルの画面）へ飛ぶ");
+    ok("lock", menu.includes("return lv ? `島民レベル ${lv} で始められます` : ") && menu.includes("{lockLine4(view, lock)}") && menu.includes('role="status"'),
+      "まだ開いていない趣味を押したときに「島民レベル N で始められます」の1行を出さない");
+    const isle = stripComments(text["Isle4.tsx"]);
+    ok("lock", !isle.includes("locked") && !isle.includes("setLevelAt(viewRef.current?.levels"), "島の画面に、まだ開いていない趣味を島民レベルの画面へ送る口が残る");
+  }
+  return bad;
+}
+
+const textOf = (ctl) => Object.fromEntries(Object.keys(TEXT).map((k) => [k, variant(TEXT_SRC[k], ctl && ctl[2] === k ? ctl : null, k)]));
+const failedLegs = (bad) => LEGS.filter((l) => bad[l].length);
+
+const BREAK = process.env.BREAK || "";
+if (BREAK) {
+  const ctl = CONTROLS.find((c) => c[0] === BREAK);
+  if (!ctl) {
+    console.log(`BREAK=${BREAK} は無い（${CONTROLS.map((c) => c[0]).join(" / ")}）`);
+    process.exit(2);
+  }
+  const bad = check(await build(ctl), textOf(ctl));
+  for (const l of LEGS) for (const w of bad[l]) console.log(`✕  ${l}: ${w}`);
+  process.exit(failedLegs(bad).length ? 1 : 0);
+}
+
+const bad = check(await build(null), textOf(null));
+for (const l of LEGS) {
+  if (!bad[l].length) console.log(`ok  ${l}`);
+  else for (const w of bad[l]) console.log(`✕  ${l}: ${w}`);
+}
+let ctlBad = 0;
+for (const ctl of CONTROLS) {
+  const got = failedLegs(check(await build(ctl), textOf(ctl)));
+  const hit = got.length === 1 && got[0] === ctl[1];
+  if (!hit) ctlBad++;
+  console.log(`[対照] BREAK=${ctl[0]} → ${hit ? `○ ${ctl[1]} だけが落ちる` : `✕ 落ちた足: ${got.join("・") || "なし"}（狙いは ${ctl[1]}）`}`);
+}
+if (failedLegs(bad).length || ctlBad) {
+  console.log("落ちた");
+  process.exit(1);
+}
+console.log(`足 ${LEGS.length} 本・対照 ${CONTROLS.length} 本。行き方の名前は島の看板の字と同じ、地区の名前は帯に出さず、まだ開いていない趣味はその場で1行`);

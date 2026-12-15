@@ -95,7 +95,9 @@ const CONTROLS = [
   /* 手順の料理の材料が足りなくても、足りない材料を返さない（帯・印・台所が売店を指さない） */
   ["dish-short", "dish", NOW, "if (!r || r.can > 0 || cooking.includes(r.id)) return null;", "if (!r || r.can >= 0) return null;"],
   /* 足りない食材のポイントだけに絞らない（印が、ほかの食材のポイントを指す） */
-  ["dish-gather", "dish", NOW, "if (ps.length) return { food: f, verb: ps[0].verb, points: ps, need: f, any: false };", "if (ps.length) return { food: f, verb: ps[0].verb, points: [...points], need: f, any: false };"],
+  ["dish-gather", "dish", NOW, "return { food: f, verb: best.verb, points: fit.filter((p) => p.food === f), need: f, any: false };", "return { food: f, verb: best.verb, points: [...points], need: f, any: false };"],
+  ["dish-nearest", "dish", NOW, "const best = fit.reduce((a, b) => (d(b) < d(a) || (d(b) === d(a) && rank(b) < rank(a)) ? b : a));", "const best = fit.reduce((a, b) => (rank(b) < rank(a) ? b : a));"],
+  ["dish-oneline", "dish", NOW, 'return `${name(lead.food)}を${VERB_JA[lead.verb] ?? "拾う"}`;', 'return `${name(lead.food)}を${VERB_JA[lead.verb] ?? "拾う"}${lead.any ? "と、空いた所に新しい実りが出る" : ""}`;'],
   /* 足りない食材のポイントがどれも出ていないとき、待つ形に戻る（待っても明けない並びがある。まとめ役の決定 2026-12-16 の1・4） */
   ["dish-wait", "dish", NOW, "  if (!points.length) return { food: need, verb: null, points: [], need, any: true };\n", "  return { food: need, verb: null, points: [], need, any: true };\n"],
   /* 40回で、島にポイントの無い食材の料理を選び続ける（小麦が出ていないのにパンを選ぶ） */
@@ -270,7 +272,11 @@ function check(m, text) {
     /* 元気が足りないあいだは、揺する・掘るのポイントを数えない（揺せない木へ案内しない） */
     const g = { points: [{ kind: "pick", food: "tomato" }, { kind: "shake", food: "olive" }] };
     ok("dish", m.reachable({ ...g, canShake: false }).length === 1 && m.reachable({ ...g, canShake: true }).length === 2 && m.reachable(null).length === 0, "元気が足りないのに、揺するポイントを採れるとみる");
-    ok("dish", all && bands[0] === "paprikaを拾うと、空いた所に新しい実りが出る" && bands[1].startsWith("tomatoが足りないよ。paprikaを拾うと"), `足りない食材と別のポイントを指す言い方が ${bands[0]}`);
+    /* 帯はスマホ縦で1行（「（食材）を（動き）」だけ。#384 の12）。台所の板の1行は長くてよい */
+    ok("dish", all && bands[0] === "paprikaを拾う" && bands[1].startsWith("tomatoが足りないよ。paprikaを拾うと"), `足りない食材と別のポイントを指す帯が1行にならない（${bands[0]}）`);
+    /* 足りない食材のどれかが採れるポイントのうち、いちばん近いもの（足りない食材の並びの順ではない。#384 の12） */
+    const ld6 = m.gatherLead(sh, pts, (p) => (p.food === "spice" ? 1 : 9));
+    ok("dish", ld6?.food === "spice" && !ld6.any && ld6.points.length === 1, `足りない食材のうちいちばん近いポイントを指さない（${JSON.stringify(ld6)}。スパイスのはず）`);
     ok("dish", all && bands[4] === "tomatoを拾う", `足りない食材のポイントを指す帯が ${bands[4]}`);
     ok("dish", m.gatherLead(null, pts) === null, "材料が足りているのに、採集を指す");
     /* 名指しの無い料理の手順（第4話の40回）: コンロの数だけ並べられる料理が無ければ、採集だけでそろう料理のうち足りない材料のいちばん少ないもの */
@@ -350,11 +356,11 @@ function check(m, text) {
     const b = m.bagStart(storyAt("c3", "open:book", ["c1", "c2"]), ["d:assassins-pasta:1"]);
     ok("bag", b.tab === "all" && b.pick === null, `ほかの手順で ${JSON.stringify(b)}（すべての札・選びなしのはず）`);
     const g = stripComments(text["Bag4.tsx"]);
-    ok("bag", g.includes("bagStart(") && g.includes("useState<Tab>(start.tab)") && g.includes("useState<string | null>(start.pick)"), "持ち物の画面が、最初の札と選びに bagStart を使っていない");
+    ok("bag", g.includes("bagStart(") && g.includes('useState<Tab>(start.tab === "all" && tab0 ? tab0 : start.tab)') && g.includes("useState<string | null>(start.pick)"), "持ち物の画面が、最初の札と選びに bagStart を使っていない（スタミナから開いた札より物語の札が先）");
     /* 食べる手順で元気が満タン: 食べる操作は断る（V-D03-6）まま、持ち物に印を付けず、帯と印は揺する・掘るへ（手順で詰まらない） */
     const eat = storyAt("c3", "k77:eat", ["c1", "c2"]);
     ok("bag", m.eatFull(eat, { v: 30, max: 30 }) && !m.eatFull(eat, { v: 21, max: 30 }) && !m.eatFull(storyAt("c3", "k77:cook", ["c1", "c2"]), { v: 30, max: 30 }), "食べる手順の満タンを見分けない");
-    ok("bag", m.hudAim(eat, true) === null && m.hudAim(eat, false) === "bag", `満タンでも持ち物に印を付ける（${m.hudAim(eat, true)}）`);
+    ok("bag", m.hudAim(eat, true) === null && m.hudAim(eat, false) === "menu" && m.menuAim(eat, true) === null && m.menuAim(eat, false) === "bag", `満タンでも持ち物に印を付ける（${m.hudAim(eat, true)}・${m.menuAim(eat, true)}）`);
     const lay = stripComments(text["Layer4.tsx"]);
     ok(
       "bag",
@@ -413,14 +419,19 @@ function check(m, text) {
     ok("only", stripComments(text["Layer4.tsx"]).includes("const want = wantOff(story, here, want0) ? null : want0;"), "物語の層が、借りるかに wantOff を使っていない");
     const eat = m.boardStepOf(storyAt("c3", "k77:eat", ["c1", "c2"]));
     ok("only", eat?.board === "bag" && !!eat.act, "食べる手順に、持ち物を開く決めるボタンが無い");
-    /* 島に行き先を持たない手順の印: 食べる → 持ち物・図鑑 → メニュー・旅の受け取り → 島の上（null） */
-    const hud = { "k77:eat": "bag", "open:book": "menu", "wear:dish": "menu", "k77:receiveTrip": null, "talk:chef.c3end": null };
-    for (const [id, exp] of Object.entries(hud)) {
+    /*
+     * 島に行き先を持たない手順の印（VS-3-1。右上はメニューだけ。#384）: 食べる・図鑑・身に付ける → メニューのボタン、
+     * メニューの中は 食べる → 持ち物・図鑑 → クッキング・身に付ける → 着せ替え。旅の受け取り・話す → 島の上（null）
+     */
+    const hud = { "k77:eat": ["menu", "bag"], "open:book": ["menu", "cook"], "wear:dish": ["menu", "wear"], "k77:receiveTrip": [null, null], "talk:chef.c3end": [null, null] };
+    for (const [id, [exp, inMenu]] of Object.entries(hud)) {
       const got = m.hudAim(storyAt("c3", id, ["c1", "c2"]));
-      ok("only", got === exp, `第3話「${id}」の HUD の印が ${String(got)}（${String(exp)} のはず）`);
+      const tile = m.menuAim(storyAt("c3", id, ["c1", "c2"]));
+      ok("only", got === exp && tile === inMenu, `第3話「${id}」の印が ${String(got)}・メニューの中 ${String(tile)}（${String(exp)}・${String(inMenu)} のはず）`);
     }
+    ok("only", m.menuAim(storyAt("c4", "open:daily", ["c1", "c2", "c3"])) === "daily", "デイリー依頼を開く手順で、メニューのデイリー依頼に印が無い");
     const isle = stripComments(text["Isle4.tsx"]);
-    ok("only", isle.includes("hudAim(story, eatFull(story, view?.stamina))"), "島の画面が、HUD の印に hudAim を使っていない");
+    ok("only", isle.includes("hudAim(story, eatFull(story, view?.stamina))") && isle.includes("aim={hudMark ? menuAim(story, eatFull(story, view?.stamina)) : null}"), "島の画面が、HUD とメニューの印に hudAim・menuAim を使っていない");
     ok("only", isle.includes("const only = onlyPlace(story,") && isle.includes(' || !spotOk(focus)) return null;') && isle.includes("focus: focus && !spotOk(focus) ? null : focus,"),
       "島の画面の決めるボタンと、物語の層に渡す遊び場が、施設の絞りを通していない");
     const layer = stripComments(text["Layer4.tsx"]);

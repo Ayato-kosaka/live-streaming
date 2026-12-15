@@ -295,8 +295,10 @@ export type GatherPoint = { kind: string; spot: number; food: string; verb: stri
 export const VERB_JA: Readonly<Record<string, string>> = { pick: "拾う", shake: "揺する", dig: "掘る" };
 
 /**
- * **足りない材料を、どの採集ポイントで採るか。** 足りない食材の並びの順に、いま出ているポイントのある最初の食材と、その食材の
- * ポイントだけ（目的地の印は、そのうちいま立っている所にいちばん近いもの。`aim.ts` の `aimOf` に、このポイントだけを渡す）。
+ * **足りない材料を、どの採集ポイントで採るか。** 足りない食材のどれかが採れるポイントのうち、**いま立っている所にいちばん近い
+ * もの**の食材と、その食材のポイントだけ（目的地の印は、そのうちいちばん近いもの。`aim.ts` の `aimOf` に、このポイントだけを
+ * 渡す。オーナー 2026-12-16 #384 の12「採集の行き方を押すと何をすればよいか分からない」。前は足りない食材の並びの順で、遠い
+ * ポイントを先に指すことがあった）。`dist` を渡さなければ、足りない食材の並びの順の最初。
  * **どの足りない食材のポイントも出ていなければ、いま出ているポイントのうちいちばん近いもの**（`any: true`。採ったポイントは
  * 空いた所へ移るので、拾うほど足りない食材が出る見込みが上がる。V-D01-3）。「また実るのを待つ」とは言わない（待っても明けない
  * 並びがある。20か所に14個が出ていて、足りない食材の場所が全部空いていると、どのポイントもその食材にならない。まとめ役の
@@ -312,13 +314,18 @@ export function gatherLead<P extends GatherPoint>(
   dist?: (p: P) => number,
 ): { food: string; verb: string | null; points: P[]; need: string; any: boolean } | null {
   if (!short?.short.length) return null;
-  for (const [f] of short.short) {
-    const ps = points.filter((p) => p.food === f);
-    if (ps.length) return { food: f, verb: ps[0].verb, points: ps, need: f, any: false };
-  }
-  const need = short.short[0][0];
-  if (!points.length) return { food: need, verb: null, points: [], need, any: true };
   const d = dist ?? (() => 0);
+  const needs = short.short.map(([f]) => f);
+  const fit = points.filter((p) => needs.includes(p.food));
+  if (fit.length) {
+    /* 近さが同じなら、足りない食材の並びの順（`dist` が無いときは並びの順の最初） */
+    const rank = (p: P) => needs.indexOf(p.food);
+    const best = fit.reduce((a, b) => (d(b) < d(a) || (d(b) === d(a) && rank(b) < rank(a)) ? b : a));
+    const f = best.food;
+    return { food: f, verb: best.verb, points: fit.filter((p) => p.food === f), need: f, any: false };
+  }
+  const need = needs[0];
+  if (!points.length) return { food: need, verb: null, points: [], need, any: true };
   const p = points.reduce((a, b) => (d(b) < d(a) ? b : a));
   return { food: p.food, verb: p.verb, points: [p], need, any: true };
 }
@@ -333,6 +340,28 @@ export function gatherLead<P extends GatherPoint>(
 export function pointDist(p: { kind: string; spot: number }, x: number, y: number): number {
   const at = (GATHER4 as Readonly<Record<string, readonly (readonly [number, number])[]>>)[p.kind]?.[p.spot];
   return at ? Math.hypot(at[0] - x, (at[1] - y) * 1.4) : Infinity;
+}
+
+/**
+ * **いちばん近い採集ポイントの点**（行き方の「採集の場所」の行き先。オーナー 2026-12-16 #384 の12「採集の行き方を押すと何を
+ * すればよいか分からない」。前は乗り場のそばの決まった1点へ引き、そこに実りが無いと何もできなかった）。
+ * @param points いま採れるポイント（`reachable`）
+ * @param x 測る所
+ * @param y 測る所
+ * @return 点（ポイントが無ければ null）
+ */
+export function nearestGatherAt(points: readonly { kind: string; spot: number }[], x: number, y: number): [number, number] | null {
+  let best: [number, number] | null = null;
+  let bd = Infinity;
+  for (const p of points) {
+    const at = (GATHER4 as Readonly<Record<string, readonly (readonly [number, number])[]>>)[p.kind]?.[p.spot];
+    const d = pointDist(p, x, y);
+    if (at && d < bd) {
+      bd = d;
+      best = [at[0], at[1]];
+    }
+  }
+  return best;
 }
 
 /**
@@ -359,17 +388,18 @@ export function reachable<P extends { kind: string }>(gather: { points: readonly
 export const LEAD_WAIT = "島の実りが戻るのを待つ";
 
 /**
- * 帯の1行（足りない食材を採る）。足りない食材と別のポイントを指すときは、押した結果が本当になる言い方
- * （「〜を拾うと、空いた所に新しい実りが出る」。まとめ役の決定 2026-12-16 の4）。採れるポイントが1つも無いとき（全部が
- * 戻りを待っている）だけ待つ形（`LEAD_WAIT`。ポイントは K-09 のあとに必ず1つずつ戻るので、待てば明ける）
+ * 帯の1行（足りない食材を採る）。**スマホ縦で1行に収める**: いちばん近い採れるポイントの「（食材）を（動き）」だけ
+ * （オーナー 2026-12-16 #384 の12。前の「〜を拾うと、空いた所に新しい実りが出る」は2行に折れ、何をすればよいかが読めなかった。
+ * 仕組みは帯に書かない。§6）。足りない食材と別のポイントを指すとき（`any`）も同じ形（採ると空いた所に実りが出る）。
+ * 採れるポイントが島に1つも無いとき（全部が戻りを待っている）だけ待つ形（`LEAD_WAIT`。ポイントは K-09 のあとに必ず1つずつ
+ * 戻るので、待てば明ける）
  * @param lead `gatherLead` の答え
  * @param name 食材の名前
  * @return 帯の字
  */
 export function leadBand(lead: { food: string; verb: string | null; any: boolean }, name: (food: string) => string): string {
   if (!lead.verb) return LEAD_WAIT;
-  const v = VERB_JA[lead.verb] ?? "拾う";
-  return lead.any ? `${name(lead.food)}を${v}と、空いた所に新しい実りが出る` : `${name(lead.food)}を${v}`;
+  return `${name(lead.food)}を${VERB_JA[lead.verb] ?? "拾う"}`;
 }
 
 /**

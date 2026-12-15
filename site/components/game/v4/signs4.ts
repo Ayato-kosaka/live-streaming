@@ -13,8 +13,8 @@ import { PLACES4, PLACE_IDS4, type PlaceId4 } from "./district";
 const name = (id: PlaceId4): string => PLACES4[id].name;
 
 /**
- * 施設の前の決めるボタンの字（描き手の遊び場の鍵 → 字）。施設の名前は行き先の表のまま、動詞だけを足す。
- * 乗り場は「旅に出る」（施設の画面の見出しが「乗り場」）
+ * 施設の前の決めるボタンの字（描き手の遊び場の鍵 → 字）。施設の名前は行き先の表のまま、動詞だけを足す（どのボタンも
+ * 施設の名前を含む。行き方で選んだ名前が、着いた所のボタンに見える）
  */
 export const SPOT_ACT4: Readonly<Record<string, string>> = {
   kitchen: `${name("kitchen")}で料理する`,
@@ -22,7 +22,7 @@ export const SPOT_ACT4: Readonly<Record<string, string>> = {
   store: `${name("store")}に入る`,
   market: `${name("market")}をのぞく`,
   petshop: `${name("petshop")}に入る`,
-  busstop: "旅に出る",
+  busstop: `${name("busstop")}から旅に出る`,
   tower: `${name("tower")}にのぼる`,
   seedShed: `${name("edit")}に入る`,
 };
@@ -45,6 +45,14 @@ export const PLACE_SPOT4: Readonly<Partial<Record<PlaceId4, string>>> = {
  *   1つにまとめる（同じ建物へ2つの名前で案内しない。物語の第1話の「宿へ行く」は戸口の点のまま）
  */
 export const ROUTE_HIDE4: readonly PlaceId4[] = ["hostel"];
+
+/**
+ * 行き方の一覧に出すが、島に名前の札を持たない行き先（建物ではなく、島の実りの絵そのものが目印）。
+ * - `gather`（採集の場所）: 押すと、いま採れるポイントのうちいちばん近いものへ引く（`Isle4.tsx` の `goRoute`）。着くと決めるボタンが
+ *   「トマトを拾う」になる
+ * 足すときは、ここに理由を書く（自己テストが、この表のほかに札の無い行き先を許さない）
+ */
+export const ROUTE_NOSIGN4: readonly PlaceId4[] = ["gather"];
 
 /** 行き方の一覧の行き先（並びは行き先の表のまま） */
 export const ROUTE_IDS4: readonly PlaceId4[] = PLACE_IDS4.filter((id) => !ROUTE_HIDE4.includes(id));
