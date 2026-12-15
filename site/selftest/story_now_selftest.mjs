@@ -95,7 +95,19 @@ const CONTROLS = [
   /* 手順の料理の材料が足りなくても、足りない材料を返さない（帯・印・台所が売店を指さない） */
   ["dish-short", "dish", NOW, "if (!r || r.can > 0 || cooking.includes(r.id)) return null;", "if (!r || r.can >= 0) return null;"],
   /* 足りない食材のポイントだけに絞らない（印が、ほかの食材のポイントを指す） */
-  ["dish-gather", "dish", NOW, "if (ps.length) return { food: f, verb: ps[0].verb, points: ps };", "if (ps.length) return { food: f, verb: ps[0].verb, points: [...points] };"],
+  ["dish-gather", "dish", NOW, "if (ps.length) return { food: f, verb: ps[0].verb, points: ps, need: f, any: false };", "if (ps.length) return { food: f, verb: ps[0].verb, points: [...points], need: f, any: false };"],
+  /* 足りない食材のポイントがどれも出ていないとき、待つ形に戻る（待っても明けない並びがある。まとめ役の決定 2026-12-16 の1・4） */
+  ["dish-wait", "dish", NOW, "  if (!points.length) return { food: need, verb: null, points: [], need, any: true };\n", "  return { food: need, verb: null, points: [], need, any: true };\n"],
+  /* 40回で、島にポイントの無い食材の料理を選び続ける（小麦が出ていないのにパンを選ぶ） */
+  ["dish-out", "dish", NOW, "return a + lack + (lack > 0 && !out(f) ? OFF_ISLE : 0);", "return a + lack;"],
+  /* 料理を作る手順で、先生の一言・ほかの章の会話を決めるボタンに借りる（決めるボタンは「料理を作る」の1つ） */
+  ["only-cook", "only", NOW, "  if (st && COOKING.test(st.step)) return true;\n", ""],
+  /* 元気が足りないのに、揺するポイントへ案内する */
+  ["dish-shake", "dish", NOW, '  return (gather?.points ?? []).filter((p) => p.kind !== "shake" || gather?.canShake !== false);', "  return [...(gather?.points ?? [])];"],
+  /* 火にかけた料理の材料が尽きても、選びを次に作れる料理へ移さない（コンロ1台しか使わない） */
+  ["dish-next", "dish", "Kitchen4.tsx", "    setSel(nextDish);\n", ""],
+  /* 台所の板が「また実るのを待とう」に戻る */
+  ["dish-line", "dish", "Kitchen4.tsx", "{leadLine(lead, (f) => foodName4(f, names))}", "{`${foodName4(lead.food, names)}が足りないよ。島でまた実るのを待とう`}"],
   /* 40回の手順で、採集だけでそろう料理を選ばない（鶏肉のシチューの材料を採集に探しに行かせる） */
   ["dish-free", "dish", NOW, "    if (!onlyGather(r.uses, opt.gatherable)) continue;\n", ""],
   /* 40回で、コンロの数だけ並べる分をそろえない（1皿ごとに遠くの食材を採りに行く） */
@@ -241,8 +253,25 @@ function check(m, text) {
     ok("dish", ld?.food === "tomato" && ld.verb === "pick" && ld.points.length === 1 && ld.points[0].spot === 0, `足りない材料の採集の行き先が ${JSON.stringify(ld)}（トマトのポイント1つのはず）`);
     const ld2 = m.gatherLead(sh, pts.filter((p) => p.food !== "tomato"));
     ok("dish", ld2?.food === "spice" && ld2.points.length === 1, `トマトが出ていないとき、次の足りない食材（スパイス）を指さない（${JSON.stringify(ld2)}）`);
+    /* 足りない食材のポイントがどれも出ていない: 出ているポイントのうちいちばん近いものを指す（待たせない。まとめ役の決定 2026-12-16 の1・4） */
     const ld3 = m.gatherLead(sh, [pts[0]]);
-    ok("dish", ld3?.food === "tomato" && ld3.verb === null && ld3.points.length === 0, `足りない食材のポイントが1つも出ていないとき、待つ形にならない（${JSON.stringify(ld3)}）`);
+    ok("dish", ld3?.food === "paprika" && ld3.need === "tomato" && ld3.any && ld3.verb === "pick" && ld3.points.length === 1, `足りない食材のポイントが1つも出ていないとき、出ているポイントを指さない（${JSON.stringify(ld3)}）`);
+    const far = [{ kind: "pick", spot: 3, food: "paprika", verb: "pick" }, { kind: "pick", spot: 5, food: "potato", verb: "pick" }];
+    const ld4 = m.gatherLead(sh, far, (p) => (p.spot === 5 ? 1 : 9));
+    ok("dish", ld4?.food === "potato" && ld4.points[0].spot === 5, `足りない食材のポイントが無いとき、いちばん近いポイントを指さない（${JSON.stringify(ld4)}）`);
+    const ld5 = m.gatherLead(sh, []);
+    ok("dish", ld5?.verb === null && ld5.points.length === 0, `ポイントが1つも無いとき、${JSON.stringify(ld5)}`);
+    const nm = (f) => f;
+    const all = ld && ld3 && ld5;
+    const bands = all ? [m.leadBand(ld3, nm), m.leadLine(ld3, nm), "", "", m.leadBand(ld, nm), m.leadLine(ld, nm)] : [];
+    ok("dish", all && bands.every((b) => !/待/.test(b)), `採れるポイントがあるのに、採集の案内に「待つ」が残る（${bands.join(" / ")}）`);
+    /* 採れるポイントが1つも無い（全部が戻りを待っている）ときだけ待つ形（K-09 のあとに必ず戻る。待てば明ける） */
+    ok("dish", ld5 && m.leadBand(ld5, nm) === m.LEAD_WAIT && /待/.test(m.leadLine(ld5, nm)), `採れるポイントが1つも無いときの帯が ${ld5 ? m.leadBand(ld5, nm) : ""}`);
+    /* 元気が足りないあいだは、揺する・掘るのポイントを数えない（揺せない木へ案内しない） */
+    const g = { points: [{ kind: "pick", food: "tomato" }, { kind: "shake", food: "olive" }] };
+    ok("dish", m.reachable({ ...g, canShake: false }).length === 1 && m.reachable({ ...g, canShake: true }).length === 2 && m.reachable(null).length === 0, "元気が足りないのに、揺するポイントを採れるとみる");
+    ok("dish", all && bands[0] === "paprikaを拾うと、空いた所に新しい実りが出る" && bands[1].startsWith("tomatoが足りないよ。paprikaを拾うと"), `足りない食材と別のポイントを指す言い方が ${bands[0]}`);
+    ok("dish", all && bands[4] === "tomatoを拾う", `足りない食材のポイントを指す帯が ${bands[4]}`);
     ok("dish", m.gatherLead(null, pts) === null, "材料が足りているのに、採集を指す");
     /* 名指しの無い料理の手順（第4話の40回）: コンロの数だけ並べられる料理が無ければ、採集だけでそろう料理のうち足りない材料のいちばん少ないもの */
     const c4n = storyAt("c4", "k77:n:cook:40", ["c1", "c2", "c3"]);
@@ -264,13 +293,30 @@ function check(m, text) {
     const b3 = m.dishShort(c4n, one, (f) => bag1[f] ?? 0, [], { gatherable: gat, batch: 3 });
     ok("dish", b3?.dish === "raisin-walnut-bread" && JSON.stringify(b3.short) === JSON.stringify([["flour", 4], ["honey", 2]]), `コンロ3台で1皿分しか無いとき、足りない材料が ${JSON.stringify(b3)}（パン3皿分の小麦粉4・はちみつ2のはず）`);
     ok("dish", m.dishShort(c4n, one, (f) => bag1[f] ?? 0, [], { gatherable: gat, batch: 3, out: () => false }) === null, "足りない食材がどれも出ていないのに、いまある1皿を作りに行かせない");
+    /* 島に小麦粉のポイントが無いあいだは、出ている食材でそろう料理を選ぶ（パンを選び続けて止まっていた。通しのプレイ 2026-12-16） */
+    const salad = [...none, { id: "tomato-olive", can: 0, got: 3, uses: { tomato: 2, olive: 2 } }];
+    ok("dish", m.dishShort(c4n, salad, () => 0, [], { gatherable: gat })?.dish === "raisin-walnut-bread", "ポイントの手がかりが無いとき、足りない材料のいちばん少ないパンを選ばない");
+    const noFlour = m.dishShort(c4n, salad, () => 0, [], { gatherable: gat, out: (f) => f !== "flour" });
+    ok("dish", noFlour?.dish === "tomato-olive", `小麦粉のポイントが島に無いのに、40回の料理が ${noFlour?.dish}（出ている食材でそろう料理のはず）`);
     /* 売店は、物語の手順で買う形に開かない（売る手順でなければ「買う」の札で何も選ばない） */
     const st = m.storeStart(c3cook, []);
     ok("dish", st.tab === "buy" && st.pick === null && m.SHORT_PICK === undefined, `材料が足りないとき、売店が ${JSON.stringify(st)} で開く（まとめ買いの形にしないはず）`);
     const lay = stripComments(text["Layer4.tsx"]);
     ok(
       "dish",
-      k.includes("empty && short && lead && cur?.id === short.dish ?") && k.includes("firstDish(view.story ?? null, recipes, opt)") && !stripComments(text["Store4.tsx"]).includes("dishShort") && lay.includes("gatherLead(short, view?.gather?.points ?? [])"),
+      k.includes("empty && short && lead && cur?.id === short.dish ?") &&
+        k.includes("firstDish(view.story ?? null, recipes, opt)") &&
+        !stripComments(text["Store4.tsx"]).includes("dishShort") &&
+        lay.includes("gatherLead(short, reach, pos ?") &&
+        lay.includes("const reach = reachable(view?.gather);") &&
+        lay.includes("leadBand(lead,") &&
+        k.includes('gatherLead(short, reach, distFrom("kitchen"))') &&
+        k.includes("const reach = reachable(view.gather);") &&
+        k.includes("recipes.find((r) => r.can > 0 && r.id !== cur.id)") &&
+        k.includes("!named && cur && cur.can < 1") &&
+        k.includes("fired.current = cur.id;") &&
+        k.includes("setSel(nextDish);") &&
+        !/また実る/.test(k + lay),
       "台所・帯が足りない材料の採集の場所を指さない、か売店が足りない材料の形を出す",
     );
   }
@@ -349,7 +395,7 @@ function check(m, text) {
     ok("only", m.spotFits("busstop", "busstop", spotOf) && !m.spotFits("busstop", "kitchen", spotOf), "旅の受け取りで、乗り場だけを出す形になっていない");
     ok("only", !m.spotFits(null, "kitchen", spotOf) && m.spotFits(undefined, "kitchen", spotOf), "絞り null・undefined の読み方が違う");
     /* 物語の先生の一言を借りない手順: 板でする手順・島に行き先を持つ手順（レシピを買う）。歩き回る手順・会話は借りる */
-    const recall = { "k77:eat": true, "k77:buyRecipe": true, "k77:sellShop": true, "k77:n:cook:40": false, "talk:fred.c4": false };
+    const recall = { "k77:eat": true, "k77:buyRecipe": true, "k77:sellShop": true, "k77:n:cook:40": true, "talk:fred.c4": false };
     for (const [id, exp] of Object.entries(recall)) {
       const ch = id === "k77:eat" ? "c3" : "c4";
       const got = m.recallOff(storyAt(ch, id, ch === "c3" ? ["c1", "c2"] : ["c1", "c2", "c3"]), HERE0);
@@ -362,7 +408,8 @@ function check(m, text) {
     const fred = storyAt("c4", "talk:fred.c4", ["c1", "c2", "c3"]);
     ok("only", !m.wantOff(fred, HERE0, { kind: "talk", st: fred.step }), "帯の会話（フレッドと話す）を返している");
     const cook40 = { ...storyAt("c4", "k77:n:cook:40", ["c1", "c2", "c3"]) };
-    ok("only", !m.wantOff({ ...cook40, open: [...cook40.open, step("bread", "talk:fred.bread")] }, HERE0, { kind: "talk", st: step("bread", "talk:fred.bread") }), "歩き回る手順で、パンの章の会話まで返している");
+    /* 料理を作る手順（40回）のあいだは、パンの章の会話も借りない（決めるボタンは「料理を作る」の1つ。まとめ役の決定 2026-12-16 の3） */
+    ok("only", m.wantOff({ ...cook40, open: [...cook40.open, step("bread", "talk:fred.bread")] }, HERE0, { kind: "talk", st: step("bread", "talk:fred.bread") }), "料理40回の手順で、パンの章の会話が決めるボタンを取る");
     ok("only", stripComments(text["Layer4.tsx"]).includes("const want = wantOff(story, here, want0) ? null : want0;"), "物語の層が、借りるかに wantOff を使っていない");
     const eat = m.boardStepOf(storyAt("c3", "k77:eat", ["c1", "c2"]));
     ok("only", eat?.board === "bag" && !!eat.act, "食べる手順に、持ち物を開く決めるボタンが無い");

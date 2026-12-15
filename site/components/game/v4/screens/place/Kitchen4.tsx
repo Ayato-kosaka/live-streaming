@@ -14,10 +14,10 @@
  * コンロの時計と口の叩き方は `useStoves4.ts`。
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { recipeBySlug } from "@/content/recipes";
 import { dishPic4, foodPic4 } from "../../pics";
-import { VERB_JA, dishShort, firstDish, gatherLead, newestFirst } from "../../story/now";
+import { VERB_JA, distFrom, dishShort, firstDish, gatherLead, leadLine, newestFirst, reachable, stepDish } from "../../story/now";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { foodName4 } from "./look4";
@@ -50,7 +50,8 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
   /* 採集で出る食材か（作れる料理が無いとき、最初の選びと足りない材料の案内は、採集だけでそろう料理にする。`now.ts`） */
   const gatherable = (food: string) => Object.hasOwn(view.gather?.have ?? {}, food);
   const have = (food: string) => view.bag?.items.find((x) => x.key === `m:${food}`)?.n ?? 0;
-  const opt = { gatherable, have, batch: c.stoves, out: (f: string) => (view.gather?.points ?? []).some((p) => p.food === f) };
+  const reach = reachable(view.gather);
+  const opt = { gatherable, have, batch: c.stoves, out: (f: string) => reach.some((p) => p.food === f) };
   const [sel, setSel] = useState<string>(() => firstDish(view.story ?? null, recipes, opt));
   const cooked = (got: Cooked4) => {
     if (got.failed) notice({ text: `${dishName(got.dish)}は、こげてしまった`, art: dishPic4(got.dish) });
@@ -67,7 +68,8 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
    * その採集の場所を指す）。物語の手順で売店の品を買わせない（`now.ts` の `dishShort`・`gatherLead`）
    */
   const short = dishShort(view.story ?? null, c.recipes, have, st.faces.flatMap((f) => (f.kind === "cook" || f.kind === "ready" ? [f.dish] : [])), opt);
-  const lead = gatherLead(short, view.gather?.points ?? []);
+  /* 足りない食材のポイントがどれも出ていなければ、台所からいちばん近いポイント（島に戻ったときの帯と同じ1つ。待たせない） */
+  const lead = gatherLead(short, reach, distFrom("kitchen"));
 
   const fire = (no: number) => {
     if (!cur) return;
@@ -75,8 +77,24 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
       notice({ text: whyPlace4("no-material") });
       return;
     }
+    fired.current = cur.id;
     void st.start(no, cur.id);
   };
+  /*
+   * 火にかけた料理の材料が尽きて、空いたコンロがまだあるなら、選びを次に作れる料理（教わった新しい順の最初）に移す。
+   * 押し続けるだけで、いまある材料のまま並べて作れる（K-68〜K-71「コンロは並べて使える」。第4話の40回は、どの料理でも数える）。
+   * 自分で選んだ品は、火にかけるまで動かさない。手順が料理を名指すあいだ（第3話のパスタ）は動かさない（次にやることは
+   * パスタの1つ。VU-43）
+   */
+  const fired = useRef<string | null>(null);
+  const named = stepDish(view.story ?? null);
+  const nextDish =
+    !named && cur && cur.can < 1 && fired.current === cur.id && empty ? recipes.find((r) => r.can > 0 && r.id !== cur.id)?.id ?? null : null;
+  useEffect(() => {
+    if (!nextDish) return;
+    fired.current = null;
+    setSel(nextDish);
+  }, [nextDish]);
 
   /* 一番の操作（1つ）: できた料理を受け取る → 空いたコンロで火にかける */
   const main =
@@ -86,11 +104,7 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
       </button>
     ) : empty && short && lead && cur?.id === short.dish ? (
       <>
-        <p className="pl4-foot-line">
-          {lead.verb
-            ? `${foodName4(lead.food, names)}が足りないよ。島で${VERB_JA[lead.verb] ?? "拾う"}とそろうよ`
-            : `${foodName4(lead.food, names)}が足りないよ。島でまた実るのを待とう`}
-        </p>
+        <p className="pl4-foot-line">{leadLine(lead, (f) => foodName4(f, names))}</p>
         <button type="button" className="u4-btn" onClick={onBack}>
           {lead.verb ? `${foodName4(lead.food, names)}を${(VERB_JA[lead.verb] ?? "拾う").replace(/う$/, "い").replace(/る$/, "り")}に行く` : "島にもどる"}
         </button>
