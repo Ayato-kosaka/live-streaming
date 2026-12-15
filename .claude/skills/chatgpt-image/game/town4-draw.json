@@ -263,9 +263,17 @@
    "trim_haze": true
   },
   "cafe-block": {
-   "v": 5,
-   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. SHAPE: THIS REPLACES THE UPPER STOREYS OF THE SUBJECT: a long low building exactly twice as wide as it is tall, with only two storeys: the grand cafe with tall arched windows on the ground floor and ONE storey of flats with small balconies above it; no third storey; a flat roof with a little railing. No green on the ground floor at all: no fir garlands, wreaths, shrubs, potted plants or leaves along the bottom of the building. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: vivid aqua-turquoise painted facade (#00D8F0) covering about half of the picture, from the ground to the roof railing; an aqua and white striped awning in the same aqua; white only on thin window frames; no red on the awning.",
-   "why": "A2: 2回目は3階建て（幅/背 1.42）で来て隊商宿（1.39）に 0.846。2階建て・幅は背の2倍に。A3: 乗り場に 9.1。より鮮やかな水色に（見込み 14.9）",
+   "v": 6,
+   "refs": [
+    {
+     "key": "cafe-block"
+    },
+    {
+     "key": "home-new-1"
+    }
+   ],
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. The first attached image is the current picture of this same cafe building: keep its colours, materials, arched windows, striped awning, lamps, heaters, bistro tables and festive touches, but NOT its long low shape. SHAPE: THIS REPLACES THE SHAPE OF THE FIRST ATTACHED IMAGE AND THE UPPER STOREYS OF THE SUBJECT: a compact, tall corner building about as wide as it is tall (the whole building, from the snow at its foot to its highest point, is about 1.1 times as wide as it is tall, never wider than 1.2 times): only three window bays wide and three storeys high: the grand cafe on the ground floor with a tall arched window on each side of a central arched door, under the striped awning, which sticks out a little beyond both side walls, with one bistro table and a heater on each side of the door; two storeys of flats with small balconies above; a flat roof with a little railing; above the left front corner a round corner turret with a low rounded lead-grey cap (not an onion dome, nothing religious) rising clearly above the roof railing, so that the left top corner stands higher than the rest of the roof. No green on the ground floor at all: no fir garlands, wreaths, shrubs, potted plants or leaves along the bottom of the building. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: vivid aqua-turquoise painted facade (#00D8F0) covering about half of the picture, from the ground to the roof railing and up the turret; an aqua and white striped awning in the same aqua; white only on thin window frames; no red on the awning.",
+   "why": "区画の幅（LOT_W4 400）に収めたとき背が 190 に下がり、VU-52（新市街 300〜400）を下回った。3間・3階の幅≒背の1.1倍に組み直し、A2 で浴場（1.00）・乗り場と影絵が重ならないよう左の角に丸い塔を立てる。色（A3）は v5 のまま",
    "solid_thin": 160,
    "trim_haze": true
   },

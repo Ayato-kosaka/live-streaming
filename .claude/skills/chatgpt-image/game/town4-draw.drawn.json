@@ -69,90 +69,90 @@
    },
    "A2": {
     "ok": true,
-    "value": "いちばん重なる相手 cafe-block・IoU 0.712（12品で）"
+    "value": "いちばん重なる相手 han・IoU 0.449（12品で）"
    },
    "A3": {
     "ok": true,
-    "value": "いちばん近い相手 hammam・ΔE2000 11.4（10軒で）"
+    "value": "いちばん近い相手 hammam・ΔE2000 11.0（10軒で）"
    }
   }
  },
  "cafe-block": {
-  "job": "cafe-block5",
-  "v": 5,
-  "prompt_sha": "e696520c2a",
-  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21796f-203c-83e8-be30-ba7c490fc064",
+  "job": "cafe-block6",
+  "v": 6,
+  "prompt_sha": "e75bf7f1f6",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21a707-64b4-83e8-a566-0cf7c3e9cbbe",
   "drawn": "2026-12-15",
   "step": 4,
-  "thread": "s4-bus-terminal-v5",
+  "thread": "s4-bus-terminal-v6",
   "refs": [
-   "ref-home-new-1-home-new-15-e011cca9.png",
-   "ref-art-legends-rotunda-835f0c22.png"
+   "ref-cafe-block-cafe-block5-871f4292.png",
+   "ref-home-new-1-home-new-16-51d58383.png"
   ],
-  "why": "A2: 2回目は3階建て（幅/背 1.42）で来て隊商宿（1.39）に 0.846。2階建て・幅は背の2倍に。A3: 乗り場に 9.1。より鮮やかな水色に（見込み 14.9）",
-  "thin_solid": 42127,
-  "haze_dropped": 793,
+  "why": "区画の幅（LOT_W4 400）に収めたとき背が 190 に下がり、VU-52（新市街 300〜400）を下回った。3間・3階の幅≒背の1.1倍に組み直し、A2 で浴場（1.00）・乗り場と影絵が重ならないよう左の角に丸い塔を立てる。色（A3）は v5 のまま",
+  "thin_solid": 9260,
+  "haze_dropped": 133,
   "upscaled": {
    "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
-   "x": 4.284,
-   "obj_h": 3500
+   "x": 2.841,
+   "obj_h": 3501
   },
   "file": "/game/facility/cafe-block.webp",
-  "w": 7600,
-  "h": 3727,
+  "w": 3369,
+  "h": 3659,
   "anchor": [
-   0.49,
-   0.968
+   0.484,
+   0.978
   ],
   "cutout": false,
-  "specks_dropped": 14,
-  "obj_h_raw": 817,
+  "specks_dropped": 8,
+  "obj_h_raw": 1232,
   "need_h": 1944.4,
-  "scale": 4.284,
-  "bytes": 844056,
+  "scale": 2.8409,
+  "bytes": 569388,
   "shadow": {
-   "px": 11247,
-   "q95_before": 225,
-   "scale": 0.511
+   "px": 5473,
+   "q95_before": 133,
+   "scale": 0.865
   },
   "ppu": {
    "px_per_unit": 10.0,
    "h": 350.0,
-   "obj_h": 3500,
-   "q": 70
+   "obj_h": 3501,
+   "q": 85
   },
   "checks": {
    "A1": {
     "ok": true,
-    "value": "物の背 817px（焼いた背 3500px） / 要 1944px"
+    "value": "物の背 1232px（焼いた背 3501px） / 要 1944px"
    },
    "A6": {
     "ok": true,
-    "value": "上45%の白 8.2%"
+    "value": "上45%の白 10.1%"
    },
    "A7": {
     "ok": true,
-    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/8152（0.00%）・穴 10（298px。目で見る）・離れた粒 0"
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 3/8770（0.03%）・穴 9（1468px。目で見る）・離れた粒 0"
    },
    "A8": {
     "ok": true,
-    "value": "縁差 0.012・暗5% 0.54・彩度 0.56・影 9.1・影の重心 +114px（右が +）・色 #5E7B97・黄土の上で 中央値 26.2 段・90%点 50.1 段暗く（線 10・25。10332px）"
+    "value": "縁差 0.004・暗5% 0.57・彩度 0.56・影 13.6・影の重心 +127px（右が +）・色 #758FA7・黄土の上で 中央値 15.8 段・90%点 44.7 段暗く（線 10・25。5290px）"
    },
    "A9": {
     "ok": true,
-    "value": "足元の線 左 +0.0°・右 -0.0°（戸口の向きは目で見る）"
+    "value": "足元の線 左 -0.0°・右 +0.0°（戸口の向きは目で見る）"
    },
    "A11": {
     "ok": true,
-    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 1.0%"
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.9%"
    },
    "A2": {
     "ok": true,
-    "value": "いちばん重なる相手 bus-terminal・IoU 0.712（12品で）"
+    "value": "いちばん重なる相手 hammam・IoU 0.791（12品で）"
    },
    "A3": {
     "ok": true,
-    "value": "いちばん近い相手 bus-terminal・ΔE2000 11.9（10軒で）"
+    "value": "いちばん近い相手 bus-terminal・ΔE2000 12.5（10軒で）"
    }
   }
  },
@@ -1006,11 +1006,11 @@
    },
    "A2": {
     "ok": true,
-    "value": "いちばん重なる相手 shop-old-1・IoU 0.727（12品で）"
+    "value": "いちばん重なる相手 cafe-block・IoU 0.791（12品で）"
    },
    "A3": {
     "ok": true,
-    "value": "いちばん近い相手 tower・ΔE2000 11.1（10軒で）"
+    "value": "いちばん近い相手 bus-terminal・ΔE2000 11.0（10軒で）"
    }
   }
  },
@@ -1160,7 +1160,7 @@
    },
    "A3": {
     "ok": true,
-    "value": "いちばん近い相手 home-old-8・ΔE2000 14.7（15軒で）"
+    "value": "いちばん近い相手 home-old-8・ΔE2000 14.6（15軒で）"
    }
   }
  },
@@ -1233,7 +1233,7 @@
    },
    "A3": {
     "ok": true,
-    "value": "いちばん近い相手 home-new-6・ΔE2000 10.7（15軒で）"
+    "value": "いちばん近い相手 home-new-6・ΔE2000 10.8（15軒で）"
    }
   }
  },
@@ -1305,7 +1305,7 @@
    },
    "A3": {
     "ok": true,
-    "value": "いちばん近い相手 home-new-7・ΔE2000 10.8（15軒で）"
+    "value": "いちばん近い相手 home-new-7・ΔE2000 10.9（15軒で）"
    }
   }
  },
@@ -1378,7 +1378,7 @@
    },
    "A3": {
     "ok": true,
-    "value": "いちばん近い相手 home-old-8・ΔE2000 11.9（15軒で）"
+    "value": "いちばん近い相手 home-old-8・ΔE2000 12.1（15軒で）"
    }
   }
  },
@@ -1451,7 +1451,7 @@
    },
    "A3": {
     "ok": true,
-    "value": "いちばん近い相手 home-old-2・ΔE2000 14.2（15軒で）"
+    "value": "いちばん近い相手 home-new-2・ΔE2000 14.4（15軒で）"
    }
   }
  },
@@ -1524,7 +1524,7 @@
    },
    "A3": {
     "ok": true,
-    "value": "いちばん近い相手 home-new-2・ΔE2000 10.7（15軒で）"
+    "value": "いちばん近い相手 home-new-2・ΔE2000 10.8（15軒で）"
    }
   }
  },
@@ -1597,7 +1597,7 @@
    },
    "A3": {
     "ok": true,
-    "value": "いちばん近い相手 home-old-2・ΔE2000 10.1（15軒で）"
+    "value": "いちばん近い相手 home-old-2・ΔE2000 10.5（15軒で）"
    }
   }
  },
@@ -1669,7 +1669,7 @@
    },
    "A3": {
     "ok": true,
-    "value": "いちばん近い相手 home-old-6・ΔE2000 10.6（15軒で）"
+    "value": "いちばん近い相手 home-old-6・ΔE2000 10.4（15軒で）"
    }
   }
  },
@@ -1740,7 +1740,7 @@
    },
    "A3": {
     "ok": true,
-    "value": "いちばん近い相手 home-new-7・ΔE2000 10.1（15軒で）"
+    "value": "いちばん近い相手 home-new-7・ΔE2000 10.5（15軒で）"
    }
   }
  },
@@ -2025,7 +2025,7 @@
    },
    "A3": {
     "ok": true,
-    "value": "いちばん近い相手 home-old-1・ΔE2000 10.6（15軒で）"
+    "value": "いちばん近い相手 home-old-1・ΔE2000 10.4（15軒で）"
    }
   }
  },
@@ -2240,11 +2240,11 @@
    },
    "A2": {
     "ok": true,
-    "value": "いちばん重なる相手 shop-old-2・IoU 0.598（12品で）"
+    "value": "いちばん重なる相手 cafe-block・IoU 0.615（12品で）"
    },
    "A3": {
     "ok": true,
-    "value": "いちばん近い相手 tower・ΔE2000 13.4（10軒で）"
+    "value": "いちばん近い相手 tower・ΔE2000 13.9（10軒で）"
    }
   }
  },
