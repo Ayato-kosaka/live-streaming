@@ -177,7 +177,19 @@
   "anchor": [
    0.49,
    0.968
-  ]
+  ],
+  "lo": {
+   "src": "/game/lo/facility/cafe-block.webp",
+   "w": 1900,
+   "h": 932,
+   "of": "5091e03d4aca"
+  },
+  "md": {
+   "src": "/game/md/facility/cafe-block.webp",
+   "w": 3800,
+   "h": 1864,
+   "of": "5091e03d4aca"
+  }
  },
  "canyon-boathouse:before": {
   "src": "/game/plot/canyon-boathouse-before.webp",
@@ -1458,7 +1470,19 @@
   "anchor": [
    0.488,
    0.977
-  ]
+  ],
+  "lo": {
+   "src": "/game/lo/house/home-new-1.webp",
+   "w": 1038,
+   "h": 831,
+   "of": "9e8c0f19684f"
+  },
+  "md": {
+   "src": "/game/md/house/home-new-1.webp",
+   "w": 2076,
+   "h": 1662,
+   "of": "9e8c0f19684f"
+  }
  },
  "home-new-2": {
   "src": "/game/house/home-new-2.webp",
@@ -1467,7 +1491,19 @@
   "anchor": [
    0.491,
    0.973
-  ]
+  ],
+  "lo": {
+   "src": "/game/lo/house/home-new-2.webp",
+   "w": 1094,
+   "h": 836,
+   "of": "269642e402a3"
+  },
+  "md": {
+   "src": "/game/md/house/home-new-2.webp",
+   "w": 2188,
+   "h": 1671,
+   "of": "269642e402a3"
+  }
  },
  "home-new-3": {
   "src": "/game/house/home-new-3.webp",
@@ -1497,7 +1533,19 @@
   "anchor": [
    0.479,
    0.972
-  ]
+  ],
+  "lo": {
+   "src": "/game/lo/house/home-new-4.webp",
+   "w": 1092,
+   "h": 942,
+   "of": "0655d3a32dc0"
+  },
+  "md": {
+   "src": "/game/md/house/home-new-4.webp",
+   "w": 2184,
+   "h": 1884,
+   "of": "0655d3a32dc0"
+  }
  },
  "home-new-5": {
   "src": "/game/house/home-new-5.webp",
@@ -2338,7 +2386,19 @@
   "anchor": [
    0.489,
    0.979
-  ]
+  ],
+  "lo": {
+   "src": "/game/lo/facility/office-studio.webp",
+   "w": 717,
+   "h": 886,
+   "of": "0efc3ac3efb0"
+  },
+  "md": {
+   "src": "/game/md/facility/office-studio.webp",
+   "w": 1434,
+   "h": 1772,
+   "of": "0efc3ac3efb0"
+  }
  },
  "okonomiyaki": {
   "src": "/game/dish/okonomiyaki.webp",
