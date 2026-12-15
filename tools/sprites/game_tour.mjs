@@ -1233,6 +1233,19 @@ async function tutorial(t, goal = "end") {
       await sleep(t.pace ?? 1200);
       continue;
     }
+    /*
+     * 島に行き先の無い手順（食べる・図鑑・着せ替え…）は、遊ぶ人と同じくメニューのタイルを押して開く（1手順に2回まで）。
+     * そのあいだ島の決めるボタン（そばの施設の「入る」など）は、いまの手順ではないので押さない
+     */
+    const tile = T.steps[now]?.startsWith("tile:") ? T.steps[now].slice(5) : null;
+    if (tile) {
+      if ((tileTries.get(now) ?? 0) < 2) {
+        tileTries.set(now, (tileTries.get(now) ?? 0) + 1);
+        await op(t, ["tile", tile]).catch((e) => dbg("タイルを開けない", String(e.message ?? e).slice(0, 80)));
+        await sleep(t.pace ?? 1200);
+      } else await sleep(700);
+      continue;
+    }
     if (s.act && !s.actOff && actFits(now, s.act)) {
       await page.click(SEL.act).catch(() => {});
       await sleep(t.pace ?? 900);
@@ -1241,14 +1254,6 @@ async function tutorial(t, goal = "end") {
     if (s.auto) {
       await page.click(SEL.auto).catch(() => {});
       await settle(page, 40_000);
-      continue;
-    }
-    /* 島に行き先の無い手順（食べる・図鑑・着せ替え…）は、遊ぶ人と同じくメニューのタイルを押して開く（1手順に2回まで） */
-    const tile = T.steps[now]?.startsWith("tile:") ? T.steps[now].slice(5) : null;
-    if (tile && tick - idleFrom > 4000 && (tileTries.get(now) ?? 0) < 2) {
-      tileTries.set(now, (tileTries.get(now) ?? 0) + 1);
-      await op(t, ["tile", tile]).catch((e) => dbg("タイルを開けない", String(e.message ?? e).slice(0, 80)));
-      await sleep(t.pace ?? 1200);
       continue;
     }
     await sleep(700);
