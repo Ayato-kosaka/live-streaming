@@ -107,6 +107,13 @@ ok(!videosFor("play,resume,continue").some((v) => v.long) && videosFor("long").l
   ok(/PLAY_CLOCK \|\|= "1"/.test(src), "通しのプレイは、画面が待ちを示すあいだ時計を進める（PLAY_CLOCK=1）");
 }
 ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 秒）より長い");
+{
+  /* 話す手順では、名指しの人のボタンを「自動で歩く」より先に押す（そばに着いても「自動で歩く」が残って止まった。2026-12-16） */
+  const tour = readFileSync(join(here, "game_tour.mjs"), "utf8");
+  const talkAt = tour.indexOf("if (talkNow && s.act && !s.actOff && actFits(now, s.act)) {");
+  const autoAt = tour.indexOf("    if (s.auto) {\n      await page.click(SEL.auto)");
+  ok(talkAt > 0 && autoAt > talkAt, "話す手順は、その人の「と話す」を「自動で歩く」より先に押す");
+}
 
 /* ---------------------------------------------------------------- 入口とワークフロー */
 {

@@ -1571,6 +1571,15 @@ async function tutorial(t, goal = "end") {
       dbg(`${sec()}秒 ${did}`);
       continue;
     }
+    /* 人に話す手順で、その人の「（名前）と話す」が出ていれば先に押す（そばに着いても「自動で歩く」が残り、押し続けて
+       止まった。第3話の台所のネクストレベルニキ、通しのプレイ 2026-12-16。人は目の前のボタンを押す）。名指しの人の
+       ボタンだけなので、通り道のほかの人・施設のボタンは押さない */
+    const talkNow = String(now ?? "").startsWith("talk:");
+    if (talkNow && s.act && !s.actOff && actFits(now, s.act)) {
+      await page.click(SEL.act).catch(() => {});
+      await sleep(t.pace ?? 900);
+      continue;
+    }
     /* 帯の行き先へ「自動で歩く」が出ていれば、先に歩く（行き先に着くまでのそばの施設の決めるボタンは、いまの手順ではない） */
     if (s.auto) {
       await page.click(SEL.auto).catch(() => {});
