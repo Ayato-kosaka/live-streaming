@@ -2380,54 +2380,83 @@ function car(ctx: CanvasRenderingContext2D, x: number, y: number, color: string)
 }
 
 /**
+ * 予定地の足元の空き区画の形（`paintLots` と、島の定義の飾り `v4/island4.ts` の `lotDecor` が同じ決まりで引く）。
+ * 新市街の予定地を x の順に並べ、偶数番目が小さな公園・奇数番目が駐車場。旧市街は中庭の菜園。町の外は null
+ * @param def 島の定義
+ * @return 予定地の id → 形
+ */
+export function lotKinds(def: Pick<Geo["def"], "paths" | "plotSites">): Map<string, "park" | "parking" | "garden"> {
+  const zoneOf = (street: string | undefined) => def.paths.find((p) => p.id === street)?.zone ?? null;
+  const out = new Map<string, "park" | "parking" | "garden">();
+  const fresh = def.plotSites.filter((p) => zoneOf(p.street) === "new").sort((a, b) => a.x - b.x || a.y - b.y);
+  fresh.forEach((p, i) => out.set(p.id, i % 2 === 0 ? "park" : "parking"));
+  for (const p of def.plotSites) if (zoneOf(p.street) === "old") out.set(p.id, "garden");
+  return out;
+}
+
+/**
+ * 空き区画の矩形（予定地の足元の奥のふちから、通りの歩道の手前まで）。`lotKinds` と同じく、島の定義の飾りも引く
+ * @param site 予定地
+ * @param streetEdge 通りの北のふちの y（無ければ戸口の 30 手前）
+ * @return 矩形
+ */
+export function lotRect(site: { x: number; y: number; w: number; d: number }, streetEdge: number | null): { x0: number; y0: number; x1: number; y1: number } {
+  const edge = streetEdge ?? site.y + 30;
+  return { x0: site.x - site.w / 2 + 6, x1: site.x + site.w / 2 - 6, y0: site.y - site.d - 4, y1: Math.max(site.y + 8, Math.min(site.y + 34, edge - 8)) };
+}
+
+/**
  * **街の中の空き区画**（VU-54「町の中の空きは、家・中庭・広場で埋める」）。名所の予定地は、置かれるまで何も描かない
  * （`scene.ts` の `bare`）ので、地面が雪の白い四角のまま残った（まとめ役の所見 2026-12-16）。予定地の足元から通りの手前までを、
- * 地区に合う地面で塗る。地面なので、名所が置かれても建っても、その絵の下に隠れる（姿は変えない）。
- * - 新市街: 駐車場（縁石・アスファルト・白い区画線・止まった車）と、小さな公園（雪の芝・植え込みの帯・砂利の小道・まん中の花壇）を交互に
- * - 旧市街: 不ぞろいの石畳の中庭に、植え込みの花壇
+ * 地区に合う地面で塗る（`lotKinds`）。地面なので、名所が置かれても建っても、その絵の下に隠れる。木・ベンチ・街灯は島の定義の
+ * 飾り（`lot:<予定地>` の区。描き手が、予定地が置かれたら消す）
+ * - 新市街の小さな公園: 雪の芝・奥と両脇の植え込み・通りから入る砂利の小道と丸い広場・まん中の花壇
+ * - 新市街の駐車場: 縁石・アスファルト・白い区画線・止まった車・隅に寄せた雪
+ * - 旧市街の中庭の菜園: 低い石の縁・雪をかぶった畝（木の枠と芽）
  * 町の外（丘の原・川・城の丘）の予定地は塗らない（雪の原のまま）
  */
 function paintLots(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
-  const zoneOf = (street: string | undefined) => def.paths.find((p) => p.id === street)?.zone ?? null;
-  let n = 0;
+  const kinds = lotKinds(def);
   for (const site of def.plotSites) {
-    const zone = zoneOf(site.street);
-    if (zone !== "new" && zone !== "old") continue;
+    const kind = kinds.get(site.id);
+    if (!kind) continue;
     const street = def.paths.find((p) => p.id === site.street)!;
-    /* 足元の矩形（奥のふちから、通りの歩道の手前まで） */
-    const x0 = site.x - site.w / 2 + 6;
-    const x1 = site.x + site.w / 2 - 6;
-    const y0 = site.y - site.d - 4;
-    const edge = street.pts.length ? Math.min(...street.pts.map((q) => q[1])) - street.w / 2 : site.y + 30;
-    const y1 = Math.max(site.y + 8, Math.min(site.y + 34, edge - 8));
-    const box = { x: x0 - 10, y: y0 - 10, w: x1 - x0 + 20, h: y1 - y0 + 20 };
-    n += 1;
+    const edge = street.pts.length ? Math.min(...street.pts.map((q) => q[1])) - street.w / 2 : null;
+    const { x0, y0, x1, y1 } = lotRect(site, edge);
+    const box = { x: x0 - 10, y: y0 - 10, w: x1 - x0 + 20, h: y1 - y0 + 24 };
     if (!hits(box)) continue;
     /* 乱数は区画ごとの種（近景の板ごとに描いても、同じ区画は同じ絵） */
     const r = rng(9071 + Math.round(site.x) * 7 + Math.round(site.y));
     const w = x1 - x0;
     const h = y1 - y0;
-    if (zone === "old") {
-      /* 中庭: 石畳と、奥の花壇（生け垣の輪） */
-      roundRectPath(ctx, x0, y0, w, h, 14);
-      ctx.fillStyle = TOWN_C.curbUnder;
+    const cx = (x0 + x1) / 2;
+    if (kind === "garden") {
+      /* 中庭の菜園: 低い石の縁（手前に厚み）と、雪をかぶった畝を横に並べる */
+      roundRectPath(ctx, x0 + 2, y0 + 6, w - 4, h - 4, 12);
+      ctx.fillStyle = "rgba(120, 134, 170, 0.25)";
       ctx.fill();
-      roundRectPath(ctx, x0 + 3, y0 + 3, w - 6, h - 6, 12);
-      ctx.fillStyle = TOWN_C.roughJoint;
+      roundRectPath(ctx, x0, y0, w, h - 4, 12);
+      ctx.fillStyle = "#d9cfbd";
       ctx.fill();
-      ctx.save();
-      roundRectPath(ctx, x0 + 3, y0 + 3, w - 6, h - 6, 12);
-      ctx.clip();
-      for (let y = y0 + 6; y <= y1; y += 10) roughStones(ctx, r, [[x0, y], [x1, y]], 12);
-      ctx.restore();
-      const cx = (x0 + x1) / 2;
-      const cy = y0 + h * 0.4;
-      ellipse(ctx, cx, cy, Math.min(56, w * 0.22), Math.min(20, h * 0.18), "#f4f6fb");
-      hedge(ctx, [[cx - Math.min(56, w * 0.22), cy], [cx + Math.min(56, w * 0.22), cy]], 12);
+      roundRectPath(ctx, x0 + 5, y0 + 5, w - 10, h - 16, 9);
+      ctx.fillStyle = "#f3f5fa";
+      ctx.fill();
+      const beds = Math.max(1, Math.min(3, Math.floor((h - 24) / 30)));
+      const bw = Math.min(w - 40, 260);
+      for (let i = 0; i < beds; i++) {
+        const by = y0 + 16 + i * ((h - 34) / beds);
+        const bh = Math.min(20, (h - 34) / beds - 6);
+        roundRectPath(ctx, cx - bw / 2, by, bw, bh, 5);
+        ctx.fillStyle = "#9b7650";
+        ctx.fill();
+        roundRectPath(ctx, cx - bw / 2 + 3, by + 2, bw - 6, bh - 6, 4);
+        ctx.fillStyle = "#fbfcff";
+        ctx.fill();
+        for (let x = cx - bw / 2 + 12; x < cx + bw / 2 - 8; x += 16 + r() * 6) ellipse(ctx, x, by + bh * 0.45, 3.6, 2.4, r() < 0.5 ? "#4f8a52" : "#3f7146");
+      }
       continue;
     }
-    if (n % 2 === 0) {
-      /* 駐車場 */
+    if (kind === "parking") {
       roundRectPath(ctx, x0, y0, w, h, 10);
       ctx.fillStyle = TOWN_C.curb;
       ctx.fill();
@@ -2458,41 +2487,44 @@ function paintLots(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
       }
       continue;
     }
-    /* 小さな公園: 雪の芝・まわりの植え込み・斜めの砂利の小道・まん中の丸い花壇 */
+    /* 小さな公園 */
     roundRectPath(ctx, x0, y0, w, h, 16);
-    ctx.fillStyle = TOWN_C.curbUnder;
+    ctx.fillStyle = TOWN_C.curb;
     ctx.fill();
-    roundRectPath(ctx, x0 + 3, y0 + 3, w - 6, h - 6, 14);
+    roundRectPath(ctx, x0 + 4, y0 + 4, w - 8, h - 8, 13);
     const lawn = ctx.createLinearGradient(0, y0, 0, y1);
-    lawn.addColorStop(0, "#eef2f9");
-    lawn.addColorStop(1, "#f8fafd");
+    lawn.addColorStop(0, "#e8eef7");
+    lawn.addColorStop(1, "#f6f8fc");
     ctx.fillStyle = lawn;
     ctx.fill();
-    const cx = (x0 + x1) / 2;
-    const cy = (y0 + y1) / 2;
-    stroke(ctx, [[x0 + 12, y0 + 12], [cx, cy], [x1 - 12, y1 - 12]], 22, TOWN_C.gravel);
-    stroke(ctx, [[x1 - 12, y0 + 12], [cx, cy], [x0 + 12, y1 - 12]], 22, TOWN_C.gravel);
-    gravelDots(ctx, r, (px, py) => {
-      const u = (px - x0) / w;
-      const v = (py - y0) / h;
-      return Math.abs(u - v) < 22 / Math.min(w, h) || Math.abs(u + v - 1) < 22 / Math.min(w, h);
-    }, { x: x0, y: y0, w, h }, Math.round((w * h) / 90));
-    hedge(ctx, [[x0 + 10, y0 + 10], [x1 - 10, y0 + 10]], 14);
-    hedge(ctx, [[x0 + 10, y0 + 14], [x0 + 10, y1 - 22]], 12);
-    hedge(ctx, [[x1 - 10, y0 + 14], [x1 - 10, y1 - 22]], 12);
-    const rr = Math.min(42, h * 0.24);
-    ellipse(ctx, cx, cy + 4, rr + 6, rr * 0.55 + 4, "rgba(40, 52, 70, 0.22)");
-    ellipse(ctx, cx, cy, rr + 4, rr * 0.55 + 3, "#2f5640");
-    ellipse(ctx, cx, cy - 2, rr, rr * 0.55, "#f6f8fc");
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * Math.PI * 2;
-      ellipse(ctx, cx + Math.cos(a) * rr * 0.62, cy - 2 + Math.sin(a) * rr * 0.34, 3.2, 2.6, i % 3 ? "#c8343c" : "#e8b23a");
+    /* 芝の上の吹きだまりの影（雪の起伏） */
+    for (let i = 0; i < 5; i++) ellipse(ctx, x0 + 30 + r() * (w - 60), y0 + 24 + r() * (h - 48), 26 + r() * 20, 7 + r() * 4, "rgba(176, 190, 220, 0.22)");
+    /* 通り（手前）から入る小道と、まん中の丸い広場（砂利） */
+    const cy = y0 + h * 0.46;
+    const pr = Math.min(58, h * 0.32);
+    stroke(ctx, [[cx, y1 + 2], [cx, cy]], 26, TOWN_C.curbUnder);
+    stroke(ctx, [[cx, y1 + 2], [cx, cy]], 22, TOWN_C.gravel);
+    ellipse(ctx, cx, cy, pr + 3, pr * 0.62 + 3, TOWN_C.curbUnder);
+    ellipse(ctx, cx, cy, pr, pr * 0.62, TOWN_C.gravel);
+    gravelDots(ctx, r, (px, py) => ((px - cx) / pr) ** 2 + ((py - cy) / (pr * 0.62)) ** 2 <= 1 || (Math.abs(px - cx) < 11 && py > cy), { x: cx - pr, y: cy - pr, w: pr * 2, h: y1 - cy + pr }, Math.round((pr * pr * 2) / 40));
+    /* まん中の丸い花壇（植え込みの輪・雪・赤い実と黄色い花） */
+    const fr = pr * 0.45;
+    ellipse(ctx, cx + 1, cy + 4, fr + 5, fr * 0.6 + 4, "rgba(40, 52, 70, 0.22)");
+    ellipse(ctx, cx, cy, fr + 4, fr * 0.6 + 3, "#2f5640");
+    ellipse(ctx, cx, cy - 2, fr, fr * 0.6, "#f6f8fc");
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      ellipse(ctx, cx + Math.cos(a) * fr * 0.62, cy - 2 + Math.sin(a) * fr * 0.36, 3.2, 2.6, i % 3 ? "#c8343c" : "#e8b23a");
     }
+    /* 奥と両脇の植え込み（通りの側は開ける） */
+    hedge(ctx, [[x0 + 14, y0 + 12], [x1 - 14, y0 + 12]], 14);
+    hedge(ctx, [[x0 + 12, y0 + 18], [x0 + 12, y1 - 18]], 12);
+    hedge(ctx, [[x1 - 12, y0 + 18], [x1 - 12, y1 - 18]], 12);
   }
 }
 
 /** 石垣の石の色（石灰岩と砂岩。冬の明るい絵に合わせて少し明るく） */
-const WALL_STONE = ["#c9bea9", "#bdb19b", "#d3c9b5", "#b2a690", "#c4b8a1"];
+const WALL_STONE = ["#d6cbb6", "#cbbfa8", "#ded5c2", "#c2b59d", "#d1c5ae"];
 
 /**
  * **旧市街の段の石垣**（VU-48「斜面を段々に上がる家並み」・VU-50「斜面と城壁の名残・階段」）。旧市街の等高線の路地
@@ -2528,7 +2560,7 @@ function terraceWalls(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
     /* 石垣の下に落ちる影（下の段の地面に、青みの帯をぼかして） */
     soft(ctx, 6, { x: box.x, y: box.y + H, w: box.w, h: 40 }, (c) => stroke(c, top.map(([x, y]) => [x, y + H + 8] as XY), 18, "rgba(120, 134, 170, 0.38)"));
     polyPath(ctx, face);
-    ctx.fillStyle = "#8f8574";
+    ctx.fillStyle = "#9d927f";
     ctx.fill();
     ctx.save();
     polyPath(ctx, face);
