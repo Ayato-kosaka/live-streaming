@@ -80,6 +80,7 @@ function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
         </span>
       }
       help={<Help4 id={id} />}
+      wide
     >
       <Tabs4 tabs={TABS[id === "pet" ? "pet" : "main"]} value={tab} onChange={setTab} label={`${hobbyName4(id)}の札`} />
       <div role="tabpanel" data-tab={tab}>
@@ -129,6 +130,8 @@ function Mastery({ h, row }: { h: Hobby4; row: HobbyRow4 }) {
   const next = ladder.find((s) => s.level > lv && s.gains.length) ?? null;
   return (
     <div className="hb5-mastery">
+      {/* PC では左の列（いまのレベルの大きい札と、次に増えるもの）と右の列（レベルごとに増えるもの）に分ける（hobby4.css） */}
+      <div className="hb5-side">
       <section className="hb5-lvcard" aria-label="いまのレベル">
         <MenuIcon4 k={h} size={96} />
         <div className="hb5-lvmain">
@@ -158,8 +161,9 @@ function Mastery({ h, row }: { h: Hobby4; row: HobbyRow4 }) {
           </ul>
         </section>
       ) : null}
+      </div>
 
-      <section className="hb5-sec">
+      <section className="hb5-sec hb5-main">
         <h3 className="hb5-h">レベルごとに増えるもの</h3>
         <ol className="hb5-ladder">
           {ladder.map((st) => {

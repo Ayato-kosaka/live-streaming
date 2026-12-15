@@ -270,10 +270,12 @@ const KITCHEN_AT: XY = [COURTYARD.x, COURTYARD.y + 35];
 const CHEF_AT: XY = [COURTYARD.x, COURTYARD.y - 20];
 /**
  * 乗り場の主（案内鳥とタカシおじさん）。広場の南の口の車寄せの上、乗り場と売店の立つ所のあいだ（立つ所はあける）。
- * 乗り場の建物の背の後ろ（西）に立てると、建物の絵に隠れる
+ * 乗り場の建物の背の後ろ（西）に立てると、建物の絵に隠れる。
+ * 案内鳥は、前は立つ所の右 80 に立てたが、そこは売店の絵（大通りの縁を越えて西へ 75 はみ出す）の陰で見えなかった
+ * （受入 2026-12-16）。乗り場の絵（区画 `LOT_W4` の東の縁まで）と売店の絵のあいだの、大通りの上に立てる
  */
 const TAKASHI_AT: XY = [TERMINAL_AT[0] + 48, TERMINAL_AT[1] + 38];
-const GUIDE_AT: XY = [TERMINAL_AT[0] + 80, TERMINAL_AT[1] + 82];
+const GUIDE_AT: XY = [TERMINAL_AT[0] + 22, TERMINAL_AT[1] + 82];
 
 const placeList: Omit<Place4, "district">[] = [
   { id: "busstop", name: "乗り場", at: TERMINAL_AT, building: "busstop", npc: { takashi: TAKASHI_AT, guide: GUIDE_AT } },

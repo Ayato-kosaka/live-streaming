@@ -241,6 +241,15 @@
 .u4-full > .u4-head { padding-left: 8px; }
 .u4-full > .u4-head,
 .u4-full > .u4-body { width: 100%; max-width: 560px; margin: 0 auto; box-sizing: border-box; }
+/*
+ * PC の横幅を使う板（`FullScreen4` の `wide`。趣味の画面）。560 の細い列が画面のまん中に残り、左右が空いた（受入 2026-12-16）。
+ * 横が 960 以上のときだけ広げ、中身の2列は板ごとの css が決める。スマホ縦とタブレットの縦は前のまま
+ */
+@media (min-width: 960px) {
+  .u4-full.is-wide > .u4-head,
+  .u4-full.is-wide > .u4-body { max-width: 1120px; padding-left: 24px; padding-right: 24px; }
+  .u4-full.is-wide .u4-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
 
 /* ================================================================ 札（`panel.tsx` の `Tabs4`） */
 

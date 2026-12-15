@@ -231,3 +231,30 @@
 .hb5-pet-row .u4-meter { width: 100%; }
 .hb5-pet-row.is-wide { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .hb5-care .hb5-tricks > li { background: var(--u4-ground-2); box-shadow: none; }
+
+/* ---------------------------------------------------------------- PC の横幅（`FullScreen4` の `wide`。ui4.css） */
+/*
+ * 横が 960 以上の PC では、習熟度は左にいまのレベルの大きい札と次に増えるもの、右にレベルごとの梯子。島クエストは左に
+ * 島の進みの札、右に次の品と進み。お世話は子を2列。スマホ縦（1列）は前のまま
+ */
+@media (min-width: 960px) {
+  .hb5-mastery { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); gap: 0 32px; align-items: start; }
+  .hb5-side { position: sticky; top: 0; }
+  .hb5-mastery > .hb5-main { margin-top: 0; }
+  .hb5-lvcard { flex-direction: column; gap: 14px; padding: 28px 24px 24px; text-align: center; }
+  .hb5-lvcard .m4-ico { width: 168px !important; height: 168px !important; border-radius: 40px; }
+  .hb5-lvcard .m4-ico > img { width: 84%; height: 84%; }
+  .hb5-lvmain { width: 100%; justify-items: center; }
+  .hb5-lv b { font-size: 64px; }
+  .hb5-lvstate { width: 100%; justify-items: stretch; }
+  .hb5-step { padding-top: 12px; padding-bottom: 12px; }
+  .hb5-chip { font-size: 14px; }
+  .hb5-chip > img { width: 36px; height: 36px; }
+  .hb5-quest { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); gap: 0 32px; align-items: start; }
+  .hb5-quest > .hb5-qhead { grid-column: 1; grid-row: 1 / span 3; flex-direction: column; text-align: center; padding: 28px 24px; }
+  .hb5-quest > .hb5-qhead .hb5-qhead-art { width: 160px; height: 160px; }
+  .hb5-quest > .hb5-qhead .hb5-qhead-art > img { max-width: 160px; max-height: 160px; }
+  .hb5-quest > :not(.hb5-qhead) { grid-column: 2; }
+  .hb5-quest > .hb5-sec:first-of-type { margin-top: 0; }
+  .hb5-pets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
