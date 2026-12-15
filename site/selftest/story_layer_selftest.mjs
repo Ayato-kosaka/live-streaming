@@ -5,7 +5,7 @@
  *     node site/selftest/story_layer_selftest.mjs
  *     BREAK=band-recipe node site/selftest/story_layer_selftest.mjs   # 守りを1つ外した写しで回す → 1
  *
- * ## 何を見ているか（足は11本）
+ * ## 何を見ているか（足は12本）
  *
  *  1. band      上の帯の1行（VS-3）: メインの章の手順を先に出し、メインが段の趣味を待っているか終わっているときだけ
  *               レシピの物語の手順を出す。字は台本の字だけ（`act`・`guideAct`・「〇〇と話す」・「思い出を見る」）で、
@@ -31,6 +31,11 @@
  * 11. hide      物語の板を開いているあいだ、決めるボタンを隠す（表8-15）: 開く effect で `hideAction(true)`、その片付けで
  *               `hideAction(false)`。板を開いているあいだは決めるボタンを借りない（板の「つぎへ」「とじる」を決めるボタンに
  *               貸さない）。板を開いたら板の金のボタンにフォーカスを移し、板のキーは Esc と Enter・Space を受ける
+ * 12. isle      島のボタンを、いまの物語の手順の横に出すか（VU-43「次にやることはいつも1つ」。`isleActFits`）: 話す・歩く・
+ *               思い出・3択・レシピ・押すのあいだは島のボタン（住人と話す・拾う・施設）を出さない。第1話の拾う・揺するのあいだは
+ *               その種類の採集ポイントだけ（揺する所の「掘る」も含む）。長く続く手順・帯の無い人は出す。島の画面（`Isle4.tsx`）の決めるボタンが、住人・採集・施設の
+ *               3つともこの判断を通す。物語と別に「近くの食材」を帯・印に出す形（手で1回の別立て）が層に戻っていない
+ *               （受入の巡回 2026-12-15: 宿へ行く手順で帯が「近くの食材を拾う」、宿の前で「宿の台所で料理する」が先に出て止まった）
  *
  * 判断の TS（`aim.ts` と、それが読む台本・地区の配置・島の主の表）は**本体をそのまま** Node の型の取り除きで読む
  * （`story_npc_selftest.mjs`・`story_reach_selftest.mjs` と同じ手。`@/…` と拡張子の無い import を読み込みの口 `register()` で
@@ -73,6 +78,7 @@ const TS = [
 const TEXT = {
   "Layer4.tsx": join(GAME, "v4", "story", "Layer4.tsx"),
   "slot4.ts": join(GAME, "v4", "slot4.ts"),
+  "Isle4.tsx": join(GAME, "v4", "Isle4.tsx"),
 };
 const SRC = Object.fromEntries([
   ...TS.map((f) => [f, readFileSync(join(GAME, f), "utf8")]),
@@ -129,9 +135,13 @@ const CONTROLS = [
   ["hide-claim", "hide", "Layer4.tsx", "const want = !shown && story && near", "const want = story && near"],
   /* 板を開いても、板のボタンにフォーカスを移さない（キーボードで送れない） */
   ["hide-focus", "hide", "Layer4.tsx", "(primaryOf(box) ?? box).focus({ preventScroll: true });", ""],
+  /* 話す・歩く手順のあいだも、島のボタン（宿の台所で料理する・トマトを拾う）を出す */
+  ["isle-only", "isle", "v4/story/aim.ts", "if (k !== null && ONLY_STORY.has(k)) return false;", ""],
+  /* 島の画面が、施設のボタンをこの判断に通さない */
+  ["isle-unwired", "isle", "Isle4.tsx", '    if (!isleActFits(story, { kind: "spot", id: focus })) return null;\n', ""],
 ];
 
-const LEGS = ["band", "aim", "talk", "go", "no-open", "slot", "chapters", "claim", "effects", "lead", "hide"];
+const LEGS = ["band", "aim", "talk", "go", "no-open", "slot", "chapters", "claim", "effects", "lead", "hide", "isle"];
 
 /* ======================================================= 組み立て */
 
@@ -593,6 +603,38 @@ function check(m, text) {
     const keys = bodies.find((b) => b.includes('addEventListener("keydown"')) ?? "";
     ok("hide", keys.includes('"Escape"') && keys.includes('"Enter"') && keys.includes("primaryOf(boxRef.current)"), "板のキー（Esc・Enter・Space）を受けていない");
     ok("hide", /ref=\{boxRef\}[^>]*role="dialog"[^>]*tabIndex=\{-1\}/.test(src), "板にフォーカスを移せない（ref・tabIndex が無い）");
+  }
+
+  /* 12. isle */
+  {
+    const F = (story, act) => m.isleActFits(story, act);
+    const folk = { kind: "folk" };
+    const pick = { kind: "gather", point: "pick" };
+    const shake = { kind: "gather", point: "shake" };
+    const kitchen = { kind: "spot", id: "kitchen" };
+    const store = { kind: "spot", id: "store" };
+    ok("isle", F(null, kitchen) && F(undefined, folk), "物語の欄が無い人に、島のボタンを出さない");
+    const goInn = storyAt("c1", "go:hostel");
+    ok("isle", !F(goInn, pick) && !F(goInn, kitchen) && !F(goInn, folk), "「宿へ行く」の手順で、拾う・施設・住人のボタンを出す");
+    const niki = storyAt("c1", "talk:nextlevel.c1");
+    ok("isle", !F(niki, kitchen), "「ネクストレベルニキと話す」の手順で「宿の台所で料理する」を出す");
+    ok("isle", !F(storyAt("c1", "memory:c1"), store), "思い出の手順で、施設のボタンを出す");
+    ok("isle", !F(storyAt("c4", "tap:dishes"), kitchen), "お皿を洗う手順で、台所のボタンを出す（物語の押すと重なる）");
+    const c1pick = storyAt("c1", "k77:pick");
+    ok("isle", F(c1pick, pick) && !F(c1pick, shake) && !F(c1pick, kitchen) && !F(c1pick, folk), "第1話の「拾う」で、拾う食材だけを出していない");
+    const c1shake = storyAt("c1", "k77:shake");
+    ok("isle", F(c1shake, shake) && !F(c1shake, pick), "第1話の「揺する」で、揺する食材だけを出していない");
+    const cook40 = storyAt("c4", "k77:n:cook:40", { progress: { n: 3, need: 40 } });
+    ok("isle", F(cook40, store) && F(cook40, folk) && F(cook40, pick), "長く続く手順（料理40回）のあいだ、島のボタンをふさぐ");
+    const isle = stripComments(text["Isle4.tsx"]);
+    const act = isle.slice(isle.indexOf("const action: Action | null = useMemo("), isle.indexOf("const shownAction ="));
+    for (const [what, re] of [
+      ["住人と話す", /folkNear && mode === "near" && isleActFits\(story, \{ kind: "folk" \}\)/],
+      ["採集", /isleActFits\(story, \{ kind: "gather", point: p\.kind \}\)/],
+      ["施設", /if \(!isleActFits\(story, \{ kind: "spot", id: focus \}\)\) return null;/],
+    ]) ok("isle", re.test(act), `島の画面の決めるボタン（${what}）が、物語の手順に合うかを見ていない`);
+    const layer = stripComments(text["Layer4.tsx"]);
+    ok("isle", !/warm|ISLE_WORDS\.warm|WARM_LINE/.test(layer), "物語と別に「近くの食材」を帯・印に出す形が、層に戻っている");
   }
 
   return bad;

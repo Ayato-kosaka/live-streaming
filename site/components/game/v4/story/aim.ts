@@ -493,8 +493,8 @@ export function chainable(st: StepNow, here: Pick<Here, "near" | "district" | "p
 export type IsleAct =
   /** 近くの住人と「話す」 */
   | { kind: "folk" }
-  /** 採集ポイント（`verb` は口の採り方 pick・shake・dig） */
-  | { kind: "gather"; verb: string }
+  /** 採集ポイント（`point` は口の採集ポイントの種類 pick・shake。揺する所には掘る食材もある） */
+  | { kind: "gather"; point: string }
   /** 施設・建物（描き手の遊び場の鍵） */
   | { kind: "spot"; id: string };
 
@@ -506,7 +506,8 @@ const ONLY_STORY = new Set<StepScript["kind"]>(["talk", "go", "memory", "quiz", 
  * - 帯の手順が、話す・歩く・思い出・3択・レシピ・押す（短く、行き先の決まった手順）のあいだは、島のボタン
  *   （住人と話す・拾う・施設に入る）を出さない。宿の前で「ネクストレベルニキと話す」の手順なのに「宿の台所で料理する」が
  *   先に出ていた（受入の巡回 2026-12-15）
- * - 導入の「拾う」「揺する」（第1話。手で1回やらせる）のあいだは、その採り方の食材だけ
+ * - 導入の「拾う」「揺する」（第1話。手で1回やらせる）のあいだは、その種類の採集ポイントだけ（揺する所の「掘る」も含む。
+ *   帯は「木を揺するか、土を掘る」）
  * - ほか（長く続く手順・待つ・画面を開く・身に付ける・帯の無い人）は、島のボタンをそのまま出す（遊び場をふさがない）
  * @param story 物語の欄（無ければ出す）
  * @param act 島のボタン
@@ -517,7 +518,7 @@ export function isleActFits(story: StoryNow | null | undefined, act: IsleAct): b
   if (!st) return true;
   const k = kindOf(st.step);
   if (k !== null && ONLY_STORY.has(k)) return false;
-  if (st.step === "k77:pick" || st.step === "k77:shake") return act.kind === "gather" && act.verb === st.step.slice("k77:".length);
+  if (st.step === "k77:pick" || st.step === "k77:shake") return act.kind === "gather" && act.point === st.step.slice("k77:".length);
   return true;
 }
 

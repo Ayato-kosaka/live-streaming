@@ -544,6 +544,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /* 描き手の見た目（名所の建ち具合・持った料理）。**V3 のかまどの輪は描かない**（`stoves: null`。Ver.4 のコンロは宿の
      台所の中にある。輪の4台目がシェフおじの真ん前に布をかぶって描かれ、絵の 99% を隠して物語が進まなかった。VU-43） */
   const hold = (view as (View4 & { book?: { wear?: WearIn4 } }) | null)?.book?.wear;
+  /* 宿の中庭のコンロの開いている台数（口の `cook.stoves`。K-70）。描き手が島の定義の並びの前からこの台数を開いた姿で描く。
+     クッキングがまだ開いていない人は欄が無いので、島の定義の姿（はじめの3台）のまま */
+  const courtOpen = (view as (View4 & { cook?: { stoves?: number } }) | null)?.cook?.stoves ?? null;
   const sceneView = useMemo<SceneView>(
     () => ({
       stoves: null,
@@ -553,8 +556,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       wear: wearOf4(hold, WEAR_OK),
       skew: 0,
       guide: null,
+      court: courtOpen,
     }),
-    [island, hold],
+    [island, hold, courtOpen],
   );
   useEffect(() => {
     scene.current?.setView(sceneView);
@@ -843,7 +847,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     const run = () => doSpot(focus);
     if (focus.startsWith("g:")) {
       const p = view?.gather?.points?.find((q) => `g:${q.id}` === focus);
-      if (!p || !isleActFits(story, { kind: "gather", verb: p.verb })) return null;
+      if (!p || !isleActFits(story, { kind: "gather", point: p.kind })) return null;
       const verb = p.verb === "pick" ? "拾う" : p.verb === "dig" ? "掘る" : "揺する";
       return { label: `${foodLabel(p.food, view?.travel?.names?.foods)}を${verb}`, run, tone: "main" };
     }
