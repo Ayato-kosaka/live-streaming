@@ -142,6 +142,8 @@ const CONTROLS = [
   /* 島の画面が、施設のボタンをこの判断に通さない */
   /* 料理を作る手順で、島の外へ出るボタン・ほかの施設・住人と話すを出す（40回のあいだ「やってほしいことへ」が出ていた） */
   ["isle-cook", "isle", "v4/story/aim.ts", '  if (COOKING.test(st.step)) return act.kind === "gather" || (act.kind === "spot" && act.id === "kitchen");\n', ""],
+  /* 物語の先生（ひとことを持たない主）にも島の「話す」を出す（押しても会話が出ず、乗り場で「旅に出る」をふさいでいた） */
+  ["isle-words", "isle", "Isle4.tsx", " && hasWords(near.icon) ? near : null", " ? near : null"],
   ["isle-unwired", "isle", "Isle4.tsx", '    if (!isleActFits(story, { kind: "spot", id: focus }) || !spotOk(focus)) return null;\n', ""],
 ];
 
@@ -651,6 +653,12 @@ function check(m, text) {
     ]) ok("isle", act.includes(needle), `島の画面の決めるボタン（${what}）が、物語の手順に合うかを見ていない`);
     const layer = stripComments(text["Layer4.tsx"]);
     ok("isle", !/warm|ISLE_WORDS\.warm|WARM_LINE/.test(layer), "物語と別に「近くの食材」を帯・印に出す形が、層に戻っている");
+    /* 島の「話す」は、ひとことを持つ人だけ（物語の先生は物語の層の「（名前）と話す」から話す。受入の巡回 npc-folk 2026-12-16） */
+    ok(
+      "isle",
+      isle.includes('setFolkNear(near && up.current.mode === "near" && hasWords(near.icon) ? near : null)') && isle.includes("return !k || k.lines.some(sayable);"),
+      "ひとことを持たない物語の先生にも、島の「話す」を出す（押しても会話が出ない）",
+    );
   }
 
   return bad;

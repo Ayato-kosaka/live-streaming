@@ -72,7 +72,7 @@ import { mockWalk, restWalk, startWalk, type WalkLink } from "../walkers";
 import { keeperOf } from "../keepers";
 import { Sheet } from "../ui";
 import Talk, { type TalkNow } from "../Talk";
-import { talkLines } from "../talk";
+import { sayable, talkLines } from "../talk";
 import { LandmarkSheet } from "../IslandSheet";
 import type { PlayProps } from "../PlayLayer";
 import { realApi4, type Body4, type Hobby4, type Res4, type View4 } from "./api4";
@@ -118,6 +118,18 @@ const ISLAND_MS = 60_000;
  * （足あと・自動の歩きが止まる近さ `ARRIVE_STOP` も同じ定数から出る。VU-43）
  */
 const REACH = ARRIVE;
+
+/**
+ * 島の「話す」で話せる人か。物語の先生（タカシおじさん・シェフおじ・案内鳥）は自分のひとことを持たず（`keepers.ts` の表2-1）、
+ * 言葉は物語の層の「（名前）と話す」から出る。島の「話す」を出すと、押しても会話が出ず、乗り場では「旅に出る」の決めるボタンを
+ * ふさいでいた（受入の巡回 npc-folk 2026-12-16。そばにいたのがタカシおじさんだった）
+ * @param icon 住人の絵の鍵
+ * @return 話せるか
+ */
+function hasWords(icon: string): boolean {
+  const k = keeperOf(icon);
+  return !k || k.lines.some(sayable);
+}
 /** くらしが読めなかったときに読み直すまでの間（ミリ秒。最後の間をくり返す。いまの版の層と同じ） */
 const ME_RETRY_MS = [2000, 5000, 15000, 30000, 60000];
 /** 読み直さない断り（ログインしていない・切り替えの前でテスターではない） */
@@ -472,7 +484,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         onAction: () => runAction.current(),
         onArrive: (id) => arrive.current(id),
         onMode: (m, phase) => up.current.onMode(m, phase),
-        onFolk: (near) => setFolkNear(near && up.current.mode === "near" ? near : null),
+        onFolk: (near) => setFolkNear(near && up.current.mode === "near" && hasWords(near.icon) ? near : null),
         onMove: (x, y) => {
           moved.current(x, y);
           up.current.onMove(x, y);
