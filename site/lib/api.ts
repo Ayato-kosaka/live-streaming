@@ -1526,6 +1526,11 @@ export type Wardrobe = {
      * 前の口は欄ごと返さないので、無いこともある。
      */
     dish?: unknown;
+    /**
+     * Ver.4 の着せ替えの写し（`{item, pet}`。アラートの名簿の `wear4` と同じ形）。Ver.4 がまだ写していなければ null。
+     * 出すときは `lib/held.ts` の `wearOf` を通す（写した人は Ver.4 の品、まだの人は `dish`）。前の口は欄ごと返さない
+     */
+    wear4?: unknown;
   };
   /** 古い順 */
   outfits: Outfit[];

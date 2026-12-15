@@ -113,8 +113,8 @@ export default function TipForm({
   return (
     <section ref={paper} className="panel paper tip-paper tip-form">
       <h2>何{TIP_NAME}届ける？</h2>
-      {/* 誰として届けるか。右端に着せ替えの札（棚が2枚以上ある人だけ。`TipWear.tsx`）。
-          棚を開いたときに中へ紙を入れるので、ここは p ではなく div */}
+      {/* 誰として届けるか。右端に着せ替えの札（キャラクターの棚に絵が1枚でもある人だけ。押すと、島のくらし・/me と
+          同じ着せ替えの板が開く。`TipWear.tsx`）。札はボタンなので、ここは p ではなく div */}
       <div className="tip-who">
         {face && !noFace && <img src={face} alt="" onError={() => setNoFace(true)} />}
         <span>

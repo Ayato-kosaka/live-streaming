@@ -66,7 +66,9 @@ const TABS: readonly { id: Tab; label: string }[] = [
 /** 見本の箱（px）。左の大きな見本と、右の配信での姿 */
 const STAGE_H = 232;
 const MINI_W = 112;
-const MINI_H = 150;
+const MINI_H = 170;
+/** 配信での姿の名札の段（16px の字で2行まで。短い名前は1行で真ん中に置く。`wardrobe.css` の `.wd-mini-box` と同じ数） */
+const MINI_PLATE = 48;
 /** 送るまで待つ（つまみを動かしている途中で何度も送らない） */
 const SEND_MS = 450;
 /** 矢印のキーで動かす幅 */
@@ -502,7 +504,7 @@ function Stage({
           <div className="wd-mini-box" style={{ width: MINI_W, height: MINI_H }} aria-hidden="true">
             <span className="wd-mini-plate">{mini.name ?? ""}</span>
             <div className="wd-mini-char">
-              <Dressed body={mini.body} carry={carry} pet={pet} width={MINI_W - 12} height={MINI_H - 40} mode="alert" />
+              <Dressed body={mini.body} carry={carry} pet={pet} width={MINI_W - 12} height={MINI_H - 18 - MINI_PLATE} mode="alert" />
             </div>
           </div>
         </figure>

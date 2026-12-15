@@ -261,7 +261,8 @@
   background: var(--u4-ground-2);
   color: var(--u4-ink);
   font: inherit;
-  font-size: 15px;
+  /* 札の字も本文と同じ 16px（VU-1。12/14 の所見で 15px だった） */
+  font-size: 16px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -285,13 +286,16 @@
   place-items: center;
   width: 100%;
   aspect-ratio: 1;
+  /* 縦長の絵でもマスを正方形のまま保つ（格子の中身の最小の高さに引っ張られて縦に伸びない） */
+  min-height: 0;
+  overflow: hidden;
   padding: 0;
   border: 0;
   border-radius: 14px;
   background: var(--u4-ground-2);
   cursor: pointer;
 }
-.u4-cell > img { width: 70%; height: 70%; object-fit: contain; }
+.u4-cell > img { width: 70%; height: 70%; max-height: 70%; object-fit: contain; }
 .u4-cell[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--u4-head); }
 .u4-cell.is-dim > img { filter: grayscale(1) opacity(0.45); }
 .u4-cell.is-shadow > img { filter: brightness(0) opacity(0.25); }
@@ -304,14 +308,14 @@
   left: 50%;
   bottom: calc(var(--h4-notice-bottom, 196px) + env(safe-area-inset-bottom));
   display: flex;
+  /* 短い字は1行の丸い札、長い字は幅の中で折り返す（右へはみ出さない）。角は1行の札の半分の高さ */
   width: max-content;
-  white-space: nowrap;
   align-items: center;
   gap: 10px;
   max-width: calc(100vw - 32px);
   min-height: 52px;
   padding: 6px 20px 6px 8px;
-  border-radius: 999px;
+  border-radius: 26px;
   background: var(--u4-ground);
   color: var(--u4-ink);
   font-size: 17px;
@@ -321,7 +325,8 @@
   pointer-events: none;
   animation: u4-pop 0.18s ease-out;
 }
-.u4-notice > img { width: 40px; height: 40px; object-fit: contain; }
+.u4-notice > img { flex: none; width: 40px; height: 40px; object-fit: contain; }
+.u4-notice > span { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; text-wrap: pretty; }
 .u4-notice b { color: var(--u4-main); }
 .u4-notice.is-done { background: var(--u4-done); color: var(--u4-done-ink); }
 .u4-notice.is-done b { color: var(--u4-done-ink); }
@@ -403,3 +408,9 @@
 
 /* 知らせの層（置き場の数を渡すだけの箱） */
 .u4-layer { display: contents; }
+
+/* ================================================================ ログインの1押し（`SignIn4.tsx`。VU-35・VU-42） */
+
+.u4-signin { display: grid; gap: 8px; justify-items: stretch; width: 100%; }
+.u4-signin > .u4-btn { width: 100%; }
+.u4-signin-why { margin: 0; color: var(--u4-ink); font-size: 16px; font-weight: 700; line-height: 1.5; text-align: center; }

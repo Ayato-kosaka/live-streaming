@@ -97,6 +97,7 @@ function envOf(patches) {
     h4: one("game/v4/http4", {crypto: fixedCrypto(7)}),
   };
   env.reg = env.en.registry(env.parts.PARTS);
+  env.store = storeOf(patches);
   cache.set(key, env);
   return env;
 }
@@ -122,7 +123,25 @@ function loadSite(rel) {
   return mod.exports;
 }
 const APPS = loadSite("site/content/apps.ts");
-const BENCH = readFileSync(join(REPO, "site/components/game/v4/ShopBench.tsx"), "utf8");
+/**
+ * 遊ぶ人の売店の画面（`screens/place/Store4.tsx`）の字。検証用の画面（`ShopBench.tsx`）ではなく、遊ぶ人が見るほうを見る
+ * （2026-12-15。売店を遊ぶ人の画面に替えたあとも、見張りが検証用の画面を読んでいた）。細工 `site/Store4` で字を差し替えられる
+ */
+const STORE_REL = "site/components/game/v4/screens/place/Store4.tsx";
+const STORE = readFileSync(join(REPO, STORE_REL), "utf8");
+/**
+ * 売店の画面の字に、細工（`site/Store4`）を当てる。当てる字が無ければ見張れない。
+ * @param {object} patches 細工
+ * @return {string} 字
+ */
+function storeOf(patches) {
+  let src = STORE;
+  for (const [from, to] of patches["site/Store4"] ?? []) {
+    if (!src.includes(from)) blind(`${STORE_REL} に細工の字が無い: ${from.slice(0, 60)}`);
+    src = src.replace(from, to);
+  }
+  return src;
+}
 
 /* ================================================================ 見本 */
 
@@ -288,9 +307,9 @@ add("BF-1 バフはあやとの3つのアプリ（apps.ts の slug）で、売�
     need(a && a.name && a.tagline, `${app} が site/content/apps.ts に無い`);
     need(APPS.ALL_APPS.some((x) => x.slug === app), `${app} があやとの作ったアプリの一覧に無い`);
     /* 画面は名前を apps.ts から引く（字を書き写すと、アプリの名前を直した日にずれる） */
-    need(!BENCH.includes(a.name), `確かめ台が「${a.name}」を書き写している`);
+    need(!env.store.includes(a.name), `売店の画面が「${a.name}」を書き写している`);
   }
-  need(/from "@\/content\/apps"/.test(BENCH), "確かめ台が apps.ts を読まない");
+  need(/from "@\/content\/apps"/.test(env.store), "売店の画面が apps.ts を読まない");
   let s = quiet(env);
   const v = view(env, s);
   need(same(v.buffs.map((b) => b.app), APPS3), "売店に並ぶバフが3つのアプリと違う");
@@ -777,6 +796,10 @@ const breaks = {
     patches: B("game/v4/shop", "if (!((_a = s.hobbies) === null || _a === void 0 ? void 0 : _a[def.hobby]))\n        return { why: \"locked\" };\n    const key",
       "const key"),
     red: ["BF-6"]},
+  "bf-screen": {why: "売店の画面が、アプリの名前を apps.ts から引かずに書き写す",
+    patches: {"site/Store4": [["import { appBySlug } from \"@/content/apps\";",
+      "const appBySlug = (slug: string) => ({ slug, name: \"スペリーブ\", logo: null as string | null });"]]},
+    red: ["BF-1"]},
   "bf-cook": {why: "クッキングのバフを足す",
     patches: B("game/v4/buff", "{ app: \"nanitabeyo\", hobby: \"gourmet\", price: \"nanitabeyo\", on: \"seat\" },\n];",
       "{ app: \"nanitabeyo\", hobby: \"gourmet\", price: \"nanitabeyo\", on: \"seat\" },\n    { app: \"kitchen\", hobby: \"cook\", price: \"nanitabeyo\", on: \"seat\" },\n];"),

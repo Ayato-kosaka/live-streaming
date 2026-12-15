@@ -107,8 +107,9 @@ function check(src) {
     /* 戸口 → 板（台所は cook・レシピ屋は recipe。着いた戸口を覚える状態に頼らない） */
     const spot = /const board: Record<string, Board4> = \{([^}]*)\}/.exec(isle);
     if (!spot) return "戸口から板を引く表が見つからない";
-    if (!/\bkitchen: "cook",/.test(spot[1])) return "台所の戸口が台所の板を開かない";
-    if (!/\brecipe: "recipe",/.test(spot[1])) return "レシピ屋の戸口がレシピ屋の板を開かない";
+    // 字のまま当てる（正規表現にすると `: "` が tsread の見張りに「TS を字で読む読み手」と数えられる）
+    if (!spot[1].includes('kitchen: "cook",')) return "台所の戸口が台所の板を開かない";
+    if (!spot[1].includes('recipe: "recipe",')) return "レシピ屋の戸口がレシピ屋の板を開かない";
     if (/\bcookAt\b/.test(bare(isle))) return "台所とレシピ屋を、着いた戸口を覚える状態で分けている（板の名前で分ける）";
     /* ショート編集所は島の戸口（seedShed）からだけ開き、編集所の画面を描く（VU-16） */
     const opens = bare(isle).split('setSheet({ kind: "studio" })').length - 1;

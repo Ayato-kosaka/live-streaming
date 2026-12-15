@@ -15,7 +15,12 @@
  * - **VU-39 「？」の字は遊び方の節から引く**（`help4.ts`）: 「？」の字が遊び方の節の字と同じ・どの「？」も遊び方の
  *   1つの節に在る・V-X03-2 の画面を全部持つ・旧版の字（畑・種・肥料・病気・病院代など）が無い・2〜3文で数を書かない・
  *   内輪の言葉が無い。どの「？」も Ver.4 の画面のどこかの見出しに置いてある（画面の作り直しで置き場が替わっても、
- *   `site/components/game/v4/` の全部のファイルから探す）
+ *   `site/components/game/v4/` と、ゲーム・`/me`・`/tip` で同じ部品の着せ替え `site/components/wardrobe/` の全部の
+ *   ファイルから探す）。遊ぶ人の画面ができた「？」（`ON_PLAYER`）は、検証用の画面（`*Bench.tsx`）の外に置いてある
+ * - **「？」の説明の位置**（`Help4.tsx`・`help4.css`・`ui/panel.tsx`・`ui/ui4.css`）: 説明は押した「？」の見出しの行の
+ *   すぐ下に、画面の中で出る。見出しの行（板の `.u4-head`・見出しの部品の `.hp4-head`）が吹き出しの基準で、吹き出しは
+ *   その行の下に出し、幅と左右は見出しの下の中身（`.u4-body`）にそろえて画面の端から 8px の内側に収める
+ *   （2026-12-14 に直した。基準が無いと吹き出しが板の下の端、390×844 で y=852 の画面の外に出ていた）
  * - **VS-25 「開く」の手順**（`open4.ts`）: 図鑑・島民レベル・今日のデイリー・売店のアプリの棚を開いたとき、
  *   **いまの手順がその手順のときだけ1回**送る（2回目は送らない。届かなかったときだけ送り直す）。
  *   画面がその名前で送っていて、名前が物語の骨組み（`lib/game/v4/story.js` の `STORY`）に在る
@@ -114,6 +119,13 @@ const X03_2_BOARDS = [
   "travel", "cook", "gourmet", "photo", "pet", "level", "daily", "book",
   "wear", "shop", "market", "studio", "coop",
 ];
+/**
+ * 遊ぶ人の画面ができた「？」。検証用の画面（`*Bench.tsx`。VU-12 で遊ぶ人の画面から外す）に置いてあるだけでは数えない。
+ * 施設の画面（飲食店・塔・ペットの家・ショート編集所）と趣味の画面の札（図鑑・島クエスト）が遊ぶ人の画面に「？」を
+ * 置いたら、ここに足す（2026-12-15。着せ替えの「？」は `site/components/wardrobe/` にしか無く、見張りが検証用の
+ * 図鑑の画面の「？」で通っていた）
+ */
+const ON_PLAYER = ["travel", "cook", "level", "daily", "wear", "shop", "market"];
 /** VU-39 の章（はじめかた・歩きかた・メニュー・5つの趣味・島民レベル・デイリー依頼・持ち物・着せ替え・物語・島の地区） */
 const VU39_CHAPTERS = ["start", "walk", "menu", "hobby", "level", "daily", "bag", "wear", "story", "district"];
 
@@ -233,15 +245,114 @@ const checks = [
   },
   {
     key: "placed",
-    name: "X03-2 画面: どの「？」も Ver.4 の画面のどこかの見出しに置いてあり、いまの版の HELP を読む画面が無い",
+    name: "X03-2 画面: どの「？」も Ver.4 の画面（着せ替えの部品を含む）のどこかの見出しに置いてあり、遊ぶ人の画面ができたものは検証用の画面の外に在り、いまの版の HELP を読む画面が無い",
     run: (e) => {
       const placed = new Set();
+      const player = new Set();
       for (const [file, src] of Object.entries(e.v4src)) {
-        for (const m of src.matchAll(/<Head4[^>]*\bhelp="([a-z]+)"|<Help4 id="([a-z]+)"/g)) placed.add(m[1] ?? m[2]);
+        /* 見出し（`Head4`）・施設の画面の枠（`PlaceScreen4`）など、部品の `help="…"` と、`<Help4 id="…"` */
+        for (const m of src.matchAll(/<[A-Z]\w*\b[^>]*\bhelp="([a-z]+)"|<Help4 id="([a-z]+)"/g)) {
+          placed.add(m[1] ?? m[2]);
+          if (!/Bench\.tsx$/.test(file)) player.add(m[1] ?? m[2]);
+        }
         if (/\bHELP\b[^;]*from "(?:\.\.\/)+words"/.test(src)) return `${file} が いまの版の HELP を読む`;
       }
       const miss = X03_2_BOARDS.filter((id) => !placed.has(id));
-      return miss.length ? `どの画面にも置いていない「？」: ${miss.join("・")}` : true;
+      if (miss.length) return `どの画面にも置いていない「？」: ${miss.join("・")}`;
+      const benchOnly = ON_PLAYER.filter((id) => !player.has(id));
+      return benchOnly.length ? `検証用の画面にしか置いていない「？」: ${benchOnly.join("・")}` : true;
+    },
+  },
+  {
+    key: "h-pos",
+    name: "X03-2 位置: 「？」の説明は、見出しの行を基準にそのすぐ下へ、見出しの下の中身の幅で、画面の端から 8px の内側に出る",
+    run: (e) => {
+      /* CSS の1つの決まりの中身（字で探す。セレクタが行頭に在る形だけ） */
+      const rule = (css, sel) => {
+        const at = css.search(new RegExp(`(^|\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{`));
+        return at < 0 ? null : css.slice(at, css.indexOf("}", at));
+      };
+      const tip = rule(e.css["help4.css"], ".hp4-tip");
+      if (!tip) return "help4.css に吹き出し（.hp4-tip）の決まりが無い";
+      if (!/position: absolute;/.test(tip) || !/\btop: calc\(100% \+ \d+px\);/.test(tip)) {
+        return "吹き出しが、基準の行のすぐ下（top: calc(100% + …)）に出ない";
+      }
+      for (const [file, sel] of [["ui/ui4.css", ".u4-head"], ["help4.css", ".hp4-head"]]) {
+        const r = rule(e.css[file], sel);
+        if (!r || !/position: relative;/.test(r)) return `見出しの行（${sel}）が吹き出しの基準になっていない（基準が無いと、板の下の端の外に出る）`;
+      }
+      const panel = e.v4src["ui/panel.tsx"] ?? "";
+      const heads = [...panel.matchAll(/<header className="u4-head">([\s\S]*?)<\/header>/g)].map((m) => m[1]);
+      if (heads.length < 2 || !heads.every((h) => h.includes("{help}"))) return "板と全画面が、「？」を見出しの行（.u4-head）の中に置かない";
+      const help = e.v4src["Help4.tsx"] ?? "";
+      if (!help.includes('t.closest(".u4-head")') || !help.includes('querySelector(":scope > .u4-body")')) {
+        return "吹き出しの幅と左右を、見出しの下の中身（.u4-body）にそろえない";
+      }
+      if (!/let start = 8;/.test(help) || !/let edge = window\.innerWidth - 8;/.test(help)) return "吹き出しを画面の端から 8px の内側に収めない";
+      return true;
+    },
+  },
+  {
+    key: "u-fit",
+    name: "VU-45・VU-31 共通の型: 知らせは長い字を画面の幅の中で折り返し、品のマスは縦長の絵でも正方形のまま（趣味の画面に写しを置かない）",
+    run: (e) => {
+      const css = e.css["ui/ui4.css"];
+      const rule = (sel) => {
+        const at = css.search(new RegExp(`(^|\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{`));
+        return at < 0 ? "" : css.slice(at, css.indexOf("}", at));
+      };
+      const note = rule(".u4-notice");
+      if (!note) return "ui4.css に知らせ（.u4-notice）の決まりが無い";
+      if (/white-space: nowrap;/.test(note) || !/max-width: calc\(100vw - \d+px\);/.test(note)) return "知らせが1行のまま画面の幅を超えてはみ出す（折り返さない）";
+      const words = rule(".u4-notice > span");
+      if (!/min-width: 0;/.test(words) || !/overflow-wrap: anywhere;/.test(words)) return "知らせの字が、絵の横で縮まず・区切りの無い字で折り返さない";
+      const cell = rule(".u4-cell");
+      if (!/aspect-ratio: 1;/.test(cell) || !/min-height: 0;/.test(cell) || !/overflow: hidden;/.test(cell)) return "品のマスが、縦長の絵の背に引っ張られて縦に伸びる（min-height: 0 と overflow: hidden が無い）";
+      if (/\.u4-cell \{[^}]*min-height: 0/.test(e.css["hobby4.css"])) return "趣味の画面（hobby4.css）に、品のマスの決まりの写しが残っている";
+      return true;
+    },
+  },
+  {
+    key: "u-16",
+    name: "VU-1 字: 板の札・デイリーの話し手の名札・配信での姿の名札は 16px 以上。配信での姿の名札は「…」で切らずに2行まで折り返し、絵の背はその段を引く",
+    run: (e) => {
+      /* 決まりの中身（セレクタが行頭に在る最初の1つ）と、その font-size の値（字を数で取り出すので正規表現にしない） */
+      const body = (file, sel) => {
+        const css = e.css[file];
+        const at = css.indexOf(`\n${sel} {`);
+        return at < 0 ? null : css.slice(at, css.indexOf("}", at));
+      };
+      for (const [file, sel] of [["ui/ui4.css", ".u4-tab"], ["screens4.css", ".dl5-line b"], ["wardrobe.css", ".wd-mini-plate"]]) {
+        const r = body(file, sel);
+        const px = r === null ? NaN : parseFloat(r.split("font-size:")[1] ?? "");
+        if (!(px >= 16)) return `${sel}（${file}）の字が 16px 未満（${r === null ? "決まりが無い" : `${px}px`}）`;
+      }
+      const plate = body("wardrobe.css", ".wd-mini-plate");
+      if (/white-space: nowrap;/.test(plate) || !/-webkit-line-clamp: 2;/.test(plate)) return "配信での姿の名札が1行で「…」に切れる（16px では1行に5字半しか入らない）";
+      if (!/text-wrap: balance;/.test(plate)) return "配信での姿の名札の2行の長さがそろわない（「ためしのひ／と」のように1字だけ落ちる）";
+      const panel = e.v4src["wardrobe/WearPanel.tsx"] ?? "";
+      if (!panel.includes("height={MINI_H - 18 - MINI_PLATE}")) return "配信での姿の絵の背が、名札の段（MINI_PLATE）を引いていない（2行の名札で足が切れる）";
+      return true;
+    },
+  },
+  {
+    key: "s-in",
+    name: "VU-35・VU-42 ログイン: ログインが要る板を開いた未ログインの人に、1行とログインの1押し（押すとログインし、断られた理由は 16px の1行）を出す",
+    run: (e) => {
+      const isle = e.v4src["Isle4.tsx"] ?? "";
+      const at = isle.indexOf('sheet.kind === "signin"');
+      if (at < 0) return "島の画面に、ログインの板（sheet.kind === \"signin\"）が無い";
+      const sheet = isle.slice(at, isle.indexOf("</Sheet>", at));
+      if (!sheet.includes("<SignIn4 />")) return "ログインの板に、ログインの1押し（SignIn4）を置いていない";
+      const btn = e.v4src["ui/SignIn4.tsx"] ?? "";
+      if (!/<button type="button" className="u4-btn" onClick=\{\(\) => void signIn\(\)\}/.test(btn)) return "ログインの1押しが、板の型のボタン（u4-btn）で signIn を呼ばない";
+      if (!btn.includes("readySignIn()")) return "ログインの一式を先に取っておかない（押してから取りに行くと iPhone がポップアップを塞ぐ）";
+      /* 字の大きさは決まりの中の font-size の値（TS ではなく CSS を読む。字を数で取り出すので正規表現にしない） */
+      const css = e.css["ui/ui4.css"];
+      const whyAt = css.indexOf("\n.u4-signin-why {");
+      const px = whyAt < 0 ? NaN : parseFloat(css.slice(whyAt, css.indexOf("}", whyAt)).split("font-size:")[1] ?? "");
+      if (!(px >= 16)) return `断られた理由の1行が 16px 未満（${whyAt < 0 ? "決まりが無い" : `${px}px`}）`;
+      return true;
     },
   },
   {
@@ -425,21 +536,26 @@ const checks = [
 
 /* ================================================================ 一式 */
 
+/** ゲーム・`/me`・`/tip` で同じ部品の着せ替え（「？」の置き場はここ。`WearPanel.tsx`） */
+const WARDROBE = join(SITE, "components/wardrobe");
 /**
- * `site/components/game/v4/` の全部の .ts・.tsx（深さを問わない）。画面の作り直しでファイルの名前と置き場が替わっても、
- * 「？」の置き場と「開く」の送り手をここから探す
+ * `site/components/game/v4/` と `site/components/wardrobe/` の全部の .ts・.tsx（深さを問わない）。画面の作り直しで
+ * ファイルの名前と置き場が替わっても、「？」の置き場と「開く」の送り手をここから探す。着せ替えのものは `wardrobe/…` の名前
  */
 const V4SRC = (() => {
   const out = {};
-  const walk = (dir) => {
+  const walk = (root, dir, tag) => {
     for (const name of readdirSync(dir)) {
       const p = join(dir, name);
-      if (statSync(p).isDirectory()) walk(p);
-      else if (/\.tsx?$/.test(name)) out[p.slice(V4.length + 1)] = readFileSync(p, "utf8");
+      if (statSync(p).isDirectory()) walk(root, p, tag);
+      else if (/\.tsx?$/.test(name)) out[`${tag}${p.slice(root.length + 1)}`] = readFileSync(p, "utf8");
     }
   };
-  walk(V4);
-  if (Object.keys(out).length < 10) blind(`Ver.4 の画面のファイルが ${Object.keys(out).length} 本しか無い`);
+  walk(V4, V4, "");
+  const v4n = Object.keys(out).length;
+  if (v4n < 10) blind(`Ver.4 の画面のファイルが ${v4n} 本しか無い`);
+  walk(WARDROBE, WARDROBE, "wardrobe/");
+  if (Object.keys(out).length === v4n) blind("着せ替えの部品（site/components/wardrobe/）のファイルが1本も無い");
   return out;
 })();
 const PAGE = read("site/app/play/page.tsx");
@@ -483,6 +599,13 @@ async function envOf(patches) {
     names: {...HELP.HELP4_NAME},
     place: {...HELP.HELP4_PLACE},
     v4src: {...V4SRC},
+    css: {
+      "ui/ui4.css": read("site/components/game/v4/ui/ui4.css"),
+      "help4.css": read("site/components/game/v4/help4.css"),
+      "hobby4.css": read("site/components/game/v4/screens/hobby/hobby4.css"),
+      "screens4.css": read("site/components/game/v4/screens/screens4.css"),
+      "wardrobe.css": read("site/components/wardrobe/wardrobe.css"),
+    },
     open: OPEN,
     story: clone(STORY),
     play: clone(PLAY4.PLAY4_CHAPTERS),
@@ -535,13 +658,38 @@ async function envOf(patches) {
     case "h-long": env.help.level += "島のみんなで見せ合える。"; break;
     case "h-inner": env.help.shop = env.help.shop.replace("アプリの棚には", "アプリのバフには"); break;
     case "w-board":
-      swap(/(<Head4[^>]*\bhelp=)"market"|<Help4 id="market"/g, (m, head) => (head ? `${head}"shop"` : '<Help4 id="shop"'));
+      swap(/(<[A-Z]\w*\b[^>]*\bhelp=)"market"|<Help4 id="market"/g, (m, head) => (head ? `${head}"shop"` : '<Help4 id="shop"'));
       break;
+    case "w-wear": {
+      /* 着せ替えの部品の「？」を外す（検証用の図鑑の画面の「？」だけが残る） */
+      const f = Object.keys(env.v4src).find((k) => k.startsWith("wardrobe/") && /<Help4 id="wear"/.test(env.v4src[k]));
+      if (!f) throw new Error("細工が当たらない: 着せ替えの部品に <Help4 id=\"wear\" が無い");
+      env.v4src[f] = env.v4src[f].replace(/<Help4 id="wear" \/>/g, "null");
+      break;
+    }
     case "w-old": {
       const f = Object.keys(env.v4src).find((k) => !/Bench\.tsx$/.test(k) && k.endsWith(".tsx"));
       env.v4src[f] = `import { HELP } from "../words";\n${env.v4src[f]}`;
       break;
     }
+    case "w-anchor": env.css["ui/ui4.css"] = env.css["ui/ui4.css"].replace(/(\n\.u4-head \{\n)  position: relative;\n/, "$1"); break;
+    case "w-below": env.css["help4.css"] = env.css["help4.css"].replace("top: calc(100% + 8px);", "bottom: -8px;"); break;
+    case "f-nowrap": env.css["ui/ui4.css"] = env.css["ui/ui4.css"].replace(/(\n\.u4-notice \{\n)/, "$1  white-space: nowrap;\n"); break;
+    case "f-grow": env.css["ui/ui4.css"] = env.css["ui/ui4.css"].replace(/(\n\.u4-cell \{[^}]*?)  min-height: 0;\n/, "$1"); break;
+    case "f-copy": env.css["hobby4.css"] += "\n.hb5-cell .u4-cell { min-height: 0; overflow: hidden; }\n"; break;
+    case "g-tab": env.css["ui/ui4.css"] = env.css["ui/ui4.css"].replace(/(\n\.u4-tab \{[^}]*?font-size: )16px/, "$115px"); break;
+    case "g-name": env.css["screens4.css"] = env.css["screens4.css"].replace(/(\n\.dl5-line b \{[^}]*?font-size: )16px/, "$113px"); break;
+    case "g-plate": env.css["wardrobe.css"] = env.css["wardrobe.css"].replace("-webkit-line-clamp: 2;", "white-space: nowrap;"); break;
+    case "g-orphan": env.css["wardrobe.css"] = env.css["wardrobe.css"].replace("text-wrap: balance;", ""); break;
+    case "g-feet":
+      env.v4src["wardrobe/WearPanel.tsx"] = env.v4src["wardrobe/WearPanel.tsx"].replace("height={MINI_H - 18 - MINI_PLATE}", "height={MINI_H - 40}");
+      break;
+    case "i-gone": env.v4src["Isle4.tsx"] = env.v4src["Isle4.tsx"].replace("<SignIn4 />", ""); break;
+    case "i-dead": env.v4src["ui/SignIn4.tsx"] = env.v4src["ui/SignIn4.tsx"].replace("onClick={() => void signIn()}", "onClick={() => undefined}"); break;
+    case "i-small": env.css["ui/ui4.css"] = env.css["ui/ui4.css"].replace(/(\n\.u4-signin-why \{[^}]*font-size: )16px/, "$113px"); break;
+    case "w-width":
+      env.v4src["Help4.tsx"] = env.v4src["Help4.tsx"].replace('querySelector(":scope > .u4-body")', 'querySelector(":scope")');
+      break;
     case "o-now":
       env.open = await viaPatch(join(V4, "open4.ts"),
         [["story.open.some((s) => s.step === step) ? step : null", "step"]]);
@@ -599,6 +747,21 @@ const breaks = {
   "h-inner": {why: "アプリの棚を「アプリのバフ」と書いた", red: [C.one, C.inner]},
   "w-board": {why: "市場の「？」を売店の字にした（市場の「？」がどこにも無い）", red: [C.placed]},
   "w-old": {why: "Ver.4 の画面が いまの版の HELP を読む", red: [C.placed]},
+  "w-anchor": {why: "板の見出しの行（.u4-head）から、吹き出しの基準（position: relative）を外した（12/14 の直しを戻す）", red: [C["h-pos"]]},
+  "w-below": {why: "吹き出しを基準の行の下ではなく、下の端に出す", red: [C["h-pos"]]},
+  "w-width": {why: "吹き出しの幅を、見出しの下の中身にそろえない", red: [C["h-pos"]]},
+  "w-wear": {why: "着せ替えの部品（components/wardrobe/）から「？」を外した（検証用の図鑑の画面にだけ残る）", red: [C.placed]},
+  "f-nowrap": {why: "知らせを1行に戻した（white-space: nowrap。12/14 の所見で長い字が右へはみ出した）", red: [C["u-fit"]]},
+  "f-grow": {why: "品のマスから min-height: 0 を外した（縦長の絵でマスが縦に伸びる）", red: [C["u-fit"]]},
+  "f-copy": {why: "趣味の画面に、品のマスの決まりの写しを戻した", red: [C["u-fit"]]},
+  "g-tab": {why: "板の札の字を 15px に戻した（12/14 の所見）", red: [C["u-16"]]},
+  "g-name": {why: "デイリーの話し手の名札を 13px に戻した（12/14 の所見）", red: [C["u-16"]]},
+  "g-plate": {why: "配信での姿の名札を1行（「…」で切る）に戻した", red: [C["u-16"]]},
+  "g-orphan": {why: "配信での姿の名札の2行をそろえない（1字だけ次の行に落ちる）", red: [C["u-16"]]},
+  "g-feet": {why: "配信での姿の絵の背を、名札の段を見ない前の式に戻した", red: [C["u-16"]]},
+  "i-gone": {why: "ログインの板から、ログインの1押しを外した（1行だけの板に戻す）", red: [C["s-in"]]},
+  "i-dead": {why: "ログインの1押しを押しても signIn を呼ばない", red: [C["s-in"]]},
+  "i-small": {why: "断られた理由の1行を 13px にした", red: [C["s-in"]]},
   "o-now": {why: "いまの手順かどうかを見ずに送る", red: [C["s-now"]]},
   "o-once": {why: "送った覚えを見ない（2回目も送る）", red: [C["s-once"]]},
   "o-retry": {why: "not-now で断られても忘れて送り直す", red: [C["s-once"]]},

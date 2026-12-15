@@ -12,6 +12,8 @@
  *  5. アラートの箱に収める範囲は、体と料理を合わせたもの
  *  6. 料理の名前の形は、サーバー（`functions/src/islandCharacter.ts` の `DISH_SLUG`）と同じ
  *  7. アラート（Expo）からも読むので、`@/` の道を使っていない
+ *  8. `/me` の立ち位置（`MeHero`）は、Ver.4 の着せ替えを写した人には、アラートと同じ `wearOf` で決めた Ver.4 の品を出す
+ *     （棚の答えの `wearing.wear4`。写していない人は前の持つ料理）。対照は字を1か所外した写し
  *
  * `held.ts` は**その場で tsc に通して**動かす（`cardplace_selftest.mjs` と同じ手）。
  * 写しを置くと、本体を直したのに確かめが古いまま通る。
@@ -159,6 +161,19 @@ let bad = failed.length;
   const at = /from "@\//.test(held);
   if (at) bad += 1;
   console.log(`  ${at ? "NG" : "ok"}   7 \`@/\` の道を使っていない（アラートからも読む）`);
+
+  /* 8: /me の立ち位置が、Ver.4 を写した人には Ver.4 の品を出す（2026-12-15。前は前の版の持つ料理だけを出していた） */
+  const PASS = 'carry={shelf.s.st === "ok" && shelf.s.w.wearing.wear4 ? wearOf({ wear4: shelf.s.w.wearing.wear4 }).carry : undefined}';
+  const DRAW = "carry !== undefined ? <HeldOver carry={carry} />";
+  const wired = (page, hero) => page.includes(PASS) && /import \{[^}]*\bwearOf\b[^}]*\} from "@\/lib\/held"/.test(page) && hero.includes(DRAW);
+  const page = readFileSync(join(SITE, "components", "me", "MyPage.tsx"), "utf8");
+  const hero = readFileSync(join(SITE, "components", "me", "MeHero.tsx"), "utf8");
+  const ok8 = wired(page, hero);
+  if (!ok8) bad += 1;
+  console.log(`  ${ok8 ? "ok" : "NG"}   8 /me の立ち位置が、Ver.4 を写した人には Ver.4 の品（wearOf）を出す`);
+  const ctl8 = !wired(page.replace(PASS, ""), hero) && !wired(page, hero.replace(DRAW, "false ? null"));
+  if (!ctl8) bad += 1;
+  console.log(`  ${ctl8 ? "ok" : "NG"}   外す: /me で Ver.4 の品を渡さない・描かない → 8 が落ちる`);
 }
 
 /* ---------------- 対照 ---------------- */

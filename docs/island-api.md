@@ -537,7 +537,7 @@ Functions を配り直さなくても貼れるようにしてある（`THEME_ID`
 | メソッド | パス | 誰が | 何を |
 | --- | --- | --- | --- |
 | `POST` | `/me` | ログイン済み | 島での見え方を保存する（`nickname` / `showName` / `showPhoto`）＋**チャンネルを結ぶ**（`ytToken`） |
-| `GET` | `/me/wardrobe` | ログイン済み | 自分のキャラクターの着せ替えの棚（`{character, wearing, outfits}`。結んでいない・居ない・2人当たるときは `{character: null}`） |
+| `GET` | `/me/wardrobe` | ログイン済み | 自分のキャラクターの着せ替えの棚（`{character, wearing, outfits}`。結んでいない・居ない・2人当たるときは `{character: null}`）。`wearing.wear4` は名簿と同じ Ver.4 の写し（下の「名簿の1人が持つ着せ替え」。`/me` の上部が手に持つ品はこれを読む） |
 | `POST` | `/me/wardrobe` | ログイン済み | 棚の1枚を着る（`{outfit}`）。**1日30回**。いま着ている絵をもう一度押しても数えない |
 
 **どのキャラクターが誰のものかは、本人に選ばせない。** 誰にどの絵かはあやとが
@@ -664,6 +664,17 @@ OBS に映すものと、あやとの手元のコントローラーを繋ぐ口�
 
 **口と OBS は見ている欄が違う**（口は保存された鍵、OBS は生の字）ので、
 片方だけ直すと静かに食い違う。数えるのは `python/admin/alertbox_names.py`。
+
+### 名簿の1人が持つ着せ替え（`held`・`wear4`。2026-12-15）
+
+OBS とオーナー画面に返す1人（`functions/src/islandCharacter.ts` の `shapeFull`）には、着せ替えの写しが2つ付く。
+
+| 欄 | 形 | 何 |
+| --- | --- | --- |
+| `held` | 持つ料理か null | いまの版の持つ料理（`wearing.dish`。R55）。前の版のアラートが読むので、Ver.4 が写したあとも返し続ける |
+| `wear4` | `{item: {hold, x, y, s} \| null, pet: string \| null}` か null | 島のくらし Ver.4 の手に持つ品（料理・珍品・写真）と連れて歩く子（`wearing.item`・`wearing.pet`）。**Ver.4 がまだ写していない人は null**。写したあとは、品も子も無い人でも `{item: null, pet: null}` |
+
+`wear4` は**写した人（`by`）と品の鍵（`key`）を返さない。** 形の崩れた品は持っていないことにする（写真は同じ置き場の道だけ）。形をそろえるのは `wear4Of` の1つで、`GET /me/wardrobe` の `wearing.wear4` も同じ関数から返す（自己テスト `wardrobe` の 9p）。どちらが正かは `docs/island-db.md` 3.3。
 
 ### 図鑑に人を足す口は、**書く前に YouTube を引く**（#155）
 
