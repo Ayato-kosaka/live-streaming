@@ -1095,6 +1095,19 @@ function decorOf(geo: Geo4 | null): PropDef[] {
   const gateX = STEP_X.gate;
   placed.push(prop("gate", "city-gate", gateX, yAt(RING, gateX) - W_RING / 2 - 6));
   placed.push(prop("gate", "city-wall", 2650, yAt(RING, 2650) - W_RING / 2 - 30), prop("gate", "city-wall", 1850, yAt(RING, 1850) - W_RING / 2 - 30));
+  /* 北の山（旧市街の奥の高台）の岩の段の上のモミ。山は入れない地面なので当たりは要らないが、段の上に点々と立てて
+     「雪の積もった岩山」に見せる（灰色の板の並びに見えた。まとめ役の所見 2026-12-16）。種つき */
+  {
+    const rf = rng(4423);
+    /* 段の上（裾から 0.14・0.34・0.54 の高さ。`ground.ts` の `paintMountain` の段と同じ割合）の少し上に立てる */
+    const MTN_S = 866;
+    const MTN_N = 390;
+    for (let x = 1840; x < 4280; x += 150 + rf() * 110) {
+      const f = [0.14, 0.34, 0.54][Math.floor(rf() * 3)];
+      const y = MTN_S - (MTN_S - MTN_N) * f - 8 - rf() * 14;
+      placed.push(prop("mountain-firs", "tree-fir-snow", x + (rf() - 0.5) * 40, y, rf() < 0.5));
+    }
+  }
   /* 町の外の森（種つき。木は道・面・建物の足元と前・川・崖・採集の場所を避ける） */
   const r = rng(77);
   const KINDS = ["tree-fir-snow", "tree-fir-snow", "tree-birch-snow", "tree-poplar-winter", "tree-walnut-bare", "tree-fir-snow"];
