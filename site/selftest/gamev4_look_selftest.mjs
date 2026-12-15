@@ -62,6 +62,7 @@ function body(src, head, next = "\n  function ") {
 const BREAKS = [
   ["nozoom", "corner", "isle", "      {zoomBtn.node}\n", ""],
   ["binocular", "corner", "isle", 'const LOOK_ART4 = "/game/ui/menu4/look.webp";', 'const LOOK_ART4 = "/game/ui/binoculars.webp";'],
+  ["knob", "corner", "css", 'background: url("/game/ui/menu4/look-128.webp") center / 34px 34px no-repeat,', "background:"],
   ["bagbtn", "corner", "hud", 'export const HUD4_BUTTONS = ["menu"] as const;', 'export const HUD4_BUTTONS = ["menu", "bag", "daily"] as const;'],
   ["stlow", "corner", "hud", "HUD4.look.top + HUD4.look.center - HUD4.stamina.height / 2;", "HUD4.look.top + 200;"],
   ["stwide", "corner", "hud", "stamina: { gap: 6, width: 176, height: 48 },", "stamina: { gap: 6, width: 260, height: 48 },"],
@@ -112,6 +113,7 @@ function check(src, hud) {
     if (!src.isle.includes('const LOOK_ART4 = "/game/ui/menu4/look.webp";') || !isle.includes("src={LOOK_ART4}") || isle.includes("LookAroundArt")) return "見わたすの絵が望遠鏡（menu4/look.webp）でない（双眼鏡は鳥見の名残に見えた）";
     if (!existsSync(join(SITE, "public", "game", "ui", "menu4", "look.webp"))) return "望遠鏡の絵（menu4/look.webp）が無い";
     if (!bare(src.css).includes("top: calc(var(--h4-zoom-top) + env(safe-area-inset-top));")) return "isle4.css が見わたすを置き場の表の位置に置かない";
+    if (!/\.gi-frame\[data-v4\] \.gi-stick\[data-look\] \.gi-knob \{\s*background: url\("\/game\/ui\/menu4\/look-128\.webp"\)/.test(bare(src.css))) return "見わたしのあいだのジョイスティックのつまみが、望遠鏡の絵でない（いまの版の双眼鏡のまま）";
     const left = src.spec.split("\n").find((l) => l.startsWith("| 左上 |")) ?? "";
     const right = src.spec.split("\n").find((l) => l.startsWith("| 右上 |")) ?? "";
     if (!left.includes("島をながめる") || !left.includes("スタミナ") || !left.includes("見わたす")) return "仕様 VU-13 の表の左上の行に、島をながめる・スタミナ・見わたすが無い";

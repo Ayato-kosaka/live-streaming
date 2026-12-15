@@ -42,6 +42,10 @@
 }
 .gi-zoom-art.z4-art[data-back] { background: radial-gradient(circle at 38% 30%, #ffffff, #d9efff 62%, #a9d3f0); }
 .gi-zoom-art.z4-art > img { display: block; width: 42px; height: 42px; object-fit: contain; }
+/* 見わたしのあいだのジョイスティックのつまみも、双眼鏡でなく同じ望遠鏡の絵（いまの版の `gameisle.css` は双眼鏡。#384） */
+.gi-frame[data-v4] .gi-stick[data-look] .gi-knob {
+  background: url("/game/ui/menu4/look-128.webp") center / 34px 34px no-repeat, linear-gradient(#eef8ff 0 46%, #d9efff);
+}
 /*
  * 縦持ちの左上: 島の上の帯の1行（物語の「次にやること」と、島の知らせ。知らせのあいだ物語の帯は引っ込む）は
  * `HUD4.band` の1か所に出し、その下に「島をながめる」。前は帯を「島をながめる」の右へ寄せて下げていて、
