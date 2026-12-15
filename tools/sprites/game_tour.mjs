@@ -408,6 +408,13 @@ export const TUTORIAL = {
     "wear:dish": "tile:wear",
     "wear:pet": "tile:wear",
   },
+  /**
+   * 板の中で品を選んでから決める手順（遊ぶ人が板を開いて、タブを選び、品のマスを押す）。`tab` はタブの字。
+   * 選んだあとの決めるボタン（「食べる」など）は、板の中の金のボタンとして押す
+   */
+  picks: {
+    "k77:eat": { tab: "料理" },
+  },
 };
 
 /* ============================================================================================ 道具 */
@@ -1120,6 +1127,7 @@ async function tutorial(t, goal = "end") {
   let assisted = null;
   let reached = false;
   const sheetTries = new Map();
+  const tileTries = new Map();
   const noteHobbies = (me) => {
     for (const h of me?.hobbies ?? []) if (h.open && !hobbies[h.id]) hobbies[h.id] = { sec: sec(), level: me.resident?.level ?? null, by: h.by };
   };
@@ -1191,14 +1199,29 @@ async function tutorial(t, goal = "end") {
     if (s.sheet) {
       /* 台所のコンロ: 合図に応える・受け取る・片づける・火にかける。にこみ中は板を閉じずに見ている（離れると合図の手前で止まる） */
       const lab = STOVE_ORDER.map((re) => s.stoves?.find((l) => re.test(l))).find(Boolean);
+      if (s.stoves?.length) dbg(`${sec()}秒 コンロ`, s.stoves.join(" / "), lab ? `→ ${lab}` : "", s.wait ?? "");
       if (lab) {
-        await page.click(`${SEL.stove}[aria-label="${lab.replace(/"/g, '\\"')}"]`, { timeout: 3000 }).catch(() => {});
+        /* 合図の出ているコンロは揺れ続ける（`kc4-shake`）ので、Playwright の「止まるまで待つ」を外して押す（待つと3秒の合図を逃す） */
+        await page.click(`${SEL.stove}[aria-label="${lab.replace(/"/g, '\\"')}"]`, { timeout: 3000, force: true }).catch(() => {});
         await sleep(/いま押す$/.test(lab) ? 150 : 700);
         continue;
       }
       if (holds) {
         await sleep(250);
         continue;
+      }
+      /* 品を選ぶ手順: タブを選び、最初の品のマスを押す（選んだあとの決めるボタンは下の金のボタン） */
+      const want = T.picks[now];
+      if (want && !(await page.$(`:is(${SEL.sheet}) [aria-pressed="true"], :is(${SEL.sheet}) .bg5-detail`))) {
+        const tabs = await page.$$(SEL.tab);
+        for (const el of tabs) if ((await el.textContent()).includes(want.tab)) await el.click().catch(() => {});
+        await sleep(400);
+        const cell = await page.$(`:is(${SEL.sheet}) .u4-grid li button:not(:disabled)`);
+        if (cell) {
+          await cell.click().catch(() => {});
+          await sleep(t.pace ?? 900);
+          continue;
+        }
       }
       /* 物語が開いた板・施設の板: 中の金のボタンを2回まで押して、進まなければ閉じる */
       const k = `${now}|${s.sheet}`;
@@ -1218,6 +1241,14 @@ async function tutorial(t, goal = "end") {
     if (s.auto) {
       await page.click(SEL.auto).catch(() => {});
       await settle(page, 40_000);
+      continue;
+    }
+    /* 島に行き先の無い手順（食べる・図鑑・着せ替え…）は、遊ぶ人と同じくメニューのタイルを押して開く（1手順に2回まで） */
+    const tile = T.steps[now]?.startsWith("tile:") ? T.steps[now].slice(5) : null;
+    if (tile && tick - idleFrom > 4000 && (tileTries.get(now) ?? 0) < 2) {
+      tileTries.set(now, (tileTries.get(now) ?? 0) + 1);
+      await op(t, ["tile", tile]).catch((e) => dbg("タイルを開けない", String(e.message ?? e).slice(0, 80)));
+      await sleep(t.pace ?? 1200);
       continue;
     }
     await sleep(700);
