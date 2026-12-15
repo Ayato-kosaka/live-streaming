@@ -67,7 +67,7 @@ const CONTROLS = [
   /* 教わった順で並べない（表の順の作れる最初の1品＝パンになる） */
   ["dish-order", "dish", NOW, "(b.got ?? -1) - (a.got ?? -1)", "0"],
   /* 台所の画面が、表の順の作れる最初の1品を選ぶ形に戻る */
-  ["dish-unwired", "dish", "Kitchen4.tsx", "useState<string>(() => firstDish(view.story ?? null, recipes, gatherable))", 'useState<string>(recipes.find((r) => r.can > 0)?.id ?? "")'],
+  ["dish-unwired", "dish", "Kitchen4.tsx", "useState<string>(() => firstDish(view.story ?? null, recipes, opt))", 'useState<string>(recipes.find((r) => r.can > 0)?.id ?? "")'],
   /* 売る手順でも「買う」の札で開く */
   ["store-sell", "store", NOW, 'if (st?.step === "k77:sellShop") return', 'if (st?.step === "k77:sellShop-") return'],
   /* 第4話「レシピを買う」でも、レシピ屋を何も選ばない形で開く */
@@ -97,7 +97,9 @@ const CONTROLS = [
   /* 足りない食材のポイントだけに絞らない（印が、ほかの食材のポイントを指す） */
   ["dish-gather", "dish", NOW, "if (ps.length) return { food: f, verb: ps[0].verb, points: ps };", "if (ps.length) return { food: f, verb: ps[0].verb, points: [...points] };"],
   /* 40回の手順で、採集だけでそろう料理を選ばない（鶏肉のシチューの材料を採集に探しに行かせる） */
-  ["dish-free", "dish", NOW, "r = newestFirst(recipes).find((x) => onlyGather(x.uses, gatherable));", "r = newestFirst(recipes)[0];"],
+  ["dish-free", "dish", NOW, "    if (!onlyGather(r.uses, opt.gatherable)) continue;\n", ""],
+  /* 40回で、コンロの数だけ並べる分をそろえない（1皿ごとに遠くの食材を採りに行く） */
+  ["dish-batch", "dish", NOW, ".map(([f, n]): [string, number] => [f, n * b - have(f)])", ".map(([f, n]): [string, number] => [f, n - have(f)])"],
   /* 食べる手順で満タンを見ない（持ち物の「食べる」が押せず止まる） */
   ["bag-full", "bag", NOW, "return boardStepOf(story)?.board === \"bag\" && !!stamina && stamina.v >= stamina.max;", "return false;"],
   /* 満タンでも、物語の層が決めるボタンで持ち物を開く */
@@ -218,7 +220,7 @@ function check(m, text) {
     ok("dish", m.firstDish(null, three.map((r) => ({ ...r, can: 0 }))) === "chicken-cream-stew", "作れる料理が無いとき、最後に教わった料理を選んでいない");
     ok("dish", m.newestFirst(three)[0].id === "chicken-cream-stew", "台所の並びが、教わった新しい順になっていない");
     const k = stripComments(text["Kitchen4.tsx"]);
-    ok("dish", k.includes("useState<string>(() => firstDish(view.story ?? null, recipes, gatherable))"), "台所の画面が、最初の選びに firstDish を使っていない");
+    ok("dish", k.includes("useState<string>(() => firstDish(view.story ?? null, recipes, opt))"), "台所の画面が、最初の選びに firstDish を使っていない");
     ok("dish", /const recipes = newestFirst\(/.test(k), "台所の画面の並びが、教わった新しい順になっていない");
     /* 手順の料理の材料が足りない: 足りない分を返し、帯・印・台所は足りない食材の採集の場所を指す（物語の手順で売店の品を買わせない） */
     const pasta = [{ id: "raisin-walnut-bread", can: 3, got: 0, uses: { flour: 2, honey: 1 } }, { id: "assassins-pasta", can: 0, got: 1, uses: { flour: 1, tomato: 2, spice: 1, olive: 1 } }];
@@ -241,7 +243,7 @@ function check(m, text) {
     const ld3 = m.gatherLead(sh, [pts[0]]);
     ok("dish", ld3?.food === "tomato" && ld3.verb === null && ld3.points.length === 0, `足りない食材のポイントが1つも出ていないとき、待つ形にならない（${JSON.stringify(ld3)}）`);
     ok("dish", m.gatherLead(null, pts) === null, "材料が足りているのに、採集を指す");
-    /* 名指しの無い料理の手順（第4話の40回）: 作れる料理が無ければ、採集だけでそろう料理のうち最後に教わったもの */
+    /* 名指しの無い料理の手順（第4話の40回）: コンロの数だけ並べられる料理が無ければ、採集だけでそろう料理のうち足りない材料のいちばん少ないもの */
     const c4n = storyAt("c4", "k77:n:cook:40", ["c1", "c2", "c3"]);
     const gat = (f) => ["flour", "tomato", "paprika", "spice", "honey", "olive", "potato", "carrot", "onion", "garlic"].includes(f);
     const none = [
@@ -249,19 +251,25 @@ function check(m, text) {
       { id: "assassins-pasta", can: 0, got: 1, uses: { flour: 1, tomato: 2, spice: 1, olive: 1 } },
       { id: "chicken-cream-stew", can: 0, got: 2, uses: { chicken: 1, milk: 1 } },
     ];
-    const s40 = m.dishShort(c4n, none, () => 0, [], gat);
-    ok("dish", s40?.dish === "assassins-pasta", `40回の手順で作れる料理が無いとき、足りない材料の料理が ${s40?.dish}（採集だけでそろう最後に教わった暗殺者のパスタのはず）`);
-    ok("dish", m.firstDish(c4n, none, gat) === "assassins-pasta", `40回の手順で作れる料理が無いとき、台所の最初の選びが ${m.firstDish(c4n, none, gat)}（足りない材料の案内と同じ1品のはず）`);
-    ok("dish", m.dishShort(c4n, none.map((r, i) => ({ ...r, can: i === 0 ? 1 : 0 })), () => 0, [], gat) === null, "40回の手順で作れる料理があるのに、採集を指す");
-    ok("dish", m.dishShort(c4n, none, () => 0, ["raisin-walnut-bread"], gat) === null, "40回の手順でコンロに料理が載っているのに、採集を指す");
-    ok("dish", m.dishShort(storyAt("c3", "open:book", ["c1", "c2"]), none, () => 0, [], gat) === null, "料理の手順でないのに、採集を指す");
+    const s40 = m.dishShort(c4n, none, () => 0, [], { gatherable: gat });
+    ok("dish", s40?.dish === "raisin-walnut-bread", `40回の手順で作れる料理が無いとき、足りない材料の料理が ${s40?.dish}（採集だけでそろい、足りない材料のいちばん少ないパンのはず）`);
+    ok("dish", m.firstDish(c4n, none, { gatherable: gat }) === "raisin-walnut-bread", `40回の手順で作れる料理が無いとき、台所の最初の選びが ${m.firstDish(c4n, none, { gatherable: gat })}（足りない材料の案内と同じ1品のはず）`);
+    ok("dish", m.dishShort(c4n, none.map((r, i) => ({ ...r, can: i === 0 ? 1 : 0 })), () => 0, [], { gatherable: gat }) === null, "40回の手順で作れる料理があるのに、採集を指す");
+    ok("dish", m.dishShort(c4n, none, () => 0, ["raisin-walnut-bread"], { gatherable: gat }) === null, "40回の手順でコンロに料理が載っているのに、採集を指す");
+    ok("dish", m.dishShort(storyAt("c3", "open:book", ["c1", "c2"]), none, () => 0, [], { gatherable: gat }) === null, "料理の手順でないのに、採集を指す");
+    /* コンロ3台: パン1皿分しか無ければ、3皿分の足りない材料を採りに行く。足りない食材がどれも出ていなければ、いまある1皿を作りに行く */
+    const one = none.map((r, i) => ({ ...r, can: i === 0 ? 1 : 0 }));
+    const bag1 = { flour: 2, honey: 1 };
+    const b3 = m.dishShort(c4n, one, (f) => bag1[f] ?? 0, [], { gatherable: gat, batch: 3 });
+    ok("dish", b3?.dish === "raisin-walnut-bread" && JSON.stringify(b3.short) === JSON.stringify([["flour", 4], ["honey", 2]]), `コンロ3台で1皿分しか無いとき、足りない材料が ${JSON.stringify(b3)}（パン3皿分の小麦粉4・はちみつ2のはず）`);
+    ok("dish", m.dishShort(c4n, one, (f) => bag1[f] ?? 0, [], { gatherable: gat, batch: 3, out: () => false }) === null, "足りない食材がどれも出ていないのに、いまある1皿を作りに行かせない");
     /* 売店は、物語の手順で買う形に開かない（売る手順でなければ「買う」の札で何も選ばない） */
     const st = m.storeStart(c3cook, []);
     ok("dish", st.tab === "buy" && st.pick === null && m.SHORT_PICK === undefined, `材料が足りないとき、売店が ${JSON.stringify(st)} で開く（まとめ買いの形にしないはず）`);
     const lay = stripComments(text["Layer4.tsx"]);
     ok(
       "dish",
-      k.includes("empty && short && lead && cur?.id === short.dish ?") && k.includes("firstDish(view.story ?? null, recipes, gatherable)") && !stripComments(text["Store4.tsx"]).includes("dishShort") && lay.includes("gatherLead(short, view?.gather?.points ?? [])"),
+      k.includes("empty && short && lead && cur?.id === short.dish ?") && k.includes("firstDish(view.story ?? null, recipes, opt)") && !stripComments(text["Store4.tsx"]).includes("dishShort") && lay.includes("gatherLead(short, view?.gather?.points ?? [])"),
       "台所・帯が足りない材料の採集の場所を指さない、か売店が足りない材料の形を出す",
     );
   }

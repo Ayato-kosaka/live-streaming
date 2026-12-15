@@ -1464,7 +1464,7 @@ async function tutorial(t, goal = "end") {
       if (w0 && w1 && Math.hypot(w1.x - w0.x, w1.y - w0.y) > 24) idleFrom = Date.now();
       continue;
     }
-    if (s.act && !s.actOff && actFits(now, s.act)) {
+    if (s.act && !s.actOff && actFits(now, s.act) && bandFits(now, s.band, s.act)) {
       await page.click(SEL.act).catch(() => {});
       await sleep(t.pace ?? 900);
       continue;
@@ -1543,6 +1543,23 @@ function actFits(step, act) {
   }
   if (kind === "go") return false;
   return act !== "話す" && !/と話す$/.test(act);
+}
+
+/**
+ * いまの帯で、決めるボタンを押してよいか（帯・印・決めるボタンは同じ1つを指す。VU-43）。帯が採集の1つ（「トマトを拾う」）なら
+ * その字のボタンだけ、満タンの「揺すって、おなかをすかせる」なら揺する・掘るだけ、料理を作る手順は台所か採集のボタンだけ
+ * （40回のあいだは施設のボタンが絞られず、そばの「やってほしいことへ」で島の外の面へ出ていた）
+ * @param {string | null} step いまの手順
+ * @param {string | null} band 帯の字
+ * @param {string} act 決めるボタンの字
+ * @return {boolean} 押してよいか
+ */
+export function bandFits(step, band, act) {
+  const b = band ?? "";
+  if (/を(拾う|揺する|掘る)$/.test(b)) return act === b;
+  if (/おなかをすかせる$/.test(b)) return /を(揺する|掘る)$/.test(act);
+  if (/^k77:(cook|cook2|n:cook:\d+)$/.test(String(step))) return /料理する$|を(拾う|揺する|掘る)$/.test(act);
+  return true;
 }
 
 /** 手助けの行き先（点と、着いたら押す決めるボタンの字）。メニューから開く手順は `tile` */

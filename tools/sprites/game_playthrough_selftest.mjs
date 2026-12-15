@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, stallOf, judgePlay, videosFor, VIDEOS, TUTORIAL } = await import("./game_tour.mjs");
+const { goalReached, stallOf, judgePlay, videosFor, bandFits, VIDEOS, TUTORIAL } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -46,6 +46,12 @@ ok(stallOf({ idleMs: 41_000, waitMs: 0, ...clock }) === "idle", "進まないま
 ok(stallOf({ idleMs: 1_000, waitMs: 120_000, ...clock }) === null, "画面が待っていると示していた 120 秒は止まりに数えない（待ちのあいだは idle が進まない）");
 ok(stallOf({ idleMs: 1_000 + 120_000, waitMs: 0, ...clock }) === "idle", "対照: 同じ 120 秒でも、待ちを示していなければ止まり");
 ok(stallOf({ idleMs: 0, waitMs: 301_000, ...clock }) === "wait", "待ちが明けないまま上限を超えたら止まり");
+
+/* ---------------------------------------------------------------- 帯に合うボタンだけ押す */
+ok(bandFits("k77:n:cook:40", "トマトを拾う", "トマトを拾う") && !bandFits("k77:n:cook:40", "トマトを拾う", "パプリカを拾う"), "帯が採集の1つなら、その字のボタンだけ押す");
+ok(!bandFits("k77:n:cook:40", "宿のみんなに、料理を40回ふるまう", "やってほしいことへ") && bandFits("k77:n:cook:40", "宿のみんなに、料理を40回ふるまう", "宿の台所で料理する"), "対照: 40回のあいだ、島の外の面へ出るボタンは押さない");
+ok(bandFits("k77:eat", "オリーブを揺すって、おなかをすかせる", "オリーブを揺する") && !bandFits("k77:eat", "オリーブを揺すって、おなかをすかせる", "トマトを拾う"), "満タンの食べる手順は、揺する・掘るだけ押す");
+ok(bandFits("k77:dispatch", "乗り場から、はじめての旅に出す", "旅に出る"), "ほかの手順は帯で絞らない");
 
 /* ---------------------------------------------------------------- 判定 */
 const good = () => ({

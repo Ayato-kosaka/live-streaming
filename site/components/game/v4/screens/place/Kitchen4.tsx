@@ -49,14 +49,15 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
   const recipes = newestFirst(c.recipes.filter((r) => !!dishPic4(r.id)));
   /* 採集で出る食材か（作れる料理が無いとき、最初の選びと足りない材料の案内は、採集だけでそろう料理にする。`now.ts`） */
   const gatherable = (food: string) => Object.hasOwn(view.gather?.have ?? {}, food);
-  const [sel, setSel] = useState<string>(() => firstDish(view.story ?? null, recipes, gatherable));
+  const have = (food: string) => view.bag?.items.find((x) => x.key === `m:${food}`)?.n ?? 0;
+  const opt = { gatherable, have, batch: c.stoves, out: (f: string) => (view.gather?.points ?? []).some((p) => p.food === f) };
+  const [sel, setSel] = useState<string>(() => firstDish(view.story ?? null, recipes, opt));
   const cooked = (got: Cooked4) => {
     if (got.failed) notice({ text: `${dishName(got.dish)}は、こげてしまった`, art: dishPic4(got.dish) });
   };
   const st = useStoves4(c, api.act, (why) => notice({ text: whyPlace4(why) }), cooked);
 
   const cur = recipes.find((r) => r.id === sel) ?? null;
-  const have = (food: string) => view.bag?.items.find((x) => x.key === `m:${food}`)?.n ?? 0;
   const names = view.travel?.names?.foods;
   const empty = st.faces.find((f) => f.kind === "empty");
   const done = st.faces.find((f) => f.kind === "ready") ?? st.faces.find((f) => f.kind === "burnt");
@@ -65,7 +66,7 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
    * いまの手順の料理の材料が足りない（第3話のパスタ・第4話の40回）: 一番の操作は「（食材）を拾いに行く」（板を閉じると、帯と印が
    * その採集の場所を指す）。物語の手順で売店の品を買わせない（`now.ts` の `dishShort`・`gatherLead`）
    */
-  const short = dishShort(view.story ?? null, c.recipes, have, st.faces.flatMap((f) => (f.kind === "cook" || f.kind === "ready" ? [f.dish] : [])), gatherable);
+  const short = dishShort(view.story ?? null, c.recipes, have, st.faces.flatMap((f) => (f.kind === "cook" || f.kind === "ready" ? [f.dish] : [])), opt);
   const lead = gatherLead(short, view.gather?.points ?? []);
 
   const fire = (no: number) => {

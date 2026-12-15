@@ -79,6 +79,7 @@ import {
   type Want,
   type WearNow,
 } from "./aim";
+import { GATHER4 } from "../district";
 import { foodName4 } from "../screens/place/look4";
 import { cookOf4 } from "../screens/place/useStoves4";
 import { VERB_JA, boardStepOf, dishShort, eatFull, gatherLead, wantOff } from "./now";
@@ -117,6 +118,21 @@ const FLY_MS = 900;
 
 /** 動きを減らす設定か */
 const reduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * 採集ポイントのうち、その点にいちばん近いもの（島の上の置き場は `district.ts` の `GATHER4`）。
+ * @param points ポイント（1つ以上）
+ * @param x 点
+ * @param y 点
+ * @return いちばん近いポイント
+ */
+function nearestPoint<P extends { kind: string; spot: number }>(points: readonly P[], x: number, y: number): P {
+  const d = (p: P) => {
+    const at = (GATHER4 as Readonly<Record<string, readonly (readonly [number, number])[]>>)[p.kind]?.[p.spot];
+    return at ? Math.hypot(at[0] - x, (at[1] - y) * 1.4) : Infinity;
+  };
+  return points.reduce((a, b) => (d(b) < d(a) ? b : a));
+}
 
 export default function Layer4(host: StoryHost4) {
   const hostRef = useRef(host);
@@ -160,10 +176,16 @@ export default function Layer4(host: StoryHost4) {
         cookNow?.recipes,
         (f) => view.bag?.items.find((x) => x.key === `m:${f}`)?.n ?? 0,
         (cookNow?.row ?? []).flatMap((r) => (r.play ? [r.play.recipe] : [])),
-        (f) => Object.hasOwn(view.gather?.have ?? {}, f),
+        {
+          gatherable: (f) => Object.hasOwn(view.gather?.have ?? {}, f),
+          batch: cookNow?.stoves ?? 1,
+          out: (f) => (view.gather?.points ?? []).some((p) => p.food === f),
+        },
       )
     : null;
-  const lead = gatherLead(short, view?.gather?.points ?? []);
+  /* 足りない食材のポイントのうち、いま立っている所にいちばん近いもの（宿から測ると、行ったり来たりになる） */
+  const lead0 = gatherLead(short, view?.gather?.points ?? []);
+  const lead = lead0 && pos && lead0.points.length > 1 ? { ...lead0, points: [nearestPoint(lead0.points, pos.x, pos.y)] } : lead0;
   /* 食べる手順で元気が満タン（食べる操作は断られる。V-D03-6）: 帯・印は、元気を使う採集（揺する・掘る）を指す（`now.ts` の `eatFull`） */
   const full = eatFull(story, view?.stamina);
 

@@ -121,14 +121,49 @@ export function newestFirst<T extends DishPick>(recipes: readonly T[]): T[] {
  * @param gatherable 採集で出る食材か（渡さなければ 3 の前半を飛ばす）
  * @return 料理の id（レシピが無ければ空）
  */
-export function firstDish(story: StoryNow | null | undefined, recipes: readonly (DishPick & { uses?: Readonly<Record<string, number>> })[], gatherable?: (food: string) => boolean): string {
+export function firstDish(story: StoryNow | null | undefined, recipes: readonly (DishPick & { uses?: Readonly<Record<string, number>> })[], opt?: GatherOpt): string {
   const named = stepDish(story);
   if (named && recipes.some((r) => r.id === named)) return named;
   const order = newestFirst(recipes);
   const made = order.find((r) => r.can > 0)?.id;
   if (made) return made;
-  const near = gatherable ? order.find((r) => onlyGather(r.uses, gatherable))?.id : undefined;
+  const near = opt ? gatherDish(recipes, opt)?.id : undefined;
   return near ?? order[0]?.id ?? "";
+}
+
+/** 採集でそろえる料理を選ぶときの手がかり */
+export type GatherOpt = {
+  /** 採集で出る食材か（口の `gather.have` の鍵） */
+  gatherable: (food: string) => boolean;
+  /** 食材 → 持っている数（渡さなければ 0） */
+  have?: (food: string) => number;
+  /** 何皿分をそろえるか（並べて使えるコンロの数。既定 1） */
+  batch?: number;
+  /** その食材の採集ポイントが、いま島に出ているか（渡さなければ出ているとみる） */
+  out?: (food: string) => boolean;
+};
+
+/**
+ * **採集だけでそろう料理のうち、`batch` 皿分の足りない材料がいちばん少ないもの**（同じなら最後に教わったもの）。
+ * 第4話の40回で、遠くの食材を何度も採りに行かせない（材料の少ない皿をコンロの数だけ並べる。帯の「コンロは並べて使える」）
+ * @param recipes 持っているレシピ（材料つき）
+ * @param opt 手がかり
+ * @return 料理（無ければ undefined）
+ */
+export function gatherDish<R extends DishPick & { uses?: Readonly<Record<string, number>> }>(recipes: readonly R[], opt: GatherOpt): R | undefined {
+  const have = opt.have ?? (() => 0);
+  const b = Math.max(1, opt.batch ?? 1);
+  let best: R | undefined;
+  let bestN = Infinity;
+  for (const r of newestFirst(recipes)) {
+    if (!onlyGather(r.uses, opt.gatherable)) continue;
+    const n = Object.entries(r.uses ?? {}).reduce((a, [f, k]) => a + Math.max(0, k * b - have(f)), 0);
+    if (n < bestN) {
+      best = r;
+      bestN = n;
+    }
+  }
+  return best;
 }
 
 /** 材料が全部、採集で出る食材か（材料の無いレシピは false） */
@@ -202,14 +237,15 @@ const COOK_STEP = /^k77:(cook|cook2|n:cook:\d+)$/;
  * パスタの材料は、小麦粉・トマト・スパイスを拾い、オリーブを揺すってそろう。まとめ役の決定 2026-12-16）。足りないあいだは、
  * 帯・目的地の印・台所の板の一言が、足りない食材の採集の場所を指す（`gatherLead`。VU-43）。
  * - 手順が料理を名指す（第3話のパスタ）: その料理。持っていない・1皿でも作れる・もうコンロで作っているときは null
- * - 名指しが無い料理の手順（第4話の40回）: 作れる料理が無く、コンロが空のときだけ、採集だけでそろう料理のうち最後に教わったもの
- *   （台所の最初の選び `firstDish` と同じ1品）。`gatherable` を渡さなければ見ない
+ * - 名指しが無い料理の手順（第4話の40回）: コンロが空で、コンロの数（`batch`）だけ並べられる料理がまだ無いとき、採集だけで
+ *   そろう料理のうち足りない材料のいちばん少ないもの（`gatherDish`）の、`batch` 皿分の足りない材料。足りない食材のポイントが
+ *   どれも出ていなければ、1皿でも作れるなら null（いまある分を作りに行く）。`opt` を渡さなければ見ない
  * - 料理の手順でない・物語の欄が無い: null（物語の外の自由な料理は、ここで案内しない）
  * @param story 物語の欄
  * @param recipes 持っているレシピ（材料つき）
  * @param have 食材 → 持っている数
  * @param cooking コンロに載っている料理（作っている・できた）
- * @param gatherable 採集で出る食材か（口の `gather.have` の鍵）
+ * @param opt 採集でそろえる手がかり（名指しの無い手順だけが使う）
  * @return 料理と、足りない材料（食材・足りない数）
  */
 export function dishShort(
@@ -217,23 +253,28 @@ export function dishShort(
   recipes: readonly DishUses[] | null | undefined,
   have: (food: string) => number,
   cooking: readonly string[] = [],
-  gatherable?: (food: string) => boolean,
+  opt?: GatherOpt,
 ): { dish: string; short: [string, number][] } | null {
   const id = stepDish(story);
   let r: DishUses | undefined;
+  let b = 1;
   if (id) {
     r = recipes?.find((x) => x.id === id);
     if (!r || r.can > 0 || cooking.includes(r.id)) return null;
   } else {
     const st = story ? bandStep(story) : null;
-    if (!st || !COOK_STEP.test(st.step) || !gatherable || !recipes || cooking.length || recipes.some((x) => x.can > 0)) return null;
-    r = newestFirst(recipes).find((x) => onlyGather(x.uses, gatherable));
+    b = Math.max(1, opt?.batch ?? 1);
+    if (!st || !COOK_STEP.test(st.step) || !opt || !recipes || cooking.length || recipes.some((x) => x.can >= b)) return null;
+    r = gatherDish(recipes, { ...opt, have });
     if (!r) return null;
   }
   const short = Object.entries(r.uses)
-    .map(([f, n]): [string, number] => [f, n - have(f)])
+    .map(([f, n]): [string, number] => [f, n * b - have(f)])
     .filter(([, n]) => n > 0);
-  return short.length ? { dish: r.id, short } : null;
+  if (!short.length) return null;
+  /* 名指しの無い手順: 足りない食材がどれも島に出ていなければ、いまある分（1皿でも）を作りに行く */
+  if (!id && opt?.out && !short.some(([f]) => opt.out!(f)) && recipes?.some((x) => x.can > 0)) return null;
+  return { dish: r.id, short };
 }
 
 /** 出ている採集ポイント（口の `gather.points` のうち、ここが読む所） */
