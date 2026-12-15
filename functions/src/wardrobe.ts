@@ -58,6 +58,7 @@ import {
   saveRole,
   shapeFull,
   storageUrl,
+  wear4Of,
   type Held,
   type Json,
   type Role,
@@ -248,6 +249,11 @@ async function readShelf(id: string, had: Json): Promise<Json> {
       outfit: typeof w.outfit === "string" ? w.outfit : null,
       /* 持つ料理（0057）。絵には焼いていないので、画面は上に重ねて出す */
       dish: heldOf(w.dish),
+      /* Ver.4 の着せ替えの写し（手に持つ品と連れて歩く子。V-A06-1・
+         V-C09-4）。アラートの名簿と同じ形・同じ関数（`wear4Of`）。
+         Ver.4 がまだ写していなければ null で、画面は `dish` を描く
+         （`/me` の立ち位置がアラートと同じ姿を出す。`wearOf`） */
+      wear4: wear4Of(w),
     },
     outfits,
   };

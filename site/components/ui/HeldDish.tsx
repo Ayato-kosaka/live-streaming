@@ -26,7 +26,7 @@
  * 料理の `<img>` にまで当たらないように。読めなかった料理は、何も出ないだけで済む。
  */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { dishSrc, heldRect, type Held } from "@/lib/held";
+import { PHOTO_EDGE, PHOTO_EDGE_BOTTOM, dishSrc, heldRect, type Carry, type Held } from "@/lib/held";
 
 /** 読み終わった料理の絵。2回目からは待たずに出す */
 const READY = new Set<string>();
@@ -115,6 +115,25 @@ function frameOf(img: HTMLImageElement, cs: CSSStyleDeclaration) {
   return { x: l + offset(ox, cw - w), y: t + offset(oy, ch - h), w, h };
 }
 
+/** 写真を、アラートと同じ白い縁の1枚にする（縁の幅は品の正方形の一辺に対する割合。下の縁だけ太い） */
+function photoOf(dish: CSSProperties): CSSProperties {
+  const w = typeof dish.width === "number" ? dish.width : 0;
+  return {
+    ...dish,
+    boxSizing: "border-box",
+    padding: `${w * PHOTO_EDGE}px ${w * PHOTO_EDGE}px ${w * PHOTO_EDGE_BOTTOM}px`,
+    borderRadius: w * 0.03,
+    /* 2枚重ね: 上は写真（中身の箱いっぱい）、下は白（縁まで） */
+    backgroundImage: `${dish.backgroundImage}, linear-gradient(#fff, #fff)`,
+    backgroundSize: "cover, auto",
+    backgroundPosition: "center, center",
+    backgroundRepeat: "no-repeat, no-repeat",
+    backgroundOrigin: "content-box, border-box",
+    backgroundClip: "content-box, border-box",
+    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.25)",
+  };
+}
+
 /** 隣の `<img>` を測って、料理を置く箱を出す。まだ測れなければ null */
 function lay(img: HTMLImageElement, held: Held, src: string): Laid | null {
   if (!img.complete || !img.naturalWidth || !img.naturalHeight || !img.offsetWidth) return null;
@@ -159,9 +178,14 @@ function lay(img: HTMLImageElement, held: Held, src: string): Laid | null {
 /**
  * `<img>` で出している人の上に、料理を重ねる。**その `<img>` のすぐ後ろに置く。**
  * 持っていなければ何も描かない。
+ *
+ * `carry` を渡すと、料理の代わりに Ver.4 の手に持つ品（料理・珍品・外食と名所の写真。`lib/held.ts` の `wearOf`）を
+ * 同じ位置の決まり（C-13）で重ねる。写真はアラートと同じ白い縁の1枚（`PHOTO_EDGE`）
  */
-export function HeldOver({ held }: { held?: Held | null }) {
-  const src = held ? dishSrc(held.dish) : null;
+export function HeldOver({ held: held0, carry }: { held?: Held | null; carry?: Carry | null }) {
+  const held: Held | null | undefined = carry !== undefined ? (carry ? { dish: carry.src, x: carry.x, y: carry.y, s: carry.s } : null) : held0;
+  const photo = !!carry?.photo;
+  const src = carry !== undefined ? (carry?.src ?? null) : held ? dishSrc(held.dish) : null;
   const me = useRef<HTMLSpanElement | null>(null);
   const [laid, setLaid] = useState<Laid | null>(null);
   const on = !!held && !!src;
@@ -200,7 +224,8 @@ export function HeldOver({ held }: { held?: Held | null }) {
   if (!on) return null;
   return (
     <span ref={me} aria-hidden data-held="" style={laid ? laid.box : { display: "none" }}>
-      {laid && <span style={laid.dish} />}
+      {laid && !photo && <span style={laid.dish} />}
+      {laid && photo && <span style={photoOf(laid.dish)} />}
     </span>
   );
 }

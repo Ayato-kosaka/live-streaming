@@ -14,7 +14,7 @@ import IslandMe from "@/components/live/IslandMe";
 import MeHero from "./MeHero";
 import { outfitPic, useMyShelf, wornOutfit } from "./Wardrobe";
 import WearDoor from "@/components/wardrobe/WearDoor";
-import { heldOf } from "@/lib/held";
+import { heldOf, wearOf } from "@/lib/held";
 import MyStuff, { type Bag } from "./MyStuff";
 import ReadAgain, { WaitingPanel } from "./ReadAgain";
 import { TOOL_LINE } from "./tools";
@@ -152,6 +152,9 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
         wear={wornSrc && shelf.s.st === "ok" ? { id: shelf.s.who, src: wornSrc } : undefined}
         /* 棚が読めていれば、持つ料理もそこから（島の便りより新しい）。前の口は欄を返さない */
         held={shelf.s.st === "ok" && shelf.s.w.wearing.dish !== undefined ? heldOf(shelf.s.w.wearing.dish) : undefined}
+        /* Ver.4 の着せ替えを写した人は、その品（図鑑から選んだ料理・珍品・写真）。アラートと同じ `wearOf` で決める
+           （写していない人は undefined で、上の持つ料理のまま） */
+        carry={shelf.s.st === "ok" && shelf.s.w.wearing.wear4 ? wearOf({ wear4: shelf.s.w.wearing.wear4 }).carry : undefined}
       />
 
       {/* 島の管理（`/me/desk`）。**あやとだけ。じぶんのものより上。**

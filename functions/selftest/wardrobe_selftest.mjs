@@ -505,6 +505,23 @@ async function run(mod, loud) {
   check("9o hasCharacter は、結んだチャンネルで1人だけ当たる人だけ true（くらしの口の wear の前。G-28）",
     JSON.stringify(has) === JSON.stringify([true, true, false, false, false]), JSON.stringify(has));
 
+  /* 9p: Ver.4 の着せ替えの写し（`wearing.item`・`wearing.pet`）を、棚の答えにアラートの名簿と同じ形（`wear4`）で返す。
+     `/me` の立ち位置が、アラートと同じ姿（Ver.4 の品）を出すため。写していない人は null（画面は `dish` を描く） */
+  r = await call(mod, "GET", "/me/wardrobe", "Bearer a");
+  const before4 = r.body?.wearing?.wear4;
+  const had4 = DOCS.get(`islandCharacter/${CH_A}`);
+  DOCS.set(`islandCharacter/${CH_A}`, {...had4, wearing: {...(had4?.wearing ?? {}),
+    item: {key: "d:hottarakashi-bread:2", hold: {kind: "dish", recipe: "hottarakashi-bread"},
+      x: 0.7, y: 0.6, s: 0.3, at: 1, by: "uid-a"}, pet: "kitten"}});
+  r = await call(mod, "GET", "/me/wardrobe", "Bearer a");
+  const w4 = r.body?.wearing?.wear4;
+  check("9p 棚の答えに Ver.4 の着せ替えの写し（wear4）が、アラートの名簿と同じ形で乗る（写す前は null。写した人・品の鍵は返さない）",
+    before4 === null && r.status === 200 && w4?.item?.hold?.kind === "dish" &&
+    w4?.item?.hold?.recipe === "hottarakashi-bread" && w4?.item?.x === 0.7 && w4?.pet === "kitten" &&
+    !("by" in (w4?.item ?? {})) && !("key" in (w4?.item ?? {})),
+    `${r.status} 前 ${JSON.stringify(before4)} 後 ${JSON.stringify(w4)}`);
+  DOCS.set(`islandCharacter/${CH_A}`, had4);
+
   return failed;
 }
 
@@ -563,6 +580,8 @@ const CONTROLS = [
     "9j 全身の絵を着替えても、持つ料理は残る"],
   ["変わらなければ枠を使わない", ["if (plan.changed) {", "if (true) {"],
     "9f 同じものをもう一度写しても枠を使わない"],
+  ["棚の答えに Ver.4 の写しを載せない", ["wear4: (0, islandCharacter_1.wear4Of)(w),", "wear4: null,"],
+    "9p 棚の答えに Ver.4 の着せ替えの写し（wear4）が、アラートの名簿と同じ形で乗る（写す前は null。写した人・品の鍵は返さない）"],
 ];
 
 console.log("\n# 対照（守りを1つ外すと、その確かめだけが落ちるか）");
