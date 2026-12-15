@@ -293,7 +293,8 @@
 }
 .dl5-face > img { width: 44px; height: auto; min-height: 44px; object-fit: cover; object-position: 50% 0; transform: scale(1.7); transform-origin: 50% 8%; }
 .dl5-line { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.375; }
-.dl5-line b { margin-right: 6px; color: var(--u4-head); font-size: 13px; font-weight: 900; }
+/* 話し手の名札は、話す1行と同じ 16px（VU-1。12/14 の所見で 13px だった）。色と太さで分ける */
+.dl5-line b { margin-right: 6px; color: var(--u4-head); font-size: 16px; font-weight: 900; }
 .dl5-art { justify-self: center; width: 36px; height: 36px; object-fit: contain; }
 .dl5-what { font-size: 16px; font-weight: 800; }
 .dl5-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; min-height: 28px; }

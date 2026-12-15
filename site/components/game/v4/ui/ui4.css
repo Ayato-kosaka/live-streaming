@@ -261,7 +261,8 @@
   background: var(--u4-ground-2);
   color: var(--u4-ink);
   font: inherit;
-  font-size: 15px;
+  /* 札の字も本文と同じ 16px（VU-1。12/14 の所見で 15px だった） */
+  font-size: 16px;
   font-weight: 800;
   cursor: pointer;
 }

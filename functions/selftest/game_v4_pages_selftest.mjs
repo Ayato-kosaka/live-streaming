@@ -313,6 +313,28 @@ const checks = [
     },
   },
   {
+    key: "u-16",
+    name: "VU-1 字: 板の札・デイリーの話し手の名札・配信での姿の名札は 16px 以上。配信での姿の名札は「…」で切らずに2行まで折り返し、絵の背はその段を引く",
+    run: (e) => {
+      /* 決まりの中身（セレクタが行頭に在る最初の1つ）と、その font-size の値（字を数で取り出すので正規表現にしない） */
+      const body = (file, sel) => {
+        const css = e.css[file];
+        const at = css.indexOf(`\n${sel} {`);
+        return at < 0 ? null : css.slice(at, css.indexOf("}", at));
+      };
+      for (const [file, sel] of [["ui/ui4.css", ".u4-tab"], ["screens4.css", ".dl5-line b"], ["wardrobe.css", ".wd-mini-plate"]]) {
+        const r = body(file, sel);
+        const px = r === null ? NaN : parseFloat(r.split("font-size:")[1] ?? "");
+        if (!(px >= 16)) return `${sel}（${file}）の字が 16px 未満（${r === null ? "決まりが無い" : `${px}px`}）`;
+      }
+      const plate = body("wardrobe.css", ".wd-mini-plate");
+      if (/white-space: nowrap;/.test(plate) || !/-webkit-line-clamp: 2;/.test(plate)) return "配信での姿の名札が1行で「…」に切れる（16px では1行に5字半しか入らない）";
+      const panel = e.v4src["wardrobe/WearPanel.tsx"] ?? "";
+      if (!panel.includes("height={MINI_H - 18 - MINI_PLATE}")) return "配信での姿の絵の背が、名札の段（MINI_PLATE）を引いていない（2行の名札で足が切れる）";
+      return true;
+    },
+  },
+  {
     key: "s-now",
     name: "VS-25 送る時: いまの手順がその板の「開く」のときだけ送り、物語を読む前と別の手順のときは送らない",
     run: async (e) => {
@@ -560,6 +582,8 @@ async function envOf(patches) {
       "ui/ui4.css": read("site/components/game/v4/ui/ui4.css"),
       "help4.css": read("site/components/game/v4/help4.css"),
       "hobby4.css": read("site/components/game/v4/screens/hobby/hobby4.css"),
+      "screens4.css": read("site/components/game/v4/screens/screens4.css"),
+      "wardrobe.css": read("site/components/wardrobe/wardrobe.css"),
     },
     open: OPEN,
     story: clone(STORY),
@@ -632,6 +656,12 @@ async function envOf(patches) {
     case "f-nowrap": env.css["ui/ui4.css"] = env.css["ui/ui4.css"].replace(/(\n\.u4-notice \{\n)/, "$1  white-space: nowrap;\n"); break;
     case "f-grow": env.css["ui/ui4.css"] = env.css["ui/ui4.css"].replace(/(\n\.u4-cell \{[^}]*?)  min-height: 0;\n/, "$1"); break;
     case "f-copy": env.css["hobby4.css"] += "\n.hb5-cell .u4-cell { min-height: 0; overflow: hidden; }\n"; break;
+    case "g-tab": env.css["ui/ui4.css"] = env.css["ui/ui4.css"].replace(/(\n\.u4-tab \{[^}]*?font-size: )16px/, "$115px"); break;
+    case "g-name": env.css["screens4.css"] = env.css["screens4.css"].replace(/(\n\.dl5-line b \{[^}]*?font-size: )16px/, "$113px"); break;
+    case "g-plate": env.css["wardrobe.css"] = env.css["wardrobe.css"].replace("-webkit-line-clamp: 2;", "white-space: nowrap;"); break;
+    case "g-feet":
+      env.v4src["wardrobe/WearPanel.tsx"] = env.v4src["wardrobe/WearPanel.tsx"].replace("height={MINI_H - 18 - MINI_PLATE}", "height={MINI_H - 40}");
+      break;
     case "w-width":
       env.v4src["Help4.tsx"] = env.v4src["Help4.tsx"].replace('querySelector(":scope > .u4-body")', 'querySelector(":scope")');
       break;
@@ -699,6 +729,10 @@ const breaks = {
   "f-nowrap": {why: "知らせを1行に戻した（white-space: nowrap。12/14 の所見で長い字が右へはみ出した）", red: [C["u-fit"]]},
   "f-grow": {why: "品のマスから min-height: 0 を外した（縦長の絵でマスが縦に伸びる）", red: [C["u-fit"]]},
   "f-copy": {why: "趣味の画面に、品のマスの決まりの写しを戻した", red: [C["u-fit"]]},
+  "g-tab": {why: "板の札の字を 15px に戻した（12/14 の所見）", red: [C["u-16"]]},
+  "g-name": {why: "デイリーの話し手の名札を 13px に戻した（12/14 の所見）", red: [C["u-16"]]},
+  "g-plate": {why: "配信での姿の名札を1行（「…」で切る）に戻した", red: [C["u-16"]]},
+  "g-feet": {why: "配信での姿の絵の背を、名札の段を見ない前の式に戻した", red: [C["u-16"]]},
   "o-now": {why: "いまの手順かどうかを見ずに送る", red: [C["s-now"]]},
   "o-once": {why: "送った覚えを見ない（2回目も送る）", red: [C["s-once"]]},
   "o-retry": {why: "not-now で断られても忘れて送り直す", red: [C["s-once"]]},

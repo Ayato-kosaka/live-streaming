@@ -68,7 +68,8 @@
 .wd-mini-box {
   position: relative;
   display: grid;
-  grid-template-rows: 28px 1fr;
+  /* 名札の段は `WearPanel.tsx` の MINI_PLATE と同じ数 */
+  grid-template-rows: 48px 1fr;
   gap: 6px;
   padding: 6px;
   box-sizing: border-box;
@@ -77,18 +78,24 @@
   overflow: hidden;
 }
 .wd-mini-plate {
-  display: block;
+  /* 2行まで。6字を超える名前も「…」で切らずに読める（16px では1行に5字半しか入らない） */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  align-self: center;
   overflow: hidden;
-  padding: 0 8px;
-  border-radius: 999px;
+  padding: 4px 6px;
+  border-radius: 14px;
   background: var(--u4-ground);
   color: var(--u4-ink);
-  font-size: 12px;
+  /* 画面の字は 16px 以上（VU-1。12/14 の所見で 12px だった） */
+  font-size: 16px;
   font-weight: 900;
-  line-height: 28px;
+  line-height: 20px;
   text-align: center;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  /* 2行のときは行の長さをそろえる（「ためしのひ／と」のように1字だけ落ちない） */
+  text-wrap: balance;
 }
 .wd-mini-char { position: relative; min-height: 0; }
 
