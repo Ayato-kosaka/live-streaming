@@ -30,7 +30,7 @@
  * | 島の上 | Ver.4 の島の定義（`district.ts` の `ISLAND4`。実際に組んだ値）と、画面のコード | 野鳥冒険の巣箱の柱・桟橋・鶏小屋（野鳥の巣箱）・動物病院・園芸の畑・きせかえ小屋・種の小屋の流用・冒険の道しるべ・V3 のかまどの輪（`STOVES`） |
  * | 絵 | 画面のコード | 旧版だけの絵の鍵（巣箱・冒険の門・野鳥・動物病院・きせかえ小屋）と、メニューの借りた絵（`/game/ui/menu4/` の外の絵） |
  * | 文言 | 画面のコード | 旧版の字（野鳥・冒険・きせかえ小屋・かまど・導入クエスト・園芸・動物病院・巣箱・桟橋 ほか）と、旧版の字の表（`components/game/words.ts`）を読む import |
- * | 遊び方 | 遊び方の面（`site/app/play/`・`site/content/play.ts`・`play4.ts`） | 版を分ける定数 `PLAY_VERSION`・旧版の字・借りた絵（島の絵の写し・旧版の画面の写し・ほったらかしパン） |
+ * | 遊び方 | 遊び方の面（`site/app/play/`・`site/content/play.ts`・`play4.ts`） | 版を分ける定数 `PLAY_VERSION`・旧版の字・借りた絵（島の絵の写し・旧版の画面の写し・ほったらかしパン）・図の置き場（`/play/fig/`）の外の絵の道と、島の絵を鍵で引く呼び出し（面の道しるべの札 `.tile-icon` は図ではないので数えない） |
  * | 外部の連携 | アラートへ渡す口（`functions/src/islandCharacter.ts`）とアラート（`app/alertbox/`） | 連れて歩く子・料理以外の手に持つ品を読まない（V3 の `wearing.dish` だけを読む） |
  * | 検証用の画面 | `site/components/game/v4/` の `*Bench.tsx` 以外 | `*Bench` を import している行（VU-12・§36.5） |
  *
@@ -300,6 +300,13 @@ const IMG_PATH = /["'`](\/[^"'`\s]+\.(?:webp|png|jpe?g|svg|gif))["'`]/g;
 const ART_CALL = /\b(?:art|gameSize|sceneDish|menuTileArt|tileImg|materialArt|pic)\(\s*["'`]/;
 /** 遊び方の面の借りた絵（島の絵の写しを立てる・旧版の画面の写し・ほったらかしパン） */
 const PLAY_BORROWED = /<Stand\b|<Ayato\b|<Shot\b|\/play\/shot\/|hottarakashi-bread/g;
+/**
+ * 遊び方の面の図の置き場（VU-39「図は実際のゲームの画面の撮影から作る」。`site/public/play/fig/<id>.webp`）。
+ * 面に出す絵の道はここの図だけ。ほかの絵の道（`/game/…` の島の絵・旧版の画面の写しなど）は借りた絵として数える
+ */
+const PLAY_FIG = "/play/fig/";
+/** 面の道しるべの札（ほかの面へのリンクの札。サイトの全部の面で同じ形）。図ではないので、その行の絵は数えない */
+const PLAY_TILE = /className="tile-icon"/;
 
 /* ================================================================ 島の定義 */
 
@@ -465,6 +472,13 @@ export async function census(o = {}) {
       for (const m of text.matchAll(OLD_WORDS)) add("howto", f, n, `旧版の字「${m[0]}」`);
       for (const m of text.matchAll(OLD_WORDS_PLAY)) add("howto", f, n, `旧版の字「${m[0]}」`);
       for (const m of text.matchAll(PLAY_BORROWED)) add("howto", f, n, `借りた絵 ${m[0]}`);
+      if (!PLAY_TILE.test(text)) {
+        /* 図の置き場の外の絵の道（上の借りた絵で数えたものは2回数えない） */
+        for (const m of text.matchAll(IMG_PATH)) {
+          if (!m[1].startsWith(PLAY_FIG) && !new RegExp(PLAY_BORROWED.source).test(m[1])) add("howto", f, n, `図の外の絵 ${m[1]}`);
+        }
+        if (ART_CALL.test(text)) add("howto", f, n, `島の絵を鍵で引く ${text.trim().slice(0, 60)}`);
+      }
     });
   }
   /* 版の定数は、遊び方の面の外（索引・llms.txt・ほかの面）にも置かない */

@@ -176,7 +176,7 @@ export const SEL = {
 /** 確かめの口（手元の配りで `?v4mock=1` のときだけ出る。`site/components/game/v4/Isle4.tsx` の `Game4Hook`） */
 export const HOOK = "__game4";
 
-/** 5つの趣味（メニューのタイルの id・板の id・名前） */
+/** 5つの趣味（メニューのタイルの id・名前）。趣味の画面の板は `hobby:<id>`（`site/components/game/v4/slot4.ts` の `hobbyBoard4`） */
 const HOBBIES = [
   { id: "travel", name: "旅歩き" },
   { id: "cook", name: "クッキング" },
@@ -184,12 +184,16 @@ const HOBBIES = [
   { id: "photo", name: "名所写真家" },
   { id: "pet", name: "ペット" },
 ];
-/** 趣味の画面に在ってほしいタブ（V3 の情報設計を引き継ぐ。オーナー 2026-12-14 の4） */
+/**
+ * 趣味の画面に在ってほしい札（V3 の情報設計を引き継ぐ。オーナー 2026-12-14 の4。VU-20・VU-23）。
+ * ペットは島の発展の行を持たないので、3つ目が「お世話」（`screens/hobby/Hobby4.tsx` の `TABS`）
+ */
 const HOBBY_TABS = [
   { id: "mastery", text: "習熟度" },
   { id: "dex", text: "図鑑" },
   { id: "quest", text: "島クエスト" },
 ];
+const PET_TABS = [...HOBBY_TABS.slice(0, 2), { id: "care", text: "お世話" }];
 
 /** 物語の NPC の名前（決めるボタンは「（名前）と話す」。`site/components/game/v4/story/script.ts` の `NPCS`） */
 const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takashi: "タカシおじさん", chef: "シェフおじ", fred: "フレッド" };
@@ -232,11 +236,11 @@ export const SCENES = [
   { id: "route", label: "行き方", do: [["tile", "route"], ["wait", 800], ["sheetShots"]] },
   ...HOBBIES.flatMap((h) => [
     { id: `tile-${h.id}`, label: `${h.name}（メニューの趣味）`, do: [["tile", h.id], ["wait", 800], ["shot"]] },
-    { id: `hobby-${h.id}`, label: `${h.name}の画面`, do: [["board", h.id], ["wait", 1200], ["sheetShots"]] },
-    ...HOBBY_TABS.map((t) => ({
+    { id: `hobby-${h.id}`, label: `${h.name}の画面`, do: [["board", `hobby:${h.id}`], ["wait", 1200], ["sheetShots"]] },
+    ...(h.id === "pet" ? PET_TABS : HOBBY_TABS).map((t) => ({
       id: `hobby-${h.id}-${t.id}`,
       label: `${h.name}：${t.text}タブ`,
-      do: [["board", h.id], ["wait", 800], ["tab", t.text], ["wait", 600], ["shot"]],
+      do: [["board", `hobby:${h.id}`], ["wait", 800], ["tab", t.text], ["wait", 600], ["shot"]],
     })),
   ]),
   { id: "studio", label: "ショート編集所（メニュー）", do: [["tile", "studio"], ["wait", 800], ["sheetShots"]] },
