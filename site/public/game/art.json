@@ -151,23 +151,23 @@
  },
  "bus-terminal": {
   "src": "/game/facility/bus-terminal.webp",
-  "w": 6756,
-  "h": 3295,
+  "w": 8055,
+  "h": 3247,
   "anchor": [
-   0.491,
-   0.969
+   0.497,
+   0.959
   ],
   "lo": {
    "src": "/game/lo/facility/bus-terminal.webp",
-   "w": 1689,
-   "h": 824,
-   "of": "a0912c99ad7b"
+   "w": 2014,
+   "h": 812,
+   "of": "91e298b7b8b7"
   },
   "md": {
    "src": "/game/md/facility/bus-terminal.webp",
-   "w": 3378,
-   "h": 1648,
-   "of": "a0912c99ad7b"
+   "w": 4028,
+   "h": 1624,
+   "of": "91e298b7b8b7"
   }
  },
  "cafe-block": {

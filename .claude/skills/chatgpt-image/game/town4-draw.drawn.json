@@ -1,77 +1,71 @@
 {
  "bus-terminal": {
-  "job": "bus-terminal2",
-  "v": 2,
-  "prompt_sha": "6ee40ac0d5",
-  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b215171-262c-83e8-8faf-7ab21ded894d",
+  "job": "bus-terminal3",
+  "v": 3,
+  "prompt_sha": "4f0bef4abe",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2162bf-0ca0-83ec-989d-9a9f2f0c2008",
   "drawn": "2026-12-15",
   "step": 4,
-  "thread": "s4-bus-terminal-v2",
+  "thread": "s4-bus-terminal-v3",
   "refs": [
    "ref-home-new-1-home-new-13-cd864eeb.png",
    "ref-art-legends-rotunda-835f0c22.png"
   ],
+  "why": "A3: あずまや（3.7）・浴場（7.4）に寄った。A7: 待合のガラスが半透明で来た。屋根と待合を深い緑青に、待合を塗った壁に",
+  "haze_dropped": 5347,
   "upscaled": {
    "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
-   "x": 3.778,
-   "obj_h": 3001
+   "x": 4.498,
+   "obj_h": 3000
   },
   "file": "/game/facility/bus-terminal.webp",
-  "w": 6756,
-  "h": 3295,
+  "w": 8055,
+  "h": 3247,
   "anchor": [
-   0.491,
-   0.969
+   0.497,
+   0.959
   ],
   "cutout": false,
-  "specks_dropped": 59,
-  "obj_h_raw": 794,
+  "specks_dropped": 11,
+  "obj_h_raw": 667,
   "need_h": 1666.7,
-  "scale": 3.7783,
-  "bytes": 648584,
+  "scale": 4.4978,
+  "bytes": 600356,
   "shadow": {
-   "px": 7595,
-   "q95_before": 243,
-   "scale": 0.473
+   "px": 11123,
+   "q95_before": 221,
+   "scale": 0.52
   },
   "ppu": {
    "px_per_unit": 10.0,
    "h": 300.0,
-   "obj_h": 3001,
-   "q": 70
+   "obj_h": 3000,
+   "q": 73
   },
   "checks": {
    "A1": {
     "ok": true,
-    "value": "物の背 794px（焼いた背 3001px） / 要 1667px"
+    "value": "物の背 667px（焼いた背 3000px） / 要 1667px"
    },
    "A6": {
     "ok": true,
-    "value": "上45%の白 14.7%"
+    "value": "上45%の白 8.5%"
    },
    "A7": {
-    "ok": false,
-    "value": "影でない半端な alpha 48911px（物の 5.12%。湯気・煙なら目で見る）・白い縁 0/10399（0.00%）・穴 8（39340px。目で見る）・離れた粒 0"
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/10292（0.00%）・穴 4（67700px。目で見る）・離れた粒 0"
    },
    "A8": {
     "ok": true,
-    "value": "縁差 0.012・暗5% 0.45・彩度 0.32・影 27.9・影の重心 +239px（右が +）・色 #7A8195・黄土の上で 中央値 29.8 段・90%点 51.0 段暗く（線 10・25。6398px）"
+    "value": "縁差 0.016・暗5% 0.31・彩度 0.39・影 8.2・影の重心 +180px（右が +）・色 #636B84・黄土の上で 中央値 25.3 段・90%点 49.7 段暗く（線 10・25。9790px）"
    },
    "A9": {
     "ok": true,
-    "value": "足元の線 左 -0.0°・右 -0.1°（戸口の向きは目で見る）"
+    "value": "足元の線 左 -0.0°・右 +0.0°（戸口の向きは目で見る）"
    },
    "A11": {
     "ok": true,
-    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 1.2%"
-   },
-   "A2": {
-    "ok": true,
-    "value": "いちばん重なる相手 han・IoU 0.546（12品で）"
-   },
-   "A3": {
-    "ok": false,
-    "value": "いちばん近い相手 gazebo・ΔE2000 3.7（10軒で）"
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
    }
   }
  },
