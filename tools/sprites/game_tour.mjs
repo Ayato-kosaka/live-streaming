@@ -202,6 +202,11 @@ export const SEL = {
   storyChoice: ".st4-isle .st4-choices button:not(:disabled)",
   /** 住人との会話の板 */
   folkTalk: ".gt",
+  /** 宿の台所のコンロ（`screens/place/StoveRow4.tsx`。`aria-label` が「火にかける」「いま押す」「受け取る」「作っています」） */
+  stove: ".kc4-stove",
+  /** 画面が「待っている」と示す札（物語の待ちの残り時間 `story/Steps.tsx`・施設の残り時間 `screens/place/Time4.tsx`） */
+  waitStory: ".st4-left:not(.is-ready)",
+  waitTime: ".tm4[role=progressbar]",
 };
 
 /** 確かめの口（手元の配りで `?v4mock=1` のときだけ出る。`site/components/game/v4/Isle4.tsx` の `Game4Hook`） */
@@ -334,6 +339,31 @@ export const VIDEOS = [
     pace: 900,
     do: [["menu"], ["wait", 600], ["tile", "level"], ["wait", 1500], ["close"], ["wait", 1500], ["menu?"], ["wait", 600], ["closeMenu"]],
   },
+  /*
+   * **通しのプレイ**（`docs/island-standards.md` §36.6。`play: true`）。受入の巡回の既定には入れず、`tools/sprites/game_play.mjs`
+   * が名指しして回す（手助けなし・止まった手順で終了コード 1）。画面の操作だけで進め、状態は差し込まない
+   */
+  {
+    id: "play",
+    label: "通しのプレイ（新規。最初の会話から5つの趣味が全部開くまで）",
+    states: ["new"],
+    play: true,
+    do: [["tutorial", "hobbies"]],
+  },
+  {
+    id: "resume",
+    label: "途中で閉じて開き直す（第2話の途中で読み直し、続きから再開する）",
+    states: ["new"],
+    play: true,
+    do: [["tutorial", "until:k77:dispatch"], ["reopen"], ["tutorial", "more:2"]],
+  },
+  {
+    id: "continue",
+    label: "既存のプレイヤーのデータから続ける（帯と目的地が出て、次の手順へ進む）",
+    states: ["existing", "rich"],
+    play: true,
+    do: [["expectAim"], ["tutorial", "more:1"]],
+  },
 ];
 
 /** チュートリアルを自動で進めるときの決め */
@@ -343,7 +373,14 @@ export const TUTORIAL = {
   /** 手順が進まないまま、この秒数たったら「止まった」 */
   stallSec: Number(process.env.STALL_SEC || 25),
   /** 止まったあと、手助け（行き方で歩かせる・届かなければ主人公を置く）で先を見る。手助けした所は表に「手助け」と出す */
-  assist: process.env.ASSIST !== "0",
+  assist: process.env.ASSIST !== "0" && process.env.STRICT !== "1",
+  /**
+   * 画面が「待っている」と示している（物語の待ちの残り時間・コンロの「にこみ中」・施設の残り時間の札）あいだは、
+   * 止まりの時計を進めない。ただし1つの手順でこの秒数を超えて待ったら止まりに数える（待ちが明けない画面を見逃さない）
+   */
+  waitMaxSec: Number(process.env.WAIT_MAX_SEC || 300),
+  /** 通しのプレイの判定（`game_play.mjs`）。止まり・目標に届かない・確かめの不一致で終了コード 1 */
+  strict: process.env.STRICT === "1",
   /**
    * 手助けの行き先。`talk:<NPC>.*` は NPC の立ち位置、`go:<場所>` はその場所、`k77:pick|shake` は採集の点が決まりで、
    * それ以外の手順はこの表で引く（`place:<場所>` へ歩いて決めるボタン、`tile:<メニューの札>` はメニューから開く、
@@ -392,7 +429,19 @@ const EXT = process.env.SCRIPT ? await import(pathToFileURL(fromRoot(process.env
 const ONLY_DEVICES = pick("DEVICES", EXT.DEVICES ?? DEVICES);
 const ONLY_STATES = pick("STATES", EXT.STATES ?? STATES);
 const ONLY_SCENES = pick("SCENES", EXT.SCENES ?? SCENES);
-const ONLY_VIDEOS = ["0", "none", "no"].includes(process.env.VIDEOS || "") ? [] : pick("VIDEOS", VIDEOS);
+/**
+ * 回す動画。通しのプレイ（`play: true`）は名指ししたときだけ回す（受入の巡回の既定の「全部」には入れない）
+ * @param {string | undefined} want `VIDEOS` の字
+ * @return {object[]} 動画の台本
+ */
+export function videosFor(want) {
+  const v = (want || "").trim();
+  if (["0", "none", "no"].includes(v)) return [];
+  if (!v || v === "all") return VIDEOS.filter((x) => !x.play);
+  const ids = v.split(",").map((x) => x.trim()).filter(Boolean);
+  return VIDEOS.filter((x) => ids.some((w) => (w.endsWith("*") ? x.id.startsWith(w.slice(0, -1)) : x.id === w)));
+}
+const ONLY_VIDEOS = videosFor(process.env.VIDEOS);
 const DEBUG = process.env.DEBUG === "1";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const dbg = (...a) => DEBUG && console.log("   ·", ...a);
@@ -642,6 +691,16 @@ async function look(page) {
           folk: !!q(S.folkTalk),
           zoom: q(S.zoom)?.dataset.zoom ?? null,
           where: where ? { x: Math.round(where.x), y: Math.round(where.y), s: where.s, mode: where.mode } : null,
+          /* 画面が「待っている」と示しているか（示している字。止まりの時計を進めない） */
+          wait: (() => {
+            const all = (s) => [...document.querySelectorAll(s)].filter(vis);
+            if (all(S.waitStory).length) return "物語の待ち（残り時間）";
+            if (all(S.stove).some((b) => /を作っています$/.test(b.getAttribute("aria-label") ?? ""))) return "コンロでにこみ中";
+            if (all(S.waitTime).length) return "残り時間の札";
+            return null;
+          })(),
+          /* 押せるコンロ（`aria-label`） */
+          stoves: [...document.querySelectorAll(S.stove)].filter((b) => vis(b) && !b.disabled && b.tagName === "BUTTON").map((b) => b.getAttribute("aria-label") ?? ""),
         };
       },
       [{ ...SEL, tile: undefined }, HOOK],
@@ -654,6 +713,7 @@ class Missing extends Error {}
 /** 島を開いて近景に降りる。`cover` なら表紙から「島を歩く」を押して降りる */
 async function boot(t, { cover = true } = {}) {
   const { page } = t;
+  const me0 = t.server.stats.me;
   const q = cover ? "?v4mock=1" : "?v4mock=1&walk=1";
   await page.goto(`${ORIGIN}/index.html${q}`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   if (cover) {
@@ -666,8 +726,8 @@ async function boot(t, { cover = true } = {}) {
     [{ frame: SEL.frame, play: SEL.play }, HOOK],
     { timeout: 120_000 },
   );
-  /* 最初のくらし（`me`）が届いて、帯と決めるボタンが出るまで */
-  for (let i = 0; i < 40 && t.server.stats.me < 1; i++) await sleep(250);
+  /* 最初のくらし（`me`）が届いて、帯と決めるボタンが出るまで（開き直したときは、開き直したあとの1回） */
+  for (let i = 0; i < 40 && t.server.stats.me <= me0; i++) await sleep(250);
   await sleep(1200);
   /* 起きたての近景の倍率を控える（`peek` の倍率の基準。peek のあとの `where().s` は peek の倍率になるので使わない） */
   const w = (await look(page)).where;
@@ -877,7 +937,11 @@ async function op(t, [name0, ...args]) {
       case "fullShot":
         return shot(t, "full", { fullPage: true });
       case "tutorial":
-        return tutorial(t);
+        return tutorial(t, args[0]);
+      case "reopen":
+        return reopen(t);
+      case "expectAim":
+        return expectAim(t);
       case "walkTo":
         return walkTo(t, args[0]);
       default:
@@ -977,41 +1041,120 @@ function stepNow(me) {
 }
 
 /**
- * 物語を、遊ぶ人と同じ押しかたで進める（帯の行き先へ「自動で歩く」・決めるボタン・物語の板の金のボタン・板の中の金のボタン）。
- * 手順が `stallSec` 進まなければ「止まった」と記録し、`assist` なら NPC・行き先・採集の場所へ主人公を置いて先を見る。
+ * **通しのプレイの目標に着いたか**（純粋な式。自己テスト `game_play_selftest.mjs` が見る）。
+ * - `end`（既定）: 物語の手順が無くなった
+ * - `hobbies`: 5つの趣味が全部開いた
+ * - `until:<手順>`: いまの手順がその手順になった（例 `until:k77:dispatch`＝第2話の途中）
+ * - `more:<n>`: 手順が n 回進んだ
+ * @param {string} goal 目標
+ * @param {{ step: string | null, hobbies: Record<string, unknown>, moved: number }} at いまの様子
+ * @return {boolean} 着いたか
  */
-async function tutorial(t) {
+export function goalReached(goal, { step, hobbies, moved }) {
+  const g = String(goal || "end");
+  if (g === "hobbies") return HOBBIES.every((h) => !!hobbies?.[h.id]);
+  if (g.startsWith("until:")) return step === g.slice(6);
+  if (g.startsWith("more:")) return moved >= Number(g.slice(5));
+  return !step;
+}
+
+/**
+ * **止まったか**（純粋な式）。画面が「待っている」と示していた時間は止まりの時計に入れない（`idleMs` は待ちを除いた秒）。
+ * ただし1つの手順で待ちが `waitMaxSec` を超えたら止まりに数える。
+ * @param {{ idleMs: number, waitMs: number, stallSec: number, waitMaxSec: number }} c 時計
+ * @return {"idle" | "wait" | null} 止まった理由（止まっていなければ null）
+ */
+export function stallOf({ idleMs, waitMs, stallSec, waitMaxSec }) {
+  if (waitMs > waitMaxSec * 1000) return "wait";
+  if (idleMs > stallSec * 1000) return "idle";
+  return null;
+}
+
+/**
+ * **通しのプレイの判定**（純粋な式）。動画の行（`runVideo` の `row`）から、合格か・落ちた理由を出す。
+ * 落ちるのは: 動画が回り切らない（操作が「無い」・失敗）／物語が止まった／目標に届かない／開き直して続きから始まらない／
+ * 既存の人で帯か目的地が出ない
+ * @param {object} row 動画の行
+ * @return {{ pass: boolean, why: string[] }} 判定
+ */
+export function judgePlay(row) {
+  const why = [];
+  const n = row.notes ?? {};
+  for (const st of n.tutorial?.stalls ?? []) why.push(`止まった: ${stepLabel(st.step)}（${st.sec}秒・${st.kind === "wait" ? "待ちが明けない" : "進まない"}）`);
+  for (const r of n.tutorial?.runs ?? []) if (!r.reached && !(n.tutorial?.stalls ?? []).length) why.push(`目標「${r.goal}」に届かない（最後の手順 ${stepLabel(r.end)}）`);
+  if (n.resume && !n.resume.same) why.push(`開き直したら続きから始まらない（前 ${stepLabel(n.resume.before)} → 後 ${stepLabel(n.resume.after)}・帯「${n.resume.band ?? "無し"}」）`);
+  if (n.aim && !n.aim.ok) why.push(`帯と目的地が出ない（帯「${n.aim.band ?? "無し"}」・自動で歩く ${n.aim.auto ? "有り" : "無し"}・決めるボタン「${n.aim.act ?? "無し"}」）`);
+  if (!row.ok && row.reason && !why.length) why.push(row.reason);
+  if (!row.ok && !why.length) why.push("回し切れなかった");
+  return { pass: row.ok && !why.length, why };
+}
+
+/** コンロの押す順（合図に応える → できた品を受け取る → こげた鍋を片づける → 空いたコンロで火にかける） */
+const STOVE_ORDER = [/いま押す$/, /を受け取る$/, /片づける$/, /火にかける$/];
+
+/**
+ * 物語を、遊ぶ人と同じ押しかたで進める（帯の行き先へ「自動で歩く」・決めるボタン・物語の板の金のボタン・板の中の金のボタン・
+ * 台所のコンロ）。手順が `stallSec` 進まなければ「止まった」と記録し、`assist` なら NPC・行き先・採集の場所へ主人公を置いて先を見る。
+ * 画面が「待っている」と示しているあいだは止まりの時計を進めない（`stallOf`）。
+ * 1本の動画で何度呼んでもよい（記録は足していく）。`goal` は `goalReached` の目標
+ * @param {object} t 撮る回の持ち物
+ * @param {string} [goal] 目標
+ */
+async function tutorial(t, goal = "end") {
   const { page, server } = t;
   const T = TUTORIAL;
-  const t0 = Date.now();
-  const sec = () => Math.round((Date.now() - t0) / 1000);
+  t.t0 ??= Date.now();
+  const r0 = Date.now();
+  const sec = () => Math.round((Date.now() - t.t0) / 1000);
+  const prev = t.notes.tutorial ?? { steps: [], stalls: [], hobbies: {}, runs: [], waits: {} };
   const log = [];
   const stalls = [];
-  const hobbies = {};
+  const hobbies = { ...prev.hobbies };
+  const waits = { ...prev.waits };
   let step = undefined;
-  let changed = Date.now();
+  let moved = -1;
+  let idleFrom = Date.now();
+  let waitMs = 0;
+  let lastTick = Date.now();
   let assisted = null;
+  let reached = false;
   const sheetTries = new Map();
   const noteHobbies = (me) => {
     for (const h of me?.hobbies ?? []) if (h.open && !hobbies[h.id]) hobbies[h.id] = { sec: sec(), level: me.resident?.level ?? null, by: h.by };
   };
-  while (sec() < T.maxSec) {
+  while (Date.now() - r0 < T.maxSec * 1000) {
     const me = server.last();
     noteHobbies(me);
     const now = stepNow(me);
     const s = await look(page);
+    const tick = Date.now();
     if (now !== step) {
       log.push({ sec: sec(), step: now, band: s.band ?? null, level: me?.resident?.level ?? null, assisted: assisted === step ? true : undefined });
       step = now;
-      changed = Date.now();
+      moved += 1;
+      idleFrom = tick;
+      waitMs = 0;
+    } else if (s.wait) {
+      /* 画面が待っていると示している: 止まりの時計を進めない（待った秒は手順ごとに控える） */
+      waitMs += tick - lastTick;
+      idleFrom = tick;
+      const k = now ?? "（手順なし）";
+      waits[k] = { what: s.wait, sec: Math.round(((waits[k]?.ms ?? 0) + (tick - lastTick)) / 1000), ms: (waits[k]?.ms ?? 0) + (tick - lastTick) };
     }
-    if (!now) break;
-    if (Date.now() - changed > T.stallSec * 1000) {
-      const stall = { sec: sec(), step: now, band: s.band, act: s.act, auto: s.auto, sheet: s.sheet, story: !!s.story, where: s.where, assisted: false };
+    lastTick = tick;
+    if (goalReached(goal, { step: now, hobbies, moved })) {
+      reached = true;
+      break;
+    }
+    if (!now && goal === "end") break;
+    const why = stallOf({ idleMs: tick - idleFrom, waitMs, stallSec: T.stallSec, waitMaxSec: T.waitMaxSec });
+    if (why) {
+      const stall = { sec: sec(), step: now, kind: why, band: s.band, act: s.act, auto: s.auto, sheet: s.sheet, story: !!s.story, wait: s.wait, stoves: s.stoves, where: s.where, assisted: false };
       stalls.push(stall);
-      if (!T.assist || assisted === now || !(await assist(t, now, stall))) break;
+      if (!T.assist || assisted === now || !now || !(await assist(t, now, stall))) break;
       assisted = now;
-      changed = Date.now();
+      idleFrom = Date.now();
+      waitMs = 0;
       continue;
     }
     const gain = await page.$(".u4-gain button.u4-btn");
@@ -1021,13 +1164,16 @@ async function tutorial(t) {
       continue;
     }
     if (s.story) {
-      /* 物語の板: 3択は順に、ほかは金のボタン（送る・閉じる・思い出をとじる） */
+      /* 物語の板: 3択は順に、ほかは金のボタン（送る・閉じる・思い出をとじる）。待ちの板は残り時間が明けるまで見ている */
       if (s.story.choices) {
         const bs = await page.$$(SEL.storyChoice);
-        const i = Math.floor((Date.now() - changed) / 4000) % Math.max(1, bs.length);
+        const i = Math.floor((tick - idleFrom) / 4000) % Math.max(1, bs.length);
         await bs[i]?.click().catch(() => {});
       } else if (s.story.go.length) await page.click(SEL.storyGo).catch(() => {});
-      else await page.keyboard.press("Escape");
+      else if (s.wait) {
+        await sleep(1000);
+        continue;
+      } else await page.keyboard.press("Escape");
       await sleep(t.pace ?? 900);
       continue;
     }
@@ -1037,6 +1183,17 @@ async function tutorial(t) {
       continue;
     }
     if (s.sheet) {
+      /* 台所のコンロ: 合図に応える・受け取る・片づける・火にかける。にこみ中は板を閉じずに見ている（離れると合図の手前で止まる） */
+      const lab = STOVE_ORDER.map((re) => s.stoves?.find((l) => re.test(l))).find(Boolean);
+      if (lab) {
+        await page.click(`${SEL.stove}[aria-label="${lab.replace(/"/g, '\\"')}"]`, { timeout: 3000 }).catch(() => {});
+        await sleep(/いま押す$/.test(lab) ? 150 : 700);
+        continue;
+      }
+      if (s.wait) {
+        await sleep(250);
+        continue;
+      }
       /* 物語が開いた板・施設の板: 中の金のボタンを2回まで押して、進まなければ閉じる */
       const k = `${now}|${s.sheet}`;
       const n = sheetTries.get(k) ?? 0;
@@ -1061,18 +1218,61 @@ async function tutorial(t) {
   }
   const me = server.last();
   noteHobbies(me);
+  const end = stepNow(me);
+  if (!reached) reached = goalReached(goal, { step: end, hobbies, moved });
   t.notes.tutorial = {
     sec: sec(),
-    steps: log,
-    stalls,
-    end: stepNow(me),
+    steps: [...prev.steps, ...log],
+    stalls: [...prev.stalls, ...stalls],
+    runs: [...prev.runs, { goal, reached, end, sec: Math.round((Date.now() - r0) / 1000), stalled: stalls.length > 0 }],
+    waits,
+    end,
     level: me?.resident?.level ?? null,
     intro: me ? `${me.intro?.done ?? 0}/${me.intro?.total ?? 0}` : null,
     done: me?.story?.done ?? [],
     hobbies,
   };
   /* 止まった所（最初の1つ）。手助けで先へ進めたかどうかも */
-  if (stalls.length) t.reason = `最初に止まった: ${stepLabel(stalls[0].step)}（${stalls[0].sec}秒・帯「${stalls[0].band ?? "無し"}」）・最後に着いた手順 ${stepLabel(t.notes.tutorial.end)}`;
+  const all = t.notes.tutorial.stalls;
+  if (all.length) t.reason = `最初に止まった: ${stepLabel(all[0].step)}（${all[0].sec}秒・帯「${all[0].band ?? "無し"}」）・最後に着いた手順 ${stepLabel(t.notes.tutorial.end)}`;
+}
+
+/** 帯が出るまで待つ（`ms` まで）。出た画面の様子を返す */
+async function waitBand(page, ms = 20_000) {
+  let s = await look(page);
+  for (let i = 0; i < ms / 500 && !(s.band && (s.auto || s.act)); i++) {
+    await sleep(500);
+    s = await look(page);
+  }
+  return s;
+}
+
+/**
+ * **途中で閉じて開き直す。** いまの手順を控え、ページを開き直して（表紙から「島を歩く」で降りる。置き場は同じ人のまま）、
+ * 同じ手順の続きから始まり、帯が出るかを見る。始まらなければ「無い」で落とす
+ */
+async function reopen(t) {
+  const before = stepNow(t.server.last());
+  const bandBefore = (await look(t.page)).band;
+  await boot(t);
+  const s = await waitBand(t.page);
+  const after = stepNow(t.server.last());
+  t.notes.resume = { before, after, bandBefore, band: s.band, auto: s.auto, act: s.act, same: !!before && before === after && !!s.band };
+  if (!t.notes.resume.same) {
+    throw new Missing(`開き直したら続きから始まらない（前 ${stepLabel(before)} → 後 ${stepLabel(after)}・帯「${s.band ?? "無し"}」）`);
+  }
+}
+
+/**
+ * **既存の人で、帯と目的地が出るか。** 降りた直後の画面に、物語の帯の1行と、目的地へ向かう手立て（「自動で歩く」か、
+ * 着いていれば決めるボタン）が出ているかを見る。出なければ「無い」で落とす
+ */
+async function expectAim(t) {
+  const s = await waitBand(t.page);
+  const step = stepNow(t.server.last());
+  t.notes.aim = { step, band: s.band, auto: s.auto, act: s.act, ok: !!(s.band && (s.auto || s.act)) };
+  if (!s.band) throw new Missing(`帯が出ない（手順 ${stepLabel(step)}）`);
+  if (!s.auto && !s.act) throw new Missing(`帯「${s.band}」は出たが、目的地へ向かう「自動で歩く」も決めるボタンも出ない（手順 ${stepLabel(step)}）`);
 }
 
 /**
@@ -1283,6 +1483,7 @@ async function runVideo(browser, pw, G, dev, state, v, rows) {
   }
   if (!row.reason && t.reason) row.reason = t.reason;
   row.notes = t.notes;
+  if (v.play) row.play = judgePlay(row);
   row.jsErrors = errs.page.length;
   row.consoleErrors = errs.console.length;
   if (row.jsErrors) row.errorSample = errs.page.slice(0, 2);
@@ -1298,6 +1499,7 @@ async function runVideo(browser, pw, G, dev, state, v, rows) {
   }
   rmSync(dir, { recursive: true, force: true });
   console.log(`  ${name}.webm: ${row.ok ? "撮れた" : "×"}${row.reason ? `（${row.reason}）` : ""}（${Math.round(row.ms / 1000)}秒）${row.jsErrors ? ` JS ${row.jsErrors}` : ""}`);
+  if (row.play) console.log(`  ${name}: 通しのプレイ ${row.play.pass ? "合格" : `不合格（${row.play.why.join(" / ")}）`}`);
 }
 
 /* ------------------------------------------------------------------ 表と一覧 */
@@ -1374,11 +1576,25 @@ function summarize(rows, meta) {
       L.push(`| ${v.label} | ${c?.label ?? ""} | ${Math.round((v.ms ?? 0) / 1000)}秒 | ${cell(v)} | ${memo.replace(/\|/g, "／")} |`);
     }
   }
+  const plays = vids.filter((v) => v.play);
+  if (plays.length) {
+    L.push("");
+    L.push("## 通しのプレイ（§36.6。止まりで赤）");
+    L.push("");
+    L.push("| 運転 | 端末・状態 | 判定 | 長さ | 落ちた理由・待った所 |");
+    L.push("| --- | --- | :---: | ---: | --- |");
+    for (const v of plays) {
+      const c = combos.find((x) => x.key === `${v.device}-${v.state}`);
+      const waited = Object.entries(v.notes.tutorial?.waits ?? {}).map(([k, w]) => `${stepLabel(k)} ${w.what} ${w.sec}秒`).join("、");
+      const memo = [...v.play.why, waited ? `待った: ${waited}` : ""].filter(Boolean).join("。");
+      L.push(`| ${v.label} | ${c?.label ?? ""} | ${v.play.pass ? "○" : "×"} | ${Math.round((v.ms ?? 0) / 1000)}秒 | ${memo.replace(/\|/g, "／")} |`);
+    }
+  }
   for (const v of vids.filter((x) => x.notes.tutorial)) {
     const tu = v.notes.tutorial;
     const c = combos.find((x) => x.key === `${v.device}-${v.state}`);
     L.push("");
-    L.push(`## チュートリアルの進み（${c?.label}）`);
+    L.push(`## チュートリアルの進み（${c?.label}${v.scene === "tutorial" ? "" : `・${v.scene}`}）`);
     L.push("");
     const hb = Object.entries(tu.hobbies)
       .map(([id, h]) => `${HOBBIES.find((x) => x.id === id)?.name ?? id}（${h.sec}秒・島民レベル ${h.level}・${h.by}）`)
@@ -1512,7 +1728,11 @@ function cleanOut() {
   writeFileSync(join(OUT, ".gitignore"), "*\n");
 }
 
-async function main() {
+/**
+ * 本体。`game_play.mjs`（通しのプレイ）は環境の字を決めてから、これを読んで呼ぶ。
+ * 終了コード: 0＝回し切った／1＝通しのプレイ（`STRICT=1`）が止まった・目標に届かない／2＝回せなかった
+ */
+export async function main() {
   if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(ORIGIN)) {
     blind(`ORIGIN が手元の配りではない（${ORIGIN || "未指定"}）。Ver.4 の撮影の入口（?v4mock=1）は 127.0.0.1 でだけ開く`);
   }
@@ -1568,6 +1788,14 @@ async function main() {
   const shots = rows.filter((r) => r.kind === "shot");
   console.log(`game_tour: 撮れた ${shots.filter((r) => r.ok).length}・無い ${shots.filter((r) => r.missing).length}・失敗 ${shots.filter((r) => !r.ok && !r.missing).length}（${Math.round((Date.now() - t0) / 1000)}秒）→ ${OUT}`);
   if (shots.length && shots.every((r) => r.reason === "島が起きない")) blind("どの端末でも島が起きなかった");
+  const plays = rows.filter((r) => r.play);
+  if (plays.length) {
+    const bad = plays.filter((r) => !r.play.pass);
+    console.log(`game_play: 通しのプレイ ${plays.length - bad.length} / ${plays.length} 本が合格`);
+    for (const r of bad) console.log(`game_play: 不合格 ${r.device}-${r.state}-${r.scene}: ${r.play.why.join(" / ")}`);
+    if (TUTORIAL.strict && bad.length) process.exitCode = 1;
+  }
 }
 
-await main();
+/* 直に起こされたときだけ回す（`game_play.mjs` と自己テストは読むだけ） */
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

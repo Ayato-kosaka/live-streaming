@@ -1,0 +1,108 @@
+/**
+ * **通しのプレイ（`game_play.mjs`・`game_tour.mjs` の `play: true` の動画）の判定の見張り。**
+ *
+ *   node tools/sprites/game_play_selftest.mjs
+ *
+ * ブラウザは起こさない。判定の式（目標に着いたか・止まったか・合格か）と、台本・ワークフローの形を見る。
+ * **対照**: 合格の行に止まりを1つ足すと不合格になる・待ちを止まりに数えない守りを外すと止まりになる・目標の趣味を1つ欠くと届かない。
+ * 本物の運転（書き出し・ブラウザ）は Actions の `game_tour.yml` の `play` の仕事で回る。
+ */
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, "..", "..");
+const { goalReached, stallOf, judgePlay, videosFor, VIDEOS, TUTORIAL } = await import("./game_tour.mjs");
+
+let fail = 0;
+let n = 0;
+const ok = (cond, what) => {
+  n += 1;
+  if (!cond) {
+    fail += 1;
+    console.log(`  × ${what}`);
+  }
+};
+
+/* ---------------------------------------------------------------- 目標 */
+const five = { travel: {}, cook: {}, gourmet: {}, photo: {}, pet: {} };
+const four = { travel: {}, cook: {}, gourmet: {}, photo: {} };
+ok(goalReached("hobbies", { step: "x", hobbies: five, moved: 0 }), "5つの趣味が開けば目標に着く");
+ok(!goalReached("hobbies", { step: null, hobbies: four, moved: 9 }), "対照: 趣味が1つ欠ければ、物語の手順が尽きても着かない");
+ok(goalReached("until:k77:dispatch", { step: "k77:dispatch", hobbies: {}, moved: 3 }), "until: その手順になれば着く");
+ok(!goalReached("until:k77:dispatch", { step: "talk:takashi.c2", hobbies: {}, moved: 3 }), "対照: until: ほかの手順では着かない");
+ok(goalReached("more:2", { step: "a", hobbies: {}, moved: 2 }) && !goalReached("more:2", { step: "a", hobbies: {}, moved: 1 }), "more: 進んだ数で着く");
+ok(goalReached("end", { step: null, hobbies: {}, moved: 0 }) && !goalReached(undefined, { step: "a", hobbies: {}, moved: 0 }), "end: 手順が尽きれば着く");
+
+/* ---------------------------------------------------------------- 止まり（待ちは数えない） */
+const clock = { stallSec: 40, waitMaxSec: 300 };
+ok(stallOf({ idleMs: 41_000, waitMs: 0, ...clock }) === "idle", "進まないまま 40 秒を超えたら止まり");
+ok(stallOf({ idleMs: 1_000, waitMs: 120_000, ...clock }) === null, "画面が待っていると示していた 120 秒は止まりに数えない（待ちのあいだは idle が進まない）");
+ok(stallOf({ idleMs: 1_000 + 120_000, waitMs: 0, ...clock }) === "idle", "対照: 同じ 120 秒でも、待ちを示していなければ止まり");
+ok(stallOf({ idleMs: 0, waitMs: 301_000, ...clock }) === "wait", "待ちが明けないまま上限を超えたら止まり");
+
+/* ---------------------------------------------------------------- 判定 */
+const good = () => ({
+  ok: true,
+  reason: null,
+  notes: { tutorial: { stalls: [], runs: [{ goal: "hobbies", reached: true, end: "x" }], waits: {} } },
+});
+ok(judgePlay(good()).pass, "止まらずに目標に着いた運転は合格");
+{
+  const r = good();
+  r.notes.tutorial.stalls.push({ step: "k77:cook", sec: 132, kind: "idle" });
+  r.notes.tutorial.runs[0].reached = false;
+  r.ok = true;
+  const j = judgePlay(r);
+  ok(!j.pass && /止まった/.test(j.why[0]), "対照: 止まりを1つ作ると不合格（赤）");
+}
+{
+  const r = good();
+  r.notes.tutorial.runs[0].reached = false;
+  ok(!judgePlay(r).pass, "止まりが無くても目標に届かなければ不合格");
+}
+{
+  const r = good();
+  r.notes.resume = { before: "k77:dispatch", after: "talk:bird.c1", band: "x", same: false };
+  ok(!judgePlay(r).pass, "開き直して続きから始まらなければ不合格");
+  r.notes.resume.same = true;
+  ok(judgePlay(r).pass, "開き直して続きから始まれば合格");
+}
+{
+  const r = good();
+  r.notes.aim = { band: "x", auto: false, act: null, ok: false };
+  ok(!judgePlay(r).pass, "既存の人で目的地が出なければ不合格");
+}
+{
+  const r = { ok: false, reason: "「expectAim」で 帯が出ない", notes: {} };
+  const j = judgePlay(r);
+  ok(!j.pass && j.why[0].includes("帯が出ない"), "操作が「無い」で回し切れなければ不合格（理由を残す）");
+}
+
+/* ---------------------------------------------------------------- 台本 */
+const byId = Object.fromEntries(VIDEOS.map((v) => [v.id, v]));
+ok(byId.play?.play && byId.play.states.join() === "new" && JSON.stringify(byId.play.do) === JSON.stringify([["tutorial", "hobbies"]]), "play: 新規で、5つの趣味が開くまで");
+ok(byId.resume?.play && byId.resume.do.some((o) => o[0] === "reopen") && byId.resume.do[0][1].startsWith("until:"), "resume: 途中まで進めて開き直す");
+ok(byId.continue?.play && byId.continue.states.includes("rich") && byId.continue.do[0][0] === "expectAim", "continue: 5つの趣味が開いた人で、帯と目的地を見る");
+ok(videosFor("").every((v) => !v.play) && videosFor("all").every((v) => !v.play), "受入の巡回の既定（全部）には通しのプレイを入れない");
+ok(videosFor("play,resume,continue").length === 3, "名指しすれば3本とも回す");
+ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 秒）より長い");
+
+/* ---------------------------------------------------------------- 入口とワークフロー */
+{
+  const r = spawnSync(process.execPath, [join(here, "game_play.mjs")], { env: { ...process.env, ORIGIN: "" }, encoding: "utf8" });
+  ok(r.status === 2, `手元の配りが無ければ 2 で落ちる（実際 ${r.status}）`);
+}
+{
+  const wf = readFileSync(join(root, ".github/workflows/game_tour.yml"), "utf8");
+  ok(/node tools\/sprites\/game_play\.mjs/.test(wf), "ワークフローが通しのプレイを回す");
+  ok(/tools\/sprites\/game_play\*\.mjs/.test(wf), "通しのプレイの道具を触った PR でも走る");
+  ok(/'functions\/src\/game\/v4\/\*\*'/.test(wf), "物語の口（functions の Ver.4）を触った PR でも走る");
+  ok(/name: game-play/.test(wf), "録画を成果物 game-play に残す");
+  ok(/通しのプレイが止まった/.test(wf), "止まりで赤にする");
+}
+
+console.log(`game_play_selftest: ${n - fail} / ${n} 通った`);
+process.exit(fail ? 1 : 0);

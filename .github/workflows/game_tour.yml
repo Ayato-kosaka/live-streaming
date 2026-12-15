@@ -16,6 +16,12 @@
 # 受入の材料なので赤くしない。表は job summary に、PR では目印 `<!-- game-tour -->` のコメント1つを書き換える。
 #
 # 秘密の鍵は使わない。外の口（名簿・キャラ絵・YouTube）は道具が手元で受ける。視聴者さんの名前は表に出さない。
+#
+# ## 通しのプレイ（仕事 `play`。`docs/island-standards.md` §36.6）
+#
+# 導入・物語・メニュー・島の地図を触る PR では、巡回と並べて `tools/sprites/game_play.mjs` を回す。新規の人が最初の会話から
+# 画面の操作だけで5つの趣味を全部開くまで・第2話の途中で開き直して続きから・既存の人で帯と目的地が出る、の3本。
+# **こちらは止まりで赤くする**（終了コード 1）。録画と `index.json`（手順ごとの秒・止まり・判定）は成果物 `game-play`。
 name: 島のくらしの受入の巡回
 
 on:
@@ -23,7 +29,10 @@ on:
     paths:
       - 'site/components/game/**'
       - 'site/app/play/**'
+      - 'site/content/game.ts'
+      - 'functions/src/game/v4/**'
       - 'tools/sprites/game_tour.mjs'
+      - 'tools/sprites/game_play*.mjs'
       - '.github/workflows/game_tour.yml'
   workflow_dispatch:
     inputs:
@@ -37,6 +46,10 @@ on:
         default: ''
       videos:
         description: 動画（tutorial・walk・menu-flow・menu-walk をカンマで。none で撮らない。空なら全部）
+        required: false
+        default: ''
+      play:
+        description: 通しのプレイ（play・resume・continue をカンマで。空なら3本。none で回さない）
         required: false
         default: ''
 
@@ -163,5 +176,99 @@ jobs:
         run: |
           if [ "${CODE:-2}" != "0" ]; then
             echo "::error::巡回が撮れなかった（終了コード ${CODE:-なし}）。成果物の run.log を見る"
+            exit 1
+          fi
+
+  # 通しのプレイ（§36.6）。巡回と並べて回す（書き出しは別。巡回の静止画を待たない）。止まりで赤
+  play:
+    if: ${{ github.event_name == 'pull_request' || inputs.play != 'none' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: site の依存を入れる
+        working-directory: site
+        run: npm ci --no-audit --no-fund
+
+      - name: 書き出す
+        working-directory: site
+        env:
+          NEXT_DIST_DIR: .next-play
+        run: npx next build
+
+      - name: 確認用の道具の依存を入れる（playwright-core）
+        working-directory: tools/sprites
+        run: npm ci --no-audit --no-fund
+
+      - name: ブラウザを入れる
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /opt/pw-browsers
+          sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
+          node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
+          chrome=/opt/pw-browsers/chromium-1194/chrome-linux/chrome
+          if [ ! -x "$chrome" ]; then
+            echo "::error::$chrome が無い。道具が名指ししている場所と違う"
+            exit 2
+          fi
+          if ! ls -d /opt/pw-browsers/ffmpeg-* > /dev/null 2>&1; then
+            node tools/sprites/node_modules/playwright-core/cli.js install ffmpeg
+          fi
+
+      # 終了コードで読む（0=全部合格 / 1=止まった / 2=回せなかった）。`| tail` を挟まない（#124）
+      - name: 通しで遊ぶ
+        id: play
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+          PLAY: ${{ inputs.play || '' }}
+          OUT: out/game_play
+          TOUR_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -uo pipefail
+          python3 -m http.server 4319 --bind 127.0.0.1 --directory site/.next-play > /tmp/serve-play.log 2>&1 &
+          sv=$!
+          trap 'kill $sv 2>/dev/null || true' EXIT
+          for _ in $(seq 30); do
+            curl -sf -o /dev/null "http://127.0.0.1:4319/index.html" && break
+            sleep 1
+          done
+          rc=0
+          ORIGIN=http://127.0.0.1:4319 node tools/sprites/game_play.mjs > /tmp/play.log 2>&1 || rc=$?
+          echo "── 終了コード ${rc}"
+          grep -E '^(──|game_tour|game_play|  .*(通しのプレイ|webm))' /tmp/play.log || true
+          echo "code=${rc}" >> "$GITHUB_OUTPUT"
+          if [ -f out/game_play/summary.md ]; then
+            cat out/game_play/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          cp /tmp/play.log out/game_play/run.log 2>/dev/null || true
+
+      - name: 成果物に上げる
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-play
+          path: out/game_play/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: 止まったら赤に
+        if: ${{ always() }}
+        env:
+          CODE: ${{ steps.play.outputs.code }}
+        run: |
+          if [ "${CODE:-2}" = "1" ]; then
+            echo "::error::通しのプレイが止まった（要約の「通しのプレイ」の表と、成果物 game-play の録画を見る）"
+            exit 1
+          fi
+          if [ "${CODE:-2}" != "0" ]; then
+            echo "::error::通しのプレイを回せなかった（終了コード ${CODE:-なし}）。成果物の run.log を見る"
             exit 1
           fi
