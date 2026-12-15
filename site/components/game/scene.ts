@@ -2339,8 +2339,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
   }
   await cut(1847);
-  /** 島に立つ NPC の立ち位置（下で並べるもの。住人はここから `FOLK_GAP_KEEPER` 空ける） */
-  const keeperAt: [number, number][] = poster ? [] : keepersOn(def).filter(({ keeper }) => !!ART[keeper.id]?.src).map(({ at }) => [at[0], at[1]]);
+  /**
+   * 島に立つ NPC の立ち位置（下の NPC を並べる所で入れる。住人はここから `FOLK_GAP_KEEPER` 空ける）。
+   * 住人の家を選ぶときはまだ空なので、NPC の近くに家を取った住人は、歩き出すときに離れる（`stepFolk`）
+   */
+  const keeperAt: [number, number][] = [];
   /**
    * 住人がそこに立ってよいか（主人公の足元から `FOLK_GAP_ME`、NPC の立ち位置から `FOLK_GAP_KEEPER` 空いている）。
    * @param x 足元
@@ -2454,6 +2457,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const art = ART[k.id];
       if (!art?.src) continue;
       const [x, y] = at;
+      keeperAt.push([x, y]);
       const box = new Container();
       const body = new Container();
       box.addChild(body);
