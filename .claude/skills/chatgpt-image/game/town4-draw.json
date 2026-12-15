@@ -275,8 +275,9 @@
    "trim_haze": true
   },
   "office-studio": {
-   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. No symbols, icons, pictograms, emblems or medallions anywhere on the building, and no map or notice board. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: dark charcoal facade (#3E4450) with thin white window frames; the studio window on the ground floor glows warm; no letters on the window.",
-   "v": 2
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. No symbols, icons, pictograms, emblems or medallions anywhere on the building, and no map or notice board. SHAPE: a stepped corner building about as wide as it is tall: on the left, a slim five-storey office tower two windows wide (a little less than half of the whole width) with a flat roof behind a straight cornice; on the right, joined to it, a low one-storey studio wing (about a third of the tower's height) with a flat roof, holding the video studio with one big warm window. No green on the ground floor at all: no fir garlands, wreaths, shrubs, potted plants or leaves along the bottom of the building. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: mustard-gold painted facade (#E0B030) on both parts, from the ground to the cornice; thin white window frames only; a dark charcoal roof band (#3E4450); the studio window glows warm; no letters on the window.",
+   "v": 5,
+   "why": "A11: 2回目の段のある形は通ったが、1階の緑の飾りが足もとの芝色 7.7% に数えられた。形と色はそのまま、1階の緑を無しに"
   },
   "tirana-block": {
    "v": 2,

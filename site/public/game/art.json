@@ -2357,24 +2357,12 @@
  },
  "office-studio": {
   "src": "/game/facility/office-studio.webp",
-  "w": 3010,
-  "h": 3583,
+  "w": 2868,
+  "h": 3543,
   "anchor": [
-   0.488,
-   0.969
-  ],
-  "lo": {
-   "src": "/game/lo/facility/office-studio.webp",
-   "w": 752,
-   "h": 896,
-   "of": "1a15e7e88347"
-  },
-  "md": {
-   "src": "/game/md/facility/office-studio.webp",
-   "w": 1505,
-   "h": 1792,
-   "of": "1a15e7e88347"
-  }
+   0.489,
+   0.979
+  ]
  },
  "okonomiyaki": {
   "src": "/game/dish/okonomiyaki.webp",

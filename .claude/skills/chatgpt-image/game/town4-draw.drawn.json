@@ -2122,62 +2122,63 @@
   }
  },
  "office-studio": {
-  "job": "office-studio2",
-  "v": 2,
-  "prompt_sha": "11095a4ea7",
-  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b215171-262c-83e8-8faf-7ab21ded894d",
+  "job": "office-studio5",
+  "v": 5,
+  "prompt_sha": "c0d2b4a303",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21796f-203c-83e8-be30-ba7c490fc064",
   "drawn": "2026-12-15",
   "step": 4,
-  "thread": "s4-bus-terminal-v2",
+  "thread": "s4-bus-terminal-v5",
   "refs": [
-   "ref-home-new-1-home-new-13-cd864eeb.png",
+   "ref-home-new-1-home-new-15-e011cca9.png",
    "ref-art-legends-rotunda-835f0c22.png"
   ],
+  "why": "A11: 2回目の段のある形は通ったが、1階の緑の飾りが足もとの芝色 7.7% に数えられた。形と色はそのまま、1階の緑を無しに",
   "upscaled": {
    "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
-   "x": 2.864,
-   "obj_h": 3399
+   "x": 2.646,
+   "obj_h": 3401
   },
   "file": "/game/facility/office-studio.webp",
-  "w": 3010,
-  "h": 3583,
+  "w": 2868,
+  "h": 3543,
   "anchor": [
-   0.488,
-   0.969
+   0.489,
+   0.979
   ],
   "cutout": false,
-  "specks_dropped": 2,
-  "obj_h_raw": 1187,
+  "specks_dropped": 3,
+  "obj_h_raw": 1285,
   "need_h": 1888.9,
-  "scale": 2.8644,
-  "bytes": 411210,
+  "scale": 2.6459,
+  "bytes": 284976,
   "shadow": {
-   "px": 14296,
-   "q95_before": 153,
-   "scale": 0.752
+   "px": 2139,
+   "q95_before": 200,
+   "scale": 0.575
   },
   "ppu": {
    "px_per_unit": 10.0,
    "h": 340.0,
-   "obj_h": 3399,
+   "obj_h": 3401,
    "q": 85
   },
   "checks": {
    "A1": {
     "ok": true,
-    "value": "物の背 1187px（焼いた背 3399px） / 要 1889px"
+    "value": "物の背 1285px（焼いた背 3401px） / 要 1889px"
    },
    "A6": {
     "ok": true,
-    "value": "上45%の白 7.5%"
+    "value": "上45%の白 5.5%"
    },
    "A7": {
     "ok": true,
-    "value": "影でない半端な alpha 9px（物の 0.00%。湯気・煙なら目で見る）・白い縁 5/5027（0.10%）・穴 0（0px。目で見る）・離れた粒 0"
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 34/5439（0.63%）・穴 0（0px。目で見る）・離れた粒 0"
    },
    "A8": {
     "ok": true,
-    "value": "縁差 0.000・暗5% 0.30・彩度 0.18・影 17.1・影の重心 +121px（右が +）・色 #5D6481・黄土の上で 中央値 22.1 段・90%点 47.4 段暗く（線 10・25。13511px）"
+    "value": "縁差 0.020・暗5% 0.36・彩度 0.58・影 7.2・影の重心 +39px（右が +）・色 #968D88・黄土の上で 中央値 15.8 段・90%点 47.9 段暗く（線 10・25。1833px）"
    },
    "A9": {
     "ok": true,
@@ -2185,15 +2186,7 @@
    },
    "A11": {
     "ok": true,
-    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 5.0%"
-   },
-   "A2": {
-    "ok": false,
-    "value": "いちばん重なる相手 hammam・IoU 0.854（12品で）"
-   },
-   "A3": {
-    "ok": false,
-    "value": "いちばん近い相手 cafe-block・ΔE2000 5.7（10軒で）"
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
    }
   }
  },
