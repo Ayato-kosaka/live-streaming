@@ -29,7 +29,7 @@
  * - **会話の板**（VU-40）: 下の板・名前の札・顔（人物の表から）・1字ずつ・押すと全文／次へ・右上の「スキップ」。
  *   会話のあいだは HUD・帯・印を消す（`story4.css` の `.is-talk`）
  * - **最初の会話は自動で始まる**（VU-42。物語の進みが無い人が島を開いたとき、案内鳥が飛んで来て話しかける。この1回・
- *   案内鳥だけ）。ログインしていない人にも案内鳥のあいさつを出し、最後をログインの1押しで終える
+ *   案内鳥だけ）。ログインしていない人にも案内鳥のあいさつを出し、最後は「閉じる」で終える（ログインのボタンは置かない）
  * - **手で1回やらせる**（VU-43）: 最初の会話（と続けて開く思い出の場面）のあと、近くの食材を拾うまで、帯と印はそこを指す
  * - **目的地をいつも示す**（VU-43）: 印は手順の「着いた」を見る点そのもの（`aim.at`）へ引く（足あとの止まる所と、
  *   着いた・話せるの近さが同じ点・同じ定数 `ARRIVE` になる）。足あとが消えた（着いて離れた）ら、手順が変わらなくても
@@ -83,7 +83,7 @@ import Tips4 from "./Tips4";
 type Panel =
   /** 自分の手順の会話（`i` は出している行。`auto` は島を開いたときに自動で始めた最初の会話。VU-42） */
   | { kind: "talk"; st: StepNow; who: Who; lines: readonly Line[]; i: number; auto?: boolean }
-  /** ログインしていない人への、案内鳥のあいさつ（VU-42。最後はログインの1押し） */
+  /** ログインしていない人への、案内鳥のあいさつ（VU-42。最後は「閉じる」。ログインのボタンは置かない） */
   | { kind: "greet"; i: number }
   /** 物語の先生の、終えた会話の最後の1行 */
   | { kind: "recall"; line: Line }
@@ -274,7 +274,7 @@ export default function Layer4(host: StoryHost4) {
     if (p.auto) warmDue.current = true;
     await step(p.st);
   };
-  /** あいさつの「つぎへ」（最後のページはログインの1押しなので、ここには来ない） */
+  /** あいさつの「つぎへ」（最後のページは「閉じる」なので、ここには来ない） */
   const greetNext = (i: number) => open({ kind: "greet", i: Math.min(i + 1, GREET.length - 1) });
 
   /* ------------------------------------------------------------ 決めるボタン（effect の中だけで借りる・返す）
@@ -388,7 +388,7 @@ export default function Layer4(host: StoryHost4) {
 
      物語の進みが無い人（いまの手順が第1話の頭の「案内鳥と話す」で、終えた章が無い）が島を開いたら、案内鳥が飛んで来て、
      最初の会話が自動で始まる（VS-2「NPC からは話しかけない」の例外は、この1回・案内鳥だけ）。ログインしていない人
-     （物語の欄が無い）には、案内鳥のあいさつを出し、最後をログインの1押しで終える。どちらもこのページで1回だけ */
+     （物語の欄が無い）には、案内鳥のあいさつを出し、最後は「閉じる」で終える。どちらもこのページで1回だけ */
 
   const signedOut = auth.user === null && !view;
   const fresh = !!story && story.step?.step === FIRST_TALK && story.done.length === 0;
@@ -624,10 +624,6 @@ export default function Layer4(host: StoryHost4) {
             onTalk={talkNext}
             onSkip={talkSkip}
             onGreet={greetNext}
-            onSignIn={() => {
-              open(null);
-              void auth.signIn();
-            }}
             onStep={(st, pick) => void step(st, pick)}
             onOpen={openBoard}
             onWear={openWear}
@@ -671,14 +667,13 @@ function titleOf(p: Panel): string {
 }
 
 /** 板の中身 */
-function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onSignIn, onStep, onOpen, onWear, onClose }: {
+function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, onWear, onClose }: {
   p: Panel;
   busy: boolean;
   wrong: boolean;
   onTalk: (p: Extract<Panel, { kind: "talk" }>) => void;
   onSkip: (p: Extract<Panel, { kind: "talk" }>) => void;
   onGreet: (i: number) => void;
-  onSignIn: () => void;
   onStep: (st: StepNow, pick?: string) => void;
   onOpen: (st: StepNow) => void;
   onWear: (st: StepNow) => void;
@@ -694,7 +689,8 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onSignIn, onStep, 
       /* 下の板（VU-40）。押すと全文／次へ、右上の「スキップ」で最後まで飛ばして手順を送る */
       return <TalkPage key={p.i} line={p.lines[p.i]} busy={busy} onNext={() => onTalk(p)} onSkip={() => onSkip(p)} />;
     case "greet": {
-      /* ログインしていない人へのあいさつ（VU-42）。最後のページはログインの1押しで終える。「スキップ」は最後のページへ */
+      /* ログインしていない人へのあいさつ（VU-42）。最後のページは「閉じる」だけで終える（ログインのボタンは置かない。
+         ADR 0051 決定3。#147 が通るまで）。「スキップ」は最後のページへ */
       const last = p.i >= GREET.length - 1;
       return (
         <TalkPage
@@ -706,8 +702,7 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onSignIn, onStep, 
           end={
             last ? (
               <div className="lv4-row st4-end">
-                <button type="button" className="lv4-btn is-sub" onClick={onClose}>{ISLE_WORDS.close}</button>
-                <button type="button" className="lv4-btn is-gold" onClick={onSignIn}>{ISLE_WORDS.signIn}</button>
+                <button type="button" className="lv4-btn is-gold" onClick={onClose}>{ISLE_WORDS.close}</button>
               </div>
             ) : undefined
           }

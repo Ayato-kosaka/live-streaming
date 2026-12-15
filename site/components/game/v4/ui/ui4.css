@@ -408,9 +408,3 @@
 
 /* 知らせの層（置き場の数を渡すだけの箱） */
 .u4-layer { display: contents; }
-
-/* ================================================================ ログインの1押し（`SignIn4.tsx`。VU-35・VU-42） */
-
-.u4-signin { display: grid; gap: 8px; justify-items: stretch; width: 100%; }
-.u4-signin > .u4-btn { width: 100%; }
-.u4-signin-why { margin: 0; color: var(--u4-ink); font-size: 16px; font-weight: 700; line-height: 1.5; text-align: center; }

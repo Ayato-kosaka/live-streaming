@@ -124,7 +124,7 @@ const reducedMotion = () => typeof window !== "undefined" && !!window.matchMedia
 /**
  * **会話の板の中身**（VU-40）。1ページ＝台詞1行（3行まで）。字は1字ずつ出す。
  * 板を押す: 途中なら全文・全文なら `onNext`。右上の「スキップ」: `onSkip`。最後のページに `end` を渡すと、
- * 「次へ」の印の代わりにその押せるもの（ログインの1押しなど）を出す。
+ * 「次へ」の印の代わりにその押せるもの（あいさつの最後の「閉じる」など）を出す。
  */
 export function TalkPage({ line, busy, onNext, onSkip, end }: {
   line: Line;

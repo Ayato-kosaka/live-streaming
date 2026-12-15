@@ -14,7 +14,8 @@
  *
  * - **保存のボタンを置かない。** 選んだらすぐ見本に映し、少し待って `wear.set` を送る（指を動かしているあいだは送らない。
  *   離したら送る。閉じたら残りを送る）。断られたら口の答えに戻し、理由を1行（VU-35）
- * - ログインしていない人には、あやとの姿と、ログインの1押しだけ（VU-35）
+ * - ログインしていない人には、あやとの姿と、`/me`・`/tip` ではログインの1押し、島のくらしでは「ログインすると着せ替えができます」の
+ *   1行だけ（遊びの中にはログインのボタンを置かない。ADR 0051 決定3。#147 が通るまで。VU-35）
  * - くらしが読めない入口（ゲームを止めているあいだの `/me`・`/tip`）では、姿の札だけ（札の並びを出さない）
  * - 送る値はサーバーが確かめ直す（図鑑・迎えた子・幅。`functions/src/game/v4/parts/book.ts`）。ここは幅の中へ入れて送るだけ
  */
@@ -54,6 +55,8 @@ export type WearPanelProps = {
   onClose: () => void;
   /** くらしを読み直す（`down` のとき） */
   onRetry?: () => void;
+  /** ログインしていない人に、ログインの1押しを出すか（島のくらしの中は false。ADR 0051 決定3。既定 true） */
+  signIn?: boolean;
 };
 
 type Tab = "look" | "hold" | "pet";
@@ -75,10 +78,10 @@ const SEND_MS = 450;
 const KEY_STEP = 0.03;
 
 export default function WearPanel(props: WearPanelProps) {
-  const { who, onClose } = props;
+  const { who, onClose, signIn = true } = props;
   return (
     <WorldPanel4 title="着せ替え" onClose={onClose} help={<Help4 id="wear" />} id="wear" tall={who !== "out"}>
-      {who === "out" ? <SignedOut /> : who === "wait" ? <p className="wd-line">読み込んでいます…</p> : <Room {...props} />}
+      {who === "out" ? signIn ? <SignedOut /> : <SignedOutLine /> : who === "wait" ? <p className="wd-line">読み込んでいます…</p> : <Room {...props} />}
     </WorldPanel4>
   );
 }
@@ -102,6 +105,16 @@ function SignedOut() {
           {error}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+/** 島のくらしの中でログインしていない人: あやとの姿と1行だけ（ログインのボタンは置かない。ADR 0051 決定3） */
+function SignedOutLine() {
+  return (
+    <div className="wd-out">
+      <Stage body={AYATO_SRC} carry={null} pet={null} mini={null} movable={false} />
+      <p className="wd-line">ログインすると、着せ替えができます。</p>
     </div>
   );
 }
