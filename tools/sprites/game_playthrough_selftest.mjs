@@ -30,6 +30,10 @@ const ok = (cond, what) => {
 const five = { travel: {}, cook: {}, gourmet: {}, photo: {}, pet: {} };
 const four = { travel: {}, cook: {}, gourmet: {}, photo: {} };
 ok(goalReached("hobbies", { step: "x", hobbies: five, moved: 0 }), "5つの趣味が開けば目標に着く");
+const three = { travel: {}, cook: {}, gourmet: {} };
+ok(goalReached("hobbies:3", { step: "talk:nextlevel.c5g", hobbies: three, moved: 0 }), "hobbies:3: 3つ目の趣味を選べば着く（PR ごとの合格の線）");
+ok(!goalReached("hobbies:3", { step: "choose", hobbies: { travel: {}, cook: {} }, moved: 40 }), "対照: hobbies:3 は、趣味が2つのままなら手順が進んでも着かない");
+ok(!goalReached("hobbies", { step: "x", hobbies: three, moved: 0 }), "対照: 長い回（hobbies）は、3つでは着かない");
 ok(!goalReached("hobbies", { step: null, hobbies: four, moved: 9 }), "対照: 趣味が1つ欠ければ、物語の手順が尽きても着かない");
 ok(goalReached("until:k77:dispatch", { step: "k77:dispatch", hobbies: {}, moved: 3 }), "until: その手順になれば着く");
 ok(!goalReached("until:k77:dispatch", { step: "talk:takashi.c2", hobbies: {}, moved: 3 }), "対照: until: ほかの手順では着かない");
@@ -83,11 +87,18 @@ ok(judgePlay(good()).pass, "止まらずに目標に着いた運転は合格");
 
 /* ---------------------------------------------------------------- 台本 */
 const byId = Object.fromEntries(VIDEOS.map((v) => [v.id, v]));
-ok(byId.play?.play && byId.play.states.join() === "new" && JSON.stringify(byId.play.do) === JSON.stringify([["tutorial", "hobbies"]]), "play: 新規で、5つの趣味が開くまで");
+ok(byId.play?.play && byId.play.states.join() === "new" && JSON.stringify(byId.play.do) === JSON.stringify([["tutorial", "hobbies:3"]]), "play: 新規で、3つ目の趣味を選ぶまで（決定の記録 0090 の改め）");
+ok(byId.long?.play && byId.long.long && byId.long.states.join() === "new" && JSON.stringify(byId.long.do) === JSON.stringify([["tutorial", "hobbies"]]), "long: 新規で、5つの趣味が全部開くまで（日をまたぐ長い回）");
 ok(byId.resume?.play && byId.resume.do.some((o) => o[0] === "reopen") && byId.resume.do[0][1].startsWith("until:"), "resume: 途中まで進めて開き直す");
 ok(byId.continue?.play && byId.continue.states.includes("rich") && byId.continue.do[0][0] === "expectAim", "continue: 5つの趣味が開いた人で、帯と目的地を見る");
 ok(videosFor("").every((v) => !v.play) && videosFor("all").every((v) => !v.play), "受入の巡回の既定（全部）には通しのプレイを入れない");
 ok(videosFor("play,resume,continue").length === 3, "名指しすれば3本とも回す");
+ok(!videosFor("play,resume,continue").some((v) => v.long) && videosFor("long").length === 1, "PR ごとの3本に長い回を入れない・名指しすれば長い回だけ回す");
+{
+  const src = readFileSync(join(here, "game_play.mjs"), "utf8");
+  ok(/MODE === "long" \? "long" : "play,resume,continue"/.test(src), "MODE=long で長い回、既定で PR ごとの3本を回す");
+  ok(/PLAY_CLOCK \|\|= "1"/.test(src), "通しのプレイは、画面が待ちを示すあいだ時計を進める（PLAY_CLOCK=1）");
+}
 ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 秒）より長い");
 
 /* ---------------------------------------------------------------- 入口とワークフロー */
@@ -102,6 +113,13 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   ok(/'functions\/src\/game\/v4\/\*\*'/.test(wf), "物語の口（functions の Ver.4）を触った PR でも走る");
   ok(/name: game-play/.test(wf), "録画を成果物 game-play に残す");
   ok(/通しのプレイが止まった/.test(wf), "止まりで赤にする");
+  /* 長い回: 毎晩と手で起こしたときだけ（PR では回さない）。巡回と PR ごとの通しは毎晩に回さない */
+  const job = (id) => wf.split(/\n  (?=[a-z-]+:\n)/).find((b) => b.startsWith(`${id}:`)) ?? "";
+  const long = job("play-long");
+  ok(/schedule:\n\s+#[^\n]*\n\s+- cron: '[^']+'/.test(wf), "毎晩の schedule がある");
+  ok(/github\.event_name == 'schedule'/.test(long) && /inputs\.long == 'yes'/.test(long) && !/pull_request/.test(long.split("\n")[1] ?? ""), "長い回は毎晩と手で起こしたときだけ（PR では回さない）");
+  ok(/MODE: long/.test(long) && /name: game-play-long/.test(long) && /長い回が止まった/.test(long), "長い回は MODE=long で回し、成果物 game-play-long に残し、止まりで赤にする");
+  ok(/github\.event_name != 'schedule'/.test(job("tour")) && /github\.event_name == 'workflow_dispatch' && inputs\.play != 'none'/.test(job("play")), "毎晩は巡回と PR ごとの通しを回さない");
 }
 
 console.log(`game_playthrough_selftest: ${n - fail} / ${n} 通った`);

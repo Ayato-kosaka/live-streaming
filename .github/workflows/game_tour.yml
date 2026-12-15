@@ -20,8 +20,15 @@
 # ## 通しのプレイ（仕事 `play`。`docs/island-standards.md` §36.6）
 #
 # 導入・物語・メニュー・島の地図を触る PR では、巡回と並べて `tools/sprites/game_play.mjs` を回す。新規の人が最初の会話から
-# 画面の操作だけで5つの趣味を全部開くまで・第2話の途中で開き直して続きから・既存の人で帯と目的地が出る、の3本。
-# **こちらは止まりで赤くする**（終了コード 1）。録画と `index.json`（手順ごとの秒・止まり・判定）は成果物 `game-play`。
+# 画面の操作だけで3つ目の趣味を選ぶまで（1回の遊びで届く所。決定の記録 0090 の改め 2026-12-16）・第2話の途中で開き直して
+# 続きから・既存の人で帯と目的地が出る、の3本。**こちらは止まりで赤くする**（終了コード 1）。録画と `index.json`
+# （手順ごとの秒・止まり・判定）は成果物 `game-play`。
+#
+# ## 日をまたぐ長い回（仕事 `play-long`）
+#
+# 4つ目・5つ目の趣味は日をまたがないと開かない（K-78）。毎晩（schedule）と手で起こしたとき（`long: yes`）だけ、
+# `MODE=long` で、時計を進めて日をまたぎ、デイリー依頼を画面の操作でこなして5つの趣味が開くまで回す。
+# PR では回さない（長いため）。止まったら赤にする。成果物 `game-play-long`。
 name: 島のくらしの受入の巡回
 
 on:
@@ -52,6 +59,13 @@ on:
         description: 通しのプレイ（play・resume・continue をカンマで。空なら3本。none で回さない）
         required: false
         default: ''
+      long:
+        description: 日をまたぐ長い回（yes で回す。毎晩は schedule が回す）
+        required: false
+        default: 'no'
+  schedule:
+    # 毎晩 04:23 JST（19:23 UTC）。日をまたぐ長い回だけ（巡回と PR ごとの通しは回さない）
+    - cron: '23 19 * * *'
 
 permissions:
   contents: read
@@ -63,6 +77,7 @@ concurrency:
 
 jobs:
   tour:
+    if: ${{ github.event_name != 'schedule' }}
     runs-on: ubuntu-24.04  # Playwright 1.56 は ubuntu-26.04 に Chromium を入れられない（heavy_watch.yml と同じ）
     timeout-minutes: 90
 
@@ -181,7 +196,7 @@ jobs:
 
   # 通しのプレイ（§36.6）。巡回と並べて回す（書き出しは別。巡回の静止画を待たない）。止まりで赤
   play:
-    if: ${{ github.event_name == 'pull_request' || inputs.play != 'none' }}
+    if: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.play != 'none') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 75
 
@@ -270,5 +285,99 @@ jobs:
           fi
           if [ "${CODE:-2}" != "0" ]; then
             echo "::error::通しのプレイを回せなかった（終了コード ${CODE:-なし}）。成果物の run.log を見る"
+            exit 1
+          fi
+
+  # 日をまたぐ長い回（§36.6・決定の記録 0090 の改め 2026-12-16）。毎晩と手で起こしたときだけ。止まりで赤
+  play-long:
+    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.long == 'yes') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: site の依存を入れる
+        working-directory: site
+        run: npm ci --no-audit --no-fund
+
+      - name: 書き出す
+        working-directory: site
+        env:
+          NEXT_DIST_DIR: .next-long
+        run: npx next build
+
+      - name: 確認用の道具の依存を入れる（playwright-core）
+        working-directory: tools/sprites
+        run: npm ci --no-audit --no-fund
+
+      - name: ブラウザを入れる
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /opt/pw-browsers
+          sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
+          node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
+          chrome=/opt/pw-browsers/chromium-1194/chrome-linux/chrome
+          if [ ! -x "$chrome" ]; then
+            echo "::error::$chrome が無い。道具が名指ししている場所と違う"
+            exit 2
+          fi
+          if ! ls -d /opt/pw-browsers/ffmpeg-* > /dev/null 2>&1; then
+            node tools/sprites/node_modules/playwright-core/cli.js install ffmpeg
+          fi
+
+      # 終了コードで読む（0=5つの趣味まで届いた / 1=止まった / 2=回せなかった）。`| tail` を挟まない（#124）
+      - name: 日をまたいで遊ぶ
+        id: long
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+          MODE: long
+          OUT: out/game_play_long
+          TOUR_SHA: ${{ github.sha }}
+        run: |
+          set -uo pipefail
+          python3 -m http.server 4320 --bind 127.0.0.1 --directory site/.next-long > /tmp/serve-long.log 2>&1 &
+          sv=$!
+          trap 'kill $sv 2>/dev/null || true' EXIT
+          for _ in $(seq 30); do
+            curl -sf -o /dev/null "http://127.0.0.1:4320/index.html" && break
+            sleep 1
+          done
+          rc=0
+          ORIGIN=http://127.0.0.1:4320 node tools/sprites/game_play.mjs > /tmp/long.log 2>&1 || rc=$?
+          echo "── 終了コード ${rc}"
+          grep -E '^(──|game_tour|game_play|  .*(通しのプレイ|webm))' /tmp/long.log || true
+          echo "code=${rc}" >> "$GITHUB_OUTPUT"
+          if [ -f out/game_play_long/summary.md ]; then
+            cat out/game_play_long/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          cp /tmp/long.log out/game_play_long/run.log 2>/dev/null || true
+
+      - name: 成果物に上げる
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-play-long
+          path: out/game_play_long/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: 止まったら赤に
+        if: ${{ always() }}
+        env:
+          CODE: ${{ steps.long.outputs.code }}
+        run: |
+          if [ "${CODE:-2}" = "1" ]; then
+            echo "::error::日をまたぐ長い回が止まった（要約の「通しのプレイ」の表と、成果物 game-play-long の録画を見る）"
+            exit 1
+          fi
+          if [ "${CODE:-2}" != "0" ]; then
+            echo "::error::日をまたぐ長い回を回せなかった（終了コード ${CODE:-なし}）。成果物の run.log を見る"
             exit 1
           fi
