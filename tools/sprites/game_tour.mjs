@@ -1014,6 +1014,12 @@ async function tutorial(t) {
       changed = Date.now();
       continue;
     }
+    const gain = await page.$(".u4-gain button.u4-btn");
+    if (gain) {
+      await gain.click().catch(() => {});
+      await sleep(600);
+      continue;
+    }
     if (s.story) {
       /* 物語の板: 3択は順に、ほかは金のボタン（送る・閉じる・思い出をとじる） */
       if (s.story.choices) {
@@ -1035,7 +1041,7 @@ async function tutorial(t) {
       const k = `${now}|${s.sheet}`;
       const n = sheetTries.get(k) ?? 0;
       sheetTries.set(k, n + 1);
-      const gold = n < 2 ? await page.$(`${SEL.sheet} button.is-gold:not(:disabled)`) : null;
+      const gold = n < 2 ? await page.$(`:is(${SEL.sheet}) :is(button.is-gold, button.u4-btn):not(:disabled)`) : null;
       if (gold) await gold.click().catch(() => {});
       else await op(t, ["close"]);
       await sleep(t.pace ?? 1200);
