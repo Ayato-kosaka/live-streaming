@@ -466,10 +466,16 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 島の定義の遊び場の表（`layout.ts` の `spots`）に入るまで、ここで家の立つ所から作る（着せ替えの家と同じ）
    */
   const drawnFacilities = newFacilities(def).filter(([, h]) => hasGameArt(h.art));
+  /*
+   * Ver.4 の島（`homes` を持つ島）は、宿・編集所の建物を街並みとして型で描く（絵が届く前から島に在る）ので、
+   * 行き先としての立つ所は初日から引ける。絵の届くのを待つと、行き方の「宿」「編集所」が行き先を持たず、
+   * 建物を押しても着かなかった。決めるボタンの的（`focusOf`）には足さない（宿の前で台所のボタンを奪わない）
+   */
+  const townFacilities = def.homes?.length ? newFacilities(def) : [];
   const spotOf = (id: string): { id: string; x: number; y: number; kind: string } | null => {
     const s = spotById(id) ?? (id === "wardrobe" && wardrobe ? { id, x: wardrobe.stand[0], y: wardrobe.stand[1], kind: "town" } : null);
     if (s) return s;
-    const f = drawnFacilities.find(([k]) => k === id);
+    const f = drawnFacilities.find(([k]) => k === id) ?? townFacilities.find(([k]) => k === id);
     if (f) return { id, x: f[1].stand[0], y: f[1].stand[1], kind: "town" };
     const e = extra.find((q) => q.id === id);
     return e ? { id, x: e.x, y: e.y, kind: "extra" } : null;
