@@ -13,9 +13,8 @@
  */
 
 import { useEffect, useState } from "react";
-import { clock } from "../GatherBench";
 import { Say } from "./Talk";
-import { nextTick, waitLeft } from "./left";
+import { clock, nextTick, waitLeft } from "./left";
 import type { StepScript } from "./script";
 
 type Of<K extends StepScript["kind"]> = Extract<StepScript, { kind: K }>;

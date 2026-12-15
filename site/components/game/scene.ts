@@ -124,6 +124,10 @@ export const ARRIVE = 64;
  * 受け取る（測る物差しで最大 hypot(8, 8×1.4) ≈ 13.8）ので、その分より内側で止めて、止まった所で必ず `ARRIVE` の内に入る
  */
 export const ARRIVE_STOP = ARRIVE - 16;
+
+/** 宿の中庭のコンロの絵（Ver.4。開いた姿・布をかぶせた姿。`art.ts` の表と島の定義の飾り `island4.ts`） */
+const COURT_OPEN = "court-stove-open";
+const COURT_SHUT = "court-stove-closed";
 /** 工事の動きの長さ（秒）。足場が揺れて、ガチャンガチャンのあとに建物が出る */
 const BUILD_SEC = 2.2;
 const SEEN_KEY = "island-game:built-seen";
@@ -181,6 +185,12 @@ export type SceneView = {
   skew: number;
   /** 案内で指している遊び場 */
   guide: string | null;
+  /**
+   * **宿の中庭のコンロの開いている台数**（Ver.4。K-70・V-C03-8。口の `cook.stoves`）。島の定義の飾りの `court-stove-*` を、
+   * 中庭の口から近い順にこの台数だけ開いた姿、残りを布をかぶせた姿で描く。省くか null なら島の定義の姿のまま
+   * （はじめの3台。クッキングが開く前・ログインしていない人）
+   */
+  court?: number | null;
   /**
    * 島の畑（決定の記録 0066 段3・5・7）。`open` は開いた区画の id（島で共有）、`jobs` は**自分の**区画の育ち
    * （ほかの人の作物は描かない・読まない。ログインしていない人は空）。省くと畑を描かない
@@ -1164,6 +1174,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   /* 手で置く飾り（街灯・ベンチ・花箱・ぶどう棚・電球の綱・市場の屋台） */
   await cut(977);
+  /* 宿の中庭のコンロ（Ver.4。島の定義の並び＝中庭の口から近い順）。開いている台数は描き手の見た目（`court`）で替える */
+  const courtStoves: { s: Sprite; art: string; flip: boolean }[] = [];
+  /** 宿の中庭のコンロの開いている台数（Ver.4。`SceneView.court`。null は島の定義の姿のまま） */
+  let courtOpen: number | null = null;
   for (const d of def.decor) {
     /* 広場の目印と同じ物が飾りにも書いてある定義（いまの噴水）は、二重に描かない */
     await cut(992);
@@ -1173,9 +1187,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (z4 && d.r) obstacles.push({ x: d.x, y: d.y, r: d.r });
     const s = z4 ? townPiece(d.art, z4[0], z4[1], d.x, d.y, d.flip) : put(d.art, d.x, d.y, d.r ?? 0, d.spot, d.flip);
     if (s && d.art === "fountain") water(s, d.x, d.y);
+    if (s && (d.art === COURT_OPEN || d.art === COURT_SHUT)) courtStoves.push({ s, art: d.art, flip: !!d.flip });
     const posts = def.posts[d.art];
     if (posts) for (const px of posts) obstacles.push({ x: d.x + (d.flip ? -px : px), y: d.y - 4, r: 9 });
   }
+  paintCourt();
   /* ベンチに座っている人（にぎわい。G-36: 人数や進み具合ではない）。座っているので、ベンチの上に描く */
   await cut(987);
   {
@@ -1316,6 +1332,24 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     endsAt: number | null;
   };
   await cut(1121);
+  /**
+   * 中庭のコンロを、開いている台数に合わせて描き替える（前から `courtOpen` 台を開いた姿に）。飾りを置く前・見た目が届く前に
+   * 呼ばれても、置いたあとにもう一度呼ぶ
+   */
+  function paintCourt() {
+    if (courtOpen === null) return;
+    courtStoves.forEach((c, i) => {
+      const want = i < (courtOpen ?? 0) ? COURT_OPEN : COURT_SHUT;
+      if (c.art === want) return;
+      c.art = want;
+      const a = ART[want];
+      void needArt(a).then((t) => {
+        if (!t || c.art !== want) return;
+        c.s.texture = t;
+        fit(c.s, a, c.flip);
+      });
+    });
+  }
   const stoves = new Map<string, StoveV>();
   /** かまどの通れない円（`stoves: null` の島では外す） */
   const stoveObs: Ob[] = [];
@@ -3195,6 +3229,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   function applyView(v: SceneView) {
     view = v;
     const waits: Promise<unknown>[] = [];
+    courtOpen = typeof v.court === "number" ? v.court : null;
+    paintCourt();
     /* 布をかぶせて見せるのは、次に開く1口だけ。残りの閉じた口は、地面に塗った石の台座だけにする
        （布の袋が5つ並んで、ゲームの中心の場所が物置に見えていた。第3周・デザインの高。台座は ground.ts） */
     if (v.stoves === null) dropStoves();

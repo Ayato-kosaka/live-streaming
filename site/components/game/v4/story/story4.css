@@ -484,14 +484,23 @@
   gap: 8px;
   pointer-events: none;
 }
+/* 名前の札と「スキップ」は1行のまま（縮めない）。長い名前（ネクストレベルニキ）が「ネクストレベルニ／キ」、
+   「スキッ／プ」と2行に割れていた（受入の巡回の録画 2026-12-15・縦持ち 390） */
+.st4-talk-head .st4-face {
+  flex: none;
+}
 .st4-talk-head .st4-name {
   position: static;
+  flex: none;
   margin: 0 0 30px;
   padding: 4px 14px;
   font-size: 15px;
+  white-space: nowrap;
   box-shadow: 0 2px 0 rgba(60, 40, 10, 0.2);
 }
 .st4-skip {
+  flex: none;
+  white-space: nowrap;
   margin: 0 0 22px auto;
   min-width: 88px;
   min-height: 48px;
