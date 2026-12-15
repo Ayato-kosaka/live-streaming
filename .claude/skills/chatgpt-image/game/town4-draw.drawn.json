@@ -1506,74 +1506,71 @@
   }
  },
  "home-new-7": {
-  "job": "home-new-7",
-  "v": 1,
-  "prompt_sha": "75fd539546",
-  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b214628-9098-83ee-9f95-61176368e19a",
+  "job": "home-new-72",
+  "v": 2,
+  "prompt_sha": "87a4ad8927",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2153dd-b04c-83ee-ac83-f25c0a6bba73",
   "drawn": "2026-12-15",
   "step": 4,
-  "thread": "s4-home-new-2",
+  "thread": "s4-home-new-2-v2",
   "refs": [
    "ref-home-new-1-home-new-13-cd864eeb.png",
    "ref-art-legends-rotunda-835f0c22.png"
   ],
+  "why": "A3（24px の平均色）: 淡い壁と白い縁で新市街の7型が L75〜79 の同じ所に寄った。壁の色を1つずつ離し、白を窓枠と雪だけにして壁を絵の半分に（2026-12-15 第3便の割り当て表）",
   "upscaled": {
    "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
-   "x": 2.903,
-   "obj_h": 3149
+   "x": 2.835,
+   "obj_h": 3151
   },
   "file": "/game/house/home-new-7.webp",
-  "w": 4111,
-  "h": 3301,
+  "w": 3864,
+  "h": 3300,
   "anchor": [
-   0.486,
+   0.484,
    0.976
   ],
   "cutout": false,
-  "specks_dropped": 2,
-  "obj_h_raw": 1085,
+  "specks_dropped": 3,
+  "obj_h_raw": 1111,
   "need_h": 1750.0,
-  "scale": 2.9032,
-  "bytes": 510250,
+  "scale": 2.8353,
+  "bytes": 437820,
   "shadow": {
-   "px": 3673,
-   "q95_before": 190,
-   "scale": 0.605
+   "px": 2977,
+   "q95_before": 206,
+   "scale": 0.558
   },
   "ppu": {
    "px_per_unit": 10.0,
    "h": 315.0,
-   "obj_h": 3149,
+   "obj_h": 3151,
    "q": 85
   },
   "checks": {
    "A1": {
     "ok": true,
-    "value": "物の背 1085px（焼いた背 3149px） / 要 1750px"
+    "value": "物の背 1111px（焼いた背 3151px） / 要 1750px"
    },
    "A6": {
     "ok": true,
-    "value": "上45%の白 17.2%"
+    "value": "上45%の白 5.3%"
    },
    "A7": {
     "ok": true,
-    "value": "影でない半端な alpha 24px（物の 0.00%。湯気・煙なら目で見る）・白い縁 1/5624（0.02%）・穴 0（0px。目で見る）・離れた粒 0"
+    "value": "影でない半端な alpha 188px（物の 0.02%。湯気・煙なら目で見る）・白い縁 0/5472（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
    },
    "A8": {
     "ok": true,
-    "value": "縁差 0.031・暗5% 0.49・彩度 0.31・影 6.2・影の重心 +279px（右が +）・色 #868898・黄土の上で 中央値 30.7 段・90%点 48.8 段暗く（線 10・25。3441px）"
+    "value": "縁差 0.035・暗5% 0.44・彩度 0.55・影 6.5・影の重心 +180px（右が +）・色 #7B8CAA・黄土の上で 中央値 23.5 段・90%点 49.2 段暗く（線 10・25。2532px）"
    },
    "A9": {
     "ok": true,
-    "value": "足元の線 左 +0.2°・右 +0.6°（戸口の向きは目で見る）"
+    "value": "足元の線 左 +0.6°・右 -0.0°（戸口の向きは目で見る）"
    },
    "A11": {
     "ok": true,
-    "value": "足もとの雪の縁 6px（背の 0.6%）・下12%の芝色 2.0%"
-   },
-   "A3": {
-    "ok": false,
-    "value": "いちばん近い相手 home-old-3・ΔE2000 2.3（15軒で）"
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 2.1%"
    }
   }
  },

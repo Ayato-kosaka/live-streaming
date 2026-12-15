@@ -1603,23 +1603,23 @@
  },
  "home-new-7": {
   "src": "/game/house/home-new-7.webp",
-  "w": 4111,
-  "h": 3301,
+  "w": 3864,
+  "h": 3300,
   "anchor": [
-   0.486,
+   0.484,
    0.976
   ],
   "lo": {
    "src": "/game/lo/house/home-new-7.webp",
-   "w": 1028,
+   "w": 966,
    "h": 825,
-   "of": "7af862ca5045"
+   "of": "441e92a54c44"
   },
   "md": {
    "src": "/game/md/house/home-new-7.webp",
-   "w": 2056,
+   "w": 1932,
    "h": 1650,
-   "of": "7af862ca5045"
+   "of": "441e92a54c44"
   }
  },
  "home-old-1": {
