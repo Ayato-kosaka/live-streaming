@@ -17,7 +17,7 @@
 import { useState } from "react";
 import { recipeBySlug } from "@/content/recipes";
 import { dishPic4, foodPic4 } from "../../pics";
-import { firstDish, newestFirst } from "../../story/now";
+import { dishShort, firstDish, newestFirst } from "../../story/now";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { foodName4 } from "./look4";
@@ -59,6 +59,8 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
   const empty = st.faces.find((f) => f.kind === "empty");
   const done = st.faces.find((f) => f.kind === "ready") ?? st.faces.find((f) => f.kind === "burnt");
   const canStart = !!cur && cur.can > 0;
+  /* いまの手順の料理の材料が足りない（第3話のパスタ）: 一番の操作は「売店へ行く」（板を閉じると、帯と印が売店を指す。`now.ts`） */
+  const short = dishShort(view.story ?? null, c.recipes, have, st.faces.flatMap((f) => (f.kind === "cook" || f.kind === "ready" ? [f.dish] : [])));
 
   const fire = (no: number) => {
     if (!cur) return;
@@ -75,6 +77,13 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
       <button type="button" className="u4-btn" disabled={st.busy} onClick={() => void st.collect(done.no)}>
         {done.kind === "ready" ? `${dishName(done.dish)}を受け取る` : "こげた鍋を片づける"}
       </button>
+    ) : empty && short && cur?.id === short.dish ? (
+      <>
+        <p className="pl4-foot-line">足りない材料は、売店で買えるよ</p>
+        <button type="button" className="u4-btn" onClick={onBack}>
+          売店へ行く
+        </button>
+      </>
     ) : empty ? (
       <button type="button" className="u4-btn" disabled={st.busy || !canStart} onClick={() => fire(empty.no)}>
         {cur ? (canStart ? `${dishName(cur.id)}を火にかける` : "材料が足りません") : "作る料理を選んでね"}

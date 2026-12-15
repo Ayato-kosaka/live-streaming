@@ -78,7 +78,9 @@ import {
   type Want,
   type WearNow,
 } from "./aim";
-import { boardStepOf } from "./now";
+import { recipeBySlug } from "@/content/recipes";
+import { cookOf4 } from "../screens/place/useStoves4";
+import { boardStepOf, dishShort } from "./now";
 import "./story4.css";
 import Tips4 from "./Tips4";
 
@@ -145,6 +147,17 @@ export default function Layer4(host: StoryHost4) {
     district: pos?.district ?? null,
     points: view?.gather?.points ?? [],
   };
+
+  /* いまの手順の料理の材料が足りない（第3話のパスタ。帯・印は売店を指す） */
+  const cookNow = view ? cookOf4(view) : undefined;
+  const short = view
+    ? dishShort(
+        story,
+        cookNow?.recipes,
+        (f) => view.bag?.items.find((x) => x.key === `m:${f}`)?.n ?? 0,
+        (cookNow?.row ?? []).flatMap((r) => (r.play ? [r.play.recipe] : [])),
+      )
+    : null;
 
   /* ------------------------------------------------------------ 送る */
 
@@ -334,8 +347,10 @@ export default function Layer4(host: StoryHost4) {
   /* ------------------------------------------------------------ 目的地の印（帯の手順の行き先。替わったときだけ出し直す） */
 
   /* 帯の手順の行き先（帯・印・決めるボタンは同じ1つの手順を指す。VU-43） */
-  /* 板でする手順（食べる）は島に行き先を持たない（`now.ts` の `BOARD_STEP`。台所へ印を引くと、台所の画面に食べるが無く止まった） */
-  const aim: Aim | null = story && !boardStepOf(story) ? aimOf(bandStep(story), here, story.done) : null;
+  /* 板でする手順（食べる）は島に行き先を持たない（`now.ts` の `BOARD_STEP`。台所へ印を引くと、台所の画面に食べるが無く止まった）。
+     手順の料理の材料が足りないあいだは、売店へ引く（帯も「材料を、売店で買う」。`now.ts` の `dishShort`） */
+  const storeAt = short ? host.placeOf("store")?.at : undefined;
+  const aim: Aim | null = !story || boardStepOf(story) ? null : storeAt ? { route: "store", at: [storeAt[0], storeAt[1]] } : aimOf(bandStep(story), here, story.done);
   /* 描き手が動き出す（`pos` が来る）までは頼まない。描き手より先に頼んだ印は島の画面に捨てられ、行き先が替わるまで
      出し直さないので、開いた直後の手順に印も矢印も出なかった。物語の板を開いているあいだも出さない（VS-3-1）。
      引き直した回数（`routeN`）も鍵に入れる（足あとが消えたら、手順が変わらなくても出し直す。VU-43） */
@@ -588,7 +603,8 @@ export default function Layer4(host: StoryHost4) {
     </>
   );
   /* 帯（VU-43。背 44px 以上・字 16px 以上。押すと目的地を引き直す） */
-  const band = story && near && board === null && !shown && !flying ? bandOf(story) : null;
+  const band0 = story && near && board === null && !shown && !flying ? bandOf(story) : null;
+  const band = band0 && short ? { text: `${recipeBySlug(short.dish)?.name ?? "料理"}の材料を、売店で買う`, n: null } : band0;
   const isTalk = shown?.kind === "talk" || shown?.kind === "greet";
 
   return (

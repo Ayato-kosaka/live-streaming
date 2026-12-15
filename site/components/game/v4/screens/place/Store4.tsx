@@ -19,11 +19,13 @@ import { appBySlug } from "@/content/apps";
 import type { Body4, Hobby4, View4 } from "../../api4";
 import { useOpened } from "../../useOpened";
 import { canSell4, sellBody4, sellRows4, type SellIn4 } from "../../sell4";
-import { storeStart } from "../../story/now";
+import { SHORT_PICK, dishShort, storeStart } from "../../story/now";
+import { recipeBySlug } from "@/content/recipes";
+import { cookOf4 } from "./useStoves4";
 import { Tabs4 } from "../../ui/panel";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Stars4 } from "../../ui/state";
-import { foodPic4 } from "../../pics";
+import { dishPic4, foodPic4 } from "../../pics";
 import { HOBBY_NAME4 } from "../table4";
 import { PickBar4, PlaceScreen4, Price4, useAct4, type PlaceProps4 } from "./facility4";
 import { foodName4, lookOf4 } from "./look4";
@@ -80,10 +82,15 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
    * （画面の下の1つのボタンが「1つ売る」。VU-43）。前は「買う」の札で開き、帯の手順と板の中身が食い違って進めなかった
    * （通しのプレイ 2026-12-15。`story/now.ts` の `storeStart`）
    */
+  /* 料理を作る手順の料理の材料が足りないときは、「買う」の札で足りない分をまとめて買う形で開く（`now.ts` の `dishShort`） */
+  const have = (food: string) => view.bag?.items.find((x) => x.key === `m:${food}`)?.n ?? 0;
+  const cookNow = cookOf4(view);
+  const short = dishShort(view.story ?? null, cookNow?.recipes, have, (cookNow?.row ?? []).flatMap((r) => (r.play ? [r.play.recipe] : [])));
   const [start] = useState(() =>
     storeStart(
       view.story ?? null,
       sellRows4(view as View4 & SellIn4).filter((r) => !!lookOf4(r.key, view).art),
+      short,
     ),
   );
   const [tab, setTab] = useState<Tab>(start.tab);
@@ -110,7 +117,41 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
   const buyLeft = shop.bought.cap - shop.bought.n;
 
   let main = null;
-  if (tab === "buy" && pick) {
+  /* 手順の料理の足りない材料（売っている食材だけ）。まとめて1回で買う（一番の操作は1つ。VU-7） */
+  const set = short
+    ? short.short
+        .map(([food, n]) => ({ f: foods.find((x) => x.food === food), n }))
+        .filter((x): x is { f: (typeof foods)[number]; n: number } => !!x.f)
+    : [];
+  if (tab === "buy" && pick === SHORT_PICK && short && set.length) {
+    const total = set.reduce((a, x) => a + x.f.price * x.n, 0);
+    const count = set.reduce((a, x) => a + x.n, 0);
+    const out = buyLeft < count;
+    const buySet = async () => {
+      for (const x of set) {
+        const r = await act({ type: "shop.buy", key: x.f.key, n: x.n });
+        if (!r.ok) return;
+      }
+      setPick(null);
+    };
+    main = (
+      <PickBar4
+        art={dishPic4(short.dish)}
+        name={`${recipeBySlug(short.dish)?.name ?? "料理"}の材料`}
+        sub={
+          <>
+            <Price4 n={total} />
+            <span>{set.map((x) => `${foodName4(x.f.food, names)}×${x.n}`).join("・")}</span>
+          </>
+        }
+        action={
+          <button type="button" className="u4-btn" disabled={busy || out || view.coins < total} onClick={() => void buySet()}>
+            {out ? "今日はおしまい" : view.coins < total ? "コイン不足" : "まとめて買う"}
+          </button>
+        }
+      />
+    );
+  } else if (tab === "buy" && pick) {
     const f = foods.find((x) => x.key === pick);
     const b = buffs.find((x) => `b:${x.app}` === pick);
     if (f) {

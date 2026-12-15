@@ -75,7 +75,9 @@ const CONTROLS = [
   /* 島の画面の決めるボタンが、施設の絞りを通さない */
   ["only-unwired", "only", "Isle4.tsx", ' || !spotOk(focus)) return null;', ") return null;"],
   /* 食べる手順で、台所へ印を引く */
-  ["only-aim", "only", "Layer4.tsx", "story && !boardStepOf(story) ? aimOf(", "story ? aimOf("],
+  ["only-aim", "only", "Layer4.tsx", "!story || boardStepOf(story) ? null :", "!story ? null :"],
+  /* 手順の料理の材料が足りなくても、足りない材料を返さない（帯・印・台所が売店を指さない） */
+  ["dish-short", "dish", NOW, "if (!r || r.can > 0 || cooking.includes(r.id)) return null;", "if (!r || r.can >= 0) return null;"],
   /* 次が思い出の場面でも板を閉じない（旅に出した直後の場面が乗り場の板の裏に隠れる） */
   ["close-memory", "close", NOW, '  if (kindOf(b.step) === "memory") return true;\n', ""],
   /* 板の部品の送り口（料理・旅の受け取り）が、板を閉じる判断を通さない */
@@ -194,6 +196,17 @@ function check(m, text) {
     const k = stripComments(text["Kitchen4.tsx"]);
     ok("dish", k.includes("useState<string>(() => firstDish(view.story ?? null, recipes))"), "台所の画面が、最初の選びに firstDish を使っていない");
     ok("dish", /const recipes = newestFirst\(/.test(k), "台所の画面の並びが、教わった新しい順になっていない");
+    /* 手順の料理の材料が足りない: 足りない分を返し、台所は「売店へ行く」、売店はまとめて買う形、帯と印は売店 */
+    const pasta = [{ id: "raisin-walnut-bread", can: 3, got: 0, uses: { flour: 2, honey: 1 } }, { id: "assassins-pasta", can: 0, got: 1, uses: { flour: 1, tomato: 2, spice: 1, olive: 1 } }];
+    const bagN = { flour: 6, honey: 3, tomato: 1 };
+    const sh = m.dishShort(c3cook, pasta, (f) => bagN[f] ?? 0);
+    ok("dish", sh?.dish === "assassins-pasta" && JSON.stringify(sh.short) === JSON.stringify([["tomato", 1], ["spice", 1], ["olive", 1]]), `第3話のパスタの足りない材料が ${JSON.stringify(sh)}`);
+    ok("dish", m.dishShort(c3cook, pasta.map((r) => ({ ...r, can: 1 })), (f) => bagN[f] ?? 0) === null, "1皿作れるのに、足りない材料を返す");
+    ok("dish", m.dishShort(c3cook, pasta, (f) => bagN[f] ?? 0, ["assassins-pasta"]) === null, "手順の料理をもうコンロで作っているのに、足りない材料を返す（にこみ中に「売店へ行く」）");
+    ok("dish", m.dishShort(storyAt("c3", "k77:eat", ["c1", "c2"]), pasta, (f) => bagN[f] ?? 0) === null, "料理を名指さない手順で、足りない材料を返す");
+    const st = m.storeStart(c3cook, [], sh);
+    ok("dish", st.tab === "buy" && st.pick === m.SHORT_PICK, `材料が足りないとき、売店が ${JSON.stringify(st)} で開く（買うの札・まとめて買う形のはず）`);
+    ok("dish", k.includes("empty && short && cur?.id === short.dish ?") && stripComments(text["Store4.tsx"]).includes("pick === SHORT_PICK && short && set.length"), "台所・売店の画面が、足りない材料の形を出さない");
   }
 
   /* 2. store */
@@ -254,7 +267,7 @@ function check(m, text) {
     ok("only", isle.includes("const only = onlyPlace(story,") && isle.includes(' || !spotOk(focus)) return null;') && isle.includes("focus: focus && !spotOk(focus) ? null : focus,"),
       "島の画面の決めるボタンと、物語の層に渡す遊び場が、施設の絞りを通していない");
     const layer = stripComments(text["Layer4.tsx"]);
-    ok("only", layer.includes("story && !boardStepOf(story) ? aimOf(") && layer.includes("hostRef.current.open(b.board)"), "物語の層が、食べる手順で台所へ印を引くか、持ち物を開く決めるボタンを借りない");
+    ok("only", layer.includes("!story || boardStepOf(story) ? null :") && layer.includes("hostRef.current.open(b.board)"), "物語の層が、食べる手順で台所へ印を引くか、持ち物を開く決めるボタンを借りない");
   }
 
   /* 5. close */

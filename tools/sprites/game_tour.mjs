@@ -1131,6 +1131,21 @@ async function tutorial(t, goal = "end") {
   let reached = false;
   const sheetTries = new Map();
   const tileTries = new Map();
+  /*
+   * 手順ごとの控えの1枚（`SNAPS=k77:cook,k77:sellShop,…`。名指しした手順で、島（帯が出ている）と板・物語の板を
+   * それぞれ最初の1回だけ撮る）。判定には使わない。直した所を自分の目で見るため
+   */
+  const snaps = new Set((process.env.SNAPS || "").split(",").map((x) => x.trim()).filter(Boolean));
+  const snapped = new Set();
+  const snap = async (now, s) => {
+    if (!now || !snaps.has(now)) return;
+    const kind = s.story ? "story" : s.sheet ? "sheet" : s.band ? "isle" : null;
+    const k = `${now}|${kind}`;
+    if (!kind || snapped.has(k)) return;
+    snapped.add(k);
+    await sleep(700);
+    await shot(t, `snap-${now.replace(/[^a-z0-9.]+/gi, "_")}-${kind}`).catch(() => {});
+  };
   const noteHobbies = (me) => {
     for (const h of me?.hobbies ?? []) if (h.open && !hobbies[h.id]) hobbies[h.id] = { sec: sec(), level: me.resident?.level ?? null, by: h.by };
   };
@@ -1159,6 +1174,7 @@ async function tutorial(t, goal = "end") {
       waits[k] = { what: s.wait, sec: Math.round(((waits[k]?.ms ?? 0) + (tick - lastTick)) / 1000), ms: (waits[k]?.ms ?? 0) + (tick - lastTick) };
     }
     lastTick = tick;
+    if (snaps.size) await snap(now, s);
     if (goalReached(goal, { step: now, hobbies, moved })) {
       reached = true;
       break;

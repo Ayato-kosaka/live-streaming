@@ -128,6 +128,9 @@ export function firstDish(story: StoryNow | null | undefined, recipes: readonly 
 
 /* ======================================================= 4. 売店・持ち物の板の最初の形 */
 
+/** 売店の板で、手順の料理の足りない材料をまとめて選んだ印（品の鍵と重ならない） */
+export const SHORT_PICK = "short:dish";
+
 /** 売店の売る欄の1行（`sell4.ts` の `SellRow4` のうち、ここが読む所） */
 export type SellPick = { kind: "food" | "dish" | "media"; key: string };
 
@@ -139,7 +142,13 @@ export type SellPick = { kind: "food" | "dish" | "media"; key: string };
  * @param rows 売れる行（並びのまま）
  * @return 札と選び
  */
-export function storeStart(story: StoryNow | null | undefined, rows: readonly SellPick[]): { tab: "buy" | "sell"; pick: string | null } {
+export function storeStart(
+  story: StoryNow | null | undefined,
+  rows: readonly SellPick[],
+  short: { dish: string } | null = null,
+): { tab: "buy" | "sell"; pick: string | null } {
+  /* 手順の料理の材料が足りない: 「買う」の札で、足りない分をまとめて買う形（`dishShort`） */
+  if (short) return { tab: "buy", pick: SHORT_PICK };
   const st = story ? bandStep(story) : null;
   if (st?.step === "k77:sellShop") return { tab: "sell", pick: (rows.find((r) => r.kind === "dish") ?? rows[0])?.key ?? null };
   if (st?.step === "k77:sellMedia") return { tab: "sell", pick: rows.find((r) => r.kind === "media")?.key ?? null };
@@ -175,4 +184,35 @@ export function closeAfter(prev: StoryNow | null | undefined, next: StoryNow | n
   if (!a || !b || (a.chapter === b.chapter && a.step === b.step)) return false;
   if (kindOf(b.step) === "memory") return true;
   return Object.hasOwn(BOARD_STEP, a.step);
+}
+
+/* ======================================================= 6. 手順の料理の材料が足りないとき */
+
+/** 台所の板が読むレシピのうち、材料まで（口の `cook.recipes`） */
+export type DishUses = DishPick & { uses: Readonly<Record<string, number>> };
+
+/**
+ * **料理を作る手順が名指す料理の、足りない材料。** 第3話は教わったばかりの暗殺者のパスタを最初に選ぶが、はじめの配りものと
+ * 第1話の拾うだけでは材料がそろわない（材料は基本採集と売店でそろえる。物語の仕様 VS-15・表3-1）。そのあいだは、帯・印・
+ * 台所の一番の操作が「売店で材料を買う」の1つを指し、売店の板は足りない分をまとめて買う形で開く（VU-43）。
+ * 名指しの料理を持っていない・1皿でも作れる・もうコンロで作っている・名指しが無いときは null。
+ * @param story 物語の欄
+ * @param recipes 持っているレシピ（材料つき）
+ * @param have 食材 → 持っている数
+ * @param cooking コンロに載っている料理（作っている・できた）
+ * @return 料理と、足りない材料（食材・足りない数）
+ */
+export function dishShort(
+  story: StoryNow | null | undefined,
+  recipes: readonly DishUses[] | null | undefined,
+  have: (food: string) => number,
+  cooking: readonly string[] = [],
+): { dish: string; short: [string, number][] } | null {
+  const id = stepDish(story);
+  const r = id ? recipes?.find((x) => x.id === id) : undefined;
+  if (!r || r.can > 0 || cooking.includes(r.id)) return null;
+  const short = Object.entries(r.uses)
+    .map(([f, n]): [string, number] => [f, n - have(f)])
+    .filter(([, n]) => n > 0);
+  return short.length ? { dish: r.id, short } : null;
 }
