@@ -3857,6 +3857,16 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "ZfrZjv6N274",
         "title": "🇭🇷クロアチアに着きました",
         "date": "2026-12-13"
+      },
+      {
+        "videoId": "M3tIxHRnOFI",
+        "title": "🇭🇷クロアチアの宮殿みにいこか",
+        "date": "2026-12-14"
+      },
+      {
+        "videoId": "z7W0-qxdShQ",
+        "title": "🇭🇷クロアチアのスプリットの丘に登って街を見下ろしたい",
+        "date": "2026-12-15"
       }
     ]
   }
