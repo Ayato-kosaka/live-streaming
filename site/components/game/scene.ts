@@ -2357,6 +2357,28 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    */
   const roomy = (x: number, y: number, mx: number, my: number) =>
     Math.hypot(x - mx, (y - my) * 1.4) >= FOLK_GAP_ME && keeperAt.every(([kx, ky]) => Math.hypot(x - kx, (y - ky) * 1.4) >= FOLK_GAP_KEEPER);
+  /**
+   * そこに立つと近すぎる相手のうち、いちばん食い込んでいるもの（主人公か NPC の立ち位置と、その空ける距離）。空いていれば null。
+   * @param x 足元
+   * @param y 足元
+   * @param mx 主人公の足元
+   * @param my 主人公の足元
+   * @return 相手
+   */
+  const crowd = (x: number, y: number, mx: number, my: number): { x: number; y: number; gap: number } | null => {
+    let best: { x: number; y: number; gap: number } | null = null;
+    let worst = 0;
+    const see = (px: number, py: number, gap: number) => {
+      const into = gap - Math.hypot(x - px, (y - py) * 1.4);
+      if (into > worst) {
+        worst = into;
+        best = { x: px, y: py, gap };
+      }
+    };
+    see(mx, my, FOLK_GAP_ME);
+    for (const [kx, ky] of keeperAt) see(kx, ky, FOLK_GAP_KEEPER);
+    return best;
+  };
   if (!poster) {
     await cut(1916);
     const r = rng(77);
@@ -4340,21 +4362,28 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         f.wait -= dt;
         f.body.y = 0;
         f.body.rotation = 0;
-        /* 立ち止まった主人公・NPC の近くで待っているなら、早めに歩き出して場所を空ける（Q1-4） */
-        if (!free && !me.walking && f.wait > FOLK_MAKE_ROOM && !roomy(f.x, f.y, me.x, me.y)) f.wait = FOLK_MAKE_ROOM;
+        /* 立ち止まった主人公・NPC の近くで待っているなら、早めに歩き出して場所を空ける（Q1-4。歩いている主人公には道を譲らない） */
+        if (!free && f.wait > FOLK_MAKE_ROOM) {
+          const c = crowd(f.x, f.y, me.x, me.y);
+          if (c && (c.gap === FOLK_GAP_KEEPER || !me.walking)) f.wait = FOLK_MAKE_ROOM;
+        }
         if (f.wait <= 0) {
           /* 自分の楕円の中で、次に歩いていく点を選ぶ（主人公・NPC から空けた所だけ） */
           const a = r() * Math.PI * 2;
           const d = Math.sqrt(r());
           let nx = f.hx + Math.cos(a) * f.rx * d;
           let ny = f.hy + Math.sin(a) * f.ry * d;
-          if (!free && !roomy(nx, ny, me.x, me.y) && !roomy(f.x, f.y, me.x, me.y)) {
-            /* 楕円の中が主人公でふさがっていて、自分も近すぎる: 主人公から離れる向きへ、空ける距離の外まで歩く */
-            const ax = f.x - me.x;
-            const ay = (f.y - me.y) * 1.4;
+          const near = free ? null : crowd(f.x, f.y, me.x, me.y);
+          if (near && !roomy(nx, ny, me.x, me.y)) {
+            /* 楕円の中がふさがっていて、自分も近すぎる: いちばん近い相手（主人公か NPC）から離れる向きへ、空ける距離の外まで歩く */
+            const ax = f.x - near.x;
+            const ay = (f.y - near.y) * 1.4;
             const al = Math.hypot(ax, ay) || 1;
-            nx = me.x + (ax / al) * (FOLK_GAP_ME + 12);
-            ny = me.y + ((ay / al) * (FOLK_GAP_ME + 12)) / 1.4;
+            const a2 = al < 1e-3 ? r() * Math.PI * 2 : null;
+            const ux = a2 === null ? ax / al : Math.cos(a2);
+            const uy = a2 === null ? ay / al : Math.sin(a2);
+            nx = near.x + ux * (near.gap + 12);
+            ny = near.y + (uy * (near.gap + 12)) / 1.4;
           }
           const ok = free || roomy(nx, ny, me.x, me.y);
           if (ok && walkable(nx, ny) && obstacles.every((o) => Math.hypot(nx - o.x, (ny - o.y) * 2) > o.r + 10)) {

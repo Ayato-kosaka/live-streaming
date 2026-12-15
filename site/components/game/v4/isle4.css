@@ -24,8 +24,20 @@
  * 右上の列は、メニュー・持ち物・デイリー依頼
  */
 .gi-frame[data-v4] .gm-watch { display: none; }
-.gi-frame[data-v4] .gi-look { top: var(--h4-look-top); }
-/* 帯の1行（地区の名前・断り）は、左上の物語の帯と重ねない */
-.p4 .play-band { top: calc(var(--h4-look-top, 64px) + 4px + env(safe-area-inset-top)); }
+.gi-frame[data-v4] .gi-look { top: calc(var(--h4-look-top) + env(safe-area-inset-top)); }
+/*
+ * 縦持ちの左上: 島の上の帯の1行（物語の「次にやること」と、島の知らせ。知らせのあいだ物語の帯は引っ込む）は
+ * `HUD4.band` の1か所に出し、その下に「島をながめる」。前は帯を「島をながめる」の右へ寄せて下げていて、
+ * 左上に丸と帯が横に並んでいた（Q1-1）。広い画面は上のまん中のまま（`game.css` の 640px 以上）
+ */
+@media (max-width: 639.98px) {
+  .p4 .play-band {
+    top: calc(var(--h4-band-top) + env(safe-area-inset-top));
+    left: calc(var(--h4-band-left) + env(safe-area-inset-left));
+    right: calc(var(--h4-band-right) + env(safe-area-inset-right));
+  }
+  /* 案内鳥の1行（`Tips4`）は帯に重ねず、帯の下の「島をながめる」の右に出す */
+  .p4 .st4-tip { top: calc(var(--h4-look-top) + env(safe-area-inset-top)); }
+}
 /* 住人と話しているあいだは HUD も隠す（枠の決まりと同じ） */
 .gi-frame[data-talk] .h4 { visibility: hidden; }
