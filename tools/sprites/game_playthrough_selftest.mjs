@@ -103,7 +103,7 @@ ok(videosFor("play,resume,continue").length === 3, "名指しすれば3本とも
 ok(!videosFor("play,resume,continue").some((v) => v.long) && videosFor("long").length === 1, "PR ごとの3本に長い回を入れない・名指しすれば長い回だけ回す");
 {
   const src = readFileSync(join(here, "game_play.mjs"), "utf8");
-  ok(/MODE === "long" \? "long" : "play,resume,continue"/.test(src), "MODE=long で長い回、既定で PR ごとの3本を回す");
+  ok(src.includes('MODE === "long" ? "long" : "play,resume,continue"'), "MODE=long で長い回、既定で PR ごとの3本を回す");
   ok(/PLAY_CLOCK \|\|= "1"/.test(src), "通しのプレイは、画面が待ちを示すあいだ時計を進める（PLAY_CLOCK=1）");
 }
 ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 秒）より長い");

@@ -35,7 +35,9 @@ import { readFileSync } from "node:fs";
 
 const env = process.env;
 /* はじめての旅（徒歩）の長さ（K-21。分）。待ちの上限は、これに1分を足した秒 */
-const walkMin = Number(/"K-21":\s*\{"walk":(\d+)/.exec(readFileSync(new URL("../../functions/src/game/v4/k.gen.ts", import.meta.url), "utf8"))?.[1] ?? 7);
+/* 焼いた定数の1行は JSON の形なので、その1行を JSON として読む（TS を正規表現で読まない。`tools/sprites/tsread_selftest.mjs`） */
+const kLine = readFileSync(new URL("../../functions/src/game/v4/k.gen.ts", import.meta.url), "utf8").split("\n").find((l) => l.trim().startsWith('"K-21"'));
+const walkMin = Number((kLine ? JSON.parse(`{${kLine.trim().replace(/,$/, "")}}`)["K-21"]?.walk : null) ?? 7);
 env.WAIT_MAX_SEC ||= String(walkMin * 60 + 60);
 /* 名指しが無ければ3本とも。静止画は撮らない。スマートフォンだけ（PC は `DEVICES=phone,pc`） */
 env.VIDEOS = env.PLAY || (env.MODE === "long" ? "long" : "play,resume,continue");

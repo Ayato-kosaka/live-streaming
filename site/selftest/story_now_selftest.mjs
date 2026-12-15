@@ -107,6 +107,7 @@ const CONTROLS = [
   /* 次が思い出の場面でも板を閉じない（旅に出した直後の場面が乗り場の板の裏に隠れる） */
   ["close-memory", "close", NOW, '  if (kindOf(b.step) === "memory") return true;\n', ""],
   /* 板の部品の送り口（料理・旅の受け取り）が、板を閉じる判断を通さない */
+  ["close-layer", "close", "Layer4.tsx", 'kindOf(st.step) !== "memory") return;', 'kindOf(st.step) === "nothing") return;'],
   ["close-unwired", "close", "Isle4.tsx", "        reply(prev, r);\n        leaveFor(prev, r);\n        return r;\n      },", "        reply(prev, r);\n        return r;\n      },"],
 ];
 
@@ -390,7 +391,9 @@ function check(m, text) {
     const isle = stripComments(text["Isle4.tsx"]);
     ok("close", (isle.match(/leaveFor\(prev, r\);/g) ?? []).length === 2 && isle.includes("closeAfter(prev?.story ?? null, r.me?.story ?? null)"), "島の画面の2つの送り口（施設の板・板の部品の口）が、板を閉じる判断を通さない");
     const layer = stripComments(text["Layer4.tsx"]);
-    ok("close", /kindOf\(st\.step\) !== "memory"\) return;[\s\S]*?kind: "memory", st/.test(layer), "物語の層が、板の操作のあとの思い出の場面をその場で開かない");
+    /* 字の並びで見る（TS を正規表現で読まない。`tools/sprites/tsread_selftest.mjs`） */
+    const memGuard = layer.indexOf('kindOf(st.step) !== "memory") return;');
+    ok("close", memGuard >= 0 && layer.indexOf('kind: "memory", st', memGuard) > memGuard, "物語の層が、板の操作のあとの思い出の場面をその場で開かない");
   }
   return bad;
 }
