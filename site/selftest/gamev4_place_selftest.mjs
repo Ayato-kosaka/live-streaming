@@ -1,5 +1,6 @@
 /**
- * **島のくらし Ver.4 の施設の画面（乗り場・宿の台所・レシピ屋・売店・市場）が、遊ぶ人の画面として決まりどおりか。**
+ * **島のくらし Ver.4 の施設の画面（乗り場・宿の台所・レシピ屋・売店・市場・飲食店・塔・ペットの家・ショート編集所）が、
+ * 遊ぶ人の画面として決まりどおりか。**
  * （`docs/island-game-v4-screens.md` VU-7・VU-8・VU-10・VU-12・VU-60・VU-61、Q-6）
  *
  *     node site/selftest/gamev4_place_selftest.mjs
@@ -8,9 +9,11 @@
  * 終了コード 0=通った / 1=落ちた / 2=見張れない（読むファイルが無い）。
  *
  * 足（確かめ）:
- *  1. wire    島の画面（`Isle4.tsx`）が、5つの施設の板を `screens/place/` の画面で開き、検証用の画面
- *             （`TravelBench`・`CookBench`・`ShopBench`・`MarketBench`）を読み込まない。施設の画面は自分の枠を持つ
- *             （`SCREENS4`）。レシピ屋に着いたときだけレシピ屋を開く（板の名前はどちらも `cook`）
+ *  1. wire    島の画面（`Isle4.tsx`）が、施設の板を `screens/place/` の画面で開き、検証用の画面
+ *             （`TravelBench`・`CookBench`・`ShopBench`・`MarketBench`・`GourmetBench`・`PhotoBench`・`PetBench`・
+ *             `StudioBench`）を読み込まない。施設の画面は自分の枠を持つ（`SCREENS4`）。台所とレシピ屋は板の名前で
+ *             分ける（台所の戸口は `cook`・レシピ屋の戸口は `recipe`）。ショート編集所は島の施設の戸口（`seedShed`）
+ *             からだけ開く（VU-16）
  *  2. words   施設の画面の字に、選択欄（`<select`）と内輪の言い方（VU-8 の「旅枠」「合図」「星の上限」「コンロ台数」ほか）が無い
  *  3. kitchen 宿の台所は料理を作るだけ。食べる・売る・買う・レシピを買うを送らない（Q-6）
  *  4. sell    売店の「売る」は、くらしの全体（食材・料理・動画素材・写真素材）から行を作る（V-B07-1）
@@ -36,16 +39,19 @@ if (!existsSync(PLACE)) stop("screens/place/ が無い");
 
 const SRC = { "Isle4.tsx": readFileSync(join(V4, "Isle4.tsx"), "utf8") };
 for (const f of readdirSync(PLACE)) if (/\.tsx?$/.test(f)) SRC[`place/${f}`] = readFileSync(join(PLACE, f), "utf8");
-for (const f of ["Station4", "Kitchen4", "RecipeShop4", "Store4", "MarketPlace4", "StoveRow4", "useStoves4"]) {
+for (const f of ["Station4", "Kitchen4", "RecipeShop4", "Store4", "MarketPlace4", "StoveRow4", "useStoves4", "Eatery4", "Tower4", "PetHouse4", "EditRoom4"]) {
   if (!SRC[`place/${f}.tsx`] && !SRC[`place/${f}.ts`]) stop(`place/${f} が無い`);
 }
 
 /** 対照: [名前, 赤くなるはずの足, ファイル, 外す字, 入れる字] */
 const BREAKS = [
   ["bench", "wire", "Isle4.tsx", 'import Station4 from "./screens/place/Station4";', 'import Station4 from "./TravelBench";'],
-  ["sheet", "wire", "Isle4.tsx", '"store", "market", "cook", "travel"]', '"store", "market", "cook"]'],
-  ["norecipe", "wire", "Isle4.tsx", 'setCookAt(id === "recipe" ? "recipe" : "kitchen");', 'setCookAt("kitchen");'],
+  ["sheet", "wire", "Isle4.tsx", '"store", "market", "cook", "recipe", "travel"', '"store", "market", "cook", "travel"'],
+  ["norecipe", "wire", "Isle4.tsx", '        recipe: "recipe",\n', '        recipe: "cook",\n'],
+  ["benchpet", "wire", "Isle4.tsx", 'import PetHouse4 from "./screens/place/PetHouse4";', 'import PetHouse4 from "./PetBench";'],
+  ["menustudio", "wire", "Isle4.tsx", "const openBoard = useCallback((id: Board4) => {\n", "const openBoard = useCallback((id: Board4) => {\n    if (id === \"bag\") return setSheet({ kind: \"studio\" });\n"],
   ["select", "words", "place/Station4.tsx", "<ul className=\"st4-pick is-ride\"", "<select className=\"st4-pick\"></select><ul className=\"st4-pick is-ride\""],
+  ["selectpet", "words", "place/PetHouse4.tsx", '<ul className="u4-grid pt5-dishes">', '<select className="pt5-dishes"></select><ul className="u4-grid pt5-dishes">'],
   ["inner", "words", "place/Station4.tsx", "旅から帰ってきたら、次の旅に出られます", "旅枠があいたら、次の旅に出られます"],
   ["eat", "kitchen", "place/Kitchen4.tsx", 'notice({ text: whyPlace4("no-material") });', 'notice({ text: whyPlace4("no-material") }); void act({ type: "dish.eat", key: "d:x" });'],
   ["mediaonly", "sell", "place/Store4.tsx", "sellRows4(view as View4 & SellIn4)", "sellRows4({ shop } as View4 & SellIn4)"],
@@ -57,8 +63,17 @@ const LEGS = ["wire", "words", "kitchen", "sell", "pics"];
 const bare = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
 
 /** 施設の板と、それを開く画面 */
-const BOARDS = { travel: ["Station4"], store: ["Store4"], market: ["MarketPlace4"], cook: ["Kitchen4", "RecipeShop4"] };
-const BENCHES = ["TravelBench", "CookBench", "ShopBench", "MarketBench"];
+const BOARDS = {
+  travel: ["Station4"],
+  store: ["Store4"],
+  market: ["MarketPlace4"],
+  cook: ["Kitchen4"],
+  recipe: ["RecipeShop4"],
+  gourmet: ["Eatery4"],
+  photo: ["Tower4"],
+  pet: ["PetHouse4"],
+};
+const BENCHES = ["TravelBench", "CookBench", "ShopBench", "MarketBench", "GourmetBench", "PhotoBench", "PetBench", "StudioBench"];
 /** 画面に出さない内輪の言い方（VU-8）と、数で出さないもの（VU-61） */
 const INNER = ["旅枠", "合図", "星の上限", "コンロ台数", "熟練", "経験値", "XP", "スロット", "習熟"];
 
@@ -89,8 +104,19 @@ function check(src) {
     const own = /const SCREENS4[^\n]*new Set<Board4>\(\[([^\]]*)\]\)/.exec(isle);
     if (!own) return "SCREENS4 が見つからない";
     for (const board of Object.keys(BOARDS)) if (!own[1].includes(`"${board}"`)) return `${board} が自分の枠を持つ画面（SCREENS4）に無い`;
-    if (!/setCookAt\(id === "recipe" \? "recipe" : "kitchen"\)/.test(isle)) return "レシピ屋に着いても、レシピ屋を開かない";
-    if (!/cookAt === "recipe" \?/.test(body)) return "case \"cook\" がレシピ屋と台所を分けない";
+    /* 戸口 → 板（台所は cook・レシピ屋は recipe。着いた戸口を覚える状態に頼らない） */
+    const spot = /const board: Record<string, Board4> = \{([^}]*)\}/.exec(isle);
+    if (!spot) return "戸口から板を引く表が見つからない";
+    if (!/\bkitchen: "cook",/.test(spot[1])) return "台所の戸口が台所の板を開かない";
+    if (!/\brecipe: "recipe",/.test(spot[1])) return "レシピ屋の戸口がレシピ屋の板を開かない";
+    if (/\bcookAt\b/.test(bare(isle))) return "台所とレシピ屋を、着いた戸口を覚える状態で分けている（板の名前で分ける）";
+    /* ショート編集所は島の戸口（seedShed）からだけ開き、編集所の画面を描く（VU-16） */
+    const opens = bare(isle).split('setSheet({ kind: "studio" })').length - 1;
+    if (opens !== 1) return `ショート編集所を開く所が ${opens} か所（島の戸口の1か所だけのはず）`;
+    const shed = bare(isle).indexOf('id === "seedShed"');
+    const open = bare(isle).indexOf('setSheet({ kind: "studio" })');
+    if (shed < 0 || open < shed || open - shed > 400) return "ショート編集所が、島の戸口（seedShed）から開かない";
+    if (!/import EditRoom4 from "\.\/screens\/place\/EditRoom4";/.test(isle) || !body.includes("<EditRoom4 ")) return "ショート編集所が EditRoom4 を描かない";
     return true;
   })();
 
@@ -146,7 +172,7 @@ if (only) {
   process.exit(red.length ? 1 : 0);
 }
 
-console.log("# Ver.4 の施設の画面（乗り場・宿の台所・レシピ屋・売店・市場）");
+console.log("# Ver.4 の施設の画面（乗り場・宿の台所・レシピ屋・売店・市場・飲食店・塔・ペットの家・ショート編集所）");
 let bad = 0;
 const base = check(SRC);
 for (const l of LEGS) {

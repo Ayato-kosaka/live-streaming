@@ -1150,11 +1150,12 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /** 自分で枠を持つ画面を、いま描けるか（くらしが読めていない間は、行き方だけ描ける） */
   const ownNow = ownFrame && (!!view || boardId === "route" || (boardId === "wear" && !!WearScreen4));
   /** ショート編集所（島の施設だけから開く全画面。くらしが読めるまでは読み込みの1枚） */
-  const studio = sheet?.kind === "studio" && view ? (
-    <Guard name="ショート編集所" reset={view}>
-      <EditRoom4 view={view} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
+  const studioOf = (v: View4) => (
+    <Guard name="ショート編集所" reset={v}>
+      <EditRoom4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
     </Guard>
-  ) : null;
+  );
+  const studio = sheet?.kind === "studio" && view ? studioOf(view) : null;
   const sheets = sheet && !ownNow && !studio && (
     <div className="play-sheets p4-sheets">
       {((sheet.kind === "board" && ownFrame) || sheet.kind === "studio") && (
