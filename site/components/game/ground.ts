@@ -2449,10 +2449,20 @@ function paintLots(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
         roundRectPath(ctx, cx - bw / 2, by, bw, bh, 5);
         ctx.fillStyle = "#9b7650";
         ctx.fill();
-        roundRectPath(ctx, cx - bw / 2 + 3, by + 2, bw - 6, bh - 6, 4);
+        /* 枠の中は黒い土。雪は枠の奥の縁にだけ残し、冬の菜っ葉（キャベツ・ケール）が並んで見えるように */
+        roundRectPath(ctx, cx - bw / 2 + 3, by + 2, bw - 6, bh - 5, 4);
+        ctx.fillStyle = "#5e4331";
+        ctx.fill();
+        roundRectPath(ctx, cx - bw / 2 + 2, by - 1, bw - 4, 5, 3);
         ctx.fillStyle = "#fbfcff";
         ctx.fill();
-        for (let x = cx - bw / 2 + 12; x < cx + bw / 2 - 8; x += 16 + r() * 6) ellipse(ctx, x, by + bh * 0.45, 3.6, 2.4, r() < 0.5 ? "#4f8a52" : "#3f7146");
+        for (let x = cx - bw / 2 + 12; x < cx + bw / 2 - 8; x += 15 + r() * 5) {
+          const kale = r() < 0.35;
+          const y = by + bh * 0.5;
+          ellipse(ctx, x, y + 1, 6, 4.2, kale ? "#3f6b48" : "#4f8f4e");
+          ellipse(ctx, x - 1, y - 0.5, 3.8, 2.6, kale ? "#6f5a8e" : "#8cc47a");
+          ellipse(ctx, x + 1.5, y - 2.2, 1.8, 1, "#ffffff");
+        }
       }
       continue;
     }

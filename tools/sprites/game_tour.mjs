@@ -263,13 +263,15 @@ const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takas
 export const SCENES = [
   { id: "field", label: "フィールド（島に降りた直後）", fresh: true, do: [["wait", 1500], ["shot"]] },
   { id: "overview", label: "島全体の俯瞰（島をながめる）", do: [["far"], ["wait", 1800], ["shot"]] },
-  { id: "lookaround", label: "近景の見わたす", do: [["zoomOut"], ["wait", 1500], ["shot"]] },
   { id: "menu", label: "メニュー（全アイコン）", do: [["menu"], ["wait", 600], ["shot"]] },
   { id: "level", label: "島民レベル", do: [["tile", "level"], ["wait", 800], ["sheetShots"]] },
-  { id: "daily", label: "デイリー依頼", do: [["tile", "level"], ["wait", 800], ["find", "デイリー"], ["shot"]] },
+  /* デイリー依頼はメニューの基本4の1枚（VU-16・VU-28。島民レベルの板の中ではない） */
+  { id: "daily", label: "デイリー依頼", do: [["tile", "daily"], ["wait", 800], ["sheetShots"]] },
   { id: "bag", label: "持ち物", do: [["tile", "bag"], ["wait", 800], ["sheetShots"]] },
   { id: "wear", label: "着せ替え", do: [["tile", "wear"], ["wait", 800], ["sheetShots"]] },
-  { id: "book", label: "図鑑（メニュー）", do: [["tile", "book"], ["wait", 800], ["shot"], ["tabs"]] },
+  /* 図鑑はメニューの項目ではなく、各趣味の画面の「図鑑」タブ（VU-16・VU-22）。メニューからクッキングを開いて札を押す。
+     初めての人（new）はクッキングがまだ開いていない（タイルは島民レベルの板を開く）ので、続けて遊んでいる人だけ */
+  { id: "book", label: "図鑑（クッキングの図鑑タブ）", states: ["existing"], do: [["tile", "cook"], ["wait", 800], ["tab", "図鑑"], ["wait", 600], ["shot"]] },
   { id: "route", label: "行き方", do: [["tile", "route"], ["wait", 800], ["sheetShots"]] },
   ...HOBBIES.flatMap((h) => [
     { id: `tile-${h.id}`, label: `${h.name}（メニューの趣味）`, do: [["tile", h.id], ["wait", 800], ["shot"]] },
@@ -281,8 +283,10 @@ export const SCENES = [
       do: [["board", `hobby:${h.id}`], ["wait", 800], ["tab", t.text], ["wait", 600], ["shot"]],
     })),
   ]),
-  { id: "studio", label: "ショート編集所（メニュー）", do: [["tile", "studio"], ["wait", 800], ["sheetShots"]] },
-  { id: "coop", label: "島の発展（メニュー）", do: [["tile", "coop"], ["wait", 800], ["sheetShots"]] },
+  /* ショート編集所はメニューに置かず、島の施設だけ（VU-16。新市街の大通りの事務所の1階）。戸口の前に立って決めるボタンを撮る */
+  { id: "studio", label: "ショート編集所（新市街の戸口）", do: [["near", "seedShed"], ["wait", 1200], ["shot"]] },
+  /* 島の発展はメニューに置かず、各趣味の「島クエスト」タブ（VU-16・VU-23） */
+  { id: "coop", label: "島の発展（クッキングの島クエストタブ）", states: ["existing"], do: [["tile", "cook"], ["wait", 800], ["tab", "島クエスト"], ["wait", 600], ["shot"]] },
   { id: "store", label: "売店", do: [["board", "store"], ["wait", 800], ["sheetShots"]] },
   { id: "market", label: "市場", do: [["board", "market"], ["wait", 800], ["sheetShots"]] },
   { id: "help-ingame", label: "遊び方（ゲーム内の「？」）", do: [["board", "travel"], ["wait", 800], ["help"], ["wait", 400], ["shot"]] },
@@ -294,13 +298,24 @@ export const SCENES = [
     label: `NPC の立ち位置（${NPC[who]}）`,
     do: [["peek", `npc:${who}`], ["wait", 1200], ["shot"], ["press?", `${NPC[who]}と話す`], ["wait", 900], ["shot?", "talk"]],
   })),
-  { id: "npc-folk", label: "住人との会話", fresh: true, do: [["waitAct", "話す"], ["press", "話す"], ["wait", 900], ["shot"]] },
-  { id: "district-bazaar", label: "街並み：バザール", do: [["peek", "district:bazaar", 0.75], ["wait", 1500], ["shot"]] },
-  { id: "district-bazaar-wide", label: "街並み：バザール（引き）", do: [["peek", "district:bazaar", 0.45], ["wait", 1500], ["shot"]] },
+  /* Ver.4 の地区は旧市街・境目の広場・新市街の3つ（`v4/district.ts` の `DISTRICTS4`。バザールは境目の広場になった） */
+  { id: "district-ring", label: "街並み：境目の広場", do: [["peek", "district:ring", 0.75], ["wait", 1500], ["shot"]] },
+  { id: "district-ring-wide", label: "街並み：境目の広場（引き）", do: [["peek", "district:ring", 0.45], ["wait", 1500], ["shot"]] },
   { id: "district-newtown", label: "街並み：新市街", do: [["peek", "district:newtown", 0.75], ["wait", 1500], ["shot"]] },
   { id: "district-newtown-wide", label: "街並み：新市街（引き）", do: [["peek", "district:newtown", 0.45], ["wait", 1500], ["shot"]] },
   { id: "district-oldtown", label: "街並み：旧市街", do: [["peek", "district:oldtown", 0.75], ["wait", 1500], ["shot"]] },
   { id: "district-oldtown-wide", label: "街並み：旧市街（引き）", do: [["peek", "district:oldtown", 0.45], ["wait", 1500], ["shot"]] },
+  /*
+   * 住人との会話。物語の帯が「話す・行く」などの短い手順のあいだは、島のボタン（住人と話す）を出さない（VU-43。`aim.ts` の
+   * `isleActFits`）。初めての人も既存の人も、降りた直後は「案内鳥と話す」なので、物語を第2話の「はじめての旅に出す」
+   * （島のボタンを出す手順）まで進めてから、住人のそばに立つ。住人は立っている主人公から空けて歩く（scene.ts の `FOLK_GAP_ME`）
+   */
+  { id: "npc-folk", label: "住人との会話", states: ["new"], do: [["tutorial", "until:k77:dispatch"], ["seekFolk", "話す"], ["press", "話す"], ["talkOpens"], ["wait", 900], ["shot"]] },
+  /*
+   * 島民レベルが上がったときの祝いの札（`.u4-gain`）。初めての人が第2話の「はじめての旅に出す」を終えると島民レベル 2 に
+   * 上がる（受入の巡回の通しのプレイの記録）。物語が進んで置き場の書類が変わるので、いちばん最後に回す。物語を遊ぶ人と同じ押しかたで、その次の手順（第2話の思い出）まで進めて札を撮る
+   */
+  { id: "levelup", label: "島民レベルが上がった（祝いの札）", states: ["new"], do: [["tutorial", "until:memory:c2"], ["close"], ["waitFor", ".u4-gain"], ["wait", 700], ["shot"]] },
 ];
 
 /**
@@ -641,8 +656,8 @@ function spotOf(G, where) {
   if (kind === "district") return G.spots.district[id] ?? null;
   if (kind === "npc") {
     const p = G.aim.standOf(id);
-    /* NPC の少し手前（南）に立つ。NPC が主人公に隠れず、決めるボタンの届く近さ */
-    return p ? [p[0], p[1] + 34] : null;
+    /* NPC の横に立つ（描き手が NPC へ歩いて止まる所と同じ。`scene.ts` の `KEEPER_SIDE`）。真南に立つと NPC が主人公に隠れる */
+    return p ? [p[0] - 44, p[1] + 2] : null;
   }
   if (kind === "place") return G.district.placeOf(id)?.at ?? null;
   if (kind === "island") {
@@ -797,6 +812,38 @@ async function scrollBox(page) {
 
 /* ------------------------------------------------------------------ 操作 */
 
+/**
+ * 開いている会話（物語の板・住人との会話）を、遊ぶ人と同じ押しかたで終える。会話のあいだは HUD（メニューの時計・
+ * 「自動で歩く」）が消える（VU-14）。初めて島に降りた人には案内鳥の最初の会話が自動で始まる（VU-42）ので、表紙から
+ * 降りた動画では、メニューを開く前・歩く前にここを通す。3択は1つ目、ほかは金のボタン（送る・閉じる）、無ければ板を押して送る
+ * @param {object} t 撮る回の持ち物
+ */
+async function endTalk(t) {
+  const { page } = t;
+  let calm = 0;
+  let esc = 0;
+  for (let i = 0; i < 60 && calm < 2; i++) {
+    const s = await look(page);
+    const folk = await page.$(SEL.folkTalk);
+    if (!s.story && !folk) {
+      calm += 1;
+      await sleep(300);
+      continue;
+    }
+    calm = 0;
+    if (!t.notes.endTalk) t.notes.endTalk = s.band ?? "会話";
+    /* まず閉じる（巡回の `reset` と同じ。物語は進めない）。閉じない会話だけ、送って終える */
+    if (esc < 2) {
+      esc += 1;
+      await page.keyboard.press("Escape");
+    } else if (s.story?.choices) await page.click(SEL.storyChoice).catch(() => {});
+    else if (s.story?.go?.length) await page.click(SEL.storyGo).catch(() => {});
+    else if (s.story) await page.click(SEL.story).catch(() => {});
+    else await page.keyboard.press("Escape");
+    await sleep(450);
+  }
+}
+
 /** 操作1つ。`t` は撮る回の持ち物（page・server・files・notes・name） */
 async function op(t, [name0, ...args]) {
   const { page } = t;
@@ -807,12 +854,20 @@ async function op(t, [name0, ...args]) {
       case "wait":
         return sleep(Number(args[0]) || 500);
       case "menu": {
+        await endTalk(t);
         const s = await look(page);
         if (s.menu) return;
         if (!(await page.$(SEL.menuButton))) throw new Missing("メニューの時計が無い");
-        await page.click(SEL.menuButton, { timeout: 8000 }).catch(() => {
-          throw new Missing("メニューの時計を押せない（隠れている）");
-        });
+        /* 降りてすぐは、案内鳥の会話が少し遅れて始まる（VU-42）。押せなかったら会話を終えてもう一度 */
+        await page
+          .click(SEL.menuButton, { timeout: 8000 })
+          .catch(async () => {
+            await endTalk(t);
+            await page.click(SEL.menuButton, { timeout: 8000 });
+          })
+          .catch(() => {
+            throw new Missing("メニューの時計を押せない（隠れている）");
+          });
         await page.waitForSelector(SEL.menuPanel, { state: "visible", timeout: 5000 }).catch(() => {
           throw new Missing("メニューが開かない");
         });
@@ -937,6 +992,36 @@ async function op(t, [name0, ...args]) {
         }
         throw new Missing(`決めるボタンに「${args[0]}」が出ない（20秒待った）`);
       }
+      case "seekFolk": {
+        /*
+         * 住人のそばに立つ。住人は立ち止まった主人公から空けて歩く（`scene.ts` の `roomy`）ので、待っても決めるボタンは
+         * 出ない。降り立つ点のまわり（最初の2人の家がある輪）を、話せる近さ（`TALK_REACH` 56）より細かい目で順に立って、
+         * 決めるボタンがちょうど「話す」になった所で止まる（的になった住人は、その場に残る）
+         */
+        /* 島を開き直した直後は、案内鳥の会話が始まっていることがある（VU-42。会話のあいだは決めるボタンが出ない） */
+        await endTalk(t);
+        const w0 = (await look(page)).where;
+        if (!w0) throw new Missing("主人公の位置が読めない");
+        const scale = t.baseS || w0.s || 2;
+        const pts = [];
+        for (let dy = -175; dy <= 175; dy += 50) for (let dx = -280; dx <= 280; dx += 70) pts.push([w0.x + dx, w0.y + dy]);
+        pts.sort((a, b) => Math.hypot(a[0] - w0.x, a[1] - w0.y) - Math.hypot(b[0] - w0.x, b[1] - w0.y));
+        for (const [x, y] of pts) {
+          await page.evaluate(([H, px, py, k]) => window[H].peek(px, py, k), [HOOK, x, y, scale]);
+          /* 決めるボタンは、主人公の位置の知らせ（4Hz）のあとに替わる */
+          await sleep(320);
+          const a = (await look(page)).act;
+          if (a) (t.notes.acts ??= {})[a] = ((t.notes.acts ?? {})[a] ?? 0) + 1;
+          if (a === args[0]) {
+            await sleep(400);
+            if ((await look(page)).act === args[0]) {
+              t.notes.at = `住人のそば (${Math.round(x)}, ${Math.round(y)})`;
+              return;
+            }
+          }
+        }
+        throw new Missing(`決めるボタンに「${args[0]}」が出ない（降り立つ点のまわり ${pts.length} か所に立った）`);
+      }
       case "page": {
         await page.goto(`${ORIGIN}${args[0] === "/" ? "/index.html" : `${args[0]}.html`}`, { waitUntil: "load", timeout: 60_000 });
         return;
@@ -954,7 +1039,25 @@ async function op(t, [name0, ...args]) {
       case "expectAim":
         return expectAim(t);
       case "walkTo":
+        await endTalk(t);
         return walkTo(t, args[0]);
+      case "endTalk":
+        return endTalk(t);
+      case "talkOpens": {
+        /* 押したら会話が始まる（会話のあいだは HUD と決めるボタンが消える。VU-14）。決めるボタンが残ったままなら、会話が出ていない */
+        const before = (await look(page)).act;
+        for (let i = 0; i < 12; i++) {
+          await sleep(250);
+          const s = await look(page);
+          if (s.act !== before || s.story || (await page.$(SEL.folkTalk))) return;
+        }
+        throw new Missing(`「${before}」を押しても会話が始まらない（決めるボタンが残ったまま）`);
+      }
+      case "waitFor":
+        await page.waitForSelector(args[0], { state: "visible", timeout: Number(args[1]) || 15_000 }).catch(() => {
+          throw new Missing(`「${args[0]}」が出ない`);
+        });
+        return;
       default:
         throw new Error(`知らない操作: ${name}`);
     }
