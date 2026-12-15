@@ -37,7 +37,7 @@ import {type Row4} from "./engine";
 import {dishOf} from "./gourmet";
 import {K} from "./k.gen";
 import {sellPrice} from "./parts/cook";
-import {landmarkOf} from "./photo";
+import {landmarkOf, landmarkView} from "./photo";
 import {isStar} from "./quality";
 import {isObj} from "./shape";
 
@@ -385,5 +385,21 @@ export function mediaName4(key: string): string | null {
   const k = marketKind4(key);
   if (k?.head === "v") return dishOf(k.id)?.name ?? null;
   if (k?.head === "f") return landmarkOf(k.id)?.plot.name ?? null;
+  return null;
+}
+
+/**
+ * メディア素材の絵（持ち物と図鑑と同じ写真。動画素材は外食の料理、写真素材は名所）。
+ * 売り台の品は自分の持ち物に無いことがあるので、市場の画面は絵をここから引く（VU-10）。
+ * @param {string} key 品の鍵
+ * @return {string | null} 絵の道
+ */
+export function mediaPic4(key: string): string | null {
+  const k = marketKind4(key);
+  if (k?.head === "v") return dishOf(k.id)?.photo ?? null;
+  if (k?.head === "f") {
+    const m = landmarkOf(k.id);
+    return m ? landmarkView(m).photo : null;
+  }
   return null;
 }

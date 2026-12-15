@@ -31,8 +31,16 @@ export type Pt = { x: number; y: number };
 export type XY = [number, number];
 /** 矩形 [左, 上, 右, 下]（ワールド単位か px。使う所が書く） */
 export type Rect = [number, number, number, number];
-/** 道と広場の敷きかた（`balkan-art.md` の色の表） */
-export type Surface = "cobble-ochre" | "cobble-grey" | "packed-snow" | "boardwalk";
+/**
+ * 道と広場の敷きかた（`balkan-art.md` の色の表）。はじめの4つはいまの島の石畳・雪道・板。あとの5つは Ver.4 の島の
+ * 地区の地面（`docs/island-game-v4-screens.md` VU-50・VU-51。描き手は `ground.ts`。絵は使わない）:
+ * - `asphalt` … 新市街の大通り。まん中が車道（アスファルト）、両がわが縁石と明るい敷石の歩道。交わる所に横断歩道
+ * - `sidewalk` … 新市街の広場と歩道だけの道（明るい角の敷石）
+ * - `cobble-rough` … 旧市街の路地と小さな広場（小さな不ぞろいの石畳・石灰岩の敷石）
+ * - `steps` … 旧市街の階段（段の縁を横に刻む石段）
+ * - `gravel` … 公園の小道と広場（砂利）
+ */
+export type Surface = "cobble-ochre" | "cobble-grey" | "packed-snow" | "boardwalk" | "asphalt" | "sidewalk" | "cobble-rough" | "steps" | "gravel";
 /** 予定地・空き地の地形の種類（`layout.json` の plots / reservedSites / reservedRule にある種類すべて） */
 export type TerrainKind =
   | "river"
@@ -201,14 +209,86 @@ export type PathDef = {
   surface?: Surface;
   /** 道の格（G-135）。大通りは幅 150〜180、路地は 70〜100。橋の板の幅もつながる道の格に合わせる */
   grade?: RoadGrade;
+  /**
+   * 並べ方の決まりの地区（Ver.4 の島。VU-53）。この通りに面する建物の前庭・間・足元の線は、島の定義の
+   * `townRules` のこの地区の決まりで数える。無い通りは全島一律の決まり（G-134）
+   */
+  zone?: TownZone;
 };
 
-/** 道の格（G-135）。広場は道ではなく面（`AreaDef`） */
-export type RoadGrade = "avenue" | "alley";
+/** 道の格（G-135）。広場は道ではなく面（`AreaDef`）。`lane` は旧市街の細い路地と階段（幅 50〜70。VU-50） */
+export type RoadGrade = "avenue" | "alley" | "lane";
+
+/* ---------------------------------------------------------------- Ver.4 の島の街並み（VU-48〜VU-58） */
+
+/** 並べ方と高さの決まりを分ける地区（VU-52・VU-53）。old = 旧市街、new = 新市街 */
+export type TownZone = "old" | "new";
+/**
+ * 地区ごとの並べ方の決まり（VU-53）。`null` の欄は数えない（旧市街は足元の線を路地に沿って揺らしてよい）
+ * - yard … 前庭の奥行き（戸口から通りのふち）の帯と、同じ通りの中の差の上限
+ * - gap … 同じ通りの隣り合う建物の足元の隙間の帯と、差の上限（あいだを別の道・階段が抜ける組は数えない）
+ * - align … 足元の道側のふちの差の上限
+ */
+export type TownRule = {
+  yard: { min: number; max: number; spread: number | null };
+  gap: { min: number; max: number; spread: number | null };
+  align: number | null;
+};
+/** 建物の高さの帯の名前（VU-52）。old = 旧市街の家・new = 新市街の街区・tower = 塔・pavilion = あずまや・facility = 施設（G-130 の家と施設） */
+export type HeightBand = "old" | "new" | "tower" | "pavilion" | "facility";
+/**
+ * 型で描く建物1軒（VU-55〜VU-57）。一般住宅（`role: "home"`）と、新しく描く施設の建物（`role: "facility"`。
+ * バスターミナル・隊商宿・浴場・塔・あずまや・城壁の門・1階の店構えの建物・事務所）。
+ * 絵は `kind`（`.claude/skills/chatgpt-image/game/town4.json` の鍵）。絵が目録に届くまでは描き手が型から仮に描く
+ */
+export type HomeDef = {
+  /** `home:<番号>` か施設の名前 */
+  id: string;
+  role: "home" | "facility";
+  zone: TownZone;
+  /** 型（絵の鍵）。一般住宅は `home-old-1`〜`home-old-8`・`home-new-1`〜`home-new-7` */
+  kind: string;
+  /** 足元（正面のまん中）・背・足元の広さ・立つ所（`HouseDef` と同じ） */
+  x: number;
+  y: number;
+  h: number;
+  footprint: { w: number; d: number };
+  stand: XY;
+  /** 属する通り（`PathDef.id`） */
+  street: string;
+  /** 高さの帯（VU-52） */
+  band: HeightBand;
+  flip?: boolean;
+  /** 壁の色の替え（型ごとの色の表の番号。VU-55） */
+  tint: number;
+  /** 付け替える小物（煙突・鉢・洗濯ひも・自転車。VU-55） */
+  extras?: ("chimney" | "pots" | "laundry" | "bike")[];
+  /** 押したら歩いていく遊び場の鍵（施設の建物だけ。一般住宅は `home:<番号>` の的になる。VU-56） */
+  spot?: string;
+};
+/**
+ * 採集の場所1つの置き物（VU-58）。`at` は口の場所の点（`district.ts` の `GATHER4`）。描き手は、そこにポイントが
+ * 出ているあいだ `ripe`（実っている姿）、出ていないあいだ `idle`（採ったあとの姿）を置く。品のアイコンは地面に置かない
+ */
+export type GatherSpotDef = {
+  kind: "pick" | "shake";
+  spot: number;
+  at: XY;
+  /** 置き物の足元 */
+  x: number;
+  y: number;
+  /** まとまり（畑・中庭の菜園・干し棚・巣箱・市場の裏庭・粉ひき小屋・オリーブの林） */
+  group: "field" | "garden" | "rack" | "hive" | "spice" | "mill" | "olive";
+  /** 絵の鍵（`art.ts`） */
+  ripe: string;
+  idle: string;
+  flip?: boolean;
+};
 
 /** 機能ごとの地区（G-136）。名前と範囲と入口（広場から歩く秒を測る点）と、入る遊び場の鍵 */
 export type DistrictDef = {
-  id: "town" | "cooking" | "garden" | "pet" | "errand";
+  /** いまの島は機能ごとの5つ。Ver.4 の島は都市の形の3つ（旧市街・新市街・境目の広場。VU-48。ring は town と同じく入口の秒を数えない） */
+  id: "town" | "cooking" | "garden" | "pet" | "errand" | "oldtown" | "newtown" | "ring";
   /** 範囲 [左, 上, 右, 下]（ワールド単位） */
   box: Rect;
   /** 入口（地区へ入る大通りの上の点）。広場の真ん中からここまでを G-133 の 6〜15 秒で見る */
@@ -377,4 +457,14 @@ export type IslandDef = {
   inn?: HouseDef | null;
   /** 最初の1枚（引き）。スマホ（幅 430 まで）と、それより広い画面（interaction.md 1.11） */
   poster: { phone: PosterDef; wide: PosterDef };
+  /** 型で描く建物（一般住宅と、新しく描く施設の建物。Ver.4 の島だけ。VU-55〜VU-57） */
+  homes?: HomeDef[];
+  /** 地区ごとの並べ方の決まり（Ver.4 の島だけ。VU-53）。通りの `zone` で引く */
+  townRules?: Record<TownZone, TownRule>;
+  /** 町の外形（多角形の並び。Ver.4 の島だけ）。中は家・中庭・広場で埋め、森は外だけ（VU-54） */
+  townArea?: XY[][];
+  /** 採集の場所の置き物（Ver.4 の島だけ。VU-58） */
+  gatherSpots?: GatherSpotDef[];
+  /** 冒険の入口（`errand`）を描かない島（Ver.4 の島。VU-59）。桟橋も歩けない（`errand.pier.w` は 0） */
+  noErrand?: boolean;
 };

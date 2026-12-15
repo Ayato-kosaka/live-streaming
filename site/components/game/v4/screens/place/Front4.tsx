@@ -14,7 +14,7 @@
  */
 
 import { useEffect, useState, type ReactNode } from "react";
-import { left4 } from "./look4";
+import { left4 } from "./fields4";
 import "../../ui/ui4.css";
 import "./front4.css";
 

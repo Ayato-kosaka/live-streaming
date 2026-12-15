@@ -6,6 +6,8 @@
  * - 上に島の日付と「達成 n / 件数」（この画面の中だけ。HUD のボタンには数を出さない）
  * - 依頼はカードの縦の並び。全件同じ型・同じ背。カードの中は「誰の頼みか（顔と一言）→ 何を（イラストと名前）→
  *   どこまで（帯と分数）→ 何がもらえるか（コインと島民経験値のアイコンと数）」の順
+ * - **縦持ち 390×844 で5件が1画面に収まる背**（カード1枚 約132px）。顔と品の絵を左の1列にそろえ、名前は一言の頭に
+ *   並べて1行を浮かせる。字は 16px のまま（名前のラベルだけ 13px）
  * - 受ける・受け取るボタンを置かない。達成したら帯の位置に「達成」の印（島の上の知らせは `Isle4.tsx`）
  * - 依頼主は島の NPC（型ごとの割り当てと一言は `table4.ts` の `dailyLook4`）。視聴者さんのキャラクターにしない
  * - 更新の時刻・持ち越さないことは書かない（§6）
@@ -49,19 +51,15 @@ export default function Daily4({ view, onBack, opened }: { view: View4; onBack: 
             const who = personOf(look.who);
             return (
               <li key={t.id} className={t.done ? "dl5-card is-done" : "dl5-card"} data-type={t.type}>
-                <div className="dl5-who">
-                  <span className="dl5-face">
-                    <img src={who.art} alt="" width={56} height={56} draggable={false} />
-                  </span>
-                  <p className="dl5-line">
-                    <b>{who.name}</b>
-                    {look.line}
-                  </p>
-                </div>
-                <div className="dl5-what">
-                  <img src={look.art} alt="" width={48} height={48} draggable={false} />
-                  <b>{look.what}</b>
-                </div>
+                <span className="dl5-face">
+                  <img src={who.art} alt="" width={44} height={44} draggable={false} />
+                </span>
+                <p className="dl5-line">
+                  <b>{who.name}</b>
+                  {look.line}
+                </p>
+                <img className="dl5-art" src={look.art} alt="" width={36} height={36} draggable={false} />
+                <b className="dl5-what">{look.what}</b>
                 <div className="dl5-foot">
                   <span className="dl5-prog">{t.done ? <Done4 /> : <Meter4 n={t.n} need={t.need} label={look.what} />}</span>
                   <span className="dl5-reward" aria-label={`コイン ${d.reward.coins}・島民経験値 ${d.reward.xp}`}>

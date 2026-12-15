@@ -28,7 +28,7 @@ import { placeArt4 } from "../table4";
 import { why4 } from "../reply4";
 import { Act4, Front4, useNow4 } from "./Front4";
 import { Mark4, type Mark4Key } from "./Marks4";
-import { clock4, petHouseOf, type Care4, type PetHouse4View, type PetOne4 } from "./look4";
+import { clock4, petHouseOf, type Care4, type PetHouse4View, type PetOne4 } from "./fields4";
 import "../../ui/ui4.css";
 import "./front4.css";
 import "./pethouse4.css";

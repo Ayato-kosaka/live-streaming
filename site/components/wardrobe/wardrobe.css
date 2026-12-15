@@ -1,0 +1,262 @@
+/*
+ * **着せ替えの板**（`WearPanel.tsx`。島のくらし・`/me`・`/tip` の3つの入口で同じ1枚）。
+ *
+ * - 色は Ver.4 の役割（`--u4-*`）だけを読む（`ui/ui4.css`）。字は 16px 以上、押せるものは 48px 以上（VU-1）
+ * - 見本と札は板の頭に留める（下の並びを送っても、選んだものが見本に映るのが見える）
+ */
+
+.wd { display: grid; gap: 12px; }
+.wd-top {
+  position: sticky;
+  top: -4px;
+  z-index: 1;
+  display: grid;
+  gap: 10px;
+  margin: -4px -16px 0;
+  padding: 4px 16px 0;
+  background: var(--u4-ground);
+}
+.wd-top > .u4-tabs { margin: 0; }
+
+/* ---------------------------------------------------------------- 見本の段 */
+.wd-stage { display: flex; align-items: flex-end; gap: 10px; }
+.wd-big {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--u4-ground-2) 0%, var(--u4-ground) 100%);
+  box-shadow: inset 0 0 0 2px rgba(91, 63, 21, 0.12);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.wd-big.is-movable { touch-action: none; cursor: grab; }
+.wd-big.is-movable:active { cursor: grabbing; }
+.wd-big:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
+/* 床（足を付ける影） */
+.wd-floor {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 6px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(91, 63, 21, 0.14);
+}
+.wd-body,
+.wd-pet,
+.wd-carry,
+.wd-photo { position: absolute; pointer-events: none; }
+.wd-pet,
+.wd-carry { object-fit: contain; }
+/* 写真は白い縁の1枚（アラートと同じ縁の割合。`PHOTO_EDGE`） */
+.wd-photo {
+  box-sizing: border-box;
+  background: #fffdf8;
+  border: 1px solid rgba(60, 40, 20, 0.22);
+}
+.wd-photo > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* 指で動かせる品の印（点線の輪） */
+.wd-carry.is-cue,
+.wd-photo.is-cue { outline: 2px dashed var(--u4-main); outline-offset: 3px; border-radius: 6px; }
+
+/* 配信での姿（キャラクターを持つ人だけ。投げ銭のアラートと同じ式で収める） */
+.wd-mini { flex: none; display: grid; gap: 4px; justify-items: center; margin: 0; }
+.wd-mini figcaption { color: var(--u4-head); font-size: 16px; font-weight: 900; line-height: 1.3; }
+.wd-mini-box {
+  position: relative;
+  display: grid;
+  grid-template-rows: 28px 1fr;
+  gap: 6px;
+  padding: 6px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #1d3b4a 0%, #0f2530 100%);
+  overflow: hidden;
+}
+.wd-mini-plate {
+  display: block;
+  overflow: hidden;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--u4-ground);
+  color: var(--u4-ink);
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 28px;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wd-mini-char { position: relative; min-height: 0; }
+
+/* 大きさのつまみ（手に持つものの札で、持っているときだけ） */
+.wd-size {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.wd-size > span { flex: none; }
+.wd-size > input { flex: 1 1 auto; min-width: 0; height: 48px; margin: 0; accent-color: var(--u4-main); }
+
+/* ---------------------------------------------------------------- 一行・知らせ */
+.wd-line { margin: 4px 0; font-size: 16px; line-height: 1.6; }
+.wd-say {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--u4-ground-2);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.wd-retry { margin-left: 8px; vertical-align: middle; }
+
+/* ---------------------------------------------------------------- 姿の棚 */
+.wd-looks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 520px) { .wd-looks { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.wd-look {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--u4-ground-2);
+  color: var(--u4-ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+span.wd-look { cursor: default; }
+.wd-look.is-on { box-shadow: inset 0 0 0 3px var(--u4-head); }
+.wd-look:disabled { cursor: default; }
+.wd-look:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
+.wd-look.is-wait { height: 172px; }
+/* 絵の段と名前の段は高さを決めて置く（押せる箱の中で、名前の字が欠けない） */
+.wd-look-pic { position: relative; display: block; flex: none; height: 132px; }
+.wd-look-pic > img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.wd-look-name {
+  flex: none;
+  height: 22px;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 22px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wd-check {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--u4-head);
+  color: #fff;
+}
+.wd-look-going {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: rgba(255, 250, 228, 0.6);
+}
+
+/* ---------------------------------------------------------------- 手に持つもの */
+.wd-none { color: var(--u4-ink); font: inherit; font-size: 16px; font-weight: 900; }
+
+/* ---------------------------------------------------------------- いっしょに歩く子 */
+/* 1匹を1行に（名前・なかよし度・おなかを、字を欠かさずに並べる） */
+.wd-pets {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wd-petone {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 14px 8px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--u4-ground-2);
+  color: var(--u4-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wd-petone.is-none { padding: 8px 14px; }
+.wd-petone[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--u4-head); }
+.wd-petone:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
+.wd-petone > img { flex: none; width: 56px; height: 56px; object-fit: contain; }
+.wd-petone b { font-size: 16px; font-weight: 900; }
+.wd-petone-t { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; min-width: 0; flex: 1 1 auto; }
+.wd-petone-t > b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.wd-bond { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.wd-bond > span { color: var(--u4-alert); }
+.wd-full { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.wd-full-k { flex: none; font-size: 16px; font-weight: 700; }
+.wd-full-bar {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 24px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--u4-ground);
+  box-shadow: inset 0 0 0 1.5px rgba(91, 63, 21, 0.25);
+  overflow: hidden;
+}
+.wd-full-bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--u4-main); }
+.wd-full-bar > i.is-low { background: var(--u4-alert); }
+
+/* ---------------------------------------------------------------- ログインしていない人 */
+.wd-out { display: grid; gap: 16px; justify-items: stretch; }
+.wd-signin { width: 100%; }
+
+/* ---------------------------------------------------------------- 入口（`/me` の札・`/tip` の小さな札） */
+.wd-door {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 72px;
+  /* /me の紙の並び（`.panel` の下の間）とそろえる。間が無いと、次の紙の見出しの札が入口の下の端に重なる */
+  margin: 0 0 var(--sp-6, 32px);
+  padding: 8px 14px 8px 8px;
+  border: var(--bw-2, 2px) solid var(--frame-dark, #7a4b14);
+  border-radius: var(--r-1, 14px);
+  background: linear-gradient(180deg, var(--paper, #fffae4) 0%, var(--paper-2, #fdf1cf) 100%);
+  color: var(--ink, #5b3f15);
+  font: inherit;
+  text-align: left;
+  box-shadow: var(--pop, 0 6px 0 rgba(91, 63, 21, 0.3));
+  cursor: pointer;
+}
+.wd-door:active { transform: translateY(6px); box-shadow: none; }
+.wd-door > img { flex: none; width: 56px; height: 56px; object-fit: contain; object-position: 50% 100%; }
+.wd-door-t { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.wd-door-t b { font-size: 18px; font-weight: 900; }
+.wd-door-t i { font-style: normal; font-size: 16px; font-weight: 700; color: var(--ink-2, #7a5a2a); }
+.wd-door-t i > span { display: inline-block; }
+.wd-door-go { flex: none; font-size: 20px; font-weight: 900; }

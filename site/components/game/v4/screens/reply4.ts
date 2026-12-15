@@ -12,6 +12,7 @@
 import { UI_ART } from "../../art";
 import type { Hobby4, Progress4, View4 } from "../api4";
 import type { Gain4, Notice4 } from "../ui/notice";
+import { hobbyGainRows4, type HobbyRow4 } from "./hobby/hobby4";
 import { HOBBY_NAME4, iconSrc4, itemLook4 } from "./table4";
 
 /** 断りの理由 → 遊ぶ人に出す1行 */
@@ -69,11 +70,11 @@ export function replyOf4(prev: View4 | null, next: View4, got: Record<string, un
     if (row?.coins) rows.push({ art: UI_ART.coin, label: `コイン +${row.coins.toLocaleString("ja-JP")}` });
     gains.push({ title: `島民レベル ${lv}`, rows });
   }
-  /* 趣味の習熟度が上がった（増えたもののカードは趣味の画面の担当。ここは祝いだけ） */
+  /* 趣味の習熟度が上がった（祝い → 増えたもののカード。行は趣味の画面の表 `hobby/hobby4.ts` から） */
   if (prev) {
     for (const h of next.hobbies ?? []) {
       const was = prev.hobbies?.find((x) => x.id === h.id);
-      if (was?.open && h.open && h.level > was.level) gains.push({ title: `${HOBBY_NAME4[h.id]} レベル ${h.level}`, rows: [] });
+      if (was?.open && h.open && h.level > was.level) gains.push({ title: `${HOBBY_NAME4[h.id]} レベル ${h.level}`, rows: hobbyGainRows4(h as HobbyRow4, was.level) });
     }
   }
 

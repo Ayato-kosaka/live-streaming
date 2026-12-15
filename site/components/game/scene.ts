@@ -40,6 +40,7 @@
  * （札・住人・あやと・案内の輪は描かない。interaction.md 1.11）。表紙はこの絵を先に出し、描き手が届いたら入れ替える。
  */
 
+import { GATHER_SIZE, TOWN_PX, gatherShape, paintTown4 } from "./v4/town4";
 import { CanvasSource, Container, Graphics, ImageSource, Rectangle, Sprite, Texture, autoDetectRenderer, type Renderer } from "pixi.js";
 
 import { PLACES, type SpotId } from "@/components/island/layout";
@@ -110,6 +111,19 @@ const READY_MAX_MS = 6000;
 const CHAR_FIGURE = 46;
 /** 島を歩く住人の上限（重さのため。表紙の島の `outToday` と同じ考え） */
 export const FOLK_MAX = 10;
+
+/**
+ * **着いた・話せるの近さ**（VU-43。足元から相手の点まで、縦は 1.4 倍に縮めて測る）。物語の「話す」「着いた」と、
+ * 島の画面の `near`（`v4/Isle4.tsx`）はこの近さで決める。足あと・自動の歩きは、下の `ARRIVE_STOP` で止める。
+ * 前は足あとが 67.2（描き手の `REACH` 112 × 0.6）で消えて自動の歩きも止まり、話せるのは 64 未満だったので、
+ * 自動で歩くと、話す手順と行く手順がみな「あと少し届かない」所で止まった（調査 2026-12-14）
+ */
+export const ARRIVE = 64;
+/**
+ * 足あとが消え、自動の歩きが止まる近さ。**`ARRIVE` から引く**（別の数を持たない）。島の画面は足元を縦横 8 の遊びで
+ * 受け取る（測る物差しで最大 hypot(8, 8×1.4) ≈ 13.8）ので、その分より内側で止めて、止まった所で必ず `ARRIVE` の内に入る
+ */
+export const ARRIVE_STOP = ARRIVE - 16;
 /** 工事の動きの長さ（秒）。足場が揺れて、ガチャンガチャンのあとに建物が出る */
 const BUILD_SEC = 2.2;
 const SEEN_KEY = "island-game:built-seen";
@@ -146,8 +160,12 @@ const WALKER_JUMP_SEC = 5;
 const WALKER_MIN_SPEED = 30;
 
 export type SceneView = {
-  /** 開いているかまどと、その用事（終わる時刻はサーバーの時計） */
-  stoves: Record<string, { open: boolean; slug: string | null; endsAt: number | null }>;
+  /**
+   * 開いているかまどと、その用事（終わる時刻はサーバーの時計）。**null は「この島に V3 のかまどの輪を描かない」**
+   * （Ver.4 の島。絵・当たり・通れない円をみな外す。VU-43・調査 2026-12-14: 次に開くかまどがシェフおじの真ん前に
+   * 描かれ、絵の 99% を隠して進めなかった）
+   */
+  stoves: Record<string, { open: boolean; slug: string | null; endsAt: number | null }> | null;
   /** おつかい（`tier` は長さの id。乗り物を選ぶ。`rides.ts`） */
   errand: { endsAt: number; tier?: string } | null;
   /** 建った予定地 */
@@ -1051,6 +1069,56 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
   }
 
+  /* ---- Ver.4 の街並み（一般住宅と施設の建物。型で描く仮の絵。VU-52〜VU-57）。押すと施設の点か `home:<id>` ---- */
+  await cut(951);
+  const townTexOf = new Map<HTMLCanvasElement, Texture>();
+  const townTex = (cv: HTMLCanvasElement) => {
+    let t = townTexOf.get(cv);
+    if (!t) {
+      t = new Texture({ source: new CanvasSource({ resource: cv }) });
+      owned.push(t);
+      townTexOf.set(cv, t);
+    }
+    return t;
+  };
+  /** 型で描いた絵を、足元のまん中に置く（canvas の下のふちのまん中が足元） */
+  const townSprite = (cv: HTMLCanvasElement, x: number, y: number, flip: boolean | undefined) => {
+    const sp = new Sprite(townTex(cv));
+    sp.anchor.set(0.5, 1);
+    sp.scale.set((flip ? -1 : 1) / TOWN_PX, 1 / TOWN_PX);
+    sp.position.set(x, y);
+    sp.zIndex = y;
+    things.addChild(sp);
+    return sp;
+  };
+  for (const h of def.homes ?? []) {
+    await cut(953);
+    const cv = paintTown4(h.kind, h.footprint.w, h.h, h.tint);
+    if (!cv) continue;
+    const s = townSprite(cv, h.x, h.y, h.flip);
+    tag(s, `home:${h.id}`, "prop", () => h.y);
+    hitSprites.push({ spot: h.spot ?? `home:${h.id}`, s });
+    const r = Math.min(72, h.footprint.w * 0.46);
+    obstacles.push({ x: h.x, y: h.y - 8, r });
+    if (h.footprint.d > 50) obstacles.push({ x: h.x, y: h.y - h.footprint.d / 2, r });
+    if (h.spot && !markY.has(h.spot)) markY.set(h.spot, h.y - h.h - 36);
+  }
+  /**
+   * 採集の置き物（VU-58）。品のアイコンを地面に置かず、「実っている姿」（採れる）と「採ったあとの姿」（戻るのを待つ）を
+   * 入れ替えて見せる。採れるかは `setSpots` が渡す点（採集の場所の立つ所）で決まる
+   */
+  const fixtures = (def.gatherSpots ?? []).map((g0) => {
+    const [fw, fh] = GATHER_SIZE[gatherShape(g0.ripe).shape] ?? [60, 50];
+    const mk = (key: string) => {
+      const cv = paintTown4(key, fw, fh);
+      return cv ? townSprite(cv, g0.x, g0.y, g0.flip) : null;
+    };
+    const ripe = mk(g0.ripe);
+    const idle = mk(g0.idle);
+    if (ripe) ripe.visible = false;
+    return { g: g0, ripe, idle };
+  });
+
   /* 広場のまん中の目印（バルカンは大きなツリー）。押すと全景から降り立つ点へ */
   /** 噴水の絵（表紙の島から借りた鉢）は水が描かれていないので、鉢の中に水を張る */
   function water(s: Sprite, x: number, y: number) {
@@ -1226,6 +1294,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   };
   await cut(1121);
   const stoves = new Map<string, StoveV>();
+  /** かまどの通れない円（`stoves: null` の島では外す） */
+  const stoveObs: Ob[] = [];
+  /** V3 のかまどの輪を外したか（`stoves: null`。外したら戻さない） */
+  let stovesGone = false;
   await cut(1123);
   for (const st of STOVES) {
     await cut(1142);
@@ -1256,7 +1328,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     bubble.position.set(at.x, at.y - 96);
     bubble.visible = false;
     over.addChild(bubble);
-    obstacles.push({ x: at.x, y: at.y - 4, r: 30 });
+    const ob = { x: at.x, y: at.y - 4, r: 30 };
+    obstacles.push(ob);
+    stoveObs.push(ob);
     stoves.set(st.id, { s, smoke, bubble, bubbleDish, dish: null, open: null, endsAt: null });
   }
 
@@ -1506,6 +1580,16 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const SPOT_ART_H = 18;
   function setSpots(list: ExtraSpot[]) {
     extra = list.slice();
+    if (fixtures.length) {
+      /* 置き物の島（Ver.4）: 採れる点の置き物を実らせ、ほかは採ったあとの姿。地面に品の絵は置かない（VU-58） */
+      const ripeAt = list.filter((e) => !!e.art);
+      for (const f of fixtures) {
+        const on = ripeAt.some((e) => Math.hypot(e.x - f.g.at[0], e.y - f.g.at[1]) <= 30);
+        if (f.ripe) f.ripe.visible = on;
+        if (f.idle) f.idle.visible = !on || !f.ripe;
+      }
+      return;
+    }
     const want = new Map(list.filter((e) => !!e.art).map((e) => [e.id, e]));
     for (const [id, v] of spotArt) {
       const e = want.get(id);
@@ -1581,18 +1665,20 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /* 冒険の入口（おつかいの小鳥）。行き先の札の立った道しるべと、門の札で「ここから出かける」を見せる */
   await cut(1416);
   const E = def.errand;
+  /* 冒険の入口を撤去した島（Ver.4。VU-59）は、道しるべ・門の札・小鳥を置かない */
+  const noErrand = !!def.noErrand;
   await cut(1418);
-  put("errand-post", E.x, E.y, 16, "errand");
+  if (!noErrand) put("errand-post", E.x, E.y, 16, "errand");
   await cut(1420);
-  put("signpost-flags", E.x - 58, E.y + 22, 10, "errand");
+  if (!noErrand) put("signpost-flags", E.x - 58, E.y + 22, 10, "errand");
   await cut(1422);
-  addSign({ label: NAMES.errand, at: "hang", x: E.x - 6, y: E.y - 128, z: E.y + 0.3, spot: "errand" });
+  if (!noErrand) addSign({ label: NAMES.errand, at: "hang", x: E.x - 6, y: E.y - 128, z: E.y + 0.3, spot: "errand" });
   await cut(1424);
-  markY.set("errand", E.y - 150);
+  if (!noErrand) markY.set("errand", E.y - 150);
   await cut(1426);
-  const birdHome = place(ART["errand-bird"], E.x + 44, E.y + 10, { label: "errand-bird" });
+  const birdHome = noErrand ? null : place(ART["errand-bird"], E.x + 44, E.y + 10, { label: "errand-bird" });
   await cut(1428);
-  const birdBack = place(ART["errand-bird-fly"], E.x + 44, E.y + 6, { label: "errand-bird-fly" });
+  const birdBack = noErrand ? null : place(ART["errand-bird-fly"], E.x + 44, E.y + 6, { label: "errand-bird-fly" });
   await cut(1430);
   if (birdBack) birdBack.visible = false;
   await cut(1432);
@@ -2894,6 +2980,15 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   routeArrow.visible = false;
   await cut(2493);
   over.addChild(routeArrow);
+  /**
+   * 行き方の行き先が画面の中のとき、相手の頭の上に出す印（VS-3・VU-43。前は画面の中では矢印を隠すだけで、印が無かった）。
+   * 下向きの三角に白い縁。画面の px で 1 倍（毎フレーム 1/倍率 に縮める）
+   */
+  const routeMark = new Graphics();
+  routeMark.poly([-17, -30, 17, -30, 0, 0]).fill({ color: 0xffffff, alpha: 0.95 });
+  routeMark.poly([-11, -26, 11, -26, 0, -6]).fill(0xff8a3d);
+  routeMark.visible = false;
+  over.addChild(routeMark);
   /** 行き方（G-128）。足あとは足元から 48 動くたびに引き直す（道さがしは押して歩くのと同じ `plan`） */
   await cut(2496);
   let route: { id: string; x: number; y: number; fx: number; fy: number } | null = null;
@@ -2901,11 +2996,16 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const ROUTE_STEP = 34;
   await cut(2500);
   const ROUTE_REDRAW = 48;
+  /** 点の行き先の印を出す高さ（足元から。人の背 46 前後＋印の間。58 では頭から指1本ぶん浮いていた） */
+  const ROUTE_MARK_UP = 50;
+  /** 着いて足あとを消したあとも、印だけ残す行き先（話す相手の頭の上。次に行き先が来るまで。VU-43） */
+  let pin: { id: string; x: number; y: number } | null = null;
   /** 「自動で歩く」で行き方の道を歩いている途中か。ジョイスティック・矢印・着いた・見わたすで止まる（G-128） */
   await cut(2503);
   let autoRoute = false;
   const emitRoute = () => ev.onRoute?.(route ? { id: route.id, auto: autoRoute } : null);
   function setRoute(id: string | null) {
+    pin = null;
     const s = id ? spotOf(id) : null;
     route = s && id ? { id, x: s.x, y: s.y, fx: NaN, fy: NaN } : null;
     /* 自動で歩いている途中に行き先が替わった・消えたら、前の行き先へは歩き続けない */
@@ -2918,6 +3018,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       routeDots.clear();
       routeDots.visible = false;
       routeArrow.visible = false;
+      routeMark.visible = false;
     }
     emitRoute();
   }
@@ -2928,14 +3029,32 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     autoRoute = !!me.target;
     emitRoute();
   }
+  /** 行き先の印を、行き先が画面の中なら頭の上に出す（出せたら true） */
+  function markAt(t: number, v: View, at: { id: string; x: number; y: number }) {
+    const inView = at.x > v.x0 && at.x < v.x0 + v.w && at.y - 120 > v.y0 && at.y < v.y0 + v.h;
+    if (!inView) return false;
+    const top = markY.get(at.id) ?? at.y - ROUTE_MARK_UP;
+    routeMark.position.set(at.x, top + Math.sin(t * 4) * 5);
+    routeMark.scale.set(1 / lastS);
+    routeMark.visible = true;
+    return true;
+  }
   function drawRoute(t: number, v: View) {
     if (!route || mode !== "near" || tr) {
       routeDots.visible = false;
       routeArrow.visible = false;
+      /* 着いたあとも、物語が次の行き先を出すか消すまで、相手の頭の上の印は残す（近くに別の決めるボタンが
+         先に出ていても、誰と話すのかが見える。2026-12-14 の通しで、印も足あとも無い所で止まった） */
+      if (!(pin && mode === "near" && !tr && markAt(t, v, pin))) routeMark.visible = false;
       return;
     }
-    /* 着いたら消える（話せる近さの半分まで寄ったら） */
-    if (Math.hypot(me.x - route.x, (me.y - route.y) * 1.4) < REACH * 0.6) return setRoute(null);
+    /* 着いたら足あとは消える（`ARRIVE_STOP`。話す・着くの近さ `ARRIVE` の内側。島の画面が同じ定数から引く） */
+    if (Math.hypot(me.x - route.x, (me.y - route.y) * 1.4) < ARRIVE_STOP) {
+      const was = { id: route.id, x: route.x, y: route.y };
+      setRoute(null);
+      pin = was;
+      return;
+    }
     if (!(Math.hypot(me.x - route.fx, me.y - route.fy) < ROUTE_REDRAW)) {
       route.fx = me.x;
       route.fy = me.y;
@@ -2962,12 +3081,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     routeDots.visible = true;
     routeDots.alpha = 0.7 + 0.3 * Math.sin(t * 3);
-    /* 行き先（戸口の上の高さまで）が画面の中なら矢印は出さない */
-    const inView = route.x > v.x0 && route.x < v.x0 + v.w && route.y - 120 > v.y0 && route.y < v.y0 + v.h;
-    if (inView) {
+    /* 行き先（戸口の上の高さまで）が画面の中なら矢印は出さず、相手の頭の上に印を出す（VS-3・VU-43）。
+       印の高さは、遊び場なら案内の矢印と同じ高さ、点（NPC の立ち位置・採集ポイント）なら人の背の上 */
+    if (markAt(t, v, route)) {
       routeArrow.visible = false;
       return;
     }
+    routeMark.visible = false;
     const m = 34 / lastS;
     const cx = v.x0 + v.w / 2;
     const cy = v.y0 + v.h / 2;
@@ -3028,14 +3148,37 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (pl.site.bridge && !pl.front) pl.front = splitBridge(pl.s, art, pl.site.d, `plot:${pl.site.id}`);
   }
 
+  /**
+   * **V3 のかまどの輪を島から外す**（`stoves: null`。Ver.4 の島）。絵と吹き出しと煙を隠し（隠した絵は押しても当たらない）、
+   * 通れない円を外して道さがしの升を引き直す。1回だけ
+   */
+  function dropStoves() {
+    if (stovesGone) return;
+    stovesGone = true;
+    for (const st of stoves.values()) {
+      st.s.visible = false;
+      st.bubble.visible = false;
+      st.smoke.visible = false;
+      st.open = null;
+      st.endsAt = null;
+    }
+    for (const ob of stoveObs) {
+      const i = obstacles.indexOf(ob);
+      if (i >= 0) obstacles.splice(i, 1);
+    }
+    buildGrid();
+  }
+
   function applyView(v: SceneView) {
     view = v;
     const waits: Promise<unknown>[] = [];
     /* 布をかぶせて見せるのは、次に開く1口だけ。残りの閉じた口は、地面に塗った石の台座だけにする
        （布の袋が5つ並んで、ゲームの中心の場所が物置に見えていた。第3周・デザインの高。台座は ground.ts） */
-    const nextShut = STOVES.find((u) => !v.stoves[u.id]?.open)?.id ?? null;
-    for (const [id, st] of stoves) {
-      const s = v.stoves[id];
+    if (v.stoves === null) dropStoves();
+    const vs = v.stoves ?? {};
+    const nextShut = v.stoves === null ? null : (STOVES.find((u) => !vs[u.id]?.open)?.id ?? null);
+    for (const [id, st] of v.stoves === null ? [] : stoves) {
+      const s = vs[id];
       const open = !!s?.open;
       const shown = open || id === nextShut;
       st.s.visible = shown;

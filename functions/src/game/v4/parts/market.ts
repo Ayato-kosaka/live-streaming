@@ -46,6 +46,7 @@ import {
   listingsOf4,
   marketPrices4,
   mediaName4,
+  mediaPic4,
   myListing4,
   ownListings4,
   type Listing4,
@@ -245,6 +246,8 @@ export type MarketView4 = {
   fee: number;
   /** 動画素材と写真素材の名前（食材と料理の名前は画面が引く） */
   names: Record<string, string>;
+  /** 動画素材と写真素材の絵（持ち物と同じ写真。食材と料理の絵は画面が引く） */
+  pics: Record<string, string>;
 };
 
 /**
@@ -267,10 +270,13 @@ export function marketView4(s: Life4, c: Ctx4): MarketView4 {
   }
   sell.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
   const names: Record<string, string> = {};
+  const pics: Record<string, string> = {};
   for (const key of [...board.map((x) => x.key), ...sell.map((x) => x.key),
     ...mine.map((x) => x.key)]) {
     const nm = mediaName4(key);
     if (nm) names[key] = nm;
+    const pic = mediaPic4(key);
+    if (pic) pics[key] = pic;
   }
   return {
     board,
@@ -283,6 +289,7 @@ export function marketView4(s: Life4, c: Ctx4): MarketView4 {
     buyMax: MARKET_BUY_MAX4,
     fee: Number(K["K-58"].fee),
     names,
+    pics,
   };
 }
 

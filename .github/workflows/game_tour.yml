@@ -1,0 +1,167 @@
+# 島のくらし（遊ぶ島）の受入の巡回。決まった台本で、場面の静止画と動画を撮って表にする（`tools/sprites/game_tour.mjs`）。
+#
+# ## なぜ要るか
+#
+# Ver.4 の受入で、画面を1枚ずつ手で開いて撮っていた。刷新のあとも同じ場面・同じ端末・同じ状態（新規・既存）で
+# 撮り直して並べられるように、台本（道具の先頭の配列）だけを直せば回る形にした。書き出し・ブラウザ・録画は
+# 作業箱で回すと重いので、ここで回す（`docs/island-standards.md` §19）。
+#
+# ## 流れ
+#
+#   書き出す → 静的に配る（python3 -m http.server）→ 道具が本物の Ver.4 の口（`functions/src/game/v4/`）を
+#   手元の記憶の DB で動かして、`/island-api/game/v4/me|act` を受ける → 場面ごとの PNG・動画（webm）・
+#   `index.json`・一覧の1枚（`contact.png`）・`summary.md` を成果物 `game-tour` に上げる
+#
+# **赤くするのは「撮れなかった」（島が起きない・道具が動かない。終了コード 2）ときだけ。** 場面が「無い」は
+# 受入の材料なので赤くしない。表は job summary に、PR では目印 `<!-- game-tour -->` のコメント1つを書き換える。
+#
+# 秘密の鍵は使わない。外の口（名簿・キャラ絵・YouTube）は道具が手元で受ける。視聴者さんの名前は表に出さない。
+name: 島のくらしの受入の巡回
+
+on:
+  pull_request:
+    paths:
+      - 'site/components/game/**'
+      - 'site/app/play/**'
+      - 'tools/sprites/game_tour.mjs'
+      - '.github/workflows/game_tour.yml'
+  workflow_dispatch:
+    inputs:
+      devices:
+        description: 端末（phone・pc をカンマで。空なら両方）
+        required: false
+        default: ''
+      scenes:
+        description: 場面（id をカンマで。末尾の * は前方一致。none で静止画を撮らない。空なら全部）
+        required: false
+        default: ''
+      videos:
+        description: 動画（tutorial・walk・menu-flow・menu-walk をカンマで。none で撮らない。空なら全部）
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: game-tour-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tour:
+    runs-on: ubuntu-24.04  # Playwright 1.56 は ubuntu-26.04 に Chromium を入れられない（heavy_watch.yml と同じ）
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: site の依存を入れる
+        working-directory: site
+        run: npm ci --no-audit --no-fund
+
+      # **開発サーバーでは撮らない。** 先読みも束ね方も本番と違う（`CLAUDE.md`）
+      - name: 書き出す
+        working-directory: site
+        env:
+          NEXT_DIST_DIR: .next-tour
+        run: npx next build
+
+      - name: 確認用の道具の依存を入れる（playwright-core）
+        working-directory: tools/sprites
+        run: npm ci --no-audit --no-fund
+
+      # 動画（recordVideo）は Playwright の ffmpeg を使う。chromium と一緒に入らなかったときだけ足す
+      - name: ブラウザを入れる
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /opt/pw-browsers
+          sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
+          node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
+          chrome=/opt/pw-browsers/chromium-1194/chrome-linux/chrome
+          if [ ! -x "$chrome" ]; then
+            echo "::error::$chrome が無い。道具が名指ししている場所と違う"
+            exit 2
+          fi
+          if ! ls -d /opt/pw-browsers/ffmpeg-* > /dev/null 2>&1; then
+            node tools/sprites/node_modules/playwright-core/cli.js install ffmpeg
+          fi
+
+      # 終了コードで読む（0=撮れた / 2=撮れなかった）。`| tail` を挟まない（#124）
+      - name: 巡回する
+        id: tour
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+          DEVICES: ${{ inputs.devices || '' }}
+          SCENES: ${{ inputs.scenes || '' }}
+          VIDEOS: ${{ inputs.videos || '' }}
+          OUT: out/game_tour
+          TOUR_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -uo pipefail
+          python3 -m http.server 4318 --bind 127.0.0.1 --directory site/.next-tour > /tmp/serve-tour.log 2>&1 &
+          sv=$!
+          trap 'kill $sv 2>/dev/null || true' EXIT
+          for _ in $(seq 30); do
+            curl -sf -o /dev/null "http://127.0.0.1:4318/index.html" && break
+            sleep 1
+          done
+          rc=0
+          ORIGIN=http://127.0.0.1:4318 node tools/sprites/game_tour.mjs > /tmp/tour.log 2>&1 || rc=$?
+          echo "── 終了コード ${rc}"
+          grep -E '^(──|game_tour)' /tmp/tour.log || true
+          echo "code=${rc}" >> "$GITHUB_OUTPUT"
+          if [ -f out/game_tour/summary.md ]; then
+            cat out/game_tour/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          {
+            echo ""
+            echo "[run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})・成果物 \`game-tour\`（PNG・動画・\`contact.png\`・\`index.json\`）"
+          } >> "$GITHUB_STEP_SUMMARY"
+          cp /tmp/tour.log out/game_tour/run.log 2>/dev/null || true
+
+      - name: 成果物に上げる
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-tour
+          path: out/game_tour/
+          if-no-files-found: warn
+          retention-days: 14
+
+      # PR には1つだけ。次の push では同じコメントを書き換える（表だけ。画と動画は成果物）
+      - name: PR に貼る
+        if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          [ -f out/game_tour/pr.md ] || { echo "pr.md が無い（撮れなかった）"; exit 0; }
+          cp out/game_tour/pr.md /tmp/tour-pr.md
+          echo "" >> /tmp/tour-pr.md
+          echo "[run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" >> /tmp/tour-pr.md
+          export MARK="<!-- game-tour -->"
+          id="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith(env.MARK))) | .id' | head -n1)"
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@/tmp/tour-pr.md > /dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@/tmp/tour-pr.md > /dev/null
+          fi
+
+      - name: 撮れなかったら赤に
+        if: ${{ always() }}
+        env:
+          CODE: ${{ steps.tour.outputs.code }}
+        run: |
+          if [ "${CODE:-2}" != "0" ]; then
+            echo "::error::巡回が撮れなかった（終了コード ${CODE:-なし}）。成果物の run.log を見る"
+            exit 1
+          fi

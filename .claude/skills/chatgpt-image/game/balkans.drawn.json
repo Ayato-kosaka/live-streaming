@@ -5171,6 +5171,96 @@
    }
   }
  },
+ "npc-kitten": {
+  "job": "npc-kitten",
+  "v": 1,
+  "prompt_sha": "80240dd6b1",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2039be-cef0-83ee-a114-749f68aee9a3",
+  "drawn": "2026-12-14",
+  "step": 30,
+  "thread": "s30-npc-kittens",
+  "refs": [
+   "ref-npc-takashi-npc-takashi2-aafe3453.png",
+   "ref-npc-chef-npc-chef-925ca0d9.png"
+  ],
+  "file": "/game/npc/npc-kitten.webp",
+  "w": 295,
+  "h": 394,
+  "anchor": [
+   0.466,
+   0.944
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 891,
+  "need_h": 361.1,
+  "scale": 0.4053,
+  "bytes": 14802,
+  "shadow": {
+   "px": 23612,
+   "q95_before": 231,
+   "scale": 0.498
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 891px / 要 361px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 483px（物の 0.11%。湯気・煙なら目で見る）・白い縁 0/3694（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 14.5KB / 見込み 25.4KB ×1.5 = 38.1KB"
+   }
+  }
+ },
+ "npc-kittens": {
+  "job": "npc-kittens",
+  "v": 1,
+  "prompt_sha": "fd5dd49859",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2039be-cef0-83ee-a114-749f68aee9a3",
+  "drawn": "2026-12-14",
+  "step": 30,
+  "thread": "s30-npc-kittens",
+  "refs": [
+   "ref-npc-takashi-npc-takashi2-aafe3453.png",
+   "ref-npc-chef-npc-chef-925ca0d9.png"
+  ],
+  "file": "/game/npc/npc-kittens.webp",
+  "w": 172,
+  "h": 161,
+  "anchor": [
+   0.424,
+   0.925
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 986,
+  "need_h": 144.4,
+  "scale": 0.1465,
+  "bytes": 7736,
+  "shadow": {
+   "px": 82886,
+   "q95_before": 229,
+   "scale": 0.502
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 986px / 要 144px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 561px（物の 0.08%。湯気・煙なら目で見る）・白い縁 0/6550（0.00%）・穴 1（21269px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 7.6KB / 見込み 13.7KB ×1.5 = 20.5KB"
+   }
+  }
+ },
  "npc-nextlevel": {
   "job": "npc-nextlevel2",
   "v": 2,

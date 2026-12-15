@@ -458,6 +458,11 @@ export type Stepped4 = {
   step: string;
   /** 開いたレシピ（報酬の手順だけ） */
   recipe?: string;
+  /**
+   * 報酬の手順で、もう持っていたので渡さなかったレシピ（VU-47。切り替えの前から遊んでいた人のほったらかしパン。
+   * 同じものを2度渡さない。画面は「もう作れるね」の一言で終える）
+   */
+  had?: string;
   /** この手順で章を終えたか */
   finished: boolean;
   /** 章を終えた記録を書いた章（この章と、K-77 や `choose` で終えていた章） */
@@ -488,6 +493,7 @@ export function takeStep(
   if (!ch) return {why: "not-now"};
   const k = kindOf(step);
   let recipe: string | undefined;
+  let had: string | undefined;
   if (k === "quiz") {
     const q = STORY_QUIZ[argOf(step)];
     if (!q || pick === undefined || !q.choices.includes(pick)) {
@@ -507,9 +513,10 @@ export function takeStep(
   } else if (k === "reward") {
     const slug = rewardOf(step);
     if (!slug) return {why: "bad-request"};
-    // 物語で開くレシピを1つ開く（V-C03-7・VS-15・VS-19。もう持っていれば記録だけ進める）
-    openStoryRecipe(s, slug);
-    recipe = slug;
+    // 物語で開くレシピを1つ開く（V-C03-7・VS-15・VS-19）。もう持っていれば渡さず、記録だけ進めて「持っていた」を返す
+    // （切り替えの前から遊んでいた人は、いまの版のレシピをそのまま持ち越す。R07。同じものを2度渡さない。VU-47）
+    if (openStoryRecipe(s, slug)) recipe = slug;
+    else had = slug;
   }
   // 着いた場所の手順は、同じ場所を待つほかの章（パンの市場）も同じ書き込みで済む
   const also = k === "go" ?
@@ -518,7 +525,7 @@ export function takeStep(
   for (const x of also) mark(s, x, step, now);
   const sealed = sealChapters(s, now);
   return {chapter: ch.id, step, ...(recipe ? {recipe} : {}),
-    finished: chapterDone(s, ch), sealed};
+    ...(had ? {had} : {}), finished: chapterDone(s, ch), sealed};
 }
 
 /* ======================================================= 初めて起きたときの1行 */

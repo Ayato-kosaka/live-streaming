@@ -24,16 +24,31 @@
  *   読み飛ばし＝送る）
  * - 決めるボタン（`claim`）・印（`route`）・歩かせない（`hold`）・決めるボタンを隠す（`hideAction`）は、effect の中だけで
  *   呼ぶ（描くたびに呼ばない）
+ *
+ * Ver.4 の画面の仕様（`docs/island-game-v4-screens.md` VU-40〜VU-44）で足したもの:
+ * - **会話の板**（VU-40）: 下の板・名前の札・顔（人物の表から）・1字ずつ・押すと全文／次へ・右上の「スキップ」。
+ *   会話のあいだは HUD・帯・印を消す（`story4.css` の `.is-talk`）
+ * - **最初の会話は自動で始まる**（VU-42。物語の進みが無い人が島を開いたとき、案内鳥が飛んで来て話しかける。この1回・
+ *   案内鳥だけ）。ログインしていない人にも案内鳥のあいさつを出し、最後をログインの1押しで終える
+ * - **手で1回やらせる**（VU-43）: 最初の会話（と続けて開く思い出の場面）のあと、近くの食材を拾うまで、帯と印はそこを指す
+ * - **目的地をいつも示す**（VU-43）: 印は手順の「着いた」を見る点そのもの（`aim.at`）へ引く（足あとの止まる所と、
+ *   着いた・話せるの近さが同じ点・同じ定数 `ARRIVE` になる）。足あとが消えた（着いて離れた）ら、手順が変わらなくても
+ *   引き直す。帯を押しても引き直す
+ * - **開き直したとき**（VU-44）: 帯が次の1つを出し、話す手順なら案内鳥が1行で言い直す
  */
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useAuth } from "@/lib/auth";
+import { ARRIVE } from "../../scene";
+import type { XY } from "../../islands/types";
 import type { Res4, View4 } from "../api4";
+import { GATHER4 } from "../district";
 import type { StoryHost4 } from "../slot4";
 import { V4Defs } from "../ui";
 import MemoryCard from "./MemoryCard";
 import { OpenStep, Quiz3, TapStep, WaitStep } from "./Steps";
-import { Say } from "./Talk";
-import { ISLE_WORDS, NPCS, STEPS, talkAct, type Line, type Who } from "./script";
+import { Say, TalkPage } from "./Talk";
+import { GREET, ISLE_WORDS, NPCS, STEPS, WARM_LINE, hadLine, resumeLine, talkAct, type Line, type Who } from "./script";
 import {
   aimKey,
   aimOf,
@@ -53,6 +68,7 @@ import {
   wantOf,
   wearFilled,
   whyLine,
+  type Aim,
   type Here,
   type StepNow,
   type SteppedNow,
@@ -65,8 +81,10 @@ import Tips4 from "./Tips4";
 
 /** 開いている板 */
 type Panel =
-  /** 自分の手順の会話（`i` は出している行） */
-  | { kind: "talk"; st: StepNow; who: Who; lines: readonly Line[]; i: number }
+  /** 自分の手順の会話（`i` は出している行。`auto` は島を開いたときに自動で始めた最初の会話。VU-42） */
+  | { kind: "talk"; st: StepNow; who: Who; lines: readonly Line[]; i: number; auto?: boolean }
+  /** ログインしていない人への、案内鳥のあいさつ（VU-42。最後はログインの1押し） */
+  | { kind: "greet"; i: number }
   /** 物語の先生の、終えた会話の最後の1行 */
   | { kind: "recall"; line: Line }
   /** 歩く手順の一言 */
@@ -86,24 +104,43 @@ type Act = { key: string; label: string; run: () => void };
 /** 着せ替えの欄（口の `book.wear`） */
 type WithWear = { book?: { wear?: WearNow } };
 
+/** 最初の会話の手順（第1話の頭。物語の進みが無い人の、いまの手順） */
+const FIRST_TALK = "talk:bird.c1";
+/** 案内鳥が飛んで来るあいだ（ミリ秒。動きを減らす設定では 0） */
+const FLY_MS = 900;
+/** 手で1回やらせる食材（拾う所。VU-43） */
+type Warm = { kind: "pick"; spot: number; at: XY };
+
+/** 動きを減らす設定か */
+const reduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
 export default function Layer4(host: StoryHost4) {
   const hostRef = useRef(host);
   hostRef.current = host;
   const { view, pos, mode, focus, board } = host;
   const story: StoryNow | null = view?.story ?? null;
 
+  const auth = useAuth();
   const [panel, setPanel] = useState<Panel | null>(null);
   const [busy, setBusy] = useState(false);
+  /** 案内鳥が飛んで来ている（最初の会話・あいさつの前。VU-42） */
+  const [flying, setFlying] = useState(false);
+  /** 手で1回やらせている食材（VU-43。拾ったら・手順が進んだら外す） */
+  const [warm, setWarm] = useState<Warm | null>(null);
+  /** 目的地を引き直した回数（足あとが消えた・帯を押したときに増やす。VU-43） */
+  const [routeN, setRouteN] = useState(0);
   const [wrong, setWrong] = useState(false);
   const sending = useRef(false);
   /** 出した歩く手順の一言・画面を開く手順の一言（同じ一言を2回出さない） */
   const seen = useRef(new Set<string>());
   /** 身に付ける手順の断りの一言を出した手順（1回だけ） */
   const lackSaid = useRef(new Set<string>());
+  /** 自動で始めた最初の会話を終えた（続きの板を閉じたら、手で1回やらせる。VU-43） */
+  const warmDue = useRef(false);
 
   const near = mode === "near";
-  /** 板は、近景で、島の板が閉じていて、物語の欄が読めているときだけ出す */
-  const shown = story && near && board === null ? panel : null;
+  /** 板は、近景で、島の板が閉じていて、物語の欄が読めているときだけ出す（ログインしていない人のあいさつは物語の欄なし） */
+  const shown = (story || panel?.kind === "greet") && near && board === null ? panel : null;
   const here: Here = {
     near: (at) => host.near(at),
     focus,
@@ -129,6 +166,8 @@ export default function Layer4(host: StoryHost4) {
     try {
       return await hostRef.current.send({ type: "story.step", step: st.step, ...(pick === undefined ? {} : { pick }) });
     } catch {
+      /* 届かなかった。板は開いたままなので、読み込み直さずにもう一度押せる（VU-44） */
+      say(whyLine("down", st, storyRef.current, Date.now()));
       return null;
     } finally {
       sending.current = false;
@@ -158,7 +197,9 @@ export default function Layer4(host: StoryHost4) {
    * （層の板から進めたときだけ）
    */
   const after = (st: StepNow, r: Res4 & { ok: true }, fromBoard: boolean) => {
-    const line = doneLine(r.got?.story as SteppedNow | undefined);
+    /* もう持っていたレシピ（移行者のほったらかしパン）は「もう作れるね」で終える（VU-47）。ほかは開いた・読み終えたの一言 */
+    const got = r.got?.story as (SteppedNow & { had?: string }) | undefined;
+    const line = got?.had ? hadLine(got.had) : doneLine(got);
     if (line) say(line);
     const next = r.me.story?.open.find((x) => x.chapter === st.chapter) ?? null;
     const lead = unseenLead(next);
@@ -221,11 +262,20 @@ export default function Layer4(host: StoryHost4) {
     open({ kind: "step", st: w.st });
   };
 
-  /** 会話の板の「つぎへ」「とじる」 */
+  /** 会話の板の「つぎへ」（最後のページでは手順を送る） */
   const talkNext = (p: Extract<Panel, { kind: "talk" }>) => {
     if (p.i < p.lines.length - 1) return open({ ...p, i: p.i + 1 });
-    void step(p.st);
+    void talkDone(p);
   };
+  /** 会話の板の「スキップ」（最後まで飛ばして手順を送る。物語の進みは失わない。VU-40） */
+  const talkSkip = (p: Extract<Panel, { kind: "talk" }>) => void talkDone(p);
+  /** 会話を終えて手順を送る。自動で始めた最初の会話なら、続きのあとに手で1回やらせる（VU-43） */
+  const talkDone = async (p: Extract<Panel, { kind: "talk" }>) => {
+    if (p.auto) warmDue.current = true;
+    await step(p.st);
+  };
+  /** あいさつの「つぎへ」（最後のページはログインの1押しなので、ここには来ない） */
+  const greetNext = (i: number) => open({ kind: "greet", i: Math.min(i + 1, GREET.length - 1) });
 
   /* ------------------------------------------------------------ 決めるボタン（effect の中だけで借りる・返す）
 
@@ -281,10 +331,12 @@ export default function Layer4(host: StoryHost4) {
 
   /* ------------------------------------------------------------ 目的地の印（帯の手順の行き先。替わったときだけ出し直す） */
 
-  const aim = story ? aimOf(bandStep(story), here, story.done) : null;
+  /* 手で1回やらせている間は、その食材を指す（VU-43）。ほかは帯の手順の行き先 */
+  const aim: Aim | null = warm ? { route: warm.at, at: warm.at } : story ? aimOf(bandStep(story), here, story.done) : null;
   /* 描き手が動き出す（`pos` が来る）までは頼まない。描き手より先に頼んだ印は島の画面に捨てられ、行き先が替わるまで
-     出し直さないので、開いた直後の手順に印も矢印も出なかった。物語の板を開いているあいだも出さない（VS-3-1） */
-  const routeKey = pos && !shown ? aimKey(aim) : "";
+     出し直さないので、開いた直後の手順に印も矢印も出なかった。物語の板を開いているあいだも出さない（VS-3-1）。
+     引き直した回数（`routeN`）も鍵に入れる（足あとが消えたら、手順が変わらなくても出し直す。VU-43） */
+  const routeKey = pos && !shown && !flying && aim ? `${aimKey(aim)}#${routeN}` : "";
   const aimRef = useRef(aim);
   aimRef.current = aim;
   const routed = useRef(false);
@@ -295,8 +347,35 @@ export default function Layer4(host: StoryHost4) {
       routed.current = false;
       return;
     }
-    hostRef.current.route(a.route);
+    /* 印は「着いた」を見る点そのものへ引く（遊び場の鍵の点と、手順の着く点がずれていると、足あとの消えた所で
+       着いたにならなかった。宿の台所は 60 ずれていた。調査 2026-12-14） */
+    hostRef.current.route(a.at);
     routed.current = true;
+    /* 着いた手順を送った直後は、自動の歩きがまだ前の行き先へ進んでいて、新しい行き先が描き手に届く前に前の行き先へ
+       「着いた」になり、印も足あとも消えることがある（2026-12-14 の通しで、宿に着いたあとネクストレベルニキへの道が
+       出なかった）。少し待ってもう1回だけ同じ行き先を頼む */
+    const again = window.setTimeout(() => {
+      const now = aimRef.current;
+      if (now && aimKey(now) === aimKey(a)) hostRef.current.route(now.at);
+    }, 450);
+    return () => window.clearTimeout(again);
+  }, [routeKey]);
+
+  /* 足あとが消えた（着いた所まで寄ってから離れた）ら、引き直す。描き手は `ARRIVE_STOP` で足あとを消すので、
+     `ARRIVE` の内に入ったら「消えた」と見て、`ARRIVE` から十分に離れたら出し直す（VU-43） */
+  const aimAt = aim ? aim.at : null;
+  const gone = useRef(false);
+  const dist = aimAt && pos ? Math.hypot(pos.x - aimAt[0], (pos.y - aimAt[1]) * 1.4) : null;
+  const awayKey = dist === null ? "" : dist < ARRIVE ? "in" : dist > ARRIVE + 24 ? "out" : "mid";
+  useEffect(() => {
+    if (awayKey === "in") gone.current = true;
+    else if (awayKey === "out" && gone.current) {
+      gone.current = false;
+      setRouteN((n) => n + 1);
+    } else if (awayKey === "") gone.current = false;
+  }, [awayKey]);
+  useEffect(() => {
+    gone.current = false;
   }, [routeKey]);
   useEffect(
     () => () => {
@@ -304,6 +383,95 @@ export default function Layer4(host: StoryHost4) {
     },
     [],
   );
+
+  /* ------------------------------------------------------------ 最初の会話・あいさつ（VU-42）
+
+     物語の進みが無い人（いまの手順が第1話の頭の「案内鳥と話す」で、終えた章が無い）が島を開いたら、案内鳥が飛んで来て、
+     最初の会話が自動で始まる（VS-2「NPC からは話しかけない」の例外は、この1回・案内鳥だけ）。ログインしていない人
+     （物語の欄が無い）には、案内鳥のあいさつを出し、最後をログインの1押しで終える。どちらもこのページで1回だけ */
+
+  const signedOut = auth.user === null && !view;
+  const fresh = !!story && story.step?.step === FIRST_TALK && story.done.length === 0;
+  const startKey = near && board === null && !shown && pos ? (fresh ? "talk" : signedOut ? "greet" : "") : "";
+  const started = useRef(false);
+  const storyRef = useRef(story);
+  storyRef.current = story;
+  useEffect(() => {
+    if (!startKey || started.current) return;
+    const fly = reduced() ? 0 : FLY_MS;
+    setFlying(true);
+    const t = window.setTimeout(() => {
+      setFlying(false);
+      started.current = true;
+      if (startKey === "greet") return open({ kind: "greet", i: 0 });
+      const st = storyRef.current?.step;
+      const s = STEPS[FIRST_TALK];
+      if (st && st.step === FIRST_TALK && s.kind === "talk") open({ kind: "talk", st, who: s.who, lines: s.lines, i: 0, auto: true });
+    }, fly);
+    return () => {
+      window.clearTimeout(t);
+      setFlying(false);
+    };
+    // 開くのは鍵（始める種類）が立ったときだけ。開く関数は描くたびに作り直す
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startKey]);
+
+  /* ------------------------------------------------------------ 手で1回やらせる（VU-43）
+
+     最初の会話（と続けて開いた思い出の場面）を閉じたら、いまの足元にいちばん近い「拾う」食材を、帯と印で指す。
+     その食材が島から消えた（拾った）・手順が第1話の頭から先へ進んで宿に着いた・ほかの板を開いたまま離れた、で外す */
+
+  const points = view?.gather?.points;
+  const warmStartKey = warmDue.current && story && near && board === null && !shown && pos ? "go" : "";
+  useEffect(() => {
+    if (!warmStartKey || !pos) return;
+    warmDue.current = false;
+    const spots = GATHER4.pick;
+    let best: Warm | null = null;
+    let bestD = Infinity;
+    for (const p of points ?? []) {
+      const at = p.kind === "pick" ? spots[p.spot] : undefined;
+      if (!at) continue;
+      const d = Math.hypot(at[0] - pos.x, (at[1] - pos.y) * 1.4);
+      if (d < bestD) {
+        best = { kind: "pick", spot: p.spot, at };
+        bestD = d;
+      }
+    }
+    if (!best) return;
+    setWarm(best);
+    say(WARM_LINE.text);
+    // 始めるのは鍵が立ったときだけ（足元・出ている食材は、そのときの値を読む）
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [warmStartKey]);
+  /* 拾った（その食材が出ている一覧から消えた）・物語の「拾う」の手順まで来た、で外す */
+  const warmLeft = !!warm && !!points && !points.some((p) => p.kind === warm.kind && p.spot === warm.spot);
+  const warmPast = !!warm && !!story?.step && story.step.step === "k77:pick";
+  useEffect(() => {
+    if (warmLeft || warmPast) setWarm(null);
+  }, [warmLeft, warmPast]);
+
+  /* ------------------------------------------------------------ 開き直したとき（VU-44）
+
+     島を開いたときの帯の手順が「話す」なら、案内鳥が1行で言い直す（島の帯の知らせ。板は開かない）。このページで1回。
+     最初の会話（自動で始まる）のときは言わない */
+
+  const resumeReady = !!story && !!pos && near && board === null && !shown && !flying;
+  const resumeRef = useRef<Who | null>(null);
+  {
+    const st = story && !fresh ? bandStep(story) : null;
+    const s = st ? STEPS[st.step] : null;
+    resumeRef.current = s && s.kind === "talk" ? s.who : null;
+  }
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (!resumeReady || resumed.current) return;
+    resumed.current = true;
+    const who = resumeRef.current;
+    if (who) say(resumeLine(who).text);
+    // 1回だけ。島を開いて、近景で物語の欄と足元がそろったときに見る
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumeReady]);
 
   /* ------------------------------------------------------------ 歩く手順（着いたら1回送る） */
 
@@ -424,27 +592,42 @@ export default function Layer4(host: StoryHost4) {
 
   /* 初めて起きたときの1行（VS-26）は、前の view と比べて起きたことを拾うので、物語の欄が無いときも描き続ける */
   const tips = <Tips4 {...host} talking={shown !== null} />;
-  if (!story) return tips;
-  const band = near && board === null && !shown ? bandOf(story) : null;
+  const bird = flying ? <img className="st4-fly" src="/tip/bird-fly.webp" alt="" width={120} height={120} aria-hidden="true" /> : null;
+  if (!story && !shown) return (
+    <>
+      {tips}
+      {bird}
+    </>
+  );
+  /* 帯（VU-43。背 44px 以上・字 16px 以上。押すと目的地を引き直す）。手で1回やらせているあいだは、その1行 */
+  const band = story && near && board === null && !shown && !flying ? (warm ? { text: ISLE_WORDS.warm, n: null } : bandOf(story)) : null;
+  const isTalk = shown?.kind === "talk" || shown?.kind === "greet";
 
   return (
     <>
       {tips}
+      {bird}
       {band ? (
-        <div className="play-band st4-band" role="status" aria-live="polite">
+        <button type="button" className="play-band st4-band" aria-live="polite" onClick={() => setRouteN((n) => n + 1)}>
           <img src="/tip/bird-s.webp" alt="" width={34} height={34} />
           <p>{band.text}</p>
           {band.n ? <b className="st4-band-n">{band.n}</b> : null}
-        </div>
+        </button>
       ) : null}
       {shown ? (
-        <div ref={boxRef} className="lv4 st4-isle" role="dialog" aria-label={titleOf(shown)} tabIndex={-1}>
+        <div ref={boxRef} className={isTalk ? "lv4 st4-isle is-talk" : "lv4 st4-isle"} role="dialog" aria-label={titleOf(shown)} tabIndex={-1}>
           <V4Defs />
           <PanelBody
             p={shown}
             busy={busy}
             wrong={wrong}
             onTalk={talkNext}
+            onSkip={talkSkip}
+            onGreet={greetNext}
+            onSignIn={() => {
+              open(null);
+              void auth.signIn();
+            }}
             onStep={(st, pick) => void step(st, pick)}
             onOpen={openBoard}
             onWear={openWear}
@@ -470,6 +653,8 @@ function titleOf(p: Panel): string {
   switch (p.kind) {
     case "talk":
       return talkAct(p.who);
+    case "greet":
+      return talkAct("bird");
     case "recall":
       return talkAct(p.line.who);
     case "lines":
@@ -486,11 +671,14 @@ function titleOf(p: Panel): string {
 }
 
 /** 板の中身 */
-function PanelBody({ p, busy, wrong, onTalk, onStep, onOpen, onWear, onClose }: {
+function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onSignIn, onStep, onOpen, onWear, onClose }: {
   p: Panel;
   busy: boolean;
   wrong: boolean;
   onTalk: (p: Extract<Panel, { kind: "talk" }>) => void;
+  onSkip: (p: Extract<Panel, { kind: "talk" }>) => void;
+  onGreet: (i: number) => void;
+  onSignIn: () => void;
   onStep: (st: StepNow, pick?: string) => void;
   onOpen: (st: StepNow) => void;
   onWear: (st: StepNow) => void;
@@ -502,17 +690,28 @@ function PanelBody({ p, busy, wrong, onTalk, onStep, onOpen, onWear, onClose }: 
     </div>
   );
   switch (p.kind) {
-    case "talk": {
-      const last = p.i >= p.lines.length - 1;
+    case "talk":
+      /* 下の板（VU-40）。押すと全文／次へ、右上の「スキップ」で最後まで飛ばして手順を送る */
+      return <TalkPage key={p.i} line={p.lines[p.i]} busy={busy} onNext={() => onTalk(p)} onSkip={() => onSkip(p)} />;
+    case "greet": {
+      /* ログインしていない人へのあいさつ（VU-42）。最後のページはログインの1押しで終える。「スキップ」は最後のページへ */
+      const last = p.i >= GREET.length - 1;
       return (
-        <>
-          <Say key={p.i} line={p.lines[p.i]} />
-          <div className="lv4-row st4-end">
-            <button type="button" className="lv4-btn is-gold" disabled={busy} onClick={() => onTalk(p)}>
-              {last ? ISLE_WORDS.close : ISLE_WORDS.next}
-            </button>
-          </div>
-        </>
+        <TalkPage
+          key={p.i}
+          line={GREET[p.i]}
+          busy={busy}
+          onNext={() => onGreet(p.i)}
+          onSkip={last ? null : () => onGreet(GREET.length - 2)}
+          end={
+            last ? (
+              <div className="lv4-row st4-end">
+                <button type="button" className="lv4-btn is-sub" onClick={onClose}>{ISLE_WORDS.close}</button>
+                <button type="button" className="lv4-btn is-gold" onClick={onSignIn}>{ISLE_WORDS.signIn}</button>
+              </div>
+            ) : undefined
+          }
+        />
       );
     }
     case "recall":

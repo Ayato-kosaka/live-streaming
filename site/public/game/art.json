@@ -1703,6 +1703,11 @@
   "anchor": [
    0.531,
    0.959
+  ],
+  "face": [
+   -2,
+   0,
+   175
   ]
  },
  "npc-chef-side": {
@@ -1721,6 +1726,11 @@
   "anchor": [
    0.459,
    0.959
+  ],
+  "face": [
+   -4,
+   1,
+   174
   ]
  },
  "npc-fred-side": {
@@ -1739,6 +1749,30 @@
   "anchor": [
    0.466,
    0.898
+  ],
+  "face": [
+   20,
+   4,
+   150
+  ]
+ },
+ "npc-kitten": {
+  "src": "/game/npc/npc-kitten.webp",
+  "w": 295,
+  "h": 394,
+  "anchor": [
+   0.466,
+   0.944
+  ],
+  "k": 0.0374
+ },
+ "npc-kittens": {
+  "src": "/game/npc/npc-kittens.webp",
+  "w": 172,
+  "h": 161,
+  "anchor": [
+   0.424,
+   0.925
   ]
  },
  "npc-nextlevel": {
@@ -1748,6 +1782,11 @@
   "anchor": [
    0.492,
    0.959
+  ],
+  "face": [
+   11,
+   0,
+   175
   ]
  },
  "npc-nextlevel-side": {
@@ -1766,6 +1805,11 @@
   "anchor": [
    0.449,
    0.954
+  ],
+  "face": [
+   -2,
+   0,
+   175
   ]
  },
  "npc-takashi-side": {

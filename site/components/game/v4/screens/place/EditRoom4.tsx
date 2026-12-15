@@ -28,7 +28,7 @@ import { placeArt4 } from "../table4";
 import { why4 } from "../reply4";
 import { Act4, Front4, TimeLeft4, useNow4 } from "./Front4";
 import { Mark4 } from "./Marks4";
-import { clock4, editRoomOf, type Line4 } from "./look4";
+import { clock4, editRoomOf, type Line4 } from "./fields4";
 import "../../ui/ui4.css";
 import "./front4.css";
 import "./editroom4.css";

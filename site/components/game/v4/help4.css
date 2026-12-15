@@ -15,11 +15,12 @@
 
 .hp4 { display: inline-flex; flex: none; margin: -12px 0; }
 
-/* 指の当たりは 44×48、見えている丸は 30px（丸だけが厚みを持つ） */
+/* 指の当たりは 48×48（押せる大きさの下限。VU-1）、見えている丸は 30px（丸だけが厚みを持つ） */
 .hp4-q {
   display: grid;
   place-items: center;
-  width: 44px;
+  flex: none;
+  width: 48px;
   height: 48px;
   padding: 0;
   border: 0;

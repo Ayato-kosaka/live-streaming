@@ -28,7 +28,7 @@ import { placeArt4 } from "../table4";
 import { why4 } from "../reply4";
 import { Act4, Front4 } from "./Front4";
 import { Mark4 } from "./Marks4";
-import { clock4, eateryOf, type Ask4, type Dined4, type Dish4 } from "./look4";
+import { clock4, eateryOf, type Ask4, type Dined4, type Dish4 } from "./fields4";
 import "../../ui/ui4.css";
 import "./front4.css";
 import "./eatery4.css";

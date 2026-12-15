@@ -1,0 +1,1501 @@
+/**
+ * **島のくらし（Ver.4）の受入用のキャプチャと動画を、決まった巡回の台本で撮る。**
+ *
+ *   ORIGIN=http://127.0.0.1:4318 node tools/sprites/game_tour.mjs
+ *   ORIGIN=... DEVICES=pc STATES=new SCENES=menu,field VIDEOS=none node tools/sprites/game_tour.mjs
+ *   ORIGIN=... VIDEOS=tutorial TUTORIAL_SEC=120 node tools/sprites/game_tour.mjs
+ *
+ * 書き出し（`tools/build.sh <ポート>`）を `python3 -m http.server <別のポート> --bind 127.0.0.1` で配ってから回す。
+ * 開発サーバーは使わない。重いので、ふだんは Actions（`.github/workflows/game_tour.yml`）で回し、表と画だけを読む。
+ *
+ * ## なぜ在るか
+ *
+ * オーナーの評価（2026-12-14）は Ver.4 が「100点中5点」。画面・機能ごとの受入を、実装したゲームの**キャプチャと動画**で
+ * 行う（受入の対象: フィールド・メニューと全アイコン・5つの趣味の各画面とタブ・島民レベル・デイリー・持ち物・着せ替え・
+ * 行き方・NPC との会話・チュートリアル・島全体の俯瞰・地区ごとの街並み・地区間の移動・遊び方）。
+ * 刷新の前（いまの Ver.4）の基準の撮影と、刷新のあとの受入の両方に、同じ台本で使う。
+ *
+ * ## 何を撮るか（台本はこのファイルの頭の配列だけ）
+ *
+ * - 端末は `DEVICES`（スマートフォン＝iPhone 13 相当の縦・PC 1280×800）、遊ぶ人の状態は `STATES`（新規・既存）
+ * - 静止画は `SCENES`。1つの場面は「降りた直後の島（板もメニューも閉じた近景）」から始めて、`do` の操作を順に行う。
+ *   画面に無いもの（タブ・ボタン・板）は**撮らずに「無い」と表に出す**（撮れなかった＝失敗とは分ける）
+ * - 動画は `VIDEOS`（Playwright の recordVideo）。チュートリアルは自動で進め、進めなくなった所を記録する
+ * - **画面を刷新したら、直すのは頭の `SEL`（画面の部品の印）と `SCENES`・`VIDEOS` だけ。** 道具の本体は触らない
+ *
+ * ## サーバーの代わり（偽の口は作らない）
+ *
+ * ゲームは手元の配り（127.0.0.1）で `?v4mock=1` を付けると、ログインを待たずに Ver.4 の口（`/island-api/game/v4/*`）に
+ * 聞く（`site/components/game/PlayPick.tsx`・`local.ts`）。その口を、**本物の口の中身**（`functions/src/game/v4/serve.ts` の
+ * `serve4` と `parts.ts` の部品の並び）に、見張りと同じ偽の置き場（`functions/selftest/game_harness.mjs` の `makeDb`）を
+ * 差して答える。TS は Node の型の取り除きでそのまま読む（tsc も firebase も要らない）。決まり・物語の進み・デイリー・
+ * 断る理由は本番と同じ式で決まる。
+ *
+ * - 新規: 書類の無い人（初めて島に降りた人）。切り替えの目印は `v4`（全員が Ver.4 の人）
+ * - 既存: Ver.3 で遊んでいた人の書類を、本物の移行（`functions/src/game/v4/migrate.ts` の `migratePlayer`）で
+ *   Ver.4 の形にしたもの（`EXISTING_V3`）
+ * - キャラクターの絵・写真は `route.mjs` の `offline(ctx)`。ほかの口（`/island-api/*`）は 404 で返す（数えて表に出す）
+ *
+ * ## 出すもの（`OUT`。既定は `out/game_tour/`。中身は git に入れない。置き場に `.gitignore` を置く）
+ *
+ * - `<端末>-<状態>-<場面>.png`（板が長いときは `-p2`・`-p3`）と `<端末>-<状態>-<動画>.webm`
+ * - `index.json`（場面・撮れたか・無いか・JS エラー数・止まった理由・チュートリアルの進み）
+ * - `contact.png`（一覧を1枚で。場面名の字入り。`contact.html` はその元）
+ * - `summary.md`（全部の表。Actions の要約に出す）と `pr.md`（PR に貼る5行＋表）
+ *
+ * 終了コード: 0＝回し切った（撮れなかった場面があっても 0。表に出す）／2＝回せなかった（手元の配りでない・島が1度も起きない・
+ * 偽の口を起こせない）。受入の道具なので、品質の良し悪しでは赤くしない。
+ *
+ * ## 守ること
+ *
+ * - 出力（表・JSON・ログ）に視聴者さんの名前やハンドルを書かない。住人との会話の本文・名前の札は読まない
+ *   （画には写る。画は Actions の成果物にだけ置く）
+ * - `playwright install` を走らせない・`playwright-core` の版を上げない。手元は箱の Playwright を使う（`loadPw`）
+ */
+
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { register } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { fromRoot, loadPlaywright, repoRoot } from "./repo.mjs";
+import { offline } from "./route.mjs";
+
+/* ============================================================================================ 台本 */
+
+/** 端末。`ctx` は Playwright の newContext に渡す。スマートフォンの画は既定で2倍（3倍は `PHONE_DPR=3`） */
+export const DEVICES = [
+  {
+    id: "phone",
+    label: "スマホ",
+    iphone: true,
+    ctx: { viewport: { width: 390, height: 664 }, screen: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+    dpr: Number(process.env.PHONE_DPR || 2),
+  },
+  { id: "pc", label: "PC", ctx: { viewport: { width: 1280, height: 800 } }, dpr: 1 },
+];
+
+/** 遊ぶ人の状態 */
+export const STATES = [
+  { id: "new", label: "新規" },
+  { id: "existing", label: "既存" },
+];
+
+/**
+ * **既存の人の書類（Ver.3 の形）。** 移行（`migratePlayer`）に通して Ver.4 の書類にしてから置く。
+ * 旅・料理・ペットを遊んでいた人（趣味のレベルが付き、レシピ2つ・料理・ペット1匹・めずらしい品を持つ）。
+ * @param {number} now いま
+ * @return {object} Ver.3 の書類
+ */
+export function EXISTING_V3(now) {
+  const H = 3600_000;
+  const pasta = "assassins-pasta";
+  const stew = "chicken-cream-stew";
+  return {
+    island: "balkans",
+    made: now - 400 * H,
+    coins: 2400,
+    bag: { "m:flour": 6, "m:veg": 4, [`d:${pasta}`]: 2, [`d:${stew}`]: 1 },
+    bagAt: { "m:flour": now - 50 * H },
+    recipes: [pasta, stew],
+    seen: [],
+    cooked: { [pasta]: 12, [stew]: 3 },
+    xp: { errand: 2400, cook: 1300, farm: 300, pet: 200 },
+    dex: { "c:flour": now - 70 * H, "m:flour": now - 80 * H, [`d:${pasta}`]: now - 60 * H, [`d:${stew}`]: now - 30 * H },
+    seeds: ["flour", "tomato"],
+    fert: 2,
+    farmN: 3,
+    hens: {},
+    stoves: {},
+    farm: {},
+    wear: { dish: null, x: 0.5, y: 0.5, s: 1 },
+    pets: ["kuro"],
+    petState: { kuro: { full: 60, sick: false } },
+    walkAt: now - 2 * H,
+    rares: { gear: 1 },
+    tutorial: { cook: true, errand: true },
+    deck: { seed: 777, drawn: 5, count: 2 },
+    ads: { day: "2026-12-13", n: 1 },
+    stall: { day: "2026-12-13", n: 2, sold: 0, coins: 0 },
+    jewelDebt: 0,
+    ops: [],
+    rev: 30,
+    updatedAt: now - H,
+  };
+}
+
+/**
+ * **画面の部品の印。** 画面を刷新したら、ここを新しい画面に合わせる。
+ * 道具の本体はこの名前でしか画面を触らない。
+ */
+export const SEL = {
+  /** 島の枠（`data-view` が far / near） */
+  frame: ".gi-frame",
+  /** 歩く層（`data-ready="1"` で描き手が動いている） */
+  play: ".gi-play",
+  /** 全景の「島を歩く」 */
+  walk: "button.gi-walk",
+  /** 近景の「島をながめる」（全景へ） */
+  far: ".gi-look",
+  /** 近景の「見わたす」（引いた近景） */
+  zoom: ".gi-zoom",
+  /** メニューを開く時計 */
+  menuButton: ".gm-watch",
+  /** メニューのパネル */
+  menuPanel: ".gm-panel",
+  /** メニューのタイル（`data-tile` が持ち物・趣味などの id）。遊び方の小さいボタンも同じ印 */
+  tile: (id) => `.gm-panel [data-tile="${id}"]`,
+  /** メニューのタイル全部 */
+  tiles: ".gm-panel [data-tile]",
+  /** 開いている板（シート）と、その中の送れる体・閉じるボタン */
+  sheet: ".g-sheet",
+  sheetBody: ".g-sheet .g-sheet-body",
+  sheetClose: ".g-sheet .g-close",
+  /** 板の中のタブ */
+  tab: ".g-sheet [role=tab]",
+  /** 板の中の「？」（ゲーム内の遊び方） */
+  help: ".g-sheet .hp4-q",
+  /** 決めるボタン（話す・入る・拾うなど）と「自動で歩く」 */
+  act: ".play-act",
+  auto: ".play-auto",
+  /** 物語の帯（上の1行）と、島の知らせの帯 */
+  band: ".st4-band p",
+  say: ".play-band.is-say p",
+  /** 物語の板（会話・思い出・手順）と、その中の送るボタン・3択 */
+  story: ".st4-isle",
+  storyGo: ".st4-isle button.is-gold:not(:disabled)",
+  storyChoice: ".st4-isle .st4-choices button:not(:disabled)",
+  /** 住人との会話の板 */
+  folkTalk: ".gt",
+};
+
+/** 確かめの口（手元の配りで `?v4mock=1` のときだけ出る。`site/components/game/v4/Isle4.tsx` の `Game4Hook`） */
+export const HOOK = "__game4";
+
+/** 5つの趣味（メニューのタイルの id・板の id・名前） */
+const HOBBIES = [
+  { id: "travel", name: "旅歩き" },
+  { id: "cook", name: "クッキング" },
+  { id: "gourmet", name: "美食家" },
+  { id: "photo", name: "名所写真家" },
+  { id: "pet", name: "ペット" },
+];
+/** 趣味の画面に在ってほしいタブ（V3 の情報設計を引き継ぐ。オーナー 2026-12-14 の4） */
+const HOBBY_TABS = [
+  { id: "mastery", text: "習熟度" },
+  { id: "dex", text: "図鑑" },
+  { id: "quest", text: "島クエスト" },
+];
+
+/** 物語の NPC の名前（決めるボタンは「（名前）と話す」。`site/components/game/v4/story/script.ts` の `NPCS`） */
+const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takashi: "タカシおじさん", chef: "シェフおじ", fred: "フレッド" };
+
+/**
+ * **静止画の台本。** 1つの場面は、降りた直後の近景（板もメニューも閉じた形）から始まる（`fresh` は島を開き直す）。
+ *
+ * 操作（`do` の1つは `[名前, ...引数]`。名前の末尾が `?` なら、無くても「無い」にしない）:
+ *
+ * | 操作 | すること |
+ * | --- | --- |
+ * | `menu` | 時計を押してメニューを開く |
+ * | `tile <id>` | メニューのタイルを押す（閉じていれば開く） |
+ * | `board <id>` | 板を開く（確かめの口の `open`。施設まで歩いて入ったときと同じ板） |
+ * | `tab <字>` | 板の中のタブのうち、その字を含むものを押す |
+ * | `tabs` | 板の中のタブを順に押して、1つずつ撮る |
+ * | `help` | 板の中の最初の「？」を押す |
+ * | `find <字>` | 板の中で、その字を含む見出しまで送る |
+ * | `far` | 「島をながめる」で全景へ |
+ * | `zoomOut` | 「見わたす」で引いた近景へ |
+ * | `peek <所> [倍率]` | 主人公とカメラをその所へ置く（`district:<id>`・`npc:<who>`・`place:<id>`。倍率はいまの近景に掛ける数） |
+ * | `press <字>` | 決めるボタンの字がその字を含めば押す |
+ * | `waitAct <字>` | 決めるボタンにその字が出るまで待つ（住人が通りかかるのを待つ） |
+ * | `page <道>` | サイトの面を開く（`/play`） |
+ * | `wait <ms>` | 待つ |
+ * | `shot [後ろに付ける名前]` | 画面を撮る |
+ * | `sheetShots` | 板を撮る（長ければ下へ送って3枚まで） |
+ * | `fullShot` | 面の全体を撮る |
+ */
+export const SCENES = [
+  { id: "field", label: "フィールド（島に降りた直後）", fresh: true, do: [["wait", 1500], ["shot"]] },
+  { id: "overview", label: "島全体の俯瞰（島をながめる）", do: [["far"], ["wait", 1800], ["shot"]] },
+  { id: "lookaround", label: "近景の見わたす", do: [["zoomOut"], ["wait", 1500], ["shot"]] },
+  { id: "menu", label: "メニュー（全アイコン）", do: [["menu"], ["wait", 600], ["shot"]] },
+  { id: "level", label: "島民レベル", do: [["tile", "level"], ["wait", 800], ["sheetShots"]] },
+  { id: "daily", label: "デイリー依頼", do: [["tile", "level"], ["wait", 800], ["find", "デイリー"], ["shot"]] },
+  { id: "bag", label: "持ち物", do: [["tile", "bag"], ["wait", 800], ["sheetShots"]] },
+  { id: "wear", label: "着せ替え", do: [["tile", "wear"], ["wait", 800], ["sheetShots"]] },
+  { id: "book", label: "図鑑（メニュー）", do: [["tile", "book"], ["wait", 800], ["shot"], ["tabs"]] },
+  { id: "route", label: "行き方", do: [["tile", "route"], ["wait", 800], ["sheetShots"]] },
+  ...HOBBIES.flatMap((h) => [
+    { id: `tile-${h.id}`, label: `${h.name}（メニューの趣味）`, do: [["tile", h.id], ["wait", 800], ["shot"]] },
+    { id: `hobby-${h.id}`, label: `${h.name}の画面`, do: [["board", h.id], ["wait", 1200], ["sheetShots"]] },
+    ...HOBBY_TABS.map((t) => ({
+      id: `hobby-${h.id}-${t.id}`,
+      label: `${h.name}：${t.text}タブ`,
+      do: [["board", h.id], ["wait", 800], ["tab", t.text], ["wait", 600], ["shot"]],
+    })),
+  ]),
+  { id: "studio", label: "ショート編集所（メニュー）", do: [["tile", "studio"], ["wait", 800], ["sheetShots"]] },
+  { id: "coop", label: "島の発展（メニュー）", do: [["tile", "coop"], ["wait", 800], ["sheetShots"]] },
+  { id: "store", label: "売店", do: [["board", "store"], ["wait", 800], ["sheetShots"]] },
+  { id: "market", label: "市場", do: [["board", "market"], ["wait", 800], ["sheetShots"]] },
+  { id: "help-ingame", label: "遊び方（ゲーム内の「？」）", do: [["board", "travel"], ["wait", 800], ["help"], ["wait", 400], ["shot"]] },
+  { id: "howto-menu", label: "遊び方（メニューのボタン）", do: [["tile", "howto"], ["wait", 2500], ["shot"]] },
+  { id: "howto-page", label: "遊び方（/play ページ）", do: [["page", "/play"], ["wait", 1500], ["shot"], ["fullShot"]] },
+  { id: "npc-bird", label: "NPC との会話（案内鳥・物語）", do: [["peek", "npc:bird"], ["wait", 1200], ["press", `${NPC.bird}と話す`], ["wait", 900], ["shot"]] },
+  ...["nextlevel", "takashi", "chef", "fred"].map((who) => ({
+    id: `npc-${who}`,
+    label: `NPC の立ち位置（${NPC[who]}）`,
+    do: [["peek", `npc:${who}`], ["wait", 1200], ["shot"], ["press?", `${NPC[who]}と話す`], ["wait", 900], ["shot?", "talk"]],
+  })),
+  { id: "npc-folk", label: "住人との会話", fresh: true, do: [["waitAct", "話す"], ["press", "話す"], ["wait", 900], ["shot"]] },
+  { id: "district-bazaar", label: "街並み：バザール", do: [["peek", "district:bazaar", 0.75], ["wait", 1500], ["shot"]] },
+  { id: "district-bazaar-wide", label: "街並み：バザール（引き）", do: [["peek", "district:bazaar", 0.45], ["wait", 1500], ["shot"]] },
+  { id: "district-newtown", label: "街並み：新市街", do: [["peek", "district:newtown", 0.75], ["wait", 1500], ["shot"]] },
+  { id: "district-newtown-wide", label: "街並み：新市街（引き）", do: [["peek", "district:newtown", 0.45], ["wait", 1500], ["shot"]] },
+  { id: "district-oldtown", label: "街並み：旧市街", do: [["peek", "district:oldtown", 0.75], ["wait", 1500], ["shot"]] },
+  { id: "district-oldtown-wide", label: "街並み：旧市街（引き）", do: [["peek", "district:oldtown", 0.45], ["wait", 1500], ["shot"]] },
+];
+
+/**
+ * **動画の台本。** 静止画も動画も、表紙（全景）で「島を歩く」を押して降りる（遊ぶ人と同じ入りかた）。
+ * `from: "walk"` は `/?walk=1`（遊び方のページの「あやと島へ」と同じ入口）で、表紙を通らずに降りる。
+ * 操作は静止画と同じものに、`tutorial`（物語を自動で進める）と `walkTo <場所>`（行き方の「自動で歩く」で歩く）を足す。
+ * 動画では操作のあいだに `pace` ミリ秒ずつ間を置く（見て分かる速さ）。
+ */
+export const VIDEOS = [
+  { id: "tutorial", label: "初めて島に降りてからチュートリアルを進める", states: ["new"], do: [["tutorial"]] },
+  {
+    id: "walk",
+    label: "地区間を歩いて移動（新市街 → バザール → 新市街 → 旧市街）",
+    states: ["new"],
+    do: [["walkTo", "market"], ["walkTo", "tower"], ["walkTo", "edit"]],
+  },
+  {
+    id: "menu-flow",
+    label: "メニューの開閉と画面遷移",
+    pace: 900,
+    do: [
+      ["menu"], ["wait", 600], ["tile", "level"], ["wait", 1500], ["close"],
+      ["tile", "travel"], ["wait", 1200], ["close"],
+      ["tile", "bag"], ["wait", 1200], ["close"],
+      ["tile", "wear"], ["wait", 1200], ["close"],
+      ["tile", "book"], ["wait", 1200], ["close"],
+      ["tile", "route"], ["wait", 1200], ["close"],
+      ["menu"], ["wait", 600], ["closeMenu"], ["wait", 600],
+    ],
+  },
+  {
+    id: "menu-walk",
+    label: "遊び方のページの入口（/?walk=1）から降りて、メニューの板を開いて閉じる",
+    from: "walk",
+    states: ["new"],
+    pace: 900,
+    do: [["menu"], ["wait", 600], ["tile", "level"], ["wait", 1500], ["close"], ["wait", 1500], ["menu?"], ["wait", 600], ["closeMenu"]],
+  },
+];
+
+/** チュートリアルを自動で進めるときの決め */
+export const TUTORIAL = {
+  /** 動画1本の上限（秒） */
+  maxSec: Number(process.env.TUTORIAL_SEC || 420),
+  /** 手順が進まないまま、この秒数たったら「止まった」 */
+  stallSec: Number(process.env.STALL_SEC || 25),
+  /** 止まったあと、手助け（行き方で歩かせる・届かなければ主人公を置く）で先を見る。手助けした所は表に「手助け」と出す */
+  assist: process.env.ASSIST !== "0",
+  /**
+   * 手助けの行き先。`talk:<NPC>.*` は NPC の立ち位置、`go:<場所>` はその場所、`k77:pick|shake` は採集の点が決まりで、
+   * それ以外の手順はこの表で引く（`place:<場所>` へ歩いて決めるボタン、`tile:<メニューの札>` はメニューから開く、
+   * `board:<板>` はその板を開く）
+   */
+  steps: {
+    "k77:dispatch": "place:busstop",
+    "k77:receiveTrip": "place:busstop",
+    "k77:trip2city": "place:busstop",
+    "k77:dispatch2": "place:busstop",
+    "reward:recipe:assassins-pasta": "place:kitchen",
+    "k77:cook": "board:cook",
+    "k77:eat": "tile:bag",
+    "k77:cook2": "board:cook",
+    "tap:dishes": "place:kitchen",
+    "k77:sellShop": "board:store",
+    "k77:sellMedia": "board:store",
+    "k77:buyRecipe": "place:recipe",
+    "k77:enqueue": "place:edit",
+    "k77:receiveEdit": "place:edit",
+    "k77:adoptPet": "place:petshop",
+    "open:book": "tile:book",
+    "open:level": "tile:level",
+    "wear:dish": "tile:wear",
+    "wear:pet": "tile:wear",
+  },
+};
+
+/* ============================================================================================ 道具 */
+
+const ROOT = repoRoot();
+const ORIGIN = (process.env.ORIGIN || "").replace(/\/$/, "");
+const OUT = fromRoot(process.env.OUT || "out/game_tour");
+const pick = (env, all) => {
+  const v = (process.env[env] || "").trim();
+  if (!v || v === "all") return all;
+  const want = v.split(",").map((s) => s.trim()).filter(Boolean);
+  return all.filter((x) => want.some((w) => (w.endsWith("*") ? x.id.startsWith(w.slice(0, -1)) : x.id === w)));
+};
+const ONLY_DEVICES = pick("DEVICES", DEVICES);
+const ONLY_STATES = pick("STATES", STATES);
+const ONLY_SCENES = pick("SCENES", SCENES);
+const ONLY_VIDEOS = ["0", "none", "no"].includes(process.env.VIDEOS || "") ? [] : pick("VIDEOS", VIDEOS);
+const DEBUG = process.env.DEBUG === "1";
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const dbg = (...a) => DEBUG && console.log("   ·", ...a);
+
+/** 回せないときは数字を出さずに 2 で落ちる */
+function blind(why) {
+  console.error(`game_tour: 回せません: ${why}`);
+  process.exit(2);
+}
+
+/**
+ * Playwright を読む。CI は `tools/sprites/node_modules` の playwright-core（1.56）、手元の箱は箱に入っている版
+ * （`/opt/node-tools`）。**install はしない・版は上げない。**
+ */
+async function loadPw() {
+  if (process.env.PLAYWRIGHT_MODULE) return import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
+  try {
+    return loadPlaywright();
+  } catch {
+    /* 次へ */
+  }
+  for (const p of ["/opt/node-tools/node_modules/playwright/index.mjs", "/opt/node-tools/node_modules/playwright-core/index.mjs"]) {
+    if (existsSync(p)) return import(pathToFileURL(p).href);
+  }
+  blind("playwright-core が見つからない（tools/sprites で npm ci）");
+}
+
+/* ------------------------------------------------------------------ 本物の口の中身を読む（偽の口は作らない） */
+
+/**
+ * `functions/src/game/v4/` の口の中身と、島の定義（地区・NPC の立ち位置）を、Node の型の取り除きで読む。
+ * `@/…`・拡張子の無い import・JSON は、`gamedef.mjs` と同じ受け口で解く。firebase の2つは、読まれても
+ * 使われない（`serve.ts` から先は firebase を読まない）ので、空の写しを渡す。
+ */
+async function loadGame() {
+  const site = pathToFileURL(join(ROOT, "site") + "/").href;
+  register(
+    "data:text/javascript," +
+      encodeURIComponent(`
+const SITE = ${JSON.stringify(site)};
+const json = (r, ctx) => (r.url.endsWith(".json") ? { ...r, importAttributes: { ...(ctx.importAttributes || {}), type: "json" } } : r);
+const STUB = {
+  "firebase-functions": "export const logger={info(){},warn(){},error(){},debug(){},log(){}};",
+  "firebase-admin": "export const apps=[];export function initializeApp(){};export function firestore(){throw new Error('game_tour: firestore は使わない')};",
+};
+export async function resolve(spec, ctx, next) {
+  if (STUB[spec]) return { url: "data:text/javascript," + encodeURIComponent(STUB[spec]), shortCircuit: true };
+  if (spec.startsWith("@/")) spec = SITE + spec.slice(2);
+  try { return json(await next(spec, ctx), ctx); } catch (e) {
+    for (const ext of [".ts", ".tsx", "/index.ts"]) { try { return json(await next(spec + ext, ctx), ctx); } catch {} }
+    throw e;
+  }
+}
+/* 型を取り除いて読む TS は、はじめから ES の形と告げる（形を当て直すときの注意を出させない） */
+export async function load(url, ctx, next) {
+  if (/\.tsx?$/.test(url) && url.startsWith("file:")) return next(url, { ...ctx, format: "module-typescript" });
+  return next(url, ctx);
+}`),
+  );
+  const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
+  try {
+    const [sv, parts, eng, mig, harness, district, aim, script] = await Promise.all([
+      imp("functions/src/game/v4/serve.ts"),
+      imp("functions/src/game/v4/parts.ts"),
+      imp("functions/src/game/v4/engine.ts"),
+      imp("functions/src/game/v4/migrate.ts"),
+      imp("functions/selftest/game_harness.mjs"),
+      imp("site/components/game/v4/district.ts"),
+      imp("site/components/game/v4/story/aim.ts"),
+      imp("site/components/game/v4/story/script.ts"),
+    ]);
+    SCRIPT = script;
+    return { sv, parts, eng, mig, harness, district, aim, script };
+  } catch (e) {
+    blind(`口の中身か島の定義を読めない（${String(e).split("\n")[0].slice(0, 200)}）`);
+  }
+}
+
+/**
+ * 1つの文脈（端末×状態×撮る回）の口。書類は文脈ごとに別（新規は空、既存は移行した書類）。
+ * 乱数の種は呼ばれた順に決めた値（同じ台本なら同じ答え）。
+ */
+async function makeServer(G, state) {
+  const { db } = G.harness.makeDb();
+  const uid = "tour";
+  const who = { operator: false, tester: false, open: true };
+  const stats = { me: 0, act: 0, refused: {}, other: {} };
+  let n = 0;
+  let last = null;
+  await db.doc(G.sv.SWITCH_PATH).set({ mode: "v4", cutoverAt: 0, marketStopAt: null });
+  if (state.id === "existing") {
+    const now = Date.now();
+    const out = G.mig.migratePlayer({ ...EXISTING_V3(now), uid }, { now });
+    if (out.kind !== "write") blind(`既存の人の書類を移行できない（${out.kind}）`);
+    await db.doc(G.sv.pathOf("live", uid)).set(out.doc);
+  }
+  async function answer(method, path, body) {
+    const route = G.sv.routeOf(await G.sv.readSwitch4(db), who);
+    if (route === "closed" || route === "maintenance") return [route === "closed" ? 403 : 503, { ok: false, why: route }];
+    let act = null;
+    if (method === "POST") {
+      act = G.eng.parseAct4(body, G.parts.REG4);
+      if (!act) return [400, { ok: false, why: "bad-request" }];
+    }
+    const world = await G.sv.readWorld(db);
+    n += 1;
+    const seed = (1234567 + n * 2654435761) >>> 0;
+    const out = await G.sv.serve4(db, { uid, who, now: Date.now(), seed, world, route, act, card: null }, G.parts.REG4);
+    if (!("me" in out)) return [503, { ok: false, why: out.route }];
+    last = out.me;
+    if (!out.ok) return [out.why === "bad-request" ? 400 : 200, { ok: false, why: out.why, me: out.me }];
+    return [200, { ok: true, me: out.me, ...(out.got ? { got: out.got } : {}) }];
+  }
+  return {
+    stats,
+    last: () => last,
+    async attach(ctx) {
+      /* ほかの口（住人の数え・島の開き・見た印など）は 404。数えて表に出す */
+      await ctx.route(/\/island-api\//, async (r) => {
+        const req = r.request();
+        const p = new URL(req.url()).pathname.replace(/^\/island-api/, "");
+        if (p === "/game/v4/me" || p === "/game/v4/act") {
+          let body = null;
+          try {
+            body = req.postDataJSON();
+          } catch {
+            body = null;
+          }
+          let res;
+          try {
+            res = await answer(req.method(), p, body);
+          } catch (e) {
+            res = [500, { ok: false, why: "down" }];
+            dbg("口が投げた", String(e).slice(0, 200));
+          }
+          if (p.endsWith("/me")) stats.me += 1;
+          else stats.act += 1;
+          if (!res[1].ok) stats.refused[res[1].why] = (stats.refused[res[1].why] ?? 0) + 1;
+          return r.fulfill({ status: res[0], contentType: "application/json", body: JSON.stringify(res[1]) });
+        }
+        const k = p.split("/").slice(0, 3).join("/");
+        stats.other[k] = (stats.other[k] ?? 0) + 1;
+        return r.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ ok: false, why: "down" }) });
+      });
+      /* キャラクターの絵・写真（後に登録したほうが先に当たる。上の 404 より先に答える） */
+      await offline(ctx);
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ 島の上の所 */
+
+/**
+ * 地区ごとに、街並みがいちばん詰まって見える所（`district.ts` の地区の幅の中で、建物（入口の家・施設・飲食店）が
+ * 半径 450 の内にいちばん多く集まる建物の前）。主人公は建物の戸口から少し南（手前）に立つ
+ */
+function districtSpots(G) {
+  const { DISTRICTS4, ISLAND4, districtAt } = G.district;
+  const blds = [];
+  const add = (o) => {
+    if (o && typeof o.x === "number" && typeof o.y === "number" && (o.stand || o.footprint)) blds.push({ x: o.x, y: o.y, stand: o.stand ?? null });
+  };
+  for (const v of Object.values(ISLAND4.town ?? {})) add(v);
+  for (const v of Object.values(ISLAND4)) if (v && typeof v === "object" && !Array.isArray(v)) add(v);
+  for (const v of ISLAND4.decor ?? []) if (/^eatery-/.test(v.art ?? "")) blds.push({ x: v.x, y: v.y, stand: null });
+  const out = {};
+  for (const d of DISTRICTS4) {
+    const mine = blds.filter((b) => districtAt([b.x, b.y]) === d.id);
+    const xc = (d.x0 + d.x1) / 2;
+    let best = null;
+    for (const b of mine) {
+      const n = mine.filter((o) => Math.hypot(o.x - b.x, o.y - b.y) < 450).length;
+      if (!best || n > best.n || (n === best.n && Math.abs(b.x - xc) < Math.abs(best.b.x - xc))) best = { n, b };
+    }
+    const at = best ? best.b.stand ?? [best.b.x, best.b.y + 40] : [xc, ISLAND4.spawn?.y ?? ISLAND4.world.h / 2];
+    out[d.id] = [Math.round(at[0]), Math.round(at[1] + 20)];
+  }
+  return out;
+}
+
+/** `peek` の行き先を点にする */
+function spotOf(G, where) {
+  const [kind, id] = String(where).split(":");
+  if (kind === "district") return G.spots.district[id] ?? null;
+  if (kind === "npc") {
+    const p = G.aim.standOf(id);
+    /* NPC の少し手前（南）に立つ。NPC が主人公に隠れず、決めるボタンの届く近さ */
+    return p ? [p[0], p[1] + 34] : null;
+  }
+  if (kind === "place") return G.district.placeOf(id)?.at ?? null;
+  return null;
+}
+
+/** 点がどの地区か */
+function districtName(G, x) {
+  const d = G.district.DISTRICTS4.find((q) => x >= q.x0 && x < q.x1);
+  return d ? d.name : "?";
+}
+
+/* ------------------------------------------------------------------ 画面を読む・押す */
+
+/** いまの画面（印は `SEL`） */
+async function look(page) {
+  return page
+    .evaluate(
+      ([S, H]) => {
+        const q = (s) => document.querySelector(s);
+        const vis = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+        const txt = (s) => {
+          const el = q(s);
+          return vis(el) ? el.textContent.replace(/\s+/g, " ").trim() : null;
+        };
+        const story = q(S.story);
+        const hook = window[H];
+        let where = null;
+        try {
+          where = hook?.where?.() ?? null;
+        } catch {
+          where = null;
+        }
+        return {
+          url: location.pathname,
+          hook: !!hook,
+          view: q(S.frame)?.dataset.view ?? null,
+          ready: q(S.play)?.dataset.ready === "1",
+          band: txt(S.band),
+          say: txt(S.say),
+          act: txt(S.act),
+          actOff: !!q(S.act)?.disabled,
+          auto: vis(q(S.auto)),
+          story: story
+            ? {
+                go: [...story.querySelectorAll("button.is-gold:not(:disabled)")].map((b) => b.textContent.trim()),
+                choices: [...document.querySelectorAll(S.storyChoice)].length,
+                any: [...story.querySelectorAll("button:not(:disabled)")].length,
+              }
+            : null,
+          sheet: q(S.sheet)?.getAttribute("aria-label") ?? null,
+          menu: !!q(S.menuPanel),
+          folk: !!q(S.folkTalk),
+          zoom: q(S.zoom)?.dataset.zoom ?? null,
+          where: where ? { x: Math.round(where.x), y: Math.round(where.y), s: where.s, mode: where.mode } : null,
+        };
+      },
+      [{ ...SEL, tile: undefined }, HOOK],
+    )
+    .catch(() => ({ url: null, hook: false }));
+}
+
+class Missing extends Error {}
+
+/** 島を開いて近景に降りる。`cover` なら表紙から「島を歩く」を押して降りる */
+async function boot(t, { cover = true } = {}) {
+  const { page } = t;
+  const q = cover ? "?v4mock=1" : "?v4mock=1&walk=1";
+  await page.goto(`${ORIGIN}/index.html${q}`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  if (cover) {
+    await page.waitForSelector(SEL.walk, { state: "visible", timeout: 60_000 });
+    await sleep(2500);
+    await page.click(SEL.walk);
+  }
+  await page.waitForFunction(
+    ([S, H]) => !!window[H] && document.querySelector(S.frame)?.dataset.view === "near" && document.querySelector(S.play)?.dataset.ready === "1",
+    [{ frame: SEL.frame, play: SEL.play }, HOOK],
+    { timeout: 120_000 },
+  );
+  /* 最初のくらし（`me`）が届いて、帯と決めるボタンが出るまで */
+  for (let i = 0; i < 40 && t.server.stats.me < 1; i++) await sleep(250);
+  await sleep(1200);
+  /* 起きたての近景の倍率を控える（`peek` の倍率の基準。peek のあとの `where().s` は peek の倍率になるので使わない） */
+  const w = (await look(page)).where;
+  if (w?.s && !t.baseS) t.baseS = w.s;
+}
+
+/** 場面の頭: 板・メニュー・会話を閉じ、近景の大きいカメラに戻す（島の外の面にいたら開き直す） */
+async function reset(t) {
+  const { page } = t;
+  for (let i = 0; i < 8; i++) {
+    const s = await look(page);
+    if (!s.hook || s.url !== "/index.html" && s.url !== "/") return boot(t);
+    if (s.view !== "near") {
+      if (await page.$(SEL.walk)) await page.click(SEL.walk).catch(() => {});
+      await page.waitForFunction((S) => document.querySelector(S)?.dataset.view === "near", SEL.frame, { timeout: 30_000 }).catch(() => {});
+      await sleep(600);
+      continue;
+    }
+    if (s.menu) {
+      await page.evaluate((H) => window[H].menu(false), HOOK);
+    } else if (s.sheet) {
+      await page.click(SEL.sheetClose, { timeout: 3000 }).catch(() => page.keyboard.press("Escape"));
+    } else if (s.story || s.folk) {
+      await page.keyboard.press("Escape");
+    } else if (s.zoom === "small") {
+      await page.click(SEL.zoom).catch(() => {});
+    } else return;
+    await sleep(450);
+  }
+  return boot(t);
+}
+
+/** 板が出るまで待つ */
+async function waitSheet(page, ms = 6000) {
+  await page.waitForSelector(SEL.sheet, { state: "visible", timeout: ms }).catch(() => {
+    throw new Missing("板が開かない");
+  });
+}
+
+/** 板の中で送れる体（いちばん内側の、縦に送れるもの） */
+async function scrollBox(page) {
+  return page.evaluateHandle((S) => {
+    const root = document.querySelector(S);
+    if (!root) return null;
+    const all = [root, ...root.querySelectorAll("*")];
+    let best = null;
+    for (const el of all) {
+      const cs = getComputedStyle(el);
+      if (!/(auto|scroll)/.test(cs.overflowY)) continue;
+      if (el.scrollHeight <= el.clientHeight + 24) continue;
+      if (!best || el.clientHeight > best.clientHeight) best = el;
+    }
+    return best;
+  }, SEL.sheet);
+}
+
+/* ------------------------------------------------------------------ 操作 */
+
+/** 操作1つ。`t` は撮る回の持ち物（page・server・files・notes・name） */
+async function op(t, [name0, ...args]) {
+  const { page } = t;
+  const optional = name0.endsWith("?");
+  const name = optional ? name0.slice(0, -1) : name0;
+  try {
+    switch (name) {
+      case "wait":
+        return sleep(Number(args[0]) || 500);
+      case "menu": {
+        const s = await look(page);
+        if (s.menu) return;
+        if (!(await page.$(SEL.menuButton))) throw new Missing("メニューの時計が無い");
+        await page.click(SEL.menuButton, { timeout: 8000 }).catch(() => {
+          throw new Missing("メニューの時計を押せない（隠れている）");
+        });
+        await page.waitForSelector(SEL.menuPanel, { state: "visible", timeout: 5000 }).catch(() => {
+          throw new Missing("メニューが開かない");
+        });
+        return;
+      }
+      case "closeMenu":
+        await page.evaluate((H) => window[H].menu(false), HOOK);
+        return sleep(300);
+      case "close": {
+        const was = (await look(page)).view;
+        if (await page.$(SEL.sheetClose)) await page.click(SEL.sheetClose);
+        else await page.keyboard.press("Escape");
+        await sleep(1000);
+        /* 板を閉じただけで表紙（全景）へ戻されたら、気づいたこととして残す */
+        if (was === "near" && (await look(page)).view === "far") t.notes.fell = "板を閉じたら、表紙（全景）に戻された";
+        return;
+      }
+      case "tile": {
+        await op(t, ["menu"]);
+        const el = await page.$(SEL.tile(args[0]));
+        if (!el) throw new Missing(`メニューに「${args[0]}」のタイルが無い`);
+        try {
+          await el.click({ timeout: 5000 });
+        } catch {
+          /* 板を閉じた直後は、メニューが「開いている」まま隠れていることがある。閉じて開き直す */
+          await page.evaluate((H) => window[H].menu(false), HOOK);
+          await sleep(500);
+          await op(t, ["menu"]);
+          await page.click(SEL.tile(args[0]), { timeout: 10_000 });
+        }
+        return;
+      }
+      case "board": {
+        await page.evaluate(([H, id]) => window[H].open(id), [HOOK, args[0]]);
+        await waitSheet(page);
+        return;
+      }
+      case "tab": {
+        const tabs = await page.$$(SEL.tab);
+        for (const el of tabs) {
+          if ((await el.textContent()).includes(args[0])) {
+            await el.click();
+            return;
+          }
+        }
+        throw new Missing(tabs.length ? `タブ「${args[0]}」が無い（タブ ${tabs.length} 個）` : `タブが無い（「${args[0]}」）`);
+      }
+      case "tabs": {
+        const tabs = await page.$$(SEL.tab);
+        t.notes.tabs = [];
+        for (let i = 0; i < tabs.length; i++) {
+          t.notes.tabs.push((await tabs[i].textContent()).trim());
+          await tabs[i].click();
+          await sleep(600);
+          await shot(t, `tab${i + 1}`);
+        }
+        return;
+      }
+      case "help": {
+        const el = await page.$(SEL.help);
+        if (!el) throw new Missing("板に「？」が無い");
+        await el.click();
+        return;
+      }
+      case "find": {
+        const ok = await page.evaluate(
+          ([S, text]) => {
+            const root = document.querySelector(S);
+            const el = root && [...root.querySelectorAll("h1,h2,h3,h4,[role=heading],summary,b,strong,p,span")].find((e) => e.textContent.includes(text));
+            if (!el) return false;
+            el.scrollIntoView({ block: "start" });
+            return true;
+          },
+          [SEL.sheet, args[0]],
+        );
+        if (!ok) throw new Missing(`板に「${args[0]}」が無い`);
+        return sleep(400);
+      }
+      case "far": {
+        if (!(await page.$(SEL.far))) throw new Missing("「島をながめる」が無い");
+        await page.click(SEL.far);
+        await page.waitForFunction((S) => document.querySelector(S)?.dataset.view === "far", SEL.frame, { timeout: 15_000 });
+        return;
+      }
+      case "zoomOut": {
+        if (!(await page.$(SEL.zoom))) throw new Missing("「見わたす」が無い");
+        const s = await look(page);
+        if (s.zoom !== "small") await page.click(SEL.zoom);
+        return;
+      }
+      case "peek": {
+        const p = spotOf(t.G, args[0]);
+        if (!p) throw new Missing(`所「${args[0]}」が島の定義に無い`);
+        /* 2つ目の引数は、起きたての近景の倍率に掛ける数（0.5 で引いた画） */
+        const scale = (t.baseS || (await look(page)).where?.s || 2) * (Number(args[1]) || 1);
+        await page.evaluate(([H, x, y, k]) => window[H].peek(x, y, k), [HOOK, p[0], p[1], scale]);
+        t.notes.at = `${args[0]} (${p[0]}, ${p[1]})`;
+        return;
+      }
+      case "press": {
+        const s = await look(page);
+        if (!s.act || !s.act.includes(args[0])) throw new Missing(`決めるボタンに「${args[0]}」が出ない（出ているのは「${s.act ?? "無し"}」）`);
+        await page.click(SEL.act);
+        return;
+      }
+      case "waitAct": {
+        for (let i = 0; i < 40; i++) {
+          const s = await look(page);
+          if (s.act && s.act.includes(args[0])) return;
+          await sleep(500);
+        }
+        throw new Missing(`決めるボタンに「${args[0]}」が出ない（20秒待った）`);
+      }
+      case "page": {
+        await page.goto(`${ORIGIN}${args[0] === "/" ? "/index.html" : `${args[0]}.html`}`, { waitUntil: "load", timeout: 60_000 });
+        return;
+      }
+      case "shot":
+        return shot(t, args[0]);
+      case "sheetShots":
+        return sheetShots(t);
+      case "fullShot":
+        return shot(t, "full", { fullPage: true });
+      case "tutorial":
+        return tutorial(t);
+      case "walkTo":
+        return walkTo(t, args[0]);
+      default:
+        throw new Error(`知らない操作: ${name}`);
+    }
+  } catch (e) {
+    if (optional && e instanceof Missing) {
+      t.notes.skipped = [...(t.notes.skipped ?? []), e.message];
+      t.skip = true;
+      return;
+    }
+    throw e;
+  }
+}
+
+/** 画面を撮る。`suffix` があれば名前の後ろに付ける。直前の任意の操作が無かったら（`shot?`）撮らない */
+async function shot(t, suffix, opt = {}) {
+  if (t.skip && suffix === "talk") return;
+  const file = `${t.name}${suffix ? `-${suffix}` : ""}.png`;
+  await t.page.screenshot({ path: join(OUT, file), ...opt, timeout: 60_000 });
+  t.files.push(file);
+}
+
+/** 板を撮る。中が長ければ、下へ送って3枚まで */
+async function sheetShots(t) {
+  const { page } = t;
+  await waitSheet(page);
+  await shot(t);
+  const box = await scrollBox(page);
+  if (!(await box.evaluate((el) => !!el))) return;
+  for (let i = 2; i <= 3; i++) {
+    const moved = await box.evaluate((el) => {
+      const before = el.scrollTop;
+      el.scrollTop = before + el.clientHeight * 0.85;
+      return el.scrollTop > before + 4;
+    });
+    if (!moved) break;
+    await sleep(350);
+    await shot(t, `p${i}`);
+  }
+  t.notes.pages = t.files.filter((f) => f.startsWith(t.name)).length;
+}
+
+/* ------------------------------------------------------------------ 歩く（行き方の「自動で歩く」） */
+
+/** 主人公が止まるまで（`ms` を超えたら諦める） */
+async function settle(page, ms = 45_000) {
+  const t0 = Date.now();
+  let prev = null;
+  let still = 0;
+  while (Date.now() - t0 < ms) {
+    await sleep(500);
+    const s = await look(page);
+    const w = s.where;
+    if (w && prev && Math.abs(w.x - prev.x) < 2 && Math.abs(w.y - prev.y) < 2) still += 1;
+    else still = 0;
+    prev = w;
+    if (still >= 3 && !s.auto) return true;
+    if (still >= 6) return true;
+  }
+  return false;
+}
+
+/** 行き方で道を引き、「自動で歩く」で歩く。通った地区を記録する */
+async function walkTo(t, place) {
+  const { page } = t;
+  const from = (await look(page)).where;
+  await page.evaluate(([H, id]) => window[H].route(id), [HOOK, place]);
+  await page.waitForSelector(SEL.auto, { state: "visible", timeout: 8000 }).catch(() => {
+    throw new Missing(`「${place}」へ「自動で歩く」が出ない`);
+  });
+  await sleep(t.pace ?? 600);
+  await page.click(SEL.auto);
+  const t0 = Date.now();
+  const seen = [];
+  let last = null;
+  while (Date.now() - t0 < 60_000) {
+    await sleep(500);
+    const s = await look(page);
+    if (s.where) {
+      const d = districtName(t.G, s.where.x);
+      if (d !== last) seen.push(d);
+      last = d;
+    }
+    if (!s.auto && s.where && (await settle(page, 4000))) break;
+  }
+  const to = (await look(page)).where;
+  t.notes.walk = [...(t.notes.walk ?? []), { to: place, from: from && [from.x, from.y], at: to && [to.x, to.y], districts: seen, sec: Math.round((Date.now() - t0) / 1000) }];
+}
+
+/* ------------------------------------------------------------------ チュートリアルを自動で進める */
+
+/** いまの手順（物語のメインの章の手順。無ければ導入クエスト） */
+function stepNow(me) {
+  if (!me) return null;
+  return me.story?.step?.step ?? (me.intro?.step ? `k77:${me.intro.step.ev}` : null);
+}
+
+/**
+ * 物語を、遊ぶ人と同じ押しかたで進める（帯の行き先へ「自動で歩く」・決めるボタン・物語の板の金のボタン・板の中の金のボタン）。
+ * 手順が `stallSec` 進まなければ「止まった」と記録し、`assist` なら NPC・行き先・採集の場所へ主人公を置いて先を見る。
+ */
+async function tutorial(t) {
+  const { page, server } = t;
+  const T = TUTORIAL;
+  const t0 = Date.now();
+  const sec = () => Math.round((Date.now() - t0) / 1000);
+  const log = [];
+  const stalls = [];
+  const hobbies = {};
+  let step = undefined;
+  let changed = Date.now();
+  let assisted = null;
+  const sheetTries = new Map();
+  const noteHobbies = (me) => {
+    for (const h of me?.hobbies ?? []) if (h.open && !hobbies[h.id]) hobbies[h.id] = { sec: sec(), level: me.resident?.level ?? null, by: h.by };
+  };
+  while (sec() < T.maxSec) {
+    const me = server.last();
+    noteHobbies(me);
+    const now = stepNow(me);
+    const s = await look(page);
+    if (now !== step) {
+      log.push({ sec: sec(), step: now, band: s.band ?? null, level: me?.resident?.level ?? null, assisted: assisted === step ? true : undefined });
+      step = now;
+      changed = Date.now();
+    }
+    if (!now) break;
+    if (Date.now() - changed > T.stallSec * 1000) {
+      const stall = { sec: sec(), step: now, band: s.band, act: s.act, auto: s.auto, sheet: s.sheet, story: !!s.story, where: s.where, assisted: false };
+      stalls.push(stall);
+      if (!T.assist || assisted === now || !(await assist(t, now, stall))) break;
+      assisted = now;
+      changed = Date.now();
+      continue;
+    }
+    if (s.story) {
+      /* 物語の板: 3択は順に、ほかは金のボタン（送る・閉じる・思い出をとじる） */
+      if (s.story.choices) {
+        const bs = await page.$$(SEL.storyChoice);
+        const i = Math.floor((Date.now() - changed) / 4000) % Math.max(1, bs.length);
+        await bs[i]?.click().catch(() => {});
+      } else if (s.story.go.length) await page.click(SEL.storyGo).catch(() => {});
+      else await page.keyboard.press("Escape");
+      await sleep(t.pace ?? 900);
+      continue;
+    }
+    if (s.folk) {
+      await page.keyboard.press("Escape");
+      await sleep(400);
+      continue;
+    }
+    if (s.sheet) {
+      /* 物語が開いた板・施設の板: 中の金のボタンを2回まで押して、進まなければ閉じる */
+      const k = `${now}|${s.sheet}`;
+      const n = sheetTries.get(k) ?? 0;
+      sheetTries.set(k, n + 1);
+      const gold = n < 2 ? await page.$(`${SEL.sheet} button.is-gold:not(:disabled)`) : null;
+      if (gold) await gold.click().catch(() => {});
+      else await op(t, ["close"]);
+      await sleep(t.pace ?? 1200);
+      continue;
+    }
+    if (s.act && !s.actOff && actFits(now, s.act)) {
+      await page.click(SEL.act).catch(() => {});
+      await sleep(t.pace ?? 900);
+      continue;
+    }
+    if (s.auto) {
+      await page.click(SEL.auto).catch(() => {});
+      await settle(page, 40_000);
+      continue;
+    }
+    await sleep(700);
+  }
+  const me = server.last();
+  noteHobbies(me);
+  t.notes.tutorial = {
+    sec: sec(),
+    steps: log,
+    stalls,
+    end: stepNow(me),
+    level: me?.resident?.level ?? null,
+    intro: me ? `${me.intro?.done ?? 0}/${me.intro?.total ?? 0}` : null,
+    done: me?.story?.done ?? [],
+    hobbies,
+  };
+  /* 止まった所（最初の1つ）。手助けで先へ進めたかどうかも */
+  if (stalls.length) t.reason = `最初に止まった: ${stepLabel(stalls[0].step)}（${stalls[0].sec}秒・帯「${stalls[0].band ?? "無し"}」）・最後に着いた手順 ${stepLabel(t.notes.tutorial.end)}`;
+}
+
+/**
+ * いまの手順で、決めるボタンを押してよいか。人に話す手順ではその人の「（名前）と話す」だけ、
+ * 行き先の手順では押さない（着けば進む）。ほかの手順（拾う・料理する・旅に出す…）は住人との「話す」以外を押す
+ */
+function actFits(step, act) {
+  const [kind, rest = ""] = String(step).split(":");
+  if (kind === "talk") {
+    const name = NPC[rest.split(".")[0]];
+    return /と話す$/.test(act) && (!name || act.includes(name));
+  }
+  if (kind === "go") return false;
+  return act !== "話す" && !/と話す$/.test(act);
+}
+
+/** 手助けの行き先（点と、着いたら押す決めるボタンの字）。メニューから開く手順は `tile` */
+function assistAim(t, step) {
+  const { G, server } = t;
+  const [kind, rest = ""] = step.split(":");
+  if (kind === "talk") {
+    const who = rest.split(".")[0];
+    return { at: spotOf(G, `npc:${who}`), press: "と話す" };
+  }
+  if (kind === "go") {
+    const id = rest.replace(/-back$/, "");
+    return { at: G.district.placeOf(id)?.at ?? (id === "rest" ? G.district.RESTS4?.[0]?.at : null) ?? null, press: null };
+  }
+  if (kind === "k77" && (rest === "pick" || rest === "shake")) {
+    const p = (server.last()?.gather?.points ?? []).find((q) => q.kind === rest);
+    const xy = p && G.district.GATHER4[p.kind]?.[p.spot];
+    return { at: xy ? [xy[0], xy[1] + 20] : null, press: "" };
+  }
+  const to = TUTORIAL.steps[step];
+  if (to?.startsWith("tile:")) return { tile: to.slice(5) };
+  if (to?.startsWith("board:")) return { board: to.slice(6) };
+  if (to) return { at: spotOf(G, to), press: "" };
+  return {};
+}
+
+/**
+ * 止まった手順の手助け。まず行き方で道を引いて「自動で歩く」で歩かせ（動画に歩くところが残る）、
+ * 届かなければ主人公をその点に置く。着いたら決めるボタンを押す。メニューから開く手順は札を押す
+ */
+async function assist(t, step, stall) {
+  const { page } = t;
+  const aim = assistAim(t, step);
+  if (aim.tile || aim.board) {
+    stall.assist = aim.tile ? `メニューの「${aim.tile}」を開いた` : `板「${aim.board}」を開いた`;
+    try {
+      await op(t, aim.tile ? ["tile", aim.tile] : ["board", aim.board]);
+      stall.assisted = true;
+      await sleep(1500);
+      return true;
+    } catch (e) {
+      stall.assist += `（開けない: ${String(e.message ?? e).slice(0, 60)}）`;
+      return false;
+    }
+  }
+  const at = aim.at;
+  if (!at) {
+    stall.assist = "手助けできない手順";
+    return false;
+  }
+  const xy = `(${Math.round(at[0])}, ${Math.round(at[1])})`;
+  let s = await look(page);
+  if (s.sheet) await op(t, ["close"]);
+  if (s.menu) await op(t, ["closeMenu"]);
+  /* 行き方で歩く */
+  await page.evaluate(([H, x, y]) => window[H].route([x, y]), [HOOK, at[0], at[1]]).catch(() => {});
+  await sleep(900);
+  s = await look(page);
+  let how = "置いた";
+  if (s.auto) {
+    await page.click(SEL.auto).catch(() => {});
+    await settle(page, 60_000);
+    const w = (await look(page)).where;
+    if (w && Math.hypot(w.x - at[0], w.y - at[1]) < 60) how = "行き方で歩かせた";
+  }
+  if (how === "置いた") {
+    await page.evaluate(([H, x, y, k]) => window[H].peek(x, y, k), [HOOK, at[0], at[1], t.baseS || s.where?.s || 2]);
+  }
+  await page.evaluate((H) => window[H].route(null), HOOK).catch(() => {});
+  stall.assist = `主人公を ${xy} へ${how}`;
+  await sleep(1500);
+  const a = await look(page);
+  stall.afterAct = a.act;
+  if (aim.press !== null && a.act && !a.actOff && a.act.includes(aim.press) && a.act !== "話す" && actFits(step, a.act)) {
+    await page.click(SEL.act).catch(() => {});
+    stall.assisted = true;
+  } else if (aim.press === null) stall.assisted = true;
+  await sleep(1200);
+  return true;
+}
+
+/* ------------------------------------------------------------------ 撮る回 */
+
+/** 1つの文脈を作る（動画なら recordVideo を付ける） */
+async function newContext(browser, pw, dev, video) {
+  const base = dev.iphone ? { ...pw.devices["iPhone 13"] } : {};
+  delete base.defaultBrowserType;
+  const opts = { ...base, ...dev.ctx, deviceScaleFactor: dev.dpr, locale: "ja-JP", timezoneId: "Asia/Tokyo" };
+  if (video) {
+    const vp = dev.ctx.viewport;
+    const k = dev.iphone ? 2 : 1;
+    opts.recordVideo = { dir: video, size: { width: vp.width * k, height: vp.height * k } };
+  }
+  return browser.newContext(opts);
+}
+
+/** ページの JS エラー（落ちた例外と console.error。資源の 404 は別に数える） */
+function watchErrors(page, box) {
+  page.on("pageerror", (e) => box.page.push(String(e).split("\n")[0].slice(0, 160)));
+  page.on("console", (m) => {
+    if (m.type() !== "error") return;
+    const s = m.text();
+    if (/Failed to load resource/.test(s)) box.net += 1;
+    else box.console.push(s.split("\n")[0].slice(0, 160));
+  });
+}
+
+/** 静止画の台本を、1つの端末×状態で回す */
+async function runScenes(browser, pw, G, dev, state, rows) {
+  const scenes = ONLY_SCENES.filter((s) => !s.states || s.states.includes(state.id));
+  if (!scenes.length) return;
+  const server = await makeServer(G, state);
+  const ctx = await newContext(browser, pw, dev, null);
+  await server.attach(ctx);
+  const page = await ctx.newPage();
+  const errs = { page: [], console: [], net: 0 };
+  watchErrors(page, errs);
+  const t = { page, server, G, files: [], notes: {}, name: "" };
+  let booted = false;
+  try {
+    await boot(t);
+    booted = true;
+  } catch (e) {
+    console.log(`  ${dev.label}・${state.label}: 島が起きない（${String(e).split("\n")[0].slice(0, 120)}）`);
+  }
+  for (const sc of scenes) {
+    const name = `${dev.id}-${state.id}-${sc.id}`;
+    const row = { kind: "shot", device: dev.id, state: state.id, scene: sc.id, label: sc.label, ok: false, missing: false, files: [], reason: null, jsErrors: 0, consoleErrors: 0, notes: {} };
+    rows.push(row);
+    if (!booted) {
+      row.reason = "島が起きない";
+      continue;
+    }
+    const e0 = { page: errs.page.length, console: errs.console.length };
+    Object.assign(t, { files: [], notes: {}, name, skip: false, reason: null });
+    const ms0 = Date.now();
+    try {
+      if (sc.fresh) await boot(t);
+      else await reset(t);
+      for (const o of sc.do) await op(t, o);
+      row.ok = t.files.length > 0;
+      if (!row.ok) row.reason = "撮る操作が無い";
+    } catch (e) {
+      if (e instanceof Missing) {
+        row.missing = true;
+        row.reason = e.message;
+      } else {
+        row.reason = `失敗: ${String(e.message || e).split("\n")[0].slice(0, 140)}`;
+        await shot(t, "error").catch(() => {});
+      }
+    }
+    const s = await look(page);
+    row.files = t.files;
+    row.notes = { ...t.notes, act: s.act ?? undefined, band: s.band ?? undefined };
+    row.jsErrors = errs.page.length - e0.page;
+    row.consoleErrors = errs.console.length - e0.console;
+    if (row.jsErrors) row.errorSample = errs.page.slice(e0.page, e0.page + 2);
+    row.ms = Date.now() - ms0;
+    console.log(`  ${name}: ${row.ok ? "撮れた" : row.missing ? "無い" : "×"}${row.reason ? `（${row.reason}）` : ""}${row.jsErrors ? ` JS ${row.jsErrors}` : ""}`);
+  }
+  rows.push({ kind: "context", device: dev.id, state: state.id, api: server.stats, net404: errs.net });
+  await ctx.close();
+}
+
+/** 動画を1本撮る */
+async function runVideo(browser, pw, G, dev, state, v, rows) {
+  const dir = join(tmpdir(), `game_tour_v_${process.pid}_${dev.id}_${state.id}_${v.id}`);
+  mkdirSync(dir, { recursive: true });
+  const server = await makeServer(G, state);
+  const ctx = await newContext(browser, pw, dev, dir);
+  await server.attach(ctx);
+  const page = await ctx.newPage();
+  const errs = { page: [], console: [], net: 0 };
+  watchErrors(page, errs);
+  const name = `${dev.id}-${state.id}-${v.id}`;
+  const t = { page, server, G, files: [], notes: {}, name, pace: v.pace, reason: null };
+  const row = { kind: "video", device: dev.id, state: state.id, scene: v.id, label: v.label, ok: false, missing: false, files: [], reason: null, jsErrors: 0, consoleErrors: 0, notes: {} };
+  rows.push(row);
+  const ms0 = Date.now();
+  try {
+    await boot(t, { cover: v.from !== "walk" });
+    for (const o of v.do) {
+      t.at = o.join(" ");
+      await op(t, o);
+      if (v.pace) await sleep(v.pace);
+    }
+    t.at = null;
+    await sleep(1500);
+    row.ok = true;
+  } catch (e) {
+    row.missing = e instanceof Missing;
+    const at = t.at ? `「${t.at}」で ` : "";
+    row.reason = e instanceof Missing ? at + e.message : `失敗: ${at}${String(e.message || e).split("\n")[0].slice(0, 140)}`;
+  }
+  if (!row.reason && t.reason) row.reason = t.reason;
+  row.notes = t.notes;
+  row.jsErrors = errs.page.length;
+  row.consoleErrors = errs.console.length;
+  if (row.jsErrors) row.errorSample = errs.page.slice(0, 2);
+  row.ms = Date.now() - ms0;
+  const vid = page.video();
+  await ctx.close();
+  if (vid) {
+    const file = `${name}.webm`;
+    await vid.saveAs(join(OUT, file)).catch(() => {});
+    await vid.delete().catch(() => {});
+    if (existsSync(join(OUT, file))) row.files = [file];
+    else row.ok = false;
+  }
+  rmSync(dir, { recursive: true, force: true });
+  console.log(`  ${name}.webm: ${row.ok ? "撮れた" : "×"}${row.reason ? `（${row.reason}）` : ""}（${Math.round(row.ms / 1000)}秒）${row.jsErrors ? ` JS ${row.jsErrors}` : ""}`);
+}
+
+/* ------------------------------------------------------------------ 表と一覧 */
+
+const COMBOS = () => ONLY_DEVICES.flatMap((d) => ONLY_STATES.map((s) => ({ d, s, key: `${d.id}-${s.id}`, label: `${d.label}・${s.label}` })));
+
+/** 1つの升の字（表） */
+function cell(r) {
+  if (!r) return "−";
+  const js = r.jsErrors ? `（JS ${r.jsErrors}）` : "";
+  if (r.ok) return `○${js}`;
+  if (r.missing) return `無い${js}`;
+  return `×${js}`;
+}
+
+/** 物語の手順の名前（表に出す短い字） */
+/** 物語の台本（`story/script.ts`）。手順の id を、画面の帯と同じ言葉にする */
+let SCRIPT = null;
+
+/** 手順の id を、帯の言葉と話数にする（例: `talk:bird.c1` → 第1話「案内鳥と話す」） */
+function stepLabel(step) {
+  if (!step) return "（終わり）";
+  const sc = SCRIPT?.STEPS?.[step];
+  const no = /[.:]c(\d)/.exec(step)?.[1];
+  let a = null;
+  if (sc?.kind === "talk") a = `${SCRIPT.NPCS?.[sc.who]?.name ?? sc.who}と話す`;
+  else if (sc?.kind === "memory") a = "思い出を見る";
+  else if (sc?.act) a = sc.act;
+  else if (step === "choose") a = "つぎの趣味を選ぶ";
+  if (!a) return step;
+  return `${no ? `第${no}話` : ""}「${a}」`;
+}
+
+function summarize(rows, meta) {
+  const shots = rows.filter((r) => r.kind === "shot");
+  const vids = rows.filter((r) => r.kind === "video");
+  const n = (f) => shots.filter(f).length;
+  const js = rows.filter((r) => r.kind !== "context").reduce((a, r) => a + (r.jsErrors || 0), 0);
+  const combos = COMBOS();
+  const L = [];
+  L.push(`# 島のくらしの受入の巡回（${meta.date}・${meta.sha}）`);
+  L.push("");
+  L.push(`- 静止画: 撮れた ${n((r) => r.ok)}・無い ${n((r) => r.missing)}・失敗 ${n((r) => !r.ok && !r.missing)}（${ONLY_SCENES.length} 場面 × ${combos.length} 通り）。JS エラー ${js} 件`);
+  L.push(`- 動画: ${vids.filter((v) => v.ok).length} / ${vids.length} 本`);
+  for (const v of vids.filter((x) => x.scene === "tutorial")) {
+    const tu = v.notes.tutorial;
+    if (!tu) continue;
+    const st = tu.stalls?.[0];
+    L.push(`- チュートリアル（${combos.find((c) => c.key === `${v.device}-${v.state}`)?.label}）: ${st ? `**${stepLabel(st.step)} で最初に止まった**（${st.sec}秒）` : "止まらずに進んだ"}・手助けを入れて最後に着いた手順 ${stepLabel(tu.end)}・島民レベル ${tu.level}・導入クエスト ${tu.intro}`);
+  }
+  const fell = rows.filter((r) => r.notes?.fell);
+  if (fell.length) L.push(`- **気づいたこと**: 板を閉じただけで表紙（全景）に戻された（${fell.map((r) => `${combos.find((c) => c.key === `${r.device}-${r.state}`)?.label ?? ""} ${r.label}`).join("、")}）`);
+  L.push(`- 一覧の1枚: \`contact.png\`。場面ごとの画は \`<端末>-<状態>-<場面>.png\``);
+  L.push("");
+  L.push(`| 場面 | ${combos.map((c) => c.label).join(" | ")} | 無い・失敗の理由 |`);
+  L.push(`| --- | ${combos.map(() => ":---:").join(" | ")} | --- |`);
+  for (const sc of ONLY_SCENES) {
+    const rs = combos.map((c) => shots.find((r) => r.scene === sc.id && `${r.device}-${r.state}` === c.key));
+    const why = [...new Set(rs.filter((r) => r && !r.ok && r.reason).map((r) => r.reason))].join(" / ");
+    L.push(`| ${sc.label} | ${rs.map(cell).join(" | ")} | ${why.replace(/\|/g, "／")} |`);
+  }
+  if (vids.length) {
+    L.push("");
+    L.push("## 動画");
+    L.push("");
+    L.push("| 動画 | 端末・状態 | 長さ | 結果 | 止まった所・メモ |");
+    L.push("| --- | --- | ---: | :---: | --- |");
+    for (const v of vids) {
+      const c = combos.find((x) => x.key === `${v.device}-${v.state}`);
+      const memo = [
+        v.notes.walk ? v.notes.walk.map((w) => `${w.to}: ${w.districts.join("→")}（${w.sec}秒）`).join("、") : v.reason ?? "",
+        v.notes.fell ?? "",
+      ].filter(Boolean).join("。");
+      L.push(`| ${v.label} | ${c?.label ?? ""} | ${Math.round((v.ms ?? 0) / 1000)}秒 | ${cell(v)} | ${memo.replace(/\|/g, "／")} |`);
+    }
+  }
+  for (const v of vids.filter((x) => x.notes.tutorial)) {
+    const tu = v.notes.tutorial;
+    const c = combos.find((x) => x.key === `${v.device}-${v.state}`);
+    L.push("");
+    L.push(`## チュートリアルの進み（${c?.label}）`);
+    L.push("");
+    const hb = Object.entries(tu.hobbies)
+      .map(([id, h]) => `${HOBBIES.find((x) => x.id === id)?.name ?? id}（${h.sec}秒・島民レベル ${h.level}・${h.by}）`)
+      .join("、");
+    L.push(`- 解放された趣味: ${hb || "無し"}`);
+    L.push(`- 終えた章: ${tu.done.length ? tu.done.join("・") : "無し"}`);
+    L.push("");
+    L.push("| 経過 | 手順 | 帯の字 | 島民レベル |");
+    L.push("| ---: | --- | --- | ---: |");
+    for (const s of tu.steps) L.push(`| ${s.sec}秒 | ${stepLabel(s.step)} \`${s.step}\`${s.assisted ? "（手助け）" : ""} | ${(s.band ?? "").replace(/\|/g, "／")} | ${s.level ?? ""} |`);
+    for (const st of tu.stalls) {
+      L.push(`| ${st.sec}秒 | **止まった: ${stepLabel(st.step)}** | ${(st.band ?? "").replace(/\|/g, "／")} | 決めるボタン「${st.act ?? "無し"}」・自動で歩く ${st.auto ? "有り" : "無し"}${st.assist ? `・${st.assist}` : "・ここで打ち切り"} |`);
+    }
+  }
+  const ctxs = rows.filter((r) => r.kind === "context");
+  if (ctxs.length) {
+    L.push("");
+    L.push("## 口と資源");
+    L.push("");
+    L.push("| 端末・状態 | Ver.4 の口（me / act） | 断られた | 答えなかった口（404） | 資源の 404 |");
+    L.push("| --- | ---: | --- | --- | ---: |");
+    for (const c of ctxs) {
+      const lab = combos.find((x) => x.key === `${c.device}-${c.state}`)?.label;
+      const refused = Object.entries(c.api.refused).map(([k, v]) => `${k} ${v}`).join("・") || "無し";
+      const other = Object.entries(c.api.other).map(([k, v]) => `${k} ${v}`).join("・") || "無し";
+      L.push(`| ${lab} | ${c.api.me} / ${c.api.act} | ${refused} | ${other} | ${c.net404} |`);
+    }
+  }
+  return L.join("\n") + "\n";
+}
+
+/** PR に貼る5行＋表 */
+function prBody(rows, meta) {
+  const shots = rows.filter((r) => r.kind === "shot");
+  const vids = rows.filter((r) => r.kind === "video");
+  const combos = COMBOS();
+  const js = rows.filter((r) => r.kind !== "context").reduce((a, r) => a + (r.jsErrors || 0), 0);
+  const tut = vids.filter((v) => v.notes.tutorial);
+  const stop = tut
+    .map((v) => {
+      const st = v.notes.tutorial.stalls?.[0];
+      const tu = v.notes.tutorial;
+      return `${combos.find((c) => c.key === `${v.device}-${v.state}`)?.label} 最初の詰まり ${st ? `${stepLabel(st.step)}（${st.sec}秒）` : "無し"}・手助けを入れて最後に着いた手順 ${stepLabel(tu.end)}`;
+    })
+    .join("・");
+  const L = [];
+  L.push("<!-- game-tour -->");
+  L.push(`**島のくらしの受入の巡回**（\`${meta.sha}\`）`);
+  L.push(`- 静止画: 撮れた ${shots.filter((r) => r.ok).length}・無い ${shots.filter((r) => r.missing).length}・失敗 ${shots.filter((r) => !r.ok && !r.missing).length}。JS エラー ${js} 件`);
+  L.push(`- チュートリアルの止まった所: ${stop || "撮っていない"}`);
+  L.push(`- 動画 ${vids.filter((v) => v.ok).length} 本と一覧の1枚（\`contact.png\`）は成果物 \`game-tour\`。場面ごとの表は run の要約`);
+  L.push("");
+  L.push("| 端末・状態 | 撮れた | 無い | 失敗 | JS エラー | チュートリアル |");
+  L.push("| --- | ---: | ---: | ---: | ---: | --- |");
+  for (const c of combos) {
+    const rs = shots.filter((r) => `${r.device}-${r.state}` === c.key);
+    const vs = vids.filter((r) => `${r.device}-${r.state}` === c.key);
+    const tu = vs.find((v) => v.notes.tutorial)?.notes.tutorial;
+    const js2 = [...rs, ...vs].reduce((a, r) => a + (r.jsErrors || 0), 0);
+    const tt = tu ? (tu.stalls?.[0] ? `最初の詰まり ${stepLabel(tu.stalls[0].step)}` : `止まらず（${stepLabel(tu.end)}）`) : "−";
+    L.push(`| ${c.label} | ${rs.filter((r) => r.ok).length} | ${rs.filter((r) => r.missing).length} | ${rs.filter((r) => !r.ok && !r.missing).length} | ${js2} | ${tt} |`);
+  }
+  return L.join("\n") + "\n";
+}
+
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/** 一覧の1枚（行＝場面、列＝端末×状態）。HTML を組んで、同じブラウザで撮る */
+async function contactSheet(browser, rows, meta) {
+  const combos = COMBOS();
+  const shots = rows.filter((r) => r.kind === "shot");
+  const W = { phone: 128, pc: 256 };
+  const th = combos.map((c) => `<th style="width:${W[c.d.id] ?? 200}px">${esc(c.label)}</th>`).join("");
+  const body = ONLY_SCENES.map((sc) => {
+    const tds = combos
+      .map((c) => {
+        const r = shots.find((x) => x.scene === sc.id && `${x.device}-${x.state}` === c.key);
+        const w = W[c.d.id] ?? 200;
+        if (r?.ok && r.files[0]) {
+          const more = r.files.length > 1 ? `<i>+${r.files.length - 1}</i>` : "";
+          return `<td><img src="${esc(r.files[0])}" style="width:${w}px">${more}${r.jsErrors ? `<em>JS ${r.jsErrors}</em>` : ""}</td>`;
+        }
+        const tone = r?.missing ? "miss" : "bad";
+        const word = !r ? "−" : r.missing ? "無い" : "失敗";
+        const img = r?.files?.[0] ? `<img src="${esc(r.files[0])}" style="width:${w}px;opacity:.45">` : "";
+        return `<td><div class="${tone}" style="width:${w}px"><b>${word}</b><span>${esc(r?.reason ?? "")}</span></div>${img}</td>`;
+      })
+      .join("");
+    return `<tr><th class="lab"><b>${esc(sc.label)}</b><small>${esc(sc.id)}</small></th>${tds}</tr>`;
+  }).join("\n");
+  const vids = rows.filter((r) => r.kind === "video");
+  const vlist = vids
+    .map((v) => `<li>${esc(v.files[0] ?? `${v.device}-${v.state}-${v.scene}`)}（${esc(v.label)}）: ${v.ok ? "撮れた" : "×"} ${esc(v.reason ?? "")}</li>`)
+    .join("");
+  const html = `<!doctype html><html lang="ja"><meta charset="utf-8"><style>
+body{margin:16px;font:13px/1.4 "Noto Sans CJK JP","IPAGothic","IPAexGothic","Hiragino Sans",sans-serif;color:#222;background:#fff}
+h1{font-size:20px;margin:0 0 4px} p.meta{margin:0 0 12px;color:#555}
+table{border-collapse:collapse} th,td{border:1px solid #ddd;padding:4px;vertical-align:top;text-align:left}
+thead th{background:#f3efe6;position:sticky;top:0} th.lab{width:170px;background:#faf8f3}
+th.lab b{display:block;font-size:13px} th.lab small{color:#888;font-weight:normal}
+td img{display:block;border:1px solid #ccc} td i,td em{font-size:11px;font-style:normal;color:#666;margin-right:6px}
+td em{color:#b00020}
+.miss,.bad{box-sizing:border-box;min-height:60px;padding:6px;border-radius:4px;font-size:11px}
+.miss{background:#eee;color:#555}.bad{background:#fde7e9;color:#a00}
+.miss b,.bad b{display:block;font-size:14px}
+ul{padding-left:18px}
+</style><body><h1>島のくらし 受入の巡回 一覧</h1><p class="meta">${esc(meta.date)}・${esc(meta.sha)}・行＝場面 / 列＝端末と状態。灰色＝画面に無い・赤＝撮れなかった</p>
+<table><thead><tr><th class="lab">場面</th>${th}</tr></thead><tbody>${body}</tbody></table>
+${vids.length ? `<h2 style="font-size:16px">動画</h2><ul>${vlist}</ul>` : ""}
+</body></html>`;
+  writeFileSync(join(OUT, "contact.html"), html);
+  const ctx = await browser.newContext({ viewport: { width: 200 + combos.reduce((a, c) => a + (W[c.d.id] ?? 200) + 12, 0), height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto(pathToFileURL(join(OUT, "contact.html")).href, { waitUntil: "load" });
+  await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 60_000 }).catch(() => {});
+  await page.screenshot({ path: join(OUT, "contact.png"), fullPage: true, timeout: 120_000 });
+  await ctx.close();
+}
+
+/* ------------------------------------------------------------------ 本体 */
+
+/** 前の回の出力を消す（この道具が出す形のファイルだけ） */
+function cleanOut() {
+  mkdirSync(OUT, { recursive: true });
+  for (const f of readdirSync(OUT)) {
+    if (/\.(png|webm)$/.test(f) || ["index.json", "summary.md", "pr.md", "contact.html"].includes(f)) rmSync(join(OUT, f));
+  }
+  /* 出力は git に入れない（置き場ごと無視させる。リポジトリの .gitignore は触らない） */
+  writeFileSync(join(OUT, ".gitignore"), "*\n");
+}
+
+async function main() {
+  if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(ORIGIN)) {
+    blind(`ORIGIN が手元の配りではない（${ORIGIN || "未指定"}）。Ver.4 の撮影の入口（?v4mock=1）は 127.0.0.1 でだけ開く`);
+  }
+  try {
+    const r = await fetch(`${ORIGIN}/index.html`);
+    if (!r.ok) blind(`${ORIGIN}/index.html が ${r.status}`);
+  } catch (e) {
+    blind(`${ORIGIN} に届かない（${String(e).slice(0, 80)}）`);
+  }
+  const pw = await loadPw();
+  const G = await loadGame();
+  G.spots = { district: districtSpots(G) };
+  cleanOut();
+  let sha = "unknown";
+  try {
+    sha = execFileSync("git", ["rev-parse", "--short=12", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
+  } catch {
+    /* git の外 */
+  }
+  const meta = { date: new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC", sha: process.env.TOUR_SHA || sha, origin: ORIGIN };
+  /* Actions では、ほかの道具（`gamemem.mjs`・`islewalk.mjs`）と同じく、入れた Chromium を名指しする */
+  const exe = process.env.CHROME || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+  const browser = await pw.chromium.launch({ ...(existsSync(exe) ? { executablePath: exe } : {}), args: ["--no-sandbox", "--enable-unsafe-swiftshader"] });
+  const rows = [];
+  const t0 = Date.now();
+  try {
+    for (const dev of ONLY_DEVICES) {
+      for (const state of ONLY_STATES) {
+        console.log(`── ${dev.label}・${state.label}`);
+        await runScenes(browser, pw, G, dev, state, rows);
+        for (const v of ONLY_VIDEOS) {
+          if (v.states && !v.states.includes(state.id)) continue;
+          await runVideo(browser, pw, G, dev, state, v, rows);
+        }
+      }
+    }
+    const index = {
+      ...meta,
+      sec: Math.round((Date.now() - t0) / 1000),
+      devices: ONLY_DEVICES.map((d) => ({ id: d.id, label: d.label, viewport: d.ctx.viewport, dpr: d.dpr })),
+      states: ONLY_STATES,
+      scenes: ONLY_SCENES.map((s) => ({ id: s.id, label: s.label })),
+      videos: ONLY_VIDEOS.map((v) => ({ id: v.id, label: v.label })),
+      rows,
+    };
+    writeFileSync(join(OUT, "index.json"), JSON.stringify(index, null, 1));
+    writeFileSync(join(OUT, "summary.md"), summarize(rows, meta));
+    writeFileSync(join(OUT, "pr.md"), prBody(rows, meta));
+    if (rows.some((r) => r.kind === "shot")) await contactSheet(browser, rows, meta);
+  } finally {
+    await browser.close();
+  }
+  const shots = rows.filter((r) => r.kind === "shot");
+  console.log(`game_tour: 撮れた ${shots.filter((r) => r.ok).length}・無い ${shots.filter((r) => r.missing).length}・失敗 ${shots.filter((r) => !r.ok && !r.missing).length}（${Math.round((Date.now() - t0) / 1000)}秒）→ ${OUT}`);
+  if (shots.length && shots.every((r) => r.reason === "島が起きない")) blind("どの端末でも島が起きなかった");
+}
+
+await main();
