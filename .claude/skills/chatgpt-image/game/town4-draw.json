@@ -257,15 +257,31 @@
    "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. SHAPE: a narrow two-storey bakery with a small rounded bay window on the upper floor and a pointed gable facing the street. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: the whole front is deep cobalt-blue painted wood (#2456B8) covering about half of the image, with thin cobalt trim (no white trim); a dark slate-grey roof (#4E5A6C); a grey stone plinth at the base; no plants at the base; golden pastries in the window."
   },
   "bus-terminal": {
-   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. No symbols, icons, pictograms, emblems or medallions anywhere on the building, and no map or notice board. SHAPE: long and low, about twice as wide as it is tall. THIS REPLACES THE GLASS WAITING ROOM OF THE SUBJECT: the waiting room is a small solid building with painted walls and a few small warm windows; no glass walls and nothing see-through anywhere; the canopy roof is solid. A clear soft ground shadow. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: the long canopy roof, its columns and the waiting room walls are deep petrol green (#1F5F6B); the round coach bus is Turkish blue (#2E7FB8); no letters or numbers anywhere, no route numbers, no signs with writing.",
-   "v": 3,
-   "why": "A3: あずまや（3.7）・浴場（7.4）に寄った。A7: 待合のガラスが半透明で来た。屋根と待合を深い緑青に、待合を塗った壁に",
+   "v": 6,
+   "refs": [
+    {
+     "key": "bus-terminal"
+    },
+    {
+     "key": "home-new-1"
+    }
+   ],
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. No symbols, icons, pictograms, emblems or medallions anywhere on the building, and no map or notice board. SHAPE: THIS REPLACES THE LONG CANOPY AND GLASS WAITING ROOM OF THE SUBJECT. The first attached image is this same terminal: keep its design (the tall central station hall with the front gable and the big arched window, the low left wing with the entrance door, the low canopy on the right with the round coach bus under it), its colours, lamps and festive touches, but make it more compact: the whole picture, bus included, from the snow at the foot to the top of the gable, is about 1.25 times as wide as it is tall (never wider than 1.3 times; the attached picture is 1.6 times as wide as it is tall, which is too wide). To get there, make the central hall taller (two full storeys and a tall gable, so that the hall is about twice as tall as the side parts) and the side parts narrower: the left wing just wide enough for its door, the canopy just long enough for a short round minibus. Both upper corners of the picture stay empty. The hall is not a church: no tower, no bell, no round window, no spire. No chimneys anywhere. Nothing see-through anywhere. A clear soft ground shadow. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: the roof, the canopy, its columns and the hall walls are deep petrol green (#1F5F6B); the round coach bus is Turkish blue (#2E7FB8); no letters or numbers anywhere, no route numbers, no signs with writing.",
+   "why": "区画の幅（LOT_W4 410）に収めたとき背が 160 に下がり、VU-52（新市街 300〜400）を下回った。v4（2階の駅舎・左右の煙突）は影絵が隊商宿に 0.899・店に 0.824 で重なった（A2）。v5 のまん中だけ高い駅舎と低い左右の翼は A2 を通ったが幅が背の 1.6倍で背 255。v5 の形のまま、駅舎を高く・翼を狭くして幅≒背の1.25倍に。色（A3）は v3 のまま",
    "trim_haze": true
   },
   "cafe-block": {
-   "v": 5,
-   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. SHAPE: THIS REPLACES THE UPPER STOREYS OF THE SUBJECT: a long low building exactly twice as wide as it is tall, with only two storeys: the grand cafe with tall arched windows on the ground floor and ONE storey of flats with small balconies above it; no third storey; a flat roof with a little railing. No green on the ground floor at all: no fir garlands, wreaths, shrubs, potted plants or leaves along the bottom of the building. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: vivid aqua-turquoise painted facade (#00D8F0) covering about half of the picture, from the ground to the roof railing; an aqua and white striped awning in the same aqua; white only on thin window frames; no red on the awning.",
-   "why": "A2: 2回目は3階建て（幅/背 1.42）で来て隊商宿（1.39）に 0.846。2階建て・幅は背の2倍に。A3: 乗り場に 9.1。より鮮やかな水色に（見込み 14.9）",
+   "v": 6,
+   "refs": [
+    {
+     "key": "cafe-block"
+    },
+    {
+     "key": "home-new-1"
+    }
+   ],
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. The first attached image is the current picture of this same cafe building: keep its colours, materials, arched windows, striped awning, lamps, heaters, bistro tables and festive touches, but NOT its long low shape. SHAPE: THIS REPLACES THE SHAPE OF THE FIRST ATTACHED IMAGE AND THE UPPER STOREYS OF THE SUBJECT: a compact, tall corner building about as wide as it is tall (the whole building, from the snow at its foot to its highest point, is about 1.1 times as wide as it is tall, never wider than 1.2 times): only three window bays wide and three storeys high: the grand cafe on the ground floor with a tall arched window on each side of a central arched door, under the striped awning, which sticks out a little beyond both side walls, with one bistro table and a heater on each side of the door; two storeys of flats with small balconies above; a flat roof with a little railing; above the left front corner a round corner turret with a low rounded lead-grey cap (not an onion dome, nothing religious) rising clearly above the roof railing, so that the left top corner stands higher than the rest of the roof. No green on the ground floor at all: no fir garlands, wreaths, shrubs, potted plants or leaves along the bottom of the building. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: vivid aqua-turquoise painted facade (#00D8F0) covering about half of the picture, from the ground to the roof railing and up the turret; an aqua and white striped awning in the same aqua; white only on thin window frames; no red on the awning.",
+   "why": "区画の幅（LOT_W4 400）に収めたとき背が 190 に下がり、VU-52（新市街 300〜400）を下回った。3間・3階の幅≒背の1.1倍に組み直し、A2 で浴場（1.00）・乗り場と影絵が重ならないよう左の角に丸い塔を立てる。色（A3）は v5 のまま",
    "solid_thin": 160,
    "trim_haze": true
   },

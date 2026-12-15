@@ -151,44 +151,44 @@
  },
  "bus-terminal": {
   "src": "/game/facility/bus-terminal.webp",
-  "w": 8055,
-  "h": 3247,
+  "w": 3699,
+  "h": 3161,
   "anchor": [
-   0.497,
-   0.959
+   0.49,
+   0.971
   ],
   "lo": {
    "src": "/game/lo/facility/bus-terminal.webp",
-   "w": 2014,
-   "h": 812,
-   "of": "91e298b7b8b7"
+   "w": 925,
+   "h": 790,
+   "of": "5170bbe8e863"
   },
   "md": {
    "src": "/game/md/facility/bus-terminal.webp",
-   "w": 4028,
-   "h": 1624,
-   "of": "91e298b7b8b7"
+   "w": 1850,
+   "h": 1580,
+   "of": "5170bbe8e863"
   }
  },
  "cafe-block": {
   "src": "/game/facility/cafe-block.webp",
-  "w": 7600,
-  "h": 3727,
+  "w": 3369,
+  "h": 3659,
   "anchor": [
-   0.49,
-   0.968
+   0.484,
+   0.978
   ],
   "lo": {
    "src": "/game/lo/facility/cafe-block.webp",
-   "w": 1900,
-   "h": 932,
-   "of": "5091e03d4aca"
+   "w": 842,
+   "h": 915,
+   "of": "f52ac989f21d"
   },
   "md": {
    "src": "/game/md/facility/cafe-block.webp",
-   "w": 3800,
-   "h": 1864,
-   "of": "5091e03d4aca"
+   "w": 1684,
+   "h": 1830,
+   "of": "f52ac989f21d"
   }
  },
  "canyon-boathouse:before": {
