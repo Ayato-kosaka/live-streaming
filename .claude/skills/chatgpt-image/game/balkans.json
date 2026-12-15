@@ -430,6 +430,14 @@
     ]
    ],
    "why": "物語の子猫: 物語の先生2人の正面を参照に作り・光・影をそろえ、兄弟 → 弟1匹を同じ会話で（同じ子に見えるように）"
+  },
+  "31": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    }
+   ],
+   "why": "画像の第2便（2026-12-15）: 品ごとの refs で添える"
   }
  },
  "items": {
@@ -1273,6 +1281,30 @@
    "v": 2,
    "fix": "SHADOW: under the feet only a soft, blurred, slightly darker round contact shadow that fades out gradually at its edge, exactly like the attached reference villagers; not a flat pale-blue puddle, no hard outline around the shadow, no ground patch.",
    "why": "第1版は足元の影が縁のくっきりした青い水たまりで、既存の出会った人のぼかした影とそろわない（2026-12-12 見比べ）。描き直しは新しい会話で"
+  },
+  "errand-citybus": {
+   "refs": [
+    {
+     "key": "errand-tram"
+    },
+    {
+     "key": "errand-minibus"
+    }
+   ],
+   "why": "いまの乗り物の絵（トラム・乗り合いの小型バス）と同じ作り・同じ向き（右へ進む）にそろえる"
+  },
+  "city-timisoara": {
+   "refs": [
+    {
+     "key": "light-bookstore-built"
+    },
+    {
+     "key": "walked-countries-han"
+    }
+   ],
+   "ppu": 10,
+   "ppu_h": 300,
+   "why": "ほかの都市の絵（名所の建った絵）と同じ作り・同じ細かさ（1単位 10px）"
   }
  },
  "refs_note": "参照 {\"file\": …} は、配信の写真の置き場（game_art.py の --refs）からの相対の道。写真そのものは置かない（オーナーの写真・配信の静止画）"

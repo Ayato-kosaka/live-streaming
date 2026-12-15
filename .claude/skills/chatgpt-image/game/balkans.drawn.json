@@ -664,6 +664,79 @@
    "scale": 0.548
   }
  },
+ "city-timisoara": {
+  "job": "city-timisoara",
+  "v": 1,
+  "prompt_sha": "6d245ae50d",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2124a8-abf8-83e8-bb7e-1e6663909d25",
+  "drawn": "2026-12-15",
+  "step": 31,
+  "thread": null,
+  "refs": [
+   "ref-light-bookstore-built-light-bookstore-built-3ed4e357.png",
+   "ref-walked-countries-han-walked-countries-han-10a50fe7.png"
+  ],
+  "why": "ほかの都市の絵（名所の建った絵）と同じ作り・同じ細かさ（1単位 10px）",
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
+   "x": 2.549,
+   "obj_h": 3001
+  },
+  "file": "/game/house/city-timisoara.webp",
+  "w": 3408,
+  "h": 3135,
+  "anchor": [
+   0.497,
+   0.978
+  ],
+  "cutout": false,
+  "specks_dropped": 12,
+  "obj_h_raw": 1177,
+  "need_h": 1500.0,
+  "scale": 2.5489,
+  "bytes": 475968,
+  "shadow": {
+   "px": 2443,
+   "q95_before": 233,
+   "scale": 0.494
+  },
+  "ppu": {
+   "px_per_unit": 10.0,
+   "h": 300.0,
+   "obj_h": 3001,
+   "q": 85
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1177px（焼いた背 3001px） / 要 1500px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 14.1%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 28px（物の 0.00%。湯気・煙なら目で見る）・白い縁 8/5721（0.14%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.012・暗5% 0.56・彩度 0.25・影 5.2・影の重心 +119px（右が +）・色 #9F9DAF・黄土の上で 中央値 23.5 段・90%点 50.6 段暗く（線 10・25。2077px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.0°・右 -0.9°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 12px（背の 1.0%）・下12%の芝色 3.9%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 464.8KB / 見込み 390.6KB ×1.5 = 585.9KB"
+   }
+  }
+ },
  "cobble-street-built": {
   "job": "cobble-street-built",
   "v": 1,
@@ -3283,6 +3356,68 @@
    "A12": {
     "ok": false,
     "value": "webp 30.1KB / 見込み 11.3KB ×1.5 = 17.0KB"
+   }
+  }
+ },
+ "errand-citybus": {
+  "job": "errand-citybus",
+  "v": 1,
+  "prompt_sha": "023fd8423b",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21245c-1bd0-83ee-a391-f6f4c8297cc3",
+  "drawn": "2026-12-15",
+  "step": 31,
+  "thread": null,
+  "refs": [
+   "ref-errand-tram-errand-tram-102dcc53.png",
+   "ref-errand-minibus-errand-minibus-11cedd6e.png"
+  ],
+  "why": "いまの乗り物の絵（トラム・乗り合いの小型バス）と同じ作り・同じ向き（右へ進む）にそろえる",
+  "file": "/game/facility/errand-citybus.webp",
+  "w": 1119,
+  "h": 571,
+  "anchor": [
+   0.451,
+   0.956
+  ],
+  "cutout": false,
+  "specks_dropped": 65,
+  "obj_h_raw": 835,
+  "need_h": 527.8,
+  "scale": 0.6321,
+  "bytes": 60198,
+  "shadow": {
+   "px": 122126,
+   "q95_before": 237,
+   "scale": 0.485
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 835px / 要 528px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 18.1%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 1406px（物の 0.12%。湯気・煙なら目で見る）・白い縁 0/6148（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.024・暗5% 0.38・彩度 0.58・影 69.3・影の重心 +55px（右が +）・色 #4E5879・黄土の上で 中央値 37.5 段・90%点 51.0 段暗く（線 10・25。109979px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -9.5°・右 +4.7°（戸口の向きは目で見る）・車輪と脚の接地の線 +0.0°（あいだに線より下の列なし）で通す"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 28px（背の 3.4%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 58.8KB / 見込み 48.8KB ×1.5 = 73.2KB"
    }
   }
  },

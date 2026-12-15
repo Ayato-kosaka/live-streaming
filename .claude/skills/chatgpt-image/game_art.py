@@ -101,6 +101,12 @@ def load(island: str, root: Path, assets: str | None = None) -> tuple[dict, dict
         if k not in cat:
             die(f"絵の目録に {k} が無い: {ap}")
     keys = {a["key"] for a in cat["assets"]}
+    am = {a["key"]: a for a in cat["assets"]}
+    for st in cat["order"]:
+        # 品に drawStep が無い目録（Ver.4 の街 town4.json）は、段の表（order）から読む。在る品は変えない
+        for k in st["keys"]:
+            if k in am:
+                am[k].setdefault("drawStep", st["step"])
     unknown = sorted(set(spec.get("items", {})) - keys)
     if unknown:
         die(f"頼み書きの items に、目録に無い鍵: {unknown}")
@@ -220,6 +226,18 @@ def raw_of(work: Path | None, id_: str) -> Path | None:
     return next((p for x in (".webp", ".png") if (p := work / "raw" / f"{id_}-0{x}").is_file()), None)
 
 
+def white_small(src: Path, dst: Path, side: int = 1280) -> Path:
+    """透過の絵を白い地に置いた webp。長い辺が `side` を超えれば縮める（1単位 10px に焼いた建物は 2,000〜5,000px あり、
+    SSM の片で送ると何分もかかる。ChatGPT は添えた絵を縮めて読むので、画風の手本にはこれで足りる）"""
+    from PIL import Image
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    im = Image.open(src).convert("RGBA")
+    im.thumbnail((side, side), Image.LANCZOS)
+    bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
+    Image.alpha_composite(bg, im).convert("RGB").save(dst, "WEBP", quality=92)
+    return dst
+
+
 def ref_file(spec: dict, cat: dict, root: Path, work: Path | None, r: dict, it: dict, drawn: dict):
     """参照画像1つ → (手元のファイル, EC2 の置き場, 揃わない理由)。手元のファイルが webp なら EC2 で png に直す"""
     D = spec["ec2_dir"]
@@ -259,7 +277,22 @@ def ref_file(spec: dict, cat: dict, root: Path, work: Path | None, r: dict, it: 
         name = f"ref-{k}-{e['job']}-{hashlib.sha256(pub.read_bytes()).hexdigest()[:8]}"
         out = (work or Path("/nonexistent")) / "ref" / f"{name}.webp"
         if work is not None and not out.is_file():
-            la.white(pub, out)          # 透過のまま png に直すと抜けたところが黒になる（chatgpt-image 7）
+            white_small(pub, out)       # 透過のまま png に直すと抜けたところが黒になる（chatgpt-image 7）
+        return str(out), f"{D}/in/{name}.png", None
+    if "art" in r:
+        # 島にもう在る絵（art.json の行）。ほかの目録の品を画風の手本にする（Ver.4 の街は冬のバルカンの島の宿・食堂に
+        # 合わせる。town4.json の refs）。中くらいの写しが在ればそれを、長い辺 1024 に縮めて白い地に置く（SSM の片で送る）
+        k = r["art"]
+        ap = root / spec.get("art", "site/public/game/art.json")
+        e = (json.loads(ap.read_text(encoding="utf-8")) if ap.is_file() else {}).get(k) or {}
+        src = (e.get("md") or {}).get("src") or e.get("src")
+        pub = root / "site/public" / (src or "").lstrip("/")
+        if not src or not pub.is_file():
+            return None, None, f"{k} が島の絵（art.json）に無い"
+        name = f"ref-art-{re.sub(r'[^0-9A-Za-z-]', '_', k)}-{hashlib.sha256(pub.read_bytes()).hexdigest()[:8]}"
+        out = (work or Path("/nonexistent")) / "ref" / f"{name}.webp"
+        if work is not None and not out.is_file():
+            white_small(pub, out)
         return str(out), f"{D}/in/{name}.png", None
     if "file" in r:
         # 配信の写真（オーナーが撮ったカードの写真・配信の静止画）。道は `--refs`（頼み書きの `refs_dir`）からの相対で書く。
@@ -573,6 +606,23 @@ def fetch(spec, cat, root, work, only=None) -> int:
 
 # ---------------------------------------------------------------- 焼く
 
+#: AI の拡大（`upscale.upscale(arr, 倍率)`）。見張りは偽物に差し替える
+UPSCALE = None
+#: 1単位 ppu px に焼いた建物の webp の重さの上限（docs/island-game.md 17.1: q85 から、超えたら 3 ずつ下げる。下限 70）
+PPU_MAX_BYTES, PPU_Q = 600 * 1024, (85, 70, 3)
+
+
+def ppu_of(spec: dict, a: dict) -> tuple[float, float] | None:
+    """建物を1単位何 px に焼くか（G-130 は 10）と、そのときの背（単位）。頼み書きの `ppu` と `ppu_groups`（目録の group）、
+    品ごとの `ppu`・`ppu_h`（目録の world.h が島の描く背と違う品。冬のバルカンの目録は背を建物2倍の前の値で持つ）。
+    無ければ None（h ÷ k に縮めるだけ）"""
+    it = spec.get("items", {}).get(a["key"], {})
+    p = it.get("ppu") or (spec.get("ppu") if a.get("group") in spec.get("ppu_groups", []) else None)
+    if not p:
+        return None
+    return float(p), float(it.get("ppu_h") or a["world"]["h"])
+
+
 def need_px(a: dict) -> float:
     """A1 の線: 影を除いた物の背が h ÷ k px（k は実効の k）"""
     return a["world"]["h"] / (a.get("kEffective") or a["k"])
@@ -658,7 +708,8 @@ def obj_box(al):
 
 def shadow_mask(arr):
     """接地影の画素: 半端な alpha（地のざらつきより上・250 未満）で、不透明の物から境目のなめらかさの幅
-    （背の 0.5%・最低 2.5px）より離れ、物の下 12% の帯から下にあるもの。A7 の「足もとの帯」と同じ場所"""
+    （背の 0.5%・最低 2.5px）より離れ、物の下 12% の帯から下にあるもの（A7 の「足もとの帯」と同じ場所）と、
+    帯の影から半端な alpha のままつながって上へ伸びる、くすんだ寒色〜藤色の落ち影"""
     import numpy as np
     from scipy import ndimage as ndi
     al = arr[..., 3]
@@ -671,7 +722,21 @@ def shadow_mask(arr):
     dist_in = ndi.distance_transform_edt(al < 250)
     foot = np.zeros(al.shape, bool)
     foot[max(0, y1 - round(oh * 0.12)):] = True
-    return part & foot & (dist_in > max(2.5, oh * 0.005))
+    far = part & (dist_in > max(2.5, oh * 0.005))
+    base = far & foot
+    # 帯の上へ伸びる落ち影: ChatGPT の影は右下へ斜めに落ち、帯（下 12%）の上まで続くことがある。帯の影から
+    # 半端な alpha のままつながる、くすんだ寒色〜藤色（明度 0.85 以下・彩度 0.45 以下・青が赤より 10 段以上低くない）の
+    # 画素も影とみなす。帯の中だけ塗り直すと、帯の境で影が横一文字に切れて見えた（2026-12-15 旧市街の家・香辛料の屋台。
+    # A7 も帯の上の影を「影でない半端な alpha」と数えて落ちていた）。白い靄（明度 0.9 前後）と帯につながらない半端は入れない
+    rgb = arr[..., :3].astype(float) / 255
+    mx, mn = rgb.max(2), rgb.min(2)
+    sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
+    cool = far & (mx <= 0.85) & (sat <= 0.45) & (rgb[..., 2] >= rgb[..., 0] - 10 / 255)
+    if not base.any() or not (cool & ~foot).any():
+        return base
+    lab, _ = ndi.label(base | cool, structure=np.ones((3, 3)))
+    keep = np.unique(lab[base])
+    return base | (cool & np.isin(lab, keep[keep > 0]))
 
 
 def recolor_shadow(arr):
@@ -723,10 +788,15 @@ def anchor_of(arr, rule: str) -> tuple[list[float], str]:
     return [round((x0 + x1 + 1) / 2 / W, 3), round((y1 + 1) / H, 3)], f"{rule} は下端と左右のまん中で置いた（目で確かめる）"
 
 
+#: 描き直しても残す目録の項目。state（名所の段）・provisional・face（人物の顔の箱。会話の顔の切り抜き `Talk.tsx` が読む。
+#: 捨てると描き直した人物の会話に顔が出なくなる。2026-12-14 の取り込みで見つけた）
+KEEP_ART = ("state", "provisional", "face")
+
+
 def write_art(path: Path, entries: dict):
     art = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     for k, v in entries.items():
-        keep = {x: art[k][x] for x in ("state", "provisional") if k in art and x in art[k]}
+        keep = {x: art[k][x] for x in KEEP_ART if k in art and x in art[k]}
         # 統合が絵ごとに決めた縮尺（`k`。例: 銅像の橋は川の幅 150 に合わせて 0.0782）は、描き直しても**島の上の横幅**を保つ
         # ように焼いた横幅で割り直して残す。消すと仲間の既定（K_PLOT 0.17）に戻り、橋が川からはみ出す（2026-12-09 第5周）
         old = art.get(k) or {}
@@ -847,12 +917,27 @@ def bake(spec, cat, root, work, only=None, concept_out: Path | None = None) -> i
             n += 1
             continue
         scale = min(1.0, need / obj_h)
+        pp = ppu_of(spec, a)
+        if pp:
+            # 建物は1単位 ppu px（G-130）にそろえる。ChatGPT の絵で足りなければ AI で拡大する（upscale.py。17.1 と同じ型）
+            scale = pp[0] * pp[1] / obj_h
         if a.get("bakeAs") in FLAT_BAKES:
             # 料理は横 512px にそろえる（いまの13品・dish-128 の元の決め。板・図鑑で並べたときに大きさが揃う）。
             # 持ち物の札は目録の bakeWidth（360・320）
             scale = min(1.0, a.get("bakeWidth", 512) / arr.shape[1])
         timg = Image.fromarray(arr, "RGBA")
-        if scale < 1.0:
+        if scale > 1.0:
+            up = UPSCALE
+            if up is None:
+                sys.path.insert(0, str(HERE))
+                import upscale as up_mod
+                up = up_mod.upscale
+                rec["upscaled"] = {"by": up_mod.NAME}
+            else:
+                rec["upscaled"] = {"by": getattr(up, "NAME", "（差し替えた拡大）")}
+            print(f"{s['key']}: AI で ×{scale:.2f} に拡大する（1単位 {pp[0]:g}px・背 {pp[1]:g}）…", flush=True)
+            timg = Image.fromarray(up(arr, scale), "RGBA")
+        elif scale < 1.0:
             timg = timg.convert("RGBa").resize((max(1, round(timg.width * scale)), max(1, round(timg.height * scale))),
                                                Image.LANCZOS).convert("RGBA")
             t2 = np.asarray(timg).copy()
@@ -871,7 +956,11 @@ def bake(spec, cat, root, work, only=None, concept_out: Path | None = None) -> i
             rec["alpha_step"] = st_
         dst = root / "site/public" / a["file"].lstrip("/")
         dst.parent.mkdir(parents=True, exist_ok=True)
-        timg.save(dst, "WEBP", quality=85, method=6)
+        q = PPU_Q[0]
+        timg.save(dst, "WEBP", quality=q, method=6)
+        while pp and dst.stat().st_size > PPU_MAX_BYTES and q - PPU_Q[2] >= PPU_Q[1]:
+            q -= PPU_Q[2]
+            timg.save(dst, "WEBP", quality=q, method=6)
         back = np.asarray(Image.open(dst).convert("RGBA"))
         anchor, note = anchor_of(back, a.get("anchorRule", "F1"))
         entry = {"src": a["file"], "w": int(back.shape[1]), "h": int(back.shape[0]), "anchor": anchor}
@@ -880,6 +969,11 @@ def bake(spec, cat, root, work, only=None, concept_out: Path | None = None) -> i
         rec.update({"file": a["file"], "w": entry["w"], "h": entry["h"], "anchor": anchor, "cutout": cut,
                     "specks_dropped": dropped, "obj_h_raw": obj_h, "need_h": round(need, 1), "scale": round(scale, 4),
                     "bytes": dst.stat().st_size, "shadow": shade})
+        if pp:
+            bb = obj_box(back[..., 3])
+            rec["ppu"] = {"px_per_unit": pp[0], "h": pp[1], "obj_h": int(bb[3] - bb[1] + 1), "q": q}
+            if "upscaled" in rec:
+                rec["upscaled"].update({"x": round(scale, 3), "obj_h": rec["ppu"]["obj_h"]})
         drawn[s["key"]] = rec
         print(f"{s['key']}: 物の背 {obj_h}px（要 {need:.0f}px）×{scale:.3f} → {entry['w']}x{entry['h']}・"
               f"{dst.stat().st_size / 1024:.1f}KB・足元 {anchor}{'・白い地を抜いた' if cut else ''}"
@@ -908,8 +1002,9 @@ def sprite_audit() -> dict:
     return ns
 
 
-def measure(tidy, need: float, est: int | None, webp_bytes: int | None) -> dict:
-    """tidy 済みの RGBA 配列（縮める前）を測る。合否は A ごとに (通ったか, 数の説明)"""
+def measure(tidy, need: float, est: int | None, webp_bytes: int | None, final_h: int | None = None) -> dict:
+    """tidy 済みの RGBA 配列（縮める前）を測る。合否は A ごとに (通ったか, 数の説明)。
+    `final_h` は1単位 ppu px に焼いた物の背（AI で拡大した建物。A1 はこちらで見る）"""
     import numpy as np
     from scipy import ndimage as ndi
     a = tidy.astype(float)
@@ -923,7 +1018,8 @@ def measure(tidy, need: float, est: int | None, webp_bytes: int | None) -> dict:
     oh, ow = y1 - y0 + 1, x1 - x0 + 1
     r = {}
     # A1 密度
-    r["A1"] = (oh >= need - 0.5, f"物の背 {oh}px / 要 {need:.0f}px")
+    r["A1"] = (max(oh, final_h or 0) >= need - 0.5,
+               f"物の背 {oh}px" + (f"（焼いた背 {final_h}px）" if final_h else "") + f" / 要 {need:.0f}px")
     # A6 雪: 物の上 45% の帯で白い画素（明度 92 以上・彩度 8 以下）が不透明の 50% 以下
     top = solid.copy()
     top[y0 + round(oh * 0.45):] = False
@@ -937,7 +1033,7 @@ def measure(tidy, need: float, est: int | None, webp_bytes: int | None) -> dict:
     # 薄い藤色（明度 0.7 前後）で色では拾えないので、場所でも拾う
     foot = np.zeros_like(part)
     foot[y1 - round(oh * 0.12):] = True
-    shadowish = part & (((val < 0.62) & (a[..., 2] >= a[..., 0])) | foot)
+    shadowish = part & (((val < 0.62) & (a[..., 2] >= a[..., 0])) | foot | shadow_mask(tidy))
     # 境目のなめらかさの幅は解像度に比例する（背 1200px 前後の透過で 3〜6px）。それより外の半端な alpha が靄
     tol = max(2.5, oh * 0.005)
     stray = int((part & ~shadowish & (dist_in > tol)).sum())
@@ -1017,7 +1113,25 @@ def measure(tidy, need: float, est: int | None, webp_bytes: int | None) -> dict:
         return math.degrees(math.atan(p[0]))
     mid = (x0 + x1) / 2
     la_, ra_ = slope(xs[xs < mid]), slope(xs[xs >= mid])
-    r["A9"] = (abs(la_) <= 3 and abs(ra_) <= 3, f"足元の線 左 {la_:+.1f}°・右 {ra_:+.1f}°（戸口の向きは目で見る）")
+    a9 = abs(la_) <= 3 and abs(ra_) <= 3
+    a9t = f"足元の線 左 {la_:+.1f}°・右 {ra_:+.1f}°（戸口の向きは目で見る）"
+    if not a9 and len(xs) >= 8:
+        # 車輪・脚で立つ物: 半分ずつの線は車輪と車輪のあいだの車体の下で ∧ に折れて落ちる（2026-12-15 市バス
+        # 左 −9.5°・右 +4.7°。路線バスと小型バスも同じ形で落ちていた）。左右の外側 40% でいちばん下の点
+        # （地に着く車輪・脚）どうしを結ぶ線が 3° 以内で、そのあいだにその線より下へ出る列が無いときだけ通す。
+        # 斜め45°の V の字はまん中の角が線より下へ出るので落ちたまま、まっすぐ傾いた下端は線そのものが傾くので落ちたまま
+        span = xs.max() - xs.min()
+        lx, rx = xs[xs <= xs.min() + span * 0.4], xs[xs >= xs.max() - span * 0.4]
+        xl, xr = lx[np.argmax(bot[lx])], rx[np.argmax(bot[rx])]
+        yl, yr = float(bot[xl]), float(bot[xr])
+        if xr > xl:
+            ca = math.degrees(math.atan((yr - yl) / (xr - xl)))
+            inner = xs[(xs > xl) & (xs < xr)]
+            below = float((bot[inner] - (yl + (inner - xl) * (yr - yl) / (xr - xl))).max()) if len(inner) else 0.0
+            if abs(ca) <= 3 and below <= max(4.0, oh * 0.03):
+                a9 = True
+                a9t += f"・車輪と脚の接地の線 {ca:+.1f}°（あいだに線より下の列なし）で通す"
+    r["A9"] = (a9, a9t)
     # A11 台なし・足もとの雪の縁は物の背の 6% 以下
     rim_rows = 0
     # 雪は白から青みの影の雪（#B9C5DF・彩度 0.12〜0.17）まで。明るく（いちばん暗い成分 0.70 以上）・色の幅 0.20 以下・
@@ -1103,7 +1217,7 @@ def check(spec, cat, root, work, only=None) -> int:
             continue
         seen += 1
         tidy = np.asarray(Image.open(tp).convert("RGBA"))
-        r = measure(tidy, need_px(a), a.get("estWebpBytes"), e.get("bytes"))
+        r = measure(tidy, need_px(a), a.get("estWebpBytes"), e.get("bytes"), (e.get("ppu") or {}).get("obj_h"))
         print(f"{key}（{e['job']}・{e.get('w')}x{e.get('h')}）")
         for k in sorted(r, key=lambda x: int(x[1:])):
             if k in a.get("checks", []):
@@ -1123,13 +1237,18 @@ def check(spec, cat, root, work, only=None) -> int:
 
 # ---------------------------------------------------------------- 並べて測る（A2・A3）と、全部の見比べ
 
-def lineup_keys(cat: dict) -> tuple[list[str], list[str]]:
+def lineup_keys(cat: dict) -> tuple[list[str], list[list[str]]]:
     """A2 は街の9軒・レシピ屋・名所の建った7つ（と、同じ街に建つ着せ替えの家）。A3 は街の9軒とレシピ屋
-    （2026-12-08 運営の決定。レシピ屋も広場の並びで家と取り違えるので色で分ける）"""
+    （2026-12-08 運営の決定。レシピ屋も広場の並びで家と取り違えるので色で分ける）。
+    目録が `lineup`（`{"A2": [鍵…], "A3": [[鍵…], [鍵…]]}`）を持つときはそれに従う。A3 は組ごとに、組の中だけで比べる
+    （Ver.4 の街: 一般住宅どうし・施設どうし）。A2 の `art:<鍵>` は島にもう在る絵（配信の入口の時計塔と塔を比べる）"""
+    if cat.get("lineup"):
+        lu = cat["lineup"]
+        return list(lu.get("A2", [])), [list(g_) for g_ in lu.get("A3", [])]
     a2 = [a["key"] for a in cat["assets"]
           if a.get("group") in ("house", "plot-built") or a["key"] in ("recipe-shop", "wardrobe-house")]
     a3 = [a["key"] for a in cat["assets"] if a.get("group") == "house" or a["key"] == "recipe-shop"]
-    return a2, a3
+    return a2, [a3]
 
 
 def obj_png(work: Path | None, root: Path, a: dict) -> Path | None:
@@ -1239,17 +1358,27 @@ def lineup(spec, cat, root, work, out_dir: Path | None = None) -> int:
     import numpy as np
     from PIL import Image, ImageDraw
     am = asset_map(cat)
-    a2, a3 = lineup_keys(cat)
+    a2, a3groups = lineup_keys(cat)
     arrs = {}
     done = {k for k, e in read_drawn(spec).items() if e.get("job")}
-    for k in dict.fromkeys(a2 + a3):
-        if k not in done:          # この道具で描いた品だけ（前の描き方の webp を混ぜない）
+    artj = root / spec.get("art", "site/public/game/art.json")
+    art_rows = json.loads(artj.read_text(encoding="utf-8")) if artj.is_file() else {}
+    for k in dict.fromkeys(a2 + [k for g_ in a3groups for k in g_]):
+        if k.startswith("art:"):   # 島にもう在る絵（比べる相手。この道具で描いたものでなくてよい）
+            e = art_rows.get(k[4:]) or {}
+            src = (e.get("md") or {}).get("src") or e.get("src")
+            p = root / "site/public" / (src or "").lstrip("/")
+            if src and p.is_file():
+                arrs[k] = np.asarray(Image.open(p).convert("RGBA"))
+            continue
+        if k not in done or k not in am:          # この道具で描いた品だけ（前の描き方の webp を混ぜない）
             continue
         p = obj_png(work, root, am[k])
         if p is not None:
             arrs[k] = np.asarray(Image.open(p).convert("RGBA"))
     have2 = [k for k in a2 if k in arrs]
-    have3 = [k for k in a3 if k in arrs]
+    have3g = [[k for k in g_ if k in arrs] for g_ in a3groups]
+    have3 = [k for g_ in have3g for k in g_]
     if len(have2) < 2:
         print("並べる品が2つ無い")
         return 2
@@ -1277,23 +1406,25 @@ def lineup(spec, cat, root, work, out_dir: Path | None = None) -> int:
         print(f"  （次点 {v:.3f}  {x} × {y}）")
     # A3
     a3pairs = []
-    if len(have3) >= 2:
+    if any(len(g_) >= 2 for g_ in have3g):
         col = {k: small_colors(arrs[k]) for k in have3}
-        for i, x in enumerate(have3):
-            for y in have3[i + 1:]:
-                d = de2000(col[x]["all"], col[y]["all"])
-                parts = [de2000(col[x][n], col[y][n]) if col[x][n] is not None and col[y][n] is not None else 0.0
-                         for n in ("roof", "wall")]
-                a3pairs.append((d, x, y, parts))
+        for x, y in ((x, y) for g_ in have3g for i, x in enumerate(g_) for y in g_[i + 1:]):
+            d = de2000(col[x]["all"], col[y]["all"])
+            parts = [de2000(col[x][n], col[y][n]) if col[x][n] is not None and col[y][n] is not None else 0.0
+                     for n in ("roof", "wall")]
+            a3pairs.append((d, x, y, parts))
         a3pairs.sort()
         low = [p for p in a3pairs if p[0] < 10]
         bad += len(low)
-        print(f"A3 背 24px の平均色の差（ΔE2000。屋根と壁を合わせた物ぜんたい。線 10 以上）: {len(have3)}軒・"
+        print(f"A3 背 24px の平均色の差（ΔE2000。屋根と壁を合わせた物ぜんたい。線 10 以上）: {len(have3)}軒"
+              f"（{'・'.join(str(len(g_)) for g_ in have3g)} の組の中で）・"
               f"足りない {len(low)}組・いちばん近い {a3pairs[0][0]:.1f}（{a3pairs[0][1]} × {a3pairs[0][2]}）")
         for d, x, y, (dr, dw) in low + a3pairs[len(low):len(low) + 3]:
             print(f"  {'落' if d < 10 else '（次点）'} {d:.1f}  {x} × {y}（屋根だけ {dr:.1f}・壁だけ {dw:.1f}）")
     # 控え
     for k in have2:
+        if k.startswith("art:"):
+            continue
         e = drawn.setdefault(k, {}).setdefault("checks", {})
         v, q = worst.get(k, (0.0, ""))
         e["A2"] = {"ok": v <= 0.80, "value": f"いちばん重なる相手 {q}・IoU {v:.3f}（{len(have2)}品で）"}
@@ -1301,8 +1432,9 @@ def lineup(spec, cat, root, work, out_dir: Path | None = None) -> int:
         ds = [(d, y if x == k else x) for d, x, y, _ in a3pairs if k in (x, y)]
         if ds:
             d, q = min(ds)
+            n3 = next(len(g_) for g_ in have3g if k in g_)
             drawn.setdefault(k, {}).setdefault("checks", {})["A3"] = {
-                "ok": d >= 10, "value": f"いちばん近い相手 {q}・ΔE2000 {d:.1f}（{len(have3)}軒で）"}
+                "ok": d >= 10, "value": f"いちばん近い相手 {q}・ΔE2000 {d:.1f}（{n3}軒で）"}
     write_drawn(spec, {k: v for k, v in drawn.items() if v.get("job")})
     # 背 40px の白黒の1列
     cells = []

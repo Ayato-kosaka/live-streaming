@@ -280,5 +280,17 @@ python3 $A balkans contact --work $W                 # 描けた品を全部、�
   （透明な地・木枠も土の箱も無し）。焼くと、下の絵と同じ縦横の透明な地に、箱へ収まるよう縮めて置き、足元も下の絵と同じにする
 - **A9 の足元の線**は、下から 40% 点より下の列で当てる。いちばん下の行から背の 3% 以内の列（地に着く包み）が半分の幅の半分以上に
   わたる物（橋脚の並ぶ橋）だけ、その列で当てる（アーチの肩を足元と読まない。全51品で比べ、合否が変わったのは銅像の橋だけ）
+- **Ver.4 の街並み（2026-12-15）**: 目録は街並みの担当が書いた注文書 `game/town4.json`、頼み書きは `game/town4-draw.json`
+  （島の名前は `town4-draw`。`python3 $A town4-draw plan --step 1 3`）。品に `drawStep` の無い目録は、段の表（`order`）から段を読む
+- **島にもう在る絵を参照にする**: 参照 `{"art": "<art.json の鍵>"}`（ほかの目録の品。中くらいの写しを読み、長い辺 1280 に縮めて白い地に置く）。
+  `{"key": …}` の参照も長い辺 1280 までに縮めて送る（1単位 10px の建物は 2,000〜5,000px あり、SSM の片で何分もかかる）
+- **建物を1単位 10px（G-130）に焼く**: 頼み書きの `"ppu": 10` と `"ppu_groups": [目録の group…]`、品ごとの `ppu`・`ppu_h`（目録の背が島の
+  描く背と違う品。冬のバルカンの目録は建物2倍の前の背）。ChatGPT の絵で足りなければ `upscale.py`（Real-ESRGAN x4plus anime_6B・CPU。
+  縁の黒い線は元の絵の近く 7px の最小・最大で切る）で拡大してから縮める。torch（CPU 版）が要る: `python3 -m pip install torch --index-url
+  https://download.pytorch.org/whl/cpu`。1枚 1〜4分。webp は q85 から、600KB を超えたら 3 ずつ下げる（下限 70）。A1 は焼いた背で見る。
+  焼いたら `python3 tools/game/art_lo.py` で写しを焼く（置き場は `house`・`facility`・`plot`。art_lo が写すのはそこだけ）
+- **並べて測る品を目録が決める**: 目録の `lineup`（`{"A2": [鍵…], "A3": [[鍵…], [鍵…]]}`）。A3 は組の中だけで比べる（Ver.4 の街は
+  一般住宅どうし・施設どうし）。A2 の `art:<鍵>` は島にもう在る絵（塔と配信の入口の時計塔を比べる）
+- 描き直しても `art.json` の行の `state`・`provisional`・`face`（会話の顔の箱）は残す（`game_art.py` の `KEEP_ART`）
 - **料理の絵**は目録の品に `"bakeAs": "dish"` を付ける: 影を消し、横 512px にそろえて `site/public/game/dish/<slug>.webp` に焼く
   （島の縮尺 h ÷ k に乗せない）。焼いたら `python3 tools/game/scenedish.py` で `dish-128/` を焼き直す

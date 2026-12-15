@@ -621,24 +621,34 @@ add("S-6 絵の差し替え口（town4.json の 37 枚）: 一般住宅・施設
       }),
       ...env.decor.filter((d) => !env.art[d.art] && env.PROP_SIZE4[d.art]).map((d) => [d.art, env.PROP_SIZE4[d.art][1]]),
     ];
-    need(pieces.length > 0 && pieces.some(([k]) => k === "city-gate"), `街並みの物 ${pieces.length}`);
+    /* 町の門は、目録（art.ts）に絵が届くと型の口を通らずに絵で置く（scene.ts の z4）。届く前は型の口に在る */
+    need(pieces.length > 0 && (pieces.some(([k]) => k === "city-gate") || !!env.art["city-gate"]?.src), `街並みの物 ${pieces.length}（町の門が型の口にも目録にも無い）`);
     const swapped = () => pieces.filter(([k, h]) => env.town4Art(k, h)).map(([k]) => k);
-    const before = swapped();
-    need(before.every((k) => env.mani[k]?.src), `目録に無い鍵が絵になった ${before.filter((k) => !env.mani[k]?.src)}`);
-    const fake = pieces.find(([k]) => !env.mani[k]?.src && /^home-old-/.test(k))?.[0];
-    need(fake, "偽の行を足す鍵（まだ絵の無い旧市街の家）が無い");
-    const want = pieces.filter(([k]) => k === fake).length;
-    env.mani[fake] = {src: "/game/fake.webp", w: 400, h: 400, anchor: [0.5, 0.95]};
+    need(swapped().every((k) => env.mani[k]?.src), `目録に無い鍵が絵になった ${swapped().filter((k) => !env.mani[k]?.src)}`);
+    /* 偽の行を足す鍵は、旧市街の家の1つ。絵が届いていれば、いったん目録から外して「型で描く」に戻してから足す
+       （旧市街の家が全部描き上がっても、差し替え口を確かめられるように。2026-12-15） */
+    const fake = pieces.find(([k]) => !env.mani[k]?.src && /^home-old-/.test(k))?.[0] ?? pieces.find(([k]) => /^home-old-/.test(k))?.[0];
+    need(fake, "偽の行を足す鍵（旧市街の家）が無い");
+    const real = env.mani[fake];
+    delete env.mani[fake];
     try {
-      const after = swapped();
-      need(after.length - before.length === want && after.filter((k) => k === fake).length === want,
-        `偽の行 ${fake} で絵に替わった物 ${after.length - before.length}（その鍵の物 ${want}）`);
-      const a = env.town4Art(fake, 100);
-      need(a && a.src === "/game/fake.webp" && Math.abs(a.k * 400 * 0.95 - 100) < 1e-6, `偽の行の絵の縮尺 ${a?.k}`);
+      const before = swapped();
+      need(!before.includes(fake), `目録から外した ${fake} が、まだ絵で描かれる`);
+      const want = pieces.filter(([k]) => k === fake).length;
+      env.mani[fake] = {src: "/game/fake.webp", w: 400, h: 400, anchor: [0.5, 0.95]};
+      try {
+        const after = swapped();
+        need(after.length - before.length === want && after.filter((k) => k === fake).length === want,
+          `偽の行 ${fake} で絵に替わった物 ${after.length - before.length}（その鍵の物 ${want}）`);
+        const a = env.town4Art(fake, 100);
+        need(a && a.src === "/game/fake.webp" && Math.abs(a.k * 400 * 0.95 - 100) < 1e-6, `偽の行の絵の縮尺 ${a?.k}`);
+      } finally {
+        delete env.mani[fake];
+      }
+      need(swapped().length === before.length, "偽の行を消しても型の絵に戻らない");
     } finally {
-      delete env.mani[fake];
+      if (real) env.mani[fake] = real;
     }
-    need(swapped().length === before.length, "偽の行を消しても型の絵に戻らない");
     for (const [what, re] of [
       ["一般住宅と施設の建物", /townPiece\(h\.kind,/],
       ["採集の置き物", /townPiece\(key, fw, fh,/],

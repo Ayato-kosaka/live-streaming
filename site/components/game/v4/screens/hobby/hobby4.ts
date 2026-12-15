@@ -136,7 +136,7 @@ export type GainLook4 = {
 };
 
 /** 乗り物の絵（乗り場の絵の表。徒歩は旅歩きのアイコン） */
-const RIDE_ART: Record<string, string> = { bus: "errand-tram", mini: "errand-minibus", flix: "errand-coach" };
+const RIDE_ART: Record<string, string> = { bus: "errand-citybus", mini: "errand-minibus", flix: "errand-coach" };
 
 /** 星の行の言葉（何の星か。VU-21 の表） */
 const STAR_WHAT: Partial<Record<Hobby4, string>> = {

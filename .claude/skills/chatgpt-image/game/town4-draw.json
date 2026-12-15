@@ -1,0 +1,319 @@
+{
+ "island": "town4-draw",
+ "ja": "島のくらし Ver.4 の街並み（旧市街・境目の広場・新市街）",
+ "note": "Ver.4 の街並みの絵（docs/island-game-v4-screens.md 12章）の頼み書き。品・寸法・頼み文は目録 town4.json（街並みの担当が書いた注文書）から読み、ここには会話の分け方・参照・直しの一言（色の割り当て A3・旧市街と新市街の見分け）だけを書く。描けたものの控えは town4-draw.drawn.json（道具が書く）。建物（一般住宅・施設・町の門と壁）は1単位 10px（G-130）に AI で拡大して焼く（ppu）",
+ "assets": "town4.json",
+ "ec2_dir": "/home/ubuntu/chatgpt/game-town4",
+ "public": "site/public/game",
+ "art": "site/public/game/art.json",
+ "ppu": 10,
+ "ppu_groups": [
+  "home",
+  "facility",
+  "prop"
+ ],
+ "colorTable": "A3 の割り当て（2026-12-15）: 旧市街は大きな瓦屋根の暖色と濃い色の壁（黄土・トルコ青・白と黒い梁・ばら・緑・深い赤・灰の石・濃い木）、新市街は薄い屋根の帯と淡い一色の壁（ピンク・ミント・水色緑・白・空色・藤色・バター）。施設は1つずつ主な色（宿 瓦・浴場 白と鉛・塔 冷たい灰・店 赤／緑・乗り場 黄・カフェ ばら・あずまや 青・事務所 灰青・塗った集合住宅 トルコ石）。部品の面積から見込んだ平均色で、どの2軒も ΔE2000 10 以上",
+ "steps": {
+  "1": {
+   "refs": [
+    {
+     "art": "walked-countries-han"
+    },
+    {
+     "art": "residents-ohrid-house"
+    }
+   ],
+   "why": "旧市街の基準の家: 冬のバルカンの島の宿とオフリドの家の画風に合わせる"
+  },
+  "2": {
+   "refs": [
+    {
+     "key": "home-old-1"
+    },
+    {
+     "art": "walked-countries-han"
+    }
+   ],
+   "groups": [
+    [
+     "home-old-2",
+     "home-old-3",
+     "home-old-4",
+     "home-old-5",
+     "home-old-6",
+     "home-old-7",
+     "home-old-8"
+    ],
+    [
+     "han",
+     "hammam",
+     "tower",
+     "shop-old-1",
+     "shop-old-2",
+     "city-gate",
+     "city-wall"
+    ]
+   ],
+   "note": "家の2周目は基準の家（石の1階と梁）を参照から外す（items の refs）。施設は基準の家を参照に描く",
+   "why": "旧市街の家7型を1つの会話、旧市街の施設と門・壁を1つの会話で続けて描く（8枚まで）"
+  },
+  "3": {
+   "refs": [
+    {
+     "art": "legends-rotunda"
+    },
+    {
+     "art": "about-ayato-house"
+    }
+   ],
+   "why": "新市街の基準の集合住宅"
+  },
+  "4": {
+   "refs": [
+    {
+     "key": "home-new-1"
+    },
+    {
+     "art": "legends-rotunda"
+    }
+   ],
+   "groups": [
+    [
+     "home-new-2",
+     "home-new-3",
+     "home-new-4",
+     "home-new-5",
+     "home-new-6",
+     "home-new-7"
+    ],
+    [
+     "bus-terminal",
+     "cafe-block",
+     "gazebo",
+     "office-studio",
+     "tirana-block"
+    ]
+   ],
+   "why": "新市街の集合住宅6型を1つの会話、新市街の施設を1つの会話で続けて描く"
+  },
+  "5": {
+   "refs": [
+    {
+     "art": "market-stall-veg"
+    }
+   ],
+   "groups": [
+    [
+     "gather-hive-ripe",
+     "gather-hive-idle"
+    ],
+    [
+     "gather-mill-ripe",
+     "gather-mill-idle"
+    ],
+    [
+     "gather-olive-ripe",
+     "gather-olive-idle"
+    ],
+    [
+     "gather-rack-ripe",
+     "gather-rack-idle"
+    ],
+    [
+     "gather-spice-ripe",
+     "gather-spice-idle"
+    ]
+   ],
+   "why": "採集の置き物は1つずつの会話で、実っている姿 → 採ったあとの姿を続けて描く（同じ物に見える）"
+  }
+ },
+ "items": {
+  "city-gate": {
+   "v": 2,
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. No ivy and no plants anywhere; no potted shrubs at the base. "
+  },
+  "city-wall": {
+   "trim_haze": true
+  },
+  "home-old-1": {
+   "v": 2,
+   "fix": "This is an ORDINARY family home of the old town: modest and quiet, plainer than the public buildings, no shop front, no awning, no sign. OLD-TOWN LOOK: a big terracotta-type tile roof (about half of the height), a rough stone ground floor, lime plaster and dark timber, small irregular charming shapes. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: the upper floor is warm saturated ochre-yellow lime plaster (#E8B040), about a third of the image; bright terracotta roof (#D9824E); green shutters."
+  },
+  "home-old-2": {
+   "v": 2,
+   "fix": "This is an ORDINARY family home of the old town: modest and quiet, plainer than the public buildings, no shop front, no awning, no sign. OLD-TOWN LOOK: a big hipped tile roof (about 40% of the height) and an upper floor that juts out on short dark brackets. THIS REPLACES THE STONE GROUND FLOOR, THE TIMBER AND THE ROOF COLOUR WRITTEN BELOW: the whole house, ground floor included, is smoothly plastered and painted in the one wall colour given here, so that the painted walls cover about a third of the image; no bare stone walls, no exposed timber frame. Nothing stands in front of the walls: no bench, no woodpile, no potted plants, no barrels; only a small wreath on the door. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: deep Turkish-blue walls (#1F7FB8) from the ground to the eaves; a dark slate-grey roof (#4E5A6C); white window frames.",
+   "refs": [
+    {
+     "art": "walked-countries-han"
+    }
+   ]
+  },
+  "home-old-3": {
+   "v": 3,
+   "fix": "This is an ORDINARY family home of the old town: modest and quiet, plainer than the public buildings, no shop front, no awning, no sign. OLD-TOWN LOOK: a big hipped tile roof (about 40% of the height) and an upper floor that juts out on short dark brackets. THIS REPLACES THE STONE GROUND FLOOR, THE TIMBER AND THE ROOF COLOUR WRITTEN BELOW: the whole house, ground floor included, is smoothly plastered and painted in the one wall colour given here, so that the painted walls cover about a third of the image; no bare stone walls, no exposed timber frame. Nothing stands in front of the walls: no bench, no woodpile, no potted plants, no barrels; only a small wreath on the door. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: lemon-yellow walls (#EADB5A) from the ground to the eaves; a roof of flat light grey stone slabs (#9AA0A8); white window frames.",
+   "refs": [
+    {
+     "art": "walked-countries-han"
+    }
+   ]
+  },
+  "home-old-4": {
+   "v": 2,
+   "fix": "This is an ORDINARY family home of the old town: modest and quiet, plainer than the public buildings, no shop front, no awning, no sign. OLD-TOWN LOOK: a big hipped tile roof (about 40% of the height) and an upper floor that juts out on short dark brackets. THIS REPLACES THE STONE GROUND FLOOR, THE TIMBER AND THE ROOF COLOUR WRITTEN BELOW: the whole house, ground floor included, is smoothly plastered and painted in the one wall colour given here, so that the painted walls cover about a third of the image; no bare stone walls, no exposed timber frame. Nothing stands in front of the walls: no bench, no woodpile, no potted plants, no barrels; only a small wreath on the door. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: deep rose-pink walls (#E0608F) from the ground to the eaves; a bright terracotta roof (#D07846); white window frames.",
+   "refs": [
+    {
+     "art": "walked-countries-han"
+    }
+   ]
+  },
+  "home-old-5": {
+   "v": 3,
+   "fix": "This is an ORDINARY family home of the old town: modest and quiet, plainer than the public buildings, no shop front, no awning, no sign. OLD-TOWN LOOK: a big hipped tile roof (about 40% of the height) and an upper floor that juts out on short dark brackets. THIS REPLACES THE STONE GROUND FLOOR, THE TIMBER AND THE ROOF COLOUR WRITTEN BELOW: the whole house, ground floor included, is smoothly plastered and painted in the one wall colour given here, so that the painted walls cover about a third of the image; no bare stone walls, no exposed timber frame. Nothing stands in front of the walls: no bench, no woodpile, no potted plants, no barrels; only a small wreath on the door. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: deep navy-blue walls (#2B4A7A) from the ground to the eaves; a dark slate-grey roof (#4E5A6C); white window frames.",
+   "refs": [
+    {
+     "art": "walked-countries-han"
+    }
+   ]
+  },
+  "home-old-6": {
+   "v": 3,
+   "fix": "This is an ORDINARY family home of the old town: modest and quiet, plainer than the public buildings, no shop front, no awning, no sign. OLD-TOWN LOOK: a big hipped tile roof (about 40% of the height) and an upper floor that juts out on short dark brackets. THIS REPLACES THE STONE GROUND FLOOR, THE TIMBER AND THE ROOF COLOUR WRITTEN BELOW: the whole house, ground floor included, is smoothly plastered and painted in the one wall colour given here, so that the painted walls cover about a third of the image; no bare stone walls, no exposed timber frame. Nothing stands in front of the walls: no bench, no woodpile, no potted plants, no barrels; only a small wreath on the door. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: deep maroon walls (#7A2E3A) from the ground to the eaves; a dark brown wooden-shingle roof (#5A3E2B); white window frames.",
+   "refs": [
+    {
+     "art": "walked-countries-han"
+    }
+   ]
+  },
+  "home-old-7": {
+   "v": 2,
+   "fix": "This is an ORDINARY family home of the old town: modest and quiet, plainer than the public buildings, no shop front, no awning, no sign. OLD-TOWN LOOK: a big hipped tile roof (about 40% of the height) and an upper floor that juts out on short dark brackets. THIS REPLACES THE STONE GROUND FLOOR, THE TIMBER AND THE ROOF COLOUR WRITTEN BELOW: the whole house, ground floor included, is smoothly plastered and painted in the one wall colour given here, so that the painted walls cover about a third of the image; no bare stone walls, no exposed timber frame. Nothing stands in front of the walls: no bench, no woodpile, no potted plants, no barrels; only a small wreath on the door. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: deep teal walls (#1E8C82) from the ground to the eaves; a dark brown wooden-shingle roof (#5A3E2B); white window frames.",
+   "refs": [
+    {
+     "art": "walked-countries-han"
+    }
+   ]
+  },
+  "home-old-8": {
+   "v": 2,
+   "fix": "This is an ORDINARY family home of the old town: modest and quiet, plainer than the public buildings, no shop front, no awning, no sign. OLD-TOWN LOOK: a big hipped tile roof (about 40% of the height) and an upper floor that juts out on short dark brackets. THIS REPLACES THE STONE GROUND FLOOR, THE TIMBER AND THE ROOF COLOUR WRITTEN BELOW: the whole house, ground floor included, is smoothly plastered and painted in the one wall colour given here, so that the painted walls cover about a third of the image; no bare stone walls, no exposed timber frame. Nothing stands in front of the walls: no bench, no woodpile, no potted plants, no barrels; only a small wreath on the door. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: plum-purple walls (#7B4F9C) from the ground to the eaves; a roof of flat light grey stone slabs (#9AA0A8); white window frames.",
+   "refs": [
+    {
+     "art": "walked-countries-han"
+    }
+   ]
+  },
+  "home-new-1": {
+   "v": 3,
+   "fix": "This is an ORDINARY apartment block of the new town: plain and calm, no big sign, no striped awning. NEW-TOWN LOOK (this replaces the big-roof proportion of the STYLE for this block): a flat roof hidden behind a straight cornice, so the roof is only a thin band of about 10-15% of the height; tall regular rows of windows; a smooth painted facade in one pale colour; a straight level eave line with no ornamental crest or scrolls; no terracotta tiles and no timber. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. Nothing green along the very bottom: no shrubs or potted plants at the base and red flowers only in the ground-floor window boxes. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: soft pink painted facade (#F59AB5) instead of cream, about 60% of the image; white cornice and window frames; lead-grey (#8E99A6) roof band; Turkish-blue entrance canopy."
+  },
+  "home-new-2": {
+   "v": 2,
+   "fix": "This is an ORDINARY apartment block of the new town: plain and calm, no big sign, no striped awning. NEW-TOWN LOOK (this replaces the big-roof proportion of the STYLE for this block): a flat roof hidden behind a straight cornice, so the roof is only a thin band of about 10-15% of the height; tall regular rows of windows; a smooth painted facade in one pale colour; a straight level eave line with no ornamental crest or scrolls; no terracotta tiles and no timber. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. Nothing green along the very bottom: no shrubs or potted plants at the base and red flowers only in the ground-floor window boxes. The painted facade covers about half of the image in its one colour: the ground floor is painted in the same colour (no cream stone ground floor) and the trims are thin. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: pale mint facade (#A8DDB5); a copper-brown roof band (#B0643C); white cornice."
+  },
+  "home-new-3": {
+   "fix": "This is an ORDINARY apartment block of the new town: plain and calm, no big sign, no striped awning. NEW-TOWN LOOK (this replaces the big-roof proportion of the STYLE for this block): a flat roof hidden behind a straight cornice, so the roof is only a thin band of about 10-15% of the height; tall regular rows of windows; a smooth painted facade in one pale colour; a straight level eave line with no ornamental crest or scrolls; no terracotta tiles and no timber. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. Nothing green along the very bottom: no shrubs or potted plants at the base and red flowers only in the ground-floor window boxes. The painted facade covers about half of the image in its one colour: the ground floor is painted in the same colour (no cream stone ground floor) and the trims are thin. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: Instead of ochre: cobalt-blue facade (#5A86D6); a dark charcoal roof band (#3E4450); white cornice and pilasters."
+  },
+  "home-new-4": {
+   "v": 2,
+   "fix": "This is an ORDINARY apartment block of the new town: plain and calm, no big sign, no striped awning. NEW-TOWN LOOK (this replaces the big-roof proportion of the STYLE for this block): a flat roof hidden behind a straight cornice, so the roof is only a thin band of about 10-15% of the height; tall regular rows of windows; a smooth painted facade in one pale colour; a straight level eave line with no ornamental crest or scrolls; no terracotta tiles and no timber. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. Nothing green along the very bottom: no shrubs or potted plants at the base and red flowers only in the ground-floor window boxes. The painted facade covers about half of the image in its one colour: the ground floor is painted in the same colour (no cream stone ground floor) and the trims are thin. Soft shading only, no dark outlines. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: warm ivory facade (#F3E6CC); a verdigris-green copper roof band (#6FA89A); Turkish-blue entrance canopy."
+  },
+  "home-new-5": {
+   "v": 2,
+   "fix": "This is an ORDINARY apartment block of the new town: plain and calm, no big sign, no striped awning. NEW-TOWN LOOK (this replaces the big-roof proportion of the STYLE for this block): a flat roof hidden behind a straight cornice, so the roof is only a thin band of about 10-15% of the height; tall regular rows of windows; a smooth painted facade in one pale colour; a straight level eave line with no ornamental crest or scrolls; no terracotta tiles and no timber. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. Nothing green along the very bottom: no shrubs or potted plants at the base and red flowers only in the ground-floor window boxes. The painted facade covers about half of the image in its one colour: the ground floor is painted in the same colour (no cream stone ground floor) and the trims are thin. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: soft apricot-orange facade (#F4A86A); a verdigris-green copper roof band (#6FA89A); white bay windows."
+  },
+  "home-new-6": {
+   "fix": "This is an ORDINARY apartment block of the new town: plain and calm, no big sign, no striped awning. NEW-TOWN LOOK (this replaces the big-roof proportion of the STYLE for this block): a flat roof hidden behind a straight cornice, so the roof is only a thin band of about 10-15% of the height; tall regular rows of windows; a smooth painted facade in one pale colour; a straight level eave line with no ornamental crest or scrolls; no terracotta tiles and no timber. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. Nothing green along the very bottom: no shrubs or potted plants at the base and red flowers only in the ground-floor window boxes. The painted facade covers about half of the image in its one colour: the ground floor is painted in the same colour (no cream stone ground floor) and the trims are thin. Instead of a mansard roof with dormers: a flat roof behind a straight stone parapet with two small round attic windows. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: Instead of light grey: deep teal facade (#3FA6A0); a dark charcoal roof band (#3E4450); white parapet.",
+   "trim_haze": true
+  },
+  "home-new-7": {
+   "fix": "This is an ORDINARY apartment block of the new town: plain and calm, no big sign, no striped awning. NEW-TOWN LOOK (this replaces the big-roof proportion of the STYLE for this block): a flat roof hidden behind a straight cornice, so the roof is only a thin band of about 10-15% of the height; tall regular rows of windows; a smooth painted facade in one pale colour; a straight level eave line with no ornamental crest or scrolls; no terracotta tiles and no timber. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. Nothing green along the very bottom: no shrubs or potted plants at the base and red flowers only in the ground-floor window boxes. The painted facade covers about half of the image in its one colour: the ground floor is painted in the same colour (no cream stone ground floor) and the trims are thin. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: Instead of blue-grey: sunflower-yellow facade (#F2C94C); a dark charcoal roof band and corner-tower cap (#3E4450)."
+  },
+  "han": {
+   "v": 3,
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. No glow, light haze or mist around the building; crisp outer edges with no white outline; a clear soft ground shadow. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: dark walnut-brown wooden galleries and balconies (#5A3E2B) across the whole front, dark brown roof tiles (#6B4A32) and a dark grey stone ground floor (#6E6A66); no cream walls and no terracotta.",
+   "trim_haze": true
+  },
+  "hammam": {
+   "v": 3,
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. SHAPE: a compact bath house a little taller than wide: one large high central dome rising well above two small side domes, and a narrow front. No steam, no smoke and no glow anywhere. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: bright white walls (#F2F2EE) and large pale blue-grey lead domes (#A9B8C8) filling the upper half; a Turkish-blue door; no terracotta.",
+   "trim_haze": true
+  },
+  "tower": {
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. SHAPE: very tall and slender, about four and a half times taller than wide; a straight square shaft; the open viewing storey at the top is a little wider than the shaft, with a projecting balcony rail. It must not look like a clock tower: no clock, no bell, no spire, no antenna. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: cool light grey limestone (#B8B4AA) and a dark slate-grey (#4E5A6C) pyramid roof; no warm honey-coloured stone."
+  },
+  "shop-old-1": {
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. SHAPE: a single-storey grill shop with a deep projecting tiled canopy over the counter and a short brick chimney with smoke. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: festive red painted wooden shutters and frame (#D2433C); bright terracotta roof; copper pots."
+  },
+  "shop-old-2": {
+   "v": 3,
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. SHAPE: a narrow two-storey bakery with a small rounded bay window on the upper floor and a pointed gable facing the street. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: the whole front is deep cobalt-blue painted wood (#2456B8) covering about half of the image, with thin cobalt trim (no white trim); a dark slate-grey roof (#4E5A6C); a grey stone plinth at the base; no plants at the base; golden pastries in the window."
+  },
+  "bus-terminal": {
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. No symbols, icons, pictograms, emblems or medallions anywhere on the building, and no map or notice board. All windows are opaque painted glass with a warm glow, nothing see-through; a clear soft ground shadow. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: the long canopy roof is sunny yellow (#F2C230); the waiting room glass is pale sky blue; the round coach bus is Turkish blue (#2E7FB8); no letters or numbers anywhere, no route numbers, no signs with writing.",
+   "v": 2
+  },
+  "cafe-block": {
+   "v": 2,
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. SHAPE: a low wide one-storey corner cafe pavilion, about twice as wide as tall, much lower than the apartment blocks: big warm windows, a flat roof with a little railing. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: dusty rose walls (#E9A2B5); a dark red and white striped awning."
+  },
+  "gazebo": {
+   "v": 2,
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: the wrought iron and the roof are both deep forest green (#2F6B4F); a white bench inside."
+  },
+  "office-studio": {
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. No symbols, icons, pictograms, emblems or medallions anywhere on the building, and no map or notice board. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: dark charcoal facade (#3E4450) with thin white window frames; the studio window on the ground floor glows warm; no letters on the window.",
+   "v": 2
+  },
+  "tirana-block": {
+   "v": 2,
+   "trim_haze": true,
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. SHAPE: a tall narrow painted tower block, about twice as tall as wide, eight storeys with a flat roof. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: bold purple-violet facade (#8E4FC8) with a few orange (#F08A3C) stripes; nothing green at the base."
+  },
+  "gather-hive-idle": {
+   "v": 3,
+   "fix": "Draw exactly the same object as the previous image in this conversation: same composition, size, camera angle, colours and position in the image; only the harvest state changes as described. The same two hives on the same bench with both lids closed and the frame put back; no honey, no bees; add nothing else. Soft shading only, no dark outlines. The soft ground shadow falls to the lower right (light from the upper left). ",
+   "trim_haze": true
+  },
+  "gather-mill-idle": {
+   "fix": "Draw exactly the same object as the previous image in this conversation: same composition, size, camera angle, colours and position in the image; only the harvest state changes as described."
+  },
+  "gather-olive-idle": {
+   "v": 2,
+   "fix": "Draw exactly the same object as the previous image in this conversation: same composition, size, camera angle, colours and position in the image; only the harvest state changes as described. Only leaves on the tree; the same cloth folded into a neat flat bundle lying level at the foot of the trunk. The soft ground shadow falls to the lower right (light from the upper left). ",
+   "refs": [
+    {
+     "art": "tree-olive"
+    }
+   ]
+  },
+  "gather-rack-idle": {
+   "v": 3,
+   "refs": [],
+   "fix": "Draw exactly the same object as the previous image in this conversation: same composition, size, camera angle, colours and position in the image; only the harvest state changes as described. SHAPE: a free-standing wooden A-frame drying rack: two A-shaped legs joined by one long top beam; no roof, no awning, no counter, no rug, no stall. The same rack with the strings empty (only the bare cords hang from the beam); the basket stays. The soft ground shadow falls to the lower right (light from the upper left). ",
+   "trim_haze": true
+  },
+  "gather-spice-idle": {
+   "fix": "Draw exactly the same object as the previous image in this conversation: same composition, size, camera angle, colours and position in the image; only the harvest state changes as described."
+  },
+  "gather-hive-ripe": {
+   "v": 3,
+   "fix": "Exactly two identical wooden hives side by side on one short wooden bench, nothing else around them: no rug, no jars, no barrel, no crate. The honeycomb frame is pulled halfway up out of the right hive, golden honey dripping, and a few bees fly low beside the hives. Keep everything within the height of the hive roofs, so that the whole object is exactly as tall and as wide as with the lids closed. The soft ground shadow falls to the lower right (light from the upper left). ",
+   "trim_haze": true
+  },
+  "gather-olive-ripe": {
+   "v": 2,
+   "fix": "Seen straight from the front: the cloth is a flat rectangle spread under the tree, its front edge running level and parallel to the bottom of the image. The soft ground shadow falls to the lower right (light from the upper left). ",
+   "refs": [
+    {
+     "art": "tree-olive"
+    }
+   ]
+  },
+  "gather-rack-ripe": {
+   "v": 3,
+   "refs": [],
+   "fix": "SHAPE: a free-standing wooden A-frame drying rack: two A-shaped legs joined by one long top beam; no roof, no awning, no counter, no rug, no stall. Strings of bright red paprika hang from the top beam; a woven basket of peppers stands at its foot. The soft ground shadow falls to the lower right (light from the upper left). ",
+   "trim_haze": true
+  }
+ }
+}

@@ -24,7 +24,7 @@ export const CITY_ART4: Readonly<Record<string, string>> = {
   skopje: "statue-bridge:built",
   sofia: "mineral-baths:built",
   bucharest: "light-bookstore:built",
-  timisoara: "rare-carousel",
+  timisoara: "city-timisoara",
   belgrade: "cobble-street:built",
 };
 
@@ -38,7 +38,7 @@ export const cityArt4 = (id: string | null): string | null => (id && CITY_ART4[i
 /** 乗り物 → 絵の目録の鍵（`/` で始まるものはそのまま） */
 export const RIDE_ART4: Readonly<Record<Ride4, string>> = {
   walk: iconSrc4("travel"),
-  bus: "errand-tram",
+  bus: "errand-citybus",
   mini: "errand-minibus",
   flix: "errand-coach",
 };
