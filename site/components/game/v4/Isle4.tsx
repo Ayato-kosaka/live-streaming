@@ -88,7 +88,8 @@ import Guard from "./Guard";
 import Menu4, { HOBBY4_NAME, type Tile4 } from "./Menu4";
 import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4, type StoryHost4 } from "./slot4";
 import { aimOf, bandStep, isleActFits } from "./story/aim";
-import { closeAfter, hudAim, onlyPlace, spotFits } from "./story/now";
+import { closeAfter, hudAim, onlyPlace, spotFits, wearStart } from "./story/now";
+import { holdsOf } from "@/components/wardrobe/model";
 import { WORLD_BOARDS4 } from "./story/tips";
 import { hudVars4 } from "./hud4";
 import Hud4 from "./screens/Hud4";
@@ -865,6 +866,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
    */
   const story = view?.story ?? null;
   const only = onlyPlace(story, { district: pos?.district ?? null, points: view?.gather?.points ?? [] });
+  /* 着せ替えの手順のあいだは、メニューからでも物語からでも、作った料理を選んだ形で開く（持ち物の「手に持つ」と同じ。VU-32・VU-43） */
+  const wearFirst = useMemo(() => wearStart(story, holdsOf(view).map((h) => h.key)), [story, view]);
   const spotOk = (id: string) => id.startsWith("g:") || spotFits(only, id, (p) => PLACE_SPOT[p]);
   const action: Action | null = useMemo(() => {
     if (claimed) return { label: claimed.label, run: claimed.run, tone: "main" };
@@ -1145,7 +1148,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "wear":
         return WearScreen4 ? (
           <Guard name="着せ替え" reset={v}>
-            <WearScreen4 view={v} item={wearItem} busy={busy} api={boardApi} close={closeSheet} />
+            <WearScreen4 view={v} item={wearItem ?? wearFirst} busy={busy} api={boardApi} close={closeSheet} />
           </Guard>
         ) : null;
       case "store":

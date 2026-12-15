@@ -13,7 +13,8 @@
  *            選びに使い、並びも教わった新しい順にしている（パンを3台焼かせていた）
  *  2. store  売店の板: 「売店で、あまったものを売る」なら「売る」の札で料理を選んだ形、素材を売る手順なら素材を選んだ形、
  *            ほかは「買う」の札で何も選ばない。売店の画面がこれを最初の札と選びに使う（「買う」で開いて止まっていた）
- *  3. bag    持ち物の板: 食べる手順なら「料理」の札で、いちばん上の料理を選んだ形。ほかは「すべて」。持ち物の画面がこれを使う
+ *  3. bag    持ち物の板: 食べる手順なら「料理」の札で、いちばん上の料理を選んだ形。ほかは「すべて」。持ち物の画面がこれを使う。
+ *            着せ替えの板: 料理を手に持つ手順なら、いちばん新しい料理を選んだ形（「手に持つ」の札）。島の画面がこれを渡す
  *  4. only   島の施設のボタンを絞る: 食べる・図鑑を開く・身に付けるは施設のボタンを出さない、旅の受け取り・売店で売るは
  *            その場所だけ、料理を作る・料理を40回・拾う・話すは絞らない。島の画面の決めるボタンと、物語の層に渡す遊び場が
  *            これを通す（食べる・図鑑・旅の受け取りで「宿の台所で料理する」が残っていた）。食べるは決めるボタンで持ち物を開き、
@@ -73,6 +74,10 @@ const CONTROLS = [
   ["store-unwired", "store", "Store4.tsx", "useState<Tab>(start.tab)", 'useState<Tab>("buy")'],
   /* 食べる手順でも「すべて」の札で開く */
   ["bag-eat", "bag", NOW, 'return { tab: "dish", pick: dishes[0] ?? null };', 'return { tab: "all", pick: null };'],
+  /* 料理を手に持つ手順でも、着せ替えを何も選ばない形（「姿」の札）で開く */
+  ["bag-wear", "bag", NOW, '  if (st?.step !== "wear:dish") return null;\n  return keys', '  return null;\n  return keys'],
+  /* 島の画面が、着せ替えに手順の品を渡さない（メニューから開くと「姿」の札のまま） */
+  ["bag-wear-unwired", "bag", "Isle4.tsx", "item={wearItem ?? wearFirst}", "item={wearItem}"],
   /* 板でする手順（食べる）でも、施設のボタンを絞らない（台所の行き先へ「宿の台所で料理する」） */
   ["only-board", "only", NOW, "  if (Object.hasOwn(BOARD_STEP, st.step)) return null;\n", ""],
   /* 島の画面の決めるボタンが、施設の絞りを通さない */
@@ -244,6 +249,13 @@ function check(m, text) {
     ok("bag", b.tab === "all" && b.pick === null, `ほかの手順で ${JSON.stringify(b)}（すべての札・選びなしのはず）`);
     const g = stripComments(text["Bag4.tsx"]);
     ok("bag", g.includes("bagStart(") && g.includes("useState<Tab>(start.tab)") && g.includes("useState<string | null>(start.pick)"), "持ち物の画面が、最初の札と選びに bagStart を使っていない");
+    const keys = ["o:diner-1:1", "d:assassins-pasta", "d:raisin-walnut-bread"];
+    const w = m.wearStart(storyAt("c3", "wear:dish", ["c1", "c2"]), keys);
+    ok("bag", w === "d:assassins-pasta", `料理を手に持つ手順で ${w}（いちばん新しい料理 d:assassins-pasta のはず）`);
+    ok("bag", m.wearStart(storyAt("c3", "wear:dish", ["c1", "c2"]), ["o:diner-1:1"]) === "o:diner-1:1", "料理が無いとき、外食の料理を選ばない");
+    ok("bag", m.wearStart(storyAt("c3", "open:book", ["c1", "c2"]), keys) === null, "ほかの手順で、着せ替えの品を選ぶ");
+    const isle = stripComments(text["Isle4.tsx"]);
+    ok("bag", isle.includes("wearStart(story, holdsOf(view)") && isle.includes("item={wearItem ?? wearFirst}"), "島の画面が、着せ替えの最初の品に wearStart を使っていない");
   }
 
   /* 4. only */

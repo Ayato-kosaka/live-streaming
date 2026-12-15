@@ -252,3 +252,17 @@ export function recipeStart(story: StoryNow | null | undefined, shelf: readonly 
   if (st?.step !== "k77:buyRecipe") return null;
   return (shelf.find((r) => r.price <= coins) ?? shelf[0])?.id ?? null;
 }
+
+/**
+ * **着せ替えの板の最初の形。** 第3話「作った料理を手に持つ」の手順なら、図鑑に載せた料理のうちいちばん新しいもの（無ければ
+ * 外食の料理）を選んだ形で開く（持ち物の「手に持つ」と同じ形。VU-32。札は「手に持つ」になり、見本がその品を持つ）。
+ * ほかの手順は何も選ばない（札は「姿」から）
+ * @param story 物語の欄
+ * @param keys 手に持てる品の鍵（新しい順。料理は `d:`・外食は `o:`）
+ * @return 選ぶ品の鍵（選ばないなら null）
+ */
+export function wearStart(story: StoryNow | null | undefined, keys: readonly string[]): string | null {
+  const st = story ? bandStep(story) : null;
+  if (st?.step !== "wear:dish") return null;
+  return keys.find((k) => k.startsWith("d:")) ?? keys.find((k) => k.startsWith("o:")) ?? null;
+}
