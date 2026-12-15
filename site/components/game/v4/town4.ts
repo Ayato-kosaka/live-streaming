@@ -485,6 +485,12 @@ export const GATHER_SIZE: Record<string, [number, number]> = {
   plot: [56, 24],
 };
 
+/** 町の門と城壁（飾りとして置く物）の幅と背（単位。目録 `town4.json` の world） */
+export const PROP_SIZE4: Record<string, [number, number]> = {
+  "city-gate": [120, 170],
+  "city-wall": [160, 90],
+};
+
 /** 置き物の鍵から型（`gather-olive-ripe`・`crop-tomato-grow`・`farm-plot-empty`） */
 export function gatherShape(key: string): { shape: string; ripe: boolean; food: string } {
   if (key === "farm-plot-empty") return { shape: "plot", ripe: false, food: "" };

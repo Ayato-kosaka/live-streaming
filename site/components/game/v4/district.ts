@@ -31,6 +31,7 @@ import {
   REST_RING,
   REST_OLD,
   RING_PATH,
+  STOVES_AT,
   TERMINAL_AT,
   TOWER_AT,
   TOWN_AREAS,
@@ -157,16 +158,11 @@ export const DECK4: XY = TOWER_AT;
 
 /**
  * **島のコンロの置き場**（隊商宿の中庭）。番号順に開く（K-70 の `byTier`）。宿の戸口の前の通り道（まん中）を空け、
- * 戸口から近い順（はじめの2台は戸口の両わき、3・4台めは奥の列、共同クエストで増える2台は中庭の両はし）
+ * 中庭の口（宿の立つ所）から近い順（はじめの3台は口の両わきの前の列と奥の列の西、4台めは奥の列の東、共同クエストで増える
+ * 2台は中庭の両はし。奥の列は前の列の絵の上のふちより奥に置き、前のコンロの絵が奥に立つ人を隠さない）。
+ * 並びは島の定義（`island4.ts` の `STOVE_SLOTS`）が持ち、島の絵（中庭の飾りのコンロ）と同じ点を使う
  */
-export const STOVES4: readonly XY[] = [
-  [COURTYARD.x - 45, COURTYARD.y + 10],
-  [COURTYARD.x + 45, COURTYARD.y + 10],
-  [COURTYARD.x - 100, COURTYARD.y + 44],
-  [COURTYARD.x + 100, COURTYARD.y + 44],
-  [COURTYARD.x - 155, COURTYARD.y + 10],
-  [COURTYARD.x + 155, COURTYARD.y + 10],
-];
+export const STOVES4: readonly XY[] = STOVES_AT;
 
 /* ---------------------------------------------------------------- 休む場所（V-D03-4・V-D05-5・K-75・VU-57） */
 
@@ -264,15 +260,18 @@ const GATHER_NEAR: XY = GATHER4.pick.reduce((a, p) => (Math.hypot(p[0] - TERMINA
 /**
  * **施設の主の立ち位置**（表2-1。フレッドはレシピ屋・ネクストレベルニキは宿）。主は施設の前の、遊ぶ人が立つ所（`at`）を
  * ふさがない所に立てる（主の当たりは半径 10。#1810 2026-12-13）。フレッドはレシピ屋の戸口の左の脇、
- * ネクストレベルニキは宿の戸口の右の前（中庭の北のふち）、シェフおじは中庭の奥の列のまん中
+ * ネクストレベルニキは中庭の口の右（環状の大通りの北の歩道）、シェフおじは中庭のまん中（前の列の2台のあいだの奥。コンロの絵に隠れない）
  */
 const FRED_AT: XY = [I.recipe.stand[0] - 54, I.recipe.stand[1] - 6];
 const NEXTLEVEL_AT: XY = [INN.stand[0] + 70, INN.stand[1] - 4];
-const KITCHEN_AT: XY = [COURTYARD.x, COURTYARD.y + 26];
-const CHEF_AT: XY = [COURTYARD.x - 64, COURTYARD.y + 50];
-/** 乗り場の主（案内鳥とタカシおじさん）。バスターミナルの車寄せの両わき（立つ所はあける） */
-const TAKASHI_AT: XY = [TERMINAL_AT[0] - 70, TERMINAL_AT[1] + 4];
-const GUIDE_AT: XY = [TERMINAL_AT[0] + 70, TERMINAL_AT[1] + 10];
+const KITCHEN_AT: XY = [COURTYARD.x, COURTYARD.y + 35];
+const CHEF_AT: XY = [COURTYARD.x, COURTYARD.y - 20];
+/**
+ * 乗り場の主（案内鳥とタカシおじさん）。広場の南の口の車寄せの上、乗り場と売店の立つ所のあいだ（立つ所はあける）。
+ * 乗り場の建物の背の後ろ（西）に立てると、建物の絵に隠れる
+ */
+const TAKASHI_AT: XY = [TERMINAL_AT[0] + 48, TERMINAL_AT[1] + 38];
+const GUIDE_AT: XY = [TERMINAL_AT[0] + 80, TERMINAL_AT[1] + 82];
 
 const placeList: Omit<Place4, "district">[] = [
   { id: "busstop", name: "乗り場", at: TERMINAL_AT, building: "busstop", npc: { takashi: TAKASHI_AT, guide: GUIDE_AT } },

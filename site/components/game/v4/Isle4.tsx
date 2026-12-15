@@ -59,6 +59,7 @@ import { rosterOf } from "@/components/island/roster";
 import { MATERIALS, PETS, PLOTS, isPlaced, type IslandState, type MaterialId } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { RESIDENTS } from "@/content/residents";
+import { charImg } from "@/lib/charImg";
 import { realApi } from "../api";
 import { liteLevel, markRunning, watchLost } from "../guard";
 import { holdBack, markDoor } from "../backStack";
@@ -158,7 +159,7 @@ const PLACE_SPOT: Record<string, string> = {
   kitchen: "kitchen",
   store: "store",
   market: "market",
-  diner: "eat:bazaar",
+  diner: "eat:oldtown",
   tower: "tower",
   recipe: "recipe",
   edit: "seedShed",
@@ -216,7 +217,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const [tick, setTick] = useState(0);
   const [focus, setFocus] = useState<string | null>(null);
   const [sheet, setSheet] = useState<Sheet4 | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  /** 案内鳥の1行（`img` は鳥の代わりに出す姿。一般住宅の住人。VU-56） */
+  const [toast, setToast] = useState<{ text: string; img?: string } | null>(null);
   const toastTimer = useRef(0);
   const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -250,8 +252,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const viewRef = useRef(view);
   viewRef.current = view;
 
-  const say = useCallback((text: string) => {
-    setToast(text);
+  const say = useCallback((text: string, img?: string) => {
+    setToast({ text, img });
     window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(null), SAY_MS);
   }, []);
@@ -424,6 +426,12 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const readyRef = useRef(onReady);
   readyRef.current = onReady;
   const roster = useMemo(() => rosterOf(folk.filter((f) => f.icon), FOLK_MAX, jstDay(new Date())), [folk]);
+  /** 一般住宅の番号 → 住人の絵の鍵（VU-56。えらばれやすい順に家の番号の順で。住人より家が多ければ残りは null） */
+  const homeFolk = useMemo(() => {
+    const who = folk.filter((f) => f.icon).sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || b.days - a.days);
+    const ids = (ISLAND4.homes ?? []).filter((h) => h.role === "home").map((h) => h.id);
+    return new Map(ids.map((id, i) => [id, who[i]?.icon ?? null]));
+  }, [folk]);
 
   useEffect(() => {
     let dead = false;
@@ -807,8 +815,19 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     },
     [gatherAt, needIn, leave, island, openBoard, signedIn],
   );
-  arrive.current = (id) => (id.startsWith("folk:") ? openTalk(id.slice(5)) : doSpot(id));
+  /**
+   * 一般住宅を押したとき（VU-56）。家の番号の順に、島に出るえらばれやすい順の住人を1人ずつ住まわせ、その住人の名前と姿を出す。
+   * 住人のいない家（住人より家が多いとき・名前がまだ読めないとき）は「だれかが暮らしている」の1行
+   */
+  const homeTap = (id: string) => {
+    const icon = homeFolk.get(id) ?? null;
+    const name = icon ? nameOf(icon) : null;
+    if (icon && name) say(`${name}さんの家`, charImg(icon, 128));
+    else say("だれかが暮らしている");
+  };
+  arrive.current = (id) => (id.startsWith("folk:") ? openTalk(id.slice(5)) : id.startsWith("home:") ? homeTap(id) : doSpot(id));
   farTap.current = (id) => {
+    if (id.startsWith("home:")) return homeTap(id);
     if (id.startsWith("plot:") || id.startsWith("town:")) return doSpot(id);
     const name = Object.values(PLACES4).find((p) => PLACE_SPOT[p.id] === id)?.name;
     if (name) say(`${name}。島を歩いて、戸口から入ってね`);
@@ -1217,8 +1236,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     <div className="gi-play p4" data-ready={ready ? "1" : undefined} data-sheet={sheet ? "1" : undefined}>
       {toast && ready && (
         <div className="play-band is-say" role="status" aria-live="polite">
-          <img src="/tip/bird-s.webp" alt="" width={34} height={34} />
-          <p>{toast}</p>
+          <img src={toast.img ?? "/tip/bird-s.webp"} alt="" width={34} height={34} />
+          <p>{toast.text}</p>
         </div>
       )}
 

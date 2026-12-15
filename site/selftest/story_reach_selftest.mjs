@@ -16,7 +16,8 @@
  * ## 何を見ているか（足は5本）
  *
  *  1. drawn   目的地が島に描かれる。話す相手は島の主の表（`keepersOn(ISLAND4)`）に居て、絵が在り、立つ点が目的地の点と
- *             同じ。場所・食材は、点が島の陸の上で、建物の足元の外。**絵を待っている相手**（`WAITING`。子猫）は理由を出す
+ *             同じ。島の主の表に居ない話し相手（`AS_PROP`。子猫）は、島の定義の飾りの絵が印の点の近くに描かれている。
+ *             場所・食材は、点が島の陸の上で、建物の足元の外。**絵を待っている相手**（`WAITING`。いまは居ない）は理由を出す
  *  2. hidden  話す相手の絵が、手前に描かれる絵（建物・建物の小物・広場の目印・飾り・ほかの主・**島が描くなら V3 の
  *             かまどの輪**）に半分以上隠れない。絵の大きさと足元の y は、描き手と同じ表（`art.ts` の `ART`・`townArt`・
  *             `stoveArt` と `art.json` の画素）から出す。前後は足元の y（描き手の zIndex と同じ）
@@ -29,8 +30,8 @@
  * ## 対照（わざと壊すと、その足だけが落ちる）
  *
  * `CONTROLS` が、守りを1つずつ外した形で回し、狙った足が落ちることを見る。**どの足にも対照がある。**
- * 「V3 のかまどの輪を島が描く」形（`v3-stoves`）では、シェフおじの絵が4台目のかまどにみな隠れ（hidden）、輪を描かない
- * 守り（stoves）も落ちる。
+ * 「V3 のかまどの輪を島が描く」形（`v3-stoves`）では、輪を描かない守り（stoves）が落ちる（中庭を広場の北の辺へ移す前は、
+ * シェフおじの絵も4台目のかまどにみな隠れた。いまの隠れの対照は `wall-nextlevel`）。
  */
 
 import { readFileSync } from "node:fs";
@@ -75,7 +76,10 @@ const TEXT = {
 };
 
 /** 絵を待っている相手（話す人 → 理由）。ここに在る相手だけ、島に描かれていなくてよい */
-const WAITING = { kitten: "子猫（第7話）の絵が無く、島に描かれない（料理通りの奥の店の前に立つ絵が要る）" };
+const WAITING = {};
+/** 島の主の表（`keepers.ts`）に居ず、島の定義の飾りとして描く話し相手（話す人 → 飾りの絵の鍵）。印の点から `PROP_NEAR` の内に描く */
+const AS_PROP = { kitten: "npc-kittens" };
+const PROP_NEAR = 60;
 /** 隠れていると見なす割合（相手の絵の芯のうち、手前の絵に覆われる割合） */
 const HIDDEN = 0.5;
 /** 道さがしの升（描き手の `CELL` と同じ物差しで、確かめは細かめに） */
@@ -326,7 +330,8 @@ function check(opt) {
   ok("one", /hostRef\.current\.route\(a\.at\)/.test(layer) && !/hostRef\.current\.route\(a\.route\)/.test(layer), "物語の層が、印を「着いた」を見る点へ引いていない");
 
   /* 目的地 */
-  const { def, out } = targetsOf();
+  const { def: def0, out } = targetsOf();
+  const def = opt.dropDecor ? { ...def0, decor: def0.decor.filter((p) => p.art !== opt.dropDecor) } : def0;
   const geo = LAY.makeGeo(def);
   const keepers = KEEP.keepersOn(def).filter((k) => !opt.dropKeeper || k.keeper.id !== opt.dropKeeper);
   const { boxes, obs } = drawnOf(def, geo, { keepers, v3Stoves, extraObs: opt.extraObs ?? [], extraBox: opt.extraBox ?? null });
@@ -343,7 +348,16 @@ function check(opt) {
       seen.add(tg.who);
       continue;
     }
-    if (tg.what === "talk") {
+    if (tg.what === "talk" && Object.hasOwn(AS_PROP, tg.who)) {
+      const key = AS_PROP[tg.who];
+      const d = tg.at && def.decor.find((p) => p.art === key && Math.hypot(p.x - tg.at[0], p.y - tg.at[1]) <= PROP_NEAR);
+      ok("drawn", !!d && !!ARTS.ART[key]?.src && !ARTS.unplaced(key), `${name}: 話す相手（${tg.who}）が島に描かれていない（${key} が印の点の ${PROP_NEAR} の内に無い）`);
+      if (!d) continue;
+      /* 2. hidden */
+      const me = boxOf(ARTS.ART[key], d.x, d.y, `decor:${key}`);
+      const c = me ? coverOf(me, boxes) : { frac: 1, by: "絵の大きさが分からない" };
+      ok("hidden", c.frac < HIDDEN, `${name}: ${tg.who} の絵の ${Math.round(c.frac * 100)}% が手前の絵（${c.by}）に隠れる`);
+    } else if (tg.what === "talk") {
       const id = AIM.npcOf(tg.who);
       const k = keepers.find((x) => x.keeper.id === id);
       ok("drawn", !!tg.at && !!k && !!ARTS.ART[id]?.src, `${name}: 話す相手（${tg.who}）が島に描かれていない`);
@@ -381,9 +395,9 @@ function patched(file, from, to) {
 
 /** 守りを1つずつ外した形。[名前, 落ちるはずの足（並び）, 形] */
 const CONTROLS = [
-  /* 島の画面が V3 のかまどの輪を描く（直す前の形）: シェフおじの絵が 4台目のかまどにみな隠れる（北の裏手からは
-     着けるので reach は落ちない。見えない相手の裏手を探す手がかりは無かった） */
-  ["v3-stoves", ["stoves", "hidden"], () => ({
+  /* 島の画面が V3 のかまどの輪を描く（直す前の形）。中庭を広場の北の辺へ移してからは、輪がシェフおじの前に来ないので
+     隠れの足は落ちない（隠れの対照は wall-nextlevel）。輪を渡したこと自体を stoves の足が見る */
+  ["v3-stoves", ["stoves"], () => ({
     text: patched("Isle4.tsx", "stoves: null,", "stoves: Object.fromEntries(STOVES.map((s, i) => [s.id, { open: i < nStoves, slug: null, endsAt: null }])),"),
   })],
   /* 描き手が null を受けても輪を外さない */
@@ -396,6 +410,8 @@ const CONTROLS = [
   ["layer-route", ["one"], () => ({ text: patched("Layer4.tsx", "hostRef.current.route(a.at);", "hostRef.current.route(a.route);") })],
   /* シェフおじが島に描かれない */
   ["no-chef", ["drawn"], () => ({ text: TEXT, dropKeeper: "npc-chef" })],
+  /* 子猫2匹の飾りが島に描かれない（料理通りの奥の店の前から外す） */
+  ["no-kittens", ["drawn"], () => ({ text: TEXT, dropDecor: "npc-kittens" })],
   /* シェフおじのまわりを、通れない円で囲む */
   ["fence-chef", ["reach"], () => {
     const at = AIM.standOf("chef");

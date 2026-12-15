@@ -40,7 +40,7 @@
  * （札・住人・あやと・案内の輪は描かない。interaction.md 1.11）。表紙はこの絵を先に出し、描き手が届いたら入れ替える。
  */
 
-import { GATHER_SIZE, TOWN_PX, gatherShape, paintTown4 } from "./v4/town4";
+import { GATHER_SIZE, PROP_SIZE4, TOWN_PX, gatherShape, paintTown4 } from "./v4/town4";
 import { CanvasSource, Container, Graphics, ImageSource, Rectangle, Sprite, Texture, autoDetectRenderer, type Renderer } from "pixi.js";
 
 import { PLACES, type SpotId } from "@/components/island/layout";
@@ -58,7 +58,7 @@ import {
   AYATO_WALK_ROW,
   AYATO_WALK_SRC,
 } from "@/lib/ayatoArt";
-import { ART, FARM_BED_W, bridgeArt, farmArt, gameSize, hasGameArt, loOf, mdOf, plotArt, plotKitArt, rideArt, sceneDish, spriteArt, stoveArt, townArt, unplaced, type Art } from "./art";
+import { ART, FARM_BED_W, bridgeArt, farmArt, gameSize, hasGameArt, loOf, mdOf, plotArt, plotKitArt, rideArt, sceneDish, spriteArt, stoveArt, town4Art, townArt, unplaced, type Art } from "./art";
 import { bedLooks, farmStage, type BedLook, type FarmStage } from "./farm";
 import { STORE_AT, STORE_LABEL, keepersOn } from "./keepers";
 import { rideOf } from "./rides";
@@ -466,10 +466,16 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 島の定義の遊び場の表（`layout.ts` の `spots`）に入るまで、ここで家の立つ所から作る（着せ替えの家と同じ）
    */
   const drawnFacilities = newFacilities(def).filter(([, h]) => hasGameArt(h.art));
+  /*
+   * Ver.4 の島（`homes` を持つ島）は、宿・編集所の建物を街並みとして型で描く（絵が届く前から島に在る）ので、
+   * 行き先としての立つ所は初日から引ける。絵の届くのを待つと、行き方の「宿」「編集所」が行き先を持たず、
+   * 建物を押しても着かなかった。決めるボタンの的（`focusOf`）には足さない（宿の前で台所のボタンを奪わない）
+   */
+  const townFacilities = def.homes?.length ? newFacilities(def) : [];
   const spotOf = (id: string): { id: string; x: number; y: number; kind: string } | null => {
     const s = spotById(id) ?? (id === "wardrobe" && wardrobe ? { id, x: wardrobe.stand[0], y: wardrobe.stand[1], kind: "town" } : null);
     if (s) return s;
-    const f = drawnFacilities.find(([k]) => k === id);
+    const f = drawnFacilities.find(([k]) => k === id) ?? townFacilities.find(([k]) => k === id);
     if (f) return { id, x: f[1].stand[0], y: f[1].stand[1], kind: "town" };
     const e = extra.find((q) => q.id === id);
     return e ? { id, x: e.x, y: e.y, kind: "extra" } : null;
@@ -682,6 +688,14 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (h.prop && !h.prop.sprite.startsWith("@")) add(propArt(h.prop));
     }
     for (const b of def.bridges) add(bridgeArt(b.id, b.artW));
+    /* Ver.4 の街並みのうち、目録に絵が届いた物（届くまでは型で描くので読まない。`townPiece`） */
+    for (const h of def.homes ?? []) add(town4Art(h.kind, h.h));
+    for (const g0 of def.gatherSpots ?? []) {
+      const fh = (GATHER_SIZE[gatherShape(g0.ripe).shape] ?? [60, 50])[1];
+      add(town4Art(g0.ripe, fh));
+      add(town4Art(g0.idle, fh));
+    }
+    for (const d of def.decor) if (!ART[d.art] && PROP_SIZE4[d.art]) add(town4Art(d.art, PROP_SIZE4[d.art][1]));
     /* 畑の柵・門・かかしは島に据えた物なので、町の飾りと同じく先に読む（`place` は読んだ絵しか置かない。
        区画と作物は育ちで替わるので、使うときに読む） */
     if (def.farm) for (const k of ["farm-fence-wattle", "farm-gate-wattle", "farm-scarecrow-snow"]) add(farmArt(k));
@@ -1091,11 +1105,20 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     things.addChild(sp);
     return sp;
   };
+  /**
+   * 街並みの1つ（`town4.json` の鍵）を置く。**目録に同じ鍵の絵が届いていればその絵**（`town4Art`）、届くまでは型で描いた絵。
+   * 絵の担当が目録に行を足すだけで、その鍵の物だけが絵に替わる（コードは直さない。`game_v4_district_selftest` の S-6）
+   */
+  const townPiece = (key: string, w: number, h: number, x: number, y: number, flip: boolean | undefined, tint = 0): Sprite | null => {
+    const a = town4Art(key, h);
+    if (a) return place(a, x, y, { flip, label: key });
+    const cv = paintTown4(key, w, h, tint);
+    return cv ? townSprite(cv, x, y, flip) : null;
+  };
   for (const h of def.homes ?? []) {
     await cut(953);
-    const cv = paintTown4(h.kind, h.footprint.w, h.h, h.tint);
-    if (!cv) continue;
-    const s = townSprite(cv, h.x, h.y, h.flip);
+    const s = townPiece(h.kind, h.footprint.w, h.h, h.x, h.y, h.flip, h.tint);
+    if (!s) continue;
     tag(s, `home:${h.id}`, "prop", () => h.y);
     hitSprites.push({ spot: h.spot ?? `home:${h.id}`, s });
     const r = Math.min(72, h.footprint.w * 0.46);
@@ -1109,10 +1132,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    */
   const fixtures = (def.gatherSpots ?? []).map((g0) => {
     const [fw, fh] = GATHER_SIZE[gatherShape(g0.ripe).shape] ?? [60, 50];
-    const mk = (key: string) => {
-      const cv = paintTown4(key, fw, fh);
-      return cv ? townSprite(cv, g0.x, g0.y, g0.flip) : null;
-    };
+    const mk = (key: string) => townPiece(key, fw, fh, g0.x, g0.y, g0.flip);
     const ripe = mk(g0.ripe);
     const idle = mk(g0.idle);
     if (ripe) ripe.visible = false;
@@ -1148,7 +1168,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     /* 広場の目印と同じ物が飾りにも書いてある定義（いまの噴水）は、二重に描かない */
     await cut(992);
     if (cp && d.art === cp.art && Math.hypot(d.x - cp.x, d.y - cp.y) < 4) continue;
-    const s = put(d.art, d.x, d.y, d.r ?? 0, d.spot, d.flip);
+    /* 町の門と城壁（Ver.4）は、表紙の島の絵の表（`ART`）に無いので、街並みと同じ口で置く */
+    const z4 = ART[d.art] ? undefined : PROP_SIZE4[d.art];
+    if (z4 && d.r) obstacles.push({ x: d.x, y: d.y, r: d.r });
+    const s = z4 ? townPiece(d.art, z4[0], z4[1], d.x, d.y, d.flip) : put(d.art, d.x, d.y, d.r ?? 0, d.spot, d.flip);
     if (s && d.art === "fountain") water(s, d.x, d.y);
     const posts = def.posts[d.art];
     if (posts) for (const px of posts) obstacles.push({ x: d.x + (d.flip ? -px : px), y: d.y - 4, r: 9 });

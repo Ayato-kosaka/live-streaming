@@ -32,9 +32,11 @@
  *               `hideAction(false)`。板を開いているあいだは決めるボタンを借りない（板の「つぎへ」「とじる」を決めるボタンに
  *               貸さない）。板を開いたら板の金のボタンにフォーカスを移し、板のキーは Esc と Enter・Space を受ける
  *
- * 判断の TS（`aim.ts` と、それが読む台本・地区の配置・島の主の表）を**その場で tsc に通して**動かす（`story_npc_selftest.mjs`
- * と同じ手）。サーバーの章の骨組みも同じく通して読む（`story_script_selftest.mjs` と同じ手）。画面の部品と差し込み口は、
- * 字がそのまま在るかだけを見る。
+ * 判断の TS（`aim.ts` と、それが読む台本・地区の配置・島の主の表）は**本体をそのまま** Node の型の取り除きで読む
+ * （`story_npc_selftest.mjs`・`story_reach_selftest.mjs` と同じ手。`@/…` と拡張子の無い import を読み込みの口 `register()` で
+ * site/ の .ts に向ける）。前は写しを tsc に通していたが、地区の配置が `layout.ts` を読むようになって写しの組から外れ、組み立てで
+ * 落ちていた。対照の写しは、読み込みの口が URL の印（`?ctl=名前`）の付いた組だけ字を置き換えて読む。サーバーの章の骨組みは
+ * 置き場の形のまま tsc に通して読む（`story_script_selftest.mjs` と同じ手）。画面の部品と差し込み口は、字がそのまま在るかだけを見る。
  *
  * ## 対照（わざと壊すと、その足だけが落ちる）
  *
@@ -46,15 +48,17 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
+import { register } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+process.removeAllListeners("warning");
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
 const ROOT = join(SITE, "..");
 const TSC = join(SITE, "node_modules", ".bin", "tsc");
 const GAME = join(SITE, "components", "game");
 
-/** tsc に通して読む TS（`components/game/` からの道） */
+/** 型の取り除きで読む TS（`components/game/` からの道。対照が字を置き換えるのはこの中だけ） */
 const TS = [
   "keepers.ts",
   "islands/balkans.ts",
@@ -142,30 +146,52 @@ function variant(ctl, f) {
   return src;
 }
 
-/** 組んだ写しの控え（TS の写しが同じなら、tsc を回し直さない） */
+/*
+ * 読み込みの口: `@/…` と拡張子の無い import を site/ の .ts に向け、`?ctl=名前` の付いた組は、その対照が狙う TS の字を
+ * 置き換えて読む（印は import した側から子へ引き継ぐので、対照ごとに別の組になる）
+ */
+register(
+  "data:text/javascript," +
+    encodeURIComponent(`
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+const SITE = ${JSON.stringify(pathToFileURL(SITE + "/").href)};
+let PATCH = {};
+export function initialize(d) { PATCH = d.patch; }
+const json = (r, ctx) => (r.url.split("?")[0].endsWith(".json") ? { ...r, importAttributes: { ...(ctx.importAttributes || {}), type: "json" } } : r);
+export async function resolve(spec, ctx, next) {
+  const p = ctx.parentURL ?? "";
+  const tag = p.includes("?ctl=") ? p.slice(p.indexOf("?ctl=")) : "";
+  if (spec.startsWith("@/")) spec = SITE + spec.slice(2);
+  let r;
+  try { r = await next(spec, ctx); } catch (e) {
+    for (const ext of [".ts", ".tsx", "/index.ts"]) { try { r = await next(spec + ext, ctx); break; } catch {} }
+    if (!r) throw e;
+  }
+  if (tag && r.url.startsWith(SITE) && !r.url.includes("?")) r = { ...r, url: r.url + tag };
+  return json(r, ctx);
+}
+export async function load(url, ctx, next) {
+  const i = url.indexOf("?ctl=");
+  if (i < 0 || !url.endsWith(".ts", i)) return next(url, ctx);
+  const file = fileURLToPath(url.slice(0, i));
+  let src = readFileSync(file, "utf8");
+  for (const [f, a, b] of PATCH[url.slice(i + 5)] ?? []) if (file.endsWith(f)) src = src.replace(a, b);
+  return { format: "module-typescript", source: src, shortCircuit: true };
+}`),
+  { data: { patch: Object.fromEntries(CONTROLS.filter((c) => TS.includes(c[2])).map((c) => [c[0], [["/components/game/" + c[2], c[3], c[4]]]])) } },
+);
+
+/** 読んだ組の控え（対照ごとに1回） */
 const built = new Map();
 
-/** 判断の TS の写しを組んで読む */
+/** 判断の TS の組を読む（`ctl` は外す守り。null と TS を狙わない対照は本体の組） */
 async function build(ctl) {
   const tsCtl = ctl && TS.includes(ctl[2]) ? ctl : null;
+  if (tsCtl) variant(tsCtl, tsCtl[2]);
   const key = tsCtl ? tsCtl[0] : "clean";
   if (built.has(key)) return built.get(key);
-  const dir = mkdtempSync(join(tmpdir(), `slayer-${key}-`));
-  for (const f of TS) {
-    const src = variant(tsCtl, f)
-      .replace(/from "(\.{1,2}\/[\w/.]+)"/g, 'from "$1.js"')
-      /* 島の定義の型が読む遊び場の鍵の型（`@/components/island/layout`）は、ここでは要らない。文字列で受ける */
-      .replace('import type { SpotId } from "@/components/island/layout";', "type SpotId = string;");
-    const out = join(dir, f);
-    mkdirSync(dirname(out), { recursive: true });
-    writeFileSync(out, src);
-  }
-  execFileSync(
-    TSC,
-    ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--strict", "--rootDir", dir, "--outDir", dir, ...TS.map((f) => join(dir, f))],
-    { stdio: "inherit" },
-  );
-  const js = (f) => import(pathToFileURL(join(dir, f.replace(/\.ts$/, ".js"))).href);
+  const js = (f) => import(pathToFileURL(join(GAME, f)).href + (tsCtl ? `?ctl=${key}` : ""));
   const m = { ...(await js("v4/story/script.ts")), ...(await js("v4/story/aim.ts")), ...(await js("v4/district.ts")), ...(await js("keepers.ts")) };
   built.set(key, m);
   return m;

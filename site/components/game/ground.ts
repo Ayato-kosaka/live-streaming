@@ -1389,9 +1389,12 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
     });
   }
 
-  /* かまど8口の台座（灰の石の輪）。絵にしないで、かまどの置き場（`stoveAt`）に塗る（目録 assets.md 表7） */
+  /*
+   * かまど8口の台座（灰の石の輪）。絵にしないで、かまどの置き場（`stoveAt`）に塗る（目録 assets.md 表7）。
+   * Ver.4 の島（並べ方の決まり `townRules` を持つ島）は V3 のかまどの輪を描かない（コンロは宿の中庭の飾り）ので、台座も塗らない
+   */
   yield 1320;
-  for (const at of Object.values(geo.stoveAt)) {
+  for (const at of def.townRules ? [] : Object.values(geo.stoveAt)) {
     yield 1390;
     const box = ebox(at.x, at.y, 34, 20);
     soft(ctx, 1.5, box, (c) => {

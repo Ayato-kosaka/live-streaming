@@ -6,15 +6,16 @@
  *
  * ## 3つの地区（VU-48。境目は x の線でなく、地形と道で見せる）
  *
- * - **旧市街**（北の山すそから西の川までの斜面。プロヴディフ・スコピエのオールド・バザール）: 東西に曲がって走る細い路地
- *   2本（`old-lane-2`・`old-lane-3`。幅 60）を、南北の石段（`steps-*`）がつなぐ段々の家並み。川沿いに市場の通り
- *   （チャルシヤ `bazaar`）と石の橋、すそに隊商宿（宿と台所）、いちばん高い路地のまん中に名所写真家の塔、浴場の前の中庭
+ * - **旧市街**（北の山すそから西の川までの斜面。プロヴディフ・スコピエのオールド・バザール）: 斜面の等高線に沿って曲がる
+ *   細い路地3本（`old-lane-1〜3`。幅 60）を、南北の石段（`steps-*`）がつなぐ段々の家並み。川沿いに市場の通り
+ *   （チャルシヤ `bazaar`）と石の橋。市場の通りから川沿いの路地（`river-lane`）が南へ下り、新市街の公園へ抜ける
  * - **境目の広場**（斜面のすそ。ウィーンのリング・ソフィアの旧市街を囲む大通り）: 旧市街を南と東から回る並木の環状の大通り
- *   （`ring`。車道と歩道）と、その南に面した大きな広場（ツリー）。サイトの入口9軒は広場の北（環状の大通りの向かい）に5軒、
- *   南に4軒。広場の西の角に城壁の門と、ティラナの塗った集合住宅（1階が飲食店街）
+ *   （`ring`）と、その南に面した広場（ツリー）。広場の北の辺に隊商宿（宿と台所。中庭の口が環状の大通りに開く）、
+ *   その東の石段の上に名所写真家の塔（広場を見下ろす）、南の辺のまん中は島の外へ出る大通りが入る口で、口の西に乗り場の
+ *   バスターミナル、東に売店（VU-57 の改め。乗り場→宿・宿→売店は歩いて 5 秒）。サイトの入口は広場のまわり
  * - **新市街**（南の平地から海まで。ソフィアの大通り・ブカレストのカレア・ヴィクトリエイ）: 東西の大通り2本（`boulevard`・
- *   `seafront`）と南北の大通り3本の格子。そろった街区・公園（あずまや・ペットの家）・売店・ショート編集所・大通りのカフェ、
- *   東の端に島の外へ出る大通りの入口のバスターミナル（初めて降りる所）
+ *   `seafront`）と南北の大通り3本の格子に、街区を前庭 40・間 100 で詰める。公園（あずまや）と、その向かいに
+ *   大通りのカフェとペットの家、東にショート編集所
  * - **町の外**: 川の西の畑と岩の丘の城、北東の丘の原（養蜂の巣箱）、東の外れの粉ひき小屋と畑、南の海沿いのオリーブの林。
  *   森（木の群）は町の外だけ（VU-54）
  *
@@ -95,53 +96,37 @@ const RING: XY[] = [
 ];
 const Y_RING = 1770;
 /** 新市街の大通り（東西）。北が島の外へ出る大通り、南が海沿いの大通り */
-const Y_BLVD = 2480;
-const Y_SEA = 2930;
-/** 新市街の東の通り（東の街区の前） */
+const Y_BLVD = 2450;
+const Y_SEA = 2830;
+/** 新市街の東の通り（広場の東の口から東の街区の前へ） */
 const Y_EAST = 2100;
-/** 南北の大通り（新市街の格子）。西・まん中（広場の南の大通り）・東 */
-const X_B1 = 2650;
-const X_B2 = 3505;
-const X_B3 = 4760;
+/**
+ * 南北の大通り（新市街の格子）。西・まん中（広場の南の口から島の外へ出る大通りへ。乗り場と売店がこの口の両わき）・東
+ */
+const X_B1 = 2520;
+const X_B2 = 3420;
+const X_B3 = 4880;
 /** 旧市街の市場の通り（チャルシヤ） */
 const Y_BAZAAR = 1510;
+/** 川沿いの路地（市場の通りから旧市街のすそを南へ下り、島の外へ出る大通りを渡って公園へ）の x */
+const X_RIVER_LANE = 2120;
 
-/** 旧市街の路地（曲がって走る。点の y は斜面に沿って揺らした） */
-const LANE1: XY[] = [
-  [2690, 1402],
-  [3000, 1388],
-  [3350, 1405],
-  [3700, 1390],
-  [4050, 1404],
-  [4400, 1392],
-  [4760, 1402],
-  [4990, 1396],
-];
-const LANE2: XY[] = [
-  [1640, 1205],
-  [1900, 1190],
-  [2250, 1212],
-  [2600, 1195],
-  [2950, 1215],
-  [3300, 1198],
-  [3650, 1214],
-  [4000, 1196],
-  [4350, 1210],
-  [4700, 1195],
-  [5040, 1205],
-];
-const LANE3: XY[] = [
-  [1760, 992],
-  [2100, 980],
-  [2450, 998],
-  [2800, 984],
-  [3150, 1000],
-  [3500, 986],
-  [3850, 1000],
-  [4200, 988],
-  [4600, 1000],
-  [5060, 990],
-];
+/**
+ * **斜面の等高線**（旧市街の路地はこれに沿って曲がる。VU-50）。山すその斜面のうねり（幅 1,400 で ±16）と、
+ * 西の川へ下がる肩（x 2,350 から西へ最大 34）。3本の路地は同じ等高線を段ごとにずらすので、間の家並みの奥行きはどこでもそろう
+ */
+const contour = (x: number) => 16 * Math.sin((2 * Math.PI * (x - 1700)) / 1400) + 34 * Math.max(0, (2350 - x) / 650);
+/** 等高線の路地（x0〜x1 を 100 ごとに、基準の y から等高線に沿わせる） */
+const contourLane = (x0: number, x1: number, base: number): XY[] => {
+  const out: XY[] = [];
+  for (let x = x0; x < x1; x += 100) out.push([x, Math.round(base + contour(x))]);
+  out.push([x1, Math.round(base + contour(x1))]);
+  return out;
+};
+/** 旧市街の路地（下の路地は境目の広場の北、斜面の路地、いちばん高い路地は山すそ） */
+const LANE1: XY[] = contourLane(2700, 4990, 1384);
+const LANE2: XY[] = contourLane(1640, 5040, 1192);
+const LANE3: XY[] = contourLane(1760, 5060, 990);
 
 /** 折れ線の x での y（東西の通り） */
 function yAt(pts: readonly XY[], x: number): number {
@@ -169,7 +154,11 @@ const path = (id: string, grade: RoadGrade, surface: Surface, pts: XY[], w: numb
 const steps = (id: string, x: number, top: number, bottom: number): PathDef => path(id, "lane", "steps", [[x, top], [x, bottom]], W_LANE, "old");
 
 /* ---------------------------------------------------------------- 広場（境目の広場） */
-const SQUARE = { x: 3500, y: 2000, rx: 430, ry: 165 } as const;
+/**
+ * 広場は環状の大通りの南に面する（北の辺に隊商宿の中庭の口、南の辺のまん中に島の外へ出る大通りが入る口。VU-57）。
+ * 南北を詰めて、宿の口から乗り場・売店まで歩いて 5 秒に収める
+ */
+const SQUARE = { x: 3420, y: 1960, rx: 440, ry: 105 } as const;
 
 /* ---------------------------------------------------------------- 建物の作り手 */
 /**
@@ -229,102 +218,138 @@ function row(x0: number, ws: number[], gap = NEW_GAP): number[] {
   }
   return out;
 }
-/** 北の5軒（環状の大通りの北側。正面は広場へ） */
-const N_ROW = [170, 150, 280, 300, 300];
-const N_X0 = 2760;
-/** ティラナの塗った集合住宅（飲食店街 s1 の1階）の幅。北の4軒めの東どなり（広場の北東の角に面する） */
-const TIRANA_W = 240;
-const [NX1, NX2, NX3, NX4, TIRANA_X, NX5] = row(N_X0, [...N_ROW.slice(0, 4), TIRANA_W, N_ROW[4]]);
+/** 環状の大通りの北側の戸口 y（北の家並みと隊商宿の中庭の口） */
 const N_DOOR = Y_RING - W_RING / 2 - NEW_YARD;
-/** 南の4軒（島の外へ出る大通りの北側。背は広場に向く） */
-const S_ROW = [270, 310, 320, 310];
-const S_X0 = SQUARE.x - (S_ROW.reduce((a, b) => a + b, 0) + NEW_GAP * 3) / 2;
-const [SX1, SX2, SX3, SX4] = row(S_X0, S_ROW);
+/** 島の外へ出る大通りの北側の戸口 y（南の家並み・乗り場・売店） */
 const S_DOOR = Y_BLVD - W_AV / 2 - NEW_YARD;
+/** 東の通りの北側の戸口 */
+const EAST_DOOR = Y_EAST - W_ALLEY / 2 - NEW_YARD;
+/** 広場の西の路地（広場の西の辺から西の南北の大通りへ）の y と、北側の戸口 */
+const Y_SQUARE_W = 2110;
+const SQW_DOOR = Y_SQUARE_W - W_ALLEY / 2 - NEW_YARD;
+
+/**
+ * 北の家並み（環状の大通りの北側。正面は広場へ）。西から 城壁の門の石段・住人の家・隊商宿の中庭・塔の石段・
+ * ティラナの塗った集合住宅（飲食店街 s1 の1階）・配信の時計塔・歩いた国の隊商宿
+ */
+const FRIENDS_X = 2895;
+const TIRANA_W = 240;
+const [TIRANA_X, STREAMS_X, MAP_X] = row(3610, [TIRANA_W, 150, 280]);
+/**
+ * 南の家並み（島の外へ出る大通りの北側。背は広場に向く）。広場の南の口（まん中の南北の大通り）の西に乗り場の
+ * バスターミナル、東に売店。その外に、伝説の円堂（西）・グッズ・リクエストの板（東）
+ */
+const TERMINAL_W = 340;
+const TERMINAL_X = X_B2 - W_AV2 / 2 - 20 - TERMINAL_W / 2;
+const STORE_W = 340;
+const STORE_X = X_B2 + W_AV2 / 2 + 20 + STORE_W / 2;
+const LEGENDS_X = TERMINAL_X - TERMINAL_W / 2 - NEW_GAP - 125;
+const [GOODS_X, BOARD_X] = row(STORE_X + STORE_W / 2 + NEW_GAP, [320, 310]);
+/** 乗り場と売店の立つ所（広場の南の口の両わき。建物の背の脇で、広場から見える所） */
+const MOUTH_Y = 2105;
+const TERMINAL_STAND: XY = [X_B2 - W_AV2 / 2 + 20, MOUTH_Y];
+const STORE_STAND: XY = [X_B2 + W_AV2 / 2 - 20, MOUTH_Y];
+/** 東の通りの北側（広場の東の口の外）: 料理の思い出の食堂・アプリの工房 */
+const [KITCHEN_X, APPS_X] = row(3960, [300, 300]);
 
 const TOWN: IslandDef["town"] = {
-  friends: house("ring", NX1, N_DOOR, 170, 150, 320, "residents-ohrid-house", "below"),
-  streams: house("ring", NX2, N_DOOR, 150, 150, 330, "streams-clock-tower"),
-  map: house("ring", NX3, N_DOOR, 280, 200, 330, "walked-countries-han"),
-  kitchen: house("ring", NX4, N_DOOR, 300, 190, 300, "cooked-dishes-mehana"),
-  apps: house("ring", NX5, N_DOOR, 300, 180, 280, "apps-workshop"),
-  legends: house("boulevard", SX1, S_DOOR, 270, 200, 300, "legends-rotunda"),
-  about: house("boulevard", SX2, S_DOOR, 310, 190, 290, "about-ayato-house"),
-  goods: house("boulevard", SX3, S_DOOR, 320, 160, 270, "goods-xmas-chalet"),
-  board: house("boulevard", SX4, S_DOOR, 310, 70, 270, "requests-board", "below"),
+  friends: house("ring", FRIENDS_X, N_DOOR, 170, 150, 320, "residents-ohrid-house", "below"),
+  streams: house("ring", STREAMS_X, N_DOOR, 150, 150, 330, "streams-clock-tower"),
+  map: house("ring", MAP_X, N_DOOR, 280, 170, 330, "walked-countries-han"),
+  kitchen: house("east-street", KITCHEN_X, EAST_DOOR, 300, 140, 300, "cooked-dishes-mehana"),
+  apps: house("east-street", APPS_X, EAST_DOOR, 300, 140, 280, "apps-workshop"),
+  legends: house("boulevard", LEGENDS_X, S_DOOR, 250, 150, 300, "legends-rotunda"),
+  about: house("square-w", 2755, SQW_DOOR, 300, 130, 290, "about-ayato-house"),
+  goods: house("boulevard", GOODS_X, S_DOOR, 320, 150, 270, "goods-xmas-chalet"),
+  board: house("boulevard", BOARD_X, S_DOOR, 310, 70, 270, "requests-board", "below"),
 };
-/** 広場の南の4軒のあいだの路地（広場から島の外へ出る大通りへ）のまん中の x */
-const S_GAPS = [SX1 + S_ROW[0] / 2 + NEW_GAP / 2, SX2 + S_ROW[1] / 2 + NEW_GAP / 2, SX3 + S_ROW[2] / 2 + NEW_GAP / 2];
-/** 北の5軒のあいだ（石段が抜ける所）のまん中の x */
-const N_GAPS = [NX1 + N_ROW[0] / 2 + NEW_GAP / 2, NX2 + N_ROW[1] / 2 + NEW_GAP / 2, NX3 + N_ROW[2] / 2 + NEW_GAP / 2, NX4 + N_ROW[3] / 2 + NEW_GAP / 2];
 
-/* ---------------------------------------------------------------- 旧市街のすそ: 隊商宿（宿と台所。VU-57） */
-const INN_X = 2010;
-const INN_DOOR = 1815;
-const INN_W = 330;
-const INN_D = 160;
+/* ---------------------------------------------------------------- 広場の北の辺: 隊商宿（宿と台所。VU-57） */
+/** 隊商宿の中庭の口（環状の大通りの北のふち）。中庭をはさんで北に宿の棟 */
+const INN_X = 3260;
+const INN_DOOR = 1540;
+const INN_W = 340;
+const INN_D = 100;
 const INN_H = 285;
-/** 宿の中庭（台所。コンロを並べる）。宿の正面の南。南は環状の大通りへ開く */
-const COURT = { x: INN_X, y: 1880, rx: 175, ry: 58 } as const;
-export const INN: HouseDef = { ...house("inn-court", INN_X, INN_DOOR, INN_W, INN_D, INN_H, "han"), stand: [INN_X, INN_DOOR + 30] };
+/** 宿の中庭（台所。コンロを並べる）。宿の棟の正面の南。南は環状の大通りへ開く */
+const COURT = { x: INN_X, y: 1615, rx: 200, ry: 72 } as const;
+/**
+ * **中庭のコンロの置き場**（K-70・V-C03-8。`district.ts` の `STOVES4` がこの並び）。中庭の口（宿の立つ所）から近い順に、
+ * はじめの3台（K-70 の段1）は口の両わきの前の列と奥の列の西、4台めは奥の列の東、共同クエストで増える2台は中庭の両はし。
+ * 奥の列は前の列の絵の上のふちより奥に置き、前のコンロの絵が奥に立つ人を隠さない。まん中（口から宿の戸口への通り道）は空ける
+ */
+const STOVE_SLOTS: XY[] = (
+  [
+    [-75, 45],
+    [75, 45],
+    [-80, -35],
+    [100, -35],
+    [-165, 5],
+    [165, 5],
+  ] as XY[]
+).map(([dx, dy]) => [COURT.x + dx, COURT.y + dy]);
+/** はじめから開いているコンロの数（K-70 の段1）。島の絵は、遊ぶ人の段を受けるまでこの数を開いた姿で描く */
+const STOVES_OPEN_AT_START = 3;
+/** 宿の立つ所は中庭の口（環状の大通りの北の歩道。広場から見える） */
+export const INN: HouseDef = { ...house("inn-court", INN_X, INN_DOOR, INN_W, INN_D, INN_H, "han"), stand: [INN_X, 1700] };
 
 /* ---------------------------------------------------------------- 旧市街の市場の通り（チャルシヤ） */
 const BAZAAR_X0 = 1720;
-const BAZAAR_X1 = 2640;
+const BAZAAR_X1 = 2790;
 const BAZAAR_DOOR = Y_BAZAAR - W_ALLEY / 2 - 8;
-/** レシピ屋（市場の通りの北側。スコピエの店の東どなり。いまの絵） */
-const RECIPE: HouseDef = house("bazaar", 2265, BAZAAR_DOOR, 210, 150, 290, "recipe-shop", "roof", STAND_OLD + 8);
-/** スコピエの1階の店（飲食店街 s2）。市場の通りの北側の西のはし、石段の両わき（石段を上がると浴場の中庭と塔。V-D05-5） */
+/** レシピ屋（市場の通りの北側の東のはし。城壁の門の石段の西どなりで、門を下りれば宿の中庭。いまの絵） */
+const RECIPE: HouseDef = house("bazaar", 2610, BAZAAR_DOOR, 210, 150, 290, "recipe-shop", "roof", STAND_OLD + 8);
+/** スコピエの1階の店（飲食店街 s2）。市場の通りの北側の西のはし、石段の両わき（石段を上がると浴場の中庭。V-D05-5） */
 const SKOPJE_SHOPS: [number, number][] = [
   [1850, 130],
   [2075, 150],
 ];
+/** 料理通りの奥の店（西のスコピエの店）の前の立つ所（物語の第7話で子猫が待つ所） */
+const EAT_BACK: XY = [SKOPJE_SHOPS[0][0], BAZAAR_DOOR + STAND_OLD + 8];
 /** 市場（屋台は通りの北のふちに並ぶ。立つ所は通りの上） */
-const MARKET_X = 2480;
+const MARKET_X = 2400;
 
 /* ---------------------------------------------------------------- 新市街 */
-/** 売店（島の外へ出る大通りの北側・西の街区。いまの絵） */
-const STORE: HouseDef = house("boulevard", 2400, S_DOOR, 340, 170, 270, "discount-store");
-/** 公園（砂利。あずまやと、脇にペットの家） */
-/** 大通りのカフェの x（公園の向かい） */
-const CAFE_X = 1990;
-const PARK: AreaDef = { id: "park", x: 1990, y: 2705, rx: 290, ry: 110, surface: "gravel" };
+/** 売店（広場の南の口の東。いまの絵）。立つ所は口の東の歩道 */
+const STORE: HouseDef = { ...house("boulevard", STORE_X, S_DOOR, STORE_W, 150, 270, "discount-store"), stand: STORE_STAND };
+/** 公園（砂利。あずまや）。島の外へ出る大通りの南、川沿いの路地の続きの小道が抜ける */
+const PARK: AreaDef = { id: "park", x: 1990, y: 2640, rx: 290, ry: 100, surface: "gravel" };
 const SEA_DOOR = Y_SEA - W_AV / 2 - NEW_YARD;
-const PET_SHOP: HouseDef & { site: string } = { ...house("seafront", 2440, SEA_DOOR, 250, 170, 280, "pet-shop"), site: "park" };
-/** バスターミナル（島の外へ出る大通りの東の端の北側。屋根つきの乗り場と車寄せ） */
-const TERMINAL_X = 5520;
-const TERMINAL_W = 400;
-/** 東の通りの北側の戸口 */
-const EAST_DOOR = Y_EAST - W_ALLEY / 2 - NEW_YARD;
+/** 大通りのカフェ（公園の向かいの西の角）と、ペットの家（公園の北東の角の向かい。川沿いの路地の東の角） */
+const CAFE_X = 1945;
+const PET_SHOP: HouseDef & { site: string } = { ...house("boulevard", X_RIVER_LANE + W_LANE / 2 + 10 + 125, S_DOOR, 250, 160, 280, "pet-shop"), site: "park" };
 
 /**
- * 名所写真家の塔（いちばん高い路地の西。滝のそば）と浴場（斜面の路地の西）の x。市場の通りの西の石段で
- * 飲食店街 → 浴場の中庭 → 塔が一続きになる（休む場所は入店と撮影の場所から歩いてすぐ。V-D05-5）
+ * 名所写真家の塔（旧市街のすその段の上。宿の棟とティラナの集合住宅のあいだの石段を上がった所で、広場を見下ろす。VU-57）と
+ * 浴場（斜面の路地の西）の x。塔の石段の下（環状の大通りの北の歩道）が境目の広場の休む場所
  */
-const TOWER_X = 1880;
+const TOWER_X = 3550;
+const TOWER_W = 100;
+/** 塔の戸口の y（石段の上の段）。塔の立つ所は環状の大通りの帯（中心から 190）の外で、旧市街 */
+const TOWER_DOOR = 1545;
 const HAMMAM_X = 2110;
 const HAMMAM_W = 220;
-/** 石段の x（市場の通りの西・城壁の門・北の5軒のあいだ・ティラナの西・東の端） */
-const STEP_X = { w: 1960, gate: 2670, e: 0, c: 0, ne: 0, far: 5020 };
+/** 石段の x（市場の通りの西・城壁の門・宿の西・塔・北の家並みのあいだ・東の角・東の端） */
+const STEP_X = { w: 1960, gate: 2760, innW: 3020, tower: 3462, mid: 3820, ne: 4560, far: 5020 };
 
 /* ---------------------------------------------------------------- 施設の建物（型で描く。VU-57） */
 const FACILITIES: HomeDef[] = [
   /* 隊商宿（宿。中庭は正面の南） */
   { ...facility("inn-han", "old", "han", "inn-court", INN_X, INN_DOOR, INN_W, INN_D, INN_H, "facility", "inn"), stand: INN.stand },
-  /* 名所写真家の塔（いちばん高い路地のまん中。背 450〜600・上に開いた展望の階） */
-  facility("tower", "old", "tower", "old-lane-3", TOWER_X, Math.round(yAt(LANE3, TOWER_X) - W_LANE / 2 - 8), 120, 90, 540, "tower", "tower", STAND_OLD),
+  /* 名所写真家の塔（旧市街のすその段の上。背 450〜600・上に開いた展望の階） */
+  facility("tower", "old", "tower", "tower-terrace", TOWER_X, TOWER_DOOR, TOWER_W, 90, 540, "tower", "tower", STAND_OLD),
   /* 浴場（休む場所の中庭の北） */
   facility("hammam", "old", "hammam", "old-lane-2", HAMMAM_X, Math.round(yAt(LANE2, HAMMAM_X) - W_LANE / 2 - 8), HAMMAM_W, 95, 260, "old", "rest-oldtown", STAND_OLD),
   /* スコピエの1階の店（飲食店街 s2） */
   ...SKOPJE_SHOPS.map(([x, w], i) => facility(`shop-skopje-${i + 1}`, "old", `shop-old-${i + 1}`, "bazaar", x, BAZAAR_DOOR, w, 110, 240 + i * 20, "old", "eat:oldtown", STAND_OLD + 8)),
-  /* ティラナの塗った集合住宅（飲食店街 s1 の1階。環状の大通りの北側） */
+  /* ティラナの塗った集合住宅（飲食店街 s1 の1階。環状の大通りの北側、塔の石段の東どなり） */
   facility("tirana-block", "new", "tirana-block", "ring", TIRANA_X, N_DOOR, TIRANA_W, 160, 330, "new", "eat:ring"),
-  /* ショート編集所（新市街の大通りの事務所の1階）。広場の南の4軒の東どなり */
-  facility("office-studio", "new", "office-studio", "boulevard", SX4 + S_ROW[3] / 2 + NEW_GAP + 130, S_DOOR, 260, 170, 340, "new", "seedShed"),
-  /* 大通りのカフェ（飲食店街 s3。ソフィアとブカレスト）。大通りの西の街区、公園の向かい（休む場所のあずまやから歩いてすぐ。V-D05-5） */
-  facility("cafe-block", "new", "cafe-block", "boulevard", CAFE_X, S_DOOR, 280, 140, 350, "new", "eat:newtown"),
-  /* バスターミナル（乗り場） */
-  facility("bus-terminal", "new", "bus-terminal", "boulevard", TERMINAL_X, S_DOOR, TERMINAL_W, 170, 300, "facility", "busstop"),
+  /* ショート編集所（新市街の大通りの事務所の1階）。東の南北の大通りの東どなり */
+  facility("office-studio", "new", "office-studio", "boulevard", X_B3 + W_AV2 / 2 + 50 + 130, S_DOOR, 260, 150, 340, "new", "seedShed"),
+  /* 大通りのカフェ（飲食店街 s3。ソフィアとブカレスト）。公園の向かい（休む場所のあずまやから歩いてすぐ。V-D05-5） */
+  facility("cafe-block", "new", "cafe-block", "boulevard", CAFE_X, S_DOOR, 270, 110, 350, "new", "eat:newtown"),
+  /* バスターミナル（乗り場）。立つ所は広場の南の口の西の歩道 */
+  { ...facility("bus-terminal", "new", "bus-terminal", "boulevard", TERMINAL_X, S_DOOR, TERMINAL_W, 150, 300, "facility", "busstop"), stand: TERMINAL_STAND },
   /* 公園のあずまや（休む場所） */
   facility("gazebo", "new", "gazebo", "park-path", PARK.x, PARK.y - 10, 130, 70, 190, "pavilion", "rest-newtown", 44),
 ];
@@ -339,16 +364,16 @@ const L1D = (x: number) => Math.round(yAt(LANE1, x) - W_LANE / 2 - 8);
 const STAIRS: { x: number; lanes: ("old-lane-1" | "old-lane-2" | "old-lane-3" | "bazaar")[] }[] = [
   { x: STEP_X.w, lanes: ["old-lane-2", "bazaar"] },
   { x: STEP_X.gate, lanes: ["old-lane-2", "old-lane-1"] },
-  { x: N_GAPS[0], lanes: ["old-lane-1"] },
-  { x: N_GAPS[2], lanes: ["old-lane-2", "old-lane-1"] },
-  { x: TIRANA_X - TIRANA_W / 2 - NEW_GAP / 2, lanes: ["old-lane-2", "old-lane-1"] },
+  { x: STEP_X.innW, lanes: [] },
+  { x: STEP_X.mid, lanes: ["old-lane-2", "old-lane-1"] },
+  { x: STEP_X.ne, lanes: ["old-lane-2", "old-lane-1"] },
   { x: STEP_X.far, lanes: ["old-lane-1"] },
 ];
 /** 路地ごとの東西のはし */
 const LANE_SPAN: Record<"old-lane-1" | "old-lane-2" | "old-lane-3", [number, number]> = {
   "old-lane-3": [1770, 5040],
   "old-lane-2": [1745, 5000],
-  "old-lane-1": [2705, 4975],
+  "old-lane-1": [2730, 4975],
 };
 type OldLane = keyof typeof LANE_SPAN;
 const laneDoor = (lane: OldLane, x: number) => (lane === "old-lane-1" ? L1D(x) : lane === "old-lane-2" ? L2D(x) : L3D(x));
@@ -381,11 +406,10 @@ function packLane(lane: OldLane, taken: [number, number][], wants: [string, Terr
   }
   return out;
 }
-const towerCut: [number, number] = [TOWER_X - 72, TOWER_X + 72];
 const hammamCut: [number, number] = [HAMMAM_X - HAMMAM_W / 2 - 10, HAMMAM_X + HAMMAM_W / 2 + 10];
 const OLD_PLOTS: PlotSite[] = [
   /* いちばん高い路地（山すそ）: 滝つぼの船着き場・白い大階段・クッキー屋台・湯の館 */
-  ...packLane("old-lane-3", [towerCut], [
+  ...packLane("old-lane-3", [], [
     ["canyon-boathouse", "lakeside", 380, 300, 2000],
     ["white-stairs", "slope", 300, 340, 2450],
     ["mountain-cookie-stand", "mountain-shoulder", 330, 300, 2900],
@@ -395,16 +419,16 @@ const OLD_PLOTS: PlotSite[] = [
   ...packLane("old-lane-2", [hammamCut], [
     ["spice-market", "bazaar-lane", 520, 300, 2150],
     ["cobble-street", "old-town-street", 380, 300, 2900],
-    ["drip-coffee", "old-town-street", 230, 300, 3400],
-    ["city-arch", "old-town-street", 280, 340, 3750],
+    ["drip-coffee", "old-town-street", 230, 300, 3300],
+    ["city-arch", "old-town-street", 280, 340, 3650],
     ["queue-diner", "old-town-street", 330, 300, 4200],
     ["light-bookstore", "old-town-street", 270, 340, 4600],
   ]),
   /* 下の路地（境目の広場の北）: テラスのカフェ・ヨーグルトの店・テラス */
   ...packLane("old-lane-1", [], [
     ["terrace-cafe", "old-town-street", 380, 300, 3850],
-    ["yogurt-shop", "old-town-street", 300, 300, 4200],
-    ["oldtown-terrace", "old-town-street", 330, 300, 3200],
+    ["yogurt-shop", "old-town-street", 300, 300, 4300],
+    ["oldtown-terrace", "old-town-street", 330, 300, 3150],
   ]),
 ];
 const PLOT_SITES: PlotSite[] = [
@@ -414,10 +438,10 @@ const PLOT_SITES: PlotSite[] = [
   plot("bridge:statue-bridge", "statue-bridge", "river", 1300, 2705, 360, 100, 300, { bridge: "statue-bridge", stand: [1530, 2645] }),
   plot("galleon-quay", "river-galleon", "river", 760, 2940, 480, 110, 320, { stand: [760, 2986], sign: [1020, 2994] }),
   /* 海沿いの大通り: 円柱の劇場・観覧車・劇場前の市・スケート場の大きな市 */
-  plot("seafront", "column-theatre", "square-facing", X_B1 + W_AV2 / 2 + 60 + 210, SEA_DOOR, 420, 200, 380),
-  plot("seafront", "ferris-wheel", "waterfront-park", X_B2 + W_AV2 / 2 + 60 + 195, SEA_DOOR, 390, 200, 480),
+  plot("seafront", "column-theatre", "square-facing", X_B1 + W_AV2 / 2 + 60 + 210, SEA_DOOR, 420, 170, 380),
+  plot("seafront", "ferris-wheel", "waterfront-park", X_B2 + W_AV2 / 2 + 60 + 195, SEA_DOOR, 390, 170, 480),
   plot("seafront", "xmas-market-theatre", "square-facing", X_B2 + W_AV2 / 2 + 60 + 390 + NEW_GAP + 180, SEA_DOOR, 360, 160, 300),
-  plot("seafront", "xmas-market-big", "beach", X_B3 + W_AV2 / 2 + 60 + 210, SEA_DOOR, 420, 180, 340),
+  plot("seafront", "xmas-market-big", "beach", X_B3 + W_AV2 / 2 + 60 + 210, SEA_DOOR, 420, 170, 340),
   /* 新市街の東の通り: サルマーレの食堂（ブカレストの大通りの食堂） */
   plot("east-street", "sarmale-diner", "old-town-street", X_B3 + W_AV2 / 2 + 60 + 165, EAST_DOOR, 330, 150, 300),
   /* 北東の丘の原: はちみつ祭り・宇宙カプセル */
@@ -426,70 +450,77 @@ const PLOT_SITES: PlotSite[] = [
 ];
 
 /* ---------------------------------------------------------------- 道の表 */
+/** 塔の石段の下（環状の大通りの北の歩道）の y */
+const RING_N = Y_RING - W_RING / 2 + 6;
 const PATHS: PathDef[] = [
   /* 境目: 環状の大通り（並木・車道と歩道） */
   path("ring", "avenue", "asphalt", RING, W_RING, "new"),
-  /* 新市街の東西の大通り（北は島の外へ出る大通り。東の端がバスターミナル） */
-  path("boulevard", "avenue", "asphalt", [[1660, Y_BLVD], [6020, Y_BLVD]], W_AV, "new"),
-  path("seafront", "avenue", "asphalt", [[1420, Y_SEA], [5760, Y_SEA]], W_AV, "new"),
-  /* 新市街の東の通り（東の街区の前。南北の東の大通りから、東の外れの畑と粉ひき小屋へ） */
-  path("east-street", "alley", "sidewalk", [[S_GAPS[2], Y_EAST], [5960, Y_EAST]], W_ALLEY, "new"),
-  /* 南北の大通り（西は環状の大通りから海へ。まん中は広場の南から。東は環状の大通りの東の角から） */
-  path("avenue-w", "avenue", "asphalt", [[X_B1, 1790], [X_B1, Y_SEA]], W_AV2, "new"),
-  path("avenue-c", "avenue", "asphalt", [[X_B2, Y_BLVD], [X_B2, Y_SEA]], W_AV2, "new"),
-  path("avenue-e", "avenue", "asphalt", [[X_B3, 1760], [X_B3, Y_SEA]], W_AV2, "new"),
-  /* 広場の南の路地（南の4軒のあいだ。広場から島の外へ出る大通りへ） */
-  ...S_GAPS.map((x, i) => path(`square-s${i + 1}`, "alley", "sidewalk", [[x, SQUARE.y + 40], [x, Y_BLVD]], W_ALLEY, "new")),
-  /* 旧市街: 市場の通り・2本の路地 */
+  /* 新市街の東西の大通り（北は島の外へ出る大通り。広場の南の口から南北の大通りで入る） */
+  path("boulevard", "avenue", "asphalt", [[1700, Y_BLVD], [6000, Y_BLVD]], W_AV, "new"),
+  path("seafront", "avenue", "asphalt", [[1700, Y_SEA], [5520, Y_SEA]], W_AV, "new"),
+  /* 新市街の東の通り（広場の東の口から東の街区の前へ、東の外れの畑と粉ひき小屋まで） */
+  path("east-street", "alley", "sidewalk", [[SQUARE.x + SQUARE.rx - 30, SQUARE.y + 30], [3940, Y_EAST], [5820, Y_EAST]], W_ALLEY, "new"),
+  /* 広場の西の路地（広場の西の辺から西の南北の大通りへ） */
+  path("square-w", "alley", "sidewalk", [[X_B1, Y_SQUARE_W], [2930, Y_SQUARE_W], [SQUARE.x - SQUARE.rx + 30, SQUARE.y + 35]], W_ALLEY, "new"),
+  /* 南北の大通り（西は環状の大通りから海へ。まん中は広場の南の口から。東は環状の大通りの東の角から） */
+  path("avenue-w", "avenue", "asphalt", [[X_B1, Math.round(yAt(RING, X_B1))], [X_B1, Y_SEA]], W_AV2, "new"),
+  path("avenue-c", "avenue", "asphalt", [[X_B2, SQUARE.y + 60], [X_B2, Y_SEA]], W_AV2, "new"),
+  path("avenue-e", "avenue", "asphalt", [[X_B3, 1700], [X_B3, Y_SEA]], W_AV2, "new"),
+  /* 旧市街: 市場の通り・3本の路地（等高線に沿って曲がる） */
   path("bazaar", "alley", "cobble-rough", [[1590, Y_BAZAAR], [BAZAAR_X1, Y_BAZAAR]], W_ALLEY, "old"),
   path("old-lane-2", "lane", "cobble-rough", LANE2, W_LANE, "old"),
   path("old-lane-3", "lane", "cobble-rough", LANE3, W_LANE, "old"),
   path("old-lane-1", "lane", "cobble-rough", LANE1, W_LANE, "old"),
-  /* 石段: 市場の通り → 路地 → いちばん高い路地。環状の大通りの北の5軒のあいだからも上がる */
+  /* 石段: 市場の通り → 路地 → いちばん高い路地。環状の大通りの北の家並みのあいだからも上がる */
   steps("steps-w", STEP_X.w, yAt(LANE3, STEP_X.w), Y_BAZAAR),
   steps("steps-gate", STEP_X.gate, yAt(LANE3, STEP_X.gate), yAt(RING, STEP_X.gate) - W_RING / 2 + 6),
-  steps("steps-e", N_GAPS[0], yAt(LANE2, N_GAPS[0]), Y_RING - W_RING / 2 + 6),
-  steps("steps-c", N_GAPS[2], yAt(LANE3, N_GAPS[2]), Y_RING - W_RING / 2 + 6),
-  steps("steps-ne", TIRANA_X - TIRANA_W / 2 - NEW_GAP / 2, yAt(LANE3, TIRANA_X - TIRANA_W / 2 - NEW_GAP / 2), Y_RING - W_RING / 2 + 6),
+  steps("steps-inn-w", STEP_X.innW, yAt(LANE1, STEP_X.innW), RING_N),
+  steps("steps-tower", STEP_X.tower, yAt(LANE1, STEP_X.tower), RING_N),
+  steps("steps-mid", STEP_X.mid, yAt(LANE3, STEP_X.mid), yAt(LANE1, STEP_X.mid)),
+  steps("steps-ne", STEP_X.ne, yAt(LANE3, STEP_X.ne), RING_N),
+  /* 塔の前の段（塔の石段の中ほどから東へ。広場を見下ろす） */
+  path("tower-terrace", "lane", "cobble-rough", [[STEP_X.tower, TOWER_DOOR + 35], [TOWER_X + 60, TOWER_DOOR + 35]], W_LANE, "old"),
   steps("steps-far-e", STEP_X.far, yAt(LANE2, STEP_X.far), yAt(RING, STEP_X.far) - 30),
-  /* 宿の戸口の前（中庭の北のふち）と、中庭の南の口から環状の大通りへ */
-  path("inn-court", "lane", "cobble-rough", [[COURT.x - 110, INN_DOOR + 35], [COURT.x + 110, INN_DOOR + 35]], W_LANE, "old"),
-  path("inn-gate", "lane", "cobble-rough", [[COURT.x + 40, COURT.y + 40], [COURT.x + 40, yAt(RING, COURT.x + 40)]], W_LANE, "old"),
-  /* 宿の西の脇から市場の通りへ（川沿いの石段） */
-  /* 市場の通りから隊商宿の中庭へ下りる路地（市場で買って、すぐコンロへ） */
-  path("han-lane", "lane", "cobble-rough", [[2215, Y_BAZAAR], [2215, COURT.y]], W_LANE, "old"),
-  path("inn-river", "lane", "cobble-rough", [[COURT.x - COURT.rx - 30, COURT.y], [1760, 1700], [1760, Y_BAZAAR]], W_LANE, "old"),
+  /* 宿の戸口の前（中庭の北のふち）と、中庭の口から環状の大通りへ */
+  path("inn-court", "lane", "cobble-rough", [[COURT.x - 40, INN_DOOR + 35], [COURT.x + 40, INN_DOOR + 35]], W_LANE, "old"),
+  path("inn-gate", "lane", "cobble-rough", [[COURT.x, INN_DOOR + 35], [COURT.x, RING_N]], W_LANE, "old"),
+  /* 旧市街のすそ: 川沿いの路地（市場の通りから南へ。環状の大通りと島の外へ出る大通りを渡り、公園の小道へ続く）と、
+     市場の通りの西の橋のたもとから川沿いを下りて川沿いの路地へ出るすその路地 */
+  path("river-lane", "lane", "cobble-rough", [[X_RIVER_LANE, Y_BAZAAR], [X_RIVER_LANE, Y_BLVD]], W_LANE, "old"),
+  path("old-lane-0", "lane", "cobble-rough", [[1770, Y_BAZAAR + 30], [1790, 1740], [X_RIVER_LANE, 1770], [2330, yAt(RING, 2330) - W_RING / 2 + 6]], W_LANE, "old"),
   /* 町の外: 川の西の畑の道（環状の大通りの橋から北の城の丘へ・南の帆船の船着き場へ） */
-  path("west-road", "alley", "packed-snow", [[1450, 2200], [1150, 2140], [900, 1800], [760, 1420], [700, 1240]], W_ALLEY),
+  path("west-road", "alley", "packed-snow", [[1450, 2200], [1150, 2140]], W_ALLEY),
   path("fortress-trail", "lane", "packed-snow", [[700, 1240], [1000, 1220], [1606, 1205]], W_LANE),
-  path("galleon-quay", "alley", "boardwalk", [[730, 3020], [1000, 3020], [1240, 2970], [1420, 2930]], W_ALLEY),
+  path("galleon-quay", "alley", "boardwalk", [[730, 3020], [1000, 3020], [1240, 2950], [1420, 2880], [1700, Y_SEA]], W_ALLEY),
   path("field-lane", "alley", "packed-snow", [[1150, 2140], [1110, 2470], [1180, 2640]], W_ALLEY),
   /* 銅像の橋の東のたもとから公園へ */
   path("statue-walk", "alley", "gravel", [[1460, 2640], [PARK.x - PARK.rx + 20, 2660]], W_ALLEY, "new"),
   /* 町の外: 北東の丘の原の道（環状の大通りの北の端から東へ） */
   path("meadow-road", "alley", "packed-snow", [[5140, 1150], [6040, 1150]], W_ALLEY),
-  /* 海沿いの大通りの南の浜の小道（オリーブの林） */
-  path("olive-walk", "alley", "gravel", [[1700, 3060], [2400, 3075], [3100, 3070], [3800, 3080], [4500, 3070], [5200, 3050]], W_ALLEY),
-  ...[2100, 3000, 3900, 4900].map((x, i) => path(`olive-step-${i + 1}`, "alley", "gravel", [[x, Y_SEA + W_AV / 2 - 4], [x, yAt([[1700, 3060], [2400, 3075], [3100, 3070], [3800, 3080], [4500, 3070], [5200, 3050]], x)]], W_ALLEY)),
-  /* 公園の小道（砂利。公園の東西を、島の外へ出る大通りと海沿いの大通りへ） */
-  path("park-walk", "alley", "gravel", [[PARK.x - 190, Y_BLVD + W_AV / 2 - 4], [PARK.x - 190, Y_SEA - W_AV / 2 + 4]], W_ALLEY, "new"),
-  path("park-path", "alley", "gravel", [[PARK.x - 190, PARK.y + 80], [PARK.x + 230, PARK.y + 80]], 72, "new"),
+  /* 海沿いの大通りの南の歩道のふちがオリーブの林（浜の小道は置かない。大通りの南の歩道から揺する） */
+
+  /* 公園の小道（砂利。川沿いの路地の続きで、島の外へ出る大通りから海沿いの大通りへ。あずまやの前を東西に） */
+  path("park-walk", "alley", "gravel", [[X_RIVER_LANE, Y_BLVD + W_AV / 2 - 4], [X_RIVER_LANE, Y_SEA - W_AV / 2 + 4]], W_ALLEY, "new"),
+  path("park-path", "alley", "gravel", [[PARK.x - 190, PARK.y + 80], [X_RIVER_LANE, PARK.y + 80]], 72, "new"),
 ];
 
 /* ---------------------------------------------------------------- 面（広場・中庭・小さな広場） */
 const AREAS: AreaDef[] = [
   { id: "town-square", x: SQUARE.x, y: SQUARE.y, rx: SQUARE.rx, ry: SQUARE.ry, surface: "sidewalk" },
   { id: "kitchen-courtyard", x: COURT.x, y: COURT.y, rx: COURT.rx, ry: COURT.ry, surface: "cobble-rough" },
-  /* 浴場の前の中庭（旧市街の休む場所。下の路地の南） */
-  /* 境目の広場の休む場所（広場の北東の角のベンチ。ティラナの店の向かい） */
-  { id: "rest-ring", x: 3920, y: 1895, rx: 70, ry: 26, surface: "sidewalk" },
+  /* 境目の広場の休む場所（塔の石段の下の東の小さな前庭。ティラナの店の西どなりで、広場を見下ろす） */
+  { id: "rest-ring", x: TOWER_X, y: 1650, rx: 55, ry: 26, surface: "sidewalk" },
+  /* 浴場の前の中庭（旧市街の休む場所。斜面の路地の南） */
   { id: "rest-oldtown", x: HAMMAM_X - 30, y: Math.round(yAt(LANE2, HAMMAM_X) + W_LANE / 2 + 35), rx: 95, ry: 32, surface: "cobble-rough" },
   /* 旧市街の小さな広場（石段と路地の出会う所） */
-  { id: "old-square-w", x: 2650, y: yAt(LANE2, 2650) + 62, rx: 86, ry: 38, surface: "cobble-rough" },
-  { id: "old-square-c", x: N_GAPS[2], y: yAt(LANE2, N_GAPS[2]) + 64, rx: 80, ry: 36, surface: "cobble-rough" },
-  /* 公園と、バスターミナルの車寄せ */
+  { id: "old-square-w", x: 2650, y: Math.round(yAt(LANE2, 2650) + 62), rx: 86, ry: 38, surface: "cobble-rough" },
+  { id: "old-square-c", x: STEP_X.mid, y: Math.round(yAt(LANE2, STEP_X.mid) + 64), rx: 80, ry: 36, surface: "cobble-rough" },
+  /* 市場の裏庭（香辛料の棚）と、旧市街のすその菜園の中庭 */
+  { id: "market-yard", x: 2440, y: 1600, rx: 220, ry: 50, surface: "cobble-rough" },
+  { id: "old-garden", x: 1990, y: 1880, rx: 150, ry: 48, surface: "cobble-rough" },
+  /* 公園と、乗り場の車寄せ（広場の南の口） */
   PARK,
-  { id: "terminal-apron", x: TERMINAL_X, y: S_DOOR + 60, rx: 260, ry: 56, surface: "sidewalk" },
+  { id: "terminal-apron", x: X_B2, y: MOUTH_Y + 25, rx: 100, ry: 55, surface: "sidewalk" },
   /* 東の外れの粉ひき小屋の前庭 */
   { id: "mill-yard", x: 5760, y: 2190, rx: 140, ry: 50, surface: "packed-snow" },
 ];
@@ -515,8 +546,8 @@ function fillHomes(slots: Slot[], seed: number): HomeDef[] {
   for (const s of slots) {
     const old = s.zone === "old";
     const len = s.x1 - s.x0;
-    /* 区間いっぱいに詰める: 旧市街は幅 96〜150 を間 4〜26 で、新市街は幅 230〜420 を間 100 で、区間の両はしに合わせて割る */
-    const count = old ? Math.max(1, Math.round((len + 15) / 138)) : Math.max(1, Math.ceil((len + NEW_GAP) / (420 + NEW_GAP)));
+    /* 区間いっぱいに詰める: 旧市街は幅 96〜150 を間 4〜26 で、新市街は幅 240 を目安に間 100 で、区間の両はしに合わせて割る（VU-53） */
+    const count = old ? Math.max(1, Math.round((len + 15) / 138)) : Math.max(1, Math.floor((len + NEW_GAP) / (240 + NEW_GAP)));
     const gaps = Array.from({ length: count - 1 }, () => (old ? 4 + Math.round(r() * 22) : NEW_GAP));
     const raw = Array.from({ length: count }, () => (old ? 96 + r() * 54 : 1));
     const room = len - gaps.reduce((p, q) => p + q, 0);
@@ -601,33 +632,35 @@ const laneSlots = (lane: OldLane, door: (x: number) => number): Slot[] =>
     ([a, b]): Slot => ({ street: lane, zone: "old", x0: a, x1: b, door }),
   );
 
+/** 旧市街のすその路地の北側のふち */
+const OL0 = PATHS.find((p) => p.id === "old-lane-0")!.pts.slice(1);
+const L0E = edgeOf(OL0, W_LANE);
+/** 町の入口と店の建物（施設の型の外）の幅。並べる区間から除く */
+const townOn = (street: string, pad: number): [number, number][] =>
+  [...Object.values(TOWN), STORE, PET_SHOP, RECIPE].filter((h) => h.street === street).map((h) => span(h.x, h.footprint.w, pad));
+const avenueCuts = (pad: number): [number, number][] => [X_B1, X_B2, X_B3].map((x) => span(x, W_AV2, pad));
 const SLOTS: Slot[] = [
   ...laneSlots("old-lane-3", L3E),
   ...laneSlots("old-lane-2", L2E),
   ...laneSlots("old-lane-1", L1E),
-  /* 市場の通りの北側（レシピ屋とスコピエの店のあいだ） */
-  ...freeSpans(BAZAAR_X0 + 100, BAZAAR_X1 - 40, [span(RECIPE.x, RECIPE.footprint.w, OLD_PAD), ...cutsOn("bazaar", OLD_PAD), ...STAIRS.filter((st) => st.lanes.includes("bazaar")).map((st) => stairCut(st.x))]).map(
+  /* 市場の通りの北側（スコピエの店とレシピ屋のあいだ。市場の屋台の後ろ） */
+  ...freeSpans(BAZAAR_X0 + 100, STEP_X.gate - W_LANE / 2 - 8, [...townOn("bazaar", OLD_PAD), ...cutsOn("bazaar", OLD_PAD), ...STAIRS.filter((st) => st.lanes.includes("bazaar")).map((st) => stairCut(st.x))]).map(
     ([a, b]): Slot => ({ street: "bazaar", zone: "old", x0: a, x1: b, door: BZE }),
   ),
-  /* 新市街: 島の外へ出る大通りの北側 */
-  ...freeSpans(1700, 6000, [
-    span(STORE.x, STORE.footprint.w, NEW_PAD),
-    span(X_B1, W_AV2, NEW_PAD - 40),
-    [S_X0 - NEW_PAD, SX4 + S_ROW[3] / 2 + NEW_PAD],
-    span(X_B3, W_AV2, NEW_PAD - 40),
-    ...cutsOn("boulevard", NEW_PAD),
-  ], 230).map(([a, b]): Slot => ({ street: "boulevard", zone: "new", x0: a, x1: b, door: BVE })),
+  /* 旧市街のすその路地の北側（川沿いの路地の両わき） */
+  ...freeSpans(1830, 2300, [stairCut(X_RIVER_LANE)], 8).map(([a, b]): Slot => ({ street: "old-lane-0", zone: "old", x0: a, x1: b, door: L0E })),
+  /* 新市街: 島の外へ出る大通りの北側（広場の南の口から東西へ、街区を前庭 40・間 100 で詰める） */
+  ...freeSpans(1700, 5640, [...townOn("boulevard", NEW_PAD), ...cutsOn("boulevard", NEW_PAD), ...avenueCuts(NEW_PAD - 40), span(X_RIVER_LANE, W_LANE, 20)], 230).map(
+    ([a, b]): Slot => ({ street: "boulevard", zone: "new", x0: a, x1: b, door: BVE }),
+  ),
   /* 新市街: 海沿いの大通りの北側（名所のあいだ） */
-  ...freeSpans(1520, 5700, [
-    [1480, PARK.x + PARK.rx + 20],
-    span(PET_SHOP.x, PET_SHOP.footprint.w, NEW_PAD),
-    span(X_B1, W_AV2, NEW_PAD - 40),
-    span(X_B2, W_AV2, NEW_PAD - 40),
-    span(X_B3, W_AV2, NEW_PAD - 40),
-    ...cutsOn("seafront", NEW_PAD),
-  ], 230).map(([a, b]): Slot => ({ street: "seafront", zone: "new", x0: a, x1: b, door: SEE })),
+  ...freeSpans(1520, 5700, [[1480, PARK.x + PARK.rx + 20], ...avenueCuts(NEW_PAD - 40), ...cutsOn("seafront", NEW_PAD)], 230).map(
+    ([a, b]): Slot => ({ street: "seafront", zone: "new", x0: a, x1: b, door: SEE }),
+  ),
   /* 新市街: 東の通りの北側（東の街区） */
-  ...freeSpans(S_GAPS[2] + 100, 5700, [span(X_B3, W_AV2, NEW_PAD - 40), ...cutsOn("east-street", NEW_PAD)], 230).map(([a, b]): Slot => ({ street: "east-street", zone: "new", x0: a, x1: b, door: EAE })),
+  ...freeSpans(3960, 5700, [...townOn("east-street", NEW_PAD), ...avenueCuts(NEW_PAD - 40), ...cutsOn("east-street", NEW_PAD)], 230).map(
+    ([a, b]): Slot => ({ street: "east-street", zone: "new", x0: a, x1: b, door: EAE }),
+  ),
 ];
 
 /** 一般住宅（型で描く。種 1404） */
@@ -648,46 +681,48 @@ const g = (kind: "pick" | "shake", spot: number, group: GatherRow4["group"], foo
   x: foot[0],
   y: foot[1],
 });
+/** 路地の上の y（拾う所は路地の上に立って採る） */
+const onLane = (lane: readonly XY[], x: number, dy = 8): XY => [x, Math.round(yAt(lane, x) + dy)];
 export const GATHER_ROWS4: GatherRow4[] = [
-  /* 拾う 0〜5: 旧市街の家の中庭の菜園（トマト・パプリカ） */
-  g("pick", 0, "garden", "tomato", [2300, 1600]),
-  g("pick", 1, "garden", "paprika", [2560, 1600]),
-  g("pick", 2, "garden", "tomato", [3080, 1400]),
-  g("pick", 3, "garden", "paprika", [3960, 1395]),
-  g("pick", 4, "garden", "tomato", [4720, 1420]),
-  g("pick", 5, "garden", "tomato", [2380, 1270]),
-  /* 拾う 6〜7: パプリカの干し棚（旧市街の路地の脇） */
-  g("pick", 6, "rack", "paprika", [3449, 1259]),
-  g("pick", 7, "rack", "paprika", [4286, 1266]),
+  /* 拾う 0〜5: 旧市街の家の中庭の菜園（トマト・パプリカ）。すその菜園の中庭・市場の裏庭・下の路地・いちばん高い路地 */
+  g("pick", 0, "garden", "tomato", [1900, 1880]),
+  g("pick", 1, "garden", "paprika", [2600, 1610]),
+  g("pick", 2, "garden", "tomato", onLane(LANE1, 2900, 30)),
+  g("pick", 3, "garden", "paprika", onLane(LANE1, 4300, 30)),
+  g("pick", 4, "garden", "tomato", onLane(LANE2, 4820)),
+  g("pick", 5, "garden", "tomato", onLane(LANE3, 3300)),
+  /* 拾う 6〜7: パプリカの干し棚（斜面の路地の脇） */
+  g("pick", 6, "rack", "paprika", onLane(LANE2, 3450)),
+  g("pick", 7, "rack", "paprika", onLane(LANE2, 4286)),
   /* 拾う 8〜10: 市場の通りの脇と裏庭（香辛料の袋と棚） */
-  g("pick", 8, "spice", "spice", [1800, 1580]),
-  g("pick", 9, "spice", "spice", [2440, 1578]),
-  g("pick", 10, "spice", "spice", [2039, 1274]),
+  g("pick", 8, "spice", "spice", [1800, 1600]),
+  g("pick", 9, "spice", "spice", [2380, 1615]),
+  g("pick", 10, "spice", "spice", [2039, Math.round(yAt(LANE2, 2039) + 50)]),
   /* 拾う 11〜13: 森の縁の養蜂の巣箱（北東の丘の原・川の西） */
   g("pick", 11, "hive", "honey", [5319, 1072]),
   g("pick", 12, "hive", "honey", [5887, 1243]),
   g("pick", 13, "hive", "honey", [1000, 1300]),
-  /* 拾う 14〜16: 新市街の外れの粉ひき小屋（バスターミナルの東と南。VU-43 の乗り場のそば） */
+  /* 拾う 14〜16: 新市街の外れの粉ひき小屋（東の通りの東の端と、島の外へ出る大通りの東の端） */
   g("pick", 14, "mill", "flour", [5681, 2178]),
-  g("pick", 15, "mill", "flour", [5831, 2178]),
-  g("pick", 16, "mill", "flour", [5660, 2580]),
-  /* 拾う 17〜19: 境目と旧市街の中庭の菜園（広場の西の角・ティラナの裏・旧市街のまん中の路地） */
-  g("pick", 17, "garden", "tomato", [2441, 1982]),
-  g("pick", 18, "garden", "paprika", [4613, 1667]),
-  g("pick", 19, "garden", "tomato", [3686, 1266]),
-  /* 揺する 0〜3: 南の海沿いの斜面のオリーブの林 */
-  g("shake", 0, "olive", "olive", [2250, 3075], [2250, 3060]),
-  g("shake", 1, "olive", "olive", [3350, 3072], [3350, 3057]),
-  g("shake", 2, "olive", "olive", [4250, 3075], [4250, 3060]),
-  g("shake", 3, "olive", "olive", [1880, 3062], [1880, 3047]),
+  g("pick", 15, "mill", "flour", [5800, 2140]),
+  g("pick", 16, "mill", "flour", [5660, 2575]),
+  /* 拾う 17〜19: 境目と旧市街の中庭の菜園（広場の南西の角で乗り場のそば。VU-43・北の家並みの東のはし・下の路地のまん中） */
+  g("pick", 17, "garden", "tomato", [3200, 2075]),
+  g("pick", 18, "garden", "paprika", [4650, 1662]),
+  g("pick", 19, "garden", "tomato", onLane(LANE1, 3700, 4)),
+  /* 揺する 0〜3: 南の海沿いの大通りの南の歩道のふちのオリーブの林 */
+  g("shake", 0, "olive", "olive", [2250, Y_SEA + 118], [2250, Y_SEA + 103]),
+  g("shake", 1, "olive", "olive", [3350, Y_SEA + 118], [3350, Y_SEA + 103]),
+  g("shake", 2, "olive", "olive", [4250, Y_SEA + 118], [4250, Y_SEA + 103]),
+  g("shake", 3, "olive", "olive", [1880, Y_SEA + 118], [1880, Y_SEA + 103]),
   /* 掘る 4〜7: 町の外れの畑（川の西・東の外れ・南東の海沿い） */
   g("shake", 4, "field", "potato", [1060, 2300]),
   g("shake", 5, "field", "carrot", [1222, 2499]),
-  g("shake", 6, "field", "onion", [5908, 2166]),
-  g("shake", 7, "field", "garlic", [5700, 2830]),
-  /* 掘る 8〜9: 新市街と境目の集合住宅の家庭菜園 */
+  g("shake", 6, "field", "onion", [5860, 2200]),
+  g("shake", 7, "field", "garlic", [5480, Y_SEA + 118]),
+  /* 掘る 8〜9: 新市街と境目の集合住宅の家庭菜園（海沿いの名所のあいだ・広場の西の角で宿のそば） */
   g("shake", 8, "field", "potato", [4001, 2571]),
-  g("shake", 9, "field", "carrot", [2250, 2080]),
+  g("shake", 9, "field", "carrot", [2960, 1905]),
 ];
 /** 採集の置き物の絵（実っている姿・採ったあとの姿）。食材ごと。絵が届くまでは畑と作物の絵で仮に描く */
 const GATHER_ART: Record<string, [string, string]> = {
@@ -735,8 +770,8 @@ const TOWN_AREA: XY[][] = [
     [5400, 1900],
     [6060, 1980],
     [6060, 2620],
-    [5800, 3020],
-    [1420, 3020],
+    [5800, 2930],
+    [1420, 2930],
     [1420, 2560],
   ],
 ];
@@ -765,6 +800,9 @@ const DECOR_R4: Record<string, number> = {
   "city-gate": 0,
   "city-wall": 22,
   "courtyard-well": 16,
+  "court-stove-open": 0,
+  "court-stove-closed": 0,
+  "npc-kittens": 0,
   "flower-box": 6,
   cheshma: 16,
 };
@@ -812,8 +850,6 @@ const EATERY_FRONT: PropDef[] = [
 ];
 
 /* ---------------------------------------------------------------- 島の定義を組む */
-/** 島の外へ出る大通りの東の端（バスターミナルの前。乗り物はここから島の外へ） */
-const TERMINAL_STAND: XY = [TERMINAL_X, S_DOOR + STAND_NEW + 6];
 
 const HILLS: HillDef[] = [
   {
@@ -917,10 +953,10 @@ function base(): IslandDef {
       y: COURT.y,
       rx: COURT.rx,
       ry: COURT.ry,
-      gate: [INN_X, INN_DOOR + 6],
+      gate: [INN_X, RING_N - 10],
       east: [COURT.x + COURT.rx, COURT.y],
       west: [COURT.x - COURT.rx, COURT.y],
-      stand: [INN_X, COURT.y - 8],
+      stand: [INN_X, COURT.y + 35],
     },
     /* 野鳥冒険は外した（VU-59）。欄は型のために残し、桟橋の幅を 0 にして歩けなくする。描き手は `noErrand` で描かない */
     errand: { x: TERMINAL_STAND[0], y: TERMINAL_STAND[1], stand: TERMINAL_STAND, posts: [TERMINAL_STAND, TERMINAL_STAND], pier: { from: TERMINAL_STAND, to: TERMINAL_STAND, w: 0 } },
@@ -934,7 +970,7 @@ function base(): IslandDef {
     petShop: PET_SHOP,
     store: STORE,
     /* ショート編集所（事務所の1階。絵は型で描く `office-studio`）。種の小屋・動物病院・鶏小屋・畑は外した（VU-59） */
-    seedShed: house("boulevard", HOMES.find((h) => h.id === "office-studio")!.x, S_DOOR, 260, 170, 340, "office-studio"),
+    seedShed: house("boulevard", HOMES.find((h) => h.id === "office-studio")!.x, S_DOOR, 260, 150, 340, "office-studio"),
     vet: null,
     coop: null,
     farm: null,
@@ -1012,7 +1048,9 @@ function decorOf(geo: Geo4 | null): PropDef[] {
   const placed: PropDef[] = [];
   const clearOf = (x: number, y: number, r: number) => placed.every((p) => Math.hypot(p.x - x, p.y - y) > (p.r ?? 0) + r + 18);
   /* 並木: 環状の大通りの両がわ（歩道のふちの外）。広場の前と石段の口は空ける */
-  const ringTrees = rowTrees(RING, W_RING / 2 + 22, 118, "tree-linden-lights", "street-trees", (x, y) => !free(x, y, 6) || !clearOf(x, y, 14) || inPoly(x, y, [[SQUARE.x - SQUARE.rx - 40, 1600], [SQUARE.x + SQUARE.rx + 40, 1600], [SQUARE.x + SQUARE.rx + 40, 2200], [SQUARE.x - SQUARE.rx - 40, 2200]]));
+  /* 広場の前と宿の中庭の口（宿の棟から広場まで）は木を置かない（中庭の人と、口から広場への見通しをふさがない） */
+  const open = [Math.min(SQUARE.x - SQUARE.rx, COURT.x - COURT.rx) - 60, Math.max(SQUARE.x + SQUARE.rx, COURT.x + COURT.rx) + 60];
+  const ringTrees = rowTrees(RING, W_RING / 2 + 22, 118, "tree-linden-lights", "street-trees", (x, y) => !free(x, y, 6) || !clearOf(x, y, 14) || inPoly(x, y, [[open[0], 1500], [open[1], 1500], [open[1], 2200], [open[0], 2200]]));
   placed.push(...ringTrees);
   /* 新市街の大通りの並木（南の歩道のふち。島の外へ出る大通り・海沿いの大通り） */
   for (const y0 of [Y_BLVD + W_AV / 2 + 20, Y_SEA + W_AV / 2 + 20]) {
@@ -1020,12 +1058,10 @@ function decorOf(geo: Geo4 | null): PropDef[] {
       if (free(x, y0, 4) && clearOf(x, y0, 14)) placed.push(prop("street-trees", "tree-poplar", x, y0, placed.length % 2 === 1));
     }
   }
-  /* 街灯（広場のまわり・市場の通り・宿の中庭の口） */
+  /* 街灯（広場の東西の角・市場の通り） */
   for (const [x, y] of [
-    [SQUARE.x - 300, SQUARE.y - 130],
-    [SQUARE.x + 300, SQUARE.y - 130],
-    [SQUARE.x - 300, SQUARE.y + 130],
-    [SQUARE.x + 300, SQUARE.y + 130],
+    [SQUARE.x - SQUARE.rx - 25, SQUARE.y - 40],
+    [SQUARE.x + SQUARE.rx + 25, SQUARE.y - 40],
     [1980, Y_BAZAAR + 52],
     [2280, Y_BAZAAR + 52],
   ] as XY[])
@@ -1040,8 +1076,8 @@ function decorOf(geo: Geo4 | null): PropDef[] {
   const restOld = AREAS.find((a) => a.id === "rest-oldtown")!;
   placed.push(prop("rest-oldtown", "rest-bench", restOld.x - 70, restOld.y + 6), prop("rest-oldtown", "rest-bench", restOld.x + 70, restOld.y + 6, true), prop("rest-oldtown", "courtyard-well", restOld.x, restOld.y + 20));
   const restRing = AREAS.find((a) => a.id === "rest-ring")!;
-  placed.push(prop("rest-ring", "rest-bench", restRing.x - 50, restRing.y + 6), prop("rest-ring", "rest-bench", restRing.x + 50, restRing.y + 6, true));
-  placed.push(prop("rest-newtown", "rest-bench", PARK.x - 110, PARK.y + 20), prop("rest-newtown", "rest-bench", PARK.x + 110, PARK.y + 20, true));
+  placed.push(prop("rest-ring", "rest-bench", restRing.x - 45, restRing.y + 6), prop("rest-ring", "rest-bench", restRing.x + 45, restRing.y + 6, true));
+  placed.push(prop("rest-newtown", "rest-bench", PARK.x - 150, PARK.y + 20), prop("rest-newtown", "rest-bench", PARK.x + 60, PARK.y + 20, true));
   /* 公園の木（すもも。小道と面のふちを避ける） */
   for (const [dx, dy] of [[-250, -30], [-110, -70], [150, -70], [260, -10], [120, 130], [-70, 130]] as XY[]) {
     const x = PARK.x + dx;
@@ -1049,11 +1085,16 @@ function decorOf(geo: Geo4 | null): PropDef[] {
     if (!nearPath(x, y, 16) && clearOf(x, y, 14)) placed.push(prop("park", "tree-plum", x, y, dx > 0));
   }
   /* 市場の屋台・飲食店街の店構え・バスターミナルのバス */
-  placed.push(...STALLS, ...EATERY_FRONT, prop("terminal", "errand-coach", TERMINAL_X + 120, Y_BLVD + 30));
+  /* 宿の中庭のコンロ（はじめの段の数だけ開いた姿、残りは布をかぶせた姿。押すと宿の台所へ） */
+  STOVE_SLOTS.forEach(([x, y], i) => placed.push(prop("kitchen-stoves", i < STOVES_OPEN_AT_START ? "court-stove-open" : "court-stove-closed", x, y, i % 2 === 1, "kitchen")));
+  /* 子猫2匹（第7話。料理通りの奥の店の前。戸口の東の脇の軒下に座らせ、通りと遊ぶ人の立つ所はあける） */
+  placed.push(prop("story-kittens", "npc-kittens", EAT_BACK[0] + 34, BAZAAR_DOOR + 6));
+  /* バスは乗り場の建物の前（島の外へ出る大通り）に停まる */
+  placed.push(...STALLS, ...EATERY_FRONT, prop("terminal", "errand-coach", TERMINAL_X, Y_BLVD + 20));
   /* 城壁の門（市場の通りの東の端の石段の口。環状の大通りから旧市街へ入る門）と名残の壁 */
-  const gateX = 2670;
+  const gateX = STEP_X.gate;
   placed.push(prop("gate", "city-gate", gateX, yAt(RING, gateX) - W_RING / 2 - 6));
-  placed.push(prop("gate", "city-wall", 2330, yAt(RING, 2330) - W_RING / 2 - 36), prop("gate", "city-wall", 1850, yAt(RING, 1850) - W_RING / 2 - 30));
+  placed.push(prop("gate", "city-wall", 2650, yAt(RING, 2650) - W_RING / 2 - 30), prop("gate", "city-wall", 1850, yAt(RING, 1850) - W_RING / 2 - 30));
   /* 町の外の森（種つき。木は道・面・建物の足元と前・川・崖・採集の場所を避ける） */
   const r = rng(77);
   const KINDS = ["tree-fir-snow", "tree-fir-snow", "tree-birch-snow", "tree-poplar-winter", "tree-walnut-bare", "tree-fir-snow"];
@@ -1090,10 +1131,11 @@ export const PLAZA = SQUARE;
 export const RING_PATH: readonly XY[] = RING;
 export const TOWN_AREAS: readonly (readonly XY[])[] = TOWN_AREA;
 export const COURTYARD = COURT;
+export const STOVES_AT: readonly XY[] = STOVE_SLOTS;
 export const TERMINAL_AT: XY = TERMINAL_STAND;
 export const TOWER_AT: XY = FACILITIES.find((f) => f.id === "tower")!.stand;
 export const FACILITY_HOMES: readonly HomeDef[] = FACILITIES;
-export const OLD_GATE: XY = [2670, yAt(RING, 2670)];
+export const OLD_GATE: XY = [STEP_X.gate, yAt(RING, STEP_X.gate)];
 export const NEW_CROSS: XY = [X_B1, Y_BLVD];
 export const EAT_FRONTS = { oldtown: SKOPJE_SHOPS.map(([x]) => [x, BAZAAR_DOOR + STAND_OLD + 8] as XY), ring: [-55, 55].map((dx) => [TIRANA_X + dx, N_DOOR + STAND_NEW] as XY), newtown: [-60, 60].map((dx) => [CAFE_X + dx, S_DOOR + STAND_NEW] as XY) };
 export const REST_OLD = AREAS.find((a) => a.id === "rest-oldtown")!;
