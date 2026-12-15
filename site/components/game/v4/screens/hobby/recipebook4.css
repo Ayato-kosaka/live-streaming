@@ -6,3 +6,4 @@
 .hb5-cell.is-locked .u4-cell { position: relative; background: rgba(122, 90, 38, 0.08); }
 .rb4-lock { position: absolute; right: 4px; bottom: 4px; filter: drop-shadow(0 1px 0 rgba(91, 63, 21, 0.25)); }
 .hb5-cell-name.rb4-how { color: #7a5a26; font-size: 12px; font-weight: 800; line-height: 1.25; opacity: 1; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+.rb4-how-part { display: inline-block; }

@@ -92,7 +92,10 @@ function Cell({ h, it, onPick }: { h: Hobby4; it: Item4; onPick: (it: BookItem4)
             </svg>
           ) : null}
         </span>
-        <span className={how ? "hb5-cell-name rb4-how" : "hb5-cell-name is-shadow"}>{how ?? "？？？"}</span>
+        <span className={how ? "hb5-cell-name rb4-how" : "hb5-cell-name is-shadow"}>
+          {/* 2行になるときは「レシピ屋で／買える」と句の切れ目で折る（語の途中で折らない） */}
+          {how ? how.split(/(?<=で)/).map((p) => <span key={p} className="rb4-how-part">{p}</span>) : "？？？"}
+        </span>
       </li>
     );
   }
