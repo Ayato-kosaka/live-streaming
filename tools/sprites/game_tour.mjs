@@ -98,6 +98,15 @@ export const STATES = [
       const { STATES: FIG_STATES } = await import("./play_figs.mjs");
       return FIG_STATES.find((s) => s.id === "rich").patch(doc, now);
     },
+    /**
+     * @param {object} db 偽の置き場
+     * @param {number} now いま
+     * @return {Promise<void>}
+     */
+    async seed(db, now) {
+      const { STATES: FIG_STATES } = await import("./play_figs.mjs");
+      return FIG_STATES.find((s) => s.id === "rich").seed(db, now);
+    },
   },
 ];
 
@@ -377,7 +386,7 @@ const pick = (env, all) => {
 /**
  * **台本を外から渡す**（`SCRIPT=<.mjs の道>`）。そのファイルが export する `DEVICES`・`STATES`・`SCENES` を頭の台本の
  * 代わりに使う（操作の名前はこのファイルの表のまま）。状態に `from: "existing"` と `patch(書類, いま)` を持たせると、既存の人の
- * 書類を移行したあとに手を入れた人で撮れる。遊び方の面の図（`tools/sprites/play_figs.mjs`）が、図の置き場ごとの撮り方を渡す
+ * 書類を移行したあとに手を入れた人で撮れる。`seed(置き場, いま)` を持たせると、島の書類（建った名所など）も置ける。遊び方の面の図（`tools/sprites/play_figs.mjs`）が、図の置き場ごとの撮り方を渡す
  */
 const EXT = process.env.SCRIPT ? await import(pathToFileURL(fromRoot(process.env.SCRIPT)).href) : {};
 const ONLY_DEVICES = pick("DEVICES", EXT.DEVICES ?? DEVICES);
@@ -480,6 +489,8 @@ async function makeServer(G, state) {
     if (out.kind !== "write") blind(`既存の人の書類を移行できない（${out.kind}）`);
     await db.doc(G.sv.pathOf("live", uid)).set(state.patch ? await state.patch(out.doc, now) : out.doc);
   }
+  /* 島の書類（みんなで建てた名所など。遊ぶ人の書類の外）を置く状態は、ここで置く */
+  if (state.seed) await state.seed(db, Date.now());
   async function answer(method, path, body) {
     const route = G.sv.routeOf(await G.sv.readSwitch4(db), who);
     if (route === "closed" || route === "maintenance") return [route === "closed" ? 403 : 503, { ok: false, why: route }];

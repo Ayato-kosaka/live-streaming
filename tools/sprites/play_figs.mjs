@@ -90,6 +90,19 @@ export const STATES = [
         story: { ...doc.story, done: { ...doc.story?.done, c1: now - 3_600_000, "c2:go:busstop": now - 60_000 } },
       };
     },
+    /**
+     * 島の書類に、みんなで建てた名所を2つ置く（建つ順の頭から。`coop.ts` が開いた時刻を `open` に入れるのと同じ形）。
+     * 塔の図が「まだ、遠くに何も見えない」の空の画面にならず、島の全景にも建った名所が写る
+     * @param {object} db 偽の置き場（game_tour の `makeDb`）
+     * @param {number} now いま
+     * @return {Promise<void>}
+     */
+    async seed(db, now) {
+      const P = await import(pathToFileURL(repoPath("functions", "src", "game", "v4", "photo.ts")).href);
+      const C = await import(pathToFileURL(repoPath("functions", "src", "game", "v4", "chapter.ts")).href);
+      const open = Object.fromEntries(P.landmarks4().slice(0, 2).map((m) => [m.plot.id, now - 86_400_000]));
+      await db.doc(`gameIsland/${C.CHAPTER4}`).set({ open });
+    },
   },
 ];
 
