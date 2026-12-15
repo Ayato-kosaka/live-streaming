@@ -1415,25 +1415,17 @@ function useLookAround(scene: { current: Scene | null }, mode: PlayProps["mode"]
   return { zoom, node };
 }
 
+/** 見わたすの絵（メニューのアイコンと同じ画風の望遠鏡。`site/public/game/ui/menu4/look.webp`） */
+const LOOK_ART4 = "/game/ui/menu4/look.webp";
+
 /**
- * 見わたすのボタンの絵: 紙の丸に、三脚に載った真鍮の望遠鏡（右上の遠くを向く）。見わたしているあいだ（`back`）は、丸の地を
+ * 見わたすのボタンの絵: 紙の丸の地（`isle4.css` の `.z4-art`）に、望遠鏡の絵。見わたしているあいだ（`back`）は、丸の地を
  * 空の青にして、もどるボタンだと分かるようにする（いまの版と同じ）。双眼鏡にしない（鳥見の名残に見えた。#384）
  */
 function TelescopeArt({ back }: { back: boolean }) {
   return (
-    <svg className="gi-zoom-art" viewBox="0 0 48 48" width={52} height={52} aria-hidden="true" data-art="telescope">
-      <circle cx="24" cy="24" r="21.5" fill={back ? "#d9efff" : "#fff8ea"} stroke="#a86115" strokeWidth="2.5" />
-      <path d="M23 27.5 15.5 39M25 27.5l7.5 11.5M24 28v12" stroke="#5b3a15" strokeWidth="2.4" strokeLinecap="round" fill="none" />
-      <g transform="rotate(-28 24 24)">
-        <rect x="7.5" y="21.2" width="6" height="5.6" rx="1.2" fill="#8f5524" stroke="#5b3a15" strokeWidth="1.6" />
-        <rect x="13" y="19.8" width="17" height="8.4" rx="1.6" fill="#d9a14a" stroke="#5b3a15" strokeWidth="1.8" />
-        <rect x="29.5" y="17.6" width="9.5" height="12.8" rx="1.8" fill="#b8763a" stroke="#5b3a15" strokeWidth="1.8" />
-        <ellipse cx="39.2" cy="24" rx="1.9" ry="5.2" fill="#bfe3fb" stroke="#5b3a15" strokeWidth="1.3" />
-        <path d="M19.5 20v8.2M29.5 18v12.4" stroke="#5b3a15" strokeWidth="1.2" />
-        <path d="M14.5 22h13" stroke="#fff3cf" strokeWidth="1.4" strokeLinecap="round" opacity="0.9" />
-      </g>
-      <circle cx="24" cy="27.4" r="2.3" fill="#6b4220" stroke="#5b3a15" strokeWidth="1.2" />
-      <path d="M10.5 12.5A17 17 0 0 1 20 6.6" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" fill="none" opacity="0.9" />
-    </svg>
+    <span className="gi-zoom-art z4-art" data-art="telescope" data-back={back ? "" : undefined} aria-hidden="true">
+      <img src={LOOK_ART4} alt="" width={42} height={42} draggable={false} />
+    </span>
   );
 }
