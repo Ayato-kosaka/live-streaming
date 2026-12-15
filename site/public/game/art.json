@@ -386,6 +386,15 @@
    "of": "f18637f14633"
   }
  },
+ "city-wall": {
+  "src": "/game/facility/city-wall.webp",
+  "w": 1345,
+  "h": 962,
+  "anchor": [
+   0.471,
+   0.964
+  ]
+ },
  "cobble-street:before": {
   "src": "/game/plot/cobble-street-before.webp",
   "w": 4787,
@@ -1153,6 +1162,78 @@
    0.969
   ]
  },
+ "gather-hive-idle": {
+  "src": "/game/prop/gather-hive-idle.webp",
+  "w": 516,
+  "h": 508,
+  "anchor": [
+   0.459,
+   0.969
+  ]
+ },
+ "gather-hive-ripe": {
+  "src": "/game/prop/gather-hive-ripe.webp",
+  "w": 532,
+  "h": 505,
+  "anchor": [
+   0.484,
+   0.974
+  ]
+ },
+ "gather-mill-idle": {
+  "src": "/game/prop/gather-mill-idle.webp",
+  "w": 875,
+  "h": 846,
+  "anchor": [
+   0.486,
+   0.967
+  ]
+ },
+ "gather-mill-ripe": {
+  "src": "/game/prop/gather-mill-ripe.webp",
+  "w": 876,
+  "h": 844,
+  "anchor": [
+   0.486,
+   0.969
+  ]
+ },
+ "gather-olive-idle": {
+  "src": "/game/prop/gather-olive-idle.webp",
+  "w": 704,
+  "h": 935,
+  "anchor": [
+   0.46,
+   0.959
+  ]
+ },
+ "gather-olive-ripe": {
+  "src": "/game/prop/gather-olive-ripe.webp",
+  "w": 797,
+  "h": 930,
+  "anchor": [
+   0.471,
+   0.967
+  ]
+ },
+ "gather-rack-idle": {
+  "src": "/game/prop/gather-rack-idle.webp",
+  "w": 775,
+  "h": 517,
+  "anchor": [
+   0.485,
+   0.954
+  ]
+ },
+ "gather-rack-ripe": {
+  "src": "/game/prop/gather-rack-ripe.webp",
+  "w": 758,
+  "h": 512,
+  "anchor": [
+   0.473,
+   0.963
+  ]
+ },
  "gather-shake-tree": {
   "src": "/game/prop/gather-shake-tree.webp",
   "w": 813,
@@ -1160,6 +1241,24 @@
   "anchor": [
    0.469,
    0.978
+  ]
+ },
+ "gather-spice-idle": {
+  "src": "/game/prop/gather-spice-idle.webp",
+  "w": 455,
+  "h": 500,
+  "anchor": [
+   0.484,
+   0.978
+  ]
+ },
+ "gather-spice-ripe": {
+  "src": "/game/prop/gather-spice-ripe.webp",
+  "w": 486,
+  "h": 500,
+  "anchor": [
+   0.47,
+   0.98
   ]
  },
  "goods-xmas-chalet": {
@@ -1248,6 +1347,48 @@
    "w": 2714,
    "h": 1704,
    "of": "566722a32bd4"
+  }
+ },
+ "home-new-1": {
+  "src": "/game/house/home-new-1.webp",
+  "w": 3646,
+  "h": 3321,
+  "anchor": [
+   0.483,
+   0.977
+  ],
+  "lo": {
+   "src": "/game/lo/house/home-new-1.webp",
+   "w": 912,
+   "h": 830,
+   "of": "962254edae2e"
+  },
+  "md": {
+   "src": "/game/md/house/home-new-1.webp",
+   "w": 1823,
+   "h": 1660,
+   "of": "962254edae2e"
+  }
+ },
+ "home-old-1": {
+  "src": "/game/house/home-old-1.webp",
+  "w": 1783,
+  "h": 2428,
+  "anchor": [
+   0.501,
+   0.982
+  ],
+  "lo": {
+   "src": "/game/lo/house/home-old-1.webp",
+   "w": 446,
+   "h": 607,
+   "of": "45fa15cb84ac"
+  },
+  "md": {
+   "src": "/game/md/house/home-old-1.webp",
+   "w": 892,
+   "h": 1214,
+   "of": "45fa15cb84ac"
   }
  },
  "honey": {
@@ -2483,6 +2624,27 @@
    "of": "ac26513dc509"
   }
  },
+ "shop-old-1": {
+  "src": "/game/facility/shop-old-1.webp",
+  "w": 3221,
+  "h": 2519,
+  "anchor": [
+   0.469,
+   0.976
+  ],
+  "lo": {
+   "src": "/game/lo/facility/shop-old-1.webp",
+   "w": 805,
+   "h": 630,
+   "of": "0af38b9df6c4"
+  },
+  "md": {
+   "src": "/game/md/facility/shop-old-1.webp",
+   "w": 1610,
+   "h": 1260,
+   "of": "0af38b9df6c4"
+  }
+ },
  "shorts-studio": {
   "src": "/game/facility/shorts-studio.webp",
   "w": 2871,
@@ -3026,6 +3188,27 @@
    0.5,
    0.983
   ]
+ },
+ "tower": {
+  "src": "/game/facility/tower.webp",
+  "w": 1944,
+  "h": 5583,
+  "anchor": [
+   0.458,
+   0.983
+  ],
+  "lo": {
+   "src": "/game/lo/facility/tower.webp",
+   "w": 486,
+   "h": 1396,
+   "of": "d448ceed824f"
+  },
+  "md": {
+   "src": "/game/md/facility/tower.webp",
+   "w": 972,
+   "h": 2792,
+   "of": "d448ceed824f"
+  }
  },
  "tree-birch-snow": {
   "src": "/game/prop/tree-birch-snow.webp",

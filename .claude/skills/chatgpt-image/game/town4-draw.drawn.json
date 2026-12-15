@@ -1,0 +1,1731 @@
+{
+ "city-gate": {
+  "job": "city-gate",
+  "v": 1,
+  "prompt_sha": "dc6702f782",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21300e-3750-83ee-b822-d1f8cedd6d9f",
+  "drawn": "2026-12-15",
+  "step": 2,
+  "thread": "s2-han",
+  "refs": [
+   "ref-home-old-1-home-old-12-c5c66087.png",
+   "ref-art-walked-countries-han-6c38d5f7.png"
+  ],
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
+   "x": 1.436,
+   "obj_h": 1701
+  },
+  "file": "/game/facility/city-gate.webp",
+  "w": 1822,
+  "h": 1778,
+  "anchor": [
+   0.491,
+   0.977
+  ],
+  "cutout": false,
+  "specks_dropped": 20,
+  "obj_h_raw": 1184,
+  "need_h": 944.4,
+  "scale": 1.4358,
+  "bytes": 203750,
+  "shadow": {
+   "px": 7470,
+   "q95_before": 198,
+   "scale": 0.581
+  },
+  "ppu": {
+   "px_per_unit": 10.0,
+   "h": 170.0,
+   "obj_h": 1701,
+   "q": 85
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1184px（焼いた背 1701px） / 要 944px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 12.4%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 158px（物の 0.02%。湯気・煙なら目で見る）・白い縁 9/8363（0.11%）・穴 3（16632px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.008・暗5% 0.43・彩度 0.28・影 10.2・影の重心 +46px（右が +）・色 #807D8D・黄土の上で 中央値 19.0 段・90%点 47.4 段暗く（線 10・25。6551px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.6°・右 +0.1°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": false,
+    "value": "足もとの雪の縁 36px（背の 3.0%）・下12%の芝色 7.0%"
+   },
+   "A2": {
+    "ok": true,
+    "value": "いちばん重なる相手 shop-old-1・IoU 0.610（7品で）"
+   }
+  }
+ },
+ "city-wall": {
+  "job": "city-wall",
+  "v": 1,
+  "prompt_sha": "3b02e80e73",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21300e-3750-83ee-b822-d1f8cedd6d9f",
+  "drawn": "2026-12-15",
+  "step": 2,
+  "thread": "s2-han",
+  "refs": [
+   "ref-home-old-1-home-old-12-c5c66087.png",
+   "ref-art-walked-countries-han-6c38d5f7.png"
+  ],
+  "haze_dropped": 255,
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
+   "x": 1.084,
+   "obj_h": 900
+  },
+  "file": "/game/facility/city-wall.webp",
+  "w": 1345,
+  "h": 962,
+  "anchor": [
+   0.471,
+   0.964
+  ],
+  "cutout": false,
+  "specks_dropped": 14,
+  "obj_h_raw": 830,
+  "need_h": 500.0,
+  "scale": 1.0843,
+  "bytes": 63344,
+  "shadow": {
+   "px": 9751,
+   "q95_before": 152,
+   "scale": 0.757
+  },
+  "ppu": {
+   "px_per_unit": 10.0,
+   "h": 90.0,
+   "obj_h": 900,
+   "q": 85
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 830px（焼いた背 900px） / 要 500px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 17.5%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 17/4804（0.35%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.008・暗5% 0.51・彩度 0.15・影 10.6・影の重心 +379px（右が +）・色 #666E8B・黄土の上で 中央値 28.5 段・90%点 50.1 段暗く（線 10・25。9252px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.0°・右 -0.2°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "gather-hive-idle": {
+  "job": "gather-hive-idle3",
+  "v": 3,
+  "prompt_sha": "ef7e0f12ff",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b213842-30a4-83e8-8960-c2d4166e056b",
+  "drawn": "2026-12-15",
+  "step": 5,
+  "thread": "s5-gather-hive-ripe-v3",
+  "refs": [
+   "ref-art-market-stall-veg-8f9ee476.png"
+  ],
+  "haze_dropped": 37282,
+  "file": "/game/prop/gather-hive-idle.webp",
+  "w": 516,
+  "h": 508,
+  "anchor": [
+   0.459,
+   0.969
+  ],
+  "cutout": false,
+  "specks_dropped": 137,
+  "obj_h_raw": 1090,
+  "need_h": 480.0,
+  "scale": 0.4404,
+  "bytes": 32178,
+  "shadow": {
+   "px": 109484,
+   "q95_before": 82,
+   "scale": 1.402
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1090px / 要 480px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 17.0%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 4/6698（0.06%）・穴 3（35247px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.016・暗5% 0.56・彩度 0.67・影 119.4・影の重心 +58px（右が +）・色 #4D5678・黄土の上で 中央値 39.7 段・90%点 48.3 段暗く（線 10・25。109484px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -19.8°・右 +22.1°（戸口の向きは目で見る）・車輪と脚の接地の線 +0.1°（あいだに線より下の列なし）で通す"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "gather-hive-ripe": {
+  "job": "gather-hive-ripe3",
+  "v": 3,
+  "prompt_sha": "1967ad8a60",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b213842-30a4-83e8-8960-c2d4166e056b",
+  "drawn": "2026-12-15",
+  "step": 5,
+  "thread": "s5-gather-hive-ripe-v3",
+  "refs": [
+   "ref-art-market-stall-veg-8f9ee476.png"
+  ],
+  "haze_dropped": 10459,
+  "file": "/game/prop/gather-hive-ripe.webp",
+  "w": 532,
+  "h": 505,
+  "anchor": [
+   0.484,
+   0.974
+  ],
+  "cutout": false,
+  "specks_dropped": 21,
+  "obj_h_raw": 1090,
+  "need_h": 480.0,
+  "scale": 0.4404,
+  "bytes": 35082,
+  "shadow": {
+   "px": 114162,
+   "q95_before": 102,
+   "scale": 1.127
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1090px / 要 480px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 15.2%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 4/7472（0.05%）・穴 3（31648px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.024・暗5% 0.49・彩度 0.67・影 119.7・影の重心 +53px（右が +）・色 #4C5678・黄土の上で 中央値 42.9 段・90%点 51.0 段暗く（線 10・25。114162px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -22.2°・右 +25.1°（戸口の向きは目で見る）・車輪と脚の接地の線 -0.1°（あいだに線より下の列なし）で通す"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "gather-mill-idle": {
+  "job": "gather-mill-idle",
+  "v": 1,
+  "prompt_sha": "6941d087ec",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b212604-165c-83ec-94f0-b5987dc39dab",
+  "drawn": "2026-12-15",
+  "step": 5,
+  "thread": "s5-gather-mill-ripe",
+  "refs": [
+   "ref-art-market-stall-veg-8f9ee476.png"
+  ],
+  "file": "/game/prop/gather-mill-idle.webp",
+  "w": 875,
+  "h": 846,
+  "anchor": [
+   0.486,
+   0.967
+  ],
+  "cutout": false,
+  "specks_dropped": 10,
+  "obj_h_raw": 1124,
+  "need_h": 800.0,
+  "scale": 0.7117,
+  "bytes": 64878,
+  "shadow": {
+   "px": 24893,
+   "q95_before": 145,
+   "scale": 0.793
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1124px / 要 800px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 15.6%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 241px（物の 0.02%。湯気・煙なら目で見る）・白い縁 21/5273（0.40%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.020・暗5% 0.47・彩度 0.63・影 24.0・影の重心 +187px（右が +）・色 #565D7B・黄土の上で 中央値 24.8 段・90%点 47.4 段暗く（線 10・25。24050px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +0.1°・右 -0.5°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "gather-mill-ripe": {
+  "job": "gather-mill-ripe",
+  "v": 1,
+  "prompt_sha": "7fff5867b5",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b212604-165c-83ec-94f0-b5987dc39dab",
+  "drawn": "2026-12-15",
+  "step": 5,
+  "thread": "s5-gather-mill-ripe",
+  "refs": [
+   "ref-art-market-stall-veg-8f9ee476.png"
+  ],
+  "file": "/game/prop/gather-mill-ripe.webp",
+  "w": 876,
+  "h": 844,
+  "anchor": [
+   0.486,
+   0.969
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 1122,
+  "need_h": 800.0,
+  "scale": 0.713,
+  "bytes": 65212,
+  "shadow": {
+   "px": 21290,
+   "q95_before": 107,
+   "scale": 1.075
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1122px / 要 800px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 15.3%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 499px（物の 0.05%。湯気・煙なら目で見る）・白い縁 0/5237（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.031・暗5% 0.45・彩度 0.67・影 23.7・影の重心 +204px（右が +）・色 #5B607D・黄土の上で 中央値 24.4 段・90%点 43.4 段暗く（線 10・25。21290px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.5°・右 -0.3°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "gather-olive-idle": {
+  "job": "gather-olive-idle2",
+  "v": 2,
+  "prompt_sha": "b028b6b846",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b212d20-f53c-83ee-bd8b-4f5ce8c77414",
+  "drawn": "2026-12-15",
+  "step": 5,
+  "thread": "s5-gather-olive-ripe-v2",
+  "refs": [
+   "ref-art-tree-olive-81dc067b.png"
+  ],
+  "file": "/game/prop/gather-olive-idle.webp",
+  "w": 704,
+  "h": 935,
+  "anchor": [
+   0.46,
+   0.959
+  ],
+  "cutout": false,
+  "specks_dropped": 15,
+  "obj_h_raw": 1243,
+  "need_h": 880.0,
+  "scale": 0.708,
+  "bytes": 43872,
+  "shadow": {
+   "px": 54350,
+   "q95_before": 203,
+   "scale": 0.567
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1243px / 要 880px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 0.0%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/7007（0.00%）・穴 2（4200px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 -0.008・暗5% 0.49・彩度 0.25・影 72.4・影の重心 +224px（右が +）・色 #4E5978・黄土の上で 中央値 29.8 段・90%点 49.2 段暗く（線 10・25。50203px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +0.3°・右 -0.1°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "gather-olive-ripe": {
+  "job": "gather-olive-ripe2",
+  "v": 2,
+  "prompt_sha": "b1aad03244",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b212d20-f53c-83ee-bd8b-4f5ce8c77414",
+  "drawn": "2026-12-15",
+  "step": 5,
+  "thread": "s5-gather-olive-ripe-v2",
+  "refs": [
+   "ref-art-tree-olive-81dc067b.png"
+  ],
+  "file": "/game/prop/gather-olive-ripe.webp",
+  "w": 797,
+  "h": 930,
+  "anchor": [
+   0.471,
+   0.967
+  ],
+  "cutout": false,
+  "specks_dropped": 3,
+  "obj_h_raw": 1191,
+  "need_h": 880.0,
+  "scale": 0.7389,
+  "bytes": 66352,
+  "shadow": {
+   "px": 42086,
+   "q95_before": 117,
+   "scale": 0.983
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1191px / 要 880px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 0.0%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 895px（物の 0.11%。湯気・煙なら目で見る）・白い縁 0/8030（0.00%）・穴 2（4377px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 -0.004・暗5% 0.35・彩度 0.32・影 67.4・影の重心 +297px（右が +）・色 #4B5270・黄土の上で 中央値 14.5 段・90%点 40.7 段暗く（線 10・25。42086px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +0.2°・右 +0.0°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "gather-rack-idle": {
+  "job": "gather-rack-idle3",
+  "v": 3,
+  "prompt_sha": "1f849455bc",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b213918-2298-83e8-bb13-5134da462f9b",
+  "drawn": "2026-12-15",
+  "step": 5,
+  "thread": "s5-gather-rack-ripe-v3",
+  "refs": [],
+  "haze_dropped": 3416,
+  "file": "/game/prop/gather-rack-idle.webp",
+  "w": 775,
+  "h": 517,
+  "anchor": [
+   0.485,
+   0.954
+  ],
+  "cutout": false,
+  "specks_dropped": 35209,
+  "obj_h_raw": 952,
+  "need_h": 480.0,
+  "scale": 0.5042,
+  "bytes": 49224,
+  "shadow": {
+   "px": 108715,
+   "q95_before": 147,
+   "scale": 0.782
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 952px / 要 480px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 10.1%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/13939（0.00%）・穴 8（375337px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.031・暗5% 0.53・彩度 0.66・影 75.4・影の重心 +26px（右が +）・色 #575C77・黄土の上で 中央値 18.1 段・90%点 42.5 段暗く（線 10・25。103025px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -48.9°・右 -1.3°（戸口の向きは目で見る）・車輪と脚の接地の線 +2.0°（あいだに線より下の列なし）で通す"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "gather-rack-ripe": {
+  "job": "gather-rack-ripe3",
+  "v": 3,
+  "prompt_sha": "7812e99206",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b213918-2298-83e8-bb13-5134da462f9b",
+  "drawn": "2026-12-15",
+  "step": 5,
+  "thread": "s5-gather-rack-ripe-v3",
+  "refs": [],
+  "haze_dropped": 9570,
+  "file": "/game/prop/gather-rack-ripe.webp",
+  "w": 758,
+  "h": 512,
+  "anchor": [
+   0.473,
+   0.963
+  ],
+  "cutout": false,
+  "specks_dropped": 3,
+  "obj_h_raw": 949,
+  "need_h": 480.0,
+  "scale": 0.5058,
+  "bytes": 64370,
+  "shadow": {
+   "px": 85641,
+   "q95_before": 232,
+   "scale": 0.496
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 949px / 要 480px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 5.3%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 4/16788（0.02%）・穴 11（173363px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.004・暗5% 0.46・彩度 0.71・影 63.3・影の重心 +23px（右が +）・色 #525675・黄土の上で 中央値 34.8 段・90%点 48.8 段暗く（線 10・25。80482px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -20.4°・右 -0.2°（戸口の向きは目で見る）・車輪と脚の接地の線 +2.5°（あいだに線より下の列なし）で通す"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "gather-spice-idle": {
+  "job": "gather-spice-idle",
+  "v": 1,
+  "prompt_sha": "671f975dbf",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b212817-1a24-83ec-94e7-5f8b855d3d1e",
+  "drawn": "2026-12-15",
+  "step": 5,
+  "thread": "s5-gather-spice-ripe",
+  "refs": [
+   "ref-art-market-stall-veg-8f9ee476.png"
+  ],
+  "file": "/game/prop/gather-spice-idle.webp",
+  "w": 455,
+  "h": 500,
+  "anchor": [
+   0.484,
+   0.978
+  ],
+  "cutout": false,
+  "specks_dropped": 30,
+  "obj_h_raw": 1244,
+  "need_h": 480.0,
+  "scale": 0.3859,
+  "bytes": 36016,
+  "shadow": {
+   "px": 27474,
+   "q95_before": 199,
+   "scale": 0.578
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1244px / 要 480px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 9.6%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 159px（物の 0.02%。湯気・煙なら目で見る）・白い縁 1/8924（0.01%）・穴 4（64231px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.024・暗5% 0.45・彩度 0.67・影 31.4・影の重心 +230px（右が +）・色 #575A77・黄土の上で 中央値 39.3 段・90%点 49.7 段暗く（線 10・25。26069px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -8.7°・右 +8.1°（戸口の向きは目で見る）・車輪と脚の接地の線 +0.1°（あいだに線より下の列なし）で通す"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "gather-spice-ripe": {
+  "job": "gather-spice-ripe",
+  "v": 1,
+  "prompt_sha": "4171d7d5ff",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b212817-1a24-83ec-94e7-5f8b855d3d1e",
+  "drawn": "2026-12-15",
+  "step": 5,
+  "thread": "s5-gather-spice-ripe",
+  "refs": [
+   "ref-art-market-stall-veg-8f9ee476.png"
+  ],
+  "file": "/game/prop/gather-spice-ripe.webp",
+  "w": 486,
+  "h": 500,
+  "anchor": [
+   0.47,
+   0.98
+  ],
+  "cutout": false,
+  "specks_dropped": 19,
+  "obj_h_raw": 1224,
+  "need_h": 480.0,
+  "scale": 0.3922,
+  "bytes": 49052,
+  "shadow": {
+   "px": 20831,
+   "q95_before": 239,
+   "scale": 0.481
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1224px / 要 480px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 11.7%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 747px（物の 0.07%。湯気・煙なら目で見る）・白い縁 8/10264（0.08%）・穴 13（35799px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.012・暗5% 0.40・彩度 0.72・影 24.3・影の重心 +296px（右が +）・色 #5E5E74・黄土の上で 中央値 42.5 段・90%点 51.0 段暗く（線 10・25。19676px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -2.5°・右 +3.1°（戸口の向きは目で見る）・車輪と脚の接地の線 -0.1°（あいだに線より下の列なし）で通す"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "hammam": {
+  "job": "hammam",
+  "v": 1,
+  "prompt_sha": "1e0d0b53f6",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21300e-3750-83ee-b822-d1f8cedd6d9f",
+  "drawn": "2026-12-15",
+  "step": 2,
+  "thread": "s2-han",
+  "refs": [
+   "ref-home-old-1-home-old-12-c5c66087.png",
+   "ref-art-walked-countries-han-6c38d5f7.png"
+  ],
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
+   "x": 2.72,
+   "obj_h": 2599
+  },
+  "file": "/game/facility/hammam.webp",
+  "w": 3788,
+  "h": 2750,
+  "anchor": [
+   0.471,
+   0.971
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 956,
+  "need_h": 1444.4,
+  "scale": 2.7197,
+  "bytes": 405084,
+  "shadow": {
+   "px": 10827,
+   "q95_before": 140,
+   "scale": 0.821
+  },
+  "ppu": {
+   "px_per_unit": 10.0,
+   "h": 260.0,
+   "obj_h": 2599,
+   "q": 85
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 956px（焼いた背 2599px） / 要 1444px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 15.3%"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 6248px（物の 0.67%。湯気・煙なら目で見る）・白い縁 2/6397（0.03%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.020・暗5% 0.51・彩度 0.25・影 11.7・影の重心 +263px（右が +）・色 #787C95・黄土の上で 中央値 18.1 段・90%点 48.8 段暗く（線 10・25。10159px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.1°・右 +0.3°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 28px（背の 2.9%）・下12%の芝色 0.0%"
+   },
+   "A2": {
+    "ok": false,
+    "value": "いちばん重なる相手 shop-old-1・IoU 0.855（7品で）"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 tower・ΔE2000 7.6（5軒で）"
+   }
+  }
+ },
+ "han": {
+  "job": "han",
+  "v": 1,
+  "prompt_sha": "c79e7bc15a",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21300e-3750-83ee-b822-d1f8cedd6d9f",
+  "drawn": "2026-12-15",
+  "step": 2,
+  "thread": "s2-han",
+  "refs": [
+   "ref-home-old-1-home-old-12-c5c66087.png",
+   "ref-art-walked-countries-han-6c38d5f7.png"
+  ],
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
+   "x": 3.156,
+   "obj_h": 2851
+  },
+  "file": "/game/facility/han.webp",
+  "w": 4706,
+  "h": 3286,
+  "anchor": [
+   0.505,
+   0.918
+  ],
+  "cutout": false,
+  "specks_dropped": 24,
+  "obj_h_raw": 903,
+  "need_h": 1583.3,
+  "scale": 3.1561,
+  "bytes": 626156,
+  "shadow": {
+   "px": 105151,
+   "q95_before": 212,
+   "scale": 0.542
+  },
+  "ppu": {
+   "px_per_unit": 10.0,
+   "h": 285.0,
+   "obj_h": 2851,
+   "q": 70
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 903px（焼いた背 2851px） / 要 1583px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 7.5%"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 70341px（物の 7.30%。湯気・煙なら目で見る）・白い縁 178/5493（3.24%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.004・暗5% 0.39・彩度 0.60・影 116.6・影の重心 +130px（右が +）・色 #6B738F・黄土の上で 中央値 18.1 段・90%点 46.1 段暗く（線 10・25。98820px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +2.9°・右 -1.5°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 8px（背の 0.9%）・下12%の芝色 2.2%"
+   },
+   "A2": {
+    "ok": false,
+    "value": "いちばん重なる相手 hammam・IoU 0.810（7品で）"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 shop-old-1・ΔE2000 3.5（5軒で）"
+   }
+  }
+ },
+ "home-new-1": {
+  "job": "home-new-13",
+  "v": 3,
+  "prompt_sha": "e1d95a88db",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b213627-f098-83ec-a1a0-1a788b1d2013",
+  "drawn": "2026-12-15",
+  "step": 3,
+  "thread": null,
+  "refs": [
+   "ref-art-legends-rotunda-835f0c22.png",
+   "ref-art-about-ayato-house-a55dd21e.png"
+  ],
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
+   "x": 2.9,
+   "obj_h": 3170
+  },
+  "file": "/game/house/home-new-1.webp",
+  "w": 3646,
+  "h": 3321,
+  "anchor": [
+   0.483,
+   0.977
+  ],
+  "cutout": false,
+  "specks_dropped": 23,
+  "obj_h_raw": 1093,
+  "need_h": 1761.1,
+  "scale": 2.9003,
+  "bytes": 438146,
+  "shadow": {
+   "px": 6180,
+   "q95_before": 226,
+   "scale": 0.509
+  },
+  "ppu": {
+   "px_per_unit": 10.0,
+   "h": 317.0,
+   "obj_h": 3170,
+   "q": 85
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1093px（焼いた背 3170px） / 要 1761px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 4.4%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 28px（物の 0.00%。湯気・煙なら目で見る）・白い縁 14/5256（0.27%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.012・暗5% 0.52・彩度 0.23・影 7.9・影の重心 +169px（右が +）・色 #727490・黄土の上で 中央値 25.7 段・90%点 48.8 段暗く（線 10・25。5698px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +1.2°・右 -1.3°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 3px（背の 0.3%）・下12%の芝色 3.3%"
+   },
+   "A3": {
+    "ok": true,
+    "value": "いちばん近い相手 home-old-7・ΔE2000 12.1（9軒で）"
+   }
+  }
+ },
+ "home-old-1": {
+  "job": "home-old-12",
+  "v": 2,
+  "prompt_sha": "cb39ea3bf9",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b212a8c-5eb4-83ee-ae69-a88f48c0553c",
+  "drawn": "2026-12-15",
+  "step": 1,
+  "thread": null,
+  "refs": [
+   "ref-art-walked-countries-han-6c38d5f7.png",
+   "ref-art-residents-ohrid-house-860778d8.png"
+  ],
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
+   "x": 1.668,
+   "obj_h": 2340
+  },
+  "file": "/game/house/home-old-1.webp",
+  "w": 1783,
+  "h": 2428,
+  "anchor": [
+   0.501,
+   0.982
+  ],
+  "cutout": false,
+  "specks_dropped": 56,
+  "obj_h_raw": 1403,
+  "need_h": 1300.0,
+  "scale": 1.6679,
+  "bytes": 203008,
+  "shadow": {
+   "px": 7037,
+   "q95_before": 157,
+   "scale": 0.732
+  },
+  "ppu": {
+   "px_per_unit": 10.0,
+   "h": 234.0,
+   "obj_h": 2340,
+   "q": 85
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1403px（焼いた背 2340px） / 要 1300px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 5.0%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 42px（物の 0.00%。湯気・煙なら目で見る）・白い縁 21/5655（0.37%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.012・暗5% 0.40・彩度 0.63・影 11.6・影の重心 +300px（右が +）・色 #707087・黄土の上で 中央値 26.6 段・90%点 50.1 段暗く（線 10・25。6662px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +2.4°・右 -2.0°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 37px（背の 2.6%）・下12%の芝色 0.0%"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 home-old-5・ΔE2000 3.3（9軒で）"
+   }
+  }
+ },
+ "home-old-2": {
+  "job": "home-old-2",
+  "v": 1,
+  "prompt_sha": "3a276f6e31",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2133c0-08b8-83ee-9271-ccbaf8514b11",
+  "drawn": "2026-12-15",
+  "step": 2,
+  "thread": "s2-home-old-2",
+  "refs": [
+   "ref-home-old-1-home-old-12-c5c66087.png",
+   "ref-art-walked-countries-han-6c38d5f7.png"
+  ],
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
+   "x": 1.834,
+   "obj_h": 2570
+  },
+  "file": "/game/house/home-old-2.webp",
+  "w": 1948,
+  "h": 2662,
+  "anchor": [
+   0.499,
+   0.983
+  ],
+  "cutout": false,
+  "specks_dropped": 64,
+  "obj_h_raw": 1401,
+  "need_h": 1427.8,
+  "scale": 1.8344,
+  "bytes": 236936,
+  "shadow": {
+   "px": 5209,
+   "q95_before": 167,
+   "scale": 0.689
+  },
+  "ppu": {
+   "px_per_unit": 10.0,
+   "h": 257.0,
+   "obj_h": 2570,
+   "q": 85
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1401px（焼いた背 2570px） / 要 1428px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 7.5%"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 98/5642（1.74%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.000・暗5% 0.36・彩度 0.61・影 9.3・影の重心 +268px（右が +）・色 #737388・黄土の上で 中央値 27.1 段・90%点 50.1 段暗く（線 10・25。4864px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +0.7°・右 -0.7°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 29px（背の 2.1%）・下12%の芝色 0.3%"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 home-old-3・ΔE2000 1.3（9軒で）"
+   }
+  }
+ },
+ "home-old-3": {
+  "job": "home-old-3",
+  "v": 1,
+  "prompt_sha": "296702aab3",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2133c0-08b8-83ee-9271-ccbaf8514b11",
+  "drawn": "2026-12-15",
+  "step": 2,
+  "thread": "s2-home-old-2",
+  "refs": [
+   "ref-home-old-1-home-old-12-c5c66087.png",
+   "ref-art-walked-countries-han-6c38d5f7.png"
+  ],
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
+   "x": 1.89,
+   "obj_h": 2619
+  },
+  "file": "/game/house/home-old-3.webp",
+  "w": 2028,
+  "h": 2718,
+  "anchor": [
+   0.503,
+   0.981
+  ],
+  "cutout": false,
+  "specks_dropped": 3,
+  "obj_h_raw": 1386,
+  "need_h": 1455.6,
+  "scale": 1.8903,
+  "bytes": 238328,
+  "shadow": {
+   "px": 6421,
+   "q95_before": 108,
+   "scale": 1.065
+  },
+  "ppu": {
+   "px_per_unit": 10.0,
+   "h": 262.0,
+   "obj_h": 2619,
+   "q": 85
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1386px（焼いた背 2619px） / 要 1456px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 6.8%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 10/5655（0.18%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.012・暗5% 0.37・彩度 0.59・影 12.3・影の重心 +283px（右が +）・色 #676B86・黄土の上で 中央値 31.6 段・90%点 49.7 段暗く（線 10・25。6421px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +2.0°・右 -2.0°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 35px（背の 2.5%）・下12%の芝色 0.0%"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 home-old-2・ΔE2000 1.3（9軒で）"
+   }
+  }
+ },
+ "home-old-4": {
+  "job": "home-old-4",
+  "v": 1,
+  "prompt_sha": "1f6b233300",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2133c0-08b8-83ee-9271-ccbaf8514b11",
+  "drawn": "2026-12-15",
+  "step": 2,
+  "thread": "s2-home-old-2",
+  "refs": [
+   "ref-home-old-1-home-old-12-c5c66087.png",
+   "ref-art-walked-countries-han-6c38d5f7.png"
+  ],
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
+   "x": 1.978,
+   "obj_h": 2761
+  },
+  "file": "/game/house/home-old-4.webp",
+  "w": 2139,
+  "h": 2861,
+  "anchor": [
+   0.502,
+   0.982
+  ],
+  "cutout": false,
+  "specks_dropped": 2,
+  "obj_h_raw": 1395,
+  "need_h": 1533.3,
+  "scale": 1.9785,
+  "bytes": 241128,
+  "shadow": {
+   "px": 5904,
+   "q95_before": 241,
+   "scale": 0.477
+  },
+  "ppu": {
+   "px_per_unit": 10.0,
+   "h": 276.0,
+   "obj_h": 2761,
+   "q": 85
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1395px（焼いた背 2761px） / 要 1533px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 6.7%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 9/5702（0.16%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.016・暗5% 0.40・彩度 0.59・影 9.5・影の重心 +291px（右が +）・色 #6D6C82・黄土の上で 中央値 33.0 段・90%点 51.5 段暗く（線 10・25。5429px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +2.6°・右 -1.6°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 35px（背の 2.5%）・下12%の芝色 0.1%"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 home-old-3・ΔE2000 2.9（9軒で）"
+   }
+  }
+ },
+ "home-old-5": {
+  "job": "home-old-5",
+  "v": 1,
+  "prompt_sha": "06b244343c",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2133c0-08b8-83ee-9271-ccbaf8514b11",
+  "drawn": "2026-12-15",
+  "step": 2,
+  "thread": "s2-home-old-2",
+  "refs": [
+   "ref-home-old-1-home-old-12-c5c66087.png",
+   "ref-art-walked-countries-han-6c38d5f7.png"
+  ],
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
+   "x": 1.953,
+   "obj_h": 2720
+  },
+  "file": "/game/house/home-old-5.webp",
+  "w": 2105,
+  "h": 2822,
+  "anchor": [
+   0.501,
+   0.981
+  ],
+  "cutout": false,
+  "specks_dropped": 27,
+  "obj_h_raw": 1393,
+  "need_h": 1511.1,
+  "scale": 1.9526,
+  "bytes": 252262,
+  "shadow": {
+   "px": 5202,
+   "q95_before": 148,
+   "scale": 0.777
+  },
+  "ppu": {
+   "px_per_unit": 10.0,
+   "h": 272.0,
+   "obj_h": 2720,
+   "q": 85
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1393px（焼いた背 2720px） / 要 1511px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 6.9%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 13/5737（0.23%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.020・暗5% 0.38・彩度 0.54・影 9.3・影の重心 +279px（右が +）・色 #717188・黄土の上で 中央値 27.6 段・90%点 48.3 段暗く（線 10・25。5024px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +1.8°・右 -1.7°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 35px（背の 2.5%）・下12%の芝色 0.1%"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 home-old-1・ΔE2000 3.3（9軒で）"
+   }
+  }
+ },
+ "home-old-6": {
+  "job": "home-old-6",
+  "v": 1,
+  "prompt_sha": "de480b84d2",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2133c0-08b8-83ee-9271-ccbaf8514b11",
+  "drawn": "2026-12-15",
+  "step": 2,
+  "thread": "s2-home-old-2",
+  "refs": [
+   "ref-home-old-1-home-old-12-c5c66087.png",
+   "ref-art-walked-countries-han-6c38d5f7.png"
+  ],
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
+   "x": 1.985,
+   "obj_h": 2719
+  },
+  "file": "/game/house/home-old-6.webp",
+  "w": 2136,
+  "h": 2821,
+  "anchor": [
+   0.504,
+   0.982
+  ],
+  "cutout": false,
+  "specks_dropped": 3,
+  "obj_h_raw": 1370,
+  "need_h": 1511.1,
+  "scale": 1.9854,
+  "bytes": 268142,
+  "shadow": {
+   "px": 4785,
+   "q95_before": 124,
+   "scale": 0.927
+  },
+  "ppu": {
+   "px_per_unit": 10.0,
+   "h": 272.0,
+   "obj_h": 2719,
+   "q": 85
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1370px（焼いた背 2719px） / 要 1511px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 8.1%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 1614px（物の 0.15%。湯気・煙なら目で見る）・白い縁 21/6140（0.34%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.012・暗5% 0.37・彩度 0.59・影 9.8・影の重心 +245px（右が +）・色 #797A88・黄土の上で 中央値 20.3 段・90%点 47.9 段暗く（線 10・25。4697px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +1.6°・右 -1.2°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 35px（背の 2.6%）・下12%の芝色 0.0%"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 home-old-3・ΔE2000 2.0（9軒で）"
+   }
+  }
+ },
+ "home-old-7": {
+  "job": "home-old-7",
+  "v": 1,
+  "prompt_sha": "878b388609",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2133c0-08b8-83ee-9271-ccbaf8514b11",
+  "drawn": "2026-12-15",
+  "step": 2,
+  "thread": "s2-home-old-2",
+  "refs": [
+   "ref-home-old-1-home-old-12-c5c66087.png",
+   "ref-art-walked-countries-han-6c38d5f7.png"
+  ],
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
+   "x": 1.792,
+   "obj_h": 2529
+  },
+  "file": "/game/house/home-old-7.webp",
+  "w": 1937,
+  "h": 2623,
+  "anchor": [
+   0.501,
+   0.981
+  ],
+  "cutout": false,
+  "specks_dropped": 4,
+  "obj_h_raw": 1412,
+  "need_h": 1405.6,
+  "scale": 1.7918,
+  "bytes": 227496,
+  "shadow": {
+   "px": 4584,
+   "q95_before": 118,
+   "scale": 0.975
+  },
+  "ppu": {
+   "px_per_unit": 10.0,
+   "h": 253.0,
+   "obj_h": 2529,
+   "q": 85
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1412px（焼いた背 2529px） / 要 1406px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 8.9%"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 14/5730（0.24%）・穴 0（0px。目で見る）・離れた粒 1"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.012・暗5% 0.35・彩度 0.17・影 9.3・影の重心 +260px（右が +）・色 #7B7B8F・黄土の上で 中央値 18.1 段・90%点 46.5 段暗く（線 10・25。4584px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +1.4°・右 -0.8°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 36px（背の 2.5%）・下12%の芝色 0.3%"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 home-old-2・ΔE2000 4.9（9軒で）"
+   }
+  }
+ },
+ "home-old-8": {
+  "job": "home-old-8",
+  "v": 1,
+  "prompt_sha": "33e78f05af",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2133c0-08b8-83ee-9271-ccbaf8514b11",
+  "drawn": "2026-12-15",
+  "step": 2,
+  "thread": "s2-home-old-2",
+  "refs": [
+   "ref-home-old-1-home-old-12-c5c66087.png",
+   "ref-art-walked-countries-han-6c38d5f7.png"
+  ],
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
+   "x": 1.826,
+   "obj_h": 2539
+  },
+  "file": "/game/house/home-old-8.webp",
+  "w": 2007,
+  "h": 2633,
+  "anchor": [
+   0.497,
+   0.982
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 1391,
+  "need_h": 1411.1,
+  "scale": 1.826,
+  "bytes": 233856,
+  "shadow": {
+   "px": 5468,
+   "q95_before": 233,
+   "scale": 0.494
+  },
+  "ppu": {
+   "px_per_unit": 10.0,
+   "h": 254.0,
+   "obj_h": 2539,
+   "q": 85
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1391px（焼いた背 2539px） / 要 1411px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 8.5%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 3px（物の 0.00%。湯気・煙なら目で見る）・白い縁 8/5740（0.14%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.012・暗5% 0.33・彩度 0.59・影 8.9・影の重心 +279px（右が +）・色 #75768D・黄土の上で 中央値 24.4 段・90%点 50.1 段暗く（線 10・25。4964px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +1.1°・右 -1.3°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 36px（背の 2.6%）・下12%の芝色 0.0%"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 home-old-6・ΔE2000 2.9（9軒で）"
+   }
+  }
+ },
+ "shop-old-1": {
+  "job": "shop-old-1",
+  "v": 1,
+  "prompt_sha": "cece36fc72",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21300e-3750-83ee-b822-d1f8cedd6d9f",
+  "drawn": "2026-12-15",
+  "step": 2,
+  "thread": "s2-han",
+  "refs": [
+   "ref-home-old-1-home-old-12-c5c66087.png",
+   "ref-art-walked-countries-han-6c38d5f7.png"
+  ],
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
+   "x": 2.386,
+   "obj_h": 2398
+  },
+  "file": "/game/facility/shop-old-1.webp",
+  "w": 3221,
+  "h": 2519,
+  "anchor": [
+   0.469,
+   0.976
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 1006,
+  "need_h": 1333.3,
+  "scale": 2.3857,
+  "bytes": 339168,
+  "shadow": {
+   "px": 7837,
+   "q95_before": 166,
+   "scale": 0.693
+  },
+  "ppu": {
+   "px_per_unit": 10.0,
+   "h": 240.0,
+   "obj_h": 2398,
+   "q": 85
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1006px（焼いた背 2398px） / 要 1333px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 11.3%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 34px（物の 0.00%。湯気・煙なら目で見る）・白い縁 13/5725（0.23%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.027・暗5% 0.39・彩度 0.65・影 8.9・影の重心 +402px（右が +）・色 #6E6F89・黄土の上で 中央値 23.9 段・90%点 50.1 段暗く（線 10・25。7346px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.3°・右 +0.5°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 32px（背の 3.2%）・下12%の芝色 2.8%"
+   },
+   "A2": {
+    "ok": false,
+    "value": "いちばん重なる相手 hammam・IoU 0.855（7品で）"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 han・ΔE2000 3.5（5軒で）"
+   }
+  }
+ },
+ "shop-old-2": {
+  "job": "shop-old-2",
+  "v": 1,
+  "prompt_sha": "5ae4919fbb",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21300e-3750-83ee-b822-d1f8cedd6d9f",
+  "drawn": "2026-12-15",
+  "step": 2,
+  "thread": "s2-han",
+  "refs": [
+   "ref-home-old-1-home-old-12-c5c66087.png",
+   "ref-art-walked-countries-han-6c38d5f7.png"
+  ],
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
+   "x": 1.823,
+   "obj_h": 2599
+  },
+  "file": "/game/facility/shop-old-2.webp",
+  "w": 1951,
+  "h": 2691,
+  "anchor": [
+   0.475,
+   0.983
+  ],
+  "cutout": false,
+  "specks_dropped": 88,
+  "obj_h_raw": 1426,
+  "need_h": 1444.4,
+  "scale": 1.8233,
+  "bytes": 263350,
+  "shadow": {
+   "px": 6113,
+   "q95_before": 162,
+   "scale": 0.71
+  },
+  "ppu": {
+   "px_per_unit": 10.0,
+   "h": 260.0,
+   "obj_h": 2599,
+   "q": 85
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1426px（焼いた背 2599px） / 要 1444px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 8.1%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 26/5913（0.44%）・穴 1（32px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.008・暗5% 0.33・彩度 0.55・影 10.0・影の重心 +287px（右が +）・色 #707086・黄土の上で 中央値 26.2 段・90%点 49.2 段暗く（線 10・25。5821px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +0.2°・右 -0.2°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": false,
+    "value": "足もとの雪の縁 29px（背の 2.0%）・下12%の芝色 16.2%"
+   },
+   "A2": {
+    "ok": true,
+    "value": "いちばん重なる相手 hammam・IoU 0.500（7品で）"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 han・ΔE2000 4.8（5軒で）"
+   }
+  }
+ },
+ "tower": {
+  "job": "tower",
+  "v": 1,
+  "prompt_sha": "f060f10ca3",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21300e-3750-83ee-b822-d1f8cedd6d9f",
+  "drawn": "2026-12-15",
+  "step": 2,
+  "thread": "s2-han",
+  "refs": [
+   "ref-home-old-1-home-old-12-c5c66087.png",
+   "ref-art-walked-countries-han-6c38d5f7.png"
+  ],
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近く 7px の最小・最大で切る（縁の黒い線を出さない）",
+   "x": 3.668,
+   "obj_h": 5400
+  },
+  "file": "/game/facility/tower.webp",
+  "w": 1944,
+  "h": 5583,
+  "anchor": [
+   0.458,
+   0.983
+  ],
+  "cutout": false,
+  "specks_dropped": 1,
+  "obj_h_raw": 1472,
+  "need_h": 3000.0,
+  "scale": 3.6685,
+  "bytes": 304610,
+  "shadow": {
+   "px": 5052,
+   "q95_before": 238,
+   "scale": 0.483
+  },
+  "ppu": {
+   "px_per_unit": 10.0,
+   "h": 540.0,
+   "obj_h": 5400,
+   "q": 85
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1472px（焼いた背 5400px） / 要 3000px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 3.6%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 288px（物の 0.07%。湯気・煙なら目で見る）・白い縁 1/4386（0.02%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.012・暗5% 0.37・彩度 0.10・影 20.1・影の重心 +136px（右が +）・色 #666B84・黄土の上で 中央値 24.2 段・90%点 49.2 段暗く（線 10・25。4600px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.6°・右 +0.3°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   },
+   "A2": {
+    "ok": true,
+    "value": "いちばん重なる相手 art:streams-clock-tower・IoU 0.572（7品で）"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 hammam・ΔE2000 7.6（5軒で）"
+   }
+  }
+ }
+}
