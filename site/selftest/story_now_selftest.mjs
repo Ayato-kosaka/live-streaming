@@ -102,6 +102,8 @@ const CONTROLS = [
   ["dish-out", "dish", NOW, "return a + lack + (lack > 0 && !out(f) ? OFF_ISLE : 0);", "return a + lack;"],
   /* 料理を作る手順で、先生の一言・ほかの章の会話を決めるボタンに借りる（決めるボタンは「料理を作る」の1つ） */
   ["only-cook", "only", NOW, "  if (st && COOKING.test(st.step)) return true;\n", ""],
+  /* 元気が足りないのに、揺するポイントへ案内する */
+  ["dish-shake", "dish", NOW, '  return (gather?.points ?? []).filter((p) => p.kind !== "shake" || gather?.canShake !== false);', "  return [...(gather?.points ?? [])];"],
   /* 台所の板が「また実るのを待とう」に戻る */
   ["dish-line", "dish", "Kitchen4.tsx", "{leadLine(lead, (f) => foodName4(f, names))}", "{`${foodName4(lead.food, names)}が足りないよ。島でまた実るのを待とう`}"],
   /* 40回の手順で、採集だけでそろう料理を選ばない（鶏肉のシチューの材料を採集に探しに行かせる） */
@@ -259,8 +261,13 @@ function check(m, text) {
     ok("dish", ld5?.verb === null && ld5.points.length === 0, `ポイントが1つも無いとき、${JSON.stringify(ld5)}`);
     const nm = (f) => f;
     const all = ld && ld3 && ld5;
-    const bands = all ? [m.leadBand(ld3, nm), m.leadLine(ld3, nm), m.leadBand(ld5, nm), m.leadLine(ld5, nm), m.leadBand(ld, nm), m.leadLine(ld, nm)] : [];
-    ok("dish", all && bands.every((b) => !/待/.test(b)), `採集の案内に「待つ」が残る（${bands.join(" / ")}）`);
+    const bands = all ? [m.leadBand(ld3, nm), m.leadLine(ld3, nm), "", "", m.leadBand(ld, nm), m.leadLine(ld, nm)] : [];
+    ok("dish", all && bands.every((b) => !/待/.test(b)), `採れるポイントがあるのに、採集の案内に「待つ」が残る（${bands.join(" / ")}）`);
+    /* 採れるポイントが1つも無い（全部が戻りを待っている）ときだけ待つ形（K-09 のあとに必ず戻る。待てば明ける） */
+    ok("dish", ld5 && m.leadBand(ld5, nm) === m.LEAD_WAIT && /待/.test(m.leadLine(ld5, nm)), `採れるポイントが1つも無いときの帯が ${ld5 ? m.leadBand(ld5, nm) : ""}`);
+    /* 元気が足りないあいだは、揺する・掘るのポイントを数えない（揺せない木へ案内しない） */
+    const g = { points: [{ kind: "pick", food: "tomato" }, { kind: "shake", food: "olive" }] };
+    ok("dish", m.reachable({ ...g, canShake: false }).length === 1 && m.reachable({ ...g, canShake: true }).length === 2 && m.reachable(null).length === 0, "元気が足りないのに、揺するポイントを採れるとみる");
     ok("dish", all && bands[0] === "paprikaを拾うと、空いた所に新しい実りが出る" && bands[1].startsWith("tomatoが足りないよ。paprikaを拾うと"), `足りない食材と別のポイントを指す言い方が ${bands[0]}`);
     ok("dish", all && bands[4] === "tomatoを拾う", `足りない食材のポイントを指す帯が ${bands[4]}`);
     ok("dish", m.gatherLead(null, pts) === null, "材料が足りているのに、採集を指す");
@@ -298,9 +305,11 @@ function check(m, text) {
       k.includes("empty && short && lead && cur?.id === short.dish ?") &&
         k.includes("firstDish(view.story ?? null, recipes, opt)") &&
         !stripComments(text["Store4.tsx"]).includes("dishShort") &&
-        lay.includes("gatherLead(short, view?.gather?.points ?? [], pos ?") &&
+        lay.includes("gatherLead(short, reach, pos ?") &&
+        lay.includes("const reach = reachable(view?.gather);") &&
         lay.includes("leadBand(lead,") &&
-        k.includes('gatherLead(short, view.gather?.points ?? [], distFrom("kitchen"))') &&
+        k.includes('gatherLead(short, reach, distFrom("kitchen"))') &&
+        k.includes("const reach = reachable(view.gather);") &&
         !/また実る/.test(k + lay),
       "台所・帯が足りない材料の採集の場所を指さない、か売店が足りない材料の形を出す",
     );

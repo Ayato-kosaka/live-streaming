@@ -81,7 +81,7 @@ import {
 } from "./aim";
 import { foodName4 } from "../screens/place/look4";
 import { cookOf4 } from "../screens/place/useStoves4";
-import { boardStepOf, dishShort, eatFull, gatherLead, leadBand, pointDist, wantOff } from "./now";
+import { boardStepOf, dishShort, eatFull, gatherLead, leadBand, pointDist, reachable, wantOff } from "./now";
 import "./story4.css";
 import Tips4 from "./Tips4";
 
@@ -165,6 +165,8 @@ export default function Layer4(host: StoryHost4) {
    * 売店の品を買わせない。`now.ts` の `dishShort`・`gatherLead`）
    */
   const cookNow = view ? cookOf4(view) : undefined;
+  /* いま採れるポイント（元気が足りないあいだは揺する・掘るを数えない） */
+  const reach = reachable(view?.gather);
   const short = view
     ? dishShort(
         story,
@@ -174,13 +176,13 @@ export default function Layer4(host: StoryHost4) {
         {
           gatherable: (f) => Object.hasOwn(view.gather?.have ?? {}, f),
           batch: cookNow?.stoves ?? 1,
-          out: (f) => (view.gather?.points ?? []).some((p) => p.food === f),
+          out: (f) => reach.some((p) => p.food === f),
         },
       )
     : null;
   /* 足りない食材のポイントのうち、いま立っている所にいちばん近いもの（宿から測ると、行ったり来たりになる）。足りない食材の
      ポイントがどれも出ていなければ、出ているポイントのうちいちばん近いもの（待たせない。`now.ts` の `gatherLead`） */
-  const lead0 = gatherLead(short, view?.gather?.points ?? [], pos ? (p) => pointDist(p, pos.x, pos.y) : undefined);
+  const lead0 = gatherLead(short, reach, pos ? (p) => pointDist(p, pos.x, pos.y) : undefined);
   const lead = lead0 && pos && lead0.points.length > 1 ? { ...lead0, points: [nearestPoint(lead0.points, pos.x, pos.y)] } : lead0;
   /* 食べる手順で元気が満タン（食べる操作は断られる。V-D03-6）: 帯・印は、元気を使う採集（揺する・掘る）を指す（`now.ts` の `eatFull`） */
   const full = eatFull(story, view?.stamina);
@@ -656,10 +658,10 @@ export default function Layer4(host: StoryHost4) {
   /* 足りない食材を採る（出ていなければ、いちばん近いポイントを採って空いた所に実りを出す）・満タンなら揺すっておなかをすかせる、の1行（帯は印と同じ1つを指す。VU-43） */
   const names = view?.travel?.names?.foods;
   const shake0 = full ? (view?.gather?.points ?? []).find((p) => p.kind === "shake") : undefined;
-  const band: Band | null = !band0
+  const band: (Band & { wait?: boolean }) | null = !band0
     ? null
     : lead
-      ? { text: leadBand(lead, (f) => foodName4(f, names)), n: band0.n }
+      ? { text: leadBand(lead, (f) => foodName4(f, names)), n: band0.n, wait: !lead.verb }
       : full
         ? { text: shake0?.food ? `${foodName4(shake0.food, names)}を${shake0.verb === "dig" ? "掘って" : "揺すって"}、おなかをすかせる` : "おなかがすくまで、島を歩く", n: null }
         : band0;
@@ -670,7 +672,7 @@ export default function Layer4(host: StoryHost4) {
       {tips}
       {bird}
       {band ? (
-        <button type="button" className="play-band st4-band" aria-live="polite" onClick={() => setRouteN((n) => n + 1)}>
+        <button type="button" className="play-band st4-band" aria-live="polite" data-wait={band.wait ? "gather" : undefined} onClick={() => setRouteN((n) => n + 1)}>
           <img src="/tip/bird-s.webp" alt="" width={34} height={34} />
           <p>{band.text}</p>
           {band.n ? <b className="st4-band-n">{band.n}</b> : null}

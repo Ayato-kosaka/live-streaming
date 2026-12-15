@@ -346,14 +346,28 @@ export function distFrom(place: string): ((p: { kind: string; spot: number }) =>
 }
 
 /**
+ * **いま採れるポイント**（揺する・掘るは元気を使う。元気が足りないあいだは数えない。K-12・口の `gather.canShake`）。
+ * 案内（`gatherLead`）と「出ているか」（`GatherOpt.out`）は、これだけを見る（揺せないオリーブの木へ案内しない）
+ * @param gather 口の `gather`
+ * @return ポイント
+ */
+export function reachable<P extends { kind: string }>(gather: { points: readonly P[]; canShake?: boolean } | null | undefined): P[] {
+  return (gather?.points ?? []).filter((p) => p.kind !== "shake" || gather?.canShake !== false);
+}
+
+/** 採れるポイントが1つも無いあいだの帯（待てば必ず明ける待ち。K-09） */
+export const LEAD_WAIT = "島の実りが戻るのを待つ";
+
+/**
  * 帯の1行（足りない食材を採る）。足りない食材と別のポイントを指すときは、押した結果が本当になる言い方
- * （「〜を拾うと、空いた所に新しい実りが出る」。まとめ役の決定 2026-12-16 の4）。ポイントが1つも無いときは島を歩く
+ * （「〜を拾うと、空いた所に新しい実りが出る」。まとめ役の決定 2026-12-16 の4）。採れるポイントが1つも無いとき（全部が
+ * 戻りを待っている）だけ待つ形（`LEAD_WAIT`。ポイントは K-09 のあとに必ず1つずつ戻るので、待てば明ける）
  * @param lead `gatherLead` の答え
  * @param name 食材の名前
  * @return 帯の字
  */
 export function leadBand(lead: { food: string; verb: string | null; any: boolean }, name: (food: string) => string): string {
-  if (!lead.verb) return `${name(lead.food)}をさがして、島を歩く`;
+  if (!lead.verb) return LEAD_WAIT;
   const v = VERB_JA[lead.verb] ?? "拾う";
   return lead.any ? `${name(lead.food)}を${v}と、空いた所に新しい実りが出る` : `${name(lead.food)}を${v}`;
 }
@@ -365,7 +379,7 @@ export function leadBand(lead: { food: string; verb: string | null; any: boolean
  * @return 板の1行
  */
 export function leadLine(lead: { food: string; verb: string | null; need: string; any: boolean }, name: (food: string) => string): string {
-  if (!lead.verb) return `${name(lead.need)}が足りないよ。島を歩いて、実りをさがそう`;
+  if (!lead.verb) return `${name(lead.need)}が足りないよ。島の実りが戻るまで、少し待とう`;
   const v = VERB_JA[lead.verb] ?? "拾う";
   if (!lead.any) return `${name(lead.need)}が足りないよ。島で${v}とそろうよ`;
   return `${name(lead.need)}が足りないよ。${name(lead.food)}を${v}と、空いた所に新しい実りが出るよ`;
