@@ -529,11 +529,15 @@ export type IsleAct =
  *   （決めるボタンは「料理を作る」の1つ。島の外へ出るボタン・ほかの施設・住人と話すを出さない。まとめ役の決定 2026-12-16 の3。
  *   40回のあいだ「やってほしいことへ」が出て、島の外のページへ出ていた）。施設は押して入れる（売店は自由に使える）
  * - ほか（待つ・画面を開く・身に付ける・帯の無い人）は、島のボタンをそのまま出す（遊び場をふさがない）
+ * - **住人と「話す」は、どの手順のあいだも出す**（物語の手順のあいだも島を自由に歩き、住人と話せる。オーナー 2026-12-16 #384
+ *   「チュートリアル中に住人と話せない」）。その場でしかできない物語の手順（NPC と話す・行き先で押す）の決めるボタンは、
+ *   島の画面が住人の「話す」より先に出す（`Isle4.tsx`。物語の層の `claim` の `here`）
  * @param story 物語の欄（無ければ出す）
  * @param act 島のボタン
  * @return 出してよいか
  */
 export function isleActFits(story: StoryNow | null | undefined, act: IsleAct): boolean {
+  if (act.kind === "folk") return true;
   const st = story ? bandStep(story) : null;
   if (!st) return true;
   const k = kindOf(st.step);

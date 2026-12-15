@@ -11,7 +11,7 @@
  *
  * - 3つの地区（バザール・新市街・旧市街）・建物・名所の予定地・基本採集の場所・休む場所・展望台・乗り場・飲食店街を、
  *   歩いて行ける形で置く。採集の場所は、口の答えで出ているものだけ食材の絵を足元に置き、近づくと決めるボタンが
- *   「拾う」「揺する」「掘る」になる。地区に入ったら、帯に地区の名前を1回出す
+ *   「拾う」「揺する」「掘る」になる。地区の名前は帯に出さない（案内鳥が話すのは物語の案内だけ。オーナー 2026-12-16 #384）
  * - 休む場所に入ると `rest.start`、出ると `rest.stop` を送る（V-D03-4。`district.ts` の `restIntent`）
  * - 施設に着いて決めるボタンを押すと、Ver.4 の板が開く。乗り場・宿の台所・レシピ屋・売店・市場は施設の画面
  *   （`screens/place/`。全画面）、まだ画面の無い施設は確かめ台の部品（`*Bench.tsx`）を**中身を直さずに**シートで包む。
@@ -53,7 +53,7 @@ import { useAuth } from "@/lib/auth";
 import { useHeld, useResidentShow } from "@/lib/liveStats";
 import Icon from "@/components/ui/IconCore";
 import Say from "@/components/ui/Say";
-import { HERO } from "@/content/voice";
+import { HERO, UI } from "@/content/voice";
 import { PLACES } from "@/components/island/layout";
 import { rosterOf } from "@/components/island/roster";
 import { MATERIALS, PETS, PLOTS, isPlaced, plotOrder, type IslandState, type MaterialId } from "@/content/game";
@@ -76,7 +76,7 @@ import { sayable, talkLines } from "../talk";
 import { LandmarkSheet } from "../IslandSheet";
 import type { PlayProps } from "../PlayLayer";
 import { realApi4, type Body4, type Hobby4, type Res4, type View4 } from "./api4";
-import { DECK4, DISTRICTS4, EATS4, GATHER4, ISLAND4, PLACES4, districtAt, placeOf, restIntent, restNear, type DistrictId4 } from "./district";
+import { DECK4, EATS4, GATHER4, ISLAND4, PLACES4, districtAt, placeOf, restIntent, restNear, type DistrictId4 } from "./district";
 import { boostLine, boostOf } from "./Boost";
 import Station4 from "./screens/place/Station4";
 import Kitchen4 from "./screens/place/Kitchen4";
@@ -88,11 +88,12 @@ import Guard from "./Guard";
 import Menu4, { HOBBY4_NAME, type Tile4 } from "./Menu4";
 import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4, type StoryHost4 } from "./slot4";
 import { aimOf, bandStep, isleActFits } from "./story/aim";
-import { closeAfter, eatFull, hudAim, onlyPlace, spotFits, wearStart } from "./story/now";
+import { closeAfter, eatFull, hudAim, menuAim, onlyPlace, spotFits, wearStart } from "./story/now";
 import { holdsOf } from "@/components/wardrobe/model";
 import { WORLD_BOARDS4 } from "./story/tips";
 import { hudVars4 } from "./hud4";
 import Hud4 from "./screens/Hud4";
+import { SPOT_ACT4 } from "./signs4";
 import Level4 from "./screens/Level4";
 import Daily4 from "./screens/Daily4";
 import Bag4 from "./screens/Bag4";
@@ -242,7 +243,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const [busy, setBusy] = useState(false);
   const [island, setIsland] = useState<IslandState | null>(null);
   const [pos, setPos] = useState<StoryHost4["pos"]>(null);
-  const [claimed, setClaimed] = useState<{ label: string; run: () => void } | null>(null);
+  const [claimed, setClaimed] = useState<{ label: string; run: () => void; here?: boolean } | null>(null);
   const [held, setHeld] = useState(false);
   /** 物語の層が決めるボタンを隠しているか（物語の板を開いているあいだ。`StoryHost4.hideAction`） */
   const [actionHidden, setActionHidden] = useState(false);
@@ -270,11 +271,17 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const viewRef = useRef(view);
   viewRef.current = view;
 
+  /**
+   * 帯に1行（3.6 秒）。`img` を渡さなければ案内鳥の顔（物語の層の案内。`StoryHost4.say`）。島の画面の知らせ（休む・施設の断り・
+   * 遠くの建物）は `note` で、案内鳥の顔を付けない（案内鳥が話すのは物語の案内だけ。オーナー 2026-12-16 #384）
+   */
   const say = useCallback((text: string, img?: string) => {
     setToast({ text, img });
     window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(null), SAY_MS);
   }, []);
+  /** 島の画面の知らせ（案内鳥の顔を付けない） */
+  const tell = useCallback((text: string) => say(text, ""), [say]);
 
   const reload = useCallback(async () => {
     if (!signedIn) return;
@@ -374,9 +381,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       }
       if (!line) return;
       if (sheetRef.current) setNote({ text: line, bad });
-      else say(line);
+      else tell(line);
     },
-    [say],
+    [tell],
   );
 
   /**
@@ -683,10 +690,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const restAt = useRef<string | null>(null);
   moved.current = (x, y) => {
     const d = districtAt([x, y]);
-    if (up.current.mode === "near") {
-      if (district.current && district.current !== d) say(DISTRICTS4.find((q) => q.id === d)?.name ?? "");
-      district.current = d;
-    }
+    /* 地区の名前は帯に出さない（案内鳥が話すのは物語の案内だけ。オーナー 2026-12-16 #384 の6） */
+    if (up.current.mode === "near") district.current = d;
     setPos((p) => (p && Math.abs(p.x - x) < 8 && Math.abs(p.y - y) < 8 && p.district === d ? p : { x, y, district: d }));
     /* 休む場所（近づいて休む・離れると立つ。V-D03-4） */
     const v = viewRef.current;
@@ -699,7 +704,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     if (!want) return;
     void api.act({ type: want }).then((r) => {
       if (r.me) setView(r.me);
-      if (r.ok && want === "rest.start") say("ベンチでひと休み");
+      if (r.ok && want === "rest.start") tell("ベンチでひと休み");
     });
   };
 
@@ -709,8 +714,12 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   sheetRef.current = sheet;
   /** 飲食店の画面に出す飲食店街（店の前から入ったときだけ。閉じたら忘れる） */
   const eatStreet = useRef<string | null>(null);
+  /** 持ち物を開く札（スタミナから開いたときだけ料理の札。閉じたら忘れる） */
+  const bagTab = useRef<"dish" | null>(null);
   useEffect(() => {
-    if (!sheet) eatStreet.current = null;
+    if (sheet) return;
+    eatStreet.current = null;
+    bagTab.current = null;
   }, [sheet]);
   const openBoard = useCallback((id: Board4) => {
     setNote(null);
@@ -875,14 +884,14 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     const icon = homeFolk.get(id) ?? null;
     const name = icon ? nameOf(icon) : null;
     if (icon && name) say(`${name}さんの家`, charImg(icon, 128));
-    else say("だれかが暮らしている");
+    else tell("だれかが暮らしている");
   };
   arrive.current = (id) => (id.startsWith("folk:") ? openTalk(id.slice(5)) : id.startsWith("home:") ? homeTap(id) : doSpot(id));
   farTap.current = (id) => {
     if (id.startsWith("home:")) return homeTap(id);
     if (id.startsWith("plot:") || id.startsWith("town:")) return doSpot(id);
     const name = Object.values(PLACES4).find((p) => PLACE_SPOT[p.id] === id)?.name;
-    if (name) say(`${name}。島を歩いて、戸口から入ってね`);
+    if (name) tell(`${name}。島を歩いて、戸口から入ってね`);
   };
 
   /*
@@ -897,8 +906,14 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const wearFirst = useMemo(() => wearStart(story, holdsOf(view).map((h) => h.key)), [story, view]);
   const spotOk = (id: string) => id.startsWith("g:") || spotFits(only, id, (p) => PLACE_SPOT[p]);
   const action: Action | null = useMemo(() => {
-    if (claimed) return { label: claimed.label, run: claimed.run, tone: "main" };
-    if (folkNear && mode === "near" && isleActFits(story, { kind: "folk" })) return { label: "話す", run: () => openTalk(folkNear.icon), tone: "main" };
+    /*
+     * 住人のそばでは「話す」を、物語のどこでもできる手順（思い出・3択・待つ・画面を開く…）より先に出す。物語の手順のあいだも
+     * 住人と話せる（オーナー 2026-12-16 #384「チュートリアル中に住人と話せない」）。その場でしかできない物語の手順
+     * （NPC と話す・台所で押す。`here`）は住人より先
+     */
+    const folkOk = !!folkNear && mode === "near" && isleActFits(story, { kind: "folk" });
+    if (claimed && (claimed.here || !folkOk)) return { label: claimed.label, run: claimed.run, tone: "main" };
+    if (folkOk) return { label: "話す", run: () => openTalk(folkNear!.icon), tone: "main" };
     if (!focus) return null;
     const run = () => doSpot(focus);
     if (focus.startsWith("g:")) {
@@ -920,17 +935,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       if (!built) return { label: "予定地を見る", run, tone: "main" };
       return { label: pl.name.length > 8 ? "建物を見る" : `${pl.name}を見る`, run, tone: "main" };
     }
-    const LABEL: Record<string, string> = {
-      kitchen: "宿の台所で料理する",
-      recipe: "レシピ屋に入る",
-      store: "売店に入る",
-      market: "市場をのぞく",
-      petshop: "ペットの家に入る",
-      busstop: "旅に出る",
-      tower: "展望台にのぼる",
-      seedShed: "ショート編集所に入る",
-    };
-    return LABEL[focus] ? { label: LABEL[focus], run, tone: "main" } : null;
+    /* 施設の決めるボタンの字は、行き方の行き先の名前と同じ表から（`screens/place/signs4.ts`。島の看板の字） */
+    return SPOT_ACT4[focus] ? { label: SPOT_ACT4[focus], run, tone: "main" } : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- spotOk は only（手順と地区）だけで決まる
   }, [claimed, folkNear, mode, focus, doSpot, openTalk, view, island, story, only]);
   /** 出す決めるボタン（物語の層が隠しているあいだは、ボタンも決めるキーも無い） */
@@ -1021,20 +1027,13 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /* ------------------------------------------------------------ メニュー */
 
   const onTile = useCallback(
-    (id: Tile4, locked?: boolean) => {
+    (id: Tile4) => {
       markTile(id);
       if (id === "howto") return leave("/play");
       up.current.setMenuOpen(false);
       if (id === "route") return openBoard("route");
-      if (id in HOBBY4_NAME) {
-        const h = id as Hobby4;
-        /* まだ開いていない趣味の影絵: 島民レベルの画面の、その趣味が開くレベル（VU-17） */
-        if (locked) {
-          setLevelAt(viewRef.current?.levels?.find((r) => r.hobbies.includes(h))?.level ?? null);
-          return needIn("level");
-        }
-        return needIn(hobbyBoard4(h));
-      }
+      /* まだ開いていない趣味の影絵は、メニューの中で「島民レベル N で始められます」の1行を出す（ここへ来ない。`Menu4.tsx`・VU-17） */
+      if (id in HOBBY4_NAME) return needIn(hobbyBoard4(id as Hobby4));
       /* 着せ替えは、ログインしていなくても開く（板がログインの1押しを出す。VU-35）。島のきせかえ小屋からは開かない（VU-37） */
       if (id === "wear") {
         if (!WearScreen4) return;
@@ -1163,7 +1162,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "bag":
         return (
           <Guard name="持ち物" reset={v}>
-            <Bag4 view={v} jewels={jewels} busy={busy} onClose={closeSheet} send={send} onHold={holdItem} />
+            <Bag4 view={v} jewels={jewels} busy={busy} onClose={closeSheet} send={send} onHold={holdItem} tab={bagTab.current} />
           </Guard>
         );
       case "route":
@@ -1293,6 +1292,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       frame.removeAttribute("data-v4");
     };
   }, [els.host]);
+  /** 物語の目的地の印（メニューのボタン。島に行き先を持たない手順。VS-3-1） */
+  const hudMark = mode === "near" && !sheet && !actionHidden ? hudAim(story, eatFull(story, view?.stamina)) : null;
+  const zoomBtn = useLookAround(scene, mode, els);
+
   /** HUD を消す（会話・全画面。世界を残す板とメニューのあいだは残す。VU-14） */
   const hudHidden = !!talk || held || (!!boardId && !WORLD4.has(boardId)) || sheet?.kind === "landmark" || sheet?.kind === "signin" || sheet?.kind === "studio";
   /* 島民レベル・習熟度の祝いは、会話・全画面のあいだ待たせ、閉じてから出す（カードが会話と台所の画面をふさいでいた。Q1-3） */
@@ -1304,23 +1307,23 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     <div className="gi-play p4" data-ready={ready ? "1" : undefined} data-sheet={sheet ? "1" : undefined}>
       {toast && ready && (
         <div className="play-band is-say" role="status" aria-live="polite">
-          <img src={toast.img ?? "/tip/bird-s.webp"} alt="" width={34} height={34} />
+          {toast.img === "" ? null : <img src={toast.img ?? "/tip/bird-s.webp"} alt="" width={34} height={34} />}
           <p>{toast.text}</p>
         </div>
       )}
 
       <PurseBand4 purse={purse} />
 
-      {shownAction && !sheet && !talk && (
+      {shownAction && !sheet && !talk && zoomBtn.zoom === "big" && (
         <button className={`play-act is-${shownAction.tone}`} onClick={shownAction.run} disabled={busy}>
           <span>{shownAction.label}</span>
           {shownAction.tone === "go" && <Icon name="right" size={18} />}
         </button>
       )}
 
-      {/* 自動で歩く（いまの G-128）。行き方の足あとが出ているあいだ、決めるボタンの上に出る。歩いている途中・板・会話・
-          メニュー・物語が歩くのを止めているあいだは出さない。Ver.4 に「見わたす」は置かない（VU-13。左上は帯と「島をながめる」だけ） */}
-      {route && !route.auto && mode === "near" && !sheet && !talk && !held && !props.menuOpen && (
+      {/* 自動で歩く（いまの G-128）。行き方の足あとが出ているあいだ、決めるボタンの上に出る。歩いている途中・見わたしの
+          あいだ・板・会話・メニュー・物語が歩くのを止めているあいだは出さない */}
+      {route && !route.auto && mode === "near" && !sheet && !talk && !held && !props.menuOpen && zoomBtn.zoom === "big" && (
         <button type="button" className={shownAction ? "play-auto is-up" : "play-auto"} onClick={() => scene.current?.walkRoute()}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <ellipse cx="8" cy="15" rx="3.2" ry="4.6" fill="currentColor" transform="rotate(-12 8 15)" />
@@ -1332,6 +1335,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
       {talk && <Talk t={talk} onNext={nextTalk} onClose={() => closeTalk(true)} />}
 
+      {/* 見わたす ↔ もどる（G-131・G-144。望遠鏡。島をながめるの下。8d156adf で外したのを戻した。オーナー 2026-12-16 #384） */}
+      {zoomBtn.node}
 
       <Hud4
         ref={menuBtn}
@@ -1340,11 +1345,12 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         near={mode === "near"}
         dot={dots.any}
         menuOpen={props.menuOpen}
-        aim={mode === "near" && !sheet && !actionHidden ? hudAim(story, eatFull(story, view?.stamina)) : null}
-        onButton={(id) => {
-          if (id === "menu") return props.setMenuOpen(!props.menuOpen);
+        aim={hudMark}
+        onButton={() => props.setMenuOpen(!props.menuOpen)}
+        onStamina={() => {
           props.setMenuOpen(false);
-          needIn(id);
+          bagTab.current = "dish";
+          needIn("bag");
         }}
       />
 
@@ -1358,6 +1364,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         look={look}
         fresh={dots.fresh}
         onTile={onTile}
+        aim={hudMark ? menuAim(story, eatFull(story, view?.stamina)) : null}
         extra={tagline}
       />
 
@@ -1372,5 +1379,59 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       {sheets && createPortal(sheets, document.body)}
       {notices.node}
     </div>
+  );
+}
+
+/**
+ * 見わたす ↔ もどる（いまの版の層と同じボタン。G-131・G-144。見わたしているあいだ、ジョイスティックはカメラだけを動かす）。
+ * 8d156adf（2026-12-15）で「鳥見の名残に見える」として外したが、仕様の決まりの無い外しだった。オーナー 2026-12-16 #384
+ * 「望遠鏡機能がなくなった。戻して欲しい。ぜんたいがみえない」で戻した。絵は双眼鏡でなく望遠鏡（`TelescopeArt`）
+ */
+function useLookAround(scene: { current: Scene | null }, mode: PlayProps["mode"], els: PlayProps["els"]) {
+  const [zoom, setZoom] = useState<"big" | "small">("big");
+  const flip = useCallback(() => {
+    const next = zoom === "big" ? "small" : "big";
+    setZoom(next);
+    scene.current?.setZoom(next);
+  }, [zoom, scene]);
+  useEffect(() => {
+    if (mode === "near") return;
+    setZoom("big");
+    scene.current?.setZoom("big", { instant: true });
+  }, [mode, scene]);
+  useEffect(() => {
+    els.stickBase.toggleAttribute("data-look", zoom === "small");
+  }, [zoom, els]);
+  const node = (
+    <button type="button" className="gi-zoom" data-zoom={zoom} onClick={flip} aria-label={zoom === "big" ? UI.peek : UI.peekBack}>
+      <TelescopeArt back={zoom === "small"} />
+      <span className="gi-zoom-cap" aria-hidden="true">
+        {zoom === "big" ? UI.peekCap : UI.peekBackCap}
+      </span>
+    </button>
+  );
+  return { zoom, node };
+}
+
+/**
+ * 見わたすのボタンの絵: 紙の丸に、三脚に載った真鍮の望遠鏡（右上の遠くを向く）。見わたしているあいだ（`back`）は、丸の地を
+ * 空の青にして、もどるボタンだと分かるようにする（いまの版と同じ）。双眼鏡にしない（鳥見の名残に見えた。#384）
+ */
+function TelescopeArt({ back }: { back: boolean }) {
+  return (
+    <svg className="gi-zoom-art" viewBox="0 0 48 48" width={52} height={52} aria-hidden="true" data-art="telescope">
+      <circle cx="24" cy="24" r="21.5" fill={back ? "#d9efff" : "#fff8ea"} stroke="#a86115" strokeWidth="2.5" />
+      <path d="M23 27.5 15.5 39M25 27.5l7.5 11.5M24 28v12" stroke="#5b3a15" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+      <g transform="rotate(-28 24 24)">
+        <rect x="7.5" y="21.2" width="6" height="5.6" rx="1.2" fill="#8f5524" stroke="#5b3a15" strokeWidth="1.6" />
+        <rect x="13" y="19.8" width="17" height="8.4" rx="1.6" fill="#d9a14a" stroke="#5b3a15" strokeWidth="1.8" />
+        <rect x="29.5" y="17.6" width="9.5" height="12.8" rx="1.8" fill="#b8763a" stroke="#5b3a15" strokeWidth="1.8" />
+        <ellipse cx="39.2" cy="24" rx="1.9" ry="5.2" fill="#bfe3fb" stroke="#5b3a15" strokeWidth="1.3" />
+        <path d="M19.5 20v8.2M29.5 18v12.4" stroke="#5b3a15" strokeWidth="1.2" />
+        <path d="M14.5 22h13" stroke="#fff3cf" strokeWidth="1.4" strokeLinecap="round" opacity="0.9" />
+      </g>
+      <circle cx="24" cy="27.4" r="2.3" fill="#6b4220" stroke="#5b3a15" strokeWidth="1.2" />
+      <path d="M10.5 12.5A17 17 0 0 1 20 6.6" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" fill="none" opacity="0.9" />
+    </svg>
   );
 }

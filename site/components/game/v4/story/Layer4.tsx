@@ -105,7 +105,14 @@ type Panel =
   | { kind: "wear"; st: StepNow };
 
 /** 決めるボタンに貸すもの */
-type Act = { key: string; label: string; run: () => void };
+/**
+ * 歩かせない板（会話の板と思い出の場面。台本の一言の板・開く前の一言の板も会話の板）。押す・3択・待つ・品をそろえる・レシピの
+ * 板（`step`）のあいだは歩ける（#384）
+ */
+const STOPS_WALK: ReadonlySet<Panel["kind"]> = new Set<Panel["kind"]>(["talk", "greet", "recall", "lines", "memory", "open", "wear"]);
+
+/** 借りる決めるボタン（`here` はその場でしかできない手順: NPC と話す・先生の一言・行き先で押す。住人の「話す」より先） */
+type Act = { key: string; label: string; run: () => void; here?: boolean };
 
 /** 着せ替えの欄（口の `book.wear`） */
 type WithWear = { book?: { wear?: WearNow } };
@@ -326,7 +333,8 @@ export default function Layer4(host: StoryHost4) {
   if (want) {
     const w = want;
     const key = w.kind === "recall" ? `recall:${w.who}` : `${w.kind}:${stepKey(w.st)}`;
-    act = { key, label: wantLabel(w), run: () => begin(w) };
+    const here = w.kind !== "step" || kindOf(w.st.step) === "tap";
+    act = { key, label: wantLabel(w), run: () => begin(w), here };
   } else if (!shown && near && board === null && !full) {
     /* 板でする手順（食べるは持ち物の板。VU-32）: 決めるボタンでその板を開く（帯・決めるボタンが同じ1つを指す。VU-43。`now.ts`）。
        満タンで食べられないあいだは借りない（島の採集のボタンを出す） */
@@ -337,26 +345,32 @@ export default function Layer4(host: StoryHost4) {
   runRef.current = act?.run ?? (() => {});
   const actKey = act ? `${act.key}|${act.label}` : "";
   const actLabel = act?.label ?? "";
+  const actHere = !!act?.here;
   useEffect(() => {
     if (!actKey) return;
-    hostRef.current.claim({ label: actLabel, run: () => runRef.current() });
+    hostRef.current.claim({ label: actLabel, run: () => runRef.current(), here: actHere });
     return () => hostRef.current.claim(null);
-  }, [actKey, actLabel]);
+  }, [actKey, actLabel, actHere]);
 
   /* ------------------------------------------------------------ 歩かせない・決めるボタンを隠す（板を開いているあいだ）
 
-     開いたときに1回ずつ呼び、閉じた・層が外れた（受け止めが投げた層を外したときも）片付けで戻す */
+     開いたときに1回ずつ呼び、閉じた・層が外れた（受け止めが投げた層を外したときも）片付けで戻す。
+     **歩かせないのは会話の板と思い出の場面のあいだだけ**（`STOPS_WALK`）。押す・3択・待つ・品をそろえる・レシピの板のあいだは
+     歩ける（決めるボタンだけ隠す）。前は物語の板のどれでも歩かせず、待つ手順の板を開いたままだと島を歩けなかった
+     （オーナー 2026-12-16 #384「チュートリアル中に住人と話せない・歩けない」） */
 
   const holding = shown !== null;
+  const stopsWalk = shown !== null && STOPS_WALK.has(shown.kind);
   useEffect(() => {
     if (!holding) return;
-    hostRef.current.hold(true);
     hostRef.current.hideAction(true);
-    return () => {
-      hostRef.current.hold(false);
-      hostRef.current.hideAction(false);
-    };
+    return () => hostRef.current.hideAction(false);
   }, [holding]);
+  useEffect(() => {
+    if (!stopsWalk) return;
+    hostRef.current.hold(true);
+    return () => hostRef.current.hold(false);
+  }, [stopsWalk]);
 
   /* ------------------------------------------------------------ 板の中のボタンにフォーカス（キーボードでも送る）
 

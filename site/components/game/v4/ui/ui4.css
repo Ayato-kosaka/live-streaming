@@ -358,7 +358,8 @@
 }
 @keyframes u4-fly {
   0% { opacity: 1; transform: translate(-90px, 0) scale(1); }
-  100% { opacity: 0.2; transform: translate(var(--u4-fly-x, 131px), var(--u4-fly-y, -500px)) scale(0.6); }
+  /* 飛ぶ先は右上のメニューのボタンの丸（持ち物はメニューから開く。#384）。横は右の列のまん中、縦は `--h4-fly-to`（`hud4.ts`） */
+  100% { opacity: 0.2; transform: translate(var(--u4-fly-x, calc(50vw - 64px)), var(--u4-fly-y, calc(var(--h4-fly-to, 36px) + var(--h4-notice-bottom, 196px) + 26px - 100dvh))) scale(0.6); }
 }
 
 .u4-cele {

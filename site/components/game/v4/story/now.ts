@@ -397,14 +397,15 @@ export function eatFull(story: StoryNow | null | undefined, stamina: { v: number
   return boardStepOf(story)?.board === "bag" && !!stamina && stamina.v >= stamina.max;
 }
 
-/* ======================================================= 7. 島に行き先を持たない手順の印（HUD のボタン） */
+/* ======================================================= 7. 島に行き先を持たない手順の印（HUD のメニューのボタンと、メニューの項目） */
 
-/** 印を付ける HUD のボタン（`hud4.ts` の `HudButton4` のうち、物語の手順が指すもの） */
-export type HudAim = "menu" | "bag" | "daily";
+/** 印を付ける HUD のボタン（`hud4.ts` の `HudButton4`。右上はメニューだけ。#384） */
+export type HudAim = "menu";
 
 /**
- * **島に行き先を持たない手順の目的地の印**（VU-43「目的地は必ず示す」）。食べるは持ち物のボタン、デイリー依頼はデイリー依頼の
- * ボタン、ほかの画面を開く手順（図鑑はクッキングの画面の図鑑の札。VU-22）・身に付ける・趣味を選ぶはメニューのボタンに印を付ける。
+ * **島に行き先を持たない手順の目的地の印**（VU-43「目的地は必ず示す」・VS-3-1）。右上はメニューのボタンだけなので
+ * （オーナー 2026-12-16 #384「持ち物・デイリー依頼のボタンは不要」）、食べる（持ち物）・デイリー依頼・画面を開く・身に付ける・
+ * 趣味を選ぶの手順は、どれもメニューのボタンに印を付ける。メニューの中のどの項目かは `menuAim`。
  * 島に行き先のある手順は null（島の上の印と足あと）
  * @param story 物語の欄
  * @param full 食べる手順で元気が満タンか（`eatFull`）
@@ -414,10 +415,32 @@ export function hudAim(story: StoryNow | null | undefined, full = false): HudAim
   const st = story ? bandStep(story) : null;
   if (!st) return null;
   /* 満タンで食べられないあいだは、持ち物に印を付けない（島の採集の場所を指す。`eatFull`） */
-  if (boardStepOf(story)?.board === "bag") return full ? null : "bag";
-  if (st.step === "open:daily") return "daily";
+  if (boardStepOf(story)?.board === "bag") return full ? null : "menu";
+  if (st.step === "open:daily") return "menu";
   const k = kindOf(st.step);
   if (k === "open" || k === "wear" || st.step === "choose") return "menu";
+  return null;
+}
+
+/** メニューの中で印を付ける項目（`Menu4.tsx` の `Tile4` のうち、物語の手順が指すもの） */
+export type MenuAim = "bag" | "daily" | "level" | "wear" | "cook";
+
+/**
+ * **メニューの中の目的地の印**（VS-3-1）。メニューのボタンに印が付いている手順（`hudAim`）で、メニューを開いたときに
+ * どの項目を押すかを同じ印で示す。食べるは持ち物・デイリー依頼はデイリー依頼・島民レベルは島民レベル・身に付けるは着せ替え・
+ * 図鑑はクッキング（図鑑はクッキングの画面の札。VU-22）。趣味を選ぶ・アプリの棚（売店）は1つの項目に決まらないので印を出さない
+ * @param story 物語の欄
+ * @param full 食べる手順で元気が満タンか（`eatFull`）
+ * @return 印を付ける項目（無ければ null）
+ */
+export function menuAim(story: StoryNow | null | undefined, full = false): MenuAim | null {
+  if (hudAim(story, full) !== "menu") return null;
+  if (boardStepOf(story)?.board === "bag") return "bag";
+  const st = story ? bandStep(story) : null;
+  if (!st) return null;
+  const MENU_OF: Readonly<Record<string, MenuAim>> = { "open:daily": "daily", "open:level": "level", "open:book": "cook" };
+  if (Object.hasOwn(MENU_OF, st.step)) return MENU_OF[st.step];
+  if (kindOf(st.step) === "wear") return "wear";
   return null;
 }
 
