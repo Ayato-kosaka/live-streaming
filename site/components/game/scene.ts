@@ -176,7 +176,8 @@ export type SceneView = {
   built: Record<string, boolean>;
   /**
    * 島に置かれた予定地（`IslandState.base` に載ったもの。見た日の順に3日ごとに1つ。決定の記録 0054・4-4）。
-   * 置かれていない予定地は描かない（工事中の姿を一斉に並べない）。省くと、絵の在る予定地を全部置く（見本の画面）
+   * 置かれていない予定地は、いまの島では工事まえの置き物（布をかけた足場）を置き、Ver.4 の島（`v4` を渡した描き手）では
+   * 何も描かない。省くと、絵の在る予定地を全部置く（見本の画面）
    */
   placed?: Record<string, boolean>;
   /** 持たせた料理。描いたキャラクターを持つ人だけ（G-28）。ほかは null */
@@ -275,7 +276,9 @@ export type SceneOpts = {
   ev: SceneEvents;
   /**
    * Ver.4 の島（`v4/Isle4.tsx`）だけが渡す。いまの島は渡さない（描き方も決めるボタンも、1つも変えない）。
-   * `drop` は決めるボタンの的にしない遊び場の鍵（Ver.4 に無い遊びの建物）
+   * `drop` は決めるボタンの的にしない遊び場の鍵（Ver.4 に無い遊びの建物）。
+   * 渡すと、**置かれていない予定地は何も描かない**（工事まえの置き物も区画も無い雪のまま。足元も歩ける。Q1-2）。
+   * 島に描く予定地は、建った名所といま建てている1つだけ（どれを置くかは包む側が `SceneView.placed` で渡す）
    */
   v4?: { drop: readonly string[] };
 };
@@ -2123,6 +2126,28 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     });
   }
   await cut(1717);
+  /** Ver.4 の島では、置かれていない予定地を何も描かない（`CreateOpts.v4`。Q1-2: 工事まえの置き物が島に20近く並んでいた） */
+  const bareYet = !!opts.v4;
+  /**
+   * 予定地の足元（`layout.ts` の `geo.feet` の行。歩けない矩形）。何も描いていない予定地（`bareYet`）は矩形を空にして
+   * 歩ける所に戻す（何も無い雪原に見えない壁を作らない。記録 #372）。描くときに元の矩形へ戻す
+   */
+  const plotFeet = new Map(geo.feet.filter((f) => f.id.startsWith("plot:")).map((f) => [f.id.slice(5), { f, r: f.r }] as const));
+  const NO_FOOT: [number, number, number, number] = [0, 0, 0, 0];
+  /**
+   * 予定地の足元を空ける・戻す。
+   * @param id 予定地
+   * @param free 空けるか
+   * @return 替わったか（替われば歩ける升を作り直す）
+   */
+  function freeFoot(id: string, free: boolean): boolean {
+    const e = plotFeet.get(id);
+    if (!e) return false;
+    const want = free ? NO_FOOT : e.r;
+    if (e.f.r === want) return false;
+    e.f.r = want;
+    return true;
+  }
   const seenBuilt = poster ? new Set<string>() : readSeenBuilt(def.key);
   /** 工事の土ぼこりと、金づちの火花 */
   await cut(1720);
@@ -3283,13 +3308,28 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     for (const [id, pl] of plots) {
       const b = !!v.built[id];
       const here = b || (v.placed?.[id] ?? true);
+      /* Ver.4 の島の置かれていない予定地は、何も置かない（雪のまま）。置き物の当たりも、区画の足元の歩けない矩形も外す */
+      const bare = !here && bareYet;
       if (pl.ob && pl.ob.r !== (here ? pl.obR : 0)) {
         pl.ob.r = here ? pl.obR : 0;
         gridDirty = true;
       }
-      if (pl.kitOb && pl.kitOb.r !== (here ? 0 : 26)) {
-        pl.kitOb.r = here ? 0 : 26;
+      if (pl.kitOb && pl.kitOb.r !== (here || bare ? 0 : 26)) {
+        pl.kitOb.r = here || bare ? 0 : 26;
         gridDirty = true;
+      }
+      if (freeFoot(id, bare)) gridDirty = true;
+      if (bare) {
+        /* 描かない（決めるボタンの的にもしない。`nearestSpot` は姿の無い予定地を数えない） */
+        pl.stage = null;
+        pl.built = null;
+        pl.s.visible = false;
+        pl.hit.visible = false;
+        pl.kit.visible = false;
+        if (pl.yard) pl.yard.visible = false;
+        if (pl.lot) pl.lot.visible = false;
+        if (pl.sign) pl.sign.want = false;
+        continue;
       }
       if (!here) {
         /*
@@ -5001,6 +5041,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         loading: [...hiTex.values()].filter((v) => !v).length,
         lo: loTex.size,
       }),
+      /** 予定地のいまの姿（null は描いていない。Ver.4 の島の置かれていない予定地は雪のまま。Q1-2） */
+      plots: () => [...plots.entries()].map(([id, pl]) => ({ id, stage: pl.stage, kit: pl.kit.visible })),
       /** 置き物の前後（物ごとの足元の線・いまの zIndex・作り直す前の zIndex・枠の中の矩形） */
       things: () => {
         const out: { label: string; kind: string; z: number; sort: number; legacy: number | null; b: number[] }[] = [];
