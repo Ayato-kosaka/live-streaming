@@ -708,7 +708,8 @@ def obj_box(al):
 
 def shadow_mask(arr):
     """接地影の画素: 半端な alpha（地のざらつきより上・250 未満）で、不透明の物から境目のなめらかさの幅
-    （背の 0.5%・最低 2.5px）より離れ、物の下 12% の帯から下にあるもの。A7 の「足もとの帯」と同じ場所"""
+    （背の 0.5%・最低 2.5px）より離れ、物の下 12% の帯から下にあるもの（A7 の「足もとの帯」と同じ場所）と、
+    帯の影から半端な alpha のままつながって上へ伸びる、くすんだ寒色〜藤色の落ち影"""
     import numpy as np
     from scipy import ndimage as ndi
     al = arr[..., 3]
@@ -721,7 +722,21 @@ def shadow_mask(arr):
     dist_in = ndi.distance_transform_edt(al < 250)
     foot = np.zeros(al.shape, bool)
     foot[max(0, y1 - round(oh * 0.12)):] = True
-    return part & foot & (dist_in > max(2.5, oh * 0.005))
+    far = part & (dist_in > max(2.5, oh * 0.005))
+    base = far & foot
+    # 帯の上へ伸びる落ち影: ChatGPT の影は右下へ斜めに落ち、帯（下 12%）の上まで続くことがある。帯の影から
+    # 半端な alpha のままつながる、くすんだ寒色〜藤色（明度 0.85 以下・彩度 0.45 以下・青が赤より 10 段以上低くない）の
+    # 画素も影とみなす。帯の中だけ塗り直すと、帯の境で影が横一文字に切れて見えた（2026-12-15 旧市街の家・香辛料の屋台。
+    # A7 も帯の上の影を「影でない半端な alpha」と数えて落ちていた）。白い靄（明度 0.9 前後）と帯につながらない半端は入れない
+    rgb = arr[..., :3].astype(float) / 255
+    mx, mn = rgb.max(2), rgb.min(2)
+    sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
+    cool = far & (mx <= 0.85) & (sat <= 0.45) & (rgb[..., 2] >= rgb[..., 0] - 10 / 255)
+    if not base.any() or not (cool & ~foot).any():
+        return base
+    lab, _ = ndi.label(base | cool, structure=np.ones((3, 3)))
+    keep = np.unique(lab[base])
+    return base | (cool & np.isin(lab, keep[keep > 0]))
 
 
 def recolor_shadow(arr):
@@ -1018,7 +1033,7 @@ def measure(tidy, need: float, est: int | None, webp_bytes: int | None, final_h:
     # 薄い藤色（明度 0.7 前後）で色では拾えないので、場所でも拾う
     foot = np.zeros_like(part)
     foot[y1 - round(oh * 0.12):] = True
-    shadowish = part & (((val < 0.62) & (a[..., 2] >= a[..., 0])) | foot)
+    shadowish = part & (((val < 0.62) & (a[..., 2] >= a[..., 0])) | foot | shadow_mask(tidy))
     # 境目のなめらかさの幅は解像度に比例する（背 1200px 前後の透過で 3〜6px）。それより外の半端な alpha が靄
     tol = max(2.5, oh * 0.005)
     stray = int((part & ~shadowish & (dist_in > tol)).sum())

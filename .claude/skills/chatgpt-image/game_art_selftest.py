@@ -25,7 +25,8 @@
     区画に重ねる作物（bakeAs overlay。下の絵と同じ縦横・同じ足元・土の箱に収まる）
 13. 画像の第2便: 描き直しで art.json の face を残す（対照: 残す項目から外すと捨てる）・島の絵（art.json の鍵）を参照に・
     段の番号を目録の order から・組ごとの A3（組をまたぐ対は測らない）・1単位 ppu px への拡大（足りない絵だけ AI）・
-    車輪と脚で立つ物の A9（水平の車は通り、傾けた車と斜め45°の家は落ちる）
+    車輪と脚で立つ物の A9（水平の車は通り、傾けた車と斜め45°の家は落ちる）・帯の上へ伸びる落ち影を影として塗る
+    （帯につながらない藤色と白い靄は影にしない）
 """
 from __future__ import annotations
 
@@ -552,6 +553,21 @@ def main() -> int:
     c_v = g.measure(house(tilt=True), 100, None, None)["A9"]
     want(c_flat[0] and "接地の線" in c_flat[1] and not c_tilt[0] and not c_v[0],
          f"13f 車輪で立つ水平の車は A9 を通る（{c_flat[1][-30:]}）。5° 傾けた車（{c_tilt[1][:24]}）と斜め45°の家は落ちる")
+    # 13g 帯の上へ伸びる落ち影: 帯の影につながる藤色は影として塗り直し（帯の境で切れない）、A7 も通す。
+    # 対照: 帯につながらない藤色の塊と白い靄は影にしない（A7 で落ちる）
+    def cast(connected=True):
+        a = house(shadow=False, pale_shadow=True)
+        top = 530 if connected else 470                       # 帯（下 12%）は y 738 から。つながる形は帯の中まで
+        a[top - 80:(760 if connected else top), 815:900] = (150, 152, 178, 120)
+        return a
+    t_on, _ = g.recolor_shadow(g.tidy_rgba(cast())[0])
+    t_off, _ = g.recolor_shadow(g.tidy_rgba(cast(False))[0])
+    def lilac(t):   # 塗り直されずに残った藤色の画素（tidy は物の箱で切り詰めるので、場所でなく色で数える）
+        return int(((t[..., 3] > 0) & (np.abs(t[..., :3].astype(int) - (150, 152, 178)).max(2) <= 3)).sum())
+    want(lilac(t_on) == 0 and lilac(t_off) > 1000 and g.measure(t_on, 100, None, None)["A7"][0]
+         and not g.measure(t_off, 100, None, None)["A7"][0]
+         and not g.measure(g.tidy_rgba(house(haze=True))[0], 100, None, None)["A7"][0],
+         "13g 帯の影から上へ伸びる藤色の落ち影は影として塗り直して A7 を通す。帯につながらない藤色の塊と白い靄は影にしない")
     print("通った" if not bad else f"落ちた {len(bad)}")
     return 1 if bad else 0
 
