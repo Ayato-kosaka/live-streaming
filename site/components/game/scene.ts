@@ -124,6 +124,12 @@ export const ARRIVE = 64;
  * 受け取る（測る物差しで最大 hypot(8, 8×1.4) ≈ 13.8）ので、その分より内側で止めて、止まった所で必ず `ARRIVE` の内に入る
  */
 export const ARRIVE_STOP = ARRIVE - 16;
+/**
+ * NPC（物語の相手・施設の主）の前で止まる所は、相手の**横**（左右のうち歩けて近い方）にする。真南（手前）に止まると、
+ * 主人公の絵が相手を隠す（まとめ役の所見 2026-12-16）。横へ空ける幅。主人公と相手の絵が重ならず、止まった所から
+ * 相手の点まで `ARRIVE` の内（44 ＋ 島の画面の遊び 13.8 ＜ 64）
+ */
+export const KEEPER_SIDE = 44;
 
 /** 宿の中庭のコンロの絵（Ver.4。開いた姿・布をかぶせた姿。`art.ts` の表と島の定義の飾り `island4.ts`） */
 const COURT_OPEN = "court-stove-open";
@@ -2379,6 +2385,24 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     for (const [kx, ky] of keeperAt) see(kx, ky, FOLK_GAP_KEEPER);
     return best;
   };
+  /**
+   * NPC の立ち位置へ向かうときの止まる所（`KEEPER_SIDE`）。その点に NPC が立っていなければ null（ふつうの行き先）。
+   * 左右のうち、歩けて、ほかの NPC に重ならず、主人公に近い方。どちらもふさがっていれば null（いままでどおり相手の点へ）。
+   * @param x 行き先
+   * @param y 行き先
+   * @param mx 主人公の足元
+   * @param my 主人公の足元
+   * @return 止まる所
+   */
+  const besideKeeper = (x: number, y: number, mx: number, my: number): { x: number; y: number } | null => {
+    const k = keeperAt.find(([kx, ky]) => Math.hypot(kx - x, ky - y) < 3);
+    if (!k) return null;
+    const sides = [-1, 1]
+      .map((sg) => ({ x: k[0] + sg * KEEPER_SIDE, y: k[1] + 2 }))
+      .filter((p) => clearOf(p.x, p.y, 8) && keeperAt.every(([ox, oy]) => (ox === k[0] && oy === k[1]) || Math.hypot(p.x - ox, (p.y - oy) * 1.4) > KEEPER_SIDE))
+      .sort((a, b) => Math.hypot(a.x - mx, a.y - my) - Math.hypot(b.x - mx, b.y - my));
+    return sides[0] ?? null;
+  };
   if (!poster) {
     await cut(1916);
     const r = rng(77);
@@ -2684,12 +2708,32 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const b = ((h >>> 10) % 1000) / 1000;
     return { x: Math.round((a - 0.5) * 28), y: Math.round((b - 0.5) * 14) };
   }
+  /**
+   * ほかの人の描く位置を、NPC の立ち位置から `FOLK_GAP_KEEPER` 空ける（住人と同じ考え。見本の歩く人が主人公のそばを
+   * 輪になって歩くと、話している相手の前を横切って隠した）。近すぎる人だけ、相手から離れる向きへ空ける距離の外まで押し出す
+   * @param x 足元
+   * @param y 足元
+   * @return 描く足元
+   */
+  function offKeeper(x: number, y: number): { x: number; y: number } {
+    for (const [kx, ky] of keeperAt) {
+      const ax = x - kx;
+      const ay = (y - ky) * 1.4;
+      const d = Math.hypot(ax, ay);
+      if (d >= FOLK_GAP_KEEPER) continue;
+      const ux = d > 1e-3 ? ax / d : 1;
+      const uy = d > 1e-3 ? ay / d : 0;
+      x = kx + ux * FOLK_GAP_KEEPER;
+      y = ky + (uy * FOLK_GAP_KEEPER) / 1.4;
+    }
+    return { x: Math.round(x), y: Math.round(y) };
+  }
   function setWalkers(list: WalkerIn[]) {
     if (poster) return;
     const seen = new Set<string>();
     for (const w0 of list) {
       const n = walkerNudge(w0.key);
-      const w: WalkerIn = { ...w0, x: w0.x + n.x, y: w0.y + n.y };
+      const w: WalkerIn = { ...w0, ...offKeeper(w0.x + n.x, w0.y + n.y) };
       seen.add(w.key);
       let v = walkers.get(w.key);
       if (v && v.icon !== w.icon) {
@@ -3137,7 +3181,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   over.addChild(routeMark);
   /** 行き方（G-128）。足あとは足元から 48 動くたびに引き直す（道さがしは押して歩くのと同じ `plan`） */
   await cut(2496);
-  let route: { id: string; x: number; y: number; fx: number; fy: number } | null = null;
+  /** 行き方の行き先。`side` は NPC の立ち位置へ向かうときの止まる所（相手の横。`besideKeeper`。それ以外は null） */
+  let route: { id: string; x: number; y: number; fx: number; fy: number; side: { x: number; y: number } | null } | null = null;
   await cut(2498);
   const ROUTE_STEP = 34;
   await cut(2500);
@@ -3153,7 +3198,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   function setRoute(id: string | null) {
     pin = null;
     const s = id ? spotOf(id) : null;
-    route = s && id ? { id, x: s.x, y: s.y, fx: NaN, fy: NaN } : null;
+    route = s && id ? { id, x: s.x, y: s.y, fx: NaN, fy: NaN, side: besideKeeper(s.x, s.y, me.x, me.y) } : null;
     /* 自動で歩いている途中に行き先が替わった・消えたら、前の行き先へは歩き続けない */
     if (autoRoute) {
       me.target = null;
@@ -3171,6 +3216,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** 行き方の道を、あやとが歩いて行く（「自動で歩く」。見わたしのあいだは歩かない。着いても板は開かない） */
   function walkRoute() {
     if (!route || looking || mode !== "near") return;
+    route.side = besideKeeper(route.x, route.y, me.x, me.y);
+    route.fx = NaN;
     walkTo(route.id);
     autoRoute = !!me.target;
     emitRoute();
@@ -3194,8 +3241,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (!(pin && mode === "near" && !tr && markAt(t, v, pin))) routeMark.visible = false;
       return;
     }
-    /* 着いたら足あとは消える（`ARRIVE_STOP`。話す・着くの近さ `ARRIVE` の内側。島の画面が同じ定数から引く） */
-    if (Math.hypot(me.x - route.x, (me.y - route.y) * 1.4) < ARRIVE_STOP) {
+    /* 着いたら足あとは消える（`ARRIVE_STOP`。話す・着くの近さ `ARRIVE` の内側。島の画面が同じ定数から引く）。
+       NPC へ自動で歩いているときは、相手の横（`side`）まで歩き切ってから消す（手前で止まって相手を隠さない） */
+    const toSide = !!route.side && autoRoute && !!me.target;
+    if (!toSide && Math.hypot(me.x - route.x, (me.y - route.y) * 1.4) < ARRIVE_STOP) {
       const was = { id: route.id, x: route.x, y: route.y };
       setRoute(null);
       pin = was;
@@ -3204,7 +3253,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (!(Math.hypot(me.x - route.fx, me.y - route.fy) < ROUTE_REDRAW)) {
       route.fx = me.x;
       route.fy = me.y;
-      const pts = [{ x: me.x, y: me.y }, ...plan(route.x, route.y)];
+      const end = route.side ?? route;
+      const pts = [{ x: me.x, y: me.y }, ...plan(end.x, end.y)];
       routeDots.clear();
       /* 足元のすぐ前は空ける。左右の足を交互に（進む向きの横へ 5 単位ずらす） */
       let at = 40;
@@ -3855,7 +3905,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         const d = Math.hypot(me.x - f.x, me.y - f.y) || 1;
         f.hold = true;
         approaching = f;
-        goTo(f.x + ((me.x - f.x) / d) * TALK_GAP, f.y + ((me.y - f.y) / d) * TALK_GAP);
+        /* NPC は横へ（真南に止まって相手を隠さない）。住人は主人公の側の手前へ */
+        const b = f.keeper ? besideKeeper(f.x, f.y, me.x, me.y) : null;
+        if (b) goTo(b.x, b.y);
+        else goTo(f.x + ((me.x - f.x) / d) * TALK_GAP, f.y + ((me.y - f.y) / d) * TALK_GAP);
         me.arrive = hit;
       }
     } else if (hit) {
@@ -4033,7 +4086,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const s = spotOf(id);
     if (!s) return;
     releaseApproach();
-    goTo(s.x, s.y);
+    /* NPC の立ち位置へは、相手の横で止まる（真南に止まって相手を隠さない） */
+    const b = besideKeeper(s.x, s.y, me.x, me.y);
+    goTo(b ? b.x : s.x, b ? b.y : s.y);
     me.arrive = arrive ? id : null;
   }
 
