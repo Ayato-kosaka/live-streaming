@@ -1,0 +1,233 @@
+{
+ "island": "town4-draw",
+ "ja": "島のくらし Ver.4 の街並み（旧市街・境目の広場・新市街）",
+ "note": "Ver.4 の街並みの絵（docs/island-game-v4-screens.md 12章）の頼み書き。品・寸法・頼み文は目録 town4.json（街並みの担当が書いた注文書）から読み、ここには会話の分け方・参照・直しの一言（色の割り当て A3・旧市街と新市街の見分け）だけを書く。描けたものの控えは town4-draw.drawn.json（道具が書く）。建物（一般住宅・施設・町の門と壁）は1単位 10px（G-130）に AI で拡大して焼く（ppu）",
+ "assets": "town4.json",
+ "ec2_dir": "/home/ubuntu/chatgpt/game-town4",
+ "public": "site/public/game",
+ "art": "site/public/game/art.json",
+ "ppu": 10,
+ "ppu_groups": [
+  "home",
+  "facility",
+  "prop"
+ ],
+ "colorTable": "A3 の割り当て（2026-12-15）: 旧市街は大きな瓦屋根の暖色と濃い色の壁（黄土・トルコ青・白と黒い梁・ばら・緑・深い赤・灰の石・濃い木）、新市街は薄い屋根の帯と淡い一色の壁（ピンク・ミント・水色緑・白・空色・藤色・バター）。施設は1つずつ主な色（宿 瓦・浴場 白と鉛・塔 冷たい灰・店 赤／緑・乗り場 黄・カフェ ばら・あずまや 青・事務所 灰青・塗った集合住宅 トルコ石）。部品の面積から見込んだ平均色で、どの2軒も ΔE2000 10 以上",
+ "steps": {
+  "1": {
+   "refs": [
+    {
+     "art": "walked-countries-han"
+    },
+    {
+     "art": "residents-ohrid-house"
+    }
+   ],
+   "why": "旧市街の基準の家: 冬のバルカンの島の宿とオフリドの家の画風に合わせる"
+  },
+  "2": {
+   "refs": [
+    {
+     "key": "home-old-1"
+    },
+    {
+     "art": "walked-countries-han"
+    }
+   ],
+   "groups": [
+    [
+     "home-old-2",
+     "home-old-3",
+     "home-old-4",
+     "home-old-5",
+     "home-old-6",
+     "home-old-7",
+     "home-old-8"
+    ],
+    [
+     "han",
+     "hammam",
+     "tower",
+     "shop-old-1",
+     "shop-old-2",
+     "city-gate",
+     "city-wall"
+    ]
+   ],
+   "why": "旧市街の家7型を1つの会話、旧市街の施設と門・壁を1つの会話で続けて描く（8枚まで）"
+  },
+  "3": {
+   "refs": [
+    {
+     "art": "legends-rotunda"
+    },
+    {
+     "art": "about-ayato-house"
+    }
+   ],
+   "why": "新市街の基準の集合住宅"
+  },
+  "4": {
+   "refs": [
+    {
+     "key": "home-new-1"
+    },
+    {
+     "art": "legends-rotunda"
+    }
+   ],
+   "groups": [
+    [
+     "home-new-2",
+     "home-new-3",
+     "home-new-4",
+     "home-new-5",
+     "home-new-6",
+     "home-new-7"
+    ],
+    [
+     "bus-terminal",
+     "cafe-block",
+     "gazebo",
+     "office-studio",
+     "tirana-block"
+    ]
+   ],
+   "why": "新市街の集合住宅6型を1つの会話、新市街の施設を1つの会話で続けて描く"
+  },
+  "5": {
+   "refs": [
+    {
+     "art": "market-stall-veg"
+    }
+   ],
+   "groups": [
+    [
+     "gather-hive-ripe",
+     "gather-hive-idle"
+    ],
+    [
+     "gather-mill-ripe",
+     "gather-mill-idle"
+    ],
+    [
+     "gather-olive-ripe",
+     "gather-olive-idle"
+    ],
+    [
+     "gather-rack-ripe",
+     "gather-rack-idle"
+    ],
+    [
+     "gather-spice-ripe",
+     "gather-spice-idle"
+    ]
+   ],
+   "why": "採集の置き物は1つずつの会話で、実っている姿 → 採ったあとの姿を続けて描く（同じ物に見える）"
+  }
+ },
+ "items": {
+  "home-old-1": {
+   "fix": "This is an ORDINARY family home of the old town: modest and quiet, plainer than the public buildings, no shop front, no awning, no sign. OLD-TOWN LOOK: a big terracotta-type tile roof (about half of the height), a rough stone ground floor, lime plaster and dark timber, small irregular charming shapes. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: the upper floor is warm saturated ochre-yellow lime plaster (#E8B040), about a third of the image; bright terracotta roof (#D9824E); green shutters."
+  },
+  "home-old-2": {
+   "fix": "This is an ORDINARY family home of the old town: modest and quiet, plainer than the public buildings, no shop front, no awning, no sign. OLD-TOWN LOOK: a big terracotta-type tile roof (about half of the height), a rough stone ground floor, lime plaster and dark timber, small irregular charming shapes. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: deep Turkish-blue lime plaster (#2373B8) on the whole upper floor and bay, about 40% of the image; white window frames; bright terracotta roof (#D9824E)."
+  },
+  "home-old-3": {
+   "fix": "This is an ORDINARY family home of the old town: modest and quiet, plainer than the public buildings, no shop front, no awning, no sign. OLD-TOWN LOOK: a big terracotta-type tile roof (about half of the height), a rough stone ground floor, lime plaster and dark timber, small irregular charming shapes. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: bright white lime plaster with a strong grid of dark brown timber beams; the roof is old dark red-brown weathered tiles (#A4503A), not bright terracotta."
+  },
+  "home-old-4": {
+   "fix": "This is an ORDINARY family home of the old town: modest and quiet, plainer than the public buildings, no shop front, no awning, no sign. OLD-TOWN LOOK: a big terracotta-type tile roof (about half of the height), a rough stone ground floor, lime plaster and dark timber, small irregular charming shapes. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: deep rose-pink lime plaster (#E0608F), about 40% of the image; bright terracotta roof (#D9824E)."
+  },
+  "home-old-5": {
+   "fix": "This is an ORDINARY family home of the old town: modest and quiet, plainer than the public buildings, no shop front, no awning, no sign. OLD-TOWN LOOK: a big terracotta-type tile roof (about half of the height), a rough stone ground floor, lime plaster and dark timber, small irregular charming shapes. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: leaf-green lime plaster (#5FA05A) instead of cream, about 40% of the image; a cream painted under-eave; bright terracotta roof (#D9824E)."
+  },
+  "home-old-6": {
+   "fix": "This is an ORDINARY family home of the old town: modest and quiet, plainer than the public buildings, no shop front, no awning, no sign. OLD-TOWN LOOK: a big terracotta-type tile roof (about half of the height), a rough stone ground floor, lime plaster and dark timber, small irregular charming shapes. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: deep Balkan-red lime plaster (#B5473A) on the upper floor, about 40% of the image; the roof is old dark red-brown weathered tiles (#A4503A)."
+  },
+  "home-old-7": {
+   "fix": "This is an ORDINARY family home of the old town: modest and quiet, plainer than the public buildings, no shop front, no awning, no sign. OLD-TOWN LOOK: a big terracotta-type tile roof (about half of the height), a rough stone ground floor, lime plaster and dark timber, small irregular charming shapes. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: the whole house is light grey stone (#BDB8AE walls, #A9A39A ground floor) and the roof is made of flat grey stone slabs (#9AA0A8) instead of tiles, like a mountain stone house; a dark wooden gallery."
+  },
+  "home-old-8": {
+   "fix": "This is an ORDINARY family home of the old town: modest and quiet, plainer than the public buildings, no shop front, no awning, no sign. OLD-TOWN LOOK: a big terracotta-type tile roof (about half of the height), a rough stone ground floor, lime plaster and dark timber, small irregular charming shapes. Instead of a yellow plaster corner house: the upper floor and its rounded bay are clad in dark warm-brown wooden boards (#8C6444), like an Ohrid timber house. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: mostly dark warm brown; the roof is dark brown weathered tiles (#6B4A32)."
+  },
+  "home-new-1": {
+   "fix": "This is an ORDINARY apartment block of the new town: plain and calm, no big sign, no striped awning. NEW-TOWN LOOK (this replaces the big-roof proportion of the STYLE for this block): a flat roof hidden behind a straight cornice, so the roof is only a thin band of about 10-15% of the height; tall regular rows of windows; a smooth painted facade in one pale colour; a straight level eave line; no terracotta tiles and no timber. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: soft pink painted facade (#F59AB5) instead of cream, about 60% of the image; white cornice and window frames; lead-grey (#8E99A6) roof band; Turkish-blue entrance canopy."
+  },
+  "home-new-2": {
+   "fix": "This is an ORDINARY apartment block of the new town: plain and calm, no big sign, no striped awning. NEW-TOWN LOOK (this replaces the big-roof proportion of the STYLE for this block): a flat roof hidden behind a straight cornice, so the roof is only a thin band of about 10-15% of the height; tall regular rows of windows; a smooth painted facade in one pale colour; a straight level eave line; no terracotta tiles and no timber. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: pale mint-green facade (#A8DDB5), about 60% of the image; verdigris copper (#6FA89A) roof band; fir-green entrance canopy."
+  },
+  "home-new-3": {
+   "fix": "This is an ORDINARY apartment block of the new town: plain and calm, no big sign, no striped awning. NEW-TOWN LOOK (this replaces the big-roof proportion of the STYLE for this block): a flat roof hidden behind a straight cornice, so the roof is only a thin band of about 10-15% of the height; tall regular rows of windows; a smooth painted facade in one pale colour; a straight level eave line; no terracotta tiles and no timber. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: soft aqua-turquoise facade (#6EC3BE) instead of ochre, about 60% of the image; white cornice and pilasters; dark red entrance canopy."
+  },
+  "home-new-4": {
+   "fix": "This is an ORDINARY apartment block of the new town: plain and calm, no big sign, no striped awning. NEW-TOWN LOOK (this replaces the big-roof proportion of the STYLE for this block): a flat roof hidden behind a straight cornice, so the roof is only a thin band of about 10-15% of the height; tall regular rows of windows; a smooth painted facade in one pale colour; a straight level eave line; no terracotta tiles and no timber. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: bright white facade (#F8F8F5), about 60% of the image; dark slate (#5E6B7C) roof band; Turkish-blue entrance canopy."
+  },
+  "home-new-5": {
+   "fix": "This is an ORDINARY apartment block of the new town: plain and calm, no big sign, no striped awning. NEW-TOWN LOOK (this replaces the big-roof proportion of the STYLE for this block): a flat roof hidden behind a straight cornice, so the roof is only a thin band of about 10-15% of the height; tall regular rows of windows; a smooth painted facade in one pale colour; a straight level eave line; no terracotta tiles and no timber. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: soft sky-blue facade (#9CC8EC) instead of brick red, about 60% of the image; white bay windows; festive red entrance canopy."
+  },
+  "home-new-6": {
+   "fix": "This is an ORDINARY apartment block of the new town: plain and calm, no big sign, no striped awning. NEW-TOWN LOOK (this replaces the big-roof proportion of the STYLE for this block): a flat roof hidden behind a straight cornice, so the roof is only a thin band of about 10-15% of the height; tall regular rows of windows; a smooth painted facade in one pale colour; a straight level eave line; no terracotta tiles and no timber. Instead of a mansard roof with dormers: a flat roof behind a straight stone parapet with two small round attic windows. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: soft lavender facade (#B9A3E6) instead of light grey, about 60% of the image; dark slate (#5E6B7C) roof band."
+  },
+  "home-new-7": {
+   "fix": "This is an ORDINARY apartment block of the new town: plain and calm, no big sign, no striped awning. NEW-TOWN LOOK (this replaces the big-roof proportion of the STYLE for this block): a flat roof hidden behind a straight cornice, so the roof is only a thin band of about 10-15% of the height; tall regular rows of windows; a smooth painted facade in one pale colour; a straight level eave line; no terracotta tiles and no timber. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: butter-yellow facade (#F6D873) instead of blue-grey, about 60% of the image; the corner tower has a small light zinc-grey cap (#B8C0CA); Turkish-blue entrance canopy."
+  },
+  "han": {
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: warm: bright terracotta roof (#D9824E), cream stone arches, dark brown timber gallery."
+  },
+  "hammam": {
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: off-white lime plaster walls (#EEE8DA) and pale lead-grey domes (#9AA6B2); a Turkish-blue door."
+  },
+  "tower": {
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. SHAPE: very tall and slender, about four and a half times taller than wide; a straight square shaft; the open viewing storey at the top is a little wider than the shaft, with a projecting balcony rail. It must not look like a clock tower: no clock, no bell, no spire, no antenna. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: cool light grey limestone (#B8B4AA) and a dark slate-grey (#4E5A6C) pyramid roof; no warm honey-coloured stone."
+  },
+  "shop-old-1": {
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. SHAPE: a single-storey grill shop with a deep projecting tiled canopy over the counter and a short brick chimney with smoke. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: festive red painted wooden shutters and frame (#D2433C); bright terracotta roof; copper pots."
+  },
+  "shop-old-2": {
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. SHAPE: a narrow two-storey bakery with a small rounded bay window on the upper floor and a pointed gable facing the street. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: deep fir-green painted wooden shutters and frame (#3E7D5C); cream plaster upper floor; golden pastries."
+  },
+  "bus-terminal": {
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: the long canopy roof is sunny yellow (#F2C230); the waiting room glass is pale sky blue; the round coach bus is Turkish blue (#2E7FB8); no letters or numbers anywhere, no route numbers, no signs with writing."
+  },
+  "cafe-block": {
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: dusty rose facade (#E9A2B5); a dark red and white striped awning; lead-grey roof band."
+  },
+  "gazebo": {
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: white wrought iron and a Turkish-blue (#3F8FB5) metal roof instead of green."
+  },
+  "office-studio": {
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: slate-grey facade (#7A8794) with white window frames; the studio window on the ground floor glows warm; no letters on the window."
+  },
+  "tirana-block": {
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: the facade is mostly bright turquoise (#2FB3B0, about half of the image) with big orange (#F08A3C) and yellow (#F2CC3A) blocks."
+  },
+  "gather-hive-idle": {
+   "fix": "Draw exactly the same object as the previous image in this conversation: same composition, size, camera angle, colours and position in the image; only the harvest state changes as described."
+  },
+  "gather-mill-idle": {
+   "fix": "Draw exactly the same object as the previous image in this conversation: same composition, size, camera angle, colours and position in the image; only the harvest state changes as described."
+  },
+  "gather-olive-idle": {
+   "fix": "Draw exactly the same object as the previous image in this conversation: same composition, size, camera angle, colours and position in the image; only the harvest state changes as described.",
+   "refs": [
+    {
+     "art": "tree-olive"
+    }
+   ]
+  },
+  "gather-rack-idle": {
+   "fix": "Draw exactly the same object as the previous image in this conversation: same composition, size, camera angle, colours and position in the image; only the harvest state changes as described."
+  },
+  "gather-spice-idle": {
+   "fix": "Draw exactly the same object as the previous image in this conversation: same composition, size, camera angle, colours and position in the image; only the harvest state changes as described."
+  },
+  "gather-olive-ripe": {
+   "refs": [
+    {
+     "art": "tree-olive"
+    }
+   ]
+  }
+ }
+}

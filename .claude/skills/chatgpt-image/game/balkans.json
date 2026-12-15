@@ -430,6 +430,14 @@
     ]
    ],
    "why": "物語の子猫: 物語の先生2人の正面を参照に作り・光・影をそろえ、兄弟 → 弟1匹を同じ会話で（同じ子に見えるように）"
+  },
+  "31": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    }
+   ],
+   "why": "画像の第2便（2026-12-15）: 品ごとの refs で添える"
   }
  },
  "items": {
@@ -1273,6 +1281,42 @@
    "v": 2,
    "fix": "SHADOW: under the feet only a soft, blurred, slightly darker round contact shadow that fades out gradually at its edge, exactly like the attached reference villagers; not a flat pale-blue puddle, no hard outline around the shadow, no ground patch.",
    "why": "第1版は足元の影が縁のくっきりした青い水たまりで、既存の出会った人のぼかした影とそろわない（2026-12-12 見比べ）。描き直しは新しい会話で"
+  },
+  "errand-citybus": {
+   "refs": [
+    {
+     "key": "errand-tram"
+    },
+    {
+     "key": "errand-minibus"
+    }
+   ],
+   "why": "いまの乗り物の絵（トラム・乗り合いの小型バス）と同じ作り・同じ向き（右へ進む）にそろえる"
+  },
+  "city-timisoara": {
+   "refs": [
+    {
+     "key": "light-bookstore-built"
+    },
+    {
+     "key": "walked-countries-han"
+    }
+   ],
+   "ppu": 10,
+   "ppu_h": 300,
+   "why": "ほかの都市の絵（名所の建った絵）と同じ作り・同じ細かさ（1単位 10px）"
+  },
+  "discount-store": {
+   "v": 2,
+   "refs": [
+    {
+     "key": "discount-store"
+    }
+   ],
+   "ppu": 10,
+   "ppu_h": 270,
+   "fix": "Redraw the attached reference image of this same shop as faithfully as possible: the same building shape and proportions, the same flat roof with the vent box, the same colours (light grey and white walls, a white sign panel with a green frame, red baskets, grey trolleys), the same garlands, bows and bulbs, the same glass entrance, the same camera and composition. This overrides the sign colours in the SUBJECT: keep the sign white with a green frame as in the reference. The ONLY change: the sign panel above the entrance carries no letters, no words, no mascot, no running figure and no logo; instead it shows one simple picture of a red shopping basket. Nothing else anywhere carries letters, numbers or logos.",
+   "why": "いまの絵の看板に「STOP」の字と走る人の印がある（字・ロゴを描かない決まりに合わない。integration-todo G1）。形と色はいまのまま、看板だけ字の無い絵に"
   }
  },
  "refs_note": "参照 {\"file\": …} は、配信の写真の置き場（game_art.py の --refs）からの相対の道。写真そのものは置かない（オーナーの写真・配信の静止画）"

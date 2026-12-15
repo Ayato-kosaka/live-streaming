@@ -443,6 +443,97 @@ def main() -> int:
     want(o.size == (300, 200) and art12["h3"]["anchor"] == [0.47, 0.96] and art12["h3"]["w"] == 300
          and xs_.min() >= 0.2 * 300 - 1 and xs_.max() <= 0.8 * 300 + 1 and ys_.max() <= 0.6 * 200 + 1,
          f"12d 重ねる作物は下の絵と同じ縦横・同じ足元で、土の箱に収まる（{o.size}）")
+    # 13. 画像の第2便（2026-12-15）: face を残す・島の絵を参照に・段の番号を表から・組ごとの A3・1単位 ppu px への拡大
+    w13 = tmp / "work13"
+    (w13 / "raw").mkdir(parents=True)
+    spec, cat, root = setup(tmp)
+    spec["_drawn"] = str(tmp / "drawn13.json")
+    artp = root / "site/public/game/art.json"
+    artp.write_text(json.dumps({"han": {"src": "/game/house/han.webp", "w": 9, "h": 9, "anchor": [0.5, 1],
+                                        "face": [-2, 0, 175]}}), encoding="utf-8")
+    Image.fromarray(house(), "RGBA").save(w13 / "raw" / "han-0.png")
+
+    def face_after(keep):
+        old = g.KEEP_ART
+        g.KEEP_ART = keep
+        try:
+            g.bake(spec, cat, root, w13, only=["han"])
+        finally:
+            g.KEEP_ART = old
+        row = json.loads(artp.read_text(encoding="utf-8"))["han"]
+        artp.write_text(json.dumps({"han": {**row, "face": [-2, 0, 175]}}), encoding="utf-8")
+        return row.get("face")
+    kept = face_after(g.KEEP_ART)
+    lost = face_after(tuple(x for x in g.KEEP_ART if x != "face"))
+    want(kept == [-2, 0, 175] and lost is None,
+         f"13a 描き直しても art.json の face を残す（{kept}）。対照: 残す項目から face を外すと捨てる（{lost}）")
+    # 13b 島にもう在る絵（art.json の行）を参照に: 中くらいの写しを読み、長い辺 1280 までに縮めて白い地に置く
+    big = root / "site/public/game/md/house/other.webp"
+    big.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(house(h=1800, w=1500, canvas=(2000, 2200)), "RGBA").save(big, "WEBP")
+    artp.write_text(json.dumps({"other:built": {"src": "/game/house/missing.webp", "w": 1, "h": 1, "anchor": [0.5, 1],
+                                                "md": {"src": "/game/md/house/other.webp"}}}), encoding="utf-8")
+    loc, rem, why = g.ref_file(spec, cat, root, w13, {"art": "other:built"}, {}, {})
+    _, _, why2 = g.ref_file(spec, cat, root, w13, {"art": "nobody"}, {}, {})
+    ri = Image.open(loc) if loc else None
+    want(why is None and rem.startswith("/D/in/ref-art-other_built-") and ri is not None and max(ri.size) == 1280
+         and ri.getpixel((0, 0)) == (255, 255, 255) and why2 and "art.json" in why2,
+         f"13b 島の絵（art.json）を参照に添える（{Path(rem or '').name}・{ri.size if ri else None}）。無い鍵は後回し")
+    # 13c 品に drawStep が無い目録は、段の表（order）から段の番号を読む
+    cat2 = json.loads((tmp / "assets.json").read_text(encoding="utf-8"))
+    for a in cat2["assets"]:
+        a.pop("drawStep", None)
+    (tmp / "assets13.json").write_text(json.dumps(cat2), encoding="utf-8")
+    s13, c13 = g.load("t", root, str(tmp / "assets13.json"))
+    st13 = {a["key"]: a.get("drawStep") for a in c13["assets"]}
+    want(st13["han"] == 1 and st13["h4"] == 3 and st13["fort-plan"] == 8
+         and [x["key"] for x in g.select(s13, c13, root, None, steps=["3"])][:2] == ["h0", "h1"],
+         f"13c 段の番号は段の表から（han {st13['han']}・h4 {st13['h4']}）。--step で選べる")
+    # 13d 目録の lineup: A3 は組の中だけで比べる（同じ色でも組が違えば落ちない）。A2 の art:<鍵> は島にもう在る絵
+    w13d = tmp / "work13d"
+    (w13d / "tidy").mkdir(parents=True)
+    looks = {"h0": {}, "h1": {}, "h2": {"wall": (0x3F, 0x8F, 0xB5), "roof": (0x8E, 0x99, 0xA6)}}
+    for k, kw in looks.items():
+        Image.fromarray(g.tidy_rgba(house(**kw))[0], "RGBA").save(w13d / "tidy" / f"{k}.png")
+    tw = root / "site/public/game/house/tw.webp"
+    Image.fromarray(house(w=160, h=600), "RGBA").save(tw, "WEBP")
+    artp.write_text(json.dumps({"tw": {"src": "/game/house/tw.webp", "w": 1, "h": 1, "anchor": [0.5, 1]}}), encoding="utf-8")
+    g.write_drawn(spec, {k: {"job": k} for k in looks})
+
+    def lineup13(groups):
+        cat["lineup"] = {"A2": ["h2", "art:tw"], "A3": groups}
+        r = g.lineup(spec, cat, root, w13d)
+        return r, json.loads(Path(spec["_drawn"]).read_text())
+    r_sep, d_sep = lineup13([["h0", "h2"], ["h1", "h2"]])
+    r_one, d_one = lineup13([["h0", "h1", "h2"]])
+    cat.pop("lineup")
+    want(r_sep == 0 and d_sep["h0"]["checks"]["A3"]["ok"] and "art:tw" not in d_sep and d_sep["h2"]["checks"]["A2"]["ok"]
+         and r_one == 1 and not d_one["h0"]["checks"]["A3"]["ok"],
+         "13d 目録の lineup: 同じ色の2軒も組が違えば A3 で落ちない（対照: 同じ組なら落ちる）。A2 は島の塔の絵とも比べる")
+    # 13e 1単位 ppu px: 足りなければ AI で拡大（ここは偽の拡大）、多ければ縮める。A1 は焼いた背で見る
+    calls = []
+
+    def fake_up(arr, scale):
+        calls.append(scale)
+        im = Image.fromarray(arr, "RGBA")
+        return np.asarray(im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS))
+    g.UPSCALE = fake_up
+    try:
+        spec["ppu"], spec["ppu_groups"] = 10, ["house"]
+        for k, hh in (("h0", 600), ("h1", 1400)):
+            Image.fromarray(house(h=hh, w=500, canvas=(1024, 1536)), "RGBA").save(w13 / "raw" / f"{k}-0.png")
+        g.bake(spec, cat, root, w13, only=["h0", "h1"])
+        dr = json.loads(Path(spec["_drawn"]).read_text())
+        g.check(spec, cat, root, w13, only=["h0", "h1"])
+        dr2 = json.loads(Path(spec["_drawn"]).read_text())
+    finally:
+        g.UPSCALE = None
+        spec.pop("ppu"), spec.pop("ppu_groups")
+    want(len(calls) == 1 and abs(dr["h0"]["ppu"]["obj_h"] - 1000) <= 3 and abs(dr["h1"]["ppu"]["obj_h"] - 1000) <= 3
+         and "upscaled" in dr["h0"] and "upscaled" not in dr["h1"] and dr2["h0"]["checks"]["A1"]["ok"]
+         and "焼いた背" in dr2["h0"]["checks"]["A1"]["value"],
+         f"13e 1単位 10px（背 100 → {dr['h0']['ppu']['obj_h']}px）: 足りない絵だけ AI で拡大（{len(calls)}回）し、"
+         f"多い絵は縮める（{dr['h1']['ppu']['obj_h']}px）。A1 は焼いた背で見る")
     print("通った" if not bad else f"落ちた {len(bad)}")
     return 1 if bad else 0
 

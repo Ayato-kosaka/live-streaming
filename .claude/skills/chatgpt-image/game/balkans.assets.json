@@ -590,6 +590,16 @@
    ],
    "refs": "REF タカシおじさん・シェフおじの正面（物語の人物と同じ作り・光・影）",
    "how": "兄弟 → 弟1匹を同じ会話で（同じ子に見えるように）"
+  },
+  {
+   "step": 31,
+   "title": "画像の第2便（2026-12-15）: 市バス・ティミショアラの都市の絵",
+   "keys": [
+    "errand-citybus",
+    "city-timisoara"
+   ],
+   "refs": "市バスはトラム・乗り合いの小型バス、都市の絵は光の本屋・歩いた国",
+   "how": "1品1つの会話"
   }
  ],
  "assets": [
@@ -10932,6 +10942,104 @@
    "specificChecks": "兄弟の絵の弟と同じ子（白黒・緑の目・ピンクの鼻）／全身が切れない／首輪・服・食べ物・字が無い",
    "estWebpBytes": 26000,
    "note": "2026-12-14 島のくらし Ver.4 刷新（VU-41 の子猫の顔）。k を人物より小さくして細かく焼く。art.json の行の k（0.0374）は、島に置いたときに兄弟の絵の弟（背 108px。人物と同じ K_PROP 0.125 で 13.5 単位）と同じ背になる値"
+  },
+  {
+   "key": "errand-citybus",
+   "manifestKeys": [
+    "errand-citybus"
+   ],
+   "ja": "市バス: 東欧の街の路線バス（1両の低床バス。乗り場の画面の市バス）",
+   "group": "errand",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 210,
+    "h": 95,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    1167,
+    528
+   ],
+   "bakePx": "1167×528",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/facility/errand-citybus.webp",
+   "usedBy": "乗り場の画面の市バス（いまはトラムの絵で代用。look4.ts の RIDE_ART4.bus・hobby4.ts の RIDE_ART.bus）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the side and from above at about 30 degrees, like the buildings of this island: the long side faces the viewer squarely (not a three-quarter corner view, not isometric), the vehicle points to the RIGHT so its front end is at the right, the roof top is visible, all wheels are visible, the whole vehicle is centred and nothing is cropped. SCENE: PNG with a fully transparent background; no road, no rails, no wires, no ground; only a thin rim of snow under the wheels and the soft contact shadow. Draw the wheels as part of the same single image.\n\nSUBJECT: A friendly rounded Eastern European city bus (a single-deck low-floor bus), about 1.5 characters tall and about 3.4 characters long, painted in two colours: a sunny yellow (#F2C230) body with a Turkish-blue (#3F8FB5) band along the windows; softly rounded front and back ends; a large windscreen at the front end (right); a row of large side windows glowing warm amber; two sets of folding glass doors on the side; a destination panel above the windscreen that only glows plain warm white (no letters, no numbers); chunky black rubber wheels with light grey hubcaps; a soft snow cap along the roof edge, a small fir garland with a red bow under the windscreen. No logo, no brand badge, no company name, no letters or numbers anywhere on the body, no route sign text, no number plate text, no people inside.",
+   "specificChecks": "進む向きが右／字・番号・ロゴが無い／トラム・乗り合いの小型バス・長距離バスと見分けられる（黄色と青の帯）",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A11",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 50000,
+   "note": "2026-12-15 画像の第2便: 乗り場の画面の市バスがトラムの絵で代用だったので足した（integration-todo G1）",
+   "drawStep": 31
+  },
+  {
+   "key": "city-timisoara",
+   "manifestKeys": [
+    "city-timisoara"
+   ],
+   "ja": "ティミショアラの都市の絵（統一広場のバロックの家並み。乗り場の画面の都市の絵）",
+   "group": "city",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 300,
+    "h": 300,
+    "note": "背は物そのもの（影を含まない）。都市の絵はほかの都市（名所の建った絵）と同じ作りで、1単位 10px に焼く"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    1500,
+    1500
+   ],
+   "bakePx": "1500×1500",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/house/city-timisoara.webp",
+   "usedBy": "乗り場の画面の都市の絵（いまは回転木馬の珍品で代用。look4.ts の CITY_ART4.timisoara）",
+   "layoutCount": 0,
+   "subject": "SUBJECT: The main square of a Habsburg-era city in western Romania, shown as one compact landmark piece about 5 characters tall: a short row of three joined colourful Baroque townhouses. Each house has two or three storeys topped by a curved, scroll-edged Baroque gable; the left house is pastel yellow, the middle house (the tallest, with the main door in the middle of the front) is soft pink, the right house is pale mint green; white stucco window frames, small balconies with wrought-iron railings, a ground-floor arcade of round arches glowing warm. A small Christmas-market wooden stall with fir garlands and warm bulbs stands in front of the middle house. SIGNATURE: the three curvy Baroque gables in a row. Snow caps on the gables, cornices and window sills. No church, no cathedral, no column with a statue, no towers, no domes, no crosses.",
+   "specificChecks": "3軒のバロックの破風が 40px で読める／教会・柱の像・塔が無い／字・看板が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A11",
+    "A12"
+   ],
+   "replaces": [
+    "rare-carousel（都市の絵の代用）"
+   ],
+   "estWebpBytes": 400000,
+   "note": "2026-12-15 画像の第2便: 配信（2026-12-06 ティミショアラ）で歩いた統一広場の「カラフルな建物の広場」。名所の予定地は島に無いので、名所の鍵（<名所>:built）にしない",
+   "drawStep": 31
   }
  ],
  "keep": [
