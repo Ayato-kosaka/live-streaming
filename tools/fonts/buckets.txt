@@ -131,10 +131,10 @@
 700	travel/serbia/belgrade/ice	380字	36KB	travel/serbia/belgrade/ice
 900	travel/serbia/belgrade/ice	382字	35KB	travel/serbia/belgrade/ice
 400	travel/croatia/dubrovnik	914字	137KB	travel/croatia/dubrovnik
-700	travel/croatia/dubrovnik	569字	72KB	travel/croatia/dubrovnik
+700	travel/croatia/dubrovnik	571字	72KB	travel/croatia/dubrovnik
 900	travel/croatia/dubrovnik	548字	67KB	travel/croatia/dubrovnik
 400	travel/croatia/split	836字	123KB	travel/croatia/split
-700	travel/croatia/split	554字	70KB	travel/croatia/split
+700	travel/croatia/split	555字	71KB	travel/croatia/split
 900	travel/croatia/split	533字	64KB	travel/croatia/split
 400	travel/albania/tirana	864字	126KB	travel/albania/tirana
 700	travel/albania/tirana	584字	75KB	travel/albania/tirana
