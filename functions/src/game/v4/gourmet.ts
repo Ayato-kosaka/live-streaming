@@ -374,11 +374,74 @@ export function seatDish(
   backAt: number,
   lv: number,
 ): QuizDish4 | null {
-  const pool = poolOf(street, lv);
+  return drawSeat(poolOf(street, lv), island, uid, street, seat, backAt, new Set());
+}
+
+/**
+ * 席1つの料理を引く。最初の数で重みから引き（`seatDish` と同じ）、その料理が `taken`（同じ通りで先に出ている料理）に
+ * 在れば、同じ種の次の数で、`taken` に無い料理から引き直す。`taken` に無い料理が1つも無いときだけ、最初の料理のまま。
+ * @param {Pool4[]} pool 引く対象
+ * @param {string} island 章の島
+ * @param {string} uid 本人
+ * @param {Street4} street 飲食店街
+ * @param {number} seat 席の番号
+ * @param {number} backAt 席が戻った時刻
+ * @param {Set<string>} taken 同じ通りで先に出ている料理
+ * @return {QuizDish4 | null} 料理
+ */
+function drawSeat(
+  pool: readonly Pool4[],
+  island: string,
+  uid: string,
+  street: Street4,
+  seat: number,
+  backAt: number,
+  taken: ReadonlySet<string>,
+): QuizDish4 | null {
   if (!pool.length) return null;
-  const key = `gourmet:${island}:${uid}:${street.id}:${seat}:${backAt}`;
-  const x = rng(seedOf(key))();
-  return pool[pickIndex(pool.map((p) => p.w), x)].d;
+  const r = rng(seedOf(`gourmet:${island}:${uid}:${street.id}:${seat}:${backAt}`));
+  const first = pool[pickIndex(pool.map((p) => p.w), r())].d;
+  if (!taken.has(first.id)) return first;
+  const rest = pool.filter((p) => !taken.has(p.d.id));
+  if (!rest.length) return first;
+  return rest[pickIndex(rest.map((p) => p.w), r())].d;
+}
+
+/**
+ * **飲食店街の席ごとの店と料理**（V-C04-3・K-15）。同じ通りの空いた席に、同じ料理を並べない（2席に同じ店が
+ * 2枚並ぶと、選べるのが1つに見える）。空いた席を戻った時刻の早い順（同じなら席の番号の順）に引き、先の席に出た料理と
+ * 重なった席だけ引き直す（重ならない席の料理は `seatDish` と同じ）。使っている席（戻る前）は null。
+ * 画面（`gourmetView`）と入る（`enterShop`）が同じこの式で引くので、画面に出た料理で入れる。
+ * @param {string} island 章の島
+ * @param {string} uid 本人
+ * @param {Street4} street 飲食店街
+ * @param {number[]} times 席ごとの使った時刻（`seatTimes`）
+ * @param {number} lv 美食家の習熟度
+ * @param {number} now いま
+ * @return {(QuizDish4 | null)[]} 席の番号の順の料理
+ */
+export function streetDishes(
+  island: string,
+  uid: string,
+  street: Street4,
+  times: readonly number[],
+  lv: number,
+  now: number,
+): (QuizDish4 | null)[] {
+  const pool = poolOf(street, lv);
+  const ms = seatMs();
+  const out: (QuizDish4 | null)[] = times.map(() => null);
+  const taken = new Set<string>();
+  const order = times
+    .map((t, seat) => ({seat, t, back: backAtOf(t)}))
+    .filter((o) => slotWait(o.t, ms, now) <= 0)
+    .sort((a, b) => a.back - b.back || a.seat - b.seat);
+  for (const o of order) {
+    const d = drawSeat(pool, island, uid, street, o.seat, o.back, taken);
+    out[o.seat] = d;
+    if (d) taken.add(d.id);
+  }
+  return out;
 }
 
 /* ======================================================= 出題（V-C05-1・5） */
@@ -528,8 +591,7 @@ export function enterShop(
     const times = seatTimes(s.local?.[island], street.id);
     if (slotWait(times[req.seat], seatMs(), now) > 0) return {why: "seat"};
     const lv = gourmetLevel(s);
-    const backAt = backAtOf(times[req.seat]);
-    const d = seatDish(island, uid, street, req.seat, backAt, lv);
+    const d = streetDishes(island, uid, street, times, lv, now)[req.seat];
     if (!d) return {why: "seat"};
     if (req.dish !== undefined && req.dish !== d.id) return {why: "gone"};
     const qs = makePlan(seed >>> 0, d.id, recentOf(s, d.id), stock);
@@ -783,16 +845,20 @@ export function gourmetView(
     canPay: canPay(s, "dine", now),
     sec: K["K-34"].secPerQuestion,
     editMin: editMs4(lv) / 60_000,
-    streets: open ? streetsOf4(island).map((st) => ({
-      id: st.id,
-      name: st.name,
-      seats: seatTimes(l, st.id).map((t, seat) => {
-        const wait = slotWait(t, ms, now);
-        if (wait > 0) return {seat, free: false, backAt: t + ms, dish: null};
-        const d = seatDish(island, uid, st, seat, backAtOf(t), lv);
-        return {seat, free: !!d, backAt: null, dish: d ? dishView(d) : null};
-      }),
-    })) : [],
+    streets: open ? streetsOf4(island).map((st) => {
+      const times = seatTimes(l, st.id);
+      const ds = streetDishes(island, uid, st, times, lv, now);
+      return {
+        id: st.id,
+        name: st.name,
+        seats: times.map((t, seat) => {
+          const wait = slotWait(t, ms, now);
+          if (wait > 0) return {seat, free: false, backAt: t + ms, dish: null};
+          const d = ds[seat];
+          return {seat, free: !!d, backAt: null, dish: d ? dishView(d) : null};
+        }),
+      };
+    }) : [],
     play: p ? playView(p) : null,
   };
 }
