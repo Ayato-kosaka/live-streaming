@@ -19,6 +19,7 @@ import { appBySlug } from "@/content/apps";
 import type { Body4, Hobby4, View4 } from "../../api4";
 import { useOpened } from "../../useOpened";
 import { canSell4, sellBody4, sellRows4, type SellIn4 } from "../../sell4";
+import { storeStart } from "../../story/now";
 import { Tabs4 } from "../../ui/panel";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Stars4 } from "../../ui/state";
@@ -74,8 +75,19 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
   };
   /* アプリの棚を開いたとき、物語のいまの手順が「アプリの棚を開く」なら1回送る（`open4.ts`） */
   useOpened("buffs", view.story, api.act, !!shop);
-  const [tab, setTab] = useState<Tab>("buy");
-  const [pick, setPick] = useState<string | null>(null);
+  /*
+   * 物語の売る手順（第4話「売店で、あまったものを売る」・第6話の素材を売る）なら「売る」の札で、売る品を選んだ形で開く
+   * （画面の下の1つのボタンが「1つ売る」。VU-43）。前は「買う」の札で開き、帯の手順と板の中身が食い違って進めなかった
+   * （通しのプレイ 2026-12-15。`story/now.ts` の `storeStart`）
+   */
+  const [start] = useState(() =>
+    storeStart(
+      view.story ?? null,
+      sellRows4(view as View4 & SellIn4).filter((r) => !!lookOf4(r.key, view).art),
+    ),
+  );
+  const [tab, setTab] = useState<Tab>(start.tab);
+  const [pick, setPick] = useState<string | null>(start.pick);
   const turn = (t: Tab) => {
     setTab(t);
     setPick(null);

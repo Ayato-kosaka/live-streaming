@@ -18,6 +18,7 @@ import { Help4 } from "../Help4";
 import { WorldPanel4, Tabs4 } from "../ui/panel";
 import { ItemCell4 } from "../ui/ItemCell4";
 import { Stars4 } from "../ui/state";
+import { bagStart } from "../story/now";
 import { itemLook4 } from "./table4";
 import "../ui/ui4.css";
 import "./screens4.css";
@@ -63,13 +64,23 @@ export default function Bag4({
   /** 手に持つ（着せ替えの画面を開く。開けないあいだは null でボタンを出さない） */
   onHold: ((hold: string) => void) | null;
 }) {
-  const [tab, setTab] = useState<Tab>("all");
-  const [pick, setPick] = useState<string | null>(null);
   /* 絵の引けない品は格子に出さない（VU-10） */
   const items = useMemo(
     () => (view.bag?.items ?? []).map((it) => ({ it, look: itemLook4(it) })).filter((x): x is { it: BagItem4; look: { name: string; art: string } } => !!x.look.art),
     [view.bag],
   );
+  /*
+   * 物語の「食べる」の手順なら、料理の札で、いちばん上の料理を選んだ形で開く（詳しい板の「食べる」が一番の操作。VU-43。
+   * `story/now.ts` の `bagStart`）。ほかは「すべて」で何も選ばない
+   */
+  const [start] = useState(() =>
+    bagStart(
+      view.story ?? null,
+      items.filter((x) => x.it.tab === "dish").map((x) => x.it.key),
+    ),
+  );
+  const [tab, setTab] = useState<Tab>(start.tab);
+  const [pick, setPick] = useState<string | null>(start.pick);
   const shown = tab === "all" ? items : items.filter((x) => x.it.tab === tab);
   const sel = pick ? items.find((x) => x.it.key === pick) ?? null : null;
   const st = view.stamina;

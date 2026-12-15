@@ -17,6 +17,7 @@
 import { useState } from "react";
 import { recipeBySlug } from "@/content/recipes";
 import { dishPic4, foodPic4 } from "../../pics";
+import { firstDish, newestFirst } from "../../story/now";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { foodName4 } from "./look4";
@@ -39,9 +40,14 @@ export default function Kitchen4(props: PlaceProps4) {
 }
 
 function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
-  /* 絵の引けない料理は格子に入れない（VU-10） */
-  const recipes = c.recipes.filter((r) => !!dishPic4(r.id));
-  const [sel, setSel] = useState<string>(recipes.find((r) => r.can > 0)?.id ?? recipes[0]?.id ?? "");
+  /*
+   * 絵の引けない料理は格子に入れない（VU-10）。並びは教わった新しい順（持ち物の「新しく手に入れた順」と同じ。VU-31）。
+   * 最初の選びは、いまの手順の料理（第3話は教わったばかりの暗殺者のパスタ）。手順に料理の指定が無ければ、作れる料理の
+   * うち最後に教わったもの（VU-43。前は表の順の「作れる最初の1品」で、レーズンくるみパンが選ばれ、決めるボタンを
+   * 押すだけで3台ともパンになった。オーナーの指摘 2026-12-15）
+   */
+  const recipes = newestFirst(c.recipes.filter((r) => !!dishPic4(r.id)));
+  const [sel, setSel] = useState<string>(() => firstDish(view.story ?? null, recipes));
   const cooked = (got: Cooked4) => {
     if (got.failed) notice({ text: `${dishName(got.dish)}は、こげてしまった`, art: dishPic4(got.dish) });
   };

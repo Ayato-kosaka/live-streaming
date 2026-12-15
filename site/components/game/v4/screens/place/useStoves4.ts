@@ -42,7 +42,8 @@ export type CookPlay4 = {
 /** 口が返すクッキングの欄（`parts/cook.ts` の `CookView4`。台所が読むところだけ） */
 export type Cook4 = {
   stoves: number;
-  recipes: { id: string; level: number; uses: Record<string, number>; can: number }[];
+  /** `got` は教わった順（0 が最初。台所の板の並びと最初の選びに使う） */
+  recipes: { id: string; level: number; uses: Record<string, number>; can: number; got?: number }[];
   shelf: { id: string; level: number; price: number }[];
   row: { stove: number; play: CookPlay4 | null }[];
 };

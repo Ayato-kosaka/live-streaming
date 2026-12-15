@@ -88,6 +88,7 @@ import Guard from "./Guard";
 import Menu4, { HOBBY4_NAME, type Tile4 } from "./Menu4";
 import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4, type StoryHost4 } from "./slot4";
 import { aimOf, bandStep, isleActFits } from "./story/aim";
+import { closeAfter, onlyPlace, spotFits } from "./story/now";
 import { WORLD_BOARDS4 } from "./story/tips";
 import { hudVars4 } from "./hud4";
 import Hud4 from "./screens/Hud4";
@@ -362,6 +363,16 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     [say],
   );
 
+  /**
+   * 板の中の操作で物語の手順が進み、次の手順がその板の外にあるときは、板を閉じて島に戻す（VU-43・VU-45「物語の手順を
+   * 終えた → 帯が次の手順に替わる」）。旅に出した直後の思い出の場面（第2話）が、乗り場の板を閉じるまで出なかった。
+   * 食べ終えた持ち物の板も閉じる（次の「図鑑を開く」の帯と決めるボタンが見える）。判断は `story/now.ts` の `closeAfter`
+   */
+  const leaveFor = useCallback((prev: View4 | null, r: Res4) => {
+    if (!r.ok || sheetRef.current?.kind !== "board") return;
+    if (closeAfter(prev?.story ?? null, r.me?.story ?? null)) closeRef.current();
+  }, []);
+
   const send = useCallback(
     async (body: Body4): Promise<Res4> => {
       if (!signedIn) return { ok: false, why: "signin" };
@@ -371,12 +382,13 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         const r = await api.act(body);
         take(r, storyOp4(body.type));
         reply(prev, r);
+        leaveFor(prev, r);
         return r;
       } finally {
         setBusy(false);
       }
     },
-    [api, signedIn, take, reply],
+    [api, signedIn, take, reply, leaveFor],
   );
   /* 板の部品が口を直に呼んで受け取った答え（クッキング・美食家ほか）も、島の状態に映す。
    * 物語の「開く」手順（`open4.ts`）もここから送る（知らせの行と押せない間を出さない。進んだ手順は物語の欄に出る） */
@@ -393,10 +405,11 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         const r = await api.act(body);
         if (r.me) setView(r.me);
         reply(prev, r);
+        leaveFor(prev, r);
         return r;
       },
     }),
-    [api, reply],
+    [api, reply, leaveFor],
   );
 
   /* 名所の予定地の建ち具合（島で共有。ログインしていなくても読める） */
@@ -844,8 +857,15 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     if (name) say(`${name}。島を歩いて、戸口から入ってね`);
   };
 
-  /* 物語の手順に合わない島のボタンは出さない（帯・印・決めるボタンは、いまの手順の1つだけ。VU-43。`aim.ts` の `isleActFits`） */
+  /*
+   * 物語の手順に合わない島のボタンは出さない（帯・印・決めるボタンは、いまの手順の1つだけ。VU-43。`aim.ts` の `isleActFits`）。
+   * 1回で済む導入クエストの行動（旅の受け取り・売店で売る…）のあいだは、施設のボタンをその場所だけに、板でする手順
+   * （食べる・図鑑を開く・身に付ける）のあいだは施設のボタンを出さない（`story/now.ts` の `onlyPlace`。食べる・図鑑・
+   * 旅の受け取りの手順で「宿の台所で料理する」が残っていた。通しのプレイ 2026-12-15）。拾う・住人と話すは絞らない
+   */
   const story = view?.story ?? null;
+  const only = onlyPlace(story, { district: pos?.district ?? null, points: view?.gather?.points ?? [] });
+  const spotOk = (id: string) => id.startsWith("g:") || spotFits(only, id, (p) => PLACE_SPOT[p]);
   const action: Action | null = useMemo(() => {
     if (claimed) return { label: claimed.label, run: claimed.run, tone: "main" };
     if (folkNear && mode === "near" && isleActFits(story, { kind: "folk" })) return { label: "話す", run: () => openTalk(folkNear.icon), tone: "main" };
@@ -857,7 +877,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       const verb = p.verb === "pick" ? "拾う" : p.verb === "dig" ? "掘る" : "揺する";
       return { label: `${foodLabel(p.food, view?.travel?.names?.foods)}を${verb}`, run, tone: "main" };
     }
-    if (!isleActFits(story, { kind: "spot", id: focus })) return null;
+    if (!isleActFits(story, { kind: "spot", id: focus }) || !spotOk(focus)) return null;
     if (focus.startsWith("eat:")) return { label: "店に入る", run, tone: "main" };
     if (focus.startsWith("town:")) {
       const place = PLACES.find((p) => `town:${p.id}` === focus);
@@ -881,7 +901,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       seedShed: "ショート編集所に入る",
     };
     return LABEL[focus] ? { label: LABEL[focus], run, tone: "main" } : null;
-  }, [claimed, folkNear, mode, focus, doSpot, openTalk, view, island, story]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- spotOk は only（手順と地区）だけで決まる
+  }, [claimed, folkNear, mode, focus, doSpot, openTalk, view, island, story, only]);
   /** 出す決めるボタン（物語の層が隠しているあいだは、ボタンも決めるキーも無い） */
   const shownAction = actionHidden ? null : action;
   runAction.current = () => shownAction?.run();
@@ -1055,7 +1076,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     view,
     pos,
     mode,
-    focus,
+    /* 施設のボタンを出していない遊び場は、物語の層にも「遊び場の前」と見せない（板でする手順の決めるボタンを借りられる） */
+    focus: focus && !spotOk(focus) ? null : focus,
     board: sheet?.kind === "board" ? sheet.id : null,
     placeOf,
     near: nearTo,

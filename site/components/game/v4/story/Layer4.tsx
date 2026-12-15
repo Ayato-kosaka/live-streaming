@@ -78,6 +78,7 @@ import {
   type Want,
   type WearNow,
 } from "./aim";
+import { boardStepOf } from "./now";
 import "./story4.css";
 import Tips4 from "./Tips4";
 
@@ -277,12 +278,18 @@ export default function Layer4(host: StoryHost4) {
      借りるのは板を開く前（「（名前）と話す」など）だけ。板を開いているあいだは借りず、決めるボタンごと隠す（下）。
      板の「つぎへ」「とじる」は板の中のボタンが受ける（決めるボタンと板のボタンを重ねて出さない。表8-15） */
 
-  const want = !shown && story && near && board === null ? wantOf(story, here) : null;
+  /* 板でする手順のあいだは、物語の先生の一言（いまの手順ではない）を借りない */
+  const want0 = !shown && story && near && board === null ? wantOf(story, here) : null;
+  const want = want0?.kind === "recall" && boardStepOf(story) ? null : want0;
   let act: Act | null = null;
   if (want) {
     const w = want;
     const key = w.kind === "recall" ? `recall:${w.who}` : `${w.kind}:${stepKey(w.st)}`;
     act = { key, label: wantLabel(w), run: () => begin(w) };
+  } else if (!shown && near && board === null) {
+    /* 板でする手順（食べるは持ち物の板。VU-32）: 決めるボタンでその板を開く（帯・決めるボタンが同じ1つを指す。VU-43。`now.ts`） */
+    const b = boardStepOf(story);
+    if (b) act = { key: `board:${stepKey(b.st)}`, label: b.act, run: () => hostRef.current.open(b.board) };
   }
   const runRef = useRef<() => void>(() => {});
   runRef.current = act?.run ?? (() => {});
@@ -327,7 +334,8 @@ export default function Layer4(host: StoryHost4) {
   /* ------------------------------------------------------------ 目的地の印（帯の手順の行き先。替わったときだけ出し直す） */
 
   /* 帯の手順の行き先（帯・印・決めるボタンは同じ1つの手順を指す。VU-43） */
-  const aim: Aim | null = story ? aimOf(bandStep(story), here, story.done) : null;
+  /* 板でする手順（食べる）は島に行き先を持たない（`now.ts` の `BOARD_STEP`。台所へ印を引くと、台所の画面に食べるが無く止まった） */
+  const aim: Aim | null = story && !boardStepOf(story) ? aimOf(bandStep(story), here, story.done) : null;
   /* 描き手が動き出す（`pos` が来る）までは頼まない。描き手より先に頼んだ印は島の画面に捨てられ、行き先が替わるまで
      出し直さないので、開いた直後の手順に印も矢印も出なかった。物語の板を開いているあいだも出さない（VS-3-1）。
      引き直した回数（`routeN`）も鍵に入れる（足あとが消えたら、手順が変わらなくても出し直す。VU-43） */
@@ -378,6 +386,26 @@ export default function Layer4(host: StoryHost4) {
     },
     [],
   );
+
+  /* ------------------------------------------------------------ 板の操作のあとの思い出の場面（VU-43）
+
+     帯の手順が、導入クエストの行動（旅に出す・食べ歩き…）から思い出の場面に替わったら、その場で場面を開く（板は島の画面が
+     閉じる。`now.ts` の `closeAfter`）。旅に出した直後の第2話の場面が、乗り場の板を閉じて決めるボタンを押すまで出なかった。
+     開き直したとき（前の帯が無い）は開かない */
+
+  const bandNow = story ? bandStep(story) : null;
+  const bandKey = bandNow ? stepKey(bandNow) : "";
+  const lastBand = useRef("");
+  const bandRef = useRef(bandNow);
+  bandRef.current = bandNow;
+  useEffect(() => {
+    const was = lastBand.current;
+    lastBand.current = bandKey;
+    const st = bandRef.current;
+    if (!was || !st || kindOf(st.step) !== "memory") return;
+    if (kindOf(was.slice(was.indexOf(":") + 1)) !== "guide") return;
+    setPanel((p) => p ?? { kind: "memory", st });
+  }, [bandKey]);
 
   /* ------------------------------------------------------------ 最初の会話・あいさつ（VU-42）
 

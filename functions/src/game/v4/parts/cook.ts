@@ -477,10 +477,12 @@ export type CookView4 = {
   grace: number;
   /**
    * 持っているレシピ（`level` はレシピが開く習熟度、`signals`・`sec` は合図の数と1品の秒。
-   * `can` はいまの材料で作れる品数）
+   * `can` はいまの材料で作れる品数。`got` は教わった順（0 が最初。台所の画面が、物語の手順に料理の
+   * 指定が無いときに「最後に教わった料理」を最初に選ぶのに使う。VU-43）
    */
   recipes: {id: string; level: number; uses: Record<string, number>;
-    signals: number; sec: number; can: number; starter: boolean}[];
+    signals: number; sec: number; can: number; starter: boolean;
+    got: number}[];
   /** レシピ屋に並ぶもの */
   shelf: {id: string; level: number; price: number}[];
   /** 持っている料理（星ごと。`value` は売店の買い取り値、`gain` は食べて戻るスタミナ） */
@@ -506,7 +508,8 @@ export function cookView(s: Life4, c: Ctx4): CookView4 {
   const isl = c.world.island;
   const lv = cookLevel(s);
   const stoves = stovesOpen(c.world);
-  const own = new Set(s.recipes ?? []);
+  const learned = s.recipes ?? [];
+  const own = new Set(learned);
   const recipes = RECIPES4.filter((r) => own.has(r.id)).map((r) => {
     let can = Infinity;
     for (const [f, n] of Object.entries(r.uses)) {
@@ -515,7 +518,7 @@ export function cookView(s: Life4, c: Ctx4): CookView4 {
     const signals = signalsOf(r.tier);
     return {id: r.id, level: r.tier, uses: {...r.uses}, signals,
       sec: dishMs(signals) / 1000, can: Number.isFinite(can) ? can : 0,
-      starter: r.starter};
+      starter: r.starter, got: learned.indexOf(r.id)};
   });
   const dishes: CookView4["dishes"] = [];
   const foods: CookView4["foods"] = [];
