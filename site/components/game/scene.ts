@@ -63,7 +63,7 @@ import { bedLooks, farmStage, type BedLook, type FarmStage } from "./farm";
 import { STORE_AT, STORE_LABEL, keepersOn } from "./keepers";
 import { rideOf } from "./rides";
 import { NAMES } from "./words";
-import { GROUND_RES, paintGround, paintGroundAsync } from "./ground";
+import { GROUND_RES, lotProps, paintGround, paintGroundAsync } from "./ground";
 import { sliceStart, tick as cut, yieldMain } from "./slice";
 import { hold, paint } from "./hold";
 import type { Figure } from "./look";
@@ -927,8 +927,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     glows.push({ s: g, a, ph: (x * 0.013 + y * 0.007) % (Math.PI * 2) });
   };
   await cut(765);
-  /* 空き区画の街灯（`lot:<予定地>`）は、予定地が置かれたら消えるので灯りを敷かない */
-  for (const d of def.decor) if ((d.art === "lamp-gas-snow" || d.art === "lamp") && !d.zone?.startsWith("lot:")) addGlow(d.x, d.y + 4, 84, 34, 0.32);
+  for (const d of def.decor) if (d.art === "lamp-gas-snow" || d.art === "lamp") addGlow(d.x, d.y + 4, 84, 34, 0.32);
   await cut(767);
   for (const h of [...Object.values(def.town), def.recipe, ...(wardrobe ? [wardrobe] : [])]) {
     await cut(776);
@@ -1205,7 +1204,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const courtStoves: { s: Sprite; art: string; flip: boolean }[] = [];
   /** 宿の中庭のコンロの開いている台数（Ver.4。`SceneView.court`。null は島の定義の姿のまま） */
   let courtOpen: number | null = null;
-  /** 空き区画の飾り（島の定義の区 `lot:<予定地>`）。予定地が置かれたら消す（予定地を回す所） */
+  /** 空き区画の木・ベンチ・街灯（`ground.ts` の `lotProps`）。予定地が置かれたら消す（予定地を回す所） */
   const lotDecor = new Map<string, { visible: boolean }[]>();
   for (const d of def.decor) {
     /* 広場の目印と同じ物が飾りにも書いてある定義（いまの噴水）は、二重に描かない */
@@ -1215,13 +1214,16 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const z4 = ART[d.art] ? undefined : PROP_SIZE4[d.art];
     if (z4 && d.r) obstacles.push({ x: d.x, y: d.y, r: d.r });
     const s = z4 ? townPiece(d.art, z4[0], z4[1], d.x, d.y, d.flip) : put(d.art, d.x, d.y, d.r ?? 0, d.spot, d.flip);
-    if (s && d.zone?.startsWith("lot:")) lotDecor.set(d.zone.slice(4), [...(lotDecor.get(d.zone.slice(4)) ?? []), s]);
     if (s && d.art === "fountain") water(s, d.x, d.y);
     if (s && (d.art === COURT_OPEN || d.art === COURT_SHUT)) courtStoves.push({ s, art: d.art, flip: !!d.flip });
     const posts = def.posts[d.art];
     if (posts) for (const px of posts) obstacles.push({ x: d.x + (d.flip ? -px : px), y: d.y - 4, r: 9 });
   }
   paintCourt();
+  for (const o of lotProps(def)) {
+    const s = put(o.art, o.x, o.y, 0, undefined, o.flip);
+    if (s) lotDecor.set(o.site, [...(lotDecor.get(o.site) ?? []), s]);
+  }
   /* ベンチに座っている人（にぎわい。G-36: 人数や進み具合ではない）。座っているので、ベンチの上に描く */
   await cut(987);
   {

@@ -292,7 +292,7 @@ export const SCENES = [
   { id: "help-ingame", label: "遊び方（ゲーム内の「？」）", do: [["board", "travel"], ["wait", 800], ["help"], ["wait", 400], ["shot"]] },
   { id: "howto-menu", label: "遊び方（メニューのボタン）", do: [["tile", "howto"], ["wait", 2500], ["shot"]] },
   { id: "howto-page", label: "遊び方（/play ページ）", do: [["page", "/play"], ["wait", 1500], ["shot"], ["fullShot"]] },
-  { id: "npc-bird", label: "NPC との会話（案内鳥・物語）", do: [["peek", "npc:bird"], ["wait", 1200], ["press", `${NPC.bird}と話す`], ["wait", 900], ["shot"]] },
+  { id: "npc-bird", label: "NPC との会話（案内鳥・物語）", do: [["peek", "npc:bird"], ["wait", 1200], ["shot", "stand"], ["press", `${NPC.bird}と話す`], ["wait", 900], ["shot"]] },
   ...["nextlevel", "takashi", "chef", "fred"].map((who) => ({
     id: `npc-${who}`,
     label: `NPC の立ち位置（${NPC[who]}）`,
@@ -887,6 +887,14 @@ async function op(t, [name0, ...args]) {
       }
       case "tile": {
         await op(t, ["menu"]);
+        /*
+         * メニューから外した項目（VU-16）の古い名前。図鑑は各趣味の図鑑の札（VU-22）なので、クッキングの札を開く。
+         * 動画の台本（`VIDEOS` の menu-flow）が今の名前になったら、この読み替えは消す
+         */
+        if (args[0] === "book") {
+          t.notes.retiredTile = [...(t.notes.retiredTile ?? []), "book→cook"];
+          args = ["cook"];
+        }
         const el = await page.$(SEL.tile(args[0]));
         if (!el) throw new Missing(`メニューに「${args[0]}」のタイルが無い`);
         try {

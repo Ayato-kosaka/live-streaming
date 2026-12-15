@@ -47,7 +47,6 @@ import type {
   TownZone,
   XY,
 } from "../islands/types";
-import { lotKinds, lotRect } from "../ground";
 
 /* ---------------------------------------------------------------- 物差し */
 /** 道の幅（G-135・VU-50）。環状の大通り 170・新市街の大通り 160・南北の大通り 150・路地 84・旧市街の細い路地と石段 60 */
@@ -1096,29 +1095,6 @@ function decorOf(geo: Geo4 | null): PropDef[] {
   const gateX = STEP_X.gate;
   placed.push(prop("gate", "city-gate", gateX, yAt(RING, gateX) - W_RING / 2 - 6));
   placed.push(prop("gate", "city-wall", 2650, yAt(RING, 2650) - W_RING / 2 - 30), prop("gate", "city-wall", 1850, yAt(RING, 1850) - W_RING / 2 - 30));
-  /*
-   * 空き区画（名所の予定地の足元。地面は `ground.ts` の `paintLots`）の木・ベンチ・街灯。区は `lot:<予定地>` で、描き手が
-   * 予定地が置かれたら消す。当たりは持たない（予定地が置かれたあとに通れない円を残さない）
-   */
-  const kinds = lotKinds({ paths: PATHS, plotSites: PLOT_SITES });
-  for (const site of PLOT_SITES) {
-    const kind = kinds.get(site.id);
-    if (!kind) continue;
-    const st = PATHS.find((p) => p.id === site.street)!;
-    const { x0, y0, x1, y1 } = lotRect(site, Math.min(...st.pts.map((q) => q[1])) - st.w / 2);
-    const zone = `lot:${site.id}`;
-    const at = (art: string, x: number, y: number, flip = false): PropDef => ({ ...prop(zone, art, x, y, flip), r: 0 });
-    const cx = (x0 + x1) / 2;
-    if (kind === "park") {
-      const cy = y0 + (y1 - y0) * 0.46;
-      placed.push(at("tree-fir-snow", x0 + 30, y0 + 34), at("tree-plum", x1 - 30, y0 + 36, true), at("tree-plum", x0 + 34, y1 - 14), at("tree-fir-snow", x1 - 32, y1 - 12, true));
-      placed.push(at("bench-snow", cx - 78, cy + 12), at("bench-snow", cx + 78, cy + 12, true), at("lamp-gas-snow", cx + 22, y1 - 2));
-    } else if (kind === "parking") {
-      placed.push(at("lamp-gas-snow", x0 + 8, y1 + 2), at("lamp-gas-snow", x1 - 8, y1 + 2));
-    } else {
-      placed.push(at("tree-plum", x0 + 22, y0 + 26), at("flower-box", x1 - 26, y1 - 6, true));
-    }
-  }
   /* 北の山（旧市街の奥の高台）の岩の段の上のモミ。山は入れない地面なので当たりは要らないが、段の上に点々と立てて
      「雪の積もった岩山」に見せる（灰色の板の並びに見えた。まとめ役の所見 2026-12-16）。種つき */
   {

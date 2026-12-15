@@ -2406,6 +2406,44 @@ export function lotRect(site: { x: number; y: number; w: number; d: number }, st
 }
 
 /**
+ * 空き区画の木・ベンチ・街灯（`paintLots` の地面の上に立つ絵）。島の定義の飾りには入れない: 予定地の足元に立つので、
+ * 名所が置かれたら描き手が消す（`scene.ts` の `lotDecor`）。飾りの決まり（足元が建物・予定地の足元に乗らない。
+ * `tools/sprites/gamedef.mjs`）は、残り続ける飾りのためのもの。当たりも持たない（置かれたあとに通れない円を残さない）
+ * @param def 島の定義（道と名所の予定地）
+ * @return 予定地ごとの絵と足元
+ */
+export function lotProps(def: Pick<Geo["def"], "paths" | "plotSites">): { site: string; art: string; x: number; y: number; flip: boolean }[] {
+  const out: { site: string; art: string; x: number; y: number; flip: boolean }[] = [];
+  const kinds = lotKinds(def);
+  for (const site of def.plotSites) {
+    const kind = kinds.get(site.id);
+    if (!kind) continue;
+    const st = def.paths.find((p) => p.id === site.street);
+    const edge = st && st.pts.length ? Math.min(...st.pts.map((q) => q[1])) - st.w / 2 : null;
+    const { x0, y0, x1, y1 } = lotRect(site, edge);
+    const at = (art: string, x: number, y: number, flip = false) => out.push({ site: site.id, art, x, y, flip });
+    const cx = (x0 + x1) / 2;
+    if (kind === "park") {
+      const cy = y0 + (y1 - y0) * 0.46;
+      at("tree-fir-snow", x0 + 30, y0 + 34);
+      at("tree-plum", x1 - 30, y0 + 36, true);
+      at("tree-plum", x0 + 34, y1 - 14);
+      at("tree-fir-snow", x1 - 32, y1 - 12, true);
+      at("bench-snow", cx - 78, cy + 12);
+      at("bench-snow", cx + 78, cy + 12, true);
+      at("lamp-gas-snow", cx + 22, y1 - 6);
+    } else if (kind === "parking") {
+      at("lamp-gas-snow", x0 + 10, y1 - 6);
+      at("lamp-gas-snow", x1 - 10, y1 - 6);
+    } else {
+      at("tree-plum", x0 + 22, y0 + 26);
+      at("flower-box", x1 - 30, y0 + 30, true);
+    }
+  }
+  return out;
+}
+
+/**
  * **街の中の空き区画**（VU-54「町の中の空きは、家・中庭・広場で埋める」）。名所の予定地は、置かれるまで何も描かない
  * （`scene.ts` の `bare`）ので、地面が雪の白い四角のまま残った（まとめ役の所見 2026-12-16）。予定地の足元から通りの手前までを、
  * 地区に合う地面で塗る（`lotKinds`）。地面なので、名所が置かれても建っても、その絵の下に隠れる。木・ベンチ・街灯は島の定義の
