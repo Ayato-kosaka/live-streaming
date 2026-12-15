@@ -12,6 +12,7 @@
  */
 
 import { useState } from "react";
+import { recipeStart } from "../../story/now";
 import { recipeBySlug } from "@/content/recipes";
 import { dishPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
@@ -26,7 +27,8 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
   const open = view.hobbies.some((h) => h.id === "cook" && h.open);
   /* 絵の引けない料理は格子に入れない（VU-10） */
   const shelf = (c?.shelf ?? []).filter((r) => !!dishPic4(r.id));
-  const [pick, setPick] = useState<string | null>(null);
+  /* 第4話「レシピを買う」の手順なら、買える最初のレシピを選んだ形で開く（一番の操作が「買う」。VU-43。`story/now.ts`） */
+  const [pick, setPick] = useState<string | null>(() => recipeStart(view.story ?? null, shelf, view.coins));
   const sel = shelf.find((r) => r.id === pick) ?? null;
 
   const buy = async () => {

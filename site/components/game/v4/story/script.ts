@@ -118,8 +118,11 @@ export type StepScript =
   | { kind: "open"; act: string; lead?: Line }
   /** 着せ替えで付ける（付いているかはサーバーが見る。`lack` は付いていないときの一言） */
   | { kind: "wear"; act: string; lack: string; lead?: Line }
-  /** 導入クエストの手順と、趣味を選ぶ手順。案内の一言だけ（送らない）。章で言い方が変わるときは `by` */
-  | { kind: "guide"; act: string; by?: Readonly<Record<string, string>> };
+  /**
+   * 導入クエストの手順と、趣味を選ぶ手順。案内の一言だけ（送らない）。章で言い方が変わるときは `by`。
+   * 料理を作る手順で、作る料理が決まっているときは `dish`（料理の id。台所の板が最初に選ぶ。`now.ts` の `firstDish`）
+   */
+  | { kind: "guide"; act: string; by?: Readonly<Record<string, string>>; dish?: string };
 
 /** 画面が `story.step` で送る手順か（`guide` 以外） */
 export function sends(s: StepScript): boolean {
@@ -181,7 +184,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     { who: "chef", text: "鍋がときどき呼ぶから、そのとき1回押すんだ" },
   ] },
   "reward:recipe:assassins-pasta": { kind: "reward", act: "レシピを教わる", recipe: "暗殺者のパスタ" },
-  "k77:cook": { kind: "guide", act: "コンロで料理を作る" },
+  "k77:cook": { kind: "guide", act: "コンロで料理を作る", dish: "assassins-pasta" },
   "talk:nextlevel.c3": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "わっ、いいにおい。ひと皿もらっていいの？" },
     { who: "nextlevel", text: "……うまい！ 人と食べるごはんって、いいね" },

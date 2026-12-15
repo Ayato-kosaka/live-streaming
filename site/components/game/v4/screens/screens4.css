@@ -151,6 +151,35 @@
 }
 .h4-btn .m4-ico { box-shadow: var(--u4-thick), 0 0 0 3px #fff; }
 .h4-btn:active .m4-ico { transform: translateY(2px); box-shadow: 0 1px 0 rgba(91, 63, 21, 0.28), 0 0 0 3px #fff; }
+/* 物語のいまの手順の目的地の印（島に行き先を持たない手順。VU-43）。島の上の印と同じ橙の輪と、上から指す三角 */
+.h4-btn[data-aim] .m4-ico-box { position: relative; }
+.h4-btn[data-aim] .m4-ico-box::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 3px solid #f08a24;
+  animation: h4-aim 1.2s ease-out infinite;
+  pointer-events: none;
+}
+.h4-btn[data-aim]::before {
+  content: "";
+  position: absolute;
+  left: -22px;
+  top: 20px;
+  border-style: solid;
+  border-width: 9px 0 9px 14px;
+  border-color: transparent transparent transparent #f08a24;
+  filter: drop-shadow(0 1px 0 rgba(91, 63, 21, 0.3));
+  animation: h4-aim-poke 0.9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes h4-aim { from { transform: scale(0.92); opacity: 1; } to { transform: scale(1.18); opacity: 0.15; } }
+@keyframes h4-aim-poke { from { transform: translateX(-4px); } to { transform: translateX(2px); } }
+@media (prefers-reduced-motion: reduce) {
+  .h4-btn[data-aim] .m4-ico-box::after,
+  .h4-btn[data-aim]::before { animation: none; }
+}
 .h4-btn:focus-visible { outline: 3px solid #fffdf6; outline-offset: 2px; border-radius: 12px; }
 .h4-cap {
   padding: 1px 8px;

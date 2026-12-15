@@ -28,10 +28,12 @@ type Props = {
   dot: boolean;
   menuOpen: boolean;
   onButton: (id: HudButton4) => void;
+  /** 物語のいまの手順の目的地の印を付けるボタン（島に行き先を持たない手順。`story/now.ts` の `hudAim`。VU-43） */
+  aim?: HudButton4 | null;
 };
 
 /** HUD。`ref` はメニューのボタン（メニューを閉じたら焦点をここへ返す） */
-const Hud4 = forwardRef<HTMLButtonElement, Props>(function Hud4({ view, hidden, near, dot, menuOpen, onButton }, ref) {
+const Hud4 = forwardRef<HTMLButtonElement, Props>(function Hud4({ view, hidden, near, dot, menuOpen, onButton, aim = null }, ref) {
   const st = view?.stamina;
   return (
     <div className="h4" hidden={hidden} style={hudVars4()}>
@@ -42,6 +44,7 @@ const Hud4 = forwardRef<HTMLButtonElement, Props>(function Hud4({ view, hidden, 
           type="button"
           className="h4-btn"
           data-hud={id}
+          data-aim={aim === id ? "1" : undefined}
           style={{ top: `calc(${hudButtonTop4(id)}px + env(safe-area-inset-top))` }}
           aria-expanded={id === "menu" ? menuOpen : undefined}
           aria-describedby={id === "menu" && dot ? "h4-new" : undefined}
