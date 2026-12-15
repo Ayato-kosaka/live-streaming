@@ -1305,18 +1305,6 @@
    "ppu": 10,
    "ppu_h": 300,
    "why": "ほかの都市の絵（名所の建った絵）と同じ作り・同じ細かさ（1単位 10px）"
-  },
-  "discount-store": {
-   "v": 2,
-   "refs": [
-    {
-     "key": "discount-store"
-    }
-   ],
-   "ppu": 10,
-   "ppu_h": 270,
-   "fix": "Redraw the attached reference image of this same shop as faithfully as possible: the same building shape and proportions, the same flat roof with the vent box, the same colours (light grey and white walls, a white sign panel with a green frame, red baskets, grey trolleys), the same garlands, bows and bulbs, the same glass entrance, the same camera and composition. This overrides the sign colours in the SUBJECT: keep the sign white with a green frame as in the reference. The ONLY change: the sign panel above the entrance carries no letters, no words, no mascot, no running figure and no logo; instead it shows one simple picture of a red shopping basket. Nothing else anywhere carries letters, numbers or logos.",
-   "why": "いまの絵の看板に「STOP」の字と走る人の印がある（字・ロゴを描かない決まりに合わない。integration-todo G1）。形と色はいまのまま、看板だけ字の無い絵に"
   }
  },
  "refs_note": "参照 {\"file\": …} は、配信の写真の置き場（game_art.py の --refs）からの相対の道。写真そのものは置かない（オーナーの写真・配信の静止画）"
