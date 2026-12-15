@@ -13,8 +13,9 @@
  *
  *  1. persons  台本の話す人（`NPCS`）は、みな人物の表（`site/public/game/art.json`）の鍵を持ち、表に行と絵のファイルと
  *              顔の切り出し（`face` = [左, 上, 一辺]。元の絵の px）が在り、切り出しが絵の中に収まる。
- *              **絵を待っている人物**（下の `WAITING`）だけは行が無くてよいが、待ちの理由を出し、行が入ったら待ちから外させる
- *  2. table    人物の表の人物（`npc-*` の行。横向きの `-side` を除く）は、みな台本の話す人に在る（どちらかに無い人物を落とす）
+ *              **顔を待っている人物**（下の `WAITING`）だけは顔の切り出しが無くてよいが、待ちの理由を出し、顔が入ったら待ちから外させる
+ *  2. table    人物の表の人物（`npc-*` の行。横向きの `-side` と、島に立つだけの姿 `ISLAND_ONLY` を除く）は、みな台本の話す人に在る
+ *              （どちらかに無い人物を落とす）
  *  3. talk     会話の部品（`v4/story/Talk.tsx`）が顔を人物の表から引き（`gameSize(NPCS[who].art)` と `face`）、名前の頭文字や
  *              字で代えない。台本は絵の道を持たない（`art: null`・`/game/npc/` の道が無い）
  *  4. em       台詞の強調の語（`em`）は、どれもその台詞の字の中に在る（強調は1色で、初めて出る固有名詞と場所の名前だけ）
@@ -41,11 +42,18 @@ const TSC = join(SITE, "node_modules", ".bin", "tsc");
 const STORY = join(SITE, "components", "game", "v4", "story");
 
 /**
- * **絵を待っている人物**（鍵 → 待っている絵）。ここに在る人物だけ、人物の表に行が無くてよい（会話の顔は同じ大きさの枠だけ）。
- * 行が入ったら、この表から外す（外さないと persons の足が落ちる）
+ * **顔を待っている人物**（鍵 → 待っているもの）。ここに在る人物だけ、人物の表の行に顔の切り出し（`face`）が無くてよい（会話の顔は
+ * 同じ大きさの枠だけ）。絵の行と絵のファイルは要る。顔が入ったら、この表から外す（外さないと persons の足が落ちる）
  */
 const WAITING = {
-  "npc-kitten": "子猫（第7話）の絵が無い。要る絵: 島に立つ正面の絵（料理通りの奥の店の前。背は人物の 0.5 倍前後）と、顔の切り出し",
+  "npc-kitten": "子猫（第7話）の顔の切り出しが無い（目録 art.json の npc-kitten に face が要る。絵と行は入った）",
+};
+/**
+ * **島に立つだけの姿**（鍵 → 何か）。人物の表（`npc-*`）に行が在るが、話す人ではない（会話の顔は別の鍵）。
+ * 台本の話す人と突き合わせる table の足から除く
+ */
+const ISLAND_ONLY = {
+  "npc-kittens": "子猫2匹の島の立ち姿（第7話の料理通りの奥の店の前。会話の顔は npc-kitten）",
 };
 
 const SRC = {
@@ -67,7 +75,7 @@ const CONTROLS = [
   ["face-drop", "persons", "art", (a) => delete a["npc-takashi"].face],
   /* フレッドの顔の切り出しを、絵の外へずらす */
   ["face-out", "persons", "art", (a) => (a["npc-fred"].face = [150, 0, 175])],
-  /* 子猫の絵が届いたのに、待ちの表に残っている */
+  /* 子猫の顔が届いたのに、待ちの表に残っている */
   ["wait-stale", "persons", "art", (a) => (a["npc-kitten"] = { ...a["npc-chef"] })],
   /* 人物の表に、台本の話す人でない人物が居る */
   ["table-extra", "table", "art", (a) => (a["npc-olga"] = { ...a["npc-chef"] })],
@@ -143,13 +151,13 @@ async function check({ src, art }) {
     keys.add(p.art);
     ok("persons", typeof p.art === "string" && /^npc-[a-z]+$/.test(p.art), `${who} の鍵が人物の表の鍵でない（${p.art}）`);
     const row = art[p.art];
-    if (Object.hasOwn(WAITING, p.art)) {
-      ok("persons", !row, `${p.art} の絵が人物の表に入った。待ちの表（WAITING）から外す`);
-      continue;
-    }
     ok("persons", !!row, `${who}（${p.art}）が人物の表に無い`);
     if (!row) continue;
     ok("persons", !!row.src && existsSync(join(PUB, row.src.replace(/^\//, ""))), `${p.art} の絵のファイルが無い（${row.src}）`);
+    if (Object.hasOwn(WAITING, p.art)) {
+      ok("persons", !row.face, `${p.art} の顔の切り出しが人物の表に入った。待ちの表（WAITING）から外す`);
+      continue;
+    }
     const f = row.face;
     ok("persons", Array.isArray(f) && f.length === 3 && f.every(Number.isFinite) && f[2] > 0, `${p.art} に顔の切り出し（face）が無い`);
     if (!Array.isArray(f) || f.length !== 3) continue;
@@ -159,7 +167,8 @@ async function check({ src, art }) {
   }
 
   /* 2. table */
-  const people = Object.keys(art).filter((k) => /^npc-[a-z]+$/.test(k));
+  const people = Object.keys(art).filter((k) => /^npc-[a-z]+$/.test(k) && !Object.hasOwn(ISLAND_ONLY, k));
+  for (const k of Object.keys(ISLAND_ONLY)) ok("table", !!art[k]?.src && !keys.has(k), `島に立つだけの姿 ${k} が人物の表に無いか、話す人の鍵になった（ISLAND_ONLY から外す）`);
   for (const k of people) ok("table", keys.has(k), `人物の表の ${k} が、台本の話す人に居ない`);
   ok("table", people.length > 0, "人物の表に人物が1人も居ない");
 

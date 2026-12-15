@@ -29,8 +29,8 @@
  * ## 対照（わざと壊すと、その足だけが落ちる）
  *
  * `CONTROLS` が、守りを1つずつ外した形で回し、狙った足が落ちることを見る。**どの足にも対照がある。**
- * 「V3 のかまどの輪を島が描く」形（`v3-stoves`）では、シェフおじの絵が4台目のかまどにみな隠れ（hidden）、輪を描かない
- * 守り（stoves）も落ちる。
+ * 「V3 のかまどの輪を島が描く」形（`v3-stoves`）では、輪を描かない守り（stoves）が落ちる（中庭を広場の北の辺へ移す前は、
+ * シェフおじの絵も4台目のかまどにみな隠れた。いまの隠れの対照は `wall-nextlevel`）。
  */
 
 import { readFileSync } from "node:fs";
@@ -381,9 +381,9 @@ function patched(file, from, to) {
 
 /** 守りを1つずつ外した形。[名前, 落ちるはずの足（並び）, 形] */
 const CONTROLS = [
-  /* 島の画面が V3 のかまどの輪を描く（直す前の形）: シェフおじの絵が 4台目のかまどにみな隠れる（北の裏手からは
-     着けるので reach は落ちない。見えない相手の裏手を探す手がかりは無かった） */
-  ["v3-stoves", ["stoves", "hidden"], () => ({
+  /* 島の画面が V3 のかまどの輪を描く（直す前の形）。中庭を広場の北の辺へ移してからは、輪がシェフおじの前に来ないので
+     隠れの足は落ちない（隠れの対照は wall-nextlevel）。輪を渡したこと自体を stoves の足が見る */
+  ["v3-stoves", ["stoves"], () => ({
     text: patched("Isle4.tsx", "stoves: null,", "stoves: Object.fromEntries(STOVES.map((s, i) => [s.id, { open: i < nStoves, slug: null, endsAt: null }])),"),
   })],
   /* 描き手が null を受けても輪を外さない */
