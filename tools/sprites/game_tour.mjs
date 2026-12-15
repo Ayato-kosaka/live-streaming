@@ -403,7 +403,9 @@ export const TUTORIAL = {
     "k77:enqueue": "place:edit",
     "k77:receiveEdit": "place:edit",
     "k77:adoptPet": "place:petshop",
-    "open:book": "tile:book",
+    /* 図鑑はクッキングの画面の図鑑の札（`story/aim.ts` の `OPEN_BOARD`。VU-22）。メニューの「クッキング」から開いて札を選ぶ */
+    "open:book": "tile:cook",
+    "open:daily": "tile:daily",
     "open:level": "tile:level",
     "wear:dish": "tile:wear",
     "wear:pet": "tile:wear",
@@ -414,6 +416,7 @@ export const TUTORIAL = {
    */
   picks: {
     "k77:eat": { tab: "料理" },
+    "open:book": { tab: "図鑑", cell: false },
   },
 };
 
@@ -1212,10 +1215,13 @@ async function tutorial(t, goal = "end") {
       }
       /* 品を選ぶ手順: タブを選び、最初の品のマスを押す（選んだあとの決めるボタンは下の金のボタン） */
       const want = T.picks[now];
-      if (want && !(await page.$(`:is(${SEL.sheet}) [aria-pressed="true"], :is(${SEL.sheet}) .bg5-detail`))) {
+      const pk = `${now}|${s.sheet}|pick`;
+      if (want && (sheetTries.get(pk) ?? 0) < 3 && !(await page.$(`:is(${SEL.sheet}) [aria-pressed="true"], :is(${SEL.sheet}) .bg5-detail`))) {
+        sheetTries.set(pk, (sheetTries.get(pk) ?? 0) + 1);
         const tabs = await page.$$(SEL.tab);
         for (const el of tabs) if ((await el.textContent()).includes(want.tab)) await el.click().catch(() => {});
-        await sleep(400);
+        await sleep(t.pace ?? 900);
+        if (want.cell === false) continue;
         const cell = await page.$(`:is(${SEL.sheet}) .u4-grid li button:not(:disabled)`);
         if (cell) {
           await cell.click().catch(() => {});
@@ -1511,6 +1517,7 @@ async function runVideo(browser, pw, G, dev, state, v, rows) {
   const ms0 = Date.now();
   try {
     await boot(t, { cover: v.from !== "walk" });
+    row.booted = true;
     for (const o of v.do) {
       t.at = o.join(" ");
       await op(t, o);
@@ -1832,6 +1839,8 @@ export async function main() {
   console.log(`game_tour: 撮れた ${shots.filter((r) => r.ok).length}・無い ${shots.filter((r) => r.missing).length}・失敗 ${shots.filter((r) => !r.ok && !r.missing).length}（${Math.round((Date.now() - t0) / 1000)}秒）→ ${OUT}`);
   if (shots.length && shots.every((r) => r.reason === "島が起きない")) blind("どの端末でも島が起きなかった");
   const plays = rows.filter((r) => r.play);
+  /* 島が1度も起きなかったら、止まりではなく「回せなかった」（2） */
+  if (plays.length && plays.every((r) => !r.booted)) blind("通しのプレイで、どの運転でも島が起きなかった");
   if (plays.length) {
     const bad = plays.filter((r) => !r.play.pass);
     console.log(`game_play: 通しのプレイ ${plays.length - bad.length} / ${plays.length} 本が合格`);
