@@ -1,4 +1,9 @@
-/* 飲食店の画面（`Eatery4.tsx`）。色は `ui/ui4.css` の役割の5色。料理の写真が主役（VU-60） */
+/* 飲食店の画面（`Eatery4.tsx`）。施設の画面の型（`facility4.css`）の上に、席と料理の写真とクイズだけ。
+ * 色は `ui/ui4.css` の役割の5色。料理の写真が主役（VU-60） */
+
+/* クイズと食べたカードのあいだは、料理の写真が施設のイラストの場所に入る（料理の写真を主役に。V-C05-1） */
+.pl4:has(> .ea4-hero) > .pl4-hero,
+.pl4:has(> .ea4-done) > .pl4-hero { display: none; }
 
 /* ---------------------------------------------------------------- 席と料理の写真 */
 
@@ -72,14 +77,14 @@
 
 .ea4-hero {
   position: relative;
-  margin: 0 -16px 12px;
+  margin: 0 0 12px;
   overflow: hidden;
   aspect-ratio: 16 / 10;
   max-height: 34svh;
-  width: calc(100% + 32px);
+  width: 100%;
+  border-radius: 22px;
   background: var(--u4-ground-2);
 }
-@media (min-width: 640px) { .ea4-hero { margin: 0 0 12px; width: 100%; border-radius: 22px; } }
 .ea4-hero > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ea4-hero figcaption {
   position: absolute;
@@ -100,6 +105,7 @@
 
 .ea4-q { margin-top: 14px; }
 .ea4-q-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ea4-q-top .ea4-hint-b { min-height: 44px; margin-left: auto; padding: 0 14px; font-size: 15px; }
 .ea4-tag {
   padding: 2px 12px;
   border-radius: 999px;
@@ -191,7 +197,7 @@ div.ea4-opt { cursor: default; }
   transform: rotate(-2deg);
 }
 .ea4-card > img { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; object-fit: cover; }
-.ea4-card .fr4-mark { top: 16px; left: 16px; width: 30px; height: 30px; }
+.ea4-card .mk4-badge { top: 16px; left: 16px; width: 30px; height: 30px; }
 .ea4-first {
   padding: 2px 12px;
   border-radius: 999px;

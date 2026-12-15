@@ -3,7 +3,10 @@
 /**
  * **ペットの家の画面。**（VU-60・VU-61。仕組みは `docs/island-game-v4.md` 15章 V-C08）
  *
- * 全画面。上にペットの家のイラスト。札は「うちの子」「迎える」の2つ（迎えた子がいなければ「迎える」だけ）。
+ * 施設の画面の型（`facility4.tsx` の `PlaceScreen4`。乗り場・台所と同じ）。上にペットの家のイラスト。札は「うちの子」
+ * 「迎える」の2つ（迎えた子がいなければ「迎える」だけ）。断りは知らせで1行返す（`ui/notice.tsx`）。
+ *
+ * - 子の絵は大きい絵（`/game/pet/lg/<名>.webp`。背480）。背160の元の絵は島の歩きとアラートのまま
  *
  * - **うちの子**: 迎えた子の絵（大きく）と様子（なかよし度・おなか・元気）、世話の5つ（なでる・お風呂・遊ぶ・芸・
  *   散歩。単色の図）、**ご飯は料理の絵の格子から選ぶ**（持ち物と同じマス `ItemCell4`。`<select>` を使わない）。
@@ -16,21 +19,17 @@
 
 import { useState, type ReactNode } from "react";
 import { recipeBySlug } from "@/content/recipes";
-import { UI_ART, gameSize } from "../../../art";
-import { Help4 } from "../../Help4";
+import { gameSize } from "../../../art";
 import { placeOf } from "../../district";
 import { dishPic4 } from "../../pics";
-import type { Api4, Body4, Res4, View4 } from "../../api4";
+import type { Body4, Res4 } from "../../api4";
 import { ItemCell4 } from "../../ui/ItemCell4";
-import { FullScreen4, Tabs4 } from "../../ui/panel";
+import { Tabs4 } from "../../ui/panel";
 import { Done4, Meter4 } from "../../ui/state";
-import { placeArt4 } from "../table4";
-import { why4 } from "../reply4";
-import { Act4, Front4, useNow4 } from "./Front4";
+import { PickBar4, PlaceScreen4, Price4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { Mark4, type Mark4Key } from "./Marks4";
+import { useNow4 } from "./Time4";
 import { clock4, petHouseOf, type Care4, type PetHouse4View, type PetOne4 } from "./fields4";
-import "../../ui/ui4.css";
-import "./front4.css";
 import "./pethouse4.css";
 
 /** 世話の名前と図（V-C08-1。ご飯はご飯の段） */
@@ -52,9 +51,10 @@ const WHY: Record<string, string> = {
   already: "もう迎えています。",
   cap: "いまは、これ以上迎えられません。",
 };
-const whyOf = (why: string) => WHY[why] ?? why4(why);
+const whyOf = (why: string) => WHY[why] ?? whyPlace4(why);
 
-const petArt = (art: string | null) => (art ? (gameSize(art)?.src ?? null) : null);
+/** 子の大きい絵（`pet-kuro` → `/game/pet/lg/kuro.webp`。背480）。`pet-` で始まらない絵は、絵の表の元の絵 */
+const petArt = (art: string | null) => (!art ? null : art.startsWith("pet-") ? `/game/pet/lg/${art.slice(4)}.webp` : (gameSize(art)?.src ?? null));
 const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
 
 /** 世話のあとの一言（子の絵の上） */
@@ -71,11 +71,9 @@ function cheerOf(r: Res4, p: PetHouse4View): string | null {
 
 type Tab = "home" | "adopt";
 
-export default function PetHouse4({ view, api, onBack }: { view: View4; api: Api4; onBack: () => void }) {
+export default function PetHouse4({ view, busy, send: post, notice, onBack }: PlaceProps4) {
   const p = petHouseOf(view);
   const now = useNow4(30_000);
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
   const [cheer, setCheer] = useState<{ pet: string; text: string; n: number } | null>(null);
   const [tab, setTab] = useState<Tab | null>(null);
   const [who, setWho] = useState<string | null>(null);
@@ -84,33 +82,24 @@ export default function PetHouse4({ view, api, onBack }: { view: View4; api: Api
   const [asking, setAsking] = useState(false);
 
   const title = placeOf("petshop")?.name ?? "ペットの家";
-  const art = placeArt4("petshop");
-  const head = (body: ReactNode) => (
-    <FullScreen4 title={title} onBack={onBack} help={<Help4 id="pet" />} id="pet">
+  const head = (body: ReactNode, main?: ReactNode) => (
+    <PlaceScreen4 place="petshop" title={title} help="pet" coins={view.coins} onBack={onBack} main={main}>
       {body}
-    </FullScreen4>
+    </PlaceScreen4>
   );
   if (!p) return null;
-  if (!p.open) {
-    return head(
-      <>
-        <Front4 art={art} tone="garden" />
-        <p className="fr4-empty">ペットを始めると、ここで子を迎えられるよ。</p>
-      </>,
-    );
-  }
+  if (!p.open) return head(<p className="pl4-empty">ペットを始めると、ここで子を迎えられるよ。</p>);
 
+  /* 送って、断られたら知らせで1行（施設の型の `useAct4` と同じ。ペットだけの断りを足す）。うまくいけば子の絵の上に一言 */
   const send = async (body: Body4, pet: string | null) => {
-    setBusy(true);
     try {
-      const r = await api.act(body);
+      const r = await post(body);
+      if (!r.ok) notice({ text: whyOf(r.why) });
       const next = (r.me ? petHouseOf(r.me) : null) ?? p;
-      setMsg(r.ok ? null : whyOf(r.why));
       const line = cheerOf(r, next);
       if (line && pet) setCheer((c) => ({ pet, text: line, n: (c?.n ?? 0) + 1 }));
       return r;
     } finally {
-      setBusy(false);
       setAsking(false);
     }
   };
@@ -125,10 +114,7 @@ export default function PetHouse4({ view, api, onBack }: { view: View4; api: Api
         { id: "adopt", label: "迎える" },
       ]}
       value={shown}
-      onChange={(t) => {
-        setTab(t);
-        setMsg(null);
-      }}
+      onChange={setTab}
     />
   ) : null;
 
@@ -137,10 +123,9 @@ export default function PetHouse4({ view, api, onBack }: { view: View4; api: Api
     const open = p.shop.filter((s) => petArt(s.art));
     const pickNow = open.find((s) => s.id === cand && !s.adopted) ?? open.find((s) => !s.adopted) ?? null;
     const price = p.price;
-    const why = msg ?? (price === null ? "いまは、これ以上迎えられません。ペットの習熟度が上がると、もう1匹迎えられるよ。" : view.coins < price ? "コインが足りません。" : null);
+    const why = price === null ? "いまは、これ以上迎えられません。ペットのレベルが上がると、もう1匹迎えられるよ。" : view.coins < price ? "コインが足りません。" : null;
     return head(
       <>
-        <Front4 art={art} tone="garden" />
         {tabs}
         <ul className="pt5-shop">
           {open.map((s) => (
@@ -162,34 +147,36 @@ export default function PetHouse4({ view, api, onBack }: { view: View4; api: Api
             </li>
           ))}
         </ul>
-        <Act4 why={why}>
-          {pickNow && price !== null ? (
-            <button type="button" className="u4-btn" disabled={busy || view.coins < price} onClick={() => setAsking(true)}>
-              迎える
-              <span className="pt5-price">
-                <img src={UI_ART.coin} alt="" width={22} height={22} />
-                {price.toLocaleString("ja-JP")}
-              </span>
-            </button>
-          ) : null}
-        </Act4>
         {asking && pickNow && price !== null ? (
           <>
-            <div className="fr4-ask-scrim" onClick={() => setAsking(false)} aria-hidden="true" />
-            <div className="fr4-ask" role="dialog" aria-label={`${pickNow.name}を、家族に迎える？`}>
+            <div className="st4-got-scrim" onClick={() => setAsking(false)} aria-hidden="true" />
+            <div className="st4-got pt5-ask" role="dialog" aria-modal="true" aria-label={`${pickNow.name}を、家族に迎える？`}>
               <img src={petArt(pickNow.art)!} alt="" draggable={false} />
               <h3>{pickNow.name}を、家族に迎える？</h3>
               <p>一度迎えた子とは、ずっといっしょだよ。</p>
-              <div className="fr4-btns">
-                <button type="button" className="u4-btn is-sub" disabled={busy} onClick={() => setAsking(false)}>
-                  やめておく
-                </button>
-                <button type="button" className="u4-btn" disabled={busy} onClick={() => void send({ type: "pet.adopt", pet: pickNow.id }, pickNow.id).then((r) => r.ok && setTab("home"))}>
-                  迎える
-                </button>
-              </div>
+              <button type="button" className="u4-btn" disabled={busy} onClick={() => void send({ type: "pet.adopt", pet: pickNow.id }, pickNow.id).then((r) => r.ok && setTab("home"))} autoFocus>
+                迎える
+              </button>
+              <button type="button" className="u4-btn is-sub" disabled={busy} onClick={() => setAsking(false)}>
+                やめておく
+              </button>
             </div>
           </>
+        ) : null}
+      </>,
+      <>
+        {why ? <p className="pl4-foot-line">{why}</p> : null}
+        {pickNow && price !== null ? (
+          <PickBar4
+            art={petArt(pickNow.art)}
+            name={pickNow.name}
+            sub={<Price4 n={price} />}
+            action={
+              <button type="button" className="u4-btn" disabled={busy || view.coins < price} onClick={() => setAsking(true)}>
+                迎える
+              </button>
+            }
+          />
         ) : null}
       </>,
     );
@@ -205,7 +192,6 @@ export default function PetHouse4({ view, api, onBack }: { view: View4; api: Api
 
   return head(
     <>
-      <Front4 art={art} tone="garden" />
       {tabs}
       {p.pets.length > 1 ? (
         <ul className="pt5-who" aria-label="うちの子">
@@ -254,7 +240,7 @@ export default function PetHouse4({ view, api, onBack }: { view: View4; api: Api
         </dl>
       </section>
 
-      <h3 className="fr4-h">お世話</h3>
+      <h3 className="pl4-h">お世話</h3>
       <ul className="pt5-cares">
         {one.cares.map((x) => {
           const wait = x.at !== null && x.at > now;
@@ -297,7 +283,7 @@ export default function PetHouse4({ view, api, onBack }: { view: View4; api: Api
         </div>
       ) : null}
 
-      <h3 className="fr4-h">ご飯</h3>
+      <h3 className="pl4-h">ご飯</h3>
       {dishes.length ? (
         <ul className="u4-grid pt5-dishes">
           {dishes.map((d) => (
@@ -307,14 +293,22 @@ export default function PetHouse4({ view, api, onBack }: { view: View4; api: Api
           ))}
         </ul>
       ) : null}
-      <Act4 why={msg ?? feedWhy}>
-        {chosen ? (
-          <button type="button" className="u4-btn" disabled={busy || !one.full.room} onClick={() => void send({ type: "pet.feed", pet: one.id, key: chosen.key }, one.id)}>
-            <Mark4 k="feed" size={22} />
-            {dishName(chosen.dish)}をあげる
-          </button>
-        ) : null}
-      </Act4>
+    </>,
+    <>
+      {feedWhy ? <p className="pl4-foot-line">{feedWhy}</p> : null}
+      {chosen ? (
+        <PickBar4
+          art={dishPic4(chosen.dish)}
+          name={dishName(chosen.dish)}
+          sub={<span>持っている {chosen.n}</span>}
+          action={
+            <button type="button" className="u4-btn" disabled={busy || !one.full.room} onClick={() => void send({ type: "pet.feed", pet: one.id, key: chosen.key }, one.id)}>
+              <Mark4 k="feed" size={20} />
+              あげる
+            </button>
+          }
+        />
+      ) : null}
     </>,
   );
 }

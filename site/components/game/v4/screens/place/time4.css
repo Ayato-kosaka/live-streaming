@@ -1,0 +1,32 @@
+/*
+ * 施設の画面（飲食店・塔・ペットの家・ショート編集所）で、施設の画面の型（`facility4.css`）に無い2つだけ:
+ * 残りの時間の帯（`Time4.tsx` の `TimeLeft4`）と、素材の写真の隅の印（`Marks4.tsx` の `Badge4`）。
+ * 色は `ui/ui4.css` の役割の5色だけ（VU-2）
+ */
+
+/* 残りの時間の帯（帯は進んだ分。字は残り） */
+.tm4 { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tm4 .u4-meter-bar { flex: 1 1 auto; height: 12px; }
+.tm4 .u4-meter-bar > i { transition: width 1s linear; }
+.tm4-n {
+  flex: none;
+  color: var(--u4-main);
+  font-size: 15px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 素材の写真の隅の印（動画・写真） */
+.mk4-badge {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--u4-main);
+  color: #fff;
+  box-shadow: 0 0 0 2px #fff;
+}

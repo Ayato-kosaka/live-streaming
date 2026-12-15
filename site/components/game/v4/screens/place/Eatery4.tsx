@@ -3,10 +3,12 @@
 /**
  * **飲食店の画面（美食家の施設）。**（VU-60・VU-61。仕組みは `docs/island-game-v4.md` 12章 V-C04・V-C05）
  *
- * 全画面。上に店のイラスト、その下に**店の席と料理の写真**。空いている席は「空きあり」、使った席は「準備中」と
- * 空く時刻（V-C04-3）。席を写真で選び、主役のボタン「この店に入る」を押す（強調は1つ。VU-7）。
+ * 施設の画面の型（`facility4.tsx` の `PlaceScreen4`。乗り場・台所と同じ）。上に料理通りのイラスト、その下に
+ * **店の席と料理の写真**。空いている席は「空きあり」、使った席は「準備中」と空く時刻（V-C04-3）。席を写真で選び、
+ * 画面の下の一番の操作「この店に入る」を押す（強調は1つ。VU-7）。断りは知らせで1行返す（`ui/notice.tsx`）。
  *
- * - 入ると、**料理の写真を主役に**したクイズ（V-C05-1）。写真の下に問いと選択肢。1問の時計は写真の下の帯
+ * - 入ると、**料理の写真を主役に**したクイズ（V-C05-1）。料理の写真が施設のイラストの場所に替わり、その下に問いと
+ *   選択肢。1問の時計は写真の下の帯
  *   （K-34。画面が見えているあいだだけ進む。V-X08-4）。時間が来たら、その時点で選んでいた項目を送る
  * - 判定と星はサーバー（V-C05-11）。画面は選んだ番号だけを送り、答え合わせは口が返した判定の済んだ段で描く
  * - 終えたら、動画素材のカード（写真・ビデオの印・星・どの配信の店か・思い出の1行。V-C04-8）
@@ -18,27 +20,22 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { gameSize } from "../../../art";
-import { Help4 } from "../../Help4";
 import { EATS4, placeOf } from "../../district";
 import { useGameClock } from "../../ui";
-import type { Api4, Body4, Res4, View4 } from "../../api4";
-import { FullScreen4 } from "../../ui/panel";
+import type { Body4, Res4 } from "../../api4";
 import { Meter4, Stars4 } from "../../ui/state";
 import { placeArt4 } from "../table4";
-import { why4 } from "../reply4";
-import { Act4, Front4 } from "./Front4";
-import { Mark4 } from "./Marks4";
+import { PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
+import { Badge4, Mark4 } from "./Marks4";
 import { clock4, eateryOf, type Ask4, type Dined4, type Dish4 } from "./fields4";
-import "../../ui/ui4.css";
-import "./front4.css";
 import "./eatery4.css";
 
-/** 断りの理由（飲食店だけのもの。ほかは `why4`） */
+/** 断りの理由（飲食店だけのもの。ほかは施設の型の `whyPlace4`） */
 const WHY: Record<string, string> = {
   seat: "その席は、いま準備中です。",
   gone: "その席のお店が替わりました。もう一度選んでね。",
 };
-const whyOf = (why: string) => WHY[why] ?? why4(why);
+const whyOf = (why: string) => WHY[why] ?? whyPlace4(why);
 
 const KIND_WORD = { A: "料理の問題", B: "配信の問題" } as const;
 const RARITY_WORD = { common: null, uncommon: "やや珍しい", rare: "珍しい" } as const;
@@ -56,10 +53,8 @@ function eateryArt(street: string | null): string | null {
 
 type Pick = { street: string; seat: number; dish: string };
 
-export default function Eatery4({ view, street, api, onBack }: { view: View4; street: string | null; api: Api4; onBack: () => void }) {
+export default function Eatery4({ view, street, busy, send: post, api, notice, onBack }: PlaceProps4 & { street: string | null }) {
   const g = eateryOf(view);
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
   const [pick, setPick] = useState<Pick | null>(null);
   const [picked, setPicked] = useState<number[]>([]);
   const [hint, setHint] = useState(false);
@@ -80,15 +75,11 @@ export default function Eatery4({ view, street, api, onBack }: { view: View4; st
   const phase = done ? "done" : !play ? "street" : review !== null ? "review" : next ? "ask" : "finish";
   const limit = (g?.sec ?? 0) * 1000;
 
+  /* 送って、断られたら知らせで1行（施設の型の `useAct4` と同じ。飲食店だけの断りを足す） */
   const send = async (body: Body4): Promise<Res4> => {
-    setBusy(true);
-    try {
-      const r = await api.act(body);
-      setMsg(r.ok ? null : whyOf(r.why));
-      return r;
-    } finally {
-      setBusy(false);
-    }
+    const r = await post(body);
+    if (!r.ok) notice({ text: whyOf(r.why) });
+    return r;
   };
 
   const answer = async () => {
@@ -136,22 +127,16 @@ export default function Eatery4({ view, street, api, onBack }: { view: View4; st
   const chosen = (pick && free.find((f) => f.street === pick.street && f.seat === pick.seat && f.dish === pick.dish)) ?? free[0] ?? null;
 
   const title = placeOf("diner")?.name ?? "料理通り";
+  /** 準備中の席に出す店の絵（入った通りの店） */
   const art = eateryArt(street ?? streets[0]?.id ?? null);
-  const head = (body: ReactNode) => (
-    <FullScreen4 title={title} onBack={onBack} help={<Help4 id="gourmet" />} id="gourmet">
+  const head = (body: ReactNode, main?: ReactNode) => (
+    <PlaceScreen4 place="diner" title={title} help="gourmet" onBack={onBack} main={main}>
       {body}
-    </FullScreen4>
+    </PlaceScreen4>
   );
 
   if (!g) return null;
-  if (!g.open) {
-    return head(
-      <>
-        <Front4 art={art} tone="warm" />
-        <p className="fr4-empty">美食家を始めると、料理通りのお店に入れるよ。</p>
-      </>,
-    );
-  }
+  if (!g.open) return head(<p className="pl4-empty">美食家を始めると、料理通りのお店に入れるよ。</p>);
 
   const enter = async () => {
     if (!chosen) return;
@@ -182,12 +167,12 @@ export default function Eatery4({ view, street, api, onBack }: { view: View4; st
   if (phase === "street") {
     const many = streets.length > 1;
     const stamina = !g.canPay ? `スタミナが足りません${view.stamina.nextAt ? `（次の1つは ${clock4(view.stamina.nextAt)}）` : ""}` : null;
+    const line = stamina ?? (!chosen ? "どの席も準備中です。少ししてから来てね。" : null);
     return head(
       <>
-        <Front4 art={art} tone="warm" />
         {streets.map((st) => (
           <section key={st.id} className="ea4-street" aria-label={st.name}>
-            {many ? <h3 className="fr4-h">{st.name}</h3> : null}
+            {many ? <h3 className="pl4-h">{st.name}</h3> : null}
             <ul className="ea4-seats">
               {st.seats.map((x) => {
                 const d = x.free ? x.dish : null;
@@ -228,13 +213,14 @@ export default function Eatery4({ view, street, api, onBack }: { view: View4; st
             </ul>
           </section>
         ))}
-        <Act4 why={msg ?? stamina ?? (!chosen ? "どの席も準備中です。少ししてから来てね。" : null)}>
-          {chosen ? (
-            <button type="button" className="u4-btn" disabled={busy || !g.canPay} onClick={() => void enter()}>
-              この店に入る
-            </button>
-          ) : null}
-        </Act4>
+      </>,
+      <>
+        {line ? <p className="pl4-foot-line">{line}</p> : null}
+        {chosen ? (
+          <button type="button" className="u4-btn" disabled={busy || !g.canPay} onClick={() => void enter()}>
+            この店に入る
+          </button>
+        ) : null}
       </>,
     );
   }
@@ -247,9 +233,7 @@ export default function Eatery4({ view, street, api, onBack }: { view: View4; st
         <div className="ea4-done">
           <figure className="ea4-card">
             <img src={d.photo} alt="" draggable={false} />
-            <span className="fr4-mark">
-              <Mark4 k="video" size={15} />
-            </span>
+            <Badge4 k="video" size={15} />
           </figure>
           {done.r.first ? <span className="ea4-first">はじめての料理</span> : null}
           <h3 className="ea4-done-name">{d.name}の動画素材</h3>
@@ -261,12 +245,10 @@ export default function Eatery4({ view, street, api, onBack }: { view: View4; st
           {d.intro ? <p className="ea4-intro">{d.intro}</p> : null}
           {d.memory ? <p className="ea4-memory">{d.memory}</p> : null}
         </div>
-        <Act4 why={msg}>
-          <button type="button" className="u4-btn" onClick={() => setDone(null)}>
-            通りにもどる
-          </button>
-        </Act4>
       </>,
+      <button type="button" className="u4-btn" onClick={() => setDone(null)}>
+        通りにもどる
+      </button>,
     );
   }
 
@@ -298,6 +280,12 @@ export default function Eatery4({ view, street, api, onBack }: { view: View4; st
           <div className="ea4-q-top">
             <span className={`ea4-tag is-${q.kind}`}>{KIND_WORD[q.kind]}</span>
             {word ? <b className={step && step.pts > 0 ? "ea4-word-q is-good" : "ea4-word-q"}>{word}</b> : null}
+            {phase === "ask" && !hint ? (
+              <button type="button" className="u4-btn is-sub ea4-hint-b" onClick={() => setHint(true)}>
+                <Mark4 k="bulb" size={18} />
+                ヒント
+              </button>
+            ) : null}
           </div>
           <p className="ea4-qt">{q.q}</p>
           {phase === "ask" ? <p className="ea4-qs">あてはまるものを、ぜんぶ選ぼう</p> : null}
@@ -336,33 +324,21 @@ export default function Eatery4({ view, street, api, onBack }: { view: View4; st
           </ul>
         </section>
       ) : phase === "finish" ? (
-        <p className="fr4-empty">ぜんぶの問題に答えたよ。</p>
+        <p className="pl4-empty">ぜんぶの問題に答えたよ。</p>
       ) : null}
-      <Act4 why={msg}>
-        {phase === "ask" ? (
-          <>
-            {!hint ? (
-              <button type="button" className="u4-btn is-sub" onClick={() => setHint(true)}>
-                <Mark4 k="bulb" size={20} />
-                ヒント
-              </button>
-            ) : null}
-            <button type="button" className="u4-btn" disabled={busy} onClick={() => void answer()}>
-              こたえる
-            </button>
-          </>
-        ) : null}
-        {phase === "review" ? (
-          <button type="button" className="u4-btn" disabled={busy} onClick={() => (next ? toNext() : void finish())}>
-            {next ? "つぎの問題" : "けっかを見る"}
-          </button>
-        ) : null}
-        {phase === "finish" ? (
-          <button type="button" className="u4-btn" disabled={busy} onClick={() => void finish()}>
-            けっかを見る
-          </button>
-        ) : null}
-      </Act4>
     </>,
+    phase === "ask" ? (
+      <button type="button" className="u4-btn" disabled={busy} onClick={() => void answer()}>
+        こたえる
+      </button>
+    ) : phase === "review" ? (
+      <button type="button" className="u4-btn" disabled={busy} onClick={() => (next ? toNext() : void finish())}>
+        {next ? "つぎの問題" : "けっかを見る"}
+      </button>
+    ) : phase === "finish" ? (
+      <button type="button" className="u4-btn" disabled={busy} onClick={() => void finish()}>
+        けっかを見る
+      </button>
+    ) : null,
   );
 }

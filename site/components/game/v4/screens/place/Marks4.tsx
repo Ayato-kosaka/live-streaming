@@ -2,8 +2,10 @@
  * **その場の操作の図（単色）。**（VU-6。画面を開くアイコンはメニューの立体の絵、その場の操作はこの単色の図）
  *
  * 施設の画面（飲食店・塔・ペットの家・ショート編集所）の操作と印だけ。色は `currentColor`（置いた所の字の色）。
- * 使い方: `<Mark4 k="camera" size={20} />`
+ * 使い方: `<Mark4 k="camera" size={20} />`。素材の写真の隅の印（動画・写真）は `<Badge4 k="video" />`（写真の枠は `position: relative`）
  */
+
+import "./time4.css";
 
 export type Mark4Key = "video" | "camera" | "bulb" | "heart" | "pet" | "bath" | "play" | "trick" | "walk" | "feed" | "film" | "back" | "lock";
 
@@ -42,5 +44,14 @@ export function Mark4({ k, size = 22 }: { k: Mark4Key; size?: number }) {
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false">
       <path d={PATHS[k]} fill="currentColor" fillRule="evenodd" />
     </svg>
+  );
+}
+
+/** 素材の写真の隅の印（動画はビデオ・写真はカメラ。置く枠は `position: relative`） */
+export function Badge4({ k, size = 14 }: { k: Mark4Key; size?: number }) {
+  return (
+    <span className="mk4-badge">
+      <Mark4 k={k} size={size} />
+    </span>
   );
 }

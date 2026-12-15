@@ -3,9 +3,10 @@
 /**
  * **名所写真家の塔の画面。**（VU-60・VU-61。仕組みは `docs/island-game-v4.md` 13章 V-C06・V-C07）
  *
- * 全画面。上に塔のイラスト、その下に塔からの景色。主役のボタンは「のぞく」（強調は1つ。VU-7）。
+ * 施設の画面の型（`facility4.tsx` の `PlaceScreen4`。乗り場・台所と同じ）。上に塔のイラスト、その下に塔からの景色。
+ * 画面の下の一番の操作は「のぞく」（強調は1つ。VU-7）。断りは知らせで1行返す（`ui/notice.tsx`）。
  *
- * - のぞく（`photo.start`）→ 景色が大きくなり、手ぶれする枠が動く。シャッター（または景色）を押した時刻だけを
+ * - のぞく（`photo.start`）→ 景色が塔のイラストの場所に替わって大きくなり、手ぶれする枠が動く。シャッター（または景色）を押した時刻だけを
  *   送る（`photo.shoot`）。枠の動きは口が返した通り道（`photoCam.ts` の `camAt`。サーバーと同じ式）。判定と星は口
  * - 3回撮ったら終える（`photo.finish`）。**撮れた名所の写真を大きく**（カードと、カメラの印・星・どの配信で
  *   見たか・思い出の1行。V-C06-11）。3回とも外れなら、名所は明かさない（V-C06-4）
@@ -16,27 +17,22 @@
  */
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Help4 } from "../../Help4";
 import { placeOf } from "../../district";
 import { useGameClock } from "../../ui";
 import { camAt } from "../../photoCam";
-import type { Api4, Body4, Res4, View4 } from "../../api4";
-import { FullScreen4 } from "../../ui/panel";
+import type { Body4, Res4 } from "../../api4";
 import { Stars4 } from "../../ui/state";
-import { placeArt4 } from "../table4";
-import { why4 } from "../reply4";
-import { Act4, Front4 } from "./Front4";
-import { Mark4 } from "./Marks4";
+import { PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
+import { Badge4, Mark4 } from "./Marks4";
 import { clock4, towerOf, type Shot4 } from "./fields4";
-import "../../ui/ui4.css";
-import "./front4.css";
 import "./tower4.css";
 
+/** 塔だけの断り（ほかは施設の型の `whyPlace4`） */
 const WHY: Record<string, string> = {
   "no-landmark": "まだ、遠くに何も見えません。",
   "no-chance": "天候が悪くて、いまはよく見えません。",
 };
-const whyOf = (why: string) => WHY[why] ?? why4(why);
+const whyOf = (why: string) => WHY[why] ?? whyPlace4(why);
 
 /** 1回撮ったときの一言 */
 const SHOT_WORD = (star: number | null) => (star === null ? "ぶれた…" : star >= 5 ? "ぴったり！" : star >= 3 ? "いい感じ！" : "とれた");
@@ -83,10 +79,8 @@ function Land() {
   );
 }
 
-export default function Tower4({ view, api, onBack }: { view: View4; api: Api4; onBack: () => void }) {
+export default function Tower4({ view, busy, send: post, api, notice, onBack }: PlaceProps4) {
   const p = towerOf(view);
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
   const [done, setDone] = useState<Shot4 | null>(null);
   const [snap, setSnap] = useState<{ n: number; x: number; y: number; star: number | null | undefined } | null>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -101,15 +95,11 @@ export default function Tower4({ view, api, onBack }: { view: View4; api: Api4; 
   const phase = done ? (snap ? "hold" : "done") : !play ? "deck" : full && !snap ? "finish" : "shoot";
   if (play) lastShape.current = { size: play.size, x: play.cam.target.x, y: play.cam.target.y };
 
+  /* 送って、断られたら知らせで1行（施設の型の `useAct4` と同じ。塔だけの断りを足す） */
   const send = async (body: Body4): Promise<Res4> => {
-    setBusy(true);
-    try {
-      const r = await api.act(body);
-      setMsg(r.ok ? null : whyOf(r.why));
-      return r;
-    } finally {
-      setBusy(false);
-    }
+    const r = await post(body);
+    if (!r.ok) notice({ text: whyOf(r.why) });
+    return r;
   };
 
   const place = (t: number) => {
@@ -138,21 +128,13 @@ export default function Tower4({ view, api, onBack }: { view: View4; api: Api4; 
   }, [api, due]);
 
   const title = placeOf("tower")?.name ?? "塔";
-  const head = (body: ReactNode) => (
-    <FullScreen4 title={title} onBack={onBack} help={<Help4 id="photo" />} id="photo">
+  const head = (body: ReactNode, main?: ReactNode) => (
+    <PlaceScreen4 place="tower" title={title} help="photo" onBack={onBack} main={main}>
       {body}
-    </FullScreen4>
+    </PlaceScreen4>
   );
   if (!p) return null;
-  const art = placeArt4("tower");
-  if (!p.open) {
-    return head(
-      <>
-        <Front4 art={art} tone="sky" />
-        <p className="fr4-empty">名所写真家を始めると、ここから名所を撮れるよ。</p>
-      </>,
-    );
-  }
+  if (!p.open) return head(<p className="pl4-empty">名所写真家を始めると、ここから名所を撮れるよ。</p>);
 
   const finish = async () => {
     const r = await send({ type: "photo.finish" });
@@ -173,17 +155,16 @@ export default function Tower4({ view, api, onBack }: { view: View4; api: Api4; 
     try {
       const r = await api.act({ type: "photo.shoot", i: shots.length, t });
       if (!r.ok) {
-        setMsg(whyOf(r.why));
+        notice({ text: whyOf(r.why) });
         setSnap(null);
         return;
       }
-      setMsg(null);
       const got = r.got?.shot as { star: number | null } | undefined;
       setSnap({ n, x: at.x, y: at.y, star: got?.star ?? null });
       if (n >= play.total) {
         const f = await api.act({ type: "photo.finish" });
         if (f.ok && f.got?.photo) setDone(f.got.photo as Shot4);
-        else if (!f.ok) setMsg(whyOf(f.why));
+        else if (!f.ok) notice({ text: whyOf(f.why) });
       }
     } finally {
       sending.current = false;
@@ -204,9 +185,7 @@ export default function Tower4({ view, api, onBack }: { view: View4; api: Api4; 
             <>
               <figure className="tw4-card">
                 <img src={lm.photo} alt={lm.name} draggable={false} />
-                <span className="fr4-mark">
-                  <Mark4 k="camera" size={16} />
-                </span>
+                <Badge4 k="camera" size={16} />
               </figure>
               {done.first ? <span className="tw4-first">はじめての名所</span> : null}
               <h3 className="tw4-done-name">「{lm.name}」が撮れた！</h3>
@@ -226,20 +205,17 @@ export default function Tower4({ view, api, onBack }: { view: View4; api: Api4; 
             </>
           )}
         </div>
-        <Act4 why={msg}>
-          <button type="button" className="u4-btn" onClick={() => setDone(null)}>
-            もう一度ながめる
-          </button>
-        </Act4>
       </>,
+      <button type="button" className="u4-btn" onClick={() => setDone(null)}>
+        もう一度ながめる
+      </button>,
     );
   }
 
   const playing = phase === "shoot" || phase === "hold" || phase === "finish";
   const say = !p.ready ? "まだ、遠くに何も見えない" : weather ? "天候が悪くなって、よく見えない" : "遠くに、何かが見える";
   const why =
-    msg ??
-    (phase !== "deck"
+    phase !== "deck"
       ? null
       : !p.ready
         ? "島に名所が建つと、ここから見えるよ。"
@@ -251,11 +227,10 @@ export default function Tower4({ view, api, onBack }: { view: View4; api: Api4; 
             ? `スタミナが足りません${view.stamina.nextAt ? `（次の1つは ${clock4(view.stamina.nextAt)}）` : ""}`
             : p.playsLeft < 1
               ? "今日はたくさん撮ったね。続きはまた明日。"
-              : null);
+              : null;
 
   return head(
     <>
-      {!playing ? <Front4 art={art} tone="sky" /> : null}
       <div
         className={`tw4-view${playing ? " is-big" : ""}${!p.ready && !playing ? " is-empty" : ""}${weather ? " is-cloudy" : ""}`}
         onPointerDown={phase === "shoot" ? (e) => void shoot(e) : undefined}
@@ -316,8 +291,10 @@ export default function Tower4({ view, api, onBack }: { view: View4; api: Api4; 
         </div>
       )}
 
-      <Act4 why={why}>
-        {phase === "deck" ? (
+    </>,
+    <>
+      {why ? <p className="pl4-foot-line">{why}</p> : null}
+      {phase === "deck" ? (
           <button
             type="button"
             className="u4-btn"
@@ -341,7 +318,6 @@ export default function Tower4({ view, api, onBack }: { view: View4; api: Api4; 
             写真を見る
           </button>
         ) : null}
-      </Act4>
     </>,
   );
 }

@@ -1,4 +1,10 @@
-/* 名所写真家の塔の画面（`Tower4.tsx`）。色は `ui/ui4.css` の役割の5色と、景色だけ島の色のトークン */
+/* 名所写真家の塔の画面（`Tower4.tsx`）。施設の画面の型（`facility4.css`）の上に、景色と撮る枠と撮れた写真だけ。
+ * 色は `ui/ui4.css` の役割の5色と、景色だけ島の色のトークン */
+
+/* のぞいているあいだと撮れた写真は、景色と写真が塔のイラストの場所に入る（撮る的を大きく。V-C06） */
+.pl4:has(> .tw4-view.is-big) > .pl4-hero,
+.pl4:has(> .tw4-done) > .pl4-hero { display: none; }
+.pl4-foot > .tw4-shutter { align-self: center; }
 
 /* ---------------------------------------------------------------- 塔からの景色 */
 
@@ -221,7 +227,7 @@
   transform: rotate(-1.5deg);
 }
 .tw4-card > img { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; object-fit: cover; }
-.tw4-card .fr4-mark { top: 16px; left: 16px; width: 30px; height: 30px; }
+.tw4-card .mk4-badge { top: 16px; left: 16px; width: 30px; height: 30px; }
 .tw4-card.is-blank { position: relative; overflow: hidden; aspect-ratio: 4 / 3; padding: 0; transform: none; }
 .tw4-card.is-blank .tw4-land { filter: grayscale(0.6); }
 .tw4-first {
