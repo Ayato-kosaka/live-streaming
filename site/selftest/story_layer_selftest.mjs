@@ -96,7 +96,7 @@ const CONTROLS = [
   /* 帯に、導入クエストの進みを添えない */
   ["band-n", "band", "v4/story/aim.ts", "n: p && p.need > 1 ?", "n: p && p.need > 99 ?"],
   /* 食べる行動の印を、美食家の店に出す */
-  ["aim-eat", "aim", "v4/story/aim.ts", 'eat: "kitchen",', 'eat: "diner",'],
+  ["aim-eat", "aim", "v4/story/aim.ts", 'eat: null,', 'eat: "kitchen",'],
   /* コンロで焼く手順に、台所の印を出さない */
   ["aim-tap", "aim", "v4/story/aim.ts", 'return /台所|コンロ/.test(s.act) ? placeAim("kitchen") : null;', 'return /台所/.test(s.act) ? placeAim("kitchen") : null;'],
   /* 案内鳥を、島の表に無い主の id で引く */
@@ -293,7 +293,7 @@ const EXPECT_GUIDE = {
   "k77:shake": "gather:shake",
   "k77:dispatch": "busstop",
   "k77:cook": "kitchen",
-  "k77:eat": "kitchen",
+  "k77:eat": null,
   "k77:receiveTrip": "busstop",
   "k77:sellShop": "store",
   "k77:buyRecipe": "recipe",

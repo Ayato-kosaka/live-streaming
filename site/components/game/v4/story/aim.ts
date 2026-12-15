@@ -222,7 +222,7 @@ export function standOf(who: Who): XY | null {
  * `gather:<種類>` は出ている採集ポイントのうち宿にいちばん近いもの、`media:chosen` は選んだ趣味の場所（第5話の
  * 分かれ）、`media:remaining` は選ばなかった趣味の場所。**確かでないものは null**（間違った印より、印なし）。
  *
- * - 食べる（`eat`）は料理の板（宿の台所）にある。美食家の店で食べるのは `media1` / `media2`
+ * - 食べる（`eat`）は持ち物の板でする（VU-32。島に行き先を持たない。板の入口は `now.ts` の `BOARD_STEPS`）。美食家の店で食べるのは `media1` / `media2`
  * - 売店で売る（`sellShop`）は売店: 島の売店の板の「売る」の欄が、食材・料理・メディア素材を買い取る（移行の文書 表8-15。
  *   第4話で素材を持たない人も、食材か料理を1つ売れば進む）
  * - 趣味を選ぶ（`choose`）は島民レベルの板で選ぶ（場所ではない）
@@ -232,7 +232,7 @@ export const GUIDE_AT: Readonly<Record<string, string | null>> = {
   shake: "gather:shake",
   dispatch: "busstop",
   cook: "kitchen",
-  eat: "kitchen",
+  eat: null,
   receiveTrip: "busstop",
   sellShop: "store",
   buyRecipe: "recipe",
