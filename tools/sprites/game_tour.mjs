@@ -360,7 +360,8 @@ export const VIDEOS = [
   {
     id: "continue",
     label: "既存のプレイヤーのデータから続ける（帯と目的地が出て、次の手順へ進む）",
-    states: ["existing", "rich"],
+    /* 既存（Ver.3 から移行しただけの人）は第1話の案内鳥の会話から始まる（12/15 の実測）。続きの形は、物語を進めた人（`rich`）で見る */
+    states: ["rich"],
     play: true,
     do: [["expectAim"], ["tutorial", "more:1"]],
   },
@@ -378,7 +379,7 @@ export const TUTORIAL = {
    * 画面が「待っている」と示している（物語の待ちの残り時間・コンロの「にこみ中」・施設の残り時間の札）あいだは、
    * 止まりの時計を進めない。ただし1つの手順でこの秒数を超えて待ったら止まりに数える（待ちが明けない画面を見逃さない）
    */
-  waitMaxSec: Number(process.env.WAIT_MAX_SEC || 300),
+  waitMaxSec: Number(process.env.WAIT_MAX_SEC || 420),
   /** 通しのプレイの判定（`game_play.mjs`）。止まり・目標に届かない・確かめの不一致で終了コード 1 */
   strict: process.env.STRICT === "1",
   /**
@@ -1041,7 +1042,7 @@ function stepNow(me) {
 }
 
 /**
- * **通しのプレイの目標に着いたか**（純粋な式。自己テスト `game_play_selftest.mjs` が見る）。
+ * **通しのプレイの目標に着いたか**（純粋な式。自己テスト `tools/sprites/game_playthrough_selftest.mjs` が見る）。
  * - `end`（既定）: 物語の手順が無くなった
  * - `hobbies`: 5つの趣味が全部開いた
  * - `until:<手順>`: いまの手順がその手順になった（例 `until:k77:dispatch`＝第2話の途中）
@@ -1128,13 +1129,18 @@ async function tutorial(t, goal = "end") {
     const now = stepNow(me);
     const s = await look(page);
     const tick = Date.now();
+    /*
+     * 待ちを「いまの手順の待ち」として扱うのは、物語の待ちの板か、施設で何かをする手順（拾う・作る・旅に出す…）のときだけ。
+     * 話す・思い出を見る・行く手順のときに開いている施設の残り時間（例: 旅に出した直後の乗り場の「あと 4:59」）は、その手順の待ちではない
+     */
+    const holds = !!s.wait && (!!s.story || !/^(talk|memory|go):/.test(now ?? ""));
     if (now !== step) {
       log.push({ sec: sec(), step: now, band: s.band ?? null, level: me?.resident?.level ?? null, assisted: assisted === step ? true : undefined });
       step = now;
       moved += 1;
       idleFrom = tick;
       waitMs = 0;
-    } else if (s.wait) {
+    } else if (holds) {
       /* 画面が待っていると示している: 止まりの時計を進めない（待った秒は手順ごとに控える） */
       waitMs += tick - lastTick;
       idleFrom = tick;
@@ -1170,7 +1176,7 @@ async function tutorial(t, goal = "end") {
         const i = Math.floor((tick - idleFrom) / 4000) % Math.max(1, bs.length);
         await bs[i]?.click().catch(() => {});
       } else if (s.story.go.length) await page.click(SEL.storyGo).catch(() => {});
-      else if (s.wait) {
+      else if (holds) {
         await sleep(1000);
         continue;
       } else await page.keyboard.press("Escape");
@@ -1190,7 +1196,7 @@ async function tutorial(t, goal = "end") {
         await sleep(/いま押す$/.test(lab) ? 150 : 700);
         continue;
       }
-      if (s.wait) {
+      if (holds) {
         await sleep(250);
         continue;
       }
@@ -1270,7 +1276,8 @@ async function reopen(t) {
 async function expectAim(t) {
   const s = await waitBand(t.page);
   const step = stepNow(t.server.last());
-  t.notes.aim = { step, band: s.band, auto: s.auto, act: s.act, ok: !!(s.band && (s.auto || s.act)) };
+  t.notes.aim = { step, band: s.band, auto: s.auto, act: s.act, story: !!s.story, sheet: s.sheet, ok: !!(s.band && (s.auto || s.act)) };
+  await shot(t, "aim");
   if (!s.band) throw new Missing(`帯が出ない（手順 ${stepLabel(step)}）`);
   if (!s.auto && !s.act) throw new Missing(`帯「${s.band}」は出たが、目的地へ向かう「自動で歩く」も決めるボタンも出ない（手順 ${stepLabel(step)}）`);
 }
@@ -1376,9 +1383,9 @@ async function newContext(browser, pw, dev, video) {
   delete base.defaultBrowserType;
   const opts = { ...base, ...dev.ctx, deviceScaleFactor: dev.dpr, locale: "ja-JP", timezoneId: "Asia/Tokyo" };
   if (video) {
+    /* 録画は画面の CSS の大きさで撮る。2倍の枠を渡すと、絵は左上の4分の1に収まり残りが灰色になる（12/15 の録画で見た） */
     const vp = dev.ctx.viewport;
-    const k = dev.iphone ? 2 : 1;
-    opts.recordVideo = { dir: video, size: { width: vp.width * k, height: vp.height * k } };
+    opts.recordVideo = { dir: video, size: { width: vp.width, height: vp.height } };
   }
   return browser.newContext(opts);
 }

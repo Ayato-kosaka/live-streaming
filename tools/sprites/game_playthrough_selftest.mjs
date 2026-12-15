@@ -1,7 +1,7 @@
 /**
  * **通しのプレイ（`game_play.mjs`・`game_tour.mjs` の `play: true` の動画）の判定の見張り。**
  *
- *   node tools/sprites/game_play_selftest.mjs
+ *   node tools/sprites/game_playthrough_selftest.mjs
  *
  * ブラウザは起こさない。判定の式（目標に着いたか・止まったか・合格か）と、台本・ワークフローの形を見る。
  * **対照**: 合格の行に止まりを1つ足すと不合格になる・待ちを止まりに数えない守りを外すと止まりになる・目標の趣味を1つ欠くと届かない。
@@ -104,5 +104,5 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   ok(/通しのプレイが止まった/.test(wf), "止まりで赤にする");
 }
 
-console.log(`game_play_selftest: ${n - fail} / ${n} 通った`);
+console.log(`game_playthrough_selftest: ${n - fail} / ${n} 通った`);
 process.exit(fail ? 1 : 0);
