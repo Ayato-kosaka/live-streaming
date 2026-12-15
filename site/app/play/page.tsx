@@ -12,6 +12,7 @@ import { GAME_PAUSED } from "@/content/game";
 import { PAUSED_NOTE_PARTS, UI } from "@/content/voice";
 import { PLAY_DESCRIPTION, PLAY_LEAD_PARTS, PLAY_NAME, PLAY_TITLE } from "@/content/play";
 import GameRulesLink from "@/components/me/GameRulesLink";
+import PausedGate from "@/components/game/PausedGate";
 import Notes from "@/components/live/Notes";
 import { PLAY4_CHAPTERS, PLAY4_END_PARTS, PLAY4_HERO, type Fig4, type Line4 } from "@/components/game/v4/play4";
 import { FIG_HERO, FIG_PHONE, figSrc, hasFig } from "./figs";
@@ -128,71 +129,94 @@ function Go() {
   );
 }
 
+/**
+ * 島のくらしを止めているあいだ、運営でない人に見せる頭（名前・一言・告知の札）。新しい版の説明と図は、
+ * あやとの受入の前は運営にだけ見せる（§36.1・決定の記録 0091 の改め 2026-12-15）
+ */
+function PausedHead() {
+  return (
+    <div className="pl-hero">
+      <div className="phead pl-head">
+        <h1>{PLAY_NAME}</h1>
+        <p className="phead-lead">
+          <Phrase parts={PLAY_LEAD_PARTS} />
+        </p>
+      </div>
+      <Go />
+    </div>
+  );
+}
+
 export default function PlayPage() {
   const hero = hasFig(PLAY4_HERO.id);
+  const guide = (
+    <>
+      <div className={hero ? "pl-hero has-art" : "pl-hero"}>
+        {hero ? (
+          <figure className="pl-hero-art">
+            <img src={figSrc(PLAY4_HERO.id)} width={FIG_HERO.w} height={FIG_HERO.h} alt={PLAY4_HERO.shot} decoding="async" />
+          </figure>
+        ) : null}
+        <div className="phead pl-head">
+          <h1>{PLAY_NAME}</h1>
+          <p className="phead-lead">
+            <Phrase parts={PLAY_LEAD_PARTS} />
+          </p>
+        </div>
+        <Go />
+      </div>
+
+      <Sheet>
+        {/* 目次。章を番号つきで（体系的に。G-142・VU-39） */}
+        <Zone>
+          <H>もくじ</H>
+          <ol className="pl-toc">
+            {PLAY4_CHAPTERS.map((c) => (
+              <li key={c.id}>
+                <a href={`#${c.id}`}>{c.title}</a>
+              </li>
+            ))}
+          </ol>
+        </Zone>
+
+        {PLAY4_CHAPTERS.map((c, i) => (
+          <Zone key={c.id}>
+            <div className="pl-ch" id={c.id}>
+              <H>
+                <span className="pl-ch-n">{i + 1}</span>
+                {c.title}
+              </H>
+              <Body lines={c.lines} fig={c.fig} />
+              {c.parts?.length ? (
+                <div className="pl-parts">
+                  {c.parts.map((p) => (
+                    <div key={p.id} id={p.id} className="pl-part">
+                      <Fold title={p.title}>
+                        <Body lines={p.lines} fig={p.fig} />
+                      </Fold>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </Zone>
+        ))}
+
+        <Zone>
+          <div className="pl-end">
+            <p className="pl-p">
+              <Phrase parts={PLAY4_END_PARTS} />
+            </p>
+            <Go />
+          </div>
+        </Zone>
+      </Sheet>
+    </>
+  );
   return (
     <PageShell crumbs={crumbsOf("/play")}>
       <div className="pl">
-        <div className={hero ? "pl-hero has-art" : "pl-hero"}>
-          {hero ? (
-            <figure className="pl-hero-art">
-              <img src={figSrc(PLAY4_HERO.id)} width={FIG_HERO.w} height={FIG_HERO.h} alt={PLAY4_HERO.shot} decoding="async" />
-            </figure>
-          ) : null}
-          <div className="phead pl-head">
-            <h1>{PLAY_NAME}</h1>
-            <p className="phead-lead">
-              <Phrase parts={PLAY_LEAD_PARTS} />
-            </p>
-          </div>
-          <Go />
-        </div>
-
-        <Sheet>
-          {/* 目次。章を番号つきで（体系的に。G-142・VU-39） */}
-          <Zone>
-            <H>もくじ</H>
-            <ol className="pl-toc">
-              {PLAY4_CHAPTERS.map((c) => (
-                <li key={c.id}>
-                  <a href={`#${c.id}`}>{c.title}</a>
-                </li>
-              ))}
-            </ol>
-          </Zone>
-
-          {PLAY4_CHAPTERS.map((c, i) => (
-            <Zone key={c.id}>
-              <div className="pl-ch" id={c.id}>
-                <H>
-                  <span className="pl-ch-n">{i + 1}</span>
-                  {c.title}
-                </H>
-                <Body lines={c.lines} fig={c.fig} />
-                {c.parts?.length ? (
-                  <div className="pl-parts">
-                    {c.parts.map((p) => (
-                      <div key={p.id} id={p.id} className="pl-part">
-                        <Fold title={p.title}>
-                          <Body lines={p.lines} fig={p.fig} />
-                        </Fold>
-                      </div>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-            </Zone>
-          ))}
-
-          <Zone>
-            <div className="pl-end">
-              <p className="pl-p">
-                <Phrase parts={PLAY4_END_PARTS} />
-              </p>
-              <Go />
-            </div>
-          </Zone>
-        </Sheet>
+        {GAME_PAUSED ? <PausedGate fallback={<PausedHead />}>{guide}</PausedGate> : guide}
 
         {/* **付箋の欄。宛先は「あやと島ゲーム」**（`content/themes.ts` の `game`。オーナー 2026-12-11
             「遊び方ページに付箋のボードほしいです」）。遊び方を読み終えた流れで、そのまま書ける。
