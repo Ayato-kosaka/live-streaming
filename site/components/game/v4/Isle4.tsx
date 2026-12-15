@@ -88,7 +88,7 @@ import Guard from "./Guard";
 import Menu4, { HOBBY4_NAME, type Tile4 } from "./Menu4";
 import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4, type StoryHost4 } from "./slot4";
 import { aimOf, bandStep, isleActFits } from "./story/aim";
-import { closeAfter, hudAim, onlyPlace, spotFits, wearStart } from "./story/now";
+import { closeAfter, eatFull, hudAim, onlyPlace, spotFits, wearStart } from "./story/now";
 import { holdsOf } from "@/components/wardrobe/model";
 import { WORLD_BOARDS4 } from "./story/tips";
 import { hudVars4 } from "./hud4";
@@ -1124,7 +1124,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "level":
         return (
           <Guard name="島民レベル" reset={v}>
-            <Level4 view={v} at={levelAt} onBack={closeSheet} onNow={doNow} opened={boardApi.act} />
+            <Level4 view={v} at={levelAt} onBack={closeSheet} onNow={doNow} opened={boardApi.act} choose={(hobby) => boardApi.act({ type: "choose", hobby })} />
           </Guard>
         );
       case "daily":
@@ -1313,7 +1313,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         near={mode === "near"}
         dot={dots.any}
         menuOpen={props.menuOpen}
-        aim={mode === "near" && !sheet && !actionHidden ? hudAim(story) : null}
+        aim={mode === "near" && !sheet && !actionHidden ? hudAim(story, eatFull(story, view?.stamina)) : null}
         onButton={(id) => {
           if (id === "menu") return props.setMenuOpen(!props.menuOpen);
           props.setMenuOpen(false);

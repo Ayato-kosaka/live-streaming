@@ -44,6 +44,7 @@ export default function Level4({
   onBack,
   onNow,
   opened,
+  choose,
 }: {
   view: View4;
   /** 開くレベル（無ければ現在） */
@@ -53,6 +54,8 @@ export default function Level4({
   onNow: () => void;
   /** 物語の「開く」手順を送る口（`open4.ts`） */
   opened: SendStep4;
+  /** 選ぶ段で趣味を1つ選ぶ口（`choose`。V-A05-2「その場で美食家か名所写真家を選ぶ」）。無ければ選ぶボタンを出さない */
+  choose?: (hobby: Hobby4) => Promise<{ ok: boolean }>;
 }) {
   useOpened("level", view.story, opened);
   const rows = useMemo(() => view.levels ?? [], [view.levels]);
@@ -63,6 +66,20 @@ export default function Level4({
   const [lv, setLv] = useState(() => clamp(at ?? cur));
   const row = rows.find((r) => r.level === lv) ?? null;
   const state = lv < cur ? "past" : lv === cur ? "now" : "future";
+  /*
+   * 選ぶ段（V-A05-2）: 届いたレベルで候補が2つ並び、まだどちらも開いていなければ、その場で選ぶ。選んだ趣味を「始める」が
+   * 一番の操作（VU-7。「いまやること」と並べない）。物語の第4話の終わり「美食家か名所写真家を選ぶ」の手順はここで済む
+   */
+  const open = new Set(view.hobbies.filter((h) => h.open).map((h) => h.id));
+  const pickable = !!choose && !!row && lv <= cur && row.hobbies.length === 2 && row.hobbies.every((h) => !open.has(h));
+  const [pick, setPick] = useState<Hobby4 | null>(null);
+  const [sending, setSending] = useState(false);
+  const start = async () => {
+    if (!pick || !choose || sending) return;
+    setSending(true);
+    await choose(pick).catch(() => null);
+    setSending(false);
+  };
 
   return (
     <FullScreen4 title="島民レベル" onBack={onBack} help={<Help4 id="level" />} id="level">
@@ -83,10 +100,26 @@ export default function Level4({
         </button>
       </div>
       {row ? <LevelPage row={row} state={state} view={view} /> : null}
+      {pickable && row ? (
+        <div className="lv5-choose" role="radiogroup" aria-label="つぎに始める趣味">
+          {row.hobbies.map((h) => (
+            <button key={h} type="button" role="radio" aria-checked={pick === h} className={pick === h ? "lv5-pick is-on" : "lv5-pick"} onClick={() => setPick(h)}>
+              <MenuIcon4 k={h} size={56} />
+              <b>{HOBBY_NAME4[h]}</b>
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className="lv5-now">
-        <button type="button" className="u4-btn" onClick={onNow}>
-          いまやること
-        </button>
+        {pickable ? (
+          <button type="button" className="u4-btn" disabled={!pick || sending} onClick={() => void start()}>
+            {pick ? `${HOBBY_NAME4[pick]}を始める` : "始める趣味を選んでね"}
+          </button>
+        ) : (
+          <button type="button" className="u4-btn" onClick={onNow}>
+            いまやること
+          </button>
+        )}
       </div>
       </div>
     </FullScreen4>
