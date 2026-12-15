@@ -1546,7 +1546,7 @@ function actFits(step, act) {
 }
 
 /**
- * いまの帯で、決めるボタンを押してよいか（帯・印・決めるボタンは同じ1つを指す。VU-43）。帯が採集の1つ（「トマトを拾う」）なら
+ * いまの帯で、決めるボタンを押してよいか（帯・印・決めるボタンは同じ1つを指す。VU-43）。料理の手順で帯が採集の1つ（「トマトを拾う」）なら
  * その字のボタンだけ、満タンの「揺すって、おなかをすかせる」なら揺する・掘るだけ、料理を作る手順は台所か採集のボタンだけ
  * （40回のあいだは施設のボタンが絞られず、そばの「やってほしいことへ」で島の外の面へ出ていた）
  * @param {string | null} step いまの手順
@@ -1556,9 +1556,10 @@ function actFits(step, act) {
  */
 export function bandFits(step, band, act) {
   const b = band ?? "";
-  if (/を(拾う|揺する|掘る)$/.test(b)) return act === b;
+  const cook = /^k77:(cook|cook2|n:cook:\d+)$/.test(String(step));
+  if (cook && /を(拾う|揺する|掘る)$/.test(b)) return act === b;
   if (/おなかをすかせる$/.test(b)) return /を(揺する|掘る)$/.test(act);
-  if (/^k77:(cook|cook2|n:cook:\d+)$/.test(String(step))) return /料理する$|を(拾う|揺する|掘る)$/.test(act);
+  if (cook) return /料理する$|を(拾う|揺する|掘る)$/.test(act);
   return true;
 }
 
