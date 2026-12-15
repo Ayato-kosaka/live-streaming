@@ -104,6 +104,8 @@ const CONTROLS = [
   ["only-cook", "only", NOW, "  if (st && COOKING.test(st.step)) return true;\n", ""],
   /* 元気が足りないのに、揺するポイントへ案内する */
   ["dish-shake", "dish", NOW, '  return (gather?.points ?? []).filter((p) => p.kind !== "shake" || gather?.canShake !== false);', "  return [...(gather?.points ?? [])];"],
+  /* 火にかけた料理の材料が尽きても、選びを次に作れる料理へ移さない（コンロ1台しか使わない） */
+  ["dish-next", "dish", "Kitchen4.tsx", "    setSel(nextDish);\n", ""],
   /* 台所の板が「また実るのを待とう」に戻る */
   ["dish-line", "dish", "Kitchen4.tsx", "{leadLine(lead, (f) => foodName4(f, names))}", "{`${foodName4(lead.food, names)}が足りないよ。島でまた実るのを待とう`}"],
   /* 40回の手順で、採集だけでそろう料理を選ばない（鶏肉のシチューの材料を採集に探しに行かせる） */
@@ -310,6 +312,9 @@ function check(m, text) {
         lay.includes("leadBand(lead,") &&
         k.includes('gatherLead(short, reach, distFrom("kitchen"))') &&
         k.includes("const reach = reachable(view.gather);") &&
+        k.includes("recipes.find((r) => r.can > 0 && r.id !== cur.id)") &&
+        k.includes("fired.current = cur.id;") &&
+        k.includes("setSel(nextDish);") &&
         !/また実る/.test(k + lay),
       "台所・帯が足りない材料の採集の場所を指さない、か売店が足りない材料の形を出す",
     );
