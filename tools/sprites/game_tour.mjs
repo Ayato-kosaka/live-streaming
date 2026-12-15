@@ -1167,6 +1167,86 @@ async function advance(t, ms) {
   return ms;
 }
 
+/** 日本時間の時差。ゲームの日は日本時間の0時で替わる（`functions/src/game/v4/day.ts` の `day4`・K-76） */
+const JST_MS = 9 * 3_600_000;
+
+/** デイリー依頼の型 → 歩く先（行き方の場所の ID）。採集は出ているポイントへ歩く */
+const DAILY_AT = { cook: "kitchen", trip: "busstop", dine: "diner", photo: "tower", edit: "edit", pet: "petshop" };
+
+/**
+ * **日をまたぐ長い回の1手**（`MODE=long`）。物語の章が島民レベルを待っているあいだ（帯の手順が無い）、遊ぶ人と同じく
+ * デイリー依頼の画面を開いて見て（日に1回）、済んでいない依頼を1つずつ画面の操作でこなす（採集はポイントへ歩いて拾う・
+ * 揺する。ほかは行き方でその施設へ歩いて決めるボタン。板の中は通しの板の押しかたのまま）。こなせる依頼が無くなったら、
+ * 日の切れ目（日本時間の0時）まで時計を進める（帯が章の待ちの1行を出している＝画面が待ちを示している）。
+ * こなせなかった依頼は日ごとに控える（`notes.days`）。データの書き換え・状態の差し込みはしない
+ * @param {object} t 撮る回の持ち物
+ * @param {number} sec 動画の頭からの秒
+ * @return {Promise<string>} したこと
+ */
+async function dailyRound(t, sec) {
+  const { page, server, G } = t;
+  const me = server.last();
+  const d = me?.daily;
+  const day = d?.day ?? null;
+  const tasks = d?.tasks ?? [];
+  t.notes.days ??= [];
+  let rec = t.notes.days.find((x) => x.day === day);
+  if (day && !rec) {
+    rec = { day, sec, level: me?.resident?.level ?? null, tasks: tasks.map((x) => `${x.type}${x.target ? `:${x.target}` : ""}`), done: [], skipped: [] };
+    t.notes.days.push(rec);
+    /* その日のデイリー依頼の画面を開いて見る（遊ぶ人が HUD のボタンから開くのと同じ） */
+    await op(t, ["tile", "daily"]).catch(() => {});
+    await sleep(1500);
+    await op(t, ["close"]).catch(() => {});
+    return "デイリー依頼を見た";
+  }
+  t.dailyTries ??= new Map();
+  for (const task of tasks.filter((x) => !x.done)) {
+    const key = `${day}|${task.id}`;
+    const n = t.dailyTries.get(key) ?? 0;
+    if (n >= 6) {
+      if (rec && !rec.skipped.includes(task.type)) rec.skipped.push(task.type);
+      continue;
+    }
+    t.dailyTries.set(key, n + 1);
+    if (task.type === "gather") {
+      const kind = task.target === "shake" ? "shake" : "pick";
+      if (kind === "shake" && me?.gather && !me.gather.canShake) continue;
+      const p = (me?.gather?.points ?? []).find((q) => q.kind === kind);
+      const xy = p && G.district.GATHER4?.[p.kind]?.[p.spot];
+      if (!xy) continue;
+      await page.evaluate(([H, x, y]) => window[H].route([x, y + 20]), [HOOK, xy[0], xy[1]]).catch(() => {});
+    } else if (task.type === "cook" && !(me?.cook?.recipes ?? []).some((r) => r.can > 0)) {
+      /* 作れる料理が無い: 拾う（材料は採集でそろう） */
+      const p = (me?.gather?.points ?? []).find((q) => q.kind === "pick");
+      const xy = p && G.district.GATHER4?.pick?.[p.spot];
+      if (!xy) continue;
+      await page.evaluate(([H, x, y]) => window[H].route([x, y + 20]), [HOOK, xy[0], xy[1]]).catch(() => {});
+    } else if (DAILY_AT[task.type]) {
+      await page.evaluate(([H, id]) => window[H].route(id), [HOOK, DAILY_AT[task.type]]).catch(() => {});
+    } else continue;
+    await sleep(700);
+    if ((await look(page)).auto) {
+      await page.click(SEL.auto).catch(() => {});
+      await settle(page, 40_000);
+    }
+    await page.evaluate((H) => window[H].route(null), HOOK).catch(() => {});
+    const a = await look(page);
+    if (a.act && !a.actOff && a.act !== "話す" && !/と話す$/.test(a.act)) {
+      await page.click(SEL.act).catch(() => {});
+      await sleep(1200);
+    }
+    return `デイリー「${task.type}」`;
+  }
+  /* こなせる依頼が無い: 日の切れ目まで時計を進める */
+  const now = server.now();
+  const next = (Math.floor((now + JST_MS) / 86_400_000) + 1) * 86_400_000 - JST_MS + 5_000;
+  if (rec) rec.left = tasks.filter((x) => !x.done).map((x) => x.type);
+  await advance(t, next - now);
+  await sleep(2500);
+  return "日の切れ目まで進めた";
+}
+
 /** 進んだかの印（手順が同じでも、40回の数・持ち物・コイン・レベルが動けば「進んだ」。止まりの時計を戻す） */
 const sigOf = (me) =>
   me ? JSON.stringify([me.story?.step?.progress?.n ?? null, (me.bag?.items ?? []).reduce((a, x) => a + (x.n ?? 0), 0), me.coins ?? null, me.resident?.level ?? null]) : "";
@@ -1235,6 +1315,7 @@ async function tutorial(t, goal = "end") {
      */
     const holds = !!s.wait && (!!s.story || !/^(talk|memory|go):/.test(now ?? ""));
     if (now !== step) {
+      dbg(`${sec()}秒 手順 ${now ?? "（無し）"}・帯「${s.band ?? ""}」・レベル ${me?.resident?.level ?? "?"}・進めた時計 ${Math.round((t.notes.clock ?? 0) / 1000)}秒`);
       log.push({ sec: sec(), step: now, band: s.band ?? null, level: me?.resident?.level ?? null, assisted: assisted === step ? true : undefined });
       step = now;
       moved += 1;
@@ -1362,6 +1443,12 @@ async function tutorial(t, goal = "end") {
         await op(t, ["tile", tile]).catch((e) => dbg("タイルを開けない", String(e.message ?? e).slice(0, 80)));
         await sleep(t.pace ?? 1200);
       } else await sleep(700);
+      continue;
+    }
+    /* 日をまたぐ長い回: 物語の章が島民レベルを待っているあいだは、デイリー依頼をこなし、済んだら日の切れ目まで進める */
+    if (t.long && !now && !s.story && !s.sheet && me?.story) {
+      const did = await dailyRound(t, sec());
+      dbg(`${sec()}秒 ${did}`);
       continue;
     }
     /* 帯の行き先へ「自動で歩く」が出ていれば、先に歩く（行き先に着くまでのそばの施設の決めるボタンは、いまの手順ではない） */
@@ -1630,6 +1717,7 @@ async function runVideo(browser, pw, G, dev, state, v, rows) {
     await page.clock.install();
     t.clock = true;
   }
+  t.long = !!v.long;
   const row = { kind: "video", device: dev.id, state: state.id, scene: v.id, label: v.label, ok: false, missing: false, files: [], reason: null, jsErrors: 0, consoleErrors: 0, notes: {} };
   rows.push(row);
   const ms0 = Date.now();
