@@ -4,9 +4,9 @@
   "base": {
     "island": 3,
     "art": 0,
-    "words": 2,
+    "words": 0,
     "howto": 0,
     "external": 0,
-    "bench": 4
+    "bench": 1
   }
 }
