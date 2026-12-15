@@ -172,24 +172,12 @@
  },
  "cafe-block": {
   "src": "/game/facility/cafe-block.webp",
-  "w": 4767,
-  "h": 3682,
+  "w": 7600,
+  "h": 3727,
   "anchor": [
-   0.487,
-   0.974
-  ],
-  "lo": {
-   "src": "/game/lo/facility/cafe-block.webp",
-   "w": 1192,
-   "h": 920,
-   "of": "dda2fd61d0c4"
-  },
-  "md": {
-   "src": "/game/md/facility/cafe-block.webp",
-   "w": 2384,
-   "h": 1841,
-   "of": "dda2fd61d0c4"
-  }
+   0.49,
+   0.968
+  ]
  },
  "canyon-boathouse:before": {
   "src": "/game/plot/canyon-boathouse-before.webp",

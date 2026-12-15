@@ -261,8 +261,11 @@
    "trim_haze": true
   },
   "cafe-block": {
-   "v": 2,
-   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. SHAPE: a low wide one-storey corner cafe pavilion, about twice as wide as tall, much lower than the apartment blocks: big warm windows, a flat roof with a little railing. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: dusty rose walls (#E9A2B5); a dark red and white striped awning."
+   "v": 5,
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. SHAPE: THIS REPLACES THE UPPER STOREYS OF THE SUBJECT: a long low building exactly twice as wide as it is tall, with only two storeys: the grand cafe with tall arched windows on the ground floor and ONE storey of flats with small balconies above it; no third storey; a flat roof with a little railing. No green on the ground floor at all: no fir garlands, wreaths, shrubs, potted plants or leaves along the bottom of the building. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: vivid aqua-turquoise painted facade (#00D8F0) covering about half of the picture, from the ground to the roof railing; an aqua and white striped awning in the same aqua; white only on thin window frames; no red on the awning.",
+   "why": "A2: 2回目は3階建て（幅/背 1.42）で来て隊商宿（1.39）に 0.846。2階建て・幅は背の2倍に。A3: 乗り場に 9.1。より鮮やかな水色に（見込み 14.9）",
+   "solid_thin": 160,
+   "trim_haze": true
   },
   "gazebo": {
    "v": 3,
