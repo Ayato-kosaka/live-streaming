@@ -84,6 +84,8 @@ const CONTROLS = [
   ["only-unwired", "only", "Isle4.tsx", ' || !spotOk(focus)) return null;', ") return null;"],
   /* 図鑑を開く手順で、メニューのボタンに印を付けない */
   ["only-hud", "only", NOW, '  if (k === "open" || k === "wear" || st.step === "choose") return "menu";\n', ""],
+  /* 島に行き先を持つ手順でも、先生の一言を借りる（レシピ屋の前でフレッドの「話す」が残る） */
+  ["only-recall", "only", NOW, "  return aimOf(st, here, story.done) !== null;\n}", "  return false;\n}"],
   /* 食べる手順で、台所へ印を引く */
   ["only-aim", "only", "Layer4.tsx", "!story || boardStepOf(story) ? null :", "!story ? null :"],
   /* 手順の料理の材料が足りなくても、足りない材料を返さない（帯・印・台所が売店を指さない） */
@@ -282,6 +284,14 @@ function check(m, text) {
     const spotOf = (p) => SPOT[p];
     ok("only", m.spotFits("busstop", "busstop", spotOf) && !m.spotFits("busstop", "kitchen", spotOf), "旅の受け取りで、乗り場だけを出す形になっていない");
     ok("only", !m.spotFits(null, "kitchen", spotOf) && m.spotFits(undefined, "kitchen", spotOf), "絞り null・undefined の読み方が違う");
+    /* 物語の先生の一言を借りない手順: 板でする手順・島に行き先を持つ手順（レシピを買う）。歩き回る手順・会話は借りる */
+    const recall = { "k77:eat": true, "k77:buyRecipe": true, "k77:sellShop": true, "k77:n:cook:40": false, "talk:fred.c4": false };
+    for (const [id, exp] of Object.entries(recall)) {
+      const ch = id === "k77:eat" ? "c3" : "c4";
+      const got = m.recallOff(storyAt(ch, id, ch === "c3" ? ["c1", "c2"] : ["c1", "c2", "c3"]), HERE0);
+      ok("only", got === exp, `「${id}」で先生の一言を借りない判断が ${got}（${exp} のはず）`);
+    }
+    ok("only", stripComments(text["Layer4.tsx"]).includes('want0?.kind === "recall" && recallOff(story, here) ? null : want0'), "物語の層が、先生の一言を借りるかに recallOff を使っていない");
     const eat = m.boardStepOf(storyAt("c3", "k77:eat", ["c1", "c2"]));
     ok("only", eat?.board === "bag" && !!eat.act, "食べる手順に、持ち物を開く決めるボタンが無い");
     /* 島に行き先を持たない手順の印: 食べる → 持ち物・図鑑 → メニュー・旅の受け取り → 島の上（null） */

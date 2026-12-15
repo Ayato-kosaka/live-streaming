@@ -266,3 +266,22 @@ export function wearStart(story: StoryNow | null | undefined, keys: readonly str
   if (st?.step !== "wear:dish") return null;
   return keys.find((k) => k.startsWith("d:")) ?? keys.find((k) => k.startsWith("o:")) ?? null;
 }
+
+/**
+ * **物語の先生の一言（終えた会話の最後の1行）を、決めるボタンに借りないか。** 帯の手順が板でする手順（食べる）か、島に
+ * 行き先を持つ導入クエストの行動・行き先の手順（レシピを買う・市場へ行く…）なら借りない。決めるボタンは、いまの手順の
+ * 1つだけ（VU-43）。第4話「レシピを買う」で、レシピ屋の前に立つフレッドの「フレッドと話す」が決めるボタンに残り、
+ * レシピ屋に入れなかった（通しのプレイ 2026-12-15）。歩き回る手順（料理を作る・40回）は行き先を1つに決めないので借りる
+ * @param story 物語の欄
+ * @param here いまのようす
+ * @return 借りないか
+ */
+export function recallOff(story: StoryNow | null | undefined, here: Here): boolean {
+  if (!story) return false;
+  if (boardStepOf(story)) return true;
+  const st = bandStep(story);
+  if (!st || ROAM.test(st.step)) return false;
+  const k = kindOf(st.step);
+  if (k !== "guide" && k !== "go") return false;
+  return aimOf(st, here, story.done) !== null;
+}

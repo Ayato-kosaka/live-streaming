@@ -80,7 +80,7 @@ import {
 } from "./aim";
 import { recipeBySlug } from "@/content/recipes";
 import { cookOf4 } from "../screens/place/useStoves4";
-import { boardStepOf, dishShort } from "./now";
+import { boardStepOf, dishShort, recallOff } from "./now";
 import "./story4.css";
 import Tips4 from "./Tips4";
 
@@ -291,9 +291,9 @@ export default function Layer4(host: StoryHost4) {
      借りるのは板を開く前（「（名前）と話す」など）だけ。板を開いているあいだは借りず、決めるボタンごと隠す（下）。
      板の「つぎへ」「とじる」は板の中のボタンが受ける（決めるボタンと板のボタンを重ねて出さない。表8-15） */
 
-  /* 板でする手順のあいだは、物語の先生の一言（いまの手順ではない）を借りない */
+  /* 板でする手順・島に行き先を持つ手順のあいだは、物語の先生の一言（いまの手順ではない）を借りない（`now.ts` の `recallOff`） */
   const want0 = !shown && story && near && board === null ? wantOf(story, here) : null;
-  const want = want0?.kind === "recall" && boardStepOf(story) ? null : want0;
+  const want = want0?.kind === "recall" && recallOff(story, here) ? null : want0;
   let act: Act | null = null;
   if (want) {
     const w = want;
