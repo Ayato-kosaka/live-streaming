@@ -360,9 +360,19 @@ export const VIDEOS = [
    */
   {
     id: "play",
-    label: "通しのプレイ（新規。最初の会話から5つの趣味が全部開くまで）",
+    /* PR ごとの合格の線（決定の記録 0090 の改め 2026-12-16・§36.6）: 1回の遊びで届く所まで */
+    label: "通しのプレイ（新規。最初の会話から3つ目の趣味を選ぶまで）",
     states: ["new"],
     play: true,
+    do: [["tutorial", "hobbies:3"]],
+  },
+  {
+    id: "long",
+    /* 日をまたぐ長い回（毎晩・手で起こしたとき。PR では回さない）。時計を進めて日をまたぎ、デイリー依頼を画面の操作でこなす */
+    label: "日をまたぐ長い回（新規。最初の会話から5つの趣味が全部開くまで）",
+    states: ["new"],
+    play: true,
+    long: true,
     do: [["tutorial", "hobbies"]],
   },
   {
@@ -422,6 +432,8 @@ export const TUTORIAL = {
     "open:book": "tile:cook",
     "open:daily": "tile:daily",
     "open:level": "tile:level",
+    /* 第4話の終わり「美食家か名所写真家を選ぶ」は、島民レベルの画面の選ぶ段で選ぶ（V-A05-2） */
+    choose: "tile:level",
     "wear:dish": "tile:wear",
     "wear:pet": "tile:wear",
   },
@@ -557,15 +569,21 @@ async function makeServer(G, state) {
   const stats = { me: 0, act: 0, refused: {}, other: {} };
   let n = 0;
   let last = null;
+  /*
+   * 置き場の時計（通しのプレイが、画面が待ちを示しているあいだだけ進める。`advance`）。画面の時計（Playwright の
+   * `clock.fastForward`）と同じだけ進め、口の「いま」と画面の「いま」をそろえる。書類には触らない
+   */
+  let skew = 0;
+  const clock = () => Date.now() + skew;
   await db.doc(G.sv.SWITCH_PATH).set({ mode: "v4", cutoverAt: 0, marketStopAt: null });
   if (state.id === "existing" || state.from === "existing") {
-    const now = Date.now();
+    const now = clock();
     const out = G.mig.migratePlayer({ ...EXISTING_V3(now), uid }, { now });
     if (out.kind !== "write") blind(`既存の人の書類を移行できない（${out.kind}）`);
     await db.doc(G.sv.pathOf("live", uid)).set(state.patch ? await state.patch(out.doc, now) : out.doc);
   }
   /* 島の書類（みんなで建てた名所など。遊ぶ人の書類の外）を置く状態は、ここで置く */
-  if (state.seed) await state.seed(db, Date.now());
+  if (state.seed) await state.seed(db, clock());
   async function answer(method, path, body) {
     const route = G.sv.routeOf(await G.sv.readSwitch4(db), who);
     if (route === "closed" || route === "maintenance") return [route === "closed" ? 403 : 503, { ok: false, why: route }];
@@ -577,7 +595,7 @@ async function makeServer(G, state) {
     const world = await G.sv.readWorld(db);
     n += 1;
     const seed = (1234567 + n * 2654435761) >>> 0;
-    const out = await G.sv.serve4(db, { uid, who, now: Date.now(), seed, world, route, act, card: null }, G.parts.REG4);
+    const out = await G.sv.serve4(db, { uid, who, now: clock(), seed, world, route, act, card: null }, G.parts.REG4);
     if (!("me" in out)) return [503, { ok: false, why: out.route }];
     last = out.me;
     if (!out.ok) return [out.why === "bad-request" ? 400 : 200, { ok: false, why: out.why, me: out.me }];
@@ -586,6 +604,13 @@ async function makeServer(G, state) {
   return {
     stats,
     last: () => last,
+    /** 置き場の「いま」（進めた分を足した時刻） */
+    now: clock,
+    /** 置き場の時計を進める（ミリ秒）。進めた合計を返す */
+    advance(ms) {
+      skew += Math.max(0, ms);
+      return skew;
+    },
     async attach(ctx) {
       /* ほかの口（住人の数え・島の開き・見た印など）は 404。数えて表に出す */
       await ctx.route(/\/island-api\//, async (r) => {
@@ -1171,6 +1196,7 @@ function stepNow(me) {
  * **通しのプレイの目標に着いたか**（純粋な式。自己テスト `tools/sprites/game_playthrough_selftest.mjs` が見る）。
  * - `end`（既定）: 物語の手順が無くなった
  * - `hobbies`: 5つの趣味が全部開いた
+ * - `hobbies:<n>`: 趣味が n 個開いた（PR ごとの通しは `hobbies:3`＝3つ目の趣味を選ぶまで）
  * - `until:<手順>`: いまの手順がその手順になった（例 `until:k77:dispatch`＝第2話の途中）
  * - `more:<n>`: 手順が n 回進んだ
  * @param {string} goal 目標
@@ -1180,6 +1206,7 @@ function stepNow(me) {
 export function goalReached(goal, { step, hobbies, moved }) {
   const g = String(goal || "end");
   if (g === "hobbies") return HOBBIES.every((h) => !!hobbies?.[h.id]);
+  if (g.startsWith("hobbies:")) return HOBBIES.filter((h) => !!hobbies?.[h.id]).length >= Number(g.slice(8));
   if (g.startsWith("until:")) return step === g.slice(6);
   if (g.startsWith("more:")) return moved >= Number(g.slice(5));
   return !step;
@@ -1218,6 +1245,127 @@ export function judgePlay(row) {
 
 /** コンロの押す順（合図に応える → できた品を受け取る → こげた鍋を片づける → 空いたコンロで火にかける） */
 const STOVE_ORDER = [/いま押す$/, /を受け取る$/, /片づける$/, /火にかける$/];
+
+/**
+ * 通しのプレイが読む、画面のもう少しの様子（`look` の外に置く。受入の巡回の静止画は使わない）:
+ * - `hudAim`: HUD のボタンに付いた目的地の印（`data-aim`。島に行き先を持たない手順で、画面が指しているボタン）
+ * - `bandWait`: 帯が「また実るのを待つ」の形か（`data-wait`。採集の生え直しを待っている）
+ * - `picks`・`picked`: 島民レベルの画面の選ぶ段の候補の数と、選んだか
+ */
+async function lookPlay(page) {
+  return page
+    .evaluate(() => {
+      const aim = document.querySelector('[data-hud][data-aim="1"]');
+      const band = document.querySelector(".st4-band[data-wait]");
+      const picks = [...document.querySelectorAll(".lv5-choose .lv5-pick")];
+      return {
+        hudAim: aim?.getAttribute("data-hud") ?? null,
+        bandWait: !!band && band.getClientRects().length > 0,
+        picks: picks.length,
+        picked: picks.some((b) => b.getAttribute("aria-checked") === "true"),
+      };
+    })
+    .catch(() => ({ hudAim: null, bandWait: false, picks: 0, picked: false }));
+}
+
+/**
+ * **時計を進める**（通しのプレイだけ。`t.clock` のとき）。置き場の時計と画面の時計（`page.clock`）を同じだけ進める。
+ * 呼ぶのは画面が待ちを示しているあいだだけ（料理の完成・旅の帰り・採集の生え直し。決定の記録 0090 の改め 2026-12-16）。
+ * データの書き換え・状態の差し込みはしない
+ * @param {object} t 撮る回の持ち物
+ * @param {number} ms 進める秒（ミリ秒）
+ */
+async function advance(t, ms) {
+  if (!t.clock) return 0;
+  t.server.advance(ms);
+  await t.page.clock.fastForward(ms).catch((e) => dbg("時計を進められない", String(e).slice(0, 80)));
+  t.notes.clock = (t.notes.clock ?? 0) + ms;
+  return ms;
+}
+
+/** 日本時間の時差。ゲームの日は日本時間の0時で替わる（`functions/src/game/v4/day.ts` の `day4`・K-76） */
+const JST_MS = 9 * 3_600_000;
+
+/** デイリー依頼の型 → 歩く先（行き方の場所の ID）。採集は出ているポイントへ歩く */
+const DAILY_AT = { cook: "kitchen", trip: "busstop", dine: "diner", photo: "tower", edit: "edit", pet: "petshop" };
+
+/**
+ * **日をまたぐ長い回の1手**（`MODE=long`）。物語の章が島民レベルを待っているあいだ（帯の手順が無い）、遊ぶ人と同じく
+ * デイリー依頼の画面を開いて見て（日に1回）、済んでいない依頼を1つずつ画面の操作でこなす（採集はポイントへ歩いて拾う・
+ * 揺する。ほかは行き方でその施設へ歩いて決めるボタン。板の中は通しの板の押しかたのまま）。こなせる依頼が無くなったら、
+ * 日の切れ目（日本時間の0時）まで時計を進める（帯が章の待ちの1行を出している＝画面が待ちを示している）。
+ * こなせなかった依頼は日ごとに控える（`notes.days`）。データの書き換え・状態の差し込みはしない
+ * @param {object} t 撮る回の持ち物
+ * @param {number} sec 動画の頭からの秒
+ * @return {Promise<string>} したこと
+ */
+async function dailyRound(t, sec) {
+  const { page, server, G } = t;
+  const me = server.last();
+  const d = me?.daily;
+  const day = d?.day ?? null;
+  const tasks = d?.tasks ?? [];
+  t.notes.days ??= [];
+  let rec = t.notes.days.find((x) => x.day === day);
+  if (day && !rec) {
+    rec = { day, sec, level: me?.resident?.level ?? null, tasks: tasks.map((x) => `${x.type}${x.target ? `:${x.target}` : ""}`), done: [], skipped: [] };
+    t.notes.days.push(rec);
+    /* その日のデイリー依頼の画面を開いて見る（遊ぶ人が HUD のボタンから開くのと同じ） */
+    await op(t, ["tile", "daily"]).catch(() => {});
+    await sleep(1500);
+    await op(t, ["close"]).catch(() => {});
+    return "デイリー依頼を見た";
+  }
+  t.dailyTries ??= new Map();
+  for (const task of tasks.filter((x) => !x.done)) {
+    const key = `${day}|${task.id}`;
+    const n = t.dailyTries.get(key) ?? 0;
+    if (n >= 6) {
+      if (rec && !rec.skipped.includes(task.type)) rec.skipped.push(task.type);
+      continue;
+    }
+    t.dailyTries.set(key, n + 1);
+    if (task.type === "gather") {
+      const kind = task.target === "shake" ? "shake" : "pick";
+      if (kind === "shake" && me?.gather && !me.gather.canShake) continue;
+      const p = (me?.gather?.points ?? []).find((q) => q.kind === kind);
+      const xy = p && G.district.GATHER4?.[p.kind]?.[p.spot];
+      if (!xy) continue;
+      await page.evaluate(([H, x, y]) => window[H].route([x, y + 20]), [HOOK, xy[0], xy[1]]).catch(() => {});
+    } else if (task.type === "cook" && !(me?.cook?.recipes ?? []).some((r) => r.can > 0)) {
+      /* 作れる料理が無い: 拾う（材料は採集でそろう） */
+      const p = (me?.gather?.points ?? []).find((q) => q.kind === "pick");
+      const xy = p && G.district.GATHER4?.pick?.[p.spot];
+      if (!xy) continue;
+      await page.evaluate(([H, x, y]) => window[H].route([x, y + 20]), [HOOK, xy[0], xy[1]]).catch(() => {});
+    } else if (DAILY_AT[task.type]) {
+      await page.evaluate(([H, id]) => window[H].route(id), [HOOK, DAILY_AT[task.type]]).catch(() => {});
+    } else continue;
+    await sleep(700);
+    if ((await look(page)).auto) {
+      await page.click(SEL.auto).catch(() => {});
+      await settle(page, 40_000);
+    }
+    await page.evaluate((H) => window[H].route(null), HOOK).catch(() => {});
+    const a = await look(page);
+    if (a.act && !a.actOff && a.act !== "話す" && !/と話す$/.test(a.act)) {
+      await page.click(SEL.act).catch(() => {});
+      await sleep(1200);
+    }
+    return `デイリー「${task.type}」`;
+  }
+  /* こなせる依頼が無い: 日の切れ目まで時計を進める */
+  const now = server.now();
+  const next = (Math.floor((now + JST_MS) / 86_400_000) + 1) * 86_400_000 - JST_MS + 5_000;
+  if (rec) rec.left = tasks.filter((x) => !x.done).map((x) => x.type);
+  await advance(t, next - now);
+  await sleep(2500);
+  return "日の切れ目まで進めた";
+}
+
+/** 進んだかの印（手順が同じでも、40回の数・持ち物・コイン・レベルが動けば「進んだ」。止まりの時計を戻す） */
+const sigOf = (me) =>
+  me ? JSON.stringify([me.story?.step?.progress?.n ?? null, (me.bag?.items ?? []).reduce((a, x) => a + (x.n ?? 0), 0), me.coins ?? null, me.resident?.level ?? null]) : "";
 
 /**
  * 物語を、遊ぶ人と同じ押しかたで進める（帯の行き先へ「自動で歩く」・決めるボタン・物語の板の金のボタン・板の中の金のボタン・
@@ -1265,11 +1413,18 @@ async function tutorial(t, goal = "end") {
   const noteHobbies = (me) => {
     for (const h of me?.hobbies ?? []) if (h.open && !hobbies[h.id]) hobbies[h.id] = { sec: sec(), level: me.resident?.level ?? null, by: h.by };
   };
+  let sig = "";
+  let lastWhere = null;
+  /* 待ちのあいだに進める1回の幅（コンロは合図（3秒）を飛ばさない幅。ほかは旅・採集の戻りの秒に比べて十分小さい幅） */
+  const tickClock = async (s) => advance(t, /にこみ/.test(s.wait ?? "") ? 1500 : 20_000);
   while (Date.now() - r0 < T.maxSec * 1000) {
     const me = server.last();
     noteHobbies(me);
     const now = stepNow(me);
     const s = await look(page);
+    const x = await lookPlay(page);
+    /* 帯が「また実るのを待つ」なら、画面が採集の生え直しを待っていると示している */
+    if (!s.wait && x.bandWait) s.wait = "採集の生え直し";
     const tick = Date.now();
     /*
      * 待ちを「いまの手順の待ち」として扱うのは、物語の待ちの板か、施設で何かをする手順（拾う・作る・旅に出す…）のときだけ。
@@ -1277,6 +1432,7 @@ async function tutorial(t, goal = "end") {
      */
     const holds = !!s.wait && (!!s.story || !/^(talk|memory|go):/.test(now ?? ""));
     if (now !== step) {
+      dbg(`${sec()}秒 手順 ${now ?? "（無し）"}・帯「${s.band ?? ""}」・レベル ${me?.resident?.level ?? "?"}・進めた時計 ${Math.round((t.notes.clock ?? 0) / 1000)}秒`);
       log.push({ sec: sec(), step: now, band: s.band ?? null, level: me?.resident?.level ?? null, assisted: assisted === step ? true : undefined });
       step = now;
       moved += 1;
@@ -1290,6 +1446,15 @@ async function tutorial(t, goal = "end") {
       waits[k] = { what: s.wait, sec: Math.round(((waits[k]?.ms ?? 0) + (tick - lastTick)) / 1000), ms: (waits[k]?.ms ?? 0) + (tick - lastTick) };
     }
     lastTick = tick;
+    /* 手順が同じでも、40回の数・持ち物・コインが動いたら進んでいる（止まりの時計を戻し、板の押し直しの数も新しく数える） */
+    const sg = sigOf(me);
+    if (sg !== sig) {
+      sig = sg;
+      idleFrom = tick;
+    }
+    /* 「自動で歩く」で歩いているあいだ（主人公が動いている）は止まりに数えない（市場から海沿いのオリーブの林までは 40 秒を超える） */
+    if (s.where && lastWhere && Math.hypot(s.where.x - lastWhere.x, s.where.y - lastWhere.y) > 24) idleFrom = tick;
+    lastWhere = s.where ?? lastWhere;
     if (snaps.size) await snap(now, s);
     if (goalReached(goal, { step: now, hobbies, moved })) {
       reached = true;
@@ -1320,7 +1485,8 @@ async function tutorial(t, goal = "end") {
         await bs[i]?.click().catch(() => {});
       } else if (s.story.go.length) await page.click(SEL.storyGo).catch(() => {});
       else if (holds) {
-        await sleep(1000);
+        await tickClock(s);
+        await sleep(t.clock ? 400 : 1000);
         continue;
       } else await page.keyboard.press("Escape");
       await sleep(t.pace ?? 900);
@@ -1329,6 +1495,12 @@ async function tutorial(t, goal = "end") {
     if (s.folk) {
       await page.keyboard.press("Escape");
       await sleep(400);
+      continue;
+    }
+    /* 島で、帯が採集の生え直しを待っている: 何も押さずに時計を進める */
+    if (holds && !s.sheet && x.bandWait) {
+      await tickClock(s);
+      await sleep(t.clock ? 400 : 1000);
       continue;
     }
     if (s.sheet) {
@@ -1342,12 +1514,19 @@ async function tutorial(t, goal = "end") {
         continue;
       }
       if (holds) {
+        await tickClock(s);
         await sleep(250);
+        continue;
+      }
+      /* 島民レベルの画面の選ぶ段（V-A05-2）: 候補の最初の1つを選ぶ（選んだあとの「始める」は下の金のボタン） */
+      if (x.picks && !x.picked) {
+        await page.click(".lv5-choose .lv5-pick").catch(() => {});
+        await sleep(t.pace ?? 900);
         continue;
       }
       /* 品を選ぶ手順: タブを選び、最初の品のマスを押す（選んだあとの決めるボタンは下の金のボタン） */
       const want = T.picks[now];
-      const pk = `${now}|${s.sheet}|pick`;
+      const pk = `${now}|${sig}|${s.sheet}|pick`;
       if (want && (sheetTries.get(pk) ?? 0) < 3 && !(await page.$(`:is(${SEL.sheet}) [aria-pressed="true"], :is(${SEL.sheet}) .bg5-detail`))) {
         sheetTries.set(pk, (sheetTries.get(pk) ?? 0) + 1);
         const tabs = await page.$$(SEL.tab);
@@ -1362,7 +1541,7 @@ async function tutorial(t, goal = "end") {
         }
       }
       /* 物語が開いた板・施設の板: 中の金のボタンを2回まで押して、進まなければ閉じる */
-      const k = `${now}|${s.sheet}`;
+      const k = `${now}|${sig}|${s.sheet}`;
       const n = sheetTries.get(k) ?? 0;
       sheetTries.set(k, n + 1);
       const gold = n < 2 ? await page.$(`:is(${SEL.sheet}) :is(button.is-gold, button.u4-btn):not(:disabled)`) : null;
@@ -1375,22 +1554,33 @@ async function tutorial(t, goal = "end") {
      * 島に行き先の無い手順（食べる・図鑑・着せ替え…）は、遊ぶ人と同じくメニューのタイルを押して開く（1手順に2回まで）。
      * そのあいだ島の決めるボタン（そばの施設の「入る」など）は、いまの手順ではないので押さない
      */
-    const tile = T.steps[now]?.startsWith("tile:") ? T.steps[now].slice(5) : null;
+    /* 画面が HUD のボタンに目的地の印を付けているときだけ（食べる手順で満タンのあいだは、帯と印が島の採集を指す） */
+    const tile = T.steps[now]?.startsWith("tile:") && (x.hudAim || !T.strict) ? T.steps[now].slice(5) : null;
     if (tile) {
-      if ((tileTries.get(now) ?? 0) < 2) {
-        tileTries.set(now, (tileTries.get(now) ?? 0) + 1);
+      const tk = `${now}|${sig}`;
+      if ((tileTries.get(tk) ?? 0) < 2) {
+        tileTries.set(tk, (tileTries.get(tk) ?? 0) + 1);
         await op(t, ["tile", tile]).catch((e) => dbg("タイルを開けない", String(e.message ?? e).slice(0, 80)));
         await sleep(t.pace ?? 1200);
       } else await sleep(700);
       continue;
     }
+    /* 日をまたぐ長い回: 物語の章が島民レベルを待っているあいだは、デイリー依頼をこなし、済んだら日の切れ目まで進める */
+    if (t.long && !now && !s.story && !s.sheet && me?.story) {
+      const did = await dailyRound(t, sec());
+      dbg(`${sec()}秒 ${did}`);
+      continue;
+    }
     /* 帯の行き先へ「自動で歩く」が出ていれば、先に歩く（行き先に着くまでのそばの施設の決めるボタンは、いまの手順ではない） */
     if (s.auto) {
       await page.click(SEL.auto).catch(() => {});
+      const w0 = s.where;
       await settle(page, 40_000);
+      const w1 = (await look(page)).where;
+      if (w0 && w1 && Math.hypot(w1.x - w0.x, w1.y - w0.y) > 24) idleFrom = Date.now();
       continue;
     }
-    if (s.act && !s.actOff && actFits(now, s.act)) {
+    if (s.act && !s.actOff && actFits(now, s.act) && bandFits(now, s.band, s.act)) {
       await page.click(SEL.act).catch(() => {});
       await sleep(t.pace ?? 900);
       continue;
@@ -1469,6 +1659,24 @@ function actFits(step, act) {
   }
   if (kind === "go") return false;
   return act !== "話す" && !/と話す$/.test(act);
+}
+
+/**
+ * いまの帯で、決めるボタンを押してよいか（帯・印・決めるボタンは同じ1つを指す。VU-43）。料理の手順で帯が採集の1つ（「トマトを拾う」）なら
+ * その字のボタンだけ、満タンの「揺すって、おなかをすかせる」なら揺する・掘るだけ、料理を作る手順は台所か採集のボタンだけ
+ * （40回のあいだは施設のボタンが絞られず、そばの「やってほしいことへ」で島の外の面へ出ていた）
+ * @param {string | null} step いまの手順
+ * @param {string | null} band 帯の字
+ * @param {string} act 決めるボタンの字
+ * @return {boolean} 押してよいか
+ */
+export function bandFits(step, band, act) {
+  const b = band ?? "";
+  const cook = /^k77:(cook|cook2|n:cook:\d+)$/.test(String(step));
+  if (cook && /を(拾う|揺する|掘る)$/.test(b)) return act === b;
+  if (/おなかをすかせる$/.test(b)) return /を(揺する|掘る)$/.test(act);
+  if (cook) return /料理する$|を(拾う|揺する|掘る)$/.test(act);
+  return true;
 }
 
 /** 手助けの行き先（点と、着いたら押す決めるボタンの字）。メニューから開く手順は `tile` */
@@ -1645,6 +1853,12 @@ async function runVideo(browser, pw, G, dev, state, v, rows) {
   watchErrors(page, errs);
   const name = `${dev.id}-${state.id}-${v.id}`;
   const t = { page, server, G, files: [], notes: {}, name, pace: v.pace, reason: null };
+  /* 通しのプレイは、画面が待ちを示しているあいだだけ時計を進める（`advance`。`game_play.mjs` が PLAY_CLOCK=1） */
+  if (v.play && process.env.PLAY_CLOCK === "1") {
+    await page.clock.install();
+    t.clock = true;
+  }
+  t.long = !!v.long;
   const row = { kind: "video", device: dev.id, state: state.id, scene: v.id, label: v.label, ok: false, missing: false, files: [], reason: null, jsErrors: 0, consoleErrors: 0, notes: {} };
   rows.push(row);
   const ms0 = Date.now();

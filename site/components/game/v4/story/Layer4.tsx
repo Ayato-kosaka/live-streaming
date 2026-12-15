@@ -71,6 +71,7 @@ import {
   wearFilled,
   whyLine,
   type Aim,
+  type Band,
   type Here,
   type StepNow,
   type SteppedNow,
@@ -78,9 +79,10 @@ import {
   type Want,
   type WearNow,
 } from "./aim";
-import { recipeBySlug } from "@/content/recipes";
+import { GATHER4 } from "../district";
+import { foodName4 } from "../screens/place/look4";
 import { cookOf4 } from "../screens/place/useStoves4";
-import { boardStepOf, dishShort, wantOff } from "./now";
+import { VERB_JA, boardStepOf, dishShort, eatFull, gatherLead, wantOff } from "./now";
 import "./story4.css";
 import Tips4 from "./Tips4";
 
@@ -117,6 +119,21 @@ const FLY_MS = 900;
 /** 動きを減らす設定か */
 const reduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
+/**
+ * 採集ポイントのうち、その点にいちばん近いもの（島の上の置き場は `district.ts` の `GATHER4`）。
+ * @param points ポイント（1つ以上）
+ * @param x 点
+ * @param y 点
+ * @return いちばん近いポイント
+ */
+function nearestPoint<P extends { kind: string; spot: number }>(points: readonly P[], x: number, y: number): P {
+  const d = (p: P) => {
+    const at = (GATHER4 as Readonly<Record<string, readonly (readonly [number, number])[]>>)[p.kind]?.[p.spot];
+    return at ? Math.hypot(at[0] - x, (at[1] - y) * 1.4) : Infinity;
+  };
+  return points.reduce((a, b) => (d(b) < d(a) ? b : a));
+}
+
 export default function Layer4(host: StoryHost4) {
   const hostRef = useRef(host);
   hostRef.current = host;
@@ -148,7 +165,10 @@ export default function Layer4(host: StoryHost4) {
     points: view?.gather?.points ?? [],
   };
 
-  /* いまの手順の料理の材料が足りない（第3話のパスタ。帯・印は売店を指す） */
+  /*
+   * いまの手順の料理の材料が足りない（第3話のパスタ・第4話の40回）: 帯・印は、足りない食材の採集の場所を指す（物語の手順で
+   * 売店の品を買わせない。`now.ts` の `dishShort`・`gatherLead`）
+   */
   const cookNow = view ? cookOf4(view) : undefined;
   const short = view
     ? dishShort(
@@ -156,8 +176,18 @@ export default function Layer4(host: StoryHost4) {
         cookNow?.recipes,
         (f) => view.bag?.items.find((x) => x.key === `m:${f}`)?.n ?? 0,
         (cookNow?.row ?? []).flatMap((r) => (r.play ? [r.play.recipe] : [])),
+        {
+          gatherable: (f) => Object.hasOwn(view.gather?.have ?? {}, f),
+          batch: cookNow?.stoves ?? 1,
+          out: (f) => (view.gather?.points ?? []).some((p) => p.food === f),
+        },
       )
     : null;
+  /* 足りない食材のポイントのうち、いま立っている所にいちばん近いもの（宿から測ると、行ったり来たりになる） */
+  const lead0 = gatherLead(short, view?.gather?.points ?? []);
+  const lead = lead0 && pos && lead0.points.length > 1 ? { ...lead0, points: [nearestPoint(lead0.points, pos.x, pos.y)] } : lead0;
+  /* 食べる手順で元気が満タン（食べる操作は断られる。V-D03-6）: 帯・印は、元気を使う採集（揺する・掘る）を指す（`now.ts` の `eatFull`） */
+  const full = eatFull(story, view?.stamina);
 
   /* ------------------------------------------------------------ 送る */
 
@@ -299,8 +329,9 @@ export default function Layer4(host: StoryHost4) {
     const w = want;
     const key = w.kind === "recall" ? `recall:${w.who}` : `${w.kind}:${stepKey(w.st)}`;
     act = { key, label: wantLabel(w), run: () => begin(w) };
-  } else if (!shown && near && board === null) {
-    /* 板でする手順（食べるは持ち物の板。VU-32）: 決めるボタンでその板を開く（帯・決めるボタンが同じ1つを指す。VU-43。`now.ts`） */
+  } else if (!shown && near && board === null && !full) {
+    /* 板でする手順（食べるは持ち物の板。VU-32）: 決めるボタンでその板を開く（帯・決めるボタンが同じ1つを指す。VU-43。`now.ts`）。
+       満タンで食べられないあいだは借りない（島の採集のボタンを出す） */
     const b = boardStepOf(story);
     if (b) act = { key: `board:${stepKey(b.st)}`, label: b.act, run: () => hostRef.current.open(b.board) };
   }
@@ -348,9 +379,21 @@ export default function Layer4(host: StoryHost4) {
 
   /* 帯の手順の行き先（帯・印・決めるボタンは同じ1つの手順を指す。VU-43） */
   /* 板でする手順（食べる）は島に行き先を持たない（`now.ts` の `BOARD_STEP`。台所へ印を引くと、台所の画面に食べるが無く止まった）。
-     手順の料理の材料が足りないあいだは、売店へ引く（帯も「材料を、売店で買う」。`now.ts` の `dishShort`） */
-  const storeAt = short ? host.placeOf("store")?.at : undefined;
-  const aim: Aim | null = !story || boardStepOf(story) ? null : storeAt ? { route: "store", at: [storeAt[0], storeAt[1]] } : aimOf(bandStep(story), here, story.done);
+     手順の料理の材料が足りないあいだは、足りない食材の採集ポイントのうち宿にいちばん近いものへ引く（また実るのを待つあいだは
+     引かない）。食べる手順で満タンのあいだは、揺する・掘るのポイントへ引く（`now.ts` の `gatherLead`・`eatFull`） */
+  const gatherTo = (kind: string, points: Here["points"]): Aim | null =>
+    story ? aimOf({ ...(bandStep(story) ?? { chapter: "", until: null }), step: `k77:${kind}` }, { ...here, points }, story.done) : null;
+  const aim: Aim | null = !story
+    ? null
+    : full
+      ? gatherTo("shake", here.points.filter((p) => p.kind === "shake"))
+      : boardStepOf(story)
+        ? null
+        : lead
+          ? lead.points.length
+            ? gatherTo(lead.points[0].kind, lead.points)
+            : null
+          : aimOf(bandStep(story), here, story.done);
   /* 描き手が動き出す（`pos` が来る）までは頼まない。描き手より先に頼んだ印は島の画面に捨てられ、行き先が替わるまで
      出し直さないので、開いた直後の手順に印も矢印も出なかった。物語の板を開いているあいだも出さない（VS-3-1）。
      引き直した回数（`routeN`）も鍵に入れる（足あとが消えたら、手順が変わらなくても出し直す。VU-43） */
@@ -604,7 +647,18 @@ export default function Layer4(host: StoryHost4) {
   );
   /* 帯（VU-43。背 44px 以上・字 16px 以上。押すと目的地を引き直す） */
   const band0 = story && near && board === null && !shown && !flying ? bandOf(story) : null;
-  const band = band0 && short ? { text: `${recipeBySlug(short.dish)?.name ?? "料理"}の材料を買う`, n: null } : band0;
+  /* 足りない食材を採る（待つ）・満タンなら揺すっておなかをすかせる、の1行（帯は印と同じ1つを指す。VU-43） */
+  const names = view?.travel?.names?.foods;
+  const shake0 = full ? (view?.gather?.points ?? []).find((p) => p.kind === "shake") : undefined;
+  const band: (Band & { wait?: boolean }) | null = !band0
+    ? null
+    : lead
+      ? lead.verb
+        ? { text: `${foodName4(lead.food, names)}を${VERB_JA[lead.verb] ?? "拾う"}`, n: band0.n }
+        : { text: `${foodName4(lead.food, names)}が、また実るのを待つ`, n: band0.n, wait: true }
+      : full
+        ? { text: shake0?.food ? `${foodName4(shake0.food, names)}を${shake0.verb === "dig" ? "掘って" : "揺すって"}、おなかをすかせる` : "おなかがすくまで、島を歩く", n: null }
+        : band0;
   const isTalk = shown?.kind === "talk" || shown?.kind === "greet";
 
   return (
@@ -612,7 +666,7 @@ export default function Layer4(host: StoryHost4) {
       {tips}
       {bird}
       {band ? (
-        <button type="button" className="play-band st4-band" aria-live="polite" onClick={() => setRouteN((n) => n + 1)}>
+        <button type="button" className="play-band st4-band" aria-live="polite" data-wait={band.wait ? "gather" : undefined} onClick={() => setRouteN((n) => n + 1)}>
           <img src="/tip/bird-s.webp" alt="" width={34} height={34} />
           <p>{band.text}</p>
           {band.n ? <b className="st4-band-n">{band.n}</b> : null}

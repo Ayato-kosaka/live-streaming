@@ -3,19 +3,26 @@
  *
  *   ORIGIN=http://127.0.0.1:4326 node tools/sprites/game_play.mjs
  *   ORIGIN=... PLAY=play TUTORIAL_SEC=900 node tools/sprites/game_play.mjs     # 新規の通しだけ
+ *   ORIGIN=... MODE=long node tools/sprites/game_play.mjs                      # 日をまたぐ長い回（5つの趣味まで）
  *
  * 書き出し（`tools/build.sh <ポート>`）を `python3 -m http.server <別のポート> --bind 127.0.0.1` で配ってから回す。
  * 中身は受入の巡回（`game_tour.mjs`）の動画の台本のうち `play: true` の3本で、手助けなし（`ASSIST=0`）・判定あり（`STRICT=1`）:
  *
  * | 運転 | 状態 | 合格 |
  * | --- | --- | --- |
- * | `play` | 新規 | 最初の会話から、画面の操作だけで5つの趣味が全部開く |
+ * | `play` | 新規 | 最初の会話から、画面の操作だけで3つ目の趣味を選ぶ（段2 の終わり・島民レベル3。PR ごとの合格の線） |
  * | `resume` | 新規 | 第2話の途中（「乗り場から、はじめての旅に出す」）でページを開き直し、同じ手順の続きから帯が出て、2手順進む |
  * | `continue` | 既存・5つの趣味が開いた人 | 降りた直後に帯と目的地へ向かう手立て（「自動で歩く」か決めるボタン）が出て、1手順進む |
+ * | `long`（`MODE=long`） | 新規 | 3つ目のあと、時計を進めて日をまたぎ、デイリー依頼を画面の操作でこなして、4つ目・5つ目の趣味が開く |
+ *
+ * 4つ目・5つ目の趣味は、決めた数（K-78。デイリーの島民経験値で7日目・12日目ごろ）のとおり日をまたがないと開かないので、
+ * PR ごとには回さない（決定の記録 0090 の改め 2026-12-16）。長い回は毎晩と手で起こしたときに Actions の `play-long` で回す。
  *
  * 状態は差し込まない（新規は書類の無い人。既存は本物の移行を通した書類で始めるだけ。途中で書類を書き換えない）。
- * 料理の完成のような時間待ちは、画面が「待っている」と示している（物語の待ちの残り時間・コンロの「にこみ中」・施設の残り時間の札）
- * あいだは止まりに数えない（1つの手順で `WAIT_MAX_SEC` 秒を超えたら数える）。偽の置き場に時計を進める口は無いので、待つ。
+ * 料理の完成のような時間待ちは、画面が「待っている」と示している（物語の待ちの残り時間・コンロの「にこみ中」・施設の残り時間の札・
+ * 帯の「また実るのを待つ」）あいだは止まりに数えない（1つの手順で `WAIT_MAX_SEC` 秒を超えたら数える）。そのあいだだけ、
+ * 偽の置き場の時計と画面の時計（Playwright の `page.clock`）を同じだけ進める（`PLAY_CLOCK=1`。既定で入れる。`0` で実時間を待つ）。
+ * データの書き換え・状態の差し込みはしない。
  * `WAIT_MAX_SEC` の既定は、はじめての旅（徒歩。K-21 の `walk` 分）の長さに1分を足した秒（K-21 から読む。前は「はじめての旅が5分」
  * と読んで 420 秒にしていたが、徒歩の旅は10分で、旅の受け取りの手順が始まるのが早まると、明ける前に止まりと数えていた）。
  *
@@ -31,14 +38,16 @@ const env = process.env;
 const walkMin = Number(/"K-21":\s*\{"walk":(\d+)/.exec(readFileSync(new URL("../../functions/src/game/v4/k.gen.ts", import.meta.url), "utf8"))?.[1] ?? 7);
 env.WAIT_MAX_SEC ||= String(walkMin * 60 + 60);
 /* 名指しが無ければ3本とも。静止画は撮らない。スマートフォンだけ（PC は `DEVICES=phone,pc`） */
-env.VIDEOS = env.PLAY || "play,resume,continue";
+env.VIDEOS = env.PLAY || (env.MODE === "long" ? "long" : "play,resume,continue");
+env.PLAY_CLOCK ||= "1";
 env.SCENES = "none";
 env.DEVICES ||= "phone";
 env.STATES ||= "new,existing,rich";
 env.ASSIST = "0";
 env.STRICT = "1";
 env.OUT ||= "out/game_play";
-env.TUTORIAL_SEC ||= "1500";
+/* 1本の上限（秒）。長い回は日をまたぐ分だけ長い */
+env.TUTORIAL_SEC ||= env.MODE === "long" ? "7000" : "2700";
 env.STALL_SEC ||= "40";
 
 const { main } = await import("./game_tour.mjs");

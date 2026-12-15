@@ -114,22 +114,65 @@ export function newestFirst<T extends DishPick>(recipes: readonly T[]): T[] {
  * **台所の板の「作る料理」の最初の選び。**
  * 1. いまの手順が料理を名指していて、そのレシピを持っている → その料理
  * 2. 作れる料理（材料がそろう）のうち、最後に教わったもの
- * 3. 作れる料理が無い → 最後に教わったもの
+ * 3. 作れる料理が無い → 採集だけでそろう料理のうち最後に教わったもの（`gatherable` を渡したとき。帯と印が、その料理の
+ *    足りない食材の採集の場所を指す。`dishShort`）。それも無ければ最後に教わったもの
  * @param story 物語の欄
  * @param recipes 持っているレシピ
+ * @param gatherable 採集で出る食材か（渡さなければ 3 の前半を飛ばす）
  * @return 料理の id（レシピが無ければ空）
  */
-export function firstDish(story: StoryNow | null | undefined, recipes: readonly DishPick[]): string {
+export function firstDish(story: StoryNow | null | undefined, recipes: readonly (DishPick & { uses?: Readonly<Record<string, number>> })[], opt?: GatherOpt): string {
   const named = stepDish(story);
   if (named && recipes.some((r) => r.id === named)) return named;
   const order = newestFirst(recipes);
-  return order.find((r) => r.can > 0)?.id ?? order[0]?.id ?? "";
+  const made = order.find((r) => r.can > 0)?.id;
+  if (made) return made;
+  const near = opt ? gatherDish(recipes, opt)?.id : undefined;
+  return near ?? order[0]?.id ?? "";
+}
+
+/** 採集でそろえる料理を選ぶときの手がかり */
+export type GatherOpt = {
+  /** 採集で出る食材か（口の `gather.have` の鍵） */
+  gatherable: (food: string) => boolean;
+  /** 食材 → 持っている数（渡さなければ 0） */
+  have?: (food: string) => number;
+  /** 何皿分をそろえるか（並べて使えるコンロの数。既定 1） */
+  batch?: number;
+  /** その食材の採集ポイントが、いま島に出ているか（渡さなければ出ているとみる） */
+  out?: (food: string) => boolean;
+};
+
+/**
+ * **採集だけでそろう料理のうち、`batch` 皿分の足りない材料がいちばん少ないもの**（同じなら最後に教わったもの）。
+ * 第4話の40回で、遠くの食材を何度も採りに行かせない（材料の少ない皿をコンロの数だけ並べる。帯の「コンロは並べて使える」）
+ * @param recipes 持っているレシピ（材料つき）
+ * @param opt 手がかり
+ * @return 料理（無ければ undefined）
+ */
+export function gatherDish<R extends DishPick & { uses?: Readonly<Record<string, number>> }>(recipes: readonly R[], opt: GatherOpt): R | undefined {
+  const have = opt.have ?? (() => 0);
+  const b = Math.max(1, opt.batch ?? 1);
+  let best: R | undefined;
+  let bestN = Infinity;
+  for (const r of newestFirst(recipes)) {
+    if (!onlyGather(r.uses, opt.gatherable)) continue;
+    const n = Object.entries(r.uses ?? {}).reduce((a, [f, k]) => a + Math.max(0, k * b - have(f)), 0);
+    if (n < bestN) {
+      best = r;
+      bestN = n;
+    }
+  }
+  return best;
+}
+
+/** 材料が全部、採集で出る食材か（材料の無いレシピは false） */
+function onlyGather(uses: Readonly<Record<string, number>> | undefined, gatherable: (food: string) => boolean): boolean {
+  const fs = Object.keys(uses ?? {});
+  return fs.length > 0 && fs.every(gatherable);
 }
 
 /* ======================================================= 4. 売店・持ち物の板の最初の形 */
-
-/** 売店の板で、手順の料理の足りない材料をまとめて選んだ印（品の鍵と重ならない） */
-export const SHORT_PICK = "short:dish";
 
 /** 売店の売る欄の1行（`sell4.ts` の `SellRow4` のうち、ここが読む所） */
 export type SellPick = { kind: "food" | "dish" | "media"; key: string };
@@ -142,13 +185,8 @@ export type SellPick = { kind: "food" | "dish" | "media"; key: string };
  * @param rows 売れる行（並びのまま）
  * @return 札と選び
  */
-export function storeStart(
-  story: StoryNow | null | undefined,
-  rows: readonly SellPick[],
-  short: { dish: string } | null = null,
-): { tab: "buy" | "sell"; pick: string | null } {
-  /* 手順の料理の材料が足りない: 「買う」の札で、足りない分をまとめて買う形（`dishShort`） */
-  if (short) return { tab: "buy", pick: SHORT_PICK };
+export function storeStart(story: StoryNow | null | undefined, rows: readonly SellPick[]): { tab: "buy" | "sell"; pick: string | null } {
+  /* 物語の手順で売店の品を買わせない（物語の仕様 表3-1 の注「第3話の材料と第7話の売店は、寄るだけの手順」）。足りない材料は採集へ（`dishShort`） */
   const st = story ? bandStep(story) : null;
   if (st?.step === "k77:sellShop") return { tab: "sell", pick: (rows.find((r) => r.kind === "dish") ?? rows[0])?.key ?? null };
   if (st?.step === "k77:sellMedia") return { tab: "sell", pick: rows.find((r) => r.kind === "media")?.key ?? null };
@@ -191,15 +229,23 @@ export function closeAfter(prev: StoryNow | null | undefined, next: StoryNow | n
 /** 台所の板が読むレシピのうち、材料まで（口の `cook.recipes`） */
 export type DishUses = DishPick & { uses: Readonly<Record<string, number>> };
 
+/** 料理を作る物語の手順（第3話の作る・第4話の40回・第6話の2つ目のレシピ）。名指しの料理が無い手順は採集だけでそろう料理を見る */
+const COOK_STEP = /^k77:(cook|cook2|n:cook:\d+)$/;
+
 /**
- * **料理を作る手順が名指す料理の、足りない材料。** 第3話は教わったばかりの暗殺者のパスタを最初に選ぶが、はじめの配りものと
- * 第1話の拾うだけでは材料がそろわない（材料は基本採集と売店でそろえる。物語の仕様 VS-15・表3-1）。そのあいだは、帯・印・
- * 台所の一番の操作が「売店で材料を買う」の1つを指し、売店の板は足りない分をまとめて買う形で開く（VU-43）。
- * 名指しの料理を持っていない・1皿でも作れる・もうコンロで作っている・名指しが無いときは null。
+ * **料理を作る物語の手順で、作る料理の足りない材料。** 物語の手順では売店・市場の品を買わせない（物語の仕様 表3-1 の注。
+ * パスタの材料は、小麦粉・トマト・スパイスを拾い、オリーブを揺すってそろう。まとめ役の決定 2026-12-16）。足りないあいだは、
+ * 帯・目的地の印・台所の板の一言が、足りない食材の採集の場所を指す（`gatherLead`。VU-43）。
+ * - 手順が料理を名指す（第3話のパスタ）: その料理。持っていない・1皿でも作れる・もうコンロで作っているときは null
+ * - 名指しが無い料理の手順（第4話の40回）: コンロが空で、コンロの数（`batch`）だけ並べられる料理がまだ無いとき、採集だけで
+ *   そろう料理のうち足りない材料のいちばん少ないもの（`gatherDish`）の、`batch` 皿分の足りない材料。足りない食材のポイントが
+ *   どれも出ていなければ、1皿でも作れるなら null（いまある分を作りに行く）。`opt` を渡さなければ見ない
+ * - 料理の手順でない・物語の欄が無い: null（物語の外の自由な料理は、ここで案内しない）
  * @param story 物語の欄
  * @param recipes 持っているレシピ（材料つき）
  * @param have 食材 → 持っている数
  * @param cooking コンロに載っている料理（作っている・できた）
+ * @param opt 採集でそろえる手がかり（名指しの無い手順だけが使う）
  * @return 料理と、足りない材料（食材・足りない数）
  */
 export function dishShort(
@@ -207,14 +253,66 @@ export function dishShort(
   recipes: readonly DishUses[] | null | undefined,
   have: (food: string) => number,
   cooking: readonly string[] = [],
+  opt?: GatherOpt,
 ): { dish: string; short: [string, number][] } | null {
   const id = stepDish(story);
-  const r = id ? recipes?.find((x) => x.id === id) : undefined;
-  if (!r || r.can > 0 || cooking.includes(r.id)) return null;
+  let r: DishUses | undefined;
+  let b = 1;
+  if (id) {
+    r = recipes?.find((x) => x.id === id);
+    if (!r || r.can > 0 || cooking.includes(r.id)) return null;
+  } else {
+    const st = story ? bandStep(story) : null;
+    b = Math.max(1, opt?.batch ?? 1);
+    if (!st || !COOK_STEP.test(st.step) || !opt || !recipes || cooking.length || recipes.some((x) => x.can >= b)) return null;
+    r = gatherDish(recipes, { ...opt, have });
+    if (!r) return null;
+  }
   const short = Object.entries(r.uses)
-    .map(([f, n]): [string, number] => [f, n - have(f)])
+    .map(([f, n]): [string, number] => [f, n * b - have(f)])
     .filter(([, n]) => n > 0);
-  return short.length ? { dish: r.id, short } : null;
+  if (!short.length) return null;
+  /* 名指しの無い手順: 足りない食材がどれも島に出ていなければ、いまある分（1皿でも）を作りに行く */
+  if (!id && opt?.out && !short.some(([f]) => opt.out!(f)) && recipes?.some((x) => x.can > 0)) return null;
+  return { dish: r.id, short };
+}
+
+/** 出ている採集ポイント（口の `gather.points` のうち、ここが読む所） */
+export type GatherPoint = { kind: string; spot: number; food: string; verb: string };
+
+/** 採る動きの言い方（島の決めるボタンと同じ） */
+export const VERB_JA: Readonly<Record<string, string>> = { pick: "拾う", shake: "揺する", dig: "掘る" };
+
+/**
+ * **足りない材料を、どの採集ポイントで採るか。** 足りない食材の並びの順に、いま出ているポイントのある最初の食材と、その食材の
+ * ポイントだけ（目的地の印は、そのうち宿にいちばん近いもの。`aim.ts` の `aimOf` に、このポイントだけを渡す）。
+ * どの足りない食材のポイントも出ていなければ、最初の食材で `points` が空（また実るのを待つ。帯は待ちの形）
+ * @param short `dishShort` の答え
+ * @param points 出ている採集ポイント
+ * @return 食材・動き（待つなら null）・ポイント
+ */
+export function gatherLead<P extends GatherPoint>(
+  short: { short: readonly [string, number][] } | null | undefined,
+  points: readonly P[],
+): { food: string; verb: string | null; points: P[] } | null {
+  if (!short?.short.length) return null;
+  for (const [f] of short.short) {
+    const ps = points.filter((p) => p.food === f);
+    if (ps.length) return { food: f, verb: ps[0].verb, points: ps };
+  }
+  return { food: short.short[0][0], verb: null, points: [] };
+}
+
+/**
+ * **物語の「自分の分も食べる」の手順で、元気が満タンか。** 満タンのときは食べる操作を断る（V-D03-6「上限のときは食べる操作を
+ * 断る」。決まりは変えない）。手順で詰まらないよう、そのあいだは帯・印が、元気を使う採集（揺する・掘る。K-12）を指し、
+ * 持ち物の板は「おなかをすかせてから」の一言を出す（まとめ役の決定 2026-12-16）。
+ * @param story 物語の欄
+ * @param stamina 元気（口の `stamina`）
+ * @return 満タンで食べられないか
+ */
+export function eatFull(story: StoryNow | null | undefined, stamina: { v: number; max: number } | null | undefined): boolean {
+  return boardStepOf(story)?.board === "bag" && !!stamina && stamina.v >= stamina.max;
 }
 
 /* ======================================================= 7. 島に行き先を持たない手順の印（HUD のボタン） */
@@ -227,12 +325,14 @@ export type HudAim = "menu" | "bag" | "daily";
  * ボタン、ほかの画面を開く手順（図鑑はクッキングの画面の図鑑の札。VU-22）・身に付ける・趣味を選ぶはメニューのボタンに印を付ける。
  * 島に行き先のある手順は null（島の上の印と足あと）
  * @param story 物語の欄
+ * @param full 食べる手順で元気が満タンか（`eatFull`）
  * @return 印を付ける HUD のボタン
  */
-export function hudAim(story: StoryNow | null | undefined): HudAim | null {
+export function hudAim(story: StoryNow | null | undefined, full = false): HudAim | null {
   const st = story ? bandStep(story) : null;
   if (!st) return null;
-  if (boardStepOf(story)?.board === "bag") return "bag";
+  /* 満タンで食べられないあいだは、持ち物に印を付けない（島の採集の場所を指す。`eatFull`） */
+  if (boardStepOf(story)?.board === "bag") return full ? null : "bag";
   if (st.step === "open:daily") return "daily";
   const k = kindOf(st.step);
   if (k === "open" || k === "wear" || st.step === "choose") return "menu";

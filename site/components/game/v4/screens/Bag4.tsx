@@ -18,7 +18,7 @@ import { Help4 } from "../Help4";
 import { WorldPanel4, Tabs4 } from "../ui/panel";
 import { ItemCell4 } from "../ui/ItemCell4";
 import { Stars4 } from "../ui/state";
-import { bagStart } from "../story/now";
+import { bagStart, eatFull } from "../story/now";
 import { itemLook4 } from "./table4";
 import "../ui/ui4.css";
 import "./screens4.css";
@@ -121,6 +121,8 @@ export default function Bag4({
                 食べる
               </button>
             ) : null}
+            {/* 物語の「自分の分も食べる」で満タン: 食べる操作は断る（V-D03-6）。島で揺する・掘ると、おなかがすいて食べられる（`now.ts` の `eatFull`） */}
+            {sel.it.tab === "dish" && eatFull(view.story ?? null, st) ? <p className="bg5-from">おなかがいっぱい。島で揺するか掘ると、おなかがすくよ</p> : null}
             {sel.it.hold && onHold ? (
               <button type="button" className={sel.it.tab === "dish" ? "u4-btn is-sub" : "u4-btn"} onClick={() => onHold(sel.it.hold!)}>
                 手に持つ
