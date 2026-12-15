@@ -55,8 +55,8 @@ const DISTRICT = `${V4_DIR}/district.ts`;
 const PLAY_FILES = ["site/content/play.ts", `${V4_DIR}/play4.ts`, `${V4_DIR}/Play4Art.tsx`];
 const PLAY_DIR = "site/app/play";
 /** アラートへ渡す口と、アラートでキャラクターの絵に重ねるところ（季節の演出の「item」などを拾わないよう、名指しで見る） */
-const ALERT_API = "functions/src/islandCharacter.ts";
-const ALERT_READERS = [
+export const ALERT_API = "functions/src/islandCharacter.ts";
+export const ALERT_READERS = [
   "app/alertbox/types.ts",
   "app/alertbox/matching.utils.ts",
   "app/alertbox/components/CharFit.tsx",

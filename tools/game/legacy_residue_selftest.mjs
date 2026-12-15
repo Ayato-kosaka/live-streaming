@@ -24,7 +24,7 @@ import {execFileSync} from "node:child_process";
 import {readFileSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
-import {Blind, KINDS, REPO, census, loadIsland, overBase, readBase} from "./legacy_residue.mjs";
+import {ALERT_API, ALERT_READERS, Blind, KINDS, REPO, census, loadIsland, overBase, readBase} from "./legacy_residue.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TOOL = join(HERE, "legacy_residue.mjs");
@@ -75,13 +75,18 @@ ok(real.seen.screen >= 10 && real.seen.v4 >= 10 && real.seen.play >= 2, "見た�
 const plus = (rel, line) => ({[rel]: `${read(rel)}\n${line}\n`});
 const V4 = "site/components/game/v4";
 const withDecor = (art) => ({...island, decor: [...island.decor, {art, x: 100, y: 100, zone: "harbor"}]});
-const withPet = {
-  "functions/src/islandCharacter.ts": `${read("functions/src/islandCharacter.ts")}\nexport const petOf = (w: {pet?: string}) => w.pet ?? null;\n`,
-};
+/**
+ * アラートへ渡す口と、アラートで重ねるところの全部から、1つの語（`pet`・`item`）を消した写し。
+ * 外部の連携は「読んでいない」ことを数えるので、読まなくなった写しで1つ増える。
+ */
+const withoutWord = (word) => Object.fromEntries([ALERT_API, ...ALERT_READERS]
+  .filter((rel) => { try { read(rel); return true; } catch { return false; } })
+  .map((rel) => [rel, read(rel).replace(new RegExp(`\\b${word}\\b`, "g"), `${word}X`)]));
 
 /**
  * 対照: [名前, 差し替え, 増える区分（null は増えない）, 増え方]
- * 増え方の既定は +1。外部の連携だけは「読むようになったら1つ減る」で見分けを確かめる（いまは2つとも残り）
+ * 増え方の既定は +1。外部の連携は、アラートが連れて歩く子・手に持つ品を読むようになって 0 になったので、
+ * 「読まなくなったら1つ増える」で見分けを確かめる（2026-12-15。前は2つとも残りで「読むようになったら1つ減る」だった）
  */
 const DRILLS = [
   ["島の定義に旧版の飾り（冒険の門）を1つ足す", {island: withDecor("adventure-gate")}, "island"],
@@ -93,7 +98,8 @@ const DRILLS = [
   ["遊び方の字に版を分ける定数を戻す", {overlay: plus("site/content/play.ts", "export const PLAY_VERSION = 4 as 3 | 4;")}, "howto"],
   ["遊び方の面に島の絵の写し（建物）を戻す", {overlay: plus("site/app/play/page.tsx", 'export const X = <Stand k="kitchen-plaza" />;')}, "howto"],
   ["遊び方の字に旧版の字（園芸）を戻す", {overlay: plus(`${V4}/play4.ts`, 'export const OLD = "園芸";')}, "howto"],
-  ["アラートへ渡す口が、連れて歩く子を読むようになる", {overlay: withPet}, "external", -1],
+  ["アラートへ渡す口が、連れて歩く子（wearing.pet）を読まなくなる", {overlay: withoutWord("pet")}, "external"],
+  ["アラートへ渡す口が、手に持つ品（wearing.item）を読まなくなる", {overlay: withoutWord("item")}, "external"],
   ["Bench 以外の画面が検証用の画面を import する", {overlay: plus(`${V4}/Menu4.tsx`, 'import CookBench from "./CookBench";')}, "bench"],
   ["新しい画面の置き場から検証用の画面を import する", {overlay: {[`${V4}/screens/Probe.tsx`]: 'import LevelBench from "../LevelBench";\nexport default LevelBench;\n'}}, "bench"],
   /* 逆側: 数えないもの */
