@@ -12,6 +12,10 @@
  *
  * 使い方: 画面の根で `const notices = useNotices4();` を1つ持ち、`{notices.node}` を描く。知らせは来た順に1つずつ出し、
  * 祝いは知らせより先に出す。位置は `hud4.ts` の `HUD4.notice`（CSS の `--h4-notice-bottom`）。
+ *
+ * **会話・全画面の画面を開いているあいだ、祝いは待たせる**（`notices.hold(true)`。閉じたら `hold(false)` で出す）。
+ * 祝いのカードが会話と台所の画面の上に残ってふさいでいた（Q1-3）。待たせているあいだの知らせ（品・経験値）は、
+ * 祝いを追い越して出す（遊んだ返事を遅らせない。VU-45）
  */
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -42,18 +46,21 @@ export const CELEBRATE_MS = 1200;
 
 /**
  * 知らせと祝いを持つ口。
- * @return push（知らせ）・celebrate（祝い）・node（描くもの）
+ * @return push（知らせ）・celebrate（祝い）・hold（祝いを待たせる・出す）・node（描くもの）
  */
 export function useNotices4() {
   const [queue, setQueue] = useState<(Notice4 & { id: number })[]>([]);
   const [gains, setGains] = useState<(Gain4 & { id: number })[]>([]);
   const [phase, setPhase] = useState<"burst" | "card">("burst");
+  /** 会話・全画面のあいだは祝いを待たせる（包む側が `hold` で立てる） */
+  const [held, hold] = useState(false);
   const seq = useRef(0);
   const push = useCallback((n: Notice4) => setQueue((q) => [...q, { ...n, id: ++seq.current }]), []);
   const celebrate = useCallback((g: Gain4) => setGains((q) => [...q, { ...g, id: ++seq.current }]), []);
 
   const now = queue[0];
-  const gain = gains[0];
+  /** いま出す祝い（待たせているあいだは無い。待たせた祝いは閉じたあと、祝いの全画面から出し直す） */
+  const gain = held ? undefined : gains[0];
   /* 祝いのあいだは知らせを待たせる */
   useEffect(() => {
     if (!now || gain) return;
@@ -69,6 +76,10 @@ export function useNotices4() {
     }, CELEBRATE_MS);
     return () => window.clearTimeout(t);
   }, [gain]);
+  /* 待たせたら、出し直すときは祝いの全画面から（カードの段のまま戻らない） */
+  useEffect(() => {
+    if (held) setPhase("burst");
+  }, [held]);
   const closeGain = useCallback(() => setGains((q) => q.slice(1)), []);
 
   const node =
@@ -110,5 +121,5 @@ export function useNotices4() {
           </div>,
           document.body,
         );
-  return { push, celebrate, node };
+  return { push, celebrate, hold, node };
 }

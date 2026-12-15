@@ -1243,6 +1243,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   }, [els.host]);
   /** HUD を消す（会話・全画面。世界を残す板とメニューのあいだは残す。VU-14） */
   const hudHidden = !!talk || held || (!!boardId && !WORLD4.has(boardId)) || sheet?.kind === "landmark" || sheet?.kind === "signin" || sheet?.kind === "studio";
+  /* 島民レベル・習熟度の祝いは、会話・全画面のあいだ待たせ、閉じてから出す（カードが会話と台所の画面をふさいでいた。Q1-3） */
+  const holdGain = notices.hold;
+  useEffect(() => holdGain(hudHidden), [hudHidden, holdGain]);
 
 
   return (
