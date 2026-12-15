@@ -397,7 +397,9 @@ export default function Layer4(host: StoryHost4) {
      引き直した回数（`routeN`）も鍵に入れる（足あとが消えたら、手順が変わらなくても出し直す。VU-43） */
   /* 着いた（`ARRIVE` の内に入った）ら、足あとと「自動で歩く」を消す（ネクストレベルニキのそばに着いても「自動で歩く」が
      決めるボタン「ネクストレベルニキと話す」と並んで残っていた。通しのプレイ 2026-12-16。立ち位置が歩けない所の際にあると、
-     描き手の止まる近さに届かず、足あとが消えなかった）。離れたら（`ARRIVE` から十分に離れたら）引き直す */
+     描き手の止まる近さに届かず、足あとが消えなかった）。離れたら（`ARRIVE` から十分に離れたら）引き直す。
+     消すのは話す手順の行き先（人の立ち位置）だけ。施設・採集ポイントは、描き手が戸口・ポイントまで歩き切って
+     着いた（`onArrive`）にするので、手前で消すと遊び場の前に届かず、40回の段の採集が遅くなった */
   const aimAt = aim ? aim.at : null;
   const dist = aimAt && pos ? Math.hypot(pos.x - aimAt[0], (pos.y - aimAt[1]) * 1.4) : null;
   const awayKey = dist === null ? "" : dist < ARRIVE ? "in" : dist > ARRIVE + 24 ? "out" : "mid";
@@ -407,7 +409,8 @@ export default function Layer4(host: StoryHost4) {
     if (awayKey === "in") setInAt(here0);
     else if (awayKey === "out" || awayKey === "") setInAt("");
   }, [awayKey, here0]);
-  const atAim = !!here0 && inAt === here0;
+  const talkAim = !!story && !lead && !full && kindOf(bandStep(story)?.step ?? "") === "talk";
+  const atAim = talkAim && !!here0 && inAt === here0;
   const routeKey = pos && !shown && !flying && aim && !atAim ? `${aimKey(aim)}#${routeN}` : "";
   const aimRef = useRef(aim);
   aimRef.current = aim;
