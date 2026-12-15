@@ -262,8 +262,11 @@
    "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. SHAPE: a low wide one-storey corner cafe pavilion, about twice as wide as tall, much lower than the apartment blocks: big warm windows, a flat roof with a little railing. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: dusty rose walls (#E9A2B5); a dark red and white striped awning."
   },
   "gazebo": {
-   "v": 2,
-   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: the wrought iron and the roof are both deep forest green (#2F6B4F); a white bench inside."
+   "v": 3,
+   "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. Every part is fully opaque: no glass, no glow, no light rays and no haze; the lantern is small and unlit. THIS REPLACES THE GREEN ROOF AND THE WHITE COLUMNS OF THE SUBJECT. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: the slender wrought-iron columns, the railings and the roof are all deep cobalt blue (#2D5DA8), with soft snow caps on the roof; white benches inside; nothing green anywhere: no fir garlands, no plants, no grass.",
+   "why": "A3: 乗り場に 3.7 で寄った。A11: 緑の鉄が足もとの芝色に数えられた。A7: 半端な透け。鉄と屋根を濃いコバルトの青に、透けとガーランドを無しに",
+   "solid_thin": 160,
+   "trim_haze": true
   },
   "office-studio": {
    "fix": "This is a public building: more eye-catching than the ordinary homes around it. The ground shadow lies low and flat on the ground and falls softly to the lower right (light from the upper left); it does not climb up beside the walls. No symbols, icons, pictograms, emblems or medallions anywhere on the building, and no map or notice board. COLOURS, so that this reads differently from the other buildings at 24 pixels tall: dark charcoal facade (#3E4450) with thin white window frames; the studio window on the ground floor glows warm; no letters on the window.",
