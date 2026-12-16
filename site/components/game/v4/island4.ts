@@ -266,8 +266,9 @@ const TOWN: IslandDef["town"] = {
   map: house("ring", MAP_X, N_DOOR, 280, 170, 330, "walked-countries-han"),
   kitchen: house("east-street", KITCHEN_X, EAST_DOOR, 300, 140, 300, "cooked-dishes-mehana"),
   apps: house("east-street", APPS_X, EAST_DOOR, 300, 140, 280, "apps-workshop"),
-  /* 伝説の円堂の背は G-130 の下の端 270。前は 300 で、円屋根が北どなり（広場の西の路地）の「あやとのこと」の戸口に立つ主人公の 39% を隠した（決定の記録 0096） */
-  legends: house("boulevard", LEGENDS_X, S_DOOR, 250, 150, 270, "legends-rotunda"),
+  /* 伝説の円堂の背は 274（前は 300 で、円屋根が北どなり（広場の西の路地）の「あやとのこと」の戸口に立つ主人公の 39% を隠した。
+     276 で 0.9% かかり、270 では絵の中くらいの写しが1単位 5.5px を超える。決定の記録 0096） */
+  legends: house("boulevard", LEGENDS_X, S_DOOR, 250, 150, 274, "legends-rotunda"),
   about: house("square-w", 2755, SQW_DOOR, 300, 130, 290, "about-ayato-house"),
   goods: house("boulevard", GOODS_X, S_DOOR, 320, 150, 270, "goods-xmas-chalet"),
   board: house("boulevard", BOARD_X, S_DOOR, 310, 70, 270, "requests-board", "below"),

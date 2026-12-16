@@ -94,7 +94,7 @@ const BREAKS = [
   ["pick1", ["pick1"], "v4/island4.ts", `"flour", [2540, 1640])`, `"flour", [2715, 1630])`],
   ["shake9", ["shake9"], "v4/island4.ts", `"carrot", [2995, 1905])`, `"carrot", [2960, 1905])`],
   ["pick15", ["pick15"], "v4/island4.ts", `"flour", [5830, 2140])`, `"flour", [5800, 2140])`],
-  ["legends-h", ["town:about"], "v4/island4.ts", `S_DOOR, 250, 150, 270, "legends-rotunda")`, `S_DOOR, 250, 150, 300, "legends-rotunda")`],
+  ["legends-h", ["town:about"], "v4/island4.ts", `S_DOOR, 250, 150, 274, "legends-rotunda")`, `S_DOOR, 250, 150, 300, "legends-rotunda")`],
   ["theatre-h", ["town:legends"], "v4/island4.ts", `"column-theatre", "square-facing", X_B1 + W_AV2 / 2 + 60 + 210, SEA_DOOR, 420, 170, 355)`, `"column-theatre", "square-facing", X_B1 + W_AV2 / 2 + 60 + 210, SEA_DOOR, 420, 170, 380)`],
   ["sea-h", ["town:board"], "v4/island4.ts", `const SEA_H_MAX = 345;`, `const SEA_H_MAX = 400;`],
   ["skopje-h", ["facility:hammam"], "v4/island4.ts", `"bazaar", x, BAZAAR_DOOR, w, 110, 240 + i * 10,`, `"bazaar", x, BAZAAR_DOOR, w, 110, 240 + i * 20,`],

@@ -339,6 +339,13 @@ export const SCENES = [
   { id: "scale-cafe", label: "縮尺：大通りのカフェのテラス席と主人公", do: [["peek", "at:1940,2364"], ["wait", 1500], ["shot"]] },
   { id: "scale-coach", label: "縮尺：乗り場の前のバスと主人公", do: [["peek", "at:3340,2463"], ["wait", 1500], ["shot"]] },
   { id: "scale-coach-wide", label: "縮尺：乗り場の前のバスと主人公（引き）", do: [["peek", "at:3340,2463", 0.5], ["wait", 1500], ["shot"]] },
+  /* 主人公が立つ所を、手前の屋根と木が隠さないか（決定の記録 0096）。市場の通りの戸口（焼き場の2軒は scale-bazaar-w・-e）と、
+     直す前に覆われる割合の大きかった3か所（揺する木 1・旧市街の休む場所・揺する木 3） */
+  { id: "stand-recipe", label: "立つ所：レシピ屋の戸口", do: [["peek", "at:2610,1494"], ["wait", 1500], ["shot"]] },
+  { id: "stand-market", label: "立つ所：市場の前", do: [["peek", "at:2400,1528"], ["wait", 1500], ["shot"]] },
+  { id: "stand-shake1", label: "立つ所：揺する木 1", do: [["peek", "at:3350,2948"], ["wait", 1500], ["shot"]] },
+  { id: "stand-rest-old", label: "立つ所：旧市街の休む場所（市場の通りの南の中庭）", do: [["peek", "at:1950,1632"], ["wait", 1500], ["shot"]] },
+  { id: "stand-shake3", label: "立つ所：揺する木 3", do: [["peek", "at:1880,2948"], ["wait", 1500], ["shot"]] },
   /* 旧市街の中庭の菜園（名所の予定地の空き区画）。引きの画で畝が濃い縞に見えないか（2026-12-16） */
   { id: "town-garden-wide", label: "街並み：旧市街の中庭の菜園（引き）", do: [["peek", "at:2800,1100", 0.3], ["wait", 1500], ["shot"]] },
   /*
