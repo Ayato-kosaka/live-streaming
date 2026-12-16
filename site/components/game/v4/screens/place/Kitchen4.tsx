@@ -11,6 +11,10 @@
  *   VU-32・VU-61・Q-6）。失敗の記録は図鑑
  * - 習熟度・経験値・星の上限・コンロの台数・合図の数と秒を字で出さない（VU-8・VU-61）。結果は島の画面の知らせ
  *
+ * - 初めて作る1品（導入クエストの「初めて料理を作る」がまだ）のあいだ、合図が出たら一番の操作の上に1行
+ *   「光っている鍋を押す」を出す（物語の仕様 VS-26 の1回だけの1行。済めば口の `intro.step` が次へ移り、二度と出ない。
+ *   #384 ⑪）。仕組みは説明しない
+ *
  * コンロの時計と口の叩き方は `useStoves4.ts`。
  */
 
@@ -25,6 +29,8 @@ import StoveRow4 from "./StoveRow4";
 import { cookOf4, useStoves4, type Cook4, type Cooked4 } from "./useStoves4";
 
 const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
+/** 初めての1品の合図のあいだだけ出す1行（VS-26） */
+export const FIRST_TAP4 = "光っている鍋を押す";
 
 export default function Kitchen4(props: PlaceProps4) {
   const c = cookOf4(props.view);
@@ -96,6 +102,10 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
     setSel(nextDish);
   }, [nextDish]);
 
+  /* 初めての1品の合図のあいだだけの1行（VS-26。`intro.step` は口が人ごとに覚える） */
+  const firstTap = view.intro?.step?.ev === "cook" && st.faces.some((f) => f.kind === "cook" && f.live);
+  const tapLine = firstTap ? <p className="pl4-foot-line kc4-first">{FIRST_TAP4}</p> : null;
+
   /* 一番の操作（1つ）: できた料理を受け取る → 空いたコンロで火にかける */
   const main =
     done && (done.kind === "ready" || done.kind === "burnt") ? (
@@ -110,12 +120,16 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
         </button>
       </>
     ) : empty ? (
-      <button type="button" className="u4-btn" disabled={st.busy || !canStart} onClick={() => fire(empty.no)}>
-        {cur ? (canStart ? `${dishName(cur.id)}を火にかける` : "材料が足りません") : "作る料理を選んでね"}
-      </button>
+      <>
+        {tapLine}
+        <button type="button" className="u4-btn" disabled={st.busy || !canStart} onClick={() => fire(empty.no)}>
+          {/* 名前が長い品は「〜を／火にかける」で折る（「かけ／る」と語の途中で折らない。ボタンは flex なので外の1つの span に包む） */}
+          {cur ? (canStart ? <span><span className="kc4-nowrap">{dishName(cur.id)}を</span><span className="kc4-nowrap">火にかける</span></span> : "材料が足りません") : "作る料理を選んでね"}
+        </button>
+      </>
     ) : (
       <>
-        <p className="pl4-foot-line">コンロがあいたら、次の料理を作れます</p>
+        {tapLine ?? <p className="pl4-foot-line">コンロがあいたら、次の料理を作れます</p>}
         <button type="button" className="u4-btn" disabled>
           火にかける
         </button>

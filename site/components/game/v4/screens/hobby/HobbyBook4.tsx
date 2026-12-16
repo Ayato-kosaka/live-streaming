@@ -6,6 +6,8 @@
  * - その趣味の部だけ（料理=クッキング・外食=美食家・名所=名所写真家・旅の記録=旅歩き・ペット=ペット）。
  *   中身は口の `book` の部（`bookview.ts`。並びは載った新しい順・まだのものは後ろ。影絵は鍵も名前も来ない）
  * - 上に「n / m」。格子は絵が主役で、名前は押したあとの詳しい板で見せる。まだのものは影絵と「？？？」
+ * - 料理の部は、開いたレシピ（持っているレシピ。まだ作っていなくても絵と名前）と、開いていないレシピ（影絵と、
+ *   開き方の1行「レシピ屋で買える」「物語で開く」）を一目で分ける（#384 ⑭。口の `own`・`how`。`bookview.ts`）
  * - 押すと大きいイラスト・名前・いちばん良い星・数・元の配信の日付とサムネイル・配信への1押し
  * - 旅の記録は都市ごと、ペットは迎えた子ごとにまとめる（子の中に素材・珍品／覚えた芸）
  */
@@ -20,6 +22,13 @@ import { ItemCell4 } from "../../ui/ItemCell4";
 import { Stars4 } from "../../ui/state";
 import { iconSrc4 } from "../table4";
 import { BOOK_LABEL4, PART_OF4, type BookItem4, type HobbyView4 } from "./hobby4";
+import "./recipebook4.css";
+
+/** 料理の部の項目（口が足す2つ: 持っているがまだ作っていないレシピ `own`・開いていないレシピの開き方 `how`） */
+type Item4 = BookItem4 & { own?: true; how?: "shop" | "story" };
+
+/** 開いていないレシピの1行（数・確率を書かない。開き方だけ） */
+export const HOW_LINE4 = { shop: "レシピ屋で買える", story: "物語で開く" } as const;
 
 const idOf = (key: string) => key.slice(key.indexOf(":") + 1);
 const watch = (v: string, t?: number) => `https://www.youtube.com/watch?v=${v}${t ? `&t=${t}s` : ""}`;
@@ -68,20 +77,31 @@ function countLine(it: BookItem4): string | null {
 }
 
 /** 格子の1マス（まだのものは押せない影絵） */
-function Cell({ h, it, onPick }: { h: Hobby4; it: BookItem4; onPick: (it: BookItem4) => void }) {
+function Cell({ h, it, onPick }: { h: Hobby4; it: Item4; onPick: (it: BookItem4) => void }) {
   if (!it.key) {
+    const how = it.how ? HOW_LINE4[it.how] : null;
     return (
-      <li className="hb5-cell">
-        <span className="u4-cell is-shadow" aria-label="まだ載っていない">
+      <li className={how ? "hb5-cell is-locked" : "hb5-cell"} data-how={it.how}>
+        <span className="u4-cell is-shadow" aria-label={how ? `まだ開いていないレシピ。${how}` : "まだ載っていない"}>
           <img src={iconSrc4(h)} alt="" width={64} height={64} draggable={false} />
+          {how ? (
+            <svg className="rb4-lock" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <rect x="5" y="10.5" width="14" height="10" rx="2.4" fill="#fff8e6" stroke="#7a5a26" strokeWidth="1.8" />
+              <path d="M8.4 10.5V8a3.6 3.6 0 0 1 7.2 0v2.5" fill="none" stroke="#7a5a26" strokeWidth="1.8" strokeLinecap="round" />
+              <circle cx="12" cy="15.4" r="1.5" fill="#7a5a26" />
+            </svg>
+          ) : null}
         </span>
-        <span className="hb5-cell-name is-shadow">？？？</span>
+        <span className={how ? "hb5-cell-name rb4-how" : "hb5-cell-name is-shadow"}>
+          {/* 2行になるときは「レシピ屋で／買える」と句の切れ目で折る（語の途中で折らない） */}
+          {how ? how.split(/(?<=で)/).map((p) => <span key={p} className="rb4-how-part">{p}</span>) : "？？？"}
+        </span>
       </li>
     );
   }
   const name = nameOf(it);
   return (
-    <li className={it.art ? "hb5-cell is-photo" : "hb5-cell"}>
+    <li className={it.art ? "hb5-cell is-photo" : it.own ? "hb5-cell is-own" : "hb5-cell"} data-own={it.own ? "" : undefined}>
       <ItemCell4 art={picOf(h, it)} name={name} n={it.n ?? 0} star={it.best ?? 0} onClick={() => onPick(it)} />
       <span className="hb5-cell-name">{name}</span>
     </li>
