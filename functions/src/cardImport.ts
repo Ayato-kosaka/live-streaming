@@ -7,9 +7,14 @@
    登録は手で貼る `POST /nordic/photos` と同じ `saveEventImage` を通す。
    ここはそれを**借りる**だけで、写真の置き方・カードの作り方を持たない。
    2か所に持つと、片方だけ直したときに手で貼った写真と取り込んだ写真で
-   カードの渡り方が割れる。 */
+   カードの渡り方が割れる。
+
+   **登録は、画面が押したら裏の係（`cardImportRun`。Cloud Tasks から起きる）が回す**
+   （3章「裏で登録する」・決定の記録 0093）。画面は数秒で戻り、閉じてよい。
+   係が借りるものは口と同じ `CardImportDeps` で、積む道（`enqueue`）だけが増える。 */
 import {logger} from "firebase-functions";
 import * as admin from "firebase-admin";
+import {randomBytes} from "crypto";
 import {IMAGES, isDay} from "./streamEvents";
 
 if (admin.apps.length === 0) admin.initializeApp();
@@ -56,6 +61,20 @@ const THUMB_MAX = 600 * 1024;
 /** 失敗の理由に残す長さ。人が読む札なので短く。 */
 const ERROR_LEN = 120;
 
+/* ---- 裏の登録（3章「裏で登録する」・決定の記録 0093） ---- */
+/** 1本の係の中で、同時に登録する枚数。カードの ID は写真と人で決まり、
+    拾うのは取引の札で守られているので、並べても重ならない。 */
+export const JOB_PARALLEL = 3;
+/** 1本の係が働く長さ。過ぎたら自分の続きを積んで終わる（係の時間の上限 600秒の内側）。 */
+export const JOB_BUDGET_MS = 5 * 60 * 1000;
+/** `running` のまま、これだけ動かなければ止まったとみなす（画面は「つづきから」）。 */
+export const JOB_STALL_MS = 15 * 60 * 1000;
+/** 10分待ちの続きを積むとき、10分ちょうどより少し後に起きる。 */
+const JOB_WAKE_PAD_S = 15;
+
+/** 係に積む1件。`job` は回の印、`step` は続きの番号。 */
+export type JobTask = {batch: string; job: string; step: number};
+
 /** 呼ぶ側から借りるもの。「誰か」と「写真の置き方」を2か所に増やさない。 */
 export type CardImportDeps = {
   /** あやとなら uid、違えば null */
@@ -75,6 +94,8 @@ export type CardImportDeps = {
   ) => Promise<{ok: true; id: string} | {ok: false; error: string}>;
   /** その日の写真を登録したら、何人にカードが渡るか（`tipsForImage` で数える） */
   peopleOnDay: (day: string) => Promise<number>;
+  /** 裏の係に1件積む。`delaySec` 秒あとに起きる。積めなければ投げる */
+  enqueue: (task: JobTask, delaySec: number) => Promise<void>;
 };
 
 /** 受け取るもの。Express の req から要るものだけ。 */
@@ -190,6 +211,57 @@ export function eligible(v: Json, now: number, retry: boolean): boolean {
 }
 
 /**
+ * 裏の登録の1回が拾ってよいか（3章「この回で拾うもの」）。
+ *
+ * `failed` は「失敗したものだけもう一度」の回で、**その回を始める前に落ちていた**
+ * ものだけ。同じ回の中で落ちた1枚を拾い直すと、直らない1枚で回り続ける。
+ * @param {Json} v 候補の中身
+ * @param {number} now いまの ms
+ * @param {Json} job 回（`retryFailed` `startedAt`）
+ * @return {boolean} 拾ってよいなら true
+ */
+export function jobEligible(v: Json, now: number, job: Json): boolean {
+  if (eligible(v, now, false)) return true;
+  return (
+    job.retryFailed === true &&
+    v.status === "failed" &&
+    (Number(v.updatedAt) || 0) < (Number(job.startedAt) || 0)
+  );
+}
+
+/**
+ * 回の `job` を画面に出す形にする。**`uid` は返さない。**
+ * @param {unknown} raw 書類の `job`
+ * @param {number} now いまの ms
+ * @return {Json | null} 画面に出す形。始めていなければ null
+ */
+export function jobView(raw: unknown, now: number): Json | null {
+  if (!raw || typeof raw !== "object") return null;
+  const j = raw as Json;
+  const state = j.state;
+  if (state !== "running" && state !== "done" && state !== "stopped") {
+    return null;
+  }
+  if (typeof j.id !== "string" || !j.id) return null;
+  const updatedAt = num(j.updatedAt, 0, 1e15);
+  // 10分待ちの続きを積んだあいだは、起きる時刻まで「動いている」と数える
+  const last = Math.max(updatedAt, num(j.wakeAt, 0, 1e15));
+  return {
+    id: short(j.id, 32),
+    state,
+    retryFailed: j.retryFailed === true,
+    total: num(j.total, 0, 1e6),
+    done: num(j.done, 0, 1e6),
+    failed: num(j.failed, 0, 1e6),
+    startedAt: num(j.startedAt, 0, 1e15),
+    updatedAt,
+    endedAt: j.endedAt ? num(j.endedAt, 0, 1e15) : null,
+    stalled: state === "running" && now - last >= JOB_STALL_MS,
+    error: state === "stopped" && j.error ? short(j.error, ERROR_LEN) : null,
+  };
+}
+
+/**
  * 外す／戻すの行き先。**candidate ⇄ excluded のほかは動かさない**
  * （登録済み・登録中・認識合わせ・取り下げは、画面から触らせない）。
  * @param {unknown} now いまの状態
@@ -291,20 +363,20 @@ type OneResult = {
  * @param {CardImportDeps} deps 借りるもの
  * @param {string} uid あやと
  * @param {string} sha 候補
- * @param {boolean} retry `failed` も拾う回か
+ * @param {Function} pick 拾ってよいか（取引の中で、いまの中身で聞く）
  * @return {Promise<OneResult>} 結果
  */
 async function registerOne(
   deps: CardImportDeps,
   uid: string,
   sha: string,
-  retry: boolean,
+  pick: (v: Json, now: number) => boolean,
 ): Promise<OneResult> {
   const ref = IMPORT.doc(sha);
   const claimed = await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     const v = (snap.data() ?? {}) as Json;
-    if (!snap.exists || !eligible(v, Date.now(), retry)) return null;
+    if (!snap.exists || !pick(v, Date.now())) return null;
     tx.update(ref, {status: "registering", updatedAt: Date.now()});
     return v;
   });
@@ -338,6 +410,229 @@ async function registerOne(
     logger.warn("card import register failed", sha.slice(0, 12), String(e));
     return await fail(String(e));
   }
+}
+
+/** 回の候補1枚（書類IDと中身）。 */
+type Row = {sha: string; v: Json};
+
+/**
+ * 回の候補を全部読む。
+ * @param {string} batch 回
+ * @return {Promise<Row[]>} 候補
+ */
+async function listBatch(batch: string): Promise<Row[]> {
+  const snap = await IMPORT.where("batch", "==", batch)
+    .limit(MAX_LIST + 1)
+    .get();
+  if (snap.size > MAX_LIST) {
+    logger.warn("card import list cap hit", batch, snap.size);
+  }
+  return snap.docs.map((d) => ({sha: d.id, v: (d.data() ?? {}) as Json}));
+}
+
+/**
+ * 登録の順（日・撮った時刻・sha）に並べる。
+ * @param {Row[]} rows 候補
+ * @return {Row[]} 並べたもの
+ */
+function byShot(rows: Row[]): Row[] {
+  return rows.sort(
+    (a, b) =>
+      String(a.v.day).localeCompare(String(b.v.day)) ||
+      String(a.v.takenAt).localeCompare(String(b.v.takenAt)) ||
+      a.sha.localeCompare(b.sha),
+  );
+}
+
+/**
+ * 回の `job` を、**印が合うときだけ**取引で書き換える。
+ * 新しく始め直された回（印が違う）に、古い係が書かないため。
+ * @param {string} batch 回
+ * @param {string} id 回の印
+ * @param {Function} f いまの job → 次の job。null なら書かない
+ * @return {Promise<boolean>} 書いたら true
+ */
+async function bumpJob(
+  batch: string,
+  id: string,
+  f: (job: Json) => Json | null,
+): Promise<boolean> {
+  const ref = RUNS.doc(batch);
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    const job = (snap.data()?.job ?? null) as Json | null;
+    if (!job || job.id !== id) return false;
+    const next = f(job);
+    if (!next) return false;
+    tx.update(ref, {job: next});
+    return true;
+  });
+}
+
+/**
+ * 裏の係の1回（Cloud Tasks から起きる）。**回の印と続きの番号が合うときだけ働く。**
+ *
+ * 3枚ずつ並べて登録し、5分たったら続きを積んで終わる。拾えるものが無くなったら
+ * 終わり（`done`）。ただし10分たっていない `registering` が残っていれば、それが
+ * 10分になるころに続きを積む（途中で落ちた1枚を拾い直すため）。
+ *
+ * 投げると Cloud Tasks が同じ続きをやり直す（積めなかった・Firestore が落ちた）。
+ * @param {CardImportDeps} deps 借りるもの
+ * @param {unknown} raw 積まれた1件
+ * @return {Promise<string>} 何をしたか（`done` `more` `wait` `stale` `bad` `stopped`）
+ */
+export async function runCardImportJob(
+  deps: CardImportDeps,
+  raw: unknown,
+): Promise<string> {
+  const t = (raw ?? {}) as Json;
+  const batch = t.batch;
+  const id = t.job;
+  const step = t.step;
+  if (
+    typeof batch !== "string" ||
+    !BATCH.test(batch) ||
+    typeof id !== "string" ||
+    !id ||
+    typeof step !== "number" ||
+    !Number.isInteger(step) ||
+    step < 0
+  ) {
+    logger.warn("card import job: bad task");
+    return "bad";
+  }
+  const first = await RUNS.doc(batch).get();
+  const job = (first.data()?.job ?? null) as Json | null;
+  if (
+    !job ||
+    job.id !== id ||
+    job.state !== "running" ||
+    job.step !== step
+  ) {
+    return "stale";
+  }
+  const owner = typeof job.uid === "string" ? job.uid : "";
+  if (!owner) {
+    await bumpJob(batch, id, (j) => ({
+      ...j,
+      state: "stopped",
+      error: "no owner",
+      endedAt: Date.now(),
+      updatedAt: Date.now(),
+    }));
+    return "stopped";
+  }
+
+  const until = Date.now() + JOB_BUDGET_MS;
+  /** この起き上がりで一度手を付けた写真。同じ1枚を何度も拾わない */
+  const tried = new Set<string>();
+  let replaced = false;
+  let end: "done" | "more" | "wait" = "done";
+  let wakeIn = 0;
+  for (;;) {
+    if (Date.now() >= until) {
+      end = "more";
+      break;
+    }
+    const now = Date.now();
+    const all = await listBatch(batch);
+    const want = byShot(
+      all.filter(
+        (x) =>
+          SHA.test(x.sha) && !tried.has(x.sha) && jobEligible(x.v, now, job),
+      ),
+    );
+    if (!want.length) {
+      /* 10分たっていない registering（別の呼び出しが登録中か、落ちた1枚）。
+         それが10分になるころに起きて、拾い直す。 */
+      const waits = all
+        .filter((x) => x.v.status === "registering")
+        .map((x) => STALE_MS - (now - (Number(x.v.updatedAt) || 0)))
+        .filter((ms) => ms > 0);
+      if (waits.length) {
+        end = "wait";
+        wakeIn = Math.ceil(Math.max(...waits) / 1000) + JOB_WAKE_PAD_S;
+      }
+      break;
+    }
+    const line = [...want];
+    let timeUp = false;
+    const worker = async () => {
+      while (line.length && !replaced) {
+        if (Date.now() >= until) {
+          timeUp = true;
+          return;
+        }
+        const x = line.shift() as Row;
+        tried.add(x.sha);
+        const out = await registerOne(deps, owner, x.sha, (v, n) =>
+          jobEligible(v, n, job),
+        );
+        if (out.r === "moved") continue;
+        const ok = out.r !== "failed";
+        const alive = await bumpJob(batch, id, (j) => ({
+          ...j,
+          done: num(j.done, 0, 1e6) + (ok ? 1 : 0),
+          failed: num(j.failed, 0, 1e6) + (ok ? 0 : 1),
+          updatedAt: Date.now(),
+        }));
+        if (!alive) replaced = true;
+      }
+    };
+    await Promise.all(Array.from({length: JOB_PARALLEL}, worker));
+    if (replaced) {
+      logger.info("card import job replaced", batch);
+      return "stale";
+    }
+    if (timeUp) {
+      end = "more";
+      break;
+    }
+  }
+
+  if (end === "done") {
+    const all = await listBatch(batch);
+    const registered = all.filter((x) => x.v.status === "registered").length;
+    const now = Date.now();
+    let did = 0;
+    await bumpJob(batch, id, (j) => {
+      did = num(j.done, 0, 1e6);
+      return {...j, state: "done", endedAt: now, updatedAt: now, wakeAt: null};
+    });
+    await RUNS.doc(batch).set(
+      did > 0 ? {registered, registeredAt: now} : {registered},
+      {merge: true},
+    );
+    logger.info("card import job done", batch, did);
+    return "done";
+  }
+
+  /* 続きを積む。**先に番号を進めてから積む。** 積めなかったら番号を戻して投げる
+     （Cloud Tasks がこの続きをやり直す）。番号が合わない係は何もしないので、
+     やり直しと続きが2本同時に働くことはない。 */
+  const next = step + 1;
+  const now = Date.now();
+  const moved = await bumpJob(batch, id, (j) =>
+    j.step === step && j.state === "running" ?
+      {
+        ...j,
+        step: next,
+        updatedAt: now,
+        wakeAt: end === "wait" ? now + wakeIn * 1000 : null,
+      } :
+      null,
+  );
+  if (!moved) return "stale";
+  try {
+    await deps.enqueue({batch, job: id, step: next}, wakeIn);
+  } catch (e) {
+    await bumpJob(batch, id, (j) =>
+      j.step === next ? {...j, step, wakeAt: null} : null,
+    );
+    throw e;
+  }
+  logger.info("card import job continues", batch, end, next);
+  return end;
 }
 
 /**
@@ -386,6 +681,11 @@ export async function handleCardImport(
       });
       const want = short(q.query.batch, 64);
       const batch = BATCH.test(want) ? want : runs[0]?.batch ?? "";
+      const runDoc = batch ?
+        runsSnap.docs.find((d) => d.id === batch) ??
+          (await RUNS.doc(batch).get()) :
+        null;
+      const job = jobView(runDoc?.data()?.job, Date.now());
       const status: Record<string, number> = {};
       const items: Json[] = [];
       let more = false;
@@ -402,7 +702,7 @@ export async function handleCardImport(
           if (st !== "withdrawn") items.push(v);
         });
       }
-      res.json({runs, batch, status, items, more});
+      res.json({runs, batch, job, status, items, more});
       return true;
     }
 
@@ -491,6 +791,91 @@ export async function handleCardImport(
       return true;
     }
 
+    /* ---- 裏の登録の進み具合。画面が開いているあいだだけ読む（1書類） ---- */
+    if (q.method === "GET" && q.path === "/cardimport/job") {
+      const batch = q.query.batch;
+      if (typeof batch !== "string" || !BATCH.test(batch)) {
+        res.status(400).json({error: "bad batch"});
+        return true;
+      }
+      const snap = await RUNS.doc(batch).get();
+      res.json({batch, job: jobView(snap.data()?.job, Date.now())});
+      return true;
+    }
+
+    /* ---- 裏の登録を始める。積んで、すぐ返す ----
+       **動いている回があれば積まない**（二重に押しても1本）。15分動いて
+       いない回は止まったとみなして、新しい回で始め直す。 */
+    if (q.method === "POST" && q.path === "/cardimport/start") {
+      const batch = q.body.batch;
+      if (typeof batch !== "string" || !BATCH.test(batch)) {
+        res.status(400).json({error: "bad batch"});
+        return true;
+      }
+      const retry = q.body.retryFailed === true;
+      const runRef = RUNS.doc(batch);
+      const now = Date.now();
+      const all = await listBatch(batch);
+      const out = await db.runTransaction(async (tx) => {
+        const snap = await tx.get(runRef);
+        if (!snap.exists) return {missing: true as const};
+        const cur = jobView(snap.data()?.job, now);
+        if (cur && cur.state === "running" && !cur.stalled) {
+          return {started: false, job: cur};
+        }
+        const job: Json = {
+          id: randomBytes(8).toString("hex"),
+          state: "running",
+          retryFailed: retry,
+          total: 0,
+          done: 0,
+          failed: 0,
+          step: 0,
+          uid,
+          startedAt: now,
+          updatedAt: now,
+          endedAt: null,
+          wakeAt: null,
+          error: null,
+        };
+        job.total = all.filter(
+          (x) => SHA.test(x.sha) && jobEligible(x.v, now, job),
+        ).length;
+        tx.update(runRef, {job});
+        return {started: true, job};
+      });
+      if ("missing" in out) {
+        res.status(404).json({error: "no such batch"});
+        return true;
+      }
+      if (!out.started) {
+        res.json({started: false, job: out.job});
+        return true;
+      }
+      const id = String(out.job.id);
+      try {
+        await deps.enqueue({batch, job: id, step: 0}, 0);
+      } catch (e) {
+        logger.error("card import enqueue failed", batch, String(e));
+        const at = Date.now();
+        await bumpJob(batch, id, (j) => ({
+          ...j,
+          state: "stopped",
+          error: "queue",
+          endedAt: at,
+          updatedAt: at,
+        }));
+        const snap = await runRef.get();
+        res
+          .status(503)
+          .json({error: "queue", job: jobView(snap.data()?.job, at)});
+        return true;
+      }
+      logger.info("card import job started", batch, out.job.total, retry);
+      res.json({started: true, job: jobView(out.job, now)});
+      return true;
+    }
+
     /* ---- 登録 ---- */
     if (q.method === "POST" && q.path === "/cardimport/register") {
       const batch = q.body.batch;
@@ -505,24 +890,10 @@ export async function handleCardImport(
         num(q.body.max ?? REGISTER_DEFAULT, 1, REGISTER_MAX),
       );
       const now = Date.now();
-      const snap = await IMPORT.where("batch", "==", batch)
-        .limit(MAX_LIST + 1)
-        .get();
-      if (snap.size > MAX_LIST) {
-        logger.warn("card import list cap hit", batch, snap.size);
-      }
-      const all = snap.docs.map((d) => ({
-        sha: d.id,
-        v: (d.data() ?? {}) as Json,
-      }));
-      const want = all
-        .filter((x) => SHA.test(x.sha) && eligible(x.v, now, retry))
-        .sort(
-          (a, b) =>
-            String(a.v.day).localeCompare(String(b.v.day)) ||
-            String(a.v.takenAt).localeCompare(String(b.v.takenAt)) ||
-            a.sha.localeCompare(b.sha),
-        );
+      const all = await listBatch(batch);
+      const want = byShot(
+        all.filter((x) => SHA.test(x.sha) && eligible(x.v, now, retry)),
+      );
 
       /* **下見は1バイトも書かない。** 何枚・どの日に・その日に何人へ渡るか
          だけを返す。人の名前も ID も返さない（数だけ）。 */
@@ -564,7 +935,9 @@ export async function handleCardImport(
       const results: {sha: string; status: string; error?: string}[] = [];
       const failed: {sha: string; error: string}[] = [];
       for (const x of picks) {
-        const out = await registerOne(deps, uid, x.sha, retry);
+        const out = await registerOne(deps, uid, x.sha, (v, n) =>
+          eligible(v, n, retry),
+        );
         tally[out.r]++;
         if (out.r === "failed") {
           failed.push({sha: x.sha, error: out.error ?? ""});

@@ -99,7 +99,7 @@
 
 **取り直すまでの別の道（字幕だけ）。** EC2 のログイン済み Chrome（列 `ytstudio`）で配信の watch ページを開き、
 「文字起こしを表示」の欄の中身を読む（`python3 python/stream_panel.py grab <置き場> <動画ID>…` →
-`python3 python/stream_panel.py write <置き場>`）。形は yt-dlp の字幕から作ったものと同じで、ヘッダの `# 字幕:` に
+`python3 python/stream_panel.py write <置き場>` → `python3 .claude/skills/ec2-chrome/ec2.py stop`）。形は yt-dlp の字幕から作ったものと同じで、ヘッダの `# 字幕:` に
 出どころを書く。EC2 の IP も Cookie なしでは断られ（ログインしていない Chrome でも `LOGIN_REQUIRED`）、
 ログイン済みの Chrome でも字幕の口（`/api/timedtext`）の返事は中身が空だった。字があったのは欄（`get_panel`）だけ。
 **映像（clips・zoom・archive）にはまだ別の道が無い。** Cookie が戻るまで、ショートの材料の取り込みは止まる。

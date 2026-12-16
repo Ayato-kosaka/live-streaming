@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import shlex
 import subprocess
 import sys
 import tarfile
@@ -107,19 +108,22 @@ def cmd_write(src: Path, manifest: Path = MANIFEST, root: Path = STREAMS) -> int
 
 
 def cmd_grab(dest: Path, ids: list[str]) -> int:
-    """EC2 に ec2_panel.py を置き、列 ytstudio の札を持って回し、tgz で持ち帰って開く。"""
+    """列 ytstudio の札を持って（EC2 が止まっていれば起こして）、ec2_panel.py を置いて回し、tgz で持ち帰って開く。
+    置く・回す・持ち帰るは1枚の札の中で（札の外の put は、止まった EC2 に断られる）。
+    **止めるのは呼ぶ側**（`python3 .claude/skills/ec2-chrome/ec2.py stop`。使っている人が居れば断られる）。"""
     dest.mkdir(parents=True, exist_ok=True)
-    py = [sys.executable, str(EC2)]
-    subprocess.run(py + ["put", str(PANEL), f"{REMOTE}/ec2_panel.py"], check=True)
+    py = f"{shlex.quote(sys.executable)} {shlex.quote(str(EC2))}"
+    tgz = dest / "panels.tgz"
     with tempfile.NamedTemporaryFile("w", suffix=".sh", delete=False) as f:
         f.write(f"mkdir -p {REMOTE} && rm -f {REMOTE}/*.panel.json && cd /home/ubuntu/cdp && "
-                f"python3 {REMOTE}/ec2_panel.py {REMOTE} {' '.join(ids)}\n"
+                f"python3 {REMOTE}/ec2_panel.py {REMOTE} {' '.join(shlex.quote(i) for i in ids)}\n"
                 f"cd {REMOTE} && tar czf {REMOTE}.tgz *.panel.json\n")
         sh = f.name
-    subprocess.run(py + ["hold", LANE, "--who", "stream-panel", "--purpose", "配信の文字起こしの欄を読む（読むだけ）",
-                         "--", *py, "run", sh, str(240 + 150 * len(ids))], check=True)
-    tgz = dest / "panels.tgz"
-    subprocess.run(py + ["get", f"{REMOTE}.tgz", str(tgz)], check=True)
+    steps = " && ".join([f"{py} put {shlex.quote(str(PANEL))} {REMOTE}/ec2_panel.py",
+                         f"{py} run {shlex.quote(sh)} {240 + 150 * len(ids)}",
+                         f"{py} get {REMOTE}.tgz {shlex.quote(str(tgz))}"])
+    subprocess.run([sys.executable, str(EC2), "hold", LANE, "--who", "stream-panel",
+                    "--purpose", "配信の文字起こしの欄を読む（読むだけ）", "--", "sh", "-c", steps], check=True)
     with tarfile.open(tgz) as t:
         for m in t.getmembers():
             if m.isfile() and m.name.endswith(".panel.json") and "/" not in m.name:
