@@ -409,7 +409,7 @@ export const TUTORIAL = {
   /** 止まったあと、手助け（行き方で歩かせる・届かなければ主人公を置く）で先を見る。手助けした所は表に「手助け」と出す */
   assist: process.env.ASSIST !== "0" && process.env.STRICT !== "1",
   /**
-   * 画面が「待っている」と示している（物語の待ちの残り時間・コンロの「にこみ中」・施設の残り時間の札）あいだは、
+   * 画面が「待っている」と示している（物語の待ちの残り時間・コンロの「調理中」・施設の残り時間の札）あいだは、
    * 止まりの時計を進めない。ただし1つの手順でこの秒数を超えて待ったら止まりに数える（待ちが明けない画面を見逃さない）
    */
   waitMaxSec: Number(process.env.WAIT_MAX_SEC || 420),
@@ -759,7 +759,7 @@ async function look(page) {
           wait: (() => {
             const all = (s) => [...document.querySelectorAll(s)].filter(vis);
             if (all(S.waitStory).length) return "物語の待ち（残り時間）";
-            if (all(S.stove).some((b) => /を作っています$/.test(b.getAttribute("aria-label") ?? ""))) return "コンロでにこみ中";
+            if (all(S.stove).some((b) => /を作っています$/.test(b.getAttribute("aria-label") ?? ""))) return "コンロで調理中";
             if (all(S.waitTime).length) return "残り時間の札";
             return null;
           })(),
@@ -1416,7 +1416,7 @@ async function tutorial(t, goal = "end") {
   let sig = "";
   let lastWhere = null;
   /* 待ちのあいだに進める1回の幅（コンロは合図（3秒）を飛ばさない幅。ほかは旅・採集の戻りの秒に比べて十分小さい幅） */
-  const tickClock = async (s) => advance(t, /にこみ/.test(s.wait ?? "") ? 1500 : 20_000);
+  const tickClock = async (s) => advance(t, /調理中/.test(s.wait ?? "") ? 1500 : 20_000);
   while (Date.now() - r0 < T.maxSec * 1000) {
     const me = server.last();
     noteHobbies(me);
@@ -1506,7 +1506,7 @@ async function tutorial(t, goal = "end") {
       continue;
     }
     if (s.sheet) {
-      /* 台所のコンロ: 合図に応える・受け取る・片づける・火にかける。にこみ中は板を閉じずに見ている（離れると合図の手前で止まる） */
+      /* 台所のコンロ: 合図に応える・受け取る・片づける・火にかける。調理中は板を閉じずに見ている（離れると合図の手前で止まる） */
       const lab = STOVE_ORDER.map((re) => s.stoves?.find((l) => re.test(l))).find(Boolean);
       if (s.stoves?.length) dbg(`${sec()}秒 コンロ`, s.stoves.join(" / "), lab ? `→ ${lab}` : "", s.wait ?? "");
       if (lab) {
