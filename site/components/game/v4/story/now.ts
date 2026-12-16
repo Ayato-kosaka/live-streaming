@@ -13,7 +13,7 @@
  */
 
 import { COOKING, GUIDE_AT, aimOf, bandStep, kindOf, type Here, type StepNow, type StoryNow } from "./aim";
-import { STEPS } from "./script";
+import { stepOf } from "./items";
 import { GATHER4, placeOf } from "../district";
 
 /* ======================================================= 1. 島の施設のボタンを絞る */
@@ -96,7 +96,7 @@ export function stepDish(story: StoryNow | null | undefined): string | null {
   const band = bandStep(story);
   const all = band ? [band, ...story.open.filter((x) => x !== band)] : [...story.open];
   for (const st of all) {
-    const s = Object.hasOwn(STEPS, st.step) ? STEPS[st.step] : null;
+    const s = stepOf(st.step);
     if (s && s.kind === "guide" && s.dish) return s.dish;
   }
   return null;
