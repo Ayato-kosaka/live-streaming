@@ -4,7 +4,8 @@
  *   node tools/sprites/game_playthrough_selftest.mjs
  *
  * ブラウザは起こさない。判定の式（目標に着いたか・止まったか・合格か）と、台本・ワークフローの形を見る。
- * **対照**: 合格の行に止まりを1つ足すと不合格になる・待ちを止まりに数えない守りを外すと止まりになる・目標の趣味を1つ欠くと届かない。
+ * **対照**: 合格の行に止まりを1つ足すと不合格になる・待ちを止まりに数えない守りを外すと止まりになる・目標の趣味を1つ欠くと届かない・
+ * 料理通りの問いで先に選んでいた重ならない項目は外してから答える・ひらがなだけの重なりでは選ばない・席を選ぶ段とほかの施設は受け持たない。
  * 本物の運転（書き出し・ブラウザ）は Actions の `game_tour.yml` の `play` の仕事で回る。
  * あわせて、受入の巡回の場面の選びかた（`SCENES=accept`・名指しの場面・物語を進める場面の順）と、場面を絞った行の表を見る。
  */
@@ -15,7 +16,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, stallOf, moveClock, judgePlay, videosFor, bandFits, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
+const { goalReached, stallOf, moveClock, judgePlay, videosFor, bandFits, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -137,6 +138,57 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
   const r = { ok: false, reason: "「expectAim」で 帯が出ない", notes: {} };
   const j = judgePlay(r);
   ok(!j.pass && j.why[0].includes("帯が出ない"), "操作が「無い」で回し切れなければ不合格（理由を残す）");
+}
+
+/* ---------------------------------------------------------------- 施設の画面の中の手（料理通りの店の問い・塔の撮影） */
+{
+  /* 画面の様子の写し（字は在庫の問い sufllaqe-a4 を手で写したもの。口の正しい項目は渡さない） */
+  const HINT = "ハンバーガーの店の名前が出てくるたとえ。ポテトが入っているのがポイント。";
+  const OPTS = ["カレーライスにそっくり", "ケバブにマクドナルドのポテトを入れたもの", "お寿司のよう", "口の右半分にビッグマック、左半分にポテト"];
+  const ask = (over = {}) => ({ place: "diner", phase: "ask", q: "スフラキのことを、あやとはどうたとえた？", hint: null, hintButton: true, opts: OPTS.map((text) => ({ text, on: false })), ...over });
+  /* 遊ぶ人と同じ手で回す: 押した手を画面の様子に写し、ヒント・項目より先の手（こたえる）が出るまで */
+  const run = (q0) => {
+    let q = q0;
+    const seq = [];
+    for (let k = 0; k < 20; k++) {
+      const m = placeMove(q);
+      seq.push(m?.kind ?? "無し");
+      if (m?.kind === "hint") q = { ...q, hint: HINT, hintButton: false };
+      else if (m?.kind === "toggle") q = { ...q, opts: q.opts.map((o, i) => (i === m.i ? { ...o, on: !o.on } : o)) };
+      else break;
+    }
+    return { q, seq, on: q.opts.map((o) => o.on) };
+  };
+  ok(placeMove(ask())?.kind === "hint", "料理通りの問い: まずヒントを開いて読む（料理通りの店のヒントは点を引かない）");
+  const r = run(ask());
+  ok(r.seq.at(-1) === "answer" && JSON.stringify(r.on) === "[false,true,false,true]", `料理通りの問い: ヒントと字の重なる項目（ポテト）を選び、そろったら「こたえる」（${r.seq.join("→")}）`);
+  const pre = run(ask({ opts: OPTS.map((text, i) => ({ text, on: i === 0 })) }));
+  ok(pre.seq.at(-1) === "answer" && JSON.stringify(pre.on) === "[false,true,false,true]", "対照: 先に選んでいた重ならない項目は外してから答える");
+  ok(JSON.stringify(quizPicks(["無料で食べられた", "客は誰も頼んでいなかった"], "白っぽい乳のソースがたっぷり。")) === "[0]", "ヒントと重なる項目が無ければ、はじめの項目を1つ選ぶ（何も選ばずに答えない）");
+  ok(JSON.stringify(quizPicks(["お寿司のよう", "おにぎりのよう", "甘いクレープ"], "甘いクレープのようだった")) === "[2]", "対照: ひらがなだけの重なり（「のよう」）では選ばない");
+  ok(JSON.stringify(placeMove({ ...ask({ hint: HINT, hintButton: false }), right: [0, 2] })) === JSON.stringify(placeMove(ask({ hint: HINT, hintButton: false }))), "口の正しい項目を渡しても、選ぶ項目は変わらない（画面の字だけで選ぶ）");
+  ok(placeMove(ask({ phase: "review" }))?.kind === "next" && placeMove({ place: "diner", phase: "finish" })?.kind === "next", "答え合わせと「ぜんぶの問題に答えたよ」は下のボタン（つぎの問題・けっかを見る）");
+  ok(placeMove({ place: "diner", phase: "done" })?.kind === "close", "食べ終えたカードが出たら板を閉じる（物語とデイリーは食べ終えた時点で進む。V-C05-4）");
+  ok(placeMove({ place: "diner", phase: null }) === null && placeMove({ place: "kitchen" }) === null && placeMove(null) === null, "対照: 席を選ぶ段・ほかの施設は受け持たない（金のボタンの押しかたのまま）");
+  ok(placeMove({ place: "tower", shutter: "on" })?.kind === "shoot" && placeMove({ place: "tower", shutter: "off" })?.kind === "wait" && placeMove({ place: "tower", done: true })?.kind === "close" && placeMove({ place: "tower", shutter: null }) === null,
+    "塔: シャッターが押せれば撮る・撮った直後は待つ・撮れた写真のカードで閉じる・のぞく前は受け持たない");
+  /* 長い回 2026-12-16 の止まり: 問いの画面で金のボタン（ヒント・こたえる）を2回押して板を閉じた。施設の画面の中の手を先に見る */
+  const tour = readFileSync(join(here, "game_tour.mjs"), "utf8");
+  const pmAt = tour.indexOf("const pm = placeMove(ps);");
+  const goldAt = tour.indexOf("const gold = n < 2 ?");
+  ok(pmAt > 0 && goldAt > pmAt, "施設の画面の中の手は、板の金のボタンを2回まで押す決まりより先に見る");
+  const reader = tour.slice(tour.indexOf("async function lookPlace("), tour.indexOf("async function pressPlace("));
+  ok(reader.length > 100 && !/server|HOOK|__game4|\.right\b|steps/.test(reader), "施設の画面の読み手は、画面の字と押せるかだけを読む（口の答え・確かめの口を読まない）");
+}
+
+{
+  /* 編集所（第5話「編集所に素材を入れる」）: 素材のマスを選んでから「編集に入れる」（長い回 2026-12-16 の2つ目の止まり） */
+  const want = TUTORIAL.picks["k77:enqueue"];
+  const room = readFileSync(join(root, "site/components/game/v4/screens/place/EditRoom4.tsx"), "utf8");
+  ok(!!want && !want.tab && want.cell !== false && room.includes(`className="u4-grid ${String(want.grid).replace(/^\./, "")}"`), "編集所に素材を入れる手順は、板を開いて素材のマス（EditRoom4 の素材の並び）を選んでから決める");
+  ok(room.indexOf('className="u4-grid er4-queue"') > 0 && room.indexOf('className="u4-grid er4-queue"') < room.indexOf('className="u4-grid er4-media"'), "対照: 既定の並び（板の中の最初のマス）では、つぎに編集の列（素材より上）の素材を選んでしまう");
+  const tour = readFileSync(join(here, "game_tour.mjs"), "utf8");
+  ok(/if \(want\.tab\) \{\n\s+const tabs = await page\.\$\$\(SEL\.tab\);/.test(tour), "タブの無い板（編集所）では、タブを押さない");
 }
 
 /* ---------------------------------------------------------------- 台本 */

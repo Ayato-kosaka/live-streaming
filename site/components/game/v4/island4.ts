@@ -347,7 +347,14 @@ const SEA_DOOR = Y_SEA - W_AV / 2 - NEW_YARD;
  * 足元の幅 320 は、ペットの家との間を新市街の間の上限 125 の内に保つ
  */
 const CAFE_X = 1880;
-const PET_SHOP: HouseDef & { site: string } = { ...house("boulevard", X_RIVER_LANE + W_LANE / 2 + 10 + 125, S_DOOR, 250, 160, 280, "pet-shop"), site: "park" };
+/*
+ * ペットの家の立つ所は、戸口の前の東の角（前庭が西の南北の大通り avenue-w の歩道に出る所）。物語の料理通りを境目の広場の
+ * 飲食店街へ移したので（決定の記録 0094 の 5）、戸口のまん中に立つと料理通りから 16.2 秒・奥の店から 15.7 秒になり、
+ * 表2-2 の「料理通りから歩いて行ける」（15 秒。VU-57）を越えた。料理通りから 15 秒の内に入るのは avenue-w から東だけで、
+ * 建物を東へずらすと西のカフェとの間が新市街の間の上限 125 を越えるので、建物は公園の脇（VU-57）のまま、立つ所だけを角へ寄せる
+ */
+const PET_STAND: XY = [X_B1 - W_AV2 / 2 - 5, S_DOOR + 22];
+const PET_SHOP: HouseDef & { site: string } = { ...house("boulevard", X_RIVER_LANE + W_LANE / 2 + 10 + 125, S_DOOR, 250, 160, 280, "pet-shop"), stand: PET_STAND, site: "park" };
 
 /**
  * 名所写真家の塔（旧市街のすその段の上。宿の棟とティラナの集合住宅のあいだの石段を上がった所で、広場を見下ろす。VU-57）と
