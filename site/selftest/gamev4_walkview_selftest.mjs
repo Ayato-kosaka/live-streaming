@@ -34,6 +34,11 @@
  *             物語の層が会話の相手を島の画面へ渡し（`Layer4.tsx` の `facePartner`）、島の画面が描き手の会話のカメラ（主人公と
  *             相手のまん中・足元 `FOOT_TALK`）に渡す。渡さなければ、カメラは主人公を足元 `FOOT` に置いたままとみて測る
  *             （前は案内鳥の下半分が最初の会話の板に隠れた。受入の審査 2026-12-16）
+ * 13. scale   人と物の縮尺（決定の記録 0095・`docs/island-design.md` 2章 表2-1）。物差しは主人公の背（`AVATAR_H`）。施設の主は
+ *             0.65〜0.8 倍・案内鳥は 0.55〜0.65 倍。市場の屋台と焼き場の店構えは、幕・軒の下の縁（絵の背に対する割合 `EAVE`。
+ *             絵の上に 5% 刻みの線を引いて読んだ）が 1.1 倍以上で、屋台の背は 1.8〜2.0 倍。いまの島の屋台の鍵は前の縮尺のまま
+ *             （Ver.4 は `-v4` の鍵）。屋台と焼き場は、スコピエの店とレシピ屋の戸口（x の左右 `DOOR_HALF`）にかからず、
+ *             隣どうしの重なりは幕の端（`STALL_OVERLAP`）まで。市場の立つ所は屋台の前
  *  8. npc     場所に立つ NPC（乗り場のたかし・案内鳥ほか、`PLACES4` の `npc`）は、大通りの車道（`onCarriage`）の上に立たず、
  *             手前の家・施設の絵に隠れない（足元の線が手前の絵の矩形が、NPC の体の矩形に掛からない）（`phone-story-npc-bird`）
  *
@@ -72,7 +77,7 @@ const TEXT = {
   script4: join(GAME, "v4", "story", "script.ts"),
 };
 /** 対照が字を置き換えて組み立てる TS（`components/game/` からの道） */
-const TS = { "layout.ts": join(GAME, "layout.ts"), "talk.ts": join(GAME, "talk.ts"), "v4/island4.ts": join(GAME, "v4", "island4.ts"), "v4/district.ts": join(GAME, "v4", "district.ts"), "v4/story/memoryArt.ts": join(GAME, "v4", "story", "memoryArt.ts") };
+const TS = { "art.ts": join(GAME, "art.ts"), "layout.ts": join(GAME, "layout.ts"), "talk.ts": join(GAME, "talk.ts"), "v4/island4.ts": join(GAME, "v4", "island4.ts"), "v4/district.ts": join(GAME, "v4", "district.ts"), "v4/story/memoryArt.ts": join(GAME, "v4", "story", "memoryArt.ts") };
 for (const [k, p] of Object.entries({ ...TEXT, ...TS })) {
   if (!existsSync(p)) {
     console.log(`見張れません: ${k}（${p}）が無い`);
@@ -144,12 +149,20 @@ const BREAKS = [
   ["talkface", "talkview", "layer4", "    hostRef.current.face?.(partner);\n", "\n"],
   /* 会話の足元を、歩くときと同じ 0.62 にする（まん中へ寄せても、相手の足が板にかかる） */
   ["talkfoot", "talkview", "layout.ts", "export const FOOT_TALK = 0.5;", "export const FOOT_TALK = 0.62;"],
+  /* 屋台を 1.75 倍に止める（黄色の幕の下の縁が主人公の頭の高さ） */
+  ["stallk", "scale", "art.ts", "export const K_STALL4 = 0.2;", "export const K_STALL4 = 0.175;"],
+  /* Ver.4 の島の屋台1台を、いまの島の鍵（小物の縮尺）で置く */
+  ["stallkey", "scale", "v4/island4.ts", 'prop("market", "market-stall-dairy-honey-v4", MARKET_X - 18,', 'prop("market", "market-stall-dairy-honey", MARKET_X - 18,'],
+  /* 焼き場の店構えを小物の縮尺に戻す（軒の下の縁が主人公の頭より下） */
+  ["eave", "scale", "art.ts", "const K_EAVE4 = 0.146;", "const K_EAVE4 = 0.125;"],
+  /* 焼き場の店構えを、店の戸口にかかる前の置き場に戻す */
+  ["frontdoor", "scale", "v4/island4.ts", "x + (i ? 70 : -70), BAZAAR_DOOR + 30", "x + (i ? 40 : -40), BAZAAR_DOOR + 30"],
   /* スキップを、板の上のふちから上へはみ出す前の置き場に戻す */
   ["skipup", "skip", "storyCss", "  margin: 0 0 -16px auto;\n  min-width: 88px;\n  min-height: 40px;", "  margin: 0 0 22px auto;\n  min-width: 88px;\n  min-height: 48px;"],
   /* 本文をスキップの段の下から始めない（本文の1行目がスキップに重なる） */
   ["skiptext", "skip", "storyCss", ".st4-talk {\n  position: relative;\n  padding: 50px 18px 14px;\n}", ".st4-talk {\n  position: relative;\n  padding: 30px 18px 14px;\n}"],
 ];
-const LEGS = ["body", "road", "gather", "xray", "wrap", "greet", "stand", "npc", "arrow", "memtall", "skip", "talkview"];
+const LEGS = ["body", "road", "gather", "xray", "wrap", "greet", "stand", "npc", "arrow", "memtall", "skip", "talkview", "scale"];
 
 /* 読み込みの口: `@/…` と拡張子の無い import を site/ の .ts に向け、`?ctl=名前` の付いた組は、その対照が狙う TS の字を置き換えて読む */
 register(
@@ -233,6 +246,12 @@ const ROOF_CLEAR = 40;
  * 導入クエストの「料理を40回」の直しで、小麦粉とはちみつの場所を台所のそばに置いたとき）。増やさない
  */
 const PLOT_HIDDEN_KNOWN = [];
+/** 幕・軒の下の縁の、絵の背（足元まで）に対する割合。絵の上に背の 5% 刻みの線を引いて読んだ（決定の記録 0095） */
+const EAVE = { "market-stall-veg": 0.62, "market-stall-dairy-honey": 0.58, "market-stall-bakery": 0.64, "eatery-bazaar": 0.58 };
+/** 戸口の半分の幅（単位。店とレシピ屋の戸口は家の x のまん中） */
+const DOOR_HALF = 16;
+/** 隣の屋台と重ねてよい幅（単位。幕の端の雪の飾りの分） */
+const STALL_OVERLAP = 10;
 /** 会話の板の、受入の審査で語の中で折れていた言葉（「見るとい／いよ」）と、その塊 */
 const REVIEWED = "こんばんはー。初めてなら、「あやとのこと」から見るといいよ。";
 const REVIEWED_PHRASES = ["初めてなら、", "「あやとのこと」から", "見るといいよ。"];
@@ -660,6 +679,54 @@ function check(src, M) {
     }
     return true;
   })();
+
+  /* 13. 人と物の縮尺（決定の記録 0095） */
+  out.scale = (() => {
+    const P = L.AVATAR_H;
+    const def = D.ISLAND4;
+    const size = (key) => {
+      const art = A.ART[key];
+      const g = A.gameSize(key) ?? A.gameSize(key.replace(/-v4$/, ""));
+      return art && g ? { h: art.k * g.h * g.anchor[1], w: art.k * g.w, ax: g.anchor[0] } : null;
+    };
+    for (const id of ["npc-chef", "npc-nextlevel", "npc-takashi", "npc-fred"]) {
+      const z = size(id);
+      if (!z) return `${id} の大きさを引けない`;
+      if (z.h < 0.65 * P || z.h > 0.8 * P) return `${id} の背 ${z.h.toFixed(1)} が主人公の背の 0.65〜0.8 倍の外`;
+    }
+    const bird = size("npc-guide");
+    if (!bird || bird.h < 0.55 * P || bird.h > 0.65 * P) return `案内鳥の背 ${bird?.h.toFixed(1)} が主人公の背の 0.55〜0.65 倍の外`;
+    for (const k of ["market-stall-veg", "market-stall-dairy-honey", "market-stall-bakery"]) {
+      if (A.ART[k]?.k !== A.K_PROP) return `いまの島の屋台 ${k} の縮尺が ${A.ART[k]?.k}（小物の縮尺 ${A.K_PROP} のまま分けるはず）`;
+    }
+    const under = def.decor.filter((d) => /^market-stall-/.test(d.art) || d.art === "eatery-bazaar");
+    const stalls = under.filter((d) => /^market-stall-/.test(d.art));
+    if (stalls.length !== 3 || under.length !== 5) return `市場の屋台 ${stalls.length} 台・焼き場 ${under.length - stalls.length} 軒（3台と2軒のはず）`;
+    const span = [];
+    for (const d of under) {
+      const base = d.art.replace(/-v4$/, "");
+      const z = size(d.art);
+      if (!(base in EAVE) || !z) return `${d.art} の幕の高さの割合・大きさを引けない`;
+      const eave = z.h * EAVE[base];
+      if (eave < 1.1 * P) return `${d.art}（x ${d.x}）の幕・軒の下の縁 ${eave.toFixed(1)} が主人公の背の 1.1 倍（${(1.1 * P).toFixed(0)}）より低い`;
+      if (base !== "eatery-bazaar" && (z.h < 1.8 * P || z.h > 2.0 * P)) return `${d.art} の背 ${z.h.toFixed(1)} が主人公の背の 1.8〜2.0 倍の外`;
+      const fx = d.flip ? 1 - z.ax : z.ax;
+      span.push({ art: d.art, x0: d.x - z.w * fx, x1: d.x + z.w * (1 - fx), stall: base !== "eatery-bazaar" });
+    }
+    const doors = [...(def.homes ?? []).filter((h) => /^shop-skopje-/.test(h.id)).map((h) => [h.id, h.x]), ["recipe", def.recipe?.x]];
+    if (doors.length !== 3 || doors.some(([, x]) => typeof x !== "number")) return "スコピエの店2軒とレシピ屋の戸口を引けない";
+    for (const b of span) {
+      const on = doors.find(([, x]) => b.x0 < x + DOOR_HALF && x - DOOR_HALF < b.x1);
+      if (on) return `${b.art}（${Math.round(b.x0)}〜${Math.round(b.x1)}）が ${on[0]} の戸口（x ${on[1]}）にかかる`;
+    }
+    const row = span.filter((b) => b.stall).sort((a, b) => a.x0 - b.x0);
+    for (let i = 1; i < row.length; i++) {
+      if (row[i - 1].x1 - row[i].x0 > STALL_OVERLAP) return `屋台 ${row[i - 1].art} と ${row[i].art} が ${Math.round(row[i - 1].x1 - row[i].x0)} 重なる（${STALL_OVERLAP} まで）`;
+    }
+    const [sx] = def.market.stand;
+    if (!row.some((b) => b.x0 <= sx && sx <= b.x1)) return `市場の立つ所（x ${sx}）が屋台の前でない`;
+    return true;
+  })();
   return out;
 }
 
@@ -709,5 +776,5 @@ if (failed.length || ctlBad) {
   process.exit(1);
 }
 console.log(
-  `足 ${LEGS.length} 本・対照 ${BREAKS.length} 本。話す相手は主人公の横へよけ、住人は車道に立たず、採集の場所は手前の建物に隠れず、隠れた主人公は写しで見せ、会話は語の中で折らず、住人は時刻のあいさつを言わず、撮影は代わりの絵で写し、NPC は車道に立たず絵に隠れず、画面の外を指す矢印は HUD の裏に入らず、縦の配信は縦の枠で帯なしに見せ、スキップは板の中に置き、会話の相手は全身を板の上に見せる`,
+  `足 ${LEGS.length} 本・対照 ${BREAKS.length} 本。話す相手は主人公の横へよけ、住人は車道に立たず、採集の場所は手前の建物に隠れず、隠れた主人公は写しで見せ、会話は語の中で折らず、住人は時刻のあいさつを言わず、撮影は代わりの絵で写し、NPC は車道に立たず絵に隠れず、画面の外を指す矢印は HUD の裏に入らず、縦の配信は縦の枠で帯なしに見せ、スキップは板の中に置き、会話の相手は全身を板の上に見せ、屋台の幕と店の軒は主人公の頭より上`,
 );
