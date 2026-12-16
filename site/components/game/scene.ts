@@ -2651,9 +2651,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** ほかの人の大きさ（主人公に対して） */
   await cut(2041);
   const WALKER_SCALE = 0.9;
-  /** 見本の歩く人の絵の印（`art:villager-a` など。`walkers.ts` の `MOCK_BOT_ART`） */
   await cut(2044);
-  const WALKER_ART = "art:";
   function makeWalker(w: WalkerIn): WalkerV {
     const p = charPlace(w.icon, CHAR_FIGURE);
     const ar = charBox(w.icon)[4] || 1;
@@ -2698,18 +2696,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       pet: null,
     };
     tag(box, `walker:${w.icon}`, "person", () => v.y);
-    /* 見本の歩く人（`walkers.ts` の `mockWalk` の bots）は `art:<鍵>` で、島の住人の絵で描く。
-       手元の配りにはキャラクターの絵の口（`/island-api/characters`）が無く、名簿の絵では描けないため */
-    const art = w.icon.startsWith(WALKER_ART) ? ART[w.icon.slice(WALKER_ART.length)] : undefined;
-    if (art) {
-      void need(art.src, art.k).then((t) => {
-        if (!t || walkers.get(v.key) !== v) return;
-        fig.texture = t;
-        fit(fig, art);
-        box.visible = mode === "near" || !!tr;
-      });
-      return v;
-    }
+    /* 撮影用の環境の歩く人も名簿のキャラクターなので、本番と同じ絵の口で描く（撮影ではキャラクターの絵を本番から中継する。
+       `tools/sprites/route.mjs` の `relayChars`。島の住人の絵で代わりに描く分岐は、本番と違って見えたので取り除いた） */
     void need(charImg(w.icon, 128), (px) => p.h / px).then((t) => {
       if (!t || walkers.get(v.key) !== v) return;
       fig.texture = t;
