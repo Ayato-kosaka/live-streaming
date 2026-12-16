@@ -1603,7 +1603,7 @@ function smoothClosed(ctx: CanvasRenderingContext2D, pts: readonly XY[]) {
 
 /**
  * **北の山**（旧市街の奥の高台）。第4周の描き方（峰ごとに明るい面と影の面を縦に並べる）は、全景で「灰色の板の並び」に
- * 見えた（まとめ役の所見 2026-12-16）。雪の積もった岩山を、**横に重なる岩の段**（石垣の段・あつ森の崖の層）で描く。
+ * 見えた（まとめ役の所見 2026-12-16）。雪の積もった岩山を、**横に重なる岩の段**（石垣の段・崖の層）で描く。
  * 当たり（入れない地面）は多角形のまま。
  *
  * 1. ふちのゆらぎ — 多角形の辺を約 22 単位ごとに切り、尾根と裾を少しずつ揺らす（定規で引いた線に見せない）
@@ -2150,7 +2150,7 @@ function settPath(ctx: CanvasRenderingContext2D, r: () => number, pts: readonly 
 }
 
 /**
- * **雪の野の手前**（第4周・デザインの高「建物の無い所が白一色で広い」。あつ森・ハートピアの冬の地面が手本）。
+ * **雪の野の手前**（第4周・デザインの高「建物の無い所が白一色で広い」。冬の地面は手本の画面の水準に合わせる）。
  * 風の筋（小さな起伏）・小さな雪だまり・雪から出た小石と草の先・人と鳥の足あとの列を、種つき乱数で散らす。
  * 道・広場・川・山はこのあとに塗るので、上に乗ったぶんは消える
  */
@@ -2485,13 +2485,16 @@ function paintLots(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
         const by = y0 + 16 + i * ((h - 34) / beds);
         const bh = Math.min(20, (h - 34) / beds - 6);
         roundRectPath(ctx, cx - bw / 2, by, bw, bh, 5);
-        ctx.fillStyle = "#9b7650";
+        ctx.fillStyle = "#bb9b7a";
         ctx.fill();
-        /* 枠の中は黒い土。雪は枠の奥の縁にだけ残し、冬の菜っ葉（キャベツ・ケール）が並んで見えるように */
+        /*
+         * 枠の中は土。雪は枠の奥の縁にだけ残し、冬の菜っ葉（キャベツ・ケール）が並んで見えるように。
+         * 土は雪の白と並ぶので、黒い土（#5e4331）では引きの画で濃い縞に見えた（2026-12-16 受入）。湿った明るい土にする
+         */
         roundRectPath(ctx, cx - bw / 2 + 3, by + 2, bw - 6, bh - 5, 4);
-        ctx.fillStyle = "#5e4331";
+        ctx.fillStyle = "#93765e";
         ctx.fill();
-        roundRectPath(ctx, cx - bw / 2 + 2, by - 1, bw - 4, 5, 3);
+        roundRectPath(ctx, cx - bw / 2 + 2, by - 1, bw - 4, 6, 3);
         ctx.fillStyle = "#fbfcff";
         ctx.fill();
         for (let x = cx - bw / 2 + 12; x < cx + bw / 2 - 8; x += 15 + r() * 5) {

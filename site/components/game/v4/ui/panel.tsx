@@ -95,6 +95,7 @@ export function WorldPanel4({
  * @param id 撮影と確かめの目印（`data-screen`）
  * @param lead 見出しの字の前に置くもの（趣味の画面のアイコン。VU-20）
  * @param tail 見出しの字の後ろ・「？」の前に置くもの（趣味の画面の習熟度の札。VU-20）
+ * @param wide PC の横幅を使う板（趣味の画面。中身が PC で2列に並ぶ。スマホ縦は変わらない）
  */
 export function FullScreen4({
   title,
@@ -104,6 +105,7 @@ export function FullScreen4({
   id,
   lead,
   tail,
+  wide = false,
 }: {
   title: string;
   onBack: () => void;
@@ -112,10 +114,11 @@ export function FullScreen4({
   id?: string;
   lead?: ReactNode;
   tail?: ReactNode;
+  wide?: boolean;
 }) {
   const ref = useFocusHead();
   return createPortal(
-    <section className="u4-full" role="dialog" aria-modal="true" aria-label={title} data-screen={id}>
+    <section className={wide ? "u4-full is-wide" : "u4-full"} role="dialog" aria-modal="true" aria-label={title} data-screen={id}>
       <header className="u4-head">
         <button type="button" className="u4-x" aria-label="島へもどる" onClick={onBack}>
           <BackMark />

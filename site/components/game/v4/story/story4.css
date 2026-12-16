@@ -402,6 +402,13 @@
   .st4-band-n {
     order: 2;
   }
+  /* 採集の案内（「トマトを拾う」）は短いので、進みも同じ段に置いて帯を1行にする（#384 の12。`now.ts` の `leadBand`） */
+  .play-band.st4-band[data-one]:has(> .st4-band-n)::after {
+    content: none;
+  }
+  .play-band.st4-band[data-one] p {
+    white-space: nowrap;
+  }
 }
 
 /* 会話・思い出の場面・物語の操作の板（島の会話の板 `.gt` と同じ下の置き場・同じクリームの地と木の縁） */

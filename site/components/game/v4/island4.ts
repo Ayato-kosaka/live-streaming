@@ -239,10 +239,18 @@ const [TIRANA_X, STREAMS_X, MAP_X] = row(3610, [TIRANA_W, 150, 280]);
  * 南の家並み（島の外へ出る大通りの北側。背は広場に向く）。広場の南の口（まん中の南北の大通り）の西に乗り場の
  * バスターミナル、東に売店。その外に、伝説の円堂（西）・グッズ・リクエストの板（東）
  */
-const TERMINAL_W = 340;
-const TERMINAL_X = X_B2 - W_AV2 / 2 - 20 - TERMINAL_W / 2;
-const STORE_W = 340;
-const STORE_X = X_B2 + W_AV2 / 2 + 20 + STORE_W / 2;
+const TERMINAL_W = 300;
+/*
+ * 乗り場の絵は横に長い（第3便 I3。幅が背の約2.5倍）ので、区画（`LOT_W4`）の東の縁を南北の大通りの縁にそろえて西へ広げる。
+ * 足元（幅 300）は大通りの縁から 60 あけ、名所の予定地との間は新市街の間 100 のまま
+ */
+const TERMINAL_X = X_B2 - W_AV2 / 2 - 60 - TERMINAL_W / 2;
+const STORE_W = 310;
+/*
+ * 売店の絵は背から決めると幅 534 で、南北の大通りへ西に 75 はみ出し、乗り場の主の立つ所を隠した（受入 2026-12-16）。
+ * 足元を細くして（340 → 310）東へ寄せ、区画（`LOT_W4`）を大通りの縁から東どなりの絵の手前までにする。東どなりとの間は 100 のまま
+ */
+const STORE_X = X_B2 + W_AV2 / 2 + 50 + STORE_W / 2;
 const LEGENDS_X = TERMINAL_X - TERMINAL_W / 2 - NEW_GAP - 125;
 const [GOODS_X, BOARD_X] = row(STORE_X + STORE_W / 2 + NEW_GAP, [320, 310]);
 /** 乗り場と売店の立つ所（広場の南の口の両わき。建物の背の脇で、広場から見える所） */
@@ -316,7 +324,11 @@ const STORE: HouseDef = { ...house("boulevard", STORE_X, S_DOOR, STORE_W, 150, 2
 const PARK: AreaDef = { id: "park", x: 1990, y: 2640, rx: 290, ry: 100, surface: "gravel" };
 const SEA_DOOR = Y_SEA - W_AV / 2 - NEW_YARD;
 /** 大通りのカフェ（公園の向かいの西の角）と、ペットの家（公園の北東の角の向かい。川沿いの路地の東の角） */
-const CAFE_X = 1945;
+/*
+ * カフェの絵は横に長い（第3便 I3。幅が背の約2倍の2階建て）ので、区画（`LOT_W4`）を川沿いの路地の縁から 10 あけて西の角まで広げる。
+ * 足元の幅 320 は、ペットの家との間を新市街の間の上限 125 の内に保つ
+ */
+const CAFE_X = 1880;
 const PET_SHOP: HouseDef & { site: string } = { ...house("boulevard", X_RIVER_LANE + W_LANE / 2 + 10 + 125, S_DOOR, 250, 160, 280, "pet-shop"), site: "park" };
 
 /**
@@ -347,12 +359,30 @@ const FACILITIES: HomeDef[] = [
   /* ショート編集所（新市街の大通りの事務所の1階）。東の南北の大通りの東どなり */
   facility("office-studio", "new", "office-studio", "boulevard", X_B3 + W_AV2 / 2 + 50 + 130, S_DOOR, 260, 150, 340, "new", "seedShed"),
   /* 大通りのカフェ（飲食店街 s3。ソフィアとブカレスト）。公園の向かい（休む場所のあずまやから歩いてすぐ。V-D05-5） */
-  facility("cafe-block", "new", "cafe-block", "boulevard", CAFE_X, S_DOOR, 270, 110, 350, "new", "eat:newtown"),
+  facility("cafe-block", "new", "cafe-block", "boulevard", CAFE_X, S_DOOR, 320, 110, 350, "new", "eat:newtown"),
   /* バスターミナル（乗り場）。立つ所は広場の南の口の西の歩道 */
   { ...facility("bus-terminal", "new", "bus-terminal", "boulevard", TERMINAL_X, S_DOOR, TERMINAL_W, 150, 300, "facility", "busstop"), stand: TERMINAL_STAND },
   /* 公園のあずまや（休む場所） */
   facility("gazebo", "new", "gazebo", "park-path", PARK.x, PARK.y - 10, 130, 70, 190, "pavilion", "rest-newtown", 44),
 ];
+
+/**
+ * **施設の区画の幅**（施設の id → 描く絵の幅の上限。単位。施設の建物は `HomeDef.id`、売店は描き手の家の id）。描き手は絵を定義の背（`h`）に合わせて縮めるので（`art.ts` の
+ * `town4Art`）、絵の縦横の比が目録の注文より横に長いと、区画からはみ出して隣の建物と通りに重なる（第3便 I3 の描き直しで、
+ * カフェは 737・乗り場は 776 に広がり、川沿いの路地とペットの家・南北の大通りと売店に重なった。2026-12-16）。
+ * ここに在る施設は、絵の幅がこの幅を超えるとき、この幅に収まるまで縮める（背が低くなる）。区画は、両どなりの建物と通りの縁のあいだ。
+ * 絵の幅が区画に収まるかは `functions/selftest/game_v4_district_selftest.mjs` が数える
+ */
+export const LOT_W4: Readonly<Record<string, number>> = {
+  /* 西の角（環状の大通りの南のはし）から川沿いの路地の縁の 10 手前まで */
+  "cafe-block": 400,
+  /* 名所の予定地の足元の東の縁の 45 東から、南北の大通りの縁の 5 手前まで（絵の左右の透明な余白も道に掛けない） */
+  "bus-terminal": 410,
+  /* 公園のまん中から、川沿いの路地の続きの砂利の小道の縁まで */
+  gazebo: 170,
+  /* 売店（家。描き手の家の id）。南北の大通りの縁から、東どなりのクリスマスの小屋の絵の手前まで */
+  store: 400,
+};
 
 /* ---------------------------------------------------------------- 名所の予定地（G-84。地区の街の形に合わせて置き直した） */
 const L3D = (x: number) => Math.round(yAt(LANE3, x) - W_LANE / 2 - 8);

@@ -346,12 +346,15 @@ export function unplaced(key: string): boolean {
  * 届くまでは借りた絵を**その家の背（`h`）に合わせて**描く（引きの家の矩形 `[x − w/2, y − h, x + w/2, y]` と食い違わない）。
  * 鍵が目録に無い家は、いまの家のスプライト（`sprite`。統合の最後に消える欄）で描く
  */
-export function townArt(h: HouseDef): Art {
+export function townArt(h: HouseDef, fitW?: number): Art {
   /* 絵の背（足元まで）を、定義の背 `h` に合わせる（G-130。建物は2倍で、背は定義が持つ） */
   if (hasGameArt(h.art)) {
     const e = GAME[h.art];
-    /* 縮尺は背から決まる（目録の `k` より先。絵を描き直して画素が変わっても、映る背は定義の `h` のまま） */
-    const k = h.h / (e.h * e.anchor[1]);
+    /*
+     * 縮尺は背から決まる（目録の `k` より先。絵を描き直して画素が変わっても、映る背は定義の `h` のまま）。
+     * 区画の幅（`fitW`。Ver.4 の島の `LOT_W4`）を持つ家は、幅がそれを超えるとき区画に収まるまで縮める（`town4Art` と同じ）
+     */
+    const k = Math.min(h.h / (e.h * e.anchor[1]), fitW ? fitW / e.w : Infinity);
     return { ...game(h.art, k), k };
   }
   const b = WINTER.find((r) => r[0] === h.art)?.[4];
@@ -365,10 +368,14 @@ export function townArt(h: HouseDef): Art {
  * 縮尺は背から決まる（`townArt` と同じ。絵を描き直して画素が変わっても、映る背は定義の `h` のまま）。
  * 絵の担当が目録に行を足すだけで、その鍵の物だけが絵に替わる（コードは直さない）
  */
-export function town4Art(key: string, h: number): Art | null {
+export function town4Art(key: string, h: number, fitW?: number): Art | null {
   if (!hasGameArt(key)) return null;
   const e = GAME[key];
-  const k = h / (e.h * e.anchor[1]);
+  /*
+   * 区画の幅（`fitW`。`island4.ts` の `LOT_W4`）を持つ施設は、背から決めた幅がそれを超えるとき、その幅に収まるまで縮める。
+   * 縦横の比が注文より横に長い絵（第3便のカフェ・乗り場）が、隣の建物と通りに重ならないように（背が低くなる）
+   */
+  const k = Math.min(h / (e.h * e.anchor[1]), fitW ? fitW / e.w : Infinity);
   return { ...game(key, k), k };
 }
 

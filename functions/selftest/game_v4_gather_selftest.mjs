@@ -963,7 +963,8 @@ const breaks = {
   "ga-food": {why: "小麦の出る場所だけ、戻りが1分遅い",
     patches: B("game/v4/gather", "l.points = Object.assign(Object.assign({}, l.points), { [id]: now });",
       "l.points = Object.assign(Object.assign({}, l.points), { [id]: now + (f.food === \"flour\" ? 60000 : 0) });"),
-    red: ["GA-7"]},
+    /* 拾う採集の戻りを 9分にしてから（K-09。2026-12-16）、試算と同じ遊び方の回の中で1分の遅れが数に出る */
+    red: ["GA-7", "SIM-1"]},
   "ga-signin": {why: "ログインしていない人の操作も通す",
     patches: B("game/v4/http4", "if (!who) {", "if (false) {"), red: ["GA-8"]},
   "st-max": {why: "スタミナの上限を K-11 と違う値で読む",
@@ -991,7 +992,8 @@ const breaks = {
   "st-zero": {why: "スタミナが 0 のとき、全部の操作を断る",
     patches: B("game/v4/engine", "const work = clone(s);",
       "if ((0, stamina_1.staminaNow)(s, c.now) < 1) return headOnly(false, { why: \"stamina\" }); const work = clone(s);"),
-    red: ["GA-2", "GA-3", "GA-4", "GA-7", "ST-3", "SIM-1"]},
+    /* 拾う採集の戻りを 9分にしてから（K-09。2026-12-16）、試算と同じ遊び方の回はスタミナが 0 まで下がらない（SIM-1 は赤くならない） */
+    red: ["GA-2", "GA-3", "GA-4", "GA-7", "ST-3"]},
   "st-rate": {why: "時間の戻りを K-13 の倍の速さで読む",
     patches: B("game/v4/cooldown", "stepMs: k_gen_1.K[\"K-13\"].secPerPoint * 1000", "stepMs: k_gen_1.K[\"K-13\"].secPerPoint * 500"),
     red: ["ST-4", "ST-5", "PAY-1", "SIM-1", "SIM-2", "ST-1", "ST-7"]},

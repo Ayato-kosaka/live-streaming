@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, stallOf, judgePlay, videosFor, bandFits, VIDEOS, TUTORIAL } = await import("./game_tour.mjs");
+const { goalReached, stallOf, moveClock, judgePlay, videosFor, bandFits, VIDEOS, TUTORIAL } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -54,6 +54,33 @@ ok(bandFits("k77:eat", "オリーブを揺すって、おなかをすかせる",
 ok(bandFits("k77:dispatch", "乗り場から、はじめての旅に出す", "旅に出る"), "ほかの手順は帯で絞らない");
 ok(bandFits("k77:pick", "宿のまわりで、落ちているものを拾う", "トマトを拾う"), "対照: 第1話の「拾う」の帯では、どの食材の拾うボタンも押す（帯の字と同じでなくてよい）");
 
+/* ---------------------------------------------------------------- 動いたかの時計（#1852 の第4話「あまいものを拾う」） */
+/* 1秒ごとに見回り、止まりと数えるまでの秒。`step(i)` が i 秒目の足元。stallOf は40秒を「超えたら」なので、最後に時計を戻してから41秒目 */
+const stallAt = (step, clock) => {
+  let st = { anchor: null, idleFrom: 0 };
+  for (let i = 0; i <= 200; i++) {
+    const tick = i * 1000;
+    st = clock(st, step(i), tick);
+    if (stallOf({ idleMs: tick - st.idleFrom, waitMs: 0, stallSec: 40, waitMaxSec: 600 })) return i;
+  }
+  return null;
+};
+/* いまの式（起点からの離れ）と、前の式（1回前の見回りからの動き。対照） */
+const fromAnchor = (st, w, tick) => moveClock(st, w, tick);
+const perTick = () => {
+  let last = null;
+  return (st, w, tick) => {
+    const r = last && w && Math.hypot(w.x - last.x, w.y - last.y) > 24 ? { ...st, idleFrom: tick } : st;
+    last = w ?? last;
+    return r;
+  };
+};
+const slowWalk = (i) => ({ x: 3260 - Math.min(i, 120) * 20.7, y: 1650 });
+ok(stallAt(slowWalk, fromAnchor) === 161, "約21/秒で120秒歩く道のりは、歩いているあいだ止まりにならない（歩き終えて40秒を超えたところで止まり）");
+ok(stallAt(slowWalk, perTick()) === 41, "対照: 1回ごとの動きで見る前の式では、同じ歩きが40秒で止まりになる");
+ok(stallAt((i) => ({ x: 1601 + (i % 2) * 2, y: 1517 }), fromAnchor) === 41, "その場で2ずつ揺れるだけなら、40秒で止まりになる");
+ok(stallAt(() => null, fromAnchor) === 41, "足元が分からないときは時計を戻さない");
+
 /* ---------------------------------------------------------------- 判定 */
 const good = () => ({
   ok: true,
@@ -73,6 +100,25 @@ ok(judgePlay(good()).pass, "止まらずに目標に着いた運転は合格");
   const r = good();
   r.notes.tutorial.runs[0].reached = false;
   ok(!judgePlay(r).pass, "止まりが無くても目標に届かなければ不合格");
+}
+/* PR ごとの通し（決定の記録 0090 の2つ目の改め）: 上限の時間で3つ目の趣味に届かなくても、最低の手順に入り、止まりが無ければ合格 */
+const floorRun = (hit) => {
+  const r = good();
+  r.notes.tutorial.runs[0] = { goal: "hobbies:3", reached: false, end: "k77:n:cook:40", floor: "k77:n:cook:40", floorHit: hit };
+  return r;
+};
+ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入り、止まらずに上限の時間まで進んだ PR ごとの通しは合格");
+{
+  const r = floorRun(false);
+  r.notes.tutorial.runs[0].end = "k77:cook";
+  const j = judgePlay(r);
+  ok(!j.pass && /最低の手順/.test(j.why[0]), "対照: 最低の手順に届かないまま上限の時間になれば不合格");
+}
+{
+  const r = floorRun(true);
+  r.notes.tutorial.stalls.push({ step: "k77:n:cook:40", sec: 1194, kind: "idle" });
+  const j = judgePlay(r);
+  ok(!j.pass && /止まった/.test(j.why[0]), "対照: 最低の手順に入っていても、止まりがあれば不合格（第4話の「あまいものを拾う」の止まり）");
 }
 {
   const r = good();
@@ -94,7 +140,7 @@ ok(judgePlay(good()).pass, "止まらずに目標に着いた運転は合格");
 
 /* ---------------------------------------------------------------- 台本 */
 const byId = Object.fromEntries(VIDEOS.map((v) => [v.id, v]));
-ok(byId.play?.play && byId.play.states.join() === "new" && JSON.stringify(byId.play.do) === JSON.stringify([["tutorial", "hobbies:3"]]), "play: 新規で、3つ目の趣味を選ぶまで（決定の記録 0090 の改め）");
+ok(byId.play?.play && byId.play.states.join() === "new" && JSON.stringify(byId.play.do) === JSON.stringify([["tutorial", "hobbies:3", "k77:n:cook:40"]]), "play: 新規で、3つ目の趣味を選ぶまで。上限の時間では最低の手順（第4話の料理）まで（決定の記録 0090 の2つ目の改め）");
 ok(byId.long?.play && byId.long.long && byId.long.states.join() === "new" && JSON.stringify(byId.long.do) === JSON.stringify([["tutorial", "hobbies"]]), "long: 新規で、5つの趣味が全部開くまで（日をまたぐ長い回）");
 ok(byId.resume?.play && byId.resume.do.some((o) => o[0] === "reopen") && byId.resume.do[0][1].startsWith("until:"), "resume: 途中まで進めて開き直す");
 ok(byId.continue?.play && byId.continue.states.includes("rich") && byId.continue.do[0][0] === "expectAim", "continue: 5つの趣味が開いた人で、帯と目的地を見る");

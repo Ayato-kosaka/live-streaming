@@ -21,7 +21,7 @@ export const K = {
   /** 基本採集で同時に出ているポイントの割合 */
   "K-08": {"pickSpots":20,"shakeSpots":10,"activeShare":0.7},
   /** 基本採集のポイントごとのクールダウン */
-  "K-09": {"pickMin":12,"shakeMin":15},
+  "K-09": {"pickMin":9,"shakeMin":15},
   /** 基本採集で出る食材の種類と量 */
   "K-10": {"perPick":1,"perShake":1,"pickKinds":5,"shakeKinds":5},
   /** スタミナの上限（島民 Lv1。レベルでの増え方は K-74） */
@@ -47,7 +47,7 @@ export const K = {
   /** 旅の4段の時間 */
   "K-21": {"walk":10,"bus":60,"mini":180,"flix":480},
   /** 旅の段ごとの食材とコインの量（旅歩きのレベルの、食材の上乗せを含む） */
-  "K-22": {"items":{"walk":2,"bus":5,"mini":10,"flix":18},"coins":{"walk":15,"bus":45,"mini":100,"flix":220},"citySizeStep":0,"levelBonus":[0,0,0,0,0,1,1,2,2,3]},
+  "K-22": {"items":{"walk":2,"bus":5,"mini":10,"flix":18},"coins":{"walk":25,"bus":45,"mini":100,"flix":220},"citySizeStep":0,"levelBonus":[0,0,0,0,0,1,1,2,2,3]},
   /** 都市ごとの山札の中身の割合 */
   "K-23": {"deck":{"pick":3,"shake":2,"regionalA":3,"regionalB":2}},
   /** 珍品を持ち帰る確率 */
@@ -105,7 +105,7 @@ export const K = {
   /** 図鑑に初めて載ったときの経験値の上乗せ */
   "K-55": 20,
   /** 料理の売値（材料との差） */
-  "K-56": {"factor":1.4},
+  "K-56": {"factor":1.1},
   /** 売店の買い取り値・販売値・1日の上限 */
   "K-57": {"buyback":{"basic":4,"regional":15},"sale":{"basic":16},"mediaDirect":"K-45 × K-46","buybackCapPerDay":1500,"saleCapPerDay":40},
   /** 市場の値段の段・口数・手数料・期限 */
@@ -129,7 +129,7 @@ export const K = {
   /** 切り替えで、開いた畑の区画を振り替える施設と段 */
   "K-67": {"to":"tripSlot","overflow":"stove","skipInitial":true,"notTo":"editSlot"},
   /** クッキングの1品の秒と合図の数（レシピが開く習熟度のレベルごと） */
-  "K-68": {"baseSec":80,"perSignalSec":10,"signalsByLevel":[1,1,1,1,1,4]},
+  "K-68": {"baseSec":50,"perSignalSec":10,"signalsByLevel":[1,1,1,1,1,1]},
   /** 合図が出ているあいだの秒（押せる猶予）と、習熟度での広がり */
   "K-69": {"baseSec":3,"widenLv2":0.2,"widenLv10":0.5},
   /** 島のコンロの台数の段（並行して別々の料理を作れる数） */

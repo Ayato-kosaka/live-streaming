@@ -113,6 +113,12 @@ function check(m) {
     if (!cond) bad[leg].push(what);
   };
   const K = m.COOK_K;
+  /*
+   * 合図の多い料理を見る K（2026-12-16 に K-68 はどの料理も合図1つにした。1品目 60秒以内・押すのは1品に1回まで。#384）。
+   * 合図が2つ以上のときの決まり（1つ逃したら失敗・離れて戻る）は、K-68 で合図を増やしたときにも守る仕組みなので、
+   * Lv6 を前の4つに戻した K で見る
+   */
+  const KM = { ...K, signalsByLevel: [1, 1, 1, 1, 1, 4] };
   const recipe = { id: "r", name: "パン", level: 1, art: "" };
   const big = { id: "b", name: "ビリヤニ", level: 6, art: "" };
   /** 調理の時計を t まで、1秒刻みで進める（画面の毎フレームと同じ進め方） */
@@ -131,13 +137,13 @@ function check(m) {
     ok("cook-judge", K.baseSec === K68.baseSec && K.perSignalSec === K68.perSignalSec && JSON.stringify(K.signalsByLevel) === JSON.stringify(K68.signalsByLevel), "1品の秒と合図の数が正（K-68）と同じ");
     ok("cook-judge", K.graceSec === K69.baseSec && K.widenLv2 === K69.widenLv2 && K.widenLv10 === K69.widenLv10, "合図が出ているあいだが正（K-69）と同じ");
     ok("cook-judge", K.stoves === K70.byTier[0] && JSON.stringify(K.starDist) === JSON.stringify(K71.starDist) && K.highPerLevel === K71.highPerLevel, "はじめのコンロの台数（K-70）と星の出方（K-71）が正と同じ");
-    ok("cook-judge", [1, 2, 3, 4, 5].every((lv) => m.signalsFor(K, lv) === 1) && m.signalsFor(K, 6) === 4, "合図の数はレシピが開く習熟度で Lv1〜5 は1つ・Lv6 は4つ");
-    ok("cook-judge", m.dishMs(K, 1) === 90000 && m.dishMs(K, 4) === 120000, "1品は合図1つで 90 秒・4つで 120 秒（K-68 の既定）");
+    ok("cook-judge", [1, 2, 3, 4, 5, 6].every((lv) => m.signalsFor(K, lv) === 1) && m.signalsFor(KM, 6) === 4, "合図の数はレシピが開く習熟度で決まる（K-68 の既定はどれも1つ。Lv6 を4つにした K では4つ）");
+    ok("cook-judge", m.dishMs(K, 1) === 60000 && m.dishMs(K, 4) === 90000, "1品は合図1つで 60 秒・4つで 90 秒（K-68 の既定）");
     ok("cook-judge", m.graceMs(K, 1) === 3000 && m.graceMs(K, 2) === 3600 && m.graceMs(K, 10) === 4500 && m.graceMs(K, 12) === 4500, "合図が出ているあいだは Lv1 3秒・Lv2 3.6秒・Lv10 から 4.5秒（K-69）");
     ok("cook-judge", m.graceMs(K, 6) > m.graceMs(K, 3) && m.graceMs(K, 3) > m.graceMs(K, 2), "習熟度が上がると、合図が出ているあいだが広がる");
     ok("cook-judge", JSON.stringify(m.signalTimes(4, 120000)) === "[24000,48000,72000,96000]" && JSON.stringify(m.signalTimes(1, 90000)) === "[45000]", "合図は1品の長さを等しく割った時刻に出る");
     let run = m.newCook(11, recipe, 1, K, 0, "1");
-    ok("cook-judge", run.at[0] === 45000 && run.grace === 3000 && run.slot === "1", "1品はコンロの番号と合図の時刻・猶予を持つ");
+    ok("cook-judge", run.at[0] === 30000 && run.grace === 3000 && run.slot === "1", "1品はコンロの番号と合図の時刻・猶予を持つ");
     run = m.cookTap(run, run.at[0] - 500, 1);
     ok("cook-judge", run.marks[0] === null && run.taps.length === 1 && !run.result, "合図の出ていないときの空振りは、判定に入れない");
     run = m.cookTap(run, run.at[0] + run.grace, 2);
@@ -175,13 +181,13 @@ function check(m) {
     const b = playAll(77, K.graceSec * 1000, 6);
     ok("cook-star", !a.result.failed && a.result.star === b.result.star, "押した早さで星は変わらない（同じ種なら同じ星）");
     ok("cook-star", a.result.star === m.cookStar(K, 6, m.rng(77)()), "星は始めた種で引く");
-    let x = m.newCook(5, big, 6, K, 0, "1");
+    let x = m.newCook(5, big, 6, KM, 0, "1");
     x = runTo(x, x.at[0]);
     x = m.cookTap(x, x.at[0] + 10, 1);
     x = runTo(x, x.at[1] + x.grace + 1, 2);
     ok("cook-star", x.result?.failed === true && x.result.star === null && x.doneAt === 2, "4つのうち1つ逃したら、その場で失敗して終わる。星は無い");
     ok("cook-star", x.marks[2] === null && x.shown === 2, "逃したあとの合図は出さない");
-    let y = m.newCook(6, big, 6, K, 0, "1");
+    let y = m.newCook(6, big, 6, KM, 0, "1");
     for (const at of y.at) {
       y = runTo(y, at);
       y = m.cookTap(y, at + 1000, 3);
@@ -193,7 +199,7 @@ function check(m) {
 
   /* 3. cook-leave */
   {
-    let run = m.newCook(21, big, 1, K, 0, "1");
+    let run = m.newCook(21, big, 1, KM, 0, "1");
     run = runTo(run, run.at[0]);
     run = m.cookTap(run, run.at[0] + 100, 1);
     run = runTo(run, run.at[1] + 50, 2);
@@ -202,7 +208,7 @@ function check(m) {
     ok("cook-leave", left.marks[0]?.g === "hit", "判定の済んだ合図は保つ");
     ok("cook-leave", left.marks[1]?.g === "miss" && left.marks[1]?.by === "leave", "出ていた合図は、押していないので逃した");
     ok("cook-leave", left.marks[2] === null, "まだ出ていない合図は残る");
-    let quiet = m.newCook(22, big, 1, K, 0, "1");
+    let quiet = m.newCook(22, big, 1, KM, 0, "1");
     quiet = runTo(quiet, quiet.at[0]);
     quiet = m.cookTap(quiet, quiet.at[0] + 100, 100);
     quiet = runTo(quiet, quiet.at[0] + 5000, 200);

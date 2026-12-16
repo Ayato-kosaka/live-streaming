@@ -19,12 +19,33 @@
 
 /*
  * HUD の四隅（VU-13。置き場の数は `hud4.ts` の1か所。島の画面が枠に `--h4-*` と `data-v4` を付ける）。
- * 枠の時計のメニューは使わない（HUD のメニューのボタンに替える。器具の比喩を使わない。VU-19）。左上は物語の帯なので、
- * 枠の「島をながめる」（島の表紙へ戻る出口）は帯の下に1つだけ置く。「見わたす」（双眼鏡）は Ver.4 では描かない（VU-13）。
- * 右上の列は、メニュー・持ち物・デイリー依頼
+ * 枠の時計のメニューは使わない（HUD のメニューのボタンに替える。器具の比喩を使わない。VU-19）。左上は物語の帯で、
+ * 帯の下の段に枠の「島をながめる」（島の表紙へ戻る出口）とその右のスタミナ、その下に「見わたす」（望遠鏡。`Isle4.tsx` の
+ * `.gi-zoom`）。右上の列はメニューだけ（#384）
  */
 .gi-frame[data-v4] .gm-watch { display: none; }
 .gi-frame[data-v4] .gi-look { top: calc(var(--h4-look-top) + env(safe-area-inset-top)); }
+.gi-frame[data-v4] .gi-zoom {
+  left: env(safe-area-inset-left);
+  right: auto;
+  top: calc(var(--h4-zoom-top) + env(safe-area-inset-top));
+}
+/* 見わたすの絵: 紙の丸の地に、メニューのアイコンと同じ画風の望遠鏡（`/game/ui/menu4/look.webp`）。見わたしているあいだ
+   （もどる）は地を空の青にする。縁と影は島をながめるの丸と同じ茶 */
+.gi-zoom-art.z4-art {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 2.5px solid #a86115;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #ffffff, #fff8ea 62%, #f3e2bf);
+}
+.gi-zoom-art.z4-art[data-back] { background: radial-gradient(circle at 38% 30%, #ffffff, #d9efff 62%, #a9d3f0); }
+.gi-zoom-art.z4-art > img { display: block; width: 42px; height: 42px; object-fit: contain; }
+/* 見わたしのあいだのジョイスティックのつまみも、双眼鏡でなく同じ望遠鏡の絵（いまの版の `gameisle.css` は双眼鏡。#384） */
+.gi-frame[data-v4] .gi-stick[data-look] .gi-knob {
+  background: url("/game/ui/menu4/look-128.webp") center / 34px 34px no-repeat, linear-gradient(#eef8ff 0 46%, #d9efff);
+}
 /*
  * 縦持ちの左上: 島の上の帯の1行（物語の「次にやること」と、島の知らせ。知らせのあいだ物語の帯は引っ込む）は
  * `HUD4.band` の1か所に出し、その下に「島をながめる」。前は帯を「島をながめる」の右へ寄せて下げていて、
@@ -36,8 +57,8 @@
     left: calc(var(--h4-band-left) + env(safe-area-inset-left));
     right: calc(var(--h4-band-right) + env(safe-area-inset-right));
   }
-  /* 案内鳥の1行（`Tips4`）は帯に重ねず、帯の下の「島をながめる」の右に出す */
-  .p4 .st4-tip { top: calc(var(--h4-look-top) + env(safe-area-inset-top)); }
+  /* 案内鳥の1行（`Tips4`）は帯とスタミナに重ねず、その下の段の「見わたす」の右に出す */
+  .p4 .st4-tip { top: calc(var(--h4-zoom-top) + env(safe-area-inset-top)); }
 }
 /* 住人と話しているあいだは HUD も隠す（枠の決まりと同じ） */
 .gi-frame[data-talk] .h4 { visibility: hidden; }

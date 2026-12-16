@@ -41,6 +41,7 @@
  */
 
 import { GATHER_SIZE, PROP_SIZE4, TOWN_PX, gatherShape, paintTown4 } from "./v4/town4";
+import { LOT_W4 } from "./v4/island4";
 import { CanvasSource, Container, Graphics, ImageSource, Rectangle, Sprite, Texture, autoDetectRenderer, type Renderer } from "pixi.js";
 
 import { PLACES, type SpotId } from "@/components/island/layout";
@@ -1088,14 +1089,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   await cut(923);
   for (const { id, spot, h, label } of houses) {
     await cut(933);
-    const art = townArt(h);
+    /* Ver.4 の島（`townRules` を持つ）の家は、区画の幅（`LOT_W4`）に収める。いまの島の家は前のまま */
+    const fit = def.townRules ? LOT_W4[id] : undefined;
+    const art = townArt(h, fit);
     const s = place(art, h.x, h.y, { flip: h.flip, label: `house:${id}`, kind: "house" });
     if (s) hitSprites.push({ spot, s });
     /* 当たりは足元の広さから。奥行きのある家は奥にもう1つ（家のうしろへ入りこまない） */
     const r = Math.min(72, h.footprint.w * 0.46);
     obstacles.push({ x: h.x, y: h.y - 8, r });
     if (h.footprint.d > 50) obstacles.push({ x: h.x, y: h.y - h.footprint.d / 2, r });
-    markY.set(spot, h.y - h.h - 36);
+    const g = fit ? gameSize(h.art) : null;
+    markY.set(spot, h.y - (g ? Math.min(h.h, (fit! * g.h * g.anchor[1]) / g.w) : h.h) - 36);
     /* 近景の札は軒に下ろす（interaction.md 1.5）。足元の下の札の家（住んでる人・やってほしいこと）は前に立て札 */
     if (h.signAnchor === "below") addSign({ label, at: "stand", x: h.x, y: h.nearSignAnchorY, top: true, spot });
     else addSign({ label, at: "hang", x: h.x, y: h.nearSignAnchorY, z: h.y + 0.2, spot });
@@ -1145,22 +1149,27 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 街並みの1つ（`town4.json` の鍵）を置く。**目録に同じ鍵の絵が届いていればその絵**（`town4Art`）、届くまでは型で描いた絵。
    * 絵の担当が目録に行を足すだけで、その鍵の物だけが絵に替わる（コードは直さない。`game_v4_district_selftest` の S-6）
    */
-  const townPiece = (key: string, w: number, h: number, x: number, y: number, flip: boolean | undefined, tint = 0): Sprite | null => {
-    const a = town4Art(key, h);
+  const townPiece = (key: string, w: number, h: number, x: number, y: number, flip: boolean | undefined, tint = 0, fitW?: number): Sprite | null => {
+    const a = town4Art(key, h, fitW);
     if (a) return place(a, x, y, { flip, label: key });
     const cv = paintTown4(key, w, h, tint);
     return cv ? townSprite(cv, x, y, flip) : null;
   };
   for (const h of def.homes ?? []) {
     await cut(953);
-    const s = townPiece(h.kind, h.footprint.w, h.h, h.x, h.y, h.flip, h.tint);
+    /* 区画の幅を持つ施設（横に長い絵）は、その幅に収める（`LOT_W4`） */
+    const s = townPiece(h.kind, h.footprint.w, h.h, h.x, h.y, h.flip, h.tint, LOT_W4[h.id]);
     if (!s) continue;
     tag(s, `home:${h.id}`, "prop", () => h.y);
     hitSprites.push({ spot: h.spot ?? `home:${h.id}`, s });
     const r = Math.min(72, h.footprint.w * 0.46);
     obstacles.push({ x: h.x, y: h.y - 8, r });
     if (h.footprint.d > 50) obstacles.push({ x: h.x, y: h.y - h.footprint.d / 2, r });
-    if (h.spot && !markY.has(h.spot)) markY.set(h.spot, h.y - h.h - 36);
+    /* 印は映った屋根の上（区画に収めて背が低くなった施設は、定義の背より低い。絵の読み込みを待たず目録の寸法で出す） */
+    const fit = LOT_W4[h.id];
+    const g = fit ? gameSize(h.kind) : null;
+    const shown = g ? Math.min(h.h, (fit * g.h * g.anchor[1]) / g.w) : h.h;
+    if (h.spot && !markY.has(h.spot)) markY.set(h.spot, h.y - shown - 36);
   }
   /**
    * 採集の置き物（VU-58）。品のアイコンを地面に置かず、「実っている姿」（採れる）と「採ったあとの姿」（戻るのを待つ）を
@@ -4107,8 +4116,26 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const GW = Math.ceil(WORLD.w / CELL);
   const GH = Math.ceil(WORLD.h / CELL);
   const free = new Uint8Array(GW * GH);
+  /**
+   * 建物の足元（`geo.feet`）のまわり、この幅の内に中心がある升を歩けない升にする（升の半分）。
+   * 升の中心だけで見ると、足元の縁が升の中心に重なった建物（カフェの集合住宅の東西の壁が x 1720・2040）で、半分が足元に
+   * 入った升が「歩ける」になる。自動で歩く道はその升の中心（壁の線の上）を通り、壁ぞいに寄るたびに1歩が縮んで角で止まった
+   * （通しのプレイの第3話「コンロで料理を作る」。2026-12-16）。余白が升の半分あれば、歩ける升はどれも丸ごと足元の外にあり、
+   * 升をつないだ道は壁に触れない。橋の予定地（`plot`。建てば渡る）と、空けた足元（幅 0）は見ない。
+   * 着けるかは `site/selftest/walk_grid_selftest.mjs` が数える
+   */
+  const FOOT_PAD = CELL / 2;
   function buildGrid() {
     for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) free[j * GW + i] = clearOf((i + 0.5) * CELL, (j + 0.5) * CELL, 8) ? 1 : 0;
+    for (const f of geo.feet) {
+      const [l, t, r, b] = f.r;
+      if (f.plot || r <= l || b <= t) continue;
+      const i0 = Math.max(0, Math.ceil((l - FOOT_PAD) / CELL - 0.5));
+      const i1 = Math.min(GW - 1, Math.floor((r + FOOT_PAD) / CELL - 0.5));
+      const j0 = Math.max(0, Math.ceil((t - FOOT_PAD) / CELL - 0.5));
+      const j1 = Math.min(GH - 1, Math.floor((b + FOOT_PAD) / CELL - 0.5));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) free[j * GW + i] = 0;
+    }
   }
   buildGrid();
   const cellOf = (x: number, y: number) => [Math.max(0, Math.min(GW - 1, Math.floor(x / CELL))), Math.max(0, Math.min(GH - 1, Math.floor(y / CELL)))];
