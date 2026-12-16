@@ -5,7 +5,8 @@
  *
  * ブラウザは起こさない。判定の式（目標に着いたか・止まったか・合格か）と、台本・ワークフローの形を見る。
  * **対照**: 合格の行に止まりを1つ足すと不合格になる・待ちを止まりに数えない守りを外すと止まりになる・目標の趣味を1つ欠くと届かない・
- * 料理通りの問いで先に選んでいた重ならない項目は外してから答える・ひらがなだけの重なりでは選ばない・席を選ぶ段とほかの施設は受け持たない。
+ * 料理通りの問いで先に選んでいた重ならない項目は外してから答える・ひらがなだけの重なりでは選ばない・席を選ぶ段とほかの施設は受け持たない・
+ * スタミナで断られた店と塔で休みに行く手を外す（`BREAK=tired`）と、その足（「スタミナで断られた」の2つ）だけが落ちる。
  * 本物の運転（書き出し・ブラウザ）は Actions の `game_tour.yml` の `play` の仕事で回る。
  * あわせて、受入の巡回の場面の選びかた（`SCENES=accept`・名指しの場面・物語を進める場面の順）と、場面を絞った行の表を見る。
  */
@@ -179,6 +180,26 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
   ok(pmAt > 0 && goldAt > pmAt, "施設の画面の中の手は、板の金のボタンを2回まで押す決まりより先に見る");
   const reader = tour.slice(tour.indexOf("async function lookPlace("), tour.indexOf("async function pressPlace("));
   ok(reader.length > 100 && !/server|HOOK|__game4|\.right\b|steps/.test(reader), "施設の画面の読み手は、画面の字と押せるかだけを読む（口の答え・確かめの口を読まない）");
+
+  /*
+   * 長い回 2026-12-16（版 47b7d75f・4881秒）の止まり: 第5話「選んだ趣味を1回やる」で、料理通りの席の段に「スタミナが足りません」
+   * （スタミナ 8・入店 12）が出て「この店に入る」が押せず、板を開けては閉じ続けた。そのときの画面の様子の形（席を選ぶ段・問い無し）
+   */
+  const tiredDiner = { place: "diner", phase: null, tired: true, q: null, hint: null, hintButton: false, opts: [] };
+  ok(placeMove(tiredDiner)?.kind === "rest", "スタミナで断られた料理通りの店: 板を閉じ、そばの休む場所で休んでから戻る（長い回 2026-12-16 の第5話の止まり）");
+  ok(placeMove({ place: "tower", tired: true, done: false, shutter: null })?.kind === "rest", "スタミナで断られた塔（のぞく前）: 同じく休む場所で休んでから戻る");
+  ok(placeMove({ ...tiredDiner, tired: false }) === null && placeMove({ place: "tower", tired: false, shutter: null }) === null, "対照: 断られていなければ、席を選ぶ段・のぞく前は受け持たない（入る・撮るは金のボタンの押しかたのまま）");
+  ok(placeMove({ place: "kitchen", tired: true }) === null, "対照: 休みに行くのは入る・撮るでスタミナを使う店と塔だけ（ほかの施設は受け持たない）");
+  /* 画面の断りの1行と、読み手の字がそろっているか（画面の字が替わったら、読み手が気づけずにまた止まる） */
+  for (const f of ["Eatery4.tsx", "Tower4.tsx"]) {
+    const src = readFileSync(join(root, "site/components/game/v4/screens/place", f), "utf8");
+    ok(/`スタミナが足りません\$\{/.test(src) && /className="pl4-foot-line"/.test(src), `${f}: スタミナの断りを、下の1行（pl4-foot-line）に「スタミナが足りません」で出す`);
+  }
+  ok(reader.includes(".u4-full .pl4-foot-line") && reader.includes("/^スタミナが足りません/"), "読み手は、下の1行が「スタミナが足りません」で始まるかを見る");
+  const restAt0 = tour.indexOf('if (pm.kind === "rest")');
+  ok(restAt0 > pmAt && restAt0 < goldAt, "休みに行く手は、板の金のボタンを2回まで押して閉じる決まりより先に見る");
+  const rest = tour.slice(tour.indexOf("async function restNearby("), tour.indexOf("async function advance("));
+  ok(rest.length > 100 && !/advance\(|server\.|\.patch\(|db\./.test(rest), "休む手は、時計を進めず・書類を書き換えず、画面の操作（歩く・休む場所に近づく）と HUD の字だけで戻す");
 }
 
 {
