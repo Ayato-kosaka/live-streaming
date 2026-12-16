@@ -44,6 +44,7 @@ import {CHAPTERS4} from "./chapter";
 import {recoverMs, slotWait} from "./cooldown";
 import {rng, seedOf} from "./daily";
 import {K} from "./k.gen";
+import {itemDone4, storyId4} from "./items";
 import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
 import {endPlay, stepPlay, type StepOut} from "./play";
 import {
@@ -277,6 +278,7 @@ export type Pool4 = {d: QuizDish4; w: number};
  * @param {number} lv 美食家の習熟度
  * @param {QuizDish4[]} dishes 店と料理の一覧
  * @param {QuizQ4[]} stock 在庫
+ * @param {Set<string> | null} owned 持っている料理（null なら絞らない）
  * @return {Pool4[]} 引く対象
  */
 export function poolOf(
@@ -284,16 +286,29 @@ export function poolOf(
   lv: number,
   dishes: readonly QuizDish4[] = QUIZ_DISHES4,
   stock: readonly QuizQ4[] = QUIZ_STOCK4,
+  owned: ReadonlySet<string> | null = null,
 ): Pool4[] {
   const out: Pool4[] = [];
   for (const d of dishes) {
     const r = RARITY4[d.id];
     if (!r || !street.cities.includes(d.city)) continue;
+    /* 飲食店街に出るのは、レシピ屋で買って物語を終えた料理だけ（V-C04-7。決定の記録 0092） */
+    if (owned && !owned.has(d.id)) continue;
     if (!servable(d.id, stock)) continue;
     const w = weightOf(r, lv);
     if (w > 0) out.push({d, w});
   }
   return out;
+}
+
+/**
+ * **持っている料理**（レシピ屋で買って、物語 `dish:<料理>` を終えた料理。V-C04-7。決定の記録 0092）。
+ * @param {Life4} s 書類
+ * @return {Set<string>} 料理
+ */
+export function ownedDishes4(s: Life4): Set<string> {
+  return new Set(QUIZ_DISHES4.map((d) => d.id)
+    .filter((id) => itemDone4(s, storyId4("dish", id))));
 }
 
 /**
@@ -364,6 +379,7 @@ export function backAtOf(usedAt: number): number {
  * @param {number} seat 席の番号
  * @param {number} backAt 席が戻った時刻
  * @param {number} lv 美食家の習熟度
+ * @param {Set<string> | null} owned 持っている料理（null なら絞らない）
  * @return {QuizDish4 | null} 料理
  */
 export function seatDish(
@@ -373,8 +389,9 @@ export function seatDish(
   seat: number,
   backAt: number,
   lv: number,
+  owned: ReadonlySet<string> | null = null,
 ): QuizDish4 | null {
-  const pool = poolOf(street, lv);
+  const pool = poolOf(street, lv, QUIZ_DISHES4, QUIZ_STOCK4, owned);
   return drawSeat(pool, island, uid, street, seat, backAt, new Set());
 }
 
@@ -420,6 +437,7 @@ function drawSeat(
  * @param {number[]} times 席ごとの使った時刻（`seatTimes`）
  * @param {number} lv 美食家の習熟度
  * @param {number} now いま
+ * @param {Set<string> | null} owned 持っている料理（null なら絞らない）
  * @return {(QuizDish4 | null)[]} 席の番号の順の料理
  */
 export function streetDishes(
@@ -429,8 +447,9 @@ export function streetDishes(
   times: readonly number[],
   lv: number,
   now: number,
+  owned: ReadonlySet<string> | null = null,
 ): (QuizDish4 | null)[] {
-  const pool = poolOf(street, lv);
+  const pool = poolOf(street, lv, QUIZ_DISHES4, QUIZ_STOCK4, owned);
   const ms = seatMs();
   const out: (QuizDish4 | null)[] = times.map(() => null);
   const taken = new Set<string>();
@@ -593,7 +612,8 @@ export function enterShop(
     const times = seatTimes(s.local?.[island], street.id);
     if (slotWait(times[req.seat], seatMs(), now) > 0) return {why: "seat"};
     const lv = gourmetLevel(s);
-    const d = streetDishes(island, uid, street, times, lv, now)[req.seat];
+    const d = streetDishes(island, uid, street, times, lv, now,
+      ownedDishes4(s))[req.seat];
     if (!d) return {why: "seat"};
     if (req.dish !== undefined && req.dish !== d.id) return {why: "gone"};
     const qs = makePlan(seed >>> 0, d.id, recentOf(s, d.id), stock);
@@ -839,6 +859,7 @@ export function gourmetView(
   const ms = seatMs();
   const l = s.local?.[island];
   const p = s.play?.gourmet;
+  const owned = ownedDishes4(s);
   return {
     open,
     level: lv,
@@ -849,7 +870,7 @@ export function gourmetView(
     editMin: editMs4(lv) / 60_000,
     streets: open ? streetsOf4(island).map((st) => {
       const times = seatTimes(l, st.id);
-      const ds = streetDishes(island, uid, st, times, lv, now);
+      const ds = streetDishes(island, uid, st, times, lv, now, owned);
       return {
         id: st.id,
         name: st.name,

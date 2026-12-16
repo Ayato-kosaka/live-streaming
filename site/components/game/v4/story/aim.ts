@@ -19,12 +19,11 @@ import { keeperStand } from "../../keepers";
 import type { XY } from "../../islands/types";
 import { GATHER4, ISLAND4, RESTS4, placeOf, restNear, type DistrictId4 } from "../district";
 import { waitLeft } from "./left";
+import { scriptChapter, stepOf, storyLabel } from "./items";
 import {
   ISLE_WORDS,
   NPCS,
-  STEPS,
   STORY_WHY,
-  chapterLabel,
   goLead,
   guideAct,
   talkAct,
@@ -80,10 +79,11 @@ export type Here = {
  */
 export const CHAPTER_STEPS: Readonly<Record<string, readonly string[]>> = {
   c1: ["talk:bird.c1", "memory:c1", "go:hostel", "talk:nextlevel.c1", "k77:pick", "k77:shake", "talk:nextlevel.c1end"],
-  c2: ["go:busstop", "talk:takashi.c2", "k77:dispatch", "memory:c2", "talk:takashi.c2end"],
+  c2: ["go:busstop", "talk:takashi.c2", "memory:trip:tirana.2", "k77:dispatch", "memory:c2", "talk:takashi.c2end"],
   c3: [
-    "go:kitchen", "talk:chef.c3", "reward:recipe:assassins-pasta", "k77:cook", "talk:nextlevel.c3", "memory:c3", "k77:eat",
-    "open:book", "wear:dish", "k77:receiveTrip", "talk:chef.c3end",
+    "go:kitchen", "talk:chef.c3", "reward:recipe:assassins-pasta", "memory:recipe:assassins-pasta.5", "k77:cook",
+    "memory:recipe:assassins-pasta.8", "talk:nextlevel.c3", "memory:c3", "k77:eat", "open:book", "wear:dish", "k77:receiveTrip",
+    "talk:chef.c3end",
   ],
   c4: [
     "talk:nextlevel.c4", "tap:dishes", "memory:c4", "k77:sellShop", "go:market", "go:recipe", "talk:fred.c4", "k77:buyRecipe",
@@ -105,7 +105,7 @@ export const CHAPTER_STEPS: Readonly<Record<string, readonly string[]>> = {
     "talk:bird.c7", "go:store", "go:diner-back", "talk:kitten.c7", "memory:c7", "go:petshop", "k77:adoptPet", "k77:petCare",
     "wear:pet", "talk:bird.c7end",
   ],
-  bread: [
+  "recipe:hottarakashi-bread": [
     "talk:fred.bread", "memory:bread1", "go:market", "own:flour:2", "go:kitchen", "talk:chef.bread", "quiz:water", "tap:knead",
     "wait:ferment", "tap:lid", "memory:bread2", "wait:rest", "tap:bake", "memory:bread3", "reward:recipe:hottarakashi-bread",
   ],
@@ -115,12 +115,12 @@ export const CHAPTER_STEPS: Readonly<Record<string, readonly string[]>> = {
 
 /** 手順の種類（台本に無い id は null） */
 export function kindOf(step: string): StepScript["kind"] | null {
-  return Object.hasOwn(STEPS, step) ? STEPS[step].kind : null;
+  return stepOf(step)?.kind ?? null;
 }
 
 /** 手順の台本を、種類を決めて引く */
 function scriptOf<K extends StepScript["kind"]>(step: string, kind: K): Extract<StepScript, { kind: K }> | null {
-  const s = Object.hasOwn(STEPS, step) ? STEPS[step] : null;
+  const s = stepOf(step);
   return s && s.kind === kind ? (s as Extract<StepScript, { kind: K }>) : null;
 }
 
@@ -159,11 +159,11 @@ export function bandStep(story: StoryNow): StepNow | null {
  * @return 字（台本に無い手順は null）
  */
 export function actOf(st: StepNow): string | null {
-  const s = Object.hasOwn(STEPS, st.step) ? STEPS[st.step] : null;
+  const s = stepOf(st.step);
   if (!s) return null;
   switch (s.kind) {
     case "guide":
-      return guideAct(s, st.chapter);
+      return guideAct(s, scriptChapter(st.chapter));
     case "talk":
     case "quiz":
       return talkAct(s.who);
@@ -295,7 +295,7 @@ function gatherAim(kind: string, points: readonly PointNow[]): Aim | null {
  */
 export function aimOf(st: StepNow | null, here: Pick<Here, "district" | "points">, done: readonly string[] = []): Aim | null {
   if (!st) return null;
-  const s = Object.hasOwn(STEPS, st.step) ? STEPS[st.step] : null;
+  const s = stepOf(st.step);
   if (!s) return null;
   switch (s.kind) {
     case "talk":
@@ -484,7 +484,7 @@ export function wantOf(story: StoryNow, here: Here): Want | null {
  */
 export function wantLabel(w: Want): string {
   if (w.kind === "talk" || w.kind === "recall") return talkAct(w.who);
-  const s = STEPS[w.st.step];
+  const s = stepOf(w.st.step)!;
   if (s.kind === "wear") return ISLE_WORDS.wear;
   return actOf(w.st) ?? "";
 }
@@ -637,7 +637,7 @@ export function doneLine(got: SteppedNow | null | undefined): string | null {
     const r = scriptOf(`reward:recipe:${got.recipe}`, "reward");
     return `${r ? r.recipe : got.recipe}のレシピが開きました。`;
   }
-  if (got.finished) return `${chapterLabel(got.chapter)}、おしまい。`;
+  if (got.finished) return `${storyLabel(got.chapter)}、おしまい。`;
   return null;
 }
 
@@ -667,7 +667,7 @@ export function whyLine(why: string, st: StepNow, story: StoryNow | null | undef
  */
 export function goLeadOf(st: StepNow): Line | null {
   const s = scriptOf(st.step, "go");
-  return s ? (goLead(s, st.chapter) ?? null) : null;
+  return s ? (goLead(s, scriptChapter(st.chapter)) ?? null) : null;
 }
 
 /**

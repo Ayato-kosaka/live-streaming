@@ -344,7 +344,7 @@ function check(m, text) {
     const shelf = [{ id: "a", price: 900 }, { id: "b", price: 200 }];
     ok("store", m.recipeStart(storyAt("c4", "k77:buyRecipe", ["c1", "c2", "c3"]), shelf, 400) === "b", "「レシピを買う」で、買えるレシピを選んだ形で開かない");
     ok("store", m.recipeStart(storyAt("c4", "talk:fred.c4", ["c1", "c2", "c3"]), shelf, 400) === null, "ほかの手順で、レシピ屋が選んだ形で開く");
-    ok("store", stripComments(text["RecipeShop4.tsx"]).includes("useState<string | null>(() => recipeStart(view.story ?? null, shelf, view.coins))"), "レシピ屋の画面が、最初の選びに recipeStart を使っていない");
+    ok("store", stripComments(text["RecipeShop4.tsx"]).includes("const id = recipeStart(view.story ?? null, recipes, view.coins);") && stripComments(text["RecipeShop4.tsx"]).includes('return id ? { kind: "recipe", id } : null;'), "レシピ屋の画面が、最初の選びに recipeStart を使っていない");
     const s = stripComments(text["Store4.tsx"]);
     ok("store", s.includes("storeStart(") && s.includes("useState<Tab>(start.tab)") && s.includes("useState<string | null>(start.pick)"), "売店の画面が、最初の札と選びに storeStart を使っていない");
   }
@@ -409,13 +409,13 @@ function check(m, text) {
     }
     /* ほかの章の会話（第3話のあとに始まるパンの章の「フレッドと話す」）は、レシピを買うあいだ借りない。帯の会話は借りる */
     const buy = storyAt("c4", "k77:buyRecipe", ["c1", "c2", "c3"]);
-    const bread = { ...buy, open: [...buy.open, step("bread", "talk:fred.bread")] };
-    ok("only", m.wantOff(bread, HERE0, { kind: "talk", st: step("bread", "talk:fred.bread") }), "レシピを買う手順で、パンの章の「フレッドと話す」が決めるボタンを取る");
+    const bread = { ...buy, open: [...buy.open, step("recipe:hottarakashi-bread", "talk:fred.bread")] };
+    ok("only", m.wantOff(bread, HERE0, { kind: "talk", st: step("recipe:hottarakashi-bread", "talk:fred.bread") }), "レシピを買う手順で、パンの章の「フレッドと話す」が決めるボタンを取る");
     const fred = storyAt("c4", "talk:fred.c4", ["c1", "c2", "c3"]);
     ok("only", !m.wantOff(fred, HERE0, { kind: "talk", st: fred.step }), "帯の会話（フレッドと話す）を返している");
     const cook40 = { ...storyAt("c4", "k77:n:cook:40", ["c1", "c2", "c3"]) };
     /* 料理を作る手順（40回）のあいだは、パンの章の会話も借りない（決めるボタンは「料理を作る」の1つ。まとめ役の決定 2026-12-16 の3） */
-    ok("only", m.wantOff({ ...cook40, open: [...cook40.open, step("bread", "talk:fred.bread")] }, HERE0, { kind: "talk", st: step("bread", "talk:fred.bread") }), "料理40回の手順で、パンの章の会話が決めるボタンを取る");
+    ok("only", m.wantOff({ ...cook40, open: [...cook40.open, step("recipe:hottarakashi-bread", "talk:fred.bread")] }, HERE0, { kind: "talk", st: step("recipe:hottarakashi-bread", "talk:fred.bread") }), "料理40回の手順で、パンの章の会話が決めるボタンを取る");
     ok("only", stripComments(text["Layer4.tsx"]).includes("const want = wantOff(story, here, want0) ? null : want0;"), "物語の層が、借りるかに wantOff を使っていない");
     const eat = m.boardStepOf(storyAt("c3", "k77:eat", ["c1", "c2"]));
     ok("only", eat?.board === "bag" && !!eat.act, "食べる手順に、持ち物を開く決めるボタンが無い");

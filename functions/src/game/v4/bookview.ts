@@ -137,7 +137,7 @@ export type BookItem4 = {
    */
   own?: true;
   /**
-   * まだ開いていないレシピの開き方（料理の部の影絵だけ）。`story` は物語で開く（`STORY_RECIPES4`）、
+   * まだ開いていないレシピの開き方（料理の部の影絵だけ）。`story` は章が渡す（`CHAPTER_ITEMS4.recipe`）、
    * `shop` はレシピ屋で買う。どの料理かは明かさない（鍵・名前は返さない）
    */
   how?: "shop" | "story";

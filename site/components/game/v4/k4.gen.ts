@@ -1,6 +1,6 @@
 /* eslint-disable */
 /**
- * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-80 の 73 件）
+ * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-81 の 74 件）
  *
  * `functions/tools/v4k.mjs --write` が、正本の値と、運営の定数のページ（`Rules4.tsx`。V-X04-1）に出す欄を写したもの。
  * ずれたら `node functions/tools/v4k.mjs --check` と `functions/selftest/game_v4_pages_selftest.mjs` が落ちる。
@@ -57,7 +57,7 @@ export const K4: Readonly<Record<string, K4Row>> = {
   "K-25": {"what":"都市と乗り物の段を開く旅歩きのレベル","value":{"cities":[1,1,2,3,4,5],"vehicles":{"walk":1,"bus":1,"mini":2,"flix":4}},"how":"試算で確定","bal":["BAL-09","BAL-08"]},
   "K-26": {"what":"旅歩きの経験値","value":{"walk":6,"bus":20,"mini":45,"flix":90},"how":"試算で確定","bal":["BAL-35","BAL-08"]},
   "K-32": {"what":"クッキングの経験値","value":{"base":7,"perStar":2},"how":"試算で確定","bal":["BAL-25"]},
-  "K-33": {"what":"レシピの値段","value":{"byTier":[150,300,450,600,800,1000]},"how":"試算で確定","bal":["BAL-13","BAL-14"]},
+  "K-33": {"what":"レシピ屋の値段（レシピ・行き先・料理）","value":{"byTier":[150,300,450,600,800,1000],"trip":[0,150,300,450,600,800],"dish":{"common":100,"uncommon":200,"rare":400}},"how":"試算で確定","bal":["BAL-13","BAL-14"]},
   "K-34": {"what":"美食家のクイズの問題数・選択肢の数・制限時間","value":{"questions":3,"choices":5,"correct":2,"secPerQuestion":16.7},"how":"試作で確定","fixed":{"keys":["secPerQuestion"],"by":"あやと（2026-12-12。試作で確認）"},"range":"1問の秒は 16.7 で確定。ほかの欄は、問題 3・選択肢 4〜6（正しいもの 2）。1問 16.7秒のまま2問にすると1回が 33.4秒で BAL-03 が落ちる（前の試算では、問題数 × 1問の秒が 30秒で BAL-03、80秒で BAL-15・BAL-16 が落ちた）。4問は、クッキングを並行にした 2026-12-12 の試算で、星5 が出やすくなって BAL-26 と BAL-25 が落ちた","bal":["BAL-15","BAL-03","BAL-16"]},
   "K-35": {"what":"選んだ正誤から星への段階の点","value":{"perQuestion":"正しい項目 +1・誤り −1（0〜2点）","starAt":[0,2,3,5,6]},"how":"試作で確定","range":"合計点の区切りは試作で決める（全部まちがえた1回は星1。V-C05-4）","bal":["BAL-25"]},
   "K-36": {"what":"問題の在庫の最少の数と、直近に解いた問題を避ける範囲","value":{"minStock":12,"avoidRecent":6},"how":"試作で確定","range":"在庫 9〜15問（1回3問の3〜5回ぶん）・避ける範囲 直近 6問","bal":[],"check":"確かめ表 CK-2"},
@@ -105,4 +105,5 @@ export const K4: Readonly<Record<string, K4Row>> = {
   "K-78": {"what":"島民レベルの、次の段に要る島民経験値の表と上限（3つ目より先の趣味はデイリーの島民経験値で開く形）","value":{"need":[150,600,1100,1000,1100],"growAfter":50,"cap":null},"how":"試算で確定","bal":["BAL-34","BAL-35","BAL-31"]},
   "K-79": {"what":"名所写真家の撮影の、ふつうの腕前の押す時刻のずれ・1回の当たりの上限・枠の大きさと動き・続けて押せない間・時刻の言い分の余裕","value":{"skillSdMs":492,"hitMax":0.95,"frame":{"w":0.42,"h":0.46},"swing":0.8,"hitR":0.9,"jitter":0.03,"freezeMs":700,"netMs":5000,"minRate":0.5},"how":"試作で確定","by":"運営（試作で確かめた値。PR #1805 の実装に置いた値を、値を変えずに移した。2026-12-13）","range":"—（試作の台で確かめた値のまま。見直すのはふつうの腕前の押す時刻のずれ σ で、テスターの手ざわりで当たりが K-40 より多い・少ないときに、この1つで判定の幅がまとめて動く。PR #1805 の依頼事項4）","bal":[],"check":"実装の自己テスト（game_v4_photo の PH-5〜PH-8・TM-1・SIM-1・CAM）"},
   "K-80": {"what":"クッキングの、島を離れているあいだ次の合図の手前で止める間・合図を出してよい早さ・出した合図の締め切りに足す通信の幅","value":{"holdMs":3000,"earlyMs":1000,"netMs":5000},"how":"試作で確定","by":"運営（試作で確かめた値。PR #1806 の実装に置いた値を、値を変えずに移した。2026-12-13）","range":"—（試作の台で確かめた値のまま）","bal":[],"check":"実装の自己テスト（game_v4_cook の CK-3・RS-2〜RS-4・PROTO-1）"},
+  "K-81": {"what":"中身の物語（レシピの物語）の待つ手順の長さ（ほったらかしパンは VS-20 の8時間・2時間で、ここに入れない）","value":{"min":{"recipe:choco-cheesecake.10":10,"recipe:cheese-olive-focaccia.6":180,"recipe:tavce-gravce.5":480,"recipe:biryani.8":480,"recipe:chicken-couscous.8":10,"recipe:okonomiyaki.7":480}},"how":"試算で確定","by":"運営（決定の記録 0092 の実装。2026-12-16）","bal":[],"check":"実装の自己テスト（game_v4_items の IT-6）"},
 };

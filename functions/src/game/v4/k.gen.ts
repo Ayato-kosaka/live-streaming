@@ -1,6 +1,6 @@
 /* eslint-disable */
 /**
- * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-80 の 73 件）
+ * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-81 の 74 件）
  *
  * `functions/tools/v4k.mjs --write` が、正本の値（`value`）だけを写したもの。
  * ずれたら `functions/selftest/game_v4_migrate_selftest.mjs` が落ちる。
@@ -58,8 +58,8 @@ export const K = {
   "K-26": {"walk":6,"bus":20,"mini":45,"flix":90},
   /** クッキングの経験値 */
   "K-32": {"base":7,"perStar":2},
-  /** レシピの値段 */
-  "K-33": {"byTier":[150,300,450,600,800,1000]},
+  /** レシピ屋の値段（レシピ・行き先・料理） */
+  "K-33": {"byTier":[150,300,450,600,800,1000],"trip":[0,150,300,450,600,800],"dish":{"common":100,"uncommon":200,"rare":400}},
   /** 美食家のクイズの問題数・選択肢の数・制限時間 */
   "K-34": {"questions":3,"choices":5,"correct":2,"secPerQuestion":16.7},
   /** 選んだ正誤から星への段階の点 */
@@ -154,4 +154,6 @@ export const K = {
   "K-79": {"skillSdMs":492,"hitMax":0.95,"frame":{"w":0.42,"h":0.46},"swing":0.8,"hitR":0.9,"jitter":0.03,"freezeMs":700,"netMs":5000,"minRate":0.5},
   /** クッキングの、島を離れているあいだ次の合図の手前で止める間・合図を出してよい早さ・出した合図の締め切りに足す通信の幅 */
   "K-80": {"holdMs":3000,"earlyMs":1000,"netMs":5000},
+  /** 中身の物語（レシピの物語）の待つ手順の長さ（ほったらかしパンは VS-20 の8時間・2時間で、ここに入れない） */
+  "K-81": {"min":{"recipe:choco-cheesecake.10":10,"recipe:cheese-olive-focaccia.6":180,"recipe:tavce-gravce.5":480,"recipe:biryani.8":480,"recipe:chicken-couscous.8":10,"recipe:okonomiyaki.7":480}},
 } as const;

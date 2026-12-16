@@ -50,7 +50,8 @@ import { V4Defs } from "../ui";
 import MemoryCard from "./MemoryCard";
 import { OpenStep, Quiz3, TapStep, WaitStep } from "./Steps";
 import { Say, TalkPage } from "./Talk";
-import { GREET, ISLE_WORDS, NPCS, STEPS, hadLine, resumeLine, talkAct, type Line, type Who } from "./script";
+import { GREET, ISLE_WORDS, NPCS, hadLine, resumeLine, talkAct, type Line, type Who } from "./script";
+import { stepOf } from "./items";
 import {
   aimKey,
   aimOf,
@@ -295,12 +296,12 @@ export default function Layer4(host: StoryHost4) {
   /** 借りたボタンを押した */
   const begin = (w: Want) => {
     if (w.kind === "talk") {
-      const s = STEPS[w.st.step];
+      const s = stepOf(w.st.step)!;
       if (s.kind === "talk") open({ kind: "talk", st: w.st, who: w.who, lines: s.lines, i: 0 });
       return;
     }
     if (w.kind === "recall") return open({ kind: "recall", line: w.line });
-    const s = STEPS[w.st.step];
+    const s = stepOf(w.st.step)!;
     if (s.kind === "memory") return open({ kind: "memory", st: w.st });
     if (s.kind === "open") return s.lead && !seen.current.has(stepKey(w.st)) ? open({ kind: "open", st: w.st }) : openBoard(w.st);
     if (s.kind === "wear") return s.lead && !seen.current.has(stepKey(w.st)) ? open({ kind: "wear", st: w.st }) : openWear(w.st);
@@ -518,7 +519,7 @@ export default function Layer4(host: StoryHost4) {
       started.current = true;
       if (startKey === "greet") return open({ kind: "greet", i: 0 });
       const st = storyRef.current?.step;
-      const s = STEPS[FIRST_TALK];
+      const s = stepOf(FIRST_TALK)!;
       if (st && st.step === FIRST_TALK && s.kind === "talk") open({ kind: "talk", st, who: s.who, lines: s.lines, i: 0, auto: true });
     }, fly);
     return () => {
@@ -538,7 +539,7 @@ export default function Layer4(host: StoryHost4) {
   const resumeRef = useRef<Who | null>(null);
   {
     const st = story && !fresh ? bandStep(story) : null;
-    const s = st ? STEPS[st.step] : null;
+    const s = st ? stepOf(st.step)! : null;
     resumeRef.current = s && s.kind === "talk" ? s.who : null;
   }
   const resumed = useRef(false);
@@ -751,11 +752,11 @@ function titleOf(p: Panel): string {
     case "lines":
       return NPCS[p.lines[0].who].name;
     case "memory": {
-      const s = STEPS[p.st.step];
+      const s = stepOf(p.st.step)!;
       return s.kind === "memory" ? s.memory.title : ISLE_WORDS.memory;
     }
     default: {
-      const s = STEPS[p.st.step];
+      const s = stepOf(p.st.step)!;
       return s.kind === "quiz" ? talkAct(s.who) : s.kind === "memory" || s.kind === "talk" ? "" : s.act;
     }
   }
@@ -823,11 +824,11 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
         </>
       );
     case "memory": {
-      const s = STEPS[p.st.step];
+      const s = stepOf(p.st.step)!;
       return s.kind === "memory" ? <MemoryCard key={p.st.step} m={s.memory} busy={busy} onDone={() => onStep(p.st)} /> : null;
     }
     case "open": {
-      const s = STEPS[p.st.step];
+      const s = stepOf(p.st.step)!;
       return s.kind === "open" ? (
         <>
           <OpenStep s={s} busy={busy} onDone={() => onOpen(p.st)} />
@@ -836,7 +837,7 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
       ) : null;
     }
     case "wear": {
-      const s = STEPS[p.st.step];
+      const s = stepOf(p.st.step)!;
       return s.kind === "wear" ? (
         <>
           {s.lead ? <Say line={s.lead} /> : null}
@@ -850,7 +851,7 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
     }
     case "step": {
       const st = p.st;
-      const s = STEPS[st.step];
+      const s = stepOf(st.step)!;
       const done = () => onStep(st);
       let body: ReactNode = null;
       switch (s.kind) {
