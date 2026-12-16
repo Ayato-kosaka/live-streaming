@@ -13,7 +13,12 @@
  * 止まった。型の検査もビルドも、目的地へ升がつながっているかを見る確かめ（`story_reach_selftest`）も通っていた。
  * **升がつながっていても、歩く人が着くとは限らない。**
  *
- * ## 何を見ているか（足は4本）
+ * 2026-12-16 の調べ（第4話「あまいものを拾う」）で、市場の石の橋の南東の角 (1711,1558) でも止まると分かった。
+ * 升の中心は橋の上なのに升の一部が川にかかり、環状の大通りの南西側から巣箱へ向かう道が、橋のふちと川の岸の作る角に挟まった
+ * （町の西半分の 4,750 の出発点のうち 53 本）。北西の角 (1632,1465) では、見通しの両端の1升を 8 刻みで見ていたので、
+ * 岸と橋のふちの幅 1〜3 の切れ込みを飛び越えて「見通せる」と返し、同じく止まった。
+ *
+ * ## 何を見ているか（足は6本）
  *
  *  1. text    描き手の `buildGrid` が、建物の足元のまわり `FOOT_PAD`（升の半分以上）の升を歩けない升にしている
  *  2. inside  Ver.4 の島（予定地が空いた島と、みな建った島）とバルカンの島で、歩ける升がどれも丸ごと建物の足元の外にある（升の四隅の内側が足元に入らない）
@@ -22,15 +27,26 @@
  *             降り立つ点・広場・宿の中庭の口・台所から、すべての遊び場と、島の画面が足す点（行き先・飲食店街・採集の場所）へ
  *             回して、`ARRIVE_STOP` の内で止まる。予定地の空いた島（物語のはじめ）では、採集の場所どうしも歩く
  *             （料理の食材を拾ってから揺すりに行く道。12/16 に止まった道）
+ *  5. edge    描き手の `buildGrid` が、升の中心から `EDGE_PAD`（8 以上）の8点がどれも歩けるときだけ歩ける升にし、
+ *             見通し `sees` が両端の1升を `SEE_FINE`（2 以下）刻みで歩けるか見ていて、歩く人が次の点へ 14 手前で
+ *             切り替えるのは次の点を見通せるときだけ（見通せなければ 6 まで寄る）
+ *  6. bridge  Ver.4 の島の開いた橋ごとに、両たもとのまわり（半径 300・24 刻み、たもとより外）の当たりの外の点から、
+ *             対岸のたもとの先へ歩いて着く（川の角に挟まってあきらめない）
  *
  * 島の定義と当たり（`layout.ts` の `makeGeo`）は読むだけ。通れない円は描き手と同じ式（家・施設・飾り・柱・広場の目印）。
  * 乱数で置く木と、住人の円は入れない（`story_reach_selftest` と同じ割り切り）。
  *
  * ## 対照（わざと壊すと、その足だけが落ちる）
  *
- * - `nopad`  余白を 0 に戻す（いままでの升）→ inside と walk が落ちる（採集の場所どうしの道が、カフェの角で止まる）
+ * - `nopad`  足元の余白と升の縁の余白を 0 に戻す（いままでの升。縁の余白は足元も「歩けない」と見るので、片方だけ外しても
+ *            足元に掛かる升は出ない）→ inside と walk が落ちる（採集の場所どうしの道が、カフェの角で止まる）
  * - `wide`   余白を升の6倍にする（路地や石段が升の上でふさがる）→ reach が落ちる
  * - `notext` 描き手の字から足元の余白の行を外す → text が落ちる
+ * - `noedge` 升の縁の余白を 0 に戻す（升の中心だけで見る）→ bridge が落ちる（市場の石の橋の南東の角）
+ * - `nofine` 見通しの両端を 8 刻みに戻す → bridge が落ちる（市場の石の橋の北西の角）
+ * - `nocut`  次の点への切り替えを見通しなしに戻す（14 手前でいつも切り替える）→ walk が落ちる（採集の場所どうしの道が、
+ *            市場の石の橋の南東の角 (1709,1552) で止まる）
+ * - `noedgetext` 描き手の字から縁の余白・細かい見通し・切り替えの見通しを外す → edge が落ちる
  */
 
 import { readFileSync } from "node:fs";
@@ -87,6 +103,33 @@ function padOf(text) {
   return m && loop ? CELL / Number(m[1]) : null;
 }
 
+/** 描き手の字から、升の縁の余白（`EDGE_PAD`）を読む。8点を見て升に写していなければ null */
+function edgeOf(text) {
+  const s = strip(text);
+  const m = /const EDGE_PAD = (\d+);/.exec(s);
+  const at = /const EDGE_AT = \[([^;]*)\] as const;/.exec(s);
+  const pts = at ? at[1].match(/\[-?1, -?[01]\]|\[0, -?1\]/g) ?? [] : [];
+  const fn = /const edgeOk = \(x: number, y: number\) => EDGE_AT\.every\(\(\[a, b\]\) => walkable\(x \+ a \* EDGE_PAD, y \+ b \* EDGE_PAD\)\);/.test(s);
+  const g = s.indexOf("function buildGrid(");
+  const used = g >= 0 && /free\[j \* GW \+ i\] = clearOf\([^;]*\) && edgeOk\(\(i \+ 0\.5\) \* CELL, \(j \+ 0\.5\) \* CELL\) \? 1 : 0;/.test(s.slice(g, g + 400));
+  return m && new Set(pts).size === 8 && fn && used ? Number(m[1]) : null;
+}
+
+/** 描き手の字から、次の点へ 14 手前で切り替えるのを、次の点を見通せるときだけにしているかを読む */
+function cutOf(text) {
+  const s = strip(text);
+  return s.includes("if (d < 6 || (me.path.length && d < 14 && sees(me.x, me.y, me.path[0].x, me.path[0].y))) me.target = me.path.shift() ?? null;");
+}
+
+/** 描き手の字から、見通しの両端の1升で歩けるかを見る刻み（`SEE_FINE`）を読む。見ていなければ null */
+function fineOf(text) {
+  const s = strip(text);
+  const m = /const SEE_FINE = (\d+);/.exec(s);
+  const at = s.indexOf("const sees = (");
+  const loop = at >= 0 && /for \(let s = SEE_FINE; s < Math\.min\(d, CELL\); s \+= SEE_FINE\) \{\s*if \(!walkable\(ax[^;]*\)\) return false;\s*if \(!walkable\(bx[^;]*\)\) return false;/.test(s.slice(at, at + 600));
+  return m && loop ? Number(m[1]) : null;
+}
+
 /* ---------------------------------------------------------------- 描き手と同じ当たり */
 
 /** 通れない円（描き手の `obstacles` のうち、島の定義から決まるもの） */
@@ -118,7 +161,7 @@ function obstaclesOf(def) {
  * 島1つぶんの歩き（描き手の `buildGrid`・`plan`・`stepMe` と同じ式）。
  * @param bare 予定地の足元を空ける（Ver.4 の島は、置かれていない予定地を描かず、足元を歩ける所に戻す。描き手の `freeFoot`）
  */
-function worldOf(def, pad, bare) {
+function worldOf(def, pad, bare, edge = 0, fine = 0, cut = false) {
   const geo = LAY.makeGeo(def);
   if (bare) for (const f of geo.feet) if (f.id.startsWith("plot:")) f.r = [0, 0, 0, 0];
   const obs = obstaclesOf(def);
@@ -127,7 +170,10 @@ function worldOf(def, pad, bare) {
   const GH = Math.ceil(def.world.h / CELL);
   const free = new Uint8Array(GW * GH);
   const clearOf = (x, y, p) => walkable(x, y) && obs.every((o) => Math.hypot(x - o.x, (y - o.y) * 2) >= o.r + p);
-  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) free[j * GW + i] = clearOf((i + 0.5) * CELL, (j + 0.5) * CELL, 8) ? 1 : 0;
+  /* 描き手の `edgeOk`: 升の中心から edge の8点（四隅と上下左右）がどれも歩ける */
+  const AROUND = [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]];
+  const edgeOk = (x, y) => !edge || AROUND.every(([a, b]) => walkable(x + a * edge, y + b * edge));
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) free[j * GW + i] = clearOf((i + 0.5) * CELL, (j + 0.5) * CELL, 8) && edgeOk((i + 0.5) * CELL, (j + 0.5) * CELL) ? 1 : 0;
   const feet = geo.feet.filter((f) => !f.plot && f.r[2] > f.r[0] && f.r[3] > f.r[1]);
   if (pad > 0) {
     for (const f of feet) {
@@ -163,6 +209,13 @@ function worldOf(def, pad, bare) {
   }
   const sees = (ax, ay, bx, by) => {
     const d = Math.hypot(bx - ax, by - ay);
+    /* 描き手の `SEE_FINE`: 両端の1升は細かい刻みで歩けるかを見る */
+    if (fine > 0) {
+      for (let s = fine; s < Math.min(d, CELL); s += fine) {
+        if (!walkable(ax + ((bx - ax) * s) / d, ay + ((by - ay) * s) / d)) return false;
+        if (!walkable(bx - ((bx - ax) * s) / d, by - ((by - ay) * s) / d)) return false;
+      }
+    }
     const n = Math.ceil(d / 8);
     for (let k = 1; k < n; k++) {
       const t = k / n;
@@ -295,7 +348,7 @@ function worldOf(def, pad, bare) {
       const ex = me.target.x - me.x;
       const ey = me.target.y - me.y;
       const d = Math.hypot(ex, ey);
-      if (d < (me.path.length ? 14 : 6)) {
+      if (d < 6 || (me.path.length && d < 14 && (!cut || sees(me.x, me.y, me.path[0].x, me.path[0].y)))) {
         me.target = me.path.shift() ?? null;
         continue;
       }
@@ -366,7 +419,7 @@ function worldOf(def, pad, bare) {
     }
     return seen;
   }
-  return { geo, feet, free, GW, GH, walk, flood };
+  return { geo, feet, free, GW, GH, walk, flood, walkable, clearOf };
 }
 
 /** 着いたか（描き手が足あとを消す近さ。縦 1.4 倍の物差し） */
@@ -374,7 +427,10 @@ const arrived = (x, y, tx, ty) => Math.hypot(x - tx, (y - ty) * 1.4) < ARRIVE_ST
 
 /* ---------------------------------------------------------------- 確かめ */
 
-const LEGS = ["text", "inside", "reach", "walk"];
+const LEGS = ["text", "inside", "reach", "walk", "edge", "bridge"];
+/** 橋のたもとのまわりの出発点（半径と刻み） */
+const BRIDGE_R = 300;
+const BRIDGE_STEP = 24;
 /** Ver.4 の島に足す点（島の画面が描き手に渡す。`Isle4.tsx` の spots: 乗り場・展望台・編集所・飲食店街・採集の場所と、行き方の行き先） */
 const V4_EXTRA = [
   ...Object.entries(DIS.PLACES4).map(([id, p]) => [`行き先 ${id}`, p.at[0], p.at[1]]),
@@ -399,10 +455,19 @@ function check(opt) {
   /* 字の上の余白（text）と、升に写す余白（対照は升の余白だけを替える） */
   const said = padOf(opt.text);
   const pad = opt.pad ?? said ?? 0;
+  const edgeSaid = edgeOf(opt.text);
+  const fineSaid = fineOf(opt.text);
+  const edge = opt.edge ?? edgeSaid ?? 0;
+  const fine = opt.fine ?? fineSaid ?? 0;
+  const cutSaid = cutOf(opt.text);
+  const cut = opt.cut ?? cutSaid;
+  ok("edge", edgeSaid !== null && edgeSaid >= 8, `描き手の buildGrid が、升の中心から 8 以上の8点がどれも歩けるときだけ歩ける升にしていない（余白 ${edgeSaid}）`);
+  ok("edge", fineSaid !== null && fineSaid <= 2, `描き手の sees が、見通しの両端の1升を 2 以下の刻みで歩けるか見ていない（刻み ${fineSaid}）`);
+  ok("edge", cutSaid, "描き手の stepMe が、次の点を見通せないのに 14 手前で切り替える");
   ok("text", said !== null && said >= CELL / 2, `描き手の buildGrid が、建物の足元のまわり升の半分（${CELL / 2}）以上を歩けない升にしていない（余白 ${said}）`);
   ok("text", Number.isFinite(ARRIVE_STOP) && ARRIVE_STOP > 0, "描き手に ARRIVE・ARRIVE_STOP が無い");
   for (const [name, def, extra, bare] of ISLES) {
-    const w = worldOf(def, pad, bare);
+    const w = worldOf(def, pad, bare, edge, fine, cut);
     /* 2. inside: 歩ける升の四隅の内側が、どの足元にも入らない */
     let over = 0;
     let first = null;
@@ -441,6 +506,40 @@ function check(opt) {
      * (b) 予定地の空いた島（物語のはじめ）で、採集の場所どうしを歩く（料理の食材を、拾ってから揺すりに行く。
      *     12/16 に止まったのは、トマトの点（1900, 1880）からオリーブの点（1880, 2948）への道で、カフェの角だった）
      */
+    /*
+     * 6. bridge: 開いた橋ごとに、両たもとのまわり（たもとより外）の点から、対岸のたもとの先へ歩く。
+     * 12/16 に止まったのは、市場の石の橋の南東の角 (1711,1558)（升の縁）と北西の角 (1632,1465)（見通しの刻み）
+     */
+    if (opt.bridge !== false && extra.length) {
+      for (const b of w.geo.bridges) {
+        const [[ax, ay], [bx, by]] = b.ends;
+        const mx = (ax + bx) / 2;
+        const my = (ay + by) / 2;
+        if (!w.walkable(mx, my)) continue;
+        const L = Math.hypot(bx - ax, by - ay);
+        const ux = (bx - ax) / L;
+        const uy = (by - ay) / L;
+        for (const [ex, ey, sgn, ox, oy] of [[ax, ay, -1, bx, by], [bx, by, 1, ax, ay]]) {
+          let tx = null;
+          let ty = null;
+          for (let k = 24; k <= 160 && tx === null; k += 8) {
+            const px = ox - sgn * ux * k;
+            const py = oy - sgn * uy * k;
+            if (w.clearOf(px, py, 8)) [tx, ty] = [px, py];
+          }
+          ok("bridge", tx !== null, `${name}: ${b.id} の対岸のたもと (${ox}, ${oy}) の先に立てる所が無い`);
+          if (tx === null) continue;
+          for (let y = ey - BRIDGE_R; y <= ey + BRIDGE_R; y += BRIDGE_STEP) {
+            for (let x = ex - BRIDGE_R; x <= ex + BRIDGE_R; x += BRIDGE_STEP) {
+              if (Math.hypot(x - ex, y - ey) > BRIDGE_R || sgn * ((x - mx) * ux + (y - my) * uy) < L / 2 || !w.clearOf(x, y, 0)) continue;
+              const r = w.walk(x, y, tx, ty);
+              const why = r.gaveUp ? `（${r.gaveUp.x}, ${r.gaveUp.y}）で詰まってあきらめた` : r.timedOut ? `${WALK_MAX_SEC} 秒で着かない` : `（${Math.round(r.x)}, ${Math.round(r.y)}）で止まった`;
+              ok("bridge", arrived(r.x, r.y, tx, ty), `${name}: ${b.id} (${x}, ${y}) → 対岸 [${Math.round(tx)}, ${Math.round(ty)}] が ${why}`);
+            }
+          }
+        }
+      }
+    }
     if (opt.walk === false) continue;
     const from = [
       ["降り立つ点", def.spawn.x, def.spawn.y],
@@ -464,10 +563,15 @@ function check(opt) {
 }
 
 const noText = SCENE_TEXT.replace(/for \(const f of geo\.feet\) \{[\s\S]*?free\[j \* GW \+ i\] = 0;\s*\}/, "");
+const noEdgeText = SCENE_TEXT.replace(/ && edgeOk\(\(i \+ 0\.5\) \* CELL, \(j \+ 0\.5\) \* CELL\)/, "").replace(/const SEE_FINE = \d+;/, "").replace("if (d < 6 || (me.path.length && d < 14 && sees(me.x, me.y, me.path[0].x, me.path[0].y))) me.target", "if (d < (me.path.length ? 14 : 6)) me.target");
 const CONTROLS = [
-  ["nopad", ["inside", "walk"], { text: SCENE_TEXT, pad: 0, walk: "pairs" }],
-  ["wide", ["reach"], { text: SCENE_TEXT, pad: CELL * 6, walk: false }],
-  ["notext", ["text"], { text: noText, pad: CELL / 2, walk: false }],
+  ["nopad", ["inside", "walk"], { text: SCENE_TEXT, pad: 0, edge: 0, walk: "pairs", bridge: false }],
+  ["wide", ["reach"], { text: SCENE_TEXT, pad: CELL * 6, walk: false, bridge: false }],
+  ["notext", ["text"], { text: noText, pad: CELL / 2, walk: false, bridge: false }],
+  ["noedge", ["bridge"], { text: SCENE_TEXT, edge: 0, walk: false }],
+  ["nofine", ["bridge"], { text: SCENE_TEXT, fine: 0, walk: false }],
+  ["nocut", ["walk"], { text: SCENE_TEXT, cut: false, walk: "pairs", bridge: false }],
+  ["noedgetext", ["edge"], { text: noEdgeText, edge: 8, fine: 2, cut: true, walk: false, bridge: false }],
 ];
 
 const show = (bad) =>

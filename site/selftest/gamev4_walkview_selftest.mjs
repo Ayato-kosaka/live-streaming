@@ -21,6 +21,8 @@
  *  5. wrap    会話の板は、語の中で折らない（「見るとい／いよ」）。言葉を塊に分け、塊は中で折らず、塊のあいだだけで折る
  *  6. greet   住人は時刻のあいさつを言わない（案内鳥の「おはよう」の直後に住人が「こんばんはー」と言った）
  *  7. stand   撮影の道具は、住人の絵を配信者の絵ではなく、見分けのつく代わりの絵（無地の人形）で写し、一覧にそう書く
+ *  8. npc     場所に立つ NPC（乗り場のたかし・案内鳥ほか、`PLACES4` の `npc`）は、大通りの車道（`onCarriage`）の上に立たず、
+ *             手前の家・施設の絵に隠れない（足元の線が手前の絵の矩形が、NPC の体の矩形に掛からない）（`phone-story-npc-bird`）
  *
  * TS は本体をそのまま Node の型の取り除きで読む（`gamev4_signs_selftest.mjs` と同じ手）。対照の写しは、読み込みの口が URL の印
  * （`?ctl=名前`）の付いた組だけ字を置き換えて読む。描き手・画面の部品・CSS・撮影の道具は字がそのまま在るかを見る。
@@ -49,7 +51,7 @@ const TEXT = {
   route: join(TOOLS, "route.mjs"),
 };
 /** 対照が字を置き換えて組み立てる TS（`components/game/` からの道） */
-const TS = { "layout.ts": join(GAME, "layout.ts"), "talk.ts": join(GAME, "talk.ts"), "v4/island4.ts": join(GAME, "v4", "island4.ts") };
+const TS = { "layout.ts": join(GAME, "layout.ts"), "talk.ts": join(GAME, "talk.ts"), "v4/island4.ts": join(GAME, "v4", "island4.ts"), "v4/district.ts": join(GAME, "v4", "district.ts") };
 for (const [k, p] of Object.entries({ ...TEXT, ...TS })) {
   if (!existsSync(p)) {
     console.log(`見張れません: ${k}（${p}）が無い`);
@@ -99,8 +101,14 @@ const BREAKS = [
   ["night", "greet", "talk.ts", 'return t.replace(HELLO_AT, "").replace(NIGHT_END, "").trim();', 'return t.replace(HELLO_AT, "").trim();'],
   /* 撮影の道具が、住人を配信者の絵で写す */
   ["ayato", "stand", "tour", "await offline(ctx, { stand: true });", "await offline(ctx);"],
+  /* たかしを、大通りの車道の上（前の位置。中心線から 7）に戻す */
+  ["npcroad", "npc", "v4/district.ts", "const TAKASHI_AT: XY = [TERMINAL_AT[0] + 117, TERMINAL_AT[1] + 63];", "const TAKASHI_AT: XY = [TERMINAL_AT[0] + 48, TERMINAL_AT[1] + 38];"],
+  /* 案内鳥を、大通りの車道の上（前の位置。中心線から 33）に戻す */
+  ["npcbird", "npc", "v4/district.ts", "const GUIDE_AT: XY = [TERMINAL_AT[0] - 9, TERMINAL_AT[1] + 73];", "const GUIDE_AT: XY = [TERMINAL_AT[0] + 22, TERMINAL_AT[1] + 82];"],
+  /* 案内鳥を、乗り場の建物の背の後ろ（西。車道ではないが、乗り場の絵に隠れる）に立てる */
+  ["npchide", "npc", "v4/district.ts", "const GUIDE_AT: XY = [TERMINAL_AT[0] - 9, TERMINAL_AT[1] + 73];", "const GUIDE_AT: XY = [TERMINAL_AT[0] - 60, TERMINAL_AT[1] + 73];"],
 ];
-const LEGS = ["body", "road", "gather", "xray", "wrap", "greet", "stand"];
+const LEGS = ["body", "road", "gather", "xray", "wrap", "greet", "stand", "npc"];
 
 /* 読み込みの口: `@/…` と拡張子の無い import を site/ の .ts に向け、`?ctl=名前` の付いた組は、その対照が狙う TS の字を置き換えて読む */
 register(
@@ -267,9 +275,9 @@ function check(src, M) {
     return true;
   })();
 
-  out.gather = (() => {
-    /* 島に立つ背の高い物の絵の矩形（描き手と同じ縮尺）。一般住宅・施設（`town4Art`）、街の入口の家（`townArt`）、名所の区画（`plotArt` の建った姿） */
-    const tall = [];
+  /* 島に立つ背の高い物の絵の矩形（描き手と同じ縮尺）。一般住宅・施設（`town4Art`）、街の入口の家（`townArt`）、名所の区画（`plotArt` の建った姿） */
+  const tall = [];
+  {
     const rect = (id, kind, x, y, W, H, e, flip) => {
       const ax = flip ? 1 - e.anchor[0] : e.anchor[0];
       tall.push({ id, kind, x0: x - ax * W, x1: x - ax * W + W, y0: y - e.anchor[1] * H, y1: y - e.anchor[1] * H + H, z: y });
@@ -296,8 +304,11 @@ function check(src, M) {
       if (e) rect(`plot:${p.id}`, "plot", p.x, p.y, e.w * k, e.h * k, e, false);
       else box(`plot:${p.id}`, "plot", p.x, p.y, p.w, p.h);
     }
+  }
+  const hit = (r, x0, x1, y0, y1) => r.x0 < x1 && r.x1 > x0 && r.y0 < y1 && r.y1 > y0;
+
+  out.gather = (() => {
     if (tall.filter((r) => r.kind === "home").length < 30 || !tall.some((r) => r.kind === "house") || !tall.some((r) => r.kind === "plot")) return "島の家・街の入口の家・名所の区画を読めていない";
-    const hit = (r, x0, x1, y0, y1) => r.x0 < x1 && r.x1 > x0 && r.y0 < y1 && r.y1 > y0;
     const spots = def.gatherSpots ?? [];
     if (spots.length !== I4.GATHER_ROWS4.length || spots.length < 20) return `採集の場所が ${spots.length} か所（表は ${I4.GATHER_ROWS4.length}）`;
     const bad = [];
@@ -398,6 +409,20 @@ function check(src, M) {
     for (let i = 1; i <= n; i++) if (!existsSync(join(TOOLS, "stand-in", `stand-in-${i}.png`))) return `代わりの絵 stand-in-${i}.png が無い`;
     return true;
   })();
+
+  out.npc = (() => {
+    const npcs = Object.values(D.PLACES4).flatMap((p) => Object.entries(p.npc ?? {}).map(([who, at]) => [`${p.id}.${who}`, at]));
+    if (!npcs.some(([w]) => w === "busstop.takashi") || !npcs.some(([w]) => w === "busstop.guide")) return "乗り場のたかし・案内鳥の立ち位置を読めていない";
+    const bad = [];
+    for (const [who, [x, y]] of npcs) {
+      /* 体の矩形（遊ぶ人と同じ大きさで見る） */
+      const me = [x - 16, x + 16, y - 62, y - 6];
+      const block = tall.filter((r) => r.z > y + 2 && hit(r, ...me));
+      if (L.onCarriage(def, x, y)) bad.push(`${who}（${x}, ${y}）が車道の上`);
+      else if (block.length) bad.push(`${who}（${x}, ${y}）が手前の ${block.map((r) => r.id).join("・")} の絵に隠れる`);
+    }
+    return bad.length ? `NPC ${bad.length} 人: ${bad.join("、")}` : true;
+  })();
   return out;
 }
 
@@ -447,5 +472,5 @@ if (failed.length || ctlBad) {
   process.exit(1);
 }
 console.log(
-  `足 ${LEGS.length} 本・対照 ${BREAKS.length} 本。話す相手は主人公の横へよけ、住人は車道に立たず、採集の場所は手前の建物に隠れず、隠れた主人公は写しで見せ、会話は語の中で折らず、住人は時刻のあいさつを言わず、撮影は代わりの絵で写す`,
+  `足 ${LEGS.length} 本・対照 ${BREAKS.length} 本。話す相手は主人公の横へよけ、住人は車道に立たず、採集の場所は手前の建物に隠れず、隠れた主人公は写しで見せ、会話は語の中で折らず、住人は時刻のあいさつを言わず、撮影は代わりの絵で写し、NPC は車道に立たず絵に隠れない`,
 );
