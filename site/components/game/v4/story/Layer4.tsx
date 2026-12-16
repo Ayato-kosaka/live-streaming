@@ -111,7 +111,7 @@ type Panel =
  */
 const STOPS_WALK: ReadonlySet<Panel["kind"]> = new Set<Panel["kind"]>(["talk", "greet", "recall", "lines", "memory", "open", "wear"]);
 
-/** 借りる決めるボタン（`here` はその場でしかできない手順: NPC と話す・先生の一言・行き先で押す。住人の「話す」より先） */
+/** 借りる決めるボタン（`here` はその場でしかできない手順: 物語の相手と話す・行き先で押す。住人の「話す」より先。`Isle4.tsx`） */
 type Act = { key: string; label: string; run: () => void; here?: boolean };
 
 /** 着せ替えの欄（口の `book.wear`） */
@@ -321,19 +321,64 @@ export default function Layer4(host: StoryHost4) {
   /** あいさつの「つぎへ」（最後のページは「閉じる」なので、ここには来ない） */
   const greetNext = (i: number) => open({ kind: "greet", i: Math.min(i + 1, GREET.length - 1) });
 
+  /* ------------------------------------------------------------ 目的地の印（帯の手順の行き先。替わったときだけ出し直す） */
+
+  /* 帯の手順の行き先（帯・印・決めるボタンは同じ1つの手順を指す。VU-43） */
+  /* 板でする手順（食べる）は島に行き先を持たない（`now.ts` の `BOARD_STEP`。台所へ印を引くと、台所の画面に食べるが無く止まった）。
+     手順の料理の材料が足りないあいだは、足りない食材の採集ポイントのうち宿にいちばん近いものへ引く（また実るのを待つあいだは
+     引かない）。食べる手順で満タンのあいだは、揺する・掘るのポイントへ引く（`now.ts` の `gatherLead`・`eatFull`） */
+  const gatherTo = (kind: string, points: Here["points"]): Aim | null =>
+    story ? aimOf({ ...(bandStep(story) ?? { chapter: "", until: null }), step: `k77:${kind}` }, { ...here, points }, story.done) : null;
+  const aim: Aim | null = !story
+    ? null
+    : full
+      ? gatherTo("shake", here.points.filter((p) => p.kind === "shake"))
+      : boardStepOf(story)
+        ? null
+        : lead
+          ? lead.points.length
+            ? gatherTo(lead.points[0].kind, lead.points)
+            : null
+          : aimOf(bandStep(story), here, story.done);
+  /* 描き手が動き出す（`pos` が来る）までは頼まない。描き手より先に頼んだ印は島の画面に捨てられ、行き先が替わるまで
+     出し直さないので、開いた直後の手順に印も矢印も出なかった。物語の板を開いているあいだも出さない（VS-3-1）。
+     引き直した回数（`routeN`）も鍵に入れる（足あとが消えたら、手順が変わらなくても出し直す。VU-43） */
+  /* 着いた（`ARRIVE` の内に入った）ら、足あとと「自動で歩く」を消す（ネクストレベルニキのそばに着いても「自動で歩く」が
+     決めるボタン「ネクストレベルニキと話す」と並んで残っていた。通しのプレイ 2026-12-16。立ち位置が歩けない所の際にあると、
+     描き手の止まる近さに届かず、足あとが消えなかった）。離れたら（`ARRIVE` から十分に離れたら）引き直す。
+     消すのは話す手順の行き先（人の立ち位置）だけ。施設・採集ポイントは、描き手が戸口・ポイントまで歩き切って
+     着いた（`onArrive`）にするので、手前で消すと遊び場の前に届かず、40回の段の採集が遅くなった */
+  const aimAt = aim ? aim.at : null;
+  const dist = aimAt && pos ? Math.hypot(pos.x - aimAt[0], (pos.y - aimAt[1]) * 1.4) : null;
+  const awayKey = dist === null ? "" : dist < ARRIVE ? "in" : dist > ARRIVE + 24 ? "out" : "mid";
+  const [inAt, setInAt] = useState("");
+  const here0 = aim ? aimKey(aim) : "";
+  useEffect(() => {
+    if (awayKey === "in") setInAt(here0);
+    else if (awayKey === "out" || awayKey === "") setInAt("");
+  }, [awayKey, here0]);
+  const talkAim = !!story && !lead && !full && kindOf(bandStep(story)?.step ?? "") === "talk";
+  const atAim = talkAim && !!here0 && inAt === here0;
+
   /* ------------------------------------------------------------ 決めるボタン（effect の中だけで借りる・返す）
 
      借りるのは板を開く前（「（名前）と話す」など）だけ。板を開いているあいだは借りず、決めるボタンごと隠す（下）。
      板の「つぎへ」「とじる」は板の中のボタンが受ける（決めるボタンと板のボタンを重ねて出さない。表8-15） */
 
   /* 板でする手順・島に行き先を持つ手順のあいだは、帯の手順ではない会話（ほかの章の会話・先生の一言）を借りない（`now.ts` の `wantOff`） */
-  const want0 = !shown && story && near && board === null ? wantOf(story, here) : null;
+  /* 話す手順の相手のそばに着いた（足あとと「自動で歩く」を消した。`atAim`）あいだは、`ARRIVE` から少し出ても
+     （`ARRIVE` ＋ 24 まで。離れたと見るまで）その相手と話せる。着いたあとに住人に押されて `ARRIVE` の外へ出ると、足あとも
+     「（名前）と話す」も出ず、帯だけが残った（続きからの通しのプレイ 2026-12-16。タカシおじさんの立ち位置から 66） */
+  const hereTalk: Here = atAim && aimAt ? { ...here, near: (at) => here.near(at) || (at[0] === aimAt[0] && at[1] === aimAt[1]) } : here;
+  const want0 = !shown && story && near && board === null ? wantOf(story, hereTalk) : null;
   const want = wantOff(story, here, want0) ? null : want0;
   let act: Act | null = null;
   if (want) {
     const w = want;
     const key = w.kind === "recall" ? `recall:${w.who}` : `${w.kind}:${stepKey(w.st)}`;
-    const here = w.kind !== "step" || kindOf(w.st.step) === "tap";
+    /* その場でしかできない手順（物語の相手と話す・行き先で押す）だけ。物語の先生の一言（`recall`）は手順が求めていないので、
+       住人の「話す」より先にしない */
+    const here = w.kind === "talk" || (w.kind === "step" && kindOf(w.st.step) === "tap");
     act = { key, label: wantLabel(w), run: () => begin(w), here };
   } else if (!shown && near && board === null && !full) {
     /* 板でする手順（食べるは持ち物の板。VU-32）: 決めるボタンでその板を開く（帯・決めるボタンが同じ1つを指す。VU-43。`now.ts`）。
@@ -387,44 +432,6 @@ export default function Layer4(host: StoryHost4) {
     (primaryOf(box) ?? box).focus({ preventScroll: true });
   }, [panelKey, busy]);
 
-  /* ------------------------------------------------------------ 目的地の印（帯の手順の行き先。替わったときだけ出し直す） */
-
-  /* 帯の手順の行き先（帯・印・決めるボタンは同じ1つの手順を指す。VU-43） */
-  /* 板でする手順（食べる）は島に行き先を持たない（`now.ts` の `BOARD_STEP`。台所へ印を引くと、台所の画面に食べるが無く止まった）。
-     手順の料理の材料が足りないあいだは、足りない食材の採集ポイントのうち宿にいちばん近いものへ引く（また実るのを待つあいだは
-     引かない）。食べる手順で満タンのあいだは、揺する・掘るのポイントへ引く（`now.ts` の `gatherLead`・`eatFull`） */
-  const gatherTo = (kind: string, points: Here["points"]): Aim | null =>
-    story ? aimOf({ ...(bandStep(story) ?? { chapter: "", until: null }), step: `k77:${kind}` }, { ...here, points }, story.done) : null;
-  const aim: Aim | null = !story
-    ? null
-    : full
-      ? gatherTo("shake", here.points.filter((p) => p.kind === "shake"))
-      : boardStepOf(story)
-        ? null
-        : lead
-          ? lead.points.length
-            ? gatherTo(lead.points[0].kind, lead.points)
-            : null
-          : aimOf(bandStep(story), here, story.done);
-  /* 描き手が動き出す（`pos` が来る）までは頼まない。描き手より先に頼んだ印は島の画面に捨てられ、行き先が替わるまで
-     出し直さないので、開いた直後の手順に印も矢印も出なかった。物語の板を開いているあいだも出さない（VS-3-1）。
-     引き直した回数（`routeN`）も鍵に入れる（足あとが消えたら、手順が変わらなくても出し直す。VU-43） */
-  /* 着いた（`ARRIVE` の内に入った）ら、足あとと「自動で歩く」を消す（ネクストレベルニキのそばに着いても「自動で歩く」が
-     決めるボタン「ネクストレベルニキと話す」と並んで残っていた。通しのプレイ 2026-12-16。立ち位置が歩けない所の際にあると、
-     描き手の止まる近さに届かず、足あとが消えなかった）。離れたら（`ARRIVE` から十分に離れたら）引き直す。
-     消すのは話す手順の行き先（人の立ち位置）だけ。施設・採集ポイントは、描き手が戸口・ポイントまで歩き切って
-     着いた（`onArrive`）にするので、手前で消すと遊び場の前に届かず、40回の段の採集が遅くなった */
-  const aimAt = aim ? aim.at : null;
-  const dist = aimAt && pos ? Math.hypot(pos.x - aimAt[0], (pos.y - aimAt[1]) * 1.4) : null;
-  const awayKey = dist === null ? "" : dist < ARRIVE ? "in" : dist > ARRIVE + 24 ? "out" : "mid";
-  const [inAt, setInAt] = useState("");
-  const here0 = aim ? aimKey(aim) : "";
-  useEffect(() => {
-    if (awayKey === "in") setInAt(here0);
-    else if (awayKey === "out" || awayKey === "") setInAt("");
-  }, [awayKey, here0]);
-  const talkAim = !!story && !lead && !full && kindOf(bandStep(story)?.step ?? "") === "talk";
-  const atAim = talkAim && !!here0 && inAt === here0;
   const routeKey = pos && !shown && !flying && aim && !atAim ? `${aimKey(aim)}#${routeN}` : "";
   const aimRef = useRef(aim);
   aimRef.current = aim;

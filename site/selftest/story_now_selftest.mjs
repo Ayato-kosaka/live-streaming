@@ -83,7 +83,7 @@ const CONTROLS = [
   /* 板でする手順（食べる）でも、施設のボタンを絞らない（台所の行き先へ「宿の台所で料理する」） */
   ["only-board", "only", NOW, "  if (Object.hasOwn(BOARD_STEP, st.step)) return null;\n", ""],
   /* 島の画面の決めるボタンが、施設の絞りを通さない */
-  ["only-unwired", "only", "Isle4.tsx", ' || !spotOk(focus)) return null;', ") return null;"],
+  ["only-unwired", "only", "Isle4.tsx", ' || !spotOk(id)) return null;', ") return null;"],
   /* 図鑑を開く手順で、メニューのボタンに印を付けない */
   ["only-hud", "only", NOW, '  if (k === "open" || k === "wear" || st.step === "choose") return "menu";\n', ""],
   /* 島に行き先を持つ手順でも、先生の一言を借りる（レシピ屋の前でフレッドの「話す」が残る） */
@@ -432,7 +432,7 @@ function check(m, text) {
     ok("only", m.menuAim(storyAt("c4", "open:daily", ["c1", "c2", "c3"])) === "daily", "デイリー依頼を開く手順で、メニューのデイリー依頼に印が無い");
     const isle = stripComments(text["Isle4.tsx"]);
     ok("only", isle.includes("hudAim(story, eatFull(story, view?.stamina))") && isle.includes("aim={hudMark ? menuAim(story, eatFull(story, view?.stamina)) : null}"), "島の画面が、HUD とメニューの印に hudAim・menuAim を使っていない");
-    ok("only", isle.includes("const only = onlyPlace(story,") && isle.includes(' || !spotOk(focus)) return null;') && isle.includes("focus: focus && !spotOk(focus) ? null : focus,"),
+    ok("only", isle.includes("const only = onlyPlace(story,") && isle.includes(' || !spotOk(id)) return null;') && isle.includes("focus: focus && !spotOk(focus) ? null : focus,"),
       "島の画面の決めるボタンと、物語の層に渡す遊び場が、施設の絞りを通していない");
     const layer = stripComments(text["Layer4.tsx"]);
     ok("only", /: boardStepOf\(story\)\s*\?\s*null/.test(layer) && layer.includes("hostRef.current.open(b.board)"), "物語の層が、食べる手順で台所へ印を引くか、持ち物を開く決めるボタンを借りない");

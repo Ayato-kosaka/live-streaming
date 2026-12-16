@@ -176,7 +176,7 @@ function check(m, text) {
       for (const h of heads) ok("names", h === name, `行き方の「${name}」と、施設の画面の見出し「${h}」の字が合わない`);
     }
     const isle = stripComments(text["Isle4.tsx"]);
-    ok("names", isle.includes("return SPOT_ACT4[focus] ? { label: SPOT_ACT4[focus], run, tone: \"main\" } : null;") && !isle.includes("const LABEL: Record<string, string>"),
+    ok("names", isle.includes("return SPOT_ACT4[id] ? { label: SPOT_ACT4[id], run, tone: \"main\" } : null;") && !isle.includes("const LABEL: Record<string, string>"),
       "島の決めるボタンが、看板の字の表（SPOT_ACT4）を読まずに自分の字を持つ");
     const route = stripComments(text["Route4.tsx"]);
     ok("names", route.includes("const places = ROUTE_IDS4.map((id) => PLACES4[id])"), "行き方の画面が、行き先の表（ROUTE_IDS4）を読まない");

@@ -66,7 +66,7 @@ import { holdBack, markDoor } from "../backStack";
 import { holdForLeave, releasePaint } from "../hold";
 import { materialArt } from "../art";
 import { figureOf, type Look } from "../look";
-import { makeGeo } from "../layout";
+import { REACH as SPOT_REACH, REACH_KITCHEN, makeGeo } from "../layout";
 import { ARRIVE, FOLK_MAX, createScene, type ExtraSpot, type Scene, type SceneView, type WalkerIn } from "../scene";
 import { mockWalk, restWalk, startWalk, type WalkLink } from "../walkers";
 import { keeperOf } from "../keepers";
@@ -87,7 +87,7 @@ import { V4Defs } from "./ui";
 import Guard from "./Guard";
 import Menu4, { HOBBY4_NAME, type Tile4 } from "./Menu4";
 import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4, type StoryHost4 } from "./slot4";
-import { aimOf, bandStep, isleActFits } from "./story/aim";
+import { aimOf, bandStep, isleActFits, storyAsks } from "./story/aim";
 import { closeAfter, eatFull, hudAim, menuAim, nearestGatherAt, onlyPlace, reachable, spotFits, wearStart } from "./story/now";
 import { holdsOf } from "@/components/wardrobe/model";
 import { WORLD_BOARDS4 } from "./story/tips";
@@ -905,40 +905,76 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /* 着せ替えの手順のあいだは、メニューからでも物語からでも、作った料理を選んだ形で開く（持ち物の「手に持つ」と同じ。VU-32・VU-43） */
   const wearFirst = useMemo(() => wearStart(story, holdsOf(view).map((h) => h.key)), [story, view]);
   const spotOk = (id: string) => id.startsWith("g:") || spotFits(only, id, (p) => PLACE_SPOT[p]);
-  const action: Action | null = useMemo(() => {
-    /*
-     * 住人のそばでは「話す」を、物語のどこでもできる手順（思い出・3択・待つ・画面を開く…）より先に出す。物語の手順のあいだも
-     * 住人と話せる（オーナー 2026-12-16 #384「チュートリアル中に住人と話せない」）。その場でしかできない物語の手順
-     * （NPC と話す・台所で押す。`here`）は住人より先
-     */
-    const folkOk = !!folkNear && mode === "near" && isleActFits(story, { kind: "folk" });
-    if (claimed && (claimed.here || !folkOk)) return { label: claimed.label, run: claimed.run, tone: "main" };
-    if (folkOk) return { label: "話す", run: () => openTalk(folkNear!.icon), tone: "main" };
-    if (!focus) return null;
-    const run = () => doSpot(focus);
-    if (focus.startsWith("g:")) {
-      const p = view?.gather?.points?.find((q) => `g:${q.id}` === focus);
+  /** 遊び場1つの決めるボタン（物語の手順に合わない・字の無い遊び場は null） */
+  const spotAction = (id: string): Action | null => {
+    const run = () => doSpot(id);
+    if (id.startsWith("g:")) {
+      const p = view?.gather?.points?.find((q) => `g:${q.id}` === id);
       if (!p || !isleActFits(story, { kind: "gather", point: p.kind })) return null;
       const verb = p.verb === "pick" ? "拾う" : p.verb === "dig" ? "掘る" : "揺する";
       return { label: `${foodLabel(p.food, view?.travel?.names?.foods)}を${verb}`, run, tone: "main" };
     }
-    if (!isleActFits(story, { kind: "spot", id: focus }) || !spotOk(focus)) return null;
-    if (focus.startsWith("eat:")) return { label: "店に入る", run, tone: "main" };
-    if (focus.startsWith("town:")) {
-      const place = PLACES.find((p) => `town:${p.id}` === focus);
+    if (!isleActFits(story, { kind: "spot", id }) || !spotOk(id)) return null;
+    if (id.startsWith("eat:")) return { label: "店に入る", run, tone: "main" };
+    if (id.startsWith("town:")) {
+      const place = PLACES.find((p) => `town:${p.id}` === id);
       return place ? { label: `${place.label}へ`, run, tone: "go" } : null;
     }
-    if (focus.startsWith("plot:")) {
-      const pl = PLOTS.find((p) => `plot:${p.id}` === focus);
+    if (id.startsWith("plot:")) {
+      const pl = PLOTS.find((p) => `plot:${p.id}` === id);
       if (!pl) return null;
       const built = !!island?.open[pl.id];
       if (!built) return { label: "予定地を見る", run, tone: "main" };
       return { label: pl.name.length > 8 ? "建物を見る" : `${pl.name}を見る`, run, tone: "main" };
     }
     /* 施設の決めるボタンの字は、行き方の行き先の名前と同じ表から（`screens/place/signs4.ts`。島の看板の字） */
-    return SPOT_ACT4[focus] ? { label: SPOT_ACT4[focus], run, tone: "main" } : null;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- spotOk は only（手順と地区）だけで決まる
-  }, [claimed, folkNear, mode, focus, doSpot, openTalk, view, island, story, only]);
+    return SPOT_ACT4[id] ? { label: SPOT_ACT4[id], run, tone: "main" } : null;
+  };
+  /**
+   * **物語の手順が求める島の操作のうち、いま届くもの**（`aim.ts` の `storyAsks`。揺する・拾う・行動の場所の施設に入る）。
+   * 描き手は遊び場と住人の近いほうの1つだけを向くので（`scene.ts` の `setFocus`）、住人が遊び場より近いと遊び場の決めるボタンが
+   * 消えていた（第3話「オリーブを揺する」・乗り場の「旅に出る」）。ここは描き手の向きによらず、描き手と同じ届く近さ
+   * （遊び場 `REACH`・台所 `REACH_KITCHEN`）で、求める遊び場のいちばん近いものを引く
+   */
+  const askedId: string | null = (() => {
+    if (mode !== "near" || !pos || !story) return null;
+    const here4 = { district: pos.district ?? null, points: view?.gather?.points ?? [] };
+    let best: { id: string; q: number } | null = null;
+    /** 遊び場1つを、届く近さの割合 `q`（1 未満で届く）で候補にする */
+    const take = (id: string, q: number) => {
+      if (q >= 1 || (best && q >= best.q)) return;
+      const p = id.startsWith("g:") ? view?.gather?.points?.find((x) => `g:${x.id}` === id) : null;
+      const act = p ? { kind: "gather" as const, point: p.kind } : id.startsWith("g:") ? null : { kind: "spot" as const, id };
+      if (act && storyAsks(story, act, here4, (pl) => PLACE_SPOT[pl])) best = { id, q };
+    };
+    const q = (x: number, y: number, reach: number) => Math.hypot(pos.x - x, (pos.y - y) * 1.4) / reach;
+    /* 描き手が向いている遊び場が求めるものなら、それ（描き手と同じ1つ） */
+    if (focus) take(focus, 0);
+    for (const sp of [...geo.spots, ...spots]) {
+      if (sp.id === GOAL4) continue;
+      take(sp.id, q(sp.x, sp.y, sp.id === "kitchen" ? REACH_KITCHEN : SPOT_REACH));
+    }
+    return (best as { id: string } | null)?.id ?? null;
+  })();
+  const action: Action | null = useMemo(() => {
+    /*
+     * 決めるボタンの順（VU-43。オーナー 2026-12-16 #384「チュートリアル中に住人と話せない」）:
+     * 1. 物語の層が借りた、その場でしかできない手順（物語の相手と話す・台所で押す。`claimed.here`）。相手が物語の先生
+     *    （島の「話す」を出さない人）でも出す
+     * 2. 物語の手順が求める島の操作（揺する・拾う・行動の場所の施設。`asked`）
+     * 3. 近くの住人の「話す」（物語の手順のあいだも住人と話せる）
+     * 4. 物語の層が借りた、どこでもできる手順（思い出・3択・待つ・画面を開く…）
+     * 5. 描き手が向いている遊び場（物語の手順に合うものだけ）
+     */
+    const folkOk = !!folkNear && mode === "near" && isleActFits(story, { kind: "folk" });
+    if (claimed?.here) return { label: claimed.label, run: claimed.run, tone: "main" };
+    const asked = askedId ? spotAction(askedId) : null;
+    if (asked) return asked;
+    if (folkOk) return { label: "話す", run: () => openTalk(folkNear!.icon), tone: "main" };
+    if (claimed) return { label: claimed.label, run: claimed.run, tone: "main" };
+    return focus ? spotAction(focus) : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- spotAction は view・island・story・only（手順と地区）だけで決まる
+  }, [claimed, folkNear, mode, focus, doSpot, openTalk, view, island, story, only, askedId]);
   /** 出す決めるボタン（物語の層が隠しているあいだは、ボタンも決めるキーも無い） */
   const shownAction = actionHidden ? null : action;
   runAction.current = () => shownAction?.run();
