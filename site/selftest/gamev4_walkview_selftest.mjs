@@ -49,7 +49,7 @@
  * 16. terminal 乗り場の建物の絵（縮めた写しも）に、バスが描かれていない（前は建物の絵の中の小型バスが 1.1P）
  * 17. coach   乗り場の前に停めるバスが描かれ（絵の表 `ART` に鍵がある）、背 2.0〜2.5P で、そばに立つ主人公の頭が窓の段の
  *             下の縁に届く（0.2P の内）。車体の上の端は乗り場の足元より下（1階を隠さない）。車体に当たりがあり、当たりは車道の
- *             内（歩道は空ける）で、前の端の横に主人公が立てる（前は鍵が無く、描かれていなかった）
+ *             内（歩道は空ける）で、前の端の横に主人公が立てる。手前の並木が車体の幅の内に立たない（前は鍵が無く、描かれていなかった）
  *  8. npc     場所に立つ NPC（乗り場のたかし・案内鳥ほか、`PLACES4` の `npc`）は、大通りの車道（`onCarriage`）の上に立たず、
  *             手前の家・施設の絵に隠れない（足元の線が手前の絵の矩形が、NPC の体の矩形に掛からない）（`phone-story-npc-bird`）
  *
@@ -199,6 +199,8 @@ const BREAKS = [
   ["coachwin", "coach", "art.ts", '"errand-coach-v4": 130,', '"errand-coach-v4": 145,'],
   /* バスの当たりを外す（主人公が車体を通り抜ける） */
   ["coachblock", "coach", "v4/island4.ts", "blocks: COACH_BLOCKS,", "blocks: [],"],
+  /* バスの前の並木を空けない（並木が車体と窓の段を隠す） */
+  ["coachtree", "coach", "v4/island4.ts", "&& clearOf(x, y0, 14) && !busFront(x, y0)) placed.push", "&& clearOf(x, y0, 14)) placed.push"],
   /* バスの当たりを太くする（北の歩道までふさぐ） */
   ["coachwalk", "coach", "v4/island4.ts", "y: COACH[1] - 22, r: 46 }", "y: COACH[1] - 22, r: 110 }"],
   /* スキップを、板の上のふちから上へはみ出す前の置き場に戻す */
@@ -927,6 +929,9 @@ function check(src, M) {
     }
     const side = [x1 + HERO_HALF + 2, d.y - 2];
     if (blocked(...side)) return `バスの前の端の横（${r1(side[0])}, ${side[1]}）に主人公が立てない`;
+    /* バスの手前（足元が車体より手前で、描いた背が車体の窓の段まで届く物）が、車体の幅の内に立たない */
+    const front = def.decor.find((o) => o !== d && o.y > d.y && cross(x0, x1, o.x - 4, o.x + 4) && (prop4(o.art)?.h ?? 0) > o.y - d.y + z.h * win[0]);
+    if (front) return `バスの手前に ${front.art}（${front.x}, ${front.y}）が立ち、車体と窓の段を隠す`;
     return true;
   })();
   return out;

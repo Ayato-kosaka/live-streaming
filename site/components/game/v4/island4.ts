@@ -1126,10 +1126,12 @@ function decorOf(geo: Geo4 | null): PropDef[] {
   const open = [Math.min(SQUARE.x - SQUARE.rx, COURT.x - COURT.rx) - 60, Math.max(SQUARE.x + SQUARE.rx, COURT.x + COURT.rx) + 60];
   const ringTrees = rowTrees(RING, W_RING / 2 + 22, 118, "tree-linden-lights", "street-trees", (x, y) => !free(x, y, 6) || !clearOf(x, y, 14) || inPoly(x, y, [[open[0], 1500], [open[1], 1500], [open[1], 2200], [open[0], 2200]]));
   placed.push(...ringTrees);
-  /* 新市街の大通りの並木（南の歩道のふち。島の外へ出る大通り・海沿いの大通り） */
+  /* 新市街の大通りの並木（南の歩道のふち。島の外へ出る大通り・海沿いの大通り）。乗り場の前に停めたバスの前（車体の当たりの幅）は
+     空ける（並木がバスの車体と窓の段を隠さない。抜くのは2本なので、ほかの木の左右の向きは変わらない） */
+  const busFront = (x: number, y: number) => y > COACH[1] && y - COACH[1] < 120 && COACH_BLOCKS.some((b) => Math.abs(x - b.x) < b.r);
   for (const y0 of [Y_BLVD + W_AV / 2 + 20, Y_SEA + W_AV / 2 + 20]) {
     for (let x = 1760; x < 5900; x += 150) {
-      if (free(x, y0, 4) && clearOf(x, y0, 14)) placed.push(prop("street-trees", "tree-poplar", x, y0, placed.length % 2 === 1));
+      if (free(x, y0, 4) && clearOf(x, y0, 14) && !busFront(x, y0)) placed.push(prop("street-trees", "tree-poplar", x, y0, placed.length % 2 === 1));
     }
   }
   /* 街灯（広場の東西の角・市場の通り） */
