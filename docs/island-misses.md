@@ -20437,3 +20437,30 @@ master の重い見張り（`heavy_watch.yml` の browserwatch）が 3d64ebe か
 3. 受入版を出したあとの作業が半日を超えるときは、何が残っていて何に時間を使っているかを、件数と時間でオーナーに先に伝える
 
 条は `docs/island-standards.md` §36.14。
+
+## #388 YouTube の Cookie の取り直しを、手順の文書に従って、あやとの手の仕事として手順ごと頼んだ（2026-12-16。#1853・#1811）
+
+### 言われたこと
+
+> YouTube の Cookie の取り直し
+> →EC2 chrome でやってください。認証で必要であれば私がやります。
+
+（あやと 2026-12-16、https://github.com/Ayato-kosaka/live-streaming/issues/1853#issuecomment-7788948203）
+
+### 何が起きたか
+
+- 12/10 の夜に、yt-dlp 専用アカウントの Cookie（`YOUTUBE_COOKIES`）が YouTube の側でログアウトし、ショートの映像の取り込みが止まった（#1811）
+- 12/16、運営は #1853 で「あやとの手が要ること」の1つ目として、Cookie の取り直しを、手順（シークレットウィンドウで入る → 書き出す → Secret に貼る）ごとあやとに頼んだ（https://github.com/Ayato-kosaka/live-streaming/issues/1853#issuecomment-7766334214）。呼び出しも立てた
+- 頼んだのは `docs/shorts.md` 5章の「直すのは、Cookie の取り直しだけ。yt-dlp 専用のアカウントに入れるのはあやとだけなので、あやとの手の仕事」に従ったもの
+
+### なぜ外したか
+
+- **手順の文書が §18（あやと 2026-11-11「認証が必要な場合は基本そっちがやる。私が必要な場合は直前までやって通知」）と食い違っていて、頼む前に §18 に当てなかった。** 同じ形の Doneru の Cookie は、運営が EC2 の Chrome から取り直す手順（`/doneru-cookie`）が既にあった
+- 5章を書いたとき（#1811）、「専用のアカウントに入れるのはあやとだけ」を、EC2 の Chrome で入れるかを確かめずに決めていた
+
+### 決めごと
+
+1. Cookie・ログインのセッションの取り直し（YouTube・Doneru ほか）は、運営が EC2 の Chrome から取って Secret に入れる。あやとの手は本人確認の1手が要るときだけで、その直前まで用意して知らせる
+2. あやとの手の仕事として頼む前に、手順の文書の「あやとの手」を §18 に当てる。食い違っていれば頼まずに文書を直す
+
+条は `docs/island-standards.md` §18 の6。同じ PR で `docs/shorts.md` 5章と `.claude/skills/viral-shorts-creator/SKILL.md` の「やってはいけない」を §18 に合わせた。取り直しそのものは別の担当が EC2 で回している。
