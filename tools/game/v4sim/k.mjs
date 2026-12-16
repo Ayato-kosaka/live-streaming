@@ -657,6 +657,17 @@ const K = {
     bal: [],
     check: "実装の自己テスト（game_v4_cook の CK-3・RS-2〜RS-4・PROTO-1）",
   },
+  "K-81": {
+    what: "中身の物語（レシピの物語）の待つ手順の長さ（ほったらかしパンは VS-20 の8時間・2時間で、ここに入れない）",
+    // min: 待つ手順の id の後ろ（`<物語の id>.<台本の試作の手順の番号>`。functions/src/game/v4/itemsteps.ts）→ 分
+    // 配信で実際に待った長さ（台本の試作の fact）を写し、一晩・丸一日はほったらかしパンの一次発酵と同じ8時間にそろえる
+    value: { min: { "recipe:choco-cheesecake.10": 10, "recipe:cheese-olive-focaccia.6": 180, "recipe:tavce-gravce.5": 480, "recipe:biryani.8": 480, "recipe:chicken-couscous.8": 10, "recipe:okonomiyaki.7": 480 } },
+    how: T,
+    by: "運営（決定の記録 0092 の実装。2026-12-16）",
+    basis: "物語の仕様 表4-0 の注（待つ手順は配信で実際に待った料理だけに置き、長さは数値の表で決める）。冷やす・蒸らすは配信の10分、発酵は配信の3時間、豆を浸す・一晩漬ける・前の日にソースを作るは、ほったらかしパンの一次発酵（VS-20）と同じ8時間を上限にした。待つあいだはほかの趣味を遊べ（VS-6）、報酬は中身だけなので、コインと島民経験値の制約は動かさない",
+    bal: [],
+    check: "実装の自己テスト（game_v4_items の IT-6）",
+  },
 };
 
 /**

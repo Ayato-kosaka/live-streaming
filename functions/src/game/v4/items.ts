@@ -6,27 +6,18 @@
  * 趣味の中身は、どれも物語で増える: クッキング・旅歩き・美食家はレシピ屋で買うと、ペットは迎えると、名所は布を外すと、
  * その中身の物語が始まり、終えると中身が増える。報酬は中身だけ（島民経験値・コインを付けない。VS-19）。
  *
- * ## 物語の id（画面・台本と共通の取り決め。形を変えない）
+ * ## 物語の id と手順（画面・台本と共通の取り決め。形を変えない）
  *
- * - レシピ `recipe:<レシピの slug>`（レシピ屋で買う）: `talk:fred.<id>` →
- *   `memory:<id>.1` → `own:<id>` → `go:kitchen` → `tap:<id>` → `memory:<id>.2`
- * →
- *   `reward:<id>`
- * - 行き先 `trip:<行き先の id>`（レシピ屋で買う）: `talk:takashi.<id>` →
- *   `memory:<id>` → `reward:<id>`
- * - 料理 `dish:<料理の id>`（レシピ屋で買う）: `memory:<id>` → `reward:<id>`
- * - 名所 `landmark:<名所の予定地の id>`（布を外す）: `memory:<id>` → `reward:<id>`
- * - ペット `pet:<ペットの id>`（迎える。コイン）: `memory:<id>` → `reward:<id>`
+ * 物語の id は `<種類>:<中身の id>`（`recipe:<レシピの slug>`・`trip:<行き先の id>`・
+ * `dish:<料理の id>`・
+ * `landmark:<名所の予定地の id>`・`pet:<ペットの id>`）。手順は物語ごとに `itemsteps.ts` の
+ * `ITEM_STEPS4`（台本の試作の並びの写し）、無ければ種類ごとの型（`itemSteps4`）。手順の id は
+ * `<手順の種類>:<話す相手.>?<物語の id>.<番号>` で物語ごとに別なので、台本
+ * （`site/components/game/v4/story/script.ts` の `STEPS`）は手順の id ごとに1つずつ書ける。
+ * 歩く手順 `go:<場所>` だけは、章をまたいで同じ場所の手順を共有する（着いたら、同じ場所を待つ章がどれも
+ * 進む）。章の題は `CHAPTERS[<物語の id>]`。
  *
- * （`<id>` は物語の id そのもの。例: `trip:sofia` の手順は
- * `talk:takashi.trip:sofia`・`memory:trip:sofia`・
- * `reward:trip:sofia`）。手順の id は物語ごとに別なので、台本
- * （`site/components/game/v4/story/script.ts` の
- * `STEPS`）は手順の id ごとに1つずつ書ける。宿の台所へ歩く `go:kitchen` だけは、第3話と同じ場所の手順を共有する
- * （着いたら、同じ場所を待つ章がどれも進む）。章の題は `CHAPTERS[<物語の id>]`。
- *
- * - **手順の型は種類で1つ**。料理ごとに手順を変える（待つ手順を置く・3択を置く）ときは、`ITEM_STEPS_BY_ID4` に
- *   その物語の手順を書く（いまはほったらかしパン。表4-1。台本の手順の id は前の版のまま）
+ * - **ほったらかしパン**（表4-1）は、前の版の台本の手順の id のまま（`ITEM_STEPS_BY_ID4`）
  * - **章が中身を渡すもの**（`content4.ts` の `CHAPTER_ITEMS4`。はじめの行き先と第3話の暗殺者のパスタ）は、
  *   その章が物語を兼ね、レシピ屋に並べない（V-C03-7）
  * - 記録は人ごとの書類の `story`: 始めた物語は `story.items` に**始めた順**で積む（帯は、メインの章の次に、この順で
@@ -40,6 +31,9 @@
  * （`itemlist.ts` が読む。ここが一覧を読むと、一覧の側から読み込めなくなる）。
  */
 
+import {CHAPTER_ITEMS4} from "./content4";
+import {ITEM_STEPS4} from "./itemsteps";
+import {K} from "./k.gen";
 import {isObj, type Life4} from "./shape";
 
 /* ======================================================= 種類と id */
@@ -112,24 +106,42 @@ export const ITEM_ALIAS4: Readonly<Record<string, string>> = {
 };
 
 /**
- * **物語の手順**（表4-0 の型。種類ごとに1つ。`ITEM_STEPS_BY_ID4` に在ればそれ）。
+ * 物語を持たない中身か（章が渡す中身〈`CHAPTER_ITEMS4`〉と、はじめの配りもののレシピ〈K-66〉。
+ * 物語の場面は渡す章の中に置く。VS-4・VS-15・VS-16）。
+ * @param {Item4} it 中身
+ * @return {boolean} 章が渡す中身なら true
+ */
+export function chapterGiven4(it: Item4): boolean {
+  if (it.kind === "recipe") {
+    return !!CHAPTER_ITEMS4.recipe[it.id] || it.id === K["K-66"].recipe;
+  }
+  return it.kind === "trip" && !!CHAPTER_ITEMS4.trip[it.id];
+}
+
+/**
+ * **物語の手順**（`ITEM_STEPS_BY_ID4`・`ITEM_STEPS4` に在ればそれ。無ければ種類ごとの型。台本の試作の
+ * 種類ごとの並びに合わせる）。章が渡す中身は手順を持たない。
  * @param {string} story 物語の id
- * @return {string[]} 手順の id（形の違う id なら空）
+ * @return {string[]} 手順の id（形の違う id・章が渡す中身なら空）
  */
 export function itemSteps4(story: string): string[] {
-  const fixed = ITEM_STEPS_BY_ID4[story];
+  const fixed = ITEM_STEPS_BY_ID4[story] ?? ITEM_STEPS4[story];
   if (fixed) return [...fixed];
   const it = parseStory4(story);
-  if (!it) return [];
+  if (!it || chapterGiven4(it)) return [];
   const S = story;
   switch (it.kind) {
   case "recipe":
-    return [`talk:fred.${S}`, `memory:${S}.1`, `own:${S}`, "go:kitchen",
-      `tap:${S}`, `memory:${S}.2`, `reward:${S}`];
+    return [`talk:fred.${S}.1`, `memory:${S}.2`, `own:${S}`, "go:kitchen",
+      `tap:${S}.5`, `memory:${S}.6`, `reward:${S}`];
   case "trip":
-    return [`talk:takashi.${S}`, `memory:${S}`, `reward:${S}`];
+    return [`talk:takashi.${S}.1`, `memory:${S}.2`, `reward:${S}`];
+  case "dish":
+    return [`talk:nextlevel.${S}.1`, `memory:${S}.2`, `reward:${S}`];
+  case "landmark":
+    return [`talk:bird.${S}.2`, `memory:${S}.3`, `reward:${S}`];
   default:
-    return [`memory:${S}`, `reward:${S}`];
+    return [`talk:bird.${S}.1`, `memory:${S}.2`, `reward:${S}`];
   }
 }
 
@@ -149,9 +161,13 @@ export function storyOfStep4(step: string): string | null {
   return itemSteps4(m[1]).includes(step) ? m[1] : null;
 }
 
-/** 手順を書いた物語の手順（型の外の id。台本の前の版の id） */
+/**
+ * 物語の表に書いた手順のうち、物語の id を持たない手順（ほったらかしパンの前の版の id と、章をまたいで
+ * 共有する歩く手順）
+ */
 export const ITEM_FIXED_STEPS4: ReadonlySet<string> = new Set(
-  Object.values(ITEM_STEPS_BY_ID4).flat());
+  [...Object.values(ITEM_STEPS_BY_ID4), ...Object.values(ITEM_STEPS4)]
+    .flat().filter((x) => !STORY_IN_STEP.test(x)));
 
 /* ======================================================= 書類を読む */
 

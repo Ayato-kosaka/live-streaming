@@ -48,7 +48,7 @@
 
 import {itemCount4} from "./bag";
 import {bookKind4, type BookPart4} from "./book";
-import {foodClass, giveRecipe, recipe4} from "./cook";
+import {giveRecipe, recipe4} from "./cook";
 import {
   ITEM_FIXED_STEPS4,
   ITEM_STEPS_BY_ID4,
@@ -104,12 +104,14 @@ export const STORY: readonly Chapter4[] = [
     "talk:bird.c1", "memory:c1", "go:hostel", "talk:nextlevel.c1",
     "k77:pick", "k77:shake", "talk:nextlevel.c1end"]},
   {id: "c2", kind: "main", stage: 1, after: ["c1"], need: null, steps: [
-    "go:busstop", "talk:takashi.c2", "k77:dispatch", "memory:c2",
+    "go:busstop", "talk:takashi.c2", "memory:trip:tirana.2", "k77:dispatch",
+    "memory:c2",
     "talk:takashi.c2end"]},
   {id: "c3", kind: "main", stage: 2, after: ["c2"], need: "cook", steps: [
     "go:kitchen", "talk:chef.c3", "reward:recipe:assassins-pasta",
-    "k77:cook", "talk:nextlevel.c3", "memory:c3", "k77:eat", "open:book",
-    "wear:dish", "k77:receiveTrip", "talk:chef.c3end"]},
+    "memory:recipe:assassins-pasta.5", "k77:cook",
+    "memory:recipe:assassins-pasta.8", "talk:nextlevel.c3", "memory:c3",
+    "k77:eat", "open:book", "wear:dish", "k77:receiveTrip", "talk:chef.c3end"]},
   {id: "c4", kind: "main", stage: 2, after: ["c3"], need: null, steps: [
     "talk:nextlevel.c4", "tap:dishes", "memory:c4", "k77:sellShop",
     "go:market", "go:recipe", "talk:fred.c4", "k77:buyRecipe",
@@ -141,11 +143,26 @@ export const STORY: readonly Chapter4[] = [
 
 const HOUR = 3_600_000;
 
-/** **待つ手順の待ち時間**（VS-20。発酵8時間・二度目2時間。K に入れない） */
+/**
+ * **待つ手順の待ち時間**（VS-20。ほったらかしパンの発酵8時間・二度目2時間。K に入れない）。ほかの物語の
+ * 待つ手順（`wait:<物語の id>.<番号>`）の長さは数値の表 K-81（`waitMsOf`）
+ */
 export const STORY_WAIT_MS: Readonly<Record<string, number>> = {
   ferment: 8 * HOUR,
   rest: 2 * HOUR,
 };
+
+/**
+ * 待つ手順の長さ（ほったらかしパンは VS-20、ほかは K-81 の分。無ければ null）。
+ * @param {string} arg 待つ手順の id の後ろ
+ * @return {number | null} ms
+ */
+export function waitMsOf(arg: string): number | null {
+  const fixed = STORY_WAIT_MS[arg];
+  if (typeof fixed === "number") return fixed;
+  const min = (K["K-81"].min as Readonly<Record<string, number>>)[arg];
+  return typeof min === "number" ? min * 60_000 : null;
+}
 
 /** 3択の問い（VS-5・表4-1 の水の量）。**正解は画面に返さない** */
 export type Quiz4 = {choices: readonly string[]; answer: string};
@@ -239,16 +256,17 @@ export function ownRecipeOf(step: string): string | null {
 }
 
 /**
- * 料理1皿ぶんの基本の食材がそろっているか（`own:recipe:<料理>`。地域の素材は求めない）。
+ * `own:recipe:<slug>` の品がそろっているか（その料理の材料を、レシピの表のまま全部。地域の素材は旅で持ち帰る。
+ * 台本の試作の「品をそろえる」。物語の仕様 表4-0）。
  * @param {Life4} s 書類
- * @param {string} island 章の島（袋を読む）
+ * @param {string} island 章の島
  * @param {string} slug 料理
  * @return {boolean} そろっていれば true
  */
-function hasBasics(s: Life4, island: string, slug: string): boolean {
+function hasFoods(s: Life4, island: string, slug: string): boolean {
   const r = recipe4(slug);
   if (!r) return false;
-  return Object.entries(r.uses).every(([f, n]) => foodClass(f) !== "basic" ||
+  return Object.entries(r.uses).every(([f, n]) =>
     itemCount4(s, island, `m:${f}`) >= n);
 }
 
@@ -509,7 +527,7 @@ export function levelOfChapter(ch: Chapter4): number {
 export function waitUntil(s: Life4, ch: Chapter4): number | null {
   const st = stepNow(s, ch);
   if (st === null || kindOf(st) !== "wait") return null;
-  const ms = STORY_WAIT_MS[argOf(st)];
+  const ms = waitMsOf(argOf(st));
   const i = ch.steps.indexOf(st);
   const from = i > 0 ? doneAt(s, ch, ch.steps[i - 1]) : null;
   return typeof ms === "number" && from !== null ? from + ms : null;
@@ -603,7 +621,7 @@ export function takeStep(
   } else if (k === "own") {
     const slug = ownRecipeOf(step);
     if (slug !== null) {
-      if (!hasBasics(s, island, slug)) return {why: "no-item"};
+      if (!hasFoods(s, island, slug)) return {why: "no-item"};
     } else {
       const o = ownOf(step);
       if (!o || itemCount4(s, island, o.key) < o.n) return {why: "no-item"};
