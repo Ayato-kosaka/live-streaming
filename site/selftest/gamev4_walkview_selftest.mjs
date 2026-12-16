@@ -14,8 +14,8 @@
  *             描き手（`ground.ts` の `p.w * 0.16`）と同じ
  *  3. gather  採集の置き物と、遊ぶ人が立って採る所が、手前の家・施設の絵に隠れない（足元の線が手前の絵の矩形が、置き物の
  *             矩形にも、立つ所の主人公の矩形にも掛からない）。手前の屋根のすぐ上にも置かない（前に地面を `ROOF_CLEAR` 見せる）。
- *             手前の物は一般住宅・施設・街の入口の家と、名所の区画（建った日に描く）。名所の後ろは既知の残り
- *             （`PLOT_HIDDEN_KNOWN`）だけ。立つ所は車道の上でない（`phone-story-c3-cook-band`・`-near`）
+ *             手前の物は一般住宅・施設・街の入口の家と、名所の区画（建った日に描く）。名所の後ろの既知の残り
+ *             （`PLOT_HIDDEN_KNOWN`）は無し。立つ所は車道の上でない（`phone-story-c3-cook-band`・`-near`）
  *  4. xray    手前の物に隠れた主人公は、物の濃さを変えずに、主人公の写しを重ねて見せる（前は手前の家・屋根・木が何枚も
  *             半透明で重なって崩れた。`phone-existing-cross`）
  *  5. wrap    会話の板は、語の中で折らない（「見るとい／いよ」）。言葉を塊に分け、塊は中で折らず、塊のあいだだけで折る
@@ -94,11 +94,13 @@ const BREAKS = [
   /* 路地の菜園を、街の入口の家（住んでる人の家）の後ろ（前の位置）に戻す */
   ["p2", "gather", "v4/island4.ts", 'g("pick", 2, "garden", "tomato", [2730, 1491]),', 'g("pick", 2, "garden", "tomato", onLane(LANE1, 2900, 30)),'],
   /* 畑を、名所の区画（像の橋）の後ろ（前の位置）に戻す（建った日に隠れる。既知の残りを増やす） */
-  ["s5", "gather", "v4/island4.ts", 'g("shake", 5, "field", "carrot", [1222, 2364]),', 'g("shake", 5, "field", "carrot", [1222, 2499]),'],
+  ["s5", "gather", "v4/island4.ts", 'g("shake", 5, "field", "carrot", [1160, 2340]),', 'g("shake", 5, "field", "carrot", [1222, 2499]),'],
   /* 同じ菜園を、乗り場の屋根のすぐ上（隠れはしないが、屋根に乗って見える。1回目の直しの位置）に戻す */
   ["p17roof", "gather", "v4/island4.ts", 'g("pick", 17, "garden", "tomato", [3200, 1990]),', 'g("pick", 17, "garden", "tomato", [3200, 2030]),'],
-  /* パプリカの干し棚を、路地の上（前の位置。南の家並みの屋根に隠れる）に戻す */
-  ["p6", "gather", "v4/island4.ts", 'g("pick", 6, "rack", "paprika", [3420, 1031]),', 'g("pick", 6, "rack", "paprika", onLane(LANE2, 3450)),'],
+  /* 広場の粉ひき小屋を、旧市街の路地の上（前の干し棚の位置。南の家並みの屋根と名所の区画に隠れる）に戻す */
+  ["p6", "gather", "v4/island4.ts", 'g("pick", 6, "mill", "flour", [3570, 1930]),', 'g("pick", 6, "mill", "flour", onLane(LANE2, 3450)),'],
+  /* 広場の巣箱を、名所の区画（旧市街のテラス）の後ろ（前の干し棚の位置）に戻す（建った日に隠れる。既知の残りを増やす） */
+  ["p7plot", "gather", "v4/island4.ts", 'g("pick", 7, "hive", "honey", [3120, 1905]),', 'g("pick", 7, "hive", "honey", [3420, 1031]),'],
   /* 写しを重ねない（隠れた主人公が見えない） */
   ["noxray", "xray", "scene", "      stepXray(dt);\n", "\n"],
   /* 手前の物を半透明にする前のやり方に戻す */
@@ -213,8 +215,11 @@ function lineDist(x, y, pts) {
 
 /** 採集の置き物と立つ足元の前に見せる地面（単位。手前の家の絵の上の端まで）。これより近いと屋根の上に乗って見える */
 const ROOF_CLEAR = 40;
-/** 名所の区画が建つと隠れる採集の場所のうち、置き場の空きが無く残しているもの（名所の班と決め直す。増やさない） */
-const PLOT_HIDDEN_KNOWN = ["pick5", "pick6", "pick7"];
+/**
+ * 名所の区画が建つと隠れる採集の場所のうち、残しているもの。**無し**（2026-12-16 に拾う 5〜7 を宿の前の広場へ移した。
+ * 導入クエストの「料理を40回」の直しで、小麦粉とはちみつの場所を台所のそばに置いたとき）。増やさない
+ */
+const PLOT_HIDDEN_KNOWN = [];
 /** 会話の板の、受入の審査で語の中で折れていた言葉（「見るとい／いよ」）と、その塊 */
 const REVIEWED = "こんばんはー。初めてなら、「あやとのこと」から見るといいよ。";
 const REVIEWED_PHRASES = ["初めてなら、", "「あやとのこと」から", "見るといいよ。"];
@@ -355,8 +360,8 @@ function check(src, M) {
       else if (L.onCarriage(def, g0.at[0], g0.at[1])) bad.push(`${id}（立つ所が車道）`);
     }
     if (bad.length) return `手前の建物の絵に隠れるか屋根の上に乗って見える採集の場所 ${bad.length} か所: ${bad.join("、")}`;
-    /* 名所の区画（建った日に描く）の後ろは、旧市街の上の路地に空きが無く、名所の班と置き場を決め直すまで残す。増やさない・直ったら外す */
-    if (JSON.stringify(plotOnly) !== JSON.stringify(PLOT_HIDDEN_KNOWN)) return `名所が建つと隠れる採集の場所が ${plotOnly.join("・") || "無し"}（既知の残りは ${PLOT_HIDDEN_KNOWN.join("・")}）`;
+    /* 名所の区画（建った日に描く）の後ろにも置かない（既知の残りは無し。増やさない） */
+    if (JSON.stringify(plotOnly) !== JSON.stringify(PLOT_HIDDEN_KNOWN)) return `名所が建つと隠れる採集の場所が ${plotOnly.join("・") || "無し"}（既知の残りは ${PLOT_HIDDEN_KNOWN.join("・") || "無し"}）`;
     return true;
   })();
 

@@ -116,6 +116,7 @@ export const STORY: readonly Chapter4[] = [
   {id: "c4", kind: "main", stage: 2, after: ["c3"], need: null, steps: [
     "talk:nextlevel.c4", "tap:dishes", "memory:c4", "k77:sellShop",
     "go:market", "go:recipe", "talk:fred.c4", "k77:buyRecipe",
+    // 料理の回数の手順。id の 40 は画面との取り決めの名前で、回数は K-77 から読む（k77Progress）
     "k77:n:cook:40", "open:level", "talk:nextlevel.c4end", "choose"]},
   {id: "c5g", kind: "main", stage: 3, after: ["c4"],
     need: "chosen:gourmet", steps: [
@@ -386,6 +387,9 @@ export function sealedAt(s: Life4, ch: Chapter4): number | null {
 
 /**
  * K-77 の手順の進み（`intro.seen` から。K-77 に無い行動なら null）。
+ * 回数の条件の手順（`k77:n:<趣味>:<回数>`）は、同じ趣味の回数の条件の行を引き、**回数は K-77 の行から読む**。
+ * 骨組みの id は画面との取り決めの名前なので変えない（2026-12-16 に料理の回数を 40 → 25 に決め直したとき、
+ * id は `k77:n:cook:40` のまま。回数は K-77 の `n:cook:25`）。
  * @param {Life4} s 書類
  * @param {string} step `k77:<ev>`
  * @return {{n: number, need: number} | null} 進み
@@ -395,7 +399,10 @@ function k77Progress(
   step: string,
 ): {n: number; need: number} | null {
   const ev = argOf(step);
-  const row = introSteps().find((r) => r.ev === ev);
+  const rows = introSteps();
+  const m = /^n:([a-z]+):\d+$/.exec(ev);
+  const row = rows.find((r) => r.ev === ev) ??
+    (m ? rows.find((r) => r.ev.startsWith(`n:${m[1]}:`)) : undefined);
   return row ? stepProgress(s, row) : null;
 }
 
@@ -737,7 +744,7 @@ export type StoryStep4 = {
   step: string;
   /** 待つ手順なら、待ちの締め切りの時刻（サーバーの時計） */
   until: number | null;
-  /** K-77 の手順なら、その進み（料理を40回作るの「12/40」） */
+  /** K-77 の手順なら、その進み（料理を作る回数の「12/25」） */
   progress?: {n: number; need: number};
   /** 3択の問いなら、選択肢（**正解は返さない**） */
   choices?: readonly string[];

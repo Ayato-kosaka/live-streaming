@@ -680,7 +680,7 @@ function replayP2(env, seed) {
   return {sim, impl, first, second, why: null};
 }
 
-add("UN-5 1日30分の人（数値の試算の P2）は、3つ目・4つ目・5つ目の趣味が 3日目・7日目・12〜13日目に開く（試算の遊び方を実装の式で数え直す。J-2）", (env) => {
+add("UN-5 1日30分の人（数値の試算の P2）は、3つ目・4つ目・5つ目の趣味が 3日目・6日目・11〜12日目に開く（試算の遊び方を実装の式で数え直す。J-2。2026-12-16 に料理の回数を25回にしたあとの値。数値の調整 3-13）", (env) => {
   const got = [];
   for (const seed of CHK.SEEDS) {
     const r = replayP2(env, seed);
@@ -690,7 +690,7 @@ add("UN-5 1日30分の人（数値の試算の P2）は、3つ目・4つ目・5�
     }
     got.push([r.impl[r.first], r.impl[r.second], r.impl.pet]);
   }
-  need(got.every(([a, b, c]) => a === 3 && b === 7 && c >= 12 && c <= 13),
+  need(got.every(([a, b, c]) => a === 3 && b === 6 && c >= 11 && c <= 12),
     `開く日（3つ目・4つ目・5つ目）: ${JSON.stringify(got)}`);
   return true;
 });
