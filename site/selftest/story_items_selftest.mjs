@@ -8,7 +8,8 @@
  *  1. fallback  物語で増える中身の全部（`shelf.ts` の `allItemStories4`）の、どの手順も、画面の側で手順の台本が引けて、
  *               サーバーへ送れる（台本が無くても帯から進められる）。手順の種類が、サーバーの手順の頭と食い違わない
  *  2. orphan    台本にある中身の物語の手順は、その物語の手順の並びに在る（番号の付け違いで、黙って使われない台本を作らない）
- *  3. count     台本の足りない数（手順の台本・章の題）を、種類ごとに数えて出す。**落とさない**（台本担当が埋める数を見るため）
+ *  3. count     台本の足りない数（手順の台本・章の題）を、種類ごとに数えて出す。**ここでは落とさない**（足りない台本 0 の関所は
+ *               `story_script_selftest.mjs` の items の足。中身の物語の台本は 2026-12-16 に全部写した）
  *
  * 画面の側（`script.ts`・`left.ts`・`items.ts`）は写しを tsc に通して読み、サーバーは `shelf.ts` から相対の読み込みを辿った一式を
  * 置き場の形のまま tsc に通して読む（`story_script_selftest.mjs` と同じ手）。
@@ -35,12 +36,15 @@ const FILES = ["script.ts", "left.ts", "items.ts"];
 const SRC = Object.fromEntries(FILES.map((f) => [f, readFileSync(join(STORY_DIR, f), "utf8")]));
 const SERVER_ENTRY = join(ROOT, "functions", "src", "game", "v4", "shelf.ts");
 
-/** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
+/** 守りを1つずつ外す写し。[名前, 落ちるはずの足, [ファイル, 元の字, 置き換える字] の並び] */
 const CONTROLS = [
-  /* 台本の無い思い出の場面を、送るだけの手順に置き換えない（帯が止まる） */
-  ["fallback", "fallback", "items.ts", 'case "memory":\n      return { kind: "tap"', 'case "memory-":\n      return { kind: "tap"'],
+  /* 台本の無い思い出の場面を、送るだけの手順に置き換えない（帯が止まる）。台本は全部そろっているので、1つ外してから見る */
+  ["fallback", "fallback", [
+    ["items.ts", 'case "memory":\n      return { kind: "tap"', 'case "memory-":\n      return { kind: "tap"'],
+    ["script.ts", '"memory:dish:papanasi.2":', '"memory:dish:papanasi.2x":'],
+  ]],
   /* 番号の付け違いの台本（どの物語の手順の並びにも無い） */
-  ["orphan", "orphan", "script.ts", '"talk:bird.c1": {', '"talk:fred.recipe:hottarakashi-bread.99": { kind: "tap", act: "x", label: "x", taps: 1 },\n  "talk:bird.c1": {'],
+  ["orphan", "orphan", [["script.ts", '"talk:bird.c1": {', '"talk:fred.recipe:hottarakashi-bread.99": { kind: "tap", act: "x", label: "x", taps: 1 },\n  "talk:bird.c1": {']]],
 ];
 const LEGS = ["fallback", "orphan"];
 
@@ -106,10 +110,11 @@ async function build(ctl) {
   const files = {};
   for (const f of FILES) {
     let src = SRC[f];
-    if (ctl && ctl[2] === f) {
-      const n = src.split(ctl[3]).length - 1;
+    for (const [file, from, to] of ctl ? ctl[2] : []) {
+      if (file !== f) continue;
+      const n = src.split(from).length - 1;
       if (n !== 1) throw new Error(`対照 ${ctl[0]}: 書き換える字が ${n} か所（1か所のはず）`);
-      src = src.replace(ctl[3], ctl[4]);
+      src = src.replace(from, to);
     }
     files[f] = src;
   }
@@ -163,7 +168,7 @@ function count(m) {
     const steps = SERVER.itemSteps4(id).filter((s) => !s.startsWith("go:"));
     r.steps += steps.length;
     r.noScript += steps.filter((s) => !Object.hasOwn(m.STEPS, s)).length;
-    if (!Object.hasOwn(m.CHAPTERS, m.scriptChapter(id))) r.noTitle++;
+    if (!Object.hasOwn(m.CHAPTERS, id)) r.noTitle++;
   }
   const inCh = IN_CHAPTERS.filter((s) => !Object.hasOwn(m.STEPS, s));
   return { rows, inCh };
@@ -193,7 +198,7 @@ for (const ctl of CONTROLS) {
   console.log(`[対照] BREAK=${ctl[0]} → ${hit ? `○ ${ctl[1]} だけが落ちる` : `✕ 落ちた足: ${red.join("・") || "なし"}（狙いは ${ctl[1]}）`}`);
 }
 const { rows, inCh } = count(clean);
-console.log("台本の足りない数（落とさない。台本担当が埋める。歩く手順はメインの章と共有なので数えない）");
+console.log("台本の足りない数（ここでは落とさない。関所は story_script_selftest の items の足。歩く手順はメインの章と共有なので数えない）");
 for (const [kind, r] of Object.entries(rows)) {
   console.log(`  ${kind}: 物語 ${r.stories} 本・手順 ${r.steps} 個のうち台本なし ${r.noScript} 個・題なし ${r.noTitle} 本`);
 }

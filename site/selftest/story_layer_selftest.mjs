@@ -344,8 +344,26 @@ const EXPECT_GUIDE = {
   "k77:petCare": "petshop",
   choose: null,
 };
-/** 押す手順の行き先（台本の `act` が台所・コンロと言うものだけ） */
-const EXPECT_TAP = { "tap:dishes": "kitchen", "tap:lid": "kitchen", "tap:bake": "kitchen", "tap:knead": null };
+/**
+ * 押す手順の行き先（台本の `act` が台所・コンロと言うものだけ）。中身の物語の押す手順（決定の記録 0092）も1つずつ決める:
+ * 台本 `scenario.js` の字のまま「台所」「コンロ」と言う手順だけ台所で、食べる・刻む・混ぜるなどはどこでも押せる
+ * （第3話の `tap:knead`〈生地をこねる〉と同じ。台所の手順のすぐあとに来るので、遊ぶ人はもう台所にいる）
+ */
+const EXPECT_TAP = {
+  "tap:dishes": "kitchen", "tap:lid": "kitchen", "tap:bake": "kitchen", "tap:knead": null,
+  "tap:recipe:choco-cheesecake.7": null, "tap:recipe:choco-cheesecake.8": "kitchen",
+  "tap:recipe:chicken-cream-stew.7": null, "tap:recipe:chicken-cream-stew.8": "kitchen",
+  "tap:recipe:cheese-olive-focaccia.5": "kitchen", "tap:recipe:cheese-olive-focaccia.7": null, "tap:recipe:cheese-olive-focaccia.8": "kitchen",
+  "tap:recipe:olive-margherita.4": "kitchen", "tap:recipe:olive-margherita.5": "kitchen", "tap:recipe:olive-margherita.9": null,
+  "tap:recipe:ajillo.5": "kitchen", "tap:recipe:ajillo.7": "kitchen", "tap:recipe:ajillo.9": null,
+  "tap:recipe:tavce-gravce.8": "kitchen", "tap:recipe:tavce-gravce.9": null,
+  "tap:recipe:biryani.7": null, "tap:recipe:biryani.9": "kitchen",
+  "tap:recipe:chicken-couscous.7": "kitchen", "tap:recipe:chicken-couscous.9": null, "tap:recipe:chicken-couscous.11": null,
+  "tap:recipe:chicken-sukiyaki.9": "kitchen",
+  "tap:recipe:chicken-curry.8": "kitchen",
+  "tap:recipe:okonomiyaki.5": "kitchen", "tap:recipe:okonomiyaki.8": null, "tap:recipe:okonomiyaki.10": "kitchen",
+  "tap:recipe:acqua-pazza.8": null, "tap:recipe:acqua-pazza.10": "kitchen",
+};
 /** 行き先を持たない種類 */
 const NO_AIM = new Set(["memory", "quiz", "wait", "open", "wear", "own", "reward"]);
 

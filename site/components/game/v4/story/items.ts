@@ -18,18 +18,6 @@
 
 import { CHAPTERS, NPCS, STEPS, chapterLabel, type StepScript, type Who } from "./script";
 
-/** 前の版の章の id（ほったらかしパンは `bread` で台本を書いてある） */
-export const STORY_ALIAS: Readonly<Record<string, string>> = { "recipe:hottarakashi-bread": "bread" };
-
-/**
- * 台本の章ごとの一言（`by`）・題を引くときの章の id（前の版の名前で書いてあれば、その名前）。
- * @param id 章の id
- * @return 台本の章の id
- */
-export function scriptChapter(id: string): string {
-  return STORY_ALIAS[id] ?? id;
-}
-
 /** 種類ごとの章の呼び名（題の台本が無いとき） */
 const KIND_WORD: Readonly<Record<string, string>> = {
   recipe: "レシピの物語",
@@ -61,14 +49,12 @@ export function isItemStory(id: string): boolean {
 }
 
 /**
- * **章の題**（台本の `CHAPTERS`。前の版の名前も読む。中身の物語で題の台本が無ければ種類の呼び名）。
+ * **章の題**（台本の `CHAPTERS`。中身の物語で題の台本が無ければ種類の呼び名）。
  * @param id 章の id
  * @return 題
  */
 export function storyLabel(id: string): string {
   if (Object.hasOwn(CHAPTERS, id)) return chapterLabel(id);
-  const old = STORY_ALIAS[id];
-  if (old && Object.hasOwn(CHAPTERS, old)) return chapterLabel(old);
   return isItemStory(id) ? KIND_WORD[id.split(":")[0]] : chapterLabel(id);
 }
 

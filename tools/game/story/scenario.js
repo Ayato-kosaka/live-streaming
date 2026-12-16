@@ -13,6 +13,11 @@
  * 品は本番の id（料理の slug・素材の id）で書く。`have` は「品をそろえる」（その料理の材料を本番のレシピの表のまま）、
  * `unveil` は名所の布を外す、`fact` は配信での事実の控え（画面に出さない）。
  * 思い出の場面の写真（photo）は、まだ撮っていない。撮る場面の一覧は photos.tsv。
+ * 中身の物語は本番の台本（`site/components/game/v4/story/script.ts` の STEPS・CHAPTERS）に写した（2026-12-16。手順の id は
+ * サーバーの `functions/src/game/v4/itemsteps.ts`。章が渡すレーズンくるみパンは、渡すところが物語の手順でないため写していない）。
+ * 写すときに足した字: 渡す手順（give）の受け取る人の台詞 `lines`（本番では渡す相手と話す手順になるため）・待つ手順の
+ * 待ち終えの一言 `ready`・コンロの手順の押す字と回数 `label`・`taps`。材料の品名の区切りに読点を2か所足した
+ * （「アルバニアのチーズと、ミルクとチーズ」「鶏肉と、ミルクとチーズ」）。本人の一言は変えていない。
  */
 /* あやと島 — 島民レベルの物語（メインストーリー）とレシピの物語の試作の台本
  * 作成: あやと島運営（2026-12-12）。配信の発言は文字起こしで時刻を確かめたものだけを、思い出の場面（memory）に置く。
@@ -501,7 +506,7 @@ window.SCENARIO = {
           links: [ { label: "配信のこの場面を見る", url: YT("GRd0d7d7Ngg", 1560) } ],
         } },
         { t: "have", dish: "assassins-pasta", obj: "残りの材料をそろえる（小麦・スパイスは拾う、オリーブは揺する）" },
-        { t: "stove", place: "stove1", dish: "assassins-pasta", obj: "コンロで暗殺者のパスタを作る（合図で麺を返す）" },
+        { t: "stove", place: "stove1", dish: "assassins-pasta", label: "麺を返す", taps: 3, obj: "コンロで暗殺者のパスタを作る（合図で麺を返す）" },
         { t: "memory", card: {
           photo: "mem/recipe-assassins-pasta-2.webp", date: "2026年10月6日", place: "アルバニア・ティラナ",
           title: "麺がフライパンに入りきらない",
@@ -523,7 +528,7 @@ window.SCENARIO = {
           { who: "fred", text: "はかりもオーブンも無い台所で、どうやって作ったと思う？" },
         ] },
         { t: "goto", place: "market", obj: "市場まで歩いて、クリームチーズを探す" },
-        { t: "have", dish: "choco-cheesecake", obj: "材料をそろえる（あまいものは拾う。アルバニアのチーズとミルクとチーズは旅で持ち帰る）" },
+        { t: "have", dish: "choco-cheesecake", obj: "材料をそろえる（あまいものは拾う。アルバニアのチーズと、ミルクとチーズは旅で持ち帰る）" },
         { t: "goto", place: "kitchen", obj: "宿の台所へ行く" },
         { t: "talk", npc: "chef", obj: "シェフおじと話す", lines: [
           { who: "chef", text: "泡立て器？ そんなものは、この台所には無い" },
@@ -536,15 +541,18 @@ window.SCENARIO = {
           links: [ { label: "配信のこの場面を見る", url: YT("yGEacTlskmY", 1770) } ],
         } },
         { t: "tap", place: "kitchen", label: "砕く", taps: 6, obj: "土台のコーンフレークを砕く" },
-        { t: "stove", place: "stove1", dish: "choco-cheesecake", obj: "コンロで焼く" },
+        { t: "stove", place: "stove1", dish: "choco-cheesecake", label: "焼く", taps: 3, obj: "コンロで焼く" },
         { t: "memory", card: {
           photo: "mem/recipe-choco-cheesecake-2.webp", date: "2026年10月9日", place: "アルバニア・ティラナ",
           title: "電子レンジで焼き上がり",
           quote: "「完全にプルプル感なくなりました」",
           links: [ { label: "配信のこの場面を見る", url: YT("yGEacTlskmY", 4980) } ],
         } },
-        { t: "wait", label: "冷やす", fact: "配信では冷凍庫で10分", obj: "ケーキが冷えるのを待つ" },
-        { t: "give", npc: "nextlevel", item: "choco-cheesecake", n: 1, obj: "ネクストレベルニキに一切れ持っていく" },
+        { t: "wait", label: "冷やす", ready: "そろそろ、冷えたころです。", fact: "配信では冷凍庫で10分", obj: "ケーキが冷えるのを待つ" },
+        { t: "give", npc: "nextlevel", item: "choco-cheesecake", n: 1, obj: "ネクストレベルニキに一切れ持っていく", lines: [
+          { who: "nextlevel", text: "わっ、ケーキだ。ひと切れもらっていいの？" },
+          { who: "nextlevel", text: "……うまい！ コーヒーがほしくなるね" },
+        ] },
         { t: "memory", card: {
           photo: "mem/recipe-choco-cheesecake-3.webp", date: "2026年10月9日", place: "アルバニア・ティラナ",
           title: "コーヒーと一切れ",
@@ -571,13 +579,13 @@ window.SCENARIO = {
           links: [ { label: "配信のこの場面を見る", url: YT("CKJvprUMOgA", 4830) } ],
         } },
         { t: "goto", place: "market", obj: "市場まで歩く（あさりは高くて、鶏肉で作ることにする）" },
-        { t: "have", dish: "chicken-cream-stew", obj: "材料をそろえる（玉ねぎ・じゃがいもは掘る、小麦は拾う。鶏肉とミルクとチーズは旅で持ち帰る）" },
+        { t: "have", dish: "chicken-cream-stew", obj: "材料をそろえる（玉ねぎ・じゃがいもは掘る、小麦は拾う。鶏肉と、ミルクとチーズは旅で持ち帰る）" },
         { t: "goto", place: "kitchen", obj: "宿の台所へ行く" },
         { t: "talk", npc: "chef", obj: "シェフおじと話す", lines: [
           { who: "chef", text: "クリームシチューか。ルーは、バターと粉から作るんだ" },
         ] },
         { t: "tap", place: "kitchen", label: "混ぜる", taps: 6, obj: "ルーを混ぜる" },
-        { t: "stove", place: "stove1", dish: "chicken-cream-stew", obj: "コンロで煮込む" },
+        { t: "stove", place: "stove1", dish: "chicken-cream-stew", label: "煮込む", taps: 3, obj: "コンロで煮込む" },
         { t: "memory", card: {
           photo: "mem/recipe-chicken-cream-stew-2.webp", date: "2026年10月16日", place: "北マケドニア・スコピエ",
           title: "コンソメのつもりが、カップ麺",
@@ -616,9 +624,9 @@ window.SCENARIO = {
         } },
         { t: "have", dish: "cheese-olive-focaccia", obj: "材料をそろえる（小麦は拾う、オリーブは揺する。ミルクとチーズは旅で持ち帰る）" },
         { t: "tap", place: "kitchen", label: "こねる", taps: 8, obj: "宿の台所で生地をこねる" },
-        { t: "wait", label: "発酵", fact: "配信では何度もやり直し、3時間かかった", obj: "生地がふくらむのを待つ" },
+        { t: "wait", label: "発酵", ready: "そろそろ、ふくらんだころです。", fact: "配信では何度もやり直し、3時間かかった", obj: "生地がふくらむのを待つ" },
         { t: "tap", place: "kitchen", label: "穴を開ける", taps: 5, obj: "生地に指で穴を開け、オリーブを埋める" },
-        { t: "stove", place: "stove1", dish: "cheese-olive-focaccia", obj: "コンロで焼く（合図で裏返す）" },
+        { t: "stove", place: "stove1", dish: "cheese-olive-focaccia", label: "裏返す", taps: 3, obj: "コンロで焼く（合図で裏返す）" },
         { t: "memory", card: {
           photo: "mem/recipe-cheese-olive-focaccia-2.webp", date: "2026年10月22日", place: "北マケドニア・スコピエ",
           title: "フライパンの上で、チーズがあふれる",
@@ -650,7 +658,7 @@ window.SCENARIO = {
         { t: "goto", place: "store", obj: "売店に寄って、冷凍の生地の棚を見る" },
         { t: "have", dish: "olive-margherita", obj: "材料をそろえる（小麦・トマト・スパイスは拾う、オリーブは揺する。ミルクとチーズは旅で持ち帰る）" },
         { t: "tap", place: "kitchen", label: "煮つめる", taps: 6, obj: "宿の台所で、にんにくを炒めてトマトのソースを煮つめる" },
-        { t: "stove", place: "stove1", dish: "olive-margherita", obj: "コンロで焼く（窯に入れるときに1回押す）" },
+        { t: "stove", place: "stove1", dish: "olive-margherita", label: "窯に入れる", taps: 1, obj: "コンロで焼く（窯に入れるときに1回押す）" },
         { t: "memory", card: {
           photo: "mem/recipe-olive-margherita-1.webp", date: "2026年10月26日", place: "北マケドニア・スコピエ",
           title: "ピザ職人の掛け声をまねて",
@@ -695,12 +703,12 @@ window.SCENARIO = {
           links: [ { label: "配信のこの場面を見る", url: YT("urwD3EmjTxs", 1230) } ],
         } },
         { t: "have", dish: "ajillo", obj: "材料をそろえる（オリーブは揺する、にんにくは掘る、スパイスは拾う。鶏肉は旅で持ち帰る。ほったらかしパンを1つ）" },
-        { t: "stove", place: "stove1", dish: "hottarakashi-bread", obj: "コンロでほったらかしパンを焼く" },
+        { t: "stove", place: "stove1", dish: "hottarakashi-bread", label: "焼く", taps: 3, obj: "コンロでほったらかしパンを焼く" },
         { t: "talk", npc: "chef", obj: "宿の台所のシェフおじと話す", lines: [
           { who: "chef", text: "パンを焼くあいだに、隣のコンロでにんにくを弱火にかけろ" },
           { who: "chef", text: "油がふつふつしてきたら、具を入れるんだ" },
         ] },
-        { t: "stove", place: "stove2", dish: "ajillo", obj: "コンロでアヒージョを作る" },
+        { t: "stove", place: "stove2", dish: "ajillo", label: "作る", taps: 3, obj: "コンロでアヒージョを作る" },
         { t: "memory", card: {
           photo: "mem/recipe-ajillo-2.webp", date: "2026年10月30日", place: "北マケドニア・スコピエ",
           title: "パンを焼くあいだに、味見",
@@ -744,8 +752,8 @@ window.SCENARIO = {
           links: [ { label: "配信のこの場面を見る", url: YT("nRsDFgZmBqQ", 510) } ],
         } },
         { t: "tap", place: "kitchen", label: "こねる", taps: 8, obj: "生地をこねる" },
-        { t: "wait", label: "ねかせる", fact: "配信では前の夜から丸一日ねかせた", obj: "生地をねかせる" },
-        { t: "stove", place: "stove1", dish: "raisin-walnut-bread", obj: "コンロで焼く" },
+        { t: "wait", label: "ねかせる", ready: "そろそろ、ねかせ終わったころです。", fact: "配信では前の夜から丸一日ねかせた", obj: "生地をねかせる" },
+        { t: "stove", place: "stove1", dish: "raisin-walnut-bread", label: "焼く", taps: 3, obj: "コンロで焼く" },
         { t: "memory", card: {
           photo: "mem/recipe-raisin-walnut-bread-3.webp", date: "2026年11月2日", place: "北マケドニア・スコピエ",
           title: "外はカリカリの焼き上がり",
@@ -773,7 +781,7 @@ window.SCENARIO = {
         } },
         { t: "goto", place: "diner", obj: "料理通りまで歩く（前にこの料理を食べた店の前）" },
         { t: "have", dish: "tavce-gravce", obj: "材料をそろえる（玉ねぎは掘る、パプリカ・トマト・スパイスは拾う。白インゲン豆はスコピエへの旅で持ち帰る）" },
-        { t: "wait", label: "豆を浸す", fact: "配信では8時間以上浸した", obj: "豆を水に浸す" },
+        { t: "wait", label: "豆を浸す", ready: "そろそろ、豆がふくらんだころです。", fact: "配信では8時間以上浸した", obj: "豆を水に浸す" },
         { t: "talk", npc: "chef", obj: "宿の台所のシェフおじと話す", lines: [
           { who: "chef", text: "豆はゆでたか。どれ、ひと粒味見してみろ" },
         ] },
@@ -783,7 +791,7 @@ window.SCENARIO = {
           quote: "「じゃがいもみたいな味する」",
           links: [ { label: "配信のこの場面を見る", url: YT("WiSPWzjqZZA", 1230) } ],
         } },
-        { t: "stove", place: "stove1", dish: "tavce-gravce", obj: "コンロで鍋ごと焼く" },
+        { t: "stove", place: "stove1", dish: "tavce-gravce", label: "焼く", taps: 3, obj: "コンロで鍋ごと焼く" },
         { t: "eat", item: "tavce-gravce", obj: "自分の分を食べる" },
         { t: "memory", card: {
           photo: "mem/recipe-tavce-gravce-3.webp", date: "2026年11月9日", place: "北マケドニア・スコピエ",
@@ -823,8 +831,8 @@ window.SCENARIO = {
           links: [ { label: "配信のこの場面を見る", url: YT("sOvaH0tBzSg", 180) } ],
         } },
         { t: "tap", place: "kitchen", label: "漬ける", taps: 4, obj: "鶏肉をヨーグルトとスパイスに漬ける" },
-        { t: "wait", label: "漬ける", fact: "配信では前の日から一晩漬けた", obj: "一晩漬ける" },
-        { t: "stove", place: "stove1", dish: "biryani", obj: "コンロで炊く" },
+        { t: "wait", label: "漬ける", ready: "そろそろ、味がしみたころです。", fact: "配信では前の日から一晩漬けた", obj: "一晩漬ける" },
+        { t: "stove", place: "stove1", dish: "biryani", label: "炊く", taps: 3, obj: "コンロで炊く" },
         { t: "talk", npc: "chef", obj: "シェフおじに食べてもらう", lines: [
           { who: "chef", text: "……米が立ってる。これは、店で出せる" },
         ] },
@@ -859,8 +867,8 @@ window.SCENARIO = {
         { t: "talk", npc: "chef", obj: "シェフおじと話す", lines: [
           { who: "chef", text: "クミンは、先に油で炒めて香りを移すんだ" },
         ] },
-        { t: "stove", place: "stove1", dish: "chicken-couscous", obj: "コンロでスープを煮込む" },
-        { t: "wait", label: "蒸らす", fact: "配信では10分", obj: "クスクスを蒸らす" },
+        { t: "stove", place: "stove1", dish: "chicken-couscous", label: "煮込む", taps: 3, obj: "コンロでスープを煮込む" },
+        { t: "wait", label: "蒸らす", ready: "そろそろ、蒸らし終わったころです。", fact: "配信では10分", obj: "クスクスを蒸らす" },
         { t: "tap", place: "kitchen", label: "ふたを開ける", taps: 1, obj: "ふたを開ける" },
         { t: "memory", card: {
           photo: "mem/recipe-chicken-couscous-2.webp", date: "2026年11月27日", place: "ルーマニア・ブカレスト",
@@ -912,8 +920,11 @@ window.SCENARIO = {
         { t: "talk", npc: "fred", obj: "台所のフレッドと話す", lines: [
           { who: "fred", text: "さあ、一緒に作ろう。蜂蜜は、合図が来たら足してね" },
         ] },
-        { t: "stove", place: "stove1", dish: "chicken-sukiyaki", obj: "コンロで煮る（合図で蜂蜜を足す）" },
-        { t: "give", npc: "fred", item: "chicken-sukiyaki", n: 1, obj: "台所でフレッドに食べてもらう" },
+        { t: "stove", place: "stove1", dish: "chicken-sukiyaki", label: "蜂蜜を足す", taps: 3, obj: "コンロで煮る（合図で蜂蜜を足す）" },
+        { t: "give", npc: "fred", item: "chicken-sukiyaki", n: 1, obj: "台所でフレッドに食べてもらう", lines: [
+          { who: "fred", text: "これが、日本のすき焼きなんだね。いただきます" },
+          { who: "fred", text: "……蜂蜜の甘さ、ちょうどいいよ" },
+        ] },
         { t: "memory", card: {
           photo: "mem/recipe-chicken-sukiyaki-3.webp", date: "2026年12月2日", place: "ルーマニア・ブカレスト",
           title: "ひと口目",
@@ -953,8 +964,11 @@ window.SCENARIO = {
         { t: "talk", npc: "fred", obj: "台所のフレッドと話す", lines: [
           { who: "fred", text: "隠し味は蜂蜜。合図が来たら入れてね" },
         ] },
-        { t: "stove", place: "stove1", dish: "chicken-curry", obj: "コンロでカレーを煮る（合図で蜂蜜を足す）" },
-        { t: "give", npc: "fred", item: "chicken-curry", n: 1, obj: "台所でフレッドに食べてもらう" },
+        { t: "stove", place: "stove1", dish: "chicken-curry", label: "蜂蜜を足す", taps: 3, obj: "コンロでカレーを煮る（合図で蜂蜜を足す）" },
+        { t: "give", npc: "fred", item: "chicken-curry", n: 1, obj: "台所でフレッドに食べてもらう", lines: [
+          { who: "fred", text: "いいにおい。いただきます" },
+          { who: "fred", text: "……これだよ。日本の料理で、いちばん好きな味だ" },
+        ] },
         { t: "unlock", title: "レシピが開きました", body: "チキンカレー", icon: "img/chicken-curry.webp" },
       ],
     },
@@ -978,7 +992,7 @@ window.SCENARIO = {
           quote: "「すごい甘みと酸っぱさが今匠の手によりまとまり始めました」",
           links: [ { label: "配信のこの場面を見る", url: YT("SuG4RSzvQ0U", 4950) } ],
         } },
-        { t: "wait", label: "ねかせる", fact: "配信では前の日にソースを作った", obj: "ソースをねかせる" },
+        { t: "wait", label: "ねかせる", ready: "そろそろ、ソースがなじんだころです。", fact: "配信では前の日にソースを作った", obj: "ソースをねかせる" },
         { t: "tap", place: "kitchen", label: "刻む", taps: 8, obj: "キャベツを刻む" },
         { t: "memory", card: {
           photo: "mem/recipe-okonomiyaki-2.webp", date: "2026年6月12日", place: "ジョージア・トビリシ",
@@ -986,8 +1000,11 @@ window.SCENARIO = {
           quote: "「僕キャベツの切り方知らんのよな」",
           links: [ { label: "配信のこの場面を見る", url: YT("7msFTwtmLrE", 4560) } ],
         } },
-        { t: "stove", place: "stove1", dish: "okonomiyaki", obj: "コンロで焼く（合図で返す）" },
-        { t: "give", npc: "takashi", item: "okonomiyaki", n: 1, obj: "乗り場のタカシおじさんに食べてもらう" },
+        { t: "stove", place: "stove1", dish: "okonomiyaki", label: "返す", taps: 3, obj: "コンロで焼く（合図で返す）" },
+        { t: "give", npc: "takashi", item: "okonomiyaki", n: 1, obj: "乗り場のタカシおじさんに食べてもらう", lines: [
+          { who: "takashi", text: "おお、焼けたか、タカシ。どれ、ひと口" },
+          { who: "takashi", text: "……うまい！ ソースから作ったかいがあったな" },
+        ] },
         { t: "memory", card: {
           photo: "mem/recipe-okonomiyaki-3.webp", date: "2026年6月12日", place: "ジョージア・トビリシ",
           title: "焼き上がりの一口",
@@ -1029,7 +1046,7 @@ window.SCENARIO = {
           quote: "「ほぼほぼ骨じゃね、これ」",
           links: [ { label: "配信のこの場面を見る", url: YT("dkmw3DHDMX4", 720) } ],
         } },
-        { t: "stove", place: "stove1", dish: "acqua-pazza", obj: "コンロで煮る（合図で魚を返す）" },
+        { t: "stove", place: "stove1", dish: "acqua-pazza", label: "魚を返す", taps: 3, obj: "コンロで煮る（合図で魚を返す）" },
         { t: "talk", npc: "chef", obj: "シェフおじに味見してもらう", lines: [
           { who: "chef", text: "身は崩れたが、汁がうまい。魚の料理は、これでいいんだ" },
         ] },

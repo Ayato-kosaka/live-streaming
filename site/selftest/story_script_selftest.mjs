@@ -5,7 +5,7 @@
  *     node site/selftest/story_script_selftest.mjs
  *     BREAK=drop node site/selftest/story_script_selftest.mjs   # 守りを1つ外した写しで回す → 1
  *
- * ## 何を見ているか（足は7本）
+ * ## 何を見ているか（足は8本）
  *
  *  1. steps      台本の手順と、サーバーの章の骨組み（`functions/src/game/v4/story.ts` の `STORY`）が過不足なく一致する。
  *                画面が送る手順（`guide` 以外）が `STEP_IDS` と過不足なく一致し、手順の種類が id の頭と合う。章の題も過不足なし
@@ -16,6 +16,11 @@
  *  5. npc        話す人の名前が、仕様の表2-1 の NPC と過不足なく一致する
  *  6. words      画面に出す字（台詞・断りの一言・初めて起きたときの1行 `TIPS`）が、仕組みの話（サーバー・記録・送信・データ・仕様・手順）をしない
  *  7. wait-left  待つ手順の残り時間の字（分は切り上げ・過ぎたら出さない）と、次に字が変わるまでの時間
+ *  8. items      中身の物語（決定の記録 0092・VS-19・VS-21）の台本が足りている。物語で増える中身の全部（`shelf.ts` の
+ *                `allItemStories4`。骨組みの章に在るほったらかしパンは 1・2 が見る）の手順（歩く手順を除く）と、
+ *                章が渡す中身の場面（第2話・第3話の中）のどれにも台本があり、
+ *                どの物語にも題がある（**足りない台本 0**。送るだけの手順に置き換わったまま公開しない。VS-21）。思い出の場面の
+ *                配信の日・動画 ID・時刻・本人の一言が、仕様の表4-3〜表4-7 と、物語ごとに並びの順で一致する（その場で読む）
  *
  * 台本（`script.ts`・`left.ts`）とサーバーの章の骨組み（`story.ts` と、それが読む `bag`・`k.gen`・`level`・`shape`）を
  * **その場で tsc に通して**読む（`gamev4_selftest.mjs` と同じ手）。写しを置くと、本体を直したのに確かめが古いまま通る。
@@ -49,6 +54,8 @@ const VIEW_SRC = [
 ];
 /** サーバーの章の骨組みの入口。読み込む先（`./`・`../`）は、ここから辿って全部いっしょに通す */
 const SERVER_ENTRY = join(ROOT, "functions", "src", "game", "v4", "story.ts");
+/** 物語で増える中身の全部の入口（`allItemStories4`）。手順の並びは同じ置き場の `items.ts`（`itemSteps4`） */
+const SHELF_ENTRY = join(ROOT, "functions", "src", "game", "v4", "shelf.ts");
 const SPEC = readFileSync(join(ROOT, "docs", "island-game-v4-story.md"), "utf8");
 
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
@@ -63,9 +70,13 @@ const CONTROLS = [
   ["rename", "npc", "script.ts", 'name: "シェフおじ"', 'name: "シェフのおじさん"'],
   ["words", "words", "script.ts", 'act: "宿へ行く",', 'act: "宿へ行く（記録しました）",'],
   ["zero", "wait-left", "left.ts", "if (ms <= 0) return null;", "if (ms < 0) return null;"],
+  /* 中身の物語の手順を1つ落とす（行き先ソフィアの受け取り）→ 足りない台本 1 */
+  ["item-drop", "items", "script.ts", '"reward:trip:sofia":', '"reward:trip:sofias":'],
+  /* 中身の物語の思い出の場面の時刻を、表4-4 とずらす */
+  ["item-at", "items", "script.ts", 'video: "4izd3enURM8", at: 2010', 'video: "4izd3enURM8", at: 2000'],
 ];
 
-const LEGS = ["steps", "memory", "no-chat", "no-answer", "npc", "words", "wait-left"];
+const LEGS = ["steps", "memory", "no-chat", "no-answer", "npc", "words", "wait-left", "items"];
 
 /**
  * TS の一式をその場で tsc に通して読む。
@@ -107,9 +118,10 @@ async function build(ctl) {
  * ファイルの名前を表で持たない。持つと、`story.ts` が読み込む先を足した日に、ここが黙って通らなくなる（#1821）。
  * @param {string} tag 置き場の名前
  * @param {string} entry 入口のファイル
- * @return {Promise<object>} 入口の export
+ * @param {string[]} [also] 入口と同じ置き場の、ほかに export を読むファイル（`items.ts` など）
+ * @return {Promise<object>} 入口と `also` の export を合わせたもの
  */
-async function compileTree(tag, entry) {
+async function compileTree(tag, entry, also = []) {
   const base = dirname(entry);
   const dir = mkdtempSync(join(tmpdir(), `story-${tag}-`));
   const seen = new Map();
@@ -142,11 +154,21 @@ async function compileTree(tag, entry) {
     ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", ...out],
     { stdio: "inherit" },
   );
-  return import(pathToFileURL(join(dir, relative(top, entry)).replace(/\.ts$/, ".js")).href);
+  const js = (f) => pathToFileURL(join(dir, relative(top, f)).replace(/\.ts$/, ".js")).href;
+  const out2 = {};
+  for (const f of also) Object.assign(out2, await import(js(join(dirname(entry), f))));
+  return { ...out2, ...(await import(js(entry))) };
 }
 
 /* サーバーの章の骨組みは一度だけ読む（対照は画面の側だけを壊す） */
 const SERVER = await compileTree("server", SERVER_ENTRY);
+/* 物語で増える中身の全部と、物語ごとの手順の並び（決定の記録 0092） */
+const SHELF = await compileTree("shelf", SHELF_ENTRY, ["items.ts"]);
+/** 棚に並ぶ中身の物語（骨組みの章に在るほったらかしパン〈表4-1〉は、steps・memory の足が見るので除く） */
+const ITEM_STORIES = SHELF.allItemStories4().filter((id) => !SERVER.STORY.some((c) => c.id === id));
+/** 章が渡す中身の物語の手順（第2話・第3話の中の `memory:trip:tirana.2` など。棚に並ばない中身） */
+const IN_CHAPTERS = SERVER.STORY.flatMap((c) => c.steps)
+  .filter((s) => SHELF.storyOfStep4(s) === null && /(?:^|[.:])(?:recipe|trip|dish|landmark|pet):/.test(s));
 
 /* ======================================================= 仕様の表を読む */
 
@@ -176,11 +198,33 @@ function memoryOf(cell) {
   return m ? { date: m[1], video: m[2], at: +m[3] * 3600 + +m[4] * 60 + +m[5], quote: m[6] } : null;
 }
 
+/**
+ * 中身の物語の表（表4-3〜表4-7）の思い出の場面を、物語ごとに並びの順で読む。欄の一言が2つ以上なら全部。
+ * 物語の欄が空の行は、上の行の物語の続き。場面の欄が「—」や別の表を指す行は数えない
+ * @return {Map<string, {date: string, video: string, at: number, quotes: string[]}[]>} 物語の id → 場面
+ */
+function itemTables() {
+  const out = new Map();
+  for (const label of ["表4-3", "表4-4", "表4-5", "表4-6", "表4-7"]) {
+    let story = null;
+    for (const row of tableOf(label)) {
+      const id = /`((?:recipe|trip|dish|landmark|pet):[a-z0-9-]+)`/.exec(row[0])?.[1];
+      if (id) story = id;
+      const mem = memoryOf(row[3] ?? "");
+      if (!story || !mem) continue;
+      const quotes = [...row[3].matchAll(/「([^」]+)」/g)].map((x) => x[1]);
+      out.set(story, [...(out.get(story) ?? []), { ...mem, quotes }]);
+    }
+  }
+  return out;
+}
+
 const T21 = tableOf("表2-1");
 const T31 = tableOf("表3-1");
 const T41 = tableOf("表4-1");
-if (T21.length < 5 || T31.length < 8 || T41.length < 9) {
-  console.log(`仕様の表が読めない（表2-1 ${T21.length} 行・表3-1 ${T31.length} 行・表4-1 ${T41.length} 行）`);
+const T_ITEMS = itemTables();
+if (T21.length < 5 || T31.length < 8 || T41.length < 9 || T_ITEMS.size < 50) {
+  console.log(`仕様の表が読めない（表2-1 ${T21.length} 行・表3-1 ${T31.length} 行・表4-1 ${T41.length} 行・表4-3〜4-7 ${T_ITEMS.size} 物語）`);
   process.exit(2);
 }
 
@@ -202,6 +246,8 @@ function walk(v, onKey, onStr) {
 const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'])\/\/.*$/gm, "$1");
 
 let CHECKS = 0;
+/** 素のままの台本で数えた、足りない台本の数（出す1行のため） */
+let MISSING = null;
 
 function check({ m, texts }) {
   const bad = Object.fromEntries(LEGS.map((l) => [l, []]));
@@ -225,7 +271,8 @@ function check({ m, texts }) {
     ok("steps", extra.length === 0, `骨組みに無い手順: ${extra.join("・")}`);
     const sends = new Set(Object.keys(m.STEPS).filter((s) => m.sends(m.STEPS[s])));
     const notSent = [...STEP_IDS].filter((s) => (m.STEPS[s] || !itemStep(s) ? !sends.has(s) : !m.sends(m.stepOf(s))));
-    const overSent = [...sends].filter((s) => !STEP_IDS.has(s));
+    /* 中身の物語の手順は、サーバーがその物語の手順の並びに在るものだけを受ける（`items.ts` の `storyOfStep4`） */
+    const overSent = [...sends].filter((s) => !STEP_IDS.has(s) && SHELF.storyOfStep4(s) === null);
     ok("steps", notSent.length === 0, `送るはずが送らない手順: ${notSent.join("・")}`);
     ok("steps", overSent.length === 0, `送ってはいけない手順を送る: ${overSent.join("・")}`);
     for (const [id, s] of Object.entries(m.STEPS)) {
@@ -234,21 +281,20 @@ function check({ m, texts }) {
       ok("steps", s.kind === want, `${id} の種類が ${s.kind}（${want} のはず）`);
       if ((s.kind === "guide" || s.kind === "go") && s.by) {
         for (const ch of Object.keys(s.by)) {
-          const real = Object.keys(m.STORY_ALIAS).find((k) => m.STORY_ALIAS[k] === ch) ?? ch;
-          ok("steps", STORY.some((c) => c.id === real && c.steps.includes(id)), `${id} の章ごとの一言に、その手順の無い章 ${ch}`);
+          ok("steps", STORY.some((c) => c.id === ch && c.steps.includes(id)), `${id} の章ごとの一言に、その手順の無い章 ${ch}`);
         }
         // 歩く手順で共通の一言（lead）が無いなら、その手順を持つ章はどれも章ごとの一言を持つ（無いと黙って何も言わない）
         if (s.kind === "go" && !s.lead) {
           for (const c of STORY.filter((c) => c.steps.includes(id))) {
-            ok("steps", Object.hasOwn(s.by, m.STORY_ALIAS[c.id] ?? c.id), `${id} を歩く章 ${c.id} に、章ごとの一言が無い`);
+            ok("steps", Object.hasOwn(s.by, c.id), `${id} を歩く章 ${c.id} に、章ごとの一言が無い`);
           }
         }
       }
       if (s.kind === "talk") ok("steps", s.lines.length >= 1 && s.lines.length <= 3, `${id} の会話が ${s.lines.length} 行（1〜3行。VS-2）`);
       if (s.kind === "tap") ok("steps", Number.isInteger(s.taps) && s.taps >= 1, `${id} の押す回数 ${s.taps}`);
     }
-    /* 前の版の id で書いた題（ほったらかしパンの `bread`）は、いまの id に読み替える。中身の物語の題は無くてよい（種類の呼び名） */
-    const chs = new Set(STORY.map((c) => m.STORY_ALIAS[c.id] ?? c.id));
+    /* 章の題は骨組みの章の id のまま（ほったらかしパンも物語の id）。棚に並ぶ中身の物語の題は、items の足が見る */
+    const chs = new Set(STORY.map((c) => c.id));
     const titles = new Set(Object.keys(m.CHAPTERS));
     ok("steps", [...chs].every((c) => titles.has(c)) && [...titles].every((c) => chs.has(c) || m.isItemStory(c)), `章の題が骨組みの章と合わない（${[...titles].join("・")} / ${[...chs].join("・")}）`);
   }
@@ -359,6 +405,38 @@ function check({ m, texts }) {
     ok("wait-left", m.nextTick(now, now) === null && m.nextTick(null, now) === null, "過ぎたら待たない");
   }
 
+  /* 8. items */
+  {
+    const missing = [];
+    for (const id of ITEM_STORIES) {
+      for (const st of SHELF.itemSteps4(id)) if (!st.startsWith("go:") && !Object.hasOwn(m.STEPS, st)) missing.push(st);
+      ok("items", Object.hasOwn(m.CHAPTERS, id), `${id} の題（CHAPTERS）が無い`);
+    }
+    for (const st of IN_CHAPTERS) if (!Object.hasOwn(m.STEPS, st)) missing.push(st);
+    ok("items", missing.length === 0, `足りない台本 ${missing.length}（${missing.slice(0, 6).join("・")}${missing.length > 6 ? " ほか" : ""}）`);
+    MISSING ??= missing.length;
+    /* 思い出の場面（表4-3〜表4-7）。ほったらかしパン（表4-1）は memory の足が見る */
+    const stories = new Set([...ITEM_STORIES, ...IN_CHAPTERS.map((s) => m.storyOfStep(s))]);
+    for (const id of stories) {
+      const steps = (ITEM_STORIES.includes(id) ? SHELF.itemSteps4(id) : IN_CHAPTERS)
+        .filter((s) => s.startsWith("memory:") && m.storyOfStep(s) === id);
+      const rows = T_ITEMS.get(id) ?? [];
+      ok("items", steps.length === rows.length, `${id} の思い出の場面が ${steps.length} 個（表は ${rows.length} 個）`);
+      steps.forEach((st, i) => {
+        const s = m.STEPS[st];
+        const row = rows[i];
+        if (!s || !row) return;
+        if (s.kind !== "memory") {
+          ok("items", false, `${st} が思い出の場面でない`);
+          return;
+        }
+        const mm = s.memory;
+        ok("items", mm.date === row.date && mm.video === row.video && mm.at === row.at, `${st} の場面 ${mm.date}・${mm.video}・${mm.at} 秒（表 ${row.date}・${row.video}・${row.at} 秒）`);
+        for (const q of row.quotes) ok("items", mm.quotes.includes(q), `${st} に本人の一言「${q}」が無い（言い換えない。VS-24）`);
+      });
+    }
+  }
+
   return bad;
 }
 
@@ -407,6 +485,7 @@ for (const ctl of CONTROLS) {
   else fails++;
 }
 
+console.log(`中身の物語: 棚に並ぶ物語 ${ITEM_STORIES.length} 本と章の中の手順 ${IN_CHAPTERS.length} 個。足りない台本 ${MISSING}`);
 console.log(`確かめ ${cleanChecks} 本・足 ${LEGS.length} 本・対照 ${CONTROLS.length} 本（狙いどおり落ちた ${held} 本）`);
 if (fails) {
   console.log("落ちた");
