@@ -35,6 +35,11 @@
  * - 既存: Ver.3 で遊んでいた人の書類を、本物の移行（`functions/src/game/v4/migrate.ts` の `migratePlayer`）で
  *   Ver.4 の形にしたもの（`EXISTING_V3`）
  * - キャラクターの絵・写真は `route.mjs` の `offline(ctx)`。ほかの口（`/island-api/*`）は 404 で返す（数えて表に出す）
+ * - **キャラクターの絵の口（`/island-api/characters/{id}/plain-128.webp` など）だけは、本番（https://ayato-arigato.com）の
+ *   同じ道から中継する**（`route.mjs` の `relayChars`）。住人とほかの人（撮影の台の見本の歩く人。絵は名簿から選んだ視聴者さんの
+ *   キャラクター）を、本番と同じ絵で写すため（受入は撮影の台の画面が本番と同じ見た目であることが前提。`docs/island-standards.md` §4）。
+ *   中継できなかった絵の人は写さない（代わりの人形・箱型の人形には落とさない）。数は表の「住人とほかの人」の行。
+ *   撮った絵は受入の資料（Actions の成果物）にだけ置き、公開の場所に置かない（公開の面に焼く `play_figs.mjs` は `CHAR_RELAY=off`）
  *
  * ## 出すもの（`OUT`。既定は `out/game_tour/`。中身は git に入れない。置き場に `.gitignore` を置く）
  *
@@ -60,7 +65,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { fromRoot, loadPlaywright, repoRoot } from "./repo.mjs";
-import { offline, standInTally, STAND_INS } from "./route.mjs";
+import { offline, relayChars, relayTally, standInTally, RELAY_ORIGIN, STAND_INS } from "./route.mjs";
 
 /* ============================================================================================ 台本 */
 
@@ -714,6 +719,11 @@ async function makeServer(G, state) {
        * 読んだ（2026-12-16）。表に「住人は代わりの絵」と出す
        */
       await offline(ctx, { stand: true });
+      /*
+       * キャラクターの絵の口だけは本番から中継する（上の代わりの絵より後に登録して、先に当てる）。住人とほかの人が本番と同じ
+       * 絵で写る。中継できなかった絵は 404（その人は写さない）。表に「住人とほかの人」と出す
+       */
+      await relayChars(ctx);
     },
   };
 }
@@ -1220,6 +1230,31 @@ async function shot(t, suffix, opt = {}) {
   const file = `${t.name}${suffix ? `-${suffix}` : ""}.png`;
   await t.page.screenshot({ path: join(OUT, file), ...opt, timeout: 60_000 });
   t.files.push(file);
+  /*
+   * 撮った瞬間に描き手へ渡っていた、ほかの人（見本の歩く人を含む）の数・そのうち箱型の人形（`art:` の絵）の数・連れていた
+   * ペット。絵の id は書かない（視聴者さんの素性）。近景でなければ渡っていない（0人）
+   */
+  const ws = await t.page.evaluate((H) => window[H]?.walkers?.() ?? null, HOOK).catch(() => null);
+  if (Array.isArray(ws)) {
+    (t.notes.walkers ??= []).push({ file, shown: ws.length, dolls: ws.filter((w) => String(w.icon).startsWith("art:")).length, pets: ws.map((w) => w.pet).filter(Boolean) });
+  }
+}
+
+/**
+ * 撮った画ごとの、ほかの人の数え（`shot` の `notes.walkers`）を足す
+ * @param {object[]} shots 場面の行
+ * @return {{ shots: number, shown: number, dolls: number, pets: string }} 画の枚数・のべ人数・箱型の人形・ペットの内訳
+ */
+function walkerNotes(shots) {
+  const all = shots.flatMap((r) => r.notes?.walkers ?? []).filter((w) => w.shown > 0);
+  const pets = {};
+  for (const w of all) for (const p of w.pets) pets[p] = (pets[p] ?? 0) + 1;
+  return {
+    shots: all.length,
+    shown: all.reduce((a, w) => a + w.shown, 0),
+    dolls: all.reduce((a, w) => a + w.dolls, 0),
+    pets: Object.entries(pets).map(([p, n]) => `${p} ${n}`).join("・"),
+  };
 }
 
 /** 板を撮る。中が長ければ、下へ送って3枚まで */
@@ -2325,8 +2360,19 @@ export function summarize(rows, meta) {
   if (fell.length) L.push(`- **気づいたこと**: 板を閉じただけで表紙（全景）に戻された（${fell.map((r) => `${combos.find((c) => c.key === `${r.device}-${r.state}`)?.label ?? ""} ${r.label}`).join("、")}）`);
   L.push(`- 一覧の1枚: \`contact.png\`。場面ごとの画は \`<端末>-<状態>-<場面>.png\``);
   /* 撮影の道具が作った見え方（本番の崩れと読まないための断り。2026-12-16 の受入の審査が、複製の住人と見本の歩く人を本番の崩れとして採点した） */
-  L.push(`- **住人は代わりの絵**: 視聴者さんのキャラクターの絵はこの箱から取れないので、住人は無地の人形（${STAND_INS}種）で写る（${meta.standIns ?? 0}枚）。本番は視聴者さんのキャラクター`);
-  L.push("- **箱型の3人と連れたペットは撮影の台（`?v4mock=1`）の見本の歩く人**で、本番には出ない（本番で歩いて見えるのは、ログインしているほかの人の姿）");
+  const rl = meta.relay ?? { asked: 0, relayed: 0, failed: 0 };
+  L.push(
+    rl.asked
+      ? `- **住人とほかの人は本番のキャラクターの絵**: 本番（${RELAY_ORIGIN}）の口から中継した（本番の絵で返した ${rl.relayed} / ${rl.asked} 回）。中継できなかった絵（${rl.failed} 回）の人は写さない（代わりの人形・箱型の人形は出さない）`
+      : "- **住人とほかの人の絵は中継していない**（`CHAR_RELAY=off`、またはキャラクターの絵が1回も要らなかった）",
+  );
+  /* 中継しなかったとき（`CHAR_RELAY=off`）と、置き場を直に指す絵だけが、代わりの絵になる */
+  if (meta.standIns) L.push(`- **住人は代わりの絵**: 中継しなかった視聴者さんのキャラクターの絵は、無地の人形（${STAND_INS}種）で写る（${meta.standIns}枚）。本番は視聴者さんのキャラクター`);
+  const wk = walkerNotes(shots);
+  L.push(
+    `- **ほかの人のうち3人は撮影の台（\`?v4mock=1\`）の見本の歩く人**: 絵は名簿から選んだ本番のキャラクターの絵、連れているペットは撮った月の子（本番で歩いて見えるのは、ログインしているほかの人の姿）。` +
+      (wk.shots ? `撮った画 ${wk.shots} 枚で、描き手に渡ったほかの人 のべ ${wk.shown} 人・うち箱型の人形 ${wk.dolls} 人・連れていたペット ${wk.pets || "なし"}` : "近景の画は撮っていない"),
+  );
   L.push("");
   L.push(`| 場面 | ${combos.map((c) => c.label).join(" | ")} | 無い・失敗の理由 |`);
   L.push(`| --- | ${combos.map(() => ":---:").join(" | ")} | --- |`);
@@ -2558,6 +2604,7 @@ export async function main() {
       }
     }
     meta.standIns = standInTally();
+    meta.relay = relayTally();
     const index = {
       ...meta,
       sec: Math.round((Date.now() - t0) / 1000),

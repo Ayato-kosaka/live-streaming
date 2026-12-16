@@ -147,7 +147,7 @@ const jstDay = (d: Date) => Math.floor((d.getTime() + 9 * 3600000) / 86400000);
 const WEAR_OK = { pet: (id: string) => PETS.some((p) => p.id === id), dish: (slug: string) => !!recipeBySlug(slug) };
 
 /** 撮影の台（`?v4mock=1`）で、見本の歩く人のうち2人に連れさせるペット（ほかの人の画面のペット。V-A03-1） */
-const MOCK_PETS4 = PETS.slice(1, 3).map((p) => p.id);
+const MOCK_PETS4 = mockWalk.petsOf(PETS, new Date());
 
 /** Ver.4 に無い遊びの建物（決めるボタンの的にしない。撤去は #1776） */
 const DROP = ["farm", "errand", "vet", "coop"] as const;

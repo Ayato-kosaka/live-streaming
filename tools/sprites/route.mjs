@@ -65,6 +65,18 @@
  * 既定（渡さない）は今までどおり `ayato.webp`（ほかの166本の撮影の写りを変えない）。返した数は `standInTally()` と、
  * 終わりの1行「住人の代わりの絵」に出る
  *
+ * ## 受入の撮影は、キャラクターの絵を本番の口から中継する（`relayChars(ctx)`。2026-12-16）
+ *
+ * 受入は「撮影の台の画面が本番と同じ見た目」が前提（`docs/island-standards.md` §4）。無地の人形でも、本番でいちばん多く
+ * 映る住人（視聴者さんのキャラクター）とほかの人の見た目は分からない。キャラクターの絵の口
+ * （`/island-api/characters/{id}/plain-128.webp` など）は**ログインの要らない公開の口で、絵そのものを返す**
+ * （`functions/src/islandCharacter.ts` の「短い名前で絵を返す」）ので、撮影の道具が同じ道を本番（`RELAY_ORIGIN`）へ
+ * そのまま取りにいって返す。ブラウザからは外へ出さない（取るのは Node の側）。同じ絵は1回だけ取る（プロセスを通して覚える）。
+ * **中継できなかった絵は 404 で返す**（描き手はその人を出さない。本番で絵が届かなかったときと同じ）。代わりの絵・
+ * 箱型の人形・配信者の絵には落とさない。数は `relayTally()`（何回きて、何回を本番の絵で返し、何回を出さなかったか）。
+ * `offline(ctx)` のあとに登録する（後に登録した route が先に当たる）。`CHAR_RELAY` で中継先を替えられる
+ * （`off` で中継しない。公開の面に焼く図 `play_figs.mjs` は中継しない）。撮った絵は受入の資料（Actions の成果物）にだけ置く
+ *
  * ## 自分で確かめる
  *
  *   node tools/sprites/route.mjs --selftest
@@ -295,6 +307,75 @@ export async function offline(ctx, opts = {}) {
   );
 
   return offlineTally;
+}
+
+/* ------------------------------------------------------------------ 本番の口から中継する（受入の撮影） */
+
+/** キャラクターの絵の中継先（本番。`CHAR_RELAY` で替える。`off` なら中継しない） */
+export const RELAY_ORIGIN = "https://ayato-arigato.com";
+/** 中継するキャラクターの絵の道（`offline` の「キャラクターの絵」と同じ口） */
+const CHAR_PATH = /\/island-api\/characters\/[^/?#]+\/(?:plain|scene)-\d+\.webp/;
+/** 1枚を取りにいく待ちの上限（ミリ秒） */
+const RELAY_WAIT_MS = 15_000;
+/** 何回きて、何回を本番の絵で返し、何回を出さなかったか（プロセスを通して足す） */
+const RELAY = { asked: 0, relayed: 0, failed: 0 };
+/** 取った絵（URL → 取り終わり。届かなかったものも覚える。同じ絵を何度も取りにいかない） */
+const RELAY_GOT = new Map();
+
+/** いまの中継の数え */
+export function relayTally() {
+  return { ...RELAY };
+}
+
+/**
+ * 本番の絵を1枚取る。届かない・絵でない・空なら null（1回だけ取り直す。口が 404 を返した絵は取り直さない）
+ * @param {string} url 本番の道
+ * @param {number} ms 待ちの上限
+ * @return {Promise<{ body: Buffer, type: string } | null>} 絵
+ */
+async function fetchImage(url, ms) {
+  for (let i = 0; i < 2; i++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(ms), redirect: "follow" });
+      const type = (res.headers.get("content-type") ?? "").split(";")[0].trim();
+      if (res.status >= 400 && res.status < 500) return null;
+      if (!res.ok) continue;
+      if (!type.startsWith("image/")) return null;
+      const body = Buffer.from(await res.arrayBuffer());
+      return body.length ? { body, type } : null;
+    } catch {
+      /* 取り直す */
+    }
+  }
+  return null;
+}
+
+/**
+ * キャラクターの絵の口への要求を、本番の同じ道へ中継する（受入の撮影だけ。上の「本番の口から中継する」）。
+ * **`offline(ctx)` のあとに呼ぶ**（後に登録した route が先に当たる）。中継できなかった絵は 404（その人は出ない）
+ * @param {import("playwright-core").BrowserContext} ctx 撮る文脈
+ * @param {{ origin?: string, waitMs?: number }} [opts] 中継先（既定は `CHAR_RELAY` か `RELAY_ORIGIN`）と待ちの上限
+ * @return {Promise<boolean>} 中継を入れたか（`CHAR_RELAY=off` なら入れない）
+ */
+export async function relayChars(ctx, opts = {}) {
+  const origin = (opts.origin ?? process.env.CHAR_RELAY ?? RELAY_ORIGIN).replace(/\/+$/, "");
+  if (origin === "off") return false;
+  if (!/^https?:\/\//.test(origin)) throw new Error(`route.mjs: CHAR_RELAY=${origin} は道ではありません（https://… か off）`);
+  const ms = opts.waitMs ?? RELAY_WAIT_MS;
+  await ctx.route(CHAR_PATH, async (r) => {
+    RELAY.asked += 1;
+    const u = new URL(r.request().url());
+    const url = `${origin}${u.pathname}`;
+    if (!RELAY_GOT.has(url)) RELAY_GOT.set(url, fetchImage(url, ms));
+    const img = await RELAY_GOT.get(url);
+    if (!img) {
+      RELAY.failed += 1;
+      return r.fulfill({ status: 404, contentType: "text/plain", body: "relay: not found" });
+    }
+    RELAY.relayed += 1;
+    return r.fulfill({ status: 200, contentType: img.type, body: img.body });
+  });
+  return true;
 }
 
 /* ------------------------------------------------------------------ 対照 --
