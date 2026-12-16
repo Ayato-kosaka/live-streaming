@@ -175,25 +175,53 @@ export const BODY_GAP = 44;
 /** 足元どうしの近さ（縦は 1.4 倍。話す近さ・空ける距離と同じ物差し） */
 export const footDist = (ax: number, ay: number, bx: number, by: number): number => Math.hypot(ax - bx, (ay - by) * 1.4);
 /**
- * 主人公の体1つ分の内に居る相手が、よけて立つ点。主人公の左右の横（相手が居た側を先に。`ok` が通す方）で、
- * 足元から `BODY_GAP` より少し外・`TALK_REACH` の内。左右ともふさがっていれば主人公の奥（北）。内に居なければ null
+ * 相手が主人公に重なって見えるか。足元どうしが体1つ分（`BODY_GAP`）の内か、**描いた絵の矩形**（足元から上。主人公は横 `FIGURE_W`・
+ * 背 `AVATAR_H`、相手は横 `w`・背 `h`）が交わるか。足元の楕円だけで見ていたころは、主人公の真うしろ（北）に `BODY_GAP / 1.4`
+ * （31）より離れて立つ相手を「重ならない」とみて動かさず、話す近さの内（北 31〜40）の住人が主人公の頭に乗って見えた
+ * （受入の審査 2026-12-16 `phone-new-npc-folk`）
+ * @param fx 相手の足元
+ * @param fy 相手の足元
+ * @param mx 主人公の足元
+ * @param my 主人公の足元
+ * @param w 相手の絵の横（単位）
+ * @param h 相手の絵の足元から上の背（単位）
+ * @return 重なって見えるか
+ */
+export function onMe(fx: number, fy: number, mx: number, my: number, w: number = FIGURE_W, h: number = AVATAR_H): boolean {
+  if (footDist(fx, fy, mx, my) < BODY_GAP) return true;
+  return Math.abs(fx - mx) < (FIGURE_W + w) / 2 && fy - h < my && my - AVATAR_H < fy;
+}
+/**
+ * 主人公に重なって見える相手（`onMe`）が、よけて立つ点。主人公の左右の横（相手が居た側を先に。`ok` が通す方）で、絵どうしが
+ * 交わらない幅（2人の横幅の和の半分 + 6。`BODY_GAP` + 4 より狭くはしない）・`TALK_REACH` の内。真横がふさがっていれば少し手前・少し奥の横。
+ * **奥（北）や手前（南）の真ん中へは動かさない**（話す近さの内では、どちらも主人公の絵に重なる。前は両横がふさがると北 34 へ動かし、
+ * 主人公の頭に乗った）。重なっていなければ null
  * @param fx 相手の足元
  * @param fy 相手の足元
  * @param mx 主人公の足元
  * @param my 主人公の足元
  * @param ok 立ってよい点か（歩ける・通れない物から空いている・車道でない）
+ * @param w 相手の絵の横（単位）
+ * @param h 相手の絵の足元から上の背（単位）
  * @return よけて立つ点（よけなくてよい・よける所が無いなら null）
  */
-export function asideOf(fx: number, fy: number, mx: number, my: number, ok: (x: number, y: number) => boolean): { x: number; y: number } | null {
-  if (footDist(fx, fy, mx, my) >= BODY_GAP) return null;
-  const d = BODY_GAP + 4;
+export function asideOf(
+  fx: number,
+  fy: number,
+  mx: number,
+  my: number,
+  ok: (x: number, y: number) => boolean,
+  w: number = FIGURE_W,
+  h: number = AVATAR_H,
+): { x: number; y: number } | null {
+  if (!onMe(fx, fy, mx, my, w, h)) return null;
+  const d = Math.min(Math.max(BODY_GAP + 4, (FIGURE_W + w) / 2 + 6), TALK_REACH - 4);
   const first = fx >= mx ? 1 : -1;
-  const pts = [
-    { x: mx + first * d, y: my - 2 },
-    { x: mx - first * d, y: my - 2 },
-    { x: mx, y: my - d / 1.4 },
-  ];
-  return pts.find((p) => ok(p.x, p.y)) ?? null;
+  const pts = [0, 8, -8].flatMap((dy) => [
+    { x: mx + first * d, y: my - 2 + dy },
+    { x: mx - first * d, y: my - 2 + dy },
+  ]);
+  return pts.find((p) => ok(p.x, p.y) && !onMe(p.x, p.y, mx, my, w, h)) ?? null;
 }
 /** 大通り（`asphalt`）の両がわの歩道の帯の幅（道の幅に対する割合。`ground.ts` の `paintTown` が塗る `p.w * 0.16` と同じ） */
 export const SIDEWALK_K = 0.16;
