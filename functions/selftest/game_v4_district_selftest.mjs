@@ -76,7 +76,10 @@ try {
 
 const holder = {};
 const K = load("game/v4/k.gen", {holder}).K;
-const STREETS4 = load("game/v4/gourmet", {holder}).STREETS4;
+const GOURMET = load("game/v4/gourmet", {holder});
+const STREETS4 = GOURMET.STREETS4;
+/** 物語の章（S-8 が、料理通りへ歩かせる章の渡す料理を引く） */
+const STORY = load("game/v4/story", {holder}).STORY;
 const foodAt = load("game/v4/gather", {holder}).foodAt;
 const OPS = Object.keys(load("game/v4/parts", {holder}).REG4.ops);
 
@@ -292,6 +295,12 @@ function envOf(patches) {
       break;
     case "a-scene": env.sceneSrc = SCENE_SRC.replace("townPiece(h.kind,", "paintTown4(h.kind,"); break;
     case "a-lot": env.LOT_W4 = {}; break;
+    case "s-diner": {
+      /* 料理通りを旧市街の市場の通りの飲食店街（スコピエの通り）に戻す（決定の記録 0094 の前の置き場） */
+      const old = env.EATS4.find((e) => e.district === "oldtown");
+      env.PLACES4.diner = {...env.PLACES4.diner, district: "oldtown", at: [old.area.x, old.area.y], back: clone(old.shops[0])};
+      break;
+    }
     default: break;
   }
   return env;
@@ -707,6 +716,27 @@ add("S-7 新市街の施設と売店の絵（目録に届いた絵を、描き�
     need(bad.length === 0, bad.slice(0, 4).join("・"));
   }));
 
+add("S-8 料理通りの飲食店街に、章が渡す料理の出る通りが在る（決定の記録 0094）: 料理通りへ歩かせる章（go:diner）がそれより前に渡す料理（reward:dish。第5話のスフラキ）は、口の表でその料理が入る飲食店街（STREETS4）が、料理通りの飲食店街と同じ",
+  wrap((env) => {
+    const eats = env.EATS4.find((e) => same([e.area.x, e.area.y], env.PLACES4.diner.at));
+    need(eats, `料理通り (${env.PLACES4.diner.at}) が飲食店街の面でない`);
+    let seen = 0;
+    for (const ch of STORY) {
+      const at = ch.steps.indexOf("go:diner");
+      if (at < 0) continue;
+      for (const step of ch.steps.slice(0, at).filter((s) => s.startsWith("reward:dish:"))) {
+        const id = step.slice("reward:dish:".length);
+        const dish = GOURMET.dishOf(id);
+        need(dish, `${ch.id} の渡す料理 ${id} が、店と料理の一覧に無い`);
+        const st = GOURMET.streetOf(dish);
+        need(st?.id === eats.street,
+          `${ch.id} が渡す ${id}（${dish.city}）は ${st?.id ?? "どの通りにも無い"} に出るが、料理通りは ${eats.street}（${eats.district}）。店の席が全部「準備中」になる`);
+        seen += 1;
+      }
+    }
+    need(seen > 0, "料理通りへ歩かせる前に料理を渡す章が無い（第5話の美食家の章の手順が変わった）");
+  }));
+
 /* ================================================================ 対照 */
 
 const breaks = {
@@ -733,6 +763,7 @@ const breaks = {
   "a-all": {why: "家の絵が1枚届くと、どの家もその絵になる", red: [checks[16].name]},
   "a-scene": {why: "描き手が一般住宅を差し替え口を通さず型で描く", red: [checks[16].name]},
   "a-lot": {why: "施設の区画の幅を外した（横に長いカフェ・乗り場と売店の絵が、背から決めた幅のまま隣と道に重なる）", red: [checks[17].name]},
+  "s-diner": {why: "料理通りを旧市街の市場の通りの飲食店街（スコピエの通り）に戻した（スフラキはティラナの通りにだけ出る）", red: [checks[18].name]},
 };
 for (const [tag, b] of Object.entries(breaks)) b.patches = {tag};
 
