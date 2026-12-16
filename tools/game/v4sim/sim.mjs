@@ -331,6 +331,8 @@ function initState(k, persona, R) {
     daily: null, dailyLog: [], dailyXp: 0, cookFails: 0, petXpLost: 0, petXp: 0,
     inv: { pick: 0, shake: 0, reg: [0, 0, 0, 0, 0, 0], dish: [], media: [] },
     recipes: new Set(),
+    // 物語を終えて持っている行き先（都市の番号）と料理（決定の記録 0092。はじめの行き先は第2話が渡す）
+    owned: { cities: new Set([0]), dishes: new Set() },
     pickPts: new Array(nPick).fill(0),
     shakePts: new Array(nShake).fill(0),
     seats: new Array(f.streets * f.seatsPerStreet).fill(0),
@@ -373,7 +375,9 @@ function initState(k, persona, R) {
     for (const h of HOBBIES) { st.xp[h] = cum[lv - 1]; st.open[h] = true; }
     st.ixp = 1450; st.ilv = islandLevel(k, st.ixp); st.introAt = v(k, "K-77").length;
     for (const r of RECIPES) if (r.tier <= lv) st.recipes.add(r.id);
-    st.story = { c3: 0, c3done: 0, knead: 0, lid: 0, bread: 0 };   // 物語も終えている
+    // 切り替えの前から持っていた行き先は持ったまま（V-C09-5・`migrate.ts`）。料理は持っていない形で読む（買う分だけ厳しい）
+    CITIES.forEach((_, i) => { if (v(k, "K-25").cities[i] <= lv) st.owned.cities.add(i); });
+    st.story = { c3: 0, c3done: 0, buy: 0, knead: 0, lid: 0, bread: 0 };   // 物語も終えている
     st.coins = 3000;
     st.inv.pick = 10; st.inv.shake = 6; st.inv.reg = [4, 4, 4, 4, 4, 4];
     st.pets.push(newPet(k, 0));
@@ -494,6 +498,14 @@ function storyTick(st) {
   if (S.c3 === undefined) return;
   if (S.c3done === undefined && ["cook", "eat", "receiveTrip"].every((e) => st.seen.has(e))) S.c3done = st.t;
   if (S.c3done === undefined || S.bread !== undefined) return;
+  /* ほったらかしパンは、第3話のあとにレシピ屋で買って始まる（決定の記録 0092。値は K-33 の段1） */
+  if (S.buy === undefined) {
+    const price = v(st.k, "K-33").byTier[0];
+    if (!st.open.cook || st.coins < price + ASSUME.coinReserve) return;
+    st.coins -= price; add(st, "out", "recipe", price);
+    S.buy = st.t;
+    return;
+  }
   if (S.knead === undefined) { if (st.inv.pick >= 2) S.knead = st.t; return; }
   if (S.lid === undefined) { if (st.t >= S.knead + STORY_WAIT_SEC.ferment) S.lid = st.t; return; }
   if (st.t >= S.lid + STORY_WAIT_SEC.rest) S.bread = openStory(st, "bread");
@@ -638,7 +650,8 @@ function doDine(st) {
   if (i < 0) return 0;
   const street = Math.floor(i / v(k, "K-15").seatsPerStreet);
   const lv = lvOf(st, "gourmet");
-  const pool = dishPool(k, street, lv);
+  /* 出会えるのは、レシピ屋で買って物語を終えた料理だけ（V-C04-7・決定の記録 0092） */
+  const pool = dishPool(k, street, lv).filter((p) => st.owned.dishes.has(p.d.id));
   if (!pool.length) return 0;
   if (st.buff.nani > 0) st.buff.nani--; else st.seats[i] = st.t + v(k, "K-15").recoverMin * 60;
   setStamina(st, stamina(st) - cost);
@@ -735,7 +748,7 @@ function tripLens(st) {
 
 function openCities(st) {
   const c = v(st.k, "K-25").cities, lv = lvOf(st, "travel");
-  return CITIES.map((_, i) => i).filter((i) => lv >= c[i]);
+  return CITIES.map((_, i) => i).filter((i) => lv >= c[i] && st.owned.cities.has(i));
 }
 
 function chooseLen(st, gapSec) {
@@ -887,6 +900,41 @@ function buyRecipe(st) {
     return ASSUME.admin;
   }
   return 0;
+}
+
+/**
+ * 旅歩きの棚から行き先を買う（決定の記録 0092・V-C02-2。安い順。物語の手順の秒は数えない）。
+ * @param {object} st 遊ぶ人
+ * @return {number} 使った秒
+ */
+function buyTrip(st) {
+  const k = st.k, lv = lvOf(st, "travel"), c = v(k, "K-25").cities;
+  if (!st.open.travel) return 0;
+  const i = CITIES.map((_, j) => j).find((j) => !st.owned.cities.has(j) && lv >= c[j]);
+  if (i === undefined) return 0;
+  const price = v(k, "K-33").trip[i];
+  if (st.coins < price + ASSUME.coinReserve) return 0;
+  st.coins -= price; add(st, "out", "trip", price);
+  st.owned.cities.add(i);
+  return ASSUME.admin;
+}
+
+/**
+ * 美食家の棚から料理を買う（決定の記録 0092・V-C04-7。出会える習熟度の低い順・安い順）。
+ * @param {object} st 遊ぶ人
+ * @return {number} 使った秒
+ */
+function buyDish(st) {
+  const k = st.k, lv = lvOf(st, "gourmet"), G = v(k, "K-37");
+  if (!st.open.gourmet) return 0;
+  const all = STREETS.flatMap((s) => s.dishes).filter((d) => lv >= G.unlockLv[d.rarity] && !st.owned.dishes.has(d.id));
+  const d = all.sort((a, b) => G.unlockLv[a.rarity] - G.unlockLv[b.rarity])[0];
+  if (!d) return 0;
+  const price = v(k, "K-33").dish[d.rarity];
+  if (st.coins < price + ASSUME.coinReserve) return 0;
+  st.coins -= price; add(st, "out", "dish", price);
+  st.owned.dishes.add(d.id);
+  return ASSUME.admin;
 }
 
 function adoptPet(st) {
@@ -1097,6 +1145,8 @@ export function simulate(k, persona0, seed) {
     while (adoptPet(st));
     storyTick(st);
     while (buyRecipe(st));
+    while (buyTrip(st));
+    while (buyDish(st));
     sellSurplus(st, false);
     m.picks = st.counts.gather - picks0;
     m.queueAtClose = editBusy(st);
