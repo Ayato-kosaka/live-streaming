@@ -537,7 +537,9 @@ function check(m, text) {
     const decl = lines.filter((l) => /^export\b.*\bStoryLayer4\b/.test(l));
     ok("slot", decl.length === 1 && decl[0] === 'export { default as StoryLayer4 } from "./story/Layer4";', `差し込み口が層を差していない（${decl.join(" / ") || "無い"}）`);
     ok("slot", lines[lines.length - 1] === 'export { default as StoryLayer4 } from "./story/Layer4";', "差し込み口が最後の1行でない");
-    ok("slot", /export default function Layer4\(host: StoryHost4\)/.test(text["Layer4.tsx"]), "層が StoryHost4 を受ける default export でない");
+    /* 会話の相手へカメラを寄せる口（`face`）を足した形（`StoryHost4 & {...}`）も、StoryHost4 を受ける形として認める */
+    const hostT = /export default function Layer4\(host: (StoryHost4|StoryHostFace4)\)/.exec(text["Layer4.tsx"])?.[1];
+    ok("slot", hostT === "StoryHost4" || (hostT === "StoryHostFace4" && /export type StoryHostFace4 = StoryHost4 & \{/.test(text["Layer4.tsx"])), "層が StoryHost4 を受ける default export でない");
   }
 
   /* 7. chapters */

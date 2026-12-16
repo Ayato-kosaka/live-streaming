@@ -28,6 +28,18 @@
  *             帯を見せない（`story/MemoryCard.tsx`・`memory4.css`・`memoryArt.ts` の `pillarboxed`。`phone-story-c1-memory`）
  * 11. skip    会話の板の「スキップ」は板の中の右上に置き、板の上のふちから島の上へはみ出さない（はみ出すと、板のすぐ上に立つ
  *             案内鳥を隠した。`phone-existing-field`）。本文はスキップの段の下から始める（`story/story4.css`）
+ * 12. talkview 会話の板のあいだ、話す相手（案内鳥・シェフおじ・ネクストレベルニキ）の頭から足までが、縦持ち 390×664（撮影の
+ *             phone）の会話の板（板・顔・名札）にかからない。第1話の最初の会話（降り立つ点のまわり）・第3話のシェフおじ・第5話の
+ *             ネクストレベルニキ（話せる近さ `ARRIVE` の楕円のどこから話しても）。
+ *             物語の層が会話の相手を島の画面へ渡し（`Layer4.tsx` の `facePartner`）、島の画面が描き手の会話のカメラ（主人公と
+ *             相手のまん中・足元 `FOOT_TALK`）に渡す。島の画面は相手を覚え、描き手が近景に切り替わった時にもう一度渡す
+ *             （降りた直後の最初の会話は、近景への切り替えより先に渡る。撮影 2026-12-16 の `phone-new-field`）。渡さなければ、カメラは主人公を足元 `FOOT` に置いたままとみて測る
+ *             （前は案内鳥の下半分が最初の会話の板に隠れた。受入の審査 2026-12-16）
+ * 13. scale   人と物の縮尺（決定の記録 0095・`docs/island-design.md` 2章 表2-1）。物差しは主人公の背（`AVATAR_H`）。施設の主は
+ *             0.65〜0.8 倍・案内鳥は 0.55〜0.65 倍。市場の屋台は、幕の下の縁（絵の背に対する割合 `EAVE`。絵の上に 5% 刻みの線を
+ *             引いて読んだ）が 1.1 倍以上で、背は 1.8〜2.0 倍。いまの島の屋台の鍵は前の縮尺のまま（Ver.4 は `-v4` の鍵）。
+ *             屋台はレシピ屋の戸口（x の左右 `DOOR_HALF`）と市場の札にかからず、隣どうしの重なりは幕の端（`STALL_OVERLAP`）まで。
+ *             市場の立つ所は屋台の前
  *  8. npc     場所に立つ NPC（乗り場のたかし・案内鳥ほか、`PLACES4` の `npc`）は、大通りの車道（`onCarriage`）の上に立たず、
  *             手前の家・施設の絵に隠れない（足元の線が手前の絵の矩形が、NPC の体の矩形に掛からない）（`phone-story-npc-bird`）
  *
@@ -61,9 +73,12 @@ const TEXT = {
   memCss: join(GAME, "v4", "story", "memory4.css"),
   storyCss: join(GAME, "v4", "story", "story4.css"),
   talkV4: join(GAME, "v4", "story", "Talk.tsx"),
+  layer4: join(GAME, "v4", "story", "Layer4.tsx"),
+  isle4: join(GAME, "v4", "Isle4.tsx"),
+  script4: join(GAME, "v4", "story", "script.ts"),
 };
 /** 対照が字を置き換えて組み立てる TS（`components/game/` からの道） */
-const TS = { "layout.ts": join(GAME, "layout.ts"), "talk.ts": join(GAME, "talk.ts"), "v4/island4.ts": join(GAME, "v4", "island4.ts"), "v4/district.ts": join(GAME, "v4", "district.ts"), "v4/story/memoryArt.ts": join(GAME, "v4", "story", "memoryArt.ts") };
+const TS = { "art.ts": join(GAME, "art.ts"), "layout.ts": join(GAME, "layout.ts"), "talk.ts": join(GAME, "talk.ts"), "v4/island4.ts": join(GAME, "v4", "island4.ts"), "v4/district.ts": join(GAME, "v4", "district.ts"), "v4/story/memoryArt.ts": join(GAME, "v4", "story", "memoryArt.ts") };
 for (const [k, p] of Object.entries({ ...TEXT, ...TS })) {
   if (!existsSync(p)) {
     console.log(`見張れません: ${k}（${p}）が無い`);
@@ -131,12 +146,24 @@ const BREAKS = [
   ["memprobe", "memtall", "memCard", "if (pillarboxed(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height)) setTall(true);", ""],
   /* 真っ黒な画も縦と見なす（まん中の明るさを見ない） */
   ["memdark", "memtall", "v4/story/memoryArt.ts", "dark / side >= 0.98 && peak < 48 && lit / mid >= 0.1;", "dark / side >= 0.98 && peak < 48;"],
+  /* 物語の層が、会話の相手を島の画面へ渡さない（カメラは主人公を足元 0.62 に置いたまま。案内鳥の下半分が板に隠れる） */
+  ["talkface", "talkview", "layer4", "    hostRef.current.face?.(partner);\n", "\n"],
+  /* 近景に切り替わった時に、会話の相手を渡し直さない（降りた直後の最初の会話で、描き手がまだ遠景にいて受け取らない） */
+  ["talklate", "talkview", "isle4", '          if (m === "near" && talkTo.current) scene.current?.talk(talkTo.current);\n', ""],
+  /* 会話の足元を、歩くときと同じ 0.62 にする（まん中へ寄せても、相手の足が板にかかる） */
+  ["talkfoot", "talkview", "layout.ts", "export const FOOT_TALK = 0.5;", "export const FOOT_TALK = 0.62;"],
+  /* 屋台を 1.75 倍に止める（黄色の幕の下の縁が主人公の頭の高さ） */
+  ["stallk", "scale", "art.ts", "export const K_STALL4 = 0.2;", "export const K_STALL4 = 0.175;"],
+  /* Ver.4 の島の屋台1台を、いまの島の鍵（小物の縮尺）で置く */
+  ["stallkey", "scale", "v4/island4.ts", 'prop("market", "market-stall-dairy-honey-v4", MARKET_X - 63,', 'prop("market", "market-stall-dairy-honey", MARKET_X - 63,'],
+  /* パンの屋台を東へずらし、レシピ屋の戸口にかける */
+  ["stalldoor", "scale", "v4/island4.ts", 'prop("market", "market-stall-bakery-v4", MARKET_X + 70,', 'prop("market", "market-stall-bakery-v4", MARKET_X + 150,'],
   /* スキップを、板の上のふちから上へはみ出す前の置き場に戻す */
   ["skipup", "skip", "storyCss", "  margin: 0 0 -16px auto;\n  min-width: 88px;\n  min-height: 40px;", "  margin: 0 0 22px auto;\n  min-width: 88px;\n  min-height: 48px;"],
   /* 本文をスキップの段の下から始めない（本文の1行目がスキップに重なる） */
   ["skiptext", "skip", "storyCss", ".st4-talk {\n  position: relative;\n  padding: 50px 18px 14px;\n}", ".st4-talk {\n  position: relative;\n  padding: 30px 18px 14px;\n}"],
 ];
-const LEGS = ["body", "road", "gather", "xray", "wrap", "greet", "stand", "npc", "arrow", "memtall", "skip"];
+const LEGS = ["body", "road", "gather", "xray", "wrap", "greet", "stand", "npc", "arrow", "memtall", "skip", "talkview", "scale"];
 
 /* 読み込みの口: `@/…` と拡張子の無い import を site/ の .ts に向け、`?ctl=名前` の付いた組は、その対照が狙う TS の字を置き換えて読む */
 register(
@@ -195,8 +222,8 @@ async function build(ctl) {
   if (tsCtl) variant(TS_SRC[tsCtl[2]], tsCtl, tsCtl[2]);
   const tag = tsCtl ? `?ctl=${tsCtl[0]}` : "";
   const js = (f) => import(pathToFileURL(join(GAME, f)).href + tag);
-  const [L, T, D, I4, A, T4, H4, MA] = await Promise.all([js("layout.ts"), js("talk.ts"), js("v4/district.ts"), js("v4/island4.ts"), js("art.ts"), js("v4/town4.ts"), js("v4/hud4.ts"), js("v4/story/memoryArt.ts")]);
-  return { L, T, D, I4, A, T4, H4, MA };
+  const [L, T, D, I4, A, T4, H4, MA, K] = await Promise.all([js("layout.ts"), js("talk.ts"), js("v4/district.ts"), js("v4/island4.ts"), js("art.ts"), js("v4/town4.ts"), js("v4/hud4.ts"), js("v4/story/memoryArt.ts"), js("keepers.ts")]);
+  return { L, T, D, I4, A, T4, H4, MA, K };
 }
 
 /** 点から折れ線までの近さ（確かめる側の物差し。本体の関数は使わない） */
@@ -220,6 +247,12 @@ const ROOF_CLEAR = 40;
  * 導入クエストの「料理を40回」の直しで、小麦粉とはちみつの場所を台所のそばに置いたとき）。増やさない
  */
 const PLOT_HIDDEN_KNOWN = [];
+/** 幕・軒の下の縁の、絵の背（足元まで）に対する割合。絵の上に背の 5% 刻みの線を引いて読んだ（決定の記録 0095） */
+const EAVE = { "market-stall-veg": 0.62, "market-stall-dairy-honey": 0.58, "market-stall-bakery": 0.64 };
+/** 戸口の半分の幅（単位。店とレシピ屋の戸口は家の x のまん中） */
+const DOOR_HALF = 16;
+/** 隣の屋台と重ねてよい幅（単位。幕の端の雪の飾りの分） */
+const STALL_OVERLAP = 14;
 /** 会話の板の、受入の審査で語の中で折れていた言葉（「見るとい／いよ」）と、その塊 */
 const REVIEWED = "こんばんはー。初めてなら、「あやとのこと」から見るといいよ。";
 const REVIEWED_PHRASES = ["初めてなら、", "「あやとのこと」から", "見るといいよ。"];
@@ -234,7 +267,7 @@ const NIGHT_TAIL = /(?:^|[。、！!？?\s　])おやすみ(?:なさい)?[ーぁ
 function check(src, M) {
   const out = {};
   const scene = bare(src.scene);
-  const { L, T, D, I4, A, T4, H4, MA } = M;
+  const { L, T, D, I4, A, T4, H4, MA, K } = M;
   const def = D.ISLAND4;
 
   out.body = (() => {
@@ -571,6 +604,133 @@ function check(src, M) {
     if (parseFloat(pad.split(/\s+/)[0]) < bottom + 4) return `本文（板の上から ${parseFloat(pad)}px）がスキップ（〜${bottom}px）に重なる`;
     return true;
   })();
+
+  out.talkview = (() => {
+    /*
+     * 会話の板（`story4.css`）の形。縦持ち（幅 639 以下）の字の大きさと余白で、板の背 = 縁 3 + 上の余白 28 + 本文 3行（16.5px・行 1.7）
+     * と本文の上下 4 + 下の余白 12 + 縁 3。顔（72）は板の上のふちから 42 上へ出て、名札（字 15・左右 14）はその右で板の上のふちに乗る。
+     * 字が替わったら、この物差しも替える
+     */
+    const css = bare(src.storyCss);
+    for (const need of ["  bottom: calc(16px + env(safe-area-inset-bottom));", "  border-width: 3px;", "    padding: 28px 14px 12px;", "    font-size: 16.5px;", "  min-height: calc(3 * 1.7em + 8px);", "  top: -42px;", "  margin: 0 0 30px;", "  padding: 4px 14px;"]) {
+      if (!css.includes(need)) return `会話の板の物差し（${need.trim()}）が story4.css に無い（物差しを直す）`;
+    }
+    if (!/<Face who=\{line\.who\} size=\{72\} \/>/.test(src.talkV4 ?? "")) return "顔の大きさ（72）を読めない";
+    const W = 390;
+    const H = 664;
+    const boardH = 3 + 28 + (3 * 1.7 * 16.5 + 8) + 12 + 3;
+    /* 板の外の左右 12（縁の内 3）・顔は縁の内から 14・名札は顔の右 8 から */
+    const covers = (name) => {
+      const top = H - 16 - boardH;
+      const nameW = 28 + 15 * [...name].length;
+      return [
+        [12, top, W - 12, H],
+        [29, top - 42, 29 + 72, top + 30],
+        [29 + 72 + 8, top - 29, 29 + 72 + 8 + nameW, top],
+      ];
+    };
+    /* 描き手の会話のカメラ（`scene.ts` の会話の追い方と足元）と、物語の層・島の画面の受け渡しが在るか */
+    const layer = bare(src.layer4);
+    const isle = bare(src.isle4);
+    const passes = layer.includes("hostRef.current.face?.(partner);") && /const partner = near \? facePartner\(shown\) : null;/.test(layer);
+    /* 島の画面は受け取った相手を覚え、描き手が近景に切り替わった時にもう一度渡す（物語の層の効き目は、近景への切り替えより先に走る） */
+    const wired =
+      isle.includes("face: (npc) => {\n      talkTo.current = npc;\n      scene.current?.talk(npc);") &&
+      isle.includes('if (m === "near" && talkTo.current) scene.current?.talk(talkTo.current);');
+    const midCam = scene.includes("const gx = talkF ? (me.x + talkF.x) / 2 : me.x;") && scene.includes("const gy = talkF ? (me.y + talkF.y) / 2 : me.y;");
+    const talkFoot = scene.includes("return talkF ? FOOT_TALK : FOOT;");
+    const framed = passes && wired && midCam && talkFoot;
+    const s = L.sNear(W, H);
+    const viewH = H / s;
+    const viewW = W / s;
+    const def = D.ISLAND4;
+    const sizeOf = (key) => {
+      const art = A.ART[key];
+      const g = A.gameSize(key);
+      return art && g ? { h: art.k * g.h * g.anchor[1], w: art.k * g.w } : null;
+    };
+    const names = Object.fromEntries([...src.script4.matchAll(/^  (\w+): \{ name: "([^"]+)", art: "(npc-[a-z]+)"/gm)].map((m) => [m[3], m[2]]));
+    const cases = [];
+    /* 第1話の最初の会話: 降り立つ点のまわり（`scene.ts` の `spawnPoint`。半径 14〜40・縦は半分） */
+    const spawnRing = [];
+    for (let i = 0; i < 24; i++) for (const r of [0, 14, 40]) spawnRing.push([def.spawn.x + Math.cos((i / 24) * Math.PI * 2) * r, def.spawn.y + Math.sin((i / 24) * Math.PI * 2) * r * 0.5]);
+    cases.push({ id: "第1話の最初の会話", npc: "npc-guide", from: spawnRing });
+    /* 第3話・第5話: 話せる近さ（`ARRIVE`。縦は 1.4 倍に縮めて測る）の楕円のどこからでも */
+    const ring = (at) => Array.from({ length: 32 }, (_, i) => [at[0] + Math.cos((i / 32) * Math.PI * 2) * 63, at[1] + (Math.sin((i / 32) * Math.PI * 2) * 63) / 1.4]);
+    const kitchen = D.placeOf("kitchen")?.at;
+    cases.push({ id: "第3話のシェフおじ", npc: "npc-chef", from: [...ring(K.keeperStand(def, "npc-chef") ?? [0, 0]), ...(kitchen ? [kitchen] : [])] });
+    cases.push({ id: "第5話のネクストレベルニキ", npc: "npc-nextlevel", from: ring(K.keeperStand(def, "npc-nextlevel") ?? [0, 0]) });
+    const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+    for (const c of cases) {
+      const at = K.keeperStand(def, c.npc);
+      const z = sizeOf(c.npc);
+      const name = names[c.npc];
+      if (!at || !z || !name) return `${c.id}: ${c.npc} の立ち位置・絵の大きさ・名前を引けない`;
+      for (const [hx, hy] of c.from) {
+        const foot = framed ? L.FOOT_TALK : L.FOOT;
+        const cx = framed ? (hx + at[0]) / 2 : hx;
+        const cy0 = framed ? (hy + at[1]) / 2 : hy;
+        /* 世界の端で止める（`scene.ts` の `clampCam`） */
+        const cy = Math.min(Math.max(cy0, viewH * foot), def.world.h - viewH * (1 - foot));
+        const camX = Math.min(Math.max(cx, viewW / 2), def.world.w - viewW / 2);
+        const sx = W / 2 + (at[0] - camX) * s;
+        const sy = H * foot + (at[1] - cy) * s;
+        const body = [sx - (z.w * s) / 2, sy - z.h * s, sx + (z.w * s) / 2, sy];
+        if (body[1] < 0) return `${c.id}: 主人公が (${Math.round(hx)}, ${Math.round(hy)}) のとき、${name}の頭が画面の上から ${Math.round(-body[1])}px 出る`;
+        const over = covers(name).find((r) => hit(body, r));
+        if (over) return `${c.id}: 主人公が (${Math.round(hx)}, ${Math.round(hy)}) のとき、${name}の足元（画面の ${Math.round(sy)}px）が会話の板（上のふち ${Math.round(over[1])}px）にかかる`;
+      }
+    }
+    return true;
+  })();
+
+  /* 13. 人と物の縮尺（決定の記録 0095） */
+  out.scale = (() => {
+    const P = L.AVATAR_H;
+    const def = D.ISLAND4;
+    const size = (key) => {
+      const art = A.ART[key];
+      const g = A.gameSize(key) ?? A.gameSize(key.replace(/-v4$/, ""));
+      return art && g ? { h: art.k * g.h * g.anchor[1], w: art.k * g.w, ax: g.anchor[0] } : null;
+    };
+    for (const id of ["npc-chef", "npc-nextlevel", "npc-takashi", "npc-fred"]) {
+      const z = size(id);
+      if (!z) return `${id} の大きさを引けない`;
+      if (z.h < 0.65 * P || z.h > 0.8 * P) return `${id} の背 ${z.h.toFixed(1)} が主人公の背の 0.65〜0.8 倍の外`;
+    }
+    const bird = size("npc-guide");
+    if (!bird || bird.h < 0.55 * P || bird.h > 0.65 * P) return `案内鳥の背 ${bird?.h.toFixed(1)} が主人公の背の 0.55〜0.65 倍の外`;
+    for (const k of ["market-stall-veg", "market-stall-dairy-honey", "market-stall-bakery"]) {
+      if (A.ART[k]?.k !== A.K_PROP) return `いまの島の屋台 ${k} の縮尺が ${A.ART[k]?.k}（小物の縮尺 ${A.K_PROP} のまま分けるはず）`;
+    }
+    const stalls = def.decor.filter((d) => /^market-stall-/.test(d.art));
+    if (stalls.length !== 3) return `市場の屋台が ${stalls.length} 台（3台のはず）`;
+    const span = [];
+    for (const d of stalls) {
+      const base = d.art.replace(/-v4$/, "");
+      const z = size(d.art);
+      if (!(base in EAVE) || !z) return `${d.art} の幕の高さの割合・大きさを引けない`;
+      const eave = z.h * EAVE[base];
+      if (eave < 1.1 * P) return `${d.art}（x ${d.x}）の幕の下の縁 ${eave.toFixed(1)} が主人公の背の 1.1 倍（${(1.1 * P).toFixed(0)}）より低い`;
+      if (z.h < 1.8 * P || z.h > 2.0 * P) return `${d.art} の背 ${z.h.toFixed(1)} が主人公の背の 1.8〜2.0 倍の外`;
+      const fx = d.flip ? 1 - z.ax : z.ax;
+      span.push({ art: d.art, x0: d.x - z.w * fx, x1: d.x + z.w * (1 - fx) });
+    }
+    const door = def.recipe?.x;
+    const [signX] = def.market.sign ?? [];
+    if (typeof door !== "number" || typeof signX !== "number") return "レシピ屋の戸口・市場の札を引けない";
+    for (const b of span) {
+      if (b.x0 < door + DOOR_HALF && door - DOOR_HALF < b.x1) return `${b.art}（${Math.round(b.x0)}〜${Math.round(b.x1)}）がレシピ屋の戸口（x ${door}）にかかる`;
+      if (b.x0 < signX + 8 && signX - 8 < b.x1) return `${b.art}（${Math.round(b.x0)}〜${Math.round(b.x1)}）が市場の札（x ${signX}）にかかる`;
+    }
+    const row = span.sort((a, b) => a.x0 - b.x0);
+    for (let i = 1; i < row.length; i++) {
+      if (row[i - 1].x1 - row[i].x0 > STALL_OVERLAP) return `屋台 ${row[i - 1].art} と ${row[i].art} が ${Math.round(row[i - 1].x1 - row[i].x0)} 重なる（${STALL_OVERLAP} まで）`;
+    }
+    const [sx] = def.market.stand;
+    if (!row.some((b) => b.x0 <= sx && sx <= b.x1)) return `市場の立つ所（x ${sx}）が屋台の前でない`;
+    return true;
+  })();
   return out;
 }
 
@@ -620,5 +780,5 @@ if (failed.length || ctlBad) {
   process.exit(1);
 }
 console.log(
-  `足 ${LEGS.length} 本・対照 ${BREAKS.length} 本。話す相手は主人公の横へよけ、住人は車道に立たず、採集の場所は手前の建物に隠れず、隠れた主人公は写しで見せ、会話は語の中で折らず、住人は時刻のあいさつを言わず、撮影は代わりの絵で写し、NPC は車道に立たず絵に隠れず、画面の外を指す矢印は HUD の裏に入らず、縦の配信は縦の枠で帯なしに見せ、スキップは板の中に置く`,
+  `足 ${LEGS.length} 本・対照 ${BREAKS.length} 本。話す相手は主人公の横へよけ、住人は車道に立たず、採集の場所は手前の建物に隠れず、隠れた主人公は写しで見せ、会話は語の中で折らず、住人は時刻のあいさつを言わず、撮影は代わりの絵で写し、NPC は車道に立たず絵に隠れず、画面の外を指す矢印は HUD の裏に入らず、縦の配信は縦の枠で帯なしに見せ、スキップは板の中に置き、会話の相手は全身を板の上に見せ、屋台の幕は主人公の頭より上`,
 );

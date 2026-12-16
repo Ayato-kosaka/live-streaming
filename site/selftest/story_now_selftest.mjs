@@ -5,7 +5,7 @@
  *     node site/selftest/story_now_selftest.mjs
  *     BREAK=dish-named node site/selftest/story_now_selftest.mjs   # 守りを1つ外した写しで回す → 1
  *
- * ## 何を見ているか（足は5本）
+ * ## 何を見ているか（足は6本）
  *
  *  1. dish   台所の板の「作る料理」の最初の選び: 手順が名指す料理（第3話の「コンロで料理を作る」は教わったばかりの
  *            暗殺者のパスタ。台本の `dish` は第3話の章で受け取るレシピと同じ）を、ほかに新しいレシピがあっても選ぶ。名指しが
@@ -24,6 +24,10 @@
  *  5. close  板の中の操作で手順が進んだら板を閉じるか: 次が思い出の場面・終えた手順が食べる → 閉じる。料理を作り終えた・
  *            手順が替わらない → 閉じない。島の画面の2つの送り口がこれを通し、物語の層が思い出の場面をその場で開く
  *            （旅に出した直後の第2話の場面が、乗り場の板を閉じるまで出なかった）
+ *  6. need   採集の案内は、いま要る食材（手順やレシピが求めるもの。`shortNow`・`needFoods`）のポイントへ導く: 小麦粉が要る
+ *            料理の手順では小麦粉の場所へ、はちみつが要る手順でははちみつの場所へ（宿にもっと近いほかの食材の場所があっても）。
+ *            要る食材が決まらない手順（第1話の「拾う」）だけ、食材を問わず宿に近いもの。物語の層・島の画面の「いまやること」・
+ *            行き方の「採集の場所」が同じ答えを通す（料理の課題の見直しで、採集の場所を食材ごとに割り当て直した。2026-12-16）
  *
  * TS は本体をそのまま Node の型の取り除きで読む（`story_layer_selftest.mjs` と同じ手）。対照の写しは、読み込みの口が
  * URL の印（`?ctl=名前`）の付いた組だけ字を置き換えて読む。画面の部品は、字がそのまま在るかだけを見る。
@@ -56,7 +60,8 @@ const TEXT_SRC = Object.fromEntries(Object.entries(TEXT).map(([k, p]) => [k, rea
 /** 対照が字を置き換える TS（`components/game/` からの道） */
 const NOW = "v4/story/now.ts";
 const SCRIPT = "v4/story/script.ts";
-const TS_SRC = { [NOW]: readFileSync(join(GAME, NOW), "utf8"), [SCRIPT]: readFileSync(join(GAME, SCRIPT), "utf8") };
+const AIM = "v4/story/aim.ts";
+const TS_SRC = { [NOW]: readFileSync(join(GAME, NOW), "utf8"), [SCRIPT]: readFileSync(join(GAME, SCRIPT), "utf8"), [AIM]: readFileSync(join(GAME, AIM), "utf8") };
 
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
 const CONTROLS = [
@@ -123,9 +128,20 @@ const CONTROLS = [
   /* 板の部品の送り口（料理・旅の受け取り）が、板を閉じる判断を通さない */
   ["close-layer", "close", "Layer4.tsx", 'kindOf(st.step) !== "memory") return;', 'kindOf(st.step) === "nothing") return;'],
   ["close-unwired", "close", "Isle4.tsx", "        reply(prev, r);\n        leaveFor(prev, r);\n        return r;\n      },", "        reply(prev, r);\n        return r;\n      },"],
+  /* 採集の行き先が、要る食材を見ない（食材を問わず宿にいちばん近いポイント＝小麦粉の場所へ。はちみつが要るのに） */
+  ["need-aim", "need", AIM, 'const fit = need.length ? pick((p) => need.includes(foodOf(p) ?? "")) : null;', "const fit = null;"],
+  /* 料理の手順でも、要る食材の採集へ導かない（料理の手順の行き先は台所のまま。足りない材料があっても） */
+  ["need-cook", "need", AIM, "  if (need.length && COOKING.test(st.step)) {", "  if (false) {"],
+  /* 足りない材料から、要る食材を出さない */
+  ["need-foods", "need", NOW, "  return short?.short.map(([f]) => f) ?? [];", "  return [];"],
+  /* 行き方の「採集の場所」が、要る食材を見ない */
+  ["need-route", "need", NOW, "  return nearestOf(fit.length ? fit : points, x, y);", "  return nearestOf(points, x, y);"],
+  /* 物語の層・島の画面の「いまやること」が、要る食材を渡さない */
+  ["need-layer", "need", "Layer4.tsx", "    need: needFoods(short),\n", "\n"],
+  ["need-isle", "need", "Isle4.tsx", "    const a = st ? aimOf(st, { district: district.current, points: v?.gather?.points ?? [], need }, v?.story?.done ?? []) : null;", "    const a = st ? aimOf(st, { district: district.current, points: v?.gather?.points ?? [] }, v?.story?.done ?? []) : null;"],
 ];
 
-const LEGS = ["dish", "store", "bag", "only", "close"];
+const LEGS = ["dish", "store", "bag", "only", "close", "need"];
 
 /* ======================================================= 組み立て */
 
@@ -180,7 +196,7 @@ async function build(ctl) {
   const key = tsCtl ? tsCtl[0] : "clean";
   if (built.has(key)) return built.get(key);
   const js = (f) => import(pathToFileURL(join(GAME, f)).href + (tsCtl ? `?ctl=${key}` : ""));
-  const m = { ...(await js("v4/story/aim.ts")), ...(await js(SCRIPT)), ...(await js(NOW)) };
+  const m = { ...(await js("v4/story/aim.ts")), ...(await js(SCRIPT)), ...(await js(NOW)), D: await js("v4/district.ts") };
   built.set(key, m);
   return m;
 }
@@ -453,6 +469,57 @@ function check(m, text) {
     const memGuard = layer.indexOf('kindOf(st.step) !== "memory") return;');
     ok("close", memGuard >= 0 && layer.indexOf('kind: "memory", st', memGuard) > memGuard, "物語の層が、板の操作のあとの思い出の場面をその場で開かない");
   }
+
+  /* 6. need */
+  {
+    const D = m.D;
+    const foodAt = (a) => {
+      for (const kind of ["pick", "shake"]) {
+        const i = (D.GATHER4[kind] ?? []).findIndex((p) => a && p[0] === a.at[0] && p[1] === a.at[1]);
+        if (i >= 0) return D.GATHER_FOODS4[kind][i];
+      }
+      return null;
+    };
+    const pts = (keep = () => true) =>
+      ["pick", "shake"].flatMap((kind) => D.GATHER4[kind].map((_, spot) => ({ kind, spot, food: D.GATHER_FOODS4[kind][spot], verb: kind === "pick" ? "pick" : "shake" }))).filter(keep);
+    const have = { flour: 0, honey: 0, tomato: 0, spice: 0, paprika: 0, olive: 0, potato: 0, carrot: 0, onion: 0, garlic: 0 };
+    const c4 = storyAt("c4", "k77:n:cook:40", ["c1", "c2", "c3"]);
+    /* パン（小麦粉 2・はちみつ 1）だけを持ち、コンロは1台 */
+    const cook = { recipes: [{ id: "bread", can: 0, got: 0, uses: { flour: 2, honey: 1 } }], row: [], stoves: 1 };
+    const viewOf = (bag, points) => ({ story: c4, bag: { items: Object.entries(bag).map(([f, n]) => ({ key: `m:${f}`, n })) }, gather: { have, points, canShake: true } });
+    const aimFor = (bag, points) => {
+      const v = viewOf(bag, points);
+      const need = m.needFoods(m.shortNow(v, cook));
+      return { need, a: m.aimOf(m.bandStep(c4), { district: null, points, need }, c4.done) };
+    };
+    /* 宿にいちばん近い採集の場所は小麦粉（広場の粉ひき小屋）。はちみつが要るなら、それより遠い巣箱へ */
+    const honey = aimFor({ flour: 2 }, pts());
+    ok("need", honey.need.join() === "honey", `小麦粉 2 を持ってパンを作る手順で、要る食材が はちみつ でない（${honey.need.join() || "なし"}）`);
+    ok("need", foodAt(honey.a) === "honey", `はちみつが要る料理の手順で、${foodAt(honey.a) ?? "行き先の無い"}の場所へ導く`);
+    /* 台所のそばの小麦粉の場所（広場の粉ひき小屋）が出ていなくても、はちみつの巣箱でなく、出ている小麦粉の場所へ */
+    const near = D.placeOf("hostel").at;
+    const farFlour = pts((p) => !(p.food === "flour" && Math.hypot(D.GATHER4[p.kind][p.spot][0] - near[0], D.GATHER4[p.kind][p.spot][1] - near[1]) < 400));
+    const flour = aimFor({ honey: 1 }, farFlour);
+    ok("need", flour.need.join() === "flour", `はちみつ 1 を持ってパンを作る手順で、要る食材が 小麦粉 でない（${flour.need.join() || "なし"}）`);
+    ok("need", foodAt(flour.a) === "flour", `小麦粉が要る料理の手順で、${foodAt(flour.a) ?? "行き先の無い"}の場所へ導く（宿にもっと近いはちみつの巣箱がある）`);
+    /* 要る食材が決まらない手順（第1話の「拾う」）は、食材を問わず宿にいちばん近いもの */
+    const c1pick = storyAt("c1", "k77:pick");
+    const all = pts();
+    const any = m.aimOf(m.bandStep(c1pick), { district: null, points: all, need: m.needFoods(m.shortNow({ story: c1pick, gather: { have, points: all } }, cook)) }, []);
+    const nearest = all
+      .filter((p) => p.kind === "pick")
+      .reduce((a, b) => (Math.hypot(D.GATHER4.pick[b.spot][0] - near[0], D.GATHER4.pick[b.spot][1] - near[1]) < Math.hypot(D.GATHER4.pick[a.spot][0] - near[0], D.GATHER4.pick[a.spot][1] - near[1]) ? b : a));
+    ok("need", !!any && any.at[0] === D.GATHER4.pick[nearest.spot][0] && any.at[1] === D.GATHER4.pick[nearest.spot][1], "要る食材が決まらない第1話の「拾う」で、宿にいちばん近い拾うポイントへ導かない");
+    /* 行き方の「採集の場所」も、要る食材のポイントのうち近いもの */
+    const at = m.nearestGatherAt(pts(), near[0], near[1], ["honey"]);
+    ok("need", foodAt(at ? { at } : null) === "honey", "行き方の「採集の場所」が、要る食材（はちみつ）でなく近いほかの食材の場所を指す");
+    /* 画面: 物語の層と、島の画面の「いまやること」・行き方の「採集の場所」が、要る食材を渡す */
+    const layer = stripComments(text["Layer4.tsx"]);
+    ok("need", layer.includes("const short = view ? shortNow(view, cookOf4(view)) : null;") && layer.includes("    need: needFoods(short),\n"), "物語の層が、要る食材を目的地の判断に渡さない");
+    const isle = stripComments(text["Isle4.tsx"]);
+    ok("need", isle.includes("const need = v ? needFoods(shortNow(v, cookOf4(v))) : [];") && isle.includes("points: v?.gather?.points ?? [], need }"), "島の画面の「いまやること」が、要る食材を目的地の判断に渡さない");
+    ok("need", isle.includes("nearestGatherAt(reachable(view?.gather), pos.x, pos.y, view ? needFoods(shortNow(view, cookOf4(view))) : [])"), "行き方の「採集の場所」が、要る食材を渡さない");
+  }
   return bad;
 }
 
@@ -496,4 +563,4 @@ if (fails) {
   console.log("落ちた");
   process.exit(1);
 }
-console.log(`足 ${LEGS.length} 本・対照 ${CONTROLS.length} 本。台所・売店・持ち物の最初の形と、島の施設のボタン・板を閉じる判断が、いまの手順の1つに合っている`);
+console.log(`足 ${LEGS.length} 本・対照 ${CONTROLS.length} 本。台所・売店・持ち物の最初の形と、島の施設のボタン・板を閉じる判断・採集の行き先が、いまの手順の1つに合っている`);

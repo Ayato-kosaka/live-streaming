@@ -65,6 +65,7 @@ import {
   layerSends,
   leadSay,
   leadToSay,
+  npcOf,
   openBoardOf,
   stepKey,
   wantLabel,
@@ -82,7 +83,7 @@ import {
 } from "./aim";
 import { foodName4 } from "../screens/place/look4";
 import { cookOf4 } from "../screens/place/useStoves4";
-import { boardStepOf, dishShort, eatFull, gatherLead, leadBand, pointDist, reachable, wantOff } from "./now";
+import { boardStepOf, eatFull, gatherLead, leadBand, needFoods, pointDist, reachable, shortNow, wantOff } from "./now";
 import "./story4.css";
 import Tips4 from "./Tips4";
 
@@ -118,6 +119,29 @@ type Act = { key: string; label: string; run: () => void; here?: boolean };
 /** 着せ替えの欄（口の `book.wear`） */
 type WithWear = { book?: { wear?: WearNow } };
 
+/**
+ * 物語の層に島の画面が渡すもの（`slot4.ts` の `StoryHost4`）に、会話の相手へカメラを寄せる口を足したもの。
+ * `face` は島に立つ主の id（`npc-guide` など）か null。島の画面は描き手の会話のカメラ（主人公と相手のまん中・足元は
+ * `layout.ts` の `FOOT_TALK`。住人との立ち話と同じ）に渡す
+ */
+export type StoryHostFace4 = StoryHost4 & { face?: (npc: string | null) => void };
+
+/**
+ * **会話の板の相手**（島に立つ主の id。無ければ null）。会話の板が開いているあいだ、カメラを主人公と相手のまん中へ寄せ、
+ * 足元を会話の割合にする（相手の頭から足までを板の上に見せる。VU-40・VU-42）。前は主人公を足元 0.62 に置いたままで、
+ * 降り立つ点の 61 南に立つ案内鳥の下半分が、最初の会話の板に隠れた（受入の審査 2026-12-16）。
+ * 会話（自分の手順の相手）・あいさつ（案内鳥）・物語の先生の一言（その先生）。子猫は島に立つ主ではないので寄せない
+ * @param p 開いている板
+ * @return 主の id
+ */
+export function facePartner(p: Panel | null): string | null {
+  if (!p) return null;
+  if (p.kind === "talk") return npcOf(p.who);
+  if (p.kind === "greet") return npcOf("bird");
+  if (p.kind === "recall") return npcOf(p.line.who);
+  return null;
+}
+
 /** 最初の会話の手順（第1話の頭。物語の進みが無い人の、いまの手順） */
 const FIRST_TALK = "talk:bird.c1";
 /** 案内鳥が飛んで来るあいだ（ミリ秒。動きを減らす設定では 0） */
@@ -137,7 +161,7 @@ function nearestPoint<P extends { kind: string; spot: number }>(points: readonly
   return points.reduce((a, b) => (pointDist(b, x, y) < pointDist(a, x, y) ? b : a));
 }
 
-export default function Layer4(host: StoryHost4) {
+export default function Layer4(host: StoryHostFace4) {
   const hostRef = useRef(host);
   hostRef.current = host;
   const { view, pos, mode, focus, board } = host;
@@ -160,34 +184,23 @@ export default function Layer4(host: StoryHost4) {
   const near = mode === "near";
   /** 板は、近景で、島の板が閉じていて、物語の欄が読めているときだけ出す（ログインしていない人のあいさつは物語の欄なし） */
   const shown = (story || panel?.kind === "greet") && near && board === null ? panel : null;
+  /*
+   * いまの手順の料理の材料が足りない（第3話のパスタ・第4話の40回）: 帯・印は、足りない食材の採集の場所を指す（物語の手順で
+   * 売店の品を買わせない。`now.ts` の `dishShort`・`gatherLead`）。島の画面の「いまやること」・行き方の「採集の場所」も
+   * 同じ答え（`shortNow`）を使う
+   */
+  /* いま採れるポイント（元気が足りないあいだは揺する・掘るを数えない） */
+  const reach = reachable(view?.gather);
+  const short = view ? shortNow(view, cookOf4(view)) : null;
   const here: Here = {
     near: (at) => host.near(at),
     focus,
     pos: pos ? [pos.x, pos.y] : null,
     district: pos?.district ?? null,
     points: view?.gather?.points ?? [],
+    /* 採集の行き先は、いま要る食材のポイントへ（`aim.ts` の `aimOf`。決まらなければ食材を問わず近いもの） */
+    need: needFoods(short),
   };
-
-  /*
-   * いまの手順の料理の材料が足りない（第3話のパスタ・第4話の40回）: 帯・印は、足りない食材の採集の場所を指す（物語の手順で
-   * 売店の品を買わせない。`now.ts` の `dishShort`・`gatherLead`）
-   */
-  const cookNow = view ? cookOf4(view) : undefined;
-  /* いま採れるポイント（元気が足りないあいだは揺する・掘るを数えない） */
-  const reach = reachable(view?.gather);
-  const short = view
-    ? dishShort(
-        story,
-        cookNow?.recipes,
-        (f) => view.bag?.items.find((x) => x.key === `m:${f}`)?.n ?? 0,
-        (cookNow?.row ?? []).flatMap((r) => (r.play ? [r.play.recipe] : [])),
-        {
-          gatherable: (f) => Object.hasOwn(view.gather?.have ?? {}, f),
-          batch: cookNow?.stoves ?? 1,
-          out: (f) => reach.some((p) => p.food === f),
-        },
-      )
-    : null;
   /* 足りない食材のポイントのうち、いま立っている所にいちばん近いもの（宿から測ると、行ったり来たりになる）。足りない食材の
      ポイントがどれも出ていなければ、出ているポイントのうちいちばん近いもの（待たせない。`now.ts` の `gatherLead`） */
   const lead0 = gatherLead(short, reach, pos ? (p) => pointDist(p, pos.x, pos.y) : undefined);
@@ -417,6 +430,13 @@ export default function Layer4(host: StoryHost4) {
     hostRef.current.hold(true);
     return () => hostRef.current.hold(false);
   }, [stopsWalk]);
+  /* 会話の板のあいだは、カメラを相手と主人公のまん中へ寄せる（相手の全身を板の上に見せる。`facePartner`） */
+  const partner = near ? facePartner(shown) : null;
+  useEffect(() => {
+    if (!partner) return;
+    hostRef.current.face?.(partner);
+    return () => hostRef.current.face?.(null);
+  }, [partner]);
 
   /* ------------------------------------------------------------ 板の中のボタンにフォーカス（キーボードでも送る）
 

@@ -86,9 +86,11 @@ import MarketPlace4 from "./screens/place/MarketPlace4";
 import { V4Defs } from "./ui";
 import Guard from "./Guard";
 import Menu4, { HOBBY4_NAME, type Tile4 } from "./Menu4";
-import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4, type StoryHost4 } from "./slot4";
+import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4 } from "./slot4";
+import type { StoryHostFace4 } from "./story/Layer4";
 import { aimOf, bandStep, isleActFits, storyAsks } from "./story/aim";
-import { closeAfter, eatFull, hudAim, menuAim, nearestGatherAt, onlyPlace, reachable, spotFits, wearStart } from "./story/now";
+import { closeAfter, eatFull, hudAim, menuAim, nearestGatherAt, needFoods, onlyPlace, reachable, shortNow, spotFits, wearStart } from "./story/now";
+import { cookOf4 } from "./screens/place/useStoves4";
 import { holdsOf } from "@/components/wardrobe/model";
 import { WORLD_BOARDS4 } from "./story/tips";
 import { hudVars4 } from "./hud4";
@@ -243,7 +245,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [island, setIsland] = useState<IslandState | null>(null);
-  const [pos, setPos] = useState<StoryHost4["pos"]>(null);
+  const [pos, setPos] = useState<StoryHostFace4["pos"]>(null);
   const [claimed, setClaimed] = useState<{ label: string; run: () => void; here?: boolean } | null>(null);
   const [held, setHeld] = useState(false);
   /** 物語の層が決めるボタンを隠しているか（物語の板を開いているあいだ。`StoryHost4.hideAction`） */
@@ -473,6 +475,12 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const up = useRef(props);
   up.current = props;
   const readyRef = useRef(onReady);
+  /**
+   * 物語の層が渡した会話の相手（`face`）。降りた直後の最初の会話は、描き手が近景に切り替わる前（物語の層の効き目は、
+   * 島の画面の近景への切り替えより先に走る）か、相手の絵が届く前に渡されて、描き手が受け取らなかった（撮影 2026-12-16）。
+   * 近景に入りかけた時・入りきった時と、描き手ができた時にもう一度渡す
+   */
+  const talkTo = useRef<string | null>(null);
   readyRef.current = onReady;
   const roster = useMemo(() => rosterOf(folk.filter((f) => f.icon), FOLK_MAX, jstDay(new Date())), [folk]);
   /** 一般住宅の番号 → 住人の絵の鍵（VU-56。えらばれやすい順に家の番号の順で。住人より家が多ければ残りは null） */
@@ -500,12 +508,16 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       ev: {
         onFocus: (id) => setFocus(id),
         onReady: () => {
+          if (talkTo.current) made?.talk(talkTo.current);
           setReady(true);
           readyRef.current();
         },
         onAction: () => runAction.current(),
         onArrive: (id) => arrive.current(id),
-        onMode: (m, phase) => up.current.onMode(m, phase),
+        onMode: (m, phase) => {
+          up.current.onMode(m, phase);
+          if (m === "near" && talkTo.current) scene.current?.talk(talkTo.current);
+        },
         onFolk: (near) => folkSeen(near && up.current.mode === "near" && hasWords(near.icon) ? near : null),
         onMove: (x, y) => {
           moved.current(x, y);
@@ -520,6 +532,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         else {
           made = s;
           scene.current = s;
+          if (talkTo.current) s.talk(talkTo.current);
           setTick((n) => n + 1);
         }
       })
@@ -1102,7 +1115,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const doNow = useCallback(() => {
     const v = viewRef.current;
     const st = v?.story ? bandStep(v.story) : null;
-    const a = st ? aimOf(st, { district: district.current, points: v?.gather?.points ?? [] }, v?.story?.done ?? []) : null;
+    /* 手順の料理の材料が足りなければ、いま要る食材のポイントへ（帯・印と同じ。`now.ts` の `shortNow`） */
+    const need = v ? needFoods(shortNow(v, cookOf4(v))) : [];
+    const a = st ? aimOf(st, { district: district.current, points: v?.gather?.points ?? [], need }, v?.story?.done ?? []) : null;
     if (a) {
       closeSheet();
       routeTo(a.route);
@@ -1153,7 +1168,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
   /* ------------------------------------------------------------ 物語の層に渡すもの（`slot4.ts`） */
 
-  const host: StoryHost4 = {
+  const host: StoryHostFace4 = {
     view,
     pos,
     mode,
@@ -1170,6 +1185,12 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     claim: setClaimed,
     hideAction: setActionHidden,
     hold: setHeld,
+    /* 物語の会話の板のあいだ、カメラを主人公と相手のまん中へ寄せ、足元を会話の割合にする（住人との立ち話と同じ描き手の
+       会話のカメラ。相手の全身を板の上に見せる。VU-40。`Layer4.tsx` の `facePartner`） */
+    face: (npc) => {
+      talkTo.current = npc;
+      scene.current?.talk(npc);
+    },
   };
 
   /* ------------------------------------------------------------ 画面 */
@@ -1179,7 +1200,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const goRoute = (id: string) => {
     closeSheet();
     /* 採集の場所は、いま採れるポイントのうち立っている所にいちばん近いもの（決まった1点へ引かない。#384 の12） */
-    const g = id === "gather" && pos ? nearestGatherAt(reachable(view?.gather), pos.x, pos.y) : null;
+    const g = id === "gather" && pos ? nearestGatherAt(reachable(view?.gather), pos.x, pos.y, view ? needFoods(shortNow(view, cookOf4(view))) : []) : null;
     routeTo(g ?? id);
   };
   const holdItem = WearScreen4

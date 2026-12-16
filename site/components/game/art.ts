@@ -301,6 +301,19 @@ for (const [key, k, h, w, b] of WINTER) {
   ART[key] = hasGameArt(key) ? game(key, k) : borrow(b, h, w);
 }
 
+/**
+ * 島のくらし Ver.4 の市場の屋台（`v4/island4.ts` の `STALLS`）。幕の下の縁が主人公の背の 1.1 倍より上に来る縮尺
+ * （主人公の背の約 1.9 倍。決定の記録 0095）。いまの島（`islands/balkans.ts`）は同じ絵を前の縮尺のまま置くので、鍵を分ける
+ */
+export const K_STALL4 = 0.2;
+/** いまの島の屋台の鍵 → Ver.4 の島の屋台の鍵 */
+export const STALL4: Readonly<Record<string, string>> = {
+  "market-stall-veg": "market-stall-veg-v4",
+  "market-stall-dairy-honey": "market-stall-dairy-honey-v4",
+  "market-stall-bakery": "market-stall-bakery-v4",
+};
+for (const [key, v4] of Object.entries(STALL4)) ART[v4] = { ...ART[key], k: (ART[key].k * K_STALL4) / K_PROP };
+
 /** 表の背と幅（ワールド単位。表に無い鍵は null）。飾りの背を見る道具（`tools/sprites/gamedef.mjs` の畑の南の帯）が読む */
 export const artSize = (key: string): { h: number; w: number } | null => WINTER_SIZE.get(key) ?? null;
 
