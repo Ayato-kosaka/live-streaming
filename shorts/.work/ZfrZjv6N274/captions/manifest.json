@@ -5,7 +5,7 @@
  "dest": "ZfrZjv6N274/captions",
  "video": "ZfrZjv6N274",
  "channel": null,
- "request": "shorts/requests/cookie1811-ZfrZjv6N274-captions-20261216b.json",
+ "request": "shorts/requests/cookie1811-ZfrZjv6N274-captions-20261216c.json",
  "status": "failed",
  "stages": {
   "download": "failed",
@@ -17,20 +17,20 @@
   "files": 5
  },
  "bytes": {
-  "plain": 4842,
-  "tar_gz": 2210,
-  "encrypted": 2224
+  "plain": 5633,
+  "tar_gz": 2405,
+  "encrypted": 2416
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 2224,
-   "sha256": "f6cabd25869debebd6023e0e3e4a962ff3373a15be17cb7f9466c820bf28c99f"
+   "bytes": 2416,
+   "sha256": "5e66790f71e1261aeba3fe0f3db9718d6d249249ac3d69877bc49af92887949d"
   }
  ],
- "hmac_sha256": "2f233f3736a8e99d27ecdab55e868dd96ba8abb93f2bba3e0624e0bcc09284a1",
+ "hmac_sha256": "14d1c264cf646d8f831c9f43ac901891dc15600229cf185cec93addd794220a2",
  "pubkey_sha256": "fd70d1f0ba22a3fd3707409715b6e4aad69680b1c3ac820309bc23f75474a9f6",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
- "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/49749899406",
- "created_at": "2026-12-16T08:08:22+00:00"
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/49750440877",
+ "created_at": "2026-12-16T08:11:26+00:00"
 }
