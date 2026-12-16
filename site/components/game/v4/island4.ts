@@ -266,7 +266,9 @@ const TOWN: IslandDef["town"] = {
   map: house("ring", MAP_X, N_DOOR, 280, 170, 330, "walked-countries-han"),
   kitchen: house("east-street", KITCHEN_X, EAST_DOOR, 300, 140, 300, "cooked-dishes-mehana"),
   apps: house("east-street", APPS_X, EAST_DOOR, 300, 140, 280, "apps-workshop"),
-  legends: house("boulevard", LEGENDS_X, S_DOOR, 250, 150, 300, "legends-rotunda"),
+  /* 伝説の円堂の背は 274（前は 300 で、円屋根が北どなり（広場の西の路地）の「あやとのこと」の戸口に立つ主人公の 39% を隠した。
+     276 で 0.9% かかり、270 では絵の中くらいの写しが1単位 5.5px を超える。決定の記録 0096） */
+  legends: house("boulevard", LEGENDS_X, S_DOOR, 250, 150, 274, "legends-rotunda"),
   about: house("square-w", 2755, SQW_DOOR, 300, 130, 290, "about-ayato-house"),
   goods: house("boulevard", GOODS_X, S_DOOR, 320, 150, 270, "goods-xmas-chalet"),
   board: house("boulevard", BOARD_X, S_DOOR, 310, 70, 270, "requests-board", "below"),
@@ -322,6 +324,16 @@ const MARKET_X = 2400;
 /** 市場の札の x（屋台の並びの西の端と、スコピエの東の店の焼き場のあいだ）と、市場の石の橋の東のたもと（市場の通りの西の端） */
 const MARKET_SIGN_X = MARKET_X - 240;
 const MARKET_BRIDGE_E = 1752;
+/**
+ * **市場の通りの南は家を置かず、中庭にする**（決定の記録 0096・`docs/island-design.md` 2章「主人公が立つ所は、手前の物に隠さない」）。
+ * 市場の通りの南のふち（1,552）と旧市街のすその路地の北のふち（1,710〜1,740）のあいだは奥行き約 160 しか無く、旧市街の家
+ * （背 220〜300）を置くと、屋根が市場の通りの北側の戸口に立つ主人公の下半分と、通りそのものを隠した（受入の撮影 2026-12-16
+ * `pc-new-scale-bazaar-w`。焼き場の西の戸口で 62%）。家の並びは種の順を崩さないように組んでから外す（`HOMES`）。中庭の西に
+ * 旧市街の休む場所（ベンチ2つと井戸）を置く
+ */
+const BAZAAR_YARD = { x: 2065, y: 1632, rx: 230, ry: 56 } as const;
+/** 旧市街の休む場所（市場の通りの南の中庭の西。スコピエの店の向かいで、飲食店街から歩いてすぐ） */
+const REST_OLD_AT: XY = [1950, 1632];
 
 /* ---------------------------------------------------------------- 新市街 */
 /** 売店（広場の南の口の東。いまの絵）。立つ所は口の東の歩道 */
@@ -356,10 +368,10 @@ const FACILITIES: HomeDef[] = [
   { ...facility("inn-han", "old", "han", "inn-court", INN_X, INN_DOOR, INN_W, INN_D, INN_H, "facility", "inn"), stand: INN.stand },
   /* 名所写真家の塔（旧市街のすその段の上。背 450〜600・上に開いた展望の階） */
   facility("tower", "old", "tower", "tower-terrace", TOWER_X, TOWER_DOOR, TOWER_W, 90, 540, "tower", "tower", STAND_OLD),
-  /* 浴場（休む場所の中庭の北） */
+  /* 浴場（斜面の路地）。前庭の中庭は市場の通りの店の背に隠れるので、旧市街の休む場所は市場の通りの南の中庭に置く（決定の記録 0096） */
   facility("hammam", "old", "hammam", "old-lane-2", HAMMAM_X, Math.round(yAt(LANE2, HAMMAM_X) - W_LANE / 2 - 8), HAMMAM_W, 95, 260, "old", "rest-oldtown", STAND_OLD),
-  /* スコピエの1階の店（飲食店街 s2） */
-  ...SKOPJE_SHOPS.map(([x, w], i) => facility(`shop-skopje-${i + 1}`, "old", `shop-old-${i + 1}`, "bazaar", x, BAZAAR_DOOR, w, 110, 240 + i * 20, "old", "eat:oldtown", STAND_OLD + 8)),
+  /* スコピエの1階の店（飲食店街 s2）。東の店の背は 250（前は 260 で、屋根が北どなりの浴場の戸口に立つ主人公の足にかかった。決定の記録 0096） */
+  ...SKOPJE_SHOPS.map(([x, w], i) => facility(`shop-skopje-${i + 1}`, "old", `shop-old-${i + 1}`, "bazaar", x, BAZAAR_DOOR, w, 110, 240 + i * 10, "old", "eat:oldtown", STAND_OLD + 8)),
   /* ティラナの塗った集合住宅（飲食店街 s1 の1階。環状の大通りの北側、塔の石段の東どなり） */
   facility("tirana-block", "new", "tirana-block", "ring", TIRANA_X, N_DOOR, TIRANA_W, 160, 330, "new", "eat:ring"),
   /* ショート編集所（新市街の大通りの事務所の1階）。東の南北の大通りの東どなり */
@@ -467,14 +479,17 @@ const OLD_PLOTS: PlotSite[] = [
     ["oldtown-terrace", "old-town-street", 330, 300, 3150],
   ]),
 ];
+/* 滝つぼの船着き場の立つ所は、区画の真ん中から西へ 40（真南の路地の浴場の屋根の端が、真ん中に立つ主人公の足元にかかった。決定の記録 0096） */
+const BOATHOUSE_STAND_DX = -40;
 const PLOT_SITES: PlotSite[] = [
-  ...OLD_PLOTS,
+  ...OLD_PLOTS.map((p) => (p.id === "canyon-boathouse" ? { ...p, stand: [p.stand[0] + BOATHOUSE_STAND_DX, p.stand[1]] as XY } : p)),
   /* 川の西: 岩の丘の城。川: 銅像の橋（公園の西から畑へ渡る）・川に舫った帆船 */
   plot("fortress-trail", "hill-fortress", "rock-hilltop", 700, 1170, 470, 200, 330),
   plot("bridge:statue-bridge", "statue-bridge", "river", 1300, 2705, 360, 100, 300, { bridge: "statue-bridge", stand: [1530, 2645] }),
   plot("galleon-quay", "river-galleon", "river", 760, 2940, 480, 110, 320, { stand: [760, 2986], sign: [1020, 2994] }),
   /* 海沿いの大通り: 円柱の劇場・観覧車・劇場前の市・スケート場の大きな市 */
-  plot("seafront", "column-theatre", "square-facing", X_B1 + W_AV2 / 2 + 60 + 210, SEA_DOOR, 420, 170, 380),
+  /* 円柱の劇場の背は 355（前は 380 で、屋根の端が北の大通りの伝説の円堂の戸口に立つ主人公の頭にかかった。決定の記録 0096） */
+  plot("seafront", "column-theatre", "square-facing", X_B1 + W_AV2 / 2 + 60 + 210, SEA_DOOR, 420, 170, 355),
   plot("seafront", "ferris-wheel", "waterfront-park", X_B2 + W_AV2 / 2 + 60 + 195, SEA_DOOR, 390, 170, 480),
   plot("seafront", "xmas-market-theatre", "square-facing", X_B2 + W_AV2 / 2 + 60 + 390 + NEW_GAP + 180, SEA_DOOR, 360, 160, 300),
   plot("seafront", "xmas-market-big", "beach", X_B3 + W_AV2 / 2 + 60 + 210, SEA_DOOR, 420, 170, 340),
@@ -546,8 +561,12 @@ const AREAS: AreaDef[] = [
   { id: "kitchen-courtyard", x: COURT.x, y: COURT.y, rx: COURT.rx, ry: COURT.ry, surface: "cobble-rough" },
   /* 境目の広場の休む場所（塔の石段の下の東の小さな前庭。ティラナの店の西どなりで、広場を見下ろす） */
   { id: "rest-ring", x: TOWER_X, y: 1650, rx: 55, ry: 26, surface: "sidewalk" },
-  /* 浴場の前の中庭（旧市街の休む場所。斜面の路地の南） */
-  { id: "rest-oldtown", x: HAMMAM_X - 30, y: Math.round(yAt(LANE2, HAMMAM_X) + W_LANE / 2 + 35), rx: 95, ry: 32, surface: "cobble-rough" },
+  /*
+   * 旧市街の休む場所（市場の通りの南の中庭の西）。前は浴場の前の中庭（斜面の路地の南）で、市場の通りの店の背に 99.9% 隠れていた
+   * （決定の記録 0096）。市場の通りの南の中庭（家を置かない）も同じ石の面
+   */
+  { id: "rest-oldtown", x: REST_OLD_AT[0], y: REST_OLD_AT[1], rx: 95, ry: 32, surface: "cobble-rough" },
+  { id: "bazaar-yard", ...BAZAAR_YARD, surface: "cobble-rough" },
   /* 旧市街の小さな広場（石段と路地の出会う所） */
   { id: "old-square-w", x: 2650, y: Math.round(yAt(LANE2, 2650) + 62), rx: 86, ry: 38, surface: "cobble-rough" },
   { id: "old-square-c", x: STEP_X.mid, y: Math.round(yAt(LANE2, STEP_X.mid) + 64), rx: 80, ry: 36, surface: "cobble-rough" },
@@ -568,6 +587,12 @@ const NEW_KINDS = 7;
 const EXTRAS: NonNullable<HomeDef["extras"]>[number][] = ["chimney", "pots", "laundry", "bike"];
 
 type Slot = { street: string; zone: TownZone; x0: number; x1: number; door: (x: number) => number };
+/**
+ * 海沿いの大通りの北側の家並みの背の上の端（単位）。背中が北の島の外へ出る大通りに向き、背が戸口から北の大通りの北側の立つ所
+ * （戸口の前 34）までの 346 を超えると、屋根がその立つ所に立つ主人公にかかる（前は背 365 の家が、リクエストの板の戸口で 8%。
+ * 決定の記録 0096）。新市街の街区の背の帯 300〜400（VU-53）の内で、ここまでに縮める（種の順は変えない）
+ */
+const SEA_H_MAX = 345;
 /** 家の入らない細い隙間の中庭（`fillHomes` が足す） */
 const INFILL: AreaDef[] = [];
 /**
@@ -606,7 +631,7 @@ function fillHomes(slots: Slot[], seed: number): HomeDef[] {
       const tint = Math.floor(r() * 4);
       const yard = old ? 4 + Math.round(r() * 14) : NEW_YARD;
       const door = Math.round(s.door(cx) - yard);
-      const h = old ? 220 + Math.round(r() * 80) : 300 + Math.round(r() * 100);
+      const h = old ? 220 + Math.round(r() * 80) : 300 + Math.round(r() * (s.street === "seafront" ? SEA_H_MAX - 300 : 100));
       const d = old ? 78 + Math.round(r() * 24) : 140 + Math.round(r() * 20);
       const extras = EXTRAS.filter(() => r() < 0.35);
       n += 1;
@@ -699,8 +724,11 @@ const SLOTS: Slot[] = [
   ),
 ];
 
-/** 一般住宅（型で描く。種 1404） */
-const HOMES: HomeDef[] = [...FACILITIES, ...fillHomes(SLOTS, 1404)];
+/**
+ * 一般住宅（型で描く。種 1404）。旧市街のすその路地の北側（市場の通りの南）の家は、組んでから外す（`BAZAAR_YARD`。決定の記録 0096）。
+ * 区間ごと外すと種の順と型の巡りがずれ、新市街の家並みまで型・色・背が変わるので、並べる区間は残す
+ */
+const HOMES: HomeDef[] = [...FACILITIES, ...fillHomes(SLOTS, 1404).filter((h) => h.street !== "old-lane-0")];
 
 /* ---------------------------------------------------------------- 採集の場所（VU-58。土地の使い方のまとまりごと） */
 /**
@@ -732,9 +760,11 @@ export const GATHER_ROWS4: GatherRow4[] = [
   /*
    * 拾う 1: 市場の裏の粉ひき小屋（小麦粉。市場の通りから環状の大通りへ下りる庭）。台所から歩いて約5秒。
    * **小麦粉とはちみつの場所を、料理の使う量に合わせて増やし、台所のそばに置いた**（口の `SPOT_FOODS` の注記。
-   * 導入クエストの「料理を40回」の分析 2026-12-16: 小麦粉とはちみつが島の端の3か所ずつにしかなく、1皿 約5分かかった）
+   * 導入クエストの「料理を40回」の分析 2026-12-16: 小麦粉とはちみつが島の端の3か所ずつにしかなく、1皿 約5分かかった）。
+   * 城壁の門と名残の壁の南の前（門をくぐって環状の大通りへ出たところ）。前は門の北（2,715・1,630）で、門と壁が拾う主人公の
+   * 88% を隠した。門の北のほかの点も、門と壁の絵の背にかかる（決定の記録 0096）
    */
-  g("pick", 1, "mill", "flour", [2715, 1630]),
+  g("pick", 1, "mill", "flour", [2720, 1698]),
   g("pick", 2, "garden", "tomato", [2730, 1491]),
   g("pick", 3, "garden", "paprika", [4160, 1391]),
   g("pick", 4, "garden", "tomato", [4820, 1411]),
@@ -754,9 +784,12 @@ export const GATHER_ROWS4: GatherRow4[] = [
   g("pick", 11, "hive", "honey", [5319, 1117]),
   g("pick", 12, "hive", "honey", [5887, 1243]),
   g("pick", 13, "hive", "honey", [1000, 1300]),
-  /* 拾う 14〜16: 新市街の外れの粉ひき小屋（東の通りの東の端と、島の外へ出る大通りの東の端） */
+  /*
+   * 拾う 14〜16: 新市街の外れの粉ひき小屋（東の通りの東の端と、島の外へ出る大通りの東の端）。15 は 14 の粉ひき小屋の絵（足元が 67 手前）の
+   * 東どなり。前は x 5,800 で、14 の小屋の屋根が 15 で拾う主人公の脚にかかった（決定の記録 0096）
+   */
   g("pick", 14, "mill", "flour", [5751, 2233]),
-  g("pick", 15, "mill", "flour", [5800, 2140]),
+  g("pick", 15, "mill", "flour", [5830, 2140]),
   g("pick", 16, "mill", "flour", [5660, 2575]),
   /* 拾う 17・19: 境目と旧市街の中庭の菜園（トマト。広場の南西の角で乗り場のそば。VU-43・下の路地のまん中）／18: パプリカの干し棚（北の家並みの東のはし） */
   g("pick", 17, "garden", "tomato", [3200, 1990]),
@@ -774,10 +807,12 @@ export const GATHER_ROWS4: GatherRow4[] = [
   g("shake", 7, "field", "garlic", [5480, Y_SEA + 118]),
   /*
    * 掘る 8〜9: 新市街と境目の集合住宅の家庭菜園（島の外へ出る大通りの北のふちの前庭・広場の西の角で宿のそば）。
-   * 8 は前は海沿いの名所のあいだで、島の外へ出る大通りの東のまん中から、いちばん近い採集まで 12 秒を超えた（地区の配置の D-6）
+   * 8 は前は海沿いの名所のあいだで、島の外へ出る大通りの東のまん中から、いちばん近い採集まで 12 秒を超えた（地区の配置の D-6）。
+   * 9 は広場の西の角の街灯の東どなりで、街灯の足元より 10 手前。前は 1,905（街灯の足元より 15 奥）で、街灯の柱が掘る主人公の
+   * 胸から足までにかかった。東や西へ寄せると、試算の歩く秒が変わって待ちのバランス（BAL-02）の端が落ちた（決定の記録 0096）
    */
   g("shake", 8, "field", "potato", [4290, 2360]),
-  g("shake", 9, "field", "carrot", [2960, 1905]),
+  g("shake", 9, "field", "carrot", [2960, 1930]),
 ];
 /** 採集の置き物の絵（実っている姿・採ったあとの姿）。食材ごと。絵が届くまでは畑と作物の絵で仮に描く */
 const GATHER_ART: Record<string, [string, string]> = {
@@ -1114,6 +1149,54 @@ const inPoly = (x: number, y: number, poly: readonly XY[]) => {
 };
 const nearGather = (x: number, y: number, pad: number) => GATHER_SPOTS.some((s) => Math.hypot(s.x - x, s.y - y) < pad || Math.hypot(s.at[0] - x, s.at[1] - y) < pad);
 
+/** 塔の石段の下の休む場所のベンチの、まん中からの左右（単位。ベンチの端が、まん中に立つ主人公の枠の左右 21 にかからない） */
+const REST_RING_BENCH = 56;
+/** 主人公の絵の枠（左右の幅の半分・足元から上の背。`layout.ts` の `FIGURE_W`・`AVATAR_H`） */
+const HERO_HALF = 21;
+/**
+ * 木の絵の幅と、足元から上の背（単位。`art.ts` の縮尺 × 目録 `art.json` の寸法を切り上げた）。並木と森の木を、主人公が立つ所の
+ * 手前から抜くときに使う（`hidesStand`）
+ */
+const TREE_BOX: Readonly<Record<string, [number, number]>> = {
+  "tree-olive": [136, 158],
+  "tree-plum": [141, 158],
+  "tree-poplar": [72, 158],
+  "tree-poplar-winter": [68, 235],
+  "tree-linden-lights": [154, 190],
+  "tree-fir-snow": [131, 173],
+  "tree-fir-lights": [129, 173],
+  "tree-birch-snow": [124, 188],
+  "tree-walnut-bare": [224, 204],
+};
+/**
+ * **主人公が立つ所**（店と施設と街の入口の家の戸口・飲食店街の店の前・市場・宿の台所・コンロ・休む場所のまん中・乗り場と降り立つ点・
+ * 採集の場所）。並木と森の木はこの手前に立てない（決定の記録 0096）。物語の場所の点と NPC の立ち位置を含めた全部が手前の物に
+ * 隠れないかは `site/selftest/gamev4_heroview_selftest.mjs` が絵の不透明な所で数える
+ */
+function heroStands(): XY[] {
+  return [
+    ...[...Object.values(TOWN), RECIPE, STORE, PET_SHOP, INN].map((h) => h.stand),
+    ...FACILITIES.map((f) => f.stand),
+    ...Object.values(EAT_FRONTS).flat(),
+    EAT_BACK,
+    [MARKET_X, Y_BAZAAR + 18],
+    [INN_X, COURT.y + 35],
+    ...STOVE_SLOTS,
+    REST_OLD_AT,
+    [TOWER_X, 1650],
+    [REST_NEW.x, REST_NEW.y],
+    TERMINAL_STAND,
+    [TERMINAL_STAND[0], TERMINAL_STAND[1] + 20],
+    ...GATHER_ROWS4.map((r) => r.at),
+    ...PLOT_SITES.map((p) => p.stand),
+  ];
+}
+/** 木の絵の矩形が、立つ所に立つ主人公の枠にかかるか（足元が主人公より手前で、背が主人公の足元より上へ届き、左右が重なる） */
+function hidesStand(o: PropDef, stands: readonly XY[]): boolean {
+  const b = TREE_BOX[o.art];
+  return !!b && stands.some(([sx, sy]) => o.y > sy && o.y - b[1] < sy && Math.abs(o.x - sx) < b[0] / 2 + HERO_HALF);
+}
+
 /**
  * 飾りを置く。並木・街灯・ベンチ・屋台・店構えの小物・城壁の門と名残、町の外の森（種つき）。
  * @param geo 地形（川・崖・陸の当たり。`makeGeo` を受ける。島の定義のファイルから地形の組み立てを呼ばないため）
@@ -1151,11 +1234,15 @@ function decorOf(geo: Geo4 | null): PropDef[] {
     prop("town-square", "bench-snow", SQUARE.x + 240, SQUARE.y + 60, true),
     prop("town-square", "cheshma", SQUARE.x - 330, SQUARE.y),
   );
-  /* 休む場所のベンチ（浴場の前の中庭・公園のあずまやの脇） */
+  /*
+   * 休む場所のベンチ（市場の通りの南の中庭・塔の石段の下・公園のあずまやの脇）。ベンチと井戸は、休む場所のまん中に立つ主人公の
+   * 手前（足元が南）で主人公の絵の枠（左右 21）にかからない所に置く（決定の記録 0096）。旧市街の井戸は奥（北）に置く（前は
+   * まん中の 20 手前で、主人公の足から腰までを隠す置き場だった）。塔の下のベンチは左右 45 から 56 へ（端が主人公の脚にかかった）
+   */
   const restOld = AREAS.find((a) => a.id === "rest-oldtown")!;
-  placed.push(prop("rest-oldtown", "rest-bench", restOld.x - 70, restOld.y + 6), prop("rest-oldtown", "rest-bench", restOld.x + 70, restOld.y + 6, true), prop("rest-oldtown", "courtyard-well", restOld.x, restOld.y + 20));
+  placed.push(prop("rest-oldtown", "rest-bench", restOld.x - 70, restOld.y + 6), prop("rest-oldtown", "rest-bench", restOld.x + 70, restOld.y + 6, true), prop("rest-oldtown", "courtyard-well", restOld.x, restOld.y - 34));
   const restRing = AREAS.find((a) => a.id === "rest-ring")!;
-  placed.push(prop("rest-ring", "rest-bench", restRing.x - 45, restRing.y + 6), prop("rest-ring", "rest-bench", restRing.x + 45, restRing.y + 6, true));
+  placed.push(prop("rest-ring", "rest-bench", restRing.x - REST_RING_BENCH, restRing.y + 6), prop("rest-ring", "rest-bench", restRing.x + REST_RING_BENCH, restRing.y + 6, true));
   placed.push(prop("rest-newtown", "rest-bench", PARK.x - 150, PARK.y + 20), prop("rest-newtown", "rest-bench", PARK.x + 60, PARK.y + 20, true));
   /* 公園の木（すもも。小道と面のふちを避ける） */
   for (const [dx, dy] of [[-250, -30], [-110, -70], [150, -70], [260, -10], [120, 130], [-70, 130]] as XY[]) {
@@ -1203,7 +1290,12 @@ function decorOf(geo: Geo4 | null): PropDef[] {
       }
     }
   }
-  return placed;
+  /*
+   * 主人公が立つ所の手前の並木と森の木を抜く（決定の記録 0096。前は採集の場所 11 か所・レシピ屋の戸口で、手前の木の枝が主人公の
+   * 3〜100% を隠した）。組み終えてから抜くので、ほかの木の置き場と種の順は変わらない
+   */
+  const stands = heroStands();
+  return placed.filter((o) => !hidesStand(o, stands));
 }
 
 /**
