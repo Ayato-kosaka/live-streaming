@@ -270,7 +270,7 @@ const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takas
  * | `story <目標>` | 物語を遊ぶ人と同じ押しかたで目標（`goalReached`。例 `until:memory:c1`）まで進める。届かなければ「無い」 |
  * | `memory` | 思い出の場面が開くまで待つ（開いていなければ決めるボタンで開く） |
  * | `seekFolk <字> [wide]` | 住人のそばに立って、決めるボタンがその字になる所で止まる（`wide` は降り立つ点のまわりも見る） |
- * | `cross <場所,…>` | いまの地区の外の、いちばん近い場所へ「自動で歩く」で歩き、地区をまたいだ直後を撮る（帯に地区の名前が出ていないか） |
+ * | `cross [地区,…]` | いまの地区の外の、いちばん近い街並みの点へ「自動で歩く」で歩き、地区をまたいだ直後を撮る（帯に地区の名前が出ていないか） |
  * | `shotAct <字> [後ろに付ける名前]` | 決めるボタンがその字のときに撮る（住人は動くので、撮る前とあとで同じ字のときだけ残す） |
  * | `cookWatch [目標]` | 物語を目標まで進めながら、第3話の料理の場面を撮る（足りない食材の帯・採集の点・調理中・合図・できた） |
  *
@@ -348,8 +348,8 @@ export const SCENES = [
    * 残り、見わたすを押しても引かない（2026-12-16 の受入の巡回で見た）ので、島を開き直してから押す
    */
   { id: "zoom", label: "見わたす（望遠鏡を押した直後）", accept: "④", named: true, fresh: true, states: ["existing"], do: [["endTalk"], ["zoomOut"], ["waitFor", '.gi-zoom[data-zoom="small"]'], ["wait", 1500], ["shot"]] },
-  /* ⑥ 地区の名前は帯に出さない（案内鳥が話すのは物語の案内だけ）。降り立つ点から、いちばん近いほかの地区の場所へ歩いて、またいだ直後を撮る */
-  { id: "cross", label: "地区をまたいだ直後（帯に地区の名前が出ない）", accept: "⑥", named: true, fresh: true, states: ["existing"], do: [["cross", "market,edit,tower,hostel,recipe,store,kitchen"]] },
+  /* ⑥ 地区の名前は帯に出さない（案内鳥が話すのは物語の案内だけ）。降り立つ点から、いちばん近いほかの地区の街並みへ歩いて、またいだ直後を撮る */
+  { id: "cross", label: "地区をまたいだ直後（帯に地区の名前が出ない）", accept: "⑥", named: true, fresh: true, states: ["existing"], do: [["cross"]] },
   /* ⑦ 第1話の思い出の場面（写真・日付と場所・題・本人の一言） */
   { id: "c1-memory", label: "第1話の思い出の場面", accept: "⑦", named: true, states: ["story"], do: [["story", "until:memory:c1"], ["memory"], ["wait", 2500], ["shot"]] },
   /* ⑤ 第1話の途中（帯が「ネクストレベルニキと話す」）で、ほかの住人と話す。`stand` は話す前（帯と「話す」のボタン） */
@@ -1300,17 +1300,20 @@ async function cross(t, place) {
   const w0 = (await look(page)).where;
   if (!w0) throw new Missing("主人公の位置が読めない");
   const d0 = districtAt([w0.x, w0.y]);
-  /* 行き先はカンマで並べる。いま立っている地区と違う地区にある場所のうち、いちばん近い所へ歩く */
-  const cands = String(place)
-    .split(",")
-    .map((x) => x.trim())
-    .filter(Boolean)
-    .map((id) => ({ id, at: G.district.placeOf(id)?.at }))
-    .filter((c) => c.at && districtAt(c.at) !== d0)
-    .sort((a, b) => Math.hypot(a.at[0] - w0.x, a.at[1] - w0.y) - Math.hypot(b.at[0] - w0.x, b.at[1] - w0.y));
-  if (!cands.length) throw new Missing(`いまの地区（${nameOf(d0)}）の外に行き先が無い（${place}）`);
-  place = cands[0].id;
-  await page.evaluate(([H, id]) => window[H].route(id), [HOOK, place]);
+  /*
+   * 行き先は、ほかの地区の街並みの点（`districtSpots`。その地区の建物がいちばん詰まった所の前）のうち、いちばん遠い所
+   * （道の途中で、さかいをはっきりまたぐ）。施設の着く点は地区のさかいの大通りに立つことがあり（展望の塔の前は境目の広場の
+   * 帯の中）、着いてもまたがなかった。降り立つ点は新市街と境目の広場のさかいの上にあるので、歩き出しの 200 の内の
+   * 替わりは数えない（2026-12-16 の受入の巡回）。`place` は回る地区の ID をカンマで（空なら全部）
+   */
+  const only = String(place ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  const cands = Object.entries(G.spots.district)
+    .filter(([id, at]) => id !== d0 && (!only.length || only.includes(id)) && at && districtAt(at) !== d0)
+    .sort(([, a], [, b]) => Math.hypot(b[0] - w0.x, b[1] - w0.y) - Math.hypot(a[0] - w0.x, a[1] - w0.y));
+  if (!cands.length) throw new Missing(`いまの地区（${nameOf(d0)}）の外に行き先が無い`);
+  const [toId, toAt] = cands[0];
+  place = `${nameOf(toId)}の街並み (${toAt[0]}, ${toAt[1]})`;
+  await page.evaluate(([H, x, y]) => window[H].route([x, y]), [HOOK, toAt[0], toAt[1]]);
   await page.waitForSelector(SEL.auto, { state: "visible", timeout: 8000 }).catch(() => {
     throw new Missing(`「${place}」へ「自動で歩く」が出ない`);
   });
@@ -1320,6 +1323,7 @@ async function cross(t, place) {
   let still = 0;
   let again = 0;
   let last = null;
+  let cur = d0;
   while (Date.now() - t0 < 90_000) {
     await sleep(200);
     const s = await look(page);
@@ -1333,14 +1337,19 @@ async function cross(t, place) {
       still = 0;
       await page.click(SEL.auto).catch(() => {});
     }
+    /* 着いた（「自動で歩く」が消えて止まった）のにまたいでいなければ、待っても変わらない */
+    if (still >= 25 && !s.auto) break;
     const d = districtAt([s.where.x, s.where.y]);
-    if (d === d0) continue;
+    if (d === cur) continue;
+    const was = cur;
+    cur = d;
+    if (Math.hypot(s.where.x - w0.x, s.where.y - w0.y) < 200) continue;
     /* 地区の名前の帯が出るなら、またいだ直後に出る（出ていないことを撮る） */
     await sleep(900);
     const s2 = await look(page);
     const has = (x) => !!x && names.some((n) => x.includes(n));
     t.notes.cross = {
-      from: nameOf(d0),
+      from: nameOf(was),
       to: nameOf(d),
       sec: Math.round((Date.now() - t0) / 100) / 10,
       at: [s.where.x, s.where.y],
@@ -1349,11 +1358,11 @@ async function cross(t, place) {
       say: !!s2.say,
       sayHasDistrict: has(s2.say),
     };
-    t.notes.at = `${nameOf(d0)} → ${nameOf(d)} (${s.where.x}, ${s.where.y})`;
+    t.notes.at = `${nameOf(was)} → ${nameOf(d)} (${s.where.x}, ${s.where.y})・行き先 ${place}`;
     return shot(t);
   }
   const at = last?.where ? `(${last.where.x}, ${last.where.y})` : "?";
-  throw new Missing(`「${place}」へ90秒歩いても地区をまたがない（${nameOf(d0)} のまま。出発 (${w0.x}, ${w0.y}) → いま ${at}・自動で歩く ${last?.auto ? "出ている" : "無し"}・押し直し ${again} 回）`);
+  throw new Missing(`「${place}」へ歩いても地区をまたがない（${nameOf(cur)} のまま。出発 (${w0.x}, ${w0.y}) → いま ${at}・自動で歩く ${last?.auto ? "出ている" : "無し"}・押し直し ${again} 回）`);
 }
 
 /** 第3話の料理の手順（受入の⑪⑫は1品目。第4話の40回・第6話の2つ目は見ない） */
