@@ -161,13 +161,13 @@
    "src": "/game/lo/facility/bus-terminal.webp",
    "w": 925,
    "h": 790,
-   "of": "5170bbe8e863"
+   "of": "781f07b40891"
   },
   "md": {
    "src": "/game/md/facility/bus-terminal.webp",
    "w": 1850,
    "h": 1580,
-   "of": "5170bbe8e863"
+   "of": "781f07b40891"
   }
  },
  "cafe-block": {
@@ -953,29 +953,29 @@
  },
  "eatery-bazaar": {
   "src": "/game/prop/eatery-bazaar.webp",
-  "w": 646,
-  "h": 797,
+  "w": 471,
+  "h": 1046,
   "anchor": [
-   0.452,
-   0.981
+   0.472,
+   0.997
   ]
  },
  "eatery-newtown": {
   "src": "/game/prop/eatery-newtown.webp",
-  "w": 680,
-  "h": 800,
+  "w": 765,
+  "h": 382,
   "anchor": [
-   0.494,
-   0.979
+   0.521,
+   0.971
   ]
  },
  "eatery-oldtown": {
   "src": "/game/prop/eatery-oldtown.webp",
-  "w": 707,
-  "h": 704,
+  "w": 731,
+  "h": 378,
   "anchor": [
-   0.535,
-   0.977
+   0.485,
+   0.981
   ]
  },
  "errand-bird": {
@@ -1018,6 +1018,15 @@
   "src": "/game/facility/errand-coach.webp",
   "w": 1559,
   "h": 626,
+  "anchor": [
+   0.459,
+   0.965
+  ]
+ },
+ "errand-coach-v4": {
+  "src": "/game/prop/errand-coach-v4.webp",
+  "w": 1559,
+  "h": 636,
   "anchor": [
    0.459,
    0.965

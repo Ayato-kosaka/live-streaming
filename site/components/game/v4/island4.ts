@@ -316,6 +316,9 @@ const SKOPJE_SHOPS: [number, number][] = [
 const EAT_BACK: XY = [SKOPJE_SHOPS[0][0], BAZAAR_DOOR + STAND_OLD + 8];
 /** 市場（屋台は通りの北のふちに並ぶ。立つ所は通りの上） */
 const MARKET_X = 2400;
+/** 市場の札の x（屋台の並びの西の端と、スコピエの東の店の焼き場のあいだ）と、市場の石の橋の東のたもと（市場の通りの西の端） */
+const MARKET_SIGN_X = MARKET_X - 240;
+const MARKET_BRIDGE_E = 1752;
 
 /* ---------------------------------------------------------------- 新市街 */
 /** 売店（広場の南の口の東。いまの絵）。立つ所は口の東の歩道 */
@@ -845,7 +848,7 @@ const DECOR_R4: Record<string, number> = {
   "eatery-bazaar": 0,
   "eatery-newtown": 0,
   "eatery-oldtown": 0,
-  "errand-coach": 0,
+  "errand-coach-v4": 0,
   "city-gate": 0,
   "city-wall": 22,
   "courtyard-well": 16,
@@ -895,12 +898,28 @@ const STALLS: PropDef[] = [
   prop("market", "market-stall-dairy-honey-v4", MARKET_X - 63, Y_BAZAAR - 18, false, "market"),
   prop("market", "market-stall-bakery-v4", MARKET_X + 70, Y_BAZAAR - 20, true, "market"),
 ];
-/** 飲食店街の店構えの小物（看板・テラス席。1階の店の前に置く。VU-57） */
+/**
+ * 飲食店街の店構えの小物（1階の店の前に置く。VU-57）。大きさは主人公の背を物差しにした比（`art.ts` の `H4`。決定の記録 0095）で、
+ * どれも店の戸口（家の x のまん中の左右 16）と、後ろの建物の1階の戸口・窓にかからない所に置く。
+ * - 焼き場の2軒（幅の狭い焼き台の小屋。幅 55）: 西は市場の橋のたもとと西の店の戸口のあいだ（82）、東は東の店の戸口と
+ *   市場の札（左右 8）のあいだ（61）の、それぞれまん中。前は戸口の左右 40 に置き、2軒とも戸口に半分かかっていた
+ * - テラス席（戸口の無い看板とテラス席。幅 91〜95）: 飲食店街の東の立つ所（`EAT_FRONTS`）に立つ主人公（幅 42）の東どなり。
+ *   ティラナの集合住宅は店の窓の東、カフェは東の窓の前（テラス席の背は窓の下の縁より低く見える）
+ */
 const EATERY_FRONT: PropDef[] = [
-  ...SKOPJE_SHOPS.map(([x], i) => prop("eats-oldtown", "eatery-bazaar", x + (i ? 40 : -40), BAZAAR_DOOR + 30, i === 1)),
-  prop("eats-ring", "eatery-newtown", TIRANA_X + 70, N_DOOR + 36),
-  prop("eats-newtown", "eatery-oldtown", CAFE_X + 80, S_DOOR + 34),
+  prop("eats-oldtown", "eatery-bazaar", Math.round((MARKET_BRIDGE_E + SKOPJE_SHOPS[0][0] - 16) / 2), BAZAAR_DOOR + 30),
+  prop("eats-oldtown", "eatery-bazaar", Math.round((SKOPJE_SHOPS[1][0] + 16 + MARKET_SIGN_X - 8) / 2), BAZAAR_DOOR + 30, true),
+  prop("eats-ring", "eatery-newtown", TIRANA_X + 128, N_DOOR + 36),
+  prop("eats-newtown", "eatery-oldtown", CAFE_X + 127, S_DOOR + 34),
 ];
+
+/**
+ * 乗り場の前に停めるバス（Ver.4 の絵 `errand-coach-v4`。背は主人公の約 2.2 倍・長さ 330。`art.ts` の `H4`。決定の記録 0095）。
+ * 島の外へ出る大通りの北の車線の、乗り場の建物の前に停める。車体の当たりは、車体の長さに並べた円（足元の楕円。縦は描き手の
+ * 物差しで半分）で、北の歩道（大通りの縁から 26）と南の車線は空ける。前の端（東）と南北の大通りの縁のあいだに、主人公が立てる
+ */
+const COACH: XY = [TERMINAL_X, Y_BLVD + 15];
+const COACH_BLOCKS: { x: number; y: number; r: number }[] = Array.from({ length: 7 }, (_, i) => ({ x: COACH[0] - 112 + i * 42, y: COACH[1] - 22, r: 46 }));
 
 /* ---------------------------------------------------------------- 島の定義を組む */
 
@@ -923,7 +942,7 @@ const HILLS: HillDef[] = [
 const BRIDGES: BridgeDef[] = [
   /* 環状の大通りの橋（川の西の畑へ）・市場の通りの石の橋・斜面の路地の丸木橋（岩の丘の城へ） */
   { id: "town-bridge", x: 1555, y: 2200, ends: [[1440, 2200], [1700, 2200]], artW: 170, walkW: W_AV, dayOne: true },
-  { id: "market-bridge", x: 1668, y: Y_BAZAAR, ends: [[1580, Y_BAZAAR], [1752, Y_BAZAAR]], artW: 110, walkW: W_ALLEY, dayOne: true },
+  { id: "market-bridge", x: 1668, y: Y_BAZAAR, ends: [[1580, Y_BAZAAR], [MARKET_BRIDGE_E, Y_BAZAAR]], artW: 110, walkW: W_ALLEY, dayOne: true },
   { id: "north-footbridge", x: 1684, y: 1205, ends: [[1606, 1205], [1762, 1205]], artW: 80, walkW: W_LANE, dayOne: true },
   { id: "statue-bridge", x: 1300, y: 2650, ends: [[1180, 2640], [1460, 2640]], artW: 100, walkW: W_ALLEY, dayOne: false, plot: "statue-bridge" },
 ];
@@ -998,7 +1017,7 @@ function base(): IslandDef {
       w: W_ALLEY,
       stand: [MARKET_X, Y_BAZAAR + 18],
       stalls: STALLS.map((p) => [p.x, p.y] as XY),
-      sign: [MARKET_X - 240, Y_BAZAAR - 6],
+      sign: [MARKET_SIGN_X, Y_BAZAAR - 6],
     },
     /* 宿の台所（中庭）。立つ所は宿の戸口の前。東西の口は中庭の両はし */
     kitchen: {
@@ -1038,7 +1057,7 @@ function base(): IslandDef {
     ],
     far: { box: [280, 240, 6260, 3440], westLean: 0 },
     ground: [],
-    blocks: [],
+    blocks: COACH_BLOCKS,
     decor: [],
     posts: { "pergola-winter": [-40, 40], "string-lights-warm": [-42, 42], "city-gate": [-46, 46] },
     paths: PATHS,
@@ -1143,7 +1162,7 @@ function decorOf(geo: Geo4 | null): PropDef[] {
   /* 子猫2匹（第7話。料理通りの奥の店の前。戸口の東の脇の軒下に座らせ、通りと遊ぶ人の立つ所はあける） */
   placed.push(prop("story-kittens", "npc-kittens", EAT_BACK[0] + 34, BAZAAR_DOOR + 6));
   /* バスは乗り場の建物の前（島の外へ出る大通り）に停まる */
-  placed.push(...STALLS, ...EATERY_FRONT, prop("terminal", "errand-coach", TERMINAL_X, Y_BLVD + 20));
+  placed.push(...STALLS, ...EATERY_FRONT, prop("terminal", "errand-coach-v4", COACH[0], COACH[1]));
   /* 城壁の門（市場の通りの東の端の石段の口。環状の大通りから旧市街へ入る門）と名残の壁 */
   const gateX = STEP_X.gate;
   placed.push(prop("gate", "city-gate", gateX, yAt(RING, gateX) - W_RING / 2 - 6));
