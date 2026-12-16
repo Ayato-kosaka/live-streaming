@@ -1,8 +1,8 @@
 """YouTube の Cookie（Secret `YOUTUBE_COOKIES`。yt-dlp 専用アカウント）を、EC2 の Chrome で取り直す（#1811）。
-EC2 の上で root として走らせる（`ec2.py run`）。
+EC2 の上で root として走らせる（`ec2.py run`）。`cdp.py`・`cookie_check.py` と同じ置き場（ubuntu の家の `cdp/`）に置く。
 
-    python3 /home/ubuntu/cdp/yt_cookie_ec2.py open     # ログインの窓を出し、見張りを裏で起こして戻る
-    python3 /home/ubuntu/cdp/yt_cookie_ec2.py status   # 見張りの記録（値は無い。数と伏せた印だけ）
+    python3 <置き場>/yt_cookie_ec2.py open     # ログインの窓を出し、見張りを裏で起こして戻る
+    python3 <置き場>/yt_cookie_ec2.py status   # 見張りの記録（値は無い。数と伏せた印だけ）
 
 **流れ。** `open` は、何も入っていない使い捨てのプロファイル（`~/cdp-ytdlp`。既定のプロファイルを写さない）で
 Chrome を起こし、Google のログインの「メールアドレス」の画面を遠隔デスクトップに出す。ここから先
@@ -35,7 +35,8 @@ import sys
 import time
 import urllib.request
 
-sys.path.insert(0, "/home/ubuntu/cdp")
+# cdp.py・cookie_check.py は、この道具と同じ置き場に在る
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 NAME = "ytdlp"
 HOME = "/home/ubuntu"
