@@ -119,6 +119,42 @@ export const STATES = [
    * 場面は物語の順に並べる（`until:` は戻れない）
    */
   { id: "story", label: "物語を進める人（新規）", named: true },
+  /*
+   * 名所写真家を選び、第5話の撮る手順（`k77:media1`）まで来た人。島には名所が2つ建っているが、本人はまだ布を外していない
+   * （撮れる名所が0。展望台でのぞくと `no-landmark` で断られていた）。`rich` の書類から、選んだ趣味を名所写真家にし、
+   * 物語を第4話まで終えて、第5話の案内鳥の会話と展望台へ歩くを済ませた形にする。島の名所は `rich` と同じ2つ
+   */
+  {
+    id: "veil",
+    label: "名所写真家の撮る手順で、名所の布を外す前の人",
+    from: "existing",
+    named: true,
+    /**
+     * @param {object} doc 移行した書類
+     * @param {number} now いま
+     * @return {Promise<object>} 手を入れた書類
+     */
+    async patch(doc, now) {
+      const { STATES: FIG_STATES } = await import("./play_figs.mjs");
+      const rich = await FIG_STATES.find((s) => s.id === "rich").patch(doc, now);
+      const t = now - 3_600_000;
+      const { gourmet: _gourmet, ...hobbies } = rich.hobbies;
+      return {
+        ...rich,
+        hobbies: { ...hobbies, photo: { at: t, by: "choice" } },
+        story: { ...rich.story, done: { c1: t, c2: t, c3: t, c4: t, "c5p:talk:bird.c5p": t, "c5p:go:tower": t } },
+      };
+    },
+    /**
+     * @param {object} db 偽の置き場
+     * @param {number} now いま
+     * @return {Promise<void>}
+     */
+    async seed(db, now) {
+      const { STATES: FIG_STATES } = await import("./play_figs.mjs");
+      return FIG_STATES.find((s) => s.id === "rich").seed(db, now);
+    },
+  },
 ];
 
 /** その場面・動画を、その状態で回すか（`states` の名指しが無ければ、名指しを求めない状態だけ） */
@@ -311,6 +347,9 @@ export const SCENES = [
   /* ペットの家の立つ所は、戸口の前の東の角（料理通りから 15 秒の内。決定の記録 0094 の追記）。着いた主人公がペットの家の前にいるように見えるか */
   { id: "petshop-stand", label: "ペットの家の立つ所（公園の脇。戸口の前の東の角）", states: ["new"], do: [["near", "petshop"], ["wait", 1200], ["shot"]] },
   /* 浴場（旧市街の休む場所の建物。VU-57・決定の記録 0096）を押したときの行き先は市場の通りの南の中庭。浴場の戸口の前と、中庭の休む場所の近景を並べ、中庭から浴場が見えるかを見る */
+  /* 名所写真家の撮る手順で、島に名所が建っているのに本人がまだ布を外していない（撮れる名所が0）。帯と印が展望台でなく布をかぶった
+     名所を指すか（展望台の前に立って、帯と向きの矢印を撮る）。展望台の画面は「のぞく」を押せず、布の所へ行く1行を出すか */
+  { id: "photo-veil", label: "名所写真家の撮る手順で、布を外す前（帯と展望台の画面）", states: ["veil"], do: [["peek", "place:tower"], ["wait", 1500], ["shot", "band"], ["board", "photo"], ["wait", 1200], ["shot"]] },
   { id: "hammam-press", label: "浴場の戸口の前と、浴場の押し先（旧市街の休む場所）", states: ["new"], do: [["peek", "at:2110,1208"], ["wait", 1200], ["shot", "door"], ["peek", "at:1950,1632"], ["wait", 1200], ["shot"]] },
   /* 島の発展はメニューに置かず、各趣味の「島クエスト」タブ（VU-16・VU-23） */
   { id: "coop", label: "島の発展（クッキングの島クエストタブ）", states: ["existing"], do: [["tile", "cook"], ["wait", 800], ["tab", "島クエスト"], ["wait", 600], ["shot"]] },

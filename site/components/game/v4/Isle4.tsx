@@ -89,7 +89,7 @@ import Menu4, { HOBBY4_NAME, type Tile4 } from "./Menu4";
 import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4 } from "./slot4";
 import type { StoryHostFace4 } from "./story/Layer4";
 import { aimOf, bandStep, isleActFits, storyAsks } from "./story/aim";
-import { closeAfter, eatFull, hudAim, menuAim, nearestGatherAt, needFoods, onlyPlace, reachable, shortNow, spotFits, wearStart } from "./story/now";
+import { closeAfter, eatFull, hudAim, menuAim, nearestGatherAt, needFoods, onlyPlace, reachable, shortNow, spotFits, veilAim, veilLead, wearStart } from "./story/now";
 import { cookOf4 } from "./screens/place/useStoves4";
 import { holdsOf } from "@/components/wardrobe/model";
 import { WORLD_BOARDS4 } from "./story/tips";
@@ -1120,9 +1120,12 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     /* 手順の料理の材料が足りなければ、いま要る食材のポイントへ（帯・印と同じ。`now.ts` の `shortNow`） */
     const need = v ? needFoods(shortNow(v, cookOf4(v))) : [];
     const a = st ? aimOf(st, { district: district.current, points: v?.gather?.points ?? [], need }, v?.story?.done ?? []) : null;
-    if (a) {
+    /* 撮る手順で撮れる名所が0なら、展望台でなく布をかぶった名所か、名所の物語の続きへ（帯・印と同じ。`now.ts` の `veilLead`） */
+    const veil = v?.story ? veilLead(v.story, towerOf(v)) : null;
+    const to = veil ? veilAim(veil, { district: district.current, points: v?.gather?.points ?? [] }, v?.story?.done ?? []) : a;
+    if (to) {
       closeSheet();
-      routeTo(a.route);
+      routeTo(to.route);
       return;
     }
     openBoard("daily");

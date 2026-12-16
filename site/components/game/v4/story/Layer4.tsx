@@ -83,7 +83,8 @@ import {
 } from "./aim";
 import { foodName4 } from "../screens/place/look4";
 import { cookOf4 } from "../screens/place/useStoves4";
-import { boardStepOf, eatFull, gatherLead, leadBand, needFoods, pointDist, reachable, shortNow, wantOff } from "./now";
+import { boardStepOf, eatFull, gatherLead, leadBand, needFoods, pointDist, reachable, shortNow, veilAim, veilBand, veilLead, wantOff } from "./now";
+import { towerOf } from "../screens/place/fields4";
 import "./story4.css";
 import Tips4 from "./Tips4";
 
@@ -207,6 +208,9 @@ export default function Layer4(host: StoryHostFace4) {
   const lead = lead0 && pos && lead0.points.length > 1 ? { ...lead0, points: [nearestPoint(lead0.points, pos.x, pos.y)] } : lead0;
   /* 食べる手順で元気が満タン（食べる操作は断られる。V-D03-6）: 帯・印は、元気を使う採集（揺する・掘る）を指す（`now.ts` の `eatFull`） */
   const full = eatFull(story, view?.stamina);
+  /* 撮る手順で、撮れる名所が0（本人がまだ布を外して物語を終えていない）: 展望台では撮れないので、帯・印は布をかぶった名所か、
+     布を外した名所の物語の続きを指す（`now.ts` の `veilLead`。口の `pool` を読む） */
+  const veil = veilLead(story, view ? towerOf(view) : null);
 
   /* ------------------------------------------------------------ 送る */
 
@@ -353,7 +357,9 @@ export default function Layer4(host: StoryHostFace4) {
           ? lead.points.length
             ? gatherTo(lead.points[0].kind, lead.points)
             : null
-          : aimOf(bandStep(story), here, story.done);
+          : veil
+            ? veilAim(veil, here, story.done)
+            : aimOf(bandStep(story), here, story.done);
   /* 描き手が動き出す（`pos` が来る）までは頼まない。描き手より先に頼んだ印は島の画面に捨てられ、行き先が替わるまで
      出し直さないので、開いた直後の手順に印も矢印も出なかった。物語の板を開いているあいだも出さない（VS-3-1）。
      引き直した回数（`routeN`）も鍵に入れる（足あとが消えたら、手順が変わらなくても出し直す。VU-43） */
@@ -709,7 +715,9 @@ export default function Layer4(host: StoryHostFace4) {
       ? { text: leadBand(lead, (f) => foodName4(f, names)), n: band0.n, wait: !lead.verb, one: true }
       : full
         ? { text: shake0?.food ? `${foodName4(shake0.food, names)}を${shake0.verb === "dig" ? "掘って" : "揺すって"}、おなかをすかせる` : "おなかがすくまで、島を歩く", n: null }
-        : band0;
+        : veil
+          ? { text: veilBand(veil), n: null }
+          : band0;
   const isTalk = shown?.kind === "talk" || shown?.kind === "greet";
 
   return (

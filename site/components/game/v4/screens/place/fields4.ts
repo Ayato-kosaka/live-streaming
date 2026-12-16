@@ -63,6 +63,8 @@ export type Tower4View = {
   canPay: boolean;
   /** 島に建った名所があるか（無ければ、遠くに何も見えない） */
   ready: boolean;
+  /** いま撮れる名所の数（本人が布を外して物語を終えた名所のうち、習熟度で開いたもの。`photo.ts` の `photoView`）。0 なら、のぞいても断られる */
+  pool?: number;
   /** まだ撮れない、建った名所の布の様子（`photo.ts` の `veilsOf4`。布を外すと物語。決定の記録 0092・V-F01-1） */
   veils?: { id: string; state: "veil" | "story" }[];
   chances: { free: number; size: number; nextAt: number | null };
