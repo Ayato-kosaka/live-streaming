@@ -74,6 +74,25 @@ ok(judgePlay(good()).pass, "止まらずに目標に着いた運転は合格");
   r.notes.tutorial.runs[0].reached = false;
   ok(!judgePlay(r).pass, "止まりが無くても目標に届かなければ不合格");
 }
+/* PR ごとの通し（決定の記録 0090 の2つ目の改め）: 上限の時間で3つ目の趣味に届かなくても、最低の手順に入り、止まりが無ければ合格 */
+const floorRun = (hit) => {
+  const r = good();
+  r.notes.tutorial.runs[0] = { goal: "hobbies:3", reached: false, end: "k77:n:cook:40", floor: "k77:n:cook:40", floorHit: hit };
+  return r;
+};
+ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入り、止まらずに上限の時間まで進んだ PR ごとの通しは合格");
+{
+  const r = floorRun(false);
+  r.notes.tutorial.runs[0].end = "k77:cook";
+  const j = judgePlay(r);
+  ok(!j.pass && /最低の手順/.test(j.why[0]), "対照: 最低の手順に届かないまま上限の時間になれば不合格");
+}
+{
+  const r = floorRun(true);
+  r.notes.tutorial.stalls.push({ step: "k77:n:cook:40", sec: 1194, kind: "idle" });
+  const j = judgePlay(r);
+  ok(!j.pass && /止まった/.test(j.why[0]), "対照: 最低の手順に入っていても、止まりがあれば不合格（第4話の「あまいものを拾う」の止まり）");
+}
 {
   const r = good();
   r.notes.resume = { before: "k77:dispatch", after: "talk:bird.c1", band: "x", same: false };
@@ -94,7 +113,7 @@ ok(judgePlay(good()).pass, "止まらずに目標に着いた運転は合格");
 
 /* ---------------------------------------------------------------- 台本 */
 const byId = Object.fromEntries(VIDEOS.map((v) => [v.id, v]));
-ok(byId.play?.play && byId.play.states.join() === "new" && JSON.stringify(byId.play.do) === JSON.stringify([["tutorial", "hobbies:3"]]), "play: 新規で、3つ目の趣味を選ぶまで（決定の記録 0090 の改め）");
+ok(byId.play?.play && byId.play.states.join() === "new" && JSON.stringify(byId.play.do) === JSON.stringify([["tutorial", "hobbies:3", "k77:n:cook:40"]]), "play: 新規で、3つ目の趣味を選ぶまで。上限の時間では最低の手順（第4話の料理）まで（決定の記録 0090 の2つ目の改め）");
 ok(byId.long?.play && byId.long.long && byId.long.states.join() === "new" && JSON.stringify(byId.long.do) === JSON.stringify([["tutorial", "hobbies"]]), "long: 新規で、5つの趣味が全部開くまで（日をまたぐ長い回）");
 ok(byId.resume?.play && byId.resume.do.some((o) => o[0] === "reopen") && byId.resume.do[0][1].startsWith("until:"), "resume: 途中まで進めて開き直す");
 ok(byId.continue?.play && byId.continue.states.includes("rich") && byId.continue.do[0][0] === "expectAim", "continue: 5つの趣味が開いた人で、帯と目的地を見る");
