@@ -1744,5 +1744,267 @@ window.SCENARIO = {
         { t: "unlock", title: "名所が撮れるようになりました", body: "石畳の飲み屋通り", icon: "img/streams-clock-tower.webp" },
       ],
     },
+    {
+      id: "dish:byrek", kind: "dish", no: 1, title: "ほうれん草のパイ（ビュレク）", dish: "byrek",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "ティラナに着いた日、あやとはパン屋でほうれん草のパイを買って、公園で食べたんだって" },
+          { who: "nextlevel", text: "中身はほうれん草じゃなくて、長ねぎみたいな野菜だったらしいよ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-byrek.webp", date: "2026年9月28日", place: "アルバニア・ティラナ",
+          title: "公園で食べたほうれん草のパイ",
+          quote: "「うまい。見かけ通りの味」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("zjHZucyfrq8", 2700) },
+            { label: "街の案内「ティラナ」", url: `${SITE}/travel/albania/tirana` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "ほうれん草のパイ（ビュレク）", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:sufllaqe", kind: "dish", no: 2, title: "スフラキ（ピタパンの包み）", dish: "sufllaqe",
+      start: "レシピ屋で買う",
+      note: "第5話（美食家）で、料理通りのスフラキの店で初めて食べる料理。第5話の思い出の場面（0:35:00）とは別の時刻を取った。第5話を終えたときにこの料理を開くかは決まっていない（表4-7 の注）",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "スフラキは、ケバブにポテトをたっぷり入れて包んだ料理だよ" },
+          { who: "nextlevel", text: "あやとは、ビッグマックより上の115点をつけてたね" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-sufllaqe.webp", date: "2026年9月30日", place: "アルバニア・ティラナ",
+          title: "肉いっぱいのスフラキ",
+          quote: "「うわ、めっちゃ肉いっぱい入ってるわ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("cpOZCgtD4GI", 1680) },
+            { label: "旅の記事", url: `${SITE}/travel/albania/tirana/sufllaqe` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "スフラキ（ピタパンの包み）", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:qofte", kind: "dish", no: 3, title: "ミートボールのスープ", dish: "qofte",
+      start: "レシピ屋で買う",
+      note: "表4-2 の例の場面。第6話の名所写真家の枝で食べる料理と同じ（表4-7 の注）",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "ティラナの大衆食堂ジェルトレで、あやとはミートボールのスープを頼んだんだ" },
+          { who: "nextlevel", text: "スウェーデンに行ってから、ミートボールって言葉にあこがれてたんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-qofte.webp", date: "2026年10月7日", place: "アルバニア・ティラナ",
+          title: "大衆食堂のミートボールのスープ",
+          quote: "「ミートボールっていう言葉にやられてこのスープにしましたね」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("3zGkoi8FuwM", 3870) },
+            { label: "旅の記事", url: `${SITE}/travel/albania/tirana/gjelltore` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "ミートボールのスープ", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:kebapi", kind: "dish", no: 4, title: "ケバピ（チェバピ）", dish: "kebapi",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "スコピエの食堂コスモスは、行列のできる人気の店なんだ" },
+          { who: "nextlevel", text: "あやとはそこで、ケバピ5本と豆の煮込みのセットを頼んだんだよ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-kebapi.webp", date: "2026年10月14日", place: "北マケドニア・スコピエ",
+          title: "行列の食堂のケバピ",
+          quote: "「あのソーセージみたいな感じで肉汁がわって広がる感じ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("UQdkUSro9Ck", 4290) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/kosmos` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "ケバピ（チェバピ）", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:tavche", kind: "dish", no: 5, title: "タヴチェ・グラフチェ", dish: "tavche",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "タヴチェ・グラフチェは、北マケドニアの豆の煮込みだよ" },
+          { who: "nextlevel", text: "あやとは昔、豆が苦手だったのに、これはクリーミーで甘いって気に入ったんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-tavche.webp", date: "2026年10月14日", place: "北マケドニア・スコピエ",
+          title: "豆の良さが分かった日",
+          quote: "「これ当たり。すごい当たり」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("UQdkUSro9Ck", 4470) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/kosmos` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "タヴチェ・グラフチェ", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:doner", kind: "dish", no: 6, title: "ドネル・ケバブ", dish: "doner",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "スコピエの旧市街で、あやとはチキンのドネルを買って、城塞で夕日を待ちながら食べたんだ" },
+          { who: "nextlevel", text: "スパイシーかって聞かれて、イエスって答えたら、激辛になったんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-doner.webp", date: "2026年10月18日", place: "北マケドニア・スコピエ",
+          title: "うっかり激辛のドネル",
+          quote: "「激辛。でもめっちゃうまい」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("TDArug_te90", 10260) },
+            { label: "街の案内「スコピエ」", url: `${SITE}/travel/north-macedonia/skopje` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "ドネル・ケバブ", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:bakery", kind: "dish", no: 7, title: "パンパンのパン", dish: "bakery",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "宿が急に閉まって引っ越した日、祝日で店が閉まるなか、パン屋のパンパンは開いてたんだ" },
+          { who: "nextlevel", text: "前の日に自分で焼いたパンとそっくりな、レーズン入りのパンを見つけたんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-bakery.webp", date: "2026年10月23日", place: "北マケドニア・スコピエ",
+          title: "自分で焼いたパンとくらべて",
+          quote: "「ちょっとばかし負けてるかもしれん。少しね」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("vZ2O8pabk1g", 10740) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/panpan` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "パンパンのパン", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:leca-chorba", kind: "dish", no: 8, title: "レンズ豆のスープ（チョルバ）", dish: "leca-chorba",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "スコピエの旧市街の裏通りに、口コミがほとんど星5の食堂があったんだ" },
+          { who: "nextlevel", text: "あやとはそこで、300円のレンズ豆のスープを食べたんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-leca-chorba.webp", date: "2026年11月5日", place: "北マケドニア・スコピエ",
+          title: "星5ばかりの隠れた食堂",
+          quote: "「あ、こんな味なんや。なるほどね。僕が作ったやつと全然違うわ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("rrGvgfbFNIc", 3330) },
+            { label: "街の案内「スコピエ」", url: `${SITE}/travel/north-macedonia/skopje` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "レンズ豆のスープ（チョルバ）", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:banitsa", kind: "dish", no: 9, title: "バニツァ", dish: "banitsa",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "バニツァは、ブルガリアのチーズのパイだよ" },
+          { who: "nextlevel", text: "あやとはソフィアのパン屋フレバーで、卵とチーズのバニツァを選んだんだ。638円で、物価の高さに驚いてた" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-banitsa.webp", date: "2026年11月15日", place: "ブルガリア・ソフィア",
+          title: "パン屋のバニツァ",
+          quote: "「ゴロゴロチーズが美味しいです。びっくり」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("hJ6vFAGX3rI", 2550) },
+            { label: "旅の記事", url: `${SITE}/travel/bulgaria/sofia/banitsa` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "バニツァ", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:musaka", kind: "dish", no: 10, title: "ムサカ", dish: "musaka",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "ソフィアの女性市場の食堂は、料理を100gずつ量って売ってくれるんだ" },
+          { who: "nextlevel", text: "あやとはそこで、念願のムサカにありつけたんだって。肉じゃがのオムレツみたいだったらしいよ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-musaka.webp", date: "2026年11月17日", place: "ブルガリア・ソフィア",
+          title: "念願のムサカ",
+          quote: "「多分これ作れるよ。これ多分ね、家でも作れると思う」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("aGOz5otlEs8", 6570) },
+            { label: "街の案内「ソフィア」", url: `${SITE}/travel/bulgaria/sofia` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "ムサカ", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:mekitsa", kind: "dish", no: 11, title: "メキツァ（揚げパン）", dish: "mekitsa",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "メキツァは、ブルガリアの揚げパンだよ" },
+          { who: "nextlevel", text: "あやとは蜂蜜とナッツをかけてもらって、コーヒーと一緒に食べたんだ。給食の揚げパンを思い出したんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-mekitsa.webp", date: "2026年11月19日", place: "ブルガリア・ソフィア",
+          title: "給食の揚げパンの味",
+          quote: "「日本の揚げパンってよく似てるわ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("KjB_aBsTIf0", 2730) },
+            { label: "旅の記事", url: `${SITE}/travel/bulgaria/sofia/mekitsa` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "メキツァ（揚げパン）", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:sarmale", kind: "dish", no: 12, title: "サルマーレ", dish: "sarmale",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "チャンネル登録2000人のお祝いに、あやとはブカレストでサルマーレを食べたんだ。フレッドも一緒だったんだって" },
+          { who: "nextlevel", text: "サルマーレは、キャベツの漬け物でお肉を巻いた、ロールキャベツみたいな料理だよ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-sarmale.webp", date: "2026年12月4日", place: "ルーマニア・ブカレスト",
+          title: "2000人のお祝いのサルマーレ",
+          quote: "「ロールキャベツをもうちょっと獣っぽくした感じの味かもしれん」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("NecEObN9ZA0", 4560) },
+            { label: "旅の記事", url: `${SITE}/travel/romania/bucharest/sarmale` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "サルマーレ", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:papanasi", kind: "dish", no: 13, title: "パパナシ（揚げドーナツ）", dish: "papanasi",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "ルーマニアの最後の日、あやとは雪のブカレストを歩いて、パパナシを食べに行ったんだ" },
+          { who: "nextlevel", text: "揚げたドーナツに、ヨーグルトとジャムをかけて食べるんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-papanasi.webp", date: "2026年12月5日", place: "ルーマニア・ブカレスト",
+          title: "ルーマニアの最後の日のパパナシ",
+          quote: "「普段やってこなかった組み合わせで、あの、美味しいですね。うわ、うまいわ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("1wQXy-RaWN4", 3480) },
+            { label: "旅の記事", url: `${SITE}/travel/romania/bucharest/papanasi` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "パパナシ（揚げドーナツ）", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
   ],
 };
