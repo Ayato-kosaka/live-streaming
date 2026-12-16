@@ -95,7 +95,7 @@ import { holdsOf } from "@/components/wardrobe/model";
 import { WORLD_BOARDS4 } from "./story/tips";
 import { hudVars4 } from "./hud4";
 import Hud4 from "./screens/Hud4";
-import { SPOT_ACT4 } from "./signs4";
+import { SPOT_ACT4, farLine4 } from "./signs4";
 import Level4 from "./screens/Level4";
 import Daily4 from "./screens/Daily4";
 import Bag4 from "./screens/Bag4";
@@ -918,8 +918,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   farTap.current = (id) => {
     if (id.startsWith("home:")) return homeTap(id);
     if (id.startsWith("plot:") || id.startsWith("town:")) return doSpot(id);
-    const name = Object.values(PLACES4).find((p) => PLACE_SPOT[p.id] === id)?.name;
-    if (name) tell(`${name}。島を歩いて、戸口から入ってね`);
+    /* 名前は島の看板の字の表から（`signs4.ts` の `farLine4`。休む場所・3つの地区の飲食店も返事をする。G-155） */
+    const line = farLine4(id);
+    if (line) tell(line);
   };
 
   /*

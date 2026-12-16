@@ -73,6 +73,7 @@
 
 - いまの島（Ver.3）: 触っていない（`islands/balkans.ts` と描き手はそのまま）
 - 旧市街の休む場所は浴場の前から離れた。浴場を押すと、市場の通りの南の中庭の休む場所へ歩く（浴場の上の印はそのまま）。VU-57 の休む場所の行を改めた
+  - 追記（2026-12-16）: 「浴場を押すと休む場所へ歩く」は Ver.4 の動き（押して歩かない。G-81）と合わず、全景で浴場を押しても何も起きなかったので、全景で浴場を押すと名前と近くのベンチで休めることを1行で知らせる形に VU-57 の行を直した（`signs4.ts` の `farLine4`。確かめは `gamev4_signs_selftest` の far）
 - 試算の歩く秒の表（`tools/game/v4sim/walk.gen.mjs`）: 採集の点が3つ動いたので、道具（`node tools/game/v4sim/walk.mjs --write`）で作り直した。試算の確かめ（`v4sim_selftest`）は通る
 - 当たり・歩ける升・歩く秒: `walk_grid_selftest`・`gamev4_walkview_selftest`・`functions/selftest/game_v4_district_selftest.mjs`（D-5・D-8 は通る。S-2 の料理通り → ペットの家 16.2 秒は直す前から落ちていて、ペットの家の置き場の作業で直す）・地形の確かめ（`tools/sprites/gamedef.mjs`）で確かめる
 
