@@ -68,7 +68,7 @@ const CONTROLS = [
   ["comments", "no-chat", "script.ts", 'video: "-XSFRIeEpSw", at: 60,', 'video: "-XSFRIeEpSw", at: 60, ...({ comments: ["いいね"] } as object),'],
   ["answer", "no-answer", "script.ts", 'hint: "ペットボトル1本で、コップ1杯と3分の1" },', 'hint: "ペットボトル1本で、コップ1杯と3分の1", ...({ answer: "375ml" } as object) },'],
   ["rename", "npc", "script.ts", 'name: "シェフおじ"', 'name: "シェフのおじさん"'],
-  ["words", "words", "script.ts", 'act: "宿へ行く",', 'act: "宿へ行く（記録しました）",'],
+  ["words", "words", "script.ts", 'act: "宿の台所へ行く",', 'act: "宿の台所へ行く（記録しました）",'],
   ["zero", "wait-left", "left.ts", "if (ms <= 0) return null;", "if (ms < 0) return null;"],
   /* 中身の物語の手順を1つ落とす（行き先ソフィアの受け取り）→ 足りない台本 1 */
   ["item-drop", "items", "script.ts", '"reward:trip:sofia":', '"reward:trip:sofias":'],

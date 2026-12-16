@@ -135,7 +135,7 @@ const CONTROLS = [
   ["effects-render", "effects", "Layer4.tsx",
     "const story: StoryNow | null = view?.story ?? null;\n",
     "const story: StoryNow | null = view?.story ?? null;\n  hostRef.current.hold(false);\n"],
-  /* 着いた歩く手順の一言も、帯の知らせに出す（着いたあとに「まずは宿へ行こう」） */
+  /* 着いた歩く手順の一言も、帯の知らせに出す（着いたあとに「まずは宿の台所へ行こう」） */
   ["lead-arrived", "lead", "v4/story/aim.ts", "return a && stepKey(a) === stepKey(st) ? null : st;", "return st;"],
   /* 送ったあとに、着いて送った歩く手順そのものの一言も板に出す */
   ["lead-after", "lead", "Layer4.tsx", "const lead = unseenLead(next);", "const lead = unseenLead(st) ?? unseenLead(next);"],
@@ -629,7 +629,7 @@ function check(m, text) {
     const story = storyAt("c1", "go:hostel");
     const away = hereOf(m, [hostel[0] + 600, hostel[1] + 400]);
     ok("lead", m.leadToSay(story, away)?.step === "go:hostel", "着いていない歩く手順の一言を、帯の知らせに出さない");
-    ok("lead", m.leadToSay(story, hereOf(m, hostel)) === null, "着いた歩く手順の一言を、帯の知らせに出す（着いたあとに「まずは宿へ行こう」）");
+    ok("lead", m.leadToSay(story, hereOf(m, hostel)) === null, "着いた歩く手順の一言を、帯の知らせに出す（着いたあとに「まずは宿の台所へ行こう」）");
     ok("lead", m.leadToSay(story, hereOf(m, null)) === null, "描き手が動き出す前（足元が無い）に出す");
     ok("lead", m.leadToSay(storyAt("c2", "go:busstop"), away) === null, "一言の無い歩く手順（乗り場へ行く）を出す");
     ok("lead", m.leadToSay(storyAt("c1", "talk:bird.c1"), away) === null, "歩く手順でないのに出す");
@@ -637,7 +637,7 @@ function check(m, text) {
     const bread = m.leadToSay(storyAt("recipe:hottarakashi-bread", "go:market", { main: false }), away);
     ok("lead", bread?.step === "go:market" && m.goLeadOf(bread)?.who === "fred", "帯に出るレシピの物語の歩く手順の一言（フレッド）を出さない");
     const said = m.leadSay(m.goLeadOf({ chapter: "c1", step: "go:hostel", until: null }));
-    ok("lead", said === "案内鳥「まずは宿へ行こう。乗り場から歩いてすぐだよ」", `帯の知らせの字が「（名前）「（一言）」」でない（${said}）`);
+    ok("lead", said === "案内鳥「まずは宿の台所へ行こう。乗り場から歩いてすぐだよ」", `帯の知らせの字が「（名前）「（一言）」」でない（${said}）`);
     ok("lead", !BAN.test(said), `帯の知らせの字に仕組みの話がある（${said}）`);
     const src = stripComments(text["Layer4.tsx"]);
     const body = src.slice(src.indexOf("const after = "), src.indexOf("const hereNow = "));
@@ -674,9 +674,9 @@ function check(m, text) {
     const store = { kind: "spot", id: "store" };
     ok("isle", F(null, kitchen) && F(undefined, folk), "物語の欄が無い人に、島のボタンを出さない");
     const goInn = storyAt("c1", "go:hostel");
-    ok("isle", !F(goInn, pick) && !F(goInn, kitchen), "「宿へ行く」の手順で、拾う・施設のボタンを出す");
+    ok("isle", !F(goInn, pick) && !F(goInn, kitchen), "第1話の「宿の台所へ行く」の手順で、拾う・施設のボタンを出す");
     /* 住人と「話す」は、どの手順のあいだも出す（物語の途中でも島を歩き、住人と話せる。オーナー 2026-12-16 #384） */
-    ok("isle", F(goInn, folk) && F(storyAt("c1", "memory:c1"), folk) && F(storyAt("c1", "talk:nextlevel.c1"), folk), "物語の手順のあいだ、住人と話せない（「宿へ行く」・思い出・話す）");
+    ok("isle", F(goInn, folk) && F(storyAt("c1", "memory:c1"), folk) && F(storyAt("c1", "talk:nextlevel.c1"), folk), "物語の手順のあいだ、住人と話せない（第1話の「宿の台所へ行く」・思い出・話す）");
     const niki = storyAt("c1", "talk:nextlevel.c1");
     ok("isle", !F(niki, kitchen), "「ネクストレベルニキと話す」の手順で「宿の台所で料理する」を出す");
     ok("isle", !F(storyAt("c1", "memory:c1"), store), "思い出の手順で、施設のボタンを出す");

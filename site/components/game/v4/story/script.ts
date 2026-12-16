@@ -199,12 +199,12 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "memory:c1": { kind: "memory", memory: {
     date: "2026-09-28", place: "アルバニア・ティラナ",
     title: "空港の床で一晩、そして朝のバス",
-    quotes: ["奇跡的にバスに乗れました", "今日はいい日になりそうだね"],
+    quotes: ["体中が冷え切ってる", "奇跡的にバスに乗れました"],
     video: "HjSLfg57t7E", at: 390,
     links: [{ label: "記事「ティラナ空港からバスで市街へ」", href: "/travel/albania/tirana/airport" }],
   } },
-  "go:hostel": { kind: "go", act: "宿へ行く",
-    lead: { who: "bird", text: "まずは宿へ行こう。乗り場から歩いてすぐだよ", em: ["宿"] } },
+  "go:hostel": { kind: "go", act: "宿の台所へ行く",
+    lead: { who: "bird", text: "まずは宿の台所へ行こう。乗り場から歩いてすぐだよ", em: ["宿の台所"] } },
   "talk:nextlevel.c1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "やあ、新しい人だね。この宿へようこそ" },
     { who: "nextlevel", text: "朝ごはん、まだでしょ。宿のまわりに、拾えるものが落ちてるよ" },
@@ -272,7 +272,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "memory:c3": { kind: "memory", memory: {
     date: "2026-10-06", place: "アルバニア・ティラナ",
     title: "火力の弱いコンロで、約1か月ぶりのクッキング",
-    quotes: ["今まで食べたトマトパスタの中で一番うまい", "人と一緒に食べなさいっていう教えなんよ"],
+    quotes: ["強烈うまい", "すごい刺激が強いです。美味しいですね"],
     video: "GRd0d7d7Ngg", at: 3750,
     links: [{ label: "料理のページ「暗殺者のパスタ」", href: "/kitchen/assassins-pasta" }],
   } },
@@ -297,7 +297,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "memory:c4": { kind: "memory", memory: {
     date: "2026-09-30", place: "アルバニア・ティラナ",
     title: "同じ宿の、同年代の友達",
-    quotes: ["その友達の口癖がネクストレベル"],
+    quotes: ["その友達のあの口癖がネクストレベル"],
     video: "cpOZCgtD4GI", at: 4620,
     lead: { who: "nextlevel", text: "ピカピカだ。これは……ネクストレベル！" },
   } },
@@ -368,8 +368,8 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "memory:c5p": { kind: "memory", memory: {
     date: "2026-10-03", place: "アルバニア・ティラナ",
     title: "ピラミッドの白い大階段",
-    quotes: ["階段が白くて……その上に青い空", "アルバニアめっちゃええわ"],
-    video: "hK0SwIeAxg0", at: 10920,
+    quotes: ["うわ、綺麗な綺麗な色。何これ?すげえ", "白い階段似合うな"],
+    video: "hK0SwIeAxg0", at: 10980,
     links: [{ label: "記事「ティラナの中心を歩いて回ってきた」", href: "/travel/albania/tirana/walk" }],
   } },
   "talk:bird.c5end": { kind: "talk", who: "bird", lines: [
@@ -416,7 +416,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "memory:c7": { kind: "memory", memory: {
     date: "2026-11-05", place: "北マケドニア・スコピエ",
     title: "旧市街の裏通り、スープの店の前の兄弟",
-    quotes: ["弟頑張れ。弟頑張れ", "欲しいな。欲しいな。猫"],
+    quotes: ["弟頑張れ。弟頑張れ", "食べさせてあげたいのに"],
     video: "rrGvgfbFNIc", at: 6630,
     links: [
       { label: "記事「スコピエで野良猫に餌付けしてきた」", href: "/travel/north-macedonia/skopje/stray-cats" },
@@ -443,7 +443,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "memory:bread1": { kind: "memory", memory: {
     date: "2026-10-29", place: "北マケドニア・スコピエ",
     title: "はかりの無いホステルで",
-    quotes: ["放置してたら勝手に生地の発酵とかが出来上がってる"],
+    quotes: ["生地こねてほったらかすだけやから"],
     video: "urwD3EmjTxs", at: 510,
   } },
   /* 市場へ行く（`go:market`）は第4話の行に、章ごとの一言で持つ */
@@ -460,7 +460,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "memory:bread2": { kind: "memory", memory: {
     date: "2026-10-30", place: "北マケドニア・スコピエ",
     title: "深夜、12時間後の生地",
-    quotes: ["ガスまみれになってるよ", "めっちゃでかくなってる"],
+    quotes: ["発酵してる感出てるよ", "めっちゃでかくなってる"],
     video: "nb2Cg9rmlM0", at: 930,
   } },
   "wait:rest": { kind: "wait", act: "もう一度ふくらむのを待つ", label: "二次発酵", ready: "そろそろ、焼きごろです。" },
@@ -468,7 +468,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "memory:bread3": { kind: "memory", memory: {
     date: "2026-10-30", place: "北マケドニア・スコピエ",
     title: "焼き上がり",
-    quotes: ["マジでパン屋さんすぎる", "外はサクサク、中はふんわり"],
+    quotes: ["マジでパン屋さんすぎる", "ガチで嬉しいねんけど"],
     video: "28Tcc0c5sNE", at: 3330,
     links: [
       { label: "料理のページ「ほったらかしパン」", href: "/kitchen/hottarakashi-bread" },
@@ -509,8 +509,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   } },
   "wait:recipe:choco-cheesecake.10": { kind: "wait", act: "ケーキが冷えるのを待つ", label: "冷やす", ready: "そろそろ、冷えたころです。" },
   "talk:nextlevel.recipe:choco-cheesecake.11": { kind: "talk", who: "nextlevel", lines: [
-    { who: "nextlevel", text: "わっ、ケーキだ。ひと切れもらっていいの？" },
-    { who: "nextlevel", text: "……うまい！ コーヒーがほしくなるね" },
+    { who: "nextlevel", text: "ありがとう。ひと切れ、いただきます" },
   ] },
   "memory:recipe:choco-cheesecake.12": { kind: "memory", memory: {
     date: "2026-10-09", place: "アルバニア・ティラナ",
@@ -561,7 +560,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "memory:recipe:cheese-olive-focaccia.3": { kind: "memory", memory: {
     date: "2026-10-21", place: "北マケドニア・スコピエ",
     title: "市場で、オリーブも入れることに",
-    quotes: ["オリーブチーズフォカッチャにしようぜ"],
+    quotes: ["オリーブチーズか。めっちゃいいね"],
     video: "0upPnKMc5po", at: 6000,
   } },
   "own:recipe:cheese-olive-focaccia": { kind: "own", act: "材料をそろえる", lack: "材料がまだそろっていません。小麦は拾う、オリーブは揺する。ミルクとチーズは旅で持ち帰る。そろえてから、もう一度押してください。" },
@@ -657,7 +656,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "memory:recipe:tavce-gravce.2": { kind: "memory", memory: {
     date: "2026-11-06", place: "北マケドニア・スコピエ",
     title: "くじで当たった家庭料理",
-    quotes: ["北マケドニアの白インゲングラタンになりました"],
+    quotes: ["難しそうやで、これ"],
     video: "O2rMcC78ADg", at: 5490,
   } },
   "own:recipe:tavce-gravce": { kind: "own", act: "材料をそろえる", lack: "材料がまだそろっていません。玉ねぎは掘る、パプリカ・トマト・スパイスは拾う。白インゲン豆はスコピエへの旅で持ち帰る。そろえてから、もう一度押してください。" },
@@ -775,8 +774,8 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   ] },
   "tap:recipe:chicken-sukiyaki.9": { kind: "tap", act: "コンロで煮る", label: "蜂蜜を足す", taps: 3 },
   "talk:fred.recipe:chicken-sukiyaki.10": { kind: "talk", who: "fred", lines: [
-    { who: "fred", text: "これが、日本のすき焼きなんだね。いただきます" },
-    { who: "fred", text: "……蜂蜜の甘さ、ちょうどいいよ" },
+    { who: "fred", text: "ありがとう。いただきます" },
+    { who: "fred", text: "……感動してる。甘いのとしょっぱいのが、同時にくるね" },
   ] },
   "memory:recipe:chicken-sukiyaki.11": { kind: "memory", memory: {
     date: "2026-12-02", place: "ルーマニア・ブカレスト",
@@ -809,8 +808,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   ] },
   "tap:recipe:chicken-curry.8": { kind: "tap", act: "コンロでカレーを煮る", label: "蜂蜜を足す", taps: 3 },
   "talk:fred.recipe:chicken-curry.9": { kind: "talk", who: "fred", lines: [
-    { who: "fred", text: "いいにおい。いただきます" },
-    { who: "fred", text: "……これだよ。日本の料理で、いちばん好きな味だ" },
+    { who: "fred", text: "ありがとう。いただきます" },
   ] },
   "reward:recipe:chicken-curry": { kind: "reward", act: "レシピを受け取る", recipe: "チキンカレー" },
   /* recipe:okonomiyaki（ジョージア風お好み焼き） */
@@ -839,8 +837,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   } },
   "tap:recipe:okonomiyaki.10": { kind: "tap", act: "コンロで焼く", label: "返す", taps: 3 },
   "talk:takashi.recipe:okonomiyaki.11": { kind: "talk", who: "takashi", lines: [
-    { who: "takashi", text: "おお、焼けたか、タカシ。どれ、ひと口" },
-    { who: "takashi", text: "……うまい！ ソースから作ったかいがあったな" },
+    { who: "takashi", text: "ありがとう、タカシ。いただくよ" },
   ] },
   "memory:recipe:okonomiyaki.12": { kind: "memory", memory: {
     date: "2026-06-12", place: "ジョージア・トビリシ",
@@ -861,7 +858,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "memory:recipe:acqua-pazza.5": { kind: "memory", memory: {
     date: "2026-08-06", place: "ジョージア・カズベキ",
     title: "山の町の店で、魚を選ぶ",
-    quotes: ["どれが一番アクアパッツァにふさわしい?"],
+    quotes: ["どれが1番合うの?"],
     video: "jwh1FeaQwzE", at: 1800,
   } },
   "talk:chef.recipe:acqua-pazza.7": { kind: "talk", who: "chef", lines: [

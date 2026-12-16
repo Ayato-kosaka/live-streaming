@@ -18,6 +18,9 @@
  * 写すときに足した字: 渡す手順（give）の受け取る人の台詞 `lines`（本番では渡す相手と話す手順になるため）・待つ手順の
  * 待ち終えの一言 `ready`・コンロの手順の押す字と回数 `label`・`taps`。材料の品名の区切りに読点を2か所足した
  * （「アルバニアのチーズと、ミルクとチーズ」「鶏肉と、ミルクとチーズ」）。本人の一言は変えていない。
+ * 2026-12-16: 思い出の場面の本人の一言を、文字起こし（`streams/`）の原文と1つずつ突き合わせ直した。どの一言も、場面の時刻の
+ * 前後30秒の原文の字のまま（誤変換を直した字・つなぎの「……」を置かない）。原文の表は同じ置き場の `quotes.tsv`。
+ * 受け取る人の台詞は、相手の感想を作らない（配信の文字起こしに反応が在る鶏肉のすき焼きのフレッドだけ、それに沿わせた）。
  */
 /* あやと島 — 島民レベルの物語（メインストーリー）とレシピの物語の試作の台本
  * 作成: あやと島運営（2026-12-12）。配信の発言は文字起こしで時刻を確かめたものだけを、思い出の場面（memory）に置く。
@@ -185,16 +188,16 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/arrive.webp", date: "2026年9月28日", place: "アルバニア・ティラナ",
           title: "空港の床で一晩、そして朝のバス",
-          quote: "「奇跡的にバスに乗れました」\n「今日はいい日になりそうだね」",
+          quote: "「体中が冷え切ってる」\n「奇跡的にバスに乗れました」",
           links: [
             { label: "配信のこの場面を見る", url: YT("HjSLfg57t7E", 390) },
             { label: "記事「ティラナ空港からバスで市街へ」", url: `${SITE}/travel/albania/tirana/airport` },
           ],
         } },
         { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
-          { who: "bird", text: "まずは宿へ行こう。この大通りをまっすぐ北の、窓の多い建物だよ" },
+          { who: "bird", text: "まずは宿の台所へ行こう。この大通りをまっすぐ北の、窓の多い建物だよ" },
         ] },
-        { t: "goto", place: "hostel", obj: "宿へ行く" },
+        { t: "goto", place: "hostel", obj: "宿の台所へ行く" },
         { t: "talk", npc: "nextlevel", obj: "宿の前の人と話す", lines: [
           { who: "nextlevel", text: "やあ、新しい人だね。この宿へようこそ" },
           { who: "nextlevel", text: "朝ごはん、まだでしょ。宿の西の木の下に、りんごが落ちてるよ" },
@@ -262,7 +265,7 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/pasta.webp", date: "2026年10月6日", place: "アルバニア・ティラナ",
           title: "火力の弱いコンロで、約1か月ぶりのクッキング",
-          quote: "「今まで食べたトマトパスタの中で一番うまい」\n「人と一緒に食べなさいっていう教えなんよ」",
+          quote: "「強烈うまい」\n「すごい刺激が強いです。美味しいですね」",
           links: [
             { label: "配信のこの場面を見る", url: YT("GRd0d7d7Ngg", 3750) },
             { label: "料理のページ「暗殺者のパスタ」", url: `${SITE}/kitchen/assassins-pasta` },
@@ -287,7 +290,7 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/nextlevel.webp", date: "2026年9月30日", place: "アルバニア・ティラナ",
           title: "同じ宿の、同年代の友達",
-          quote: "「その友達の口癖がネクストレベル」",
+          quote: "「その友達のあの口癖がネクストレベル」",
           links: [ { label: "配信のこの場面を見る", url: YT("cpOZCgtD4GI", 4620) } ],
         } },
         { t: "sell", place: "store", item: "olive", n: 1, price: 30, obj: "あまったオリーブを売店で売る" },
@@ -343,9 +346,9 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/stairs.webp", date: "2026年10月3日", place: "アルバニア・ティラナ",
           title: "ピラミッドの白い大階段",
-          quote: "「階段が白くて……その上に青い空」\n「アルバニアめっちゃええわ」",
+          quote: "「うわ、綺麗な綺麗な色。何これ?すげえ」\n「白い階段似合うな」",
           links: [
-            { label: "配信のこの場面を見る", url: YT("hK0SwIeAxg0", 10920) },
+            { label: "配信のこの場面を見る", url: YT("hK0SwIeAxg0", 10980) },
             { label: "記事「ティラナの中心を歩いて回ってきた」", url: `${SITE}/travel/albania/tirana/walk` },
           ],
         } },
@@ -379,7 +382,7 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/bus.webp", date: "2026年10月12日", place: "アルバニア・ティラナ → 北マケドニア・スコピエ",
           title: "スコピエ行きの最後の1席",
-          quote: "「最後の1席になんとか間に合った」\n「1900人行きました…そして出発しました」",
+          quote: "「最後の1席になんとか間に合った」",
           links: [ { label: "配信のこの場面を見る", url: YT("yk-by7R7iPA", 4200) } ],
         } },
         { t: "unlock", title: "旅歩きの行き先が増えました", body: "スコピエ（北マケドニア）", icon: "img/errand-coach.webp" },
@@ -404,7 +407,7 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/cats.webp", date: "2026年11月5日", place: "北マケドニア・スコピエ",
           title: "旧市街の裏通り、スープの店の前の兄弟",
-          quote: "「弟頑張れ。弟頑張れ」\n「欲しいな。欲しいな。猫」",
+          quote: "「弟頑張れ。弟頑張れ」\n「食べさせてあげたいのに」",
           links: [
             { label: "配信のこの場面を見る", url: YT("rrGvgfbFNIc", 6630) },
             { label: "記事「スコピエで野良猫に餌付けしてきた」", url: `${SITE}/travel/north-macedonia/skopje/stray-cats` },
@@ -442,7 +445,7 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/bread-urwD3EmjTxs.webp", date: "2026年10月29日", place: "北マケドニア・スコピエ",
           title: "はかりの無いホステルで",
-          quote: "「放置してたら勝手に生地の発酵とかが出来上がってる」",
+          quote: "「生地こねてほったらかすだけやから」",
           links: [ { label: "配信のこの場面を見る", url: YT("urwD3EmjTxs", 510) } ],
         } },
         { t: "buy", place: "market", item: "flour", price: 15, count: 1, obj: "青空マーケットで強力粉を買う" },
@@ -461,7 +464,7 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/bread-nb2Cg9rmlM0.webp", date: "2026年10月30日", place: "北マケドニア・スコピエ",
           title: "深夜、12時間後の生地",
-          quote: "「ガスまみれになってるよ」\n「めっちゃでかくなってる」",
+          quote: "「発酵してる感出てるよ」\n「めっちゃでかくなってる」",
           links: [ { label: "配信のこの場面を見る", url: YT("nb2Cg9rmlM0", 930) } ],
         } },
         { t: "wait", seconds: 7200, label: "二次発酵", obj: "もう一度ふくらむのを待つ（2時間）" },
@@ -469,7 +472,7 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/bread-28Tcc0c5sNE.webp", date: "2026年10月30日", place: "北マケドニア・スコピエ",
           title: "焼き上がり",
-          quote: "「マジでパン屋さんすぎる」\n「外はサクサク、中はふんわり」",
+          quote: "「マジでパン屋さんすぎる」\n「ガチで嬉しいねんけど」",
           links: [
             { label: "配信のこの場面を見る", url: YT("28Tcc0c5sNE", 3330) },
             { label: "料理のページ「ほったらかしパン」", url: `${SITE}/kitchen/hottarakashi-bread` },
@@ -550,8 +553,7 @@ window.SCENARIO = {
         } },
         { t: "wait", label: "冷やす", ready: "そろそろ、冷えたころです。", fact: "配信では冷凍庫で10分", obj: "ケーキが冷えるのを待つ" },
         { t: "give", npc: "nextlevel", item: "choco-cheesecake", n: 1, obj: "ネクストレベルニキに一切れ持っていく", lines: [
-          { who: "nextlevel", text: "わっ、ケーキだ。ひと切れもらっていいの？" },
-          { who: "nextlevel", text: "……うまい！ コーヒーがほしくなるね" },
+          { who: "nextlevel", text: "ありがとう。ひと切れ、いただきます" },
         ] },
         { t: "memory", card: {
           photo: "mem/recipe-choco-cheesecake-3.webp", date: "2026年10月9日", place: "アルバニア・ティラナ",
@@ -619,7 +621,7 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/recipe-cheese-olive-focaccia-1.webp", date: "2026年10月21日", place: "北マケドニア・スコピエ",
           title: "市場で、オリーブも入れることに",
-          quote: "「オリーブチーズフォカッチャにしようぜ」",
+          quote: "「オリーブチーズか。めっちゃいいね」",
           links: [ { label: "配信のこの場面を見る", url: YT("0upPnKMc5po", 6000) } ],
         } },
         { t: "have", dish: "cheese-olive-focaccia", obj: "材料をそろえる（小麦は拾う、オリーブは揺する。ミルクとチーズは旅で持ち帰る）" },
@@ -757,7 +759,7 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/recipe-raisin-walnut-bread-3.webp", date: "2026年11月2日", place: "北マケドニア・スコピエ",
           title: "外はカリカリの焼き上がり",
-          quote: "「外カリッカリで中ふわふわ。めちゃくちゃうまい」",
+          quote: "「めちゃくちゃうまい。めちゃくちゃ美味しいわ」",
           links: [
             { label: "配信のこの場面を見る", url: YT("nRsDFgZmBqQ", 4980) },
             { label: "料理のページ「レーズンくるみパン」", url: `${SITE}/kitchen/raisin-walnut-bread` },
@@ -776,7 +778,7 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/recipe-tavce-gravce-1.webp", date: "2026年11月6日", place: "北マケドニア・スコピエ",
           title: "くじで当たった家庭料理",
-          quote: "「北マケドニアの白インゲングラタンになりました」",
+          quote: "「難しそうやで、これ」",
           links: [ { label: "配信のこの場面を見る", url: YT("O2rMcC78ADg", 5490) } ],
         } },
         { t: "goto", place: "diner", obj: "料理通りまで歩く（前にこの料理を食べた店の前）" },
@@ -922,8 +924,8 @@ window.SCENARIO = {
         ] },
         { t: "stove", place: "stove1", dish: "chicken-sukiyaki", label: "蜂蜜を足す", taps: 3, obj: "コンロで煮る（合図で蜂蜜を足す）" },
         { t: "give", npc: "fred", item: "chicken-sukiyaki", n: 1, obj: "台所でフレッドに食べてもらう", lines: [
-          { who: "fred", text: "これが、日本のすき焼きなんだね。いただきます" },
-          { who: "fred", text: "……蜂蜜の甘さ、ちょうどいいよ" },
+          { who: "fred", text: "ありがとう。いただきます" },
+          { who: "fred", text: "……感動してる。甘いのとしょっぱいのが、同時にくるね" },
         ] },
         { t: "memory", card: {
           photo: "mem/recipe-chicken-sukiyaki-3.webp", date: "2026年12月2日", place: "ルーマニア・ブカレスト",
@@ -966,8 +968,7 @@ window.SCENARIO = {
         ] },
         { t: "stove", place: "stove1", dish: "chicken-curry", label: "蜂蜜を足す", taps: 3, obj: "コンロでカレーを煮る（合図で蜂蜜を足す）" },
         { t: "give", npc: "fred", item: "chicken-curry", n: 1, obj: "台所でフレッドに食べてもらう", lines: [
-          { who: "fred", text: "いいにおい。いただきます" },
-          { who: "fred", text: "……これだよ。日本の料理で、いちばん好きな味だ" },
+          { who: "fred", text: "ありがとう。いただきます" },
         ] },
         { t: "unlock", title: "レシピが開きました", body: "チキンカレー", icon: "img/chicken-curry.webp" },
       ],
@@ -1002,8 +1003,7 @@ window.SCENARIO = {
         } },
         { t: "stove", place: "stove1", dish: "okonomiyaki", label: "返す", taps: 3, obj: "コンロで焼く（合図で返す）" },
         { t: "give", npc: "takashi", item: "okonomiyaki", n: 1, obj: "乗り場のタカシおじさんに食べてもらう", lines: [
-          { who: "takashi", text: "おお、焼けたか、タカシ。どれ、ひと口" },
-          { who: "takashi", text: "……うまい！ ソースから作ったかいがあったな" },
+          { who: "takashi", text: "ありがとう、タカシ。いただくよ" },
         ] },
         { t: "memory", card: {
           photo: "mem/recipe-okonomiyaki-3.webp", date: "2026年6月12日", place: "ジョージア・トビリシ",
@@ -1032,7 +1032,7 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/recipe-acqua-pazza-1.webp", date: "2026年8月6日", place: "ジョージア・カズベキ",
           title: "山の町の店で、魚を選ぶ",
-          quote: "「どれが一番アクアパッツァにふさわしい?」",
+          quote: "「どれが1番合うの?」",
           links: [ { label: "配信のこの場面を見る", url: YT("jwh1FeaQwzE", 1800) } ],
         } },
         { t: "goto", place: "kitchen", obj: "宿の台所へ行く" },
