@@ -802,16 +802,25 @@ const KSRC = await import(pathToFileURL(join(REPO, "tools/game/v4sim/k.mjs")).hr
 const CONTENT = await import(pathToFileURL(join(REPO, "tools/game/v4sim/content.mjs")).href);
 const SIM_KS = ["K-08", "K-09", "K-10", "K-11", "K-12", "K-13", "K-14", "K-74", "K-78"];
 
-add("SIM-1 採集とスタミナの式は試算と同じ: 試算と同じ遊び方（採集だけ）で、回ごとに採れた数と最後のスタミナが一致する", (env) => {
+add("SIM-1 採集とスタミナの式は試算と同じ: 食材の組（場所・食材・ポイントの数）が同じで、試算と同じ遊び方（採集だけ）で、回ごとに採れた数と最後のスタミナが一致する", (env) => {
   const k = KSRC.cloneK();
   for (const id of SIM_KS) need(same(k[id].value, env.K[id]), `${id} の写しが正本と違う`);
-  /* 旅枠と編集の枠を 0 にして、試算の「採集だけを回す人」を採集だけにする。開き方の違う3つの回を2日 */
-  const persona = {label: "採集だけ（見張り）", days: 2, policy: "gatherMax", start: "allOpen",
+  /* 試算の食材の組（場所・食材・ポイントの数）は実装の poolsOf と同じ（試算は walk.gen.mjs の場所ごとの食材から組む） */
+  for (const kind of ["pick", "shake"]) {
+    const real = env.ga.poolsOf(kind);
+    const n = real.reduce((a, p) => a + p.points.length, 0);
+    const got = SIM.poolsOf(kind, n).map((p) => [p.food, p.spots.join(","), p.n]);
+    need(same(got, real.map((p) => [p.food, p.spots.join(","), p.points.length])),
+      `${kind}: 試算の食材の組が実装と違う: 試算 ${JSON.stringify(got)}`);
+  }
+  /* 旅枠と編集の枠を 0 にして、試算の「採集だけを回す人」を採集だけにする。開き方の違う3つの回を2日。
+     歩く秒は決め打ち（fixedWalk: ASSUME.walkPick）にし、ここも同じ秒歩いてから採る（戻りは着いて採った時刻から数える） */
+  const persona = {label: "採集だけ（見張り）", days: 2, policy: "gatherMax", start: "allOpen", fixedWalk: true,
     island: {tripSlots: 0, stoves: 1, editSlots: 0, landmarks: 1},
     sessions: [{at: 480, len: 45}, {at: 600, len: 120}, {at: 1290, len: 20}]};
   const sim = SIM.simulate(k, persona, 1);
   const A = SIM.ASSUME;
-  const take = Math.max(A.tick, Math.ceil((A.walkPick + A.actPick) / A.tick) * A.tick);
+  const take = Math.max(A.tick, Math.ceil(A.walkPick + A.actPick));
   let s = quiet(env, ctx());
   /* 試算の「趣味を全部開いた人」と同じ島民経験値にする（スタミナの上限は島民レベルで決まる。K-74） */
   s.residentXp = sim.st.ixp;
@@ -827,12 +836,14 @@ add("SIM-1 採集とスタミナの式は試算と同じ: 試算と同じ遊び�
       while (t < t1) {
         const now = T0 + t * 1000;
         const g = env.ga.gatherView(s, ISL, ME, now);
-        const p = g.points.find((x) => x.kind === "pick") ?? (g.canShake ? g.points.find((x) => x.kind === "shake") : null);
+        /* 揺する・掘るのスタミナは、着いたときに足りるかで見る（試算の take と同じ） */
+        const at = env.ga.gatherView(s, ISL, ME, now + A.walkPick * 1000);
+        const p = g.points.find((x) => x.kind === "pick") ?? (at.canShake ? g.points.find((x) => x.kind === "shake") : null);
         if (!p) {
           t += A.tick;
           continue;
         }
-        const r = act(env, s, gather(p), ctx({now}));
+        const r = act(env, s, gather(p), ctx({now: now + A.walkPick * 1000}));
         need(r.ok, `採れない（${r.why}）`);
         s = r.s;
         n += 1;
@@ -1066,8 +1077,9 @@ const breaks = {
   "st-zero": {why: "スタミナが 0 のとき、全部の操作を断る",
     patches: B("game/v4/engine", "const work = clone(s);",
       "if ((0, stamina_1.staminaNow)(s, c.now) < 1) return headOnly(false, { why: \"stamina\" }); const work = clone(s);"),
-    /* 拾う採集の戻りを 9分にしてから（K-09。2026-12-16）、試算と同じ遊び方の回はスタミナが 0 まで下がらない（SIM-1 は赤くならない） */
-    red: ["GA-2", "GA-3", "GA-4", "GA-7", "ST-3", "GA-10"]},
+    /* 揺する・掘るの戻りを 8分にしてから（K-09。2026-12-16）、試算と同じ遊び方の回は揺するでスタミナが 0 まで下がる（SIM-1 も赤くなる。
+       15分のあいだは下がらなかった） */
+    red: ["GA-2", "GA-3", "GA-4", "GA-7", "ST-3", "GA-10", "SIM-1"]},
   "st-rate": {why: "時間の戻りを K-13 の倍の速さで読む",
     patches: B("game/v4/cooldown", "stepMs: k_gen_1.K[\"K-13\"].secPerPoint * 1000", "stepMs: k_gen_1.K[\"K-13\"].secPerPoint * 500"),
     red: ["ST-4", "ST-5", "PAY-1", "SIM-1", "SIM-2", "ST-1", "ST-7"]},
@@ -1091,7 +1103,8 @@ const breaks = {
   "ga-modulo": {why: "出る食材を、場所ごとの表でなく番号の余りで決める（前の決め方）",
     patches: B("game/v4/gather", "return rows[Math.min(Math.max(Math.trunc(spot) || 0, 0), rows.length - 1)];",
       "return exports.GATHER_FOODS[kind][spot % exports.GATHER_FOODS[kind].length];"),
-    red: ["GA-9"]},
+    /* 試算の食材の組（島の場所ごとの食材から組む）とも合わなくなる（SIM-1） */
+    red: ["GA-9", "SIM-1"]},
   "ga-migrate": {why: "保存済みの場所の番号を、表の外や食材の違う場所でも読んだまま使う（置き直さない）",
     patches: B("game/v4/gather", "if (Number.isInteger(v) && poolOf(kind, i).spots.includes(v) &&\n            !used.has(v)) {",
       "if (Number.isInteger(v) && !used.has(v)) {"),

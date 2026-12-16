@@ -287,9 +287,10 @@ function play(env, o = {}) {
     if (kind === "k77") {
       const e = id.slice(4);
       const m = /^n:([a-z]+):(\d+)$/.exec(e);
-      const row = env.K["K-77"].find((x) => x.ev === e);
-      const done = Math.min(Number(m?.[2] ?? 1), env.lv.stepProgress(s, row).n);
-      const left = (m ? Number(m[2]) : 1) - done;
+      const row = k77Row(env.K, e);
+      const want = m ? Number(row.ev.split(":")[2]) : 1;
+      const done = Math.min(want, env.lv.stepProgress(s, row).n);
+      const left = want - done;
       const name = m ? PLAY[m[1]] : e === "media1" ? PLAY[pick] : e === "media2" ? PLAY[other] : e;
       s = drive(env, s, Array.from({length: left}, () => ev(name)), c());
     } else if (kind === "choose") {
@@ -385,6 +386,18 @@ function v3Doc(uid) {
 const checks = [];
 const add = (name, run) => checks.push({name, run});
 
+/**
+ * 骨組みの K-77 の手順（`k77:<ev>` の ev）に当たる K-77 の行。回数の条件（`n:<趣味>:<回数>`）は、id の回数ではなく
+ * 同じ趣味の回数の条件の行を引く（`story.ts` の k77Progress と同じ読み。id は画面との取り決めの名前で、回数は K-77 が持つ）
+ * @param {object} K K の写し
+ * @param {string} e 手順の ev
+ * @return {object | undefined} K-77 の行
+ */
+function k77Row(K, e) {
+  const m = /^n:([a-z]+):\d+$/.exec(e);
+  return K["K-77"].find((r) => r.ev === e) ?? (m ? K["K-77"].find((r) => r.ev.startsWith(`n:${m[1]}:`)) : undefined);
+}
+
 add("ST-1 章の骨組みは取り決めのとおり（章・先の章・段の趣味・段・手順の id と並び）。手順の種類は id の頭で決まり、待ちは8時間・2時間、水の量の正解は 375ml、報酬のレシピは料理の表に在る", (env) => {
   const S = env.sy;
   need(same(S.STORY.map((ch) => ch.id), Object.keys(WANT)), `章の並びが違う: ${S.STORY.map((ch) => ch.id)}`);
@@ -422,9 +435,9 @@ add("ST-1 章の骨組みは取り決めのとおり（章・先の章・段の�
   return true;
 });
 
-add("ST-2 K-77 の19行（ev）は、第1話〜第7話にちょうど1回ずつ入る（第5話の2通りは同じ組）。章の K-77 の手順の段は章の段と同じで、パンには入らない（VS-12）", (env) => {
+add("ST-2 K-77 の19行（ev）は、第1話〜第7話にちょうど1回ずつ入る（第5話の2通りは同じ組。回数の条件の手順は、id の趣味で K-77 の行を引く）。章の K-77 の手順の段は章の段と同じで、パンには入らない（VS-12）", (env) => {
   const S = env.sy;
-  const k77 = (id) => S.chapterOf(id).steps.filter((st) => st.startsWith("k77:")).map((st) => st.slice(4));
+  const k77 = (id) => S.chapterOf(id).steps.filter((st) => st.startsWith("k77:")).map((st) => k77Row(env.K, st.slice(4))?.ev ?? st.slice(4));
   const rows = env.K["K-77"].map((r) => r.ev);
   need(rows.length === 19, `K-77 が ${rows.length} 行`);
   const got = ["c1", "c2", "c3", "c4", "c5g", "c6", "c7"].flatMap(k77);
@@ -434,7 +447,7 @@ add("ST-2 K-77 の19行（ev）は、第1話〜第7話にちょうど1回ずつ�
   for (const id of MAIN) {
     const ch = S.chapterOf(id);
     for (const e of k77(id)) {
-      const row = env.K["K-77"].find((r) => r.ev === e);
+      const row = k77Row(env.K, e);
       need(row.stage === ch.stage, `${id} の ${e} が段 ${row.stage}（章は ${ch.stage}）`);
     }
   }
@@ -590,11 +603,14 @@ add("ST-6 K-77 の手順は、その行動をしたか（intro.seen）で済む�
   const v = view(env, s);
   need(v.step.step === "talk:chef.c3end", `経験値の入る順を待って、物語が止まった: ${v.step?.step}`);
   need(act(env, s, step("talk:chef.c3end")).ok, "第3話を終えられない");
-  /* 回数の条件は進みを返す（料理を40回作るの「n/40」） */
+  /* 回数の条件は進みを返す（料理を作る回数の「n/25」）。骨組みの id（画面との取り決め。`k77:n:cook:40`）は変えず、
+     回数は K-77 の行から読む（2026-12-16 に 40 → 25 に決め直した） */
   const c4 = play(env, {stop: "c4/k77:n:cook:40", bread: false}).s;
   const p = view(env, c4).step;
-  need(p.step === "k77:n:cook:40" && p.progress.need === 40 && p.progress.n === Math.min(40, c4.intro.seen.cook),
-    `回数の条件の進みが違う: ${JSON.stringify(p)}`);
+  const want = Number(k77Row(env.K, "n:cook:40").ev.split(":")[2]);
+  need(want === 25, `見本の前提: K-77 の料理の回数が ${want}`);
+  need(p.step === "k77:n:cook:40" && p.progress.need === want && p.progress.n === Math.min(want, c4.intro.seen.cook),
+    `回数の条件の進みが違う（回数は K-77 から読む）: ${JSON.stringify(p)}`);
   return true;
 });
 
@@ -1046,6 +1062,10 @@ const breaks = {
   "st-goboth": {why: "着く手順を、同じ場所を待つほかの章（パンの市場）に記録しない",
     patches: B("game/v4/story", "    for (const x of also)\n        mark(s, x, step, now);\n", ""),
     red: ["ST-21"]},
+  "st-k77count": {why: "回数の条件の手順を、id の字のとおりの K-77 の行でしか引かない（回数を K-77 から読まない）",
+    patches: B("game/v4/story", "(m ? rows.find((r) => r.ev.startsWith(`n:${m[1]}:`)) : undefined)", "undefined"),
+    /* 第4話の料理の回数の手順（id は k77:n:cook:40・K-77 は n:cook:25）が済まなくなり、第4話より先を通す確かめが全部止まる */
+    red: ["ST-3", "ST-4", "ST-6", "ST-15", "ST-16", "ST-17", "ST-19", "ST-20"]},
   "sw-place": {why: "試しの書類でなく、いまの書類に書く",
     patches: B("game/v4/serve", "route === \"trial\" ? shape_1.NAMES.trial : shape_1.NAMES.players",
       "shape_1.NAMES.players"),
