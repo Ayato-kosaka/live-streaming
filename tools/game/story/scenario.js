@@ -1045,5 +1045,150 @@ window.SCENARIO = {
         { t: "unlock", title: "レシピが開きました", body: "アクアパッツァ", icon: "img/acqua-pazza.webp" },
       ],
     },
+
+    /* ───────── 旅歩きの行き先の物語（6都市。VS-19 表4-0・表4-4） ─────────
+       始まりはレシピ屋で買う（V-C02-2）。乗り場のタカシおじさんと話す → 思い出の場面（その街に着いた回）→ 行き先が増える。
+       都市は functions/src/game/v4/content4.ts の CITIES4 の6つ（並びも同じ）。trip:matka は表4-2 の例で、本番の行き先の表に無い。 */
+    {
+      id: "trip:tirana", kind: "trip", no: 1, title: "ティラナ", city: "tirana",
+      start: "はじめから開く行き先（第2話で初めて旅に出す）", in: "c2",
+      note: "いまの行き先の表（K-25）では、ティラナとスコピエははじめから開く。第2話の思い出の場面は1つ（VS-4）のため、この物語を第2話に重ねるかは決まっていない（表4-4 の注）",
+      steps: [
+        { t: "talk", npc: "takashi", obj: "乗り場のタカシおじさんと話す", lines: [
+          { who: "takashi", text: "タカシ、旅に出るなら、まずはティラナだ" },
+          { who: "takashi", text: "あやとは北欧から着いて、空港の床で朝を待ったんだと" },
+          { who: "takashi", text: "朝焼けの街を見て、日本の田舎みたいだと言っていたそうだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/trip-tirana.webp", date: "2026年9月28日", place: "アルバニア・ティラナ",
+          title: "朝焼けの首都",
+          quote: "「日本の田舎って言われても分からへんねん」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("HjSLfg57t7E", 1620) },
+            { label: "街の案内「ティラナ」", url: `${SITE}/travel/albania/tirana` },
+          ],
+        } },
+        { t: "unlock", title: "旅歩きの行き先が増えました", body: "ティラナ（アルバニア）", icon: "img/errand-coach.webp" },
+      ],
+    },
+    {
+      id: "trip:skopje", kind: "trip", no: 2, title: "スコピエ", city: "skopje",
+      start: "レシピ屋で買う",
+      note: "いまの行き先の表（K-25）でははじめから開く。試作の第6話は、スコピエ行きの最後の1席の場面のあとに行き先を開いていた（表4-4 の注）",
+      steps: [
+        { t: "talk", npc: "takashi", obj: "乗り場のタカシおじさんと話す", lines: [
+          { who: "takashi", text: "タカシ、スコピエはいいぞ。わしとあやとが、もう一度会った街だ" },
+          { who: "takashi", text: "あやとはティラナからバスで7時間かかって、夕方に着いたそうだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/trip-skopje.webp", date: "2026年10月12日", place: "北マケドニア・スコピエ",
+          title: "バスで7時間、着いた街",
+          quote: "「なんかいい街です。平和です」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("NY9pzYrA-5o", 900) },
+            { label: "街の案内「スコピエ」", url: `${SITE}/travel/north-macedonia/skopje` },
+          ],
+        } },
+        { t: "unlock", title: "旅歩きの行き先が増えました", body: "スコピエ（北マケドニア）", icon: "img/errand-coach.webp" },
+      ],
+    },
+    {
+      id: "trip:sofia", kind: "trip", no: 3, title: "ソフィア", city: "sofia",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "takashi", obj: "乗り場のタカシおじさんと話す", lines: [
+          { who: "takashi", text: "タカシ、次はソフィアだ。ブルガリアの首都だよ" },
+          { who: "takashi", text: "あやとは朝7時のバスで、スコピエから向かったんだと" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/trip-sofia.webp", date: "2026年11月12日", place: "北マケドニア・スコピエ → ブルガリア・ソフィア",
+          title: "ソフィア行きのバスで",
+          quote: "「次はブルガリアのソフィアです」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("4izd3enURM8", 2010) },
+            { label: "街の案内「ソフィア」", url: `${SITE}/travel/bulgaria/sofia` },
+          ],
+        } },
+        { t: "unlock", title: "旅歩きの行き先が増えました", body: "ソフィア（ブルガリア）", icon: "img/errand-coach.webp" },
+      ],
+    },
+    {
+      id: "trip:bucharest", kind: "trip", no: 4, title: "ブカレスト", city: "bucharest",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "takashi", obj: "乗り場のタカシおじさんと話す", lines: [
+          { who: "takashi", text: "タカシ、ブカレストは大きいぞ。人は200万人を超える" },
+          { who: "takashi", text: "あやとはブルガリアから長いバスに揺られて、夜に着いたそうだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/trip-bucharest.webp", date: "2026年11月22日", place: "ルーマニア・ブカレスト",
+          title: "着いた夜の第一印象",
+          quote: "「この街でかい。めちゃくちゃでかい。めっちゃ都会」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("ir-qwKKlr2k", 330) },
+            { label: "街の案内「ブカレスト」", url: `${SITE}/travel/romania/bucharest` },
+          ],
+        } },
+        { t: "unlock", title: "旅歩きの行き先が増えました", body: "ブカレスト（ルーマニア）", icon: "img/errand-coach.webp" },
+      ],
+    },
+    {
+      id: "trip:timisoara", kind: "trip", no: 5, title: "ティミショアラ", city: "timisoara",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "takashi", obj: "乗り場のタカシおじさんと話す", lines: [
+          { who: "takashi", text: "タカシ、ティミショアラは乗り換えの街だ" },
+          { who: "takashi", text: "あやとは誕生日の朝、次のバスまでの4時間で街を歩いたんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/trip-timisoara.webp", date: "2026年12月6日", place: "ルーマニア・ティミショアラ",
+          title: "乗り換えの朝、クリスマスマーケットの電飾",
+          quote: "「かわいらしい街なんかちょっとドイツっぽい感じがするね」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("j1xXGb6KfDc", 1260) },
+            { label: "街の案内「ティミショアラ」", url: `${SITE}/travel/romania/timisoara` },
+          ],
+        } },
+        { t: "unlock", title: "旅歩きの行き先が増えました", body: "ティミショアラ（ルーマニア）", icon: "img/errand-coach.webp" },
+      ],
+    },
+    {
+      id: "trip:belgrade", kind: "trip", no: 6, title: "ベオグラード", city: "belgrade",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "takashi", obj: "乗り場のタカシおじさんと話す", lines: [
+          { who: "takashi", text: "タカシ、ベオグラードはセルビアの首都だ" },
+          { who: "takashi", text: "あやとが着いた日は、道という道が凍っていたそうだ。足もとに気をつけてな" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/trip-belgrade.webp", date: "2026年12月7日", place: "セルビア・ベオグラード",
+          title: "凍った街に着いた日",
+          quote: "「もう全ての道路が凍結してて」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("L0B8yAUmF04", 180) },
+            { label: "街の案内「ベオグラード」", url: `${SITE}/travel/serbia/belgrade` },
+          ],
+        } },
+        { t: "unlock", title: "旅歩きの行き先が増えました", body: "ベオグラード（セルビア）", icon: "img/errand-coach.webp" },
+      ],
+    },
+    {
+      id: "trip:matka", kind: "trip", no: 7, title: "マトカ渓谷", city: null, proposed: true,
+      start: "レシピ屋で買う",
+      note: "表4-2 の例（2026-10-24・eHBAnQF56-E 1:01:00）。本番の行き先の表（CITIES4）に無いため、足すかは中身の表の担当が決める（表4-4 の注）",
+      steps: [
+        { t: "talk", npc: "takashi", obj: "乗り場のタカシおじさんと話す", lines: [
+          { who: "takashi", text: "タカシ、スコピエからバスで行ける渓谷がある。マトカ渓谷だ" },
+          { who: "takashi", text: "あやとは紅葉の山道を、30分歩いたそうだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/trip-matka.webp", date: "2026年10月24日", place: "北マケドニア・マトカ渓谷",
+          title: "山の入り口から、紅葉の道へ",
+          quote: "「空気の味が全然違う。美味しい」",
+          links: [ { label: "配信のこの場面を見る", url: YT("eHBAnQF56-E", 3660) } ],
+        } },
+        { t: "unlock", title: "旅歩きの行き先が増えました", body: "マトカ渓谷（北マケドニア）", icon: "img/errand-coach.webp" },
+      ],
+    },
   ],
 };
