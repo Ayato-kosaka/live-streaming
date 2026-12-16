@@ -475,6 +475,12 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const up = useRef(props);
   up.current = props;
   const readyRef = useRef(onReady);
+  /**
+   * 物語の層が渡した会話の相手（`face`）。降りた直後の最初の会話は、描き手が近景に切り替わる前（物語の層の効き目は、
+   * 島の画面の近景への切り替えより先に走る）か、相手の絵が届く前に渡されて、描き手が受け取らなかった（撮影 2026-12-16）。
+   * 近景に入りかけた時・入りきった時と、描き手ができた時にもう一度渡す
+   */
+  const talkTo = useRef<string | null>(null);
   readyRef.current = onReady;
   const roster = useMemo(() => rosterOf(folk.filter((f) => f.icon), FOLK_MAX, jstDay(new Date())), [folk]);
   /** 一般住宅の番号 → 住人の絵の鍵（VU-56。えらばれやすい順に家の番号の順で。住人より家が多ければ残りは null） */
@@ -502,12 +508,16 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       ev: {
         onFocus: (id) => setFocus(id),
         onReady: () => {
+          if (talkTo.current) made?.talk(talkTo.current);
           setReady(true);
           readyRef.current();
         },
         onAction: () => runAction.current(),
         onArrive: (id) => arrive.current(id),
-        onMode: (m, phase) => up.current.onMode(m, phase),
+        onMode: (m, phase) => {
+          up.current.onMode(m, phase);
+          if (m === "near" && talkTo.current) scene.current?.talk(talkTo.current);
+        },
         onFolk: (near) => folkSeen(near && up.current.mode === "near" && hasWords(near.icon) ? near : null),
         onMove: (x, y) => {
           moved.current(x, y);
@@ -522,6 +532,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         else {
           made = s;
           scene.current = s;
+          if (talkTo.current) s.talk(talkTo.current);
           setTick((n) => n + 1);
         }
       })
@@ -1176,7 +1187,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     hold: setHeld,
     /* 物語の会話の板のあいだ、カメラを主人公と相手のまん中へ寄せ、足元を会話の割合にする（住人との立ち話と同じ描き手の
        会話のカメラ。相手の全身を板の上に見せる。VU-40。`Layer4.tsx` の `facePartner`） */
-    face: (npc) => scene.current?.talk(npc),
+    face: (npc) => {
+      talkTo.current = npc;
+      scene.current?.talk(npc);
+    },
   };
 
   /* ------------------------------------------------------------ 画面 */

@@ -32,7 +32,8 @@
  *             phone）の会話の板（板・顔・名札）にかからない。第1話の最初の会話（降り立つ点のまわり）・第3話のシェフおじ・第5話の
  *             ネクストレベルニキ（話せる近さ `ARRIVE` の楕円のどこから話しても）。
  *             物語の層が会話の相手を島の画面へ渡し（`Layer4.tsx` の `facePartner`）、島の画面が描き手の会話のカメラ（主人公と
- *             相手のまん中・足元 `FOOT_TALK`）に渡す。渡さなければ、カメラは主人公を足元 `FOOT` に置いたままとみて測る
+ *             相手のまん中・足元 `FOOT_TALK`）に渡す。島の画面は相手を覚え、描き手が近景に切り替わった時にもう一度渡す
+ *             （降りた直後の最初の会話は、近景への切り替えより先に渡る。撮影 2026-12-16 の `phone-new-field`）。渡さなければ、カメラは主人公を足元 `FOOT` に置いたままとみて測る
  *             （前は案内鳥の下半分が最初の会話の板に隠れた。受入の審査 2026-12-16）
  * 13. scale   人と物の縮尺（決定の記録 0095・`docs/island-design.md` 2章 表2-1）。物差しは主人公の背（`AVATAR_H`）。施設の主は
  *             0.65〜0.8 倍・案内鳥は 0.55〜0.65 倍。市場の屋台は、幕の下の縁（絵の背に対する割合 `EAVE`。絵の上に 5% 刻みの線を
@@ -147,6 +148,8 @@ const BREAKS = [
   ["memdark", "memtall", "v4/story/memoryArt.ts", "dark / side >= 0.98 && peak < 48 && lit / mid >= 0.1;", "dark / side >= 0.98 && peak < 48;"],
   /* 物語の層が、会話の相手を島の画面へ渡さない（カメラは主人公を足元 0.62 に置いたまま。案内鳥の下半分が板に隠れる） */
   ["talkface", "talkview", "layer4", "    hostRef.current.face?.(partner);\n", "\n"],
+  /* 近景に切り替わった時に、会話の相手を渡し直さない（降りた直後の最初の会話で、描き手がまだ遠景にいて受け取らない） */
+  ["talklate", "talkview", "isle4", '          if (m === "near" && talkTo.current) scene.current?.talk(talkTo.current);\n', ""],
   /* 会話の足元を、歩くときと同じ 0.62 にする（まん中へ寄せても、相手の足が板にかかる） */
   ["talkfoot", "talkview", "layout.ts", "export const FOOT_TALK = 0.5;", "export const FOOT_TALK = 0.62;"],
   /* 屋台を 1.75 倍に止める（黄色の幕の下の縁が主人公の頭の高さ） */
@@ -630,7 +633,10 @@ function check(src, M) {
     const layer = bare(src.layer4);
     const isle = bare(src.isle4);
     const passes = layer.includes("hostRef.current.face?.(partner);") && /const partner = near \? facePartner\(shown\) : null;/.test(layer);
-    const wired = isle.includes("face: (npc) => scene.current?.talk(npc),");
+    /* 島の画面は受け取った相手を覚え、描き手が近景に切り替わった時にもう一度渡す（物語の層の効き目は、近景への切り替えより先に走る） */
+    const wired =
+      isle.includes("face: (npc) => {\n      talkTo.current = npc;\n      scene.current?.talk(npc);") &&
+      isle.includes('if (m === "near" && talkTo.current) scene.current?.talk(talkTo.current);');
     const midCam = scene.includes("const gx = talkF ? (me.x + talkF.x) / 2 : me.x;") && scene.includes("const gy = talkF ? (me.y + talkF.y) / 2 : me.y;");
     const talkFoot = scene.includes("return talkF ? FOOT_TALK : FOOT;");
     const framed = passes && wired && midCam && talkFoot;
