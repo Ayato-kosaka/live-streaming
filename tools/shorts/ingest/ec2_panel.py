@@ -14,8 +14,9 @@ Chrome でも watch ページが `LOGIN_REQUIRED`）。ログイン済みの Chr
 読むのは**その返事だけ**（Network.getResponseBody）。動画は止め、ほかの操作はしない。
 返事の区切りは秒までの時刻（`timestamp`。ms は無い）と字。
 """
-import sys, json, time, base64
-sys.path.insert(0, "/home/ubuntu/cdp")
+import sys, json, time, base64, os
+# cdp.py のある場所で起こす（呼ぶ側の stream_panel.py grab が cd してから回す）
+sys.path.insert(0, os.getcwd())
 from cdp import up, tab
 
 def secs(ts):
