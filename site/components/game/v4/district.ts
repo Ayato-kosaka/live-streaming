@@ -278,7 +278,7 @@ const GATHER_NEAR: XY = GATHER4.pick.reduce((a, p) => (Math.hypot(p[0] - TERMINA
 const FRED_AT: XY = [I.recipe.stand[0] - 54, I.recipe.stand[1] - 6];
 const NEXTLEVEL_AT: XY = [INN.stand[0] + 40, INN.stand[1] - 18];
 const KITCHEN_AT: XY = [COURTYARD.x, COURTYARD.y + 35];
-const CHEF_AT: XY = [COURTYARD.x + 180, COURTYARD.y + 35];
+const CHEF_AT: XY = [COURTYARD.x + 180, COURTYARD.y + 30];
 /**
  * 乗り場の主（案内鳥とタカシおじさん）。広場の南の口の車寄せ（`terminal-apron`）の中、南北の大通り（avenue-c。幅 150）の
  * **両側の歩道の帯**（車道の外。`layout.ts` の `onCarriage`）に、通りをはさんで向かい合って立てる。立つ所と降り立つ点はあける。

@@ -173,7 +173,7 @@ const BREAKS = [
   /* 会話の足元を、歩くときと同じ 0.62 にする（まん中へ寄せても、相手の足が板にかかる） */
   ["talkfoot", "talkview", "layout.ts", "export const FOOT_TALK = 0.5;", "export const FOOT_TALK = 0.62;"],
   /* シェフおじを中庭のまん中（前の位置。ニキと南北に 87 で並ぶ）に戻す（ニキの横でシェフおじの頭がスタミナの裏、シェフおじの横でニキが「自動で歩く」の裏） */
-  ["chefmid", "talkview", "v4/district.ts", "const CHEF_AT: XY = [COURTYARD.x + 180, COURTYARD.y + 35];", "const CHEF_AT: XY = [COURTYARD.x, COURTYARD.y - 20];"],
+  ["chefmid", "talkview", "v4/district.ts", "const CHEF_AT: XY = [COURTYARD.x + 180, COURTYARD.y + 30];", "const CHEF_AT: XY = [COURTYARD.x, COURTYARD.y - 20];"],
   /* 屋台を 1.75 倍に止める（黄色の幕の下の縁が主人公の頭の高さ） */
   ["stallk", "scale", "art.ts", "export const K_STALL4 = 0.2;", "export const K_STALL4 = 0.175;"],
   /* Ver.4 の島の屋台1台を、いまの島の鍵（小物の縮尺）で置く */
