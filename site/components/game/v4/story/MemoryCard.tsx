@@ -11,11 +11,16 @@
  * 写真の枠は 16:9 で先に場所を取る（`.st4-mem-frame` の `aspect-ratio`。`<img>` にも `width`・`height`）ので、
  * 写真の読み込みが遅くても、下の字が跳ねない。
  *
+ * **縦の配信は縦の枠（9:16）で、左右の黒い帯なしで見せる。** 縦の配信の YouTube の画（4:3）は、まん中に縦の画、左右に黒い帯が
+ * 付く。前は 16:9 の枠いっぱいに敷いて、帯がそのまま見えた。開いたときに同じ画を CORS で1枚読み（`i.ytimg.com` は
+ * `access-control-allow-origin: *`。2026-12-16 に確かめた）、左右が黒い帯なら（`memoryArt.ts` の `pillarboxed`）、枠を縦にして
+ * 画をまん中で切って敷く（帯の外だけが残る）。押したあとの埋め込みも同じ縦の枠。読めなければ 16:9 のまま。
+ *
  * **チャットのコメントは出さない**（U-S1 が未決。台本にも持たない）。
  */
 
-import { useState, type SyntheticEvent } from "react";
-import { memoryArts, THUMB_MIN_W } from "./memoryArt";
+import { useEffect, useState, type SyntheticEvent } from "react";
+import { memoryArts, memoryThumb, pillarboxed, THUMB_MIN_W } from "./memoryArt";
 import { Say } from "./Talk";
 import { dateLabel, MEMORY_PHOTO, memoryHref, timeLabel, type Memory } from "./script";
 import "./memory4.css";
@@ -36,11 +41,42 @@ export default function MemoryCard({ m, busy, onDone }: Props) {
   const loaded = (e: SyntheticEvent<HTMLImageElement>) => {
     if (art.kind === "thumb" && e.currentTarget.naturalWidth < THUMB_MIN_W) next();
   };
+  /* 縦の配信か（その配信の YouTube の画の左右が黒い帯か）。画を縮めて画素を読む。読めなければ横のまま */
+  const [tall, setTall] = useState(false);
+  useEffect(() => {
+    const src = memoryThumb(m.video);
+    if (!src) return;
+    let live = true;
+    const probe = new Image();
+    probe.crossOrigin = "anonymous";
+    probe.referrerPolicy = "no-referrer";
+    probe.onload = () => {
+      if (!live || probe.naturalWidth < THUMB_MIN_W) return;
+      try {
+        const c = document.createElement("canvas");
+        c.width = 48;
+        c.height = 36;
+        const g = c.getContext("2d", { willReadFrequently: true });
+        if (!g) return;
+        g.drawImage(probe, 0, 0, c.width, c.height);
+        if (pillarboxed(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height)) setTall(true);
+      } catch {
+        /* 画素を読めない（CORS を許さない返事）ときは横の枠のまま */
+      }
+    };
+    probe.src = src;
+    return () => {
+      live = false;
+      probe.onload = null;
+    };
+  }, [m.video]);
+  /* 縦の枠にするのは、YouTube の画と、押したあとの埋め込みだけ（写真と題の絵は 16:9 のまま） */
+  const tallFrame = tall && (play || art.kind === "thumb");
   return (
     <div className="st4-memwrap">
       {m.lead ? <Say line={m.lead} /> : null}
       <figure className="st4-mem">
-        <div className="st4-mem-frame">
+        <div className="st4-mem-frame" data-tall={tallFrame ? "1" : undefined}>
           {play ? (
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${m.video}?start=${m.at}&autoplay=1&rel=0&playsinline=1`}

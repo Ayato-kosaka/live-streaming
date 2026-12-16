@@ -479,7 +479,7 @@
 }
 .st4-talk {
   position: relative;
-  padding: 30px 18px 14px;
+  padding: 50px 18px 14px;
 }
 .st4-talk-head {
   position: absolute;
@@ -491,6 +491,9 @@
   gap: 8px;
   pointer-events: none;
 }
+/* 「スキップ」は板の中の右上（VU-40「板の右上」）。前は板の上のふちから上へ 40 はみ出して島の上に浮き、板のすぐ上に立つ
+   案内鳥を隠した（受入の撮影の審査 2026-12-16 `field`）。頭の段の下のふち（板の上から 30）より 16 下げて、板の上から 6〜46 に置き、
+   本文はその下（50）から始める */
 /* 名前の札と「スキップ」は1行のまま（縮めない）。長い名前（ネクストレベルニキ）が「ネクストレベルニ／キ」、
    「スキッ／プ」と2行に割れていた（受入の巡回の録画 2026-12-15・縦持ち 390） */
 .st4-talk-head .st4-face {
@@ -508,9 +511,9 @@
 .st4-skip {
   flex: none;
   white-space: nowrap;
-  margin: 0 0 22px auto;
+  margin: 0 0 -16px auto;
   min-width: 88px;
-  min-height: 48px;
+  min-height: 40px;
   padding: 0 16px;
   border: 2px solid var(--frame);
   border-radius: var(--r-pill);
