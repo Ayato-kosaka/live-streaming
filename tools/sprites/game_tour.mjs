@@ -1620,6 +1620,48 @@ export function judgePlay(row) {
 const STOVE_ORDER = [/いま押す$/, /を受け取る$/, /片づける$/, /火にかける$/];
 
 /**
+ * **美食家の問いで選ぶ項目**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。画面に出ている字だけで選ぶ:
+ * 項目の字とヒントの字に、ひらがなでない字（漢字・カタカナ・英数）が2字続けて同じ並びで出れば、その項目を選ぶ。
+ * 助詞・語尾のひらがなだけの重なりは数えない。重なる項目が無ければ、はじめの項目を1つ選ぶ（何も選ばずに答えない）
+ * @param {string[]} opts 項目の字（画面の並び）
+ * @param {string | null} hint ヒントの字（開いていなければ null）
+ * @return {number[]} 選ぶ項目の番号
+ */
+export function quizPicks(opts, hint) {
+  const h = String(hint ?? "");
+  const runs = (s) => String(s ?? "").match(/[^\p{Script=Hiragana}\s\p{P}]{2,}/gu) ?? [];
+  const hit = (s) => runs(s).some((r) => [...r].some((_, k, cs) => k + 1 < cs.length && h.includes(cs[k] + cs[k + 1])));
+  const out = opts.map((o, i) => (hit(o) ? i : -1)).filter((i) => i >= 0);
+  return out.length ? out : opts.length ? [0] : [];
+}
+
+/**
+ * **施設の画面の中で、通しのプレイが次に押すもの**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。
+ * 板の金のボタンを2回まで押す決まりの外で、遊ぶ人と同じ手で進める画面だけを受け持つ（ほかは null を返し、いままでの押しかた）。
+ * - **料理通りの店の問い**（`screens/place/Eatery4.tsx`。正しいものを全部選んで「こたえる」が3問）: ヒントを開いて読み
+ *   （料理通りの店のヒントは点を引かない）、`quizPicks` で選んだ組に合わせて項目を押し、そろったら「こたえる」。答え合わせと
+ *   「ぜんぶの問題に答えたよ」は下のボタン（「つぎの問題」「けっかを見る」）。食べ終えたカードが出たら板を閉じる
+ *   （物語の「選んだ趣味を1回やる」と、デイリーの「店で食べる」は食べ終えた時点で進む。全部まちがえても星1の素材で終える。V-C05-4）。
+ *   **口の答え（正しい項目）は覗かない**: 正しい項目は答えて判定したあとにだけ口が返す（V-C05-11）。読むのは画面の字だけ
+ * - **塔の撮影**（`screens/place/Tower4.tsx`。手ぶれする枠をシャッターで撮るのが3回）: シャッターが押せるときに押す。
+ *   撮った直後の押せないあいだは待つ（金のボタンが無いので、いままでの押しかたでは板を閉じていた）。撮れた写真のカードが出たら
+ *   板を閉じる（「選ばなかった趣味を1回やる」は撮り終えた時点で進む）
+ * @param {object | null} p 画面の様子（`lookPlace`）
+ * @return {{ kind: "hint" | "answer" | "next" | "close" | "shoot" | "wait" } | { kind: "toggle", i: number } | null} 押すもの
+ */
+export function placeMove(p) {
+  if (!p) return null;
+  if (p.place === "tower") return p.done ? { kind: "close" } : p.shutter === "on" ? { kind: "shoot" } : p.shutter === "off" ? { kind: "wait" } : null;
+  if (p.place !== "diner" || !p.phase) return null;
+  if (p.phase === "done") return { kind: "close" };
+  if (p.phase !== "ask") return { kind: "next" };
+  if (!p.hint && p.hintButton) return { kind: "hint" };
+  const want = quizPicks(p.opts.map((o) => o.text), p.hint);
+  const i = p.opts.findIndex((o, k) => o.on !== want.includes(k));
+  return i >= 0 ? { kind: "toggle", i } : { kind: "answer" };
+}
+
+/**
  * 通しのプレイが読む、画面のもう少しの様子（`look` の外に置く。受入の巡回の静止画は使わない）:
  * - `hudAim`: HUD のボタンに付いた目的地の印（`data-aim`。島に行き先を持たない手順で、画面が指しているボタン）
  * - `bandWait`: 帯が「また実るのを待つ」の形か（`data-wait`。採集の生え直しを待っている）
@@ -1639,6 +1681,76 @@ async function lookPlay(page) {
       };
     })
     .catch(() => ({ hudAim: null, bandWait: false, picks: 0, picked: false }));
+}
+
+/**
+ * 施設の画面の様子（`placeMove` が読む）。**画面の字と押せるかだけを読む**（口の答え・確かめの口は読まない）:
+ * - 料理通りの店（`.pl4[data-place="diner"]`）: 段（問い `ask`・答え合わせ `review`・全部答えた `finish`・食べ終えた `done`）、
+ *   問いの字、ヒントの字（開いていれば）、ヒントのボタンが在るか、項目の字と選んでいるか
+ * - 塔（`.pl4[data-place="tower"]`）: シャッターが押せるか（`on`・`off`。無ければ null）と、撮れた写真のカードが出ているか
+ * @param {import("playwright-core").Page} page 画面
+ * @return {Promise<object | null>} 様子
+ */
+async function lookPlace(page) {
+  return page
+    .evaluate(() => {
+      const vis = (el) => !!el && el.getClientRects().length > 0;
+      const place = document.querySelector(".u4-full .pl4[data-place]")?.getAttribute("data-place") ?? null;
+      if (place === "tower") {
+        const b = document.querySelector(".u4-full .tw4-shutter");
+        return { place, done: !!document.querySelector(".u4-full .tw4-done"), shutter: vis(b) ? (b.disabled ? "off" : "on") : null };
+      }
+      if (place !== "diner") return place ? { place } : null;
+      const sec = document.querySelector(".u4-full .ea4-q");
+      const foot = [...document.querySelectorAll(".u4-full .pl4-foot button.u4-btn")].filter(vis).map((b) => b.textContent.trim());
+      const phase = document.querySelector(".u4-full .ea4-done")
+        ? "done"
+        : sec
+          ? sec.classList.contains("is-review") ? "review" : "ask"
+          : foot.includes("けっかを見る") ? "finish" : null;
+      const h = sec?.querySelector(".ea4-hint");
+      return {
+        place,
+        phase,
+        q: sec?.querySelector(".ea4-qt")?.textContent.trim() ?? null,
+        hint: vis(h) ? h.textContent.replace(/\s+/g, " ").trim() : null,
+        hintButton: vis(sec?.querySelector(".ea4-hint-b")),
+        opts: [...(sec?.querySelectorAll(".ea4-opts .ea4-opt") ?? [])].map((o) => ({
+          text: (o.querySelector("span:not(.ea4-box)")?.textContent ?? o.textContent).trim(),
+          on: o.getAttribute("aria-pressed") === "true",
+        })),
+      };
+    })
+    .catch(() => null);
+}
+
+/**
+ * `placeMove` の1手を画面で押す。
+ * @param {import("playwright-core").Page} page 画面
+ * @param {{ kind: string, i?: number }} m 押すもの
+ * @return {Promise<void>}
+ */
+async function pressPlace(page, m) {
+  const foot = ".u4-full .pl4-foot button.u4-btn:not(:disabled)";
+  if (m.kind === "hint") await page.click(".u4-full .ea4-q .ea4-hint-b", { timeout: 3000 }).catch(() => {});
+  else if (m.kind === "toggle") await (await page.$$(".u4-full .ea4-opts button.ea4-opt"))[m.i]?.click({ timeout: 3000 }).catch(() => {});
+  else if (m.kind === "answer" || m.kind === "next") await page.click(foot, { timeout: 3000 }).catch(() => {});
+  else if (m.kind === "shoot") {
+    /* 遊ぶ人と同じく、手ぶれする枠が名所の影に重なるのを待って押す（画面の枠と影の位置だけを見る。4秒で重ならなければそのまま押す） */
+    await page
+      .waitForFunction(
+        () => {
+          const f = document.querySelector(".u4-full .tw4-frame:not(.is-ghost)")?.getBoundingClientRect();
+          const g = document.querySelector(".u4-full .tw4-shape")?.getBoundingClientRect();
+          if (!f || !g) return true;
+          return Math.hypot(f.x + f.width / 2 - (g.x + g.width / 2), f.y + f.height / 2 - (g.y + g.height / 2)) <= f.width * 0.15;
+        },
+        null,
+        { timeout: 4000, polling: 40 },
+      )
+      .catch(() => {});
+    await page.click(".u4-full .tw4-shutter:not(:disabled)", { timeout: 3000, force: true }).catch(() => {});
+  }
 }
 
 /**
@@ -1790,6 +1902,8 @@ async function tutorial(t, goal = "end", floor = undefined) {
     for (const h of me?.hobbies ?? []) if (h.open && !hobbies[h.id]) hobbies[h.id] = { sec: sec(), level: me.resident?.level ?? null, by: h.by };
   };
   let sig = "";
+  /* 施設の画面の問い・撮影の進み（`placeMove` の画面が替わったら、止まりの時計を戻す） */
+  let placeSig = "";
   let anchor = null;
   /* 待ちのあいだに進める1回の幅（コンロは合図（3秒）を飛ばさない幅。ほかは旅・採集の戻りの秒に比べて十分小さい幅） */
   const tickClock = async (s) => advance(t, /調理中/.test(s.wait ?? "") ? 1500 : 20_000);
@@ -1894,6 +2008,25 @@ async function tutorial(t, goal = "end", floor = undefined) {
         /* 合図の出ているコンロは揺れ続ける（`kc4-shake`）ので、Playwright の「止まるまで待つ」を外して押す（待つと3秒の合図を逃す） */
         await page.click(`${SEL.stove}[aria-label="${lab.replace(/"/g, '\\"')}"]`, { timeout: 3000, force: true }).catch(() => {});
         await sleep(/いま押す$/.test(lab) ? 150 : 700);
+        continue;
+      }
+      /*
+       * 料理通りの店の問い・塔の撮影: 画面の字だけで、遊ぶ人と同じ手で進める（`placeMove`）。金のボタンを2回まで押して閉じる
+       * 決まりでは、問いの画面でヒントと「こたえる」を押したところで板を閉じ、第5話の「選んだ趣味を1回やる」で止まった
+       * （長い回 2026-12-16）。問いの段・問いの字・シャッターが替わったら進んでいる（止まりの時計を戻す）
+       */
+      const ps = await lookPlace(page);
+      const pm = placeMove(ps);
+      if (pm) {
+        const pk = JSON.stringify([ps.place, ps.phase ?? null, ps.q ?? null, ps.shutter ?? null, ps.done ?? null]);
+        if (pk !== placeSig) {
+          placeSig = pk;
+          idleFrom = tick;
+        }
+        dbg(`${sec()}秒 ${ps.place} ${ps.phase ?? ps.shutter ?? ""} → ${pm.kind}${pm.kind === "toggle" ? ` ${pm.i}` : ""}`);
+        if (pm.kind === "close") await op(t, ["close"]);
+        else await pressPlace(page, pm);
+        await sleep(pm.kind === "toggle" || pm.kind === "wait" ? 300 : pm.kind === "shoot" ? 1100 : (t.pace ?? 900));
         continue;
       }
       if (holds) {
