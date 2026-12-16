@@ -17,9 +17,11 @@
  * - 最初のレシピ（V-B04-3）は、K-66 の `recipe` が名指す料理（いまはレーズンとくるみのパン。小麦2・はちみつ1。
  *   拾う食材だけ）。いまの版の表の `starter` の印（ほったらかしパン）は読まない（物語の仕様 VS-16。いまの版の
  *   表は切り替えまで触らない）
- * - **物語で開くレシピ**（V-C03-7。`content4.ts` の `STORY_RECIPES4`。Ver.4 では暗殺者のパスタと
- *   ほったらかしパン）は、レシピ屋に並べず、コインで買えない。物語の手順から `openStoryRecipe` で開く
- *   （VS-15・VS-19）
+ * - **どのレシピにも物語がある**（V-C03-7・物語の仕様 VS-19。決定の記録 0092）: レシピ屋で買う（K-33）と、
+ *   そのレシピの物語（`recipe:<料理>`。`items.ts`）が始まり、物語の最後の手順で `giveRecipe` が開く
+ * - **章が渡すレシピ**（`content4.ts` の `CHAPTER_ITEMS4.recipe`。第3話の暗殺者のパスタ）は、章が物語を兼ね、
+ *   レシピ屋に並べず、コインで買えない（VS-15）。ほったらかしパンは第3話のあと並ぶ（VS-20。`items.ts` の
+ * `SHELF_AFTER4`）
  * - レシピ屋に並ぶ幅は、クッキングの習熟度で決まる（開く習熟度 ≦ レベル。いまの G-113 の形）。値段は K-33
  *
  * ## 島のコンロの1品（V-C03-1〜V-C03-6・V-C03-8・V-C03-11・V-X08）
@@ -58,13 +60,14 @@ import {GAME_RECIPES, recipeLevel} from "../rules.gen";
 import {addItem4} from "./bag";
 import {food4, level4} from "./catalog";
 import {
+  CHAPTER_ITEMS4,
   DISH_SWAPS4,
   NEW_DISHES4,
   PET_FOOD4,
-  STORY_RECIPES4,
 } from "./content4";
 import {rng} from "./daily";
 import {GATHER_FOODS} from "./gather";
+import {shelfReady4, storyId4} from "./items";
 import {K} from "./k.gen";
 import {type World4} from "./level";
 import {starCap, starMult} from "./quality";
@@ -83,8 +86,9 @@ export type Recipe4 = {
   /** 最初のレシピ（はじめの配りもの。K-66 の `recipe`。V-B04-3） */
   starter: boolean;
   /**
-   * 物語で開くレシピか（V-C03-7。`content4.ts` の `STORY_RECIPES4`）。印のあるレシピはレシピ屋に並ばず、
-   * コインで買えない
+   * 章が渡すレシピか（V-C03-7。`content4.ts` の `CHAPTER_ITEMS4.recipe`。第3話の暗殺者のパスタ）。印のあるレ
+   * シピは
+   * 章が物語を兼ね、レシピ屋に並ばず、コインで買えない。ほかのレシピは、買うと物語が始まる（`items.ts`）
    */
   story: boolean;
   /**
@@ -143,14 +147,14 @@ export const RECIPES4: readonly Recipe4[] = GAME_RECIPES.map((r) => ({
   tier: Math.min(TIERS, Math.max(1, recipeLevel(r.slug))),
   uses: swapCityFoods(r.slug, foodsOf(r.uses)),
   starter: r.slug === STARTER,
-  story: !!STORY_RECIPES4[r.slug],
+  story: !!CHAPTER_ITEMS4.recipe[r.slug],
   pet: PET_FOOD4[r.slug]?.ok === true,
 })).concat(NEW_DISHES4.map((d) => ({
   id: d.id,
   tier: Math.min(TIERS, Math.max(1, d.tier)),
   uses: {...d.uses},
   starter: d.id === STARTER,
-  story: !!STORY_RECIPES4[d.id],
+  story: !!CHAPTER_ITEMS4.recipe[d.id],
   pet: PET_FOOD4[d.id]?.ok === true,
 })));
 
@@ -557,8 +561,9 @@ export function recipePrice4(r: Recipe4): number {
 }
 
 /**
- * レシピ屋にいま並ぶレシピ（持っていない・物語で開くレシピでない・開く習熟度がクッキングの習熟度以下。
- * V-C03-7）。
+ * レシピ屋にいま並ぶレシピ（持っていない・章が渡すレシピでない・開く習熟度がクッキングの習熟度以下。V-C03-7）。
+ * 物語を始めた（買った）レシピと、並ぶのを待つレシピ（ほったらかしパンは第3話のあと。`items.ts` の `SHELF_AFTER4`）は
+ * 並べない。
  * @param {Life4} s 書類
  * @return {Recipe4[]} 並び（開く習熟度の低い順、同じ段は表の順）
  */
@@ -566,24 +571,24 @@ export function shelf(s: Life4): Recipe4[] {
   const lv = cookLevel(s);
   const own = new Set(s.recipes ?? []);
   return RECIPES4.filter((r) => !own.has(r.id) && !r.story && r.tier <= lv)
+    .filter((r) => shelfReady4(s, storyId4("recipe", r.id)))
     .sort((a, b) => a.tier - b.tier);
 }
 
 /**
- * **物語で開くレシピを1つ開く**（V-C03-7・物語の仕様 VS-15・VS-19・VS-20。物語の手順
- * `reward:recipe:<料理>` から呼ぶ）。書類のレシピの欄（`recipes`）に足すだけで、コイン・袋・島民経験値・
- * 趣味の経験値・行動の数えには触らない（物語の報酬はレシピだけ）。画面とサーバーを知らない純粋な関数で、
- * 書類は呼ぶ側が写したものを渡す。
+ * **物語の最後の手順で、レシピを1つ開く**（V-C03-7・物語の仕様 VS-15・VS-19・VS-20。物語の手順
+ * `reward:recipe:<料理>` から呼ぶ。章が渡すレシピも、レシピ屋で買ったレシピの物語も同じ口）。書類のレシピの欄
+ * （`recipes`）に足すだけで、コイン・袋・島民経験値・趣味の経験値・行動の数えには触らない（物語の報酬はレシピだけ）。
+ * 画面とサーバーを知らない純粋な関数で、書類は呼ぶ側が写したものを渡す。
  * - もう持っている（2回目・いまの版から持ち越した）ときは何も変えない
- * - 物語で開くレシピの印（`STORY_RECIPES4`）の無い料理・表に無い料理は開かない（レシピ屋で買うものを
- *   物語の口から開かせない）
+ * - 表に無い料理は開かない
  * @param {Life4} s 書類（新しく開いたときだけ `recipes` を書き換える）
- * @param {string} id 料理（`STORY_RECIPES4` の鍵）
- * @return {boolean} 新しく開いたら true（持っていた・物語で開くレシピでなければ false）
+ * @param {string} id 料理
+ * @return {boolean} 新しく開いたら true（持っていた・表に無ければ false）
  */
-export function openStoryRecipe(s: Life4, id: string): boolean {
+export function giveRecipe(s: Life4, id: string): boolean {
   const r = recipe4(id);
-  if (!r || !r.story) return false;
+  if (!r) return false;
   const own = Array.isArray(s.recipes) ? s.recipes : [];
   if (own.includes(r.id)) return false;
   s.recipes = [...own, r.id];

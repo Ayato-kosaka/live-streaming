@@ -60,7 +60,10 @@ import {
   kindsOf,
   type Project4,
 } from "./catalog";
+import {CHAPTER_ITEMS4, CITIES4} from "./content4";
+import {storyId4} from "./items";
 import {K} from "./k.gen";
+import {cityLevel} from "./travel";
 import {
   COUNTS4,
   DATA_VERSION,
@@ -480,6 +483,11 @@ function convertPlayer(raw: Data, ctx: Ctx): PlayerOut {
   };
   if (isObj(raw.xp)) for (const r of ["R10", "R11", "R12", "R13"]) rows.add(r);
 
+  /* --- 行き先（V-C09-5 の形。決定の記録 0092）: 切り替えの時点で行けた都市（旅歩きのレベルで開いていた都市）は、
+     物語を見ずに持ったままにする（その街の物語を終えた記録 `trip:<都市>` を書く）。レシピ（R07）とペット（R23）は
+     欄のまま持ち越すので、物語の記録は書かない。美食家と名所写真家は切り替えで開かない（VM-15）ので、持ち越すものは無い */
+  const kept = keptTrips4(xp.travel, now);
+
   /* --- 図鑑・最高品質・見た印（VM-20） */
   const dex: Record<string, number> = {};
   for (const [k, t] of Object.entries(life1.dex)) {
@@ -587,7 +595,7 @@ function convertPlayer(raw: Data, ctx: Ctx): PlayerOut {
     rares: clone(raw.rares ?? {}),
     decks: {},
     intro: {done: {}},
-    story: {done: {}},
+    story: {done: kept},
     coins: life1.coins + refund,
     bag,
     bagAt,
@@ -603,6 +611,24 @@ function convertPlayer(raw: Data, ctx: Ctx): PlayerOut {
     if (raw[k] !== undefined) doc[k] = clone(raw[k]);
   }
   return {kind: "write", doc, rows: [...rows].sort()};
+}
+
+/**
+ * **切り替えの時点で行けた都市の、物語を終えた記録**（V-C09-5 の形。決定の記録 0092）。章が渡す頭の都市は
+ * 書かない（もとから持っている）。
+ * @param {number} travelXp 移した旅歩きの経験値
+ * @param {number} now 移行の時刻
+ * @return {Record<string, number>} `story.done` に置く記録
+ */
+export function keptTrips4(travelXp: number, now: number):
+  Record<string, number> {
+  const lv = level4(travelXp);
+  const out: Record<string, number> = {};
+  CITIES4.forEach((c, i) => {
+    if (CHAPTER_ITEMS4.trip[c.id] || cityLevel(i) > lv) return;
+    out[storyId4("trip", c.id)] = now;
+  });
+  return out;
 }
 
 /* ================================================================ 島 */
