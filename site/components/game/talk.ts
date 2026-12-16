@@ -31,6 +31,64 @@ export function sayable(t: string): boolean {
   return t.trim().length > 0 && !PICTO.test(t) && !NAMEISH.test(t);
 }
 
+/** 頭の時刻のあいさつ（「こんばんはー。」「おはよう、」「こんにちは！」など。続く句読点・空きまで） */
+const HELLO_AT = /^(?:おはよう(?:ございます)?|こんにちは|こんばんは)[ーぁ〜～っ]*[。、！!？?\s　]*/u;
+/** 終わりの夜のあいさつ（「〜。おやすみなさい」。「おやすみの日」のような言葉の中の「おやすみ」は残す） */
+const NIGHT_END = /(?:^|(?<=[。、！!？?\s　]))おやすみ(?:なさい)?[ーぁ〜～]*[。！!]*$/u;
+/**
+ * **住人は時刻のあいさつを言わない**（頭の「おはよう・こんにちは・こんばんは」と、終わりの「おやすみなさい」を外す）。
+ * 島の中の時刻は案内鳥の台本（第1話は「おはよう」）が持つ。住人の言葉は配信のチャットの口調を写しているので夜のあいさつが
+ * 多く、案内鳥が「おはよう」と言った直後に住人が「こんばんはー」と言い、同じ時刻にあいさつが食い違った（受入の審査
+ * 2026-12-16 `phone-story-c1-folk`）。口調（語尾・のばし）は残し、あいさつの語だけを外す。外して何も残らなければ空
+ * @param t 元の言葉
+ * @return 時刻のあいさつを外した言葉
+ */
+export function timeless(t: string): string {
+  return t.replace(HELLO_AT, "").replace(NIGHT_END, "").trim();
+}
+
+/** 言葉の切れ目（語）。無い環境（古い端末）では切らない */
+const WORDS: Intl.Segmenter | null = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter("ja", { granularity: "word" }) : null;
+/** 前の塊に付ける字（閉じのかっこ・句読点・のばし） */
+const TAIL = /^[、。，．！？!?」』）)\]】ー〜～…・]+$/u;
+/** 文の切れ目（このあとのひらがなは、新しい塊の頭） */
+const STOP_END = /[、。，．！？!?]$/u;
+const KANA_ONLY = /^[\p{Script=Hiragana}ー]+$/u;
+const DIGITS_END = /[0-9０-９]$/u;
+/** 次の語と同じ塊にする頭（「お久しぶり」の「お」、「この場所」の「この」） */
+const LEAD = /^(?:お|ご|この|その|あの|どの|こんな|そんな|あんな)$/u;
+/** 開いたまま閉じていないかっこの数 */
+const opened = (s: string) => (s.match(/[「『（(【]/gu)?.length ?? 0) - (s.match(/[」』）)】]/gu)?.length ?? 0);
+/** 1つの塊の字数の上限（会話の板の1行は、幅 360 のスマホで 11 字前後。これより長い塊は、板が中で折る） */
+export const PHRASE_MAX = 11;
+/**
+ * **会話の板の言葉を、折ってよい塊に分ける**（文節のような塊。板は塊と塊のあいだでだけ折る）。
+ * 前は字のどこでも折れて「見るとい／いよ」と語の中で切れた（受入の審査 2026-12-16 `phone-story-c1-folk`）。
+ * 語（`Intl.Segmenter`）を並べ、ひらがなだけの語（助詞・送りがな・語尾）・閉じのかっこ・句読点は前の塊に付け、
+ * 開いたかっこの中・「お」「この」のような頭（これは前に付けず、新しい塊の頭）・数字のあとの漢字（「12日間」）は次の語と同じ塊にする。句読点のあとは新しい塊。
+ * 付けると `PHRASE_MAX` を越えるときは語の切れ目で分ける（閉じのかっこ・句読点は越えても前に付ける）。塊をつなぐと元の言葉
+ * @param t 言葉
+ * @return 塊（Segmenter が無ければ言葉そのもの1つ）
+ */
+export function talkPhrases(t: string): string[] {
+  if (!WORDS || !t) return t ? [t] : [];
+  const out: string[] = [];
+  for (const { segment: w } of WORDS.segment(t)) {
+    const last = out.length ? out[out.length - 1] : "";
+    const tail = TAIL.test(w);
+    const glue =
+      out.length > 0 &&
+      (tail ||
+        opened(last) > 0 ||
+        LEAD.test(last) ||
+        (KANA_ONLY.test(w) && !LEAD.test(w) && !STOP_END.test(last)) ||
+        (DIGITS_END.test(last) && /^[\p{Script=Han}\p{Script=Katakana}]/u.test(w)));
+    if (glue && (tail || last.length + w.length <= PHRASE_MAX)) out[out.length - 1] = last + w;
+    else out.push(w);
+  }
+  return out;
+}
+
 /** 住人ごとの並び（シャッフルした添字と、次に話す位置）。ページを開いているあいだだけ持つ */
 const queues = new Map<string, { order: number[]; at: number }>();
 /** このページで、もう挨拶したか（挨拶は1回でいい。前の島の `greeted` と同じ考え） */
@@ -86,11 +144,11 @@ function baseLines(icon: string, now: Date, rand: () => number, guiding = false)
     greeted = true;
     const kind = greetingNow();
     if (kind && !(guiding && kind === "first")) {
-      const g = greetOf(icon, kind);
+      const g = timeless(greetOf(icon, kind));
       if (sayable(g)) out.push(g);
     }
   }
-  const lines = (keeper ? [...keeper.lines] : linesOf(icon, now)).filter(sayable);
+  const lines = (keeper ? [...keeper.lines] : linesOf(icon, now)).map(timeless).filter(sayable);
   if (!lines.length) return out;
   let q = queues.get(icon);
   /* 言葉の数が変わった（旅の段が替わって1本入れ替わった、など）ら並べ直す */

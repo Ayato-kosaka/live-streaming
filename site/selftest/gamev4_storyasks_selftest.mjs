@@ -94,6 +94,7 @@ function walkersSrc(src) {
   const body = src
     .replace(/from "@\/lib\/firebase"/, 'from "./firebase"')
     .replace(/from "@\/lib\/hereKey"/, 'from "./hereKey"')
+    .replace(/from "@\/content\/residents"/, 'from "./residents"')
     .replace(/^import type .*$/gm, "");
   return `type Held = { dish: string; x: number; y: number; s: number };
 type Wear = { dish: string | null; x: number; y: number; s: number; pet?: string | null };
@@ -406,6 +407,8 @@ async function runLegs(ctl) {
     "walk4.ts": walk4Src(src["walk4.ts"]),
     "firebase.ts": 'export const FIREBASE = { projectId: "p", apiKey: "k" };\n',
     "hereKey.ts": "export async function hereKey(uid: string): Promise<string | null> { return `k-${uid}`; }\n",
+    /* 見本の歩く人の絵を選ぶ名簿の身代わり（`walkers.ts` の `mockBotIcons`） */
+    "residents.ts": 'export const RESIDENTS: { icon?: string; days: number; score: number }[] = [{ icon: "r1", days: 3, score: 0.9 }, { days: 1, score: 0 }, { icon: "r2", days: 2, score: 0.4 }, { icon: "r3", days: 1, score: 0.6 }];\n',
   });
   try {
     const mods = { sell: c.mods["sell4.ts"], host: c.mods["host4.ts"], walkers: c.mods["walkers.ts"], walk4: c.mods["walk4.ts"] };

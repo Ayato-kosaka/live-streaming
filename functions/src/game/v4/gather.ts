@@ -12,9 +12,12 @@
  * - ポイントは本人だけのもの（書類の `local.{島}.points`）。ほかの人が採っても減らない（V-D01-3）
  * - 採ったポイントは消え、K-09 のあとに戻る（V-D06-2: 1つずつ戻る。`cooldown.ts` の `slotWait`）。
  *   戻る場所は**採ったときに決めて** `local.{島}.spots` に書く: 戻る時刻・本人・ポイントから決まる種で、
- *   ほかのポイントの居ない場所（自分のいまの場所を含む）から選ぶ。だから同じ場所に2つ出ず、
- *   開き直しても変わらない（V-D01-3）。一度も採っていないポイントは、本人と島から決まる始めの並びに出る
- * - 出る食材は場所で決まる（場所の番号を K-10 の種類の数で割った余り）。1回の量は K-10（V-D01-4）
+ *   **同じ食材の場所の組**（`poolsOf`）のうち、ほかのポイントの居ない場所（自分のいまの場所を含む）から選ぶ。
+ *   だから同じ場所に2つ出ず、開き直しても変わらず（V-D01-3）、**ポイントの食材は移っても変わらない**
+ *   （前は空いた場所ならどこへでも移り、小麦のポイントが採るたびにトマトやパプリカに化けて、小麦の料理が
+ *   材料の出る量で止まった。導入クエストの「料理を40回」の分析 2026-12-16）。一度も採っていないポイントは、
+ *   本人と島から決まる、組の中の始めの並びに出る
+ * - 出る食材は場所で決まる（場所ごとの表 `SPOT_FOODS`）。1回の量は K-10（V-D01-4）
  * - 拾うはスタミナを使わない。揺する・掘るは K-12 を使う（V-D01-2・V-D03-2）
  * - 道具・耐久・強化・ミニゲームを置かない（V-D01-7・V-D02-1）。趣味の経験値を生まない（V-D01-6）
  * - 戻る時間は種類（拾う・揺する）だけで決まり、食材で変えない・時間短縮を受けない（V-D06-4・V-D06-6）
@@ -110,15 +113,24 @@ const OLIVE: GatherFood = {food: "olive", verb: "shake"};
  * （`site/components/game/v4/island4.ts` の `GATHER_ROWS4`）と同じ並び・同じ食材にする
  * （地区の配置の自己テスト D-3 が突き合わせる）。
  *
- * - 拾う 0〜5・17〜19: 旧市街と境目の家の中庭の菜園（トマト・パプリカ）／6〜7: パプリカの干し棚
- * - 拾う 8〜10: 市場の通りの裏庭（スパイス）／11〜13: 森の縁の巣箱（はちみつ）／14〜16: 新市街の外れの粉ひき小屋（小麦粉）
+ * **拾う場所の食材の数は、料理の使う量に合わせる**（2026-12-16。導入クエストの「料理を40回」の分析）。
+ * レシピの表（`cook.ts` の `RECIPES4`）で拾う食材を使う量は 小麦粉 11・スパイス 10・トマト 6・はちみつ 3・
+ * パプリカ 2 で、はじめに作れるパン（小麦粉2・はちみつ1）とパスタ（小麦粉1・トマト2・スパイス1・オリーブ1）は
+ * どちらも小麦粉を使う。前は小麦粉とはちみつが 20 か所のうち3か所ずつで島の端（台所から 22〜27 秒）にしかなく、
+ * パプリカが5か所あった。小麦粉 6・はちみつ 4・トマト 5・スパイス 3・パプリカ 2 にし、小麦粉の2か所と
+ * はちみつの1か所を宿の台所の前の広場（台所から 3〜4 秒）に置いた。
+ *
+ * - 拾う 0・2・4・17・19: 旧市街と境目の家の中庭の菜園（トマト）／3: 菜園（パプリカ）／18: パプリカの干し棚
+ * - 拾う 1: 市場の裏の粉ひき小屋（小麦粉）／5・6: 宿の前の広場の粉ひき小屋（小麦粉）／14〜16: 新市街の外れの粉ひき小屋
+ * - 拾う 7: 宿の前の広場の巣箱（はちみつ）／11〜13: 森の縁の養蜂の巣箱（はちみつ）
+ * - 拾う 8〜10: 市場の通りの裏庭（スパイス）
  * - 揺する 0〜3: 南の海沿いの斜面のオリーブの林／掘る 4〜7: 町の外れの畑／8〜9: 集合住宅の家庭菜園
  */
 export const SPOT_FOODS: FoodTable = {
   pick: [
-    pick("tomato"), pick("paprika"), pick("tomato"),
-    pick("paprika"), pick("tomato"), pick("tomato"),
-    pick("paprika"), pick("paprika"),
+    pick("tomato"), pick("flour"), pick("tomato"),
+    pick("paprika"), pick("tomato"), pick("flour"),
+    pick("flour"), pick("honey"),
     pick("spice"), pick("spice"), pick("spice"),
     pick("honey"), pick("honey"), pick("honey"),
     pick("flour"), pick("flour"), pick("flour"),
@@ -168,20 +180,102 @@ export function parsePoint(id: string): {kind: PointKind; i: number} | null {
 
 /* ------------------------------------------------------- 出る場所 */
 
+/** 同じ食材の場所の組と、その組に出るポイント */
+export type SpotPool = {
+  food: string;
+  /** 組の場所（場所の番号。表の順） */
+  spots: readonly number[];
+  /** 組に出るポイント（何番目。続いた番号） */
+  points: readonly number[];
+};
+
+const POOLS = new Map<PointKind, readonly SpotPool[]>();
+
 /**
- * 本人と島から決まる、場所の始めの並び（一度も採っていないポイント i は i 番目の場所に出る）。
+ * **同じ食材の場所の組と、組ごとのポイントの数**（V-D01-3。ポイントは組の中でだけ移る）。
+ * 組は場所ごとの表（`SPOT_FOODS`）で同じ食材の場所。同時に出ているポイントの数（K-08 の割合。`pointCount`）を、
+ * 組の場所の数に比べて配る（最大剰余。どの組にも1つ以上・場所の数より多くしない。余りが同じなら表で先の組）。
+ * ポイントの番号は組の順（表で先に出る食材から）に続けて振る。だから食材ごとに同時に出ている割合は K-08 の
+ * `activeShare` に近く、ポイントの合計は K-08 のまま（デイリーの量の頭 `spotsOf` と同じ）。
+ * @param {PointKind} kind 種類
+ * @return {SpotPool[]} 組（表で先に出る食材から）
+ */
+export function poolsOf(kind: PointKind): readonly SpotPool[] {
+  const hit = POOLS.get(kind);
+  if (hit) return hit;
+  const total = spotCount(kind);
+  const n = pointCount(kind);
+  const foods: string[] = [];
+  const at = new Map<string, number[]>();
+  for (let x = 0; x < total; x++) {
+    const f = foodAt(kind, x).food;
+    if (!at.has(f)) {
+      at.set(f, []);
+      foods.push(f);
+    }
+    (at.get(f) as number[]).push(x);
+  }
+  const size = foods.map((f) => (at.get(f) as number[]).length);
+  const quota = size.map((m) => (m * n) / total);
+  const got = quota.map((q, j) =>
+    Math.min(size[j], Math.max(1, Math.floor(q))));
+  const rest = (j: number) => quota[j] - got[j];
+  let sum = got.reduce((a, b) => a + b, 0);
+  while (sum < n) {
+    let best = -1;
+    for (let j = 0; j < foods.length; j++) {
+      if (got[j] < size[j] && (best < 0 || rest(j) > rest(best))) best = j;
+    }
+    if (best < 0) break;
+    got[best] += 1;
+    sum += 1;
+  }
+  while (sum > n) {
+    let best = -1;
+    for (let j = foods.length - 1; j >= 0; j--) {
+      if (got[j] > 1 && (best < 0 || rest(j) < rest(best))) best = j;
+    }
+    if (best < 0) break;
+    got[best] -= 1;
+    sum -= 1;
+  }
+  let next = 0;
+  const out = foods.map((food, j) => {
+    const points = Array.from({length: got[j]}, (_, k) => next + k);
+    next += got[j];
+    return {food, spots: at.get(food) as number[], points};
+  });
+  POOLS.set(kind, out);
+  return out;
+}
+
+/**
+ * ポイント i の組（ポイントの数の外は、最後の組）。
+ * @param {PointKind} kind 種類
+ * @param {number} i 何番目
+ * @return {SpotPool} 組
+ */
+export function poolOf(kind: PointKind, i: number): SpotPool {
+  const pools = poolsOf(kind);
+  return pools.find((p) => p.points.includes(i)) ?? pools[pools.length - 1];
+}
+
+/**
+ * 組の場所の、本人と島から決まる並び（組の食材ごとに別の種）。
+ * @param {SpotPool} pool 組
  * @param {string} uid 本人
  * @param {string} island 章の島
  * @param {PointKind} kind 種類
- * @return {number[]} 場所の並び（全部の場所を1度ずつ）
+ * @return {number[]} 組の場所の並び
  */
-export function homeSpots(
+function poolOrder(
+  pool: SpotPool,
   uid: string,
   island: string,
   kind: PointKind,
 ): number[] {
-  const r = rng(seedOf(`gather:${island}:${uid}:${kind}`));
-  const out = Array.from({length: spotCount(kind)}, (_, x) => x);
+  const r = rng(seedOf(`gather:${island}:${uid}:${kind}:${pool.food}`));
+  const out = [...pool.spots];
   for (let x = out.length - 1; x > 0; x--) {
     const j = Math.floor(r() * (x + 1));
     [out[x], out[j]] = [out[j], out[x]];
@@ -190,9 +284,33 @@ export function homeSpots(
 }
 
 /**
+ * 本人と島から決まる、ポイントの始めの場所（一度も採っていないポイント i は i 番目の値の場所に出る）。
+ * ポイントは自分の組（同じ食材の場所）の中の、組の並びの順の場所に出る。
+ * @param {string} uid 本人
+ * @param {string} island 章の島
+ * @param {PointKind} kind 種類
+ * @return {number[]} ポイント i → 場所（長さはポイントの数）
+ */
+export function homeSpots(
+  uid: string,
+  island: string,
+  kind: PointKind,
+): number[] {
+  const out: number[] = new Array(pointCount(kind)).fill(-1);
+  for (const pool of poolsOf(kind)) {
+    const order = poolOrder(pool, uid, island, kind);
+    pool.points.forEach((i, k) => {
+      out[i] = order[k];
+    });
+  }
+  return out;
+}
+
+/**
  * **いまのポイントごとの場所**（戻るのを待っているポイントは、戻ったあとに出る場所）。
- * 書いてある場所を先に置き、書いていない・場所の数の外・ほかと重なるものは、始めの並びで
- * 空いている場所に置く（K-08 を直したあとの書類でも重ならない）。
+ * 書いてある場所が自分の組（同じ食材の場所）の中なら先に置き、書いていない・場所の数の外・組の外・ほかと
+ * 重なるものは、組の並びで空いている場所に置く（K-08 や場所ごとの表を直す前の書類でも、重ならず、
+ * ポイントの食材が変わらない）。
  * @param {Local4 | undefined} l 章の島の待ち
  * @param {string} uid 本人
  * @param {string} island 章の島
@@ -206,22 +324,23 @@ export function layout(
   kind: PointKind,
 ): number[] {
   const n = pointCount(kind);
-  const total = spotCount(kind);
   const home = homeSpots(uid, island, kind);
   const kept = l && l.spots && typeof l.spots === "object" ? l.spots : {};
   const out: number[] = new Array(n).fill(-1);
   const used = new Set<number>();
   for (let i = 0; i < n; i++) {
     const v = kept[pointId(kind, i)];
-    if (Number.isInteger(v) && v >= 0 && v < total && !used.has(v)) {
+    if (Number.isInteger(v) && poolOf(kind, i).spots.includes(v) &&
+      !used.has(v)) {
       out[i] = v;
       used.add(v);
     }
   }
   for (let i = 0; i < n; i++) {
     if (out[i] >= 0) continue;
+    const pool = poolOf(kind, i);
     const at = !used.has(home[i]) ? home[i] :
-      home.find((x) => !used.has(x)) as number;
+      poolOrder(pool, uid, island, kind).find((x) => !used.has(x)) as number;
     out[i] = at;
     used.add(at);
   }
@@ -229,8 +348,8 @@ export function layout(
 }
 
 /**
- * ポイント i が戻ったあとに出る場所（V-D01-3）。ほかのポイントの居ない場所から、戻る時刻・本人・
- * ポイントで決まる種で選ぶ。
+ * ポイント i が戻ったあとに出る場所（V-D01-3）。同じ食材の場所の組のうち、ほかのポイントの居ない場所から、
+ * 戻る時刻・本人・ポイントで決まる種で選ぶ。
  * @param {number[]} lay いまの場所（`layout`）
  * @param {number} i ポイント
  * @param {PointKind} kind 種類
@@ -248,8 +367,7 @@ export function nextSpot(
   backAt: number,
 ): number {
   const others = new Set(lay.filter((_, j) => j !== i));
-  const free: number[] = [];
-  for (let x = 0; x < spotCount(kind); x++) if (!others.has(x)) free.push(x);
+  const free = poolOf(kind, i).spots.filter((x) => !others.has(x));
   const seed = seedOf(`gather:${island}:${uid}:${pointId(kind, i)}:${backAt}`);
   return free[seed % free.length];
 }

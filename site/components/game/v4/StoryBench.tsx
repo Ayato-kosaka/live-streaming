@@ -22,7 +22,8 @@
 
 import { useState } from "react";
 import type { Api4, StoryStep4, Stepped4, Story4, View4 } from "./api4";
-import { STEPS, STORY_WHY, chapterLabel, goLead, guideAct } from "./story/script";
+import { STORY_WHY, goLead, guideAct } from "./story/script";
+import { stepOf, storyLabel } from "./story/items";
 import { waitLeft } from "./story/left";
 import Talk, { Say } from "./story/Talk";
 import MemoryCard from "./story/MemoryCard";
@@ -38,7 +39,7 @@ const ROW: { id: string; label: string; of: string[] }[] = [
   { id: "c5", label: "5", of: ["c5g", "c5p"] },
   { id: "c6", label: "6", of: ["c6"] },
   { id: "c7", label: "7", of: ["c7"] },
-  { id: "bread", label: "パン", of: ["bread"] },
+  { id: "bread", label: "パン", of: ["recipe:hottarakashi-bread"] },
 ];
 
 type Props = {
@@ -53,21 +54,21 @@ type Props = {
 function doneLine(got: Stepped4 | undefined): string | null {
   if (!got) return null;
   if (got.recipe) {
-    const r = STEPS[`reward:recipe:${got.recipe}`];
+    const r = stepOf(`reward:recipe:${got.recipe}`);
     return `${r && r.kind === "reward" ? r.recipe : got.recipe}のレシピが開きました。`;
   }
-  if (got.finished) return `${chapterLabel(got.chapter)}、おしまい。`;
+  if (got.finished) return `${storyLabel(got.chapter)}、おしまい。`;
   return null;
 }
 
 /** 断られたときの一言 */
 function whyLine(why: string, st: StoryStep4, story: Story4 | undefined): string {
   if (why === "no-item") {
-    const s = STEPS[st.step];
+    const s = stepOf(st.step)!;
     return s && s.kind === "own" ? s.lack : STORY_WHY["no-item"];
   }
   if (why === "not-worn") {
-    const s = STEPS[st.step];
+    const s = stepOf(st.step)!;
     return s && s.kind === "wear" ? s.lack : STORY_WHY["not-worn"];
   }
   if (why === "not-yet") {
@@ -85,7 +86,7 @@ function StepView({ st, busy, wrong, send }: {
   wrong: boolean;
   send: (st: StoryStep4, pick?: string) => void;
 }) {
-  const s = STEPS[st.step];
+  const s = stepOf(st.step)!;
   if (!s) return null;
   const done = () => send(st);
   switch (s.kind) {
@@ -184,14 +185,14 @@ export default function StoryBench({ v, busy, setBusy, api, setView }: Props) {
         <p className="lv4-sub">第7話まで読み終えました。第8話は、これから届きます。</p>
       ) : !s.ready ? (
         <div className="st4-chap is-wait">
-          <p className="st4-ch">{chapterLabel(s.chapter)}</p>
+          <p className="st4-ch">{storyLabel(s.chapter)}</p>
           <p className="lv4-sub">{s.level !== null ? `島民レベル ${s.level} になると始まります。` : "前の話を読み終えると始まります。"}</p>
         </div>
       ) : null}
 
       {s.open.map((st) => (
         <div key={st.chapter} className="st4-chap">
-          <p className="st4-ch">{chapterLabel(st.chapter)}</p>
+          <p className="st4-ch">{storyLabel(st.chapter)}</p>
           <StepView key={st.step} st={st} busy={busy} wrong={wrong === st.step} send={(x, p) => void send(x, p)} />
         </div>
       ))}

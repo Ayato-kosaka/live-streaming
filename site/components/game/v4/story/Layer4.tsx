@@ -30,7 +30,7 @@
  *   会話のあいだは HUD・帯・印を消す（`story4.css` の `.is-talk`）
  * - **最初の会話は自動で始まる**（VU-42。物語の進みが無い人が島を開いたとき、案内鳥が飛んで来て話しかける。この1回・
  *   案内鳥だけ）。ログインしていない人にも案内鳥のあいさつを出し、最後は「閉じる」で終える（ログインのボタンは置かない）
- * - **手で1回やらせる**（VU-43）: 物語の第1話の「宿のまわりで、落ちているものを拾う」がその1回（宿は乗り場から歩いてすぐ）。
+ * - **手で1回やらせる**（VU-43）: 物語の第1話の「乗り場の近くで、落ちているものを拾う」がその1回（拾う所は宿の台所と乗り場のあいだ）。
  *   物語の手順と別の「近くの食材を拾う」を帯に出していたが、帯は「近くの食材」・物語は「宿へ行く」・決めるボタンは
  *   「トマトを拾う」と3つが食い違い、手順どおりに進む人が宿へ行けずに止まった（受入の巡回 2026-12-15）。
  *   帯・印・決めるボタンは、いつも物語のいまの手順の1つだけを指す（島の画面は `aim.ts` の `isleActFits` で、
@@ -50,7 +50,8 @@ import { V4Defs } from "../ui";
 import MemoryCard from "./MemoryCard";
 import { OpenStep, Quiz3, TapStep, WaitStep } from "./Steps";
 import { Say, TalkPage } from "./Talk";
-import { GREET, ISLE_WORDS, NPCS, STEPS, hadLine, resumeLine, talkAct, type Line, type Who } from "./script";
+import { GREET, ISLE_WORDS, NPCS, hadLine, resumeLine, talkAct, type Line, type Who } from "./script";
+import { stepOf } from "./items";
 import {
   aimKey,
   aimOf,
@@ -64,6 +65,7 @@ import {
   layerSends,
   leadSay,
   leadToSay,
+  npcOf,
   openBoardOf,
   stepKey,
   wantLabel,
@@ -81,7 +83,8 @@ import {
 } from "./aim";
 import { foodName4 } from "../screens/place/look4";
 import { cookOf4 } from "../screens/place/useStoves4";
-import { boardStepOf, dishShort, eatFull, gatherLead, leadBand, pointDist, reachable, wantOff } from "./now";
+import { boardStepOf, eatFull, gatherLead, leadBand, needFoods, pointDist, reachable, shortNow, veilAim, veilBand, veilLead, wantOff } from "./now";
+import { towerOf } from "../screens/place/fields4";
 import "./story4.css";
 import Tips4 from "./Tips4";
 
@@ -117,6 +120,29 @@ type Act = { key: string; label: string; run: () => void; here?: boolean };
 /** 着せ替えの欄（口の `book.wear`） */
 type WithWear = { book?: { wear?: WearNow } };
 
+/**
+ * 物語の層に島の画面が渡すもの（`slot4.ts` の `StoryHost4`）に、会話の相手へカメラを寄せる口を足したもの。
+ * `face` は島に立つ主の id（`npc-guide` など）か null。島の画面は描き手の会話のカメラ（主人公と相手のまん中・足元は
+ * `layout.ts` の `FOOT_TALK`。住人との立ち話と同じ）に渡す
+ */
+export type StoryHostFace4 = StoryHost4 & { face?: (npc: string | null) => void };
+
+/**
+ * **会話の板の相手**（島に立つ主の id。無ければ null）。会話の板が開いているあいだ、カメラを主人公と相手のまん中へ寄せ、
+ * 足元を会話の割合にする（相手の頭から足までを板の上に見せる。VU-40・VU-42）。前は主人公を足元 0.62 に置いたままで、
+ * 降り立つ点の 61 南に立つ案内鳥の下半分が、最初の会話の板に隠れた（受入の審査 2026-12-16）。
+ * 会話（自分の手順の相手）・あいさつ（案内鳥）・物語の先生の一言（その先生）。子猫は島に立つ主ではないので寄せない
+ * @param p 開いている板
+ * @return 主の id
+ */
+export function facePartner(p: Panel | null): string | null {
+  if (!p) return null;
+  if (p.kind === "talk") return npcOf(p.who);
+  if (p.kind === "greet") return npcOf("bird");
+  if (p.kind === "recall") return npcOf(p.line.who);
+  return null;
+}
+
 /** 最初の会話の手順（第1話の頭。物語の進みが無い人の、いまの手順） */
 const FIRST_TALK = "talk:bird.c1";
 /** 案内鳥が飛んで来るあいだ（ミリ秒。動きを減らす設定では 0） */
@@ -136,7 +162,7 @@ function nearestPoint<P extends { kind: string; spot: number }>(points: readonly
   return points.reduce((a, b) => (pointDist(b, x, y) < pointDist(a, x, y) ? b : a));
 }
 
-export default function Layer4(host: StoryHost4) {
+export default function Layer4(host: StoryHostFace4) {
   const hostRef = useRef(host);
   hostRef.current = host;
   const { view, pos, mode, focus, board } = host;
@@ -159,40 +185,32 @@ export default function Layer4(host: StoryHost4) {
   const near = mode === "near";
   /** 板は、近景で、島の板が閉じていて、物語の欄が読めているときだけ出す（ログインしていない人のあいさつは物語の欄なし） */
   const shown = (story || panel?.kind === "greet") && near && board === null ? panel : null;
+  /*
+   * いまの手順の料理の材料が足りない（第3話のパスタ・第4話の料理の課題（回数は K-77））: 帯・印は、足りない食材の採集の場所を指す（物語の手順で
+   * 売店の品を買わせない。`now.ts` の `dishShort`・`gatherLead`）。島の画面の「いまやること」・行き方の「採集の場所」も
+   * 同じ答え（`shortNow`）を使う
+   */
+  /* いま採れるポイント（元気が足りないあいだは揺する・掘るを数えない） */
+  const reach = reachable(view?.gather);
+  const short = view ? shortNow(view, cookOf4(view)) : null;
   const here: Here = {
     near: (at) => host.near(at),
     focus,
     pos: pos ? [pos.x, pos.y] : null,
     district: pos?.district ?? null,
     points: view?.gather?.points ?? [],
+    /* 採集の行き先は、いま要る食材のポイントへ（`aim.ts` の `aimOf`。決まらなければ食材を問わず近いもの） */
+    need: needFoods(short),
   };
-
-  /*
-   * いまの手順の料理の材料が足りない（第3話のパスタ・第4話の40回）: 帯・印は、足りない食材の採集の場所を指す（物語の手順で
-   * 売店の品を買わせない。`now.ts` の `dishShort`・`gatherLead`）
-   */
-  const cookNow = view ? cookOf4(view) : undefined;
-  /* いま採れるポイント（元気が足りないあいだは揺する・掘るを数えない） */
-  const reach = reachable(view?.gather);
-  const short = view
-    ? dishShort(
-        story,
-        cookNow?.recipes,
-        (f) => view.bag?.items.find((x) => x.key === `m:${f}`)?.n ?? 0,
-        (cookNow?.row ?? []).flatMap((r) => (r.play ? [r.play.recipe] : [])),
-        {
-          gatherable: (f) => Object.hasOwn(view.gather?.have ?? {}, f),
-          batch: cookNow?.stoves ?? 1,
-          out: (f) => reach.some((p) => p.food === f),
-        },
-      )
-    : null;
   /* 足りない食材のポイントのうち、いま立っている所にいちばん近いもの（宿から測ると、行ったり来たりになる）。足りない食材の
      ポイントがどれも出ていなければ、出ているポイントのうちいちばん近いもの（待たせない。`now.ts` の `gatherLead`） */
   const lead0 = gatherLead(short, reach, pos ? (p) => pointDist(p, pos.x, pos.y) : undefined);
   const lead = lead0 && pos && lead0.points.length > 1 ? { ...lead0, points: [nearestPoint(lead0.points, pos.x, pos.y)] } : lead0;
   /* 食べる手順で元気が満タン（食べる操作は断られる。V-D03-6）: 帯・印は、元気を使う採集（揺する・掘る）を指す（`now.ts` の `eatFull`） */
   const full = eatFull(story, view?.stamina);
+  /* 撮る手順で、撮れる名所が0（本人がまだ布を外して物語を終えていない）: 展望台では撮れないので、帯・印は布をかぶった名所か、
+     布を外した名所の物語の続きを指す（`now.ts` の `veilLead`。口の `pool` を読む） */
+  const veil = veilLead(story, view ? towerOf(view) : null);
 
   /* ------------------------------------------------------------ 送る */
 
@@ -295,12 +313,12 @@ export default function Layer4(host: StoryHost4) {
   /** 借りたボタンを押した */
   const begin = (w: Want) => {
     if (w.kind === "talk") {
-      const s = STEPS[w.st.step];
+      const s = stepOf(w.st.step)!;
       if (s.kind === "talk") open({ kind: "talk", st: w.st, who: w.who, lines: s.lines, i: 0 });
       return;
     }
     if (w.kind === "recall") return open({ kind: "recall", line: w.line });
-    const s = STEPS[w.st.step];
+    const s = stepOf(w.st.step)!;
     if (s.kind === "memory") return open({ kind: "memory", st: w.st });
     if (s.kind === "open") return s.lead && !seen.current.has(stepKey(w.st)) ? open({ kind: "open", st: w.st }) : openBoard(w.st);
     if (s.kind === "wear") return s.lead && !seen.current.has(stepKey(w.st)) ? open({ kind: "wear", st: w.st }) : openWear(w.st);
@@ -339,7 +357,9 @@ export default function Layer4(host: StoryHost4) {
           ? lead.points.length
             ? gatherTo(lead.points[0].kind, lead.points)
             : null
-          : aimOf(bandStep(story), here, story.done);
+          : veil
+            ? veilAim(veil, here, story.done)
+            : aimOf(bandStep(story), here, story.done);
   /* 描き手が動き出す（`pos` が来る）までは頼まない。描き手より先に頼んだ印は島の画面に捨てられ、行き先が替わるまで
      出し直さないので、開いた直後の手順に印も矢印も出なかった。物語の板を開いているあいだも出さない（VS-3-1）。
      引き直した回数（`routeN`）も鍵に入れる（足あとが消えたら、手順が変わらなくても出し直す。VU-43） */
@@ -347,7 +367,7 @@ export default function Layer4(host: StoryHost4) {
      決めるボタン「ネクストレベルニキと話す」と並んで残っていた。通しのプレイ 2026-12-16。立ち位置が歩けない所の際にあると、
      描き手の止まる近さに届かず、足あとが消えなかった）。離れたら（`ARRIVE` から十分に離れたら）引き直す。
      消すのは話す手順の行き先（人の立ち位置）だけ。施設・採集ポイントは、描き手が戸口・ポイントまで歩き切って
-     着いた（`onArrive`）にするので、手前で消すと遊び場の前に届かず、40回の段の採集が遅くなった */
+     着いた（`onArrive`）にするので、手前で消すと遊び場の前に届かず、料理の課題の段の採集が遅くなった */
   const aimAt = aim ? aim.at : null;
   const dist = aimAt && pos ? Math.hypot(pos.x - aimAt[0], (pos.y - aimAt[1]) * 1.4) : null;
   const awayKey = dist === null ? "" : dist < ARRIVE ? "in" : dist > ARRIVE + 24 ? "out" : "mid";
@@ -416,6 +436,13 @@ export default function Layer4(host: StoryHost4) {
     hostRef.current.hold(true);
     return () => hostRef.current.hold(false);
   }, [stopsWalk]);
+  /* 会話の板のあいだは、カメラを相手と主人公のまん中へ寄せる（相手の全身を板の上に見せる。`facePartner`） */
+  const partner = near ? facePartner(shown) : null;
+  useEffect(() => {
+    if (!partner) return;
+    hostRef.current.face?.(partner);
+    return () => hostRef.current.face?.(null);
+  }, [partner]);
 
   /* ------------------------------------------------------------ 板の中のボタンにフォーカス（キーボードでも送る）
 
@@ -518,7 +545,7 @@ export default function Layer4(host: StoryHost4) {
       started.current = true;
       if (startKey === "greet") return open({ kind: "greet", i: 0 });
       const st = storyRef.current?.step;
-      const s = STEPS[FIRST_TALK];
+      const s = stepOf(FIRST_TALK)!;
       if (st && st.step === FIRST_TALK && s.kind === "talk") open({ kind: "talk", st, who: s.who, lines: s.lines, i: 0, auto: true });
     }, fly);
     return () => {
@@ -538,7 +565,7 @@ export default function Layer4(host: StoryHost4) {
   const resumeRef = useRef<Who | null>(null);
   {
     const st = story && !fresh ? bandStep(story) : null;
-    const s = st ? STEPS[st.step] : null;
+    const s = st ? stepOf(st.step)! : null;
     resumeRef.current = s && s.kind === "talk" ? s.who : null;
   }
   const resumed = useRef(false);
@@ -688,7 +715,9 @@ export default function Layer4(host: StoryHost4) {
       ? { text: leadBand(lead, (f) => foodName4(f, names)), n: band0.n, wait: !lead.verb, one: true }
       : full
         ? { text: shake0?.food ? `${foodName4(shake0.food, names)}を${shake0.verb === "dig" ? "掘って" : "揺すって"}、おなかをすかせる` : "おなかがすくまで、島を歩く", n: null }
-        : band0;
+        : veil
+          ? { text: veilBand(veil), n: null }
+          : band0;
   const isTalk = shown?.kind === "talk" || shown?.kind === "greet";
 
   return (
@@ -751,11 +780,11 @@ function titleOf(p: Panel): string {
     case "lines":
       return NPCS[p.lines[0].who].name;
     case "memory": {
-      const s = STEPS[p.st.step];
+      const s = stepOf(p.st.step)!;
       return s.kind === "memory" ? s.memory.title : ISLE_WORDS.memory;
     }
     default: {
-      const s = STEPS[p.st.step];
+      const s = stepOf(p.st.step)!;
       return s.kind === "quiz" ? talkAct(s.who) : s.kind === "memory" || s.kind === "talk" ? "" : s.act;
     }
   }
@@ -823,11 +852,11 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
         </>
       );
     case "memory": {
-      const s = STEPS[p.st.step];
+      const s = stepOf(p.st.step)!;
       return s.kind === "memory" ? <MemoryCard key={p.st.step} m={s.memory} busy={busy} onDone={() => onStep(p.st)} /> : null;
     }
     case "open": {
-      const s = STEPS[p.st.step];
+      const s = stepOf(p.st.step)!;
       return s.kind === "open" ? (
         <>
           <OpenStep s={s} busy={busy} onDone={() => onOpen(p.st)} />
@@ -836,7 +865,7 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
       ) : null;
     }
     case "wear": {
-      const s = STEPS[p.st.step];
+      const s = stepOf(p.st.step)!;
       return s.kind === "wear" ? (
         <>
           {s.lead ? <Say line={s.lead} /> : null}
@@ -850,7 +879,7 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
     }
     case "step": {
       const st = p.st;
-      const s = STEPS[st.step];
+      const s = stepOf(st.step)!;
       const done = () => onStep(st);
       let body: ReactNode = null;
       switch (s.kind) {

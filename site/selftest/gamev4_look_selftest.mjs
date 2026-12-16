@@ -8,9 +8,10 @@
  * 終了コード 0=通った / 1=落ちた / 2=見張れない（読むファイルが無い）。
  *
  * 足（確かめ）:
- *  1. corner  HUD の四隅（オーナー 2026-12-16 #384）。右上はメニューだけ（持ち物・デイリー依頼のボタンを置かない）。左上は
- *             帯の下の段に「島をながめる」とその右のスタミナ（丸と縦のまん中をそろえ、背 48 以上、右上のメニューの列に
- *             かからない）、その下に「見わたす」（`.gi-zoom`。絵は望遠鏡で双眼鏡でない。8d156adf で外したのを戻した）。
+ *  1. corner  HUD の四隅（オーナー 2026-12-16 #384）。右上はメニューのボタン（持ち物・デイリー依頼のボタンを置かない）と、
+ *             そのすぐ下の「見わたす」（`.gi-zoom`。絵は望遠鏡で双眼鏡でない。8d156adf で外したのを戻した。オーナー 2026-12-16
+ *             「見渡すはメニューの下」・記録 #386）。左上は帯の下の段に「島をながめる」とその右のスタミナ（丸と縦のまん中を
+ *             そろえ、背 48 以上、右上のメニューの列にかからない）。
  *             置き場の数は `hud4.ts` を組み立てて当てる。仕様の表（VU-13）の左上・右上の行に書いてある
  *  2. plots   Ver.4 の島には、建った名所と、いま建てている1つだけを描く。描き手（`scene.ts`）は `v4` を渡されたら
  *             置かれていない予定地を何も描かず（工事まえの置き物も区画も無い）、その足元を歩ける所に戻す。
@@ -61,6 +62,8 @@ function body(src, head, next = "\n  function ") {
 /** 対照: [名前, 赤くなるはずの足, ファイル, 外す字, 入れる字] */
 const BREAKS = [
   ["nozoom", "corner", "isle", "      {zoomBtn.node}\n", ""],
+  ["zoomleft", "corner", "css", "  left: auto;\n  right: env(safe-area-inset-right);\n  top: calc(var(--h4-zoom-top)", "  left: env(safe-area-inset-left);\n  right: auto;\n  top: calc(var(--h4-zoom-top)"],
+  ["zoomlow", "corner", "hud", "zoom: { top: 92, width: 72 },", "zoom: { top: 158, width: 72 },"],
   ["binocular", "corner", "isle", 'const LOOK_ART4 = "/game/ui/menu4/look.webp";', 'const LOOK_ART4 = "/game/ui/binoculars.webp";'],
   ["knob", "corner", "css", 'background: url("/game/ui/menu4/look-128.webp") center / 34px 34px no-repeat,', "background:"],
   ["bagbtn", "corner", "hud", 'export const HUD4_BUTTONS = ["menu"] as const;', 'export const HUD4_BUTTONS = ["menu", "bag", "daily"] as const;'],
@@ -107,8 +110,10 @@ function check(src, hud) {
     if (stT + H.stamina.height / 2 !== H.look.top + H.look.center) return `スタミナが島をながめるの丸と同じ高さでない（まん中 ${stT + H.stamina.height / 2}・丸 ${H.look.top + H.look.center}）`;
     if (H.stamina.height < 48) return `スタミナの背 ${H.stamina.height}（押せる大きさ 48 以上のはず）`;
     if (stL + H.stamina.width > PHONE_W - H.band.right) return `スタミナが右上のメニューの列にかかる（右 ${stL + H.stamina.width} > ${PHONE_W - H.band.right}）`;
-    /* 見わたすは島をながめるの下（箱の背 92）。望遠鏡の絵 */
-    if (!(H.zoom?.top >= H.look.top + 92)) return `見わたすの置き場（${H.zoom?.top}）が島をながめるの下でない`;
+    /* 見わたすは右上のメニューのすぐ下（右の列。オーナー 2026-12-16「見渡すはメニューの下」）。望遠鏡の絵 */
+    if (H.zoom?.top !== H.buttons.top + H.buttons.step) return `見わたすの置き場（上 ${H.zoom?.top}）がメニューのすぐ下（${H.buttons.top + H.buttons.step}）でない`;
+    if (H.zoom.width / 2 !== H.buttons.right + H.buttons.size / 2) return `見わたすの列のまん中（右から ${H.zoom.width / 2}）がメニューの丸のまん中（${H.buttons.right + H.buttons.size / 2}）とそろわない`;
+    if (!/\.gi-frame\[data-v4\] \.gi-zoom \{\s*left: auto;\s*right: env\(safe-area-inset-right\);/.test(bare(src.css))) return "isle4.css が見わたすを右の列に置かない";
     if (!isle.includes("{zoomBtn.node}") || !isle.includes('className="gi-zoom"') || !isle.includes("scene.current?.setZoom(next);")) return "島の画面が「見わたす」（.gi-zoom）を描かない";
     if (!src.isle.includes('const LOOK_ART4 = "/game/ui/menu4/look.webp";') || !isle.includes("src={LOOK_ART4}") || isle.includes("LookAroundArt")) return "見わたすの絵が望遠鏡（menu4/look.webp）でない（双眼鏡は鳥見の名残に見えた）";
     if (!existsSync(join(SITE, "public", "game", "ui", "menu4", "look.webp"))) return "望遠鏡の絵（menu4/look.webp）が無い";
@@ -116,8 +121,8 @@ function check(src, hud) {
     if (!/\.gi-frame\[data-v4\] \.gi-stick\[data-look\] \.gi-knob \{\s*background: url\("\/game\/ui\/menu4\/look-128\.webp"\)/.test(bare(src.css))) return "見わたしのあいだのジョイスティックのつまみが、望遠鏡の絵でない（いまの版の双眼鏡のまま）";
     const left = src.spec.split("\n").find((l) => l.startsWith("| 左上 |")) ?? "";
     const right = src.spec.split("\n").find((l) => l.startsWith("| 右上 |")) ?? "";
-    if (!left.includes("島をながめる") || !left.includes("スタミナ") || !left.includes("見わたす")) return "仕様 VU-13 の表の左上の行に、島をながめる・スタミナ・見わたすが無い";
-    if (!right.includes("メニューのボタンだけ")) return "仕様 VU-13 の表の右上の行が、メニューのボタンだけになっていない";
+    if (!left.includes("島をながめる") || !left.includes("スタミナ") || left.includes("見わたす")) return "仕様 VU-13 の表の左上の行が、島をながめる・スタミナだけになっていない（見わたすは右上）";
+    if (!right.includes("メニューのボタンと、その下に「見わたす」")) return "仕様 VU-13 の表の右上の行に、メニューのボタンとその下の見わたすが無い";
     return true;
   })();
 

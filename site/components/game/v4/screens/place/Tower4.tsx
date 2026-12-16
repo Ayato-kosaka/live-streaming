@@ -12,6 +12,7 @@
  *   見たか・思い出の1行。V-C06-11）。3回とも外れなら、名所は明かさない（V-C06-4）
  * - 撮っているあいだ、名所の名前と正体を見せない。景色の影は大きさだけの共通の形（V-C06-2）
  * - 機会が無いときは「天候が悪くて見えない」（V-C07-3）、名所が建っていなければ「遠くに何も見えない」。
+ *   建っていても撮れる名所が0（布を外していない）なら同じ景色で「のぞく」を押せなくし、布の所へ行く1行を出す（V-F01-1）。
  *   機会の数はカメラの絵の点き方で見せ、字の数にしない
  * - 見出しに習熟度・経験値・スタミナの数を出さない（VU-61）。経験値と写真素材は島の画面の知らせで返す
  */
@@ -173,7 +174,11 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
 
   const look = p.look;
   const frameStyle = (x: number, y: number) => ({ width: `${look.frame.w * 100}%`, height: `${look.frame.h * 100}%`, left: `${x * 100}%`, top: `${y * 100}%` });
-  const weather = !play && p.ready && p.chances.free < 1;
+  /* 名所が建っていても、撮れる名所（本人が布を外して物語を終えた名所。口の `pool`）が0なら、のぞくと断られる（`no-landmark`）。
+     押せるのに撮れない形にせず、名所が無いときと同じ景色で、布の所へ行く1行を出す（V-F01-1・G-155「押すと必ず返事」） */
+  const veiled = p.ready && p.pool === 0;
+  const blind = !p.ready || veiled;
+  const weather = !play && !blind && p.chances.free < 1;
 
   /* ---------------------------------------------------------------- 撮れた（写真を大きく） */
   if (phase === "done" && done) {
@@ -213,13 +218,17 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
   }
 
   const playing = phase === "shoot" || phase === "hold" || phase === "finish";
-  const say = !p.ready ? "まだ、遠くに何も見えない" : weather ? "天候が悪くなって、よく見えない" : "遠くに、何かが見える";
+  const say = blind ? "まだ、遠くに何も見えない" : weather ? "天候が悪くなって、よく見えない" : "遠くに、何かが見える";
   const why =
     phase !== "deck"
       ? null
       : !p.ready
         ? "島に名所が建つと、ここから見えるよ。"
-        : weather
+        : veiled
+          ? p.veils?.some((v) => v.state === "veil")
+            ? "名所の布を外しに行こう。"
+            : "名所の話を聞き終えると、見えるよ。"
+          : weather
           ? p.chances.nextAt
             ? `${clock4(p.chances.nextAt)}ごろ、晴れてきそう。`
             : "少しすると、晴れてきそう。"
@@ -232,13 +241,13 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
   return head(
     <>
       <div
-        className={`tw4-view${playing ? " is-big" : ""}${!p.ready && !playing ? " is-empty" : ""}${weather ? " is-cloudy" : ""}`}
+        className={`tw4-view${playing ? " is-big" : ""}${blind && !playing ? " is-empty" : ""}${weather ? " is-cloudy" : ""}`}
         onPointerDown={phase === "shoot" ? (e) => void shoot(e) : undefined}
       >
         <Land />
         {play || phase === "hold" ? <Shape size={lastShape.current.size} x={lastShape.current.x} y={lastShape.current.y} w={look.frame.w} /> : null}
-        {phase === "deck" && p.ready && !weather ? <Shape size={2} x={0.5} y={0.52} w={look.frame.w * 0.7} /> : null}
-        {phase === "deck" && (weather || !p.ready) ? <div className="tw4-fog" aria-hidden="true" /> : null}
+        {phase === "deck" && !blind && !weather ? <Shape size={2} x={0.5} y={0.52} w={look.frame.w * 0.7} /> : null}
+        {phase === "deck" && (weather || blind) ? <div className="tw4-fog" aria-hidden="true" /> : null}
         {phase === "shoot" && play ? (
           <div ref={frameRef} className="tw4-frame" style={frameStyle(play.cam.target.x, play.cam.target.y)} aria-hidden="true">
             <i />
@@ -298,7 +307,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
           <button
             type="button"
             className="u4-btn"
-            disabled={busy || !p.ready || weather || !p.canPay || p.playsLeft < 1}
+            disabled={busy || blind || weather || !p.canPay || p.playsLeft < 1}
             onClick={() => {
               setDone(null);
               void send({ type: "photo.start" });

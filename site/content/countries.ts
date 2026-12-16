@@ -471,7 +471,7 @@ const COUNTRY_RECORDS: CountryRecord[] = [
       },
       {
         title: "暗殺者のパスタ",
-        note: "火力の弱いIHで、みんなの指示を聞きながら1時間。「今まで食べたトマトパスタの中で一番うまい」",
+        note: "火力の弱いIHで、みんなの指示を聞きながら1時間。「強烈うまい」",
         date: "2026-10-06",
         videoId: "GRd0d7d7Ngg",
       },

@@ -8,7 +8,7 @@
  * 突き合わせは `site/selftest/gamev4_signs_selftest.mjs`。
  */
 
-import { PLACES4, PLACE_IDS4, type PlaceId4 } from "./district";
+import { EATS4, PLACES4, PLACE_IDS4, type PlaceId4 } from "./district";
 
 const name = (id: PlaceId4): string => PLACES4[id].name;
 
@@ -38,6 +38,35 @@ export const PLACE_SPOT4: Readonly<Partial<Record<PlaceId4, string>>> = {
   edit: "seedShed",
   petshop: "petshop",
 };
+
+/** 休む場所の建物の名前（行き先の表に無いので、名前はここだけに持つ。旧市街は浴場、新市街は公園のあずまや。VU-57・決定の記録 0096） */
+const REST_NAME4: Readonly<Record<string, string>> = { "rest-oldtown": "浴場", "rest-newtown": "公園のあずまや" };
+
+/**
+ * **全景で押した建物の名前**（描き手の押す先の鍵 → 名前）。G-155「押すと必ず返事をします」。
+ * 全景では押しても歩かない・降りない（G-81・G-128）ので、押した建物の名前と、そこで何をするかを1行で知らせる
+ * （`Isle4.tsx` の `farTap`）。前は行き先の表（`PLACES4`）から名前を引けない建物（浴場・あずまや・旧市街と新市街の飲食店）を
+ * 押しても黙っていた（受入 2026-12-16）。一般住宅（`home:`）・名所の区画（`plot:`）・街の入口（`town:`）は別の返事
+ * （住人の家・区画の板・入口の面）なので、ここに持たない。突き合わせは `site/selftest/gamev4_signs_selftest.mjs` の far
+ */
+export const FAR_NAME4: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(Object.entries(PLACE_SPOT4).map(([id, spot]) => [spot, name(id as PlaceId4)])),
+  inn: name("hostel"),
+  /* 飲食店の建物は3つの地区とも料理通り（行き先の表の料理通りは、境目の広場の1か所だけを指す） */
+  ...Object.fromEntries(EATS4.map((e) => [`eat:${e.district}`, name("diner")])),
+  ...REST_NAME4,
+};
+
+/**
+ * **全景で押した建物の返事の1行**。休む場所は戸口が無いので、入るではなく休むを言う
+ * @param spot 描き手の押す先の鍵
+ * @return 1行（名前の無い鍵は null）
+ */
+export function farLine4(spot: string): string | null {
+  const n = Object.hasOwn(FAR_NAME4, spot) ? FAR_NAME4[spot] : null;
+  if (!n) return null;
+  return `${n}。島を歩いて、${Object.hasOwn(REST_NAME4, spot) ? "近くのベンチでひと休みしてね" : "戸口から入ってね"}`;
+}
 
 /**
  * 行き方の一覧に出さない行き先（物語の手順だけが使う所）。

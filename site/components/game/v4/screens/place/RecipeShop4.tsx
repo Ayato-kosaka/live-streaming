@@ -1,49 +1,81 @@
 "use client";
 
 /**
- * **レシピ屋の画面。**（VU-60・VU-61・V-C03-7。全画面。レシピを買うのはこの画面だけ）
+ * **レシピ屋の画面。**（VU-60・VU-61・V-C03-7・V-C02-2・V-C04-7・決定の記録 0092。全画面。中身を買うのはこの画面だけ）
  *
- * - 上にレシピ屋のイラスト。並んでいるレシピを料理の絵の格子で（マスの下に値段）
- * - マスを押して選ぶと、画面の下に選んだレシピの帯が出て、そこの「買う」が一番の操作（VU-7）
- * - 並ぶ幅はクッキングのレベルで決まる（口の `cook.shelf`）。並ぶ前のレシピの数・レベルを字で出さない（VU-61）
- * - 買ったら知らせで「◯◯のレシピ」を返す（持ち物が変わらないので、島の画面の返事が拾わない）
+ * - 上にレシピ屋のイラスト。棚は3つ（クッキングのレシピ・旅歩きの行き先・美食家の料理）。閉じた趣味の棚は出さない
+ * - マスを押して選ぶと、画面の下に選んだ品の帯が出て、そこの「買う」が一番の操作（VU-7）
+ * - 並ぶ幅はそれぞれの趣味のレベルで決まる（口の `cook.shelf`・`shelf`）。並ぶ前の品の数・レベルを字で出さない（VU-61）
+ * - 買うと、その品の物語が始まる（上の帯に出る。VS-3）。知らせは「◯◯の物語が始まった」
  *
- * 口は確かめ台と同じ `{type: "recipe.buy", recipe}`。
+ * 口は確かめ台と同じ `{type: "recipe.buy", recipe}`・`{type: "shelf.trip", city}`・`{type: "shelf.dish", dish}`。
  */
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { recipeStart } from "../../story/now";
 import { recipeBySlug } from "@/content/recipes";
 import { dishPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { PickBar4, PlaceScreen4, Price4, useAct4, type PlaceProps4 } from "./facility4";
+import { cityArt4 } from "./look4";
 import { cookOf4 } from "./useStoves4";
 
 const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
 
+type Kind = "recipe" | "trip" | "dish";
+type Row = { kind: Kind; id: string; name: string; art: string; price: number };
+
+/** 棚の見出し（趣味の名前と、並ぶもの） */
+const SHELVES: readonly { kind: Kind; hobby: string; title: string; more: string }[] = [
+  { kind: "recipe", hobby: "cook", title: "クッキングのレシピ", more: "クッキングのレベルが上がると、新しいレシピが並ぶよ" },
+  { kind: "trip", hobby: "travel", title: "旅歩きの行き先", more: "旅歩きのレベルが上がると、新しい行き先が並ぶよ" },
+  { kind: "dish", hobby: "gourmet", title: "美食家の料理", more: "美食家のレベルが上がると、新しい料理が並ぶよ" },
+];
+
 export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceProps4) {
   const act = useAct4(send, notice);
   const c = cookOf4(view);
-  const open = view.hobbies.some((h) => h.id === "cook" && h.open);
-  /* 絵の引けない料理は格子に入れない（VU-10） */
-  const shelf = (c?.shelf ?? []).filter((r) => !!dishPic4(r.id));
+  const isOpen = (h: string) => view.hobbies.some((x) => x.id === h && x.open);
+  /* 絵の引けない品は格子に入れない（VU-10） */
+  const recipes = (c?.shelf ?? []).filter((r) => !!dishPic4(r.id));
+  const rows: Record<Kind, Row[]> = {
+    recipe: recipes.map((r) => ({ kind: "recipe", id: r.id, name: dishName(r.id), art: dishPic4(r.id)!, price: r.price })),
+    trip: (view.shelf?.travel ?? []).flatMap((x) => {
+      const art = cityArt4(x.id);
+      return art ? [{ kind: "trip" as const, id: x.id, name: x.name, art, price: x.price }] : [];
+    }),
+    dish: (view.shelf?.gourmet ?? []).flatMap((x) => {
+      const art = dishPic4(x.id);
+      return art ? [{ kind: "dish" as const, id: x.id, name: x.name, art, price: x.price }] : [];
+    }),
+  };
   /* 第4話「レシピを買う」の手順なら、買える最初のレシピを選んだ形で開く（一番の操作が「買う」。VU-43。`story/now.ts`） */
-  const [pick, setPick] = useState<string | null>(() => recipeStart(view.story ?? null, shelf, view.coins));
-  const sel = shelf.find((r) => r.id === pick) ?? null;
+  const [pick, setPick] = useState<{ kind: Kind; id: string } | null>(() => {
+    const id = recipeStart(view.story ?? null, recipes, view.coins);
+    return id ? { kind: "recipe", id } : null;
+  });
+  const sel = pick ? rows[pick.kind].find((r) => r.id === pick.id) ?? null : null;
+  const shelves = SHELVES.filter((s) => isOpen(s.hobby));
 
   const buy = async () => {
     if (!sel) return;
-    const r = await act({ type: "recipe.buy", recipe: sel.id });
+    const body =
+      sel.kind === "recipe"
+        ? { type: "recipe.buy", recipe: sel.id }
+        : sel.kind === "trip"
+          ? { type: "shelf.trip", city: sel.id }
+          : { type: "shelf.dish", dish: sel.id };
+    const r = await act(body);
     if (r.ok) {
-      notice({ text: "レシピを手に入れた", art: dishPic4(sel.id), tone: "done" });
+      notice({ text: `${sel.name}の物語が始まった`, art: sel.art, tone: "done" });
       setPick(null);
     }
   };
 
   const main = sel ? (
     <PickBar4
-      art={dishPic4(sel.id)}
-      name={dishName(sel.id)}
+      art={sel.art}
+      name={sel.name}
       sub={<Price4 n={sel.price} />}
       action={
         <button type="button" className="u4-btn" disabled={busy || view.coins < sel.price} onClick={() => void buy()}>
@@ -55,22 +87,31 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
 
   return (
     <PlaceScreen4 place="recipe" title="レシピ屋" help="cook" coins={view.coins} onBack={onBack} main={main}>
-      {!open ? (
+      {!shelves.length ? (
         <p className="pl4-empty">島民レベルが上がると、レシピが買えるよ</p>
-      ) : shelf.length ? (
-        <>
-          <h3 className="pl4-h">並んでいるレシピ</h3>
-          <ul className="u4-grid" aria-label="並んでいるレシピ">
-            {shelf.map((r) => (
-              <li key={r.id} className="pl4-cell">
-                <ItemCell4 art={dishPic4(r.id)!} name={`${dishName(r.id)} ${r.price}コイン`} selected={r.id === pick} onClick={() => setPick(r.id)} />
-                <Price4 n={r.price} />
-              </li>
-            ))}
-          </ul>
-        </>
       ) : (
-        <p className="pl4-empty">いま並んでいるレシピは、ぜんぶ持っているよ。クッキングのレベルが上がると、新しいレシピが並ぶよ</p>
+        shelves.map((s) => (
+          <Fragment key={s.kind}>
+            <h3 className="pl4-h">{s.title}</h3>
+            {rows[s.kind].length ? (
+              <ul className="u4-grid" aria-label={s.title}>
+                {rows[s.kind].map((r) => (
+                  <li key={r.id} className="pl4-cell">
+                    <ItemCell4
+                      art={r.art}
+                      name={`${r.name} ${r.price}コイン`}
+                      selected={pick?.kind === r.kind && pick.id === r.id}
+                      onClick={() => setPick({ kind: r.kind, id: r.id })}
+                    />
+                    <Price4 n={r.price} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="pl4-empty">いま並んでいるものは、ぜんぶ持っているよ。{s.more}</p>
+            )}
+          </Fragment>
+        ))
       )}
     </PlaceScreen4>
   );

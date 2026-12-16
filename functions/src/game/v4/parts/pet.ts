@@ -8,7 +8,8 @@
  *
  * | 操作 | 本文 | すること |
  * | --- | --- | --- |
- * | `pet.adopt` | `{pet}` | 配信で出会った動物をコインで迎える（K-47・K-48）→ `adoptPet` |
+ * | `pet.adopt` | `{pet}` | 配信で出会った動物をコインで迎える（K-47・K-48）→ `adoptPet`。 |
+ * | | | その子の物語が始まり、終えると連れて帰る（V-C09-1。決定の記録 0092） |
  * | `pet.care` | `{pet, kind}` | なでる・お風呂・遊ぶ・芸・散歩（K-17・K-18・K-49・K-50）|
  * | | | → `petCare` |
  * | `pet.feed` | `{pet, key}` | 図鑑に載った料理の皿でご飯（満腹度で区切る。K-72）→ `petCare` |
@@ -41,8 +42,8 @@ const adoptOp = defineOp<{pet: string}>({
   hobby: "pet",
   parse: (b) => typeof b.pet === "string" && isPet(b.pet) ?
     {pet: b.pet} : null,
-  run(s, b, c) {
-    const r = adopt4(s, b.pet, c.now);
+  run(s, b) {
+    const r = adopt4(s, b.pet);
     if ("why" in r) return {ok: false, why: r.why};
     return {ok: true, got: {adopted: r}, events: ["adoptPet"]};
   },

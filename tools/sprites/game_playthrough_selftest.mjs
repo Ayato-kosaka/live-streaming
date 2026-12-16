@@ -4,8 +4,10 @@
  *   node tools/sprites/game_playthrough_selftest.mjs
  *
  * ブラウザは起こさない。判定の式（目標に着いたか・止まったか・合格か）と、台本・ワークフローの形を見る。
- * **対照**: 合格の行に止まりを1つ足すと不合格になる・待ちを止まりに数えない守りを外すと止まりになる・目標の趣味を1つ欠くと届かない。
+ * **対照**: 合格の行に止まりを1つ足すと不合格になる・待ちを止まりに数えない守りを外すと止まりになる・目標の趣味を1つ欠くと届かない・
+ * 料理通りの問いで先に選んでいた重ならない項目は外してから答える・ひらがなだけの重なりでは選ばない・席を選ぶ段とほかの施設は受け持たない。
  * 本物の運転（書き出し・ブラウザ）は Actions の `game_tour.yml` の `play` の仕事で回る。
+ * あわせて、受入の巡回の場面の選びかた（`SCENES=accept`・名指しの場面・物語を進める場面の順）と、場面を絞った行の表を見る。
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -14,7 +16,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, stallOf, moveClock, judgePlay, videosFor, bandFits, VIDEOS, TUTORIAL } = await import("./game_tour.mjs");
+const { goalReached, stallOf, moveClock, judgePlay, videosFor, bandFits, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -49,10 +51,10 @@ ok(stallOf({ idleMs: 0, waitMs: 301_000, ...clock }) === "wait", "待ちが明�
 
 /* ---------------------------------------------------------------- 帯に合うボタンだけ押す */
 ok(bandFits("k77:n:cook:40", "トマトを拾う", "トマトを拾う") && !bandFits("k77:n:cook:40", "トマトを拾う", "パプリカを拾う"), "帯が採集の1つなら、その字のボタンだけ押す");
-ok(!bandFits("k77:n:cook:40", "宿のみんなに、料理を40回ふるまう", "やってほしいことへ") && bandFits("k77:n:cook:40", "宿のみんなに、料理を40回ふるまう", "宿の台所で料理する"), "対照: 40回のあいだ、島の外の面へ出るボタンは押さない");
+ok(!bandFits("k77:n:cook:40", "宿のみんなに、料理をふるまう", "やってほしいことへ") && bandFits("k77:n:cook:40", "宿のみんなに、料理をふるまう", "宿の台所で料理する"), "対照: 料理の回数のあいだ、島の外の面へ出るボタンは押さない");
 ok(bandFits("k77:eat", "オリーブを揺すって、おなかをすかせる", "オリーブを揺する") && !bandFits("k77:eat", "オリーブを揺すって、おなかをすかせる", "トマトを拾う"), "満タンの食べる手順は、揺する・掘るだけ押す");
 ok(bandFits("k77:dispatch", "乗り場から、はじめての旅に出す", "旅に出る"), "ほかの手順は帯で絞らない");
-ok(bandFits("k77:pick", "宿のまわりで、落ちているものを拾う", "トマトを拾う"), "対照: 第1話の「拾う」の帯では、どの食材の拾うボタンも押す（帯の字と同じでなくてよい）");
+ok(bandFits("k77:pick", "乗り場の近くで、落ちているものを拾う", "トマトを拾う"), "対照: 第1話の「拾う」の帯では、どの食材の拾うボタンも押す（帯の字と同じでなくてよい）");
 
 /* ---------------------------------------------------------------- 動いたかの時計（#1852 の第4話「あまいものを拾う」） */
 /* 1秒ごとに見回り、止まりと数えるまでの秒。`step(i)` が i 秒目の足元。stallOf は40秒を「超えたら」なので、最後に時計を戻してから41秒目 */
@@ -138,6 +140,57 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
   ok(!j.pass && j.why[0].includes("帯が出ない"), "操作が「無い」で回し切れなければ不合格（理由を残す）");
 }
 
+/* ---------------------------------------------------------------- 施設の画面の中の手（料理通りの店の問い・塔の撮影） */
+{
+  /* 画面の様子の写し（字は在庫の問い sufllaqe-a4 を手で写したもの。口の正しい項目は渡さない） */
+  const HINT = "ハンバーガーの店の名前が出てくるたとえ。ポテトが入っているのがポイント。";
+  const OPTS = ["カレーライスにそっくり", "ケバブにマクドナルドのポテトを入れたもの", "お寿司のよう", "口の右半分にビッグマック、左半分にポテト"];
+  const ask = (over = {}) => ({ place: "diner", phase: "ask", q: "スフラキのことを、あやとはどうたとえた？", hint: null, hintButton: true, opts: OPTS.map((text) => ({ text, on: false })), ...over });
+  /* 遊ぶ人と同じ手で回す: 押した手を画面の様子に写し、ヒント・項目より先の手（こたえる）が出るまで */
+  const run = (q0) => {
+    let q = q0;
+    const seq = [];
+    for (let k = 0; k < 20; k++) {
+      const m = placeMove(q);
+      seq.push(m?.kind ?? "無し");
+      if (m?.kind === "hint") q = { ...q, hint: HINT, hintButton: false };
+      else if (m?.kind === "toggle") q = { ...q, opts: q.opts.map((o, i) => (i === m.i ? { ...o, on: !o.on } : o)) };
+      else break;
+    }
+    return { q, seq, on: q.opts.map((o) => o.on) };
+  };
+  ok(placeMove(ask())?.kind === "hint", "料理通りの問い: まずヒントを開いて読む（料理通りの店のヒントは点を引かない）");
+  const r = run(ask());
+  ok(r.seq.at(-1) === "answer" && JSON.stringify(r.on) === "[false,true,false,true]", `料理通りの問い: ヒントと字の重なる項目（ポテト）を選び、そろったら「こたえる」（${r.seq.join("→")}）`);
+  const pre = run(ask({ opts: OPTS.map((text, i) => ({ text, on: i === 0 })) }));
+  ok(pre.seq.at(-1) === "answer" && JSON.stringify(pre.on) === "[false,true,false,true]", "対照: 先に選んでいた重ならない項目は外してから答える");
+  ok(JSON.stringify(quizPicks(["無料で食べられた", "客は誰も頼んでいなかった"], "白っぽい乳のソースがたっぷり。")) === "[0]", "ヒントと重なる項目が無ければ、はじめの項目を1つ選ぶ（何も選ばずに答えない）");
+  ok(JSON.stringify(quizPicks(["お寿司のよう", "おにぎりのよう", "甘いクレープ"], "甘いクレープのようだった")) === "[2]", "対照: ひらがなだけの重なり（「のよう」）では選ばない");
+  ok(JSON.stringify(placeMove({ ...ask({ hint: HINT, hintButton: false }), right: [0, 2] })) === JSON.stringify(placeMove(ask({ hint: HINT, hintButton: false }))), "口の正しい項目を渡しても、選ぶ項目は変わらない（画面の字だけで選ぶ）");
+  ok(placeMove(ask({ phase: "review" }))?.kind === "next" && placeMove({ place: "diner", phase: "finish" })?.kind === "next", "答え合わせと「ぜんぶの問題に答えたよ」は下のボタン（つぎの問題・けっかを見る）");
+  ok(placeMove({ place: "diner", phase: "done" })?.kind === "close", "食べ終えたカードが出たら板を閉じる（物語とデイリーは食べ終えた時点で進む。V-C05-4）");
+  ok(placeMove({ place: "diner", phase: null }) === null && placeMove({ place: "kitchen" }) === null && placeMove(null) === null, "対照: 席を選ぶ段・ほかの施設は受け持たない（金のボタンの押しかたのまま）");
+  ok(placeMove({ place: "tower", shutter: "on" })?.kind === "shoot" && placeMove({ place: "tower", shutter: "off" })?.kind === "wait" && placeMove({ place: "tower", done: true })?.kind === "close" && placeMove({ place: "tower", shutter: null }) === null,
+    "塔: シャッターが押せれば撮る・撮った直後は待つ・撮れた写真のカードで閉じる・のぞく前は受け持たない");
+  /* 長い回 2026-12-16 の止まり: 問いの画面で金のボタン（ヒント・こたえる）を2回押して板を閉じた。施設の画面の中の手を先に見る */
+  const tour = readFileSync(join(here, "game_tour.mjs"), "utf8");
+  const pmAt = tour.indexOf("const pm = placeMove(ps);");
+  const goldAt = tour.indexOf("const gold = n < 2 ?");
+  ok(pmAt > 0 && goldAt > pmAt, "施設の画面の中の手は、板の金のボタンを2回まで押す決まりより先に見る");
+  const reader = tour.slice(tour.indexOf("async function lookPlace("), tour.indexOf("async function pressPlace("));
+  ok(reader.length > 100 && !/server|HOOK|__game4|\.right\b|steps/.test(reader), "施設の画面の読み手は、画面の字と押せるかだけを読む（口の答え・確かめの口を読まない）");
+}
+
+{
+  /* 編集所（第5話「編集所に素材を入れる」）: 素材のマスを選んでから「編集に入れる」（長い回 2026-12-16 の2つ目の止まり） */
+  const want = TUTORIAL.picks["k77:enqueue"];
+  const room = readFileSync(join(root, "site/components/game/v4/screens/place/EditRoom4.tsx"), "utf8");
+  ok(!!want && !want.tab && want.cell !== false && room.includes(`className="u4-grid ${String(want.grid).replace(/^\./, "")}"`), "編集所に素材を入れる手順は、板を開いて素材のマス（EditRoom4 の素材の並び）を選んでから決める");
+  ok(room.indexOf('className="u4-grid er4-queue"') > 0 && room.indexOf('className="u4-grid er4-queue"') < room.indexOf('className="u4-grid er4-media"'), "対照: 既定の並び（板の中の最初のマス）では、つぎに編集の列（素材より上）の素材を選んでしまう");
+  const tour = readFileSync(join(here, "game_tour.mjs"), "utf8");
+  ok(/if \(want\.tab\) \{\n\s+const tabs = await page\.\$\$\(SEL\.tab\);/.test(tour), "タブの無い板（編集所）では、タブを押さない");
+}
+
 /* ---------------------------------------------------------------- 台本 */
 const byId = Object.fromEntries(VIDEOS.map((v) => [v.id, v]));
 ok(byId.play?.play && byId.play.states.join() === "new" && JSON.stringify(byId.play.do) === JSON.stringify([["tutorial", "hobbies:3", "k77:n:cook:40"]]), "play: 新規で、3つ目の趣味を選ぶまで。上限の時間では最低の手順（第4話の料理）まで（決定の記録 0090 の2つ目の改め）");
@@ -159,6 +212,37 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   const talkAt = tour.indexOf("if (talkNow && s.act && !s.actOff && actFits(now, s.act)) {");
   const autoAt = tour.indexOf("    if (s.auto) {\n      await page.click(SEL.auto)");
   ok(talkAt > 0 && autoAt > talkAt, "話す手順は、その人の「と話す」を「自動で歩く」より先に押す");
+}
+
+/* ---------------------------------------------------------------- 受入の資料の場面（`SCENES=accept`） */
+{
+  const all = scenesFor("");
+  ok(!all.some((x) => x.named) && all.length === SCENES.filter((x) => !x.named).length, "既定（全部）の巡回には、名指しの場面（受入の資料だけ）を入れない");
+  ok(scenesFor("none").length === 0, "none で静止画を撮らない（通しのプレイの道具が使う）");
+  const acc = scenesFor("accept").map((x) => x.id);
+  const want = ["field", "menu", "route", "book", "tile-photo", "npc-bird", "zoom", "cross", "c1-memory", "c1-folk", "c3-cook"];
+  ok(want.every((id) => acc.includes(id)), `accept で受入の場面を全部回す（無いもの: ${want.filter((id) => !acc.includes(id)).join("・") || "無し"}）`);
+  ok(scenesFor("zoom").length === 1 && scenesFor("zoom")[0].named, "名指しの場面は id でも回せる");
+  /* 物語を進める場面は物語の順（`until:` は戻れない）。物語を進める人の置き場は、ほかの状態と分ける */
+  const story = SCENES.filter((x) => x.states?.includes("story")).map((x) => x.id);
+  ok(JSON.stringify(story) === JSON.stringify(["c1-memory", "c1-folk", "c3-cook"]), `物語を進める場面は物語の順（実際 ${story.join("→")}）`);
+  ok(STATES.find((x) => x.id === "story")?.named === true && !STATES.find((x) => x.id === "story")?.from, "物語を進める人は新規の書類から始め、名指しした場面だけを回す");
+  ok(!SCENES.filter((x) => x.named).some((x) => !x.accept), "名指しの場面は、どれも受入の指摘の番号を持つ");
+}
+{
+  /* 場面を絞った行でも、表が落ちない（2026-12-16 の引き継ぎ: 絞って回すと集計で落ちた） */
+  const rows = [
+    { kind: "shot", device: "phone", state: "story", scene: "c3-cook", label: "料理", ok: false, missing: true, files: ["x-band.png"], reason: "撮れなかった: signal", jsErrors: 0, consoleErrors: 0, notes: { cook: { dish: "d", firstDishSec: 60, signalAtSec: 50, signals: 1, band: "オリーブを揺する", shots: ["band"] } } },
+    { kind: "shot", device: "phone", state: "existing", scene: "cross", label: "地区", ok: true, missing: false, files: ["y.png"], reason: null, jsErrors: 0, consoleErrors: 0, notes: { cross: { from: "a", to: "b", sec: 3, bandHasDistrict: false, say: false, sayHasDistrict: false } } },
+    { kind: "context", device: "phone", state: "story", api: { me: 1, act: 1, refused: {}, other: {} }, net404: 0 },
+  ];
+  let md = "";
+  try {
+    md = summarize(rows, { date: "d", sha: "s" }) + prBody(rows, { date: "d", sha: "s" });
+  } catch (e) {
+    md = `落ちた: ${e}`;
+  }
+  ok(/1品目（d）の長さ 60秒/.test(md) && /帯に地区の名前 無し/.test(md), `場面を絞った行でも表を作り、測ったことを出す（${md.slice(0, 60)}）`);
 }
 
 /* ---------------------------------------------------------------- 入口とワークフロー */

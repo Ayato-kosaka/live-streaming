@@ -36,6 +36,40 @@ export function memoryThumb(video: string): string | null {
 }
 
 /**
+ * **縦の配信か**を、その配信の YouTube の画（hqdefault・4:3）の画素で見分ける（縦の画は縦の枠で、左右の黒い帯なしで見せる）。
+ * 縦 9:16 の配信は、480×360 の画のまん中の幅 202（横の 29〜71%）に入り、左右が真っ黒の帯になる（2026-12-16 に
+ * ティラナに着いた日の配信の画で実測: 横 0〜139 と 341〜479 の列の明るさの平均が 0）。
+ * 左右の 25% がほぼ真っ黒で、まん中の 1/3 に明るい所があれば縦と見なす（真っ黒な画は縦と見なさない）。
+ * 画面は小さく縮めた画（例 48×36）を渡す。
+ * @param px RGBA の並び（`getImageData` の `data`）
+ * @param w 横の画素
+ * @param h 縦の画素
+ * @return 縦の配信の画か
+ */
+export function pillarboxed(px: ArrayLike<number>, w: number, h: number): boolean {
+  let side = 0;
+  let dark = 0;
+  let mid = 0;
+  let lit = 0;
+  let peak = 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      const l = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+      if (x < w * 0.25 || x >= w * 0.75) {
+        side++;
+        if (l < 20) dark++;
+        peak = Math.max(peak, l);
+      } else if (x >= w / 3 && x < (w * 2) / 3) {
+        mid++;
+        if (l >= 40) lit++;
+      }
+    }
+  }
+  return side > 0 && mid > 0 && dark / side >= 0.98 && peak < 48 && lit / mid >= 0.1;
+}
+
+/**
  * **場面の画を試す並び。** 写真 → YouTube の画 → 題の絵。最後はいつも題の絵（読めないときに枠が空にならない）。
  * @param m 思い出の場面
  * @return 並び

@@ -38,7 +38,8 @@ import {addItem4} from "./bag";
 import {firstDex} from "./book";
 import {boardTrip, landTrip, rareMult} from "./buff";
 import {foodName4, rareInfo4} from "./catalog";
-import {CITIES4, CITY_FOODS4, type City4} from "./content4";
+import {CHAPTER_ITEMS4, CITIES4, CITY_FOODS4, type City4} from "./content4";
+import {itemDone4, storyId4} from "./items";
 import {rng, seedOf} from "./daily";
 import {K} from "./k.gen";
 import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
@@ -71,6 +72,18 @@ export {CITIES4, type City4};
  */
 export function findCity(id: string): City4 | undefined {
   return CITIES4.find((c) => c.id === id);
+}
+
+/**
+ * **行き先を持っているか**（V-C02-2。決定の記録 0092）: 章が渡した行き先（`CHAPTER_ITEMS4.trip`。はじめの都市）か、
+ * レシピ屋で買って、その街の物語（`trip:<都市>`）を終えた行き先。切り替えの前から行けた都市は、移行が物語を終えた
+ * 記録を書く（V-C09-5 の形。`migrate.ts`）。
+ * @param {Life4} s 書類
+ * @param {string} id 都市
+ * @return {boolean} 持っていれば true
+ */
+export function cityOwned4(s: Life4, id: string): boolean {
+  return !!CHAPTER_ITEMS4.trip[id] || itemDone4(s, storyId4("trip", id));
 }
 
 /**
@@ -286,6 +299,8 @@ export function dispatchTrip(
   const i = CITIES4.findIndex((c) => c.id === cityId);
   const city = CITIES4[i];
   if (!city) return {why: "bad-request"};
+  /* 行き先はレシピ屋で買い、その街の物語を終えると行ける（V-C02-2） */
+  if (!cityOwned4(s, city.id)) return {why: "not-owned"};
   const lv = hobbyLevel4(s, "travel");
   if (lv < cityLevel(i) || lv < rideLevel(ride)) return {why: "level"};
   const slot = freeSlot(s, slots);
@@ -449,6 +464,8 @@ export type TravelView = {
   slots: number;
   trips: TripView[];
   cities: {id: string; name: string; lv: number; open: boolean;
+    /** 持っている行き先か（章が渡した・物語を終えた。V-C02-2） */
+    owned: boolean;
     rares: {have: number; of: number}}[];
   rides: {id: Ride4; name: string; min: number; lv: number; open: boolean}[];
   /**
@@ -484,7 +501,9 @@ export function travelView(s: Life4, slots: number, now: number): TravelView {
           ready: now >= Number(t.endsAt), old: !!t.old};
       }),
     cities: CITIES4.map((c, i) => ({
-      id: c.id, name: c.name, lv: cityLevel(i), open: lv >= cityLevel(i),
+      id: c.id, name: c.name, lv: cityLevel(i),
+      open: lv >= cityLevel(i) && cityOwned4(s, c.id),
+      owned: cityOwned4(s, c.id),
       rares: {have: c.rares.length - raresLeft(c, s.rares).length,
         of: c.rares.length},
     })),
