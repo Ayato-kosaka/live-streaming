@@ -581,7 +581,7 @@ function check(m, text) {
     const isle = stripComments(text["Isle4.tsx"]);
     ok("veil", isle.includes("const veil = v?.story ? veilLead(v.story, towerOf(v)) : null;") && isle.includes("      routeTo(to.route);"), "島の画面の「いまやること」が、撮れる名所が0のときの案内を通さない");
     const tw = stripComments(text["Tower4.tsx"]);
-    ok("veil", tw.includes("const veiled = p.ready && p.pool === 0;") && tw.includes("disabled={busy || blind || weather") && tw.includes('"名所の布を外しに行こう。外すと、ここから見えるよ。"'),
+    ok("veil", tw.includes("const veiled = p.ready && p.pool === 0;") && tw.includes("disabled={busy || blind || weather") && tw.includes('"名所の布を外しに行こう。"'),
       "展望台の画面が、撮れる名所が0でも「のぞく」を押せる・布の所へ行く1行を出さない");
   }
   return bad;

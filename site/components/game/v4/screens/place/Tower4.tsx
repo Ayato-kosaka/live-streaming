@@ -226,8 +226,8 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
         ? "島に名所が建つと、ここから見えるよ。"
         : veiled
           ? p.veils?.some((v) => v.state === "veil")
-            ? "名所の布を外しに行こう。外すと、ここから見えるよ。"
-            : "名所の話を聞き終えると、ここから見えるよ。"
+            ? "名所の布を外しに行こう。"
+            : "名所の話を聞き終えると、見えるよ。"
           : weather
           ? p.chances.nextAt
             ? `${clock4(p.chances.nextAt)}ごろ、晴れてきそう。`
