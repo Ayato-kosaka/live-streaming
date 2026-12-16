@@ -93,6 +93,8 @@ function envOf(patches) {
     en: one("game/v4/engine"),
     mg: one("game/v4/migrate"),
     parts: one("game/v4/parts"),
+    it: one("game/v4/items"),
+    ph: one("game/v4/photo"),
     h4: one("game/v4/http4", {crypto: fixedCrypto(7)}),
     /** 細工を足した一式（骨組みに手順を足した表で読む、など） */
     with: (extra) => envOf(merge(patches, extra)),
@@ -988,6 +990,39 @@ add("ST-22 美食家を開いた時点で持っている料理が0でも、美�
   return true;
 });
 
+add("ST-23 第6話の残りの趣味（k77:media2）を、美食家を選んだ人が名所写真家でする。名所が0の島では展望台で撮影を始めず（no-landmark）、店で食べても手順は済まず、次へ進まない（V-C06-2・U-11 の C。名所0で待つのを書いているのは第5話の VS-14 だけ）。名所が建った島でも、撮れるのは本人が布を外して物語を終えた名所だけで、外す前は始めない。外して物語を終えると始められ、撮ると次の手順へ進む（V-F01-1・決定の記録 0092）", (env) => {
+  const at = (world) => play(env, {pick: "gourmet", world, stop: "c6/k77:media2", bread: false});
+  /* 名所が0の島（新しい章の島のはじめ。BAL の「はじめ」の段の注） */
+  const z = at(W0);
+  const c0 = ctx({world: W0, now: z.now});
+  const v0 = view(env, z.s, c0);
+  need(v0.step?.chapter === "c6" && v0.step?.step === "k77:media2" && v0.step.progress?.n === 0,
+    `見本が第6話の残りの趣味の手順で止まっていない: ${JSON.stringify(v0.step)}`);
+  const shot0 = act(env, z.s, {type: "photo.start"}, c0);
+  need(!shot0.ok && shot0.why === "no-landmark", `名所0の島で撮影を始めた（${shot0.why}）`);
+  const ate = drive(env, z.s, [ev(PLAY.gourmet)], c0);
+  need(view(env, ate, c0).step?.step === "k77:media2", "店で食べたら、残りの趣味（名所写真家）の手順が済んだ");
+  /* 名所が1つ建った島（第1章の島の切り替えの時点。本番の島の開きに名所は1つ） */
+  const one = at(W1);
+  const c1 = ctx({now: one.now});
+  const lm = env.ph.builtOf(W1)[0].plot.id;
+  const veiled = act(env, one.s, {type: "photo.start"}, c1);
+  need(!veiled.ok && veiled.why === "no-landmark", `布を外す前の名所で撮影を始めた（${veiled.why}）`);
+  const u = act(env, one.s, {type: "landmark.unveil", landmark: lm}, c1);
+  need(u.ok, `第6話の撮る手順のあいだに布を外せない（${u.why}）`);
+  let cur = u.s;
+  for (const st of env.it.itemSteps4(`landmark:${lm}`)) {
+    const r = act(env, cur, step(st), c1);
+    need(r.ok, `landmark:${lm}: ${st} を進められない（${r.why}）`);
+    cur = r.s;
+  }
+  const shot1 = act(env, cur, {type: "photo.start"}, c1);
+  need(shot1.ok, `布を外して物語を終えたのに撮影を始められない（${shot1.why}）`);
+  const after = drive(env, cur, [ev(PLAY.photo)], c1);
+  need(view(env, after, c1).step?.step === "k77:sellMedia", `撮ったあとも、残りの趣味の手順で止まる: ${JSON.stringify(view(env, after, c1).step)}`);
+  return true;
+});
+
 /* ================================================================ 対照 */
 
 const B = (rel, from, to) => ({[rel]: [[from, to]]});
@@ -1037,12 +1072,12 @@ const breaks = {
     patches: B("game/v4/story", "const out = { chapter: ch.id, step: st, until: waitUntil(s, ch) };",
       "const out = { chapter: ch.id, step: ch.steps[0], until: waitUntil(s, ch) };"),
     red: ["ST-4", "ST-5", "ST-6", "ST-7", "ST-8", "ST-14", "ST-15", "ST-16", "ST-17", "ST-18", "ST-19",
-      "ST-21", "ST-22"]},
+      "ST-21", "ST-22", "ST-23"]},
   "st-seen": {why: "K-77 の手順を、経験値の入る順（intro.done）で済ませる",
     patches: B("game/v4/story", "return row ? (0, level_1.stepProgress)(s, row) : null;",
       "return row ? { n: s.intro.done[ev] === undefined ? 0 : 1, need: 1 } : null;"),
     red: ["ST-3", "ST-4", "ST-5", "ST-6", "ST-7", "ST-8", "ST-12", "ST-13", "ST-14", "ST-15", "ST-16",
-      "ST-17", "ST-19", "ST-20", "ST-21", "ST-22"]},
+      "ST-17", "ST-19", "ST-20", "ST-21", "ST-22", "ST-23"]},
   "st-wait": {why: "待ちの締め切りを見ない",
     patches: B("game/v4/story", "if (at === null || now < at)", "if (at === null)"),
     red: ["ST-7"]},
@@ -1069,7 +1104,7 @@ const breaks = {
   "st-seal": {why: "章を終えた記録を書かない（手順から見て終えたかだけで読む形に戻す）",
     patches: B("game/v4/story", "const sealed = sealChapters(s, now);", "const sealed = [];"),
     // パンが並ぶのは第3話を終えた記録を見てから（決定の記録 0092）なので、ST-4 も赤くなる
-    red: ["ST-3", "ST-4", "ST-16"]},
+    red: ["ST-3", "ST-4", "ST-16", "ST-23"]},
   "st-sealread": {why: "章を終えた記録を読まず、いまの手順が無いかだけで終えたかを決める",
     patches: B("game/v4/story", "return sealedAt(s, ch) !== null || stepNow(s, ch) === null;",
       "return stepNow(s, ch) === null;"),
@@ -1109,17 +1144,21 @@ const breaks = {
   "st-k77count": {why: "回数の条件の手順を、id の字のとおりの K-77 の行でしか引かない（回数を K-77 から読まない）",
     patches: B("game/v4/story", "(m ? rows.find((r) => r.ev.startsWith(`n:${m[1]}:`)) : undefined)", "undefined"),
     /* 第4話の料理の回数の手順（id は k77:n:cook:40・K-77 は n:cook:25）が済まなくなり、第4話より先を通す確かめが全部止まる */
-    red: ["ST-3", "ST-4", "ST-6", "ST-15", "ST-16", "ST-17", "ST-19", "ST-20", "ST-22"]},
+    red: ["ST-3", "ST-4", "ST-6", "ST-15", "ST-16", "ST-17", "ST-19", "ST-20", "ST-22", "ST-23"]},
   "sw-place": {why: "試しの書類でなく、いまの書類に書く",
     patches: B("game/v4/serve", "route === \"trial\" ? shape_1.NAMES.trial : shape_1.NAMES.players",
       "shape_1.NAMES.players"),
     /* 試しの書類に置いた見本を読めなくなる */
     red: ["ST-7", "ST-11"]},
+  "ph-veil": {why: "布を外していない名所も撮る対象に引く",
+    patches: B("game/v4/photo", "const pool = landmarkPool4(world, lv, unveiledOf4(s, world));",
+      "const pool = landmarkPool4(world, lv);"),
+    red: ["ST-23"]},
   "ph-landmark": {why: "名所が0の島でも撮影を始める",
     patches: {"game/v4/photo": [
       ["if (!((_a = s.play) === null || _a === void 0 ? void 0 : _a.photo) && !builtOf(world).length)\n        return { why: \"no-landmark\" };", ""],
       ["if (!pool.length)\n            return { why: \"no-landmark\" };", ""]]},
-    red: ["ST-15"]},
+    red: ["ST-15", "ST-23"]},
 };
 
 /* 対照の「赤くなる確かめ」は足の頭の名前（`ST-1` など）で書き、ここで確かめの名前に直す */
