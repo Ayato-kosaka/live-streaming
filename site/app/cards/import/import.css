@@ -594,6 +594,9 @@
   transition: width 0.3s ease;
 }
 .cim-reg-fail { margin: 0; font-size: var(--fs-note); font-weight: 900; color: var(--accent-ink); }
+/* 机の上の、裏の登録の板（`ImportProgress`）。字は棒の真ん中にそろえる */
+.cim-prog .cim-done,
+.cim-prog .err { text-align: center; }
 .cim-fails {
   display: grid;
   gap: var(--sp-2);

@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import ReadAgain, { ReadAgainPanel, WaitingPanel } from "@/components/me/ReadAgain";
 import Icon from "@/components/ui/IconCore";
-import { useAuth } from "@/lib/auth";
-import type { ImportItem } from "@/lib/cardImport";
+import { useAuth, withRead } from "@/lib/auth";
+import { startRegister, type ImportItem } from "@/lib/cardImport";
 import { cardWhen } from "./cards";
 import ImportCalib from "./ImportCalib";
 import ImportImg from "./ImportImg";
 import { ImportCompare, ImportViewer } from "./ImportLook";
+import ImportProgress, { useJob } from "./ImportProgress";
 import ImportRegister from "./ImportRegister";
 import { KEEP, SHOWN, byDay, useImport } from "./importState";
 
@@ -33,6 +34,12 @@ type Filter = "all" | "out" | "in";
  * - 「まとめて選ぶ」→「はんい」で、押した2枚のあいだを全部
  * - 似た写真の束は並べて比べ、「これだけ残す」で残りを1回で外す
  *
+ * ## 登録は押したら裏で回る
+ *
+ * 「登録する」を押すと、登録は Cloud Tasks の係が回す（`docs/card-import.md`
+ * 3章「裏で登録する」・決定の記録 0093）。動いているあいだは並びを出さず、
+ * 進み具合の板（`ImportProgress`）だけを出す。閉じて開き直しても同じ板が出る。
+ *
  * ## 並びのマスに厚みを付けない
  *
  * マスは全部押せる（`docs/island-design.md` 3章の3の例外）。
@@ -47,8 +54,36 @@ export default function ImportDesk() {
   return <Desk />;
 }
 
+/** 断られたのか、届かなかったのかで、次にやることが変わる。そこだけ分ける */
+const sayErr = (e: unknown) =>
+  /\b40[13]\b/.test(String(e))
+    ? "ログインしなおして、もう一度おしてください。"
+    : /\b503\b/.test(String(e))
+      ? "少し待ってから、もう一度おしてください。"
+      : "電波が届いたら、もう一度おしてください。";
+
 function Desk() {
-  const { list, items, read, reload, decide, answer, mark, flush, sync } = useImport();
+  const { token } = useAuth();
+  const { list, items, read, reload, decide, answer, flush, sync } = useImport();
+  const { job, setJob, seen } = useJob(list?.batch ?? null, list?.job ?? null, reload);
+  /** 裏の登録を始める。始まったら null、始められなければ言う字 */
+  const start = useCallback(
+    async (retryFailed: boolean): Promise<string | null> => {
+      const batch = list?.batch;
+      if (!batch) return "電波が届いたら、もう一度おしてください。";
+      try {
+        if (!(await flush())) throw new Error("flush");
+        const t = await withRead(token());
+        if (!t) throw new Error("no-token");
+        const out = await withRead(startRegister(t, batch, retryFailed), 30000);
+        if (out.job) setJob(out.job);
+        return null;
+      } catch (e) {
+        return sayErr(e);
+      }
+    },
+    [list?.batch, flush, token, setJob],
+  );
   const [filter, setFilter] = useState<Filter>("all");
   /** 拡大している1枚（いまの並びの中の位置） */
   const [look, setLook] = useState<number | null>(null);
@@ -127,11 +162,23 @@ function Desk() {
   if (read === "down" && !list) return <ReadAgainPanel what="取り込んだ写真" onRetry={reload} />;
   if (!list) return null;
 
+  /* 登録が動いているあいだは、進み具合の板だけ。並びは、終わってから読み直して出す */
+  if (job?.state === "running") return <ImportProgress job={job} items={items} start={start} />;
+  /* 終わった・始められなかった回の板。この画面で動いていたのを見た回と、
+     落ちた写真が残っている回と、始められなかった回だけ出す */
+  const nFailed = items.filter((i) => i.status === "failed").length;
+  const board =
+    job && (job.state === "stopped" || seen || nFailed > 0) ? (
+      <ImportProgress job={job} items={items} start={start} />
+    ) : null;
+
   /* 認識合わせが残っていれば、そちらを先に */
   if (calibLeft > 0) return <ImportCalib items={calib} onAnswer={answer} />;
 
   if (!shown.length)
     return (
+      <>
+      {board}
       <section className="panel paper">
         <div className="blank">
           <b>{nDone > 0 ? `${nDone.toLocaleString()}枚を登録しました` : "いま選ぶ写真はありません"}</b>
@@ -141,6 +188,7 @@ function Desk() {
           </Link>
         </div>
       </section>
+      </>
     );
 
   const pickedList = shown.filter((i) => picked.has(i.sha));
@@ -148,6 +196,7 @@ function Desk() {
 
   return (
     <>
+      {board}
       {/* 上に常に。数そのものが絞り込みの札 */}
       <div className="cim-bar">
         <div className="cim-counts" role="group" aria-label="どれを見ますか">
@@ -355,10 +404,8 @@ function Desk() {
         <ImportRegister
           batch={list.batch}
           keep={nKeep}
-          items={items}
           flush={flush}
-          mark={mark}
-          reload={reload}
+          start={() => start(false)}
           onClose={() => setRegOpen(false)}
         />
       )}
