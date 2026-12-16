@@ -47,6 +47,7 @@ export const GOODS_BY_EMOJI: Record<string, string> = {
   "🎲": "21116465",
   "🏀": "17391934",
   "🏎": "21116440",
+  "🏷": "21116441",
   "🐀": "21116493",
   "🐂": "21116537",
   "🐈⬛": "21116437",
@@ -67,7 +68,6 @@ export const GOODS_BY_EMOJI: Record<string, string> = {
   "🐼": "21116450",
   "🐾": "21142972",
   "👂": "17391929",
-  "👕": "21352409",
   "👤": "21116528",
   "💙": "21116431",
   "💦": "21116464",
@@ -120,7 +120,7 @@ export const GOODS_BY_EMOJI: Record<string, string> = {
  * 書かないと、グッズの無い人が1人いるだけで毎晩止まる。
  */
 export const NO_GOODS: string[] = [
-  "🏷",
+  "👕",
   "🦔",
   "🧘",
 ];

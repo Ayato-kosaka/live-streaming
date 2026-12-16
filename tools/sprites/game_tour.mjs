@@ -413,11 +413,14 @@ export const VIDEOS = [
    */
   {
     id: "play",
-    /* PR ごとの合格の線（決定の記録 0090 の改め 2026-12-16・§36.6）: 1回の遊びで届く所まで */
-    label: "通しのプレイ（新規。最初の会話から3つ目の趣味を選ぶまで）",
+    /*
+     * PR ごとの合格の線（決定の記録 0090 の2つ目の改め 2026-12-16・§36.6）: 上限の時間（`TUTORIAL_SEC`）まで止まらずに進み、
+     * 第4話の料理の手順（`k77:n:cook:40`）に入っていること。3つ目の趣味に届けばそこで終える。3つ目の趣味まで届くかは毎晩の長い回で見る
+     */
+    label: "通しのプレイ（新規。最初の会話から、止まらずに第4話の料理の手順まで。3つ目の趣味に届けばそこまで）",
     states: ["new"],
     play: true,
-    do: [["tutorial", "hobbies:3"]],
+    do: [["tutorial", "hobbies:3", "k77:n:cook:40"]],
   },
   {
     id: "long",
@@ -1141,7 +1144,7 @@ async function op(t, [name0, ...args]) {
       case "fullShot":
         return shot(t, "full", { fullPage: true });
       case "tutorial":
-        return tutorial(t, args[0]);
+        return tutorial(t, args[0], args[1]);
       case "reopen":
         return reopen(t);
       case "expectAim":
@@ -1507,7 +1510,7 @@ function stepNow(me) {
  * **通しのプレイの目標に着いたか**（純粋な式。自己テスト `tools/sprites/game_playthrough_selftest.mjs` が見る）。
  * - `end`（既定）: 物語の手順が無くなった
  * - `hobbies`: 5つの趣味が全部開いた
- * - `hobbies:<n>`: 趣味が n 個開いた（PR ごとの通しは `hobbies:3`＝3つ目の趣味を選ぶまで）
+ * - `hobbies:<n>`: 趣味が n 個開いた（PR ごとの通しは `hobbies:3`。上限の時間で届かなくても、最低の手順 `k77:n:cook:40` に入っていれば合格。`judgePlay`）
  * - `until:<手順>`: いまの手順がその手順になった（例 `until:k77:dispatch`＝第2話の途中）
  * - `more:<n>`: 手順が n 回進んだ
  * @param {string} goal 目標
@@ -1524,6 +1527,25 @@ export function goalReached(goal, { step, hobbies, moved }) {
 }
 
 /**
+ * **止まりの時計を、動いた量で戻す**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。時計を戻した所の位置（`anchor`）から
+ * `min` を超えて離れたら時計を戻し、そこを新しい起点にする。1回の見回りごとの動きで見ていたころは、Actions の遅い歩き（約21/秒。
+ * 描画が毎秒約7コマで、1コマで進む時間に上限がある）では1回の見回りで 24 に届かず、歩き続けているのに「止まった」と数えた
+ * （2026-12-16、#1852 の第4話「あまいものを拾う」。台所から巣箱へ約113秒歩くうち、押してから81秒で止まりにした）。
+ * その場で揺れるだけ（引き直してあきらめたあと）は起点から離れないので、これまでどおり止まりになる
+ * @param {{ anchor: { x: number, y: number } | null, idleFrom: number }} c いまの起点と時計
+ * @param {{ x: number, y: number } | null | undefined} where 主人公の足元
+ * @param {number} tick いまの時刻（ミリ秒）
+ * @param {number} [min] 動いたと数える離れ
+ * @return {{ anchor: { x: number, y: number } | null, idleFrom: number }} 次の起点と時計
+ */
+export function moveClock({ anchor, idleFrom }, where, tick, min = 24) {
+  if (!where) return { anchor, idleFrom };
+  if (!anchor) return { anchor: where, idleFrom };
+  if (Math.hypot(where.x - anchor.x, where.y - anchor.y) > min) return { anchor: where, idleFrom: tick };
+  return { anchor, idleFrom };
+}
+
+/**
  * **止まったか**（純粋な式）。画面が「待っている」と示していた時間は止まりの時計に入れない（`idleMs` は待ちを除いた秒）。
  * ただし1つの手順で待ちが `waitMaxSec` を超えたら止まりに数える。
  * @param {{ idleMs: number, waitMs: number, stallSec: number, waitMaxSec: number }} c 時計
@@ -1537,7 +1559,8 @@ export function stallOf({ idleMs, waitMs, stallSec, waitMaxSec }) {
 
 /**
  * **通しのプレイの判定**（純粋な式）。動画の行（`runVideo` の `row`）から、合格か・落ちた理由を出す。
- * 落ちるのは: 動画が回り切らない（操作が「無い」・失敗）／物語が止まった／目標に届かない／開き直して続きから始まらない／
+ * 落ちるのは: 動画が回り切らない（操作が「無い」・失敗）／物語が止まった／目標に届かない（最低の手順 `floor` を持つ運転は、
+ * その手順に入っていれば、上限の時間で目標に届かなくても落とさない。決定の記録 0090 の2つ目の改め）／開き直して続きから始まらない／
  * 既存の人で帯か目的地が出ない
  * @param {object} row 動画の行
  * @return {{ pass: boolean, why: string[] }} 判定
@@ -1546,7 +1569,11 @@ export function judgePlay(row) {
   const why = [];
   const n = row.notes ?? {};
   for (const st of n.tutorial?.stalls ?? []) why.push(`止まった: ${stepLabel(st.step)}（${st.sec}秒・${st.kind === "wait" ? "待ちが明けない" : "進まない"}）`);
-  for (const r of n.tutorial?.runs ?? []) if (!r.reached && !(n.tutorial?.stalls ?? []).length) why.push(`目標「${r.goal}」に届かない（最後の手順 ${stepLabel(r.end)}）`);
+  for (const r of n.tutorial?.runs ?? []) {
+    if (r.reached || (n.tutorial?.stalls ?? []).length) continue;
+    if (r.floor && r.floorHit) continue;
+    why.push(r.floor ? `最低の手順 ${stepLabel(r.floor)} に届かない（最後の手順 ${stepLabel(r.end)}）` : `目標「${r.goal}」に届かない（最後の手順 ${stepLabel(r.end)}）`);
+  }
   if (n.resume && !n.resume.same) why.push(`開き直したら続きから始まらない（前 ${stepLabel(n.resume.before)} → 後 ${stepLabel(n.resume.after)}・帯「${n.resume.band ?? "無し"}」）`);
   if (n.aim && !n.aim.ok) why.push(`帯と目的地が出ない（帯「${n.aim.band ?? "無し"}」・自動で歩く ${n.aim.auto ? "有り" : "無し"}・決めるボタン「${n.aim.act ?? "無し"}」）`);
   if (!row.ok && row.reason && !why.length) why.push(row.reason);
@@ -1682,11 +1709,13 @@ const sigOf = (me) =>
  * 物語を、遊ぶ人と同じ押しかたで進める（帯の行き先へ「自動で歩く」・決めるボタン・物語の板の金のボタン・板の中の金のボタン・
  * 台所のコンロ）。手順が `stallSec` 進まなければ「止まった」と記録し、`assist` なら NPC・行き先・採集の場所へ主人公を置いて先を見る。
  * 画面が「待っている」と示しているあいだは止まりの時計を進めない（`stallOf`）。
- * 1本の動画で何度呼んでもよい（記録は足していく）。`goal` は `goalReached` の目標
+ * 1本の動画で何度呼んでもよい（記録は足していく）。`goal` は `goalReached` の目標。`floor` は、上限の時間で目標に届かなかったときに
+ * 合格に数える最低の手順（その手順に一度でも入り、止まりが無ければ合格。`judgePlay`）
  * @param {object} t 撮る回の持ち物
  * @param {string} [goal] 目標
+ * @param {string} [floor] 最低の手順
  */
-async function tutorial(t, goal = "end") {
+async function tutorial(t, goal = "end", floor = undefined) {
   const { page, server } = t;
   const T = TUTORIAL;
   t.t0 ??= Date.now();
@@ -1704,6 +1733,7 @@ async function tutorial(t, goal = "end") {
   let lastTick = Date.now();
   let assisted = null;
   let reached = false;
+  let floorHit = false;
   const sheetTries = new Map();
   const tileTries = new Map();
   /*
@@ -1725,7 +1755,7 @@ async function tutorial(t, goal = "end") {
     for (const h of me?.hobbies ?? []) if (h.open && !hobbies[h.id]) hobbies[h.id] = { sec: sec(), level: me.resident?.level ?? null, by: h.by };
   };
   let sig = "";
-  let lastWhere = null;
+  let anchor = null;
   /* 待ちのあいだに進める1回の幅（コンロは合図（3秒）を飛ばさない幅。ほかは旅・採集の戻りの秒に比べて十分小さい幅） */
   const tickClock = async (s) => advance(t, /調理中/.test(s.wait ?? "") ? 1500 : 20_000);
   while (Date.now() - r0 < T.maxSec * 1000) {
@@ -1742,6 +1772,7 @@ async function tutorial(t, goal = "end") {
      * 話す・思い出を見る・行く手順のときに開いている施設の残り時間（例: 旅に出した直後の乗り場の「あと 4:59」）は、その手順の待ちではない
      */
     const holds = !!s.wait && (!!s.story || !/^(talk|memory|go):/.test(now ?? ""));
+    if (floor && now === floor) floorHit = true;
     if (now !== step) {
       dbg(`${sec()}秒 手順 ${now ?? "（無し）"}・帯「${s.band ?? ""}」・レベル ${me?.resident?.level ?? "?"}・進めた時計 ${Math.round((t.notes.clock ?? 0) / 1000)}秒`);
       log.push({ sec: sec(), step: now, band: s.band ?? null, level: me?.resident?.level ?? null, assisted: assisted === step ? true : undefined });
@@ -1763,9 +1794,10 @@ async function tutorial(t, goal = "end") {
       sig = sg;
       idleFrom = tick;
     }
-    /* 「自動で歩く」で歩いているあいだ（主人公が動いている）は止まりに数えない（市場から海沿いのオリーブの林までは 40 秒を超える） */
-    if (s.where && lastWhere && Math.hypot(s.where.x - lastWhere.x, s.where.y - lastWhere.y) > 24) idleFrom = tick;
-    lastWhere = s.where ?? lastWhere;
+    /* 「自動で歩く」で歩いているあいだ（主人公が動いている）は止まりに数えない（市場から海沿いのオリーブの林までは 40 秒を超える）。
+       動いたかは、時計を戻した所（`anchor`）からの離れで見る（`moveClock`）。この回の見回りで時計を戻したら、いまの足元を起点にする */
+    if (idleFrom === tick) anchor = s.where ?? anchor;
+    ({ anchor, idleFrom } = moveClock({ anchor, idleFrom }, s.where, tick));
     if (snaps.size) await snap(now, s);
     /* 受入の料理の場面（`cookWatch`）だけ: 途中を撮る。押しかたは変えない */
     if (t.watch) await watchShots(t, now, s);
@@ -1781,6 +1813,7 @@ async function tutorial(t, goal = "end") {
       if (!T.assist || assisted === now || !now || !(await assist(t, now, stall))) break;
       assisted = now;
       idleFrom = Date.now();
+      anchor = null;
       waitMs = 0;
       continue;
     }
@@ -1905,7 +1938,10 @@ async function tutorial(t, goal = "end") {
       const w0 = s.where;
       await settle(page, 40_000);
       const w1 = (await look(page)).where;
-      if (w0 && w1 && Math.hypot(w1.x - w0.x, w1.y - w0.y) > 24) idleFrom = Date.now();
+      if (w0 && w1 && Math.hypot(w1.x - w0.x, w1.y - w0.y) > 24) {
+        idleFrom = Date.now();
+        anchor = w1;
+      }
       continue;
     }
     if (s.act && !s.actOff && actFits(now, s.act) && bandFits(now, s.band, s.act)) {
@@ -1923,7 +1959,7 @@ async function tutorial(t, goal = "end") {
     sec: sec(),
     steps: [...prev.steps, ...log],
     stalls: [...prev.stalls, ...stalls],
-    runs: [...prev.runs, { goal, reached, end, sec: Math.round((Date.now() - r0) / 1000), stalled: stalls.length > 0 }],
+    runs: [...prev.runs, { goal, reached, end, sec: Math.round((Date.now() - r0) / 1000), stalled: stalls.length > 0, ...(floor ? { floor, floorHit: floorHit || end === floor } : {}) }],
     waits,
     end,
     level: me?.resident?.level ?? null,
