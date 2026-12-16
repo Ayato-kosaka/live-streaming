@@ -6,6 +6,7 @@
  * ブラウザは起こさない。判定の式（目標に着いたか・止まったか・合格か）と、台本・ワークフローの形を見る。
  * **対照**: 合格の行に止まりを1つ足すと不合格になる・待ちを止まりに数えない守りを外すと止まりになる・目標の趣味を1つ欠くと届かない。
  * 本物の運転（書き出し・ブラウザ）は Actions の `game_tour.yml` の `play` の仕事で回る。
+ * あわせて、受入の巡回の場面の選びかた（`SCENES=accept`・名指しの場面・物語を進める場面の順）と、場面を絞った行の表を見る。
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -14,7 +15,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, stallOf, judgePlay, videosFor, bandFits, VIDEOS, TUTORIAL } = await import("./game_tour.mjs");
+const { goalReached, stallOf, judgePlay, videosFor, bandFits, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -113,6 +114,37 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   const talkAt = tour.indexOf("if (talkNow && s.act && !s.actOff && actFits(now, s.act)) {");
   const autoAt = tour.indexOf("    if (s.auto) {\n      await page.click(SEL.auto)");
   ok(talkAt > 0 && autoAt > talkAt, "話す手順は、その人の「と話す」を「自動で歩く」より先に押す");
+}
+
+/* ---------------------------------------------------------------- 受入の資料の場面（`SCENES=accept`） */
+{
+  const all = scenesFor("");
+  ok(!all.some((x) => x.named) && all.length === SCENES.filter((x) => !x.named).length, "既定（全部）の巡回には、名指しの場面（受入の資料だけ）を入れない");
+  ok(scenesFor("none").length === 0, "none で静止画を撮らない（通しのプレイの道具が使う）");
+  const acc = scenesFor("accept").map((x) => x.id);
+  const want = ["field", "menu", "route", "book", "tile-photo", "npc-bird", "zoom", "cross", "c1-memory", "c1-folk", "c3-cook"];
+  ok(want.every((id) => acc.includes(id)), `accept で受入の場面を全部回す（無いもの: ${want.filter((id) => !acc.includes(id)).join("・") || "無し"}）`);
+  ok(scenesFor("zoom").length === 1 && scenesFor("zoom")[0].named, "名指しの場面は id でも回せる");
+  /* 物語を進める場面は物語の順（`until:` は戻れない）。物語を進める人の置き場は、ほかの状態と分ける */
+  const story = SCENES.filter((x) => x.states?.includes("story")).map((x) => x.id);
+  ok(JSON.stringify(story) === JSON.stringify(["c1-memory", "c1-folk", "c3-cook"]), `物語を進める場面は物語の順（実際 ${story.join("→")}）`);
+  ok(STATES.find((x) => x.id === "story")?.named === true && !STATES.find((x) => x.id === "story")?.from, "物語を進める人は新規の書類から始め、名指しした場面だけを回す");
+  ok(!SCENES.filter((x) => x.named).some((x) => !x.accept), "名指しの場面は、どれも受入の指摘の番号を持つ");
+}
+{
+  /* 場面を絞った行でも、表が落ちない（2026-12-16 の引き継ぎ: 絞って回すと集計で落ちた） */
+  const rows = [
+    { kind: "shot", device: "phone", state: "story", scene: "c3-cook", label: "料理", ok: false, missing: true, files: ["x-band.png"], reason: "撮れなかった: signal", jsErrors: 0, consoleErrors: 0, notes: { cook: { dish: "d", firstDishSec: 60, signalAtSec: 50, signals: 1, band: "オリーブを揺する", shots: ["band"] } } },
+    { kind: "shot", device: "phone", state: "existing", scene: "cross", label: "地区", ok: true, missing: false, files: ["y.png"], reason: null, jsErrors: 0, consoleErrors: 0, notes: { cross: { from: "a", to: "b", sec: 3, bandHasDistrict: false, say: false, sayHasDistrict: false } } },
+    { kind: "context", device: "phone", state: "story", api: { me: 1, act: 1, refused: {}, other: {} }, net404: 0 },
+  ];
+  let md = "";
+  try {
+    md = summarize(rows, { date: "d", sha: "s" }) + prBody(rows, { date: "d", sha: "s" });
+  } catch (e) {
+    md = `落ちた: ${e}`;
+  }
+  ok(/1品目（d）の長さ 60秒/.test(md) && /帯に地区の名前 無し/.test(md), `場面を絞った行でも表を作り、測ったことを出す（${md.slice(0, 60)}）`);
 }
 
 /* ---------------------------------------------------------------- 入口とワークフロー */

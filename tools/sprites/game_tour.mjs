@@ -60,7 +60,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { fromRoot, loadPlaywright, repoRoot } from "./repo.mjs";
-import { offline } from "./route.mjs";
+import { offline, standInTally, STAND_INS } from "./route.mjs";
 
 /* ============================================================================================ 台本 */
 
@@ -108,6 +108,12 @@ export const STATES = [
       return FIG_STATES.find((s) => s.id === "rich").seed(db, now);
     },
   },
+  /*
+   * 受入の資料のために物語を進める人（書類の無い新規から始める）。物語の途中の場面（第1話の思い出・第1話の途中の住人との
+   * 会話・第3話のコンロ）は、置き場の物語を先へ進めるので、ほかの状態の場面と置き場を分ける（新規の場面の撮り方を変えない）。
+   * 場面は物語の順に並べる（`until:` は戻れない）
+   */
+  { id: "story", label: "物語を進める人（新規）", named: true },
 ];
 
 /** その場面・動画を、その状態で回すか（`states` の名指しが無ければ、名指しを求めない状態だけ） */
@@ -198,6 +204,8 @@ export const SEL = {
   say: ".play-band.is-say p",
   /** 物語の板（会話・思い出・手順）と、その中の送るボタン・3択 */
   story: ".st4-isle",
+  /** 思い出の場面の写真と字（`story/MemoryCard.tsx`） */
+  memory: ".st4-mem",
   storyGo: ".st4-isle button.is-gold:not(:disabled)",
   storyChoice: ".st4-isle .st4-choices button:not(:disabled)",
   /** 住人との会話の板 */
@@ -259,11 +267,20 @@ const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takas
  * | `shot [後ろに付ける名前]` | 画面を撮る |
  * | `sheetShots` | 板を撮る（長ければ下へ送って3枚まで） |
  * | `fullShot` | 面の全体を撮る |
+ * | `story <目標>` | 物語を遊ぶ人と同じ押しかたで目標（`goalReached`。例 `until:memory:c1`）まで進める。届かなければ「無い」 |
+ * | `memory` | 思い出の場面が開くまで待つ（開いていなければ決めるボタンで開く） |
+ * | `seekFolk <字> [wide]` | 住人のそばに立って、決めるボタンがその字になる所で止まる（`wide` は降り立つ点のまわりも見る） |
+ * | `cross [地区,…]` | いまの地区の外の、いちばん近い街並みの点へ「自動で歩く」で歩き、地区をまたいだ直後を撮る（帯に地区の名前が出ていないか） |
+ * | `shotAct <字> [後ろに付ける名前]` | 決めるボタンがその字のときに撮る（住人は動くので、撮る前とあとで同じ字のときだけ残す） |
+ * | `cookWatch [目標]` | 物語を目標まで進めながら、第3話の料理の場面を撮る（足りない食材の帯・採集の点・調理中・合図・できた） |
+ *
+ * 場面の `accept` は受入の指摘の番号（`SCENES=accept` で受入の資料に載せる場面だけを回す）。`named: true` の場面は
+ * 名指し（id か `accept`）したときだけ回す（既定の「全部」の巡回の長さと表を変えない）
  */
 export const SCENES = [
-  { id: "field", label: "フィールド（島に降りた直後）", fresh: true, do: [["wait", 1500], ["shot"]] },
-  { id: "overview", label: "島全体の俯瞰（島をながめる）", do: [["far"], ["wait", 1800], ["shot"]] },
-  { id: "menu", label: "メニュー（全アイコン）", do: [["menu"], ["wait", 600], ["shot"]] },
+  { id: "field", label: "フィールド（島に降りた直後）", accept: "②③⑧", fresh: true, do: [["wait", 1500], ["shot"]] },
+  { id: "overview", label: "島全体の俯瞰（島をながめる）", accept: "⑧", do: [["far"], ["wait", 1800], ["shot"]] },
+  { id: "menu", label: "メニュー（全アイコン）", accept: "①⑧⑨", do: [["menu"], ["wait", 600], ["shot"]] },
   { id: "level", label: "島民レベル", do: [["tile", "level"], ["wait", 800], ["sheetShots"]] },
   /* デイリー依頼はメニューの基本4の1枚（VU-16・VU-28。島民レベルの板の中ではない） */
   { id: "daily", label: "デイリー依頼", do: [["tile", "daily"], ["wait", 800], ["sheetShots"]] },
@@ -271,10 +288,11 @@ export const SCENES = [
   { id: "wear", label: "着せ替え", do: [["tile", "wear"], ["wait", 800], ["sheetShots"]] },
   /* 図鑑はメニューの項目ではなく、各趣味の画面の「図鑑」タブ（VU-16・VU-22）。メニューからクッキングを開いて札を押す。
      初めての人（new）はクッキングがまだ開いていない（タイルは島民レベルの板を開く）ので、続けて遊んでいる人だけ */
-  { id: "book", label: "図鑑（クッキングの図鑑タブ）", states: ["existing"], do: [["tile", "cook"], ["wait", 800], ["tab", "図鑑"], ["wait", 600], ["shot"]] },
-  { id: "route", label: "行き方", do: [["tile", "route"], ["wait", 800], ["sheetShots"]] },
+  { id: "book", label: "図鑑（クッキングの図鑑タブ）", accept: "⑭", states: ["existing"], do: [["tile", "cook"], ["wait", 800], ["tab", "図鑑"], ["wait", 600], ["shot"]] },
+  { id: "route", label: "行き方", accept: "⑬", do: [["tile", "route"], ["wait", 800], ["sheetShots"]] },
   ...HOBBIES.flatMap((h) => [
-    { id: `tile-${h.id}`, label: `${h.name}（メニューの趣味）`, do: [["tile", h.id], ["wait", 800], ["shot"]] },
+    /* 名所写真家は初めての人にはまだ開いていない（受入の⑮「未開放の趣味を押した場面」） */
+    { id: `tile-${h.id}`, label: `${h.name}（メニューの趣味）`, ...(h.id === "photo" ? { accept: "⑮" } : {}), do: [["tile", h.id], ["wait", 800], ["shot"]] },
     { id: `hobby-${h.id}`, label: `${h.name}の画面`, states: ["rich"], do: [["board", `hobby:${h.id}`], ["wait", 1200], ["sheetShots"]] },
     ...(h.id === "pet" ? PET_TABS : HOBBY_TABS).map((t) => ({
       id: `hobby-${h.id}-${t.id}`,
@@ -292,7 +310,7 @@ export const SCENES = [
   { id: "help-ingame", label: "遊び方（ゲーム内の「？」）", do: [["board", "travel"], ["wait", 800], ["help"], ["wait", 400], ["shot"]] },
   { id: "howto-menu", label: "遊び方（メニューのボタン）", do: [["tile", "howto"], ["wait", 2500], ["shot"]] },
   { id: "howto-page", label: "遊び方（/play ページ）", do: [["page", "/play"], ["wait", 1500], ["shot"], ["fullShot"]] },
-  { id: "npc-bird", label: "NPC との会話（案内鳥・物語）", do: [["peek", "npc:bird"], ["wait", 1200], ["shot", "stand"], ["press", `${NPC.bird}と話す`], ["wait", 900], ["shot"]] },
+  { id: "npc-bird", label: "NPC との会話（案内鳥・物語）", accept: "⑥", do: [["peek", "npc:bird"], ["wait", 1200], ["shot", "stand"], ["press", `${NPC.bird}と話す`], ["wait", 900], ["shot"]] },
   ...["nextlevel", "takashi", "chef", "fred"].map((who) => ({
     id: `npc-${who}`,
     label: `NPC の立ち位置（${NPC[who]}）`,
@@ -321,6 +339,33 @@ export const SCENES = [
    * 上がる（受入の巡回の通しのプレイの記録）。物語が進んで置き場の書類が変わるので、いちばん最後に回す。物語を遊ぶ人と同じ押しかたで、その次の手順（第2話の思い出）まで進めて札を撮る
    */
   { id: "levelup", label: "島民レベルが上がった（祝いの札）", states: ["new"], do: [["tutorial", "until:memory:c2"], ["close"], ["waitFor", ".u4-gain"], ["wait", 700], ["shot"]] },
+  /*
+   * ───── 受入の資料だけの場面（`named: true`。`SCENES=accept` か id で名指ししたときだけ回す）─────
+   * 既存の人の2つは、主人公の位置とカメラを動かすので、既存の人の場面のいちばん後ろに置く
+   */
+  /*
+   * ④ 望遠鏡（見わたす）を戻した。島の上の「見わたす」を押した直後の引いた近景。前の場面の `peek` は近景の倍率を固定したまま
+   * 残り、見わたすを押しても引かない（2026-12-16 の受入の巡回で見た）ので、島を開き直してから押す
+   */
+  { id: "zoom", label: "見わたす（望遠鏡を押した直後）", accept: "④", named: true, fresh: true, states: ["existing"], do: [["endTalk"], ["zoomOut"], ["waitFor", '.gi-zoom[data-zoom="small"]'], ["wait", 1500], ["shot"]] },
+  /* ⑥ 地区の名前は帯に出さない（案内鳥が話すのは物語の案内だけ）。降り立つ点から、いちばん近いほかの地区の街並みへ歩いて、またいだ直後を撮る */
+  { id: "cross", label: "地区をまたいだ直後（帯に地区の名前が出ない）", accept: "⑥", named: true, fresh: true, states: ["existing"], do: [["cross"]] },
+  /* ⑦ 第1話の思い出の場面（写真・日付と場所・題・本人の一言） */
+  { id: "c1-memory", label: "第1話の思い出の場面", accept: "⑦", named: true, states: ["story"], do: [["story", "until:memory:c1"], ["memory"], ["wait", 2500], ["shot"]] },
+  /* ⑤ 第1話の途中（帯が「ネクストレベルニキと話す」）で、ほかの住人と話す。`stand` は話す前（帯と「話す」のボタン） */
+  {
+    id: "c1-folk",
+    label: "第1話の途中で住人と話す（帯はネクストレベルニキと話す）",
+    accept: "⑤",
+    named: true,
+    states: ["story"],
+    do: [["story", "until:talk:nextlevel.c1"], ["seekFolk", "話す", "wide"], ["shotAct", "話す", "stand"], ["press", "話す"], ["talkOpens"], ["wait", 900], ["shot"]],
+  },
+  /*
+   * ⑪ コンロの調理中と合図（と、できた）・1品目の長さ ／ ⑫ 料理に足りない食材の帯と、近い採集の点の印。
+   * 第3話「コンロで料理を作る」まで進め、そこから遊ぶ人と同じ押しかたで1品目ができるまで続けて、途中を撮る
+   */
+  { id: "c3-cook", label: "第3話 コンロの料理（足りない食材の帯・採集の点・調理中・合図）", accept: "⑪⑫", named: true, states: ["story"], do: [["story", "until:k77:cook"], ["cookWatch"]] },
 ];
 
 /**
@@ -474,7 +519,20 @@ const pick = (env, all) => {
 const EXT = process.env.SCRIPT ? await import(pathToFileURL(fromRoot(process.env.SCRIPT)).href) : {};
 const ONLY_DEVICES = pick("DEVICES", EXT.DEVICES ?? DEVICES);
 const ONLY_STATES = pick("STATES", EXT.STATES ?? STATES);
-const ONLY_SCENES = pick("SCENES", EXT.SCENES ?? SCENES);
+/**
+ * 回す静止画の場面。id をカンマで（末尾の `*` は前方一致）、`accept` は受入の資料に載せる場面（`accept` を持つ場面）を
+ * まとめて指す。`named: true` の場面は名指ししたときだけ回す（空・`all` の「全部」には入れない）。`none` で撮らない
+ * @param {string | undefined} want `SCENES` の字
+ * @param {object[]} [all] 台本
+ * @return {object[]} 場面（台本の順のまま。物語を進める場面は順が意味を持つ）
+ */
+export function scenesFor(want, all = SCENES) {
+  const v = (want || "").trim();
+  if (!v || v === "all") return all.filter((x) => !x.named);
+  const ids = v.split(",").map((x) => x.trim()).filter(Boolean);
+  return all.filter((x) => ids.some((w) => (w === "accept" ? !!x.accept : w.endsWith("*") ? x.id.startsWith(w.slice(0, -1)) : x.id === w)));
+}
+const ONLY_SCENES = scenesFor(process.env.SCENES, EXT.SCENES ?? SCENES);
 /**
  * 回す動画。通しのプレイ（`play: true`）は名指ししたときだけ回す（受入の巡回の既定の「全部」には入れない）
  * @param {string | undefined} want `VIDEOS` の字
@@ -647,8 +705,12 @@ async function makeServer(G, state) {
         stats.other[k] = (stats.other[k] ?? 0) + 1;
         return r.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ ok: false, why: "down" }) });
       });
-      /* キャラクターの絵・写真（後に登録したほうが先に当たる。上の 404 より先に答える） */
-      await offline(ctx);
+      /*
+       * キャラクターの絵・写真（後に登録したほうが先に当たる。上の 404 より先に答える）。落としていない住人は無地の人形
+       * （`route.mjs` の `stand`）。ayato.webp に落とすと主人公と同じ絵の住人が並び、審査が「同じ人物の複製」を本番の崩れと
+       * 読んだ（2026-12-16）。表に「住人は代わりの絵」と出す
+       */
+      await offline(ctx, { stand: true });
     },
   };
 }
@@ -1044,6 +1106,14 @@ async function op(t, [name0, ...args]) {
         const pts = [];
         for (let dy = -175; dy <= 175; dy += 50) for (let dx = -280; dx <= 280; dx += 70) pts.push([w0.x + dx, w0.y + dy]);
         pts.sort((a, b) => Math.hypot(a[0] - w0.x, a[1] - w0.y) - Math.hypot(b[0] - w0.x, b[1] - w0.y));
+        /* `wide`: いま立っている所のまわりで見つからなければ、降り立つ点のまわり（最初の2人の家がある輪）も見る */
+        const sp = t.G.district.ISLAND4?.spawn;
+        if (args[1] === "wide" && sp) {
+          const more = [];
+          for (let dy = -175; dy <= 175; dy += 50) for (let dx = -280; dx <= 280; dx += 70) more.push([sp.x + dx, sp.y + dy]);
+          more.sort((a, b) => Math.hypot(a[0] - sp.x, a[1] - sp.y) - Math.hypot(b[0] - sp.x, b[1] - sp.y));
+          pts.push(...more);
+        }
         for (const [x, y] of pts) {
           await page.evaluate(([H, px, py, k]) => window[H].peek(px, py, k), [HOOK, x, y, scale]);
           /* 決めるボタンは、主人公の位置の知らせ（4Hz）のあとに替わる */
@@ -1091,6 +1161,38 @@ async function op(t, [name0, ...args]) {
         }
         throw new Missing(`「${before}」を押しても会話が始まらない（決めるボタンが残ったまま）`);
       }
+      case "story": {
+        /* 物語を目標まで進める（`tutorial` と同じ押しかた）。届かなければ、その先の操作は撮っても意味が無いので「無い」 */
+        await tutorial(t, args[0]);
+        const run = t.notes.tutorial?.runs?.at(-1);
+        if (!run?.reached) throw new Missing(`物語が「${args[0]}」まで進まない（最後の手順 ${stepLabel(run?.end ?? null)}）`);
+        return;
+      }
+      case "memory": {
+        /* 思い出の場面は、前の会話を送り終えると続けて開く。開いていなければ、帯の手順を決めるボタンで開く */
+        if (await page.waitForSelector(SEL.memory, { state: "visible", timeout: 8000 }).then(() => true, () => false)) return;
+        const s = await look(page);
+        if (s.act && !s.actOff) await page.click(SEL.act).catch(() => {});
+        await page.waitForSelector(SEL.memory, { state: "visible", timeout: 8000 }).catch(() => {
+          throw new Missing(`思い出の場面が開かない（帯「${s.band ?? "無し"}」・決めるボタン「${s.act ?? "無し"}」）`);
+        });
+        return;
+      }
+      case "cross":
+        return cross(t, args[0]);
+      case "shotAct": {
+        for (let i = 0; i < 30; i++) {
+          if ((await look(page)).act === args[0]) {
+            await shot(t, args[1]);
+            if ((await look(page)).act === args[0]) return;
+            t.files.pop();
+          }
+          await sleep(150);
+        }
+        throw new Missing(`決めるボタンが「${args[0]}」のまま撮れない`);
+      }
+      case "cookWatch":
+        return cookWatch(t, args[0]);
       case "waitFor":
         await page.waitForSelector(args[0], { state: "visible", timeout: Number(args[1]) || 15_000 }).catch(() => {
           throw new Missing(`「${args[0]}」が出ない`);
@@ -1182,6 +1284,215 @@ async function walkTo(t, place) {
   }
   const to = (await look(page)).where;
   t.notes.walk = [...(t.notes.walk ?? []), { to: place, from: from && [from.x, from.y], at: to && [to.x, to.y], districts: seen, sec: Math.round((Date.now() - t0) / 1000) }];
+}
+
+/* ------------------------------------------------------------------ 受入の資料の場面（地区をまたぐ・料理） */
+
+/**
+ * **地区をまたいだ直後を撮る**（受入の⑥）。行き方で `place` への道を引いて「自動で歩く」で歩き、主人公の足元の地区
+ * （`district.ts` の `districtAt`。島の判定と同じ式）が替わった少しあとに撮る。帯・島の知らせの帯に地区の名前が出ていないかを
+ * 控える（知らせの帯の本文は控えない。出ていたか・地区の名前を含むかだけ）
+ * @param {object} t 撮る回の持ち物
+ * @param {string} place 行き方の場所の ID
+ */
+async function cross(t, place) {
+  const { page, G } = t;
+  const { districtAt, DISTRICTS4 } = G.district;
+  const nameOf = (id) => DISTRICTS4.find((d) => d.id === id)?.name ?? id;
+  const names = DISTRICTS4.map((d) => d.name);
+  await endTalk(t);
+  const w0 = (await look(page)).where;
+  if (!w0) throw new Missing("主人公の位置が読めない");
+  const d0 = districtAt([w0.x, w0.y]);
+  /*
+   * 行き先は、ほかの地区の街並みの点（`districtSpots`。その地区の建物がいちばん詰まった所の前）のうち、いちばん遠い所
+   * （道の途中で、さかいをはっきりまたぐ）。施設の着く点は地区のさかいの大通りに立つことがあり（展望の塔の前は境目の広場の
+   * 帯の中）、着いてもまたがなかった。降り立つ点は新市街と境目の広場のさかいの上にあるので、歩き出しの 200 の内の
+   * 替わりは数えない（2026-12-16 の受入の巡回）。`place` は回る地区の ID をカンマで（空なら全部）
+   */
+  const only = String(place ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  const cands = Object.entries(G.spots.district)
+    .filter(([id, at]) => id !== d0 && (!only.length || only.includes(id)) && at && districtAt(at) !== d0)
+    .sort(([, a], [, b]) => Math.hypot(b[0] - w0.x, b[1] - w0.y) - Math.hypot(a[0] - w0.x, a[1] - w0.y));
+  if (!cands.length) throw new Missing(`いまの地区（${nameOf(d0)}）の外に行き先が無い`);
+  const [toId, toAt] = cands[0];
+  place = `${nameOf(toId)}の街並み (${toAt[0]}, ${toAt[1]})`;
+  await page.evaluate(([H, x, y]) => window[H].route([x, y]), [HOOK, toAt[0], toAt[1]]);
+  await page.waitForSelector(SEL.auto, { state: "visible", timeout: 8000 }).catch(() => {
+    throw new Missing(`「${place}」へ「自動で歩く」が出ない`);
+  });
+  await page.click(SEL.auto);
+  const t0 = Date.now();
+  let prev = null;
+  let still = 0;
+  let again = 0;
+  let last = null;
+  let cur = d0;
+  while (Date.now() - t0 < 90_000) {
+    await sleep(200);
+    const s = await look(page);
+    if (!s.where) continue;
+    last = s;
+    /* 止まったまま「自動で歩く」が出ていれば、遊ぶ人と同じくもう一度押す（3回まで） */
+    still = prev && Math.hypot(s.where.x - prev.x, s.where.y - prev.y) < 2 ? still + 1 : 0;
+    prev = s.where;
+    if (still >= 25 && s.auto && again < 3) {
+      again += 1;
+      still = 0;
+      await page.click(SEL.auto).catch(() => {});
+    }
+    /* 着いた（「自動で歩く」が消えて止まった）のにまたいでいなければ、待っても変わらない */
+    if (still >= 25 && !s.auto) break;
+    const d = districtAt([s.where.x, s.where.y]);
+    if (d === cur) continue;
+    const was = cur;
+    cur = d;
+    if (Math.hypot(s.where.x - w0.x, s.where.y - w0.y) < 200) continue;
+    /* 地区の名前の帯が出るなら、またいだ直後に出る（出ていないことを撮る） */
+    await sleep(900);
+    const s2 = await look(page);
+    const has = (x) => !!x && names.some((n) => x.includes(n));
+    t.notes.cross = {
+      from: nameOf(was),
+      to: nameOf(d),
+      sec: Math.round((Date.now() - t0) / 100) / 10,
+      at: [s.where.x, s.where.y],
+      band: s2.band ?? null,
+      bandHasDistrict: has(s2.band),
+      say: !!s2.say,
+      sayHasDistrict: has(s2.say),
+    };
+    t.notes.at = `${nameOf(was)} → ${nameOf(d)} (${s.where.x}, ${s.where.y})・行き先 ${place}`;
+    return shot(t);
+  }
+  const at = last?.where ? `(${last.where.x}, ${last.where.y})` : "?";
+  throw new Missing(`「${place}」へ歩いても地区をまたがない（${nameOf(cur)} のまま。出発 (${w0.x}, ${w0.y}) → いま ${at}・自動で歩く ${last?.auto ? "出ている" : "無し"}・押し直し ${again} 回）`);
+}
+
+/** 第3話の料理の手順（受入の⑪⑫は1品目。第4話の40回・第6話の2つ目は見ない） */
+const COOK_ONE = /^k77:cook$/;
+/** 帯が採集の1つ（料理に足りない食材を採る。`bandFits` と同じ字の形） */
+const GATHER_BAND = /を(拾う|揺する|掘る)$/;
+
+/**
+ * **料理の場面を撮りながら、物語を目標まで進める**（受入の⑪⑫。場面 `c3-cook`）。`tutorial` の押しかたはそのまま
+ * （`t.watch` を置いたときだけ、ループの中で `watchShots`・`watchWalk` が撮る。通しのプレイとほかの場面では置かない）。
+ * 撮るもの: `band`（足りない食材の帯の1行）・`near`（採集の点と印が画面に入った所）・`cooking`（コンロの「調理中」）・
+ * `signal`（合図「いま！」）・`ready`（できた）。1品目の長さ（「調理中」を見てから「できた」を見るまでの秒）を `notes.cook` に残す
+ * @param {object} t 撮る回の持ち物
+ * @param {string} [goal] 目標（既定は第3話の次の手順＝1品目を受け取ったあと）
+ */
+async function cookWatch(t, goal = "until:talk:nextlevel.c3") {
+  const w = { t0: Date.now(), got: {}, cook: { signals: 0 } };
+  t.watch = w;
+  try {
+    await tutorial(t, goal);
+  } finally {
+    t.watch = null;
+    const c = w.cook;
+    const s = (a, b) => (a && b ? Math.round((b - a) / 100) / 10 : null);
+    t.notes.cook = {
+      dish: c.dish ?? null,
+      firstDishSec: s(c.start, c.ready),
+      signalAtSec: s(c.start, c.signal),
+      signals: c.signals,
+      band: w.got.band?.band ?? null,
+      nearDist: w.got.near?.dist ?? null,
+      shots: Object.keys(w.got),
+    };
+  }
+  const lack = ["band", "near", "cooking", "signal"].filter((k) => !w.got[k]);
+  if (lack.length) throw new Missing(`撮れなかった: ${lack.join("・")}（最後の手順 ${stepLabel(t.notes.tutorial?.end ?? null)}）`);
+}
+
+/**
+ * `cookWatch` のあいだ、ループの1回ごとに呼ぶ。足りない食材の帯・コンロの調理中・合図・できたを、それぞれ最初の1回だけ撮る。
+ * 合図は押す前に撮る（合図は3秒。撮ってから同じ回のループが押す）
+ * @param {object} t 撮る回の持ち物
+ * @param {string | null} now いまの手順
+ * @param {object} s いまの画面（`look`）
+ */
+async function watchShots(t, now, s) {
+  const w = t.watch;
+  const sec = () => Math.round((Date.now() - w.t0) / 100) / 10;
+  if (!w.got.band && COOK_ONE.test(now ?? "") && GATHER_BAND.test(s.band ?? "") && !s.sheet && !s.story) {
+    await sleep(600);
+    await shot(t, "band");
+    w.got.band = { sec: sec(), band: s.band, auto: s.auto };
+  }
+  const st = s.stoves ?? [];
+  const cooking = st.find((l) => /を作っています$/.test(l));
+  const live = st.some((l) => /いま押す$/.test(l));
+  if (cooking && !w.cook.start) {
+    w.cook.start = Date.now();
+    w.cook.dish = cooking.replace(/を作っています$/, "");
+  }
+  if (cooking && !w.got.cooking && Date.now() - w.cook.start > 1200) {
+    await shot(t, "cooking");
+    w.got.cooking = { sec: sec() };
+  }
+  if (live && !w.cook.live) w.cook.signals += 1;
+  w.cook.live = live;
+  if (live && !w.got.signal) {
+    w.cook.signal = Date.now();
+    await shot(t, "signal");
+    w.got.signal = { sec: sec() };
+  }
+  if (w.cook.start && !w.cook.ready && st.some((l) => /を受け取る$/.test(l))) {
+    w.cook.ready = Date.now();
+    await shot(t, "ready");
+    w.got.ready = { sec: sec() };
+  }
+}
+
+/**
+ * `cookWatch` のあいだ、帯が足りない食材を指して「自動で歩く」が出ているとき、ループの「自動で歩く」の代わりに呼ぶ。
+ * 同じく押して歩き、行き先（行き方の印 `goal`）が画面の中ほどに入った所で1枚撮ってから、止まるまで待つ。
+ * 撮り終えたら false（ループの押しかたに戻す）
+ * @param {object} t 撮る回の持ち物
+ * @param {string | null} now いまの手順
+ * @param {object} s いまの画面（`look`）
+ * @return {Promise<boolean>} 代わりに歩いたか
+ */
+async function watchWalk(t, now, s) {
+  const w = t.watch;
+  if (w.got.near || (w.walks ?? 0) >= 2 || !COOK_ONE.test(now ?? "") || !GATHER_BAND.test(s.band ?? "")) return false;
+  w.walks = (w.walks ?? 0) + 1;
+  const { page } = t;
+  const vp = page.viewportSize() ?? { width: 390, height: 664 };
+  /* 画面の短い辺の半分（世界の大きさ）の 6 割より近ければ、印は画面の中ほどに入っている */
+  const reach = (0.6 * Math.min(vp.width, vp.height)) / 2 / (s.where?.s || t.baseS || 1);
+  const took = (d, how) => {
+    w.got.near = { sec: Math.round((Date.now() - w.t0) / 100) / 10, dist: Math.round(d), how };
+  };
+  await page.click(SEL.auto).catch(() => {});
+  const t0 = Date.now();
+  let prev = null;
+  let still = 0;
+  while (Date.now() - t0 < 40_000) {
+    await sleep(150);
+    const s2 = await look(page);
+    if (!s2.where) continue;
+    /* 歩き終えた（着いた・止まった）: 着いていれば採集の点は足元にあるので、そこで撮る */
+    still = prev && Math.hypot(s2.where.x - prev.x, s2.where.y - prev.y) < 2 ? still + 1 : 0;
+    prev = s2.where;
+    if (still >= 8) {
+      if (s2.act && s2.act === s2.band) {
+        await shot(t, "near");
+        took(0, "着いてから");
+      }
+      break;
+    }
+    const goal = await page.evaluate((H) => window[H].spots().find((p) => p.id === "goal") ?? null, HOOK).catch(() => null);
+    if (!goal) continue;
+    const d = Math.hypot(goal.x - s2.where.x, goal.y - s2.where.y);
+    if (d > reach) continue;
+    await shot(t, "near");
+    took(d, "歩いている途中");
+    break;
+  }
+  await settle(page, 40_000);
+  return true;
 }
 
 /* ------------------------------------------------------------------ チュートリアルを自動で進める */
@@ -1456,6 +1767,8 @@ async function tutorial(t, goal = "end") {
     if (s.where && lastWhere && Math.hypot(s.where.x - lastWhere.x, s.where.y - lastWhere.y) > 24) idleFrom = tick;
     lastWhere = s.where ?? lastWhere;
     if (snaps.size) await snap(now, s);
+    /* 受入の料理の場面（`cookWatch`）だけ: 途中を撮る。押しかたは変えない */
+    if (t.watch) await watchShots(t, now, s);
     if (goalReached(goal, { step: now, hobbies, moved })) {
       reached = true;
       break;
@@ -1583,6 +1896,10 @@ async function tutorial(t, goal = "end") {
       continue;
     }
     /* 帯の行き先へ「自動で歩く」が出ていれば、先に歩く（行き先に着くまでのそばの施設の決めるボタンは、いまの手順ではない） */
+    if (t.watch && s.auto && (await watchWalk(t, now, s))) {
+      idleFrom = Date.now();
+      continue;
+    }
     if (s.auto) {
       await page.click(SEL.auto).catch(() => {});
       const w0 = s.where;
@@ -1912,7 +2229,16 @@ async function runVideo(browser, pw, G, dev, state, v, rows) {
 
 /* ------------------------------------------------------------------ 表と一覧 */
 
-const COMBOS = () => ONLY_DEVICES.flatMap((d) => ONLY_STATES.map((s) => ({ d, s, key: `${d.id}-${s.id}`, label: `${d.label}・${s.label}` })));
+/**
+ * 表の列（端末×状態）。名指しを求める状態（`named`）は、その状態で回した行があるときだけ列にする
+ * （受入の場面だけを回したときに、回していない状態の空の列を並べない）
+ * @param {object[]} rows 行
+ * @return {object[]} 列
+ */
+const COMBOS = (rows) =>
+  ONLY_DEVICES.flatMap((d) =>
+    ONLY_STATES.filter((s) => !s.named || rows.some((r) => r.device === d.id && r.state === s.id)).map((s) => ({ d, s, key: `${d.id}-${s.id}`, label: `${d.label}・${s.label}` })),
+  );
 
 /** 1つの升の字（表） */
 function cell(r) {
@@ -1941,12 +2267,13 @@ function stepLabel(step) {
   return `${no ? `第${no}話` : ""}「${a}」`;
 }
 
-function summarize(rows, meta) {
+/** 全部の表（Actions の要約）。自己テストが、場面を絞った行でも落ちないことを見る */
+export function summarize(rows, meta) {
   const shots = rows.filter((r) => r.kind === "shot");
   const vids = rows.filter((r) => r.kind === "video");
   const n = (f) => shots.filter(f).length;
   const js = rows.filter((r) => r.kind !== "context").reduce((a, r) => a + (r.jsErrors || 0), 0);
-  const combos = COMBOS();
+  const combos = COMBOS(rows);
   const L = [];
   L.push(`# 島のくらしの受入の巡回（${meta.date}・${meta.sha}）`);
   L.push("");
@@ -1961,6 +2288,9 @@ function summarize(rows, meta) {
   const fell = rows.filter((r) => r.notes?.fell);
   if (fell.length) L.push(`- **気づいたこと**: 板を閉じただけで表紙（全景）に戻された（${fell.map((r) => `${combos.find((c) => c.key === `${r.device}-${r.state}`)?.label ?? ""} ${r.label}`).join("、")}）`);
   L.push(`- 一覧の1枚: \`contact.png\`。場面ごとの画は \`<端末>-<状態>-<場面>.png\``);
+  /* 撮影の道具が作った見え方（本番の崩れと読まないための断り。2026-12-16 の受入の審査が、複製の住人と見本の歩く人を本番の崩れとして採点した） */
+  L.push(`- **住人は代わりの絵**: 視聴者さんのキャラクターの絵はこの箱から取れないので、住人は無地の人形（${STAND_INS}種）で写る（${meta.standIns ?? 0}枚）。本番は視聴者さんのキャラクター`);
+  L.push("- **箱型の3人と連れたペットは撮影の台（`?v4mock=1`）の見本の歩く人**で、本番には出ない（本番で歩いて見えるのは、ログインしているほかの人の姿）");
   L.push("");
   L.push(`| 場面 | ${combos.map((c) => c.label).join(" | ")} | 無い・失敗の理由 |`);
   L.push(`| --- | ${combos.map(() => ":---:").join(" | ")} | --- |`);
@@ -1968,6 +2298,20 @@ function summarize(rows, meta) {
     const rs = combos.map((c) => shots.find((r) => r.scene === sc.id && `${r.device}-${r.state}` === c.key));
     const why = [...new Set(rs.filter((r) => r && !r.ok && r.reason).map((r) => r.reason))].join(" / ");
     L.push(`| ${sc.label} | ${rs.map(cell).join(" | ")} | ${why.replace(/\|/g, "／")} |`);
+  }
+  /* 受入の資料の場面で測ったこと（地区をまたいだ直後の帯・料理の1品目の長さ） */
+  const measured = shots.filter((r) => r.notes?.cross || r.notes?.cook);
+  if (measured.length) {
+    L.push("");
+    L.push("## 受入の場面で測ったこと");
+    L.push("");
+    for (const r of measured) {
+      const c = combos.find((x) => x.key === `${r.device}-${r.state}`)?.label ?? "";
+      const x = r.notes.cross;
+      if (x) L.push(`- ${c} ${r.label}: ${x.from} → ${x.to}（歩き始めて ${x.sec}秒）。帯に地区の名前 ${x.bandHasDistrict ? "**出た**" : "無し"}・知らせの帯 ${x.say ? (x.sayHasDistrict ? "**地区の名前が出た**" : "出ていた（地区の名前は無し）") : "無し"}`);
+      const k = r.notes.cook;
+      if (k) L.push(`- ${c} ${r.label}: 1品目（${k.dish ?? "?"}）の長さ ${k.firstDishSec ?? "?"}秒（調理中を見てから、できたを見るまで）・最初の合図 ${k.signalAtSec ?? "?"}秒・合図 ${k.signals} 回・足りない食材の帯「${k.band ?? "出ない"}」・撮れた ${k.shots.join("・") || "無し"}`);
+    }
   }
   if (vids.length) {
     L.push("");
@@ -2035,10 +2379,10 @@ function summarize(rows, meta) {
 }
 
 /** PR に貼る5行＋表 */
-function prBody(rows, meta) {
+export function prBody(rows, meta) {
   const shots = rows.filter((r) => r.kind === "shot");
   const vids = rows.filter((r) => r.kind === "video");
-  const combos = COMBOS();
+  const combos = COMBOS(rows);
   const js = rows.filter((r) => r.kind !== "context").reduce((a, r) => a + (r.jsErrors || 0), 0);
   const tut = vids.filter((v) => v.notes.tutorial);
   const stop = tut
@@ -2072,7 +2416,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 
 /** 一覧の1枚（行＝場面、列＝端末×状態）。HTML を組んで、同じブラウザで撮る */
 async function contactSheet(browser, rows, meta) {
-  const combos = COMBOS();
+  const combos = COMBOS(rows);
   const shots = rows.filter((r) => r.kind === "shot");
   const W = { phone: 128, pc: 256 };
   const th = combos.map((c) => `<th style="width:${W[c.d.id] ?? 200}px">${esc(c.label)}</th>`).join("");
@@ -2177,19 +2521,33 @@ export async function main() {
         }
       }
     }
+    meta.standIns = standInTally();
     const index = {
       ...meta,
       sec: Math.round((Date.now() - t0) / 1000),
       devices: ONLY_DEVICES.map((d) => ({ id: d.id, label: d.label, viewport: d.ctx.viewport, dpr: d.dpr })),
       states: ONLY_STATES,
-      scenes: ONLY_SCENES.map((s) => ({ id: s.id, label: s.label })),
+      scenes: ONLY_SCENES.map((s) => ({ id: s.id, label: s.label, ...(s.accept ? { accept: s.accept } : {}) })),
       videos: ONLY_VIDEOS.map((v) => ({ id: v.id, label: v.label })),
       rows,
     };
-    writeFileSync(join(OUT, "index.json"), JSON.stringify(index, null, 1));
-    writeFileSync(join(OUT, "summary.md"), summarize(rows, meta));
-    writeFileSync(join(OUT, "pr.md"), prBody(rows, meta));
-    if (rows.some((r) => r.kind === "shot")) await contactSheet(browser, rows, meta);
+    /*
+     * 集計は1つずつ作る。1つが落ちても、撮った画とほかの表は残す（場面を絞って回したとき、集計で落ちて表が1枚も
+     * 残らなかった。2026-12-16 の引き継ぎ）。落ちた所は `game_tour:` の行に出す（ワークフローが要約に拾う）
+     */
+    const outs = [
+      ["index.json", () => writeFileSync(join(OUT, "index.json"), JSON.stringify(index, null, 1))],
+      ["summary.md", () => writeFileSync(join(OUT, "summary.md"), summarize(rows, meta))],
+      ["pr.md", () => writeFileSync(join(OUT, "pr.md"), prBody(rows, meta))],
+      ["contact.png", () => (rows.some((r) => r.kind === "shot") ? contactSheet(browser, rows, meta) : null)],
+    ];
+    for (const [file, make] of outs) {
+      try {
+        await make();
+      } catch (e) {
+        console.log(`game_tour: 集計の ${file} を作れない（${String(e?.stack ?? e).split("\n").slice(0, 4).map((x) => x.trim()).join(" / ").slice(0, 400)}）`);
+      }
+    }
   } finally {
     await browser.close();
   }
