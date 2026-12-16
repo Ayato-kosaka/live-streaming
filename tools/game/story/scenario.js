@@ -1190,5 +1190,95 @@ window.SCENARIO = {
         { t: "unlock", title: "旅歩きの行き先が増えました", body: "マトカ渓谷（北マケドニア）", icon: "img/errand-coach.webp" },
       ],
     },
+
+    /* ───────── ペットの物語（4匹。VS-19 表4-0・V-C09-1・表4-5） ─────────
+       迎えたとき（コイン）に始まる。ペットの家で案内鳥と話す → 思い出の場面（その子と出会った回）→ 連れて帰る。
+       ペットは site/content/game.ts の PETS の4匹（並びも同じ）。どの子も配信の投げ銭の貯金箱の猫（季節の姿）なので、
+       「出会った回」は、その姿の貯金箱を配信で初めて見せた回にした。pet:fortress-dog は表4-2 の例で、本番の表に無い。 */
+    {
+      id: "pet:pipo-castle", kind: "pet", no: 1, title: "城主のピポ", pet: "pipo-castle",
+      start: "ペットを迎えたとき",
+      steps: [
+        { t: "talk", npc: "bird", obj: "ペットの家で案内鳥と話す", lines: [
+          { who: "bird", text: "この子はピポ。あやとの配信の、貯金箱にいる猫なんだ" },
+          { who: "bird", text: "11月は、ルーマニアのドラキュラ城の城主の姿だったんだよ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/pet-pipo-castle.webp", date: "2026年11月2日", place: "北マケドニア・スコピエ",
+          title: "11月の貯金箱、はじめてのお披露目",
+          quote: "「ルーマニアのドラキュラ城をテーマにして」",
+          links: [ { label: "配信のこの場面を見る", url: YT("nRsDFgZmBqQ", 3870) } ],
+        } },
+        { t: "unlock", title: "ペットを迎えました", body: "城主のピポ", icon: "img/pet-pipo-castle.webp" },
+      ],
+    },
+    {
+      id: "pet:kuro", kind: "pet", no: 2, title: "まじょのクロ", pet: "kuro",
+      start: "ペットを迎えたとき",
+      steps: [
+        { t: "talk", npc: "bird", obj: "ペットの家で案内鳥と話す", lines: [
+          { who: "bird", text: "この子はクロ。ハロウィンの配信で、魔女の仮装のあやとと一緒にいた黒猫だよ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/pet-kuro.webp", date: "2026年10月25日", place: "北マケドニア・スコピエ",
+          title: "ハロウィンの演出、魔女の仮装",
+          quote: "「今のは魔女の仮装です」",
+          links: [ { label: "配信のこの場面を見る", url: YT("KNgGbR0zdIc", 5550) } ],
+        } },
+        { t: "unlock", title: "ペットを迎えました", body: "まじょのクロ", icon: "img/pet-kuro.webp" },
+      ],
+    },
+    {
+      id: "pet:kuro-bell", kind: "pet", no: 3, title: "すずのクロ", pet: "kuro-bell",
+      start: "ペットを迎えたとき",
+      steps: [
+        { t: "talk", npc: "bird", obj: "ペットの家で案内鳥と話す", lines: [
+          { who: "bird", text: "この子もクロ。ハロウィンの貯金箱で、お菓子のバケツのまわりを歩き回っていたんだ" },
+          { who: "bird", text: "応援が集まるほど、バケツからお菓子があふれていったんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/pet-kuro-bell.webp", date: "2026年10月24日", place: "北マケドニア・スコピエ → マトカ渓谷",
+          title: "お菓子があふれるハロウィンの貯金箱",
+          quote: "「猫ちゃんちょろちょろして可愛いでしょ」",
+          links: [ { label: "配信のこの場面を見る", url: YT("eHBAnQF56-E", 930) } ],
+        } },
+        { t: "unlock", title: "ペットを迎えました", body: "すずのクロ", icon: "img/pet-kuro-bell.webp" },
+      ],
+    },
+    {
+      id: "pet:pipo-xmas", kind: "pet", no: 4, title: "サンタのピポ", pet: "pipo-xmas",
+      start: "ペットを迎えたとき",
+      steps: [
+        { t: "talk", npc: "bird", obj: "ペットの家で案内鳥と話す", lines: [
+          { who: "bird", text: "サンタの姿のピポだ。12月の貯金箱から来たんだよ" },
+          { who: "bird", text: "あやとはブカレストで、できたばかりの貯金箱を見せてくれたんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/pet-pipo-xmas.webp", date: "2026年12月2日", place: "ルーマニア・ブカレスト",
+          title: "12月の貯金箱",
+          quote: "「12月貯金箱作りました。可愛いでしょ」",
+          links: [ { label: "配信のこの場面を見る", url: YT("sM7InNg3vA0", 570) } ],
+        } },
+        { t: "unlock", title: "ペットを迎えました", body: "サンタのピポ", icon: "img/pet-pipo-xmas.webp" },
+      ],
+    },
+    {
+      id: "pet:fortress-dog", kind: "pet", no: 5, title: "城塞の野良犬", pet: null, proposed: true,
+      start: "ペットを迎えたとき",
+      note: "表4-2 の例（2026-10-18・TDArug_te90 2:58:00）。本番のペットの表（PETS）に無いため、足すかは中身の表の担当が決める（表4-5 の注）",
+      steps: [
+        { t: "talk", npc: "bird", obj: "ペットの家で案内鳥と話す", lines: [
+          { who: "bird", text: "スコピエの城塞にいた野良犬だよ。あやとはポチって呼んでいた" },
+          { who: "bird", text: "城壁で夕日を待っていたら、ずいぶん近くまで寄ってきたんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/pet-fortress-dog.webp", date: "2026年10月18日", place: "北マケドニア・スコピエ",
+          title: "城塞で夕日を待っていたら",
+          quote: "「ポチ。さすがに近すぎるよ」",
+          links: [ { label: "配信のこの場面を見る", url: YT("TDArug_te90", 10680) } ],
+        } },
+        { t: "unlock", title: "ペットを迎えました", body: "城塞の野良犬", icon: "img/kuro.webp" },
+      ],
+    },
   ],
 };
