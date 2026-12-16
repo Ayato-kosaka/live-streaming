@@ -274,10 +274,12 @@ const CHEF_AT: XY = [COURTYARD.x, COURTYARD.y - 20];
  * - 乗り場の建物の背の後ろ（西）に立てると、建物の絵に隠れる。売店の絵（東）の後ろも同じ。歩道の帯は、どちらの絵の矩形にも掛からない
  * - 案内鳥は、前は立つ所の右 80 に立てたが、そこは売店の絵の陰で見えなかった（受入 2026-12-16）
  * - そのあと大通りの上（中心線から 7・33）に立てたが、車道の上だった（受入の審査 2026-12-16。たかしと案内鳥が車道に立つ）
- * 案内鳥は最初に話す相手なので、降り立つ点のすぐ南（西の歩道）。たかしは東の歩道の、売店の立つ所より南（主人公の頭と重ならない）
+ * 案内鳥は、初めて降りたときに自動で話しかける相手（VU-42）なので、西の歩道の、立つ所と降り立つ点より北に立てる。
+ * 南に立てると、近景のカメラ（主人公の足元が画面の縦の 0.62）では会話の板（画面の下）の裏に入り、話している相手が見えない。
+ * たかしは東の歩道の、売店の立つ所より南（売店の前に立った主人公の頭と重ならない）
  */
 const TAKASHI_AT: XY = [TERMINAL_AT[0] + 117, TERMINAL_AT[1] + 63];
-const GUIDE_AT: XY = [TERMINAL_AT[0] - 9, TERMINAL_AT[1] + 73];
+const GUIDE_AT: XY = [TERMINAL_AT[0] - 9, TERMINAL_AT[1] - 37];
 
 const placeList: Omit<Place4, "district">[] = [
   { id: "busstop", name: "乗り場", at: TERMINAL_AT, building: "busstop", npc: { takashi: TAKASHI_AT, guide: GUIDE_AT } },
