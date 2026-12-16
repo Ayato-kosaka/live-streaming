@@ -310,6 +310,8 @@ export const SCENES = [
   { id: "studio", label: "ショート編集所（新市街の戸口）", do: [["near", "seedShed"], ["wait", 1200], ["shot"]] },
   /* ペットの家の立つ所は、戸口の前の東の角（料理通りから 15 秒の内。決定の記録 0094 の追記）。着いた主人公がペットの家の前にいるように見えるか */
   { id: "petshop-stand", label: "ペットの家の立つ所（公園の脇。戸口の前の東の角）", states: ["new"], do: [["near", "petshop"], ["wait", 1200], ["shot"]] },
+  /* 浴場（旧市街の休む場所の建物。VU-57・決定の記録 0096）を押したときの行き先は市場の通りの南の中庭。浴場の戸口の前と、中庭の休む場所の近景を並べ、中庭から浴場が見えるかを見る */
+  { id: "hammam-press", label: "浴場の戸口の前と、浴場の押し先（旧市街の休む場所）", states: ["new"], do: [["peek", "at:2110,1208"], ["wait", 1200], ["shot", "door"], ["peek", "at:1950,1632"], ["wait", 1200], ["shot"]] },
   /* 島の発展はメニューに置かず、各趣味の「島クエスト」タブ（VU-16・VU-23） */
   { id: "coop", label: "島の発展（クッキングの島クエストタブ）", states: ["existing"], do: [["tile", "cook"], ["wait", 800], ["tab", "島クエスト"], ["wait", 600], ["shot"]] },
   { id: "store", label: "売店", do: [["board", "store"], ["wait", 800], ["sheetShots"]] },

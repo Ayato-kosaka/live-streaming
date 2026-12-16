@@ -16,6 +16,10 @@
  *  2. district  島の帯に地区の名前（旧市街・新市街）を出さない（案内鳥が話すのは物語の案内だけ）。島の画面の知らせは案内鳥の
  *               顔を付けない（`tell`）
  *  3. lock      まだ開いていない趣味を押したら、メニューの中に「島民レベル N で始められます」の1行（島民レベルの画面へ飛ばない）
+ *  4. far       全景で押せる建物（施設の建物・家の形の施設・遊び場の物）を全部数え、どれも返事の1行を引ける（G-155「押すと
+ *               必ず返事をします」）。名前は看板の字の表（`signs4.ts` の `farLine4`）から引き、島の画面の `farTap` がその表を読む。
+ *               前は行き先の表から名前を引けない浴場・あずまや・旧市街と新市街の飲食店を押しても黙っていた（受入 2026-12-16）。
+ *               一般住宅・名所の区画・街の入口（`home:` `plot:` `town:`）は別の返事なので数えない
  *
  * TS は本体をそのまま Node の型の取り除きで読む（`story_now_selftest.mjs` と同じ手）。対照の写しは、読み込みの口が URL の印
  * （`?ctl=名前`）の付いた組だけ字を置き換えて読む。画面の部品（TSX）は字がそのまま在るかだけを見る。
@@ -62,8 +66,12 @@ const CONTROLS = [
   ["lock-jump", "lock", "Menu4.tsx", "onClick={() => (locked ? setLock(id as Hobby4) : onTile(id))}", "onClick={() => onTile(id)}"],
   /* 1行に、始められる島民レベルを出さない */
   ["lock-line", "lock", "Menu4.tsx", "return lv ? `島民レベル ${lv} で始められます` : ", "return lv ? `まだ始められません` : "],
+  /* 全景の名前の引き方を元に戻す（行き先の表の施設だけ。料理通りは境目の広場の1か所だけ） */
+  ["far-table", "far", "signs4.ts", '  ...Object.fromEntries(EATS4.map((e) => [`eat:${e.district}`, name("diner")])),\n  ...REST_NAME4,\n};', '  "eat:ring": name("diner"),\n};'],
+  /* 島の画面が、看板の字の表を通さずに行き先の表から名前を引く */
+  ["far-unwired", "far", "Isle4.tsx", "const line = farLine4(id);", "const line = Object.values(PLACES4).find((p) => PLACE_SPOT[p.id] === id)?.name ?? null;"],
 ];
-const LEGS = ["names", "district", "lock"];
+const LEGS = ["names", "district", "lock", "far"];
 
 /* 読み込みの口: `@/…` と拡張子の無い import を site/ の .ts に向け、`?ctl=名前` の付いた組は、その対照が狙う TS の字を置き換えて読む */
 register(
@@ -202,6 +210,36 @@ function check(m, text) {
     const isle = stripComments(text["Isle4.tsx"]);
     ok("lock", !isle.includes("locked") && !isle.includes("setLevelAt(viewRef.current?.levels"), "島の画面に、まだ開いていない趣味を島民レベルの画面へ送る口が残る");
   }
+
+  /* 4. far */
+  {
+    const I = m.ISLAND4;
+    /** 押す先 → その押す先を持つ物（描き手 `scene.ts` が全景の当たり `hitSprites` に入れる物のうち、建物と遊び場の物） */
+    const spots = new Map();
+    const add = (spot, what) => spot && spots.set(spot, [...(spots.get(spot) ?? []), what]);
+    for (const h of I.homes ?? []) if (h.spot) add(h.spot, h.id);
+    for (const [k, spot] of [["recipe", "recipe"], ["petShop", "petshop"], ["store", "store"], ["seedShed", "seedShed"], ["vet", "vet"], ["coop", "coop"], ["wardrobe", "wardrobe"]]) if (I[k]) add(spot, k);
+    for (const d of I.decor ?? []) if (d.spot) add(d.spot, d.art);
+    if (I.kitchen) add("kitchen", "kitchen");
+    const own = (sp) => sp.startsWith("home:") || sp.startsWith("plot:") || sp.startsWith("town:");
+    const all = [...spots].filter(([sp]) => !own(sp));
+    const facilities = (I.homes ?? []).filter((h) => h.spot && !own(h.spot));
+    ok("far", facilities.length >= 10, `施設の建物が ${facilities.length}（島の定義の施設の建物を読めていない）`);
+    const silent = all.filter(([sp]) => !m.farLine4(sp));
+    const silentB = facilities.filter((h) => !m.farLine4(h.spot));
+    ok("far", silent.length === 0,
+      `全景で押しても返事の無い建物 ${silentB.length} / 施設の建物 ${facilities.length}（押す先 ${silent.map(([sp, w]) => `${sp}=${w.join("+")}`).join("・")}）`);
+    for (const [sp] of all) {
+      const line = m.farLine4(sp);
+      if (line) ok("far", /^[^。]+。島を歩いて、(戸口から入ってね|近くのベンチでひと休みしてね)$/.test(line), `全景の返事「${line}」が、ほかの施設と同じ形でない`);
+    }
+    ok("far", m.farLine4("home:1") === null && m.farLine4("nowhere") === null, "表に無い押す先にも名前を返す（読み取りが何でも返事ありにしている）");
+    const isle = stripComments(text["Isle4.tsx"]);
+    const at = isle.indexOf("farTap.current = (id) => {");
+    const body = at < 0 ? "" : isle.slice(at, isle.indexOf("\n  };", at));
+    ok("far", body.includes("const line = farLine4(id);") && body.includes("if (line) tell(line);") && !body.includes("PLACES4"),
+      "全景で押した建物の返事が、看板の字の表（farLine4）を読まない");
+  }
   return bad;
 }
 
@@ -236,4 +274,4 @@ if (failedLegs(bad).length || ctlBad) {
   console.log("落ちた");
   process.exit(1);
 }
-console.log(`足 ${LEGS.length} 本・対照 ${CONTROLS.length} 本。行き方の名前は島の看板の字と同じ、地区の名前は帯に出さず、まだ開いていない趣味はその場で1行`);
+console.log(`足 ${LEGS.length} 本・対照 ${CONTROLS.length} 本。行き方の名前は島の看板の字と同じ、地区の名前は帯に出さず、まだ開いていない趣味はその場で1行、全景で押した建物はどれも返事をする`);
