@@ -312,8 +312,11 @@ const SKOPJE_SHOPS: [number, number][] = [
   [1850, 130],
   [2075, 150],
 ];
-/** 料理通りの奥の店（西のスコピエの店）の前の立つ所（物語の第7話で子猫が待つ所） */
-const EAT_BACK: XY = [SKOPJE_SHOPS[0][0], BAZAAR_DOOR + STAND_OLD + 8];
+/**
+ * 料理通りの奥の店（境目の広場の飲食店街＝ティラナの塗った集合住宅の1階の西の店）の前の立つ所（物語の第7話で子猫が待つ所）。
+ * 物語の料理通りはティラナの通り（決定の記録 0094 の 5。`district.ts` の `EATS_STORY`）
+ */
+const EAT_BACK: XY = [TIRANA_X - 55, N_DOOR + STAND_NEW];
 /** 市場（屋台は通りの北のふちに並ぶ。立つ所は通りの上） */
 const MARKET_X = 2400;
 
@@ -1141,7 +1144,7 @@ function decorOf(geo: Geo4 | null): PropDef[] {
   /* 宿の中庭のコンロ（はじめの段の数だけ開いた姿、残りは布をかぶせた姿。押すと宿の台所へ） */
   STOVE_SLOTS.forEach(([x, y], i) => placed.push(prop("kitchen-stoves", i < STOVES_OPEN_AT_START ? "court-stove-open" : "court-stove-closed", x, y, i % 2 === 1, "kitchen")));
   /* 子猫2匹（第7話。料理通りの奥の店の前。戸口の東の脇の軒下に座らせ、通りと遊ぶ人の立つ所はあける） */
-  placed.push(prop("story-kittens", "npc-kittens", EAT_BACK[0] + 34, BAZAAR_DOOR + 6));
+  placed.push(prop("story-kittens", "npc-kittens", EAT_BACK[0] + 34, N_DOOR + 6));
   /* バスは乗り場の建物の前（島の外へ出る大通り）に停まる */
   placed.push(...STALLS, ...EATERY_FRONT, prop("terminal", "errand-coach", TERMINAL_X, Y_BLVD + 20));
   /* 城壁の門（市場の通りの東の端の石段の口。環状の大通りから旧市街へ入る門）と名残の壁 */
