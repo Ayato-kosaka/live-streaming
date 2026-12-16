@@ -40,15 +40,27 @@
  *             引いて読んだ）が 1.1 倍以上で、背は 1.8〜2.0 倍。いまの島の屋台の鍵は前の縮尺のまま（Ver.4 は `-v4` の鍵）。
  *             屋台はレシピ屋の戸口（x の左右 `DOOR_HALF`）と市場の札にかからず、隣どうしの重なりは幕の端（`STALL_OVERLAP`）まで。
  *             市場の立つ所は屋台の前
+ * 14. bazaar  焼き場の店構え（スコピエの2軒）は、軒の下の縁（`READ4` の `eave`）が 1.1P 以上・背 1.8〜2.0P の屋台。店の戸口
+ *             （x の左右 `DOOR_HALF`）と、戸口に立つ主人公（`EAT_FRONTS` の左右 `FIGURE_W` の半分）と、市場の橋のたもと・市場の札・
+ *             屋台にかからない（前は軒 0.94P で、2軒とも戸口に半分かかっていた）
+ * 15. front   大通りの店先（環状の大通り・大通りのカフェ）は、戸口の無い絵（看板とテラス席。背 0.6〜0.9P）。後ろの建物の1階の
+ *             戸口と窓（`OPENINGS`）の下の縁より上に出ず、飲食店の立つ所に立つ主人公にかからない（前は戸口のある店構えが
+ *             後ろの建物の1階を隠した）
+ * 16. terminal 乗り場の建物の絵（縮めた写しも）に、バスが描かれていない（前は建物の絵の中の小型バスが 1.1P）
+ * 17. coach   乗り場の前に停めるバスが描かれ（絵の表 `ART` に鍵がある）、背 2.0〜2.5P で、そばに立つ主人公の頭が窓の段の
+ *             下の縁に届く（0.2P の内）。車体の上の端は乗り場の足元より下（1階を隠さない）。車体に当たりがあり、当たりは車道の
+ *             内（歩道は空ける）で、前の端の横に主人公が立てる。手前の並木が車体の幅の内に立たない（前は鍵が無く、描かれていなかった）
  *  8. npc     場所に立つ NPC（乗り場のたかし・案内鳥ほか、`PLACES4` の `npc`）は、大通りの車道（`onCarriage`）の上に立たず、
  *             手前の家・施設の絵に隠れない（足元の線が手前の絵の矩形が、NPC の体の矩形に掛からない）（`phone-story-npc-bird`）
  *
  * TS は本体をそのまま Node の型の取り除きで読む（`gamev4_signs_selftest.mjs` と同じ手）。対照の写しは、読み込みの口が URL の印
  * （`?ctl=名前`）の付いた組だけ字を置き換えて読む。描き手・画面の部品・CSS・撮影の道具は字がそのまま在るかを見る。
+ * 絵から読んだ値（軒・戸口・窓の段）は、読んだ絵の印（sha256 の頭 12 字）と組で持ち、絵が変わったら読み直すまで落とす（`READ4`）。
  * どの足にも、守りを1本外すと狙った足だけが落ちる対照（`BREAK=`）がある（`docs/island-standards.md` §15）。
  * 住人の言葉は、落ちたときも中身を出さない（数と番号だけ）。
  */
 
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { register } from "node:module";
@@ -76,6 +88,7 @@ const TEXT = {
   layer4: join(GAME, "v4", "story", "Layer4.tsx"),
   isle4: join(GAME, "v4", "Isle4.tsx"),
   script4: join(GAME, "v4", "story", "script.ts"),
+  artJson: join(SITE, "public", "game", "art.json"),
 };
 /** 対照が字を置き換えて組み立てる TS（`components/game/` からの道） */
 const TS = { "art.ts": join(GAME, "art.ts"), "layout.ts": join(GAME, "layout.ts"), "talk.ts": join(GAME, "talk.ts"), "v4/island4.ts": join(GAME, "v4", "island4.ts"), "v4/district.ts": join(GAME, "v4", "district.ts"), "v4/story/memoryArt.ts": join(GAME, "v4", "story", "memoryArt.ts") };
@@ -158,12 +171,44 @@ const BREAKS = [
   ["stallkey", "scale", "v4/island4.ts", 'prop("market", "market-stall-dairy-honey-v4", MARKET_X - 63,', 'prop("market", "market-stall-dairy-honey", MARKET_X - 63,'],
   /* パンの屋台を東へずらし、レシピ屋の戸口にかける */
   ["stalldoor", "scale", "v4/island4.ts", 'prop("market", "market-stall-bakery-v4", MARKET_X + 70,', 'prop("market", "market-stall-bakery-v4", MARKET_X + 150,'],
+  /* 焼き場の西の店構えを、前の置き場（西の店の戸口の左 40。戸口にかかる）に戻す */
+  ["bazaardoor", "bazaar", "v4/island4.ts", "SKOPJE_SHOPS[0][0] - 50, BAZAAR_DOOR + 20)", "SKOPJE_SHOPS[0][0] - 40, BAZAAR_DOOR + 20)"],
+  /* 焼き場の西の店構えを、市場の橋のたもとに置く */
+  ["bazaarbridge", "bazaar", "v4/island4.ts", "SKOPJE_SHOPS[0][0] - 50, BAZAAR_DOOR + 20)", "MARKET_BRIDGE_E, BAZAAR_DOOR + 20)"],
+  /* 焼き場の店構えを低くする（軒が主人公の頭の高さ） */
+  ["bazaarlow", "bazaar", "art.ts", '"eatery-bazaar": 118,', '"eatery-bazaar": 100,'],
+  /* 焼き場の東の店構えを東へずらし、市場の札と野菜の屋台にかける */
+  ["bazaarsign", "bazaar", "v4/island4.ts", "SKOPJE_SHOPS[1][0] + 50, BAZAAR_DOOR + 20, true", "SKOPJE_SHOPS[1][0] + 75, BAZAAR_DOOR + 20, true"],
+  /* カフェのテラス席を、カフェの戸口の前に置く */
+  ["frontdoor", "front", "v4/island4.ts", 'prop("eats-newtown", "eatery-oldtown", CAFE_X + 127, S_DOOR + 34),', 'prop("eats-newtown", "eatery-oldtown", CAFE_X, S_DOOR + 34),'],
+  /* カフェのテラス席を建物に寄せる（東の窓の下の縁より上に出る） */
+  ["frontnear", "front", "v4/island4.ts", 'prop("eats-newtown", "eatery-oldtown", CAFE_X + 127, S_DOOR + 34),', 'prop("eats-newtown", "eatery-oldtown", CAFE_X + 127, S_DOOR + 20),'],
+  /* ティラナのテラス席を西へずらし、飲食店の立つ所に立つ主人公にかける */
+  ["frontstand", "front", "v4/island4.ts", "TIRANA_X + 128, N_DOOR + 36", "TIRANA_X + 100, N_DOOR + 36"],
+  /* ティラナのテラス席の絵を、読んでいない絵に差し替える */
+  ["frontpic", "front", "artJson", '"src": "/game/prop/eatery-newtown.webp"', '"src": "/game/prop/eatery-oldtown.webp"'],
+  /* 乗り場の建物の絵を、読んでいない絵に差し替える */
+  ["termpic", "terminal", "artJson", '"src": "/game/facility/bus-terminal.webp"', '"src": "/game/md/facility/bus-terminal.webp"'],
+  /* 遠景の写しを、バスの入った前の絵から焼いたものに戻す */
+  ["termlo", "terminal", "artJson", '"of": "781f07b40891"\n  },\n  "md"', '"of": "5170bbe8e863"\n  },\n  "md"'],
+  /* 乗り場の前のバスを、前の鍵（絵の表に無く、描かれない）に戻す */
+  ["coachkey", "coach", "v4/island4.ts", 'prop("terminal", "errand-coach-v4", COACH[0], COACH[1])', 'prop("terminal", "errand-coach", COACH[0], COACH[1])'],
+  /* バスを小さくする（主人公の頭が窓の段の上に出る） */
+  ["coachsmall", "coach", "art.ts", '"errand-coach-v4": 130,', '"errand-coach-v4": 100,'],
+  /* バスを大きくする（帯の内でも、主人公の頭が窓の段の下の縁に届かない） */
+  ["coachwin", "coach", "art.ts", '"errand-coach-v4": 130,', '"errand-coach-v4": 145,'],
+  /* バスの当たりを外す（主人公が車体を通り抜ける） */
+  ["coachblock", "coach", "v4/island4.ts", "blocks: COACH_BLOCKS,", "blocks: [],"],
+  /* バスの前の並木を空けない（並木が車体と窓の段を隠す） */
+  ["coachtree", "coach", "v4/island4.ts", "&& clearOf(x, y0, 14) && !busFront(x, y0)) placed.push", "&& clearOf(x, y0, 14)) placed.push"],
+  /* バスの当たりを太くする（北の歩道までふさぐ） */
+  ["coachwalk", "coach", "v4/island4.ts", "y: COACH[1] - 22, r: 46 }", "y: COACH[1] - 22, r: 110 }"],
   /* スキップを、板の上のふちから上へはみ出す前の置き場に戻す */
   ["skipup", "skip", "storyCss", "  margin: 0 0 -16px auto;\n  min-width: 88px;\n  min-height: 40px;", "  margin: 0 0 22px auto;\n  min-width: 88px;\n  min-height: 48px;"],
   /* 本文をスキップの段の下から始めない（本文の1行目がスキップに重なる） */
   ["skiptext", "skip", "storyCss", ".st4-talk {\n  position: relative;\n  padding: 50px 18px 14px;\n}", ".st4-talk {\n  position: relative;\n  padding: 30px 18px 14px;\n}"],
 ];
-const LEGS = ["body", "road", "gather", "xray", "wrap", "greet", "stand", "npc", "arrow", "memtall", "skip", "talkview", "scale"];
+const LEGS = ["body", "road", "gather", "xray", "wrap", "greet", "stand", "npc", "arrow", "memtall", "skip", "talkview", "scale", "bazaar", "front", "terminal", "coach"];
 
 /* 読み込みの口: `@/…` と拡張子の無い import を site/ の .ts に向け、`?ctl=名前` の付いた組は、その対照が狙う TS の字を置き換えて読む */
 register(
@@ -253,6 +298,26 @@ const EAVE = { "market-stall-veg": 0.62, "market-stall-dairy-honey": 0.58, "mark
 const DOOR_HALF = 16;
 /** 隣の屋台と重ねてよい幅（単位。幕の端の雪の飾りの分） */
 const STALL_OVERLAP = 14;
+/**
+ * Ver.4 の島だけが置く絵と、その後ろの建物の絵から読んだもの（決定の記録 0095）。絵の上に背の 5% 刻みの線（戸口と窓は幅の 5% 刻みの
+ * 線も）を引いて読み、読んだ絵を印（ファイルの sha256 の頭 12 字）で控える。絵を描き直したら、読み直してここを直す
+ * - `eave`: 軒の下の縁（足元までの背に対する割合） / `door`: 戸口が描かれているか / `bus`: 建物の絵の中にバスが描かれているか
+ * - `window`: 窓の段（ガラス）の下の縁と上の縁（背に対する割合）
+ */
+const READ4 = {
+  "eatery-bazaar": { sha: "0b8d62636c0b", eave: 0.6 },
+  "eatery-newtown": { sha: "aee1a7d7cb40", door: false },
+  "eatery-oldtown": { sha: "3c6bfb4f5dd9", door: false },
+  "bus-terminal": { sha: "9474c81df0e7", bus: false },
+  "errand-coach-v4": { sha: "082276cb577f", window: [0.43, 0.72] },
+  "tirana-block": { sha: "71d13f237565" },
+  "cafe-block": { sha: "312f0f3e6a16" },
+};
+/** 大通りの店先の後ろに建つ建物の1階の戸口と窓: [名, 左の端, 右の端（絵の幅に対する割合）, 下の縁（足元までの背に対する割合）]。`READ4` の印の絵で読んだ */
+const OPENINGS = {
+  "tirana-block": [["戸口", 0.14, 0.31, 0.015], ["窓", 0.37, 0.79, 0.039]],
+  "cafe-block": [["窓", 0.09, 0.31, 0.06], ["戸口", 0.39, 0.575, 0.02], ["窓", 0.625, 0.865, 0.06]],
+};
 /** 会話の板の、受入の審査で語の中で折れていた言葉（「見るとい／いよ」）と、その塊 */
 const REVIEWED = "こんばんはー。初めてなら、「あやとのこと」から見るといいよ。";
 const REVIEWED_PHRASES = ["初めてなら、", "「あやとのこと」から", "見るといいよ。"];
@@ -731,6 +796,144 @@ function check(src, M) {
     if (!row.some((b) => b.x0 <= sx && sx <= b.x1)) return `市場の立つ所（x ${sx}）が屋台の前でない`;
     return true;
   })();
+
+  /* 14〜17 が使う物差し: Ver.4 の小物の背・幅・足元の割合、置いた所の左右の端、読んだ絵と同じ絵か */
+  const P4 = L.AVATAR_H;
+  const HERO_HALF = A.FIGURE_W / 2;
+  const prop4 = (key) => {
+    const art = A.ART[key];
+    const g = A.gameSize(key);
+    return art && g ? { h: art.k * g.h * g.anchor[1], w: art.k * g.w, ax: g.anchor[0] } : null;
+  };
+  const spanOf = (d, z) => {
+    const fx = d.flip ? 1 - z.ax : z.ax;
+    return [d.x - z.w * fx, d.x + z.w * (1 - fx)];
+  };
+  const man = JSON.parse(src.artJson);
+  const digest = (algo, rel) => {
+    const f = join(SITE, "public", rel);
+    return existsSync(f) ? createHash(algo).update(readFileSync(f)).digest("hex").slice(0, 12) : "（ファイルが無い）";
+  };
+  const readOk = (key) => {
+    const want = READ4[key]?.sha;
+    const rel = man[key]?.src;
+    if (!want || !rel) return `${key} の絵を読んだ記録（READ4）か絵の表（art.json）の行が無い`;
+    const got = digest("sha256", rel);
+    return got === want ? null : `${key} の絵（${rel}）が読んだ絵と違う（印 ${got}・読んだのは ${want}）。絵の上に線を引いて読み直し、READ4 を直す`;
+  };
+  const cross = (a0, a1, b0, b1) => a0 < b1 && b0 < a1;
+  const r1 = (v) => Math.round(v);
+
+  /* 14. 焼き場の店構え（スコピエの2軒） */
+  out.bazaar = (() => {
+    const booths = def.decor.filter((d) => d.art === "eatery-bazaar");
+    if (booths.length !== 2) return `焼き場の店構えが ${booths.length} 軒（2軒のはず）`;
+    const bad = readOk("eatery-bazaar");
+    if (bad) return bad;
+    const shops = (def.homes ?? []).filter((h) => h.spot === "eat:oldtown");
+    const stands = I4.EAT_FRONTS?.oldtown ?? [];
+    const bridge = (def.bridges ?? []).find((b) => b.id === "market-bridge");
+    const [signX] = def.market?.sign ?? [];
+    if (shops.length !== 2 || stands.length !== 2 || !bridge || typeof signX !== "number") return "焼き場の店・立つ所・市場の橋・市場の札を引けない";
+    const bx = bridge.ends.map(([x]) => x);
+    const stalls = def.decor.filter((d) => /^market-stall-/.test(d.art)).map((d) => [d.art, ...spanOf(d, prop4(d.art) ?? { w: 0, ax: 0.5 })]);
+    for (const d of booths) {
+      const z = prop4(d.art);
+      if (!z) return `${d.art} の大きさを引けない`;
+      const eave = z.h * READ4[d.art].eave;
+      if (eave < 1.1 * P4) return `焼き場の店構え（x ${d.x}）の軒の下の縁 ${eave.toFixed(1)} が主人公の背の 1.1 倍（${(1.1 * P4).toFixed(0)}）より低い`;
+      if (z.h < 1.8 * P4 || z.h > 2.0 * P4) return `焼き場の店構えの背 ${z.h.toFixed(1)} が主人公の背の 1.8〜2.0 倍の外`;
+      const [x0, x1] = spanOf(d, z);
+      const at = `焼き場の店構え（${r1(x0)}〜${r1(x1)}）`;
+      for (const s of shops) if (cross(x0, x1, s.x - DOOR_HALF, s.x + DOOR_HALF)) return `${at}が ${s.id} の戸口（x ${s.x}）にかかる`;
+      for (const [fx] of stands) if (cross(x0, x1, fx - HERO_HALF, fx + HERO_HALF)) return `${at}が戸口に立つ主人公（x ${fx} の左右 ${HERO_HALF.toFixed(0)}）にかかる`;
+      if (cross(x0, x1, Math.min(...bx), Math.max(...bx))) return `${at}が市場の橋のたもと（${Math.min(...bx)}〜${Math.max(...bx)}）にかかる`;
+      if (cross(x0, x1, signX - 8, signX + 8)) return `${at}が市場の札（x ${signX}）にかかる`;
+      for (const [art, s0, s1] of stalls) if (cross(x0, x1, s0, s1)) return `${at}が市場の屋台 ${art}（${r1(s0)}〜${r1(s1)}）にかかる`;
+    }
+    return true;
+  })();
+
+  /* 15. 大通りの店先（環状の大通り・大通りのカフェ） */
+  out.front = (() => {
+    const zones = { "eats-ring": "ring", "eats-newtown": "newtown" };
+    const fronts = def.decor.filter((d) => d.zone in zones);
+    if (fronts.length !== 2) return `大通りの店先が ${fronts.length} か所（2か所のはず）`;
+    for (const d of fronts) {
+      if (READ4[d.art]?.door !== false) return `${d.art}（${d.zone}）を、戸口の無い絵と読んでいない`;
+      const bad = readOk(d.art);
+      if (bad) return bad;
+      const z = prop4(d.art);
+      if (!z) return `${d.art} の大きさを引けない`;
+      if (z.h < 0.6 * P4 || z.h > 0.9 * P4) return `${d.art} の背 ${z.h.toFixed(1)} が主人公の背の 0.6〜0.9 倍の外`;
+      const [x0, x1] = spanOf(d, z);
+      const at = `${d.art}（${d.zone}。${r1(x0)}〜${r1(x1)}・背 ${z.h.toFixed(1)}）`;
+      for (const [fx] of I4.EAT_FRONTS?.[zones[d.zone]] ?? []) if (cross(x0, x1, fx - HERO_HALF, fx + HERO_HALF)) return `${at}が飲食店の立つ所（x ${fx}）に立つ主人公にかかる`;
+      const behind = (def.homes ?? []).filter((h) => h.y < d.y && d.y - h.y <= 80).map((h) => [h, tall.find((t) => t.id === h.id)]).filter(([, t]) => t && cross(x0, x1, t.x0, t.x1));
+      if (!behind.length) return `${at}の後ろの建物を引けない`;
+      for (const [h, t] of behind) {
+        const ops = OPENINGS[h.kind];
+        if (!ops) return `${at}の後ろの ${h.id}（${h.kind}）の1階の戸口と窓を読んでいない`;
+        const bad2 = readOk(h.kind);
+        if (bad2) return bad2;
+        const W = t.x1 - t.x0;
+        const footH = t.z - t.y0;
+        for (const [name, f0, f1, fb] of ops) {
+          const o0 = t.x0 + f0 * W;
+          const o1 = t.x0 + f1 * W;
+          if (cross(x0, x1, o0, o1) && d.y - z.h < t.z - fb * footH) return `${at}が ${h.id} の1階の${name}（${r1(o0)}〜${r1(o1)}）の下の縁より上に出て隠す`;
+        }
+      }
+    }
+    return true;
+  })();
+
+  /* 16. 乗り場の建物の絵に、バスが描かれていない */
+  out.terminal = (() => {
+    if (!(def.homes ?? []).some((h) => h.kind === "bus-terminal")) return "乗り場の建物を引けない";
+    if (READ4["bus-terminal"]?.bus !== false) return "乗り場の建物の絵を、バスの無い絵と読んでいない";
+    const bad = readOk("bus-terminal");
+    if (bad) return bad;
+    const main = digest("sha1", man["bus-terminal"].src);
+    for (const tier of ["lo", "md"]) {
+      const t = man["bus-terminal"][tier];
+      if (!t || t.of !== main) return `乗り場の建物の縮めた写し（${tier}）が、読んだ絵から焼いたものでない（元の印 ${t?.of}・いまの絵 ${main}。tools/game/art_lo.py で焼き直す）`;
+    }
+    return true;
+  })();
+
+  /* 17. 乗り場の前に停めるバス */
+  out.coach = (() => {
+    const t = (def.homes ?? []).find((h) => h.kind === "bus-terminal");
+    const tr = t && tall.find((r) => r.id === t.id);
+    if (!t || !tr) return "乗り場の建物を引けない";
+    const coaches = def.decor.filter((d) => /coach/.test(d.art));
+    if (coaches.length !== 1) return `乗り場の前のバスが ${coaches.length} 台（1台のはず）`;
+    const d = coaches[0];
+    const z = prop4(d.art);
+    if (!z) return `乗り場の前のバス（${d.art}）の大きさを引けない（絵の表 ART に鍵が無く、描かれない）`;
+    const win = READ4[d.art]?.window;
+    if (!win) return `${d.art} の窓の段を読んでいない`;
+    const bad = readOk(d.art);
+    if (bad) return bad;
+    if (z.h < 2.0 * P4 || z.h > 2.5 * P4) return `バスの背 ${z.h.toFixed(1)} が主人公の背の 2.0〜2.5 倍の外`;
+    const low = z.h * win[0];
+    if (P4 < low || P4 - low > 0.2 * P4) return `主人公の頭（${P4}）が、バスの窓の段の下の縁（${low.toFixed(1)}）に届いていない（0.2P の内に届くはず）`;
+    const [x0, x1] = spanOf(d, z);
+    if (!cross(x0, x1, tr.x0, tr.x1) || d.y <= t.y) return `バス（${r1(x0)}〜${r1(x1)}）が乗り場の建物の前にない`;
+    if (d.y - z.h < t.y) return `バスの上の端が乗り場の足元より上に出て、乗り場の1階を隠す`;
+    const blocked = (x, y) => (def.blocks ?? []).some((b) => Math.hypot(x - b.x, (y - b.y) * 2) < b.r);
+    for (let x = x0 + 12; x <= x1 - 12; x += 8) {
+      for (const dy of [36, 20, 5]) if (!blocked(x, d.y - dy)) return `バスの車体（${r1(x)}, ${r1(d.y - dy)}）に当たりが無い（主人公が車体を通り抜ける）`;
+      for (let y = d.y - 140; y <= d.y + 60; y += 2) if (blocked(x, y) && !L.onCarriage(def, x, y)) return `バスの当たりが車道の外（${r1(x)}, ${y}。歩道）にはみ出す`;
+    }
+    const side = [x1 + HERO_HALF + 2, d.y - 2];
+    if (blocked(...side)) return `バスの前の端の横（${r1(side[0])}, ${side[1]}）に主人公が立てない`;
+    /* バスの手前（足元が車体より手前で、描いた背が車体の窓の段まで届く物）が、車体の幅の内に立たない */
+    const front = def.decor.find((o) => o !== d && o.y > d.y && cross(x0, x1, o.x - 4, o.x + 4) && (prop4(o.art)?.h ?? 0) > o.y - d.y + z.h * win[0]);
+    if (front) return `バスの手前に ${front.art}（${front.x}, ${front.y}）が立ち、車体と窓の段を隠す`;
+    return true;
+  })();
   return out;
 }
 
@@ -780,5 +983,5 @@ if (failed.length || ctlBad) {
   process.exit(1);
 }
 console.log(
-  `足 ${LEGS.length} 本・対照 ${BREAKS.length} 本。話す相手は主人公の横へよけ、住人は車道に立たず、採集の場所は手前の建物に隠れず、隠れた主人公は写しで見せ、会話は語の中で折らず、住人は時刻のあいさつを言わず、撮影は代わりの絵で写し、NPC は車道に立たず絵に隠れず、画面の外を指す矢印は HUD の裏に入らず、縦の配信は縦の枠で帯なしに見せ、スキップは板の中に置き、会話の相手は全身を板の上に見せ、屋台の幕は主人公の頭より上`,
+  `足 ${LEGS.length} 本・対照 ${BREAKS.length} 本。話す相手は主人公の横へよけ、住人は車道に立たず、採集の場所は手前の建物に隠れず、隠れた主人公は写しで見せ、会話は語の中で折らず、住人は時刻のあいさつを言わず、撮影は代わりの絵で写し、NPC は車道に立たず絵に隠れず、画面の外を指す矢印は HUD の裏に入らず、縦の配信は縦の枠で帯なしに見せ、スキップは板の中に置き、会話の相手は全身を板の上に見せ、屋台の幕は主人公の頭より上、焼き場の店構えの軒も頭より上で戸口を空け、大通りの店先は戸口の無いテラス席で後ろの1階を隠さず、乗り場の建物の絵にバスは無く、乗り場の前のバスは主人公の頭が窓の段の下に届く背で当たりがある`,
 );

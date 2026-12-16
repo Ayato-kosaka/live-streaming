@@ -171,6 +171,24 @@ export const K_PROP = 0.125;
 /** 案内鳥（`npc-guide`）。背 36 前後（施設の主の 44 と、おつかいの小鳥の 29 のあいだ） */
 const K_GUIDE = 0.14;
 
+/**
+ * **島のくらし Ver.4 の島だけが置く店構えと乗り場のバスの背**（足元まで。ワールド単位）。主人公の背（60。以下 P）を物差しにする
+ * （決定の記録 0095・`docs/island-design.md` 2章 表2-1）。縮尺は背から決める（描き直して画素が変わっても、映る背はこのまま）。
+ * いまの島（`islands/balkans.ts`）はどれも置かない。
+ *
+ * - 焼き場の店構え（スコピエの2軒。幅の狭い焼き台の小屋）: 背 1.97P。軒の下の縁が 1.18P・売り口の上の梁が 0.98P。幅 53 で、
+ *   西の店は市場の橋のたもとと店の戸口のあいだ（82）、東の店は戸口に立つ主人公と市場の札のあいだ（56）に収まる
+ * - 大通りの店構え（環状の大通り・大通りのカフェ）: 戸口の無いテラス席と看板（背 0.77P）。後ろの建物の1階の戸口と窓を隠さない低さ
+ * - 乗り場の前に停めるバス: 背 2.17P。そばに立つ主人公の頭が窓の段の下の縁に届く（窓の段を下げた Ver.4 の絵。
+ *   おつかいの演出と板の絵の `errand-coach` は前の絵のまま）
+ */
+export const H4: Readonly<Record<string, number>> = {
+  "eatery-bazaar": 118,
+  "eatery-newtown": 46,
+  "eatery-oldtown": 46,
+  "errand-coach-v4": 130,
+};
+
 /** 借りる絵: 表紙の島のスプライト（`sprite`）か、遊ぶ島の目録のいまの絵（`game`）。`flat` は幅で合わせる平らな絵 */
 type Borrow = { sprite: string } | { game: string; flat?: boolean };
 /** [鍵, 縮尺, 背（平らな絵は奥行き）, 幅, 借りる絵] */
@@ -270,9 +288,9 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
   ["string-lights-depth", K_PROP, 80, 30, { sprite: "lantern" }],
   /* 島のくらし Ver.4 の島（`v4/island4.ts`）だけが置く物。飲食店の店構え（地区ごと）・休む場所のベンチ・乗り場の停留所・
      展望台・揺する木・掘る所（V-D05-9）。いまの島（`islands/balkans.ts`）は置かない */
-  ["eatery-bazaar", K_PROP, 96, 80, { game: "market-stall-1" }],
-  ["eatery-newtown", K_PROP, 96, 80, { game: "market-stall-2" }],
-  ["eatery-oldtown", K_PROP, 84, 80, { game: "market-stall-3" }],
+  ["eatery-bazaar", K_PROP, H4["eatery-bazaar"], 55, { game: "market-stall-1" }],
+  ["eatery-newtown", K_PROP, H4["eatery-newtown"], 95, { game: "market-stall-2" }],
+  ["eatery-oldtown", K_PROP, H4["eatery-oldtown"], 91, { game: "market-stall-3" }],
   ["rest-bench", K_PROP, 46, 60, { game: "bench" }],
   ["bus-stop", K_PROP, 84, 70, { sprite: "signpost-flags" }],
   ["lookout-deck", K_PROP, 70, 84, { game: "pergola" }],
@@ -313,6 +331,11 @@ export const STALL4: Readonly<Record<string, string>> = {
   "market-stall-bakery": "market-stall-bakery-v4",
 };
 for (const [key, v4] of Object.entries(STALL4)) ART[v4] = { ...ART[key], k: (ART[key].k * K_STALL4) / K_PROP };
+/* Ver.4 の島の店構えと乗り場のバス（`H4`）。絵が届いていない鍵は、借りた絵（`WINTER`）のまま */
+for (const [key, h] of Object.entries(H4)) {
+  const e = GAME[key];
+  if (e?.src) ART[key] = { ...game(key, K_PROP), k: h / (e.h * e.anchor[1]) };
+}
 
 /** 表の背と幅（ワールド単位。表に無い鍵は null）。飾りの背を見る道具（`tools/sprites/gamedef.mjs` の畑の南の帯）が読む */
 export const artSize = (key: string): { h: number; w: number } | null => WINTER_SIZE.get(key) ?? null;
