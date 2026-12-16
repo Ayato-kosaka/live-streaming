@@ -530,8 +530,9 @@ export type IsleAct =
  *   40回のあいだ「やってほしいことへ」が出て、島の外のページへ出ていた）。施設は押して入れる（売店は自由に使える）
  * - ほか（待つ・画面を開く・身に付ける・帯の無い人）は、島のボタンをそのまま出す（遊び場をふさがない）
  * - **住人と「話す」は、どの手順のあいだも出す**（物語の手順のあいだも島を自由に歩き、住人と話せる。オーナー 2026-12-16 #384
- *   「チュートリアル中に住人と話せない」）。その場でしかできない物語の手順（NPC と話す・行き先で押す）の決めるボタンは、
- *   島の画面が住人の「話す」より先に出す（`Isle4.tsx`。物語の層の `claim` の `here`）
+ *   「チュートリアル中に住人と話せない」）。その場でしかできない物語の手順（物語の相手と話す・行き先で押す。物語の層の `claim` の
+ *   `here`）と、物語の手順が求める島の操作（揺する・拾う・行動の場所の施設。下の `storyAsks`）は、島の画面が住人の「話す」より
+ *   先に出す（`Isle4.tsx`）
  * @param story 物語の欄（無ければ出す）
  * @param act 島のボタン
  * @return 出してよいか
@@ -549,6 +550,36 @@ export function isleActFits(story: StoryNow | null | undefined, act: IsleAct): b
 
 /** 料理を作る物語の手順（第3話の作る・第4話の40回・第6話の2つ目のレシピ。`now.ts` の `COOK_STEP` と同じ） */
 export const COOKING = /^k77:(cook|cook2|n:cook:\d+)$/;
+
+/**
+ * **島のボタンが、いまの物語の手順の求める操作か**（求める操作は、近くの住人の「話す」より先に決めるボタンに出す。
+ * `Isle4.tsx`）。第3話「コンロで料理を作る」で、帯が「オリーブを揺する」なのに、揺する所のそばの住人の「話す」が決めるボタンを
+ * 取ると「揺する」が押せない。乗り場の「旅に出る」も、そばを歩く住人の「話す」にふさがれていた（受入の巡回 npc-folk 2026-12-16）。
+ * - 第1話の「拾う」「揺する」: その種類の採集ポイント（`isleActFits` が種類を絞る）
+ * - 料理を作る手順（`COOKING`）: 採集ポイント（足りない食材を採る）と宿の台所
+ * - 1回で済む導入クエストの行動（旅に出す・レシピを買う・売店で売る…）: 行動の場所の施設（`aimOf` の行き先）
+ * - ほか（住人と話す・待つ・画面を開く・帯の無い人）は求めない（住人の「話す」を先に出す。チュートリアル中も住人と話せる。#384）
+ * 物語の相手と話す・台所で押すは、物語の層が借りるボタン（`claim` の `here`）が受け持つ（ここでは見ない）
+ * @param story 物語の欄
+ * @param act 島のボタン
+ * @param here いまのようす（行動の場所を引くのに使う）
+ * @param spotOf 場所の ID → 遊び場の鍵（`Isle4.tsx` の表。無ければ場所の ID のまま）
+ * @return 求める操作か
+ */
+export function storyAsks(
+  story: StoryNow | null | undefined,
+  act: IsleAct,
+  here: Pick<Here, "district" | "points">,
+  spotOf: (place: string) => string | undefined = (p) => p,
+): boolean {
+  if (act.kind === "folk" || !story || !isleActFits(story, act)) return false;
+  const st = bandStep(story);
+  if (!st) return false;
+  if (st.step === "k77:pick" || st.step === "k77:shake" || COOKING.test(st.step)) return true;
+  if (act.kind !== "spot" || kindOf(st.step) !== "guide") return false;
+  const a = aimOf(st, here, story.done);
+  return !!a && typeof a.route === "string" && (spotOf(a.route) ?? a.route) === act.id;
+}
 
 /* ======================================================= 板を開く・身に付ける */
 
