@@ -4116,8 +4116,26 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const GW = Math.ceil(WORLD.w / CELL);
   const GH = Math.ceil(WORLD.h / CELL);
   const free = new Uint8Array(GW * GH);
+  /**
+   * 建物の足元（`geo.feet`）のまわり、この幅の内に中心がある升を歩けない升にする（升の半分）。
+   * 升の中心だけで見ると、足元の縁が升の中心に重なった建物（カフェの集合住宅の東西の壁が x 1720・2040）で、半分が足元に
+   * 入った升が「歩ける」になる。自動で歩く道はその升の中心（壁の線の上）を通り、壁ぞいに寄るたびに1歩が縮んで角で止まった
+   * （通しのプレイの第3話「コンロで料理を作る」。2026-12-16）。余白が升の半分あれば、歩ける升はどれも丸ごと足元の外にあり、
+   * 升をつないだ道は壁に触れない。橋の予定地（`plot`。建てば渡る）と、空けた足元（幅 0）は見ない。
+   * 着けるかは `site/selftest/walk_grid_selftest.mjs` が数える
+   */
+  const FOOT_PAD = CELL / 2;
   function buildGrid() {
     for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) free[j * GW + i] = clearOf((i + 0.5) * CELL, (j + 0.5) * CELL, 8) ? 1 : 0;
+    for (const f of geo.feet) {
+      const [l, t, r, b] = f.r;
+      if (f.plot || r <= l || b <= t) continue;
+      const i0 = Math.max(0, Math.ceil((l - FOOT_PAD) / CELL - 0.5));
+      const i1 = Math.min(GW - 1, Math.floor((r + FOOT_PAD) / CELL - 0.5));
+      const j0 = Math.max(0, Math.ceil((t - FOOT_PAD) / CELL - 0.5));
+      const j1 = Math.min(GH - 1, Math.floor((b + FOOT_PAD) / CELL - 0.5));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) free[j * GW + i] = 0;
+    }
   }
   buildGrid();
   const cellOf = (x: number, y: number) => [Math.max(0, Math.min(GW - 1, Math.floor(x / CELL))), Math.max(0, Math.min(GH - 1, Math.floor(y / CELL)))];
