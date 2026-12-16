@@ -19,7 +19,7 @@ import { keeperStand } from "../../keepers";
 import type { XY } from "../../islands/types";
 import { GATHER4, ISLAND4, RESTS4, placeOf, restNear, type DistrictId4 } from "../district";
 import { waitLeft } from "./left";
-import { stepOf, storyLabel } from "./items";
+import { scriptChapter, stepOf, storyLabel } from "./items";
 import {
   ISLE_WORDS,
   NPCS,
@@ -163,7 +163,7 @@ export function actOf(st: StepNow): string | null {
   if (!s) return null;
   switch (s.kind) {
     case "guide":
-      return guideAct(s, st.chapter);
+      return guideAct(s, scriptChapter(st.chapter));
     case "talk":
     case "quiz":
       return talkAct(s.who);
@@ -667,7 +667,7 @@ export function whyLine(why: string, st: StepNow, story: StoryNow | null | undef
  */
 export function goLeadOf(st: StepNow): Line | null {
   const s = scriptOf(st.step, "go");
-  return s ? (goLead(s, st.chapter) ?? null) : null;
+  return s ? (goLead(s, scriptChapter(st.chapter)) ?? null) : null;
 }
 
 /**

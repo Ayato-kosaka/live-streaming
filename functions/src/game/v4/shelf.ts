@@ -19,8 +19,9 @@
  * 画面とサーバーを知らない純粋な関数だけを置く。
  */
 
+import {PETS} from "../rules.gen";
 import {CHAPTER_ITEMS4, CITIES4} from "./content4";
-import {recipePrice4, shelf} from "./cook";
+import {RECIPES4, recipePrice4, shelf} from "./cook";
 import {
   RARITY4,
   gourmetLevel,
@@ -29,8 +30,10 @@ import {
   type Rarity4,
 } from "./gourmet";
 import {
+  chapterGiven4,
   itemDone4,
   itemStarted4,
+  type ItemKind4,
   shelfReady4,
   startItem4,
   storyId4,
@@ -38,7 +41,7 @@ import {
 import {K} from "./k.gen";
 import {type World4} from "./level";
 import {hobbyLevel4} from "./mastery";
-import {builtOf} from "./photo";
+import {builtOf, landmarks4} from "./photo";
 import {QUIZ_DISHES4} from "./quiz.gen";
 import {type Life4} from "./shape";
 import {cityLevel, cityOwned4} from "./travel";
@@ -104,6 +107,29 @@ export function dishShelf4(s: Life4): DishShelf4[] {
     .sort((a, b) => need[a.r] - need[b.r] || a.i - b.i)
     .map(({d, r}) => ({id: d.id, name: d.name, city: d.city, rarity: r,
       level: need[r], price: dishPrice4(r)}));
+}
+
+/* ======================================================= 物語の一覧 */
+
+/**
+ * **物語で増える中身の全部**（物語の id。レシピ・行き先・料理・名所・ペットの順。決定の記録 0092）。
+ * 章が渡す中身（`CHAPTER_ITEMS4`）とはじめの配りもの（`Recipe4.story`）は、章が物語を兼ねるので入れない。台本の足りない数を
+ * 数える自己テスト（`site/selftest/story_items_selftest.mjs`）が読む。
+ * @return {string[]} 物語の id
+ */
+export function allItemStories4(): string[] {
+  const out: string[] = [];
+  const add = (kind: ItemKind4, id: string): void => {
+    if (!chapterGiven4({kind, id})) out.push(storyId4(kind, id));
+  };
+  for (const r of RECIPES4) if (!r.story) add("recipe", r.id);
+  for (const c of CITIES4) add("trip", c.id);
+  for (const d of QUIZ_DISHES4) {
+    if (RARITY4[d.id] && streetOf(d) && servable(d.id)) add("dish", d.id);
+  }
+  for (const m of landmarks4()) add("landmark", m.plot.id);
+  for (const p of PETS) add("pet", p.id);
+  return out;
 }
 
 /* ======================================================= 買う・布を外す */

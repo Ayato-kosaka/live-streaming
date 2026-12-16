@@ -23,7 +23,7 @@
 import { useState } from "react";
 import type { Api4, StoryStep4, Stepped4, Story4, View4 } from "./api4";
 import { STORY_WHY, goLead, guideAct } from "./story/script";
-import { stepOf, storyLabel } from "./story/items";
+import { scriptChapter, stepOf, storyLabel } from "./story/items";
 import { waitLeft } from "./story/left";
 import Talk, { Say } from "./story/Talk";
 import MemoryCard from "./story/MemoryCard";
@@ -94,14 +94,14 @@ function StepView({ st, busy, wrong, send }: {
       return (
         <p className="st4-next">
           <span className="st4-k">つぎ</span>
-          <span className="lv4-grow">{guideAct(s, st.chapter)}</span>
+          <span className="lv4-grow">{guideAct(s, scriptChapter(st.chapter))}</span>
           {st.progress && st.progress.need > 1 ? <b className="lv4-n">{st.progress.n} / {st.progress.need}</b> : null}
         </p>
       );
     case "talk":
       return <Talk key={st.step} who={s.who} lines={s.lines} busy={busy} onDone={done} />;
     case "go": {
-      const lead = goLead(s, st.chapter);
+      const lead = goLead(s, scriptChapter(st.chapter));
       return (
         <>
           {lead ? <Say line={lead} /> : null}

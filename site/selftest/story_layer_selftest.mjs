@@ -316,7 +316,7 @@ const storyAt = (chapter, step, { main = true, done = [], extra = [], progress, 
 };
 /** 手順を持つ章（初めの1つ） */
 const chapterOf = (m, step) => Object.keys(m.CHAPTER_STEPS).find((c) => m.CHAPTER_STEPS[c].includes(step));
-const isMain = (c) => c !== "bread";
+const isMain = (c) => !String(c ?? "").includes(":");
 const EMOJI = /\p{Extended_Pictographic}/u;
 /** 画面に出さない字（仕組みの話。`story_script_selftest.mjs` と同じ） */
 const BAN = /サーバー|記録|送信|データ|仕様|手順|エラー/;
@@ -388,11 +388,11 @@ function check(m, text) {
   /* 1. band */
   {
     const both = { chapter: "c4", ready: true, level: null, step: { chapter: "c4", step: "talk:nextlevel.c4", until: null },
-      open: [{ chapter: "c4", step: "talk:nextlevel.c4", until: null }, { chapter: "bread", step: "talk:fred.bread", until: null }], done: ["c1", "c2", "c3"] };
+      open: [{ chapter: "c4", step: "talk:nextlevel.c4", until: null }, { chapter: "recipe:hottarakashi-bread", step: "talk:fred.bread", until: null }], done: ["c1", "c2", "c3"] };
     ok("band", m.bandOf(both)?.text === m.talkAct("nextlevel"), `メインとレシピの物語が両方進められるのに、帯が「${m.bandOf(both)?.text}」（メインの手順のはず）`);
-    const waiting = { chapter: "c6", ready: false, level: 12, step: null, open: [{ chapter: "bread", step: "memory:bread1", until: null }], done: ["c1", "c2", "c3", "c4", "c5g"] };
+    const waiting = { chapter: "c6", ready: false, level: 12, step: null, open: [{ chapter: "recipe:hottarakashi-bread", step: "memory:bread1", until: null }], done: ["c1", "c2", "c3", "c4", "c5g"] };
     ok("band", m.bandOf(waiting)?.text === m.ISLE_WORDS.memory, `メインが段の趣味を待っているのに、帯がレシピの物語の手順でない（${m.bandOf(waiting)?.text}）`);
-    const over = { chapter: null, ready: false, level: null, step: null, open: [{ chapter: "bread", step: "tap:knead", until: null }], done: [] };
+    const over = { chapter: null, ready: false, level: null, step: null, open: [{ chapter: "recipe:hottarakashi-bread", step: "tap:knead", until: null }], done: [] };
     ok("band", m.bandOf(over)?.text === "生地をこねる", `メインが終わっているのに、帯がレシピの物語の手順でない（${m.bandOf(over)?.text}）`);
     const alone = { chapter: "c6", ready: false, level: 12, step: null, open: [], done: [] };
     ok("band", m.bandOf(alone)?.text === m.waitChapterLine("c6", 12) && /12/.test(m.bandOf(alone)?.text ?? ""), `待ちの章の1行が違う（${m.bandOf(alone)?.text}）`);
@@ -551,10 +551,10 @@ function check(m, text) {
     const mem = want(storyAt("c2", "memory:c2", { done: ["c1"] }), takashi, { focus: "busstop" });
     ok("claim", mem?.kind === "step" && m.wantLabel(mem) === m.ISLE_WORDS.memory, `思い出の場面を借りない（${JSON.stringify(mem)}）`);
     /* 品をそろえる・待つは、遊び場の前では借りない */
-    const own = storyAt("bread", "own:flour:2", { main: false, done: ["c1", "c2", "c3"] });
+    const own = storyAt("recipe:hottarakashi-bread", "own:flour:2", { main: false, done: ["c1", "c2", "c3"] });
     ok("claim", want(own, far, { focus: "market" }) === null, "品をそろえる手順が、市場の前で決めるボタンをふさぐ");
     ok("claim", want(own, far)?.kind === "step", "品をそろえる手順を、遊び場の外で借りない");
-    const wait = storyAt("bread", "wait:ferment", { main: false, until: 9e15 });
+    const wait = storyAt("recipe:hottarakashi-bread", "wait:ferment", { main: false, until: 9e15 });
     ok("claim", want(wait, far, { focus: "kitchen" }) === null && want(wait, far)?.kind === "step", "待つ手順の借り方が違う");
     /* 画面を開く・身に付けるも、遊び場の前では借りない */
     const book = storyAt("c3", "open:book");
@@ -565,7 +565,7 @@ function check(m, text) {
     const dishes = storyAt("c4", "tap:dishes", { done: ["c1", "c2", "c3"] });
     ok("claim", want(dishes, far) === null, "台所でお皿を洗う手順を、台所の外で借りる");
     ok("claim", want(dishes, kitchen, { focus: "kitchen" })?.kind === "step", "台所でお皿を洗う手順を、台所で借りない");
-    const knead = storyAt("bread", "tap:knead", { main: false });
+    const knead = storyAt("recipe:hottarakashi-bread", "tap:knead", { main: false });
     ok("claim", want(knead, far, { focus: "kitchen" })?.kind === "step", "生地をこねる手順を、どこでも借りない");
     /* 導入クエストの手順は借りない */
     ok("claim", want(storyAt("c3", "k77:cook"), far) === null, "導入クエストの手順で決めるボタンを借りる");
@@ -581,7 +581,7 @@ function check(m, text) {
     ok("claim", want(c2go, takashi) === null, "乗り場で旅に出す手順なのに、タカシおじさんの一言を借りる");
     ok("claim", want(c3eat, chef, { focus: "kitchen" }) === null, "物語の先生の一言が、遊び場の前で決めるボタンをふさぐ");
     ok("claim", want(storyAt("c3", "go:kitchen", { done: ["c1", "c2"] }), chef) === null, "まだ会っていないシェフおじの一言を借りる");
-    const breadQuiz = { chapter: null, ready: false, level: null, step: null, open: [{ chapter: "bread", step: "quiz:water", until: null, choices: ["a", "b", "c"] }], done: ["c1", "c2", "c3", "c4", "c5g", "c6", "c7"] };
+    const breadQuiz = { chapter: null, ready: false, level: null, step: null, open: [{ chapter: "recipe:hottarakashi-bread", step: "quiz:water", until: null, choices: ["a", "b", "c"] }], done: ["c1", "c2", "c3", "c4", "c5g", "c6", "c7"] };
     const rb = m.recallOf("chef", breadQuiz);
     ok("claim", rb === m.STEPS["talk:chef.bread"].lines.at(-1), `いちばん新しい場面（パン）の最後の1行でない（${rb?.text}）`);
     const rt = want(c3cook, takashi);
@@ -616,7 +616,7 @@ function check(m, text) {
     ok("lead", m.leadToSay(storyAt("c2", "go:busstop"), away) === null, "一言の無い歩く手順（乗り場へ行く）を出す");
     ok("lead", m.leadToSay(storyAt("c1", "talk:bird.c1"), away) === null, "歩く手順でないのに出す");
     /* メインが段の趣味を待っているときは、帯に出るレシピの物語の歩く手順（章ごとの一言） */
-    const bread = m.leadToSay(storyAt("bread", "go:market", { main: false }), away);
+    const bread = m.leadToSay(storyAt("recipe:hottarakashi-bread", "go:market", { main: false }), away);
     ok("lead", bread?.step === "go:market" && m.goLeadOf(bread)?.who === "fred", "帯に出るレシピの物語の歩く手順の一言（フレッド）を出さない");
     const said = m.leadSay(m.goLeadOf({ chapter: "c1", step: "go:hostel", until: null }));
     ok("lead", said === "案内鳥「まずは宿へ行こう。乗り場から歩いてすぐだよ」", `帯の知らせの字が「（名前）「（一言）」」でない（${said}）`);

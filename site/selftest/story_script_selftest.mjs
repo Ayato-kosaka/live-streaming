@@ -39,7 +39,8 @@ const ROOT = join(SITE, "..");
 const TSC = join(SITE, "node_modules", ".bin", "tsc");
 const STORY_DIR = join(SITE, "components", "game", "v4", "story");
 const BENCH = join(SITE, "components", "game", "v4", "StoryBench.tsx");
-const FILES = ["script.ts", "left.ts"];
+/* `items.ts` は中身の物語（決定の記録 0092）の手順の引き方。台本に無い中身の物語の手順は、ここが送るだけの手順に置き換える */
+const FILES = ["script.ts", "left.ts", "items.ts"];
 const SRC = Object.fromEntries(FILES.map((f) => [f, readFileSync(join(STORY_DIR, f), "utf8")]));
 /** 画面の部品（字の見張りだけが読む。tsc には通さない） */
 const VIEW_SRC = [
@@ -215,12 +216,15 @@ function check({ m, texts }) {
   {
     const serverSteps = new Set(STORY.flatMap((ch) => ch.steps));
     const scriptSteps = new Set(Object.keys(m.STEPS));
-    const missing = [...serverSteps].filter((s) => !scriptSteps.has(s));
-    const extra = [...scriptSteps].filter((s) => !serverSteps.has(s));
+    /* 中身の物語の手順（`<種類>:<中身の id>` を含む手順。決定の記録 0092）は、台本担当が物語ごとに書き足す。
+       足りない数は `story_items_selftest.mjs` が数える（落とさない）。ここは章の手順だけを突き合わせる */
+    const itemStep = (s) => m.storyOfStep(s) !== null;
+    const missing = [...serverSteps].filter((s) => !scriptSteps.has(s) && !itemStep(s));
+    const extra = [...scriptSteps].filter((s) => !serverSteps.has(s) && !itemStep(s));
     ok("steps", missing.length === 0, `台本に無い手順: ${missing.join("・")}`);
     ok("steps", extra.length === 0, `骨組みに無い手順: ${extra.join("・")}`);
     const sends = new Set(Object.keys(m.STEPS).filter((s) => m.sends(m.STEPS[s])));
-    const notSent = [...STEP_IDS].filter((s) => !sends.has(s));
+    const notSent = [...STEP_IDS].filter((s) => (m.STEPS[s] || !itemStep(s) ? !sends.has(s) : !m.sends(m.stepOf(s))));
     const overSent = [...sends].filter((s) => !STEP_IDS.has(s));
     ok("steps", notSent.length === 0, `送るはずが送らない手順: ${notSent.join("・")}`);
     ok("steps", overSent.length === 0, `送ってはいけない手順を送る: ${overSent.join("・")}`);
@@ -230,21 +234,23 @@ function check({ m, texts }) {
       ok("steps", s.kind === want, `${id} の種類が ${s.kind}（${want} のはず）`);
       if ((s.kind === "guide" || s.kind === "go") && s.by) {
         for (const ch of Object.keys(s.by)) {
-          ok("steps", STORY.some((c) => c.id === ch && c.steps.includes(id)), `${id} の章ごとの一言に、その手順の無い章 ${ch}`);
+          const real = Object.keys(m.STORY_ALIAS).find((k) => m.STORY_ALIAS[k] === ch) ?? ch;
+          ok("steps", STORY.some((c) => c.id === real && c.steps.includes(id)), `${id} の章ごとの一言に、その手順の無い章 ${ch}`);
         }
         // 歩く手順で共通の一言（lead）が無いなら、その手順を持つ章はどれも章ごとの一言を持つ（無いと黙って何も言わない）
         if (s.kind === "go" && !s.lead) {
           for (const c of STORY.filter((c) => c.steps.includes(id))) {
-            ok("steps", Object.hasOwn(s.by, c.id), `${id} を歩く章 ${c.id} に、章ごとの一言が無い`);
+            ok("steps", Object.hasOwn(s.by, m.STORY_ALIAS[c.id] ?? c.id), `${id} を歩く章 ${c.id} に、章ごとの一言が無い`);
           }
         }
       }
       if (s.kind === "talk") ok("steps", s.lines.length >= 1 && s.lines.length <= 3, `${id} の会話が ${s.lines.length} 行（1〜3行。VS-2）`);
       if (s.kind === "tap") ok("steps", Number.isInteger(s.taps) && s.taps >= 1, `${id} の押す回数 ${s.taps}`);
     }
-    const chs = new Set(STORY.map((c) => c.id));
+    /* 前の版の id で書いた題（ほったらかしパンの `bread`）は、いまの id に読み替える。中身の物語の題は無くてよい（種類の呼び名） */
+    const chs = new Set(STORY.map((c) => m.STORY_ALIAS[c.id] ?? c.id));
     const titles = new Set(Object.keys(m.CHAPTERS));
-    ok("steps", [...chs].every((c) => titles.has(c)) && [...titles].every((c) => chs.has(c)), `章の題が骨組みの章と合わない（${[...titles].join("・")} / ${[...chs].join("・")}）`);
+    ok("steps", [...chs].every((c) => titles.has(c)) && [...titles].every((c) => chs.has(c) || m.isItemStory(c)), `章の題が骨組みの章と合わない（${[...titles].join("・")} / ${[...chs].join("・")}）`);
   }
 
   /* 2. memory */
@@ -269,18 +275,19 @@ function check({ m, texts }) {
       ok("memory", !!ch, `表3-1「${row[0]}」に当たる章が台本に無い`);
       if (!mem || !ch) continue;
       seen.add(ch);
-      const steps = (STORY.find((c) => c.id === ch)?.steps ?? []).filter((s) => s.startsWith("memory:"));
+      /* 章が渡す中身の物語の場面（`memory:trip:tirana.2` など。決定の記録 0092）は、章の思い出の場面に数えない */
+      const steps = (STORY.find((c) => c.id === ch)?.steps ?? []).filter((s) => s.startsWith("memory:") && !m.storyOfStep(s));
       ok("memory", steps.length === 1, `${ch} の思い出の場面が ${steps.length} 個（1つのはず。VS-4）`);
       if (steps.length === 1) same(steps[0], mem, `表3-1「${row[0]}」`);
     }
     for (const c of STORY.filter((c) => c.kind === "main")) ok("memory", seen.has(c.id), `${c.id} が表3-1 のどの行にも当たらない`);
     const rows = T41.map((r) => memoryOf(r[2])).filter(Boolean);
-    for (const c of STORY.filter((c) => c.kind === "recipe")) {
+    for (const c of STORY.filter((c) => c.kind === "item")) {
       const steps = c.steps.filter((s) => s.startsWith("memory:"));
       ok("memory", steps.length === rows.length, `${c.id} の思い出の場面が ${steps.length} 個（表4-1 は ${rows.length} 個）`);
       steps.forEach((id, i) => rows[i] && same(id, rows[i], `表4-1 の ${i + 1} つ目`));
     }
-    const all = Object.entries(m.STEPS).filter(([, s]) => s.kind === "memory");
+    const all = Object.entries(m.STEPS).filter(([id, s]) => s.kind === "memory" && !m.storyOfStep(id));
     ok("memory", all.length === T31.length + rows.length, `台本の思い出の場面が ${all.length} 個（表3-1・表4-1 で ${T31.length + rows.length} 個）`);
   }
 

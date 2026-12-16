@@ -57,8 +57,9 @@ import {
   slotWait,
   type CareKind,
 } from "./cooldown";
-import {itemDone4, itemStarted4, startItem4, startedItems4, storyId4} from
-  "./items";
+import {
+  itemDone4, itemStarted4, startItem4, startedItems4, storyId4,
+} from "./items";
 import {K} from "./k.gen";
 import {gainHobbyXp, hobbyLevel4} from "./mastery";
 import {parseDishKey} from "./quality";
