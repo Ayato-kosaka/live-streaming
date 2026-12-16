@@ -585,7 +585,7 @@ function check(src, M) {
       ["メニュー", W - h.buttons.right - h.buttons.size, h.buttons.top, W - h.buttons.right, h.buttons.top + h.buttons.step],
       ["島をながめる", 0, h.look.top, h.look.width, h.look.top + 92],
       ["スタミナ", H4.staminaLeft4(), H4.staminaTop4(), H4.staminaLeft4() + h.stamina.width, H4.staminaTop4() + h.stamina.height],
-      ["見わたす", 0, h.zoom.top, h.look.width, h.zoom.top + 92],
+      ["見わたす", W - h.zoom.width, h.zoom.top, W, h.zoom.top + 92],
       ["ジョイスティック", 44, H - low - 104, 44 + 104, H - low],
       ["決めるボタン", W - 12 - 150, H - low - 64, W - 12, H - low],
       ["自動で歩く", W - 12 - 150, H - low - 76 - 52, W - 12, H - low - 76],

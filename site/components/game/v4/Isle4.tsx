@@ -1411,7 +1411,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
       {talk && <Talk t={talk} onNext={nextTalk} onClose={() => closeTalk(true)} />}
 
-      {/* 見わたす ↔ もどる（G-131・G-144。望遠鏡。島をながめるの下。8d156adf で外したのを戻した。オーナー 2026-12-16 #384） */}
+      {/* 見わたす ↔ もどる（G-131・G-144。望遠鏡。右上のメニューの下。8d156adf で外したのを戻した。オーナー 2026-12-16 #384・記録 #386） */}
       {zoomBtn.node}
 
       <Hud4

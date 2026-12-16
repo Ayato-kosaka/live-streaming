@@ -20,15 +20,16 @@
 /*
  * HUD の四隅（VU-13。置き場の数は `hud4.ts` の1か所。島の画面が枠に `--h4-*` と `data-v4` を付ける）。
  * 枠の時計のメニューは使わない（HUD のメニューのボタンに替える。器具の比喩を使わない。VU-19）。左上は物語の帯で、
- * 帯の下の段に枠の「島をながめる」（島の表紙へ戻る出口）とその右のスタミナ、その下に「見わたす」（望遠鏡。`Isle4.tsx` の
- * `.gi-zoom`）。右上の列はメニューだけ（#384）
+ * 帯の下の段に枠の「島をながめる」（島の表紙へ戻る出口）とその右のスタミナ。右上の列はメニューと、その下の「見わたす」
+ * （望遠鏡。`Isle4.tsx` の `.gi-zoom`。オーナー 2026-12-16「見渡すはメニューの下」。記録 #386）。広い画面も同じ列・同じ幅
  */
 .gi-frame[data-v4] .gm-watch { display: none; }
 .gi-frame[data-v4] .gi-look { top: calc(var(--h4-look-top) + env(safe-area-inset-top)); }
 .gi-frame[data-v4] .gi-zoom {
-  left: env(safe-area-inset-left);
-  right: auto;
+  left: auto;
+  right: env(safe-area-inset-right);
   top: calc(var(--h4-zoom-top) + env(safe-area-inset-top));
+  width: var(--h4-zoom-w);
 }
 /* 見わたすの絵: 紙の丸の地に、メニューのアイコンと同じ画風の望遠鏡（`/game/ui/menu4/look.webp`）。見わたしているあいだ
    （もどる）は地を空の青にする。縁と影は島をながめるの丸と同じ茶 */
@@ -57,8 +58,8 @@
     left: calc(var(--h4-band-left) + env(safe-area-inset-left));
     right: calc(var(--h4-band-right) + env(safe-area-inset-right));
   }
-  /* 案内鳥の1行（`Tips4`）は帯とスタミナに重ねず、その下の段の「見わたす」の右に出す */
-  .p4 .st4-tip { top: calc(var(--h4-zoom-top) + env(safe-area-inset-top)); }
+  /* 案内鳥の1行（`Tips4`）は帯とスタミナに重ねず、その下の段（島をながめるの下。左右 80 は左の列と右の「見わたす」を空ける）に出す */
+  .p4 .st4-tip { top: calc(var(--h4-tip-top) + env(safe-area-inset-top)); }
 }
 /*
  * 画面の外の行き先を指す矢印（描き手 `scene.ts` の `routeArrow`。白い丸にオレンジの三角）を置く枠の、画面のふちからの余白。
@@ -74,7 +75,7 @@
 @media (max-width: 639.98px) {
   .gi-frame[data-v4] {
     --route-safe-top: calc(var(--h4-st-top) + var(--h4-st-h) + 28px + env(safe-area-inset-top, 0px));
-    --route-safe-right: calc(34px + env(safe-area-inset-right, 0px));
+    --route-safe-right: calc(var(--h4-zoom-w) + 24px + env(safe-area-inset-right, 0px));
     --route-safe-bottom: calc(var(--gi-low) + 152px);
     --route-safe-left: calc(var(--h4-st-left) + 18px + env(safe-area-inset-left, 0px));
   }
