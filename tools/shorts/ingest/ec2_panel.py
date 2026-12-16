@@ -14,7 +14,7 @@ Chrome でも watch ページが `LOGIN_REQUIRED`）。ログイン済みの Chr
 読むのは**その返事だけ**（Network.getResponseBody）。動画は止め、ほかの操作はしない。
 返事の区切りは秒までの時刻（`timestamp`。ms は無い）と字。
 """
-import sys, json, time, base64, re
+import sys, json, time, base64
 sys.path.insert(0, "/home/ubuntu/cdp")
 from cdp import up, tab
 
@@ -23,6 +23,26 @@ def secs(ts):
     s = 0
     for x in n: s = s * 60 + x
     return s
+
+MS_KEYS = ("startMs", "startTimeMs", "timeMs")
+
+
+def first_ms(o):
+    """区切りの中に ms の時刻があれば最初の1つ（2026-12-16 の返事には無かった。秒の timestamp だけ）。"""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k in MS_KEYS and str(v).isdigit():
+                return int(v)
+            r = first_ms(v)
+            if r is not None:
+                return r
+    elif isinstance(o, list):
+        for v in o:
+            r = first_ms(v)
+            if r is not None:
+                return r
+    return None
+
 
 def items(d):
     out = []
@@ -33,9 +53,9 @@ def items(d):
                 for c in v.get("contentItems") or []:
                     seg = c.get("transcriptSegmentViewModel")
                     if seg:
-                        ms = re.findall(r'"(?:startMs|startTimeMs|timeMs)":\s*"?(\d+)', json.dumps(v))
+                        ms = first_ms(v)
                         out.append({"ts": seg.get("timestamp") or v.get("timestamp") or "0:00",
-                                    "ms": int(ms[0]) if ms else None, "text": seg.get("simpleText", "")})
+                                    "ms": ms, "text": seg.get("simpleText", "")})
                 return
             for x in o.values(): walk(x)
         elif isinstance(o, list):
