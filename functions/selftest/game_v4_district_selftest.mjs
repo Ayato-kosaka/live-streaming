@@ -295,6 +295,10 @@ function envOf(patches) {
       break;
     case "a-scene": env.sceneSrc = SCENE_SRC.replace("townPiece(h.kind,", "paintTown4(h.kind,"); break;
     case "a-lot": env.LOT_W4 = {}; break;
+    case "s-pet":
+      /* ペットの家の立つ所を戸口のまん中に戻す（料理通りを境目の広場へ移したあと、16.2 秒になっていた置き場） */
+      env.PLACES4.petshop = {...env.PLACES4.petshop, at: [D.petShop.x, D.petShop.y + 34]};
+      break;
     case "s-diner": {
       /* 料理通りを旧市街の市場の通りの飲食店街（スコピエの通り）に戻す（決定の記録 0094 の前の置き場） */
       const old = env.EATS4.find((e) => e.district === "oldtown");
@@ -763,6 +767,7 @@ const breaks = {
   "a-all": {why: "家の絵が1枚届くと、どの家もその絵になる", red: [checks[16].name]},
   "a-scene": {why: "描き手が一般住宅を差し替え口を通さず型で描く", red: [checks[16].name]},
   "a-lot": {why: "施設の区画の幅を外した（横に長いカフェ・乗り場と売店の絵が、背から決めた幅のまま隣と道に重なる）", red: [checks[17].name]},
+  "s-pet": {why: "ペットの家の立つ所を戸口のまん中に戻した（料理通りから 15 秒を越える）", red: [checks[8].name]},
   "s-diner": {why: "料理通りを旧市街の市場の通りの飲食店街（スコピエの通り）に戻した（スフラキはティラナの通りにだけ出る）", red: [checks[18].name]},
 };
 for (const [tag, b] of Object.entries(breaks)) b.patches = {tag};
