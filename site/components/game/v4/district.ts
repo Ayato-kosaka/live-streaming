@@ -269,13 +269,20 @@ const NEXTLEVEL_AT: XY = [INN.stand[0] + 40, INN.stand[1] - 18];
 const KITCHEN_AT: XY = [COURTYARD.x, COURTYARD.y + 35];
 const CHEF_AT: XY = [COURTYARD.x, COURTYARD.y - 20];
 /**
- * 乗り場の主（案内鳥とタカシおじさん）。広場の南の口の車寄せの上、乗り場と売店の立つ所のあいだ（立つ所はあける）。
- * 乗り場の建物の背の後ろ（西）に立てると、建物の絵に隠れる。
- * 案内鳥は、前は立つ所の右 80 に立てたが、そこは売店の絵（大通りの縁を越えて西へ 75 はみ出す）の陰で見えなかった
- * （受入 2026-12-16）。乗り場の絵（区画 `LOT_W4` の東の縁まで）と売店の絵のあいだの、大通りの上に立てる
+ * 乗り場の主（案内鳥とタカシおじさん）。広場の南の口の車寄せ（`terminal-apron`）の中、南北の大通り（avenue-c。幅 150）の
+ * **両側の歩道の帯**（車道の外。`layout.ts` の `onCarriage`）に、通りをはさんで向かい合って立てる。立つ所と降り立つ点はあける。
+ * - 乗り場の建物の背の後ろ（西）に立てると、建物の絵に隠れる。売店の絵（東）の後ろも同じ。歩道の帯は、どちらの絵の矩形にも掛からない
+ * - 案内鳥は、前は立つ所の右 80 に立てたが、そこは売店の絵の陰で見えなかった（受入 2026-12-16）
+ * - そのあと大通りの上（中心線から 7・33）に立てたが、車道の上だった（受入の審査 2026-12-16。たかしと案内鳥が車道に立つ）
+ * 案内鳥は西の歩道の、降り立つ点の南 61（`ARRIVE` 64 の外・`ARRIVE`+24 の内）。物語の層は、話す手順の相手の `ARRIVE` に
+ *   入ると行き方の道を消し、`ARRIVE`+24 より外へ出ると相手への道を引き直す（`story/Layer4.tsx`）。降り立つ点がその輪の内だと
+ *   歩き出しで道が相手へ引き直され、相手が北の歩道（立つ所より北）だと旧市街・台所・市場など 25/50 の行き先へ自動で歩く途中で
+ *   道が消えた（受入の巡回 2026-12-16「地区をまたいだ直後」が境目の広場で止まった）。ここなら 5/50（前の車道の上と同じ）。
+ *   最初の会話（VU-42）では板の上のふちに立つ（スキップは板の中。`story/story4.css`）
+ * たかしは東の歩道の、売店の立つ所より南（売店の前に立った主人公の頭と重ならない）
  */
-const TAKASHI_AT: XY = [TERMINAL_AT[0] + 48, TERMINAL_AT[1] + 38];
-const GUIDE_AT: XY = [TERMINAL_AT[0] + 22, TERMINAL_AT[1] + 82];
+const TAKASHI_AT: XY = [TERMINAL_AT[0] + 117, TERMINAL_AT[1] + 63];
+const GUIDE_AT: XY = [TERMINAL_AT[0] + 1, TERMINAL_AT[1] + 81];
 
 const placeList: Omit<Place4, "district">[] = [
   { id: "busstop", name: "乗り場", at: TERMINAL_AT, building: "busstop", npc: { takashi: TAKASHI_AT, guide: GUIDE_AT } },

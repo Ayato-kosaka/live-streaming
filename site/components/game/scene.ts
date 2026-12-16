@@ -3254,6 +3254,25 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     autoRoute = !!me.target;
     emitRoute();
   }
+  /**
+   * 画面の外の行き先を指す矢印を置く枠の、画面のふちからの余白（画面の px。上・右・下・左）。島の画面が CSS の長さ
+   * `--route-safe-*` で HUD の置き場を空けさせる（`v4/isle4.css`）。前はどのふちからも 34 に置いていて、左上では帯と
+   * 「島をながめる」の丸の裏に隠れた（受入の撮影の審査 2026-12-16 `c1-folk-stand`）。読めない値は 34（前と同じ）。
+   * 毎フレームは読まない（1秒に1回）
+   */
+  const ROUTE_EDGE = 34;
+  let routeSafeAt = -Infinity;
+  let routeSafe = [ROUTE_EDGE, ROUTE_EDGE, ROUTE_EDGE, ROUTE_EDGE];
+  function routeInsets(now: number): number[] {
+    if (now - routeSafeAt < 1000) return routeSafe;
+    routeSafeAt = now;
+    const cs = getComputedStyle(canvas);
+    routeSafe = ["top", "right", "bottom", "left"].map((k) => {
+      const n = parseFloat(cs.getPropertyValue(`--route-safe-${k}`));
+      return Number.isFinite(n) && n >= 0 ? n : ROUTE_EDGE;
+    });
+    return routeSafe;
+  }
   /** 行き先の印を、行き先が画面の中なら頭の上に出す（出せたら true） */
   function markAt(t: number, v: View, at: { id: string; x: number; y: number }) {
     const inView = at.x > v.x0 && at.x < v.x0 + v.w && at.y - 120 > v.y0 && at.y < v.y0 + v.h;
@@ -3316,12 +3335,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       return;
     }
     routeMark.visible = false;
-    const m = 34 / lastS;
-    const cx = v.x0 + v.w / 2;
-    const cy = v.y0 + v.h / 2;
+    /* HUD を空けた枠（狭すぎて矢印が置けない画面では、どのふちからも 34）。行き先へ向かう線が枠のふちと交わる所に置く */
+    const ins = routeInsets(performance.now());
+    const fits = v.w * lastS - ins[1] - ins[3] > 80 && v.h * lastS - ins[0] - ins[2] > 80;
+    const [mt, mr, mb, ml] = (fits ? ins : [ROUTE_EDGE, ROUTE_EDGE, ROUTE_EDGE, ROUTE_EDGE]).map((p) => p / lastS);
+    const hw = (v.w - ml - mr) / 2;
+    const hh = (v.h - mt - mb) / 2;
+    const cx = v.x0 + ml + hw;
+    const cy = v.y0 + mt + hh;
     const dx = route.x - cx;
     const dy = route.y - cy;
-    const k = Math.min(Math.abs((v.w / 2 - m) / (dx || 1e-6)), Math.abs((v.h / 2 - m) / (dy || 1e-6)));
+    const k = Math.min(Math.abs(hw / (dx || 1e-6)), Math.abs(hh / (dy || 1e-6)));
     routeArrow.position.set(cx + dx * k, cy + dy * k);
     routeArrow.rotation = Math.atan2(dy, dx);
     routeArrow.scale.set(1 / lastS);
@@ -4142,8 +4166,18 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 着けるかは `site/selftest/walk_grid_selftest.mjs` が数える
    */
   const FOOT_PAD = CELL / 2;
+  /**
+   * 川・橋・崖のふちの余白。升の中心から `EDGE_PAD` の8点（四隅と上下左右）がどれも歩けるときだけ、歩ける升にする。
+   * 升の中心だけで見ると、橋のふちの升は中心が橋の上にあるので「歩ける」になり、升の一部が川にかかる。市場の石の橋の
+   * 南東の角（1711, 1558）で、自動で歩く道が橋のふちと川の岸の作る角に挟まり、3回引き直してあきらめた（2026-12-16。
+   * 環状の大通りの南西側から巣箱へ。町の西半分の 4,750 の出発点のうち 53）。余白 6 では直らない。
+   * 当たりの円は `clearOf` の 8 で見ているので、ここは地面（`walkable`）だけを見る。数えるのは `walk_grid_selftest.mjs` の足 edge・bridge
+   */
+  const EDGE_PAD = 8;
+  const EDGE_AT = [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]] as const;
+  const edgeOk = (x: number, y: number) => EDGE_AT.every(([a, b]) => walkable(x + a * EDGE_PAD, y + b * EDGE_PAD));
   function buildGrid() {
-    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) free[j * GW + i] = clearOf((i + 0.5) * CELL, (j + 0.5) * CELL, 8) ? 1 : 0;
+    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) free[j * GW + i] = clearOf((i + 0.5) * CELL, (j + 0.5) * CELL, 8) && edgeOk((i + 0.5) * CELL, (j + 0.5) * CELL) ? 1 : 0;
     for (const f of geo.feet) {
       const [l, t, r, b] = f.r;
       if (f.plot || r <= l || b <= t) continue;
@@ -4177,9 +4211,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     return null;
   }
+  /** 見通しの両端の1升で、歩けるかを見る刻み */
+  const SEE_FINE = 2;
   /** a から b が升の上で見通せるか。両端の1升ぶんは見ない（入口の前は建物に近い） */
   const sees = (ax: number, ay: number, bx: number, by: number) => {
     const d = Math.hypot(bx - ax, by - ay);
+    /* 両端の1升は、`SEE_FINE` 刻みで歩けるかを見る。8 刻みでは、川の岸と橋のふちが作る幅 1〜3 の切れ込みを飛び越え、
+       そこに立った人に「見通せる」と返して、3回引き直してあきらめた（市場の石の橋の北西の角 (1632,1465)。2026-12-16） */
+    for (let s = SEE_FINE; s < Math.min(d, CELL); s += SEE_FINE) {
+      if (!walkable(ax + ((bx - ax) * s) / d, ay + ((by - ay) * s) / d)) return false;
+      if (!walkable(bx - ((bx - ax) * s) / d, by - ((by - ay) * s) / d)) return false;
+    }
     const n = Math.ceil(d / 8);
     for (let k = 1; k < n; k++) {
       const t = k / n;
@@ -4358,7 +4400,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const tx = me.target.x - me.x;
       const ty = me.target.y - me.y;
       const d = Math.hypot(tx, ty);
-      if (d < (me.path.length ? 14 : 6)) me.target = me.path.shift() ?? null;
+      /* 次の点へ 14 手前で切り替えるのは、いまの位置から次の点を見通せるときだけ。見通せないのに切り替えると、
+         橋のふちの角を切って川の角に挟まり、3回引き直してあきらめた（市場の石の橋の南東の角 (1709,1552)。2026-12-16） */
+      if (d < 6 || (me.path.length && d < 14 && sees(me.x, me.y, me.path[0].x, me.path[0].y))) me.target = me.path.shift() ?? null;
       else {
         dx = tx / d;
         dy = ty / d;

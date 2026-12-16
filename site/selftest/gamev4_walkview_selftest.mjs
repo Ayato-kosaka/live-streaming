@@ -21,6 +21,15 @@
  *  5. wrap    会話の板は、語の中で折らない（「見るとい／いよ」）。言葉を塊に分け、塊は中で折らず、塊のあいだだけで折る
  *  6. greet   住人は時刻のあいさつを言わない（案内鳥の「おはよう」の直後に住人が「こんばんはー」と言った）
  *  7. stand   撮影の道具は、住人の絵を配信者の絵ではなく、見分けのつく代わりの絵（無地の人形）で写し、一覧にそう書く
+ *  9. arrow   画面の外の行き先を指す矢印（`scene.ts` の `routeArrow`）は、縦持ち 390×844 で HUD（帯・メニュー・島をながめる・
+ *             スタミナ・見わたす・ジョイスティック・右下の操作のボタン）の裏に入らない。描き手は CSS の長さ `--route-safe-*`
+ *             （`v4/isle4.css`）を読み、その枠のふちに置く（前は 34 に置いて、左上で帯と丸の裏に隠れた。`phone-story-c1-folk-stand`）
+ * 10. memtall 思い出の場面で、縦の配信（YouTube の 4:3 の画の左右が黒い帯）は縦の枠（9:16）で、画をまん中で切って敷き、
+ *             帯を見せない（`story/MemoryCard.tsx`・`memory4.css`・`memoryArt.ts` の `pillarboxed`。`phone-story-c1-memory`）
+ * 11. skip    会話の板の「スキップ」は板の中の右上に置き、板の上のふちから島の上へはみ出さない（はみ出すと、板のすぐ上に立つ
+ *             案内鳥を隠した。`phone-existing-field`）。本文はスキップの段の下から始める（`story/story4.css`）
+ *  8. npc     場所に立つ NPC（乗り場のたかし・案内鳥ほか、`PLACES4` の `npc`）は、大通りの車道（`onCarriage`）の上に立たず、
+ *             手前の家・施設の絵に隠れない（足元の線が手前の絵の矩形が、NPC の体の矩形に掛からない）（`phone-story-npc-bird`）
  *
  * TS は本体をそのまま Node の型の取り除きで読む（`gamev4_signs_selftest.mjs` と同じ手）。対照の写しは、読み込みの口が URL の印
  * （`?ctl=名前`）の付いた組だけ字を置き換えて読む。描き手・画面の部品・CSS・撮影の道具は字がそのまま在るかを見る。
@@ -47,9 +56,14 @@ const TEXT = {
   css: join(GAME, "game.css"),
   tour: join(TOOLS, "game_tour.mjs"),
   route: join(TOOLS, "route.mjs"),
+  isle4css: join(GAME, "v4", "isle4.css"),
+  memCard: join(GAME, "v4", "story", "MemoryCard.tsx"),
+  memCss: join(GAME, "v4", "story", "memory4.css"),
+  storyCss: join(GAME, "v4", "story", "story4.css"),
+  talkV4: join(GAME, "v4", "story", "Talk.tsx"),
 };
 /** 対照が字を置き換えて組み立てる TS（`components/game/` からの道） */
-const TS = { "layout.ts": join(GAME, "layout.ts"), "talk.ts": join(GAME, "talk.ts"), "v4/island4.ts": join(GAME, "v4", "island4.ts") };
+const TS = { "layout.ts": join(GAME, "layout.ts"), "talk.ts": join(GAME, "talk.ts"), "v4/island4.ts": join(GAME, "v4", "island4.ts"), "v4/district.ts": join(GAME, "v4", "district.ts"), "v4/story/memoryArt.ts": join(GAME, "v4", "story", "memoryArt.ts") };
 for (const [k, p] of Object.entries({ ...TEXT, ...TS })) {
   if (!existsSync(p)) {
     console.log(`見張れません: ${k}（${p}）が無い`);
@@ -99,8 +113,28 @@ const BREAKS = [
   ["night", "greet", "talk.ts", 'return t.replace(HELLO_AT, "").replace(NIGHT_END, "").trim();', 'return t.replace(HELLO_AT, "").trim();'],
   /* 撮影の道具が、住人を配信者の絵で写す */
   ["ayato", "stand", "tour", "await offline(ctx, { stand: true });", "await offline(ctx);"],
+  /* たかしを、大通りの車道の上（前の位置。中心線から 7）に戻す */
+  ["npcroad", "npc", "v4/district.ts", "const TAKASHI_AT: XY = [TERMINAL_AT[0] + 117, TERMINAL_AT[1] + 63];", "const TAKASHI_AT: XY = [TERMINAL_AT[0] + 48, TERMINAL_AT[1] + 38];"],
+  /* 案内鳥を、大通りの車道の上（前の位置。中心線から 33）に戻す */
+  ["npcbird", "npc", "v4/district.ts", "const GUIDE_AT: XY = [TERMINAL_AT[0] + 1, TERMINAL_AT[1] + 81];", "const GUIDE_AT: XY = [TERMINAL_AT[0] + 22, TERMINAL_AT[1] + 82];"],
+  /* 案内鳥を、乗り場の建物の背の後ろ（西。車道ではないが、乗り場の絵に隠れる）に立てる */
+  ["npchide", "npc", "v4/district.ts", "const GUIDE_AT: XY = [TERMINAL_AT[0] + 1, TERMINAL_AT[1] + 81];", "const GUIDE_AT: XY = [TERMINAL_AT[0] - 60, TERMINAL_AT[1] + 81];"],
+  /* 矢印の枠の上を、前の 34 に戻す（左上の矢印が帯と「島をながめる」の裏に入る） */
+  ["arrowcss", "arrow", "isle4css", "--route-safe-top: calc(var(--h4-st-top) + var(--h4-st-h) + 28px + env(safe-area-inset-top, 0px));", "--route-safe-top: 34px;"],
+  /* 描き手が枠の余白を使わない（どのふちからも 34） */
+  ["arrowscene", "arrow", "scene", "const fits = v.w * lastS - ins[1] - ins[3] > 80 && v.h * lastS - ins[0] - ins[2] > 80;", "const fits = false;"],
+  /* 縦の配信の枠を横（16:9）に戻す（左右の黒い帯が見える） */
+  ["memwide", "memtall", "memCss", ".st4-mem-frame[data-tall] {\n  justify-self: center;\n  width: auto;\n  height: min(46svh, 380px);\n  max-width: 100%;\n  aspect-ratio: 9 / 16;", ".st4-mem-frame[data-tall] {\n  justify-self: center;\n  width: auto;\n  height: min(46svh, 380px);\n  max-width: 100%;\n  aspect-ratio: 16 / 9;"],
+  /* 縦の配信かを見ない（いつも横の枠） */
+  ["memprobe", "memtall", "memCard", "if (pillarboxed(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height)) setTall(true);", ""],
+  /* 真っ黒な画も縦と見なす（まん中の明るさを見ない） */
+  ["memdark", "memtall", "v4/story/memoryArt.ts", "dark / side >= 0.98 && peak < 48 && lit / mid >= 0.1;", "dark / side >= 0.98 && peak < 48;"],
+  /* スキップを、板の上のふちから上へはみ出す前の置き場に戻す */
+  ["skipup", "skip", "storyCss", "  margin: 0 0 -16px auto;\n  min-width: 88px;\n  min-height: 40px;", "  margin: 0 0 22px auto;\n  min-width: 88px;\n  min-height: 48px;"],
+  /* 本文をスキップの段の下から始めない（本文の1行目がスキップに重なる） */
+  ["skiptext", "skip", "storyCss", ".st4-talk {\n  position: relative;\n  padding: 50px 18px 14px;\n}", ".st4-talk {\n  position: relative;\n  padding: 30px 18px 14px;\n}"],
 ];
-const LEGS = ["body", "road", "gather", "xray", "wrap", "greet", "stand"];
+const LEGS = ["body", "road", "gather", "xray", "wrap", "greet", "stand", "npc", "arrow", "memtall", "skip"];
 
 /* 読み込みの口: `@/…` と拡張子の無い import を site/ の .ts に向け、`?ctl=名前` の付いた組は、その対照が狙う TS の字を置き換えて読む */
 register(
@@ -159,8 +193,8 @@ async function build(ctl) {
   if (tsCtl) variant(TS_SRC[tsCtl[2]], tsCtl, tsCtl[2]);
   const tag = tsCtl ? `?ctl=${tsCtl[0]}` : "";
   const js = (f) => import(pathToFileURL(join(GAME, f)).href + tag);
-  const [L, T, D, I4, A, T4] = await Promise.all([js("layout.ts"), js("talk.ts"), js("v4/district.ts"), js("v4/island4.ts"), js("art.ts"), js("v4/town4.ts")]);
-  return { L, T, D, I4, A, T4 };
+  const [L, T, D, I4, A, T4, H4, MA] = await Promise.all([js("layout.ts"), js("talk.ts"), js("v4/district.ts"), js("v4/island4.ts"), js("art.ts"), js("v4/town4.ts"), js("v4/hud4.ts"), js("v4/story/memoryArt.ts")]);
+  return { L, T, D, I4, A, T4, H4, MA };
 }
 
 /** 点から折れ線までの近さ（確かめる側の物差し。本体の関数は使わない） */
@@ -195,7 +229,7 @@ const NIGHT_TAIL = /(?:^|[。、！!？?\s　])おやすみ(?:なさい)?[ーぁ
 function check(src, M) {
   const out = {};
   const scene = bare(src.scene);
-  const { L, T, D, I4, A, T4 } = M;
+  const { L, T, D, I4, A, T4, H4, MA } = M;
   const def = D.ISLAND4;
 
   out.body = (() => {
@@ -267,9 +301,9 @@ function check(src, M) {
     return true;
   })();
 
-  out.gather = (() => {
-    /* 島に立つ背の高い物の絵の矩形（描き手と同じ縮尺）。一般住宅・施設（`town4Art`）、街の入口の家（`townArt`）、名所の区画（`plotArt` の建った姿） */
-    const tall = [];
+  /* 島に立つ背の高い物の絵の矩形（描き手と同じ縮尺）。一般住宅・施設（`town4Art`）、街の入口の家（`townArt`）、名所の区画（`plotArt` の建った姿） */
+  const tall = [];
+  {
     const rect = (id, kind, x, y, W, H, e, flip) => {
       const ax = flip ? 1 - e.anchor[0] : e.anchor[0];
       tall.push({ id, kind, x0: x - ax * W, x1: x - ax * W + W, y0: y - e.anchor[1] * H, y1: y - e.anchor[1] * H + H, z: y });
@@ -296,8 +330,11 @@ function check(src, M) {
       if (e) rect(`plot:${p.id}`, "plot", p.x, p.y, e.w * k, e.h * k, e, false);
       else box(`plot:${p.id}`, "plot", p.x, p.y, p.w, p.h);
     }
+  }
+  const hit = (r, x0, x1, y0, y1) => r.x0 < x1 && r.x1 > x0 && r.y0 < y1 && r.y1 > y0;
+
+  out.gather = (() => {
     if (tall.filter((r) => r.kind === "home").length < 30 || !tall.some((r) => r.kind === "house") || !tall.some((r) => r.kind === "plot")) return "島の家・街の入口の家・名所の区画を読めていない";
-    const hit = (r, x0, x1, y0, y1) => r.x0 < x1 && r.x1 > x0 && r.y0 < y1 && r.y1 > y0;
     const spots = def.gatherSpots ?? [];
     if (spots.length !== I4.GATHER_ROWS4.length || spots.length < 20) return `採集の場所が ${spots.length} か所（表は ${I4.GATHER_ROWS4.length}）`;
     const bad = [];
@@ -398,6 +435,137 @@ function check(src, M) {
     for (let i = 1; i <= n; i++) if (!existsSync(join(TOOLS, "stand-in", `stand-in-${i}.png`))) return `代わりの絵 stand-in-${i}.png が無い`;
     return true;
   })();
+
+  out.npc = (() => {
+    const npcs = Object.values(D.PLACES4).flatMap((p) => Object.entries(p.npc ?? {}).map(([who, at]) => [`${p.id}.${who}`, at]));
+    if (!npcs.some(([w]) => w === "busstop.takashi") || !npcs.some(([w]) => w === "busstop.guide")) return "乗り場のたかし・案内鳥の立ち位置を読めていない";
+    const bad = [];
+    for (const [who, [x, y]] of npcs) {
+      /* 体の矩形（遊ぶ人と同じ大きさで見る） */
+      const me = [x - 16, x + 16, y - 62, y - 6];
+      const block = tall.filter((r) => r.z > y + 2 && hit(r, ...me));
+      if (L.onCarriage(def, x, y)) bad.push(`${who}（${x}, ${y}）が車道の上`);
+      else if (block.length) bad.push(`${who}（${x}, ${y}）が手前の ${block.map((r) => r.id).join("・")} の絵に隠れる`);
+    }
+    return bad.length ? `NPC ${bad.length} 人: ${bad.join("、")}` : true;
+  })();
+
+  out.arrow = (() => {
+    /* 描き手: 枠の余白を CSS から読み、その枠のふちに置く（狭すぎる画面だけ 34） */
+    if (!scene.includes("const n = parseFloat(cs.getPropertyValue(`--route-safe-${k}`));")) return "描き手が矢印の枠の余白（--route-safe-*）を読まない";
+    if (!scene.includes("const fits = v.w * lastS - ins[1] - ins[3] > 80 && v.h * lastS - ins[0] - ins[2] > 80;")) return "描き手が矢印の枠の余白を使わない";
+    if (!scene.includes("const k = Math.min(Math.abs(hw / (dx || 1e-6)), Math.abs(hh / (dy || 1e-6)));")) return "描き手が矢印を枠のふちに置かない";
+    /* CSS: 4つを長さに登録し、縦持ちの Ver.4 の枠で HUD の置き場から組む。変数を HUD の数で埋め、安全域は 0 で計算する */
+    const css = bare(src.isle4css);
+    for (const k of ["top", "right", "bottom", "left"]) {
+      if (!new RegExp(`@property --route-safe-${k} \\{ syntax: "<length>"; inherits: true; initial-value: 34px; \\}`).test(css)) return `--route-safe-${k} が長さに登録されていない`;
+    }
+    const block = /@media \(max-width: 639\.98px\) \{\s*\.gi-frame\[data-v4\] \{([^}]*)\}/.exec(css);
+    if (!block) return "縦持ちの Ver.4 の枠に矢印の余白が無い";
+    const vars = { ...H4.hudVars4(), "--gi-low": "16px" };
+    const val = (k) => {
+      const m = new RegExp(`--route-safe-${k}: ([^;]+);`).exec(block[1]);
+      if (!m) return NaN;
+      const expr = m[1].replace(/env\([^)]*\)\)?/g, "0px").replace(/var\((--[a-z0-9-]+)\)/g, (_, v) => vars[v] ?? "NaN").replace(/^calc\(|\)$/g, "");
+      if (!/^[\d.px +-]+$/.test(expr)) return NaN;
+      return expr.split("+").reduce((a, t) => a + parseFloat(t), 0);
+    };
+    const [t, r, b, l] = ["top", "right", "bottom", "left"].map(val);
+    if (![t, r, b, l].every(Number.isFinite)) return `矢印の余白を読めない（${[t, r, b, l]}）`;
+    /* HUD の置き場（縦持ち 390×844。確かめる側の物差し: `hud4.ts` の HUD4 と、枠の CSS の決めた数） */
+    const W = 390;
+    const H = 844;
+    const low = 16;
+    const h = H4.HUD4;
+    const keep = [
+      ["帯", h.band.left, h.band.top, W - h.band.right, h.band.top + h.band.height],
+      ["メニュー", W - h.buttons.right - h.buttons.size, h.buttons.top, W - h.buttons.right, h.buttons.top + h.buttons.step],
+      ["島をながめる", 0, h.look.top, h.look.width, h.look.top + 92],
+      ["スタミナ", H4.staminaLeft4(), H4.staminaTop4(), H4.staminaLeft4() + h.stamina.width, H4.staminaTop4() + h.stamina.height],
+      ["見わたす", 0, h.zoom.top, h.look.width, h.zoom.top + 92],
+      ["ジョイスティック", 44, H - low - 104, 44 + 104, H - low],
+      ["決めるボタン", W - 12 - 150, H - low - 64, W - 12, H - low],
+      ["自動で歩く", W - 12 - 150, H - low - 76 - 52, W - 12, H - low - 76],
+    ];
+    const R = 19;
+    const x0 = l;
+    const x1 = W - r;
+    const y0 = t;
+    const y1 = H - b;
+    if (x1 - x0 < 80 || y1 - y0 < 80) return `矢印の枠が狭すぎる（${x1 - x0}×${y1 - y0}）`;
+    const ring = [];
+    for (let x = x0; x <= x1; x += 4) ring.push([x, y0], [x, y1]);
+    for (let y = y0; y <= y1; y += 4) ring.push([x0, y], [x1, y]);
+    const under = [];
+    for (const [px, py] of ring) {
+      for (const [name, a, c, e, f] of keep) {
+        const dx = Math.max(a - px, 0, px - e);
+        const dy = Math.max(c - py, 0, py - f);
+        if (Math.hypot(dx, dy) < R && !under.includes(name)) under.push(name);
+      }
+    }
+    return under.length ? `矢印が ${under.join("・")} の裏に入る（枠 ${x0},${y0}〜${x1},${y1}）` : true;
+  })();
+
+  out.memtall = (() => {
+    /* 見分け: 48×36 に縮めた画。縦の配信（まん中 29〜71% に画、左右は真っ黒）・横の配信（上下に黒い帯）・真っ黒な画 */
+    const W = 48;
+    const H = 36;
+    const img = (f) => {
+      const px = new Uint8ClampedArray(W * H * 4);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const l = f(x, y);
+        px.set([l, l, l, 255], (y * W + x) * 4);
+      }
+      return px;
+    };
+    const tallImg = img((x, y) => (x < W * 0.29 || x >= W * 0.71 ? (x + y) % 3 : 60 + ((x * 7 + y * 13) % 120)));
+    const wideImg = img((x, y) => (y < H * 0.125 || y >= H * 0.875 ? 0 : 40 + ((x * 5 + y * 11) % 160)));
+    const nightImg = img((x, y) => (x > W * 0.45 && x < W * 0.55 && y > H * 0.4 && y < H * 0.6 ? 90 : 6));
+    if (MA.pillarboxed(tallImg, W, H) !== true) return "縦の配信の画（左右が黒い帯）を縦と見分けない";
+    if (MA.pillarboxed(wideImg, W, H) !== false) return "横の配信の画（上下に黒い帯）を縦と見なす";
+    if (MA.pillarboxed(img(() => 0), W, H) !== false) return "真っ黒な画を縦と見なす";
+    if (MA.pillarboxed(nightImg, W, H) !== false) return "暗い横の画（まん中に小さな明かり）を縦と見なす";
+    /* 画面: 開いたときに同じ画を CORS で読み、帯なら縦の枠の印を付ける */
+    const card = bare(src.memCard);
+    if (!card.includes('probe.crossOrigin = "anonymous";')) return "縦か見るための画を CORS で読まない（画素を読めない）";
+    if (!card.includes("if (pillarboxed(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height)) setTall(true);")) return "縦の配信かを見ない";
+    if (!card.includes('<div className="st4-mem-frame" data-tall={tallFrame ? "1" : undefined}>')) return "縦の配信の枠に印を付けない";
+    /* CSS: 縦の枠は 9:16 で、YouTube の画を切って敷く。4:3 の画を 9:16 に切ると、残るのは横のまん中の (9/16)/(4/3) */
+    const css = bare(src.memCss);
+    const blk = /\.st4-mem-frame\[data-tall\] \{([^}]*)\}/.exec(css);
+    const ar = blk && /aspect-ratio: (\d+) \/ (\d+);/.exec(blk[1]);
+    if (!ar) return "縦の配信の枠の縦横が無い";
+    const frame = Number(ar[1]) / Number(ar[2]);
+    if (!(frame < 1)) return `縦の配信の枠が縦でない（${ar[1]}:${ar[2]}）`;
+    if (!/\.st4-mem-frame\[data-tall\] \.st4-mem-photo\.is-thumb \{ object-fit: cover;/.test(css)) return "縦の配信の画を切って敷かない（帯が残る）";
+    const keep = frame / (4 / 3);
+    if (!(0.5 - keep / 2 >= 0.285 && 0.5 + keep / 2 <= 0.715)) return `縦の枠に残る画の横 ${(keep * 100).toFixed(1)}% が、縦の画の幅（29〜71%）を越えて帯が入る`;
+    return true;
+  })();
+
+  out.skip = (() => {
+    /* 板（.st4-talk）の上のふちを 0 とした縦の位置で見る。頭の段は top から顔の背まで、スキップは頭の段の下のふちから margin の下だけ上 */
+    const css = bare(src.storyCss);
+    const px = (sel, prop) => {
+      const m = new RegExp(`(?:^|\\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`).exec(css);
+      const v = m && new RegExp(`(?:^|\\n)\\s*${prop}: ([^;]+);`).exec(m[1]);
+      return v ? v[1].trim() : null;
+    };
+    const headTop = parseFloat(px(".st4-talk-head", "top"));
+    const pad = px(".st4-talk", "padding");
+    const margin = px(".st4-skip", "margin");
+    const h = parseFloat(px(".st4-skip", "min-height"));
+    if (!pad || !margin || !Number.isFinite(headTop) || !Number.isFinite(h)) return "会話の板・頭の段・スキップの置き場を読めない";
+    if (!/<Face who=\{line\.who\} size=\{72\} \/>/.test(src.talkV4 ?? "")) return "顔の大きさ（72）を読めない";
+    const headBottom = headTop + 72;
+    const bottom = headBottom - parseFloat(margin.split(/\s+/)[2]);
+    const top = bottom - h;
+    if (top < 0) return `スキップが板の上のふちから ${-top}px 島の上へはみ出す`;
+    if (h < 40) return `スキップの背 ${h}px が押せる大きさに足りない`;
+    if (parseFloat(pad.split(/\s+/)[0]) < bottom + 4) return `本文（板の上から ${parseFloat(pad)}px）がスキップ（〜${bottom}px）に重なる`;
+    return true;
+  })();
   return out;
 }
 
@@ -447,5 +615,5 @@ if (failed.length || ctlBad) {
   process.exit(1);
 }
 console.log(
-  `足 ${LEGS.length} 本・対照 ${BREAKS.length} 本。話す相手は主人公の横へよけ、住人は車道に立たず、採集の場所は手前の建物に隠れず、隠れた主人公は写しで見せ、会話は語の中で折らず、住人は時刻のあいさつを言わず、撮影は代わりの絵で写す`,
+  `足 ${LEGS.length} 本・対照 ${BREAKS.length} 本。話す相手は主人公の横へよけ、住人は車道に立たず、採集の場所は手前の建物に隠れず、隠れた主人公は写しで見せ、会話は語の中で折らず、住人は時刻のあいさつを言わず、撮影は代わりの絵で写し、NPC は車道に立たず絵に隠れず、画面の外を指す矢印は HUD の裏に入らず、縦の配信は縦の枠で帯なしに見せ、スキップは板の中に置く`,
 );
