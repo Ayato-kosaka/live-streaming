@@ -1,4 +1,4 @@
-"""偽の Firestore と偽の Storage で、`oauth_demo_seed` を動かして確かめる（#147）。
+"""偽の Firestore と偽の島の口（Storage つき）で、`oauth_demo_seed` を動かして確かめる（#147）。
 
     python3 python/admin/oauth_demo_seed_selftest.py
 
@@ -14,10 +14,11 @@
 | | 仕込み | 欲しい答え |
 | --- | --- | --- |
 | 1 | 下見（plan） | 1回も書かない。書く書類は決め打ちの6件 |
-| 2 | apply → check | `/me` が読む形がそろう（棚2枚・カード3枚・絵の道） |
+| 2 | apply → check | `/me` が読む形がそろう（棚2枚・カード3枚・絵の道）。キャラクターに `images` が残らない |
 | 3 | apply → remove | 書類も Storage も、apply の前と1字違わない |
-| 4 | 決め打ちの ID に**印なしの書類**が在る | apply は1バイトも書かずに止まる。remove は残す |
-| 5 | 棚に印なしの1枚・キャラクターが印なし | remove は残す。Storage の道にも触らない |
+| 4 | 決め打ちの ID に**印なしの書類**が在る | apply は1バイトも書かず、口も叩かずに止まる。remove は残す |
+| 5 | 棚に印なしの1枚・キャラクターが印なし | remove は残す。口の DELETE（棚を印を見ずに消す）も呼ばない |
+| 5b | 口が断る | apply は止まり、remove で戻る。remove で断られたら「残った」と言う |
 | 6 | 案内鳥のチャンネルに別のキャラクター | apply は止まる |
 | 7 | 案内鳥の引き方 | islandUsers → YouTube の順。2つに当たったら決めない |
 | 8 | **対照**: 印の確かめを外した写し | 4・5 が落ちる（見張りが寝ていないこと） |
@@ -96,35 +97,56 @@ class Db(FakeDb):
         return Col(self, name)
 
 
-class Blob:
-    def __init__(self, bucket, name):
-        self._bucket, self.name, self.metadata = bucket, name, None
-
-    def upload_from_string(self, data, content_type=None):
-        self._bucket.files[self.name] = {"data": data, "type": content_type,
-                                         "metadata": dict(self.metadata or {})}
-
-    def delete(self):
-        del self._bucket.files[self.name]
-
-
 class Bucket:
-    """偽の置き場。中身は `files`（名前 → 中身）。"""
+    """偽の置き場。中身は `files`（名前 → 中身）。**書けるのは口（`FakeApi`）だけ。**"""
 
     def __init__(self, files=None):
         self.files = files if files is not None else {}
 
-    def blob(self, name):
-        return Blob(self, name)
 
-    def list_blobs(self, prefix=""):
-        out = []
-        for n in sorted(self.files):
-            if n.startswith(prefix):
-                b = Blob(self, n)
-                b.metadata = self.files[n]["metadata"]
-                out.append(b)
-        return out
+class FakeApi:
+    """島の口のそっくりさん（`functions/src/islandCharacter.ts` の POST と DELETE）。
+
+    - POST: 無い人を名前なしでは作らない。絵は `island/characters/{id}/` に置き、
+      書類に `images` と名前の欄を**混ぜて**書く
+    - DELETE: `island/characters/{id}/`・`island/wardrobe/{id}/` と、棚の書類を
+      **印を見ずに**全部消し、書類も消す
+    """
+
+    def __init__(self, store, bucket, refuse=()):
+        self.store, self.bucket, self.refuse, self.calls = store, bucket, set(refuse), []
+
+    def __call__(self, method, path, body):
+        self.calls.append((method, path))
+        if method in self.refuse:
+            raise SystemExit(f"{method} {path} が 502 で返りました（本文 0 バイト）")
+        cid_ = path.rsplit("/", 1)[1]
+        chars = self.store.data.setdefault("islandCharacter", {})
+        if method == "POST":
+            had = chars.get(cid_)
+            if had is None and not body.get("channelName"):
+                raise SystemExit(f"POST {path} が 400 で返りました（本文 0 バイト）")
+            plain = body["plain"]
+            names = {"full": plain["full"], **plain.get("sizes", {})}
+            urls = {}
+            for k, v in names.items():
+                n = f"island/characters/{cid_}/plain-{k}.png"
+                self.bucket.files[n] = {"data": v, "type": "image/png", "metadata": {}}
+                urls[k] = f"https://firebasestorage.googleapis.com/v0/b/x/o/{n}?token=t"
+            patch = {"channelName": "", "emoji": body.get("emoji", ""), "aliases": [],
+                     "channelKeys": [], "lookupKeys": [], "editedAt": "now",
+                     "editedBy": "owner", "updatedAt": "now",
+                     "images": {"plain": {"url": urls.pop("full"), "sizes": urls}}}
+            chars[cid_] = {**(had or {}), **patch}
+            return {"character": {"id": cid_}}
+        if method == "DELETE":
+            for n in list(self.bucket.files):
+                if n.startswith((f"island/characters/{cid_}/", f"island/wardrobe/{cid_}/")):
+                    del self.bucket.files[n]
+            self.store.data.pop(f"islandCharacter/{cid_}/wardrobe", None)
+            chars.pop(cid_, None)
+            return {"deleted": cid_}
+        raise AssertionError(method)
 
 
 def world() -> tuple:
@@ -161,13 +183,14 @@ def world() -> tuple:
     return Db(data), Bucket(files)
 
 
-def http_for(store):
+def http_for(store, bucket):
     """公開の口のそっくりさん。置き場の URL と、絵の口と、公開の一覧。"""
     def get(url):
-        if url.startswith("https://firebasestorage.googleapis.com/"):
-            return 200, "image/png", b"png"
+        if url.startswith(seed.HOSTED):
+            return 200, "image/webp", b"webp"
         if url.endswith(f"/characters/{seed.CHAR_ID}/plain-128.webp"):
-            return 200, "image/png", b"png"
+            got = f"island/characters/{seed.CHAR_ID}/plain-128.png" in bucket.files
+            return (200, "image/png", b"png") if got else (404, "application/json", b"{}")
         if url.endswith("/cards"):
             n = len([1 for v in store.data.get("islandCards", {}).values()
                      if v.get("channelId") == GUIDE])
@@ -202,8 +225,8 @@ def case_plan():
        [p for p, _ in rows])
     ok("どの書類にも印", all(seed.marked(f) for _, f in rows))
     ok("1回も書いていない", store.writes == [] and snapshot(store, bucket) == before)
-    ok("Storage の名前は専用の道の下だけ",
-       all(p.startswith(seed.PREFIXES) for p in seed.blob_paths()), len(seed.blob_paths()))
+    ok("Storage の名前はキャラクターの道の下だけ",
+       all(p.startswith(seed.CHAR_DIR) for p in seed.blob_paths()), len(seed.blob_paths()))
 
 
 def case_pick():
@@ -216,96 +239,125 @@ def case_pick():
 def case_apply_check_remove():
     print("\n[3] apply → check → remove —— /me の形がそろい、消すと元どおり")
     store, bucket = world()
+    api = FakeApi(store, bucket)
     before = snapshot(store, bucket)
     guide = seed.find_guide(store)
-    wrote = seed.apply(store, bucket, guide, seed.pick_images(store))
+    wrote = seed.apply(store, api, guide, seed.pick_images(store))
     ok("書いた書類は決め打ちの6件だけ", sorted(wrote) == sorted(seed.doc_paths()), wrote)
     touched = sorted({(w["collection"], w["id"]) for w in store.writes})
-    ok("ほかの書類には書いていない",
+    ok("こちらが書いた書類は決め打ちの6件の中だけ",
        all(f"{c}/{i}" in seed.doc_paths() for c, i in touched), touched)
-    ok("置いた Storage は決め打ちの名前ちょうど",
+    ok("口に頼んだのは POST 1回だけ", api.calls == [("POST", f"/characters/{seed.CHAR_ID}")],
+       api.calls)
+    ok("口が置いた Storage は決め打ちの名前ちょうど（キャラクターの道の下だけ）",
        sorted(set(bucket.files) - set(before[1])) == sorted(seed.blob_paths()),
-       len(set(bucket.files) - set(before[1])))
-    ok("置いた Storage にも印・合言葉",
-       all(bucket.files[p]["metadata"].get("demo") == "oauth147"
-           and bucket.files[p]["metadata"].get("firebaseStorageDownloadTokens")
-           for p in seed.blob_paths()))
+       sorted(set(bucket.files) - set(before[1])))
     ch = store.data["islandCharacter"][seed.CHAR_ID]
-    ok("キャラクターは images を持たない（公開の図鑑に並ばない）", "images" not in ch)
-    ok("着ているのは棚の A", ch["wearing"]["outfit"] == seed.WORN)
+    ok("口が書いた images を外してある（公開の図鑑に並ばない）", "images" not in ch)
+    ok("印と channelId と着ているものが、口のあとも残る",
+       seed.marked(ch) and ch["channelId"] == GUIDE and ch["wearing"]["outfit"] == seed.WORN)
     shelf = store.data[f"islandCharacter/{seed.CHAR_ID}/wardrobe"]
-    ok("棚は2枚・256 の絵つき",
-       len(shelf) == 2 and all(v["images"]["plain"]["sizes"].get("256") for v in shelf.values()))
+    ok("棚は2枚・Hosting の案内鳥の絵",
+       len(shelf) == 2 and all(v["images"]["plain"]["url"].startswith(seed.HOSTED)
+                               and v["images"]["plain"]["w"] > 0 for v in shelf.values()))
     cards = {k: v for k, v in store.data["islandCards"].items() if v.get("channelId") == GUIDE}
     ok("案内鳥のカード3枚", sorted(cards) == sorted(seed.CARD_IDS), sorted(cards))
 
-    good, lines = seed.check(store, bucket, guide, http=http_for(store))
+    good, lines = seed.check(store, guide, http=http_for(store, bucket))
     ok("check が /me に出る形と言う", good, [ln for ln in lines if ln.startswith("NG")])
     ok("check が公開の /cards の枚数を数える",
        any("公開の /cards に出ている枚数: 3" in ln for ln in lines))
 
-    again = seed.apply(store, bucket, guide, seed.pick_images(store))
+    again = seed.apply(store, api, guide, seed.pick_images(store))
     ok("2回目の apply も通る（自分の印は上書きしてよい）", len(again) == 6)
 
-    r = seed.remove(store, bucket)
+    r = seed.remove(store, api)
     ok("消したのは決め打ちの6件", sorted(r["gone"]) == sorted(seed.doc_paths()), r["gone"])
+    ok("Storage は口が消した", r["storage"] == "口が消した", r["storage"])
     after = snapshot(store, bucket)
     ok("書類が apply の前と同じ", drop_empty(after[0]) == drop_empty(before[0]))
     ok("Storage が apply の前と同じ", after[1] == before[1], after[1])
 
-    r2 = seed.remove(store, bucket)
-    ok("もう一度 remove しても何も起きない", r2["gone"] == [] and r2["blobs"] == 0)
+    r2 = seed.remove(store, api)
+    ok("もう一度 remove しても書類は何も消えない", r2["gone"] == [])
 
-    good2, _ = seed.check(store, bucket, guide, http=http_for(store))
+    good2, _ = seed.check(store, guide, http=http_for(store, bucket))
     ok("消したあとの check は「足りない」", not good2)
 
 
-def case_unmarked_card() -> bool:
-    """決め打ちの ID に印なしのカード。apply は止まり、remove は残す。"""
+def case_api_refuses():
+    print("\n[3b] 口が断る —— apply は止まって remove で戻る。remove で断られたら残ったと言う")
     store, bucket = world()
+    before = snapshot(store, bucket)
+    guide = seed.find_guide(store)
+    try:
+        seed.apply(store, FakeApi(store, bucket, refuse={"POST"}), guide,
+                   seed.pick_images(store))
+        ok("POST が断られたら止まる", False)
+    except seed.Stop as e:
+        ok("POST が断られたら止まる", "remove" in str(e), str(e)[:30])
+    r = seed.remove(store, FakeApi(store, bucket))
+    ok("remove で元どおり", snapshot(store, bucket)[1] == before[1]
+       and drop_empty(store.data) == drop_empty(before[0]), r["gone"])
+
+    store, bucket = world()
+    guide = seed.find_guide(store)
+    seed.apply(store, FakeApi(store, bucket), guide, seed.pick_images(store))
+    r = seed.remove(store, FakeApi(store, bucket, refuse={"DELETE"}))
+    ok("DELETE が断られても、印の付いた書類は消す", sorted(r["gone"]) == sorted(seed.doc_paths()))
+    ok("残った Storage を「残る」と言う",
+       "残る" in r["storage"] and seed.CHAR_DIR + "plain-128.png" in bucket.files, r["storage"])
+
+
+def case_unmarked_card() -> bool:
+    """決め打ちの ID に印なしのカード。apply は止まり（口も叩かない）、remove は残す。"""
+    store, bucket = world()
+    api = FakeApi(store, bucket)
     pinned = {"channelId": OTHER, "streamEventImageId": "img1", "keep": True}
     store.data["islandCards"][seed.CARD_IDS[0]] = dict(pinned)
     guide = seed.find_guide(store)
     good = True
     try:
-        seed.apply(store, bucket, guide, seed.pick_images(store))
+        seed.apply(store, api, guide, seed.pick_images(store))
         good = False
     except seed.Stop:
         pass
-    good = good and store.writes == [] and sorted(bucket.files) == [
-        "island/characters/charOther0001/plain-128.png"]
-    seed.remove(store, bucket)
+    good = good and store.writes == [] and api.calls == []
+    seed.remove(store, api)
     return good and store.data["islandCards"].get(seed.CARD_IDS[0]) == pinned
 
 
 def case_unmarked_shelf() -> bool:
-    """置いたあとに、棚へ印なしの1枚が足された。remove は残す。"""
+    """置いたあとに、棚へ印なしの1枚が足された。remove は残し、口の DELETE も呼ばない。"""
     store, bucket = world()
+    api = FakeApi(store, bucket)
     guide = seed.find_guide(store)
-    seed.apply(store, bucket, guide, seed.pick_images(store))
+    seed.apply(store, api, guide, seed.pick_images(store))
     shelf = f"islandCharacter/{seed.CHAR_ID}/wardrobe"
     store.data[shelf]["oauth147human"] = {"slot": "outfit", "name": "人が足した"}
-    r = seed.remove(store, bucket)
-    return ("oauth147human" in store.data[shelf]
-            and f"{shelf}/oauth147human" in r["kept"])
+    r = seed.remove(store, api)
+    return ("oauth147human" in store.data.get(shelf, {})
+            and f"{shelf}/oauth147human" in r["kept"]
+            and ("DELETE", f"/characters/{seed.CHAR_ID}") not in api.calls)
 
 
 def case_unmarked_character() -> bool:
     """決め打ちの書類IDに、印なしのキャラクター。書類も Storage の道も残す。"""
     store, bucket = world()
+    api = FakeApi(store, bucket)
     store.data["islandCharacter"][seed.CHAR_ID] = {"channelId": OTHER, "emoji": "🐶"}
     bucket.files[seed.CHAR_DIR + "plain-128.png"] = {"data": b"h", "type": "image/png",
                                                      "metadata": {}}
-    r = seed.remove(store, bucket)
+    seed.remove(store, api)
     return (seed.CHAR_ID in store.data["islandCharacter"]
             and seed.CHAR_DIR + "plain-128.png" in bucket.files
-            and r["blobs"] == 0 and not r["storage"])
+            and api.calls == [])
 
 
 def case_unmarked():
     print("\n[4] 印の無いものには触らない")
     ok("決め打ちの ID の印なしカード: apply は書かずに止まり、remove は残す", case_unmarked_card())
-    ok("棚に足された印なしの1枚: remove は残す", case_unmarked_shelf())
+    ok("棚に足された印なしの1枚: remove は残し、口の DELETE も呼ばない", case_unmarked_shelf())
     ok("印なしのキャラクター: 書類も Storage の道も残す", case_unmarked_character())
 
 
@@ -315,7 +367,7 @@ def case_other_character():
     store.data["islandCharacter"]["charGuideReal"] = {"channelId": GUIDE}
     guide = seed.find_guide(store)
     try:
-        seed.apply(store, bucket, guide, seed.pick_images(store))
+        seed.apply(store, FakeApi(store, bucket), guide, seed.pick_images(store))
         ok("止まる", False)
     except seed.Stop as e:
         ok("止まる", True, str(e)[:40])
@@ -381,6 +433,7 @@ def main() -> int:
     case_plan()
     case_pick()
     case_apply_check_remove()
+    case_api_refuses()
     case_unmarked()
     case_other_character()
     case_find_guide()
