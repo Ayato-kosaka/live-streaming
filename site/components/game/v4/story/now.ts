@@ -12,9 +12,9 @@
  * React も `@/` も読まない（自己テスト `site/selftest/story_now_selftest.mjs` がその場で tsc に通して読む）。
  */
 
-import { COOKING, GUIDE_AT, aimOf, bandStep, kindOf, type Here, type StepNow, type StoryNow } from "./aim";
+import { COOKING, GUIDE_AT, actOf, aimOf, bandStep, kindOf, type Aim, type Here, type StepNow, type StoryNow } from "./aim";
 import { stepOf } from "./items";
-import { GATHER4, placeOf } from "../district";
+import { GATHER4, ISLAND4, placeOf } from "../district";
 
 /* ======================================================= 1. 島の施設のボタンを絞る */
 
@@ -588,4 +588,64 @@ export function wantOff(story: StoryNow | null | undefined, here: Here, w: { kin
   if (!w || !story) return false;
   const side = w.kind === "recall" || (w.kind === "talk" && w.st?.step !== bandStep(story)?.step);
   return side && recallOff(story, here);
+}
+
+/* ======================================================= 8. 撮る手順で、撮れる名所が0のとき（布の所へ） */
+
+/** 口の名所写真家の欄のうち、ここが読む所（`photo.ts` の `photoView`。`screens/place/fields4.ts` の `Tower4View`） */
+export type PhotoNow = { ready: boolean; pool?: number; veils?: readonly { id: string; state: "veil" | "story" }[] };
+
+/** 撮れる名所が0で、布をかぶった名所へ案内するときの帯の1行 */
+export const VEIL_BAND = "名所の布を外しに行く";
+
+/** 案内の先: 布をかぶった名所（名所の予定地の id と立つ点）か、布を外した名所の物語の次の手順 */
+export type VeilLead = { kind: "veil"; id: string; at: [number, number] } | { kind: "step"; st: StepNow };
+
+/**
+ * **撮る手順で、撮れる名所が0のときの案内**（V-F01-1・決定の記録 0092。オーナーの指摘 ⑫「何をすればよいか分からない」）。
+ * 帯の手順が名所写真家で撮る手順（第5話〈名所写真家〉の `media1`・第5話で美食家を選んだ人の第6話の `media2`）で、島に名所が
+ * 建っているのに撮れる名所（口の `pool`。本人が布を外して物語を終えた名所）が0なら、展望台では撮れない（`no-landmark`）。
+ * 展望台を指したままにせず、帯・印・「いまやること」は次の1つを指す（VU-43「次にやることはいつも1つ」）:
+ * - 布を外して物語の途中の名所があれば、その物語の次の手順（物語の続きは帯から進める。`Isle4.tsx` の予定地を押したとき）
+ * - なければ、布をかぶった名所のうち建つ順の頭の1つ（押すと「布を外す」が出る区画の、立つ点）
+ * 名所が1つも建っていない島（VS-14。展望台で待つ）・撮れる名所がある・口が `pool` を返さない・撮る手順でないときは null。
+ * @param story 物語の欄
+ * @param photo 口の名所写真家の欄
+ * @return 案内の先（無ければ null）
+ */
+export function veilLead(story: StoryNow | null | undefined, photo: PhotoNow | null | undefined): VeilLead | null {
+  const st = story ? bandStep(story) : null;
+  if (!story || !st || !photo?.ready || photo.pool !== 0) return null;
+  const shoot = (st.step === "k77:media1" && st.chapter === "c5p") || (st.step === "k77:media2" && story.done.includes("c5g"));
+  if (!shoot) return null;
+  const veils = photo.veils ?? [];
+  for (const v of veils) {
+    const next = v.state === "story" ? story.open.find((x) => x.chapter === `landmark:${v.id}`) : undefined;
+    if (next) return { kind: "step", st: next };
+  }
+  for (const v of veils) {
+    const at = v.state === "veil" ? ISLAND4.plotSites.find((p) => p.id === v.id)?.stand : undefined;
+    if (at) return { kind: "veil", id: v.id, at: [at[0], at[1]] };
+  }
+  return null;
+}
+
+/**
+ * 案内の先の帯の1行（布の所は `VEIL_BAND`、物語の続きはその手順の一言）。
+ * @param v 案内の先
+ * @return 1行
+ */
+export function veilBand(v: VeilLead): string {
+  return v.kind === "veil" ? VEIL_BAND : (actOf(v.st) ?? VEIL_BAND);
+}
+
+/**
+ * 案内の先の行き先（布の所は立つ点、物語の続きはその手順の行き先）。
+ * @param v 案内の先
+ * @param here いまのようす
+ * @param done 終えた章
+ * @return 行き先（無ければ null）
+ */
+export function veilAim(v: VeilLead, here: Pick<Here, "district" | "points" | "need">, done: readonly string[] = []): Aim | null {
+  return v.kind === "veil" ? { route: v.at, at: v.at } : aimOf(v.st, here, done);
 }
