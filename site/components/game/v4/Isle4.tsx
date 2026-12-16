@@ -181,7 +181,8 @@ const PLACE_SPOT: Record<string, string> = {
   kitchen: "kitchen",
   store: "store",
   market: "market",
-  diner: "eat:oldtown",
+  /* 料理通りは地区の配置の表が決める（`district.ts` の `EATS_STORY`。境目の広場の飲食店街。決定の記録 0094） */
+  diner: `eat:${PLACES4.diner.district}`,
   tower: "tower",
   recipe: "recipe",
   edit: "seedShed",

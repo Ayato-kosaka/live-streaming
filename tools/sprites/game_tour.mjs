@@ -2078,8 +2078,17 @@ export function bandFits(step, band, act) {
   return true;
 }
 
-/** 手助けの行き先（点と、着いたら押す決めるボタンの字）。メニューから開く手順は `tile` */
-function assistAim(t, step) {
+/**
+ * 休む場所の手助けの行き先。休む場所は場所の ID を持たず、いる地区の休む場所（`story/aim.ts` の `go:rest`）。
+ * 第5話（美食家）は料理通り（境目の広場の飲食店街。決定の記録 0094 の 5）のそばのベンチ
+ */
+function restAt(G, where) {
+  const d = where ? G.district.districtAt([where.x, where.y]) : null;
+  return (G.district.RESTS4?.find((r) => r.district === d) ?? G.district.RESTS4?.[0])?.at ?? null;
+}
+
+/** 手助けの行き先（点と、着いたら押す決めるボタンの字）。メニューから開く手順は `tile`。`where` はいる所（休む場所を選ぶ） */
+function assistAim(t, step, where = null) {
   const { G, server } = t;
   const [kind, rest = ""] = step.split(":");
   if (kind === "talk") {
@@ -2088,7 +2097,7 @@ function assistAim(t, step) {
   }
   if (kind === "go") {
     const id = rest.replace(/-back$/, "");
-    return { at: G.district.placeOf(id)?.at ?? (id === "rest" ? G.district.RESTS4?.[0]?.at : null) ?? null, press: null };
+    return { at: id === "rest" ? restAt(G, where) : G.district.placeOf(id)?.at ?? null, press: null };
   }
   if (kind === "k77" && (rest === "pick" || rest === "shake")) {
     const p = (server.last()?.gather?.points ?? []).find((q) => q.kind === rest);
@@ -2108,7 +2117,7 @@ function assistAim(t, step) {
  */
 async function assist(t, step, stall) {
   const { page } = t;
-  const aim = assistAim(t, step);
+  const aim = assistAim(t, step, step === "go:rest" ? (await look(page)).where : null);
   if (aim.tile || aim.board) {
     stall.assist = aim.tile ? `メニューの「${aim.tile}」を開いた` : `板「${aim.board}」を開いた`;
     try {
