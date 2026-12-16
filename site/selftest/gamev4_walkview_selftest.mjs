@@ -116,9 +116,9 @@ const BREAKS = [
   /* たかしを、大通りの車道の上（前の位置。中心線から 7）に戻す */
   ["npcroad", "npc", "v4/district.ts", "const TAKASHI_AT: XY = [TERMINAL_AT[0] + 117, TERMINAL_AT[1] + 63];", "const TAKASHI_AT: XY = [TERMINAL_AT[0] + 48, TERMINAL_AT[1] + 38];"],
   /* 案内鳥を、大通りの車道の上（前の位置。中心線から 33）に戻す */
-  ["npcbird", "npc", "v4/district.ts", "const GUIDE_AT: XY = [TERMINAL_AT[0] - 9, TERMINAL_AT[1] - 37];", "const GUIDE_AT: XY = [TERMINAL_AT[0] + 22, TERMINAL_AT[1] + 82];"],
+  ["npcbird", "npc", "v4/district.ts", "const GUIDE_AT: XY = [TERMINAL_AT[0] + 1, TERMINAL_AT[1] + 81];", "const GUIDE_AT: XY = [TERMINAL_AT[0] + 22, TERMINAL_AT[1] + 82];"],
   /* 案内鳥を、乗り場の建物の背の後ろ（西。車道ではないが、乗り場の絵に隠れる）に立てる */
-  ["npchide", "npc", "v4/district.ts", "const GUIDE_AT: XY = [TERMINAL_AT[0] - 9, TERMINAL_AT[1] - 37];", "const GUIDE_AT: XY = [TERMINAL_AT[0] - 60, TERMINAL_AT[1] - 37];"],
+  ["npchide", "npc", "v4/district.ts", "const GUIDE_AT: XY = [TERMINAL_AT[0] + 1, TERMINAL_AT[1] + 81];", "const GUIDE_AT: XY = [TERMINAL_AT[0] - 60, TERMINAL_AT[1] + 81];"],
   /* 矢印の枠の上を、前の 34 に戻す（左上の矢印が帯と「島をながめる」の裏に入る） */
   ["arrowcss", "arrow", "isle4css", "--route-safe-top: calc(var(--h4-st-top) + var(--h4-st-h) + 28px + env(safe-area-inset-top, 0px));", "--route-safe-top: 34px;"],
   /* 描き手が枠の余白を使わない（どのふちからも 34） */
