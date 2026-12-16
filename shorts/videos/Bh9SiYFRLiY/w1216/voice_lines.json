@@ -1,0 +1,83 @@
+[
+ {
+  "key": "w1216/01",
+  "plan": "w1216",
+  "n": 1,
+  "caption": "セルビアの要塞に行ったら、ティラノサウルスがおった！",
+  "emotion": "excited",
+  "tts_text": "[excited]セルビアの要塞に行ったら、ティラノサウルスがおった！",
+  "bytes": 87
+ },
+ {
+  "key": "w1216/02",
+  "plan": "w1216",
+  "n": 2,
+  "caption": "首都ベオグラードの要塞に来てみた！",
+  "emotion": "excited",
+  "tts_text": "[excited]首都ベオグラードの要塞に来てみた！",
+  "bytes": 60
+ },
+ {
+  "key": "w1216/03",
+  "plan": "w1216",
+  "n": 3,
+  "caption": "要塞から見下ろしたら、めっちゃ広い川！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]要塞から見下ろしたら、めっちゃ広い川！",
+  "bytes": 68
+ },
+ {
+  "key": "w1216/04",
+  "plan": "w1216",
+  "n": 4,
+  "caption": "次は要塞の洞窟に入ってみたら、ただの道やった！",
+  "emotion": "delighted",
+  "tts_text": "[delighted]次は要塞の洞窟に入ってみたら、ただの道やった！",
+  "bytes": 80
+ },
+ {
+  "key": "w1216/05",
+  "plan": "w1216",
+  "n": 5,
+  "caption": "道の先は崖のふちで、高所恐怖症が出た！",
+  "emotion": "nervous",
+  "tts_text": "[nervous]道の先は崖のふちで、高所恐怖症が出た！",
+  "bytes": 66
+ },
+ {
+  "key": "w1216/07",
+  "plan": "w1216",
+  "n": 7,
+  "caption": "崖から離れて進んだら、古い大砲が置いてあった！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]崖から離れて進んだら、古い大砲が置いてあった！",
+  "bytes": 80
+ },
+ {
+  "key": "w1216/08",
+  "plan": "w1216",
+  "n": 8,
+  "caption": "さらに、戦車やミサイルみたいなのまで並んでる！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]さらに、戦車やミサイルみたいなのまで並んでる！",
+  "bytes": 80
+ },
+ {
+  "key": "w1216/09",
+  "plan": "w1216",
+  "n": 9,
+  "caption": "古い要塞に戦車って、変やなと思ってたら……",
+  "emotion": "nervous",
+  "tts_text": "[nervous]古い要塞に戦車って、変やなと思ってたら……",
+  "bytes": 72
+ },
+ {
+  "key": "w1216/12",
+  "plan": "w1216",
+  "n": 12,
+  "caption": "日本の城、たとえば大阪城にティラノサウルスがおったら、アリ？ナシ？",
+  "emotion": "happy",
+  "tts_text": "[happy]日本の城、たとえば大阪城にティラノサウルスがおったら、アリ？ナシ？",
+  "bytes": 106
+ }
+]
