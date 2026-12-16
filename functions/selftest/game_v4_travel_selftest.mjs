@@ -1186,6 +1186,14 @@ const breaks = {
   "sim-k55": {why: "初めての都市の上乗せを K-55 の正本と違う値で読む",
     patches: B("game/v4/k.gen", "\"K-55\": 20,", "\"K-55\": 25,"),
     red: ["SIM-1", "SIM-2"]},
+  "sim-own": {why: "買って物語を終えていない行き先にも、レベルが届けば出せる（V-C02-2 の前の形）",
+    patches: {"game/v4/travel": [
+      ["open: lv >= cityLevel(i) && cityOwned4(s, c.id),", "open: lv >= cityLevel(i),"],
+      ["if (!cityOwned4(s, city.id))", "if (false)"]]},
+    red: ["SIM-1"]},
+  "sim-k33": {why: "行き先の値段を K-33 の正本と違う値で読む",
+    patches: B("game/v4/k.gen", "\"trip\": [0, 150, 300, 450, 600, 800]", "\"trip\": [0, 150, 350, 450, 600, 800]"),
+    red: ["SIM-1"]},
 };
 
 /* 対照の「赤くなる確かめ」は足の頭の名前（`TR-1` など）で書き、ここで確かめの名前に直す */
