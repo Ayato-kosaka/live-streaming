@@ -3,9 +3,9 @@
  * VS-19
  * 表4-0。決定の記録 0092）。棚と値段は `shelf.ts`。
  *
- * - `trip.buy` `{city}`: 旅歩きの棚の行き先をコインで買い、その街の物語を始める
+ * - `shelf.trip` `{city}`: 旅歩きの棚の行き先をコインで買い、その街の物語を始める
  *   （K-33 の `trip`）
- * - `dish.buy` `{dish}`: 美食家の棚の料理をコインで買い、その料理の物語を始める
+ * - `shelf.dish` `{dish}`: 美食家の棚の料理をコインで買い、その料理の物語を始める
  *   （K-33 の `dish`）
  * - `landmark.unveil` `{landmark}`: 島で建った名所の布を外し、その名所の物語を始める
  *   （コインは動かさない）
@@ -26,7 +26,7 @@ import {buyDish4, buyTrip4, shelfView4, unveil4} from "../shelf";
 const ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 const tripOp = defineOp<{city: string}>({
-  type: "trip.buy",
+  type: "shelf.trip",
   hobby: "travel",
   parse: (b) => typeof b.city === "string" && findCity(b.city) ?
     {city: b.city} : null,
@@ -38,7 +38,7 @@ const tripOp = defineOp<{city: string}>({
 });
 
 const dishOp = defineOp<{dish: string}>({
-  type: "dish.buy",
+  type: "shelf.dish",
   hobby: "gourmet",
   parse: (b) => typeof b.dish === "string" && !!RARITY4[b.dish] ?
     {dish: b.dish} : null,

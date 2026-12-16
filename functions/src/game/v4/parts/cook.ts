@@ -66,7 +66,7 @@ import {
   type CookPlan,
 } from "../cook";
 import {day4} from "../day";
-import {startItem4, storyId4} from "../items";
+import {itemStarted4, startItem4, storyId4} from "../items";
 import {defineOp, type Ctx4, type Part4} from "../engine";
 import {K} from "../k.gen";
 import {
@@ -357,7 +357,11 @@ const buyOp = defineOp<{recipe: string}>({
   run(s, b) {
     const r = recipe4(b.recipe);
     if (!r) return {ok: false, why: "bad-request"};
-    if ((s.recipes ?? []).includes(r.id)) return {ok: false, why: "owned"};
+    const story = storyId4("recipe", r.id);
+    // 持っている・物語のあいだ（買ってある）は、持っている扱いで断る
+    if ((s.recipes ?? []).includes(r.id) || itemStarted4(s, story)) {
+      return {ok: false, why: "owned"};
+    }
     /* 物語で開くレシピはレシピ屋で売らない（V-C03-7・物語の仕様 VS-19） */
     if (r.story) return {ok: false, why: "story"};
     if (!shelf(s).some((x) => x.id === r.id)) {
@@ -366,7 +370,6 @@ const buyOp = defineOp<{recipe: string}>({
     const price = recipePrice4(r);
     if ((Number(s.coins) || 0) < price) return {ok: false, why: "coins"};
     /* 買うと、そのレシピの物語が始まる。レシピは物語の最後の手順で開く（V-C03-7・VS-19。決定の記録 0092） */
-    const story = storyId4("recipe", r.id);
     if (!startItem4(s, story)) return {ok: false, why: "owned"};
     s.coins = (Number(s.coins) || 0) - price;
     return {ok: true, got: {bought: {recipe: r.id, coins: price, story}},

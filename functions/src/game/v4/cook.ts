@@ -86,9 +86,9 @@ export type Recipe4 = {
   /** 最初のレシピ（はじめの配りもの。K-66 の `recipe`。V-B04-3） */
   starter: boolean;
   /**
-   * 章が渡すレシピか（V-C03-7。`content4.ts` の `CHAPTER_ITEMS4.recipe`。第3話の暗殺者のパスタ）。印のあるレ
-   * シピは
-   * 章が物語を兼ね、レシピ屋に並ばず、コインで買えない。ほかのレシピは、買うと物語が始まる（`items.ts`）
+   * 章が渡すレシピか（V-C03-7。`content4.ts` の `CHAPTER_ITEMS4.recipe` の第3話の暗殺者のパスタと、
+   * はじめの配りもののレシピ〈K-66〉。`items.ts` の `chapterGiven4`）。印のあるレシピは渡す章が物語を
+   * 兼ね、レシピ屋に並ばず、コインで買えない。ほかのレシピは、買うと物語が始まる（`items.ts`）
    */
   story: boolean;
   /**
@@ -147,14 +147,14 @@ export const RECIPES4: readonly Recipe4[] = GAME_RECIPES.map((r) => ({
   tier: Math.min(TIERS, Math.max(1, recipeLevel(r.slug))),
   uses: swapCityFoods(r.slug, foodsOf(r.uses)),
   starter: r.slug === STARTER,
-  story: !!CHAPTER_ITEMS4.recipe[r.slug],
+  story: !!CHAPTER_ITEMS4.recipe[r.slug] || r.slug === STARTER,
   pet: PET_FOOD4[r.slug]?.ok === true,
 })).concat(NEW_DISHES4.map((d) => ({
   id: d.id,
   tier: Math.min(TIERS, Math.max(1, d.tier)),
   uses: {...d.uses},
   starter: d.id === STARTER,
-  story: !!CHAPTER_ITEMS4.recipe[d.id],
+  story: !!CHAPTER_ITEMS4.recipe[d.id] || d.id === STARTER,
   pet: PET_FOOD4[d.id]?.ok === true,
 })));
 
@@ -570,7 +570,8 @@ export function recipePrice4(r: Recipe4): number {
 export function shelf(s: Life4): Recipe4[] {
   const lv = cookLevel(s);
   const own = new Set(s.recipes ?? []);
-  return RECIPES4.filter((r) => !own.has(r.id) && !r.story && r.tier <= lv)
+  // 章が渡すレシピ（印のあるレシピ）と、並ぶのを待つ物語は `shelfReady4` が外す
+  return RECIPES4.filter((r) => !own.has(r.id) && r.tier <= lv)
     .filter((r) => shelfReady4(s, storyId4("recipe", r.id)))
     .sort((a, b) => a.tier - b.tier);
 }

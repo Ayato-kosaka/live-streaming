@@ -34,6 +34,7 @@ import {
   load,
   makeDb,
   runAll,
+  ownAll,
 } from "./game_harness.mjs";
 
 build();
@@ -160,7 +161,7 @@ const me = (env, raw, c = ctx()) => env.en.me4(raw, c, env.reg).s;
  * @return {object} 書類
  */
 function quiet(env, c = ctx(), lv = 1) {
-  const s = env.en.fresh4(c.uid, c.now);
+  const s = ownAll(env.en.fresh4(c.uid, c.now), c.now);
   s.daily = {day: env.day.day4(c.now), at: c.now, tasks: []};
   s.intro = {done: Object.fromEntries(env.K["K-77"].map((x) => [x.ev, c.now])), seen: {}};
   s.xp = {...s.xp, travel: env.K["K-51"].cum[lv - 1]};
@@ -319,7 +320,8 @@ add("TR-4 同時に出せる数は島の旅枠の数。旅枠は一人ずつで�
   await f.db.doc(`gameIsland/${ISL}`).set({island: ISL, open: {"hen-2": T0 - DAY}});
   f.stats.writes.length = 0;
   for (const who of ["Bearer owner", "Bearer t"]) {
-    for (const city of ["tirana", "skopje"]) {
+    // 口が作る始めた人の書類が持つ行き先は、第2話が渡すティラナだけ（ほかはレシピ屋で買う。決定の記録 0092）
+    for (const city of ["tirana", "tirana"]) {
       const r = await call("POST", "/game/v4/act", who, {...go(city, "walk"), op: newOp()});
       need(r.status === 200 && r.body.ok, `${who}: ${city} へ出せない（${r.status}・${r.body.why}）`);
     }
@@ -342,7 +344,8 @@ add("TR-5 画面には都市・乗り物・かかる時間と帰る時刻だけ�
   need(same(Object.keys(a.got.sent).sort(), ["city", "endsAt", "ride", "slot"]), "出したときに中身を返した");
   need(same(Object.keys(v.trips[0]).sort(), ["city", "endsAt", "old", "ready", "ride", "slot", "startedAt"]),
     `出ている旅に余計な欄: ${Object.keys(v.trips[0]).join(",")}`);
-  need(v.cities.every((c) => same(Object.keys(c).sort(), ["id", "lv", "name", "open", "rares"])) &&
+  // owned: 行き先を持っているか（レシピ屋で買って物語を終えたか。決定の記録 0092）。数や確率ではない
+  need(v.cities.every((c) => same(Object.keys(c).sort(), ["id", "lv", "name", "open", "owned", "rares"])) &&
     v.rides.every((r) => same(Object.keys(r).sort(), ["id", "lv", "min", "name", "open"])),
     "都市・乗り物に数や確率の欄が在る");
   const txt = JSON.stringify(whole);
@@ -728,7 +731,7 @@ add("XP-3 J-7 の答えが B になっても、K-51 の差し替えだけで、�
  * @return {object} 書類
  */
 function introAt(env, c) {
-  const s = env.en.fresh4(c.uid, c.now);
+  const s = ownAll(env.en.fresh4(c.uid, c.now), c.now);
   s.daily = {day: env.day.day4(c.now), at: c.now, tasks: [
     {id: "d0", type: "trip", target: null, need: 1, n: 0, done: null, op: null}]};
   s.intro = {done: {pick: c.now, shake: c.now}, seen: {}};

@@ -265,6 +265,8 @@ export const SHELF_AFTER4: Readonly<Record<string, string>> = {
  * @return {boolean} 並べてよければ true
  */
 export function shelfReady4(s: Life4, story: string): boolean {
+  const it = parseStory4(story);
+  if (!it || chapterGiven4(it)) return false; // 章が渡す中身は並べない（V-C03-7）
   if (itemStarted4(s, story) || itemDone4(s, story)) return false;
   const after = SHELF_AFTER4[story];
   return !after || itemTime4(s, after, after) !== null;

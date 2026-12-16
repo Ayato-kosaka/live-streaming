@@ -37,6 +37,7 @@ import {
   load,
   makeDb,
   runAll,
+  ownAll,
 } from "./game_harness.mjs";
 
 build();
@@ -178,7 +179,7 @@ const me = (env, raw, c = ctx()) => env.en.me4(raw, c, env.reg).s;
  * @return {object} 書類
  */
 function quiet(env, c = ctx(), open = true) {
-  const s0 = env.en.fresh4(c.uid, c.now);
+  const s0 = ownAll(env.en.fresh4(c.uid, c.now), c.now);
   s0.daily = {day: env.day.day4(c.now), at: c.now, tasks: []};
   const s = me(env, s0, c);
   if (open) s.hobbies = {...s.hobbies, photo: {at: c.now, by: "level"}};
@@ -451,7 +452,8 @@ add("PH-4 3回とも外れなら写真は得られず、正体も明かさない
     `3回とも外れたのに何かを得た: ${JSON.stringify(miss.got)}`);
   need(same(miss.s.bag, s0.bag) && same(miss.s.dex, s0.dex) && same(miss.s.xp, s0.xp) && !miss.s.play?.photo,
     "3回とも外れたのに書類が動いた");
-  need(!JSON.stringify(miss.f).includes(planIn(miss.a.s).lm), "3回とも外れたのに正体を返した");
+  // 書類（`s`）は口から返さない。持っている名所は書類の物語の記録に在る（決定の記録 0092）ので、返す欄だけを見る
+  need(!JSON.stringify({...miss.f, s: null}).includes(planIn(miss.a.s).lm), "3回とも外れたのに正体を返した");
   /* 星2・外れ・星1 → いちばん良い星2 */
   const c2 = ctx({seed: 32, now: T0 + H});
   const s1 = quiet(env, c2);
@@ -1034,7 +1036,7 @@ const breaks = {
     red: ["PH-1"]},
   "ph-zero": {why: "島で建った名所を見ず、全部の名所から引く（名所が0でも始められる）",
     patches: M(B("game/v4/photo", "if (!((_a = s.play) === null || _a === void 0 ? void 0 : _a.photo) && !builtOf(world).length)\n        return { why: \"no-landmark\" };", ""),
-      B("game/v4/photo", "const pool = landmarkPool4(world, lv);", "const pool = landmarkPool4(Object.assign({}, world, { built: undefined, landmarks: 99 }), lv);")),
+      B("game/v4/photo", "const pool = landmarkPool4(world, lv, unveiledOf4(s, world));", "const pool = landmarkPool4(Object.assign({}, world, { built: undefined, landmarks: 99 }), lv);")),
     red: ["PH-2", "PH-7", "WD-1"]},
   "ph-unlock": {why: "習熟度で開く名所（K-39 の unlockLvStep）を見ない",
     patches: B("game/v4/photo", ".filter((m) => lv >= unlockLv(m.order))", ""),

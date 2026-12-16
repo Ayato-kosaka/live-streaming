@@ -47,7 +47,7 @@
  */
 
 import {itemCount4} from "./bag";
-import {bookKind4, type BookPart4} from "./book";
+import {bookKind4, firstDex, type BookPart4} from "./book";
 import {giveRecipe, recipe4} from "./cook";
 import {
   ITEM_FIXED_STEPS4,
@@ -67,6 +67,7 @@ import {
   otherOf,
   stepProgress,
 } from "./level";
+import {dexBonus, gainHobbyXp} from "./mastery";
 import {bringPet4} from "./pet";
 import {HOBBIES4, type Life4} from "./shape";
 
@@ -642,6 +643,9 @@ export function takeStep(
     } else if (it.kind === "pet") {
       // 迎えた子を連れて帰る（V-C09-1。迎えたときにコインを払ってある）。もう連れていれば何もしない
       if (!bringPet4(s, it.id, now)) had = it.id;
+      else if (firstDex(s, `p:${it.id}`, now)) {
+        gainHobbyXp(s, "pet", dexBonus()); // 図鑑に初めて載った上乗せ（K-55）
+      }
     }
     // 行き先・料理・名所は、物語を終えた記録（`story.done[<物語の id>]`）が「持っている」になる（`items.ts`）
   }

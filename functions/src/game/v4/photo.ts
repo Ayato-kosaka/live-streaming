@@ -156,22 +156,25 @@ export function unveiledOf4(s: Life4, world: World4): Set<string> {
     .filter((id) => itemDone4(s, storyId4("landmark", id))));
 }
 
-/** 建った名所1つの布の様子（`veil`: 布をかぶっている・`story`: 布を外して物語のあいだ・`open`: 撮れる） */
-export type Veil4 = {id: string; state: "veil" | "story" | "open"};
+/** 建った名所1つの布の様子（`veil`: 布をかぶっている・`story`: 布を外して物語のあいだ） */
+export type Veil4 = {id: string; state: "veil" | "story"};
 
 /**
- * **建った名所の布の様子**（本人ごと。建った名所は布をかぶって立ち、布を外すと物語が始まる。V-F01-1）。
+ * **まだ撮れない、建った名所の布の様子**（本人ごと。建った名所は布をかぶって立ち、布を外すと物語が始まる。
+ * V-F01-1）。物語を終えた名所（撮れる名所）は返さない（撮っているあいだに、撮れる名所の id を口から
+ * 返さない。LK-1）。
  * @param {Life4} s 書類
  * @param {World4} world 島の様子
  * @return {Veil4[]} 建つ順
  */
 export function veilsOf4(s: Life4, world: World4): Veil4[] {
-  return builtOf(world).map((m) => {
+  const out: Veil4[] = [];
+  for (const m of builtOf(world)) {
     const S = storyId4("landmark", m.plot.id);
-    const state = itemDone4(s, S) ? "open" :
-      itemStarted4(s, S) ? "story" : "veil";
-    return {id: m.plot.id, state};
-  });
+    if (itemDone4(s, S)) continue;
+    out.push({id: m.plot.id, state: itemStarted4(s, S) ? "story" : "veil"});
+  }
+  return out;
 }
 
 /**

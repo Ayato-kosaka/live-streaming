@@ -60,7 +60,7 @@ import {
 import {itemDone4, itemStarted4, startItem4, startedItems4, storyId4} from
   "./items";
 import {K} from "./k.gen";
-import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
+import {gainHobbyXp, hobbyLevel4} from "./mastery";
 import {parseDishKey} from "./quality";
 import {type Life4, type PetState4} from "./shape";
 
@@ -310,10 +310,11 @@ export function adopt4(s: Life4, id: string):
 }
 
 /** 連れて帰った結果（物語の最後の手順。`bonus` は図鑑に初めて載った上乗せ K-55。V-E03-6・移行の文書 表2-15） */
-export type Brought4 = {pet: string; bonus: number};
+export type Brought4 = {pet: string};
 
 /**
- * **連れて帰る**（物語の最後の手順 `reward:pet:<ペット>`。V-C09-1）: `pets` に入れ、様子を置き、図鑑に載せる。
+ * **連れて帰る**（物語の最後の手順 `reward:pet:<ペット>`。V-C09-1）: `pets` に入れ、様子を置く。
+ * 図鑑に載せるのは物語の手順の側（`story.ts`。図鑑を書く操作は `story.step`）。
  * もう連れていれば何もしない。コインは迎えたときに払ってある（ここでは動かさない）。
  * @param {Life4} s 書類（書き換える）
  * @param {string} id ペット
@@ -326,9 +327,7 @@ export function bringPet4(s: Life4, id: string, now: number): Brought4 | null {
   if (pets.includes(id)) return null;
   s.pets = [...pets, id];
   s.petState = {...s.petState, [id]: newPet4(now)};
-  const bonus = firstDex(s, `p:${id}`, now) ?
-    gainHobbyXp(s, "pet", dexBonus()).xp : 0;
-  return {pet: id, bonus};
+  return {pet: id};
 }
 
 /** 世話をした結果（`got.cared`） */
