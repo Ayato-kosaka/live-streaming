@@ -25,10 +25,11 @@ from pathlib import Path
 # YouTube にログインしている Cookie が持つ名前（Google のアカウントの印）。値は読まない
 LOGIN_NAMES = ("LOGIN_INFO", "SID", "HSID", "SSID", "APISID", "SAPISID",
                "__Secure-1PSID", "__Secure-3PSID", "__Secure-1PAPISID", "__Secure-3PAPISID")
-# **ログインの本体（セッション）。** これが1つも無ければログアウトしている。
-# LOGIN_INFO は YouTube がログアウトのあとも残すので、それだけ残っていても数えない
-# （2026-12-16 の Secret がこの形だった。10種類のうち 2 種類が残り、本体は 0）
-SESSION_NAMES = ("SID", "__Secure-1PSID", "__Secure-3PSID", "SAPISID", "__Secure-3PAPISID")
+# **yt-dlp がログインの要求を作るのに使う印。** yt-dlp は SAPISID の類から認証のヘッダ
+# （SAPISIDHASH）を作るので、これが1つも無いと、ほかの印が残っていてもログインしていない
+# 扱いで YouTube に行く（ボット確認で門前払いになる）。2026-12-16 の Secret は、10種類の
+# うち2種類だけが残り、行は 28 → 20 と、ちょうど8行減っていた
+AUTH_NAMES = ("SAPISID", "__Secure-1PAPISID", "__Secure-3PAPISID")
 
 
 def scan(text: str) -> tuple[set[str], int | None, int]:
@@ -66,8 +67,8 @@ def report(path: Path, now: float | None = None) -> tuple[str, bool]:
     found, soonest, yt = scan(path.read_text(encoding="utf-8", errors="replace"))
     now = time.time() if now is None else now
     head = (f"Cookie のログインの印: {len(found)}/{len(LOGIN_NAMES)} 種類・"
-            f"うちセッションの本体 {len(found & set(SESSION_NAMES))}/{len(SESSION_NAMES)}（youtube.com の行 {yt}）")
-    if not found & set(SESSION_NAMES):
+            f"うち yt-dlp が認証に使う印 {len(found & set(AUTH_NAMES))}/{len(AUTH_NAMES)}（youtube.com の行 {yt}）")
+    if not found & set(AUTH_NAMES):
         return head + "。YOUTUBE_COOKIES がログアウトしている。取り直しが要る（docs/shorts.md 5章）", False
     when = time.strftime("%Y-%m-%d", time.gmtime(soonest)) if soonest else "期限なし"
     stale = " ※もう切れている" if soonest and soonest < now else ""
