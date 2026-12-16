@@ -5,7 +5,7 @@
  *     node site/selftest/story_script_selftest.mjs
  *     BREAK=drop node site/selftest/story_script_selftest.mjs   # 守りを1つ外した写しで回す → 1
  *
- * ## 何を見ているか（足は8本）
+ * ## 何を見ているか（足は9本）
  *
  *  1. steps      台本の手順と、サーバーの章の骨組み（`functions/src/game/v4/story.ts` の `STORY`）が過不足なく一致する。
  *                画面が送る手順（`guide` 以外）が `STEP_IDS` と過不足なく一致し、手順の種類が id の頭と合う。章の題も過不足なし
@@ -21,6 +21,10 @@
  *                章が渡す中身の場面（第2話・第3話の中）のどれにも台本があり、
  *                どの物語にも題がある（**足りない台本 0**。送るだけの手順に置き換わったまま公開しない。VS-21）。思い出の場面の
  *                配信の日・動画 ID・時刻・本人の一言が、仕様の表4-3〜表4-7 と、物語ごとに並びの順で一致する（その場で読む）
+ *  9. transcript 思い出の場面の本人の一言が、文字起こしの原文と一致する。画面の台本（`script.ts`）と台本（`tools/game/story/scenario.js`）の
+ *                どの一言も、原文の表（`tools/game/story/quotes.tsv`）に同じ動画・時刻・字で在り、表のどの一言も、文字起こし
+ *                （`streams/`。`‹h:mm:ss›` の印を外した字）の「原文の行」に字のまま在り、その行が場面の時刻の前後30秒に掛かる。
+ *                どちらの台本にも当たらない行も無い（誤変換を直した字・「……」でつないだ字・別の時刻の言葉・読み上げたチャットを通さない）
  *
  * 台本（`script.ts`・`left.ts`）とサーバーの章の骨組み（`story.ts` と、それが読む `bag`・`k.gen`・`level`・`shape`）を
  * **その場で tsc に通して**読む（`gamev4_selftest.mjs` と同じ手）。写しを置くと、本体を直したのに確かめが古いまま通る。
@@ -37,6 +41,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFil
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { runInNewContext } from "node:vm";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
@@ -57,6 +62,21 @@ const SERVER_ENTRY = join(ROOT, "functions", "src", "game", "v4", "story.ts");
 /** 物語で増える中身の全部の入口（`allItemStories4`）。手順の並びは同じ置き場の `items.ts`（`itemSteps4`） */
 const SHELF_ENTRY = join(ROOT, "functions", "src", "game", "v4", "shelf.ts");
 const SPEC = readFileSync(join(ROOT, "docs", "island-game-v4-story.md"), "utf8");
+/**
+ * 台本の外で一言を持つもの（tsc に通さない）。原文の表と台本 `scenario.js`（思い出の場面の写しの元。VS-24）。
+ * 対照はここも壊せる（`build` の `ctl[2]` がこの鍵なら、こちらを書き換える）
+ */
+const AUX_SRC = {
+  "quotes.tsv": readFileSync(join(ROOT, "tools", "game", "story", "quotes.tsv"), "utf8"),
+  "scenario.js": readFileSync(join(ROOT, "tools", "game", "story", "scenario.js"), "utf8"),
+};
+/** 配信の一覧（動画 ID → 文字起こしの置き場の stem） */
+const STEMS = new Map(
+  readFileSync(join(ROOT, "streams", "manifest.tsv"), "utf8").split("\n").slice(1).filter(Boolean).map((l) => {
+    const c = l.split("\t");
+    return [c[0], c[2]];
+  }),
+);
 
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
 const CONTROLS = [
@@ -64,7 +84,8 @@ const CONTROLS = [
   ["guide", "steps", "script.ts", '"go:busstop": { kind: "go",', '"go:busstop": { kind: "guide",'],
   ["goby", "steps", "script.ts", 'c5p: { who: "bird", text: "歩き回ると', 'c5x: { who: "bird", text: "歩き回ると'],
   ["at", "memory", "script.ts", 'video: "nb2Cg9rmlM0", at: 930', 'video: "nb2Cg9rmlM0", at: 900'],
-  ["quote", "memory", "script.ts", 'quotes: ["最後の1席になんとか間に合った"]', 'quotes: ["最後の1席に間に合った"]'],
+  /* 表3-1 の一言を台本から落とす（落とした一言は台本 scenario.js に残るので、原文の表の足は通る） */
+  ["quote", "memory", "script.ts", 'quotes: ["弟頑張れ。弟頑張れ", "食べさせてあげたいのに"]', 'quotes: ["食べさせてあげたいのに"]'],
   ["comments", "no-chat", "script.ts", 'video: "-XSFRIeEpSw", at: 60,', 'video: "-XSFRIeEpSw", at: 60, ...({ comments: ["いいね"] } as object),'],
   ["answer", "no-answer", "script.ts", 'hint: "ペットボトル1本で、コップ1杯と3分の1" },', 'hint: "ペットボトル1本で、コップ1杯と3分の1", ...({ answer: "375ml" } as object) },'],
   ["rename", "npc", "script.ts", 'name: "シェフおじ"', 'name: "シェフのおじさん"'],
@@ -74,9 +95,17 @@ const CONTROLS = [
   ["item-drop", "items", "script.ts", '"reward:trip:sofia":', '"reward:trip:sofias":'],
   /* 中身の物語の思い出の場面の時刻を、表4-4 とずらす */
   ["item-at", "items", "script.ts", 'video: "4izd3enURM8", at: 2010', 'video: "4izd3enURM8", at: 2000'],
+  /* 画面の台本に、同じ配信の9分あとの言葉を「…」でつないだ一言（前の台本に在った字。原文の表に無い）を足す */
+  ["tr-script", "transcript", "script.ts", 'quotes: ["最後の1席になんとか間に合った"]', 'quotes: ["最後の1席になんとか間に合った", "1900人行きました…そして出発しました"]'],
+  /* 台本 scenario.js の一言を、誤変換を直した字（原文の表に無い）に戻す */
+  ["tr-scenario", "transcript", "scenario.js", "「めちゃくちゃうまい。めちゃくちゃ美味しいわ」", "「外カリッカリで中ふわふわ。めちゃくちゃうまい」"],
+  /* 原文の表の一言を、原文の行に無い字（言い換え）にする。台本と表を同じに直しても、文字起こしに無ければ落ちる */
+  ["tr-word", "transcript", "quotes.tsv", "0:01:00\t結構好きかもしれん", "0:01:00\t結構好きかもしれない"],
+  /* 原文の表の原文の行を、場面の時刻の前後30秒の外（6分あと）にする */
+  ["tr-far", "transcript", "quotes.tsv", "1:51:00\t食べさせてあげたいのに", "1:57:00\t食べさせてあげたいのに"],
 ];
 
-const LEGS = ["steps", "memory", "no-chat", "no-answer", "npc", "words", "wait-left", "items"];
+const LEGS = ["steps", "memory", "no-chat", "no-answer", "npc", "words", "wait-left", "items", "transcript"];
 
 /**
  * TS の一式をその場で tsc に通して読む。
@@ -100,17 +129,16 @@ async function compile(tag, files) {
 
 /** 台本の写しを組む。`ctl` は外す守り（null なら素のまま） */
 async function build(ctl) {
+  const broken = (f, src) => {
+    if (!ctl || ctl[2] !== f) return src;
+    const n = src.split(ctl[3]).length - 1;
+    if (n !== 1) throw new Error(`対照 ${ctl[0]}: 書き換える字が ${n} か所（1か所のはず）`);
+    return src.replace(ctl[3], ctl[4]);
+  };
   const files = {};
-  for (const f of FILES) {
-    let src = SRC[f];
-    if (ctl && ctl[2] === f) {
-      const n = src.split(ctl[3]).length - 1;
-      if (n !== 1) throw new Error(`対照 ${ctl[0]}: 書き換える字が ${n} か所（1か所のはず）`);
-      src = src.replace(ctl[3], ctl[4]);
-    }
-    files[f] = src;
-  }
-  return { m: await compile(ctl ? ctl[0] : "clean", files), texts: [...Object.values(files), ...VIEW_SRC] };
+  for (const f of FILES) files[f] = broken(f, SRC[f]);
+  const aux = Object.fromEntries(Object.entries(AUX_SRC).map(([f, src]) => [f, broken(f, src)]));
+  return { m: await compile(ctl ? ctl[0] : "clean", files), texts: [...Object.values(files), ...VIEW_SRC], aux };
 }
 
 /**
@@ -228,6 +256,77 @@ if (T21.length < 5 || T31.length < 8 || T41.length < 9 || T_ITEMS.size < 50) {
   process.exit(2);
 }
 
+/* ======================================================= 文字起こしと原文の表を読む */
+
+/** 秒 → `h:mm:ss` */
+const hms = (sec) => `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+
+/** `h:mm:ss` → 秒（読めなければ NaN） */
+function secOf(t) {
+  const m = /^(\d+):(\d{2}):(\d{2})$/.exec(t ?? "");
+  return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : NaN;
+}
+
+/** 文字起こしは対照で変えないので、動画ごとに一度だけ読む */
+const TRANSCRIPTS = new Map();
+
+/**
+ * 動画の文字起こしの行（`streams/YYYY/MM/<stem>.transcript.txt`）。行の頭の秒（30秒の窓の頭）と、言った秒の印
+ * `‹h:mm:ss›` を外した字（`python/stream_text.py` の `unmark` と同じ）。文字起こしが無ければ null
+ * @param {string} video 動画 ID
+ * @return {{at: number, text: string}[] | null} 行
+ */
+function transcriptOf(video) {
+  if (TRANSCRIPTS.has(video)) return TRANSCRIPTS.get(video);
+  const stem = STEMS.get(video);
+  const file = stem ? join(ROOT, "streams", `${stem}.transcript.txt`) : null;
+  let lines = null;
+  if (file && existsSync(file)) {
+    lines = [];
+    for (const l of readFileSync(file, "utf8").split("\n")) {
+      const m = /^\[(\d+:\d{2}:\d{2})\] (.*)$/.exec(l);
+      if (m) lines.push({ at: secOf(m[1]), text: m[2].replace(/‹\d+:\d{2}:\d{2}›/g, "") });
+    }
+  }
+  TRANSCRIPTS.set(video, lines);
+  return lines;
+}
+
+/**
+ * 原文の表（`tools/game/story/quotes.tsv`。`#` の行と見出しを除く）
+ * @param {string} tsv 表の字
+ * @return {{scene: string, video: string, line: string, quote: string}[]} 行
+ */
+function quoteRows(tsv) {
+  return tsv
+    .split("\n")
+    .filter((l) => l && !l.startsWith("#"))
+    .slice(1)
+    .map((l) => {
+      const [scene, video, line, quote] = l.split("\t");
+      return { scene, video, line, quote: quote ?? "" };
+    });
+}
+
+/**
+ * 台本 `scenario.js`（ブラウザで `window.SCENARIO` に入れる字）の思い出の場面の一言。動画と時刻は「配信のこの場面を見る」のリンクから
+ * @param {string} src 台本の字
+ * @return {{where: string, video: string, at: number, quote: string}[]} 一言
+ */
+function scenarioQuotes(src) {
+  const window = {};
+  runInNewContext(src, { window });
+  const out = [];
+  for (const c of window.SCENARIO.chapters) {
+    for (const s of c.steps) {
+      if (s.t !== "memory" || !s.card) continue;
+      const url = (s.card.links ?? []).map((l) => /youtube\.com\/watch\?v=([\w-]+)&t=(\d+)s/.exec(l.url)).find(Boolean);
+      for (const q of (s.card.quote ?? "").matchAll(/「([^」]*)」/g)) out.push({ where: c.id, video: url?.[1] ?? "", at: url ? +url[2] : NaN, quote: q[1] });
+    }
+  }
+  return out;
+}
+
 /* ======================================================= 見る */
 
 /** 台本の値を全部たどる（鍵と字） */
@@ -249,7 +348,7 @@ let CHECKS = 0;
 /** 素のままの台本で数えた、足りない台本の数（出す1行のため） */
 let MISSING = null;
 
-function check({ m, texts }) {
+function check({ m, texts, aux }) {
   const bad = Object.fromEntries(LEGS.map((l) => [l, []]));
   const ok = (leg, cond, what) => {
     CHECKS++;
@@ -434,6 +533,51 @@ function check({ m, texts }) {
         ok("items", mm.date === row.date && mm.video === row.video && mm.at === row.at, `${st} の場面 ${mm.date}・${mm.video}・${mm.at} 秒（表 ${row.date}・${row.video}・${row.at} 秒）`);
         for (const q of row.quotes) ok("items", mm.quotes.includes(q), `${st} に本人の一言「${q}」が無い（言い換えない。VS-24）`);
       });
+    }
+  }
+
+  /* 9. transcript */
+  {
+    const rows = quoteRows(aux["quotes.tsv"]);
+    /* 表は動画と字で引く（場面の時刻は台本のものを使う。表に時刻を写すと、台本を直したのに表が古いまま通る） */
+    const key = (video, quote) => `${video}\t${quote}`;
+    const table = new Map(rows.map((r) => [key(r.video, r.quote), r]));
+    ok("transcript", table.size === rows.length, `原文の表に、同じ動画の同じ一言が2行ある`);
+    const used = new Set();
+    const want = (where, video, at, quote) => {
+      const r = table.get(key(video, quote));
+      ok("transcript", !!r, `${where}: 一言「${quote}」（${video} ${hms(at)}）が原文の表に無い（文字起こしの字のまま、場面の時刻の前後30秒の原文を置く）`);
+      if (!r) return;
+      used.add(r);
+      /* 行の窓は [t, t+30)。場面の時刻の前後30秒 [at-30, at+30] に掛かる行だけ */
+      const t = secOf(r.line);
+      ok("transcript", t <= at + 30 && t + 30 >= at - 30, `${where}: 一言「${quote}」の原文の行 ${r.line} が、場面の時刻 ${hms(at)} の前後30秒に掛からない`);
+    };
+    for (const [id, s] of Object.entries(m.STEPS)) {
+      if (s.kind === "memory") for (const q of s.memory.quotes) want(id, s.memory.video, s.memory.at, q);
+    }
+    const chapters = new Set();
+    for (const x of scenarioQuotes(aux["scenario.js"])) {
+      chapters.add(x.where);
+      want(`scenario.js ${x.where}`, x.video, x.at, x.quote);
+    }
+    for (const r of rows) {
+      const where = `原文の表 ${r.scene}「${r.quote}」`;
+      ok("transcript", used.has(r), `${where} が、どちらの台本の一言にも当たらない`);
+      const sc = /^scenario:(.+)$/.exec(r.scene)?.[1];
+      ok("transcript", sc ? chapters.has(sc) : m.STEPS[r.scene]?.kind === "memory", `${where} の場面が、どちらの台本の思い出の場面にも無い`);
+      const lines = transcriptOf(r.video);
+      if (!lines) {
+        ok("transcript", false, `${where}: ${r.video} の文字起こしが streams/ に無い`);
+        continue;
+      }
+      const i = lines.findIndex((l) => l.at === secOf(r.line));
+      ok("transcript", i >= 0, `${where}: 文字起こしに原文の行 ${r.line} が無い`);
+      if (i < 0) continue;
+      /* 行をまたぐ一言は、この行で言い始めて次の行へ続くものだけ */
+      const here = lines[i].text;
+      const j = (here + (lines[i + 1]?.text ?? "")).indexOf(r.quote);
+      ok("transcript", r.quote.length > 0 && j >= 0 && j < here.length, `${where}: 原文の行 ${r.line} の字に無い（言い換え・誤変換の直し・「……」のつなぎを置かない）`);
     }
   }
 
