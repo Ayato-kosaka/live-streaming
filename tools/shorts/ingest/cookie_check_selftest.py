@@ -1,0 +1,63 @@
+"""cookie_check.py の見張り。偽の Cookie の写しで、ログインの印を数え分けるか・値を出さないかを見る。
+
+    python3 tools/shorts/ingest/cookie_check_selftest.py
+"""
+from __future__ import annotations
+
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cookie_check as cc  # noqa: E402
+
+SECRET = "zz-do-not-print-zz"
+
+
+def row(domain: str, name: str, exp: int = 1900000000, http_only: bool = False) -> str:
+    head = "#HttpOnly_" if http_only else ""
+    return f"{head}{domain}\tTRUE\t/\tTRUE\t{exp}\t{name}\t{SECRET}"
+
+
+def main() -> int:
+    bad: list[str] = []
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "c.txt"
+        # ログインしている写し（HttpOnly の行も数える）
+        p.write_text("# Netscape HTTP Cookie File\n" + "\n".join([
+            row(".youtube.com", "VISITOR_INFO1_LIVE"),
+            row(".youtube.com", "SID", 1800000000),
+            row(".youtube.com", "__Secure-3PSID", http_only=True),
+            row(".youtube.com", "LOGIN_INFO", http_only=True),
+            row(".google.com", "SID"),
+        ]) + "\n")
+        line, ok = cc.report(p, now=1700000000)
+        if not ok or "3 種類" not in line:
+            bad.append(f"ログインの写しを数え損ねた: {line}")
+        if "2027-01-15" not in line:
+            bad.append(f"いちばん早い期限を出していない: {line}")
+        if SECRET in line:
+            bad.append("値を出した")
+        # ログアウトした写し（youtube の行はあるが印が無い。google.com の SID は数えない）
+        p.write_text("\n".join([row(".youtube.com", "VISITOR_INFO1_LIVE"), row(".youtube.com", "YSC"),
+                                row(".google.com", "SID")]) + "\n")
+        line, ok = cc.report(p)
+        if ok or "0 種類" not in line or "youtube.com の行 2" not in line:
+            bad.append(f"ログアウトを見分けていない: {line}")
+        # 切れた印
+        p.write_text(row(".youtube.com", "SID", 1600000000) + "\n")
+        line, ok = cc.report(p, now=1700000000)
+        if "もう切れている" not in line:
+            bad.append(f"切れた期限を言っていない: {line}")
+        # 写しが無い
+        line, ok = cc.report(Path(d) / "none.txt")
+        if ok:
+            bad.append("写しが無いのに印ありと言った")
+    for b in bad:
+        print("NG", b)
+    print("cookie_check: " + ("OK" if not bad else f"{len(bad)} 件落ちた"))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
