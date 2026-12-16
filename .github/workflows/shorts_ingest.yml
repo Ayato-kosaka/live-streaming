@@ -143,7 +143,7 @@ jobs:
         timeout-minutes: 12
         run: |
           R="bash tools/shorts/ingest/retry.sh"
-          $R 180 python3 -m pip install --quiet --upgrade yt-dlp yt-dlp-ejs bgutil-ytdlp-pot-provider
+          $R 180 python3 -m pip install --quiet --upgrade 'yt-dlp>=2026.12.12' yt-dlp-ejs bgutil-ytdlp-pot-provider
           python3 -m yt_dlp --version
           $R 90 bash -c 'rm -rf /tmp/bgutil && git clone --depth 1 --branch 2.0.0 \
             https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git /tmp/bgutil'
@@ -163,6 +163,8 @@ jobs:
             grep -q "youtube" /tmp/clip_cookies.txt || printf '%s' "$CK" > /tmp/clip_cookies.txt
             echo "CLIP_COOKIES_FILE=/tmp/clip_cookies.txt" >> "$GITHUB_ENV"
             echo "Cookie あり（$(wc -l < /tmp/clip_cookies.txt) 行）"
+            # ログインの印が残っているかだけを数える（値は出さない。#1811）
+            python3 tools/shorts/ingest/cookie_check.py /tmp/clip_cookies.txt
           else
             echo "Cookie なし。無いまま走る"
           fi
@@ -245,7 +247,7 @@ jobs:
         timeout-minutes: 15
         run: |
           R="bash tools/shorts/ingest/retry.sh"
-          $R 180 python3 -m pip install --quiet --upgrade yt-dlp yt-dlp-ejs bgutil-ytdlp-pot-provider
+          $R 180 python3 -m pip install --quiet --upgrade 'yt-dlp>=2026.12.12' yt-dlp-ejs bgutil-ytdlp-pot-provider
           python3 -m yt_dlp --version
           # apt が詰まったら GitHub の静的ビルドに切り替える（ffmpeg.sh。2026-10-22 に apt が止まった）
           bash tools/shorts/ingest/ffmpeg.sh
@@ -268,6 +270,8 @@ jobs:
             grep -q "youtube" /tmp/clip_cookies.txt || printf '%s' "$CK" > /tmp/clip_cookies.txt
             echo "CLIP_COOKIES_FILE=/tmp/clip_cookies.txt" >> "$GITHUB_ENV"
             echo "Cookie あり（$(wc -l < /tmp/clip_cookies.txt) 行）"
+            # ログインの印が残っているかだけを数える（値は出さない。#1811）
+            python3 tools/shorts/ingest/cookie_check.py /tmp/clip_cookies.txt
           else
             echo "Cookie なし。無いまま走る"
           fi

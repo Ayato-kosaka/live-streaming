@@ -169,7 +169,7 @@ jobs:
       - name: yt-dlp を入れる
         # shorts_ingest.yml と同じ組
         run: |
-          python3 -m pip install --quiet --upgrade yt-dlp yt-dlp-ejs bgutil-ytdlp-pot-provider
+          python3 -m pip install --quiet --upgrade 'yt-dlp>=2026.12.12' yt-dlp-ejs bgutil-ytdlp-pot-provider
           python3 -m yt_dlp --version
           git clone --depth 1 --branch 2.0.0 \
             https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git /tmp/bgutil
@@ -187,6 +187,8 @@ jobs:
             grep -q "youtube" /tmp/clip_cookies.txt || printf '%s' "$CK" > /tmp/clip_cookies.txt
             echo "CLIP_COOKIES_FILE=/tmp/clip_cookies.txt" >> "$GITHUB_ENV"
             echo "Cookie あり（$(wc -l < /tmp/clip_cookies.txt) 行）"
+            # ログインの印が残っているかだけを数える（値は出さない。#1811）
+            python3 tools/shorts/ingest/cookie_check.py /tmp/clip_cookies.txt
           else
             echo "Cookie なし。無いまま走る"
           fi

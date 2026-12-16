@@ -1,0 +1,69 @@
+"""cookie_check.py の見張り。偽の Cookie の写しで、ログインの印を数え分けるか・値を出さないかを見る。
+
+    python3 tools/shorts/ingest/cookie_check_selftest.py
+"""
+from __future__ import annotations
+
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cookie_check as cc  # noqa: E402
+
+SECRET = "zz-do-not-print-zz"
+
+
+def row(domain: str, name: str, exp: int = 1900000000, http_only: bool = False) -> str:
+    head = "#HttpOnly_" if http_only else ""
+    return f"{head}{domain}\tTRUE\t/\tTRUE\t{exp}\t{name}\t{SECRET}"
+
+
+def main() -> int:
+    bad: list[str] = []
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "c.txt"
+        # ログインしている写し（HttpOnly の行も数える）
+        p.write_text("# Netscape HTTP Cookie File\n" + "\n".join([
+            row(".youtube.com", "VISITOR_INFO1_LIVE"),
+            row(".youtube.com", "SID", 1800000000),
+            row(".youtube.com", "__Secure-3PSID", http_only=True),
+            row(".youtube.com", "LOGIN_INFO", http_only=True),
+            row(".youtube.com", "__Secure-3PAPISID"),
+            row(".youtube.com", "HSID"), row(".youtube.com", "SSID"), row(".youtube.com", "APISID"),
+            row(".google.com", "SID"),
+        ]) + "\n")
+        line, ok = cc.report(p, now=1700000000)
+        if not ok or "7/10 種類" not in line or "認証に使う印 1/3" not in line:
+            bad.append(f"ログインの写しを数え損ねた: {line}")
+        if "2027-01-15" not in line:
+            bad.append(f"いちばん早い期限を出していない: {line}")
+        if SECRET in line:
+            bad.append("値を出した")
+        # ログアウトした写し（印が2種類だけ残る。認証の印は1つ。google.com の印は数えない）。
+        # 2026-12-16 の Secret の形
+        p.write_text("\n".join([row(".youtube.com", "VISITOR_INFO1_LIVE"), row(".youtube.com", "YSC"),
+                                row(".youtube.com", "__Secure-3PSID", http_only=True),
+                                row(".youtube.com", "__Secure-3PAPISID"),
+                                row(".google.com", "SAPISID"), row(".google.com", "SID"),
+                                row(".google.com", "HSID"), row(".google.com", "SSID")]) + "\n")
+        line, ok = cc.report(p)
+        if ok or "2/10 種類" not in line or "認証に使う印 1/3" not in line or "youtube.com の行 4" not in line:
+            bad.append(f"ログアウトを見分けていない: {line}")
+        # 切れた印
+        p.write_text("\n".join(row(".youtube.com", n, 1600000000) for n in cc.LOGIN_NAMES) + "\n")
+        line, ok = cc.report(p, now=1700000000)
+        if "もう切れている" not in line:
+            bad.append(f"切れた期限を言っていない: {line}")
+        # 写しが無い
+        line, ok = cc.report(Path(d) / "none.txt")
+        if ok:
+            bad.append("写しが無いのに印ありと言った")
+    for b in bad:
+        print("NG", b)
+    print("cookie_check: " + ("OK" if not bad else f"{len(bad)} 件落ちた"))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
