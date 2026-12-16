@@ -13,7 +13,8 @@
  *  2. road    住人は大通りの車道（歩道の帯を除いたアスファルト）を家にも行き先にも選ばない。歩道の帯の割合は地面の
  *             描き手（`ground.ts` の `p.w * 0.16`）と同じ
  *  3. gather  採集の置き物と、遊ぶ人が立って採る所が、手前の家・施設の絵に隠れない（足元の線が手前の絵の矩形が、置き物の
- *             矩形にも、立つ所の主人公の矩形にも掛からない）。立つ所は車道の上でない（`phone-story-c3-cook-band`・`-near`）
+ *             矩形にも、立つ所の主人公の矩形にも掛からない）。手前の屋根のすぐ上にも置かない（前に地面を `ROOF_CLEAR` 見せる）。
+ *             立つ所は車道の上でない（`phone-story-c3-cook-band`・`-near`）
  *  4. xray    手前の物に隠れた主人公は、物の濃さを変えずに、主人公の写しを重ねて見せる（前は手前の家・屋根・木が何枚も
  *             半透明で重なって崩れた。`phone-existing-cross`）
  *  5. wrap    会話の板は、語の中で折らない（「見るとい／いよ」）。言葉を塊に分け、塊は中で折らず、塊のあいだだけで折る
@@ -62,7 +63,9 @@ const BREAKS = [
   /* よける点を返さない（体1つ分の内でも、そのまま重なって立つ） */
   ["touch", "body", "layout.ts", "  if (footDist(fx, fy, mx, my) >= BODY_GAP) return null;\n  const d = BODY_GAP + 4;", "  return null;\n  const d = BODY_GAP + 4;"],
   /* 話し始めに、よけない */
-  ["talkstay", "body", "scene", "const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8));", "const aside = null;"],
+  ["talkstay", "body", "scene", "const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y));", "const aside = null;"],
+  /* 話し始めによける先に、車道を選ぶ */
+  ["asideroad", "body", "scene", "const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y));", "const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8));"],
   /* 歩いている途中で、主人公の体1つ分の内へ入っていく */
   ["walkon", "body", "scene", "if (free && !f.keeper && !me.walking && footDist(f.tx, f.ty, me.x, me.y) < BODY_GAP) {", "if (false) {"],
   /* 家を車道に取る */
@@ -72,9 +75,11 @@ const BREAKS = [
   /* 歩道の帯の割合が、地面の描き手と食い違う */
   ["curb", "road", "layout.ts", "export const SIDEWALK_K = 0.16;", "export const SIDEWALK_K = 0.3;"],
   /* 広場の南西の角の菜園を、乗り場の屋根の後ろ（前の位置）に戻す */
-  ["p17", "gather", "v4/island4.ts", 'g("pick", 17, "garden", "tomato", [3200, 2030]),', 'g("pick", 17, "garden", "tomato", [3200, 2075]),'],
+  ["p17", "gather", "v4/island4.ts", 'g("pick", 17, "garden", "tomato", [3200, 1990]),', 'g("pick", 17, "garden", "tomato", [3200, 2075]),'],
+  /* 同じ菜園を、乗り場の屋根のすぐ上（隠れはしないが、屋根に乗って見える。1回目の直しの位置）に戻す */
+  ["p17roof", "gather", "v4/island4.ts", 'g("pick", 17, "garden", "tomato", [3200, 1990]),', 'g("pick", 17, "garden", "tomato", [3200, 2030]),'],
   /* パプリカの干し棚を、路地の上（前の位置。南の家並みの屋根に隠れる）に戻す */
-  ["p6", "gather", "v4/island4.ts", 'g("pick", 6, "rack", "paprika", [3420, 1071]),', 'g("pick", 6, "rack", "paprika", onLane(LANE2, 3450)),'],
+  ["p6", "gather", "v4/island4.ts", 'g("pick", 6, "rack", "paprika", [3420, 1031]),', 'g("pick", 6, "rack", "paprika", onLane(LANE2, 3450)),'],
   /* 写しを重ねない（隠れた主人公が見えない） */
   ["noxray", "xray", "scene", "      stepXray(dt);\n", "\n"],
   /* 手前の物を半透明にする前のやり方に戻す */
@@ -167,6 +172,8 @@ function lineDist(x, y, pts) {
   return best;
 }
 
+/** 採集の置き物と立つ足元の前に見せる地面（単位。手前の家の絵の上の端まで）。これより近いと屋根の上に乗って見える */
+const ROOF_CLEAR = 40;
 /** 会話の板の、受入の審査で語の中で折れていた言葉（「見るとい／いよ」）と、その塊 */
 const REVIEWED = "こんばんはー。初めてなら、「あやとのこと」から見るといいよ。";
 const REVIEWED_PHRASES = ["初めてなら、", "「あやとのこと」から", "見るといいよ。"];
@@ -206,11 +213,11 @@ function check(src, M) {
     if (!(n && n.y < me[1] && n.x === me[0])) return "両横がふさがっているのに、奥へよけない";
     if (L.asideOf(me[0] + 5, me[1], me[0], me[1], () => false) !== null) return "どこもふさがっているのに、よける点を返す";
     /* 描き手の4か所 */
-    if (!body(scene, "function talk(").includes("const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8));")) return "話し始め（talk）に、よけない";
+    if (!body(scene, "function talk(").includes("const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y));")) return "話し始め（talk）に、よけない";
     const step = body(scene, "function stepFolk(");
     if (!step) return "stepFolk が見つからない";
     if (!step.includes("const step = Math.min(sd, FOLK_ASIDE_SPEED * dt);")) return "話している相手が、よける先へ歩かない";
-    if (!step.includes("const a = asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8));")) return "立ち止まっている的の住人が、主人公の内に居ても、よけない";
+    if (!step.includes("const a = asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y));")) return "立ち止まっている的の住人が、主人公の内に居ても、よけない";
     if (!step.includes("const room = footDist(nx, ny, me.x, me.y) >= BODY_GAP")) return "的の住人が、主人公の体1つ分の内を行き先に選ぶ";
     if (!step.includes("if (free && !f.keeper && !me.walking && footDist(f.tx, f.ty, me.x, me.y) < BODY_GAP) {")) return "的の住人が、歩いて主人公の体1つ分の内へ入る";
     return true;
@@ -276,10 +283,15 @@ function check(src, M) {
       const fix = [g0.x - fw / 2, g0.x + fw / 2, g0.y - fh, g0.y];
       const me = [g0.at[0] - 16, g0.at[0] + 16, g0.at[1] - 62, g0.at[1] - 6];
       const over = homes.filter((r) => (r.z > g0.y && hit(r, ...fix)) || (r.z > g0.at[1] + 2 && hit(r, ...me))).map((r) => r.id);
+      /* 手前の屋根のすぐ上にも置かない（隠れなくても、屋根の上に乗って見える。置き物と立つ足元の前に地面を ROOF_CLEAR 見せる） */
+      const roof = homes
+        .filter((r) => (r.z > g0.y && r.x0 < fix[1] && r.x1 > fix[0] && r.y0 < g0.y + ROOF_CLEAR) || (r.z > g0.at[1] + 2 && r.x0 < me[1] && r.x1 > me[0] && r.y0 < g0.at[1] + ROOF_CLEAR))
+        .map((r) => r.id);
       if (over.length) bad.push(`${g0.kind}${g0.spot}（手前の ${over.join("・")}）`);
+      else if (roof.length) bad.push(`${g0.kind}${g0.spot}（手前の ${roof.join("・")} の屋根のすぐ上）`);
       else if (L.onCarriage(def, g0.at[0], g0.at[1])) bad.push(`${g0.kind}${g0.spot}（立つ所が車道）`);
     }
-    if (bad.length) return `手前の建物の絵に隠れる採集の場所 ${bad.length} か所: ${bad.join("、")}`;
+    if (bad.length) return `手前の建物の絵に隠れるか屋根の上に乗って見える採集の場所 ${bad.length} か所: ${bad.join("、")}`;
     return true;
   })();
 

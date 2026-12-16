@@ -181,7 +181,7 @@ export const footDist = (ax: number, ay: number, bx: number, by: number): number
  * @param fy 相手の足元
  * @param mx 主人公の足元
  * @param my 主人公の足元
- * @param ok 立ってよい点か（歩ける・通れない物から空いている）
+ * @param ok 立ってよい点か（歩ける・通れない物から空いている・車道でない）
  * @return よけて立つ点（よけなくてよい・よける所が無いなら null）
  */
 export function asideOf(fx: number, fy: number, mx: number, my: number, ok: (x: number, y: number) => boolean): { x: number; y: number } | null {
