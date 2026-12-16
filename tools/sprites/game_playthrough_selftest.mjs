@@ -181,6 +181,16 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
   ok(reader.length > 100 && !/server|HOOK|__game4|\.right\b|steps/.test(reader), "施設の画面の読み手は、画面の字と押せるかだけを読む（口の答え・確かめの口を読まない）");
 }
 
+{
+  /* 編集所（第5話「編集所に素材を入れる」）: 素材のマスを選んでから「編集に入れる」（長い回 2026-12-16 の2つ目の止まり） */
+  const want = TUTORIAL.picks["k77:enqueue"];
+  const room = readFileSync(join(root, "site/components/game/v4/screens/place/EditRoom4.tsx"), "utf8");
+  ok(!!want && !want.tab && want.cell !== false && room.includes(`className="u4-grid ${String(want.grid).replace(/^\./, "")}"`), "編集所に素材を入れる手順は、板を開いて素材のマス（EditRoom4 の素材の並び）を選んでから決める");
+  ok(room.indexOf('className="u4-grid er4-queue"') > 0 && room.indexOf('className="u4-grid er4-queue"') < room.indexOf('className="u4-grid er4-media"'), "対照: 既定の並び（板の中の最初のマス）では、つぎに編集の列（素材より上）の素材を選んでしまう");
+  const tour = readFileSync(join(here, "game_tour.mjs"), "utf8");
+  ok(/if \(want\.tab\) \{\n\s+const tabs = await page\.\$\$\(SEL\.tab\);/.test(tour), "タブの無い板（編集所）では、タブを押さない");
+}
+
 /* ---------------------------------------------------------------- 台本 */
 const byId = Object.fromEntries(VIDEOS.map((v) => [v.id, v]));
 ok(byId.play?.play && byId.play.states.join() === "new" && JSON.stringify(byId.play.do) === JSON.stringify([["tutorial", "hobbies:3", "k77:n:cook:40"]]), "play: 新規で、3つ目の趣味を選ぶまで。上限の時間では最低の手順（第4話の料理）まで（決定の記録 0090 の2つ目の改め）");

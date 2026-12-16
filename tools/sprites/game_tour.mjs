@@ -499,12 +499,15 @@ export const TUTORIAL = {
     "wear:pet": "tile:wear",
   },
   /**
-   * 板の中で品を選んでから決める手順（遊ぶ人が板を開いて、タブを選び、品のマスを押す）。`tab` はタブの字。
-   * 選んだあとの決めるボタン（「食べる」など）は、板の中の金のボタンとして押す
+   * 板の中で品を選んでから決める手順（遊ぶ人が板を開いて、タブを選び、品のマスを押す）。`tab` はタブの字（タブの無い板は書かない）、
+   * `grid` は品のマスの並び（既定は板の中の最初のマスの並び）。選んだあとの決めるボタン（「食べる」など）は、板の中の金のボタンとして押す
+   * - 編集所は素材のマス（`screens/place/EditRoom4.tsx` の `er4-media`）を選んでから「編集に入れる」。選ばないと決めるボタンが押せず、
+   *   金のボタンを2回まで押す決まりで板を閉じ、第5話の「編集所に素材を入れる」で止まった（長い回 2026-12-16）
    */
   picks: {
     "k77:eat": { tab: "料理" },
     "open:book": { tab: "図鑑", cell: false },
+    "k77:enqueue": { grid: ".er4-media" },
   },
 };
 
@@ -2045,11 +2048,13 @@ async function tutorial(t, goal = "end", floor = undefined) {
       const pk = `${now}|${sig}|${s.sheet}|pick`;
       if (want && (sheetTries.get(pk) ?? 0) < 3 && !(await page.$(`:is(${SEL.sheet}) [aria-pressed="true"], :is(${SEL.sheet}) .bg5-detail`))) {
         sheetTries.set(pk, (sheetTries.get(pk) ?? 0) + 1);
-        const tabs = await page.$$(SEL.tab);
-        for (const el of tabs) if ((await el.textContent()).includes(want.tab)) await el.click().catch(() => {});
-        await sleep(t.pace ?? 900);
+        if (want.tab) {
+          const tabs = await page.$$(SEL.tab);
+          for (const el of tabs) if ((await el.textContent()).includes(want.tab)) await el.click().catch(() => {});
+          await sleep(t.pace ?? 900);
+        }
         if (want.cell === false) continue;
-        const cell = await page.$(`:is(${SEL.sheet}) .u4-grid li button:not(:disabled)`);
+        const cell = await page.$(`:is(${SEL.sheet}) ${want.grid ?? ".u4-grid"} li button:not(:disabled)`);
         if (cell) {
           await cell.click().catch(() => {});
           await sleep(t.pace ?? 900);
