@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, stallOf, judgePlay, videosFor, bandFits, VIDEOS, TUTORIAL } = await import("./game_tour.mjs");
+const { goalReached, stallOf, moveClock, judgePlay, videosFor, bandFits, VIDEOS, TUTORIAL } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -53,6 +53,33 @@ ok(!bandFits("k77:n:cook:40", "宿のみんなに、料理を40回ふるまう",
 ok(bandFits("k77:eat", "オリーブを揺すって、おなかをすかせる", "オリーブを揺する") && !bandFits("k77:eat", "オリーブを揺すって、おなかをすかせる", "トマトを拾う"), "満タンの食べる手順は、揺する・掘るだけ押す");
 ok(bandFits("k77:dispatch", "乗り場から、はじめての旅に出す", "旅に出る"), "ほかの手順は帯で絞らない");
 ok(bandFits("k77:pick", "宿のまわりで、落ちているものを拾う", "トマトを拾う"), "対照: 第1話の「拾う」の帯では、どの食材の拾うボタンも押す（帯の字と同じでなくてよい）");
+
+/* ---------------------------------------------------------------- 動いたかの時計（#1852 の第4話「あまいものを拾う」） */
+/* 1秒ごとに見回り、止まりと数えるまでの秒。`step(i)` が i 秒目の足元。stallOf は40秒を「超えたら」なので、最後に時計を戻してから41秒目 */
+const stallAt = (step, clock) => {
+  let st = { anchor: null, idleFrom: 0 };
+  for (let i = 0; i <= 200; i++) {
+    const tick = i * 1000;
+    st = clock(st, step(i), tick);
+    if (stallOf({ idleMs: tick - st.idleFrom, waitMs: 0, stallSec: 40, waitMaxSec: 600 })) return i;
+  }
+  return null;
+};
+/* いまの式（起点からの離れ）と、前の式（1回前の見回りからの動き。対照） */
+const fromAnchor = (st, w, tick) => moveClock(st, w, tick);
+const perTick = () => {
+  let last = null;
+  return (st, w, tick) => {
+    const r = last && w && Math.hypot(w.x - last.x, w.y - last.y) > 24 ? { ...st, idleFrom: tick } : st;
+    last = w ?? last;
+    return r;
+  };
+};
+const slowWalk = (i) => ({ x: 3260 - Math.min(i, 120) * 20.7, y: 1650 });
+ok(stallAt(slowWalk, fromAnchor) === 161, "約21/秒で120秒歩く道のりは、歩いているあいだ止まりにならない（歩き終えて40秒を超えたところで止まり）");
+ok(stallAt(slowWalk, perTick()) === 41, "対照: 1回ごとの動きで見る前の式では、同じ歩きが40秒で止まりになる");
+ok(stallAt((i) => ({ x: 1601 + (i % 2) * 2, y: 1517 }), fromAnchor) === 41, "その場で2ずつ揺れるだけなら、40秒で止まりになる");
+ok(stallAt(() => null, fromAnchor) === 41, "足元が分からないときは時計を戻さない");
 
 /* ---------------------------------------------------------------- 判定 */
 const good = () => ({

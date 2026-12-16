@@ -1216,6 +1216,25 @@ export function goalReached(goal, { step, hobbies, moved }) {
 }
 
 /**
+ * **止まりの時計を、動いた量で戻す**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。時計を戻した所の位置（`anchor`）から
+ * `min` を超えて離れたら時計を戻し、そこを新しい起点にする。1回の見回りごとの動きで見ていたころは、Actions の遅い歩き（約21/秒。
+ * 描画が毎秒約7コマで、1コマで進む時間に上限がある）では1回の見回りで 24 に届かず、歩き続けているのに「止まった」と数えた
+ * （2026-12-16、#1852 の第4話「あまいものを拾う」。台所から巣箱へ約113秒歩くうち、押してから81秒で止まりにした）。
+ * その場で揺れるだけ（引き直してあきらめたあと）は起点から離れないので、これまでどおり止まりになる
+ * @param {{ anchor: { x: number, y: number } | null, idleFrom: number }} c いまの起点と時計
+ * @param {{ x: number, y: number } | null | undefined} where 主人公の足元
+ * @param {number} tick いまの時刻（ミリ秒）
+ * @param {number} [min] 動いたと数える離れ
+ * @return {{ anchor: { x: number, y: number } | null, idleFrom: number }} 次の起点と時計
+ */
+export function moveClock({ anchor, idleFrom }, where, tick, min = 24) {
+  if (!where) return { anchor, idleFrom };
+  if (!anchor) return { anchor: where, idleFrom };
+  if (Math.hypot(where.x - anchor.x, where.y - anchor.y) > min) return { anchor: where, idleFrom: tick };
+  return { anchor, idleFrom };
+}
+
+/**
  * **止まったか**（純粋な式）。画面が「待っている」と示していた時間は止まりの時計に入れない（`idleMs` は待ちを除いた秒）。
  * ただし1つの手順で待ちが `waitMaxSec` を超えたら止まりに数える。
  * @param {{ idleMs: number, waitMs: number, stallSec: number, waitMaxSec: number }} c 時計
@@ -1425,7 +1444,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
     for (const h of me?.hobbies ?? []) if (h.open && !hobbies[h.id]) hobbies[h.id] = { sec: sec(), level: me.resident?.level ?? null, by: h.by };
   };
   let sig = "";
-  let lastWhere = null;
+  let anchor = null;
   /* 待ちのあいだに進める1回の幅（コンロは合図（3秒）を飛ばさない幅。ほかは旅・採集の戻りの秒に比べて十分小さい幅） */
   const tickClock = async (s) => advance(t, /調理中/.test(s.wait ?? "") ? 1500 : 20_000);
   while (Date.now() - r0 < T.maxSec * 1000) {
@@ -1464,9 +1483,10 @@ async function tutorial(t, goal = "end", floor = undefined) {
       sig = sg;
       idleFrom = tick;
     }
-    /* 「自動で歩く」で歩いているあいだ（主人公が動いている）は止まりに数えない（市場から海沿いのオリーブの林までは 40 秒を超える） */
-    if (s.where && lastWhere && Math.hypot(s.where.x - lastWhere.x, s.where.y - lastWhere.y) > 24) idleFrom = tick;
-    lastWhere = s.where ?? lastWhere;
+    /* 「自動で歩く」で歩いているあいだ（主人公が動いている）は止まりに数えない（市場から海沿いのオリーブの林までは 40 秒を超える）。
+       動いたかは、時計を戻した所（`anchor`）からの離れで見る（`moveClock`）。この回の見回りで時計を戻したら、いまの足元を起点にする */
+    if (idleFrom === tick) anchor = s.where ?? anchor;
+    ({ anchor, idleFrom } = moveClock({ anchor, idleFrom }, s.where, tick));
     if (snaps.size) await snap(now, s);
     if (goalReached(goal, { step: now, hobbies, moved })) {
       reached = true;
@@ -1480,6 +1500,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
       if (!T.assist || assisted === now || !now || !(await assist(t, now, stall))) break;
       assisted = now;
       idleFrom = Date.now();
+      anchor = null;
       waitMs = 0;
       continue;
     }
@@ -1600,7 +1621,10 @@ async function tutorial(t, goal = "end", floor = undefined) {
       const w0 = s.where;
       await settle(page, 40_000);
       const w1 = (await look(page)).where;
-      if (w0 && w1 && Math.hypot(w1.x - w0.x, w1.y - w0.y) > 24) idleFrom = Date.now();
+      if (w0 && w1 && Math.hypot(w1.x - w0.x, w1.y - w0.y) > 24) {
+        idleFrom = Date.now();
+        anchor = w1;
+      }
       continue;
     }
     if (s.act && !s.actOff && actFits(now, s.act) && bandFits(now, s.band, s.act)) {
