@@ -888,7 +888,8 @@ add("SIM-1 旅の式は試算と同じ: 試算と同じ遊び方（ログアウ�
     sessions: [{at: 480, len: 10}, {at: 750, len: 5}, {at: 1290, len: 15}]};
   const sim = SIM.simulate(k, persona, 1);
   const A = SIM.ASSUME;
-  const step = (d) => Math.max(A.tick, Math.ceil(d / A.tick) * A.tick);
+  /* 試算の時計の進め方（`sim.mjs` の本ループ。1秒に切り上げ、短くても1歩） */
+  const step = (d) => Math.max(A.tick, Math.ceil(d));
   const W = {...W1, tripSlots: slots};
   const D = k["K-21"].value;
   const items = k["K-22"].value.items;
