@@ -22,10 +22,13 @@ import sys
 import time
 from pathlib import Path
 
-# YouTube にログインしている Cookie が持つ名前（Google のアカウントの印）。
-# どれか1つでも残っていれば「ログインの印あり」と数える。値は読まない
+# YouTube にログインしている Cookie が持つ名前（Google のアカウントの印）。値は読まない
 LOGIN_NAMES = ("LOGIN_INFO", "SID", "HSID", "SSID", "APISID", "SAPISID",
                "__Secure-1PSID", "__Secure-3PSID", "__Secure-1PAPISID", "__Secure-3PAPISID")
+# **ログインの本体（セッション）。** これが1つも無ければログアウトしている。
+# LOGIN_INFO は YouTube がログアウトのあとも残すので、それだけ残っていても数えない
+# （2026-12-16 の Secret がこの形だった。10種類のうち 2 種類が残り、本体は 0）
+SESSION_NAMES = ("SID", "__Secure-1PSID", "__Secure-3PSID", "SAPISID", "__Secure-3PAPISID")
 
 
 def scan(text: str) -> tuple[set[str], int | None, int]:
@@ -62,12 +65,13 @@ def report(path: Path, now: float | None = None) -> tuple[str, bool]:
         return "Cookie の写しが無い", False
     found, soonest, yt = scan(path.read_text(encoding="utf-8", errors="replace"))
     now = time.time() if now is None else now
-    if not found:
-        return (f"Cookie のログインの印: 0 種類（youtube.com の行 {yt}）。"
-                "YOUTUBE_COOKIES がログアウトしている。取り直しが要る（docs/shorts.md 5章）"), False
+    head = (f"Cookie のログインの印: {len(found)}/{len(LOGIN_NAMES)} 種類・"
+            f"うちセッションの本体 {len(found & set(SESSION_NAMES))}/{len(SESSION_NAMES)}（youtube.com の行 {yt}）")
+    if not found & set(SESSION_NAMES):
+        return head + "。YOUTUBE_COOKIES がログアウトしている。取り直しが要る（docs/shorts.md 5章）", False
     when = time.strftime("%Y-%m-%d", time.gmtime(soonest)) if soonest else "期限なし"
     stale = " ※もう切れている" if soonest and soonest < now else ""
-    return f"Cookie のログインの印: {len(found)} 種類（youtube.com の行 {yt}）。いちばん早い期限 {when}{stale}", True
+    return f"{head}。いちばん早い期限 {when}{stale}", True
 
 
 def main(argv: list[str]) -> int:

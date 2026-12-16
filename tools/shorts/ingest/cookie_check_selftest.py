@@ -32,17 +32,19 @@ def main() -> int:
             row(".google.com", "SID"),
         ]) + "\n")
         line, ok = cc.report(p, now=1700000000)
-        if not ok or "3 種類" not in line:
+        if not ok or "3/10 種類" not in line or "本体 2/5" not in line:
             bad.append(f"ログインの写しを数え損ねた: {line}")
         if "2027-01-15" not in line:
             bad.append(f"いちばん早い期限を出していない: {line}")
         if SECRET in line:
             bad.append("値を出した")
-        # ログアウトした写し（youtube の行はあるが印が無い。google.com の SID は数えない）
+        # ログアウトした写し（youtube の行はあるが本体が無い。LOGIN_INFO と HSID だけ残る。
+        # google.com の SID は数えない）。2026-12-16 の Secret の形
         p.write_text("\n".join([row(".youtube.com", "VISITOR_INFO1_LIVE"), row(".youtube.com", "YSC"),
+                                row(".youtube.com", "LOGIN_INFO", http_only=True), row(".youtube.com", "HSID"),
                                 row(".google.com", "SID")]) + "\n")
         line, ok = cc.report(p)
-        if ok or "0 種類" not in line or "youtube.com の行 2" not in line:
+        if ok or "2/10 種類" not in line or "本体 0/5" not in line or "youtube.com の行 4" not in line:
             bad.append(f"ログアウトを見分けていない: {line}")
         # 切れた印
         p.write_text(row(".youtube.com", "SID", 1600000000) + "\n")
