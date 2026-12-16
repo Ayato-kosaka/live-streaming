@@ -174,11 +174,6 @@ export const K_LANDMARK = 0.2;
 export const K_TREE = 0.23;
 /** 小物・屋台・茂み・岩 */
 export const K_PROP = 0.125;
-/**
- * 島のくらし Ver.4 の島の、人が下に立つ軒（料理通りの焼き場の店構え）。軒の下の縁が主人公の背（`AVATAR_H` 60）の
- * 1.1 倍より上に来る縮尺（決定の記録 0095・`docs/island-design.md` 2章「人と物の縮尺は、主人公の背を物差しにする」）
- */
-const K_EAVE4 = 0.146;
 /** 案内鳥（`npc-guide`）。背 36 前後（施設の主の 44 と、おつかいの小鳥の 29 のあいだ） */
 const K_GUIDE = 0.14;
 
@@ -276,7 +271,7 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
   ["string-lights-depth", K_PROP, 80, 30, { sprite: "lantern" }],
   /* 島のくらし Ver.4 の島（`v4/island4.ts`）だけが置く物。飲食店の店構え（地区ごと）・休む場所のベンチ・乗り場の停留所・
      展望台・揺する木・掘る所（V-D05-9）。いまの島（`islands/balkans.ts`）は置かない */
-  ["eatery-bazaar", K_EAVE4, 114, 94, { game: "market-stall-1" }],
+  ["eatery-bazaar", K_PROP, 96, 80, { game: "market-stall-1" }],
   ["eatery-newtown", K_PROP, 96, 80, { game: "market-stall-2" }],
   ["eatery-oldtown", K_PROP, 84, 80, { game: "market-stall-3" }],
   ["rest-bench", K_PROP, 46, 60, { game: "bench" }],

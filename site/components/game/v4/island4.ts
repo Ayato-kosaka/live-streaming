@@ -887,19 +887,17 @@ function rowTrees(pts: readonly XY[], off: number, step: number, art: string, zo
 
 /**
  * 市場の屋台（通りの北のふち。スコピエの店とレシピ屋の前を空ける）。屋台は幕の下を主人公がくぐれる背（主人公の約 1.9 倍・幅 116〜142。
- * 決定の記録 0095）なので、幕の端を少しずつ重ねて並べ、レシピ屋の戸口（x 2610）の前を空ける。札は並びの西の端と焼き場の店構えのあいだ
+ * 決定の記録 0095）なので、幕の端を 12 ずつ重ねて並べ、レシピ屋の脇に立つフレッド（x 2556）とレシピ屋の戸口の前を空ける。
+ * 札は並びの西の端と、スコピエの東の店の焼き場のあいだ
  */
 const STALLS: PropDef[] = [
-  prop("market", "market-stall-veg-v4", MARKET_X - 135, Y_BAZAAR - 20, false, "market"),
-  prop("market", "market-stall-dairy-honey-v4", MARKET_X - 18, Y_BAZAAR - 18, false, "market"),
-  prop("market", "market-stall-bakery-v4", MARKET_X + 121, Y_BAZAAR - 20, true, "market"),
+  prop("market", "market-stall-veg-v4", MARKET_X - 174, Y_BAZAAR - 20, false, "market"),
+  prop("market", "market-stall-dairy-honey-v4", MARKET_X - 63, Y_BAZAAR - 18, false, "market"),
+  prop("market", "market-stall-bakery-v4", MARKET_X + 70, Y_BAZAAR - 20, true, "market"),
 ];
-/**
- * 飲食店街の店構えの小物（看板・テラス席。1階の店の前に置く。VU-57）。スコピエの2軒の焼き場は軒の下に人が立つ背（0095）なので、
- * 店の戸口（店の x）にかからない脇へ置く
- */
+/** 飲食店街の店構えの小物（看板・テラス席。1階の店の前に置く。VU-57） */
 const EATERY_FRONT: PropDef[] = [
-  ...SKOPJE_SHOPS.map(([x], i) => prop("eats-oldtown", "eatery-bazaar", x + (i ? 70 : -70), BAZAAR_DOOR + 30, i === 1)),
+  ...SKOPJE_SHOPS.map(([x], i) => prop("eats-oldtown", "eatery-bazaar", x + (i ? 40 : -40), BAZAAR_DOOR + 30, i === 1)),
   prop("eats-ring", "eatery-newtown", TIRANA_X + 70, N_DOOR + 36),
   prop("eats-newtown", "eatery-oldtown", CAFE_X + 80, S_DOOR + 34),
 ];
@@ -1000,7 +998,7 @@ function base(): IslandDef {
       w: W_ALLEY,
       stand: [MARKET_X, Y_BAZAAR + 18],
       stalls: STALLS.map((p) => [p.x, p.y] as XY),
-      sign: [MARKET_X - 202, Y_BAZAAR - 6],
+      sign: [MARKET_X - 240, Y_BAZAAR - 6],
     },
     /* 宿の台所（中庭）。立つ所は宿の戸口の前。東西の口は中庭の両はし */
     kitchen: {
