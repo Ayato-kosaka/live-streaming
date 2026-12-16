@@ -1280,5 +1280,469 @@ window.SCENARIO = {
         { t: "unlock", title: "ペットを迎えました", body: "城塞の野良犬", icon: "img/kuro.webp" },
       ],
     },
+
+    /* ───────── 名所写真家の名所の物語（バルカンの23。VS-19 表4-0・V-F01-1・表4-6） ─────────
+       共同クエストで建った名所は布をかぶって立つ。布を外す → 案内鳥と話す → 思い出の場面（その名所を訪ねた回）→ 撮れるようになる。
+       名所は site/content/game.ts の PLOTS のうち、建った姿の絵のある予定地（PLOTS_DRAWN の23。並びは PLOTS の順＝見た日の順）。 */
+    {
+      id: "landmark:white-stairs", kind: "landmark", no: 1, title: "ピラミッドの白い大階段", landmark: "white-stairs",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "white-stairs", obj: "ピラミッドの白い大階段の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ティラナのピラミッドだよ。あやとは白い大階段をてっぺんまで登って、夕日を待ったんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-white-stairs.webp", date: "2026年10月3日", place: "アルバニア・ティラナ",
+          title: "てっぺんで夕日を待つ",
+          quote: "「なんかこれが今ベストな綺麗さな気もする」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("hK0SwIeAxg0", 11820) },
+            { label: "旅の記事", url: `${SITE}/travel/albania/tirana/walk` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "ピラミッドの白い大階段", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:river-galleon", kind: "landmark", no: 2, title: "川に浮かぶ木の帆船", landmark: "river-galleon",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "river-galleon", obj: "川に浮かぶ木の帆船の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "スコピエの川には、木の帆船が浮かんでいるんだ。あやとは着いた日に見つけたんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-river-galleon.webp", date: "2026年10月12日", place: "北マケドニア・スコピエ",
+          title: "川に浮かぶ木の帆船",
+          quote: "「かっこいい船あるやん」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("NY9pzYrA-5o", 2910) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "川に浮かぶ木の帆船", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:queue-diner", kind: "landmark", no: 3, title: "行列の食堂", landmark: "queue-diner",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "queue-diner", obj: "行列の食堂の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "スコピエの旧市街の、いつも行列のできる食堂だよ。あやとも並んで入ったんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-queue-diner.webp", date: "2026年10月14日", place: "北マケドニア・スコピエ",
+          title: "行列の食堂に並ぶ",
+          quote: "「噂のコスモスにやってきました。でもめっちゃ並んでるね」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("UQdkUSro9Ck", 3390) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/kosmos` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "行列の食堂", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:statue-bridge", kind: "landmark", no: 4, title: "銅像の橋", landmark: "statue-bridge",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "statue-bridge", obj: "銅像の橋の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "スコピエの川のまわりは、銅像だらけなんだ。橋の欄干にも、ずらりと並んでいるよ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-statue-bridge.webp", date: "2026年10月15日", place: "北マケドニア・スコピエ",
+          title: "銅像だらけの広場",
+          quote: "「今まで見た広場の中でいっちゃん銅像多い」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("CKJvprUMOgA", 1320) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/square` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "銅像の橋", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:city-arch", kind: "landmark", no: 5, title: "凱旋門", landmark: "city-arch",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "city-arch", obj: "凱旋門の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "スコピエの広場の、白い石の大きな門だよ。ちょうど紅葉の季節だったんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-city-arch.webp", date: "2026年10月17日", place: "北マケドニア・スコピエ",
+          title: "白い石の門と紅葉",
+          quote: "「このマジこの広場綺麗やな」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("hk39U7ZEKCQ", 4890) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/square` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "凱旋門", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:hill-fortress", kind: "landmark", no: 6, title: "丘の砦", landmark: "hill-fortress",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "hill-fortress", obj: "丘の砦の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "スコピエの丘の上の砦だよ。あやとは城壁をぐるっと一周歩いたんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-hill-fortress.webp", date: "2026年10月18日", place: "北マケドニア・スコピエ",
+          title: "城塞の頂上から",
+          quote: "「すごい景色だね」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("TDArug_te90", 2400) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/kale` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "丘の砦", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:canyon-boathouse", kind: "landmark", no: 7, title: "渓谷の船着き場", landmark: "canyon-boathouse",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "canyon-boathouse", obj: "渓谷の船着き場の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "マトカ渓谷の船着き場だよ。岩山と紅葉に囲まれて、緑の水がたまっているんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-canyon-boathouse.webp", date: "2026年10月24日", place: "北マケドニア・マトカ渓谷",
+          title: "ダムの上から見た渓谷",
+          quote: "「これがダムになっててやばい」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("eHBAnQF56-E", 9210) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/matka` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "渓谷の船着き場", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:terrace-cafe", kind: "landmark", no: 8, title: "並木のテラスカフェ", landmark: "terrace-cafe",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "terrace-cafe", obj: "並木のテラスカフェの布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "スコピエの紅葉の並木道にある、テラスのカフェだよ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-terrace-cafe.webp", date: "2026年10月27日", place: "北マケドニア・スコピエ",
+          title: "並木道のおしゃれ地区",
+          quote: "「おしゃれ地区に着きました」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("_XzkJJIvpOE", 2490) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/debar-maalo` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "並木のテラスカフェ", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:honey-fair", kind: "landmark", no: 9, title: "はちみつ祭りの屋台", landmark: "honey-fair",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "honey-fair", obj: "はちみつ祭りの屋台の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "スコピエの広場に、はちみつだけの屋台がずらりと並んだお祭りがあったんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-honey-fair.webp", date: "2026年11月6日", place: "北マケドニア・スコピエ",
+          title: "はちみつ祭り",
+          quote: "「なんかお祭りやってるよ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("O2rMcC78ADg", 4200) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "はちみつ祭りの屋台", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:spice-market", kind: "landmark", no: 10, title: "スパイスとオリーブの大市場", landmark: "spice-market",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "spice-market", obj: "スパイスとオリーブの大市場の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "スコピエの大きな市場だよ。オリーブとスパイスが山のように積まれていたんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-spice-market.webp", date: "2026年11月7日", place: "北マケドニア・スコピエ",
+          title: "土曜の大市場",
+          quote: "「マーケットすごいことになってるよ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("XcZ21zrUY3g", 2610) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "スパイスとオリーブの大市場", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:mountain-cookie-stand", kind: "landmark", no: 11, title: "山の中腹のクッキー屋台", landmark: "mountain-cookie-stand",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "mountain-cookie-stand", obj: "山の中腹のクッキー屋台の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ヴォドノ山の中腹にある屋台だよ。あやとは山を登る途中で、ここでひと休みしたんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-mountain-cookie-stand.webp", date: "2026年11月8日", place: "北マケドニア・スコピエ（ヴォドノ山）",
+          title: "山の中腹で、ひと休み",
+          quote: "「山ん中のちっちゃいコンビニで休憩楽しいね」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("qAXRe3qQyvo", 4980) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/vodno` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "山の中腹のクッキー屋台", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:yogurt-shop", kind: "landmark", no: 12, title: "ヨーグルトの店", landmark: "yogurt-shop",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "yogurt-shop", obj: "ヨーグルトの店の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ソフィアのヨーグルトの店だよ。飲むヨーグルトが何種類も並んでいたんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-yogurt-shop.webp", date: "2026年11月13日", place: "ブルガリア・ソフィア",
+          title: "飲むヨーグルトの店",
+          quote: "「めっちゃいっぱいヨーグルトあるよ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("jnKVIXn4qQs", 5370) },
+            { label: "旅の記事", url: `${SITE}/travel/bulgaria/sofia/yogurt` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "ヨーグルトの店", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:xmas-market-theatre", kind: "landmark", no: 13, title: "劇場前のクリスマスマーケット", landmark: "xmas-market-theatre",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "xmas-market-theatre", obj: "劇場前のクリスマスマーケットの布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ソフィアの劇場の前に立った、クリスマスマーケットだよ。あやとがはじめて歩いたマーケットなんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-xmas-market-theatre.webp", date: "2026年11月14日", place: "ブルガリア・ソフィア",
+          title: "劇場前のクリスマスマーケット",
+          quote: "「多分着きました。クリスマスマーケット」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("zDHHuafmP1A", 9390) },
+            { label: "旅の記事", url: `${SITE}/travel/bulgaria/sofia/xmas` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "劇場前のクリスマスマーケット", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:mineral-baths", kind: "landmark", no: 14, title: "黄色い湯の館", landmark: "mineral-baths",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "mineral-baths", obj: "黄色い湯の館の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ソフィアの街の下には、温泉がわいているんだ。あやとは、建物の外の蛇口から出るお湯を見つけたんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-mineral-baths.webp", date: "2026年11月16日", place: "ブルガリア・ソフィア",
+          title: "街の下にわく温泉",
+          quote: "「あったかいよ。めっちゃめっちゃあったかい」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("2EKBYEnv850", 1110) },
+            { label: "旅の記事", url: `${SITE}/travel/bulgaria/sofia/hotspring` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "黄色い湯の館", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:column-theatre", kind: "landmark", no: 15, title: "柱の劇場", landmark: "column-theatre",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "column-theatre", obj: "柱の劇場の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ソフィアの国立劇場だよ。赤い壁と白い柱が目印なんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-column-theatre.webp", date: "2026年11月17日", place: "ブルガリア・ソフィア",
+          title: "赤い壁と白い柱の劇場",
+          quote: "「この劇場めっちゃかっこよくね」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("aGOz5otlEs8", 870) },
+            { label: "旅の記事", url: `${SITE}/travel/bulgaria/sofia` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "柱の劇場", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:xmas-market-big", kind: "landmark", no: 16, title: "スケート場のクリスマスマーケット", landmark: "xmas-market-big",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "xmas-market-big", obj: "スケート場のクリスマスマーケットの布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ソフィアでいちばん大きなクリスマスマーケットだよ。スケート場の向こうに、大きなツリーが立っていたんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-xmas-market-big.webp", date: "2026年11月20日", place: "ブルガリア・ソフィア",
+          title: "スケート場越しのツリー",
+          quote: "「すごいもんが見えてきてるやんか」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("tr_YBmyLGUc", 5070) },
+            { label: "旅の記事", url: `${SITE}/travel/bulgaria/sofia/xmas-hotwine` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "スケート場のクリスマスマーケット", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:oldtown-terrace", kind: "landmark", no: 17, title: "旧市街の冬のテラス食堂", landmark: "oldtown-terrace",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "oldtown-terrace", obj: "旧市街の冬のテラス食堂の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ブカレストの旧市街の食堂は、冬でも外で食べられるように、テラス席を囲っているんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-oldtown-terrace.webp", date: "2026年11月23日", place: "ルーマニア・ブカレスト",
+          title: "囲いのあるテラス席",
+          quote: "「冬でもあの外でご飯食べれる」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("43BT1vLo_ZA", 1890) },
+            { label: "旅の記事", url: `${SITE}/travel/romania/bucharest` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "旧市街の冬のテラス食堂", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:drip-coffee", kind: "landmark", no: 18, title: "ドリップコーヒーの店", landmark: "drip-coffee",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "drip-coffee", obj: "ドリップコーヒーの店の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ブカレストの小さなドリップコーヒーの店だよ。あやとは風邪の日に、ここであったまったんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-drip-coffee.webp", date: "2026年11月24日", place: "ルーマニア・ブカレスト",
+          title: "風邪の日のドリップコーヒー",
+          quote: "「いいやんか。いい匂いしてるよ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("vXYYLJy1Uyc", 3840) },
+            { label: "旅の記事", url: `${SITE}/travel/romania/bucharest` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "ドリップコーヒーの店", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:light-bookstore", kind: "landmark", no: 19, title: "光の本屋", landmark: "light-bookstore",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "light-bookstore", obj: "光の本屋の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ブカレストの、光があふれる本屋だよ。あやとはここで1時間ほど過ごしたんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-light-bookstore.webp", date: "2026年11月25日", place: "ルーマニア・ブカレスト",
+          title: "光の本屋",
+          quote: "「あ、これやん。本屋さんあったよ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("YLda-SgcF6k", 2100) },
+            { label: "旅の記事", url: `${SITE}/travel/romania/bucharest` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "光の本屋", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:ferris-wheel", kind: "landmark", no: 20, title: "観覧車", landmark: "ferris-wheel",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "ferris-wheel", obj: "観覧車の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "国民の館の前のクリスマスマーケットの観覧車だよ。フレッドと出会った夜に、あやとが乗ったんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-ferris-wheel.webp", date: "2026年11月29日", place: "ルーマニア・ブカレスト",
+          title: "観覧車に乗る",
+          quote: "「今から登っていきますね」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("AaHIlPiYMdI", 8610) },
+            { label: "旅の記事", url: `${SITE}/travel/romania/bucharest/nightlife` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "観覧車", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:space-capsule", kind: "landmark", no: 21, title: "宇宙カプセルの博物館", landmark: "space-capsule",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "space-capsule", obj: "宇宙カプセルの博物館の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ブカレストの博物館にある、宇宙船のカプセルだよ。ルーマニアの人も宇宙へ行ったんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-space-capsule.webp", date: "2026年12月1日", place: "ルーマニア・ブカレスト",
+          title: "宇宙船のカプセル",
+          quote: "「ドラゴンボールの宇宙移動するやつみたいだね」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("MozFyJWAoBs", 600) },
+            { label: "旅の記事", url: `${SITE}/travel/romania/bucharest` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "宇宙カプセルの博物館", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:sarmale-diner", kind: "landmark", no: 22, title: "サルマーレの食堂", landmark: "sarmale-diner",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "sarmale-diner", obj: "サルマーレの食堂の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ブカレストの、サルマーレの食堂だよ。チャンネル登録2000人のお祝いに、あやとが食べに来たんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-sarmale-diner.webp", date: "2026年12月4日", place: "ルーマニア・ブカレスト",
+          title: "登録2000人のお祝いの店",
+          quote: "「これです。ルーマニア料理店」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("NecEObN9ZA0", 3390) },
+            { label: "旅の記事", url: `${SITE}/travel/romania/bucharest` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "サルマーレの食堂", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:cobble-street", kind: "landmark", no: 23, title: "石畳の飲み屋通り", landmark: "cobble-street",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "cobble-street", obj: "石畳の飲み屋通りの布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ベオグラードの石畳の坂道だよ。食堂とカフェが並んでいて、クリスマスの飾りもかわいかったんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-cobble-street.webp", date: "2026年12月7日", place: "セルビア・ベオグラード",
+          title: "石畳の坂道",
+          quote: "「ちょっと石畳みになってるやん」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("L0B8yAUmF04", 1980) },
+            { label: "旅の記事", url: `${SITE}/travel/serbia/belgrade` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "石畳の飲み屋通り", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
   ],
 };
