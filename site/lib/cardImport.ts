@@ -54,23 +54,34 @@ export type ImportRun = {
   registered?: number;
 };
 
+/**
+ * 裏の登録1回（`islandCardImportRuns/{batch}.job`。docs 3章「裏で登録する」）。
+ * 押したら Cloud Tasks の係が回すので、画面を閉じても進む。
+ */
+export type ImportJob = {
+  id: string;
+  state: "running" | "done" | "stopped";
+  retryFailed: boolean;
+  /** 始めたときに拾えた数 */
+  total: number;
+  /** 登録できた数 */
+  done: number;
+  /** この回で落ちた数 */
+  failed: number;
+  startedAt?: number;
+  updatedAt?: number;
+  endedAt?: number;
+  /** running のまま15分動いていない */
+  stalled: boolean;
+};
+
 export type ImportList = {
   runs: ImportRun[];
   /** いま見ている回。候補が1枚も無ければ null */
   batch: string | null;
   items: ImportItem[];
-};
-
-/** `register` の1回ぶん */
-export type RegisterStep = {
-  /** この呼び出しで登録できた枚数（数えられなければ undefined） */
-  registered?: number;
-  /** この呼び出しで失敗した写真 */
-  failed: { sha: string; error?: string }[];
-  /** まだ残っている枚数 */
-  remaining?: number;
-  /** 1枚ずつの結果（返ってきたときだけ） */
-  results: { sha: string; status: ImportStatus; error?: string }[];
+  /** いま見ている回の裏の登録。まだ1回も始めていなければ null */
+  job: ImportJob | null;
 };
 
 /** `register` の `dryRun`。どの日に何枚・カードが渡る人の数 */
@@ -139,6 +150,26 @@ function asRun(raw: unknown): ImportRun | null {
   };
 }
 
+function asJob(raw: unknown): ImportJob | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const id = str(r.id);
+  const state = r.state === "running" || r.state === "done" || r.state === "stopped" ? r.state : null;
+  if (!id || !state) return null;
+  return {
+    id,
+    state,
+    retryFailed: r.retryFailed === true,
+    total: num(r.total) ?? 0,
+    done: num(r.done) ?? 0,
+    failed: num(r.failed) ?? 0,
+    startedAt: ms(r.startedAt),
+    updatedAt: ms(r.updatedAt),
+    endedAt: ms(r.endedAt),
+    stalled: r.stalled === true,
+  };
+}
+
 /** 口が返した字を投げる。**状態の番号は先頭に残す**（断られたのか届かなかったのかを分けるため） */
 async function call<T>(path: string, token: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
@@ -168,7 +199,33 @@ export async function getImport(token: string, batch?: string): Promise<ImportLi
     items.find((i) => i.batch)?.batch ??
     runs[0]?.batch ??
     null;
-  return { runs, batch: b, items };
+  return { runs, batch: b, items, job: asJob(raw.job) };
+}
+
+/** 裏の登録の進み具合だけ（1書類）。開いているあいだ、これだけを読み直す */
+export async function getJob(token: string, batch: string): Promise<ImportJob | null> {
+  const raw = await call<Record<string, unknown>>(
+    `/cardimport/job?batch=${encodeURIComponent(batch)}`,
+    token,
+  );
+  return asJob(raw.job);
+}
+
+/**
+ * 裏の登録を始める。**積んで、すぐ返る**（登録は Cloud Tasks の係が回す）。
+ * もう動いている回があれば、新しく積まずにそれを返す（`started: false`）。
+ * 積めなかったら 503 で投げる。
+ */
+export async function startRegister(
+  token: string,
+  batch: string,
+  retryFailed = false,
+): Promise<{ started: boolean; job: ImportJob | null }> {
+  const raw = await call<Record<string, unknown>>("/cardimport/start", token, {
+    method: "POST",
+    body: JSON.stringify({ batch, retryFailed }),
+  });
+  return { started: raw.started === true, job: asJob(raw.job) };
 }
 
 /** 外す（`exclude: true`）／戻す（`false`） */
@@ -216,48 +273,6 @@ export async function planRegister(token: string, batch: string): Promise<Regist
     days,
     people,
   };
-}
-
-/** `max` 枚まで登録して、残りの数を返す。画面が0になるまで呼ぶ */
-export async function stepRegister(
-  token: string,
-  batch: string,
-  max: number,
-  retryFailed = false,
-): Promise<RegisterStep> {
-  const raw = await call<Record<string, unknown>>("/cardimport/register", token, {
-    method: "POST",
-    /* 失敗したものは、頼んだときだけ拾い直させる（毎回拾うと残りが0にならない） */
-    body: JSON.stringify({ batch, max, dryRun: false, retryFailed }),
-  });
-  const results = (Array.isArray(raw.results) ? raw.results : Array.isArray(raw.items) ? raw.items : [])
-    .map((x): RegisterStep["results"][number] | null => {
-      const o = (x ?? {}) as Record<string, unknown>;
-      const sha = str(o.sha);
-      if (!sha) return null;
-      const st = str(o.status) as ImportStatus | undefined;
-      return {
-        sha,
-        status: st && STATUSES.includes(st) ? st : "registered",
-        error: str(o.error),
-      };
-    })
-    .filter((x): x is RegisterStep["results"][number] => !!x);
-  const failed = Array.isArray(raw.failed)
-    ? raw.failed
-        .map((x) => {
-          if (typeof x === "string") return { sha: x };
-          const o = (x ?? {}) as Record<string, unknown>;
-          const sha = str(o.sha);
-          return sha ? { sha, error: str(o.error) } : null;
-        })
-        .filter((x): x is { sha: string; error?: string } => !!x)
-    : results.filter((r) => r.status === "failed").map((r) => ({ sha: r.sha, error: r.error }));
-  const registered =
-    num(raw.registered) ??
-    (Array.isArray(raw.registered) ? raw.registered.length : undefined) ??
-    (results.length ? results.filter((r) => r.status === "registered").length : undefined);
-  return { registered, failed, remaining: num(raw.remaining) ?? num(raw.left), results };
 }
 
 /* ---------------- 画像 ----------------
