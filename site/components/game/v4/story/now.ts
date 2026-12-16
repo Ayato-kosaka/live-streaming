@@ -291,6 +291,49 @@ export function dishShort(
 /** 出ている採集ポイント（口の `gather.points` のうち、ここが読む所） */
 export type GatherPoint = { kind: string; spot: number; food: string; verb: string };
 
+/** 手順の料理の材料を読む口の欄（口の `me` のうち、ここが読む所。`api4.ts` を読まない） */
+export type ShortView = {
+  story?: StoryNow | null;
+  bag?: { items: readonly { key: string; n: number }[] } | null;
+  gather?: { have?: Readonly<Record<string, unknown>> | null; points: readonly GatherPoint[]; canShake?: boolean } | null;
+};
+/** 台所の欄（口の `cook` のうち、ここが読む所。`useStoves4.ts` の `cookOf4`） */
+export type ShortCook = { recipes?: readonly DishUses[] | null; row?: readonly { play?: { recipe: string } | null }[] | null; stoves?: number } | null | undefined;
+
+/**
+ * **いまの手順の料理の足りない材料**（`dishShort` に口の欄をそのまま渡す。物語の層の帯・印と、島の画面の「いまやること」・
+ * 行き方の「採集の場所」が同じ答えを使う）。いま採れるポイント（`reachable`）だけを「出ている」とみる
+ * @param v 口の `me`
+ * @param cook 台所の欄
+ * @return `dishShort` の答え
+ */
+export function shortNow(v: ShortView, cook: ShortCook): { dish: string; short: [string, number][] } | null {
+  const reach = reachable(v.gather);
+  return dishShort(
+    v.story,
+    cook?.recipes,
+    (f) => v.bag?.items.find((x) => x.key === `m:${f}`)?.n ?? 0,
+    (cook?.row ?? []).flatMap((r) => (r.play ? [r.play.recipe] : [])),
+    {
+      gatherable: (f) => Object.hasOwn(v.gather?.have ?? {}, f),
+      batch: cook?.stoves ?? 1,
+      out: (f) => reach.some((p) => p.food === f),
+    },
+  );
+}
+
+/**
+ * **いま要る食材**（手順の料理の足りない材料の食材。足りない数の多い順ではなく、レシピの材料の並びのまま）。
+ * 採集の案内（`aim.ts` の `aimOf` の `Here.need`・`nearestGatherAt`）は、この食材のポイントへ導く。料理の課題の見直しで
+ * 採集のポイントを食材ごとに割り当て直した（小麦粉 6・はちみつ 4。台所の近く）ので、食材を問わず宿に近いポイントへ
+ * 引くと、小麦粉が要るのにトマトの菜園へ行かせることがある。決まらなければ空（そのときだけ、食材を問わず近いもの）
+ * @param short `dishShort` の答え
+ * @return 食材
+ */
+export function needFoods(short: { short: readonly [string, number][] } | null | undefined): string[] {
+  return short?.short.map(([f]) => f) ?? [];
+}
+
 /** 採る動きの言い方（島の決めるボタンと同じ） */
 export const VERB_JA: Readonly<Record<string, string>> = { pick: "拾う", shake: "揺する", dig: "掘る" };
 
@@ -345,12 +388,20 @@ export function pointDist(p: { kind: string; spot: number }, x: number, y: numbe
 /**
  * **いちばん近い採集ポイントの点**（行き方の「採集の場所」の行き先。オーナー 2026-12-16 #384 の12「採集の行き方を押すと何を
  * すればよいか分からない」。前は乗り場のそばの決まった1点へ引き、そこに実りが無いと何もできなかった）。
+ * いま要る食材（`need`。`needFoods`）が決まっていれば、その食材のポイントのうちいちばん近いもの（出ていなければ、食材を問わず）
  * @param points いま採れるポイント（`reachable`）
  * @param x 測る所
  * @param y 測る所
+ * @param need いま要る食材（渡さなければ食材を問わない）
  * @return 点（ポイントが無ければ null）
  */
-export function nearestGatherAt(points: readonly { kind: string; spot: number }[], x: number, y: number): [number, number] | null {
+export function nearestGatherAt(points: readonly { kind: string; spot: number; food?: string }[], x: number, y: number, need: readonly string[] = []): [number, number] | null {
+  const fit = need.length ? points.filter((p) => p.food !== undefined && need.includes(p.food)) : [];
+  return nearestOf(fit.length ? fit : points, x, y);
+}
+
+/** いちばん近いポイントの点（無ければ null） */
+function nearestOf(points: readonly { kind: string; spot: number }[], x: number, y: number): [number, number] | null {
   let best: [number, number] | null = null;
   let bd = Infinity;
   for (const p of points) {

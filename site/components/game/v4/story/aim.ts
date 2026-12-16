@@ -17,7 +17,7 @@
 
 import { keeperStand } from "../../keepers";
 import type { XY } from "../../islands/types";
-import { GATHER4, ISLAND4, RESTS4, placeOf, restNear, type DistrictId4 } from "../district";
+import { GATHER4, GATHER_FOODS4, ISLAND4, RESTS4, placeOf, restNear, type DistrictId4 } from "../district";
 import { waitLeft } from "./left";
 import { stepOf, storyLabel } from "./items";
 import {
@@ -55,7 +55,7 @@ export type StoryNow = {
 };
 
 /** 採集ポイント（口の `gather.points` のうち、ここが読む所） */
-export type PointNow = { kind: string; spot: number };
+export type PointNow = { kind: string; spot: number; food?: string };
 
 /** 判断に要る、いまの島のようす */
 export type Here = {
@@ -69,6 +69,8 @@ export type Here = {
   district: DistrictId4 | null;
   /** 出ている採集ポイント */
   points: readonly PointNow[];
+  /** いま要る食材（手順の料理の足りない材料。`now.ts` の `needFoods`。決まらなければ無いか空） */
+  need?: readonly string[];
 };
 
 /* ======================================================= 章の骨組み */
@@ -262,23 +264,34 @@ function placeAim(id: string): Aim | null {
 /** 点の行き先 */
 const pointAim = (at: XY | null | undefined): Aim | null => (at ? { route: at, at } : null);
 
+/** ポイントの食材（口の `food`。無ければ島の場所ごとの表 `GATHER_FOODS4`） */
+function foodOf(p: PointNow): string | undefined {
+  return p.food ?? (GATHER_FOODS4 as Record<string, readonly string[] | undefined>)[p.kind]?.[p.spot];
+}
+
 /** 出ている採集ポイントのうち、宿にいちばん近いもの（無ければ null） */
-function gatherAim(kind: string, points: readonly PointNow[]): Aim | null {
+function gatherAim(kind: string | null, points: readonly PointNow[], need: readonly string[] = []): Aim | null {
+  /* `kind` が null なら種類を問わない。いま要る食材（`need`）が決まっていれば、その食材のポイントのうち近いもの。
+     要る食材のポイントが1つも出ていないとき・要る食材が決まらないときだけ、食材を問わず近いもの */
   const inn = placeOf("hostel")?.at;
-  const spots = (GATHER4 as Record<string, readonly XY[] | undefined>)[kind];
-  if (!inn || !spots) return null;
-  let best: XY | null = null;
-  let bestD = Infinity;
-  for (const p of points) {
-    const at = p.kind === kind ? spots[p.spot] : undefined;
-    if (!at) continue;
-    const d = Math.hypot(at[0] - inn[0], at[1] - inn[1]);
-    if (d < bestD) {
-      best = at;
-      bestD = d;
+  if (!inn) return null;
+  const pick = (want: (p: PointNow) => boolean): XY | null => {
+    let best: XY | null = null;
+    let bestD = Infinity;
+    for (const p of points) {
+      if ((kind !== null && p.kind !== kind) || !want(p)) continue;
+      const at = (GATHER4 as Record<string, readonly XY[] | undefined>)[p.kind]?.[p.spot];
+      if (!at) continue;
+      const d = Math.hypot(at[0] - inn[0], at[1] - inn[1]);
+      if (d < bestD) {
+        best = at;
+        bestD = d;
+      }
     }
-  }
-  return pointAim(best);
+    return best;
+  };
+  const fit = need.length ? pick((p) => need.includes(foodOf(p) ?? "")) : null;
+  return pointAim(fit ?? pick(() => true));
 }
 
 /**
@@ -293,7 +306,7 @@ function gatherAim(kind: string, points: readonly PointNow[]): Aim | null {
  * @param done 終えた章（選ばなかった趣味を決めるのに使う）
  * @return 行き先（無ければ null）
  */
-export function aimOf(st: StepNow | null, here: Pick<Here, "district" | "points">, done: readonly string[] = []): Aim | null {
+export function aimOf(st: StepNow | null, here: Pick<Here, "district" | "points" | "need">, done: readonly string[] = []): Aim | null {
   if (!st) return null;
   const s = stepOf(st.step);
   if (!s) return null;
@@ -308,9 +321,14 @@ export function aimOf(st: StepNow | null, here: Pick<Here, "district" | "points"
     }
     case "guide": {
       const ev = st.step.startsWith("k77:") ? st.step.slice("k77:".length) : st.step;
+      const need = here.need ?? [];
+      if (need.length && COOKING.test(st.step)) {
+        const g = gatherAim(null, here.points, need);
+        if (g) return g;
+      }
       const to = Object.hasOwn(GUIDE_AT, ev) ? GUIDE_AT[ev] : null;
       if (!to) return null;
-      if (to.startsWith("gather:")) return gatherAim(to.slice("gather:".length), here.points);
+      if (to.startsWith("gather:")) return gatherAim(to.slice("gather:".length), here.points, need);
       if (to === "media:chosen") {
         return st.chapter === "c5g" ? placeAim(MEDIA_AT.gourmet) : st.chapter === "c5p" ? placeAim(MEDIA_AT.photo) : null;
       }
