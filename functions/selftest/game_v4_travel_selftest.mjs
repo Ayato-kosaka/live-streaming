@@ -93,6 +93,7 @@ function envOf(patches) {
     ga: one("game/v4/gather"),
     co: one("game/v4/cook"),
     c4: one("game/v4/content4"),
+    it: one("game/v4/items"),
     rules: one("game/rules.gen"),
     mig: one("game/v4/migrate"),
     h4: one("game/v4/http4", {crypto: fixedCrypto(7)}),
@@ -875,9 +876,12 @@ const RECIPE_SRC = readFileSync(join(REPO, "site/content/recipes.ts"), "utf8");
 const SIM_KS = ["K-21", "K-22", "K-23", "K-24", "K-25", "K-26", "K-51", "K-55"];
 const K24 = "\"K-24\": { \"walk\": 0.01, \"bus\": 0.04, \"mini\": 0.1, \"flix\": 0.2 },";
 
-add("SIM-1 旅の式は試算と同じ: 試算と同じ遊び方（ログアウト型・旅だけ・2週間）で、乗り物ごとの本数・受け取った数・コイン・旅歩きの経験値が日ごとに一致する", (env) => {
+add("SIM-1 旅の式は試算と同じ: 試算と同じ遊び方（ログアウト型・旅だけ・2週間）で、乗り物ごとの本数・受け取った数・コイン・旅歩きの経験値が日ごとに一致する。行き先をレシピ屋で買う時と払うコインも試算と同じ（V-C02-2・K-33）", (env) => {
   /* コインは旅の持ち帰りだけ（試算の帳簿の in.trip。地域の素材を売ったコインは含めない）。
-   * 珍品の当たりは試算と乱数の並びが違うので、両方 0 にして都市の選び方を揃える（当たりの割合は RA-1 で見る） */
+   * 珍品の当たりは試算と乱数の並びが違うので、両方 0 にして都市の選び方を揃える（当たりの割合は RA-1 で見る）。
+   * 行き先は買って物語を終えるまで行けない（V-C02-2・決定の記録 0092）。試算の型（allOpen）は切り替えの前の人で、
+   * はじめの行き先（第2話が渡す）と、旅歩きのレベルまでの行き先を持って始まり（数値の仕様 3-12・V-C09-5 の形）、
+   * ほかの行き先は回を閉じる前に買う。物語の手順の秒は数えない（試算の仮定） */
   const k = KSRC.cloneK();
   k["K-24"].value = {walk: 0, bus: 0, mini: 0, flix: 0};
   const e = env.with({"game/v4/k.gen": [[K24,
@@ -913,9 +917,19 @@ add("SIM-1 旅の式は試算と同じ: 試算と同じ遊び方（ログアウ�
     for (const S of persona.sessions) list.push({day: d, t0: d * 86400 + S.at * 60, t1: d * 86400 + (S.at + S.len) * 60});
   }
   let s = quiet(e, ctx({world: W}));
+  /* 持って始める行き先は、試算の型と同じ（はじめの1都市と、K-25 で始めのレベルまでの都市）。コインも試算の型と同じ */
+  const C25 = k["K-25"].value.cities;
+  s = structuredClone(s);
+  e.tr.CITIES4.forEach((x, i) => {
+    if (i > 0 && C25[i] > persona.startLevel) delete s.story.done[`trip:${x.id}`];
+  });
+  s.coins = 3000;
   const lens = {walk: 0, bus: 0, mini: 0, flix: 0};
   let received = 0;
   let coins = 0;
+  /* 行き先を買った回（日・回の番号・都市）と払ったコイン */
+  const bought = [];
+  let spent = 0;
   const byDay = [];
   const c = (t) => ctx({now: T0 + t * 1000, world: W, seed: 1000 + t});
   const receive = (t) => {
@@ -943,6 +957,26 @@ add("SIM-1 旅の式は試算と同じ: 試算と同じ遊び方（ログアウ�
     lastCity = city;
     return true;
   };
+  /* 試算の buyTrip と同じ買い方（棚のいちばん前の行き先を、手元に K-33 と取り置きの分があれば買う）。
+   * 物語（乗り場で話す・思い出の場面・受け取る）は、本物の操作で同じ時刻のうちに終える */
+  const buy = (t, si) => {
+    const row = e.en.view4(s, c(t), e.reg).shelf.travel[0];
+    if (!row || s.coins < row.price + A.coinReserve) return false;
+    const before = s.coins;
+    const r = act(e, s, {type: "shelf.trip", city: row.id}, c(t));
+    need(r.ok, `行き先を買えない（${r.why}）`);
+    s = r.s;
+    spent += before - s.coins;
+    for (const st of e.it.itemSteps4(`trip:${row.id}`)) {
+      const q = act(e, s, {type: "story.step", step: st}, c(t));
+      need(q.ok, `${row.id} の物語を進められない（${st}・${q.why}）`);
+      s = q.s;
+    }
+    need(view(e, s, c(t)).cities.find((x) => x.id === row.id)?.open, `${row.id} の物語を終えても行けない`);
+    bought.push({day: Math.floor(t / 86400), session: si % persona.sessions.length, city: ids.indexOf(row.id)});
+    return true;
+  };
+  const ids = e.tr.CITIES4.map((x) => x.id);
   for (let si = 0; si < list.length; si++) {
     const S = list[si];
     const nextGap = si + 1 < list.length ? list[si + 1].t0 : S.t1 + 86400;
@@ -961,20 +995,24 @@ add("SIM-1 旅の式は試算と同じ: 試算と同じ遊び方（ログアウ�
     }
     receive(t);
     while (dispatch(t, nextGap - t));
+    while (buy(t, si));
   }
   /* 最後の回で出して、まだ帰っていない旅（帰る時刻・乗り物・都市） */
-  const ids = e.tr.CITIES4.map((x) => x.id);
   const pending = Array.from({length: slots}, (_, i) => {
     const t = s.trips[`trip-${i + 1}`];
     return t ? {end: (t.endsAt - T0) / 1000, len: t.ride, city: ids.indexOf(t.city)} : null;
   });
   const want = {lens: sim.st.tripLens, received: sim.st.counts.trip, coins: sim.st.ledger.in.trip ?? 0,
     xp: sim.st.xp.travel, byDay: sim.st.xpByDay.map((x) => x.travel),
-    pending: sim.st.trips.map((x) => (x ? {end: x.end, len: x.len, city: x.city} : null))};
-  const got = {lens, received, coins, xp: s.xp.travel, byDay, pending};
+    pending: sim.st.trips.map((x) => (x ? {end: x.end, len: x.len, city: x.city} : null)),
+    owned: [...sim.st.owned.cities].sort((a, b) => a - b), spent: sim.st.ledger.out.trip ?? 0};
+  const got = {lens, received, coins, xp: s.xp.travel, byDay, pending,
+    owned: e.tr.CITIES4.map((x, i) => (e.tr.cityOwned4(s, x.id) ? i : -1)).filter((i) => i >= 0), spent};
   need(same(got, want), `試算と違う:\n  実装 ${JSON.stringify(got)}\n  試算 ${JSON.stringify(want)}`);
   need(want.received > 20 && Object.values(want.lens).filter((n) => n > 0).length >= 3,
     "見本が旅を十分に回していない（乗り物の段が開くまで届かない）");
+  /* 買う行き先が2つ以上あり、1つは回の途中でレベルが届いたあと（閉じる前に買い、次の回から行く形を見る） */
+  need(bought.length >= 2 && bought.some((b) => b.session > 0), `見本が行き先を買う場面を通っていない: ${JSON.stringify(bought)}`);
   return true;
 });
 
