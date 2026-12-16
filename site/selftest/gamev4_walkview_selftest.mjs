@@ -1,0 +1,411 @@
+/**
+ * **島のくらし Ver.4 の歩く画面の崩れ（受入の撮影の審査 2026-12-16）が戻っていないか。**
+ *
+ *     node site/selftest/gamev4_walkview_selftest.mjs
+ *     BREAK=p17 node site/selftest/gamev4_walkview_selftest.mjs   # 対照を1本だけ → 1
+ *
+ * 終了コード 0=通った / 1=落ちた / 2=見張れない（読むファイルが無い）。
+ *
+ * 足（確かめ）:
+ *  1. body    話す相手の住人が主人公に重ならない。体1つ分（`layout.ts` の `BODY_GAP`。`scene.ts` の `KEEPER_SIDE` と同じ 44）の
+ *             内に居る相手は、主人公の横（ふさがっていれば奥）へよけて、よけた先も話す近さ（`TALK_REACH`）の内。描き手は
+ *             話し始め（`talk`）・立ち止まり・行き先選び・歩いている途中の4か所でこれを使う（`phone-story-c1-folk`）
+ *  2. road    住人は大通りの車道（歩道の帯を除いたアスファルト）を家にも行き先にも選ばない。歩道の帯の割合は地面の
+ *             描き手（`ground.ts` の `p.w * 0.16`）と同じ
+ *  3. gather  採集の置き物と、遊ぶ人が立って採る所が、手前の家・施設の絵に隠れない（足元の線が手前の絵の矩形が、置き物の
+ *             矩形にも、立つ所の主人公の矩形にも掛からない）。立つ所は車道の上でない（`phone-story-c3-cook-band`・`-near`）
+ *  4. xray    手前の物に隠れた主人公は、物の濃さを変えずに、主人公の写しを重ねて見せる（前は手前の家・屋根・木が何枚も
+ *             半透明で重なって崩れた。`phone-existing-cross`）
+ *  5. wrap    会話の板は、語の中で折らない（「見るとい／いよ」）。言葉を塊に分け、塊は中で折らず、塊のあいだだけで折る
+ *  6. greet   住人は時刻のあいさつを言わない（案内鳥の「おはよう」の直後に住人が「こんばんはー」と言った）
+ *  7. stand   撮影の道具は、住人の絵を配信者の絵ではなく、見分けのつく代わりの絵（無地の人形）で写し、一覧にそう書く
+ *
+ * TS は本体をそのまま Node の型の取り除きで読む（`gamev4_signs_selftest.mjs` と同じ手）。対照の写しは、読み込みの口が URL の印
+ * （`?ctl=名前`）の付いた組だけ字を置き換えて読む。描き手・画面の部品・CSS・撮影の道具は字がそのまま在るかを見る。
+ * どの足にも、守りを1本外すと狙った足だけが落ちる対照（`BREAK=`）がある（`docs/island-standards.md` §15）。
+ * 住人の言葉は、落ちたときも中身を出さない（数と番号だけ）。
+ */
+
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { register } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+process.removeAllListeners("warning");
+const HERE = dirname(fileURLToPath(import.meta.url));
+const SITE = join(HERE, "..");
+const GAME = join(SITE, "components", "game");
+const TOOLS = join(SITE, "..", "tools", "sprites");
+
+/** 字だけを見るもの */
+const TEXT = {
+  scene: join(GAME, "scene.ts"),
+  ground: join(GAME, "ground.ts"),
+  talkUi: join(GAME, "Talk.tsx"),
+  css: join(GAME, "game.css"),
+  tour: join(TOOLS, "game_tour.mjs"),
+  route: join(TOOLS, "route.mjs"),
+};
+/** 対照が字を置き換えて組み立てる TS（`components/game/` からの道） */
+const TS = { "layout.ts": join(GAME, "layout.ts"), "talk.ts": join(GAME, "talk.ts"), "v4/island4.ts": join(GAME, "v4", "island4.ts") };
+for (const [k, p] of Object.entries({ ...TEXT, ...TS })) {
+  if (!existsSync(p)) {
+    console.log(`見張れません: ${k}（${p}）が無い`);
+    process.exit(2);
+  }
+}
+const SRC = Object.fromEntries(Object.entries(TEXT).map(([k, p]) => [k, readFileSync(p, "utf8")]));
+const TS_SRC = Object.fromEntries(Object.entries(TS).map(([k, p]) => [k, readFileSync(p, "utf8")]));
+
+/** 対照: [名前, 落ちるはずの足, ファイル（TEXT の鍵か TS の鍵）, 外す字, 入れる字] */
+const BREAKS = [
+  /* よける点を返さない（体1つ分の内でも、そのまま重なって立つ） */
+  ["touch", "body", "layout.ts", "  if (footDist(fx, fy, mx, my) >= BODY_GAP) return null;\n  const d = BODY_GAP + 4;", "  return null;\n  const d = BODY_GAP + 4;"],
+  /* 話し始めに、よけない */
+  ["talkstay", "body", "scene", "const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8));", "const aside = null;"],
+  /* 歩いている途中で、主人公の体1つ分の内へ入っていく */
+  ["walkon", "body", "scene", "if (free && !f.keeper && !me.walking && footDist(f.tx, f.ty, me.x, me.y) < BODY_GAP) {", "if (false) {"],
+  /* 家を車道に取る */
+  ["roadhome", "road", "scene", "if (!clearOf(x, y, 10) || onCarriage(def, x, y)) continue;", "if (!clearOf(x, y, 10)) continue;"],
+  /* 行き先に車道を選ぶ */
+  ["roadwalk", "road", "scene", "const room = footDist(nx, ny, me.x, me.y) >= BODY_GAP && !onCarriage(def, nx, ny);", "const room = footDist(nx, ny, me.x, me.y) >= BODY_GAP;"],
+  /* 歩道の帯の割合が、地面の描き手と食い違う */
+  ["curb", "road", "layout.ts", "export const SIDEWALK_K = 0.16;", "export const SIDEWALK_K = 0.3;"],
+  /* 広場の南西の角の菜園を、乗り場の屋根の後ろ（前の位置）に戻す */
+  ["p17", "gather", "v4/island4.ts", 'g("pick", 17, "garden", "tomato", [3200, 2030]),', 'g("pick", 17, "garden", "tomato", [3200, 2075]),'],
+  /* パプリカの干し棚を、路地の上（前の位置。南の家並みの屋根に隠れる）に戻す */
+  ["p6", "gather", "v4/island4.ts", 'g("pick", 6, "rack", "paprika", [3420, 1071]),', 'g("pick", 6, "rack", "paprika", onLane(LANE2, 3450)),'],
+  /* 写しを重ねない（隠れた主人公が見えない） */
+  ["noxray", "xray", "scene", "      stepXray(dt);\n", "\n"],
+  /* 手前の物を半透明にする前のやり方に戻す */
+  ["fade", "xray", "scene", "  const XRAY_A = 0.55;\n", "  const XRAY_A = 0.55;\n  const SEE_A = 0.45;\n"],
+  /* 塊の中でも折る */
+  ["nowrap", "wrap", "css", ".gt-ph { white-space: nowrap; }", ".gt-ph { }"],
+  /* ひらがなの語（助詞・送りがな・語尾）を前の塊に付けない */
+  ["kana", "wrap", "talk.ts", "        (KANA_ONLY.test(w) && !LEAD.test(w) && !STOP_END.test(last)) ||\n", ""],
+  /* 住人の言葉の頭のあいさつを外さない */
+  ["hello", "greet", "talk.ts", ".map(timeless).filter(sayable);", ".filter(sayable);"],
+  /* 夜の「おやすみなさい」を残す */
+  ["night", "greet", "talk.ts", 'return t.replace(HELLO_AT, "").replace(NIGHT_END, "").trim();', 'return t.replace(HELLO_AT, "").trim();'],
+  /* 撮影の道具が、住人を配信者の絵で写す */
+  ["ayato", "stand", "tour", "await offline(ctx, { stand: true });", "await offline(ctx);"],
+];
+const LEGS = ["body", "road", "gather", "xray", "wrap", "greet", "stand"];
+
+/* 読み込みの口: `@/…` と拡張子の無い import を site/ の .ts に向け、`?ctl=名前` の付いた組は、その対照が狙う TS の字を置き換えて読む */
+register(
+  "data:text/javascript," +
+    encodeURIComponent(`
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+const SITE = ${JSON.stringify(pathToFileURL(SITE + "/").href)};
+let PATCH = {};
+export function initialize(d) { PATCH = d.patch; }
+const json = (r, ctx) => (r.url.split("?")[0].endsWith(".json") ? { ...r, importAttributes: { ...(ctx.importAttributes || {}), type: "json" } } : r);
+export async function resolve(spec, ctx, next) {
+  const p = ctx.parentURL ?? "";
+  const tag = p.includes("?ctl=") ? p.slice(p.indexOf("?ctl=")) : "";
+  if (spec.startsWith("@/")) spec = SITE + spec.slice(2);
+  let r;
+  try { r = await next(spec, ctx); } catch (e) {
+    for (const ext of [".ts", ".tsx", "/index.ts"]) { try { r = await next(spec + ext, ctx); break; } catch {} }
+    if (!r) throw e;
+  }
+  if (tag && r.url.startsWith(SITE) && !r.url.includes("?")) r = { ...r, url: r.url + tag };
+  return json(r, ctx);
+}
+export async function load(url, ctx, next) {
+  const i = url.indexOf("?ctl=");
+  if (i < 0 || !url.endsWith(".ts", i)) return next(url, ctx);
+  const file = fileURLToPath(url.slice(0, i));
+  let src = readFileSync(file, "utf8");
+  for (const [f, a, b] of PATCH[url.slice(i + 5)] ?? []) if (file.endsWith(f)) src = src.replace(a, b);
+  return { format: "module-typescript", source: src, shortCircuit: true };
+}`),
+  { data: { patch: Object.fromEntries(BREAKS.filter((c) => c[2] in TS).map((c) => [c[0], [["/components/game/" + c[2], c[3], c[4]]]])) } },
+);
+
+/** 注記を外した字（`/* *\/` と行の `//`。字の中の `https://` は残す） */
+const bare = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
+/** 関数の頭から次の同じ深さの関数の頭までを切り出す（TS を正規表現で読まない） */
+function body(src, head, next = "\n  function ") {
+  const at = src.indexOf(head);
+  if (at < 0) return "";
+  const to = src.indexOf(next, at + head.length);
+  return to < 0 ? src.slice(at) : src.slice(at, to);
+}
+
+/** 写しの字（`ctl` が狙うファイルだけ置き換える。1か所だけのはず） */
+function variant(src, ctl, f) {
+  if (!ctl || ctl[2] !== f) return src;
+  const n = src.split(ctl[3]).length - 1;
+  if (n !== 1) throw new Error(`対照 ${ctl[0]}: 書き換える字が ${f} に ${n} か所（1か所のはず）`);
+  return src.replace(ctl[3], ctl[4]);
+}
+
+/** TS の組を読む（`ctl` が TS を狙うときだけ、その写し） */
+async function build(ctl) {
+  const tsCtl = ctl && ctl[2] in TS ? ctl : null;
+  if (tsCtl) variant(TS_SRC[tsCtl[2]], tsCtl, tsCtl[2]);
+  const tag = tsCtl ? `?ctl=${tsCtl[0]}` : "";
+  const js = (f) => import(pathToFileURL(join(GAME, f)).href + tag);
+  const [L, T, D, I4, A, T4] = await Promise.all([js("layout.ts"), js("talk.ts"), js("v4/district.ts"), js("v4/island4.ts"), js("art.ts"), js("v4/town4.ts")]);
+  return { L, T, D, I4, A, T4 };
+}
+
+/** 点から折れ線までの近さ（確かめる側の物差し。本体の関数は使わない） */
+function lineDist(x, y, pts) {
+  let best = Infinity;
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1];
+    const dx = pts[i][0] - ax;
+    const dy = pts[i][1] - ay;
+    const L = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L));
+    best = Math.min(best, Math.hypot(x - ax - t * dx, y - ay - t * dy));
+  }
+  return best;
+}
+
+/** 会話の板の、受入の審査で語の中で折れていた言葉（「見るとい／いよ」）と、その塊 */
+const REVIEWED = "こんばんはー。初めてなら、「あやとのこと」から見るといいよ。";
+const REVIEWED_PHRASES = ["初めてなら、", "「あやとのこと」から", "見るといいよ。"];
+/** 塊の頭に来てはいけない字（閉じのかっこ・句読点・のばし） */
+const TAIL_HEAD = /^[、。，．！？!?」』）)\]】ー〜～…・]/u;
+const KANA_WORD = /^[\p{Script=Hiragana}ー]+$/u;
+const LEAD_WORD = /^(?:お|ご|この|その|あの|どの|こんな|そんな|あんな)$/u;
+const STOP_TAIL = /[、。，．！？!?]$/u;
+const HELLO_HEAD = /^(?:おはよう|こんにちは|こんばんは)/u;
+const NIGHT_TAIL = /(?:^|[。、！!？?\s　])おやすみ(?:なさい)?[ーぁ〜～]*[。！!]*$/u;
+
+function check(src, M) {
+  const out = {};
+  const scene = bare(src.scene);
+  const { L, T, D, I4, A, T4 } = M;
+  const def = D.ISLAND4;
+
+  out.body = (() => {
+    if (L.BODY_GAP !== 44 || !scene.includes("export const KEEPER_SIDE = 44;")) return `体1つ分 ${L.BODY_GAP} が NPC の横の幅（KEEPER_SIDE 44）と違う`;
+    if (!(L.BODY_GAP < L.TALK_REACH)) return "体1つ分が話す近さより広い（よけると「話す」が消える）";
+    const me = [3000, 2000];
+    const yes = () => true;
+    /* 主人公の上・すぐ右・すぐ下に居る相手は、よける。よけた先は体1つ分の外・話す近さの内 */
+    for (const [fx, fy] of [me, [me[0] + 6, me[1]], [me[0] - 10, me[1] + 8], [me[0] + 2, me[1] - 20]]) {
+      const a = L.asideOf(fx, fy, me[0], me[1], yes);
+      if (!a) return `主人公の体1つ分の内（${fx - me[0]},${fy - me[1]}）に居る相手が、よけない`;
+      const d = L.footDist(a.x, a.y, me[0], me[1]);
+      if (d < L.BODY_GAP || d >= L.TALK_REACH) return `よけた先の近さ ${d.toFixed(1)}（${L.BODY_GAP} 以上 ${L.TALK_REACH} 未満のはず）`;
+    }
+    if (L.asideOf(me[0] + 60, me[1], me[0], me[1], yes) !== null) return "体1つ分の外に居る相手まで動かす";
+    /* 居た側を先に。ふさがっていれば反対の横、両横がふさがっていれば奥（北） */
+    const r = L.asideOf(me[0] + 5, me[1], me[0], me[1], yes);
+    if (!(r.x > me[0])) return "右に居た相手が左へよける（居た側を先に選ばない）";
+    const l = L.asideOf(me[0] + 5, me[1], me[0], me[1], (x) => x < me[0]);
+    if (!(l && l.x < me[0])) return "右がふさがっているのに、左へよけない";
+    const n = L.asideOf(me[0] + 5, me[1], me[0], me[1], (x, y) => y < me[1] - 10);
+    if (!(n && n.y < me[1] && n.x === me[0])) return "両横がふさがっているのに、奥へよけない";
+    if (L.asideOf(me[0] + 5, me[1], me[0], me[1], () => false) !== null) return "どこもふさがっているのに、よける点を返す";
+    /* 描き手の4か所 */
+    if (!body(scene, "function talk(").includes("const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8));")) return "話し始め（talk）に、よけない";
+    const step = body(scene, "function stepFolk(");
+    if (!step) return "stepFolk が見つからない";
+    if (!step.includes("const step = Math.min(sd, FOLK_ASIDE_SPEED * dt);")) return "話している相手が、よける先へ歩かない";
+    if (!step.includes("const a = asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8));")) return "立ち止まっている的の住人が、主人公の内に居ても、よけない";
+    if (!step.includes("const room = footDist(nx, ny, me.x, me.y) >= BODY_GAP")) return "的の住人が、主人公の体1つ分の内を行き先に選ぶ";
+    if (!step.includes("if (free && !f.keeper && !me.walking && footDist(f.tx, f.ty, me.x, me.y) < BODY_GAP) {")) return "的の住人が、歩いて主人公の体1つ分の内へ入る";
+    return true;
+  })();
+
+  out.road = (() => {
+    const g = src.ground.match(/const walkW = \(p: TownLane\) => Math\.round\(p\.w \* ([0-9.]+)\);/);
+    if (!g) return "地面の描き手（ground.ts）の歩道の帯の幅が読めない";
+    if (Number(g[1]) !== L.SIDEWALK_K) return `歩道の帯の割合 ${L.SIDEWALK_K} が、地面の描き手の ${g[1]} と違う`;
+    const roads = def.paths.filter((p) => p.surface === "asphalt");
+    if (!roads.length) return "島に大通りが無い（確かめられない）";
+    for (const p of roads) {
+      const walk = Math.round(p.w * 0.16);
+      /* 道のまん中と、両がわの歩道の帯のまん中（ふちから帯の半分）。ほかの大通りから離れた所で測る */
+      const others = def.paths.filter((q) => q !== p && q.surface === "asphalt");
+      let probe = null;
+      for (let i = 1; i < p.pts.length && !probe; i++) {
+        const [a, b] = [p.pts[i - 1], p.pts[i]];
+        const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        const nx = -(b[1] - a[1]) / len;
+        const ny = (b[0] - a[0]) / len;
+        for (const t of [0.5, 0.3, 0.7]) {
+          const c = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+          const k = p.w / 2 - walk / 2;
+          const pts = [c, [c[0] + nx * k, c[1] + ny * k], [c[0] - nx * k, c[1] - ny * k]];
+          if (pts.every(([x, y]) => others.every((q) => lineDist(x, y, q.pts) > q.w / 2 + 20) && Math.abs(lineDist(x, y, p.pts) - Math.hypot(x - c[0], y - c[1])) < 1)) {
+            probe = pts;
+            break;
+          }
+        }
+      }
+      if (!probe) return `大通り ${p.id} に、ほかの大通りから離れた測る所が無い（確かめる側の誤り）`;
+      const [c, s1, s2] = probe;
+      if (!L.onCarriage(def, ...c)) return `大通り ${p.id} のまん中が車道に数えられない`;
+      if (L.onCarriage(def, ...s1) || L.onCarriage(def, ...s2)) return `大通り ${p.id} の歩道の帯が車道に数えられる`;
+      if (L.onCarriage(def, c[0], c[1] - p.w * 2) && lineDist(c[0], c[1] - p.w * 2, p.pts) > p.w) return `大通り ${p.id} から離れた所が車道に数えられる`;
+    }
+    if (!scene.includes("if (!clearOf(x, y, 10) || onCarriage(def, x, y)) continue;")) return "住人の家を車道に取る";
+    if (!body(scene, "function stepFolk(").includes("&& !onCarriage(def, nx, ny);")) return "住人が車道を行き先に選ぶ";
+    return true;
+  })();
+
+  out.gather = (() => {
+    const rectOf = (h) => {
+      const a = A.town4Art(h.kind, h.h, I4.LOT_W4[h.id]);
+      const e = A.gameSize(h.kind);
+      if (a && e) {
+        const W = e.w * a.k;
+        const H = e.h * a.k;
+        const ax = h.flip ? 1 - e.anchor[0] : e.anchor[0];
+        return { x0: h.x - ax * W, x1: h.x - ax * W + W, y0: h.y - e.anchor[1] * H, y1: h.y - e.anchor[1] * H + H, z: h.y, id: h.id };
+      }
+      return { x0: h.x - h.footprint.w / 2, x1: h.x + h.footprint.w / 2, y0: h.y - h.h, y1: h.y, z: h.y, id: h.id };
+    };
+    const homes = (def.homes ?? []).map(rectOf);
+    if (homes.length < 30) return `家が ${homes.length} 軒（島の家を読めていない）`;
+    const hit = (r, x0, x1, y0, y1) => r.x0 < x1 && r.x1 > x0 && r.y0 < y1 && r.y1 > y0;
+    const spots = def.gatherSpots ?? [];
+    if (spots.length !== I4.GATHER_ROWS4.length || spots.length < 20) return `採集の場所が ${spots.length} か所（表は ${I4.GATHER_ROWS4.length}）`;
+    const bad = [];
+    for (const g0 of spots) {
+      const [fw, fh] = T4.GATHER_SIZE[T4.gatherShape(g0.ripe).shape] ?? [60, 50];
+      const fix = [g0.x - fw / 2, g0.x + fw / 2, g0.y - fh, g0.y];
+      const me = [g0.at[0] - 16, g0.at[0] + 16, g0.at[1] - 62, g0.at[1] - 6];
+      const over = homes.filter((r) => (r.z > g0.y && hit(r, ...fix)) || (r.z > g0.at[1] + 2 && hit(r, ...me))).map((r) => r.id);
+      if (over.length) bad.push(`${g0.kind}${g0.spot}（手前の ${over.join("・")}）`);
+      else if (L.onCarriage(def, g0.at[0], g0.at[1])) bad.push(`${g0.kind}${g0.spot}（立つ所が車道）`);
+    }
+    if (bad.length) return `手前の建物の絵に隠れる採集の場所 ${bad.length} か所: ${bad.join("、")}`;
+    return true;
+  })();
+
+  out.xray = (() => {
+    if (/\bSEE_A\b|\bseeThrough\b|\bstepSeeThrough\b/.test(scene)) return "手前の物を半透明にする前のやり方が残っている";
+    if (!scene.includes("function hiddenBehind(): boolean {") || !scene.includes("function stepXray(dt: number) {")) return "主人公の写し（stepXray）が無い";
+    if (!/\n\s+stepXray\(dt\);/.test(scene)) return "毎こま主人公の写しを動かさない（stepXray を呼ばない）";
+    if (!scene.includes("world.addChildAt(xray, world.getChildIndex(over));")) return "主人公の写しが、物より上・印より下に置かれない";
+    const x = body(scene, "function stepXray(");
+    if (!x.includes("xray.position.copyFrom(avatar.position);") || !x.includes("xbody.rotation = body.rotation;")) return "主人公の写しが本体と重ならない";
+    return true;
+  })();
+
+  out.wrap = (() => {
+    const got = T.talkPhrases(T.timeless(REVIEWED));
+    if (JSON.stringify(got) !== JSON.stringify(REVIEWED_PHRASES)) return `審査の言葉の塊が ${got.length} 個で、語の中で切れる（${got.map((p) => p.length).join("・")} 字）`;
+    if (!(T.PHRASE_MAX >= 11)) return `1つの塊の上限 ${T.PHRASE_MAX} 字（板の1行 11 字より短い）`;
+    const seg = new Intl.Segmenter("ja", { granularity: "word" });
+    const all = T.allSayings().map(T.timeless).filter((t) => t);
+    let joinNg = 0;
+    let headNg = 0;
+    let cutNg = 0;
+    let kanaCut = 0;
+    for (const t of all) {
+      const ps = T.talkPhrases(t);
+      if (ps.join("") !== t) joinNg++;
+      const words = new Map([...seg.segment(t)].map((s) => [s.index, s.segment]));
+      const edges = new Set(words.keys());
+      let at = 0;
+      for (let i = 0; i < ps.length; i++) {
+        if (i > 0) {
+          if (!edges.has(at)) cutNg++;
+          if (TAIL_HEAD.test(ps[i])) headNg++;
+          /* ひらがなだけの語（助詞・送りがな・語尾）の前で切るのは、文の切れ目のあとか、前の塊が上限に届くときだけ */
+          const w = words.get(at) ?? "";
+          if (KANA_WORD.test(w) && !LEAD_WORD.test(w) && !STOP_TAIL.test(ps[i - 1]) && ps[i - 1].length + w.length <= T.PHRASE_MAX) kanaCut++;
+        }
+        at += ps[i].length;
+      }
+    }
+    if (all.length < 300) return `住人の言葉が ${all.length} 本（読めていない）`;
+    if (joinNg) return `塊をつなぐと元の言葉にならないものが ${joinNg} 本`;
+    if (cutNg) return `語の切れ目でないところで分けた所が ${cutNg} か所`;
+    if (headNg) return `塊の頭が句読点・閉じのかっこになる所が ${headNg} か所`;
+    if (kanaCut) return `ひらがなの続きの中で切る所が ${kanaCut} か所（「見るとい／いよ」の形）`;
+    const ui = bare(src.talkUi);
+    if (!ui.includes('talkPhrases(t.lines[t.i] ?? "").map(') || !ui.includes("{k > 0 && <wbr />}") || !ui.includes('className={p.length <= PHRASE_MAX ? "gt-ph" : undefined}')) return "会話の板が、言葉を塊に分けて描かない";
+    if (!bare(src.css).includes(".gt-ph { white-space: nowrap; }")) return "塊の中で折れる（.gt-ph に white-space: nowrap が無い）";
+    return true;
+  })();
+
+  out.greet = (() => {
+    if (T.timeless(REVIEWED) !== REVIEWED.slice("こんばんはー。".length)) return "審査の言葉の頭の「こんばんはー。」が残る";
+    if (T.timeless("おはよう、きょうも歩く？") !== "きょうも歩く？") return "頭の「おはよう、」が残る";
+    if (T.timeless("ごはんはここで食べられるよ。おやすみなさい") !== "ごはんはここで食べられるよ。") return "終わりの「おやすみなさい」が残る";
+    if (T.timeless("毎晩22時からだよ。おやすみの日はほとんどない") !== "毎晩22時からだよ。おやすみの日はほとんどない") return "言葉の中の「おやすみの日」まで外す";
+    const all = T.allSayings().map(T.timeless);
+    const hello = all.filter((t) => HELLO_HEAD.test(t)).length;
+    const night = all.filter((t) => NIGHT_TAIL.test(t)).length;
+    if (hello || night) return `時刻のあいさつが残る言葉: 頭 ${hello} 本・終わり ${night} 本`;
+    const ts = bare(src.talkTs);
+    const base = body(ts, "function baseLines(", "\nexport function ");
+    if (!base.includes("const g = timeless(greetOf(icon, kind));")) return "あいさつの言葉から、時刻のあいさつを外さない";
+    if (!base.includes(".map(timeless).filter(sayable);")) return "住人の言葉から、時刻のあいさつを外さない";
+    return true;
+  })();
+
+  out.stand = (() => {
+    const tour = bare(src.tour);
+    if (!tour.includes("await offline(ctx, { stand: true });")) return "撮影の道具が、住人を代わりの絵で写さない（配信者の絵で写る）";
+    if (!src.tour.includes("住人は代わりの絵")) return "撮影の一覧（summary.md）に「住人は代わりの絵」の1行が無い";
+    if (!src.route.includes("export function standInOf(")) return "道の差し替え（route.mjs）に代わりの絵の口が無い";
+    const m = src.route.match(/export const STAND_INS = (\d+);/);
+    const n = m ? Number(m[1]) : 0;
+    if (n < 3) return `代わりの絵が ${n} 種（見分けがつかない）`;
+    for (let i = 1; i <= n; i++) if (!existsSync(join(TOOLS, "stand-in", `stand-in-${i}.png`))) return `代わりの絵 stand-in-${i}.png が無い`;
+    return true;
+  })();
+  return out;
+}
+
+async function run(ctl) {
+  const src = Object.fromEntries(Object.entries(SRC).map(([k, s]) => [k, variant(s, ctl, k)]));
+  /* 組み立てる TS のうち、字も見るもの（対照の写しと同じ字） */
+  src.talkTs = variant(TS_SRC["talk.ts"], ctl, "talk.ts");
+  const M = await build(ctl);
+  const r = check(src, M);
+  return LEGS.filter((l) => r[l] !== true).map((l) => [l, r[l]]);
+}
+
+const only = process.env.BREAK;
+if (only) {
+  const b = BREAKS.find((x) => x[0] === only);
+  if (!b) {
+    console.log(`知らない対照: ${only}（${BREAKS.map((x) => x[0]).join("・")}）`);
+    process.exit(2);
+  }
+  const bad = await run(b);
+  for (const [l, why] of bad) console.log(`✕  ${l}: ${why}`);
+  process.exit(bad.length ? 1 : 0);
+}
+
+const failed = await run(null);
+for (const l of LEGS) {
+  const f = failed.find(([x]) => x === l);
+  console.log(f ? `✕  ${l}: ${f[1]}` : `ok  ${l}`);
+}
+let ctlBad = 0;
+for (const b of BREAKS) {
+  const [name, leg] = b;
+  let bad;
+  try {
+    bad = (await run(b)).map(([l]) => l);
+  } catch (e) {
+    console.log(`[対照] BREAK=${name} → ✕ ${e.message}`);
+    ctlBad++;
+    continue;
+  }
+  const hit = bad.length === 1 && bad[0] === leg;
+  if (!hit) ctlBad++;
+  console.log(`[対照] BREAK=${name} → ${hit ? `○ ${leg} だけが落ちる` : `✕ 落ちた足: ${bad.join("・") || "なし"}（狙いは ${leg}）`}`);
+}
+if (failed.length || ctlBad) {
+  console.log("落ちた");
+  process.exit(1);
+}
+console.log(
+  `足 ${LEGS.length} 本・対照 ${BREAKS.length} 本。話す相手は主人公の横へよけ、住人は車道に立たず、採集の場所は手前の建物に隠れず、隠れた主人公は写しで見せ、会話は語の中で折らず、住人は時刻のあいさつを言わず、撮影は代わりの絵で写す`,
+);

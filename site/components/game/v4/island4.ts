@@ -711,6 +711,12 @@ const g = (kind: "pick" | "shake", spot: number, group: GatherRow4["group"], foo
   x: foot[0],
   y: foot[1],
 });
+/*
+ * **採集の置き物と、遊ぶ人が立って採る所は、手前の建物の絵に隠れない所に置く**（受入の審査 2026-12-16
+ * `phone-story-c3-cook-band`: トマトの畑が乗り場の屋根の上に見え、採りに行くと主人公が屋根の中に入った）。
+ * 足元の線が手前の家・施設の絵の矩形が、置き物の矩形にも、立つ所の主人公の矩形（横 ±16・足元から上 6〜62）にも
+ * 掛からない。旧市街の路地は南の家並みの屋根に隠れるので、家並みのすきまに置く。`gamev4_walkview_selftest` の gather が見る
+ */
 /** 路地の上の y（拾う所は路地の上に立って採る） */
 const onLane = (lane: readonly XY[], x: number, dy = 8): XY => [x, Math.round(yAt(lane, x) + dy)];
 export const GATHER_ROWS4: GatherRow4[] = [
@@ -721,25 +727,28 @@ export const GATHER_ROWS4: GatherRow4[] = [
   g("pick", 3, "garden", "paprika", onLane(LANE1, 4300, 30)),
   g("pick", 4, "garden", "tomato", onLane(LANE2, 4820)),
   g("pick", 5, "garden", "tomato", onLane(LANE3, 3300)),
-  /* 拾う 6〜7: パプリカの干し棚（斜面の路地の脇） */
-  g("pick", 6, "rack", "paprika", onLane(LANE2, 3450)),
-  g("pick", 7, "rack", "paprika", onLane(LANE2, 4286)),
+  /*
+   * 拾う 6〜7: パプリカの干し棚（斜面の路地の脇）。**置き物と立つ所を、手前の家の絵に隠れない所に置く**（下の決まり）。
+   * 6 は下の路地の北の家並みのすきま（路地の上は南の家並みの屋根に隠れる）、7 は下の路地の、南の家並みが切れた所
+   */
+  g("pick", 6, "rack", "paprika", [3420, 1071]),
+  g("pick", 7, "rack", "paprika", [4146, 1187]),
   /* 拾う 8〜10: 市場の通りの脇と裏庭（香辛料の袋と棚） */
-  g("pick", 8, "spice", "spice", [1800, 1600]),
+  g("pick", 8, "spice", "spice", [1800, 1735]),
   g("pick", 9, "spice", "spice", [2380, 1615]),
-  g("pick", 10, "spice", "spice", [2039, Math.round(yAt(LANE2, 2039) + 50)]),
+  g("pick", 10, "spice", "spice", [1929, 1224]),
   /* 拾う 11〜13: 森の縁の養蜂の巣箱（北東の丘の原・川の西） */
   g("pick", 11, "hive", "honey", [5319, 1072]),
   g("pick", 12, "hive", "honey", [5887, 1243]),
   g("pick", 13, "hive", "honey", [1000, 1300]),
   /* 拾う 14〜16: 新市街の外れの粉ひき小屋（東の通りの東の端と、島の外へ出る大通りの東の端） */
-  g("pick", 14, "mill", "flour", [5681, 2178]),
+  g("pick", 14, "mill", "flour", [5751, 2233]),
   g("pick", 15, "mill", "flour", [5800, 2140]),
   g("pick", 16, "mill", "flour", [5660, 2575]),
   /* 拾う 17〜19: 境目と旧市街の中庭の菜園（広場の南西の角で乗り場のそば。VU-43・北の家並みの東のはし・下の路地のまん中） */
-  g("pick", 17, "garden", "tomato", [3200, 2075]),
+  g("pick", 17, "garden", "tomato", [3200, 2030]),
   g("pick", 18, "garden", "paprika", [4650, 1662]),
-  g("pick", 19, "garden", "tomato", onLane(LANE1, 3700, 4)),
+  g("pick", 19, "garden", "tomato", [3870, 1395]),
   /* 揺する 0〜3: 南の海沿いの大通りの南の歩道のふちのオリーブの林 */
   g("shake", 0, "olive", "olive", [2250, Y_SEA + 118], [2250, Y_SEA + 103]),
   g("shake", 1, "olive", "olive", [3350, Y_SEA + 118], [3350, Y_SEA + 103]),

@@ -60,7 +60,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { fromRoot, loadPlaywright, repoRoot } from "./repo.mjs";
-import { offline } from "./route.mjs";
+import { offline, standInTally, STAND_INS } from "./route.mjs";
 
 /* ============================================================================================ 台本 */
 
@@ -705,8 +705,12 @@ async function makeServer(G, state) {
         stats.other[k] = (stats.other[k] ?? 0) + 1;
         return r.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ ok: false, why: "down" }) });
       });
-      /* キャラクターの絵・写真（後に登録したほうが先に当たる。上の 404 より先に答える） */
-      await offline(ctx);
+      /*
+       * キャラクターの絵・写真（後に登録したほうが先に当たる。上の 404 より先に答える）。落としていない住人は無地の人形
+       * （`route.mjs` の `stand`）。ayato.webp に落とすと主人公と同じ絵の住人が並び、審査が「同じ人物の複製」を本番の崩れと
+       * 読んだ（2026-12-16）。表に「住人は代わりの絵」と出す
+       */
+      await offline(ctx, { stand: true });
     },
   };
 }
@@ -2284,6 +2288,9 @@ export function summarize(rows, meta) {
   const fell = rows.filter((r) => r.notes?.fell);
   if (fell.length) L.push(`- **気づいたこと**: 板を閉じただけで表紙（全景）に戻された（${fell.map((r) => `${combos.find((c) => c.key === `${r.device}-${r.state}`)?.label ?? ""} ${r.label}`).join("、")}）`);
   L.push(`- 一覧の1枚: \`contact.png\`。場面ごとの画は \`<端末>-<状態>-<場面>.png\``);
+  /* 撮影の道具が作った見え方（本番の崩れと読まないための断り。2026-12-16 の受入の審査が、複製の住人と見本の歩く人を本番の崩れとして採点した） */
+  L.push(`- **住人は代わりの絵**: 視聴者さんのキャラクターの絵はこの箱から取れないので、住人は無地の人形（${STAND_INS}種）で写る（${meta.standIns ?? 0}枚）。本番は視聴者さんのキャラクター`);
+  L.push("- **箱型の3人と連れたペットは撮影の台（`?v4mock=1`）の見本の歩く人**で、本番には出ない（本番で歩いて見えるのは、ログインしているほかの人の姿）");
   L.push("");
   L.push(`| 場面 | ${combos.map((c) => c.label).join(" | ")} | 無い・失敗の理由 |`);
   L.push(`| --- | ${combos.map(() => ":---:").join(" | ")} | --- |`);
@@ -2514,6 +2521,7 @@ export async function main() {
         }
       }
     }
+    meta.standIns = standInTally();
     const index = {
       ...meta,
       sec: Math.round((Date.now() - t0) / 1000),
