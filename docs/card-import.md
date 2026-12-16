@@ -26,8 +26,8 @@ Google フォト ──Takeout（EC2 の Chrome）──▶ EC2: zip を1つず�
    ──▶ EC2: 読む・数える（重複・質・無関係・CLIP）──▶ EC2: 選ぶ（日ごとの釣り合い）
    ──▶ 1本の tar にまとめて、私有の置き場（GCS）へ PUT（署名付き URL は Actions が出す）
    ──▶ Actions: tar を開いて候補を置き、Firestore に候補を書く
-   ──▶ /cards/import（あやとだけ）: 要らないものを外す → 「残り N 枚を登録」
-   ──▶ Functions: 1枚ずつ、手で貼るのと同じ処理で登録（カードもその場で作られる）
+   ──▶ /cards/import（あやとだけ）: 要らないものを外す → 「残り N 枚を登録」（押したら画面は閉じてよい）
+   ──▶ Cloud Tasks ──▶ Functions（裏の係 `cardImportRun`）: 3枚ずつ並べて、手で貼るのと同じ処理で登録（カードもその場で作られる）
 ```
 
 | 段 | どこで | なぜそこか |
@@ -35,7 +35,8 @@ Google フォト ──Takeout（EC2 の Chrome）──▶ EC2: zip を1つず�
 | Takeout を作る・落とす | EC2 の Chrome（`~/cdp-gphotos`） | ログインが要る。Google の正規の書き出し口 |
 | 読む・選ぶ | EC2（`/home/ubuntu/cardimport/`） | 写真の元を EC2 の外へ出さない。ディスクが小さいので zip は1つずつ |
 | 候補を置く | 私有の置き場 `cardImport/`（ダウンロードの合言葉を付けない） | ルールが全部 deny。Admin SDK だけが読める |
-| 外す・登録する | `/cards/import` と `/island-api/cardimport/*` | 既存の「あやとだけ」の口（`ownerUid`）に乗る |
+| 外す・登録を始める | `/cards/import` と `/island-api/cardimport/*` | 既存の「あやとだけ」の口（`ownerUid`）に乗る |
+| 登録する | 裏の係 `cardImportRun`（Cloud Tasks から起きる Functions） | 画面を閉じても進む。呼ぶ係がブラウザだと、閉じたところで止まる（[`adr/0093`](./adr/0093-card-import-register-on-server.md)） |
 
 ### 共有リンクの回
 
@@ -156,7 +157,23 @@ manifest.json
 **`islandCardImportRuns/{batch}`** — 取り込み1回の記録。次の回の期間はここから決まる
 （いちばん新しい `range.to` の翌日から今日まで）。中身は manifest の `range` `missing`
 `counts` `source` と、`items`（manifest の写真の数）`createdAt` `updatedAt`（取り込みが書く）、
-`registeredAt` `registered`（登録の口が書く。`registered` はその回で登録済みの数）。
+`registeredAt` `registered`（登録の口が書く。`registered` はその回で登録済みの数）、
+`job`（いちばん新しい裏の登録1回。下の表。書くのは `POST /cardimport/start` と裏の係）。
+
+`job` の欄:
+
+| 欄 | 意味 |
+| --- | --- |
+| `id` | この回の印（16字）。新しく始めるたびに変わる。古い印の続きは何もせずに終わる |
+| `state` | `running` / `done` / `stopped`（積めなかった。`error` に理由） |
+| `retryFailed` | 「失敗したものだけもう一度」の回か |
+| `total` | 始めたときに拾えた数 |
+| `done` | この回で登録できた数（作らずに直した `already` も含む） |
+| `failed` | この回で落ちた数 |
+| `step` | 続きの番号。積んだ続きの番号と合わない係は何もしない（同じ続きが2本走らない） |
+| `uid` | 押したあやと（写真の書類の `uid` に書く）。画面には返さない |
+| `startedAt` `updatedAt` `endedAt` `wakeAt` | ms。`updatedAt` は1枚ごとに進む。`wakeAt` は10分待ちの続きを積んだときの起きる時刻 |
+| `error` | `stopped` の理由（短い字） |
 
 **`islandStreamEventImage` に `importSha` を足す。** 登録した写真がどの候補から来たか。
 **二重登録の止め**はこれで引く（単一の欄なので索引は要らない）。
@@ -171,7 +188,9 @@ manifest.json
 | `GET /cardimport/img/<sha>?s=t` | 中身（webp）。`s=t` で一覧用、無ければ本体 |
 | `POST /cardimport/decide` `{shas, exclude}` | 外す／戻す |
 | `POST /cardimport/calib` `{answers:[{sha, answer}]}` | 認識合わせの答え |
-| `POST /cardimport/register` `{batch, max, dryRun, retryFailed}` | `max` 枚まで登録して、残りの数を返す。画面が0になるまで呼ぶ |
+| `POST /cardimport/register` `{batch, max, dryRun, retryFailed}` | `dryRun` は登録の下見（画面が押す前に出す）。`dryRun` でなければ `max` 枚まで登録して、残りの数を返す（Actions の `register` が0になるまで呼ぶ。画面は使わない） |
+| `POST /cardimport/start` `{batch, retryFailed}` | 裏の登録を始めて、すぐ返す（下の「裏で登録する」） |
+| `GET /cardimport/job?batch=` | その回の `job`。画面が、開いているあいだだけ読む |
 | `POST /cardimport/put` `{sha, cand, thumb}` | 取り込み（Actions）が候補の本体と一覧用を置く。画面は使わない |
 
 **あやとでなければ、どの口も最初に 403。** 形の検め（sha・本文）はそのあと。
@@ -181,11 +200,13 @@ manifest.json
 
 | 口 | 受けるもの | 返すもの |
 | --- | --- | --- |
-| `GET /cardimport` | `?batch=`（無ければいちばん新しい回） | `{runs:[{batch, range, missing, counts, items, createdAt, registeredAt, registered}], batch, status:{状態: 数}, items:[…], more}`。`items` の1枚は `{sha, batch, status, day, takenAt, w, h, tw, th, category, score, group, ambiguous, reasons, calibAnswer, imageId, error, updatedAt}`。`withdrawn` は `status` に数えるだけで並べない。`runs` は新しい順に30回まで |
+| `GET /cardimport` | `?batch=`（無ければいちばん新しい回） | `{runs:[{batch, range, missing, counts, items, createdAt, registeredAt, registered}], batch, job, status:{状態: 数}, items:[…], more}`。`job` は `GET /cardimport/job` と同じ形。`items` の1枚は `{sha, batch, status, day, takenAt, w, h, tw, th, category, score, group, ambiguous, reasons, calibAnswer, imageId, error, updatedAt}`。`withdrawn` は `status` に数えるだけで並べない。`runs` は新しい順に30回まで |
 | `GET /cardimport/img/<sha>` | `<sha>` は16進64桁（小文字）だけ。違えば 400 | webp。無ければ 404 |
 | `POST /cardimport/decide` | `shas`（16進64桁を1〜400個。1つでも形が違えば 400）・`exclude`（true / false） | `{changed, skipped}`。動くのは candidate ⇄ excluded だけ |
 | `POST /cardimport/calib` | `answers`（1〜400個）。`answer` は `"yes"` `"no"` か `null`（消す） | `{saved, skipped}`。書くのは `status: calib` の書類だけ |
 | `POST /cardimport/register` | `batch`・`max`（1〜20、既定10）・`dryRun`・`retryFailed` | 登録: `{batch, registered, failed:[{sha, error}], remaining, results:[{sha, status, error}], already, moved, failedTotal}`。`registered` はこの呼び出しで registered になった数（同じ `importSha` の写真がもう在ったので作らずに直した `already` も含む）、`failed` はこの呼び出しで落ちた写真、`remaining` は残り（**failed は入れない**）、`moved` は拾ったあと状態が動いていて触らなかった数、`failedTotal` はその回で failed のままの数。下見（`dryRun: true`）: `{dryRun, batch, total, days:[{day, count, people}], people}`。**1バイトも書かない**。日ごとの `people` はその日の写真に当たる人数（`tipsForImage` で、同じ人は1人）、上の `people` はその和（延べ）。名前も ID も返さない |
+| `POST /cardimport/start` | `batch`（取り込みの記録が無ければ 404）・`retryFailed` | `{started, job}`。`started: false` は、もう動いている `job` があったので積まなかった（`job` はその動いているもの）。積めなかったら 503 で、`job.state` は `stopped` |
+| `GET /cardimport/job` | `?batch=`（形が違えば 400） | `{batch, job}`。`job` は `{id, state, retryFailed, total, done, failed, startedAt, updatedAt, endedAt, stalled}` か、まだ1回も始めていなければ `null`。`stalled` は `running` のまま15分動いていない（`wakeAt` までは数えない） |
 | `POST /cardimport/put` | `sha`・`cand`（base64 の webp、1KB〜4MB）・`thumb`（base64 の webp、600KB まで） | `{ok, bytes}`。ダウンロードの合言葉は付けない |
 
 登録は**手で貼る `POST /nordic/photos` と同じ `saveEventImage` を通す**（`role: "card"`・
@@ -197,6 +218,43 @@ manifest.json
 
 手で貼る口は何も渡さないので、前と1バイトも変わらない（枠を使い、`importSha` の欄を作らない）。
 写真の企画は手で貼るのと同じく、その日のいちばん古い企画に付く。
+
+### 裏で登録する（`POST /cardimport/start` と係 `cardImportRun`。[`adr/0093`](./adr/0093-card-import-register-on-server.md)）
+
+**押したら、画面は数秒で戻り、閉じてよい。** 登録は Cloud Tasks から起きる係が回す。
+
+1. 口は、動いている `job` が無ければ（無い・`done`・`stopped`・15分動いていない）新しい `job` を書き、
+   係に1件積んで返す。動いている `job` があれば積まずにそれを返す（二重に押しても1本）
+2. 係は `job` の `id` と `step` が合うときだけ働く。**3枚ずつ並べて**、1枚ずつ上の登録と同じ `registerOne` を通す
+   （拾うときの取引の札と `importSha` で、同じ写真を2回登録しない）
+3. **5分働いたら、`step` を1つ進めて自分の続きを積み、終わる**
+4. 拾えるものが無くなったら終わり（`done`。回の `registered` `registeredAt` を書き直す）。ただし
+   **10分たっていない `registering` が残っていれば**、それが10分になるころに続きを積む（途中で落ちた1枚を拾い直すため）
+
+この回で拾うもの:
+
+| 状態 | 拾うか |
+| --- | --- |
+| `candidate` | 拾う |
+| `registering` | 10分たったものだけ（上と同じ） |
+| `failed` | `retryFailed` の回で、**その `job` を始める前に落ちていた**ものだけ。同じ回の中で落ちた1枚は拾い直さない |
+| `excluded` `calib` `registered` `withdrawn` | 拾わない（始めたあとに外したものも、拾う前なら拾わない） |
+
+**失敗したとき:**
+
+| 何が | どうなる |
+| --- | --- |
+| 1枚が登録できない（置き場に無い・日が無い・保存で落ちた） | その1枚は `failed`（`error` に理由）。`job.failed` が1つ増え、残りを続ける。画面は終わったあとに、その写真と「失敗したものだけもう一度」を出す |
+| 係が途中で落ちた・時間切れ | Cloud Tasks が同じ続きをやり直す（5回まで。間隔30秒から）。`registering` のまま残った1枚は10分たってから拾い直す |
+| やり直しも尽きた | `job` は `running` のまま動かなくなる。15分たつと `stalled`。画面は「止まっています」と「つづきから」（新しい `job` を始める） |
+| 係に積めなかった | 口は 503。`job.state` は `stopped`。画面は「始められませんでした」ともう一度押す道 |
+
+係の決まり: us-central1・512MiB・1本の時間の上限 600秒・キューは同時に2本まで・やり直し5回。
+係を呼べるのは島の口と同じサービスアカウント（既定の Compute のサービスアカウント）だけ。
+
+**本番で見届ける**のは `run_admin_script.yml` の `card_import_start`（あやとの札で同じ口を叩く。既定は下見で何も書かない）。
+いちばん危なくないのは、もう全部登録した回に `{"batch": "<回>", "expect": 0, "apply": true}`（0枚の空打ち）。
+下見の数が `expect` と合わなければ始めないので、外すのを待っている回を間違えて登録しない。
 
 ### Actions 側（`.github/workflows/card_import.yml`、workflow_dispatch だけ）
 

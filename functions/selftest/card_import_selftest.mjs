@@ -10,8 +10,8 @@
  *
  * | | |
  * | --- | --- |
- * | 1 | **あやと以外は 7本とも 403**（合言葉なし・Bearer でない・にせ・本物だが admin でない）。そのとき1バイトも書かず、置き場も読まない |
- * | 2 | あやとでは 7本とも 200 |
+ * | 1 | **あやと以外は 9本とも 403**（合言葉なし・Bearer でない・にせ・本物だが admin でない）。そのとき1バイトも書かず、置き場も読まない |
+ * | 2 | あやとでは 9本とも 200 |
  * | 3 | **sha の形**: 16進64桁でないもの（短い・大文字・字が違う）は 400 で、置き場を1回も読まない |
  * | 4 | **下見（dryRun）は1バイトも書かない。** 何枚・どの日・その日に何人を返す（人数は `tipsForImage` で、同じ人の2回は1人） |
  * | 5 | 登録すると写真が1枚ずつでき、`importSha` が付き、カードがその日の人数ぶんできる |
@@ -21,6 +21,7 @@
  * | 9 | 外す／戻すは candidate ⇄ excluded だけ。登録済み・認識合わせは動かない |
  * | 10 | 認識合わせの答えは、`calib` の書類にだけ書く |
  * | 11 | **外したもの（excluded）は登録が拾わない** |
+ * | 12 | **裏の登録**（3章「裏で登録する」・決定の記録 0093）: 押した口は1枚も登録せずに積んで返す・二重に押しても積むのは1本・係が3枚ずつ登録して続きを積む・古い続きは何もしない・10分待ちの続き・落ちた1枚は failed にして残りを続け、同じ回で拾い直さない・積めなければ 503 と stopped・15分動かなければ始め直せる |
  *
  * 対照: `lib` の写しを1か所ずつ壊して回し、狙った行が赤くなることを見る。
  *
@@ -247,7 +248,33 @@ const DB = {
     };
     return b;
   },
+  /* **取引は1本ずつ。** 本物の Firestore は、同じ書類を読んだ取引が重なれば
+     やり直させる（楽観ロック）。偽物でそれをしないと、3枚並べた係の
+     数え上げ（`job.done`）が、本物では起きない取りこぼしで赤くなる。 */
   runTransaction: async (fn) => {
+    const prev = txLock;
+    let release = () => {};
+    txLock = new Promise((ok) => {
+      release = ok;
+    });
+    await prev;
+    try {
+      return await runTx(fn);
+    } finally {
+      release();
+    }
+  },
+};
+
+let txLock = Promise.resolve();
+
+/**
+ * 取引の中身（`DB.runTransaction` が1本ずつ呼ぶ）。
+ * @param {Function} fn 取引
+ * @return {Promise<unknown>} fn の答え
+ */
+async function runTx(fn) {
+  {
     const ops = [];
     const tx = {
       get: async (ref) => {
@@ -277,8 +304,8 @@ const DB = {
     const out = await fn(tx);
     ops.forEach((f) => f());
     return out;
-  },
-};
+  }
+}
 
 /* ---------------- 偽の置き場 ---------------- */
 
@@ -406,8 +433,18 @@ function load(name) {
   return mod.exports;
 }
 
-const {islandApi} = load("islandApi");
+const {islandApi, cardImportDeps} = load("islandApi");
 if (typeof islandApi !== "function") nothing("islandApi を取り出せなかった");
+if (!cardImportDeps) nothing("cardImportDeps を取り出せなかった");
+const CI = load("cardImport");
+
+/** 偽の Cloud Tasks。積んだ1件を並べるだけ（**本物のキューには触らない**） */
+const TASKS = [];
+let queueDown = false;
+cardImportDeps.enqueue = async (task, delaySec) => {
+  if (queueDown) throw new Error("queue down");
+  TASKS.push({task, delaySec});
+};
 
 /**
  * 口を1回叩く。
@@ -576,6 +613,8 @@ const WAYS = [
   ["POST", "/island-api/cardimport/put",
     {sha: S.c8, cand: CAND.toString("base64"),
       thumb: THUMB.toString("base64")}],
+  ["POST", "/island-api/cardimport/start", {batch: BATCH}],
+  ["GET", "/island-api/cardimport/job", {}, {batch: BATCH}],
 ];
 
 /** [名前, token, rawAuth, あやとか] */
@@ -784,6 +823,230 @@ zero();
     `${JSON.stringify(f2.body)} ${JSON.stringify(f3.body)}`);
 }
 
+/* ---------------- 12 裏の登録（3章「裏で登録する」・決定の記録 0093） ---------------- */
+
+console.log("\n# 裏の登録（start と係）");
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const imgCount = () => count("islandStreamEventImage/");
+const jobOf = () => doc("islandCardImportRuns", BATCH).job ?? {};
+seed();
+TASKS.length = 0;
+{
+  zero();
+  const r = await call("POST", "/island-api/cardimport/start", "boss",
+    {batch: BATCH});
+  const j = r.body?.job ?? {};
+  check("押した口は1枚も登録せずに積んで返す",
+    r.status === 200 && r.body?.started === true && j.state === "running" &&
+      j.total === 3 && j.done === 0 && imgCount() === 0 &&
+      COUNT.objReads === 0 && TASKS.length === 1 &&
+      TASKS[0].task.batch === BATCH && TASKS[0].task.step === 0 &&
+      TASKS[0].task.job === j.id && TASKS[0].delaySec === 0 &&
+      doc("islandCardImport", S.c1).status === "candidate",
+    `${r.status} ${JSON.stringify(r.body)} 積んだ${TASKS.length} 写真${imgCount()}`);
+  check("画面に返す job に uid を出さない",
+    !JSON.stringify(r.body).includes("uid-boss") && !("uid" in j));
+  check("回の記録に job（押した人の uid つき）を書く",
+    jobOf().id === j.id && jobOf().uid === "uid-boss" && jobOf().step === 0);
+
+  const r2 = await call("POST", "/island-api/cardimport/start", "boss",
+    {batch: BATCH});
+  check("二重に押しても積むのは1本",
+    r2.status === 200 && r2.body?.started === false &&
+      r2.body?.job?.id === j.id && TASKS.length === 1,
+    `${JSON.stringify(r2.body)} 積んだ${TASKS.length}`);
+
+  // 押したあと、拾われる前に外した1枚は拾わない
+  STORE.set(`islandCardImport/${S.c2}`, {
+    ...doc("islandCardImport", S.c2), status: "excluded",
+  });
+  const out = await CI.runCardImportJob(cardImportDeps, TASKS[0].task);
+  const jb = jobOf();
+  check("係が登録する（c1 と10分たった registering。押したあと外した c2 は拾わない）",
+    imgCount() === 2 &&
+      doc("islandCardImport", S.c1).status === "registered" &&
+      doc("islandCardImport", S.stale).status === "registered" &&
+      doc("islandCardImport", S.c2).status === "excluded" &&
+      jb.done === 2 && jb.failed === 0,
+    `${out} 写真${imgCount()} ${JSON.stringify({done: jb.done, failed: jb.failed})}`);
+  check("係: 10分たっていない registering が残れば、10分になるころに続きを積む",
+    out === "wait" && TASKS.length === 2 && TASKS[1].task.step === 1 &&
+      TASKS[1].task.job === j.id && TASKS[1].delaySec > 8 * 60 &&
+      TASKS[1].delaySec <= 10 * 60 + 15 && jb.step === 1 &&
+      jb.state === "running" && jb.wakeAt > Date.now(),
+    `${out} ${JSON.stringify(TASKS.map((x) => [x.task.step, x.delaySec]))}`);
+
+  const g = await call("GET", "/island-api/cardimport/job", "boss", {},
+    {batch: BATCH});
+  check("進み具合は開き直しても読める（登録中 2/3・止まっていない）",
+    g.status === 200 && g.body?.job?.state === "running" &&
+      g.body.job.done === 2 && g.body.job.total === 3 &&
+      g.body.job.stalled === false && !("uid" in g.body.job),
+    JSON.stringify(g.body));
+  const l = await call("GET", "/island-api/cardimport", "boss");
+  check("一覧にも同じ job が付く", l.body?.job?.id === j.id &&
+    l.body.job.done === 2, JSON.stringify(l.body?.job));
+
+  // 拾えるものがある状態で、古い続きを起こす（番号を見ていなければ拾ってしまう）
+  const setC2 = (status) => STORE.set(`islandCardImport/${S.c2}`, {
+    ...doc("islandCardImport", S.c2), status,
+  });
+  setC2("candidate");
+  const old = await CI.runCardImportJob(cardImportDeps, TASKS[0].task);
+  setC2("excluded");
+  check("古い続き（番号が合わない）は何もしない",
+    old === "stale" && imgCount() === 2 && TASKS.length === 2,
+    `${old} 写真${imgCount()} 積んだ${TASKS.length}`);
+
+  // 10分たった
+  STORE.set(`islandCardImport/${S.fresh}`, {
+    ...doc("islandCardImport", S.fresh), updatedAt: Date.now() - 11 * 60 * 1000,
+  });
+  const fin = await CI.runCardImportJob(cardImportDeps, TASKS[1].task);
+  const jf = jobOf();
+  check("続きが10分たった1枚を拾い、拾えるものが無くなったら done",
+    fin === "done" && imgCount() === 3 &&
+      doc("islandCardImport", S.fresh).status === "registered" &&
+      jf.state === "done" && jf.done === 3 && jf.endedAt > 0 &&
+      TASKS.length === 2 &&
+      doc("islandCardImportRuns", BATCH).registered === 4,
+    `${fin} 写真${imgCount()} ${JSON.stringify(jf)}`);
+
+  const again = await call("POST", "/island-api/cardimport/start", "boss",
+    {batch: BATCH});
+  const fin2 = await CI.runCardImportJob(cardImportDeps, TASKS[2]?.task);
+  check("終わったあとにもう一度押しても、二重登録しない（0枚の空打ち）",
+    again.body?.started === true && again.body?.job?.total === 0 &&
+      fin2 === "done" && imgCount() === 3 && count("islandCards/") === 6 &&
+      jobOf().state === "done" && jobOf().done === 0,
+    `${JSON.stringify(again.body)} ${fin2} 写真${imgCount()}`);
+}
+
+seed();
+TASKS.length = 0;
+{
+  // 本体が無い1枚は failed にして、残りを続ける。同じ回で拾い直さない
+  OBJ.delete(`cardImport/cand/${S.c2}.webp`);
+  STORE.set(`islandCardImport/${S.fresh}`, {
+    ...doc("islandCardImport", S.fresh), status: "excluded",
+  });
+  await call("POST", "/island-api/cardimport/start", "boss", {batch: BATCH});
+  const out = await CI.runCardImportJob(cardImportDeps, TASKS[0].task);
+  check("1枚が落ちても残りを続け、落ちた1枚は failed（理由つき）",
+    out === "done" && imgCount() === 2 &&
+      doc("islandCardImport", S.c2).status === "failed" &&
+      doc("islandCardImport", S.c2).error === "no file" &&
+      jobOf().done === 2 && jobOf().failed === 1 && jobOf().state === "done",
+    `${out} 写真${imgCount()} ${JSON.stringify(jobOf())}`);
+  await sleep(5);
+  const r = await call("POST", "/island-api/cardimport/start", "boss",
+    {batch: BATCH, retryFailed: true});
+  const out2 = await CI.runCardImportJob(cardImportDeps, TASKS[1].task);
+  check("失敗したものだけもう一度: 直らない1枚は同じ回で拾い直さずに終わる",
+    r.body?.job?.total === 1 && r.body.job.retryFailed === true &&
+      out2 === "done" && jobOf().failed === 1 && jobOf().done === 0 &&
+      TASKS.length === 2,
+    `${JSON.stringify(r.body)} ${out2} ${JSON.stringify(jobOf())}`);
+  const noRetry = await call("POST", "/island-api/cardimport/start", "boss",
+    {batch: BATCH});
+  check("retryFailed でなければ failed は拾わない",
+    noRetry.body?.job?.total === 0, JSON.stringify(noRetry.body));
+  await CI.runCardImportJob(cardImportDeps, TASKS[2].task);
+  OBJ.set(`cardImport/cand/${S.c2}.webp`, {buf: CAND, opts: {}});
+  await sleep(5);
+  await call("POST", "/island-api/cardimport/start", "boss",
+    {batch: BATCH, retryFailed: true});
+  const out3 = await CI.runCardImportJob(cardImportDeps, TASKS[3].task);
+  check("直ったら、失敗したものだけもう一度で登録できる",
+    out3 === "done" && imgCount() === 3 &&
+      doc("islandCardImport", S.c2).status === "registered" &&
+      jobOf().done === 1 && jobOf().failed === 0,
+    `${out3} 写真${imgCount()} ${JSON.stringify(jobOf())}`);
+  check("拾う決まり: その回を始めたあとに落ちた failed は拾わない",
+    CI.jobEligible({status: "failed", updatedAt: 200}, 300,
+      {retryFailed: true, startedAt: 100}) === false &&
+      CI.jobEligible({status: "failed", updatedAt: 50}, 300,
+        {retryFailed: true, startedAt: 100}) === true &&
+      CI.jobEligible({status: "failed", updatedAt: 50}, 300,
+        {retryFailed: false, startedAt: 100}) === false);
+}
+
+seed();
+TASKS.length = 0;
+{
+  // 5分たったら続きを積んで終わる
+  const keep = CI.JOB_BUDGET_MS;
+  CI.JOB_BUDGET_MS = 0;
+  await call("POST", "/island-api/cardimport/start", "boss", {batch: BATCH});
+  const out = await CI.runCardImportJob(cardImportDeps, TASKS[0].task);
+  CI.JOB_BUDGET_MS = keep;
+  check("働く長さを過ぎたら、番号を進めて続きをすぐ積む",
+    out === "more" && TASKS.length === 2 && TASKS[1].task.step === 1 &&
+      TASKS[1].delaySec === 0 && jobOf().step === 1 && !jobOf().wakeAt &&
+      jobOf().state === "running",
+    `${out} ${JSON.stringify(TASKS.map((x) => [x.task.step, x.delaySec]))}`);
+  // 続きを積めなかったら番号を戻して投げる（Cloud Tasks がやり直す）
+  CI.JOB_BUDGET_MS = 0;
+  queueDown = true;
+  let threw = false;
+  try {
+    await CI.runCardImportJob(cardImportDeps, TASKS[1].task);
+  } catch {
+    threw = true;
+  }
+  queueDown = false;
+  CI.JOB_BUDGET_MS = keep;
+  check("続きを積めなければ番号を戻して投げる（やり直しで同じ続きが働く）",
+    threw && jobOf().step === 1 && jobOf().state === "running",
+    `${threw} ${JSON.stringify(jobOf())}`);
+  const out2 = await CI.runCardImportJob(cardImportDeps, TASKS[1].task);
+  check("やり直した続きが最後まで登録する",
+    out2 === "wait" && imgCount() === 3, `${out2} 写真${imgCount()}`);
+}
+
+seed();
+TASKS.length = 0;
+{
+  queueDown = true;
+  const r = await call("POST", "/island-api/cardimport/start", "boss",
+    {batch: BATCH});
+  queueDown = false;
+  check("積めなければ 503 で、job は stopped（理由つき）",
+    r.status === 503 && r.body?.job?.state === "stopped" &&
+      r.body.job.error === "queue" && jobOf().state === "stopped" &&
+      imgCount() === 0,
+    `${r.status} ${JSON.stringify(r.body)}`);
+  const r2 = await call("POST", "/island-api/cardimport/start", "boss",
+    {batch: BATCH});
+  check("stopped のあとは、もう一度押せば始まる",
+    r2.body?.started === true && TASKS.length === 1 &&
+      r2.body.job.id !== r.body?.job?.id,
+    JSON.stringify(r2.body));
+  // 15分動いていない
+  STORE.set(`islandCardImportRuns/${BATCH}`, {
+    ...doc("islandCardImportRuns", BATCH),
+    job: {...jobOf(), updatedAt: Date.now() - 16 * 60 * 1000},
+  });
+  const g = await call("GET", "/island-api/cardimport/job", "boss", {},
+    {batch: BATCH});
+  const r3 = await call("POST", "/island-api/cardimport/start", "boss",
+    {batch: BATCH});
+  check("15分動いていなければ stalled で、押せば新しい回で始め直す",
+    g.body?.job?.stalled === true && r3.body?.started === true &&
+      r3.body.job.id !== r2.body?.job?.id && TASKS.length === 2,
+    `${JSON.stringify(g.body)} ${JSON.stringify(r3.body)}`);
+  const stale = await CI.runCardImportJob(cardImportDeps, TASKS[0].task);
+  check("始め直したあと、古い回の係は何もしない",
+    stale === "stale" && imgCount() === 0, `${stale} 写真${imgCount()}`);
+  const nf = await call("POST", "/island-api/cardimport/start", "boss",
+    {batch: "nope"});
+  const bad = await call("GET", "/island-api/cardimport/job", "boss", {},
+    {batch: "../x"});
+  check("取り込みの記録が無い回は 404・形の違う回は 400",
+    nf.status === 404 && bad.status === 400 && TASKS.length === 2,
+    `${nf.status} ${bad.status}`);
+}
+
 /* ---------------- 8 手で貼る口は今までどおり ---------------- */
 
 console.log("\n# 手で貼る口（/nordic/photos）");
@@ -854,7 +1117,7 @@ seed();
 const BREAKS = [
   ["あやとかを見るのをやめる", "cardImport.js",
     "if (!uid) {", "if (false) {",
-    "合言葉なし: 7本とも 403"],
+    "合言葉なし: 9本とも 403"],
   ["sha の形を見るのをやめる", "cardImport.js",
     "if (!exports.SHA.test(sha)) {", "if (false) {",
     "形の違う sha は 400 で、置き場を読まない"],
@@ -873,6 +1136,19 @@ const BREAKS = [
   ["下見でも登録してしまう", "cardImport.js",
     "if (q.body.dryRun === true) {", "if (false) {",
     "下見は1バイトも書かない"],
+  ["二重に押すと2本積む", "cardImport.js",
+    "if (cur && cur.state === \"running\" && !cur.stalled) {", "if (false) {",
+    "二重に押しても積むのは1本"],
+  ["続きの番号を見ない", "cardImport.js",
+    "job.step !== step", "false",
+    "古い続き（番号が合わない）は何もしない"],
+  ["同じ回で落ちた1枚も拾い直す", "cardImport.js",
+    "< (Number(job.startedAt) || 0)", "< Infinity",
+    "拾う決まり: その回を始めたあとに落ちた failed は拾わない"],
+  ["押した口がその場で登録する", "cardImport.js",
+    "await deps.enqueue({ batch, job: id, step: 0 }, 0);",
+    "await runCardImportJob(deps, { batch, job: id, step: 0 });",
+    "押した口は1枚も登録せずに積んで返す"],
   ["外したものも登録が拾う", "cardImport.js",
     "if (st === \"candidate\")", "if (st === \"candidate\" || st === \"excluded\")",
     "外したもの（excluded）は登録が拾わない"],

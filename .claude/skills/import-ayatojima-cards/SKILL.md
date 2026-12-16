@@ -145,11 +145,14 @@ gh api -X POST …/card_import.yml/dispatches -f ref=master -f 'inputs[mode]=lab
 `/cards/import` に候補が並んでいるのを、**本番で**あやとのアカウントの形で確かめてから（数と日付の束）、
 `/ask-ayato` で「候補 N 枚。要らないものを押して外して、最後に『残り N 枚を登録』」と頼む。
 確認の窓に、どの日に何枚・カードが渡る人数が出る（`register` の `dryRun`）。
+「登録する」を押すと数秒で戻り、**画面を閉じてよい**（登録は Cloud Tasks の係が裏で回す。`docs/card-import.md` 3章「裏で登録する」）。
+開き直すと「登録中 n / N枚」が出る。
 
 ## 7. 登録されたら
 
 - `GET /island-api/nordic/photos` の写真の数が、登録した枚数ぶん増えたか（キャッシュバスタを付ける）
 - `card_import.yml` `mode=status` で `registered` と `failed` の数。`failed` があれば画面の「失敗したものだけもう一度」
+- 裏の登録の進み具合と終わりかたは `run_admin_script.yml` の `card_import_start`（`{"batch": "<回>"}` は読むだけ）
 - EC2 で `clean --batch <B>`（手元の絵を消す。数と埋め込みは次の回の重複判定に残す）
 - **ドライブの Takeout の zip を消す**（EC2 の Chrome で `drive.google.com` の検索 `takeout-<日時>` → ゴミ箱）。
   こちらが作った書き出しの写しで、Google フォトの元ではない
