@@ -350,11 +350,6 @@ export const ITEM_STEPS4: Readonly<Record<string, readonly string[]>> = {
     "memory:dish:byrek.2",
     "reward:dish:byrek",
   ],
-  "dish:sufllaqe": [
-    "talk:nextlevel.dish:sufllaqe.1",
-    "memory:dish:sufllaqe.2",
-    "reward:dish:sufllaqe",
-  ],
   "dish:qofte": [
     "talk:nextlevel.dish:qofte.1",
     "memory:dish:qofte.2",

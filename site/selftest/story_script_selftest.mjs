@@ -5,7 +5,7 @@
  *     node site/selftest/story_script_selftest.mjs
  *     BREAK=drop node site/selftest/story_script_selftest.mjs   # 守りを1つ外した写しで回す → 1
  *
- * ## 何を見ているか（足は9本）
+ * ## 何を見ているか（足は10本）
  *
  *  1. steps      台本の手順と、サーバーの章の骨組み（`functions/src/game/v4/story.ts` の `STORY`）が過不足なく一致する。
  *                画面が送る手順（`guide` 以外）が `STEP_IDS` と過不足なく一致し、手順の種類が id の頭と合う。章の題も過不足なし
@@ -25,6 +25,9 @@
  *                どの一言も、原文の表（`tools/game/story/quotes.tsv`）に同じ動画・時刻・字で在り、表のどの一言も、文字起こし
  *                （`streams/`。`‹h:mm:ss›` の印を外した字）の「原文の行」に字のまま在り、その行が場面の時刻の前後30秒に掛かる。
  *                どちらの台本にも当たらない行も無い（誤変換を直した字・「……」でつないだ字・別の時刻の言葉・読み上げたチャットを通さない）
+ * 10. counts     回数の条件の手順（`k77:n:<趣味>:<id の数>`）のある章の台本に書いた「◯回」は、K-77 の回数（`n:<趣味>:<回数>`）と同じ。
+ *                id の数は画面との取り決めの名前で、回数ではない（第4話の料理は id が 40・K-77 が 25）。字に書かないのが既定
+ *                （帯はサーバーの進みを添える）。書くなら K-77 から読んだ数と同じでなければ落とす（2026-12-16 の「40回」の取り残し）
  *
  * 台本（`script.ts`・`left.ts`）とサーバーの章の骨組み（`story.ts` と、それが読む `bag`・`k.gen`・`level`・`shape`）を
  * **その場で tsc に通して**読む（`gamev4_selftest.mjs` と同じ手）。写しを置くと、本体を直したのに確かめが古いまま通る。
@@ -103,9 +106,11 @@ const CONTROLS = [
   ["tr-word", "transcript", "quotes.tsv", "0:01:00\t結構好きかもしれん", "0:01:00\t結構好きかもしれない"],
   /* 原文の表の原文の行を、場面の時刻の前後30秒の外（6分あと）にする */
   ["tr-far", "transcript", "quotes.tsv", "1:51:00\t食べさせてあげたいのに", "1:57:00\t食べさせてあげたいのに"],
+  /* 第4話の料理の回数を、手順の id の数（K-77 の回数ではない）で字に書く（2026-12-16 まで在った「40回」） */
+  ["count", "counts", "script.ts", '"宿のみんなに、料理をふるまう（', '"宿のみんなに、料理を40回ふるまう（'],
 ];
 
-const LEGS = ["steps", "memory", "no-chat", "no-answer", "npc", "words", "wait-left", "items", "transcript"];
+const LEGS = ["steps", "memory", "no-chat", "no-answer", "npc", "words", "wait-left", "items", "transcript", "counts"];
 
 /**
  * TS の一式をその場で tsc に通して読む。
@@ -189,14 +194,17 @@ async function compileTree(tag, entry, also = []) {
 }
 
 /* サーバーの章の骨組みは一度だけ読む（対照は画面の側だけを壊す） */
-const SERVER = await compileTree("server", SERVER_ENTRY);
+const SERVER = await compileTree("server", SERVER_ENTRY, ["level.ts"]);
 /* 物語で増える中身の全部と、物語ごとの手順の並び（決定の記録 0092） */
 const SHELF = await compileTree("shelf", SHELF_ENTRY, ["items.ts"]);
 /** 棚に並ぶ中身の物語（骨組みの章に在るほったらかしパン〈表4-1〉は、steps・memory の足が見るので除く） */
 const ITEM_STORIES = SHELF.allItemStories4().filter((id) => !SERVER.STORY.some((c) => c.id === id));
-/** 章が渡す中身の物語の手順（第2話・第3話の中の `memory:trip:tirana.2` など。棚に並ばない中身） */
-const IN_CHAPTERS = SERVER.STORY.flatMap((c) => c.steps)
-  .filter((s) => SHELF.storyOfStep4(s) === null && /(?:^|[.:])(?:recipe|trip|dish|landmark|pet):/.test(s));
+/**
+ * 章が渡す中身の物語の手順（第2話・第3話の中の `memory:trip:tirana.2` など。棚に並ばない中身）。スフラキは第5話（美食家）と
+ * 第6話の両方が同じ手順を持つ（先に渡した章だけが見せる。決定の記録 0094）ので、手順は1つに数える
+ */
+const IN_CHAPTERS = [...new Set(SERVER.STORY.flatMap((c) => c.steps)
+  .filter((s) => SHELF.storyOfStep4(s) === null && /(?:^|[.:])(?:recipe|trip|dish|landmark|pet):/.test(s)))];
 
 /* ======================================================= 仕様の表を読む */
 
@@ -578,6 +586,31 @@ function check({ m, texts, aux }) {
       const here = lines[i].text;
       const j = (here + (lines[i + 1]?.text ?? "")).indexOf(r.quote);
       ok("transcript", r.quote.length > 0 && j >= 0 && j < here.length, `${where}: 原文の行 ${r.line} の字に無い（言い換え・誤変換の直し・「……」のつなぎを置かない）`);
+    }
+  }
+
+  /* 10. counts */
+  {
+    const rows = SERVER.introSteps();
+    const want = [];
+    for (const ch of STORY) {
+      for (const st of ch.steps) {
+        const mm = /^k77:n:([a-z]+):\d+$/.exec(st);
+        if (!mm) continue;
+        const row = rows.find((r) => r.ev.startsWith(`n:${mm[1]}:`));
+        ok("counts", !!row, `${ch.id} の ${st}: K-77 に「n:${mm[1]}:<回数>」の行が無い`);
+        if (row) want.push({ ch, st, need: Number(row.ev.split(":")[2]) });
+      }
+    }
+    ok("counts", want.length > 0, "骨組みに回数の条件の手順が1つも無い（見張る先が無い）");
+    for (const { ch, st, need } of want) {
+      for (const id of ch.steps) {
+        walk(m.STEPS[id] ?? {}, () => {}, (text) => {
+          for (const x of text.matchAll(/(\d+)\s*回/g)) {
+            ok("counts", Number(x[1]) === need, `${ch.id} の ${id}「${text}」の ${x[0]} が、${st} の K-77 の回数 ${need} と違う`);
+          }
+        });
+      }
     }
   }
 

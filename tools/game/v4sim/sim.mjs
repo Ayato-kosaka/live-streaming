@@ -452,9 +452,11 @@ function initState(k, persona, R) {
     for (const h of HOBBIES) { st.xp[h] = cum[lv - 1]; st.open[h] = true; }
     st.ixp = 1450; st.ilv = islandLevel(k, st.ixp); st.introAt = v(k, "K-77").length;
     for (const r of RECIPES) if (r.tier <= lv) st.recipes.add(r.id);
-    // 切り替えの前から持っていた行き先は持ったまま（V-C09-5・`migrate.ts`）。料理は持っていない形で読む（買う分だけ厳しい）
+    // 切り替えの前から持っていた行き先は持ったまま（V-C09-5・`migrate.ts`）。料理は、美食家の章が渡す1皿だけを持ち、
+    // ほかは持っていない形で読む（買う分だけ厳しい。決定の記録 0094）
     CITIES.forEach((_, i) => { if (v(k, "K-25").cities[i] <= lv) st.owned.cities.add(i); });
     st.story = { c3: 0, c3done: 0, buy: 0, knead: 0, lid: 0, bread: 0 };   // 物語も終えている
+    giveChapterDish(st);
     st.coins = 3000;
     dealFoods(st, PICK_FOODS, 10); dealFoods(st, SHAKE_FOODS, 6); st.inv.reg = [4, 4, 4, 4, 4, 4];
     st.pets.push(newPet(k, 0));
@@ -575,6 +577,7 @@ const introNow = (st) => {
  */
 function storyTick(st) {
   const S = st.story;
+  if (st.open.gourmet) giveChapterDish(st);
   if (S.c3 === undefined && st.open.cook && st.seen.has("dispatch")) S.c3 = openStory(st, "c3");
   if (S.c3 === undefined) return;
   if (S.c3done === undefined && ["cook", "eat", "receiveTrip"].every((e) => st.seen.has(e))) S.c3done = st.t;
@@ -590,6 +593,21 @@ function storyTick(st) {
   if (S.knead === undefined) { if ((st.inv.food.flour ?? 0) >= 2) S.knead = st.t; return; }
   if (S.lid === undefined) { if (st.t >= S.knead + STORY_WAIT_SEC.ferment) S.lid = st.t; return; }
   if (st.t >= S.lid + STORY_WAIT_SEC.rest) S.bread = openStory(st, "bread");
+}
+
+/** 章が渡す料理（`STREETS` の頭の通りの普通の1皿。実装のスフラキに当たる） */
+const CHAPTER_DISH = STREETS[0].dishes.find((d) => d.rarity === "common");
+
+/**
+ * **美食家の章の始まりに、章が料理を1つ渡す**（決定の記録 0094。実装 `functions/src/game/v4/story.ts` の第5話〈美食家〉と
+ * 第6話の `reward:dish:sufllaqe`）。美食家が開いたとき（選んだ人は第5話、名所写真家を選んだ人は第6話）に、コインを動かさずに
+ * 持っている料理に足す。物語の手順の秒は数えない（VS-12）。前は、開いたその場で棚から1皿買う形で回避していた
+ * @param {object} st 遊ぶ人
+ */
+function giveChapterDish(st) {
+  if (st.owned.dishes.has(CHAPTER_DISH.id)) return;
+  st.owned.dishes.add(CHAPTER_DISH.id);
+  st.events.push({ t: st.t, ev: "story:dish" });
 }
 
 function openStory(st, chapter) {
@@ -1160,8 +1178,6 @@ function choose(st, t1, nextGap) {
     const s2 = doShake(st); if (s2) return s2;
   }
   if (now === "pick") { const s = doPick(st); if (s) return s; }
-  // 開いた美食家で、出会える料理をまだ1つも持っていなければ、その場で棚から買う（閉じるときまで待たない）
-  if (st.open.gourmet && !st.owned.dishes.size) { const b = buyDish(st); if (b) return b; }
   if (now === "media1" || now === "media2") {
     const h = (now === "media1") === (st.persona.choice === "photo") ? doPhoto : doDine;
     const s = h(st); if (s) return s;

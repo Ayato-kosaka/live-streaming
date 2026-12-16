@@ -93,10 +93,15 @@ export const STREETS4: readonly Street4[] = [
  * 普通3・やや珍しい2・珍しい1 に寄せた）。どれを珍しくするかは**食べた日付と関係なく**、料理の id の種
  * （`daily.ts` の `seedOf`）の順で決めた。新しい店を古い店の上位互換にしないため（V-E02-3 に倣う）。
  * 料理を足すときは、この表に1行足す（無い料理は店に出ない。自己テストが落とす）
+ *
+ * **例外: スフラキは普通。** 美食家の章の始まりに章が渡す料理（`content4.ts` の `CHAPTER_ITEMS4.dish`）で、
+ * 美食家を開いたばかりの習熟度1（K-37 の `unlockLv` で普通だけ）で席に出ないと、最初の食事に進めない。
+ * 種の順ではやや珍しいだったので、同じ通りの普通（ミートボールのスープ）と入れ替えた（通りごとの数は変えない。
+ * V-D06-5・決定の記録 0094）
  */
 export const RARITY4: Readonly<Record<string, Rarity4>> = {
-  "qofte": "common",
-  "sufllaqe": "uncommon",
+  "qofte": "uncommon",
+  "sufllaqe": "common",
   "byrek": "rare",
   "leca-chorba": "common",
   "bakery": "common",
@@ -292,7 +297,7 @@ export function poolOf(
   for (const d of dishes) {
     const r = RARITY4[d.id];
     if (!r || !street.cities.includes(d.city)) continue;
-    /* 飲食店街に出るのは、レシピ屋で買って物語を終えた料理だけ（V-C04-7。決定の記録 0092） */
+    /* 飲食店街に出るのは、レシピ屋で買って物語を終えた料理と、章が渡した料理だけ（V-C04-7。決定の記録 0092・0094） */
     if (owned && !owned.has(d.id)) continue;
     if (!servable(d.id, stock)) continue;
     const w = weightOf(r, lv);
@@ -302,7 +307,8 @@ export function poolOf(
 }
 
 /**
- * **持っている料理**（レシピ屋で買って、物語 `dish:<料理>` を終えた料理。V-C04-7。決定の記録 0092）。
+ * **持っている料理**（レシピ屋で買って、物語 `dish:<料理>` を終えた料理。章が渡す料理〈スフラキ〉は、渡す手順が
+ * 同じ終えた記録を書く。V-C04-7。決定の記録 0092・0094）。
  * @param {Life4} s 書類
  * @return {Set<string>} 料理
  */

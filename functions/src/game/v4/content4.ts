@@ -226,12 +226,17 @@ export type ChapterItem4 = {chapter: string; from: string};
  *   （`cook.ts` の `starterRecipe`。VS-16）
  * - 行き先: はじめの行き先（都市の並びの頭。第2話のはじめての旅は、レシピ屋が出てくる第4話より前なので、
  *   第2話が物語を兼ねる。V-C02-2 の運営の読み）
+ * - 料理: スフラキ（美食家の章の始まりにネクストレベルニキが渡す。第5話で美食家を選んだ人は第5話、名所写真家を
+ *   選んだ人は美食家が開く第6話。`chapter` は第5話の美食家の枝を書き、第6話の分は骨組みが同じ手順を持つ。
+ *   美食家を開いた時点で持っている料理が0だと、飲食店街の席が全部「準備中」のまま最初の食事に進めない。
+ *   V-D06-5・決定の記録 0094）
  *
  * ほったらかしパンは、ここに載せない（第3話のあとレシピ屋に並び、買うと物語が始まる。VS-20・表4-1）。
  */
 export const CHAPTER_ITEMS4: Readonly<{
   recipe: Readonly<Record<string, ChapterItem4>>;
   trip: Readonly<Record<string, ChapterItem4>>;
+  dish: Readonly<Record<string, ChapterItem4>>;
 }> = {
   recipe: {
     "assassins-pasta": {chapter: "c3",
@@ -240,6 +245,10 @@ export const CHAPTER_ITEMS4: Readonly<{
   trip: {
     "tirana": {chapter: "c2",
       from: "第2話 結構好きかもしれん。乗り場のタカシおじさんと、はじめて旅に出す（表3-1）"},
+  },
+  dish: {
+    "sufllaqe": {chapter: "c5g",
+      from: "第5話（美食家）ビッグマック基準で115点。宿の前のネクストレベルニキが渡す（第6話で美食家が開く人は第6話。決定の記録 0094）"},
   },
 };
 

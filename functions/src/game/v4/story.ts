@@ -52,10 +52,13 @@ import {giveRecipe, recipe4} from "./cook";
 import {
   ITEM_FIXED_STEPS4,
   ITEM_STEPS_BY_ID4,
+  chapterGiven4,
+  itemDone4,
   itemSteps4,
   itemTime4,
   parseStory4,
   startedItems4,
+  storyId4,
   storyOfStep4,
   type Item4,
 } from "./items";
@@ -112,7 +115,12 @@ export const STORY: readonly Chapter4[] = [
     "go:kitchen", "talk:chef.c3", "reward:recipe:assassins-pasta",
     "memory:recipe:assassins-pasta.5", "k77:cook",
     "memory:recipe:assassins-pasta.8", "talk:nextlevel.c3", "memory:c3",
-    "k77:eat", "open:book", "wear:dish", "k77:receiveTrip", "talk:chef.c3end"]},
+    "k77:eat", "open:book", "wear:dish", "k77:receiveTrip",
+    // はじめの配りもののレシピ（K-66。始めた人の書類で渡してある）の物語の場面（表4-3。VS-16・決定の記録 0094）。
+    // 配りものは「初めて料理を作る」（K-77 の cook）の札のある第3話に置き、作るまでの長さ（BAL-34 ③）を延ばさないよう
+    // パスタの流れのあと、シェフおじの締めの前にまとめる
+    "memory:recipe:raisin-walnut-bread.1", "memory:recipe:raisin-walnut-bread.3",
+    "memory:recipe:raisin-walnut-bread.6", "talk:chef.c3end"]},
   {id: "c4", kind: "main", stage: 2, after: ["c3"], need: null, steps: [
     "talk:nextlevel.c4", "tap:dishes", "memory:c4", "k77:sellShop",
     "go:market", "go:recipe", "talk:fred.c4", "k77:buyRecipe",
@@ -120,7 +128,9 @@ export const STORY: readonly Chapter4[] = [
     "k77:n:cook:40", "open:level", "talk:nextlevel.c4end", "choose"]},
   {id: "c5g", kind: "main", stage: 3, after: ["c4"],
     need: "chosen:gourmet", steps: [
-      "talk:nextlevel.c5g", "go:diner", "k77:media1", "memory:c5g",
+      // 美食家の章の始まりにスフラキを渡す（持っている料理が0だと席が全部「準備中」。決定の記録 0094）
+      "talk:nextlevel.c5g", "reward:dish:sufllaqe", "memory:dish:sufllaqe.2",
+      "go:diner", "k77:media1", "memory:c5g",
       "go:rest", "go:edit", "k77:enqueue", "k77:receiveEdit",
       "talk:takashi.c5", "k77:trip2city", "open:daily",
       "talk:nextlevel.c5end"]},
@@ -131,7 +141,9 @@ export const STORY: readonly Chapter4[] = [
       "k77:trip2city", "open:daily", "talk:bird.c5end"]},
   {id: "c6", kind: "main", stage: 4, after: ["c5g", "c5p"],
     need: "remaining", steps: [
-      "talk:nextlevel.c6", "k77:media2", "k77:sellMedia", "open:buffs",
+      // 名所写真家を選んだ人は、ここで美食家が開く。第5話で渡していなければスフラキを渡す（`givenElsewhere`）
+      "talk:nextlevel.c6", "reward:dish:sufllaqe", "memory:dish:sufllaqe.2",
+      "k77:media2", "k77:sellMedia", "open:buffs",
       "k77:cook2", "talk:takashi.c6", "k77:dispatch2", "memory:c6",
       "talk:takashi.c6end"]},
   {id: "c7", kind: "main", stage: 5, after: ["c6"], need: "pet", steps: [
@@ -407,6 +419,34 @@ function k77Progress(
 }
 
 /**
+ * 章が渡す料理の物語の id（渡す手順 `reward:dish:<料理>` か、その場面 `memory:dish:<料理>.<番号>`。ほかは null）。
+ * @param {string} step 手順の id
+ * @return {string | null} 物語の id
+ */
+function givenDishOf(step: string): string | null {
+  const m = /^(?:reward:(dish:[a-z0-9-]+)|memory:(dish:[a-z0-9-]+)\.\d+)$/.exec(step);
+  const story = m ? m[1] ?? m[2] : null;
+  const it = story ? parseStory4(story) : null;
+  return it && chapterGiven4(it) ? story : null;
+}
+
+/**
+ * **ほかの章がもう渡した料理の、渡す手順と場面か**（決定の記録 0094）。スフラキは、美食家を選んだ人には第5話、
+ * 名所写真家を選んだ人には美食家の開く第6話が渡す。骨組みは両方の章に同じ手順を持ち、料理をもう持っていて、
+ * この章では渡していなければ、渡す手順とその場面は済みとして飛ばす（同じ場面を2度見せない・2度渡さない）。
+ * @param {Life4} s 書類
+ * @param {Chapter4} ch 章
+ * @param {string} step 手順の id
+ * @return {boolean} 飛ばすなら true
+ */
+function givenElsewhere(s: Life4, ch: Chapter4, step: string): boolean {
+  if (ch.kind !== "main") return false;
+  const story = givenDishOf(step);
+  if (!story || !itemDone4(s, story)) return false;
+  return timeOf(s, doneKey(ch, `reward:${story}`)) === null;
+}
+
+/**
  * 手順が済んでいるか。
  * @param {Life4} s 書類
  * @param {Chapter4} ch 章
@@ -415,6 +455,7 @@ function k77Progress(
  */
 export function stepDone(s: Life4, ch: Chapter4, step: string): boolean {
   const k = kindOf(step);
+  if (givenElsewhere(s, ch, step)) return true;
   if (k === "k77") {
     const p = k77Progress(s, step);
     return p !== null && p.n >= p.need;
@@ -647,6 +688,12 @@ export function takeStep(
       // （切り替えの前から遊んでいた人は、いまの版のレシピをそのまま持ち越す。R07。同じものを2度渡さない。VU-47）
       if (giveRecipe(s, it.id)) recipe = it.id;
       else had = it.id;
+    } else if (it.kind === "dish" && chapterGiven4(it)) {
+      // 章が渡す料理（美食家の章の始まりのスフラキ）: 物語を終えた記録を書き、飲食店街の席に出るようにする
+      // （V-C04-7・決定の記録 0094）。もう持っていれば渡さない
+      const story = storyId4("dish", it.id);
+      if (itemDone4(s, story)) had = it.id;
+      else s.story = {...s.story, done: {...(s.story?.done ?? {}), [story]: now}};
     } else if (it.kind === "pet") {
       // 迎えた子を連れて帰る（V-C09-1。迎えたときにコインを払ってある）。もう連れていれば何もしない
       if (!bringPet4(s, it.id, now)) had = it.id;

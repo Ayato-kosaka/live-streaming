@@ -18,8 +18,8 @@
  * 進む）。章の題は `CHAPTERS[<物語の id>]`。
  *
  * - **ほったらかしパン**（表4-1）は、前の版の台本の手順の id のまま（`ITEM_STEPS_BY_ID4`）
- * - **章が中身を渡すもの**（`content4.ts` の `CHAPTER_ITEMS4`。はじめの行き先と第3話の暗殺者のパスタ）は、
- *   その章が物語を兼ね、レシピ屋に並べない（V-C03-7）
+ * - **章が中身を渡すもの**（`content4.ts` の `CHAPTER_ITEMS4`。はじめの行き先・第3話の暗殺者のパスタ・美食家の章の
+ *   始まりのスフラキ）は、その章が物語を兼ね、レシピ屋に並べない（V-C03-7・決定の記録 0094）
  * - 記録は人ごとの書類の `story`: 始めた物語は `story.items` に**始めた順**で積む（帯は、メインの章の次に、この順で
  *   1つだけ出す。VS-3）。手順と、終えた記録は、メインの章と同じ `story.done`（`<物語の id>:<手順>` と
  *   `<物語の id>`）。中身を持っているかは、終えた記録（`story.done[<物語の id>]`）で読む（レシピとペットは、
@@ -106,8 +106,8 @@ export const ITEM_ALIAS4: Readonly<Record<string, string>> = {
 };
 
 /**
- * 物語を持たない中身か（章が渡す中身〈`CHAPTER_ITEMS4`〉と、はじめの配りもののレシピ〈K-66〉。
- * 物語の場面は渡す章の中に置く。VS-4・VS-15・VS-16）。
+ * 物語を持たない中身か（章が渡す中身〈`CHAPTER_ITEMS4`。行き先・レシピ・料理〉と、はじめの配りもののレシピ〈K-66〉。
+ * 物語の場面は渡す章の中に置く。VS-4・VS-15・VS-16。料理のスフラキは決定の記録 0094）。
  * @param {Item4} it 中身
  * @return {boolean} 章が渡す中身なら true
  */
@@ -115,6 +115,7 @@ export function chapterGiven4(it: Item4): boolean {
   if (it.kind === "recipe") {
     return !!CHAPTER_ITEMS4.recipe[it.id] || it.id === K["K-66"].recipe;
   }
+  if (it.kind === "dish") return !!CHAPTER_ITEMS4.dish[it.id];
   return it.kind === "trip" && !!CHAPTER_ITEMS4.trip[it.id];
 }
 

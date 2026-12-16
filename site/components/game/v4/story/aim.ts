@@ -85,6 +85,7 @@ export const CHAPTER_STEPS: Readonly<Record<string, readonly string[]>> = {
   c3: [
     "go:kitchen", "talk:chef.c3", "reward:recipe:assassins-pasta", "memory:recipe:assassins-pasta.5", "k77:cook",
     "memory:recipe:assassins-pasta.8", "talk:nextlevel.c3", "memory:c3", "k77:eat", "open:book", "wear:dish", "k77:receiveTrip",
+    "memory:recipe:raisin-walnut-bread.1", "memory:recipe:raisin-walnut-bread.3", "memory:recipe:raisin-walnut-bread.6",
     "talk:chef.c3end",
   ],
   c4: [
@@ -92,7 +93,7 @@ export const CHAPTER_STEPS: Readonly<Record<string, readonly string[]>> = {
     "k77:n:cook:40", "open:level", "talk:nextlevel.c4end", "choose",
   ],
   c5g: [
-    "talk:nextlevel.c5g", "go:diner", "k77:media1", "memory:c5g", "go:rest", "go:edit", "k77:enqueue", "k77:receiveEdit",
+    "talk:nextlevel.c5g", "reward:dish:sufllaqe", "memory:dish:sufllaqe.2", "go:diner", "k77:media1", "memory:c5g", "go:rest", "go:edit", "k77:enqueue", "k77:receiveEdit",
     "talk:takashi.c5", "k77:trip2city", "open:daily", "talk:nextlevel.c5end",
   ],
   c5p: [
@@ -100,7 +101,7 @@ export const CHAPTER_STEPS: Readonly<Record<string, readonly string[]>> = {
     "talk:takashi.c5", "k77:trip2city", "open:daily", "talk:bird.c5end",
   ],
   c6: [
-    "talk:nextlevel.c6", "k77:media2", "k77:sellMedia", "open:buffs", "k77:cook2", "talk:takashi.c6", "k77:dispatch2", "memory:c6",
+    "talk:nextlevel.c6", "reward:dish:sufllaqe", "memory:dish:sufllaqe.2", "k77:media2", "k77:sellMedia", "open:buffs", "k77:cook2", "talk:takashi.c6", "k77:dispatch2", "memory:c6",
     "talk:takashi.c6end",
   ],
   c7: [
@@ -221,7 +222,7 @@ export function standOf(who: Who): XY | null {
 
 /**
  * **導入クエストの行動をする場所**（鍵は `k77:` を除いた行動と `choose`）。場所の ID か、次の決まり:
- * `gather:<種類>` は出ている採集ポイントのうち宿にいちばん近いもの、`media:chosen` は選んだ趣味の場所（第5話の
+ * `gather:<種類>` は出ている採集ポイントのうち、いま要る食材（`Here.need`。`now.ts` の `needFoods`）のポイントで宿の戸口（場所の ID `hostel`。島に名前は出さず、行き方にも出さない。VU-38）にいちばん近いもの（要る食材が決まらないか、そのポイントが出ていなければ食材を問わず近いもの）、`media:chosen` は選んだ趣味の場所（第5話の
  * 分かれ）、`media:remaining` は選ばなかった趣味の場所。**確かでないものは null**（間違った印より、印なし）。
  *
  * - 食べる（`eat`）は持ち物の板でする（VU-32。島に行き先を持たない。板の入口は `now.ts` の `BOARD_STEPS`）。美食家の店で食べるのは `media1` / `media2`
@@ -269,7 +270,7 @@ function foodOf(p: PointNow): string | undefined {
   return p.food ?? (GATHER_FOODS4 as Record<string, readonly string[] | undefined>)[p.kind]?.[p.spot];
 }
 
-/** 出ている採集ポイントのうち、宿にいちばん近いもの（無ければ null） */
+/** 出ている採集ポイントのうち、宿の戸口（場所の ID `hostel`。帯では「乗り場の近く」と言う。VU-43）にいちばん近いもの（無ければ null） */
 function gatherAim(kind: string | null, points: readonly PointNow[], need: readonly string[] = []): Aim | null {
   /* `kind` が null なら種類を問わない。いま要る食材（`need`）が決まっていれば、その食材のポイントのうち近いもの。
      要る食材のポイントが1つも出ていないとき・要る食材が決まらないときだけ、食材を問わず近いもの */
@@ -543,9 +544,9 @@ export type IsleAct =
  *   先に出ていた（受入の巡回 2026-12-15）
  * - 導入の「拾う」「揺する」（第1話。手で1回やらせる）のあいだは、その種類の採集ポイントだけ（揺する所の「掘る」も含む。
  *   帯は「木を揺するか、土を掘る」）
- * - 料理を作る手順（第3話のパスタ・第4話の40回・第6話の2つ目のレシピ）のあいだは、宿の台所と採集ポイントだけ
+ * - 料理を作る手順（第3話のパスタ・第4話の料理の回数・第6話の2つ目のレシピ）のあいだは、宿の台所と採集ポイントだけ
  *   （決めるボタンは「料理を作る」の1つ。島の外へ出るボタン・ほかの施設・住人と話すを出さない。まとめ役の決定 2026-12-16 の3。
- *   40回のあいだ「やってほしいことへ」が出て、島の外のページへ出ていた）。施設は押して入れる（売店は自由に使える）
+ *   料理の回数のあいだ「やってほしいことへ」が出て、島の外のページへ出ていた）。施設は押して入れる（売店は自由に使える）
  * - ほか（待つ・画面を開く・身に付ける・帯の無い人）は、島のボタンをそのまま出す（遊び場をふさがない）
  * - **住人と「話す」は、どの手順のあいだも出す**（物語の手順のあいだも島を自由に歩き、住人と話せる。オーナー 2026-12-16 #384
  *   「チュートリアル中に住人と話せない」）。その場でしかできない物語の手順（物語の相手と話す・行き先で押す。物語の層の `claim` の
@@ -566,7 +567,7 @@ export function isleActFits(story: StoryNow | null | undefined, act: IsleAct): b
   return true;
 }
 
-/** 料理を作る物語の手順（第3話の作る・第4話の40回・第6話の2つ目のレシピ。`now.ts` の `COOK_STEP` と同じ） */
+/** 料理を作る物語の手順（第3話の作る・第4話の料理の回数・第6話の2つ目のレシピ。`now.ts` の `COOK_STEP` と同じ） */
 export const COOKING = /^k77:(cook|cook2|n:cook:\d+)$/;
 
 /**

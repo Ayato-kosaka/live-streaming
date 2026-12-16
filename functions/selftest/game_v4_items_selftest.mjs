@@ -187,7 +187,7 @@ const purse = (s) => ({coins: s.coins, residentXp: s.residentXp, xp: s.xp});
 const checks = [];
 const add = (name, run) => checks.push({name, run});
 
-add("IT-1 物語の登録: 物語ごとの手順は、どれも物語の id を持つ手順か章をまたぐ歩く手順で、同じ手順が2つ無く、最後は受け取る手順。章が渡す中身（ティラナ・暗殺者のパスタ・はじめの配りもののレシピ）は手順を持たず、思い出の場面を渡す章（第2話・第3話）に置く。台本に無い中身も種類ごとの型で物語を持つ（VS-4・VS-19・VS-21・決定の記録 0092）", (env) => {
+add("IT-1 物語の登録: 物語ごとの手順は、どれも物語の id を持つ手順か章をまたぐ歩く手順で、同じ手順が2つ無く、最後は受け取る手順。章が渡す中身（ティラナ・暗殺者のパスタ・はじめの配りもののレシピ・スフラキ）は手順を持たず、思い出の場面を渡す章（第2話・第3話・美食家の章の始まり〈第5話（美食家）と第6話〉）に置く。台本に無い中身も種類ごとの型で物語を持つ（VS-4・VS-19・VS-21・決定の記録 0092）", (env) => {
   const {it, sy} = env;
   const table = env.steps;
   need(Object.keys(table).length >= 50, `物語の表が少ない: ${Object.keys(table).length}`);
@@ -202,7 +202,9 @@ add("IT-1 物語の登録: 物語ごとの手順は、どれも物語の id を�
     }
   }
   /* 章が渡す中身 */
-  const given = [["trip", "tirana", "c2"], ["recipe", "assassins-pasta", "c3"], ["recipe", env.K["K-66"].recipe, null]];
+  const given = [["trip", "tirana", "c2"], ["recipe", "assassins-pasta", "c3"], ["recipe", env.K["K-66"].recipe, null],
+    /* スフラキは美食家の章の始まりで渡す（美食家を選んだ人は第5話、名所写真家を選んだ人は第6話。決定の記録 0094） */
+    ["dish", "sufllaqe", "c5g"], ["dish", "sufllaqe", "c6"]];
   for (const [kind, id, ch] of given) {
     const S = `${kind}:${id}`;
     need(it.chapterGiven4({kind, id}) && !it.itemSteps4(S).length, `${S}: 章が渡す中身なのに手順を持つ`);
@@ -389,6 +391,9 @@ const breaks = {
       "return !!content4_1.CHAPTER_ITEMS4.trip[id] || (0, items_1.itemDone4)(s, (0, items_1.storyId4)(\"trip\", id));",
       "return true;"),
     red: ["IT-2", "IT-3", "IT-7"]},
+  "it-dish-given": {why: "章が渡す料理（スフラキ）を、章が渡す中身と見ない（棚の物語の手順を持つ）",
+    patches: B("game/v4/items", "return !!content4_1.CHAPTER_ITEMS4.dish[it.id];", "return false;"),
+    red: ["IT-1"]},
   "it-dish-owned": {why: "料理は物語を終えなくても持っている",
     patches: B("game/v4/gourmet", ".filter((id) => (0, items_1.itemDone4)(s, (0, items_1.storyId4)(\"dish\", id))));",
       ".filter((id) => !!id));"),
