@@ -439,7 +439,7 @@ const ONLY_STORY = new Set<StepScript["kind"]>(["talk", "go", "memory", "quiz", 
 
 /**
  * 導入クエストの行動の場所の「まわり」（縦は 1.4 倍に縮めて測る）。行動の場所の主が立つ所まで入る近さ
- * （乗り場とタカシおじさん 約 71・宿の台所とシェフおじ 170。シェフおじは中庭の東の端に立つ。`district.ts` の `CHEF_AT`）
+ * （乗り場とタカシおじさん 約 71・宿の台所とシェフおじ 180。シェフおじは中庭の東の端に立つ。`district.ts` の `CHEF_AT`）
  */
 const OWN_NEAR = 200;
 

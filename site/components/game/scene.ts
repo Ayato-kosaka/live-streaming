@@ -4794,7 +4794,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
      * 主人公の体1つ分の内に居れば、横へ一歩よけてから話す（ジョイスティックで相手の上まで歩いて「話す」を押すと、
      * 同じ位置に重なって2人が1人に見えた。受入の審査 2026-12-16。島に立つ NPC は動かさない）
      */
-    const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y), f.fw, f.fh * f.foot[1]);
+    const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y), f.fw, f.fh * f.foot[1], true);
     f.tx = aside ? aside.x : f.x;
     f.ty = aside ? aside.y : f.y;
     /* あやとも相手を向く（よける先を） */

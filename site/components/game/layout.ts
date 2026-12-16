@@ -194,8 +194,9 @@ export function onMe(fx: number, fy: number, mx: number, my: number, w: number =
 /**
  * 主人公に重なって見える相手（`onMe`）が、よけて立つ点。主人公の左右の横（相手が居た側を先に。`ok` が通す方）で、絵どうしが
  * 交わらない幅（2人の横幅の和の半分 + 6。`BODY_GAP` + 4 より狭くはしない）・`TALK_REACH` の内。真横がふさがっていれば少し手前・少し奥の横。
- * **奥（北）や手前（南）の真ん中へは動かさない**（話す近さの内では、どちらも主人公の絵に重なる。前は両横がふさがると北 34 へ動かし、
- * 主人公の頭に乗った）。重なっていなければ null
+ * 話す近さの内の奥（北）・手前（南）の真ん中へは動かさない（どちらも主人公の絵に重なる。前は両横がふさがると北 34 へ動かし、主人公の頭に
+ * 乗った）。両横がふさがっていて（車道と建物にはさまれた歩道など）、話し始めた後（`far`）なら、絵が交わらない奥（主人公の背の外）か手前へ
+ * 下がる（話す近さの外でも、会話はもう始まっている）。重なっていなければ null
  * @param fx 相手の足元
  * @param fy 相手の足元
  * @param mx 主人公の足元
@@ -203,6 +204,7 @@ export function onMe(fx: number, fy: number, mx: number, my: number, w: number =
  * @param ok 立ってよい点か（歩ける・通れない物から空いている・車道でない）
  * @param w 相手の絵の横（単位）
  * @param h 相手の絵の足元から上の背（単位）
+ * @param far 話し始めた後か（両横がふさがっていれば、話す近さの外の奥・手前へ下がってよい）
  * @return よけて立つ点（よけなくてよい・よける所が無いなら null）
  */
 export function asideOf(
@@ -213,6 +215,7 @@ export function asideOf(
   ok: (x: number, y: number) => boolean,
   w: number = FIGURE_W,
   h: number = AVATAR_H,
+  far = false,
 ): { x: number; y: number } | null {
   if (!onMe(fx, fy, mx, my, w, h)) return null;
   const d = Math.min(Math.max(BODY_GAP + 4, (FIGURE_W + w) / 2 + 6), TALK_REACH - 4);
@@ -221,7 +224,11 @@ export function asideOf(
     { x: mx + first * d, y: my - 2 + dy },
     { x: mx - first * d, y: my - 2 + dy },
   ]);
-  return pts.find((p) => ok(p.x, p.y) && !onMe(p.x, p.y, mx, my, w, h)) ?? null;
+  const near = pts.find((p) => ok(p.x, p.y) && !onMe(p.x, p.y, mx, my, w, h));
+  if (near || !far) return near ?? null;
+  const back = { x: mx, y: my - AVATAR_H - 4 };
+  const front = { x: mx, y: my + h + 4 };
+  return (fy <= my ? [back, front] : [front, back]).find((p) => ok(p.x, p.y) && !onMe(p.x, p.y, mx, my, w, h)) ?? null;
 }
 /** 大通り（`asphalt`）の両がわの歩道の帯の幅（道の幅に対する割合。`ground.ts` の `paintTown` が塗る `p.w * 0.16` と同じ） */
 export const SIDEWALK_K = 0.16;

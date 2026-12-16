@@ -109,15 +109,15 @@ const BREAKS = [
   /* よける点を返さない（体1つ分の内でも、そのまま重なって立つ） */
   ["touch", "body", "layout.ts", "  if (!onMe(fx, fy, mx, my, w, h)) return null;", "  return null;"],
   /* 話し始めに、よけない */
-  ["talkstay", "body", "scene", "const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y), f.fw, f.fh * f.foot[1]);", "const aside = null;"],
+  ["talkstay", "body", "scene", "const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y), f.fw, f.fh * f.foot[1], true);", "const aside = null;"],
   /* 話し始めによける先に、車道を選ぶ */
-  ["asideroad", "body", "scene", "const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y), f.fw, f.fh * f.foot[1]);", "const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8), f.fw, f.fh * f.foot[1]);"],
+  ["asideroad", "body", "scene", "const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y), f.fw, f.fh * f.foot[1], true);", "const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8), f.fw, f.fh * f.foot[1], true);"],
   /* 歩いている途中で、主人公の体1つ分の内へ入っていく */
   ["walkon", "body", "scene", "if (free && !f.keeper && !me.walking && onMe(f.tx, f.ty, me.x, me.y, f.fw, f.fh * f.foot[1])) {", "if (false) {"],
   /* 重なりを足元の楕円だけで見る（主人公の真うしろ 31〜40 に立つ相手を動かさず、頭に乗って見える。受入の審査 2026-12-16 `phone-new-npc-folk`） */
   ["bodyrect", "body", "layout.ts", "  return Math.abs(fx - mx) < (FIGURE_W + w) / 2 && fy - h < my && my - AVATAR_H < fy;", "  return false;"],
-  /* 両横がふさがっていると、主人公の奥（北 34。頭に重なる）へ動かす前のやり方に戻す */
-  ["asidenorth", "body", "layout.ts", "  return pts.find((p) => ok(p.x, p.y) && !onMe(p.x, p.y, mx, my, w, h)) ?? null;", "  return pts.find((p) => ok(p.x, p.y) && !onMe(p.x, p.y, mx, my, w, h)) ?? (ok(mx, my - d / 1.4) ? { x: mx, y: my - d / 1.4 } : null);"],
+  /* 両横がふさがっているとき、話し始めに下がる奥を、前の北 34（頭に重なる）に戻す */
+  ["asidenorth", "body", "layout.ts", "  return (fy <= my ? [back, front] : [front, back]).find((p) => ok(p.x, p.y) && !onMe(p.x, p.y, mx, my, w, h)) ?? null;", "  return ok(mx, my - d / 1.4) ? { x: mx, y: my - d / 1.4 } : null;"],
   /* 家を車道に取る */
   ["roadhome", "road", "scene", "if (!clearOf(x, y, 10) || onCarriage(def, x, y)) continue;", "if (!clearOf(x, y, 10)) continue;"],
   /* 行き先に車道を選ぶ */
@@ -173,7 +173,7 @@ const BREAKS = [
   /* 会話の足元を、歩くときと同じ 0.62 にする（まん中へ寄せても、相手の足が板にかかる） */
   ["talkfoot", "talkview", "layout.ts", "export const FOOT_TALK = 0.5;", "export const FOOT_TALK = 0.62;"],
   /* シェフおじを中庭のまん中（前の位置。ニキと南北に 87 で並ぶ）に戻す（ニキの横でシェフおじの頭がスタミナの裏、シェフおじの横でニキが「自動で歩く」の裏） */
-  ["chefmid", "talkview", "v4/district.ts", "const CHEF_AT: XY = [COURTYARD.x + 170, COURTYARD.y + 35];", "const CHEF_AT: XY = [COURTYARD.x, COURTYARD.y - 20];"],
+  ["chefmid", "talkview", "v4/district.ts", "const CHEF_AT: XY = [COURTYARD.x + 180, COURTYARD.y + 35];", "const CHEF_AT: XY = [COURTYARD.x, COURTYARD.y - 20];"],
   /* 屋台を 1.75 倍に止める（黄色の幕の下の縁が主人公の頭の高さ） */
   ["stallk", "scale", "art.ts", "export const K_STALL4 = 0.2;", "export const K_STALL4 = 0.175;"],
   /* Ver.4 の島の屋台1台を、いまの島の鍵（小物の縮尺）で置く */
@@ -363,7 +363,15 @@ function check(src, M) {
     const l = L.asideOf(me[0] + 5, me[1], me[0], me[1], (x) => x < me[0]);
     if (!(l && l.x < me[0])) return "右がふさがっているのに、左へよけない";
     /* 両横がふさがっていれば動かさない（奥・手前の真ん中は、話す近さの内では主人公の絵に重なる。前は北 34 へ動かして頭に乗った） */
-    if (L.asideOf(me[0] + 5, me[1], me[0], me[1], (x, y) => Math.abs(x - me[0]) < 20) !== null) return "両横がふさがっているのに、主人公の絵に重なる奥か手前へ動かす";
+    if (L.asideOf(me[0] + 5, me[1], me[0], me[1], (x, y) => Math.abs(x - me[0]) < 20) !== null) return "両横がふさがっているのに、話し始める前から主人公の絵に重なる奥か手前へ動かす";
+    /* 話し始めた後（far）で両横がふさがっていれば（車道と建物にはさまれた歩道。`phone-new-npc-folk` の撮り直し）、絵の交わらない奥へ下がる */
+    const boxMe = [me[0] - L.FIGURE_W / 2, me[1] - L.AVATAR_H, me[0] + L.FIGURE_W / 2, me[1]];
+    for (const fy of [me[1] - 36, me[1] + 20]) {
+      const b = L.asideOf(me[0] + 5, fy, me[0], me[1], (x, y) => Math.abs(x - me[0]) < 20, 30, 45, true);
+      if (!b) return `両横がふさがっていると、話し始めても（${fy - me[1]}）主人公に重なったまま`;
+      const bb = [b.x - 15, b.y - 45, b.x + 15, b.y];
+      if (bb[0] < boxMe[2] && boxMe[0] < bb[2] && bb[1] < boxMe[3] && boxMe[1] < bb[3]) return `両横がふさがっていると、話し始めに主人公の絵に重なる所（${Math.round(b.x - me[0])},${Math.round(b.y - me[1])}）へ下がる`;
+    }
     /*
      * 絵の矩形（確かめる側の物差し。主人公は横 FIGURE_W・背 AVATAR_H、相手は住人の大きさ）が交わる相手は、足元が体1つ分の外でも
      * よけ、よけた先は絵が交わらず話す近さの内。前は足元の楕円（縦は 1.4 倍で 31）しか見ず、北 31〜40 に立つ住人が主人公の頭に
@@ -385,7 +393,7 @@ function check(src, M) {
     }
     if (L.asideOf(me[0] + 5, me[1], me[0], me[1], () => false) !== null) return "どこもふさがっているのに、よける点を返す";
     /* 描き手の4か所 */
-    if (!body(scene, "function talk(").includes("const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y), f.fw, f.fh * f.foot[1]);")) return "話し始め（talk）に、絵の大きさで、よけない";
+    if (!body(scene, "function talk(").includes("const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y), f.fw, f.fh * f.foot[1], true);")) return "話し始め（talk）に、絵の大きさで、よけない";
     const step = body(scene, "function stepFolk(");
     if (!step) return "stepFolk が見つからない";
     if (!step.includes("const step = Math.min(sd, FOLK_ASIDE_SPEED * dt);")) return "話している相手が、よける先へ歩かない";
