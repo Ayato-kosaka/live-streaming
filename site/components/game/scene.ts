@@ -72,7 +72,6 @@ import { mockFlagOf, onLocal, storeKey } from "./local";
 import {
   ACROSS,
   AVATAR_H,
-  BODY_GAP,
   CELL,
   FOOT,
   FOOT_TALK,
@@ -85,10 +84,10 @@ import {
   TRANSITION_MS,
   WALK_SPEED,
   asideOf,
-  footDist,
   makeGeo,
   newFacilities,
   onCarriage,
+  onMe,
   sNear,
   type NearZoom,
 } from "./layout";
@@ -4521,7 +4520,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
          * （空ける距離に縛らない的の住人が主人公の上に来て、同じ位置に重なった。受入の審査 2026-12-16。よけた先も話す近さの内）
          */
         if (free && !f.keeper && !me.walking) {
-          const a = asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y));
+          const a = asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y), f.fw, f.fh * f.foot[1]);
           if (a) {
             f.tx = a.x;
             f.ty = a.y;
@@ -4560,7 +4559,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
           }
           const ok = free || roomy(nx, ny, me.x, me.y);
           /* 的の住人も、主人公の体1つ分の内は行き先にしない。だれも車道は行き先にしない（受入の審査 2026-12-16） */
-          const room = footDist(nx, ny, me.x, me.y) >= BODY_GAP && !onCarriage(def, nx, ny);
+          const room = !onMe(nx, ny, me.x, me.y, f.fw, f.fh * f.foot[1]) && !onCarriage(def, nx, ny);
           if (ok && room && walkable(nx, ny) && obstacles.every((o) => Math.hypot(nx - o.x, (ny - o.y) * 2) > o.r + 10)) {
             f.tx = nx;
             f.ty = ny;
@@ -4576,8 +4575,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         continue;
       }
       /* 的の住人は、立ち止まった主人公の体1つ分の内へは歩いて入らない（行き先を主人公の横へ替える） */
-      if (free && !f.keeper && !me.walking && footDist(f.tx, f.ty, me.x, me.y) < BODY_GAP) {
-        const a = asideOf(f.tx, f.ty, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y));
+      if (free && !f.keeper && !me.walking && onMe(f.tx, f.ty, me.x, me.y, f.fw, f.fh * f.foot[1])) {
+        const a = asideOf(f.tx, f.ty, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y), f.fw, f.fh * f.foot[1]);
         if (!a) {
           f.tx = f.x;
           f.ty = f.y;
@@ -4795,7 +4794,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
      * 主人公の体1つ分の内に居れば、横へ一歩よけてから話す（ジョイスティックで相手の上まで歩いて「話す」を押すと、
      * 同じ位置に重なって2人が1人に見えた。受入の審査 2026-12-16。島に立つ NPC は動かさない）
      */
-    const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y));
+    const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y), f.fw, f.fh * f.foot[1], true);
     f.tx = aside ? aside.x : f.x;
     f.ty = aside ? aside.y : f.y;
     /* あやとも相手を向く（よける先を） */

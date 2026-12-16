@@ -268,7 +268,25 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
             })}
           </ul>
         ) : (
-          <p className="pl4-empty">いまは、売りに出ている物がないよ</p>
+          /* 空の売り台で行き止まりにしない（受入の審査 2026-12-16 `phone-new-market`）。次にできることを1つ: 売れる物があれば売りに出す、無ければ島へ */
+          <div className="pl4-next">
+            <p className="pl4-empty">いまは、売りに出ている物がないよ</p>
+            {sell.length ? (
+              <>
+                <p className="pl4-sub">持っている物を、売りに出してみよう</p>
+                <button type="button" className="u4-btn" onClick={() => turn("sell")}>
+                  売りに出す
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="pl4-sub">島をめぐって、売れる物を集めよう</p>
+                <button type="button" className="u4-btn" onClick={onBack}>
+                  島へもどる
+                </button>
+              </>
+            )}
+          </div>
         )
       ) : null}
       {tab === "sell" ? (

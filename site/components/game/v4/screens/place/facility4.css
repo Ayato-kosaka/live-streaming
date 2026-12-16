@@ -44,6 +44,10 @@
 .pl4-h:first-child { margin-top: 4px; }
 .pl4-note { margin: 0; color: var(--u4-ink); font-size: 15px; font-weight: 700; }
 .pl4-empty { margin: 18px 8px; color: var(--u4-ink); font-size: 17px; font-weight: 800; text-align: center; line-height: 1.6; }
+/* 空のときの次の一手（1行とボタン）。市場の売り台が空のとき */
+.pl4-next { display: grid; justify-items: center; gap: 10px; margin: 18px 8px; }
+.pl4-next .pl4-empty { margin: 0; }
+.pl4-sub { margin: 0; color: var(--u4-ink); font-size: 15px; font-weight: 700; text-align: center; line-height: 1.6; }
 
 /* 値段（品のマスの下） */
 .pl4-price {
