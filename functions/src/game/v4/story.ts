@@ -119,7 +119,8 @@ export const STORY: readonly Chapter4[] = [
     // はじめの配りもののレシピ（K-66。始めた人の書類で渡してある）の物語の場面（表4-3。VS-16・決定の記録 0094）。
     // 配りものは「初めて料理を作る」（K-77 の cook）の札のある第3話に置き、作るまでの長さ（BAL-34 ③）を延ばさないよう
     // パスタの流れのあと、シェフおじの締めの前にまとめる
-    "memory:recipe:raisin-walnut-bread.1", "memory:recipe:raisin-walnut-bread.3",
+    "memory:recipe:raisin-walnut-bread.1",
+    "memory:recipe:raisin-walnut-bread.3",
     "memory:recipe:raisin-walnut-bread.6", "talk:chef.c3end"]},
   {id: "c4", kind: "main", stage: 2, after: ["c3"], need: null, steps: [
     "talk:nextlevel.c4", "tap:dishes", "memory:c4", "k77:sellShop",
@@ -419,12 +420,14 @@ function k77Progress(
 }
 
 /**
- * 章が渡す料理の物語の id（渡す手順 `reward:dish:<料理>` か、その場面 `memory:dish:<料理>.<番号>`。ほかは null）。
+ * 章が渡す料理の物語の id（渡す手順 `reward:dish:<料理>` か、
+ * その場面 `memory:dish:<料理>.<番号>`。ほかは null）。
  * @param {string} step 手順の id
  * @return {string | null} 物語の id
  */
 function givenDishOf(step: string): string | null {
-  const m = /^(?:reward:(dish:[a-z0-9-]+)|memory:(dish:[a-z0-9-]+)\.\d+)$/.exec(step);
+  const m =
+    /^(?:reward:(dish:[a-z0-9-]+)|memory:(dish:[a-z0-9-]+)\.\d+)$/.exec(step);
   const story = m ? m[1] ?? m[2] : null;
   const it = story ? parseStory4(story) : null;
   return it && chapterGiven4(it) ? story : null;
@@ -693,7 +696,10 @@ export function takeStep(
       // （V-C04-7・決定の記録 0094）。もう持っていれば渡さない
       const story = storyId4("dish", it.id);
       if (itemDone4(s, story)) had = it.id;
-      else s.story = {...s.story, done: {...(s.story?.done ?? {}), [story]: now}};
+      else {
+        const done = {...(s.story?.done ?? {}), [story]: now};
+        s.story = {...s.story, done};
+      }
     } else if (it.kind === "pet") {
       // 迎えた子を連れて帰る（V-C09-1。迎えたときにコインを払ってある）。もう連れていれば何もしない
       if (!bringPet4(s, it.id, now)) had = it.id;

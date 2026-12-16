@@ -217,7 +217,8 @@ export function poolsOf(kind: PointKind): readonly SpotPool[] {
   }
   const size = foods.map((f) => (at.get(f) as number[]).length);
   const quota = size.map((m) => (m * n) / total);
-  const got = quota.map((q, j) => Math.min(size[j], Math.max(1, Math.floor(q))));
+  const got = quota.map((q, j) =>
+    Math.min(size[j], Math.max(1, Math.floor(q))));
   const rest = (j: number) => quota[j] - got[j];
   let sum = got.reduce((a, b) => a + b, 0);
   while (sum < n) {

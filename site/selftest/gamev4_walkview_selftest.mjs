@@ -267,8 +267,8 @@ async function build(ctl) {
   if (tsCtl) variant(TS_SRC[tsCtl[2]], tsCtl, tsCtl[2]);
   const tag = tsCtl ? `?ctl=${tsCtl[0]}` : "";
   const js = (f) => import(pathToFileURL(join(GAME, f)).href + tag);
-  const [L, T, D, I4, A, T4, H4, MA, K] = await Promise.all([js("layout.ts"), js("talk.ts"), js("v4/district.ts"), js("v4/island4.ts"), js("art.ts"), js("v4/town4.ts"), js("v4/hud4.ts"), js("v4/story/memoryArt.ts"), js("keepers.ts")]);
-  return { L, T, D, I4, A, T4, H4, MA, K };
+  const [L, T, D, I4, A, T4, H4, MA, K, S4] = await Promise.all([js("layout.ts"), js("talk.ts"), js("v4/district.ts"), js("v4/island4.ts"), js("art.ts"), js("v4/town4.ts"), js("v4/hud4.ts"), js("v4/story/memoryArt.ts"), js("keepers.ts"), js("v4/story/script.ts")]);
+  return { L, T, D, I4, A, T4, H4, MA, K, S4 };
 }
 
 /** 点から折れ線までの近さ（確かめる側の物差し。本体の関数は使わない） */
@@ -332,7 +332,7 @@ const NIGHT_TAIL = /(?:^|[。、！!？?\s　])おやすみ(?:なさい)?[ーぁ
 function check(src, M) {
   const out = {};
   const scene = bare(src.scene);
-  const { L, T, D, I4, A, T4, H4, MA, K } = M;
+  const { L, T, D, I4, A, T4, H4, MA, K, S4 } = M;
   const def = D.ISLAND4;
 
   out.body = (() => {
@@ -714,7 +714,8 @@ function check(src, M) {
       const g = A.gameSize(key);
       return art && g ? { h: art.k * g.h * g.anchor[1], w: art.k * g.w } : null;
     };
-    const names = Object.fromEntries([...src.script4.matchAll(/^  (\w+): \{ name: "([^"]+)", art: "(npc-[a-z]+)"/gm)].map((m) => [m[3], m[2]]));
+    /* 台本の住人の名前と絵の組（`v4/story/script.ts` の `NPCS`）。字で読まず、組そのものを読む（`tools/sprites/tsread_selftest.mjs`） */
+    const names = Object.fromEntries(Object.values(S4.NPCS).map((n) => [n.art, n.name]));
     const cases = [];
     /* 第1話の最初の会話: 降り立つ点のまわり（`scene.ts` の `spawnPoint`。半径 14〜40・縦は半分） */
     const spawnRing = [];
