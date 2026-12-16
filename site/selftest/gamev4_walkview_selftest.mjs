@@ -14,7 +14,8 @@
  *             描き手（`ground.ts` の `p.w * 0.16`）と同じ
  *  3. gather  採集の置き物と、遊ぶ人が立って採る所が、手前の家・施設の絵に隠れない（足元の線が手前の絵の矩形が、置き物の
  *             矩形にも、立つ所の主人公の矩形にも掛からない）。手前の屋根のすぐ上にも置かない（前に地面を `ROOF_CLEAR` 見せる）。
- *             立つ所は車道の上でない（`phone-story-c3-cook-band`・`-near`）
+ *             手前の物は一般住宅・施設・街の入口の家と、名所の区画（建った日に描く）。名所の後ろは既知の残り
+ *             （`PLOT_HIDDEN_KNOWN`）だけ。立つ所は車道の上でない（`phone-story-c3-cook-band`・`-near`）
  *  4. xray    手前の物に隠れた主人公は、物の濃さを変えずに、主人公の写しを重ねて見せる（前は手前の家・屋根・木が何枚も
  *             半透明で重なって崩れた。`phone-existing-cross`）
  *  5. wrap    会話の板は、語の中で折らない（「見るとい／いよ」）。言葉を塊に分け、塊は中で折らず、塊のあいだだけで折る
@@ -76,6 +77,10 @@ const BREAKS = [
   ["curb", "road", "layout.ts", "export const SIDEWALK_K = 0.16;", "export const SIDEWALK_K = 0.3;"],
   /* 広場の南西の角の菜園を、乗り場の屋根の後ろ（前の位置）に戻す */
   ["p17", "gather", "v4/island4.ts", 'g("pick", 17, "garden", "tomato", [3200, 1990]),', 'g("pick", 17, "garden", "tomato", [3200, 2075]),'],
+  /* 路地の菜園を、街の入口の家（住んでる人の家）の後ろ（前の位置）に戻す */
+  ["p2", "gather", "v4/island4.ts", 'g("pick", 2, "garden", "tomato", [2730, 1491]),', 'g("pick", 2, "garden", "tomato", onLane(LANE1, 2900, 30)),'],
+  /* 畑を、名所の区画（像の橋）の後ろ（前の位置）に戻す（建った日に隠れる。既知の残りを増やす） */
+  ["s5", "gather", "v4/island4.ts", 'g("shake", 5, "field", "carrot", [1222, 2364]),', 'g("shake", 5, "field", "carrot", [1222, 2499]),'],
   /* 同じ菜園を、乗り場の屋根のすぐ上（隠れはしないが、屋根に乗って見える。1回目の直しの位置）に戻す */
   ["p17roof", "gather", "v4/island4.ts", 'g("pick", 17, "garden", "tomato", [3200, 1990]),', 'g("pick", 17, "garden", "tomato", [3200, 2030]),'],
   /* パプリカの干し棚を、路地の上（前の位置。南の家並みの屋根に隠れる）に戻す */
@@ -174,6 +179,8 @@ function lineDist(x, y, pts) {
 
 /** 採集の置き物と立つ足元の前に見せる地面（単位。手前の家の絵の上の端まで）。これより近いと屋根の上に乗って見える */
 const ROOF_CLEAR = 40;
+/** 名所の区画が建つと隠れる採集の場所のうち、置き場の空きが無く残しているもの（名所の班と決め直す。増やさない） */
+const PLOT_HIDDEN_KNOWN = ["pick5", "pick6", "pick7"];
 /** 会話の板の、受入の審査で語の中で折れていた言葉（「見るとい／いよ」）と、その塊 */
 const REVIEWED = "こんばんはー。初めてなら、「あやとのこと」から見るといいよ。";
 const REVIEWED_PHRASES = ["初めてなら、", "「あやとのこと」から", "見るといいよ。"];
@@ -261,37 +268,58 @@ function check(src, M) {
   })();
 
   out.gather = (() => {
-    const rectOf = (h) => {
+    /* 島に立つ背の高い物の絵の矩形（描き手と同じ縮尺）。一般住宅・施設（`town4Art`）、街の入口の家（`townArt`）、名所の区画（`plotArt` の建った姿） */
+    const tall = [];
+    const rect = (id, kind, x, y, W, H, e, flip) => {
+      const ax = flip ? 1 - e.anchor[0] : e.anchor[0];
+      tall.push({ id, kind, x0: x - ax * W, x1: x - ax * W + W, y0: y - e.anchor[1] * H, y1: y - e.anchor[1] * H + H, z: y });
+    };
+    const box = (id, kind, x, y, w, h) => tall.push({ id, kind, x0: x - w / 2, x1: x + w / 2, y0: y - h, y1: y, z: y });
+    for (const h of def.homes ?? []) {
       const a = A.town4Art(h.kind, h.h, I4.LOT_W4[h.id]);
       const e = A.gameSize(h.kind);
-      if (a && e) {
-        const W = e.w * a.k;
-        const H = e.h * a.k;
-        const ax = h.flip ? 1 - e.anchor[0] : e.anchor[0];
-        return { x0: h.x - ax * W, x1: h.x - ax * W + W, y0: h.y - e.anchor[1] * H, y1: h.y - e.anchor[1] * H + H, z: h.y, id: h.id };
-      }
-      return { x0: h.x - h.footprint.w / 2, x1: h.x + h.footprint.w / 2, y0: h.y - h.h, y1: h.y, z: h.y, id: h.id };
-    };
-    const homes = (def.homes ?? []).map(rectOf);
-    if (homes.length < 30) return `家が ${homes.length} 軒（島の家を読めていない）`;
+      if (a && e) rect(h.id, "home", h.x, h.y, e.w * a.k, e.h * a.k, e, h.flip);
+      else box(h.id, "home", h.x, h.y, h.footprint.w, h.h);
+    }
+    const houses = [...Object.entries(def.town), ["recipe", def.recipe], ["wardrobe", def.wardrobe], ["petshop", def.petShop], ["store", def.store], ...L.newFacilities(def)];
+    for (const [id, h] of houses) {
+      if (!h || typeof h.x !== "number") continue;
+      const e = A.gameSize(h.art);
+      const fit = def.townRules ? I4.LOT_W4[id] : undefined;
+      const k = e ? Math.min(h.h / (e.h * e.anchor[1]), fit ? fit / e.w : Infinity) : 0;
+      if (e) rect(`town:${id}`, "house", h.x, h.y, e.w * k, e.h * k, e, h.flip);
+      else box(`town:${id}`, "house", h.x, h.y, h.footprint.w, h.h);
+    }
+    for (const p of def.plotSites ?? []) {
+      const e = A.gameSize(p.built ?? `${p.id}:built`);
+      const k = e ? p.h / (e.h * e.anchor[1]) : 0;
+      if (e) rect(`plot:${p.id}`, "plot", p.x, p.y, e.w * k, e.h * k, e, false);
+      else box(`plot:${p.id}`, "plot", p.x, p.y, p.w, p.h);
+    }
+    if (tall.filter((r) => r.kind === "home").length < 30 || !tall.some((r) => r.kind === "house") || !tall.some((r) => r.kind === "plot")) return "島の家・街の入口の家・名所の区画を読めていない";
     const hit = (r, x0, x1, y0, y1) => r.x0 < x1 && r.x1 > x0 && r.y0 < y1 && r.y1 > y0;
     const spots = def.gatherSpots ?? [];
     if (spots.length !== I4.GATHER_ROWS4.length || spots.length < 20) return `採集の場所が ${spots.length} か所（表は ${I4.GATHER_ROWS4.length}）`;
     const bad = [];
+    const plotOnly = [];
     for (const g0 of spots) {
+      const id = `${g0.kind}${g0.spot}`;
       const [fw, fh] = T4.GATHER_SIZE[T4.gatherShape(g0.ripe).shape] ?? [60, 50];
       const fix = [g0.x - fw / 2, g0.x + fw / 2, g0.y - fh, g0.y];
       const me = [g0.at[0] - 16, g0.at[0] + 16, g0.at[1] - 62, g0.at[1] - 6];
-      const over = homes.filter((r) => (r.z > g0.y && hit(r, ...fix)) || (r.z > g0.at[1] + 2 && hit(r, ...me))).map((r) => r.id);
-      /* 手前の屋根のすぐ上にも置かない（隠れなくても、屋根の上に乗って見える。置き物と立つ足元の前に地面を ROOF_CLEAR 見せる） */
-      const roof = homes
-        .filter((r) => (r.z > g0.y && r.x0 < fix[1] && r.x1 > fix[0] && r.y0 < g0.y + ROOF_CLEAR) || (r.z > g0.at[1] + 2 && r.x0 < me[1] && r.x1 > me[0] && r.y0 < g0.at[1] + ROOF_CLEAR))
-        .map((r) => r.id);
-      if (over.length) bad.push(`${g0.kind}${g0.spot}（手前の ${over.join("・")}）`);
-      else if (roof.length) bad.push(`${g0.kind}${g0.spot}（手前の ${roof.join("・")} の屋根のすぐ上）`);
-      else if (L.onCarriage(def, g0.at[0], g0.at[1])) bad.push(`${g0.kind}${g0.spot}（立つ所が車道）`);
+      /* 隠れる（足元の線が手前の絵の矩形に掛かる）か、手前の屋根のすぐ上（前に見える地面が ROOF_CLEAR より狭い） */
+      const block = tall.filter(
+        (r) =>
+          (r.z > g0.y && (hit(r, ...fix) || (r.x0 < fix[1] && r.x1 > fix[0] && r.y0 < g0.y + ROOF_CLEAR))) ||
+          (r.z > g0.at[1] + 2 && (hit(r, ...me) || (r.x0 < me[1] && r.x1 > me[0] && r.y0 < g0.at[1] + ROOF_CLEAR))),
+      );
+      if (block.some((r) => r.kind !== "plot")) bad.push(`${id}（手前の ${block.map((r) => r.id).join("・")}）`);
+      else if (block.length) plotOnly.push(id);
+      else if (L.onCarriage(def, g0.at[0], g0.at[1])) bad.push(`${id}（立つ所が車道）`);
     }
     if (bad.length) return `手前の建物の絵に隠れるか屋根の上に乗って見える採集の場所 ${bad.length} か所: ${bad.join("、")}`;
+    /* 名所の区画（建った日に描く）の後ろは、旧市街の上の路地に空きが無く、名所の班と置き場を決め直すまで残す。増やさない・直ったら外す */
+    if (JSON.stringify(plotOnly) !== JSON.stringify(PLOT_HIDDEN_KNOWN)) return `名所が建つと隠れる採集の場所が ${plotOnly.join("・") || "無し"}（既知の残りは ${PLOT_HIDDEN_KNOWN.join("・")}）`;
     return true;
   })();
 

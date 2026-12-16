@@ -715,7 +715,8 @@ const g = (kind: "pick" | "shake", spot: number, group: GatherRow4["group"], foo
  * **採集の置き物と、遊ぶ人が立って採る所は、手前の建物の絵に隠れない所に置く**（受入の審査 2026-12-16
  * `phone-story-c3-cook-band`: トマトの畑が乗り場の屋根の上に見え、採りに行くと主人公が屋根の中に入った）。
  * 足元の線が手前の家・施設の絵の矩形が、置き物の矩形にも、立つ所の主人公の矩形（横 ±16・足元から上 6〜62）にも
- * 掛からない。隠れなくても、手前の屋根のすぐ上に置くと屋根に乗って見えるので、置き物と立つ足元の前に地面を 40 以上見せる。旧市街の路地は南の家並みの屋根に隠れるので、家並みのすきまに置く。`gamev4_walkview_selftest` の gather が見る
+ * 掛からない。隠れなくても、手前の屋根のすぐ上に置くと屋根に乗って見えるので、置き物と立つ足元の前に地面を 40 以上見せる。
+ * 手前の物は、一般住宅・施設・街の入口の家（`town`）と、名所の区画（建てば描く。まだ建っていなくても、建った日に隠れる）。旧市街の路地は南の家並みの屋根に隠れるので、家並みのすきまに置く。`gamev4_walkview_selftest` の gather が見る
  */
 /** 路地の上の y（拾う所は路地の上に立って採る） */
 const onLane = (lane: readonly XY[], x: number, dy = 8): XY => [x, Math.round(yAt(lane, x) + dy)];
@@ -723,9 +724,9 @@ export const GATHER_ROWS4: GatherRow4[] = [
   /* 拾う 0〜5: 旧市街の家の中庭の菜園（トマト・パプリカ）。すその菜園の中庭・市場の裏庭・下の路地・いちばん高い路地 */
   g("pick", 0, "garden", "tomato", [1900, 1880]),
   g("pick", 1, "garden", "paprika", [2600, 1610]),
-  g("pick", 2, "garden", "tomato", onLane(LANE1, 2900, 30)),
-  g("pick", 3, "garden", "paprika", onLane(LANE1, 4300, 30)),
-  g("pick", 4, "garden", "tomato", onLane(LANE2, 4820)),
+  g("pick", 2, "garden", "tomato", [2730, 1491]),
+  g("pick", 3, "garden", "paprika", [4160, 1391]),
+  g("pick", 4, "garden", "tomato", [4820, 1411]),
   g("pick", 5, "garden", "tomato", onLane(LANE3, 3300)),
   /*
    * 拾う 6〜7: パプリカの干し棚（斜面の路地の脇）。**置き物と立つ所を、手前の家の絵に隠れない所に置く**（下の決まり）。
@@ -738,7 +739,7 @@ export const GATHER_ROWS4: GatherRow4[] = [
   g("pick", 9, "spice", "spice", [2380, 1615]),
   g("pick", 10, "spice", "spice", [1639, 1219]),
   /* 拾う 11〜13: 森の縁の養蜂の巣箱（北東の丘の原・川の西） */
-  g("pick", 11, "hive", "honey", [5319, 1072]),
+  g("pick", 11, "hive", "honey", [5319, 1117]),
   g("pick", 12, "hive", "honey", [5887, 1243]),
   g("pick", 13, "hive", "honey", [1000, 1300]),
   /* 拾う 14〜16: 新市街の外れの粉ひき小屋（東の通りの東の端と、島の外へ出る大通りの東の端） */
@@ -756,11 +757,11 @@ export const GATHER_ROWS4: GatherRow4[] = [
   g("shake", 3, "olive", "olive", [1880, Y_SEA + 118], [1880, Y_SEA + 103]),
   /* 掘る 4〜7: 町の外れの畑（川の西・東の外れ・南東の海沿い） */
   g("shake", 4, "field", "potato", [1060, 2300]),
-  g("shake", 5, "field", "carrot", [1222, 2499]),
+  g("shake", 5, "field", "carrot", [1222, 2364]),
   g("shake", 6, "field", "onion", [5860, 2200]),
   g("shake", 7, "field", "garlic", [5480, Y_SEA + 118]),
   /* 掘る 8〜9: 新市街と境目の集合住宅の家庭菜園（海沿いの名所のあいだ・広場の西の角で宿のそば） */
-  g("shake", 8, "field", "potato", [4001, 2571]),
+  g("shake", 8, "field", "potato", [4001, 2736]),
   g("shake", 9, "field", "carrot", [2960, 1905]),
 ];
 /** 採集の置き物の絵（実っている姿・採ったあとの姿）。食材ごと。絵が届くまでは畑と作物の絵で仮に描く */
