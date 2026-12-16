@@ -32,6 +32,7 @@ let src = readFileSync(join(SITE, "components", "game", "walkers.ts"), "utf8");
 src = src
   .replace(/from "@\/lib\/firebase"/, 'from "./firebase.js"')
   .replace(/from "@\/lib\/hereKey"/, 'from "./hereKey.js"')
+  .replace(/from "@\/content\/residents"/, 'from "./residents.js"')
   .replace(/^import type .*$/gm, "");
 src = `type Held = { dish: string; x: number; y: number; s: number };
 type Wear = { dish: string | null; x: number; y: number; s: number };
@@ -41,7 +42,9 @@ ${src}`;
 writeFileSync(join(dir, "walkers.ts"), src);
 writeFileSync(join(dir, "firebase.ts"), 'export const FIREBASE = { projectId: "p", apiKey: "k" };\n');
 writeFileSync(join(dir, "hereKey.ts"), "export async function hereKey(uid: string): Promise<string | null> { return `k-${uid}`; }\n");
-execFileSync(TSC, ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--outDir", dir, join(dir, "walkers.ts"), join(dir, "firebase.ts"), join(dir, "hereKey.ts")], {stdio: "inherit"});
+/* 見本の歩く人の絵を選ぶ名簿の身代わり（`mockBotIcons`。ここでは見本の人を歩かせない） */
+writeFileSync(join(dir, "residents.ts"), 'export const RESIDENTS: { icon?: string; days: number; score: number }[] = [{ icon: "r1", days: 1, score: 0.5 }];\n');
+execFileSync(TSC, ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--outDir", dir, join(dir, "walkers.ts"), join(dir, "firebase.ts"), join(dir, "hereKey.ts"), join(dir, "residents.ts")], {stdio: "inherit"});
 
 /* ブラウザの身代わり（localStorage・タイマー・見える状態） */
 const store = new Map();

@@ -61,7 +61,7 @@ const CONTROLS = [
   /* 切り替えの前に、いまの島へタカシおじさんを出す */
   ["now-leak", "now-two", "keepers.ts", '"npc-nextlevel": { place: STORE_AT, dx: 40, dy: -24 },', '"npc-nextlevel": { place: STORE_AT, dx: 40, dy: -24 },\n        "npc-takashi": { place: "recipe" },'],
   /* 絵の表からシェフおじの行を消す */
-  ["art-row", "art", "art.ts", '  ["npc-chef", K_PROP, 52, 26, { sprite: "villager-male-c" }],\n', ""],
+  ["art-row", "art", "art.ts", '  ["npc-chef", K_PROP, 52, 26, { game: "npc-chef" }],\n', ""],
   /* 目録のタカシおじさんの絵を、無いファイルに向ける */
   ["art-file", "art", "art.json", '"src": "/game/npc/npc-takashi.webp"', '"src": "/game/npc/npc-takashi-missing.webp"'],
   /* 表に無い島には、いまの島の主を立たせる */

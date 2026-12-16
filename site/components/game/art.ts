@@ -147,14 +147,8 @@ export const ART: Record<string, Art> = {
   "rock-a": spriteArt("rock-large", 30),
   "rock-b": spriteArt("rock-small", 14),
   "pot-plant": spriteArt("pot-plant", 24),
-  "villager-a": spriteArt("villager-female-a", 52),
-  "villager-b": spriteArt("villager-male-b", 52),
-  "villager-c": spriteArt("villager-female-d", 52),
-  "villager-d": spriteArt("villager-male-e", 52),
-  "villager-e": spriteArt("villager-female-c", 52),
-  "villager-f": spriteArt("villager-male-a", 52),
-  "sit-a": spriteArt("villager-female-b-sit", 40),
-  "sit-b": spriteArt("villager-male-c-sit", 40),
+  /* 前の島の箱型の人形（`/sprites/villager-*`）は、歩く画面では借りない。人の姿は描いた絵か視聴者さんのキャラクターの絵だけ
+     （ベンチに座る人は下の `WINTER` の `sit-*`。見本の歩く人は名簿の絵。`walkers.ts` の `mockBotIcons`） */
 };
 
 /*
@@ -205,11 +199,16 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
   ["errand-birdhouse", K_TOWN, 122, 44, { game: "errand-post" }],
   /* 売店（市場の買い取り台を置く建物。LIDL 風の平屋の箱型の店で、看板はあやとステッカーのロゴ。会社の名前・ロゴは描かない）。届くまでは街の家の絵を借りる */
   ["discount-store", K_TOWN, 120, 140, { sprite: "hall-museum" }],
-  /* 施設の主（実際に出会った2人）と物語の先生2人（`keepers.ts`）。届くまでは住人の仮の姿を借りる（住人の背 46 より少し高い） */
-  ["npc-fred", K_PROP, 52, 26, { sprite: "villager-male-d" }],
-  ["npc-nextlevel", K_PROP, 52, 26, { sprite: "villager-male-f" }],
-  ["npc-takashi", K_PROP, 52, 26, { sprite: "villager-male-b" }],
-  ["npc-chef", K_PROP, 52, 26, { sprite: "villager-male-c" }],
+  /* 施設の主（実際に出会った2人）と物語の先生2人（`keepers.ts`。住人の背 46 より少し高い）。借りる絵は無い（目録の行が
+     消えたら描かない。案内鳥と同じ）。前は前の島の箱型の人形を借りていて、本番に出ない姿の控えが残っていた（2026-12-16） */
+  ["npc-fred", K_PROP, 52, 26, { game: "npc-fred" }],
+  ["npc-nextlevel", K_PROP, 52, 26, { game: "npc-nextlevel" }],
+  ["npc-takashi", K_PROP, 52, 26, { game: "npc-takashi" }],
+  ["npc-chef", K_PROP, 52, 26, { game: "npc-chef" }],
+  /* ベンチに座る人（にぎわい。`scene.ts` の座る人）。冬服の2頭身の座り姿が目録に届いた日から置く。借りる絵は無い
+     （前は前の島の夏服の箱型の人形を表に持ち、置かないのに歩く画面の先読みで読んでいた） */
+  ["sit-a", K_PROP, 40, 26, { game: "sit-a" }],
+  ["sit-b", K_PROP, 40, 26, { game: "sit-b" }],
   /* 案内鳥（乗り場の広場。`keepers.ts`）。絵は送り状の案内鳥（`/tip/bird-receive.webp`。名札の `/tip/bird-s.webp` と同じ立ち姿）。
      借りる絵は無い（おつかいの小鳥は別の役。目録の行が消えたら描かない。G-79） */
   ["npc-guide", K_GUIDE, 36, 39, { game: "npc-guide" }],
