@@ -1,0 +1,56 @@
+# 思い出の場面の写真を撮る一覧（物語の仕様 docs/island-game-v4-story.md VS-4「写真1枚」。台本 scenario.js の memory から作った）
+# 写真は、あやとの配信の画面から取る。視聴者さんの名前・チャットが写らない瞬間を、時刻（30秒の区切りの頭）から前後30秒の中で選ぶ
+# この箱から YouTube に届かないため、撮るのは Actions か EC2 の担当（2026-12-16 時点で全部まだ）。撮ったら 状態 を「撮った」に直す
+# 場面: 物語の id と、その物語の中の何番目の思い出の場面か。写真: 台本の photo（本番の置き場は画面の担当が決める）
+場面	種類	日付	動画	時刻	秒	写真	一言	状態
+c1#1	main	2026-09-28	HjSLfg57t7E	0:06:30	390	mem/arrive.webp	「奇跡的にバスに乗れました」	まだ
+c2#1	main	2026-09-29	-XSFRIeEpSw	0:01:00	60	mem/market.webp	「結構好きかもしれん」	まだ
+c3#1	main	2026-10-06	GRd0d7d7Ngg	1:02:30	3750	mem/pasta.webp	「今まで食べたトマトパスタの中で一番うまい」	まだ
+c4#1	main	2026-09-30	cpOZCgtD4GI	1:17:00	4620	mem/nextlevel.webp	「その友達の口癖がネクストレベル」	まだ
+c5g#1	main	2026-09-30	cpOZCgtD4GI	0:35:00	2100	mem/sufllaqe.webp	「115点ぐらいだと思います」（ビッグマックを100点として）	まだ
+c5p#1	main	2026-10-03	hK0SwIeAxg0	3:02:00	10920	mem/stairs.webp	「階段が白くて……その上に青い空」	まだ
+c6#1	main	2026-10-12	yk-by7R7iPA	1:10:00	4200	mem/bus.webp	「最後の1席になんとか間に合った」	まだ
+c7#1	main	2026-11-05	rrGvgfbFNIc	1:50:30	6630	mem/cats.webp	「弟頑張れ。弟頑張れ」	まだ
+recipe:hottarakashi-bread#1	recipe	2026-10-29	urwD3EmjTxs	0:08:30	510	mem/bread-urwD3EmjTxs.webp	「放置してたら勝手に生地の発酵とかが出来上がってる」	まだ
+recipe:hottarakashi-bread#2	recipe	2026-10-30	nb2Cg9rmlM0	0:15:30	930	mem/bread-nb2Cg9rmlM0.webp	「ガスまみれになってるよ」	まだ
+recipe:hottarakashi-bread#3	recipe	2026-10-30	28Tcc0c5sNE	0:55:30	3330	mem/bread-28Tcc0c5sNE.webp	「マジでパン屋さんすぎる」	まだ
+recipe:assassins-pasta#1	recipe	2026-10-06	GRd0d7d7Ngg	0:26:00	1560	mem/recipe-assassins-pasta-1.webp	「いっつもトマトパスタまずいんよ。これこの作業が必要なのね」	まだ
+recipe:assassins-pasta#2	recipe	2026-10-06	GRd0d7d7Ngg	0:31:30	1890	mem/recipe-assassins-pasta-2.webp	「え、これどうすればいいの?」	まだ
+recipe:choco-cheesecake#1	recipe	2026-10-09	yGEacTlskmY	0:29:30	1770	mem/recipe-choco-cheesecake-1.webp	「コップとかでチーズの上の部分作る」	まだ
+recipe:choco-cheesecake#2	recipe	2026-10-09	yGEacTlskmY	1:23:00	4980	mem/recipe-choco-cheesecake-2.webp	「完全にプルプル感なくなりました」	まだ
+recipe:choco-cheesecake#3	recipe	2026-10-09	yGEacTlskmY	1:54:30	6870	mem/recipe-choco-cheesecake-3.webp	「想像の500倍うまいです」	まだ
+recipe:chicken-cream-stew#1	recipe	2026-10-15	CKJvprUMOgA	1:20:30	4830	mem/recipe-chicken-cream-stew-1.webp	「クラムチャウダーに決まりました」	まだ
+recipe:chicken-cream-stew#2	recipe	2026-10-16	E2oGYjnVQSA	1:04:00	3840	mem/recipe-chicken-cream-stew-2.webp	「これパスタ入ってんねんけど。これカップラーメンやん」	まだ
+recipe:chicken-cream-stew#3	recipe	2026-10-16	E2oGYjnVQSA	1:52:30	6750	mem/recipe-chicken-cream-stew-3.webp	「あのお店の味です。完全に。」	まだ
+recipe:cheese-olive-focaccia#1	recipe	2026-10-21	0upPnKMc5po	1:40:00	6000	mem/recipe-cheese-olive-focaccia-1.webp	「オリーブチーズフォカッチャにしようぜ」	まだ
+recipe:cheese-olive-focaccia#2	recipe	2026-10-22	VusdZVyjgjQ	2:30:00	9000	mem/recipe-cheese-olive-focaccia-2.webp	「チーズがドローンと出てきた」	まだ
+recipe:cheese-olive-focaccia#3	recipe	2026-10-22	VusdZVyjgjQ	3:43:30	13410	mem/recipe-cheese-olive-focaccia-3.webp	「マジで見た目はハンバーグ。中身はヨーロッパライ麦パン。」	まだ
+recipe:olive-margherita#1	recipe	2026-10-26	814E2V_257A	1:16:30	4590	mem/recipe-olive-margherita-1.webp	「バーイ。バーイしました。バーイ。バーイできました」	まだ
+recipe:olive-margherita#2	recipe	2026-10-26	814E2V_257A	1:30:30	5430	mem/recipe-olive-margherita-2.webp	「お店みたいでしょ?これ見て。めちゃくちゃうまそう。」	まだ
+recipe:olive-margherita#3	recipe	2026-10-26	814E2V_257A	1:37:30	5850	mem/recipe-olive-margherita-3.webp	「パスタ茹でるより楽なぐらいやからさ、なんか毎日メニューに追加したいぐらいや」	まだ
+recipe:ajillo#1	recipe	2026-10-29	urwD3EmjTxs	0:20:30	1230	mem/recipe-ajillo-1.webp	「マッシュルーム買うわ」	まだ
+recipe:ajillo#2	recipe	2026-10-30	28Tcc0c5sNE	1:29:30	5370	mem/recipe-ajillo-2.webp	「一言で言うならやばい」	まだ
+recipe:ajillo#3	recipe	2026-10-30	28Tcc0c5sNE	1:38:30	5910	mem/recipe-ajillo-3.webp	「小麦の甘味がふわってって、めちゃくちゃ幸せな気分です」	まだ
+recipe:raisin-walnut-bread#1	recipe	2026-11-01	EKTCLeoiQMA	2:00:30	7230	mem/recipe-raisin-walnut-bread-1.webp	「えぐい趣味見つかったわ」	まだ
+recipe:raisin-walnut-bread#2	recipe	2026-11-02	nRsDFgZmBqQ	0:08:30	510	mem/recipe-raisin-walnut-bread-2.webp	「ローストしちゃいました。ロースト。もうローストが何かようわかってへんけど」	まだ
+recipe:raisin-walnut-bread#3	recipe	2026-11-02	nRsDFgZmBqQ	1:23:00	4980	mem/recipe-raisin-walnut-bread-3.webp	「外カリッカリで中ふわふわ。めちゃくちゃうまい」	まだ
+recipe:tavce-gravce#1	recipe	2026-11-06	O2rMcC78ADg	1:31:30	5490	mem/recipe-tavce-gravce-1.webp	「北マケドニアの白インゲングラタンになりました」	まだ
+recipe:tavce-gravce#2	recipe	2026-11-09	WiSPWzjqZZA	0:20:30	1230	mem/recipe-tavce-gravce-2.webp	「じゃがいもみたいな味する」	まだ
+recipe:tavce-gravce#3	recipe	2026-11-09	WiSPWzjqZZA	1:33:30	5610	mem/recipe-tavce-gravce-3.webp	「めちゃくちゃパプリカパウダーの味がする」	まだ
+recipe:biryani#1	recipe	2026-11-16	2EKBYEnv850	0:42:30	2550	mem/recipe-biryani-1.webp	「1人でやっても昨日みたいにめっちゃまずくなっちゃうよ」	まだ
+recipe:biryani#2	recipe	2026-11-18	sOvaH0tBzSg	0:03:00	180	mem/recipe-biryani-2.webp	「シェフ対決しようか?さすがに負けられへんな」	まだ
+recipe:biryani#3	recipe	2026-11-18	sOvaH0tBzSg	1:44:30	6270	mem/recipe-biryani-3.webp	「お店の味や」	まだ
+recipe:chicken-couscous#1	recipe	2026-11-26	oMPiUcccEJs	1:52:30	6750	mem/recipe-chicken-couscous-1.webp	「もう買い物行く時間ないからさ。品もんだけ決めようよ」	まだ
+recipe:chicken-couscous#2	recipe	2026-11-27	9znUNPkikBQ	1:49:30	6570	mem/recipe-chicken-couscous-2.webp	「大失敗じゃね?」	まだ
+recipe:chicken-couscous#3	recipe	2026-11-27	9znUNPkikBQ	2:06:00	7560	mem/recipe-chicken-couscous-3.webp	「お店の味はめちゃくちゃうまい」	まだ
+recipe:chicken-sukiyaki#1	recipe	2026-11-29	AaHIlPiYMdI	1:59:00	7140	mem/recipe-chicken-sukiyaki-1.webp	「なんかルーマニアのお兄さんが話しかけてくれました」	まだ
+recipe:chicken-sukiyaki#2	recipe	2026-12-02	sM7InNg3vA0	0:03:00	180	mem/recipe-chicken-sukiyaki-2.webp	「正直言って、あの、すき焼き作ったことないんです」	まだ
+recipe:chicken-sukiyaki#3	recipe	2026-12-02	sM7InNg3vA0	1:52:30	6750	mem/recipe-chicken-sukiyaki-3.webp	「はっきり言って、正直言ってめっちゃ美味しいです」	まだ
+recipe:chicken-curry#1	recipe	2026-12-02	sM7InNg3vA0	1:59:30	7170	mem/recipe-chicken-curry-1.webp	「あ、じゃあ一番張り切れるやん」	まだ
+recipe:chicken-curry#2	recipe	2026-12-01	MozFyJWAoBs	1:22:30	4950	mem/recipe-chicken-curry-2.webp	「カレーやったらみんな作ったことあるよね。カレー作った人手あげて」	まだ
+recipe:okonomiyaki#1	recipe	2026-06-11	SuG4RSzvQ0U	1:22:30	4950	mem/recipe-okonomiyaki-1.webp	「すごい甘みと酸っぱさが今匠の手によりまとまり始めました」	まだ
+recipe:okonomiyaki#2	recipe	2026-06-12	7msFTwtmLrE	1:16:00	4560	mem/recipe-okonomiyaki-2.webp	「僕キャベツの切り方知らんのよな」	まだ
+recipe:okonomiyaki#3	recipe	2026-06-12	7msFTwtmLrE	2:27:30	8850	mem/recipe-okonomiyaki-3.webp	「想像以上にお好み焼き」	まだ
+recipe:acqua-pazza#1	recipe	2026-08-06	jwh1FeaQwzE	0:30:00	1800	mem/recipe-acqua-pazza-1.webp	「どれが一番アクアパッツァにふさわしい?」	まだ
+recipe:acqua-pazza#2	recipe	2026-08-07	dkmw3DHDMX4	0:12:00	720	mem/recipe-acqua-pazza-2.webp	「ほぼほぼ骨じゃね、これ」	まだ
+recipe:acqua-pazza#3	recipe	2026-08-07	dkmw3DHDMX4	1:01:30	3690	mem/recipe-acqua-pazza-3.webp	「化け物みたいにうまい」	まだ
