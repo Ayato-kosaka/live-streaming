@@ -13,8 +13,8 @@ Secret を書き戻す（`schedule_fetch_chat.yml` の `cookies/update@v3`）の
 そのときのログには「Cookie あり（20 行）」としか出ないので、Cookie が生きているのか死んでいるのかが
 読めなかった。ここで印の数を出せば、ログの1行で分かる。
 
-終了コードはいつも 0（取り込みの形は変えない）。印が1つも無いときは `::warning::` を出して、
-GitHub の run の要約の頭に「Cookie がログアウトしている」と出す。
+終了コードはいつも 0（取り込みの形は変えない）。印が欠けているとき（10種類のうち6つ未満）は
+`::warning::` を出して、GitHub の run の要約の頭に出す。
 """
 from __future__ import annotations
 
@@ -25,11 +25,14 @@ from pathlib import Path
 # YouTube にログインしている Cookie が持つ名前（Google のアカウントの印）。値は読まない
 LOGIN_NAMES = ("LOGIN_INFO", "SID", "HSID", "SSID", "APISID", "SAPISID",
                "__Secure-1PSID", "__Secure-3PSID", "__Secure-1PAPISID", "__Secure-3PAPISID")
-# **yt-dlp がログインの要求を作るのに使う印。** yt-dlp は SAPISID の類から認証のヘッダ
-# （SAPISIDHASH）を作るので、これが1つも無いと、ほかの印が残っていてもログインしていない
-# 扱いで YouTube に行く（ボット確認で門前払いになる）。2026-12-16 の Secret は、10種類の
-# うち2種類だけが残り、行は 28 → 20 と、ちょうど8行減っていた
+# yt-dlp が認証のヘッダ（SAPISIDHASH）を作るのに使う印。数は出すが、これだけでは決めない
 AUTH_NAMES = ("SAPISID", "__Secure-1PAPISID", "__Secure-3PAPISID")
+# **ログインの印が、これより少なければ「欠けている」と言う。** 書き出したばかりの Cookie は10種類とも持つ。
+# 2026-12-16 の Secret は、行が 28 → 20 とちょうど8行減り、10種類のうち2種類（認証の印は1つ）しか
+# 残っていなかった。それでも9つの口が全部ボット確認で断られた。YouTube がログインを切ると、
+# 消す Set-Cookie が来た印から消え、毎晩の書き戻しがその形を Secret に残す。どの2つが残るかは
+# 決まっていないので、名前ではなく数で見る
+MIN_OK = 6
 
 
 def scan(text: str) -> tuple[set[str], int | None, int]:
@@ -68,8 +71,9 @@ def report(path: Path, now: float | None = None) -> tuple[str, bool]:
     now = time.time() if now is None else now
     head = (f"Cookie のログインの印: {len(found)}/{len(LOGIN_NAMES)} 種類・"
             f"うち yt-dlp が認証に使う印 {len(found & set(AUTH_NAMES))}/{len(AUTH_NAMES)}（youtube.com の行 {yt}）")
-    if not found & set(AUTH_NAMES):
-        return head + "。YOUTUBE_COOKIES がログアウトしている。取り直しが要る（docs/shorts.md 5章）", False
+    if len(found) < MIN_OK:
+        return head + ("。ログインの印が欠けている——YouTube がログインを切った Cookie が書き戻された見込み。"
+                       "取り直しが要る（docs/shorts.md 5章）"), False
     when = time.strftime("%Y-%m-%d", time.gmtime(soonest)) if soonest else "期限なし"
     stale = " ※もう切れている" if soonest and soonest < now else ""
     return f"{head}。いちばん早い期限 {when}{stale}", True

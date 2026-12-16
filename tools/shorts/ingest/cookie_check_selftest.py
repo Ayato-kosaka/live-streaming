@@ -30,26 +30,28 @@ def main() -> int:
             row(".youtube.com", "__Secure-3PSID", http_only=True),
             row(".youtube.com", "LOGIN_INFO", http_only=True),
             row(".youtube.com", "__Secure-3PAPISID"),
+            row(".youtube.com", "HSID"), row(".youtube.com", "SSID"), row(".youtube.com", "APISID"),
             row(".google.com", "SID"),
         ]) + "\n")
         line, ok = cc.report(p, now=1700000000)
-        if not ok or "4/10 種類" not in line or "認証に使う印 1/3" not in line:
+        if not ok or "7/10 種類" not in line or "認証に使う印 1/3" not in line:
             bad.append(f"ログインの写しを数え損ねた: {line}")
         if "2027-01-15" not in line:
             bad.append(f"いちばん早い期限を出していない: {line}")
         if SECRET in line:
             bad.append("値を出した")
-        # ログアウトした写し（youtube の行はあるが SAPISID の類が無い。PSID の2つだけ残る。
-        # google.com の SAPISID は数えない）。2026-12-16 の Secret の形
+        # ログアウトした写し（印が2種類だけ残る。認証の印は1つ。google.com の印は数えない）。
+        # 2026-12-16 の Secret の形
         p.write_text("\n".join([row(".youtube.com", "VISITOR_INFO1_LIVE"), row(".youtube.com", "YSC"),
-                                row(".youtube.com", "__Secure-1PSID", http_only=True),
                                 row(".youtube.com", "__Secure-3PSID", http_only=True),
-                                row(".google.com", "SAPISID")]) + "\n")
+                                row(".youtube.com", "__Secure-3PAPISID"),
+                                row(".google.com", "SAPISID"), row(".google.com", "SID"),
+                                row(".google.com", "HSID"), row(".google.com", "SSID")]) + "\n")
         line, ok = cc.report(p)
-        if ok or "2/10 種類" not in line or "認証に使う印 0/3" not in line or "youtube.com の行 4" not in line:
+        if ok or "2/10 種類" not in line or "認証に使う印 1/3" not in line or "youtube.com の行 4" not in line:
             bad.append(f"ログアウトを見分けていない: {line}")
         # 切れた印
-        p.write_text(row(".youtube.com", "SAPISID", 1600000000) + "\n")
+        p.write_text("\n".join(row(".youtube.com", n, 1600000000) for n in cc.LOGIN_NAMES) + "\n")
         line, ok = cc.report(p, now=1700000000)
         if "もう切れている" not in line:
             bad.append(f"切れた期限を言っていない: {line}")
