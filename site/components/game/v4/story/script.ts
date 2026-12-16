@@ -101,7 +101,6 @@ export const CHAPTERS: Readonly<Record<string, ChapterScript>> = {
   "landmark:sarmale-diner": { no: "名所の物語", title: "サルマーレの食堂" },
   "landmark:cobble-street": { no: "名所の物語", title: "石畳の飲み屋通り" },
   "dish:byrek": { no: "料理の物語", title: "ほうれん草のパイ（ビュレク）" },
-  "dish:sufllaqe": { no: "料理の物語", title: "スフラキ（ピタパンの包み）" },
   "dish:qofte": { no: "料理の物語", title: "ミートボールのスープ" },
   "dish:kebapi": { no: "料理の物語", title: "ケバピ（チェバピ）" },
   "dish:tavche": { no: "料理の物語", title: "タヴチェ・グラフチェ" },
@@ -209,7 +208,8 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     { who: "nextlevel", text: "やあ、新しい人だね。この宿へようこそ" },
     { who: "nextlevel", text: "朝ごはん、まだでしょ。宿のまわりに、拾えるものが落ちてるよ" },
   ] },
-  "k77:pick": { kind: "guide", act: "宿のまわりで、落ちているものを拾う" },
+  /* 帯は島で名前の見える場所で言う（宿の戸口は行き方に出さない。VU-38）。拾う所は宿と乗り場のあいだで、乗り場に近い（VU-43） */
+  "k77:pick": { kind: "guide", act: "乗り場の近くで、落ちているものを拾う" },
   "k77:shake": { kind: "guide", act: "木を揺するか、土を掘る" },
   "talk:nextlevel.c1end": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "いいね。いま拾ったぶんも、島の名所が建つ力になるんだ" },
@@ -283,6 +283,27 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     lack: "まだ料理を手に持っていません。着せ替えで料理を付けてから、もう一度押してください。",
     lead: { who: "nextlevel", text: "そのパスタ、持って歩いたら、みんな振り向くよ" } },
   "k77:receiveTrip": { kind: "guide", act: "旅から帰ってきたら、乗り場で受け取る" },
+  /* はじめの配りもののレシピ（レーズンくるみパン）の物語の場面。始めた人の書類で渡してあり、渡す手順は無い。
+     「初めて料理を作る」の札のある第3話に、パスタの流れのあとまとめて置く（VS-4・VS-16・表4-3。決定の記録 0094） */
+  "memory:recipe:raisin-walnut-bread.1": { kind: "memory", memory: {
+    date: "2026-11-01", place: "北マケドニア・スコピエ",
+    title: "パンの話が止まらない夜",
+    quotes: ["えぐい趣味見つかったわ"],
+    video: "EKTCLeoiQMA", at: 7230,
+  } },
+  "memory:recipe:raisin-walnut-bread.3": { kind: "memory", memory: {
+    date: "2026-11-02", place: "北マケドニア・スコピエ",
+    title: "生まれて初めてのロースト",
+    quotes: ["ローストしちゃいました。ロースト。もうローストが何かようわかってへんけど"],
+    video: "nRsDFgZmBqQ", at: 510,
+  } },
+  "memory:recipe:raisin-walnut-bread.6": { kind: "memory", memory: {
+    date: "2026-11-02", place: "北マケドニア・スコピエ",
+    title: "外はカリカリの焼き上がり",
+    quotes: ["めちゃくちゃうまい。めちゃくちゃ美味しいわ"],
+    video: "nRsDFgZmBqQ", at: 4980,
+    links: [{ label: "料理のページ「レーズンくるみパン」", href: "/kitchen/raisin-walnut-bread" }],
+  } },
   "talk:chef.c3end": { kind: "talk", who: "chef", lines: [
     { who: "chef", text: "焦げ目がうまいんだ、あのパスタは" },
     { who: "chef", text: "フレッドが、一晩ほったらかすパンの話をしてたぞ。レシピ屋に寄ってみな", em: ["フレッド", "レシピ屋"] },
@@ -314,9 +335,13 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     { who: "fred", text: "気になるレシピがあったら、持っていってね" },
   ] },
   "k77:buyRecipe": { kind: "guide", act: "レシピ屋でレシピを1つ買う" },
-  "k77:n:cook:40": { kind: "guide", act: "宿のみんなに、料理を40回ふるまう（コンロは並べて使える）" },
+  /*
+   * 料理の回数は字に書かない（回数は K-77 の `n:cook:<回数>`。帯はサーバーの進み「12/25」を添える。VS-3-1）。
+   * 手順の id の 40 は画面とサーバーの取り決めの名前で、回数ではない（2026-12-16 に 40 → 25 に決め直した）
+   */
+  "k77:n:cook:40": { kind: "guide", act: "宿のみんなに、料理をふるまう（コンロは並べて使える）" },
   "open:level": { kind: "open", act: "島民レベルを開く",
-    lead: { who: "nextlevel", text: "40回も作ったら、腕が上がったね。島民レベルも上がって、新しい趣味を1つ始められるよ" } },
+    lead: { who: "nextlevel", text: "こんなに作ったら、腕が上がったね。島民レベルも上がって、新しい趣味を1つ始められるよ" } },
   "talk:nextlevel.c4end": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "みんな大喜びだったよ。すっかり宿の一員だね" },
     { who: "nextlevel", text: "旅も料理も、島の『趣味』なんだ。つぎに覚える趣味を決めよう" },
@@ -329,6 +354,15 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     { who: "nextlevel", text: "料理通りに、うまい店があるんだ。行こう" },
     { who: "nextlevel", text: "空いてる席で食べると、店の人が料理のことを聞いてくるよ" },
   ] },
+  /* 美食家の章の始まりに渡すスフラキ（章が渡す料理。第6話で美食家が開く人は第6話で同じ手順。表4-7・決定の記録 0094） */
+  "reward:dish:sufllaqe": { kind: "reward", act: "料理を飲食店街に出す", recipe: "スフラキ（ピタパンの包み）" },
+  "memory:dish:sufllaqe.2": { kind: "memory", memory: {
+    date: "2026-09-30", place: "アルバニア・ティラナ",
+    title: "肉いっぱいのスフラキ",
+    quotes: ["うわ、めっちゃ肉いっぱい入ってるわ"],
+    video: "cpOZCgtD4GI", at: 1680,
+    links: [{ label: "旅の記事", href: "/travel/albania/tirana/sufllaqe" }],
+  } },
   "go:diner": { kind: "go", act: "料理通りの店へ行く" },
   "k77:media1": { kind: "guide", act: "選んだ趣味を1回やる", by: {
     c5g: "空いている席で食べて、問いに答える",
@@ -1292,19 +1326,6 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     links: [{ label: "街の案内「ティラナ」", href: "/travel/albania/tirana" }],
   } },
   "reward:dish:byrek": { kind: "reward", act: "料理を飲食店街に出す", recipe: "ほうれん草のパイ（ビュレク）" },
-  /* dish:sufllaqe（スフラキ（ピタパンの包み）） */
-  "talk:nextlevel.dish:sufllaqe.1": { kind: "talk", who: "nextlevel", lines: [
-    { who: "nextlevel", text: "スフラキは、ケバブにポテトをたっぷり入れて包んだ料理だよ" },
-    { who: "nextlevel", text: "あやとは、ビッグマックより上の115点をつけてたね" },
-  ] },
-  "memory:dish:sufllaqe.2": { kind: "memory", memory: {
-    date: "2026-09-30", place: "アルバニア・ティラナ",
-    title: "肉いっぱいのスフラキ",
-    quotes: ["うわ、めっちゃ肉いっぱい入ってるわ"],
-    video: "cpOZCgtD4GI", at: 1680,
-    links: [{ label: "旅の記事", href: "/travel/albania/tirana/sufllaqe" }],
-  } },
-  "reward:dish:sufllaqe": { kind: "reward", act: "料理を飲食店街に出す", recipe: "スフラキ（ピタパンの包み）" },
   /* dish:qofte（ミートボールのスープ） */
   "talk:nextlevel.dish:qofte.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "ティラナの大衆食堂ジェルトレで、あやとはミートボールのスープを頼んだんだ" },

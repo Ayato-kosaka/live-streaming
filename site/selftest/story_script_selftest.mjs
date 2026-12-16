@@ -194,9 +194,12 @@ const SERVER = await compileTree("server", SERVER_ENTRY);
 const SHELF = await compileTree("shelf", SHELF_ENTRY, ["items.ts"]);
 /** 棚に並ぶ中身の物語（骨組みの章に在るほったらかしパン〈表4-1〉は、steps・memory の足が見るので除く） */
 const ITEM_STORIES = SHELF.allItemStories4().filter((id) => !SERVER.STORY.some((c) => c.id === id));
-/** 章が渡す中身の物語の手順（第2話・第3話の中の `memory:trip:tirana.2` など。棚に並ばない中身） */
-const IN_CHAPTERS = SERVER.STORY.flatMap((c) => c.steps)
-  .filter((s) => SHELF.storyOfStep4(s) === null && /(?:^|[.:])(?:recipe|trip|dish|landmark|pet):/.test(s));
+/**
+ * 章が渡す中身の物語の手順（第2話・第3話の中の `memory:trip:tirana.2` など。棚に並ばない中身）。スフラキは第5話（美食家）と
+ * 第6話の両方が同じ手順を持つ（先に渡した章だけが見せる。決定の記録 0094）ので、手順は1つに数える
+ */
+const IN_CHAPTERS = [...new Set(SERVER.STORY.flatMap((c) => c.steps)
+  .filter((s) => SHELF.storyOfStep4(s) === null && /(?:^|[.:])(?:recipe|trip|dish|landmark|pet):/.test(s)))];
 
 /* ======================================================= 仕様の表を読む */
 

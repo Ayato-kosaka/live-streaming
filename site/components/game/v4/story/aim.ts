@@ -219,7 +219,7 @@ export function standOf(who: Who): XY | null {
 
 /**
  * **導入クエストの行動をする場所**（鍵は `k77:` を除いた行動と `choose`）。場所の ID か、次の決まり:
- * `gather:<種類>` は出ている採集ポイントのうち宿にいちばん近いもの、`media:chosen` は選んだ趣味の場所（第5話の
+ * `gather:<種類>` は出ている採集ポイントのうち宿の戸口（場所の ID `hostel`。島に名前は出さず、行き方にも出さない。VU-38）にいちばん近いもの、`media:chosen` は選んだ趣味の場所（第5話の
  * 分かれ）、`media:remaining` は選ばなかった趣味の場所。**確かでないものは null**（間違った印より、印なし）。
  *
  * - 食べる（`eat`）は持ち物の板でする（VU-32。島に行き先を持たない。板の入口は `now.ts` の `BOARD_STEPS`）。美食家の店で食べるのは `media1` / `media2`
@@ -262,7 +262,7 @@ function placeAim(id: string): Aim | null {
 /** 点の行き先 */
 const pointAim = (at: XY | null | undefined): Aim | null => (at ? { route: at, at } : null);
 
-/** 出ている採集ポイントのうち、宿にいちばん近いもの（無ければ null） */
+/** 出ている採集ポイントのうち、宿の戸口（場所の ID `hostel`。帯では「乗り場の近く」と言う。VU-43）にいちばん近いもの（無ければ null） */
 function gatherAim(kind: string, points: readonly PointNow[]): Aim | null {
   const inn = placeOf("hostel")?.at;
   const spots = (GATHER4 as Record<string, readonly XY[] | undefined>)[kind];

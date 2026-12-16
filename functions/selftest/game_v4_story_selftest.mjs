@@ -88,6 +88,7 @@ function envOf(patches) {
     day: one("game/v4/day"),
     lv: one("game/v4/level"),
     sy: one("game/v4/story"),
+    go: one("game/v4/gourmet"),
     ck: one("game/v4/cook"),
     en: one("game/v4/engine"),
     mg: one("game/v4/migrate"),
@@ -127,17 +128,20 @@ const WANT = {
   c3: [["c2"], "cook", 2, ["go:kitchen", "talk:chef.c3", "reward:recipe:assassins-pasta",
     "memory:recipe:assassins-pasta.5", "k77:cook", "memory:recipe:assassins-pasta.8",
     "talk:nextlevel.c3", "memory:c3", "k77:eat", "open:book", "wear:dish",
-    "k77:receiveTrip", "talk:chef.c3end"]],
+    "k77:receiveTrip", "memory:recipe:raisin-walnut-bread.1", "memory:recipe:raisin-walnut-bread.3",
+    "memory:recipe:raisin-walnut-bread.6", "talk:chef.c3end"]],
   c4: [["c3"], null, 2, ["talk:nextlevel.c4", "tap:dishes", "memory:c4", "k77:sellShop",
     "go:market", "go:recipe", "talk:fred.c4", "k77:buyRecipe", "k77:n:cook:40", "open:level",
     "talk:nextlevel.c4end", "choose"]],
-  c5g: [["c4"], "chosen:gourmet", 3, ["talk:nextlevel.c5g", "go:diner", "k77:media1",
+  c5g: [["c4"], "chosen:gourmet", 3, ["talk:nextlevel.c5g", "reward:dish:sufllaqe",
+    "memory:dish:sufllaqe.2", "go:diner", "k77:media1",
     "memory:c5g", "go:rest", "go:edit", "k77:enqueue", "k77:receiveEdit", "talk:takashi.c5",
     "k77:trip2city", "open:daily", "talk:nextlevel.c5end"]],
   c5p: [["c4"], "chosen:photo", 3, ["talk:bird.c5p", "go:tower", "k77:media1", "memory:c5p",
     "go:rest", "go:edit", "k77:enqueue", "k77:receiveEdit", "talk:takashi.c5", "k77:trip2city",
     "open:daily", "talk:bird.c5end"]],
-  c6: [["c5g", "c5p"], "remaining", 4, ["talk:nextlevel.c6", "k77:media2", "k77:sellMedia",
+  c6: [["c5g", "c5p"], "remaining", 4, ["talk:nextlevel.c6", "reward:dish:sufllaqe",
+    "memory:dish:sufllaqe.2", "k77:media2", "k77:sellMedia",
     "open:buffs", "k77:cook2", "talk:takashi.c6", "k77:dispatch2", "memory:c6",
     "talk:takashi.c6end"]],
   c7: [["c6"], "pet", 5, ["talk:bird.c7", "go:store", "go:diner-back", "talk:kitten.c7",
@@ -330,6 +334,8 @@ function play(env, o = {}) {
     const ch = env.sy.chapterOf(id);
     for (const st of ch.steps) {
       if (o.stop === `${id}/${st}`) return {s, now};
+      /* ほかの章が渡した料理の手順（第5話で受け取った人の、第6話のスフラキ）は済んでいる。決定の記録 0094 */
+      if (/^(?:reward|memory):dish:/.test(st) && env.sy.stepDone(s, ch, st)) continue;
       doStep(ch, st);
     }
     if (id === "c3" && o.buy !== false) {
@@ -469,7 +475,8 @@ add("ST-3 物語の操作は行動を出さず、島民経験値・コイン・�
     const keys = Object.keys(r.s.story.done).filter((k) => !(k in pre.story.done));
     // 章を終えた記録の鍵は章の id（中身の物語の id は `recipe:<slug>` の形で「:」を含む。決定の記録 0092）
     const isCh = (k) => env.sy.STORY.some((ch) => ch.id === k);
-    const steps = keys.filter((k) => !isCh(k));
+    // 章が渡す料理の手順は、料理を持っている記録（`dish:<料理>`。物語の id で「:」を含む）も書く（決定の記録 0094。ST-22 が見る）
+    const steps = keys.filter((k) => !isCh(k) && !(id.startsWith("reward:dish:") && k === id.slice("reward:".length)));
     const sealed = keys.filter(isCh);
     need(steps.length === 1, `${id}: 手順の記録が1つでない（${steps}）`);
     need(same(sealed, r.got.story.sealed) && sealed.every((ch) => r.s.story.done[ch] === r.s.updatedAt),
@@ -821,13 +828,14 @@ add("ST-16 章を終えた記録（story.done[章]）は、章の最後の手順
   const s = r.s;
   const c = ctx({now: t1});
   const v = view(more, s, c);
-  need(v.chapter === "c5g" && v.ready && v.step.step === "go:diner" && same(v.done, ["c1", "c2", "c3", "c4"]),
+  /* 第5話（美食家）は、ニキと話したらスフラキを受け取る（決定の記録 0094） */
+  need(v.chapter === "c5g" && v.ready && v.step.step === "reward:dish:sufllaqe" && same(v.done, ["c1", "c2", "c3", "c4"]),
     `手順を足した表で読むと、終えた章が戻る: ${JSON.stringify(v)}`);
   for (const id of ["talk:bird.c1more", "talk:nextlevel.c4more"]) {
     const x = act(more, s, step(id), c);
     need(!x.ok && x.why === "not-now", `終えた章に足した手順 ${id} を、いまの手順にした`);
   }
-  need(act(more, s, step("go:diner"), c).ok, "手順を足した表で、続きの章を進められない");
+  need(act(more, s, step("reward:dish:sufllaqe"), c).ok, "手順を足した表で、続きの章を進められない");
   /* 見本の確かめ: 記録が無ければ、足した手順で第1話に戻る（足した表が効いている） */
   const bare = structuredClone(s);
   for (const ch of ["c1", "c2", "c3", "c4"]) delete bare.story.done[ch];
@@ -950,6 +958,36 @@ add("ST-21 第4話とパンが同時に市場へ着く手順（go:market）に�
   return true;
 });
 
+add("ST-22 美食家を開いた時点で持っている料理が0でも、美食家の章の始まり（美食家を選んだ人は第5話、名所写真家を選んだ人は第6話）でニキがスフラキを渡し、最初の食事の手順で飲食店街の席に料理が出て、店に入れる。渡す前の席は全部「準備中」。スフラキはレシピ屋に並ばず、第5話で受け取った人には第6話で同じ手順を出さない（VS-14-1・V-C04-7・V-D06-5・決定の記録 0094）", (env) => {
+  const SUF = "dish:sufllaqe";
+  const seats = (s, now) => env.go.gourmetView(s, ISL, ME, now).streets
+    .flatMap((st) => st.seats.filter((x) => x.free && x.dish).map((x) => ({street: st.id, seat: x.seat, dish: x.dish.id})));
+  for (const [pick, ch, meal] of [["gourmet", "c5g", "k77:media1"], ["photo", "c6", "k77:media2"]]) {
+    /* 渡す前: 美食家は開いていて、持っている料理は0。席は全部「準備中」 */
+    const before = play(env, {pick, stop: `${ch}/reward:dish:sufllaqe`, bread: false});
+    need(before.s.hobbies.gourmet, `${pick}: 渡す手順の前に美食家が開いていない`);
+    need(env.go.ownedDishes4(before.s).size === 0, `${pick}: 渡す前から料理を持っている`);
+    need(seats(before.s, before.now).length === 0, `${pick}: 渡す前に席に料理が出た`);
+    const v0 = view(env, before.s, ctx({now: before.now}));
+    need(v0.step?.chapter === ch && v0.step?.step === "reward:dish:sufllaqe", `${pick}: ${ch} のいまの手順が渡す手順でない: ${JSON.stringify(v0.step)}`);
+    /* 最初の食事の手順の前: スフラキを持ち、席に出て、店に入れる */
+    const at = play(env, {pick, stop: `${ch}/${meal}`, bread: false});
+    need(env.go.ownedDishes4(at.s).has("sufllaqe"), `${pick}: ${ch} で渡したのにスフラキを持っていない`);
+    const free = seats(at.s, at.now);
+    need(free.length > 0 && free.every((x) => x.dish === "sufllaqe"), `${pick}: 最初の食事の手順で席に料理が出ない（${JSON.stringify(free)}）`);
+    need(!env.go.ownedDishes4(at.s).has("qofte") && free.length > 0, `${pick}: スフラキのほかの料理まで持っている`);
+    const r = act(env, at.s, {type: "gourmet.enter", ...free[0]}, ctx({now: at.now}));
+    need(r.kind === "done" && r.ok, `${pick}: 席に入れない（${r.why ?? r.kind}）`);
+    need(at.s.story.done[SUF] !== undefined && at.s.story.done[`${ch}:reward:${SUF}`] !== undefined, `${pick}: 渡した記録が無い`);
+  }
+  /* 第5話で受け取った人は、第6話の頭でニキと話したら、次は残りの趣味を1回やる手順（同じ場面を2度見せない） */
+  const g = play(env, {pick: "gourmet", stop: "c6/k77:media2", bread: false});
+  const v6 = view(env, g.s, ctx({now: g.now}));
+  need(v6.step?.chapter === "c6" && v6.step?.step === "k77:media2", `第5話で受け取った人の第6話に、スフラキの手順が出た: ${JSON.stringify(v6.step)}`);
+  need(g.s.story.done["c6:reward:dish:sufllaqe"] === undefined, "第6話でスフラキを2度渡した");
+  return true;
+});
+
 /* ================================================================ 対照 */
 
 const B = (rel, from, to) => ({[rel]: [[from, to]]});
@@ -977,6 +1015,12 @@ const breaks = {
     patches: B("game/v4/parts/story", "return { ok: true, got: { story: r } };",
       "return { ok: true, got: { story: r }, events: [\"sellShop\"] };"),
     red: ["ST-3"]},
+  "st-dish-give": {why: "美食家の章でスフラキを渡す手順が、料理を持っている記録を書かない（前の形: 物語を終えた料理だけが席に出て、持っている料理が0のまま）",
+    patches: B("game/v4/story", "else if (it.kind === \"dish\" && (0, items_1.chapterGiven4)(it)) {", "else if (false) {"),
+    red: ["ST-22"]},
+  "st-dish-twice": {why: "ほかの章がもう渡した料理の手順を飛ばさない（第5話で受け取った人に、第6話でもう一度スフラキの手順を出す）",
+    patches: B("game/v4/story", "    if (givenElsewhere(s, ch, step))\n        return true;\n", ""),
+    red: ["ST-22"]},
   "st-need": {why: "段の趣味を見ずに、前の章を終えたら始める",
     patches: B("game/v4/story", "return before && needMet(s, ch.need);", "return before;"),
     red: ["ST-4"]},
@@ -993,12 +1037,12 @@ const breaks = {
     patches: B("game/v4/story", "const out = { chapter: ch.id, step: st, until: waitUntil(s, ch) };",
       "const out = { chapter: ch.id, step: ch.steps[0], until: waitUntil(s, ch) };"),
     red: ["ST-4", "ST-5", "ST-6", "ST-7", "ST-8", "ST-14", "ST-15", "ST-16", "ST-17", "ST-18", "ST-19",
-      "ST-21"]},
+      "ST-21", "ST-22"]},
   "st-seen": {why: "K-77 の手順を、経験値の入る順（intro.done）で済ませる",
     patches: B("game/v4/story", "return row ? (0, level_1.stepProgress)(s, row) : null;",
       "return row ? { n: s.intro.done[ev] === undefined ? 0 : 1, need: 1 } : null;"),
     red: ["ST-3", "ST-4", "ST-5", "ST-6", "ST-7", "ST-8", "ST-12", "ST-13", "ST-14", "ST-15", "ST-16",
-      "ST-17", "ST-19", "ST-20", "ST-21"]},
+      "ST-17", "ST-19", "ST-20", "ST-21", "ST-22"]},
   "st-wait": {why: "待ちの締め切りを見ない",
     patches: B("game/v4/story", "if (at === null || now < at)", "if (at === null)"),
     red: ["ST-7"]},
@@ -1021,7 +1065,7 @@ const breaks = {
   "st-key": {why: "記録の鍵を手順の id だけにする（章を分けない）",
     patches: B("game/v4/story", "return `${ch.id}:${step}`;", "return step;"),
     /* パンの台所へ歩く手順が第3話の記録で済み、パンを通す見本が途中で断られる（第4話の市場も、パンの記録で済む） */
-    red: ["ST-3", "ST-5", "ST-7", "ST-8", "ST-10", "ST-11", "ST-12", "ST-14", "ST-17", "ST-20", "ST-21"]},
+    red: ["ST-3", "ST-5", "ST-7", "ST-8", "ST-10", "ST-11", "ST-12", "ST-14", "ST-17", "ST-20", "ST-21", "ST-22"]},
   "st-seal": {why: "章を終えた記録を書かない（手順から見て終えたかだけで読む形に戻す）",
     patches: B("game/v4/story", "const sealed = sealChapters(s, now);", "const sealed = [];"),
     // パンが並ぶのは第3話を終えた記録を見てから（決定の記録 0092）なので、ST-4 も赤くなる
@@ -1065,7 +1109,7 @@ const breaks = {
   "st-k77count": {why: "回数の条件の手順を、id の字のとおりの K-77 の行でしか引かない（回数を K-77 から読まない）",
     patches: B("game/v4/story", "(m ? rows.find((r) => r.ev.startsWith(`n:${m[1]}:`)) : undefined)", "undefined"),
     /* 第4話の料理の回数の手順（id は k77:n:cook:40・K-77 は n:cook:25）が済まなくなり、第4話より先を通す確かめが全部止まる */
-    red: ["ST-3", "ST-4", "ST-6", "ST-15", "ST-16", "ST-17", "ST-19", "ST-20"]},
+    red: ["ST-3", "ST-4", "ST-6", "ST-15", "ST-16", "ST-17", "ST-19", "ST-20", "ST-22"]},
   "sw-place": {why: "試しの書類でなく、いまの書類に書く",
     patches: B("game/v4/serve", "route === \"trial\" ? shape_1.NAMES.trial : shape_1.NAMES.players",
       "shape_1.NAMES.players"),
