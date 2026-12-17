@@ -8,6 +8,7 @@
  * 料理通りの問いで先に選んでいた重ならない項目は外してから答える・ひらがなだけの重なりでは選ばない・席を選ぶ段とほかの施設は受け持たない・
  * スタミナで断られた店と塔で休みに行く手を外す（`BREAK=tired`）と、その足（「スタミナで断られた」の2つ）だけが落ちる。
  * 帯が指す物語の続きの会話を押す手を外す（`BREAK=leadtalk`）と、その足（「2つ目の街へ旅に出す」の止まり）だけが落ちる。
+ * 島民レベルが足りない導入クエストの手順を数えない守りを外す（`BREAK=reach`）と、その足（第6話の待ちの「まだやっていない趣味を1回やる」の止まり）だけが落ちる。
  * 本物の運転（書き出し・ブラウザ）は Actions の `game_tour.yml` の `play` の仕事で回る。
  * あわせて、受入の巡回の場面の選びかた（`SCENES=accept`・名指しの場面・物語を進める場面の順）と、場面を絞った行の表を見る。
  */
@@ -18,7 +19,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, stallOf, moveClock, judgePlay, videosFor, bandFits, leadTalk, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
+const { goalReached, stepNow, stallOf, moveClock, judgePlay, videosFor, bandFits, leadTalk, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -70,6 +71,28 @@ ok(bandFits("k77:pick", "乗り場の近くで、落ちているものを拾う"
   ok(tour.includes("if (s.act && !s.actOff && (actFits(now, s.act) || leadTalk(s.band, s.act)) && bandFits(now, s.band, s.act)) {"), "島の決めるボタンを押す判断が、帯の指す物語の続きの会話を通す");
   ok(/\(me\.story\?\.open \?\? \[\]\)\.map\(\(x\) => `\$\{x\.chapter\}:\$\{x\.step\}`\)/.test(tour.slice(tour.indexOf("const sigOf = (me) =>"), tour.indexOf("async function tutorial("))),
     "買った行き先・レシピ・名所の物語の手順が進んだら、メインの手順が同じでも進んだと数える");
+}
+
+{
+  /*
+   * 長い回 2026-12-17（版 4935a1b2・6057秒）の止まり: 第5話を終え、第6話は島民レベル4を待つ（`story.ready` が false・`step` が null）。
+   * 口は導入クエストの次の手順「残りの趣味を初めて遊ぶ」（`media2`・段4）を `reachable: false` で返す。帯は始まっているレシピの物語の
+   * 「小麦を2つそろえる」。これを「いまの手順」に数えると、デイリー依頼で島民レベルを上げる手（`dailyRound`）に入らずに止まった
+   */
+  const wait6 = {
+    story: { chapter: "c6", ready: false, level: 4, step: null, open: [{ chapter: "recipe:hottarakashi-bread", step: "own:flour:2", until: null }], done: ["c5g"] },
+    intro: { done: 13, total: 19, step: { ev: "media2", label: "残りの趣味を初めて遊ぶ", xp: 40, stage: 4, reachable: false, n: 0, need: 1 } },
+    resident: { level: 3 },
+  };
+  ok(stepNow(wait6) === null, `第6話が島民レベルを待つあいだ、進められない導入クエストの手順はいまの手順に数えない（デイリー依頼の手に入る。実際 ${stepNow(wait6)}）`);
+  ok(stepNow({ ...wait6, intro: { ...wait6.intro, step: { ...wait6.intro.step, ev: "n:cook:40", stage: 2, reachable: true } } }) === "k77:n:cook:40",
+    "対照: いまの島民レベルで進められる導入クエストの手順（第4話の料理の回数）は、いまの手順に数える");
+  ok(stepNow({ ...wait6, story: { ...wait6.story, ready: true, step: { chapter: "c6", step: "talk:nextlevel.c6", until: null } } }) === "talk:nextlevel.c6",
+    "対照: 第6話が始まっていれば、メインの章の手順を先に数える");
+  const tour = readFileSync(join(here, "game_tour.mjs"), "utf8");
+  const loop = tour.slice(tour.indexOf("if (t.long && !now && !s.story && !s.sheet && me?.story) {"));
+  ok(/const did = await dailyRound\(t, sec\(\)\);[\s\S]{0,400}?idleFrom = Date\.now\(\);[\s\S]{0,60}?continue;/.test(loop.slice(0, 700)),
+    "デイリー依頼の1手のあとは止まりの時計を戻す（章の待ちのあいだの遊ぶ人の手を「進まない」に数えない）");
 }
 
 /* ---------------------------------------------------------------- 動いたかの時計（#1852 の第4話「あまいものを拾う」） */

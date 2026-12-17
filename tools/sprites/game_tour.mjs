@@ -618,7 +618,8 @@ const ONLY_VIDEOS = videosFor(process.env.VIDEOS);
 const DEBUG = process.env.DEBUG === "1";
 /**
  * 自己テストの対照（`game_playthrough_selftest.mjs`）。`BREAK=tired`: スタミナで断られた店・塔で休みに行く手を外す。
- * `BREAK=leadtalk`: 帯が指す物語の続きの会話（帯と同じ「（名前）と話す」）を押さない
+ * `BREAK=leadtalk`: 帯が指す物語の続きの会話（帯と同じ「（名前）と話す」）を押さない。
+ * `BREAK=reach`: 島民レベルが足りず進めない導入クエストの手順（`intro.step.reachable` が false）も、いまの手順に数える
  */
 const BREAK = process.env.BREAK || "";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1601,10 +1602,20 @@ async function watchWalk(t, now, s) {
 
 /* ------------------------------------------------------------------ チュートリアルを自動で進める */
 
-/** いまの手順（物語のメインの章の手順。無ければ導入クエスト） */
-function stepNow(me) {
+/**
+ * いまの手順（物語のメインの章の手順。無ければ導入クエスト）。**導入クエストの手順は、いまの島民レベルで進められる
+ * （口の `intro.step.reachable`）ときだけ数える。** 第5話を終えて第6話が島民レベル4を待っているあいだ、口は次の手順
+ * 「残りの趣味を初めて遊ぶ」（`media2`。段4）を「島民レベルが上がると進めます」の札つきで返す。これを手順に数えると、
+ * 画面（帯は始まっているレシピの物語、HUD の板は「島民レベルが上がると進めます」）が示していない手順を追い、デイリー依頼で
+ * 島民レベルを上げる手（`dailyRound`）に入らずに「進まない」で止まった（長い回 2026-12-17・6057秒）
+ * @param {object | null} me 口が返した画面の形
+ * @return {string | null} 手順
+ */
+export function stepNow(me) {
   if (!me) return null;
-  return me.story?.step?.step ?? (me.intro?.step ? `k77:${me.intro.step.ev}` : null);
+  const i = me.intro?.step;
+  const intro = i && (i.reachable !== false || BREAK === "reach") ? `k77:${i.ev}` : null;
+  return me.story?.step?.step ?? intro;
 }
 
 /**
@@ -2232,6 +2243,10 @@ async function tutorial(t, goal = "end", floor = undefined) {
     if (t.long && !now && !s.story && !s.sheet && me?.story) {
       const did = await dailyRound(t, sec());
       dbg(`${sec()}秒 ${did}`);
+      /* デイリー依頼の1手（見る・1件こなす・日の切れ目まで進める）は、章の待ちのあいだの遊ぶ人の手。1件の試しは日ごとに6回までで、
+         尽きれば日の切れ目まで進めるので、止まりの時計を戻しても回り続けない（届かなければ上限の時間で目標に届かないと落ちる） */
+      idleFrom = Date.now();
+      anchor = null;
       continue;
     }
     /* 人に話す手順で、その人の「（名前）と話す」が出ていれば先に押す（そばに着いても「自動で歩く」が残り、押し続けて
