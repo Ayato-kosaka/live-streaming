@@ -96,7 +96,19 @@
    "row": 0,
    "note": "セルビアのカメラ屋でマイクを探した（6x 0:44:46 に撮影）。看板を指さす配信の画（0:48:12.5）は粗く、題の札の4秒の中に入るとフックの粗い画で落ちるので外した",
    "shows": "1軒目のカメラ屋の店内の棚（あやとが撮った動画）",
-   "kind": "footage"
+   "kind": "footage",
+   "scene": {
+    "key": "c:44211af9a7adda1c",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "BOYA看板のカメラ屋の棚、マイク探しの場",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
   },
   {
    "src": "f_f64160da93",
@@ -105,7 +117,19 @@
    "row": 1,
    "note": "次の店（6x 1:05 に撮影）",
    "shows": "2軒目の家電屋の前の通り（あやとが撮った動画）",
-   "kind": "footage"
+   "kind": "footage",
+   "scene": {
+    "key": "c:80c4a0c181fb2a8c",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "2軒目の家電屋GIGATRONの店先、行の店",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
   },
   {
    "src": "c02",
@@ -129,19 +153,19 @@
   },
   {
    "src": "c03",
-   "in": 510,
-   "out": 563,
+   "in": 465,
+   "out": 518,
    "row": 2,
-   "note": "その次の店（3軒目）",
+   "note": "その次の店（3軒目）。v2 で 1:56:57.0 が鮮明さ 146 だったので 1.5秒前へ",
    "shows": "DJI と GoPro の看板の店の入口",
    "scene": {
-    "key": "c:d341b9a6d8959b28",
+    "key": "c:e7059d55ada6635c",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "DJIとGoProの店の入口",
+    "why": "行の言う店の入口。DJI・GoProの看板が見える",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -387,19 +411,19 @@
   },
   {
    "src": "c2_04",
-   "in": 324,
-   "out": 364,
+   "in": 195,
+   "out": 235,
    "row": 9,
-   "note": "1時間半ぶりに店に戻った。鮮明さ（focus 150・フック 200）の線を越える秒を、配信の窓を0.25秒ごとに測って選び直した（v1 で 15/23 カットが線の下）",
-   "shows": "店へ戻る道の、白い車の停まった店の建物",
+   "note": "1時間半ぶりに店に戻った。v2 で 1:48:40.8 が鮮明さ 110 だったので、歩きのぶれの少ない 1:48:36.5 へ",
+   "shows": "店へ戻る道の、車の停まった通りと店の建物",
    "scene": {
-    "key": "c:5ccae0a4d4caefba",
-    "related": true,
-    "shows_true": true,
+    "key": "c:13ca36dd66f09b11",
+    "related": false,
+    "shows_true": false,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "戻った店の建物",
+    "why": "住宅街の道だけ。店も支払いも写っていない",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -592,7 +616,7 @@
     "frames": 118,
     "voice_frames": 110,
     "cuts": [
-     "6x-2NvUNKrI 1:56:57.0+1.77s",
+     "6x-2NvUNKrI 1:56:55.5+1.77s",
      "6x-2NvUNKrI 1:58:12.2+2.17s"
     ],
     "line": "その次の店も在庫切れで、1日目は配信用のマイクを買えなかった！",
@@ -674,7 +698,7 @@
     "frames": 89,
     "voice_frames": 81,
     "cuts": [
-     "aarhUj-otyI 1:48:40.8+1.33s",
+     "aarhUj-otyI 1:48:36.5+1.33s",
      "aarhUj-otyI 1:48:55.0+1.63s"
     ],
     "line": "1時間半ぶりに店に戻って、1万8000円を払った。",

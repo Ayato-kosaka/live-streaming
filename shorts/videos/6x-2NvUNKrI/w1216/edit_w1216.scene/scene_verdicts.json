@@ -658,5 +658,49 @@
   "frames": 2,
   "judge": "claude",
   "at": "2026-12-17"
+ },
+ "c:44211af9a7adda1c": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "BOYA看板のカメラ屋の棚、マイク探しの場",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:80c4a0c181fb2a8c": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "2軒目の家電屋GIGATRONの店先、行の店",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:e7059d55ada6635c": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "行の言う店の入口。DJI・GoProの看板が見える",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:13ca36dd66f09b11": {
+  "related": false,
+  "shows_true": false,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "住宅街の道だけ。店も支払いも写っていない",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
  }
 }
