@@ -142,7 +142,7 @@ const CONTROLS = [
   /* 板を閉じても、決めるボタンを隠したままにする */
   ["hide-cleanup", "hide", "Layer4.tsx", "    return () => hostRef.current.hideAction(false);\n", "    return () => {};\n"],
   /* 板を開いているあいだも、決めるボタンを借りる（板の「つぎへ」と決めるボタンが重なる） */
-  ["hide-claim", "hide", "Layer4.tsx", "const want0 = !shown && story && near", "const want0 = story && near"],
+  ["hide-claim", "hide", "Layer4.tsx", "const want0 = !shown && storyLed && near", "const want0 = storyLed && near"],
   /* 板を開いても、板のボタンにフォーカスを移さない（キーボードで送れない） */
   ["hide-focus", "hide", "Layer4.tsx", "(primaryOf(box) ?? box).focus({ preventScroll: true });", ""],
   /* 話す・歩く手順のあいだも、島のボタン（宿の台所で料理する・トマトを拾う）を出す */
