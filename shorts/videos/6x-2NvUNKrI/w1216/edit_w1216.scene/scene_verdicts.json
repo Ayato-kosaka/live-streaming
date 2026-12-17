@@ -702,5 +702,16 @@
   "frames": 2,
   "judge": "claude",
   "at": "2026-12-17"
+ },
+ "c:970dff2e9339393f": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "戻った店のガラス扉と貼り紙が写る。開ける手は無い",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
  }
 }
