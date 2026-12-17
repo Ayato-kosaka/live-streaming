@@ -83,7 +83,7 @@ LOCKOUT_WHY = "締め出し（一時的）。対照の公開動画も見えな�
 def _control_visible(client: str) -> bool:
     ok, why, dt = clip.probe_client(CONTROL_URL, client)
     print(f"   [対照 {'見えた' if ok else '駄目  '}] {client:<13} {dt:5.1f}秒"
-          f"{'' if ok else '  ' + why[:80]}", flush=True)
+          f"{'' if ok else '  ' + why[:700]}", flush=True)
     return bool(ok)
 
 

@@ -117,6 +117,10 @@ def probe_client(url, client, timeout=75):
     if ok:
         return 1, out.splitlines()[0][:60], dt
     why = next((l for l in reversed(err) if l.strip()), "")[:180]
+    if "Requested format is not available" in why:
+        # 診断（#1811）: 形式が無いときは、yt-dlp の WARNING を最大3行足す（値は載らない）
+        warns = [re.sub(r"https?://\S+", "<url>", l)[:200] for l in err if l.startswith("WARNING")][:3]
+        why = "形式が無い | " + " | ".join(warns)
     return 0, ("ボット確認" if BOT in why else (why or "映像形式が無い")), dt
 
 
