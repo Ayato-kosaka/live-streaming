@@ -92,8 +92,10 @@
 2026-12-10 の夜がこれで、Secret は 28 行から 20 行になり、ログインの印は 10 種類のうち 2 種類しか残っていなかった（#1811）。
 **2026-12-17 から、書き戻す前に `cookie_check.py --strict` で数え、印が欠けていれば書き戻さない**（Secret は前のまま残る）。
 
-**直すのは、Cookie の取り直し。EC2 の Chrome でこちらが用意し、ログインだけあやとの手**（あやと 2026-12-16、#1853）。
-道具は `tools/shorts/ingest/yt_cookie_ec2.py`（EC2 の上で動く。頭に流れ）。
+**直すのは、Cookie の取り直しだけ。取り直すのは運営**（`docs/island-standards.md` §18。あやと 2026-12-16 #1853
+「EC2 chrome でやってください。認証で必要であれば私がやります」）。EC2 の Chrome でこちらが用意し、あやとの手が要るのは
+yt-dlp 専用のアカウントのログイン（パスワード・本人確認）だけ。そのときは §18 の2のとおり、EC2 を起こして画面をその直前まで
+出してから `/ask-ayato` で知らせる。道具は `tools/shorts/ingest/yt_cookie_ec2.py`（EC2 の上で動く。頭に流れ）。
 
 ```bash
 E=.claude/skills/ec2-chrome/ec2.py
