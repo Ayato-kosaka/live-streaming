@@ -39,6 +39,11 @@
    "watermark": "prism_live",
    "t0": 4070.0
   },
+  "c07": {
+   "path": "/dev/shm/tmp/w1216bh9/ingest/Bh9SiYFRLiY/clips/07_1-17-00_1-18-00.mp4",
+   "watermark": "prism_live",
+   "t0": 4620.0
+  },
   "c3_01": {
    "path": "/dev/shm/tmp/w1216bh9/art_osaka/01_osaka_castle.mp4",
    "watermark": "prism_live",
@@ -407,20 +412,20 @@
    }
   },
   {
-   "src": "c06",
-   "in": 1560,
-   "out": 1590,
+   "src": "c07",
+   "in": 150,
+   "out": 180,
    "row": 10,
-   "note": "写っている物: 城壁沿いに並ぶ戦車と大砲",
-   "shows": "城壁沿いに並ぶ戦車と大砲",
+   "note": "写っている物: 要塞の古い大砲と時計塔",
+   "shows": "要塞の古い大砲と時計塔",
    "scene": {
-    "key": "c:9ead1f2491831ad6",
+    "key": "c:4df8c48d929b3688",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "戦車と大砲を指さす",
+    "why": "要塞の大砲と時計塔が並び、時代の混在を見せる",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -693,7 +698,7 @@
     "voice_frames": 52,
     "cuts": [
      "1:20:25.0+1.00s",
-     "1:10:12.0+1.00s"
+     "1:17:05.0+1.00s"
     ],
     "line": "「時代がもう、あっちゃこっちゃしてる！」",
     "telop": null
