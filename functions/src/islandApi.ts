@@ -115,7 +115,12 @@ import {verifiedUid} from "./idToken";
 /* 写真の取り込み（Google フォト → カード）。同じ理由で外に置いてある。
    **登録はここの `saveEventImage` を借りる**（手で貼る口と同じ道。
    `docs/card-import.md` 3章）。 */
-import {handleCardImport} from "./cardImport";
+import {
+  handleCardImport,
+  runCardImportJob,
+  type CardImportDeps,
+  type JobTask,
+} from "./cardImport";
 import {capHit} from "./capWatch";
 /* 付箋に入れてはいけない字と、非公開の付箋（応援所の問い合わせ）の関所（#1480。決定の記録 0027）。
    **公開の板に出るかどうかで、守るものが違う**（`askGuard.ts` 冒頭の表）。 */
@@ -147,6 +152,7 @@ import {
    `recordPaid` 1本**で、ここは定期実行の取り付けだけ（字を整える `clean` を渡す）。 */
 import {reconcileTips} from "./tipReconcile";
 import {onSchedule} from "firebase-functions/v2/scheduler";
+import {onTaskDispatched} from "firebase-functions/v2/tasks";
 
 if (admin.apps.length === 0) admin.initializeApp();
 const db = admin.firestore();
@@ -2750,6 +2756,84 @@ async function listPhotoDays(): Promise<Json[]> {
   }));
 }
 
+/** 裏の登録の係の名前（Cloud Tasks のキューも同じ名前で `firebase deploy` が作る）。 */
+const CARD_IMPORT_FN = "cardImportRun";
+/**
+ * 係の宛先。**Cloud Run の URL を名指しする**（Admin SDK の既定は
+ * `cloudfunctions.net` の URL で、2nd gen ではそれを宛先（audience）にした
+ * 札が通るかが版次第のため）。ハッシュはこのプロジェクトの Cloud Run の
+ * ものと同じ（`python/youtube_api/oauth.py` の doneruToken と同じ形）。
+ */
+const CARD_IMPORT_URI = "https://cardimportrun-3phus6cpxa-uc.a.run.app";
+/** 係を呼べる人。島の口（`islandApi`）が動いているサービスアカウントだけ */
+const CARD_IMPORT_INVOKER =
+  "291182823114-compute@developer.gserviceaccount.com";
+
+/**
+ * 写真の取り込みが借りるもの（`cardImport.ts`）。口と裏の係で同じものを使う。
+ * **見張り（`card_import_selftest.mjs`）は `enqueue` を偽物に差し替える。**
+ */
+export const cardImportDeps: CardImportDeps = {
+  ownerUid,
+  bucket: BUCKET,
+  saveImage: async (uid, buf, day, sha, size) => {
+    const out = await saveEventImage(
+      uid,
+      {image: buf.toString("base64"), w: size.w, h: size.h},
+      day,
+      "",
+      "card",
+      {quota: false, importSha: sha},
+    );
+    return out.ok ? {ok: true, id: out.id} : {ok: false, error: out.error};
+  },
+  peopleOnDay,
+  enqueue: async (task: JobTask, delaySec: number) => {
+    // 積むときだけ読む。ほかの口の起動を重くしない
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const fx: typeof import("firebase-admin/functions") = require(
+      "firebase-admin/functions",
+    );
+    await fx
+      .getFunctions()
+      .taskQueue(`locations/us-central1/functions/${CARD_IMPORT_FN}`)
+      .enqueue(task, {
+        scheduleDelaySeconds: Math.max(0, Math.round(delaySec)),
+        dispatchDeadlineSeconds: 900,
+        uri: CARD_IMPORT_URI,
+      });
+  },
+};
+
+/**
+ * 写真の一括登録の、裏の係（`docs/card-import.md` 3章「裏で登録する」・
+ * 決定の記録 0093）。`POST /cardimport/start` が積んだ1件で起き、3枚ずつ
+ * 並べて登録し、5分たったら自分の続きを積んで終わる。
+ *
+ * - 時間の上限 600秒（働くのは5分。並べた最後の1枚が終わるまでの余り）
+ * - やり直しは5回まで・30秒から（投げたとき。積めなかった・Firestore が落ちた）
+ * - 同時に2本まで（ふつうは1本。続きの番号が合わない係は何もしない）
+ * - 512MiB は口と同じ（1枚 200〜400KB の webp を3枚並べても足りる）
+ */
+export const cardImportRun = onTaskDispatched(
+  {
+    region: "us-central1",
+    memory: "512MiB",
+    timeoutSeconds: 600,
+    maxInstances: 2,
+    invoker: CARD_IMPORT_INVOKER,
+    retryConfig: {
+      maxAttempts: 5,
+      minBackoffSeconds: 30,
+      maxBackoffSeconds: 300,
+    },
+    rateLimits: {maxConcurrentDispatches: 2},
+  },
+  async (req) => {
+    await runCardImportJob(cardImportDeps, req.data);
+  },
+);
+
 export const islandApi = onRequest(
   /* **512MiB。既定の 256MiB では絵を1枚受け取れないことがある。**
      2026-09-11、キャラクターの移行が 65人目で 500 を返して止まった。
@@ -2967,24 +3051,7 @@ export const islandApi = onRequest(
             body,
           },
           res,
-          {
-            ownerUid,
-            bucket: BUCKET,
-            saveImage: async (uid, buf, day, sha, size) => {
-              const out = await saveEventImage(
-                uid,
-                {image: buf.toString("base64"), w: size.w, h: size.h},
-                day,
-                "",
-                "card",
-                {quota: false, importSha: sha},
-              );
-              return out.ok ?
-                {ok: true, id: out.id} :
-                {ok: false, error: out.error};
-            },
-            peopleOnDay,
-          },
+          cardImportDeps,
         )
       ) {
         return;

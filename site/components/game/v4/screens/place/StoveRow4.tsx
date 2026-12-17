@@ -14,6 +14,8 @@
  * | まだ使えない | 布をかけたコンロ（押せない） | — |
  *
  * 進みの帯と合図の輪は毎フレーム動くので、React の外で `paintStove4` が書く。字は短い一言だけ（合図の数・秒を出さない）。
+ * 作っているあいだの字は「調理中」（パンにも炒め物にも合う言葉。前の「にこみ中」はパンに合わなかった。
+ * `docs/island-standards.md` 36.13・#384 ⑪）。合図が出たら、鍋が跳ねて揺れ、音が1回鳴る（`chime4.ts`）。
  */
 
 import type { RefObject } from "react";
@@ -23,6 +25,8 @@ import { Stars4 } from "../../ui/state";
 import type { StoveFace4 } from "./useStoves4";
 
 const POP = { hit: "よし！", miss: "あっ…" } as const;
+/** 作っているあいだのコンロの字（どの料理にも合う言葉。`docs/island-standards.md` 36.13） */
+export const STOVE_COOKING4 = "調理中";
 /** コンロの絵は8台ぶん（使えないコンロは布をかけた `-closed`） */
 const art = (no: number, closed: boolean) => `/game/stove/stove-${((no - 1) % 8) + 1}-${closed ? "closed" : "open"}.webp`;
 const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
@@ -112,7 +116,7 @@ export default function StoveRow4({
                 <span className="kc4-bar" aria-hidden="true">
                   <i />
                 </span>
-                <span className="kc4-cap">{f.live ? "いま！" : "にこみ中"}</span>
+                <span className="kc4-cap">{f.live ? "いま！" : STOVE_COOKING4}</span>
               </button>
             </li>
           );

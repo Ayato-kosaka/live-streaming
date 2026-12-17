@@ -18,6 +18,8 @@
  *   5. **対照が狙いどおりに落ちる**: `BREAK=` の値で、狙った制約が落ち、ほかは落ちない（申告した結びつきだけは一緒に
  *      落ちてよい）。狙いが落ちない対照は、測りが数えていない（2）
  *   6. **数値の仕様の表が揃っている**: `docs/island-game-v4-balance.md` の 2章に全部の K、1章に BAL の全部
+ *   0. **試算の歩く秒の表（`walk.gen.mjs`）が島と同じ**（`walk.mjs` で焼き直して突き合わせる。島の置き場・道・場所ごとの
+ *      食材を直したのに焼き直していなければ 1）
  *   7. **試作で確定の値は、仮の範囲の端でも全部の制約が合格する**（`k.mjs` の `edges` を1つずつ当てる。落ちたら 1。
  *      端を持たない試作の値は名前を出す。試算に入らず実装の自己テストで確かめる値〈`check` を持つ〉は別に出す）
  *
@@ -25,6 +27,7 @@
  */
 
 import { readFileSync, existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cloneK, K_IDS, REMOVED } from "./k.mjs";
@@ -37,6 +40,13 @@ const problems = [];
 const noCount = [];
 const say = (ok, msg) => console.log(`${ok ? "ok  " : "NG  "} ${msg}`);
 
+// 0. 試算の歩く秒の表が島と同じ
+{
+  const r = spawnSync(process.execPath, [join(HERE, "walk.mjs")], { encoding: "utf8" });
+  const ok = r.status === 0;
+  say(ok, ok ? "試算の歩く秒の表（walk.gen.mjs）が島の道・置き場・食材と同じ" : `試算の歩く秒の表が島と違う・読めない: ${(r.stdout + r.stderr).trim().split("\n").pop()}`);
+  if (!ok) problems.push("walk.gen.mjs が古い（node tools/game/v4sim/walk.mjs --write）");
+}
 // 1. 同じ種なら同じ結果
 {
   const a = JSON.stringify(evaluate(cloneK())), b = JSON.stringify(evaluate(cloneK()));

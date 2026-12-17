@@ -15,7 +15,7 @@ import {doneruToken} from "./doneruToken";
 import {doneruYoutubeRefresh} from "./doneruYoutubeRefresh";
 import {collectLiveChat} from "./chatCapture";
 import {nanitabeyoWeeklyReportProxy} from "./nanitabeyoWeeklyReportProxy";
-import {islandApi, tipReconcile} from "./islandApi";
+import {cardImportRun, islandApi, tipReconcile} from "./islandApi";
 
 // Start writing functions
 // https://firebase.google.com/docs/functions/typescript
@@ -37,4 +37,5 @@ export {doneruYoutubeRefresh};
 export {collectLiveChat};
 export {nanitabeyoWeeklyReportProxy};
 export {islandApi};
+export {cardImportRun};
 export {tipReconcile};

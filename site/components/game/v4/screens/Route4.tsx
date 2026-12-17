@@ -6,10 +6,13 @@
  * - 場所を地区ごとにまとめ（`district.ts` の `DISTRICTS4` の順）、場所ごとにイラストと、そこで遊ぶ趣味のアイコンを添える
  * - まだ開いていない場所（遊ぶ趣味がまだ開いていない）は色を落とす。押せば行き方は出す（歩いて見に行ける）
  * - 押すと板を閉じて、目的地を示す（物語の案内と同じ足あと。`Isle4.tsx` の `routeTo`。道案内の仕組みを2つ持たない）
+ * - 行き先の名前は、島で見える施設の名前（決めるボタンの字・施設の画面の見出し）と同じ字。行き先は `signs4.ts` の `ROUTE_IDS4`
+ *   （物語の手順だけが使う「宿」の戸口は出さない。#384）
  */
 
 import type { View4 } from "../api4";
-import { DISTRICTS4, PLACES4, PLACE_IDS4 } from "../district";
+import { DISTRICTS4, PLACES4 } from "../district";
+import { ROUTE_IDS4 } from "../signs4";
 import { Help4 } from "../Help4";
 import { WorldPanel4 } from "../ui/panel";
 import { MenuIcon4 } from "../Menu4";
@@ -25,7 +28,7 @@ export default function Route4({ view, onClose, onGo }: { view: View4 | null; on
   return (
     <WorldPanel4 title="行き方" onClose={onClose} help={<Help4 id="route" />} id="route">
       {DISTRICTS4.map((d) => {
-        const places = PLACE_IDS4.map((id) => PLACES4[id]).filter((p) => p.district === d.id);
+        const places = ROUTE_IDS4.map((id) => PLACES4[id]).filter((p) => p.district === d.id);
         if (!places.length) return null;
         return (
           <section key={d.id} className="rt5-area" aria-label={d.name}>

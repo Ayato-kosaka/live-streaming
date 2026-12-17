@@ -261,7 +261,11 @@ export type Life4 = {
    * した回数（先にやってあった手順を、出たときにすぐ済みにするため。段2で足した欄）
    */
   intro: {done: Record<string, number>; seen?: Record<string, number>};
-  story: {done: Record<string, number>};
+  /**
+   * 物語の記録（VS-23）。`done` は手順・章を終えた時刻。`items` は、始めた中身の物語の id（レシピ屋で買った・
+   * 迎えた・布を外した順。`items.ts`。決定の記録 0092 で足した欄。無ければ空）
+   */
+  story: {done: Record<string, number>; items?: string[]};
   coins: number;
   bag: Record<ItemKey4, number>;
   bagAt: Record<ItemKey4, number>;

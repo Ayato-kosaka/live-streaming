@@ -35,6 +35,7 @@ import {
   load,
   makeDb,
   runAll,
+  ownAll,
 } from "./game_harness.mjs";
 
 build();
@@ -205,7 +206,7 @@ const me = (env, raw, c = ctx()) => env.en.me4(raw, c, env.reg).s;
  */
 function quiet(env, {open = ["travel", "gourmet", "photo"], coins = 5000, c = ctx(), travelLv = null} = {}) {
   const K = env.K;
-  const s = env.en.fresh4(c.uid, c.now);
+  const s = ownAll(env.en.fresh4(c.uid, c.now), c.now);
   s.daily = {day: env.day.day4(c.now), at: c.now, tasks: []};
   s.intro = {done: Object.fromEntries(K["K-77"].map((x) => [x.ev, c.now])), seen: {}};
   s.coins = coins;

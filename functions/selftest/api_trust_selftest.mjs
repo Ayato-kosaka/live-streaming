@@ -122,10 +122,12 @@ const KNOWN_ROUTES = [
      枝の入口でまとめて関所を通る。中の試験は `card_import_selftest.mjs` */
   "cardImport.ts q.method === 'GET' && img",
   "cardImport.ts q.method === 'GET' && q.path === '/cardimport'",
+  "cardImport.ts q.method === 'GET' && q.path === '/cardimport/job'",
   "cardImport.ts q.method === 'POST' && q.path === '/cardimport/calib'",
   "cardImport.ts q.method === 'POST' && q.path === '/cardimport/decide'",
   "cardImport.ts q.method === 'POST' && q.path === '/cardimport/put'",
   "cardImport.ts q.method === 'POST' && q.path === '/cardimport/register'",
+  "cardImport.ts q.method === 'POST' && q.path === '/cardimport/start'",
   "cards.ts q.method === 'GET' && q.path === '/cards'",
   /* 画面で起きた出来事（決定の記録 0086）。誰でも叩ける。返事はいつも 204 で、
      Cloud Logging に1行書くだけ。捨てる試験は `clientlog_selftest.mjs` */
@@ -968,6 +970,8 @@ const OWNER_ONLY = [
   ["POST", "/cardimport/calib"],
   ["POST", "/cardimport/register"],
   ["POST", "/cardimport/put"],
+  ["POST", "/cardimport/start"],
+  ["GET", "/cardimport/job"],
 ];
 
 console.log(

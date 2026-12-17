@@ -12,7 +12,8 @@
  *   料理・経験値・図鑑・最高品質・失敗の記録を付け、コンロを空ける → 成功なら `cook`
  *   （最初のレシピでなければ `cook2` も）
  * - `recipe.buy` `{recipe}` → レシピ屋でコインで買う（K-33。並ぶ幅は習熟度。
- *   U-07 の推奨 A）→ `buyRecipe`。物語で開くレシピ（V-C03-7）は `story` で断る
+ *   U-07 の推奨 A）→ `buyRecipe`。買うとレシピの物語（`recipe:<料理>`）が始まり、物語の最後でレシピが開く
+ *   （決定の記録 0092）。章が渡すレシピ（V-C03-7。第3話の暗殺者のパスタ）は `story` で断る
  * - `dish.eat` `{key}` → 料理を1皿食べてスタミナを戻す（K-14。上限なら断る）→ `eat`
  * - `shop.sell` `{key, n}` → 食材・料理・動画素材を売店に売る（K-57 の買い取り値と1日の上限）
  *   → `sellShop`（メディア素材は `sellMedia` も。動画素材は段11・写真素材は段7で足した。
@@ -65,6 +66,7 @@ import {
   type CookPlan,
 } from "../cook";
 import {day4} from "../day";
+import {itemStarted4, startItem4, storyId4} from "../items";
 import {defineOp, type Ctx4, type Part4} from "../engine";
 import {K} from "../k.gen";
 import {
@@ -355,7 +357,11 @@ const buyOp = defineOp<{recipe: string}>({
   run(s, b) {
     const r = recipe4(b.recipe);
     if (!r) return {ok: false, why: "bad-request"};
-    if ((s.recipes ?? []).includes(r.id)) return {ok: false, why: "owned"};
+    const story = storyId4("recipe", r.id);
+    // 持っている・物語のあいだ（買ってある）は、持っている扱いで断る
+    if ((s.recipes ?? []).includes(r.id) || itemStarted4(s, story)) {
+      return {ok: false, why: "owned"};
+    }
     /* 物語で開くレシピはレシピ屋で売らない（V-C03-7・物語の仕様 VS-19） */
     if (r.story) return {ok: false, why: "story"};
     if (!shelf(s).some((x) => x.id === r.id)) {
@@ -363,9 +369,10 @@ const buyOp = defineOp<{recipe: string}>({
     }
     const price = recipePrice4(r);
     if ((Number(s.coins) || 0) < price) return {ok: false, why: "coins"};
+    /* 買うと、そのレシピの物語が始まる。レシピは物語の最後の手順で開く（V-C03-7・VS-19。決定の記録 0092） */
+    if (!startItem4(s, story)) return {ok: false, why: "owned"};
     s.coins = (Number(s.coins) || 0) - price;
-    s.recipes = [...(s.recipes ?? []), r.id];
-    return {ok: true, got: {bought: {recipe: r.id, coins: price}},
+    return {ok: true, got: {bought: {recipe: r.id, coins: price, story}},
       events: ["buyRecipe"]};
   },
 });

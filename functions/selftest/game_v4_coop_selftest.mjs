@@ -34,6 +34,7 @@ import {
   load,
   makeDb,
   runAll,
+  ownAll,
 } from "./game_harness.mjs";
 
 build();
@@ -171,7 +172,7 @@ function act(env, raw, body, c = ctx(env)) {
  * @return {object} 書類
  */
 function life(env, c = ctx(env)) {
-  const s = env.en.fresh4(c.uid, c.now, ISL);
+  const s = ownAll(env.en.fresh4(c.uid, c.now, ISL), c.now);
   s.residentXp = 5000;
   s.daily = {day: env.day.day4(c.now), at: c.now, tasks: []};
   for (const h of ["travel", "cook", "gourmet", "photo", "pet"]) s.hobbies[h] = {at: c.now, by: "level"};

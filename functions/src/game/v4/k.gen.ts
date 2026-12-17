@@ -1,6 +1,6 @@
 /* eslint-disable */
 /**
- * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-80 の 73 件）
+ * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-81 の 74 件）
  *
  * `functions/tools/v4k.mjs --write` が、正本の値（`value`）だけを写したもの。
  * ずれたら `functions/selftest/game_v4_migrate_selftest.mjs` が落ちる。
@@ -21,7 +21,7 @@ export const K = {
   /** 基本採集で同時に出ているポイントの割合 */
   "K-08": {"pickSpots":20,"shakeSpots":10,"activeShare":0.7},
   /** 基本採集のポイントごとのクールダウン */
-  "K-09": {"pickMin":12,"shakeMin":15},
+  "K-09": {"pickMin":9,"shakeMin":8},
   /** 基本採集で出る食材の種類と量 */
   "K-10": {"perPick":1,"perShake":1,"pickKinds":5,"shakeKinds":5},
   /** スタミナの上限（島民 Lv1。レベルでの増え方は K-74） */
@@ -47,7 +47,7 @@ export const K = {
   /** 旅の4段の時間 */
   "K-21": {"walk":10,"bus":60,"mini":180,"flix":480},
   /** 旅の段ごとの食材とコインの量（旅歩きのレベルの、食材の上乗せを含む） */
-  "K-22": {"items":{"walk":2,"bus":5,"mini":10,"flix":18},"coins":{"walk":15,"bus":45,"mini":100,"flix":220},"citySizeStep":0,"levelBonus":[0,0,0,0,0,1,1,2,2,3]},
+  "K-22": {"items":{"walk":2,"bus":5,"mini":10,"flix":18},"coins":{"walk":25,"bus":45,"mini":100,"flix":220},"citySizeStep":0,"levelBonus":[0,0,0,0,0,1,1,2,2,3]},
   /** 都市ごとの山札の中身の割合 */
   "K-23": {"deck":{"pick":3,"shake":2,"regionalA":3,"regionalB":2}},
   /** 珍品を持ち帰る確率 */
@@ -58,8 +58,8 @@ export const K = {
   "K-26": {"walk":6,"bus":20,"mini":45,"flix":90},
   /** クッキングの経験値 */
   "K-32": {"base":7,"perStar":2},
-  /** レシピの値段 */
-  "K-33": {"byTier":[150,300,450,600,800,1000]},
+  /** レシピ屋の値段（レシピ・行き先・料理） */
+  "K-33": {"byTier":[150,300,450,600,800,1000],"trip":[0,150,300,450,600,800],"dish":{"common":100,"uncommon":200,"rare":400}},
   /** 美食家のクイズの問題数・選択肢の数・制限時間 */
   "K-34": {"questions":3,"choices":5,"correct":2,"secPerQuestion":16.7},
   /** 選んだ正誤から星への段階の点 */
@@ -105,7 +105,7 @@ export const K = {
   /** 図鑑に初めて載ったときの経験値の上乗せ */
   "K-55": 20,
   /** 料理の売値（材料との差） */
-  "K-56": {"factor":1.4},
+  "K-56": {"factor":1.1},
   /** 売店の買い取り値・販売値・1日の上限 */
   "K-57": {"buyback":{"basic":4,"regional":15},"sale":{"basic":16},"mediaDirect":"K-45 × K-46","buybackCapPerDay":1500,"saleCapPerDay":40},
   /** 市場の値段の段・口数・手数料・期限 */
@@ -129,7 +129,7 @@ export const K = {
   /** 切り替えで、開いた畑の区画を振り替える施設と段 */
   "K-67": {"to":"tripSlot","overflow":"stove","skipInitial":true,"notTo":"editSlot"},
   /** クッキングの1品の秒と合図の数（レシピが開く習熟度のレベルごと） */
-  "K-68": {"baseSec":80,"perSignalSec":10,"signalsByLevel":[1,1,1,1,1,4]},
+  "K-68": {"baseSec":50,"perSignalSec":10,"signalsByLevel":[1,1,1,1,1,1]},
   /** 合図が出ているあいだの秒（押せる猶予）と、習熟度での広がり */
   "K-69": {"baseSec":3,"widenLv2":0.2,"widenLv10":0.5},
   /** 島のコンロの台数の段（並行して別々の料理を作れる数） */
@@ -147,11 +147,13 @@ export const K = {
   /** ゲームの日の切れ目（日本時間の時） */
   "K-76": {"hourJst":0},
   /** 導入クエストの手順ごとの島民経験値（続けて遊べば3つ目の趣味まで開き、その先はデイリーで開く形） */
-  "K-77": [{"stage":1,"ev":"pick","xp":50,"label":"初めて拾う"},{"stage":1,"ev":"shake","xp":50,"label":"初めて揺する・掘る"},{"stage":1,"ev":"dispatch","xp":50,"label":"初めて旅に出す"},{"stage":2,"ev":"cook","xp":80,"label":"初めて料理を作る（はじめの配りもの）"},{"stage":2,"ev":"eat","xp":40,"label":"料理を食べる"},{"stage":2,"ev":"sellShop","xp":40,"label":"売店で売る"},{"stage":2,"ev":"buyRecipe","xp":40,"label":"レシピ屋でレシピを買う"},{"stage":2,"ev":"receiveTrip","xp":40,"label":"旅から受け取る"},{"stage":2,"ev":"n:cook:40","xp":360,"label":"料理を40回作る"},{"stage":3,"ev":"media1","xp":40,"label":"選んだ趣味を初めて遊ぶ"},{"stage":3,"ev":"enqueue","xp":30,"label":"素材を編集所に入れる"},{"stage":3,"ev":"receiveEdit","xp":40,"label":"編集を受け取る"},{"stage":3,"ev":"trip2city","xp":30,"label":"2つ目の都市へ旅に出す"},{"stage":4,"ev":"media2","xp":40,"label":"残りの趣味を初めて遊ぶ"},{"stage":4,"ev":"sellMedia","xp":30,"label":"素材を売店で売る"},{"stage":4,"ev":"cook2","xp":30,"label":"2つ目のレシピで作る"},{"stage":4,"ev":"dispatch2","xp":30,"label":"もう一度旅に出す"},{"stage":5,"ev":"adoptPet","xp":60,"label":"ペットを迎える"},{"stage":5,"ev":"petCare","xp":40,"label":"ペットの世話をする"}],
+  "K-77": [{"stage":1,"ev":"pick","xp":50,"label":"初めて拾う"},{"stage":1,"ev":"shake","xp":50,"label":"初めて揺する・掘る"},{"stage":1,"ev":"dispatch","xp":50,"label":"初めて旅に出す"},{"stage":2,"ev":"cook","xp":80,"label":"初めて料理を作る（はじめの配りもの）"},{"stage":2,"ev":"eat","xp":40,"label":"料理を食べる"},{"stage":2,"ev":"sellShop","xp":40,"label":"売店で売る"},{"stage":2,"ev":"buyRecipe","xp":40,"label":"レシピ屋でレシピを買う"},{"stage":2,"ev":"receiveTrip","xp":40,"label":"旅から受け取る"},{"stage":2,"ev":"n:cook:25","xp":360,"label":"料理を25回作る"},{"stage":3,"ev":"media1","xp":40,"label":"選んだ趣味を初めて遊ぶ"},{"stage":3,"ev":"enqueue","xp":30,"label":"素材を編集所に入れる"},{"stage":3,"ev":"receiveEdit","xp":40,"label":"編集を受け取る"},{"stage":3,"ev":"trip2city","xp":30,"label":"2つ目の都市へ旅に出す"},{"stage":4,"ev":"media2","xp":40,"label":"残りの趣味を初めて遊ぶ"},{"stage":4,"ev":"sellMedia","xp":30,"label":"素材を売店で売る"},{"stage":4,"ev":"cook2","xp":30,"label":"2つ目のレシピで作る"},{"stage":4,"ev":"dispatch2","xp":30,"label":"もう一度旅に出す"},{"stage":5,"ev":"adoptPet","xp":60,"label":"ペットを迎える"},{"stage":5,"ev":"petCare","xp":40,"label":"ペットの世話をする"}],
   /** 島民レベルの、次の段に要る島民経験値の表と上限（3つ目より先の趣味はデイリーの島民経験値で開く形） */
   "K-78": {"need":[150,600,1100,1000,1100],"growAfter":50,"cap":null},
   /** 名所写真家の撮影の、ふつうの腕前の押す時刻のずれ・1回の当たりの上限・枠の大きさと動き・続けて押せない間・時刻の言い分の余裕 */
   "K-79": {"skillSdMs":492,"hitMax":0.95,"frame":{"w":0.42,"h":0.46},"swing":0.8,"hitR":0.9,"jitter":0.03,"freezeMs":700,"netMs":5000,"minRate":0.5},
   /** クッキングの、島を離れているあいだ次の合図の手前で止める間・合図を出してよい早さ・出した合図の締め切りに足す通信の幅 */
   "K-80": {"holdMs":3000,"earlyMs":1000,"netMs":5000},
+  /** 中身の物語（レシピの物語）の待つ手順の長さ（ほったらかしパンは VS-20 の8時間・2時間で、ここに入れない） */
+  "K-81": {"min":{"recipe:choco-cheesecake.10":10,"recipe:cheese-olive-focaccia.6":180,"recipe:tavce-gravce.5":480,"recipe:biryani.8":480,"recipe:chicken-couscous.8":10,"recipe:okonomiyaki.7":480}},
 } as const;

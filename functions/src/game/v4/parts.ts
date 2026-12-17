@@ -31,6 +31,9 @@
  * | 13 | `coop` | なし（共同クエストは遊びの数えだけで進む。島の発展の板とアラートの札を返す） |
  * | 章 | `region` | `region.go`（前の章の島を訪ねる・いまの章の島へ戻る。スタミナを使わない。 |
  * | | | 行動を出さない。表8-10・#664） |
+ * | 物語 | `shelf` | `shelf.trip`・`shelf.dish`・`landmark.unveil` |
+ * | | | （レシピ屋の旅歩き・美食家の棚で買う・名所の布を外す。中身の物語を |
+ * | | | 始める。行動を出さない。決定の記録 0092） |
  */
 
 import {registry, type Part4} from "./engine";
@@ -46,6 +49,7 @@ import {photoPart} from "./parts/photo";
 import {petPart} from "./parts/pet";
 import {regionPart} from "./parts/region";
 import {restPart} from "./parts/rest";
+import {shelfPart} from "./parts/shelf";
 import {shopPart} from "./parts/shop";
 import {studioPart} from "./parts/studio";
 import {storyPart} from "./parts/story";
@@ -55,7 +59,8 @@ import {travelPart} from "./parts/travel";
 /** 部品の並び（順は画面に足す欄の順） */
 export const PARTS: readonly Part4[] = [levelPart, gatherPart, trialPart,
   travelPart, cookPart, gourmetPart, photoPart, restPart, shopPart, marketPart,
-  petPart, studioPart, storyPart, bookPart, boostPart, coopPart, regionPart];
+  petPart, studioPart, storyPart, bookPart, boostPart, coopPart, regionPart,
+  shelfPart];
 
 /** 口が使う並び */
 export const REG4 = registry(PARTS);

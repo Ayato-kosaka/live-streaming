@@ -1,0 +1,57 @@
+/*
+ * 思い出の場面の画（`MemoryCard.tsx`・`memoryArt.ts`。#384 ⑦）。枠と写真の型は `story4.css` の `.st4-mem-*`。
+ * ここは YouTube の画と、画が読めないときの題の絵だけ。
+ */
+/* YouTube の画（hqdefault は 4:3 で、16:9 の動画は上下に黒い帯が付く）。枠いっぱいに切って敷き、帯を見せない */
+.st4-mem-photo.is-thumb { object-fit: cover; background: #2b2218; }
+/* 画の上の再生の印と時刻の札が、明るい画の上でも読めるように、下に薄い影を敷く */
+.st4-mem-play.is-thumb::after,
+.st4-mem-play.is-photo::after {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 42%;
+  background: linear-gradient(transparent, rgba(30, 20, 8, 0.42));
+  content: "";
+  pointer-events: none;
+}
+.st4-mem-play.is-thumb > svg,
+.st4-mem-play.is-photo > svg { z-index: 1; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35)); }
+.st4-mem-play.is-thumb > span,
+.st4-mem-play.is-photo > span { z-index: 1; }
+/* 画が読めないときの題の絵（配信の題と日付。再生の印は下に重ねる） */
+.st4-mem-play.is-title { background: linear-gradient(160deg, #fff6dc 0%, #f6dfa6 58%, #ecc77a 100%); }
+.st4-mem-titleart {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  padding: 14px 16px 0;
+  text-align: center;
+}
+.st4-mem-titleart > img { width: 44px; height: 44px; }
+.st4-mem-titleart > b { color: var(--ink); font-size: 17px; font-weight: 900; line-height: 1.3; }
+.st4-mem-titleart > small { color: var(--ink-2); font-size: 12px; font-weight: 800; }
+.st4-mem-play.is-title > svg { position: relative; top: 26px; }
+/*
+ * 縦の配信（`MemoryCard.tsx` の `data-tall`。その配信の YouTube の画の左右が黒い帯）は、縦の枠（9:16）で見せる。
+ * 4:3 の画を縦の枠いっぱいに切って敷くと、まん中の縦の画（横の 29〜71%）だけが残り、左右の黒い帯は枠の外に出る。
+ * 枠の背は画面の背の半分弱までにし、横はそこから決めてまん中に置く（下の日付・一言・リンクが板の中に収まる）。
+ * 時刻の札は枠が細いので、折り返してよい
+ */
+.st4-mem-frame[data-tall] {
+  justify-self: center;
+  width: auto;
+  height: min(46svh, 380px);
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  background: #2b2218;
+}
+.st4-mem-frame[data-tall] .st4-mem-photo.is-thumb { object-fit: cover; object-position: 50% 50%; }
+.st4-mem-frame[data-tall] .st4-mem-play.has-photo > span {
+  width: max-content;
+  max-width: calc(100% - 16px);
+  white-space: normal;
+  text-align: center;
+}

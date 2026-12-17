@@ -381,7 +381,9 @@ slug）・`videoIds`。**出した人も、ハートも、段（提案→これ�
 | `GET` | `/cardimport/img/<sha>` | 候補の中身（webp）。`?s=t` で一覧用。`Cache-Control: private` |
 | `POST` | `/cardimport/decide` | 外す／戻す（candidate ⇄ excluded だけ） |
 | `POST` | `/cardimport/calib` | 認識合わせの答え |
-| `POST` | `/cardimport/register` | `max` 枚まで登録（手で貼るのと同じ `saveEventImage`。**1日120枚の枠は使わない**）。`dryRun` は1バイトも書かない |
+| `POST` | `/cardimport/register` | `max` 枚まで登録（手で貼るのと同じ `saveEventImage`。**1日120枚の枠は使わない**）。`dryRun` は1バイトも書かない。画面は下見（`dryRun`）だけに使う |
+| `POST` | `/cardimport/start` | 裏の登録を始めて、すぐ返す（Cloud Tasks の係 `cardImportRun` が3枚ずつ並べて回す。画面は閉じてよい。決定の記録 0093） |
+| `GET` | `/cardimport/job` | その回の裏の登録の進み具合（`?batch=`）。1書類だけ読む |
 | `POST` | `/cardimport/put` | 取り込み（Actions）が候補を私有の置き場に置く |
 
 **枝の入口で `ownerUid` を1回見て、どの口もそこで 403。**

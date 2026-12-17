@@ -28,12 +28,16 @@
  */
 
 import {defineOp, type Part4} from "../engine";
-import {STEP_IDS, TIP_NAMES, markTip, storyView, takeStep} from "../story";
+import {
+  TIP_NAMES, isStepId, markTip, storyView, takeStep,
+} from "../story";
 
 const stepOp = defineOp<{step: string; pick?: string}>({
   type: "story.step",
   parse(b) {
-    if (typeof b.step !== "string" || !STEP_IDS.has(b.step)) return null;
+    // 章の手順と、中身の物語の手順（`items.ts`。決定の記録 0092）
+    if (typeof b.step !== "string" || b.step.length > 128 ||
+      !isStepId(b.step)) return null;
     if (b.pick === undefined) return {step: b.step};
     if (typeof b.pick !== "string" || b.pick.length > 16) return null;
     return {step: b.step, pick: b.pick};
