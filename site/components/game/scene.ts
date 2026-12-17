@@ -41,6 +41,7 @@
  */
 
 import { GATHER_SIZE, PROP_SIZE4, TOWN_PX, gatherShape, paintTown4 } from "./v4/town4";
+import { LOT_W4 } from "./v4/island4";
 import { CanvasSource, Container, Graphics, ImageSource, Rectangle, Sprite, Texture, autoDetectRenderer, type Renderer } from "pixi.js";
 
 import { PLACES, type SpotId } from "@/components/island/layout";
@@ -71,6 +72,7 @@ import { mockFlagOf, onLocal, storeKey } from "./local";
 import {
   ACROSS,
   AVATAR_H,
+  BODY_GAP,
   CELL,
   FOOT,
   FOOT_TALK,
@@ -82,8 +84,11 @@ import {
   TALK_REACH,
   TRANSITION_MS,
   WALK_SPEED,
+  asideOf,
+  footDist,
   makeGeo,
   newFacilities,
+  onCarriage,
   sNear,
   type NearZoom,
 } from "./layout";
@@ -160,6 +165,8 @@ const FOLK_GAP_KEEPER = AVATAR_H * 1.5;
 const FOLK_MAKE_ROOM = 0.6;
 /** 話し終わった住人が、また歩き出すまでの間（秒。前の島の `hush` と同じ） */
 const FOLK_RESUME = 0.4;
+/** 話し始めに、主人公の体1つ分の内から横へよける一歩の速さ（単位/秒。`BODY_GAP` ぶんを 0.4 秒ほどで） */
+const FOLK_ASIDE_SPEED = 120;
 /** 橋の絵を手前の欄干で2枚に分ける高さ（単位）。渡る人を、橋板の上・手前の欄干のうしろに描くため */
 const BRIDGE_RAIL = 16;
 /** ペット屋の札（決定の記録 0061） */
@@ -1088,14 +1095,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   await cut(923);
   for (const { id, spot, h, label } of houses) {
     await cut(933);
-    const art = townArt(h);
+    /* Ver.4 の島（`townRules` を持つ）の家は、区画の幅（`LOT_W4`）に収める。いまの島の家は前のまま */
+    const fit = def.townRules ? LOT_W4[id] : undefined;
+    const art = townArt(h, fit);
     const s = place(art, h.x, h.y, { flip: h.flip, label: `house:${id}`, kind: "house" });
     if (s) hitSprites.push({ spot, s });
     /* 当たりは足元の広さから。奥行きのある家は奥にもう1つ（家のうしろへ入りこまない） */
     const r = Math.min(72, h.footprint.w * 0.46);
     obstacles.push({ x: h.x, y: h.y - 8, r });
     if (h.footprint.d > 50) obstacles.push({ x: h.x, y: h.y - h.footprint.d / 2, r });
-    markY.set(spot, h.y - h.h - 36);
+    const g = fit ? gameSize(h.art) : null;
+    markY.set(spot, h.y - (g ? Math.min(h.h, (fit! * g.h * g.anchor[1]) / g.w) : h.h) - 36);
     /* 近景の札は軒に下ろす（interaction.md 1.5）。足元の下の札の家（住んでる人・やってほしいこと）は前に立て札 */
     if (h.signAnchor === "below") addSign({ label, at: "stand", x: h.x, y: h.nearSignAnchorY, top: true, spot });
     else addSign({ label, at: "hang", x: h.x, y: h.nearSignAnchorY, z: h.y + 0.2, spot });
@@ -1145,22 +1155,27 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 街並みの1つ（`town4.json` の鍵）を置く。**目録に同じ鍵の絵が届いていればその絵**（`town4Art`）、届くまでは型で描いた絵。
    * 絵の担当が目録に行を足すだけで、その鍵の物だけが絵に替わる（コードは直さない。`game_v4_district_selftest` の S-6）
    */
-  const townPiece = (key: string, w: number, h: number, x: number, y: number, flip: boolean | undefined, tint = 0): Sprite | null => {
-    const a = town4Art(key, h);
+  const townPiece = (key: string, w: number, h: number, x: number, y: number, flip: boolean | undefined, tint = 0, fitW?: number): Sprite | null => {
+    const a = town4Art(key, h, fitW);
     if (a) return place(a, x, y, { flip, label: key });
     const cv = paintTown4(key, w, h, tint);
     return cv ? townSprite(cv, x, y, flip) : null;
   };
   for (const h of def.homes ?? []) {
     await cut(953);
-    const s = townPiece(h.kind, h.footprint.w, h.h, h.x, h.y, h.flip, h.tint);
+    /* 区画の幅を持つ施設（横に長い絵）は、その幅に収める（`LOT_W4`） */
+    const s = townPiece(h.kind, h.footprint.w, h.h, h.x, h.y, h.flip, h.tint, LOT_W4[h.id]);
     if (!s) continue;
     tag(s, `home:${h.id}`, "prop", () => h.y);
     hitSprites.push({ spot: h.spot ?? `home:${h.id}`, s });
     const r = Math.min(72, h.footprint.w * 0.46);
     obstacles.push({ x: h.x, y: h.y - 8, r });
     if (h.footprint.d > 50) obstacles.push({ x: h.x, y: h.y - h.footprint.d / 2, r });
-    if (h.spot && !markY.has(h.spot)) markY.set(h.spot, h.y - h.h - 36);
+    /* 印は映った屋根の上（区画に収めて背が低くなった施設は、定義の背より低い。絵の読み込みを待たず目録の寸法で出す） */
+    const fit = LOT_W4[h.id];
+    const g = fit ? gameSize(h.kind) : null;
+    const shown = g ? Math.min(h.h, (fit * g.h * g.anchor[1]) / g.w) : h.h;
+    if (h.spot && !markY.has(h.spot)) markY.set(h.spot, h.y - shown - 36);
   }
   /**
    * 採集の置き物（VU-58）。品のアイコンを地面に置かず、「実っている姿」（採れる）と「採ったあとの姿」（戻るのを待つ）を
@@ -2425,7 +2440,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         const d = Math.sqrt(r());
         const x = hx + Math.cos(a) * rx * d;
         const y = hy + Math.sin(a) * ry * d;
-        if (!clearOf(x, y, 10)) continue;
+        /* 車道には家を取らない（受入の審査 2026-12-16「住人が車道に立つ」。降り立つ点のまわりの輪は、歩ける所の3割が車道） */
+        if (!clearOf(x, y, 10) || onCarriage(def, x, y)) continue;
         if (roomy(x, y, def.spawn.x, def.spawn.y)) return { x, y };
         fallback ??= { x, y };
       }
@@ -2635,9 +2651,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** ほかの人の大きさ（主人公に対して） */
   await cut(2041);
   const WALKER_SCALE = 0.9;
-  /** 見本の歩く人の絵の印（`art:villager-a` など。`walkers.ts` の `MOCK_BOT_ART`） */
   await cut(2044);
-  const WALKER_ART = "art:";
   function makeWalker(w: WalkerIn): WalkerV {
     const p = charPlace(w.icon, CHAR_FIGURE);
     const ar = charBox(w.icon)[4] || 1;
@@ -2682,18 +2696,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       pet: null,
     };
     tag(box, `walker:${w.icon}`, "person", () => v.y);
-    /* 見本の歩く人（`walkers.ts` の `mockWalk` の bots）は `art:<鍵>` で、島の住人の絵で描く。
-       手元の配りにはキャラクターの絵の口（`/island-api/characters`）が無く、名簿の絵では描けないため */
-    const art = w.icon.startsWith(WALKER_ART) ? ART[w.icon.slice(WALKER_ART.length)] : undefined;
-    if (art) {
-      void need(art.src, art.k).then((t) => {
-        if (!t || walkers.get(v.key) !== v) return;
-        fig.texture = t;
-        fit(fig, art);
-        box.visible = mode === "near" || !!tr;
-      });
-      return v;
-    }
+    /* 撮影用の環境の歩く人も名簿のキャラクターなので、本番と同じ絵の口で描く（撮影ではキャラクターの絵を本番から中継する。
+       `tools/sprites/route.mjs` の `relayChars`。島の住人の絵で代わりに描く分岐は、本番と違って見えたので取り除いた） */
     void need(charImg(w.icon, 128), (px) => p.h / px).then((t) => {
       if (!t || walkers.get(v.key) !== v) return;
       fig.texture = t;
@@ -2996,6 +3000,16 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   await cut(2312);
   body.addChild(held);
   await cut(2314);
+  /** 手前の木・家に隠れたときに重ねる、主人公の透けた写し（`stepXray`。物より上・印より下） */
+  const xray = new Container();
+  const xbody = new Container();
+  const xfig = new Sprite(Texture.EMPTY);
+  const xheld = new Sprite(Texture.EMPTY);
+  xbody.addChild(xfig, xheld);
+  xray.addChild(xbody);
+  xray.visible = false;
+  xray.alpha = 0;
+  world.addChildAt(xray, world.getChildIndex(over));
   let heldSlug: string | null = null;
   /** 身に付ける品の絵（料理か、めずらしい品。決定の記録 0061） */
   const heldSrc = (id: string) => {
@@ -3228,6 +3242,25 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     autoRoute = !!me.target;
     emitRoute();
   }
+  /**
+   * 画面の外の行き先を指す矢印を置く枠の、画面のふちからの余白（画面の px。上・右・下・左）。島の画面が CSS の長さ
+   * `--route-safe-*` で HUD の置き場を空けさせる（`v4/isle4.css`）。前はどのふちからも 34 に置いていて、左上では帯と
+   * 「島をながめる」の丸の裏に隠れた（受入の撮影の審査 2026-12-16 `c1-folk-stand`）。読めない値は 34（前と同じ）。
+   * 毎フレームは読まない（1秒に1回）
+   */
+  const ROUTE_EDGE = 34;
+  let routeSafeAt = -Infinity;
+  let routeSafe = [ROUTE_EDGE, ROUTE_EDGE, ROUTE_EDGE, ROUTE_EDGE];
+  function routeInsets(now: number): number[] {
+    if (now - routeSafeAt < 1000) return routeSafe;
+    routeSafeAt = now;
+    const cs = getComputedStyle(canvas);
+    routeSafe = ["top", "right", "bottom", "left"].map((k) => {
+      const n = parseFloat(cs.getPropertyValue(`--route-safe-${k}`));
+      return Number.isFinite(n) && n >= 0 ? n : ROUTE_EDGE;
+    });
+    return routeSafe;
+  }
   /** 行き先の印を、行き先が画面の中なら頭の上に出す（出せたら true） */
   function markAt(t: number, v: View, at: { id: string; x: number; y: number }) {
     const inView = at.x > v.x0 && at.x < v.x0 + v.w && at.y - 120 > v.y0 && at.y < v.y0 + v.h;
@@ -3290,12 +3323,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       return;
     }
     routeMark.visible = false;
-    const m = 34 / lastS;
-    const cx = v.x0 + v.w / 2;
-    const cy = v.y0 + v.h / 2;
+    /* HUD を空けた枠（狭すぎて矢印が置けない画面では、どのふちからも 34）。行き先へ向かう線が枠のふちと交わる所に置く */
+    const ins = routeInsets(performance.now());
+    const fits = v.w * lastS - ins[1] - ins[3] > 80 && v.h * lastS - ins[0] - ins[2] > 80;
+    const [mt, mr, mb, ml] = (fits ? ins : [ROUTE_EDGE, ROUTE_EDGE, ROUTE_EDGE, ROUTE_EDGE]).map((p) => p / lastS);
+    const hw = (v.w - ml - mr) / 2;
+    const hh = (v.h - mt - mb) / 2;
+    const cx = v.x0 + ml + hw;
+    const cy = v.y0 + mt + hh;
     const dx = route.x - cx;
     const dy = route.y - cy;
-    const k = Math.min(Math.abs((v.w / 2 - m) / (dx || 1e-6)), Math.abs((v.h / 2 - m) / (dy || 1e-6)));
+    const k = Math.min(Math.abs(hw / (dx || 1e-6)), Math.abs(hh / (dy || 1e-6)));
     routeArrow.position.set(cx + dx * k, cy + dy * k);
     routeArrow.rotation = Math.atan2(dy, dx);
     routeArrow.scale.set(1 / lastS);
@@ -4107,8 +4145,36 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const GW = Math.ceil(WORLD.w / CELL);
   const GH = Math.ceil(WORLD.h / CELL);
   const free = new Uint8Array(GW * GH);
+  /**
+   * 建物の足元（`geo.feet`）のまわり、この幅の内に中心がある升を歩けない升にする（升の半分）。
+   * 升の中心だけで見ると、足元の縁が升の中心に重なった建物（カフェの集合住宅の東西の壁が x 1720・2040）で、半分が足元に
+   * 入った升が「歩ける」になる。自動で歩く道はその升の中心（壁の線の上）を通り、壁ぞいに寄るたびに1歩が縮んで角で止まった
+   * （通しのプレイの第3話「コンロで料理を作る」。2026-12-16）。余白が升の半分あれば、歩ける升はどれも丸ごと足元の外にあり、
+   * 升をつないだ道は壁に触れない。橋の予定地（`plot`。建てば渡る）と、空けた足元（幅 0）は見ない。
+   * 着けるかは `site/selftest/walk_grid_selftest.mjs` が数える
+   */
+  const FOOT_PAD = CELL / 2;
+  /**
+   * 川・橋・崖のふちの余白。升の中心から `EDGE_PAD` の8点（四隅と上下左右）がどれも歩けるときだけ、歩ける升にする。
+   * 升の中心だけで見ると、橋のふちの升は中心が橋の上にあるので「歩ける」になり、升の一部が川にかかる。市場の石の橋の
+   * 南東の角（1711, 1558）で、自動で歩く道が橋のふちと川の岸の作る角に挟まり、3回引き直してあきらめた（2026-12-16。
+   * 環状の大通りの南西側から巣箱へ。町の西半分の 4,750 の出発点のうち 53）。余白 6 では直らない。
+   * 当たりの円は `clearOf` の 8 で見ているので、ここは地面（`walkable`）だけを見る。数えるのは `walk_grid_selftest.mjs` の足 edge・bridge
+   */
+  const EDGE_PAD = 8;
+  const EDGE_AT = [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]] as const;
+  const edgeOk = (x: number, y: number) => EDGE_AT.every(([a, b]) => walkable(x + a * EDGE_PAD, y + b * EDGE_PAD));
   function buildGrid() {
-    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) free[j * GW + i] = clearOf((i + 0.5) * CELL, (j + 0.5) * CELL, 8) ? 1 : 0;
+    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) free[j * GW + i] = clearOf((i + 0.5) * CELL, (j + 0.5) * CELL, 8) && edgeOk((i + 0.5) * CELL, (j + 0.5) * CELL) ? 1 : 0;
+    for (const f of geo.feet) {
+      const [l, t, r, b] = f.r;
+      if (f.plot || r <= l || b <= t) continue;
+      const i0 = Math.max(0, Math.ceil((l - FOOT_PAD) / CELL - 0.5));
+      const i1 = Math.min(GW - 1, Math.floor((r + FOOT_PAD) / CELL - 0.5));
+      const j0 = Math.max(0, Math.ceil((t - FOOT_PAD) / CELL - 0.5));
+      const j1 = Math.min(GH - 1, Math.floor((b + FOOT_PAD) / CELL - 0.5));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) free[j * GW + i] = 0;
+    }
   }
   buildGrid();
   const cellOf = (x: number, y: number) => [Math.max(0, Math.min(GW - 1, Math.floor(x / CELL))), Math.max(0, Math.min(GH - 1, Math.floor(y / CELL)))];
@@ -4133,9 +4199,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     return null;
   }
+  /** 見通しの両端の1升で、歩けるかを見る刻み */
+  const SEE_FINE = 2;
   /** a から b が升の上で見通せるか。両端の1升ぶんは見ない（入口の前は建物に近い） */
   const sees = (ax: number, ay: number, bx: number, by: number) => {
     const d = Math.hypot(bx - ax, by - ay);
+    /* 両端の1升は、`SEE_FINE` 刻みで歩けるかを見る。8 刻みでは、川の岸と橋のふちが作る幅 1〜3 の切れ込みを飛び越え、
+       そこに立った人に「見通せる」と返して、3回引き直してあきらめた（市場の石の橋の北西の角 (1632,1465)。2026-12-16） */
+    for (let s = SEE_FINE; s < Math.min(d, CELL); s += SEE_FINE) {
+      if (!walkable(ax + ((bx - ax) * s) / d, ay + ((by - ay) * s) / d)) return false;
+      if (!walkable(bx - ((bx - ax) * s) / d, by - ((by - ay) * s) / d)) return false;
+    }
     const n = Math.ceil(d / 8);
     for (let k = 1; k < n; k++) {
       const t = k / n;
@@ -4314,7 +4388,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const tx = me.target.x - me.x;
       const ty = me.target.y - me.y;
       const d = Math.hypot(tx, ty);
-      if (d < (me.path.length ? 14 : 6)) me.target = me.path.shift() ?? null;
+      /* 次の点へ 14 手前で切り替えるのは、いまの位置から次の点を見通せるときだけ。見通せないのに切り替えると、
+         橋のふちの角を切って川の角に挟まり、3回引き直してあきらめた（市場の石の橋の南東の角 (1709,1552)。2026-12-16） */
+      if (d < 6 || (me.path.length && d < 14 && sees(me.x, me.y, me.path[0].x, me.path[0].y))) me.target = me.path.shift() ?? null;
       else {
         dx = tx / d;
         dy = ty / d;
@@ -4408,6 +4484,21 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     for (const f of folk) {
       if (!f.box.visible) continue;
       if (f.talk) {
+        /* 話し始めに横へよける一歩（`talk` が行き先に置く）。着いてから手を振る */
+        const sx = f.tx - f.x;
+        const sy = f.ty - f.y;
+        const sd = Math.hypot(sx, sy);
+        if (sd > 1) {
+          const step = Math.min(sd, FOLK_ASIDE_SPEED * dt);
+          f.x += (sx / sd) * step;
+          f.y += (sy / sd) * step;
+          f.box.position.set(f.x, f.y);
+          f.box.zIndex = f.y;
+          f.t += dt;
+          f.body.y = -Math.abs(Math.sin(f.t * 9)) * 4;
+          f.body.rotation = 0;
+          continue;
+        }
         /* 話している相手は止まって、こちらに手を振る（絵1枚なので、弾んで小さく揺れる。interaction.md 4.3 mood: wave） */
         f.t += dt;
         f.body.y = -Math.abs(Math.sin(f.t * 5)) * 3;
@@ -4425,6 +4516,19 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         f.wait -= dt;
         f.body.y = 0;
         f.body.rotation = 0;
+        /*
+         * 話す相手（決めるボタンの的）でも、立ち止まった主人公の体1つ分（`BODY_GAP`）の内には立たない。横へ一歩よける
+         * （空ける距離に縛らない的の住人が主人公の上に来て、同じ位置に重なった。受入の審査 2026-12-16。よけた先も話す近さの内）
+         */
+        if (free && !f.keeper && !me.walking) {
+          const a = asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y));
+          if (a) {
+            f.tx = a.x;
+            f.ty = a.y;
+            f.wait = 0;
+            continue;
+          }
+        }
         /* 立ち止まった主人公・NPC の近くで待っているなら、早めに歩き出して場所を空ける（Q1-4。歩いている主人公には道を譲らない） */
         if (!free && f.wait > FOLK_MAKE_ROOM) {
           const c = crowd(f.x, f.y, me.x, me.y);
@@ -4447,9 +4551,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
             const uy = a2 === null ? ay / al : Math.sin(a2);
             nx = near.x + ux * (near.gap + 12);
             ny = near.y + (uy * (near.gap + 12)) / 1.4;
+            /* 離れる先が車道なら向きを散らす（同じ向きを選び直し続けて、主人公のそばで止まらない） */
+            if (onCarriage(def, nx, ny)) {
+              const a3 = r() * Math.PI * 2;
+              nx = near.x + Math.cos(a3) * (near.gap + 12);
+              ny = near.y + (Math.sin(a3) * (near.gap + 12)) / 1.4;
+            }
           }
           const ok = free || roomy(nx, ny, me.x, me.y);
-          if (ok && walkable(nx, ny) && obstacles.every((o) => Math.hypot(nx - o.x, (ny - o.y) * 2) > o.r + 10)) {
+          /* 的の住人も、主人公の体1つ分の内は行き先にしない。だれも車道は行き先にしない（受入の審査 2026-12-16） */
+          const room = footDist(nx, ny, me.x, me.y) >= BODY_GAP && !onCarriage(def, nx, ny);
+          if (ok && room && walkable(nx, ny) && obstacles.every((o) => Math.hypot(nx - o.x, (ny - o.y) * 2) > o.r + 10)) {
             f.tx = nx;
             f.ty = ny;
           } else f.wait = 0.5;
@@ -4462,6 +4574,18 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         f.ty = f.y;
         f.wait = FOLK_MAKE_ROOM;
         continue;
+      }
+      /* 的の住人は、立ち止まった主人公の体1つ分の内へは歩いて入らない（行き先を主人公の横へ替える） */
+      if (free && !f.keeper && !me.walking && footDist(f.tx, f.ty, me.x, me.y) < BODY_GAP) {
+        const a = asideOf(f.tx, f.ty, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y));
+        if (!a) {
+          f.tx = f.x;
+          f.ty = f.y;
+          f.wait = FOLK_MAKE_ROOM;
+          continue;
+        }
+        f.tx = a.x;
+        f.ty = a.y;
       }
       const dx = f.tx - f.x;
       const dy = f.ty - f.y;
@@ -4667,10 +4791,15 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     talkF = f;
     f.talk = true;
     f.hold = false;
-    f.tx = f.x;
-    f.ty = f.y;
-    /* あやとも相手を向く */
-    face(f.x - me.x, f.y - me.y);
+    /*
+     * 主人公の体1つ分の内に居れば、横へ一歩よけてから話す（ジョイスティックで相手の上まで歩いて「話す」を押すと、
+     * 同じ位置に重なって2人が1人に見えた。受入の審査 2026-12-16。島に立つ NPC は動かさない）
+     */
+    const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y));
+    f.tx = aside ? aside.x : f.x;
+    f.ty = aside ? aside.y : f.y;
+    /* あやとも相手を向く（よける先を） */
+    face(f.tx - me.x, f.ty - me.y);
     setFocus(null, folkNear);
   }
 
@@ -4771,11 +4900,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     return mode === "near" ? 1 : 0;
   }
 
-  /*
-   * 主人公にかかる手前の木・家を透かす（銅像の橋の前でイトスギの陰に主人公がほぼ隠れていた。第3周・デザインの中）。
-   * 近景だけ。足元の線が主人公より手前で、背の高い絵（木・家・名所）の矩形が主人公の矩形に掛かるものを 0.45 へ。
-   * ほかで濃さを動かしている物（乗り物・建つ前の姿など）は触らない（濃さが 1 の物だけを透かし、透かした物だけを戻す）
-   */
   /** かまどの口が開いたときに舞う布（白い布が回りながら上がって薄れる）。動きを減らす設定では出さない */
   const cloths: { g: Graphics; t: number }[] = [];
   function clothFly(x: number, y: number) {
@@ -4930,39 +5054,53 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (next) sharpen(next[0]);
   }
 
-  const SEE_A = 0.45;
-  const seeThrough = new Set<Sprite>();
-  function stepSeeThrough(dt: number) {
-    const k = Math.min(1, dt * 10);
-    const on = mode === "near" && !tr && avatar.visible;
+  /*
+   * **手前の木・家に隠れた主人公は、透けた写しを上に重ねて見せる**（建物は透かさない）。
+   * 前は、足元の線が主人公より手前で背の高い絵の矩形が主人公の矩形に掛かるものを、みな 0.45 へ透かしていた（銅像の橋の前で
+   * イトスギの陰に主人公がほぼ隠れていた。第3周・デザインの中）。建物の後ろの路地に入ると、手前の家・屋根・窓が何枚も
+   * 半透明で重なって崩れ、主人公に掛からない木の矩形まで透けた（受入の審査 2026-12-16 `phone-story-c3-cook-band`・
+   * `-near`・`phone-existing-cross`）。いまは絵の濃さを動かさず、主人公と同じ姿の写し（`xray`。物より上・印より下）を
+   * `XRAY_A` の濃さで重ねる。見えている所では写しが本体とぴったり重なるので変わらず、隠れた所だけが透けて見える。
+   * 近景だけ。掛かるかの見かたは前と同じ（足元の線が手前・背 48 以上・矩形が主人公の矩形に掛かる・濃さが半分以上の物）
+   */
+  const XRAY_A = 0.55;
+  function hiddenBehind(): boolean {
     const ax0 = me.x - 16;
     const ax1 = me.x + 16;
     const ay0 = me.y - 62;
     const ay1 = me.y - 6;
-    const want = new Set<Sprite>();
-    if (on) {
-      for (const c of things.children) {
-        if (!(c instanceof Sprite) || !c.visible || c.zIndex <= me.y + 2) continue;
-        if (!seeThrough.has(c) && c.alpha !== 1) continue;
-        const tw = c.texture.width * Math.abs(c.scale.x);
-        const th = c.texture.height * Math.abs(c.scale.y);
-        if (th < 48) continue;
-        const x0 = c.x - tw * (c.scale.x < 0 ? 1 - c.anchor.x : c.anchor.x);
-        const y0 = c.y - th * c.anchor.y;
-        if (x0 < ax1 && x0 + tw > ax0 && y0 < ay1 && y0 + th > ay0) want.add(c);
-      }
+    for (const c of things.children) {
+      if (!(c instanceof Sprite) || !c.visible || c.alpha < 0.5 || c.zIndex <= me.y + 2) continue;
+      const tw = c.texture.width * Math.abs(c.scale.x);
+      const th = c.texture.height * Math.abs(c.scale.y);
+      if (th < 48) continue;
+      const x0 = c.x - tw * (c.scale.x < 0 ? 1 - c.anchor.x : c.anchor.x);
+      const y0 = c.y - th * c.anchor.y;
+      if (x0 < ax1 && x0 + tw > ax0 && y0 < ay1 && y0 + th > ay0) return true;
     }
-    for (const c of want) {
-      seeThrough.add(c);
-      c.alpha += (SEE_A - c.alpha) * k;
-    }
-    for (const c of seeThrough) {
-      if (want.has(c)) continue;
-      c.alpha += (1 - c.alpha) * k;
-      if (c.alpha > 0.99 || c.destroyed) {
-        if (!c.destroyed) c.alpha = 1;
-        seeThrough.delete(c);
-      }
+    return false;
+  }
+  function stepXray(dt: number) {
+    const k = Math.min(1, dt * 10);
+    const want = mode === "near" && !tr && avatar.visible && hiddenBehind() ? XRAY_A : 0;
+    xray.alpha += (want - xray.alpha) * k;
+    if (want === 0 && xray.alpha < 0.02) xray.alpha = 0;
+    xray.visible = xray.alpha > 0;
+    if (!xray.visible) return;
+    xray.position.copyFrom(avatar.position);
+    xbody.position.copyFrom(body.position);
+    xbody.rotation = body.rotation;
+    for (const [from, to] of [
+      [fig, xfig],
+      [held, xheld],
+    ] as const) {
+      to.visible = from.visible;
+      if (!from.visible) continue;
+      if (to.texture !== from.texture) to.texture = from.texture;
+      to.anchor.copyFrom(from.anchor);
+      to.scale.copyFrom(from.scale);
+      to.position.copyFrom(from.position);
+      to.rotation = from.rotation;
     }
   }
 
@@ -4989,7 +5127,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       stepCloth(dt);
       stepSnowSlide(dt);
       stepFlies(dt);
-      stepSeeThrough(dt);
+      stepXray(dt);
       tellMove(now);
       /* 押しっぱなしの向きは、島が画面の外へ出たら捨てる（ホイールで送った・キーの押し上げを画面の外で離した） */
       if (keys.size && (tick & 7) === 0 && !hostOnScreen()) keys.clear();

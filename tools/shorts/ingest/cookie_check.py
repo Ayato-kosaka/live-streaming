@@ -15,6 +15,12 @@ Secret を書き戻す（`schedule_fetch_chat.yml` の `cookies/update@v3`）の
 
 終了コードはいつも 0（取り込みの形は変えない）。印が欠けているとき（10種類のうち6つ未満）は
 `::warning::` を出して、GitHub の run の要約の頭に出す。
+
+    python3 tools/shorts/ingest/cookie_check.py --strict ~/.cache/yt-dlp/youtube/cookies.txt
+
+**`--strict` のときだけ、印が欠けていれば終了コード 1。** 毎晩の取り込みが Secret を書き戻す前の関所
+（`schedule_fetch_chat.yml`）。欠けた Cookie を書き戻すと、取り直した Secret まで壊れて、以後は全部の口が
+ボット確認になる（2026-12-10 がそれ）。欠けていれば書き戻さず、Secret は前のまま残す。
 """
 from __future__ import annotations
 
@@ -80,14 +86,16 @@ def report(path: Path, now: float | None = None) -> tuple[str, bool]:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 2:
+    strict = "--strict" in argv
+    args = [a for a in argv[1:] if a != "--strict"]
+    if len(args) != 1:
         print(__doc__.splitlines()[0])
         return 2
-    line, ok = report(Path(argv[1]))
+    line, ok = report(Path(args[0]))
     print(line)
     if not ok:
         print(f"::warning title=YouTube の Cookie::{line}")
-    return 0
+    return 1 if strict and not ok else 0
 
 
 if __name__ == "__main__":

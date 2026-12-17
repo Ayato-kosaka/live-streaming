@@ -35,6 +35,7 @@ import {
   fixedCrypto,
   load,
   makeDb,
+  ownAll,
   runAll,
 } from "./game_harness.mjs";
 import {must, readArray} from "../../tools/sprites/tsread.mjs";
@@ -279,6 +280,7 @@ async function before(env) {
     for (const [f, n] of Object.entries(rec.uses)) s.bag[`m:${f}`] = (Number(s.bag[`m:${f}`]) || 0) + n * 3;
     s.bag[mediaOf(env.bal)] = 6;
     s.wear = {...s.wear, pet: null};
+    ownAll(s, T0); // 行き先・料理・名所は、どれも物語を終えて持っている（決定の記録 0092）
   });
   for (const city of ["tirana", "tirana", "tirana"]) {
     const r = await p.bal.post({type: "trip.go", city, ride: "walk"});

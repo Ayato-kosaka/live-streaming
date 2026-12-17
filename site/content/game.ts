@@ -1211,7 +1211,7 @@ export const PLOTS: readonly Plot[] = [
     country: "romania",
     seen: { videoId: "43BT1vLo_ZA", date: "2026-11-23", t: 1500 },
     article: "/travel/romania/bucharest",
-    memory: "ブカレストの旧市街で、冬の囲いのテラス席の食堂に入った日",
+    memory: "雨のブカレストの旧市街で、冬でも外で食べられる囲いのテラス席に感心した日",
     stars: 2,
     needs: [dishNeed("chicken-couscous", 15), errandNeed("m", 6), cropNeed("paprika", 30)],
   },

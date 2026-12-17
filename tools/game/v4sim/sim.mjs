@@ -1,26 +1,32 @@
 /**
  * **島のくらし Ver.4 の試算の本体。** 1人の遊ぶ人（型）を、決まった時刻に開いて閉じる形で何日も回す。
  *
- * - 開いているあいだは 5秒ずつ進め、そのとき遊べることを上から順に1つ選ぶ（`choose()`）。何も選べない5秒が
+ * - 開いているあいだは、そのとき遊べることを上から順に1つ選び（`choose()`）、かかった秒（1秒に切り上げ・5秒以上）だけ
+ *   進める。何も選べないときは5秒進め、その5秒が
  *   「何もすることが無い時間」（BAL-01・BAL-02・BAL-04）。売店で食材を買って作るのは、遊べることに数えない（厳しめに測る）
  * - 閉じているあいだは時刻だけ進む。旅・編集・クールダウン・スタミナ・ペットの元気は、時刻から読むたびに計算する（V-D06-3）
  * - 乱数は種で決まる（同じ種なら同じ結果）。山札・抽選の種はサーバーが持つ形（V-C02-6）を、種つきの乱数で写す
+ * - 基本採集は本物の形で回す: 食材は入れ替えがきかない（`content.mjs` のレシピの `foods`）。場所ごとの食材と、台所と採集の
+ *   場所のあいだを歩く秒は島の道から焼いた表（`walk.gen.mjs`。`walk.mjs` で焼く）から読み、採ったポイントは同じ食材の
+ *   場所のあいだで移る（実装 `functions/src/game/v4/gather.ts`）。導入クエストの料理の課題のあいだは案内に従う（`guidedCook`）
  *
  * 値は全部 `k.mjs` から読む。ここに数を書かない（書いてあるのは、歩く秒・操作の秒などの試算の仮定だけで、頭の `ASSUME` に置く）。
  */
 
-import { CITIES, RECIPES, STREETS, LANDMARKS, PET_CARES, PET_TRICKS, STORY_WAIT_SEC } from "./content.mjs";
+import { CITIES, RECIPES, STREETS, LANDMARKS, PET_CARES, PET_TRICKS, STORY_WAIT_SEC, PICK_FOODS, SHAKE_FOODS } from "./content.mjs";
 import { v } from "./k.mjs";
+import { WALK } from "./walk.gen.mjs";
 
 /** 試算の仮定（K ではない。配置と操作の秒は8段目と試作で決まる） */
 export const ASSUME = {
   tick: 5,               // 1歩の秒
-  walkPick: 12,          // 次の採集ポイントまで歩く秒（G-133: 地区の中は5秒以内・端から端は60秒以内）
+  walkPick: 12,          // 採集1回に歩く秒の目安。試算の本体は島の道の秒（walk.gen.mjs）で歩き、これは表の上の見積もり（BAL-30）と、
+                         // 歩きを決め打ちにする型（persona.fixedWalk。実装の自己検査 SIM-1）だけが使う
   actPick: 3,            // 採る操作の秒
   walkStreet: 15,        // 飲食店街まで
   walkDeck: 15,          // 展望台まで
   shotSec: 12,           // 撮影1回の秒
-  walkStove: 10,
+  walkStove: 10,         // 台所まで歩く秒の目安（表の上の見積もり・cookBatch の既定だけ。試算の本体は今いる場所から道の秒で歩く）
   startSec: 3,           // コンロに材料を入れて始める秒（1品）
   pressSec: 2,           // 合図の出たコンロへ移って押す秒
   lapse: 0.02,           // ふつうの腕前（0.6）で、合図1つを見落とす割合
@@ -34,6 +40,73 @@ export const ASSUME = {
 };
 
 const DAY = 86400;
+
+/* ------------------------------------------------------------ 基本採集の場所・食材・歩く秒（島の道から焼いた表） */
+
+/**
+ * 基本採集の場所（拾う・揺する掘る）ごとの、表（`walk.gen.mjs`）の行と食材。実装の `SPOT_FOODS`（`gather.ts`）と
+ * 島の置き場（`island4.ts` の `GATHER_ROWS4`）を写したもの。台所は表の 0 行
+ */
+export const KITCHEN = 0;
+export const SPOTS = { pick: [], shake: [] };
+WALK.places.forEach((id, i) => {
+  const m = /^(pick|shake)-(\d+)$/.exec(id);
+  if (m) SPOTS[m[1]][Number(m[2])] = { place: i, food: WALK.food[i] };
+});
+const KIND_OF = Object.fromEntries([...PICK_FOODS.map((f) => [f, "pick"]), ...SHAKE_FOODS.map((f) => [f, "shake"])]);
+export const kindOf = (food) => KIND_OF[food];
+
+/** 道の網で歩く秒（表の行と列） */
+export const walkSec = (a, b) => WALK.sec[a][b];
+
+/**
+ * 食材ごとの場所の組と、その組に出るポイントの数（実装 `gather.ts` の `poolsOf` と同じ割り方）。
+ * ポイントの数を場所の数に比べて最大剰余で割り、どの組も1つ以上・場所の数以下。ポイントは採ったあと、
+ * **同じ食材の場所の中で**空いている所へ移り、食材は変わらない
+ * @param {"pick"|"shake"} kind 拾う・揺する掘る
+ * @param {number} n 出ているポイントの数（K-08）
+ * @return {{food: string, spots: number[], n: number}[]} 食材の組
+ */
+export function poolsOf(kind, n) {
+  const foods = [], at = new Map();
+  SPOTS[kind].forEach((s, x) => { if (!at.has(s.food)) { at.set(s.food, []); foods.push(s.food); } at.get(s.food).push(x); });
+  const total = SPOTS[kind].length;
+  const size = foods.map((f) => at.get(f).length);
+  const quota = size.map((m) => (m * n) / total);
+  const got = quota.map((q, j) => Math.min(size[j], Math.max(1, Math.floor(q))));
+  const rest = (j) => quota[j] - got[j];
+  let sum = got.reduce((a, b) => a + b, 0);
+  while (sum < n) {
+    let best = -1;
+    for (let j = 0; j < foods.length; j++) if (got[j] < size[j] && (best < 0 || rest(j) > rest(best))) best = j;
+    if (best < 0) break;
+    got[best]++; sum++;
+  }
+  while (sum > n) {
+    let best = -1;
+    for (let j = foods.length - 1; j >= 0; j--) if (got[j] > 1 && (best < 0 || rest(j) < rest(best))) best = j;
+    if (best < 0) break;
+    got[best]--; sum--;
+  }
+  return foods.map((food, j) => ({ food, spots: at.get(food), n: got[j] }));
+}
+
+/** はじめのポイント: 組ごとに、場所を種でかき混ぜて頭から置く。ready はいつ採れるようになるか（秒） */
+function makePoints(R, kind, n) {
+  const out = [];
+  for (const pool of poolsOf(kind, n)) {
+    const sp = pool.spots.slice();
+    for (let i = sp.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [sp[i], sp[j]] = [sp[j], sp[i]]; }
+    for (let i = 0; i < pool.n; i++) out.push({ kind, food: pool.food, spots: pool.spots, spot: sp[i], ready: 0 });
+  }
+  return out;
+}
+
+/** 食材の手持ち（拾う・揺する掘るの合計） */
+const nOf = (st, kind) => (kind === "pick" ? PICK_FOODS : SHAKE_FOODS).reduce((a, f) => a + (st.inv.food[f] ?? 0), 0);
+const addFood = (st, f, n) => { st.inv.food[f] = (st.inv.food[f] ?? 0) + n; };
+/** 手持ちを、食材の並びに順に配る（はじめの配りもの・全部開いた型のはじめの手持ち） */
+function dealFoods(st, row, n) { for (let j = 0; j < n && row.length; j++) addFood(st, row[j % row.length], 1); }
 
 /* ------------------------------------------------------------ 種つきの乱数 */
 
@@ -155,9 +228,9 @@ const lapseOf = (skill) => ASSUME.lapse * (1.6 - skill);
  * コンロの1回: 空いているコンロ全部に料理を入れ、全部が上がるまでコンロのそばで見守る。
  * 入れるのに1品 ASSUME.startSec。合図は時刻の順に、1つ ASSUME.pressSec（隣のコンロへ移って押す）で押す。
  * 合図が消える前（K-69）に押せなければ、その料理は失敗（1つ逃したら失敗。V-C03-4）。
- * 返すのは、かかった秒（歩く・入れる・見守る・取り出す）と、料理ごとの星（0 は失敗）
+ * 返すのは、かかった秒（歩く・入れる・見守る・取り出す）と、料理ごとの星（0 は失敗）。walk は台所まで歩く秒
  */
-export function cookBatch(k, lv, dishes, skill, R) {
+export function cookBatch(k, lv, dishes, skill, R, walk = ASSUME.walkStove) {
   const w = signalWindow(k, lv);
   const sig = [];
   let end = 0;
@@ -176,7 +249,7 @@ export function cookBatch(k, lv, dishes, skill, R) {
     free = at + ASSUME.pressSec;
   }
   const stars = dishes.map((_, i) => (failed[i] ? 0 : cookStar(k, lv, R)));
-  return { sec: ASSUME.walkStove + Math.max(end, free) + ASSUME.admin, stars };
+  return { sec: walk + Math.max(end, free) + ASSUME.admin, stars };
 }
 
 /** クイズの星（K-34・K-35）。全部まちがえても星1（V-C05-4） */
@@ -224,12 +297,15 @@ export function editSec(k, gourmetLv) {
   return e.baseMin * 60 * (1 - Math.min(e.cutMax, e.cutPerLevel * (gourmetLv - 1)));
 }
 
-/** 都市の山札（K-23）を種でかき混ぜた1巡 */
+/**
+ * 都市の山札（K-23）を種でかき混ぜた1巡。拾う札・揺する札は、その都市の食材の並びを頭から順に配る
+ * （実装 `travel.ts` の `deckCards`）。地域の素材の札は "reg"
+ */
 function deckFor(k, city, R) {
-  const d = v(k, "K-23").deck;
+  const d = v(k, "K-23").deck, c = CITIES[city];
   const cards = [];
-  for (let i = 0; i < d.pick; i++) cards.push("pick");
-  for (let i = 0; i < d.shake; i++) cards.push("shake");
+  for (let i = 0; i < d.pick; i++) cards.push(c.pick[i % c.pick.length]);
+  for (let i = 0; i < d.shake; i++) cards.push(c.shake[i % c.shake.length]);
   for (let i = 0; i < d.regionalA + d.regionalB; i++) cards.push("reg");
   for (let i = cards.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [cards[i], cards[j]] = [cards[j], cards[i]]; }
   return cards;
@@ -329,10 +405,13 @@ function initState(k, persona, R) {
     open: { travel: false, cook: false, gourmet: false, photo: false, pet: false },
     sta: v(k, "K-11"), staT: 0,
     daily: null, dailyLog: [], dailyXp: 0, cookFails: 0, petXpLost: 0, petXp: 0,
-    inv: { pick: 0, shake: 0, reg: [0, 0, 0, 0, 0, 0], dish: [], media: [] },
+    inv: { food: {}, reg: [0, 0, 0, 0, 0, 0], dish: [], media: [] },
+    // 今いる場所（walk.gen.mjs の行）。開いたとき・採集でない行動のあとは台所（宿の中庭。島の行き来のまん中とみる）
+    pos: KITCHEN,
     recipes: new Set(),
-    pickPts: new Array(nPick).fill(0),
-    shakePts: new Array(nShake).fill(0),
+    // 物語を終えて持っている行き先（都市の番号）と料理（決定の記録 0092。はじめの行き先は第2話が渡す）
+    owned: { cities: new Set([0]), dishes: new Set() },
+    pts: { pick: makePoints(R, "pick", Math.min(nPick, SPOTS.pick.length)), shake: makePoints(R, "shake", Math.min(nShake, SPOTS.shake.length)) },
     seats: new Array(f.streets * f.seatsPerStreet).fill(0),
     opps: new Array(v(k, "K-16").count).fill(0),
     trips: new Array(isl.tripSlots).fill(null),
@@ -373,13 +452,21 @@ function initState(k, persona, R) {
     for (const h of HOBBIES) { st.xp[h] = cum[lv - 1]; st.open[h] = true; }
     st.ixp = 1450; st.ilv = islandLevel(k, st.ixp); st.introAt = v(k, "K-77").length;
     for (const r of RECIPES) if (r.tier <= lv) st.recipes.add(r.id);
-    st.story = { c3: 0, c3done: 0, knead: 0, lid: 0, bread: 0 };   // 物語も終えている
+    // 切り替えの前から持っていた行き先は持ったまま（V-C09-5・`migrate.ts`）。料理は、美食家の章が渡す1皿だけを持ち、
+    // ほかは持っていない形で読む（買う分だけ厳しい。決定の記録 0094）
+    CITIES.forEach((_, i) => { if (v(k, "K-25").cities[i] <= lv) st.owned.cities.add(i); });
+    st.story = { c3: 0, c3done: 0, buy: 0, knead: 0, lid: 0, bread: 0 };   // 物語も終えている
+    giveChapterDish(st);
     st.coins = 3000;
-    st.inv.pick = 10; st.inv.shake = 6; st.inv.reg = [4, 4, 4, 4, 4, 4];
+    dealFoods(st, PICK_FOODS, 10); dealFoods(st, SHAKE_FOODS, 6); st.inv.reg = [4, 4, 4, 4, 4, 4];
     st.pets.push(newPet(k, 0));
   } else {
     const s = v(k, "K-66");
-    st.recipes.add(s.recipe); st.inv.pick = s.pick; st.inv.shake = s.shake;
+    // はじめの配りもの: 食材の数を、そのレシピの食材の並び（小麦・小麦・はちみつ…）に順に配る（実装 `cook.ts` の giveStarter）
+    st.recipes.add(s.recipe);
+    const r0 = RECIPES.find((r) => r.id === s.recipe);
+    const row = (set) => Object.entries(r0.foods).filter(([f]) => set.includes(f)).flatMap(([f, q]) => new Array(q).fill(f));
+    dealFoods(st, row(PICK_FOODS), s.pick); dealFoods(st, row(SHAKE_FOODS), s.shake);
     st.coins = s.coins; add(st, "in", "starter", s.coins);
     st.open.travel = true;
   }
@@ -483,20 +570,44 @@ const introNow = (st) => {
  *   （台所へ歩く・シェフおじと話す・レシピを受け取る）ですぐ開く
  * - 第3話を終えるのは、料理を作る・食べる・旅から受け取る（`cook`・`eat`・`receiveTrip`）を全部したとき。
  *   間の画面だけの手順（図鑑を開く・作った料理を着せ替えに付ける）は、作ったあとならいつでも済むので待たない
- * - ほったらかしパン（`story: "bread"`）: 第3話を終えたあと、小麦を2つ持っていればこねて（試算は拾う食材を種類で
- *   分けないので、拾う食材2つで読む。持っているかを見るだけで減らさない）、発酵を待つ（8時間）。待ちが明けたあとの
+ * - ほったらかしパン（`story: "bread"`）: 第3話を終えたあと、小麦を2つ持っていればこねて（持っているかを見るだけで
+ *   減らさない）、発酵を待つ（8時間）。待ちが明けたあとの
  *   開いている回でふたを開け、もう一度待って（2時間）焼くと開く
  * 物語の会話・歩く・画面だけの手順の秒は数えない（導入クエストの手順の秒に含める仮定。手順は K-77 に重ねてある。VS-12）
  */
 function storyTick(st) {
   const S = st.story;
+  if (st.open.gourmet) giveChapterDish(st);
   if (S.c3 === undefined && st.open.cook && st.seen.has("dispatch")) S.c3 = openStory(st, "c3");
   if (S.c3 === undefined) return;
   if (S.c3done === undefined && ["cook", "eat", "receiveTrip"].every((e) => st.seen.has(e))) S.c3done = st.t;
   if (S.c3done === undefined || S.bread !== undefined) return;
-  if (S.knead === undefined) { if (st.inv.pick >= 2) S.knead = st.t; return; }
+  /* ほったらかしパンは、第3話のあとにレシピ屋で買って始まる（決定の記録 0092。値は K-33 の段1） */
+  if (S.buy === undefined) {
+    const price = v(st.k, "K-33").byTier[0];
+    if (!st.open.cook || st.coins < price + ASSUME.coinReserve) return;
+    st.coins -= price; add(st, "out", "recipe", price);
+    S.buy = st.t;
+    return;
+  }
+  if (S.knead === undefined) { if ((st.inv.food.flour ?? 0) >= 2) S.knead = st.t; return; }
   if (S.lid === undefined) { if (st.t >= S.knead + STORY_WAIT_SEC.ferment) S.lid = st.t; return; }
   if (st.t >= S.lid + STORY_WAIT_SEC.rest) S.bread = openStory(st, "bread");
+}
+
+/** 章が渡す料理（`STREETS` の頭の通りの普通の1皿。実装のスフラキに当たる） */
+const CHAPTER_DISH = STREETS[0].dishes.find((d) => d.rarity === "common");
+
+/**
+ * **美食家の章の始まりに、章が料理を1つ渡す**（決定の記録 0094。実装 `functions/src/game/v4/story.ts` の第5話〈美食家〉と
+ * 第6話の `reward:dish:sufllaqe`）。美食家が開いたとき（選んだ人は第5話、名所写真家を選んだ人は第6話）に、コインを動かさずに
+ * 持っている料理に足す。物語の手順の秒は数えない（VS-12）。前は、開いたその場で棚から1皿買う形で回避していた
+ * @param {object} st 遊ぶ人
+ */
+function giveChapterDish(st) {
+  if (st.owned.dishes.has(CHAPTER_DISH.id)) return;
+  st.owned.dishes.add(CHAPTER_DISH.id);
+  st.events.push({ t: st.t, ev: "story:dish" });
 }
 
 function openStory(st, chapter) {
@@ -539,32 +650,43 @@ function editBusy(st) { return st.edit.queue.length + st.edit.slots.filter(Boole
 
 /* ------------------------------------------------------------ 行動 */
 
+/** r を n 皿作れるだけの手持ちがあるか（食材は入れ替えがきかない） */
+function canMake(st, r, n = 1) {
+  for (const [f, q] of Object.entries(r.foods)) if ((st.inv.food[f] ?? 0) < q * n) return false;
+  return r.reg === 0 || st.inv.reg[r.city] >= r.reg * n;
+}
+
 function canCook(st, notStarter) {
   if (!st.open.cook) return null;
   let best = null;
   for (const id of st.recipes) {
     const r = RECIPES.find((x) => x.id === id);
     if (notStarter && r.id === v(st.k, "K-66").recipe) continue;
-    const have = st.inv.pick >= r.pick && st.inv.shake >= r.shake && (r.reg === 0 || st.inv.reg[r.city] >= r.reg);
+    const have = canMake(st, r);
     if (have && (!best || r.tier > best.tier || (r.tier === best.tier && !st.dex.recipe.has(r.id)))) best = r;
   }
   return best;
 }
 
-/** コンロの1回（cookBatch）。空いているコンロ全部に、手持ちの食材で作れるいちばん良いレシピを1品ずつ入れる */
+/**
+ * コンロの1回（cookBatch）。今いる場所から台所へ道の秒で歩き、空いているコンロ全部に、手持ちの食材で作れるいちばん良い
+ * レシピを1品ずつ入れる
+ */
 function doCook(st, first) {
   const k = st.k, R = st.R;
   const n = stovesOf(k, st.persona.island.stoveTier);
   const dishes = [];
   let r = first;
   while (r && dishes.length < n) {
-    st.inv.pick -= r.pick; st.inv.shake -= r.shake;
+    for (const [f, q] of Object.entries(r.foods)) st.inv.food[f] -= q;
     if (r.reg) st.inv.reg[r.city] -= r.reg;
     dishes.push(r);
     r = canCook(st);
   }
   const lv = lvOf(st, "cook");
-  const { sec, stars } = cookBatch(k, lv, dishes, st.persona.skill ?? 0.6, R);
+  const walk = st.persona.fixedWalk ? ASSUME.walkStove : walkSec(st.pos, KITCHEN);
+  st.pos = KITCHEN;
+  const { sec, stars } = cookBatch(k, lv, dishes, st.persona.skill ?? 0.6, R, walk);
   st.starts.cook += dishes.length;
   st.actSec.cook += sec;
   dishes.forEach((d, i) => {
@@ -584,7 +706,8 @@ function doCook(st, first) {
 }
 
 function eat(st) {
-  if (!st.inv.dish.length) return 0;
+  // ペットがいれば、ご飯の2皿（満腹を保つ1日の皿数。BAL-37 ①）は食べずに残す
+  if (st.inv.dish.length <= (st.pets.length ? 2 : 0)) return 0;
   st.inv.dish.sort((a, b) => a.star - b.star || dishBase(st.k, a.r) - dishBase(st.k, b.r));
   const d = st.inv.dish[0];
   const gain = eatRestore(st.k, d.r, d.star);
@@ -598,35 +721,104 @@ function eat(st) {
 
 function freeIdx(arr, t) { for (let i = 0; i < arr.length; i++) if (arr[i] <= t) return i; return -1; }
 
-function doPick(st) {
-  const i = freeIdx(st.pickPts, st.t);
-  if (i < 0) return 0;
-  st.pickPts[i] = st.t + v(st.k, "K-09").pickMin * 60;
-  st.inv.pick += v(st.k, "K-10").perPick;
+/** 出ているポイント（いま採れるもの）。foods を渡せば、その食材のものだけ */
+const outPts = (st, kind, foods) => st.pts[kind].filter((p) => p.ready <= st.t && (!foods || foods.has(p.food)));
+
+/**
+ * 基本採集の1回: 出ているポイント（kinds の。foods を渡せばその食材だけ）のうち、今いる場所から道の秒でいちばん近いものへ
+ * 歩いて採る。揺する・掘るは、着いたときにスタミナ（K-12）が足りるものだけ。戻り（K-09）は着いて採った時刻から数え、
+ * 採ったポイントは**同じ食材の場所の中で**、ほかのポイントの居ない所へ移る（実装 `gather.ts` の nextSpot。食材は変わらない）。
+ * `persona.fixedWalk` の型は、歩く秒を ASSUME.walkPick に決め打ちにし、場所を動かない（実装の自己検査 SIM-1）
+ */
+function take(st, kinds, foods) {
+  const k = st.k, fixed = st.persona.fixedWalk;
+  const placeOf = (p) => SPOTS[p.kind][p.spot].place;
+  const cost = v(k, "K-12").shake;
+  let best = null, bw = Infinity;
+  for (const kind of kinds) {
+    for (const p of outPts(st, kind, foods)) {
+      const w = fixed ? ASSUME.walkPick : walkSec(st.pos, placeOf(p));
+      if (w >= bw) continue;
+      if (kind === "shake") {
+        const t0 = st.t; st.t += w; const ok = stamina(st) >= cost; st.t = t0;
+        if (!ok) continue;
+      }
+      best = p; bw = w;
+    }
+  }
+  if (!best) return 0;
+  const p = best, kind = p.kind, at = st.t + bw;
+  if (!fixed) st.pos = placeOf(p);
+  if (kind === "shake") { const t0 = st.t; st.t = at; setStamina(st, stamina(st) - cost); st.t = t0; }
+  p.ready = at + v(k, "K-09")[kind === "pick" ? "pickMin" : "shakeMin"] * 60;
+  const others = new Set(st.pts[kind].filter((q) => q !== p).map((q) => q.spot));
+  const free = p.spots.filter((x) => !others.has(x));
+  p.spot = free[Math.floor(st.R() * free.length)];
+  const n = v(k, "K-10")[kind === "pick" ? "perPick" : "perShake"];
+  addFood(st, p.food, n);
   st.counts.gather++;
-  daily(st, "pick");
-  st.gatherValue += v(st.k, "K-57").buyback.basic * v(st.k, "K-10").perPick;
-  const sec = ASSUME.walkPick + ASSUME.actPick;
+  daily(st, kind);
+  st.gatherValue += v(k, "K-57").buyback.basic * n;
+  const sec = bw + ASSUME.actPick;
   st.actSec.gather += sec;
-  intro(st, "pick");
+  st.gathered = true;
+  intro(st, kind);
   return sec;
 }
 
-function doShake(st) {
+const doPick = (st) => take(st, ["pick"]);
+const doShake = (st) => take(st, ["shake"]);
+
+/**
+ * 料理のために採る食材: 作れるレシピ（地域の素材が要るものは、その手持ちがあるものだけ。onlyGather なら採集だけで作れる
+ * ものだけ）のうち、batch 皿に足りない食材がいちばん少ないレシピを狙い、その足りない食材を返す。足りない食材の
+ * ポイントが1つも出ていないレシピは大きく数える。同じなら新しく覚えたレシピ（実装 `now.ts` の gatherDish と同じ読み。
+ * 案内はコンロの台数ぶん。案内の無いふだんの遊びは1皿ぶん: 皿を切らさないことを先にする）
+ */
+function shortFoods(st, onlyGather, batch) {
   const k = st.k;
-  const i = freeIdx(st.shakePts, st.t);
-  const cost = v(k, "K-12").shake;
-  if (i < 0 || stamina(st) < cost) return 0;
-  st.shakePts[i] = st.t + v(k, "K-09").shakeMin * 60;
-  setStamina(st, stamina(st) - cost);
-  st.inv.shake += v(k, "K-10").perShake;
-  st.counts.gather++;
-  daily(st, "shake");
-  st.gatherValue += v(k, "K-57").buyback.basic * v(k, "K-10").perShake;
-  const sec = ASSUME.walkPick + ASSUME.actPick;
-  st.actSec.gather += sec;
-  intro(st, "shake");
-  return sec;
+  const staOk = stamina(st) >= v(k, "K-12").shake;
+  const out = new Set([...outPts(st, "pick"), ...(staOk ? outPts(st, "shake") : [])].map((p) => p.food));
+  let best = null, bn = Infinity;
+  for (const id of [...st.recipes].reverse()) {
+    const r = RECIPES.find((x) => x.id === id);
+    if (onlyGather ? r.reg > 0 : r.reg > 0 && st.inv.reg[r.city] < r.reg) continue;
+    let n = 0;
+    for (const [f, q] of Object.entries(r.foods)) {
+      const lack = Math.max(0, q * batch - (st.inv.food[f] ?? 0));
+      n += lack + (lack && !out.has(f) ? 1000 : 0);
+    }
+    if (n < bn) { bn = n; best = r; }
+  }
+  if (!best) return new Set();
+  return new Set(Object.entries(best.foods).filter(([f, q]) => q * batch > (st.inv.food[f] ?? 0)).map(([f]) => f));
+}
+
+/**
+ * **導入クエストの料理の課題（"n:cook:<回数>"）のあいだの案内**（実装 `site/components/game/v4/story/now.ts` の
+ * dishShort・gatherDish・gatherLead と同じ読み）。案内に従って遊ぶ人の形:
+ * - 採集だけで作れるレシピのどれかが、コンロの台数ぶん作れれば、台所へ作りに行く
+ * - 作れなければ、足りない食材（shortFoods）のポイントのうち、いちばん近いものを採る
+ * - 足りない食材のポイントが1つも出ていなくて、1皿でも作れれば作りに行く。作れなければ、出ているいちばん近いポイントを採る
+ *   （代わりの採集）
+ * 旅に出す・受け取るへは案内しない（`aim.ts` の isleActFits）ので、この課題のあいだは旅を回さない
+ */
+function guidedCook(st) {
+  const k = st.k, batch = stovesOf(k, st.persona.island.stoveTier);
+  for (const id of st.recipes) {
+    const r = RECIPES.find((x) => x.id === id);
+    if (r.reg === 0 && canMake(st, r, batch)) return doCook(st, canCook(st));
+  }
+  const short = shortFoods(st, true, batch);
+  const staOk = stamina(st) >= v(k, "K-12").shake;
+  const anyOut = [...short].some((f) => outPts(st, kindOf(f), new Set([f])).length && (kindOf(f) === "pick" || staOk));
+  const r = canCook(st);
+  if (!anyOut && r) return doCook(st, r);
+  const s = take(st, ["pick", "shake"], short) || take(st, ["pick", "shake"]);
+  if (s) return s;
+  // 揺する・掘るのポイントが出ていて、スタミナだけが足りないときは、作った料理を食べてから揺する（食べても作った回数は減らない）
+  if (outPts(st, "shake").length && stamina(st) < v(k, "K-12").shake) return eat(st);
+  return 0;
 }
 
 function doDine(st) {
@@ -638,7 +830,8 @@ function doDine(st) {
   if (i < 0) return 0;
   const street = Math.floor(i / v(k, "K-15").seatsPerStreet);
   const lv = lvOf(st, "gourmet");
-  const pool = dishPool(k, street, lv);
+  /* 出会えるのは、レシピ屋で買って物語を終えた料理だけ（V-C04-7・決定の記録 0092） */
+  const pool = dishPool(k, street, lv).filter((p) => st.owned.dishes.has(p.d.id));
   if (!pool.length) return 0;
   if (st.buff.nani > 0) st.buff.nani--; else st.seats[i] = st.t + v(k, "K-15").recoverMin * 60;
   setStamina(st, stamina(st) - cost);
@@ -735,7 +928,7 @@ function tripLens(st) {
 
 function openCities(st) {
   const c = v(st.k, "K-25").cities, lv = lvOf(st, "travel");
-  return CITIES.map((_, i) => i).filter((i) => lv >= c[i]);
+  return CITIES.map((_, i) => i).filter((i) => lv >= c[i] && st.owned.cities.has(i));
 }
 
 function chooseLen(st, gapSec) {
@@ -800,9 +993,8 @@ function receiveTrips(st) {
     if (!tr || tr.end > st.t) continue;
     st.trips[i] = null; n++;
     for (const c of tr.items) {
-      if (c === "pick") st.inv.pick++;
-      else if (c === "shake") st.inv.shake++;
-      else st.inv.reg[tr.city]++;
+      if (c === "reg") st.inv.reg[tr.city]++;
+      else addFood(st, c, 1);
       st.travelValue += c === "reg" ? v(k, "K-57").buyback.regional : v(k, "K-57").buyback.basic;
     }
     st.coins += tr.coins; add(st, "in", "trip", tr.coins); st.hobbyCoins.travel += tr.coins; st.travelValue += tr.coins;
@@ -858,10 +1050,18 @@ function sellSurplus(st, force) {
     if (!sellTo(st, dishValue(k, d.r, d.star), "shopDish", "cook")) break;
     st.inv.dish.shift(); sold++;
   }
-  while (st.inv.pick > keep.pick && sellTo(st, bb.basic, "shopIngredient", "gatherSale")) { st.inv.pick--; sold++; }
-  while (st.inv.shake > keep.shake && sellTo(st, bb.basic, "shopIngredient", "gatherSale")) { st.inv.shake--; sold++; }
+  // 食材は、いちばん多く持っているものから売る
+  for (const kind of ["pick", "shake"]) {
+    while (nOf(st, kind) > keep[kind] && sellTo(st, bb.basic, "shopIngredient", "gatherSale")) { st.inv.food[mostOf(st, kind)]--; sold++; }
+  }
   for (let c = 0; c < 6; c++) while (st.inv.reg[c] > keep.reg && sellTo(st, bb.regional, "shopIngredient", "travel")) { st.inv.reg[c]--; sold++; }
   return sold;
+}
+
+/** いちばん多く持っている食材（kind の） */
+function mostOf(st, kind) {
+  const row = kind === "pick" ? PICK_FOODS : SHAKE_FOODS;
+  return row.reduce((a, f) => ((st.inv.food[f] ?? 0) > (st.inv.food[a] ?? 0) ? f : a), row[0]);
 }
 
 function sellOneMedia(st) {
@@ -873,11 +1073,17 @@ function sellOneMedia(st) {
   return ASSUME.admin;
 }
 
-function buyRecipe(st) {
+/**
+ * レシピ屋でレシピを買う。低い段から。同じ段なら、地域の素材の要らないものから（手元の食材ですぐ作れる）。物語で開く
+ * レシピは並ばない（V-C03-7）。any でなければ、地域の素材の都市へまだ旅に出せないレシピは買わない（買っても作れない。
+ * 導入クエストの「レシピを買う」の手順だけは、案内のとおり作れなくても買う）
+ */
+function buyRecipe(st, any) {
   const k = st.k, lv = lvOf(st, "cook");
   if (!st.open.cook) return 0;
-  // 低い段から。同じ段なら、地域の素材の要らないものから（手元の食材ですぐ作れる）。物語で開くレシピは並ばない（V-C03-7）
-  const cand = RECIPES.filter((r) => !st.recipes.has(r.id) && !r.story && r.tier <= lv).sort((a, b) => a.tier - b.tier || a.reg - b.reg);
+  const reach = new Set(openCities(st));
+  const cand = RECIPES.filter((r) => !st.recipes.has(r.id) && !r.story && r.tier <= lv && (any || r.reg === 0 || reach.has(r.city)))
+    .sort((a, b) => a.tier - b.tier || a.reg - b.reg);
   for (const r of cand) {
     const price = v(k, "K-33").byTier[r.tier - 1];
     if (st.coins < price + ASSUME.coinReserve) return 0;
@@ -887,6 +1093,41 @@ function buyRecipe(st) {
     return ASSUME.admin;
   }
   return 0;
+}
+
+/**
+ * 旅歩きの棚から行き先を買う（決定の記録 0092・V-C02-2。安い順。物語の手順の秒は数えない）。
+ * @param {object} st 遊ぶ人
+ * @return {number} 使った秒
+ */
+function buyTrip(st) {
+  const k = st.k, lv = lvOf(st, "travel"), c = v(k, "K-25").cities;
+  if (!st.open.travel) return 0;
+  const i = CITIES.map((_, j) => j).find((j) => !st.owned.cities.has(j) && lv >= c[j]);
+  if (i === undefined) return 0;
+  const price = v(k, "K-33").trip[i];
+  if (st.coins < price + ASSUME.coinReserve) return 0;
+  st.coins -= price; add(st, "out", "trip", price);
+  st.owned.cities.add(i);
+  return ASSUME.admin;
+}
+
+/**
+ * 美食家の棚から料理を買う（決定の記録 0092・V-C04-7。出会える習熟度の低い順・安い順）。
+ * @param {object} st 遊ぶ人
+ * @return {number} 使った秒
+ */
+function buyDish(st) {
+  const k = st.k, lv = lvOf(st, "gourmet"), G = v(k, "K-37");
+  if (!st.open.gourmet) return 0;
+  const all = STREETS.flatMap((s) => s.dishes).filter((d) => lv >= G.unlockLv[d.rarity] && !st.owned.dishes.has(d.id));
+  const d = all.sort((a, b) => G.unlockLv[a.rarity] - G.unlockLv[b.rarity])[0];
+  if (!d) return 0;
+  const price = v(k, "K-33").dish[d.rarity];
+  if (st.coins < price + ASSUME.coinReserve) return 0;
+  st.coins -= price; add(st, "out", "dish", price);
+  st.owned.dishes.add(d.id);
+  return ASSUME.admin;
 }
 
 function adoptPet(st) {
@@ -925,9 +1166,9 @@ function choose(st, t1, nextGap) {
   const now = introNow(st);
   if (now === "sellShop" && st.open.cook) {
     if (st.inv.dish.length && sellTo(st, dishValue(k, st.inv.dish[0].r, st.inv.dish[0].star), "shopDish", "cook")) { st.inv.dish.shift(); intro(st, "sellShop"); return ASSUME.admin; }
-    if (st.inv.pick && sellTo(st, v(k, "K-57").buyback.basic, "shopIngredient", "gatherSale")) { st.inv.pick--; intro(st, "sellShop"); return ASSUME.admin; }
+    if (nOf(st, "pick") && sellTo(st, v(k, "K-57").buyback.basic, "shopIngredient", "gatherSale")) { st.inv.food[mostOf(st, "pick")]--; intro(st, "sellShop"); return ASSUME.admin; }
   }
-  if (now === "buyRecipe") { const s = buyRecipe(st); if (s) return s; }
+  if (now === "buyRecipe") { const s = buyRecipe(st, true); if (s) return s; }
   if (now === "adoptPet") { const s = adoptPet(st); if (s) return s; }
   if (now === "sellMedia") { const s = sellOneMedia(st); if (s) return s; }
   if (now === "shake") { const s = doShake(st); if (s) return s; }
@@ -944,6 +1185,10 @@ function choose(st, t1, nextGap) {
   if (now === "cook2") {
     const r = canCook(st, true); if (r) return doCook(st, r);
   }
+  // 料理の課題のあいだは、案内（台所と採集ポイントだけを指す）に従う。案内に何も出ないとき（出ているポイントが無く、
+  // 作れる皿も無い）だけ、開いているほかの趣味（旅に出す・受け取る。デイリーで先に開いた趣味）をする
+  const cookStep = now && /^n:cook:/.test(now) && st.open.cook;
+  if (cookStep) { const s = guidedCook(st); if (s) return s; }
   // 1. 受け取る
   let s = receiveTrips(st); if (s) return s;
   s = receiveEdits(st); if (s) return s;
@@ -971,8 +1216,8 @@ function choose(st, t1, nextGap) {
   }
   // 皿を切らさない（スタミナが尽きてから作り始めると、拾う採集の戻りを待つことになる）
   if (st.inv.dish.length < 2) { const r0 = canCook(st); if (r0) return doCook(st, r0); }
-  // 拾う食材を切らさない（出ているポイントを、戻りしだい拾う。まとめて拾うと、まとめて待つことになる）
-  if (st.inv.pick < 6) { s = doPick(st); if (s) return s; }
+  // 料理に足りない拾う食材を切らさない（出ているポイントを、戻りしだい拾う。まとめて拾うと、まとめて待つことになる）
+  { const sh = shortFoods(st, false, 1); if (sh.size) { s = take(st, ["pick"], sh); if (s) return s; } }
   // 時間短縮（広告）: 出ている旅が、この回のうちに戻らないときに1回使う（K-65）
   if (st.persona.ads && st.trips.some((tr) => tr && tr.end > st.t)) { const s2 = watchAd(st); if (s2) return s2; }
   const media = pol === "gourmetMax" ? [doDine] : pol === "photoMax" ? [doPhoto, doDine]
@@ -984,11 +1229,12 @@ function choose(st, t1, nextGap) {
   }
   const r = canCook(st);
   if (r) return doCook(st, r);
-  s = doShake(st); if (s && (stamina(st) >= minCost + v(k, "K-12").shake || !(st.open.gourmet || st.open.photo))) return s;
-  if (s) return s;
-  s = doPick(st); if (s) return s;
+  // 揺する・掘る → 拾う。料理に足りない食材のポイントを先に、無ければいちばん近いもの（売る分）
+  const sh = shortFoods(st, false, 1);
+  s = take(st, ["shake"], sh) || doShake(st); if (s) return s;
+  s = take(st, ["pick"], sh) || doPick(st); if (s) return s;
   // 揺する・掘るの場所が空いていて、スタミナだけが足りないときは、料理を食べてから揺する
-  if (freeIdx(st.shakePts, st.t) >= 0 && stamina(st) < v(k, "K-12").shake) { s = eat(st); if (s) return s; }
+  if (outPts(st, "shake").length && stamina(st) < v(k, "K-12").shake) { s = eat(st); if (s) return s; }
   return doRest(st);
 }
 
@@ -1017,8 +1263,8 @@ function idleWhy(st) {
   const sta = stamina(st) < Math.min(v(k, "K-12").dine, v(k, "K-12").photo) ? "sta0" : "sta+";
   const seat = freeIdx(st.seats, st.t) >= 0 ? "seat" : "noseat";
   const opp = freeIdx(st.opps, st.t) >= 0 ? "opp" : "noopp";
-  const ing = `p${Math.min(st.inv.pick, 9)}s${Math.min(st.inv.shake, 9)}r${st.inv.reg.reduce((a, b) => a + b, 0) > 0 ? 1 : 0}`;
-  return `${sta} ${seat} ${opp} dish${Math.min(st.inv.dish.length, 5)} ${ing}`;
+  const ing = `p${Math.min(nOf(st, "pick"), 9)}s${Math.min(nOf(st, "shake"), 9)}r${st.inv.reg.reduce((a, b) => a + b, 0) > 0 ? 1 : 0}`;
+  return `${sta} ${seat} ${opp} dish${Math.min(st.inv.dish.length, 5)} ${ing} ${introNow(st) ?? "-"}`;
 }
 
 /* ------------------------------------------------------------ 回す */
@@ -1065,6 +1311,7 @@ export function simulate(k, persona0, seed) {
     const S = list[si];
     const nextGap = si + 1 < list.length ? list[si + 1].t0 : S.t1 + DAY;
     st.t = S.t0;
+    st.pos = KITCHEN;
     advanceEdits(st, st.t);
     const rollDaily = () => { if (persona.daily && (!st.daily || st.daily.day !== gameDay(k, st.t))) newDaily(st, gameDay(k, st.t)); };
     rollDaily();
@@ -1075,7 +1322,10 @@ export function simulate(k, persona0, seed) {
     const picks0 = st.counts.gather;
     let run = 0;
     while (st.t < S.t1) {
+      st.gathered = false;
       const dur = choose(st, S.t1, nextGap);
+      // 採集でない行動のあとは、台所（島の行き来のまん中）に居るとみる
+      if (dur && !st.gathered) st.pos = KITCHEN;
       if (!dur) {
         if (persona.policy === "logout") break;   // 受け取りと仕込みが終わったら閉じる（何もできない時間に数えない）
         m.idle += ASSUME.tick; run += ASSUME.tick; m.maxRun = Math.max(m.maxRun, run);
@@ -1083,7 +1333,7 @@ export function simulate(k, persona0, seed) {
         st.t += ASSUME.tick;
       } else {
         run = 0;
-        st.t += Math.max(ASSUME.tick, Math.ceil(dur / ASSUME.tick) * ASSUME.tick);
+        st.t += Math.max(ASSUME.tick, Math.ceil(dur));
       }
       advanceEdits(st, st.t);
       rollDaily();
@@ -1097,6 +1347,8 @@ export function simulate(k, persona0, seed) {
     while (adoptPet(st));
     storyTick(st);
     while (buyRecipe(st));
+    while (buyTrip(st));
+    while (buyDish(st));
     sellSurplus(st, false);
     m.picks = st.counts.gather - picks0;
     m.queueAtClose = editBusy(st);

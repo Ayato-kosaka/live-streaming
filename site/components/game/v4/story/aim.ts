@@ -17,14 +17,13 @@
 
 import { keeperStand } from "../../keepers";
 import type { XY } from "../../islands/types";
-import { GATHER4, ISLAND4, RESTS4, placeOf, restNear, type DistrictId4 } from "../district";
+import { GATHER4, GATHER_FOODS4, ISLAND4, RESTS4, placeOf, restNear, type DistrictId4 } from "../district";
 import { waitLeft } from "./left";
+import { stepOf, storyLabel } from "./items";
 import {
   ISLE_WORDS,
   NPCS,
-  STEPS,
   STORY_WHY,
-  chapterLabel,
   goLead,
   guideAct,
   talkAct,
@@ -56,7 +55,7 @@ export type StoryNow = {
 };
 
 /** 採集ポイント（口の `gather.points` のうち、ここが読む所） */
-export type PointNow = { kind: string; spot: number };
+export type PointNow = { kind: string; spot: number; food?: string };
 
 /** 判断に要る、いまの島のようす */
 export type Here = {
@@ -70,6 +69,8 @@ export type Here = {
   district: DistrictId4 | null;
   /** 出ている採集ポイント */
   points: readonly PointNow[];
+  /** いま要る食材（手順の料理の足りない材料。`now.ts` の `needFoods`。決まらなければ無いか空） */
+  need?: readonly string[];
 };
 
 /* ======================================================= 章の骨組み */
@@ -80,17 +81,19 @@ export type Here = {
  */
 export const CHAPTER_STEPS: Readonly<Record<string, readonly string[]>> = {
   c1: ["talk:bird.c1", "memory:c1", "go:hostel", "talk:nextlevel.c1", "k77:pick", "k77:shake", "talk:nextlevel.c1end"],
-  c2: ["go:busstop", "talk:takashi.c2", "k77:dispatch", "memory:c2", "talk:takashi.c2end"],
+  c2: ["go:busstop", "talk:takashi.c2", "memory:trip:tirana.2", "k77:dispatch", "memory:c2", "talk:takashi.c2end"],
   c3: [
-    "go:kitchen", "talk:chef.c3", "reward:recipe:assassins-pasta", "k77:cook", "talk:nextlevel.c3", "memory:c3", "k77:eat",
-    "open:book", "wear:dish", "k77:receiveTrip", "talk:chef.c3end",
+    "go:kitchen", "talk:chef.c3", "reward:recipe:assassins-pasta", "memory:recipe:assassins-pasta.5", "k77:cook",
+    "memory:recipe:assassins-pasta.8", "talk:nextlevel.c3", "memory:c3", "k77:eat", "open:book", "wear:dish", "k77:receiveTrip",
+    "memory:recipe:raisin-walnut-bread.1", "memory:recipe:raisin-walnut-bread.3", "memory:recipe:raisin-walnut-bread.6",
+    "talk:chef.c3end",
   ],
   c4: [
     "talk:nextlevel.c4", "tap:dishes", "memory:c4", "k77:sellShop", "go:market", "go:recipe", "talk:fred.c4", "k77:buyRecipe",
     "k77:n:cook:40", "open:level", "talk:nextlevel.c4end", "choose",
   ],
   c5g: [
-    "talk:nextlevel.c5g", "go:diner", "k77:media1", "memory:c5g", "go:rest", "go:edit", "k77:enqueue", "k77:receiveEdit",
+    "talk:nextlevel.c5g", "reward:dish:sufllaqe", "memory:dish:sufllaqe.2", "go:diner", "k77:media1", "memory:c5g", "go:rest", "go:edit", "k77:enqueue", "k77:receiveEdit",
     "talk:takashi.c5", "k77:trip2city", "open:daily", "talk:nextlevel.c5end",
   ],
   c5p: [
@@ -98,14 +101,14 @@ export const CHAPTER_STEPS: Readonly<Record<string, readonly string[]>> = {
     "talk:takashi.c5", "k77:trip2city", "open:daily", "talk:bird.c5end",
   ],
   c6: [
-    "talk:nextlevel.c6", "k77:media2", "k77:sellMedia", "open:buffs", "k77:cook2", "talk:takashi.c6", "k77:dispatch2", "memory:c6",
+    "talk:nextlevel.c6", "reward:dish:sufllaqe", "memory:dish:sufllaqe.2", "k77:media2", "k77:sellMedia", "open:buffs", "k77:cook2", "talk:takashi.c6", "k77:dispatch2", "memory:c6",
     "talk:takashi.c6end",
   ],
   c7: [
     "talk:bird.c7", "go:store", "go:diner-back", "talk:kitten.c7", "memory:c7", "go:petshop", "k77:adoptPet", "k77:petCare",
     "wear:pet", "talk:bird.c7end",
   ],
-  bread: [
+  "recipe:hottarakashi-bread": [
     "talk:fred.bread", "memory:bread1", "go:market", "own:flour:2", "go:kitchen", "talk:chef.bread", "quiz:water", "tap:knead",
     "wait:ferment", "tap:lid", "memory:bread2", "wait:rest", "tap:bake", "memory:bread3", "reward:recipe:hottarakashi-bread",
   ],
@@ -115,12 +118,12 @@ export const CHAPTER_STEPS: Readonly<Record<string, readonly string[]>> = {
 
 /** 手順の種類（台本に無い id は null） */
 export function kindOf(step: string): StepScript["kind"] | null {
-  return Object.hasOwn(STEPS, step) ? STEPS[step].kind : null;
+  return stepOf(step)?.kind ?? null;
 }
 
 /** 手順の台本を、種類を決めて引く */
 function scriptOf<K extends StepScript["kind"]>(step: string, kind: K): Extract<StepScript, { kind: K }> | null {
-  const s = Object.hasOwn(STEPS, step) ? STEPS[step] : null;
+  const s = stepOf(step);
   return s && s.kind === kind ? (s as Extract<StepScript, { kind: K }>) : null;
 }
 
@@ -159,7 +162,7 @@ export function bandStep(story: StoryNow): StepNow | null {
  * @return 字（台本に無い手順は null）
  */
 export function actOf(st: StepNow): string | null {
-  const s = Object.hasOwn(STEPS, st.step) ? STEPS[st.step] : null;
+  const s = stepOf(st.step);
   if (!s) return null;
   switch (s.kind) {
     case "guide":
@@ -219,7 +222,7 @@ export function standOf(who: Who): XY | null {
 
 /**
  * **導入クエストの行動をする場所**（鍵は `k77:` を除いた行動と `choose`）。場所の ID か、次の決まり:
- * `gather:<種類>` は出ている採集ポイントのうち宿にいちばん近いもの、`media:chosen` は選んだ趣味の場所（第5話の
+ * `gather:<種類>` は出ている採集ポイントのうち、いま要る食材（`Here.need`。`now.ts` の `needFoods`）のポイントで宿の戸口（場所の ID `hostel`。島に名前は出さず、行き方にも出さない。VU-38）にいちばん近いもの（要る食材が決まらないか、そのポイントが出ていなければ食材を問わず近いもの）、`media:chosen` は選んだ趣味の場所（第5話の
  * 分かれ）、`media:remaining` は選ばなかった趣味の場所。**確かでないものは null**（間違った印より、印なし）。
  *
  * - 食べる（`eat`）は持ち物の板でする（VU-32。島に行き先を持たない。板の入口は `now.ts` の `BOARD_STEPS`）。美食家の店で食べるのは `media1` / `media2`
@@ -262,23 +265,34 @@ function placeAim(id: string): Aim | null {
 /** 点の行き先 */
 const pointAim = (at: XY | null | undefined): Aim | null => (at ? { route: at, at } : null);
 
-/** 出ている採集ポイントのうち、宿にいちばん近いもの（無ければ null） */
-function gatherAim(kind: string, points: readonly PointNow[]): Aim | null {
+/** ポイントの食材（口の `food`。無ければ島の場所ごとの表 `GATHER_FOODS4`） */
+function foodOf(p: PointNow): string | undefined {
+  return p.food ?? (GATHER_FOODS4 as Record<string, readonly string[] | undefined>)[p.kind]?.[p.spot];
+}
+
+/** 出ている採集ポイントのうち、宿の戸口（場所の ID `hostel`。帯では「乗り場の近く」と言う。VU-43）にいちばん近いもの（無ければ null） */
+function gatherAim(kind: string | null, points: readonly PointNow[], need: readonly string[] = []): Aim | null {
+  /* `kind` が null なら種類を問わない。いま要る食材（`need`）が決まっていれば、その食材のポイントのうち近いもの。
+     要る食材のポイントが1つも出ていないとき・要る食材が決まらないときだけ、食材を問わず近いもの */
   const inn = placeOf("hostel")?.at;
-  const spots = (GATHER4 as Record<string, readonly XY[] | undefined>)[kind];
-  if (!inn || !spots) return null;
-  let best: XY | null = null;
-  let bestD = Infinity;
-  for (const p of points) {
-    const at = p.kind === kind ? spots[p.spot] : undefined;
-    if (!at) continue;
-    const d = Math.hypot(at[0] - inn[0], at[1] - inn[1]);
-    if (d < bestD) {
-      best = at;
-      bestD = d;
+  if (!inn) return null;
+  const pick = (want: (p: PointNow) => boolean): XY | null => {
+    let best: XY | null = null;
+    let bestD = Infinity;
+    for (const p of points) {
+      if ((kind !== null && p.kind !== kind) || !want(p)) continue;
+      const at = (GATHER4 as Record<string, readonly XY[] | undefined>)[p.kind]?.[p.spot];
+      if (!at) continue;
+      const d = Math.hypot(at[0] - inn[0], at[1] - inn[1]);
+      if (d < bestD) {
+        best = at;
+        bestD = d;
+      }
     }
-  }
-  return pointAim(best);
+    return best;
+  };
+  const fit = need.length ? pick((p) => need.includes(foodOf(p) ?? "")) : null;
+  return pointAim(fit ?? pick(() => true));
 }
 
 /**
@@ -293,9 +307,9 @@ function gatherAim(kind: string, points: readonly PointNow[]): Aim | null {
  * @param done 終えた章（選ばなかった趣味を決めるのに使う）
  * @return 行き先（無ければ null）
  */
-export function aimOf(st: StepNow | null, here: Pick<Here, "district" | "points">, done: readonly string[] = []): Aim | null {
+export function aimOf(st: StepNow | null, here: Pick<Here, "district" | "points" | "need">, done: readonly string[] = []): Aim | null {
   if (!st) return null;
-  const s = Object.hasOwn(STEPS, st.step) ? STEPS[st.step] : null;
+  const s = stepOf(st.step);
   if (!s) return null;
   switch (s.kind) {
     case "talk":
@@ -308,9 +322,14 @@ export function aimOf(st: StepNow | null, here: Pick<Here, "district" | "points"
     }
     case "guide": {
       const ev = st.step.startsWith("k77:") ? st.step.slice("k77:".length) : st.step;
+      const need = here.need ?? [];
+      if (need.length && COOKING.test(st.step)) {
+        const g = gatherAim(null, here.points, need);
+        if (g) return g;
+      }
       const to = Object.hasOwn(GUIDE_AT, ev) ? GUIDE_AT[ev] : null;
       if (!to) return null;
-      if (to.startsWith("gather:")) return gatherAim(to.slice("gather:".length), here.points);
+      if (to.startsWith("gather:")) return gatherAim(to.slice("gather:".length), here.points, need);
       if (to === "media:chosen") {
         return st.chapter === "c5g" ? placeAim(MEDIA_AT.gourmet) : st.chapter === "c5p" ? placeAim(MEDIA_AT.photo) : null;
       }
@@ -484,7 +503,7 @@ export function wantOf(story: StoryNow, here: Here): Want | null {
  */
 export function wantLabel(w: Want): string {
   if (w.kind === "talk" || w.kind === "recall") return talkAct(w.who);
-  const s = STEPS[w.st.step];
+  const s = stepOf(w.st.step)!;
   if (s.kind === "wear") return ISLE_WORDS.wear;
   return actOf(w.st) ?? "";
 }
@@ -525,18 +544,63 @@ export type IsleAct =
  *   先に出ていた（受入の巡回 2026-12-15）
  * - 導入の「拾う」「揺する」（第1話。手で1回やらせる）のあいだは、その種類の採集ポイントだけ（揺する所の「掘る」も含む。
  *   帯は「木を揺するか、土を掘る」）
- * - ほか（長く続く手順・待つ・画面を開く・身に付ける・帯の無い人）は、島のボタンをそのまま出す（遊び場をふさがない）
+ * - 料理を作る手順（第3話のパスタ・第4話の料理の回数・第6話の2つ目のレシピ）のあいだは、宿の台所と採集ポイントだけ
+ *   （決めるボタンは「料理を作る」の1つ。島の外へ出るボタン・ほかの施設・住人と話すを出さない。まとめ役の決定 2026-12-16 の3。
+ *   料理の回数のあいだ「やってほしいことへ」が出て、島の外のページへ出ていた）。施設は押して入れる（売店は自由に使える）
+ * - ほか（待つ・画面を開く・身に付ける・帯の無い人）は、島のボタンをそのまま出す（遊び場をふさがない）
+ * - **住人と「話す」は、どの手順のあいだも出す**（物語の手順のあいだも島を自由に歩き、住人と話せる。オーナー 2026-12-16 #384
+ *   「チュートリアル中に住人と話せない」）。その場でしかできない物語の手順（物語の相手と話す・行き先で押す。物語の層の `claim` の
+ *   `here`）と、物語の手順が求める島の操作（揺する・拾う・行動の場所の施設。下の `storyAsks`）は、島の画面が住人の「話す」より
+ *   先に出す（`Isle4.tsx`）
  * @param story 物語の欄（無ければ出す）
  * @param act 島のボタン
  * @return 出してよいか
  */
 export function isleActFits(story: StoryNow | null | undefined, act: IsleAct): boolean {
+  if (act.kind === "folk") return true;
   const st = story ? bandStep(story) : null;
   if (!st) return true;
   const k = kindOf(st.step);
   if (k !== null && ONLY_STORY.has(k)) return false;
   if (st.step === "k77:pick" || st.step === "k77:shake") return act.kind === "gather" && act.point === st.step.slice("k77:".length);
+  if (COOKING.test(st.step)) return act.kind === "gather" || (act.kind === "spot" && act.id === "kitchen");
   return true;
+}
+
+/** 料理を作る物語の手順（第3話の作る・第4話の料理の回数・第6話の2つ目のレシピ。`now.ts` の `COOK_STEP` と同じ） */
+export const COOKING = /^k77:(cook|cook2|n:cook:\d+)$/;
+
+/**
+ * **島のボタンが、いまの物語の手順の求める操作か**（求める操作は、近くの住人の「話す」より先に決めるボタンに出す。
+ * `Isle4.tsx`）。第3話「コンロで料理を作る」で、帯が「オリーブを揺する」なのに、揺する所のそばの住人の「話す」が決めるボタンを
+ * 取ると「揺する」が押せない。乗り場の「旅に出る」も、そばを歩く住人の「話す」にふさがれていた（受入の巡回 npc-folk 2026-12-16）。
+ * - 第1話の「拾う」「揺する」: その種類の採集ポイント（`isleActFits` が種類を絞る）
+ * - 料理を作る手順（`COOKING`）: 採集ポイント（足りない食材を採る）と宿の台所
+ * - 1回で済む導入クエストの行動（旅に出す・レシピを買う・売店で売る…）: 行動の場所の施設（`aimOf` の行き先）
+ * - ほか（住人と話す・待つ・画面を開く・帯の無い人）は求めない（住人の「話す」を先に出す。チュートリアル中も住人と話せる。#384）
+ * 物語の相手と話す・台所で押すは、物語の層が借りるボタン（`claim` の `here`）が受け持つ（ここでは見ない）
+ * @param story 物語の欄
+ * @param act 島のボタン
+ * @param here いまのようす（行動の場所を引くのに使う）
+ * @param spotOf 場所の ID → 遊び場の鍵（`Isle4.tsx` の表。無ければ場所の ID のまま）
+ * @param to 帯・印が帯の手順の代わりに指す行き先（2つ目の街へ旅に出す手順で、行ける街が1つのときのレシピ屋。`now.ts` の
+ *   `tripAim`）。無ければ帯の手順の行き先
+ * @return 求める操作か
+ */
+export function storyAsks(
+  story: StoryNow | null | undefined,
+  act: IsleAct,
+  here: Pick<Here, "district" | "points">,
+  spotOf: (place: string) => string | undefined = (p) => p,
+  to: Aim | null = null,
+): boolean {
+  if (act.kind === "folk" || !story || !isleActFits(story, act)) return false;
+  const st = bandStep(story);
+  if (!st) return false;
+  if (st.step === "k77:pick" || st.step === "k77:shake" || COOKING.test(st.step)) return true;
+  if (act.kind !== "spot" || kindOf(st.step) !== "guide") return false;
+  const a = to ?? aimOf(st, here, story.done);
+  return !!a && typeof a.route === "string" && (spotOf(a.route) ?? a.route) === act.id;
 }
 
 /* ======================================================= 板を開く・身に付ける */
@@ -595,7 +659,7 @@ export function doneLine(got: SteppedNow | null | undefined): string | null {
     const r = scriptOf(`reward:recipe:${got.recipe}`, "reward");
     return `${r ? r.recipe : got.recipe}のレシピが開きました。`;
   }
-  if (got.finished) return `${chapterLabel(got.chapter)}、おしまい。`;
+  if (got.finished) return `${storyLabel(got.chapter)}、おしまい。`;
   return null;
 }
 

@@ -70,6 +70,7 @@ import {rng} from "./daily";
 import {pickIndex, type Rarity4} from "./gourmet";
 import {K} from "./k.gen";
 import {type World4} from "./level";
+import {itemDone4, itemStarted4, storyId4} from "./items";
 import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
 import {endPlay, playsLeft, stepPlay, type StepOut} from "./play";
 import {starCap} from "./quality";
@@ -145,6 +146,38 @@ export function builtOf(world: World4): Landmark4[] {
 }
 
 /**
+ * **布を外して、物語を終えた名所**（撮れる名所。V-F01-1。決定の記録 0092）。
+ * @param {Life4} s 書類
+ * @param {World4} world 島の様子
+ * @return {Set<string>} 名所の予定地の id
+ */
+export function unveiledOf4(s: Life4, world: World4): Set<string> {
+  return new Set(builtOf(world).map((m) => m.plot.id)
+    .filter((id) => itemDone4(s, storyId4("landmark", id))));
+}
+
+/** 建った名所1つの布の様子（`veil`: 布をかぶっている・`story`: 布を外して物語のあいだ） */
+export type Veil4 = {id: string; state: "veil" | "story"};
+
+/**
+ * **まだ撮れない、建った名所の布の様子**（本人ごと。建った名所は布をかぶって立ち、布を外すと物語が始まる。
+ * V-F01-1）。物語を終えた名所（撮れる名所）は返さない（撮っているあいだに、撮れる名所の id を口から
+ * 返さない。LK-1）。
+ * @param {Life4} s 書類
+ * @param {World4} world 島の様子
+ * @return {Veil4[]} 建つ順
+ */
+export function veilsOf4(s: Life4, world: World4): Veil4[] {
+  const out: Veil4[] = [];
+  for (const m of builtOf(world)) {
+    const S = storyId4("landmark", m.plot.id);
+    if (itemDone4(s, S)) continue;
+    out.push({id: m.plot.id, state: itemStarted4(s, S) ? "story" : "veil"});
+  }
+  return out;
+}
+
+/**
  * その名所が開く習熟度（K-39 の `unlockLvStep`。K-51 の上限で頭打ちにして、どの名所もいつかは開く）。
  * @param {number} order 建つ順の番号
  * @return {number} レベル
@@ -158,14 +191,18 @@ export function unlockLv(order: number): number {
  * **撮る対象の候補と重み**（K-39。試算の `landmarkPool` と同じ式）。
  * @param {World4} world 島の様子
  * @param {number} lv 名所写真家の習熟度
+ * @param {Set<string> | null} owned 布を外して物語を終えた名所（null なら絞らない）
  * @return {{m: Landmark4, w: number}[]} 候補と重み
  */
 export function landmarkPool4(
   world: World4,
   lv: number,
+  owned: ReadonlySet<string> | null = null,
 ): {m: Landmark4; w: number}[] {
   const L = K["K-39"];
   return builtOf(world)
+    /* 撮れるのは、布を外して物語を終えた名所だけ（V-F01-1。決定の記録 0092） */
+    .filter((m) => !owned || owned.has(m.plot.id))
     .filter((m) => lv >= unlockLv(m.order))
     .map((m) => ({m, w: L.weights[m.rarity] *
       (1 + L.newerWeightBonus * m.order)}));
@@ -443,7 +480,7 @@ export function startPhoto(
   if (!s.play?.photo && !builtOf(world).length) return {why: "no-landmark"};
   return beginPaid(s, "photo", "photo", now, () => {
     const lv = photoLevel(s);
-    const pool = landmarkPool4(world, lv);
+    const pool = landmarkPool4(world, lv, unveiledOf4(s, world));
     if (!pool.length) return {why: "no-landmark"};
     const ms = recoverMs("shot");
     const size = sizeOf("shot");
@@ -643,6 +680,8 @@ export type PhotoView4 = {
   ready: boolean;
   /** いまの習熟度で撮れる名所の数 */
   pool: number;
+  /** 建った名所の布の様子（本人ごと。布を外すと物語が始まる。V-F01-1） */
+  veils: Veil4[];
   /** 撮影の機会（V-C07-1） */
   chances: {free: number; size: number; nextAt: number | null};
   /** なにこれオーディオガイドの残りの回数（効いていなければ 0） */
@@ -695,7 +734,8 @@ export function photoView(s: Life4, world: World4, now: number): PhotoView4 {
     cost: staminaCost("photo"),
     canPay: canPay(s, "photo", now),
     ready: builtOf(world).length > 0,
-    pool: landmarkPool4(world, lv).length,
+    pool: landmarkPool4(world, lv, unveiledOf4(s, world)).length,
+    veils: veilsOf4(s, world),
     chances: {free: st.free, size: sizeOf("shot"), nextAt: st.nextAt},
     guide: audioGuideLeft(s),
     playsLeft: playsLeft(s, now),

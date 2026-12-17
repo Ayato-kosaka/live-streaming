@@ -28,6 +28,8 @@
 - EC2 の一括（`ec2-batch`）は `legend_art.py` の `ec2_batch` に乗る（繋ぎ直し・断りの試し直し・混雑の休み・
   ログイン切れとプロジェクトの外で `STOP`）。こちらが足すのは、同じ会話の続きへ送ること（`threads.json`）だけ。
   札は `ec2-queue hold chatgpt`（一括の pid に付き、終われば外れる。idle-stop の30分の止めはそのまま効く）
+- 焼きの整え（頼み書きの品に書く）: `trim_haze`（縁の外の靄を落とす）・`alpha_step`（半端な alpha を丸める）・
+  `solid_thin`（N。細い鉄の飾りが丸ごと alpha N〜249 で来た絵の、その線を不透明にする。trim_haze より先）
 - `take` は 持ち帰り（透過のまま webp q95）→ `bake` → `check` まで
 - `bake`: 透過が来なければ `cutout.py` で白い地を抜く → `tidy.py` と同じ整え（alpha 250 以上を 255・薄い粒を捨てる・
   切り抜き・余白 24）→ **足もとの接地影を #4A5578 に塗り直し、濃い側を 45% にそろえる**（ChatGPT の影は薄い藤色で
@@ -683,6 +685,26 @@ def trim_haze(arr):
     return out, int(far.sum()) + dropped_specks
 
 
+def solid_thin(arr, n: int):
+    """細い飾り（あずまやの鉄の唐草・手すり）を不透明にする: ChatGPT の透過では細い線が丸ごと alpha 200〜249 で来て、
+    不透明（250 以上）の画素から離れるので、A7 の「影でない半端な alpha」に数えられ、trim_haze では線ごと消える。
+    trim_haze が落とすもの（境目のなめらかさの幅より外の半端な alpha で、接地影でないもの）のうち、alpha n 以上だけを
+    255 にする。n より薄い靄はそのまま（trim_haze で落とす）→ (整えた配列, 不透明にした画素の数)"""
+    import numpy as np
+    from scipy import ndimage as ndi
+    al = arr[..., 3]
+    b = obj_box(al)
+    if b is None:
+        return arr, 0
+    oh = b[3] - b[1] + 1
+    part = (al > NOISE_A) & (al < 250)
+    far = part & (ndi.distance_transform_edt(al < 250) > max(2.5, oh * 0.005)) & ~shadow_mask(arr)
+    hit = far & (al >= n)
+    out = arr.copy()
+    out[..., 3][hit] = 255
+    return out, int(np.count_nonzero(hit))
+
+
 def transparent_enough(arr) -> float:
     """縁の何割が地か。ChatGPT の透過は地に alpha 1〜4 が散るので、NOISE_A 以下を地と数える。
     == 0 で数えると透過で来た絵を「白い地」とみなし、黒い地ごと不透明にしてしまう"""
@@ -856,6 +878,9 @@ def bake(spec, cat, root, work, only=None, concept_out: Path | None = None) -> i
             arr[..., 3][arr[..., 3] <= NOISE_A] = 0   # 透過で来た絵の地のざらつき（見えない）を消す
         arr, dropped = tidy_rgba(arr)
         it = spec.get("items", {}).get(s["key"], {})
+        if it.get("solid_thin"):
+            # 細い鉄の飾りが丸ごと半端な alpha で来た絵（2026-12-15 第3便 あずまや A7 0.27%）: その線を不透明に。trim_haze より先
+            arr, rec["thin_solid"] = solid_thin(arr, int(it["solid_thin"]))
         if it.get("trim_haze"):
             # 切り抜きの縁の外に残った靄（ChatGPT が透過の絵の縁に付ける alpha 1〜20 の光の輪）を落とす。境目のなめらかさの幅
             # （A7 と同じ tol）より外の半端な alpha だけで、接地影は残す（2026-12-09 第5周 売店の棚の帯 A7 3.9%）

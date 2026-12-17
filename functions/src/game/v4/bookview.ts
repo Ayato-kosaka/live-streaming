@@ -131,6 +131,16 @@ export type BookItem4 = {
   n?: number;
   /** 作ろうとして失敗したことがある（料理） */
   failed?: true;
+  /**
+   * レシピを持っているが、まだ作っていない料理（料理の部だけ）。図鑑には載っていない（`at` は null）が、
+   * 影絵にしない（鍵を返す）。開いたレシピと開いていないレシピを、図鑑で一目で分けるため（#384 ⑭）
+   */
+  own?: true;
+  /**
+   * まだ開いていないレシピの開き方（料理の部の影絵だけ）。`story` は章が渡す（`CHAPTER_ITEMS4.recipe`）、
+   * `shop` はレシピ屋で買う。どの料理かは明かさない（鍵・名前は返さない）
+   */
+  how?: "shop" | "story";
   /** 元になった配信（料理は画面が料理の記録から引く） */
   src?: StreamSrc4 & {t?: number};
   /** 素材の絵（外食・名所） */
@@ -180,8 +190,11 @@ function veil(items: BookItem4[]): BookItem4[] {
   return items.map((x) => {
     const kids = x.items ? {items: veil(x.items)} : {};
     if (x.at !== null) return {...x, ...kids};
-    return {key: null, at: null, ...(x.failed ? {failed: true as const} : {}),
-      ...kids};
+    const failed = x.failed ? {failed: true as const} : {};
+    /* 持っているレシピは、作る前でも鍵だけ返す（名前と絵は画面が料理の記録から引く） */
+    if (x.own) return {key: x.key, at: null, own: true as const, ...failed};
+    return {key: null, at: null, ...failed,
+      ...(x.how ? {how: x.how} : {}), ...kids};
   });
 }
 
@@ -198,18 +211,26 @@ function g141(items: BookItem4[]): BookItem4[] {
 }
 
 /**
- * 料理の部（作った料理・最高品質・失敗の記録）。並びはレシピの値段の順。
+ * 料理の部（作った料理・最高品質・失敗の記録）。並びはレシピの値段の順で、まだ作っていないものは、
+ * 持っているレシピ（`own`）を開いていないレシピ（影絵。`how` に開き方）より前に置く（`g141` は
+ * まだのものをこの並びのまま後ろに置く）。
  * @param {Life4} s 書類
  * @return {BookItem4[]} 項目（並べる前）
  */
 function cookItems(s: Life4): BookItem4[] {
+  const own = new Set(Array.isArray(s.recipes) ? s.recipes : []);
   const order = RECIPES4.map((r, i) => ({r, i}))
-    .sort((a, b) => recipePrice4(a.r) - recipePrice4(b.r) || a.i - b.i);
+    .sort((a, b) => Number(own.has(b.r.id)) - Number(own.has(a.r.id)) ||
+      recipePrice4(a.r) - recipePrice4(b.r) || a.i - b.i);
   return order.map(({r}) => {
     const made = Math.floor(Number(s.cooked?.[r.id]) || 0);
     const it = itemOf(s, {key: `d:${r.id}`,
       fill: () => (made > 0 ? {n: made} : {})});
     if (s.fails?.[r.id] !== undefined) it.failed = true;
+    if (it.at === null) {
+      if (own.has(r.id)) it.own = true;
+      else it.how = r.story ? "story" : "shop";
+    }
     return it;
   });
 }

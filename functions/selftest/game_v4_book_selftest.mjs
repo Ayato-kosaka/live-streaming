@@ -31,6 +31,7 @@ import {
   load,
   makeDb,
   runAll,
+  ownAll,
 } from "./game_harness.mjs";
 import {must, readArray} from "../../tools/sprites/tsread.mjs";
 
@@ -110,6 +111,7 @@ function envOf(patches) {
     ph: one("game/v4/photo"),
     sh: one("game/v4/shop"),
     pet: one("game/v4/pet"),
+    it: one("game/v4/items"),
     en: one("game/v4/engine"),
     parts: one("game/v4/parts"),
     h4: one("game/v4/http4", {crypto: fixedCrypto(7)}),
@@ -179,7 +181,7 @@ const view = (env, s, c = ctx()) => env.en.view4(s, c, env.reg);
  */
 function life(env, c = ctx()) {
   const K = env.K;
-  const s = env.en.fresh4(c.uid, c.now, ISL);
+  const s = ownAll(env.en.fresh4(c.uid, c.now, ISL), c.now);
   s.daily = {day: env.day.day4(c.now), at: c.now, tasks: []};
   const evs = K["K-77"].map((x) => x.ev);
   s.intro = {done: Object.fromEntries(evs.map((ev) => [ev, c.now])), seen: {}};
@@ -290,16 +292,23 @@ function tripBefore(env, s, c) {
 }
 
 /**
- * ペット: 趣味を開いた、はじめの子を迎える手前。迎える決まりはペットの見張り（`game_v4_pet`）が見る。
+ * ペット: 趣味を開き、はじめの子を迎えて、その子の物語の最後の手順（連れて帰る）の手前（決定の記録 0092。
+ * 図鑑に載るのは連れて帰ったとき）。迎える決まりはペットの見張り（`game_v4_pet`）が見る。
  * @param {object} env 一式
  * @param {object} s 書類
  * @param {object} c 文脈
- * @return {object} `{s, c, body}`
+ * @return {object} `{s, c, body, pet}`
  */
-function adoptBefore(env, s, c) {
+function bringBefore(env, s, c) {
   const cur = clone(s);
+  const pet = env.rules.PETS[0].id;
+  const S = `pet:${pet}`;
   cur.hobbies = {...cur.hobbies, pet: {at: c.now, by: "level"}};
-  return {s: cur, c, body: {type: "pet.adopt", pet: env.rules.PETS[0].id}};
+  const steps = env.it.itemSteps4(S);
+  const done = {...(cur.story?.done ?? {})};
+  for (const st of steps.slice(0, -1)) done[`${S}:${st}`] = c.now;
+  cur.story = {...(cur.story ?? {}), done, items: [...(cur.story?.items ?? []), S]};
+  return {s: cur, c, body: {type: "story.step", step: steps[steps.length - 1]}, pet};
 }
 
 /**
@@ -310,9 +319,9 @@ function adoptBefore(env, s, c) {
  * @return {object} `{s, c, body}`
  */
 function trickBefore(env, s, c) {
-  const a = adoptBefore(env, s, c);
+  const a = bringBefore(env, s, c);
   const cur = clone(finish(env, a).s);
-  const id = a.body.pet;
+  const id = a.pet;
   const first = env.c4.PET_TRICKS4[0].id;
   cur.petState[id].tricks = {[first]: env.pet.trickNeed(1) - 1};
   return {s: cur, c, body: {type: "pet.care", pet: id, kind: "trick"}};
@@ -324,7 +333,7 @@ const BEFORE = {
   "gourmet.finish": gourmetBefore,
   "photo.finish": (env, s, c) => photoBefore(env, s, c),
   "trip.take": tripBefore,
-  "pet.adopt": adoptBefore,
+  "story.step": bringBefore,
   "pet.care": trickBefore,
 };
 
@@ -526,9 +535,9 @@ add("BK-3 最高品質は下がらず、載った時刻も動かない。品を�
   need(bag.length >= 3, `持ち物の料理・素材が足りない: ${bag}`);
   const dishKey = bag.find((k) => k.startsWith("d:"));
   /* ご飯にあげる（迎えた子の満腹度を空にして、同じ皿をもう1皿持たせてから） */
-  const pre = adoptBefore(env, s, c3);
+  const pre = bringBefore(env, s, c3);
   s = finish(env, pre).s;
-  const pet = pre.body.pet;
+  const pet = pre.pet;
   s.petState[pet] = {...s.petState[pet], full: 0, fullAt: c3.now};
   s.bag[dishKey] += 1;
   const fed = act(env, s, {type: "pet.feed", pet, key: dishKey}, c3);
@@ -599,18 +608,24 @@ add("BK-5 載ったものは載った時刻の新しい順に先頭、まだの�
   s.fails = {[failed]: T0 - DAY};
   const ms = env.ph.landmarks4();
   s.dex[`l:${ms[2].plot.id}`] = T0 - H;
+  /* 持っているレシピ（作る前でも鍵だけ返す。#384 ⑭）は、まだのものの中で、持っていないレシピより前に置く */
+  const own = new Set(s.recipes ?? []);
+  need(own.size > 0 && rs.some((r) => !own.has(r.id) && !got.includes(r.id)), "見本の前提（持っているレシピと持っていないレシピ）が崩れた");
   const b = view(env, s).book;
   const cook = b.parts.find((p) => p.id === "cook");
   const priceOf = (r) => K["K-33"].byTier[r.tier - 1];
   const rest0 = rs.map((r, i) => ({r, i})).filter(({r}) => !got.includes(r.id))
-    .sort((x, y) => priceOf(x.r) - priceOf(y.r) || x.i - y.i).map(({r}) => `d:${r.id}`);
-  const want = [...[...got].reverse().map((id) => `d:${id}`), ...rest0.map(() => null)];
+    .sort((x, y) => Number(own.has(y.r.id)) - Number(own.has(x.r.id)) || priceOf(x.r) - priceOf(y.r) || x.i - y.i)
+    .map(({r}) => `d:${r.id}`);
+  const want = [...[...got].reverse().map((id) => `d:${id}`),
+    ...rest0.map((k) => (own.has(k.slice(2)) ? k : null))];
   need(same(cook.items.map((x) => x.key), want), `料理の並び: ${cook.items.map((x) => x.key).slice(0, 5)}`);
   need(cook.got === 3 && cook.of === rs.length, `料理の数: ${cook.got}/${cook.of}`);
-  /* 失敗の印は、もとの並び（値段の順）の、その料理の位置の影絵に付く */
+  /* 失敗の印は、もとの並び（持っている順・値段の順）の、その料理の位置に付く。影絵には開き方（how）だけ足してよい */
   const shadows = cook.items.filter((y) => y.at === null);
   shadows.forEach((x, i) => {
-    const extra = Object.keys(x).filter((k) => !["key", "at", "failed"].includes(k));
+    const allow = x.own ? ["key", "at", "own", "failed"] : ["key", "at", "failed", "how"];
+    const extra = Object.keys(x).filter((k) => !allow.includes(k));
     need(!extra.length, `影絵に ${extra} が付いた（${i}）`);
     need(!!x.failed === (rest0[i] === `d:${failed}`), `失敗の記録の印が違う（${rest0[i]}）`);
   });
@@ -620,7 +635,7 @@ add("BK-5 載ったものは載った時刻の新しい順に先頭、まだの�
   /* 影絵は、どの部でも鍵・名前・出典・絵・星を返さない。撮っていない名所の id は答えのどこにも無い */
   for (const p of b.parts) {
     const walk = (xs) => xs.forEach((x) => {
-      if (x.at === null) {
+      if (x.at === null && !x.own) {
         need(x.key === null && !("name" in x) && !("src" in x) && !("art" in x) && !("best" in x),
           `影絵が中身を返す（${p.id}: ${JSON.stringify(x).slice(0, 80)}）`);
       }
@@ -698,6 +713,29 @@ add("BK-7 画面に返す形に、図鑑の集めた数と分母・最高品質�
   need(!opsBad.length, `置かない操作がある: ${opsBad}`);
   const fields = Object.keys(env.en.fresh4(ME, T0, ISL)).filter((k) => banned.test(k));
   need(!fields.length, `置かない欄がある: ${fields}`);
+  return true;
+});
+
+add("BK-8 料理の部は、開いたレシピと開いていないレシピを分けて返す: 持っているがまだ作っていないレシピは鍵と own を返し（名前・星・出典は返さない）、持っていないレシピは鍵を返さず、開き方だけを返す（物語で開くレシピは story、ほかは shop）（#384 ⑭・V-C03-7）", (env) => {
+  const s = life(env);
+  const rs = env.ck.RECIPES4;
+  const story = new Set(Object.keys(env.c4.CHAPTER_ITEMS4.recipe));
+  /* 店のレシピを1つ足して持たせる（作らない）。物語で開くレシピは持たせない */
+  const shopOne = rs.find((r) => !story.has(r.id) && !(s.recipes ?? []).includes(r.id));
+  need(!!shopOne && story.size > 0, "見本の前提（店のレシピ・物語で開くレシピ）が崩れた");
+  s.recipes = [...(s.recipes ?? []), shopOne.id];
+  for (const id of story) need(!s.recipes.includes(id), "見本の前提（物語で開くレシピを持っていない）が崩れた");
+  const own = new Set(s.recipes);
+  const cook = view(env, s).book.parts.find((p) => p.id === "cook");
+  const opened = cook.items.filter((x) => x.own);
+  need(same(opened.map((x) => x.key.slice(2)).sort(), rs.filter((r) => own.has(r.id) && s.dex?.[`d:${r.id}`] === undefined).map((r) => r.id).sort()),
+    `開いたレシピ: ${opened.map((x) => x.key)}`);
+  for (const x of opened) need(x.at === null && !("name" in x) && !("best" in x) && !("src" in x), `開いたレシピが中身を返す（${x.key}）`);
+  const locked = cook.items.filter((x) => x.key === null);
+  need(locked.length === rs.filter((r) => !own.has(r.id) && s.dex?.[`d:${r.id}`] === undefined).length, `開いていないレシピの数: ${locked.length}`);
+  const storyN = locked.filter((x) => x.how === "story").length;
+  const shopN = locked.filter((x) => x.how === "shop").length;
+  need(storyN === story.size && shopN === locked.length - story.size, `開き方: 物語 ${storyN}・店 ${shopN}`);
   return true;
 });
 
@@ -904,13 +942,19 @@ const breaks = {
     patches: B("game/v4/bookview", ".sort((a, b) => Number(b.x.at) - Number(a.x.at) || a.i - b.i)",
       ".sort((a, b) => Number(a.x.at) - Number(b.x.at) || a.i - b.i)"),
     red: ["BK-5"]},
+  "bk-own": {why: "持っているがまだ作っていないレシピも、影絵にする",
+    patches: B("game/v4/bookview", "        if (x.own)", "        if (false && x.own)"),
+    red: ["BK-8"]},
+  "bk-how": {why: "開いていないレシピの開き方を、どれも「レシピ屋で買う」にする",
+    patches: B("game/v4/bookview", "it.how = r.story ? \"story\" : \"shop\";", "it.how = \"shop\";"),
+    red: ["BK-8"]},
   "bk-leak": {why: "影絵に鍵と名前と出典を残す",
     patches: B("game/v4/bookview", "        if (x.at !== null)\n            return Object.assign(Object.assign({}, x), kids);",
       "        if (true)\n            return Object.assign(Object.assign({}, x), kids);"),
-    red: ["BK-5"]},
+    red: ["BK-5", "BK-8"]},
   "bk-pet": {why: "迎えた子が図鑑に初めて載っても、上乗せ（K-55）を足さない",
-    patches: B("game/v4/pet", "(0, mastery_1.gainHobbyXp)(s, \"pet\", (0, mastery_1.dexBonus)()).xp : 0;",
-      "(0, mastery_1.gainHobbyXp)(s, \"pet\", 0).xp : 0;"),
+    patches: B("game/v4/story", "(0, mastery_1.gainHobbyXp)(s, \"pet\", (0, mastery_1.dexBonus)());",
+      "(0, mastery_1.gainHobbyXp)(s, \"pet\", 0);"),
     red: ["BK-6"]},
   "bk-coin": {why: "図鑑に初めて載ったら、コインを10付ける",
     patches: B("game/v4/book", "if (first)\n        s.dex = ", "if (first)\n        s.coins = (Number(s.coins) || 0) + 10, s.dex = "),

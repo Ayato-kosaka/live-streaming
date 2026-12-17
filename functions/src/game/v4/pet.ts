@@ -10,6 +10,9 @@
  *   この段で増える形で読む（種類ごとの段は K に無い。移行の文書 表2-13）
  * - 売る・手放す操作は置かない。ペットから出るコインは無い（V-C09-3。コインが動くのは迎えるときの
  *   支払いだけ）。迎えた子は図鑑の「ペット」の部に `p:<ペット>` で載る（V-E03-1）
+ * - **迎えると、その子の物語（`pet:<ペット>`。`items.ts`）が始まり、物語を終えると連れて帰る**（V-C09-1・物語の仕様
+ *   VS-19 表4-0。決定の記録 0092）。コインは迎えたときに払い、連れて帰る（`bringPet4`）ときに `pets` に入る。
+ *   物語のあいだの子も、飼える数と次の値段の数に入れる（2度払い・数の抜け道を作らない）
  *
  * ## 世話（V-C08-1〜V-C08-5）
  *
@@ -54,8 +57,11 @@ import {
   slotWait,
   type CareKind,
 } from "./cooldown";
+import {
+  itemDone4, itemStarted4, startItem4, startedItems4, storyId4,
+} from "./items";
 import {K} from "./k.gen";
-import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
+import {gainHobbyXp, hobbyLevel4} from "./mastery";
 import {parseDishKey} from "./quality";
 import {type Life4, type PetState4} from "./shape";
 
@@ -265,33 +271,64 @@ export function hasPet(s: Life4, id: string): boolean {
 /* ======================================================= 操作 */
 
 /**
- * 迎えた結果（`got.adopted`）。`bonus` は、迎えた子が図鑑に初めて載った経験値の上乗せ（K-55。V-E03-6・
- * 移行の文書 表2-15・表2-17。ほかの部の「初めて見つけた」と同じ）
+ * 迎えた結果（`got.adopted`）。`story` は始まった物語の id（物語を終えると連れて帰る。`bringPet4`）、`n` は
+ * 迎えた数（物語のあいだの子を含む）
  */
-export type Adopted4 = {pet: string; price: number; n: number; bonus: number};
+export type Adopted4 = {pet: string; price: number; n: number; story: string};
 
 /**
- * **迎える**（V-C09-1・V-C09-2）。
+ * 物語のあいだの子（迎えて、まだ連れて帰っていない。始めた順）。
+ * @param {Life4} s 書類
+ * @return {string[]} ペット
+ */
+export function petsOnStory(s: Life4): string[] {
+  const pets = Array.isArray(s.pets) ? s.pets : [];
+  return startedItems4(s).filter((x) => x.startsWith("pet:"))
+    .map((x) => x.slice(4))
+    .filter((id) => !pets.includes(id) && !itemDone4(s, storyId4("pet", id)));
+}
+
+/**
+ * **迎える**（V-C09-1・V-C09-2）: コインを払い、その子の物語を始める（連れて帰るのは物語の最後。`bringPet4`）。
  * @param {Life4} s 書類（書き換える）
  * @param {string} id ペット
- * @param {number} now いま
  * @return {Adopted4 | {why: string}} 結果か、断った理由
  */
-export function adopt4(s: Life4, id: string, now: number):
+export function adopt4(s: Life4, id: string):
   Adopted4 | {why: string} {
   if (!isPet(id)) return {why: "bad-request"};
   const pets = Array.isArray(s.pets) ? s.pets : [];
-  if (pets.includes(id)) return {why: "already"};
-  if (pets.length >= petCap(hobbyLevel4(s, "pet"))) return {why: "cap"};
-  const price = adoptPrice(pets.length);
+  const story = storyId4("pet", id);
+  if (pets.includes(id) || itemStarted4(s, story)) return {why: "already"};
+  const n = pets.length + petsOnStory(s).length;
+  if (n >= petCap(hobbyLevel4(s, "pet"))) return {why: "cap"};
+  const price = adoptPrice(n);
   const coins = Number(s.coins) || 0;
   if (coins < price) return {why: "coins"};
   s.coins = coins - price;
+  startItem4(s, story);
+  return {pet: id, price, n: n + 1, story};
+}
+
+/** 連れて帰った結果（物語の最後の手順。`bonus` は図鑑に初めて載った上乗せ K-55。V-E03-6・移行の文書 表2-15） */
+export type Brought4 = {pet: string};
+
+/**
+ * **連れて帰る**（物語の最後の手順 `reward:pet:<ペット>`。V-C09-1）: `pets` に入れ、様子を置く。
+ * 図鑑に載せるのは物語の手順の側（`story.ts`。図鑑を書く操作は `story.step`）。
+ * もう連れていれば何もしない。コインは迎えたときに払ってある（ここでは動かさない）。
+ * @param {Life4} s 書類（書き換える）
+ * @param {string} id ペット
+ * @param {number} now いま
+ * @return {Brought4 | null} 結果（連れていた・知らない子なら null）
+ */
+export function bringPet4(s: Life4, id: string, now: number): Brought4 | null {
+  if (!isPet(id)) return null;
+  const pets = Array.isArray(s.pets) ? s.pets : [];
+  if (pets.includes(id)) return null;
   s.pets = [...pets, id];
   s.petState = {...s.petState, [id]: newPet4(now)};
-  const bonus = firstDex(s, `p:${id}`, now) ?
-    gainHobbyXp(s, "pet", dexBonus()).xp : 0;
-  return {pet: id, price, n: s.pets.length, bonus};
+  return {pet: id};
 }
 
 /** 世話をした結果（`got.cared`） */
@@ -470,7 +507,9 @@ export type PetView4 = {
   line: {max: number; mood: number; perDish: number};
   /** 配信で出会った動物（迎えたか） */
   shop: {id: string; name: string; from: string; art: string;
-    adopted: boolean}[];
+    adopted: boolean;
+    /** 迎えて、物語のあいだ（終えると連れて帰る。V-C09-1） */
+    story: boolean}[];
   pets: PetOne4[];
   /** ご飯にできる皿（図鑑に載った料理で、印のあるもの） */
   dishes: {key: string; dish: string; star: number; n: number}[];
@@ -537,17 +576,20 @@ export function petView(s: Life4, now: number): PetView4 {
       const d = parseDishKey(key) as {dish: string; star: number};
       return {key, dish: d.dish, star: d.star, n};
     });
+  const onStory = petsOnStory(s);
+  const n = pets.length + onStory.length;
   return {
     open: !!s.hobbies?.pet,
     level,
     cap,
-    have: pets.length,
+    have: n,
     capAt: nextCapLevel(level),
-    price: pets.length < cap ? adoptPrice(pets.length) : null,
+    price: n < cap ? adoptPrice(n) : null,
     trickNeed: trickNeed(level),
     line: {max: F.max, mood: F.moodLine, perDish: F.perDish},
     shop: PETS.map((x) => ({id: x.id, name: x.name, from: x.from, art: x.art,
-      adopted: pets.includes(x.id)})),
+      adopted: pets.includes(x.id) || onStory.includes(x.id),
+      story: onStory.includes(x.id)})),
     pets: pets.filter((id) => isPet(id)).map(one),
     dishes,
     trickNames: PET_TRICKS4.map((t) => ({id: t.id, name: t.name})),

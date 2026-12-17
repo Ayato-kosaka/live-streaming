@@ -429,6 +429,8 @@
 }
 /* 右上の雪の結晶と字が重ならないよう、右に余白（1行目が結晶の下にもぐらない） */
 .gt-line { margin: 0; padding-right: 16px; font-weight: 700; overflow-wrap: anywhere; }
+/* 言葉の塊（`talk.ts` の `talkPhrases`）。塊の中では折らない（折るのは塊のあいだの <wbr> だけ） */
+.gt-ph { white-space: nowrap; }
 /* 「つぎ」の三角。最後の言葉では出さない（次の押しで閉じる） */
 .gt-next {
   position: absolute;

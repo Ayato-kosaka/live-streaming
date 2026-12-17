@@ -347,6 +347,31 @@ export function load(name, {holder, patches = {}, stubs = {}} = {}) {
   return out;
 }
 
+/* ================================================================ 中身を持つ書類 */
+
+/**
+ * 行き先・料理・名所を、どれも物語を終えて持っている書類にする（決定の記録 0092 で、中身はレシピ屋で
+ * 買う → 物語 → 増える形になった。中身を持っているかを見ない確かめの下ごしらえ。持っているかを見る
+ * 確かめは game_v4_items が持つ）。
+ * @param {object} s 書類（書き換える）
+ * @param {number} at 終えた時刻
+ * @return {object} 同じ書類
+ */
+export function ownAll(s, at = 1) {
+  const c4 = nodeRequire(join(LIB, "game/v4/content4.js"));
+  const q = nodeRequire(join(LIB, "game/v4/quiz.gen.js"));
+  const ph = nodeRequire(join(LIB, "game/v4/photo.js"));
+  const ids = [
+    ...c4.CITIES4.map((c) => `trip:${c.id}`),
+    ...q.QUIZ_DISHES4.map((d) => `dish:${d.id}`),
+    ...ph.landmarks4().map((m) => `landmark:${m.plot.id}`),
+  ];
+  const done = {...(s.story?.done ?? {})};
+  for (const id of ids) done[id] = at;
+  s.story = {...(s.story ?? {}), done};
+  return s;
+}
+
 /* ================================================================ 乱数 */
 
 /**

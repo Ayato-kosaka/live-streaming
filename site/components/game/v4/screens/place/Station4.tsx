@@ -47,6 +47,8 @@ type Got = { r: Received4; rare: BagItem4 | null; items: { it: BagItem4; n: numb
 
 export default function Station4({ view, busy, send, notice, onBack }: PlaceProps4) {
   const t = view.travel;
+  /** 旅歩きのレベル（習熟度は届いていて、まだ持っていない行き先は、レシピ屋で買うと行ける。決定の記録 0092） */
+  const tlv = view.hobbies.find((h) => h.id === "travel")?.level ?? 0;
   const boost = boostOf(view);
   const act = useAct4(send, notice);
   const openCities = t.cities.filter((c) => c.open);
@@ -184,7 +186,11 @@ export default function Station4({ view, busy, send, notice, onBack }: PlaceProp
                 className={c.open ? "st4-card" : "st4-card is-locked"}
                 aria-pressed={c.open && c.id === city}
                 aria-label={c.open ? c.name : `${c.name}（まだ行けません）`}
-                onClick={() => (c.open ? setCity(c.id) : notice({ text: "旅歩きのレベルが上がると行けます" }))}
+                onClick={() =>
+                  c.open
+                    ? setCity(c.id)
+                    : notice({ text: c.owned === false && c.lv <= tlv ? "レシピ屋で行き先を買うと行けます" : "旅歩きのレベルが上がると行けます" })
+                }
               >
                 <span className="st4-card-art">{art ? <img src={art} alt="" width={96} height={76} loading="lazy" draggable={false} /> : null}</span>
                 <b>{c.name}</b>
