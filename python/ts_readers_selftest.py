@@ -522,6 +522,11 @@ ALLOW: dict[str, tuple[int, str]] = {
     "python/ts_read_selftest.py": (3, "昔の読み方と、仕込みの在りか（対照）"),
     "python/stale_content_watch_selftest.py": (8, "鍵の行を1本落として赤い側を作る（仕込み）"),
     "python/nordic_sun_selftest.py": (4, "焼いた表から日と街を抜いて、縮んだ側を作る（仕込み）"),
+    "python/admin/game_v4_release_reset.py": (
+        1,
+        "一般公開の直前に1回だけ回す戻しの道具（#1872）。`k.gen.ts` の `\"K-66\"` の1行だけを読み、"
+        "見つからなければ止まる（黙って落とさない）。並びを数える読み手ではない",
+    ),
     "python/shrink_guard_selftest.py": (4, "名簿と箱から人を抜いて縮んだ側を作る（仕込み）"),
     "python/bake_order_selftest.py": (5, "焼いた本から数を抜き出して、焼き直しの順を当てる（対照）"),
     "python/build_residents_selftest.py": (1, "焼いた1行の score を読み返す（対照）"),
