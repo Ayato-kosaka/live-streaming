@@ -58,8 +58,8 @@
  "cuts": [
   {
    "src": "c08",
-   "in": 621,
-   "out": 697,
+   "in": 630,
+   "out": 706,
    "row": 0,
    "zoom": {
     "from": 1.1,
@@ -72,13 +72,13 @@
    "event": "要塞の中に恐竜の像が並ぶ所（題の出来事そのもの。あやとの写真・動画に恐竜は無く、配信の画しか無い）",
    "shows": "芝生に並ぶ恐竜の像と要塞の塔",
    "scene": {
-    "key": "c:75f7d3e322f980f8",
+    "key": "c:c2e83156b287cf28",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "要塞の塔と芝生の恐竜像が写り行と一致",
+    "why": "要塞の塔の前の芝生に恐竜像が写る",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -561,7 +561,7 @@
     "frames": 76,
     "voice_frames": 68,
     "cuts": [
-     "1:20:24.7+2.53s"
+     "1:20:25.0+2.53s"
     ],
     "line": "セルビアの要塞に行ったら、ティラノサウルスがおった！",
     "telop": null
