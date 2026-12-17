@@ -357,6 +357,8 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "serbia", city: "belgrade", slug: "ice", crumb: "凍った道" },
   /* ベオグラードでマイクを探したら「どの店にも売ってない」と言われた【2026年12月】（F-097。マイクのショートの行き先。制作 #1864。凍った道と同じ型）。街の面はもう公開 */
   { country: "serbia", city: "belgrade", slug: "mic", crumb: "マイク" },
+  /* ベオグラード要塞に行ったら恐竜がいた【2026年12月】（F-097。要塞のショートの行き先。制作 #1857。凍った道と同じ型に Keyword）。街の面はもう公開 */
+  { country: "serbia", city: "belgrade", slug: "fortress", crumb: "要塞" },
   /* ブカレストで名物の揚げパンケーキ、パパナシを食べてきた【2026年12月】（F-097。パパナシのショートの行き先。制作 #1667。クスクスと同じ型）。街の面はもう公開 */
   { country: "romania", city: "bucharest", slug: "papanasi", crumb: "パパナシ" },
   /* スコピエで野良猫に餌付けしてきた【2026年11月】（F-097。野良猫のショートの行き先。マトカ渓谷と同じ型）。街の面はもう公開 */
