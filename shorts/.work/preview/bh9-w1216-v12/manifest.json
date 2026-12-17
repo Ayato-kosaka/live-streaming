@@ -1,0 +1,35 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "preview__bh9-w1216-v12",
+ "mode": "preview",
+ "dest": "preview/bh9-w1216-v12",
+ "video": null,
+ "channel": null,
+ "request": "shorts/preview/bh9-w1216-v12.json",
+ "status": "ok",
+ "stages": {
+  "up": "ok"
+ },
+ "counts": {
+  "files": 3
+ },
+ "bytes": {
+  "plain": 119353,
+  "tar_gz": 111431,
+  "encrypted": 111440
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 111440,
+   "sha256": "6d4a59a91323e20a6ed9c721fbc9de7cac22adb9efa4737587f693cd21153e47"
+  }
+ ],
+ "hmac_sha256": "334f325dc35c2466bdaf373e0143c2bac1cdd6d9cfd9b54948f04ec763ed6f97",
+ "pubkey_sha256": "023c395ead0ce036f1512e39a1bd2d0ae0213ccff202f3f5b0a8db98f47bdf07",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50002789138",
+ "created_at": "2026-12-17T07:41:54+00:00",
+ "nonce": "ef1960f6667df56bd2c832f4",
+ "place": "hosting"
+}
