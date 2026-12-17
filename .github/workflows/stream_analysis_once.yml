@@ -111,6 +111,21 @@ jobs:
           for r in read_ledger(ro, START, END):
               out['ledger'].append({k:r.get(k) for k in ['source','day','donatedAt','videoId','videoStartedAt','amount','currency','amountJpy','fxDate','fxWhy','settlementAmount']} | {'e':eventkey(r.get('sourceEventId')), 'u':anon(r.get('channelId') or r.get('viewerPk'))})
           
+          # 直近8回のアーカイブ取り込みが失敗しているため、独立して保存済みのライブ記録を読む。
+          # 全32回を読むのは、アーカイブと重なる回で収集率と重複を検査するため。
+          out['live_cache'], out['live_cache_runs'] = [], {}
+          for vid in ids:
+              run = ro.collection('streamChatRuns').document(vid).get()
+              rv = run.to_dict() or {}
+              out['live_cache_runs'][vid] = {k:rv.get(k) for k in ['count','startedAt','lastPolledAt']}
+              for doc in ro.collection('streamChatMessages').where('videoId','==',vid).stream():
+                  r = doc.to_dict() or {}
+                  if not r.get('at'):
+                      continue
+                  kind = str(r.get('kind') or '')
+                  k = 'PAID' if kind in ['superChatEvent','superStickerEvent'] else ('TEXT' if kind=='textMessageEvent' else 'OTHER')
+                  out['live_cache'].append({'v':vid,'e':eventkey('yt:'+vid+':'+str(r.get('messageId') or doc.id.removeprefix(vid+'_'))),'k':k,'t':int(r['at'])//1000,'u':anon(r.get('channelId')),'m':r.get('text') or '', 'a':r.get('amount'), 'amountMicros':r.get('amountMicros'),'currency':r.get('currency')})
+          
           # 配信時間を最後のコメントから推測しない。YouTube の実際の終了時刻を読む。
           try:
               from youtube_api.oauth import DoneruTokenManager, get_doneru_alertbox_key
@@ -128,9 +143,17 @@ jobs:
               out['owner_u'] = anon(mine[0]['id']) if mine else None
               try:
                   ya = build('youtubeAnalytics','v2',credentials=creds,cache_discovery=False)
-                  out['analytics_live'] = ya.reports().query(ids='channel==MINE',startDate=START,endDate=END,metrics='views,estimatedMinutesWatched,averageViewDuration,subscribersGained,likes',dimensions='video',filters='video=='+','.join(ids)+';liveOrOnDemand==LIVE',maxResults=200).execute()
+                  out['analytics_live'] = ya.reports().query(ids='channel==MINE',startDate='2026-11-16',endDate='2026-12-17',metrics='views,estimatedMinutesWatched,averageViewDuration',dimensions='video',filters='video=='+','.join(ids)+';liveOrOnDemand==LIVE',maxResults=200).execute()
               except Exception as exc:
                   out['errors']['analytics_live'] = clean_error(exc)
+              try:
+                  out['analytics_engagement'] = ya.reports().query(ids='channel==MINE',startDate='2026-11-16',endDate='2026-12-17',metrics='subscribersGained,subscribersLost,likes,shares,comments',dimensions='video',filters='video=='+','.join(ids),maxResults=200).execute()
+              except Exception as exc:
+                  out['errors']['analytics_engagement'] = clean_error(exc)
+              try:
+                  out['analytics_country'] = ya.reports().query(ids='channel==MINE',startDate='2026-11-16',endDate='2026-12-17',metrics='views,estimatedMinutesWatched',dimensions='country',filters='video=='+','.join(ids)+';liveOrOnDemand==LIVE',maxResults=200).execute()
+              except Exception as exc:
+                  out['errors']['analytics_country'] = clean_error(exc)
               try:
                   # 同時視聴者の時間推移。権限が無い場合は、最初の失敗で打ち切る。
                   ya = build('youtubeAnalytics','v2',credentials=creds,cache_discovery=False)
