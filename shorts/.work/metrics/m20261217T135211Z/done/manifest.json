@@ -1,34 +1,40 @@
 {
  "format": "shorts-ingest/1",
- "key": "metrics__m20261217T135211Z__inbox",
+ "key": "metrics__m20261217T135211Z__done",
  "mode": "metrics",
- "dest": "metrics/m20261217T135211Z/inbox",
+ "dest": "metrics/m20261217T135211Z/done",
  "video": null,
  "channel": null,
  "request": "shorts/metrics/m20261217T135211Z.json",
  "status": "ok",
  "stages": {
-  "inbox": "ok"
+  "done": "ok"
  },
  "counts": {
+  "rows_in": 300,
+  "table_24h": 64,
+  "table_72h": 62,
+  "table_7d": 58,
+  "table_14d": 51,
+  "table_lifetime": 65,
   "files": 1
  },
  "bytes": {
-  "plain": 1007,
-  "tar_gz": 853,
-  "encrypted": 864
+  "plain": 427,
+  "tar_gz": 434,
+  "encrypted": 448
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 864,
-   "sha256": "f44b138f6679c1f45b70bad4b731ba1c1643adf6047353ffee1cee4cbab015c1"
+   "bytes": 448,
+   "sha256": "deac6b2add75fa396c46fff0151cec6563d6ae4647089917627f6e740f735ee5"
   }
  ],
- "hmac_sha256": "b1fadfeb8726b2903a807f44ef3b6a5a08f6dc44140432f222f61818b73a9d05",
+ "hmac_sha256": "3cb7a270301a8a6955266bc9e832bf62c7e45461e4143140070bbe8509affebc",
  "pubkey_sha256": "b0a49c07624d463d060b7932f062cbed3bedcd6acb493462760612b8a1cb9541",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
  "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50068599909",
- "created_at": "2026-12-17T13:52:29+00:00",
+ "created_at": "2026-12-17T13:52:51+00:00",
  "nonce": "b8138453a43f6f64e242dba3"
 }
