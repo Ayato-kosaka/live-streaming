@@ -1,0 +1,496 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "Bh9SiYFRLiY-w1216",
+ "style": "style_w1216.json",
+ "sources": {
+  "c08": {
+   "path": "/dev/shm/tmp/w1216bh9/ingest/Bh9SiYFRLiY/clips/08_1-20-04_1-20-30.mp4",
+   "watermark": "prism_live",
+   "t0": 4804.0
+  },
+  "c2_01": {
+   "path": "/dev/shm/tmp/w1216bh9/art/01_p32.mp4",
+   "watermark": "prism_live",
+   "t0": 0.0
+  },
+  "c10": {
+   "path": "/dev/shm/tmp/w1216bh9/ingest2/Bh9SiYFRLiY/clips/01_1-20-28_1-21-20.mp4",
+   "watermark": "prism_live",
+   "t0": 4828.0
+  },
+  "c03": {
+   "path": "/dev/shm/tmp/w1216bh9/ingest/Bh9SiYFRLiY/clips/03_0-56-00_0-58-15.mp4",
+   "watermark": "prism_live",
+   "t0": 3360.0
+  },
+  "c02": {
+   "path": "/dev/shm/tmp/w1216bh9/ingest/Bh9SiYFRLiY/clips/02_0-42-20_0-43-50.mp4",
+   "watermark": "prism_live",
+   "t0": 2540.0
+  },
+  "c04": {
+   "path": "/dev/shm/tmp/w1216bh9/ingest/Bh9SiYFRLiY/clips/04_0-58-28_0-58-50.mp4",
+   "watermark": "prism_live",
+   "t0": 3508.0
+  },
+  "c05": {
+   "path": "/dev/shm/tmp/w1216bh9/ingest/Bh9SiYFRLiY/clips/05_1-07-50_1-08-30.mp4",
+   "watermark": "prism_live",
+   "t0": 4070.0
+  },
+  "c06": {
+   "path": "/dev/shm/tmp/w1216bh9/ingest/Bh9SiYFRLiY/clips/06_1-09-20_1-11-10.mp4",
+   "watermark": "prism_live",
+   "t0": 4160.0
+  },
+  "c07": {
+   "path": "/dev/shm/tmp/w1216bh9/ingest/Bh9SiYFRLiY/clips/07_1-17-00_1-18-00.mp4",
+   "watermark": "prism_live",
+   "t0": 4620.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c08",
+   "in": 735,
+   "out": 762,
+   "row": 0,
+   "note": "写っている物: 柵の向こうに並ぶ恐竜の像と要塞の塔",
+   "shows": "柵の向こうに並ぶ恐竜の像と要塞の塔"
+  },
+  {
+   "src": "c2_01",
+   "in": 15,
+   "out": 37,
+   "row": 0,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.45
+   },
+   "note": "写っている物: ベオグラード要塞の時計塔の門と城壁（あやとが撮った写真）",
+   "shows": "ベオグラード要塞の時計塔の門と城壁（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c10",
+   "in": 60,
+   "out": 87,
+   "row": 0,
+   "note": "写っている物: 芝生に並ぶ恐竜の像と要塞の壁",
+   "shows": "芝生に並ぶ恐竜の像と要塞の壁"
+  },
+  {
+   "src": "c03",
+   "in": 360,
+   "out": 390,
+   "row": 1,
+   "note": "写っている物: セルビアの国旗が掛かる要塞の城壁と石畳の道",
+   "shows": "セルビアの国旗が掛かる要塞の城壁と石畳の道"
+  },
+  {
+   "src": "c03",
+   "in": 660,
+   "out": 689,
+   "row": 1,
+   "note": "写っている物: 城壁の下の門と国旗",
+   "shows": "城壁の下の門と国旗"
+  },
+  {
+   "src": "c02",
+   "in": 480,
+   "out": 510,
+   "row": 2,
+   "note": "写っている物: 石垣の向こうに見える川",
+   "shows": "石垣の向こうに見える川"
+  },
+  {
+   "src": "c02",
+   "in": 780,
+   "out": 825,
+   "row": 2,
+   "note": "写っている物: 要塞の上から見下ろす広い川と街",
+   "shows": "要塞の上から見下ろす広い川と街"
+  },
+  {
+   "src": "c03",
+   "in": 1200,
+   "out": 1239,
+   "row": 3,
+   "note": "写っている物: 城壁の下の洞窟のような入口",
+   "shows": "城壁の下の洞窟のような入口"
+  },
+  {
+   "src": "c03",
+   "in": 2880,
+   "out": 2927,
+   "row": 3,
+   "note": "写っている物: 入口の先の、ただの石段の道",
+   "shows": "入口の先の、ただの石段の道"
+  },
+  {
+   "src": "c04",
+   "in": 15,
+   "out": 51,
+   "row": 4,
+   "note": "写っている物: 崖の上から見える川と街",
+   "shows": "崖の上から見える川と街"
+  },
+  {
+   "src": "c04",
+   "in": 165,
+   "out": 209,
+   "row": 4,
+   "note": "写っている物: 崖の下の要塞の壁と遠くの川",
+   "shows": "崖の下の要塞の壁と遠くの川"
+  },
+  {
+   "src": "c04",
+   "in": 330,
+   "out": 370,
+   "row": 5,
+   "note": "写っている物: 崖の下の要塞の壁と川",
+   "shows": "崖の下の要塞の壁と川"
+  },
+  {
+   "src": "c05",
+   "in": 279,
+   "out": 305,
+   "row": 6,
+   "note": "写っている物: 門の横に置かれた古い大砲",
+   "shows": "門の横に置かれた古い大砲"
+  },
+  {
+   "src": "c05",
+   "in": 390,
+   "out": 421,
+   "row": 6,
+   "note": "写っている物: 古い大砲の筒の中",
+   "shows": "古い大砲の筒の中"
+  },
+  {
+   "src": "c06",
+   "in": 30,
+   "out": 61,
+   "row": 6,
+   "note": "写っている物: 芝生に並ぶ古い大砲",
+   "shows": "芝生に並ぶ古い大砲"
+  },
+  {
+   "src": "c06",
+   "in": 210,
+   "out": 248,
+   "row": 7,
+   "note": "写っている物: 大砲の奥に並ぶミサイル",
+   "shows": "大砲の奥に並ぶミサイル"
+  },
+  {
+   "src": "c06",
+   "in": 1455,
+   "out": 1493,
+   "row": 7,
+   "note": "写っている物: 城壁沿いに並ぶ戦車と大砲",
+   "shows": "城壁沿いに並ぶ戦車と大砲"
+  },
+  {
+   "src": "c07",
+   "in": 6,
+   "out": 42,
+   "row": 8,
+   "note": "写っている物: 古い石の建物の前の軍用車",
+   "shows": "古い石の建物の前の軍用車"
+  },
+  {
+   "src": "c07",
+   "in": 1560,
+   "out": 1603,
+   "row": 8,
+   "note": "写っている物: 要塞の時計塔と城壁",
+   "shows": "要塞の時計塔と城壁"
+  },
+  {
+   "src": "c08",
+   "in": 480,
+   "out": 534,
+   "row": 9,
+   "note": "写っている物: 柵の向こうに並ぶ恐竜の像",
+   "shows": "柵の向こうに並ぶ恐竜の像"
+  },
+  {
+   "src": "c08",
+   "in": 546,
+   "out": 606,
+   "row": 10,
+   "note": "写っている物: 芝生に並ぶ恐竜の像",
+   "shows": "芝生に並ぶ恐竜の像"
+  },
+  {
+   "src": "c08",
+   "in": 609,
+   "out": 679,
+   "row": 11,
+   "note": "写っている物: 恐竜の像と要塞の塔",
+   "shows": "恐竜の像と要塞の塔"
+  },
+  {
+   "src": "c10",
+   "in": 102,
+   "out": 171,
+   "row": 11,
+   "note": "写っている物: 柵の向こうの恐竜の像",
+   "shows": "柵の向こうの恐竜の像"
+  }
+ ],
+ "title": {
+  "text": "🇷🇸セルビアの要塞に行ったら、\nティラノサウルスがおった！"
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "lines": [
+   {
+    "text": "セルビアの要塞に行ったら、ティラノサウルスがおった！",
+    "audio": "/dev/shm/tmp/w1216bh9/voice/bh9-w1216-v1/w1216/01.wav",
+    "tts_text": "[excited]セルビアの要塞に行ったら、ティラノサウルスがおった！",
+    "at": 0
+   },
+   {
+    "text": "首都ベオグラードの要塞に来てみた！",
+    "audio": "/dev/shm/tmp/w1216bh9/voice/bh9-w1216-v1/w1216/02.wav",
+    "tts_text": "[excited]首都ベオグラードの要塞に来てみた！",
+    "at": 76
+   },
+   {
+    "text": "要塞から見下ろしたら、めっちゃ広い川！",
+    "audio": "/dev/shm/tmp/w1216bh9/voice/bh9-w1216-v1/w1216/03.wav",
+    "tts_text": "[surprised]要塞から見下ろしたら、めっちゃ広い川！",
+    "at": 135
+   },
+   {
+    "text": "次は要塞の洞窟に入ってみたら、ただの道やった！",
+    "audio": "/dev/shm/tmp/w1216bh9/voice/bh9-w1216-v1/w1216/04.wav",
+    "tts_text": "[delighted]次は要塞の洞窟に入ってみたら、ただの道やった！",
+    "at": 210
+   },
+   {
+    "text": "道の先は崖のふちで、高所恐怖症が出た！",
+    "audio": "/dev/shm/tmp/w1216bh9/voice/bh9-w1216-v1/w1216/05.wav",
+    "tts_text": "[nervous]道の先は崖のふちで、高所恐怖症が出た！",
+    "at": 296
+   },
+   {
+    "text": "「怖い、怖い、怖い！」",
+    "orig_voice": true,
+    "file": "shorts/videos/Bh9SiYFRLiY/w1216/edit_w1216.narr/orig_w1216_05.wav",
+    "at": 376
+   },
+   {
+    "text": "崖から離れて進んだら、古い大砲が置いてあった！",
+    "audio": "/dev/shm/tmp/w1216bh9/voice/bh9-w1216-v1/w1216/07.wav",
+    "tts_text": "[surprised]崖から離れて進んだら、古い大砲が置いてあった！",
+    "at": 416
+   },
+   {
+    "text": "さらに、戦車やミサイルみたいなのまで並んでる！",
+    "audio": "/dev/shm/tmp/w1216bh9/voice/bh9-w1216-v1/w1216/08.wav",
+    "tts_text": "[surprised]さらに、戦車やミサイルみたいなのまで並んでる！",
+    "at": 504
+   },
+   {
+    "text": "古い要塞に戦車って、変やなと思ってたら……",
+    "audio": "/dev/shm/tmp/w1216bh9/voice/bh9-w1216-v1/w1216/09.wav",
+    "tts_text": "[nervous]古い要塞に戦車って、変やなと思ってたら……",
+    "at": 580
+   },
+   {
+    "text": "「なんでティラノサウルスがいるん！」",
+    "audio": "/dev/shm/tmp/w1216bh9/voice/src/w1216_10.wav",
+    "at": 659,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "「時代がもう、あっちゃこっちゃしてる！」",
+    "audio": "/dev/shm/tmp/w1216bh9/voice/src/w1216_11.wav",
+    "at": 713,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "日本の城、たとえば大阪城にティラノサウルスがおったら、アリ？ナシ？",
+    "audio": "/dev/shm/tmp/w1216bh9/voice/bh9-w1216-v1/w1216/12.wav",
+    "tts_text": "[happy]日本の城、たとえば大阪城にティラノサウルスがおったら、アリ？ナシ？",
+    "at": 773
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/dev/shm/wt-w1216-bh9/shorts/videos/Bh9SiYFRLiY/w1216/spec.json",
+  "fps": 30,
+  "frames": 912,
+  "seconds": 30.4,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 76,
+    "voice_frames": 68,
+    "cuts": [
+     "1:20:28.5+0.90s",
+     "bh9Photo01x 0:00:00.5+0.73s",
+     "1:20:30.0+0.90s"
+    ],
+    "line": "セルビアの要塞に行ったら、ティラノサウルスがおった！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 76,
+    "frames": 59,
+    "voice_frames": 51,
+    "cuts": [
+     "0:56:12.0+1.00s",
+     "0:56:22.0+0.97s"
+    ],
+    "line": "首都ベオグラードの要塞に来てみた！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 135,
+    "frames": 75,
+    "voice_frames": 67,
+    "cuts": [
+     "0:42:36.0+1.00s",
+     "0:42:46.0+1.50s"
+    ],
+    "line": "要塞から見下ろしたら、めっちゃ広い川！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 210,
+    "frames": 86,
+    "voice_frames": 78,
+    "cuts": [
+     "0:56:40.0+1.30s",
+     "0:57:36.0+1.57s"
+    ],
+    "line": "次は要塞の洞窟に入ってみたら、ただの道やった！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 296,
+    "frames": 80,
+    "voice_frames": 72,
+    "cuts": [
+     "0:58:28.5+1.20s",
+     "0:58:33.5+1.47s"
+    ],
+    "line": "道の先は崖のふちで、高所恐怖症が出た！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 376,
+    "frames": 40,
+    "voice_frames": 32,
+    "cuts": [
+     "0:58:39.0+1.33s"
+    ],
+    "line": "「怖い、怖い、怖い！」",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 6,
+    "from": 416,
+    "frames": 88,
+    "voice_frames": 80,
+    "cuts": [
+     "1:07:59.3+0.87s",
+     "1:08:03.0+1.03s",
+     "1:09:21.0+1.03s"
+    ],
+    "line": "崖から離れて進んだら、古い大砲が置いてあった！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 504,
+    "frames": 76,
+    "voice_frames": 68,
+    "cuts": [
+     "1:09:27.0+1.27s",
+     "1:10:08.5+1.27s"
+    ],
+    "line": "さらに、戦車やミサイルみたいなのまで並んでる！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 580,
+    "frames": 79,
+    "voice_frames": 71,
+    "cuts": [
+     "1:17:00.2+1.20s",
+     "1:17:52.0+1.43s"
+    ],
+    "line": "古い要塞に戦車って、変やなと思ってたら……",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 659,
+    "frames": 54,
+    "voice_frames": 46,
+    "cuts": [
+     "1:20:20.0+1.80s"
+    ],
+    "line": "「なんでティラノサウルスがいるん！」",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 713,
+    "frames": 60,
+    "voice_frames": 52,
+    "cuts": [
+     "1:20:22.2+2.00s"
+    ],
+    "line": "「時代がもう、あっちゃこっちゃしてる！」",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 773,
+    "frames": 139,
+    "voice_frames": 116,
+    "cuts": [
+     "1:20:24.3+2.33s",
+     "1:20:31.4+2.30s"
+    ],
+    "line": "日本の城、たとえば大阪城にティラノサウルスがおったら、アリ？ナシ？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 184,
+   "raw_voice_s": 31.33,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 22.37,
+   "cps_voiced": 8.23,
+   "video_s": 30.4,
+   "cps_video": 6.05
+  }
+ },
+ "bgm": {
+  "path": "/dev/shm/tmp/w1216bh9/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}
