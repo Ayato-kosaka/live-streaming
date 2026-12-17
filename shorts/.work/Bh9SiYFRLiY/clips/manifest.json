@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "Bh9SiYFRLiY__clips",
+ "mode": "clips",
+ "dest": "Bh9SiYFRLiY/clips",
+ "video": "Bh9SiYFRLiY",
+ "channel": null,
+ "request": "shorts/requests/fortress-Bh9SiYFRLiY-w1216-clips-20261217.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1612,
+  "tar_gz": 1212,
+  "encrypted": 1216
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1216,
+   "sha256": "15d038574fabe31ed41de0a2f8a462beea43f2283dc9973e009fadc88b49c87a"
+  }
+ ],
+ "hmac_sha256": "5ce0a81860853c0e5eb17f163cbd9292d5325d5e35c7b4ae5e24a897cdc71bf0",
+ "pubkey_sha256": "023c395ead0ce036f1512e39a1bd2d0ae0213ccff202f3f5b0a8db98f47bdf07",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/49970284181",
+ "created_at": "2026-12-17T03:50:37+00:00"
+}
