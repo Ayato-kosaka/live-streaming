@@ -107,7 +107,7 @@ const CONTROLS = [
   /* 原文の表の原文の行を、場面の時刻の前後30秒の外（6分あと）にする */
   ["tr-far", "transcript", "quotes.tsv", "1:51:00\t食べさせてあげたいのに", "1:57:00\t食べさせてあげたいのに"],
   /* 第4話の料理の回数を、手順の id の数（K-77 の回数ではない）で字に書く（2026-12-16 まで在った「40回」） */
-  ["count", "counts", "script.ts", '"宿のみんなに、料理をふるまう（', '"宿のみんなに、料理を40回ふるまう（'],
+  ["count", "counts", "script.ts", '"宿のみんなに、料理をふるまう"', '"宿のみんなに、料理を40回ふるまう"'],
 ];
 
 const LEGS = ["steps", "memory", "no-chat", "no-answer", "npc", "words", "wait-left", "items", "transcript", "counts"];

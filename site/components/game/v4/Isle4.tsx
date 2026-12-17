@@ -607,7 +607,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
      台所の中にある。輪の4台目がシェフおじの真ん前に布をかぶって描かれ、絵の 99% を隠して物語が進まなかった。VU-43） */
   const hold = (view as (View4 & { book?: { wear?: WearIn4 } }) | null)?.book?.wear;
   /* 宿の中庭のコンロの開いている台数（口の `cook.stoves`。K-70）。描き手が島の定義の並びの前からこの台数を開いた姿で描く。
-     クッキングがまだ開いていない人は欄が無いので、島の定義の姿（はじめの3台）のまま */
+     クッキングがまだ開いていない人は欄が無いので、島の定義の姿（はじめの1台）のまま */
   const courtOpen = (view as (View4 & { cook?: { stoves?: number } }) | null)?.cook?.stoves ?? null;
   /*
    * 島に描く予定地は、**建った名所と、いま建てている1つだけ**（見た日の順の頭。ほかの予定地は何も置かない＝雪のまま。

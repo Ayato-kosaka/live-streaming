@@ -285,7 +285,7 @@ const INN_H = 285;
 const COURT = { x: INN_X, y: 1615, rx: 200, ry: 72 } as const;
 /**
  * **中庭のコンロの置き場**（K-70・V-C03-8。`district.ts` の `STOVES4` がこの並び）。中庭の口（宿の立つ所）から近い順に、
- * はじめの3台（K-70 の段1）は口の両わきの前の列と奥の列の西、4台めは奥の列の東、共同クエストで増える2台は中庭の両はし。
+ * はじめの1台（K-70 の段1）は口の西わきの前の列、共同クエストで増える台は、口の東わきの前の列・奥の列の西・奥の列の東・中庭の両はしの順。
  * 奥の列は前の列の絵の上のふちより奥に置き、前のコンロの絵が奥に立つ人を隠さない。まん中（口から宿の戸口への通り道）は空ける
  */
 const STOVE_SLOTS: XY[] = (
@@ -299,7 +299,7 @@ const STOVE_SLOTS: XY[] = (
   ] as XY[]
 ).map(([dx, dy]) => [COURT.x + dx, COURT.y + dy]);
 /** はじめから開いているコンロの数（K-70 の段1）。島の絵は、遊ぶ人の段を受けるまでこの数を開いた姿で描く */
-const STOVES_OPEN_AT_START = 3;
+const STOVES_OPEN_AT_START = 1;
 /** 宿の立つ所は中庭の口（環状の大通りの北の歩道。広場から見える） */
 export const INN: HouseDef = { ...house("inn-court", INN_X, INN_DOOR, INN_W, INN_D, INN_H, "han"), stand: [INN_X, 1700] };
 
