@@ -12,7 +12,7 @@
  */
 
 import { Fragment, useState } from "react";
-import { recipeStart } from "../../story/now";
+import { recipeStart, tripStart } from "../../story/now";
 import { recipeBySlug } from "@/content/recipes";
 import { dishPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
@@ -49,9 +49,12 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
       return art ? [{ kind: "dish" as const, id: x.id, name: x.name, art, price: x.price }] : [];
     }),
   };
-  /* 第4話「レシピを買う」の手順なら、買える最初のレシピを選んだ形で開く（一番の操作が「買う」。VU-43。`story/now.ts`） */
+  /* 第4話「レシピを買う」の手順なら、買える最初のレシピを選んだ形で開く（一番の操作が「買う」。VU-43。`story/now.ts`）。
+     第5話「2つ目の街へ旅に出す」で行ける街が1つなら、買える最初の行き先を選んだ形で開く（`tripStart`） */
   const [pick, setPick] = useState<{ kind: Kind; id: string } | null>(() => {
     const id = recipeStart(view.story ?? null, recipes, view.coins);
+    const trip = id ? null : tripStart(view.story ?? null, view.travel, rows.trip, view.coins);
+    if (trip) return { kind: "trip", id: trip };
     return id ? { kind: "recipe", id } : null;
   });
   const sel = pick ? rows[pick.kind].find((r) => r.id === pick.id) ?? null : null;

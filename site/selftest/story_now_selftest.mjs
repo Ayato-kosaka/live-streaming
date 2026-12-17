@@ -5,7 +5,7 @@
  *     node site/selftest/story_now_selftest.mjs
  *     BREAK=dish-named node site/selftest/story_now_selftest.mjs   # 守りを1つ外した写しで回す → 1
  *
- * ## 何を見ているか（足は7本）
+ * ## 何を見ているか（足は8本）
  *
  *  1. dish   台所の板の「作る料理」の最初の選び: 手順が名指す料理（第3話の「コンロで料理を作る」は教わったばかりの
  *            暗殺者のパスタ。台本の `dish` は第3話の章で受け取るレシピと同じ）を、ほかに新しいレシピがあっても選ぶ。名指しが
@@ -33,6 +33,12 @@
  *            を指し、布を外して物語の途中なら、その物語の次の手順を指す。**対照: 布を外して物語を終えた後（`pool` 1）は展望台**。
  *            名所が1つも建っていない島（VS-14）・美食家の撮らない手順は展望台／店のまま。展望台の画面は、撮れる名所が0なら
  *            「のぞく」を押せなくし、布の所へ行く1行を出す（押すと `no-landmark` で断られていた。V-F01-1・G-155）
+ *
+ *  8. trip   第5話「2つ目の街へ旅に出す」（`k77:trip2city`）で、乗り場で選べる街が1つ（ほかの街はレシピ屋で買って物語を終えると
+ *            行ける。V-C02-2・決定の記録 0092・表4-4 の注）なら、帯・印・「いまやること」・施設のボタンは乗り場でなくレシピ屋を指し、
+ *            レシピ屋の板は買える最初の行き先を選んだ形で開く。買った行き先の物語の途中なら、その物語の次の手順（タカシおじさんと
+ *            話す）を指し、そばに着けば決めるボタンを借りる（帯の手順ではない会話として返さない）。**対照: 選べる街が2つになったら
+ *            乗り場**。長い回（2026-12-16・版 609dd33c）は、施設のボタンが乗り場だけに絞られてレシピ屋に入れず、ここで止まった
  *
  * TS は本体をそのまま Node の型の取り除きで読む（`story_layer_selftest.mjs` と同じ手）。対照の写しは、読み込みの口が
  * URL の印（`?ctl=名前`）の付いた組だけ字を置き換えて読む。画面の部品は、字がそのまま在るかだけを見る。
@@ -157,9 +163,29 @@ const CONTROLS = [
   ["veil-isle", "veil", "Isle4.tsx", "      routeTo(to.route);", "      routeTo((a ?? to).route);"],
   /* 展望台の「のぞく」が、撮れる名所が0でも押せる（押すと「まだ、遠くに何も見えません。」で断られる） */
   ["veil-tower", "veil", "Tower4.tsx", "disabled={busy || blind || weather", "disabled={busy || !p.ready || weather"],
+  /* 行ける街が2つ以上かを、持っているか（`open`）でなく並んでいる数で見る（影絵の街も数え、乗り場を指したまま） */
+  ["trip-open", "trip", NOW, "if (travel.cities.filter((c) => c.open).length >= 2) return null;", "if (travel.cities.length >= 2) return null;"],
+  /* 買った行き先の物語の途中でも、レシピ屋を指す（物語の続きのタカシおじさんへ導かない） */
+  ["trip-step", "trip", NOW, 'return next ? { kind: "step", st: next } : { kind: "shop" };', 'return { kind: "shop" };'],
+  /* 施設のボタンを乗り場だけに絞ったまま（レシピ屋に入れない。長い回 2026-12-16 の止まり） */
+  ["trip-only", "trip", NOW, '  if (trip?.kind === "shop") return "recipe";\n', ""],
+  /* 島の画面が求める施設を、帯の手順の行き先（乗り場）のまま引く（レシピ屋の前で住人の「話す」が先に出る） */
+  ["trip-asks", "trip", AIM, "const a = to ?? aimOf(st, here, story.done);", "const a = aimOf(st, here, story.done);"],
+  /* 物語の層の印が、案内を通さない（乗り場を指したまま） */
+  ["trip-layer", "trip", "Layer4.tsx", "            : trip\n              ? tripAim(trip, here, story.done)\n", "            : false\n              ? tripAim(trip, here, story.done)\n"],
+  /* 物語の層の帯が、案内を通さない（帯は「2つ目の街へ旅に出す」のまま） */
+  ["trip-band", "trip", "Layer4.tsx", "? { text: tripBand(trip), n: null }", "? { text: band0?.text ?? \"\", n: null }"],
+  /* 物語の続きの会話を、帯の手順ではない会話として返す（帯が「タカシおじさんと話す」なのに、そばで決めるボタンが出ない） */
+  ["trip-want", "trip", "Layer4.tsx", "const want = wantOff(storyLed, here, want0) ? null : want0;", "const want = wantOff(story, here, want0) ? null : want0;"],
+  /* 島の画面の施設のボタンが、案内を通さない（乗り場だけ） */
+  ["trip-isle", "trip", "Isle4.tsx", "points: view?.gather?.points ?? [] }, trip);", "points: view?.gather?.points ?? [] });"],
+  /* 島の画面の「いまやること」が、案内を通さない（乗り場へ歩く） */
+  ["trip-now", "trip", "Isle4.tsx", "      : trip\n        ? tripAim(trip, { district: district.current", "      : false\n        ? tripAim(trip, { district: district.current"],
+  /* レシピ屋の板が、行き先を選んだ形で開かない（何も選ばず、一番の操作「買う」が出ない） */
+  ["trip-shop", "trip", "RecipeShop4.tsx", '    if (trip) return { kind: "trip", id: trip };\n', ""],
 ];
 
-const LEGS = ["dish", "store", "bag", "only", "close", "need", "veil"];
+const LEGS = ["dish", "store", "bag", "only", "close", "need", "veil", "trip"];
 
 /* ======================================================= 組み立て */
 
@@ -450,7 +476,7 @@ function check(m, text) {
     const cook40 = { ...storyAt("c4", "k77:n:cook:40", ["c1", "c2", "c3"]) };
     /* 料理を作る手順（40回）のあいだは、パンの章の会話も借りない（決めるボタンは「料理を作る」の1つ。まとめ役の決定 2026-12-16 の3） */
     ok("only", m.wantOff({ ...cook40, open: [...cook40.open, step("recipe:hottarakashi-bread", "talk:fred.bread")] }, HERE0, { kind: "talk", st: step("recipe:hottarakashi-bread", "talk:fred.bread") }), "料理40回の手順で、パンの章の会話が決めるボタンを取る");
-    ok("only", stripComments(text["Layer4.tsx"]).includes("const want = wantOff(story, here, want0) ? null : want0;"), "物語の層が、借りるかに wantOff を使っていない");
+    ok("only", /const want = wantOff\((story|storyLed), here, want0\) \? null : want0;/.test(stripComments(text["Layer4.tsx"])), "物語の層が、借りるかに wantOff を使っていない");
     const eat = m.boardStepOf(storyAt("c3", "k77:eat", ["c1", "c2"]));
     ok("only", eat?.board === "bag" && !!eat.act, "食べる手順に、持ち物を開く決めるボタンが無い");
     /*
@@ -583,6 +609,60 @@ function check(m, text) {
     const tw = stripComments(text["Tower4.tsx"]);
     ok("veil", tw.includes("const veiled = p.ready && p.pool === 0;") && tw.includes("disabled={busy || blind || weather") && tw.includes('"名所の布を外しに行こう。"'),
       "展望台の画面が、撮れる名所が0でも「のぞく」を押せる・布の所へ行く1行を出さない");
+  }
+  /* 8. trip */
+  {
+    const D = m.D;
+    const same = (a, b) => !!a && !!b && a[0] === b[0] && a[1] === b[1];
+    const spotOf = (p) => SPOT[p];
+    const recipe = D.placeOf("recipe").at;
+    const takashi = m.standOf("takashi");
+    /* 長い回（2026-12-16・版 609dd33c）の止まった形: 第5話（美食家）の「2つ目の街へ旅に出す」。乗り場で選べるのはティラナだけ（スコピエ・ソフィアは影絵） */
+    const at = storyAt("c5g", "k77:trip2city", ["c1", "c2", "c3", "c4"]);
+    const one = { cities: [{ id: "tirana", open: true }, { id: "skopje", open: false }, { id: "sofia", open: false }] };
+    const two = { cities: [{ id: "tirana", open: true }, { id: "skopje", open: true }, { id: "sofia", open: false }] };
+    ok("trip", m.aimOf(m.bandStep(at), HERE0, at.done)?.route === "busstop" && m.onlyPlace(at, HERE0) === "busstop", "止まった形の前提（帯の手順の行き先と施設の絞りが乗り場）が組めない");
+    for (const [name, story] of [["第5話〈美食家〉", at], ["第5話〈名所写真家〉", storyAt("c5p", "k77:trip2city", ["c1", "c2", "c3", "c4"])]]) {
+      const v = m.tripLead(story, one);
+      const a = v ? m.tripAim(v, HERE0, story.done) : null;
+      ok("trip", v?.kind === "shop" && same(a?.at, recipe) && a?.route === "recipe", `${name}: 行ける街が1つなのに、レシピ屋を指さない（${JSON.stringify(v)}）`);
+      ok("trip", !!v && m.tripBand(v) === m.TRIP_BAND && m.TRIP_BAND === "レシピ屋で行き先を買う", `${name}: 行ける街が1つのときの帯が「レシピ屋で行き先を買う」でない`);
+      /* 施設のボタンはレシピ屋だけ。島の画面が求める施設もレシピ屋（乗り場ではない） */
+      ok("trip", m.onlyPlace(story, HERE0, v) === "recipe" && m.spotFits(m.onlyPlace(story, HERE0, v), "recipe", spotOf) && !m.spotFits(m.onlyPlace(story, HERE0, v), "busstop", spotOf),
+        `${name}: 行ける街が1つなのに、施設のボタンをレシピ屋に絞らない（レシピ屋に入れない）`);
+      ok("trip", m.storyAsks(story, { kind: "spot", id: "recipe" }, HERE0, spotOf, a) && !m.storyAsks(story, { kind: "spot", id: "busstop" }, HERE0, spotOf, a),
+        `${name}: 島の画面が求める施設がレシピ屋でない`);
+      /* 対照: 選べる街が2つになった（買って物語を終えた）ら、乗り場のまま */
+      ok("trip", m.tripLead(story, two) === null && m.onlyPlace(story, HERE0, m.tripLead(story, two)) === "busstop", `${name}: 行ける街が2つなのに、乗り場を指さない`);
+    }
+    /* レシピ屋の板: 買える最初の行き先を選んだ形。買えなければ最初の行き先（「コイン不足」が見える）。ほかの手順は選ばない */
+    const shelf = [{ id: "skopje", price: 150 }, { id: "sofia", price: 300 }];
+    ok("trip", m.tripStart(at, one, shelf, 200) === "skopje" && m.tripStart(at, one, [{ id: "sofia", price: 300 }, { id: "skopje", price: 150 }], 200) === "skopje" && m.tripStart(at, one, shelf, 10) === "skopje",
+      "レシピ屋が、買える最初の行き先を選んだ形で開かない");
+    ok("trip", m.tripStart(at, two, shelf, 999) === null && m.tripStart(storyAt("c4", "k77:buyRecipe", ["c1", "c2", "c3"]), one, shelf, 999) === null, "行ける街が2つ・ほかの手順で、レシピ屋が行き先を選んだ形で開く");
+    /* 買った行き先の物語の途中: その物語の次の手順（乗り場のタカシおじさんと話す）を指し、そばに着けば決めるボタンを借りる */
+    const talk = step("trip:skopje", "talk:takashi.trip:skopje.1");
+    const mid = { ...at, open: [...at.open, talk] };
+    const s = m.tripLead(mid, one);
+    ok("trip", s?.kind === "step" && s.st.chapter === "trip:skopje" && same(m.tripAim(s, HERE0, mid.done)?.at, takashi) && m.tripBand(s) === m.talkAct("takashi"),
+      `買った行き先の物語の途中なのに、その物語の次の手順（タカシおじさんと話す）を指さない（${JSON.stringify(s)}）`);
+    const nearT = { near: (p) => same(p, takashi), focus: "busstop", pos: takashi, district: null, points: [] };
+    const led = s?.kind === "step" ? { ...mid, step: s.st } : mid;
+    const w = m.wantOf(led, nearT);
+    ok("trip", w?.kind === "talk" && w.st.step === talk.step && !m.wantOff(led, nearT, w), "物語の続きのタカシおじさんのそばで、決めるボタン「タカシおじさんと話す」を借りない");
+    /* 画面: 物語の層の帯・印・決めるボタン、島の画面の施設のボタン・求める施設・「いまやること」、レシピ屋の最初の選びが案内を通す */
+    const layer = stripComments(text["Layer4.tsx"]);
+    ok("trip", layer.includes("const trip = tripLead(story, view?.travel ?? null);") && layer.includes("            : trip\n              ? tripAim(trip, here, story.done)\n") && layer.includes("? { text: tripBand(trip), n: null }"),
+      "物語の層の帯・印が、行ける街が1つのときの案内を通さない");
+    ok("trip", layer.includes('const nextSt = veil?.kind === "step" ? veil.st : trip?.kind === "step" ? trip.st : null;') && layer.includes("wantOf(storyLed, hereTalk)") && layer.includes("const want = wantOff(storyLed, here, want0) ? null : want0;"),
+      "物語の層の決めるボタンが、物語の続きの手順を帯の手順として借りない");
+    const isle = stripComments(text["Isle4.tsx"]);
+    ok("trip", isle.includes("const trip = tripLead(story, view?.travel ?? null);") && isle.includes("points: view?.gather?.points ?? [] }, trip);") && isle.includes("storyAsks(story, act, here4, (pl) => PLACE_SPOT[pl], to)"),
+      "島の画面の施設のボタン・求める施設が、行ける街が1つのときの案内を通さない");
+    ok("trip", isle.includes("const trip = v?.story ? tripLead(v.story, v.travel ?? null) : null;") && isle.includes("      : trip\n        ? tripAim(trip, { district: district.current"),
+      "島の画面の「いまやること」が、行ける街が1つのときの案内を通さない");
+    const shop = stripComments(text["RecipeShop4.tsx"]);
+    ok("trip", shop.includes("tripStart(view.story ?? null, view.travel, rows.trip, view.coins)") && shop.includes('    if (trip) return { kind: "trip", id: trip };\n'), "レシピ屋の画面が、最初の選びに tripStart を使っていない");
   }
   return bad;
 }

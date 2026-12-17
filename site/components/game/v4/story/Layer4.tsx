@@ -83,7 +83,7 @@ import {
 } from "./aim";
 import { foodName4 } from "../screens/place/look4";
 import { cookOf4 } from "../screens/place/useStoves4";
-import { boardStepOf, eatFull, gatherLead, leadBand, needFoods, pointDist, reachable, shortNow, veilAim, veilBand, veilLead, wantOff } from "./now";
+import { boardStepOf, eatFull, gatherLead, leadBand, needFoods, pointDist, reachable, shortNow, tripAim, tripBand, tripLead, veilAim, veilBand, veilLead, wantOff } from "./now";
 import { towerOf } from "../screens/place/fields4";
 import "./story4.css";
 import Tips4 from "./Tips4";
@@ -211,6 +211,14 @@ export default function Layer4(host: StoryHostFace4) {
   /* 撮る手順で、撮れる名所が0（本人がまだ布を外して物語を終えていない）: 展望台では撮れないので、帯・印は布をかぶった名所か、
      布を外した名所の物語の続きを指す（`now.ts` の `veilLead`。口の `pool` を読む） */
   const veil = veilLead(story, view ? towerOf(view) : null);
+  /* 2つ目の街へ旅に出す手順で、行ける街が1つ（ほかの街はレシピ屋で買って物語を終えると行ける）: 乗り場では出せないので、帯・印は
+     レシピ屋か、買った行き先の物語の続きを指す（`now.ts` の `tripLead`。口の旅歩きの欄を読む） */
+  const trip = tripLead(story, view?.travel ?? null);
+  /* 帯・印が帯の手順の代わりに物語の続きの手順を指している（布を外した名所の物語・買った行き先の物語）あいだは、決めるボタンを借りる
+     判断もその手順を帯の手順として見る。帯の手順ではない会話として返すと、帯が「タカシおじさんと話す」なのに、そばに着いても
+     決めるボタンが出なかった（`now.ts` の `wantOff`） */
+  const nextSt = veil?.kind === "step" ? veil.st : trip?.kind === "step" ? trip.st : null;
+  const storyLed: StoryNow | null = story && nextSt ? { ...story, step: nextSt } : story;
 
   /* ------------------------------------------------------------ 送る */
 
@@ -359,7 +367,9 @@ export default function Layer4(host: StoryHostFace4) {
             : null
           : veil
             ? veilAim(veil, here, story.done)
-            : aimOf(bandStep(story), here, story.done);
+            : trip
+              ? tripAim(trip, here, story.done)
+              : aimOf(bandStep(story), here, story.done);
   /* 描き手が動き出す（`pos` が来る）までは頼まない。描き手より先に頼んだ印は島の画面に捨てられ、行き先が替わるまで
      出し直さないので、開いた直後の手順に印も矢印も出なかった。物語の板を開いているあいだも出さない（VS-3-1）。
      引き直した回数（`routeN`）も鍵に入れる（足あとが消えたら、手順が変わらなくても出し直す。VU-43） */
@@ -377,7 +387,7 @@ export default function Layer4(host: StoryHostFace4) {
     if (awayKey === "in") setInAt(here0);
     else if (awayKey === "out" || awayKey === "") setInAt("");
   }, [awayKey, here0]);
-  const talkAim = !!story && !lead && !full && kindOf(bandStep(story)?.step ?? "") === "talk";
+  const talkAim = !!storyLed && !lead && !full && kindOf(bandStep(storyLed)?.step ?? "") === "talk";
   const atAim = talkAim && !!here0 && inAt === here0;
 
   /* ------------------------------------------------------------ 決めるボタン（effect の中だけで借りる・返す）
@@ -390,8 +400,8 @@ export default function Layer4(host: StoryHostFace4) {
      （`ARRIVE` ＋ 24 まで。離れたと見るまで）その相手と話せる。着いたあとに住人に押されて `ARRIVE` の外へ出ると、足あとも
      「（名前）と話す」も出ず、帯だけが残った（続きからの通しのプレイ 2026-12-16。タカシおじさんの立ち位置から 66） */
   const hereTalk: Here = atAim && aimAt ? { ...here, near: (at) => here.near(at) || (at[0] === aimAt[0] && at[1] === aimAt[1]) } : here;
-  const want0 = !shown && story && near && board === null ? wantOf(story, hereTalk) : null;
-  const want = wantOff(story, here, want0) ? null : want0;
+  const want0 = !shown && storyLed && near && board === null ? wantOf(storyLed, hereTalk) : null;
+  const want = wantOff(storyLed, here, want0) ? null : want0;
   let act: Act | null = null;
   if (want) {
     const w = want;
@@ -717,7 +727,9 @@ export default function Layer4(host: StoryHostFace4) {
         ? { text: shake0?.food ? `${foodName4(shake0.food, names)}を${shake0.verb === "dig" ? "掘って" : "揺すって"}、おなかをすかせる` : "おなかがすくまで、島を歩く", n: null }
         : veil
           ? { text: veilBand(veil), n: null }
-          : band0;
+          : trip
+            ? { text: tripBand(trip), n: null }
+            : band0;
   const isTalk = shown?.kind === "talk" || shown?.kind === "greet";
 
   return (

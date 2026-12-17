@@ -7,6 +7,7 @@
  * **対照**: 合格の行に止まりを1つ足すと不合格になる・待ちを止まりに数えない守りを外すと止まりになる・目標の趣味を1つ欠くと届かない・
  * 料理通りの問いで先に選んでいた重ならない項目は外してから答える・ひらがなだけの重なりでは選ばない・席を選ぶ段とほかの施設は受け持たない・
  * スタミナで断られた店と塔で休みに行く手を外す（`BREAK=tired`）と、その足（「スタミナで断られた」の2つ）だけが落ちる。
+ * 帯が指す物語の続きの会話を押す手を外す（`BREAK=leadtalk`）と、その足（「2つ目の街へ旅に出す」の止まり）だけが落ちる。
  * 本物の運転（書き出し・ブラウザ）は Actions の `game_tour.yml` の `play` の仕事で回る。
  * あわせて、受入の巡回の場面の選びかた（`SCENES=accept`・名指しの場面・物語を進める場面の順）と、場面を絞った行の表を見る。
  */
@@ -17,7 +18,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, stallOf, moveClock, judgePlay, videosFor, bandFits, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
+const { goalReached, stallOf, moveClock, judgePlay, videosFor, bandFits, leadTalk, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -56,6 +57,20 @@ ok(!bandFits("k77:n:cook:40", "宿のみんなに、料理をふるまう", "や
 ok(bandFits("k77:eat", "オリーブを揺すって、おなかをすかせる", "オリーブを揺する") && !bandFits("k77:eat", "オリーブを揺すって、おなかをすかせる", "トマトを拾う"), "満タンの食べる手順は、揺する・掘るだけ押す");
 ok(bandFits("k77:dispatch", "乗り場から、はじめての旅に出す", "旅に出る"), "ほかの手順は帯で絞らない");
 ok(bandFits("k77:pick", "乗り場の近くで、落ちているものを拾う", "トマトを拾う"), "対照: 第1話の「拾う」の帯では、どの食材の拾うボタンも押す（帯の字と同じでなくてよい）");
+{
+  /*
+   * 長い回 2026-12-16（版 609dd33c・6134秒）の止まり: 第5話「2つ目の街へ旅に出す」で、行ける街がティラナだけ。帯はレシピ屋で買った
+   * 行き先の物語の「タカシおじさんと話す」を指す（`story/now.ts` の `tripLead`）が、いまの手順は導入クエスト（`k77:trip2city`）のまま。
+   * 帯と同じ字の「（名前）と話す」は押す。通り道のほかの人・帯と違う人は押さない
+   */
+  ok(leadTalk("タカシおじさんと話す", "タカシおじさんと話す"), "帯が物語の続きの会話を指すとき、そばに出た同じ字の「タカシおじさんと話す」を押す（長い回 2026-12-16 の第5話の止まり）");
+  ok(!leadTalk("タカシおじさんと話す", "フレッドと話す") && !leadTalk("2つ目の街へ旅に出す", "タカシおじさんと話す") && !leadTalk("レシピ屋で行き先を買う", "レシピ屋に入る") && !leadTalk(null, "タカシおじさんと話す"),
+    "対照: 帯と違う人・帯が会話でないとき・帯が無いときは、話すボタンを押さない（施設のボタンは actFits のまま）");
+  const tour = readFileSync(join(here, "game_tour.mjs"), "utf8");
+  ok(tour.includes("if (s.act && !s.actOff && (actFits(now, s.act) || leadTalk(s.band, s.act)) && bandFits(now, s.band, s.act)) {"), "島の決めるボタンを押す判断が、帯の指す物語の続きの会話を通す");
+  ok(/\(me\.story\?\.open \?\? \[\]\)\.map\(\(x\) => `\$\{x\.chapter\}:\$\{x\.step\}`\)/.test(tour.slice(tour.indexOf("const sigOf = (me) =>"), tour.indexOf("async function tutorial("))),
+    "買った行き先・レシピ・名所の物語の手順が進んだら、メインの手順が同じでも進んだと数える");
+}
 
 /* ---------------------------------------------------------------- 動いたかの時計（#1852 の第4話「あまいものを拾う」） */
 /* 1秒ごとに見回り、止まりと数えるまでの秒。`step(i)` が i 秒目の足元。stallOf は40秒を「超えたら」なので、最後に時計を戻してから41秒目 */

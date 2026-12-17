@@ -616,7 +616,10 @@ export function videosFor(want) {
 }
 const ONLY_VIDEOS = videosFor(process.env.VIDEOS);
 const DEBUG = process.env.DEBUG === "1";
-/** 自己テストの対照（`BREAK=tired`: スタミナで断られた店・塔で休みに行く手を外す。`game_playthrough_selftest.mjs`） */
+/**
+ * 自己テストの対照（`game_playthrough_selftest.mjs`）。`BREAK=tired`: スタミナで断られた店・塔で休みに行く手を外す。
+ * `BREAK=leadtalk`: 帯が指す物語の続きの会話（帯と同じ「（名前）と話す」）を押さない
+ */
 const BREAK = process.env.BREAK || "";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const dbg = (...a) => DEBUG && console.log("   ·", ...a);
@@ -1969,8 +1972,18 @@ async function dailyRound(t, sec) {
 }
 
 /** 進んだかの印（手順が同じでも、40回の数・持ち物・コイン・レベルが動けば「進んだ」。止まりの時計を戻す） */
+/* 始まっている章の手順（買った行き先・レシピ・名所の物語）が進んだら、メインの手順が同じでも進んでいる（第5話「2つ目の街へ旅に出す」で、
+   レシピ屋で買った行き先の物語を進めるあいだ。2026-12-17） */
 const sigOf = (me) =>
-  me ? JSON.stringify([me.story?.step?.progress?.n ?? null, (me.bag?.items ?? []).reduce((a, x) => a + (x.n ?? 0), 0), me.coins ?? null, me.resident?.level ?? null]) : "";
+  me
+    ? JSON.stringify([
+        me.story?.step?.progress?.n ?? null,
+        (me.bag?.items ?? []).reduce((a, x) => a + (x.n ?? 0), 0),
+        me.coins ?? null,
+        me.resident?.level ?? null,
+        (me.story?.open ?? []).map((x) => `${x.chapter}:${x.step}`).join(","),
+      ])
+    : "";
 
 /**
  * 物語を、遊ぶ人と同じ押しかたで進める（帯の行き先へ「自動で歩く」・決めるボタン・物語の板の金のボタン・板の中の金のボタン・
@@ -2246,7 +2259,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
       }
       continue;
     }
-    if (s.act && !s.actOff && actFits(now, s.act) && bandFits(now, s.band, s.act)) {
+    if (s.act && !s.actOff && (actFits(now, s.act) || leadTalk(s.band, s.act)) && bandFits(now, s.band, s.act)) {
       await page.click(SEL.act).catch(() => {});
       await sleep(t.pace ?? 900);
       continue;
@@ -2325,6 +2338,20 @@ function actFits(step, act) {
   }
   if (kind === "go") return false;
   return act !== "話す" && !/と話す$/.test(act);
+}
+
+/**
+ * **帯が、いまの手順の代わりに物語の続きの会話を指していて、決めるボタンがその人と話すか**（帯と決めるボタンが同じ「（名前）と話す」）。
+ * 第5話「2つ目の街へ旅に出す」で行ける街が1つのあいだ、帯はレシピ屋で買った行き先の物語の「タカシおじさんと話す」を指す
+ * （`story/now.ts` の `tripLead`。撮れる名所が0のときの名所の物語の続きも同じ形）。いまの手順は導入クエストのままなので、
+ * `actFits` は話すボタンを押さず、そばに着いても押さないまま止まる。帯と同じ字のボタンだけを押す（通り道のほかの人は押さない）
+ * @param {string | null} band 帯の字
+ * @param {string} act 決めるボタンの字
+ * @return {boolean} 押してよいか
+ */
+export function leadTalk(band, act) {
+  if (BREAK === "leadtalk") return false;
+  return !!band && band === act && /と話す$/.test(act);
 }
 
 /**

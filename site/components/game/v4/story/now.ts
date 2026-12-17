@@ -49,13 +49,17 @@ export function boardStepOf(story: StoryNow | null | undefined): { st: StepNow; 
  *   拾う／揺する・料理を作る・回数を重ねる・待つ・品をそろえる
  * - 施設のボタンを出さない（`null`）: 板でする手順（食べる）・画面を開く・身に付ける（決めるボタンは物語の層が借りる）
  * - その場所だけ（場所の ID）: 1回で済む導入クエストの行動（旅の受け取り・売店で売る・レシピを買う…）
+ * - 2つ目の街へ旅に出す手順で、行ける街が1つ（`tripLead` がレシピ屋）: レシピ屋だけ。乗り場だけに絞ったままだと、乗り場の
+ *   影絵の知らせ（「レシピ屋で行き先を買うと行けます」）どおりにレシピ屋へ歩いても入れなかった（長い回 2026-12-16）
  * @param story 物語の欄
  * @param here いまのようす（第5話の分かれの場所を引くのに使う）
+ * @param trip 2つ目の街へ旅に出す手順の案内（`tripLead`。無ければ null）
  * @return 絞り
  */
-export function onlyPlace(story: StoryNow | null | undefined, here: Pick<Here, "district" | "points">): string | null | undefined {
+export function onlyPlace(story: StoryNow | null | undefined, here: Pick<Here, "district" | "points">, trip: TripLead | null = null): string | null | undefined {
   const st = story ? bandStep(story) : null;
   if (!story || !st) return undefined;
+  if (trip?.kind === "shop") return "recipe";
   if (Object.hasOwn(BOARD_STEP, st.step)) return null;
   const k = kindOf(st.step);
   if (k === "open" || k === "wear") return null;
@@ -648,4 +652,78 @@ export function veilBand(v: VeilLead): string {
  */
 export function veilAim(v: VeilLead, here: Pick<Here, "district" | "points" | "need">, done: readonly string[] = []): Aim | null {
   return v.kind === "veil" ? { route: v.at, at: v.at } : aimOf(v.st, here, done);
+}
+
+/* ======================================================= 9. 2つ目の街へ旅に出す手順で、行ける街が1つのとき（レシピ屋へ） */
+
+/** 口の旅歩きの欄のうち、ここが読む所（`api4.ts` の `Travel4` の `cities`。`open` は持っていて、旅歩きのレベルも届いている街） */
+export type TravelNow = { cities: readonly { id: string; open: boolean }[] };
+
+/** 行ける街が1つで、レシピ屋へ案内するときの帯の1行（乗り場の影絵を押したときの知らせ「レシピ屋で行き先を買うと行けます」と同じ言葉） */
+export const TRIP_BAND = "レシピ屋で行き先を買う";
+
+/** 案内の先: レシピ屋（行き先の棚から買う）か、買った行き先の物語の次の手順 */
+export type TripLead = { kind: "shop" } | { kind: "step"; st: StepNow };
+
+/**
+ * **2つ目の街へ旅に出す手順で、行ける街が1つのときの案内**（V-C02-2・決定の記録 0092・物語の仕様 表4-4 の注「スコピエを含む
+ * ほかの行き先はレシピ屋で買う」）。帯の手順が第5話の `k77:trip2city` で、乗り場で選べる街（口の `open`）が1つ以下なら、乗り場では
+ * 2つ目の街へ出せない（ほかの街は影絵で、選んであるのは行ったことのあるティラナ）。乗り場を指したままにせず、帯・印・「いまやること」・
+ * 施設のボタンは次の1つを指す（VU-43「次にやることはいつも1つ」。撮れる名所が0のときの `veilLead` と同じ形）:
+ * - レシピ屋で買って、物語の途中の行き先があれば、その物語の次の手順（乗り場のタカシおじさんと話す・思い出を見る…。表4-4）
+ * - なければ、レシピ屋（行き先の棚から買う）
+ * 選べる街が2つ以上・口が旅の欄を返さない・ほかの手順のときは null（乗り場のまま）。
+ * 長い回（2026-12-16・版 609dd33c）は、乗り場でティラナへ出して1つの旅枠をふさぎ、施設のボタンが乗り場だけに絞られていて
+ * レシピ屋にも入れず、第5話のこの手順で止まった
+ * @param story 物語の欄
+ * @param travel 口の旅歩きの欄
+ * @return 案内の先（無ければ null）
+ */
+export function tripLead(story: StoryNow | null | undefined, travel: TravelNow | null | undefined): TripLead | null {
+  const st = story ? bandStep(story) : null;
+  if (!story || st?.step !== "k77:trip2city" || !travel) return null;
+  if (travel.cities.filter((c) => c.open).length >= 2) return null;
+  const next = story.open.find((x) => x.chapter.startsWith("trip:"));
+  return next ? { kind: "step", st: next } : { kind: "shop" };
+}
+
+/**
+ * 案内の先の帯の1行（レシピ屋は `TRIP_BAND`、物語の続きはその手順の一言）。
+ * @param v 案内の先
+ * @return 1行
+ */
+export function tripBand(v: TripLead): string {
+  return v.kind === "shop" ? TRIP_BAND : (actOf(v.st) ?? TRIP_BAND);
+}
+
+/**
+ * 案内の先の行き先（レシピ屋はその場所、物語の続きはその手順の行き先）。
+ * @param v 案内の先
+ * @param here いまのようす
+ * @param done 終えた章
+ * @return 行き先（無ければ null）
+ */
+export function tripAim(v: TripLead, here: Pick<Here, "district" | "points" | "need">, done: readonly string[] = []): Aim | null {
+  if (v.kind === "step") return aimOf(v.st, here, done);
+  const p = placeOf("recipe");
+  return p ? { route: "recipe", at: p.at } : null;
+}
+
+/**
+ * **レシピ屋の板の最初の選び（行き先）。** レシピ屋へ案内しているとき（`tripLead` がレシピ屋）だけ、行き先の棚のうちコインで買える
+ * 最初の街を選んだ形で開く（画面の下の1つのボタンが「買う」。第4話の `recipeStart` と同じ形）。買えるものが無ければ最初の街
+ * @param story 物語の欄
+ * @param travel 口の旅歩きの欄
+ * @param shelf 並んでいる行き先（並びのまま）
+ * @param coins 持っているコイン
+ * @return 選ぶ街の id（選ばないなら null）
+ */
+export function tripStart(
+  story: StoryNow | null | undefined,
+  travel: TravelNow | null | undefined,
+  shelf: readonly { id: string; price: number }[],
+  coins: number,
+): string | null {
+  if (tripLead(story, travel)?.kind !== "shop") return null;
+  return (shelf.find((r) => r.price <= coins) ?? shelf[0])?.id ?? null;
 }

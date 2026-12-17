@@ -142,7 +142,7 @@ const CONTROLS = [
   /* 板を閉じても、決めるボタンを隠したままにする */
   ["hide-cleanup", "hide", "Layer4.tsx", "    return () => hostRef.current.hideAction(false);\n", "    return () => {};\n"],
   /* 板を開いているあいだも、決めるボタンを借りる（板の「つぎへ」と決めるボタンが重なる） */
-  ["hide-claim", "hide", "Layer4.tsx", "const want0 = !shown && story && near", "const want0 = story && near"],
+  ["hide-claim", "hide", "Layer4.tsx", "const want0 = !shown && storyLed && near", "const want0 = storyLed && near"],
   /* 板を開いても、板のボタンにフォーカスを移さない（キーボードで送れない） */
   ["hide-focus", "hide", "Layer4.tsx", "(primaryOf(box) ?? box).focus({ preventScroll: true });", ""],
   /* 話す・歩く手順のあいだも、島のボタン（宿の台所で料理する・トマトを拾う）を出す */
@@ -174,7 +174,7 @@ const CONTROLS = [
   /* 物語の相手と話す手順の借りるボタンを、住人の「話す」・求める島の操作より後に出す（相手が先生でも消える） */
   ["partner-first", "partner", "Isle4.tsx", '    if (claimed?.here) return { label: claimed.label, run: claimed.run, tone: "main" };\n', ""],
   /* 相手のそばに着いた（足あとを消した）あと、`ARRIVE` の外へ少し出ると「（名前）と話す」も足あとも出ない */
-  ["partner-arrived", "partner", "Layer4.tsx", "wantOf(story, hereTalk)", "wantOf(story, here)"],
+  ["partner-arrived", "partner", "Layer4.tsx", "wantOf(storyLed, hereTalk)", "wantOf(storyLed, here)"],
 ];
 
 const LEGS = ["band", "aim", "talk", "go", "no-open", "slot", "chapters", "claim", "effects", "lead", "hide", "isle", "asks", "partner"];
@@ -771,7 +771,7 @@ function check(m, text) {
     /* 着いた（足あとを消した）あいだは、`ARRIVE` から少し出ても相手と話せる（足あとも「話す」も無い所を作らない） */
     const atAim = layer.indexOf("const atAim = ");
     const want0 = layer.indexOf("const want0 = ");
-    ok("partner", atAim >= 0 && want0 > atAim && layer.includes("wantOf(story, hereTalk)") && /const hereTalk: Here = atAim && aimAt \? \{ \.\.\.here, near: \(at\) => here\.near\(at\) \|\|/.test(layer),
+    ok("partner", atAim >= 0 && want0 > atAim && layer.includes("wantOf(storyLed, hereTalk)") && /const hereTalk: Here = atAim && aimAt \? \{ \.\.\.here, near: \(at\) => here\.near\(at\) \|\|/.test(layer),
       "話す相手のそばに着いて足あとを消したあと、少し離れると「（名前）と話す」も足あとも出ない");
     /* 物語の先生は島の「話す」を出さない（押しても会話が出ない）が、物語の層の「（名前）と話す」は先生にも出る（`wantOf` は先生を外さない） */
     const takashi = m.standOf("takashi");
