@@ -229,5 +229,104 @@
   "frames": 2,
   "judge": "claude",
   "at": "2026-12-17"
+ },
+ "c:e97a56f28646700b": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "着いた店の白い建物と駐車場が写る",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:66f6f6a8215dba41": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "店のガラスの入口がはっきり写る",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:df0168a1c1b22dc1": {
+  "related": false,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "落書きの階段の道中でATMは写らない",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:a2cd066766697e8e": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "古い商店街の閉まった店先、ATMの場所",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:369753cbd9a7425e": {
+  "related": false,
+  "shows_true": false,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "床のタイルと階段だけ、ATM跡とは見えず",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:15d082f5738f4c51": {
+  "related": false,
+  "shows_true": true,
+  "selfie": true,
+  "face_event": false,
+  "painted": false,
+  "why": "笑う顔だけの自撮り、マイク等の物無し",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:caa842ba89dea16e": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "カウンター上のマイクの箱で、行の買い物に合う",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:fd40d4989b89ab61": {
+  "related": false,
+  "shows_true": false,
+  "selfie": true,
+  "face_event": false,
+  "painted": false,
+  "why": "マイクの無い横顔の自撮り。商店街とは分からない",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:04e1fa30f90e6d1a": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "店のカウンターにマイクの箱があり、行の内容と合う",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
  }
 }

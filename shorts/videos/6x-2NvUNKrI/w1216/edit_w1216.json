@@ -2,7 +2,7 @@
  "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
  "version": 2,
  "id": "w1216",
- "style": "style.json",
+ "style": "style_w1216.json",
  "sources": {
   "c2_04": {
    "path": "/dev/shm/tmp/w1216-6x/ingest/aarhUj-otyI/clips/04_1-48-30_1-51-00.mp4",
@@ -172,19 +172,19 @@
   },
   {
    "src": "c2_01",
-   "in": 375,
-   "out": 424,
+   "in": 1935,
+   "out": 1984,
    "row": 3,
-   "note": "バスで40分の田舎",
-   "shows": "畑と古い家の並ぶ田舎の道",
+   "note": "バスで40分の田舎の店に着いた所",
+   "shows": "電話で確かめた田舎の店の白い建物と駐車場",
    "scene": {
-    "key": "c:10b024841b5fe446",
-    "related": false,
+    "key": "c:e97a56f28646700b",
+    "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "ただの田舎の庭と道、店もバスも無い",
+    "why": "着いた店の白い建物と駐車場が写る",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -192,19 +192,19 @@
   },
   {
    "src": "c2_01",
-   "in": 2160,
-   "out": 2220,
+   "in": 2280,
+   "out": 2340,
    "row": 3,
    "note": "店まで行った",
-   "shows": "電話で確かめた店の建物とガラスの入口",
+   "shows": "その店のガラスの入口",
    "scene": {
-    "key": "c:27cf7c25a0f6cae7",
+    "key": "c:66f6f6a8215dba41",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "着いた店の建物とガラスの入口",
+    "why": "店のガラスの入口がはっきり写る",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -276,15 +276,15 @@
    "out": 876,
    "row": 6,
    "note": "地図の ATM を探して歩く",
-   "shows": "落書きの階段を上る道",
+   "shows": "地図の ATM を探して上る、落書きの階段",
    "scene": {
-    "key": "c:3e85c8e222709258",
+    "key": "c:df0168a1c1b22dc1",
     "related": false,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "落書きの階段の道中、ATMが写らない",
+    "why": "落書きの階段の道中でATMは写らない",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -296,15 +296,15 @@
    "out": 1012,
    "row": 6,
    "note": "地図の ATM の場所",
-   "shows": "格子の閉まった古い商店街の店先",
+   "shows": "地図で ATM があるはずの古い商店街の、格子の閉まった店先",
    "scene": {
-    "key": "c:8146bd4775339696",
-    "related": false,
+    "key": "c:a2cd066766697e8e",
+    "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "閉じた店先だけでATMの跡も見えない",
+    "why": "古い商店街の閉まった店先、ATMの場所",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -316,35 +316,35 @@
    "out": 1796,
    "row": 6,
    "note": "そこにはもう無かった（6x 0:34:45 昔の情報だった）",
-   "shows": "ATM の無い商店街の通路と階段",
+   "shows": "地図の ATM があるはずだった場所（ATM は無く、壁と通路だけ）",
    "scene": {
-    "key": "c:5f8302a1ee4ce9c5",
+    "key": "c:369753cbd9a7425e",
     "related": false,
-    "shows_true": true,
+    "shows_true": false,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "通路と階段だけの道中の画",
+    "why": "床のタイルと階段だけ、ATM跡とは見えず",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
    }
   },
   {
-   "src": "c2_02",
-   "in": 3096,
-   "out": 3178,
+   "src": "c2_01",
+   "in": 5784,
+   "out": 5866,
    "row": 7,
-   "note": "本人の声と同じ秒（F-087）",
-   "shows": "日なたで笑う本人の自撮り",
+   "note": "「マイク買うごときで」のマイク。自撮りは検査役に『マイクが無い』と落とされた（F-104）",
+   "shows": "店のカウンターで手にした DJI のマイクの箱（2日目に見つけたのに、現金が無くてまだ買えない）",
    "scene": {
-    "key": "c:8fc865d03cacd1cc",
-    "related": false,
+    "key": "c:04e1fa30f90e6d1a",
+    "related": true,
     "shows_true": true,
-    "selfie": true,
+    "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "笑う顔だけの自撮りで物が無い",
+    "why": "店のカウンターにマイクの箱があり、行の内容と合う",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -625,8 +625,8 @@
     "frames": 109,
     "voice_frames": 101,
     "cuts": [
-     "aarhUj-otyI 0:06:12.5+1.63s",
-     "aarhUj-otyI 0:07:12.0+2.00s"
+     "aarhUj-otyI 0:07:04.5+1.63s",
+     "aarhUj-otyI 0:07:16.0+2.00s"
     ],
     "line": "次の日、電話で確かめた店まで、バスで40分かけて行った。",
     "telop": null
@@ -673,7 +673,7 @@
     "frames": 82,
     "voice_frames": 74,
     "cuts": [
-     "aarhUj-otyI 0:35:13.2+2.73s"
+     "aarhUj-otyI 0:09:12.8+2.73s"
     ],
     "line": "「マイク買うごときで、2日もかけてさ！」",
     "telop": null
