@@ -29,15 +29,15 @@
    "watermark": "prism_live",
    "t0": 3508.0
   },
-  "c05": {
-   "path": "/dev/shm/tmp/w1216bh9/ingest/Bh9SiYFRLiY/clips/05_1-07-50_1-08-30.mp4",
-   "watermark": "prism_live",
-   "t0": 4070.0
-  },
   "c06": {
    "path": "/dev/shm/tmp/w1216bh9/ingest/Bh9SiYFRLiY/clips/06_1-09-20_1-11-10.mp4",
    "watermark": "prism_live",
    "t0": 4160.0
+  },
+  "c05": {
+   "path": "/dev/shm/tmp/w1216bh9/ingest/Bh9SiYFRLiY/clips/05_1-07-50_1-08-30.mp4",
+   "watermark": "prism_live",
+   "t0": 4070.0
   },
   "c3_01": {
    "path": "/dev/shm/tmp/w1216bh9/art_osaka/01_osaka_castle.mp4",
@@ -57,6 +57,7 @@
    "out": 773,
    "row": 0,
    "note": "写っている物: 柵の向こうに並ぶ恐竜の像と要塞の塔",
+   "event": "要塞の中に恐竜の像が並ぶ所（題の出来事そのもの。あやとの写真・動画に恐竜は無く、配信の画しか無い）",
    "shows": "柵の向こうに並ぶ恐竜の像と要塞の塔",
    "scene": {
     "key": "c:a72ed06d4087471a",
@@ -220,19 +221,39 @@
   },
   {
    "src": "c04",
-   "in": 330,
-   "out": 370,
+   "in": 495,
+   "out": 534,
    "row": 5,
-   "note": "写っている物: 崖の下の要塞の壁と川",
-   "shows": "崖の下の要塞の壁と川",
+   "note": "写っている物: 崖のふちから下の道と川を指さす手",
+   "shows": "崖のふちから下の道と川を指さす手",
    "scene": {
-    "key": "c:271852a1a5cc7e7f",
+    "key": "c:a2ee9017c9c0580a",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "崖下を指さす手と川、自撮りでない",
+    "why": "崖のふちから下を指さし、怖さの場面",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c06",
+   "in": 2580,
+   "out": 2624,
+   "row": 6,
+   "note": "写っている物: 芝生に置かれた古い大砲",
+   "shows": "芝生に置かれた古い大砲",
+   "scene": {
+    "key": "c:c5999a5e9fae0327",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "芝生の古い大砲がはっきり写る",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -240,39 +261,19 @@
   },
   {
    "src": "c05",
-   "in": 279,
-   "out": 305,
-   "row": 6,
-   "note": "写っている物: 門の横に置かれた古い大砲",
-   "shows": "門の横に置かれた古い大砲",
-   "scene": {
-    "key": "c:587f5a11b426d41a",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "門の横に大砲が端に写る",
-    "frames": 1,
-    "judge": "claude",
-    "at": "2026-12-17"
-   }
-  },
-  {
-   "src": "c05",
-   "in": 390,
-   "out": 421,
+   "in": 438,
+   "out": 482,
    "row": 6,
    "note": "写っている物: 古い大砲の筒の中",
    "shows": "古い大砲の筒の中",
    "scene": {
-    "key": "c:751159d9aab5b429",
+    "key": "c:c32b246360f6e963",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "大砲の筒の中を覗いた画",
+    "why": "行の古い大砲の筒の中をのぞいた画",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -280,39 +281,19 @@
   },
   {
    "src": "c06",
-   "in": 30,
-   "out": 61,
-   "row": 6,
-   "note": "写っている物: 芝生に並ぶ古い大砲",
-   "shows": "芝生に並ぶ古い大砲",
-   "scene": {
-    "key": "c:a6c82da4c0b9e1b2",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "芝生に古い大砲が並ぶ",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-17"
-   }
-  },
-  {
-   "src": "c06",
-   "in": 210,
-   "out": 248,
+   "in": 60,
+   "out": 98,
    "row": 7,
-   "note": "写っている物: 大砲の奥に並ぶミサイル",
-   "shows": "大砲の奥に並ぶミサイル",
+   "note": "写っている物: 城壁の前に並ぶ大砲とミサイル",
+   "shows": "城壁の前に並ぶ大砲とミサイル",
    "scene": {
-    "key": "c:f8bebfd17b6ffd3d",
+    "key": "c:04b460b5c41a83bd",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "大砲の奥にミサイルが並ぶ",
+    "why": "城壁前に大砲とミサイルが並ぶ",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -320,19 +301,46 @@
   },
   {
    "src": "c06",
-   "in": 1605,
-   "out": 1643,
+   "in": 1860,
+   "out": 1898,
    "row": 7,
-   "note": "写っている物: 城壁沿いにはっきり並ぶ戦車と大砲",
-   "shows": "城壁沿いにはっきり並ぶ戦車と大砲",
+   "note": "写っている物: 城壁沿いに並ぶ戦車と、手前の大砲",
+   "shows": "城壁沿いに並ぶ戦車と、手前の大砲",
    "scene": {
-    "key": "c:64160a7d3c25ee55",
+    "key": "c:f11d694e1ea6e64f",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "城壁沿いに戦車と大砲が並び指で指している",
+    "why": "奥に戦車、手前に大砲が並ぶ",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c2_01",
+   "in": 90,
+   "out": 126,
+   "row": 8,
+   "zoom": {
+    "from": 1.12,
+    "to": 1.0,
+    "x": 0.5,
+    "y": 0.4
+   },
+   "note": "写っている物: ベオグラード要塞の時計塔の門と城壁（あやとが撮った写真）",
+   "shows": "ベオグラード要塞の時計塔の門と城壁（あやとが撮った写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:bc941bd658b29e91",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "古い要塞の時計塔の門と城壁の写真",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -340,39 +348,19 @@
   },
   {
    "src": "c06",
-   "in": 1080,
-   "out": 1120,
+   "in": 990,
+   "out": 1033,
    "row": 8,
-   "note": "写っている物: 古い城壁の前に並ぶ大砲とミサイル",
-   "shows": "古い城壁の前に並ぶ大砲とミサイル",
+   "note": "写っている物: 古い城壁の下に並ぶ戦車と大砲",
+   "shows": "古い城壁の下に並ぶ戦車と大砲",
    "scene": {
-    "key": "c:409c5dcfe2864c1a",
+    "key": "c:46d548bbaa0512f8",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "古い城壁の前に大砲とミサイルが並んでいる",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-17"
-   }
-  },
-  {
-   "src": "c06",
-   "in": 2100,
-   "out": 2139,
-   "row": 8,
-   "note": "写っている物: 要塞の城壁の前の大砲と、奥に並ぶ戦車",
-   "shows": "要塞の城壁の前の大砲と、奥に並ぶ戦車",
-   "scene": {
-    "key": "c:f5ad30caa063798d",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "城壁前の大砲と奥の戦車が写り行と合う",
+    "why": "古い城壁の下に兵器が並ぶ",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -400,19 +388,19 @@
   },
   {
    "src": "c08",
-   "in": 546,
-   "out": 576,
+   "in": 630,
+   "out": 660,
    "row": 10,
    "note": "写っている物: 芝生に並ぶ恐竜の像",
    "shows": "芝生に並ぶ恐竜の像",
    "scene": {
-    "key": "c:20ae70b6d347e91c",
+    "key": "c:7731e592a46968bc",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "要塞前の恐竜で時代の混在",
+    "why": "要塞内の恐竜像で時代の混在を示す",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -443,6 +431,12 @@
    "in": 15,
    "out": 85,
    "row": 11,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.12,
+    "x": 0.5,
+    "y": 0.4
+   },
    "note": "写っている物: 大阪城の天守閣（フリー素材）",
    "shows": "大阪城の天守閣（フリー素材）",
    "kind": "stock",
@@ -461,19 +455,19 @@
   },
   {
    "src": "c10",
-   "in": 102,
-   "out": 171,
+   "in": 111,
+   "out": 180,
    "row": 11,
    "note": "写っている物: 柵の向こうの恐竜の像と要塞の塔",
    "shows": "柵の向こうの恐竜の像と要塞の塔",
    "scene": {
-    "key": "c:3c5e25b9752cbec2",
+    "key": "c:b354dec443c0e316",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "要塞の中の恐竜像と塔が写っている",
+    "why": "城にいる恐竜像で、行の話題と合う",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -525,39 +519,40 @@
    },
    {
     "text": "「怖い、怖い、怖い！」",
+    "audio": "/dev/shm/tmp/w1216bh9/voice/src/w1216_06.wav",
+    "at": 376,
     "orig_voice": true,
-    "file": "/dev/shm/tmp/w1216bh9/narr/orig_w1216_05.wav",
-    "at": 376
+    "voice_src": true
    },
    {
     "text": "崖から離れて進んだら、古い大砲が置いてあった！",
     "audio": "/dev/shm/tmp/w1216bh9/voice/bh9-w1216-v1/w1216/07.wav",
     "tts_text": "[surprised]崖から離れて進んだら、古い大砲が置いてあった！",
-    "at": 416
+    "at": 415
    },
    {
     "text": "さらに、戦車やミサイルみたいなのまで並んでる！",
     "audio": "/dev/shm/tmp/w1216bh9/voice/bh9-w1216-v1/w1216/08.wav",
     "tts_text": "[surprised]さらに、戦車やミサイルみたいなのまで並んでる！",
-    "at": 504
+    "at": 503
    },
    {
     "text": "古い要塞に戦車って、変やなと思ってたら……",
     "audio": "/dev/shm/tmp/w1216bh9/voice/bh9-w1216-v1/w1216/09.wav",
     "tts_text": "[nervous]古い要塞に戦車って、変やなと思ってたら……",
-    "at": 580
+    "at": 579
    },
    {
     "text": "「なんでティラノサウルスがいるん！」",
     "audio": "/dev/shm/tmp/w1216bh9/voice/src/w1216_10.wav",
-    "at": 659,
+    "at": 658,
     "orig_voice": true,
     "voice_src": true
    },
    {
     "text": "「時代がもう、あっちゃこっちゃしてる！」",
     "audio": "/dev/shm/tmp/w1216bh9/voice/src/w1216_11.wav",
-    "at": 713,
+    "at": 712,
     "orig_voice": true,
     "voice_src": true
    },
@@ -565,15 +560,15 @@
     "text": "日本の城、たとえば大阪城にティラノサウルスがおったら、アリ？ナシ？",
     "audio": "/dev/shm/tmp/w1216bh9/voice/bh9-w1216-v1/w1216/12.wav",
     "tts_text": "[happy]日本の城、たとえば大阪城にティラノサウルスがおったら、アリ？ナシ？",
-    "at": 773
+    "at": 772
    }
   ]
  },
  "meta": {
   "spec": "/dev/shm/wt-w1216-bh9/shorts/videos/Bh9SiYFRLiY/w1216/spec.json",
   "fps": 30,
-  "frames": 912,
-  "seconds": 30.4,
+  "frames": 911,
+  "seconds": 30.367,
   "rows": [
    {
     "row": 0,
@@ -636,55 +631,53 @@
    {
     "row": 5,
     "from": 376,
-    "frames": 40,
-    "voice_frames": 32,
+    "frames": 39,
+    "voice_frames": 31,
     "cuts": [
-     "0:58:39.0+1.33s"
+     "0:58:44.5+1.30s"
     ],
     "line": "「怖い、怖い、怖い！」",
-    "telop": null,
-    "orig_voice": true
+    "telop": null
    },
    {
     "row": 6,
-    "from": 416,
+    "from": 415,
     "frames": 88,
     "voice_frames": 80,
     "cuts": [
-     "1:07:59.3+0.87s",
-     "1:08:03.0+1.03s",
-     "1:09:21.0+1.03s"
+     "1:10:46.0+1.47s",
+     "1:08:04.6+1.47s"
     ],
     "line": "崖から離れて進んだら、古い大砲が置いてあった！",
     "telop": null
    },
    {
     "row": 7,
-    "from": 504,
+    "from": 503,
     "frames": 76,
     "voice_frames": 68,
     "cuts": [
-     "1:09:27.0+1.27s",
-     "1:10:13.5+1.27s"
+     "1:09:22.0+1.27s",
+     "1:10:22.0+1.27s"
     ],
     "line": "さらに、戦車やミサイルみたいなのまで並んでる！",
     "telop": null
    },
    {
     "row": 8,
-    "from": 580,
+    "from": 579,
     "frames": 79,
     "voice_frames": 71,
     "cuts": [
-     "1:09:56.0+1.33s",
-     "1:10:30.0+1.30s"
+     "bh9Photo01x 0:00:03.0+1.20s",
+     "1:09:53.0+1.43s"
     ],
     "line": "古い要塞に戦車って、変やなと思ってたら……",
     "telop": null
    },
    {
     "row": 9,
-    "from": 659,
+    "from": 658,
     "frames": 54,
     "voice_frames": 46,
     "cuts": [
@@ -695,11 +688,11 @@
    },
    {
     "row": 10,
-    "from": 713,
+    "from": 712,
     "frames": 60,
     "voice_frames": 52,
     "cuts": [
-     "1:20:22.2+1.00s",
+     "1:20:25.0+1.00s",
      "1:10:12.0+1.00s"
     ],
     "line": "「時代がもう、あっちゃこっちゃしてる！」",
@@ -707,12 +700,12 @@
    },
    {
     "row": 11,
-    "from": 773,
+    "from": 772,
     "frames": 139,
     "voice_frames": 116,
     "cuts": [
      "bh9Osaka01x 0:00:00.5+2.33s",
-     "1:20:31.4+2.30s"
+     "1:20:31.7+2.30s"
     ],
     "line": "日本の城、たとえば大阪城にティラノサウルスがおったら、アリ？ナシ？",
     "telop": null
@@ -725,8 +718,8 @@
    "target_cps": 9.0,
    "voiced_s": 22.37,
    "cps_voiced": 8.23,
-   "video_s": 30.4,
-   "cps_video": 6.05
+   "video_s": 30.37,
+   "cps_video": 6.06
   }
  },
  "bgm": {
