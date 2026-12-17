@@ -1,6 +1,0 @@
-{
- "nonce": "9aaf4eb447f38bf916c12aa2",
- "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAql7ibMjMTG28K/F0I5lC\nK7XDq8fBPjz+CtQjRRg7XRbI8/leSQvas99zNNRANva4F11FUKN4w8L7VzLlczAv\nS+Cnb8z5vTIyWMQOeOkAUM3kvgVRIvSdhJIlsr6V6us+rA9nMoEovI/eZp4ZJLvK\nfYF8nxH6+s3jYDRJyG4tRpElxpik7XHYrMvoxAVQtWgJxbNGVAMuV7OhOzvP3eZG\nR1M9p1+sbPSouT7KCqF9Gko0hFMJ41DQNx1GniH1fvSEMmElwpf9GvpyCs9dwHcx\n4fLcEfAGuA/4nhgK0g51afOBN8l8NQuevLF8ERVScBpSkiomudUhnhuaIhPy1rZD\niJVp8aFpEguxB2jrJXDdfh8dYD6eQ+TGjuHFOpAee0of1nSDO2p3Jzby4u1MvgJJ\nYBMoYyXoYhj5BsiEbNaTzAT1Acp902Er8a+L0nQGP8iia2GqDeBZqgarYn8gtt8n\navXyJUi+cXJ0Cr5//ZHWojJx67yybDs+d94+8hAMvQu7AgMBAAE=\n-----END PUBLIC KEY-----\n",
- "pubkey_sha256": "bb859956d2168190b954ccaffc2f153fb59385f1e6c79508fe42a3e026033e2a",
- "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50006633395"
-}
