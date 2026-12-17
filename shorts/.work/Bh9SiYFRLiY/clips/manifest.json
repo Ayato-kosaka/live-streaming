@@ -5,7 +5,7 @@
  "dest": "Bh9SiYFRLiY/clips",
  "video": "Bh9SiYFRLiY",
  "channel": null,
- "request": "shorts/requests/fortress-Bh9SiYFRLiY-w1216-clips-dino-20261217.json",
+ "request": "shorts/requests/fortress-Bh9SiYFRLiY-w1216-clips-yard-20261217.json",
  "status": "ok",
  "stages": {
   "download": "ok",
@@ -14,49 +14,59 @@
   "sheets": "ok"
  },
  "counts": {
-  "sheets": 1,
+  "sheets": 4,
   "caption_segments": 0,
   "transcript_segments": 0,
   "cuts": 0,
-  "clips": 1,
-  "clips_ok": 1,
-  "clip_seconds": 52.0,
+  "clips": 2,
+  "clips_ok": 2,
+  "clip_seconds": 180.0,
   "channel_entries": 0,
-  "files": 10
+  "files": 14
  },
  "bytes": {
-  "plain": 34369158,
-  "tar_gz": 34331433,
-  "encrypted": 34331440
+  "plain": 97549475,
+  "tar_gz": 97424962,
+  "encrypted": 97424976
  },
  "encrypted_files": [
   {
-   "name": "payload.enc",
-   "bytes": 34331440,
-   "sha256": "5840c7d6d8ada5aadef477e0fcae3321eac18ff3f54506cc5a80ac8755a96a7a"
+   "name": "payload.enc.000",
+   "bytes": 47185920,
+   "sha256": "a8d9945677c037f64db486e1fcd310e3ae6c5dac4a66f05a1d8d161cbcb51480"
+  },
+  {
+   "name": "payload.enc.001",
+   "bytes": 47185920,
+   "sha256": "d8bc50ca5d4633ab6062a6916d2f3198876a8228c4bca3ae2f8c776845aa8c88"
+  },
+  {
+   "name": "payload.enc.002",
+   "bytes": 3053136,
+   "sha256": "6eca1ef6e17f6a42de64407e2d5523eb37826cc3bc50a84f8b73640ee34112ac"
   }
  ],
- "hmac_sha256": "8707dccc357a6708e45f7209e94189aa250b5b67c0b75e28d05f3973f2c7b697",
+ "hmac_sha256": "d31bb4f4f9b559774cef1853ca9612e66846173f03fe83167f65f9f2e2b5282a",
  "pubkey_sha256": "023c395ead0ce036f1512e39a1bd2d0ae0213ccff202f3f5b0a8db98f47bdf07",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
- "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/49977978579",
- "created_at": "2026-12-17T04:51:11+00:00",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/49993106255",
+ "created_at": "2026-12-17T06:42:44+00:00",
  "sheets": {
   "key_file": "sheets.key.enc",
   "encrypted_files": [
    {
     "name": "sheets.enc",
-    "bytes": 343216,
-    "sha256": "48034a12c1193bb5235222366ad9377a3c746ca14d5c8a1ab27919c6b6cc2f80"
+    "bytes": 1230544,
+    "sha256": "8f69a9f65270e68e8ef5f648b2ac57de67e3c6649a0ed1f662a9744db624af5a"
    }
   ],
-  "hmac_sha256": "abd13217cc27f3e0950f804243cb5f85705d189dee25b65c7045c1f320a08aad",
-  "files": 5,
-  "sheets": 1,
+  "hmac_sha256": "984fe985f9942b86caeb72ef55510172c7a458fbf97666c96656e7f370fadd78",
+  "files": 8,
+  "sheets": 4,
   "bytes": {
-   "plain": 357899,
-   "tar_gz": 343204,
-   "encrypted": 343216
+   "plain": 1273695,
+   "tar_gz": 1230542,
+   "encrypted": 1230544
   }
  }
 }
