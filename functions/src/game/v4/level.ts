@@ -273,6 +273,37 @@ export function nextUnlock(s: Life4): Next4 | null {
 /* ======================================================= 島民レベルの画面の表 */
 
 /**
+ * 島民レベルの画面の「使えるようになる機能」の鍵（名前と絵は画面の表
+ * `site/components/game/v4/screens/table4.ts` の `FEATURE4`）
+ */
+export type Feature4 =
+  | "gather" | "book" | "wear" | "store" | "recipe" | "market"
+  | "rest" | "edit" | "daily" | "buffs" | "pet-wear";
+
+/**
+ * **島民レベルごとの「使えるようになる機能」**（VU-65。決定の記録 0099。#1846 の B）。
+ * 物語（第1話〜第7話）と導入クエスト（K-77）が、その機能へ初めて案内する手順の章の段に置く。並びは段の中で物語の順。
+ * 段の島民レベルは K-03 から読む（段の趣味と同じレベル）。**機能は閉じない**（並べるだけ。決定の記録 0099 の 2）。
+ * `step` は、その機能へ初めて案内する物語の手順の id（`story.ts` の `STORY`。この1枚はほかの部品を読み込まないので、
+ * 突き合わせは `functions/selftest/game_v4_screens_selftest.mjs` の LT-story）
+ */
+export const FEATURES4: readonly {
+  id: Feature4; stage: StageKey; step: string;
+}[] = [
+  {id: "gather", stage: "travel", step: "k77:pick"},
+  {id: "book", stage: "cook", step: "open:book"},
+  {id: "wear", stage: "cook", step: "wear:dish"},
+  {id: "store", stage: "cook", step: "k77:sellShop"},
+  {id: "market", stage: "cook", step: "go:market"},
+  {id: "recipe", stage: "cook", step: "go:recipe"},
+  {id: "rest", stage: "choice", step: "go:rest"},
+  {id: "edit", stage: "choice", step: "go:edit"},
+  {id: "daily", stage: "choice", step: "open:daily"},
+  {id: "buffs", stage: "remaining", step: "open:buffs"},
+  {id: "pet-wear", stage: "pet", step: "wear:pet"},
+];
+
+/**
  * 島民レベルの画面の1段（`docs/island-game-v4-screens.md` VU-25・VU-27）。数の変化は「前 → 後」で返し、
  * 画面は式を組み直さない（VU-11）
  */
@@ -285,10 +316,10 @@ export type LevelRow4 = {
   hobbies: Hobby4[];
   pick: "one" | "other" | null;
   /**
-   * そのレベルで使えるようになる機能（オーナーへの問い #1846 の答えで中身が入る。いまは空。
-   * 空なら画面はカードを出さない）
+   * そのレベルで使えるようになる機能（`FEATURES4`。物語の順。#1846 の B・VU-65）。
+   * 機能の無い段は空で、画面はカードを出さない
    */
-  features: string[];
+  features: Feature4[];
   /** スタミナの上限（そのレベルに上がる前 → 上がったあと。K-11・K-74。レベル1は同じ値） */
   stamina: {from: number; to: number};
   /** そのレベルに上がったときのコイン（K-02。レベル1は上がらないので 0） */
@@ -340,7 +371,7 @@ export function levelRows4(
       level: at,
       hobbies: [...new Set(hobbies)],
       pick,
-      features: [],
+      features: FEATURES4.filter((f) => u[f.stage] === at).map((f) => f.id),
       stamina: {from: staminaMax(Math.max(1, at - 1)), to: staminaMax(at)},
       coins: at > 1 ? levelCoins(at) : 0,
       need: needAt(at),

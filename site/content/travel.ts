@@ -355,6 +355,8 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "romania", city: "bucharest", slug: "military-museum", crumb: "軍事博物館" },
   /* 冬のベオグラードに着いたら道が凍っていた【2026年12月】（F-097。セルビアに着いた次の日のショートの行き先。制作 #1669。すき焼きと同じ型）。街の面はもう公開 */
   { country: "serbia", city: "belgrade", slug: "ice", crumb: "凍った道" },
+  /* ベオグラードでマイクを探したら「どの店にも売ってない」と言われた【2026年12月】（F-097。マイクのショートの行き先。制作 #1864。凍った道と同じ型）。街の面はもう公開 */
+  { country: "serbia", city: "belgrade", slug: "mic", crumb: "マイク" },
   /* ブカレストで名物の揚げパンケーキ、パパナシを食べてきた【2026年12月】（F-097。パパナシのショートの行き先。制作 #1667。クスクスと同じ型）。街の面はもう公開 */
   { country: "romania", city: "bucharest", slug: "papanasi", crumb: "パパナシ" },
   /* スコピエで野良猫に餌付けしてきた【2026年11月】（F-097。野良猫のショートの行き先。マトカ渓谷と同じ型）。街の面はもう公開 */
