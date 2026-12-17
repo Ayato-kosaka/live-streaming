@@ -339,7 +339,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
    * 料理の回数は字に書かない（回数は K-77 の `n:cook:<回数>`。帯はサーバーの進み「12/25」を添える。VS-3-1）。
    * 手順の id の 40 は画面とサーバーの取り決めの名前で、回数ではない（2026-12-16 に 40 → 25 に決め直した）
    */
-  "k77:n:cook:40": { kind: "guide", act: "宿のみんなに、料理をふるまう（コンロは並べて使える）" },
+  "k77:n:cook:40": { kind: "guide", act: "宿のみんなに、料理をふるまう" },
   "open:level": { kind: "open", act: "島民レベルを開く",
     lead: { who: "nextlevel", text: "こんなに作ったら、腕が上がったね。島民レベルも上がって、新しい趣味を1つ始められるよ" } },
   "talk:nextlevel.c4end": { kind: "talk", who: "nextlevel", lines: [
