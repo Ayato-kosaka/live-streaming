@@ -4,10 +4,10 @@
  "id": "Bh9SiYFRLiY-w1216",
  "style": "style_w1216.json",
  "sources": {
-  "c10": {
-   "path": "/dev/shm/tmp/w1216bh9/ingest2/Bh9SiYFRLiY/clips/01_1-20-28_1-21-20.mp4",
+  "c08": {
+   "path": "/dev/shm/tmp/w1216bh9/ingest/Bh9SiYFRLiY/clips/08_1-20-04_1-20-30.mp4",
    "watermark": "prism_live",
-   "t0": 4828.0
+   "t0": 4804.0
   },
   "c2_01": {
    "path": "/dev/shm/tmp/w1216bh9/art/01_p32.mp4",
@@ -44,22 +44,22 @@
    "watermark": "prism_live",
    "t0": 4470.0
   },
-  "c08": {
-   "path": "/dev/shm/tmp/w1216bh9/ingest/Bh9SiYFRLiY/clips/08_1-20-04_1-20-30.mp4",
-   "watermark": "prism_live",
-   "t0": 4804.0
-  },
   "c3_01": {
    "path": "/dev/shm/tmp/w1216bh9/art_osaka/01_osaka_castle.mp4",
    "watermark": "prism_live",
    "t0": 0.0
+  },
+  "c10": {
+   "path": "/dev/shm/tmp/w1216bh9/ingest2/Bh9SiYFRLiY/clips/01_1-20-28_1-21-20.mp4",
+   "watermark": "prism_live",
+   "t0": 4828.0
   }
  },
  "cuts": [
   {
-   "src": "c10",
-   "in": 0,
-   "out": 76,
+   "src": "c08",
+   "in": 702,
+   "out": 778,
    "row": 0,
    "zoom": {
     "from": 1.2,
@@ -72,13 +72,13 @@
    "event": "要塞の中に恐竜の像が並ぶ所（題の出来事そのもの。あやとの写真・動画に恐竜は無く、配信の画しか無い）",
    "shows": "芝生に並ぶ恐竜の像（トリケラトプスと奥の肉食恐竜）と要塞の塔",
    "scene": {
-    "key": "c:2b319183e85d9ae1",
+    "key": "c:fa345883efa144ef",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "要塞の塔と恐竜像が写り、行と合う",
+    "why": "要塞の塔と城壁の前に恐竜の像が並ぶ",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -353,8 +353,8 @@
   },
   {
    "src": "c08",
-   "in": 600,
-   "out": 654,
+   "in": 591,
+   "out": 645,
    "row": 9,
    "zoom": {
     "from": 1.2,
@@ -366,13 +366,13 @@
    "note": "写っている物: 柵の向こうに並ぶ恐竜の像",
    "shows": "柵の向こうに並ぶ恐竜の像",
    "scene": {
-    "key": "c:1d4d449419430f8a",
+    "key": "c:d5d829e70d5e66aa",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "柵越しに恐竜像、驚きの行と合う",
+    "why": "柵越しに奥の肉食恐竜の像が見える",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -380,8 +380,8 @@
   },
   {
    "src": "c08",
-   "in": 654,
-   "out": 681,
+   "in": 645,
+   "out": 672,
    "row": 10,
    "zoom": {
     "from": 1.35,
@@ -393,13 +393,13 @@
    "note": "写っている物: 芝生に並ぶ恐竜の像",
    "shows": "芝生に並ぶ恐竜の像",
    "scene": {
-    "key": "c:ed38575c00faad1d",
+    "key": "c:d9e75f551551561b",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "要塞に恐竜、時代の混在を見せる",
+    "why": "中世の要塞と恐竜像が一緒に写っている",
     "frames": 1,
     "judge": "claude",
     "at": "2026-12-17"
@@ -582,7 +582,7 @@
     "frames": 76,
     "voice_frames": 68,
     "cuts": [
-     "1:20:28.0+2.53s"
+     "1:20:27.4+2.53s"
     ],
     "line": "セルビアの要塞に行ったら、ティラノサウルスがおった！",
     "telop": null
@@ -686,7 +686,7 @@
     "frames": 54,
     "voice_frames": 46,
     "cuts": [
-     "1:20:24.0+1.80s"
+     "1:20:23.7+1.80s"
     ],
     "line": "「なんでティラノサウルスがいるん！」",
     "telop": null
@@ -697,7 +697,7 @@
     "frames": 60,
     "voice_frames": 52,
     "cuts": [
-     "1:20:25.8+0.90s",
+     "1:20:25.5+0.90s",
      "1:12:28.0+1.10s"
     ],
     "line": "「時代がもう、あっちゃこっちゃしてる！」",
