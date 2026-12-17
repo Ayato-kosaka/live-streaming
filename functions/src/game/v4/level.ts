@@ -272,7 +272,10 @@ export function nextUnlock(s: Life4): Next4 | null {
 
 /* ======================================================= 島民レベルの画面の表 */
 
-/** 島民レベルの画面の「使えるようになる機能」の鍵（名前と絵は画面の表 `site/components/game/v4/screens/table4.ts` の `FEATURE4`） */
+/**
+ * 島民レベルの画面の「使えるようになる機能」の鍵（名前と絵は画面の表
+ * `site/components/game/v4/screens/table4.ts` の `FEATURE4`）
+ */
 export type Feature4 =
   | "gather" | "book" | "wear" | "store" | "recipe" | "market"
   | "rest" | "edit" | "daily" | "buffs" | "pet-wear";
@@ -284,7 +287,9 @@ export type Feature4 =
  * `step` は、その機能へ初めて案内する物語の手順の id（`story.ts` の `STORY`。この1枚はほかの部品を読み込まないので、
  * 突き合わせは `functions/selftest/game_v4_screens_selftest.mjs` の LT-story）
  */
-export const FEATURES4: readonly {id: Feature4; stage: StageKey; step: string}[] = [
+export const FEATURES4: readonly {
+  id: Feature4; stage: StageKey; step: string;
+}[] = [
   {id: "gather", stage: "travel", step: "k77:pick"},
   {id: "book", stage: "cook", step: "open:book"},
   {id: "wear", stage: "cook", step: "wear:dish"},
