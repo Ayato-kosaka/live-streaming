@@ -333,19 +333,19 @@
   },
   {
    "src": "c06",
-   "in": 1995,
-   "out": 2038,
+   "in": 2055,
+   "out": 2098,
    "row": 8,
    "note": "写っている物: 古い城壁沿いに並ぶ戦車と、手前の大砲",
    "shows": "古い城壁沿いに並ぶ戦車と、手前の大砲",
    "scene": {
-    "key": "c:0c1d1ad703a3e817",
+    "key": "c:e60f16ecbd53bd0f",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "城壁沿いの戦車と手前の大砲が写る",
+    "why": "要塞の城壁沿いに戦車と大砲が並ぶ",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -675,7 +675,7 @@
     "voice_frames": 71,
     "cuts": [
      "1:15:22.5+1.20s",
-     "1:10:26.5+1.43s"
+     "1:10:28.5+1.43s"
     ],
     "line": "古い要塞に戦車って、変やなと思ってたら……",
     "telop": null
