@@ -301,6 +301,19 @@ function tripItems(s: Life4): BookItem4[] {
 }
 
 /**
+ * **迎えた子を表に出してよいか**（V-C09-5 の改め。#1872・決定の記録 0098）。迎えていて、かつ
+ * ペットの趣味が開いているときだけ。書類（`pets`・`wear.pet`）は消さず変えないので、趣味が開けば
+ * 同じ子がそのまま戻る。着せ替え・図鑑の「連れて歩ける」・アラートの札・ペットの欄が、ここ1か所を見る。
+ * @param {Life4} s 書類
+ * @param {unknown} id ペットの id
+ * @return {boolean} 出してよいか
+ */
+export function petShown4(s: Life4, id: unknown): boolean {
+  return typeof id === "string" && !!s.hobbies?.pet &&
+    (s.pets ?? []).includes(id);
+}
+
+/**
  * ペットの部（迎えた動物と、覚えた芸）。芸は、ペットの段が書く図鑑の `k:<ペット>.<芸>` を、芸の並び
  * （`PET_TRICKS4`。覚える順）で子に並べる。まだ迎えていない子の芸も影絵で並べ、分母に入れる。
  * @param {Life4} s 書類
@@ -311,7 +324,7 @@ function petItems(s: Life4): BookItem4[] {
     const items = PET_TRICKS4.map((t) => itemOf(s, {key: `k:${p.id}.${t.id}`,
       fill: () => ({name: t.name})}));
     const it = itemOf(s, {key: `p:${p.id}`, fill: () => ({name: p.name})});
-    if (it.at !== null && (s.pets ?? []).includes(p.id)) it.walk = true;
+    if (it.at !== null && petShown4(s, p.id)) it.walk = true;
     return {...it, items};
   });
 }
@@ -377,6 +390,7 @@ export function bookView4(s: Life4): BookView4 {
   const w = s.wear ?? {item: null, x: 0, y: 0, s: 0, pet: null};
   const item = typeof w.item === "string" && canWear4(s, w.item) ?
     w.item : null;
-  return {parts, total, wear: {item, pet: w.pet ?? null, x: w.x, y: w.y,
+  const pet = petShown4(s, w.pet) ? w.pet as string : null;
+  return {parts, total, wear: {item, pet, x: w.x, y: w.y,
     s: w.s, hold: item ? holdArt4(item) : null}};
 }
