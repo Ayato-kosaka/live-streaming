@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "-XSFRIeEpSw__zoom-40-80-1fps",
+ "mode": "zoom",
+ "dest": "-XSFRIeEpSw/zoom-40-80-1fps",
+ "video": "-XSFRIeEpSw",
+ "channel": null,
+ "request": "shorts/requests/memories1811--XSFRIeEpSw-zoom-20261217b.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1286,
+  "tar_gz": 1029,
+  "encrypted": 1040
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1040,
+   "sha256": "f35c50d45e796601f0f05cd899fa9a4bc0b0d1a112e5a82144fa66db36e11e0e"
+  }
+ ],
+ "hmac_sha256": "a75833cc7b0ea951e9abb3bbcfbc06b92e1fa812bda7c4247c62f3012b488bc3",
+ "pubkey_sha256": "baf191e992eb31c4b85567a47eb5017abde6aa72394e179cf0dd5fc5e82a9a14",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/49958750250",
+ "created_at": "2026-12-17T03:17:41+00:00"
+}
