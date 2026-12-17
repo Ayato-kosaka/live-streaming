@@ -616,6 +616,8 @@ export function videosFor(want) {
 }
 const ONLY_VIDEOS = videosFor(process.env.VIDEOS);
 const DEBUG = process.env.DEBUG === "1";
+/** 自己テストの対照（`BREAK=tired`: スタミナで断られた店・塔で休みに行く手を外す。`game_playthrough_selftest.mjs`） */
+const BREAK = process.env.BREAK || "";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const dbg = (...a) => DEBUG && console.log("   ·", ...a);
 
@@ -1707,11 +1709,15 @@ export function quizPicks(opts, hint) {
  * - **塔の撮影**（`screens/place/Tower4.tsx`。手ぶれする枠をシャッターで撮るのが3回）: シャッターが押せるときに押す。
  *   撮った直後の押せないあいだは待つ（金のボタンが無いので、いままでの押しかたでは板を閉じていた）。撮れた写真のカードが出たら
  *   板を閉じる（「選ばなかった趣味を1回やる」は撮り終えた時点で進む）
+ * - **スタミナが足りないと断られている店・塔**（席を選ぶ段・のぞく前に「スタミナが足りません」の1行が出て、入る・撮るが押せない。
+ *   V-D03-5）: 板を閉じ、そばの休む場所で休んでから戻る（`restNearby`。V-D03-4・V-D05-5「入店と撮影の場所から歩いてすぐ」）。
+ *   押せないボタンの前で板を開け閉めし続け、長い回の第5話「選んだ趣味を1回やる」で止まった（2026-12-16、4881秒。スタミナ 8・入店 12）
  * @param {object | null} p 画面の様子（`lookPlace`）
- * @return {{ kind: "hint" | "answer" | "next" | "close" | "shoot" | "wait" } | { kind: "toggle", i: number } | null} 押すもの
+ * @return {{ kind: "hint" | "answer" | "next" | "close" | "shoot" | "wait" | "rest" } | { kind: "toggle", i: number } | null} 押すもの
  */
 export function placeMove(p) {
   if (!p) return null;
+  if ((p.place === "diner" || p.place === "tower") && p.tired && BREAK !== "tired") return { kind: "rest" };
   if (p.place === "tower") return p.done ? { kind: "close" } : p.shutter === "on" ? { kind: "shoot" } : p.shutter === "off" ? { kind: "wait" } : null;
   if (p.place !== "diner" || !p.phase) return null;
   if (p.phase === "done") return { kind: "close" };
@@ -1749,6 +1755,7 @@ async function lookPlay(page) {
  * - 料理通りの店（`.pl4[data-place="diner"]`）: 段（問い `ask`・答え合わせ `review`・全部答えた `finish`・食べ終えた `done`）、
  *   問いの字、ヒントの字（開いていれば）、ヒントのボタンが在るか、項目の字と選んでいるか
  * - 塔（`.pl4[data-place="tower"]`）: シャッターが押せるか（`on`・`off`。無ければ null）と、撮れた写真のカードが出ているか
+ * - どちらも `tired`: 下の1行（`.pl4-foot-line`）が「スタミナが足りません」で始まるか（入る・撮るがスタミナで断られている。V-D03-5）
  * @param {import("playwright-core").Page} page 画面
  * @return {Promise<object | null>} 様子
  */
@@ -1757,9 +1764,10 @@ async function lookPlace(page) {
     .evaluate(() => {
       const vis = (el) => !!el && el.getClientRects().length > 0;
       const place = document.querySelector(".u4-full .pl4[data-place]")?.getAttribute("data-place") ?? null;
+      const tired = [...document.querySelectorAll(".u4-full .pl4-foot-line")].some((el) => vis(el) && /^スタミナが足りません/.test(el.textContent.trim()));
       if (place === "tower") {
         const b = document.querySelector(".u4-full .tw4-shutter");
-        return { place, done: !!document.querySelector(".u4-full .tw4-done"), shutter: vis(b) ? (b.disabled ? "off" : "on") : null };
+        return { place, tired, done: !!document.querySelector(".u4-full .tw4-done"), shutter: vis(b) ? (b.disabled ? "off" : "on") : null };
       }
       if (place !== "diner") return place ? { place } : null;
       const sec = document.querySelector(".u4-full .ea4-q");
@@ -1773,6 +1781,7 @@ async function lookPlace(page) {
       return {
         place,
         phase,
+        tired,
         q: sec?.querySelector(".ea4-qt")?.textContent.trim() ?? null,
         hint: vis(h) ? h.textContent.replace(/\s+/g, " ").trim() : null,
         hintButton: vis(sec?.querySelector(".ea4-hint-b")),
@@ -1812,6 +1821,56 @@ async function pressPlace(page, m) {
       .catch(() => {});
     await page.click(".u4-full .tw4-shutter:not(:disabled)", { timeout: 3000, force: true }).catch(() => {});
   }
+}
+
+/** 島の上のスタミナ（HUD の `aria-label`「スタミナ 8 / 110。…」。画面の字だけ） */
+async function hudStamina(page) {
+  return page
+    .evaluate(() => {
+      const m = /スタミナ\s*(\d+)\s*\/\s*(\d+)/.exec(document.querySelector('[data-hud="stamina"]')?.getAttribute("aria-label") ?? "");
+      return m ? { v: Number(m[1]), max: Number(m[2]) } : null;
+    })
+    .catch(() => null);
+}
+
+/**
+ * **スタミナで断られた店・塔から、そばの休む場所で休んで戻る**（`placeMove` の `rest`）。遊ぶ人と同じ手: 板を閉じ、いる地区の
+ * 休む場所（料理通りと展望台は境目の広場のベンチ。V-D05-5）へ「自動で歩く」で歩き、近づくと画面が休み始める（`rest.start`）。
+ * HUD のスタミナが入る・撮るの量（K-12）に届くまで見ていて、もとの施設へ歩いて戻る（入るボタンは、戻ったあとの帯の決めるボタン）。
+ * 時計は進めない（休むのは K-75 の速さで、その場の秒で戻る）。データの書き換え・状態の差し込みはしない
+ * @param {object} t 撮る回の持ち物
+ * @param {"diner" | "tower"} back 戻る施設（行き方の場所の ID）
+ * @return {Promise<{ from: number, to: number, need: number } | null>} 休む前と後のスタミナと、入る・撮るの量（休めなければ null）
+ */
+async function restNearby(t, back) {
+  const { page, G } = t;
+  const K = (await import(pathToFileURL(join(ROOT, "site/components/game/v4/k4.gen.ts")).href)).K4;
+  const need = K["K-12"].value[back === "tower" ? "photo" : "dine"];
+  const perSec = K["K-75"].value.secPerPoint;
+  await op(t, ["close"]).catch(() => {});
+  await sleep(600);
+  const s0 = await hudStamina(page);
+  const at = restAt(G, (await look(page)).where);
+  if (!s0 || !at) return null;
+  const walk = async (to) => {
+    await page.evaluate(([H, x]) => window[H].route(x), [HOOK, to]).catch(() => {});
+    await sleep(900);
+    if ((await look(page)).auto) {
+      await page.click(SEL.auto).catch(() => {});
+      await settle(page, 40_000);
+    }
+    await page.evaluate((H) => window[H].route(null), HOOK).catch(() => {});
+  };
+  await walk([at[0], at[1]]);
+  /* 足りない分を休む速さで戻す秒の2倍（と画面が読み直す間）まで見る。届かなくても戻る（届かなければ、止まりの時計を戻さない） */
+  const until = Date.now() + Math.max(0, need - s0.v) * perSec * 2000 + 20_000;
+  let s = s0;
+  while (s.v < need && Date.now() < until) {
+    await sleep(2000);
+    s = (await hudStamina(page)) ?? s;
+  }
+  await walk(back);
+  return { from: s0.v, to: s.v, need };
 }
 
 /**
@@ -2085,6 +2144,18 @@ async function tutorial(t, goal = "end", floor = undefined) {
           idleFrom = tick;
         }
         dbg(`${sec()}秒 ${ps.place} ${ps.phase ?? ps.shutter ?? ""} → ${pm.kind}${pm.kind === "toggle" ? ` ${pm.i}` : ""}`);
+        if (pm.kind === "rest") {
+          /*
+           * スタミナで断られた: そばの休む場所で休んで戻る。休んで入る・撮るの量に届いたときだけ進んだと数える。届かないとき
+           * （休む場所に着けず時間の戻りで少し増えただけ・HUD は足りているのに店が断る）は止まりの時計を戻さない。歩いた往復も
+           * 動いたと数えない（起点を戻った所に置き直す）。開けては休みに行くのを繰り返して、止まりを見逃さないため
+           */
+          const r = await restNearby(t, ps.place);
+          dbg(`${sec()}秒 休む場所で休んだ`, r ? `スタミナ ${r.from} → ${r.to}（要る ${r.need}）` : "（休めない）");
+          anchor = null;
+          if (r && r.to >= r.need && r.to > r.from) idleFrom = Date.now();
+          continue;
+        }
         if (pm.kind === "close") await op(t, ["close"]);
         else await pressPlace(page, pm);
         await sleep(pm.kind === "toggle" || pm.kind === "wait" ? 300 : pm.kind === "shoot" ? 1100 : (t.pace ?? 900));
