@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "cpOZCgtD4GI__zoom-2080-2120-1fps",
+ "mode": "zoom",
+ "dest": "cpOZCgtD4GI/zoom-2080-2120-1fps",
+ "video": "cpOZCgtD4GI",
+ "channel": null,
+ "request": "shorts/requests/memories1811-cpOZCgtD4GI-zoom-20261217b.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1306,
+  "tar_gz": 1033,
+  "encrypted": 1040
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1040,
+   "sha256": "8fa7ee424013f9fab920c307b38a9879b44cb2e03a5c176424f78bcb73ed976e"
+  }
+ ],
+ "hmac_sha256": "d60f957f202137ce3f59c70c6f8fa9d84c5611c03da83368b852bda0cc79777a",
+ "pubkey_sha256": "baf191e992eb31c4b85567a47eb5017abde6aa72394e179cf0dd5fc5e82a9a14",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/49958750250",
+ "created_at": "2026-12-17T03:17:19+00:00"
+}
