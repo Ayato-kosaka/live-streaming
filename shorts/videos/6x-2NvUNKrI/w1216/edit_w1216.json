@@ -1,0 +1,744 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "w1216",
+ "style": "style.json",
+ "sources": {
+  "c2_04": {
+   "path": "/dev/shm/tmp/w1216-6x/ingest/aarhUj-otyI/clips/04_1-48-30_1-51-00.mp4",
+   "watermark": "prism_live",
+   "t0": 6510.0
+  },
+  "f_f90a3abbcf": {
+   "footage": "f90a3abbcf"
+  },
+  "c01": {
+   "path": "/dev/shm/tmp/w1216-6x/ingest/6x-2NvUNKrI/clips/01_0-44-30_0-48-30.mp4",
+   "watermark": "prism_live",
+   "t0": 2670.0
+  },
+  "f_f64160da93": {
+   "footage": "f64160da93"
+  },
+  "c02": {
+   "path": "/dev/shm/tmp/w1216-6x/ingest/6x-2NvUNKrI/clips/02_1-08-30_1-12-30.mp4",
+   "watermark": "prism_live",
+   "t0": 4110.0
+  },
+  "c03": {
+   "path": "/dev/shm/tmp/w1216-6x/ingest/6x-2NvUNKrI/clips/03_1-56-40_2-01-00.mp4",
+   "watermark": "prism_live",
+   "t0": 7000.0
+  },
+  "c2_01": {
+   "path": "/dev/shm/tmp/w1216-6x/ingest/aarhUj-otyI/clips/01_0-06-00_0-11-30.mp4",
+   "watermark": "prism_live",
+   "t0": 360.0
+  },
+  "c2_02": {
+   "path": "/dev/shm/tmp/w1216-6x/ingest/aarhUj-otyI/clips/02_0-33-30_0-35-25.mp4",
+   "watermark": "prism_live",
+   "t0": 2010.0
+  },
+  "c2_03": {
+   "path": "/dev/shm/tmp/w1216-6x/ingest/aarhUj-otyI/clips/03_0-50-30_0-53-00.mp4",
+   "watermark": "prism_live",
+   "t0": 3030.0
+  },
+  "c2_05": {
+   "path": "/dev/shm/tmp/w1216-6x/ingest/aarhUj-otyI/clips/05_1-58-30_2-00-45.mp4",
+   "watermark": "prism_live",
+   "t0": 7110.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c2_04",
+   "in": 4314,
+   "out": 4348,
+   "row": 0,
+   "note": "答えを先に見せる（F-020・F-112）。題の札の下でも箱が読めるか見る",
+   "shows": "道で掲げた DJI MIC MINI 2 の箱（2日目に買えたマイク）",
+   "scene": {
+    "key": "c:860daf888e37aaea",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "探していたマイクの箱を道で見せている",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "f_f90a3abbcf",
+   "in": 0,
+   "out": 37,
+   "row": 0,
+   "note": "セルビアのカメラ屋でマイクを探した（6x 0:44:46 に撮影）",
+   "shows": "1軒目のカメラ屋の店内の棚（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c01",
+   "in": 6675,
+   "out": 6711,
+   "row": 0,
+   "note": "どの店にも売ってない＝このチェーン3店舗（6x 0:48:07 の一言の直後）",
+   "shows": "カメラ屋の FOTO DISKONT の看板を指さす本人",
+   "scene": {
+    "key": "c:f642c08ef1572ab8",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "カメラ屋の看板を指さしている",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "f_f64160da93",
+   "in": 0,
+   "out": 47,
+   "row": 1,
+   "note": "次の店（6x 1:05 に撮影）",
+   "shows": "2軒目の家電屋の前の通り（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c02",
+   "in": 2100,
+   "out": 2158,
+   "row": 1,
+   "note": "別のマイクしか無い・値段を調べる所",
+   "shows": "店のパソコンの画面に出た別のマイクの商品ページ",
+   "scene": {
+    "key": "c:38df5dab579d5dc2",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "店のPCに商品ページ、物は小さい",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c03",
+   "in": 510,
+   "out": 563,
+   "row": 2,
+   "note": "その次の店（3軒目）",
+   "shows": "DJI と GoPro の看板の店の入口",
+   "scene": {
+    "key": "c:d341b9a6d8959b28",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "DJIとGoProの店の入口",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c03",
+   "in": 840,
+   "out": 905,
+   "row": 2,
+   "note": "在庫切れの店の中",
+   "shows": "DJI の店内のドローンとカメラの棚",
+   "scene": {
+    "key": "c:e5848c4a6afae28d",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "店内のドローンとカメラの棚",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c2_01",
+   "in": 375,
+   "out": 424,
+   "row": 3,
+   "note": "バスで40分の田舎",
+   "shows": "畑と古い家の並ぶ田舎の道",
+   "scene": {
+    "key": "c:10b024841b5fe446",
+    "related": false,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "ただの田舎の庭と道、店もバスも無い",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c2_01",
+   "in": 2160,
+   "out": 2220,
+   "row": 3,
+   "note": "店まで行った",
+   "shows": "電話で確かめた店の建物とガラスの入口",
+   "scene": {
+    "key": "c:27cf7c25a0f6cae7",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "着いた店の建物とガラスの入口",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c2_01",
+   "in": 5703,
+   "out": 5768,
+   "row": 4,
+   "note": "本人の声と同じ秒（F-087）",
+   "shows": "店のカウンターで DJI のマイクの箱を手に取る",
+   "scene": {
+    "key": "c:c43294619e81d3d6",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "カウンターでDJIの箱を手に取る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c2_01",
+   "in": 9120,
+   "out": 9156,
+   "row": 5,
+   "note": "現金の値段を電卓で見せる",
+   "shows": "カウンターのスマホの電卓に 11,800",
+   "scene": {
+    "key": "c:c1d1a1447a5d8266",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "電卓に値段11,800が出ている",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c2_01",
+   "in": 9360,
+   "out": 9395,
+   "row": 5,
+   "note": "店の人とのやり取り（顔は写らない）",
+   "shows": "店の人が電卓を打つ指",
+   "scene": {
+    "key": "c:9fc7ed5f2e3cbcf3",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "店の人が電卓で値段を打つ",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c2_02",
+   "in": 840,
+   "out": 876,
+   "row": 6,
+   "note": "地図の ATM を探して歩く",
+   "shows": "落書きの階段を上る道",
+   "scene": {
+    "key": "c:3e85c8e222709258",
+    "related": false,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "落書きの階段の道中、ATMが写らない",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c2_02",
+   "in": 975,
+   "out": 1012,
+   "row": 6,
+   "note": "地図の ATM の場所",
+   "shows": "格子の閉まった古い商店街の店先",
+   "scene": {
+    "key": "c:8146bd4775339696",
+    "related": false,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "閉じた店先だけでATMの跡も見えない",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c2_02",
+   "in": 1755,
+   "out": 1796,
+   "row": 6,
+   "note": "そこにはもう無かった（6x 0:34:45 昔の情報だった）",
+   "shows": "ATM の無い商店街の通路と階段",
+   "scene": {
+    "key": "c:5f8302a1ee4ce9c5",
+    "related": false,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "通路と階段だけの道中の画",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c2_02",
+   "in": 3096,
+   "out": 3178,
+   "row": 7,
+   "note": "本人の声と同じ秒（F-087）",
+   "shows": "日なたで笑う本人の自撮り",
+   "scene": {
+    "key": "c:8fc865d03cacd1cc",
+    "related": false,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": false,
+    "painted": false,
+    "why": "笑う顔だけの自撮りで物が無い",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c2_03",
+   "in": 618,
+   "out": 656,
+   "row": 8,
+   "note": "銀行に行った",
+   "shows": "HALKBANK の青い看板",
+   "scene": {
+    "key": "c:c3a4bb20c6b344e9",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "行った銀行HALKBANKの看板",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c2_03",
+   "in": 1290,
+   "out": 1328,
+   "row": 8,
+   "note": "やっと現金をおろせた",
+   "shows": "HALKBANK の ATM の画面を押す指",
+   "scene": {
+    "key": "c:d0f6c7038f19fe00",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "銀行のATM画面を操作している",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c2_04",
+   "in": 330,
+   "out": 370,
+   "row": 9,
+   "note": "1時間半ぶりに店に戻った",
+   "shows": "夕方に戻ってきた店の建物",
+   "scene": {
+    "key": "c:e96699fe72f4b01f",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "戻ってきた店の建物",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c2_04",
+   "in": 1812,
+   "out": 1861,
+   "row": 9,
+   "note": "1万8000円を払った",
+   "shows": "カウンターに置いた現金の札束",
+   "scene": {
+    "key": "c:6ffea8930c54477f",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "カウンターに支払いの札束",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c2_05",
+   "in": 1728,
+   "out": 1773,
+   "row": 10,
+   "note": "ついにゲット（箱の画は頭で使ったので、中身を見せる）",
+   "shows": "ケースを開けて見せる2つのマイク",
+   "scene": {
+    "key": "c:38a1b22f040edea3",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "手に入れたマイク2つをケースで見せる",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c2_05",
+   "in": 2946,
+   "out": 2988,
+   "row": 11,
+   "note": "買ったマイク",
+   "shows": "毛のカバーを付けたマイクとケース",
+   "scene": {
+    "key": "c:dedf0ccf39bf02c3",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "顔と一緒にマイクとケースを見せる",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
+   "src": "c2_05",
+   "in": 3918,
+   "out": 3961,
+   "row": 11,
+   "note": "電源を入れた所。問いで締める",
+   "shows": "緑の灯りが点いたマイクの寄り",
+   "scene": {
+    "key": "c:089861dfa062688f",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "マイク本体を手元で寄りで見せる",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  }
+ ],
+ "title": {
+  "text": "🇷🇸セルビアのカメラ屋でマイクを探したら、\n「どの店にも売ってない」って言われた！"
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "lines": [
+   {
+    "text": "セルビアのカメラ屋でマイクを探したら、「どの店にも売ってない」って言われた！",
+    "audio": "/dev/shm/tmp/w1216-6x/voice/6x2-w1216-v1-c/w1216/01.wav",
+    "tts_text": "[surprised]セルビアのカメラ屋でマイクを探したら、「どの店にも売ってない」って言われた！",
+    "at": 0
+   },
+   {
+    "text": "次の店にあったのは別のマイクで、値段は予算の3倍！",
+    "audio": "/dev/shm/tmp/w1216-6x/voice/6x2-w1216-v1-c/w1216/02.wav",
+    "tts_text": "[surprised]次の店にあったのは、別のマイクで、値段は予算の三倍！",
+    "at": 107
+   },
+   {
+    "text": "その次の店も在庫切れで、1日目は配信用のマイクを買えなかった！",
+    "audio": "/dev/shm/tmp/w1216-6x/voice/6x2-w1216-v1-c/w1216/03.wav",
+    "tts_text": "[sad]その次の店も在庫切れで、一日目は、配信用のマイクを買えなかった！",
+    "at": 212
+   },
+   {
+    "text": "次の日、電話で確かめた店まで、バスで40分かけて行った。",
+    "audio": "/dev/shm/tmp/w1216-6x/voice/6x2-w1216-v1-c/w1216/04.wav",
+    "tts_text": "[hopeful]次の日、電話で確かめた店まで、バスで四十分かけて行った。",
+    "at": 330
+   },
+   {
+    "text": "「うわ、あった！すげえ！」",
+    "audio": "/dev/shm/tmp/w1216-6x/voice/src/w1216_05.wav",
+    "at": 439,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "しかも現金なら、4000円安いって！",
+    "audio": "/dev/shm/tmp/w1216-6x/voice/6x2-w1216-v1-c/w1216/06.wav",
+    "tts_text": "[surprised]しかも現金なら、四千円安いって！",
+    "at": 504
+   },
+   {
+    "text": "現金が無くて、地図に載ってたATMに行ったら、そこにはもう無かった！",
+    "audio": "/dev/shm/tmp/w1216-6x/voice/6x2-w1216-v1-c/w1216/07.wav",
+    "tts_text": "[nervous]現金が無くて、地図に載ってたエーティーエムに行ったら、そこにはもう無かった！",
+    "at": 575
+   },
+   {
+    "text": "「マイク買うごときで、2日もかけてさ！」",
+    "audio": "/dev/shm/tmp/w1216-6x/voice/src/w1216_08.wav",
+    "at": 689,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "バスで銀行に行って、やっと現金をおろせた。",
+    "audio": "/dev/shm/tmp/w1216-6x/voice/6x2-w1216-v1-c/w1216/09.wav",
+    "tts_text": "[satisfied]バスで銀行に行って、やっと現金をおろせた。",
+    "at": 771
+   },
+   {
+    "text": "1時間半ぶりに店に戻って、1万8000円を払った。",
+    "audio": "/dev/shm/tmp/w1216-6x/voice/6x2-w1216-v1-c/w1216/10.wav",
+    "tts_text": "[excited]一時間半ぶりに店に戻って、一万八千円を払った。",
+    "at": 847
+   },
+   {
+    "text": "「ついにゲットしました！」",
+    "audio": "/dev/shm/tmp/w1216-6x/voice/src/w1216_11.wav",
+    "at": 936,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "みんなは、マイクのために2日もかける？",
+    "audio": "/dev/shm/tmp/w1216-6x/voice/6x2-w1216-v1-c/w1216/12.wav",
+    "tts_text": "[curious]みんなは、マイクのために、二日もかける？",
+    "at": 981
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/dev/shm/wt-w1216-6x/shorts/videos/6x-2NvUNKrI/w1216/spec.json",
+  "fps": 30,
+  "frames": 1066,
+  "seconds": 35.533,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 107,
+    "voice_frames": 99,
+    "cuts": [
+     "aarhUj-otyI 1:50:53.8+1.13s",
+     "f90a3abbcf 0.00+1.23s",
+     "6x-2NvUNKrI 0:48:12.5+1.20s"
+    ],
+    "line": "セルビアのカメラ屋でマイクを探したら、「どの店にも売ってない」って言われた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 107,
+    "frames": 105,
+    "voice_frames": 97,
+    "cuts": [
+     "f64160da93 0.00+1.57s",
+     "6x-2NvUNKrI 1:09:40.0+1.93s"
+    ],
+    "line": "次の店にあったのは別のマイクで、値段は予算の3倍！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 212,
+    "frames": 118,
+    "voice_frames": 110,
+    "cuts": [
+     "6x-2NvUNKrI 1:56:57.0+1.77s",
+     "6x-2NvUNKrI 1:57:08.0+2.17s"
+    ],
+    "line": "その次の店も在庫切れで、1日目は配信用のマイクを買えなかった！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 330,
+    "frames": 109,
+    "voice_frames": 101,
+    "cuts": [
+     "aarhUj-otyI 0:06:12.5+1.63s",
+     "aarhUj-otyI 0:07:12.0+2.00s"
+    ],
+    "line": "次の日、電話で確かめた店まで、バスで40分かけて行った。",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 439,
+    "frames": 65,
+    "voice_frames": 57,
+    "cuts": [
+     "aarhUj-otyI 0:09:10.1+2.17s"
+    ],
+    "line": "「うわ、あった！すげえ！」",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 504,
+    "frames": 71,
+    "voice_frames": 63,
+    "cuts": [
+     "aarhUj-otyI 0:11:04.0+1.20s",
+     "aarhUj-otyI 0:11:12.0+1.17s"
+    ],
+    "line": "しかも現金なら、4000円安いって！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 575,
+    "frames": 114,
+    "voice_frames": 106,
+    "cuts": [
+     "aarhUj-otyI 0:33:58.0+1.20s",
+     "aarhUj-otyI 0:34:02.5+1.23s",
+     "aarhUj-otyI 0:34:28.5+1.37s"
+    ],
+    "line": "現金が無くて、地図に載ってたATMに行ったら、そこにはもう無かった！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 689,
+    "frames": 82,
+    "voice_frames": 74,
+    "cuts": [
+     "aarhUj-otyI 0:35:13.2+2.73s"
+    ],
+    "line": "「マイク買うごときで、2日もかけてさ！」",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 771,
+    "frames": 76,
+    "voice_frames": 68,
+    "cuts": [
+     "aarhUj-otyI 0:50:50.6+1.27s",
+     "aarhUj-otyI 0:51:13.0+1.27s"
+    ],
+    "line": "バスで銀行に行って、やっと現金をおろせた。",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 847,
+    "frames": 89,
+    "voice_frames": 81,
+    "cuts": [
+     "aarhUj-otyI 1:48:41.0+1.33s",
+     "aarhUj-otyI 1:49:30.4+1.63s"
+    ],
+    "line": "1時間半ぶりに店に戻って、1万8000円を払った。",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 936,
+    "frames": 45,
+    "voice_frames": 37,
+    "cuts": [
+     "aarhUj-otyI 1:59:27.6+1.50s"
+    ],
+    "line": "「ついにゲットしました！」",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 981,
+    "frames": 85,
+    "voice_frames": 62,
+    "cuts": [
+     "aarhUj-otyI 2:00:08.2+1.40s",
+     "aarhUj-otyI 2:00:40.6+1.43s"
+    ],
+    "line": "みんなは、マイクのために2日もかける？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 217,
+   "raw_voice_s": 36.67,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 26.23,
+   "cps_voiced": 8.27,
+   "video_s": 35.53,
+   "cps_video": 6.11
+  }
+ },
+ "bgm": {
+  "path": "/dev/shm/tmp/w1216-6x/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

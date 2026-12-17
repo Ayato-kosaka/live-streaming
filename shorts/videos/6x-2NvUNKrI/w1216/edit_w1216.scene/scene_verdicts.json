@@ -1,0 +1,233 @@
+{
+ "c:860daf888e37aaea": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "探していたマイクの箱を道で見せている",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:f642c08ef1572ab8": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "カメラ屋の看板を指さしている",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:38df5dab579d5dc2": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "店のPCに商品ページ、物は小さい",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:d341b9a6d8959b28": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "DJIとGoProの店の入口",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:e5848c4a6afae28d": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "店内のドローンとカメラの棚",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:10b024841b5fe446": {
+  "related": false,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "ただの田舎の庭と道、店もバスも無い",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:27cf7c25a0f6cae7": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "着いた店の建物とガラスの入口",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:c43294619e81d3d6": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "カウンターでDJIの箱を手に取る",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:c1d1a1447a5d8266": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "電卓に値段11,800が出ている",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:9fc7ed5f2e3cbcf3": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "店の人が電卓で値段を打つ",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:3e85c8e222709258": {
+  "related": false,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "落書きの階段の道中、ATMが写らない",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:8146bd4775339696": {
+  "related": false,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "閉じた店先だけでATMの跡も見えない",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:5f8302a1ee4ce9c5": {
+  "related": false,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "通路と階段だけの道中の画",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:8fc865d03cacd1cc": {
+  "related": false,
+  "shows_true": true,
+  "selfie": true,
+  "face_event": false,
+  "painted": false,
+  "why": "笑う顔だけの自撮りで物が無い",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:c3a4bb20c6b344e9": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "行った銀行HALKBANKの看板",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:d0f6c7038f19fe00": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "銀行のATM画面を操作している",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:e96699fe72f4b01f": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "戻ってきた店の建物",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:6ffea8930c54477f": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "カウンターに支払いの札束",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:38a1b22f040edea3": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "手に入れたマイク2つをケースで見せる",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:dedf0ccf39bf02c3": {
+  "related": true,
+  "shows_true": true,
+  "selfie": true,
+  "face_event": true,
+  "painted": false,
+  "why": "顔と一緒にマイクとケースを見せる",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:089861dfa062688f": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "マイク本体を手元で寄りで見せる",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ }
+}
