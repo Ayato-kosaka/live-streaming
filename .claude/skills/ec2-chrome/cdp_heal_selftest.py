@@ -398,10 +398,10 @@ def leg_place_no_downgrade(b: Bench):
     (d / "post_A.json").write_text(json.dumps({"tiktok": {"caption": "題\n本文"}}), encoding="utf-8")
     saved = sys.modules.get("ec2")
     sys.modules["ec2"] = m
-    # 出す前の関所（preflight.py。記事・BGM・往復）は、ここで見るもの（道具の置き直し）ではないので通す。
+    # 出す前の関所（preflight.py。記事・BGM・往復・承認）は、ここで見るもの（道具の置き直し）ではないので通す。
     # 関所そのものは tools/shorts/post/ の見張りが見ている
     saved_pf = sys.modules.get("preflight")
-    sys.modules["preflight"] = types.SimpleNamespace(send_problems=lambda *a, **k: [], Path=Path)
+    sys.modules["preflight"] = types.SimpleNamespace(send_problems=lambda *a, **k: [], approval_from=lambda a: ("1", None), Path=Path)
     try:
         with quiet() as buf:
             post = _load(f"post_under_test_{b.n}", ROOT / "tools" / "shorts" / "post" / "post.py")
