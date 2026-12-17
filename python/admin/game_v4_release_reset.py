@@ -72,10 +72,12 @@ def ledger_prefix() -> str:
 
 def starter_recipe() -> str:
     """はじめの1品（K-66 の `recipe`。`k.gen.ts`）。**書き写さない。**"""
-    m = re.search(r'"K-66":\s*(\{[^\n]*\})', _src("k.gen.ts"))
-    if not m:
+    # 生成物は K を1行に1つずつ書く（`"K-66": {…},`）。正規表現で欄を拾わず、行の頭で当てて JSON で読む
+    line = next((ln.strip() for ln in _src("k.gen.ts").splitlines()
+                 if ln.strip().startswith('"K-66"')), None)
+    if not line:
         raise SystemExit("k.gen.ts に K-66 が見つかりません")
-    r = json.loads(m.group(1)).get("recipe")
+    r = json.loads(line.split(":", 1)[1].strip().rstrip(",")).get("recipe")
     if not isinstance(r, str) or not r:
         raise SystemExit("K-66 に recipe がありません")
     return r

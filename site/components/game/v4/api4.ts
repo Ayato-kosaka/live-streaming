@@ -61,6 +61,11 @@ export type Shelf4 = {
   gourmet: { id: string; name: string; city: string; rarity: string; level: number; price: number }[];
 };
 
+/** 島民レベルの画面の「使えるようになる機能」の鍵（`level.ts` の `Feature4`） */
+export type Feature4 =
+  | "gather" | "book" | "wear" | "store" | "recipe" | "market"
+  | "rest" | "edit" | "daily" | "buffs" | "pet-wear";
+
 /** 島民レベルの表の1行（`level.ts` の `LevelRow4`）。端末で式を組み直さない */
 export type LevelRow4 = {
   level: number;
@@ -68,8 +73,8 @@ export type LevelRow4 = {
   hobbies: Hobby4[];
   /** 選ぶ段なら "one"（選んだ1つ・選ぶ前は候補）・残りの1つなら "other" */
   pick: "one" | "other" | null;
-  /** 使えるようになる機能（#1846 の答えまで空） */
-  features: string[];
+  /** 使えるようになる機能（`level.ts` の `FEATURES4`。物語の順。VU-65） */
+  features: Feature4[];
   /** スタミナの上限（前 → 後） */
   stamina: { from: number; to: number };
   /** 上がったときのコイン */
