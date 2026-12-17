@@ -746,5 +746,27 @@
   "frames": 2,
   "judge": "claude",
   "at": "2026-12-17"
+ },
+ "c:6139133c1c697182": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "行の『次の店』の入口、DJI/GoPro看板が写る",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:5062ad026e09d40c": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "その店の中、カメラの箱が並ぶカウンター",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
  }
 }
