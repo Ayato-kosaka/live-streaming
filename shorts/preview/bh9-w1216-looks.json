@@ -1,0 +1,19 @@
+{
+ "name": "bh9-w1216-looks",
+ "place": "hosting",
+ "action": "up",
+ "files": [
+  {
+   "name": "looks.png",
+   "bytes": 1135357,
+   "sha256": "36a51ff03a918714e40ee8ccf8ae4d3c030b95e8c9b3a920a45a83ca1e659830"
+  },
+  {
+   "name": "w1216_B.mp4",
+   "bytes": 7971017,
+   "sha256": "d07a89e2f93542ab68af04ac8ec89e1a697a850f50925f64c862015dd2cc6945"
+  }
+ ],
+ "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAr90Ay3hz0mtQagrOY1IG\nNJ2SKOD1fBAkfZQVH+nUmjgX0Y0AToeSjjeVAUt1zF5hDg0Kh6Zl7jyzCiE2TmuH\nMHn0pA0jnyRWsBFfztr45IjIz/arXcI88p3JBYOHHkVsUYIzwVEarqQMkrDrDZYU\nIOoHfs4f8HubFaULW8/m9B2A1mzkVhoh102eL3lx+Gtl66Va2Lv1xhcQ3HMndXFr\nrFVCG5MTGZpkzWGs3OgRuB4M/C5CnlFM7Y+p8EpEcPSflQMbZyrDY7X5hCA9WBNb\nrA1YkZyC/fmLFHjcDj6LGPP3ESVVMBXDcEYNnU0Njq4KToQt9WAreNx7lf/x68as\nIStPK+mlXcdVNRBE+N1+iobdaMnxWj6m7iwtLVDCS28MBIHKnDs2KuS/cvvU7zHD\njayaHKm8aNtYbKCUf9jpNpekFchjTFKOC/Ld72aBO00Mh7Yag5GKGFMlY51/0eIQ\noyUZwOFX7ZZpCmyYkE+u3QkSxt4XxMowpD5DzKuZC+zjAgMBAAE=\n-----END PUBLIC KEY-----\n",
+ "nonce": "9aaf4eb447f38bf916c12aa2"
+}
