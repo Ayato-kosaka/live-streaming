@@ -630,6 +630,8 @@ async function envOf(patches) {
     case "t-dup": {
       const p = part("hobby", "cook");
       chapter("level").parts = [{...p, id: "cook2", fig: {...p.fig, id: "cook2"}}];
+      /* 足した節の図にも絵が在ることにする（一時停止を解いたあとも、狙いの「1か所」だけを赤くする） */
+      env.figHave = new Set([...env.figHave, "cook2"]);
       break;
     }
     case "h-old": env.help.pet = env.help.pet.replace("いっしょに島を歩く。", "いっしょに島を歩き、病気のときは病院へ。"); break;
