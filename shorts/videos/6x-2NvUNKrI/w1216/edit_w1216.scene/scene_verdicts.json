@@ -768,5 +768,16 @@
   "frames": 2,
   "judge": "claude",
   "at": "2026-12-17"
+ },
+ "c:dcd413a29eba9e24": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "値引きを言われた店内の機材棚。値札は見えない",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
  }
 }
