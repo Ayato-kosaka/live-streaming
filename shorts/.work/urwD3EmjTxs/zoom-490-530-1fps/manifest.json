@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "urwD3EmjTxs__zoom-490-530-1fps",
+ "mode": "zoom",
+ "dest": "urwD3EmjTxs/zoom-490-530-1fps",
+ "video": "urwD3EmjTxs",
+ "channel": null,
+ "request": "shorts/requests/memories1811-urwD3EmjTxs-zoom-20261217b.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1296,
+  "tar_gz": 1033,
+  "encrypted": 1040
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1040,
+   "sha256": "9fa5cb615e7db256a3fdf9b77f0133b3a3a68a75b2fa226dc0822cb36e7bddf0"
+  }
+ ],
+ "hmac_sha256": "5db0a7e24de1cb5efd21c76f27d37a277d5dc8d41b46790d8722abe94c364b01",
+ "pubkey_sha256": "baf191e992eb31c4b85567a47eb5017abde6aa72394e179cf0dd5fc5e82a9a14",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/49958750250",
+ "created_at": "2026-12-17T03:16:56+00:00"
+}
