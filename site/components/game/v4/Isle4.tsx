@@ -89,7 +89,7 @@ import Menu4, { HOBBY4_NAME, type Tile4 } from "./Menu4";
 import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4 } from "./slot4";
 import type { StoryHostFace4 } from "./story/Layer4";
 import { aimOf, bandStep, isleActFits, storyAsks } from "./story/aim";
-import { closeAfter, eatFull, hudAim, menuAim, nearestGatherAt, needFoods, onlyPlace, reachable, shortNow, spotFits, veilAim, veilLead, wearStart } from "./story/now";
+import { closeAfter, eatFull, hudAim, menuAim, nearestGatherAt, needFoods, onlyPlace, reachable, shortNow, spotFits, tripAim, tripLead, veilAim, veilLead, wearStart } from "./story/now";
 import { cookOf4 } from "./screens/place/useStoves4";
 import { holdsOf } from "@/components/wardrobe/model";
 import { WORLD_BOARDS4 } from "./story/tips";
@@ -930,7 +930,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
    * 旅の受け取りの手順で「宿の台所で料理する」が残っていた。通しのプレイ 2026-12-15）。拾う・住人と話すは絞らない
    */
   const story = view?.story ?? null;
-  const only = onlyPlace(story, { district: pos?.district ?? null, points: view?.gather?.points ?? [] });
+  /* 2つ目の街へ旅に出す手順で、行ける街が1つなら、施設のボタンはレシピ屋だけ（帯・印と同じ。`story/now.ts` の `tripLead`） */
+  const trip = tripLead(story, view?.travel ?? null);
+  const only = onlyPlace(story, { district: pos?.district ?? null, points: view?.gather?.points ?? [] }, trip);
   /* 着せ替えの手順のあいだは、メニューからでも物語からでも、作った料理を選んだ形で開く（持ち物の「手に持つ」と同じ。VU-32・VU-43） */
   const wearFirst = useMemo(() => wearStart(story, holdsOf(view).map((h) => h.key)), [story, view]);
   const spotOk = (id: string) => id.startsWith("g:") || spotFits(only, id, (p) => PLACE_SPOT[p]);
@@ -970,13 +972,15 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const askedId: string | null = (() => {
     if (mode !== "near" || !pos || !story) return null;
     const here4 = { district: pos.district ?? null, points: view?.gather?.points ?? [] };
+    /* 帯・印がレシピ屋を指しているあいだは、求める施設もレシピ屋（`story/now.ts` の `tripAim`） */
+    const to = trip ? tripAim(trip, here4, story.done) : null;
     let best: { id: string; q: number } | null = null;
     /** 遊び場1つを、届く近さの割合 `q`（1 未満で届く）で候補にする */
     const take = (id: string, q: number) => {
       if (q >= 1 || (best && q >= best.q)) return;
       const p = id.startsWith("g:") ? view?.gather?.points?.find((x) => `g:${x.id}` === id) : null;
       const act = p ? { kind: "gather" as const, point: p.kind } : id.startsWith("g:") ? null : { kind: "spot" as const, id };
-      if (act && storyAsks(story, act, here4, (pl) => PLACE_SPOT[pl])) best = { id, q };
+      if (act && storyAsks(story, act, here4, (pl) => PLACE_SPOT[pl], to)) best = { id, q };
     };
     const q = (x: number, y: number, reach: number) => Math.hypot(pos.x - x, (pos.y - y) * 1.4) / reach;
     /* 描き手が向いている遊び場が求めるものなら、それ（描き手と同じ1つ） */
@@ -1122,7 +1126,13 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     const a = st ? aimOf(st, { district: district.current, points: v?.gather?.points ?? [], need }, v?.story?.done ?? []) : null;
     /* 撮る手順で撮れる名所が0なら、展望台でなく布をかぶった名所か、名所の物語の続きへ（帯・印と同じ。`now.ts` の `veilLead`） */
     const veil = v?.story ? veilLead(v.story, towerOf(v)) : null;
-    const to = veil ? veilAim(veil, { district: district.current, points: v?.gather?.points ?? [] }, v?.story?.done ?? []) : a;
+    /* 2つ目の街へ旅に出す手順で行ける街が1つなら、乗り場でなくレシピ屋か、買った行き先の物語の続きへ（帯・印と同じ。`now.ts` の `tripLead`） */
+    const trip = v?.story ? tripLead(v.story, v.travel ?? null) : null;
+    const to = veil
+      ? veilAim(veil, { district: district.current, points: v?.gather?.points ?? [] }, v?.story?.done ?? [])
+      : trip
+        ? tripAim(trip, { district: district.current, points: v?.gather?.points ?? [] }, v?.story?.done ?? [])
+        : a;
     if (to) {
       closeSheet();
       routeTo(to.route);

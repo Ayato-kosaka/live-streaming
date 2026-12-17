@@ -583,6 +583,8 @@ export const COOKING = /^k77:(cook|cook2|n:cook:\d+)$/;
  * @param act 島のボタン
  * @param here いまのようす（行動の場所を引くのに使う）
  * @param spotOf 場所の ID → 遊び場の鍵（`Isle4.tsx` の表。無ければ場所の ID のまま）
+ * @param to 帯・印が帯の手順の代わりに指す行き先（2つ目の街へ旅に出す手順で、行ける街が1つのときのレシピ屋。`now.ts` の
+ *   `tripAim`）。無ければ帯の手順の行き先
  * @return 求める操作か
  */
 export function storyAsks(
@@ -590,13 +592,14 @@ export function storyAsks(
   act: IsleAct,
   here: Pick<Here, "district" | "points">,
   spotOf: (place: string) => string | undefined = (p) => p,
+  to: Aim | null = null,
 ): boolean {
   if (act.kind === "folk" || !story || !isleActFits(story, act)) return false;
   const st = bandStep(story);
   if (!st) return false;
   if (st.step === "k77:pick" || st.step === "k77:shake" || COOKING.test(st.step)) return true;
   if (act.kind !== "spot" || kindOf(st.step) !== "guide") return false;
-  const a = aimOf(st, here, story.done);
+  const a = to ?? aimOf(st, here, story.done);
   return !!a && typeof a.route === "string" && (spotOf(a.route) ?? a.route) === act.id;
 }
 
