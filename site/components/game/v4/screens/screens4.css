@@ -328,6 +328,11 @@
 .lv5-card-h { color: var(--u4-head); font-size: 13px; font-weight: 900; }
 .lv5-card-v { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 16px; }
 .lv5-hobby { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; }
+/* 使えるようになる機能（VU-65）。段によって5つ並ぶので、2列をまたいで横に流す */
+.lv5-card-wide { grid-column: 1 / -1; }
+.lv5-feat { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
+.lv5-feat-art { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; }
+.lv5-feat-art img { width: 44px; height: 44px; object-fit: contain; }
 .lv5-num { color: var(--u4-ink); font-size: 18px; font-weight: 800; }
 .lv5-num b { color: var(--u4-main); font-size: 24px; font-weight: 900; }
 .lv5-state { display: grid; gap: 6px; min-height: 56px; margin: 16px 0 0; align-content: center; justify-items: start; }
