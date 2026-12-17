@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "nb2Cg9rmlM0__zoom-910-950-1fps",
+ "mode": "zoom",
+ "dest": "nb2Cg9rmlM0/zoom-910-950-1fps",
+ "video": "nb2Cg9rmlM0",
+ "channel": null,
+ "request": "shorts/requests/memories1811-nb2Cg9rmlM0-zoom-20261217b.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1296,
+  "tar_gz": 1027,
+  "encrypted": 1040
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1040,
+   "sha256": "b61c8ae84aad589bfd7274367444180df8ca2a7a2d13362809bc3de1fa124564"
+  }
+ ],
+ "hmac_sha256": "6b09df41627853772c13f2c8d6f15bd3e816835658bf516e9bded6617a9efc35",
+ "pubkey_sha256": "baf191e992eb31c4b85567a47eb5017abde6aa72394e179cf0dd5fc5e82a9a14",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/49958750250",
+ "created_at": "2026-12-17T03:17:03+00:00"
+}
