@@ -1,0 +1,130 @@
+{
+ "name": "6x2-w1216-v2",
+ "nonce": "1a762c6180bf93fe4bbf4368",
+ "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA2Zg9xHwiqFHo5IjmGF/n\npU8cGioKwTU8qr8LM+Lqnu0/pqYZTvKQijsrPNsT1nW45ENhaaFB5sZveCaCpEM9\nXSRtY6HESoqQYOiiberAJLRAsJVw0379BbNcdsCnlxabmP+hXhsbz/o03wcGQJ+E\nBd6PGzwp1FQVOsH1lWXNRJWLzXJ9wFi6TdmpN85hR3jnvgtfNqbWU78j0/NbszCW\nNNAsUGtANZb6z1o/tOQmnGX+N7UdsfsUpINOaLa84eFraY4zGz/DWC3EwtXXG6jd\na5aVH8odke26Y6EtC/l5GHqfHGY+DqAS0bRZU5sg7itEi9RxtCNyGVhHkZTCQS6J\nLoNQ1vfwhbnZJ4EGkhjgn+Oc+b4lUKSGTrmo/Fj+mB8a5f7UGu5OsU4KEZHaby5e\nVfpSIx69ZVZ46/kmAPo31yT8y+2xV3tbs+oBg6ZtwXlXe8kROiqq/q7c41X/SmeP\nzvSo6VUU1F7BIYeROlNlY2k0DYnkgrRv7hCHhV4XM/p/AgMBAAE=\n-----END PUBLIC KEY-----\n",
+ "draft": false,
+ "twin": true,
+ "preview": true,
+ "items": [
+  {
+   "id": "w1216",
+   "edit": "5b6f1538d5411269e5fafab685348f19d281439d1cb0fbef86fbd1016cf11ad6"
+  }
+ ],
+ "objects": [
+  {
+   "sha256": "0988e6398573276f78ace940cf815601171457f6701ecdda68c7018875a15e34",
+   "bytes": 348862
+  },
+  {
+   "sha256": "26b224bcfbe79dd2db306f1a46380dfdd2342a891ef69f71ff73aa4d24df1a46",
+   "bytes": 309424
+  },
+  {
+   "sha256": "2ff5bbe6ff24a744c583c41995f882df9b946886d2688b969cd0f90145c09a51",
+   "bytes": 66392695
+  },
+  {
+   "sha256": "36f8d7b02b74d88f2ac81731b6568a94cd669c42d6b09070191fd0ec4ba26d9d",
+   "bytes": 363936
+  },
+  {
+   "sha256": "3a7d863ae14207dedc5ddd1c611dd3c4ea8e9a719c55347f80d96fc9084c62eb",
+   "bytes": 3401606
+  },
+  {
+   "sha256": "4df764bc94c6baeaf3830e0745a3e4a5845e4ac0f1b4206a7cc25dcb5ce1ac36",
+   "bytes": 70610791
+  },
+  {
+   "sha256": "5208aa8cc1111dd6c2b7fa4576ecf6edc2666d3a4db45ae4e5ac76b1e9885788",
+   "bytes": 112235742
+  },
+  {
+   "sha256": "534d8167853aaa09a9798081feb1b4a1cc8b5ac1ea5a817fb6a9b08cd33db24e",
+   "bytes": 336986
+  },
+  {
+   "sha256": "5ab3777409defe513341ddaa14ca625c0c003f9552dd236e4088a4f467efb92f",
+   "bytes": 77512275
+  },
+  {
+   "sha256": "5b6f1538d5411269e5fafab685348f19d281439d1cb0fbef86fbd1016cf11ad6",
+   "bytes": 22701
+  },
+  {
+   "sha256": "5f6efff9ac1ea91bf4f0ee99158625391cdedb153979f61b9e3d8b339e5ea0c3",
+   "bytes": 1133135
+  },
+  {
+   "sha256": "72164971d0a72f17250cac40758b322870e7fef03f6b8cdd32b46a60acce41f9",
+   "bytes": 195552
+  },
+  {
+   "sha256": "a004c3cc231df6bdd17c2a1c5d41e530b6e6e909fa142226974477c46b77d374",
+   "bytes": 234284
+  },
+  {
+   "sha256": "a9aa298c1ba8bb216e34d9cd6dc82ae8e8bbebb434a9d768b6d2dfe090616769",
+   "bytes": 258680
+  },
+  {
+   "sha256": "b62c7147196ef3557d1589303d0c4141a57542c162eb29899e69b3e77e6180c2",
+   "bytes": 847087
+  },
+  {
+   "sha256": "be901998082aab6724fa420f36dcdd00a1786e0dd19179e892a6f6b61ae1d3df",
+   "bytes": 80225532
+  },
+  {
+   "sha256": "bf5074188ac6dec2edb86f83dc4686a653a1d3279d8c4393a188ac2c10a35d79",
+   "bytes": 314548
+  },
+  {
+   "sha256": "c3bbc67bae843c0639ecdb267cb764f8afefa59178319722fbbccfd10129078b",
+   "bytes": 117754
+  },
+  {
+   "sha256": "c5751b19b23fe298f925d7af7a6e994226e68b943af6fb724aacb813d9b618a0",
+   "bytes": 322526
+  },
+  {
+   "sha256": "c848cebab16a24fca2452d3b84f55c9bd2c26abb46388cb8ddd9727dd6f38e30",
+   "bytes": 182444
+  },
+  {
+   "sha256": "c9e4722dcf453cd04913822c013e03829e6cc6ed24f47ac8cdc64fbc2ad0cbf8",
+   "bytes": 215002
+  },
+  {
+   "sha256": "cf1495711bf9f7167883125f37f603c06757eacd1d2da331d4d5fb48a8835569",
+   "bytes": 16439
+  },
+  {
+   "sha256": "e08849207e67ccc632f86190d00519f5fd2c6c74797be322f89a859be38266a6",
+   "bytes": 21130952
+  },
+  {
+   "sha256": "e10ae5981a6fe88080ccd095571cc51bba104b3baf9be538b232011cba565b8d",
+   "bytes": 1132
+  },
+  {
+   "sha256": "e7d90f2d5fb9142af20fbf5e47b46980944321e1877e798bf84efc4ca5e41120",
+   "bytes": 199516
+  },
+  {
+   "sha256": "ee847ad57e23611e52a99833ee01f6fbd2a2abba780381446ff633c91ca57f16",
+   "bytes": 150236773
+  },
+  {
+   "sha256": "89e3ccf4048d98487e43a6ecf591bd095428f63d19fd45d506a6c03b541bc5a9",
+   "bytes": 2756438,
+   "store": "footage"
+  },
+  {
+   "sha256": "8ca1a1c293a4015aa1a1c9423b5ba20445435b77d87b9f36f85174f49e01d419",
+   "bytes": 2780848,
+   "store": "footage"
+  }
+ ]
+}
