@@ -713,5 +713,38 @@
   "frames": 2,
   "judge": "claude",
   "at": "2026-12-17"
+ },
+ "c:38f6f787a2dad35c": {
+  "related": false,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "バスも店も無く、ただ道を歩く道中の画",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:eaa2db2c6e23a076": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "着いた店の白い建物と駐車場が写る",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:bcf8cb2acadc649c": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "行き先の店のガラスの入口が写る",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
  }
 }

@@ -25,15 +25,15 @@
    "watermark": "prism_live",
    "t0": 7000.0
   },
-  "c3_03": {
-   "path": "/dev/shm/tmp/w1216-6x/art/03_p00.mp4",
-   "watermark": "prism_live",
-   "t0": 120.0
-  },
   "c2_01": {
    "path": "/dev/shm/tmp/w1216-6x/ingest/aarhUj-otyI/clips/01_0-06-00_0-11-30.mp4",
    "watermark": "prism_live",
    "t0": 360.0
+  },
+  "c3_03": {
+   "path": "/dev/shm/tmp/w1216-6x/art/03_p00.mp4",
+   "watermark": "prism_live",
+   "t0": 120.0
   },
   "c3_02": {
    "path": "/dev/shm/tmp/w1216-6x/art/02_p02.mp4",
@@ -192,6 +192,26 @@
    }
   },
   {
+   "src": "c2_01",
+   "in": 1890,
+   "out": 1950,
+   "row": 3,
+   "note": "バスで40分の店に着いた。v2 で写真の後ろに置くと、着いてから道に戻って見えたので前へ",
+   "shows": "電話で確かめた田舎の店の白い建物と駐車場",
+   "scene": {
+    "key": "c:eaa2db2c6e23a076",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "着いた店の白い建物と駐車場が写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-17"
+   }
+  },
+  {
    "src": "c3_03",
    "in": 0,
    "out": 49,
@@ -202,37 +222,17 @@
     "x": 0.5,
     "y": 0.5
    },
-   "note": "バスで40分の店に着いた。歩く道（0:06:14）は検査役に「ただの道中」と言われたので、着いた店の写真にした",
-   "shows": "電話で確かめた田舎の店の白い建物の入口（あやとが撮った写真 12/09 14:07）",
+   "note": "電話で確かめた店に着いた（写真は 12/09 14:07・配信 0:07:06）",
+   "shows": "その店のガラスの入口（あやとが撮った写真 12/09 14:07）",
    "kind": "card",
    "scene": {
-    "key": "c:ff4b1c871f726f5a",
+    "key": "c:bcf8cb2acadc649c",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "行き着いた店の白い建物の入口",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-17"
-   }
-  },
-  {
-   "src": "c2_01",
-   "in": 1836,
-   "out": 1896,
-   "row": 3,
-   "note": "店まで行った",
-   "shows": "その店の白い建物と駐車場に近づく",
-   "scene": {
-    "key": "c:bf264cfc2fd9a63a",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "店の白い建物と駐車場へ近づく画",
+    "why": "行き先の店のガラスの入口が写る",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-17"
@@ -608,8 +608,8 @@
     "frames": 109,
     "voice_frames": 101,
     "cuts": [
-     "micPhotoW16 0:02:00.0+1.63s",
-     "aarhUj-otyI 0:07:01.2+2.00s"
+     "aarhUj-otyI 0:07:03.0+2.00s",
+     "micPhotoW16 0:02:00.0+1.63s"
     ],
     "line": "次の日、電話で確かめた店まで、バスで40分かけて行った。",
     "telop": null
