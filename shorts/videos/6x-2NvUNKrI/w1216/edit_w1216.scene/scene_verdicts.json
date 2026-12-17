@@ -328,5 +328,104 @@
   "frames": 2,
   "judge": "claude",
   "at": "2026-12-17"
+ },
+ "c:895e92cfb6861ae8": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "行き先の店の白い建物と駐車場",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:b7de1bd57792e15f": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "値段11,800が出た画面で現金値引きの話",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:af1994d07210f43e": {
+  "related": false,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "落書き通路を降りるだけの道中でATM無し未提示",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:ae9844ca2bd4f0b6": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "ATMの無い建物下の広場そのもの",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:0d6144ff90bf6933": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "買った品の紙袋を掲げゲットを示す",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:4029fb6d4aa2ccd3": {
+  "related": true,
+  "shows_true": true,
+  "selfie": true,
+  "face_event": true,
+  "painted": false,
+  "why": "顔と開けたケースの2つのマイクを見せる",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:0c25068d696c960b": {
+  "related": true,
+  "shows_true": true,
+  "selfie": true,
+  "face_event": true,
+  "painted": false,
+  "why": "顔と毛カバー付きマイクとケースを見せる",
+  "frames": 1,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:22b7a3e4551a0c2d": {
+  "related": true,
+  "shows_true": false,
+  "selfie": true,
+  "face_event": true,
+  "painted": false,
+  "why": "マイクを手に持つが緑の灯りも寄りも無い",
+  "frames": 1,
+  "judge": "claude",
+  "at": "2026-12-17"
+ },
+ "c:643c5f66bed99a66": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "手元で小型マイクらしき物を見せている",
+  "frames": 1,
+  "judge": "claude",
+  "at": "2026-12-17"
  }
 }
