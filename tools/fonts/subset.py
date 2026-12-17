@@ -329,6 +329,7 @@ SOLO = [
     "travel/romania/timisoara/mcdonalds",
     "travel/serbia/belgrade",
     "travel/serbia/belgrade/ice",
+    "travel/serbia/belgrade/mic",
     "travel/croatia/dubrovnik",
     "travel/croatia/split",
     "travel/albania/tirana",
