@@ -62,8 +62,8 @@ export const CITIES: CityRow[] = [
   { country: "egypt", slug: "siwa", name: "シワ・オアシス" },
   /* 行く前の街（移る日は未定）。国の面はまだ無い（`travel.ts` の `CITY_ONLY`）。2026-12-05 に公開前の印を外した（運営が本番の390幅・型の数・見張りを見て） */
   { country: "croatia", slug: "dubrovnik", name: "ドゥブロヴニク" },
-  /* 行く前の街（2026-12-28〜2027-01-13 に滞在。#1651）。国の面はまだ無い（`travel.ts` の `CITY_ONLY`）。公開前の印は公開の枝で外す（運営が確かめてから出す） */
-  { country: "greece", slug: "athens", name: "アテネ", draft: true },
+  /* 行く前の街（2026-12-28〜2027-01-13 に滞在。#1651）。国の面はまだ無い（`travel.ts` の `CITY_ONLY`）。公開前の印は公開の枝で外した（運営が確かめてから出す） */
+  { country: "greece", slug: "athens", name: "アテネ" },
   /* 行く前の街（2026-12-12〜12-19 に滞在。#1618）。国の面はまだ無い（`travel.ts` の `CITY_ONLY`）。公開前の印は公開の枝で外した（運営が確かめてから出す） */
   { country: "croatia", slug: "split", name: "スプリト" },
   /* 行く前の街（2026-12-22〜12-27 に滞在。#1651）。アルバニアの2回目の滞在。国の面（ティラナ）は在る。小さな町（人口61,633人。ADR 0046）。
