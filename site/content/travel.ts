@@ -523,13 +523,14 @@ export function travelArticleShare(
   slug: string,
   o: { title: string; description: string; robots?: { index: false; follow: boolean } },
 ): Metadata {
-  const p = travelPage(country);
+  /* 国の面を持たない国（`CITY_ONLY`。クロアチア）の記事もあるので、絵は街の上の国から引く（国の面が在ればその札） */
+  const { card } = cityCountry(country);
   const a = travelArticle(country, city, slug);
   if (o.robots && !a.draft) {
     throw new Error(`content/travel.ts: ${a.href} は公開前の印が無いのに、面が robots（index: false）を渡している`);
   }
   const robots = a.draft ? (o.robots ?? { index: false as const, follow: true }) : undefined;
-  return share({ key: p.card, title: o.title, description: o.description, path: a.href, ...(robots ? { robots } : {}) });
+  return share({ key: card, title: o.title, description: o.description, path: a.href, ...(robots ? { robots } : {}) });
 }
 
 /**
@@ -537,5 +538,5 @@ export function travelArticleShare(
  * （`travelArticleShare` と同じ国の札）。空港・宿・物価のような写真の無い記事でも、名札から絵が欠けない（2026-12-08）
  */
 export function travelArticleImage(country: string, cover: { src: string } | null | undefined): string {
-  return cover?.src ?? cardImage(travelPage(country).card);
+  return cover?.src ?? cardImage(cityCountry(country).card);
 }

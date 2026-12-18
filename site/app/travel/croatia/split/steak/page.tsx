@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Body, Head, Keyword, NextRead, Points, SceneButton, Sec, Shorts, Sources, Streams, Toc, Writer, shownShorts } from "@/components/travel/article/Article";
 import { jpDate } from "@/components/travel/article/scene";
 import { CITY_STREAMS } from "@/content/cityStreams";
-import { travelArticle, travelArticleCrumbs, travelArticleImage, travelArticleShare, travelCity, travelPage, TRAVEL, TRAVEL_LABEL } from "@/content/travel";
+import { travelArticle, travelArticleCrumbs, travelArticleImage, travelArticleShare, travelCity, TRAVEL, TRAVEL_LABEL } from "@/content/travel";
 import { ARTICLE as A } from "@/content/travel/croatia/split-steak";
 import PageShell from "@/components/ui/PageShell";
 import { JsonLd, articleLd } from "@/lib/jsonld";
@@ -39,7 +39,6 @@ const DAY = "2026-12-13";
 const STREAMS_OPEN = 2;
 
 export default function SplitSteakPage() {
-  const country = travelPage(COUNTRY);
   const city = travelCity(COUNTRY, CITY);
   const all = CITY_STREAMS[A.streams.country]?.[A.streams.city] ?? [];
   const cited = A.streams.videos.map((v) => {
@@ -110,7 +109,6 @@ export default function SplitSteakPage() {
         <NextRead
           items={[
             { href: city.href, title: `${city.name}のガイド`, note: "見どころ・食べもの・気をつけること", icon: "guide" },
-            { href: country.href, title: country.name, note: "国の案内。ことば・食べもの・お金", icon: "mountain" },
             { href: TRAVEL, title: TRAVEL_LABEL, note: "あやとが歩いた国の記録", icon: "globe" },
           ]}
         />
