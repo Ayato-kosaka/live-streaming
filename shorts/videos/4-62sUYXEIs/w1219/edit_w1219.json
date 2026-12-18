@@ -12,9 +12,6 @@
    "watermark": "prism_live",
    "t0": 180.0
   },
-  "f_f374a718af": {
-   "footage": "f374a718af"
-  },
   "f_f810b5956b": {
    "footage": "f810b5956b"
   },
@@ -57,6 +54,9 @@
    "watermark": "prism_live",
    "t0": 5695.0
   },
+  "f_f4e0fd533f": {
+   "footage": "f4e0fd533f"
+  },
   "f_f7cece0aa7": {
    "footage": "f7cece0aa7"
   },
@@ -65,8 +65,8 @@
    "watermark": "prism_live",
    "t0": 5860.0
   },
-  "f_f4e0fd533f": {
-   "footage": "f4e0fd533f"
+  "f_f374a718af": {
+   "footage": "f374a718af"
   },
   "c2_03": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/cath/art/03_p53.mp4",
@@ -86,7 +86,7 @@
   {
    "src": "f_fe1b223a58",
    "in": 6,
-   "out": 63,
+   "out": 85,
    "row": 0,
    "note": "アルバム #60（12/11 15:28）。題の答え（金ピカ）を0秒目に。元の大きさの動画（F-079・F-094・F-112）",
    "event": "フック: 天井まで金の画を0秒目に",
@@ -96,38 +96,17 @@
   {
    "src": "c2_04",
    "in": 9,
-   "out": 59,
+   "out": 88,
    "row": 0,
    "zoom": {
-    "from": 1.04,
-    "to": 1.16,
+    "from": 1.3,
+    "to": 1.42,
     "x": 0.5,
-    "y": 0.45
+    "y": 0.3
    },
-   "note": "アルバム #58（3024x4032）。1.5秒目から高画質の写真で寄る（F-079。止め絵は寄せて動かす F-086）",
+   "note": "アルバム #58（3024x4032）。1.5秒目から高画質の写真で寄る（F-079。止め絵は寄せて動かす F-086）。下の人を写さないよう、天井とシャンデリアに寄せる（v2 の hook_picture: 2.0〜2.75秒に遠くの人の顔）",
    "shows": "金の壁と円天井・電球のシャンデリアの広い堂内（あやとが撮った写真）",
-   "kind": "card",
-   "scene": {
-    "key": "c:e8b6362d8c3b7e91",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "金ピカの壁と円天井の堂内が写る",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
-  },
-  {
-   "src": "f_f374a718af",
-   "in": 9,
-   "out": 60,
-   "row": 0,
-   "note": "アルバム #63 の頭（天井の金）。本編では使わない",
-   "shows": "金のモザイクの天井から下がるシャンデリア（あやとが撮った動画）",
-   "kind": "footage"
+   "kind": "card"
   },
   {
    "src": "f_f810b5956b",
@@ -151,19 +130,7 @@
    },
    "note": "アルバム #45（3024x4032）",
    "shows": "聖サヴァ大聖堂の白い外観と緑の円屋根（あやとが撮った写真）",
-   "kind": "card",
-   "scene": {
-    "key": "c:4df6ee43d5f15468",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "聖サヴァ大聖堂の白い外観と緑の円屋根",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
+   "kind": "card"
   },
   {
    "src": "c01",
@@ -172,40 +139,22 @@
    "row": 2,
    "note": "本人の声「オーマイガー」と同じ秒（字幕 ‹1:14:22›。声の山 1:14:22.1〜1:14:23.9）",
    "event": "本人の声の行。言った瞬間の配信の画（F-051・F-087）",
-   "shows": "大聖堂の前の横断歩道と白い外観・円屋根（本人が持つカメラ）",
-   "scene": {
-    "key": "c:efb67879fb8b56e6",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "横断歩道の先に大聖堂の外観が見える",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
+   "shows": "大聖堂の前の横断歩道と白い外観・円屋根（本人が持つカメラ）"
   },
   {
    "src": "c01",
    "in": 528,
    "out": 591,
    "row": 2,
-   "note": "本人の声「でかい教会です」（whisper: で[1:14:27.1]…教会です[〜1:14:29.4]）",
+   "zoom": {
+    "from": 1.3,
+    "to": 1.38,
+    "x": 0.62,
+    "y": 0.3
+   },
+   "note": "本人の声「でかい教会です」（whisper: で[1:14:27.1]…教会です[〜1:14:29.4]）。円屋根に寄せて、1つ目のカット（横断歩道）と見た目を分ける（v2 の similar_run 4.03秒）",
    "event": "本人の声の行。言った瞬間の配信の画（F-051・F-087）",
-   "shows": "大聖堂の白い外観と円屋根（本人が持つカメラ）",
-   "scene": {
-    "key": "c:1be71c962979a837",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "でかい教会の白い外観と円屋根",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
+   "shows": "大聖堂の白い外観と円屋根（本人が持つカメラ）"
   },
   {
    "src": "f_fdb2592a71",
@@ -229,19 +178,7 @@
    },
    "note": "アルバム #49（3024x4032）",
    "shows": "白い石の彫刻の柱とモザイクのある扉（あやとが撮った写真）",
-   "kind": "card",
-   "scene": {
-    "key": "c:f017adac6ee81391",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "白い石の彫刻とモザイクの扉口",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
+   "kind": "card"
   },
   {
    "src": "f_f320dba8e8",
@@ -259,19 +196,7 @@
    "row": 5,
    "note": "本人の声「マジで金ピカやん」（whisper: マジで金ピカや[1:29:02.5〜1:29:03.7]）。指しているのが金の台",
    "event": "本人の声の行。言った瞬間の配信の画（F-051・F-087）",
-   "shows": "堂内の金ピカの台（本人が持つカメラ）",
-   "scene": {
-    "key": "c:27839e659f060746",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "堂内の金色の書見台が写り、金ピカの言葉と合う",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
+   "shows": "堂内の金ピカの台（本人が持つカメラ）"
   },
   {
    "src": "f_f6a12555c3",
@@ -295,59 +220,32 @@
    },
    "note": "アルバム #65（3024x4032）。天井のてっぺん",
    "shows": "天井のてっぺんまで金のモザイクの円屋根と明かり（あやとが撮った写真）",
-   "kind": "card",
-   "scene": {
-    "key": "c:5a391b477873605e",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "天井のてっぺんまで金のモザイク",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
+   "kind": "card"
   },
   {
    "src": "c06",
    "in": 438,
-   "out": 498,
+   "out": 486,
    "row": 7,
    "note": "配信 1:35:09〜（『1個1個タイルみたいになってて』1:35:07 の直後）",
-   "shows": "金と赤と青の小さい四角のタイルの模様を指さす（本人が持つカメラ）",
-   "scene": {
-    "key": "c:27d965223ef15867",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "小さい四角のタイルを指さしている",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
+   "shows": "金と赤と青の小さい四角のタイルの模様を指さす（本人が持つカメラ）"
+  },
+  {
+   "src": "f_f4e0fd533f",
+   "in": 9,
+   "out": 40,
+   "row": 7,
+   "note": "アルバム #64（15:38）。配信のタイル2カットの間に挟む（v2 の similar_run 4.03秒）",
+   "shows": "小さい四角の金のモザイクの壁（あやとが撮った動画）",
+   "kind": "footage"
   },
   {
    "src": "c06",
-   "in": 540,
-   "out": 601,
+   "in": 585,
+   "out": 627,
    "row": 7,
-   "note": "配信 1:35:13〜（タイルに寄った所）",
-   "shows": "金の小さい四角のタイルが並ぶ壁（本人が持つカメラ）",
-   "scene": {
-    "key": "c:93c30863f49c0a04",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "金の小さい四角タイルの壁の寄り",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
+   "note": "配信 1:35:14.5〜（タイルに寄った所）",
+   "shows": "金の小さい四角のタイルが並ぶ壁（本人が持つカメラ）"
   },
   {
    "src": "f_f7cece0aa7",
@@ -364,19 +262,7 @@
    "out": 528,
    "row": 8,
    "note": "配信 1:37:56（『ここは結構明るいね』1:38:01 の前）",
-   "shows": "電球のシャンデリアが並ぶ明るい堂内（本人が持つカメラ）",
-   "scene": {
-    "key": "c:701abe9963761801",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "電球のシャンデリアで明るい堂内",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
+   "shows": "電球のシャンデリアが並ぶ明るい堂内（本人が持つカメラ）"
   },
   {
    "src": "c07",
@@ -384,27 +270,15 @@
    "out": 108,
    "row": 8,
    "note": "配信 1:37:42（『今までの教会は薄暗さがあった』1:37:43）",
-   "shows": "金の円天井と電球の輪のシャンデリア（本人が持つカメラ）",
-   "scene": {
-    "key": "c:b53f183878ee2855",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "金の天井と電球の輪のシャンデリア",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
+   "shows": "金の円天井と電球の輪のシャンデリア（本人が持つカメラ）"
   },
   {
-   "src": "f_f4e0fd533f",
-   "in": 9,
-   "out": 63,
+   "src": "f_f374a718af",
+   "in": 138,
+   "out": 192,
    "row": 9,
-   "note": "アルバム #64（15:38）",
-   "shows": "明かりを受けて光る金のモザイクの壁（あやとが撮った動画）",
+   "note": "アルバム #63 の後ろ（明かりと金の壁）。#64 は 8行目へ移した。フックからは #63 を外した",
+   "shows": "電球のシャンデリアの明かりと金のモザイクの壁（あやとが撮った動画）",
    "kind": "footage"
   },
   {
@@ -420,19 +294,7 @@
    },
    "note": "アルバム #53（3024x4032）",
    "shows": "金のモザイクのアーチが続く明るい堂内（あやとが撮った写真）",
-   "kind": "card",
-   "scene": {
-    "key": "c:19075d3e2880f80a",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "明かりで光る金モザイクのアーチ",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
+   "kind": "card"
   },
   {
    "src": "f_fb31542102",
@@ -456,19 +318,7 @@
    },
    "note": "アルバム #62（2066x3672）",
    "shows": "金と白の聖障（イコンの壁）（あやとが撮った写真）",
-   "kind": "card",
-   "scene": {
-    "key": "c:7b8fcec22cb2a6be",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "金ピカの教会の聖障を見せている",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
+   "kind": "card"
   },
   {
    "src": "c06",
@@ -476,19 +326,7 @@
    "out": 1248,
    "row": 10,
    "note": "配信 1:35:35",
-   "shows": "金のモザイクの絵が並ぶアーチ（本人が持つカメラ）",
-   "scene": {
-    "key": "c:657d7b31f74c5002",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "金ピカの教会のモザイク画アーチ",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
+   "shows": "金のモザイクの絵が並ぶアーチ（本人が持つカメラ）"
   }
  ],
  "title": {
@@ -519,8 +357,12 @@
    {
     "text": "「オーマイガー、でかい教会です！」",
     "orig_voice": true,
-    "file": "shorts/videos/4-62sUYXEIs/w1219/edit_w1219.narr/orig_w1219_02.wav",
-    "at": 273
+    "file": "/tmp/claude-0/s/130715366494/scratchpad/cath/work/orig_w1219_02.wav",
+    "at": 273,
+    "face_overlap_ok": {
+     "frames": 10,
+     "why": "本人の声の行（F-087）で、声と同じ秒の配信の画。横断歩道を渡る通りがかりの人の顔（幅 80px）に字幕が4コマ掛かる。画と声は同じ秒から取るので替えられない"
+    }
    },
    {
     "text": "外は白くて、彫刻がかっこよすぎる！",
@@ -537,7 +379,7 @@
    {
     "text": "「マジで金ピカやん！」",
     "orig_voice": true,
-    "file": "shorts/videos/4-62sUYXEIs/w1219/edit_w1219.narr/orig_w1219_05.wav",
+    "file": "/tmp/claude-0/s/130715366494/scratchpad/cath/work/orig_w1219_05.wav",
     "at": 526
    },
    {
@@ -568,7 +410,11 @@
     "text": "みんなは、ロウソクで薄暗い教会と金ピカの教会、どっちに入りたい？",
     "audio": "/tmp/claude-0/s/130715366494/scratchpad/cath/voice/out/w1219/11.wav",
     "tts_text": "[curious]みんなは、ロウソクで薄暗い教会と金ピカの教会、どっちに入りたい？",
-    "at": 1058
+    "at": 1058,
+    "face_overlap_ok": {
+     "frames": 45,
+     "why": "聖障（イコンの壁）と堂内のモザイクに描かれた聖人の顔を顔の検査が拾う。人の顔ではない（コマを見た）"
+    }
    }
   ]
  },
@@ -584,9 +430,8 @@
     "frames": 158,
     "voice_frames": 150,
     "cuts": [
-     "fe1b223a58 0.20+1.90s",
-     "cathPhoto01 0:03:00.3+1.67s",
-     "f374a718af 0.30+1.70s"
+     "fe1b223a58 0.20+2.63s",
+     "cathPhoto01 0:03:00.3+2.63s"
     ],
     "line": "脱サラ海外旅ライバーがセルビアの大聖堂行ったら、壁一面が金ピカすぎた！",
     "telop": null
@@ -669,8 +514,9 @@
     "frames": 121,
     "voice_frames": 113,
     "cuts": [
-     "4-62sUYXEIs 1:35:09.6+2.00s",
-     "4-62sUYXEIs 1:35:13.0+2.03s"
+     "4-62sUYXEIs 1:35:09.6+1.60s",
+     "f4e0fd533f 0.30+1.03s",
+     "4-62sUYXEIs 1:35:14.5+1.40s"
     ],
     "line": "よく見たら、この金、多分ぜんぶ小さい四角のタイルや！",
     "telop": null
@@ -694,7 +540,7 @@
     "frames": 109,
     "voice_frames": 101,
     "cuts": [
-     "f4e0fd533f 0.30+1.80s",
+     "f374a718af 4.60+1.80s",
      "cathPhoto01 0:02:00.3+1.83s"
     ],
     "line": "その明かりがタイルに反射して、金がよけいに光るんや！",
