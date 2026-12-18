@@ -202,7 +202,7 @@ const THEME_ROWS: Omit<Theme, "href">[] = [
   {
     /* アテネ（2026-12-28 から）。**いちばん上に置く**——いま注文を受け付けている先が先頭、という決まり（下の注）。
        **`id` は変えない**——付箋の宛先として Firestore に `greece` で入る。国の slug と同じ字にした
-       （クロアチアの `croatia` と同じ持ち方）。前の国 `croatia` の `closesOn` は、別の PR（表紙の担当）で入れる */
+       （クロアチアの `croatia` と同じ持ち方）。前の国 `albania`（2回目）の `closesOn` は、シュコドラを出す PR で入れる */
     id: "greece",
     name: "アテネでこれやって",
     group: GREECE_GROUP,
