@@ -212,6 +212,8 @@ export type TravelCity = {
 const CITY_ONLY: { country: string; card: ShareKey; before?: true }[] = [
   /* クロアチア（2026-12-04）。**行く前の国**（`before`）。移る日は未定なので滞在の表（`stays.ts`）には足さない */
   { country: "croatia", card: "map", before: true },
+  /* ギリシャ（2026-12-17）。**行く前の国**（`before`）。アテネに 2026-12-28〜2027-01-13 滞在（#1651）。国の面は建てない（クロアチアと同じ形） */
+  { country: "greece", card: "map", before: true },
 ];
 
 /** 街の上の国。国の面が在ればそれ、無ければ `CITY_ONLY` の行（どちらにも無ければ書き出しを止める） */
