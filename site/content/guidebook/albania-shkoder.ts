@@ -448,7 +448,7 @@ export const SHKODER: Guidebook = /* BEGIN GUIDE */
    "how": "シロカ・ゾガイ行きのバスは、100レク（約190円。2026年7月）。",
    "time": "",
    "money": "近くのザス村の農園レストランの Wolt の品書きに、タヴェ・クラピが1,200レク（約2,320円）で載る（2026年12月17日。配達の値段）。",
-   "tip": "12月は営業しているか確かめてから行く。Wikivoyage の書き込みは2023年5月。",
+   "tip": "前の日に店へ連絡して、12月も開いているかと、タヴェ・クラピを頼めるかを聞いておく。Wikivoyage の書き込みは2023年5月。",
    "route": "",
    "see": [
     "shiroka"
@@ -3396,6 +3396,6 @@ export const SHKODER: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-17",
  "updated": "2026-12-18",
- "hash": "2e06f622ad31c387"
+ "hash": "d8149e831ac5e45d"
 }
 /* END GUIDE */;
