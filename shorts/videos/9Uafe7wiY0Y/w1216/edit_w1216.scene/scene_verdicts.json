@@ -339,5 +339,71 @@
   "frames": 2,
   "judge": "claude",
   "at": "2026-12-18"
+ },
+ "c:4417b000c38daaac": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "言葉が通じない窓口の列と窓口の人が写る",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:12ddf582f16cd46b": {
+  "related": true,
+  "shows_true": false,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "FlixBusと乗り場は写るが、地面の番号は読めない",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:a8f5c28886822c3a": {
+  "related": true,
+  "shows_true": false,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "窓口の人は写るが、券を差し出す所は無い",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:ce50d20a129f68de": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "窓口6・7の列とガラス奥の係員が写る",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:7081ccdff3671a18": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "乗り場に停まるFlixBusで乗り場の話と合う",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:167cd4bf4a96d8a3": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "ガラス越しの窓口係員が写り行と合う",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
  }
 }

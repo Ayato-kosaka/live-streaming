@@ -30,6 +30,16 @@
   "f_fcefd7c869": {
    "footage": "fcefd7c869"
   },
+  "c2_04": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216/art/04_p_window.mp4",
+   "watermark": "prism_live",
+   "t0": 180.0
+  },
+  "c2_03": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216/art/03_p_flix.mp4",
+   "watermark": "prism_live",
+   "t0": 120.0
+  },
   "f_f49c86fb52": {
    "footage": "f49c86fb52"
   }
@@ -174,20 +184,27 @@
    }
   },
   {
-   "src": "c04",
-   "in": 4074,
-   "out": 4157,
+   "src": "c2_04",
+   "in": 15,
+   "out": 98,
    "row": 4,
-   "note": "写っている物: ガラス越しの窓口の人（配信 0:39:16）",
-   "shows": "ガラスの向こうの窓口の人",
+   "zoom": {
+    "from": 1.0,
+    "to": 1.12,
+    "x": 0.55,
+    "y": 0.3
+   },
+   "note": "写っている物: バスターミナルの窓口と並ぶ人（あやとの写真・12/12 08:32）",
+   "shows": "窓口（ШАЛТЕР 6・7）に並ぶ人の列と、ガラスの向こうの窓口の人（あやとの写真）",
+   "kind": "card",
    "scene": {
-    "key": "c:6e9ca0011847789e",
+    "key": "c:ce50d20a129f68de",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "ガラス越しに窓口の人が写る",
+    "why": "窓口6・7の列とガラス奥の係員が写る",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -214,20 +231,27 @@
    }
   },
   {
-   "src": "c04",
-   "in": 10650,
-   "out": 10698,
+   "src": "c2_03",
+   "in": 15,
+   "out": 63,
    "row": 6,
-   "note": "写っている物: 乗り場が並ぶホーム（配信 0:42:55）",
-   "shows": "屋根の下に乗り場が並ぶホームと赤いバス",
+   "zoom": {
+    "from": 1.0,
+    "to": 1.12,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 乗り場の FlixBus（あやとの写真・12/12 08:45）",
+   "shows": "乗り場に停まった FlixBus の高速バス（あやとの写真）",
+   "kind": "card",
    "scene": {
-    "key": "c:1a1fa9fb5b3931ba",
+    "key": "c:7081ccdff3671a18",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "話題の乗り場のホームと赤いバス",
+    "why": "乗り場に停まるFlixBusで乗り場の話と合う",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -298,40 +322,19 @@
   {
    "src": "c04",
    "in": 6660,
-   "out": 6701,
+   "out": 6752,
    "row": 8,
-   "note": "写っている物: 窓口の人と入場券（配信 0:40:42。声は 0:42:22 の本人の声）",
-   "shows": "窓口の人が乗り場の入場券を差し出す",
+   "note": "写っている物: 窓口の人（配信 0:40:42。声は 0:42:22 の本人の声。ジェスチャーで教えてほしかった相手）",
+   "shows": "ガラス越しの窓口の人",
    "order_ok": "6行目は「300番乗り場？」と思い込んだ所を乗り場の番号の画で見せた差し込みで、7行目から窓口で答えが分かった場面（0:40:15〜0:41:04）に戻る。原稿の行の順（思い込み → 答え）のとおり",
    "scene": {
-    "key": "c:3a1d2834d6d2b098",
+    "key": "c:167cd4bf4a96d8a3",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "窓口でQR券を渡す相手との場面",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
-  },
-  {
-   "src": "c04",
-   "in": 7176,
-   "out": 7227,
-   "row": 8,
-   "note": "写っている物: 窓口の人（配信 0:40:59。ジェスチャーで教えてほしかった相手）",
-   "shows": "ガラスの向こうの窓口の人",
-   "order_ok": "6行目は「300番乗り場？」と思い込んだ所を乗り場の番号の画で見せた差し込みで、7行目から窓口で答えが分かった場面（0:40:15〜0:41:04）に戻る。原稿の行の順（思い込み → 答え）のとおり",
-   "scene": {
-    "key": "c:005357d4cd09e9e7",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "ガラス越しに話しかける窓口の人",
+    "why": "ガラス越しの窓口係員が写り行と合う",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -515,7 +518,7 @@
     "frames": 83,
     "voice_frames": 75,
     "cuts": [
-     "0:39:15.8+2.77s"
+     "9uaPhoto01x 0:03:00.5+2.77s"
     ],
     "line": "窓口の人は「300！」としか言わへん！",
     "telop": null
@@ -537,7 +540,7 @@
     "frames": 107,
     "voice_frames": 99,
     "cuts": [
-     "0:42:55.0+1.60s",
+     "9uaPhoto01x 0:02:00.5+1.60s",
      "0:43:05.8+1.97s"
     ],
     "line": "300番乗り場って言うてる？そんなん、あるわけない！",
@@ -561,8 +564,7 @@
     "frames": 92,
     "voice_frames": 84,
     "cuts": [
-     "0:40:42.0+1.37s",
-     "0:40:59.2+1.70s"
+     "0:40:42.0+3.07s"
     ],
     "line": "「ジェスチャーで教えてくれよ！」",
     "telop": null
