@@ -1,0 +1,634 @@
+{
+ "cover": {
+  "src": "/guide/albania/shkoder/シュコドラ-観光ガイド-1600.webp",
+  "src_small": "/guide/albania/shkoder/シュコドラ-観光ガイド-800.webp",
+  "w": 1600,
+  "h": 900,
+  "alt": "シュコドラ観光ガイド「湖に抱かれた、アルバニア北部の古都」。冬の曇り空の下、岩の丘にそびえるロザファ城と、手前に広がるブナ川、遠くに湖と雪の山並み。シュコドラの絵",
+  "kind": "ai",
+  "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。ロザファ城は写真（cover・rozafa）を形の手本として渡した。上の3分の1は空。3:2 で描かせて 16:9 に切った。字なし。12月の曇りの光",
+  "titled": true,
+  "og": {
+   "src": "/guide/albania/shkoder/shkoder-cover-1200x630.jpg",
+   "w": 1200,
+   "h": 630,
+   "alt": "冬の曇り空の下、岩の丘にそびえるロザファ城と、手前に広がるブナ川、遠くに湖と雪の山並み。シュコドラの絵"
+  },
+  "ld": [
+   {
+    "src": "/guide/albania/shkoder/shkoder-cover-16x9.jpg",
+    "w": 1200,
+    "h": 675
+   },
+   {
+    "src": "/guide/albania/shkoder/shkoder-cover-4x3.jpg",
+    "w": 1200,
+    "h": 900
+   },
+   {
+    "src": "/guide/albania/shkoder/shkoder-cover-1x1.jpg",
+    "w": 1200,
+    "h": 1200
+   }
+  ]
+ },
+ "cover_tall": {
+  "src": "/guide/albania/shkoder/シュコドラ-観光ガイド-縦-1600.webp",
+  "src_small": "/guide/albania/shkoder/シュコドラ-観光ガイド-縦-800.webp",
+  "w": 1600,
+  "h": 2000,
+  "alt": "シュコドラ観光ガイド「湖に抱かれた、アルバニア北部の古都」。冬の曇り空の下、岩の丘にそびえるロザファ城と、手前のブナ川。遠くの湖と山。シュコドラの絵",
+  "kind": "ai",
+  "prompt_note": "横と同じ頼みかたで縦に。2:3 で描かせて 4:5 に切った。字なし",
+  "titled": true
+ },
+ "areamap": {
+  "src": "/guide/albania/shkoder/シュコドラ-見どころマップ-地区分け-1200.webp",
+  "src_small": "/guide/albania/shkoder/シュコドラ-見どころマップ-地区分け-800.webp",
+  "w": 1200,
+  "h": 1500,
+  "alt": "シュコドラの見どころマップ（地区分け）。コレ・イドロメノ通り周辺とロザファ城周辺の2つの地区を色で分け、名前を書いた絵地図。ロザファ城・リードモスク・ブナ川の旧橋・マルビ国立写真博物館・大聖堂の目印の絵と名前つき",
+  "kind": "ai",
+  "prompt_note": "OpenStreetMap（OpenFreeMap のベクトルタイル）から作った字の無い下敷き（道・川・公園・2つの地区の色・目印5か所の番号。guide_art.py layout）を渡し、その配置どおりに、家と木を描かない水彩の地図として描かせた。北が上。地区の名前・題の帯・目印の名前は描かせず、こちらで面と同じ丸ゴシックで焼いた。湖は地図の外（矢印）",
+  "baked": true,
+  "areas": [
+   {
+    "id": "idromeno",
+    "name": "コレ・イドロメノ通り周辺",
+    "label": [
+     "コレ・イドロメノ",
+     "通り周辺"
+    ],
+    "local": "Rruga Kolë Idromeno",
+    "color": "#d9ccf5",
+    "x": 0.62,
+    "y": 0.3,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Shkod%C3%ABr"
+    ],
+    "w": 0.39,
+    "h": 0.108
+   },
+   {
+    "id": "rozafa",
+    "name": "ロザファ城周辺",
+    "label": [
+     "ロザファ城周辺"
+    ],
+    "local": "Kalaja e Rozafës",
+    "color": "#ffd98a",
+    "x": 0.33,
+    "y": 0.635,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Shkod%C3%ABr"
+    ],
+    "w": 0.3483,
+    "h": 0.0687
+   }
+  ],
+  "bbox": {
+   "west": 19.4865,
+   "east": 19.523,
+   "south": 42.04,
+   "north": 42.074
+  },
+  "beyond": [
+   {
+    "id": "lake",
+    "name": "シュコドラ湖",
+    "local": "Liqeni i Shkodrës",
+    "lat": 42.12,
+    "lon": 19.47,
+    "source": [
+     "https://en.wikipedia.org/wiki/Lake_Skadar"
+    ],
+    "x": 0.2,
+    "y": 0.1,
+    "dir": "n"
+   }
+  ],
+  "base": {
+   "by": "© OpenStreetMap contributors",
+   "licence": "https://www.openstreetmap.org/copyright"
+  },
+  "painted": [
+   {
+    "name": "シュコドラ 見どころマップ",
+    "x": 0.5,
+    "y": 0.0468,
+    "w": 1.0,
+    "h": 0.0936
+   },
+   {
+    "name": "ロザファ城",
+    "x": 0.18,
+    "y": 0.87,
+    "w": 0.1633,
+    "h": 0.0407
+   },
+   {
+    "name": "リードモスク",
+    "x": 0.375,
+    "y": 0.855,
+    "w": 0.19,
+    "h": 0.0407
+   },
+   {
+    "name": "旧橋",
+    "x": 0.135,
+    "y": 0.71,
+    "w": 0.0833,
+    "h": 0.0407
+   },
+   {
+    "name": "マルビ写真博物館",
+    "x": 0.78,
+    "y": 0.135,
+    "w": 0.2433,
+    "h": 0.0407
+   },
+   {
+    "name": "大聖堂",
+    "x": 0.9,
+    "y": 0.245,
+    "w": 0.11,
+    "h": 0.0407
+   }
+  ]
+ },
+ "food": {
+  "tave-kosi": {
+   "src": "/guide/albania/shkoder/food-tave-kosi-800.webp",
+   "src_small": "/guide/albania/shkoder/food-tave-kosi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "素焼きの皿で焼いたタヴェ・コシ。きつね色のヨーグルトの層の下に羊肉と米",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "ferges": {
+   "src": "/guide/albania/shkoder/food-ferges-800.webp",
+   "src_small": "/guide/albania/shkoder/food-ferges-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "赤く煮えたフェルゲセの小さな土鍋と、パン",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "qofte": {
+   "src": "/guide/albania/shkoder/food-qofte-800.webp",
+   "src_small": "/guide/albania/shkoder/food-qofte-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "揚げたミートボールの皿と、トマトソースの小皿",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "qebapa": {
+   "src": "/guide/albania/shkoder/food-qebapa-800.webp",
+   "src_small": "/guide/albania/shkoder/food-qebapa-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "小さく細長い焼きソーセージと、刻み玉ねぎ・サワークリーム・平たいパン",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "byrek": {
+   "src": "/guide/albania/shkoder/food-byrek-800.webp",
+   "src_small": "/guide/albania/shkoder/food-byrek-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "三角に切った、薄い生地を重ねたブレク",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "tave-krapi": {
+   "src": "/guide/albania/shkoder/food-tave-krapi-800.webp",
+   "src_small": "/guide/albania/shkoder/food-tave-krapi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "焼いたコイの切り身の土鍋料理。レモンの輪切りつき",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "pace": {
+   "src": "/guide/albania/shkoder/food-pace-800.webp",
+   "src_small": "/guide/albania/shkoder/food-pace-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ほぐした肉の白っぽいスープの深皿と、にんにくと酢の小皿",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "fli": {
+   "src": "/guide/albania/shkoder/food-fli-800.webp",
+   "src_small": "/guide/albania/shkoder/food-fli-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "層を重ねた丸いフリの切り口と、酢漬けの野菜・はちみつの小皿",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "fasule": {
+   "src": "/guide/albania/shkoder/food-fasule-800.webp",
+   "src_small": "/guide/albania/shkoder/food-fasule-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "トマトで焼いた大きな白いんげん豆の土鍋",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "gullash": {
+   "src": "/guide/albania/shkoder/food-gullash-800.webp",
+   "src_small": "/guide/albania/shkoder/food-gullash-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "パプリカ色の肉の煮込みの深皿と、パン",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "japrak": {
+   "src": "/guide/albania/shkoder/food-japrak-800.webp",
+   "src_small": "/guide/albania/shkoder/food-japrak-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ぶどうの葉で包んだ小さな巻きものと、ヨーグルトの小皿",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "taratoll": {
+   "src": "/guide/albania/shkoder/food-taratoll-800.webp",
+   "src_small": "/guide/albania/shkoder/food-taratoll-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ヨーグルトときゅうりと緑のハーブの冷たい小鉢",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "lakra": {
+   "src": "/guide/albania/shkoder/food-lakra-800.webp",
+   "src_small": "/guide/albania/shkoder/food-lakra-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "キャベツの酢漬けの小鉢と、ピクルスの小瓶",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "sheqerpare": {
+   "src": "/guide/albania/shkoder/food-sheqerpare-800.webp",
+   "src_small": "/guide/albania/shkoder/food-sheqerpare-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "シロップに浸したつやのある丸いクッキー3つ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "haxhimakulle": {
+   "src": "/guide/albania/shkoder/food-haxhimakulle-800.webp",
+   "src_small": "/guide/albania/shkoder/food-haxhimakulle-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "小さな丸い焼き菓子を盛った皿",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "trilece": {
+   "src": "/guide/albania/shkoder/food-trilece-800.webp",
+   "src_small": "/guide/albania/shkoder/food-trilece-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ミルクを含んだスポンジの角切りにカラメルをかけた皿",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "baklava": {
+   "src": "/guide/albania/shkoder/food-baklava-800.webp",
+   "src_small": "/guide/albania/shkoder/food-baklava-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ナッツを重ねたひし形のバクラヴァ。シロップが光る",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "kadaif": {
+   "src": "/guide/albania/shkoder/food-kadaif-800.webp",
+   "src_small": "/guide/albania/shkoder/food-kadaif-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "細い生地にくるみを詰めたカダイフ。シロップが光る",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "ashure": {
+   "src": "/guide/albania/shkoder/food-ashure-800.webp",
+   "src_small": "/guide/albania/shkoder/food-ashure-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "穀物・ナッツ・ドライフルーツの甘い粥の小さな器",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "tulumba": {
+   "src": "/guide/albania/shkoder/food-tulumba-800.webp",
+   "src_small": "/guide/albania/shkoder/food-tulumba-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "シロップにひたした筋のある揚げ菓子の重ね",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "zupa": {
+   "src": "/guide/albania/shkoder/food-zupa-800.webp",
+   "src_small": "/guide/albania/shkoder/food-zupa-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "スポンジとカスタードを重ねたケーキの1切れ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "raki": {
+   "src": "/guide/albania/shkoder/food-raki-800.webp",
+   "src_small": "/guide/albania/shkoder/food-raki-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "透明な蒸留酒の小さなグラスと、字の無いガラス瓶",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "vere": {
+   "src": "/guide/albania/shkoder/food-vere-800.webp",
+   "src_small": "/guide/albania/shkoder/food-vere-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "赤ワインのグラス2つと、字の無いボトルとぶどう",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "kafe-turke": {
+   "src": "/guide/albania/shkoder/food-kafe-turke-800.webp",
+   "src_small": "/guide/albania/shkoder/food-kafe-turke-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "銅の小さなコーヒーポットと、泡の立った小さなカップ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "dhalle": {
+   "src": "/guide/albania/shkoder/food-dhalle-800.webp",
+   "src_small": "/guide/albania/shkoder/food-dhalle-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "白いヨーグルトの飲み物の背の低いグラスと水差し",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "caj-mali": {
+   "src": "/guide/albania/shkoder/food-caj-mali-800.webp",
+   "src_small": "/guide/albania/shkoder/food-caj-mali-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "乾いた山の草の束と、淡い黄色のお茶のグラス",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  },
+  "birra": {
+   "src": "/guide/albania/shkoder/food-birra-800.webp",
+   "src_small": "/guide/albania/shkoder/food-birra-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "字の無い緑の瓶のビールと、泡の立ったグラス",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし"
+  }
+ },
+ "buy": {
+  "filigran": {
+   "src": "/guide/albania/shkoder/buy-filigran-800.webp",
+   "src_small": "/guide/albania/shkoder/buy-filigran-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "細い銀線で編んだ透かし細工の耳飾りと腕輪",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（キリムは品そのもの）。瓶・袋・箱は字なし"
+  },
+  "raki": {
+   "src": "/guide/albania/shkoder/buy-raki-800.webp",
+   "src_small": "/guide/albania/shkoder/buy-raki-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "字の無いガラス瓶のラキ2本と小さなグラス",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（キリムは品そのもの）。瓶・袋・箱は字なし"
+  },
+  "vino": {
+   "src": "/guide/albania/shkoder/buy-vino-800.webp",
+   "src_small": "/guide/albania/shkoder/buy-vino-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "字の無いラベルの赤ワイン2本とぶどうの房",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（キリムは品そのもの）。瓶・袋・箱は字なし"
+  },
+  "cognac": {
+   "src": "/guide/albania/shkoder/buy-cognac-800.webp",
+   "src_small": "/guide/albania/shkoder/buy-cognac-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "字の無い琥珀色の瓶のコニャックと小さなグラス",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（キリムは品そのもの）。瓶・袋・箱は字なし"
+  },
+  "mjalte": {
+   "src": "/guide/albania/shkoder/buy-mjalte-800.webp",
+   "src_small": "/guide/albania/shkoder/buy-mjalte-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "濃い黄金色のはちみつの瓶と、木のスプーン",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（キリムは品そのもの）。瓶・袋・箱は字なし"
+  },
+  "reccel": {
+   "src": "/guide/albania/shkoder/buy-reccel-800.webp",
+   "src_small": "/guide/albania/shkoder/buy-reccel-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ざくろのシロップの瓶と、いちじく・すもものジャム瓶",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（キリムは品そのもの）。瓶・袋・箱は字なし"
+  },
+  "caj": {
+   "src": "/guide/albania/shkoder/buy-caj-800.webp",
+   "src_small": "/guide/albania/shkoder/buy-caj-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "乾かした山のハーブの小束と、紙袋に入れたお茶",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（キリムは品そのもの）。瓶・袋・箱は字なし"
+  },
+  "oliveoil": {
+   "src": "/guide/albania/shkoder/buy-oliveoil-800.webp",
+   "src_small": "/guide/albania/shkoder/buy-oliveoil-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "オリーブ油の濃い緑の瓶と、オリーブの枝",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（キリムは品そのもの）。瓶・袋・箱は字なし"
+  },
+  "sweets": {
+   "src": "/guide/albania/shkoder/buy-sweets-800.webp",
+   "src_small": "/guide/albania/shkoder/buy-sweets-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "紙箱に並べたシロップ菓子と焼き菓子",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（キリムは品そのもの）。瓶・袋・箱は字なし"
+  },
+  "rugs": {
+   "src": "/guide/albania/shkoder/buy-rugs-800.webp",
+   "src_small": "/guide/albania/shkoder/buy-rugs-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "赤と黒の幾何学の模様のキリムを畳んで重ねたところ",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（キリムは品そのもの）。瓶・袋・箱は字なし"
+  }
+ },
+ "do": {
+  "rozafa": {
+   "src": "/guide/albania/shkoder/do-rozafa-1200.webp",
+   "src_small": "/guide/albania/shkoder/do-rozafa-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "冬の曇りの午後、ロザファ城の城壁の石の道。眼下にブナ川と街、遠くに湖。小さな後ろ姿の人の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。城・橋・モスク・博物館は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/albania/shkoder/do-rozafa-1200.webp",
+     "src_small": "/guide/albania/shkoder/do-rozafa-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "marubi": {
+   "src": "/guide/albania/shkoder/do-marubi-1200.webp",
+   "src_small": "/guide/albania/shkoder/do-marubi-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "古い額入りの写真が壁に並ぶ静かな展示室。ガラス板のネガの箱と、小さな後ろ姿の人の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。城・橋・モスク・博物館は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/albania/shkoder/do-marubi-1200.webp",
+     "src_small": "/guide/albania/shkoder/do-marubi-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "bike": {
+   "src": "/guide/albania/shkoder/do-bike-1200.webp",
+   "src_small": "/guide/albania/shkoder/do-bike-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "平らな道を走る小さな後ろ姿の自転車。遠くに湖と山が広がる冬の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。城・橋・モスク・博物館は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/albania/shkoder/do-bike-1200.webp",
+     "src_small": "/guide/albania/shkoder/do-bike-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "pastry": {
+   "src": "/guide/albania/shkoder/do-pastry-1200.webp",
+   "src_small": "/guide/albania/shkoder/do-pastry-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "窓辺の卓に並ぶシロップのクッキーと層のケーキ、小さなコーヒー。お菓子に手を伸ばす手元の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。城・橋・モスク・博物館は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/albania/shkoder/do-pastry-1200.webp",
+     "src_small": "/guide/albania/shkoder/do-pastry-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "faiths": {
+   "src": "/guide/albania/shkoder/do-faiths-1200.webp",
+   "src_small": "/guide/albania/shkoder/do-faiths-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "石畳の道に、細い尖塔のモスクと鐘楼の教会が並ぶ。小さな後ろ姿の人の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。城・橋・モスク・博物館は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/albania/shkoder/do-faiths-1200.webp",
+     "src_small": "/guide/albania/shkoder/do-faiths-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "mes": {
+   "src": "/guide/albania/shkoder/do-mes-1200.webp",
+   "src_small": "/guide/albania/shkoder/do-mes-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "川に連なる石のアーチの古い橋。橋の上の小さな後ろ姿の人と、遠くの丘の廃墟の城壁の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。城・橋・モスク・博物館は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/albania/shkoder/do-mes-1200.webp",
+     "src_small": "/guide/albania/shkoder/do-mes-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "carp": {
+   "src": "/guide/albania/shkoder/do-carp-1200.webp",
+   "src_small": "/guide/albania/shkoder/do-carp-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "湖を望む卓の、湯気の立つコイの土鍋と、パンのかご。静かな冬の湖の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。城・橋・モスク・博物館は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/albania/shkoder/do-carp-1200.webp",
+     "src_small": "/guide/albania/shkoder/do-carp-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "lezhe": {
+   "src": "/guide/albania/shkoder/do-lezhe-1200.webp",
+   "src_small": "/guide/albania/shkoder/do-lezhe-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "丘の上に立つ城の石壁と、ふもとの町。道を歩く小さな後ろ姿の人の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。城・橋・モスク・博物館は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/albania/shkoder/do-lezhe-1200.webp",
+     "src_small": "/guide/albania/shkoder/do-lezhe-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  }
+ }
+}

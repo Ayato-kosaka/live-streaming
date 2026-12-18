@@ -1,0 +1,482 @@
+{
+ "ja": "シュコドラ",
+ "items": {
+  "guidebook": "python/data/guide/albania/shkoder/guidebook.json"
+ },
+ "ec2_dir": "/home/ubuntu/chatgpt/shkoder",
+ "stitch": "Albanian",
+ "style": "editorial",
+ "style_ref": ".claude/skills/chatgpt-image/guide/bulgaria/sofia-style.webp",
+ "scene": "Scene: Shkoder (Shkodra), the old city of northern Albania, on a mild, overcast late-December afternoon (the days are short; flat soft grey-white winter light; bare branches, no flowers, no summer foliage). In the middle ground, on a steep grey limestone hill, stands Rozafa Castle: long, pale golden-grey fortress walls and square towers climbing the rock, with a few tiny arched gateways. In front of the hill a broad, calm river (the Buna) bends gently across the lower part of the picture, with a few small boats and a low grassy bank with bare poplar trees; a few tiny cheerful people walk along the bank. Far behind the castle, a wide silver-blue lake (Lake Skadar) spreads to the horizon, and faint blue-grey mountains with a light dusting of snow rise on the far shore. A calm, simple pale sky fills the upper part.",
+ "title": {
+  "name": "シュコドラ",
+  "label": "観光ガイド",
+  "catch": "湖に抱かれた、アルバニア北部の古都",
+  "kicker": "アルバニア"
+ },
+ "cover": {
+  "v": 1,
+  "bias": 0.5,
+  "file": "シュコドラ-観光ガイド",
+  "title": {
+   "x": 0.04,
+   "y": 0.955,
+   "anchor": "bl",
+   "scale": 0.85
+  },
+  "alt": "冬の曇り空の下、岩の丘にそびえるロザファ城と、手前に広がるブナ川、遠くに湖と雪の山並み。シュコドラの絵",
+  "note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。ロザファ城は写真（cover・rozafa）を形の手本として渡した。上の3分の1は空。3:2 で描かせて 16:9 に切った。字なし。12月の曇りの光",
+  "photos": [
+   "site/public/guide/albania/shkoder/photos/lake-shkoder-behind-rozafa-castl-84b45251-960.webp",
+   "site/public/guide/albania/shkoder/photos/castillo-de-rozafa-shkodra-alban-bdde305e-960.webp"
+  ]
+ },
+ "cover_tall": {
+  "v": 1,
+  "bias": 0.5,
+  "file": "シュコドラ-観光ガイド-縦",
+  "title": {
+   "x": 0.5,
+   "y": 0.955,
+   "anchor": "bc",
+   "scale": 1.2
+  },
+  "alt": "冬の曇り空の下、岩の丘にそびえるロザファ城と、手前のブナ川。遠くの湖と山。シュコドラの絵",
+  "note": "横と同じ頼みかたで縦に。2:3 で描かせて 4:5 に切った。字なし",
+  "photos": [
+   "site/public/guide/albania/shkoder/photos/lake-shkoder-behind-rozafa-castl-84b45251-960.webp",
+   "site/public/guide/albania/shkoder/photos/castillo-de-rozafa-shkodra-alban-bdde305e-960.webp"
+  ]
+ },
+ "areamap": {
+  "v": 1,
+  "layout": "layout1.png",
+  "file": "シュコドラ-見どころマップ-地区分け",
+  "ratio": 0.8,
+  "sizes": [
+   1200,
+   800
+  ],
+  "fix": "POSITIONS MATTER MORE THAN DECORATION. Before painting, trace the layout: every road, every park, the river and the two district colors must stay where they are in the layout, and each landmark sits exactly on its numbered dot. Rozafa Castle (1) is the biggest landmark, at the lower left on its rock; the Lead Mosque (2) is just to its right; the old Buna bridge (3) is above them, over the river at the left; the Marubi photography museum (4) and the cathedral (5) are in the lavender district at the top right. Keep every icon small so that it fits on its own dot and does not cover its neighbours. Leave the middle of each district calm and empty (only the wash and the roads): names will be placed there later. ",
+  "prompt": "Paint an illustrated sightseeing map of the old centre of Shkoder, Albania, as a tall portrait image (2:3, 1024x1536), using the attached layout as the exact base. North is up. Keep every white road, every green park, the river and the two colored districts in exactly the same place and the same shape as in the layout; do not move, add or remove roads or districts. This is a calm, clean picture map: do NOT draw any houses, buildings, rooftops, trees, people, boats or cars. The blocks between the roads stay flat warm cream paper with a faint watercolor texture; parks are flat soft green watercolor washes; the river and any water are a soft blue; roads are clean cream-white ribbons. Paint the two districts as flat translucent watercolor washes in their own colors from the layout (soft lavender for the old-town street area at the top right, warm yellow for the castle area at the lower left), with gently darker soft edges, so the roads inside them stay visible. At each numbered dark dot in the layout, draw ONE small cute illustrated landmark (about 7% of the image width; Rozafa Castle may be about 12%), standing exactly on its dot with a soft contact shadow; do NOT draw the numbers or the dots themselves: 1 Rozafa Castle (a pale golden-grey fortress with long walls and square towers on a steep rocky hill); 2 the Lead Mosque (a small mosque with a grey lead-covered dome and one slim pencil minaret); 3 the old Buna bridge (a low stone bridge with a few arches over the river); 4 the Marubi National Museum of Photography (a small cream two-storey building with tall windows and a flat roof); 5 Shkoder Cathedral (a tall pale church with a slim bell tower and a pitched roof). These five landmarks are the only drawn objects on the map.",
+  "alt": "シュコドラの見どころマップ（地区分け）。コレ・イドロメノ通り周辺とロザファ城周辺の2つの地区を色で分け、名前を書いた絵地図。ロザファ城・リードモスク・ブナ川の旧橋・マルビ国立写真博物館・大聖堂の目印の絵と名前つき",
+  "note": "OpenStreetMap（OpenFreeMap のベクトルタイル）から作った字の無い下敷き（道・川・公園・2つの地区の色・目印5か所の番号。guide_art.py layout）を渡し、その配置どおりに、家と木を描かない水彩の地図として描かせた。北が上。地区の名前・題の帯・目印の名前は描かせず、こちらで面と同じ丸ゴシックで焼いた。湖は地図の外（矢印）",
+  "bbox": {
+   "west": 19.4865,
+   "east": 19.523,
+   "south": 42.04,
+   "north": 42.074
+  },
+  "districts": [
+   {
+    "id": "idromeno",
+    "color": "#d9ccf5",
+    "poly": [
+     [
+      42.056,
+      19.5
+     ],
+     [
+      42.056,
+      19.5225
+     ],
+     [
+      42.0715,
+      19.5225
+     ],
+     [
+      42.0715,
+      19.5
+     ]
+    ]
+   },
+   {
+    "id": "rozafa",
+    "color": "#ffd98a",
+    "poly": [
+     [
+      42.044,
+      19.488
+     ],
+     [
+      42.044,
+      19.501
+     ],
+     [
+      42.0525,
+      19.501
+     ],
+     [
+      42.0525,
+      19.488
+     ]
+    ]
+   }
+  ],
+  "marks": [
+   {
+    "n": 1,
+    "what": "ロザファ城",
+    "lat": 42.04653,
+    "lon": 19.493911
+   },
+   {
+    "n": 2,
+    "what": "リードモスク",
+    "lat": 42.046481,
+    "lon": 19.499435
+   },
+   {
+    "n": 3,
+    "what": "ブナ川の旧橋",
+    "lat": 42.05084,
+    "lon": 19.491216
+   },
+   {
+    "n": 4,
+    "what": "マルビ国立写真博物館",
+    "lat": 42.068581,
+    "lon": 19.515571
+   },
+   {
+    "n": 5,
+    "what": "シュコドラ大聖堂",
+    "lat": 42.06542,
+    "lon": 19.51992
+   }
+  ],
+  "title": {
+   "name": "シュコドラ",
+   "label": "見どころマップ"
+  },
+  "names": [
+   {
+    "id": "rozafa",
+    "label": [
+     "ロザファ城"
+    ],
+    "x": 0.18,
+    "y": 0.87
+   },
+   {
+    "id": "leadmosque",
+    "label": [
+     "リードモスク"
+    ],
+    "x": 0.375,
+    "y": 0.855
+   },
+   {
+    "id": "oldbridge",
+    "label": [
+     "旧橋"
+    ],
+    "x": 0.135,
+    "y": 0.71
+   },
+   {
+    "id": "marubi",
+    "label": [
+     "マルビ写真博物館"
+    ],
+    "x": 0.78,
+    "y": 0.135
+   },
+   {
+    "id": "cathedral",
+    "label": [
+     "大聖堂"
+    ],
+    "x": 0.9,
+    "y": 0.245
+   }
+  ],
+  "areas": [
+   {
+    "id": "idromeno",
+    "name": "コレ・イドロメノ通り周辺",
+    "label": [
+     "コレ・イドロメノ",
+     "通り周辺"
+    ],
+    "local": "Rruga Kolë Idromeno",
+    "color": "#d9ccf5",
+    "x": 0.62,
+    "y": 0.3,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Shkod%C3%ABr"
+    ]
+   },
+   {
+    "id": "rozafa",
+    "name": "ロザファ城周辺",
+    "label": [
+     "ロザファ城周辺"
+    ],
+    "local": "Kalaja e Rozafës",
+    "color": "#ffd98a",
+    "x": 0.33,
+    "y": 0.635,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Shkod%C3%ABr"
+    ]
+   }
+  ],
+  "beyond": [
+   {
+    "id": "lake",
+    "name": "シュコドラ湖",
+    "local": "Liqeni i Shkodrës",
+    "lat": 42.12,
+    "lon": 19.47,
+    "source": [
+     "https://en.wikipedia.org/wiki/Lake_Skadar"
+    ],
+    "x": 0.2,
+    "y": 0.1,
+    "dir": "n"
+   }
+  ],
+  "base": {
+   "by": "© OpenStreetMap contributors",
+   "licence": "https://www.openstreetmap.org/copyright"
+  }
+ },
+ "food": {
+  "model": "bulgaria/sofia:food-shopska-salata",
+  "note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない。字なし",
+  "items": {
+   "tave-kosi": {
+    "desc": "Albanian tavë kosi: a round, deep-brown baked earthenware dish of tender lamb pieces and rice under a golden-brown, lightly blistered yoghurt-and-egg crust, with a spoonful taken out to show the creamy white inside.",
+    "alt": "素焼きの皿で焼いたタヴェ・コシ。きつね色のヨーグルトの層の下に羊肉と米"
+   },
+   "ferges": {
+    "desc": "Albanian fërgesë: a small, deep-red glazed clay pot of bubbling stewed sweet peppers, tomatoes and soft white cheese, with a few slices of bread beside it.",
+    "alt": "赤く煮えたフェルゲセの小さな土鍋と、パン"
+   },
+   "qofte": {
+    "desc": "Albanian qofte: about eight small golden-brown fried meatballs piled on a plain plate, with a small bowl of tomato sauce beside them.",
+    "alt": "揚げたミートボールの皿と、トマトソースの小皿"
+   },
+   "qebapa": {
+    "desc": "Albanian qebapa: eight small, thin, finger-shaped grilled sausages in two rows on a plate, with a small heap of chopped raw onion, a small bowl of sour cream and a flat round bread.",
+    "alt": "小さく細長い焼きソーセージと、刻み玉ねぎ・サワークリーム・平たいパン"
+   },
+   "byrek": {
+    "desc": "Albanian byrek: a round flaky pie of many thin golden layers cut into triangular slices, arranged on a plain plate, one slice showing the thin layers inside.",
+    "alt": "三角に切った、薄い生地を重ねたブレク"
+   },
+   "tave-krapi": {
+    "desc": "Albanian tavë krapi: a glazed clay baking dish of golden-brown roasted carp fillets with a few round lemon slices on top.",
+    "alt": "焼いたコイの切り身の土鍋料理。レモンの輪切りつき"
+   },
+   "pace": {
+    "desc": "Albanian paçe: a deep white bowl of pale, creamy shredded-meat soup with a few soft pieces of meat, with a tiny dish of crushed garlic and a small jug of vinegar beside it.",
+    "alt": "ほぐした肉の白っぽいスープの深皿と、にんにくと酢の小皿"
+   },
+   "fli": {
+    "desc": "Albanian flia: a round, many-layered golden pie with a wedge cut out so that the thin pancake-like layers show, a small dish of pickled vegetables and a small jar of honey beside it.",
+    "alt": "層を重ねた丸いフリの切り口と、酢漬けの野菜・はちみつの小皿"
+   },
+   "fasule": {
+    "desc": "Albanian fasule: a brown clay pot of large, plump white beans baked in a reddish tomato sauce, a little steam rising.",
+    "alt": "トマトで焼いた大きな白いんげん豆の土鍋"
+   },
+   "gullash": {
+    "desc": "Albanian goulash: a deep bowl of tender meat chunks in a thick, paprika-red stew, with a few slices of bread beside it.",
+    "alt": "パプリカ色の肉の煮込みの深皿と、パン"
+   },
+   "japrak": {
+    "desc": "Albanian japrak: about ten small, neat green rolls of stuffed grape leaves lined up on a plate, with a small bowl of white yoghurt beside them.",
+    "alt": "ぶどうの葉で包んだ小さな巻きものと、ヨーグルトの小皿"
+   },
+   "taratoll": {
+    "desc": "Albanian taratoll: a small white bowl of cold, thick white yoghurt with diced cucumber and chopped green herbs scattered on top.",
+    "alt": "ヨーグルトときゅうりと緑のハーブの冷たい小鉢"
+   },
+   "lakra": {
+    "desc": "Albanian lakra turshi: a small bowl of pale pickled cabbage leaves, with a small glass jar of pickles beside it.",
+    "alt": "キャベツの酢漬けの小鉢と、ピクルスの小瓶"
+   },
+   "sheqerpare": {
+    "desc": "Albanian sheqerpare: three round, golden-brown glossy syrup-soaked cookies on a small plate, each with an almond in the middle.",
+    "alt": "シロップに浸したつやのある丸いクッキー3つ"
+   },
+   "haxhimakulle": {
+    "desc": "Albanian hajmakulle: a plate of small round golden baked cakes with a slightly cracked, sugar-dusted top.",
+    "alt": "小さな丸い焼き菓子を盛った皿"
+   },
+   "trilece": {
+    "desc": "Albanian trilece: two cubes of pale sponge cake soaked in milk, topped with glossy amber caramel sauce, on a small plate.",
+    "alt": "ミルクを含んだスポンジの角切りにカラメルをかけた皿"
+   },
+   "baklava": {
+    "desc": "Albanian baklava: four diamond-shaped pieces of golden flaky layered pastry with chopped nuts and a glossy syrup sheen, on a plate.",
+    "alt": "ナッツを重ねたひし形のバクラヴァ。シロップが光る"
+   },
+   "kadaif": {
+    "desc": "Albanian kadaif: a golden-brown square of shredded-dough pastry filled with walnuts, glistening with syrup, on a small plate.",
+    "alt": "細い生地にくるみを詰めたカダイフ。シロップが光る"
+   },
+   "ashure": {
+    "desc": "Albanian ashure: a small bowl of sweet grain pudding with whole grains, white beans, raisins, dried apricots, and chopped nuts on top.",
+    "alt": "穀物・ナッツ・ドライフルーツの甘い粥の小さな器"
+   },
+   "tulumba": {
+    "desc": "Albanian tulumba: a short stack of ridged, finger-shaped golden fried pastries glistening with syrup, on a plate.",
+    "alt": "シロップにひたした筋のある揚げ菓子の重ね"
+   },
+   "zupa": {
+    "desc": "Albanian zupa: one slice of layered cake with soft sponge and thick yellow custard cream, on a small plate.",
+    "alt": "スポンジとカスタードを重ねたケーキの1切れ"
+   },
+   "raki": {
+    "desc": "Albanian rakia: a small clear glass of transparent spirit and a plain unlabelled clear glass bottle.",
+    "alt": "透明な蒸留酒の小さなグラスと、字の無いガラス瓶"
+   },
+   "vere": {
+    "desc": "Albanian red wine: two glasses of deep red wine, a plain unlabelled dark bottle, and a small bunch of dark grapes.",
+    "alt": "赤ワインのグラス2つと、字の無いボトルとぶどう"
+   },
+   "kafe-turke": {
+    "desc": "Turkish-style coffee as drunk in Albania: a small copper coffee pot (xhezve) with a long handle and a small white cup of dark coffee with a foamy top.",
+    "alt": "銅の小さなコーヒーポットと、泡の立った小さなカップ"
+   },
+   "dhalle": {
+    "desc": "Albanian dhallë: a short glass of white salted yoghurt drink and a small glass jug of it beside it.",
+    "alt": "白いヨーグルトの飲み物の背の低いグラスと水差し"
+   },
+   "caj-mali": {
+    "desc": "Albanian mountain tea (çaj mali): a small bundle of dry mountain tea herbs with yellow flowers, and a clear glass of pale yellow tea.",
+    "alt": "乾いた山の草の束と、淡い黄色のお茶のグラス"
+   },
+   "birra": {
+    "desc": "Albanian beer: a plain green glass bottle without a label and a glass of golden beer with a white foam head.",
+    "alt": "字の無い緑の瓶のビールと、泡の立ったグラス"
+   }
+  }
+ },
+ "buy": {
+  "model": "bulgaria/sofia:buy-rose-oil",
+  "note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（キリムは品そのもの）。瓶・袋・箱は字なし",
+  "items": {
+   "filigran": {
+    "desc": "Albanian silver filigree jewellery: a pair of delicate drop earrings and one bracelet woven from very fine silver wire, resting on a small flat stone dish.",
+    "alt": "細い銀線で編んだ透かし細工の耳飾りと腕輪"
+   },
+   "raki": {
+    "desc": "Two plain, unlabelled clear glass bottles of Albanian rakia (clear spirit), with one small glass beside them.",
+    "alt": "字の無いガラス瓶のラキ2本と小さなグラス"
+   },
+   "vino": {
+    "desc": "Two bottles of Albanian red wine with plain blank labels, and a bunch of dark grapes.",
+    "alt": "字の無いラベルの赤ワイン2本とぶどうの房"
+   },
+   "cognac": {
+    "desc": "One amber-coloured brandy bottle with a plain blank label and a small glass of brandy beside it.",
+    "alt": "字の無い琥珀色の瓶のコニャックと小さなグラス"
+   },
+   "mjalte": {
+    "desc": "A jar of deep golden mountain honey with a blank lid, and a wooden honey dipper beside it.",
+    "alt": "濃い黄金色のはちみつの瓶と、木のスプーン"
+   },
+   "reccel": {
+    "desc": "A bottle of red pomegranate syrup and two small jars of fig and plum jam, with blank plain labels.",
+    "alt": "ざくろのシロップの瓶と、いちじく・すもものジャム瓶"
+   },
+   "caj": {
+    "desc": "A small bundle of dried mountain herbs tied with string, and a plain kraft-paper pouch of loose tea herbs with no writing.",
+    "alt": "乾かした山のハーブの小束と、紙袋に入れたお茶"
+   },
+   "oliveoil": {
+    "desc": "A dark green glass bottle of olive oil with no label, and a small olive branch with a few olives beside it.",
+    "alt": "オリーブ油の濃い緑の瓶と、オリーブの枝"
+   },
+   "sweets": {
+    "desc": "A plain cardboard gift box open to show rows of syrup pastries and small baked cakes; the box has no writing.",
+    "alt": "紙箱に並べたシロップ菓子と焼き菓子"
+   },
+   "rugs": {
+    "desc": "The product itself is a small stack of folded Albanian kilim rugs with red and black geometric patterns, shown on a plain wooden shelf; there is no tablecloth under them.",
+    "alt": "赤と黒の幾何学の模様のキリムを畳んで重ねたところ"
+   }
+  }
+ },
+ "do": {
+  "note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。城・橋・モスク・博物館は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+  "shape": "card43",
+  "items": {
+   "rozafa": {
+    "ja": "ロザファ城の伝説を歩きたい",
+    "desc": "a walk along the stone path inside the walls of Rozafa Castle in Shkoder; the old fortress is the hero. Composition: a long, worn paved path curving up between thick pale golden-grey walls and a square tower, seen from a low angle; through a wide gap in the wall far below, a broad river bends through the town and a silver lake lies on the horizon; one tiny person seen from behind walks up the path. Light: soft overcast late-December afternoon light, cool and calm, bare winter grass between the stones. Palette: pale ochre and warm grey stone, silver-blue water, muted olive green.",
+    "alt": "冬の曇りの午後、ロザファ城の城壁の石の道。眼下にブナ川と街、遠くに湖。小さな後ろ姿の人の絵",
+    "v": 1,
+    "photos": [
+     "site/public/guide/albania/shkoder/photos/castillo-de-rozafa-shkodra-alban-bdde305e-960.webp",
+     "site/public/guide/albania/shkoder/photos/lake-shkoder-behind-rozafa-castl-84b45251-960.webp"
+    ]
+   },
+   "marubi": {
+    "ja": "古い写真の街に出会いたい",
+    "desc": "a quiet exhibition room of an old photography museum in Shkoder; the room and the old photographs are the hero. Composition: a symmetrical view down a long, high-ceilinged white room with tall windows on one side; a wall covered with rows of framed black-and-white portrait photographs in dark wooden frames (the faces are soft and unreadable); in the foreground a glass-topped display case holding a small stack of old glass-plate negatives in a wooden box; one tiny visitor seen from behind stands at the far end. Light: soft, cool, even daylight from the tall windows. Palette: warm off-white walls, dark brown frames, grey-silver photographs, a little honey wood.",
+    "alt": "古い額入りの写真が壁に並ぶ静かな展示室。ガラス板のネガの箱と、小さな後ろ姿の人の絵",
+    "v": 1,
+    "photos": [
+     "site/public/guide/albania/shkoder/photos/marubi-museum-photography-in-shk-d2382160-960.webp"
+    ]
+   },
+   "bike": {
+    "ja": "自転車で湖まで走りたい",
+    "desc": "a cycling trip from the town toward the lake; the open landscape is the hero. Composition: a wide, flat, straight country road beside a canal and low reeds, running into the distance; a lone cyclist seen from behind, small, pedals along the road with a bicycle with a basket; far ahead a wide silver lake and soft blue mountains under a huge pale sky. Light: gentle, hazy late-December midday light with pale sun behind thin cloud. Palette: soft sage green, straw yellow, silver-blue, pale lavender mountains.",
+    "alt": "平らな道を走る小さな後ろ姿の自転車。遠くに湖と山が広がる冬の絵",
+    "v": 1,
+    "photos": [
+     "site/public/guide/albania/shkoder/photos/buna-bridge-in-shkoder-albania-1cf993fb-960.webp",
+     "site/public/guide/albania/shkoder/photos/shiroke-albania-liqeni-i-shkodre-7f18490a-960.webp"
+    ]
+   },
+   "pastry": {
+    "ja": "シュコドラの甘いもので一休みしたい",
+    "desc": "a coffee-and-sweets break in a small pastry shop (pastiçeri) in Shkoder; the sweets are the hero. Composition: a close, low view across a small round marble café table by a window: in the middle a plate of small round syrup-soaked cookies and a square piece of layered cream cake, a tiny cup of coffee with a spoon beside them; one hand (only the hand) reaches for a cookie. Behind, softly out of focus, a glass display counter of pastries and a window onto a grey winter street. Light: warm soft light from the shop, with cool daylight from the window. Palette: caramel brown, cream, pale rose, warm gold.",
+    "alt": "窓辺の卓に並ぶシロップのクッキーと層のケーキ、小さなコーヒー。お菓子に手を伸ばす手元の絵",
+    "v": 1
+   },
+   "faiths": {
+    "ja": "モスクと教会を歩き比べたい",
+    "desc": "a street in the old centre of Shkoder where a mosque and a church stand close together; the two towers are the heroes. Composition: a gently curving cobbled lane, seen from low; on the left a pale mosque with one slim, pencil-thin minaret; on the right, further back, a pale Catholic church with a tall square bell tower; in the lane one tiny person seen from behind. Light: low, soft late-afternoon light in winter, with the sky pale pink-grey. Palette: cream stone, grey cobbles, a little terracotta roof and dusty pink.",
+    "alt": "石畳の道に、細い尖塔のモスクと鐘楼の教会が並ぶ。小さな後ろ姿の人の絵",
+    "v": 1,
+    "photos": [
+     "site/public/guide/albania/shkoder/photos/ebu-beker-mosque-shkoder-albania-8ad145f4-960.webp",
+     "site/public/guide/albania/shkoder/photos/shkoder-catholic-cathedral-6e6cea71-960.webp",
+     "site/public/guide/albania/shkoder/photos/2025-06-11-xhamia-e-plumbit-shko-6ccd4145-960.webp"
+    ]
+   },
+   "mes": {
+    "ja": "石の古い橋と廃墟の城へ日帰りしたい",
+    "desc": "a day trip to a long old stone bridge in the countryside near Shkoder; the bridge is the hero. Composition: seen from the river bank at a slight angle, a long, low stone bridge with a row of many tall pointed arches crossing a wide, shallow, pale-green river; a tiny person seen from behind stands on the bridge; far behind on a hill, the ruined walls of a castle. Light: cool, clear winter morning light with long soft shadows, mist over the water. Palette: warm sand stone, pale jade green water, brown winter hills, pale blue sky.",
+    "alt": "川に連なる石のアーチの古い橋。橋の上の小さな後ろ姿の人と、遠くの丘の廃墟の城壁の絵",
+    "v": 1,
+    "photos": [
+     "site/public/guide/albania/shkoder/photos/mesi-bridge-ura-e-mesit-896a0579-960.webp",
+     "site/public/guide/albania/shkoder/photos/kalaja-e-drishtit-2e85e998-960.webp"
+    ]
+   },
+   "carp": {
+    "ja": "湖の村でコイ料理を食べたい",
+    "desc": "a lunch of carp at a lakeside village restaurant; the dish is the hero. Composition: a close, intimate view across a rustic wooden table on a terrace: a round brown clay pot of roasted carp pieces with lemon slices, steam rising, and a small basket of bread; in the background, softly out of focus, a calm grey-silver lake with a wooden boat and distant mountains. Light: soft, hazy winter midday light. Palette: terracotta brown, lemon yellow, silver-blue, warm bread gold.",
+    "alt": "湖を望む卓の、湯気の立つコイの土鍋と、パンのかご。静かな冬の湖の絵",
+    "v": 1
+   },
+   "lezhe": {
+    "ja": "スカンデルベグの町へ日帰りしたい",
+    "desc": "a day trip to the hilltop castle above the town of Lezha; the hill fortress is the hero. Composition: a steep green-brown hill crowned by the pale stone walls and towers of a castle, with the small town and a broad plain with a river at its foot; in the foreground a quiet road where one tiny person seen from behind walks toward the hill. Light: bright but cool clear winter light, with rolling clouds behind the hill. Palette: pale stone, olive green, sandy brown, clear blue.",
+    "alt": "丘の上に立つ城の石壁と、ふもとの町。道を歩く小さな後ろ姿の人の絵",
+    "v": 1,
+    "photos": [
+     "site/public/guide/albania/shkoder/photos/lezha-castle-01-6cd078c8-960.webp"
+    ]
+   }
+  }
+ }
+}
