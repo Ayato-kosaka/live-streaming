@@ -4,23 +4,18 @@
  "id": "9Uafe7wiY0Y-w1216",
  "style": "style_w1216.json",
  "sources": {
-  "f_f77e294eb7": {
-   "footage": "f77e294eb7"
+  "c2_02": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216/art/02_p_blue.mp4",
+   "watermark": "prism_live",
+   "t0": 60.0
+  },
+  "f_f17b5963a5": {
+   "footage": "f17b5963a5"
   },
   "c2_01": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216/art/01_p_yellow.mp4",
    "watermark": "prism_live",
    "t0": 0.0
-  },
-  "c03": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216/ingest/9Uafe7wiY0Y/clips/03_0-32-20_0-34-10.mp4",
-   "watermark": "prism_live",
-   "t0": 1940.0
-  },
-  "c2_02": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216/art/02_p_blue.mp4",
-   "watermark": "prism_live",
-   "t0": 60.0
   },
   "c04": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216/ingest/9Uafe7wiY0Y/clips/04_0-37-00_0-44-10.mp4",
@@ -35,10 +30,8 @@
    "watermark": "prism_live",
    "t0": 180.0
   },
-  "c2_03": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216/art/03_p_flix.mp4",
-   "watermark": "prism_live",
-   "t0": 120.0
+  "f_f77e294eb7": {
+   "footage": "f77e294eb7"
   },
   "f_f49c86fb52": {
    "footage": "f49c86fb52"
@@ -46,22 +39,50 @@
  },
  "cuts": [
   {
-   "src": "f_f77e294eb7",
-   "in": 0,
-   "out": 74,
+   "src": "c2_02",
+   "in": 15,
+   "out": 58,
    "row": 0,
-   "note": "写っている物: 乗り場に停まった緑の FlixBus（あやとの動画・12/12 08:45）",
-   "event": "フック: 題の『セルビアの高速バス』そのもの。あやとの元の大きさの動画（F-094・F-112）",
-   "shows": "乗り場に停まった緑の FlixBus の高速バス（あやとの動画）",
-   "kind": "footage",
+   "zoom": {
+    "from": 1.0,
+    "to": 1.12,
+    "x": 0.6,
+    "y": 0.7
+   },
+   "note": "写っている物: 券売機 KARTOMAT にスマホの QR をかざす（あやとの写真・12/12 08:35）",
+   "event": "フック: 題の『難しすぎた』の最中（読ませようとしている QR）を0秒目に（F-020・F-073・F-079）。アルバムの元の大きさ（F-112）",
+   "shows": "券売機の青い画面に、スマホのバスのチケットの QR をかざす手（あやとの写真）",
+   "kind": "card",
    "scene": {
-    "key": "c:7b90a1d68131e087",
+    "key": "c:4f391bfd8544d7ee",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "行の高速バスFlixBusが写る",
+    "why": "BASの券売機にQRをかざすバス乗車の場面",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "f_f17b5963a5",
+   "in": 9,
+   "out": 89,
+   "row": 0,
+   "note": "写っている物: バスターミナルの外観（あやとの動画・12/12 08:22）",
+   "event": "フック後半: 題の『セルビアの高速バス』の場所（ベオグラードのバスターミナル）。あやとの元の大きさの動画",
+   "shows": "ベオグラードのバスターミナルの外観（АУТОБУСКА СТАНИЦА БЕОГРАД。あやとの動画）",
+   "kind": "footage",
+   "scene": {
+    "key": "c:7f067527b42253e4",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "ベオグラードのバスターミナル外観",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -70,8 +91,8 @@
   {
    "src": "c2_01",
    "in": 15,
-   "out": 64,
-   "row": 0,
+   "out": 95,
+   "row": 1,
    "zoom": {
     "from": 1.0,
     "to": 1.12,
@@ -79,64 +100,16 @@
     "y": 0.45
    },
    "note": "写っている物: 券売機の黄色い画面（QR の形式が正しくない。あやとの写真・12/12 08:38）",
-   "event": "フック: 『難しすぎた』の答えを先に見せる画（F-073・F-079）。止め絵は寄せて動かす（F-086）",
    "shows": "券売機の黄色い画面「Očitani QR kod nije u ispravnom formatu」（あやとの写真）",
    "kind": "card",
    "scene": {
-    "key": "c:a4368c8701080c68",
+    "key": "c:bee2a568d275236c",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "バス券売機のQRエラー画面＝難しさの場面",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
-  },
-  {
-   "src": "c03",
-   "in": 975,
-   "out": 1042,
-   "row": 1,
-   "note": "写っている物: 券売機 KARTOMAT にスマホの QR をかざす（配信）",
-   "shows": "券売機 KARTOMAT の読み取り口にスマホの QR をかざす手",
-   "scene": {
-    "key": "c:b9b6ca0c1b224609",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "KARTOMATにスマホのQRをかざしている",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
-  },
-  {
-   "src": "c2_02",
-   "in": 15,
-   "out": 82,
-   "row": 1,
-   "zoom": {
-    "from": 1.0,
-    "to": 1.1,
-    "x": 0.5,
-    "y": 0.5
-   },
-   "note": "写っている物: 券売機の青い画面とスマホの QR（あやとの写真・12/12 08:35）",
-   "shows": "券売機の青い画面「メールで届いた QR を読ませて」とスマホの QR（あやとの写真）",
-   "kind": "card",
-   "scene": {
-    "key": "c:c010e742648d1dd3",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "QR読取を求める画面と端にスマホのQR",
+    "why": "QRが読めないエラー画面そのもの",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -144,19 +117,39 @@
   },
   {
    "src": "c04",
-   "in": 1755,
-   "out": 1825,
-   "row": 2,
-   "note": "写っている物: 窓口の並ぶ通路を急ぐ（配信 0:37:58。声は 0:38:41 と 0:38:43 の本人の声）",
-   "shows": "窓口（ШАЛТЕР）のほうへ急いで歩く通路",
+   "in": 1410,
+   "out": 1464,
+   "row": 1,
+   "note": "写っている物: スマホで黄色い画面のエラーの意味を調べる（配信 0:37:47）",
+   "shows": "スマホの画面に、黄色い画面のエラーの意味（読み取った QR の形式が正しくない）の日本語の説明",
    "scene": {
-    "key": "c:5a927625d7d3c7f5",
+    "key": "c:82d9465040ae1c0f",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "ШАЛТЕР窓口の前を急ぐ、その場の画",
+    "why": "QR読取エラーの日本語説明が画面に写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "c04",
+   "in": 3030,
+   "out": 3100,
+   "row": 2,
+   "note": "写っている物: 窓口の並びと並ぶ人（配信 0:38:41。声もこの秒の本人の声）",
+   "shows": "ガラスの向こうに窓口の人が並ぶ窓口と、並ぶ人",
+   "scene": {
+    "key": "c:8aef031d4b52273b",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "急いで向かった駅の窓口の場面",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -212,40 +205,34 @@
   },
   {
    "src": "c04",
-   "in": 4869,
-   "out": 4922,
+   "in": 4080,
+   "out": 4133,
    "row": 5,
-   "note": "写っている物: 窓口の人（顔の上は切れる。配信 0:39:42。声は 0:40:04 の本人の声。言葉が分からなかった相手）",
-   "shows": "ガラス越しの窓口の人（顔の上は画の端で切れる）",
+   "note": "写っている物: 窓口の人（配信 0:39:16。声は 0:40:04 の本人の声。言葉が分からなかった相手）",
+   "shows": "ガラスの向こうの窓口の人",
    "scene": {
-    "key": "c:3b917364b3712418",
+    "key": "c:9ee68ae8eb7cfed3",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "話が通じない窓口の人がその場で写る",
+    "why": "話の通じない窓口の人が写る",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
    }
   },
   {
-   "src": "c2_03",
+   "src": "f_f77e294eb7",
    "in": 15,
    "out": 63,
    "row": 6,
-   "zoom": {
-    "from": 1.0,
-    "to": 1.12,
-    "x": 0.5,
-    "y": 0.5
-   },
-   "note": "写っている物: 乗り場の FlixBus（あやとの写真・12/12 08:45）",
-   "shows": "乗り場に停まった FlixBus の高速バス（あやとの写真）",
-   "kind": "card",
+   "note": "写っている物: 乗り場に停まった緑の FlixBus（あやとの動画・12/12 08:45）",
+   "shows": "乗り場に停まった緑の FlixBus の高速バス（あやとの動画）",
+   "kind": "footage",
    "scene": {
-    "key": "c:7081ccdff3671a18",
+    "key": "c:f8587a4a4b793c62",
     "related": true,
     "shows_true": true,
     "selfie": false,
@@ -264,6 +251,7 @@
    "row": 6,
    "note": "写っている物: 地面の乗り場の番号 36（配信 0:43:06）",
    "shows": "地面に書かれた乗り場の番号 36 とバス",
+   "order_ok": "画の批評役（F-116）の差し戻しで、行の言葉に合う秒のうち配信でいちばんくっきりした秒を選んだため、配信の秒は前後する。原稿の行の順のとおり",
    "scene": {
     "key": "c:2ed9e95269eacaaf",
     "related": true,
@@ -279,41 +267,41 @@
   },
   {
    "src": "c04",
-   "in": 5844,
-   "out": 5888,
+   "in": 5868,
+   "out": 5916,
    "row": 7,
-   "note": "写っている物: 窓口の人のスマホの翻訳（300 RSD の乗り場のチケット。配信 0:40:15）",
+   "note": "写っている物: 窓口の人のスマホの翻訳（300 RSD の乗り場のチケット。配信 0:40:16）",
    "shows": "窓口の人が見せたスマホの翻訳「300 RSD のプラットフォームチケットを購入する必要があります」",
-   "order_ok": "6行目は「300番乗り場？」と思い込んだ所を乗り場の番号の画で見せた差し込みで、7行目から窓口で答えが分かった場面（0:40:15〜0:41:04）に戻る。原稿の行の順（思い込み → 答え）のとおり",
+   "order_ok": "画の批評役（F-116）の差し戻しで、行の言葉に合う秒のうち配信でいちばんくっきりした秒を選んだため、配信の秒は前後する。原稿の行の順のとおり",
    "scene": {
-    "key": "c:b3919c67d1f981a4",
+    "key": "c:bdfe561327a3d93b",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "入場券購入の翻訳画面が見える",
+    "why": "300RSDの入場券だと示す翻訳画面",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
    }
   },
   {
-   "src": "c04",
-   "in": 7320,
-   "out": 7364,
+   "src": "f_f49c86fb52",
+   "in": 9,
+   "out": 49,
    "row": 7,
-   "note": "写っている物: 窓口で買った乗り場の入場券のレシート（配信 0:41:04）",
-   "shows": "手に持った乗り場の入場券のレシート",
-   "order_ok": "6行目は「300番乗り場？」と思い込んだ所を乗り場の番号の画で見せた差し込みで、7行目から窓口で答えが分かった場面（0:40:15〜0:41:04）に戻る。原稿の行の順（思い込み → 答え）のとおり",
+   "note": "写っている物: 乗り場の入口の改札（あやとの動画・12/12 08:29）",
+   "shows": "「Entrance to the platforms」の改札（あやとの動画）",
+   "kind": "footage",
    "scene": {
-    "key": "c:04a5c20bbadc52d2",
+    "key": "c:6cd3c16616766521",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "入場料のレシートを手に持って見せている",
+    "why": "入場料を払う乗り場入口の改札",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -326,7 +314,7 @@
    "row": 8,
    "note": "写っている物: 窓口の人（配信 0:40:42。声は 0:42:22 の本人の声。ジェスチャーで教えてほしかった相手）",
    "shows": "ガラス越しの窓口の人",
-   "order_ok": "6行目は「300番乗り場？」と思い込んだ所を乗り場の番号の画で見せた差し込みで、7行目から窓口で答えが分かった場面（0:40:15〜0:41:04）に戻る。原稿の行の順（思い込み → 答え）のとおり",
+   "order_ok": "画の批評役（F-116）の差し戻しで、行の言葉に合う秒のうち配信でいちばんくっきりした秒を選んだため、配信の秒は前後する。原稿の行の順のとおり",
    "scene": {
     "key": "c:9d482c39faa19c68",
     "related": true,
@@ -341,41 +329,42 @@
    }
   },
   {
-   "src": "f_f49c86fb52",
-   "in": 9,
-   "out": 67,
+   "src": "c04",
+   "in": 9885,
+   "out": 9933,
    "row": 9,
-   "note": "写っている物: 入場券で通る乗り場の入口の改札（あやとの動画・12/12 08:29）",
-   "shows": "乗り場の入口の改札（Entrance to the platforms）（あやとの動画）",
-   "kind": "footage",
+   "note": "写っている物: 改札（配信 0:42:30）",
+   "shows": "乗り場の入口の改札を通る",
+   "order_ok": "画の批評役（F-116）の差し戻しで、行の言葉に合う秒のうち配信でいちばんくっきりした秒を選んだため、配信の秒は前後する。原稿の行の順のとおり",
    "scene": {
-    "key": "c:98f66c6441c55c50",
+    "key": "c:d3b38facff67c89d",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "入場料を払って通る乗り場の改札が写っている",
+    "why": "入場料の要る改札を人が通る",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
    }
   },
   {
-   "src": "c04",
-   "in": 9885,
-   "out": 9933,
+   "src": "f_f49c86fb52",
+   "in": 51,
+   "out": 109,
    "row": 9,
-   "note": "写っている物: 乗り場の入口の改札（配信 0:42:30）",
-   "shows": "乗り場の入口の改札を通る人",
+   "note": "写っている物: 乗り場の入口の改札（あやとの動画・12/12 08:29）",
+   "shows": "「Entrance to the platforms」の改札（あやとの動画）",
+   "kind": "footage",
    "scene": {
-    "key": "c:f2d387936e5204af",
+    "key": "c:5990c721c5a17b56",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "乗り場の改札を人が通っている",
+    "why": "Entrance to the platformsの改札",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -472,8 +461,8 @@
     "frames": 123,
     "voice_frames": 115,
     "cuts": [
-     "f77e294eb7 0.00+2.47s",
-     "9uaPhoto01x 0:00:00.5+1.63s"
+     "9uaPhoto01x 0:01:00.5+1.43s",
+     "f17b5963a5 0.30+2.67s"
     ],
     "line": "無帰国二年ライバーがセルビアの高速バス乗ったら難しすぎた！",
     "telop": null
@@ -484,8 +473,8 @@
     "frames": 134,
     "voice_frames": 126,
     "cuts": [
-     "0:32:52.5+2.23s",
-     "9uaPhoto01x 0:01:00.5+2.23s"
+     "9uaPhoto01x 0:00:00.5+2.67s",
+     "0:37:47.0+1.80s"
     ],
     "line": "出発まで30分もないのに、バスのチケットのQRが機械で読めへん！",
     "telop": null
@@ -496,7 +485,7 @@
     "frames": 70,
     "voice_frames": 62,
     "cuts": [
-     "0:37:58.5+2.33s"
+     "0:38:41.0+2.33s"
     ],
     "line": "「やばい、時間ないよ！」",
     "telop": null
@@ -529,7 +518,7 @@
     "frames": 53,
     "voice_frames": 45,
     "cuts": [
-     "0:39:42.3+1.77s"
+     "0:39:16.0+1.77s"
     ],
     "line": "「何言ってるかマジわからん！」",
     "telop": null
@@ -540,7 +529,7 @@
     "frames": 107,
     "voice_frames": 99,
     "cuts": [
-     "9uaPhoto01x 0:02:00.5+1.60s",
+     "f77e294eb7 0.50+1.60s",
      "0:43:05.8+1.97s"
     ],
     "line": "300番乗り場って言うてる？そんなん、あるわけない！",
@@ -552,8 +541,8 @@
     "frames": 88,
     "voice_frames": 80,
     "cuts": [
-     "0:40:14.8+1.47s",
-     "0:41:04.0+1.47s"
+     "0:40:15.6+1.60s",
+     "f49c86fb52 0.30+1.33s"
     ],
     "line": "その「300」は、乗り場の入場料のことやった！",
     "telop": null
@@ -575,8 +564,8 @@
     "frames": 106,
     "voice_frames": 83,
     "cuts": [
-     "f49c86fb52 0.30+1.93s",
-     "0:42:29.5+1.60s"
+     "0:42:29.5+1.60s",
+     "f49c86fb52 1.70+1.93s"
     ],
     "line": "みんなは「300！」だけで、入場料って分かる？",
     "telop": null
