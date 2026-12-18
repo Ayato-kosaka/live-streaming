@@ -44,10 +44,12 @@
    "out": 58,
    "row": 0,
    "zoom": {
-    "from": 1.0,
-    "to": 1.12,
-    "x": 0.6,
-    "y": 0.7
+    "from": 1.05,
+    "to": 1.15,
+    "x": 0.9,
+    "y": 0.78,
+    "sx": 0.75,
+    "sy": 0.72
    },
    "note": "写っている物: 券売機 KARTOMAT にスマホの QR をかざす（あやとの写真・12/12 08:35）",
    "event": "フック: 題の『難しすぎた』の最中（読ませようとしている QR）を0秒目に（F-020・F-073・F-079）。アルバムの元の大きさ（F-112）",
@@ -288,20 +290,20 @@
   },
   {
    "src": "f_f49c86fb52",
-   "in": 9,
-   "out": 49,
+   "in": 60,
+   "out": 100,
    "row": 7,
    "note": "写っている物: 乗り場の入口の改札（あやとの動画・12/12 08:29）",
    "shows": "「Entrance to the platforms」の改札（あやとの動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:6cd3c16616766521",
+    "key": "c:3c6dea9570a11bc9",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "入場料を払う乗り場入口の改札",
+    "why": "乗り場入口の改札が写り入場料の話と合う",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -351,20 +353,20 @@
   },
   {
    "src": "f_f49c86fb52",
-   "in": 51,
-   "out": 109,
+   "in": 9,
+   "out": 67,
    "row": 9,
    "note": "写っている物: 乗り場の入口の改札（あやとの動画・12/12 08:29）",
    "shows": "「Entrance to the platforms」の改札（あやとの動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:5990c721c5a17b56",
+    "key": "c:896ed64b5a85a850",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "Entrance to the platformsの改札",
+    "why": "入場料が要る乗り場入口の改札",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -542,7 +544,7 @@
     "voice_frames": 80,
     "cuts": [
      "0:40:15.6+1.60s",
-     "f49c86fb52 0.30+1.33s"
+     "f49c86fb52 2.00+1.33s"
     ],
     "line": "その「300」は、乗り場の入場料のことやった！",
     "telop": null
@@ -565,7 +567,7 @@
     "voice_frames": 83,
     "cuts": [
      "0:42:29.5+1.60s",
-     "f49c86fb52 1.70+1.93s"
+     "f49c86fb52 0.30+1.93s"
     ],
     "line": "みんなは「300！」だけで、入場料って分かる？",
     "telop": null

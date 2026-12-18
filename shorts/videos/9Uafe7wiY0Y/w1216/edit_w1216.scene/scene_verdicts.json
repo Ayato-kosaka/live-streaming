@@ -713,5 +713,16 @@
   "frames": 2,
   "judge": "claude",
   "at": "2026-12-18"
+ },
+ "c:3c6dea9570a11bc9": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "乗り場入口の改札が写り入場料の話と合う",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
  }
 }
