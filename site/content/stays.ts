@@ -346,7 +346,7 @@ export const STAYS: Stay[] = [
      そのとき書く（12/27 の予定。行き先の予約は #1651）。 */
   {
     country: "albania",
-    cities: [],
+    cities: ["shkoder"],
     from: "2026-12-22",
     to: "",
     guides: [
