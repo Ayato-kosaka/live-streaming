@@ -350,5 +350,71 @@
   "frames": 2,
   "judge": "claude",
   "at": "2026-12-18"
+ },
+ "c:c86d515e05b194c8": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "入る店の外観、LAF!看板とテラス席",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:c20f32ec9e903bdf": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "木の壁と吊り照明のおしゃれな店内",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:01269b464a05dc0e": {
+  "related": true,
+  "shows_true": true,
+  "selfie": true,
+  "face_event": true,
+  "painted": false,
+  "why": "自撮りでフォークのパンを見せている",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:b51be818a09665b1": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "ステーキとマッシュポテトの皿",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:d36c21519270c0b3": {
+  "related": true,
+  "shows_true": true,
+  "selfie": true,
+  "face_event": false,
+  "painted": false,
+  "why": "感想を話す顔のみ、料理は写らない",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:6cbbdc0b9d6aa581": {
+  "related": true,
+  "shows_true": true,
+  "selfie": true,
+  "face_event": false,
+  "painted": false,
+  "why": "話す顔のみで物は無い",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
  }
 }
