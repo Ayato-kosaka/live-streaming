@@ -9,6 +9,7 @@
  * | 基本（4列） | 島民レベル・デイリー依頼・持ち物・着せ替え |
  * | 趣味（5列） | 旅歩き・クッキング・美食家・ペット・名所写真家 |
  * | 下 | 小さなボタン「行き方」「遊び方」 |
+ * | （ログインしていない人だけ）頭のすぐ下 | 「YouTubeでログイン」の1押しと、押す前の一言（`SignInWarn`） |
  *
  * - 基本と趣味は位置で別のまとまりにする。ラベルはいつも付ける。ページ送りを作らない。器具の比喩を使わない
  * - まだ開いていない趣味は、位置を最初から取ってアイコンを影絵にし、押すとその場（趣味の段のすぐ下）に「島民レベル N で
@@ -18,11 +19,16 @@
  * - アイコンは `site/public/game/ui/menu4/<鍵>.webp`（地の色＋手にする物。`screens/table4.ts`）
  * - 赤い点は「新しく開いた趣味をまだ開いていない」だけ（VU-15。`fresh4.ts`）。色だけに頼らず、読み上げにも出す
  * - 閉じ方: 幕・とじる・Esc・戻る・焦点が外へ出た・項目を押した。閉じたら焦点を HUD のメニューのボタンへ返す
+ * - ログインしていない人には、頭のすぐ下にログインの入口を1つだけ出す（オーナー 2026-12-18「メニューを開くとログインが表示されて
+ *   たら嬉しい」）。字・押したときの流れ・押す前の一言は島のほかのログインと同じもの（`lib/auth.tsx` の `signIn`・
+ *   `components/live/SignIn.tsx` の `SignInWarn`。同じ意味の字を2か所に書かない。standards 33.1）
  */
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AYATO_SRC } from "@/lib/ayatoArt";
+import { readySignIn, useAuth } from "@/lib/auth";
+import { SignInWarn } from "@/components/live/SignIn";
 import { UI } from "@/content/voice";
 import { figureOf, type Look } from "../look";
 import { Coin, Jewel } from "../ui";
@@ -79,6 +85,7 @@ export default function Menu4({
   onTile,
   aim = null,
   extra,
+  signedOut = false,
 }: {
   /** 閉じたら焦点を返す所（HUD のメニューのボタン） */
   watch: HTMLElement | null;
@@ -99,6 +106,8 @@ export default function Menu4({
   aim?: MenuAim | null;
   /** 板の下に足すもの（低い広い枠の一言） */
   extra?: ReactNode;
+  /** ログインしていない人（頭の下にログインの入口を出す） */
+  signedOut?: boolean;
 }) {
   const first = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
@@ -219,6 +228,7 @@ export default function Menu4({
           </button>
         </header>
         <div className="u4-body m4-body">
+          {signedOut ? <MenuSignIn4 /> : null}
           <ul className="m4-basic" aria-label="基本">
             {BASIC4.map((t, i) => item(t.id, t.label, 64, i))}
           </ul>
@@ -250,5 +260,30 @@ export default function Menu4({
       </section>
     </>,
     document.body,
+  );
+}
+
+/**
+ * ログインしていない人のメニューの頭の下: ログインの1押し（島のほかのログインと同じ字と流れ）。
+ * メニューが開いたときにログインの一式を先に取っておく（押してから取りに行くと iPhone がポップアップを塞ぐ。`SignIn.tsx` と同じ）
+ */
+function MenuSignIn4() {
+  const { signIn, busy, error } = useAuth();
+  useEffect(() => {
+    void readySignIn().catch(() => {});
+  }, []);
+  return (
+    <div className="m4-in g-signin" data-tile="signin">
+      <p className="m4-in-lead">ログインすると、料理を作ったり、旅に出たりできます。</p>
+      <SignInWarn />
+      <button type="button" className="u4-btn m4-in-go" onClick={() => void signIn()} disabled={busy}>
+        {busy ? "つないでいます…" : "YouTubeでログイン"}
+      </button>
+      {error ? (
+        <p className="m4-in-say" role="status">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
