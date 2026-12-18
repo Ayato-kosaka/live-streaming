@@ -131,6 +131,16 @@ export type BookItem4 = {
   n?: number;
   /** 作ろうとして失敗したことがある（料理） */
   failed?: true;
+  /**
+   * レシピを持っているが、まだ作っていない料理（料理の部だけ）。図鑑には載っていない（`at` は null）が、
+   * 影絵にしない（鍵を返す）。開いたレシピと開いていないレシピを、図鑑で一目で分けるため（#384 ⑭）
+   */
+  own?: true;
+  /**
+   * まだ開いていないレシピの開き方（料理の部の影絵だけ）。`story` は章が渡す（`CHAPTER_ITEMS4.recipe`）、
+   * `shop` はレシピ屋で買う。どの料理かは明かさない（鍵・名前は返さない）
+   */
+  how?: "shop" | "story";
   /** 元になった配信（料理は画面が料理の記録から引く） */
   src?: StreamSrc4 & {t?: number};
   /** 素材の絵（外食・名所） */
@@ -180,8 +190,11 @@ function veil(items: BookItem4[]): BookItem4[] {
   return items.map((x) => {
     const kids = x.items ? {items: veil(x.items)} : {};
     if (x.at !== null) return {...x, ...kids};
-    return {key: null, at: null, ...(x.failed ? {failed: true as const} : {}),
-      ...kids};
+    const failed = x.failed ? {failed: true as const} : {};
+    /* 持っているレシピは、作る前でも鍵だけ返す（名前と絵は画面が料理の記録から引く） */
+    if (x.own) return {key: x.key, at: null, own: true as const, ...failed};
+    return {key: null, at: null, ...failed,
+      ...(x.how ? {how: x.how} : {}), ...kids};
   });
 }
 
@@ -198,18 +211,26 @@ function g141(items: BookItem4[]): BookItem4[] {
 }
 
 /**
- * 料理の部（作った料理・最高品質・失敗の記録）。並びはレシピの値段の順。
+ * 料理の部（作った料理・最高品質・失敗の記録）。並びはレシピの値段の順で、まだ作っていないものは、
+ * 持っているレシピ（`own`）を開いていないレシピ（影絵。`how` に開き方）より前に置く（`g141` は
+ * まだのものをこの並びのまま後ろに置く）。
  * @param {Life4} s 書類
  * @return {BookItem4[]} 項目（並べる前）
  */
 function cookItems(s: Life4): BookItem4[] {
+  const own = new Set(Array.isArray(s.recipes) ? s.recipes : []);
   const order = RECIPES4.map((r, i) => ({r, i}))
-    .sort((a, b) => recipePrice4(a.r) - recipePrice4(b.r) || a.i - b.i);
+    .sort((a, b) => Number(own.has(b.r.id)) - Number(own.has(a.r.id)) ||
+      recipePrice4(a.r) - recipePrice4(b.r) || a.i - b.i);
   return order.map(({r}) => {
     const made = Math.floor(Number(s.cooked?.[r.id]) || 0);
     const it = itemOf(s, {key: `d:${r.id}`,
       fill: () => (made > 0 ? {n: made} : {})});
     if (s.fails?.[r.id] !== undefined) it.failed = true;
+    if (it.at === null) {
+      if (own.has(r.id)) it.own = true;
+      else it.how = r.story ? "story" : "shop";
+    }
     return it;
   });
 }
@@ -280,6 +301,19 @@ function tripItems(s: Life4): BookItem4[] {
 }
 
 /**
+ * **迎えた子を表に出してよいか**（V-C09-5 の改め。#1872・決定の記録 0098）。迎えていて、かつ
+ * ペットの趣味が開いているときだけ。書類（`pets`・`wear.pet`）は消さず変えないので、趣味が開けば
+ * 同じ子がそのまま戻る。着せ替え・図鑑の「連れて歩ける」・アラートの札・ペットの欄が、ここ1か所を見る。
+ * @param {Life4} s 書類
+ * @param {unknown} id ペットの id
+ * @return {boolean} 出してよいか
+ */
+export function petShown4(s: Life4, id: unknown): boolean {
+  return typeof id === "string" && !!s.hobbies?.pet &&
+    (s.pets ?? []).includes(id);
+}
+
+/**
  * ペットの部（迎えた動物と、覚えた芸）。芸は、ペットの段が書く図鑑の `k:<ペット>.<芸>` を、芸の並び
  * （`PET_TRICKS4`。覚える順）で子に並べる。まだ迎えていない子の芸も影絵で並べ、分母に入れる。
  * @param {Life4} s 書類
@@ -290,7 +324,7 @@ function petItems(s: Life4): BookItem4[] {
     const items = PET_TRICKS4.map((t) => itemOf(s, {key: `k:${p.id}.${t.id}`,
       fill: () => ({name: t.name})}));
     const it = itemOf(s, {key: `p:${p.id}`, fill: () => ({name: p.name})});
-    if (it.at !== null && (s.pets ?? []).includes(p.id)) it.walk = true;
+    if (it.at !== null && petShown4(s, p.id)) it.walk = true;
     return {...it, items};
   });
 }
@@ -356,6 +390,7 @@ export function bookView4(s: Life4): BookView4 {
   const w = s.wear ?? {item: null, x: 0, y: 0, s: 0, pet: null};
   const item = typeof w.item === "string" && canWear4(s, w.item) ?
     w.item : null;
-  return {parts, total, wear: {item, pet: w.pet ?? null, x: w.x, y: w.y,
+  const pet = petShown4(s, w.pet) ? w.pet as string : null;
+  return {parts, total, wear: {item, pet, x: w.x, y: w.y,
     s: w.s, hold: item ? holdArt4(item) : null}};
 }

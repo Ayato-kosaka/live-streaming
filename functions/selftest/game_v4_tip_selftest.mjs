@@ -141,9 +141,12 @@ function storyDocs(env) {
   let s = fresh(env);
   const out = [structuredClone(s)];
   let t = T0;
-  const order = ["c1", "c2", "c3", "bread", "c4", "c5g", "c6", "c7"];
+  // ほったらかしパンは、第3話のあとレシピ屋で買って始める物語（決定の記録 0092）
+  const BR = "recipe:hottarakashi-bread";
+  const order = ["c1", "c2", "c3", BR, "c4", "c5g", "c6", "c7"];
   for (const id of order) {
     const ch = S.chapterOf(id);
+    if (id === BR) s.story = {...s.story, items: [BR]};
     if (ch.need === "remaining") s.hobbies.photo = {at: t, by: "level"};
     if (ch.need === "pet") s.hobbies.pet = {at: t, by: "level"};
     if (ch.need === "cook") s.hobbies.cook = s.hobbies.cook ?? {at: t, by: "level"};
@@ -426,8 +429,8 @@ const breaks = {
       "return Object.keys((s.story && s.story.done) || {});"),
     red: ["TP-5", "TP-6", "TP-7"]},
   "tp-mix": {why: "終えた章の一覧に、出した1行も並べる",
-    patches: B("game/v4/story", "done: exports.STORY.filter((ch) => chapterDone(s, ch)).map((ch) => ch.id),",
-      "done: [...exports.STORY.filter((ch) => chapterDone(s, ch)).map((ch) => ch.id), ...tipsOf(s)],"),
+    patches: B("game/v4/story", ".filter((ch) => chapterDone(s, ch)).map((ch) => ch.id),\n        items:",
+      ".filter((ch) => chapterDone(s, ch)).map((ch) => ch.id).concat(tipsOf(s)),\n        items:"),
     red: ["TP-6"]},
   "tp-fill": {why: "取引の頭で、種類の合っている欄も素の値で上書きする（書いた1行が消える）",
     patches: B("game/v4/engine", "if (sameKind(cur[k2], d2))\n                continue;\n", ""),

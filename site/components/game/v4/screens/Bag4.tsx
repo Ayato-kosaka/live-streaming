@@ -55,6 +55,7 @@ export default function Bag4({
   onClose,
   send,
   onHold,
+  tab: tab0 = null,
 }: {
   view: View4;
   jewels: number | null;
@@ -63,6 +64,8 @@ export default function Bag4({
   send: (body: Body4) => Promise<Res4>;
   /** 手に持つ（着せ替えの画面を開く。開けないあいだは null でボタンを出さない） */
   onHold: ((hold: string) => void) | null;
+  /** 最初に開く札（島のスタミナから開いたときは料理の札。物語の手順の札があればそちらが先） */
+  tab?: "dish" | null;
 }) {
   /* 絵の引けない品は格子に出さない（VU-10） */
   const items = useMemo(
@@ -79,7 +82,7 @@ export default function Bag4({
       items.filter((x) => x.it.tab === "dish").map((x) => x.it.key),
     ),
   );
-  const [tab, setTab] = useState<Tab>(start.tab);
+  const [tab, setTab] = useState<Tab>(start.tab === "all" && tab0 ? tab0 : start.tab);
   const [pick, setPick] = useState<string | null>(start.pick);
   const shown = tab === "all" ? items : items.filter((x) => x.it.tab === tab);
   const sel = pick ? items.find((x) => x.it.key === pick) ?? null : null;

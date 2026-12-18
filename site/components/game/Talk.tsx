@@ -13,11 +13,11 @@
  * - ページは止めない（G-80）。`aria-modal` は付けず、焦点だけ板へ移す
  */
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import { charImg } from "@/lib/charImg";
 import { UI } from "@/content/voice";
 import { gameSize } from "./art";
-import { tagColor } from "./talk";
+import { PHRASE_MAX, tagColor, talkPhrases } from "./talk";
 
 export type TalkNow = {
   icon: string;
@@ -74,8 +74,15 @@ export default function Talk({ t, onNext, onClose }: { t: TalkNow; onNext: () =>
       <div className="gt-tag" id="gt-name" style={style}>
         {tag}
       </div>
+      {/* 折るのは塊（文節）と塊のあいだだけ（「見るとい／いよ」と語の中で切れていた。受入の審査 2026-12-16）。
+          1行に収まらない長い塊だけは、中で折れてよい（はみ出さない） */}
       <p className="gt-line" id="gt-line" aria-live="polite">
-        {t.lines[t.i] ?? ""}
+        {talkPhrases(t.lines[t.i] ?? "").map((p, k) => (
+          <Fragment key={k}>
+            {k > 0 && <wbr />}
+            <span className={p.length <= PHRASE_MAX ? "gt-ph" : undefined}>{p}</span>
+          </Fragment>
+        ))}
       </p>
       <svg className="gt-next" viewBox="0 0 16 12" aria-hidden="true">
         <path d="M2 2h12L8 10z" />

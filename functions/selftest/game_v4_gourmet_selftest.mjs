@@ -36,6 +36,7 @@ import {
   load,
   makeDb,
   runAll,
+  ownAll,
 } from "./game_harness.mjs";
 
 build();
@@ -179,7 +180,7 @@ const me = (env, raw, c = ctx()) => env.en.me4(raw, c, env.reg).s;
  * @return {object} 書類
  */
 function quiet(env, c = ctx(), open = true) {
-  const s0 = env.en.fresh4(c.uid, c.now);
+  const s0 = ownAll(env.en.fresh4(c.uid, c.now), c.now);
   s0.daily = {day: env.day.day4(c.now), at: c.now, tasks: []};
   const s = me(env, s0, c);
   if (open) s.hobbies = {...s.hobbies, gourmet: {at: c.now, by: "level"}};

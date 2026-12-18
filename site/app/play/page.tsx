@@ -72,12 +72,27 @@ function Lines({ lines }: { lines: readonly Line4[] }) {
   );
 }
 
-/** 図1枚（ゲームの画面の写し。スマホの枠に入れる。押せないので平ら）。置き場に絵が無ければ出さない */
+/**
+ * 図1枚（ゲームの画面の写し。スマホの枠に入れる。押せないので平ら）。置き場に絵が無ければ出さない。
+ *
+ * **枠の縦横比は、ここで決め打ちする。** `width`/`height` の属性だけだと `aspect-ratio: auto 600 / 1298` になり、
+ * 絵が届いた時点で**届いた絵の比に置き換わる。** 図は20枚あって遅れて読むので、違う比の絵が1枚届くたびに
+ * 面がその場で縮み、Tab の行き先が画面の上へ飛び戻って見えた（全ページの巡回 `reachkeys` の「じゅんばん」。
+ * 絵を1画素で返すので、1枚 265px ずつ・面ぜんぶで約4,800px 縮んでいた）。面の高さを、何が届いたかで変えない
+ */
 function Fig({ fig }: { fig: Fig4 }) {
   if (!hasFig(fig.id)) return null;
   return (
     <figure className="pl-shot">
-      <img src={figSrc(fig.id)} width={FIG_PHONE.w} height={FIG_PHONE.h} alt={fig.shot} loading="lazy" decoding="async" />
+      <img
+        src={figSrc(fig.id)}
+        width={FIG_PHONE.w}
+        height={FIG_PHONE.h}
+        style={{ aspectRatio: `${FIG_PHONE.w} / ${FIG_PHONE.h}` }}
+        alt={fig.shot}
+        loading="lazy"
+        decoding="async"
+      />
     </figure>
   );
 }

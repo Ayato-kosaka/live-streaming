@@ -34,6 +34,7 @@ import {
   load,
   makeDb,
   runAll,
+  ownAll,
 } from "./game_harness.mjs";
 
 build();
@@ -171,7 +172,7 @@ function act(env, raw, body, c = ctx(env)) {
  * @return {object} 書類
  */
 function life(env, c = ctx(env)) {
-  const s = env.en.fresh4(c.uid, c.now, ISL);
+  const s = ownAll(env.en.fresh4(c.uid, c.now, ISL), c.now);
   s.residentXp = 5000;
   s.daily = {day: env.day.day4(c.now), at: c.now, tasks: []};
   for (const h of ["travel", "cook", "gourmet", "photo", "pet"]) s.hobbies[h] = {at: c.now, by: "level"};
@@ -529,7 +530,7 @@ add("CO-4 2人が同時に同じ数え札を増やしても、数が抜けない
   return true;
 });
 
-add("CO-5 段を越えると、コンロ（K-70: 3→4→5→6台）・同時処理枠（K-43: 2→3〜6枠）・旅枠（1→2→3）が増え、一度開いたら、数えが減っても・人が増えても・時間がたっても閉じない（V-F02-1・V-F02-3・T-13）", (env) => {
+add("CO-5 段を越えると、コンロ（K-70: 1→2→4→6台）・同時処理枠（K-43: 2→3〜6枠）・旅枠（1→2→3）が増え、一度開いたら、数えが減っても・人が増えても・時間がたっても閉じない（V-F02-1・V-F02-3・T-13）", (env) => {
   const K = env.K;
   const byTier = K["K-70"].byTier;
   const cum = (kind) => {

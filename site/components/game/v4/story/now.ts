@@ -12,14 +12,15 @@
  * React も `@/` も読まない（自己テスト `site/selftest/story_now_selftest.mjs` がその場で tsc に通して読む）。
  */
 
-import { GUIDE_AT, aimOf, bandStep, kindOf, type Here, type StepNow, type StoryNow } from "./aim";
-import { STEPS } from "./script";
+import { COOKING, GUIDE_AT, actOf, aimOf, bandStep, kindOf, type Aim, type Here, type StepNow, type StoryNow } from "./aim";
+import { stepOf } from "./items";
+import { GATHER4, ISLAND4, placeOf } from "../district";
 
 /* ======================================================= 1. 島の施設のボタンを絞る */
 
 /**
- * 料理を作る・回数を重ねる手順。材料を買いに行く・拾いに行くので、施設のボタンを絞らない（遊び場をふさがない）。
- * 「料理を40回」は1日がかりの手順で、そのあいだ売店・市場に入れないと材料がそろわない
+ * 料理を作る・回数を重ねる手順。施設は押して入れる形のまま絞らない（売店は自由に使える）。決めるボタンは台所と採集だけ
+ * （`aim.ts` の `isleActFits`。まとめ役の決定 2026-12-16 の3）
  */
 const ROAM = /^k77:(cook|cook2|n:.+)$/;
 
@@ -48,13 +49,17 @@ export function boardStepOf(story: StoryNow | null | undefined): { st: StepNow; 
  *   拾う／揺する・料理を作る・回数を重ねる・待つ・品をそろえる
  * - 施設のボタンを出さない（`null`）: 板でする手順（食べる）・画面を開く・身に付ける（決めるボタンは物語の層が借りる）
  * - その場所だけ（場所の ID）: 1回で済む導入クエストの行動（旅の受け取り・売店で売る・レシピを買う…）
+ * - 2つ目の街へ旅に出す手順で、行ける街が1つ（`tripLead` がレシピ屋）: レシピ屋だけ。乗り場だけに絞ったままだと、乗り場の
+ *   影絵の知らせ（「レシピ屋で行き先を買うと行けます」）どおりにレシピ屋へ歩いても入れなかった（長い回 2026-12-16）
  * @param story 物語の欄
  * @param here いまのようす（第5話の分かれの場所を引くのに使う）
+ * @param trip 2つ目の街へ旅に出す手順の案内（`tripLead`。無ければ null）
  * @return 絞り
  */
-export function onlyPlace(story: StoryNow | null | undefined, here: Pick<Here, "district" | "points">): string | null | undefined {
+export function onlyPlace(story: StoryNow | null | undefined, here: Pick<Here, "district" | "points">, trip: TripLead | null = null): string | null | undefined {
   const st = story ? bandStep(story) : null;
   if (!story || !st) return undefined;
+  if (trip?.kind === "shop") return "recipe";
   if (Object.hasOwn(BOARD_STEP, st.step)) return null;
   const k = kindOf(st.step);
   if (k === "open" || k === "wear") return null;
@@ -95,7 +100,7 @@ export function stepDish(story: StoryNow | null | undefined): string | null {
   const band = bandStep(story);
   const all = band ? [band, ...story.open.filter((x) => x !== band)] : [...story.open];
   for (const st of all) {
-    const s = Object.hasOwn(STEPS, st.step) ? STEPS[st.step] : null;
+    const s = stepOf(st.step);
     if (s && s.kind === "guide" && s.dish) return s.dish;
   }
   return null;
@@ -131,6 +136,9 @@ export function firstDish(story: StoryNow | null | undefined, recipes: readonly 
   return near ?? order[0]?.id ?? "";
 }
 
+/** 足りない食材のポイントが島に1つも出ていないときに、足りない数に足す重み（出ている食材でそろう料理を先にする） */
+const OFF_ISLE = 1000;
+
 /** 採集でそろえる料理を選ぶときの手がかり */
 export type GatherOpt = {
   /** 採集で出る食材か（口の `gather.have` の鍵） */
@@ -145,7 +153,9 @@ export type GatherOpt = {
 
 /**
  * **採集だけでそろう料理のうち、`batch` 皿分の足りない材料がいちばん少ないもの**（同じなら最後に教わったもの）。
- * 第4話の40回で、遠くの食材を何度も採りに行かせない（材料の少ない皿をコンロの数だけ並べる。帯の「コンロは並べて使える」）
+ * 第4話の料理の課題（回数は K-77）で、遠くの食材を何度も採りに行かせない（材料の少ない皿を、開いているコンロの数だけ並べる）。
+ * 足りない食材のうち、いま島にポイントが1つも出ていないもの（`opt.out`）は、1つにつき `OFF_ISLE` 個足りないとみる
+ * （出ている食材でそろう料理を先に選ぶ。小麦のポイントが島に無いあいだ、パンを選び続けて止まっていた。通しのプレイ 2026-12-16）
  * @param recipes 持っているレシピ（材料つき）
  * @param opt 手がかり
  * @return 料理（無ければ undefined）
@@ -155,9 +165,14 @@ export function gatherDish<R extends DishPick & { uses?: Readonly<Record<string,
   const b = Math.max(1, opt.batch ?? 1);
   let best: R | undefined;
   let bestN = Infinity;
+  /* いま島にポイントの無い食材が足りない料理は後に回す（その食材の実りを待たせない。まとめ役の決定 2026-12-16 の1） */
+  const out = opt.out ?? (() => true);
   for (const r of newestFirst(recipes)) {
     if (!onlyGather(r.uses, opt.gatherable)) continue;
-    const n = Object.entries(r.uses ?? {}).reduce((a, [f, k]) => a + Math.max(0, k * b - have(f)), 0);
+    const n = Object.entries(r.uses ?? {}).reduce((a, [f, k]) => {
+      const lack = Math.max(0, k * b - have(f));
+      return a + lack + (lack > 0 && !out(f) ? OFF_ISLE : 0);
+    }, 0);
     if (n < bestN) {
       best = r;
       bestN = n;
@@ -229,15 +244,15 @@ export function closeAfter(prev: StoryNow | null | undefined, next: StoryNow | n
 /** 台所の板が読むレシピのうち、材料まで（口の `cook.recipes`） */
 export type DishUses = DishPick & { uses: Readonly<Record<string, number>> };
 
-/** 料理を作る物語の手順（第3話の作る・第4話の40回・第6話の2つ目のレシピ）。名指しの料理が無い手順は採集だけでそろう料理を見る */
-const COOK_STEP = /^k77:(cook|cook2|n:cook:\d+)$/;
+/** 料理を作る物語の手順（第3話の作る・第4話の料理の課題（回数は K-77）・第6話の2つ目のレシピ）。名指しの料理が無い手順は採集だけでそろう料理を見る */
+const COOK_STEP = COOKING;
 
 /**
  * **料理を作る物語の手順で、作る料理の足りない材料。** 物語の手順では売店・市場の品を買わせない（物語の仕様 表3-1 の注。
  * パスタの材料は、小麦粉・トマト・スパイスを拾い、オリーブを揺すってそろう。まとめ役の決定 2026-12-16）。足りないあいだは、
  * 帯・目的地の印・台所の板の一言が、足りない食材の採集の場所を指す（`gatherLead`。VU-43）。
  * - 手順が料理を名指す（第3話のパスタ）: その料理。持っていない・1皿でも作れる・もうコンロで作っているときは null
- * - 名指しが無い料理の手順（第4話の40回）: コンロが空で、コンロの数（`batch`）だけ並べられる料理がまだ無いとき、採集だけで
+ * - 名指しが無い料理の手順（第4話の料理の課題（回数は K-77））: コンロが空で、コンロの数（`batch`）だけ並べられる料理がまだ無いとき、採集だけで
  *   そろう料理のうち足りない材料のいちばん少ないもの（`gatherDish`）の、`batch` 皿分の足りない材料。足りない食材のポイントが
  *   どれも出ていなければ、1皿でも作れるなら null（いまある分を作りに行く）。`opt` を渡さなければ見ない
  * - 料理の手順でない・物語の欄が無い: null（物語の外の自由な料理は、ここで案内しない）
@@ -280,27 +295,179 @@ export function dishShort(
 /** 出ている採集ポイント（口の `gather.points` のうち、ここが読む所） */
 export type GatherPoint = { kind: string; spot: number; food: string; verb: string };
 
+/** 手順の料理の材料を読む口の欄（口の `me` のうち、ここが読む所。`api4.ts` を読まない） */
+export type ShortView = {
+  story?: StoryNow | null;
+  bag?: { items: readonly { key: string; n: number }[] } | null;
+  gather?: { have?: Readonly<Record<string, unknown>> | null; points: readonly GatherPoint[]; canShake?: boolean } | null;
+};
+/** 台所の欄（口の `cook` のうち、ここが読む所。`useStoves4.ts` の `cookOf4`） */
+export type ShortCook = { recipes?: readonly DishUses[] | null; row?: readonly { play?: { recipe: string } | null }[] | null; stoves?: number } | null | undefined;
+
+/**
+ * **いまの手順の料理の足りない材料**（`dishShort` に口の欄をそのまま渡す。物語の層の帯・印と、島の画面の「いまやること」・
+ * 行き方の「採集の場所」が同じ答えを使う）。いま採れるポイント（`reachable`）だけを「出ている」とみる
+ * @param v 口の `me`
+ * @param cook 台所の欄
+ * @return `dishShort` の答え
+ */
+export function shortNow(v: ShortView, cook: ShortCook): { dish: string; short: [string, number][] } | null {
+  const reach = reachable(v.gather);
+  return dishShort(
+    v.story,
+    cook?.recipes,
+    (f) => v.bag?.items.find((x) => x.key === `m:${f}`)?.n ?? 0,
+    (cook?.row ?? []).flatMap((r) => (r.play ? [r.play.recipe] : [])),
+    {
+      gatherable: (f) => Object.hasOwn(v.gather?.have ?? {}, f),
+      batch: cook?.stoves ?? 1,
+      out: (f) => reach.some((p) => p.food === f),
+    },
+  );
+}
+
+/**
+ * **いま要る食材**（手順の料理の足りない材料の食材。足りない数の多い順ではなく、レシピの材料の並びのまま）。
+ * 採集の案内（`aim.ts` の `aimOf` の `Here.need`・`nearestGatherAt`）は、この食材のポイントへ導く。料理の課題の見直しで
+ * 採集のポイントを食材ごとに割り当て直した（小麦粉 6・はちみつ 4。台所の近く）ので、食材を問わず宿に近いポイントへ
+ * 引くと、小麦粉が要るのにトマトの菜園へ行かせることがある。決まらなければ空（そのときだけ、食材を問わず近いもの）
+ * @param short `dishShort` の答え
+ * @return 食材
+ */
+export function needFoods(short: { short: readonly [string, number][] } | null | undefined): string[] {
+  return short?.short.map(([f]) => f) ?? [];
+}
+
 /** 採る動きの言い方（島の決めるボタンと同じ） */
 export const VERB_JA: Readonly<Record<string, string>> = { pick: "拾う", shake: "揺する", dig: "掘る" };
 
 /**
- * **足りない材料を、どの採集ポイントで採るか。** 足りない食材の並びの順に、いま出ているポイントのある最初の食材と、その食材の
- * ポイントだけ（目的地の印は、そのうち宿にいちばん近いもの。`aim.ts` の `aimOf` に、このポイントだけを渡す）。
- * どの足りない食材のポイントも出ていなければ、最初の食材で `points` が空（また実るのを待つ。帯は待ちの形）
+ * **足りない材料を、どの採集ポイントで採るか。** 足りない食材のどれかが採れるポイントのうち、**いま立っている所にいちばん近い
+ * もの**の食材と、その食材のポイントだけ（目的地の印は、そのうちいちばん近いもの。`aim.ts` の `aimOf` に、このポイントだけを
+ * 渡す。オーナー 2026-12-16 #384 の12「採集の行き方を押すと何をすればよいか分からない」。前は足りない食材の並びの順で、遠い
+ * ポイントを先に指すことがあった）。`dist` を渡さなければ、足りない食材の並びの順の最初。
+ * **どの足りない食材のポイントも出ていなければ、いま出ているポイントのうちいちばん近いもの**（`any: true`。採ったポイントは
+ * 空いた所へ移るので、拾うほど足りない食材が出る見込みが上がる。V-D01-3）。「また実るのを待つ」とは言わない（待っても明けない
+ * 並びがある。20か所に14個が出ていて、足りない食材の場所が全部空いていると、どのポイントもその食材にならない。まとめ役の
+ * 決定 2026-12-16 の1・4）。ポイントが1つも出ていないときだけ `points` が空
  * @param short `dishShort` の答え
  * @param points 出ている採集ポイント
- * @return 食材・動き（待つなら null）・ポイント
+ * @param dist ポイントまでの遠さ（渡さなければ並びの最初をいちばん近いとみる）
+ * @return 足りない食材・採る食材と動き・ポイント・足りない食材と別のポイントを指すか
  */
 export function gatherLead<P extends GatherPoint>(
   short: { short: readonly [string, number][] } | null | undefined,
   points: readonly P[],
-): { food: string; verb: string | null; points: P[] } | null {
+  dist?: (p: P) => number,
+): { food: string; verb: string | null; points: P[]; need: string; any: boolean } | null {
   if (!short?.short.length) return null;
-  for (const [f] of short.short) {
-    const ps = points.filter((p) => p.food === f);
-    if (ps.length) return { food: f, verb: ps[0].verb, points: ps };
+  const d = dist ?? (() => 0);
+  const needs = short.short.map(([f]) => f);
+  const fit = points.filter((p) => needs.includes(p.food));
+  if (fit.length) {
+    /* 近さが同じなら、足りない食材の並びの順（`dist` が無いときは並びの順の最初） */
+    const rank = (p: P) => needs.indexOf(p.food);
+    const best = fit.reduce((a, b) => (d(b) < d(a) || (d(b) === d(a) && rank(b) < rank(a)) ? b : a));
+    const f = best.food;
+    return { food: f, verb: best.verb, points: fit.filter((p) => p.food === f), need: f, any: false };
   }
-  return { food: short.short[0][0], verb: null, points: [] };
+  const need = needs[0];
+  if (!points.length) return { food: need, verb: null, points: [], need, any: true };
+  const p = points.reduce((a, b) => (d(b) < d(a) ? b : a));
+  return { food: p.food, verb: p.verb, points: [p], need, any: true };
+}
+
+/**
+ * 採集ポイントまでの遠さ（縦は 1.4 倍に縮めて測る。島の上の置き場は `district.ts` の `GATHER4`。置き場の無いポイントは無限に遠い）。
+ * @param p ポイント
+ * @param x 測る所
+ * @param y 測る所
+ * @return 遠さ
+ */
+export function pointDist(p: { kind: string; spot: number }, x: number, y: number): number {
+  const at = (GATHER4 as Readonly<Record<string, readonly (readonly [number, number])[]>>)[p.kind]?.[p.spot];
+  return at ? Math.hypot(at[0] - x, (at[1] - y) * 1.4) : Infinity;
+}
+
+/**
+ * **いちばん近い採集ポイントの点**（行き方の「採集の場所」の行き先。オーナー 2026-12-16 #384 の12「採集の行き方を押すと何を
+ * すればよいか分からない」。前は乗り場のそばの決まった1点へ引き、そこに実りが無いと何もできなかった）。
+ * いま要る食材（`need`。`needFoods`）が決まっていれば、その食材のポイントのうちいちばん近いもの（出ていなければ、食材を問わず）
+ * @param points いま採れるポイント（`reachable`）
+ * @param x 測る所
+ * @param y 測る所
+ * @param need いま要る食材（渡さなければ食材を問わない）
+ * @return 点（ポイントが無ければ null）
+ */
+export function nearestGatherAt(points: readonly { kind: string; spot: number; food?: string }[], x: number, y: number, need: readonly string[] = []): [number, number] | null {
+  const fit = need.length ? points.filter((p) => p.food !== undefined && need.includes(p.food)) : [];
+  return nearestOf(fit.length ? fit : points, x, y);
+}
+
+/** いちばん近いポイントの点（無ければ null） */
+function nearestOf(points: readonly { kind: string; spot: number }[], x: number, y: number): [number, number] | null {
+  let best: [number, number] | null = null;
+  let bd = Infinity;
+  for (const p of points) {
+    const at = (GATHER4 as Readonly<Record<string, readonly (readonly [number, number])[]>>)[p.kind]?.[p.spot];
+    const d = pointDist(p, x, y);
+    if (at && d < bd) {
+      bd = d;
+      best = [at[0], at[1]];
+    }
+  }
+  return best;
+}
+
+/**
+ * 場所（行き方の ID）からの採集ポイントの遠さ（台所の板が、島に戻ったときの帯と同じポイントを指す）。場所が無ければ undefined
+ * @param place 場所の ID
+ * @return 遠さの関数
+ */
+export function distFrom(place: string): ((p: { kind: string; spot: number }) => number) | undefined {
+  const at = placeOf(place)?.at;
+  return at ? (p) => pointDist(p, at[0], at[1]) : undefined;
+}
+
+/**
+ * **いま採れるポイント**（揺する・掘るは元気を使う。元気が足りないあいだは数えない。K-12・口の `gather.canShake`）。
+ * 案内（`gatherLead`）と「出ているか」（`GatherOpt.out`）は、これだけを見る（揺せないオリーブの木へ案内しない）
+ * @param gather 口の `gather`
+ * @return ポイント
+ */
+export function reachable<P extends { kind: string }>(gather: { points: readonly P[]; canShake?: boolean } | null | undefined): P[] {
+  return (gather?.points ?? []).filter((p) => p.kind !== "shake" || gather?.canShake !== false);
+}
+
+/** 採れるポイントが1つも無いあいだの帯（待てば必ず明ける待ち。K-09） */
+export const LEAD_WAIT = "島の実りが戻るのを待つ";
+
+/**
+ * 帯の1行（足りない食材を採る）。**スマホ縦で1行に収める**: いちばん近い採れるポイントの「（食材）を（動き）」だけ
+ * （オーナー 2026-12-16 #384 の12。前の「〜を拾うと、空いた所に新しい実りが出る」は2行に折れ、何をすればよいかが読めなかった。
+ * 仕組みは帯に書かない。§6）。足りない食材と別のポイントを指すとき（`any`）も同じ形（採ると空いた所に実りが出る）。
+ * 採れるポイントが島に1つも無いとき（全部が戻りを待っている）だけ待つ形（`LEAD_WAIT`。ポイントは K-09 のあとに必ず1つずつ
+ * 戻るので、待てば明ける）
+ * @param lead `gatherLead` の答え
+ * @param name 食材の名前
+ * @return 帯の字
+ */
+export function leadBand(lead: { food: string; verb: string | null; any: boolean }, name: (food: string) => string): string {
+  if (!lead.verb) return LEAD_WAIT;
+  return `${name(lead.food)}を${VERB_JA[lead.verb] ?? "拾う"}`;
+}
+
+/**
+ * 台所の板の1行（足りない食材を採る）。帯と同じ1つを指す
+ * @param lead `gatherLead` の答え
+ * @param name 食材の名前
+ * @return 板の1行
+ */
+export function leadLine(lead: { food: string; verb: string | null; need: string; any: boolean }, name: (food: string) => string): string {
+  if (!lead.verb) return `${name(lead.need)}が足りないよ。島の実りが戻るまで、少し待とう`;
+  const v = VERB_JA[lead.verb] ?? "拾う";
+  if (!lead.any) return `${name(lead.need)}が足りないよ。島で${v}とそろうよ`;
+  return `${name(lead.need)}が足りないよ。${name(lead.food)}を${v}と、空いた所に新しい実りが出るよ`;
 }
 
 /**
@@ -315,14 +482,15 @@ export function eatFull(story: StoryNow | null | undefined, stamina: { v: number
   return boardStepOf(story)?.board === "bag" && !!stamina && stamina.v >= stamina.max;
 }
 
-/* ======================================================= 7. 島に行き先を持たない手順の印（HUD のボタン） */
+/* ======================================================= 7. 島に行き先を持たない手順の印（HUD のメニューのボタンと、メニューの項目） */
 
-/** 印を付ける HUD のボタン（`hud4.ts` の `HudButton4` のうち、物語の手順が指すもの） */
-export type HudAim = "menu" | "bag" | "daily";
+/** 印を付ける HUD のボタン（`hud4.ts` の `HudButton4`。右上はメニューだけ。#384） */
+export type HudAim = "menu";
 
 /**
- * **島に行き先を持たない手順の目的地の印**（VU-43「目的地は必ず示す」）。食べるは持ち物のボタン、デイリー依頼はデイリー依頼の
- * ボタン、ほかの画面を開く手順（図鑑はクッキングの画面の図鑑の札。VU-22）・身に付ける・趣味を選ぶはメニューのボタンに印を付ける。
+ * **島に行き先を持たない手順の目的地の印**（VU-43「目的地は必ず示す」・VS-3-1）。右上はメニューのボタンだけなので
+ * （オーナー 2026-12-16 #384「持ち物・デイリー依頼のボタンは不要」）、食べる（持ち物）・デイリー依頼・画面を開く・身に付ける・
+ * 趣味を選ぶの手順は、どれもメニューのボタンに印を付ける。メニューの中のどの項目かは `menuAim`。
  * 島に行き先のある手順は null（島の上の印と足あと）
  * @param story 物語の欄
  * @param full 食べる手順で元気が満タンか（`eatFull`）
@@ -332,10 +500,32 @@ export function hudAim(story: StoryNow | null | undefined, full = false): HudAim
   const st = story ? bandStep(story) : null;
   if (!st) return null;
   /* 満タンで食べられないあいだは、持ち物に印を付けない（島の採集の場所を指す。`eatFull`） */
-  if (boardStepOf(story)?.board === "bag") return full ? null : "bag";
-  if (st.step === "open:daily") return "daily";
+  if (boardStepOf(story)?.board === "bag") return full ? null : "menu";
+  if (st.step === "open:daily") return "menu";
   const k = kindOf(st.step);
   if (k === "open" || k === "wear" || st.step === "choose") return "menu";
+  return null;
+}
+
+/** メニューの中で印を付ける項目（`Menu4.tsx` の `Tile4` のうち、物語の手順が指すもの） */
+export type MenuAim = "bag" | "daily" | "level" | "wear" | "cook";
+
+/**
+ * **メニューの中の目的地の印**（VS-3-1）。メニューのボタンに印が付いている手順（`hudAim`）で、メニューを開いたときに
+ * どの項目を押すかを同じ印で示す。食べるは持ち物・デイリー依頼はデイリー依頼・島民レベルは島民レベル・身に付けるは着せ替え・
+ * 図鑑はクッキング（図鑑はクッキングの画面の札。VU-22）。趣味を選ぶ・アプリの棚（売店）は1つの項目に決まらないので印を出さない
+ * @param story 物語の欄
+ * @param full 食べる手順で元気が満タンか（`eatFull`）
+ * @return 印を付ける項目（無ければ null）
+ */
+export function menuAim(story: StoryNow | null | undefined, full = false): MenuAim | null {
+  if (hudAim(story, full) !== "menu") return null;
+  if (boardStepOf(story)?.board === "bag") return "bag";
+  const st = story ? bandStep(story) : null;
+  if (!st) return null;
+  const MENU_OF: Readonly<Record<string, MenuAim>> = { "open:daily": "daily", "open:level": "level", "open:book": "cook" };
+  if (Object.hasOwn(MENU_OF, st.step)) return MENU_OF[st.step];
+  if (kindOf(st.step) === "wear") return "wear";
   return null;
 }
 
@@ -371,7 +561,8 @@ export function wearStart(story: StoryNow | null | undefined, keys: readonly str
  * **物語の先生の一言（終えた会話の最後の1行）を、決めるボタンに借りないか。** 帯の手順が板でする手順（食べる）か、島に
  * 行き先を持つ導入クエストの行動・行き先の手順（レシピを買う・市場へ行く…）なら借りない。決めるボタンは、いまの手順の
  * 1つだけ（VU-43）。第4話「レシピを買う」で、レシピ屋の前に立つフレッドの「フレッドと話す」が決めるボタンに残り、
- * レシピ屋に入れなかった（通しのプレイ 2026-12-15）。歩き回る手順（料理を作る・40回）は行き先を1つに決めないので借りる
+ * レシピ屋に入れなかった（通しのプレイ 2026-12-15）。料理を作る手順（パスタ・料理の課題）のあいだも借りない（決めるボタンは
+ * 「料理を作る」の1つ。まとめ役の決定 2026-12-16 の3）
  * @param story 物語の欄
  * @param here いまのようす
  * @return 借りないか
@@ -380,6 +571,7 @@ export function recallOff(story: StoryNow | null | undefined, here: Here): boole
   if (!story) return false;
   if (boardStepOf(story)) return true;
   const st = bandStep(story);
+  if (st && COOKING.test(st.step)) return true;
   if (!st || ROAM.test(st.step)) return false;
   const k = kindOf(st.step);
   if (k !== "guide" && k !== "go") return false;
@@ -400,4 +592,138 @@ export function wantOff(story: StoryNow | null | undefined, here: Here, w: { kin
   if (!w || !story) return false;
   const side = w.kind === "recall" || (w.kind === "talk" && w.st?.step !== bandStep(story)?.step);
   return side && recallOff(story, here);
+}
+
+/* ======================================================= 8. 撮る手順で、撮れる名所が0のとき（布の所へ） */
+
+/** 口の名所写真家の欄のうち、ここが読む所（`photo.ts` の `photoView`。`screens/place/fields4.ts` の `Tower4View`） */
+export type PhotoNow = { ready: boolean; pool?: number; veils?: readonly { id: string; state: "veil" | "story" }[] };
+
+/** 撮れる名所が0で、布をかぶった名所へ案内するときの帯の1行 */
+export const VEIL_BAND = "名所の布を外しに行く";
+
+/** 案内の先: 布をかぶった名所（名所の予定地の id と立つ点）か、布を外した名所の物語の次の手順 */
+export type VeilLead = { kind: "veil"; id: string; at: [number, number] } | { kind: "step"; st: StepNow };
+
+/**
+ * **撮る手順で、撮れる名所が0のときの案内**（V-F01-1・決定の記録 0092。オーナーの指摘 ⑫「何をすればよいか分からない」）。
+ * 帯の手順が名所写真家で撮る手順（第5話〈名所写真家〉の `media1`・第5話で美食家を選んだ人の第6話の `media2`）で、島に名所が
+ * 建っているのに撮れる名所（口の `pool`。本人が布を外して物語を終えた名所）が0なら、展望台では撮れない（`no-landmark`）。
+ * 展望台を指したままにせず、帯・印・「いまやること」は次の1つを指す（VU-43「次にやることはいつも1つ」）:
+ * - 布を外して物語の途中の名所があれば、その物語の次の手順（物語の続きは帯から進める。`Isle4.tsx` の予定地を押したとき）
+ * - なければ、布をかぶった名所のうち建つ順の頭の1つ（押すと「布を外す」が出る区画の、立つ点）
+ * 名所が1つも建っていない島（VS-14。展望台で待つ）・撮れる名所がある・口が `pool` を返さない・撮る手順でないときは null。
+ * @param story 物語の欄
+ * @param photo 口の名所写真家の欄
+ * @return 案内の先（無ければ null）
+ */
+export function veilLead(story: StoryNow | null | undefined, photo: PhotoNow | null | undefined): VeilLead | null {
+  const st = story ? bandStep(story) : null;
+  if (!story || !st || !photo?.ready || photo.pool !== 0) return null;
+  const shoot = (st.step === "k77:media1" && st.chapter === "c5p") || (st.step === "k77:media2" && story.done.includes("c5g"));
+  if (!shoot) return null;
+  const veils = photo.veils ?? [];
+  for (const v of veils) {
+    const next = v.state === "story" ? story.open.find((x) => x.chapter === `landmark:${v.id}`) : undefined;
+    if (next) return { kind: "step", st: next };
+  }
+  for (const v of veils) {
+    const at = v.state === "veil" ? ISLAND4.plotSites.find((p) => p.id === v.id)?.stand : undefined;
+    if (at) return { kind: "veil", id: v.id, at: [at[0], at[1]] };
+  }
+  return null;
+}
+
+/**
+ * 案内の先の帯の1行（布の所は `VEIL_BAND`、物語の続きはその手順の一言）。
+ * @param v 案内の先
+ * @return 1行
+ */
+export function veilBand(v: VeilLead): string {
+  return v.kind === "veil" ? VEIL_BAND : (actOf(v.st) ?? VEIL_BAND);
+}
+
+/**
+ * 案内の先の行き先（布の所は立つ点、物語の続きはその手順の行き先）。
+ * @param v 案内の先
+ * @param here いまのようす
+ * @param done 終えた章
+ * @return 行き先（無ければ null）
+ */
+export function veilAim(v: VeilLead, here: Pick<Here, "district" | "points" | "need">, done: readonly string[] = []): Aim | null {
+  return v.kind === "veil" ? { route: v.at, at: v.at } : aimOf(v.st, here, done);
+}
+
+/* ======================================================= 9. 2つ目の街へ旅に出す手順で、行ける街が1つのとき（レシピ屋へ） */
+
+/** 口の旅歩きの欄のうち、ここが読む所（`api4.ts` の `Travel4` の `cities`。`open` は持っていて、旅歩きのレベルも届いている街） */
+export type TravelNow = { cities: readonly { id: string; open: boolean }[] };
+
+/** 行ける街が1つで、レシピ屋へ案内するときの帯の1行（乗り場の影絵を押したときの知らせ「レシピ屋で行き先を買うと行けます」と同じ言葉） */
+export const TRIP_BAND = "レシピ屋で行き先を買う";
+
+/** 案内の先: レシピ屋（行き先の棚から買う）か、買った行き先の物語の次の手順 */
+export type TripLead = { kind: "shop" } | { kind: "step"; st: StepNow };
+
+/**
+ * **2つ目の街へ旅に出す手順で、行ける街が1つのときの案内**（V-C02-2・決定の記録 0092・物語の仕様 表4-4 の注「スコピエを含む
+ * ほかの行き先はレシピ屋で買う」）。帯の手順が第5話の `k77:trip2city` で、乗り場で選べる街（口の `open`）が1つ以下なら、乗り場では
+ * 2つ目の街へ出せない（ほかの街は影絵で、選んであるのは行ったことのあるティラナ）。乗り場を指したままにせず、帯・印・「いまやること」・
+ * 施設のボタンは次の1つを指す（VU-43「次にやることはいつも1つ」。撮れる名所が0のときの `veilLead` と同じ形）:
+ * - レシピ屋で買って、物語の途中の行き先があれば、その物語の次の手順（乗り場のタカシおじさんと話す・思い出を見る…。表4-4）
+ * - なければ、レシピ屋（行き先の棚から買う）
+ * 選べる街が2つ以上・口が旅の欄を返さない・ほかの手順のときは null（乗り場のまま）。
+ * 長い回（2026-12-16・版 609dd33c）は、乗り場でティラナへ出して1つの旅枠をふさぎ、施設のボタンが乗り場だけに絞られていて
+ * レシピ屋にも入れず、第5話のこの手順で止まった
+ * @param story 物語の欄
+ * @param travel 口の旅歩きの欄
+ * @return 案内の先（無ければ null）
+ */
+export function tripLead(story: StoryNow | null | undefined, travel: TravelNow | null | undefined): TripLead | null {
+  const st = story ? bandStep(story) : null;
+  if (!story || st?.step !== "k77:trip2city" || !travel) return null;
+  if (travel.cities.filter((c) => c.open).length >= 2) return null;
+  const next = story.open.find((x) => x.chapter.startsWith("trip:"));
+  return next ? { kind: "step", st: next } : { kind: "shop" };
+}
+
+/**
+ * 案内の先の帯の1行（レシピ屋は `TRIP_BAND`、物語の続きはその手順の一言）。
+ * @param v 案内の先
+ * @return 1行
+ */
+export function tripBand(v: TripLead): string {
+  return v.kind === "shop" ? TRIP_BAND : (actOf(v.st) ?? TRIP_BAND);
+}
+
+/**
+ * 案内の先の行き先（レシピ屋はその場所、物語の続きはその手順の行き先）。
+ * @param v 案内の先
+ * @param here いまのようす
+ * @param done 終えた章
+ * @return 行き先（無ければ null）
+ */
+export function tripAim(v: TripLead, here: Pick<Here, "district" | "points" | "need">, done: readonly string[] = []): Aim | null {
+  if (v.kind === "step") return aimOf(v.st, here, done);
+  const p = placeOf("recipe");
+  return p ? { route: "recipe", at: p.at } : null;
+}
+
+/**
+ * **レシピ屋の板の最初の選び（行き先）。** レシピ屋へ案内しているとき（`tripLead` がレシピ屋）だけ、行き先の棚のうちコインで買える
+ * 最初の街を選んだ形で開く（画面の下の1つのボタンが「買う」。第4話の `recipeStart` と同じ形）。買えるものが無ければ最初の街
+ * @param story 物語の欄
+ * @param travel 口の旅歩きの欄
+ * @param shelf 並んでいる行き先（並びのまま）
+ * @param coins 持っているコイン
+ * @return 選ぶ街の id（選ばないなら null）
+ */
+export function tripStart(
+  story: StoryNow | null | undefined,
+  travel: TravelNow | null | undefined,
+  shelf: readonly { id: string; price: number }[],
+  coins: number,
+): string | null {
+  if (tripLead(story, travel)?.kind !== "shop") return null;
+  return (shelf.find((r) => r.price <= coins) ?? shelf[0])?.id ?? null;
 }

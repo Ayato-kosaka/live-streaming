@@ -46,11 +46,25 @@ export type View4 = {
   trial?: { events: string[] } | null;
   /** 物語（`story.ts` の `storyView`。物語の部品が入る前の口は返さない） */
   story?: Story4;
+  /** レシピ屋の3つの棚（`shelf.ts` の `shelfView4`。決定の記録 0092。閉じた趣味の棚は空） */
+  shelf?: Shelf4;
   /** 島民レベルの表（1 から、いまのレベルの5つ先まで。`level.ts` の `levelRows4`。VU-27） */
   levels?: LevelRow4[];
   /** 持ち物（全種類を1つの欄で。新しく手に入れた順。`bagview.ts` の `bagView4`。VU-31） */
   bag?: { items: BagItem4[] };
 };
+
+/** レシピ屋の棚（`shelf.ts` の `ShelfView4`）。買うと中身の物語が始まる */
+export type Shelf4 = {
+  cook: { id: string; level: number; price: number }[];
+  travel: { id: string; name: string; level: number; price: number }[];
+  gourmet: { id: string; name: string; city: string; rarity: string; level: number; price: number }[];
+};
+
+/** 島民レベルの画面の「使えるようになる機能」の鍵（`level.ts` の `Feature4`） */
+export type Feature4 =
+  | "gather" | "book" | "wear" | "store" | "recipe" | "market"
+  | "rest" | "edit" | "daily" | "buffs" | "pet-wear";
 
 /** 島民レベルの表の1行（`level.ts` の `LevelRow4`）。端末で式を組み直さない */
 export type LevelRow4 = {
@@ -59,8 +73,8 @@ export type LevelRow4 = {
   hobbies: Hobby4[];
   /** 選ぶ段なら "one"（選んだ1つ・選ぶ前は候補）・残りの1つなら "other" */
   pick: "one" | "other" | null;
-  /** 使えるようになる機能（#1846 の答えまで空） */
-  features: string[];
+  /** 使えるようになる機能（`level.ts` の `FEATURES4`。物語の順。VU-65） */
+  features: Feature4[];
   /** スタミナの上限（前 → 後） */
   stamina: { from: number; to: number };
   /** 上がったときのコイン */
@@ -118,6 +132,8 @@ export type Story4 = {
   open: StoryStep4[];
   /** 終えた章 */
   done: string[];
+  /** 始めた中身の物語（`<種類>:<中身の id>`。始めた順。決定の記録 0092） */
+  items?: string[];
   /**
    * 出した「初めて起きたときの1行」の名前（VS-26。`story.ts` の `TIP_NAMES` のうち記録のあるもの）。
    * 1行を出したら `{type: "story.tip", tip}` を1回送る（1人1回。端末をまたいで守る）
@@ -162,7 +178,8 @@ export type Travel4 = {
   level: number;
   slots: number;
   trips: { slot: string; city: string | null; ride: string | null; startedAt: number; endsAt: number; ready: boolean; old: boolean }[];
-  cities: { id: string; name: string; lv: number; open: boolean; rares: { have: number; of: number } }[];
+  /** `open` は行けるか（習熟度が届き、持っている）。`owned` は持っているか（レシピ屋で買って物語を終えた。決定の記録 0092） */
+  cities: { id: string; name: string; lv: number; open: boolean; owned?: boolean; rares: { have: number; of: number } }[];
   rides: { id: Ride4; name: string; min: number; lv: number; open: boolean }[];
   /** 決まりの表（`content/game.ts`）に無い、都市でしか出ない素材と新しい珍品の名前（珍品の絵が無ければ `art` は null） */
   names?: { foods: Record<string, string>; rares: Record<string, { name: string; art: string | null }> };

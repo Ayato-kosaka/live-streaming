@@ -7,13 +7,13 @@
  * `serve.ts` の `syncCard4`。本番の行き先で、キャラクターを持つ人の分だけ）。
  *
  * - 品は、図鑑に自分で載せた手に持つ絵のある対象だけ（`bookview.ts` の `canWear4`）。外れた品は写さない
- * - ペットは迎えた子だけ。迎えていない子の字は写さない
+ * - ペットは迎えた子だけ。迎えていない子の字は写さない。ペットの趣味が閉じていれば写さない（`petShown4`）
  * - キャラクターの書類に写す欄は `wearing.item`（品の鍵・手に持つ絵・位置と大きさ）と
  *   `wearing.pet`（ペットの id）。無いときは null。**`wearing.dish` は書かない**（いまの版の
  *   アラートが読む欄。切り替えのあとにアラートが新しい2欄を読むまで、いまの絵を保つ。R55）
  */
 
-import {canWear4, holdArt4, type Hold4} from "./bookview";
+import {canWear4, holdArt4, petShown4, type Hold4} from "./bookview";
 import {type Json} from "./engine";
 import {isObj, type Life4} from "./shape";
 
@@ -39,8 +39,7 @@ export function alertCard4(s: Life4): Card4 {
   const w = s.wear ?? {item: null, pet: null, x: 0, y: 0, s: 0};
   const item = typeof w.item === "string" && canWear4(s, w.item) ?
     w.item : null;
-  const pet = typeof w.pet === "string" && (s.pets ?? []).includes(w.pet) ?
-    w.pet : null;
+  const pet = petShown4(s, w.pet) ? w.pet as string : null;
   return {item, hold: item ? holdArt4(item) : null, pet,
     x: w.x, y: w.y, s: w.s};
 }

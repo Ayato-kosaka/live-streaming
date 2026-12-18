@@ -147,14 +147,8 @@ export const ART: Record<string, Art> = {
   "rock-a": spriteArt("rock-large", 30),
   "rock-b": spriteArt("rock-small", 14),
   "pot-plant": spriteArt("pot-plant", 24),
-  "villager-a": spriteArt("villager-female-a", 52),
-  "villager-b": spriteArt("villager-male-b", 52),
-  "villager-c": spriteArt("villager-female-d", 52),
-  "villager-d": spriteArt("villager-male-e", 52),
-  "villager-e": spriteArt("villager-female-c", 52),
-  "villager-f": spriteArt("villager-male-a", 52),
-  "sit-a": spriteArt("villager-female-b-sit", 40),
-  "sit-b": spriteArt("villager-male-c-sit", 40),
+  /* 前の島の箱型の人形（`/sprites/villager-*`）は、歩く画面では借りない。人の姿は描いた絵か視聴者さんのキャラクターの絵だけ
+     （ベンチに座る人は下の `WINTER` の `sit-*`。見本の歩く人は名簿の絵。`walkers.ts` の `mockBotIcons`） */
 };
 
 /*
@@ -176,6 +170,24 @@ export const K_TREE = 0.23;
 export const K_PROP = 0.125;
 /** 案内鳥（`npc-guide`）。背 36 前後（施設の主の 44 と、おつかいの小鳥の 29 のあいだ） */
 const K_GUIDE = 0.14;
+
+/**
+ * **島のくらし Ver.4 の島だけが置く店構えと乗り場のバスの背**（足元まで。ワールド単位）。主人公の背（60。以下 P）を物差しにする
+ * （決定の記録 0095・`docs/island-design.md` 2章 表2-1）。縮尺は背から決める（描き直して画素が変わっても、映る背はこのまま）。
+ * いまの島（`islands/balkans.ts`）はどれも置かない。
+ *
+ * - 焼き場の店構え（スコピエの2軒。幅の狭い焼き台の小屋）: 背 1.97P。軒の下の縁が 1.18P・売り口の上の梁が 0.98P。幅 53 で、
+ *   西の店は市場の橋のたもとと店の戸口のあいだ（82）、東の店は戸口に立つ主人公と市場の札のあいだ（56）に収まる
+ * - 大通りの店構え（環状の大通り・大通りのカフェ）: 戸口の無いテラス席と看板（背 0.77P）。後ろの建物の1階の戸口と窓を隠さない低さ
+ * - 乗り場の前に停めるバス: 背 2.17P。そばに立つ主人公の頭が窓の段の下の縁に届く（窓の段を下げた Ver.4 の絵。
+ *   おつかいの演出と板の絵の `errand-coach` は前の絵のまま）
+ */
+export const H4: Readonly<Record<string, number>> = {
+  "eatery-bazaar": 118,
+  "eatery-newtown": 46,
+  "eatery-oldtown": 46,
+  "errand-coach-v4": 130,
+};
 
 /** 借りる絵: 表紙の島のスプライト（`sprite`）か、遊ぶ島の目録のいまの絵（`game`）。`flat` は幅で合わせる平らな絵 */
 type Borrow = { sprite: string } | { game: string; flat?: boolean };
@@ -205,11 +217,16 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
   ["errand-birdhouse", K_TOWN, 122, 44, { game: "errand-post" }],
   /* 売店（市場の買い取り台を置く建物。LIDL 風の平屋の箱型の店で、看板はあやとステッカーのロゴ。会社の名前・ロゴは描かない）。届くまでは街の家の絵を借りる */
   ["discount-store", K_TOWN, 120, 140, { sprite: "hall-museum" }],
-  /* 施設の主（実際に出会った2人）と物語の先生2人（`keepers.ts`）。届くまでは住人の仮の姿を借りる（住人の背 46 より少し高い） */
-  ["npc-fred", K_PROP, 52, 26, { sprite: "villager-male-d" }],
-  ["npc-nextlevel", K_PROP, 52, 26, { sprite: "villager-male-f" }],
-  ["npc-takashi", K_PROP, 52, 26, { sprite: "villager-male-b" }],
-  ["npc-chef", K_PROP, 52, 26, { sprite: "villager-male-c" }],
+  /* 施設の主（実際に出会った2人）と物語の先生2人（`keepers.ts`。住人の背 46 より少し高い）。借りる絵は無い（目録の行が
+     消えたら描かない。案内鳥と同じ）。前は前の島の箱型の人形を借りていて、本番に出ない姿の控えが残っていた（2026-12-16） */
+  ["npc-fred", K_PROP, 52, 26, { game: "npc-fred" }],
+  ["npc-nextlevel", K_PROP, 52, 26, { game: "npc-nextlevel" }],
+  ["npc-takashi", K_PROP, 52, 26, { game: "npc-takashi" }],
+  ["npc-chef", K_PROP, 52, 26, { game: "npc-chef" }],
+  /* ベンチに座る人（にぎわい。`scene.ts` の座る人）。冬服の2頭身の座り姿が目録に届いた日から置く。借りる絵は無い
+     （前は前の島の夏服の箱型の人形を表に持ち、置かないのに歩く画面の先読みで読んでいた） */
+  ["sit-a", K_PROP, 40, 26, { game: "sit-a" }],
+  ["sit-b", K_PROP, 40, 26, { game: "sit-b" }],
   /* 案内鳥（乗り場の広場。`keepers.ts`）。絵は送り状の案内鳥（`/tip/bird-receive.webp`。名札の `/tip/bird-s.webp` と同じ立ち姿）。
      借りる絵は無い（おつかいの小鳥は別の役。目録の行が消えたら描かない。G-79） */
   ["npc-guide", K_GUIDE, 36, 39, { game: "npc-guide" }],
@@ -271,9 +288,9 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
   ["string-lights-depth", K_PROP, 80, 30, { sprite: "lantern" }],
   /* 島のくらし Ver.4 の島（`v4/island4.ts`）だけが置く物。飲食店の店構え（地区ごと）・休む場所のベンチ・乗り場の停留所・
      展望台・揺する木・掘る所（V-D05-9）。いまの島（`islands/balkans.ts`）は置かない */
-  ["eatery-bazaar", K_PROP, 96, 80, { game: "market-stall-1" }],
-  ["eatery-newtown", K_PROP, 96, 80, { game: "market-stall-2" }],
-  ["eatery-oldtown", K_PROP, 84, 80, { game: "market-stall-3" }],
+  ["eatery-bazaar", K_PROP, H4["eatery-bazaar"], 55, { game: "market-stall-1" }],
+  ["eatery-newtown", K_PROP, H4["eatery-newtown"], 95, { game: "market-stall-2" }],
+  ["eatery-oldtown", K_PROP, H4["eatery-oldtown"], 91, { game: "market-stall-3" }],
   ["rest-bench", K_PROP, 46, 60, { game: "bench" }],
   ["bus-stop", K_PROP, 84, 70, { sprite: "signpost-flags" }],
   ["lookout-deck", K_PROP, 70, 84, { game: "pergola" }],
@@ -300,6 +317,24 @@ const WINTER_SIZE = new Map<string, { h: number; w: number }>();
 for (const [key, k, h, w, b] of WINTER) {
   WINTER_SIZE.set(key, { h, w });
   ART[key] = hasGameArt(key) ? game(key, k) : borrow(b, h, w);
+}
+
+/**
+ * 島のくらし Ver.4 の市場の屋台（`v4/island4.ts` の `STALLS`）。幕の下の縁が主人公の背の 1.1 倍より上に来る縮尺
+ * （主人公の背の約 1.9 倍。決定の記録 0095）。いまの島（`islands/balkans.ts`）は同じ絵を前の縮尺のまま置くので、鍵を分ける
+ */
+export const K_STALL4 = 0.2;
+/** いまの島の屋台の鍵 → Ver.4 の島の屋台の鍵 */
+export const STALL4: Readonly<Record<string, string>> = {
+  "market-stall-veg": "market-stall-veg-v4",
+  "market-stall-dairy-honey": "market-stall-dairy-honey-v4",
+  "market-stall-bakery": "market-stall-bakery-v4",
+};
+for (const [key, v4] of Object.entries(STALL4)) ART[v4] = { ...ART[key], k: (ART[key].k * K_STALL4) / K_PROP };
+/* Ver.4 の島の店構えと乗り場のバス（`H4`）。絵が届いていない鍵は、借りた絵（`WINTER`）のまま */
+for (const [key, h] of Object.entries(H4)) {
+  const e = GAME[key];
+  if (e?.src) ART[key] = { ...game(key, K_PROP), k: h / (e.h * e.anchor[1]) };
 }
 
 /** 表の背と幅（ワールド単位。表に無い鍵は null）。飾りの背を見る道具（`tools/sprites/gamedef.mjs` の畑の南の帯）が読む */
@@ -346,12 +381,15 @@ export function unplaced(key: string): boolean {
  * 届くまでは借りた絵を**その家の背（`h`）に合わせて**描く（引きの家の矩形 `[x − w/2, y − h, x + w/2, y]` と食い違わない）。
  * 鍵が目録に無い家は、いまの家のスプライト（`sprite`。統合の最後に消える欄）で描く
  */
-export function townArt(h: HouseDef): Art {
+export function townArt(h: HouseDef, fitW?: number): Art {
   /* 絵の背（足元まで）を、定義の背 `h` に合わせる（G-130。建物は2倍で、背は定義が持つ） */
   if (hasGameArt(h.art)) {
     const e = GAME[h.art];
-    /* 縮尺は背から決まる（目録の `k` より先。絵を描き直して画素が変わっても、映る背は定義の `h` のまま） */
-    const k = h.h / (e.h * e.anchor[1]);
+    /*
+     * 縮尺は背から決まる（目録の `k` より先。絵を描き直して画素が変わっても、映る背は定義の `h` のまま）。
+     * 区画の幅（`fitW`。Ver.4 の島の `LOT_W4`）を持つ家は、幅がそれを超えるとき区画に収まるまで縮める（`town4Art` と同じ）
+     */
+    const k = Math.min(h.h / (e.h * e.anchor[1]), fitW ? fitW / e.w : Infinity);
     return { ...game(h.art, k), k };
   }
   const b = WINTER.find((r) => r[0] === h.art)?.[4];
@@ -365,10 +403,14 @@ export function townArt(h: HouseDef): Art {
  * 縮尺は背から決まる（`townArt` と同じ。絵を描き直して画素が変わっても、映る背は定義の `h` のまま）。
  * 絵の担当が目録に行を足すだけで、その鍵の物だけが絵に替わる（コードは直さない）
  */
-export function town4Art(key: string, h: number): Art | null {
+export function town4Art(key: string, h: number, fitW?: number): Art | null {
   if (!hasGameArt(key)) return null;
   const e = GAME[key];
-  const k = h / (e.h * e.anchor[1]);
+  /*
+   * 区画の幅（`fitW`。`island4.ts` の `LOT_W4`）を持つ施設は、背から決めた幅がそれを超えるとき、その幅に収まるまで縮める。
+   * 縦横の比が注文より横に長い絵（第3便のカフェ・乗り場）が、隣の建物と通りに重ならないように（背が低くなる）
+   */
+  const k = Math.min(h / (e.h * e.anchor[1]), fitW ? fitW / e.w : Infinity);
   return { ...game(key, k), k };
 }
 
