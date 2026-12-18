@@ -1,0 +1,35 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "upload__zfr-w1216-v5vids__cas",
+ "mode": "upload",
+ "dest": "upload/zfr-w1216-v5vids/cas",
+ "video": null,
+ "channel": null,
+ "request": "shorts/upload/zfr-w1216-v5vids.json",
+ "status": "ok",
+ "stages": {
+  "cas": "ok"
+ },
+ "counts": {
+  "files": 2
+ },
+ "bytes": {
+  "plain": 3282,
+  "tar_gz": 1781,
+  "encrypted": 1792
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1792,
+   "sha256": "784ee82649e4055b69804bbef4f0f2d316cd83405ec1e18133d17cd6bdde5dd8"
+  }
+ ],
+ "hmac_sha256": "d9167317fcb0799e061b644530db02445e02951b767e1754bed19ea9ebaa650b",
+ "pubkey_sha256": "fb34c247e5d99b58fbc247e879dca9cd90052d50ef01e0c969f38a3ac0bcbdb3",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50210400876",
+ "created_at": "2026-12-18T02:34:46+00:00",
+ "nonce": "a04b9ccba5130399784a6617",
+ "action": "cas"
+}
