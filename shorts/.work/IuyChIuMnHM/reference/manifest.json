@@ -1,0 +1,47 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "IuyChIuMnHM__reference",
+ "mode": "reference",
+ "dest": "IuyChIuMnHM/reference",
+ "video": "IuyChIuMnHM",
+ "channel": null,
+ "request": "shorts/requests/w1218-bday-reference-cheethann3-1.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "captions": "ok",
+  "audio": "ok",
+  "visual": "ok",
+  "whisper": "ok",
+  "structure": "ok"
+ },
+ "counts": {
+  "sheets": 6,
+  "caption_segments": 38,
+  "transcript_segments": 3,
+  "cuts": 23,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 20
+ },
+ "bytes": {
+  "plain": 2512419,
+  "tar_gz": 2423693,
+  "encrypted": 2423696
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 2423696,
+   "sha256": "f3c7376ab8a9193e14c86cafe9094645b50007752527e61142decaf135d96f25"
+  }
+ ],
+ "hmac_sha256": "5f14159c155b5f60f6a31ee3a351c6066472085fca13eb25adbad7960236763c",
+ "pubkey_sha256": "8aca08929f20f07ad94420ad7f6835d9fd908893228301de989e8d5832e9983f",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50196778571",
+ "created_at": "2026-12-18T01:04:30+00:00"
+}
