@@ -1,0 +1,145 @@
+{
+ "_meta": {
+  "何か": "アテネのガイドブックの面（/travel/greece/athens）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
+  "行く前": "行っていない街なので、カード・話・一言は無い（行ったら足す）",
+  "どんな街": "問いは日本語の頁がアテネを語る3つ（材料の about.why_src）。前の街の問いを写していない。お金・言葉は入れない",
+  "題": "「アテネ観光ガイド」が頭（docs/island-misses.md #332・#333）",
+  "キャッチ": "型3『◯◯』と称えられた街（docs/guide-copy.md 2章）。手本にした人の文言: 「『ドナウの真珠』と称えられる歴史都市ブダペスト」",
+  "人物像": "読む人で決めた（安く回る個人旅行者。あやとの好みではない。#326）"
+ },
+ "title": "アテネ観光ガイド【2026年】見どころマップ・やりたいこと・グルメ｜ギリシャ",
+ "description": {
+  "text": "ギリシャの首都アテネの観光ガイド。見どころマップと、やりたいこと{todo}つ（アクロポリス、古代アゴラ、プラカの散歩、リカヴィトスの丘）、スブラキとムサカとメゼ。",
+  "facts": []
+ },
+ "persona": [
+  "ヨーロッパを周る20〜30代の個人旅行者。アテネに何日いて、何を見るか決めかねている（いちばん大事な読み手）",
+  "アクロポリスの入場券と、時間指定の取りかたを知りたい人",
+  "スニオン岬やエギナ島への日帰りを探している人"
+ ],
+ "terms": [
+  "アテネ 観光",
+  "アテネ 見どころ",
+  "アテネ 地図",
+  "アテネ 観光 モデルコース",
+  "アテネ アクロポリス チケット"
+ ],
+ "published": "2026-12-17",
+ "cover": {
+  "catch": 0
+ },
+ "cards": {},
+ "say": {},
+ "items": {},
+ "about": {
+  "democracy": {
+   "q": "なぜ「民主主義の発祥地」？",
+   "icon": "plaza"
+  },
+  "acropolis": {
+   "q": "丘の上の神殿は何だった？",
+   "icon": "castle"
+  },
+  "capital": {
+   "q": "いつから首都？",
+   "icon": "museum"
+  }
+ },
+ "areas": {
+  "syntagma": {
+   "color": "#ffd98a",
+   "plan": [
+    2,
+    1,
+    2
+   ]
+  },
+  "acropolis": {
+   "color": "#d9ccf5",
+   "plan": [
+    3,
+    1,
+    2
+   ]
+  },
+  "plaka": {
+   "color": "#ffc4d2",
+   "plan": [
+    1,
+    1,
+    2
+   ]
+  },
+  "kolonaki": {
+   "color": "#bfe8c9",
+   "plan": [
+    2,
+    1,
+    2
+   ]
+  }
+ },
+ "summary": {
+  "season": {
+   "icon": "sun",
+   "value": "春と晩秋",
+   "lead": "冬は観光の客が少ない低い季節",
+   "to": "#guide-season"
+  },
+  "safety": {
+   "icon": "key",
+   "value": "スリに注意",
+   "lead": "地下鉄とシンタグマ広場が多い",
+   "to": "#guide-safety"
+  },
+  "budget": {
+   "icon": "wallet",
+   "label": "乗り物の目安",
+   "value": "1回1.20ユーロ",
+   "lead": "90分有効で乗り換え自由",
+   "to": "#budget"
+  },
+  "transit": {
+   "icon": "bus",
+   "value": "地下鉄は3路線",
+   "lead": "5時30分から0時30分",
+   "to": "#guide-transit"
+  }
+ },
+ "guides": {
+  "airport": {
+   "icon": "plane",
+   "lead": "空港から市内まで片道9ユーロ"
+  },
+  "transit": {
+   "icon": "bus",
+   "lead": "90分有効の1回券"
+  },
+  "pay": {
+   "icon": "currency",
+   "lead": "通貨はユーロ"
+  },
+  "safety": {
+   "icon": "key",
+   "lead": "地下鉄とシンタグマ広場のスリに注意"
+  },
+  "sim": {
+   "icon": "sim",
+   "lead": "5Gが使える"
+  },
+  "phrases": {
+   "icon": "phrase"
+  }
+ },
+ "season": {
+  "lead": "歩きやすいのは春と晩秋"
+ },
+ "pack": {
+  "passport": "passport",
+  "cash": "coin",
+  "shoes": "shoes",
+  "warm": "jacket",
+  "bag": "bottle",
+  "insurance": "firstaid"
+ }
+}
