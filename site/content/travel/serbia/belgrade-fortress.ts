@@ -17,7 +17,15 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "description": "2026年12月、セルビアのベオグラード要塞を歩いた配信者あやとの記録。広い川の眺め、ぬめる洞窟と崖、外に並ぶ戦車と戦闘機、その先にいたティラノサウルスまで。",
  "lead": "セルビアにいられるのがあと2日になって、セルビアと言えばここ、のベオグラード要塞へ行った日の記録です。広い川を見下ろして、戦車と戦闘機の並ぶ要塞を歩いていくと、その先にティラノサウルスがいました。",
- "cover": null,
+ "cover": {
+  "src": "/travel/serbia/belgrade/fortress-wall-960.webp",
+  "srcSet": "/travel/serbia/belgrade/fortress-wall-480.webp 480w, /travel/serbia/belgrade/fortress-wall-960.webp 960w",
+  "w": 960,
+  "h": 730,
+  "alt": "ベオグラード要塞のれんがの城壁に、大きなセルビアの国旗が掛かっている（2026年12月10日）",
+  "day": "2026-12-10",
+  "v": "Bh9SiYFRLiY"
+ },
  "items": 0,
  "streams": {
   "country": "serbia",
@@ -62,6 +70,17 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
     },
     {
      "text": "この日の気温は6度。先週はマイナス6度の日もあったので、歩けるだけましです。"
+    },
+    {
+     "photo": {
+      "src": "/travel/serbia/belgrade/fortress-wall-960.webp",
+      "srcSet": "/travel/serbia/belgrade/fortress-wall-480.webp 480w, /travel/serbia/belgrade/fortress-wall-960.webp 960w",
+      "w": 960,
+      "h": 730,
+      "alt": "ベオグラード要塞のれんがの城壁に、大きなセルビアの国旗が掛かっている（2026年12月10日）",
+      "day": "2026-12-10",
+      "v": "Bh9SiYFRLiY"
+     }
     }
    ],
    "keyword": {
@@ -103,6 +122,17 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
     },
     {
      "text": "前の日のほうが天気が良かったので、少し悔しい景色でした。"
+    },
+    {
+     "photo": {
+      "src": "/travel/serbia/belgrade/fortress-river-960.webp",
+      "srcSet": "/travel/serbia/belgrade/fortress-river-480.webp 480w, /travel/serbia/belgrade/fortress-river-960.webp 960w",
+      "w": 960,
+      "h": 1280,
+      "alt": "要塞の上から見下ろした、れんがの堀と、その先に広がる川（2026年12月10日）",
+      "day": "2026-12-10",
+      "v": "Bh9SiYFRLiY"
+     }
     }
    ],
    "scene": {
@@ -120,6 +150,17 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "body": [
     {
      "text": "崖のそばの柵から川が見えますが、前の日の大雨で足元が濡れていて、高所恐怖症が出るほど怖かったです。"
+    },
+    {
+     "photo": {
+      "src": "/travel/serbia/belgrade/fortress-gate-960.webp",
+      "srcSet": "/travel/serbia/belgrade/fortress-gate-480.webp 480w, /travel/serbia/belgrade/fortress-gate-960.webp 960w",
+      "w": 960,
+      "h": 1280,
+      "alt": "要塞の門をくぐる、石畳のトンネル（2026年12月10日）",
+      "day": "2026-12-10",
+      "v": "Bh9SiYFRLiY"
+     }
     },
     {
      "text": "要塞の中で電波が途切れて、配信の映像が止まってしまいました。"
@@ -142,7 +183,29 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
      "text": "大砲の筒をのぞくと、中はゴミだらけでした。"
     },
     {
+     "photo": {
+      "src": "/travel/serbia/belgrade/fortress-cannons-960.webp",
+      "srcSet": "/travel/serbia/belgrade/fortress-cannons-480.webp 480w, /travel/serbia/belgrade/fortress-cannons-960.webp 960w",
+      "w": 960,
+      "h": 1280,
+      "alt": "城壁の下の堀に並ぶ、緑の大砲とミサイルの発射台（2026年12月10日）",
+      "day": "2026-12-10",
+      "v": "Bh9SiYFRLiY"
+     }
+    },
+    {
      "text": "ルーマニアの軍事博物館で見た戦車は本物っぽかったけれど、こちらはたぶん銅像だと思いました。"
+    },
+    {
+     "photo": {
+      "src": "/travel/serbia/belgrade/fortress-museum-960.webp",
+      "srcSet": "/travel/serbia/belgrade/fortress-museum-480.webp 480w, /travel/serbia/belgrade/fortress-museum-960.webp 960w",
+      "w": 960,
+      "h": 1280,
+      "alt": "軍事博物館の石造りの建物。入口の前に古い大砲が置いてある（2026年12月10日）",
+      "day": "2026-12-10",
+      "v": "Bh9SiYFRLiY"
+     }
     }
    ],
    "scene": {
@@ -166,6 +229,17 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
        "t": 4860,
        "date": "2026-12-10"
       }
+     }
+    },
+    {
+     "photo": {
+      "src": "/travel/serbia/belgrade/fortress-dino-960.webp",
+      "srcSet": "/travel/serbia/belgrade/fortress-dino-480.webp 480w, /travel/serbia/belgrade/fortress-dino-960.webp 960w",
+      "w": 960,
+      "h": 589,
+      "alt": "要塞の城壁の前の芝生に並ぶ、恐竜の模型（2026年12月10日）",
+      "day": "2026-12-10",
+      "v": "Bh9SiYFRLiY"
      }
     },
     {
@@ -200,6 +274,17 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "観光客向けの売店で、軍人みたいな帽子を見つけました。かっこいいけれど、かぶって歩いたら怖そうです。",
    "body": [
     {
+     "photo": {
+      "src": "/travel/serbia/belgrade/fortress-hats-960.webp",
+      "srcSet": "/travel/serbia/belgrade/fortress-hats-480.webp 480w, /travel/serbia/belgrade/fortress-hats-960.webp 960w",
+      "w": 960,
+      "h": 1280,
+      "alt": "要塞の近くの売店に積まれた、軍人みたいな帽子（2026年12月10日）",
+      "day": "2026-12-10",
+      "v": "Bh9SiYFRLiY"
+     }
+    },
+    {
      "text": "そのあとは、有名らしい通りへ歩いて向かいました。"
     }
    ],
@@ -211,7 +296,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-12-17",
- "updated": "2026-12-17",
- "hash": "1e92dfb68b46aca4"
+ "updated": "2026-12-18",
+ "hash": "c79c10dfd3533aa5"
 }
 /* END GUIDE */;

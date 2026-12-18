@@ -17,7 +17,15 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "description": "2026年12月、ベオグラードでDJIのマイクを探した配信者あやとの記録。カメラ屋で「どの店にも売ってない」と言われた日、現金のほうが安いと分かってATMを探し回った次の日、ハルバンクの手数料、買ったマイクの開封まで。",
  "lead": "チャンネル登録が2000人を突破した記念に、ベオグラードで配信用のマイクを買いに行った2日間の記録です。カメラ屋では「どの店に行っても売ってない」と言われ、次の日は現金を下ろすためにATMを探し回って、やっと手に入れました。",
- "cover": null,
+ "cover": {
+  "src": "/travel/serbia/belgrade/mic-box-960.webp",
+  "srcSet": "/travel/serbia/belgrade/mic-box-480.webp 480w, /travel/serbia/belgrade/mic-box-960.webp 960w",
+  "w": 960,
+  "h": 1280,
+  "alt": "買ったDJIのマイクの箱を手に持っている（2026年12月9日）",
+  "day": "2026-12-09",
+  "v": "aarhUj-otyI"
+ },
  "items": 0,
  "streams": {
   "country": "serbia",
@@ -141,6 +149,17 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
      "text": "テレビ撮影用のプロのライトも並ぶ店でした。"
     },
     {
+     "photo": {
+      "src": "/travel/serbia/belgrade/mic-shelf-960.webp",
+      "srcSet": "/travel/serbia/belgrade/mic-shelf-480.webp 480w, /travel/serbia/belgrade/mic-shelf-960.webp 960w",
+      "w": 960,
+      "h": 1280,
+      "alt": "郊外のプロショップの棚。撮影用のライトや三脚がずらりと並ぶ（2026年12月9日）",
+      "day": "2026-12-09",
+      "v": "aarhUj-otyI"
+     }
+    },
+    {
      "quote": {
       "q": "最悪や。やらかした。",
       "at": {
@@ -185,6 +204,17 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
     },
     {
      "text": "ハルバンクで1万2000ディナールを下ろしました。日本円で約1万8000円です。"
+    },
+    {
+     "photo": {
+      "src": "/travel/serbia/belgrade/mic-halkbank-960.webp",
+      "srcSet": "/travel/serbia/belgrade/mic-halkbank-480.webp 480w, /travel/serbia/belgrade/mic-halkbank-960.webp 720w",
+      "w": 720,
+      "h": 640,
+      "alt": "ベオグラードの通りに面したハルバンクの青い看板（2026年12月9日）",
+      "day": "2026-12-09",
+      "v": "aarhUj-otyI"
+     }
     }
    ],
    "scene": {
@@ -214,6 +244,17 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
      "text": "2年配信をしてきて、やっと音質が良くなります。"
     },
     {
+     "photo": {
+      "src": "/travel/serbia/belgrade/mic-box-960.webp",
+      "srcSet": "/travel/serbia/belgrade/mic-box-480.webp 480w, /travel/serbia/belgrade/mic-box-960.webp 960w",
+      "w": 960,
+      "h": 1280,
+      "alt": "買ったDJIのマイクの箱を手に持っている（2026年12月9日）",
+      "day": "2026-12-09",
+      "v": "aarhUj-otyI"
+     }
+    },
+    {
      "text": "近くの公園で開けようとすると、封がセロハンテープのようで、なかなか取れませんでした。"
     },
     {
@@ -228,7 +269,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-12-17",
- "updated": "2026-12-17",
- "hash": "367c1c125420632b"
+ "updated": "2026-12-18",
+ "hash": "2ab69eae7aaf428e"
 }
 /* END GUIDE */;
