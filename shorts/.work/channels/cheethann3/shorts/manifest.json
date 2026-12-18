@@ -5,10 +5,11 @@
  "dest": "channels/cheethann3/shorts",
  "video": null,
  "channel": "@cheethann3",
- "request": "shorts/requests/w1218-bday-channel-cheethann3-1.json",
- "status": "failed",
+ "request": "shorts/requests/w1218-bday-channel-cheethann3-2.json",
+ "status": "ok",
  "stages": {
-  "download": "failed"
+  "download": "ok",
+  "channel": "ok"
  },
  "counts": {
   "sheets": 0,
@@ -18,24 +19,24 @@
   "clips": 0,
   "clips_ok": 0,
   "clip_seconds": 0,
-  "channel_entries": 0,
-  "files": 2
+  "channel_entries": 60,
+  "files": 5
  },
  "bytes": {
-  "plain": 1197,
-  "tar_gz": 945,
-  "encrypted": 960
+  "plain": 51163,
+  "tar_gz": 11685,
+  "encrypted": 11696
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 960,
-   "sha256": "1aac78d7fc8052d204942baab437d7e56d616c35d996a9829e399eeb4b3f919a"
+   "bytes": 11696,
+   "sha256": "276863e66dfca20db846ebbc570502f36e371fc3f3e19ea48ad014344a5879b2"
   }
  ],
- "hmac_sha256": "ecbb7ea91ec9260894d6c7b0dbf8d496adc1bcb34e6249affeeb9be4691c2614",
+ "hmac_sha256": "581dea59e2e93109793c05fed777fc0f3ac06211a4c60996d6b8a0e443d9f9a7",
  "pubkey_sha256": "8aca08929f20f07ad94420ad7f6835d9fd908893228301de989e8d5832e9983f",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
- "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50191653916",
- "created_at": "2026-12-18T00:25:38+00:00"
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50193767176",
+ "created_at": "2026-12-18T00:53:54+00:00"
 }
