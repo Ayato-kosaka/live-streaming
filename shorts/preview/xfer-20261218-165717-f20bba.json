@@ -1,0 +1,24 @@
+{
+ "name": "xfer-20261218-165717-f20bba",
+ "place": "transfer",
+ "action": "up",
+ "files": [
+  {
+   "name": "00.json",
+   "bytes": 2422,
+   "sha256": "8579198a31782de84d38f916d5daba3c8df9df02697a32dbadb30432a84c1439"
+  },
+  {
+   "name": "01.txt",
+   "bytes": 664,
+   "sha256": "9b742df04fdd15d268fe4c6b80b500f4f0f2d30a7abcb84cccd04d1d0876ff48"
+  },
+  {
+   "name": "02.mp4",
+   "bytes": 19248125,
+   "sha256": "31a728995077ee206142f40f5cfec8409bc8df528690270dd188089a18b861b4"
+  }
+ ],
+ "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAtpQx4AIVCGobr2LkBvbi\nm/k2f+e0FV99ywds4JdqqQ3t4peWUSNgNlHosJZ6Wmi24NiMsPOAlE5hN/kbxt7B\nI4F6J6DYK4b+yHLQ3IfLWhmTjhz+TdEVMQq83divvCeySsawbZ1L5yZ3nvv7Dj95\nJm6xNGkCl4WEv3RmATXDiDK0F0O3Gm7CVO1jmEHE5DaIlwseYK2Ay5ZVW1jTBsek\nDjWzNF+cFPWvHS5ke8DJ2td2INaP6JQNzt+NZnnMFfLVukUnKQ7B14tufIyrWJW0\ndChTtLatpafSJzna7O/0/5CZrDqfVc3zIgKG39TCZV8gL7RULUzoX9x/NaYptqf9\n8i9KA0q5VpGO8dchfit8cj5RH3fRWtE9xHCqT6fg4eoVr+clx+OhPLKMmyCiAtK/\ncXFjKjXCEcUcnXeFeMafHfs1vzrCNu7Z3eiwgagbQk/txwgZCSu65HCyHWqCJk5+\nSZioPFcsf00J5IoEn0ytP2y1fnJVXRdXdnMdpDFC9kj9AgMBAAE=\n-----END PUBLIC KEY-----\n",
+ "nonce": "2b1c545434500b6be2539423"
+}
