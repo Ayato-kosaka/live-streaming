@@ -1324,7 +1324,14 @@ export const SHKODER: Guidebook = /* BEGIN GUIDE */
     "maps": "https://www.google.com/maps/search/?api=1&query=Kalaja+e+Lezh%C3%ABs",
     "km": 32
    }
-  ]
+  ],
+  "map": {
+   "mid": "1PaLJTtMVO-_tst1TrSQTBULd1QES1wI",
+   "title": "シュコドラ｜見たいもの",
+   "ll": "42.0487,19.4953",
+   "z": 15,
+   "pins": 13
+  }
  },
  "eat": {
   "kinds": [
@@ -2390,7 +2397,14 @@ export const SHKODER: Guidebook = /* BEGIN GUIDE */
     "km": 2.9,
     "went": false
    }
-  ]
+  ],
+  "map": {
+   "mid": "12qSkwvM8lZxuzIS0_IC5n2e2VeQbv1A",
+   "title": "シュコドラ｜食べたいもの",
+   "ll": "42.0637,19.5086",
+   "z": 14,
+   "pins": 4
+  }
  },
  "buy": {
   "items": [
@@ -2673,7 +2687,14 @@ export const SHKODER: Guidebook = /* BEGIN GUIDE */
     "roman": "Pastiçeri Enisi",
     "km": 2.9
    }
-  ]
+  ],
+  "map": {
+   "mid": "1NlD1DZ5L19TxboYL8z_Zd7hOOtpWq5g",
+   "title": "シュコドラ｜買いたいもの",
+   "ll": "42.0669,19.5087",
+   "z": 15,
+   "pins": 2
+  }
  },
  "videos": {
   "streams": {
@@ -3375,6 +3396,6 @@ export const SHKODER: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-17",
  "updated": "2026-12-18",
- "hash": "9d48e675b9da0da6"
+ "hash": "2e06f622ad31c387"
 }
 /* END GUIDE */;
