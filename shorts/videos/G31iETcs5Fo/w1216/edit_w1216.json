@@ -4,8 +4,10 @@
  "id": "G31iETcs5Fo-w1216",
  "style": "style_w1216.json",
  "sources": {
-  "f_fb62503d5d": {
-   "footage": "fb62503d5d"
+  "c2_04": {
+   "path": "/dev/shm/xmwork/art/04_p91_cup.mp4",
+   "watermark": "prism_live",
+   "t0": 180.0
   },
   "f_f48597eb63": {
    "footage": "f48597eb63"
@@ -59,11 +61,6 @@
   "f_f9b108b10d": {
    "footage": "f9b108b10d"
   },
-  "c2_04": {
-   "path": "/dev/shm/xmwork/art/04_p91_cup.mp4",
-   "watermark": "prism_live",
-   "t0": 180.0
-  },
   "c2_05": {
    "path": "/dev/shm/xmwork/art/05_p85_tree.mp4",
    "watermark": "prism_live",
@@ -72,22 +69,28 @@
  },
  "cuts": [
   {
-   "src": "f_fb62503d5d",
-   "in": 9,
-   "out": 58,
+   "src": "c2_04",
+   "in": 15,
+   "out": 54,
    "row": 0,
-   "note": "写っている物: 屋台の鉄板の大きなパエリアの鍋（あやとの動画）",
-   "event": "フック: 題の最中（使い切ろうとして迷ったパエリア）と答え（ホットワインの屋台）のくっきりした画。運営の指示「マーケットの灯りか屋台」・画の批評役 1人目の①",
-   "shows": "屋台の鉄板の大きなパエリアの鍋（あやとの動画）",
-   "kind": "footage",
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.6,
+    "y": 0.8
+   },
+   "note": "写っている物: 樽のテーブルに置いた赤いカップのホットワイン（あやとが撮った写真）",
+   "event": "フック: 題の答え（結局買えたのはホットワイン1杯だけ）のカップ。カップは画の下の方で、題の札にかからない。運営の指示「マーケットの灯りか屋台」・画の批評役 1人目の①",
+   "shows": "樽のテーブルに置いた赤いカップのホットワイン（あやとが撮った写真）",
+   "kind": "card",
    "scene": {
-    "key": "c:89427dea87a5c3e9",
+    "key": "c:e7a2f286d0652819",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "マーケットの屋台のパエリア鍋",
+    "why": "マーケットのツリーの前のホットワイン",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -96,19 +99,19 @@
   {
    "src": "f_f48597eb63",
    "in": 0,
-   "out": 49,
+   "out": 53,
    "row": 0,
    "note": "写っている物: ホットワインの赤い屋台（あやとの動画）",
    "shows": "ホットワインの赤い屋台（あやとの動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:d315e95c41713593",
+    "key": "c:03b7f82956750110",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "マーケットのホットワインの赤い屋台",
+    "why": "マーケットの屋台でKuvano vinoの品書き",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -117,19 +120,19 @@
   {
    "src": "f_fef35efb56",
    "in": 0,
-   "out": 49,
+   "out": 53,
    "row": 0,
    "note": "写っている物: 水面に映る金色の灯りのツリー（あやとの動画）",
    "shows": "水面に映る金色の灯りのツリー（あやとの動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:e86a87e85be20d4a",
+    "key": "c:675ebfd41e5c8a3f",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "灯りのツリーと水面の映り込み、会場の画",
+    "why": "マーケット会場の灯りのツリーと水面の映り込み",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -138,19 +141,19 @@
   {
    "src": "f_f24086756b",
    "in": 42,
-   "out": 91,
+   "out": 93,
    "row": 0,
    "note": "写っている物: 紫の灯りの回転木馬（あやとの動画）",
    "shows": "紫の灯りの回転木馬（あやとの動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:a092688590ab9d54",
+    "key": "c:5f5b14d564a80345",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "マーケットの紫の灯りの回転木馬",
+    "why": "マーケットの回転木馬で、灯りは紫っぽい",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -490,10 +493,10 @@
    "out": 69,
    "row": 9,
    "zoom": {
-    "from": 1.05,
-    "to": 1.18,
-    "x": 0.55,
-    "y": 0.75
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.62,
+    "y": 0.8
    },
    "note": "写っている物: 樽のテーブルに置いた赤いカップのホットワイン（寄り）（あやとが撮った写真）",
    "shows": "樽のテーブルに置いた赤いカップのホットワイン（寄り）（あやとが撮った写真）",
@@ -565,10 +568,10 @@
    "out": 146,
    "row": 10,
    "zoom": {
-    "from": 1.15,
+    "from": 1.1,
     "to": 1.0,
-    "x": 0.55,
-    "y": 0.7
+    "x": 0.62,
+    "y": 0.8
    },
    "note": "写っている物: 樽のテーブルに置いた赤いカップのホットワイン（あやとが撮った写真）",
    "shows": "樽のテーブルに置いた赤いカップのホットワイン（あやとが撮った写真）",
@@ -682,10 +685,10 @@
     "frames": 196,
     "voice_frames": 188,
     "cuts": [
-     "fb62503d5d 0.30+1.63s",
-     "f48597eb63 0.00+1.63s",
-     "fef35efb56 0.00+1.63s",
-     "f24086756b 1.40+1.63s"
+     "xmasCardW12 0:03:00.5+1.30s",
+     "f48597eb63 0.00+1.77s",
+     "fef35efb56 0.00+1.77s",
+     "f24086756b 1.40+1.70s"
     ],
     "line": "無帰国二年ライバーがセルビアのクリスマスマーケットで現金を使い切ろうとしたら、ケチが発動してしまった！",
     "telop": null

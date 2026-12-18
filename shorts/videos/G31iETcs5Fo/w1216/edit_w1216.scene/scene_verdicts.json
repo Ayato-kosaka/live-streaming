@@ -427,5 +427,49 @@
   "frames": 2,
   "judge": "claude",
   "at": "2026-12-18"
+ },
+ "c:e7a2f286d0652819": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "マーケットのツリーの前のホットワイン",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:03b7f82956750110": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "マーケットの屋台でKuvano vinoの品書き",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:675ebfd41e5c8a3f": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "マーケット会場の灯りのツリーと水面の映り込み",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:5f5b14d564a80345": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "マーケットの回転木馬で、灯りは紫っぽい",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
  }
 }
