@@ -46,15 +46,15 @@
   "f_fde0f7b63d": {
    "footage": "fde0f7b63d"
   },
-  "c2_03": {
-   "path": "/dev/shm/xmwork/art/03_p87_paella.mp4",
-   "watermark": "prism_live",
-   "t0": 120.0
-  },
   "c05": {
    "path": "/dev/shm/xmwork/ingest/G31iETcs5Fo/clips/05_0-16-10_0-17-05.mp4",
    "watermark": "prism_live",
    "t0": 970.0
+  },
+  "c2_03": {
+   "path": "/dev/shm/xmwork/art/03_p87_paella.mp4",
+   "watermark": "prism_live",
+   "t0": 120.0
   },
   "f_f9b108b10d": {
    "footage": "f9b108b10d"
@@ -336,6 +336,26 @@
    }
   },
   {
+   "src": "c05",
+   "in": 774,
+   "out": 809,
+   "row": 5,
+   "note": "写っている物: パエリアの写真と値段が並ぶ屋台の品書きの板（配信の画）",
+   "shows": "パエリアの写真と値段が並ぶ屋台の品書きの板（配信の画）",
+   "scene": {
+    "key": "c:6b3ddf2b2fef9e95",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "パエリアの値段の品書きの板",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
    "src": "c2_03",
    "in": 15,
    "out": 57,
@@ -357,26 +377,6 @@
     "face_event": false,
     "painted": false,
     "why": "パエリアの大鍋と料理人",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
-  },
-  {
-   "src": "c05",
-   "in": 774,
-   "out": 809,
-   "row": 5,
-   "note": "写っている物: パエリアの写真と値段が並ぶ屋台の品書きの板（配信の画）",
-   "shows": "パエリアの写真と値段が並ぶ屋台の品書きの板（配信の画）",
-   "scene": {
-    "key": "c:6b3ddf2b2fef9e95",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "パエリアの値段の品書きの板",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -744,8 +744,8 @@
     "frames": 77,
     "voice_frames": 69,
     "cuts": [
-     "xmasCardW12 0:02:00.5+1.40s",
-     "0:16:35.8+1.17s"
+     "0:16:35.8+1.17s",
+     "xmasCardW12 0:02:00.5+1.40s"
     ],
     "line": "見つけたパエリアは、1500円ぐらい。",
     "telop": null
