@@ -1860,3 +1860,4 @@ issue を立てる。帳面はどの枝にあっても数える（作業枝に�
 - https://github.com/Ayato-kosaka/live-streaming/issues/1558#issuecomment-7356384036（野良猫の回: 子猫と仲良くなる画は無いので配信から切り抜く。あやとの書いた原稿で整えて本編集へ。落ちは「撫でようとしたら逃げられた」）
 - https://github.com/Ayato-kosaka/live-streaming/issues/1559#issuecomment-7356155191（クッキーの回: あやとが書き直した原稿＝この字で本編集へ）
 - https://github.com/Ayato-kosaka/live-streaming/issues/1552#issuecomment-7361497780（クスクスの回 cous-p1-v3 を「2026/12/04」に出す。時刻の指定は無いので 21:30 JST）
+- https://github.com/Ayato-kosaka/live-streaming/issues/1862#issuecomment-7825365703（高速バスの回 9Uafe7wiY0Y: あやとが書き直した原稿＝この字で本編集へ（「動画作成してください」）。変わったのは題だけで「無帰国二年ライバーがセルビアの高速バス乗ったら難しすぎた！」。本文の9行は前の原稿と同じ字。題の「高速バスったら」は「高速バス乗ったら」の打ち間違いと見て直した）

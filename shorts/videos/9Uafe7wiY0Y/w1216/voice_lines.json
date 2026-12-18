@@ -1,0 +1,65 @@
+[
+ {
+  "key": "w1216/01",
+  "plan": "w1216",
+  "n": 1,
+  "caption": "無帰国二年ライバーがセルビアの高速バス乗ったら難しすぎた！",
+  "emotion": "excited",
+  "tts_text": "[excited]むきこくにねんライバーが、セルビアの高速バス乗ったら難しすぎた！",
+  "bytes": 105
+ },
+ {
+  "key": "w1216/02",
+  "plan": "w1216",
+  "n": 2,
+  "caption": "出発まで30分もないのに、バスのチケットのQRが機械で読めへん！",
+  "emotion": "nervous",
+  "tts_text": "[nervous]出発まで30分もないのに、バスのチケットのQRが機械で読めへん！",
+  "bytes": 97
+ },
+ {
+  "key": "w1216/04",
+  "plan": "w1216",
+  "n": 4,
+  "caption": "急いで窓口で聞いたら……",
+  "emotion": "nervous",
+  "tts_text": "[nervous]急いで窓口で聞いたら……",
+  "bytes": 45
+ },
+ {
+  "key": "w1216/05",
+  "plan": "w1216",
+  "n": 5,
+  "caption": "窓口の人は「300！」としか言わへん！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]窓口の人は三百！としか言わへん！",
+  "bytes": 59
+ },
+ {
+  "key": "w1216/07",
+  "plan": "w1216",
+  "n": 7,
+  "caption": "300番乗り場って言うてる？そんなん、あるわけない！",
+  "emotion": "embarrassed",
+  "tts_text": "[embarrassed]三百番乗り場って言うてる？そんなん、あるわけない！",
+  "bytes": 88
+ },
+ {
+  "key": "w1216/08",
+  "plan": "w1216",
+  "n": 8,
+  "caption": "その「300」は、乗り場の入場料のことやった！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]その三百は、乗り場の入場料のことやった！",
+  "bytes": 71
+ },
+ {
+  "key": "w1216/10",
+  "plan": "w1216",
+  "n": 10,
+  "caption": "みんなは「300！」だけで、入場料って分かる？",
+  "emotion": "happy",
+  "tts_text": "[happy]みんなは三百！だけで、入場料って分かる？",
+  "bytes": 67
+ }
+]
