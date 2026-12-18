@@ -9,51 +9,7 @@
   },
   "cover": {
     "what": "表紙2枚（cover・cover_tall）。夕方の丘の上に立つパルテノン神殿と、ふもとに広がる白い家並み（写真 photos.json の cover を形の手本に）。字は描かせず、街の名前・「観光ガイド」・キャッチは finalize で焼く",
-    "catch": [
-      {
-        "text": "「民主主義の発祥地」と称えられた街",
-        "type": "型3（「呼び名」と称えられる＋街。手本「『ドナウの真珠』と称えられる歴史都市ブダペスト」）",
-        "src": [
-          {
-            "name": "Wikipedia（日本語）「アテネ」",
-            "url": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%86%E3%83%8D",
-            "seen": "2026-12-17"
-          }
-        ]
-      },
-      {
-        "text": "世界遺産の丘に見守られた街",
-        "type": "型2（決まった動詞＋呼び名の変形）",
-        "src": [
-          {
-            "name": "Wikipedia（日本語）「アテネ」",
-            "url": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%86%E3%83%8D",
-            "seen": "2026-12-17"
-          },
-          {
-            "name": "Wikipedia「Acropolis of Athens」",
-            "url": "https://en.wikipedia.org/wiki/Acropolis_of_Athens",
-            "seen": "2026-12-17"
-          }
-        ]
-      },
-      {
-        "text": "古代の神殿が息づく、地中海の首都",
-        "type": "型2（息づく＋呼び名）",
-        "src": [
-          {
-            "name": "Wikipedia（日本語）「アテネ」",
-            "url": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%86%E3%83%8D",
-            "seen": "2026-12-17"
-          },
-          {
-            "name": "Wikivoyage「Athens」（2025年12月・2026年2月の更新を含む）",
-            "url": "https://en.wikivoyage.org/wiki/Athens",
-            "seen": "2026-12-17"
-          }
-        ]
-      }
-    ]
+    "catch": "民主主義の発祥地"
   },
   "do": [
     {
@@ -64,7 +20,7 @@
     },
     {
       "id": "agora",
-      "title": "古代アゴラで民主主義のふるさとを歩きたい！",
+      "title": "古代アゴラで民主主義の跡を歩きたい！",
       "what": "石畳の遺跡の道の先に、柱を復元した長い回廊の建物と丘の上の神殿。手前に小さな後ろ姿の人",
       "model": "写真 photos.json の ancient-agora・temple-hephaestus を形の手本に"
     },
