@@ -1,0 +1,129 @@
+{
+ "_meta": {
+  "何か": "シュコドラのガイドブックの面（/travel/albania/shkoder）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
+  "行く前": "行っていない街なので、カード・話・一言は無い（行ったら足す）",
+  "どんな街": "問いは日本語版 Wikipedia がシュコドラを語る3つ（材料の about.why_src）。前の街の問いを写していない。お金・言葉は入れない",
+  "題": "「シュコドラ観光ガイド」が頭（docs/island-misses.md #332・#333）",
+  "キャッチ": "型2『湖に抱かれた、アルバニア北部の古都』（docs/guide-copy.md 2章）。手本にした人の文言: 「アルプスに抱かれた 中世の街 ザルツブルク」。型3は日本語の頁に愛称が見つからず当てられなかった",
+  "人物像": "読む人で決めた（安く回る個人旅行者。あやとの好みではない。#326）"
+ },
+ "title": "シュコドラ観光ガイド【2026年】見どころマップ・やりたいこと・グルメ｜アルバニア",
+ "description": {
+  "text": "アルバニア北部の街シュコドラの観光ガイド。見どころマップと、やりたいこと{todo}つ（ロザファ城の伝説、マルビの古い写真、湖まで自転車、シュコドラの甘いもの）、シェケルパレとコイ料理。",
+  "facts": []
+ },
+ "persona": [
+  "バルカンを周る20〜30代の個人旅行者。アルバニア北部のシュコドラに何日寄って何をするか決めかねている（いちばん大事な読み手）",
+  "モンテネグロからバスで入って、ティラナやアルバニア・アルプスへ向かう人",
+  "ロザファ城やバスの値段と、冬の営業が気になる人"
+ ],
+ "terms": [
+  "シュコドラ 観光",
+  "シュコドラ 見どころ",
+  "シュコドラ 地図",
+  "シュコドラ ロザファ城",
+  "シュコドラ アルバニア 日帰り"
+ ],
+ "published": "2026-12-17",
+ "cover": {
+  "catch": 0
+ },
+ "cards": {},
+ "say": {},
+ "items": {},
+ "about": {
+  "old": {
+   "q": "どれくらい古い街？",
+   "icon": "museum"
+  },
+  "legend": {
+   "q": "ロザファ城の伝説とは？",
+   "icon": "castle"
+  },
+  "lake": {
+   "q": "バルカンでいちばん大きい湖？",
+   "icon": "plaza"
+  }
+ },
+ "areas": {
+  "idromeno": {
+   "color": "#d9ccf5",
+   "plan": [
+    3,
+    1,
+    2
+   ]
+  },
+  "rozafa": {
+   "color": "#ffd98a",
+   "plan": [
+    2,
+    1,
+    2
+   ]
+  }
+ },
+ "summary": {
+  "season": {
+   "icon": "sun",
+   "value": "5〜8月",
+   "lead": "最高気温24〜34℃・雨が少ない",
+   "to": "#guide-season"
+  },
+  "safety": {
+   "icon": "key",
+   "value": "夜は控えめに",
+   "lead": "日本人がねらわれた情報は無い",
+   "to": "#guide-safety"
+  },
+  "budget": {
+   "icon": "wallet",
+   "label": "乗り物の目安",
+   "value": "1回40レク",
+   "lead": "市バス1回は約80円",
+   "to": "#budget"
+  },
+  "transit": {
+   "icon": "bus",
+   "value": "平らで歩ける街",
+   "lead": "貸し自転車は1日500レクほど",
+   "to": "#guide-transit"
+  }
+ },
+ "guides": {
+  "airport": {
+   "icon": "plane",
+   "lead": "ティラナからバスで約2時間"
+  },
+  "transit": {
+   "icon": "bus",
+   "lead": "バスの発着場は行き先ごと"
+  },
+  "pay": {
+   "icon": "currency",
+   "lead": "通貨はレク。ユーロも通じる"
+  },
+  "safety": {
+   "icon": "key",
+   "lead": "夜の行動は控える"
+  },
+  "sim": {
+   "icon": "sim",
+   "lead": "旅行者は Vodafone か One"
+  },
+  "phrases": {
+   "icon": "phrase"
+  }
+ },
+ "season": {
+  "lead": "歩きやすいのは5〜8月"
+ },
+ "pack": {
+  "passport": "passport",
+  "cash": "coin",
+  "umbrella": "umbrella",
+  "shoes": "shoes",
+  "bottle": "bottle",
+  "battery": "battery"
+ }
+}

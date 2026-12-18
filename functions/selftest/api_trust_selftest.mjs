@@ -840,7 +840,8 @@ const RANGE = [
   {
     name: "締め切った宛先への付箋",
     c: {method: "POST", path: "/stickies",
-      body: {theme: "albania", text: "ふつうの字", cid: "c".repeat(36)}},
+      /* アルバニアは2回目の滞在（シュコドラ）で開き直したので、畳みっぱなしの宛先（北欧の旅）で見る */
+      body: {theme: "nordic", text: "ふつうの字", cid: "c".repeat(36)}},
     want: 409,
   },
   {

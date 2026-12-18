@@ -448,7 +448,11 @@ const done = (C.COUNTRIES ?? []).flatMap((c) => {
   return last ? [{ slug: c.slug, leftOn: nextDay(last) }] : [];
 });
 if (!done.length) nothing("国の表（`COUNTRIES`）から、閉じた滞在を1つも読めない");
-const left = [...done, ...ahead.slice(0, -1).map((c, i) => ({ ...c, leftOn: ahead[i + 1].entered }))].filter((c) => T.themeById(c.slug));
+/* 同じ国に2回入る国（アルバニア。2回目はシュコドラ）は、歩き終わった1回目ではなく**あとの滞在の出た日**で見る
+   （宛先は2回目で開き直した。1回目の出た日に閉じていると読むと、開いている宛先が赤くなる） */
+const STAYS_ALL = req(join(OUT, "stays.js")).STAYS ?? [];
+const reentered = new Set(done.filter((c) => STAYS_ALL.some((s) => s.country === c.slug && s.from >= c.leftOn)).map((c) => c.slug));
+const left = [...done.filter((c) => !reentered.has(c.slug)), ...ahead.slice(0, -1).map((c, i) => ({ ...c, leftOn: ahead[i + 1].entered }))].filter((c) => T.themeById(c.slug));
 if (left.length === 0) nothing("出た国のうち、付箋の宛先を持つ国が1つも無い");
 for (const c of left) {
   const [y, m, d] = c.leftOn.split("-").map(Number);

@@ -1,0 +1,173 @@
+{
+ "rozafa": {
+  "q": "Kalaja e Rozafës Shkodër",
+  "lat": 42.04653,
+  "lon": 19.493911,
+  "name": "Kalaja e Rozafës",
+  "osm": "https://www.openstreetmap.org/way/319889243",
+  "type": "grass",
+  "addr": "Kalaja e Rozafës, 10 Korriku, Lagjja 4, Shkodër, Bashkia Shkodër, Regiunea Shkodër, Albania"
+ },
+ "idromeno": {
+  "q": "Rruga Kolë Idromeno Shkodër",
+  "lat": 42.067494,
+  "lon": 19.514127,
+  "name": "Rruga Kolë Idromeno",
+  "osm": "https://www.openstreetmap.org/way/374074584",
+  "type": "living_street",
+  "addr": "Rruga Kolë Idromeno, Vasil Shanto, Lagjja 3, Shkodër, Bashkia Shkodër, Regiunea Shkodër, 4001, Albania"
+ },
+ "demokracia": {
+  "q": "Sheshi Demokracia Shkodër",
+  "lat": 42.06815,
+  "lon": 19.512133,
+  "name": "Sheshi Demokracia",
+  "osm": "https://www.openstreetmap.org/way/587686512",
+  "type": "primary",
+  "addr": "Sheshi Demokracia, Lagjja 2, Shkodër, Bashkia Shkodër, Regiunea Shkodër, 4001, Albania"
+ },
+ "leadmosque": {
+  "q": "Xhamia e Plumbit Shkodër",
+  "lat": 42.046481,
+  "lon": 19.499435,
+  "name": "Xhamia e Plumbit",
+  "osm": "https://www.openstreetmap.org/way/247885461",
+  "type": "place_of_worship",
+  "addr": "Xhamia e Plumbit, 1, Rruga Tabakeve, Qafë, 10 Korriku, Lagjja 4, Shkodër, Bashkia Shkodër, Regiunea Shkodër, 4005, Alban"
+ },
+ "ebubeker": {
+  "q": "Xhamia Ebu Bekër Shkodër",
+  "lat": 42.067742,
+  "lon": 19.514022,
+  "name": "Xhamia Ebu Beker",
+  "osm": "https://www.openstreetmap.org/way/333030286",
+  "type": "place_of_worship",
+  "addr": "Xhamia Ebu Beker, 1, Rruga Fushë Çelë, Vasil Shanto, Lagjja 3, Shkodër, Bashkia Shkodër, Regiunea Shkodër, 4001, Albania"
+ },
+ "orthodox": {
+  "q": "Katedralja Ortodokse Shkodër",
+  "lat": 42.068663,
+  "lon": 19.514996,
+  "name": "Katedralja Ortodokse e Lindjes së Zotit e Shkodrës",
+  "osm": "https://www.openstreetmap.org/way/48522595",
+  "type": "place_of_worship",
+  "addr": "Katedralja Ortodokse e Lindjes së Zotit e Shkodrës, 39, Rruga Hasan Riza Pasha, Vasil Shanto, Lagjja 3, Shkodër, Bashkia"
+ },
+ "molo": {
+  "q": "Ura e Bunës Shkodër",
+  "lat": 42.05084,
+  "lon": 19.491216,
+  "name": "Ura e Bunës",
+  "osm": "https://www.openstreetmap.org/way/25219078",
+  "type": "pedestrian",
+  "addr": "Ura e Bunës, Lagjja 1, Shkodër, Bashkia Shkodër, Regiunea Shkodër, 4005, Albania"
+ },
+ "histmuseum": {
+  "q": "Muzeu Historik Shkodër",
+  "lat": 42.069291,
+  "lon": 19.509253,
+  "name": "Muzeu Historik i Shkodrës",
+  "osm": "https://www.openstreetmap.org/way/199127976",
+  "type": "museum",
+  "addr": "Muzeu Historik i Shkodrës, 32, Rruga Oso Kuka, Kongresi Përmetit, Lagjja 1, Shkodër, Bashkia Shkodër, Regiunea Shkodër, "
+ },
+ "kulla": {
+  "q": "Kulla e Inglizit Shkodër",
+  "lat": 42.068066,
+  "lon": 19.513008,
+  "name": "Kulla e Inglizit",
+  "osm": "https://www.openstreetmap.org/way/1124506009",
+  "type": "attraction",
+  "addr": "Kulla e Inglizit, Rruga Fushë Çelë, Vasil Shanto, Lagjja 3, Shkodër, Bashkia Shkodër, Regiunea Shkodër, 4001, Albania"
+ },
+ "mes": {
+  "q": "Ura e Mesit",
+  "lat": 42.114486,
+  "lon": 19.575149,
+  "name": "Ura e Mesit",
+  "osm": "https://www.openstreetmap.org/way/86888378",
+  "type": "footway",
+  "addr": "Ura e Mesit, Boks, Postribë, Bashkia Shkodër, Regiunea Shkodër, 4000, Albania"
+ },
+ "drisht": {
+  "q": "Kalaja e Drishtit",
+  "lat": 42.126722,
+  "lon": 19.612136,
+  "name": "Kalaja e Drishtit",
+  "osm": "https://www.openstreetmap.org/node/2349723041",
+  "type": "attraction",
+  "addr": "Kalaja e Drishtit, Maranaj Park MTB, Sulejman (Drisht), Domen, Postribë, Bashkia Shkodër, Regiunea Shkodër, Albania"
+ },
+ "shiroka": {
+  "q": "Shirokë",
+  "lat": 42.059002,
+  "lon": 19.457538,
+  "name": "Shirokë",
+  "osm": "https://www.openstreetmap.org/node/728422639",
+  "type": "village",
+  "addr": "Shirokë, Shkodër, Bashkia Shkodër, Regiunea Shkodër, 4007, Albania"
+ },
+ "lezhe": {
+  "q": "Kalaja e Lezhës",
+  "lat": 41.783692,
+  "lon": 19.649916,
+  "name": "Kalaja e Lezhës",
+  "osm": "https://www.openstreetmap.org/way/387238482",
+  "type": "grass",
+  "addr": "Kalaja e Lezhës, Lezhë, Bashkia Lezhë, Regiunea Lezhë, 4501, Albania"
+ },
+ "fisi": {
+  "q": "Fisi Shkodër",
+  "lat": 42.064874,
+  "lon": 19.516319,
+  "name": "Fisi Restaurant",
+  "osm": "https://www.openstreetmap.org/node/11148119305",
+  "type": "restaurant",
+  "addr": "Fisi Restaurant, Bulevardi Skënderbeu, Vasil Shanto, Lagjja 4, Shkodër, Bashkia Shkodër, Regiunea Shkodër, 4001, Albania"
+ },
+ "telandi": {
+  "q": "Te Landi Shkodër",
+  "lat": 42.057814,
+  "lon": 19.500943,
+  "name": "Mengjezore - Te Landi",
+  "osm": "https://www.openstreetmap.org/way/611819297",
+  "type": "restaurant",
+  "addr": "Mengjezore - Te Landi, 5, Rruga Faik Konica, Salo Halili, Lagjja 1, Shkodër, Bashkia Shkodër, Regiunea Shkodër, 4001, Al"
+ },
+ "oraldi": {
+  "q": "Pastiçeri Oraldi Shkodër",
+  "lat": 42.064207,
+  "lon": 19.507787,
+  "name": "Pastiçeri ORALDI",
+  "osm": "https://www.openstreetmap.org/node/4244021686",
+  "type": "cafe",
+  "addr": "Pastiçeri ORALDI, Bulevardi Zogu I, Garuc, Qemal Stafa, Lagjja 1, Shkodër, Bashkia Shkodër, Regiunea Shkodër, 4001, Alba"
+ },
+ "enisi": {
+  "q": "Pasticeri Enisi Shkodër",
+  "lat": 42.06962,
+  "lon": 19.509621,
+  "name": "Pastiçeri ENISI",
+  "osm": "https://www.openstreetmap.org/node/4244021685",
+  "type": "pastry",
+  "addr": "Pastiçeri ENISI, Bulevardi Bujar Bishanaku, Lagjja 2, Shkodër, Bashkia Shkodër, Regiunea Shkodër, 4001, Albania"
+ },
+ "marubi": {
+  "q": "Marubi Shkodër",
+  "lat": 42.068581,
+  "lon": 19.515571,
+  "name": "Fototeka Kombëtare e Fotografisë - Marubi",
+  "osm": "https://www.openstreetmap.org/way/324463983",
+  "type": "museum",
+  "addr": "Fototeka Kombëtare e Fotografisë - Marubi, 34, Rruga Kolë Idromeno, Vasil Shanto, Lagjja 3, Shkodër, Bashkia Shkodër, Re"
+ },
+ "cathedral": {
+  "q": "Katedralja Shkodër",
+  "lat": 42.06542,
+  "lon": 19.51992,
+  "name": "Katedralja e Shkodrës",
+  "osm": "https://www.openstreetmap.org/way/48522585",
+  "type": "place_of_worship",
+  "addr": "Katedralja e Shkodrës, 107, Rruga Marin Biçikemi, Lagjja 3, Shkodër, Bashkia Shkodër, Regiunea Shkodër, 4001, Albania"
+ }
+}

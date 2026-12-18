@@ -18,6 +18,10 @@
 
 /** 宛先の id → その時刻から書けない（epoch ms。`0` はずっと） */
 export const SHUT_THEMES: Readonly<Record<string, number>> = {
+  /* シュコドラでこれやって — 2026-12-27 00:00 JST から */
+  "albania": 1798297200000,
+  /* スプリトでこれやって — 2026-12-22 00:00 JST から */
+  "croatia": 1797865200000,
   /* ベオグラードでこれやって — 2026-12-12 00:00 JST から */
   "serbia": 1797001200000,
   /* ブカレストでこれやって — 2026-12-05 00:00 JST から */
@@ -26,8 +30,6 @@ export const SHUT_THEMES: Readonly<Record<string, number>> = {
   "bulgaria": 1795186800000,
   /* 北マケドニアでこれやって — 2026-11-12 00:00 JST から */
   "north-macedonia": 1794409200000,
-  /* アルバニアでこれやって — 畳んである（closed） */
-  "albania": 0,
   /* 北欧の旅 — 畳んである（closed） */
   "nordic": 0,
   /* ポーランド — 畳んである（closed） */

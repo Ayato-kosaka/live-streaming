@@ -176,12 +176,28 @@ const CITY_Q: Record<string, Line> = {
         "ロクルム lokrum ストン ston モスタル mostar ゲーム・オブ・スローンズ ブロデット brudet ロザタ rožata ユーロ euro アドリア海",
     ),
   },
+  /* 2026-12-28 に公開した行く前の街。国の面はまだ無い。探し言葉は面に在る語だけ */
+  "greece/athens": {
+    note: "どんな街か・やりたいこと8選・見どころ・食べもの・買いもの・ことば",
+    q: q(
+      "ギリシャ greece アテネ athens アクロポリス acropolis パルテノン parthenon アゴラ agora プラカ plaka リカヴィトス lycabettus " +
+        "スニオン sounion デルフィ delphi エギナ aegina ムサカ moussaka スブラキ souvlaki ツァジキ tzatziki ユーロ euro 地中海",
+    ),
+  },
   /* 2026-12-08 に公開した行く前の街。国の面はまだ無い。探し言葉は面に在る語だけ */
   "croatia/split": {
     note: "どんな街か・やりたいこと8選・見どころ・食べもの・買いもの・ことば",
     q: q(
       "クロアチア croatia スプリト split ディオクレティアヌス宮殿 diocletian ペリスチル peristil 鐘楼 マリヤン marjan " +
         "サロナ salona クリス klis トロギル trogir クルカ krka フヴァル hvar アドベント advent ブロデット brudet パシュティツァダ ユーロ euro アドリア海",
+    ),
+  },
+  /* 2026-12-18 に公開した行く前の街。2回目のアルバニアの滞在（国の面は既にティラナの滞在で建てた）。探し言葉は面に在る語だけ */
+  "albania/shkoder": {
+    note: "どんな街か・やりたいこと8選・見どころ・食べもの・買いもの",
+    q: q(
+      "アルバニア albania シュコドラ shkodër ロザファ城 rozafa マルビ marubi イドロメノ idromeno ブナ川 シロカ shirokë " +
+        "ドリシュト drisht レジャ lezhë シュコドラ湖 フェルゲセ fërgesë ブレク byrek ラキ raki レク バルカン",
     ),
   },
   /* 2026-12-05 に公開した行った街。探し言葉は面に在る語だけ */

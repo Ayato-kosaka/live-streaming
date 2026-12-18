@@ -1,0 +1,689 @@
+{
+ "cover": {
+  "src": "/guide/greece/athens/アテネ-観光ガイド-1600.webp",
+  "src_small": "/guide/greece/athens/アテネ-観光ガイド-800.webp",
+  "w": 1600,
+  "h": 900,
+  "alt": "アテネ観光ガイド「民主主義の発祥地」。夕方の日に照らされた、丘の上のパルテノン神殿と、ふもとに広がる白い家並み。アテネの絵",
+  "kind": "ai",
+  "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。アクロポリスは写真を形の手本として渡した（写真のふりはさせない）。上の3分の1は空。3:2 で描かせて 16:9 に切った。字なし",
+  "titled": true,
+  "og": {
+   "src": "/guide/greece/athens/athens-cover-1200x630.jpg",
+   "w": 1200,
+   "h": 630,
+   "alt": "夕方の日に照らされた、丘の上のパルテノン神殿と、ふもとに広がる白い家並み。アテネの絵"
+  },
+  "ld": [
+   {
+    "src": "/guide/greece/athens/athens-cover-16x9.jpg",
+    "w": 1200,
+    "h": 675
+   },
+   {
+    "src": "/guide/greece/athens/athens-cover-4x3.jpg",
+    "w": 1200,
+    "h": 900
+   },
+   {
+    "src": "/guide/greece/athens/athens-cover-1x1.jpg",
+    "w": 1200,
+    "h": 1200
+   }
+  ]
+ },
+ "cover_tall": {
+  "src": "/guide/greece/athens/アテネ-観光ガイド-縦-1600.webp",
+  "src_small": "/guide/greece/athens/アテネ-観光ガイド-縦-800.webp",
+  "w": 1600,
+  "h": 2000,
+  "alt": "アテネ観光ガイド「民主主義の発祥地」。夕方の日に照らされた、丘の上のパルテノン神殿と白い家並み。アテネの絵",
+  "kind": "ai",
+  "prompt_note": "横と同じ頼みかたで縦に。2:3 で描かせて 4:5 に切った。字なし",
+  "titled": true
+ },
+ "areamap": {
+  "src": "/guide/greece/athens/アテネ-見どころマップ-地区分け-1200.webp",
+  "src_small": "/guide/greece/athens/アテネ-見どころマップ-地区分け-800.webp",
+  "w": 1200,
+  "h": 1500,
+  "alt": "アテネの見どころマップ（地区分け）。シンタグマ広場周辺・アクロポリス周辺・プラカ地区・コロナキ地区の4つの地区を色で分け、名前を書いた絵地図。アクロポリス・古代アゴラ・プラカ・シンタグマ広場・ザッペイオン・リカヴィトスの丘・ベナキ美術館の目印の絵と名前つき",
+  "kind": "ai",
+  "prompt_note": "OpenStreetMap（OpenFreeMap のベクトルタイル）から作った字の無い下敷き（道・公園・4つの地区の色・目印7か所の番号。guide_art.py layout）を渡し、その配置どおりに、家と木を描かない水彩の地図（#1228 の D2）として描かせた。北が上。地区の名前・題の帯・目印の名前は描かせず、こちらで面と同じ丸ゴシックで焼いた（#1262・#332。番号の点は足さない）。スニオン岬・エギナ島・デルフィは地図の外（矢印）",
+  "baked": true,
+  "areas": [
+   {
+    "id": "syntagma",
+    "name": "シンタグマ広場周辺",
+    "label": [
+     "シンタグマ",
+     "広場周辺"
+    ],
+    "local": "Σύνταγμα",
+    "color": "#ffd98a",
+    "x": 0.56,
+    "y": 0.3,
+    "source": [
+     "https://allabout.co.jp/gm/gc/449803/"
+    ],
+    "w": 0.265,
+    "h": 0.108
+   },
+   {
+    "id": "acropolis",
+    "name": "アクロポリス周辺",
+    "label": [
+     "アクロポリス",
+     "周辺"
+    ],
+    "local": "Ακρόπολη",
+    "color": "#d9ccf5",
+    "x": 0.16,
+    "y": 0.74,
+    "source": [
+     "https://allabout.co.jp/gm/gc/449803/"
+    ],
+    "w": 0.3067,
+    "h": 0.108
+   },
+   {
+    "id": "plaka",
+    "name": "プラカ地区",
+    "label": [
+     "プラカ地区"
+    ],
+    "local": "Πλάκα",
+    "color": "#ffc4d2",
+    "x": 0.5,
+    "y": 0.52,
+    "source": [
+     "https://allabout.co.jp/gm/gc/449803/"
+    ],
+    "w": 0.265,
+    "h": 0.0687
+   },
+   {
+    "id": "kolonaki",
+    "name": "コロナキ地区",
+    "label": [
+     "コロナキ地区"
+    ],
+    "local": "Κολωνάκι",
+    "color": "#bfe8c9",
+    "x": 0.8,
+    "y": 0.14,
+    "source": [
+     "https://allabout.co.jp/gm/gc/449803/"
+    ],
+    "w": 0.3067,
+    "h": 0.0687
+   }
+  ],
+  "bbox": {
+   "west": 23.7195,
+   "east": 23.7455,
+   "south": 37.9615,
+   "north": 37.9895
+  },
+  "beyond": [
+   {
+    "id": "sounion",
+    "name": "スニオン岬",
+    "local": "Σούνιο",
+    "lat": 37.650316,
+    "lon": 24.024585,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Sounio"
+    ],
+    "x": 0.6,
+    "y": 0.86,
+    "dir": "se"
+   },
+   {
+    "id": "aegina",
+    "name": "エギナ島",
+    "local": "Αίγινα",
+    "lat": 37.746703,
+    "lon": 23.430625,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Aegina"
+    ],
+    "x": 0.08,
+    "y": 0.92,
+    "dir": "sw"
+   },
+   {
+    "id": "delphi",
+    "name": "デルフィ",
+    "local": "Δελφοί",
+    "lat": 38.481154,
+    "lon": 22.500549,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Delphi"
+    ],
+    "x": 0.1,
+    "y": 0.18,
+    "dir": "nw"
+   }
+  ],
+  "base": {
+   "by": "© OpenStreetMap contributors",
+   "licence": "https://www.openstreetmap.org/copyright"
+  },
+  "painted": [
+   {
+    "name": "アテネ 見どころマップ",
+    "x": 0.5,
+    "y": 0.0468,
+    "w": 1.0,
+    "h": 0.0936
+   },
+   {
+    "name": "アクロポリス",
+    "x": 0.3,
+    "y": 0.62,
+    "w": 0.19,
+    "h": 0.0407
+   },
+   {
+    "name": "古代アゴラ",
+    "x": 0.12,
+    "y": 0.42,
+    "w": 0.1633,
+    "h": 0.0407
+   },
+   {
+    "name": "プラカ",
+    "x": 0.5,
+    "y": 0.66,
+    "w": 0.11,
+    "h": 0.0407
+   },
+   {
+    "name": "シンタグマ広場",
+    "x": 0.7,
+    "y": 0.42,
+    "w": 0.2167,
+    "h": 0.0407
+   },
+   {
+    "name": "ザッペイオン",
+    "x": 0.64,
+    "y": 0.74,
+    "w": 0.19,
+    "h": 0.0407
+   },
+   {
+    "name": "リカヴィトスの丘",
+    "x": 0.84,
+    "y": 0.36,
+    "w": 0.2433,
+    "h": 0.0407
+   },
+   {
+    "name": "ベナキ美術館",
+    "x": 0.86,
+    "y": 0.52,
+    "w": 0.11,
+    "h": 0.0667
+   }
+  ]
+ },
+ "food": {
+  "souvlaki": {
+   "src": "/guide/greece/athens/food-souvlaki-800.webp",
+   "src_small": "/guide/greece/athens/food-souvlaki-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ピタの上に串から外した豚肉の串焼き、トマト・玉ねぎ・ツァジキ。レモンとポテトを添える",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "gyros": {
+   "src": "/guide/greece/athens/food-gyros-800.webp",
+   "src_small": "/guide/greece/athens/food-gyros-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "薄切りの焼き肉・トマト・玉ねぎ・ポテトをピタで巻いて紙に包んだところ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "horiatiki": {
+   "src": "/guide/greece/athens/food-horiatiki-800.webp",
+   "src_small": "/guide/greece/athens/food-horiatiki-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "大きめに切ったトマト・きゅうり・玉ねぎ・黒オリーブの上に、フェタチーズの大きな1枚とオレガノ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "dakos": {
+   "src": "/guide/greece/athens/food-dakos-800.webp",
+   "src_small": "/guide/greece/athens/food-dakos-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "固い大麦のラスクに、砕いたトマトとフェタをのせ、オリーブ油をかけた皿",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "moussaka": {
+   "src": "/guide/greece/athens/food-moussaka-800.webp",
+   "src_small": "/guide/greece/athens/food-moussaka-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "なす・ひき肉・白いベシャメルソースを重ねて焼き、四角く切り分けた皿",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "pastitsio": {
+   "src": "/guide/greece/athens/food-pastitsio-800.webp",
+   "src_small": "/guide/greece/athens/food-pastitsio-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "太いパスタとひき肉を重ね、上に白いソースを焼いた四角い一切れ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "gemista": {
+   "src": "/guide/greece/athens/food-gemista-800.webp",
+   "src_small": "/guide/greece/athens/food-gemista-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "トマトとピーマンに米を詰めて焼き、じゃがいもと一緒に天板に並べたところ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "arni": {
+   "src": "/guide/greece/athens/food-arni-800.webp",
+   "src_small": "/guide/greece/athens/food-arni-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "レモンとオレガノで焼いた子羊の骨つき肉と、焼きじゃがいも",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "dolmades": {
+   "src": "/guide/greece/athens/food-dolmades-800.webp",
+   "src_small": "/guide/greece/athens/food-dolmades-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ぶどうの葉で米を巻いた小さな包みを並べた皿。レモンのくし切りとヨーグルトの小鉢",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "tzatziki": {
+   "src": "/guide/greece/athens/food-tzatziki-800.webp",
+   "src_small": "/guide/greece/athens/food-tzatziki-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "きゅうりとにんにく入りの白いヨーグルトのディップの小鉢。オリーブ油とディル、ピタの添え",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "taramosalata": {
+   "src": "/guide/greece/athens/food-taramosalata-800.webp",
+   "src_small": "/guide/greece/athens/food-taramosalata-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "淡いピンク色の魚卵のペーストの小鉢。黒オリーブとピタを添える",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "fava": {
+   "src": "/guide/greece/athens/food-fava-800.webp",
+   "src_small": "/guide/greece/athens/food-fava-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "黄色いそら豆風の豆のペーストの小鉢。ケッパー・玉ねぎ・オリーブ油をのせる",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "melitzanosalata": {
+   "src": "/guide/greece/athens/food-melitzanosalata-800.webp",
+   "src_small": "/guide/greece/athens/food-melitzanosalata-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "焼きなすのクリーム色のペーストの小鉢。刻んだパセリとオリーブ油",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "saganaki": {
+   "src": "/guide/greece/athens/food-saganaki-800.webp",
+   "src_small": "/guide/greece/athens/food-saganaki-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "小さなフライパンの上のこんがり揚げた四角いチーズ。レモンを添える",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "kolokithokeftedes": {
+   "src": "/guide/greece/athens/food-kolokithokeftedes-800.webp",
+   "src_small": "/guide/greece/athens/food-kolokithokeftedes-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ズッキーニのコロッケを数個重ねた皿。ツァジキの小鉢とレモン",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "tiropita": {
+   "src": "/guide/greece/athens/food-tiropita-800.webp",
+   "src_small": "/guide/greece/athens/food-tiropita-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "薄いパイ生地でチーズを包んで焼いた三角形のパイを切ったところ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "kalamari": {
+   "src": "/guide/greece/athens/food-kalamari-800.webp",
+   "src_small": "/guide/greece/athens/food-kalamari-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "揚げたイカの輪を盛った皿。レモンとタルタル風の小皿",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "pastourma": {
+   "src": "/guide/greece/athens/food-pastourma-800.webp",
+   "src_small": "/guide/greece/athens/food-pastourma-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "薄く切った赤茶色のスパイスをまとった干し肉と、チーズ・オリーブの小皿",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "baklava": {
+   "src": "/guide/greece/athens/food-baklava-800.webp",
+   "src_small": "/guide/greece/athens/food-baklava-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "薄い生地を何枚も重ねナッツと蜂蜜のシロップをしみ込ませた菱形の一切れ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "yogurt-honey": {
+   "src": "/guide/greece/athens/food-yogurt-honey-800.webp",
+   "src_small": "/guide/greece/athens/food-yogurt-honey-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "濃厚な白いヨーグルトの上に、とろりと蜂蜜をかけ、くるみをのせた小さな器",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "loukoumades": {
+   "src": "/guide/greece/athens/food-loukoumades-800.webp",
+   "src_small": "/guide/greece/athens/food-loukoumades-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "丸い揚げ菓子を山盛りにし、蜂蜜とシナモン、砕いたくるみをかけた皿",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "ouzo": {
+   "src": "/guide/greece/athens/food-ouzo-800.webp",
+   "src_small": "/guide/greece/athens/food-ouzo-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "水を入れて白く濁った細いグラスのウゾと、氷の入った水の小さな水差し",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "greek-coffee": {
+   "src": "/guide/greece/athens/food-greek-coffee-800.webp",
+   "src_small": "/guide/greece/athens/food-greek-coffee-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "小さな銅の鍋で淹れたコーヒーを、小さなカップに。ソーサーに水のグラスと小さな菓子",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "frappe": {
+   "src": "/guide/greece/athens/food-frappe-800.webp",
+   "src_small": "/guide/greece/athens/food-frappe-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "背の高いグラスに泡立つ冷たいコーヒーとストロー。氷と、窓辺の光",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  }
+ },
+ "buy": {
+  "mastiha": {
+   "src": "/guide/greece/athens/buy-mastiha-800.webp",
+   "src_small": "/guide/greece/athens/buy-mastiha-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "琥珀色に透き通る小さな樹脂の粒を小皿に盛った、字の無いガラス瓶",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  },
+  "mastiha-liqueur": {
+   "src": "/guide/greece/athens/buy-mastiha-liqueur-800.webp",
+   "src_small": "/guide/greece/athens/buy-mastiha-liqueur-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "字の無い小さなガラス瓶の透明なリキュールと、小さなグラス",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  },
+  "olive-oil": {
+   "src": "/guide/greece/athens/buy-olive-oil-800.webp",
+   "src_small": "/guide/greece/athens/buy-olive-oil-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "字の無い緑がかったガラス瓶のオリーブ油と、オリーブの枝",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  },
+  "loukoumi": {
+   "src": "/guide/greece/athens/buy-loukoumi-800.webp",
+   "src_small": "/guide/greece/athens/buy-loukoumi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "粉糖をまぶした四角いお菓子を積んだ小さな木箱",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  },
+  "sandals": {
+   "src": "/guide/greece/athens/buy-sandals-800.webp",
+   "src_small": "/guide/greece/athens/buy-sandals-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "茶色の革のひもサンダル1足。紙の上に置く",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  },
+  "chocolate": {
+   "src": "/guide/greece/athens/buy-chocolate-800.webp",
+   "src_small": "/guide/greece/athens/buy-chocolate-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "手づくりの板チョコの欠片と、小さな飾りの箱",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  },
+  "pastourma-cheese": {
+   "src": "/guide/greece/athens/buy-pastourma-cheese-800.webp",
+   "src_small": "/guide/greece/athens/buy-pastourma-cheese-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "紙に包んだチーズの塊と腸詰め、薄く切った干し肉",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  },
+  "spices": {
+   "src": "/guide/greece/athens/buy-spices-800.webp",
+   "src_small": "/guide/greece/athens/buy-spices-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "オレガノなどの乾燥ハーブの束と、スパイスを入れた小さな紙袋と小皿",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  },
+  "cosmetics": {
+   "src": "/guide/greece/athens/buy-cosmetics-800.webp",
+   "src_small": "/guide/greece/athens/buy-cosmetics-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "字の無いガラス瓶の石けんとオリーブ油のクリームの缶",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  },
+  "pistachio": {
+   "src": "/guide/greece/athens/buy-pistachio-800.webp",
+   "src_small": "/guide/greece/athens/buy-pistachio-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "殻つきのピスタチオを入れた小さな袋と、殻を割った実",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  },
+  "komboloi": {
+   "src": "/guide/greece/athens/buy-komboloi-800.webp",
+   "src_small": "/guide/greece/athens/buy-komboloi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "琥珀色の珠を連ねた短い数珠（コンボロイ）。木のテーブルの上に",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  }
+ },
+ "do": {
+  "acropolis": {
+   "src": "/guide/greece/athens/do-acropolis-1200.webp",
+   "src_small": "/guide/greece/athens/do-acropolis-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "夕方の丘の上に立つ、白い大理石の柱が並ぶパルテノン神殿。石の道を登っていく小さな後ろ姿の人の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の建物と景色は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/greece/athens/do-acropolis-1200.webp",
+     "src_small": "/guide/greece/athens/do-acropolis-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "agora": {
+   "src": "/guide/greece/athens/do-agora-1200.webp",
+   "src_small": "/guide/greece/athens/do-agora-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "朝の光の中、石畳の道の先に柱の並ぶ長い回廊の建物と丘の上の神殿が見える古代アゴラ。小さな後ろ姿の人の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の建物と景色は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/greece/athens/do-agora-1200.webp",
+     "src_small": "/guide/greece/athens/do-agora-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "plaka": {
+   "src": "/guide/greece/athens/do-plaka-1200.webp",
+   "src_small": "/guide/greece/athens/do-plaka-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "白とパステルの家並みの石段の細道。ブーゲンビリアの花と遠くの丘の遺跡、石段をのぼる小さな後ろ姿の人の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の建物と景色は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/greece/athens/do-plaka-1200.webp",
+     "src_small": "/guide/greece/athens/do-plaka-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "lycabettus": {
+   "src": "/guide/greece/athens/do-lycabettus-1200.webp",
+   "src_small": "/guide/greece/athens/do-lycabettus-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "夕焼けの丘の頂の白い小さな礼拝堂から、暮れていく街並みと遠くのアクロポリスを見下ろす、小さな後ろ姿の人の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の建物と景色は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/greece/athens/do-lycabettus-1200.webp",
+     "src_small": "/guide/greece/athens/do-lycabettus-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "museums": {
+   "src": "/guide/greece/athens/do-museums-1200.webp",
+   "src_small": "/guide/greece/athens/do-museums-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "明るい展示室に並ぶ大理石の像と、キクラデス風の白い小さな人形。像を見上げる小さな後ろ姿の人の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の建物と景色は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/greece/athens/do-museums-1200.webp",
+     "src_small": "/guide/greece/athens/do-museums-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "taverna": {
+   "src": "/guide/greece/athens/do-taverna-1200.webp",
+   "src_small": "/guide/greece/athens/do-taverna-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "路地のテラスの小さな卓に、ツァジキ・グリークサラダ・揚げチーズ・パンの小皿とウゾのグラスを並べた絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の建物と景色は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/greece/athens/do-taverna-1200.webp",
+     "src_small": "/guide/greece/athens/do-taverna-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "sounion": {
+   "src": "/guide/greece/athens/do-sounion-1200.webp",
+   "src_small": "/guide/greece/athens/do-sounion-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "断崖の上に立つ白い柱の神殿跡と、夕日に染まるエーゲ海。柱のそばに立つ小さな後ろ姿の人の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の建物と景色は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/greece/athens/do-sounion-1200.webp",
+     "src_small": "/guide/greece/athens/do-sounion-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "aegina": {
+   "src": "/guide/greece/athens/do-aegina-1200.webp",
+   "src_small": "/guide/greece/athens/do-aegina-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "港に着く小さなフェリーと、白い家並みの島の港町。岸に積んだピスタチオの袋と、小さな後ろ姿の人の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の建物と景色は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/greece/athens/do-aegina-1200.webp",
+     "src_small": "/guide/greece/athens/do-aegina-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  }
+ }
+}

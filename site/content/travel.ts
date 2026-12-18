@@ -212,6 +212,8 @@ export type TravelCity = {
 const CITY_ONLY: { country: string; card: ShareKey; before?: true }[] = [
   /* クロアチア（2026-12-04）。**行く前の国**（`before`）。移る日は未定なので滞在の表（`stays.ts`）には足さない */
   { country: "croatia", card: "map", before: true },
+  /* ギリシャ（2026-12-17）。**行く前の国**（`before`）。アテネに 2026-12-28〜2027-01-13 滞在（#1651）。国の面は建てない（クロアチアと同じ形） */
+  { country: "greece", card: "map", before: true },
 ];
 
 /** 街の上の国。国の面が在ればそれ、無ければ `CITY_ONLY` の行（どちらにも無ければ書き出しを止める） */
@@ -359,6 +361,12 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "serbia", city: "belgrade", slug: "mic", crumb: "マイク" },
   /* ベオグラード要塞に行ったら恐竜がいた【2026年12月】（F-097。要塞のショートの行き先。制作 #1857。凍った道と同じ型に Keyword）。街の面はもう公開 */
   { country: "serbia", city: "belgrade", slug: "fortress", crumb: "要塞" },
+  /* ベオグラードのバスターミナルで「300」と言われたら入場料だった【2026年12月】（F-097。バス乗り場のショートの行き先。制作 #1862。要塞と同じ型）。街の面はもう公開 */
+  { country: "serbia", city: "belgrade", slug: "bus-station", crumb: "バスターミナル" },
+  /* ベオグラードのクリスマスマーケットで現金を使い切ろうとしたら、ケチが出た【2026年12月】（F-097。クリスマスマーケットのショートの行き先。制作 #1861。要塞と同じ型）。街の面はもう公開 */
+  { country: "serbia", city: "belgrade", slug: "xmas-market", crumb: "クリスマスマーケット" },
+  /* スプリトでAIにステーキ屋を探してもらったら「幸せですわ」【2026年12月】（F-097。ステーキのショートの行き先。制作 #1863。要塞と同じ型）。街の面はもう公開 */
+  { country: "croatia", city: "split", slug: "steak", crumb: "ステーキ" },
   /* ブカレストで名物の揚げパンケーキ、パパナシを食べてきた【2026年12月】（F-097。パパナシのショートの行き先。制作 #1667。クスクスと同じ型）。街の面はもう公開 */
   { country: "romania", city: "bucharest", slug: "papanasi", crumb: "パパナシ" },
   /* スコピエで野良猫に餌付けしてきた【2026年11月】（F-097。野良猫のショートの行き先。マトカ渓谷と同じ型）。街の面はもう公開 */
@@ -517,13 +525,14 @@ export function travelArticleShare(
   slug: string,
   o: { title: string; description: string; robots?: { index: false; follow: boolean } },
 ): Metadata {
-  const p = travelPage(country);
+  /* 国の面を持たない国（`CITY_ONLY`。クロアチア）の記事もあるので、絵は街の上の国から引く（国の面が在ればその札） */
+  const { card } = cityCountry(country);
   const a = travelArticle(country, city, slug);
   if (o.robots && !a.draft) {
     throw new Error(`content/travel.ts: ${a.href} は公開前の印が無いのに、面が robots（index: false）を渡している`);
   }
   const robots = a.draft ? (o.robots ?? { index: false as const, follow: true }) : undefined;
-  return share({ key: p.card, title: o.title, description: o.description, path: a.href, ...(robots ? { robots } : {}) });
+  return share({ key: card, title: o.title, description: o.description, path: a.href, ...(robots ? { robots } : {}) });
 }
 
 /**
@@ -531,5 +540,5 @@ export function travelArticleShare(
  * （`travelArticleShare` と同じ国の札）。空港・宿・物価のような写真の無い記事でも、名札から絵が欠けない（2026-12-08）
  */
 export function travelArticleImage(country: string, cover: { src: string } | null | undefined): string {
-  return cover?.src ?? cardImage(travelPage(country).card);
+  return cover?.src ?? cardImage(cityCountry(country).card);
 }

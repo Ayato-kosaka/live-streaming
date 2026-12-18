@@ -1,0 +1,335 @@
+{
+ "acropolis": {
+  "q": "Acropolis of Athens",
+  "lat": 37.971689,
+  "lon": 23.72632,
+  "name": "Ακρόπολη",
+  "osm": "https://www.openstreetmap.org/relation/4423249",
+  "type": "castle",
+  "addr": "Ακρόπολη, Περίπατος, Αναφιώτικα, Πετράλωνα, 3η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρικού Τ"
+ },
+ "acropolis-museum": {
+  "q": "Acropolis Museum Athens",
+  "lat": 37.968533,
+  "lon": 23.728471,
+  "name": "Μουσείο Ακρόπολης",
+  "osm": "https://www.openstreetmap.org/way/983921252",
+  "type": "museum",
+  "addr": "Μουσείο Ακρόπολης, 15, Διονυσίου Αρεοπαγίτου, Αναφιώτικα, Πετράλωνα, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερ"
+ },
+ "ancient-agora": {
+  "q": "Ancient Agora of Athens",
+  "lat": 37.97471,
+  "lon": 23.722493,
+  "name": "Αρχαία Αγορά",
+  "osm": "https://www.openstreetmap.org/relation/13139942",
+  "type": "heath",
+  "addr": "Αρχαία Αγορά, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρικού Τομέα Αθηνών, Περιφέρεια Αττική"
+ },
+ "roman-agora": {
+  "q": "Roman Agora Athens",
+  "lat": 37.974303,
+  "lon": 23.726331,
+  "name": "Ρωμαϊκή Αγορά Αθηνών",
+  "osm": "https://www.openstreetmap.org/relation/11197557",
+  "type": "archaeological_site",
+  "addr": "Ρωμαϊκή Αγορά Αθηνών, Πλατεία Ταξιαρχών, Monastiràki, Πλάκα, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Εν"
+ },
+ "olympian-zeus": {
+  "q": "Temple of Olympian Zeus Athens",
+  "lat": 37.969437,
+  "lon": 23.733096,
+  "name": "Ναός του Ολυμπίου Διός",
+  "osm": "https://www.openstreetmap.org/way/63765671",
+  "type": "attraction",
+  "addr": "Ναός του Ολυμπίου Διός, Ανδρέα Συγγρού, 2η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρικού Τομέα"
+ },
+ "kerameikos": {
+  "q": "Kerameikos Athens",
+  "lat": 37.978634,
+  "lon": 23.718221,
+  "name": "Αρχαιολογικός Χώρος Κεραμεικού",
+  "osm": "https://www.openstreetmap.org/relation/2903266",
+  "type": "park",
+  "addr": "Αρχαιολογικός Χώρος Κεραμεικού, Συνοικία Κάτω Πετραλώνων, Πετράλωνα, 3η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερ"
+ },
+ "panathenaic": {
+  "q": "Panathenaic Stadium",
+  "lat": 37.968436,
+  "lon": 23.740945,
+  "name": "Παναθηναϊκό Στάδιο",
+  "osm": "https://www.openstreetmap.org/relation/19023844",
+  "type": "stadium",
+  "addr": "Παναθηναϊκό Στάδιο, Αρχιμήδους, Προφήτης Ηλίας, 2η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρικ"
+ },
+ "syntagma": {
+  "q": "Syntagma Square",
+  "lat": 37.975516,
+  "lon": 23.73495,
+  "name": "Πλατεία Συντάγματος",
+  "osm": "https://www.openstreetmap.org/relation/16363966",
+  "type": "pedestrian",
+  "addr": "Πλατεία Συντάγματος, Κολωνάκι, Πλάκα, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρικού Τομέα Α"
+ },
+ "national-garden": {
+  "q": "National Garden Athens",
+  "lat": 37.973582,
+  "lon": 23.737793,
+  "name": "Εθνικός Κήπος",
+  "osm": "https://www.openstreetmap.org/relation/11505137",
+  "type": "park",
+  "addr": "Εθνικός Κήπος, 2η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρικού Τομέα Αθηνών, Περιφέρεια Αττικ"
+ },
+ "plaka": {
+  "q": "Plaka Athens",
+  "lat": 37.97285,
+  "lon": 23.730056,
+  "name": "Πλάκα",
+  "osm": "https://www.openstreetmap.org/node/952120095",
+  "type": "quarter",
+  "addr": "Πλάκα, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρικού Τομέα Αθηνών, Περιφέρεια Αττικής, Atti"
+ },
+ "anafiotika": {
+  "q": "Anafiotika",
+  "lat": 37.972407,
+  "lon": 23.728133,
+  "name": "Αναφιώτικα",
+  "osm": "https://www.openstreetmap.org/node/3828340298",
+  "type": "neighbourhood",
+  "addr": "Αναφιώτικα, Πετράλωνα, 3η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρικού Τομέα Αθηνών, Περιφέρε"
+ },
+ "monastiraki": {
+  "q": "Monastiraki Square",
+  "lat": 37.976361,
+  "lon": 23.725947,
+  "name": "Πλατεία Μοναστηρακίου",
+  "osm": "https://www.openstreetmap.org/relation/6354054",
+  "type": "square",
+  "addr": "Πλατεία Μοναστηρακίου, Monastiràki, Πλάκα, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρικού Το"
+ },
+ "philopappos": {
+  "q": "Philopappos Monument",
+  "lat": 37.967363,
+  "lon": 23.721368,
+  "name": "Μνημείο Φιλοπάππου",
+  "osm": "https://www.openstreetmap.org/way/442128059",
+  "type": "archaeological_site",
+  "addr": "Μνημείο Φιλοπάππου, Μουσών, Ασύρματος, Πετράλωνα, 3η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρ"
+ },
+ "areopagus": {
+  "q": "Areopagus Athens",
+  "lat": 37.972409,
+  "lon": 23.723096,
+  "name": "Άρειος Πάγος",
+  "osm": "https://www.openstreetmap.org/node/3242492950",
+  "type": "peak",
+  "addr": "Άρειος Πάγος, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρικού Τομέα Αθηνών, Περιφέρεια Αττικής, Attica, 105 55, Gr"
+ },
+ "nam": {
+  "q": "National Archaeological Museum Athens",
+  "lat": 37.989012,
+  "lon": 23.732958,
+  "name": "Εθνικό Αρχαιολογικό Μουσείο",
+  "osm": "https://www.openstreetmap.org/relation/2828",
+  "type": "museum",
+  "addr": "Εθνικό Αρχαιολογικό Μουσείο, 44, Πατησίων, Μουσείο, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεν"
+ },
+ "cycladic": {
+  "q": "Museum of Cycladic Art Athens",
+  "lat": 37.975697,
+  "lon": 23.742307,
+  "name": "Μουσείο Κυκλαδικής Τέχνης",
+  "osm": "https://www.openstreetmap.org/way/220890927",
+  "type": "museum",
+  "addr": "Μουσείο Κυκλαδικής Τέχνης, 4, Νεοφύτου Δούκα, Κολωνάκι, Συνοικία Κολωνακίου, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων,"
+ },
+ "hadrians-library": {
+  "q": "Library of Hadrian Athens",
+  "lat": 37.97558,
+  "lon": 23.725769,
+  "name": "Archaeological site of Hadrian's Library",
+  "osm": "https://www.openstreetmap.org/node/14317710701",
+  "type": "board",
+  "addr": "Archaeological site of Hadrian's Library, Άρεως, Monastiràki, Πλάκα, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερ"
+ },
+ "snfcc": {
+  "q": "Stavros Niarchos Foundation Cultural Center",
+  "lat": 37.941042,
+  "lon": 23.693306,
+  "name": "Κέντρο Πολιτισμού Ίδρυμα Σταύρος Νιάρχος",
+  "osm": "https://www.openstreetmap.org/way/265733746",
+  "type": "park",
+  "addr": "Κέντρο Πολιτισμού Ίδρυμα Σταύρος Νιάρχος, 364, 2η Κοινότητα Καλλιθέας, Δήμος Καλλιθέας, Περιφερειακή Ενότητα Νοτίου Τομέ"
+ },
+ "delphi": {
+  "q": "Archaeological Site of Delphi",
+  "lat": 38.481154,
+  "lon": 22.500549,
+  "name": "Δελφοί",
+  "osm": "https://www.openstreetmap.org/way/145690044",
+  "type": "archaeological_site",
+  "addr": "Δελφοί, Ε4, Κοινότητα Δελφών, Δημοτική Ενότητα Δελφών, Δήμος Δελφών, Περιφερειακή Ενότητα Φωκίδας, Περιφέρεια Στερεάς Ελ"
+ },
+ "aegina": {
+  "q": "Aegina town",
+  "lat": 37.746703,
+  "lon": 23.430625,
+  "name": "Eghina",
+  "osm": "https://www.openstreetmap.org/node/229848335",
+  "type": "town",
+  "addr": "Eghina, Municipalitatea Eghina, Περιφερειακή Ενότητα Νήσων, Περιφέρεια Αττικής, Attica, 180 10, Grecia"
+ },
+ "zappeion": {
+  "q": "Zappeion Athens",
+  "lat": 37.971517,
+  "lon": 23.736297,
+  "name": "Ζάππειον Μέγαρο",
+  "osm": "https://www.openstreetmap.org/relation/9919585",
+  "type": "yes",
+  "addr": "Ζάππειον Μέγαρο, Βασιλίσσης Όλγας, Προφήτης Ηλίας, 2η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντ"
+ },
+ "temple-hephaestus": {
+  "q": "Temple of Hephaestus Athens",
+  "lat": 37.975604,
+  "lon": 23.721412,
+  "name": "Templul lui Hefaistos",
+  "osm": "https://www.openstreetmap.org/way/27917370",
+  "type": "attraction",
+  "addr": "Templul lui Hefaistos, Αδριανού, Monastiràki, Πλάκα, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κε"
+ },
+ "tower-winds": {
+  "q": "Tower of the Winds Athens",
+  "lat": 37.974197,
+  "lon": 23.727028,
+  "name": "Αέρηδες",
+  "osm": "https://www.openstreetmap.org/relation/11199493",
+  "type": "yes",
+  "addr": "Αέρηδες, Μάρκου Αυρήλιου, Πλάκα, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρικού Τομέα Αθηνών"
+ },
+ "hadrian-arch": {
+  "q": "Arch of Hadrian Athens",
+  "lat": 37.970187,
+  "lon": 23.732013,
+  "name": "Πύλη του Αδριανού",
+  "osm": "https://www.openstreetmap.org/way/175107932",
+  "type": "attraction",
+  "addr": "Πύλη του Αδριανού, Βασιλίσσης Αμαλίας, 2η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρικού Τομέα "
+ },
+ "benaki": {
+  "q": "Μουσείο Μπενάκη Κουμπάρη 1",
+  "lat": 37.976031,
+  "lon": 23.740345,
+  "name": "Μουσείο Μπενάκη",
+  "osm": "https://www.openstreetmap.org/way/23183030",
+  "type": "museum",
+  "addr": "Μουσείο Μπενάκη, 1, Κουμπάρη, Κολωνάκι, Συνοικία Κολωνακίου, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Εν"
+ },
+ "lycabettus": {
+  "q": "Λυκαβηττός",
+  "lat": 37.98187,
+  "lon": 23.743239,
+  "name": "Λυκαβηττός",
+  "osm": "https://www.openstreetmap.org/node/835178426",
+  "type": "peak",
+  "addr": "Λυκαβηττός, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρικού Τομέα Αθηνών, Περιφέρεια Αττικής, Attica, 106 76, Grec"
+ },
+ "sounion": {
+  "q": "Ναός Ποσειδώνα Σούνιο",
+  "lat": 37.650316,
+  "lon": 24.024585,
+  "name": "Ναός Ποσειδώνα",
+  "osm": "https://www.openstreetmap.org/way/88967716",
+  "type": "archaeological_site",
+  "addr": "Ναός Ποσειδώνα, Αθήνών - Σουνίου, Κάτω Σούνιο, Δημοτική Ενότητα Λαυρεωτικής, Δήμος Λαυρεωτικής, Περιφερειακή Ενότητα Ανα"
+ },
+ "psarras": {
+  "q": "Ψαρράς Ερεχθέως 16",
+  "lat": 37.973187,
+  "lon": 23.728591,
+  "name": "Η Παλιά Ταβέρνα του Ψαρρά",
+  "osm": "https://www.openstreetmap.org/node/9139550818",
+  "type": "restaurant",
+  "addr": "Η Παλιά Ταβέρνα του Ψαρρά, 16, Ερεχθέως, Πλάκα, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρικ"
+ },
+ "athinaikon": {
+  "q": "Αθηναϊκόν Μητροπόλεως 34",
+  "lat": 37.975411,
+  "lon": 23.731497,
+  "name": "Αθηναϊκόν",
+  "osm": "https://www.openstreetmap.org/node/2475212228",
+  "type": "restaurant",
+  "addr": "Αθηναϊκόν, 34, Μητροπόλεως, Monastiràki, Πλάκα, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρικ"
+ },
+ "karamanlidika": {
+  "q": "Καραμανλίδικα του Φάνη Σωκράτους",
+  "lat": 37.98014,
+  "lon": 23.725693,
+  "name": "Τα Καραμανλίδικα του Φάνη",
+  "osm": "https://www.openstreetmap.org/node/3684553557",
+  "type": "restaurant",
+  "addr": "Τα Καραμανλίδικα του Φάνη, 1, Σωκράτους, Psyri, Πλάκα, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα "
+ },
+ "korres": {
+  "q": "Korres Ερμού Αθήνα",
+  "lat": 37.975901,
+  "lon": 23.733199,
+  "name": "Korres",
+  "osm": "https://www.openstreetmap.org/node/3987829293",
+  "type": "cosmetics",
+  "addr": "Korres, 4, Ερμού, Monastiràki, Πλάκα, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρικού Τομέα Α"
+ },
+ "bairaktaris": {
+  "q": "Bairaktaris",
+  "lat": 37.976141,
+  "lon": 23.726692,
+  "name": "Μπαϊρακτάρης",
+  "osm": "https://www.openstreetmap.org/node/6864850185",
+  "type": "restaurant",
+  "addr": "Μπαϊρακτάρης, 6, Κηρυκείου, Monastiràki, Πλάκα, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρικ"
+ },
+ "melissinos": {
+  "q": "Melissinos",
+  "lat": 37.968378,
+  "lon": 23.73097,
+  "name": "Melissinos-art",
+  "osm": "https://www.openstreetmap.org/node/9568878693",
+  "type": "leather",
+  "addr": "Melissinos-art, Τζιραίων, Μακρυγιάννη, Πλάκα, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρικού"
+ },
+ "aristokratikon": {
+  "q": "Aristokratikon",
+  "lat": 37.976844,
+  "lon": 23.73284,
+  "name": "Αριστοκρατικόν",
+  "osm": "https://www.openstreetmap.org/node/4040067109",
+  "type": "confectionery",
+  "addr": "Αριστοκρατικόν, Στοά Χ. Μπολάνη, Ακαδημία, Πλάκα, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρ"
+ },
+ "mastiha": {
+  "q": "Mastihashop Πανεπιστημίου",
+  "lat": 37.977028,
+  "lon": 23.736046,
+  "name": "mastihashop",
+  "osm": "https://www.openstreetmap.org/node/4040305744",
+  "type": "health_food",
+  "addr": "mastihashop, 6, Πανεπιστημίου, Κολωνάκι, Συνοικία Κολωνακίου, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ε"
+ },
+ "klimataria": {
+  "q": "Klimataria Plaka",
+  "lat": 37.980579,
+  "lon": 23.724534,
+  "name": "Tavern Klimataria",
+  "osm": "https://www.openstreetmap.org/node/5210313021",
+  "type": "restaurant",
+  "addr": "Tavern Klimataria, Πλατεία Θεάτρου, Ομόνοια, Πλάκα, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεν"
+ },
+ "athinaikon-them": {
+  "q": "Αθηναϊκόν Θεμιστοκλέους",
+  "lat": 37.983872,
+  "lon": 23.730301,
+  "name": "Το Αθηναϊκόν",
+  "osm": "https://www.openstreetmap.org/node/3803531167",
+  "type": "restaurant",
+  "addr": "Το Αθηναϊκόν, 2, Θεμιστοκλέους, Εξάρχεια, 1η Κοινότητα Αθηνών, Atena, Δήμος Αθηναίων, Περιφερειακή Ενότητα Κεντρικού Τομ"
+ }
+}
