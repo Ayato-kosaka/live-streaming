@@ -4,13 +4,13 @@
  "id": "G31iETcs5Fo-w1216",
  "style": "style_w1216.json",
  "sources": {
+  "f_fef35efb56": {
+   "footage": "fef35efb56"
+  },
   "c2_04": {
    "path": "/dev/shm/xmwork/art/04_p91_cup.mp4",
    "watermark": "prism_live",
    "t0": 180.0
-  },
-  "f_fef35efb56": {
-   "footage": "fef35efb56"
   },
   "f_f6f52bac2c": {
    "footage": "f6f52bac2c"
@@ -67,18 +67,39 @@
  },
  "cuts": [
   {
+   "src": "f_fef35efb56",
+   "in": 0,
+   "out": 89,
+   "row": 0,
+   "note": "写っている物: 金色に光る大きなモミの木のツリー（あやとの動画）",
+   "event": "フック: 0秒目はいちばんくっきりした金色のツリー（あやとの動画）を3秒近く。題の答え（ホットワイン1杯）のカップの写真はフックの直後に、奥のリンクの遠い人が入らないよう寄せて置く。画の批評役2人目の「フックにツリーを」に合わせた",
+   "shows": "金色に光る大きなモミの木のツリー（あやとの動画）",
+   "kind": "footage",
+   "scene": {
+    "key": "c:253dc3543ef547f2",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "会場の光るツリーでクリスマスの場を見せる",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
    "src": "c2_04",
    "in": 15,
    "out": 54,
    "row": 0,
    "zoom": {
-    "from": 1.0,
-    "to": 1.1,
-    "x": 0.7,
-    "y": 0.8
+    "from": 1.4,
+    "to": 1.45,
+    "x": 0.72,
+    "y": 0.85
    },
    "note": "写っている物: 樽のテーブルに置いた赤いカップのホットワイン（あやとが撮った写真）",
-   "event": "フック: 題の答え（結局買えたのはホットワイン1杯だけ）のカップの写真から、いちばん強い金色のツリーへ。カップは画の下で題の札にかからない。画の批評役2人の①",
    "shows": "樽のテーブルに置いた赤いカップのホットワイン（あやとが撮った写真）",
    "kind": "card",
    "scene": {
@@ -95,42 +116,21 @@
    }
   },
   {
-   "src": "f_fef35efb56",
-   "in": 0,
-   "out": 53,
-   "row": 0,
-   "note": "写っている物: 金色に光る大きなモミの木のツリー（あやとの動画）",
-   "shows": "金色に光る大きなモミの木のツリー（あやとの動画）",
-   "kind": "footage",
-   "scene": {
-    "key": "c:44fdbef16df47c9c",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "マーケットの会場で光るツリーが写る",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
-  },
-  {
    "src": "f_f6f52bac2c",
    "in": 0,
-   "out": 53,
+   "out": 33,
    "row": 0,
    "note": "写っている物: 金色に光る大きなツリーと屋台の広場の人だかり（あやとの動画）",
    "shows": "金色に光る大きなツリーと屋台の広場の人だかり（あやとの動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:1a76d3dfac789910",
+    "key": "c:cdc0c1c3a486d7b0",
     "related": true,
-    "shows_true": false,
+    "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "広場のツリーと人は写るが屋台は見えない",
+    "why": "ツリーと広場の人々でマーケットの現場",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -139,19 +139,19 @@
   {
    "src": "f_f24086756b",
    "in": 42,
-   "out": 93,
+   "out": 77,
    "row": 0,
    "note": "写っている物: 紫の灯りの回転木馬（あやとの動画）",
    "shows": "紫の灯りの回転木馬（あやとの動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:5f5b14d564a80345",
+    "key": "c:3a5f690010fe7ca8",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "マーケットの回転木馬で、灯りは紫っぽい",
+    "why": "セルビア語看板のマーケット内の回転木馬",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -657,10 +657,10 @@
     "frames": 196,
     "voice_frames": 188,
     "cuts": [
+     "fef35efb56 0.00+2.97s",
      "xmasCardW12 0:03:00.5+1.30s",
-     "fef35efb56 0.00+1.77s",
-     "f6f52bac2c 0.00+1.77s",
-     "f24086756b 1.40+1.70s"
+     "f6f52bac2c 0.00+1.10s",
+     "f24086756b 1.40+1.17s"
     ],
     "line": "無帰国二年ライバーがセルビアのクリスマスマーケットで現金を使い切ろうとしたら、ケチが発動してしまった！",
     "telop": null

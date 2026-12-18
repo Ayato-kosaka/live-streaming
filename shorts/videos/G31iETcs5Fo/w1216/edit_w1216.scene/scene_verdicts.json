@@ -581,5 +581,38 @@
   "frames": 2,
   "judge": "claude",
   "at": "2026-12-18"
+ },
+ "c:253dc3543ef547f2": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "会場の光るツリーでクリスマスの場を見せる",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:cdc0c1c3a486d7b0": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "ツリーと広場の人々でマーケットの現場",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:3a5f690010fe7ca8": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "セルビア語看板のマーケット内の回転木馬",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
  }
 }
