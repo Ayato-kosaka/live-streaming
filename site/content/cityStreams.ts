@@ -3877,6 +3877,11 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "Pcvcltv_69g",
         "title": "🇭🇷クロアチアのスプリットの街並み拝見するか！！",
         "date": "2026-12-17"
+      },
+      {
+        "videoId": "BwHpPa6-5QQ",
+        "title": "🇭🇷クロアチアのスプリットのクリスマスマーケットいこか！",
+        "date": "2026-12-18"
       }
     ]
   }
