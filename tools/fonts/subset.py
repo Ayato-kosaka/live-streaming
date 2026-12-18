@@ -336,6 +336,7 @@ SOLO = [
     "travel/croatia/dubrovnik",
     "travel/croatia/split",
     "travel/croatia/split/steak",
+    "travel/albania/shkoder",
     "travel/albania/tirana",
     "travel/albania/tirana/hostel",
     "travel/albania/tirana/airport",

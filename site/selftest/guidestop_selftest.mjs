@@ -252,9 +252,9 @@ const { guideOn, guideStops } = loadGuide(GUIDE_SRC);
   );
   check("並べるのは、ガイドのある滞在だけを始まる日の順に",
     built.map((s) => s.name).join() === "A,B1,B2", built.map((s) => s.name).join());
-  check("期間は滞在の行から（出た日・つぎの案内の前日）。いまの滞在の最後の案内は終わる日を持たない",
+  check("期間は滞在の行から（出た日。次の滞在が同じ日に着くならその前日・つぎの案内の前日）。いまの滞在の最後の案内は終わる日を持たない",
     JSON.stringify(built.map((s) => [s.from, s.until ?? ""])) ===
-      JSON.stringify([["2030-01-01", "2030-01-10"], ["2030-01-10", "2030-01-14"], ["2030-01-15", ""]]),
+      JSON.stringify([["2030-01-01", "2030-01-09"], ["2030-01-10", "2030-01-14"], ["2030-01-15", ""]]),
     JSON.stringify(built.map((s) => [s.from, s.until ?? ""])));
   const on = (d) => guideOn(built, d)?.name ?? "なし";
   check("1つの滞在で街を移る: 前の国にいるあいだは前の国の街（あとの街を出さない）", on("2030-01-05") === "A", on("2030-01-05"));
