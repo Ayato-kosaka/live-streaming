@@ -22,7 +22,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "srcSet": "/travel/serbia/belgrade/mic-box-480.webp 480w, /travel/serbia/belgrade/mic-box-960.webp 960w",
   "w": 960,
   "h": 1280,
-  "alt": "買ったDJIのマイクの箱を手に持っている（2026年12月9日）",
+  "alt": "買ったマイク「DJI Mic Mini 2」の箱を手に持っている（2026年12月9日）",
   "day": "2026-12-09",
   "v": "aarhUj-otyI"
  },
@@ -100,13 +100,13 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "h": "家電の大きな店、ギガトロンには？",
    "toc": "ギガトロン",
    "icon": "search",
-   "answer": "欲しかった「2」は無く、上の型の「2S」だけ。予算の3倍で、取り寄せもできないと言われました。",
+   "answer": "欲しかった「DJI Mic Mini 2」は無く、上の型の「2S」だけ。予算の3倍で、取り寄せもできないと言われました。",
    "body": [
     {
      "text": "次は、歩いて9分ぐらいの家電の店、ギガトロンへ。着いてみると、大きな店でした。"
     },
     {
-     "text": "調べてみると、DJIのマイクの「2」は、ネットにも店頭にも出てきませんでした。"
+     "text": "調べてみると、欲しかった「DJI Mic Mini 2」は、ネットにも店頭にも出てきませんでした。"
     }
    ],
    "scene": {
@@ -228,7 +228,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "h": "買ったマイクを開けてみると？",
    "toc": "開封",
    "icon": "mic",
-   "answer": "店に戻って、DJIのマイク「2」を受け取りました。ポーチ付きで、マイクにはモコモコのカバーが付いていました。",
+   "answer": "店に戻って、マイク「DJI Mic Mini 2」を受け取りました。ポーチ付きで、マイクにはモコモコのカバーが付いていました。",
    "body": [
     {
      "quote": {
@@ -249,7 +249,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
       "srcSet": "/travel/serbia/belgrade/mic-box-480.webp 480w, /travel/serbia/belgrade/mic-box-960.webp 960w",
       "w": 960,
       "h": 1280,
-      "alt": "買ったDJIのマイクの箱を手に持っている（2026年12月9日）",
+      "alt": "買ったマイク「DJI Mic Mini 2」の箱を手に持っている（2026年12月9日）",
       "day": "2026-12-09",
       "v": "aarhUj-otyI"
      }
@@ -270,6 +270,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-17",
  "updated": "2026-12-18",
- "hash": "2ab69eae7aaf428e"
+ "hash": "c7515ba3f9e72dd3"
 }
 /* END GUIDE */;
