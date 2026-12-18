@@ -438,11 +438,11 @@ export function isleSpec(c: Chapter, prev?: Neighbour, next?: Neighbour): IsleSp
  * 並びは**新しい国が先**。国を1つ越えたら、その国の組を先頭に足す。
  */
 const BALKAN_BOARDS: { name: string; group: string }[] = [
+  { name: "アルバニア", group: ALBANIA_GROUP },
   { name: "セルビア", group: SERBIA_GROUP },
   { name: "ルーマニア", group: ROMANIA_GROUP },
   { name: "ブルガリア", group: BULGARIA_GROUP },
   { name: "北マケドニア", group: MACEDONIA_GROUP },
-  { name: "アルバニア", group: ALBANIA_GROUP },
 ];
 
 /**

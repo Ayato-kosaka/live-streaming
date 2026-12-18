@@ -1134,6 +1134,8 @@ PRESETS = {
         "jsonld:/travel/croatia/dubrovnik=Article+ItemList+FAQPage",
         # スプリト（行く前の街。公開前の印を外した。ソフィアと同じ線）
         "jsonld:/travel/croatia/split=Article+ItemList+FAQPage",
+        # シュコドラ（行く前の街。公開前の印を外した。ソフィアと同じ線）
+        "jsonld:/travel/albania/shkoder=Article+ItemList+FAQPage",
         # ティラナ（行った街。2026-11-23 に街と記事6本の公開前の印を外した。街はソフィアと同じ線、記事は Article）
         "jsonld:/travel/albania/tirana=Article+ItemList+FAQPage",
         "jsonld:/travel/albania/tirana/walk=Article", "jsonld:/travel/albania/tirana/sufllaqe=Article",
