@@ -179,21 +179,12 @@
    "shows": "雨上がりの夜の広場と灯りの並木（声と同じ秒）"
   },
   {
-   "src": "f_fb62503d5d",
-   "in": 53,
-   "out": 101,
-   "row": 7,
-   "note": "写っている物: 屋台の鉄板の大きなパエリアの鍋（後半）（あやとの動画）",
-   "shows": "屋台の鉄板の大きなパエリアの鍋（後半）（あやとの動画）",
-   "kind": "footage"
-  },
-  {
    "src": "c07",
-   "in": 330,
-   "out": 377,
+   "in": 318,
+   "out": 407,
    "row": 7,
-   "note": "写っている物: 雨の夜のマーケットの灯りのツリーと小屋",
-   "shows": "雨の夜のマーケットの灯りのツリーと小屋"
+   "note": "本人の声「パエリアちょっと高いな」（1回目）。whisper 0:21:25.64〜0:21:28.32",
+   "shows": "雨の夜のマーケットの灯りのツリーと小屋（声と同じ秒）"
   },
   {
    "src": "f_f48597eb63",
@@ -233,7 +224,7 @@
   },
   {
    "src": "f_fef35efb56",
-   "in": 32,
+   "in": 53,
    "out": 109,
    "row": 10,
    "note": "写っている物: 水面に映る金色の灯りのツリー（後半）（あやとの動画）",
@@ -242,7 +233,7 @@
   },
   {
    "src": "f_f24086756b",
-   "in": 33,
+   "in": 54,
    "out": 110,
    "row": 10,
    "note": "写っている物: 紫の灯りの回転木馬（後半・冒頭の画の呼び戻し）（あやとの動画）",
@@ -307,37 +298,35 @@
    },
    {
     "text": "「パエリア、ちょっと高いな……」",
-    "audio": "/dev/shm/xmwork/voice/g31-w1216-v1-out/w1216/src07.wav",
-    "at": 783,
     "orig_voice": true,
-    "voice_src": true
+    "file": "/dev/shm/xmwork/narr/orig_w1216_07.wav",
+    "at": 783
    },
    {
     "text": "結局買えたのは、ノンアルのホットワイン1杯だけ。",
     "audio": "/dev/shm/xmwork/voice/g31-w1216-v1-out/w1216/09.wav",
     "tts_text": "[calm]結局買えたのは、ノンアルのホットワイン一杯だけ。",
-    "at": 878
+    "at": 872
    },
    {
     "text": "飲んだら、シナモン紅茶にオレンジを足したみたいな味。",
     "audio": "/dev/shm/xmwork/voice/g31-w1216-v1-out/w1216/10.wav",
     "tts_text": "[delighted]飲んだら、シナモン紅茶にオレンジを足したみたいな味。",
-    "at": 975
+    "at": 969
    },
    {
     "text": "「クリスマスマーケットといえば、やっぱりホットワイン！」",
-    "audio": "/dev/shm/xmwork/voice/g31-w1216-v1-out/w1216/src10.wav",
-    "at": 1073,
-    "orig_voice": true,
-    "voice_src": true
+    "audio": "/dev/shm/xmwork/voice/g31-w1216-v1-out/w1216/11.wav",
+    "tts_text": "[delighted]クリスマスマーケットといえば、やっぱりホットワイン！",
+    "at": 1067
    }
   ]
  },
  "meta": {
   "spec": "/dev/shm/xm1861/shorts/videos/G31iETcs5Fo/w1216/spec.json",
   "fps": 30,
-  "frames": 1227,
-  "seconds": 40.9,
+  "frames": 1179,
+  "seconds": 39.3,
   "rows": [
    {
     "row": 0,
@@ -427,18 +416,18 @@
    {
     "row": 7,
     "from": 783,
-    "frames": 95,
-    "voice_frames": 87,
+    "frames": 89,
+    "voice_frames": 81,
     "cuts": [
-     "fb62503d5d 1.77+1.60s",
-     "0:21:26.0+1.57s"
+     "0:21:25.6+2.97s"
     ],
     "line": "「パエリア、ちょっと高いな……」",
-    "telop": null
+    "telop": null,
+    "orig_voice": true
    },
    {
     "row": 8,
-    "from": 878,
+    "from": 872,
     "frames": 97,
     "voice_frames": 89,
     "cuts": [
@@ -450,7 +439,7 @@
    },
    {
     "row": 9,
-    "from": 975,
+    "from": 969,
     "frames": 98,
     "voice_frames": 90,
     "cuts": [
@@ -462,26 +451,26 @@
    },
    {
     "row": 10,
-    "from": 1073,
-    "frames": 154,
-    "voice_frames": 131,
+    "from": 1067,
+    "frames": 112,
+    "voice_frames": 89,
     "cuts": [
-     "fef35efb56 1.07+2.57s",
-     "f24086756b 1.10+2.57s"
+     "fef35efb56 1.77+1.87s",
+     "f24086756b 1.80+1.87s"
     ],
     "line": "「クリスマスマーケットといえば、やっぱりホットワイン！」",
     "telop": null
    }
   ],
   "speech": {
-   "chars": 212,
-   "raw_voice_s": 39.27,
+   "chars": 236,
+   "raw_voice_s": 43.4,
    "tempo": 1.4,
    "target_cps": 9.0,
-   "voiced_s": 28.07,
-   "cps_voiced": 7.55,
-   "video_s": 40.9,
-   "cps_video": 5.18
+   "voiced_s": 31.03,
+   "cps_voiced": 7.6,
+   "video_s": 39.3,
+   "cps_video": 6.01
   }
  },
  "bgm": {
