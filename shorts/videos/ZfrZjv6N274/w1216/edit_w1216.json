@@ -389,7 +389,7 @@
   {
    "src": "c2_04",
    "in": 15,
-   "out": 61,
+   "out": 107,
    "row": 7,
    "zoom": {
     "from": 1.05,
@@ -401,33 +401,13 @@
    "shows": "皿にのったパンと紫玉ねぎの甘いソース（あやとが撮った写真）",
    "kind": "card",
    "scene": {
-    "key": "c:9f4d80950171f18c",
+    "key": "c:03a533ef4b880e27",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "パンと紫玉ねぎソースの皿",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
-  },
-  {
-   "src": "c09",
-   "in": 558,
-   "out": 604,
-   "row": 7,
-   "note": "写っている物: フォークで持ち上げたパンとソース",
-   "shows": "フォークで持ち上げたパンとソース",
-   "scene": {
-    "key": "c:01269b464a05dc0e",
-    "related": true,
-    "shows_true": true,
-    "selfie": true,
-    "face_event": true,
-    "painted": false,
-    "why": "自撮りでフォークのパンを見せている",
+    "why": "皿のパンと紫玉ねぎソースが写り行と一致",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -507,12 +487,6 @@
    "in": 663,
    "out": 741,
    "row": 10,
-   "zoom": {
-    "from": 1.15,
-    "to": 1.15,
-    "x": 0.5,
-    "y": 0.72
-   },
    "note": "写っている物: ステーキを一口食べた本人。本人の声「うまー」（whisper: う[1:38:42.2]…ー[〜1:38:44.56]）",
    "event": "本人の声の行。言った瞬間の本人の顔と反応が、この行の中身（F-051・F-087: 本人の声の所は本人の映像を主に）",
    "shows": "ステーキを一口食べたあと、目を閉じて味わう本人の顔",
@@ -531,53 +505,20 @@
   },
   {
    "src": "c01",
-   "in": 828,
-   "out": 888,
+   "in": 852,
+   "out": 938,
    "row": 10,
-   "zoom": {
-    "from": 1.15,
-    "to": 1.15,
-    "x": 0.5,
-    "y": 0.72
-   },
-   "note": "写っている物: 笑顔の本人。本人の声「わー」（whisper: わー[1:38:47.64〜1:38:49.44]）",
+   "note": "写っている物: 笑顔の本人。本人の声「ああ、幸せですわ」（whisper: わー[〜1:38:49.44]・幸せですわ[1:38:49.72〜1:38:50.96]）",
    "event": "本人の声の行。言った瞬間の本人の顔と反応が、この行の中身（F-051・F-087: 本人の声の所は本人の映像を主に）",
-   "shows": "ステーキを食べたあと、笑顔で話す本人の顔",
+   "shows": "ステーキを食べたあと、笑顔で「ああ、幸せですわ」と話す本人の顔",
    "scene": {
-    "key": "c:d36c21519270c0b3",
-    "related": true,
+    "key": "c:a4e699f4a06a356a",
+    "related": false,
     "shows_true": true,
     "selfie": true,
     "face_event": false,
     "painted": false,
-    "why": "感想を話す顔のみ、料理は写らない",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
-  },
-  {
-   "src": "c01",
-   "in": 888,
-   "out": 941,
-   "row": 10,
-   "zoom": {
-    "from": 1.35,
-    "to": 1.4,
-    "x": 0.5,
-    "y": 0.7
-   },
-   "note": "写っている物: 笑顔の本人の寄り。本人の声「幸せですわ」（whisper: 1:38:49.72〜1:38:50.96）",
-   "event": "本人の声の行。言った瞬間の本人の顔と反応が、この行の中身（F-051・F-087: 本人の声の所は本人の映像を主に）",
-   "shows": "ステーキを食べたあと、笑顔で話す本人の顔の寄り",
-   "scene": {
-    "key": "c:6cbbdc0b9d6aa581",
-    "related": true,
-    "shows_true": true,
-    "selfie": true,
-    "face_event": false,
-    "painted": false,
-    "why": "話す顔のみで物は無い",
+    "why": "ステーキが写らず、話す顔の自撮りだけ",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -637,7 +578,7 @@
   "look": "card",
   "from": 0,
   "line": 0,
-  "to": 120
+  "to": 156
  },
  "telops": [],
  "narration": {
@@ -709,21 +650,25 @@
     "text": "「うまっ！ああ、幸せですわ」",
     "orig_voice": true,
     "file": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/work/orig_w1216_10.wav",
-    "at": 946
+    "at": 946,
+    "face_overlap_ok": {
+     "frames": 60,
+     "why": "本人の声の行（F-087）で、ステーキを食べた本人の顔が画面いっぱいに写り、字幕の置き場が顔の下に無い。寄せて顔を上へ逃がすと配信の画がさらにぼけた（v2 で鮮明さ 80→41）ので、寄せずに顔と字の重なりを人が通した"
+    }
    },
    {
     "text": "みんなは、旅先のお店選び、AIに任せる？",
     "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/voice/zfr-w1216-v1o/w1216/12.wav",
     "tts_text": "[happy]みんなは、旅先のお店選び、AIに任せる？",
-    "at": 1137
+    "at": 1110
    }
   ]
  },
  "meta": {
   "spec": "/dev/shm/w1216s/shorts/videos/ZfrZjv6N274/w1216/spec.json",
   "fps": 30,
-  "frames": 1243,
-  "seconds": 41.433,
+  "frames": 1216,
+  "seconds": 40.533,
   "rows": [
    {
     "row": 0,
@@ -816,8 +761,7 @@
     "frames": 92,
     "voice_frames": 84,
     "cuts": [
-     "zfrPhotos01 0:03:00.5+1.53s",
-     "1:19:18.6+1.53s"
+     "zfrPhotos01 0:03:00.5+3.07s"
     ],
     "line": "コースみたいに、まずパンと甘いソースが来た！",
     "telop": null
@@ -849,12 +793,11 @@
    {
     "row": 10,
     "from": 946,
-    "frames": 191,
-    "voice_frames": 183,
+    "frames": 164,
+    "voice_frames": 156,
     "cuts": [
      "1:38:42.1+2.60s",
-     "1:38:47.6+2.00s",
-     "1:38:49.6+1.77s"
+     "1:38:48.4+2.87s"
     ],
     "line": "「うまっ！ああ、幸せですわ」",
     "telop": null,
@@ -862,7 +805,7 @@
    },
    {
     "row": 11,
-    "from": 1137,
+    "from": 1110,
     "frames": 106,
     "voice_frames": 83,
     "cuts": [
@@ -880,8 +823,8 @@
    "target_cps": 9.0,
    "voiced_s": 28.93,
    "cps_voiced": 7.26,
-   "video_s": 41.43,
-   "cps_video": 5.07
+   "video_s": 40.53,
+   "cps_video": 5.18
   }
  },
  "bgm": {

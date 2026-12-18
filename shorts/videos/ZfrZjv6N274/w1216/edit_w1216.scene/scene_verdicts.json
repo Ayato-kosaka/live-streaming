@@ -416,5 +416,38 @@
   "frames": 2,
   "judge": "claude",
   "at": "2026-12-18"
+ },
+ "c:03a533ef4b880e27": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "皿のパンと紫玉ねぎソースが写り行と一致",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:7aeb84e0af4e192c": {
+  "related": false,
+  "shows_true": true,
+  "selfie": true,
+  "face_event": false,
+  "painted": false,
+  "why": "話す顔だけでステーキも食べる場面も無い",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:a4e699f4a06a356a": {
+  "related": false,
+  "shows_true": true,
+  "selfie": true,
+  "face_event": false,
+  "painted": false,
+  "why": "ステーキが写らず、話す顔の自撮りだけ",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
  }
 }
