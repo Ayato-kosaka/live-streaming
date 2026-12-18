@@ -11,6 +11,7 @@ import SpotsLd from "@/components/guidebook/SpotsLd";
 import Toc, { tocOf } from "@/components/guidebook/Toc";
 import Todo from "@/components/guidebook/Todo";
 import Videos, { VideoLds } from "@/components/guidebook/Videos";
+import StickyNotes from "@/components/live/Notes";
 import Writer from "@/components/travel/article/Writer";
 import Icon from "@/components/ui/Icon";
 import PageShell from "@/components/ui/PageShell";
@@ -84,6 +85,9 @@ export default function AthensPage() {
         <Writer by={went ? GUIDE_BY.after : GUIDE_BY.before} went={went ? { city: G.name, from: went } : undefined} />
         <Sources g={g} drawn={usedDrawn} />
       </article>
+
+      {/* 付箋。スプリトと同じ置き場所（面のいちばん下）。**宛先の id（`greece`）は Firestore に入るので変えない**（`content/themes.ts`） */}
+      <StickyNotes theme="greece" title="アテネでこれやって" />
 
       <p className="gb-back">
         <Link prefetch={false} href="/">

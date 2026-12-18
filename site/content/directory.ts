@@ -176,6 +176,14 @@ const CITY_Q: Record<string, Line> = {
         "ロクルム lokrum ストン ston モスタル mostar ゲーム・オブ・スローンズ ブロデット brudet ロザタ rožata ユーロ euro アドリア海",
     ),
   },
+  /* 2026-12-28 に公開した行く前の街。国の面はまだ無い。探し言葉は面に在る語だけ */
+  "greece/athens": {
+    note: "どんな街か・やりたいこと8選・見どころ・食べもの・買いもの・ことば",
+    q: q(
+      "ギリシャ greece アテネ athens アクロポリス acropolis パルテノン parthenon アゴラ agora プラカ plaka リカヴィトス lycabettus " +
+        "スニオン sounion デルフィ delphi エギナ aegina ムサカ moussaka スブラキ souvlaki ツァジキ tzatziki ユーロ euro 地中海",
+    ),
+  },
   /* 2026-12-08 に公開した行く前の街。国の面はまだ無い。探し言葉は面に在る語だけ */
   "croatia/split": {
     note: "どんな街か・やりたいこと8選・見どころ・食べもの・買いもの・ことば",
