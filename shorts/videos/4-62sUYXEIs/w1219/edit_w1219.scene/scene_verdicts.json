@@ -1,0 +1,167 @@
+{
+ "c:e8b6362d8c3b7e91": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "金ピカの壁と円天井の堂内が写る",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:4df6ee43d5f15468": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "聖サヴァ大聖堂の白い外観と緑の円屋根",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:efb67879fb8b56e6": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "横断歩道の先に大聖堂の外観が見える",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:1be71c962979a837": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "でかい教会の白い外観と円屋根",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:f017adac6ee81391": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "白い石の彫刻とモザイクの扉口",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:46f3f6677d01ad61": {
+  "related": true,
+  "shows_true": false,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "金ピカの台は写るが指さす手は無い",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:5a391b477873605e": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "天井のてっぺんまで金のモザイク",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:27d965223ef15867": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "小さい四角のタイルを指さしている",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:93c30863f49c0a04": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "金の小さい四角タイルの壁の寄り",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:701abe9963761801": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "電球のシャンデリアで明るい堂内",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:b53f183878ee2855": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "金の天井と電球の輪のシャンデリア",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:19075d3e2880f80a": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "明かりで光る金モザイクのアーチ",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:7b8fcec22cb2a6be": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "金ピカの教会の聖障を見せている",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:657d7b31f74c5002": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "金ピカの教会のモザイク画アーチ",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:27839e659f060746": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "堂内の金色の書見台が写り、金ピカの言葉と合う",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ }
+}

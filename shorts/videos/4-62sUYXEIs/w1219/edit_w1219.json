@@ -1,0 +1,732 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "w1219",
+ "style": "style.json",
+ "sources": {
+  "f_fe1b223a58": {
+   "footage": "fe1b223a58"
+  },
+  "c2_04": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/cath/art/04_p58.mp4",
+   "watermark": "prism_live",
+   "t0": 180.0
+  },
+  "f_f374a718af": {
+   "footage": "f374a718af"
+  },
+  "f_f810b5956b": {
+   "footage": "f810b5956b"
+  },
+  "c2_01": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/cath/art/01_p45.mp4",
+   "watermark": "prism_live",
+   "t0": 0.0
+  },
+  "c01": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/cath/ingest/4-62sUYXEIs/clips/01_1-14-10_1-14-40.mp4",
+   "watermark": "prism_live",
+   "t0": 4450.0
+  },
+  "f_fdb2592a71": {
+   "footage": "fdb2592a71"
+  },
+  "c2_02": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/cath/art/02_p49.mp4",
+   "watermark": "prism_live",
+   "t0": 60.0
+  },
+  "f_f320dba8e8": {
+   "footage": "f320dba8e8"
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/cath/ingest/4-62sUYXEIs/clips/05_1-28-40_1-29-15.mp4",
+   "watermark": "prism_live",
+   "t0": 5320.0
+  },
+  "f_f6a12555c3": {
+   "footage": "f6a12555c3"
+  },
+  "c2_06": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/cath/art/06_p65.mp4",
+   "watermark": "prism_live",
+   "t0": 300.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/cath/ingest/4-62sUYXEIs/clips/06_1-34-55_1-36-35.mp4",
+   "watermark": "prism_live",
+   "t0": 5695.0
+  },
+  "f_f7cece0aa7": {
+   "footage": "f7cece0aa7"
+  },
+  "c07": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/cath/ingest/4-62sUYXEIs/clips/07_1-37-40_1-38-50.mp4",
+   "watermark": "prism_live",
+   "t0": 5860.0
+  },
+  "f_f4e0fd533f": {
+   "footage": "f4e0fd533f"
+  },
+  "c2_03": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/cath/art/03_p53.mp4",
+   "watermark": "prism_live",
+   "t0": 120.0
+  },
+  "f_fb31542102": {
+   "footage": "fb31542102"
+  },
+  "c2_05": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/cath/art/05_p62.mp4",
+   "watermark": "prism_live",
+   "t0": 240.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "f_fe1b223a58",
+   "in": 6,
+   "out": 63,
+   "row": 0,
+   "note": "アルバム #60（12/11 15:28）。題の答え（金ピカ）を0秒目に。元の大きさの動画（F-079・F-094・F-112）",
+   "event": "フック: 天井まで金の画を0秒目に",
+   "shows": "金のモザイクの円天井と青い窓（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c2_04",
+   "in": 9,
+   "out": 59,
+   "row": 0,
+   "zoom": {
+    "from": 1.04,
+    "to": 1.16,
+    "x": 0.5,
+    "y": 0.45
+   },
+   "note": "アルバム #58（3024x4032）。1.5秒目から高画質の写真で寄る（F-079。止め絵は寄せて動かす F-086）",
+   "shows": "金の壁と円天井・電球のシャンデリアの広い堂内（あやとが撮った写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:e8b6362d8c3b7e91",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "金ピカの壁と円天井の堂内が写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "f_f374a718af",
+   "in": 9,
+   "out": 60,
+   "row": 0,
+   "note": "アルバム #63 の頭（天井の金）。本編では使わない",
+   "shows": "金のモザイクの天井から下がるシャンデリア（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f810b5956b",
+   "in": 6,
+   "out": 64,
+   "row": 1,
+   "note": "アルバム #47（12/11 15:17。配信 1:15 の着いた所）",
+   "shows": "聖サヴァ大聖堂の白い外観と緑の円屋根・前の像（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c2_01",
+   "in": 9,
+   "out": 66,
+   "row": 1,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.12,
+    "x": 0.5,
+    "y": 0.35
+   },
+   "note": "アルバム #45（3024x4032）",
+   "shows": "聖サヴァ大聖堂の白い外観と緑の円屋根（あやとが撮った写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:4df6ee43d5f15468",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "聖サヴァ大聖堂の白い外観と緑の円屋根",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "c01",
+   "in": 362,
+   "out": 420,
+   "row": 2,
+   "note": "本人の声「オーマイガー」と同じ秒（字幕 ‹1:14:22›。声の山 1:14:22.1〜1:14:23.9）",
+   "event": "本人の声の行。言った瞬間の配信の画（F-051・F-087）",
+   "shows": "大聖堂の前の横断歩道と白い外観・円屋根（本人が持つカメラ）",
+   "scene": {
+    "key": "c:efb67879fb8b56e6",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "横断歩道の先に大聖堂の外観が見える",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "c01",
+   "in": 528,
+   "out": 591,
+   "row": 2,
+   "note": "本人の声「でかい教会です」（whisper: で[1:14:27.1]…教会です[〜1:14:29.4]）",
+   "event": "本人の声の行。言った瞬間の配信の画（F-051・F-087）",
+   "shows": "大聖堂の白い外観と円屋根（本人が持つカメラ）",
+   "scene": {
+    "key": "c:1be71c962979a837",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "でかい教会の白い外観と円屋根",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "f_fdb2592a71",
+   "in": 0,
+   "out": 41,
+   "row": 3,
+   "note": "アルバム #50（15:19）",
+   "shows": "白い石の彫刻の柱とモザイクのある扉（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c2_02",
+   "in": 9,
+   "out": 50,
+   "row": 3,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.12,
+    "x": 0.55,
+    "y": 0.4
+   },
+   "note": "アルバム #49（3024x4032）",
+   "shows": "白い石の彫刻の柱とモザイクのある扉（あやとが撮った写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:f017adac6ee81391",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "白い石の彫刻とモザイクの扉口",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "f_f320dba8e8",
+   "in": 12,
+   "out": 62,
+   "row": 4,
+   "note": "アルバム #51（15:20）。中に入る前の扉",
+   "shows": "大きな木の扉と白い柱の入口（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c05",
+   "in": 669,
+   "out": 728,
+   "row": 5,
+   "note": "本人の声「マジで金ピカやん」（whisper: マジで金ピカや[1:29:02.5〜1:29:03.7]）。指しているのが金の台",
+   "event": "本人の声の行。言った瞬間の配信の画（F-051・F-087）",
+   "shows": "堂内の金ピカの台（本人が持つカメラ）",
+   "scene": {
+    "key": "c:27839e659f060746",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "堂内の金色の書見台が写り、金ピカの言葉と合う",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "f_f6a12555c3",
+   "in": 75,
+   "out": 124,
+   "row": 6,
+   "note": "アルバム #52（15:25）。壁から天井へ上がる",
+   "shows": "金のモザイクのアーチを見上げる（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c2_06",
+   "in": 9,
+   "out": 58,
+   "row": 6,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.14,
+    "x": 0.5,
+    "y": 0.3
+   },
+   "note": "アルバム #65（3024x4032）。天井のてっぺん",
+   "shows": "天井のてっぺんまで金のモザイクの円屋根と明かり（あやとが撮った写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:5a391b477873605e",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "天井のてっぺんまで金のモザイク",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "c06",
+   "in": 438,
+   "out": 498,
+   "row": 7,
+   "note": "配信 1:35:09〜（『1個1個タイルみたいになってて』1:35:07 の直後）",
+   "shows": "金と赤と青の小さい四角のタイルの模様を指さす（本人が持つカメラ）",
+   "scene": {
+    "key": "c:27d965223ef15867",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "小さい四角のタイルを指さしている",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "c06",
+   "in": 540,
+   "out": 601,
+   "row": 7,
+   "note": "配信 1:35:13〜（タイルに寄った所）",
+   "shows": "金の小さい四角のタイルが並ぶ壁（本人が持つカメラ）",
+   "scene": {
+    "key": "c:93c30863f49c0a04",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "金の小さい四角タイルの壁の寄り",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "f_f7cece0aa7",
+   "in": 6,
+   "out": 55,
+   "row": 8,
+   "note": "アルバム #59（15:28）",
+   "shows": "電球のシャンデリアで明るい金の堂内（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c07",
+   "in": 480,
+   "out": 528,
+   "row": 8,
+   "note": "配信 1:37:56（『ここは結構明るいね』1:38:01 の前）",
+   "shows": "電球のシャンデリアが並ぶ明るい堂内（本人が持つカメラ）",
+   "scene": {
+    "key": "c:701abe9963761801",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "電球のシャンデリアで明るい堂内",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "c07",
+   "in": 60,
+   "out": 108,
+   "row": 8,
+   "note": "配信 1:37:42（『今までの教会は薄暗さがあった』1:37:43）",
+   "shows": "金の円天井と電球の輪のシャンデリア（本人が持つカメラ）",
+   "scene": {
+    "key": "c:b53f183878ee2855",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "金の天井と電球の輪のシャンデリア",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "f_f4e0fd533f",
+   "in": 9,
+   "out": 63,
+   "row": 9,
+   "note": "アルバム #64（15:38）",
+   "shows": "明かりを受けて光る金のモザイクの壁（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c2_03",
+   "in": 9,
+   "out": 64,
+   "row": 9,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.12,
+    "x": 0.5,
+    "y": 0.35
+   },
+   "note": "アルバム #53（3024x4032）",
+   "shows": "金のモザイクのアーチが続く明るい堂内（あやとが撮った写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:19075d3e2880f80a",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "明かりで光る金モザイクのアーチ",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "f_fb31542102",
+   "in": 15,
+   "out": 64,
+   "row": 10,
+   "note": "アルバム #61（15:32）",
+   "shows": "金と白の聖障（イコンの壁）（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c2_05",
+   "in": 9,
+   "out": 57,
+   "row": 10,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.12,
+    "x": 0.5,
+    "y": 0.4
+   },
+   "note": "アルバム #62（2066x3672）",
+   "shows": "金と白の聖障（イコンの壁）（あやとが撮った写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:7b8fcec22cb2a6be",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "金ピカの教会の聖障を見せている",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "c06",
+   "in": 1200,
+   "out": 1248,
+   "row": 10,
+   "note": "配信 1:35:35",
+   "shows": "金のモザイクの絵が並ぶアーチ（本人が持つカメラ）",
+   "scene": {
+    "key": "c:657d7b31f74c5002",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "金ピカの教会のモザイク画アーチ",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  }
+ ],
+ "title": {
+  "text": "脱サラ海外旅ライバーが🇷🇸セルビアの大聖堂行ったら、\n壁一面が金ピカすぎた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 162
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "lines": [
+   {
+    "text": "脱サラ海外旅ライバーがセルビアの大聖堂行ったら、壁一面が金ピカすぎた！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/cath/voice/out/w1219/01.wav",
+    "tts_text": "[excited]脱サラ海外旅ライバーがセルビアの大聖堂行ったら、壁一面が金ピカすぎた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "ベオグラードでいちばんの大聖堂、聖サヴァ大聖堂に着いたら……",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/cath/voice/out/w1219/02.wav",
+    "tts_text": "[curious]ベオグラードでいちばんの大聖堂、聖サヴァ大聖堂に着いたら……",
+    "at": 158
+   },
+   {
+    "text": "「オーマイガー、でかい教会です！」",
+    "orig_voice": true,
+    "file": "shorts/videos/4-62sUYXEIs/w1219/edit_w1219.narr/orig_w1219_02.wav",
+    "at": 273
+   },
+   {
+    "text": "外は白くて、彫刻がかっこよすぎる！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/cath/voice/out/w1219/04.wav",
+    "tts_text": "[happy]外は白くて、彫刻がかっこよすぎる！",
+    "at": 394
+   },
+   {
+    "text": "いよいよ中に入ったら……",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/cath/voice/out/w1219/05.wav",
+    "tts_text": "[curious]いよいよ中に入ったら……",
+    "at": 476
+   },
+   {
+    "text": "「マジで金ピカやん！」",
+    "orig_voice": true,
+    "file": "shorts/videos/4-62sUYXEIs/w1219/edit_w1219.narr/orig_w1219_05.wav",
+    "at": 526
+   },
+   {
+    "text": "壁だけやなくて、天井のてっぺんまで金になってる！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/cath/voice/out/w1219/07.wav",
+    "tts_text": "[surprised]壁だけやなくて、天井のてっぺんまできんになってる！",
+    "at": 585
+   },
+   {
+    "text": "よく見たら、この金、多分ぜんぶ小さい四角のタイルや！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/cath/voice/out/w1219/08.wav",
+    "tts_text": "[surprised]よく見たら、このきん、多分ぜんぶ小さい四角のタイルや！",
+    "at": 683
+   },
+   {
+    "text": "光る訳は、ロウソクの薄暗い教会と違って、ここは電球で明るいから！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/cath/voice/out/w1219/09.wav",
+    "tts_text": "[confident]光るわけは、ロウソクの薄暗い教会と違って、ここは電球で明るいから！",
+    "at": 804
+   },
+   {
+    "text": "その明かりがタイルに反射して、金がよけいに光るんや！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/cath/voice/out/w1219/10.wav",
+    "tts_text": "[excited]その明かりがタイルに反射して、きんがよけいに光るんや！",
+    "at": 949
+   },
+   {
+    "text": "みんなは、ロウソクで薄暗い教会と金ピカの教会、どっちに入りたい？",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/cath/voice/out/w1219/11.wav",
+    "tts_text": "[curious]みんなは、ロウソクで薄暗い教会と金ピカの教会、どっちに入りたい？",
+    "at": 1058
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/dev/shm/wt-cathedral/shorts/videos/4-62sUYXEIs/w1219/spec.json",
+  "fps": 30,
+  "frames": 1203,
+  "seconds": 40.1,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 158,
+    "voice_frames": 150,
+    "cuts": [
+     "fe1b223a58 0.20+1.90s",
+     "cathPhoto01 0:03:00.3+1.67s",
+     "f374a718af 0.30+1.70s"
+    ],
+    "line": "脱サラ海外旅ライバーがセルビアの大聖堂行ったら、壁一面が金ピカすぎた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 158,
+    "frames": 115,
+    "voice_frames": 107,
+    "cuts": [
+     "f810b5956b 0.20+1.93s",
+     "cathPhoto01 0:00:00.3+1.90s"
+    ],
+    "line": "ベオグラードでいちばんの大聖堂、聖サヴァ大聖堂に着いたら……",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 273,
+    "frames": 121,
+    "voice_frames": 113,
+    "cuts": [
+     "4-62sUYXEIs 1:14:22.1+1.93s",
+     "4-62sUYXEIs 1:14:27.6+2.10s"
+    ],
+    "line": "「オーマイガー、でかい教会です！」",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 3,
+    "from": 394,
+    "frames": 82,
+    "voice_frames": 74,
+    "cuts": [
+     "fdb2592a71 0.00+1.37s",
+     "cathPhoto01 0:01:00.3+1.37s"
+    ],
+    "line": "外は白くて、彫刻がかっこよすぎる！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 476,
+    "frames": 50,
+    "voice_frames": 42,
+    "cuts": [
+     "f320dba8e8 0.40+1.67s"
+    ],
+    "line": "いよいよ中に入ったら……",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 526,
+    "frames": 59,
+    "voice_frames": 51,
+    "cuts": [
+     "4-62sUYXEIs 1:29:02.3+1.97s"
+    ],
+    "line": "「マジで金ピカやん！」",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 6,
+    "from": 585,
+    "frames": 98,
+    "voice_frames": 90,
+    "cuts": [
+     "f6a12555c3 2.50+1.63s",
+     "cathPhoto01 0:05:00.3+1.63s"
+    ],
+    "line": "壁だけやなくて、天井のてっぺんまで金になってる！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 683,
+    "frames": 121,
+    "voice_frames": 113,
+    "cuts": [
+     "4-62sUYXEIs 1:35:09.6+2.00s",
+     "4-62sUYXEIs 1:35:13.0+2.03s"
+    ],
+    "line": "よく見たら、この金、多分ぜんぶ小さい四角のタイルや！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 804,
+    "frames": 145,
+    "voice_frames": 137,
+    "cuts": [
+     "f7cece0aa7 0.20+1.63s",
+     "4-62sUYXEIs 1:37:56.0+1.60s",
+     "4-62sUYXEIs 1:37:42.0+1.60s"
+    ],
+    "line": "光る訳は、ロウソクの薄暗い教会と違って、ここは電球で明るいから！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 949,
+    "frames": 109,
+    "voice_frames": 101,
+    "cuts": [
+     "f4e0fd533f 0.30+1.80s",
+     "cathPhoto01 0:02:00.3+1.83s"
+    ],
+    "line": "その明かりがタイルに反射して、金がよけいに光るんや！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 1058,
+    "frames": 145,
+    "voice_frames": 122,
+    "cuts": [
+     "fb31542102 0.50+1.63s",
+     "cathPhoto01 0:04:00.3+1.60s",
+     "4-62sUYXEIs 1:35:35.0+1.60s"
+    ],
+    "line": "みんなは、ロウソクで薄暗い教会と金ピカの教会、どっちに入りたい？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 212,
+   "raw_voice_s": 43.53,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 31.2,
+   "cps_voiced": 6.79,
+   "video_s": 40.1,
+   "cps_video": 5.29
+  }
+ },
+ "bgm": {
+  "path": "/tmp/claude-0/s/130715366494/scratchpad/cath/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "_note": "大聖堂の回 w1219（#1865）の様式。回の型は「その国の驚き」（題の答えは金ピカの堂内）なので presets/surprise.json に重ねる。本人の声の行は帳面 F-051（ステーキの回と同じ over_ai_db +2.95dB）。配信の画は上に固定のコメントの帯、下に PRISM の札と貯金箱が焼き込まれているので帯で切る",
+ "extends": "presets/surprise.json",
+ "audio": {
+  "orig_voice": {
+   "over_ai_db": 2.95
+  }
+ },
+ "watermarks": {
+  "prism_live": {
+   "bands": [
+    [
+     90,
+     195
+    ],
+    [
+     1160,
+     1280
+    ]
+   ],
+   "margin": 5
+  }
+ }
+}
