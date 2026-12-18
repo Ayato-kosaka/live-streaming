@@ -2002,7 +2002,14 @@ export const ATHENS: Guidebook = /* BEGIN GUIDE */
     "maps": "https://www.google.com/maps/search/?api=1&query=Aegina+town",
     "km": 36
    }
-  ]
+  ],
+  "map": {
+   "mid": "1gl0NMGoOvhn5F8f8Gw3HJ-NLtZP3wrk",
+   "title": "アテネ｜見たいもの",
+   "ll": "37.9782,23.7307",
+   "z": 13,
+   "pins": 23
+  }
  },
  "eat": {
   "kinds": [
@@ -3153,7 +3160,14 @@ export const ATHENS: Guidebook = /* BEGIN GUIDE */
     ],
     "roman": "Τα Καραμανλίδικα του Φάνη"
    }
-  ]
+  ],
+  "map": {
+   "mid": "1SnFpWrHZzgQLrP3v5Wn0SQLB6XDrNd4",
+   "title": "アテネ｜食べたいもの",
+   "ll": "37.9785,23.7286",
+   "z": 14,
+   "pins": 5
+  }
  },
  "buy": {
   "items": [
@@ -3550,7 +3564,14 @@ export const ATHENS: Guidebook = /* BEGIN GUIDE */
     ],
     "roman": "Korres"
    }
-  ]
+  ],
+  "map": {
+   "mid": "1jVi2yEG9qnSSF8u4ySG4TkueaE3KRvM",
+   "title": "アテネ｜買いたいもの",
+   "ll": "37.9743,23.7309",
+   "z": 14,
+   "pins": 5
+  }
  },
  "videos": {
   "streams": {
@@ -4282,6 +4303,6 @@ export const ATHENS: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-17",
  "updated": "2026-12-18",
- "hash": "b88fe6a5559dfe86"
+ "hash": "204643ce915007cf"
 }
 /* END GUIDE */;
