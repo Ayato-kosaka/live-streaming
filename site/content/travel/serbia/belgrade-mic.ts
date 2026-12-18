@@ -146,9 +146,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
      "text": "前の日に電話で在庫を確かめておいた、郊外のプロショップへ。バスに40分ぐらい乗って、田舎の道を歩きました。"
     },
     {
-     "text": "テレビ撮影用のプロのライトも並ぶ店でした。"
-    },
-    {
      "photo": {
       "src": "/travel/serbia/belgrade/mic-shelf-960.webp",
       "srcSet": "/travel/serbia/belgrade/mic-shelf-480.webp 480w, /travel/serbia/belgrade/mic-shelf-960.webp 960w",
@@ -158,6 +155,9 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
       "day": "2026-12-09",
       "v": "aarhUj-otyI"
      }
+    },
+    {
+     "text": "テレビ撮影用のプロのライトも並ぶ店でした。"
     },
     {
      "quote": {
@@ -277,6 +277,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-17",
  "updated": "2026-12-18",
- "hash": "fbc017f12f146095"
+ "hash": "e46cd7ba571c90e6"
 }
 /* END GUIDE */;
