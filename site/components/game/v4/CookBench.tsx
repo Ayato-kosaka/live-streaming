@@ -4,7 +4,7 @@
  * **島のくらし Ver.4 の確かめ台の、クッキングの欄。**（#1766。`/me/game-v4` だけが使う）
  *
  * 口が返す `cook`（`functions/src/game/v4/parts/cook.ts` の `cookView`）を読み、本物の操作を送る:
- * 島に並べたコンロ（K-70。はじめ3台）に1品ずつ入れる（`cook.start {stove, recipe}`）→ 合図ごとに `cook.show`・
+ * 島に並べたコンロ（K-70。はじめ1台）に1品ずつ入れる（`cook.start {stove, recipe}`）→ 合図ごとに `cook.show`・
  * `cook.step` → できあがりを受け取る（`cook.end`）・レシピを買う（`recipe.buy`）・料理を食べる（`dish.eat`）・
  * 売店で売る（`shop.sell`）。コンロは並行に回り、1台の合図を押しているあいだも、ほかのコンロは進む（V-C03-8）。
  *
