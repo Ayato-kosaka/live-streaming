@@ -42,11 +42,6 @@
    "watermark": "prism_live",
    "t0": 2795.0
   },
-  "c07": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/ingest/ZfrZjv6N274/clips/07_1-05-10_1-06-30.mp4",
-   "watermark": "prism_live",
-   "t0": 3910.0
-  },
   "f_fc435bed7a": {
    "footage": "fc435bed7a"
   },
@@ -67,11 +62,6 @@
    "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/art/03_p136_inside.mp4",
    "watermark": "prism_live",
    "t0": 120.0
-  },
-  "c10": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/ingest/ZfrZjv6N274/clips/10_1-34-05_1-34-40.mp4",
-   "watermark": "prism_live",
-   "t0": 5645.0
   },
   "c01": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/ingest/ZfrZjv6N274/clips/01_1-38-20_1-39-15.mp4",
@@ -355,41 +345,21 @@
    }
   },
   {
-   "src": "c07",
-   "in": 1965,
-   "out": 1999,
-   "row": 6,
-   "note": "写っている物: 店（LAF!）の入口の扉。入る瞬間（配信 1:06:16）",
-   "shows": "ステーキの店のガラスの扉を開けて入るところ",
-   "scene": {
-    "key": "c:fae757a5241f48d1",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "店の入口に近づき入る場面",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
-  },
-  {
    "src": "f_fc435bed7a",
    "in": 6,
-   "out": 40,
+   "out": 57,
    "row": 6,
    "note": "写っている物: ステーキの店の外観（看板 LAF!・テラス席）（あやとが撮った動画）",
    "shows": "ステーキの店の外観（看板 LAF!・テラス席）（あやとが撮った動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:d36430de448b2107",
+    "key": "c:c86d515e05b194c8",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "店の外観、看板LAF!とテラス",
+    "why": "入る店の外観、LAF!看板とテラス席",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -398,19 +368,19 @@
   {
    "src": "f_f0287be78c",
    "in": 15,
-   "out": 61,
+   "out": 78,
    "row": 6,
    "note": "写っている物: 木の壁と吊り照明のおしゃれな店の中（あやとが撮った動画）",
    "shows": "木の壁と吊り照明のおしゃれな店の中（あやとが撮った動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:8aaf649f6cfcfa29",
+    "key": "c:c20f32ec9e903bdf",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "おしゃれな店の中の画",
+    "why": "木の壁と吊り照明のおしゃれな店内",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -445,19 +415,19 @@
   },
   {
    "src": "c09",
-   "in": 480,
-   "out": 526,
+   "in": 558,
+   "out": 604,
    "row": 7,
    "note": "写っている物: フォークで持ち上げたパンとソース",
    "shows": "フォークで持ち上げたパンとソース",
    "scene": {
-    "key": "c:f2cfa515f5df6776",
+    "key": "c:01269b464a05dc0e",
     "related": true,
     "shows_true": true,
     "selfie": true,
     "face_event": true,
     "painted": false,
-    "why": "顔とともにパンを持ち上げ見せる",
+    "why": "自撮りでフォークのパンを見せている",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -512,20 +482,21 @@
    }
   },
   {
-   "src": "c10",
-   "in": 996,
-   "out": 1042,
+   "src": "f_f5fcc66b9e",
+   "in": 90,
+   "out": 136,
    "row": 9,
-   "note": "写っている物: 席に来たステーキの皿（配信 1:34:39）",
-   "shows": "運ばれてきたステーキとマッシュポテト",
+   "note": "写っている物: ステーキの皿（あやとの動画 #140 の後半 3.0秒〜。配信のステーキの画 1:34:39 はぶれて鮮明さ 89 だったので替えた。フックは同じ動画の頭 0〜1.9秒）",
+   "shows": "席に来たビーフステーキとマッシュポテト（あやとが撮った動画の後半）",
+   "kind": "footage",
    "scene": {
-    "key": "c:8f90616e509970e9",
+    "key": "c:b51be818a09665b1",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "運ばれたステーキ。最初は黒画面",
+    "why": "ステーキとマッシュポテトの皿",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -536,6 +507,12 @@
    "in": 663,
    "out": 741,
    "row": 10,
+   "zoom": {
+    "from": 1.15,
+    "to": 1.15,
+    "x": 0.5,
+    "y": 0.72
+   },
    "note": "写っている物: ステーキを一口食べた本人。本人の声「うまー」（whisper: う[1:38:42.2]…ー[〜1:38:44.56]）",
    "event": "本人の声の行。言った瞬間の本人の顔と反応が、この行の中身（F-051・F-087: 本人の声の所は本人の映像を主に）",
    "shows": "ステーキを一口食べたあと、目を閉じて味わう本人の顔",
@@ -555,19 +532,52 @@
   {
    "src": "c01",
    "in": 828,
-   "out": 941,
+   "out": 888,
    "row": 10,
-   "note": "写っている物: 笑顔の本人。本人の声「わー、幸せですわ」（whisper: わー[1:38:47.64] 幸せですわ[1:38:49.72〜1:38:50.96]）",
+   "zoom": {
+    "from": 1.15,
+    "to": 1.15,
+    "x": 0.5,
+    "y": 0.72
+   },
+   "note": "写っている物: 笑顔の本人。本人の声「わー」（whisper: わー[1:38:47.64〜1:38:49.44]）",
    "event": "本人の声の行。言った瞬間の本人の顔と反応が、この行の中身（F-051・F-087: 本人の声の所は本人の映像を主に）",
    "shows": "ステーキを食べたあと、笑顔で話す本人の顔",
    "scene": {
-    "key": "c:8533e0bc3e2d441a",
-    "related": false,
+    "key": "c:d36c21519270c0b3",
+    "related": true,
     "shows_true": true,
     "selfie": true,
     "face_event": false,
     "painted": false,
-    "why": "笑顔で話す顔だけでステーキが無い",
+    "why": "感想を話す顔のみ、料理は写らない",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "c01",
+   "in": 888,
+   "out": 941,
+   "row": 10,
+   "zoom": {
+    "from": 1.35,
+    "to": 1.4,
+    "x": 0.5,
+    "y": 0.7
+   },
+   "note": "写っている物: 笑顔の本人の寄り。本人の声「幸せですわ」（whisper: 1:38:49.72〜1:38:50.96）",
+   "event": "本人の声の行。言った瞬間の本人の顔と反応が、この行の中身（F-051・F-087: 本人の声の所は本人の映像を主に）",
+   "shows": "ステーキを食べたあと、笑顔で話す本人の顔の寄り",
+   "scene": {
+    "key": "c:6cbbdc0b9d6aa581",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": false,
+    "painted": false,
+    "why": "話す顔のみで物は無い",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -794,9 +804,8 @@
     "frames": 114,
     "voice_frames": 106,
     "cuts": [
-     "1:06:15.5+1.13s",
-     "fc435bed7a 0.20+1.13s",
-     "f0287be78c 0.50+1.53s"
+     "fc435bed7a 0.20+1.70s",
+     "f0287be78c 0.50+2.10s"
     ],
     "line": "店の前で緊張しながら入ったら、僕にしてはおしゃれな店！",
     "telop": null
@@ -808,7 +817,7 @@
     "voice_frames": 84,
     "cuts": [
      "zfrPhotos01 0:03:00.5+1.53s",
-     "1:19:16.0+1.53s"
+     "1:19:18.6+1.53s"
     ],
     "line": "コースみたいに、まずパンと甘いソースが来た！",
     "telop": null
@@ -832,7 +841,7 @@
     "voice_frames": 75,
     "cuts": [
      "zfrPhotos01 0:02:00.5+1.23s",
-     "1:34:38.2+1.53s"
+     "f5fcc66b9e 3.00+1.53s"
     ],
     "line": "店員さんの「ボナペティート」で、ステーキが来た！",
     "telop": null
@@ -844,7 +853,8 @@
     "voice_frames": 183,
     "cuts": [
      "1:38:42.1+2.60s",
-     "1:38:47.6+3.77s"
+     "1:38:47.6+2.00s",
+     "1:38:49.6+1.77s"
     ],
     "line": "「うまっ！ああ、幸せですわ」",
     "telop": null,
