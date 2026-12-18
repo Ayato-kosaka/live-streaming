@@ -405,5 +405,71 @@
   "frames": 2,
   "judge": "claude",
   "at": "2026-12-18"
+ },
+ "c:5a4a4cb9bd12d1cd": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "言葉を向けた窓口の係員がガラス越しに写る",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:d06a423ca7ec6c5b": {
+  "related": false,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "待合を歩くだけの道中で、身振りの話と無関係",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:8622edb57ecd664f": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "翻訳画面に300RSDの入場券の文があり、行と合う",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:884e059ed4a56f76": {
+  "related": false,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "レシートだけで、行の言うジェスチャーが写っていない",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:c9116c91b18dfe3a": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "窓口でやり取りする場面で、行の出来事の場",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:9d482c39faa19c68": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "話しかけている窓口の人がガラス越しに写る",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
  }
 }
