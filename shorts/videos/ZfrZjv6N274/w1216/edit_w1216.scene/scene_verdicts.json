@@ -449,5 +449,27 @@
   "frames": 2,
   "judge": "claude",
   "at": "2026-12-18"
+ },
+ "c:462ce1e41a87015c": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "皿のパンと紫玉ねぎソースが写り行と一致",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
+ },
+ "c:8c2af85647b6a833": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "ソースのかかったパンが大きく写る。c14と同じ画",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-18"
  }
 }

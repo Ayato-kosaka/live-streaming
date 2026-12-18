@@ -389,25 +389,52 @@
   {
    "src": "c2_04",
    "in": 15,
-   "out": 107,
+   "out": 66,
    "row": 7,
    "zoom": {
-    "from": 1.05,
-    "to": 1.2,
+    "from": 1.0,
+    "to": 1.1,
     "x": 0.5,
-    "y": 0.55
+    "y": 0.5
    },
    "note": "写っている物: 皿にのったパンと紫玉ねぎの甘いソース（あやとが撮った写真）",
    "shows": "皿にのったパンと紫玉ねぎの甘いソース（あやとが撮った写真）",
    "kind": "card",
    "scene": {
-    "key": "c:03a533ef4b880e27",
+    "key": "c:462ce1e41a87015c",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
     "why": "皿のパンと紫玉ねぎソースが写り行と一致",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "c2_04",
+   "in": 15,
+   "out": 56,
+   "row": 7,
+   "zoom": {
+    "from": 1.7,
+    "to": 1.8,
+    "x": 0.5,
+    "y": 0.42
+   },
+   "note": "写っている物: パンと甘いソースの寄り（同じ写真 #138 を大きく寄せた。1枚で 3.07秒になり cut_length に落ちたので2つに割った）",
+   "shows": "パンにかかった甘いソースの寄り",
+   "kind": "card",
+   "scene": {
+    "key": "c:8c2af85647b6a833",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "ソースのかかったパンが大きく写る。c14と同じ画",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -761,7 +788,8 @@
     "frames": 92,
     "voice_frames": 84,
     "cuts": [
-     "zfrPhotos01 0:03:00.5+3.07s"
+     "zfrPhotos01 0:03:00.5+1.70s",
+     "zfrPhotos01 0:03:00.5+1.37s"
     ],
     "line": "コースみたいに、まずパンと甘いソースが来た！",
     "telop": null
