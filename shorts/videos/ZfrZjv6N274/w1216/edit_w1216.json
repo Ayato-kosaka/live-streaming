@@ -1,0 +1,564 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "ZfrZjv6N274-w1216",
+ "style": "/dev/shm/w1216s/shorts/videos/ZfrZjv6N274/w1216/style_w1216.json",
+ "sources": {
+  "f_f5fcc66b9e": {
+   "footage": "f5fcc66b9e"
+  },
+  "c2_05": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/art/05_p139_steak.mp4",
+   "watermark": "prism_live",
+   "t0": 240.0
+  },
+  "f_f1e039ebb1": {
+   "footage": "f1e039ebb1"
+  },
+  "f_fc7967c065": {
+   "footage": "fc7967c065"
+  },
+  "f_fc2b422521": {
+   "footage": "fc2b422521"
+  },
+  "c12": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/ingest/ZfrZjv6N274/clips/12_0-01-35_0-02-10.mp4",
+   "watermark": "prism_live",
+   "t0": 95.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/ingest/ZfrZjv6N274/clips/04_0-43-00_0-43-45.mp4",
+   "watermark": "prism_live",
+   "t0": 2580.0
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/ingest/ZfrZjv6N274/clips/05_0-43-50_0-44-35.mp4",
+   "watermark": "prism_live",
+   "t0": 2630.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/ingest/ZfrZjv6N274/clips/06_0-46-35_0-47-20.mp4",
+   "watermark": "prism_live",
+   "t0": 2795.0
+  },
+  "c07": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/ingest/ZfrZjv6N274/clips/07_1-05-10_1-06-30.mp4",
+   "watermark": "prism_live",
+   "t0": 3910.0
+  },
+  "f_fc435bed7a": {
+   "footage": "fc435bed7a"
+  },
+  "f_f0287be78c": {
+   "footage": "f0287be78c"
+  },
+  "c2_04": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/art/04_p138_bread.mp4",
+   "watermark": "prism_live",
+   "t0": 180.0
+  },
+  "c09": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/ingest/ZfrZjv6N274/clips/09_1-19-00_1-20-15.mp4",
+   "watermark": "prism_live",
+   "t0": 4740.0
+  },
+  "c10": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/ingest/ZfrZjv6N274/clips/10_1-34-05_1-34-40.mp4",
+   "watermark": "prism_live",
+   "t0": 5645.0
+  },
+  "c01": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/ingest/ZfrZjv6N274/clips/01_1-38-20_1-39-15.mp4",
+   "watermark": "prism_live",
+   "t0": 5900.0
+  },
+  "c11": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/ingest/ZfrZjv6N274/clips/11_1-41-00_1-41-40.mp4",
+   "watermark": "prism_live",
+   "t0": 6060.0
+  },
+  "c2_02": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/art/02_p134_storefront.mp4",
+   "watermark": "prism_live",
+   "t0": 60.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "f_f5fcc66b9e",
+   "in": 0,
+   "out": 56,
+   "row": 0,
+   "note": "写っている物: 黒い皿のビーフステーキとマッシュポテトの寄り（あやとが撮った動画）",
+   "event": "フック: 題の答えのステーキを0秒目に。あやとの元の大きさの動画（F-094・F-112）",
+   "shows": "黒い皿のビーフステーキとマッシュポテトの寄り（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c2_05",
+   "in": 15,
+   "out": 70,
+   "row": 0,
+   "zoom": {
+    "from": 1.05,
+    "to": 1.18,
+    "x": 0.4,
+    "y": 0.55
+   },
+   "note": "写っている物: 黒い皿のビーフステーキとマッシュポテト（あやとが撮った写真）",
+   "event": "フック: 1.5秒目から高画質の写真で寄る（F-079。止め絵は寄せて動かす F-086）",
+   "shows": "黒い皿のビーフステーキとマッシュポテト（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "f_f1e039ebb1",
+   "in": 9,
+   "out": 63,
+   "row": 0,
+   "note": "写っている物: スプリットの海沿いの広場とクリスマスツリー（あやとが撮った動画）",
+   "shows": "スプリットの海沿いの広場とクリスマスツリー（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fc7967c065",
+   "in": 9,
+   "out": 49,
+   "row": 1,
+   "note": "写っている物: スプリットの港の海とカモメ（あやとが撮った動画）",
+   "shows": "スプリットの港の海とカモメ（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fc2b422521",
+   "in": 219,
+   "out": 268,
+   "row": 1,
+   "note": "写っている物: 広場に並ぶ店のテラス席（あやとが撮った動画）",
+   "shows": "広場に並ぶ店のテラス席（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c12",
+   "in": 180,
+   "out": 239,
+   "row": 2,
+   "note": "写っている物: 疲れた顔で話す本人（前の日の長いバスのあと）",
+   "shows": "疲れた顔で話す本人（前の日の長いバスのあと）"
+  },
+  {
+   "src": "f_fc2b422521",
+   "in": 18,
+   "out": 91,
+   "row": 2,
+   "note": "写っている物: アーチをくぐって広場へ歩く道（あやとが撮った動画）",
+   "shows": "アーチをくぐって広場へ歩く道（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c04",
+   "in": 360,
+   "out": 390,
+   "row": 3,
+   "note": "写っている物: スマホに出たステーキの写真",
+   "shows": "スマホに出たステーキの写真"
+  },
+  {
+   "src": "c05",
+   "in": 180,
+   "out": 216,
+   "row": 3,
+   "zoom": {
+    "from": 1.15,
+    "to": 1.25,
+    "x": 0.45,
+    "y": 0.45
+   },
+   "note": "写っている物: スマホに出た店のメニュー（料理と値段の一覧）",
+   "shows": "スマホに出た店のメニュー（料理と値段の一覧）"
+  },
+  {
+   "src": "c05",
+   "in": 338,
+   "out": 382,
+   "row": 4,
+   "zoom": {
+    "from": 1.25,
+    "to": 1.3,
+    "x": 0.45,
+    "y": 0.45
+   },
+   "note": "写っている物: スマホに出た店のメニュー。本人の声「たっけえ」と同じ秒",
+   "shows": "スマホに出た店のメニュー（値段の一覧）"
+  },
+  {
+   "src": "c06",
+   "in": 60,
+   "out": 119,
+   "row": 5,
+   "note": "写っている物: ヤシの並木の海沿いの道を歩く",
+   "shows": "ヤシの並木の海沿いの道を歩く"
+  },
+  {
+   "src": "c06",
+   "in": 1299,
+   "out": 1348,
+   "row": 5,
+   "note": "写っている物: 店を探すスマホを手に持つ",
+   "shows": "店を探すスマホを手に持つ"
+  },
+  {
+   "src": "c07",
+   "in": 480,
+   "out": 514,
+   "row": 6,
+   "note": "写っている物: 店の前で緊張して笑う本人",
+   "shows": "店の前で緊張して笑う本人"
+  },
+  {
+   "src": "f_fc435bed7a",
+   "in": 6,
+   "out": 40,
+   "row": 6,
+   "note": "写っている物: ステーキの店の外観（看板 LAF!・テラス席）（あやとが撮った動画）",
+   "shows": "ステーキの店の外観（看板 LAF!・テラス席）（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f0287be78c",
+   "in": 15,
+   "out": 61,
+   "row": 6,
+   "note": "写っている物: 木の壁と吊り照明のおしゃれな店の中（あやとが撮った動画）",
+   "shows": "木の壁と吊り照明のおしゃれな店の中（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c2_04",
+   "in": 15,
+   "out": 61,
+   "row": 7,
+   "zoom": {
+    "from": 1.05,
+    "to": 1.2,
+    "x": 0.5,
+    "y": 0.55
+   },
+   "note": "写っている物: 皿にのったパンと紫玉ねぎの甘いソース（あやとが撮った写真）",
+   "shows": "皿にのったパンと紫玉ねぎの甘いソース（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c09",
+   "in": 480,
+   "out": 526,
+   "row": 7,
+   "note": "写っている物: フォークで持ち上げたパンとソース",
+   "shows": "フォークで持ち上げたパンとソース"
+  },
+  {
+   "src": "c09",
+   "in": 1929,
+   "out": 1988,
+   "row": 8,
+   "note": "写っている物: パンを食べたあとの本人。本人の声「何かよくわからへん」と同じ秒",
+   "shows": "パンを食べて首をかしげる本人"
+  },
+  {
+   "src": "c10",
+   "in": 465,
+   "out": 511,
+   "row": 9,
+   "note": "写っている物: 料理が来て笑顔になる本人",
+   "shows": "料理が来て笑顔になる本人"
+  },
+  {
+   "src": "c10",
+   "in": 999,
+   "out": 1036,
+   "row": 9,
+   "note": "写っている物: 運ばれてきたステーキとマッシュポテト",
+   "shows": "運ばれてきたステーキとマッシュポテト"
+  },
+  {
+   "src": "c01",
+   "in": 630,
+   "out": 743,
+   "row": 10,
+   "note": "写っている物: ステーキを一口食べた本人。本人の声「うま。ああ、幸せですわ」と同じ秒",
+   "shows": "ステーキを食べて目を閉じて味わう本人"
+  },
+  {
+   "src": "c11",
+   "in": 360,
+   "out": 413,
+   "row": 11,
+   "note": "写っている物: ステーキを食べながら笑う本人",
+   "shows": "ステーキを食べながら笑う本人"
+  },
+  {
+   "src": "c2_02",
+   "in": 15,
+   "out": 68,
+   "row": 11,
+   "zoom": {
+    "from": 1.05,
+    "to": 1.15,
+    "x": 0.5,
+    "y": 0.45
+   },
+   "note": "写っている物: AIが見つけたステーキの店の外観（あやとが撮った写真）",
+   "shows": "AIが見つけたステーキの店の外観（あやとが撮った写真）",
+   "kind": "card"
+  }
+ ],
+ "title": {
+  "text": "無帰国二年ライバーが\n🇭🇷クロアチアでAIにステーキ屋を\n選んでもらったら、「幸せですわ」！"
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "lines": [
+   {
+    "text": "無帰国二年ライバーがクロアチアでAIにステーキ屋を選んでもらったら、「幸せですわ」！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/voice/zfr-w1216-v1o/w1216/01.wav",
+    "tts_text": "[happy]むきこく二年ライバーがクロアチアでAIにステーキ屋を選んでもらったら、幸せですわ！",
+    "at": 0
+   },
+   {
+    "text": "スプリットの港を歩いたら、ステーキ屋だらけ！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/voice/zfr-w1216-v1o/w1216/02.wav",
+    "tts_text": "[excited]スプリットの港を歩いたら、ステーキ屋だらけ！",
+    "at": 165
+   },
+   {
+    "text": "11時間もバスに乗って体がバキバキやから、ご褒美にステーキや！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/voice/zfr-w1216-v1o/w1216/03.wav",
+    "tts_text": "[excited]11時間もバスに乗って体がバキバキやから、ご褒美にステーキや！",
+    "at": 254
+   },
+   {
+    "text": "美味しそうな店のメニューを見たら……",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/voice/zfr-w1216-v1o/w1216/04.wav",
+    "tts_text": "[nervous]美味しそうな店のメニューを見たら……",
+    "at": 386
+   },
+   {
+    "text": "「たっけえ！」",
+    "orig_voice": true,
+    "file": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/work/orig_w1216_04.wav",
+    "at": 452
+   },
+   {
+    "text": "高すぎるから、手頃なステーキ屋をAIに探してもらった！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/voice/zfr-w1216-v1o/w1216/06.wav",
+    "tts_text": "[embarrassed]高すぎるから、手頃なステーキ屋をAIに探してもらった！",
+    "at": 496
+   },
+   {
+    "text": "店の前で緊張しながら入ったら、僕にしてはおしゃれな店！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/voice/zfr-w1216-v1o/w1216/07.wav",
+    "tts_text": "[nervous]店の前で緊張しながら入ったら、僕にしてはおしゃれな店！",
+    "at": 604
+   },
+   {
+    "text": "コースみたいに、まずパンと甘いソースが来た！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/voice/zfr-w1216-v1o/w1216/08.wav",
+    "tts_text": "[surprised]コースみたいに、まずパンと甘いソースが来た！",
+    "at": 718
+   },
+   {
+    "text": "「何かよくわからへん！」",
+    "orig_voice": true,
+    "file": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/work/orig_w1216_08.wav",
+    "at": 810
+   },
+   {
+    "text": "店員さんの「ボナペティート」で、ステーキが来た！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/voice/zfr-w1216-v1o/w1216/10.wav",
+    "tts_text": "[excited]店員さんのボナペティートで、ステーキが来た！",
+    "at": 869
+   },
+   {
+    "text": "「うまっ！ああ、幸せですわ」",
+    "orig_voice": true,
+    "file": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/work/orig_w1216_10.wav",
+    "at": 952
+   },
+   {
+    "text": "みんなは、旅先のお店選び、AIに任せる？",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/voice/zfr-w1216-v1o/w1216/12.wav",
+    "tts_text": "[happy]みんなは、旅先のお店選び、AIに任せる？",
+    "at": 1065
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/dev/shm/w1216s/shorts/videos/ZfrZjv6N274/w1216/spec.json",
+  "fps": 30,
+  "frames": 1171,
+  "seconds": 39.033,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 165,
+    "voice_frames": 157,
+    "cuts": [
+     "f5fcc66b9e 0.00+1.87s",
+     "zfrPhotos01 0:04:00.5+1.83s",
+     "f1e039ebb1 0.30+1.80s"
+    ],
+    "line": "無帰国二年ライバーがクロアチアでAIにステーキ屋を選んでもらったら、「幸せですわ」！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 165,
+    "frames": 89,
+    "voice_frames": 81,
+    "cuts": [
+     "fc7967c065 0.30+1.33s",
+     "fc2b422521 7.30+1.63s"
+    ],
+    "line": "スプリットの港を歩いたら、ステーキ屋だらけ！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 254,
+    "frames": 132,
+    "voice_frames": 124,
+    "cuts": [
+     "0:01:41.0+1.97s",
+     "fc2b422521 0.60+2.43s"
+    ],
+    "line": "11時間もバスに乗って体がバキバキやから、ご褒美にステーキや！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 386,
+    "frames": 66,
+    "voice_frames": 58,
+    "cuts": [
+     "0:43:12.0+1.00s",
+     "0:43:56.0+1.20s"
+    ],
+    "line": "美味しそうな店のメニューを見たら……",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 452,
+    "frames": 44,
+    "voice_frames": 36,
+    "cuts": [
+     "0:44:01.3+1.47s"
+    ],
+    "line": "「たっけえ！」",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 5,
+    "from": 496,
+    "frames": 108,
+    "voice_frames": 100,
+    "cuts": [
+     "0:46:37.0+1.97s",
+     "0:47:18.3+1.63s"
+    ],
+    "line": "高すぎるから、手頃なステーキ屋をAIに探してもらった！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 604,
+    "frames": 114,
+    "voice_frames": 106,
+    "cuts": [
+     "1:05:26.0+1.13s",
+     "fc435bed7a 0.20+1.13s",
+     "f0287be78c 0.50+1.53s"
+    ],
+    "line": "店の前で緊張しながら入ったら、僕にしてはおしゃれな店！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 718,
+    "frames": 92,
+    "voice_frames": 84,
+    "cuts": [
+     "zfrPhotos01 0:03:00.5+1.53s",
+     "1:19:16.0+1.53s"
+    ],
+    "line": "コースみたいに、まずパンと甘いソースが来た！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 810,
+    "frames": 59,
+    "voice_frames": 51,
+    "cuts": [
+     "1:20:04.3+1.97s"
+    ],
+    "line": "「何かよくわからへん！」",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 9,
+    "from": 869,
+    "frames": 83,
+    "voice_frames": 75,
+    "cuts": [
+     "1:34:20.5+1.53s",
+     "1:34:38.3+1.23s"
+    ],
+    "line": "店員さんの「ボナペティート」で、ステーキが来た！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 952,
+    "frames": 113,
+    "voice_frames": 105,
+    "cuts": [
+     "1:38:41.0+3.77s"
+    ],
+    "line": "「うまっ！ああ、幸せですわ」",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 11,
+    "from": 1065,
+    "frames": 106,
+    "voice_frames": 83,
+    "cuts": [
+     "1:41:12.0+1.77s",
+     "zfrPhotos01 0:01:00.5+1.77s"
+    ],
+    "line": "みんなは、旅先のお店選び、AIに任せる？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 210,
+   "raw_voice_s": 40.47,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 28.93,
+   "cps_voiced": 7.26,
+   "video_s": 39.03,
+   "cps_video": 5.38
+  }
+ },
+ "bgm": {
+  "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

@@ -1,0 +1,83 @@
+[
+ {
+  "key": "w1216/01",
+  "plan": "w1216",
+  "n": 1,
+  "caption": "無帰国二年ライバーがクロアチアでAIにステーキ屋を選んでもらったら、「幸せですわ」！",
+  "emotion": "happy",
+  "tts_text": "[happy]むきこく二年ライバーがクロアチアでAIにステーキ屋を選んでもらったら、幸せですわ！",
+  "bytes": 126
+ },
+ {
+  "key": "w1216/02",
+  "plan": "w1216",
+  "n": 2,
+  "caption": "スプリットの港を歩いたら、ステーキ屋だらけ！",
+  "emotion": "excited",
+  "tts_text": "[excited]スプリットの港を歩いたら、ステーキ屋だらけ！",
+  "bytes": 75
+ },
+ {
+  "key": "w1216/03",
+  "plan": "w1216",
+  "n": 3,
+  "caption": "11時間もバスに乗って体がバキバキやから、ご褒美にステーキや！",
+  "emotion": "excited",
+  "tts_text": "[excited]11時間もバスに乗って体がバキバキやから、ご褒美にステーキや！",
+  "bytes": 98
+ },
+ {
+  "key": "w1216/04",
+  "plan": "w1216",
+  "n": 4,
+  "caption": "美味しそうな店のメニューを見たら……",
+  "emotion": "nervous",
+  "tts_text": "[nervous]美味しそうな店のメニューを見たら……",
+  "bytes": 63
+ },
+ {
+  "key": "w1216/06",
+  "plan": "w1216",
+  "n": 6,
+  "caption": "高すぎるから、手頃なステーキ屋をAIに探してもらった！",
+  "emotion": "embarrassed",
+  "tts_text": "[embarrassed]高すぎるから、手頃なステーキ屋をAIに探してもらった！",
+  "bytes": 90
+ },
+ {
+  "key": "w1216/07",
+  "plan": "w1216",
+  "n": 7,
+  "caption": "店の前で緊張しながら入ったら、僕にしてはおしゃれな店！",
+  "emotion": "nervous",
+  "tts_text": "[nervous]店の前で緊張しながら入ったら、僕にしてはおしゃれな店！",
+  "bytes": 90
+ },
+ {
+  "key": "w1216/08",
+  "plan": "w1216",
+  "n": 8,
+  "caption": "コースみたいに、まずパンと甘いソースが来た！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]コースみたいに、まずパンと甘いソースが来た！",
+  "bytes": 77
+ },
+ {
+  "key": "w1216/10",
+  "plan": "w1216",
+  "n": 10,
+  "caption": "店員さんの「ボナペティート」で、ステーキが来た！",
+  "emotion": "excited",
+  "tts_text": "[excited]店員さんのボナペティートで、ステーキが来た！",
+  "bytes": 75
+ },
+ {
+  "key": "w1216/12",
+  "plan": "w1216",
+  "n": 12,
+  "caption": "みんなは、旅先のお店選び、AIに任せる？",
+  "emotion": "happy",
+  "tts_text": "[happy]みんなは、旅先のお店選び、AIに任せる？",
+  "bytes": 63
+ }
+]
