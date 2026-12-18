@@ -3,7 +3,8 @@
 
     D=<動画と投稿文の置き場（A.mp4 post_A.json …）>
     python3 tools/shorts/post/post.py send     --dir $D --video yk-by7R7iPA --option A
-    python3 tools/shorts/post/post.py yt-draft   --video yk-by7R7iPA --option A --sha <sha256>
+    python3 tools/shorts/post/post.py yt-draft   --video yk-by7R7iPA --option A --sha <sha256> --approval <あやとのコメントの URL>
+    python3 tools/shorts/post/post.py yt-draft   --video yk-by7R7iPA --option A --sha <sha256> --approval-chat --chat-quote "<あやとの言葉の原文の一部>"
     python3 tools/shorts/post/post.py yt-related --video yk-by7R7iPA --id <ショートのID>
     python3 tools/shorts/post/post.py yt-publish --id <ショートのID> [--at 2026-10-17T05:00:00Z]
     python3 tools/shorts/post/post.py yt-unschedule --id <古いショートのID> --post-json <手元の post_A.json> [--dry]
@@ -17,6 +18,7 @@
 
 手順と判断の基準は同じ置き場の README.md。EC2 で動くのは yt_post.py / tt_post.py / ig_post.py。
 投稿の段（yt-draft / tt-post / ig-post）は、EC2 に触る前に台帳（posted.json、posted.py）を引く。
+send・yt-publish と投稿の段は、あやと本人の言葉（--approval <コメントの URL> か、チャットなら --approval-chat。F-002）が要る。
 動画・投稿文・題の札の絵は send.py（GCS の署名付き URL を EC2 が curl で落とす）で送る。
 中身が SSM のログに残るので ec2.put では送らない。ec2.put で送るのはリポジトリの道具だけ。
 """
@@ -89,6 +91,8 @@ def cmd_send(a):
     if stops:
         print("止めた（送る前の関所）:\n" + "\n".join(f"  ✕ {x}" for x in stops))
         return 1
+    if approved(a) is None:   # 送るのも、あやとが出してと言った案だけ
+        return 1
     cap = tt_caption(post)
     capf = os.path.join(tempfile.mkdtemp(), f"tt_caption_{a.option}.txt")
     open(capf, "w", encoding="utf-8").write(cap)
@@ -132,14 +136,24 @@ def ledger_sha(a):
     return s, None
 
 
+def approved(a):
+    """承認（F-002。preflight.py の approval_from）。通れば台帳に残す形（コメントID の字か、チャットの行の dict）、
+    通らなければ訳を出して None。字の中身（どの案・いつ）は担当が読む"""
+    import preflight
+    ap, why = preflight.approval_from(a)
+    if why:
+        print(why)
+        return None
+    return ap
+
+
 def posting(a, place, body, timeout):
     """投稿の段を台帳で挟む。**EC2 に触る前に引く** → EC2 の mp4 を照らす → 始める直前に pending →
     ID が取れたら done。落ちたら pending のまま残る（次の回が止まる）"""
-    # 承認に数えるのは、あやと本人のコメントだけ（F-002。preflight.py の approval）。字の中身は担当が読む
+    # 承認に数えるのは、あやと本人のコメントか、会話の記録の人の手で送った行だけ（F-002）。字の中身は担当が読む
     import preflight
-    cid, why = preflight.approval(getattr(a, "approval", None))
-    if why:
-        print(why)
+    ap = approved(a)
+    if ap is None:
         return 1
     sha, why = ledger_sha(a)
     if why:
@@ -163,7 +177,7 @@ def posting(a, place, body, timeout):
     # 台帳に書く sha256 が、実際に上げるもの（EC2 に送った mp4）と同じであること
     if not remote_sha_ok(a, sha):
         return 1
-    rec = posted.begin(sha, place, f"{a.video}/{a.option}", a.again, approval=str(cid))
+    rec = posted.begin(sha, place, f"{a.video}/{a.option}", a.again, approval=ap)
     r = remote_run(body, timeout, LANES[place])
     if r.get("error") in ("desktop_busy", "queue_busy"):
         # GUARD は本体を1行も動かさずに戻る（札が取れなかったときも、EC2 では何も始まっていない）。pending を残さない
@@ -208,6 +222,8 @@ def cmd_yt_related(a):
 
 
 def cmd_yt_publish(a):
+    if approved(a) is None:   # 公開・予約も、あやとが出してと言った案だけ
+        return 1
     if a.sha and not remote_sha_ok(a, a.sha):
         return 1
     at = f" --at {a.at}" if a.at else ""
@@ -355,7 +371,12 @@ def main(argv=None):
     p.add_argument("--remote", help="EC2 の置き場（<REMOTE>/ の下）。無ければ --video。ほかの担当と置き場を分けて送ったとき")
     p.add_argument("--done", action="store_true", help="mark: 投稿先で出ているのを見た（--id と一緒に）")
     p.add_argument("--dropped", help="mark: 投稿先で出ていない（下書きを消した・出さないと決めた）と確かめた pending を閉じる訳")
-    p.add_argument("--approval", help="yt-draft / tt-post / ig-post: あやとが出してよいと書いたコメントの URL（あやと本人のコメントか見て、ID を台帳に残す。F-002）")
+    p.add_argument("--approval", help="send / yt-draft / yt-publish / tt-post / ig-post: あやとが出してよいと書いたコメントの URL（あやと本人のコメントか見て、ID を台帳に残す。F-002）")
+    p.add_argument("--approval-chat", nargs="?", const="", metavar="記録",
+                   help="--approval の代わり: チャットで言われた承認。会話の記録（~/.claude/projects/<作業場>/<セッションID>.jsonl かセッションID。"
+                        "値を省けばこのセッション）の人の手で送った行を数え、その行を台帳に残す（F-002）")
+    p.add_argument("--chat-quote", help="--approval-chat: あやとの言葉の原文の一部（原文のまま。言い換えない）")
+    p.add_argument("--chat-uuid", help="--approval-chat: 記録の行の uuid（無ければ --chat-quote から1行を探す。探すのは preflight.py find）")
     p.add_argument("--edit", help="send: その版の指示書 edit_*.json（BGM の曲と、あやとに見せた版の数を数える。F-038・F-044）")
     p.add_argument("--rounds-why", help="send: あやとに見せた版が上限を越えた訳（どこで往復が増え、頼む文のどこを直したか。F-044）")
     a = p.parse_args(argv)

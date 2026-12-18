@@ -11,14 +11,16 @@
  * | 下 | 小さなボタン「行き方」「遊び方」 |
  *
  * - 基本と趣味は位置で別のまとまりにする。ラベルはいつも付ける。ページ送りを作らない。器具の比喩を使わない
- * - まだ開いていない趣味は、位置を最初から取ってアイコンを影絵にし、押すと島民レベルの画面のその趣味が開くレベルを開く
- *   （`onTile` に `locked` を渡す）。条件の説明文は書かない
+ * - まだ開いていない趣味は、位置を最初から取ってアイコンを影絵にし、押すとその場（趣味の段のすぐ下）に「島民レベル N で
+ *   始められます」の1行だけを出す（島民レベルの画面へ飛ばない。オーナー 2026-12-16 #384「突然開いて意味が分からない」。VU-17）
+ * - 物語の手順がメニューの項目を指すとき（食べる・デイリー依頼・身に付ける ほか）は、その項目に HUD と同じ目的地の印（VS-3-1。
+ *   `story/now.ts` の `menuAim`）
  * - アイコンは `site/public/game/ui/menu4/<鍵>.webp`（地の色＋手にする物。`screens/table4.ts`）
  * - 赤い点は「新しく開いた趣味をまだ開いていない」だけ（VU-15。`fresh4.ts`）。色だけに頼らず、読み上げにも出す
  * - 閉じ方: 幕・とじる・Esc・戻る・焦点が外へ出た・項目を押した。閉じたら焦点を HUD のメニューのボタンへ返す
  */
 
-import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AYATO_SRC } from "@/lib/ayatoArt";
 import { UI } from "@/content/voice";
@@ -27,6 +29,7 @@ import { Coin, Jewel } from "../ui";
 import { holdBack } from "../backStack";
 import type { Hobby4, View4 } from "./api4";
 import { HOBBY_NAME4, HOBBY_ORDER4, ICON_GROUND4, iconSrc4, type Icon4 } from "./screens/table4";
+import type { MenuAim } from "./story/now";
 import "./ui/ui4.css";
 import "./screens/screens4.css";
 
@@ -45,6 +48,17 @@ export const BASIC4: readonly { id: Tile4 & Icon4; label: string }[] = [
 ];
 
 /** アイコンの丸（地の色＋絵）。HUD のボタンも同じものを使う（VU-6） */
+/**
+ * まだ開いていない趣味を押したときの1行（その趣味が開く島民レベル。表に無ければレベルを言わない）。
+ * @param view くらし
+ * @param id 趣味
+ * @return 1行
+ */
+export function lockLine4(view: View4 | null, id: Hobby4): string {
+  const lv = view?.levels?.find((r) => r.hobbies.includes(id))?.level;
+  return lv ? `島民レベル ${lv} で始められます` : "島民レベルが上がると始められます";
+}
+
 export function MenuIcon4({ k, size, locked = false }: { k: Icon4; size: number; locked?: boolean }) {
   return (
     <span className={locked ? "m4-ico is-locked" : "m4-ico"} style={{ width: size, height: size, background: locked ? "hsl(40 30% 88%)" : ICON_GROUND4[k] }} aria-hidden="true">
@@ -63,6 +77,7 @@ export default function Menu4({
   look,
   fresh,
   onTile,
+  aim = null,
   extra,
 }: {
   /** 閉じたら焦点を返す所（HUD のメニューのボタン） */
@@ -78,8 +93,10 @@ export default function Menu4({
   look: Look | null;
   /** 項目ごとの赤い点（`useFresh4.ts`） */
   fresh?: Partial<Record<Tile4, boolean>>;
-  /** 項目を押した（`locked` はまだ開いていない趣味の影絵） */
-  onTile: (id: Tile4, locked?: boolean) => void;
+  /** 項目を押した（まだ開いていない趣味の影絵は、ここへ来ずにメニューの中で1行を出す） */
+  onTile: (id: Tile4) => void;
+  /** 物語の手順が指す項目（目的地の印。`story/now.ts` の `menuAim`） */
+  aim?: MenuAim | null;
   /** 板の下に足すもの（低い広い枠の一言） */
   extra?: ReactNode;
 }) {
@@ -87,6 +104,11 @@ export default function Menu4({
   const panel = useRef<HTMLElement>(null);
   const live = useRef({ open, setOpen, watch });
   live.current = { open, setOpen, watch };
+  /** まだ開いていない趣味を押したときの1行（どの趣味か。閉じたら消す） */
+  const [lock, setLock] = useState<Hobby4 | null>(null);
+  useEffect(() => {
+    if (!open) setLock(null);
+  }, [open]);
 
   const close = useCallback((refocus: boolean) => {
     live.current.setOpen(false);
@@ -139,8 +161,9 @@ export default function Menu4({
           className="m4-item"
           data-tile={id}
           data-locked={locked ? "1" : undefined}
-          aria-describedby={dot ? `gm-new-${id}` : undefined}
-          onClick={() => onTile(id, locked)}
+          data-aim={aim === id ? "1" : undefined}
+          aria-describedby={dot ? `gm-new-${id}` : locked && lock === id ? "m4-lock" : undefined}
+          onClick={() => (locked ? setLock(id as Hobby4) : onTile(id))}
         >
           <span className="m4-ico-box">
             <MenuIcon4 k={id} size={size} locked={locked} />
@@ -202,6 +225,12 @@ export default function Menu4({
           <ul className="m4-hobby" aria-label="趣味">
             {HOBBY_ORDER4.map((id, i) => item(id, HOBBY_NAME4[id], 52, i + 4, !!view && !opened(id)))}
           </ul>
+          {lock ? (
+            <p className="m4-lock" id="m4-lock" role="status" key={lock}>
+              <MenuIcon4 k={lock} size={28} locked />
+              <span>{lockLine4(view, lock)}</span>
+            </p>
+          ) : null}
           <ul className="m4-links">
             <li>
               <button type="button" className="m4-link" data-tile="route" onClick={() => onTile("route")}>

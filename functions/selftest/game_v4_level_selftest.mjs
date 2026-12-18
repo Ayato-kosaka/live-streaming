@@ -680,7 +680,13 @@ function replayP2(env, seed) {
   return {sim, impl, first, second, why: null};
 }
 
-add("UN-5 1日30分の人（数値の試算の P2）は、3つ目・4つ目・5つ目の趣味が 3日目・7日目・12〜13日目に開く（試算の遊び方を実装の式で数え直す。J-2）", (env) => {
+/**
+ * 1日30分の人の3つ目・4つ目・5つ目の趣味が開く日の線（はじめの日を1日目。両端を含む）。数値の仕様 BAL-35 ① の
+ * 合格の線をそのまま写す（測った値は写さない。測った値は数値の仕様 3-1 の表に在り、値の調整のたびに線の中で動く）
+ */
+const BAL35_LINE = [[2, 4], [6, 8], [11, 13]];
+
+add("UN-5 1日30分の人（数値の試算の P2）は、3つ目・4つ目・5つ目の趣味が BAL-35 ① の線（2〜4日目・6〜8日目・11〜13日目）の中で開く（試算の遊び方を実装の式で数え直す。J-2）", (env) => {
   const got = [];
   for (const seed of CHK.SEEDS) {
     const r = replayP2(env, seed);
@@ -690,8 +696,8 @@ add("UN-5 1日30分の人（数値の試算の P2）は、3つ目・4つ目・5�
     }
     got.push([r.impl[r.first], r.impl[r.second], r.impl.pet]);
   }
-  need(got.every(([a, b, c]) => a === 3 && b === 7 && c >= 12 && c <= 13),
-    `開く日（3つ目・4つ目・5つ目）: ${JSON.stringify(got)}`);
+  need(got.every((days) => days.every((d, i) => d >= BAL35_LINE[i][0] && d <= BAL35_LINE[i][1])),
+    `開く日（3つ目・4つ目・5つ目）: ${JSON.stringify(got)}・線 ${JSON.stringify(BAL35_LINE)}`);
   return true;
 });
 
@@ -1257,6 +1263,10 @@ const breaks = {
     patches: B("game/v4/daily", "Math.min(Math.max(0, Math.floor(k_gen_1.K[\"K-05\"])), pool.length)",
       "Math.min(3, pool.length)"),
     red: ["UN-5", "DL-3"]},
+  /* K の表そのものを動かすので、実装と試算は同じ日に開き（UN-5 の前半は通る）、線の判定だけが落ちる */
+  "un-line": {why: "ペットを島民レベル6で開く（K-03。5つ目が BAL-35 の線より後に開く）",
+    patches: B("game/v4/k.gen", "\"remaining\": 4, \"pet\": 5 }", "\"remaining\": 4, \"pet\": 6 }"),
+    red: ["UN-5"]},
   "un-keep": {why: "開いている趣味を、島民レベルの理由で開き直す",
     patches: B("game/v4/level", "if ((_a = s.hobbies) === null || _a === void 0 ? void 0 : _a[h])\n            return;",
       "if (((_a = s.hobbies) === null || _a === void 0 ? void 0 : _a[h]) && s.hobbies[h].by === \"level\")\n            return;"),

@@ -56,16 +56,18 @@ export const HOBBY_ORDER4: readonly Hobby4[] = ["travel", "cook", "gourmet", "pe
 /* ================================================================ 人物（VU-25・VU-30） */
 
 /** 人物の顔の絵（`art.json` の `npc-*`。無ければ台本の表の絵） */
-const ART_KEY: Partial<Record<Who, string>> = { bird: "npc-guide", takashi: "npc-takashi", chef: "npc-chef", nextlevel: "npc-nextlevel", fred: "npc-fred" };
+const ART_KEY: Partial<Record<Who, string>> = { bird: "npc-guide", takashi: "npc-takashi", chef: "npc-chef", nextlevel: "npc-nextlevel", fred: "npc-fred", kitten: "npc-kitten" };
 
 /**
- * 人物の名前と絵。子猫は絵の表に人物の絵が無いので、島のペットの子の絵（`pet-kuro`）を使う。
+ * 人物の名前と絵。子猫は `npc-kitten`（絵の表に入った）。台本の表の `art` は絵の鍵で URL ではないので、そのまま `<img>` に入れない
+ * （鍵の字が入って、新規の人の島民レベルの札で子猫の絵が出なかった。受入の巡回 2026-12-16）。表に無ければ島のペットの子の絵（`pet-kuro`）。
  * @param who 人物
  * @return 名前と絵
  */
 export function personOf(who: Who): { name: string; art: string } {
   const key = ART_KEY[who];
-  const art = (key ? gameSize(key)?.src : null) ?? NPCS[who].art ?? (who === "kitten" ? gameSize("pet-kuro")?.src : null) ?? "/tip/bird-s.webp";
+  const raw = NPCS[who].art;
+  const art = (key ? gameSize(key)?.src : null) ?? (raw ? gameSize(raw)?.src : null) ?? (who === "kitten" ? gameSize("pet-kuro")?.src : null) ?? "/tip/bird-s.webp";
   return { name: NPCS[who].name, art };
 }
 

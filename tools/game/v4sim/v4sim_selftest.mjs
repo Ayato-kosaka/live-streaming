@@ -18,6 +18,10 @@
  *   5. **対照が狙いどおりに落ちる**: `BREAK=` の値で、狙った制約が落ち、ほかは落ちない（申告した結びつきだけは一緒に
  *      落ちてよい）。狙いが落ちない対照は、測りが数えていない（2）
  *   6. **数値の仕様の表が揃っている**: `docs/island-game-v4-balance.md` の 2章に全部の K、1章に BAL の全部
+ *   0. **試算の歩く秒の表（`walk.gen.mjs`）が島と同じ**（`walk.mjs` で焼き直して突き合わせる。島の置き場・道・場所ごとの
+ *      食材を直したのに焼き直していなければ 1）
+ *   8. **仕様の本体の表28-1 の「何を決める値か」が `k.mjs` の `what` と一字違わず同じ**（`docs/island-game-v4.md` 28章。
+ *      `what` は実装の写し〈`*.gen.ts`〉にも渡るので、表を `what` に合わせる。外した番号の行は見ない。行が無いのも落とす）
  *   7. **試作で確定の値は、仮の範囲の端でも全部の制約が合格する**（`k.mjs` の `edges` を1つずつ当てる。落ちたら 1。
  *      端を持たない試作の値は名前を出す。試算に入らず実装の自己テストで確かめる値〈`check` を持つ〉は別に出す）
  *
@@ -25,6 +29,7 @@
  */
 
 import { readFileSync, existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cloneK, K_IDS, REMOVED } from "./k.mjs";
@@ -32,11 +37,19 @@ import { CHECKS, BREAKS, evaluate, runBreak } from "./checks.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DOC = join(HERE, "..", "..", "..", "docs", "island-game-v4-balance.md");
+const SPEC = join(HERE, "..", "..", "..", "docs", "island-game-v4.md");
 
 const problems = [];
 const noCount = [];
 const say = (ok, msg) => console.log(`${ok ? "ok  " : "NG  "} ${msg}`);
 
+// 0. 試算の歩く秒の表が島と同じ
+{
+  const r = spawnSync(process.execPath, [join(HERE, "walk.mjs")], { encoding: "utf8" });
+  const ok = r.status === 0;
+  say(ok, ok ? "試算の歩く秒の表（walk.gen.mjs）が島の道・置き場・食材と同じ" : `試算の歩く秒の表が島と違う・読めない: ${(r.stdout + r.stderr).trim().split("\n").pop()}`);
+  if (!ok) problems.push("walk.gen.mjs が古い（node tools/game/v4sim/walk.mjs --write）");
+}
 // 1. 同じ種なら同じ結果
 {
   const a = JSON.stringify(evaluate(cloneK())), b = JSON.stringify(evaluate(cloneK()));
@@ -109,6 +122,25 @@ if (baseFails.size) problems.push(`素の値で落ちた制約: ${[...baseFails]
     const bMiss = CHECKS.map((c) => c.id).filter((id) => !new RegExp(`\\| ${id} \\|`).test(ch1));
     say(!kMiss.length && !bMiss.length, `数値の仕様: 2章の K ${K_IDS.length - kMiss.length}/${K_IDS.length}・1章の制約 ${CHECKS.length - bMiss.length}/${CHECKS.length}`);
     if (kMiss.length || bMiss.length) problems.push(`数値の仕様の表の欠け: ${[...kMiss, ...bMiss].join(" ")}`);
+  }
+}
+
+// 8. 仕様の本体の表28-1 と what
+{
+  if (!existsSync(SPEC)) {
+    say(false, "docs/island-game-v4.md が無い");
+    problems.push("仕様の本体が無い");
+  } else {
+    const md = readFileSync(SPEC, "utf8");
+    const k0 = cloneK();
+    const rows = new Map();
+    for (const line of md.split("\n")) {
+      const m = line.match(/^\| (K-\d+) \| ([^|]*) \|/);
+      if (m) rows.set(m[1], m[2]);
+    }
+    const bad = K_IDS.filter((id) => rows.get(id) !== k0[id].what);
+    say(!bad.length, `仕様の本体の表28-1: 何を決める値か ${K_IDS.length - bad.length}/${K_IDS.length} が k.mjs の what と同じ`);
+    if (bad.length) problems.push(`表28-1 と what の食い違い: ${bad.map((id) => `${id}（表「${rows.get(id) ?? "行が無い"}」／what「${k0[id].what}」）`).join(" ")}`);
   }
 }
 

@@ -165,6 +165,62 @@ export const FAR_PLATE = {
 export const FAR_NUDGE = { step: 2, max: 398 } as const;
 /** 住人と話せる近さ（単位。`hypot(dx, dy·1.4)`） */
 export const TALK_REACH = 56;
+/**
+ * **体1つ分**（足元どうし。縦は 1.4 倍で測る）。主人公と住人の絵が重ならない幅（`scene.ts` の `KEEPER_SIDE` と同じ 44）。
+ * 住人は、話す相手（決めるボタンの的）になっても、立ち止まった主人公のこの内には立たない。前は的になった住人だけ空ける
+ * 距離に縛らなかったので、主人公の上へ歩いてきて同じ位置に重なり、2人が1人に見えた（受入の審査 2026-12-16。
+ * `phone-story-c1-folk`）。話す近さ `TALK_REACH` より小さいので、よけたあとも「話す」は出たまま
+ */
+export const BODY_GAP = 44;
+/** 足元どうしの近さ（縦は 1.4 倍。話す近さ・空ける距離と同じ物差し） */
+export const footDist = (ax: number, ay: number, bx: number, by: number): number => Math.hypot(ax - bx, (ay - by) * 1.4);
+/**
+ * 主人公の体1つ分の内に居る相手が、よけて立つ点。主人公の左右の横（相手が居た側を先に。`ok` が通す方）で、
+ * 足元から `BODY_GAP` より少し外・`TALK_REACH` の内。左右ともふさがっていれば主人公の奥（北）。内に居なければ null
+ * @param fx 相手の足元
+ * @param fy 相手の足元
+ * @param mx 主人公の足元
+ * @param my 主人公の足元
+ * @param ok 立ってよい点か（歩ける・通れない物から空いている・車道でない）
+ * @return よけて立つ点（よけなくてよい・よける所が無いなら null）
+ */
+export function asideOf(fx: number, fy: number, mx: number, my: number, ok: (x: number, y: number) => boolean): { x: number; y: number } | null {
+  if (footDist(fx, fy, mx, my) >= BODY_GAP) return null;
+  const d = BODY_GAP + 4;
+  const first = fx >= mx ? 1 : -1;
+  const pts = [
+    { x: mx + first * d, y: my - 2 },
+    { x: mx - first * d, y: my - 2 },
+    { x: mx, y: my - d / 1.4 },
+  ];
+  return pts.find((p) => ok(p.x, p.y)) ?? null;
+}
+/** 大通り（`asphalt`）の両がわの歩道の帯の幅（道の幅に対する割合。`ground.ts` の `paintTown` が塗る `p.w * 0.16` と同じ） */
+export const SIDEWALK_K = 0.16;
+/** 点から折れ線までの近さ */
+function lineDist(x: number, y: number, pts: readonly (readonly [number, number])[]): number {
+  let best = Infinity;
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1];
+    const dx = pts[i][0] - ax;
+    const dy = pts[i][1] - ay;
+    const L = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L));
+    best = Math.min(best, Math.hypot(x - ax - t * dx, y - ay - t * dy));
+  }
+  return best;
+}
+/**
+ * その点が大通りの**車道**の上か（歩道の帯と縁石を除いた、まん中のアスファルト）。住人は車道を行き先・家に選ばない
+ * （受入の審査 2026-12-16「住人が車道に立つ」。降り立つ点のまわりの輪は、歩ける所の3割が車道だった）
+ * @param def 島の定義
+ * @param x 足元
+ * @param y 足元
+ * @return 車道の上か
+ */
+export function onCarriage(def: Pick<IslandDef, "paths">, x: number, y: number): boolean {
+  return def.paths.some((p) => p.surface === "asphalt" && lineDist(x, y, p.pts) < p.w / 2 - Math.round(p.w * SIDEWALK_K));
+}
 /** 引き↔寄りの切り替えの長さ（ミリ秒。動きを減らす設定では 0） */
 export const TRANSITION_MS = 400;
 /** A* の格子（単位）。24 だと幅 32 の北の歩み板に格子の中心が乗らないことがある */

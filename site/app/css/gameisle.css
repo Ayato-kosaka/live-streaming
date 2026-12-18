@@ -231,7 +231,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 .gi-atlas,
 .gi-zoom { position: absolute; z-index: 4; box-sizing: border-box; }
 
-/* 島を歩く（全景の下のまん中。どの枠でも横のまん中）。左に雪の札の絵（ブーツと足あと。`GameLive` の `WalkArt`）、右に字。
+/* 島を歩く（全景の下のまん中。どの枠でも横のまん中）。左に雪の札の絵（靴。`GameLive` の `WalkArt`・`walk.webp`）、右に字。
    **引きでいちばん押してほしいボタンなので、ほかの丸（紙の色）と色で分ける**: 金の札（時計の金の側と同じ黄）に茶の縁。
    上半分に光、下の縁に厚み、押すと厚みのぶん沈む。ブーツは足踏みし、まわりに光の輪がゆっくり広がる
    （オーナー 2026-12-09「引きの島を歩くボタンが目立たなくて気づかない。強調して欲しい。ブーツのアイコンが動いていたり。
@@ -272,6 +272,16 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 .gi-pause-top { font-size: 12.5px; font-weight: 800; letter-spacing: 0.02em; }
 .gi-pause-cap { font-size: 18px; letter-spacing: 0.12em; }
 .gi-walk-art { flex: none; display: block; width: 50px; height: 50px; filter: drop-shadow(0 1.5px 0 rgba(168, 97, 21, 0.35)); }
+/* 靴の絵（`walk.webp`）の地の丸: 雪の札（前の SVG の雪の丸と同じ色と茶の縁）。靴はかかとを軸に足踏みする */
+.gi-walk-pic {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 2.5px solid #a86115;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #ffffff, #e3f1fb 60%, #bcd9ee);
+}
+.gi-walk-pic > img { display: block; width: 40px; height: 40px; object-fit: contain; transform-origin: 25% 90%; animation: gi-walk-step 1.2s ease-in-out infinite; }
 .gi-walk-cap { flex: 1; text-align: center; white-space: nowrap; text-shadow: 0 1px 0 #fff3c4; }
 /* 足踏み: かかとを軸に、つま先を上げて下ろす（1.2 秒に1歩）。足あとは上から順に浮かんで消える */
 .gi-walk-boot { transform-box: fill-box; transform-origin: 18% 100%; animation: gi-walk-step 1.2s ease-in-out infinite; }
@@ -578,6 +588,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   .gm-watch.is-guide .gm-face { animation: none; box-shadow: 0 0 0 3px #ffd34d; }
   .gi-walk-boot,
   .gi-walk-print,
+  .gi-walk-pic > img,
   .gi-walk::after { animation: none; }
   .gi-walk-ring,
   .gi-veil-ring { animation-duration: 2.4s; }

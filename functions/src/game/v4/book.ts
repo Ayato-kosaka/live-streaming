@@ -66,7 +66,7 @@ export const BOOK_OPS4: Readonly<Record<string, readonly string[]>> = {
   "gourmet.finish": ["o"],
   "photo.finish": ["l"],
   "trip.take": ["t", "m", "r"],
-  "pet.adopt": ["p"],
+  "story.step": ["p"],
   "pet.care": ["k"],
 };
 

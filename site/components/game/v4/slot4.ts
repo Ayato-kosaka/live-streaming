@@ -140,14 +140,17 @@ export type StoryHost4 = {
   route: (to: string | readonly [number, number] | null) => void;
   /** 島の上の帯に1行出す（3秒ほどで消える） */
   say: (text: string) => void;
-  /** 決めるボタンを借りる（会話を始める「話す」など）。null で島の画面に返す */
-  claim: (action: { label: string; run: () => void } | null) => void;
+  /**
+   * 決めるボタンを借りる（会話を始める「話す」など）。null で島の画面に返す。`here` はその場でしかできない手順（NPC と話す・
+   * 行き先で押す）で、近くの住人の「話す」より先に出す。ほか（どこでもできる手順）は、住人のそばでは住人の「話す」が先（#384）
+   */
+  claim: (action: { label: string; run: () => void; here?: boolean } | null) => void;
   /**
    * 物語の板を開いているあいだ、決めるボタンを隠す（true で隠す・false で戻す）。隠しているあいだは、決めるキー
    * （スペース・Enter）でも決めるボタンを走らせない。借りた中身（`claim`）は消さない。effect の片づけで false に戻す
    */
   hideAction: (on: boolean) => void;
-  /** 物語の板（会話・思い出の場面）を開いているあいだ、歩かせない */
+  /** 物語の会話の板・思い出の場面を開いているあいだ、歩かせない（ほかの物語の板のあいだは歩ける。#384） */
   hold: (on: boolean) => void;
 };
 

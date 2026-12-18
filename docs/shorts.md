@@ -86,16 +86,36 @@
 | 「Cookie があれば置く」の step の2行目（`tools/shorts/ingest/cookie_check.py`。値は出さない） | `ログインの印: 10/10 種類`（6 以上） | 6 未満で「欠けている」。run の要約の頭に警告が出る |
 | 取りに行った口 | `[見えた]` が出る | 9つとも1〜2秒で `ボット確認` |
 
-**なぜログアウトが残り続けるか。** 毎晩の取り込み（`schedule_fetch_chat.yml`）は最後の step で Secret を書き戻す
+**なぜログアウトが残り続けたか。** 毎晩の取り込み（`schedule_fetch_chat.yml`）は最後の step で Secret を書き戻す
 （`cookies/update@v3`。チャットの取り込みはログインが要らないので、毎晩の取り込み自体は緑のまま）。YouTube の側で
 ログインが切れると、ログアウトした Cookie がそのまま書き戻されて、以後は毎晩それを掴む。
 2026-12-10 の夜がこれで、Secret は 28 行から 20 行になり、ログインの印は 10 種類のうち 2 種類しか残っていなかった（#1811）。
+**2026-12-17 から、書き戻す前に `cookie_check.py --strict` で数え、印が欠けていれば書き戻さない**（Secret は前のまま残る）。
 
-**直すのは、Cookie の取り直しだけ。** yt-dlp 専用のアカウントに入れるのはあやとだけなので、あやとの手の仕事
-（`/ask-ayato` で頼む。こちらはパスワードを打たない・Secret を書かない）。ブラウザのシークレットウィンドウで
-そのアカウントに入り、`youtube.com` を開いて Cookie を Netscape 形式で書き出し、**書き出したらすぐウィンドウを閉じる**
-（開いたままだと YouTube が Cookie を回して、書き出したものが数時間で無効になる）。それを `YOUTUBE_COOKIES` に入れる。
-入ったら、字幕の取り込みは `streams/manifest.tsv` で `tries` が 3 に届いた行が取り直されないので、その行の `tries` を戻す。
+**直すのは、Cookie の取り直しだけ。取り直すのは運営**（`docs/island-standards.md` §18。あやと 2026-12-16 #1853
+「EC2 chrome でやってください。認証で必要であれば私がやります」）。EC2 の Chrome でこちらが用意し、あやとの手が要るのは
+yt-dlp 専用のアカウントのログイン（パスワード・本人確認）だけ。そのときは §18 の2のとおり、EC2 を起こして画面をその直前まで
+出してから `/ask-ayato` で知らせる。道具は `tools/shorts/ingest/yt_cookie_ec2.py`（EC2 の上で動く。頭に流れ）。
+
+```bash
+E=.claude/skills/ec2-chrome/ec2.py
+python3 $E put tools/shorts/ingest/yt_cookie_ec2.py /home/ubuntu/cdp/yt_cookie_ec2.py
+python3 $E put tools/shorts/ingest/cookie_check.py /home/ubuntu/cdp/cookie_check.py
+python3 $E run <(echo 'python3 /home/ubuntu/cdp/yt_cookie_ec2.py open') 110    # 窓を出して見張りを起こす
+python3 $E run <(echo 'python3 /home/ubuntu/cdp/yt_cookie_ec2.py status') 60   # あやとが入ったあとに読む
+```
+
+- `open` は**何も入っていない使い捨てのプロファイル**（`~/cdp-ytdlp`）で Google のログインの「メールアドレス」の画面を
+  遠隔デスクトップに出す。**既定のプロファイルを写さない**（あやと本人のアカウントが入っていて、Cookie が混ざる）。
+  こちらはパスワードを打たない。あやとが yt-dlp 専用のアカウントで入る
+- 見張りが、`www.youtube.com` に着いた瞬間に、入っているのがあやと本人ではない1つのアカウントかを照らし
+  → Cookie を読む → **すぐ Chrome を閉じる**（開いたままだと YouTube が Cookie を回して、数時間で無効になる）
+  → 印が 10/10 種類なら base64 にして `YOUTUBE_COOKIES` に入れる → ファイルとプロファイルを消す。値は出さない
+- **base64 で入れる。** 毎晩の取り込みの `AnimMouse/setup-yt-dlp/cookies` は `base64 -d` で読む（生のままだと落ちる）
+- 見張りは札も鍵も持たない。あやとが来なければ30分で EC2 は止まる。止まったあとは `open` からやり直す
+
+入ったら、取り込みの「Cookie があれば置く」の2行目が `10/10 種類` になるのを見る。字幕の取り込みは
+`streams/manifest.tsv` で `tries` が 3 に届いた行が取り直されないので、その行の `tries` を戻す。
 
 **取り直すまでの別の道（字幕だけ）。** EC2 のログイン済み Chrome（列 `ytstudio`）で配信の watch ページを開き、
 「文字起こしを表示」の欄の中身を読む（`python3 python/stream_panel.py grab <置き場> <動画ID>…` →

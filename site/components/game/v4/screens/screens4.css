@@ -94,6 +94,40 @@
 }
 .m4-basic .m4-label { font-size: 14px; }
 .m4-item[data-locked] .m4-label { color: rgba(91, 63, 21, 0.62); }
+/* 物語の目的地の印（メニューのボタンと同じ橙の輪。VS-3-1。`story/now.ts` の `menuAim`） */
+.m4-item[data-aim] .m4-ico-box::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 3px solid #f08a24;
+  animation: h4-aim 1.2s ease-out infinite;
+  pointer-events: none;
+}
+.m4-item[data-aim] .m4-label { color: #b45309; }
+@media (prefers-reduced-motion: reduce) {
+  .m4-item[data-aim] .m4-ico-box::after { animation: none; }
+}
+/* まだ開いていない趣味を押したときの1行（その場に出す。島民レベルの画面へ飛ばない。#384・VU-17） */
+.m4-lock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--u4-ground-2);
+  color: var(--u4-ink);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+  animation: m4-lock-in 0.18s ease-out;
+}
+@keyframes m4-lock-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .m4-lock { animation: none; }
+}
 /* 赤い点（数を付けない。VU-15） */
 .m4-ico-box .gm-tile-dot {
   position: absolute;
@@ -190,21 +224,31 @@
   line-height: 18px;
   white-space: nowrap;
 }
+/* スタミナは「島をながめる」の右、丸と縦のまん中をそろえる（`hud4.ts` の `HUD4.stamina`。オーナー 2026-12-16 #384）。押すと持ち物の料理の札 */
 .h4-st {
   position: absolute;
   left: calc(var(--h4-st-left) + env(safe-area-inset-left));
-  bottom: calc(var(--h4-st-bottom) + env(safe-area-inset-bottom));
+  top: calc(var(--h4-st-top) + env(safe-area-inset-top));
   display: flex;
   align-items: center;
   gap: 8px;
   width: var(--h4-st-w);
+  max-width: calc(100% - var(--h4-st-left) - var(--h4-band-right));
   height: var(--h4-st-h);
-  padding: 0 12px 0 6px;
+  padding: 0 12px 0 8px;
+  border: 0;
   border-radius: 999px;
   background: rgba(255, 250, 228, 0.94);
-  box-shadow: 0 2px 8px rgba(12, 40, 52, 0.2);
+  box-shadow: 0 3px 0 rgba(91, 63, 21, 0.28), 0 2px 8px rgba(12, 40, 52, 0.2);
   box-sizing: border-box;
+  color: var(--u4-ink);
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
 }
+.h4-st:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(91, 63, 21, 0.28), 0 2px 6px rgba(12, 40, 52, 0.2); }
+.h4-st:focus-visible { outline: 3px solid #fffdf6; outline-offset: 2px; }
 .h4-st-ico { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--u4-main); color: #fff; }
 .h4-st .u4-meter { flex: 1 1 auto; gap: 6px; }
 .h4-st .u4-meter-bar { height: 10px; min-width: 32px; }
@@ -284,6 +328,11 @@
 .lv5-card-h { color: var(--u4-head); font-size: 13px; font-weight: 900; }
 .lv5-card-v { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 16px; }
 .lv5-hobby { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; }
+/* 使えるようになる機能（VU-65）。段によって5つ並ぶので、2列をまたいで横に流す */
+.lv5-card-wide { grid-column: 1 / -1; }
+.lv5-feat { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
+.lv5-feat-art { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; }
+.lv5-feat-art img { width: 44px; height: 44px; object-fit: contain; }
 .lv5-num { color: var(--u4-ink); font-size: 18px; font-weight: 800; }
 .lv5-num b { color: var(--u4-main); font-size: 24px; font-weight: 900; }
 .lv5-state { display: grid; gap: 6px; min-height: 56px; margin: 16px 0 0; align-content: center; justify-items: start; }

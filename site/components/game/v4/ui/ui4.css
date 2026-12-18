@@ -241,6 +241,15 @@
 .u4-full > .u4-head { padding-left: 8px; }
 .u4-full > .u4-head,
 .u4-full > .u4-body { width: 100%; max-width: 560px; margin: 0 auto; box-sizing: border-box; }
+/*
+ * PC の横幅を使う板（`FullScreen4` の `wide`。趣味の画面）。560 の細い列が画面のまん中に残り、左右が空いた（受入 2026-12-16）。
+ * 横が 960 以上のときだけ広げ、中身の2列は板ごとの css が決める。スマホ縦とタブレットの縦は前のまま
+ */
+@media (min-width: 960px) {
+  .u4-full.is-wide > .u4-head,
+  .u4-full.is-wide > .u4-body { max-width: 1120px; padding-left: 24px; padding-right: 24px; }
+  .u4-full.is-wide .u4-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
 
 /* ================================================================ 札（`panel.tsx` の `Tabs4`） */
 
@@ -349,7 +358,8 @@
 }
 @keyframes u4-fly {
   0% { opacity: 1; transform: translate(-90px, 0) scale(1); }
-  100% { opacity: 0.2; transform: translate(var(--u4-fly-x, 131px), var(--u4-fly-y, -500px)) scale(0.6); }
+  /* 飛ぶ先は右上のメニューのボタンの丸（持ち物はメニューから開く。#384）。横は右の列のまん中、縦は `--h4-fly-to`（`hud4.ts`） */
+  100% { opacity: 0.2; transform: translate(var(--u4-fly-x, calc(50vw - 64px)), var(--u4-fly-y, calc(var(--h4-fly-to, 36px) + var(--h4-notice-bottom, 196px) + 26px - 100dvh))) scale(0.6); }
 }
 
 .u4-cele {

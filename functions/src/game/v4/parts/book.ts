@@ -23,7 +23,7 @@
  */
 
 import {WEAR_RANGE} from "../../rules.gen";
-import {bookView4, canWear4, holdArt4} from "../bookview";
+import {bookView4, canWear4, holdArt4, petShown4} from "../bookview";
 import {bookKind4} from "../book";
 import {isPet} from "../catalog";
 import {defineOp, type Part4} from "../engine";
@@ -70,11 +70,13 @@ const wearOp = defineOp<WearBody>({
         return {ok: false, why: "no-art"};
       }
     }
-    if (b.pet !== null && !(s.pets ?? []).includes(b.pet)) {
+    if (b.pet !== null && !petShown4(s, b.pet)) {
       return {ok: false, why: "no-pet"};
     }
     const w = s.wear;
-    s.wear = {item: b.item, pet: b.pet, x: b.x ?? w.x, y: b.y ?? w.y,
+    // ペットの趣味が閉じているあいだは、連れていた子の字を消さずに残す（開けば戻る。V-C09-5 の改め）
+    const pet = s.hobbies?.pet ? b.pet : (w?.pet ?? null);
+    s.wear = {item: b.item, pet, x: b.x ?? w.x, y: b.y ?? w.y,
       s: b.s ?? w.s};
     return {ok: true, got: {wear: bookView4(s).wear}};
   },

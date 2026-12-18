@@ -94,6 +94,7 @@ function walkersSrc(src) {
   const body = src
     .replace(/from "@\/lib\/firebase"/, 'from "./firebase"')
     .replace(/from "@\/lib\/hereKey"/, 'from "./hereKey"')
+    .replace(/from "@\/content\/residents"/, 'from "./residents"')
     .replace(/^import type .*$/gm, "");
   return `type Held = { dish: string; x: number; y: number; s: number };
 type Wear = { dish: string | null; x: number; y: number; s: number; pet?: string | null };
@@ -218,7 +219,7 @@ function hostLeg(src, { host }) {
     has(isle, "  const shownAction = actionHidden ? null : action;", "隠しているあいだも決めるボタンを出す"),
     has(isle, "  runAction.current = () => shownAction?.run();", "隠しているあいだも決めるキーで決めるボタンが走る"),
     /\{action && !sheet/.test(isle) ? "隠したボタンとは別に、決めるボタンを描く所がある" : null,
-    has(isle, "{shownAction && !sheet && !talk && (", "決めるボタンが、隠すかどうかを見ない"),
+    has(isle, '{shownAction && !sheet && !talk && zoomBtn.zoom === "big" && (', "決めるボタンが、隠すかどうかを見ない"),
     has(isle, "        take(r, storyOp4(body.type));", "物語の操作の断りに、島の画面が字を出す"),
     /\} else \{\n\s+if \(quiet\) return;\n\s+line = whyOf\(r\.why\);/.test(take) ? null : "静かにする印で、断りの字だけを止めていない",
   );
@@ -406,6 +407,8 @@ async function runLegs(ctl) {
     "walk4.ts": walk4Src(src["walk4.ts"]),
     "firebase.ts": 'export const FIREBASE = { projectId: "p", apiKey: "k" };\n',
     "hereKey.ts": "export async function hereKey(uid: string): Promise<string | null> { return `k-${uid}`; }\n",
+    /* 見本の歩く人の絵を選ぶ名簿の身代わり（`walkers.ts` の `mockBotIcons`） */
+    "residents.ts": 'export const RESIDENTS: { icon?: string; days: number; score: number }[] = [{ icon: "r1", days: 3, score: 0.9 }, { days: 1, score: 0 }, { icon: "r2", days: 2, score: 0.4 }, { icon: "r3", days: 1, score: 0.6 }];\n',
   });
   try {
     const mods = { sell: c.mods["sell4.ts"], host: c.mods["host4.ts"], walkers: c.mods["walkers.ts"], walk4: c.mods["walk4.ts"] };
