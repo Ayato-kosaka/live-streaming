@@ -359,6 +359,12 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "serbia", city: "belgrade", slug: "mic", crumb: "マイク" },
   /* ベオグラード要塞に行ったら恐竜がいた【2026年12月】（F-097。要塞のショートの行き先。制作 #1857。凍った道と同じ型に Keyword）。街の面はもう公開 */
   { country: "serbia", city: "belgrade", slug: "fortress", crumb: "要塞" },
+  /* ベオグラードのバスターミナルで「300」と言われたら入場料だった【2026年12月】（F-097。バス乗り場のショートの行き先。制作 #1862。要塞と同じ型）。街の面はもう公開 */
+  { country: "serbia", city: "belgrade", slug: "bus-station", crumb: "バスターミナル" },
+  /* ベオグラードのクリスマスマーケットで現金を使い切ろうとしたら、ケチが出た【2026年12月】（F-097。クリスマスマーケットのショートの行き先。制作 #1861。要塞と同じ型）。街の面はもう公開 */
+  { country: "serbia", city: "belgrade", slug: "xmas-market", crumb: "クリスマスマーケット" },
+  /* スプリトでAIにステーキ屋を探してもらったら「幸せですわ」【2026年12月】（F-097。ステーキのショートの行き先。制作 #1863。要塞と同じ型）。街の面はもう公開 */
+  { country: "croatia", city: "split", slug: "steak", crumb: "ステーキ" },
   /* ブカレストで名物の揚げパンケーキ、パパナシを食べてきた【2026年12月】（F-097。パパナシのショートの行き先。制作 #1667。クスクスと同じ型）。街の面はもう公開 */
   { country: "romania", city: "bucharest", slug: "papanasi", crumb: "パパナシ" },
   /* スコピエで野良猫に餌付けしてきた【2026年11月】（F-097。野良猫のショートの行き先。マトカ渓谷と同じ型）。街の面はもう公開 */
