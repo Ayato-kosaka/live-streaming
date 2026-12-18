@@ -1,0 +1,35 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "preview__xfer-20261218-010345-35ea04",
+ "mode": "preview",
+ "dest": "preview/xfer-20261218-010345-35ea04",
+ "video": null,
+ "channel": null,
+ "request": "shorts/preview/xfer-20261218-010345-35ea04.json",
+ "status": "ok",
+ "stages": {
+  "up": "ok"
+ },
+ "counts": {
+  "files": 2
+ },
+ "bytes": {
+  "plain": 4000,
+  "tar_gz": 1906,
+  "encrypted": 1920
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1920,
+   "sha256": "246cd60d896c6405e7034f9ccb063c3bf18224c1d0c50f3a667031ac133ac381"
+  }
+ ],
+ "hmac_sha256": "c27157d512661b5908723e6a252425237c2b33ac2e3ed478a5e7fbbdd88b8fda",
+ "pubkey_sha256": "13a23cf1e71eb798f8a67e0793ab13b9c210365b0b84eef0658d33223c0e512a",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50197902455",
+ "created_at": "2026-12-18T01:04:08+00:00",
+ "nonce": "f9b48b9318d41b993d8c0605",
+ "place": "transfer"
+}
