@@ -70,17 +70,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
     },
     {
      "text": "この日の気温は6度。先週はマイナス6度の日もあったので、歩けるだけましです。"
-    },
-    {
-     "photo": {
-      "src": "/travel/serbia/belgrade/fortress-wall-960.webp",
-      "srcSet": "/travel/serbia/belgrade/fortress-wall-480.webp 480w, /travel/serbia/belgrade/fortress-wall-960.webp 960w",
-      "w": 960,
-      "h": 730,
-      "alt": "ベオグラード要塞のれんがの城壁に、大きなセルビアの国旗が掛かっている（2026年12月10日）",
-      "day": "2026-12-10",
-      "v": "Bh9SiYFRLiY"
-     }
     }
    ],
    "keyword": {
@@ -304,6 +293,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-17",
  "updated": "2026-12-18",
- "hash": "b0080634bdd34ef9"
+ "hash": "d3855949fd5f71bb"
 }
 /* END GUIDE */;

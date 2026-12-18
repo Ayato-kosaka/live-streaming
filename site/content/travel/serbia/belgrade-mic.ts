@@ -244,17 +244,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
      "text": "2年配信をしてきて、やっと音質が良くなります。"
     },
     {
-     "photo": {
-      "src": "/travel/serbia/belgrade/mic-box-960.webp",
-      "srcSet": "/travel/serbia/belgrade/mic-box-480.webp 480w, /travel/serbia/belgrade/mic-box-960.webp 960w",
-      "w": 960,
-      "h": 1280,
-      "alt": "買ったマイク「DJI Mic Mini 2」の箱を手に持っている（2026年12月9日）",
-      "day": "2026-12-09",
-      "v": "aarhUj-otyI"
-     }
-    },
-    {
      "text": "近くの公園で開けようとすると、封がセロハンテープのようで、なかなか取れませんでした。"
     },
     {
@@ -277,6 +266,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-17",
  "updated": "2026-12-18",
- "hash": "e46cd7ba571c90e6"
+ "hash": "f5eee4a3091c17ba"
 }
 /* END GUIDE */;
