@@ -9,9 +9,12 @@
  * ## 何を見ているか（足は5本）
  *
  *  1. photo  思い出の場面（台本の `memory:` の手順。数は台本から数え、ここに書かない）は、どれも写真を持つか、
- *            下の `NO_PHOTO_YET`（写真がまだ無い場面）に載っている。両方は無い（写真を足したら表から外す）。
- *            表に台本に無い場面が無い。**表が空になれば「全部の場面に写真がある」**
- *  2. path   写真の道は `/game/story/memory-<場面の id>.webp`（`memory:c1` なら `/game/story/memory-c1.webp`）
+ *            写真がまだ無い場面の表に載っている。両方は無い（写真を足したら表から外す）。表に台本に無い場面が無い。
+ *            **表が空になれば「全部の場面に写真がある」**。表は、メインの章とほったらかしパンは下の `NO_PHOTO_YET`、
+ *            中身の物語（決定の記録 0092）は撮る一覧 `tools/game/story/photos.tsv` の状態「まだ」の行（場面は
+ *            `<物語の id>#<その物語の何番目の思い出の場面か>`）。一覧の行の動画と秒は、台本の場面と同じであること
+ *  2. path   写真の道は `/game/story/memory-<場面の id>.webp`（`memory:c1` なら `/game/story/memory-c1.webp`）。
+ *            中身の物語の場面の id の `:` と `.` は `-` に置き換える（`memory:recipe:ajillo.3` なら `memory-recipe-ajillo-3.webp`）
  *  3. file   写真のファイルが `site/public` の下に在り、WebP で、横が `MEMORY_PHOTO.w`（960px）・縦が 16:9 から 4:3 まで、
  *            `MEMORY_PHOTO.maxBytes`（120KB）以下。決まりの数そのものも 960×540・縦 720 まで・120KB
  *  4. card   画面が写真を出す: 再生のボタンの中に `<img src={m.photo}>` と再生の印が在り、`<img>` に `width`・`height`、
@@ -49,6 +52,43 @@ const PHOTO_DIR = join(PUBLIC, "game", "story");
  * 映像の取り込み（Actions の yt-dlp）は 12/10 から止まっている（#1811）
  */
 const NO_PHOTO_YET = ["c1", "c2", "c3", "c4", "c5g", "c5p", "c6", "c7", "bread1", "bread2", "bread3"];
+
+/** 中身の物語の思い出の場面の手順の id（`memory:<物語の id>.<番号>`） */
+const ITEM_MEMORY = /^memory:((?:recipe|trip|dish|landmark|pet):[a-z0-9][a-z0-9-]*)\.(\d+)$/;
+/** 撮る一覧（`tools/game/story/photos.tsv`。`#` の行と見出しを除く）。場面 → { 動画, 秒, 状態 } */
+const SHOTS = new Map(
+  readFileSync(join(SITE, "..", "tools", "game", "story", "photos.tsv"), "utf8").split("\n")
+    .filter((l) => l && !l.startsWith("#") && !l.startsWith("場面\t"))
+    .map((l) => l.split("\t"))
+    .map((c) => [c[0], { video: c[3], at: Number(c[5]), state: c[8] }]),
+);
+
+/**
+ * 中身の物語の思い出の場面を、撮る一覧の場面（`<物語の id>#<何番目>`）に当てる。番号は物語ごとに手順の番号の小さい順。
+ * @param {object} steps 台本の手順
+ * @return {{id: string, shot: string, video: string, at: number}[]} 場面（id は `memory:` を除いたもの）
+ */
+function itemScenes(steps) {
+  const by = new Map();
+  for (const [id, s] of Object.entries(steps)) {
+    const m = ITEM_MEMORY.exec(id);
+    if (!m || s.kind !== "memory") continue;
+    by.set(m[1], [...(by.get(m[1]) ?? []), { n: Number(m[2]), id: id.slice("memory:".length), video: s.memory.video, at: s.memory.at }]);
+  }
+  const out = [];
+  for (const [story, list] of by) {
+    list.sort((a, b) => a.n - b.n).forEach((x, i) => out.push({ id: x.id, shot: `${story}#${i + 1}`, video: x.video, at: x.at }));
+  }
+  return out;
+}
+
+/**
+ * 写真がまだ無い場面の表（メインの章とパンは `NO_PHOTO_YET`、中身の物語は撮る一覧の「まだ」の行）。
+ * @param {object} steps 台本の手順
+ * @param {Map<string, {video: string, at: number, state: string}>} shots 撮る一覧
+ * @return {string[]} 場面の id
+ */
+const pendingOf = (steps, shots) => [...NO_PHOTO_YET, ...itemScenes(steps).filter((x) => shots.get(x.shot)?.state === "まだ").map((x) => x.id)];
 
 const LEGS = ["photo", "path", "file", "card", "repo"];
 
@@ -153,10 +193,16 @@ function check(w) {
     }
     const ids = new Set(scenes.map((s) => s.id));
     for (const id of pending) ok("photo", ids.has(id), `NO_PHOTO_YET の ${id} が台本の思い出の場面に無い`);
+    /* 中身の物語の場面は、撮る一覧の行と動画・秒が同じ（一覧の時刻で撮ると、台本と違う場面の写真になる） */
+    for (const x of itemScenes(w.steps)) {
+      const row = w.shots.get(x.shot);
+      ok("photo", !!row, `memory:${x.id} が撮る一覧（photos.tsv）に無い（場面 ${x.shot}）`);
+      if (row) ok("photo", row.video === x.video && row.at === x.at, `memory:${x.id} の撮る一覧の行 ${x.shot} が ${row.video}・${row.at} 秒（台本は ${x.video}・${x.at} 秒）`);
+    }
   }
 
   const withPhoto = scenes.filter((s) => typeof s.photo === "string" && s.photo.length > 0);
-  const wantUrl = (id) => `${URL_DIR}memory-${id}.webp`;
+  const wantUrl = (id) => `${URL_DIR}memory-${id.replace(/[:.]/g, "-")}.webp`;
 
   /* 2. path */
   for (const s of withPhoto) ok("path", s.photo === wantUrl(s.id), `memory:${s.id} の写真の道 ${s.photo}（${wantUrl(s.id)} のはず）`);
@@ -205,7 +251,7 @@ function check(w) {
 /* ======================================================= 写しを組む */
 
 /** 本物の写し（台本・置き場・画面の字そのまま） */
-const real = () => ({ steps: M.STEPS, photo: M.MEMORY_PHOTO, pending: NO_PHOTO_YET, dir: PHOTO_DIR, card: CARD, css: CSS });
+const real = () => ({ steps: M.STEPS, photo: M.MEMORY_PHOTO, pending: pendingOf(M.STEPS, SHOTS), shots: SHOTS, dir: PHOTO_DIR, card: CARD, css: CSS });
 
 const temps = [];
 
@@ -220,11 +266,11 @@ function full(edit) {
   const steps = JSON.parse(JSON.stringify(M.STEPS));
   for (const [id, s] of Object.entries(steps)) {
     if (s.kind !== "memory") continue;
-    const sid = id.slice("memory:".length);
+    const sid = id.slice("memory:".length).replace(/[:.]/g, "-");
     s.memory.photo = `${URL_DIR}memory-${sid}.webp`;
     writeFileSync(join(dir, `memory-${sid}.webp`), fakeWebp(960, sid.startsWith("bread") ? 720 : 540));
   }
-  const w = { steps, photo: { ...M.MEMORY_PHOTO }, pending: [], dir, card: CARD, css: CSS };
+  const w = { steps, photo: { ...M.MEMORY_PHOTO }, pending: [], shots: SHOTS, dir, card: CARD, css: CSS };
   if (edit) edit(w);
   return w;
 }
@@ -242,6 +288,8 @@ const CONTROLS = [
   ["missing", "photo", (w) => { delete w.steps["memory:c2"].memory.photo; rmSync(join(w.dir, "memory-c2.webp")); }],
   /* 写真を足したのに、まだ無い場面の表に残す */
   ["stale", "photo", (w) => { w.pending = ["c3"]; }],
+  /* 撮る一覧の行の時刻が、台本の場面とずれる（中身の物語） */
+  ["shot-at", "photo", (w) => { w.shots = new Map(w.shots); w.shots.set("trip:sofia#1", { ...w.shots.get("trip:sofia#1"), at: 2000 }); }],
   /* 第2話が第1話の写真を指す（第2話のファイルは置かない） */
   ["name", "path", (w) => { w.steps["memory:c2"].memory.photo = `${URL_DIR}memory-c1.webp`; rmSync(join(w.dir, "memory-c2.webp")); }],
   /* 120KB を超える写真 */
@@ -317,7 +365,7 @@ cleanup();
 
 const scenes = Object.values(M.STEPS).filter((s) => s.kind === "memory");
 const shot = scenes.filter((s) => s.memory.photo).length;
-console.log(`思い出の場面 ${scenes.length}・写真あり ${shot}・まだ ${NO_PHOTO_YET.length}。足 ${LEGS.length} 本・対照 ${CONTROLS.length} 本`);
+console.log(`思い出の場面 ${scenes.length}・写真あり ${shot}・まだ ${pendingOf(M.STEPS, SHOTS).length}。足 ${LEGS.length} 本・対照 ${CONTROLS.length} 本`);
 if (fails) {
   console.log("落ちた");
   process.exit(1);

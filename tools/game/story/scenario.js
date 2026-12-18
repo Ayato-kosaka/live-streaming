@@ -1,9 +1,26 @@
 /*
- * 物語の試作の台本（島民レベルの物語 第1話〜第7話・レシピの物語「ほったらかしパン」）。
+ * 物語の台本（島民レベルの物語 第1話〜第7話・すべての中身の物語〈VS-19 表4-0〉）。
  * 決まりは docs/island-game-v4-story.md（VS- の番号）。本番はここから台詞と思い出の場面を写し、
  * 品名と場所の名前だけを本番のものに合わせる（VS-24）。島民経験値・島民レベル・待ち時間の値は
  * 試作の仮の値で、本番は数値の仕様（K-77・K-78）と VS-20 に従う。
- * 試作で使った思い出の場面のチャットのコメントの例は、未決（VS 7章 U-S1）のため外してある。
+ * 試作で使った思い出の場面のチャットのコメントの例は、未決（VS 8章 U-S1）のため外してある。
+ *
+ * 中身の物語（2026-12-16 に足したもの。VS-21 の作る順）: chapters の kind と id は
+ *   recipe（`recipe:<レシピの slug>`。15品。表4-1・表4-3）・trip（`trip:<行き先の id>`。表4-4）・
+ *   pet（`pet:<ペットの id>`。表4-5）・landmark（`landmark:<名所の予定地の id>`。表4-6）・
+ *   dish（`dish:<料理の id>`。表4-7）。思い出の場面の配信・時刻・本人の一言は、仕様の表が正（ここは写し）。
+ * 足した物語の place は本番の場所の ID（`site/components/game/v4/district.ts` の `PLACE_IDS4`）、
+ * 品は本番の id（料理の slug・素材の id）で書く。`have` は「品をそろえる」（その料理の材料を本番のレシピの表のまま）、
+ * `unveil` は名所の布を外す、`fact` は配信での事実の控え（画面に出さない）。
+ * 思い出の場面の写真（photo）は、まだ撮っていない。撮る場面の一覧は photos.tsv。
+ * 中身の物語は本番の台本（`site/components/game/v4/story/script.ts` の STEPS・CHAPTERS）に写した（2026-12-16。手順の id は
+ * サーバーの `functions/src/game/v4/itemsteps.ts`。章が渡すレーズンくるみパンは、渡すところが物語の手順でないため写していない）。
+ * 写すときに足した字: 渡す手順（give）の受け取る人の台詞 `lines`（本番では渡す相手と話す手順になるため）・待つ手順の
+ * 待ち終えの一言 `ready`・コンロの手順の押す字と回数 `label`・`taps`。材料の品名の区切りに読点を2か所足した
+ * （「アルバニアのチーズと、ミルクとチーズ」「鶏肉と、ミルクとチーズ」）。本人の一言は変えていない。
+ * 2026-12-16: 思い出の場面の本人の一言を、文字起こし（`streams/`）の原文と1つずつ突き合わせ直した。どの一言も、場面の時刻の
+ * 前後30秒の原文の字のまま（誤変換を直した字・つなぎの「……」を置かない）。原文の表は同じ置き場の `quotes.tsv`。
+ * 受け取る人の台詞は、相手の感想を作らない（配信の文字起こしに反応が在る鶏肉のすき焼きのフレッドだけ、それに沿わせた）。
  */
 /* あやと島 — 島民レベルの物語（メインストーリー）とレシピの物語の試作の台本
  * 作成: あやと島運営（2026-12-12）。配信の発言は文字起こしで時刻を確かめたものだけを、思い出の場面（memory）に置く。
@@ -171,16 +188,16 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/arrive.webp", date: "2026年9月28日", place: "アルバニア・ティラナ",
           title: "空港の床で一晩、そして朝のバス",
-          quote: "「奇跡的にバスに乗れました」\n「今日はいい日になりそうだね」",
+          quote: "「体中が冷え切ってる」\n「奇跡的にバスに乗れました」",
           links: [
             { label: "配信のこの場面を見る", url: YT("HjSLfg57t7E", 390) },
             { label: "記事「ティラナ空港からバスで市街へ」", url: `${SITE}/travel/albania/tirana/airport` },
           ],
         } },
         { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
-          { who: "bird", text: "まずは宿へ行こう。この大通りをまっすぐ北の、窓の多い建物だよ" },
+          { who: "bird", text: "まずは宿の台所へ行こう。この大通りをまっすぐ北の、窓の多い建物だよ" },
         ] },
-        { t: "goto", place: "hostel", obj: "宿へ行く" },
+        { t: "goto", place: "hostel", obj: "宿の台所へ行く" },
         { t: "talk", npc: "nextlevel", obj: "宿の前の人と話す", lines: [
           { who: "nextlevel", text: "やあ、新しい人だね。この宿へようこそ" },
           { who: "nextlevel", text: "朝ごはん、まだでしょ。宿の西の木の下に、りんごが落ちてるよ" },
@@ -248,7 +265,7 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/pasta.webp", date: "2026年10月6日", place: "アルバニア・ティラナ",
           title: "火力の弱いコンロで、約1か月ぶりのクッキング",
-          quote: "「今まで食べたトマトパスタの中で一番うまい」\n「人と一緒に食べなさいっていう教えなんよ」",
+          quote: "「強烈うまい」\n「すごい刺激が強いです。美味しいですね」",
           links: [
             { label: "配信のこの場面を見る", url: YT("GRd0d7d7Ngg", 3750) },
             { label: "料理のページ「暗殺者のパスタ」", url: `${SITE}/kitchen/assassins-pasta` },
@@ -273,7 +290,7 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/nextlevel.webp", date: "2026年9月30日", place: "アルバニア・ティラナ",
           title: "同じ宿の、同年代の友達",
-          quote: "「その友達の口癖がネクストレベル」",
+          quote: "「その友達のあの口癖がネクストレベル」",
           links: [ { label: "配信のこの場面を見る", url: YT("cpOZCgtD4GI", 4620) } ],
         } },
         { t: "sell", place: "store", item: "olive", n: 1, price: 30, obj: "あまったオリーブを売店で売る" },
@@ -329,9 +346,9 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/stairs.webp", date: "2026年10月3日", place: "アルバニア・ティラナ",
           title: "ピラミッドの白い大階段",
-          quote: "「階段が白くて……その上に青い空」\n「アルバニアめっちゃええわ」",
+          quote: "「うわ、綺麗な綺麗な色。何これ?すげえ」\n「白い階段似合うな」",
           links: [
-            { label: "配信のこの場面を見る", url: YT("hK0SwIeAxg0", 10920) },
+            { label: "配信のこの場面を見る", url: YT("hK0SwIeAxg0", 10980) },
             { label: "記事「ティラナの中心を歩いて回ってきた」", url: `${SITE}/travel/albania/tirana/walk` },
           ],
         } },
@@ -365,7 +382,7 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/bus.webp", date: "2026年10月12日", place: "アルバニア・ティラナ → 北マケドニア・スコピエ",
           title: "スコピエ行きの最後の1席",
-          quote: "「最後の1席になんとか間に合った」\n「1900人行きました…そして出発しました」",
+          quote: "「最後の1席になんとか間に合った」",
           links: [ { label: "配信のこの場面を見る", url: YT("yk-by7R7iPA", 4200) } ],
         } },
         { t: "unlock", title: "旅歩きの行き先が増えました", body: "スコピエ（北マケドニア）", icon: "img/errand-coach.webp" },
@@ -390,7 +407,7 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/cats.webp", date: "2026年11月5日", place: "北マケドニア・スコピエ",
           title: "旧市街の裏通り、スープの店の前の兄弟",
-          quote: "「弟頑張れ。弟頑張れ」\n「欲しいな。欲しいな。猫」",
+          quote: "「弟頑張れ。弟頑張れ」\n「食べさせてあげたいのに」",
           links: [
             { label: "配信のこの場面を見る", url: YT("rrGvgfbFNIc", 6630) },
             { label: "記事「スコピエで野良猫に餌付けしてきた」", url: `${SITE}/travel/north-macedonia/skopje/stray-cats` },
@@ -419,7 +436,7 @@ window.SCENARIO = {
 
     /* ───────── レシピの物語: ほったらかしパン ───────── */
     {
-      id: "r-bread", kind: "recipe", no: 1, title: "ほったらかしパン", gate: 3, after: "c3", cond: "クッキングを始めたあと（本番はクッキングの習熟度）", xp: 80, coins: 0,
+      id: "recipe:hottarakashi-bread", kind: "recipe", no: 6, title: "ほったらかしパン", dish: "hottarakashi-bread", gate: 3, after: "c3", cond: "クッキングを始めたあと（本番はクッキングの習熟度）", xp: 80, coins: 0,
       steps: [
         { t: "talk", npc: "fred", obj: "レシピ屋のフレッドと話す", lines: [
           { who: "fred", text: "いらっしゃい。あやとがスコピエの宿で焼いたパンの話、聞いた？" },
@@ -428,7 +445,7 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/bread-urwD3EmjTxs.webp", date: "2026年10月29日", place: "北マケドニア・スコピエ",
           title: "はかりの無いホステルで",
-          quote: "「放置してたら勝手に生地の発酵とかが出来上がってる」",
+          quote: "「生地こねてほったらかすだけやから」",
           links: [ { label: "配信のこの場面を見る", url: YT("urwD3EmjTxs", 510) } ],
         } },
         { t: "buy", place: "market", item: "flour", price: 15, count: 1, obj: "青空マーケットで強力粉を買う" },
@@ -447,7 +464,7 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/bread-nb2Cg9rmlM0.webp", date: "2026年10月30日", place: "北マケドニア・スコピエ",
           title: "深夜、12時間後の生地",
-          quote: "「ガスまみれになってるよ」\n「めっちゃでかくなってる」",
+          quote: "「発酵してる感出てるよ」\n「めっちゃでかくなってる」",
           links: [ { label: "配信のこの場面を見る", url: YT("nb2Cg9rmlM0", 930) } ],
         } },
         { t: "wait", seconds: 7200, label: "二次発酵", obj: "もう一度ふくらむのを待つ（2時間）" },
@@ -455,7 +472,7 @@ window.SCENARIO = {
         { t: "memory", card: {
           photo: "mem/bread-28Tcc0c5sNE.webp", date: "2026年10月30日", place: "北マケドニア・スコピエ",
           title: "焼き上がり",
-          quote: "「マジでパン屋さんすぎる」\n「外はサクサク、中はふんわり」",
+          quote: "「マジでパン屋さんすぎる」\n「ガチで嬉しいねんけど」",
           links: [
             { label: "配信のこの場面を見る", url: YT("28Tcc0c5sNE", 3330) },
             { label: "料理のページ「ほったらかしパン」", url: `${SITE}/kitchen/hottarakashi-bread` },
@@ -463,6 +480,1547 @@ window.SCENARIO = {
           ],
         } },
         { t: "unlock", title: "レシピが開きました", body: "ほったらかしパン（2回目からは、待たずにコンロで焼けます）", icon: "img/hottarakashi-bread.webp" },
+      ],
+    },
+
+    /* ───────── レシピの物語（ほったらかしパンのほか14品。#1810 の下書きから写した。VS-19〜VS-21・表4-3） ─────────
+       並びは下書きの番号（ほったらかしパンは6番で、上の章）。思い出の場面は表4-3（暗殺者のパスタの3つ目は表3-1）と同じ。
+       材料をそろえる手順（have）は、その料理の材料を本番のレシピの表（V4 の RECIPES4。都市の素材の入れ替え後）のまま読む。
+       待つ手順の長さは書かない（数値の表 K で決める。表4-0 の注）。fact は配信での事実で、画面には出さない。 */
+    {
+      id: "recipe:assassins-pasta", kind: "recipe", no: 1, title: "暗殺者のパスタ", dish: "assassins-pasta",
+      start: "第3話の中で開く（VS-15）", in: "c3",
+      note: "第3話の手順（表3-1）に重ねる。第3話の思い出の場面は1つ（VS-4）のため、1つ目と2つ目の場面を第3話に置くかは決まっていない（表4-3 の注）",
+      steps: [
+        { t: "goto", place: "kitchen", obj: "宿の台所へ行く" },
+        { t: "talk", npc: "chef", obj: "シェフおじと話す", lines: [
+          { who: "chef", text: "おっ、新入りか。きょうはトマトが切れててな……それ、トマトか？" },
+        ] },
+        { t: "give", npc: "chef", item: "tomato", n: 1, obj: "シェフおじにトマトを1つ渡す" },
+        { t: "talk", npc: "chef", obj: "シェフおじと話す", lines: [
+          { who: "chef", text: "助かった。お礼に、フライパン1つで麺を焼くパスタを教えよう" },
+          { who: "chef", text: "まずは、にんにくを弱火にかけて、油に香りを移すんだ" },
+          { who: "chef", text: "あやともティラナの台所で、この一手間に気づいたそうだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-assassins-pasta-1.webp", date: "2026年10月6日", place: "アルバニア・ティラナ",
+          title: "にんにくの香りを、油に移す",
+          quote: "「いっつもトマトパスタまずいんよ。これこの作業が必要なのね」",
+          links: [ { label: "配信のこの場面を見る", url: YT("GRd0d7d7Ngg", 1560) } ],
+        } },
+        { t: "have", dish: "assassins-pasta", obj: "残りの材料をそろえる（小麦・スパイスは拾う、オリーブは揺する）" },
+        { t: "stove", place: "stove1", dish: "assassins-pasta", label: "麺を返す", taps: 3, obj: "コンロで暗殺者のパスタを作る（合図で麺を返す）" },
+        { t: "memory", card: {
+          photo: "mem/recipe-assassins-pasta-2.webp", date: "2026年10月6日", place: "アルバニア・ティラナ",
+          title: "麺がフライパンに入りきらない",
+          quote: "「え、これどうすればいいの?」",
+          links: [ { label: "配信のこの場面を見る", url: YT("GRd0d7d7Ngg", 1890) } ],
+        } },
+        { t: "give", npc: "nextlevel", item: "assassins-pasta", n: 1, obj: "ネクストレベルニキに一皿持っていく" },
+        { t: "eat", item: "assassins-pasta", obj: "自分の分を食べる" },
+        { t: "memory", same: "c3", note: "第3話の思い出の場面（表3-1。2026-10-06・GRd0d7d7Ngg 1:02:30）をそのまま使う" },
+        { t: "unlock", title: "レシピが開きました", body: "暗殺者のパスタ", icon: "img/assassins-pasta.webp" },
+      ],
+    },
+    {
+      id: "recipe:choco-cheesecake", kind: "recipe", no: 2, title: "チョコチーズケーキ", dish: "choco-cheesecake",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "fred", obj: "レシピ屋のフレッドと話す", lines: [
+          { who: "fred", text: "チーズケーキだね。あやとがティラナの宿で焼いたやつだ" },
+          { who: "fred", text: "はかりもオーブンも無い台所で、どうやって作ったと思う？" },
+        ] },
+        { t: "goto", place: "market", obj: "市場まで歩いて、クリームチーズを探す" },
+        { t: "have", dish: "choco-cheesecake", obj: "材料をそろえる（あまいものは拾う。アルバニアのチーズと、ミルクとチーズは旅で持ち帰る）" },
+        { t: "goto", place: "kitchen", obj: "宿の台所へ行く" },
+        { t: "talk", npc: "chef", obj: "シェフおじと話す", lines: [
+          { who: "chef", text: "泡立て器？ そんなものは、この台所には無い" },
+          { who: "chef", text: "コップがあるだろう。あやとも、コップで混ぜると言い張ったそうだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-choco-cheesecake-1.webp", date: "2026年10月9日", place: "アルバニア・ティラナ",
+          title: "泡立て器の無い台所で",
+          quote: "「コップとかでチーズの上の部分作る」",
+          links: [ { label: "配信のこの場面を見る", url: YT("yGEacTlskmY", 1770) } ],
+        } },
+        { t: "tap", place: "kitchen", label: "砕く", taps: 6, obj: "土台のコーンフレークを砕く" },
+        { t: "stove", place: "stove1", dish: "choco-cheesecake", label: "焼く", taps: 3, obj: "コンロで焼く" },
+        { t: "memory", card: {
+          photo: "mem/recipe-choco-cheesecake-2.webp", date: "2026年10月9日", place: "アルバニア・ティラナ",
+          title: "電子レンジで焼き上がり",
+          quote: "「完全にプルプル感なくなりました」",
+          links: [ { label: "配信のこの場面を見る", url: YT("yGEacTlskmY", 4980) } ],
+        } },
+        { t: "wait", label: "冷やす", ready: "そろそろ、冷えたころです。", fact: "配信では冷凍庫で10分", obj: "ケーキが冷えるのを待つ" },
+        { t: "give", npc: "nextlevel", item: "choco-cheesecake", n: 1, obj: "ネクストレベルニキに一切れ持っていく", lines: [
+          { who: "nextlevel", text: "ありがとう。ひと切れ、いただきます" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-choco-cheesecake-3.webp", date: "2026年10月9日", place: "アルバニア・ティラナ",
+          title: "コーヒーと一切れ",
+          quote: "「想像の500倍うまいです」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("yGEacTlskmY", 6870) },
+            { label: "料理のページ「チョコチーズケーキ」", url: `${SITE}/kitchen/choco-cheesecake` },
+          ],
+        } },
+        { t: "unlock", title: "レシピが開きました", body: "チョコチーズケーキ", icon: "img/choco-cheesecake.webp" },
+      ],
+    },
+    {
+      id: "recipe:chicken-cream-stew", kind: "recipe", no: 3, title: "チキンクリームシチュー", dish: "chicken-cream-stew",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "fred", obj: "レシピ屋のフレッドと話す", lines: [
+          { who: "fred", text: "これは、くじで決まった料理なんだ。最初はクラムチャウダーだった" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-chicken-cream-stew-1.webp", date: "2026年10月15日", place: "北マケドニア・スコピエ",
+          title: "くじで決まった料理",
+          quote: "「クラムチャウダーに決まりました」",
+          links: [ { label: "配信のこの場面を見る", url: YT("CKJvprUMOgA", 4830) } ],
+        } },
+        { t: "goto", place: "market", obj: "市場まで歩く（あさりは高くて、鶏肉で作ることにする）" },
+        { t: "have", dish: "chicken-cream-stew", obj: "材料をそろえる（玉ねぎ・じゃがいもは掘る、小麦は拾う。鶏肉と、ミルクとチーズは旅で持ち帰る）" },
+        { t: "goto", place: "kitchen", obj: "宿の台所へ行く" },
+        { t: "talk", npc: "chef", obj: "シェフおじと話す", lines: [
+          { who: "chef", text: "クリームシチューか。ルーは、バターと粉から作るんだ" },
+        ] },
+        { t: "tap", place: "kitchen", label: "混ぜる", taps: 6, obj: "ルーを混ぜる" },
+        { t: "stove", place: "stove1", dish: "chicken-cream-stew", label: "煮込む", taps: 3, obj: "コンロで煮込む" },
+        { t: "memory", card: {
+          photo: "mem/recipe-chicken-cream-stew-2.webp", date: "2026年10月16日", place: "北マケドニア・スコピエ",
+          title: "コンソメのつもりが、カップ麺",
+          quote: "「これパスタ入ってんねんけど。これカップラーメンやん」",
+          links: [ { label: "配信のこの場面を見る", url: YT("E2oGYjnVQSA", 3840) } ],
+        } },
+        { t: "talk", npc: "chef", obj: "シェフおじに味見してもらう", lines: [
+          { who: "chef", text: "……うん。どこかの店で出てきても、おかしくない味だ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-chicken-cream-stew-3.webp", date: "2026年10月16日", place: "北マケドニア・スコピエ",
+          title: "できあがりの味見",
+          quote: "「あのお店の味です。完全に。」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("E2oGYjnVQSA", 6750) },
+            { label: "料理のページ「チキンクリームシチュー」", url: `${SITE}/kitchen/chicken-cream-stew` },
+          ],
+        } },
+        { t: "unlock", title: "レシピが開きました", body: "チキンクリームシチュー", icon: "img/chicken-cream-stew.webp" },
+      ],
+    },
+    {
+      id: "recipe:cheese-olive-focaccia", kind: "recipe", no: 4, title: "チーズオリーブフォカッチャ", dish: "cheese-olive-focaccia",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "fred", obj: "レシピ屋のフレッドと話す", lines: [
+          { who: "fred", text: "フライパン1つで焼くパンだよ。あやとはスコピエで作ったんだ" },
+          { who: "fred", text: "市場でチーズを選んでいるうちに、オリーブも入れたくなったんだって" },
+        ] },
+        { t: "goto", place: "market", obj: "市場まで歩く（チーズを選ぶ。オリーブも入れることにする）" },
+        { t: "memory", card: {
+          photo: "mem/recipe-cheese-olive-focaccia-1.webp", date: "2026年10月21日", place: "北マケドニア・スコピエ",
+          title: "市場で、オリーブも入れることに",
+          quote: "「オリーブチーズか。めっちゃいいね」",
+          links: [ { label: "配信のこの場面を見る", url: YT("0upPnKMc5po", 6000) } ],
+        } },
+        { t: "have", dish: "cheese-olive-focaccia", obj: "材料をそろえる（小麦は拾う、オリーブは揺する。ミルクとチーズは旅で持ち帰る）" },
+        { t: "tap", place: "kitchen", label: "こねる", taps: 8, obj: "宿の台所で生地をこねる" },
+        { t: "wait", label: "発酵", ready: "そろそろ、ふくらんだころです。", fact: "配信では何度もやり直し、3時間かかった", obj: "生地がふくらむのを待つ" },
+        { t: "tap", place: "kitchen", label: "穴を開ける", taps: 5, obj: "生地に指で穴を開け、オリーブを埋める" },
+        { t: "stove", place: "stove1", dish: "cheese-olive-focaccia", label: "裏返す", taps: 3, obj: "コンロで焼く（合図で裏返す）" },
+        { t: "memory", card: {
+          photo: "mem/recipe-cheese-olive-focaccia-2.webp", date: "2026年10月22日", place: "北マケドニア・スコピエ",
+          title: "フライパンの上で、チーズがあふれる",
+          quote: "「チーズがドローンと出てきた」",
+          links: [ { label: "配信のこの場面を見る", url: YT("VusdZVyjgjQ", 9000) } ],
+        } },
+        { t: "talk", npc: "chef", obj: "宿の台所のシェフおじに見せる", lines: [
+          { who: "chef", text: "形は気にするな。焼けた粉の匂いがすれば、それはパンだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-cheese-olive-focaccia-3.webp", date: "2026年10月22日", place: "北マケドニア・スコピエ",
+          title: "夜更けの焼き上がり",
+          quote: "「マジで見た目はハンバーグ。中身はヨーロッパライ麦パン。」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("VusdZVyjgjQ", 13410) },
+            { label: "料理のページ「チーズオリーブフォカッチャ」", url: `${SITE}/kitchen/cheese-olive-focaccia` },
+          ],
+        } },
+        { t: "unlock", title: "レシピが開きました", body: "チーズオリーブフォカッチャ", icon: "img/cheese-olive-focaccia.webp" },
+      ],
+    },
+    {
+      id: "recipe:olive-margherita", kind: "recipe", no: 5, title: "オリーブのマルゲリータ", dish: "olive-margherita",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "fred", obj: "レシピ屋のフレッドと話す", lines: [
+          { who: "fred", text: "ピザだよ。生地は、半分焼いてある冷凍のを使ったんだって" },
+        ] },
+        { t: "goto", place: "store", obj: "売店に寄って、冷凍の生地の棚を見る" },
+        { t: "have", dish: "olive-margherita", obj: "材料をそろえる（小麦・トマト・スパイスは拾う、オリーブは揺する。ミルクとチーズは旅で持ち帰る）" },
+        { t: "tap", place: "kitchen", label: "煮つめる", taps: 6, obj: "宿の台所で、にんにくを炒めてトマトのソースを煮つめる" },
+        { t: "stove", place: "stove1", dish: "olive-margherita", label: "窯に入れる", taps: 1, obj: "コンロで焼く（窯に入れるときに1回押す）" },
+        { t: "memory", card: {
+          photo: "mem/recipe-olive-margherita-1.webp", date: "2026年10月26日", place: "北マケドニア・スコピエ",
+          title: "ピザ職人の掛け声をまねて",
+          quote: "「バーイ。バーイしました。バーイ。バーイできました」",
+          links: [ { label: "配信のこの場面を見る", url: YT("814E2V_257A", 4590) } ],
+        } },
+        { t: "talk", npc: "chef", obj: "宿の台所のシェフおじに見せる", lines: [
+          { who: "chef", text: "ほう。店の窯から出てきたみたいだな" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-olive-margherita-2.webp", date: "2026年10月26日", place: "北マケドニア・スコピエ",
+          title: "焼き上がり",
+          quote: "「お店みたいでしょ?これ見て。めちゃくちゃうまそう。」",
+          links: [ { label: "配信のこの場面を見る", url: YT("814E2V_257A", 5430) } ],
+        } },
+        { t: "eat", item: "olive-margherita", obj: "自分の分を食べる" },
+        { t: "memory", card: {
+          photo: "mem/recipe-olive-margherita-3.webp", date: "2026年10月26日", place: "北マケドニア・スコピエ",
+          title: "ひと口目",
+          quote: "「パスタ茹でるより楽なぐらいやからさ、なんか毎日メニューに追加したいぐらいや」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("814E2V_257A", 5850) },
+            { label: "料理のページ「オリーブのマルゲリータ」", url: `${SITE}/kitchen/olive-margherita` },
+          ],
+        } },
+        { t: "unlock", title: "レシピが開きました", body: "オリーブのマルゲリータ", icon: "img/olive-margherita.webp" },
+      ],
+    },
+    {
+      id: "recipe:ajillo", kind: "recipe", no: 7, title: "アヒージョ", dish: "ajillo",
+      start: "レシピ屋で買う（ほったらかしパンの物語を終えたあとに並ぶ。表4-0 の注）", after: "recipe:hottarakashi-bread",
+      steps: [
+        { t: "talk", npc: "fred", obj: "レシピ屋のフレッドと話す", lines: [
+          { who: "fred", text: "ほったらかしパン、焼けたんだね。それなら、これを合わせなきゃ" },
+          { who: "fred", text: "あやとはパンが焼けるのを待つあいだに、アヒージョを作ったんだ" },
+        ] },
+        { t: "goto", place: "market", obj: "市場まで歩いて、具を選ぶ" },
+        { t: "memory", card: {
+          photo: "mem/recipe-ajillo-1.webp", date: "2026年10月29日", place: "北マケドニア・スコピエ",
+          title: "市場で具を選ぶ",
+          quote: "「マッシュルーム買うわ」\n「チキンも入れようぜ」",
+          links: [ { label: "配信のこの場面を見る", url: YT("urwD3EmjTxs", 1230) } ],
+        } },
+        { t: "have", dish: "ajillo", obj: "材料をそろえる（オリーブは揺する、にんにくは掘る、スパイスは拾う。鶏肉は旅で持ち帰る。ほったらかしパンを1つ）" },
+        { t: "stove", place: "stove1", dish: "hottarakashi-bread", label: "焼く", taps: 3, obj: "コンロでほったらかしパンを焼く" },
+        { t: "talk", npc: "chef", obj: "宿の台所のシェフおじと話す", lines: [
+          { who: "chef", text: "パンを焼くあいだに、隣のコンロでにんにくを弱火にかけろ" },
+          { who: "chef", text: "油がふつふつしてきたら、具を入れるんだ" },
+        ] },
+        { t: "stove", place: "stove2", dish: "ajillo", label: "作る", taps: 3, obj: "コンロでアヒージョを作る" },
+        { t: "memory", card: {
+          photo: "mem/recipe-ajillo-2.webp", date: "2026年10月30日", place: "北マケドニア・スコピエ",
+          title: "パンを焼くあいだに、味見",
+          quote: "「一言で言うならやばい」",
+          links: [ { label: "配信のこの場面を見る", url: YT("28Tcc0c5sNE", 5370) } ],
+        } },
+        { t: "eat", item: "ajillo", obj: "焼きたてのパンにつけて食べる" },
+        { t: "memory", card: {
+          photo: "mem/recipe-ajillo-3.webp", date: "2026年10月30日", place: "北マケドニア・スコピエ",
+          title: "焼きたてのパンにつけて",
+          quote: "「小麦の甘味がふわってって、めちゃくちゃ幸せな気分です」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("28Tcc0c5sNE", 5910) },
+            { label: "料理のページ「アヒージョ」", url: `${SITE}/kitchen/ajillo` },
+          ],
+        } },
+        { t: "unlock", title: "レシピが開きました", body: "アヒージョ", icon: "img/ajillo.webp" },
+      ],
+    },
+    {
+      id: "recipe:raisin-walnut-bread", kind: "recipe", no: 8, title: "レーズンくるみパン", dish: "raisin-walnut-bread",
+      start: "はじめの配りもの（VS-16）", in: null,
+      note: "渡す章と手順は表3-1 に無い。渡す人をシェフおじにしたのは下書きの案。渡す章が決まったら、そこに重ねる（表4-3 の注）",
+      steps: [
+        { t: "talk", npc: "chef", obj: "宿の台所のシェフおじと話す", lines: [
+          { who: "chef", text: "ようこそ。これは、この宿に来た人に渡しているパンのレシピだ" },
+          { who: "chef", text: "あやとはスコピエで、パンの話を始めたら止まらなくなったらしい" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-raisin-walnut-bread-1.webp", date: "2026年11月1日", place: "北マケドニア・スコピエ",
+          title: "パンの話が止まらない夜",
+          quote: "「えぐい趣味見つかったわ」",
+          links: [ { label: "配信のこの場面を見る", url: YT("EKTCLeoiQMA", 7230) } ],
+        } },
+        { t: "have", dish: "raisin-walnut-bread", obj: "宿の近くで、小麦を2つと、あまいもの（レーズン・くるみ）を1つ拾う" },
+        { t: "tap", place: "kitchen", label: "ローストする", taps: 4, obj: "宿の台所で、くるみをローストする" },
+        { t: "memory", card: {
+          photo: "mem/recipe-raisin-walnut-bread-2.webp", date: "2026年11月2日", place: "北マケドニア・スコピエ",
+          title: "生まれて初めてのロースト",
+          quote: "「ローストしちゃいました。ロースト。もうローストが何かようわかってへんけど」",
+          links: [ { label: "配信のこの場面を見る", url: YT("nRsDFgZmBqQ", 510) } ],
+        } },
+        { t: "tap", place: "kitchen", label: "こねる", taps: 8, obj: "生地をこねる" },
+        { t: "wait", label: "ねかせる", ready: "そろそろ、ねかせ終わったころです。", fact: "配信では前の夜から丸一日ねかせた", obj: "生地をねかせる" },
+        { t: "stove", place: "stove1", dish: "raisin-walnut-bread", label: "焼く", taps: 3, obj: "コンロで焼く" },
+        { t: "memory", card: {
+          photo: "mem/recipe-raisin-walnut-bread-3.webp", date: "2026年11月2日", place: "北マケドニア・スコピエ",
+          title: "外はカリカリの焼き上がり",
+          quote: "「めちゃくちゃうまい。めちゃくちゃ美味しいわ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("nRsDFgZmBqQ", 4980) },
+            { label: "料理のページ「レーズンくるみパン」", url: `${SITE}/kitchen/raisin-walnut-bread` },
+          ],
+        } },
+        { t: "unlock", title: "レシピが開きました", body: "レーズンくるみパン", icon: "img/raisin-walnut-bread.webp" },
+      ],
+    },
+    {
+      id: "recipe:tavce-gravce", kind: "recipe", no: 9, title: "白インゲンのトマトグラタン", dish: "tavce-gravce",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "fred", obj: "レシピ屋のフレッドと話す", lines: [
+          { who: "fred", text: "くじで当たったのは、あやとが前に店で食べた、北マケドニアの家庭料理なんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-tavce-gravce-1.webp", date: "2026年11月6日", place: "北マケドニア・スコピエ",
+          title: "くじで当たった家庭料理",
+          quote: "「難しそうやで、これ」",
+          links: [ { label: "配信のこの場面を見る", url: YT("O2rMcC78ADg", 5490) } ],
+        } },
+        { t: "goto", place: "diner", obj: "料理通りまで歩く（前にこの料理を食べた店の前）" },
+        { t: "have", dish: "tavce-gravce", obj: "材料をそろえる（玉ねぎは掘る、パプリカ・トマト・スパイスは拾う。白インゲン豆はスコピエへの旅で持ち帰る）" },
+        { t: "wait", label: "豆を浸す", ready: "そろそろ、豆がふくらんだころです。", fact: "配信では8時間以上浸した", obj: "豆を水に浸す" },
+        { t: "talk", npc: "chef", obj: "宿の台所のシェフおじと話す", lines: [
+          { who: "chef", text: "豆はゆでたか。どれ、ひと粒味見してみろ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-tavce-gravce-2.webp", date: "2026年11月9日", place: "北マケドニア・スコピエ",
+          title: "ゆでた豆の味見",
+          quote: "「じゃがいもみたいな味する」",
+          links: [ { label: "配信のこの場面を見る", url: YT("WiSPWzjqZZA", 1230) } ],
+        } },
+        { t: "stove", place: "stove1", dish: "tavce-gravce", label: "焼く", taps: 3, obj: "コンロで鍋ごと焼く" },
+        { t: "eat", item: "tavce-gravce", obj: "自分の分を食べる" },
+        { t: "memory", card: {
+          photo: "mem/recipe-tavce-gravce-3.webp", date: "2026年11月9日", place: "北マケドニア・スコピエ",
+          title: "できあがりの一口",
+          quote: "「めちゃくちゃパプリカパウダーの味がする」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("WiSPWzjqZZA", 5610) },
+            { label: "料理のページ「白インゲンのトマトグラタン」", url: `${SITE}/kitchen/tavce-gravce` },
+          ],
+        } },
+        { t: "unlock", title: "レシピが開きました", body: "白インゲンのトマトグラタン", icon: "img/tavce-gravce.webp" },
+      ],
+    },
+    {
+      id: "recipe:biryani", kind: "recipe", no: 10, title: "ビリヤニ", dish: "biryani",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "fred", obj: "レシピ屋のフレッドと話す", lines: [
+          { who: "fred", text: "ビリヤニは、あやとが一度ひとりで作って、うまくいかなかった料理なんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-biryani-1.webp", date: "2026年11月16日", place: "ブルガリア・ソフィア",
+          title: "前の日の失敗",
+          quote: "「1人でやっても昨日みたいにめっちゃまずくなっちゃうよ」",
+          links: [ { label: "配信のこの場面を見る", url: YT("2EKBYEnv850", 2550) } ],
+        } },
+        { t: "have", dish: "biryani", obj: "材料をそろえる（スパイスは拾う、玉ねぎは掘る。お米とブルガリアのヨーグルトはソフィアへの旅、鶏肉は旅で持ち帰る）" },
+        { t: "goto", place: "kitchen", obj: "宿の台所へ行く" },
+        { t: "talk", npc: "chef", obj: "シェフおじと話す", lines: [
+          { who: "chef", text: "ビリヤニか。わしも昔、店で毎日炊いていた" },
+          { who: "chef", text: "どっちがうまく炊けるか、勝負といこう" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-biryani-2.webp", date: "2026年11月18日", place: "ブルガリア・ソフィア",
+          title: "元シェフのいる台所で",
+          quote: "「シェフ対決しようか?さすがに負けられへんな」",
+          links: [ { label: "配信のこの場面を見る", url: YT("sOvaH0tBzSg", 180) } ],
+        } },
+        { t: "tap", place: "kitchen", label: "漬ける", taps: 4, obj: "鶏肉をヨーグルトとスパイスに漬ける" },
+        { t: "wait", label: "漬ける", ready: "そろそろ、味がしみたころです。", fact: "配信では前の日から一晩漬けた", obj: "一晩漬ける" },
+        { t: "stove", place: "stove1", dish: "biryani", label: "炊く", taps: 3, obj: "コンロで炊く" },
+        { t: "talk", npc: "chef", obj: "シェフおじに食べてもらう", lines: [
+          { who: "chef", text: "……米が立ってる。これは、店で出せる" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-biryani-3.webp", date: "2026年11月18日", place: "ブルガリア・ソフィア",
+          title: "リベンジの炊き上がり",
+          quote: "「お店の味や」\n「米の硬さ完璧」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("sOvaH0tBzSg", 6270) },
+            { label: "料理のページ「ビリヤニ」", url: `${SITE}/kitchen/biryani` },
+          ],
+        } },
+        { t: "unlock", title: "レシピが開きました", body: "ビリヤニ", icon: "img/biryani.webp" },
+      ],
+    },
+    {
+      id: "recipe:chicken-couscous", kind: "recipe", no: 11, title: "チキンクスクス", dish: "chicken-couscous",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "fred", obj: "レシピ屋のフレッドと話す", lines: [
+          { who: "fred", text: "クスクスは、雨で買い出しに行けなかった日に、品目だけ決めた料理なんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-chicken-couscous-1.webp", date: "2026年11月26日", place: "ルーマニア・ブカレスト",
+          title: "雨の日の作戦会議",
+          quote: "「もう買い物行く時間ないからさ。品もんだけ決めようよ」",
+          links: [ { label: "配信のこの場面を見る", url: YT("oMPiUcccEJs", 6750) } ],
+        } },
+        { t: "goto", place: "market", obj: "市場まで歩いて、クスクスと鶏肉を探す" },
+        { t: "have", dish: "chicken-couscous", obj: "材料をそろえる（小麦・パプリカ・トマト・スパイスは拾う、にんじんは掘る、オリーブは揺する。鶏肉は旅で持ち帰る）" },
+        { t: "goto", place: "kitchen", obj: "宿の台所へ行く" },
+        { t: "talk", npc: "chef", obj: "シェフおじと話す", lines: [
+          { who: "chef", text: "クミンは、先に油で炒めて香りを移すんだ" },
+        ] },
+        { t: "stove", place: "stove1", dish: "chicken-couscous", label: "煮込む", taps: 3, obj: "コンロでスープを煮込む" },
+        { t: "wait", label: "蒸らす", ready: "そろそろ、蒸らし終わったころです。", fact: "配信では10分", obj: "クスクスを蒸らす" },
+        { t: "tap", place: "kitchen", label: "ふたを開ける", taps: 1, obj: "ふたを開ける" },
+        { t: "memory", card: {
+          photo: "mem/recipe-chicken-couscous-2.webp", date: "2026年11月27日", place: "ルーマニア・ブカレスト",
+          title: "ふたを開けたら",
+          quote: "「大失敗じゃね?」",
+          links: [ { label: "配信のこの場面を見る", url: YT("9znUNPkikBQ", 6570) } ],
+        } },
+        { t: "eat", item: "chicken-couscous", obj: "スープと一緒に食べる" },
+        { t: "memory", card: {
+          photo: "mem/recipe-chicken-couscous-3.webp", date: "2026年11月27日", place: "ルーマニア・ブカレスト",
+          title: "スープと一緒に",
+          quote: "「お店の味はめちゃくちゃうまい」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("9znUNPkikBQ", 7560) },
+            { label: "料理のページ「チキンクスクス」", url: `${SITE}/kitchen/chicken-couscous` },
+          ],
+        } },
+        { t: "unlock", title: "レシピが開きました", body: "チキンクスクス", icon: "img/chicken-couscous.webp" },
+      ],
+    },
+    {
+      id: "recipe:chicken-sukiyaki", kind: "recipe", no: 12, title: "鶏肉のすき焼き", dish: "chicken-sukiyaki",
+      start: "レシピ屋で買う", fredInKitchen: true,
+      note: "フレッドと出会い、一緒に作る（あやとの指定。表4-2）。物語のあいだだけフレッドを宿の台所に立たせる（表4-0 の注）",
+      steps: [
+        { t: "talk", npc: "fred", obj: "レシピ屋のフレッドと話す", lines: [
+          { who: "fred", text: "すき焼きは、ぼくとあやとの料理なんだ" },
+          { who: "fred", text: "ブカレストのクリスマスマーケットで、ぼくが日本語で話しかけたのが始まり" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-chicken-sukiyaki-1.webp", date: "2026年11月29日", place: "ルーマニア・ブカレスト",
+          title: "クリスマスマーケットで",
+          quote: "「なんかルーマニアのお兄さんが話しかけてくれました」",
+          links: [ { label: "配信のこの場面を見る", url: YT("AaHIlPiYMdI", 7140) } ],
+        } },
+        { t: "goto", place: "market", obj: "市場まで歩いて、アジアの食材の棚で醤油とみりんを見る" },
+        { t: "have", dish: "chicken-sukiyaki", obj: "材料をそろえる（玉ねぎは掘る。鶏肉・お米は旅、ルーマニアのはちみつはブカレストへの旅で持ち帰る）" },
+        { t: "talk", npc: "fred", obj: "フレッドと話す", lines: [
+          { who: "fred", text: "ぼく、砂糖が苦手なんだ。だから甘みは蜂蜜にしてもらった" },
+          { who: "fred", text: "あやとも、すき焼きを作るのは初めてだったんだよ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-chicken-sukiyaki-2.webp", date: "2026年12月2日", place: "ルーマニア・ブカレスト",
+          title: "フレッドの家の台所で",
+          quote: "「正直言って、あの、すき焼き作ったことないんです」",
+          links: [ { label: "配信のこの場面を見る", url: YT("sM7InNg3vA0", 180) } ],
+        } },
+        { t: "goto", place: "kitchen", obj: "宿の台所へ行く" },
+        { t: "talk", npc: "fred", obj: "台所のフレッドと話す", lines: [
+          { who: "fred", text: "さあ、一緒に作ろう。蜂蜜は、合図が来たら足してね" },
+        ] },
+        { t: "stove", place: "stove1", dish: "chicken-sukiyaki", label: "蜂蜜を足す", taps: 3, obj: "コンロで煮る（合図で蜂蜜を足す）" },
+        { t: "give", npc: "fred", item: "chicken-sukiyaki", n: 1, obj: "台所でフレッドに食べてもらう", lines: [
+          { who: "fred", text: "ありがとう。いただきます" },
+          { who: "fred", text: "……感動してる。甘いのとしょっぱいのが、同時にくるね" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-chicken-sukiyaki-3.webp", date: "2026年12月2日", place: "ルーマニア・ブカレスト",
+          title: "ひと口目",
+          quote: "「はっきり言って、正直言ってめっちゃ美味しいです」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("sM7InNg3vA0", 6750) },
+            { label: "料理のページ「鶏肉のすき焼き」", url: `${SITE}/kitchen/chicken-sukiyaki` },
+          ],
+        } },
+        { t: "unlock", title: "レシピが開きました", body: "鶏肉のすき焼き", icon: "img/chicken-sukiyaki.webp" },
+      ],
+    },
+    {
+      id: "recipe:chicken-curry", kind: "recipe", no: 13, title: "チキンカレー", dish: "chicken-curry",
+      start: "レシピ屋で買う", fredInKitchen: true,
+      note: "思い出の場面は2つ。調理の回（2026-12-03・PVvrm5ddR3M）の文字起こしに本人の日本語が無く、3つ目は置いていない（表4-3 の注）",
+      steps: [
+        { t: "talk", npc: "fred", obj: "レシピ屋のフレッドと話す", lines: [
+          { who: "fred", text: "日本の料理でいちばん好きなのは、カレーなんだ" },
+          { who: "fred", text: "すき焼きの次の日、あやとにそう言ったら、張り切ってくれてね" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-chicken-curry-1.webp", date: "2026年12月2日", place: "ルーマニア・ブカレスト",
+          title: "いちばん好きな日本の料理",
+          quote: "「あ、じゃあ一番張り切れるやん」",
+          links: [ { label: "配信のこの場面を見る", url: YT("sM7InNg3vA0", 7170) } ],
+        } },
+        { t: "goto", place: "market", obj: "市場まで歩いて、カレーのルーの棚を見る" },
+        { t: "memory", card: {
+          photo: "mem/recipe-chicken-curry-2.webp", date: "2026年12月1日", place: "ルーマニア・ブカレスト",
+          title: "買い出しの日",
+          quote: "「カレーやったらみんな作ったことあるよね。カレー作った人手あげて」",
+          links: [ { label: "配信のこの場面を見る", url: YT("MozFyJWAoBs", 4950) } ],
+        } },
+        { t: "have", dish: "chicken-curry", obj: "材料をそろえる（スパイスは拾う、にんじんは掘る。鶏肉・お米・ルーマニアのはちみつは旅で持ち帰る）" },
+        { t: "goto", place: "kitchen", obj: "宿の台所へ行く" },
+        { t: "talk", npc: "fred", obj: "台所のフレッドと話す", lines: [
+          { who: "fred", text: "隠し味は蜂蜜。合図が来たら入れてね" },
+        ] },
+        { t: "stove", place: "stove1", dish: "chicken-curry", label: "蜂蜜を足す", taps: 3, obj: "コンロでカレーを煮る（合図で蜂蜜を足す）" },
+        { t: "give", npc: "fred", item: "chicken-curry", n: 1, obj: "台所でフレッドに食べてもらう", lines: [
+          { who: "fred", text: "ありがとう。いただきます" },
+        ] },
+        { t: "unlock", title: "レシピが開きました", body: "チキンカレー", icon: "img/chicken-curry.webp" },
+      ],
+    },
+    {
+      id: "recipe:okonomiyaki", kind: "recipe", no: 14, title: "ジョージア風お好み焼き", dish: "okonomiyaki",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "fred", obj: "レシピ屋のフレッドと話す", lines: [
+          { who: "fred", text: "お好み焼きの話なら、乗り場のタカシおじさんに聞いてごらん" },
+        ] },
+        { t: "goto", place: "busstop", obj: "乗り場へ行く" },
+        { t: "talk", npc: "takashi", obj: "タカシおじさんと話す", lines: [
+          { who: "takashi", text: "タカシ、お好み焼きか。あやとはジョージアで作ったんだってな" },
+          { who: "takashi", text: "日本の店には頼らず、ソースから手作りしたそうだ" },
+        ] },
+        { t: "have", dish: "okonomiyaki", obj: "材料をそろえる（小麦は拾う。サルマーレのキャベツはティミショアラへの旅で持ち帰る）" },
+        { t: "tap", place: "kitchen", label: "混ぜる", taps: 6, obj: "宿の台所でソースを混ぜる" },
+        { t: "memory", card: {
+          photo: "mem/recipe-okonomiyaki-1.webp", date: "2026年6月11日", place: "ジョージア",
+          title: "前の日のソース作り",
+          quote: "「すごい甘みと酸っぱさが今匠の手によりまとまり始めました」",
+          links: [ { label: "配信のこの場面を見る", url: YT("SuG4RSzvQ0U", 4950) } ],
+        } },
+        { t: "wait", label: "ねかせる", ready: "そろそろ、ソースがなじんだころです。", fact: "配信では前の日にソースを作った", obj: "ソースをねかせる" },
+        { t: "tap", place: "kitchen", label: "刻む", taps: 8, obj: "キャベツを刻む" },
+        { t: "memory", card: {
+          photo: "mem/recipe-okonomiyaki-2.webp", date: "2026年6月12日", place: "ジョージア・トビリシ",
+          title: "初めてのキャベツ切り",
+          quote: "「僕キャベツの切り方知らんのよな」",
+          links: [ { label: "配信のこの場面を見る", url: YT("7msFTwtmLrE", 4560) } ],
+        } },
+        { t: "stove", place: "stove1", dish: "okonomiyaki", label: "返す", taps: 3, obj: "コンロで焼く（合図で返す）" },
+        { t: "give", npc: "takashi", item: "okonomiyaki", n: 1, obj: "乗り場のタカシおじさんに食べてもらう", lines: [
+          { who: "takashi", text: "ありがとう、タカシ。いただくよ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-okonomiyaki-3.webp", date: "2026年6月12日", place: "ジョージア・トビリシ",
+          title: "焼き上がりの一口",
+          quote: "「想像以上にお好み焼き」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("7msFTwtmLrE", 8850) },
+            { label: "料理のページ「ジョージア風お好み焼き」", url: `${SITE}/kitchen/okonomiyaki` },
+          ],
+        } },
+        { t: "unlock", title: "レシピが開きました", body: "ジョージア風お好み焼き", icon: "img/okonomiyaki.webp" },
+      ],
+    },
+    {
+      id: "recipe:acqua-pazza", kind: "recipe", no: 15, title: "アクアパッツァ", dish: "acqua-pazza",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "fred", obj: "レシピ屋のフレッドと話す", lines: [
+          { who: "fred", text: "魚の料理だよ。大きな川の魚のことなら、乗り場のタカシおじさんが詳しい" },
+        ] },
+        { t: "goto", place: "busstop", obj: "乗り場へ行く" },
+        { t: "talk", npc: "takashi", obj: "タカシおじさんと話す", lines: [
+          { who: "takashi", text: "タカシ、ベオグラードの川は大きいからな。魚がよくとれるんだ" },
+        ] },
+        { t: "have", dish: "acqua-pazza", obj: "材料をそろえる（トマトは拾う、オリーブは揺する。ドナウの川魚はベオグラードへの旅で持ち帰る）" },
+        { t: "memory", card: {
+          photo: "mem/recipe-acqua-pazza-1.webp", date: "2026年8月6日", place: "ジョージア・カズベキ",
+          title: "山の町の店で、魚を選ぶ",
+          quote: "「どれが1番合うの?」",
+          links: [ { label: "配信のこの場面を見る", url: YT("jwh1FeaQwzE", 1800) } ],
+        } },
+        { t: "goto", place: "kitchen", obj: "宿の台所へ行く" },
+        { t: "talk", npc: "chef", obj: "シェフおじと話す", lines: [
+          { who: "chef", text: "魚をさばくのは初めてか。骨に沿って、包丁をすべらせるんだ" },
+        ] },
+        { t: "tap", place: "kitchen", label: "さばく", taps: 6, obj: "魚をさばく" },
+        { t: "memory", card: {
+          photo: "mem/recipe-acqua-pazza-2.webp", date: "2026年8月7日", place: "ジョージア・カズベキ",
+          title: "初めてさばく魚",
+          quote: "「ほぼほぼ骨じゃね、これ」",
+          links: [ { label: "配信のこの場面を見る", url: YT("dkmw3DHDMX4", 720) } ],
+        } },
+        { t: "stove", place: "stove1", dish: "acqua-pazza", label: "魚を返す", taps: 3, obj: "コンロで煮る（合図で魚を返す）" },
+        { t: "talk", npc: "chef", obj: "シェフおじに味見してもらう", lines: [
+          { who: "chef", text: "身は崩れたが、汁がうまい。魚の料理は、これでいいんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/recipe-acqua-pazza-3.webp", date: "2026年8月7日", place: "ジョージア・カズベキ",
+          title: "味見",
+          quote: "「化け物みたいにうまい」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("dkmw3DHDMX4", 3690) },
+            { label: "料理のページ「アクアパッツァ」", url: `${SITE}/kitchen/acqua-pazza` },
+          ],
+        } },
+        { t: "unlock", title: "レシピが開きました", body: "アクアパッツァ", icon: "img/acqua-pazza.webp" },
+      ],
+    },
+
+    /* ───────── 旅歩きの行き先の物語（6都市。VS-19 表4-0・表4-4） ─────────
+       始まりはレシピ屋で買う（V-C02-2）。乗り場のタカシおじさんと話す → 思い出の場面（その街に着いた回）→ 行き先が増える。
+       都市は functions/src/game/v4/content4.ts の CITIES4 の6つ（並びも同じ）。trip:matka は表4-2 の例で、本番の行き先の表に無い。 */
+    {
+      id: "trip:tirana", kind: "trip", no: 1, title: "ティラナ", city: "tirana",
+      start: "はじめから開く行き先（第2話で初めて旅に出す）", in: "c2",
+      note: "いまの行き先の表（K-25）では、ティラナとスコピエははじめから開く。第2話の思い出の場面は1つ（VS-4）のため、この物語を第2話に重ねるかは決まっていない（表4-4 の注）",
+      steps: [
+        { t: "talk", npc: "takashi", obj: "乗り場のタカシおじさんと話す", lines: [
+          { who: "takashi", text: "タカシ、旅に出るなら、まずはティラナだ" },
+          { who: "takashi", text: "あやとは北欧から着いて、空港の床で朝を待ったんだと" },
+          { who: "takashi", text: "朝焼けの街を見て、日本の田舎みたいだと言っていたそうだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/trip-tirana.webp", date: "2026年9月28日", place: "アルバニア・ティラナ",
+          title: "朝焼けの首都",
+          quote: "「日本の田舎って言われても分からへんねん」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("HjSLfg57t7E", 1620) },
+            { label: "街の案内「ティラナ」", url: `${SITE}/travel/albania/tirana` },
+          ],
+        } },
+        { t: "unlock", title: "旅歩きの行き先が増えました", body: "ティラナ（アルバニア）", icon: "img/errand-coach.webp" },
+      ],
+    },
+    {
+      id: "trip:skopje", kind: "trip", no: 2, title: "スコピエ", city: "skopje",
+      start: "レシピ屋で買う",
+      note: "いまの行き先の表（K-25）でははじめから開く。試作の第6話は、スコピエ行きの最後の1席の場面のあとに行き先を開いていた（表4-4 の注）",
+      steps: [
+        { t: "talk", npc: "takashi", obj: "乗り場のタカシおじさんと話す", lines: [
+          { who: "takashi", text: "タカシ、スコピエはいいぞ。わしとあやとが、もう一度会った街だ" },
+          { who: "takashi", text: "あやとはティラナからバスで7時間かかって、夕方に着いたそうだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/trip-skopje.webp", date: "2026年10月12日", place: "北マケドニア・スコピエ",
+          title: "バスで7時間、着いた街",
+          quote: "「なんかいい街です。平和です」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("NY9pzYrA-5o", 900) },
+            { label: "街の案内「スコピエ」", url: `${SITE}/travel/north-macedonia/skopje` },
+          ],
+        } },
+        { t: "unlock", title: "旅歩きの行き先が増えました", body: "スコピエ（北マケドニア）", icon: "img/errand-coach.webp" },
+      ],
+    },
+    {
+      id: "trip:sofia", kind: "trip", no: 3, title: "ソフィア", city: "sofia",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "takashi", obj: "乗り場のタカシおじさんと話す", lines: [
+          { who: "takashi", text: "タカシ、次はソフィアだ。ブルガリアの首都だよ" },
+          { who: "takashi", text: "あやとは朝7時のバスで、スコピエから向かったんだと" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/trip-sofia.webp", date: "2026年11月12日", place: "北マケドニア・スコピエ → ブルガリア・ソフィア",
+          title: "ソフィア行きのバスで",
+          quote: "「次はブルガリアのソフィアです」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("4izd3enURM8", 2010) },
+            { label: "街の案内「ソフィア」", url: `${SITE}/travel/bulgaria/sofia` },
+          ],
+        } },
+        { t: "unlock", title: "旅歩きの行き先が増えました", body: "ソフィア（ブルガリア）", icon: "img/errand-coach.webp" },
+      ],
+    },
+    {
+      id: "trip:bucharest", kind: "trip", no: 4, title: "ブカレスト", city: "bucharest",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "takashi", obj: "乗り場のタカシおじさんと話す", lines: [
+          { who: "takashi", text: "タカシ、ブカレストは大きいぞ。人は200万人を超える" },
+          { who: "takashi", text: "あやとはブルガリアから長いバスに揺られて、夜に着いたそうだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/trip-bucharest.webp", date: "2026年11月22日", place: "ルーマニア・ブカレスト",
+          title: "着いた夜の第一印象",
+          quote: "「この街でかい。めちゃくちゃでかい。めっちゃ都会」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("ir-qwKKlr2k", 330) },
+            { label: "街の案内「ブカレスト」", url: `${SITE}/travel/romania/bucharest` },
+          ],
+        } },
+        { t: "unlock", title: "旅歩きの行き先が増えました", body: "ブカレスト（ルーマニア）", icon: "img/errand-coach.webp" },
+      ],
+    },
+    {
+      id: "trip:timisoara", kind: "trip", no: 5, title: "ティミショアラ", city: "timisoara",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "takashi", obj: "乗り場のタカシおじさんと話す", lines: [
+          { who: "takashi", text: "タカシ、ティミショアラは乗り換えの街だ" },
+          { who: "takashi", text: "あやとは誕生日の朝、次のバスまでの4時間で街を歩いたんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/trip-timisoara.webp", date: "2026年12月6日", place: "ルーマニア・ティミショアラ",
+          title: "乗り換えの朝、クリスマスマーケットの電飾",
+          quote: "「かわいらしい街なんかちょっとドイツっぽい感じがするね」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("j1xXGb6KfDc", 1260) },
+            { label: "街の案内「ティミショアラ」", url: `${SITE}/travel/romania/timisoara` },
+          ],
+        } },
+        { t: "unlock", title: "旅歩きの行き先が増えました", body: "ティミショアラ（ルーマニア）", icon: "img/errand-coach.webp" },
+      ],
+    },
+    {
+      id: "trip:belgrade", kind: "trip", no: 6, title: "ベオグラード", city: "belgrade",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "takashi", obj: "乗り場のタカシおじさんと話す", lines: [
+          { who: "takashi", text: "タカシ、ベオグラードはセルビアの首都だ" },
+          { who: "takashi", text: "あやとが着いた日は、道という道が凍っていたそうだ。足もとに気をつけてな" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/trip-belgrade.webp", date: "2026年12月7日", place: "セルビア・ベオグラード",
+          title: "凍った街に着いた日",
+          quote: "「もう全ての道路が凍結してて」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("L0B8yAUmF04", 180) },
+            { label: "街の案内「ベオグラード」", url: `${SITE}/travel/serbia/belgrade` },
+          ],
+        } },
+        { t: "unlock", title: "旅歩きの行き先が増えました", body: "ベオグラード（セルビア）", icon: "img/errand-coach.webp" },
+      ],
+    },
+    {
+      id: "trip:matka", kind: "trip", no: 7, title: "マトカ渓谷", city: null, proposed: true,
+      start: "レシピ屋で買う",
+      note: "表4-2 の例（2026-10-24・eHBAnQF56-E 1:01:00）。本番の行き先の表（CITIES4）に無いため、足すかは中身の表の担当が決める（表4-4 の注）",
+      steps: [
+        { t: "talk", npc: "takashi", obj: "乗り場のタカシおじさんと話す", lines: [
+          { who: "takashi", text: "タカシ、スコピエからバスで行ける渓谷がある。マトカ渓谷だ" },
+          { who: "takashi", text: "あやとは紅葉の山道を、30分歩いたそうだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/trip-matka.webp", date: "2026年10月24日", place: "北マケドニア・マトカ渓谷",
+          title: "山の入り口から、紅葉の道へ",
+          quote: "「空気の味が全然違う。美味しい」",
+          links: [ { label: "配信のこの場面を見る", url: YT("eHBAnQF56-E", 3660) } ],
+        } },
+        { t: "unlock", title: "旅歩きの行き先が増えました", body: "マトカ渓谷（北マケドニア）", icon: "img/errand-coach.webp" },
+      ],
+    },
+
+    /* ───────── ペットの物語（4匹。VS-19 表4-0・V-C09-1・表4-5） ─────────
+       迎えたとき（コイン）に始まる。ペットの家で案内鳥と話す → 思い出の場面（その子と出会った回）→ 連れて帰る。
+       ペットは site/content/game.ts の PETS の4匹（並びも同じ）。どの子も配信の投げ銭の貯金箱の猫（季節の姿）なので、
+       「出会った回」は、その姿の貯金箱を配信で初めて見せた回にした。pet:fortress-dog は表4-2 の例で、本番の表に無い。 */
+    {
+      id: "pet:pipo-castle", kind: "pet", no: 1, title: "城主のピポ", pet: "pipo-castle",
+      start: "ペットを迎えたとき",
+      steps: [
+        { t: "talk", npc: "bird", obj: "ペットの家で案内鳥と話す", lines: [
+          { who: "bird", text: "この子はピポ。あやとの配信の、貯金箱にいる猫なんだ" },
+          { who: "bird", text: "11月は、ルーマニアのドラキュラ城の城主の姿だったんだよ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/pet-pipo-castle.webp", date: "2026年11月2日", place: "北マケドニア・スコピエ",
+          title: "11月の貯金箱、はじめてのお披露目",
+          quote: "「ルーマニアのドラキュラ城をテーマにして」",
+          links: [ { label: "配信のこの場面を見る", url: YT("nRsDFgZmBqQ", 3870) } ],
+        } },
+        { t: "unlock", title: "ペットを迎えました", body: "城主のピポ", icon: "img/pet-pipo-castle.webp" },
+      ],
+    },
+    {
+      id: "pet:kuro", kind: "pet", no: 2, title: "まじょのクロ", pet: "kuro",
+      start: "ペットを迎えたとき",
+      steps: [
+        { t: "talk", npc: "bird", obj: "ペットの家で案内鳥と話す", lines: [
+          { who: "bird", text: "この子はクロ。ハロウィンの配信で、魔女の仮装のあやとと一緒にいた黒猫だよ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/pet-kuro.webp", date: "2026年10月25日", place: "北マケドニア・スコピエ",
+          title: "ハロウィンの演出、魔女の仮装",
+          quote: "「今のは魔女の仮装です」",
+          links: [ { label: "配信のこの場面を見る", url: YT("KNgGbR0zdIc", 5550) } ],
+        } },
+        { t: "unlock", title: "ペットを迎えました", body: "まじょのクロ", icon: "img/pet-kuro.webp" },
+      ],
+    },
+    {
+      id: "pet:kuro-bell", kind: "pet", no: 3, title: "すずのクロ", pet: "kuro-bell",
+      start: "ペットを迎えたとき",
+      steps: [
+        { t: "talk", npc: "bird", obj: "ペットの家で案内鳥と話す", lines: [
+          { who: "bird", text: "この子もクロ。ハロウィンの貯金箱で、お菓子のバケツのまわりを歩き回っていたんだ" },
+          { who: "bird", text: "応援が集まるほど、バケツからお菓子があふれていったんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/pet-kuro-bell.webp", date: "2026年10月24日", place: "北マケドニア・スコピエ → マトカ渓谷",
+          title: "お菓子があふれるハロウィンの貯金箱",
+          quote: "「猫ちゃんちょろちょろして可愛いでしょ」",
+          links: [ { label: "配信のこの場面を見る", url: YT("eHBAnQF56-E", 930) } ],
+        } },
+        { t: "unlock", title: "ペットを迎えました", body: "すずのクロ", icon: "img/pet-kuro-bell.webp" },
+      ],
+    },
+    {
+      id: "pet:pipo-xmas", kind: "pet", no: 4, title: "サンタのピポ", pet: "pipo-xmas",
+      start: "ペットを迎えたとき",
+      steps: [
+        { t: "talk", npc: "bird", obj: "ペットの家で案内鳥と話す", lines: [
+          { who: "bird", text: "サンタの姿のピポだ。12月の貯金箱から来たんだよ" },
+          { who: "bird", text: "あやとはブカレストで、できたばかりの貯金箱を見せてくれたんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/pet-pipo-xmas.webp", date: "2026年12月2日", place: "ルーマニア・ブカレスト",
+          title: "12月の貯金箱",
+          quote: "「12月貯金箱作りました。可愛いでしょ」",
+          links: [ { label: "配信のこの場面を見る", url: YT("sM7InNg3vA0", 570) } ],
+        } },
+        { t: "unlock", title: "ペットを迎えました", body: "サンタのピポ", icon: "img/pet-pipo-xmas.webp" },
+      ],
+    },
+    {
+      id: "pet:fortress-dog", kind: "pet", no: 5, title: "城塞の野良犬", pet: null, proposed: true,
+      start: "ペットを迎えたとき",
+      note: "表4-2 の例（2026-10-18・TDArug_te90 2:58:00）。本番のペットの表（PETS）に無いため、足すかは中身の表の担当が決める（表4-5 の注）",
+      steps: [
+        { t: "talk", npc: "bird", obj: "ペットの家で案内鳥と話す", lines: [
+          { who: "bird", text: "スコピエの城塞にいた野良犬だよ。あやとはポチって呼んでいた" },
+          { who: "bird", text: "城壁で夕日を待っていたら、ずいぶん近くまで寄ってきたんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/pet-fortress-dog.webp", date: "2026年10月18日", place: "北マケドニア・スコピエ",
+          title: "城塞で夕日を待っていたら",
+          quote: "「ポチ。さすがに近すぎるよ」",
+          links: [ { label: "配信のこの場面を見る", url: YT("TDArug_te90", 10680) } ],
+        } },
+        { t: "unlock", title: "ペットを迎えました", body: "城塞の野良犬", icon: "img/kuro.webp" },
+      ],
+    },
+
+    /* ───────── 名所写真家の名所の物語（バルカンの23。VS-19 表4-0・V-F01-1・表4-6） ─────────
+       共同クエストで建った名所は布をかぶって立つ。布を外す → 案内鳥と話す → 思い出の場面（その名所を訪ねた回）→ 撮れるようになる。
+       名所は site/content/game.ts の PLOTS のうち、建った姿の絵のある予定地（PLOTS_DRAWN の23。並びは PLOTS の順＝見た日の順）。 */
+    {
+      id: "landmark:white-stairs", kind: "landmark", no: 1, title: "ピラミッドの白い大階段", landmark: "white-stairs",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "white-stairs", obj: "ピラミッドの白い大階段の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ティラナのピラミッドだよ。あやとは白い大階段をてっぺんまで登って、夕日を待ったんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-white-stairs.webp", date: "2026年10月3日", place: "アルバニア・ティラナ",
+          title: "てっぺんで夕日を待つ",
+          quote: "「なんかこれが今ベストな綺麗さな気もする」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("hK0SwIeAxg0", 11820) },
+            { label: "旅の記事", url: `${SITE}/travel/albania/tirana/walk` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "ピラミッドの白い大階段", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:river-galleon", kind: "landmark", no: 2, title: "川に浮かぶ木の帆船", landmark: "river-galleon",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "river-galleon", obj: "川に浮かぶ木の帆船の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "スコピエの川には、木の帆船が浮かんでいるんだ。あやとは着いた日に見つけたんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-river-galleon.webp", date: "2026年10月12日", place: "北マケドニア・スコピエ",
+          title: "川に浮かぶ木の帆船",
+          quote: "「かっこいい船あるやん」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("NY9pzYrA-5o", 2910) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "川に浮かぶ木の帆船", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:queue-diner", kind: "landmark", no: 3, title: "行列の食堂", landmark: "queue-diner",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "queue-diner", obj: "行列の食堂の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "スコピエの旧市街の、いつも行列のできる食堂だよ。あやとも並んで入ったんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-queue-diner.webp", date: "2026年10月14日", place: "北マケドニア・スコピエ",
+          title: "行列の食堂に並ぶ",
+          quote: "「噂のコスモスにやってきました。でもめっちゃ並んでるね」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("UQdkUSro9Ck", 3390) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/kosmos` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "行列の食堂", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:statue-bridge", kind: "landmark", no: 4, title: "銅像の橋", landmark: "statue-bridge",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "statue-bridge", obj: "銅像の橋の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "スコピエの川のまわりは、銅像だらけなんだ。橋の欄干にも、ずらりと並んでいるよ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-statue-bridge.webp", date: "2026年10月15日", place: "北マケドニア・スコピエ",
+          title: "銅像だらけの広場",
+          quote: "「今まで見た広場の中でいっちゃん銅像多い」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("CKJvprUMOgA", 1320) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/square` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "銅像の橋", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:city-arch", kind: "landmark", no: 5, title: "凱旋門", landmark: "city-arch",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "city-arch", obj: "凱旋門の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "スコピエの広場の、白い石の大きな門だよ。ちょうど紅葉の季節だったんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-city-arch.webp", date: "2026年10月17日", place: "北マケドニア・スコピエ",
+          title: "白い石の門と紅葉",
+          quote: "「このマジこの広場綺麗やな」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("hk39U7ZEKCQ", 4890) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/square` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "凱旋門", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:hill-fortress", kind: "landmark", no: 6, title: "丘の砦", landmark: "hill-fortress",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "hill-fortress", obj: "丘の砦の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "スコピエの丘の上の砦だよ。あやとは城壁をぐるっと一周歩いたんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-hill-fortress.webp", date: "2026年10月18日", place: "北マケドニア・スコピエ",
+          title: "城塞の頂上から",
+          quote: "「すごい景色だね」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("TDArug_te90", 2400) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/kale` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "丘の砦", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:canyon-boathouse", kind: "landmark", no: 7, title: "渓谷の船着き場", landmark: "canyon-boathouse",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "canyon-boathouse", obj: "渓谷の船着き場の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "マトカ渓谷の船着き場だよ。岩山と紅葉に囲まれて、緑の水がたまっているんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-canyon-boathouse.webp", date: "2026年10月24日", place: "北マケドニア・マトカ渓谷",
+          title: "ダムの上から見た渓谷",
+          quote: "「これがダムになっててやばい」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("eHBAnQF56-E", 9210) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/matka` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "渓谷の船着き場", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:terrace-cafe", kind: "landmark", no: 8, title: "並木のテラスカフェ", landmark: "terrace-cafe",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "terrace-cafe", obj: "並木のテラスカフェの布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "スコピエの紅葉の並木道にある、テラスのカフェだよ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-terrace-cafe.webp", date: "2026年10月27日", place: "北マケドニア・スコピエ",
+          title: "並木道のおしゃれ地区",
+          quote: "「おしゃれ地区に着きました」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("_XzkJJIvpOE", 2490) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/debar-maalo` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "並木のテラスカフェ", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:honey-fair", kind: "landmark", no: 9, title: "はちみつ祭りの屋台", landmark: "honey-fair",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "honey-fair", obj: "はちみつ祭りの屋台の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "スコピエの広場に、はちみつだけの屋台がずらりと並んだお祭りがあったんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-honey-fair.webp", date: "2026年11月6日", place: "北マケドニア・スコピエ",
+          title: "はちみつ祭り",
+          quote: "「なんかお祭りやってるよ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("O2rMcC78ADg", 4200) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "はちみつ祭りの屋台", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:spice-market", kind: "landmark", no: 10, title: "スパイスとオリーブの大市場", landmark: "spice-market",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "spice-market", obj: "スパイスとオリーブの大市場の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "スコピエの大きな市場だよ。オリーブとスパイスが山のように積まれていたんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-spice-market.webp", date: "2026年11月7日", place: "北マケドニア・スコピエ",
+          title: "土曜の大市場",
+          quote: "「マーケットすごいことになってるよ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("XcZ21zrUY3g", 2610) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "スパイスとオリーブの大市場", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:mountain-cookie-stand", kind: "landmark", no: 11, title: "山の中腹のクッキー屋台", landmark: "mountain-cookie-stand",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "mountain-cookie-stand", obj: "山の中腹のクッキー屋台の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ヴォドノ山の中腹にある屋台だよ。あやとは山を登る途中で、ここでひと休みしたんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-mountain-cookie-stand.webp", date: "2026年11月8日", place: "北マケドニア・スコピエ（ヴォドノ山）",
+          title: "山の中腹で、ひと休み",
+          quote: "「山ん中のちっちゃいコンビニで休憩楽しいね」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("qAXRe3qQyvo", 4980) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/vodno` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "山の中腹のクッキー屋台", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:yogurt-shop", kind: "landmark", no: 12, title: "ヨーグルトの店", landmark: "yogurt-shop",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "yogurt-shop", obj: "ヨーグルトの店の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ソフィアのヨーグルトの店だよ。飲むヨーグルトが何種類も並んでいたんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-yogurt-shop.webp", date: "2026年11月13日", place: "ブルガリア・ソフィア",
+          title: "飲むヨーグルトの店",
+          quote: "「めっちゃいっぱいヨーグルトあるよ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("jnKVIXn4qQs", 5370) },
+            { label: "旅の記事", url: `${SITE}/travel/bulgaria/sofia/yogurt` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "ヨーグルトの店", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:xmas-market-theatre", kind: "landmark", no: 13, title: "劇場前のクリスマスマーケット", landmark: "xmas-market-theatre",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "xmas-market-theatre", obj: "劇場前のクリスマスマーケットの布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ソフィアの劇場の前に立った、クリスマスマーケットだよ。あやとがはじめて歩いたマーケットなんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-xmas-market-theatre.webp", date: "2026年11月14日", place: "ブルガリア・ソフィア",
+          title: "劇場前のクリスマスマーケット",
+          quote: "「多分着きました。クリスマスマーケット」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("zDHHuafmP1A", 9390) },
+            { label: "旅の記事", url: `${SITE}/travel/bulgaria/sofia/xmas` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "劇場前のクリスマスマーケット", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:mineral-baths", kind: "landmark", no: 14, title: "黄色い湯の館", landmark: "mineral-baths",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "mineral-baths", obj: "黄色い湯の館の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ソフィアの街の下には、温泉がわいているんだ。あやとは、建物の外の蛇口から出るお湯を見つけたんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-mineral-baths.webp", date: "2026年11月16日", place: "ブルガリア・ソフィア",
+          title: "街の下にわく温泉",
+          quote: "「あったかいよ。めっちゃめっちゃあったかい」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("2EKBYEnv850", 1110) },
+            { label: "旅の記事", url: `${SITE}/travel/bulgaria/sofia/hotspring` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "黄色い湯の館", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:column-theatre", kind: "landmark", no: 15, title: "柱の劇場", landmark: "column-theatre",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "column-theatre", obj: "柱の劇場の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ソフィアの国立劇場だよ。赤い壁と白い柱が目印なんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-column-theatre.webp", date: "2026年11月17日", place: "ブルガリア・ソフィア",
+          title: "赤い壁と白い柱の劇場",
+          quote: "「この劇場めっちゃかっこよくね」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("aGOz5otlEs8", 870) },
+            { label: "旅の記事", url: `${SITE}/travel/bulgaria/sofia` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "柱の劇場", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:xmas-market-big", kind: "landmark", no: 16, title: "スケート場のクリスマスマーケット", landmark: "xmas-market-big",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "xmas-market-big", obj: "スケート場のクリスマスマーケットの布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ソフィアでいちばん大きなクリスマスマーケットだよ。スケート場の向こうに、大きなツリーが立っていたんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-xmas-market-big.webp", date: "2026年11月20日", place: "ブルガリア・ソフィア",
+          title: "スケート場越しのツリー",
+          quote: "「すごいもんが見えてきてるやんか」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("tr_YBmyLGUc", 5070) },
+            { label: "旅の記事", url: `${SITE}/travel/bulgaria/sofia/xmas-hotwine` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "スケート場のクリスマスマーケット", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:oldtown-terrace", kind: "landmark", no: 17, title: "旧市街の冬のテラス食堂", landmark: "oldtown-terrace",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "oldtown-terrace", obj: "旧市街の冬のテラス食堂の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ブカレストの旧市街の食堂は、冬でも外で食べられるように、テラス席を囲っているんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-oldtown-terrace.webp", date: "2026年11月23日", place: "ルーマニア・ブカレスト",
+          title: "囲いのあるテラス席",
+          quote: "「冬でもあの外でご飯食べれる」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("43BT1vLo_ZA", 1890) },
+            { label: "旅の記事", url: `${SITE}/travel/romania/bucharest` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "旧市街の冬のテラス食堂", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:drip-coffee", kind: "landmark", no: 18, title: "ドリップコーヒーの店", landmark: "drip-coffee",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "drip-coffee", obj: "ドリップコーヒーの店の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ブカレストの小さなドリップコーヒーの店だよ。あやとは風邪の日に、ここであったまったんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-drip-coffee.webp", date: "2026年11月24日", place: "ルーマニア・ブカレスト",
+          title: "風邪の日のドリップコーヒー",
+          quote: "「いいやんか。いい匂いしてるよ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("vXYYLJy1Uyc", 3840) },
+            { label: "旅の記事", url: `${SITE}/travel/romania/bucharest` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "ドリップコーヒーの店", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:light-bookstore", kind: "landmark", no: 19, title: "光の本屋", landmark: "light-bookstore",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "light-bookstore", obj: "光の本屋の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ブカレストの、光があふれる本屋だよ。あやとはここで1時間ほど過ごしたんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-light-bookstore.webp", date: "2026年11月25日", place: "ルーマニア・ブカレスト",
+          title: "光の本屋",
+          quote: "「あ、これやん。本屋さんあったよ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("YLda-SgcF6k", 2100) },
+            { label: "旅の記事", url: `${SITE}/travel/romania/bucharest` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "光の本屋", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:ferris-wheel", kind: "landmark", no: 20, title: "観覧車", landmark: "ferris-wheel",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "ferris-wheel", obj: "観覧車の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "国民の館の前のクリスマスマーケットの観覧車だよ。フレッドと出会った夜に、あやとが乗ったんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-ferris-wheel.webp", date: "2026年11月29日", place: "ルーマニア・ブカレスト",
+          title: "観覧車に乗る",
+          quote: "「今から登っていきますね」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("AaHIlPiYMdI", 8610) },
+            { label: "旅の記事", url: `${SITE}/travel/romania/bucharest/nightlife` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "観覧車", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:space-capsule", kind: "landmark", no: 21, title: "宇宙カプセルの博物館", landmark: "space-capsule",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "space-capsule", obj: "宇宙カプセルの博物館の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ブカレストの博物館にある、宇宙船のカプセルだよ。ルーマニアの人も宇宙へ行ったんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-space-capsule.webp", date: "2026年12月1日", place: "ルーマニア・ブカレスト",
+          title: "宇宙船のカプセル",
+          quote: "「ドラゴンボールの宇宙移動するやつみたいだね」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("MozFyJWAoBs", 600) },
+            { label: "旅の記事", url: `${SITE}/travel/romania/bucharest` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "宇宙カプセルの博物館", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:sarmale-diner", kind: "landmark", no: 22, title: "サルマーレの食堂", landmark: "sarmale-diner",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "sarmale-diner", obj: "サルマーレの食堂の布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ブカレストの、サルマーレの食堂だよ。チャンネル登録2000人のお祝いに、あやとが食べに来たんだ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-sarmale-diner.webp", date: "2026年12月4日", place: "ルーマニア・ブカレスト",
+          title: "登録2000人のお祝いの店",
+          quote: "「これです。ルーマニア料理店」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("NecEObN9ZA0", 3390) },
+            { label: "旅の記事", url: `${SITE}/travel/romania/bucharest` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "サルマーレの食堂", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "landmark:cobble-street", kind: "landmark", no: 23, title: "石畳の飲み屋通り", landmark: "cobble-street",
+      start: "共同クエストで建ち、布を外したとき",
+      steps: [
+        { t: "unveil", landmark: "cobble-street", obj: "石畳の飲み屋通りの布を外す" },
+        { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
+          { who: "bird", text: "ベオグラードの石畳の坂道だよ。食堂とカフェが並んでいて、クリスマスの飾りもかわいかったんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/landmark-cobble-street.webp", date: "2026年12月7日", place: "セルビア・ベオグラード",
+          title: "石畳の坂道",
+          quote: "「ちょっと石畳みになってるやん」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("L0B8yAUmF04", 1980) },
+            { label: "旅の記事", url: `${SITE}/travel/serbia/belgrade` },
+          ],
+        } },
+        { t: "unlock", title: "名所が撮れるようになりました", body: "石畳の飲み屋通り", icon: "img/streams-clock-tower.webp" },
+      ],
+    },
+    {
+      id: "dish:byrek", kind: "dish", no: 1, title: "ほうれん草のパイ（ビュレク）", dish: "byrek",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "ティラナに着いた日、あやとはパン屋でほうれん草のパイを買って、公園で食べたんだって" },
+          { who: "nextlevel", text: "中身はほうれん草じゃなくて、長ねぎみたいな野菜だったらしいよ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-byrek.webp", date: "2026年9月28日", place: "アルバニア・ティラナ",
+          title: "公園で食べたほうれん草のパイ",
+          quote: "「うまい。見かけ通りの味」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("zjHZucyfrq8", 2700) },
+            { label: "街の案内「ティラナ」", url: `${SITE}/travel/albania/tirana` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "ほうれん草のパイ（ビュレク）", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:sufllaqe", kind: "dish", no: 2, title: "スフラキ（ピタパンの包み）", dish: "sufllaqe",
+      start: "レシピ屋で買う",
+      note: "第5話（美食家）で、料理通りのスフラキの店で初めて食べる料理。第5話の思い出の場面（0:35:00）とは別の時刻を取った。第5話を終えたときにこの料理を開くかは決まっていない（表4-7 の注）",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "スフラキは、ケバブにポテトをたっぷり入れて包んだ料理だよ" },
+          { who: "nextlevel", text: "あやとは、ビッグマックより上の115点をつけてたね" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-sufllaqe.webp", date: "2026年9月30日", place: "アルバニア・ティラナ",
+          title: "肉いっぱいのスフラキ",
+          quote: "「うわ、めっちゃ肉いっぱい入ってるわ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("cpOZCgtD4GI", 1680) },
+            { label: "旅の記事", url: `${SITE}/travel/albania/tirana/sufllaqe` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "スフラキ（ピタパンの包み）", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:qofte", kind: "dish", no: 3, title: "ミートボールのスープ", dish: "qofte",
+      start: "レシピ屋で買う",
+      note: "表4-2 の例の場面。第6話の名所写真家の枝で食べる料理と同じ（表4-7 の注）",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "ティラナの大衆食堂ジェルトレで、あやとはミートボールのスープを頼んだんだ" },
+          { who: "nextlevel", text: "スウェーデンに行ってから、ミートボールって言葉にあこがれてたんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-qofte.webp", date: "2026年10月7日", place: "アルバニア・ティラナ",
+          title: "大衆食堂のミートボールのスープ",
+          quote: "「ミートボールっていう言葉にやられてこのスープにしましたね」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("3zGkoi8FuwM", 3870) },
+            { label: "旅の記事", url: `${SITE}/travel/albania/tirana/gjelltore` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "ミートボールのスープ", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:kebapi", kind: "dish", no: 4, title: "ケバピ（チェバピ）", dish: "kebapi",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "スコピエの食堂コスモスは、行列のできる人気の店なんだ" },
+          { who: "nextlevel", text: "あやとはそこで、ケバピ5本と豆の煮込みのセットを頼んだんだよ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-kebapi.webp", date: "2026年10月14日", place: "北マケドニア・スコピエ",
+          title: "行列の食堂のケバピ",
+          quote: "「あのソーセージみたいな感じで肉汁がわって広がる感じ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("UQdkUSro9Ck", 4290) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/kosmos` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "ケバピ（チェバピ）", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:tavche", kind: "dish", no: 5, title: "タヴチェ・グラフチェ", dish: "tavche",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "タヴチェ・グラフチェは、北マケドニアの豆の煮込みだよ" },
+          { who: "nextlevel", text: "あやとは昔、豆が苦手だったのに、これはクリーミーで甘いって気に入ったんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-tavche.webp", date: "2026年10月14日", place: "北マケドニア・スコピエ",
+          title: "豆の良さが分かった日",
+          quote: "「これ当たり。すごい当たり」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("UQdkUSro9Ck", 4470) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/kosmos` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "タヴチェ・グラフチェ", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:doner", kind: "dish", no: 6, title: "ドネル・ケバブ", dish: "doner",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "スコピエの旧市街で、あやとはチキンのドネルを買って、城塞で夕日を待ちながら食べたんだ" },
+          { who: "nextlevel", text: "スパイシーかって聞かれて、イエスって答えたら、激辛になったんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-doner.webp", date: "2026年10月18日", place: "北マケドニア・スコピエ",
+          title: "うっかり激辛のドネル",
+          quote: "「激辛。でもめっちゃうまい」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("TDArug_te90", 10260) },
+            { label: "街の案内「スコピエ」", url: `${SITE}/travel/north-macedonia/skopje` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "ドネル・ケバブ", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:bakery", kind: "dish", no: 7, title: "パンパンのパン", dish: "bakery",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "宿が急に閉まって引っ越した日、祝日で店が閉まるなか、パン屋のパンパンは開いてたんだ" },
+          { who: "nextlevel", text: "前の日に自分で焼いたパンとそっくりな、レーズン入りのパンを見つけたんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-bakery.webp", date: "2026年10月23日", place: "北マケドニア・スコピエ",
+          title: "自分で焼いたパンとくらべて",
+          quote: "「ちょっとばかし負けてるかもしれん。少しね」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("vZ2O8pabk1g", 10740) },
+            { label: "旅の記事", url: `${SITE}/travel/north-macedonia/skopje/panpan` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "パンパンのパン", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:leca-chorba", kind: "dish", no: 8, title: "レンズ豆のスープ（チョルバ）", dish: "leca-chorba",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "スコピエの旧市街の裏通りに、口コミがほとんど星5の食堂があったんだ" },
+          { who: "nextlevel", text: "あやとはそこで、300円のレンズ豆のスープを食べたんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-leca-chorba.webp", date: "2026年11月5日", place: "北マケドニア・スコピエ",
+          title: "星5ばかりの隠れた食堂",
+          quote: "「あ、こんな味なんや。なるほどね。僕が作ったやつと全然違うわ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("rrGvgfbFNIc", 3330) },
+            { label: "街の案内「スコピエ」", url: `${SITE}/travel/north-macedonia/skopje` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "レンズ豆のスープ（チョルバ）", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:banitsa", kind: "dish", no: 9, title: "バニツァ", dish: "banitsa",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "バニツァは、ブルガリアのチーズのパイだよ" },
+          { who: "nextlevel", text: "あやとはソフィアのパン屋フレバーで、卵とチーズのバニツァを選んだんだ。638円で、物価の高さに驚いてた" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-banitsa.webp", date: "2026年11月15日", place: "ブルガリア・ソフィア",
+          title: "パン屋のバニツァ",
+          quote: "「ゴロゴロチーズが美味しいです。びっくり」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("hJ6vFAGX3rI", 2550) },
+            { label: "旅の記事", url: `${SITE}/travel/bulgaria/sofia/banitsa` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "バニツァ", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:musaka", kind: "dish", no: 10, title: "ムサカ", dish: "musaka",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "ソフィアの女性市場の食堂は、料理を100gずつ量って売ってくれるんだ" },
+          { who: "nextlevel", text: "あやとはそこで、念願のムサカにありつけたんだって。肉じゃがのオムレツみたいだったらしいよ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-musaka.webp", date: "2026年11月17日", place: "ブルガリア・ソフィア",
+          title: "念願のムサカ",
+          quote: "「多分これ作れるよ。これ多分ね、家でも作れると思う」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("aGOz5otlEs8", 6570) },
+            { label: "街の案内「ソフィア」", url: `${SITE}/travel/bulgaria/sofia` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "ムサカ", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:mekitsa", kind: "dish", no: 11, title: "メキツァ（揚げパン）", dish: "mekitsa",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "メキツァは、ブルガリアの揚げパンだよ" },
+          { who: "nextlevel", text: "あやとは蜂蜜とナッツをかけてもらって、コーヒーと一緒に食べたんだ。給食の揚げパンを思い出したんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-mekitsa.webp", date: "2026年11月19日", place: "ブルガリア・ソフィア",
+          title: "給食の揚げパンの味",
+          quote: "「日本の揚げパンってよく似てるわ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("KjB_aBsTIf0", 2730) },
+            { label: "旅の記事", url: `${SITE}/travel/bulgaria/sofia/mekitsa` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "メキツァ（揚げパン）", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:sarmale", kind: "dish", no: 12, title: "サルマーレ", dish: "sarmale",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "チャンネル登録2000人のお祝いに、あやとはブカレストでサルマーレを食べたんだ。フレッドも一緒だったんだって" },
+          { who: "nextlevel", text: "サルマーレは、キャベツの漬け物でお肉を巻いた、ロールキャベツみたいな料理だよ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-sarmale.webp", date: "2026年12月4日", place: "ルーマニア・ブカレスト",
+          title: "2000人のお祝いのサルマーレ",
+          quote: "「ロールキャベツをもうちょっと獣っぽくした感じの味かもしれん」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("NecEObN9ZA0", 4560) },
+            { label: "旅の記事", url: `${SITE}/travel/romania/bucharest/sarmale` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "サルマーレ", icon: "img/sarmale-diner-built.webp" },
+      ],
+    },
+    {
+      id: "dish:papanasi", kind: "dish", no: 13, title: "パパナシ（揚げドーナツ）", dish: "papanasi",
+      start: "レシピ屋で買う",
+      steps: [
+        { t: "talk", npc: "nextlevel", obj: "宿の前のネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "ルーマニアの最後の日、あやとは雪のブカレストを歩いて、パパナシを食べに行ったんだ" },
+          { who: "nextlevel", text: "揚げたドーナツに、ヨーグルトとジャムをかけて食べるんだって" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/dish-papanasi.webp", date: "2026年12月5日", place: "ルーマニア・ブカレスト",
+          title: "ルーマニアの最後の日のパパナシ",
+          quote: "「普段やってこなかった組み合わせで、あの、美味しいですね。うわ、うまいわ」",
+          links: [
+            { label: "配信のこの場面を見る", url: YT("1wQXy-RaWN4", 3480) },
+            { label: "旅の記事", url: `${SITE}/travel/romania/bucharest/papanasi` },
+          ],
+        } },
+        { t: "unlock", title: "飲食店街に出るようになりました", body: "パパナシ（揚げドーナツ）", icon: "img/sarmale-diner-built.webp" },
       ],
     },
   ],

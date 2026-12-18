@@ -32,6 +32,7 @@ import { FIREBASE } from "@/lib/firebase";
 import { hereKey } from "@/lib/hereKey";
 import type { Held } from "@/lib/held";
 import type { Wear } from "@/content/game";
+import { RESIDENTS } from "@/content/residents";
 import type { Pose, WalkerIn } from "./scene";
 
 /** 数は決定の記録の見込み（7人・25人・60人の島）の前提。変えるなら記録の表も直す */
@@ -452,18 +453,32 @@ export function startWalk(o: WalkOpts): () => void {
 
 const MOCK_KEY = "island-game:walk:mock";
 /**
- * 見本の歩く人の絵。手元の配りにはキャラクターの絵の口が無いので、島の住人の絵（`art.ts` の `villager-*`）で描く。
- * 名前は出さない（`scene.ts` の `makeWalker` が `art:` を見て絵を替える）
+ * 見本の歩く人の絵（キャラクターの絵の id）。**本番のほかの人と同じく、視聴者さんのキャラクターの絵で描く**（描き手は
+ * 本番と同じ `charImg` の口で読む。手元の配りには口が無いので、撮影の道具が本番の口から中継する。
+ * `tools/sprites/route.mjs` の `relayChars`。中継できない絵は届かず、その人は出ない）。
+ * 前は前の島の箱型の人形（`art:villager-*`）で描いていて、本番に出ない姿で受入の撮影が採点された（2026-12-16）。
+ *
+ * 選び方は数だけで決める: 名簿（`RESIDENTS`）のうち絵の在る人を、島に出るえらばれやすさ（`score`）の低い順に `n` 人。
+ * 日替わりの住人（`rosterOf`。上位の人ほど出やすい）と同じ人が並びにくいように。並んだ日は、描き手が住人のほうを隠す
+ * （`scene.ts` の `isTwin`。本番で本人が歩いているときと同じ）。名前は持たない（id だけ）
+ * @param n 人数
+ * @return 絵の id（`n` 人まで。名簿が足りなければ少ない）
  */
-const MOCK_BOT_ART = ["art:villager-b", "art:villager-c", "art:villager-e"];
+function mockBotIcons(n: number): string[] {
+  const out: string[] = [];
+  const order = RESIDENTS.map((r, i) => ({ icon: r.icon ?? "", score: r.score ?? 0, i })).sort((a, b) => a.score - b.score || a.i - b.i);
+  for (const r of order) if (r.icon && !out.includes(r.icon) && out.length < n) out.push(r.icon);
+  return out;
+}
 
 /**
  * 見本の行き来。同じ箱（同じ origin）のタブどうしで、localStorage を印の入れ物にする。
  * サーバーの時刻の代わりに手元の時計。`who` が鍵（`?walkas=` の絵）
  *
- * `bots` を渡すと、タブが1つでも、島の住人の絵で `bots` 人が自分のそばを輪になって歩く
+ * `bots` を渡すと、タブが1つでも、名簿の視聴者さんのキャラクターの絵（`mockBotIcons`）で `bots` 人が自分のそばを輪になって歩く
  * （オーナー 2026-12-09「ほかの人がモックで動いて見える」）。見本の画面だけ。`walkers_selftest.mjs` は渡さない（印の行き来だけを測る）。
- * `pets` を渡すと、見本の人の i 人目が `pets[i]` のペットを連れる（Ver.4 の島の撮影の台だけが渡す。V-A03-1）
+ * `pets` を渡すと、見本の人の i 人目が `pets[i]` のペットを連れる（Ver.4 の島の撮影の台だけが渡す。V-A03-1。撮った月の子は
+ * `mockWalk.petsOf`）
  */
 export function mockWalk(
   who: string,
@@ -482,7 +497,7 @@ export function mockWalk(
     localStorage.setItem(MOCK_KEY, JSON.stringify(a));
   };
   let lastMark: WalkMark | null = null;
-  /* 歩く見本の人。絵は島の住人の絵（`MOCK_BOT_ART`）。輪の中心は書いた点で止め、自分が遠く（別の遊び場）へ
+  /* 歩く見本の人。絵は名簿の視聴者さんのキャラクターの絵（`mockBotIcons`）。輪の中心は書いた点で止め、自分が遠く（別の遊び場）へ
      移ったときだけ置き直す（そばを歩くあいだは追いかけない。近景の画面の外で回って「0人」に見えない） */
   let botIcons: string[] | null = null;
   let botAt: { x: number; y: number } | null = null;
@@ -491,7 +506,7 @@ export function mockWalk(
     /* 自分の印（キャラクターの姿で歩くとき）か、いまの足元（あやとの姿のときは印を書かない） */
     const m = lastMark ?? opt.at?.() ?? null;
     if (!n || !m) return [];
-    botIcons ??= MOCK_BOT_ART.slice(0, n);
+    botIcons ??= mockBotIcons(n);
     if (!botAt || Math.hypot(m.x - botAt.x, m.y - botAt.y) > 320) botAt = { x: m.x, y: m.y };
     const at0 = botAt;
     const t = Date.now();
@@ -530,3 +545,30 @@ export function mockWalk(
     },
   };
 }
+
+/**
+ * 撮影の台の見本の歩く人に連れさせるペット（撮った日の月の子から `n` 匹）。ペットは投げ銭のアラートの季節の猫で、生まれた月が
+ * `from` の頭に在る（「12月のクリスマス」。`content/game.ts` の `PETS`・決定の記録 0061 の決定2）。撮った月（日本時間）に
+ * いちばん近い月の子から並べ、同じ近さなら先の月の子を先にする（11月は城主のピポの次にサンタのピポ。ハロウィンの子は後）。
+ * 前は月を見ずにハロウィンの2匹を連れていて、12月の受入の撮影に季節外れの子が必ず写った（2026-12-16）。
+ * Ver.4 の島の撮影の台（`Isle4.tsx` の `MOCK_PETS4`）が呼ぶ。`mockWalk` に付けてあるのは、見本の行き来と同じ口から読むため
+ * @param pets ペットの表（`PETS`。並びは近さが同じときの順）
+ * @param when 撮った時刻
+ * @param n 何匹
+ * @return ペットの id（近い順に `n` 匹まで。月の読めない子は最後）
+ */
+mockWalk.petsOf = (pets: readonly { id: string; from: string }[], when: Date, n = 2): string[] => {
+  const now = new Date(when.getTime() + 9 * 3600000).getUTCMonth() + 1;
+  /* 近さ（先の月は 2 倍、前の月は 2 倍＋1。同じ近さなら先の月が先に並ぶ） */
+  const gap = (from: string) => {
+    const m = /^(\d{1,2})月/.exec(from);
+    if (!m) return Infinity;
+    const month = Number(m[1]);
+    return Math.min(((month - now + 12) % 12) * 2, ((now - month + 12) % 12) * 2 + 1);
+  };
+  return pets
+    .map((p, i) => ({ id: p.id, g: gap(p.from), i }))
+    .sort((a, b) => a.g - b.g || a.i - b.i)
+    .slice(0, n)
+    .map((p) => p.id);
+};

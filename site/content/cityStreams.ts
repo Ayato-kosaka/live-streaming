@@ -3867,6 +3867,16 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "z7W0-qxdShQ",
         "title": "🇭🇷クロアチアのスプリットの丘に登って街を見下ろしたい",
         "date": "2026-12-15"
+      },
+      {
+        "videoId": "xbo414fgCr0",
+        "title": "🇭🇷クロアチアのスプリットの魚市場で採れたて買ってリゾット作りたい！",
+        "date": "2026-12-16"
+      },
+      {
+        "videoId": "Pcvcltv_69g",
+        "title": "🇭🇷クロアチアのスプリットの街並み拝見するか！！",
+        "date": "2026-12-17"
       }
     ]
   }

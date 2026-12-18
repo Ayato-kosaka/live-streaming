@@ -6,7 +6,10 @@
  *   持たない（台本 `tools/game/story/scenario.js` と画面が持つ。VS-24）
  * - 第1話〜第7話（メイン）は1つずつ順に進む。次の章は、前の章を終えて、かつその章の段の
  *   趣味が開いていれば始まる（VS-13）。第5話は選んだ趣味で `c5g` か `c5p` の一方（VS-14）。
- *   レシピの物語（ほったらかしパン）は第3話のあと、メインと並行に進む（VS-20）
+ * - **中身の物語**（決定の記録 0092。VS-19 表4-0。登録は `items.ts`）: レシピ屋で買った・迎えた・布を外した中身の
+ *   物語は、始めた順（`story.items`）に、メインと並行に進む。章の id は物語の id（`recipe:<料理>` など）。
+ *   ほったらかしパンは手順を書いた中身の物語（表4-1。`STORY` の最後の章）で、ほかの中身は種類ごとの手順の型
+ *   （`items.ts` の `itemSteps4`）から章を組む
  * - 手順の種類は id の頭で分ける:
  *   - `k77:<ev>`: 導入クエスト（K-77）の手順。**記録しない。** その行動を「した」かを
  *     `level.ts` の `stepProgress`（`intro.seen`）で読む。`intro.done` は経験値が入ったかで、
@@ -19,9 +22,12 @@
  *   - `quiz:<id>`: 選んだものが正解のときだけ記録する（正解はここに持つ）
  *   - `wait:<id>`: 直前の手順を記録した時刻＋待ち時間を、サーバーの時計が過ぎていれば記録する
  *   - `own:<食材>:<n>`: 袋にその食材が n 個以上あれば記録する（袋は書かない）
+ *   - `own:recipe:<料理>`: 袋に、その料理1皿ぶんの基本の食材（拾う・揺する・掘るで採れるもの）が
+ *     そろっていれば記録する（レシピの物語の「集める」。袋は書かない。地域の素材は求めない）
  *   - `wear:<枠>`: 着せ替えの枠（`dish` は品の枠に料理、`pet` はペットの枠に迎えた子）が
  *     付いていれば記録する（書類の `wear` を読むだけ。付け替えは図鑑の部品の `wear.set`）
- *   - `reward:recipe:<slug>`: 物語で開くレシピを1つ開いて記録する
+ *   - `reward:<物語の id>`: 中身を1つ渡して記録する（レシピは `recipes` に足す・ペットは連れて帰る。行き先・料理・
+ *     名所は、終えた記録がそのまま「持っている」になる。`items.ts`）
  * - 物語だけの手順は行動を出さず、島民経験値・コイン・袋を動かさない（VS-12・VS-19）。
  *   島民経験値は K-77 の手順（`level.ts` の `advanceIntro`）からだけ入る
  * - 記録は人ごとの書類の `story.done`。**鍵は `<章>:<手順>`**（同じ手順の id が2つの章に出る。
@@ -41,8 +47,21 @@
  */
 
 import {itemCount4} from "./bag";
-import {bookKind4, type BookPart4} from "./book";
-import {openStoryRecipe} from "./cook";
+import {bookKind4, firstDex, type BookPart4} from "./book";
+import {giveRecipe, recipe4} from "./cook";
+import {
+  ITEM_FIXED_STEPS4,
+  ITEM_STEPS_BY_ID4,
+  chapterGiven4,
+  itemDone4,
+  itemSteps4,
+  itemTime4,
+  parseStory4,
+  startedItems4,
+  storyId4,
+  storyOfStep4,
+  type Item4,
+} from "./items";
 import {K} from "./k.gen";
 import {
   STAGES,
@@ -51,6 +70,8 @@ import {
   otherOf,
   stepProgress,
 } from "./level";
+import {dexBonus, gainHobbyXp} from "./mastery";
+import {bringPet4} from "./pet";
 import {HOBBIES4, type Life4} from "./shape";
 
 /* ======================================================= 章の骨組み */
@@ -69,8 +90,8 @@ export type Need4 =
 /** 章1つ */
 export type Chapter4 = {
   id: string;
-  /** メイン（第1話〜第7話）か、レシピの物語か */
-  kind: "main" | "recipe";
+  /** メイン（第1話〜第7話）か、中身の物語か（章の id は物語の id。`items.ts`） */
+  kind: "main" | "item";
   /** 段（K-03 の段の番号。段の趣味が開いていないとき、開く島民レベルを出すのに使う） */
   stage: number;
   /** 先に終えている章（どれか1つ。第6話は第5話の2通りのどちらか） */
@@ -87,19 +108,30 @@ export const STORY: readonly Chapter4[] = [
     "talk:bird.c1", "memory:c1", "go:hostel", "talk:nextlevel.c1",
     "k77:pick", "k77:shake", "talk:nextlevel.c1end"]},
   {id: "c2", kind: "main", stage: 1, after: ["c1"], need: null, steps: [
-    "go:busstop", "talk:takashi.c2", "k77:dispatch", "memory:c2",
+    "go:busstop", "talk:takashi.c2", "memory:trip:tirana.2", "k77:dispatch",
+    "memory:c2",
     "talk:takashi.c2end"]},
   {id: "c3", kind: "main", stage: 2, after: ["c2"], need: "cook", steps: [
     "go:kitchen", "talk:chef.c3", "reward:recipe:assassins-pasta",
-    "k77:cook", "talk:nextlevel.c3", "memory:c3", "k77:eat", "open:book",
-    "wear:dish", "k77:receiveTrip", "talk:chef.c3end"]},
+    "memory:recipe:assassins-pasta.5", "k77:cook",
+    "memory:recipe:assassins-pasta.8", "talk:nextlevel.c3", "memory:c3",
+    "k77:eat", "open:book", "wear:dish", "k77:receiveTrip",
+    // はじめの配りもののレシピ（K-66。始めた人の書類で渡してある）の物語の場面（表4-3。VS-16・決定の記録 0094）。
+    // 配りものは「初めて料理を作る」（K-77 の cook）の札のある第3話に置き、作るまでの長さ（BAL-34 ③）を延ばさないよう
+    // パスタの流れのあと、シェフおじの締めの前にまとめる
+    "memory:recipe:raisin-walnut-bread.1",
+    "memory:recipe:raisin-walnut-bread.3",
+    "memory:recipe:raisin-walnut-bread.6", "talk:chef.c3end"]},
   {id: "c4", kind: "main", stage: 2, after: ["c3"], need: null, steps: [
     "talk:nextlevel.c4", "tap:dishes", "memory:c4", "k77:sellShop",
     "go:market", "go:recipe", "talk:fred.c4", "k77:buyRecipe",
+    // 料理の回数の手順。id の 40 は画面との取り決めの名前で、回数は K-77 から読む（k77Progress）
     "k77:n:cook:40", "open:level", "talk:nextlevel.c4end", "choose"]},
   {id: "c5g", kind: "main", stage: 3, after: ["c4"],
     need: "chosen:gourmet", steps: [
-      "talk:nextlevel.c5g", "go:diner", "k77:media1", "memory:c5g",
+      // 美食家の章の始まりにスフラキを渡す（持っている料理が0だと席が全部「準備中」。決定の記録 0094）
+      "talk:nextlevel.c5g", "reward:dish:sufllaqe", "memory:dish:sufllaqe.2",
+      "go:diner", "k77:media1", "memory:c5g",
       "go:rest", "go:edit", "k77:enqueue", "k77:receiveEdit",
       "talk:takashi.c5", "k77:trip2city", "open:daily",
       "talk:nextlevel.c5end"]},
@@ -110,27 +142,42 @@ export const STORY: readonly Chapter4[] = [
       "k77:trip2city", "open:daily", "talk:bird.c5end"]},
   {id: "c6", kind: "main", stage: 4, after: ["c5g", "c5p"],
     need: "remaining", steps: [
-      "talk:nextlevel.c6", "k77:media2", "k77:sellMedia", "open:buffs",
+      // 名所写真家を選んだ人は、ここで美食家が開く。第5話で渡していなければスフラキを渡す（`givenElsewhere`）
+      "talk:nextlevel.c6", "reward:dish:sufllaqe", "memory:dish:sufllaqe.2",
+      "k77:media2", "k77:sellMedia", "open:buffs",
       "k77:cook2", "talk:takashi.c6", "k77:dispatch2", "memory:c6",
       "talk:takashi.c6end"]},
   {id: "c7", kind: "main", stage: 5, after: ["c6"], need: "pet", steps: [
     "talk:bird.c7", "go:store", "go:diner-back", "talk:kitten.c7",
     "memory:c7", "go:petshop", "k77:adoptPet", "k77:petCare", "wear:pet",
     "talk:bird.c7end"]},
-  {id: "bread", kind: "recipe", stage: 2, after: ["c3"], need: null, steps: [
-    "talk:fred.bread", "memory:bread1", "go:market", "own:flour:2",
-    "go:kitchen", "talk:chef.bread", "quiz:water", "tap:knead",
-    "wait:ferment", "tap:lid", "memory:bread2", "wait:rest", "tap:bake",
-    "memory:bread3", "reward:recipe:hottarakashi-bread"]},
+  /* ほったらかしパン（表4-1）: 手順を書いた中身の物語。第3話のあとレシピ屋に並び、買うと始まる（VS-20） */
+  {id: "recipe:hottarakashi-bread", kind: "item", stage: 2, after: [],
+    need: null, steps: ITEM_STEPS_BY_ID4["recipe:hottarakashi-bread"]},
 ];
 
 const HOUR = 3_600_000;
 
-/** **待つ手順の待ち時間**（VS-20。発酵8時間・二度目2時間。K に入れない） */
+/**
+ * **待つ手順の待ち時間**（VS-20。ほったらかしパンの発酵8時間・二度目2時間。K に入れない）。ほかの物語の
+ * 待つ手順（`wait:<物語の id>.<番号>`）の長さは数値の表 K-81（`waitMsOf`）
+ */
 export const STORY_WAIT_MS: Readonly<Record<string, number>> = {
   ferment: 8 * HOUR,
   rest: 2 * HOUR,
 };
+
+/**
+ * 待つ手順の長さ（ほったらかしパンは VS-20、ほかは K-81 の分。無ければ null）。
+ * @param {string} arg 待つ手順の id の後ろ
+ * @return {number | null} ms
+ */
+export function waitMsOf(arg: string): number | null {
+  const fixed = STORY_WAIT_MS[arg];
+  if (typeof fixed === "number") return fixed;
+  const min = (K["K-81"].min as Readonly<Record<string, number>>)[arg];
+  return typeof min === "number" ? min * 60_000 : null;
+}
 
 /** 3択の問い（VS-5・表4-1 の水の量）。**正解は画面に返さない** */
 export type Quiz4 = {choices: readonly string[]; answer: string};
@@ -204,6 +251,40 @@ export function rewardOf(step: string): string | null {
   return m ? m[1] : null;
 }
 
+/**
+ * `reward:<物語の id>` を読む（中身の種類と id）。
+ * @param {string} step 手順の id
+ * @return {Item4 | null} 中身
+ */
+export function rewardItemOf(step: string): Item4 | null {
+  return step.startsWith("reward:") ? parseStory4(argOf(step)) : null;
+}
+
+/**
+ * `own:recipe:<slug>` を読む（レシピの物語の「集める」）。
+ * @param {string} step 手順の id
+ * @return {string | null} レシピの slug
+ */
+export function ownRecipeOf(step: string): string | null {
+  const m = /^own:recipe:([a-z0-9-]+)$/.exec(step);
+  return m ? m[1] : null;
+}
+
+/**
+ * `own:recipe:<slug>` の品がそろっているか（その料理の材料を、レシピの表のまま全部。地域の素材は旅で持ち帰る。
+ * 台本の試作の「品をそろえる」。物語の仕様 表4-0）。
+ * @param {Life4} s 書類
+ * @param {string} island 章の島
+ * @param {string} slug 料理
+ * @return {boolean} そろっていれば true
+ */
+function hasFoods(s: Life4, island: string, slug: string): boolean {
+  const r = recipe4(slug);
+  if (!r) return false;
+  return Object.entries(r.uses).every(([f, n]) =>
+    itemCount4(s, island, `m:${f}`) >= n);
+}
+
 /** 着せ替えの品の枠で「料理」と数える図鑑の部（作った料理と、外食の料理。V-E03-1） */
 const DISH_PARTS: readonly BookPart4[] = ["cook", "dine"];
 
@@ -225,9 +306,22 @@ export const WEAR_SLOTS: Readonly<Record<string, (s: Life4) => boolean>> = {
   },
 };
 
-/** 画面が送ってよい手順の id（記録する手順の全部） */
+/**
+ * 画面が送ってよい手順の id のうち、骨組み `STORY` の章の手順（記録する手順の全部）。中身の物語の型の手順は
+ * `isStepId` が型から読む
+ */
 export const STEP_IDS: ReadonlySet<string> = new Set(
   STORY.flatMap((ch) => ch.steps).filter(recorded));
+
+/**
+ * **画面が送ってよい手順か**（骨組みの章の手順と、中身の物語の型の手順。`items.ts`）。
+ * @param {string} step 手順の id
+ * @return {boolean} 送ってよければ true
+ */
+export function isStepId(step: string): boolean {
+  if (STEP_IDS.has(step) || ITEM_FIXED_STEPS4.has(step)) return recorded(step);
+  return storyOfStep4(step) !== null && recorded(step);
+}
 
 /* ======================================================= 進みを読む */
 
@@ -237,7 +331,28 @@ export const STEP_IDS: ReadonlySet<string> = new Set(
  * @return {Chapter4 | null} 章
  */
 export function chapterOf(id: string): Chapter4 | null {
-  return STORY.find((ch) => ch.id === id) ?? null;
+  return STORY.find((ch) => ch.id === id) ?? itemChapter(id);
+}
+
+/** 組んだ中身の物語の章（物語の id → 章） */
+const ITEM_CHAPTERS = new Map<string, Chapter4>();
+
+/**
+ * **中身の物語の章**（種類ごとの手順の型から組む。`items.ts` の `itemSteps4`）。形の違う id なら null。
+ * @param {string} id 物語の id
+ * @return {Chapter4 | null} 章
+ */
+export function itemChapter(id: string): Chapter4 | null {
+  const fixed = STORY.find((ch) => ch.id === id);
+  if (fixed) return fixed.kind === "item" ? fixed : null;
+  const got = ITEM_CHAPTERS.get(id);
+  if (got) return got;
+  const steps = parseStory4(id) ? itemSteps4(id) : [];
+  if (!steps.length) return null;
+  const ch: Chapter4 = {id, kind: "item", stage: 0, after: [], need: null,
+    steps};
+  ITEM_CHAPTERS.set(id, ch);
+  return ch;
 }
 
 /**
@@ -269,7 +384,8 @@ function timeOf(s: Life4, key: string): number | null {
  * @return {number | null} 時刻
  */
 function doneAt(s: Life4, ch: Chapter4, step: string): number | null {
-  return timeOf(s, doneKey(ch, step));
+  return ch.kind === "item" ? itemTime4(s, doneKey(ch, step), ch.id) :
+    timeOf(s, doneKey(ch, step));
 }
 
 /**
@@ -279,11 +395,14 @@ function doneAt(s: Life4, ch: Chapter4, step: string): number | null {
  * @return {number | null} 時刻
  */
 export function sealedAt(s: Life4, ch: Chapter4): number | null {
-  return timeOf(s, ch.id);
+  return ch.kind === "item" ? itemTime4(s, ch.id, ch.id) : timeOf(s, ch.id);
 }
 
 /**
  * K-77 の手順の進み（`intro.seen` から。K-77 に無い行動なら null）。
+ * 回数の条件の手順（`k77:n:<趣味>:<回数>`）は、同じ趣味の回数の条件の行を引き、**回数は K-77 の行から読む**。
+ * 骨組みの id は画面との取り決めの名前なので変えない（2026-12-16 に料理の回数を 40 → 25 に決め直したとき、
+ * id は `k77:n:cook:40` のまま。回数は K-77 の `n:cook:25`）。
  * @param {Life4} s 書類
  * @param {string} step `k77:<ev>`
  * @return {{n: number, need: number} | null} 進み
@@ -293,8 +412,41 @@ function k77Progress(
   step: string,
 ): {n: number; need: number} | null {
   const ev = argOf(step);
-  const row = introSteps().find((r) => r.ev === ev);
+  const rows = introSteps();
+  const m = /^n:([a-z]+):\d+$/.exec(ev);
+  const row = rows.find((r) => r.ev === ev) ??
+    (m ? rows.find((r) => r.ev.startsWith(`n:${m[1]}:`)) : undefined);
   return row ? stepProgress(s, row) : null;
+}
+
+/**
+ * 章が渡す料理の物語の id（渡す手順 `reward:dish:<料理>` か、
+ * その場面 `memory:dish:<料理>.<番号>`。ほかは null）。
+ * @param {string} step 手順の id
+ * @return {string | null} 物語の id
+ */
+function givenDishOf(step: string): string | null {
+  const m =
+    /^(?:reward:(dish:[a-z0-9-]+)|memory:(dish:[a-z0-9-]+)\.\d+)$/.exec(step);
+  const story = m ? m[1] ?? m[2] : null;
+  const it = story ? parseStory4(story) : null;
+  return it && chapterGiven4(it) ? story : null;
+}
+
+/**
+ * **ほかの章がもう渡した料理の、渡す手順と場面か**（決定の記録 0094）。スフラキは、美食家を選んだ人には第5話、
+ * 名所写真家を選んだ人には美食家の開く第6話が渡す。骨組みは両方の章に同じ手順を持ち、料理をもう持っていて、
+ * この章では渡していなければ、渡す手順とその場面は済みとして飛ばす（同じ場面を2度見せない・2度渡さない）。
+ * @param {Life4} s 書類
+ * @param {Chapter4} ch 章
+ * @param {string} step 手順の id
+ * @return {boolean} 飛ばすなら true
+ */
+function givenElsewhere(s: Life4, ch: Chapter4, step: string): boolean {
+  if (ch.kind !== "main") return false;
+  const story = givenDishOf(step);
+  if (!story || !itemDone4(s, story)) return false;
+  return timeOf(s, doneKey(ch, `reward:${story}`)) === null;
 }
 
 /**
@@ -306,6 +458,7 @@ function k77Progress(
  */
 export function stepDone(s: Life4, ch: Chapter4, step: string): boolean {
   const k = kindOf(step);
+  if (givenElsewhere(s, ch, step)) return true;
   if (k === "k77") {
     const p = k77Progress(s, step);
     return p !== null && p.n >= p.need;
@@ -357,6 +510,7 @@ function needMet(s: Life4, need: Need4 | null): boolean {
  * @return {boolean} 始まっていれば true
  */
 export function chapterOpen(s: Life4, ch: Chapter4): boolean {
+  if (ch.kind === "item") return startedItems4(s).includes(ch.id);
   const before = ch.after.length === 0 || ch.after.some((id) => {
     const a = chapterOf(id);
     return a !== null && chapterDone(s, a);
@@ -382,7 +536,17 @@ export function mainNow(s: Life4): Chapter4 | null {
 }
 
 /**
- * 始まっていて、まだ終えていない章（いまのメインの章と、レシピの物語）。
+ * 始めた中身の物語の章（始めた順。`story.items`）。
+ * @param {Life4} s 書類
+ * @return {Chapter4[]} 章
+ */
+export function itemChapters(s: Life4): Chapter4[] {
+  return startedItems4(s).map(itemChapter)
+    .filter((ch): ch is Chapter4 => ch !== null);
+}
+
+/**
+ * 始まっていて、まだ終えていない章（いまのメインの章と、中身の物語を**始めた順**に。帯はこの並びの頭を出す。VS-3）。
  * @param {Life4} s 書類
  * @return {Chapter4[]} 章
  */
@@ -390,9 +554,8 @@ export function openChapters(s: Life4): Chapter4[] {
   const out: Chapter4[] = [];
   const m = mainNow(s);
   if (m && chapterOpen(s, m)) out.push(m);
-  for (const ch of STORY) {
-    if (ch.kind !== "recipe") continue;
-    if (chapterOpen(s, ch) && !chapterDone(s, ch)) out.push(ch);
+  for (const ch of itemChapters(s)) {
+    if (!chapterDone(s, ch)) out.push(ch);
   }
   return out;
 }
@@ -416,7 +579,7 @@ export function levelOfChapter(ch: Chapter4): number {
 export function waitUntil(s: Life4, ch: Chapter4): number | null {
   const st = stepNow(s, ch);
   if (st === null || kindOf(st) !== "wait") return null;
-  const ms = STORY_WAIT_MS[argOf(st)];
+  const ms = waitMsOf(argOf(st));
   const i = ch.steps.indexOf(st);
   const from = i > 0 ? doneAt(s, ch, ch.steps[i - 1]) : null;
   return typeof ms === "number" && from !== null ? from + ms : null;
@@ -444,7 +607,8 @@ function mark(s: Life4, ch: Chapter4, step: string, now: number): void {
  */
 export function sealChapters(s: Life4, now: number): string[] {
   const out: string[] = [];
-  for (const ch of STORY) {
+  const items = itemChapters(s);
+  for (const ch of [...STORY.filter((c) => c.kind === "main"), ...items]) {
     if (sealedAt(s, ch) !== null || stepNow(s, ch) !== null) continue;
     s.story = {...s.story, done: {...(s.story?.done ?? {}), [ch.id]: now}};
     out.push(ch.id);
@@ -458,6 +622,8 @@ export type Stepped4 = {
   step: string;
   /** 開いたレシピ（報酬の手順だけ） */
   recipe?: string;
+  /** 渡した中身（報酬の手順だけ。レシピも含む。`items.ts`） */
+  item?: Item4;
   /**
    * 報酬の手順で、もう持っていたので渡さなかったレシピ（VU-47。切り替えの前から遊んでいた人のほったらかしパン。
    * 同じものを2度渡さない。画面は「もう作れるね」の一言で終える）
@@ -488,12 +654,13 @@ export function takeStep(
   island: string,
   now: number,
 ): Stepped4 | {why: string} {
-  if (!STEP_IDS.has(step)) return {why: "bad-request"};
+  if (!isStepId(step)) return {why: "bad-request"};
   const ch = openChapters(s).find((x) => stepNow(s, x) === step);
   if (!ch) return {why: "not-now"};
   const k = kindOf(step);
   let recipe: string | undefined;
   let had: string | undefined;
+  let item: Item4 | undefined;
   if (k === "quiz") {
     const q = STORY_QUIZ[argOf(step)];
     if (!q || pick === undefined || !q.choices.includes(pick)) {
@@ -504,19 +671,43 @@ export function takeStep(
     const at = waitUntil(s, ch);
     if (at === null || now < at) return {why: "not-yet"};
   } else if (k === "own") {
-    const o = ownOf(step);
-    if (!o || itemCount4(s, island, o.key) < o.n) return {why: "no-item"};
+    const slug = ownRecipeOf(step);
+    if (slug !== null) {
+      if (!hasFoods(s, island, slug)) return {why: "no-item"};
+    } else {
+      const o = ownOf(step);
+      if (!o || itemCount4(s, island, o.key) < o.n) return {why: "no-item"};
+    }
   } else if (k === "wear") {
     const worn = WEAR_SLOTS[argOf(step)];
     if (!worn) return {why: "bad-request"};
     if (!worn(s)) return {why: "not-worn"};
   } else if (k === "reward") {
-    const slug = rewardOf(step);
-    if (!slug) return {why: "bad-request"};
-    // 物語で開くレシピを1つ開く（V-C03-7・VS-15・VS-19）。もう持っていれば渡さず、記録だけ進めて「持っていた」を返す
-    // （切り替えの前から遊んでいた人は、いまの版のレシピをそのまま持ち越す。R07。同じものを2度渡さない。VU-47）
-    if (openStoryRecipe(s, slug)) recipe = slug;
-    else had = slug;
+    const it = rewardItemOf(step);
+    if (!it) return {why: "bad-request"};
+    item = it;
+    if (it.kind === "recipe") {
+      // レシピを1つ開く（V-C03-7・VS-15・VS-19）。もう持っていれば渡さず、記録だけ進めて「持っていた」を返す
+      // （切り替えの前から遊んでいた人は、いまの版のレシピをそのまま持ち越す。R07。同じものを2度渡さない。VU-47）
+      if (giveRecipe(s, it.id)) recipe = it.id;
+      else had = it.id;
+    } else if (it.kind === "dish" && chapterGiven4(it)) {
+      // 章が渡す料理（美食家の章の始まりのスフラキ）: 物語を終えた記録を書き、飲食店街の席に出るようにする
+      // （V-C04-7・決定の記録 0094）。もう持っていれば渡さない
+      const story = storyId4("dish", it.id);
+      if (itemDone4(s, story)) had = it.id;
+      else {
+        const done = {...(s.story?.done ?? {}), [story]: now};
+        s.story = {...s.story, done};
+      }
+    } else if (it.kind === "pet") {
+      // 迎えた子を連れて帰る（V-C09-1。迎えたときにコインを払ってある）。もう連れていれば何もしない
+      if (!bringPet4(s, it.id, now)) had = it.id;
+      else if (firstDex(s, `p:${it.id}`, now)) {
+        gainHobbyXp(s, "pet", dexBonus()); // 図鑑に初めて載った上乗せ（K-55）
+      }
+    }
+    // 行き先・料理・名所は、物語を終えた記録（`story.done[<物語の id>]`）が「持っている」になる（`items.ts`）
   }
   // 着いた場所の手順は、同じ場所を待つほかの章（パンの市場）も同じ書き込みで済む
   const also = k === "go" ?
@@ -525,7 +716,8 @@ export function takeStep(
   for (const x of also) mark(s, x, step, now);
   const sealed = sealChapters(s, now);
   return {chapter: ch.id, step, ...(recipe ? {recipe} : {}),
-    ...(had ? {had} : {}), finished: chapterDone(s, ch), sealed};
+    ...(item ? {item} : {}), ...(had ? {had} : {}),
+    finished: chapterDone(s, ch), sealed};
 }
 
 /* ======================================================= 初めて起きたときの1行 */
@@ -605,7 +797,7 @@ export type StoryStep4 = {
   step: string;
   /** 待つ手順なら、待ちの締め切りの時刻（サーバーの時計） */
   until: number | null;
-  /** K-77 の手順なら、その進み（料理を40回作るの「12/40」） */
+  /** K-77 の手順なら、その進み（料理を作る回数の「12/25」） */
   progress?: {n: number; need: number};
   /** 3択の問いなら、選択肢（**正解は返さない**） */
   choices?: readonly string[];
@@ -623,8 +815,10 @@ export type StoryView4 = {
   step: StoryStep4 | null;
   /** 始まっていて、まだ終えていない章と、それぞれのいまの手順 */
   open: StoryStep4[];
-  /** 終えた章 */
+  /** 終えた章（中身の物語は、始めて終えたものだけ） */
   done: string[];
+  /** 始めた中身の物語（始めた順。終えたものも含む。`items.ts`） */
+  items: string[];
   /** 出した「初めて起きたときの1行」の名前（VS-26。`TIP_NAMES` のうち書いてあるもの） */
   tips: string[];
 };
@@ -670,7 +864,9 @@ export function storyView(s: Life4): StoryView4 {
     level: m && !ready ? levelOfChapter(m) : null,
     step: m && ready ? stepView(s, m) : null,
     open,
-    done: STORY.filter((ch) => chapterDone(s, ch)).map((ch) => ch.id),
+    done: [...STORY.filter((ch) => ch.kind === "main"), ...itemChapters(s)]
+      .filter((ch) => chapterDone(s, ch)).map((ch) => ch.id),
+    items: startedItems4(s),
     tips: tipsOf(s),
   };
 }

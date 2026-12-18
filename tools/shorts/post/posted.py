@@ -86,9 +86,17 @@ def bad_record(r):
         return "done なのに投稿 ID が無い（止めたときに、何を見ればいいか言えない）"
     if r["state"] == "dropped" and not str(r.get("note") or "").strip():
         return "dropped なのに note に訳が無い（出ていないとどこで確かめたか・なぜ閉じたかを書く）"
-    if "approval" in r and not (isinstance(r["approval"], str) and r["approval"].isdigit()):
-        return f"承認のコメントID の形ではない: {r['approval']!r}"
+    if "approval" in r and not approval_ok(r["approval"]):
+        return f"承認がコメントID の字でも、チャットの行（kind chat・session・uuid・at・quote）でもない: {r['approval']!r}"
     return None
+
+
+def approval_ok(ap):
+    """承認の形（F-002）: あやとのコメントID の字か、会話の記録の人の手で送った行（preflight.py の approval_chat が作る dict）"""
+    if isinstance(ap, str):
+        return ap.isdigit()
+    return (isinstance(ap, dict) and ap.get("kind") == "chat"
+            and all(isinstance(ap.get(k), str) and ap[k].strip() for k in ("session", "uuid", "at", "quote")))
 
 
 def load(path=None):
@@ -165,7 +173,7 @@ def refusal(rows, sha, place, again=False):
 
 
 def begin(sha, place, plan, again=False, path=None, approval=None):
-    """投稿を始める直前に pending を書く。**落ちたら pending のまま残る**のが狙い。approval は承認に数えたあやとのコメントID（F-002）"""
+    """投稿を始める直前に pending を書く。**落ちたら pending のまま残る**のが狙い。approval は承認に数えたあやとのコメントID か、チャットの行の dict（F-002）"""
     rows = load(path)
     rec = {"plan": plan, "place": place, "state": "pending", "id": None, "sha256": sha, "at": now()}
     if approval:

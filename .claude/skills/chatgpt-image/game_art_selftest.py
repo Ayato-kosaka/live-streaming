@@ -27,6 +27,8 @@
     段の番号を目録の order から・組ごとの A3（組をまたぐ対は測らない）・1単位 ppu px への拡大（足りない絵だけ AI）・
     車輪と脚で立つ物の A9（水平の車は通り、傾けた車と斜め45°の家は落ちる）・帯の上へ伸びる落ち影を影として塗る
     （帯につながらない藤色と白い靄は影にしない）
+14. 画像の第3便: 細い鉄の飾りが丸ごと半端な alpha で来た絵を solid_thin で不透明にして A7 を通す（trim_haze だけでは線が消える。
+    対照: 線より濃い閾値では不透明にならず落ちたまま）
 """
 from __future__ import annotations
 
@@ -568,6 +570,22 @@ def main() -> int:
          and not g.measure(t_off, 100, None, None)["A7"][0]
          and not g.measure(g.tidy_rgba(house(haze=True))[0], 100, None, None)["A7"][0],
          "13g 帯の影から上へ伸びる藤色の落ち影は影として塗り直して A7 を通す。帯につながらない藤色の塊と白い靄は影にしない")
+    # 14. 画像の第3便（2026-12-15）: 細い鉄の飾りが丸ごと alpha 215 で来た絵。solid_thin 160 で線を不透明にして A7 を通す
+    # （trim_haze だけでは線ごと消える）。対照: 線より濃い 230 を線にすると不透明にならず A7 で落ちたまま
+    def railing():
+        a = house(shadow=False)
+        a[300:304, 762:960] = (0x2D, 0x5D, 0xA8, 215)        # 家の右の壁（x 761 まで）から横へ伸びる細い手すり
+        a[300:620, 956:960] = (0x2D, 0x5D, 0xA8, 215)        # 先の細い柱
+        return g.tidy_rgba(a)[0]
+    rl = railing()
+    s_ok, n_ok = g.solid_thin(rl, 160)
+    s_no, n_no = g.solid_thin(rl, 230)
+    t_only, _ = g.trim_haze(rl)
+    blue = lambda t: int(((t[..., 3] >= 250) & (np.abs(t[..., :3].astype(int) - (0x2D, 0x5D, 0xA8)).max(2) <= 2)).sum())
+    want(not g.measure(rl, 100, None, None)["A7"][0] and n_ok > 1000 and g.measure(s_ok, 100, None, None)["A7"][0]
+         and blue(s_ok) > 1000 and blue(t_only) == 0 and n_no == 0 and not g.measure(s_no, 100, None, None)["A7"][0],
+         f"14 solid_thin 160 は alpha 215 の細い手すり（{n_ok}px）を不透明にして A7 を通す。trim_haze だけでは線が消え、"
+         "閾値 230 の対照は不透明にならず A7 で落ちる")
     print("通った" if not bad else f"落ちた {len(bad)}")
     return 1 if bad else 0
 

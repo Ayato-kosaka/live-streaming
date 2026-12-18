@@ -139,7 +139,9 @@
   background: #3b2a12;
   box-shadow: var(--shadow-1);
 }
-.pl-shot img { display: block; width: 100%; height: auto; border-radius: 20px; }
+/* 縦横比は `page.tsx` の `Fig` が決め打ちする（届いた絵の比で面の高さを変えない）。
+   比の違う絵が来ても、引き伸ばさずに切る */
+.pl-shot img { display: block; width: 100%; height: auto; object-fit: cover; border-radius: 20px; }
 
 /* 最後の一言と、もう1つの入口 */
 .pl-end { display: grid; gap: var(--sp-2); }
