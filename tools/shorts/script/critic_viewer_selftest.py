@@ -12,6 +12,7 @@
 | `unknown` | 分かったが × の行は、ストレス 0 でも ✕ |
 | `next_run` | 2行目から締めの2行前までに「次」0 が2行続けば ✕。1行だけ・締めの所なら出さない（F-070「続きが気になる」） |
 | `shape` | 欄が足りない・ストレスが数でない行は、形の崩れとして数える（黙って読み飛ばさない） |
+| `name_head` | 1行目の題が名乗り「無帰国二年ライバーが」で始まり、ストレスの訳が名乗りなら △（帳面 F-119）。訳が名乗りでない・名乗りの無い題なら ✕ のまま |
 | `gate` | 本編集の1枚の関所（`gate`。帳面 F-100）: `--keep` で置いた返事なら通る。返事が無い・頭に指紋が無い・返事のあとで原稿を直した・ストレス1の行が残る・行が欠ける、のどれでも止まる |
 | `wire` | `brief.py edit` は、原稿の隣に返事が無ければ1枚を作らずに終了コード 2（関所の名前は `brief.py` の GATES の `viewer_pass`） |
 """
@@ -31,13 +32,19 @@ import tempfile  # noqa: E402
 
 CUTS = {
     # 関所（gate）も同じ judge で数えるので、ストレスを見なければ gate の「ストレス1の行が残る返事は止まる」も落ちる
-    "stress": ("critic_viewer.py", '        if r["stress"] >= 1:\n', '        if r["stress"] >= 9:\n', {"stress", "gate"}, "ストレス1の行を ✕ にしない"),
+    "stress": ("critic_viewer.py", '        if r["stress"] >= 1:\n', '        if r["stress"] >= 9:\n', {"stress", "gate", "name_head"},
+               "ストレス1の行を ✕ にしない"),
     "unknown": ("critic_viewer.py", '        elif r["got"] == "×":\n', '        elif False:\n', {"unknown"}, "分からない（×）の行を見ない"),
     "next_run": ("critic_viewer.py", '        if rows.get(i - 1, {}).get("next") == 0 and rows.get(i, {}).get("next") == 0:\n',
                  "        if False:\n", {"next_run"}, "「次」0 が続くのを見ない"),
     "next_close": ("critic_viewer.py", "    last = lint_mod.closing_index(lines) - 2\n", "    last = len(lines)\n", {"next_run"},
                    "締めの所の「次」0 まで数える"),
     "shape": ("critic_viewer.py", "        if len(f) < 7:\n", "        if False:\n", {"shape"}, "欄の足りない行を崩れに数えない"),
+    # 題の頭の名乗り（帳面 F-119）
+    "name_head": ("critic_viewer.py", '            if i == 1 and lint_mod.title_head(lines[0]) and NAME_WORDS.search(r["why"] + r["fix"]):\n',
+                  "            if False:\n", {"name_head"}, "名乗りへのストレスで題の行を ✕ にする"),
+    "name_why": ("critic_viewer.py", '            if i == 1 and lint_mod.title_head(lines[0]) and NAME_WORDS.search(r["why"] + r["fix"]):\n',
+                 '            if i == 1 and lint_mod.title_head(lines[0]):\n', {"name_head"}, "名乗りでない訳のストレスまで △ にする"),
     # 本編集の1枚の関所（帳面 F-100）
     "gate_none": ("critic_viewer.py", "    if not p.is_file():\n        raise ValueError", "    if False:\n        raise ValueError", {"gate", "wire"},
                   "返事が無くても、本編集の1枚を作らせる（読めずに OSError で落ちる。brief.py edit も訳を言えずに落ちる）"),
@@ -105,6 +112,21 @@ def leg_next_run(V):
 def leg_shape(V):
     _, _, bad = V.parse("1|話|訳|○\n2|話|訳|○|問い|たくさん|2||")
     return [(f"欄の足りない行と、数でないストレスを崩れに数える（{len(bad)}）", len(bad) == 2)]
+
+
+def leg_name_head(V):
+    head = ["無帰国二年ライバーがセルビアの大聖堂行ったら、壁一面が金ピカすぎた！"] + LINES[1:]
+
+    def one(lines, why, fix):
+        text = "\n".join([f"1|話|訳|△|問い|1|2|{why}|{fix}"] + [f"{i}|話|訳|○|問い|0|2||" for i in range(2, len(lines) + 1)] + ["全体|1|題"])
+        rows, whole, _ = V.parse(text)
+        return V.judge(rows, lines, whole)
+    named = one(head, "7 「無帰国二年ライバー」は耳で1回では取れない造語", "削る")
+    other = one(head, "8 1行に新しいことが2つ", "大聖堂だけにする")
+    bare = one(["セルビアの大聖堂に入ったら、無帰国ライバー" + "が驚いた！"] + LINES[1:], "7 「無帰国ライバー」が分からない", "削る")
+    return [("名乗りへのストレスは ✕ にせず △", not named["fail"] and any(i == 1 and "F-119" in m for i, m in named["look"])),
+            ("名乗りでない訳のストレスは ✕ のまま", [x[0] for x in other["fail"]] == [1]),
+            ("名乗りで始まらない題は ✕ のまま", [x[0] for x in bare["fail"]] == [1])]
 
 
 def _stops(fn) -> str:
@@ -176,7 +198,7 @@ def leg_wire(V):
 
 
 LEGS = {"clean": leg_clean, "stress": leg_stress, "unknown": leg_unknown, "next_run": leg_next_run, "shape": leg_shape,
-        "gate": leg_gate, "wire": leg_wire}
+        "name_head": leg_name_head, "gate": leg_gate, "wire": leg_wire}
 
 if __name__ == "__main__":
     sys.exit(legs.main(Path(__file__).resolve(), LEGS, CUTS, setup))
