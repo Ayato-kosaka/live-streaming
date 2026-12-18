@@ -525,13 +525,34 @@ def cmd_backup(a):
     t.go("https://fish.audio/ja/app/text-to-speech/", wait=8)
     bal = balance(t)
     require_login(t)   # 下書きを写す前に（入っていない画面の下書きを、あやとの下書きとして写さない）
+    drain(t, 3.0)
     body = None
+    latest = None
     for e in t.events:
         p = e.get("params", {})
-        if e.get("method") == "Network.responseReceived" and p["response"]["url"].split("?")[0] == "https://api.fish.audio/tts-draft":
+        if e.get("method") != "Network.responseReceived":
+            continue
+        u = p["response"]["url"].split("?")[0]
+        if u == "https://api.fish.audio/tts-draft":
             body = body_of(t, p["requestId"]) or body
+        elif u == "https://api.fish.audio/model/latest-used" and p["response"].get("status") == 200:
+            latest = body_of(t, p["requestId"]) or latest
     if not body:
-        raise SystemExit("下書き（GET /tts-draft）の返事が拾えない")
+        # 2026-12-18: 画面が GET /tts-draft を読まなくなった（/tts-draft/sessions に替わった）。
+        # restore が読むのは segments[0] の text と speaker_model_id だけなので、入力欄の字と
+        # 最後に使った声（GET /model/latest-used）から同じ形を組む。字が読めなければ止める
+        text = t.js(f"({ED} || {{}}).innerText")
+        if text is None:
+            raise SystemExit("下書きが拾えない（GET /tts-draft も入力欄も無い）")
+        spk, title = None, None
+        try:
+            m = json.loads(latest or "{}")
+            m = m.get("model", m) if isinstance(m, dict) else (m[0] if m else {})
+            spk, title = m.get("_id") or m.get("id"), m.get("title")
+        except Exception:
+            pass
+        body = json.dumps({"segments": [{"text": text, "speaker_model_id": spk, "speaker_title": title}],
+                           "_from": "editor"}, ensure_ascii=False)
     path = os.path.join(a.dir, f"draft_backup_{int(time.time())}.json")
     open(path, "w", encoding="utf-8").write(body)
     os.chmod(path, 0o600)
