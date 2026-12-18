@@ -35,6 +35,7 @@ import {
   fixedCrypto,
   load,
   makeDb,
+  ownAll,
   runAll,
 } from "./game_harness.mjs";
 import {must, readArray} from "../../tools/sprites/tsread.mjs";
@@ -193,7 +194,7 @@ const ME = UID.t;
 const TOK = "Bearer t";
 const DOC = `gameTrial/${BAL}_${ME}`;
 const TRIAL_ISLAND = (isl) => `gameTrial/island/gameIsland/${isl}`;
-/** バルカンで開いた施設（旅枠3・同時処理枠4・コンロの段2 = 5台）と、建った名所2つ */
+/** バルカンで開いた施設（旅枠3・同時処理枠4・コンロの段2 = 4台）と、建った名所2つ */
 const BAL_OPEN = {"trip-2": T0 - 9 * DAY, "trip-3": T0 - 8 * DAY, "lane-3": T0 - 7 * DAY,
   "lane-4": T0 - 6 * DAY, "stove-2": T0 - 5 * DAY, "stove-3": T0 - 4 * DAY,
   [BAL_PLOTS[0]]: T0 - 3 * DAY, [BAL_PLOTS[1]]: T0 - 2 * DAY};
@@ -259,8 +260,8 @@ function place(env) {
 const mediaOf = (st) => `v:${Object.keys(st.go.RARITY4).sort()[0]}:1`;
 
 /**
- * **切り替えの前の日まで**: バルカンの島で施設を開き（旅枠3・同時処理枠4・コンロ5台・名所2つ）、
- * 旅を3つ・編集を4本（1分ずつずらして）と列に2本・調理を3台（コンロ3〜5）出したまま、`bal` の口で読む。
+ * **切り替えの前の日まで**: バルカンの島で施設を開き（旅枠3・同時処理枠4・コンロ4台・名所2つ）、
+ * 旅を3つ・編集を4本（1分ずつずらして）と列に2本・調理を3台（コンロ2〜4）出したまま、`bal` の口で読む。
  * @param {object} env 一式
  * @return {Promise<object>} 場
  */
@@ -279,6 +280,7 @@ async function before(env) {
     for (const [f, n] of Object.entries(rec.uses)) s.bag[`m:${f}`] = (Number(s.bag[`m:${f}`]) || 0) + n * 3;
     s.bag[mediaOf(env.bal)] = 6;
     s.wear = {...s.wear, pet: null};
+    ownAll(s, T0); // 行き先・料理・名所は、どれも物語を終えて持っている（決定の記録 0092）
   });
   for (const city of ["tirana", "tirana", "tirana"]) {
     const r = await p.bal.post({type: "trip.go", city, ride: "walk"});
@@ -291,7 +293,7 @@ async function before(env) {
   }
   const q = await p.bal.post({type: "edit.add", items: {[mediaOf(env.bal)]: 2}});
   need(q.ok, `列に入れられない（${q.why ?? q.why}）`);
-  for (const stove of [3, 4, 5]) {
+  for (const stove of [2, 3, 4]) {
     const r = await p.bal.post({type: "cook.start", stove, recipe: rec.id});
     need(r.ok, `コンロ${stove}で始められない（${r.why ?? r.why}）`);
   }
@@ -496,7 +498,7 @@ add("CH-4 進行中の旅と編集と調理は、次の章へそのまま持ち�
   need(same(s.trips, p.balDoc.trips), "旅の中身が変わった");
   need(same(busyLanes(s), ["lane-1", "lane-2", "lane-3", "lane-4"]), `編集: ${busyLanes(s)}`);
   need(same(s.edit.lanes, p.balDoc.edit.lanes) && same(s.edit.queue, p.balDoc.edit.queue), "編集の中身が変わった");
-  need(same(busyStoves(s), ["3", "4", "5"]), `調理: ${busyStoves(s)}`);
+  need(same(busyStoves(s), ["2", "3", "4"]), `調理: ${busyStoves(s)}`);
   need(same(s.play.cook, p.balDoc.play.cook), "調理の中身が変わった");
   const others = [...p.f.docs.keys()].filter((k) => /^gameTrial\/[^/]+_/.test(k) && k !== DOC);
   need(!others.length, `人ごとの書類が増えた: ${others}`);
@@ -558,17 +560,24 @@ add("CH-7 持ち越した調理は、次の章の島のコンロの台数を超�
   const p = await switched(env);
   const rec = env.nxt.ck.starterRecipe().id;
   const stoves = env.K["K-70"].byTier[0];
-  need(stoves === 3, `見本の前提が違う（はじめのコンロ ${stoves} 台）`);
+  need(stoves === 1, `見本の前提が違う（はじめのコンロ ${stoves} 台）`);
   const s0 = await p.nxt.post({type: "cook.start", stove: 1, recipe: rec});
   need(s0.ok === false && s0.why === "stove", `調理中3つで新しく始められた: ${JSON.stringify(s0).slice(0, 120)}`);
   p.clock.t += MIN;
-  const miss = await p.nxt.post({type: "cook.step", stove: 5, i: 0, t: null});
-  need(miss.ok, `コンロ5の合図を逃せない（${miss.why}）`);
-  const end = await p.nxt.post({type: "cook.end", stove: 5});
-  need(end.ok && end.got?.cooked?.stove === 5, `コンロ5（台数の外）を終えられない（${end.why}）`);
-  need(same(busyStoves(p.doc(DOC)), ["3", "4"]), `調理中: ${busyStoves(p.doc(DOC))}`);
+  /* 台数（1台）の外の番号を、大きい順に終える。調理中が台数より少なくなるまでは新しく始められない */
+  for (const [no, left] of [[4, ["2", "3"]], [3, ["2"]]]) {
+    const miss = await p.nxt.post({type: "cook.step", stove: no, i: 0, t: null});
+    need(miss.ok, `コンロ${no}の合図を逃せない（${miss.why}）`);
+    const end = await p.nxt.post({type: "cook.end", stove: no});
+    need(end.ok && end.got?.cooked?.stove === no, `コンロ${no}（台数の外）を終えられない（${end.why}）`);
+    need(same(busyStoves(p.doc(DOC)), left), `調理中: ${busyStoves(p.doc(DOC))}`);
+  }
+  const s9 = await p.nxt.post({type: "cook.start", stove: 1, recipe: rec});
+  need(s9.ok === false && s9.why === "stove", `調理中1つ・台数1台で新しく始められた: ${JSON.stringify(s9).slice(0, 120)}`);
+  need((await p.nxt.post({type: "cook.step", stove: 2, i: 0, t: null})).ok && (await p.nxt.post({type: "cook.end", stove: 2})).ok,
+    "コンロ2（台数の外）を終えられない");
   const s1 = await p.nxt.post({type: "cook.start", stove: 1, recipe: rec});
-  need(s1.ok, `調理中2つで始められない（${s1.why}）`);
+  need(s1.ok, `調理中0で始められない（${s1.why}）`);
   return true;
 });
 

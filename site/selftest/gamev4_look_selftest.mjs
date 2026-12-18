@@ -8,8 +8,11 @@
  * 終了コード 0=通った / 1=落ちた / 2=見張れない（読むファイルが無い）。
  *
  * 足（確かめ）:
- *  1. corner  左上は「次にやること」の帯と、その下の「島をながめる」1つだけ。島の画面（`Isle4.tsx`）が「見わたす」
- *             （双眼鏡の `.gi-zoom`）を描かず、置き場の表（`hud4.ts`）に見わたすの行が無い。仕様の表の左上の行に書いてある
+ *  1. corner  HUD の四隅（オーナー 2026-12-16 #384）。右上はメニューのボタン（持ち物・デイリー依頼のボタンを置かない）と、
+ *             そのすぐ下の「見わたす」（`.gi-zoom`。絵は望遠鏡で双眼鏡でない。8d156adf で外したのを戻した。オーナー 2026-12-16
+ *             「見渡すはメニューの下」・記録 #386）。左上は帯の下の段に「島をながめる」とその右のスタミナ（丸と縦のまん中を
+ *             そろえ、背 48 以上、右上のメニューの列にかからない）。
+ *             置き場の数は `hud4.ts` を組み立てて当てる。仕様の表（VU-13）の左上・右上の行に書いてある
  *  2. plots   Ver.4 の島には、建った名所と、いま建てている1つだけを描く。描き手（`scene.ts`）は `v4` を渡されたら
  *             置かれていない予定地を何も描かず（工事まえの置き物も区画も無い）、その足元を歩ける所に戻す。
  *             島の画面は置く予定地を「建った・見た日の順の頭の建設中1つ」に絞る
@@ -21,9 +24,12 @@
  * 読むのは字だけ（組み立てない）。型は `npx tsc --noEmit` が見る。
  */
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+process.removeAllListeners("warning");
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
@@ -55,8 +61,14 @@ function body(src, head, next = "\n  function ") {
 
 /** 対照: [名前, 赤くなるはずの足, ファイル, 外す字, 入れる字] */
 const BREAKS = [
-  ["zoom", "corner", "isle", "      {notices.node}\n", '      {notices.node}\n      <button type="button" className="gi-zoom" />\n'],
-  ["zoomrow", "corner", "hud", "  look: { top: 64 },\n", "  look: { top: 64 },\n  zoom: { top: 158 },\n"],
+  ["nozoom", "corner", "isle", "      {zoomBtn.node}\n", ""],
+  ["zoomleft", "corner", "css", "  left: auto;\n  right: env(safe-area-inset-right);\n  top: calc(var(--h4-zoom-top)", "  left: env(safe-area-inset-left);\n  right: auto;\n  top: calc(var(--h4-zoom-top)"],
+  ["zoomlow", "corner", "hud", "zoom: { top: 92, width: 72 },", "zoom: { top: 158, width: 72 },"],
+  ["binocular", "corner", "isle", 'const LOOK_ART4 = "/game/ui/menu4/look.webp";', 'const LOOK_ART4 = "/game/ui/binoculars.webp";'],
+  ["knob", "corner", "css", 'background: url("/game/ui/menu4/look-128.webp") center / 34px 34px no-repeat,', "background:"],
+  ["bagbtn", "corner", "hud", 'export const HUD4_BUTTONS = ["menu"] as const;', 'export const HUD4_BUTTONS = ["menu", "bag", "daily"] as const;'],
+  ["stlow", "corner", "hud", "HUD4.look.top + HUD4.look.center - HUD4.stamina.height / 2;", "HUD4.look.top + 200;"],
+  ["stwide", "corner", "hud", "stamina: { gap: 6, width: 176, height: 48 },", "stamina: { gap: 6, width: 260, height: 48 },"],
   ["kit", "plots", "scene", "const bare = !here && bareYet;", "const bare = false;"],
   ["foot", "plots", "scene", "if (freeFoot(id, bare)) gridDirty = true;", ""],
   ["three", "plots", "isle", "|| p.id === building]))", "|| isPlaced(island ?? { open: {} }, p.id)]))"],
@@ -67,19 +79,50 @@ const BREAKS = [
 ];
 const LEGS = ["corner", "plots", "gain", "folk"];
 
-function check(src) {
+/** 画面の幅（縦持ちのスマホ。VU-1） */
+const PHONE_W = 390;
+let tmpN = 0;
+const TMP = mkdtempSync(join(tmpdir(), "look4-"));
+/**
+ * 置き場の表（`hud4.ts`。import の無い TS）を組み立てて読む（写しは字を置き換えた別のファイルにして読む）。
+ * @param {string} text 字
+ * @return {Promise<object>} 表
+ */
+async function hudOf(text) {
+  const f = join(TMP, `hud4-${tmpN++}.ts`);
+  writeFileSync(f, text);
+  return import(pathToFileURL(f).href);
+}
+
+function check(src, hud) {
   const out = {};
   const isle = bare(src.isle);
   const scene = bare(src.scene);
 
   out.corner = (() => {
-    if (isle.includes("gi-zoom") || isle.includes("useLookAround")) return "島の画面が「見わたす」（.gi-zoom）を描く";
-    const hud = bare(src.hud);
-    if (hud.includes("zoom:") || hud.includes("--h4-zoom")) return "置き場の表（hud4.ts）に見わたすの行がある";
-    if (!hud.includes("look: { top:")) return "置き場の表に「島をながめる」の行が無い";
-    if (bare(src.css).includes(".gi-zoom")) return "isle4.css が見わたすを置く";
-    const row = src.spec.split("\n").find((l) => l.startsWith("| 左上 |"));
-    if (!row || !row.includes("その下に「島をながめる」（島の表紙へ戻る）1つ")) return "仕様 VU-13 の表の左上の行に「島をながめる」が無い";
+    /* 右上はメニューだけ（#384「持ち物・デイリー依頼のボタンは不要」） */
+    if (JSON.stringify(hud.HUD4_BUTTONS) !== JSON.stringify(["menu"])) return `右上のボタンが ${JSON.stringify(hud.HUD4_BUTTONS)}（メニューだけのはず）`;
+    /* スタミナは島をながめるの右・丸と同じ高さ・押せる大きさ・右上の列にかからない */
+    const H = hud.HUD4;
+    const stL = hud.staminaLeft4();
+    const stT = hud.staminaTop4();
+    if (stL < H.look.width) return `スタミナが島をながめるに重なる（左 ${stL} < ${H.look.width}）`;
+    if (stT + H.stamina.height / 2 !== H.look.top + H.look.center) return `スタミナが島をながめるの丸と同じ高さでない（まん中 ${stT + H.stamina.height / 2}・丸 ${H.look.top + H.look.center}）`;
+    if (H.stamina.height < 48) return `スタミナの背 ${H.stamina.height}（押せる大きさ 48 以上のはず）`;
+    if (stL + H.stamina.width > PHONE_W - H.band.right) return `スタミナが右上のメニューの列にかかる（右 ${stL + H.stamina.width} > ${PHONE_W - H.band.right}）`;
+    /* 見わたすは右上のメニューのすぐ下（右の列。オーナー 2026-12-16「見渡すはメニューの下」）。望遠鏡の絵 */
+    if (H.zoom?.top !== H.buttons.top + H.buttons.step) return `見わたすの置き場（上 ${H.zoom?.top}）がメニューのすぐ下（${H.buttons.top + H.buttons.step}）でない`;
+    if (H.zoom.width / 2 !== H.buttons.right + H.buttons.size / 2) return `見わたすの列のまん中（右から ${H.zoom.width / 2}）がメニューの丸のまん中（${H.buttons.right + H.buttons.size / 2}）とそろわない`;
+    if (!/\.gi-frame\[data-v4\] \.gi-zoom \{\s*left: auto;\s*right: env\(safe-area-inset-right\);/.test(bare(src.css))) return "isle4.css が見わたすを右の列に置かない";
+    if (!isle.includes("{zoomBtn.node}") || !isle.includes('className="gi-zoom"') || !isle.includes("scene.current?.setZoom(next);")) return "島の画面が「見わたす」（.gi-zoom）を描かない";
+    if (!src.isle.includes('const LOOK_ART4 = "/game/ui/menu4/look.webp";') || !isle.includes("src={LOOK_ART4}") || isle.includes("LookAroundArt")) return "見わたすの絵が望遠鏡（menu4/look.webp）でない（双眼鏡は鳥見の名残に見えた）";
+    if (!existsSync(join(SITE, "public", "game", "ui", "menu4", "look.webp"))) return "望遠鏡の絵（menu4/look.webp）が無い";
+    if (!bare(src.css).includes("top: calc(var(--h4-zoom-top) + env(safe-area-inset-top));")) return "isle4.css が見わたすを置き場の表の位置に置かない";
+    if (!/\.gi-frame\[data-v4\] \.gi-stick\[data-look\] \.gi-knob \{\s*background: url\("\/game\/ui\/menu4\/look-128\.webp"\)/.test(bare(src.css))) return "見わたしのあいだのジョイスティックのつまみが、望遠鏡の絵でない（いまの版の双眼鏡のまま）";
+    const left = src.spec.split("\n").find((l) => l.startsWith("| 左上 |")) ?? "";
+    const right = src.spec.split("\n").find((l) => l.startsWith("| 右上 |")) ?? "";
+    if (!left.includes("島をながめる") || !left.includes("スタミナ") || left.includes("見わたす")) return "仕様 VU-13 の表の左上の行が、島をながめる・スタミナだけになっていない（見わたすは右上）";
+    if (!right.includes("メニューのボタンと、その下に「見わたす」")) return "仕様 VU-13 の表の右上の行に、メニューのボタンとその下の見わたすが無い";
     return true;
   })();
 
@@ -118,8 +161,8 @@ function check(src) {
   return out;
 }
 
-function run(src) {
-  const r = check(src);
+async function run(src) {
+  const r = check(src, await hudOf(src.hud));
   return LEGS.filter((l) => r[l] !== true).map((l) => [l, r[l]]);
 }
 
@@ -135,12 +178,12 @@ if (only) {
     console.log(`対照 ${only} の外す字が ${file} に無い`);
     process.exit(2);
   }
-  const bad = run({ ...SRC, [file]: SRC[file].replace(from, to) });
+  const bad = await run({ ...SRC, [file]: SRC[file].replace(from, to) });
   for (const [l, why] of bad) console.log(`✕  ${l}: ${why}`);
   process.exit(bad.length ? 1 : 0);
 }
 
-const failed = run(SRC);
+const failed = await run(SRC);
 for (const l of LEGS) {
   const f = failed.find(([x]) => x === l);
   console.log(f ? `✕  ${l}: ${f[1]}` : `ok  ${l}`);
@@ -152,7 +195,7 @@ for (const [name, leg, file, from, to] of BREAKS) {
     ctlBad++;
     continue;
   }
-  const bad = run({ ...SRC, [file]: SRC[file].replace(from, to) }).map(([l]) => l);
+  const bad = (await run({ ...SRC, [file]: SRC[file].replace(from, to) })).map(([l]) => l);
   const hit = bad.length === 1 && bad[0] === leg;
   if (!hit) ctlBad++;
   console.log(`[対照] BREAK=${name} → ${hit ? `○ ${leg} だけが落ちる` : `✕ 落ちた足: ${bad.join("・") || "なし"}（狙いは ${leg}）`}`);
@@ -161,4 +204,4 @@ if (failed.length || ctlBad) {
   console.log("落ちた");
   process.exit(1);
 }
-console.log(`足 ${LEGS.length} 本・対照 ${BREAKS.length} 本。左上は帯と島をながめる1つ、予定地は建った名所と建てている1つ、祝いは会話・全画面のあと、住人は主人公と NPC から空ける`);
+console.log(`足 ${LEGS.length} 本・対照 ${BREAKS.length} 本。右上はメニューだけ、左上は帯・島をながめるとスタミナ・望遠鏡の見わたす、予定地は建った名所と建てている1つ、祝いは会話・全画面のあと、住人は主人公と NPC から空ける`);

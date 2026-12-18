@@ -28,7 +28,8 @@
  *
  * ## 守ること
  *
- * - キャラクターの絵（視聴者さんの姿）は、この箱では代わりの絵で写る。**住人が主役の図にしない**（場面は施設・板・島の引き）
+ * - キャラクターの絵（視聴者さんの姿）は、この箱では代わりの絵で写る（受入の撮影のように本番から中継しない。`CHAR_RELAY=off`）。
+ *   **住人が主役の図にしない**（場面は施設・板・島の引き）
  * - 図の中に内部の言い方（VU-8）や数の崩れ（undefined・NaN）を写さない。焼いたら一覧（`OUT/contact.png`）で目で見る
  * - `playwright install` を走らせない・`playwright-core` の版を上げない（game_tour と同じ読み方）
  *
@@ -235,6 +236,8 @@ async function main() {
         SCENES: list.map((f) => `fig-${f.id}`).join(","),
         VIDEOS: "none",
         OUT: out,
+        /* 公開の面に焼く図には、本番から中継した視聴者さんのキャラクターの絵を入れない（中継は受入の撮影だけ。`route.mjs` の `relayChars`） */
+        CHAR_RELAY: "off",
       },
     });
     if (r.status === 2) {

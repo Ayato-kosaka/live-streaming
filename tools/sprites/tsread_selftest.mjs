@@ -511,6 +511,10 @@ const ALLOW = {
     "`functions/src` の TS を**1行だけ当てて書き替える**仕込み（字面の手術）。焼き込みは読まない",
   ],
   "site/selftest/popdepth_selftest.mjs": [1, "CSS の変数を読む（TS ではない）"],
+  "site/selftest/gamev4_walkview_selftest.mjs": [
+    2,
+    "`isle4.css` の `@property --route-safe-*` の宣言と、思い出の場面の縦の配信の枠の `aspect-ratio` を読む（CSS。TS ではない）",
+  ],
   "tools/sprites/fontfaces.mjs": [
     3,
     "`app/css/fonts.css` の `@font-face` を読む口。書体の空振りを数える側（`fontbudget_selftest.mjs` も 2026-11-19 から）は、" +

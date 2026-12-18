@@ -67,8 +67,9 @@ function envOf(patches) {
     holder,
     qg,
     h4: load("game/v4/http4", {holder, patches: {...only("game/v4/http4"), ...only("game/v4/serve"),
-      ...only("game/v4/alert4")}, stubs: {[STOCK]: qg, crypto: fixedCrypto(7)}}),
-    sv: load("game/v4/serve", {holder, patches: {...only("game/v4/serve"), ...only("game/v4/alert4")},
+      ...only("game/v4/alert4"), ...only("game/v4/bookview")}, stubs: {[STOCK]: qg, crypto: fixedCrypto(7)}}),
+    sv: load("game/v4/serve", {holder, patches: {...only("game/v4/serve"), ...only("game/v4/alert4"),
+      ...only("game/v4/bookview")},
       stubs: {[STOCK]: qg}}),
     W: load("wardrobe", {holder, patches: {...only("wardrobe"), ...only("islandCharacter")}}),
     IC: load("islandCharacter", {holder, patches: only("islandCharacter")}),
@@ -112,6 +113,8 @@ async function live(env) {
     const v = structuredClone(d);
     v.dex = {...(v.dex ?? {}), "r:gear": T0, [`o:${env.qg.QUIZ_DISHES4[0].id}`]: T0};
     v.pets = [env.cat.PETS4[0]];
+    /* 迎えた子は、ペットの趣味が開いているときだけ写る（V-C09-5 の改め。#1872） */
+    v.hobbies = {...(v.hobbies ?? {}), pet: {at: T0, by: "level"}};
     env.f.docs.set(env.sv.pathOf("live", u), {v, ver: 0});
   }
   return {call, life: (u) => env.f.docs.get(env.sv.pathOf("live", u))?.v};
@@ -240,7 +243,7 @@ const breaks = {
     patches: B("game/v4/alert4", "canWear4)(s, w.item)", "holdArt4)(w.item) !== null"),
     red: ["AL-5"]},
   "al-pet": {why: "迎えていない子も写す",
-    patches: B("game/v4/alert4", "((_b = s.pets) !== null && _b !== void 0 ? _b : []).includes(w.pet)", "true"),
+    patches: B("game/v4/bookview", "((_b = s.pets) !== null && _b !== void 0 ? _b : []).includes(id)", "true"),
     red: ["AL-5"]},
 };
 

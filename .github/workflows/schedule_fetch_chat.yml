@@ -114,7 +114,21 @@ jobs:
       - name: チャットデータ取得スクリプトの実行
         run: python python/fetch_chat_data.py
 
+      # 書き戻す前に、yt-dlp が持っている Cookie にログインの印が残っているかを数える（値は出さない）。
+      # YouTube の側でログインが切れると、ログアウトした Cookie がそのまま Secret に書き戻され、
+      # ショートの取り込み・字幕・切り抜きが全部ボット確認で止まる（#1811、2026-12-10）。欠けていれば書き戻さない
+      - name: 書き戻してよい Cookie か数える
+        id: cookie_ok
+        run: |
+          if python3 tools/shorts/ingest/cookie_check.py --strict ~/.cache/yt-dlp/youtube/cookies.txt; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "ログインの印が欠けているので、YOUTUBE_COOKIES は書き戻さない（前の Secret のまま）"
+          fi
+
       - name: Update yt-dlp YouTube cookies
+        if: steps.cookie_ok.outputs.ok == 'true'
         uses: AnimMouse/setup-yt-dlp/cookies/update@v3
         with:
           cookies_secret_name: YOUTUBE_COOKIES

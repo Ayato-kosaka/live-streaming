@@ -84,6 +84,7 @@ function envOf(patches) {
     ck: one("game/v4/cook"),
     c4: one("game/v4/content4"),
     pet: one("game/v4/pet"),
+    it: one("game/v4/items"),
     pc: one("game/v4/parts/cook"),
     M: one("game/v4/migrate"),
     R: one("game/rules.gen"),
@@ -202,6 +203,27 @@ const care = (pet, kind) => ({type: "pet.care", pet, kind});
 const feed = (pet, key = BREAD1) => ({type: "pet.feed", pet, key});
 const adopt = (pet) => ({type: "pet.adopt", pet});
 
+/**
+ * 迎えた子の物語を、本物の操作（`story.step`）で最後まで進めて、連れて帰る（決定の記録 0092。迎えると
+ * その子の物語が始まり、終えると連れて帰る。V-C09-1）。
+ * @param {object} env 一式
+ * @param {object} s 書類（迎えたあと）
+ * @param {string} pet 子
+ * @param {object} c 文脈
+ * @return {object} 連れて帰ったあとの書類
+ */
+function bring(env, s, pet, c = ctx()) {
+  let cur = s;
+  for (const step of env.it.itemSteps4(`pet:${pet}`)) {
+    const r = act(env, cur, {type: "story.step", step}, c);
+    if (!r.ok) throw new Error(`連れて帰れない（${step}・${r.why}）`);
+    cur = r.s;
+  }
+  return cur;
+}
+/** 迎えて、連れて帰る */
+const home = (env, s, pet, c = ctx()) => bring(env, act(env, s, adopt(pet), c).s, pet, c);
+
 /* ================================================================ 確かめ */
 
 const checks = [];
@@ -236,7 +258,7 @@ add("PC-1 世話は6つ（なでる・ご飯・お風呂・遊ぶ・芸・散歩
     .map((x) => [x.ev, c.now]));
   const a = act(env, me(env, s, c), adopt(P1), c);
   need(a.ok && a.got.progress?.intro?.includes("adoptPet"), `迎えても導入クエストが進まない（${JSON.stringify(a.got)}）`);
-  const b = act(env, a.s, care(P1, "pet"), c);
+  const b = act(env, bring(env, a.s, P1, c), care(P1, "pet"), c);
   need(b.ok && b.got.progress?.intro?.includes("petCare"), "世話をしても導入クエストが進まない");
   return true;
 });
@@ -399,7 +421,7 @@ add("PC-6 病気・病院代・散歩の時刻を置かない。満腹度は歩�
   need(!names.some((t) => /heal|vet|sick|hospital|cure|walkAt/i.test(t)), `病院の操作が在る: ${names.join(",")}`);
   const ok = new Set(["bond", "energy", "energyAt", "full", "fullAt", "care", "tricks"]);
   let s = petDoc(env, {pets: [P1], dishes: 5, lv: 3});
-  s = act(env, s, adopt(P2)).s;
+  s = home(env, s, P2);
   let t = T0;
   for (let i = 0; i < 40; i++) {
     t += 2 * H;
@@ -442,7 +464,9 @@ add("PC-7 ご飯にできるのは、図鑑に載った料理の皿で、料理�
      VS-16）はレーズンで印が無いので、第3話のあとのレシピの物語で開くほったらかしパンがこれに当たる */
   const near = ck.RECIPES4.filter((r) => r.pet && (r.starter || r.story || r.tier === 1)).map((r) => r.id);
   need(near.includes(BREAD), `ペットが開く前に手が届くご飯が無い（ご飯が遠い。${near}）`);
-  need(!ck.starterRecipe().pet && ck.recipe4(BREAD).story, "はじめのレシピと物語で開くパンの印が、物語の仕様 VS-16 の形でない");
+  // はじめのレシピは章が渡すレシピ（印あり）、ほったらかしパンは第3話のあとレシピ屋で買う（印なし。決定の記録 0092）
+  need(!ck.starterRecipe().pet && ck.starterRecipe().story && !ck.recipe4(BREAD).story,
+    "はじめのレシピと物語で開くパンの印が、物語の仕様 VS-16 の形でない");
   need(ck.RECIPES4.filter((r) => r.pet).length === Object.values(marks).filter((m) => m.ok).length,
     "印の表に無い料理に印が付いた");
   /* 作ったことのある料理（図鑑に載った）だけ */
@@ -511,7 +535,7 @@ add("PC-8 遊ぶ・芸の練習を K-50 の回数重ねると、芸を1つ覚え
 
 add("PC-9 ペットに品質の星を付けない（V-C08-9）", (env) => {
   let s = petDoc(env, {lv: 7, coins: 9000, dishes: 2});
-  s = act(env, s, adopt(P1)).s;
+  s = home(env, s, P1);
   let t = T0;
   for (let i = 0; i < env.K["K-50"].base; i++) {
     t += H;
@@ -539,9 +563,14 @@ add("PA-1 配信で出会った動物を、コインで、迎える順の値段�
     const price = K["K-47"].byOrder[Math.min(i, K["K-47"].byOrder.length - 1)];
     need(r.ok && r.got.adopted.price === price && s.coins - r.s.coins === price,
       `${i + 1} 匹目の値段が K-47 でない（${r.got?.adopted?.price} / ${price}・${r.why}）`);
-    need(r.s.dex[`p:${id}`] === T0 && same(r.s.petState[id], env.pet.newPet4(T0)), `${id}: 図鑑に載らない・様子が違う`);
+    /* 迎えるとその子の物語が始まり、まだ連れていない。物語を終えると連れて帰り、図鑑に載る（決定の記録 0092） */
+    need(!(r.s.pets ?? []).includes(id) && r.s.dex[`p:${id}`] === undefined &&
+      (r.s.story.items ?? []).includes(`pet:${id}`) && r.got.adopted.story === `pet:${id}`,
+    `${id}: 迎えたのに物語が始まらない・物語の前に連れて帰った`);
+    const h = bring(env, r.s, id);
+    need(h.dex[`p:${id}`] === T0 && same(h.petState[id], env.pet.newPet4(T0)), `${id}: 図鑑に載らない・様子が違う`);
     paid += price;
-    s = r.s;
+    s = h;
   });
   need(same(s.pets, order) && 100_000 - s.coins === paid, "迎えた順・払った額が違う");
   const again = act(env, s, adopt(P2));
@@ -715,7 +744,7 @@ add("PA-6 ペットの施設を共同クエストで開かない。ペットは�
     for (const body of [adopt(P2), care(P1, "play"), feed(P1), care(P2, "bath")]) {
       const r = act(env, s, body, ctx({world: w}));
       got.push([r.ok, r.why ?? null, r.got?.adopted ?? r.got?.cared ?? r.got?.fed ?? null]);
-      s = r.s;
+      s = r.ok && body.type === "pet.adopt" ? bring(env, r.s, body.pet, ctx({world: w})) : r.s;
     }
     return [got, s.petState, s.coins, view(env, s, ctx({world: w}))];
   });
@@ -899,14 +928,14 @@ const breaks = {
     patches: B("game/v4/pet", "const trick = kind === \"play\" || kind === \"trick\" ?", "const trick = true ?"),
     red: ["PC-8"]},
   "pc-star": {why: "迎えた子に、図鑑の最高品質（星）を書く",
-    patches: B("game/v4/pet", "    return { pet: id, price, n: s.pets.length, bonus };",
-      "    s.best = Object.assign(Object.assign({}, s.best), { [`p:${id}`]: 1 });\n    return { pet: id, price, n: s.pets.length, bonus };"),
+    patches: B("game/v4/pet", "    return { pet: id };\n}\nexports.bringPet4 = bringPet4;",
+      "    s.best = Object.assign(Object.assign({}, s.best), { [`p:${id}`]: 1 });\n    return { pet: id };\n}\nexports.bringPet4 = bringPet4;"),
     red: ["PC-9"]},
   "pa-price": {why: "迎える値段を、何匹目でもはじめの1匹の値にする",
-    patches: B("game/v4/pet", "const price = adoptPrice(pets.length);", "const price = adoptPrice(0);"),
+    patches: B("game/v4/pet", "const price = adoptPrice(n);", "const price = adoptPrice(0);"),
     red: ["PA-1"]},
   "pa-twice": {why: "同じ子を2度迎えられる",
-    patches: B("game/v4/pet", "if (pets.includes(id))\n        return { why: \"already\" };", ""),
+    patches: B("game/v4/pet", "if (pets.includes(id) || (0, items_1.itemStarted4)(s, story))\n        return { why: \"already\" };", ""),
     red: ["PA-1"]},
   "pa-cap": {why: "飼える数を、K-48 の段より1つ多くする",
     patches: B("game/v4/pet", "return k_gen_1.K[\"K-48\"].atLevel.filter((lv) => level >= lv).length;",
@@ -927,8 +956,8 @@ const breaks = {
     patches: B("game/v4/migrate", "full: Number(k_gen_1.K[\"K-72\"].max), fullAt: now,", "full: 0, fullAt: now,"),
     red: ["PA-5"]},
   "pa-capview": {why: "飼える数を超えて迎えていた子を、画面に出さない",
-    patches: B("game/v4/pet", "pets: pets.filter((id) => (0, catalog_1.isPet)(id)).map(one),",
-      "pets: pets.filter((id) => (0, catalog_1.isPet)(id)).slice(0, cap).map(one),"),
+    patches: B("game/v4/pet", "pets.filter((id) => (0, catalog_1.isPet)(id)).map(one) : [],",
+      "pets.filter((id) => (0, catalog_1.isPet)(id)).slice(0, cap).map(one) : [],"),
     red: ["PA-5"]},
   "pa-facility": {why: "共同クエストに、ペットの施設を足す",
     patches: B("game/v4/k.gen", "\"projects\": [{ \"id\": \"名所1\"",

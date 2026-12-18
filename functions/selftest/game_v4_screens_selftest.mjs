@@ -15,7 +15,9 @@
  * - LT-range   表はレベル1から、現在のレベルの5つ先まで（趣味が全部開く段までは必ず）。どのレベルの人でも
  * - LT-hobby   趣味の開く段が K-03 どおり。選ぶ段は、選ぶ前は2つ・選んだら選んだ1つ、残りの段は残りの1つ
  * - LT-num     スタミナの上限の前 → 後（K-11・K-74）・コイン（K-02。レベル1は 0）・次までの島民経験値（K-78）
- * - LT-feat    「使えるようになる機能」は、いまは全段で空の配列（オーナーへの問い #1846 の答えまで）
+ * - LT-story   「使えるようになる機能」（VU-65・決定の記録 0099）は、レベル1〜5のどの段でも、物語（第1話〜第7話）が
+ *              その機能へ初めて案内する手順の章の段のレベルに並ぶ（段の中は物語の順）。機能の鍵と手順の対応は、この見張りが
+ *              別に持つ。6より先の段は空
  * - BG-all     持ち物の全種類（食材・料理・動画素材・写真素材・アプリの品・珍品）が1つの並びに入る。0 個と読めない鍵は入らない
  * - BG-order   並びは手に入れた新しい順（`bagAt`。珍品は図鑑に載った時刻）
  * - BG-star    星の違う同じ料理は別のマス
@@ -27,6 +29,7 @@
  * - ahead   5つ先まで返さず、1つ先まで → LT-range
  * - pick    選んだあとも選ぶ段に2つ並べる → LT-hobby
  * - before  スタミナの「前」を、そのレベルの値にする → LT-num
+ * - shift   市場を1つ先の段（レベル3）へずらす → LT-story
  * - order   古い順に並べる → BG-order
  * - zero    0 個の鍵も並べる → BG-all
  * - hold    図鑑に載っていなくても「手に持つ」を付ける → BG-hold
@@ -83,6 +86,7 @@ function envOf(patches) {
     cook: load("game/v4/cook", {holder}),
     photo: load("game/v4/photo", {holder}),
     K: load("game/v4/k.gen", {holder}).K,
+    story: load("game/v4/story", {holder}),
   };
   cache.set(key, env);
   return env;
@@ -207,11 +211,40 @@ const checks = [
     },
   },
   {
-    name: "LT-feat",
+    name: "LT-story",
     run(env) {
-      const rows = env.lv.levelRows4(docAt(env.K, 3), (x) => stam(env.K, x));
-      const bad = rows.filter((r) => !Array.isArray(r.features) || r.features.length);
-      return bad.length ? `Lv${bad[0].level} の機能が空の配列でない` : true;
+      /* 機能 → その機能へ初めて案内する物語の手順（物語の仕様 表3-1。画面の行き先・開く画面の手順の id） */
+      const STEP = {
+        "gather": "k77:pick", "book": "open:book", "wear": "wear:dish", "store": "k77:sellShop",
+        "market": "go:market", "recipe": "go:recipe", "rest": "go:rest", "edit": "go:edit",
+        "daily": "open:daily", "buffs": "open:buffs", "pet-wear": "wear:pet",
+      };
+      const u = env.K["K-03"];
+      const stageLv = [u.travel, u.cook, u.choice, u.remaining, u.pet];
+      /* 手順 → 初めて出るメインの章の段と、物語の中の順（第5話は2通りとも同じ段） */
+      const first = new Map();
+      let i = 0;
+      for (const ch of env.story.STORY) {
+        if (ch.kind !== "main") continue;
+        for (const st of ch.steps) if (!first.has(st)) first.set(st, {lv: stageLv[ch.stage - 1], i: i++});
+      }
+      const want = new Map();
+      for (const [f, st] of Object.entries(STEP)) {
+        const at = first.get(st);
+        if (!at) return `機能 ${f} の手順 ${st} が物語に無い`;
+        if (!want.has(at.lv)) want.set(at.lv, []);
+        want.get(at.lv).push([at.i, f]);
+      }
+      for (const chosen of [null, "gourmet", "photo"]) {
+        const rows = env.lv.levelRows4(docAt(env.K, 1, chosen), (x) => stam(env.K, x));
+        for (const r of rows) {
+          const exp = (want.get(r.level) ?? []).sort((a, b) => a[0] - b[0]).map(([, f]) => f);
+          if (JSON.stringify(r.features) !== JSON.stringify(exp)) {
+            return `Lv${r.level} の機能 [${r.features}]（物語の順なら [${exp}]）`;
+          }
+        }
+      }
+      return true;
     },
   },
   {
@@ -295,6 +328,11 @@ const breaks = {
     why: "スタミナの「前」を、そのレベルの値にする",
     patches: {[LEVEL]: [["staminaMax(Math.max(1, at - 1))", "staminaMax(at)"]]},
     red: ["LT-num"],
+  },
+  shift: {
+    why: "市場を1つ先の段（レベル3）へずらす",
+    patches: {[LEVEL]: [['{ id: "market", stage: "cook",', '{ id: "market", stage: "choice",']]},
+    red: ["LT-story"],
   },
   order: {
     why: "古い順に並べる",

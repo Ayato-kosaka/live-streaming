@@ -55,6 +55,28 @@
  * 畳みを開いて下まで送って79枚・43MB で、同じ道具で8回中0回止まった（同日）。
  * 止まる重さには届いていないので、絵を替えて写りを変えることはしない。
  *
+ * ## 住人は「代わりの絵」で返せる（`offline(ctx, { stand: true })`。2026-12-16）
+ *
+ * 手元の絵の置き場が無い所（Actions）では、住人もキャラクターも `ayato.webp` に落ちる。主人公も同じ配信者の絵なので、
+ * 島の上に**主人公の複製が何人も歩き、話す相手が主人公と同じ顔**で写る。受入の審査（独立の読み手）はそれを
+ * 「同じ人物の複製」「どれが自分か分からない」と本番の崩れとして採点した（2026-12-16 の受入の巡回 27枚）。
+ * `stand: true` を渡すと、落としていない住人・キャラクターを **`stand-in/` の無地の人形6種**（色と頭の形が違う。
+ * 実在の視聴者さんの絵は使わない）から、id ごとに決まった1枚で返す。同じ id はいつも同じ人形。
+ * 既定（渡さない）は今までどおり `ayato.webp`（ほかの166本の撮影の写りを変えない）。返した数は `standInTally()` と、
+ * 終わりの1行「住人の代わりの絵」に出る
+ *
+ * ## 受入の撮影は、キャラクターの絵を本番の口から中継する（`relayChars(ctx)`。2026-12-16）
+ *
+ * 受入は「撮影の台の画面が本番と同じ見た目」が前提（`docs/island-standards.md` §4）。無地の人形でも、本番でいちばん多く
+ * 映る住人（視聴者さんのキャラクター）とほかの人の見た目は分からない。キャラクターの絵の口
+ * （`/island-api/characters/{id}/plain-128.webp` など）は**ログインの要らない公開の口で、絵そのものを返す**
+ * （`functions/src/islandCharacter.ts` の「短い名前で絵を返す」）ので、撮影の道具が同じ道を本番（`RELAY_ORIGIN`）へ
+ * そのまま取りにいって返す。ブラウザからは外へ出さない（取るのは Node の側）。同じ絵は1回だけ取る（プロセスを通して覚える）。
+ * **中継できなかった絵は 404 で返す**（描き手はその人を出さない。本番で絵が届かなかったときと同じ）。代わりの絵・
+ * 箱型の人形・配信者の絵には落とさない。数は `relayTally()`（何回きて、何回を本番の絵で返し、何回を出さなかったか）。
+ * `offline(ctx)` のあとに登録する（後に登録した route が先に当たる）。`CHAR_RELAY` で中継先を替えられる
+ * （`off` で中継しない。公開の面に焼く図 `play_figs.mjs` は中継しない）。撮った絵は受入の資料（Actions の成果物）にだけ置く
+ *
  * ## 自分で確かめる
  *
  *   node tools/sprites/route.mjs --selftest
@@ -120,6 +142,7 @@ export function offlineTally() {
 }
 
 function printTally() {
+  if (STANDS) process.stderr.write(`route.mjs 住人の代わりの絵（無地の人形 ${STAND_INS} 種）で返した枚数: ${STANDS}\n`);
   if (TALLY.size === 0) return;
   const parts = [];
   const blind = [];
@@ -139,6 +162,25 @@ function printTally() {
     // 自分で見たいときは `offlineTally()` を呼んで、終わる前に判断する
     if (process.env.ROUTE_STRICT && !process.exitCode) process.exitCode = 2;
   }
+}
+
+/** 住人の代わりの絵（無地の人形）の置き場と数。`stand-in-1.png` 〜 */
+export const STAND_INS = 6;
+/** 代わりの絵を返した回数（プロセスを通して足す） */
+let STANDS = 0;
+/** 代わりの絵を返した回数 */
+export function standInTally() {
+  return STANDS;
+}
+/**
+ * id ごとに決まった代わりの絵（同じ id はいつも同じ人形）
+ * @param {string} root リポジトリの根
+ * @param {string} key 住人・キャラクターの id
+ * @return {string} 絵の道
+ */
+export function standInOf(root, key) {
+  const n = createHash("sha1").update(String(key)).digest().readUInt32BE(0) % STAND_INS;
+  return `${root}/tools/sprites/stand-in/stand-in-${n + 1}.png`;
 }
 
 /** サムネイルの差し替えの上限（バイト）。`--selftest` が届いたバイトで当てる */
@@ -166,6 +208,16 @@ export async function offline(ctx, opts = {}) {
   for (const p of [fallback, photo, thumb]) {
     if (!existsSync(p)) throw new Error(`route.mjs: 差し替えに使う絵がありません: ${p}`);
   }
+  for (let i = 1; opts.stand && i <= STAND_INS; i++) {
+    const p = `${root}/tools/sprites/stand-in/stand-in-${i}.png`;
+    if (!existsSync(p)) throw new Error(`route.mjs: 住人の代わりの絵がありません: ${p}`);
+  }
+  /** 落としていない住人・キャラクターに返す絵（`stand` なら id ごとの無地の人形、既定は ayato.webp） */
+  const missing = (key) => {
+    if (!opts.stand) return fallback;
+    STANDS += 1;
+    return standInOf(root, key);
+  };
 
   if (!PRINTER) {
     PRINTER = true;
@@ -182,7 +234,7 @@ export async function offline(ctx, opts = {}) {
     const local = m && `${AVATARS}/${m[1]}.png`;
     const hit = Boolean(local && existsSync(local));
     tick("住人", hit);
-    r.fulfill({ path: hit ? local : fallback });
+    r.fulfill({ path: hit ? local : missing(m?.[1] ?? r.request().url()) });
   });
 
   // 視聴者さんのアイコン（/about の他己紹介）。yt3 / yt4.ggpht.com にある。
@@ -233,7 +285,7 @@ export async function offline(ctx, opts = {}) {
     const m = /\/characters\/([^/]+)\/((?:plain|scene)-\d+)\.webp/.exec(r.request().url());
     const local = m && sameName(`${CHARS}/island__characters__${decodeURIComponent(m[1])}__${m[2]}`);
     tick("キャラ", Boolean(local));
-    r.fulfill({ path: local ?? fallback });
+    r.fulfill({ path: local ?? missing(m ? decodeURIComponent(m[1]) : r.request().url()) });
   });
 
   // 置き場を直に指した URL（図鑑が名簿から受け取るもの）。
@@ -246,7 +298,7 @@ export async function offline(ctx, opts = {}) {
     const local = `${CHARS}/${name}`;
     const hit = Boolean(name && existsSync(local));
     tick("キャラ", hit);
-    r.fulfill({ path: hit ? local : fallback });
+    r.fulfill({ path: hit ? local : missing(name || r.request().url()) });
   });
 
   // 書体は next/font で自分のドメインから配るが、古い書き出しが残っていると叩きにいく
@@ -255,6 +307,75 @@ export async function offline(ctx, opts = {}) {
   );
 
   return offlineTally;
+}
+
+/* ------------------------------------------------------------------ 本番の口から中継する（受入の撮影） */
+
+/** キャラクターの絵の中継先（本番。`CHAR_RELAY` で替える。`off` なら中継しない） */
+export const RELAY_ORIGIN = "https://ayato-arigato.com";
+/** 中継するキャラクターの絵の道（`offline` の「キャラクターの絵」と同じ口） */
+const CHAR_PATH = /\/island-api\/characters\/[^/?#]+\/(?:plain|scene)-\d+\.webp/;
+/** 1枚を取りにいく待ちの上限（ミリ秒） */
+const RELAY_WAIT_MS = 15_000;
+/** 何回きて、何回を本番の絵で返し、何回を出さなかったか（プロセスを通して足す） */
+const RELAY = { asked: 0, relayed: 0, failed: 0 };
+/** 取った絵（URL → 取り終わり。届かなかったものも覚える。同じ絵を何度も取りにいかない） */
+const RELAY_GOT = new Map();
+
+/** いまの中継の数え */
+export function relayTally() {
+  return { ...RELAY };
+}
+
+/**
+ * 本番の絵を1枚取る。届かない・絵でない・空なら null（1回だけ取り直す。口が 404 を返した絵は取り直さない）
+ * @param {string} url 本番の道
+ * @param {number} ms 待ちの上限
+ * @return {Promise<{ body: Buffer, type: string } | null>} 絵
+ */
+async function fetchImage(url, ms) {
+  for (let i = 0; i < 2; i++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(ms), redirect: "follow" });
+      const type = (res.headers.get("content-type") ?? "").split(";")[0].trim();
+      if (res.status >= 400 && res.status < 500) return null;
+      if (!res.ok) continue;
+      if (!type.startsWith("image/")) return null;
+      const body = Buffer.from(await res.arrayBuffer());
+      return body.length ? { body, type } : null;
+    } catch {
+      /* 取り直す */
+    }
+  }
+  return null;
+}
+
+/**
+ * キャラクターの絵の口への要求を、本番の同じ道へ中継する（受入の撮影だけ。上の「本番の口から中継する」）。
+ * **`offline(ctx)` のあとに呼ぶ**（後に登録した route が先に当たる）。中継できなかった絵は 404（その人は出ない）
+ * @param {import("playwright-core").BrowserContext} ctx 撮る文脈
+ * @param {{ origin?: string, waitMs?: number }} [opts] 中継先（既定は `CHAR_RELAY` か `RELAY_ORIGIN`）と待ちの上限
+ * @return {Promise<boolean>} 中継を入れたか（`CHAR_RELAY=off` なら入れない）
+ */
+export async function relayChars(ctx, opts = {}) {
+  const origin = (opts.origin ?? process.env.CHAR_RELAY ?? RELAY_ORIGIN).replace(/\/+$/, "");
+  if (origin === "off") return false;
+  if (!/^https?:\/\//.test(origin)) throw new Error(`route.mjs: CHAR_RELAY=${origin} は道ではありません（https://… か off）`);
+  const ms = opts.waitMs ?? RELAY_WAIT_MS;
+  await ctx.route(CHAR_PATH, async (r) => {
+    RELAY.asked += 1;
+    const u = new URL(r.request().url());
+    const url = `${origin}${u.pathname}`;
+    if (!RELAY_GOT.has(url)) RELAY_GOT.set(url, fetchImage(url, ms));
+    const img = await RELAY_GOT.get(url);
+    if (!img) {
+      RELAY.failed += 1;
+      return r.fulfill({ status: 404, contentType: "text/plain", body: "relay: not found" });
+    }
+    RELAY.relayed += 1;
+    return r.fulfill({ status: 200, contentType: img.type, body: img.body });
+  });
+  return true;
 }
 
 /* ------------------------------------------------------------------ 対照 --
@@ -409,6 +530,33 @@ async function selftest() {
   check("サムネイルの縦横", `${th.w}x${th.h}`, "320x180");
   check(`サムネイルのバイト数（${th.bytes}）が ${THUMB_MAX} 以下`, th.bytes <= THUMB_MAX, "true");
   check(`サムネイルが無地でない（${th.colors}色）`, th.colors >= 16, "true");
+
+  /* **住人の代わりの絵**（`stand: true`）。落としていない id には ayato.webp ではなく無地の人形が、id ごとに決まって返る。
+     既定（渡さない）は ayato.webp のまま。届いたバイトで、どのファイルが返ったかを見る */
+  const { readFileSync } = await import("fs");
+  const charBytes = async (opt, id) => {
+    const ctx = await browser.newContext();
+    await offline(ctx, opt);
+    const page = await ctx.newPage();
+    const res = await page.goto(`http://127.0.0.1:9/island-api/characters/${id}/plain-128.webp`).catch(() => null);
+    const buf = res ? await res.body() : Buffer.alloc(0);
+    await ctx.close();
+    return buf;
+  };
+  const ayato = readFileSync(join(real, "site", "public", "characters", "ayato.webp"));
+  const ins = Array.from({ length: STAND_INS }, (_, i) => readFileSync(join(real, "tools", "sprites", "stand-in", `stand-in-${i + 1}.png`)));
+  const which = (buf) => ins.findIndex((b) => b.equals(buf));
+  const before = standInTally();
+  const seen = new Set();
+  for (const id of ["ROUTECHECK-A", "ROUTECHECK-B", "ROUTECHECK-C", "ROUTECHECK-D", "ROUTECHECK-E", "ROUTECHECK-F", "ROUTECHECK-G", "ROUTECHECK-H"]) {
+    const k = which(await charBytes({ stand: true }, id));
+    check(`代わりの絵（${id}）が無地の人形のどれか`, k >= 0, "true");
+    seen.add(k);
+  }
+  check(`8人の代わりの絵が3種以上に分かれる（${seen.size}種）`, seen.size >= 3, "true");
+  check("同じ id はいつも同じ人形", which(await charBytes({ stand: true }, "ROUTECHECK-A")) === which(await charBytes({ stand: true }, "ROUTECHECK-A")), "true");
+  check("代わりの絵を返した数が数に出る", standInTally() - before >= 10, "true");
+  check("既定（stand なし）は ayato.webp のまま", (await charBytes({}, "ROUTECHECK-A")).equals(ayato), "true");
 
   // 対照の口の綴り違いは、黙って直す前の姿にも直した姿にも落ちずに投げる
   const saved = process.env.ROUTE_BREAK;

@@ -1,299 +1,396 @@
 {
  "meta": {
-  "about": "島のくらしのメニューのアイコン（11点）。ChatGPT（EC2 の Chrome、プロジェクト「あやと島案内鳥」）で1点ずつ描き、cutout.py（透過で来なければ）→ tidy.py → 正方形に余白をそろえて site/public/game/ui/menu4/<鍵>.webp（256・q85）と <鍵>-128.webp（128）に焼いた。地の色の丸・角丸の板は画面側が CSS で敷く（絵は物だけ）",
-  "drawn": "2026-12-14（daily・bag・photo は同じ日の v3）",
-  "howToAsk": "頼み文 = head + 'SUBJECT: ' + subject + '\\n\\n' + common。同じ会話の続きで描くとき（1会話8枚まで）はそのまま送る。新しい会話の1枚目だけ、出来上がった level と cook の絵を2枚添えて、頭に refPreface を足す（画風・光・大きさを合わせるため）。道具は chatgpt_image.py（新しい会話）・chatgpt_image.py --more <会話の URL>（続き）",
-  "head": "Please draw one menu icon for a cozy slow-life game. It is one of a set of 11 icons that must look like one family (same style, light, view and size), while each icon's shape and colour stay clearly different from the others.\n\n",
-  "common": "STYLE: a hand-made stylized 3D miniature, like a small painted toy or a clay-and-felt figurine: soft, rounded, chunky forms with readable materials. No outlines and no dark contour lines anywhere; shapes are separated only by colour and light. Soft ambient light with a warm bounce; key light from the upper left front, a faint cool fill from the back right; every surface has a gentle vertical gradient, slightly lighter at the top. Bright, clean, cheerful colours with high saturation and high brightness together, never neon, never muddy, never dark. All corners and edges softly rounded; no sharp transitions. At most 4 main colour regions.\nVIEW: the same view for every icon in this set: a three-quarter front view, the object turned about 25 degrees to the right and seen from slightly above, so its front and a little of its top and one side are visible.\nCOMPOSITION: exactly one main object (small attached parts are fine), centred, filling about 80% of the square image in its widest or tallest direction, nothing cropped. A bold, simple silhouette that is still recognisable when the icon is shrunk to 40 pixels.\nOUTPUT: a square 1024x1024 PNG with a fully transparent background. No ground, no contact shadow, no drop shadow, no backdrop circle, no frame, no badge plate or tile behind the object.\nNEGATIVE: no text, no letters, no numbers, no logos, no symbols made of characters, no writing of any kind. No people, no hands, no faces unless the subject is an animal. No photorealism, no grain or noise texture, no harsh specular highlights, no black or brown outlines, no pixel art, no flat vector-icon look. No second object, no scenery around the object.",
-  "refPrefaceUsedFor": "会話2の1枚目（photo v1）と会話3の1枚目（howto v2）・会話4の1枚目（daily v3。会話4で bag v3・photo v3 を続けて描いた）",
-  "refPreface": "The two attached images are icons already finished for this same set. Match their style, materials, light, colour brightness, finish and size exactly, but draw only the new subject below.",
-  "bake": "256×256 は物の長い辺 232px（余白 12px）× scale、128×128 は 116px（余白 6px）× scale。scale は見た目の重さをそろえる縮め（40px で不透明が 47% 前後になるよう、0.9〜1）。地の alpha 8 以下を 0 に。webp q85 method 6",
-  "review": "40px で地の色の角丸の板に載せた一覧（contact.png）・白黒のシルエットの1列（bw40.png）・40px の平均色の ΔE2000 とシルエットの IoU（review.json）",
+  "about": "島のくらしのメニューのアイコン（11点）と、島の表紙の「島を歩く」（walk）・島の「見わたす」（look）。ChatGPT（EC2 の Chrome、プロジェクト「あやと島案内鳥」）で、まず12点を1枚の表（4列×3行・1536×1024・透過）に描かせて画風・光・線の太さ・色の数をそろえ、表をマスごとに切り分けて焼いた。見わたすは同じ会話の続きで1点だけ描いた。地の色の丸・角丸の板は画面側が CSS で敷く（絵は物だけ）",
+  "drawn": "2026-12-16（v2 以降の一式。オーナーの指摘 #384 ①「メニューのアイコンがブサイク」⑧旅歩き・島を歩くはあやとの靴 ⑨ペットはピポ）",
+  "howToAsk": "表の頼み文 = sheetHead + 'ICONS (left to right, top to bottom):' + 番号つきの各品の sheet + style + sheetOut + negative。参照画像は2枚: あやとの絵（site/public/characters/ayato.webp を長い辺 1024・白地）と、ピポ（site/public/game/pet/lg/pipo-castle.webp・同じ）。1点だけ足すとき・描き直すときは、表を描いた会話の続きに head（無ければ iconHead）+ 'SUBJECT: ' + sheet + style + iconOut + negative を送る（1会話8枚まで。超えたら新しい会話に表の絵を添える）。道具は作業箱の batch.py（game_art.py の ec2-batch に乗る）",
+  "sheetHead": "Please draw a complete set of 12 menu icons for a cozy slow-life island game, all together in ONE image, arranged in a neat grid of 4 columns and 3 rows with generous empty space between the icons. The 12 icons must look like one family drawn by the same artist on the same day: exactly the same style, rendering, finish, light, view angle, line weight, number of colours and visual size. At the same time each icon's shape and main colour must stay clearly different from the others, so that each one can be told apart even when shrunk to 24 pixels.\nThe first attached image is the game's main character: icons 5 and 12 use HIS shoes (copy their shape and colours exactly). The second attached image is our pet cat Pipo: icon 8 is HIS face (copy his face exactly). Do not draw the character himself.",
+  "iconHead": "Now draw only this one icon from the set, alone, as one large icon. Keep it exactly as it is in the set you drew: the same design, shape, colours, proportions, rendering, finish, line weight and light. Only make it bigger and crisper.",
+  "style": "STYLE: polished, cute casual mobile-game menu icons. A smooth soft-vinyl 3D toy look with a gentle satin gloss: simple, chunky, plump shapes built from very few parts, every edge and corner generously rounded, no tiny details and no fine textures. Clean soft shading in two or three tones per colour, a soft white highlight on the upper left of each large surface and a faint light rim along the lower right edge. No outlines and no dark contour lines anywhere; parts are separated only by colour and light. Bright, clean, saturated colours that stay light and fresh, never neon, never muddy, never dull; black materials are drawn as a soft charcoal with cool blue-grey highlights, never flat pure black. Each icon uses at most 3 main colours plus white. Every drawn line inside an icon (check marks, stitching, laces, dotted paths, ribbon edges) uses one and the same bold stroke weight. The same light for every icon: key light from the upper left front, soft ambient fill.\nVIEW: every object slightly turned (about 20 degrees) and seen from a little above, so its front and a little of its top show; the cat face is seen from the front.",
+  "sheetOut": "OUTPUT: one landscape 1536x1024 PNG with a fully transparent background. Each icon is centred in its own grid cell and fills about 80% of the cell; no icon touches another and nothing is cropped. No ground, no shadows, no backdrop circles, no frames, no tiles, no grid lines, no labels, no numbers.",
+  "iconOut": "OUTPUT: one square 1024x1024 PNG with a fully transparent background. The object is centred and fills about 85% of the square in its widest or tallest direction; nothing is cropped. No ground, no shadow, no backdrop circle, no frame, no tile, no label.",
+  "negative": "NEGATIVE: no text, no letters, no numbers, no logos, no brand marks, no star patches, no writing of any kind. No people and no hands. No photorealism, no grain or noise, no felt or clay texture, no black or brown outlines, no pixel art, no flat vector look. No extra objects, no scenery, no sparkles or stars floating around the objects.",
+  "sheet": {
+   "v": "s1",
+   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21cad5-8ca8-83e8-b913-3da30c48de54",
+   "order": [
+    "level",
+    "daily",
+    "bag",
+    "wear",
+    "travel",
+    "cook",
+    "gourmet",
+    "pet",
+    "photo",
+    "route",
+    "howto",
+    "walk"
+   ],
+   "prompt_sha": "664c096e43",
+   "cut": "マスごとに重心のある塊（40px 以上）を集め、外接箱で切る。表の外周に掛かる画素 0"
+  },
+  "bake": "256×256 は物の長い辺 232px（余白 12px）× scale、128×128 は 116px（余白 6px）× scale。scale は見た目の重さをそろえる縮め（背 40px で不透明が 0.49 前後になるよう √(0.49 ÷ 素の不透明) を 0.88〜1 に丸める）。地の alpha 8 以下を 0 に。webp q85 method 6。表の1点は長い辺 250〜360px なので、どれも縮めるだけ（拡大しない）",
+  "review": "画面と同じ地の丸（table4.ts の ICON_GROUND4）に 84% で載せた 48px と 24px の一覧・地なしの同じ大きさ（lineup.py）・背 40px の白黒の影絵の重なり（IoU）・40px の平均色の ΔE2000",
   "reviewResult": {
-   "date": "2026-12-14（daily・bag・photo を v3 にしたあと）",
-   "how": "背 40px（256 の正方形の枠ごと縮める。表示と同じ）。影絵は alpha 128 以上、重なりは IoU（重なった画素 ÷ どちらかに在る画素）。平均色は alpha で重みを付け、ΔE2000（game_art.py の de2000）",
-   "mean_rgb_40px": {
-    "level": [
-     244,
-     184,
-     57
-    ],
-    "daily": [
-     231,
-     167,
-     106
-    ],
-    "bag": [
-     183,
-     92,
-     44
-    ],
-    "wear": [
-     137,
-     189,
-     154
-    ],
-    "travel": [
-     145,
-     107,
-     62
-    ],
-    "cook": [
-     221,
-     139,
-     85
-    ],
-    "gourmet": [
-     182,
-     193,
-     204
-    ],
-    "pet": [
-     198,
-     178,
-     183
-    ],
-    "photo": [
-     99,
-     97,
-     106
-    ],
-    "route": [
-     223,
-     189,
-     125
-    ],
-    "howto": [
-     230,
-     194,
-     226
-    ]
+   "date": "2026-12-16（v2 以降の一式）",
+   "fill40": {
+    "level": 0.489,
+    "daily": 0.484,
+    "bag": 0.487,
+    "wear": 0.461,
+    "travel": 0.481,
+    "cook": 0.456,
+    "gourmet": 0.486,
+    "pet": 0.497,
+    "photo": 0.489,
+    "route": 0.487,
+    "howto": 0.452
    },
    "closest_colour_de2000": [
     [
-     14.5,
+     23.7,
      "level",
+     "bag"
+    ],
+    [
+     23.7,
+     "travel",
      "route"
     ],
     [
-     18.7,
+     26.9,
      "bag",
-     "cook"
-    ],
-    [
-     19.2,
-     "daily",
-     "cook"
-    ],
-    [
-     26.4,
-     "daily",
-     "travel"
+     "pet"
     ],
     [
      27.8,
-     "level",
-     "daily"
+     "daily",
+     "bag"
     ]
    ],
    "most_overlapping_silhouette_iou": [
     [
-     0.823,
-     "gourmet",
-     "pet"
-    ],
-    [
-     0.818,
-     "route",
-     "howto"
-    ],
-    [
-     0.766,
-     "cook",
-     "pet"
-    ],
-    [
-     0.76,
-     "gourmet",
-     "route"
-    ],
-    [
-     0.756,
-     "cook",
-     "gourmet"
-    ]
-   ],
-   "redrawn_max_iou": [
-    [
-     0.587,
-     "level",
-     "daily"
-    ],
-    [
-     0.57,
-     "level",
-     "bag"
-    ],
-    [
-     0.562,
-     "bag",
-     "wear"
-    ]
-   ],
-   "note": "描き直した3点（デイリー依頼・持ち物・名所写真家）と、ほかのどの品との影絵の重なりも 0.59 以下（前は 0.82〜0.85）。描き直していない組では、美食家とペット・行き方と遊び方が 0.82 で残る（皿と猫の頭はどちらも丸、地図と本はどちらも横長の塊）"
-  },
-  "reviewResultBefore": {
-   "date": "2026-12-14",
-   "mean_rgb_40px": {
-    "level": [
-     243,
-     184,
-     56
-    ],
-    "daily": [
-     231,
-     174,
-     135
-    ],
-    "bag": [
-     180,
-     87,
-     45
-    ],
-    "wear": [
-     137,
-     189,
-     154
-    ],
-    "travel": [
-     144,
-     106,
-     61
-    ],
-    "cook": [
-     221,
-     138,
-     84
-    ],
-    "gourmet": [
-     182,
-     193,
-     204
-    ],
-    "pet": [
-     198,
-     177,
-     183
-    ],
-    "photo": [
-     98,
-     99,
-     105
-    ],
-    "route": [
-     223,
-     188,
-     125
-    ],
-    "howto": [
-     229,
-     193,
-     226
-    ]
-   },
-   "closest_colour_de2000": [
-    [
-     9.7,
-     0.6,
-     "level",
-     "route"
-    ],
-    [
-     10.1,
-     0.75,
-     "daily",
-     "cook"
-    ],
-    [
-     11.1,
-     0.71,
-     "daily",
-     "route"
-    ],
-    [
-     11.7,
-     0.65,
-     "pet",
-     "howto"
-    ],
-    [
-     13.8,
-     0.76,
-     "bag",
-     "travel"
-    ]
-   ],
-   "most_overlapping_silhouette_iou": [
-    [
-     39.7,
-     0.85,
-     "bag",
-     "gourmet"
-    ],
-    [
-     25.4,
-     0.84,
-     "daily",
-     "bag"
-    ],
-    [
-     26.0,
-     0.82,
-     "daily",
-     "gourmet"
-    ],
-    [
-     14.3,
-     0.82,
-     "gourmet",
-     "pet"
-    ],
-    [
-     39.8,
-     0.82,
+     0.845,
      "photo",
      "route"
+    ],
+    [
+     0.842,
+     "gourmet",
+     "photo"
+    ],
+    [
+     0.831,
+     "photo",
+     "howto"
+    ],
+    [
+     0.824,
+     "level",
+     "daily"
     ]
    ],
-   "note": "平均色で 10 を下回るのは 島民レベルと行き方（9.7。金のロゼットと地図で形も色の組も違う。行き方は下の小さなボタン）だけ。白黒の形だけで見ると、デイリー依頼・持ち物・名所写真家が角の丸い箱で近い（色が珊瑚・茶・紺で分かれる）",
-   "note_v3": "v2 の11点で測った数（2026-12-14 の最初の見直し。測り方の細部の記録は無いので、数は同じ表の中で比べる。v3 のあとの数は reviewResult）"
+   "note": "平均色のいちばん近い組は ΔE2000 23.7（前の一式は 14.5）。影絵の重なりは前と同じ 0.85 前後が残る（カメラ・地図・本はどれも横長の塊）が、どの組も主な色が違い（紫・生成りと赤・空色）、24px の一覧で見分けられた"
+  },
+  "previous": {
+   "head": "Please draw one menu icon for a cozy slow-life game. It is one of a set of 11 icons that must look like one family (same style, light, view and size), while each icon's shape and colour stay clearly different from the others.\n\n",
+   "common": "STYLE: a hand-made stylized 3D miniature, like a small painted toy or a clay-and-felt figurine: soft, rounded, chunky forms with readable materials. No outlines and no dark contour lines anywhere; shapes are separated only by colour and light. Soft ambient light with a warm bounce; key light from the upper left front, a faint cool fill from the back right; every surface has a gentle vertical gradient, slightly lighter at the top. Bright, clean, cheerful colours with high saturation and high brightness together, never neon, never muddy, never dark. All corners and edges softly rounded; no sharp transitions. At most 4 main colour regions.\nVIEW: the same view for every icon in this set: a three-quarter front view, the object turned about 25 degrees to the right and seen from slightly above, so its front and a little of its top and one side are visible.\nCOMPOSITION: exactly one main object (small attached parts are fine), centred, filling about 80% of the square image in its widest or tallest direction, nothing cropped. A bold, simple silhouette that is still recognisable when the icon is shrunk to 40 pixels.\nOUTPUT: a square 1024x1024 PNG with a fully transparent background. No ground, no contact shadow, no drop shadow, no backdrop circle, no frame, no badge plate or tile behind the object.\nNEGATIVE: no text, no letters, no numbers, no logos, no symbols made of characters, no writing of any kind. No people, no hands, no faces unless the subject is an animal. No photorealism, no grain or noise texture, no harsh specular highlights, no black or brown outlines, no pixel art, no flat vector-icon look. No second object, no scenery around the object.",
+   "refPreface": "The two attached images are icons already finished for this same set. Match their style, materials, light, colour brightness, finish and size exactly, but draw only the new subject below.",
+   "reviewResult": {
+    "date": "2026-12-14（daily・bag・photo を v3 にしたあと）",
+    "how": "背 40px（256 の正方形の枠ごと縮める。表示と同じ）。影絵は alpha 128 以上、重なりは IoU（重なった画素 ÷ どちらかに在る画素）。平均色は alpha で重みを付け、ΔE2000（game_art.py の de2000）",
+    "mean_rgb_40px": {
+     "level": [
+      244,
+      184,
+      57
+     ],
+     "daily": [
+      231,
+      167,
+      106
+     ],
+     "bag": [
+      183,
+      92,
+      44
+     ],
+     "wear": [
+      137,
+      189,
+      154
+     ],
+     "travel": [
+      145,
+      107,
+      62
+     ],
+     "cook": [
+      221,
+      139,
+      85
+     ],
+     "gourmet": [
+      182,
+      193,
+      204
+     ],
+     "pet": [
+      198,
+      178,
+      183
+     ],
+     "photo": [
+      99,
+      97,
+      106
+     ],
+     "route": [
+      223,
+      189,
+      125
+     ],
+     "howto": [
+      230,
+      194,
+      226
+     ]
+    },
+    "closest_colour_de2000": [
+     [
+      14.5,
+      "level",
+      "route"
+     ],
+     [
+      18.7,
+      "bag",
+      "cook"
+     ],
+     [
+      19.2,
+      "daily",
+      "cook"
+     ],
+     [
+      26.4,
+      "daily",
+      "travel"
+     ],
+     [
+      27.8,
+      "level",
+      "daily"
+     ]
+    ],
+    "most_overlapping_silhouette_iou": [
+     [
+      0.823,
+      "gourmet",
+      "pet"
+     ],
+     [
+      0.818,
+      "route",
+      "howto"
+     ],
+     [
+      0.766,
+      "cook",
+      "pet"
+     ],
+     [
+      0.76,
+      "gourmet",
+      "route"
+     ],
+     [
+      0.756,
+      "cook",
+      "gourmet"
+     ]
+    ],
+    "redrawn_max_iou": [
+     [
+      0.587,
+      "level",
+      "daily"
+     ],
+     [
+      0.57,
+      "level",
+      "bag"
+     ],
+     [
+      0.562,
+      "bag",
+      "wear"
+     ]
+    ],
+    "note": "描き直した3点（デイリー依頼・持ち物・名所写真家）と、ほかのどの品との影絵の重なりも 0.59 以下（前は 0.82〜0.85）。描き直していない組では、美食家とペット・行き方と遊び方が 0.82 で残る（皿と猫の頭はどちらも丸、地図と本はどちらも横長の塊）"
+   },
+   "reviewResultBefore": {
+    "date": "2026-12-14",
+    "mean_rgb_40px": {
+     "level": [
+      243,
+      184,
+      56
+     ],
+     "daily": [
+      231,
+      174,
+      135
+     ],
+     "bag": [
+      180,
+      87,
+      45
+     ],
+     "wear": [
+      137,
+      189,
+      154
+     ],
+     "travel": [
+      144,
+      106,
+      61
+     ],
+     "cook": [
+      221,
+      138,
+      84
+     ],
+     "gourmet": [
+      182,
+      193,
+      204
+     ],
+     "pet": [
+      198,
+      177,
+      183
+     ],
+     "photo": [
+      98,
+      99,
+      105
+     ],
+     "route": [
+      223,
+      188,
+      125
+     ],
+     "howto": [
+      229,
+      193,
+      226
+     ]
+    },
+    "closest_colour_de2000": [
+     [
+      9.7,
+      0.6,
+      "level",
+      "route"
+     ],
+     [
+      10.1,
+      0.75,
+      "daily",
+      "cook"
+     ],
+     [
+      11.1,
+      0.71,
+      "daily",
+      "route"
+     ],
+     [
+      11.7,
+      0.65,
+      "pet",
+      "howto"
+     ],
+     [
+      13.8,
+      0.76,
+      "bag",
+      "travel"
+     ]
+    ],
+    "most_overlapping_silhouette_iou": [
+     [
+      39.7,
+      0.85,
+      "bag",
+      "gourmet"
+     ],
+     [
+      25.4,
+      0.84,
+      "daily",
+      "bag"
+     ],
+     [
+      26.0,
+      0.82,
+      "daily",
+      "gourmet"
+     ],
+     [
+      14.3,
+      0.82,
+      "gourmet",
+      "pet"
+     ],
+     [
+      39.8,
+      0.82,
+      "photo",
+      "route"
+     ]
+    ],
+    "note": "平均色で 10 を下回るのは 島民レベルと行き方（9.7。金のロゼットと地図で形も色の組も違う。行き方は下の小さなボタン）だけ。白黒の形だけで見ると、デイリー依頼・持ち物・名所写真家が角の丸い箱で近い（色が珊瑚・茶・紺で分かれる）",
+    "note_v3": "v2 の11点で測った数（2026-12-14 の最初の見直し。測り方の細部の記録は無いので、数は同じ表の中で比べる。v3 のあとの数は reviewResult）"
+   },
+   "note": "v1〜v3（2026-12-14、粘土とフェルトの立体の画風で1点ずつ描いた一式）の頼み文と測った数。オーナーに『ブサイク』と言われて画風ごと描き直した（#384）"
   }
  },
  "icons": {
   "level": {
    "label": "島民レベル",
-   "v": "v1",
-   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202366-b970-83ec-a0d8-ebe25a0d8d8b",
-   "subject": "a round award rosette (a ribbon medal): a scalloped pleated ribbon ring around a big raised gold five-pointed star in the centre, with two short ribbon tails hanging below. Main colours gold and warm marigold yellow, with a little cream. This icon means 'island resident level'.",
-   "prompt_sha": "8c43dc8f89",
+   "v": "v2",
+   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21cad5-8ca8-83e8-b913-3da30c48de54",
+   "subject": "ISLAND RESIDENT LEVEL: a round gold medal with a big raised five-pointed star in its centre, and two short, wide cherry-red ribbon tails hanging down below the medal. Colours: warm gold and cherry red.",
+   "from": "表 s1 の 1 番（1行目 1列目）",
    "files": [
     "site/public/game/ui/menu4/level.webp",
     "site/public/game/ui/menu4/level-128.webp"
    ],
-   "scale": 1.0
+   "scale": 0.965,
+   "history": [
+    {
+     "v": "v1",
+     "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202366-b970-83ec-a0d8-ebe25a0d8d8b",
+     "subject": "a round award rosette (a ribbon medal): a scalloped pleated ribbon ring around a big raised gold five-pointed star in the centre, with two short ribbon tails hanging below. Main colours gold and warm marigold yellow, with a little cream. This icon means 'island resident level'.",
+     "adopted": false,
+     "why": "2026-12-16 画風ごと描き直し（#384）"
+    }
+   ]
   },
   "daily": {
    "label": "デイリー依頼",
-   "v": "v3",
-   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b203ad3-0100-83e8-a56f-dea1146638ae",
-   "subject": "a tall, narrow paper request scroll hanging straight down, fully unrolled, about twice as tall as it is wide: a thick round coral-red wooden roller across the top and another across the bottom (both rollers stick out a little on each side), a short coral-red hanging cord in a small loop above the top roller, and on the pale peach paper three big bright green check marks stacked in one column. No numbers, no letters, no lines of writing, no grid, no boxes. Coral red and pale peach are the main colours, with the green checks. This icon means 'daily requests'.",
-   "prompt_sha": "aae46d100b",
+   "v": "v4",
+   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21cad5-8ca8-83e8-b913-3da30c48de54",
+   "subject": "DAILY REQUESTS: a small tear-off day-calendar pad standing upright, a thick stack of white pages under a wide coral-red top binding with two rings, and one big bold green check mark on the front page. No numbers. Colours: coral red, white and fresh green.",
+   "from": "表 s1 の 2 番（1行目 2列目）",
    "files": [
     "site/public/game/ui/menu4/daily.webp",
     "site/public/game/ui/menu4/daily-128.webp"
    ],
-   "scale": 1.0,
-   "why": "v2（日めくりの台紙）は背 40px の白黒の影絵が角の丸い四角で、持ち物・美食家と重なりが 0.82〜0.84 あった（2026-12-14 オーナーの指摘「見分けにくい」）。縦に長い掛け軸の依頼書（上下の巻き軸・吊りひも・緑のチェック3つ）にして、影絵を細長い「工」の形に離した。色は珊瑚の赤と淡い桃のまま",
+   "scale": 0.886,
    "history": [
     {
      "v": "v1",
@@ -306,21 +403,27 @@
      "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202731-18cc-83ec-a1f2-e43db96e53e9",
      "subject": "a single tear-off day-calendar pad standing upright: a stack of white paper sheets on a thick coral-red backing board that shows clearly around the sides and bottom, with a wide coral-red binding strip and two rings across the top, and on the front sheet one big bright green check mark. No numbers, no letters, no grid. Coral red should be the dominant colour, with white sheets and the green check. This icon means 'daily requests'.",
      "adopted": false
+    },
+    {
+     "v": "v3",
+     "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b203ad3-0100-83e8-a56f-dea1146638ae",
+     "subject": "a tall, narrow paper request scroll hanging straight down, fully unrolled, about twice as tall as it is wide: a thick round coral-red wooden roller across the top and another across the bottom (both rollers stick out a little on each side), a short coral-red hanging cord in a small loop above the top roller, and on the pale peach paper three big bright green check marks stacked in one column. No numbers, no letters, no lines of writing, no grid, no boxes. Coral red and pale peach are the main colours, with the green checks. This icon means 'daily requests'.",
+     "adopted": false,
+     "why": "2026-12-16 画風ごと描き直し（#384）"
     }
    ]
   },
   "bag": {
    "label": "持ち物",
-   "v": "v3",
-   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b203ad3-0100-83e8-a56f-dea1146638ae",
-   "subject": "a soft leather satchel bag with one wide, thick leather shoulder strap that rises from both upper corners of the bag and arches high above it in a big round loop, so the strap loop is about as tall as the bag itself and there is a big open gap between the strap and the top of the bag. The bag body is low and wide with rounded bottom corners, a front flap and one brass buckle. Main colour a rich, deep caramel brown leather (darker and less orange than copper, like milk chocolate caramel), with cream stitching; the strap in the same leather. This icon means 'inventory'.",
-   "prompt_sha": "78b410609b",
+   "v": "v4",
+   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21cad5-8ca8-83e8-b913-3da30c48de54",
+   "subject": "INVENTORY: a soft leather satchel bag, low and wide, with a rounded front flap, one round brass buckle and a thick leather strap that arches high above the bag in a big open loop. Colour: warm caramel brown leather with a brass buckle.",
+   "from": "表 s1 の 3 番（1行目 3列目）",
    "files": [
     "site/public/game/ui/menu4/bag.webp",
     "site/public/game/ui/menu4/bag-128.webp"
    ],
-   "scale": 1.0,
-   "why": "v2（丸いリュック）は影絵が丸い塊で、美食家の皿と重なりが 0.85、デイリー依頼と 0.84 あった。太い肩ひもが鞄の上に大きく輪を描く革の鞄にして、上半分が抜けた輪の影絵にした。色は濃いキャラメルの革のまま",
+   "scale": 0.984,
    "history": [
     {
      "v": "v1",
@@ -333,99 +436,146 @@
      "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202731-18cc-83ec-a1f2-e43db96e53e9",
      "subject": "a rounded leather backpack with a front pocket, a flap with one brass buckle, a top carry loop and two shoulder straps visible at the back. Plump and soft, not a briefcase. Main colour a rich, deep caramel brown leather (darker and less orange than copper, like milk chocolate caramel), with cream stitching; the front pocket in the same leather. This icon means 'inventory'.",
      "adopted": false
+    },
+    {
+     "v": "v3",
+     "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b203ad3-0100-83e8-a56f-dea1146638ae",
+     "subject": "a soft leather satchel bag with one wide, thick leather shoulder strap that rises from both upper corners of the bag and arches high above it in a big round loop, so the strap loop is about as tall as the bag itself and there is a big open gap between the strap and the top of the bag. The bag body is low and wide with rounded bottom corners, a front flap and one brass buckle. Main colour a rich, deep caramel brown leather (darker and less orange than copper, like milk chocolate caramel), with cream stitching; the strap in the same leather. This icon means 'inventory'.",
+     "adopted": false,
+     "why": "2026-12-16 画風ごと描き直し（#384）"
     }
    ]
   },
   "wear": {
    "label": "着せ替え",
-   "v": "v1",
-   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202366-b970-83ec-a0d8-ebe25a0d8d8b",
-   "subject": "a wooden coat hanger with a chunky knitted sweater hanging on it and a striped knitted scarf draped over the hanger's shoulder. The sweater is clearly a sweater (two sleeves). Main colour turquoise with cream accents. This icon means 'outfit / dress-up'.",
-   "prompt_sha": "e7cef83ca4",
+   "v": "v2",
+   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21cad5-8ca8-83e8-b913-3da30c48de54",
+   "subject": "DRESS-UP: a plain short-sleeved T-shirt hanging on a small light wooden clothes hanger, with the hanger's round hook showing above the collar. Colours: mint teal shirt and light wood.",
+   "from": "表 s1 の 4 番（1行目 4列目）",
    "files": [
     "site/public/game/ui/menu4/wear.webp",
     "site/public/game/ui/menu4/wear-128.webp"
    ],
-   "scale": 1.0
+   "scale": 1.0,
+   "history": [
+    {
+     "v": "v1",
+     "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202366-b970-83ec-a0d8-ebe25a0d8d8b",
+     "subject": "a wooden coat hanger with a chunky knitted sweater hanging on it and a striped knitted scarf draped over the hanger's shoulder. The sweater is clearly a sweater (two sleeves). Main colour turquoise with cream accents. This icon means 'outfit / dress-up'.",
+     "adopted": false,
+     "why": "2026-12-16 画風ごと描き直し（#384）"
+    }
+   ]
   },
   "travel": {
    "label": "旅歩き",
-   "v": "v2",
-   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202731-18cc-83ec-a1f2-e43db96e53e9",
-   "subject": "one lace-up trekking boot standing at three-quarter view, with bright red laces, a chunky rubber sole and a few soft little lumps of snow on the toe. The leather upper is almost entirely forest green; ochre only as a thin collar at the top and a small toe cap; the sole is thin and dark. Forest green must be the clearly dominant colour. This icon means 'travel walking'.",
-   "prompt_sha": "6c568e70fc",
+   "v": "v3",
+   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21cad5-8ca8-83e8-b913-3da30c48de54",
+   "subject": "TRAVEL WALKING: ONE of the character's high-top canvas sneakers, seen from the side and turned a little toward the viewer: black canvas upper, white rubber toe cap, white rubber sole and white laces, exactly like the shoes in the first attached image. A small bright yellow paper luggage tag hangs from its laces on a short string.",
+   "from": "表 s1 の 5 番（2行目 1列目）",
    "files": [
     "site/public/game/ui/menu4/travel.webp",
     "site/public/game/ui/menu4/travel-128.webp"
    ],
-   "scale": 0.933,
-   "why": "v1 は黄土が多く平均色が茶になり、名所写真家と ΔE2000 6.5。森の緑を主にした",
+   "scale": 1.0,
    "history": [
     {
      "v": "v1",
      "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202366-b970-83ec-a0d8-ebe25a0d8d8b",
      "subject": "one lace-up trekking boot standing at three-quarter view, with bright red laces, a chunky rubber sole and a few soft little lumps of snow on the toe. Main colours forest green and ochre, red laces. This icon means 'travel walking'.",
      "adopted": false
+    },
+    {
+     "v": "v2",
+     "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202731-18cc-83ec-a1f2-e43db96e53e9",
+     "subject": "one lace-up trekking boot standing at three-quarter view, with bright red laces, a chunky rubber sole and a few soft little lumps of snow on the toe. The leather upper is almost entirely forest green; ochre only as a thin collar at the top and a small toe cap; the sole is thin and dark. Forest green must be the clearly dominant colour. This icon means 'travel walking'.",
+     "adopted": false,
+     "why": "2026-12-16 画風ごと描き直し（#384）"
     }
-   ]
+   ],
+   "why": "オーナーの指摘 #384 ⑧: 旅歩きはあやとのキャラクターの靴（黒のハイカットのキャンバス地・白いつま先と底と紐）。島を歩く（walk）と分けるため、こちらは片方に黄色い荷札を付けた"
   },
   "cook": {
    "label": "クッキング",
-   "v": "v1",
-   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202366-b970-83ec-a0d8-ebe25a0d8d8b",
-   "subject": "a copper two-handled cooking pot with its lid lifted a little, soft white steam curling out, and a ladle resting against it. Main colour warm copper orange. This icon means 'cooking'.",
-   "prompt_sha": "cfbfcc2b26",
+   "v": "v2",
+   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21cad5-8ca8-83e8-b913-3da30c48de54",
+   "subject": "COOKING: a round, chunky cooking pot with a lid and two small side handles, and one small soft white puff of steam above the lid. Colours: tomato red pot with a cream lid knob.",
+   "from": "表 s1 の 6 番（2行目 2列目）",
    "files": [
     "site/public/game/ui/menu4/cook.webp",
     "site/public/game/ui/menu4/cook-128.webp"
    ],
-   "scale": 0.974
+   "scale": 1.0,
+   "history": [
+    {
+     "v": "v1",
+     "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202366-b970-83ec-a0d8-ebe25a0d8d8b",
+     "subject": "a copper two-handled cooking pot with its lid lifted a little, soft white steam curling out, and a ladle resting against it. Main colour warm copper orange. This icon means 'cooking'.",
+     "adopted": false,
+     "why": "2026-12-16 画風ごと描き直し（#384）"
+    }
+   ]
   },
   "gourmet": {
    "label": "美食家",
-   "v": "v1",
-   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202366-b970-83ec-a0d8-ebe25a0d8d8b",
-   "subject": "a round white plate with a blue rim seen from slightly above, with a fork and a knife crossed on it in an X, and two tiny sparkle stars next to the plate. The plate is empty. Main colours blue and white with silver cutlery. This icon means 'gourmet (tasting dishes)'.",
-   "prompt_sha": "5350d88c8c",
+   "v": "v2",
+   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21cad5-8ca8-83e8-b913-3da30c48de54",
+   "subject": "GOURMET (tasting dishes): a round white plate with a wide cobalt-blue rim, with a silver fork and a silver knife crossed in an X over it. The plate is empty. Colours: white, cobalt blue and silver.",
+   "from": "表 s1 の 7 番（2行目 3列目）",
    "files": [
     "site/public/game/ui/menu4/gourmet.webp",
     "site/public/game/ui/menu4/gourmet-128.webp"
    ],
-   "scale": 0.916
+   "scale": 0.885,
+   "history": [
+    {
+     "v": "v1",
+     "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202366-b970-83ec-a0d8-ebe25a0d8d8b",
+     "subject": "a round white plate with a blue rim seen from slightly above, with a fork and a knife crossed on it in an X, and two tiny sparkle stars next to the plate. The plate is empty. Main colours blue and white with silver cutlery. This icon means 'gourmet (tasting dishes)'.",
+     "adopted": false,
+     "why": "2026-12-16 画風ごと描き直し（#384）"
+    }
+   ]
   },
   "pet": {
    "label": "ペット",
-   "v": "v2",
-   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202c21-3ed4-83e8-ab1c-5d471388a75f",
-   "subject": "the head of a cute kitten seen from the front: a big round face with two big shiny eyes and a small smile, pointy ears, wearing a red collar with a little gold bell. Just the head and collar, no body. Fur in cool silver-blue grey with soft darker grey tabby stripes and a white muzzle; not warm or beige. This icon means 'pet'.",
-   "prompt_sha": "798ebfb184",
+   "v": "v3",
+   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21cad5-8ca8-83e8-b913-3da30c48de54",
+   "subject": "PET: the face of our black cat Pipo from the second attached image, seen from the front: a big round head with soft black fur, two big round golden-yellow eyes with white shines, pink inner ears, a small pink nose and an open happy smile with one tiny fang. Just the head, no body, no clothes, no scarf.",
+   "from": "表 s1 の 8 番（2行目 4列目）",
    "files": [
     "site/public/game/ui/menu4/pet.webp",
     "site/public/game/ui/menu4/pet-128.webp"
    ],
-   "scale": 0.946,
-   "why": "v1 の暖かい灰が遊び方・デイリー依頼と平均色で寄った。青みの銀灰の縞にした",
+   "scale": 0.986,
    "history": [
     {
      "v": "v1",
      "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202366-b970-83ec-a0d8-ebe25a0d8d8b",
      "subject": "the head of a cute kitten seen from the front: a big round face with two big shiny eyes and a small smile, pointy ears, wearing a red collar with a little gold bell. Just the head and collar, no body. Main colours light grey and white fur. This icon means 'pet'.",
      "adopted": false
+    },
+    {
+     "v": "v2",
+     "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202c21-3ed4-83e8-ab1c-5d471388a75f",
+     "subject": "the head of a cute kitten seen from the front: a big round face with two big shiny eyes and a small smile, pointy ears, wearing a red collar with a little gold bell. Just the head and collar, no body. Fur in cool silver-blue grey with soft darker grey tabby stripes and a white muzzle; not warm or beige. This icon means 'pet'.",
+     "adopted": false,
+     "why": "2026-12-16 画風ごと描き直し（#384）"
     }
-   ]
+   ],
+   "why": "オーナーの指摘 #384 ⑨: ペットはピポ（黒猫・大きな金色の目・桃色の耳・笑った口と小さな牙）の顔"
   },
   "photo": {
    "label": "名所写真家",
-   "v": "v3",
-   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b203ad3-0100-83e8-a56f-dea1146638ae",
-   "subject": "a classic vintage camera with a big round lens facing toward the viewer, mounted on top of a tall tripod with three long, sturdy legs that spread wide apart at the bottom, with open space between the legs; the tripod is clearly taller than the camera. The camera body is mostly deep navy blue leather; brass appears only as a thin top plate, a small shutter button and a thin ring around the lens; the lens glass is dark blue. The tripod legs are slim and painted the same deep navy blue, with small brass feet. Navy blue must be the clearly dominant colour. This icon means 'landmark photographer'.",
-   "prompt_sha": "ce5108b201",
+   "v": "v4",
+   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21cad5-8ca8-83e8-b913-3da30c48de54",
+   "subject": "LANDMARK PHOTOGRAPHER: a chunky vintage camera with a big round dark lens facing the viewer, a silver top plate and a small shutter button. Body colour: soft lilac purple.",
+   "from": "表 s1 の 9 番（3行目 1列目）",
    "files": [
     "site/public/game/ui/menu4/photo.webp",
     "site/public/game/ui/menu4/photo-128.webp"
    ],
-   "scale": 1.0,
-   "why": "v2（正面のカメラ）は影絵が横長の箱で、行き方の地図と重なりが 0.82 あった。三脚に載せたカメラにして、脚の開いた背の高い影絵にした。三脚も紺に塗り、紺が主の色のまま",
+   "scale": 0.933,
    "history": [
     {
      "v": "v1",
@@ -438,50 +588,96 @@
      "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202731-18cc-83ec-a1f2-e43db96e53e9",
      "subject": "a classic vintage camera with a big round lens facing toward the viewer at three-quarter angle. The body is mostly deep navy blue leather; brass appears only as a thin top plate, a small shutter button and a thin ring around the lens; the lens glass is dark blue. Navy blue must be the clearly dominant colour. This icon means 'landmark photographer'.",
      "adopted": false
+    },
+    {
+     "v": "v3",
+     "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b203ad3-0100-83e8-a56f-dea1146638ae",
+     "subject": "a classic vintage camera with a big round lens facing toward the viewer, mounted on top of a tall tripod with three long, sturdy legs that spread wide apart at the bottom, with open space between the legs; the tripod is clearly taller than the camera. The camera body is mostly deep navy blue leather; brass appears only as a thin top plate, a small shutter button and a thin ring around the lens; the lens glass is dark blue. The tripod legs are slim and painted the same deep navy blue, with small brass feet. Navy blue must be the clearly dominant colour. This icon means 'landmark photographer'.",
+     "adopted": false,
+     "why": "2026-12-16 画風ごと描き直し（#384）"
     }
    ]
   },
   "route": {
    "label": "行き方",
-   "v": "v1",
-   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202731-18cc-83ec-a1f2-e43db96e53e9",
-   "subject": "a folded paper map (three panels, slightly open, with simple soft green and blue areas and a dotted path, no words) with a big red location pin stuck into it. Main colours parchment beige and red. This icon means 'how to get there'.",
-   "prompt_sha": "f06378f2fe",
+   "v": "v2",
+   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21cad5-8ca8-83e8-b913-3da30c48de54",
+   "subject": "HOW TO GET THERE: a folded paper map with three panels, slightly open, showing simple soft green and blue areas and a dotted red path, with a big red location pin stuck into it. Colours: parchment beige, red and soft green.",
+   "from": "表 s1 の 10 番（3行目 2列目）",
    "files": [
     "site/public/game/ui/menu4/route.webp",
     "site/public/game/ui/menu4/route-128.webp"
    ],
-   "scale": 0.969,
-   "why": "緑を抜いた v2（青い水）はデイリー依頼と平均色が ΔE2000 3.6 まで寄ったので、v1 に戻した（v1 とデイリー依頼 v2 は 11.1）",
+   "scale": 0.94,
    "history": [
     {
      "v": "v2",
      "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202731-18cc-83ec-a1f2-e43db96e53e9",
      "subject": "a folded paper map (three panels, slightly open, made of warm parchment beige paper with a few pale blue water areas and a dotted red path, no green, no words) with a big red location pin stuck into it. Main colours parchment beige and red. This icon means 'how to get there'.",
      "adopted": false
+    },
+    {
+     "v": "v1",
+     "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202731-18cc-83ec-a1f2-e43db96e53e9",
+     "subject": "a folded paper map (three panels, slightly open, with simple soft green and blue areas and a dotted path, no words) with a big red location pin stuck into it. Main colours parchment beige and red. This icon means 'how to get there'.",
+     "adopted": false,
+     "why": "2026-12-16 画風ごと描き直し（#384）"
     }
    ]
   },
   "howto": {
    "label": "遊び方",
-   "v": "v2",
-   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202c21-3ed4-83e8-ab1c-5d471388a75f",
-   "subject": "a small open guide book with a thick lilac (wisteria purple) cover that shows as a wide border around the pages and along the spine, pale lilac-tinted pages that show only soft lilac and pink blocks (no writing, no pictures of places), a lilac ribbon bookmark hanging out, and two tiny pale sparkle stars above it. Lilac purple must be the clearly dominant colour. This icon means 'how to play'.",
-   "prompt_sha": "a87b3cd2bf",
+   "v": "v3",
+   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21cad5-8ca8-83e8-b913-3da30c48de54",
+   "subject": "HOW TO PLAY: a small open guide book with a thick sky-blue cover that shows around the pages, cream pages with only soft coloured blocks (no writing), and a red ribbon bookmark hanging out. Colours: sky blue, cream and red.",
+   "from": "表 s1 の 11 番（3行目 3列目）",
    "files": [
     "site/public/game/ui/menu4/howto.webp",
     "site/public/game/ui/menu4/howto-128.webp"
    ],
-   "scale": 0.981,
-   "why": "v1 はクリームの頁が大半で、平均色がペット・デイリー依頼と寄った。藤色の表紙を広く見せ、頁も藤色に寄せた",
+   "scale": 1.0,
    "history": [
     {
      "v": "v1",
      "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202731-18cc-83ec-a1f2-e43db96e53e9",
      "subject": "a small open guide book standing slightly open, with a ribbon bookmark hanging out and two tiny sparkle stars above it. The pages show only soft coloured blocks, no writing. Main colour lilac / wisteria purple with cream pages. This icon means 'how to play'.",
      "adopted": false
+    },
+    {
+     "v": "v2",
+     "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b202c21-3ed4-83e8-ab1c-5d471388a75f",
+     "subject": "a small open guide book with a thick lilac (wisteria purple) cover that shows as a wide border around the pages and along the spine, pale lilac-tinted pages that show only soft lilac and pink blocks (no writing, no pictures of places), a lilac ribbon bookmark hanging out, and two tiny pale sparkle stars above it. Lilac purple must be the clearly dominant colour. This icon means 'how to play'.",
+     "adopted": false,
+     "why": "2026-12-16 画風ごと描き直し（#384）"
     }
    ]
+  },
+  "walk": {
+   "label": "島を歩く",
+   "v": "v1",
+   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21cad5-8ca8-83e8-b913-3da30c48de54",
+   "subject": "WALK THE ISLAND: a PAIR of the same black high-top canvas sneakers as icon 5 (the character's shoes in the first attached image), shown mid-step: one shoe flat, the other just behind it with its heel lifted, as if walking. No luggage tag.",
+   "from": "表 s1 の 12 番（3行目 4列目）",
+   "files": [
+    "site/public/game/ui/menu4/walk.webp",
+    "site/public/game/ui/menu4/walk-128.webp"
+   ],
+   "scale": 1.0,
+   "why": "オーナーの指摘 #384 ⑧: 島を歩くもあやとの靴。両足で一歩踏み出す形にして、旅歩き（片方・荷札）と分けた。表紙の HUD（GameLive.tsx の WalkArt）の差し替え用"
+  },
+  "look": {
+   "label": "見わたす",
+   "v": "v1",
+   "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b21cad5-8ca8-83e8-b913-3da30c48de54",
+   "subject": "LOOK OUT OVER THE ISLAND: a hand-held brass spyglass telescope, fully extended into three sections, pointing up to the upper right, with a red leather grip band and a big round glass lens at the wide end. Colours: warm brass gold, red and pale blue glass.",
+   "head": "Now draw ONE MORE icon for this same set, alone, as one large icon. It must look like it belongs to the 12 icons you just drew: exactly the same style, rendering, finish, line weight, light, view angle and number of colours. Make its shape and colours clearly different from the 12 icons.",
+   "from": "同じ会話の続きで1点（表の外）",
+   "files": [
+    "site/public/game/ui/menu4/look.webp",
+    "site/public/game/ui/menu4/look-128.webp"
+   ],
+   "scale": 1.0,
+   "why": "オーナーの指摘 #384 ④: 見わたすを戻すときの絵は双眼鏡でなく望遠鏡。島の HUD の差し替え用（C1 が置く）"
   }
  }
 }

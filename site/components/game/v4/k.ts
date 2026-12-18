@@ -55,13 +55,13 @@ export type CookK = {
 };
 
 export const COOK_K: CookK = {
-  baseSec: 80,
+  baseSec: 50,
   perSignalSec: 10,
-  signalsByLevel: [1, 1, 1, 1, 1, 4],
+  signalsByLevel: [1, 1, 1, 1, 1, 1],
   graceSec: 3,
   widenLv2: 0.2,
   widenLv10: 0.5,
-  stoves: 3,
+  stoves: 1,
   starDist: [0.3, 0.35, 0.25, 0.07, 0.03],
   highPerLevel: 0.015,
 };
@@ -123,10 +123,10 @@ export type Knob = { key: string; k: string; label: string; min: number; max: nu
 
 /** 仮の範囲（数値の仕様 表2-1 の「仮の範囲」）。範囲の書いていない値は、試作で触れる広さに置いた */
 export const COOK_KNOBS: readonly Knob[] = [
-  { key: "baseSec", k: "K-68", label: "1品の長さの土台", min: 80, max: 120, step: 5, unit: "秒" },
+  { key: "baseSec", k: "K-68", label: "1品の長さの土台", min: 40, max: 120, step: 5, unit: "秒" },
   { key: "perSignalSec", k: "K-68", label: "合図1つで足す長さ", min: 5, max: 20, step: 1, unit: "秒" },
   { key: "graceSec", k: "K-69", label: "合図が出ているあいだ（Lv1）", min: 2.5, max: 4, step: 0.1, unit: "秒" },
-  { key: "stoves", k: "K-70", label: "並べるコンロ", min: 3, max: 6, step: 1, unit: "台" },
+  { key: "stoves", k: "K-70", label: "並べるコンロ", min: 1, max: 6, step: 1, unit: "台" },
 ];
 
 export const PHOTO_KNOBS: readonly Knob[] = [

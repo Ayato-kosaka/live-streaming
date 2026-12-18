@@ -59,6 +59,21 @@ def main() -> int:
         line, ok = cc.report(Path(d) / "none.txt")
         if ok:
             bad.append("写しが無いのに印ありと言った")
+        # --strict（毎晩の書き戻しの関所）: 欠けていれば 1、揃っていれば 0。付けなければいつも 0
+        import contextlib, io
+        def code(*args: str) -> int:
+            with contextlib.redirect_stdout(io.StringIO()):
+                return cc.main(["cookie_check.py", *args])
+        p.write_text("\n".join(row(".youtube.com", n) for n in cc.LOGIN_NAMES) + "\n")
+        if code("--strict", str(p)) != 0:
+            bad.append("--strict: 揃った写しを書き戻させない")
+        p.write_text(row(".youtube.com", "SID") + "\n")
+        if code("--strict", str(p)) != 1:
+            bad.append("--strict: 欠けた写しを書き戻させる")
+        if code(str(p)) != 0:
+            bad.append("--strict を付けないのに 0 以外を返した（取り込みの形が変わる）")
+        if code("--strict", str(Path(d) / "none.txt")) != 1:
+            bad.append("--strict: 写しが無いのに書き戻させる")
     for b in bad:
         print("NG", b)
     print("cookie_check: " + ("OK" if not bad else f"{len(bad)} 件落ちた"))
