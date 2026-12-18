@@ -439,11 +439,11 @@ export function isleSpec(c: Chapter, prev?: Neighbour, next?: Neighbour): IsleSp
  */
 const BALKAN_BOARDS: { name: string; group: string }[] = [
   { name: "ギリシャ", group: GREECE_GROUP },
+  { name: "アルバニア", group: ALBANIA_GROUP },
   { name: "セルビア", group: SERBIA_GROUP },
   { name: "ルーマニア", group: ROMANIA_GROUP },
   { name: "ブルガリア", group: BULGARIA_GROUP },
   { name: "北マケドニア", group: MACEDONIA_GROUP },
-  { name: "アルバニア", group: ALBANIA_GROUP },
 ];
 
 /**

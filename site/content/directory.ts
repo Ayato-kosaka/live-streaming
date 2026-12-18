@@ -192,6 +192,14 @@ const CITY_Q: Record<string, Line> = {
         "サロナ salona クリス klis トロギル trogir クルカ krka フヴァル hvar アドベント advent ブロデット brudet パシュティツァダ ユーロ euro アドリア海",
     ),
   },
+  /* 2026-12-18 に公開した行く前の街。2回目のアルバニアの滞在（国の面は既にティラナの滞在で建てた）。探し言葉は面に在る語だけ */
+  "albania/shkoder": {
+    note: "どんな街か・やりたいこと8選・見どころ・食べもの・買いもの",
+    q: q(
+      "アルバニア albania シュコドラ shkodër ロザファ城 rozafa マルビ marubi イドロメノ idromeno ブナ川 シロカ shirokë " +
+        "ドリシュト drisht レジャ lezhë シュコドラ湖 フェルゲセ fërgesë ブレク byrek ラキ raki レク バルカン",
+    ),
+  },
   /* 2026-12-05 に公開した行った街。探し言葉は面に在る語だけ */
   "turkey/istanbul": {
     note: "どんな街か・やりたいこと8選・見どころ・食べもの・買いもの。行った人の話つき",
