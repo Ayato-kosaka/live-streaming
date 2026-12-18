@@ -2,7 +2,7 @@
  "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
  "version": 2,
  "id": "9Uafe7wiY0Y-w1216",
- "style": "style.json",
+ "style": "style_w1216.json",
  "sources": {
   "f_f77e294eb7": {
    "footage": "f77e294eb7"
