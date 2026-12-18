@@ -2,7 +2,7 @@
  "format": "shorts-ingest/1",
  "key": "render__zfr-w1216-d1",
  "mode": "render",
- "dest": "render/zfr-w1216-d1/inbox",
+ "dest": "render/zfr-w1216-d1",
  "video": null,
  "channel": null,
  "request": "shorts/render/zfr-w1216-d1.json",
@@ -11,24 +11,24 @@
   "render": "ok"
  },
  "counts": {
-  "files": 1
+  "files": 2
  },
  "bytes": {
-  "plain": 27162,
-  "tar_gz": 10103,
-  "encrypted": 10112
+  "plain": 36875,
+  "tar_gz": 8869,
+  "encrypted": 8880
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 10112,
-   "sha256": "44e3b0316271b105e9c1b265a3ba7ebf3a13bed0a19d62ddc76c71ef2832dcba"
+   "bytes": 8880,
+   "sha256": "6ce1de2fbfcc135c589c9cdc5f55ae52c802c88cc0339fbcea0f1fffdd094cf3"
   }
  ],
- "hmac_sha256": "d1b32ae6e28b78b33a6001c8cf12d222b252ffe85f196417331d017247102b67",
+ "hmac_sha256": "324b06a4b940d8db0b16e2bea235e42dd3d0609f22862f43b67d70dc6e7c9ce2",
  "pubkey_sha256": "fb34c247e5d99b58fbc247e879dca9cd90052d50ef01e0c969f38a3ac0bcbdb3",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
  "run": null,
- "created_at": "2026-12-18T00:54:13+00:00",
+ "created_at": "2026-12-18T00:59:53+00:00",
  "nonce": "22518ff8bf469a00463c5584"
 }
