@@ -1,0 +1,43 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "ZfrZjv6N274__zoom-5648-5670-1fps",
+ "mode": "zoom",
+ "dest": "ZfrZjv6N274/zoom-5648-5670-1fps",
+ "video": "ZfrZjv6N274",
+ "channel": null,
+ "request": "shorts/requests/steak-ZfrZjv6N274-w1216-zoom-20261218.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "visual": "ok"
+ },
+ "counts": {
+  "sheets": 2,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 10
+ },
+ "bytes": {
+  "plain": 518911,
+  "tar_gz": 502283,
+  "encrypted": 502288
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 502288,
+   "sha256": "ee6b616fd8b6d6f62fc7f5a22f13c09923f571782ce6aa8c3dd797111c11da05"
+  }
+ ],
+ "hmac_sha256": "d7ca867139df22c133fffe1eaaf76fad680fe7f2d729502aec119e4a8a36749e",
+ "pubkey_sha256": "fb34c247e5d99b58fbc247e879dca9cd90052d50ef01e0c969f38a3ac0bcbdb3",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50195144789",
+ "created_at": "2026-12-18T01:00:06+00:00"
+}
