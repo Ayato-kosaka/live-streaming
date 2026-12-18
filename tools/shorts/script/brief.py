@@ -1303,8 +1303,11 @@ def build_fact(script: Path, spec: Path | None, video, ranges: list, extra: list
 # 本編集の段に効く分類。題のうち「札」（書き出しで焼く題の札）の決まりも、ここで当てる（F-015・F-030・F-043）
 EDIT_CATS = ("画", "音", "投稿")
 CARD_WORD = "札"
-EDIT_DO = 55       # 帳面の項目の「する」の1行の字数（2026-11-27 に 100 → 70。フランス A の1枚が上限の2万字の手前にいた。
+EDIT_DO = 50       # 帳面の項目の「する」の1行の字数（2026-11-27 に 100 → 70。フランス A の1枚が上限の2万字の手前にいた。
                    # 2026-12-10 に 70 → 55。作業枝と master の帳面を寄せて項目が 116 になり、フランス A がまた上限を越えた）
+                   # 2026-12-18 に 55 → 50。12/17 に F-079 の題を書き足して、フランス A の1枚が上限を1字越えた（brief_selftest の e_fill ほか）
+EDIT_TITLE = 44    # 本編集の1枚に書く帳面の項目の題の字数（2026-12-18。題の長い画の項目が増え、案の節まで名指す対照（e_scope）で
+                   # 1枚が上限を越えた。題の頭に決まりの要があり、全文は帳面にある。「する」の1行と同じ扱い）
 EDIT_MAX = 20000   # 1枚の字数の上限（#1011）。越えたら雛形か抜き出しを削る。担当が毎回の呼び出しで読み直す量（SHEET_MAX["edit"]。越えたら止まる）
 # 企画の節のうち、本編集で読む小節の見出し。ほかは原稿の段の記録（拍の写し・【足】・確かめた事実）と往復の記録
 EDIT_HEADS = re.compile(r"本編集|書き出し|取り込み|似た見た目|(?<!企)画|0秒目|冒頭|決めごと|決定|あやとの直し|気をつけ|素材|カット|^声$|投稿")
@@ -1396,7 +1399,8 @@ def edit_ledger_block(led=None) -> str:
             do = ""
         # 分類（画・音・投稿）は書かない（2026-12-10。作業枝と master の帳面を寄せて項目が 116 になり、1枚が上限を越えた。
         # 題で分かる。検査の名前の頭の「検査」も、7 の表と同じ名前なので書かない）
-        out.append(f"- **{it.id}** {it.title}{times}{do}")
+        title = it.title if len(it.title) <= EDIT_TITLE else it.title[: EDIT_TITLE - 1] + "…"
+        out.append(f"- **{it.id}** {title}{times}{do}")
     if machine:
         out.append("- 検査が見る（`summary.json` の合否を読むだけ）: "
                    + "・".join(f"{it.id} {'/'.join(sorted(it.checks))}" for it in machine))

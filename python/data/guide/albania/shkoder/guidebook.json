@@ -1,0 +1,5411 @@
+{
+ "_meta": {
+  "何か": "シュコドラを「ガイドブック型の街の面」（/travel/albania/shkoder）にするための材料。行く前の街（facts は無い）。焼くのは python/guidebook_bake.py",
+  "見張り": "python3 python/guide_book_check.py albania/shkoder（出どころの無い事実・座標の無い店・枠の外の座標）。マイマップの CSV も同じ道具が書く（--mymaps）",
+  "出どころ": "事実を持つ欄には src（https と見た日）。座標は OpenStreetMap（Nominatim）。値段と「いまも」は2024年以降の出どころ。確かめきれないものは unknown へ",
+  "行った": "まだ行っていない。旅程は2026年12月22日にポドゴリツァ経由で着き、27日の朝まで滞在。went は全部 false。宿の名前と場所は面に出さない（安全のため）",
+  "円": "アルバニアのレク（ALL）は変動相場。円は 1ユーロ＝89.44レク・100円＝51.62レク（2026年12月17日のアルバニア銀行の公式レート）で直し、10円で丸めた。1レクは約1.94円",
+  "小さな町": "人口は市街（行政単位）が61,633人（2023年の国勢調査。Wikipedia「Shkodër」）で、市域の自治体は102,434人。小さな町の線は市街で読む（docs/adr/0046）。cities.json の pop に出どころつきで持たせた。人口10万人未満",
+  "地図": "多角形（range.polygon）は、その地区に入っている目印の座標を囲んで外へ広げた、おおよその範囲。区の境ではない",
+  "rank": "見たいものの rank は、初めての人に向けた見どころの大きさ（1 が定番）",
+  "選んだ問い": "どんな街の問いは、日本語版 Wikipedia がシュコドラを語る3つ（アルバニアで最も古い町のひとつ・ロザファ城の伝説・シュコダル湖）。前の街の問いを写していない（about.why_src）",
+  "キャッチ": "型3（愛称）は、日本語版 Wikipedia に愛称が見つからず当てられなかった。ほかの日本語の頁（ツアー・口コミ）にも愛称は見つからなかった。型2「湖に抱かれた、アルバニア北部の古都」にした（手本「アルプスに抱かれた 中世の街 ザルツブルク」）。「古都」は日本語版 Wikipedia の「アルバニアで最も古い町の一つ」と、北部の文化・経済の中心という記述から",
+  "品書き": "店に結んだのは、Wolt の配達の品書き（2026年12月17日に見た）に載る品だけ。座標が引けた店はフィシ・テ・ランディ・オラルディ・エニシ。ほかの店の値段は品の字に書いた（unknown）",
+  "日付": "12月22日（火）着、27日（日）の11時発。25日（金）は国の祝日"
+ },
+ "city": {
+  "key": "albania/shkoder",
+  "name": "シュコドラ",
+  "town": "shkoder",
+  "pre_trip": true,
+  "local": {
+   "text": "Shkodër",
+   "lang": "sq",
+   "roman": "Shkoder",
+   "src": [
+    {
+     "name": "Wikipedia（日本語）「シュコドラ」",
+     "url": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%A5%E3%82%B3%E3%83%89%E3%83%A9",
+     "seen": "2026-12-17"
+    }
+   ]
+  }
+ },
+ "rate": {
+  "text": "1レクは約1.94円。アルバニアのレク（ALL）は変動相場で、円は1ユーロ＝89.44レク・100円＝51.62レク（2026年12月17日のアルバニア銀行の公式レート）で直した。",
+  "src": [
+   {
+    "name": "アルバニア銀行「Official exchange rate」（2026年12月17日の公式レート）",
+    "url": "https://www.bankofalbania.org/Markets/Official_exchange_rate/",
+    "seen": "2026-12-17"
+   }
+  ],
+  "unit": "レク",
+  "eur_local": 89.44,
+  "eur_jpy": 173.27,
+  "date": "2026-12-17"
+ },
+ "cover": {
+  "catch": [
+   {
+    "text": "湖に抱かれた、アルバニア北部の古都",
+    "type": "型2（決まった動詞＋呼び名。手本「アルプスに抱かれた 中世の街 ザルツブルク」）。型3は、日本語の頁に愛称が見つからず当てられなかった（日本語版 Wikipedia に愛称の記述は無い）",
+    "src": [
+     {
+      "name": "Wikipedia（日本語）「シュコドラ」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%A5%E3%82%B3%E3%83%89%E3%83%A9",
+      "seen": "2026-12-17"
+     },
+     {
+      "name": "Wikipedia「Lake Skadar」",
+      "url": "https://en.wikipedia.org/wiki/Lake_Skadar",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   {
+    "text": "北のアルバニアの文化の中心",
+    "type": "型1（呼び名。日本語版 Wikipedia の「北部の文化・経済の中心地」）",
+    "src": [
+     {
+      "name": "Wikipedia（日本語）「シュコドラ」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%A5%E3%82%B3%E3%83%89%E3%83%A9",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   {
+    "text": "城と湖のそばの、古い街",
+    "type": "型1（短い描写）",
+    "src": [
+     {
+      "name": "Wikipedia（日本語）「シュコドラ」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%A5%E3%82%B3%E3%83%89%E3%83%A9",
+      "seen": "2026-12-17"
+     },
+     {
+      "name": "Wikipedia「Rozafa Castle」",
+      "url": "https://en.wikipedia.org/wiki/Rozafa_Castle",
+      "seen": "2026-12-17"
+     }
+    ]
+   }
+  ],
+  "photo": {
+   "file": "Lake Shkodër Behind Rozafa Castle.jpg",
+   "by": "DGA05",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Lake_Shkod%C3%ABr_Behind_Rozafa_Castle.jpg",
+   "alt": "湖と山を背に、岩の丘の上にロザファ城が立つシュコドラの眺め",
+   "w": 5464,
+   "src": [
+    {
+     "name": "Wikimedia Commons（ファイルのページ）",
+     "url": "https://commons.wikimedia.org/wiki/File:Lake_Shkod%C3%ABr_Behind_Rozafa_Castle.jpg",
+     "seen": "2026-12-18"
+    }
+   ],
+   "thumbs": {
+    "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Lake_Shkod%C3%ABr_Behind_Rozafa_Castle.jpg/250px-Lake_Shkod%C3%ABr_Behind_Rozafa_Castle.jpg",
+    "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Lake_Shkod%C3%ABr_Behind_Rozafa_Castle.jpg/500px-Lake_Shkod%C3%ABr_Behind_Rozafa_Castle.jpg",
+    "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Lake_Shkod%C3%ABr_Behind_Rozafa_Castle.jpg/960px-Lake_Shkod%C3%ABr_Behind_Rozafa_Castle.jpg"
+   }
+  }
+ },
+ "about": {
+  "cards": [
+   {
+    "key": "old",
+    "title": "アルバニアで最も古い町のひとつ",
+    "text": "青銅器時代の初めから人が住み、紀元前4世紀ごろにイリュリア人がスコドラを築いた。",
+    "src": [
+     {
+      "name": "Wikipedia（日本語）「シュコドラ」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%A5%E3%82%B3%E3%83%89%E3%83%A9",
+      "seen": "2026-12-17"
+     },
+     {
+      "name": "Wikipedia「Shkodër」（気候の表は1991〜2020年の平年値。人口は2023年の国勢調査）",
+      "url": "https://en.wikipedia.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     },
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   {
+    "key": "legend",
+    "title": "ロザファ城の伝説",
+    "text": "兄弟の城の壁が毎晩くずれ、妻ロザファが壁に入ったと伝わる。城はいまも丘に立つ。",
+    "src": [
+     {
+      "name": "Wikipedia「Rozafa Castle」",
+      "url": "https://en.wikipedia.org/wiki/Rozafa_Castle",
+      "seen": "2026-12-17"
+     },
+     {
+      "name": "Nomads Travel Guide「Rozafa Castle, Shkodër」（2026年の頁。ロザファ城の時間と値段）",
+      "url": "https://www.nomads-travel-guide.com/places/rozafa-fortress/",
+      "seen": "2026-12-17"
+     },
+     {
+      "name": "Wikipedia（日本語）「シュコドラ」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%A5%E3%82%B3%E3%83%89%E3%83%A9",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   {
+    "key": "lake",
+    "title": "バルカンでいちばん大きい湖",
+    "text": "シュコドラ湖は南ヨーロッパで最大。広さは季節で370〜530km²。",
+    "src": [
+     {
+      "name": "Wikipedia「Lake Skadar」",
+      "url": "https://en.wikipedia.org/wiki/Lake_Skadar",
+      "seen": "2026-12-17"
+     },
+     {
+      "name": "Wikipedia（日本語）「シュコドラ」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%A5%E3%82%B3%E3%83%89%E3%83%A9",
+      "seen": "2026-12-17"
+     }
+    ]
+   }
+  ],
+  "why_src": [
+   {
+    "name": "Wikipedia（日本語）「シュコドラ」",
+    "url": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%A5%E3%82%B3%E3%83%89%E3%83%A9",
+    "seen": "2026-12-17",
+    "words": "アルバニアで最も古い町の一つ・ロザファ城の伝説・シュコダル湖（バルカン半島最大級）"
+   },
+   {
+    "name": "Wikipedia「Shkodër」（気候の表は1991〜2020年の平年値。人口は2023年の国勢調査）",
+    "url": "https://en.wikipedia.org/wiki/Shkod%C3%ABr",
+    "seen": "2026-12-17",
+    "words": "青銅器時代からの住まい・イリュリア人のスコドラ・人口と気候"
+   }
+  ],
+  "areas": [
+   {
+    "key": "idromeno",
+    "name": "コレ・イドロメノ通り周辺",
+    "local": {
+     "text": "Rruga Kolë Idromeno",
+     "roman": "Rruga Kole Idromeno",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "tone": {
+     "text": "中心の歩行者の通りと、その近くの広場・大聖堂・モスク・博物館。",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "center": {
+     "lat": 42.067494,
+     "lon": 19.514127,
+     "coord_src": [
+      {
+       "name": "OpenStreetMap「Rruga Kolë Idromeno」",
+       "url": "https://www.openstreetmap.org/way/374074584",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "range": {
+     "polygon": [
+      [
+       42.056,
+       19.5
+      ],
+      [
+       42.056,
+       19.5225
+      ],
+      [
+       42.0715,
+       19.5225
+      ],
+      [
+       42.0715,
+       19.5
+      ]
+     ],
+     "how": "コレ・イドロメノ通り・デモクラシア広場・マルビ国立写真博物館・大聖堂の点のまわりを囲んだおおよその範囲",
+     "src": [
+      {
+       "name": "OpenStreetMap「Rruga Kolë Idromeno」",
+       "url": "https://www.openstreetmap.org/way/374074584",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "OpenStreetMap「Fototeka Kombëtare e Fotografisë - Marubi」",
+       "url": "https://www.openstreetmap.org/way/324463983",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "OpenStreetMap「Katedralja e Shkodrës」",
+       "url": "https://www.openstreetmap.org/way/48522585",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "landmarks": [
+     {
+      "name": "マルビ国立写真博物館",
+      "local": "Marubi",
+      "lat": 42.068581,
+      "lon": 19.515571,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Fototeka Kombëtare e Fotografisë - Marubi」",
+        "url": "https://www.openstreetmap.org/way/324463983",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "name": "シュコドラ大聖堂",
+      "local": "Katedralja e Shkodrës",
+      "lat": 42.06542,
+      "lon": 19.51992,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Katedralja e Shkodrës」",
+        "url": "https://www.openstreetmap.org/way/48522585",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "went": false,
+    "name_src": [
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17",
+      "words": "Kolë Idromeno Street（中心の歩行者の通り。目印＋周辺。日本語の頁は、この街を分けた見出しを見つけられなかった）"
+     }
+    ]
+   },
+   {
+    "key": "rozafa",
+    "name": "ロザファ城周辺",
+    "local": {
+     "text": "Kalaja e Rozafës",
+     "roman": "Kalaja e Rozafes",
+     "src": [
+      {
+       "name": "Wikipedia「Rozafa Castle」",
+       "url": "https://en.wikipedia.org/wiki/Rozafa_Castle",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "tone": {
+     "text": "街の南西の岩の丘。ロザファ城と、ふもとのモスク、ブナ川の旧橋。",
+     "src": [
+      {
+       "name": "Wikipedia「Rozafa Castle」",
+       "url": "https://en.wikipedia.org/wiki/Rozafa_Castle",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "center": {
+     "lat": 42.04653,
+     "lon": 19.493911,
+     "coord_src": [
+      {
+       "name": "OpenStreetMap「Kalaja e Rozafës」",
+       "url": "https://www.openstreetmap.org/way/319889243",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "range": {
+     "polygon": [
+      [
+       42.044,
+       19.488
+      ],
+      [
+       42.044,
+       19.501
+      ],
+      [
+       42.0525,
+       19.501
+      ],
+      [
+       42.0525,
+       19.488
+      ]
+     ],
+     "how": "ロザファ城・リードモスク・ブナ川の旧橋の点のまわりを囲んだおおよその範囲",
+     "src": [
+      {
+       "name": "OpenStreetMap「Kalaja e Rozafës」",
+       "url": "https://www.openstreetmap.org/way/319889243",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "OpenStreetMap「Xhamia e Plumbit」",
+       "url": "https://www.openstreetmap.org/way/247885461",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "OpenStreetMap「Ura e Bunës」",
+       "url": "https://www.openstreetmap.org/way/25219078",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "landmarks": [
+     {
+      "name": "ロザファ城",
+      "local": "Kalaja e Rozafës",
+      "lat": 42.04653,
+      "lon": 19.493911,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Kalaja e Rozafës」",
+        "url": "https://www.openstreetmap.org/way/319889243",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "name": "リードモスク",
+      "local": "Xhamia e Plumbit",
+      "lat": 42.046481,
+      "lon": 19.499435,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Xhamia e Plumbit」",
+        "url": "https://www.openstreetmap.org/way/247885461",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "went": false,
+    "name_src": [
+     {
+      "name": "Wikipedia（日本語）「シュコドラ」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%A5%E3%82%B3%E3%83%89%E3%83%A9",
+      "seen": "2026-12-17",
+      "words": "ロザファ城（見どころ。目印＋周辺）"
+     }
+    ]
+   }
+  ]
+ },
+ "todo": [
+  {
+   "key": "rozafa",
+   "town": "shkoder",
+   "title": "ロザファ城の伝説を歩きたい！",
+   "head": "壁に閉じこめられた妻の伝説の城",
+   "points": {
+    "what": [
+     {
+      "text": "岩の丘の上のロザファ城を歩いて、城のうえから街と川と湖を見下ろす。",
+      "src": [
+       {
+        "name": "Wikipedia「Rozafa Castle」",
+        "url": "https://en.wikipedia.org/wiki/Rozafa_Castle",
+        "seen": "2026-12-17"
+       },
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "三人の兄弟が築く城の壁が、毎晩くずれた。老人は、嫁の1人を壁に塗り込めるよう言った。末の弟の妻ロザファは、赤ちゃんに乳をあげるための穴を残すことを条件に、壁に入った（伝説）。",
+      "src": [
+       {
+        "name": "Wikipedia「Rozafa Castle」",
+        "url": "https://en.wikipedia.org/wiki/Rozafa_Castle",
+        "seen": "2026-12-17"
+       },
+       {
+        "name": "Nomads Travel Guide「Rozafa Castle, Shkodër」（2026年の頁。ロザファ城の時間と値段）",
+        "url": "https://www.nomads-travel-guide.com/places/rozafa-fortress/",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "いちばん古い壁は、紀元前4〜3世紀のイリュリア人の町の砦。見える壁の大半はヴェネツィアの時代。13世紀の教会は、オスマンの時代にモスクに替わった。",
+      "src": [
+       {
+        "name": "Wikipedia「Rozafa Castle」",
+        "url": "https://en.wikipedia.org/wiki/Rozafa_Castle",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "城の中の博物館に、ロザファの等身大の像がある。",
+      "src": [
+       {
+        "name": "Wikipedia「Rozafa Castle」",
+        "url": "https://en.wikipedia.org/wiki/Rozafa_Castle",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "中心から歩いて50分ほど、タクシーなら6ユーロほど。帰りのタクシーは見つけにくい。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "time": [
+     {
+      "text": "冬（11月1日から5月14日）は、火曜から土曜が9時から16時、日曜が9時から14時。月曜は閉まる。見て回るのは60〜90分。",
+      "src": [
+       {
+        "name": "Nomads Travel Guide「Rozafa Castle, Shkodër」（2026年の頁。ロザファ城の時間と値段）",
+        "url": "https://www.nomads-travel-guide.com/places/rozafa-fortress/",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "money": [
+     {
+      "text": "入場は400レク（約780円）。博物館は別に200レクと読めるが、季節で変わる。現金（レクかユーロ）を持つ。",
+      "src": [
+       {
+        "name": "Nomads Travel Guide「Rozafa Castle, Shkodër」（2026年の頁。ロザファ城の時間と値段）",
+        "url": "https://www.nomads-travel-guide.com/places/rozafa-fortress/",
+        "seen": "2026-12-17"
+       },
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "tips": [
+     {
+      "text": "最後は急な登り。歩きやすい靴で。",
+      "src": [
+       {
+        "name": "Nomads Travel Guide「Rozafa Castle, Shkodër」（2026年の頁。ロザファ城の時間と値段）",
+        "url": "https://www.nomads-travel-guide.com/places/rozafa-fortress/",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Rozafa Castle」",
+     "url": "https://en.wikipedia.org/wiki/Rozafa_Castle",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Wikivoyage「Shkodër」",
+     "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Nomads Travel Guide「Rozafa Castle, Shkodër」（2026年の頁。ロザファ城の時間と値段）",
+     "url": "https://www.nomads-travel-guide.com/places/rozafa-fortress/",
+     "seen": "2026-12-17"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "rozafa",
+     "leadmosque",
+     "molo"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "marubi",
+   "town": "shkoder",
+   "title": "古い写真の街に出会いたい！",
+   "head": "1850年からの写真が残る博物館",
+   "points": {
+    "what": [
+     {
+      "text": "マルビ国立写真博物館で、シュコドラの街と人を写した古い写真を見る。",
+      "src": [
+       {
+        "name": "Wikipedia「Marubi National Museum of Photography」",
+        "url": "https://en.wikipedia.org/wiki/Marubi_National_Museum_of_Photography",
+        "seen": "2026-12-17"
+       },
+       {
+        "name": "Visit Shkodër「Marubi National Museum of Photography」",
+        "url": "https://www.visitshkoder.org/marubi-national-museum-of-photography/",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "1856年に、イタリアから来た画家で写真家のピエトロ・マルビがスタジオを開いた。3代にわたって続いた。",
+      "src": [
+       {
+        "name": "Wikipedia「Marubi National Museum of Photography」",
+        "url": "https://en.wikipedia.org/wiki/Marubi_National_Museum_of_Photography",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "ガラス板のネガなど、約40万枚の写真が残る。アルバニアで最初の写真（1858年）や、第一次・第二次の世界大戦の兵士や指揮官の肖像もある。",
+      "src": [
+       {
+        "name": "Visit Shkodër「Marubi National Museum of Photography」",
+        "url": "https://www.visitshkoder.org/marubi-national-museum-of-photography/",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "博物館は2016年5月9日に開き、2017年にヨーロッパ博物館賞の候補になった。",
+      "src": [
+       {
+        "name": "Wikipedia「Marubi National Museum of Photography」",
+        "url": "https://en.wikipedia.org/wiki/Marubi_National_Museum_of_Photography",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "コレ・イドロメノ通り32番。",
+      "src": [
+       {
+        "name": "Marubi 国立写真博物館の公式サイト（2026年の頁）",
+        "url": "https://marubi.gov.al/",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "time": [
+     {
+      "text": "観光の案内サイトは、火曜から日曜の9時から17時（月曜休み）。Wikivoyage は毎日9〜14時と16〜19時で、割れている。",
+      "src": [
+       {
+        "name": "Visit Shkodër「Marubi National Museum of Photography」",
+        "url": "https://www.visitshkoder.org/marubi-national-museum-of-photography/",
+        "seen": "2026-12-17"
+       },
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "money": [
+     {
+      "text": "入場料は公式サイトの字では読めなかった。Wikivoyage の700レク（約1,360円）は日付が無い。",
+      "src": [
+       {
+        "name": "Marubi 国立写真博物館の公式サイト（2026年の頁）",
+        "url": "https://marubi.gov.al/",
+        "seen": "2026-12-17"
+       },
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "tips": [],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Marubi National Museum of Photography」",
+     "url": "https://en.wikipedia.org/wiki/Marubi_National_Museum_of_Photography",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Visit Shkodër「Marubi National Museum of Photography」",
+     "url": "https://www.visitshkoder.org/marubi-national-museum-of-photography/",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Marubi 国立写真博物館の公式サイト（2026年の頁）",
+     "url": "https://marubi.gov.al/",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Wikivoyage「Shkodër」",
+     "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+     "seen": "2026-12-17"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "marubi",
+     "idromeno"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "bike",
+   "town": "shkoder",
+   "title": "自転車で湖まで走りたい！",
+   "head": "平らな街から、湖岸の村まで",
+   "points": {
+    "what": [
+     {
+      "text": "自転車を借りて、旧橋を渡り、シュコドラ湖のほとりの村シロカまで走る。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "シュコドラは平らで自転車道が多く、アルバニアの「自転車の街」と言われる。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "2026年に、旧橋から湖岸まで、夜は明かりのつく自転車道と歩道が新しくできた。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "貸し自転車は、半日300レク（約580円）・1日500レク（約970円）ほど。「Bike Rental by Rita」は、9時から22時、1日5ユーロ（2026年7月）。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "time": [
+     {
+      "text": "湖岸のシロカまで、タクシー・自転車・バスで行ける。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "money": [],
+    "tips": [
+     {
+      "text": "12月は、平年の最高気温が11.3℃・最低が3.7℃。月の雨が188mmと多い。雨具を持つ。",
+      "src": [
+       {
+        "name": "Wikipedia「Shkodër」（気候の表は1991〜2020年の平年値。人口は2023年の国勢調査）",
+        "url": "https://en.wikipedia.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikivoyage「Shkodër」",
+     "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Wikipedia「Shkodër」（気候の表は1991〜2020年の平年値。人口は2023年の国勢調査）",
+     "url": "https://en.wikipedia.org/wiki/Shkod%C3%ABr",
+     "seen": "2026-12-17"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "molo",
+     "shiroka"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "pastry",
+   "town": "shkoder",
+   "title": "シュコドラの甘いもので一休みしたい！",
+   "head": "シェケルパレとハジマクレを、100レク前後で",
+   "points": {
+    "what": [
+     {
+      "text": "菓子の店とカフェで、シュコドラの伝統の甘いものを味わう。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       },
+       {
+        "name": "Jídlo na cestách「Haxhimakulle: Traditional Albanian Sweet From the City of Shkodër」",
+        "url": "https://www.jidlonacestach.cz/en/haxhimakulle/",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "シュコドラは菓子の店で知られ、甘いものを目当てに来る人もいる。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "ハジマクレは、北のアルバニア、とくにシュコドラの伝統の甘いものとされる。",
+      "src": [
+       {
+        "name": "Jídlo na cestách「Haxhimakulle: Traditional Albanian Sweet From the City of Shkodër」",
+        "url": "https://www.jidlonacestach.cz/en/haxhimakulle/",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "シェケルパレは、焼いたクッキーに砂糖のシロップをしみこませた菓子。家にお客さんが来たときに出す。",
+      "src": [
+       {
+        "name": "Foreign Fork「Sheqerpare」",
+        "url": "https://foreignfork.com/sheqerpare/",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "Wolt の品書き（2026年12月17日。配達の値段）に、ハジマクレがオラルディ70レク・エニシ80レク・テ・シェンギス170レク、シェケルパレがホイザ120レクで載る。",
+      "src": [
+       {
+        "name": "Pastiçeri Oraldi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+        "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-oraldi",
+        "seen": "2026-12-17"
+       },
+       {
+        "name": "Pastiçeri Enisi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+        "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-enisi",
+        "seen": "2026-12-17"
+       },
+       {
+        "name": "Te Xhengis の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+        "url": "https://wolt.com/en/alb/shkoder/restaurant/te-xhengis",
+        "seen": "2026-12-17"
+       },
+       {
+        "name": "Hojza の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+        "url": "https://wolt.com/en/alb/shkoder/restaurant/hojza",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [
+     {
+      "text": "エニシのカダイフ（くるみ入り）は100レク（約190円）、バクラヴァ（手で巻いたもの）は100レク。",
+      "src": [
+       {
+        "name": "Pastiçeri Enisi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+        "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-enisi",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "tips": [
+     {
+      "text": "12月25日（金）は国の祝日。12月24日と31日は、銀行が任意で休む日。店の営業は、行って確かめる。",
+      "src": [
+       {
+        "name": "Wikipedia「Public holidays in Albania」",
+        "url": "https://en.wikipedia.org/wiki/Public_holidays_in_Albania",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikivoyage「Shkodër」",
+     "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Jídlo na cestách「Haxhimakulle: Traditional Albanian Sweet From the City of Shkodër」",
+     "url": "https://www.jidlonacestach.cz/en/haxhimakulle/",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Foreign Fork「Sheqerpare」",
+     "url": "https://foreignfork.com/sheqerpare/",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Pastiçeri Oraldi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+     "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-oraldi",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Pastiçeri Enisi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+     "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-enisi",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Te Xhengis の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+     "url": "https://wolt.com/en/alb/shkoder/restaurant/te-xhengis",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Hojza の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+     "url": "https://wolt.com/en/alb/shkoder/restaurant/hojza",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Wikipedia「Public holidays in Albania」",
+     "url": "https://en.wikipedia.org/wiki/Public_holidays_in_Albania",
+     "seen": "2026-12-17"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "idromeno"
+    ],
+    "eat": [
+     "sheqerpare",
+     "haxhimakulle",
+     "trilece",
+     "baklava",
+     "kadaif"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "faiths",
+   "town": "shkoder",
+   "title": "モスクと教会を歩き比べたい！",
+   "head": "ひとつの街に、3つの信仰の建物",
+   "points": {
+    "what": [
+     {
+      "text": "カトリックの大聖堂と、2つのモスクを、歩いて回る。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "シュコドラは、アルバニアのカトリックの中心とされる。モスクと教会が、街の建築をつくっている。",
+      "src": [
+       {
+        "name": "Wikipedia（日本語）「シュコドラ」",
+        "url": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%A5%E3%82%B3%E3%83%89%E3%83%A9",
+        "seen": "2026-12-17"
+       },
+       {
+        "name": "Wikipedia「Shkodër」（気候の表は1991〜2020年の平年値。人口は2023年の国勢調査）",
+        "url": "https://en.wikipedia.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "カトリックの大聖堂は、1967年にスポーツの宮殿に替えられ、1990年にまた開いた。",
+      "src": [
+       {
+        "name": "Wikipedia「Shkodër Cathedral」",
+        "url": "https://en.wikipedia.org/wiki/Shkod%C3%ABr_Cathedral",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "ロザファ城のふもとのリードモスクは、1773年の建物。",
+      "src": [
+       {
+        "name": "Wikipedia（日本語）「シュコドラ」",
+        "url": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%A5%E3%82%B3%E3%83%89%E3%83%A9",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "エブ・ベケル・モスクは中心の歩行者の通りのそば。リードモスクはロザファ城の下。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "リードモスクは、2023年6月の時点で閉まっていた（Wikivoyage）。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikivoyage「Shkodër」",
+     "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Wikipedia（日本語）「シュコドラ」",
+     "url": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%A5%E3%82%B3%E3%83%89%E3%83%A9",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Wikipedia「Shkodër」（気候の表は1991〜2020年の平年値。人口は2023年の国勢調査）",
+     "url": "https://en.wikipedia.org/wiki/Shkod%C3%ABr",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Wikipedia「Shkodër Cathedral」",
+     "url": "https://en.wikipedia.org/wiki/Shkod%C3%ABr_Cathedral",
+     "seen": "2026-12-17"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "cathedral",
+     "ebubeker",
+     "leadmosque"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "mes",
+   "town": "shkoder",
+   "title": "石の古い橋と廃墟の城へ日帰りしたい！",
+   "head": "メシ橋とドリシュト城",
+   "points": {
+    "what": [
+     {
+      "text": "シュコドラの北東の、石の橋と廃墟の城を見に行く。",
+      "src": [
+       {
+        "name": "Wikipedia「Mesi Bridge」",
+        "url": "https://en.wikipedia.org/wiki/Mesi_Bridge",
+        "seen": "2026-12-17"
+       },
+       {
+        "name": "Wikipedia「Drisht Castle」",
+        "url": "https://en.wikipedia.org/wiki/Drisht_Castle",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "メシ橋は1770年ごろに造られた、長さ108m・13のアーチの橋。",
+      "src": [
+       {
+        "name": "Wikipedia「Mesi Bridge」",
+        "url": "https://en.wikipedia.org/wiki/Mesi_Bridge",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "ドリシュト城は、ローマの町の跡で、10世紀から13・14世紀、15世紀と手が入った廃墟。",
+      "src": [
+       {
+        "name": "Wikipedia「Drisht Castle」",
+        "url": "https://en.wikipedia.org/wiki/Drisht_Castle",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "メシ橋へは、シュコドラからミニバスが7時から16時まで毎時間ほど出る。席が埋まると出る。ドリシュトはメシ橋の先の約14km。",
+      "src": [
+       {
+        "name": "Visit Shkodër（観光の案内サイト。2026年の頁）",
+        "url": "https://www.visitshkoder.org/",
+        "seen": "2026-12-17"
+       },
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "ドリシュトでは、村のモスクで案内人（有料）が見つかる。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Mesi Bridge」",
+     "url": "https://en.wikipedia.org/wiki/Mesi_Bridge",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Wikipedia「Drisht Castle」",
+     "url": "https://en.wikipedia.org/wiki/Drisht_Castle",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Visit Shkodër（観光の案内サイト。2026年の頁）",
+     "url": "https://www.visitshkoder.org/",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Wikivoyage「Shkodër」",
+     "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+     "seen": "2026-12-17"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "mes",
+     "drisht"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "carp",
+   "town": "shkoder",
+   "title": "湖の村でコイ料理を食べたい！",
+   "head": "タヴェ・クラピは、4〜6時間かけて作る",
+   "points": {
+    "what": [
+     {
+      "text": "シュコドラ湖のほとりの村で、コイの料理を食べる。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "シュコドラ湖の魚に、コイがいる。シロカ村の名物がコイ。",
+      "src": [
+       {
+        "name": "Wikipedia「Lake Skadar」",
+        "url": "https://en.wikipedia.org/wiki/Lake_Skadar",
+        "seen": "2026-12-17"
+       },
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "ゾガイ村の店「テ・ナイリ」は、コイのタヴェ・クラピで知られる。作るのに4〜6時間かかり、前の日に頼むほうがいい（2023年5月の記述）。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "シロカ・ゾガイ行きのバスは、100レク（約190円。2026年7月）。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [
+     {
+      "text": "近くのザス村の農園レストランの Wolt の品書きに、タヴェ・クラピが1,200レク（約2,320円）で載る（2026年12月17日。配達の値段）。",
+      "src": [
+       {
+        "name": "Agroturizëm Faqedol の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+        "url": "https://wolt.com/en/alb/shkoder/restaurant/agroturizem-faqedol",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "tips": [
+     {
+      "text": "前の日に店へ連絡して、12月も開いているかと、タヴェ・クラピを頼めるかを聞いておく。Wikivoyage の書き込みは2023年5月。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikivoyage「Shkodër」",
+     "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Wikipedia「Lake Skadar」",
+     "url": "https://en.wikipedia.org/wiki/Lake_Skadar",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Agroturizëm Faqedol の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+     "url": "https://wolt.com/en/alb/shkoder/restaurant/agroturizem-faqedol",
+     "seen": "2026-12-17"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "shiroka"
+    ],
+    "eat": [
+     "tave-krapi"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "lezhe",
+   "town": "shkoder",
+   "title": "スカンデルベグの町へ日帰りしたい！",
+   "head": "丘の上のレジャ城とスカンデルベグの廟",
+   "points": {
+    "what": [
+     {
+      "text": "レジャへバスで行って、丘の上の城と、スカンデルベグの記念の廟を見る。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "レジャは、シュコドラの南の歴史の町。アルバニアの英雄スカンデルベグの廟がある。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "城は標高322mの丘の上に立つ。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "シュコドラからレジャ行きのバスが、6時から16時まで毎時間。300レク（約580円）で約1時間。",
+      "src": [
+       {
+        "name": "Visit Shkodër（観光の案内サイト。2026年の頁）",
+        "url": "https://www.visitshkoder.org/",
+        "seen": "2026-12-17"
+       },
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "レジャの城の時間（10時から16時）と100レクは、日付の無い書き込み。確かめて行く。",
+      "src": [
+       {
+        "name": "Wikivoyage「Lezhë」",
+        "url": "https://en.wikivoyage.org/wiki/Lezh%C3%AB",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikivoyage「Shkodër」",
+     "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Visit Shkodër（観光の案内サイト。2026年の頁）",
+     "url": "https://www.visitshkoder.org/",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Wikivoyage「Lezhë」",
+     "url": "https://en.wikivoyage.org/wiki/Lezh%C3%AB",
+     "seen": "2026-12-17"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "lezhe"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  }
+ ],
+ "see": [
+  {
+   "key": "rozafa",
+   "town": "shkoder",
+   "name": "ロザファ城",
+   "local": {
+    "text": "Kalaja e Rozafës",
+    "roman": "Kalaja e Rozafes",
+    "src": [
+     {
+      "name": "Wikipedia「Rozafa Castle」",
+      "url": "https://en.wikipedia.org/wiki/Rozafa_Castle",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "シュコドラの南西、海抜130mの岩の丘に立つ城。ブナ川とドリン川に囲まれる。いちばん古い壁は、紀元前4〜3世紀のイリュリア人の町スコドラの砦。見える壁の大半はヴェネツィアの時代のもの。城の中には13世紀のカトリック教会の跡があり、オスマンの時代にモスクに替えられた。博物館があり、ロザファの等身大の像が立つ。",
+    "src": [
+     {
+      "name": "Wikipedia「Rozafa Castle」",
+      "url": "https://en.wikipedia.org/wiki/Rozafa_Castle",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.04653,
+   "lon": 19.493911,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Kalaja e Rozafës」",
+     "url": "https://www.openstreetmap.org/way/319889243",
+     "seen": "2026-12-17"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "中心から歩いて50分ほど、タクシーなら6ユーロほど。帰りのタクシーは見つけにくい",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    {
+     "label": "値段",
+     "text": "入場は400レク（約780円）。博物館は別に200レク（約390円）と読めるが、季節で変わる",
+     "src": [
+      {
+       "name": "Nomads Travel Guide「Rozafa Castle, Shkodër」（2026年の頁。ロザファ城の時間と値段）",
+       "url": "https://www.nomads-travel-guide.com/places/rozafa-fortress/",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    {
+     "label": "冬の時間",
+     "text": "11月1日から5月14日は、火曜から土曜が9時から16時、日曜が9時から14時。月曜は閉まる",
+     "src": [
+      {
+       "name": "Nomads Travel Guide「Rozafa Castle, Shkodër」（2026年の頁。ロザファ城の時間と値段）",
+       "url": "https://www.nomads-travel-guide.com/places/rozafa-fortress/",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    {
+     "label": "ひとこと",
+     "text": "見て回るのは60〜90分。上の最も高い所からの見晴らしがいい",
+     "src": [
+      {
+       "name": "Nomads Travel Guide「Rozafa Castle, Shkodër」（2026年の頁。ロザファ城の時間と値段）",
+       "url": "https://www.nomads-travel-guide.com/places/rozafa-fortress/",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Rozafa+Castle+Shkod%C3%ABr",
+   "links": {
+    "todo": [
+     "rozafa"
+    ]
+   },
+   "photo": {
+    "file": "Castillo de Rozafa, Shkodra, Albania, 2014-04-18, DD 01.JPG",
+    "by": "Diego Delso (1974–)",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Castillo_de_Rozafa,_Shkodra,_Albania,_2014-04-18,_DD_01.JPG",
+    "alt": "岩の丘の上に城壁が続く、ロザファ城",
+    "w": 3171,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Castillo_de_Rozafa,_Shkodra,_Albania,_2014-04-18,_DD_01.JPG",
+      "seen": "2026-12-18"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Castillo_de_Rozafa%2C_Shkodra%2C_Albania%2C_2014-04-18%2C_DD_01.JPG/250px-Castillo_de_Rozafa%2C_Shkodra%2C_Albania%2C_2014-04-18%2C_DD_01.JPG",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Castillo_de_Rozafa%2C_Shkodra%2C_Albania%2C_2014-04-18%2C_DD_01.JPG/500px-Castillo_de_Rozafa%2C_Shkodra%2C_Albania%2C_2014-04-18%2C_DD_01.JPG",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Castillo_de_Rozafa%2C_Shkodra%2C_Albania%2C_2014-04-18%2C_DD_01.JPG/960px-Castillo_de_Rozafa%2C_Shkodra%2C_Albania%2C_2014-04-18%2C_DD_01.JPG"
+    }
+   }
+  },
+  {
+   "key": "marubi",
+   "town": "shkoder",
+   "name": "マルビ国立写真博物館",
+   "local": {
+    "text": "Muzeu Kombëtar i Fotografisë Marubi",
+    "roman": "Muzeu Kombetar i Fotografise Marubi",
+    "src": [
+     {
+      "name": "Wikipedia「Marubi National Museum of Photography」",
+      "url": "https://en.wikipedia.org/wiki/Marubi_National_Museum_of_Photography",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "1856年にイタリアから来た画家で写真家のピエトロ・マルビが開いた写真スタジオの記録を収める博物館。3代にわたってスタジオが続いた。ガラス板のネガなど、1850年から現在までの約40万枚の写真が残る。アルバニアで最初の写真（1858年）もある。博物館は2016年5月9日に開いた。",
+    "src": [
+     {
+      "name": "Wikipedia「Marubi National Museum of Photography」",
+      "url": "https://en.wikipedia.org/wiki/Marubi_National_Museum_of_Photography",
+      "seen": "2026-12-17"
+     },
+     {
+      "name": "Visit Shkodër「Marubi National Museum of Photography」",
+      "url": "https://www.visitshkoder.org/marubi-national-museum-of-photography/",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.068581,
+   "lon": 19.515571,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Fototeka Kombëtare e Fotografisë - Marubi」",
+     "url": "https://www.openstreetmap.org/way/324463983",
+     "seen": "2026-12-17"
+    }
+   ],
+   "info": [
+    {
+     "label": "場所",
+     "text": "コレ・イドロメノ通り32番",
+     "src": [
+      {
+       "name": "Marubi 国立写真博物館の公式サイト（2026年の頁）",
+       "url": "https://marubi.gov.al/",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    {
+     "label": "時間",
+     "text": "観光の案内サイトは、火曜から日曜の9時から17時（月曜休み）。Wikivoyage は毎日9〜14時と16〜19時で、日付が無い",
+     "src": [
+      {
+       "name": "Visit Shkodër「Marubi National Museum of Photography」",
+       "url": "https://www.visitshkoder.org/marubi-national-museum-of-photography/",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    {
+     "label": "問い合わせ",
+     "text": "電話 +355 22 400 500・メール info@marubi.gov.al（公式サイト）",
+     "src": [
+      {
+       "name": "Marubi 国立写真博物館の公式サイト（2026年の頁）",
+       "url": "https://marubi.gov.al/",
+       "seen": "2026-12-17"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Marubi+National+Museum+of+Photography+Shkod%C3%ABr",
+   "links": {
+    "todo": [
+     "marubi"
+    ]
+   },
+   "photo": {
+    "file": "Marubi Museum Photography in Shkodër Albania.jpg",
+    "by": "Artemiss.B",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Marubi_Museum_Photography_in_Shkod%C3%ABr_Albania.jpg",
+    "alt": "写真博物館のあるコレ・イドロメノ通りの建物",
+    "w": 3024,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Marubi_Museum_Photography_in_Shkod%C3%ABr_Albania.jpg",
+      "seen": "2026-12-18"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Marubi_Museum_Photography_in_Shkod%C3%ABr_Albania.jpg/250px-Marubi_Museum_Photography_in_Shkod%C3%ABr_Albania.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Marubi_Museum_Photography_in_Shkod%C3%ABr_Albania.jpg/500px-Marubi_Museum_Photography_in_Shkod%C3%ABr_Albania.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Marubi_Museum_Photography_in_Shkod%C3%ABr_Albania.jpg/960px-Marubi_Museum_Photography_in_Shkod%C3%ABr_Albania.jpg"
+    }
+   }
+  },
+  {
+   "key": "idromeno",
+   "town": "shkoder",
+   "name": "コレ・イドロメノ通り",
+   "local": {
+    "text": "Rruga Kolë Idromeno",
+    "roman": "Rruga Kole Idromeno",
+    "src": [
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "中心を通る歩行者の通り。カフェが並び、夕方は散歩の人でにぎわう。通りの名は、シュコドラ生まれの画家で建築家のコレ・イドロメノ（1860〜1939年）から。市内の約50の建物の設計をしたと伝わる。",
+    "src": [
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     },
+     {
+      "name": "Wikipedia「Kolë Idromeno」",
+      "url": "https://en.wikipedia.org/wiki/Kol%C3%AB_Idromeno",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.067494,
+   "lon": 19.514127,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Rruga Kolë Idromeno」",
+     "url": "https://www.openstreetmap.org/way/374074584",
+     "seen": "2026-12-17"
+    }
+   ],
+   "info": [
+    {
+     "label": "ひとこと",
+     "text": "道の名前は新しく付け替えられていて、古い名前のままの地図が多い。看板を見て確かめる",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Rruga+Kol%C3%AB+Idromeno+Shkod%C3%ABr",
+   "links": {
+    "todo": [
+     "pastry"
+    ]
+   },
+   "photo": {
+    "file": "Kolë Idromeno St. Shkodra.jpg",
+    "by": "Arianit",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kol%C3%AB_Idromeno_St._Shkodra.jpg",
+    "alt": "カフェが並ぶ、コレ・イドロメノ通り",
+    "w": 8064,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Kol%C3%AB_Idromeno_St._Shkodra.jpg",
+      "seen": "2026-12-18"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Kol%C3%AB_Idromeno_St._Shkodra.jpg/250px-Kol%C3%AB_Idromeno_St._Shkodra.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Kol%C3%AB_Idromeno_St._Shkodra.jpg/500px-Kol%C3%AB_Idromeno_St._Shkodra.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Kol%C3%AB_Idromeno_St._Shkodra.jpg/960px-Kol%C3%AB_Idromeno_St._Shkodra.jpg"
+    }
+   }
+  },
+  {
+   "key": "cathedral",
+   "town": "shkoder",
+   "name": "シュコドラ大聖堂（聖ステファノ）",
+   "local": {
+    "text": "Katedralja e Shkodrës",
+    "roman": "Katedralja e Shkodres",
+    "src": [
+     {
+      "name": "Wikipedia「Shkodër Cathedral」",
+      "url": "https://en.wikipedia.org/wiki/Shkod%C3%ABr_Cathedral",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "シュコドラの最初の守護聖人、聖ステファノの名を持つカトリックの大聖堂。1858年4月7日に建て始め、1867年に最初の段が終わった。長さ74m・幅50m・高さ23.5m。当時はバルカンでも指折りの大きさの聖堂だった。1967年にスポーツの宮殿に替えられ、塔は壊されたが、1990年にまた開いた。1993年に教皇ヨハネ・パウロ2世が訪れた。天井の絵は、1909年にコレ・イドロメノが描いた。",
+    "src": [
+     {
+      "name": "Wikipedia「Shkodër Cathedral」",
+      "url": "https://en.wikipedia.org/wiki/Shkod%C3%ABr_Cathedral",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.06542,
+   "lon": 19.51992,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Katedralja e Shkodrës」",
+     "url": "https://www.openstreetmap.org/way/48522585",
+     "seen": "2026-12-17"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Shkod%C3%ABr+Cathedral",
+   "links": {
+    "todo": [
+     "faiths"
+    ]
+   },
+   "photo": {
+    "file": "Shkoder Catholic Cathedral.jpg",
+    "by": "Arianit",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shkoder_Catholic_Cathedral.jpg",
+    "alt": "高い塔のある、シュコドラの大聖堂",
+    "w": 8064,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Shkoder_Catholic_Cathedral.jpg",
+      "seen": "2026-12-18"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Shkoder_Catholic_Cathedral.jpg/250px-Shkoder_Catholic_Cathedral.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Shkoder_Catholic_Cathedral.jpg/500px-Shkoder_Catholic_Cathedral.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Shkoder_Catholic_Cathedral.jpg/960px-Shkoder_Catholic_Cathedral.jpg"
+    }
+   }
+  },
+  {
+   "key": "leadmosque",
+   "town": "shkoder",
+   "name": "リードモスク（鉛のモスク）",
+   "local": {
+    "text": "Xhamia e Plumbit",
+    "roman": "Xhamia e Plumbit",
+    "src": [
+     {
+      "name": "Wikipedia（日本語）「シュコドラ」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%A5%E3%82%B3%E3%83%89%E3%83%A9",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "ロザファ城のふもとにある、1773年に建てられたモスク。",
+    "src": [
+     {
+      "name": "Wikipedia（日本語）「シュコドラ」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%A5%E3%82%B3%E3%83%89%E3%83%A9",
+      "seen": "2026-12-17"
+     },
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.046481,
+   "lon": 19.499435,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Xhamia e Plumbit」",
+     "url": "https://www.openstreetmap.org/way/247885461",
+     "seen": "2026-12-17"
+    }
+   ],
+   "info": [
+    {
+     "label": "中に入れるか",
+     "text": "Wikivoyage は2023年6月の時点で閉まっていたと書く。いまのことは確かめられていない",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Lead+Mosque+Shkod%C3%ABr",
+   "links": {
+    "todo": [
+     "faiths",
+     "rozafa"
+    ]
+   },
+   "photo": {
+    "file": "2025-06-11 Xhamia e Plumbit Shkoder DSC 2858.jpg",
+    "by": "SimchaAzad",
+    "lic": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:2025-06-11_Xhamia_e_Plumbit_Shkoder_DSC_2858.jpg",
+    "alt": "ロザファ城のふもとの、リードモスク",
+    "w": 3892,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:2025-06-11_Xhamia_e_Plumbit_Shkoder_DSC_2858.jpg",
+      "seen": "2026-12-18"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/2025-06-11_Xhamia_e_Plumbit_Shkoder_DSC_2858.jpg/250px-2025-06-11_Xhamia_e_Plumbit_Shkoder_DSC_2858.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/2025-06-11_Xhamia_e_Plumbit_Shkoder_DSC_2858.jpg/500px-2025-06-11_Xhamia_e_Plumbit_Shkoder_DSC_2858.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/2025-06-11_Xhamia_e_Plumbit_Shkoder_DSC_2858.jpg/960px-2025-06-11_Xhamia_e_Plumbit_Shkoder_DSC_2858.jpg"
+    }
+   }
+  },
+  {
+   "key": "ebubeker",
+   "town": "shkoder",
+   "name": "エブ・ベケル・モスク",
+   "local": {
+    "text": "Xhamia Ebu Beker",
+    "roman": "Xhamia Ebu Beker",
+    "src": [
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "Wikivoyage が、シュコドラの宗教の建物として挙げるモスクのひとつ。",
+    "src": [
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.067742,
+   "lon": 19.514022,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Xhamia Ebu Beker」",
+     "url": "https://www.openstreetmap.org/way/333030286",
+     "seen": "2026-12-17"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Ebu+Beker+Mosque+Shkod%C3%ABr",
+   "links": {
+    "todo": [
+     "faiths"
+    ]
+   },
+   "photo": {
+    "file": "Ebu Beker Mosque, Shkodër, Albania.jpg",
+    "by": "Ravi Dwivedi",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ebu_Beker_Mosque,_Shkod%C3%ABr,_Albania.jpg",
+    "alt": "細い尖塔が立つ、エブ・ベケル・モスク",
+    "w": 4032,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Ebu_Beker_Mosque,_Shkod%C3%ABr,_Albania.jpg",
+      "seen": "2026-12-18"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Ebu_Beker_Mosque%2C_Shkod%C3%ABr%2C_Albania.jpg/250px-Ebu_Beker_Mosque%2C_Shkod%C3%ABr%2C_Albania.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Ebu_Beker_Mosque%2C_Shkod%C3%ABr%2C_Albania.jpg/500px-Ebu_Beker_Mosque%2C_Shkod%C3%ABr%2C_Albania.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Ebu_Beker_Mosque%2C_Shkod%C3%ABr%2C_Albania.jpg/960px-Ebu_Beker_Mosque%2C_Shkod%C3%ABr%2C_Albania.jpg"
+    }
+   }
+  },
+  {
+   "key": "molo",
+   "town": "shkoder",
+   "name": "ブナ川の旧橋とモロの遊歩道",
+   "local": {
+    "text": "Ura e Bunës",
+    "roman": "Ura e Bunes",
+    "src": [
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "ブナ川にかかる旧橋のそばの、川ぞいの散歩道（モロ）。整備し直されている。2026年には、この旧橋を通って湖岸のシロカへ行く、夜は明かりのつく自転車道と歩道ができた。",
+    "src": [
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.05084,
+   "lon": 19.491216,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Ura e Bunës」",
+     "url": "https://www.openstreetmap.org/way/25219078",
+     "seen": "2026-12-17"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Ura+e+Bun%C3%ABs+Shkod%C3%ABr",
+   "links": {
+    "todo": [
+     "bike",
+     "rozafa"
+    ]
+   },
+   "photo": {
+    "file": "Buna bridge in Shkodër, Albania.jpg",
+    "by": "Leeturtle",
+    "lic": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Buna_bridge_in_Shkod%C3%ABr,_Albania.jpg",
+    "alt": "ブナ川にかかる旧橋",
+    "w": 4160,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Buna_bridge_in_Shkod%C3%ABr,_Albania.jpg",
+      "seen": "2026-12-18"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Buna_bridge_in_Shkod%C3%ABr%2C_Albania.jpg/250px-Buna_bridge_in_Shkod%C3%ABr%2C_Albania.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Buna_bridge_in_Shkod%C3%ABr%2C_Albania.jpg/500px-Buna_bridge_in_Shkod%C3%ABr%2C_Albania.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Buna_bridge_in_Shkod%C3%ABr%2C_Albania.jpg/960px-Buna_bridge_in_Shkod%C3%ABr%2C_Albania.jpg"
+    }
+   }
+  },
+  {
+   "key": "histmuseum",
+   "town": "shkoder",
+   "name": "シュコドラ歴史博物館",
+   "local": {
+    "text": "Muzeu Historik i Shkodrës",
+    "roman": "Muzeu Historik i Shkodres",
+    "src": [
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "シュコドラの歴史を展示する博物館。Wikivoyage の「見どころ」の最初の博物館。",
+    "src": [
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.069291,
+   "lon": 19.509253,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Muzeu Historik i Shkodrës」",
+     "url": "https://www.openstreetmap.org/way/199127976",
+     "seen": "2026-12-17"
+    }
+   ],
+   "info": [
+    {
+     "label": "場所",
+     "text": "オソ・クカ通り12番",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Muzeu+Historik+Shkod%C3%ABr",
+   "links": {},
+   "photo": {
+    "file": "Historical Museum of Shkodër.jpg",
+    "by": "Edukatori",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Historical_Museum_of_Shkod%C3%ABr.jpg",
+    "alt": "シュコドラ歴史博物館の建物",
+    "w": 2992,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Historical_Museum_of_Shkod%C3%ABr.jpg",
+      "seen": "2026-12-18"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Historical_Museum_of_Shkod%C3%ABr.jpg/250px-Historical_Museum_of_Shkod%C3%ABr.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Historical_Museum_of_Shkod%C3%ABr.jpg/500px-Historical_Museum_of_Shkod%C3%ABr.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Historical_Museum_of_Shkod%C3%ABr.jpg/960px-Historical_Museum_of_Shkod%C3%ABr.jpg"
+    }
+   }
+  },
+  {
+   "key": "kulla",
+   "town": "shkoder",
+   "name": "イギリス人の時計塔",
+   "local": {
+    "text": "Kulla e Inglizit",
+    "roman": "Kulla e Inglizit",
+    "src": [
+     {
+      "name": "Visit Shkodër の「Culture」の一覧",
+      "url": "https://www.visitshkoder.org/category/culture/",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "Visit Shkodër の文化の一覧に、歴史の建物として載る塔（「イギリス人の時計塔」）。",
+    "src": [
+     {
+      "name": "Visit Shkodër の「Culture」の一覧",
+      "url": "https://www.visitshkoder.org/category/culture/",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.068066,
+   "lon": 19.513008,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Kulla e Inglizit」",
+     "url": "https://www.openstreetmap.org/way/1124506009",
+     "seen": "2026-12-17"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kulla+e+Inglizit+Shkod%C3%ABr",
+   "links": {},
+   "photo": {
+    "file": "Kullaeinglizit.jpg",
+    "by": "Antonela.Marku",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kullaeinglizit.jpg",
+    "alt": "石積みの、イギリス人の時計塔",
+    "w": 2448,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Kullaeinglizit.jpg",
+      "seen": "2026-12-18"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Kullaeinglizit.jpg/250px-Kullaeinglizit.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Kullaeinglizit.jpg/500px-Kullaeinglizit.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Kullaeinglizit.jpg/960px-Kullaeinglizit.jpg"
+    }
+   }
+  },
+  {
+   "key": "shiroka",
+   "town": "shiroka",
+   "name": "シュコドラ湖とシロカ（コイの村）",
+   "local": {
+    "text": "Liqeni i Shkodrës / Shirokë",
+    "roman": "Liqeni i Shkodres / Shirokë",
+    "src": [
+     {
+      "name": "Wikipedia「Lake Skadar」",
+      "url": "https://en.wikipedia.org/wiki/Lake_Skadar",
+      "seen": "2026-12-17"
+     },
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "シュコドラの西、湖のほとりの漁村。シュコドラ湖（スカダル湖）は、南ヨーロッパでいちばん大きく、バルカン半島でも最大の湖。広さは季節で370〜530km²に変わり、約35%がアルバニア、約65%がモンテネグロにある。野鳥は約270種で、ヨーロッパに残るペリカンもいる。シロカはコイ料理で知られる。",
+    "src": [
+     {
+      "name": "Wikipedia「Lake Skadar」",
+      "url": "https://en.wikipedia.org/wiki/Lake_Skadar",
+      "seen": "2026-12-17"
+     },
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.059002,
+   "lon": 19.457538,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Shirokë」",
+     "url": "https://www.openstreetmap.org/node/728422639",
+     "seen": "2026-12-17"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "タクシー・自転車・バス。ロザファ・ホテルから出るバスが100レク（約190円。2026年7月）。平日の便は7時30分・12時・16時（Wikivoyage）、観光の案内サイトは7時30分・12時・14時30分で割れる",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Visit Shkodër（観光の案内サイト。2026年の頁）",
+       "url": "https://www.visitshkoder.org/",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    {
+     "label": "自転車で",
+     "text": "旧橋を渡り、新しくできた夜に明かりのつく自転車道と歩道で行ける（2026年）",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Shirok%C3%AB",
+   "links": {
+    "todo": [
+     "bike",
+     "carp"
+    ]
+   },
+   "photo": {
+    "file": "Shirokë, Albania – Liqeni i Shkodrës 2016 01.jpg",
+    "by": "Pasztilla aka Attila Terbócs",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shirok%C3%AB,_Albania_%E2%80%93_Liqeni_i_Shkodr%C3%ABs_2016_01.jpg",
+    "alt": "山を背に広がる、シュコドラ湖の湖面",
+    "w": 2400,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Shirok%C3%AB,_Albania_%E2%80%93_Liqeni_i_Shkodr%C3%ABs_2016_01.jpg",
+      "seen": "2026-12-18"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Shirok%C3%AB%2C_Albania_%E2%80%93_Liqeni_i_Shkodr%C3%ABs_2016_01.jpg/250px-Shirok%C3%AB%2C_Albania_%E2%80%93_Liqeni_i_Shkodr%C3%ABs_2016_01.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Shirok%C3%AB%2C_Albania_%E2%80%93_Liqeni_i_Shkodr%C3%ABs_2016_01.jpg/500px-Shirok%C3%AB%2C_Albania_%E2%80%93_Liqeni_i_Shkodr%C3%ABs_2016_01.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Shirok%C3%AB%2C_Albania_%E2%80%93_Liqeni_i_Shkodr%C3%ABs_2016_01.jpg/960px-Shirok%C3%AB%2C_Albania_%E2%80%93_Liqeni_i_Shkodr%C3%ABs_2016_01.jpg"
+    }
+   }
+  },
+  {
+   "key": "mes",
+   "town": "mes",
+   "name": "メシ橋",
+   "local": {
+    "text": "Ura e Mesit",
+    "roman": "Ura e Mesit",
+    "src": [
+     {
+      "name": "Wikipedia「Mesi Bridge」",
+      "url": "https://en.wikipedia.org/wiki/Mesi_Bridge",
+      "seen": "2026-12-17"
+     },
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "シュコドラの北東約5kmのメシ村の、キル川にかかる石の橋。1770年ごろ、地元のオスマンの総督カラ・マフムード・ブシャティが造った（1768年に始まり、1770年に延ばした）。長さ108m・幅3.4m・高さ12.5mで、13のアーチを持つ。シュコドラとドリシュトをつなぎ、キル川の谷を通ってプリシュティナへ向かう道の一部だった。",
+    "src": [
+     {
+      "name": "Wikipedia「Mesi Bridge」",
+      "url": "https://en.wikipedia.org/wiki/Mesi_Bridge",
+      "seen": "2026-12-17"
+     },
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.114486,
+   "lon": 19.575149,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Ura e Mesit」",
+     "url": "https://www.openstreetmap.org/way/86888378",
+     "seen": "2026-12-17"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "シュコドラからメシ行きのミニバスが、7時から16時まで毎時間ほど出る。席が埋まるまで待ち、運転手に払う",
+     "src": [
+      {
+       "name": "Visit Shkodër（観光の案内サイト。2026年の頁）",
+       "url": "https://www.visitshkoder.org/",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    {
+     "label": "ひとこと",
+     "text": "洪水で右側のアーチが削られ、ひびが入っている",
+     "src": [
+      {
+       "name": "Wikipedia「Mesi Bridge」",
+       "url": "https://en.wikipedia.org/wiki/Mesi_Bridge",
+       "seen": "2026-12-17"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Ura+e+Mesit",
+   "links": {
+    "todo": [
+     "mes"
+    ]
+   },
+   "photo": {
+    "file": "Mesi Bridge (Ura e Mesit).jpg",
+    "by": "Pudelek",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mesi_Bridge_(Ura_e_Mesit).jpg",
+    "alt": "13のアーチが続く、メシ橋",
+    "w": 4008,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Mesi_Bridge_(Ura_e_Mesit).jpg",
+      "seen": "2026-12-18"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Mesi_Bridge_%28Ura_e_Mesit%29.jpg/250px-Mesi_Bridge_%28Ura_e_Mesit%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Mesi_Bridge_%28Ura_e_Mesit%29.jpg/500px-Mesi_Bridge_%28Ura_e_Mesit%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Mesi_Bridge_%28Ura_e_Mesit%29.jpg/960px-Mesi_Bridge_%28Ura_e_Mesit%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "drisht",
+   "town": "drisht",
+   "name": "ドリシュト城",
+   "local": {
+    "text": "Kalaja e Drishtit",
+    "roman": "Kalaja e Drishtit",
+    "src": [
+     {
+      "name": "Wikipedia「Drisht Castle」",
+      "url": "https://en.wikipedia.org/wiki/Drisht_Castle",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "ドリシュト村の上の丘に残る廃墟の城。ローマの町ドリヴァストゥムの跡で、10世紀の終わりには司教の座だった。1396年からヴェネツィア、1476年にオスマンの領地になった。城壁の中に11軒の家の跡があり、近くに教会の跡がある。",
+    "src": [
+     {
+      "name": "Wikipedia「Drisht Castle」",
+      "url": "https://en.wikipedia.org/wiki/Drisht_Castle",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.126722,
+   "lon": 19.612136,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Kalaja e Drishtit」",
+     "url": "https://www.openstreetmap.org/node/2349723041",
+     "seen": "2026-12-17"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "シュコドラの約14km北東で、メシ橋の先。村のモスクで、案内人（有料）が見つかる",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kalaja+e+Drishtit",
+   "links": {
+    "todo": [
+     "mes"
+    ]
+   },
+   "photo": {
+    "file": "Kalaja e Drishtit.jpg",
+    "by": "Albinfo",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kalaja_e_Drishtit.jpg",
+    "alt": "丘の上に石壁が残る、ドリシュト城",
+    "w": 3264,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Kalaja_e_Drishtit.jpg",
+      "seen": "2026-12-18"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Kalaja_e_Drishtit.jpg/250px-Kalaja_e_Drishtit.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Kalaja_e_Drishtit.jpg/500px-Kalaja_e_Drishtit.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Kalaja_e_Drishtit.jpg/960px-Kalaja_e_Drishtit.jpg"
+    }
+   }
+  },
+  {
+   "key": "lezhe",
+   "town": "lezhe",
+   "name": "レジャ（スカンデルベグの町）",
+   "local": {
+    "text": "Lezhë",
+    "roman": "Lezhe",
+    "src": [
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     },
+     {
+      "name": "Wikivoyage「Lezhë」",
+      "url": "https://en.wikivoyage.org/wiki/Lezh%C3%AB",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "シュコドラの約47km南にある歴史の町。アルバニアの英雄スカンデルベグの記念の廟があり、標高322mの丘の上に城（レジャ城）が立つ。",
+    "src": [
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.783692,
+   "lon": 19.649916,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Kalaja e Lezhës」",
+     "url": "https://www.openstreetmap.org/way/387238482",
+     "seen": "2026-12-17"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "シュコドラからレジャ行きのバスが、6時から16時まで毎時間。300レク（約580円）。約1時間",
+     "src": [
+      {
+       "name": "Visit Shkodër（観光の案内サイト。2026年の頁）",
+       "url": "https://www.visitshkoder.org/",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kalaja+e+Lezh%C3%ABs",
+   "links": {
+    "todo": [
+     "lezhe"
+    ]
+   },
+   "photo": {
+    "file": "Lezha Castle 01.jpg",
+    "by": "Arianit Dobroshi",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lezha_Castle_01.jpg",
+    "alt": "丘の上に城壁が見える、レジャの町",
+    "w": 8064,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Lezha_Castle_01.jpg",
+      "seen": "2026-12-18"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Lezha_Castle_01.jpg/250px-Lezha_Castle_01.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Lezha_Castle_01.jpg/500px-Lezha_Castle_01.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Lezha_Castle_01.jpg/960px-Lezha_Castle_01.jpg"
+    }
+   }
+  }
+ ],
+ "eat": {
+  "kinds": [
+   {
+    "key": "local",
+    "name": "アルバニアの料理"
+   },
+   {
+    "key": "sweets",
+    "name": "甘いもの"
+   },
+   {
+    "key": "drinks",
+    "name": "飲み物"
+   }
+  ],
+  "items": [
+   {
+    "key": "tave-kosi",
+    "name": "タヴェ・コシ（羊肉と米のヨーグルト焼き）",
+    "local": {
+     "text": "Tavë kosi",
+     "roman": "Tavë kosi",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "アルバニアの国民料理とされる。焼いた羊肉と米に、味つけしたヨーグルトのソースをかける。クジンの品書きには、鶏のもも肉のタヴェ・コシが650レク（約1,260円）で載る。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Kuzin の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/kuzin1",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "ferges",
+    "name": "フェルゲセ（ピーマンとチーズの煮込み）",
+    "local": {
+     "text": "Fërgesë",
+     "roman": "Fërgesë",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ピーマン・トマト・玉ねぎと、ジゲル（フレッシュチーズ）を煮た濃いソース。レバーや牛肉が入ることもある。ティラナと中央アルバニアの名物。フィシの品書きは340レク（約660円）、クジンの品書きは400レク（約780円）。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Fisi Restaurant の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/fisi01",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Kuzin の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/kuzin1",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "fisi",
+      "name": "フィシ（伝統料理のレストラン）",
+      "local": "Fisi Restaurant",
+      "area": "idromeno",
+      "lat": 42.064874,
+      "lon": 19.516319,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Fisi Restaurant」",
+        "url": "https://www.openstreetmap.org/node/11148119305",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "コレ・イドロメノ通りの南東の店。Wolt の品書きに、フェルゲセ340レク・フリ550レク・グラシュ600レク・ソーセージ入りのいんげん豆の煮込み500レク・バクラヴァ280レク・トリレチェ280レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Fisi Restaurant の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/fisi01",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Fisi Restaurant」",
+         "url": "https://www.openstreetmap.org/node/11148119305",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Fisi+Restaurant+Shkod%C3%ABr"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "qofte",
+    "name": "クヨフテ（ミートボール）",
+    "local": {
+     "text": "Qofte",
+     "roman": "Qofte",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "ひき肉とハーブを揚げたミートボール。トマトソースで野菜や豆と煮ることもある。テ・ランディの品書きは100レク（約190円）、テ・ギュシの「家のクヨフテ」は110レク。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Te Landi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/te-landi",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Te Gysi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/te-gysi",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "telandi",
+      "name": "テ・ランディ（朝食と家庭料理の店）",
+      "local": "Te Landi",
+      "area": "idromeno",
+      "lat": 42.057814,
+      "lon": 19.500943,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Mengjezore - Te Landi」",
+        "url": "https://www.openstreetmap.org/way/611819297",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "OpenStreetMap で「メンジェゾレ（朝食の店）」と呼ばれる店。Wolt の品書きに、頭肉の煮込み280レク・臓物の煮込み280レク・ミートボール100レク・ケバブ50レク・豆の煮込み190レク・タラトル（卵ときゅうり）170レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Te Landi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/te-landi",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Mengjezore - Te Landi」",
+         "url": "https://www.openstreetmap.org/way/611819297",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Te+Landi+Shkod%C3%ABr"
+     }
+    ],
+    "went": false,
+    "pork_note": {
+     "text": "肉の種類は確かめていない。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    }
+   },
+   {
+    "key": "qebapa",
+    "name": "ケバパ（小さな焼きソーセージ）",
+    "local": {
+     "text": "Qebapa",
+     "roman": "Qebapa",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "羊と牛のひき肉の、皮なしの小さな焼きソーセージ。玉ねぎ・サワークリーム・パンを添える。テ・ランディの品書きは50レク（約100円）、テ・ギュシは45レク。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Te Landi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/te-landi",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Te Gysi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/te-gysi",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "telandi",
+      "name": "テ・ランディ（朝食と家庭料理の店）",
+      "local": "Te Landi",
+      "area": "idromeno",
+      "lat": 42.057814,
+      "lon": 19.500943,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Mengjezore - Te Landi」",
+        "url": "https://www.openstreetmap.org/way/611819297",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "OpenStreetMap で「メンジェゾレ（朝食の店）」と呼ばれる店。Wolt の品書きに、頭肉の煮込み280レク・臓物の煮込み280レク・ミートボール100レク・ケバブ50レク・豆の煮込み190レク・タラトル（卵ときゅうり）170レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Te Landi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/te-landi",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Mengjezore - Te Landi」",
+         "url": "https://www.openstreetmap.org/way/611819297",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Te+Landi+Shkod%C3%ABr"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "byrek",
+    "name": "ブレク（層のパイ）",
+    "local": {
+     "text": "Byrek",
+     "roman": "Byrek",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "薄い生地を重ねた塩味のパイ。肉・ほうれん草・チーズ・じゃがいもなど。エラの品書きは、チーズ（コス）60レク・肉70レク・ほうれん草70レク（約120〜140円）。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Furre Buke & Pasticeri ERA の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/furre-buke-pasticeri-era",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "肉のパイの肉の種類は確かめていない。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    }
+   },
+   {
+    "key": "tave-krapi",
+    "name": "タヴェ・クラピ（コイの料理）",
+    "local": {
+     "text": "Tavë krapi",
+     "roman": "Tavë krapi",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "シュコドラ湖のコイの料理。シロカ村の名物で、ゾガイ村の店では作るのに4〜6時間かかる。ザス村の農園レストランの品書きでは1,200レク（約2,320円）。",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Agroturizëm Faqedol の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/agroturizem-faqedol",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "pace",
+    "name": "パチェ（頭肉の煮込み）",
+    "local": {
+     "text": "Paçe",
+     "roman": "Paçe",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "羊・豚・牛の頭の肉を、にんにく・玉ねぎ・こしょう・酢で煮込んだスープ。テ・ランディの品書きに「頭の肉の煮込み」が280レク（約540円）、テ・ギュシに「パチェ」が280レク。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Te Landi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/te-landi",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Te Gysi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/te-gysi",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "telandi",
+      "name": "テ・ランディ（朝食と家庭料理の店）",
+      "local": "Te Landi",
+      "area": "idromeno",
+      "lat": 42.057814,
+      "lon": 19.500943,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Mengjezore - Te Landi」",
+        "url": "https://www.openstreetmap.org/way/611819297",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "OpenStreetMap で「メンジェゾレ（朝食の店）」と呼ばれる店。Wolt の品書きに、頭肉の煮込み280レク・臓物の煮込み280レク・ミートボール100レク・ケバブ50レク・豆の煮込み190レク・タラトル（卵ときゅうり）170レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Te Landi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/te-landi",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Mengjezore - Te Landi」",
+         "url": "https://www.openstreetmap.org/way/611819297",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Te+Landi+Shkod%C3%ABr"
+     }
+    ],
+    "went": false,
+    "pork_note": {
+     "text": "羊・豚・牛のどれかを使うとされる。店の肉は確かめていない。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    }
+   },
+   {
+    "key": "fli",
+    "name": "フリ（層のパイ）",
+    "local": {
+     "text": "Flia",
+     "roman": "Flia",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "薄い生地を重ねて焼く、お祝いの席のパイ。熱いうちに、酢漬けの野菜・はちみつ・ヨーグルト・ジャムと食べる。フィシの品書きは550レク（約1,070円）。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Fisi Restaurant の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/fisi01",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "fisi",
+      "name": "フィシ（伝統料理のレストラン）",
+      "local": "Fisi Restaurant",
+      "area": "idromeno",
+      "lat": 42.064874,
+      "lon": 19.516319,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Fisi Restaurant」",
+        "url": "https://www.openstreetmap.org/node/11148119305",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "コレ・イドロメノ通りの南東の店。Wolt の品書きに、フェルゲセ340レク・フリ550レク・グラシュ600レク・ソーセージ入りのいんげん豆の煮込み500レク・バクラヴァ280レク・トリレチェ280レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Fisi Restaurant の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/fisi01",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Fisi Restaurant」",
+         "url": "https://www.openstreetmap.org/node/11148119305",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Fisi+Restaurant+Shkod%C3%ABr"
+     }
+    ],
+    "went": false,
+    "pork_note": {
+     "text": "中身は確かめていない。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    }
+   },
+   {
+    "key": "fasule",
+    "name": "ファスレ（白いんげん豆の煮込み）",
+    "local": {
+     "text": "Fasulle",
+     "roman": "Fasulle",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "大きな白いんげん豆を、トマト・玉ねぎ・ミント・オレガノ・ローリエと土鍋で焼いた料理。テ・ランディの品書きに「豆」が190レク（約370円）。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Te Landi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/te-landi",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "telandi",
+      "name": "テ・ランディ（朝食と家庭料理の店）",
+      "local": "Te Landi",
+      "area": "idromeno",
+      "lat": 42.057814,
+      "lon": 19.500943,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Mengjezore - Te Landi」",
+        "url": "https://www.openstreetmap.org/way/611819297",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "OpenStreetMap で「メンジェゾレ（朝食の店）」と呼ばれる店。Wolt の品書きに、頭肉の煮込み280レク・臓物の煮込み280レク・ミートボール100レク・ケバブ50レク・豆の煮込み190レク・タラトル（卵ときゅうり）170レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Te Landi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/te-landi",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Mengjezore - Te Landi」",
+         "url": "https://www.openstreetmap.org/way/611819297",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Te+Landi+Shkod%C3%ABr"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "gullash",
+    "name": "グラシュ（パプリカの肉の煮込み）",
+    "local": {
+     "text": "Gullash",
+     "roman": "Gullash",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "パプリカで味をつけた肉の煮込み。山のあたりでよく食べる。フィシの品書きは600レク（約1,160円）。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Fisi Restaurant の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/fisi01",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "fisi",
+      "name": "フィシ（伝統料理のレストラン）",
+      "local": "Fisi Restaurant",
+      "area": "idromeno",
+      "lat": 42.064874,
+      "lon": 19.516319,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Fisi Restaurant」",
+        "url": "https://www.openstreetmap.org/node/11148119305",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "コレ・イドロメノ通りの南東の店。Wolt の品書きに、フェルゲセ340レク・フリ550レク・グラシュ600レク・ソーセージ入りのいんげん豆の煮込み500レク・バクラヴァ280レク・トリレチェ280レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Fisi Restaurant の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/fisi01",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Fisi Restaurant」",
+         "url": "https://www.openstreetmap.org/node/11148119305",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Fisi+Restaurant+Shkod%C3%ABr"
+     }
+    ],
+    "went": false,
+    "pork_note": {
+     "text": "肉の種類は確かめていない。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    }
+   },
+   {
+    "key": "japrak",
+    "name": "ヤプラク（ぶどうの葉の詰めもの）",
+    "local": {
+     "text": "Japrak",
+     "roman": "Japrak",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ぶどうの葉で、米・牛のひき肉・玉ねぎを包んだ冷たい料理。パンとタラトルを添える。テ・ナナの品書きに「ヤプラク」が650レク（約1,260円）。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "taratoll",
+    "name": "タラトル（ヨーグルトときゅうり）",
+    "local": {
+     "text": "Tarator",
+     "roman": "Tarator",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ヨーグルト・きゅうり・にんにく・オリーブ油・塩の、冷たい付け合わせ。テ・ランディの品書きに「卵ときゅうりのタラトル」が170レク（約330円）。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Te Landi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/te-landi",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "telandi",
+      "name": "テ・ランディ（朝食と家庭料理の店）",
+      "local": "Te Landi",
+      "area": "idromeno",
+      "lat": 42.057814,
+      "lon": 19.500943,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Mengjezore - Te Landi」",
+        "url": "https://www.openstreetmap.org/way/611819297",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "OpenStreetMap で「メンジェゾレ（朝食の店）」と呼ばれる店。Wolt の品書きに、頭肉の煮込み280レク・臓物の煮込み280レク・ミートボール100レク・ケバブ50レク・豆の煮込み190レク・タラトル（卵ときゅうり）170レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Te Landi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/te-landi",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Mengjezore - Te Landi」",
+         "url": "https://www.openstreetmap.org/way/611819297",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Te+Landi+Shkod%C3%ABr"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "lakra",
+    "name": "ラクラ・トゥルシ（キャベツの酢漬け）",
+    "local": {
+     "text": "Lakra turshi",
+     "roman": "Lakra turshi",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "シュコドラの名物として Wikivoyage が挙げる、キャベツの酢漬け。",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "sheqerpare",
+    "name": "シェケルパレ（シロップ漬けのクッキー）",
+    "local": {
+     "text": "Sheqerpare",
+     "roman": "Sheqerpare",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "焼いたクッキーに、砂糖と水のシロップをしみこませた菓子。トルコから来て、アルバニアの伝統の菓子になったと言われる。家にお客さんが来ると出す。ホイザの品書きは120レク（約230円）。",
+     "src": [
+      {
+       "name": "Foreign Fork「Sheqerpare」",
+       "url": "https://foreignfork.com/sheqerpare/",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Hojza の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/hojza",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "haxhimakulle",
+    "name": "ハジマクレ（シュコドラの伝統の菓子）",
+    "local": {
+     "text": "Haxhimakulle",
+     "roman": "Haxhimakulle",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "北のアルバニア、とくにシュコドラの伝統の菓子とされる。オラルディの品書きは70レク（約140円）、エニシは80レク、テ・シェンギスは170レク。",
+     "src": [
+      {
+       "name": "Jídlo na cestách「Haxhimakulle: Traditional Albanian Sweet From the City of Shkodër」",
+       "url": "https://www.jidlonacestach.cz/en/haxhimakulle/",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Pastiçeri Oraldi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-oraldi",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Pastiçeri Enisi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-enisi",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Te Xhengis の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/te-xhengis",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "oraldi",
+      "name": "オラルディ（菓子の店）",
+      "local": "Pastiçeri Oraldi",
+      "area": "idromeno",
+      "lat": 42.064207,
+      "lon": 19.507787,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Pastiçeri ORALDI」",
+        "url": "https://www.openstreetmap.org/node/4244021686",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "歩行者通りに近い菓子の店。Wolt の品書きに、ハジマクレ70レク・カダイフ（カイマク入り）180レク・ズパ180レク・トリレチェ180レクと720レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Pastiçeri Oraldi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-oraldi",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Pastiçeri ORALDI」",
+         "url": "https://www.openstreetmap.org/node/4244021686",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Pasti%C3%A7eri+Oraldi+Shkod%C3%ABr"
+     },
+     {
+      "key": "enisi",
+      "name": "エニシ（伝統の菓子の店）",
+      "local": "Pastiçeri Enisi",
+      "area": "idromeno",
+      "lat": 42.06962,
+      "lon": 19.509621,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Pastiçeri ENISI」",
+        "url": "https://www.openstreetmap.org/node/4244021685",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "Wolt の品書きに、ハジマクレ80レク・カダイフ（くるみ入り）100レク・トリレチェ100レク・手で巻いた伝統のバクラヴァ（くるみ入り）100レク・ズパ80レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Pastiçeri Enisi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-enisi",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Pastiçeri ENISI」",
+         "url": "https://www.openstreetmap.org/node/4244021685",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Pasti%C3%A7eri+Enisi+Shkod%C3%ABr"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "trilece",
+    "name": "トリレチェ（3種のミルクのケーキ）",
+    "local": {
+     "text": "Trileçe",
+     "roman": "Trileçe",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "3種のミルクをしみこませたスポンジケーキ。メキシコのトレス・レチェから来た。オラルディの品書きに180レクと720レク、エニシは100レク、フィシは280レク、エラは140レク。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Pastiçeri Oraldi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-oraldi",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Pastiçeri Enisi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-enisi",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Fisi Restaurant の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/fisi01",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Furre Buke & Pasticeri ERA の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/furre-buke-pasticeri-era",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "oraldi",
+      "name": "オラルディ（菓子の店）",
+      "local": "Pastiçeri Oraldi",
+      "area": "idromeno",
+      "lat": 42.064207,
+      "lon": 19.507787,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Pastiçeri ORALDI」",
+        "url": "https://www.openstreetmap.org/node/4244021686",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "歩行者通りに近い菓子の店。Wolt の品書きに、ハジマクレ70レク・カダイフ（カイマク入り）180レク・ズパ180レク・トリレチェ180レクと720レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Pastiçeri Oraldi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-oraldi",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Pastiçeri ORALDI」",
+         "url": "https://www.openstreetmap.org/node/4244021686",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Pasti%C3%A7eri+Oraldi+Shkod%C3%ABr"
+     },
+     {
+      "key": "enisi",
+      "name": "エニシ（伝統の菓子の店）",
+      "local": "Pastiçeri Enisi",
+      "area": "idromeno",
+      "lat": 42.06962,
+      "lon": 19.509621,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Pastiçeri ENISI」",
+        "url": "https://www.openstreetmap.org/node/4244021685",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "Wolt の品書きに、ハジマクレ80レク・カダイフ（くるみ入り）100レク・トリレチェ100レク・手で巻いた伝統のバクラヴァ（くるみ入り）100レク・ズパ80レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Pastiçeri Enisi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-enisi",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Pastiçeri ENISI」",
+         "url": "https://www.openstreetmap.org/node/4244021685",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Pasti%C3%A7eri+Enisi+Shkod%C3%ABr"
+     },
+     {
+      "key": "fisi",
+      "name": "フィシ（伝統料理のレストラン）",
+      "local": "Fisi Restaurant",
+      "area": "idromeno",
+      "lat": 42.064874,
+      "lon": 19.516319,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Fisi Restaurant」",
+        "url": "https://www.openstreetmap.org/node/11148119305",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "コレ・イドロメノ通りの南東の店。Wolt の品書きに、フェルゲセ340レク・フリ550レク・グラシュ600レク・ソーセージ入りのいんげん豆の煮込み500レク・バクラヴァ280レク・トリレチェ280レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Fisi Restaurant の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/fisi01",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Fisi Restaurant」",
+         "url": "https://www.openstreetmap.org/node/11148119305",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Fisi+Restaurant+Shkod%C3%ABr"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "baklava",
+    "name": "バクラヴァ（ナッツのシロップ菓子）",
+    "local": {
+     "text": "Bakllava",
+     "roman": "Bakllava",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ナッツを詰めた層のパイに、シロップをかけた菓子。宗教のお祭りのころに作る。Wikivoyage は、大みそかにいつも作ると書く。エニシの手で巻いたくるみ入りは100レク（約190円）、フィシは280レク。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Wikivoyage「Albania」",
+       "url": "https://en.wikivoyage.org/wiki/Albania",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Pastiçeri Enisi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-enisi",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Fisi Restaurant の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/fisi01",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "enisi",
+      "name": "エニシ（伝統の菓子の店）",
+      "local": "Pastiçeri Enisi",
+      "area": "idromeno",
+      "lat": 42.06962,
+      "lon": 19.509621,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Pastiçeri ENISI」",
+        "url": "https://www.openstreetmap.org/node/4244021685",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "Wolt の品書きに、ハジマクレ80レク・カダイフ（くるみ入り）100レク・トリレチェ100レク・手で巻いた伝統のバクラヴァ（くるみ入り）100レク・ズパ80レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Pastiçeri Enisi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-enisi",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Pastiçeri ENISI」",
+         "url": "https://www.openstreetmap.org/node/4244021685",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Pasti%C3%A7eri+Enisi+Shkod%C3%ABr"
+     },
+     {
+      "key": "fisi",
+      "name": "フィシ（伝統料理のレストラン）",
+      "local": "Fisi Restaurant",
+      "area": "idromeno",
+      "lat": 42.064874,
+      "lon": 19.516319,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Fisi Restaurant」",
+        "url": "https://www.openstreetmap.org/node/11148119305",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "コレ・イドロメノ通りの南東の店。Wolt の品書きに、フェルゲセ340レク・フリ550レク・グラシュ600レク・ソーセージ入りのいんげん豆の煮込み500レク・バクラヴァ280レク・トリレチェ280レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Fisi Restaurant の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/fisi01",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Fisi Restaurant」",
+         "url": "https://www.openstreetmap.org/node/11148119305",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Fisi+Restaurant+Shkod%C3%ABr"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "kadaif",
+    "name": "カダイフ（細い生地の菓子）",
+    "local": {
+     "text": "Kadaif",
+     "roman": "Kadaif",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "細くほぐした生地に、くるみやピスタチオを入れて、シロップをしみこませた菓子。オラルディにカイマク（クリーム）入りが180レク、エニシにくるみ入りが100レク。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Pastiçeri Oraldi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-oraldi",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Pastiçeri Enisi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-enisi",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "oraldi",
+      "name": "オラルディ（菓子の店）",
+      "local": "Pastiçeri Oraldi",
+      "area": "idromeno",
+      "lat": 42.064207,
+      "lon": 19.507787,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Pastiçeri ORALDI」",
+        "url": "https://www.openstreetmap.org/node/4244021686",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "歩行者通りに近い菓子の店。Wolt の品書きに、ハジマクレ70レク・カダイフ（カイマク入り）180レク・ズパ180レク・トリレチェ180レクと720レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Pastiçeri Oraldi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-oraldi",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Pastiçeri ORALDI」",
+         "url": "https://www.openstreetmap.org/node/4244021686",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Pasti%C3%A7eri+Oraldi+Shkod%C3%ABr"
+     },
+     {
+      "key": "enisi",
+      "name": "エニシ（伝統の菓子の店）",
+      "local": "Pastiçeri Enisi",
+      "area": "idromeno",
+      "lat": 42.06962,
+      "lon": 19.509621,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Pastiçeri ENISI」",
+        "url": "https://www.openstreetmap.org/node/4244021685",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "Wolt の品書きに、ハジマクレ80レク・カダイフ（くるみ入り）100レク・トリレチェ100レク・手で巻いた伝統のバクラヴァ（くるみ入り）100レク・ズパ80レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Pastiçeri Enisi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-enisi",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Pastiçeri ENISI」",
+         "url": "https://www.openstreetmap.org/node/4244021685",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Pasti%C3%A7eri+Enisi+Shkod%C3%ABr"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "ashure",
+    "name": "アシュレ（穀物とドライフルーツの甘い粥）",
+    "local": {
+     "text": "Ashure",
+     "roman": "Ashure",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "穀物・ナッツ・ドライフルーツの粥。ベクタシュの祝日に出す。エラの品書きは80レク（約150円）、テ・シェンギスは110レク。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Furre Buke & Pasticeri ERA の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/furre-buke-pasticeri-era",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Te Xhengis の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/te-xhengis",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "tulumba",
+    "name": "トゥルンバ（揚げ菓子のシロップ漬け）",
+    "local": {
+     "text": "Tollumba",
+     "roman": "Tollumba",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "揚げた生地を、レモンの香りのシロップにひたした菓子。テ・シェンギスの品書きに「トゥルンバ」が70レク（約140円）。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Te Xhengis の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/te-xhengis",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "zupa",
+    "name": "ズパ（クリームを挟んだケーキ）",
+    "local": {
+     "text": "Zupa",
+     "roman": "Zupa",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "スポンジやクッキーと、カスタードクリームを重ねた菓子。オラルディ180レク・エニシ80レク。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Pastiçeri Oraldi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-oraldi",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Pastiçeri Enisi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-enisi",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "oraldi",
+      "name": "オラルディ（菓子の店）",
+      "local": "Pastiçeri Oraldi",
+      "area": "idromeno",
+      "lat": 42.064207,
+      "lon": 19.507787,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Pastiçeri ORALDI」",
+        "url": "https://www.openstreetmap.org/node/4244021686",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "歩行者通りに近い菓子の店。Wolt の品書きに、ハジマクレ70レク・カダイフ（カイマク入り）180レク・ズパ180レク・トリレチェ180レクと720レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Pastiçeri Oraldi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-oraldi",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Pastiçeri ORALDI」",
+         "url": "https://www.openstreetmap.org/node/4244021686",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Pasti%C3%A7eri+Oraldi+Shkod%C3%ABr"
+     },
+     {
+      "key": "enisi",
+      "name": "エニシ（伝統の菓子の店）",
+      "local": "Pastiçeri Enisi",
+      "area": "idromeno",
+      "lat": 42.06962,
+      "lon": 19.509621,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Pastiçeri ENISI」",
+        "url": "https://www.openstreetmap.org/node/4244021685",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "Wolt の品書きに、ハジマクレ80レク・カダイフ（くるみ入り）100レク・トリレチェ100レク・手で巻いた伝統のバクラヴァ（くるみ入り）100レク・ズパ80レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Pastiçeri Enisi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-enisi",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Pastiçeri ENISI」",
+         "url": "https://www.openstreetmap.org/node/4244021685",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Pasti%C3%A7eri+Enisi+Shkod%C3%ABr"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "raki",
+    "name": "ラキ（果物の蒸留酒）",
+    "local": {
+     "text": "Raki",
+     "roman": "Raki",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "アルバニアの国の酒。ぶどう・すもも・ブラックベリーなどから作る。蜂蜜や砂糖を入れて温めて飲むこともある。ファケドルの農園レストランの品書きに、ブルーベリー・りんご・くるみと蜂蜜のラキが各1,000レク（約1,940円）。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Agroturizëm Faqedol の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/agroturizem-faqedol",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "vere",
+    "name": "ヴェレ（ワイン）",
+    "local": {
+     "text": "Verë",
+     "roman": "Verë",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "アルバニアは古くからワインを造る国で、食事といっしょに飲む。レジャの近くのカルメト地方のワインを、Wikivoyage が挙げる。ファケドルの品書きに自家のワイン1,400レク。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Wikivoyage「Lezhë」",
+       "url": "https://en.wikivoyage.org/wiki/Lezh%C3%AB",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Agroturizëm Faqedol の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/agroturizem-faqedol",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "kafe-turke",
+    "name": "トルコ式コーヒー（カフェ・トゥルケ）",
+    "local": {
+     "text": "Kafe turke",
+     "roman": "Kafe turke",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "オスマンの影響で広く飲まれる、トルコ式のコーヒー。スクタリ・ガーデンの品書きに「トルコのコーヒー」が130レク（約250円）。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Scutari Garden の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/scutari-garden1",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "dhalle",
+    "name": "ダッレ（ヨーグルトの飲み物）",
+    "local": {
+     "text": "Dhallë",
+     "roman": "Dhallë",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "水かミルクで割った、スパイス入りのヨーグルトの飲み物。エラの品書きは70レク（約140円）。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Furre Buke & Pasticeri ERA の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/furre-buke-pasticeri-era",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "caj-mali",
+    "name": "山のお茶（チャイ・マリ）",
+    "local": {
+     "text": "Çaj mali",
+     "roman": "Çaj mali",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "アルバニアでいちばん飲まれる地元のお茶（シデリティス）。カフェインは無い。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Wikivoyage「Albania」",
+       "url": "https://en.wikivoyage.org/wiki/Albania",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "birra",
+    "name": "コルチャとペヤのビール",
+    "local": {
+     "text": "Birra Korça / Peja",
+     "roman": "Birra Korça / Peja",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "Wikivoyage は、コルチャとティラナの地ビールを挙げる。シュコドラのレストランの品書きに、ペヤ170レク（テ・ギュシ）やコルチャ350レク（クジン）が載る。",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Te Gysi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/te-gysi",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Kuzin の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/kuzin1",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   }
+  ]
+ },
+ "buy": {
+  "items": [
+   {
+    "key": "filigran",
+    "name": "銀の透かし細工",
+    "local": {
+     "text": "Filigran",
+     "roman": "Filigran",
+     "src": [
+      {
+       "name": "Albania Spirit「Shopping & souvenirs in Albania」（日付の無い頁。著作権の表示は2026年）",
+       "url": "https://www.albania-spirit.com/guides/shopping-souvenirs-albania/",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "what": {
+     "text": "アルバニアでいちばん強いとされる、シュコドラの銀の細工。耳飾りが1,500〜3,000レク（約2,900〜5,800円）、腕輪が3,000〜8,000レク、凝ったものは8,000〜25,000レク。刻印を見て、重さを確かめる。工房は、旧市街の時計塔のあたりに集まる。",
+     "src": [
+      {
+       "name": "Albania Spirit「Shopping & souvenirs in Albania」（日付の無い頁。著作権の表示は2026年）",
+       "url": "https://www.albania-spirit.com/guides/shopping-souvenirs-albania/",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "raki",
+    "name": "ラキの瓶",
+    "local": {
+     "text": "Raki",
+     "roman": "Raki",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "what": {
+     "text": "果物から作る強い蒸留酒。500mlの普通の瓶が600〜1,200レク（約1,160〜2,320円）。農家や宿の自家製は、安くておいしいことが多い。割れないように、預ける荷物に入れる。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Albania Spirit「Shopping & souvenirs in Albania」（日付の無い頁。著作権の表示は2026年）",
+       "url": "https://www.albania-spirit.com/guides/shopping-souvenirs-albania/",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "alcohol": true,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "vino",
+    "name": "地元のワイン",
+    "local": {
+     "text": "Verë",
+     "roman": "Vere",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "what": {
+     "text": "アルバニアの地元のワイン。ケルメントの手作りの品を売るシュコドラの店で、ワインが買える。",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "In Your Pocket「Prohime të Kelmendit」（シュコドラの店。日付の無い頁）",
+       "url": "https://inyourpocket.com/albania/shkodra/venues/prohime-te-kelmendit",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "alcohol": true,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "cognac",
+    "name": "スカンデルベグのコニャック",
+    "local": {
+     "text": "Skënderbeu",
+     "roman": "Skenderbeu",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "what": {
+     "text": "Wikivoyage が、シュコドラのみやげとして挙げるコニャック。",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "alcohol": true,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "mjalte",
+    "name": "山のはちみつ",
+    "local": {
+     "text": "Mjaltë",
+     "roman": "Mjalte",
+     "src": [
+      {
+       "name": "Albania Spirit「Shopping & souvenirs in Albania」（日付の無い頁。著作権の表示は2026年）",
+       "url": "https://www.albania-spirit.com/guides/shopping-souvenirs-albania/",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "what": {
+     "text": "北のアルバニアの山のはちみつが、市場や農家の店で、1瓶600〜1,500レク（約1,160〜2,900円）。シュコドラの店「プロヒメ・テ・ケルメンディト」にも、濃いはちみつがある（ケルメント地方の手作りの品。高めだが質がいい）。",
+     "src": [
+      {
+       "name": "Albania Spirit「Shopping & souvenirs in Albania」（日付の無い頁。著作権の表示は2026年）",
+       "url": "https://www.albania-spirit.com/guides/shopping-souvenirs-albania/",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "In Your Pocket「Prohime të Kelmendit」（シュコドラの店。日付の無い頁）",
+       "url": "https://inyourpocket.com/albania/shkodra/venues/prohime-te-kelmendit",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "reccel",
+    "name": "ざくろのシロップとジャム",
+    "local": {
+     "text": "Shurup shege / Reçel",
+     "roman": "Shurup shege / Recel",
+     "src": [
+      {
+       "name": "In Your Pocket「Prohime të Kelmendit」（シュコドラの店。日付の無い頁）",
+       "url": "https://inyourpocket.com/albania/shkodra/venues/prohime-te-kelmendit",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "what": {
+     "text": "ケルメント地方の手作りの、ざくろのシロップ・いちじくのジャム・すもものジャム。シュコドラのブランコ・カディア通りの店で売る。",
+     "src": [
+      {
+       "name": "In Your Pocket「Prohime të Kelmendit」（シュコドラの店。日付の無い頁）",
+       "url": "https://inyourpocket.com/albania/shkodra/venues/prohime-te-kelmendit",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "caj",
+    "name": "山のお茶とハーブ",
+    "local": {
+     "text": "Çaj mali",
+     "roman": "Caj mali",
+     "src": [
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "what": {
+     "text": "山のセージ・オレガノ・野生のタイムなどが、1袋100〜400レク（約190〜780円）。市場やハーブの店で売る。",
+     "src": [
+      {
+       "name": "Albania Spirit「Shopping & souvenirs in Albania」（日付の無い頁。著作権の表示は2026年）",
+       "url": "https://www.albania-spirit.com/guides/shopping-souvenirs-albania/",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Wikipedia「Albanian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Albanian_cuisine",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "oliveoil",
+    "name": "オリーブ油",
+    "local": {
+     "text": "Vaj ulliri",
+     "roman": "Vaj ulliri",
+     "src": [
+      {
+       "name": "Albania Spirit「Shopping & souvenirs in Albania」（日付の無い頁。著作権の表示は2026年）",
+       "url": "https://www.albania-spirit.com/guides/shopping-souvenirs-albania/",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "what": {
+     "text": "1リットルが400〜900レク（約780〜1,740円）。生産者から旅の終わりに買い、預ける荷物に入れる。",
+     "src": [
+      {
+       "name": "Albania Spirit「Shopping & souvenirs in Albania」（日付の無い頁。著作権の表示は2026年）",
+       "url": "https://www.albania-spirit.com/guides/shopping-souvenirs-albania/",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "sweets",
+    "name": "シュコドラの菓子の詰め合わせ",
+    "local": {
+     "text": "Ëmbëlsira",
+     "roman": "Embelsira",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "what": {
+     "text": "ハジマクレやバクラヴァ、トリレチェなどの伝統の菓子を、菓子の店で買って持ち帰る。エニシのハジマクレは80レク、バクラヴァは100レク。",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Pastiçeri Enisi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-enisi",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [
+     {
+      "key": "oraldi",
+      "name": "オラルディ（菓子の店）",
+      "local": "Pastiçeri Oraldi",
+      "area": "idromeno",
+      "lat": 42.064207,
+      "lon": 19.507787,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Pastiçeri ORALDI」",
+        "url": "https://www.openstreetmap.org/node/4244021686",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "歩行者通りに近い菓子の店。Wolt の品書きに、ハジマクレ70レク・カダイフ（カイマク入り）180レク・ズパ180レク・トリレチェ180レクと720レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Pastiçeri Oraldi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-oraldi",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Pastiçeri ORALDI」",
+         "url": "https://www.openstreetmap.org/node/4244021686",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Pasti%C3%A7eri+Oraldi+Shkod%C3%ABr"
+     },
+     {
+      "key": "enisi",
+      "name": "エニシ（伝統の菓子の店）",
+      "local": "Pastiçeri Enisi",
+      "area": "idromeno",
+      "lat": 42.06962,
+      "lon": 19.509621,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Pastiçeri ENISI」",
+        "url": "https://www.openstreetmap.org/node/4244021685",
+        "seen": "2026-12-17"
+       }
+      ],
+      "why": {
+       "text": "Wolt の品書きに、ハジマクレ80レク・カダイフ（くるみ入り）100レク・トリレチェ100レク・手で巻いた伝統のバクラヴァ（くるみ入り）100レク・ズパ80レクが載る（2026年12月17日。配達の値段）。",
+       "src": [
+        {
+         "name": "Pastiçeri Enisi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+         "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-enisi",
+         "seen": "2026-12-17"
+        },
+        {
+         "name": "OpenStreetMap「Pastiçeri ENISI」",
+         "url": "https://www.openstreetmap.org/node/4244021685",
+         "seen": "2026-12-17"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Pasti%C3%A7eri+Enisi+Shkod%C3%ABr"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "rugs",
+    "name": "じゅうたんと工芸品",
+    "local": {
+     "text": "Qilim",
+     "roman": "Qilim",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "what": {
+     "text": "Wikivoyage が、みやげと敷物の店として挙げる、ゾガイ村と、街の入口の工芸市場（パザリ・イ・アルティザナティト）。小さなキリム（50×80cm）が2,000〜6,000レク（約3,900〜11,600円）。",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Albania Spirit「Shopping & souvenirs in Albania」（日付の無い頁。著作権の表示は2026年）",
+       "url": "https://www.albania-spirit.com/guides/shopping-souvenirs-albania/",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   }
+  ]
+ },
+ "basics": {
+  "summary": [
+   {
+    "key": "season",
+    "title": "旬の季節",
+    "text": "5〜8月は、平年の最高気温が24〜34℃で、月の雨が36〜83mmと少ない。12月は最高11.3℃・最低3.7℃で、雨が188mmと多い（1991〜2020年の平年値）。",
+    "src": [
+     {
+      "name": "Wikipedia「Shkodër」（気候の表は1991〜2020年の平年値。人口は2023年の国勢調査）",
+      "url": "https://en.wikipedia.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   {
+    "key": "safety",
+    "title": "治安",
+    "text": "麻薬の取引や犯罪組織があると言われるが、日本人がねらわれているという情報は無い。夜の行動は控える。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（アルバニア 安全対策基礎データ。2025年4月9日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_196.html",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   {
+    "key": "budget",
+    "title": "予算",
+    "text": "市バスは1回40レク（約80円）。ティラナへのバスは500レク（約970円）。貸し自転車は1日500レクほど。",
+    "src": [
+     {
+      "name": "Visit Shkodër（観光の案内サイト。2026年の頁）",
+      "url": "https://www.visitshkoder.org/",
+      "seen": "2026-12-17"
+     },
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   {
+    "key": "transit",
+    "title": "移動",
+    "text": "平らな街で、歩くか自転車（貸し自転車は1日500レクほど）。バスの発着場は1つにまとまっておらず、行き先ごとに集まる場所が違う。",
+    "src": [
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     }
+    ]
+   }
+  ],
+  "guide": [
+   {
+    "key": "airport",
+    "title": "シュコドラへの行きかた",
+    "points": [
+     {
+      "text": "ティラナからは、バスやミニバスが毎時間、デモクラシア広場に着く。約2時間（116km）で、500レク（約970円）か6ユーロ（2025年10月）。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "ティラナ空港からは、シュコドラ行きが7時30分・11時・14時・16時ごろ（観光の案内サイトの表）。1,000レク（約1,940円）。",
+      "src": [
+       {
+        "name": "Visit Shkodër（観光の案内サイト。2026年の頁）",
+        "url": "https://www.visitshkoder.org/",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "モンテネグロのポドゴリツァからは、2026年1月の時点で毎日6本（8時・10時・11時30分・13時・14時30分・16時）。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "ウルツィニからは、12時30分と16時30分のバスがある。バスが無いときは、国境のムリカンまでタクシー（10ユーロ）で行く。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "transit",
+    "title": "市内の乗り物",
+    "points": [
+     {
+      "text": "市バスは、1・2番が1回40レク（約80円）、6時30分から22時まで。",
+      "src": [
+       {
+        "name": "Visit Shkodër（観光の案内サイト。2026年の頁）",
+        "url": "https://www.visitshkoder.org/",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "バスの発着場は1か所にまとまっていない。ティラナ・ドゥラス行きはデモクラシア広場、ヴェリポヤ行きはミグジェニ劇場のそば、テトやコマンへは別の場所から出る。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "自転車は、半日300レク・1日500レクほど。シュコドラは平らで、自転車道が多い。",
+      "src": [
+       {
+        "name": "Wikivoyage「Shkodër」",
+        "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "pay",
+    "title": "払いかたとチップ",
+    "points": [
+     {
+      "text": "通貨はレク（ALL）。1レクは約1.94円（2026年12月17日のアルバニア銀行の公式レート）。ユーロも広く通じる。",
+      "src": [
+       {
+        "name": "アルバニア銀行「Official exchange rate」（2026年12月17日の公式レート）",
+        "url": "https://www.bankofalbania.org/Markets/Official_exchange_rate/",
+        "seen": "2026-12-17"
+       },
+       {
+        "name": "Wikivoyage「Albania」",
+        "url": "https://en.wikivoyage.org/wiki/Albania",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "ATM は外国のカードで引き出すと、1回500〜800レクの手数料がかかる（2025年11月）。現地の通貨に替えるかの問いは断る。",
+      "src": [
+       {
+        "name": "Wikivoyage「Albania」",
+        "url": "https://en.wikivoyage.org/wiki/Albania",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "スーパーはカードが使えるが、小さな店や一部のカフェは現金だけ。",
+      "src": [
+       {
+        "name": "Wikivoyage「Albania」",
+        "url": "https://en.wikivoyage.org/wiki/Albania",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "チップの習慣は無い。都会のレストランなら端数を切り上げる程度。",
+      "src": [
+       {
+        "name": "Wikivoyage「Albania」",
+        "url": "https://en.wikivoyage.org/wiki/Albania",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "sim",
+    "title": "ネットと SIM",
+    "points": [
+     {
+      "text": "旅行者はふつう Vodafone か One。2025年10月の時点で、Vodafone の旅行者向けのいちばん安い組み合わせは40GBで2,400レク（約4,650円）。",
+      "src": [
+       {
+        "name": "Wikivoyage「Albania」",
+        "url": "https://en.wikivoyage.org/wiki/Albania",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "SIM を買うにはパスポートが要る。バーやレストランの多くに Wi-Fi がある。",
+      "src": [
+       {
+        "name": "Wikivoyage「Albania」",
+        "url": "https://en.wikivoyage.org/wiki/Albania",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "safety",
+    "title": "治安のコツ",
+    "points": [
+     {
+      "text": "麻薬の取引や犯罪組織があると言われるが、日本人がねらわれているという情報は無い。",
+      "src": [
+       {
+        "name": "外務省 海外安全ホームページ（アルバニア 安全対策基礎データ。2025年4月9日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_196.html",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "夜の行動は控え、携帯電話などの連絡の手段を持つ。知らない人から近づかれても相手にしない。",
+      "src": [
+       {
+        "name": "外務省 海外安全ホームページ（アルバニア 安全対策基礎データ。2025年4月9日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_196.html",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "車の運転は荒く、道を渡るときは気をつける。",
+      "src": [
+       {
+        "name": "Wikivoyage「Albania」",
+        "url": "https://en.wikivoyage.org/wiki/Albania",
+        "seen": "2026-12-17"
+       }
+      ]
+     },
+     {
+      "text": "メニューや値段の無いレストランは避ける。流しのタクシーは、乗る前に料金を決める。",
+      "src": [
+       {
+        "name": "Wikivoyage「Albania」",
+        "url": "https://en.wikivoyage.org/wiki/Albania",
+        "seen": "2026-12-17"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "phrases",
+    "title": "アルバニア語のひとこと",
+    "phrases": [
+     {
+      "local": "Përshëndetje",
+      "roman": "pershendetje",
+      "kana": "パルシェンデティエ",
+      "ja": "こんにちは"
+     },
+     {
+      "local": "Mirëdita",
+      "roman": "mirdita",
+      "kana": "ミルディタ",
+      "ja": "こんにちは（日中）"
+     },
+     {
+      "local": "Mirëmëngjes",
+      "roman": "mirmengjes",
+      "kana": "ミルメンジェス",
+      "ja": "おはようございます"
+     },
+     {
+      "local": "Faleminderit",
+      "roman": "faleminderit",
+      "kana": "ファレミンデリト",
+      "ja": "ありがとう"
+     },
+     {
+      "local": "Po",
+      "roman": "po",
+      "kana": "ポ",
+      "ja": "はい"
+     },
+     {
+      "local": "Jo",
+      "roman": "jo",
+      "kana": "ヨ",
+      "ja": "いいえ"
+     },
+     {
+      "local": "Më falni",
+      "roman": "me falni",
+      "kana": "マ・ファルニ",
+      "ja": "すみません"
+     },
+     {
+      "local": "Ju lutem",
+      "roman": "ju lutem",
+      "kana": "ユ・ルテム",
+      "ja": "お願いします"
+     },
+     {
+      "local": "Sa është kjo?",
+      "roman": "sa eshte kjo",
+      "kana": "サ・アシュタ・キョ？",
+      "ja": "これはいくらですか？"
+     },
+     {
+      "local": "Mirupafshim",
+      "roman": "mirupafshim",
+      "kana": "ミルパフシム",
+      "ja": "さようなら"
+     }
+    ],
+    "phrases_src": [
+     {
+      "name": "Wikivoyage「Albanian phrasebook」",
+      "url": "https://en.wikivoyage.org/wiki/Albanian_phrasebook",
+      "seen": "2026-12-17"
+     }
+    ]
+   }
+  ],
+  "budget": {
+   "days": [],
+   "extras": [
+    {
+     "label": "市バス（1・2番）",
+     "local": "40",
+     "yen": "80",
+     "src": [
+      {
+       "name": "Visit Shkodër（観光の案内サイト。2026年の頁）",
+       "url": "https://www.visitshkoder.org/",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    {
+     "label": "ティラナへのバス",
+     "local": "500",
+     "yen": "970",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      },
+      {
+       "name": "Visit Shkodër（観光の案内サイト。2026年の頁）",
+       "url": "https://www.visitshkoder.org/",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    {
+     "label": "シロカ・ゾガイ行きのバス",
+     "local": "100",
+     "yen": "190",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    {
+     "label": "レジャ行きのバス",
+     "local": "300",
+     "yen": "580",
+     "src": [
+      {
+       "name": "Visit Shkodër（観光の案内サイト。2026年の頁）",
+       "url": "https://www.visitshkoder.org/",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    {
+     "label": "貸し自転車（1日）",
+     "local": "500",
+     "yen": "970",
+     "src": [
+      {
+       "name": "Wikivoyage「Shkodër」",
+       "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    {
+     "label": "ロザファ城の入場",
+     "local": "400",
+     "yen": "780",
+     "src": [
+      {
+       "name": "Nomads Travel Guide「Rozafa Castle, Shkodër」（2026年の頁。ロザファ城の時間と値段）",
+       "url": "https://www.nomads-travel-guide.com/places/rozafa-fortress/",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    {
+     "label": "ハジマクレ（エニシ）",
+     "local": "80",
+     "yen": "150",
+     "src": [
+      {
+       "name": "Pastiçeri Enisi の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/pasticeri-enisi",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    {
+     "label": "フェルゲセ（フィシ）",
+     "local": "340",
+     "yen": "660",
+     "src": [
+      {
+       "name": "Fisi Restaurant の品書き（Wolt の配達の品書き。2026年12月17日に見た）",
+       "url": "https://wolt.com/en/alb/shkoder/restaurant/fisi01",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    {
+     "label": "SIM（Vodafone の旅行者向け 40GB）",
+     "local": "2,400",
+     "yen": "4,650",
+     "src": [
+      {
+       "name": "Wikivoyage「Albania」",
+       "url": "https://en.wikivoyage.org/wiki/Albania",
+       "seen": "2026-12-17"
+      }
+     ]
+    }
+   ]
+  },
+  "packing": [
+   {
+    "key": "passport",
+    "text": "パスポート。日本の人は90日までの滞在なら査証が要らない。モンテネグロからの国境でも見せる。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（アルバニア 安全対策基礎データ。2025年4月9日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_196.html",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   {
+    "key": "cash",
+    "text": "レクとユーロの現金。ロザファ城などの入場は現金。ATM の手数料が1回500〜800レクかかる。",
+    "src": [
+     {
+      "name": "Wikivoyage「Albania」",
+      "url": "https://en.wikivoyage.org/wiki/Albania",
+      "seen": "2026-12-17"
+     },
+     {
+      "name": "Nomads Travel Guide「Rozafa Castle, Shkodër」（2026年の頁。ロザファ城の時間と値段）",
+      "url": "https://www.nomads-travel-guide.com/places/rozafa-fortress/",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   {
+    "key": "umbrella",
+    "text": "雨具。12月は平年の雨が188mm、11月は212mm。",
+    "src": [
+     {
+      "name": "Wikipedia「Shkodër」（気候の表は1991〜2020年の平年値。人口は2023年の国勢調査）",
+      "url": "https://en.wikipedia.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   {
+    "key": "shoes",
+    "text": "歩きやすい靴。ロザファ城の最後は急な登り。",
+    "src": [
+     {
+      "name": "Nomads Travel Guide「Rozafa Castle, Shkodër」（2026年の頁。ロザファ城の時間と値段）",
+      "url": "https://www.nomads-travel-guide.com/places/rozafa-fortress/",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   {
+    "key": "bottle",
+    "text": "水のボトル。沸かしていない水道の水は避ける。",
+    "src": [
+     {
+      "name": "Wikivoyage「Albania」",
+      "url": "https://en.wikivoyage.org/wiki/Albania",
+      "seen": "2026-12-17"
+     }
+    ]
+   },
+   {
+    "key": "battery",
+    "text": "モバイルバッテリーと明かり。停電は、ティラナの外ではよく起きる。",
+    "src": [
+     {
+      "name": "Wikivoyage「Albania」",
+      "url": "https://en.wikivoyage.org/wiki/Albania",
+      "seen": "2026-12-17"
+     }
+    ]
+   }
+  ],
+  "climate": {
+   "where": "シュコドラ（1991〜2020年の平年値）",
+   "src": [
+    {
+     "name": "Wikipedia「Shkodër」（気候の表は1991〜2020年の平年値。人口は2023年の国勢調査）",
+     "url": "https://en.wikipedia.org/wiki/Shkod%C3%ABr",
+     "seen": "2026-12-17"
+    }
+   ],
+   "months": [
+    {
+     "month": "1月",
+     "high": 10.3,
+     "low": 1.8,
+     "rain_mm": 130.3
+    },
+    {
+     "month": "2月",
+     "high": 12.4,
+     "low": 3.3,
+     "rain_mm": 138.3
+    },
+    {
+     "month": "3月",
+     "high": 15.8,
+     "low": 6.1,
+     "rain_mm": 140.1
+    },
+    {
+     "month": "4月",
+     "high": 19.5,
+     "low": 9.4,
+     "rain_mm": 127.2
+    },
+    {
+     "month": "5月",
+     "high": 24.4,
+     "low": 13.4,
+     "rain_mm": 82.9
+    },
+    {
+     "month": "6月",
+     "high": 29.3,
+     "low": 17.2,
+     "rain_mm": 35.8
+    },
+    {
+     "month": "7月",
+     "high": 32.9,
+     "low": 19.1,
+     "rain_mm": 42.7
+    },
+    {
+     "month": "8月",
+     "high": 33.6,
+     "low": 20.2,
+     "rain_mm": 37.5
+    },
+    {
+     "month": "9月",
+     "high": 27.7,
+     "low": 16.0,
+     "rain_mm": 161.8
+    },
+    {
+     "month": "10月",
+     "high": 22.1,
+     "low": 11.7,
+     "rain_mm": 167.7
+    },
+    {
+     "month": "11月",
+     "high": 16.1,
+     "low": 7.6,
+     "rain_mm": 212.5
+    },
+    {
+     "month": "12月",
+     "high": 11.3,
+     "low": 3.7,
+     "rain_mm": 188.0
+    }
+   ]
+  },
+  "emergency": {
+   "numbers": [
+    {
+     "no": "129",
+     "what": "警察",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（アルバニア 安全対策基礎データ。2025年4月9日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_196.html",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    {
+     "no": "127",
+     "what": "救急車",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（アルバニア 安全対策基礎データ。2025年4月9日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_196.html",
+       "seen": "2026-12-17"
+      }
+     ]
+    },
+    {
+     "no": "128",
+     "what": "消防",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（アルバニア 安全対策基礎データ。2025年4月9日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_196.html",
+       "seen": "2026-12-17"
+      }
+     ]
+    }
+   ],
+   "embassy": {
+    "name": "在アルバニア日本国大使館",
+    "exists": false,
+    "address": "Rruga e Kavajës, Nd 50, H1, 1023 Tirana",
+    "tel": "+355-4-454-7930",
+    "url": "https://www.al.emb-japan.go.jp/",
+    "text": "大使館はティラナにあり、シュコドラにはない。ティラナへはバスで約2時間。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（アルバニア 安全対策基礎データ。2025年4月9日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_196.html",
+      "seen": "2026-12-17"
+     },
+     {
+      "name": "Wikivoyage「Shkodër」",
+      "url": "https://en.wikivoyage.org/wiki/Shkod%C3%ABr",
+      "seen": "2026-12-17"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ambasada+e+Japonis%C3%AB+Tiran%C3%AB+Shkod%C3%ABr"
+   },
+   "water": {
+    "text": "沸かしていない水道の水は避け、ミネラルウォーターを使う。",
+    "src": [
+     {
+      "name": "Wikivoyage「Albania」",
+      "url": "https://en.wikivoyage.org/wiki/Albania",
+      "seen": "2026-12-17"
+     }
+    ]
+   }
+  },
+  "holidays": {
+   "text": "12月25日（金）のクリスマスは国の祝日。12月24日と31日は、銀行が任意で休む日。1月1日と2日は新年の祝日。店の営業は、休みの前後に確かめる。大みそかには、バクラヴァを作る習慣がある。",
+   "src": [
+    {
+     "name": "Wikipedia「Public holidays in Albania」",
+     "url": "https://en.wikipedia.org/wiki/Public_holidays_in_Albania",
+     "seen": "2026-12-17"
+    },
+    {
+     "name": "Wikivoyage「Albania」",
+     "url": "https://en.wikivoyage.org/wiki/Albania",
+     "seen": "2026-12-17"
+    }
+   ]
+  },
+  "time": {
+   "text": "アルバニアは中央ヨーロッパ時間（UTC+1）で、日本より8時間遅い。3月の最終日曜から10月の最終日曜までは夏時間（UTC+2）で7時間遅い。",
+   "src": [
+    {
+     "name": "Wikipedia「Time in Albania」",
+     "url": "https://en.wikipedia.org/wiki/Time_in_Albania",
+     "seen": "2026-12-17"
+    }
+   ]
+  }
+ },
+ "unknown": [
+  {
+   "what": "ロザファ城の入場料（400レク）・博物館の別料金（200レク）がいまの値段か・12月25日（金）に開くか",
+   "why": "公式の頁を見つけられない。Nomads Travel Guide の400レクは2026年の頁で、旅行者の書き込みに2025年の400レクがあるが、700レクという書き込みもある。冬の時間（火〜土9〜16時・日9〜14時・月曜休み）も同じ頁だけで、公式では確かめていない"
+  },
+  {
+   "what": "マルビ国立写真博物館の入場料と、開館の時間",
+   "why": "公式サイトの頁に値段と時間の字が無い。観光の案内サイトは火〜日の9〜17時、Wikivoyage は毎日9〜14時と16〜19時で700レク（日付なし）。割れている"
+  },
+  {
+   "what": "リードモスク・エブ・ベケル・モスク・大聖堂に、中へ入れるか",
+   "why": "Wikivoyage の「閉まっている」は2023年6月の書き込み。ほかの2つは入れるかを書いた2024年以降の出どころが見つからない"
+  },
+  {
+   "what": "シュコドラ歴史博物館の開館の時間と値段",
+   "why": "Wikivoyage の9〜14時・200レクは日付が無い"
+  },
+  {
+   "what": "シロカ・ゾガイ行きのバスの12月の時刻",
+   "why": "観光の案内サイトの平日の便は7時30分・12時・14時30分、Wikivoyage（2026年7月）は7時30分・12時・16時で割れている。冬は減る可能性が高いが、書いたものが見つからない"
+  },
+  {
+   "what": "ゾガイの店「テ・ナイリ」が12月に開いているか",
+   "why": "Wikivoyage の書き込みは2023年5月。コイのタヴェ・クラピは前の日に頼むと書かれている"
+  },
+  {
+   "what": "レジャ城の時間（10〜16時）と100レク・スカンデルベグの廟に入れるか",
+   "why": "Wikivoyage「Lezhë」の書き込みに日付が無く、廟の中は2016年12月に閉まっていた"
+  },
+  {
+   "what": "メシ行きのミニバスの12月の本数",
+   "why": "観光の案内サイトは7〜16時にほぼ毎時間と書くが、日付が無い。席が埋まると出る"
+  },
+  {
+   "what": "ポドゴリツァ・ウルツィニ・ティラナ空港とのバスの時刻と値段",
+   "why": "観光の案内サイトの表と Wikivoyage（2026年1月）に日付のずれがある。国際線は、会社に電話かメッセージで予約と書かれている（値段なし）"
+  },
+  {
+   "what": "店に結んだ品（フィシ・テ・ランディ・オラルディ・エニシ）の値段が、店で食べる値段と同じか",
+   "why": "載せた値段は Wolt の配達の品書きの値段（2026年12月17日）で、店の品書きとは限らない"
+  },
+  {
+   "what": "店の座標が引けなかった店（テ・ギュシ・クジン・テ・ナナ・ホイザ・エラ・テ・シェンギス・スクタリ・ガーデン・プロヒメ・テ・ケルメンディト・ファケドル）",
+   "why": "OpenStreetMap に点が見つからず、地図に打てない。品書きの値段は品の字に書いた。ファケドルはザス村で、街の外"
+  },
+  {
+   "what": "ラキ・ワイン・はちみつ・オリーブ油・銀細工の値段",
+   "why": "Albania Spirit の頁は日付が無い（著作権の表示だけ2026年）。シュコドラの店の値段ではない"
+  },
+  {
+   "what": "スカンデルベグのコニャックと工芸市場（パザリ・イ・アルティザナティト）が、いま売っているか",
+   "why": "Wikivoyage の「買う」の欄に名前があるだけで、2024年以降の日付と店の場所が無い"
+  },
+  {
+   "what": "12月24〜27日の店とバスの営業",
+   "why": "25日は国の祝日。祝日にスーパーや市場が開くか・バスが減るかを書いた出どころが見つからない"
+  },
+  {
+   "what": "ロザファ城の頂上の時間と、城の中の博物館のいまの展示",
+   "why": "公式の頁が見つからない"
+  }
+ ],
+ "shorts": {
+  "src": [
+   {
+    "name": "site/content/shorts.ts の balkans の章（チャンネルのショートのタブから焼いたもの）",
+    "url": "https://www.youtube.com/channel/UCCwutAH6ieHNvdyJAfSld7w/shorts",
+    "seen": "2026-12-17"
+   }
+  ],
+  "items": []
+ }
+}
