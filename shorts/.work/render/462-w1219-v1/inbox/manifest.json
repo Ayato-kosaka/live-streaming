@@ -1,0 +1,34 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "render__462-w1219-v1",
+ "mode": "render",
+ "dest": "render/462-w1219-v1/inbox",
+ "video": null,
+ "channel": null,
+ "request": "shorts/render/462-w1219-v1.json",
+ "status": "ok",
+ "stages": {
+  "render": "ok"
+ },
+ "counts": {
+  "files": 1
+ },
+ "bytes": {
+  "plain": 21126,
+  "tar_gz": 8013,
+  "encrypted": 8016
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 8016,
+   "sha256": "7c76554b20eb84ffa74c0e437f93b22373f6e75066c1b926133d1575d0e61f9e"
+  }
+ ],
+ "hmac_sha256": "0b31499ea2e84bffd7a8b0fb7511e4f58e6fa5395890335eee6d03f652451b34",
+ "pubkey_sha256": "0b524cac9bd37b2a312b5882f71ed5cd4250e2d8d06caa4c81589b40088e4815",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": null,
+ "created_at": "2026-12-18T17:17:34+00:00",
+ "nonce": "ac0994ad8892e6aabe049ba7"
+}
