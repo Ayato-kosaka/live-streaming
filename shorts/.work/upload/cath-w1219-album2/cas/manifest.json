@@ -1,0 +1,35 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "upload__cath-w1219-album2__cas",
+ "mode": "upload",
+ "dest": "upload/cath-w1219-album2/cas",
+ "video": null,
+ "channel": null,
+ "request": "shorts/upload/cath-w1219-album2.json",
+ "status": "ok",
+ "stages": {
+  "cas": "ok"
+ },
+ "counts": {
+  "files": 2
+ },
+ "bytes": {
+  "plain": 10378,
+  "tar_gz": 4374,
+  "encrypted": 4384
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 4384,
+   "sha256": "1f37b0fe930e50ce6e7fa896a59623bf9caaae833500b742ad801e313d991546"
+  }
+ ],
+ "hmac_sha256": "756aec39e0b216dd8d98d78c6d265a5c5b0813daeb44e11008ed89142057fc78",
+ "pubkey_sha256": "0b524cac9bd37b2a312b5882f71ed5cd4250e2d8d06caa4c81589b40088e4815",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50356975384",
+ "created_at": "2026-12-18T18:08:24+00:00",
+ "nonce": "3533d49fe5b8b3e23e4345d2",
+ "action": "cas"
+}
