@@ -58,9 +58,14 @@ export function guideStops(
   stays: readonly Pick<Stay, "from" | "to" | "guides">[],
   cities: Pick<TravelCity, "href" | "name">[],
 ): GuideStop[] {
+  /* **境目の日は入った国が取る**（`content/stays.ts` の「行の決まり」）。次の滞在が着いた日に出た滞在は、その前の日で切る。
+     出た日まで持たせると、入った国の案内が下書き（`draft`）で落ちている日に、前の国の街が境目の日にも残った
+     （2回目のアルバニア、#1651。12/22 にドゥブロヴニクが出ていた） */
+  const prevDay = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) - 86400_000).toISOString().slice(0, 10);
+  const endOf = (to: string) => (stays.some((n) => n.from === to) ? prevDay(to) : to);
   return stays
     .flatMap((s) =>
-      cutGuides({ from: s.from, ...(s.to ? { to: s.to } : {}) }, s.guides ?? []).flatMap((g) => {
+      cutGuides({ from: s.from, ...(s.to ? { to: endOf(s.to) } : {}) }, s.guides ?? []).flatMap((g) => {
         const city = cities.find((c) => c.href === g.href);
         return city ? [{ href: city.href, name: city.name, from: g.from, ...(g.to ? { until: g.to } : {}) }] : [];
       }),

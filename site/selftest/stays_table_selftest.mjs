@@ -96,7 +96,10 @@ if (!openRow) stop("content/stays.ts に終わりの空いた行が無い（足�
 const openSrc = STAYS_SRC.slice(openRow.at, openRow.end);
 /* 行の場所と「終わりが空」は tsread が読んだもの（`openRow`）。ここは字を1か所差し替えるだけなので、
    正規表現で表を読まない（`tools/sprites/tsread_selftest.mjs` の 4 が数える） */
-const closedSrc = openSrc.replace('to: ""', `to: "${ON}"`);
+/* 閉じる日は足す行の着く日の前日。境目の日を両方に持たせると、閉じた行が記録のある国（2回目のアルバニア、#1651）のとき
+   焼き直し（`stays.py` の `chapter_stays` の `after`）が境目の日を前の国に数え、足した国が明日からになって 6 が落ちる。
+   本物の移り（12-27 に出て 12-28 に着く）と同じ、隙間も重なりも無い形で当てる */
+const closedSrc = openSrc.replace('to: ""', `to: "${nextDay(ON, -1)}"`);
 if (closedSrc === openSrc) stop("終わりの空いた行の `to: \"\"` に当たらない（閉じる仕込みを直す）");
 const FAKE = "zz-island";
 const FAKE_HREF = "/travel/zz-island";
