@@ -4,20 +4,25 @@
  "id": "G31iETcs5Fo-w1216",
  "style": "style_w1216.json",
  "sources": {
+  "f_fb62503d5d": {
+   "footage": "fb62503d5d"
+  },
+  "f_f48597eb63": {
+   "footage": "f48597eb63"
+  },
   "f_fef35efb56": {
    "footage": "fef35efb56"
   },
   "f_f24086756b": {
    "footage": "f24086756b"
   },
-  "f_f6f52bac2c": {
-   "footage": "f6f52bac2c"
+  "c2_01": {
+   "path": "/dev/shm/xmwork/art/01_p70_entrance.mp4",
+   "watermark": "prism_live",
+   "t0": 0.0
   },
   "f_f91254df21": {
    "footage": "f91254df21"
-  },
-  "f_f1ef0dd583": {
-   "footage": "f1ef0dd583"
   },
   "f_f74d3f7354": {
    "footage": "f74d3f7354"
@@ -25,47 +30,106 @@
   "f_f1346ab381": {
    "footage": "f1346ab381"
   },
-  "f_fde0f7b63d": {
-   "footage": "fde0f7b63d"
+  "c2_02": {
+   "path": "/dev/shm/xmwork/art/02_p77_stalls.mp4",
+   "watermark": "prism_live",
+   "t0": 60.0
+  },
+  "f_f6f52bac2c": {
+   "footage": "f6f52bac2c"
   },
   "c04": {
    "path": "/dev/shm/xmwork/ingest/G31iETcs5Fo/clips/04_0-12-50_0-13-15.mp4",
    "watermark": "prism_live",
    "t0": 770.0
   },
-  "f_fb62503d5d": {
-   "footage": "fb62503d5d"
+  "f_fde0f7b63d": {
+   "footage": "fde0f7b63d"
+  },
+  "c2_03": {
+   "path": "/dev/shm/xmwork/art/03_p87_paella.mp4",
+   "watermark": "prism_live",
+   "t0": 120.0
   },
   "c05": {
    "path": "/dev/shm/xmwork/ingest/G31iETcs5Fo/clips/05_0-16-10_0-17-05.mp4",
    "watermark": "prism_live",
    "t0": 970.0
   },
-  "f_f48597eb63": {
-   "footage": "f48597eb63"
-  },
   "f_f9b108b10d": {
    "footage": "f9b108b10d"
+  },
+  "c2_04": {
+   "path": "/dev/shm/xmwork/art/04_p91_cup.mp4",
+   "watermark": "prism_live",
+   "t0": 180.0
+  },
+  "c2_05": {
+   "path": "/dev/shm/xmwork/art/05_p85_tree.mp4",
+   "watermark": "prism_live",
+   "t0": 240.0
   }
  },
  "cuts": [
   {
-   "src": "f_fef35efb56",
-   "in": 0,
-   "out": 86,
+   "src": "f_fb62503d5d",
+   "in": 9,
+   "out": 58,
    "row": 0,
-   "note": "写っている物: 水面に映る金色の灯りのツリー（あやとの動画）",
-   "event": "フック: 水面に映る金色のツリーの灯り。人の顔が写らず、いちばん鮮明（回転木馬は 0.75〜1.25秒に乗っている人の顔が写る。F-079・F-094）",
-   "shows": "水面に映る金色の灯りのツリー（あやとの動画）",
+   "note": "写っている物: 屋台の鉄板の大きなパエリアの鍋（あやとの動画）",
+   "event": "フック: 題の最中（使い切ろうとして迷ったパエリア）と答え（ホットワインの屋台）のくっきりした画。運営の指示「マーケットの灯りか屋台」・画の批評役 1人目の①",
+   "shows": "屋台の鉄板の大きなパエリアの鍋（あやとの動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:54918cbbb318d87b",
+    "key": "c:89427dea87a5c3e9",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "マーケットの灯りのツリー、その場の画",
+    "why": "マーケットの屋台のパエリア鍋",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "f_f48597eb63",
+   "in": 0,
+   "out": 49,
+   "row": 0,
+   "note": "写っている物: ホットワインの赤い屋台（あやとの動画）",
+   "shows": "ホットワインの赤い屋台（あやとの動画）",
+   "kind": "footage",
+   "scene": {
+    "key": "c:d315e95c41713593",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "マーケットのホットワインの赤い屋台",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "f_fef35efb56",
+   "in": 0,
+   "out": 49,
+   "row": 0,
+   "note": "写っている物: 水面に映る金色の灯りのツリー（あやとの動画）",
+   "shows": "水面に映る金色の灯りのツリー（あやとの動画）",
+   "kind": "footage",
+   "scene": {
+    "key": "c:e86a87e85be20d4a",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "灯りのツリーと水面の映り込み、会場の画",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -74,40 +138,46 @@
   {
    "src": "f_f24086756b",
    "in": 42,
-   "out": 97,
+   "out": 91,
    "row": 0,
-   "note": "写っている物: クリスマスマーケットの紫の灯りの回転木馬（あやとの動画）",
-   "shows": "クリスマスマーケットの紫の灯りの回転木馬（あやとの動画）",
+   "note": "写っている物: 紫の灯りの回転木馬（あやとの動画）",
+   "shows": "紫の灯りの回転木馬（あやとの動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:ab38e34c17400557",
+    "key": "c:a092688590ab9d54",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "マーケットの回転木馬、その場の画",
+    "why": "マーケットの紫の灯りの回転木馬",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
    }
   },
   {
-   "src": "f_f6f52bac2c",
-   "in": 0,
-   "out": 55,
-   "row": 0,
-   "note": "写っている物: 金色に光る大きなツリーと屋台の広場の人だかり（あやとの動画）",
-   "shows": "金色に光る大きなツリーと屋台の広場の人だかり（あやとの動画）",
-   "kind": "footage",
+   "src": "c2_01",
+   "in": 15,
+   "out": 77,
+   "row": 1,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.4
+   },
+   "note": "写っている物: クリスマスマーケットの入口の灯りの看板（ZIMSKA BAJKA）と夜の広場（あやとが撮った写真）",
+   "shows": "クリスマスマーケットの入口の灯りの看板（ZIMSKA BAJKA）と夜の広場（あやとが撮った写真）",
+   "kind": "card",
    "scene": {
-    "key": "c:8776244268e0568a",
-    "related": true,
+    "key": "c:eba4fe4d411bb2b8",
+    "related": false,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "ツリーと人だかりのマーケット広場",
+    "why": "現金を数える画ではなく入口の看板",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -116,40 +186,19 @@
   {
    "src": "f_f91254df21",
    "in": 9,
-   "out": 84,
+   "out": 72,
    "row": 1,
-   "note": "写っている物: 灯りの並木の下を人が行き交う夜のマーケットの通り（あやとの動画・現金を数えた少し前）",
-   "shows": "灯りの並木の下を人が行き交う夜のマーケットの通り（あやとの動画・現金を数えた少し前）",
+   "note": "写っている物: 灯りの並木の下を人が行き交う夜のマーケットの通り（あやとの動画）",
+   "shows": "灯りの並木の下を人が行き交う夜のマーケットの通り（あやとの動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:4d79fce7b0937951",
+    "key": "c:5e3e698f55b2c6ae",
     "related": false,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "現金も数える場面も無い、通りの画",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
-  },
-  {
-   "src": "f_f1ef0dd583",
-   "in": 15,
-   "out": 65,
-   "row": 1,
-   "note": "写っている物: 夜のスケートリンクで滑る人たち（あやとの動画）",
-   "shows": "夜のスケートリンクで滑る人たち（あやとの動画）",
-   "kind": "footage",
-   "scene": {
-    "key": "c:65d3fdddb3691430",
-    "related": false,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "スケートリンクで、現金の話と無関係",
+    "why": "現金と無関係の通りの画",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -198,21 +247,27 @@
    }
   },
   {
-   "src": "f_fde0f7b63d",
+   "src": "c2_02",
    "in": 15,
    "out": 71,
    "row": 3,
-   "note": "写っている物: 灯りのツリーの前に並ぶ木の小屋の屋台と人（あやとの動画）",
-   "shows": "灯りのツリーの前に並ぶ木の小屋の屋台と人（あやとの動画）",
-   "kind": "footage",
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.6,
+    "y": 0.5
+   },
+   "note": "写っている物: 灯りの屋台が並び人が集まる夜のマーケット（あやとが撮った写真）",
+   "shows": "灯りの屋台が並び人が集まる夜のマーケット（あやとが撮った写真）",
+   "kind": "card",
    "scene": {
-    "key": "c:897135b45ae248fa",
+    "key": "c:ae8ec9347bf40139",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "屋台の並びは写るが食べ物は見えない",
+    "why": "屋台が並ぶマーケットを回る画",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -261,41 +316,47 @@
   },
   {
    "src": "f_fde0f7b63d",
-   "in": 102,
-   "out": 143,
+   "in": 84,
+   "out": 125,
    "row": 4,
-   "note": "写っている物: 灯りの下の屋台の小屋の並び（ツリーの前・後半）（あやとの動画）",
-   "shows": "灯りの下の屋台の小屋の並び（ツリーの前・後半）（あやとの動画）",
+   "note": "写っている物: 灯りの下の屋台の小屋の並びと人（あやとの動画）",
+   "shows": "灯りの下の屋台の小屋の並びと人（あやとの動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:9e3af864b5b16b90",
+    "key": "c:4cdf752bc3f5ba44",
     "related": false,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "屋台の遠景で、アイスのパンが無い",
+    "why": "アイス乗せパンが写っていない",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
    }
   },
   {
-   "src": "f_fb62503d5d",
-   "in": 0,
-   "out": 46,
+   "src": "c2_03",
+   "in": 15,
+   "out": 57,
    "row": 5,
-   "note": "写っている物: 屋台の鉄板の大きなパエリアの鍋（あやとの動画）",
-   "shows": "屋台の鉄板の大きなパエリアの鍋（あやとの動画）",
-   "kind": "footage",
+   "zoom": {
+    "from": 1.0,
+    "to": 1.12,
+    "x": 0.5,
+    "y": 0.55
+   },
+   "note": "写っている物: 屋台のパエリアの大鍋と料理人（あやとが撮った写真）",
+   "shows": "屋台のパエリアの大鍋と料理人（あやとが撮った写真）",
+   "kind": "card",
    "scene": {
-    "key": "c:f4f40fea0d5a2a2d",
+    "key": "c:69b4830e6b2b49bc",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "屋台のパエリアの大鍋",
+    "why": "パエリアの大鍋と料理人",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -303,19 +364,19 @@
   },
   {
    "src": "c05",
-   "in": 930,
-   "out": 961,
+   "in": 774,
+   "out": 809,
    "row": 5,
-   "note": "写っている物: パエリアの写真と値段の並ぶ屋台のメニュー",
-   "shows": "パエリアの写真と値段の並ぶ屋台のメニュー",
+   "note": "写っている物: パエリアの写真と値段が並ぶ屋台の品書きの板（配信の画）",
+   "shows": "パエリアの写真と値段が並ぶ屋台の品書きの板（配信の画）",
    "scene": {
-    "key": "c:50a6dce5e50eb9a2",
+    "key": "c:6b3ddf2b2fef9e95",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "パエリアの写真と値段のメニュー",
+    "why": "パエリアの値段の品書きの板",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -383,20 +444,20 @@
   },
   {
    "src": "f_f48597eb63",
-   "in": 0,
-   "out": 53,
+   "in": 45,
+   "out": 98,
    "row": 8,
-   "note": "写っている物: ホットワインの赤い屋台（あやとの動画）",
-   "shows": "ホットワインの赤い屋台（あやとの動画）",
+   "note": "写っている物: ホットワインの赤い屋台の品書き（あやとの動画）",
+   "shows": "ホットワインの赤い屋台の品書き（あやとの動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:55eff707a44e4943",
+    "key": "c:c47c250f0d29c1c7",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "ホットワインを買った屋台",
+    "why": "ホットワインの屋台の品書き",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -404,20 +465,47 @@
   },
   {
    "src": "f_f9b108b10d",
-   "in": 88,
-   "out": 132,
+   "in": 90,
+   "out": 134,
    "row": 8,
    "note": "写っている物: 樽のテーブルに置いたホットワインのカップ（引き）（あやとの動画）",
    "shows": "樽のテーブルに置いたホットワインのカップ（引き）（あやとの動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:3b045eff9e92af8e",
+    "key": "c:28551c94c3bad755",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "買ったホットワインの1杯",
+    "why": "買ったホットワインのカップ",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "c2_04",
+   "in": 15,
+   "out": 69,
+   "row": 9,
+   "zoom": {
+    "from": 1.05,
+    "to": 1.18,
+    "x": 0.55,
+    "y": 0.75
+   },
+   "note": "写っている物: 樽のテーブルに置いた赤いカップのホットワイン（寄り）（あやとが撮った写真）",
+   "shows": "樽のテーブルに置いた赤いカップのホットワイン（寄り）（あやとが撮った写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:f20faedc167f0234",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "飲んだホットワインのカップ寄り",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -426,82 +514,73 @@
   {
    "src": "f_f9b108b10d",
    "in": 0,
-   "out": 39,
+   "out": 44,
    "row": 9,
-   "note": "写っている物: 樽のテーブルのホットワインのカップ（寄り）（あやとの動画）",
-   "shows": "樽のテーブルのホットワインのカップ（寄り）（あやとの動画）",
+   "note": "写っている物: 樽のテーブルのホットワインのカップ（あやとの動画）",
+   "shows": "樽のテーブルのホットワインのカップ（あやとの動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:aa73b0b482785f07",
+    "key": "c:aa5e74bbaf50cc17",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "味の話のホットワインのカップ寄り",
+    "why": "ホットワインのカップ",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
    }
   },
   {
-   "src": "f_f48597eb63",
-   "in": 45,
-   "out": 104,
-   "row": 9,
-   "note": "写っている物: ホットワインの屋台の品書きと瓶（後半）（あやとの動画）",
-   "shows": "ホットワインの屋台の品書きと瓶（後半）（あやとの動画）",
-   "kind": "footage",
+   "src": "c2_05",
+   "in": 15,
+   "out": 71,
+   "row": 10,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 金色のツリーと灯りのマーケットの広場（あやとが撮った写真）",
+   "shows": "金色のツリーと灯りのマーケットの広場（あやとが撮った写真）",
+   "kind": "card",
    "scene": {
-    "key": "c:5fd803b00842114c",
+    "key": "c:9046fddebc24e56c",
     "related": false,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "屋台の使い回しで、味の話の飲み物が無い",
+    "why": "ツリーの広場のみでホットワイン無し",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
    }
   },
   {
-   "src": "f_fef35efb56",
-   "in": 53,
-   "out": 109,
+   "src": "c2_04",
+   "in": 90,
+   "out": 146,
    "row": 10,
-   "note": "写っている物: 水面に映る金色の灯りのツリー（後半）（あやとの動画）",
-   "shows": "水面に映る金色の灯りのツリー（後半）（あやとの動画）",
-   "kind": "footage",
+   "zoom": {
+    "from": 1.15,
+    "to": 1.0,
+    "x": 0.55,
+    "y": 0.7
+   },
+   "note": "写っている物: 樽のテーブルに置いた赤いカップのホットワイン（あやとが撮った写真）",
+   "shows": "樽のテーブルに置いた赤いカップのホットワイン（あやとが撮った写真）",
+   "kind": "card",
    "scene": {
-    "key": "c:8c88ed4a56931299",
-    "related": false,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "ツリーのみでホットワインが無い",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
-  },
-  {
-   "src": "f_f9b108b10d",
-   "in": 78,
-   "out": 134,
-   "row": 10,
-   "note": "写っている物: 樽のテーブルに置いたホットワインのカップ（あやとの動画）",
-   "shows": "樽のテーブルに置いたホットワインのカップ（あやとの動画）",
-   "kind": "footage",
-   "scene": {
-    "key": "c:4cee76a2856a198c",
+    "key": "c:f306a850e054c99e",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "マーケットで樽上のホットワインのカップを写す",
+    "why": "赤いカップのホットワイン",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -603,9 +682,10 @@
     "frames": 196,
     "voice_frames": 188,
     "cuts": [
-     "fef35efb56 0.00+2.87s",
-     "f24086756b 1.40+1.83s",
-     "f6f52bac2c 0.00+1.83s"
+     "fb62503d5d 0.30+1.63s",
+     "f48597eb63 0.00+1.63s",
+     "fef35efb56 0.00+1.63s",
+     "f24086756b 1.40+1.63s"
     ],
     "line": "無帰国二年ライバーがセルビアのクリスマスマーケットで現金を使い切ろうとしたら、ケチが発動してしまった！",
     "telop": null
@@ -616,8 +696,8 @@
     "frames": 125,
     "voice_frames": 117,
     "cuts": [
-     "f91254df21 0.30+2.50s",
-     "f1ef0dd583 0.50+1.67s"
+     "xmasCardW12 0:00:00.5+2.07s",
+     "f91254df21 0.30+2.10s"
     ],
     "line": "セルビア最後の夜に現金を数えたら、2000円分も余ってた！",
     "telop": null
@@ -640,7 +720,7 @@
     "frames": 111,
     "voice_frames": 103,
     "cuts": [
-     "fde0f7b63d 0.50+1.87s",
+     "xmasCardW12 0:01:00.5+1.87s",
      "f6f52bac2c 2.30+1.83s"
     ],
     "line": "何に使おうか屋台を回ったら、美味しそうな物だらけ！",
@@ -653,7 +733,7 @@
     "voice_frames": 95,
     "cuts": [
      "0:13:09.2+2.07s",
-     "fde0f7b63d 3.40+1.37s"
+     "fde0f7b63d 2.80+1.37s"
     ],
     "line": "アイスを乗せたクリスマスのパンも、めちゃくちゃうまそう！",
     "telop": null
@@ -664,8 +744,8 @@
     "frames": 77,
     "voice_frames": 69,
     "cuts": [
-     "fb62503d5d 0.00+1.53s",
-     "0:16:41.0+1.03s"
+     "xmasCardW12 0:02:00.5+1.40s",
+     "0:16:35.8+1.17s"
     ],
     "line": "見つけたパエリアは、1500円ぐらい。",
     "telop": null
@@ -699,8 +779,8 @@
     "frames": 97,
     "voice_frames": 89,
     "cuts": [
-     "f48597eb63 0.00+1.77s",
-     "f9b108b10d 2.93+1.47s"
+     "f48597eb63 1.50+1.77s",
+     "f9b108b10d 3.00+1.47s"
     ],
     "line": "結局買えたのは、ノンアルのホットワイン1杯だけ。",
     "telop": null
@@ -711,8 +791,8 @@
     "frames": 98,
     "voice_frames": 90,
     "cuts": [
-     "f9b108b10d 0.00+1.30s",
-     "f48597eb63 1.50+1.97s"
+     "xmasCardW12 0:03:00.5+1.80s",
+     "f9b108b10d 0.00+1.47s"
     ],
     "line": "飲んだら、シナモン紅茶にオレンジを足したみたいな味。",
     "telop": null
@@ -723,8 +803,8 @@
     "frames": 112,
     "voice_frames": 89,
     "cuts": [
-     "fef35efb56 1.77+1.87s",
-     "f9b108b10d 2.60+1.87s"
+     "xmasCardW12 0:04:00.5+1.87s",
+     "xmasCardW12 0:03:03.0+1.87s"
     ],
     "line": "「クリスマスマーケットといえば、やっぱりホットワイン！」",
     "telop": null
