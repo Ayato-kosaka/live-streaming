@@ -4,8 +4,8 @@
  * **手で直さない**（`CLAUDE.md`「自動生成ファイルを手で直さない」）。
  * 増やすのは毎晩の住人グッズのほうで、ここはその写し。
  *
- * 焼いた日の数: 島の住人 105人 / 売り場にある 102人 /
- * まだグッズの無い人 3人。**無い人には札を出さない**
+ * 焼いた日の数: 島の住人 105人 / 売り場にある 101人 /
+ * まだグッズの無い人 4人。**無い人には札を出さない**
  * （出ない理由は画面に書かない。`docs/island-standards.md` 6章）。
  */
 export const GOODS_BY_EMOJI: Record<string, string> = {
@@ -67,7 +67,6 @@ export const GOODS_BY_EMOJI: Record<string, string> = {
   "🐻❄": "21116485",
   "🐼": "21116450",
   "👂": "17391929",
-  "👕": "21352409",
   "👤": "21116528",
   "💙": "21116431",
   "💦": "21116464",
@@ -122,6 +121,7 @@ export const GOODS_BY_EMOJI: Record<string, string> = {
  */
 export const NO_GOODS: string[] = [
   "🐾",
+  "👕",
   "🦔",
   "🧘",
 ];
