@@ -51,46 +51,22 @@
     4032
    ]
   },
-  "c2_04@p34": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/art2/04_p112_bus.mp4",
-   "watermark": "prism_live",
-   "t0": 180.0,
-   "crop": [
-    0,
-    0,
-    3024,
-    4032
-   ]
+  "f_f648f3d0db": {
+   "footage": "f648f3d0db"
+  },
+  "f_f1e039ebb1": {
+   "footage": "f1e039ebb1"
   },
   "f_fc2b422521": {
    "footage": "fc2b422521"
-  },
-  "c2_07@p34": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/art2/07_p127_square.mp4",
-   "watermark": "prism_live",
-   "t0": 360.0,
-   "crop": [
-    0,
-    0,
-    3024,
-    4032
-   ]
   },
   "c05": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/ingest/ZfrZjv6N274/clips/05_0-43-50_0-44-35.mp4",
    "watermark": "prism_live",
    "t0": 2630.0
   },
-  "c2_05@p34": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/art2/05_p122_alley.mp4",
-   "watermark": "prism_live",
-   "t0": 240.0,
-   "crop": [
-    0,
-    0,
-    3024,
-    4032
-   ]
+  "f_fafcf03ef7": {
+   "footage": "fafcf03ef7"
   },
   "c06": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/ingest/ZfrZjv6N274/clips/06_0-46-35_0-47-20.mp4",
@@ -138,16 +114,8 @@
    "watermark": "prism_live",
    "t0": 5900.0
   },
-  "c2_10@p34": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1216s/art2/10_p141_palace.mp4",
-   "watermark": "prism_live",
-   "t0": 540.0,
-   "crop": [
-    0,
-    0,
-    3024,
-    4032
-   ]
+  "f_fff08b36d7": {
+   "footage": "fff08b36d7"
   }
  },
  "cuts": [
@@ -286,27 +254,50 @@
    }
   },
   {
-   "src": "c2_04@p34",
-   "in": 15,
-   "out": 74,
+   "src": "f_f648f3d0db",
+   "in": 6,
+   "out": 65,
    "row": 2,
    "zoom": {
-    "from": 1.45,
-    "to": 1.55,
-    "x": 0.72,
-    "y": 0.5
+    "from": 1.4,
+    "to": 1.45,
+    "x": 0.6,
+    "y": 0.42,
+    "sx": 0.5,
+    "sy": 0.5
    },
-   "note": "写っている物: 前の日に11時間乗った長距離バス（あやとの写真 #112・12/12 20:06）。動画 #113 は上半分が暗かったので写真をバスに寄せた",
+   "note": "写っている物: 前の日に11時間乗った長距離バス（あやとの動画 #113・12/12 20:06）。上半分の夜空が暗いので、バスに寄せた",
    "shows": "夜のバス乗り場に停まる緑の長距離バス",
-   "kind": "card",
+   "kind": "footage",
    "scene": {
-    "key": "c:4987e27060c33d55",
+    "key": "c:8cabc7b0fe975b8a",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "行の長距離バスが夜の乗り場に写る",
+    "why": "行の11時間バスの、その長距離バスが写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-18"
+   }
+  },
+  {
+   "src": "f_f1e039ebb1",
+   "in": 9,
+   "out": 82,
+   "row": 2,
+   "note": "写っている物: スプリットの海沿いの広場とクリスマスツリー（あやとの動画 #129・14:37）。ご褒美のステーキを探しに歩き出した所",
+   "shows": "晴れた海沿いの広場とクリスマスツリー（ステーキを探しに歩く道）",
+   "kind": "footage",
+   "scene": {
+    "key": "c:a937601ef83ebba9",
+    "related": false,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "広場とツリーのみ。ステーキもバスも無い",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -314,47 +305,20 @@
   },
   {
    "src": "f_fc2b422521",
-   "in": 219,
-   "out": 292,
-   "row": 2,
-   "note": "写っている物: スプリットの広場に並ぶ店のテラス席（あやとの動画 #126）。「ご褒美にステーキや」で店を探す",
-   "shows": "広場に並ぶ店のテラス席",
+   "in": 228,
+   "out": 261,
+   "row": 3,
+   "note": "写っている物: スプリットの広場のレストランのテラス席（あやとの動画 #126・14:34）。「美味しそうな店」",
+   "shows": "広場に並ぶレストランのテラス席で食べる人たち",
    "kind": "footage",
    "scene": {
-    "key": "c:0d44c754f71b994c",
-    "related": false,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "広場のテラス席だけで、バスもステーキも無い",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-18"
-   }
-  },
-  {
-   "src": "c2_07@p34",
-   "in": 15,
-   "out": 48,
-   "row": 3,
-   "zoom": {
-    "from": 1.05,
-    "to": 1.15,
-    "x": 0.5,
-    "y": 0.6
-   },
-   "note": "写っている物: スプリットの広場の店と屋外の席（あやとの写真 #127）。「美味しそうな店」",
-   "shows": "広場に屋外の席を並べたレストラン",
-   "kind": "card",
-   "scene": {
-    "key": "c:6bdb2dc18b7e28e8",
+    "key": "c:796653f642094b9b",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "店の屋外席は写るが、メニューは写っていない",
+    "why": "メニューを見た店の並ぶ広場のテラス席",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -402,27 +366,21 @@
    }
   },
   {
-   "src": "c2_05@p34",
-   "in": 15,
-   "out": 64,
+   "src": "f_fafcf03ef7",
+   "in": 6,
+   "out": 55,
    "row": 5,
-   "zoom": {
-    "from": 1.05,
-    "to": 1.15,
-    "x": 0.5,
-    "y": 0.55
-   },
-   "note": "写っている物: 店を探して歩いた旧市街の石畳の路地（あやとの写真 #122・12/13 14:28）",
-   "shows": "旧市街の石畳の細い路地",
-   "kind": "card",
+   "note": "写っている物: 店を探して歩いた旧市街の石の壁の路地（あやとの動画 #119・14:24）。後ろの通りの人の顔が大きくなる前で切る",
+   "shows": "旧市街の石の壁の路地",
+   "kind": "footage",
    "scene": {
-    "key": "c:4a8f8eeef4501f9b",
-    "related": false,
+    "key": "c:a1bff6f5b33edcf9",
+    "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "ただの路地でAIの検索も店も無い",
+    "why": "BOVANの看板で、探した店の入口と分かる",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -591,14 +549,6 @@
    "in": 663,
    "out": 741,
    "row": 10,
-   "zoom": {
-    "from": 1.1,
-    "to": 1.1,
-    "x": 0.5,
-    "y": 0.88,
-    "sx": 0.5,
-    "sy": 0.97
-   },
    "note": "写っている物: ステーキを一口食べた本人。本人の声「うまー」（whisper: う[1:38:42.2]…ー[〜1:38:44.56]）",
    "event": "本人の声の行。言った瞬間の本人の顔と反応が、この行の中身（F-051・F-087: 本人の声の所は本人の映像を主に）",
    "shows": "ステーキを一口食べたあと、目を閉じて味わう本人の顔",
@@ -620,14 +570,6 @@
    "in": 852,
    "out": 938,
    "row": 10,
-   "zoom": {
-    "from": 1.1,
-    "to": 1.1,
-    "x": 0.5,
-    "y": 0.88,
-    "sx": 0.5,
-    "sy": 0.97
-   },
    "note": "写っている物: 笑顔の本人。本人の声「ああ、幸せですわ」（whisper: わー[〜1:38:49.44]・幸せですわ[1:38:49.72〜1:38:50.96]）",
    "event": "本人の声の行。言った瞬間の本人の顔と反応が、この行の中身（F-051・F-087: 本人の声の所は本人の映像を主に）",
    "shows": "ステーキを食べたあと、笑顔で「ああ、幸せですわ」と話す本人の顔",
@@ -666,27 +608,21 @@
    }
   },
   {
-   "src": "c2_10@p34",
-   "in": 15,
-   "out": 68,
+   "src": "f_fff08b36d7",
+   "in": 3,
+   "out": 56,
    "row": 11,
-   "zoom": {
-    "from": 1.05,
-    "to": 1.15,
-    "x": 0.5,
-    "y": 0.5
-   },
-   "note": "写っている物: 食べたあとの夜の旧市街（あやとの写真 #141・16:52）",
-   "shows": "クリスマスツリーと、天井の丸い穴から見える夜空",
-   "kind": "card",
+   "note": "写っている物: 食べたあとの夜の旧市街のクリスマスツリー（あやとの動画 #142・16:52）",
+   "shows": "旧市街の光るクリスマスツリー",
+   "kind": "footage",
    "scene": {
-    "key": "c:4445ec18566fbcd2",
+    "key": "c:01022648c7dcb06e",
     "related": false,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "ツリーと天井の穴、店選びと無関係",
+    "why": "店選びやAIと関係無いツリーの穴埋め画",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-18"
@@ -821,8 +757,8 @@
     "frames": 132,
     "voice_frames": 124,
     "cuts": [
-     "zfrPhotos02 0:03:00.5+1.97s",
-     "fc2b422521 7.30+2.43s"
+     "f648f3d0db 0.20+1.97s",
+     "f1e039ebb1 0.30+2.43s"
     ],
     "line": "11時間もバスに乗って体がバキバキやから、ご褒美にステーキや！",
     "telop": null
@@ -833,7 +769,7 @@
     "frames": 66,
     "voice_frames": 58,
     "cuts": [
-     "zfrPhotos02 0:06:00.5+1.10s",
+     "fc2b422521 7.60+1.10s",
      "0:43:56.0+1.10s"
     ],
     "line": "美味しそうな店のメニューを見たら……",
@@ -857,7 +793,7 @@
     "frames": 108,
     "voice_frames": 100,
     "cuts": [
-     "zfrPhotos02 0:04:00.5+1.63s",
+     "fafcf03ef7 0.20+1.63s",
      "0:47:18.0+1.97s"
     ],
     "line": "高すぎるから、手頃なステーキ屋をAIに探してもらった！",
@@ -930,7 +866,7 @@
     "voice_frames": 83,
     "cuts": [
      "f0287be78c 3.00+1.77s",
-     "zfrPhotos02 0:09:00.5+1.77s"
+     "fff08b36d7 0.10+1.77s"
     ],
     "line": "みんなは、旅先のお店選び、AIに任せる？",
     "telop": null
