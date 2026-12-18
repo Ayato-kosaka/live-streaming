@@ -464,7 +464,16 @@ def read_all() -> list:
     採る呼び出し側（`place_of`）があるので、人が書いた表を優先する。
     """
     done = read_countries()
-    last = max((s["to"] for c in done for s in c["stays"] if s["to"]), default="")
+    # 「ここまでは前の国」の日は、**いま歩いている国（AHEAD_COUNTRIES）より前に始まった滞在**の終わりから取る。
+    # 同じ国に2回入る（アルバニア: 9月のティラナと、12/22〜のシュコドラ）と、2回目の行は歩いている国より
+    # あとに始まる。その `to`（12/28）まで数えると、ルーマニア・セルビア・クロアチアの日が全部
+    # 「前の国のもの」になって滞在が消えた（2026-12-18、アテネの行を足した枝の stays_selftest）
+    ahead = read_ahead()
+    first = min((a["entered"] for a in ahead), default="9999-12-31")
+    last = max(
+        (s["to"] for c in done for s in c["stays"] if s["to"] and s["from"] < first),
+        default="",
+    )
     known = {c["slug"] for c in done}
     # 歩き終わって countries.ts に移された国は、旅程側から足さない（二重になる）
     out = done + [c for c in read_nordic(after=last) if c["slug"] not in known]
