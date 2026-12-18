@@ -1,0 +1,87 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "ZfrZjv6N274__clips",
+ "mode": "clips",
+ "dest": "ZfrZjv6N274/clips",
+ "video": "ZfrZjv6N274",
+ "channel": null,
+ "request": "shorts/requests/steak-ZfrZjv6N274-w1216-clips-20261218.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "clips": "ok",
+  "sheets": "ok"
+ },
+ "counts": {
+  "sheets": 14,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 12,
+  "clips_ok": 12,
+  "clip_seconds": 555.0,
+  "channel_entries": 0,
+  "files": 34
+ },
+ "bytes": {
+  "plain": 238042894,
+  "tar_gz": 237530811,
+  "encrypted": 237530816
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc.000",
+   "bytes": 47185920,
+   "sha256": "55b9e5e733769489a49ac0f48ee10846214830f7672732ca328ef253d21a9c2f"
+  },
+  {
+   "name": "payload.enc.001",
+   "bytes": 47185920,
+   "sha256": "c02fc042e5d50a013e8e64955cb489c07c1afb056992f05dc6e1758d6b8437f7"
+  },
+  {
+   "name": "payload.enc.002",
+   "bytes": 47185920,
+   "sha256": "00a795b09fba71cf1e4f8de856caaffad1607dc68b37dddcd84005f10ed2785b"
+  },
+  {
+   "name": "payload.enc.003",
+   "bytes": 47185920,
+   "sha256": "346c1c19b344dfbb09a5acac4be4c6c3f5f163c327cf7eebefd29b4725291d95"
+  },
+  {
+   "name": "payload.enc.004",
+   "bytes": 47185920,
+   "sha256": "7831e5b85f62241524c937a70d1a0fa65dd201b561a28f560f808e16bcbf0a98"
+  },
+  {
+   "name": "payload.enc.005",
+   "bytes": 1601216,
+   "sha256": "238c07b2d9039df9642b0a7e3f633089d106ff3a32fba34cb7dd1f6c3d66ed65"
+  }
+ ],
+ "hmac_sha256": "43d13e9614c3b634d8a95adabf17fcc7e51f7e37917177aec2d3ebe582c4245a",
+ "pubkey_sha256": "fb34c247e5d99b58fbc247e879dca9cd90052d50ef01e0c969f38a3ac0bcbdb3",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50192209615",
+ "created_at": "2026-12-18T00:39:40+00:00",
+ "sheets": {
+  "key_file": "sheets.key.enc",
+  "encrypted_files": [
+   {
+    "name": "sheets.enc",
+    "bytes": 4032784,
+    "sha256": "52e3e87ab802a2f8c3ebcd491fe8ecacffa43087be70d744bdfeaa98cb2338a7"
+   }
+  ],
+  "hmac_sha256": "61b53e4703bb114996c0ac5b2ec55934041da17ee4f8eb63f92dc475a00a370a",
+  "files": 18,
+  "sheets": 14,
+  "bytes": {
+   "plain": 4160826,
+   "tar_gz": 4032777,
+   "encrypted": 4032784
+  }
+ }
+}
