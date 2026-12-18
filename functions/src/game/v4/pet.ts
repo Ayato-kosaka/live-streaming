@@ -590,7 +590,8 @@ export function petView(s: Life4, now: number): PetView4 {
     shop: PETS.map((x) => ({id: x.id, name: x.name, from: x.from, art: x.art,
       adopted: pets.includes(x.id) || onStory.includes(x.id),
       story: onStory.includes(x.id)})),
-    pets: pets.filter((id) => isPet(id)).map(one),
+    // ペットの趣味が開くまで、迎えた子を欄に出さない（書類は残す。V-C09-5 の改め）
+    pets: s.hobbies?.pet ? pets.filter((id) => isPet(id)).map(one) : [],
     dishes,
     trickNames: PET_TRICKS4.map((t) => ({id: t.id, name: t.name})),
   };

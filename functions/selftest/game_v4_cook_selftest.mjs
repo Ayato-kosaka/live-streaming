@@ -112,6 +112,11 @@ const ISL = "balkans";
 const ME = "uidSELFTESTCOOKCOOKCOOKCOOK";
 const W1 = {island: ISL, landmarks: 1};
 /**
+ * 並べて回す確かめの島（共同クエストでコンロの段を2つ開いた島。K-70 の3つ目の段）。はじめのコンロは1台（決定の記録 0097）
+ * なので、2台より多く並べる確かめはこの島で回す。はじめの島の姿は CK-2 が W1 で確かめる
+ */
+const W3 = {...W1, stoveTier: 2};
+/**
  * 調理の確かめに使う1品（ほったらかしパン。小麦2 だけで、合図1つ）。物語で開くレシピ（VS-20）なので、
  * 書類のレシピの欄に入れて使う（いまの版から持ち越した人も持っている）
  */
@@ -172,7 +177,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
  * @return {object} 文脈
  */
 function ctx(over = {}) {
-  return {uid: ME, now: T0, world: W1, seed: 7, op: "", place: "trial", ...over};
+  return {uid: ME, now: T0, world: W3, seed: 7, op: "", place: "trial", ...over};
 }
 
 /**
@@ -387,19 +392,21 @@ add("CK-1 コンロに入れると材料が1品ぶん減り、取り消しは無
   return true;
 });
 
-add("CK-2 コンロははじめ3台（K-70 の最初の段）で、島の発展の段で増える。1台に1品ずつ、別々の料理を並べて始められ、材料は1品ずつ使う。開いていないコンロには入れられず、埋まったコンロに重ねられない（V-C03-8・V-F02-1）", (env) => {
+add("CK-2 コンロははじめ1台（K-70 の最初の段。決定の記録 0097）で、島の発展の段で増える。1台に1品ずつ、別々の料理を並べて始められ、材料は1品ずつ使う。開いていないコンロには入れられず、埋まったコンロに重ねられない（V-C03-8・V-F02-1）", (env) => {
   const K = env.K;
   const by = K["K-70"].byTier;
-  need(by[0] === 3 && env.cook.stovesOpen(W1) === by[0], `はじめのコンロが3台（K-70 の最初の段）でない（${env.cook.stovesOpen(W1)}）`);
+  need(by[0] === 1 && env.cook.stovesOpen(W1) === by[0], `はじめのコンロが1台（K-70 の最初の段）でない（${env.cook.stovesOpen(W1)}）`);
+  need(by[2] >= 3 && env.cook.stovesOpen(W3) === by[2], `並べて回す確かめの島のコンロが ${env.cook.stovesOpen(W3)}台`);
   for (let t = 0; t <= by.length + 1; t++) {
     need(env.cook.stovesOpen({...W1, stoveTier: t}) === by[Math.min(t, by.length - 1)], `発展の段 ${t}: コンロの台数が K-70 と違う`);
   }
   need(env.cook.STOVES_MAX === Math.max(...by), "コンロの番号の上限が K-70 の最後の段でない");
   const s0 = cook(env, {bag: stockAll(env, [[BREAD, 9], [SECOND, 1]]), recipes: [BREAD, SECOND]});
-  const v0 = view(env, s0);
-  need(v0.stoves === by[0] && same(v0.row.map((x) => [x.stove, x.play]), [[1, null], [2, null], [3, null]]),
-    `画面のコンロの並びが、3台の空きでない（${JSON.stringify(v0.row)}）`);
-  const over = act(env, s0, {type: "cook.start", stove: by[0] + 1, recipe: BREAD});
+  const start = ctx({world: W1});
+  const v0 = view(env, s0, start);
+  need(v0.stoves === by[0] && same(v0.row.map((x) => [x.stove, x.play]), [[1, null]]),
+    `画面のコンロの並びが、はじめの1台の空きでない（${JSON.stringify(v0.row)}）`);
+  const over = act(env, s0, {type: "cook.start", stove: by[0] + 1, recipe: BREAD}, start);
   need(!over.ok && over.why === "stove" && !over.write, `開いていないコンロで始めた（${over.why}）`);
   const grown = ctx({world: {...W1, stoveTier: by.length - 1}});
   const last = act(env, s0, {type: "cook.start", stove: Math.max(...by), recipe: BREAD}, grown);
@@ -420,7 +427,7 @@ add("CK-2 コンロははじめ3台（K-70 の最初の段）で、島の発展�
   need(Object.entries(used).every(([key, n]) => (s.bag[key] ?? 0) === s0.bag[key] - n), `材料が1品ずつ減らない（${JSON.stringify(s.bag)}）`);
   need(same(Object.keys(s.play.cook).sort(), ["1", "2", "3"]) && new Set([1, 2, 3].map((no) => pl(s, no).id)).size === 3,
     "コンロごとに別の1品にならない");
-  need(same(view(env, s).row.map((x) => x.play?.recipe), [BREAD, SECOND, BREAD]), "画面に、コンロごとの1品を返さない");
+  need(same(view(env, s).row.map((x) => x.play?.recipe ?? null), [BREAD, SECOND, BREAD, null]), "画面に、コンロごとの1品を返さない");
   /* 埋まったコンロに入れ直しても、そのコンロの1品の続きを返すだけ */
   const again = act(env, s, {type: "cook.start", stove: 2, recipe: BREAD});
   need(again.ok && again.got.cook.resumed && again.got.cook.play.recipe === SECOND && same(again.s.bag, s.bag) &&
@@ -1307,7 +1314,8 @@ const breaks = {
     red: ["CK-2"]},
   "ck-k70": {why: "島の発展の段を見ず、コンロをいつもはじめの台数にする",
     patches: B("game/v4/cook", "return by[Math.min(tier, by.length - 1)];", "return by[0];"),
-    red: ["CK-2", "SIM-1"]},
+    /* はじめ1台にしてから（決定の記録 0097）、並べて回す確かめ（CK-3・JD-5・RS-1）は発展した島（W3）で回すので、一緒に赤くなる */
+    red: ["CK-2", "CK-3", "JD-5", "RS-1", "SIM-1"]},
   "ck-shared": {why: "コンロの番号を見ず、どのコンロも1台目の1品にする",
     patches: B("game/v4/play", "return `cook.${no}`;", "return `cook.1`;"),
     red: ["CK-2", "CK-3", "RS-1"]},

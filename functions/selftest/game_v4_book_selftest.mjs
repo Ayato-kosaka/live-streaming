@@ -111,6 +111,7 @@ function envOf(patches) {
     ph: one("game/v4/photo"),
     sh: one("game/v4/shop"),
     pet: one("game/v4/pet"),
+    al: one("game/v4/alert4"),
     it: one("game/v4/items"),
     en: one("game/v4/engine"),
     parts: one("game/v4/parts"),
@@ -916,6 +917,43 @@ add("CD-3 ゲームの口の答えは、素材の絵と出典（配信と日付�
   return true;
 });
 
+add("WR-5 ペットの趣味が閉じているあいだは、迎えていた子・連れていた子を、着せ替え・図鑑の「連れて歩ける」・アラートの札・ペットの欄に出さず、着せ替えでも選べない。書類（迎えた子・様子・連れていた子）は変えず、趣味が開けば同じ子がそのまま出る（V-C09-5 の改め。#1872・決定の記録 0098）", (env) => {
+  const P = env.rules.PETS[0].id;
+  const s = life(env);
+  s.dex[`d:${STARTER}`] = T0;
+  s.dex[`p:${P}`] = T0;
+  s.pets = [P];
+  s.petState = {[P]: {bond: 12, energy: 3, energyAt: T0, full: 40, fullAt: T0}};
+  s.wear = {...s.wear, pet: P};
+  need(!s.hobbies.pet, "見本が崩れている（ペットの趣味が開いている）");
+  const keep = (x) => JSON.stringify({pets: x.pets, petState: x.petState, pet: x.wear.pet});
+  const was = keep(s);
+  const walkOf = (x) => view(env, x).book.parts.find((pp) => pp.id === "pet").items.filter((i) => i.walk).map((i) => i.key);
+  /* 閉じている: どこにも出ない */
+  const v0 = view(env, s);
+  need(v0.book.wear.pet === null, `閉じているのに着せ替えに子が出る（${v0.book.wear.pet}）`);
+  need(!walkOf(s).length, `閉じているのに連れて歩ける子がいる（${walkOf(s)}）`);
+  need(env.al.alertCard4(s).pet === null, "閉じているのにアラートの札に子が出る");
+  need(!(v0.pet?.pets ?? []).length, "閉じているのにペットの欄に子が出る");
+  const r1 = act(env, s, {type: "wear.set", item: null, pet: P});
+  need(!r1.ok && r1.why === "no-pet", `閉じているのに子を選べた（${r1.why}）`);
+  const r2 = act(env, s, {type: "wear.set", item: `d:${STARTER}`, pet: null});
+  need(r2.ok && r2.s.wear.item === `d:${STARTER}`, `閉じているあいだ品を付けられない（${r2.why}）`);
+  need(keep(r2.s) === was && keep(s) === was, "閉じているあいだに書類（迎えた子・様子・連れていた子）が変わった");
+  need(view(env, r2.s).book.wear.pet === null, "品を付け替えたら閉じた子が出た");
+  /* 開く: 同じ子がそのまま戻る */
+  const o = clone(r2.s);
+  o.hobbies = {...o.hobbies, pet: {at: T0, by: "level"}};
+  const v1 = view(env, o);
+  need(v1.book.wear.pet === P, `開いても連れていた子が戻らない（${v1.book.wear.pet}）`);
+  need(same(walkOf(o), [`p:${P}`]), `開いても連れて歩ける子に戻らない（${walkOf(o)}）`);
+  need(env.al.alertCard4(o).pet === P, "開いてもアラートの札に子が戻らない");
+  need(same((v1.pet?.pets ?? []).map((x) => x.id), [P]) && v1.pet.pets[0].bond === 12, "開いてもペットの欄に同じ子が戻らない");
+  const r3 = act(env, o, {type: "wear.set", item: null, pet: P});
+  need(r3.ok && r3.s.wear.pet === P, `開いたのに子を選べない（${r3.why}）`);
+  return true;
+});
+
 /* ================================================================ 対照 */
 
 const B = (rel, from, to) => ({[rel]: [[from, to]]});
@@ -966,7 +1004,7 @@ const breaks = {
     patches: B("game/v4/parts/book", "ops: [wearOp],", "ops: [wearOp, Object.assign({}, wearOp, { type: \"title.claim\" })],"),
     red: ["BK-7"]},
   "wr-slot": {why: "帽子の枠を受けて書類に書く",
-    patches: B("game/v4/parts/book", "s.wear = { item: b.item, pet: b.pet,", "s.wear = { hat: b.hat, item: b.item, pet: b.pet,"),
+    patches: B("game/v4/parts/book", "s.wear = { item: b.item, pet,", "s.wear = { hat: b.hat, item: b.item, pet,"),
     red: ["WR-1"]},
   "wr-dex": {why: "図鑑に載っていない品も、品の枠に付けられる",
     patches: join2(
@@ -977,10 +1015,14 @@ const breaks = {
   "wr-bag": {why: "付けた品を、持ち物にあるあいだだけ描く",
     patches: B("game/v4/bookview", "return ((_a = s.dex) === null || _a === void 0 ? void 0 : _a[key]) !== undefined && holdArt4(key) !== null;",
       "return ((_a = s.dex) === null || _a === void 0 ? void 0 : _a[key]) !== undefined && holdArt4(key) !== null &&\n        Object.keys(s.bag || {}).some((k) => k.startsWith(key + \":\"));"),
-    red: ["WR-1", "WR-2", "WR-3", "WR-4"]},
+    red: ["WR-1", "WR-2", "WR-3", "WR-4", "WR-5"]},
   "wr-char": {why: "キャラクターを持つ人（テスター a）だけが付けられる",
     patches: B("game/v4/parts/book", "run(s, b) {", "run(s, b, c) {\n        if (c.uid !== \"uidAAAAAAAAAAAAAAAAAAAAAAAAA\") return { ok: false, why: \"no-character\" };"),
-    red: ["WR-1", "WR-2", "WR-3", "WR-4"]},
+    red: ["WR-1", "WR-2", "WR-3", "WR-4", "WR-5"]},
+  "wr-petshut": {why: "ペットの趣味が閉じていても、迎えた子を出して選べる（判定を外す）",
+    patches: B("game/v4/bookview", "return typeof id === \"string\" && !!((_a = s.hobbies) === null || _a === void 0 ? void 0 : _a.pet) &&",
+      "return typeof id === \"string\" && true &&"),
+    red: ["WR-5"]},
   "cd-ref": {why: "図鑑の外食の絵を、美食家の写真と別の絵にする",
     patches: B("game/v4/bookview", "return d ? { photo: d.photo, card: d.card,", "return d ? { photo: \"/game/x.webp\", card: false,"),
     red: ["CD-1"]},
