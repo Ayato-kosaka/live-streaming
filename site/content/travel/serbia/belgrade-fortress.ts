@@ -210,8 +210,15 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    }
   }
  ],
+ "shorts": [
+  {
+   "youtube": "vwEUDEnDBvA",
+   "tiktok": "https://www.tiktok.com/@ayato_arigato/video/7720280629597719814",
+   "at": "2026-12-19T21:30:00+09:00"
+  }
+ ],
  "published": "2026-12-17",
  "updated": "2026-12-17",
- "hash": "1e92dfb68b46aca4"
+ "hash": "2846e9603bf6675c"
 }
 /* END GUIDE */;
