@@ -16,6 +16,7 @@
 出す行に混ざったら1行も出さずに止める（`leaks`）。
 """
 
+import re
 import sys
 import time
 
@@ -46,6 +47,8 @@ def census(fs, prefix: str, now_ms: int) -> dict:
         "seen_pick", "seen_shake", "seen_dispatch", "c1", "c2", "story_any",
         "i_v4", "i_slots_gt1")}
     secrets = set()
+    groups = {}
+    isl = {}
     for ref in fs.collection(PLAYERS).list_documents():
         secrets.add(ref.id)
         snap = ref.get()
@@ -90,16 +93,35 @@ def census(fs, prefix: str, now_ms: int) -> dict:
         c["story_any"] += 1 if done else 0
         c["c1"] += 1 if "c1" in done else 0
         c["c2"] += 1 if "c2" in done else 0
+        # 進みの形ごとの人数（物語の手順の id・欄の名前だけ。値は出さない）
+        steps = sorted(k for k in done if re.fullmatch(r"c\d[a-z]?(:[a-z0-9:.\-]+)?", k))
+        last = max(steps, key=lambda k: done[k] if _num(done[k]) else 0) if steps else "-"
+        loc = d.get("local") if isinstance(d.get("local"), dict) else {}
+        lk = ",".join(sorted(f"{i}.{k}" for i, v in enumerate(loc.values()) if isinstance(v, dict) for k in v)) or "-"
+        tr = ",".join(sorted(f"{k}:{'ready' if _num(t.get('endsAt')) and t['endsAt'] <= now_ms else 'out'}"
+                             for k, t in trips.items())) or "-"
+        pl = ",".join(sorted((d.get("play") or {}).keys())) if isinstance(d.get("play"), dict) else "-"
+        key = (f"見た={','.join(sorted(k for k in seen if seen.get(k)))}|章の手順 {len(steps)}・最後={last}|"
+               f"旅={tr}|始めた1回={pl or '-'}|採集の控え={lk}")
+        groups[key] = groups.get(key, 0) + 1
     for ref in fs.collection(ISLANDS).list_documents():
         snap = ref.get()
         d = snap.to_dict() if snap.exists else None
-        if not isinstance(d, dict) or d.get("v") != DATA_VERSION:
+        if not isinstance(d, dict):
+            continue
+        kinds = {}
+        for k in (d.get("open") or {}) if isinstance(d.get("open"), dict) else {}:
+            kk = re.sub(r"-\d+$", "", k)
+            kinds[kk] = kinds.get(kk, 0) + 1
+        isl_key = f"v={d.get('v')}|開いている={sorted(kinds.items())}|欄={sorted(d.keys())}"
+        isl[isl_key] = isl.get(isl_key, 0) + 1
+        if d.get("v") != DATA_VERSION:
             continue
         c["i_v4"] += 1
         opened = d.get("open") if isinstance(d.get("open"), dict) else {}
         if any(k.startswith("trip-") and k != "trip-1" for k in opened):
             c["i_slots_gt1"] += 1
-    return {"counts": c, "secrets": secrets}
+    return {"counts": c, "secrets": secrets, "groups": groups, "isl": isl}
 
 
 def lines_of(c: dict) -> list:
@@ -123,6 +145,8 @@ def run(client, log, now_ms=None) -> int:
     now = int(now_ms if now_ms is not None else time.time() * 1000)
     p = census(fs, ledger_prefix(), now)
     lines = lines_of(p["counts"])
+    lines += [f"  形 {n} 人: {k}" for k, n in sorted(p["groups"].items())]
+    lines += [f"  島 {n} 件: {k}" for k, n in sorted(p["isl"].items())]
     if leaks(lines, p["secrets"]):
         log.error("出す行に、人を指す字が混ざりました。1行も出さずに止めます")
         return 2
