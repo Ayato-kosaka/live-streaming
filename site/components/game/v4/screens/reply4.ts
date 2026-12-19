@@ -12,6 +12,7 @@
 import { UI_ART } from "../../art";
 import type { Hobby4, Progress4, View4 } from "../api4";
 import type { Gain4, Notice4 } from "../ui/notice";
+import { FEATURE4 } from "./feature4";
 import { hobbyGainRows4, type HobbyRow4 } from "./hobby/hobby4";
 import { HOBBY_NAME4, iconSrc4, itemLook4 } from "./table4";
 
@@ -65,7 +66,7 @@ export function replyOf4(prev: View4 | null, next: View4, got: Record<string, un
     const row = next.levels?.find((r) => r.level === lv);
     const rows: Gain4["rows"] = [];
     for (const h of row?.hobbies ?? []) if (p?.unlocked.includes(h) || row?.pick !== "one") rows.push({ art: iconSrc4(h), label: `${HOBBY_NAME4[h]}が始められます` });
-    for (const f of row?.features ?? []) rows.push({ art: iconSrc4("level"), label: f });
+    for (const f of row?.features ?? []) rows.push({ art: FEATURE4[f]?.art ?? iconSrc4("level"), label: FEATURE4[f]?.name ?? f });
     if (row && row.stamina.to > row.stamina.from) rows.push({ art: iconSrc4("level"), label: `スタミナの上限 ${row.stamina.from} → ${row.stamina.to}` });
     if (row?.coins) rows.push({ art: UI_ART.coin, label: `コイン +${row.coins.toLocaleString("ja-JP")}` });
     gains.push({ title: `島民レベル ${lv}`, rows });
