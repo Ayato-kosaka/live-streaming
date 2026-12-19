@@ -24,6 +24,12 @@ type Props = {
   /** これが替わったら、開けなかった板をもう一度描く（口の答え） */
   reset?: unknown;
   children: ReactNode;
+  /**
+   * 画面いっぱいの層（歩く画面ぜんぶ。`../GameLive.tsx`）を包むとき。落ちたら、板の1枚ではなく画面いっぱいに
+   * 「読み込み直す」を出す（2026-12-19 の「島を歩くを押すと真っ白」。束を取りにいって落ちた人が、ページを
+   * 読み込み直せば戻る）。ここは島の CSS が読めていないこともあるので、形は字の中に書く
+   */
+  whole?: boolean;
 };
 
 type State = { down: boolean };
@@ -59,6 +65,47 @@ export default class Guard extends Component<Props, State> {
   }
 
   render(): ReactNode {
+    if (this.state.down && this.props.whole) {
+      return (
+        <section
+          aria-label={this.props.name}
+          role="alert"
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 60,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 16,
+            padding: 24,
+            background: "#fbf4e4",
+            color: "#5b3a15",
+            textAlign: "center",
+            fontWeight: 700,
+          }}
+        >
+          <p style={{ margin: 0, lineHeight: 1.7 }}>{this.props.name}を、いま開けませんでした。</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            style={{
+              minHeight: 48,
+              padding: "0 28px",
+              borderRadius: 999,
+              border: "2px solid #5b3a15",
+              background: "#ffd66b",
+              color: "#5b3a15",
+              fontSize: 16,
+              fontWeight: 800,
+            }}
+          >
+            読み込み直す
+          </button>
+        </section>
+      );
+    }
     if (this.state.down) {
       return (
         <section className="lv4-card" aria-label={this.props.name}>

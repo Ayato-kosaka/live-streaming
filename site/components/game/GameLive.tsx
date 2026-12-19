@@ -43,13 +43,15 @@ import { posterOf } from "./local";
 import { pausedFor } from "./pause";
 import { holdFrames } from "./hold";
 import { liteLevel } from "./guard";
+import { retryImport } from "./retry";
+import Guard from "./v4/Guard";
 import type { FarBoot, FarOut, Hud, HudKey } from "./farLayout";
 import type { Rect } from "./islands/types";
 import type { PlayEls } from "./PlayLayer";
 import type { Mode } from "./scene";
 
 /* 歩く画面の束。分かれ道（`PlayPick.tsx`）が、いまの版の遊ぶ層と Ver.4 の島のどちらかを描く（切り替えの目印1つで決まる） */
-const PlayLayer = dynamic(() => import("./PlayPick"), { ssr: false });
+const PlayLayer = dynamic(() => retryImport(() => import("./PlayPick")), { ssr: false });
 
 type Folk = { icon: string; days: number; score?: number };
 
@@ -531,11 +533,14 @@ export default function GameLive({
         const art = new Promise<void>((ok) => {
           stop = m.warmArt(m.firstArtSrcs(island), ok);
         });
-        void Promise.all([bundle, art]).then(() => {
-          if (!alive || wokeRef.current) return;
-          idle = ric ? ric(wake, { timeout: 2500 }) : window.setTimeout(wake, 600);
-        });
-      });
+        void Promise.all([bundle, art])
+          .then(() => {
+            if (!alive || wokeRef.current) return;
+            idle = ric ? ric(wake, { timeout: 2500 }) : window.setTimeout(wake, 600);
+          })
+          /* 先読みが落ちても何もしない（押したときに取り直す。`./retry.ts`） */
+          .catch(() => {});
+      }).catch(() => {});
     };
     /* 先読みは約 2MB（絵 1.9MB と描き手の束）。**表紙の最初の1画面の代金に入れない**ため、読み込みが終わってすぐではなく、
        人が表紙に触れた（指を置く・動かす・送る）ときか、表紙を見て12秒たったときに始める。
@@ -939,6 +944,9 @@ export default function GameLive({
 
       {/* 止めているあいだは、何かの道で起きても描き手を置かない（束を取りにいかない） */}
       {woke && els && !pausedView && (
+        /* 歩く画面が描けなかったとき（束を取り直しても落ちた・描画の例外）に、ページごと真っ白にしない。
+           「読み込み直す」を出す（2026-12-19。`./retry.ts`） */
+        <Guard name="島" whole>
         <PlayLayer
           island={island}
           els={els}
@@ -958,6 +966,7 @@ export default function GameLive({
           cover={cover}
           onGuide={setGuide}
         />
+        </Guard>
       )}
     </div>
     </>
