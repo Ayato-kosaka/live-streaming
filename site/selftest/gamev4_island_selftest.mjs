@@ -68,9 +68,9 @@ const CONTROLS = [
   ["hintfirst", "gate", "gate4.ts", "  const known = knownOf(i);\n  if (known) return known;\n", ""],
   ["waitall", "gate", "gate4.ts", "i.signedIn !== false && i.probe === null;", "i.signedIn !== false;"],
   ["nowait", "wire", "PlayPick.tsx", "  if (waitOf(gate)) return null;\n", ""],
-  ["eager", "wire", "PlayPick.tsx", 'const Isle4 = dynamic(() => import("./v4/Isle4"), { ssr: false });', 'import Isle4 from "./v4/Isle4";'],
+  ["eager", "wire", "PlayPick.tsx", 'const Isle4 = dynamic(() => retryImport(() => import("./v4/Isle4")), { ssr: false });', 'import Isle4 from "./v4/Isle4";'],
   ["ungate", "wire", "PlayPick.tsx", 'if (layerOf(gate) === "v4") return <Isle4', "if (gate) return <Isle4"],
-  ["bypass", "wire", "GameLive.tsx", 'dynamic(() => import("./PlayPick")', 'dynamic(() => import("./PlayLayer")'],
+  ["bypass", "wire", "GameLive.tsx", 'retryImport(() => import("./PlayPick")', 'retryImport(() => import("./PlayLayer")'],
   ["unwrap", "guard", "Isle4.tsx",
     '          <Guard name="市場" reset={v}>\n            <MarketPlace4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />\n          </Guard>\n',
     "            <MarketPlace4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />\n"],
@@ -200,10 +200,10 @@ function gateLeg({ layerOf, knownOf, waitOf }) {
 function wireLeg(src) {
   const live = src["GameLive.tsx"];
   const pick = src["PlayPick.tsx"];
-  if (!/dynamic\(\(\) => import\("\.\/PlayPick"\)/.test(live)) return "島の枠が分かれ道を取りにいかない";
+  if (!/dynamic\(\(\) => (?:retryImport\(\(\) => )?import\("\.\/PlayPick"\)/.test(live)) return "島の枠が分かれ道を取りにいかない";
   if (/from "\.\/PlayLayer"|import\("\.\/PlayLayer"\)/.test(live.replace(/import type[^;]+;/g, ""))) return "島の枠が、いまの版の層を直に取りにいく";
   if (/from "\.\/v4\/Isle4"/.test(pick)) return "分かれ道が Ver.4 の島を束に入れている（後から取りにいかない）";
-  if (!/const Isle4 = dynamic\(\(\) => import\("\.\/v4\/Isle4"\)/.test(pick)) return "分かれ道が Ver.4 の島を後から取りにいかない";
+  if (!/const Isle4 = dynamic\(\(\) => (?:retryImport\(\(\) => )?import\("\.\/v4\/Isle4"\)/.test(pick)) return "分かれ道が Ver.4 の島を後から取りにいかない";
   const uses = [...pick.matchAll(/<Isle4\b/g)];
   if (uses.length !== 1) return `Ver.4 の島を描く所が ${uses.length} か所`;
   const line = pick.slice(pick.lastIndexOf("\n", uses[0].index), uses[0].index);
