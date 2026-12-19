@@ -97,6 +97,11 @@ export type WearScreenProps4 = {
   busy: boolean;
   api: { me: () => Promise<Res4>; act: (body: Body4) => Promise<Res4> };
   close: () => void;
+  /**
+   * 島を歩く姿（キャラクターの id。あやとの姿なら null）。着せ替えの対象は、この値と同じものにする
+   * （歩いているのは自分のキャラクターなのに、着せ替えがあやとの姿、を起こさない。`components/wardrobe/self.ts`）
+   */
+  self?: string | null;
 };
 
 /*
