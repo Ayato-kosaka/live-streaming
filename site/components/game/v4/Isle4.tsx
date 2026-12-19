@@ -1271,7 +1271,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "wear":
         return WearScreen4 ? (
           <Guard name="着せ替え" reset={v}>
-            <WearScreen4 view={v} item={wearItem ?? wearFirst} busy={busy} api={boardApi} close={closeSheet} />
+            <WearScreen4 view={v} item={wearItem ?? wearFirst} busy={busy} api={boardApi} close={closeSheet} self={charId} />
           </Guard>
         ) : null;
       case "store":
@@ -1373,7 +1373,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       ? view
         ? boardOf(boardId, view)
         : boardId === "wear" && WearScreen4
-          ? <WearScreen4 view={null} item={null} busy={busy} api={boardApi} close={closeSheet} />
+          ? <WearScreen4 view={null} item={null} busy={busy} api={boardApi} close={closeSheet} self={charId} />
           : <Route4 view={null} onClose={closeSheet} onGo={goRoute} />
       : null;
 
