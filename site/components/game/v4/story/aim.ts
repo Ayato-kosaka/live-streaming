@@ -434,6 +434,12 @@ export type Want =
 const STRONG = new Set<StepScript["kind"]>(["memory", "reward", "quiz", "tap"]);
 /** 遊び場の前では借りない手順（長く続く・メニューからも開ける） */
 const WEAK = new Set<StepScript["kind"]>(["open", "wear", "own", "wait"]);
+/**
+ * **導入の手順で絞らない施設**（乗り場の遊び場の鍵）。旅に出す・帰った旅を受け取るは料理の食材の入口で、長い手順
+ * （料理の回数）のあいだも、1回で済む行動（売店で売る・レシピを買う）のあいだもふさがない（`isleActFits`・`now.ts` の
+ * `spotFits`。オーナー 2026-12-19「チュートリアル中に旅に出せない」）
+ */
+export const FREE_SPOT = "busstop";
 /** 短く、行き先の決まった手順（このあいだは島のボタンと物語の先生の一言を出さない。帯・印・決めるボタンが同じ1つを指す） */
 const ONLY_STORY = new Set<StepScript["kind"]>(["talk", "go", "memory", "quiz", "reward", "tap"]);
 
@@ -542,11 +548,14 @@ export type IsleAct =
  * - 帯の手順が、話す・歩く・思い出・3択・レシピ・押す（短く、行き先の決まった手順）のあいだは、島のボタン
  *   （住人と話す・拾う・施設に入る）を出さない。宿の前で「ネクストレベルニキと話す」の手順なのに「宿の台所で料理する」が
  *   先に出ていた（受入の巡回 2026-12-15）
- * - 導入の「拾う」「揺する」（第1話。手で1回やらせる）のあいだは、その種類の採集ポイントだけ（揺する所の「掘る」も含む。
- *   帯は「木を揺するか、土を掘る」）
- * - 料理を作る手順（第3話のパスタ・第4話の料理の回数・第6話の2つ目のレシピ）のあいだは、宿の台所と採集ポイントだけ
- *   （決めるボタンは「料理を作る」の1つ。島の外へ出るボタン・ほかの施設・住人と話すを出さない。まとめ役の決定 2026-12-16 の3。
- *   料理の回数のあいだ「やってほしいことへ」が出て、島の外のページへ出ていた）。施設は押して入れる（売店は自由に使える）
+ * - **採集ポイント（拾う・揺する・掘る）は、どの手順のあいだも出す。** 採集は趣味でなく最初からできる島の基本の行動で、
+ *   物語の手順が求める種類は `storyAsks` が先に出す（第1話の「拾う」のあいだも、オリーブを揺すれる）。前は話す・歩く・思い出の
+ *   あいだと、第1話の「拾う」のあいだに揺する所をふさいでいて、オーナーの遊びで「オリーブを揺すれない」になった（2026-12-19）
+ * - **乗り場（旅に出す・帰った旅を受け取る）は、料理を作る手順のあいだも出す。** 旅は料理の食材の入口で、料理の回数の手順は
+ *   長い。前は台所と採集のほかをふさいでいて、帰ってきた旅も受け取れず「チュートリアル中に旅に出せない」になった（2026-12-19）
+ * - 料理を作る手順（第3話のパスタ・第4話の料理の回数・第6話の2つ目のレシピ）のあいだは、宿の台所・採集ポイント・乗り場だけ
+ *   （島の外へ出るボタン・ほかの施設を出さない。まとめ役の決定 2026-12-16 の3。料理の回数のあいだ「やってほしいことへ」が出て、
+ *   島の外のページへ出ていた）。施設は押して入れる（売店は自由に使える）
  * - ほか（待つ・画面を開く・身に付ける・帯の無い人）は、島のボタンをそのまま出す（遊び場をふさがない）
  * - **住人と「話す」は、どの手順のあいだも出す**（物語の手順のあいだも島を自由に歩き、住人と話せる。オーナー 2026-12-16 #384
  *   「チュートリアル中に住人と話せない」）。その場でしかできない物語の手順（物語の相手と話す・行き先で押す。物語の層の `claim` の
@@ -557,13 +566,13 @@ export type IsleAct =
  * @return 出してよいか
  */
 export function isleActFits(story: StoryNow | null | undefined, act: IsleAct): boolean {
-  if (act.kind === "folk") return true;
+  if (act.kind === "folk" || act.kind === "gather") return true;
   const st = story ? bandStep(story) : null;
   if (!st) return true;
   const k = kindOf(st.step);
   if (k !== null && ONLY_STORY.has(k)) return false;
-  if (st.step === "k77:pick" || st.step === "k77:shake") return act.kind === "gather" && act.point === st.step.slice("k77:".length);
-  if (COOKING.test(st.step)) return act.kind === "gather" || (act.kind === "spot" && act.id === "kitchen");
+  if (st.step === "k77:pick" || st.step === "k77:shake") return false;
+  if (COOKING.test(st.step)) return act.id === "kitchen" || act.id === FREE_SPOT;
   return true;
 }
 
@@ -597,7 +606,9 @@ export function storyAsks(
   if (act.kind === "folk" || !story || !isleActFits(story, act)) return false;
   const st = bandStep(story);
   if (!st) return false;
-  if (st.step === "k77:pick" || st.step === "k77:shake" || COOKING.test(st.step)) return true;
+  /* 第1話の「拾う」「揺する」が求めるのは、その種類の採集ポイントだけ（ほかの種類も押せるが、決めるボタンの先には出さない） */
+  if (st.step === "k77:pick" || st.step === "k77:shake") return act.kind === "gather" && act.point === st.step.slice("k77:".length);
+  if (COOKING.test(st.step)) return act.kind === "gather" || act.id === "kitchen";
   if (act.kind !== "spot" || kindOf(st.step) !== "guide") return false;
   const a = to ?? aimOf(st, here, story.done);
   return !!a && typeof a.route === "string" && (spotOf(a.route) ?? a.route) === act.id;

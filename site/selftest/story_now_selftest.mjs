@@ -98,6 +98,8 @@ const CONTROLS = [
   /* 島の画面が、着せ替えに手順の品を渡さない（メニューから開くと「姿」の札のまま） */
   ["bag-wear-unwired", "bag", "Isle4.tsx", "item={wearItem ?? wearFirst}", "item={wearItem}"],
   /* 板でする手順（食べる）でも、施設のボタンを絞らない（台所の行き先へ「宿の台所で料理する」） */
+  /* 1回で済む行動の手順のあいだ、乗り場もふさぐ（チュートリアル中に旅に出せない。2026-12-19） */
+  ["only-trip", "only", NOW, "  if (only === undefined || spot === FREE_SPOT) return true;", "  if (only === undefined) return true;"],
   ["only-board", "only", NOW, "  if (Object.hasOwn(BOARD_STEP, st.step)) return null;\n", ""],
   /* 島の画面の決めるボタンが、施設の絞りを通さない */
   ["only-unwired", "only", "Isle4.tsx", ' || !spotOk(id)) return null;', ") return null;"],
@@ -460,6 +462,9 @@ function check(m, text) {
     const spotOf = (p) => SPOT[p];
     ok("only", m.spotFits("busstop", "busstop", spotOf) && !m.spotFits("busstop", "kitchen", spotOf), "旅の受け取りで、乗り場だけを出す形になっていない");
     ok("only", !m.spotFits(null, "kitchen", spotOf) && m.spotFits(undefined, "kitchen", spotOf), "絞り null・undefined の読み方が違う");
+    /* 乗り場（旅に出す・帰った旅を受け取る）は、どの絞りのあいだもふさがない（オーナー 2026-12-19「チュートリアル中に旅に出せない」） */
+    ok("only", m.spotFits("store", "busstop", spotOf) && m.spotFits("recipe", "busstop", spotOf) && m.spotFits(null, "busstop", spotOf) && !m.spotFits("store", "recipe", spotOf),
+      "売店で売る・レシピを買う・板でする手順のあいだ、乗り場をふさぐ（チュートリアル中に旅に出せない）");
     /* 物語の先生の一言を借りない手順: 板でする手順・島に行き先を持つ手順（レシピを買う）。歩き回る手順・会話は借りる */
     const recall = { "k77:eat": true, "k77:buyRecipe": true, "k77:sellShop": true, "k77:n:cook:40": true, "talk:fred.c4": false };
     for (const [id, exp] of Object.entries(recall)) {
@@ -628,7 +633,7 @@ function check(m, text) {
       ok("trip", v?.kind === "shop" && same(a?.at, recipe) && a?.route === "recipe", `${name}: 行ける街が1つなのに、レシピ屋を指さない（${JSON.stringify(v)}）`);
       ok("trip", !!v && m.tripBand(v) === m.TRIP_BAND && m.TRIP_BAND === "レシピ屋で行き先を買う", `${name}: 行ける街が1つのときの帯が「レシピ屋で行き先を買う」でない`);
       /* 施設のボタンはレシピ屋だけ。島の画面が求める施設もレシピ屋（乗り場ではない） */
-      ok("trip", m.onlyPlace(story, HERE0, v) === "recipe" && m.spotFits(m.onlyPlace(story, HERE0, v), "recipe", spotOf) && !m.spotFits(m.onlyPlace(story, HERE0, v), "busstop", spotOf),
+      ok("trip", m.onlyPlace(story, HERE0, v) === "recipe" && m.spotFits(m.onlyPlace(story, HERE0, v), "recipe", spotOf) && !m.spotFits(m.onlyPlace(story, HERE0, v), "store", spotOf),
         `${name}: 行ける街が1つなのに、施設のボタンをレシピ屋に絞らない（レシピ屋に入れない）`);
       ok("trip", m.storyAsks(story, { kind: "spot", id: "recipe" }, HERE0, spotOf, a) && !m.storyAsks(story, { kind: "spot", id: "busstop" }, HERE0, spotOf, a),
         `${name}: 島の画面が求める施設がレシピ屋でない`);

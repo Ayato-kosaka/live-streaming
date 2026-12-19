@@ -12,7 +12,7 @@
  * React も `@/` も読まない（自己テスト `site/selftest/story_now_selftest.mjs` がその場で tsc に通して読む）。
  */
 
-import { COOKING, GUIDE_AT, actOf, aimOf, bandStep, kindOf, type Aim, type Here, type StepNow, type StoryNow } from "./aim";
+import { COOKING, FREE_SPOT, GUIDE_AT, actOf, aimOf, bandStep, kindOf, type Aim, type Here, type StepNow, type StoryNow } from "./aim";
 import { stepOf } from "./items";
 import { GATHER4, ISLAND4, placeOf } from "../district";
 
@@ -80,7 +80,7 @@ export function onlyPlace(story: StoryNow | null | undefined, here: Pick<Here, "
  * @return 出してよいか
  */
 export function spotFits(only: string | null | undefined, spot: string, spotOf: (place: string) => string | undefined): boolean {
-  if (only === undefined) return true;
+  if (only === undefined || spot === FREE_SPOT) return true;
   if (only === null) return false;
   return spotOf(only) === spot;
 }
