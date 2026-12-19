@@ -24,21 +24,6 @@
  * （望遠鏡。`Isle4.tsx` の `.gi-zoom`。オーナー 2026-12-16「見渡すはメニューの下」。記録 #386）。広い画面も同じ列・同じ幅
  */
 .gi-frame[data-v4] .gm-watch { display: none; }
-/*
- * 全景（引き）では HUD（右上のメニューのボタン）を出さない。右上の角は枠の「ほかの島」（`.gi-atlas`）の場所（G-129・記録 #362）。
- * 前は HUD を会話・全画面でしか消しておらず、全景でもメニューのボタンが同じ右上の角に、後から描かれる分だけ上に重なって
- * 「ほかの島」を覆っていた（オーナー 2026-12-18「引きの状態の画面右上に他の島を見るのがあったはず。メニューは引きでは要らない」）。
- * 出し入れは枠の段の CSS（`gameisle.css` 1.7）と同じく `data-view` だけで決め、同じ時間でうすくする（眠りの絵でも同じ見た目）
- */
-.gi-frame[data-v4] .h4 { transition: opacity 0.15s ease 0.25s, visibility 0s linear 0.25s; }
-.gi-frame[data-v4]:not([data-view="near"]) .h4 {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.15s ease, visibility 0s linear 0.4s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .gi-frame[data-v4] .h4 { transition: none; }
-}
 .gi-frame[data-v4] .gi-look { top: calc(var(--h4-look-top) + env(safe-area-inset-top)); }
 .gi-frame[data-v4] .gi-zoom {
   left: auto;
