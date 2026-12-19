@@ -192,6 +192,7 @@ export const SHORTS: Record<string, Short[]> = {
     { id: "lQy_RxvGgng", date: "2026-12-16", title: "🇷🇴ルーマニア最終日に、名物の揚げパンケーキを食べてみたら美味しすぎた！" },
     { id: "1ahx1WqvmWU", date: "2026-12-17", title: "🇷🇴ルーマニアの夜行バス10時間で迎えた誕生日、朝ごはんはマクドやった！" },
     { id: "-JtJjsS0jUA", date: "2026-12-18", title: "🇷🇸セルビアのカメラ屋でマイクを探したら、「どの店にも売ってない」って言われた！" },
+    { id: "vwEUDEnDBvA", date: "2026-12-19", title: "🇷🇸セルビアの要塞に行ったら、ティラノサウルスがおった！" },
   ],
 };
 

@@ -3882,6 +3882,11 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "BwHpPa6-5QQ",
         "title": "🇭🇷クロアチアのスプリットのクリスマスマーケットいこか！",
         "date": "2026-12-18"
+      },
+      {
+        "videoId": "BwNBC_lqr7Y",
+        "title": "🇭🇷クロアチアのスプリットからドゥブロブニクまでのバスのります",
+        "date": "2026-12-19"
       }
     ]
   }
