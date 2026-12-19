@@ -58,7 +58,7 @@ L-PARTICLE・L-ATE）は、城塞 p1（ポチ・「夕日見に行ったら」�
 | `as_of` | 決まりの日より前の日を渡すと、その規則を当てない |
 | `cli` | 終了コード: 当たる 1・通る 0・空 2 |
 | `card` | spec の題の札が 4.9秒なら ✕（T-CARD）、4.0秒は通る、秒が無ければ「見ていない」 |
-| `sec` | 36字の行は ✕、35字は △ だけ、27字は何も出さない。あやとの1行目（29字・4.3秒）は △ だけ（L-SEC） |
+| `sec` | 36字の行は ✕、35字は △ だけ、27字は何も出さない。あやとの1行目（29字・4.3秒）は △ だけ。名乗りつきの題の1行目（#1861 の47字。F-119）は △ だけで、名乗りの無い37字の1行目は ✕ のまま（L-SEC） |
 | `after` | 【答】から締めまで3行で ✕、2行で △ が2つ、0行で何も出さない。問い → アーカイブの終わりは問いを締めに数える。原稿の字の【答】も spec の why の【答】も読む。印が無ければ「見ていない」（L-AFTER） |
 | `num` | 銅像 p2（17行）の15行目「101体目」を △。「1回目」のあとの「2回目」・「30体」のあとの「31体目」は出さない。✕ にはしない（L-NUM） |
 | `quote` | 城塞 p1 の「」2つ（って・言うたら）は出さない。前の行が「返事」なら出さない。印の無い「全然似てへん」を △。2字の札「1A」は見ない。「コメント」は印に数えない（L-QUOTE） |
@@ -66,6 +66,8 @@ L-PARTICLE・L-ATE）は、城塞 p1（ポチ・「夕日見に行ったら」�
 | `desu` | 銅像 p2（17行）の10・12行目を △。城塞 p1 の「」の中の「閉まってますよ」は見ない。語の途中（「別茹でする」「別茹でした」「僕ですら」「ますます」）は拾わず、「茹でます」「〜なんです」「〜でした」は拾う（L-DESU） |
 | `title_read` | フォカッチャの下書きの1行目（札と違う字）を ✕。あやとの添削版・城塞 p1（札は国旗と改行つき）は通す。札が無ければ「見ていない」。10-22 の決まりでは当てない（T-READ） |
 | `next_time` | 下書きの最後「…配信見にきてね！」（時刻なし）を ✕。添削版（22時）は通す。spec の next_stream と違う時刻・「3時間」（時刻ではない）は ✕。アーカイブの1行・問いの終わりは見ない（L-NEXT） |
+| `head` | 新しい名乗りの題（#1865 の 16:41Z「脱サラ海外旅ライバーが…」・チャットの「…による〜ランキング」）を通し、名乗りの無いランキングの題・「脱サラ」だけ・「海外旅ライバー」だけの題を ✕。✕ の言葉は新しい名乗りを勧める。16:41Z より前に決まった題（#1865・#1861・#1862「無帰国二年ライバーが…」・#1669「無帰国ライバーの…」）と前のあやとの題（#1551「海外二年無帰国ライバーの…」）も通す。国旗が頭でも名乗りの後ろでも通す。こちらの題「🇷🇸セルビアの大聖堂に入ったら…」・名乗りが途中の題を ✕。12-18 のコメントより前の決まりでは当てない（T-HEAD。F-119） |
+| `gear` | 大聖堂の回の3行目「中で小声で話せるようマイクを付けたら、つながらへん！」を ✕。題がマイクの回の「マイク」・1行目の題・締めの問いは見ない。「充電」は △ だけ（L-GEAR。F-048 の2回目、#1865） |
 | `inner` | 滝の回 p1 の8行目「配信のコメントで…」・銅像 p2 の6行目・「チャットで」・題の札の「リスナー」を ✕。締めの問い・アーカイブ・次の配信への誘いは見ない。本人が人の動画に「コメントした（ら）」は見ず、「コメントしてくれた」「コメントした人」「みんながコメントしたら」「コメントしてね」は ✕（L-INNER） |
 | `nick` | 滝の回 p1 の2・10・12行目「ポチ」を ✕。城塞 p1 の13行目は今日の決まりで ✕・承認の時点では当てない。「ポチっと」「ポチった」・直した「野良犬」は見ない。帳面に `呼び名「…」→「…」` を足すと辞書が増え、帳面に1つも無ければ「見ていない」（L-NICK） |
 | `particle` | 題「滝観に」「ストックホルム来たら」を ✕（札が無ければ1行目を題として ✕）。直した題・「乗り放題」「花見に」「パリ行き」は見ない。行の「路線バス乗るの」は △ だけ（L-PARTICLE） |
@@ -164,7 +166,8 @@ CUTS = {
     "ashi_rows": ("lint.py", '        if "【足】" in (r.get("why") or ""):\n            rows.add(i)\n', "        pass\n",
                   {"ashi"}, "spec の【足】の印を読まない"),
     "as_of": ("lint.py", "        if not in_force(r.since, as_of):\n", "        if False:\n",
-              {"as_of", "approved", "title_read", "as_of_id", "later_rule_live", "nick", "prev", "pickwhy", "base", "passed7"}, "決まりの日を見ない"),
+              {"as_of", "approved", "title_read", "as_of_id", "later_rule_live", "nick", "prev", "pickwhy", "base", "passed7", "head"},
+              "決まりの日を見ない"),
     "sorry": ("lint.py", "        m = SORRY.search(ln)\n", "        m = None\n",
               {"sorry"}, "謝る行を拾わない"),
     "spec_title": ("lint.py", '            card, came = s["title_card"], f"{sp.name} の title_card"\n', "            pass\n",
@@ -173,7 +176,10 @@ CUTS = {
     "card": ("lint.py", "    if c.card_seconds <= CARD_MAX:\n", "    if True:\n", {"card"}, "題の札の秒を見ない"),
     "card_spec": ("lint.py", '        secs = s.get("title_card_seconds")\n', "        secs = None\n",
                   {"card"}, "spec の札の秒を読まない"),
-    "sec_hard": ("lint.py", "        if n > LINE_HARD:\n", "        if False:\n", {"sec"}, "35字を越える行を落とさない"),
+    "sec_hard": ("lint.py", "        elif n > LINE_HARD:\n", "        elif False:\n", {"sec"}, "35字を越える行を落とさない"),
+    # ---- 2026-12-18: 名乗りつきの題の1行目（F-119）は、35字を越えても ✕ にしない ----
+    "sec_head": ("lint.py", "        if n > LINE_HARD and i == 1 and title_head(ln):\n", "        if False:\n", {"sec"},
+                 "あやとの名乗りつきの題（47字）まで ✕ で落とす"),
     "sec_soft": ("lint.py", "        elif sec > LINE_SOFT:\n", "        elif False:\n", {"sec"}, "4秒を越える行を出さない"),
     "after_hard": ("lint.py", "    if len(between) >= AFTER_HARD:\n", "    if False:\n", {"after"}, "答えのあとの3行を落とさない"),
     "after_close": ("lint.py", '    if n >= 2 and "アーカイブ" in lines[-1] and ("？" in lines[-2] or "?" in lines[-2]):\n        return n - 1\n', "",
@@ -213,6 +219,21 @@ CUTS = {
     "quote_comment": ("lint.py", 'ATTR = re.compile(r"って|言われ|', 'ATTR = re.compile(r"コメント|って|言われ|', {"quote"},
                       "「コメント」を、誰の言葉かの印に数える（前の形）"),
     # ---- 2026-10-23（#1019、F-048・F-049・F-050）に足した規則 ----
+    # ---- 2026-12-18（#1865・#1861・#1862・#1669）: 題の頭の名乗り（F-119）と、話の腰を折る配信の道具の話（F-048） ----
+    "head": ("lint.py", "    if title_head(t):\n        return []\n", "    if True:\n        return []\n", {"head"},
+             "名乗りの無い題を通す"),
+    "head_form": ("lint.py", 'NAME_OLD = r"(海外)?[二2２]?年?無帰国[二2２]?年?の?(海外)?ライバー"',
+                  'NAME_OLD = r"無帰国二年ライバーが"', {"head"}, "「無帰国ライバーの」（#1669）・前のあやとの題「海外二年無帰国ライバーの」を落とす"),
+    # ---- 2026-12-18 16:41Z（#1865 の 7846920206・チャットの書き置き #1853）: 名乗りが「脱サラ海外旅ライバー」に変わった ----
+    "head_new": ("lint.py", 'NAME_NEW = r"脱サラ海外旅行?ライバー"', 'NAME_NEW = r"無帰国二年ライバー"', {"head"},
+                 "新しい名乗り「脱サラ海外旅ライバーが／による」の題を ✕ で落とす"),
+    "head_old": ("lint.py", 'NAME_HEAD = re.compile(f"{NAME_NEW}|{NAME_OLD}")', 'NAME_HEAD = re.compile(NAME_NEW)', {"head", "sec"},
+                 "16:41Z より前に決まった「無帰国二年ライバー」の題（日付をもらった3本）まで ✕ で落とす"),
+    "gear": ("lint.py", "            m = gear.search(ln)\n", "            m = None\n", {"gear"}, "配信の道具の話を拾わない"),
+    "gear_title": ("lint.py", "            if m and m.group(0) not in t:\n", "            if m:\n", {"gear"},
+                   "題がマイクの回の「マイク」まで拾う"),
+    "gear_look": ("lint.py", "(GEAR_LOOK, True)", "(GEAR_LOOK, False)", {"gear"}, "旅の出来事のこともある「充電」まで ✕ で落とす"),
+    "gear_close": ("lint.py", "        if i == 1 or i >= end:\n", "        if i == 1:\n", {"gear"}, "締めの問いまで見る"),
     "inner": ("lint.py", "        m = next((x for x in INNER.finditer(ln) if not self_comment(ln, x)), None)\n", "        m = None\n",
               {"inner"}, "内輪の言葉を拾わない"),
     # ---- 2026-11-04: 本人が人の動画に「コメントした」は内輪ではない ----
@@ -668,7 +689,13 @@ def leg_sec(L):
         return hits_of(L, ctx(L, ["題", line, "みんなは？"]), "L-SEC")
     h36, h35, h27 = hs("あ" * 36), hs("あ" * 35), hs("あ" * 27)
     ayato = hs("フランスに行ったら、10日でモンサンミッシェルも南仏も回れた！")
+    # 名乗りつきの題（F-119）は題の札と同じ字で読む1行目なので割れない。あやとの題（#1861）を ✕ にしない
+    head = hits_of(L, ctx(L, ["無帰国二年ライバーがセルビアのクリスマスマーケットで現金を使い切ろうとしたら、ケチが発動してしまった！", "みんなは？"]),
+                   "L-SEC")
+    bare = hits_of(L, ctx(L, ["セルビアのクリスマスマーケットで現金を使い切ろうとしたら、ケチが発動してしまった！", "みんなは？"]), "L-SEC")
     return [("36字の行は ✕", any(not h.look for h in h36)),
+            ("あやとの名乗りつきの題（47字・1行目）は △ だけ", head and all(h.look for h in head)),
+            ("名乗りの無い37字の1行目は ✕ のまま", any(not h.look for h in bare)),
             ("35字は ✕ にせず △ だけ（5.1秒）", h35 and all(h.look for h in h35)),
             ("27字（4.0秒）は何も出さない", not h27),
             ("あやとの1行目（29字・4.3秒）は △ だけ", ayato and all(h.look for h in ayato))]
@@ -802,6 +829,49 @@ def leg_inner(L):
             ("本人が人の動画に「コメントした（ら）」は内輪ではない（ワルテミスさんとの対談の回）", not mine),
             ("「コメントしてくれた」「コメントした人」「みんながコメントしたら」「コメントしてね」「コメントで」は ✕ のまま",
              [h.line for h in others] == [1, 2, 3, 4, 5])]
+
+
+AYATO_HEADS = ("無帰国二年ライバーがセルビアの大聖堂行ったら、壁一面が金ピカすぎた！",                       # #1865
+               "無帰国二年ライバーがセルビアのクリスマスマーケットで現金を使い切ろうとしたら、ケチが発動してしまった！",  # #1861
+               "無帰国二年ライバーがセルビアの高速バスったら難しすぎた！",                                 # #1862（あやとの字のまま）
+               "無帰国ライバーの三回目の誕生日はセルビアでしたい！",                                       # #1669
+               "海外二年無帰国ライバーの一生で絶対行くべき絶景５選")                                       # #1551（前のあやとの題）
+NEW_HEADS = ("脱サラ海外旅ライバーがセルビアの大聖堂行ったら、壁一面が金ピカすぎた！",                      # #1865（16:41Z）
+             "🇷🇸脱サラ海外旅ライバーによるセルビアの食べ物ランキング！",                                  # チャット（#1853 の書き置き）
+             "脱サラ海外旅ライバーが🇷🇸セルビアの大聖堂行ったら、壁一面が金ピカすぎた！")
+
+
+def leg_head(L):
+    def th(card, as_of=TODAY):
+        return [h for h in L.lint(ctx(L, ["題", "みんなは？"], title_card=card), as_of)["hits"] if h.rule == "T-HEAD"]
+    ours = th("🇷🇸セルビアの大聖堂に入ったら、壁一面が金ピカやった！")
+    line1 = [h for h in fails(L, ctx(L, ["セルビアの宿で15時間寝たら、「出て行って」って言われた！", "みんなは？"])) if h.rule == "T-HEAD"]
+    return [("あやとの題5本（#1865・#1861・#1862・#1669・#1551）は通す", not any(th(t) for t in AYATO_HEADS)),
+            ("新しい名乗りの題（#1865 の 16:41Z「脱サラ海外旅ライバーが…」・チャットの「…による〜ランキング」）は通す",
+             not any(th(t) for t in NEW_HEADS)),
+            ("名乗りの無いランキングの題「セルビアで食べた物ランキング」は ✕", bool(th("🇷🇸セルビアで食べた物ランキング"))),
+            ("「脱サラ」だけ・「海外旅ライバー」だけの題は ✕", bool(th("脱サラしてセルビアの大聖堂行ったら、金ピカ！"))
+             and bool(th("海外旅ライバーがセルビアの大聖堂行ったら、金ピカ！"))),
+            ("✕ の言葉は新しい名乗りを勧める", bool(ours) and "脱サラ海外旅ライバー" in ours[0].note),
+            ("国旗が頭・名乗りの後ろでも通す（「🇷🇸無帰国…」「無帰国二年ライバーが🇷🇸セルビアの…」）",
+             not th("🇷🇸無帰国二年ライバーがセルビアの大聖堂行ったら、壁一面が金ピカすぎた！")
+             and not th("無帰国二年ライバーが🇷🇸セルビアの大聖堂行ったら、壁一面が金ピカすぎた！")),
+            ("こちらの題「🇷🇸セルビアの大聖堂に入ったら…」を ✕（題の札・行 0）", [(h.line, h.look) for h in ours] == [(0, False)]),
+            ("札が無ければ1行目を題として ✕", len(line1) == 1),
+            ("名乗りが題の途中（「セルビアで無帰国二年ライバーが…」）は ✕", bool(th("セルビアで無帰国二年ライバーが、大聖堂に入ったら金ピカ！"))),
+            ("12-18 のコメントより前の決まりでは当てない", not th("🇷🇸セルビアの大聖堂に入ったら、壁一面が金ピカやった！", "2026-12-17"))]
+
+
+def leg_gear(L):
+    cathedral = hits_of(L, ctx(L, ["無帰国二年ライバーがセルビアの大聖堂行ったら、壁一面が金ピカすぎた！", "「オーマイガー、でかい教会です！」",
+                                   "中で小声で話せるようマイクを付けたら、つながらへん！", "みんなは、どっちに入りたい？"]), "L-GEAR")
+    mic = hits_of(L, ctx(L, ["無帰国二年ライバーがセルビアで配信用のマイク買おうとしたら", "店にマイクが3本しかない！", "みんなは？"]), "L-GEAR")
+    charge = hits_of(L, ctx(L, ["題", "スマホの充電が切れて、道が分からへん！", "みんなは？"]), "L-GEAR")
+    close = hits_of(L, ctx(L, ["題", "うまい！", "みんなは、旅先で自撮り棒つかう？"]), "L-GEAR")
+    return [("大聖堂の回の3行目「…マイクを付けたら、つながらへん！」を ✕", [(h.line, h.look) for h in cathedral] == [(3, False)]),
+            ("題がマイクの回の「マイク」は本筋なので拾わない", not mic),
+            ("「充電」は △ だけ（旅の出来事のこともある）", [(h.line, h.look) for h in charge] == [(2, True)]),
+            ("1行目の題と締めの問いは見ない", not close)]
 
 
 def leg_nick(L):
@@ -1249,7 +1319,8 @@ def leg_new_fixtures(L):
     out = []
     for rel in (V5, V9):
         # L-SHAPE（回の型。2026-11-27）は2本が通ったあとの決まり。2本の spec は配信の回の型のまま shape の欄を持たない
-        f = [h.rule for h in fails(L, fix(L, rel)) if h.rule not in ("L-ATE", "L-BASE", "L-BUY", "L-SHAPE")]
+        # T-HEAD（題の頭の名乗り。2026-12-18）も2本が通ったあとの決まり。2本の題は名乗りを持たない
+        f = [h.rule for h in fails(L, fix(L, rel)) if h.rule not in ("L-ATE", "L-BASE", "L-BUY", "L-SHAPE", "T-HEAD")]
         out.append((f"{rel} は今日の決まりで ✕ 0" + (f" ← {f}" if f else ""), not f))
     return out
 
@@ -1436,6 +1507,7 @@ LEGS = {
     "card": leg_card, "sec": leg_sec, "after": leg_after, "num": leg_num, "quote": leg_quote,
     "ask": leg_ask, "desu": leg_desu,
     "title_read": leg_title_read, "next_time": leg_next_time,
+    "head": leg_head, "gear": leg_gear,
     "inner": leg_inner, "nick": leg_nick, "particle": leg_particle, "ate": leg_ate,
     "as_of_id": leg_as_of_id, "spec_rows": leg_spec_rows,
     "wide": leg_wide, "width_median": leg_width_median, "hypo_link": leg_hypo_link,

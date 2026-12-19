@@ -654,11 +654,15 @@ if (!ROWS.length) {
 
   /* (2) つぎの国に入る前の日まで。**入った日からは、前の国の案内ではない** */
   const ends = marks.filter((m) => m.prev && HREF.has(m.prev.slug) && m.prev.slug !== m.e.slug);
-  const lateEnd = ends.filter(
-    (m) =>
-      hrefOf(guideOf(NOW.slug, new Date(jst0(m.e.on).getTime() - 1))) !== HREF.get(m.prev.slug) ||
-      hrefOf(guideOf(NOW.slug, jst0(m.e.on))) === HREF.get(m.prev.slug),
-  );
+  /* 前の国の案内は、国ごとではなく**その日の滞在の案内**で見る（同じ国に2回入る国——アルバニア——は、
+     1回目の滞在に案内が無い。国で引くと、1回目の終わりに2回目の案内を求めて赤くなる） */
+  const lateEnd = ends.filter((m) => {
+    const prevWant = wantOn(addDays(m.e.on, -1));
+    return (
+      hrefOf(guideOf(NOW.slug, new Date(jst0(m.e.on).getTime() - 1))) !== prevWant ||
+      (prevWant !== null && hrefOf(guideOf(NOW.slug, jst0(m.e.on))) === prevWant)
+    );
+  });
   if (ends.length) {
     check(
       `つぎの国に入る前の日まで当たり、入った日からは前の国の案内を出さない（${ends.map((m) => `${m.prev.slug}→${m.e.slug} ${m.e.on}`).join("、")}）`,

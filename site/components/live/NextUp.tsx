@@ -116,7 +116,9 @@ export default function NextUp({ guides, guideLabel, townLabel }: { guides: Guid
               {rest.map((p) => (
                 <Link key={p.id} href={p.href} prefetch={false}>
                   {p.title}
-                  <i>{md(p.date)}</i>
+                  {/* 時刻を持つ回は、ここでも言う。**いつもと違うから持っている**ので、
+                      日付だけ出すと、いちばん知りたいことが落ちる（決定の記録 0100） */}
+                  <i>{p.at ? `${md(p.date)} ${p.at}から` : md(p.date)}</i>
                 </Link>
               ))}
             </div>
@@ -273,7 +275,12 @@ function PlanBlock({ plan, today }: { plan: Ahead; today: Date | null }) {
       </span>
       <span className="nextup-body">
         <b className="nextup-title">{plan.title}</b>
-        <i className="nextup-when">{plan.until ? `${md(plan.date)}から${md(plan.until)}まで` : md(plan.date)}</i>
+        {/* **時刻は、持っている回だけ言う**（決定の記録 0100）。いつもは22時なので、
+            ふだんは日付だけ。いつもと違う回にだけ `at` が入る */}
+        <i className="nextup-when">
+          {plan.until ? `${md(plan.date)}から${md(plan.until)}まで` : md(plan.date)}
+          {plan.at ? ` ${plan.at}から` : ""}
+        </i>
         <Wrote t={plan.note} className="nextup-note" />
       </span>
       <span className="nextup-go" aria-hidden>

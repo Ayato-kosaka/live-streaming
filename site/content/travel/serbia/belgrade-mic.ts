@@ -17,7 +17,15 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "description": "2026年12月、ベオグラードでDJIのマイクを探した配信者あやとの記録。カメラ屋で「どの店にも売ってない」と言われた日、現金のほうが安いと分かってATMを探し回った次の日、ハルバンクの手数料、買ったマイクの開封まで。",
  "lead": "チャンネル登録が2000人を突破した記念に、ベオグラードで配信用のマイクを買いに行った2日間の記録です。カメラ屋では「どの店に行っても売ってない」と言われ、次の日は現金を下ろすためにATMを探し回って、やっと手に入れました。",
- "cover": null,
+ "cover": {
+  "src": "/travel/serbia/belgrade/mic-box-960.webp",
+  "srcSet": "/travel/serbia/belgrade/mic-box-480.webp 480w, /travel/serbia/belgrade/mic-box-960.webp 960w",
+  "w": 960,
+  "h": 1280,
+  "alt": "買ったマイク「DJI Mic Mini 2」の箱を手に持っている（2026年12月9日）",
+  "day": "2026-12-09",
+  "v": "aarhUj-otyI"
+ },
  "items": 0,
  "streams": {
   "country": "serbia",
@@ -92,13 +100,13 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "h": "家電の大きな店、ギガトロンには？",
    "toc": "ギガトロン",
    "icon": "search",
-   "answer": "欲しかった「2」は無く、上の型の「2S」だけ。予算の3倍で、取り寄せもできないと言われました。",
+   "answer": "欲しかった「DJI Mic Mini 2」は無く、上の型の「2S」だけ。予算の3倍で、取り寄せもできないと言われました。",
    "body": [
     {
      "text": "次は、歩いて9分ぐらいの家電の店、ギガトロンへ。着いてみると、大きな店でした。"
     },
     {
-     "text": "調べてみると、DJIのマイクの「2」は、ネットにも店頭にも出てきませんでした。"
+     "text": "調べてみると、欲しかった「DJI Mic Mini 2」は、ネットにも店頭にも出てきませんでした。"
     }
    ],
    "scene": {
@@ -136,6 +144,17 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "body": [
     {
      "text": "前の日に電話で在庫を確かめておいた、郊外のプロショップへ。バスに40分ぐらい乗って、田舎の道を歩きました。"
+    },
+    {
+     "photo": {
+      "src": "/travel/serbia/belgrade/mic-shelf-960.webp",
+      "srcSet": "/travel/serbia/belgrade/mic-shelf-480.webp 480w, /travel/serbia/belgrade/mic-shelf-960.webp 960w",
+      "w": 960,
+      "h": 1280,
+      "alt": "郊外のプロショップの棚。撮影用のライトや三脚がずらりと並ぶ（2026年12月9日）",
+      "day": "2026-12-09",
+      "v": "aarhUj-otyI"
+     }
     },
     {
      "text": "テレビ撮影用のプロのライトも並ぶ店でした。"
@@ -185,6 +204,17 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
     },
     {
      "text": "ハルバンクで1万2000ディナールを下ろしました。日本円で約1万8000円です。"
+    },
+    {
+     "photo": {
+      "src": "/travel/serbia/belgrade/mic-halkbank-960.webp",
+      "srcSet": "/travel/serbia/belgrade/mic-halkbank-480.webp 480w, /travel/serbia/belgrade/mic-halkbank-960.webp 720w",
+      "w": 720,
+      "h": 640,
+      "alt": "ベオグラードの通りに面したハルバンクの青い看板（2026年12月9日）",
+      "day": "2026-12-09",
+      "v": "aarhUj-otyI"
+     }
     }
    ],
    "scene": {
@@ -198,7 +228,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "h": "買ったマイクを開けてみると？",
    "toc": "開封",
    "icon": "mic",
-   "answer": "店に戻って、DJIのマイク「2」を受け取りました。ポーチ付きで、マイクにはモコモコのカバーが付いていました。",
+   "answer": "店に戻って、マイク「DJI Mic Mini 2」を受け取りました。ポーチ付きで、マイクにはモコモコのカバーが付いていました。",
    "body": [
     {
      "quote": {
@@ -227,8 +257,15 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    }
   }
  ],
+ "shorts": [
+  {
+   "youtube": "-JtJjsS0jUA",
+   "tiktok": "https://www.tiktok.com/@ayato_arigato/video/7720268390249532679",
+   "at": "2026-12-18T21:30:00+09:00"
+  }
+ ],
  "published": "2026-12-17",
- "updated": "2026-12-17",
- "hash": "367c1c125420632b"
+ "updated": "2026-12-18",
+ "hash": "f5eee4a3091c17ba"
 }
 /* END GUIDE */;
