@@ -82,6 +82,11 @@ export function dayOf(on: string): string {
 export const UPDATES: Update[] = [
   {
     on: "2026-12-19",
+    /* 島のくらし Ver.4。歩く画面の読み込みが電話の回線で1回失敗すると真っ白になっていた（`components/game/retry.ts`・`v4/Guard.tsx` の whole） */
+    text: "「島を歩く」を押すと画面が真っ白になることがあるのを直しました。読み込みに失敗したときは取り直し、開けないときは「読み込み直す」ボタンを出します。",
+  },
+  {
+    on: "2026-12-19",
     /* 着せ替えの対象を、島を歩く姿と同じ値から決める（VU-35。`components/wardrobe/self.ts`） */
     text: "自分のキャラクターで島を歩いている方の着せ替えが、あやとの姿ではなく、自分のキャラクターに対してできるようにしました。",
   },
