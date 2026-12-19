@@ -19,6 +19,11 @@
  *  3. gain    島民レベル・習熟度の祝いは、会話・全画面のあいだ待たせる（`ui/notice.tsx` の `hold`。島の画面が HUD を
  *             消す条件で立てる）
  *  4. folk    住人は、主人公と島に立つ NPC から空けた所だけを行き先に選び、家も降り立つ点から空ける
+ *  5. far     全景（引き。枠の `data-view` が near でない）では HUD（右上のメニューのボタン）を出さず、右上の角は枠の
+ *             「ほかの島」（`.gi-atlas`。/island へ）にする（G-129・記録 #362）。前は HUD を全景でも描き、道具の層（z 7）の
+ *             メニューのボタンが枠の「ほかの島」（z 4）の上に重なって覆っていた（オーナー 2026-12-18）
+ *  6. guest   ログインしていない人がメニューを開くと、頭の下にログインの入口が1つ出る（島のほかのログインと同じ字・流れ・
+ *             押す前の一言 `SignInWarn`。オーナー 2026-12-18「メニューを開くとログインが表示されてたら嬉しい」）
  *
  * どの足にも、守りを1本外すと狙った足だけが赤くなる対照（`BREAK=`）がある（`docs/island-standards.md` §15）。
  * 読むのは字だけ（組み立てない）。型は `npx tsc --noEmit` が見る。
@@ -39,6 +44,9 @@ const FILES = {
   css: join(SITE, "components", "game", "v4", "isle4.css"),
   notice: join(SITE, "components", "game", "v4", "ui", "notice.tsx"),
   scene: join(SITE, "components", "game", "scene.ts"),
+  frame: join(SITE, "app", "css", "gameisle.css"),
+  live: join(SITE, "components", "game", "GameLive.tsx"),
+  menu: join(SITE, "components", "game", "v4", "Menu4.tsx"),
   spec: join(SITE, "..", "docs", "island-game-v4-screens.md"),
 };
 for (const [k, p] of Object.entries(FILES)) {
@@ -76,8 +84,14 @@ const BREAKS = [
   ["nohold", "gain", "isle", "useEffect(() => holdGain(hudHidden), [hudHidden, holdGain]);", ""],
   ["walk", "folk", "scene", "const ok = free || roomy(nx, ny, me.x, me.y);", "const ok = true;"],
   ["home", "folk", "scene", "if (roomy(x, y, def.spawn.x, def.spawn.y)) return { x, y };", "return { x, y };"],
+  ["farhud", "far", "css", '.gi-frame[data-v4]:not([data-view="near"]) .h4 {', '.gi-frame[data-v4][data-talk] .h4 {'],
+  ["noatlas", "far", "live", '<Link className="gi-atlas" href="/island"', '<Link className="gi-map" href="/island"'],
+  ["atlasnear", "far", "frame", '.gi-frame[data-view="near"] :is(.gi-doors, .gi-walk, .gi-atlas),', '.gi-frame :is(.gi-doors, .gi-walk, .gi-atlas),'],
+  ["noguest", "guest", "isle", "        signedOut={signedOut}\n", ""],
+  ["guestload", "guest", "isle", "const signedOut = guestMock || (!mock && auth.user === null);", "const signedOut = guestMock || !auth.user;"],
+  ["nowarn", "guest", "menu", "      <SignInWarn />\n", ""],
 ];
-const LEGS = ["corner", "plots", "gain", "folk"];
+const LEGS = ["corner", "plots", "gain", "folk", "far", "guest"];
 
 /** 画面の幅（縦持ちのスマホ。VU-1） */
 const PHONE_W = 390;
@@ -158,6 +172,33 @@ function check(src, hud) {
     if (!scene.includes("keeperAt.push([x, y]);")) return "NPC の立ち位置を住人が空ける相手にしていない";
     return true;
   })();
+  out.far = (() => {
+    const css = bare(src.css);
+    const frame = bare(src.frame);
+    /* 全景では HUD を消す（出し入れは枠の段の data-view だけ。gameisle.css 1.7 と同じ） */
+    const rule = css.match(/\.gi-frame\[data-v4\]:not\(\[data-view="near"\]\) \.h4 \{([^}]*)\}/);
+    if (!rule || !/visibility: hidden;/.test(rule[1]) || !/opacity: 0;/.test(rule[1])) return "全景（data-view が near でない）でも HUD のメニューのボタンを出す（右上の「ほかの島」を覆う）";
+    /* HUD のメニューのボタンは右上の角（「ほかの島」と同じ角）にある。だから全景で消す要がある */
+    if (!/\.h4-btn \{[^}]*right: calc\(var\(--h4-btn-right\)/.test(bare(readFileSync(join(SITE, "components", "game", "v4", "screens", "screens4.css"), "utf8")))) return "HUD のメニューのボタンが右上の列に無い（この足の前提が変わった）";
+    /* 枠の「ほかの島」は右上の角にあり、近景でだけ隠す（全景で隠すルールが無い） */
+    if (!/<Link className="gi-atlas" href="\/island"/.test(bare(src.live))) return "枠が「ほかの島」（/island へのリンク）を描かない";
+    if (!/\.gi-atlas \{\s*right: env\(safe-area-inset-right\);\s*top: 0;/.test(frame)) return "「ほかの島」が右上の角に無い";
+    if (!frame.includes('.gi-frame[data-view="near"] :is(.gi-doors, .gi-walk, .gi-atlas),')) return "「ほかの島」を近景でだけ隠すルールが無い（全景でも隠れる）";
+    if (/:not\(\[data-view="near"\]\)[^{]*\.gi-atlas/.test(frame) || css.includes(".gi-atlas")) return "全景で「ほかの島」を隠すルールがある";
+    return true;
+  })();
+
+  out.guest = (() => {
+    const menu = bare(src.menu);
+    if (!isle.includes("const signedOut = guestMock || (!mock && auth.user === null);")) return "島の画面が、ログインの読み込み中（undefined）までログインしていない人として扱う（入口が一瞬出る）";
+    if (!isle.includes("signedOut={signedOut}")) return "島の画面が、ログインしていない人をメニューに渡さない";
+    if (!menu.includes("{signedOut ? <MenuSignIn4 /> : null}")) return "メニューが、ログインしていない人にログインの入口を出さない";
+    const box = menu.slice(menu.indexOf("function MenuSignIn4("));
+    if (!box.includes("<SignInWarn />")) return "メニューのログインが、押す前の一言（SignInWarn）を出さない（島のほかのログインと揃わない）";
+    if (!box.includes("onClick={() => void signIn()}") || !box.includes('"YouTubeでログイン"')) return "メニューのログインが、島のほかのログインと同じ字・流れでない";
+    if (!box.includes("void readySignIn()")) return "メニューのログインが、ログインの一式を先に取っておかない（iPhone がポップアップを塞ぐ）";
+    return true;
+  })();
   return out;
 }
 
@@ -204,4 +245,4 @@ if (failed.length || ctlBad) {
   console.log("落ちた");
   process.exit(1);
 }
-console.log(`足 ${LEGS.length} 本・対照 ${BREAKS.length} 本。右上はメニューだけ、左上は帯・島をながめるとスタミナ・望遠鏡の見わたす、予定地は建った名所と建てている1つ、祝いは会話・全画面のあと、住人は主人公と NPC から空ける`);
+console.log(`足 ${LEGS.length} 本・対照 ${BREAKS.length} 本。右上はメニューだけ、左上は帯・島をながめるとスタミナ・望遠鏡の見わたす、予定地は建った名所と建てている1つ、祝いは会話・全画面のあと、住人は主人公と NPC から空ける、全景は右上に「ほかの島」でメニューは出さない、ログインしていない人のメニューにログインの入口`);

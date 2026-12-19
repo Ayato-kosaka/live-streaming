@@ -267,10 +267,17 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
   /* ------------------------------------------------------------ 口 */
 
-  const signedIn = mock || !!auth.user;
+  /**
+   * 撮影の台で、ログインしていない人の島を写す（`?v4mock=guest`。手元の配りの撮影だけ。`tools/sprites/game_tour.mjs` の状態
+   * `guest`）。くらしを読まず、メニューはログインしていない人の形にする
+   */
+  const guestMock = useMemo(() => mock && new URLSearchParams(window.location.search).get("v4mock") === "guest", [mock]);
+  const signedIn = (mock && !guestMock) || !!auth.user;
+  /** ログインしていない人（読み込み中の `undefined` は含めない。メニューにログインの入口を出す） */
+  const signedOut = guestMock || (!mock && auth.user === null);
   const token = useCallback(async () => (mock ? "mock" : auth.token()), [mock, auth]);
   const api = useMemo(() => realApi4(token), [token]);
-  const [view, setView] = useState<View4 | null>(() => (props.first as View4 | null) ?? null);
+  const [view, setView] = useState<View4 | null>(() => (guestMock ? null : ((props.first as View4 | null) ?? null)));
   const [why, setWhy] = useState<string | null>(null);
   const viewRef = useRef(view);
   viewRef.current = view;
@@ -1456,6 +1463,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         onTile={onTile}
         aim={hudMark ? menuAim(story, eatFull(story, view?.stamina)) : null}
         extra={tagline}
+        signedOut={signedOut}
       />
 
       {StoryLayer4 ? (

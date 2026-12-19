@@ -120,6 +120,11 @@ export const STATES = [
    */
   { id: "story", label: "物語を進める人（新規）", named: true },
   /*
+   * ログインしていない人（`?v4mock=guest`。島の画面はくらしを読まず、メニューをログインしていない人の形にする。`Isle4.tsx` の
+   * `guestMock`）。全景・近景・メニューで何が見えるかを撮る（オーナー 2026-12-18「非ログインの人の仕様」）
+   */
+  { id: "guest", label: "ログインしていない人", named: true, query: "guest" },
+  /*
    * 名所写真家を選び、第5話の撮る手順（`k77:media1`）まで来た人。島には名所が2つ建っているが、本人はまだ布を外していない
    * （撮れる名所が0。展望台でのぞくと `no-landmark` で断られていた）。`rich` の書類から、選んだ趣味を名所写真家にし、
    * 物語を第4話まで終えて、第5話の案内鳥の会話と展望台へ歩くを済ませた形にする。島の名所は `rich` と同じ2つ
@@ -322,6 +327,9 @@ export const SCENES = [
   { id: "field", label: "フィールド（島に降りた直後）", accept: "②③⑧", fresh: true, do: [["wait", 1500], ["shot"]] },
   { id: "overview", label: "島全体の俯瞰（島をながめる）", accept: "⑧", do: [["far"], ["wait", 1800], ["shot"]] },
   { id: "menu", label: "メニュー（全アイコン）", accept: "①⑧⑨", do: [["menu"], ["wait", 600], ["shot"]] },
+  { id: "guest-field", label: "ログインしていない人：島に降りた直後", states: ["guest"], fresh: true, do: [["wait", 1500], ["shot"]] },
+  { id: "guest-overview", label: "ログインしていない人：島全体の俯瞰", states: ["guest"], do: [["far"], ["wait", 1800], ["shot"]] },
+  { id: "guest-menu", label: "ログインしていない人：メニュー（ログインの入口）", states: ["guest"], do: [["menu"], ["wait", 600], ["shot"]] },
   { id: "level", label: "島民レベル", do: [["tile", "level"], ["wait", 800], ["sheetShots"]] },
   /* デイリー依頼はメニューの基本4の1枚（VU-16・VU-28。島民レベルの板の中ではない） */
   { id: "daily", label: "デイリー依頼", do: [["tile", "daily"], ["wait", 800], ["sheetShots"]] },
@@ -920,7 +928,8 @@ class Missing extends Error {}
 async function boot(t, { cover = true } = {}) {
   const { page } = t;
   const me0 = t.server.stats.me;
-  const q = cover ? "?v4mock=1" : "?v4mock=1&walk=1";
+  const mock = `?v4mock=${t.state?.query ?? "1"}`;
+  const q = cover ? mock : `${mock}&walk=1`;
   await page.goto(`${ORIGIN}/index.html${q}`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   if (cover) {
     await page.waitForSelector(SEL.walk, { state: "visible", timeout: 60_000 });
@@ -2511,7 +2520,7 @@ async function runScenes(browser, pw, G, dev, state, rows) {
   const page = await ctx.newPage();
   const errs = { page: [], console: [], net: 0 };
   watchErrors(page, errs);
-  const t = { page, server, G, files: [], notes: {}, name: "" };
+  const t = { page, server, G, files: [], notes: {}, name: "", state };
   let booted = false;
   try {
     await boot(t);
