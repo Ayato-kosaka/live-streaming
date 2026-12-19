@@ -29,7 +29,9 @@ import { WorldPanel4, Tabs4 } from "@/components/game/v4/ui/panel";
 import { ItemCell4 } from "@/components/game/v4/ui/ItemCell4";
 import { Help4 } from "@/components/game/v4/Help4";
 import { outfitName, outfitPic, type MyShelf, type ShelfHook } from "@/components/me/Wardrobe";
+import { charImg } from "@/lib/charImg";
 import { Dressed } from "./Dressed";
+import { wearSelfOf, type WearSelf } from "./self";
 import type { Rect } from "./fit";
 import { WEAR_WHY, carryAt, clampWear, holdsOf, petsOf, sameWear, wearNowOf, type WearNow } from "./model";
 import "@/components/game/v4/ui/ui4.css";
@@ -57,6 +59,11 @@ export type WearPanelProps = {
   onRetry?: () => void;
   /** ログインしていない人に、ログインの1押しを出すか（島のくらしの中は false。ADR 0051 決定3。既定 true） */
   signIn?: boolean;
+  /**
+   * 島を歩く姿（キャラクターの id。あやとの姿なら null）。島のくらしの入口だけが渡し、着せ替えの対象をこの値に合わせる
+   * （`self.ts` の `wearSelfOf`）。`/me`・`/tip` は渡さない（棚だけで決める）
+   */
+  self?: string | null;
 };
 
 type Tab = "look" | "hold" | "pet";
@@ -122,13 +129,16 @@ function SignedOutLine() {
 /** 棚の読み（読みに行かない人は「キャラクターが無い」と同じ） */
 const shelfOf = (shelf: ShelfHook | null): MyShelf => shelf?.s ?? { st: "none" };
 
-function Room({ view, game, act, shelf, item, name, onRetry }: WearPanelProps) {
+function Room({ view, game, act, shelf, item, name, onRetry, self }: WearPanelProps) {
   const s = shelfOf(shelf);
-  const outfits = s.st === "ok" ? s.w.outfits : [];
-  const hasChar = outfits.length > 0;
-  const worn = s.st === "ok" ? (outfits.find((o) => o.id === s.w.wearing.outfit) ?? outfits[0] ?? null) : null;
-  const body = (worn && outfitPic(worn, 640)) || AYATO_SRC;
-  const miniBody = (worn && outfitPic(worn, 256)) || body;
+  /* 対象は、島を歩く姿と同じ値から決める（棚で引けない人も、歩いている自分のキャラクターに着せる。`self.ts`） */
+  const target = wearSelfOf(s, self);
+  const outfits = target.kind === "shelf" && s.st === "ok" ? s.w.outfits : [];
+  const walker = target.kind === "char" ? target.id : null;
+  const hasChar = !!walker || outfits.length > 0;
+  const worn = target.kind === "shelf" && s.st === "ok" ? (outfits.find((o) => o.id === s.w.wearing.outfit) ?? outfits[0] ?? null) : null;
+  const body = walker ? charImg(walker, 640) : (worn && outfitPic(worn, 640)) || AYATO_SRC;
+  const miniBody = walker ? charImg(walker, 256) : (worn && outfitPic(worn, 256)) || body;
 
   const live = game === "ok" && !!view;
   const holds = useMemo(() => (live ? holdsOf(view) : []), [live, view]);
@@ -258,7 +268,7 @@ function Room({ view, game, act, shelf, item, name, onRetry }: WearPanelProps) {
           {say}
         </p>
       ) : null}
-      {tab === "look" || !live ? <Looks shelf={shelf} hasChar={hasChar} /> : null}
+      {tab === "look" || !live ? <Looks shelf={shelf} hasChar={hasChar} target={target} /> : null}
       {live && tab === "hold" ? (
         holds.length ? (
           <ul className="u4-grid wd-grid">
@@ -324,8 +334,10 @@ function Room({ view, game, act, shelf, item, name, onRetry }: WearPanelProps) {
 }
 
 /** 姿の札: キャラクターの棚。1枚の人にも「いまの姿」として。キャラクターの無い人は、あやとの姿 */
-function Looks({ shelf, hasChar }: { shelf: ShelfHook | null; hasChar: boolean }) {
+function Looks({ shelf, hasChar, target }: { shelf: ShelfHook | null; hasChar: boolean; target: WearSelf }) {
   const s = shelfOf(shelf);
+  /* 棚で引けないが、島を自分のキャラクターで歩いている人: その1枚を「いまの姿」として（着替えの棚は出さない） */
+  if (target.kind === "char") return <OneLook src={charImg(target.id, 256)} />;
   if (s.st === "wait") {
     return (
       <ul className="wd-looks" aria-busy="true">
@@ -347,21 +359,7 @@ function Looks({ shelf, hasChar }: { shelf: ShelfHook | null; hasChar: boolean }
       </p>
     );
   }
-  if (!hasChar || s.st !== "ok") {
-    return (
-      <ul className="wd-looks">
-        <li>
-          <span className="wd-look is-on" aria-current="true">
-            <span className="wd-look-pic">
-              <img src={AYATO_SRC} alt="" loading="lazy" draggable={false} />
-              <Check />
-            </span>
-            <span className="wd-look-name">いまの姿</span>
-          </span>
-        </li>
-      </ul>
-    );
-  }
+  if (!hasChar || s.st !== "ok" || target.kind !== "shelf") return <OneLook src={AYATO_SRC} />;
   const now = s.w.wearing.outfit;
   const one = s.w.outfits.length === 1;
   return (
@@ -410,6 +408,23 @@ function Looks({ shelf, hasChar }: { shelf: ShelfHook | null; hasChar: boolean }
         </p>
       ) : null}
     </>
+  );
+}
+
+/** 姿の札の1枚だけ（「いまの姿」） */
+function OneLook({ src }: { src: string }) {
+  return (
+    <ul className="wd-looks">
+      <li>
+        <span className="wd-look is-on" aria-current="true">
+          <span className="wd-look-pic">
+            <img src={src} alt="" loading="lazy" draggable={false} />
+            <Check />
+          </span>
+          <span className="wd-look-name">いまの姿</span>
+        </span>
+      </li>
+    </ul>
   );
 }
 
