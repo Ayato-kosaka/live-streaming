@@ -149,14 +149,22 @@ const CONTROLS = [
   ["isle-only", "isle", "v4/story/aim.ts", "if (k !== null && ONLY_STORY.has(k)) return false;", ""],
   /* 島の画面が、施設のボタンをこの判断に通さない */
   /* 料理を作る手順で、島の外へ出るボタン・ほかの施設・住人と話すを出す（40回のあいだ「やってほしいことへ」が出ていた） */
-  ["isle-cook", "isle", "v4/story/aim.ts", '  if (COOKING.test(st.step)) return act.kind === "gather" || (act.kind === "spot" && act.id === "kitchen");\n', ""],
+  ["isle-cook", "isle", "v4/story/aim.ts", '  if (COOKING.test(st.step)) return act.id === "kitchen" || act.id === FREE_SPOT;\n', ""],
+  /* 料理を作る手順で、乗り場をふさぐ（帰った旅も受け取れず「チュートリアル中に旅に出せない」。2026-12-19） */
+  ["isle-trip", "isle", "v4/story/aim.ts", '  if (COOKING.test(st.step)) return act.id === "kitchen" || act.id === FREE_SPOT;', '  if (COOKING.test(st.step)) return act.id === "kitchen";'],
+  /* 話す・歩く・思い出・第1話の「拾う」のあいだ、採集ポイントをふさぐ（オリーブを揺すれない。2026-12-19） */
+  ["isle-gather", "isle", "v4/story/aim.ts", '  if (act.kind === "folk" || act.kind === "gather") return true;',
+    '  if (act.kind === "folk" || (act.kind === "gather" && !ONLY_STORY.has(kindOf(bandStep(story)?.step ?? "") as never))) return true;'],
+  /* 第1話の「拾う」のあいだ、揺する所をふさぐ（2026-12-19 の前の形） */
+  ["isle-pick", "isle", "v4/story/aim.ts", '  if (act.kind === "folk" || act.kind === "gather") return true;',
+    '  if (act.kind === "folk" || (act.kind === "gather" && !(bandStep(story)?.step === "k77:pick" && act.point !== "pick"))) return true;'],
   /* 物語の先生（ひとことを持たない主）にも島の「話す」を出す（押しても会話が出ず、乗り場で「旅に出る」をふさいでいた） */
   ["isle-words", "isle", "Isle4.tsx", " && hasWords(near.icon) ? near : null", " ? near : null"],
   /* 住人が話せる近さから出た瞬間に「話す」を消す */
   ["isle-hold", "isle", "Isle4.tsx", "else folkLeave.current = window.setTimeout(() => setFolkNear(null), FOLK_HOLD_MS);", "else setFolkNear(null);"],
   ["isle-unwired", "isle", "Isle4.tsx", '    if (!isleActFits(story, { kind: "spot", id }) || !spotOk(id)) return null;\n', ""],
   /* 物語の手順のあいだ、住人の「話す」を出さない（チュートリアル中に住人と話せない。#384） */
-  ["isle-folk", "isle", "v4/story/aim.ts", '  if (act.kind === "folk") return true;\n', ""],
+  ["isle-folk", "isle", "v4/story/aim.ts", '  if (act.kind === "folk" || act.kind === "gather") return true;\n', '  if (act.kind === "gather") return true;\n'],
   /* どこでもできる物語の手順（思い出を見る…）が、住人のそばでも「話す」より先に決めるボタンを取る（#384） */
   ["isle-here", "isle", "Isle4.tsx",
     '    if (folkOk) return { label: "話す", run: () => openTalk(folkNear!.icon), tone: "main" };\n    if (claimed) return { label: claimed.label, run: claimed.run, tone: "main" };\n',
@@ -164,7 +172,9 @@ const CONTROLS = [
   /* 物語の板のどれでも歩かせない（待つ手順の板を開いたままだと歩けない。#384） */
   ["isle-walk", "isle", "Layer4.tsx", "const stopsWalk = shown !== null && STOPS_WALK.has(shown.kind);", "const stopsWalk = shown !== null;"],
   /* 料理を作る手順で、採集ポイントを物語の求める操作に数えない（第3話「オリーブを揺する」が、揺する所のそばの住人の「話す」に負ける） */
-  ["asks-cook", "asks", "v4/story/aim.ts", '  if (st.step === "k77:pick" || st.step === "k77:shake" || COOKING.test(st.step)) return true;', '  if (st.step === "k77:pick" || st.step === "k77:shake") return true;'],
+  ["asks-cook", "asks", "v4/story/aim.ts", '  if (COOKING.test(st.step)) return act.kind === "gather" || act.id === "kitchen";\n', ""],
+  /* 第1話の「拾う」で、揺する所も物語の求める操作に数える（決めるボタンの先が帯と違う） */
+  ["asks-kind", "asks", "v4/story/aim.ts", 'return act.kind === "gather" && act.point === st.step.slice("k77:".length);', 'return act.kind === "gather";'],
   /* 物語の手順が求める島の操作より、近くの住人の「話す」を先に出す */
   ["asks-order", "asks", "Isle4.tsx",
     '    if (asked) return asked;\n    if (folkOk) return { label: "話す", run: () => openTalk(folkNear!.icon), tone: "main" };\n',
@@ -676,7 +686,10 @@ function check(m, text) {
     const store = { kind: "spot", id: "store" };
     ok("isle", F(null, kitchen) && F(undefined, folk), "物語の欄が無い人に、島のボタンを出さない");
     const goInn = storyAt("c1", "go:hostel");
-    ok("isle", !F(goInn, pick) && !F(goInn, kitchen), "第1話の「宿の台所へ行く」の手順で、拾う・施設のボタンを出す");
+    ok("isle", !F(goInn, kitchen), "第1話の「宿の台所へ行く」の手順で、施設のボタンを出す");
+    /* 採集ポイントは、どの手順のあいだも出す（採集は最初からできる島の基本の行動。オーナー 2026-12-19「オリーブを揺すれない」） */
+    ok("isle", F(goInn, pick) && F(goInn, shake) && F(storyAt("c1", "memory:c1"), shake) && F(storyAt("c1", "talk:nextlevel.c1"), shake) && F(storyAt("c4", "go:market"), shake),
+      "話す・歩く・思い出の手順のあいだ、採集ポイント（オリーブを揺する）をふさぐ");
     /* 住人と「話す」は、どの手順のあいだも出す（物語の途中でも島を歩き、住人と話せる。オーナー 2026-12-16 #384） */
     ok("isle", F(goInn, folk) && F(storyAt("c1", "memory:c1"), folk) && F(storyAt("c1", "talk:nextlevel.c1"), folk), "物語の手順のあいだ、住人と話せない（第1話の「宿の台所へ行く」・思い出・話す）");
     const niki = storyAt("c1", "talk:nextlevel.c1");
@@ -684,14 +697,17 @@ function check(m, text) {
     ok("isle", !F(storyAt("c1", "memory:c1"), store), "思い出の手順で、施設のボタンを出す");
     ok("isle", !F(storyAt("c4", "tap:dishes"), kitchen), "お皿を洗う手順で、台所のボタンを出す（物語の押すと重なる）");
     const c1pick = storyAt("c1", "k77:pick");
-    ok("isle", F(c1pick, pick) && !F(c1pick, shake) && !F(c1pick, kitchen) && F(c1pick, folk), "第1話の「拾う」で、拾う食材と住人の「話す」だけを出していない");
+    ok("isle", F(c1pick, pick) && F(c1pick, shake) && !F(c1pick, kitchen) && F(c1pick, folk), "第1話の「拾う」で、採集ポイントと住人の「話す」のほか（施設）を出す・揺する所をふさぐ");
     const c1shake = storyAt("c1", "k77:shake");
-    ok("isle", F(c1shake, shake) && !F(c1shake, pick), "第1話の「揺する」で、揺する食材だけを出していない");
-    /* 料理を作る手順（40回・第3話のパスタ）: 決めるボタンは台所と採集だけ（島の外へ出るボタン・ほかの施設・住人と話すを出さない。まとめ役の決定 2026-12-16 の3） */
+    ok("isle", F(c1shake, shake) && F(c1shake, pick) && !F(c1shake, kitchen), "第1話の「揺する」で、採集ポイントをふさぐ・施設を出す");
+    /* 料理を作る手順（40回・第3話のパスタ）: 台所・採集・乗り場だけ（島の外へ出るボタン・ほかの施設を出さない。まとめ役の決定 2026-12-16 の3。
+       乗り場は料理の食材の入口なのでふさがない。オーナー 2026-12-19「チュートリアル中に旅に出せない」） */
     const cook40 = storyAt("c4", "k77:n:cook:40", { progress: { n: 3, need: 40 } });
     const town = { kind: "spot", id: "town:request" };
     ok("isle", F(cook40, kitchen) && F(cook40, pick) && F(cook40, shake), "料理40回のあいだ、台所・採集のボタンをふさぐ");
     ok("isle", !F(cook40, store) && !F(cook40, town) && F(cook40, folk), "料理40回のあいだ、島の外へ出るボタン・ほかの施設を出す（住人とは話せる）");
+    const bus = { kind: "spot", id: "busstop" };
+    ok("isle", F(cook40, bus) && F(storyAt("c3", "k77:cook"), bus), "料理を作る手順のあいだ、乗り場（旅に出す・帰った旅を受け取る）をふさぐ");
     const pasta = storyAt("c3", "k77:cook");
     ok("isle", F(pasta, kitchen) && F(pasta, pick) && !F(pasta, town) && !F(pasta, store), "第3話のパスタのあいだ、台所と採集のほかのボタンを出す");
     ok("isle", F(storyAt("c4", "k77:buyRecipe"), store), "料理でない導入クエストの行動で、施設のボタンをふさぐ（絞りは onlyPlace の役目）");

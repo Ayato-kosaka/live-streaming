@@ -82,6 +82,11 @@ export function dayOf(on: string): string {
 export const UPDATES: Update[] = [
   {
     on: "2026-12-19",
+    /* 島のくらし Ver.4。チュートリアルの途中で乗り場と採集ポイントをふさいでいた（`story/aim.ts` の isleActFits） */
+    text: "チュートリアルの途中で旅に出せない・オリーブをゆすれないのを直しました。",
+  },
+  {
+    on: "2026-12-19",
     /* 島のくらし Ver.4。歩く画面の読み込みが電話の回線で1回失敗すると真っ白になっていた（`components/game/retry.ts`・`v4/Guard.tsx` の whole） */
     text: "「島を歩く」を押すと画面が真っ白になることがあるのを直しました。読み込みに失敗したときは取り直し、開けないときは「読み込み直す」ボタンを出します。",
   },
