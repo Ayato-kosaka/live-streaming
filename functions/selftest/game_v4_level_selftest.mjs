@@ -775,16 +775,27 @@ add("IQ-3 クッキングの段の終わりは K-77 の回数（n:cook:N。は�
   return true;
 });
 
-add("IQ-4 導入クエストだけで3つ目の趣味（選ぶ段）まで届き、その先の段には届かない（4つ目から先はデイリーの島民経験値。V-A05-3・J-2）", (env) => {
-  const {s, log} = walkIntro(env, quiet(env), "gourmet", ctx(), false);
+add("IQ-4 導入クエストの段1・段2 を全部終えても、3つ目の趣味（選ぶ段）には届かない。足りない島民経験値はデイリーで貯め、届いたら選べて、その先の段には届かない（導入クエストを終えることと島民レベルが上がることを同じにしない。決定の記録 0102・V-A05-3）", (env) => {
+  let {s} = walkIntro(env, quiet(env), "gourmet", ctx(), false);
   const u = env.K["K-03"];
+  const two = env.K["K-77"].filter((x) => x.stage <= 2);
+  need(two.every((x) => s.intro.done[x.ev] !== undefined), "段1・段2 の手順を残した");
   const lv = env.lv.residentLevel(s.residentXp);
-  need(lv >= u.choice && s.hobbies.gourmet?.by === "choice", `導入クエストだけで Lv${lv}・選ぶ段に届かない`);
-  need(lv < u.remaining && !s.hobbies.photo && !s.hobbies.pet, `導入クエストだけで Lv${lv}・4つ目が開いた`);
-  need(log.every((x) => x.done) && log.length < env.K["K-77"].length, "届く手順を残した・全部終えた");
-  const nx = env.lv.introNext(s);
-  need(nx && env.en.view4(s, ctx(), env.reg).intro.step.reachable === false, "届かない段の手順を届くと出した");
+  need(lv >= u.cook && lv < u.choice && !s.hobbies.gourmet && !s.hobbies.photo,
+    `導入クエストだけで Lv${lv}・選ぶ段に届いた（デイリーで貯める分が無い）`);
+  need(env.lv.choosable(s, ctx().world).length === 0, "島民レベルが足りないのに選べる");
+  need(env.en.view4(s, ctx(), env.reg).intro.step.reachable === false, "届かない段の手順を届くと出した");
   need(s.daily.tasks.length === 0, "デイリーを使った（見本の前提）");
+  /* 足りない分は、デイリー（K-06）の1日の件数（K-05）の内で貯まる */
+  const per = env.K["K-06"].xp;
+  const n = Math.ceil((env.lv.levelFloor(u.choice) - s.residentXp) / per);
+  need(n >= 1 && n <= env.K["K-05"], `足りない分がデイリー ${n} 件`);
+  env.lv.gainResident(s, n * per);
+  env.lv.syncUnlocks(s, ctx().world, ctx().now);
+  s = drive(env, s, [{type: "choose", hobby: "gourmet"}], ctx());
+  const lv2 = env.lv.residentLevel(s.residentXp);
+  need(s.hobbies.gourmet?.by === "choice", "デイリーで届いたのに選べない");
+  need(lv2 < u.remaining && !s.hobbies.photo && !s.hobbies.pet, `Lv${lv2}・4つ目が開いた`);
   return true;
 });
 
@@ -1284,7 +1295,8 @@ const breaks = {
     red: ["IQ-1", "IQ-3", "IQ-4", "LV-3", "UN-5"]},
   "iq-count": {why: "回数の条件を1度の行動として数える（1回で終える）",
     patches: B("game/v4/level", "need: c.n }", "need: 1 }"),
-    red: ["IQ-1", "IQ-3", "UN-5"]},
+    /* 料理の回数を10回にしてから（決定の記録 0102）、1回で終えても30分の型の開く日は線の内に残る（UN-5 は赤くならない） */
+    red: ["IQ-1", "IQ-3"]},
   "iq-xp": {why: "手順を終えても島民経験値を付けない",
     patches: B("game/v4/level", "gainResident(s, st.xp)", "gainResident(s, 0)"),
     red: ["IQ-1", "IQ-2", "IQ-3", "IQ-4", "UN-5"]},

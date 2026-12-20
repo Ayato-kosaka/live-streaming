@@ -68,6 +68,7 @@ import {
   chosenOf,
   introSteps,
   otherOf,
+  residentLevel,
   stepProgress,
 } from "./level";
 import {dexBonus, gainHobbyXp} from "./mastery";
@@ -401,8 +402,8 @@ export function sealedAt(s: Life4, ch: Chapter4): number | null {
 /**
  * K-77 の手順の進み（`intro.seen` から。K-77 に無い行動なら null）。
  * 回数の条件の手順（`k77:n:<趣味>:<回数>`）は、同じ趣味の回数の条件の行を引き、**回数は K-77 の行から読む**。
- * 骨組みの id は画面との取り決めの名前なので変えない（2026-12-16 に料理の回数を 40 → 25 に決め直したとき、
- * id は `k77:n:cook:40` のまま。回数は K-77 の `n:cook:25`）。
+ * 骨組みの id は画面との取り決めの名前なので変えない（料理の回数を 2026-12-16 に 40 → 25、2026-12-20 に 25 → 10 に
+ * 決め直したとき〈決定の記録 0102〉も、id は `k77:n:cook:40` のまま。回数は K-77 の `n:cook:10`）。
  * @param {Life4} s 書類
  * @param {string} step `k77:<ev>`
  * @return {{n: number, need: number} | null} 進み
@@ -797,7 +798,7 @@ export type StoryStep4 = {
   step: string;
   /** 待つ手順なら、待ちの締め切りの時刻（サーバーの時計） */
   until: number | null;
-  /** K-77 の手順なら、その進み（料理を作る回数の「12/25」） */
+  /** K-77 の手順なら、その進み（料理を作る回数の「3/10」） */
   progress?: {n: number; need: number};
   /** 3択の問いなら、選択肢（**正解は返さない**） */
   choices?: readonly string[];
@@ -821,6 +822,12 @@ export type StoryView4 = {
   items: string[];
   /** 出した「初めて起きたときの1行」の名前（VS-26。`TIP_NAMES` のうち書いてあるもの） */
   tips: string[];
+  /**
+   * いまのメインの章が「つぎの趣味を選ぶ」（`choose`）の手順で、島民レベルが選ぶ段に届いていなければ、
+   * 選べるようになる島民レベル（ほかは null）。このあいだ `ready` は false・`step` は null で、章の待ちと同じに見せる
+   * （導入クエストを終えることと島民レベルが上がることを同じにしない。決定の記録 0102）
+   */
+  chooseAt: number | null;
 };
 
 /**
@@ -846,27 +853,45 @@ function stepView(s: Life4, ch: Chapter4): StoryStep4 | null {
 }
 
 /**
+ * 章のいまの手順が「つぎの趣味を選ぶ」で、島民レベルが選ぶ段（K-03 の `choice`）に届いていなければ、その島民レベル。
+ * 導入クエストの料理の回数（K-77）を終えても、選ぶ段に要る島民経験値（K-78）にはデイリーで貯める分が残る（決定の記録 0102）。
+ * @param {Life4} s 書類
+ * @param {Chapter4} ch 章
+ * @return {number | null} 選べるようになる島民レベル（待っていなければ null）
+ */
+export function chooseWait(s: Life4, ch: Chapter4): number | null {
+  if (stepNow(s, ch) !== "choose") return null;
+  const at = (K["K-03"] as Readonly<Record<string, number>>).choice;
+  return residentLevel(s.residentXp) < at ? at : null;
+}
+
+/**
  * **画面に返す `story` 欄。**
  * @param {Life4} s 書類
  * @return {StoryView4} 欄
  */
 export function storyView(s: Life4): StoryView4 {
   const m = mainNow(s);
-  const ready = m !== null && chapterOpen(s, m);
+  const begun = m !== null && chapterOpen(s, m);
+  /* 選ぶ手順が島民レベルを待っているあいだは、章の待ちと同じに見せる（帯は待ちの1行。決定の記録 0102） */
+  const chooseAt = m && begun ? chooseWait(s, m) : null;
+  const ready = begun && chooseAt === null;
   const open: StoryStep4[] = [];
   for (const ch of openChapters(s)) {
+    if (chooseAt !== null && ch === m) continue;
     const v = stepView(s, ch);
     if (v) open.push(v);
   }
   return {
     chapter: m ? m.id : null,
     ready,
-    level: m && !ready ? levelOfChapter(m) : null,
+    level: chooseAt ?? (m && !ready ? levelOfChapter(m) : null),
     step: m && ready ? stepView(s, m) : null,
     open,
     done: [...STORY.filter((ch) => ch.kind === "main"), ...itemChapters(s)]
       .filter((ch) => chapterDone(s, ch)).map((ch) => ch.id),
     items: startedItems4(s),
     tips: tipsOf(s),
+    chooseAt,
   };
 }
