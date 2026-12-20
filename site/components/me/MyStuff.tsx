@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { Sticky } from "@/lib/api";
 import { destById, useDests } from "@/lib/dests";
 import { jstDay } from "@/lib/nightly";
+import { replyName } from "@/lib/replyName";
 import Icon from "@/components/ui/IconCore";
 import Longer from "@/components/ui/Longer";
 import { Pin } from "@/components/live/art";
@@ -172,7 +173,8 @@ function Notes({
                 畳みの箱は `div` なので、包みも `div` にする（`p` の中に `div` は置けない） */}
             {n.reply && (
               <div className="mp-reply">
-                <b>あやとから</b>
+                {/* 名前は名義から（決定の記録 0104）。運営が見回りで返した1枚は「あやと島案内鳥から」 */}
+                <b>{replyName(n)}から</b>
                 <WroteFold t={n.reply} lines={6} />
               </div>
             )}
