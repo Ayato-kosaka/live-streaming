@@ -39,6 +39,23 @@ Google の OAuth 審査（#147）で、YouTube の読み取り許可のデモ動
 - Cloud Storage は `island/characters/oauth147-guide-demo/` と
   `island/wardrobe/oauth147-guide-demo/` の下だけ。どちらもこの書類ID専用の道
 
+## 絵の置き方（本番は Functions の口に頼む）
+
+Actions のサービスアカウントには、Firebase Storage の置き場への権限が無い（2026-12-20 の
+apply が `storage.objects.create` で 403、check が `storage.objects.list` で 403）。島の絵を
+Storage に書くのは Functions だけ、という今の分けかたを崩さないために、本番の apply / remove は
+**あやとだけが叩ける口**に頼む（`ApiArt`。札は `_owner.owner_token`。カードの一括取り込みと同じ道）。
+
+- 置く: 先に印つきの書類を作ってから `POST /characters/oauth147-guide-demo` に絵を2枚送る。
+  いま着ている1枚（A）を `plain`、もう1枚（B）を `scene` として、どちらも
+  `island/characters/oauth147-guide-demo/` の下に置かれる（カードの絵の口は `plain` を引く）。
+  口が書類に書いた `images` を棚の2枚に写してから、書類を印つきの中身で**上書きし直す**
+  （`images` と、口が足す呼び名・鍵の欄を残さない）
+- 消す: 書類がこちらのもの（か、もう無い）ときだけ `DELETE /characters/oauth147-guide-demo`。
+  口が上の2つの道の下と棚の書類とキャラクターの書類を消す
+
+自己テストの偽の置き場（`bucket`）を渡したときは、前のとおり Storage に直に置く。
+
 絵はリポジトリの案内鳥（`site/public/tip/bird-receive.webp`・`bird-deliver.webp`。
 `/tip` で案内鳥が出てくる絵）を png に焼いて置く。
 
@@ -314,6 +331,60 @@ def place_art(bucket, src: str, dirs: list) -> dict:
     return pic
 
 
+class ApiArt:
+    """絵を Functions の口に置いてもらう（あやとだけの `POST`・`DELETE /characters/{id}`）。
+
+    Actions のサービスアカウントは Storage に直に書けない（上の「絵の置き方」）。
+    札（ID トークン）は使うときに1回だけ取る。**札も uid もログに出さない**（`_owner`）。
+    """
+
+    def __init__(self, client, call=None, token=None):
+        self._client = client
+        self._call = call
+        self._token = token
+
+    def _req(self, method: str, path: str, body: dict | None = None) -> dict:
+        if self._call is None:
+            from _owner import call  # noqa: E402  道は `_fs` が通してある
+
+            self._call = call
+        if self._token is None:
+            from _owner import owner_token  # noqa: E402
+
+            self._token = owner_token(self._client)
+        return self._call(method, path, self._token, body)
+
+    def place(self, char_ref) -> dict:
+        """棚の2枚の絵を置いて、棚の書類に書く形（`saveRole` が返す欄）を返す。
+
+        **書類が先に在ること**（口は呼び名も名前も無い新しい書類を断る）。
+        """
+        import base64
+
+        body = {}
+        for o, role in zip(OUTFITS, ("plain", "scene")):
+            files = render(o["src"])
+            full, w, h = files["plain-full.png"]
+            body[role] = {
+                "full": base64.b64encode(full).decode("ascii"),
+                "sizes": {str(x): base64.b64encode(files[f"plain-{x}.png"][0]).decode("ascii")
+                          for x in WIDTHS if f"plain-{x}.png" in files},
+                "w": w,
+                "h": h,
+            }
+        self._req("POST", f"/characters/{CHAR_ID}", body)
+        imgs = (char_ref.get().to_dict() or {}).get("images") or {}
+        pics = {OUTFITS[0]["id"]: imgs.get("plain"), OUTFITS[1]["id"]: imgs.get("scene")}
+        if not all(isinstance(v, dict) and v.get("url") for v in pics.values()):
+            raise Stop("口が絵を置かなかった（書類に images.plain / images.scene が無い）")
+        return pics
+
+    def clear(self) -> int:
+        """この書類ID専用の2つの道の下・棚・書類を、口に消してもらう。消した道の数（口は数を返さない）。"""
+        self._req("DELETE", f"/characters/{CHAR_ID}")
+        return len(PREFIXES)
+
+
 def card_doc(cid: str, im: dict, now_ms: int) -> dict:
     """カード1枚の中身。欄は毎晩のカード作りと同じ（置き方は書かず、口の既定に任せる）。"""
     return {
@@ -427,16 +498,22 @@ def apply(store, bucket, guide: dict, images: list) -> list:
     now = datetime.now(timezone.utc)
     now_iso = now.strftime("%Y-%m-%dT%H:%M:%S.000Z")
     now_ms = int(now.timestamp() * 1000)
-    # 絵が先。書類が先だと、絵の無いキャラクターを口が返す瞬間ができる
-    pics = {}
-    for o in OUTFITS:
-        dirs = [f"{WARDROBE_DIR}{o['id']}/"]
-        if o["id"] == WORN:
-            # いま着ている1枚は、いまの置き場にも（カードの絵はここから出る）
-            dirs.append(CHAR_DIR)
-        pics[o["id"]] = place_art(bucket, o["src"], dirs)
-    wrote = []
     char = _ref(store, f"{CHARACTERS}/{CHAR_ID}")
+    if isinstance(bucket, ApiArt):
+        # 口に頼むときは書類が先（口は名前の無い新しい書類を断る）。棚が無いあいだは
+        # /me が焼き込みの絵に落ちるだけで、ほかの人には出ない
+        char.set(char_doc(guide["channelId"], now_iso))
+        pics = bucket.place(char)
+    else:
+        # 絵が先。書類が先だと、絵の無いキャラクターを口が返す瞬間ができる
+        pics = {}
+        for o in OUTFITS:
+            dirs = [f"{WARDROBE_DIR}{o['id']}/"]
+            if o["id"] == WORN:
+                # いま着ている1枚は、いまの置き場にも（カードの絵はここから出る）
+                dirs.append(CHAR_DIR)
+            pics[o["id"]] = place_art(bucket, o["src"], dirs)
+    wrote = []
     for o in OUTFITS:
         char.collection("wardrobe").document(o["id"]).set(outfit_doc(o, pics[o["id"]]))
         wrote.append(f"{CHARACTERS}/{CHAR_ID}/wardrobe/{o['id']}")
@@ -487,7 +564,12 @@ def remove(store, bucket) -> dict:
     # **道は、書類がこちらのもの（か、もう無い）ときだけ消す。**
     # 着せ替えを押すと口がいまの置き場へ写すので、apply が置いた名前の外にも
     # 増えることがある。どちらもこの書類ID専用の道なので、道の下ごと消す
-    if ours:
+    if ours and isinstance(bucket, ApiArt):
+        # 口は棚の書類も消すので、印なしで残した棚が1枚でもあれば頼まない
+        if any(k.startswith(f"{CHARACTERS}/{CHAR_ID}/") for k in kept):
+            return {"gone": gone, "kept": kept, "blobs": 0, "storage": False}
+        blobs = bucket.clear()
+    elif ours:
         for prefix in PREFIXES:
             for b in list(bucket.list_blobs(prefix=prefix)):
                 b.delete()
@@ -543,10 +625,13 @@ def check(store, bucket, guide: dict, http=_get) -> tuple:
                       .get("128"))
     lines.append(f"-- 公開の図鑑（/friends）に並ぶ形か: {on_friends}"
                  "（images.plain.sizes.128 が在ると並ぶ。着せ替えを押すと立つ）")
-    blobs = [b.name for p in PREFIXES for b in bucket.list_blobs(prefix=p)]
-    say(any(n.startswith(CHAR_DIR + "plain-128") for n in blobs),
-        f"Storage の専用の道に {len(blobs)} 個（カードの絵は {CHAR_DIR}plain-128）")
-    st, ty, body = http(f"{API}/characters/{CHAR_ID}/plain-128.webp")
+    if not isinstance(bucket, ApiArt):
+        # 口に頼む形では道の一覧を引けない（権限が無い）。下の絵の口で確かめる
+        blobs = [b.name for p in PREFIXES for b in bucket.list_blobs(prefix=p)]
+        say(any(n.startswith(CHAR_DIR + "plain-128") for n in blobs),
+            f"Storage の専用の道に {len(blobs)} 個（カードの絵は {CHAR_DIR}plain-128）")
+    # 手前の控え（1時間）を避けるため、毎回ちがう問いを付ける（口は道だけを見る）
+    st, ty, body = http(f"{API}/characters/{CHAR_ID}/plain-128.webp?t={int(datetime.now().timestamp())}")
     say(st == 200 and ty.startswith("image/"),
         f"カードに乗る絵の口: {st} {ty} {len(body)}B")
     cards = _docs(store.collection(CARDS).where("channelId", "==", cid))
@@ -615,14 +700,13 @@ def main() -> int:
     if mode not in ("plan", "apply", "remove", "check"):
         log.error('入力は {"mode": "plan" | "apply" | "remove" | "check"} です')
         return 1
-    from google.cloud import storage
-
     from _fs import db, readonly
 
     client = db()
     # 下見と確かめは**書く口を塞いだ写し**で回す（`_fs.readonly`）
     store = client if mode in ("apply", "remove") else readonly(client)
-    bucket = storage.Client(project=BQ_PROJECT_ID).bucket(BUCKET)
+    # 絵は Functions の口に頼む（上の「絵の置き方」）。下見と確かめは口を叩かない
+    bucket = ApiArt(client)
 
     if mode == "remove":
         r = remove(store, bucket)
@@ -633,7 +717,8 @@ def main() -> int:
         if not r["storage"]:
             log.warning("キャラクターの書類が印なしで在るので、Storage の道には触っていません")
         line = (f"remove: 書類 {len(r['gone'])} 件を消した・印なしで残した {len(r['kept'])} 件・"
-                f"Storage {r['blobs']} 個を消した")
+                + (f"Storage の道 {r['blobs']} つの下を口に消してもらった" if r["storage"]
+                   else "Storage には触っていない"))
         log.info(line)
         notice(line)
         return 0

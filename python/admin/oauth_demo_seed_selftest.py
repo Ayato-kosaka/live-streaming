@@ -21,6 +21,7 @@
 | 6 | 案内鳥のチャンネルに別のキャラクター | apply は止まる |
 | 7 | 案内鳥の引き方 | islandUsers → YouTube の順。2つに当たったら決めない |
 | 8 | **対照**: 印の確かめを外した写し | 4・5 が落ちる（見張りが寝ていないこと） |
+| 9 | 絵を口に頼む形（`ApiArt`。本番の形） | 書類が先・口に2枚・棚に写す・書類は images なしに戻す・消すと元どおり。印なしの棚があれば口を呼ばない |
 """
 
 import copy
@@ -166,7 +167,7 @@ def http_for(store):
     def get(url):
         if url.startswith("https://firebasestorage.googleapis.com/"):
             return 200, "image/png", b"png"
-        if url.endswith(f"/characters/{seed.CHAR_ID}/plain-128.webp"):
+        if url.split("?")[0].endswith(f"/characters/{seed.CHAR_ID}/plain-128.webp"):
             return 200, "image/png", b"png"
         if url.endswith("/cards"):
             n = len([1 for v in store.data.get("islandCards", {}).values()
@@ -377,6 +378,86 @@ def case_control():
        and case_unmarked_character())
 
 
+class FakeApi:
+    """あやとだけの口（`POST`・`DELETE /characters/{id}`）のそっくりさん。口と同じく書類と置き場を書く。"""
+
+    def __init__(self, store, bucket):
+        self.store, self.bucket, self.calls = store, bucket, []
+
+    def __call__(self, method, path, token, body=None):
+        self.calls.append((method, path, sorted(body) if body else None))
+        assert token == "tok" and path == f"/characters/{seed.CHAR_ID}", (token, path)
+        chars = self.store.data.setdefault("islandCharacter", {})
+        if method == "POST":
+            # 口は、名前も呼び名も無い**新しい**書類を断る
+            if seed.CHAR_ID not in chars:
+                raise SystemExit("POST /characters/... が 400 で返りました")
+            images = {}
+            for role, sent in body.items():
+                urls = {}
+                for name in ["full"] + sorted(sent["sizes"]):
+                    f = f"{seed.CHAR_DIR}{role}-{name}.png"
+                    self.bucket.files[f] = {"data": b"x", "type": "image/png", "metadata": {}}
+                    urls[name] = "https://firebasestorage.googleapis.com/v0/b/x/o/" + f
+                images[role] = {"url": urls["full"], "bytes": 1, "w": sent["w"], "h": sent["h"],
+                                "sizes": {k: v for k, v in urls.items() if k != "full"}}
+            chars[seed.CHAR_ID] = {**chars[seed.CHAR_ID], "images": images, "aliases": [],
+                                   "lookupKeys": [], "editedBy": "owner"}
+            return {"character": {"id": seed.CHAR_ID}}
+        if method == "DELETE":
+            for f in [f for f in self.bucket.files if f.startswith(seed.PREFIXES)]:
+                del self.bucket.files[f]
+            self.store.data.pop(f"islandCharacter/{seed.CHAR_ID}/wardrobe", None)
+            chars.pop(seed.CHAR_ID, None)
+            return {"deleted": seed.CHAR_ID}
+        raise AssertionError(method)
+
+
+def case_api():
+    print("\n[9] 絵を口に頼む形（本番の形） —— 書類が先・棚に写す・images なしに戻す・消すと元どおり")
+    store, bucket = world()
+    before = snapshot(store, bucket)
+    guide = seed.find_guide(store)
+    api = FakeApi(store, bucket)
+    art = seed.ApiArt(store, call=api, token="tok")
+    wrote = art_wrote = seed.apply(store, art, guide, seed.pick_images(store))
+    ok("書いた書類は決め打ちの6件だけ", sorted(wrote) == sorted(seed.doc_paths()), art_wrote)
+    ok("口は POST を1回だけ（plain と scene の2枚）",
+       api.calls == [("POST", f"/characters/{seed.CHAR_ID}", ["plain", "scene"])], api.calls)
+    ch = store.data["islandCharacter"][seed.CHAR_ID]
+    ok("書類は印つきの中身に戻っている（images・呼び名・鍵の欄なし）",
+       seed.marked(ch) and not ({"images", "aliases", "lookupKeys", "editedBy"} & set(ch)), sorted(ch))
+    shelf = store.data[f"islandCharacter/{seed.CHAR_ID}/wardrobe"]
+    ok("棚 A は口が置いた plain、B は scene",
+       shelf[seed.OUTFITS[0]["id"]]["images"]["plain"]["url"].endswith("plain-full.png")
+       and shelf[seed.OUTFITS[1]["id"]]["images"]["plain"]["url"].endswith("scene-full.png"))
+    ok("棚は2枚・256 の絵つき・印つき",
+       len(shelf) == 2 and all(v["images"]["plain"]["sizes"].get("256") and seed.marked(v)
+                               for v in shelf.values()))
+    ok("置き場はこの書類ID専用の道の下だけ",
+       all(f.startswith(seed.CHAR_DIR) for f in set(bucket.files) - set(before[1])))
+    good, lines = seed.check(store, art, guide, http=http_for(store))
+    ok("check が /me に出る形と言う（道の一覧は引かない）", good, [ln for ln in lines if ln.startswith("NG")])
+    r = seed.remove(store, art)
+    ok("remove は口の DELETE を1回", api.calls[-1][:2] == ("DELETE", f"/characters/{seed.CHAR_ID}"), api.calls)
+    after = snapshot(store, bucket)
+    ok("書類が apply の前と同じ", drop_empty(after[0]) == drop_empty(before[0]))
+    ok("Storage が apply の前と同じ", after[1] == before[1], after[1])
+    ok("消した書類は決め打ちの6件", sorted(r["gone"]) == sorted(seed.doc_paths()), r["gone"])
+
+    # 印なしの棚が足されていたら、口（棚ごと消す）は呼ばない
+    store, bucket = world()
+    api = FakeApi(store, bucket)
+    art = seed.ApiArt(store, call=api, token="tok")
+    seed.apply(store, art, guide, seed.pick_images(store))
+    store.data[f"islandCharacter/{seed.CHAR_ID}/wardrobe"]["oauth147human"] = {"slot": "outfit"}
+    n = len(api.calls)
+    r = seed.remove(store, art)
+    ok("印なしの棚があれば口を呼ばず、棚も置き場も残す",
+       len(api.calls) == n and not r["storage"]
+       and "oauth147human" in store.data[f"islandCharacter/{seed.CHAR_ID}/wardrobe"], api.calls[n:])
+
+
 def main() -> int:
     case_plan()
     case_pick()
@@ -385,6 +466,7 @@ def main() -> int:
     case_other_character()
     case_find_guide()
     case_control()
+    case_api()
     print()
     if FAILED:
         print(f"落ちた {len(FAILED)} 件: {FAILED}")
