@@ -118,7 +118,7 @@
   {
    "src": "f_fd23c2afaf",
    "in": 48,
-   "out": 103,
+   "out": 104,
    "row": 0,
    "note": "写っている物: ブカレストのマーケットの光るアーチ越しの観覧車とツリー（あやとの動画）",
    "event": "フック: 1位の答えの画を先に。前の本（#1553）が使った 0.2–1.6・3.5–5.5 の間",
@@ -128,7 +128,7 @@
   {
    "src": "f_f8f8a570b5",
    "in": 45,
-   "out": 98,
+   "out": 99,
    "row": 0,
    "note": "写っている物: ブカレストの光る観覧車の寄り（あやとの動画）",
    "shows": "ブカレストの光る観覧車の寄り（あやとの動画）",
@@ -479,7 +479,7 @@
   }
  ],
  "title": {
-  "text": "脱サラ海外旅ライバーが選ぶ、\nバルカンのクリスマスマーケットランキング！",
+  "text": "脱サラ海外旅ライバーが選ぶ、\n東ヨーロッパのクリスマスマーケットランキング！",
   "look": "card",
   "from": 0,
   "line": 0,
@@ -491,126 +491,126 @@
   "tempo": 1.4,
   "lines": [
    {
-    "text": "脱サラ海外旅ライバーが選ぶ、バルカンのクリスマスマーケットランキング！",
-    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v1/p1/01.wav",
-    "tts_text": "[excited]脱サラ海外旅ライバーが選ぶ、バルカンのクリスマスマーケットランキング！",
+    "text": "脱サラ海外旅ライバーが選ぶ、東ヨーロッパのクリスマスマーケットランキング！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v5/p1/01.wav",
+    "tts_text": "[excited]脱サラ海外旅ライバーが選ぶ、東ヨーロッパのクリスマスマーケットランキング！",
     "caption": "",
     "at": 0
    },
    {
-    "text": "冬のバルカン半島で、4つの街のクリスマスマーケットを回ったで。",
-    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v1/p1/02.wav",
-    "tts_text": "[happy]冬のバルカン半島で、4つの街のクリスマスマーケットを回ったで。",
-    "at": 132
+    "text": "冬の東ヨーロッパで、4つの街のクリスマスマーケットを回ったで。",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v5/p1/02.wav",
+    "tts_text": "[happy]冬の東ヨーロッパで、4つの街のクリスマスマーケットを回ったで。",
+    "at": 134
    },
    {
     "text": "4位は、ルーマニアのティミショアラ！",
-    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v1/p1/03.wav",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v5/p1/03.wav",
     "tts_text": "[excited]4位は、ルーマニアのティミショアラ！",
-    "at": 248
+    "at": 250
    },
    {
     "text": "10時間のバスで着いたら、朝からイルミネーションが点いてた。",
-    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v1/p1/04.wav",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v5/p1/04.wav",
     "tts_text": "[surprised]10時間のバスで着いたら、朝からイルミネーションが点いてた。",
-    "at": 316
+    "at": 318
    },
    {
     "text": "めっちゃすごいぞ！",
     "orig_voice": true,
     "file": "/tmp/claude-0/s/130715366494/scratchpad/rx/narr/orig_p1_04.wav",
-    "at": 422
+    "at": 424
    },
    {
     "text": "街並みはドイツの田舎町みたいで、かわいらしい。",
-    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v1/p1/06.wav",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v5/p1/06.wav",
     "tts_text": "[happy]街並みはドイツの田舎町みたいで、かわいらしい。",
-    "at": 484
+    "at": 486
    },
    {
     "text": "3位は、セルビアのベオグラード！",
-    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v1/p1/07.wav",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v5/p1/07.wav",
     "tts_text": "[excited]3位は、セルビアのベオグラード！",
-    "at": 576
+    "at": 578
    },
    {
     "text": "マーケットの中に、でっかいアイススケート場まであった。",
-    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v1/p1/08.wav",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v5/p1/08.wav",
     "tts_text": "[surprised]マーケットの中に、でっかいアイススケート場まであった。",
-    "at": 642
+    "at": 644
    },
    {
     "text": "このツリー、本物かなと見てみたら、本物のモミの木やった。",
-    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v1/p1/09.wav",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v5/p1/09.wav",
     "tts_text": "[happy]このツリー、本物かなと見てみたら、本物のモミの木やった。",
-    "at": 737
+    "at": 739
    },
    {
     "text": "2位は、ブルガリアのソフィア！",
-    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v1/p1/10.wav",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v5/p1/10.wav",
     "tts_text": "[excited]2位は、ブルガリアのソフィア！",
-    "at": 854
+    "at": 856
    },
    {
     "text": "ここはブルガリアでいちばん大きいマーケット。",
-    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v1/p1/11.wav",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v5/p1/11.wav",
     "tts_text": "[happy]ここはブルガリアでいちばん大きいマーケット。",
-    "at": 914
+    "at": 916
    },
    {
     "text": "そして1位は、ルーマニアのブカレスト！",
-    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v1/p1/12.wav",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v5/p1/12.wav",
     "tts_text": "[excited]そして1位は、ルーマニアのブカレスト！",
-    "at": 998
+    "at": 1000
    },
    {
     "text": "うわ、すごいよ！オーマイガー！",
     "orig_voice": true,
     "file": "/tmp/claude-0/s/130715366494/scratchpad/rx/narr/orig_p1_12.wav",
-    "at": 1074
+    "at": 1076
    },
    {
     "text": "中は遊園地みたいで、しかも入場は無料やった。",
-    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v1/p1/14.wav",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v5/p1/14.wav",
     "tts_text": "[happy]中は遊園地みたいで、しかも入場は無料やった。",
-    "at": 1170
+    "at": 1172
    },
    {
     "text": "今まで見たクリスマスマーケットの中で、一番絵本の世界や！",
     "orig_voice": true,
     "file": "/tmp/claude-0/s/130715366494/scratchpad/rx/narr/orig_p1_14.wav",
-    "at": 1272
+    "at": 1274
    },
    {
     "text": "みんなが行ったクリスマスマーケットは、どこが一番やった？",
-    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v1/p1/16.wav",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/rx/voice/ran-p1-v5/p1/16.wav",
     "tts_text": "[curious]みんなが行ったクリスマスマーケットは、どこが一番やった？",
-    "at": 1448
+    "at": 1450
    }
   ]
  },
  "meta": {
   "spec": "/dev/shm/wt-ranking-xmas/shorts/videos/ranking-xmas/p1/spec.json",
   "fps": 30,
-  "frames": 1560,
-  "seconds": 52.0,
+  "frames": 1562,
+  "seconds": 52.067,
   "rows": [
    {
     "row": 0,
     "from": 0,
-    "frames": 132,
-    "voice_frames": 124,
+    "frames": 134,
+    "voice_frames": 126,
     "cuts": [
-     "fd23c2afaf 1.60+1.83s",
-     "f8f8a570b5 1.50+1.77s",
+     "fd23c2afaf 1.60+1.87s",
+     "f8f8a570b5 1.50+1.80s",
      "fee6ecdda2 2.00+0.80s"
     ],
-    "line": "脱サラ海外旅ライバーが選ぶ、バルカンのクリスマスマーケットランキング！",
+    "line": "脱サラ海外旅ライバーが選ぶ、東ヨーロッパのクリスマスマーケットランキング！",
     "telop": null
    },
    {
     "row": 1,
-    "from": 132,
+    "from": 134,
     "frames": 116,
     "voice_frames": 108,
     "cuts": [
@@ -619,12 +619,12 @@
      "fb12be15af 3.50+0.97s",
      "f8010876fb 0.00+0.87s"
     ],
-    "line": "冬のバルカン半島で、4つの街のクリスマスマーケットを回ったで。",
+    "line": "冬の東ヨーロッパで、4つの街のクリスマスマーケットを回ったで。",
     "telop": null
    },
    {
     "row": 2,
-    "from": 248,
+    "from": 250,
     "frames": 68,
     "voice_frames": 60,
     "cuts": [
@@ -635,7 +635,7 @@
    },
    {
     "row": 3,
-    "from": 316,
+    "from": 318,
     "frames": 106,
     "voice_frames": 98,
     "cuts": [
@@ -647,7 +647,7 @@
    },
    {
     "row": 4,
-    "from": 422,
+    "from": 424,
     "frames": 62,
     "voice_frames": 54,
     "cuts": [
@@ -659,7 +659,7 @@
    },
    {
     "row": 5,
-    "from": 484,
+    "from": 486,
     "frames": 92,
     "voice_frames": 84,
     "cuts": [
@@ -671,7 +671,7 @@
    },
    {
     "row": 6,
-    "from": 576,
+    "from": 578,
     "frames": 66,
     "voice_frames": 58,
     "cuts": [
@@ -683,7 +683,7 @@
    },
    {
     "row": 7,
-    "from": 642,
+    "from": 644,
     "frames": 95,
     "voice_frames": 87,
     "cuts": [
@@ -695,7 +695,7 @@
    },
    {
     "row": 8,
-    "from": 737,
+    "from": 739,
     "frames": 117,
     "voice_frames": 109,
     "cuts": [
@@ -707,7 +707,7 @@
    },
    {
     "row": 9,
-    "from": 854,
+    "from": 856,
     "frames": 60,
     "voice_frames": 52,
     "cuts": [
@@ -718,7 +718,7 @@
    },
    {
     "row": 10,
-    "from": 914,
+    "from": 916,
     "frames": 84,
     "voice_frames": 76,
     "cuts": [
@@ -730,7 +730,7 @@
    },
    {
     "row": 11,
-    "from": 998,
+    "from": 1000,
     "frames": 76,
     "voice_frames": 68,
     "cuts": [
@@ -742,7 +742,7 @@
    },
    {
     "row": 12,
-    "from": 1074,
+    "from": 1076,
     "frames": 96,
     "voice_frames": 88,
     "cuts": [
@@ -755,7 +755,7 @@
    },
    {
     "row": 13,
-    "from": 1170,
+    "from": 1172,
     "frames": 102,
     "voice_frames": 94,
     "cuts": [
@@ -767,7 +767,7 @@
    },
    {
     "row": 14,
-    "from": 1272,
+    "from": 1274,
     "frames": 176,
     "voice_frames": 168,
     "cuts": [
@@ -781,7 +781,7 @@
    },
    {
     "row": 15,
-    "from": 1448,
+    "from": 1450,
     "frames": 112,
     "voice_frames": 89,
     "cuts": [
@@ -793,14 +793,14 @@
    }
   ],
   "speech": {
-   "chars": 288,
-   "raw_voice_s": 51.6,
+   "chars": 290,
+   "raw_voice_s": 51.63,
    "tempo": 1.4,
    "target_cps": 9.0,
-   "voiced_s": 36.9,
-   "cps_voiced": 7.8,
-   "video_s": 52.0,
-   "cps_video": 5.54
+   "voiced_s": 36.97,
+   "cps_voiced": 7.84,
+   "video_s": 52.07,
+   "cps_video": 5.57
   }
  },
  "bgm": {
