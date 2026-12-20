@@ -394,7 +394,9 @@ export async function islandNow(now: number): Promise<IslandState> {
      丸ごと置き換えるので、書けば Ver.4 の印（`v`）と数え（`counts`）が消え、Ver.4 のまとめ
      （`v4/serve.ts` の `islandNow4`）が島を進めなくなる。2026-12-21、目印が Ver.4 のあいだも誰でも読む
      この口がまとめ続けて、本番の島クエストの帯が全部 0 で止まっていた（コンロ・旅の枠ほか） */
-  if (isV4Island(had)) return islandStateOf(GAME_ISLAND, viewOf(had), at || now);
+  if (isV4Island(had)) {
+    return islandStateOf(GAME_ISLAND, viewOf(had), at || now);
+  }
   if (at && now - at < ROLLUP_MS) {
     return islandStateOf(GAME_ISLAND, viewOf(had), at);
   }
