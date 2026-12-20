@@ -209,7 +209,7 @@ export function Bought4({ rows, label, onStory }: {
             {r.hint ? <span className="pl4-bought-hint">{r.hint}</span> : null}
           </span>
           {onStory && r.story ? (
-            <button type="button" className="u4-btn pl4-bought-go" data-story={r.story} onClick={() => onStory(r.story!)}>
+            <button type="button" className="u4-btn is-sub pl4-bought-go" data-story={r.story} onClick={() => onStory(r.story!)}>
               物語を見る
             </button>
           ) : null}

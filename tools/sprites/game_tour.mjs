@@ -2565,7 +2565,8 @@ async function tutorial(t, goal = "end", floor = undefined) {
       const k = `${now}|${sig}|${s.sheet}`;
       const n = sheetTries.get(k) ?? 0;
       sheetTries.set(k, n + 1);
-      const gold = n < 2 ? await page.$(`:is(${SEL.sheet}) :is(button.is-gold, button.u4-btn):not(:disabled)`) : null;
+      /* 準備中の行の「物語を見る」は追う物語を替える脇のボタン（VU-66）。押すと帯がその物語に向き、通しのプレイの手順の物差しとずれる */
+      const gold = n < 2 ? await page.$(`:is(${SEL.sheet}) :is(button.is-gold, button.u4-btn):not(:disabled):not(.pl4-bought-go)`) : null;
       if (gold) await gold.click().catch(() => {});
       else await op(t, ["close"]);
       await sleep(t.pace ?? 1200);
