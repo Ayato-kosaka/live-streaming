@@ -18,6 +18,7 @@ import { envLine } from "@/lib/ask";
 import { useAuth, withRead, type Read } from "@/lib/auth";
 import { destById, useDests } from "@/lib/dests";
 import { useLimits } from "@/lib/liveStats";
+import { replyName } from "@/lib/replyName";
 import ReadAgain from "./ReadAgain";
 import Icon from "@/components/ui/IconCore";
 import Longer from "@/components/ui/Longer";
@@ -413,6 +414,8 @@ function StickyRow({
         ...note,
         reply: r.reply ?? undefined,
         repliedAt: r.repliedAt ?? undefined,
+        /* 机から返すと名義はあやと（口が案内鳥の印を消す）。前の名義を残さない */
+        replyAs: r.replyAs ?? undefined,
       });
     } catch {
       // 書けなかったら、打った字はそのまま残す
@@ -500,6 +503,8 @@ function StickyRow({
         {note.by && <span>{note.by}</span>}
         {/* **非公開の付箋**（応援所の問い合わせ）。板には出ていない1枚だと、字で分かるように */}
         {note.private && <span className="mp-private">非公開</span>}
+        {/* 運営が見回りで返した1枚（決定の記録 0104）。書き直すとあやとの名に戻るので、誰の名で出ているかを字で */}
+        {note.reply && note.replyAs && <span>{replyName(note)}が返しました</span>}
       </p>
       {"signedIn" in note && <PrivateWhere note={note} />}
       <textarea

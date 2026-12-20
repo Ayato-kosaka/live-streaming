@@ -25,6 +25,7 @@ import {
 import { destById, overlayShelf, useDests } from "@/lib/dests";
 import { useAuth, useOwner, withRead, type Read } from "@/lib/auth";
 import { useLimits } from "@/lib/liveStats";
+import { replyName } from "@/lib/replyName";
 import ReadAgain from "@/components/me/ReadAgain";
 import Fold from "@/components/ui/Fold";
 import Icon from "@/components/ui/IconCore";
@@ -1083,7 +1084,8 @@ export default function Notes({
                   畳みの箱は `div` なので、包みも `div` にする */}
               {n.reply && (
                 <div className="nt-reply">
-                  <i>あやと</i>
+                  {/* 名前は名義から（決定の記録 0104）。運営が見回りで返した1枚は「あやと島案内鳥」 */}
+                  <i>{replyName(n)}</i>
                   <WroteFold t={n.reply} lines={10} />
                 </div>
               )}
@@ -1107,7 +1109,7 @@ export default function Notes({
                 {owner && (
                   <OwnerTools
                     note={n}
-                    onReply={(reply, repliedAt) =>
+                    onReply={(reply, repliedAt, replyAs) =>
                       setNotes(
                         (cur) =>
                           cur?.map((x) =>
@@ -1116,6 +1118,8 @@ export default function Notes({
                                 ...x,
                                 reply: reply ?? undefined,
                                 repliedAt: repliedAt ?? undefined,
+                                /* 机から書き直すと名義はあやとに戻る（口がそう書く）。前の名義を残さない */
+                                replyAs: replyAs ?? undefined,
                               } :
                               x,
                           ) ?? cur,
@@ -1172,7 +1176,11 @@ function OwnerTools({
   stowed,
 }: {
   note: Sticky;
-  onReply: (reply: string | null, repliedAt: string | null) => void;
+  onReply: (
+    reply: string | null,
+    repliedAt: string | null,
+    replyAs: "guide" | null | undefined,
+  ) => void;
   onStow: (on: boolean) => void;
   onDropPic: () => void;
   stowed: boolean;
@@ -1189,7 +1197,7 @@ function OwnerTools({
     setBusy(true);
     try {
       const r = await replySticky(note.id, text.trim(), t);
-      onReply(r.reply, r.repliedAt);
+      onReply(r.reply, r.repliedAt, r.replyAs);
       setOpen(false);
     } catch {
       /* 書けなかったら、開いたまま。書いた字は消さない */
