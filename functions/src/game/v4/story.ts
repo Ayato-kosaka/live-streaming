@@ -47,6 +47,7 @@
  */
 
 import {itemCount4} from "./bag";
+import {CITY_FOODS4} from "./content4";
 import {GATHER_FOODS} from "./gather";
 import {saleFoods4} from "./shop";
 import {bookKind4, firstDex, type BookPart4} from "./book";
@@ -808,13 +809,17 @@ export type StoryStep4 = {
   /**
    * 品をそろえる手順なら、要る食材ごとの数・持っている数・手に入れ方（`store` 売店で買う・`pick` 拾う・`shake` 揺する・
    * `dig` 掘る・`trip` 旅で持ち帰る）。画面は「小麦 1/2（売店で買う・拾う）」と出す（手順の文だけでは、何をいくつ・どこで
-   * そろえるかが分からなかった。オーナー 2026-12-20。記録 #394）。足した欄で、前の画面は読まない
+   * そろえるかが分からなかった。オーナー 2026-12-20。記録 #398）。足した欄で、前の画面は読まない
    */
   needs?: OwnNeed4[];
 };
 
 /** 品をそろえる手順の、要る食材1つ */
-export type OwnNeed4 = {food: string; n: number; have: number; at: NeedAt4[]};
+export type OwnNeed4 = {
+  food: string; n: number; have: number; at: NeedAt4[];
+  /** その街への旅でだけ持ち帰る食材なら、街の id */
+  city?: string;
+};
 /** 食材の手に入れ方 */
 export type NeedAt4 = "store" | "pick" | "shake" | "dig" | "trip";
 
@@ -850,9 +855,13 @@ export function needsOf4(s: Life4, step: string): OwnNeed4[] | null {
     if (!o) return null;
     pairs.push([o.key.slice(2), o.n]);
   }
-  return pairs.map(([food, n]) => ({
-    food, n, have: itemCount4(s, "", `m:${food}`), at: needAt4(food),
-  }));
+  return pairs.map(([food, n]) => {
+    const city = CITY_FOODS4.find((x) => x.id === food)?.city;
+    return {
+      food, n, have: itemCount4(s, "", `m:${food}`), at: needAt4(food),
+      ...(city ? {city} : {}),
+    };
+  });
 }
 
 /** 画面に返す `story` 欄 */

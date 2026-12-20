@@ -148,7 +148,7 @@ for (const p of G.PLOTS) {
   ok(p.needs.every((n) => n.kind !== "crop" || G.cropLevel(n.crop) <= G.findHobby("farm").max), `名所の作物が園芸の上限までに植えられない: ${p.id}`);
   for (const n of p.needs) needOk(n, p.id);
   /* 絵（建った・まだ）。絵は描けたものから入る（0054 決定16）。絵の行が在れば、ファイルまで揃う。
-     遊び方の面（/play）の名所の小さい写しは、Ver.4 の遊び方の図（画面の撮影。VU-39）に替えて消した（VU-66） */
+     遊び方の面（/play）の名所の小さい写しは、Ver.4 の遊び方の図（画面の撮影。VU-39）に替えて消した（VU-62） */
   if (!ART[`${p.id}:built`] && !ART[`${p.id}:plan`]) {
     undrawn.push(p.id);
     continue;
