@@ -63,6 +63,29 @@ export function stayNext(today: Date, rows: readonly Stay[] = STAYS): StayCard |
   return s && stayCard(s);
 }
 
+/**
+ * ［つぎ］**より先**の、これからの滞在（日の早い順）。
+ *
+ * **前もって作ったガイドを、順番待ちで隠さない**ため（決定の記録 0101）。
+ * 表紙は長らく「つぎの滞在」を1件だけ出していたが、ガイドは着く前に作るので、
+ * アテネのガイドが出来てから8日間、表紙から辿れなかった（あやと 2026-12-20
+ * 「アテネのガイドブックって作ったはず…これからの予定なくて、なんで出てないんですかね」）。
+ *
+ * **ここでは絞らない。** ガイドを持つ行だけにするのは、ガイドの表を持っている
+ * 呼ぶ側の仕事（`components/live/NextUp.tsx`）。ここに持ち込むと、
+ * 滞在の表しか知らないはずのこの層がガイドの表を知ることになる。
+ */
+export function staysAhead(today: Date, rows: readonly Stay[] = STAYS): StayCard[] {
+  const day = guideDay(today);
+  return rows
+    .filter((x) => x.from > day)
+    .slice()
+    .sort((a, b) => a.from.localeCompare(b.from))
+    /* 先頭は［つぎ］が出しているので落とす */
+    .slice(1)
+    .map(stayCard);
+}
+
 /** 名刺（表紙）と `/about` の「いま ◯◯」。 */
 export type HereNow = {
   /** いまいる所。［いまここ］の `place`（街が分からなければ国だけ） */
