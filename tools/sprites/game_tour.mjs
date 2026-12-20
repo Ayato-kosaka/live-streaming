@@ -1673,10 +1673,13 @@ async function buyFood(t, name, n) {
     }, [SEL.sheet, name]);
     if (!ok) throw new Missing(`売店の「買う」に ${name} が無い`);
     await sleep(500);
-    const buy = await page.$(`${SEL.sheet} .pl4-pick .u4-btn:not(:disabled)`);
+    const buy = await page.$(`:is(${SEL.sheet}) .pl4-pick .u4-btn:not(:disabled)`);
     if (!buy) throw new Missing(`売店で ${name} の「買う」が押せない`);
+    const sent = t.server.stats.act;
     await buy.click();
     await sleep(900);
+    /* 押しても口に届かなければ、その場で落とす（届かないまま同じ買い物を繰り返して時間切れにしない） */
+    if (t.server.stats.act === sent) throw new Missing(`売店で ${name} の「買う」を押しても、口に届かない`);
     t.notes.bought = [...(t.notes.bought ?? []), name];
   }
   await shot(t, "buy").catch(() => {});
