@@ -2,8 +2,8 @@
  * **いまの手順に合わせて、島のボタンと板の最初の形を決める**（VU-43「次にやることはいつも1つ」。帯・目的地の印・決めるボタンは、
  * いまの手順の1つだけを指す）。純粋な関数だけを置く。描くのは `Isle4.tsx`・`Layer4.tsx`・施設の画面（`screens/place/`）・持ち物。
  *
- * 1. **島の施設のボタンを、いまの手順の場所だけに絞る**（`onlyPlace`）。食べる・図鑑を開く・旅の受け取りの手順で、
- *    島の決めるボタンが「宿の台所で料理する」のまま残っていた（通しのプレイ 2026-12-15）
+ * 1. **島の施設のボタンは絞らない**（VU-43 の注。物語の手順は案内であってふさぎではない。前の `onlyPlace`・`spotFits` は
+ *    施設を手順の場所1つに絞り、料理の回数の手順のあいだレシピ屋に入れなかった。オーナー 2026-12-20）
  * 2. **島に行き先を持たない手順の決めるボタン**（`BOARD_STEP`）。食べるは持ち物の板でする（VU-32）
  * 3. **台所の板の「作る料理」の最初の選び**（`firstDish`）。いまの手順の料理（第3話は教わったばかりの暗殺者のパスタ）。
  *    手順に料理の指定が無ければ、作れる料理のうち最後に教わったもの。パンを最初の料理として見せない（オーナー 2026-12-15）
@@ -12,16 +12,13 @@
  * React も `@/` も読まない（自己テスト `site/selftest/story_now_selftest.mjs` がその場で tsc に通して読む）。
  */
 
-import { COOKING, FREE_SPOT, GUIDE_AT, actOf, aimOf, bandStep, kindOf, type Aim, type Here, type StepNow, type StoryNow } from "./aim";
+import { COOKING, actOf, aimOf, bandStep, kindOf, type Aim, type Here, type StepNow, type StoryNow } from "./aim";
 import { stepOf } from "./items";
 import { GATHER4, ISLAND4, placeOf } from "../district";
 
-/* ======================================================= 1. 島の施設のボタンを絞る */
+/* ======================================================= 1. 島に行き先を持たない手順 */
 
-/**
- * 料理を作る・回数を重ねる手順。施設は押して入れる形のまま絞らない（売店は自由に使える）。決めるボタンは台所と採集だけ
- * （`aim.ts` の `isleActFits`。まとめ役の決定 2026-12-16 の3）
- */
+/** 料理を作る・回数を重ねる手順（`wantOff` が読む） */
 const ROAM = /^k77:(cook|cook2|n:.+)$/;
 
 /**
@@ -41,48 +38,6 @@ export function boardStepOf(story: StoryNow | null | undefined): { st: StepNow; 
   const st = story ? bandStep(story) : null;
   if (!st || !Object.hasOwn(BOARD_STEP, st.step)) return null;
   return { st, ...BOARD_STEP[st.step] };
-}
-
-/**
- * **島の施設のボタンを、いまの手順の場所だけに絞るか。**
- * - 絞らない（`undefined`）: 帯の手順が無い・話す／歩く／思い出など（島のボタンは `aim.ts` の `isleActFits` がもう外す）・
- *   拾う／揺する・料理を作る・回数を重ねる・待つ・品をそろえる
- * - 施設のボタンを出さない（`null`）: 板でする手順（食べる）・画面を開く・身に付ける（決めるボタンは物語の層が借りる）
- * - その場所だけ（場所の ID）: 1回で済む導入クエストの行動（旅の受け取り・売店で売る・レシピを買う…）
- * - 2つ目の街へ旅に出す手順で、行ける街が1つ（`tripLead` がレシピ屋）: レシピ屋だけ。乗り場だけに絞ったままだと、乗り場の
- *   影絵の知らせ（「レシピ屋で行き先を買うと行けます」）どおりにレシピ屋へ歩いても入れなかった（長い回 2026-12-16）
- * @param story 物語の欄
- * @param here いまのようす（第5話の分かれの場所を引くのに使う）
- * @param trip 2つ目の街へ旅に出す手順の案内（`tripLead`。無ければ null）
- * @return 絞り
- */
-export function onlyPlace(story: StoryNow | null | undefined, here: Pick<Here, "district" | "points">, trip: TripLead | null = null): string | null | undefined {
-  const st = story ? bandStep(story) : null;
-  if (!story || !st) return undefined;
-  if (trip?.kind === "shop") return "recipe";
-  if (Object.hasOwn(BOARD_STEP, st.step)) return null;
-  const k = kindOf(st.step);
-  if (k === "open" || k === "wear") return null;
-  if (k !== "guide" || ROAM.test(st.step)) return undefined;
-  const ev = st.step.startsWith("k77:") ? st.step.slice("k77:".length) : st.step;
-  const to = Object.hasOwn(GUIDE_AT, ev) ? GUIDE_AT[ev] : null;
-  /* 拾う・揺するは `isleActFits` が絞る。第5話・第6話の食べ歩き・撮影は、飲食店街のどの店・展望台でもできるので絞らない */
-  if (!to || to.startsWith("gather:") || to.startsWith("media:")) return undefined;
-  const a = aimOf(st, here, story.done);
-  return a && typeof a.route === "string" ? a.route : undefined;
-}
-
-/**
- * **島の施設のボタン（遊び場の鍵 `spot`）を、いまの手順の横に出してよいか。**
- * @param only `onlyPlace` の答え
- * @param spot 遊び場の鍵（`kitchen`・`busstop` など）
- * @param spotOf 場所の ID → 遊び場の鍵（`Isle4.tsx` の表）
- * @return 出してよいか
- */
-export function spotFits(only: string | null | undefined, spot: string, spotOf: (place: string) => string | undefined): boolean {
-  if (only === undefined || spot === FREE_SPOT) return true;
-  if (only === null) return false;
-  return spotOf(only) === spot;
 }
 
 /* ======================================================= 3. 台所の板の最初の選び */
@@ -676,7 +631,7 @@ export type TripLead = { kind: "shop" } | { kind: "step"; st: StepNow };
  * **2つ目の街へ旅に出す手順で、行ける街が1つのときの案内**（V-C02-2・決定の記録 0092・物語の仕様 表4-4 の注「スコピエを含む
  * ほかの行き先はレシピ屋で買う」）。帯の手順が第5話の `k77:trip2city` で、乗り場で選べる街（口の `open`）が1つ以下なら、乗り場では
  * 2つ目の街へ出せない（ほかの街は影絵で、選んであるのは行ったことのあるティラナ）。乗り場を指したままにせず、帯・印・「いまやること」・
- * 施設のボタンは次の1つを指す（VU-43「次にやることはいつも1つ」。撮れる名所が0のときの `veilLead` と同じ形）:
+ * 物語の求める施設（`Isle4.tsx` の `askedId`）は次の1つを指す（VU-43「次にやることはいつも1つ」。撮れる名所が0のときの `veilLead` と同じ形）:
  * - レシピ屋で買って、物語の途中の行き先があれば、その物語の次の手順（乗り場のタカシおじさんと話す・思い出を見る…。表4-4）
  * - なければ、レシピ屋（行き先の棚から買う）
  * 選べる街が2つ以上・口が旅の欄を返さない・ほかの手順のときは null（乗り場のまま）。
