@@ -40,7 +40,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    },
    {
     "head": "中",
-    "text": "壁も天井も金色。小さい四角のタイルが集まってできています。"
+    "text": "壁も天井も金色。小さい四角のタイルが集まっているようでした。"
    },
    {
     "head": "明るさ",
@@ -71,7 +71,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
      "text": "外は白くてきれいで、彫刻と飾りに見とれました。"
     },
     {
-     "text": "観光で入るのは、正面ではなく横の入口からでした。"
+     "text": "観光で入る人は、横の入口から入るようでした。"
     }
    ],
    "scene": {
@@ -160,6 +160,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-20",
  "updated": "2026-12-20",
- "hash": "157c726e81ad3433"
+ "hash": "18a07587fe1d90e8"
 }
 /* END GUIDE */;
