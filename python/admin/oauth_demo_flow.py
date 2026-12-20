@@ -192,7 +192,7 @@ def chat_sql() -> str:
     """案内鳥のチャンネルの発言だけ（`author_channel_id` で絞る）。配信の頭からの秒を添える。"""
     return f"""
     SELECT m.video_id AS v,
-           FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%SZ', m.published_at) AS at,
+           FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%SZ', m.published_at) AS ts,
            TIMESTAMP_DIFF(m.published_at, ANY_VALUE(s.actual_start_time), SECOND) AS off,
            ANY_VALUE(m.message_text) AS t
     FROM `{PROJECT}.{DATASET}.chat_messages` m
@@ -244,7 +244,7 @@ def main() -> int:
         notice(f"chat: 案内鳥の発言 {len(rows)} 行")
         for r in rows:
             # 案内鳥自身の発言と、公開の動画 ID・時刻だけ
-            notice(f"chat: video={r.get('v')} at={r.get('at')} offset_s={r.get('off')} text={r.get('t')}")
+            notice(f"chat: video={r.get('v')} at={r.get('ts')} offset_s={r.get('off')} text={r.get('t')}")
         return 0
 
     if mode == "alertkey":
