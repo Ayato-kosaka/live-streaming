@@ -114,6 +114,24 @@
 .pl4-pick-do { display: flex; flex: none; gap: 6px; }
 .pl4-pick-do .u4-btn { padding: 0 16px; }
 
+/* 買ったが、まだ使えない品の行（準備中） */
+.pl4-bought { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.pl4-bought-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--u4-ground-2);
+}
+.pl4-bought-row .pl4-pick-art { width: 50px; height: 50px; }
+.pl4-bought-row .pl4-pick-art > img { width: 44px; height: 44px; }
+.pl4-bought-row .pl4-pick-t > b { display: flex; align-items: center; gap: 8px; white-space: normal; font-size: 16px; }
+.pl4-bought-tag { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--u4-ground-2); color: var(--u4-head); font-size: 13px; font-weight: 900; }
+.pl4-bought-line { color: var(--u4-main); font-size: 14px; font-weight: 800; line-height: 1.4; }
+.pl4-bought + .pl4-h { margin-top: 20px; }
+
 /* 札（買う・売るなど）の下の格子のすき間 */
 .pl4 .u4-tabs { margin-top: 2px; }
 .pl4 .u4-grid + .pl4-h { margin-top: 20px; }

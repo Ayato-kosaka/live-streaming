@@ -161,6 +161,55 @@ export const STATES = [
     },
   },
   /*
+   * レシピ屋で買って、まだ受け取っていない品がある人（2026-12-20 の利用者の付箋「買ったものはどこに行ったのか」）。`rich` の書類に、
+   * 持っていないレシピ1つ（フレッドと話す前）・ほったらかしパン（発酵を待っているあいだ）・行き先1つ（タカシおじさんと話す前。
+   * 移行した人は行き先を全部持っているので、最後の1つを受け取る前に戻す）を買った形にする。レシピ屋・台所・乗り場の「準備中」の行を撮る（VU-61 の注）
+   */
+  {
+    id: "bought",
+    label: "レシピと行き先を買って、まだ受け取っていない人",
+    from: "existing",
+    named: true,
+    /**
+     * @param {object} doc 移行した書類
+     * @param {number} now いま
+     * @return {Promise<object>} 手を入れた書類
+     */
+    async patch(doc, now) {
+      const { STATES: FIG_STATES } = await import("./play_figs.mjs");
+      const rich = await FIG_STATES.find((s) => s.id === "rich").patch(doc, now);
+      const I = await import(pathToFileURL(fromRoot("functions/src/game/v4/items.ts")).href);
+      const { RECIPES4 } = await import(pathToFileURL(fromRoot("functions/src/game/v4/cook.ts")).href);
+      const { CITIES4 } = await import(pathToFileURL(fromRoot("functions/src/game/v4/content4.ts")).href);
+      const done = { ...(rich.story?.done ?? {}) };
+      const owned = new Set(Array.isArray(rich.recipes) ? rich.recipes : Object.keys(rich.recipes ?? {}));
+      const free = (kind, id) => !I.chapterGiven4({ kind, id }) && !done[`${kind}:${id}`];
+      const recipe = RECIPES4.find((r) => !r.story && r.id !== "hottarakashi-bread" && !owned.has(r.id) && free("recipe", r.id))?.id;
+      /* 移行した人は行き先を全部持っているので、章が渡さない最後の行き先を、買って受け取る前の形に戻す */
+      const trip = [...CITIES4].reverse().find((c) => !I.chapterGiven4({ kind: "trip", id: c.id }))?.id;
+      if (trip) for (const k of Object.keys(done)) if (k === `trip:${trip}` || k.startsWith(`trip:${trip}:`)) delete done[k];
+      const items = [];
+      if (recipe) items.push(`recipe:${recipe}`);
+      if (!owned.has("hottarakashi-bread") && free("recipe", "hottarakashi-bread")) {
+        const B = "recipe:hottarakashi-bread";
+        const steps = I.ITEM_STEPS_BY_ID4[B];
+        for (const st of steps.slice(0, steps.indexOf("wait:ferment"))) done[`${B}:${st}`] = now - 30 * 60_000;
+        items.push(B);
+      }
+      if (trip) items.push(`trip:${trip}`);
+      return { ...rich, story: { ...rich.story, done, items: [...(rich.story?.items ?? []), ...items] } };
+    },
+    /**
+     * @param {object} db 偽の置き場
+     * @param {number} now いま
+     * @return {Promise<void>}
+     */
+    async seed(db, now) {
+      const { STATES: FIG_STATES } = await import("./play_figs.mjs");
+      return FIG_STATES.find((s) => s.id === "rich").seed(db, now);
+    },
+  },
+  /*
    * 着せ替えで品を手に持たせた人（2026-12-20 のオーナーの指摘「なぜ？不具合じゃん」。料理のほかの品が島を歩く姿の手に出なかった）。
    * `rich` の書類に、持てる品の4種類（料理 `d:`・外食 `o:`・名所の写真 `l:`・珍品 `r:`）を1つずつ図鑑に載せて品の枠に付ける。
    * 置き方は着せ替えの画面の既定（`WEAR_DEFAULT`）。品の鍵は口の一覧の頭から選ぶ（名所は `rich` が島に建てる頭の1つ）
@@ -410,6 +459,10 @@ export const SCENES = [
   { id: "hold-wide", label: "島を歩く姿の手の品（珍品・引き）", accept: "#1909", named: true, states: ["hold-rare"], do: [["peek", "place:store", 0.7], ["wait", 2500], ["shot"]] },
   /* 島の発展はメニューに置かず、各趣味の「島クエスト」タブ（VU-16・VU-23） */
   { id: "coop", label: "島の発展（クッキングの島クエストタブ）", states: ["existing"], do: [["tile", "cook"], ["wait", 800], ["tab", "島クエスト"], ["wait", 600], ["shot"]] },
+  /* 買って、まだ受け取っていない品の「準備中」の行（VU-61 の注。名指ししたときだけ回す） */
+  { id: "bought-recipe", label: "レシピ屋：買って受け取る前の品（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "recipe"], ["wait", 1200], ["sheetShots"]] },
+  { id: "bought-kitchen", label: "宿の台所：買って受け取る前のレシピ（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "cook"], ["wait", 1200], ["sheetShots"]] },
+  { id: "bought-station", label: "乗り場：買って受け取る前の行き先（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "travel"], ["wait", 1200], ["sheetShots"]] },
   { id: "store", label: "売店", do: [["board", "store"], ["wait", 800], ["sheetShots"]] },
   { id: "market", label: "市場", do: [["board", "market"], ["wait", 800], ["sheetShots"]] },
   { id: "help-ingame", label: "遊び方（ゲーム内の「？」）", do: [["board", "travel"], ["wait", 800], ["help"], ["wait", 400], ["shot"]] },
