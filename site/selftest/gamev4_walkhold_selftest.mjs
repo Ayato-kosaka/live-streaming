@@ -231,7 +231,7 @@ async function legs(src) {
   /* 7. drawn */
   out.drawn = (() => {
     const s = src.scene;
-    if (!/item\?: \{ src: string; photo: boolean; x: number; y: number; s: number \} \| null;/.test(s)) return "描き手がほかの人の品（item）を受けない";
+    if (!s.includes("item?: { src: string; photo: boolean; x: number; y: number; s: number } | null;")) return "描き手がほかの人の品（item）を受けない";
     if (!s.includes("w.held ?? (w.item ? { dish: \"\", x: w.item.x, y: w.item.y, s: w.item.s, src: w.item.src, photo: w.item.photo } : null)"))
       return "描き手がほかの人の品を手に置かない";
     if (!s.includes("h?.src !== o?.src")) return "ほかの人の持ち替えを見分けない";
