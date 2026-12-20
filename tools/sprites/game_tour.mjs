@@ -2038,6 +2038,9 @@ async function tutorial(t, goal = "end", floor = undefined) {
   let floorHit = false;
   const sheetTries = new Map();
   const tileTries = new Map();
+  /* 祝いの札を押しても閉じなかった回（`gainMiss`）と、続けて押した数 */
+  let gainTries = 0;
+  const gainMiss = [];
   /*
    * 手順ごとの控えの1枚（`SNAPS=k77:cook,k77:sellShop,…`。名指しした手順で、島（帯が出ている）と板・物語の板を
    * それぞれ最初の1回だけ撮る）。判定には使わない。直した所を自分の目で見るため
@@ -2135,8 +2138,21 @@ async function tutorial(t, goal = "end", floor = undefined) {
     if (gain) {
       /* 祝いの札は出てくるあいだ動いている。止まるのを待つと押せないまま30秒たち、止まりに数えていた（長い回、第3話の
          クッキング レベル 2 の札。2026-12-16）。コンロと同じく、止まるのを待たずに押す */
-      await gain.click({ timeout: 3000, force: true }).catch(() => {});
+      /*
+       * 押しても閉じないことがある（PR #1898 の巡回、スマホ・新規の島民レベル 2 の札。札は閉じないまま 100 秒以上残り、その間
+       * 第2話の手順で止まりに数えた。同じ作りを Actions で回し直すと閉じた）。Playwright の座標の押しが札に届かなかった回は、
+       * 2回目から札のボタンそのものを押す（`el.click()`）。押せなかった回数は控え、表に出す（画面の不具合を隠さない）
+       */
+      gainTries += 1;
+      const err = await gain.click({ timeout: 3000, force: true }).then(() => null, (e) => String(e?.message ?? e).split("\n")[0]);
       await sleep(600);
+      if (await page.$(".u4-gain button.u4-btn")) {
+        gainMiss.push({ sec: sec(), step: now, err });
+        if (gainTries >= 2) {
+          await page.evaluate(() => document.querySelector(".u4-gain button.u4-btn")?.click()).catch(() => {});
+          await sleep(600);
+        }
+      } else gainTries = 0;
       continue;
     }
     if (s.story) {
@@ -2312,6 +2328,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
     stalls: [...prev.stalls, ...stalls],
     runs: [...prev.runs, { goal, reached, end, sec: Math.round((Date.now() - r0) / 1000), stalled: stalls.length > 0, ...(floor ? { floor, floorHit: floorHit || end === floor } : {}), ...(levelWait ? { levelWait } : {}) }],
     waits,
+    gainMiss: [...(prev.gainMiss ?? []), ...gainMiss],
     end,
     level: me?.resident?.level ?? null,
     intro: me ? `${me.intro?.done ?? 0}/${me.intro?.total ?? 0}` : null,
@@ -2694,6 +2711,8 @@ export function summarize(rows, meta) {
     if (!tu) continue;
     const st = tu.stalls?.[0];
     L.push(`- チュートリアル（${combos.find((c) => c.key === `${v.device}-${v.state}`)?.label}）: ${st ? `**${stepLabel(st.step)} で最初に止まった**（${st.sec}秒）` : "止まらずに進んだ"}・手助けを入れて最後に着いた手順 ${stepLabel(tu.end)}・島民レベル ${tu.level}・導入クエスト ${tu.intro}`);
+    const gm = tu.gainMiss ?? [];
+    if (gm.length) L.push(`  - 祝いの札を押しても閉じなかった: ${gm.length} 回（最初 ${gm[0].sec}秒・${stepLabel(gm[0].step)}・${gm[0].err ?? "押しは通った"}）`);
   }
   const fell = rows.filter((r) => r.notes?.fell);
   if (fell.length) L.push(`- **気づいたこと**: 板を閉じただけで表紙（全景）に戻された（${fell.map((r) => `${combos.find((c) => c.key === `${r.device}-${r.state}`)?.label ?? ""} ${r.label}`).join("、")}）`);

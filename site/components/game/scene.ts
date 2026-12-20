@@ -45,10 +45,10 @@ import { LOT_W4 } from "./v4/island4";
 import { CanvasSource, Container, Graphics, ImageSource, Rectangle, Sprite, Texture, autoDetectRenderer, type Renderer } from "pixi.js";
 
 import { PLACES, type SpotId } from "@/components/island/layout";
-import { PLOTS, STOVES, findPet, findRare, type Wear } from "@/content/game";
+import { PLOTS, STOVES, findPet, findRare } from "@/content/game";
 import { charBox, charPlace } from "@/content/characterBox";
 import { charImg } from "@/lib/charImg";
-import { containIn, heldRect, type Held } from "@/lib/held";
+import { PHOTO_EDGE, PHOTO_EDGE_BOTTOM, containIn, heldRect, type Held, type Wear4 } from "@/lib/held";
 import {
   AYATO_WALK_FH,
   AYATO_WALK_FRAMES,
@@ -207,8 +207,11 @@ export type SceneView = {
    * 何も描かない。省くと、絵の在る予定地を全部置く（見本の画面）
    */
   placed?: Record<string, boolean>;
-  /** 持たせた料理。描いたキャラクターを持つ人だけ（G-28）。ほかは null */
-  wear: Wear | null;
+  /**
+   * 持たせた品。描いたキャラクターを持つ人だけ（G-28）。ほかは null。料理は `dish`、Ver.4 の料理のほかの品
+   * （珍品・外食・名所の写真）は `item`（`v4/walk4.ts` の `wearOf4`。絵の道はアラートと同じ `carryOf`）
+   */
+  wear: Wear4 | null;
   /** サーバーの時計 − 手元の時計（ミリ秒） */
   skew: number;
   /** 案内で指している遊び場 */
@@ -3011,6 +3014,53 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   xray.alpha = 0;
   world.addChildAt(xray, world.getChildIndex(over));
   let heldSlug: string | null = null;
+  /** 手に持つ品があるか（料理か、Ver.4 の料理のほかの品） */
+  const holding = (w: Wear4 | null | undefined) => !!(w?.dish || w?.item);
+  /**
+   * 外食・名所の写真を、アラートと同じ白い縁の1枚にした絵（正方形。縁の幅は `lib/held.ts` の `PHOTO_EDGE`・
+   * `PHOTO_EDGE_BOTTOM`、写真は縁の中を覆う。`app/alertbox/components/CharFit.tsx` と同じ形）。正方形なので、
+   * 置き方（`heldRect`・`containIn`）は料理と同じ式のまま品の正方形いっぱいに乗る
+   */
+  function needPhoto(url: string): Promise<Texture | null> {
+    const key = `photo-frame:${url}`;
+    const had = tex.get(key);
+    if (had) return Promise.resolve(had);
+    const wait = loading.get(key);
+    const p =
+      wait ??
+      loadImage(url).then((img) => {
+        if (!img || !img.naturalWidth || !img.naturalHeight) return null;
+        const n = 256;
+        const cv = document.createElement("canvas");
+        cv.width = n;
+        cv.height = n;
+        const c = cv.getContext("2d")!;
+        const e = n * PHOTO_EDGE;
+        const eb = n * PHOTO_EDGE_BOTTOM;
+        c.fillStyle = "#fffdf8";
+        c.strokeStyle = "rgba(60, 40, 20, 0.22)";
+        c.lineWidth = 2;
+        c.beginPath();
+        if (typeof c.roundRect === "function") c.roundRect(1, 1, n - 2, n - 2, n * 0.03);
+        else c.rect(1, 1, n - 2, n - 2);
+        c.fill();
+        c.stroke();
+        const bw = n - 2 * e;
+        const bh = n - e - eb;
+        const k = Math.max(bw / img.naturalWidth, bh / img.naturalHeight);
+        const sw = bw / k;
+        const sh = bh / k;
+        c.imageSmoothingQuality = "high";
+        c.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, e, e, bw, bh);
+        const t = new Texture({ source: new CanvasSource({ resource: cv, autoGenerateMipmaps: true }) });
+        owned.push(t);
+        upload(t);
+        tex.set(key, t);
+        return t;
+      });
+    if (!wait) loading.set(key, p);
+    return (buildGate ? buildGate.then(yieldMain).then(() => p) : p).then((t) => (gone ? null : t));
+  }
   /** 身に付ける品の絵（料理か、めずらしい品。決定の記録 0061） */
   const heldSrc = (id: string) => {
     const r = findRare(id);
@@ -3144,7 +3194,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
       /* あやとの姿にも、持たせた品を持たせる（G-28。キャラクターが無くても着せ替えられる） */
       layoutHeld();
-      held.visible = held.texture !== Texture.EMPTY && !!view?.wear?.dish;
+      held.visible = held.texture !== Texture.EMPTY && holding(view?.wear);
       avatar.visible = !poster;
       if (npc) npc.s.visible = false;
       lookReady = true;
@@ -3567,13 +3617,14 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (gridDirty) buildGrid();
     openBridges();
     const w = v.wear;
-    const dish = w?.dish ?? null;
-    if (dish !== heldSlug) {
-      heldSlug = dish;
+    /* 料理は slug、料理のほかの品は絵の道（`/` で始まるので slug と重ならない）で、持ち替えを見分ける */
+    const want = w?.dish ? { key: w.dish, src: heldSrc(w.dish), photo: false } : w?.item ? { key: w.item.src, src: w.item.src, photo: w.item.photo } : null;
+    if ((want?.key ?? null) !== heldSlug) {
+      heldSlug = want?.key ?? null;
       held.visible = false;
-      if (dish) {
-        const slug = dish;
-        void need(heldSrc(slug), 0.5).then((t) => {
+      if (want) {
+        const slug = want.key;
+        void (want.photo ? needPhoto(want.src) : need(want.src, 0.5)).then((t) => {
           if (t && heldSlug === slug) {
             held.texture = t;
             layoutHeld();
@@ -3602,8 +3653,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const box = figure ?? (isAyato ? { w: AVATAR_H * AYATO_ASPECT, h: AVATAR_H, foot: [0.5, 1] as const } : null);
     if (!box) return;
     const wear = view.wear;
-    if (!wear?.dish) return;
-    const sq = heldRect({ dish: wear.dish, x: wear.x, y: wear.y, s: wear.s }, box.w, box.h);
+    if (!wear || !holding(wear)) return;
+    const sq = heldRect({ dish: wear.dish ?? "", x: wear.x, y: wear.y, s: wear.s }, box.w, box.h);
     const r = containIn(sq, held.texture.width / held.texture.height);
     const ox = -box.foot[0] * box.w;
     const oy = -box.foot[1] * box.h;

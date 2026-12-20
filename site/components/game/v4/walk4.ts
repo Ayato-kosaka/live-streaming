@@ -15,6 +15,7 @@
  */
 
 import type { Wear } from "@/content/game";
+import type { Carry, Wear4 } from "@/lib/held";
 
 /** Ver.4 の島の印の置き場（`gameWalk/{WALK_ISLAND4}/walkers/{uid}`）。仮の名前（V-X07-6） */
 export const WALK_ISLAND4 = "balkansvfour";
@@ -43,22 +44,31 @@ export type WearIn4 = {
   x: number;
   y: number;
   s: number;
-  hold?: { kind: string; recipe?: string } | null;
+  /** 手に持つ絵（口の `Hold4`。料理 `{kind: "dish", recipe}`・珍品 `{kind: "rare", art}`・外食と名所 `{kind: "media", photo, …}`） */
+  hold?: { kind: string; recipe?: string; art?: string; photo?: string } | null;
 };
 
 /**
- * **描き手へ渡す着せ替え**（手に持つ料理と、連れて歩くペット。V-A02-1）。ペットは迎えた子の絵が島に在るときだけ
- * 足元について歩かせる。料理のほかの品（珍品・名所の写真・外食の料理）は、描き手が料理の絵しか手に持てないので渡さない。
+ * **描き手へ渡す着せ替え**（手に持つ品と、連れて歩くペット。V-A02-1）。ペットは迎えた子の絵が島に在るときだけ
+ * 足元について歩かせる。料理は今までどおり `dish`（島に絵の在る料理だけ）。料理のほかの品（珍品・外食・名所の写真）は
+ * `item` に、アラート・着せ替えの見本と同じ関数（`lib/held.ts` の `carryOf`。`ok.carry`）で決めた絵の道を渡す（2026-12-20 まで
+ * 料理のほかの品を捨てていて、着せ替えで持たせても島を歩く姿の手に出なかった）。
  * 歩いた距離は数えない・送らない（満腹度は時間でだけ減る。V-C08-6）。
  * @param w 口の着せ替え（無ければ null）
- * @param ok 島に絵があるか（ペットの id・料理の slug）
+ * @param ok 島に絵があるか（ペットの id・料理の slug）と、料理のほかの品の絵を決める関数（島の画面は `lib/held.ts` の
+ *   `carryOf` を渡す。このファイルは型のほかを import しない〈見張りが1枚で組み立てて読む〉ので、受け取って使う）
  * @return 描き手の着せ替え
  */
-export function wearOf4(w: WearIn4 | null | undefined, ok: { pet: (id: string) => boolean; dish: (slug: string) => boolean }): Wear | null {
+export function wearOf4(
+  w: WearIn4 | null | undefined,
+  ok: { pet: (id: string) => boolean; dish: (slug: string) => boolean; carry?: (raw: unknown) => Carry | null },
+): Wear4 | null {
   if (!w) return null;
   const recipe = w.hold?.kind === "dish" ? (w.hold.recipe ?? null) : null;
+  const other = w.hold && w.hold.kind !== "dish" && ok.carry ? ok.carry({ hold: w.hold, x: w.x, y: w.y, s: w.s }) : null;
   return {
     dish: recipe && ok.dish(recipe) ? recipe : null,
+    item: other ? { src: other.src, photo: other.photo } : null,
     x: w.x,
     y: w.y,
     s: w.s,

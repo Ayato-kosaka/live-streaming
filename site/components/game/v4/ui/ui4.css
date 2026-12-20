@@ -404,6 +404,10 @@
   text-align: center;
   box-shadow: 0 10px 30px rgba(12, 40, 52, 0.35);
   transform: translate(-50%, -50%);
+  /* 島民レベル 2 の札は8行あり、背の低いスマホ（高さ 664）では頭と「とじる」が画面のふちで切れていた。画面に収め、はみ出す分は札の中で送る */
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .u4-gain h2 { margin: 0 0 4px; color: var(--u4-head); font-size: 22px; font-weight: 900; }
 .u4-gain ul { display: grid; gap: 8px; margin: 12px 0 16px; padding: 0; list-style: none; }

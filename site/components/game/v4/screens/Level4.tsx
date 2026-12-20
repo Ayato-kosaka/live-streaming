@@ -15,16 +15,16 @@
  */
 
 import { useMemo, useState } from "react";
-import { UI_ART, gameSize } from "../../art";
-import { PLACES4 } from "../district";
+import { UI_ART } from "../../art";
 import { Help4 } from "../Help4";
 import { useOpened } from "../useOpened";
 import type { SendStep4 } from "../open4";
-import type { Feature4, Hobby4, LevelRow4, View4 } from "../api4";
+import type { Hobby4, LevelRow4, View4 } from "../api4";
 import { FullScreen4 } from "../ui/panel";
 import { Done4, Meter4 } from "../ui/state";
-import { BASIC4, MenuIcon4 } from "../Menu4";
-import { BIRD_FIRST4, BIRD_LINES4, HOBBY_LINE4, HOBBY_NAME4, TEACHER4, iconSrc4, personOf, placeArt4 } from "./table4";
+import { MenuIcon4 } from "../Menu4";
+import { FEATURE4 } from "./feature4";
+import { BIRD_FIRST4, BIRD_LINES4, HOBBY_LINE4, HOBBY_NAME4, TEACHER4, personOf } from "./table4";
 import "../ui/ui4.css";
 import "./screens4.css";
 
@@ -126,27 +126,6 @@ export default function Level4({
     </FullScreen4>
   );
 }
-
-/** メニューの基本の項目の名前（`Menu4.tsx` の `BASIC4`。字を書き写さない） */
-const basic = (id: string): string => BASIC4.find((b) => b.id === id)?.label ?? "";
-
-/**
- * 「使えるようになる機能」の名前と絵（鍵は `level.ts` の `FEATURES4`。VU-65）。施設は行き先の表の名前と場所の絵、
- * 画面はメニューのアイコンを使う（新しい絵を作らない）
- */
-const FEATURE4: Readonly<Record<Feature4, { name: string; art: string | null }>> = {
-  gather: { name: PLACES4.gather.name, art: placeArt4("gather") },
-  book: { name: "図鑑", art: gameSize("menu-book")?.src ?? null },
-  wear: { name: basic("wear"), art: iconSrc4("wear") },
-  store: { name: PLACES4.store.name, art: placeArt4("store") },
-  market: { name: PLACES4.market.name, art: placeArt4("market") },
-  recipe: { name: PLACES4.recipe.name, art: placeArt4("recipe") },
-  rest: { name: "休む場所", art: gameSize("hammam")?.src ?? null },
-  edit: { name: PLACES4.edit.name, art: placeArt4("edit") },
-  daily: { name: basic("daily"), art: iconSrc4("daily") },
-  buffs: { name: "アプリの棚", art: gameSize("store-shelf")?.src ?? null },
-  "pet-wear": { name: "ペットを連れて歩く", art: iconSrc4("wear") },
-};
 
 function LevelPage({ row, state, view }: { row: LevelRow4; state: "past" | "now" | "future"; view: View4 }) {
   const s = storyOf(row);
