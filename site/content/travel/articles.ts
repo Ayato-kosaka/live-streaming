@@ -19,6 +19,7 @@ import { ARTICLE as BELGRADE_MIC } from "./serbia/belgrade-mic";
 import { ARTICLE as BELGRADE_FORTRESS } from "./serbia/belgrade-fortress";
 import { ARTICLE as BELGRADE_BUS_STATION } from "./serbia/belgrade-bus-station";
 import { ARTICLE as BELGRADE_XMAS_MARKET } from "./serbia/belgrade-xmas-market";
+import { ARTICLE as BELGRADE_SAINT_SAVA } from "./serbia/belgrade-saint-sava";
 import { ARTICLE as SPLIT_STEAK } from "./croatia/split-steak";
 import { ARTICLE as BUCHAREST_SARMALE } from "./romania/bucharest-sarmale";
 import { ARTICLE as BUCHAREST_STARBUCKS } from "./romania/bucharest-starbucks";
@@ -150,6 +151,7 @@ const ARTICLES: Record<string, GuideArticle> = {
   "serbia/belgrade/fortress": BELGRADE_FORTRESS,
   "serbia/belgrade/bus-station": BELGRADE_BUS_STATION,
   "serbia/belgrade/xmas-market": BELGRADE_XMAS_MARKET,
+  "serbia/belgrade/saint-sava": BELGRADE_SAINT_SAVA,
   "croatia/split/steak": SPLIT_STEAK,
   "romania/bucharest/papanasi": BUCHAREST_PAPANASI,
   "north-macedonia/skopje/stray-cats": SKOPJE_STRAY_CATS,

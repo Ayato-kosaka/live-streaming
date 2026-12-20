@@ -801,7 +801,8 @@ function shortFoods(st, onlyGather, batch) {
  * - 作れなければ、足りない食材（shortFoods）のポイントのうち、いちばん近いものを採る
  * - 足りない食材のポイントが1つも出ていなくて、1皿でも作れれば作りに行く。作れなければ、出ているいちばん近いポイントを採る
  *   （代わりの採集）
- * 旅に出す・受け取るへは案内しない（`aim.ts` の isleActFits）ので、この課題のあいだは旅を回さない
+ * 旅に出す・受け取るへは案内しない（`aim.ts` の storyAsks が求めない。乗り場はふさがないが、案内に従う人は寄らない）ので、
+ * この課題のあいだは旅を回さない
  */
 function guidedCook(st) {
   const k = st.k, batch = stovesOf(k, st.persona.island.stoveTier);
