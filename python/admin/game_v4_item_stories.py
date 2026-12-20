@@ -16,8 +16,9 @@
 出さない（種類と手順の種類だけ）。**書かない。** Firestore は `readonly()` で包む。
 """
 
+import json
 import os
-import re
+import subprocess
 import sys
 import time
 from collections import Counter
@@ -33,20 +34,24 @@ BLOCKED = ("memory", "own", "wait", "reward", "quiz")
 LAST_MAIN = "c7"
 
 
-def _src(name: str) -> str:
-    with open(os.path.join(V4, name), encoding="utf-8") as f:
-        return f.read()
+_PROBE = """
+const m = await import(process.argv[1]);
+console.log(JSON.stringify(m.ITEM_STEPS4));
+"""
 
 
 def fixed_steps() -> dict:
-    """物語ごとの手順（`itemsteps.ts` の ITEM_STEPS4 と `items.ts` の ITEM_STEPS_BY_ID4）。**書き写さない。**"""
-    out = {}
-    for name in ("itemsteps.ts", "items.ts"):
-        for m in re.finditer(r'"((?:recipe|trip|dish|landmark|pet):[a-z0-9-]+)": \[(.*?)\]', _src(name), re.S):
-            out[m.group(1)] = re.findall(r'"([^"]+)"', m.group(2))
-    if len(out) < 10:
+    """物語ごとの手順（`itemsteps.ts` の ITEM_STEPS4。読み込みの無い1枚なので、node で型を剥がして import する。
+    **書き写さない・字で読まない。** ほったらかしパンは `items.ts` に在り、ここでは型の手順として数える（並ぶのは第3話のあと）。"""
+    out = subprocess.run(
+        ["node", "--experimental-strip-types", "--no-warnings", "--input-type=module", "-e", _PROBE,
+         os.path.join(V4, "itemsteps.ts")],
+        check=True, capture_output=True, text=True, timeout=60,
+    ).stdout
+    table = json.loads(out)
+    if not isinstance(table, dict) or len(table) < 10:
         raise SystemExit("物語の手順の表が読めません")
-    return out
+    return table
 
 
 def steps_of(story: str, fixed: dict) -> list:
