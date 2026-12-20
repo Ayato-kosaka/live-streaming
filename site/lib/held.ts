@@ -28,7 +28,7 @@
  * （`heldRect`・`containIn`・`WEAR_RANGE`）。連れて歩く子は、体の足もとの横に、持ち主の足の前へ少し重ねて立たせる（`petBox`）。
  * どちらを描くか（Ver.4 の写しか、いまの版の持つ料理か）は、名簿の1人ごとに `wearOf` が決める。
  */
-import { GAME_RECIPES, WEAR_RANGE, findPet } from "../content/game";
+import { GAME_RECIPES, WEAR_RANGE, findPet, type Wear } from "../content/game";
 
 import { heldRect, containIn, heldUnion, type Held, type Rect } from "./heldBox";
 export { heldRect, containIn, heldUnion };
@@ -123,6 +123,16 @@ export function carryOf(raw: unknown): Carry | null {
   if (!within(o.x, WEAR_RANGE.x) || !within(o.y, WEAR_RANGE.y) || !within(o.s, WEAR_RANGE.s)) return null;
   return { src, photo, x: o.x, y: o.y, s: o.s };
 }
+
+/**
+ * 島を歩く姿（描き手 `components/game/scene.ts`）に渡す、**料理のほかの手に持つ品**（珍品・外食・名所の写真）。
+ * 絵の道と写真かどうかは `carryOf` の答えのまま（アラート・着せ替えの見本と同じ1枚）。写真は描き手が白い縁の1枚にする
+ * （縁の幅は `PHOTO_EDGE`・`PHOTO_EDGE_BOTTOM`。アラートと同じ）。料理は今までどおり `Wear.dish` で渡す
+ */
+export type WearItem = { src: string; photo: boolean };
+
+/** 描き手に渡す着せ替え（料理と連れて歩く子に、料理のほかの品を足したもの） */
+export type Wear4 = Wear & { item?: WearItem | null };
 
 /** いまの版の持つ料理（`heldOf` を通したもの）を、手に持つ品の形にする（描き方は前と同じ1枚） */
 export function carryOfHeld(h: Held | null): Carry | null {
