@@ -775,16 +775,68 @@ add("IQ-3 クッキングの段の終わりは K-77 の回数（n:cook:N。は�
   return true;
 });
 
-add("IQ-4 導入クエストだけで3つ目の趣味（選ぶ段）まで届き、その先の段には届かない（4つ目から先はデイリーの島民経験値。V-A05-3・J-2）", (env) => {
-  const {s, log} = walkIntro(env, quiet(env), "gourmet", ctx(), false);
+add("IQ-4 導入クエストの段1・段2 を全部終えても、3つ目の趣味（選ぶ段）には届かない。足りない島民経験値はデイリーで貯め、届いたら選べて、その先の段には届かない（導入クエストを終えることと島民レベルが上がることを同じにしない。決定の記録 0102・V-A05-3）", (env) => {
+  let {s} = walkIntro(env, quiet(env), "gourmet", ctx(), false);
   const u = env.K["K-03"];
+  const two = env.K["K-77"].filter((x) => x.stage <= 2);
+  need(two.every((x) => s.intro.done[x.ev] !== undefined), "段1・段2 の手順を残した");
   const lv = env.lv.residentLevel(s.residentXp);
-  need(lv >= u.choice && s.hobbies.gourmet?.by === "choice", `導入クエストだけで Lv${lv}・選ぶ段に届かない`);
-  need(lv < u.remaining && !s.hobbies.photo && !s.hobbies.pet, `導入クエストだけで Lv${lv}・4つ目が開いた`);
-  need(log.every((x) => x.done) && log.length < env.K["K-77"].length, "届く手順を残した・全部終えた");
-  const nx = env.lv.introNext(s);
-  need(nx && env.en.view4(s, ctx(), env.reg).intro.step.reachable === false, "届かない段の手順を届くと出した");
+  need(lv >= u.cook && lv < u.choice && !s.hobbies.gourmet && !s.hobbies.photo,
+    `導入クエストだけで Lv${lv}・選ぶ段に届いた（デイリーで貯める分が無い）`);
+  need(env.lv.choosable(s, ctx().world).length === 0, "島民レベルが足りないのに選べる");
+  need(env.en.view4(s, ctx(), env.reg).intro.step.reachable === false, "届かない段の手順を届くと出した");
   need(s.daily.tasks.length === 0, "デイリーを使った（見本の前提）");
+  /* 足りない分は、デイリー（K-06）の1日の件数（K-05）の内で貯まる */
+  const per = env.K["K-06"].xp;
+  const n = Math.ceil((env.lv.levelFloor(u.choice) - s.residentXp) / per);
+  need(n >= 1 && n <= env.K["K-05"], `足りない分がデイリー ${n} 件`);
+  env.lv.gainResident(s, n * per);
+  env.lv.syncUnlocks(s, ctx().world, ctx().now);
+  s = drive(env, s, [{type: "choose", hobby: "gourmet"}], ctx());
+  const lv2 = env.lv.residentLevel(s.residentXp);
+  need(s.hobbies.gourmet?.by === "choice", "デイリーで届いたのに選べない");
+  need(lv2 < u.remaining && !s.hobbies.photo && !s.hobbies.pet, `Lv${lv2}・4つ目が開いた`);
+  return true;
+});
+
+add("IQ-6 料理の回数を決め直しても、いまのプレイヤーは詰まらず、二重に進まない: 前の回数（n:cook:25）で終えた人に新しい回数の手順を出さず島民経験値を2度付けない。途中の人は、新しい回数に届いていれば次の行動で1度だけ終える（決定の記録 0102）", (env) => {
+  const st = env.K["K-77"].find((x) => countOf(x.ev)?.hobby === "cook");
+  const N = countOf(st.ev).n;
+  need(N < 25, `見本の前提: 料理の回数 ${N} が前の 25回より少ない`);
+  const before = (x) => x.stage < st.stage || (x.stage === st.stage && env.K["K-77"].indexOf(x) < env.K["K-77"].indexOf(st));
+  const seed = (cooks, doneOld) => {
+    const s = quiet(env);
+    const done = {};
+    let xp = 0;
+    for (const x of env.K["K-77"].filter(before)) { done[x.ev] = T0; xp += x.xp; }
+    if (doneOld) { done["n:cook:25"] = T0; xp += 360; }
+    const seen = {};
+    for (const x of env.K["K-77"].filter(before)) if (!countOf(x.ev)) seen[x.ev] = 1;
+    seen.cook = cooks;
+    s.intro = {done, seen};
+    env.lv.gainResident(s, xp);
+    env.lv.syncUnlocks(s, ctx().world, ctx().now);
+    return s;
+  };
+  /* 前の25回で終えた人: 新しい回数の手順を出さない・島民経験値が増えない */
+  let a = seed(25, true);
+  need(env.lv.introNext(a)?.ev !== st.ev, `25回で終えた人に「${st.label}」をもう一度出した`);
+  const xa = a.residentXp;
+  a = drive(env, a, [ev("cook")]);
+  need(a.residentXp === xa && a.intro.done[st.ev] === undefined, `25回で終えた人に島民経験値をもう一度付けた（${a.residentXp - xa}）`);
+  /* 途中で、新しい回数より多く作っていた人（12回）: 次の行動で1度だけ終える */
+  let b = seed(12, false);
+  const xb = b.residentXp;
+  b = drive(env, b, [ev("eat")]);
+  need(b.intro.done[st.ev] !== undefined && b.residentXp - xb === st.xp, `途中の人が新しい回数で終えない（+${b.residentXp - xb}）`);
+  const xb2 = b.residentXp;
+  b = drive(env, b, [ev("cook"), ev("cook")]);
+  need(b.residentXp === xb2, "途中の人に2度付けた");
+  /* 新しい回数に届いていない人（3回）: 詰まらず、新しい回数で終える */
+  let c = seed(3, false);
+  const xc = c.residentXp;
+  c = drive(env, c, Array.from({length: N - 3}, () => ev("cook")));
+  need(c.intro.done[st.ev] !== undefined && c.residentXp - xc === st.xp, `届いていない人が新しい回数で終えない（+${c.residentXp - xc}）`);
   return true;
 });
 
@@ -1251,7 +1303,7 @@ const breaks = {
   "lv-entry": {why: "数える行動のたびに島民経験値を足す（入口を増やす）",
     patches: B("game/v4/engine", "(0, level_1.noteEvent)(s, ev);",
       "(0, level_1.noteEvent)(s, ev); (0, level_1.gainResident)(s, 1);"),
-    red: ["LV-3", "IQ-1", "IQ-3", "DL-5", "UN-5"]},
+    red: ["LV-3", "IQ-1", "IQ-3", "DL-5", "UN-5", "IQ-6"]},
   "un-order": {why: "選ぶ段で残りも開く",
     patches: B("game/v4/level", "if (c && lv >= u.remaining)", "if (c && lv >= u.choice)"),
     red: ["UN-1", "IQ-4", "UN-5"]},
@@ -1278,21 +1330,26 @@ const breaks = {
     red: ["IQ-1"]},
   "iq-seen": {why: "先にやってあった行動を数えない",
     patches: B("game/v4/level", "if (!cap)\n            continue;", "continue;"),
-    red: ["IQ-1", "IQ-2", "IQ-3", "IQ-4", "LV-3", "UN-5"]},
+    red: ["IQ-1", "IQ-2", "IQ-3", "IQ-4", "LV-3", "UN-5", "IQ-6"]},
   "iq-cond": {why: "段の終わりの回数の条件を読まない（全部1度の行動として読む）",
     patches: B("game/v4/level", "/^n:([a-z]+):(\\d+)$/", "/^$/"),
-    red: ["IQ-1", "IQ-3", "IQ-4", "LV-3", "UN-5"]},
+    red: ["IQ-1", "IQ-3", "IQ-4", "LV-3", "UN-5", "IQ-6"]},
   "iq-count": {why: "回数の条件を1度の行動として数える（1回で終える）",
     patches: B("game/v4/level", "need: c.n }", "need: 1 }"),
-    red: ["IQ-1", "IQ-3", "UN-5"]},
+    /* 料理の回数を10回にしてから（決定の記録 0102）、1回で終えても30分の型の開く日は線の内に残る（UN-5 は赤くならない） */
+    red: ["IQ-1", "IQ-3"]},
+  "iq-renum": {why: "回数の条件の手順を、いまの回数の鍵（n:cook:10）で終えた記録だけで読む（前の回数で終えた人にもう一度出す）",
+    patches: B("game/v4/level", "    if (c.kind !== \"count\")\n        return false;\n    return Object.keys(done)",
+      "    if (c.kind !== \"count\" || true)\n        return false;\n    return Object.keys(done)"),
+    red: ["IQ-6"]},
   "iq-xp": {why: "手順を終えても島民経験値を付けない",
     patches: B("game/v4/level", "gainResident(s, st.xp)", "gainResident(s, 0)"),
-    red: ["IQ-1", "IQ-2", "IQ-3", "IQ-4", "UN-5"]},
+    red: ["IQ-1", "IQ-2", "IQ-3", "IQ-4", "UN-5", "IQ-6"]},
   "dl-twice": {why: "同じ日でもデイリーを作り直す",
     patches: B("game/v4/daily", "if (s.daily && s.daily.day === (0, day_1.day4)(now))", "if (false)"),
     /* 作り直すと進みが消えるので、デイリーと導入の進みを読む確かめも赤くなる。デイリーが5件（K-05。2026-12-12）になってから、
        段の終わりの条件を歩く IQ-3 も赤くなる */
-    red: ["DL-1", "DL-2", "DL-5", "IQ-1", "IQ-3", "IQ-4", "OP-2", "OP-5"]},
+    red: ["DL-1", "DL-2", "DL-5", "IQ-1", "IQ-3", "IQ-4", "OP-2", "OP-5", "IQ-6"]},
   "dl-day": {why: "日の区切りを、いまのゲームの朝4時にする（K-76 を読まない）",
     patches: B("game/v4/day", "k_gen_1.K[\"K-76\"].hourJst * 3600000", "4 * 3600000"),
     red: ["DL-2"]},

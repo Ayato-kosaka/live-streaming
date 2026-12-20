@@ -22,7 +22,7 @@
 
 import { useState } from "react";
 import type { Api4, StoryStep4, Stepped4, Story4, View4 } from "./api4";
-import { STORY_WHY, goLead, guideAct } from "./story/script";
+import { STORY_WHY, goLead, guideAct, waitChooseLine } from "./story/script";
 import { stepOf, storyLabel } from "./story/items";
 import { waitLeft } from "./story/left";
 import Talk, { Say } from "./story/Talk";
@@ -186,7 +186,7 @@ export default function StoryBench({ v, busy, setBusy, api, setView }: Props) {
       ) : !s.ready ? (
         <div className="st4-chap is-wait">
           <p className="st4-ch">{storyLabel(s.chapter)}</p>
-          <p className="lv4-sub">{s.level !== null ? `島民レベル ${s.level} になると始まります。` : "前の話を読み終えると始まります。"}</p>
+          <p className="lv4-sub">{s.chooseAt ? `${waitChooseLine(s.chooseAt)}。` : s.level !== null ? `島民レベル ${s.level} になると始まります。` : "前の話を読み終えると始まります。"}</p>
         </div>
       ) : null}
 

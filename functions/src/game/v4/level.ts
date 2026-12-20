@@ -467,13 +467,32 @@ export function seenCap(ev: string): number {
 }
 
 /**
+ * 手順を終えたか（`intro.done`）。**回数の条件の手順は、同じ趣味の回数の手順を前の回数で終えた記録も、
+ * 終えたと読む。** 記録の鍵は K-77 の `ev`（`n:cook:25`）なので、回数を決め直すと鍵が変わる。2026-12-20 に
+ * 料理を 25回から10回にしたとき（決定の記録 0102）、25回で終えた人に10回の手順をもう一度出して島民経験値を
+ * 2度付けない。
+ * @param {Life4} s 書類
+ * @param {IntroStep} st 手順
+ * @return {boolean} 終えていれば true
+ */
+export function introDone(s: Life4, st: IntroStep): boolean {
+  const done = s.intro?.done ?? {};
+  if (done[st.ev] !== undefined) return true;
+  const c = condOf(st.ev);
+  if (c.kind !== "count") return false;
+  return Object.keys(done).some((k) => {
+    const o = condOf(k);
+    return o.kind === "count" && o.hobby === c.hobby && done[k] !== undefined;
+  });
+}
+
+/**
  * 次に出す手順（並びの順で、まだ終えていない最初の1つ。全部終えていれば null）。
  * @param {Life4} s 書類
  * @return {IntroStep | null} 手順
  */
 export function introNext(s: Life4): IntroStep | null {
-  const done = s.intro?.done ?? {};
-  return introSteps().find((st) => done[st.ev] === undefined) ?? null;
+  return introSteps().find((st) => !introDone(s, st)) ?? null;
 }
 
 /**

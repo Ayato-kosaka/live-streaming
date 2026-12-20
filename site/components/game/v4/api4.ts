@@ -128,6 +128,8 @@ export type Story4 = {
   level: number | null;
   /** いまのメインの章のいまの手順 */
   step: StoryStep4 | null;
+  /** 「つぎの趣味を選ぶ」が島民レベルを待っているなら、選べるようになる島民レベル（決定の記録 0102。古い口は返さない） */
+  chooseAt?: number | null;
   /** 始まっていて、まだ終えていない章（パンを含む）と、それぞれのいまの手順 */
   open: StoryStep4[];
   /** 終えた章 */
