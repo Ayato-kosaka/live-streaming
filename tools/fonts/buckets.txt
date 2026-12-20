@@ -146,13 +146,13 @@
 700	travel/romania/bucharest/xmas-market	387字	37KB	travel/romania/bucharest/xmas-market
 900	travel/romania/bucharest/xmas-market	387字	36KB	travel/romania/bucharest/xmas-market
 400	travel/serbia/belgrade/saint-sava	426字	43KB	travel/serbia/belgrade/saint-sava
-700	travel/serbia/belgrade/saint-sava	378字	35KB	travel/serbia/belgrade/saint-sava
+700	travel/serbia/belgrade/saint-sava	386字	37KB	travel/serbia/belgrade/saint-sava
 900	travel/serbia/belgrade/saint-sava	386字	35KB	travel/serbia/belgrade/saint-sava
 400	travel/croatia/dubrovnik	914字	137KB	travel/croatia/dubrovnik
-700	travel/croatia/dubrovnik	573字	73KB	travel/croatia/dubrovnik
+700	travel/croatia/dubrovnik	574字	73KB	travel/croatia/dubrovnik
 900	travel/croatia/dubrovnik	549字	67KB	travel/croatia/dubrovnik
 400	travel/croatia/split	837字	123KB	travel/croatia/split
-700	travel/croatia/split	561字	72KB	travel/croatia/split
+700	travel/croatia/split	562字	72KB	travel/croatia/split
 900	travel/croatia/split	534字	64KB	travel/croatia/split
 400	travel/croatia/split/steak	428字	44KB	travel/croatia/split/steak
 700	travel/croatia/split/steak	377字	35KB	travel/croatia/split/steak
