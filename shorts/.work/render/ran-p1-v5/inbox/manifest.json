@@ -1,0 +1,34 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "render__ran-p1-v5",
+ "mode": "render",
+ "dest": "render/ran-p1-v5/inbox",
+ "video": null,
+ "channel": null,
+ "request": "shorts/render/ran-p1-v5.json",
+ "status": "ok",
+ "stages": {
+  "render": "ok"
+ },
+ "counts": {
+  "files": 1
+ },
+ "bytes": {
+  "plain": 4024,
+  "tar_gz": 1901,
+  "encrypted": 1904
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1904,
+   "sha256": "8191e030633ec11c986e2663bfa8704cd9cd05cc214c2c17a51ab93af1fae204"
+  }
+ ],
+ "hmac_sha256": "0704bd4c40252b637092516e70751b9fc0d687e12e2ca2dfc821a922c15d8778",
+ "pubkey_sha256": "6a70885f167d1b89fbc2c4f645124ef6a902894d9c24ea70c878516e29a3cd64",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": null,
+ "created_at": "2026-12-20T18:52:18+00:00",
+ "nonce": "862bb1eb30bb403c8ca6c7e1"
+}
