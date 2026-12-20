@@ -181,6 +181,7 @@ export function bagStart(story: StoryNow | null | undefined, dishes: readonly st
  * **板の中の操作で帯の手順が進んだあと、板を閉じて島に戻すか。**
  * - 次の手順が思い出の場面（旅に出した直後の第2話・食べ歩きの第5話・2度目の旅の第6話）→ 閉じる（場面は島の上に出る）
  * - 終えた手順が、板でする手順（食べる）→ 閉じる（次の手順の帯と決めるボタンが島に出る）
+ * - 終えた手順が、建物に入って済んだ歩く手順 → 閉じない（入った店で、これから買い物をする）
  * - ほか（料理を作り終えた・画面を開いた…）→ 閉じない（遊んでいる板をふさがない）
  * @param prev 操作の前の物語の欄
  * @param next 操作の後の物語の欄
@@ -188,8 +189,11 @@ export function bagStart(story: StoryNow | null | undefined, dishes: readonly st
  */
 export function closeAfter(prev: StoryNow | null | undefined, next: StoryNow | null | undefined): boolean {
   const a = prev ? bandStep(prev) : null;
-  const b = next ? bandStep(next) : null;
+  /* 口の答えは追う物語を持たないので、前の欄の選びを当てて比べる（`follow.ts`） */
+  const b = next ? bandStep(prev?.follow && !next.follow ? { ...next, follow: prev.follow } : next) : null;
   if (!a || !b || (a.chapter === b.chapter && a.step === b.step)) return false;
+  /* 建物に入って済んだ歩く手順（`aim.ts` の `enteredGo`）のあとは閉じない。入った店で買い物をする前に板が閉じる */
+  if (a.step.startsWith("go:")) return false;
   if (kindOf(b.step) === "memory") return true;
   return Object.hasOwn(BOARD_STEP, a.step);
 }

@@ -16,6 +16,7 @@
 import { Fragment, useState } from "react";
 import { recipeStart, tripStart } from "../../story/now";
 import { boughtOf } from "../../story/bought";
+import { writeFollow } from "../../story/follow";
 import { recipeBySlug } from "@/content/recipes";
 import { dishPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
@@ -127,7 +128,8 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
             ) : (
               <p className="pl4-empty">いま並んでいるものは、ぜんぶ持っているよ。{s.more}</p>
             )}
-            <Bought4 rows={bought[s.kind]} label={`${s.title}（準備中）`} />
+            {/* 「物語を見る」は追う物語にして島に戻る（左上の札がその物語の次にすることを出す。VU-62） */}
+            <Bought4 rows={bought[s.kind]} label={`${s.title}（準備中）`} onStory={(story) => (writeFollow(story), onBack())} />
           </Fragment>
         ))
       )}

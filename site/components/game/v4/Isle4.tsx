@@ -46,6 +46,8 @@ import "../game.css";
 import "./level4.css";
 import "./isle4.css";
 
+import { withFollow } from "./story/follow";
+import { useFollow } from "./story/useFollow";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -278,7 +280,13 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const signedOut = guestMock || (!mock && auth.user === null);
   const token = useCallback(async () => (mock ? "mock" : auth.token()), [mock, auth]);
   const api = useMemo(() => realApi4(token), [token]);
-  const [view, setView] = useState<View4 | null>(() => (guestMock ? null : ((props.first as View4 | null) ?? null)));
+  const [view0, setView] = useState<View4 | null>(() => (guestMock ? null : ((props.first as View4 | null) ?? null)));
+  /* 追う物語（端末に保存した選び。帯・印・決めるボタン・「いまやること」が同じ1つを指す。`story/follow.ts`。VU-62） */
+  const follow = useFollow();
+  const view = useMemo(() => {
+    const story = withFollow(view0?.story, follow);
+    return view0 && story && story !== view0.story ? { ...view0, story } : view0;
+  }, [view0, follow]);
   const [why, setWhy] = useState<string | null>(null);
   const viewRef = useRef(view);
   viewRef.current = view;

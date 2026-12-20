@@ -131,6 +131,8 @@
 .pl4-bought-tag { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--u4-ground-2); color: var(--u4-head); font-size: 13px; font-weight: 900; }
 .pl4-bought-line { color: var(--u4-main); font-size: 14px; font-weight: 800; line-height: 1.4; }
 .pl4-bought + .pl4-h { margin-top: 20px; }
+.pl4-bought-row .pl4-pick-t { flex: 1 1 auto; min-width: 0; }
+.pl4-bought-go { flex: none; min-height: 44px; padding: 0 14px; font-size: 14px; }
 
 /* 札（買う・売るなど）の下の格子のすき間 */
 .pl4 .u4-tabs { margin-top: 2px; }

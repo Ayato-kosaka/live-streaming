@@ -633,3 +633,49 @@ body:has(.st4-isle.is-talk) .gi-atlas {
     animation: none;
   }
 }
+
+/* 帯の題と補足（どの物語の・どこで・いくつ。VU-62）。題は字の上、補足は字の下に小さく */
+.play-band.st4-band p {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.st4-band-t,
+.st4-band-h {
+  display: block;
+  font-size: var(--fs-note);
+  font-weight: 700;
+  color: var(--ink-2, #5b4a36);
+  line-height: 1.35;
+}
+.st4-band-more {
+  font-weight: 600;
+}
+
+/* 追う物語の一覧（帯を押すと出る。VU-62） */
+.st4-follow {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+.st4-follow .lv4-btn {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 48px;
+  text-align: left;
+}
+.st4-follow .lv4-btn span {
+  font-size: var(--fs-note);
+  font-weight: 600;
+}
+.st4-need {
+  margin: 6px 0 8px;
+  font-size: var(--fs-note);
+  font-weight: 700;
+  line-height: 1.5;
+}

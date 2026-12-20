@@ -47,6 +47,8 @@
  */
 
 import {itemCount4} from "./bag";
+import {GATHER_FOODS} from "./gather";
+import {saleFoods4} from "./shop";
 import {bookKind4, firstDex, type BookPart4} from "./book";
 import {giveRecipe, recipe4} from "./cook";
 import {
@@ -803,7 +805,55 @@ export type StoryStep4 = {
   progress?: {n: number; need: number};
   /** 3択の問いなら、選択肢（**正解は返さない**） */
   choices?: readonly string[];
+  /**
+   * 品をそろえる手順なら、要る食材ごとの数・持っている数・手に入れ方（`store` 売店で買う・`pick` 拾う・`shake` 揺する・
+   * `dig` 掘る・`trip` 旅で持ち帰る）。画面は「小麦 1/2（売店で買う・拾う）」と出す（手順の文だけでは、何をいくつ・どこで
+   * そろえるかが分からなかった。オーナー 2026-12-20。記録 #394）。足した欄で、前の画面は読まない
+   */
+  needs?: OwnNeed4[];
 };
+
+/** 品をそろえる手順の、要る食材1つ */
+export type OwnNeed4 = {food: string; n: number; have: number; at: NeedAt4[]};
+/** 食材の手に入れ方 */
+export type NeedAt4 = "store" | "pick" | "shake" | "dig" | "trip";
+
+/**
+ * 食材の手に入れ方（売店で売っているか・採集の場所で採れるか。どちらでもなければ旅で持ち帰る）。
+ * @param {string} food 食材
+ * @return {NeedAt4[]} 手に入れ方
+ */
+export function needAt4(food: string): NeedAt4[] {
+  const out: NeedAt4[] = [];
+  if (saleFoods4().includes(food)) out.push("store");
+  for (const g of [...GATHER_FOODS.pick, ...GATHER_FOODS.shake]) {
+    if (g.food === food && !out.includes(g.verb)) out.push(g.verb);
+  }
+  return out.length ? out : ["trip"];
+}
+
+/**
+ * 品をそろえる手順の、要る食材の一覧（`own:<食材>:<n>` と `own:recipe:<料理>`。読めない手順は null）。
+ * @param {Life4} s 書類
+ * @param {string} step 手順の id
+ * @return {OwnNeed4[] | null} 一覧
+ */
+export function needsOf4(s: Life4, step: string): OwnNeed4[] | null {
+  const slug = ownRecipeOf(step);
+  const pairs: [string, number][] = [];
+  if (slug !== null) {
+    const r = recipe4(slug);
+    if (!r) return null;
+    pairs.push(...Object.entries(r.uses));
+  } else {
+    const o = ownOf(step);
+    if (!o) return null;
+    pairs.push([o.key.slice(2), o.n]);
+  }
+  return pairs.map(([food, n]) => ({
+    food, n, have: itemCount4(s, "", `m:${food}`), at: needAt4(food),
+  }));
+}
 
 /** 画面に返す `story` 欄 */
 export type StoryView4 = {
@@ -849,6 +899,10 @@ function stepView(s: Life4, ch: Chapter4): StoryStep4 | null {
   if (k === "quiz") {
     const q = STORY_QUIZ[argOf(st)];
     if (q) out.choices = [...q.choices];
+  }
+  if (k === "own") {
+    const needs = needsOf4(s, st);
+    if (needs) out.needs = needs;
   }
   return out;
 }

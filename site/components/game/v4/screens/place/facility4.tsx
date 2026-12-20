@@ -188,7 +188,12 @@ export function PickBar4({ art, name, sub, action, extra }: { art: string | null
  * @param rows 品（絵・名前・次にすること）
  * @param label 読み上げの見出し
  */
-export function Bought4({ rows, label }: { rows: readonly { id: string; art: string | null; name: string; line: string | null }[]; label: string }) {
+export function Bought4({ rows, label, onStory }: {
+  rows: readonly { id: string; art: string | null; name: string; line: string | null; story?: string }[];
+  label: string;
+  /** 「物語を見る」（図鑑。押すと左上の札がその物語の次にすることを出す。VU-62）。無ければボタンを出さない */
+  onStory?: (story: string) => void;
+}) {
   if (!rows.length) return null;
   return (
     <ul className="pl4-bought" aria-label={label}>
@@ -202,6 +207,11 @@ export function Bought4({ rows, label }: { rows: readonly { id: string; art: str
             </b>
             {r.line ? <span className="pl4-bought-line">つぎは「{r.line}」</span> : null}
           </span>
+          {onStory && r.story ? (
+            <button type="button" className="u4-btn pl4-bought-go" data-story={r.story} onClick={() => onStory(r.story!)}>
+              物語を見る
+            </button>
+          ) : null}
         </li>
       ))}
     </ul>

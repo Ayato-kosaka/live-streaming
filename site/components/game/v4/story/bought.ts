@@ -16,8 +16,8 @@ import { stepOf } from "./items";
 /** 準備中の行の札の字 */
 export const BOUGHT_WORD = "準備中";
 
-/** 買って、まだ使えない中身1つ（`line` は次にすることの1行。決まらなければ null） */
-export type Bought = { id: string; line: string | null };
+/** 買って、まだ使えない中身1つ（`line` は次にすることの1行。決まらなければ null。`story` は物語の id。図鑑の「物語を見る」が追う物語にする） */
+export type Bought = { id: string; line: string | null; story: string };
 
 /** ここが読む物語の欄（口の `story` のうち、始めた中身・終えた章・いまの手順） */
 export type BoughtStory = {
@@ -58,7 +58,7 @@ export function boughtOf(story: BoughtStory | null | undefined, kind: "recipe" |
     const id = sid.slice(head.length);
     if (out.some((b) => b.id === id)) continue;
     const st = story.open.find((x) => x.chapter === sid);
-    out.push({ id, line: st ? boughtLine(st, now) : null });
+    out.push({ id, line: st ? boughtLine(st, now) : null, story: sid });
   }
   return out;
 }
