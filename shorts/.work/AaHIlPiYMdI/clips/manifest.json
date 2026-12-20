@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "AaHIlPiYMdI__clips",
+ "mode": "clips",
+ "dest": "AaHIlPiYMdI/clips",
+ "video": "AaHIlPiYMdI",
+ "channel": null,
+ "request": "shorts/requests/clips-AaHIlPiYMdI-rx1220.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1267,
+  "tar_gz": 1064,
+  "encrypted": 1072
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1072,
+   "sha256": "d05ae095318c73e262eea6a8ba90fedad82cac18f5e3bef99f531397743cdef3"
+  }
+ ],
+ "hmac_sha256": "ae987362a3b63512ceb15dc89424b512da420b100980e5f7101d526897ab91f9",
+ "pubkey_sha256": "6a70885f167d1b89fbc2c4f645124ef6a902894d9c24ea70c878516e29a3cd64",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50652387410",
+ "created_at": "2026-12-20T16:59:20+00:00"
+}
