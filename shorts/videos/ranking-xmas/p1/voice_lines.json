@@ -1,0 +1,119 @@
+[
+ {
+  "key": "p1/01",
+  "plan": "p1",
+  "n": 1,
+  "caption": "脱サラ海外旅ライバーが選ぶ、バルカンのクリスマスマーケットランキング！",
+  "emotion": "excited",
+  "tts_text": "[excited]脱サラ海外旅ライバーが選ぶ、バルカンのクリスマスマーケットランキング！",
+  "bytes": 114
+ },
+ {
+  "key": "p1/02",
+  "plan": "p1",
+  "n": 2,
+  "caption": "冬のバルカン半島で、4つの街のクリスマスマーケットを回ったで。",
+  "emotion": "happy",
+  "tts_text": "[happy]冬のバルカン半島で、4つの街のクリスマスマーケットを回ったで。",
+  "bytes": 98
+ },
+ {
+  "key": "p1/03",
+  "plan": "p1",
+  "n": 3,
+  "caption": "4位は、ルーマニアのティミショアラ！",
+  "emotion": "excited",
+  "tts_text": "[excited]4位は、ルーマニアのティミショアラ！",
+  "bytes": 61
+ },
+ {
+  "key": "p1/04",
+  "plan": "p1",
+  "n": 4,
+  "caption": "10時間のバスで着いたら、朝からイルミネーションが点いてた。",
+  "emotion": "surprised",
+  "tts_text": "[surprised]10時間のバスで着いたら、朝からイルミネーションが点いてた。",
+  "bytes": 97
+ },
+ {
+  "key": "p1/06",
+  "plan": "p1",
+  "n": 6,
+  "caption": "街並みはドイツの田舎町みたいで、かわいらしい。",
+  "emotion": "happy",
+  "tts_text": "[happy]街並みはドイツの田舎町みたいで、かわいらしい。",
+  "bytes": 76
+ },
+ {
+  "key": "p1/07",
+  "plan": "p1",
+  "n": 7,
+  "caption": "3位は、セルビアのベオグラード！",
+  "emotion": "excited",
+  "tts_text": "[excited]3位は、セルビアのベオグラード！",
+  "bytes": 55
+ },
+ {
+  "key": "p1/08",
+  "plan": "p1",
+  "n": 8,
+  "caption": "マーケットの中に、でっかいアイススケート場まであった。",
+  "emotion": "surprised",
+  "tts_text": "[surprised]マーケットの中に、でっかいアイススケート場まであった。",
+  "bytes": 92
+ },
+ {
+  "key": "p1/09",
+  "plan": "p1",
+  "n": 9,
+  "caption": "このツリー、本物かなと見てみたら、本物のモミの木やった。",
+  "emotion": "happy",
+  "tts_text": "[happy]このツリー、本物かなと見てみたら、本物のモミの木やった。",
+  "bytes": 91
+ },
+ {
+  "key": "p1/10",
+  "plan": "p1",
+  "n": 10,
+  "caption": "2位は、ブルガリアのソフィア！",
+  "emotion": "excited",
+  "tts_text": "[excited]2位は、ブルガリアのソフィア！",
+  "bytes": 52
+ },
+ {
+  "key": "p1/11",
+  "plan": "p1",
+  "n": 11,
+  "caption": "ここはブルガリアでいちばん大きいマーケット。",
+  "emotion": "happy",
+  "tts_text": "[happy]ここはブルガリアでいちばん大きいマーケット。",
+  "bytes": 73
+ },
+ {
+  "key": "p1/12",
+  "plan": "p1",
+  "n": 12,
+  "caption": "そして1位は、ルーマニアのブカレスト！",
+  "emotion": "excited",
+  "tts_text": "[excited]そして1位は、ルーマニアのブカレスト！",
+  "bytes": 64
+ },
+ {
+  "key": "p1/14",
+  "plan": "p1",
+  "n": 14,
+  "caption": "中は遊園地みたいで、しかも入場は無料やった。",
+  "emotion": "happy",
+  "tts_text": "[happy]中は遊園地みたいで、しかも入場は無料やった。",
+  "bytes": 73
+ },
+ {
+  "key": "p1/16",
+  "plan": "p1",
+  "n": 16,
+  "caption": "みんなが行ったクリスマスマーケットは、どこが一番やった？",
+  "emotion": "curious",
+  "tts_text": "[curious]みんなが行ったクリスマスマーケットは、どこが一番やった？",
+  "bytes": 93
+ }
+]
