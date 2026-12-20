@@ -271,7 +271,7 @@ function check(m, text) {
     ok("wired", l.includes('choices.length > 1 ? open({ kind: "follow" })'), "帯を押しても、追う物語の一覧が出ない");
     ok("wired", l.includes("const entered = story && board !== null ? enteredGo(story, board) : null;"), "建物に入っても、歩く手順を送らない");
     ok("wired", l.includes("const ownSt = story && near && board === null && !shown ? ownReady(story) : null;"), "品がそろっても、品をそろえる手順を送らない");
-    ok("wired", l.includes("{bandHint ? <small className=\"st4-band-h\">{bandHint}</small> : null}"), "帯に補足が出ない");
+    ok("wired", l.includes('{bandHint ? <small className="st4-band-h">{bandHint}</small> : null}'), "帯に補足が出ない");
   }
   return bad;
 }

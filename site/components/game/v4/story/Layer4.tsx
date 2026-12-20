@@ -822,11 +822,16 @@ export default function Layer4(host: StoryHostFace4) {
           onClick={() => (choices.length > 1 ? open({ kind: "follow" }) : setRouteN((n) => n + 1))}
         >
           <img src="/tip/bird-s.webp" alt="" width={34} height={34} />
-          <p>
-            {bandTitle ? <small className="st4-band-t">{bandTitle}{choices.length > 1 ? <span className="st4-band-more">（ほか{choices.length - 1}つ）</span> : null}</small> : null}
-            {band.text}
+          <span className="st4-band-col">
+            {bandTitle ? (
+              <small className="st4-band-t">
+                {bandTitle}
+                {choices.length > 1 ? <span className="st4-band-more">（ほか{choices.length - 1}つ）</span> : null}
+              </small>
+            ) : null}
+            <p>{band.text}</p>
             {bandHint ? <small className="st4-band-h">{bandHint}</small> : null}
-          </p>
+          </span>
           {band.n ? <b className="st4-band-n">{band.n}</b> : null}
         </button>
       ) : null}

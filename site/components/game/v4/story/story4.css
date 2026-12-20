@@ -635,10 +635,12 @@ body:has(.st4-isle.is-talk) .gi-atlas {
 }
 
 /* 帯の題と補足（どの物語の・どこで・いくつ。VU-66）。題は字の上、補足は字の下に小さく */
-.play-band.st4-band p {
+.st4-band-col {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 .st4-band-t,
 .st4-band-h {
