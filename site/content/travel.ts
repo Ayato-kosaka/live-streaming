@@ -371,6 +371,8 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "croatia", city: "split", slug: "steak", crumb: "ステーキ" },
   /* ブカレストで名物の揚げパンケーキ、パパナシを食べてきた【2026年12月】（F-097。パパナシのショートの行き先。制作 #1667。クスクスと同じ型）。街の面はもう公開 */
   { country: "romania", city: "bucharest", slug: "papanasi", crumb: "パパナシ" },
+  /* ブカレストのクリスマスマーケットは入場無料で、遊園地みたいだった【2026年11月】（F-097。東ヨーロッパのクリスマスマーケットランキングのショートの行き先。制作 #1899。ベオグラードのクリスマスマーケットと同じ型）。街の面はもう公開 */
+  { country: "romania", city: "bucharest", slug: "xmas-market", crumb: "クリスマスマーケット" },
   /* スコピエで野良猫に餌付けしてきた【2026年11月】（F-097。野良猫のショートの行き先。マトカ渓谷と同じ型）。街の面はもう公開 */
   { country: "north-macedonia", city: "skopje", slug: "stray-cats", crumb: "野良猫" },
   /* 北マケドニアのクッキーにハマった【2026年10月】（F-097。クッキーのショートの行き先。マトカ渓谷と同じ型）。街の面はもう公開 */
