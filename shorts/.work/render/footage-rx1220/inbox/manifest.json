@@ -1,0 +1,34 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "render__footage-rx1220",
+ "mode": "render",
+ "dest": "render/footage-rx1220/inbox",
+ "video": null,
+ "channel": null,
+ "request": "shorts/render/footage-rx1220.json",
+ "status": "ok",
+ "stages": {
+  "render": "ok"
+ },
+ "counts": {
+  "files": 1
+ },
+ "bytes": {
+  "plain": 124762,
+  "tar_gz": 45105,
+  "encrypted": 45120
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 45120,
+   "sha256": "2174b99df7ad16aa3acb6be026787deee49d9934cbf1448387d1ff10c6316612"
+  }
+ ],
+ "hmac_sha256": "350d457e6050816d83479f48d74b9739e2cc948433fc1f48e7155384289e0d0a",
+ "pubkey_sha256": "6a70885f167d1b89fbc2c4f645124ef6a902894d9c24ea70c878516e29a3cd64",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": null,
+ "created_at": "2026-12-20T12:15:02+00:00",
+ "nonce": "936f4775b68ba75c5dd01a70"
+}
