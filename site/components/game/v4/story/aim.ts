@@ -459,17 +459,45 @@ function bandOwnsHere(band: StepNow, here: Here, done: readonly string[]): boole
   return a !== null && Math.hypot(here.pos[0] - a.at[0], (here.pos[1] - a.at[1]) * 1.4) < OWN_NEAR;
 }
 
+/** 帯の外の中身の物語で、どこでもできる手順（思い出・3択・受け取る・品をそろえる・待つ。押す手順は行き先が無いときだけ） */
+const SIDE = new Set<StepScript["kind"]>(["memory", "quiz", "reward", "own", "wait", "tap"]);
+
+/**
+ * **帯に出ていない中身の物語の、いまここで始められる手順**（始めた順の頭から1つ）。メインの章の手順と帯の手順は入れない。
+ * 待つ手順は待ち終えたときだけ（待っているあいだ決めるボタンを取らない）、押す手順は行き先（台所）の無いものだけ
+ * （台所の押す手順は、着いたときに上の会話・押すの並びが借りる）。
+ * @param story 物語の欄
+ * @param band 帯の手順
+ * @param here いまのようす
+ * @param now いま（待つ手順の締め切りと比べる）
+ * @return 手順（無ければ null）
+ */
+export function sideStepOf(story: StoryNow, band: StepNow | null, here: Here, now: number): StepNow | null {
+  for (const st of story.open) {
+    if (st === band || st.chapter === story.chapter || (band && st.chapter === band.chapter)) continue;
+    const k = kindOf(st.step);
+    if (k === null || !SIDE.has(k)) continue;
+    if (k === "wait" && (st.until === null || st.until > now)) continue;
+    if (k === "tap" && aimOf(st, here, story.done) !== null) continue;
+    return st;
+  }
+  return null;
+}
+
 /**
  * **借りる決めるボタン。** 上から順に1つ:
  * 1. 始まっている章のいまの手順（帯の手順を先に）が `talk:` で、その NPC に近づいている → その NPC と話す。
  *    `tap:` で行き先（台所）に着いている → 押す
  * 2. 帯の手順が、どこでもできる物語の操作 → それを始める（品をそろえる・待つ・画面を開く・身に付けるは、遊び場の前では借りない）
- * 3. 物語の先生に近づいていて、遊び場の前でなく、帯の手順がここで決めるボタンを持たない → 終えた会話の最後の1行
+ * 3. 遊び場の前でなく、帯に出ていない中身の物語（チュートリアルのあいだに買ったレシピなど）の手順が、どこでもできる操作 → それを始める
+ *    （`sideStepOf`）
+ * 4. 物語の先生に近づいていて、遊び場の前でなく、帯の手順がここで決めるボタンを持たない → 終えた会話の最後の1行
  * @param story 物語の欄
  * @param here いまのようす
+ * @param now いま（待つ手順の締め切りと比べる）
  * @return 借りるもの（借りないなら null）
  */
-export function wantOf(story: StoryNow, here: Here): Want | null {
+export function wantOf(story: StoryNow, here: Here, now: number = Date.now()): Want | null {
   const band = bandStep(story);
   const all = band ? [band, ...story.open.filter((x) => x !== band)] : [...story.open];
   for (const st of all) {
@@ -488,6 +516,13 @@ export function wantOf(story: StoryNow, here: Here): Want | null {
     const k = kindOf(band.step);
     const anywhere = k === "tap" ? aimOf(band, here, story.done) === null : k !== null && STRONG.has(k);
     if (anywhere || (k !== null && WEAK.has(k) && here.focus === null)) return { kind: "step", st: band };
+  }
+  /* 帯に出ていない中身の物語（チュートリアルのあいだに買ったレシピ・行き先）の、どこでもできる手順。帯はメインの章を出すので、
+     ここで借りないと思い出・品をそろえる・待つ・受け取るから先へ進めず、買ったレシピが開かなかった（オーナー 2026-12-20
+     「レシピを買っても解放できない」）。遊び場の前では借りない（チュートリアルの施設のボタンをふさがない） */
+  if (here.focus === null) {
+    const side = sideStepOf(story, band, here, now);
+    if (side) return { kind: "step", st: side };
   }
   if (here.focus === null && !(band && bandOwnsHere(band, here, story.done))) {
     for (const who of TEACHERS) {

@@ -260,6 +260,49 @@ def item_id(edit_path: Path) -> str:
     return re.sub(r"[^A-Za-z0-9_-]", "_", s)[:16]
 
 
+# ---------- 1本の書き出しの上限（2026-12-20 #1853・帳面 F-085・`docs/island-misses.md` #396） ----------
+# 12/16 の週は、直すたびに書き出し直して版が 4〜14 に重なり、担当1人 300〜460回の呼び出しになった。
+# 同じ指示書（<videoId>/<版>/edit_<id>.json）の書き出しを、下書き・本番それぞれ CAP の回数までにする。越えるときは --over-cap に
+# まとめ役が決めた理由を書く（控えに残る）。数えるのは --out の控え（.renders.jsonl。スクラッチパッドなので /dev/shm が消えても残る）
+CAP = {"draft": 3, "final": 2}   # 本番は、最初の1回と、画の関所で落ちた所を直した1回
+CAP_LOG = ".renders.jsonl"
+
+
+def cap_key(edit_path: Path) -> str:
+    """回と版と指示書の名前（`Bh9SiYFRLiY/w1216/w1216`）。作業箱の場所が変わっても同じ鍵になるよう、後ろの2段だけを使う。"""
+    parts = edit_path.resolve().parts
+    return "/".join([*parts[-3:-1], item_id(edit_path)])
+
+
+def cap_count(out: Path, key: str, draft: bool) -> int:
+    try:
+        rows = [json.loads(ln) for ln in (out / CAP_LOG).read_text(encoding="utf-8").splitlines() if ln.strip()]
+    except (OSError, ValueError):
+        return 0
+    return sum(1 for r in rows if r.get("key") == key and bool(r.get("draft")) == draft)
+
+
+def cap_stop(out: Path, edits: list, draft: bool, over: str) -> list:
+    """上限を越える指示書の、止める訳の行。--over-cap に理由があれば止めない。"""
+    kind = "draft" if draft else "final"
+    stops = []
+    for e in edits:
+        k = cap_key(Path(e))
+        n = cap_count(out, k, draft)
+        if n >= CAP[kind] and not over.strip():
+            stops.append(f"{k} の{'下書き' if draft else '本番'}の書き出しは、もう {n} 回（上限 {CAP[kind]}。帳面 F-085）。"
+                         "直し続けずに、残った ✕ の表（検査・行・なぜ直らないか）をまとめ役へ返す。"
+                         "まとめ役が続けると決めたら --over-cap \"<理由>\" を付ける")
+    return stops
+
+
+def cap_note(out: Path, edits: list, name: str, draft: bool, over: str) -> None:
+    with (out / CAP_LOG).open("a", encoding="utf-8") as f:
+        for e in edits:
+            f.write(json.dumps({"key": cap_key(Path(e)), "name": name, "draft": bool(draft), "over_cap": over.strip(),
+                                "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, ensure_ascii=False) + "\n")
+
+
 def pubkey_of(priv: Path) -> str:
     return subprocess.run(["openssl", "pkey", "-in", str(priv), "-pubout"], check=True,
                           capture_output=True, text=True).stdout
@@ -308,6 +351,10 @@ def cmd_up(a) -> int:
             print(f"!! {p} はリポジトリ（{g}）の中。出来たもの・URL を置かないので断る")
             return 1
     out.mkdir(parents=True, exist_ok=True)
+    stops = cap_stop(out, a.edits, a.draft, a.over_cap)
+    if stops:
+        print("!! " + "\n!! ".join(stops))
+        return 2
     T: dict[str, float] = {}
     t0 = time.time()
     objects: dict[str, Path] = {}
@@ -354,6 +401,7 @@ def cmd_up(a) -> int:
                        f"ショートの書き出し {a.name} を Actions に頼む（{'下書き' if a.draft else '本番'}・"
                        f"{len(items)}本）\n\n作業箱で3本を順に回すと1周40分かかる。ランナーに並べて回す。"
                        "依頼に置くのは sha256 と大きさ・公開鍵・乱数だけ（中身は GCS の非公開の置き場へ）。")
+        cap_note(out, a.edits, a.name, a.draft, a.over_cap)
         T["request"] = time.time() - t0
         print(f"依頼を出した（{T['request']:.0f}秒）。上げる URL を待つ")
         rel = f"shorts/.work/render/{a.name}/inbox"
@@ -1174,6 +1222,7 @@ def main() -> int:
     p.add_argument("--detach", action="store_true",
                    help="素材を上げたら手を離す（結果は fetch で受け取る。待つあいだ担当の手が空く）")
     p.add_argument("--all", action="store_true", help="mp4・work 一式も落とす（既定は要約と目で見る絵だけ）")
+    p.add_argument("--over-cap", default="", help="1本の書き出しの上限（下書き3回・本番2回。帳面 F-085）を越えて回す理由。まとめ役が決めたときだけ")
     p.add_argument("edits", nargs="+")
     f = sub.add_parser("fetch", help="up --detach で頼んだ結果を待って受け取る")
     f.add_argument("--name", required=True)
