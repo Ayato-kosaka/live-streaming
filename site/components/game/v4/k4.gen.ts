@@ -67,7 +67,7 @@ export const K4: Readonly<Record<string, K4Row>> = {
   "K-40": {"what":"撮影のミニゲームの速さ・判定・星","value":{"cameraSpeed":0.95,"hitBase":0.61,"hitPerLevel":0.03,"starDist":[0.27,0.3,0.25,0.13,0.05],"highPerLevel":0.006,"cameraSlowPerLevel":0.05},"how":"試作で確定","fixed":{"keys":["cameraSpeed","hitBase"],"by":"あやと（2026-12-12。試作で確認）"},"range":"Lv1 のカメラの速さ 0.95 と1回の当たり 0.61 は確定。ほかの欄は、Lv ごとの当たりの上がり 0.02〜0.03（0.04 で BAL-22 が落ちた）・カメラの速さは Lv ごとに 3〜6% 遅くなる。確定の前の仮の範囲は、1回の当たり 55〜65%（67% 以上で BAL-22 が落ちた）","bal":["BAL-22"]},
   "K-41": {"what":"名所写真家の経験値","value":{"base":7,"perStar":2},"how":"試算で確定","bal":["BAL-25"]},
   "K-42": {"what":"編集所の予約の枠","value":80,"how":"試算で確定","bal":["BAL-19"]},
-  "K-43": {"what":"同時処理枠の段と、開く共同クエストの量","value":{"initial":2,"tiers":[3,4,5,6],"need":[300,1000,3000,10000]},"how":"試算で確定","bal":["BAL-20","BAL-32","BAL-33"]},
+  "K-43": {"what":"同時処理枠の段と、開く共同クエストの量","value":{"initial":2,"tiers":[3,4,5,6],"need":[39,78,157,313]},"how":"試算で確定","bal":["BAL-20","BAL-32","BAL-33"]},
   "K-44": {"what":"編集1本の基礎の処理時間と、美食家のレベルでの短縮","value":{"baseMin":10,"cutPerLevel":0.05,"cutMax":0.4},"how":"試算で確定","bal":["BAL-19","BAL-20"]},
   "K-45": {"what":"編集の報酬（素材の種類・星・希少度ごと）","value":{"base":{"video":16,"photo":16},"rarityMult":{"common":1,"uncommon":1.3,"rare":1.7}},"how":"試算で確定","bal":["BAL-16","BAL-21","BAL-15"]},
   "K-46": {"what":"直接売る値と、編集の報酬の差","value":{"directShare":0.4},"how":"試算で確定","bal":["BAL-21"]},
