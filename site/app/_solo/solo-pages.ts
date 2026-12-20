@@ -39,6 +39,7 @@ export const SOLO_PAGES: ReadonlySet<string> = new Set([
   "travel/serbia/belgrade/fortress",
   "travel/serbia/belgrade/bus-station",
   "travel/serbia/belgrade/xmas-market",
+  "travel/serbia/belgrade/saint-sava",
   "travel/croatia/dubrovnik",
   "travel/croatia/split",
   "travel/croatia/split/steak",
