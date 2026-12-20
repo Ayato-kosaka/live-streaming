@@ -88,7 +88,7 @@ import Guard from "./Guard";
 import Menu4, { HOBBY4_NAME, type Tile4 } from "./Menu4";
 import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4 } from "./slot4";
 import type { StoryHostFace4 } from "./story/Layer4";
-import { aimOf, bandStep, storyAsks } from "./story/aim";
+import { aimOf, bandStep, isleOrder, storyAsks } from "./story/aim";
 import { closeAfter, eatFull, hudAim, menuAim, nearestGatherAt, needFoods, reachable, shortNow, tripAim, tripLead, veilAim, veilLead, wearStart } from "./story/now";
 import { cookOf4 } from "./screens/place/useStoves4";
 import { holdsOf } from "@/components/wardrobe/model";
@@ -998,23 +998,19 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   })();
   const action: Action | null = useMemo(() => {
     /*
-     * 決めるボタンの順（VU-43。オーナー 2026-12-16 #384「チュートリアル中に住人と話せない」）:
-     * 1. 物語の層が借りた、その場でしかできない手順（物語の相手と話す・台所で押す。`claimed.here`）。相手が物語の先生
-     *    （島の「話す」を出さない人）でも出す
-     * 2. 物語の手順が求める島の操作（揺する・拾う・行動の場所の施設。`asked`）
-     * 3. 近くの住人の「話す」（物語の手順のあいだも住人と話せる）
-     * 4. 描き手が向いている遊び場（施設・乗り場・採集・島の外へ出る。手順が無いときと同じ。VU-43 の注）
-     * 5. 物語の層が借りた、どこでもできる手順（思い出・3択・待つ・画面を開く…）。遊び場の前では遊び場を先に出す
-     *    （思い出の手順のあいだ、レシピ屋の前で「思い出を見る」が決めるボタンを取り、店に入れなかった。2026-12-20）
+     * 決めるボタンの順は `aim.ts` の `isleOrder`（VU-43 の注。オーナー 2026-12-16 #384・2026-12-20）:
+     * その場でしかできない物語の手順（物語の相手と話す・台所で押す。`claimed.here`。相手が物語の先生でも出す）→
+     * 物語の手順が求める島の操作（`asked`）→ 近くの住人の「話す」→ 向いている遊び場（物語の手順では消さない）→
+     * 物語の層が借りた、どこでもできる手順（思い出・3択・待つ・画面を開く…）
      */
-    const folkOk = !!folkNear && mode === "near";
-    if (claimed?.here) return { label: claimed.label, run: claimed.run, tone: "main" };
-    const asked = askedId ? spotAction(askedId) : null;
-    if (asked) return asked;
-    if (folkOk) return { label: "話す", run: () => openTalk(folkNear!.icon), tone: "main" };
-    const spot = focus ? spotAction(focus) : null;
-    if (spot) return spot;
-    return claimed ? { label: claimed.label, run: claimed.run, tone: "main" } : null;
+    const claim = claimed ? { label: claimed.label, run: claimed.run, tone: "main" as const } : null;
+    return isleOrder<Action>({
+      here: claimed?.here ? claim : null,
+      asked: askedId ? spotAction(askedId) : null,
+      folk: folkNear && mode === "near" ? { label: "話す", run: () => openTalk(folkNear.icon), tone: "main" } : null,
+      spot: focus ? spotAction(focus) : null,
+      anywhere: claim,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- spotAction は view・island（遊び場の様子）だけで決まる
   }, [claimed, folkNear, mode, focus, doSpot, openTalk, view, island, askedId]);
   /** 出す決めるボタン（物語の層が隠しているあいだは、ボタンも決めるキーも無い） */
