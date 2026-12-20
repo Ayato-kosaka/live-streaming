@@ -26,22 +26,27 @@
    "footage": "f8010876fb"
   },
   "c3_01": {
-   "path": "/dev/shm/rx/art/01_fa7f841e92.mp4",
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/rx/art/01_fa7f841e92.mp4",
    "watermark": "prism_live",
    "t0": 0.0
   },
   "c3_02": {
-   "path": "/dev/shm/rx/art/02_f3c12def08.mp4",
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/rx/art/02_f3c12def08.mp4",
    "watermark": "prism_live",
    "t0": 60.0
   },
+  "c3_08": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/rx/art/08_fd43920f19.mp4",
+   "watermark": "prism_live",
+   "t0": 420.0
+  },
   "c01": {
-   "path": "/dev/shm/rx/ingest/j1xXGb6KfDc/clips/01_0-20-16_0-20-32.mp4",
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/rx/ingest/j1xXGb6KfDc/clips/01_0-20-16_0-20-32.mp4",
    "watermark": "prism_live",
    "t0": 1216.0
   },
   "c3_03": {
-   "path": "/dev/shm/rx/art/03_fe8cda3007.mp4",
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/rx/art/03_fe8cda3007.mp4",
    "watermark": "prism_live",
    "t0": 120.0
   },
@@ -58,12 +63,12 @@
    "footage": "fb12be15af"
   },
   "c3_04": {
-   "path": "/dev/shm/rx/art/04_f0ebeb4f73.mp4",
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/rx/art/04_f0ebeb4f73.mp4",
    "watermark": "prism_live",
    "t0": 180.0
   },
   "c3_05": {
-   "path": "/dev/shm/rx/art/05_f877bdc035.mp4",
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/rx/art/05_f877bdc035.mp4",
    "watermark": "prism_live",
    "t0": 240.0
   },
@@ -83,12 +88,12 @@
    "footage": "f26960ef27"
   },
   "c2_01": {
-   "path": "/dev/shm/rx/ingest/AaHIlPiYMdI/clips/01_1-10-00_1-10-18.mp4",
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/rx/ingest/AaHIlPiYMdI/clips/01_1-10-00_1-10-18.mp4",
    "watermark": "prism_live",
    "t0": 4200.0
   },
   "c3_06": {
-   "path": "/dev/shm/rx/art/06_f0465f6dd1.mp4",
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/rx/art/06_f0465f6dd1.mp4",
    "watermark": "prism_live",
    "t0": 300.0
   },
@@ -96,12 +101,12 @@
    "footage": "f2371525f0"
   },
   "c2_02": {
-   "path": "/dev/shm/rx/ingest/AaHIlPiYMdI/clips/02_1-20-34_1-20-56.mp4",
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/rx/ingest/AaHIlPiYMdI/clips/02_1-20-34_1-20-56.mp4",
    "watermark": "prism_live",
    "t0": 4834.0
   },
   "c3_07": {
-   "path": "/dev/shm/rx/art/07_f24c9898d3.mp4",
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/rx/art/07_f24c9898d3.mp4",
    "watermark": "prism_live",
    "t0": 360.0
   },
@@ -205,13 +210,20 @@
    "kind": "card"
   },
   {
-   "src": "f_f57c48c35e",
-   "in": 45,
-   "out": 98,
+   "src": "c3_08",
+   "in": 15,
+   "out": 68,
    "row": 3,
-   "note": "写っている物: ティミショアラの朝の広場の飾り（あやとの動画）",
-   "shows": "ティミショアラの朝の広場の飾り（あやとの動画）",
-   "kind": "footage"
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: ティミショアラの朝の明かりが点いた観覧車の中と2本のツリー（あやとの写真）",
+   "event": "v2 の広場の動画は明かりが見えにくかったので、朝に明かりの点いた写真に替えた",
+   "shows": "ティミショアラの朝の明かりが点いた観覧車の中と2本のツリー（あやとの写真）",
+   "kind": "card"
   },
   {
    "src": "c01",
@@ -370,7 +382,14 @@
    "in": 327,
    "out": 392,
    "row": 12,
+   "zoom": {
+    "from": 1.18,
+    "to": 1.22,
+    "x": 0.5,
+    "y": 0.45
+   },
    "note": "写っている物: ブカレストのマーケットの会場が見えて叫ぶあやと（配信）",
+   "event": "同じ配信の続きを寄せで割る（3秒の線。F-087 の本人の映像のまま）",
    "shows": "ブカレストのマーケットの会場が見えて叫ぶあやと（配信）"
   },
   {
@@ -400,14 +419,29 @@
   {
    "src": "c2_02",
    "in": 282,
-   "out": 366,
+   "out": 339,
    "row": 14,
    "note": "写っている物: ブカレストのマーケットの中で話すあやと（配信）",
    "shows": "ブカレストのマーケットの中で話すあやと（配信）"
   },
   {
    "src": "c2_02",
-   "in": 366,
+   "in": 339,
+   "out": 396,
+   "row": 14,
+   "zoom": {
+    "from": 1.18,
+    "to": 1.22,
+    "x": 0.5,
+    "y": 0.45
+   },
+   "note": "写っている物: ブカレストのマーケットの中で話すあやと（配信）",
+   "event": "同じ配信の続きを寄せで割る（3秒の線。F-087 の本人の映像のまま）",
+   "shows": "ブカレストのマーケットの中で話すあやと（配信）"
+  },
+  {
+   "src": "c2_02",
+   "in": 396,
    "out": 458,
    "row": 14,
    "note": "写っている物: ブカレストのマーケットの中で話すあやと（配信）",
@@ -478,7 +512,7 @@
    {
     "text": "めっちゃすごいぞ！",
     "orig_voice": true,
-    "file": "/dev/shm/rx/narr/orig_p1_04.wav",
+    "file": "/tmp/claude-0/s/130715366494/scratchpad/rx/narr/orig_p1_04.wav",
     "at": 422
    },
    {
@@ -526,7 +560,7 @@
    {
     "text": "うわ、すごいよ！オーマイガー！",
     "orig_voice": true,
-    "file": "/dev/shm/rx/narr/orig_p1_12.wav",
+    "file": "/tmp/claude-0/s/130715366494/scratchpad/rx/narr/orig_p1_12.wav",
     "at": 1074
    },
    {
@@ -538,7 +572,7 @@
    {
     "text": "今まで見たクリスマスマーケットの中で、一番絵本の世界や！",
     "orig_voice": true,
-    "file": "/dev/shm/rx/narr/orig_p1_14.wav",
+    "file": "/tmp/claude-0/s/130715366494/scratchpad/rx/narr/orig_p1_14.wav",
     "at": 1298
    },
    {
@@ -600,7 +634,7 @@
     "voice_frames": 98,
     "cuts": [
      "rxPhoto1220 0:01:00.5+1.77s",
-     "f57c48c35e 1.50+1.77s"
+     "rxPhoto1220 0:07:00.5+1.77s"
     ],
     "line": "10時間のバスで着いたら、朝からイルミネーションが点いてた。",
     "telop": null
@@ -731,8 +765,9 @@
     "frames": 176,
     "voice_frames": 168,
     "cuts": [
-     "AaHIlPiYMdI 1:20:43.4+2.80s",
-     "AaHIlPiYMdI 1:20:46.2+3.07s"
+     "AaHIlPiYMdI 1:20:43.4+1.90s",
+     "AaHIlPiYMdI 1:20:45.3+1.90s",
+     "AaHIlPiYMdI 1:20:47.2+2.07s"
     ],
     "line": "今まで見たクリスマスマーケットの中で、一番絵本の世界や！",
     "telop": null,
