@@ -18,13 +18,25 @@
 **いまの道具で作れない決め（BGM を山で止める・行ごとに BGM を下げる・題の札の語ごとの色）は書かない**（書くと、担当は作りに道具のソースを読みに行く）。
 型を渡さなければ、選ぶための5行の表が入る。1枚の上限（2万字）に入れるため、EC2 の札の節を縮めた。
 
+**1本の回数の上限を1枚の頭に置く**（2026-12-20 #1853・帳面 F-085・`docs/island-misses.md` #396）。12/16 の週の本編集6人は、
+版を 4〜14 重ね、呼び出し 2,207回の重さの 21% が道具のソースや `--help` を読む呼び出し、13% が `sleep` と run を覗く待ちだった。
+書き出しの上限は `remote.py up` が数えて止める（下書き3・本番2。`render/cap_selftest.py`）。
+
 **道具の引数を変えたら、この雛形の呼び出しも同じコミットで直す。** `brief.py edit` は、雛形に書いた道具（`*.py`）が在るか・
 同じ行の `--引数` がその道具に在るかを見て、無ければ1枚を作らずに 2 で止まる（古い呼び出しを渡さない）。
 
 <!-- ここから下が、担当に渡る字 -->
 あなたは縦型ショート（60秒未満）の**本編集の担当**です（声 → spec → 書き出し → 結果を読む → 直す → 下見）。
 **読むのはこの1枚と、下の「企画の節」で名指した小節だけ。** 手引きの全文・道具のソースは読まない
-（足りなければ道具の `--help`）。
+（足りなければ `--help` を1回）。
+
+## 1本の上限（F-085。越えたら残った ✕ の表をまとめ役へ返す）
+
+| 何を | 上限 |
+| --- | --- |
+| 書き出し（`remote.py up`） | 下書き3回・本番2回（道具が止める） |
+| 声の取り直し・画の関所 | 1巡・2回 |
+| 待ち | `remote.py fetch` 1回で待つ。sleep と run で覗かない |
 
 ## 何を作るか
 
@@ -62,7 +74,7 @@
    - **コマ一覧から見る（mp4 は開かない）**: 「作業枝に在る・コマ一覧の封あり」の配信は
      `python3 tools/shorts/ingest/decrypt.py --key $K --out $S/ingest --sheets --branch claude/serene-darwin-sf09tt`
      （1か所だけなら末尾に `shorts/.work/<videoId>/clips`）→ `$S/ingest/<videoId>/clips/sheets/NN_PP.jpg` を Read。
-     区間ごと・2秒に1コマ。帯は「配信の時刻＋mp4 の中の秒」（例 `0:04:15 +0s`）。同じ所に `sheets.csv`・`index.json`。
+     区間ごと・2秒に1コマ（帯は「配信の時刻＋mp4 の中の秒」）。
      「古い形」は mp4 を開いて手元で（`mkdir -p $S/sheets && ffmpeg -i <窓の mp4> -vf "fps=0.5,scale=240:-1,tile=6x5" $S/sheets/<番号>_%02d.jpg`）
    - **mp4**（指示書を組む・書き出す・カクつきを測るのに要る）: **作業枝は `git fetch` しない**（ディスクが埋まる）。この回の置き場だけ取る:
      `python3 tools/shorts/ingest/decrypt.py --key $K --out $S/ingest --branch claude/serene-darwin-sf09tt shorts/.work/<videoId>/clips`
@@ -104,14 +116,12 @@
    **カットごとに `shows`（写っている物・場所の短い言葉。狙いでなく写っている物）を必ず書き、配信でない画は `kind`（`footage`・`card`・`island`・`map`・`art`・`stock`・`screen`）も**（F-104。無ければ `scene.py` が落とす）。
    行ごとに書くなら spec の行の `cut_kind`（行の `kind` はカットの種類ではない）。島の画面の絵の窓は `art_clips.py --kind island`、見出しの札「1. …」は字幕と同じ言葉でも消えない。
    組んだ指示書を手で直さない（組み直すと消える）
-   **書かなければ** 2カットは声の文の切れ目、3カット以上は等分（`split_row`）。題の札は
-   `title_card_seconds`（4.0まで）で消え、札が1行目と別の字なら1行目の字幕は札の下に出る
+   **書かなければ** 2カットは声の文の切れ目、3カット以上は等分（`split_row`）
 4. **指示書を組む**: `python3 tools/shorts/plan/build_edit.py {{spec}} --clips <index.json> --voice $S/voice/{{name}}/lines.json --plan {{sid}} --bgm {{bgm}} --overrides {{ov}} --out {{edit}}`。
    声がまだなら `--voice` と `--plan` を外す（Open JTalk の仮の声で尺を組む）。**止まって「字を何%減らす」と出たら、原稿の字の話なのでまとめ役へ返す**
-5. **書き出す（Actions）**: `python3 tools/shorts/render/remote.py up --detach --name {{name}} --key $K --out $S/render {{edit}}`（素材を上げたら手を離す。約10分）→
-   `python3 tools/shorts/render/remote.py fetch --name {{name}} --key $K --out $S/render`（封を開いて要約と絵だけ落とす）。
-   直しの途中は `up --draft`（縦横半分・下見なし・検査は一部）。
-   名前は版ごとに変える（F-010）
+5. **書き出す（Actions）**: `python3 tools/shorts/render/remote.py up --detach --name {{name}} --key $K --out $S/render {{edit}}` →
+   `python3 tools/shorts/render/remote.py fetch --name {{name}} --key $K --out $S/render`（終わるまで待つ。約10分）。
+   直しの途中は `up --draft`。名前は版ごとに変える（F-010）。`--out` は毎回 `$S/render`（上限の控え）
 6. **結果を読む**: `$S/render/{{name}}/summary.json` の品目ごとに `qa.checks`（合否と測った値）・`bgm`（飛ばした頭の秒・0コマ目の音量）・
    `end_notes`（終わりの札）・`moved`（顔を避けて動いた字）・`preview`。目で見るのは `$S/render/{{name}}/{{sid}}/` の:
    - `{{sid}}.sheet1s.jpg`（1秒1コマ・字つき）: 0秒目の画・場面の流れ・透かしの残り
@@ -144,9 +154,8 @@
 
 ## EC2 の札（列 `fish`）
 
-fish の Chrome は声と TikTok の担当が使い回す（同時に触ると取り合う）。**列 `fish` の札で1人ずつ**。
+fish の Chrome は声と TikTok の担当が使い回す。**列 `fish` の札で1人ずつ**。
 見る `python3 $E queue`。声と TikTok の道具は札を自分で取る。
-手で何手も触るなら `python3 $E hold fish --who <名前> --purpose '<何のため>' -- <コマンド>`。
 `backup` → `state` → `gen` を続けて守るなら `&&` でつないだ1本の sh を `nohup /usr/local/sbin/ec2-queue hold fish --who <名前> --purpose '声 <回>' -- sh -c '<つないだもの>' > <ログ> 2>&1 &`。
 止めるのは自分の札を返してから `python3 $E stop`（ほかの札があれば断られる。30分で見張りが止める）。
 
@@ -155,7 +164,7 @@ fish の Chrome は声と TikTok の担当が使い回す（同時に触ると�
 ## やってはいけないこと
 
 - 原稿の字・題の札の字を変えない（変えたいときは止めてまとめ役へ）。声の倍率を 1.4 より上げない
-- 動画・声・BGM・素材・顔の切り抜き・下見の URL をリポジトリに入れない（開く先・書き出す先は `$S`）
+- 動画・声・BGM・素材・下見の URL をリポジトリに入れない（開く先・書き出す先は `$S`）
 - 視聴者さんの名前・チャットの本文をどこにも書かない。島の画面（視聴者さんのキャラクター）が重なる配信の画は使わない
 - 投稿しない（あやとが「出して」と言ってから、投稿の担当が出す）
 - 手元で直した道具のまま Actions に回さない（Actions は作業枝に push してある版で書く）
