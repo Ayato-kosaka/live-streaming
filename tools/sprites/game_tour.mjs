@@ -460,9 +460,9 @@ export const SCENES = [
   /* 島の発展はメニューに置かず、各趣味の「島クエスト」タブ（VU-16・VU-23） */
   { id: "coop", label: "島の発展（クッキングの島クエストタブ）", states: ["existing"], do: [["tile", "cook"], ["wait", 800], ["tab", "島クエスト"], ["wait", 600], ["shot"]] },
   /* 買って、まだ受け取っていない品の「準備中」の行（VU-61 の注。名指ししたときだけ回す） */
-  { id: "bought-recipe", label: "レシピ屋：買って受け取る前の品（準備中）", named: true, states: ["bought"], do: [["board", "recipe"], ["wait", 1200], ["sheetShots"]] },
-  { id: "bought-kitchen", label: "宿の台所：買って受け取る前のレシピ（準備中）", named: true, states: ["bought"], do: [["board", "cook"], ["wait", 1200], ["sheetShots"]] },
-  { id: "bought-station", label: "乗り場：買って受け取る前の行き先（準備中）", named: true, states: ["bought"], do: [["board", "travel"], ["wait", 1200], ["sheetShots"]] },
+  { id: "bought-recipe", label: "レシピ屋：買って受け取る前の品（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "recipe"], ["wait", 1200], ["sheetShots"]] },
+  { id: "bought-kitchen", label: "宿の台所：買って受け取る前のレシピ（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "cook"], ["wait", 1200], ["sheetShots"]] },
+  { id: "bought-station", label: "乗り場：買って受け取る前の行き先（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "travel"], ["wait", 1200], ["sheetShots"]] },
   { id: "store", label: "売店", do: [["board", "store"], ["wait", 800], ["sheetShots"]] },
   { id: "market", label: "市場", do: [["board", "market"], ["wait", 800], ["sheetShots"]] },
   { id: "help-ingame", label: "遊び方（ゲーム内の「？」）", do: [["board", "travel"], ["wait", 800], ["help"], ["wait", 400], ["shot"]] },
