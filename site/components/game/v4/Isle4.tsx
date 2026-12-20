@@ -88,8 +88,8 @@ import Guard from "./Guard";
 import Menu4, { HOBBY4_NAME, type Tile4 } from "./Menu4";
 import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4 } from "./slot4";
 import type { StoryHostFace4 } from "./story/Layer4";
-import { aimOf, bandStep, isleActFits, storyAsks } from "./story/aim";
-import { closeAfter, eatFull, hudAim, menuAim, nearestGatherAt, needFoods, onlyPlace, reachable, shortNow, spotFits, tripAim, tripLead, veilAim, veilLead, wearStart } from "./story/now";
+import { aimOf, bandStep, storyAsks } from "./story/aim";
+import { closeAfter, eatFull, hudAim, menuAim, nearestGatherAt, needFoods, reachable, shortNow, tripAim, tripLead, veilAim, veilLead, wearStart } from "./story/now";
 import { cookOf4 } from "./screens/place/useStoves4";
 import { holdsOf } from "@/components/wardrobe/model";
 import { WORLD_BOARDS4 } from "./story/tips";
@@ -932,28 +932,25 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   };
 
   /*
-   * 物語の手順に合わない島のボタンは出さない（帯・印・決めるボタンは、いまの手順の1つだけ。VU-43。`aim.ts` の `isleActFits`）。
-   * 1回で済む導入クエストの行動（旅の受け取り・売店で売る…）のあいだは、施設のボタンをその場所だけに、板でする手順
-   * （食べる・図鑑を開く・身に付ける）のあいだは施設のボタンを出さない（`story/now.ts` の `onlyPlace`。食べる・図鑑・
-   * 旅の受け取りの手順で「宿の台所で料理する」が残っていた。通しのプレイ 2026-12-15）。拾う・住人と話すは絞らない
+   * **物語の手順は「案内」であって「ふさぎ」ではない**（VU-43 の注。オーナー 2026-12-20「チュートリアル中であっても、
+   * そのゲームの操作は何でもできるようにしてほしい」）。どの手順のあいだも、施設・乗り場・採集ポイント・住人・島の外へ出る
+   * ボタンは、手順が無いときと同じに出す。物語が求める操作を先に出す（`askedId`・`claimed.here`）だけで、出さない判断は置かない。
+   * 前は `isleActFits`・`onlyPlace` が施設をふさぎ、料理の回数の手順のあいだレシピ屋に入れなかった
    */
   const story = view?.story ?? null;
-  /* 2つ目の街へ旅に出す手順で、行ける街が1つなら、施設のボタンはレシピ屋だけ（帯・印と同じ。`story/now.ts` の `tripLead`） */
+  /* 2つ目の街へ旅に出す手順で、行ける街が1つなら、物語の求める施設はレシピ屋（帯・印と同じ。`story/now.ts` の `tripLead`） */
   const trip = tripLead(story, view?.travel ?? null);
-  const only = onlyPlace(story, { district: pos?.district ?? null, points: view?.gather?.points ?? [] }, trip);
   /* 着せ替えの手順のあいだは、メニューからでも物語からでも、作った料理を選んだ形で開く（持ち物の「手に持つ」と同じ。VU-32・VU-43） */
   const wearFirst = useMemo(() => wearStart(story, holdsOf(view).map((h) => h.key)), [story, view]);
-  const spotOk = (id: string) => id.startsWith("g:") || spotFits(only, id, (p) => PLACE_SPOT[p]);
-  /** 遊び場1つの決めるボタン（物語の手順に合わない・字の無い遊び場は null） */
+  /** 遊び場1つの決めるボタン（字の無い遊び場は null。物語の手順では変えない） */
   const spotAction = (id: string): Action | null => {
     const run = () => doSpot(id);
     if (id.startsWith("g:")) {
       const p = view?.gather?.points?.find((q) => `g:${q.id}` === id);
-      if (!p || !isleActFits(story, { kind: "gather", point: p.kind })) return null;
+      if (!p) return null;
       const verb = p.verb === "pick" ? "拾う" : p.verb === "dig" ? "掘る" : "揺する";
       return { label: `${foodLabel(p.food, view?.travel?.names?.foods)}を${verb}`, run, tone: "main" };
     }
-    if (!isleActFits(story, { kind: "spot", id }) || !spotOk(id)) return null;
     if (id.startsWith("eat:")) return { label: "店に入る", run, tone: "main" };
     if (id.startsWith("town:")) {
       const place = PLACES.find((p) => `town:${p.id}` === id);
@@ -1006,18 +1003,20 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
      *    （島の「話す」を出さない人）でも出す
      * 2. 物語の手順が求める島の操作（揺する・拾う・行動の場所の施設。`asked`）
      * 3. 近くの住人の「話す」（物語の手順のあいだも住人と話せる）
-     * 4. 物語の層が借りた、どこでもできる手順（思い出・3択・待つ・画面を開く…）
-     * 5. 描き手が向いている遊び場（物語の手順に合うものだけ）
+     * 4. 描き手が向いている遊び場（施設・乗り場・採集・島の外へ出る。手順が無いときと同じ。VU-43 の注）
+     * 5. 物語の層が借りた、どこでもできる手順（思い出・3択・待つ・画面を開く…）。遊び場の前では遊び場を先に出す
+     *    （思い出の手順のあいだ、レシピ屋の前で「思い出を見る」が決めるボタンを取り、店に入れなかった。2026-12-20）
      */
-    const folkOk = !!folkNear && mode === "near" && isleActFits(story, { kind: "folk" });
+    const folkOk = !!folkNear && mode === "near";
     if (claimed?.here) return { label: claimed.label, run: claimed.run, tone: "main" };
     const asked = askedId ? spotAction(askedId) : null;
     if (asked) return asked;
     if (folkOk) return { label: "話す", run: () => openTalk(folkNear!.icon), tone: "main" };
-    if (claimed) return { label: claimed.label, run: claimed.run, tone: "main" };
-    return focus ? spotAction(focus) : null;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- spotAction は view・island・story・only（手順と地区）だけで決まる
-  }, [claimed, folkNear, mode, focus, doSpot, openTalk, view, island, story, only, askedId]);
+    const spot = focus ? spotAction(focus) : null;
+    if (spot) return spot;
+    return claimed ? { label: claimed.label, run: claimed.run, tone: "main" } : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- spotAction は view・island（遊び場の様子）だけで決まる
+  }, [claimed, folkNear, mode, focus, doSpot, openTalk, view, island, askedId]);
   /** 出す決めるボタン（物語の層が隠しているあいだは、ボタンも決めるキーも無い） */
   const shownAction = actionHidden ? null : action;
   runAction.current = () => shownAction?.run();
@@ -1195,8 +1194,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     view,
     pos,
     mode,
-    /* 施設のボタンを出していない遊び場は、物語の層にも「遊び場の前」と見せない（板でする手順の決めるボタンを借りられる） */
-    focus: focus && !spotOk(focus) ? null : focus,
+    /* 遊び場の前は、物語の層にも「遊び場の前」と見せる（長く続く手順・画面を開く手順は、遊び場の前では借りない） */
+    focus,
     board: sheet?.kind === "board" ? sheet.id : null,
     placeOf,
     near: nearTo,
