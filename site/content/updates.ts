@@ -81,6 +81,11 @@ export function dayOf(on: string): string {
  */
 export const UPDATES: Update[] = [
   {
+    on: "2026-12-20",
+    /* 島のくらし Ver.4。歩く姿へ渡す着せ替えが料理のほかの品を捨てていた（`v4/walk4.ts` の wearOf4・`scene.ts` の needPhoto） */
+    text: "着せ替えで持たせたレアアイテム・名所の写真・外食が、料理と同じように島を歩く姿の手に出るようにしました。",
+  },
+  {
     on: "2026-12-19",
     /* 島のくらし Ver.4。チュートリアルの途中で乗り場と採集ポイントをふさいでいた（`story/aim.ts` の isleActFits） */
     text: "チュートリアルの途中で旅に出せない・オリーブをゆすれないのを直しました。",
