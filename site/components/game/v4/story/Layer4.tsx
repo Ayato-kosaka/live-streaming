@@ -825,8 +825,8 @@ export default function Layer4(host: StoryHostFace4) {
           <span className="st4-band-col">
             {bandTitle ? (
               <small className="st4-band-t">
-                {bandTitle}
-                {choices.length > 1 ? <span className="st4-band-more">（ほか{choices.length - 1}つ）</span> : null}
+                <span>{bandTitle}</span>
+                {choices.length > 1 ? <span className="st4-band-more">ほか{choices.length - 1}つ ›</span> : null}
               </small>
             ) : null}
             <p>{band.text}</p>

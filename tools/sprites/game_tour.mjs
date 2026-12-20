@@ -1615,7 +1615,9 @@ async function followRun(t, chapter) {
       await op(t, ["close"]);
       continue;
     }
-    if (s.act && !s.actOff) {
+    /* 決めるボタンが帯と同じ字（物語の手順）なら押す。印があれば歩く。建物の前で建物のボタンしか出ていなければ、降り立つ点へ
+       離れる（どこでもできる手順は、建物の前では建物のボタンの後に出る。VU-43 の注） */
+    if (s.act && !s.actOff && s.act === s.band) {
       await page.click(SEL.act).catch(() => {});
       await sleep(900);
       continue;
@@ -1623,6 +1625,11 @@ async function followRun(t, chapter) {
     if (await page.$(SEL.auto)) {
       await autoWalk(t);
       continue;
+    }
+    if (s.act && same % 6 === 5) {
+      const sp = t.G.district.ISLAND4?.spawn;
+      if (sp) await page.evaluate(([H, x, y, k]) => window[H].peek(x, y, k), [HOOK, sp.x, sp.y, t.baseS || s.where?.s || 2]);
+      t.notes.left = (t.notes.left ?? 0) + 1;
     }
     await sleep(600);
   }
