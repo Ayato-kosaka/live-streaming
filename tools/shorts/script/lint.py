@@ -118,6 +118,7 @@ class Ctx:
     option: str | None = None                        # 案の字（script_A.txt なら A）。script.txt なら None
     no_price: str | None = None                      # spec の no_price（買った物の値段を配信で言っていない訳。F-102）
     shape: str | None = None                         # spec の shape（回の型。「配信」か、別の型の名前。F-052）
+    story: dict | None = None                        # spec の story（話の形: 答えは誰の何か・途中の失敗の数。F-121）
 
     @property
     def title(self) -> str:
@@ -1282,6 +1283,37 @@ def l_shape(c: Ctx):
                 "配信の回の型の規則は当てない（F-052。✕ を消すために問いや札を足さない）")]
 
 
+STORY_ANSWERS = ("人", "自分", "物")
+
+
+def l_story(c: Ctx):
+    """F-121 spec に話の形（story）が無ければ ✕。答え（山）が物の見た目か、途中の失敗・壁が0なら △。
+
+    あやと（2026-12-20）「先週のカレーとかすき焼きとか結構面白かった」。カレー・すき焼きは答えが友達の一言で、途中に小さな失敗が
+    1〜3つあった。12/16 の週の6本は、答えが物（恐竜の像・金ピカ）か「解決した」で、人の反応が答えの本は0本だった（#396）。
+    `story` は {"answer": "人|自分|物", "who": "答えを言う人（友達・店の人）", "slips": 途中の失敗・壁の数}。書かせるのは、
+    企画の段で「この話の答えは誰の何か」を作文者に一度決めさせるため。△ は止めないが、選び直せないかを plan.md に1行書く。"""
+    if not c.has_spec:
+        return None
+    st = c.story
+    if not st or str(st.get("answer") or "").strip() not in STORY_ANSWERS:
+        return [Hit("L-STORY", None, "（story が無い）",
+                    "話の形（spec の story）が無い・answer が「人・自分・物」のどれでもない。"
+                    '{"answer": "人", "who": "友達", "slips": 3} の形で、答え（山）は誰の何か・途中の小さな失敗や壁の数を書く（F-121）')]
+    out = []
+    if st["answer"].strip() == "物":
+        out.append(Hit("L-STORY", None, "答え: 物", "答え（山）が物の見た目。人の一言・人がしたことが答えになる話を、同じ回から選び直せないか"
+                       "（F-121。カレー・すき焼きは友達の一言が答え）", look=True))
+    try:
+        slips = int(st.get("slips") or 0)
+    except (TypeError, ValueError):
+        slips = 0
+    if slips <= 0:
+        out.append(Hit("L-STORY", None, "途中の失敗: 0", "目的に向かう途中の小さな失敗・壁が無い。見物だけの話になっていないか（F-121。すき焼きは蓋・タオル・醤油の3つ）",
+                       look=True))
+    return out
+
+
 def l_voicen(c: Ctx):
     """F-078 本人の声（spec の orig_voice・voice_src）の行が1本に3つ未満なら △（あやと #1445「もうちょっと生のセリフ多い方が良い」）。"""
     if not c.has_spec:
@@ -1670,6 +1702,8 @@ RULES = (
     # ---- 2026-12-18（#1865・#1861・#1862・#1669、F-119・F-048）: あやとが書き直した題と、大聖堂の回の「マイク」の行 ----
     Rule("T-HEAD", ("F-119",), "2026-12-18:7825286889", "題が名乗り「脱サラ海外旅ライバー」で始まっていない（12-18 16:41Z より前に決まった「無帰国二年ライバー」の題は通す）", t_head),
     Rule("L-GEAR", ("F-048",), "2026-12-18:7825286889", "題の話でない配信の道具の話（マイク・機材は ✕、充電・電波・Wi-Fi は △。題と締めは見ない）", l_gear),
+    # ---- 2026-12-20（#1853 チャット、F-121）: カレー・すき焼きの形（人の一言の答え・途中の失敗）を企画の段で決めさせる ----
+    Rule("L-STORY", ("F-121",), "2026-12-20", "spec に話の形（story: 答えは人・自分・物か・途中の失敗の数）が無い（✕）。答えが物・失敗0（△）", l_story),
 )
 
 
@@ -1703,7 +1737,7 @@ def build(script: Path, title: str | None = None, spec: Path | None = None, use_
     rows, card, came, secs, nxt = None, None, "原稿の1行目（国旗は見ていない）", None, None
     sp = spec or spec_for(script)
     has_spec, promises, persona, baseline, no_price = False, None, None, None, None
-    shape = None
+    shape, story = None, None
     if use_spec and sp.exists():
         s = json.loads(sp.read_text(encoding="utf-8"))
         rows = s.get("rows")
@@ -1721,6 +1755,7 @@ def build(script: Path, title: str | None = None, spec: Path | None = None, use_
         secs = s.get("title_card_seconds")
         nxt = s.get("next_stream") or None
         shape = str(s.get("shape") or "").strip() or None
+        story = s.get("story") if isinstance(s.get("story"), dict) else None
         for i, r in enumerate(rows or [], 1):
             if "【答】" in (r.get("why") or ""):
                 answer.add(i)
@@ -1734,7 +1769,7 @@ def build(script: Path, title: str | None = None, spec: Path | None = None, use_
     plan = pl.read_text(encoding="utf-8") if pl.exists() else None
     return Ctx(lines=lines, title_card=card, title_from=came, rows=rows, ashi_marked=ashi, answer_marked=answer,
                card_seconds=secs, next_stream=nxt, has_spec=has_spec, promises=promises, persona=persona, baseline=baseline,
-               plan=plan, option=option, no_price=no_price, shape=shape)
+               plan=plan, option=option, no_price=no_price, shape=shape, story=story)
 
 
 AS_OF = re.compile(r"20\d\d-\d\d-\d\d(:\d+)?")
@@ -1810,6 +1845,7 @@ BLIND_WHY = {
     "L-SHOUT": "spec が無い（本人の声は spec の orig_voice・voice_src で見る）",
     "L-KIND": "spec が無い（行の種類と開け閉めは spec の kind・turn に書く）",
     "L-SHAPE": "spec が無い（回の型は spec の shape に書く）",
+    "L-STORY": "spec が無い（話の形は spec の story に書く）",
 }
 
 
