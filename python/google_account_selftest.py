@@ -180,6 +180,10 @@ LEDGER = {
         (5, "サービスアカウントで作った札を identitytoolkit で ID トークンに替える。"
             "返事から読むのは idToken だけ",
          f"{NONE}（札は口へ。ログには出さない）", "漏れない"),
+    ("python/admin/oauth_demo_flow.py", "authRecord"):
+        (2, "審査の撮影で、案内鳥の uid の custom claim（customAttributes）だけを identitytoolkit で"
+            "読み書きする（accounts:lookup・accounts:update）。メール・表示名・写真は読まない",
+         f"{NONE}（印の有無と人数だけ。uid もログに出さない）", "漏れない"),
     # --- 試し（こしらえものの利用者）
     ("tools/fund/ownercheck.cjs", "verifyIdToken"):
         (1, "偽の verifyIdToken に差し替える（`{uid}` しか返さない）",
