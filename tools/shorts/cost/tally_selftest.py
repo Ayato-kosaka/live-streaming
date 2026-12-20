@@ -39,6 +39,10 @@ CUTS = {
     "notes": ("tally.py", '        if n and n[0] == "completed" and 0 < n[1] - calls[-1].prompt < 128000:\n', "        if False:\n",
               {"notes"}, "担当の終わりの数を読まない"),
     "stage": ("tally.py", '    ("批評", re.compile(r"critic|批評|関所|gate", re.I)),\n', "", {"stage"}, "批評役の段を見ない"),
+    "kind_wait": ("tally.py", '    ("待つ（sleep・run を覗く）", re.compile(r"\\bsleep \\d|gh run|actions/runs|actions/jobs|run view|until ")),\n', "",
+                  {"kind"}, "sleep と run の覗きを「待つ」に数えない"),
+    "kind_once": ("tally.py", "                    if key not in seen:\n", "                    if True:\n", {"kind"},
+                  "1回の呼び出しの重さを、道具の数だけ足す"),
     "calib": ("tally.py", "    a = (sxz * syy - syz * sxy) / det\n", "    a = 0.0\n", {"calibrate"}, "署名の係数を合わせない"),
 }
 
@@ -172,8 +176,23 @@ def leg_runs(c):
             ("時間は控えの duration_ms（60秒）", r and r[0].seconds == 60)]
 
 
+def leg_kind(c):
+    T = c.T
+    p = Path(c.td.name) / "kinds.jsonl"
+    rows = [*call_lines("m1", 1, 5000, [{"type": "tool_use", "name": "Bash", "input": {"command": "sleep 300; gh api repos/x/actions/runs/1"}},
+                                        {"type": "tool_use", "name": "Bash", "input": {"command": "sleep 60"}}]),
+            *call_lines("m2", 2, 7000, [{"type": "tool_use", "name": "Read", "input": {"file_path": "/s/sheet.jpg"}}])]
+    p.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    k = T.by_kind([str(p)])
+    return [("sleep と run の覗きは「待つ」", T.tool_kind("Bash", {"command": "sleep 400; cat x.output"}).startswith("待つ")),
+            ("render.py のソースを読むのは「道具を調べる」", T.tool_kind("Bash", {"command": "sed -n 1300,1420p tools/shorts/render/render.py"}).startswith("道具を調べる")),
+            ("画像の Read は「画像を読む」", T.tool_kind("Read", {"file_path": "/a/b.PNG"}) == "画像を読む"),
+            ("1回の呼び出しに道具が2つでも、重さは1回だけ（待つ: 2回・4998）", k.get("待つ（sleep・run を覗く）") == [2, 4998]),
+            ("表の割合（待つ 42%）", "| 42% |" in T.kind_table(k))]
+
+
 LEGS = {"dedupe": leg_dedupe, "long_prefix": leg_long_prefix, "notes": leg_notes, "idle": leg_idle, "stage": leg_stage,
-        "calibrate": leg_calibrate, "runs": leg_runs}
+        "calibrate": leg_calibrate, "runs": leg_runs, "kind": leg_kind}
 
 
 def _setup(cut):

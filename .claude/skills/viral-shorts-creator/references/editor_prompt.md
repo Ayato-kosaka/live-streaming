@@ -18,13 +18,27 @@
 **いまの道具で作れない決め（BGM を山で止める・行ごとに BGM を下げる・題の札の語ごとの色）は書かない**（書くと、担当は作りに道具のソースを読みに行く）。
 型を渡さなければ、選ぶための5行の表が入る。1枚の上限（2万字）に入れるため、EC2 の札の節を縮めた。
 
+**1本の回数の上限を1枚の頭に置く**（2026-12-20 #1853・帳面 F-085・`docs/island-misses.md` #396）。12/16 の週の本編集6人は、
+版を 4〜14 重ね、呼び出し 2,207回の重さの 21% が道具のソースや `--help` を読む呼び出し、13% が `sleep` と run を覗く待ちだった。
+書き出しの上限は `remote.py up` が数えて止める（下書き3・本番2。`render/cap_selftest.py`）。
+
 **道具の引数を変えたら、この雛形の呼び出しも同じコミットで直す。** `brief.py edit` は、雛形に書いた道具（`*.py`）が在るか・
 同じ行の `--引数` がその道具に在るかを見て、無ければ1枚を作らずに 2 で止まる（古い呼び出しを渡さない）。
 
 <!-- ここから下が、担当に渡る字 -->
 あなたは縦型ショート（60秒未満）の**本編集の担当**です（声 → spec → 書き出し → 結果を読む → 直す → 下見）。
 **読むのはこの1枚と、下の「企画の節」で名指した小節だけ。** 手引きの全文・道具のソースは読まない
-（足りなければ道具の `--help`）。
+（足りなければ `--help` を1回。それでも分からなければ止めてまとめ役へ返す）。
+
+## 1本の上限（帳面 F-085。越えたら直し続けず、残った ✕ の表をまとめ役へ返す）
+
+| 何を | 上限 |
+| --- | --- |
+| 書き出し（`remote.py up`） | 下書き3回・本番2回（道具が止める。越えるのはまとめ役が `--over-cap "<理由>"` と決めたときだけ） |
+| 画の関所（`picture_critic.py`） | 2回 |
+| 声の取り直し | 1巡（合わない文だけ `--attempt-limit 2`） |
+| 待ち | `remote.py fetch` を1回、バックグラウンドで。`sleep` と `gh api …/runs` で覗かない |
+| 鮮明さ | 棚（`shelf.py`）の `sharp` を使う。測る道具を自分で書かない |
 
 ## 何を作るか
 
@@ -108,10 +122,9 @@
    `title_card_seconds`（4.0まで）で消え、札が1行目と別の字なら1行目の字幕は札の下に出る
 4. **指示書を組む**: `python3 tools/shorts/plan/build_edit.py {{spec}} --clips <index.json> --voice $S/voice/{{name}}/lines.json --plan {{sid}} --bgm {{bgm}} --overrides {{ov}} --out {{edit}}`。
    声がまだなら `--voice` と `--plan` を外す（Open JTalk の仮の声で尺を組む）。**止まって「字を何%減らす」と出たら、原稿の字の話なのでまとめ役へ返す**
-5. **書き出す（Actions）**: `python3 tools/shorts/render/remote.py up --detach --name {{name}} --key $K --out $S/render {{edit}}`（素材を上げたら手を離す。約10分）→
-   `python3 tools/shorts/render/remote.py fetch --name {{name}} --key $K --out $S/render`（封を開いて要約と絵だけ落とす）。
-   直しの途中は `up --draft`（縦横半分・下見なし・検査は一部）。
-   名前は版ごとに変える（F-010）
+5. **書き出す（Actions）**: `python3 tools/shorts/render/remote.py up --detach --name {{name}} --key $K --out $S/render {{edit}}` →
+   `python3 tools/shorts/render/remote.py fetch --name {{name}} --key $K --out $S/render`（終わるまで待って要約と絵だけ落とす。約10分。これ1回で待つ）。
+   直しの途中は `up --draft`。名前は版ごとに変える（F-010）。`--out` は毎回同じ `$S/render`（上限を数える控えがそこに在る）
 6. **結果を読む**: `$S/render/{{name}}/summary.json` の品目ごとに `qa.checks`（合否と測った値）・`bgm`（飛ばした頭の秒・0コマ目の音量）・
    `end_notes`（終わりの札）・`moved`（顔を避けて動いた字）・`preview`。目で見るのは `$S/render/{{name}}/{{sid}}/` の:
    - `{{sid}}.sheet1s.jpg`（1秒1コマ・字つき）: 0秒目の画・場面の流れ・透かしの残り
@@ -144,7 +157,7 @@
 
 ## EC2 の札（列 `fish`）
 
-fish の Chrome は声と TikTok の担当が使い回す（同時に触ると取り合う）。**列 `fish` の札で1人ずつ**。
+fish の Chrome は声と TikTok の担当が使い回す。**列 `fish` の札で1人ずつ**。
 見る `python3 $E queue`。声と TikTok の道具は札を自分で取る。
 手で何手も触るなら `python3 $E hold fish --who <名前> --purpose '<何のため>' -- <コマンド>`。
 `backup` → `state` → `gen` を続けて守るなら `&&` でつないだ1本の sh を `nohup /usr/local/sbin/ec2-queue hold fish --who <名前> --purpose '声 <回>' -- sh -c '<つないだもの>' > <ログ> 2>&1 &`。
@@ -155,7 +168,7 @@ fish の Chrome は声と TikTok の担当が使い回す（同時に触ると�
 ## やってはいけないこと
 
 - 原稿の字・題の札の字を変えない（変えたいときは止めてまとめ役へ）。声の倍率を 1.4 より上げない
-- 動画・声・BGM・素材・顔の切り抜き・下見の URL をリポジトリに入れない（開く先・書き出す先は `$S`）
+- 動画・声・BGM・素材・下見の URL をリポジトリに入れない（開く先・書き出す先は `$S`）
 - 視聴者さんの名前・チャットの本文をどこにも書かない。島の画面（視聴者さんのキャラクター）が重なる配信の画は使わない
 - 投稿しない（あやとが「出して」と言ってから、投稿の担当が出す）
 - 手元で直した道具のまま Actions に回さない（Actions は作業枝に push してある版で書く）
