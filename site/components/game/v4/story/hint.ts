@@ -1,8 +1,8 @@
 /**
- * **手順の補足の1行**（帯の字の下・準備中の行・追う物語の一覧に出す。`docs/island-game-v4-screens.md` VU-62）。
+ * **手順の補足の1行**（帯の字の下・準備中の行・追う物語の一覧に出す。`docs/island-game-v4-screens.md` VU-66）。
  *
  * 帯の字（台本の `act`・「（名前）と話す」）だけでは、どこで・何を・いくつが分からない手順があった（「売店に寄る」と
- * 出て売店で小麦を買っても進まず、何をすればよいか分からない。オーナー 2026-12-20。記録 #394）。
+ * 出て売店で小麦を買っても進まず、何をすればよいか分からない。オーナー 2026-12-20。記録 #398）。
  * 帯の字と補足を合わせて、どの手順も「どこで・何を・いくつ」が読めるようにする（`docs/island-standards.md` §36.19）。
  * 字は遊ぶ人に向けた案内だけにし、仕組みの言葉（物語・手順・サーバー）を出さない（§6）。
  *
@@ -40,19 +40,21 @@ export function whereOf(who: Who): string | null {
 }
 
 /**
- * 要る食材の数の1行（「小麦 1/2（売店で買う・拾う）、ミルクとチーズ 0/1（旅で持ち帰る）」）。そろったものは後ろへ。
+ * 要る食材の数の1行（「小麦 1/2（売店で買う・拾う）、白インゲン豆 0/1（スコピエへの旅で持ち帰る）」）。そろったものは後ろへ。
  * @param needs 口の `needs`
  * @param name 食材の名前
+ * @param city 街の名前（その街への旅でだけ持ち帰る食材）
  * @return 字（要る食材が無ければ null）
  */
-export function needsLine(needs: StepNow["needs"], name: (food: string) => string): string | null {
+export function needsLine(needs: StepNow["needs"], name: (food: string) => string, city?: (id: string) => string | null): string | null {
   if (!needs?.length) return null;
   const rows = [...needs].sort((a, b) => Number(a.have >= a.n) - Number(b.have >= b.n));
   return rows
     .map((x) => {
       const got = `${name(x.food)} ${Math.min(x.have, x.n)}/${x.n}`;
       if (x.have >= x.n) return `${got}（そろった）`;
-      return `${got}（${x.at.map((a) => NEED_AT[a] ?? a).join("・")}）`;
+      const c = x.city ? city?.(x.city) : null;
+      return `${got}（${x.at.map((a) => (a === "trip" && c ? `${c}への旅で持ち帰る` : NEED_AT[a] ?? a)).join("・")}）`;
     })
     .join("、");
 }
@@ -65,11 +67,12 @@ export function needsLine(needs: StepNow["needs"], name: (food: string) => strin
  * - 押す: 押す場所と回数
  * - 待つ: 残りの時間（待つあいだも遊べること）
  * - 品をそろえる: 要る食材ごとの数と手に入れ方（`needsLine`）
+ * - 導入クエストの行動: 行動の場所（食べる・趣味を選ぶはメニューの板）
  * @param st 手順
- * @param opt 食材の名前・いま
+ * @param opt 食材の名前・いま・終えた章（選ばなかった趣味の場所を決める）
  * @return 字（足すことが無ければ null）
  */
-export function hintOf(st: StepNow, opt: { name: (food: string) => string; now: number }): string | null {
+export function hintOf(st: StepNow, opt: { name: (food: string) => string; now: number; done?: readonly string[]; city?: (id: string) => string | null }): string | null {
   const s = stepOf(st.step);
   if (!s) return null;
   switch (s.kind) {
@@ -92,14 +95,24 @@ export function hintOf(st: StepNow, opt: { name: (food: string) => string; now: 
     }
     case "wait": {
       const left = waitLeft(st.until, opt.now);
-      return left ? `${left}。待つあいだも島で遊べます` : "もう終わったころです。下のボタンから見られます";
+      return left ? `${left}。どこにいても待てます。待つあいだも島で遊べます` : "もう終わったころです。どこでも、下のボタンから見られます";
     }
     case "own":
-      return needsLine(st.needs, opt.name) ?? ANYWHERE;
+      return needsLine(st.needs, opt.name, opt.city) ?? ANYWHERE;
     case "open":
       return ANYWHERE;
     case "wear":
       return "メニューの「着せ替え」からできます";
+    case "guide": {
+      /* 導入クエストの行動: 行動の場所（食べる・趣味を選ぶは板でする） */
+      if (st.step === "k77:eat") return "メニューの「持ち物」から食べられます";
+      if (st.step === "choose") return "メニューの「島民レベル」から選べます";
+      const a = aimOf(st, { district: null, points: [] }, opt.done ?? []);
+      if (st.step === "k77:pick" || st.step === "k77:shake" || (a && typeof a.route !== "string")) return "島の採集の場所でできます（印のところ）";
+      const p = a && typeof a.route === "string" ? (PLACES4 as Record<string, { name: string } | undefined>)[a.route] : undefined;
+      if (p) return `${p.name}でできます`;
+      return /^k77:media\d$/.test(st.step) ? `${PLACES4.diner.name}か${PLACES4.tower.name}でできます` : null;
+    }
     default:
       return null;
   }

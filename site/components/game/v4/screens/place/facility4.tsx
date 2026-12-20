@@ -189,9 +189,9 @@ export function PickBar4({ art, name, sub, action, extra }: { art: string | null
  * @param label 読み上げの見出し
  */
 export function Bought4({ rows, label, onStory }: {
-  rows: readonly { id: string; art: string | null; name: string; line: string | null; story?: string }[];
+  rows: readonly { id: string; art: string | null; name: string; line: string | null; story?: string; hint?: string | null }[];
   label: string;
-  /** 「物語を見る」（図鑑。押すと左上の札がその物語の次にすることを出す。VU-62）。無ければボタンを出さない */
+  /** 「物語を見る」（図鑑。押すと左上の札がその物語の次にすることを出す。VU-66）。無ければボタンを出さない */
   onStory?: (story: string) => void;
 }) {
   if (!rows.length) return null;
@@ -206,6 +206,7 @@ export function Bought4({ rows, label, onStory }: {
               <span className="pl4-bought-tag">{BOUGHT_WORD}</span>
             </b>
             {r.line ? <span className="pl4-bought-line">つぎは「{r.line}」</span> : null}
+            {r.hint ? <span className="pl4-bought-hint">{r.hint}</span> : null}
           </span>
           {onStory && r.story ? (
             <button type="button" className="u4-btn pl4-bought-go" data-story={r.story} onClick={() => onStory(r.story!)}>

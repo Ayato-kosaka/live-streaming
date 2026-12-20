@@ -44,7 +44,7 @@ export type StepNow = {
   progress?: { n: number; need: number };
   choices?: readonly string[];
   /** 品をそろえる手順の、要る食材ごとの数（`api4.ts` の `StoryStep4.needs`） */
-  needs?: readonly { food: string; n: number; have: number; at: readonly string[] }[];
+  needs?: readonly { food: string; n: number; have: number; at: readonly string[]; city?: string }[];
 };
 
 /** 物語の欄 */
@@ -395,7 +395,7 @@ export function arrivedGo(story: StoryNow, here: Here): StepNow | null {
 /**
  * **建物の板が、どの歩く手順の行き先か**（板の名前 → `go:<場所>` の場所）。島の画面で建物を押すと、描き手が戸口まで歩いて
  * すぐ板が開くので、板のあいだは `arrivedGo` を見ない。閉じたときも戸口が「着いた」の近さの外のことがあり、「売店に寄る」で
- * 売店に入って小麦を買っても進まなかった（オーナー 2026-12-20。記録 #394）。建物に入ったら、その建物の歩く手順を済ませる
+ * 売店に入って小麦を買っても進まなかった（オーナー 2026-12-20。記録 #398）。建物に入ったら、その建物の歩く手順を済ませる
  */
 export const BOARD_GO: Readonly<Record<string, readonly string[]>> = {
   store: ["store"],
@@ -428,7 +428,7 @@ export function enteredGo(story: StoryNow, board: string | null): StepNow | null
 
 /**
  * **そろった品をそろえる手順**（口の `needs` が全部そろっているもの。帯の手順を先に）。そろったら押さなくても進める
- * （売店で小麦を買っても何も起きず、「もう一度押す」を知らなければ止まった。記録 #394）。`needs` を返さない口では見ない。
+ * （売店で小麦を買っても何も起きず、「もう一度押す」を知らなければ止まった。記録 #398）。`needs` を返さない口では見ない。
  * @param story 物語の欄
  * @return 手順（無ければ null）
  */

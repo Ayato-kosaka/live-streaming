@@ -117,7 +117,7 @@ export type StoryStep4 = {
   /** 3択の問いなら、選択肢（正解は返らない） */
   choices?: string[];
   /** 品をそろえる手順なら、要る食材ごとの数・持っている数・手に入れ方（`story.ts` の `OwnNeed4`。古い口は返さない） */
-  needs?: { food: string; n: number; have: number; at: string[] }[];
+  needs?: { food: string; n: number; have: number; at: string[]; city?: string }[];
 };
 
 /** 物語の欄（`story.ts` の `StoryView4`） */

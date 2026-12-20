@@ -26,7 +26,7 @@ import { boughtOf } from "../../story/bought";
 import { storyLabel } from "../../story/items";
 import { CHAPTERS } from "../../story/script";
 import { Bought4 } from "../place/facility4";
-import { cityArt4 } from "../place/look4";
+import { cityArt4, foodName4 } from "../place/look4";
 import "./recipebook4.css";
 
 /** 料理の部の項目（口が足す2つ: 持っているがまだ作っていないレシピ `own`・開いていないレシピの開き方 `how`） */
@@ -168,14 +168,18 @@ function Detail({ h, it, group, back }: { h: Hobby4; it: BookItem4; group: BookI
 const BOUGHT_KIND4: Partial<Record<Hobby4, "recipe" | "trip" | "dish">> = { cook: "recipe", travel: "trip", gourmet: "dish" };
 
 /**
- * **買って受け取る前の中身**（図鑑の上に「準備中」の行で出し、「物語を見る」で左上の札をその物語にする。VU-62）。
+ * **買って受け取る前の中身**（図鑑の上に「準備中」の行で出し、「物語を見る」で左上の札をその物語にする。VU-66）。
  * 影絵のマスは鍵を持たないので、買ったレシピが図鑑で見えなかった（オーナー 2026-12-20「図鑑にクリームシチューが見えない」）。
  * 名前は台本の章の題、絵はレシピなら料理の絵・行き先なら都市の絵
  */
-export function bookBought4(h: Hobby4, v: Pick<HobbyView4, "story">, now: number) {
+export function bookBought4(h: Hobby4, v: Pick<HobbyView4, "story" | "travel">, now: number) {
   const kind = BOUGHT_KIND4[h];
   if (!kind) return [];
-  return boughtOf(v.story, kind, now).map((b) => ({
+  const names = {
+    name: (f: string) => foodName4(f, v.travel?.names?.foods),
+    city: (id: string) => v.travel?.cities.find((c) => c.id === id)?.name ?? null,
+  };
+  return boughtOf(v.story, kind, now, names).map((b) => ({
     ...b,
     name: CHAPTERS[b.story]?.title ?? storyLabel(b.story),
     art: kind === "trip" ? cityArt4(b.id) : dishPic4(b.id),

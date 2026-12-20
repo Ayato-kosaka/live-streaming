@@ -425,3 +425,4 @@
 }
 /* 一番の操作の字を、句の切れ目でだけ折る（`Kitchen4.tsx`） */
 .kc4-nowrap { display: inline-block; max-width: 100%; }
+.pl4-bought-hint { display: block; color: var(--u4-head); font-size: 13px; font-weight: 700; line-height: 1.45; }

@@ -281,7 +281,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const token = useCallback(async () => (mock ? "mock" : auth.token()), [mock, auth]);
   const api = useMemo(() => realApi4(token), [token]);
   const [view0, setView] = useState<View4 | null>(() => (guestMock ? null : ((props.first as View4 | null) ?? null)));
-  /* 追う物語（端末に保存した選び。帯・印・決めるボタン・「いまやること」が同じ1つを指す。`story/follow.ts`。VU-62） */
+  /* 追う物語（端末に保存した選び。帯・印・決めるボタン・「いまやること」が同じ1つを指す。`story/follow.ts`。VU-66） */
   const follow = useFollow();
   const view = useMemo(() => {
     const story = withFollow(view0?.story, follow);

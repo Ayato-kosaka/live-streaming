@@ -634,7 +634,7 @@ body:has(.st4-isle.is-talk) .gi-atlas {
   }
 }
 
-/* 帯の題と補足（どの物語の・どこで・いくつ。VU-62）。題は字の上、補足は字の下に小さく */
+/* 帯の題と補足（どの物語の・どこで・いくつ。VU-66）。題は字の上、補足は字の下に小さく */
 .play-band.st4-band p {
   display: flex;
   flex-direction: column;
@@ -652,7 +652,7 @@ body:has(.st4-isle.is-talk) .gi-atlas {
   font-weight: 600;
 }
 
-/* 追う物語の一覧（帯を押すと出る。VU-62） */
+/* 追う物語の一覧（帯を押すと出る。VU-66） */
 .st4-follow {
   display: grid;
   gap: 8px;

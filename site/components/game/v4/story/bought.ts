@@ -12,12 +12,13 @@
 import { actOf, type StepNow } from "./aim";
 import { waitLeft } from "./left";
 import { stepOf } from "./items";
+import { hintOf } from "./hint";
 
 /** 準備中の行の札の字 */
 export const BOUGHT_WORD = "準備中";
 
 /** 買って、まだ使えない中身1つ（`line` は次にすることの1行。決まらなければ null。`story` は物語の id。図鑑の「物語を見る」が追う物語にする） */
-export type Bought = { id: string; line: string | null; story: string };
+export type Bought = { id: string; line: string | null; story: string; hint: string | null };
 
 /** ここが読む物語の欄（口の `story` のうち、始めた中身・終えた章・いまの手順） */
 export type BoughtStory = {
@@ -47,9 +48,15 @@ export function boughtLine(st: StepNow, now: number): string | null {
  * @param story 物語の欄（無ければ空）
  * @param kind 中身の種類（レシピ・行き先・料理）
  * @param now いま（ミリ秒）
+ * @param names 食材・街の名前（渡すと補足を足す）
  * @return 中身の id と、次にすることの1行
  */
-export function boughtOf(story: BoughtStory | null | undefined, kind: "recipe" | "trip" | "dish", now: number): Bought[] {
+export function boughtOf(
+  story: BoughtStory | null | undefined,
+  kind: "recipe" | "trip" | "dish",
+  now: number,
+  names?: { name: (food: string) => string; city?: (id: string) => string | null },
+): Bought[] {
   if (!story) return [];
   const head = `${kind}:`;
   const out: Bought[] = [];
@@ -58,7 +65,9 @@ export function boughtOf(story: BoughtStory | null | undefined, kind: "recipe" |
     const id = sid.slice(head.length);
     if (out.some((b) => b.id === id)) continue;
     const st = story.open.find((x) => x.chapter === sid);
-    out.push({ id, line: st ? boughtLine(st, now) : null, story: sid });
+    /* 補足（どこで・いくつ。`hint.ts`）は、食材の名前を渡されたときだけ（図鑑・レシピ屋） */
+    const hint = st && names ? hintOf(st, { ...names, now, done: story.done }) : null;
+    out.push({ id, line: st ? boughtLine(st, now) : null, story: sid, hint });
   }
   return out;
 }

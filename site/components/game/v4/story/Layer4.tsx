@@ -111,7 +111,7 @@ type Panel =
   | { kind: "open"; st: StepNow }
   /** 身に付ける手順の一言（押すと着せ替えを開く） */
   | { kind: "wear"; st: StepNow }
-  /** 追う物語を選ぶ一覧（帯を押すと開く。`follow.ts`。VU-62） */
+  /** 追う物語を選ぶ一覧（帯を押すと開く。`follow.ts`。VU-66） */
   | { kind: "follow" };
 
 /** 決めるボタンに貸すもの */
@@ -648,7 +648,7 @@ export default function Layer4(host: StoryHostFace4) {
   /* ------------------------------------------------------------ 建物に入った（歩く手順を済ませる）
 
      島の画面で建物を押すと、戸口まで歩いてすぐ板が開く。板のあいだは着いたかを見ないので、入った建物が行き先の歩く手順は
-     ここで送る（「売店に寄る」で売店に入っても進まなかった。オーナー 2026-12-20。記録 #394。`aim.ts` の `enteredGo`）。
+     ここで送る（「売店に寄る」で売店に入っても進まなかった。オーナー 2026-12-20。記録 #398。`aim.ts` の `enteredGo`）。
      板は閉じない（`now.ts` の `closeAfter`）。次の手順の一言は板を閉じたあとに出る */
 
   const entered = story && board !== null ? enteredGo(story, board) : null;
@@ -679,7 +679,7 @@ export default function Layer4(host: StoryHostFace4) {
 
   /* ------------------------------------------------------------ 品がそろった（品をそろえる手順を済ませる）
 
-     要る食材が全部そろったら、押さなくても送る（売店で小麦を買っても何も起きなかった。記録 #394。`aim.ts` の `ownReady`）。
+     要る食材が全部そろったら、押さなくても送る（売店で小麦を買っても何も起きなかった。記録 #398。`aim.ts` の `ownReady`）。
      板を閉じて島に戻ったときに送る（買い物の途中で一言を重ねない） */
 
   const ownSt = story && near && board === null && !shown ? ownReady(story) : null;
@@ -798,10 +798,11 @@ export default function Layer4(host: StoryHostFace4) {
             ? { text: tripBand(trip), n: null }
             : band0;
   const isTalk = shown?.kind === "talk" || shown?.kind === "greet";
-  /* 帯の題と補足（どの物語の・どこで・いくつ。VU-62）。採集・満腹・名所・旅の案内に替えているときは補足を出さない */
+  /* 帯の題と補足（どの物語の・どこで・いくつ。VU-66）。採集・満腹・名所・旅の案内に替えているときは補足を出さない */
   const bandSt = story ? bandStep(story) : null;
+  const cityName = (id: string) => view?.travel?.cities.find((c) => c.id === id)?.name ?? null;
   const plain = band !== null && band === band0;
-  const bandHint = plain && bandSt ? hintOf(bandSt, { name: (f) => foodName4(f, names), now: Date.now() }) : null;
+  const bandHint = plain && bandSt ? hintOf(bandSt, { name: (f) => foodName4(f, names), now: Date.now(), done: story?.done, city: cityName }) : null;
   const bandTitle = band && bandSt ? storyLabel(bandSt.chapter) : null;
   /* 帯を押すと、追う物語の一覧（2つ以上あるとき）。1つなら目的地を引き直す（VU-43） */
   const choices = story && bandSt ? followChoices(story, bandSt) : [];
@@ -844,7 +845,7 @@ export default function Layer4(host: StoryHostFace4) {
             onWear={openWear}
             onClose={() => open(null)}
             choices={choices}
-            hint={(st) => hintOf(st, { name: (f) => foodName4(f, names), now: Date.now() })}
+            hint={(st) => hintOf(st, { name: (f) => foodName4(f, names), now: Date.now(), city: cityName })}
             onFollow={(id) => {
               writeFollow(id);
               open(null);
@@ -913,7 +914,7 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
   );
   switch (p.kind) {
     case "follow":
-      /* 追う物語の一覧（VU-62）。選ぶと帯・印・決めるボタンがその物語の次にすることへ向く */
+      /* 追う物語の一覧（VU-66）。選ぶと帯・印・決めるボタンがその物語の次にすることへ向く */
       return (
         <>
           <p className="st4-act">どれを進める？</p>

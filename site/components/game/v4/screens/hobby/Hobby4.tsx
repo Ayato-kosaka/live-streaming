@@ -91,7 +91,7 @@ function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
             h={id}
             v={v}
             onStory={(story) => {
-              /* 追う物語にして島に戻る（左上の札がその物語の次にすることを出す。VU-62） */
+              /* 追う物語にして島に戻る（左上の札がその物語の次にすることを出す。VU-66） */
               writeFollow(story);
               close();
             }}
