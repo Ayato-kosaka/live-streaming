@@ -1000,13 +1000,15 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     /*
      * 決めるボタンの順は `aim.ts` の `isleOrder`（VU-43 の注。オーナー 2026-12-16 #384・2026-12-20）:
      * その場でしかできない物語の手順（物語の相手と話す・台所で押す。`claimed.here`。相手が物語の先生でも出す）→
-     * 物語の手順が求める島の操作（`asked`）→ 近くの住人の「話す」→ 向いている遊び場（物語の手順では消さない）→
+     * 物語の手順が求める島の操作（`asked`。向いている遊び場と別の遊び場なら、向いている遊び場を先に）→ 近くの住人の「話す」→
+     * 向いている遊び場（物語の手順では消さない）→
      * 物語の層が借りた、どこでもできる手順（思い出・3択・待つ・画面を開く…）
      */
     const claim = claimed ? { label: claimed.label, run: claimed.run, tone: "main" as const } : null;
     return isleOrder<Action>({
       here: claimed?.here ? claim : null,
       asked: askedId ? spotAction(askedId) : null,
+      askedIsSpot: !!askedId && askedId === focus,
       folk: folkNear && mode === "near" ? { label: "話す", run: () => openTalk(folkNear.icon), tone: "main" } : null,
       spot: focus ? spotAction(focus) : null,
       anywhere: claim,

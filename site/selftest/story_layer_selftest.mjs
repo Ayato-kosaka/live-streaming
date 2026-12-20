@@ -147,7 +147,9 @@ const CONTROLS = [
   /* 板を開いても、板のボタンにフォーカスを移さない（キーボードで送れない） */
   ["hide-focus", "hide", "Layer4.tsx", "(primaryOf(box) ?? box).focus({ preventScroll: true });", ""],
   /* 思い出・3択など、どこでもできる物語の手順が、遊び場の前でも施設のボタンを取る（レシピ屋の前で「思い出を見る」。2026-12-20） */
-  ["isle-order", "isle", "v4/story/aim.ts", "return c.here ?? c.asked ?? c.folk ?? c.spot ?? c.anywhere ?? null;", "return c.here ?? c.asked ?? c.folk ?? c.anywhere ?? c.spot ?? null;"],
+  ["isle-order", "isle", "v4/story/aim.ts", "return c.here ?? asked ?? c.folk ?? c.spot ?? c.anywhere ?? null;", "return c.here ?? asked ?? c.folk ?? c.anywhere ?? c.spot ?? null;"],
+  /* 物語の求める操作が別の遊び場でも先に出す（料理の回数のあいだ、レシピ屋の前で「トマトを拾う」が先に出て店に入れない。2026-12-20） */
+  ["isle-asked", "isle", "v4/story/aim.ts", "const asked = c.spot !== null && !c.askedIsSpot ? null : c.asked;", "const asked = c.asked;"],
   /* 料理の回数の手順のあいだ、台所と乗り場のほかの施設・島の外へ出るボタンを出さない（前の isleActFits。レシピ屋に入れない。2026-12-20） */
   ["isle-cook", "isle", "Isle4.tsx", "    const run = () => doSpot(id);\n", '    const run = () => doSpot(id);\n    if (/^k77:(cook|cook2|n:cook:\\d+)$/.test(bandStep(story)?.step ?? "") && id !== "kitchen" && id !== "busstop" && !id.startsWith("g:")) return null;\n'],
   /* 施設を手順の場所1つに絞る（前の onlyPlace・spotFits。旅の受け取りの手順で乗り場だけ） */
@@ -155,7 +157,7 @@ const CONTROLS = [
   /* 物語の層に「遊び場の前」を見せない（前の focus の絞り） */
   ["isle-focus", "isle", "Isle4.tsx", "    focus,\n    board: sheet", "    focus: story ? null : focus,\n    board: sheet"],
   /* 物語の手順のあいだ、住人の「話す」を出さない（チュートリアル中に住人と話せない。#384） */
-  ["isle-folk", "isle", "v4/story/aim.ts", "return c.here ?? c.asked ?? c.folk ?? c.spot", "return c.here ?? c.asked ?? c.spot"],
+  ["isle-folk", "isle", "v4/story/aim.ts", "return c.here ?? asked ?? c.folk ?? c.spot", "return c.here ?? asked ?? c.spot"],
   /* 物語の先生（ひとことを持たない主）にも島の「話す」を出す（押しても会話が出ず、乗り場で「旅に出る」をふさいでいた） */
   ["isle-words", "isle", "Isle4.tsx", " && hasWords(near.icon) ? near : null", " ? near : null"],
   /* 住人が話せる近さから出た瞬間に「話す」を消す */
@@ -169,11 +171,11 @@ const CONTROLS = [
   /* 第1話の「拾う」で、揺する所も物語の求める操作に数える（決めるボタンの先が帯と違う） */
   ["asks-kind", "asks", "v4/story/aim.ts", 'return act.kind === "gather" && act.point === st.step.slice("k77:".length);', 'return act.kind === "gather";'],
   /* 物語の手順が求める島の操作より、近くの住人の「話す」を先に出す */
-  ["asks-order", "asks", "v4/story/aim.ts", "return c.here ?? c.asked ?? c.folk ??", "return c.here ?? c.folk ?? c.asked ??"],
+  ["asks-order", "asks", "v4/story/aim.ts", "return c.here ?? asked ?? c.folk ??", "return c.here ?? c.folk ?? asked ??"],
   /* 描き手が住人のほうを向いているあいだ（遊び場の向きが無い）は、求める遊び場を引かない */
   ["asks-focus", "asks", "Isle4.tsx", '      take(sp.id, q(sp.x, sp.y, sp.id === "kitchen" ? REACH_KITCHEN : SPOT_REACH));\n', ""],
   /* 物語の相手と話す手順の借りるボタンを、住人の「話す」・求める島の操作より後に出す（相手が先生でも消える） */
-  ["partner-first", "partner", "v4/story/aim.ts", "return c.here ?? c.asked ??", "return c.asked ?? c.folk ?? c.here ??"],
+  ["partner-first", "partner", "v4/story/aim.ts", "return c.here ?? asked ??", "return asked ?? c.folk ?? c.here ??"],
   /* 相手のそばに着いた（足あとを消した）あと、`ARRIVE` の外へ少し出ると「（名前）と話す」も足あとも出ない */
   ["partner-arrived", "partner", "Layer4.tsx", "wantOf(storyLed, hereTalk)", "wantOf(storyLed, here)"],
 ];
@@ -704,8 +706,11 @@ function check(m, text) {
           const w = m.wantOf(story, hereOf(m, sp.pos, { focus: sp.id }));
           const here = w && (w.kind === "talk" || (w.kind === "step" && m.kindOf(w.st.step) === "tap" && m.aimOf(w.st, hereOf(m, sp.pos), story.done) !== null));
           const asked = m.storyAsks(story, sp.act, { district: m.districtAt(sp.pos), points: [] }, (p) => p) ? sp.id : null;
-          const got = m.isleOrder({ here: here ? "here" : null, asked, folk: null, spot: sp.id, anywhere: w && !here ? "anywhere" : null });
+          const got = m.isleOrder({ here: here ? "here" : null, asked, askedIsSpot: asked !== null, folk: null, spot: sp.id, anywhere: w && !here ? "anywhere" : null });
           if (got !== sp.id && got !== "here") bad.push(`${step}@${sp.id}→${got}`);
+          /* 物語の求める操作が、届く近さの別の遊び場（レシピ屋の戸口から届く拾う所）でも、向いている遊び場を先に出す */
+          const other = m.isleOrder({ here: here ? "here" : null, asked: "other", askedIsSpot: false, folk: null, spot: sp.id, anywhere: w && !here ? "anywhere" : null });
+          if (other !== sp.id && other !== "here") bad.push(`${step}@${sp.id}+近くの求める操作→${other}`);
         }
       }
     }
@@ -714,8 +719,8 @@ function check(m, text) {
       ok("isle", (seen.get(c) ?? 0) > 0, `手順の種類「${c}」が台本に無く、確かめていない`);
     }
     /* 住人の「話す」は、どの手順のあいだも出す（#384）。遊び場より先（手順が無いときと同じ並び） */
-    ok("isle", m.isleOrder({ here: null, asked: null, folk: "folk", spot: "recipe", anywhere: "anywhere" }) === "folk", "住人の「話す」が遊び場より後になっている");
-    ok("isle", m.isleOrder({ here: null, asked: null, folk: null, spot: null, anywhere: "anywhere" }) === "anywhere", "遊び場の外で、どこでもできる物語の手順を出さない");
+    ok("isle", m.isleOrder({ here: null, asked: null, askedIsSpot: false, folk: "folk", spot: "recipe", anywhere: "anywhere" }) === "folk", "住人の「話す」が遊び場より後になっている");
+    ok("isle", m.isleOrder({ here: null, asked: null, askedIsSpot: false, folk: null, spot: null, anywhere: "anywhere" }) === "anywhere", "遊び場の外で、どこでもできる物語の手順を出さない");
     /* 前の絞り（isleActFits・onlyPlace・spotFits）が戻っていない */
     const nowSrc = stripComments(readFileSync(join(GAME, "v4/story/now.ts"), "utf8"));
     ok("isle", !("isleActFits" in m) && !/export function (onlyPlace|spotFits)\b/.test(nowSrc), "物語の手順で島のボタンを絞る判断（isleActFits・onlyPlace・spotFits）が戻っている");
@@ -723,7 +728,7 @@ function check(m, text) {
     const spotFn = isle.slice(isle.indexOf("const spotAction = "), isle.indexOf("const askedId"));
     ok("isle", spotFn.length > 0 && !/\b(story|only|bandStep|COOKING)\b/.test(spotFn), "島の画面の遊び場の決めるボタンが、物語の手順を見て消える");
     const act = isle.slice(isle.indexOf("const action: Action | null = useMemo("), isle.indexOf("const shownAction ="));
-    ok("isle", act.includes("return isleOrder<Action>({") && act.includes('folk: folkNear && mode === "near" ? {') && act.includes("spot: focus ? spotAction(focus) : null,") && !/\bstory\b/.test(act),
+    ok("isle", act.includes("return isleOrder<Action>({") && act.includes('folk: folkNear && mode === "near" ? {') && act.includes("spot: focus ? spotAction(focus) : null,") && act.includes("askedIsSpot: !!askedId && askedId === focus,") && !/\bstory\b/.test(act),
       "島の画面の決めるボタンが `isleOrder` を通らない・住人の「話す」か遊び場を物語の手順で消す");
     ok("isle", /\n\s*focus,\n\s*board: sheet/.test(isle), "物語の層に渡す「遊び場の前」を、物語の手順で消している");
     const layer = stripComments(text["Layer4.tsx"]);
@@ -768,7 +773,7 @@ function check(m, text) {
       "話す・思い出・歩く手順・帯の無い人でも、島の操作を物語の求める操作に数える（住人の「話す」が出ない）");
     const isle = stripComments(text["Isle4.tsx"]);
     const act = isle.slice(isle.indexOf("const action: Action | null = useMemo("), isle.indexOf("const shownAction ="));
-    ok("asks", m.isleOrder({ here: null, asked: "asked", folk: "folk", spot: "spot", anywhere: null }) === "asked" && act.includes("asked: askedId ? spotAction(askedId) : null,"),
+    ok("asks", m.isleOrder({ here: null, asked: "asked", askedIsSpot: false, folk: "folk", spot: null, anywhere: null }) === "asked" && m.isleOrder({ here: null, asked: "spot", askedIsSpot: true, folk: "folk", spot: "spot", anywhere: null }) === "spot" && act.includes("asked: askedId ? spotAction(askedId) : null,"),
       "物語の手順が求める島の操作より先に、近くの住人の「話す」を出す");
     const asked = isle.slice(isle.indexOf("const askedId: string | null = "), isle.indexOf("const action: Action | null = useMemo("));
     ok("asks", asked.includes("storyAsks(story, act, here4,") && asked.includes("if (focus) take(focus, 0);") && /for \(const sp of \[\.\.\.geo\.spots, \.\.\.spots\]\)[\s\S]*take\(sp\.id, q\(/.test(asked),
@@ -780,7 +785,7 @@ function check(m, text) {
     const isle = stripComments(text["Isle4.tsx"]);
     const layer = stripComments(text["Layer4.tsx"]);
     const act = isle.slice(isle.indexOf("const action: Action | null = useMemo("), isle.indexOf("const shownAction ="));
-    ok("partner", m.isleOrder({ here: "here", asked: "asked", folk: "folk", spot: "spot", anywhere: "here" }) === "here" && act.includes("here: claimed?.here ? claim : null,"),
+    ok("partner", m.isleOrder({ here: "here", asked: "asked", askedIsSpot: false, folk: "folk", spot: null, anywhere: "here" }) === "here" && act.includes("here: claimed?.here ? claim : null,"),
       "物語の相手と話す（借りたボタンの here）を、住人の「話す」・島の操作より先に出していない");
     ok("partner", layer.includes('const here = w.kind === "talk" || (w.kind === "step" && kindOf(w.st.step) === "tap");') && layer.includes("here: actHere"),
       "物語の相手と話す・行き先で押すを、その場でしかできない手順（here）として借りていない");
