@@ -809,6 +809,51 @@ add("CO-15 島の発展の板（画面に返す `coop`）は、名所・旅枠�
   return true;
 });
 
+add("CO-16 島の発展の板の4種（旅枠・コンロ・同時処理枠・名所）は、どの段でも「次の数」が、その段を開いたあとの「いまの数」と同じで、「いまの数」は上限を超えない。旅の受け取りの数えで、旅枠の行の進みが同じ数だけ増える（2026-12-21 の指摘: 板の数がずれる・旅の帯が 0 のまま）", (env) => {
+  let b = env.co.step4(env.co.bookOf4(null), sumOf({gather: 1}), T0);
+  let counts = {gather: 1};
+  let t = T0;
+  /* 旅を5回受け取ると、旅枠の行の進みが5つ増える */
+  const trip0 = worldOf(env, b).coop.rows.find((r) => r.kind === "tripSlot");
+  counts = {...counts, trip: 5};
+  b = env.co.step4(b, sumOf(counts), (t += MIN));
+  const trip1 = worldOf(env, b).coop.rows.find((r) => r.kind === "tripSlot");
+  need(trip1.have - trip0.have === 5 && trip1.need > 5, `旅を5回受け取って、旅枠の進みが ${trip0.have} → ${trip1.have}`);
+  const by = {tripSlot: "trip", stove: "cook", editSlot: "edit", landmark: "dine"};
+  for (const kind of ["tripSlot", "stove", "editSlot", "landmark"]) {
+    for (let guard = 0; guard < 12; guard++) {
+      const row = worldOf(env, b).coop.rows.find((r) => r.kind === kind);
+      need(row.now <= row.max, `${kind} のいまの数 ${row.now} が上限 ${row.max} を超えた`);
+      if (row.next === null) break;
+      need(row.next > row.now, `${kind} の次の数 ${row.next} が、いまの数 ${row.now} より大きくない`);
+      /* その行の計画にちょうど届くだけ遊ぶ（超えた分は次へ持ち越すので、足りない分だけ足す） */
+      const k = by[kind];
+      counts = {...counts, [k]: (counts[k] ?? 0) + (row.need - row.have)};
+      b = env.co.step4(b, sumOf(counts), (t += MIN));
+      const after = worldOf(env, b).coop.rows.find((r) => r.kind === kind);
+      need(after.now === row.next, `${kind} の板が「次は ${row.next}」と言ったのに、開いたら ${after.now}`);
+    }
+  }
+  return true;
+});
+
+add("CO-17 いまの版の誰でも読む島の開き（`GET /game/island` の `islandNow`）は、Ver.4 の形の島の書類を書かない（書けば Ver.4 の印と数えが消え、Ver.4 のまとめが島を進めなくなる。2026-12-21 に本番で起きた）。いまの版の形の書類は、これまでどおりまとめる", async (env) => {
+  const f = makeDb();
+  const st = load("game/store", {holder: {db: f.db}, patches: only(env.patches, closure("game/store"))});
+  const path = `gameIsland/${env.rules.GAME_ISLAND}`;
+  const v4 = {v: 4, island: env.rules.GAME_ISLAND, counts: {...zero(), cook: 40, trip: 7}, cooks: {}, open: {"stove-2": T0},
+    base: {"trip-2": {trip: 2}}, people: {"trip-2": 3}, first: T0, rolledAt: T0};
+  f.docs.set(path, {v: clone(v4), ver: 1});
+  await st.islandNow(T0 + 5 * MIN);
+  await st.islandNow(T0 + 10 * MIN);
+  need(same(f.docs.get(path)?.v, v4), `Ver.4 の形の島の書類を書き換えた: ${JSON.stringify(f.docs.get(path)?.v)}`);
+  const old = {island: env.rules.GAME_ISLAND, cooks: {}, errands: {}, harvests: {}, open: {}, base: {}, people: {}, first: null, rolledAt: T0};
+  f.docs.set(path, {v: clone(old), ver: 2});
+  await st.islandNow(T0 + 20 * MIN);
+  need(f.docs.get(path)?.v?.rolledAt === T0 + 20 * MIN, "いまの版の形の島の書類を、まとめなくなった");
+  return true;
+});
+
 /* ================================================================ 対照 */
 
 const B = (rel, from, to) => ({[rel]: [[from, to]]});
@@ -847,7 +892,7 @@ const breaks = {
     red: ["CO-6"]},
   "co-lane": {why: "同時処理枠の計画の id を、編集所が読む `lane-` と違う名前にする",
     patches: B("game/v4/catalog", "editSlot: \"lane\",", "editSlot: \"edit\","),
-    red: ["CO-5", "CO-6", "CO-7"]},
+    red: ["CO-5", "CO-6", "CO-7", "CO-16"]},
   "co-plot": {why: "名所の予定地を、見た日の逆の順に置く",
     patches: B("game/v4/coop", "const next = plotsOf(island).find(",
       "const next = [...plotsOf(island)].reverse().find("),
@@ -878,10 +923,17 @@ const breaks = {
     patches: B("game/v4/coop", "const need = (0, catalog_1.goal4)(p, (_b = people[p.id]) !== null && _b !== void 0 ? _b : who);",
       "const need = (0, catalog_1.goal4)(p, (_b = people[p.id]) !== null && _b !== void 0 ? _b : who) * (new Date(now).getUTCMonth() === 5 ? 2 : 1);"),
     red: ["CO-14"]},
+  "co-old-roll": {why: "いまの版の島の開きが、Ver.4 の形の島の書類も丸ごと書き換える",
+    patches: B("game/store", "return d.v === 4;", "return false;"),
+    red: ["CO-17"]},
+  "co-trip-view": {why: "板の旅枠の次の数を、いまの数の2つ先にする",
+    patches: B("game/v4/coop", "facility(\"tripSlot\", now.tripSlots, (p) => p.tier);",
+      "facility(\"tripSlot\", now.tripSlots, (p) => p.tier + 1);"),
+    red: ["CO-15", "CO-16"]},
   "co-view": {why: "板のコンロの次の台数を、1段ずらして読む",
     patches: B("game/v4/coop", "(p) => byTier[Math.min(p.tier - 1, byTier.length - 1)]",
       "(p) => byTier[Math.min(p.tier, byTier.length - 1)]"),
-    red: ["CO-15"]},
+    red: ["CO-15", "CO-16"]},
 };
 
 /* 対照の「赤くなる確かめ」は足の頭の名前（`CO-1` など）で書き、ここで確かめの名前に直す */
