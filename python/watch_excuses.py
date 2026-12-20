@@ -100,6 +100,9 @@ EXCUSES: dict[str, str] = {
     "python/admin/character_days_probe.py":
         "BigQuery と Firestore を読む下見。鍵が要るので PR では回せない"
         "（2026-09-19。回し役の SKIP と同じ「鍵が要る」）",
+    "python/admin/game_v4_owner_coins.py":
+        "オーナー本人の書類にだけコインを足す管理の道具。本番の Firestore の鍵が要り、"
+        "判定ではなく人が押して1回書くものなので PR では回さない（2026-12-20）",
     "python/admin/chatter_voices.py":
         "住人の口調を本人のコメントから拾う下ごしらえ。BigQuery の鍵が要り、"
         "出すのは人が選ぶ材料なので機械で合否を出さない（2026-09-19）",
