@@ -2,33 +2,33 @@
  "format": "shorts-ingest/1",
  "key": "render__ran-p1-v1",
  "mode": "render",
- "dest": "render/ran-p1-v1/inbox",
+ "dest": "render/ran-p1-v1",
  "video": null,
  "channel": null,
  "request": "shorts/render/ran-p1-v1.json",
- "status": "ok",
+ "status": "failed",
  "stages": {
-  "render": "ok"
+  "render": "failed"
  },
  "counts": {
-  "files": 1
+  "files": 2
  },
  "bytes": {
-  "plain": 25150,
-  "tar_gz": 9414,
-  "encrypted": 9424
+  "plain": 4622,
+  "tar_gz": 1385,
+  "encrypted": 1392
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 9424,
-   "sha256": "1632f7e2044ab4d83c75401888805f572c1f105fde17af88dfbeb69425111d53"
+   "bytes": 1392,
+   "sha256": "4f3d7042716ee52085b4b5377160dc780b6ab9a94eaec3ae3f0d1a45654c9c77"
   }
  ],
- "hmac_sha256": "a4ef8a206d83a546bc94e6931f7d7ddd393e101962b3fe137620cea60735d304",
+ "hmac_sha256": "36e3c25ae305e9a5f2762288e4ec3b899b9550f459450fb4d6f1aea979d63a14",
  "pubkey_sha256": "6a70885f167d1b89fbc2c4f645124ef6a902894d9c24ea70c878516e29a3cd64",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
  "run": null,
- "created_at": "2026-12-20T17:16:43+00:00",
+ "created_at": "2026-12-20T17:17:59+00:00",
  "nonce": "6f85997f3eaeaf85eb196446"
 }
