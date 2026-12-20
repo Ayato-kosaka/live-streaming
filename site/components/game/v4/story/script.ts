@@ -442,7 +442,10 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     { who: "bird", text: "料理通りの奥の店先に、子猫の兄弟がいるんだって" },
     { who: "bird", text: "あやとはスコピエで、店先の子猫におやつをあげたんだ。売店に寄っていこう" },
   ] },
-  "go:store": { kind: "go", act: "売店に寄る" },
+  /* 「売店に寄る」では、着いたあと何をするかが読めなかった（オーナー 2026-12-20。記録 #398）。入れば進む（`aim.ts` の `enteredGo`） */
+  "go:store": { kind: "go", act: "売店に入る", by: {
+    c7: { who: "bird", text: "売店に入ってみよう。そのあと、料理通りの奥の店へ行くよ" },
+  } },
   "go:diner-back": { kind: "go", act: "料理通りの奥の店へ行く" },
   "talk:kitten.c7": { kind: "talk", who: "kitten", lines: [
     { who: "kitten", text: "にゃあ（おやつのにおいに気づいて、寄ってきた）" },

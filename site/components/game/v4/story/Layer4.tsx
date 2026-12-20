@@ -60,6 +60,8 @@ import {
   bandStep,
   chainable,
   doneLine,
+  enteredGo,
+  ownReady,
   goLeadOf,
   kindOf,
   layerSends,
@@ -87,6 +89,9 @@ import { boardStepOf, eatFull, gatherLead, leadBand, needFoods, pointDist, reach
 import { towerOf } from "../screens/place/fields4";
 import "./story4.css";
 import Tips4 from "./Tips4";
+import { followChoices, writeFollow, type FollowChoice } from "./follow";
+import { hintOf } from "./hint";
+import { storyLabel } from "./items";
 
 /** 開いている板 */
 type Panel =
@@ -105,7 +110,9 @@ type Panel =
   /** 画面を開く手順の一言（押すと板を開く） */
   | { kind: "open"; st: StepNow }
   /** 身に付ける手順の一言（押すと着せ替えを開く） */
-  | { kind: "wear"; st: StepNow };
+  | { kind: "wear"; st: StepNow }
+  /** 追う物語を選ぶ一覧（帯を押すと開く。`follow.ts`。VU-66） */
+  | { kind: "follow" };
 
 /** 決めるボタンに貸すもの */
 /**
@@ -638,6 +645,66 @@ export default function Layer4(host: StoryHostFace4) {
 
   /* ------------------------------------------------------------ 身に付ける手順（着せ替えが替わったら送る） */
 
+  /* ------------------------------------------------------------ 建物に入った（歩く手順を済ませる）
+
+     島の画面で建物を押すと、戸口まで歩いてすぐ板が開く。板のあいだは着いたかを見ないので、入った建物が行き先の歩く手順は
+     ここで送る（「売店に寄る」で売店に入っても進まなかった。オーナー 2026-12-20。記録 #398。`aim.ts` の `enteredGo`）。
+     板は閉じない（`now.ts` の `closeAfter`）。次の手順の一言は板を閉じたあとに出る */
+
+  const entered = story && board !== null ? enteredGo(story, board) : null;
+  const enteredKey = entered ? `${board}:${stepKey(entered)}` : "";
+  const enteredRef = useRef(entered);
+  enteredRef.current = entered;
+  const enteredSent = useRef("");
+  useEffect(() => {
+    const st = enteredRef.current;
+    if (!enteredKey || !st) {
+      enteredSent.current = "";
+      return;
+    }
+    if (busy || enteredSent.current === enteredKey) return;
+    enteredSent.current = enteredKey;
+    void (async () => {
+      const r = await sendStep(st);
+      if (!r) {
+        enteredSent.current = "";
+        return;
+      }
+      if (!r.ok) return refused(r, st);
+      after(st, r, false);
+    })();
+    // 送る関数は描くたびに作り直すので、鍵（入った建物と手順・送っている最中か）だけで見る
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enteredKey, busy]);
+
+  /* ------------------------------------------------------------ 品がそろった（品をそろえる手順を済ませる）
+
+     要る食材が全部そろったら、押さなくても送る（売店で小麦を買っても何も起きなかった。記録 #398。`aim.ts` の `ownReady`）。
+     板を閉じて島に戻ったときに送る（買い物の途中で一言を重ねない） */
+
+  const ownSt = story && near && board === null && !shown ? ownReady(story) : null;
+  const ownKey = ownSt ? stepKey(ownSt) : "";
+  const ownRef = useRef(ownSt);
+  ownRef.current = ownSt;
+  const ownSent = useRef("");
+  useEffect(() => {
+    const st = ownRef.current;
+    if (!ownKey || !st || busy || ownSent.current === ownKey) return;
+    ownSent.current = ownKey;
+    void (async () => {
+      const r = await sendStep(st);
+      if (!r) {
+        ownSent.current = "";
+        return;
+      }
+      if (!r.ok) return refused(r, st);
+      say("材料がそろいました。");
+      after(st, r, false);
+    })();
+    // 送る関数は描くたびに作り直すので、鍵（手順・送っている最中か）だけで見る
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ownKey, busy]);
+
   const wearSt = story?.open.find((x) => kindOf(x.step) === "wear") ?? null;
   const wearKey = wearSt ? stepKey(wearSt) : "";
   const worn = (view as (View4 & WithWear) | null)?.book?.wear;
@@ -731,6 +798,14 @@ export default function Layer4(host: StoryHostFace4) {
             ? { text: tripBand(trip), n: null }
             : band0;
   const isTalk = shown?.kind === "talk" || shown?.kind === "greet";
+  /* 帯の題と補足（どの物語の・どこで・いくつ。VU-66）。採集・満腹・名所・旅の案内に替えているときは補足を出さない */
+  const bandSt = story ? bandStep(story) : null;
+  const cityName = (id: string) => view?.travel?.cities.find((c) => c.id === id)?.name ?? null;
+  const plain = band !== null && band === band0;
+  const bandHint = plain && bandSt ? hintOf(bandSt, { name: (f) => foodName4(f, names), now: Date.now(), done: story?.done, city: cityName }) : null;
+  const bandTitle = band && bandSt ? storyLabel(bandSt.chapter) : null;
+  /* 帯を押すと、追う物語の一覧（2つ以上あるとき）。1つなら目的地を引き直す（VU-43） */
+  const choices = story && bandSt ? followChoices(story, bandSt) : [];
 
   return (
     <>
@@ -743,10 +818,20 @@ export default function Layer4(host: StoryHostFace4) {
           aria-live="polite"
           data-wait={band.wait ? "gather" : undefined}
           data-one={band.one ? "1" : undefined}
-          onClick={() => setRouteN((n) => n + 1)}
+          aria-haspopup={choices.length > 1 ? "dialog" : undefined}
+          onClick={() => (choices.length > 1 ? open({ kind: "follow" }) : setRouteN((n) => n + 1))}
         >
           <img src="/tip/bird-s.webp" alt="" width={34} height={34} />
-          <p>{band.text}</p>
+          <span className="st4-band-col">
+            {bandTitle ? (
+              <small className="st4-band-t">
+                <span>{bandTitle}</span>
+                {choices.length > 1 ? <span className="st4-band-more">ほか{choices.length - 1}つ ›</span> : null}
+              </small>
+            ) : null}
+            <p>{band.text}</p>
+            {bandHint ? <small className="st4-band-h">{bandHint}</small> : null}
+          </span>
           {band.n ? <b className="st4-band-n">{band.n}</b> : null}
         </button>
       ) : null}
@@ -764,6 +849,13 @@ export default function Layer4(host: StoryHostFace4) {
             onOpen={openBoard}
             onWear={openWear}
             onClose={() => open(null)}
+            choices={choices}
+            hint={(st) => hintOf(st, { name: (f) => foodName4(f, names), now: Date.now(), city: cityName })}
+            onFollow={(id) => {
+              writeFollow(id);
+              open(null);
+              setRouteN((n) => n + 1);
+            }}
           />
         </div>
       ) : null}
@@ -787,6 +879,8 @@ function titleOf(p: Panel): string {
       return talkAct(p.who);
     case "greet":
       return talkAct("bird");
+    case "follow":
+      return "どれを進める？";
     case "recall":
       return talkAct(p.line.who);
     case "lines":
@@ -803,7 +897,7 @@ function titleOf(p: Panel): string {
 }
 
 /** 板の中身 */
-function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, onWear, onClose }: {
+function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, onWear, onClose, choices, onFollow, hint }: {
   p: Panel;
   busy: boolean;
   wrong: boolean;
@@ -814,6 +908,9 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
   onOpen: (st: StepNow) => void;
   onWear: (st: StepNow) => void;
   onClose: () => void;
+  choices: readonly FollowChoice[];
+  onFollow: (id: string) => void;
+  hint: (st: StepNow) => string | null;
 }) {
   const close = (
     <div className="lv4-row st4-end">
@@ -821,6 +918,24 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
     </div>
   );
   switch (p.kind) {
+    case "follow":
+      /* 追う物語の一覧（VU-66）。選ぶと帯・印・決めるボタンがその物語の次にすることへ向く */
+      return (
+        <>
+          <p className="st4-act">どれを進める？</p>
+          <ul className="st4-follow">
+            {choices.map((c) => (
+              <li key={c.id}>
+                <button type="button" className={c.on ? "lv4-btn is-gold" : "lv4-btn is-sub"} aria-pressed={c.on} data-follow={c.id} onClick={() => onFollow(c.id)}>
+                  <b>{c.label}</b>
+                  <span>{c.act}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {close}
+        </>
+      );
     case "talk":
       /* 下の板（VU-40）。押すと全文／次へ、右上の「スキップ」で最後まで飛ばして手順を送る */
       return <TalkPage key={p.i} line={p.lines[p.i]} busy={busy} onNext={() => onTalk(p)} onSkip={() => onSkip(p)} />;
@@ -909,6 +1024,7 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
           body = (
             <>
               {s.kind === "own" && s.lead ? <Say line={s.lead} /> : null}
+              {s.kind === "own" && hint(st) ? <p className="st4-need">{hint(st)}</p> : null}
               <button type="button" className="lv4-btn is-gold st4-go" disabled={busy} onClick={done}>{s.act}</button>
             </>
           );

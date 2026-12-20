@@ -116,6 +116,8 @@ export type StoryStep4 = {
   progress?: { n: number; need: number };
   /** 3択の問いなら、選択肢（正解は返らない） */
   choices?: string[];
+  /** 品をそろえる手順なら、要る食材ごとの数・持っている数・手に入れ方（`story.ts` の `OwnNeed4`。古い口は返さない） */
+  needs?: { food: string; n: number; have: number; at: string[]; city?: string }[];
 };
 
 /** 物語の欄（`story.ts` の `StoryView4`） */
@@ -141,6 +143,11 @@ export type Story4 = {
    * 1行を出したら `{type: "story.tip", tip}` を1回送る（1人1回。端末をまたいで守る）
    */
   tips: string[];
+  /**
+   * **追う物語**（端末に保存した選び。口は返さない。`story/follow.ts` の `withFollow` が島の画面で足す）。
+   * 始まっている物語のうち、帯・印・決めるボタンが指す1つ
+   */
+  follow?: string | null;
 };
 
 /** 「初めて起きたときの1行」を出したと書いた結果（`story.ts` の `Tipped4`。`got.tip`） */
