@@ -22,6 +22,11 @@ import { ItemCell4 } from "../../ui/ItemCell4";
 import { Stars4 } from "../../ui/state";
 import { iconSrc4 } from "../table4";
 import { BOOK_LABEL4, PART_OF4, type BookItem4, type HobbyView4 } from "./hobby4";
+import { boughtOf } from "../../story/bought";
+import { storyLabel } from "../../story/items";
+import { CHAPTERS } from "../../story/script";
+import { Bought4 } from "../place/facility4";
+import { cityArt4, foodName4 } from "../place/look4";
 import "./recipebook4.css";
 
 /** 料理の部の項目（口が足す2つ: 持っているがまだ作っていないレシピ `own`・開いていないレシピの開き方 `how`） */
@@ -159,11 +164,34 @@ function Detail({ h, it, group, back }: { h: Hobby4; it: BookItem4; group: BookI
   );
 }
 
-export default function HobbyBook4({ h, v }: { h: Hobby4; v: HobbyView4 }) {
+/** 趣味ごとの、レシピ屋で買って受け取る前の中身の種類（`story/bought.ts`） */
+const BOUGHT_KIND4: Partial<Record<Hobby4, "recipe" | "trip" | "dish">> = { cook: "recipe", travel: "trip", gourmet: "dish" };
+
+/**
+ * **買って受け取る前の中身**（図鑑の上に「準備中」の行で出し、「物語を見る」で左上の札をその物語にする。VU-66）。
+ * 影絵のマスは鍵を持たないので、買ったレシピが図鑑で見えなかった（オーナー 2026-12-20「図鑑にクリームシチューが見えない」）。
+ * 名前は台本の章の題、絵はレシピなら料理の絵・行き先なら都市の絵
+ */
+export function bookBought4(h: Hobby4, v: Pick<HobbyView4, "story" | "travel">, now: number) {
+  const kind = BOUGHT_KIND4[h];
+  if (!kind) return [];
+  const names = {
+    name: (f: string) => foodName4(f, v.travel?.names?.foods),
+    city: (id: string) => v.travel?.cities.find((c) => c.id === id)?.name ?? null,
+  };
+  return boughtOf(v.story, kind, now, names).map((b) => ({
+    ...b,
+    name: CHAPTERS[b.story]?.title ?? storyLabel(b.story),
+    art: kind === "trip" ? cityArt4(b.id) : dishPic4(b.id),
+  }));
+}
+
+export default function HobbyBook4({ h, v, onStory }: { h: Hobby4; v: HobbyView4; onStory?: (story: string) => void }) {
   const [pick, setPick] = useState<{ it: BookItem4; group: BookItem4 | null } | null>(null);
   const part = v.book?.parts.find((p) => p.id === PART_OF4[h]);
   if (!part) return <p className="u5-empty">図鑑を読み込めませんでした。少し待ってから開き直してください。</p>;
   if (pick) return <Detail h={h} it={pick.it} group={pick.group} back={() => setPick(null)} />;
+  const bought = bookBought4(h, v, Date.now());
 
   const grouped = part.id === "trip" || part.id === "pet";
   return (
@@ -172,6 +200,7 @@ export default function HobbyBook4({ h, v }: { h: Hobby4; v: HobbyView4 }) {
         <span>{BOOK_LABEL4[h]}</span>
         <b>{part.got}</b> / {part.of}
       </p>
+      <Bought4 rows={bought} label="準備中" onStory={onStory} />
       {grouped ? (
         <ul className="hb5-groups">
           {part.items.map((g, i) => {

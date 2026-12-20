@@ -237,6 +237,46 @@ export const STATES = [
     },
   },
   /*
+   * 買ったレシピの物語を追う人（2026-12-20 のオーナーの指摘「売店に行くとしか書いていないので、何をすればよいか分からない」
+   * 「左上を押して物語を切り替えたい」「図鑑に買ったクリームシチューが見えない」。記録 #398）。`rich` の書類に、売店に入る手順を持つ
+   * オリーブのマルゲリータ（フレッドと話す前）とチキンクリームシチュー（フレッドと話す前）を買った形にし、マルゲリータの材料は
+   * 小麦だけ足りなくする（売店で買うと、そろって次へ進む）。VU-66
+   */
+  {
+    id: "follow",
+    label: "レシピを2つ買って、物語を追う人",
+    from: "existing",
+    named: true,
+    /**
+     * @param {object} doc 移行した書類
+     * @param {number} now いま
+     * @return {Promise<object>} 手を入れた書類
+     */
+    async patch(doc, now) {
+      const { STATES: FIG_STATES } = await import("./play_figs.mjs");
+      const rich = await FIG_STATES.find((s) => s.id === "rich").patch(doc, now);
+      const { RECIPES4 } = await import(pathToFileURL(fromRoot("functions/src/game/v4/cook.ts")).href);
+      const ids = ["olive-margherita", "chicken-cream-stew"];
+      const mine = (k) => ids.some((id) => k === `recipe:${id}` || k.startsWith(`recipe:${id}:`));
+      const done = Object.fromEntries(Object.entries(rich.story?.done ?? {}).filter(([k]) => !mine(k)));
+      const recipes = Array.isArray(rich.recipes) ? rich.recipes.filter((r) => !ids.includes(r)) : rich.recipes;
+      const uses = RECIPES4.find((r) => r.id === "olive-margherita")?.uses ?? {};
+      const bag = Object.fromEntries(Object.entries(rich.bag ?? {}).filter(([k]) => k !== "m:flour"));
+      for (const [f, n] of Object.entries(uses)) if (f !== "flour") bag[`m:${f}`] = Math.max(Number(bag[`m:${f}`]) || 0, n);
+      const items = [...(rich.story?.items ?? []).filter((x) => !mine(x)), ...ids.map((id) => `recipe:${id}`)];
+      return { ...rich, recipes, bag, coins: Math.max(Number(rich.coins) || 0, 5000), story: { ...rich.story, done, items } };
+    },
+    /**
+     * @param {object} db 偽の置き場
+     * @param {number} now いま
+     * @return {Promise<void>}
+     */
+    async seed(db, now) {
+      const { STATES: FIG_STATES } = await import("./play_figs.mjs");
+      return FIG_STATES.find((s) => s.id === "rich").seed(db, now);
+    },
+  },
+  /*
    * 着せ替えで品を手に持たせた人（2026-12-20 のオーナーの指摘「なぜ？不具合じゃん」。料理のほかの品が島を歩く姿の手に出なかった）。
    * `rich` の書類に、持てる品の4種類（料理 `d:`・外食 `o:`・名所の写真 `l:`・珍品 `r:`）を1つずつ図鑑に載せて品の枠に付ける。
    * 置き方は着せ替えの画面の既定（`WEAR_DEFAULT`）。品の鍵は口の一覧の頭から選ぶ（名所は `rich` が島に建てる頭の1つ）
@@ -497,6 +537,27 @@ export const SCENES = [
   { id: "bought-recipe", label: "レシピ屋：買って受け取る前の品（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "recipe"], ["wait", 1200], ["sheetShots"]] },
   { id: "bought-kitchen", label: "宿の台所：買って受け取る前のレシピ（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "cook"], ["wait", 1200], ["sheetShots"]] },
   { id: "bought-station", label: "乗り場：買って受け取る前の行き先（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "travel"], ["wait", 1200], ["sheetShots"]] },
+  /*
+   * 追う物語の切り替えと、売店に入る手順（記録 #398。VU-66。名指ししたときだけ回す）。左上の帯を押して一覧から選び、島の画面の
+   * 操作だけで（建物は歩いて入る）マルゲリータの物語を受け取るまで進め、手順が替わるたびに撮る（`followRun`）
+   */
+  {
+    id: "follow-run",
+    label: "追う物語の切り替え → フレッド → 売店に入る → 受け取る",
+    accept: "#398",
+    named: true,
+    states: ["follow"],
+    do: [["wait", 1500], ["endTalk"], ["shot", "01-band"], ["click", ".st4-band"], ["waitFor", ".st4-follow"], ["shot", "02-list"], ["click", '[data-follow="recipe:olive-margherita"]'], ["wait", 1200], ["shot", "03-picked"], ["followRun", "recipe:olive-margherita"]],
+  },
+  /* 図鑑の準備中の行から「物語を見る」で始める（記録 #398。VU-66） */
+  {
+    id: "follow-book",
+    label: "図鑑の準備中 → 物語を見る → 左上の帯",
+    accept: "#398",
+    named: true,
+    states: ["follow"],
+    do: [["board", "hobby:cook:book"], ["wait", 1200], ["sheetShots"], ["click", '[data-story="recipe:chicken-cream-stew"]'], ["wait", 1500], ["endTalk"], ["shot", "band"]],
+  },
   { id: "store", label: "売店", do: [["board", "store"], ["wait", 800], ["sheetShots"]] },
   { id: "market", label: "市場", do: [["board", "market"], ["wait", 800], ["sheetShots"]] },
   { id: "help-ingame", label: "遊び方（ゲーム内の「？」）", do: [["board", "travel"], ["wait", 800], ["help"], ["wait", 400], ["shot"]] },
@@ -1416,6 +1477,15 @@ async function op(t, [name0, ...args]) {
         }
         throw new Missing(`決めるボタンが「${args[0]}」のまま撮れない`);
       }
+      case "click": {
+        /* 画面の部品を押す（遊ぶ人が押すのと同じ。帯・追う物語の一覧・図鑑の「物語を見る」） */
+        const el = await page.waitForSelector(args[0], { state: "visible", timeout: 8000 }).catch(() => null);
+        if (!el) throw new Missing(`「${args[0]}」が出ない`);
+        await el.click();
+        return sleep(400);
+      }
+      case "followRun":
+        return followRun(t, args[0]);
       case "cookWatch":
         return cookWatch(t, args[0]);
       case "waitFor":
@@ -1510,6 +1580,145 @@ async function settle(page, ms = 45_000) {
 }
 
 /** 行き方で道を引き、「自動で歩く」で歩く。通った地区を記録する */
+/**
+ * **追う物語を、島の画面の操作だけで受け取るまで進める**（記録 #398）。手順が替わるたびに1枚撮り、表に手順・帯・補足の並びを残す。
+ * 物語の板は金のボタンで送り、決めるボタンが出ていれば押し、印があれば「自動で歩く」で歩く。建物は歩いて入る（戸口で板が開く。
+ * 遊ぶ人と同じ道）。品をそろえる手順で足りない食材は、歩いて入った売店で買う
+ * @param {object} t 巡回
+ * @param {string} chapter 物語の id
+ * @return {Promise<void>}
+ */
+async function followRun(t, chapter) {
+  const { page, server } = t;
+  const { foodName4 } = await import(pathToFileURL(fromRoot("functions/src/game/v4/catalog.ts")).href);
+  const log = [];
+  t.notes.follow = log;
+  let last = null;
+  let same = 0;
+  const t0 = Date.now();
+  while (Date.now() - t0 < 300_000) {
+    const me = server.last();
+    const st = me?.story?.open?.find((x) => x.chapter === chapter) ?? null;
+    const fin = !!me?.story?.done?.includes(chapter);
+    const cur = fin ? "（受け取った）" : (st?.step ?? null);
+    if (cur !== last) {
+      await sleep(900);
+      const s0 = await look(page);
+      const hint = await page.evaluate(() => document.querySelector(".st4-band-h")?.textContent ?? null).catch(() => null);
+      log.push({ step: cur, band: s0.band ?? null, hint, sheet: !!s0.sheet, sec: Math.round((Date.now() - t0) / 1000) });
+      await shot(t, `step${String(log.length).padStart(2, "0")}`).catch(() => {});
+      last = cur;
+      same = 0;
+    }
+    if (fin || !st) break;
+    same += 1;
+    if (same > 90) throw new Missing(`物語が「${cur}」から進まない（帯「${(await look(page)).band ?? "無し"}」）`);
+    const s = await look(page);
+    if (s.story) {
+      if (s.story.choices) {
+        const bs = await page.$$(SEL.storyChoice);
+        await bs[same % Math.max(1, bs.length)]?.click().catch(() => {});
+      } else if (s.story.go.length) await page.click(SEL.storyGo).catch(() => {});
+      else await page.keyboard.press("Escape");
+      await sleep(700);
+      continue;
+    }
+    if (s.folk) {
+      await page.keyboard.press("Escape");
+      await sleep(400);
+      continue;
+    }
+    /* 品をそろえる: 足りない食材を、歩いて入った売店で買う */
+    const lack = (st.needs ?? []).filter((x) => x.have < x.n && x.at.includes("store"));
+    if (st.step.startsWith("own:") && lack.length) {
+      if (s.sheet) {
+        for (const x of lack) await buyFood(t, foodName4(x.food), x.n - x.have);
+        await op(t, ["close"]);
+        continue;
+      }
+      await page.evaluate(([H]) => window[H].route("store"), [HOOK]);
+      await autoWalk(t);
+      const s1 = await look(page);
+      if (!s1.sheet && s1.act?.includes("売店")) await page.click(SEL.act).catch(() => {});
+      await sleep(1200);
+      continue;
+    }
+    if (s.sheet) {
+      /* 建物に入った（歩いて着いた戸口で板が開く）。入ったことで手順が済むのを待ってから閉じる */
+      await sleep(1500);
+      await op(t, ["close"]);
+      continue;
+    }
+    /* 決めるボタンが帯と同じ字（物語の手順）なら押す。印があれば歩く。建物の前で建物のボタンしか出ていなければ、降り立つ点へ
+       離れる（どこでもできる手順は、建物の前では建物のボタンの後に出る。VU-43 の注） */
+    if (s.act && !s.actOff && s.act === s.band) {
+      await page.click(SEL.act).catch(() => {});
+      await sleep(900);
+      continue;
+    }
+    if (await page.$(SEL.auto)) {
+      await autoWalk(t);
+      continue;
+    }
+    if (s.act && same % 6 === 5) {
+      const sp = t.G.district.ISLAND4?.spawn;
+      if (sp) await page.evaluate(([H, x, y, k]) => window[H].peek(x, y, k), [HOOK, sp.x, sp.y, t.baseS || s.where?.s || 2]);
+      t.notes.left = (t.notes.left ?? 0) + 1;
+    }
+    await sleep(600);
+  }
+}
+
+/**
+ * 「自動で歩く」を押して、止まるまで待つ（`walkTo` の後半）。
+ * @param {object} t 巡回
+ * @return {Promise<void>}
+ */
+async function autoWalk(t) {
+  const { page } = t;
+  const el = await page.waitForSelector(SEL.auto, { state: "visible", timeout: 8000 }).catch(() => null);
+  if (!el) return;
+  await sleep(t.pace ?? 600);
+  await page.click(SEL.auto).catch(() => {});
+  const t0 = Date.now();
+  while (Date.now() - t0 < 60_000) {
+    await sleep(500);
+    const s = await look(page);
+    if (!s.auto && s.where && (await settle(page, 4000))) break;
+  }
+}
+
+/**
+ * 売店の「買う」の欄で、食材を n 個買う（格子の品を押して、下の「買う」を押す。遊ぶ人と同じ手）。
+ * @param {object} t 巡回
+ * @param {string} name 食材の名前（格子のマスの読み上げの名前）
+ * @param {number} n 個数
+ * @return {Promise<void>}
+ */
+async function buyFood(t, name, n) {
+  const { page } = t;
+  for (let i = 0; i < n; i++) {
+    const ok = await page.evaluate(([S, nm]) => {
+      const root = document.querySelector(S);
+      const cell = root && [...root.querySelectorAll("button[aria-pressed]")].find((b) => (b.getAttribute("aria-label") ?? "").split(" ")[0] === nm);
+      if (!cell) return false;
+      cell.click();
+      return true;
+    }, [SEL.sheet, name]);
+    if (!ok) throw new Missing(`売店の「買う」に ${name} が無い`);
+    await sleep(500);
+    const buy = await page.$(`:is(${SEL.sheet}) .pl4-pick .u4-btn:not(:disabled)`);
+    if (!buy) throw new Missing(`売店で ${name} の「買う」が押せない`);
+    const sent = t.server.stats.act;
+    await buy.click();
+    await sleep(900);
+    /* 押しても口に届かなければ、その場で落とす（届かないまま同じ買い物を繰り返して時間切れにしない） */
+    if (t.server.stats.act === sent) throw new Missing(`売店で ${name} の「買う」を押しても、口に届かない`);
+    t.notes.bought = [...(t.notes.bought ?? []), name];
+  }
+  await shot(t, "buy").catch(() => {});
+}
+
 async function walkTo(t, place) {
   const { page } = t;
   const from = (await look(page)).where;
@@ -2390,7 +2599,8 @@ async function tutorial(t, goal = "end", floor = undefined) {
       const k = `${now}|${sig}|${s.sheet}`;
       const n = sheetTries.get(k) ?? 0;
       sheetTries.set(k, n + 1);
-      const gold = n < 2 ? await page.$(`:is(${SEL.sheet}) :is(button.is-gold, button.u4-btn):not(:disabled)`) : null;
+      /* 準備中の行の「物語を見る」は追う物語を替える脇のボタン（VU-66）。押すと帯がその物語に向き、通しのプレイの手順の物差しとずれる */
+      const gold = n < 2 ? await page.$(`:is(${SEL.sheet}) :is(button.is-gold, button.u4-btn):not(:disabled):not(.pl4-bought-go)`) : null;
       if (gold) await gold.click().catch(() => {});
       else await op(t, ["close"]);
       await sleep(t.pace ?? 1200);

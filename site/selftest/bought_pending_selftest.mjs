@@ -175,7 +175,7 @@ function check(m, text) {
   {
     const s = stripComments(text["RecipeShop4.tsx"]);
     ok("shop", s.includes("<Bought4 rows={bought[s.kind]}"), "レシピ屋の棚の下に、準備中の行が無い");
-    ok("shop", s.includes('recipe: boughtOf(view.story, "recipe", now)') && s.includes('trip: boughtOf(view.story, "trip", now)'), "レシピ屋が、準備中のレシピ・行き先を読んでいない");
+    ok("shop", s.includes('recipe: boughtOf(view.story, "recipe", now') && s.includes('trip: boughtOf(view.story, "trip", now)'), "レシピ屋が、準備中のレシピ・行き先を読んでいない");
   }
 
   /* 4. kitchen */

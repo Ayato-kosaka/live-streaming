@@ -16,11 +16,12 @@
 import { Fragment, useState } from "react";
 import { recipeStart, tripStart } from "../../story/now";
 import { boughtOf } from "../../story/bought";
+import { writeFollow } from "../../story/follow";
 import { recipeBySlug } from "@/content/recipes";
 import { dishPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Bought4, PickBar4, PlaceScreen4, Price4, useAct4, type PlaceProps4 } from "./facility4";
-import { cityArt4 } from "./look4";
+import { cityArt4, foodName4 } from "./look4";
 import { cookOf4 } from "./useStoves4";
 
 const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
@@ -64,8 +65,9 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
   /* 買って、まだ受け取っていないもの（準備中の行。料理は飲食店街の名前を口が返すまで出さない） */
   const now = Date.now();
   const cityName = (id: string) => view.travel?.cities.find((x) => x.id === id)?.name ?? null;
+  const names = { name: (f: string) => foodName4(f, view.travel?.names?.foods), city: cityName };
   const bought: Record<Kind, { id: string; art: string | null; name: string; line: string | null }[]> = {
-    recipe: boughtOf(view.story, "recipe", now).map((b) => ({ ...b, art: dishPic4(b.id), name: dishName(b.id) })),
+    recipe: boughtOf(view.story, "recipe", now, names).map((b) => ({ ...b, art: dishPic4(b.id), name: dishName(b.id) })),
     trip: boughtOf(view.story, "trip", now).flatMap((b) => {
       const name = cityName(b.id);
       return name ? [{ ...b, art: cityArt4(b.id), name }] : [];
@@ -127,7 +129,8 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
             ) : (
               <p className="pl4-empty">いま並んでいるものは、ぜんぶ持っているよ。{s.more}</p>
             )}
-            <Bought4 rows={bought[s.kind]} label={`${s.title}（準備中）`} />
+            {/* 「物語を見る」は追う物語にして島に戻る（左上の札がその物語の次にすることを出す。VU-66） */}
+            <Bought4 rows={bought[s.kind]} label={`${s.title}（準備中）`} onStory={(story) => (writeFollow(story), onBack())} />
           </Fragment>
         ))
       )}
