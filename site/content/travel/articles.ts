@@ -27,6 +27,7 @@ import { ARTICLE as BUCHAREST_CURRY } from "./romania/bucharest-curry";
 import { ARTICLE as TIMISOARA_MCDONALDS } from "./romania/timisoara-mcdonalds";
 import { ARTICLE as BUCHAREST_MILITARY_MUSEUM } from "./romania/bucharest-military-museum";
 import { ARTICLE as BUCHAREST_PAPANASI } from "./romania/bucharest-papanasi";
+import { ARTICLE as BUCHAREST_XMAS_MARKET } from "./romania/bucharest-xmas-market";
 import { ARTICLE as SKOPJE_STRAY_CATS } from "./north-macedonia/skopje-stray-cats";
 import { ARTICLE as SKOPJE_COOKIE } from "./north-macedonia/skopje-cookie";
 import { ARTICLE as SKOPJE_PANPAN } from "./north-macedonia/skopje-panpan";
@@ -154,6 +155,7 @@ const ARTICLES: Record<string, GuideArticle> = {
   "serbia/belgrade/saint-sava": BELGRADE_SAINT_SAVA,
   "croatia/split/steak": SPLIT_STEAK,
   "romania/bucharest/papanasi": BUCHAREST_PAPANASI,
+  "romania/bucharest/xmas-market": BUCHAREST_XMAS_MARKET,
   "north-macedonia/skopje/stray-cats": SKOPJE_STRAY_CATS,
   "north-macedonia/skopje/cookie": SKOPJE_COOKIE,
   "north-macedonia/skopje/panpan": SKOPJE_PANPAN,
