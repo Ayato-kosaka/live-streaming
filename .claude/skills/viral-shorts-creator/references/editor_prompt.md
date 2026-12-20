@@ -34,7 +34,7 @@
 
 | 何を | 上限 |
 | --- | --- |
-| 書き出し（`remote.py up`） | 下書き3回・本番2回（道具が止める。越えるのはまとめ役が `--over-cap "<理由>"` と決めたときだけ） |
+| 書き出し（`remote.py up`） | 下書き3回・本番2回（道具が止める。越えるのはまとめ役が決めたときだけ） |
 | 画の関所（`picture_critic.py`） | 2回 |
 | 声の取り直し | 1巡（合わない文だけ `--attempt-limit 2`） |
 | 待ち | `remote.py fetch` を1回、バックグラウンドで。`sleep` と `gh api …/runs` で覗かない |
@@ -76,7 +76,7 @@
    - **コマ一覧から見る（mp4 は開かない）**: 「作業枝に在る・コマ一覧の封あり」の配信は
      `python3 tools/shorts/ingest/decrypt.py --key $K --out $S/ingest --sheets --branch claude/serene-darwin-sf09tt`
      （1か所だけなら末尾に `shorts/.work/<videoId>/clips`）→ `$S/ingest/<videoId>/clips/sheets/NN_PP.jpg` を Read。
-     区間ごと・2秒に1コマ。帯は「配信の時刻＋mp4 の中の秒」（例 `0:04:15 +0s`）。同じ所に `sheets.csv`・`index.json`。
+     区間ごと・2秒に1コマ（帯は「配信の時刻＋mp4 の中の秒」）。
      「古い形」は mp4 を開いて手元で（`mkdir -p $S/sheets && ffmpeg -i <窓の mp4> -vf "fps=0.5,scale=240:-1,tile=6x5" $S/sheets/<番号>_%02d.jpg`）
    - **mp4**（指示書を組む・書き出す・カクつきを測るのに要る）: **作業枝は `git fetch` しない**（ディスクが埋まる）。この回の置き場だけ取る:
      `python3 tools/shorts/ingest/decrypt.py --key $K --out $S/ingest --branch claude/serene-darwin-sf09tt shorts/.work/<videoId>/clips`
@@ -118,8 +118,7 @@
    **カットごとに `shows`（写っている物・場所の短い言葉。狙いでなく写っている物）を必ず書き、配信でない画は `kind`（`footage`・`card`・`island`・`map`・`art`・`stock`・`screen`）も**（F-104。無ければ `scene.py` が落とす）。
    行ごとに書くなら spec の行の `cut_kind`（行の `kind` はカットの種類ではない）。島の画面の絵の窓は `art_clips.py --kind island`、見出しの札「1. …」は字幕と同じ言葉でも消えない。
    組んだ指示書を手で直さない（組み直すと消える）
-   **書かなければ** 2カットは声の文の切れ目、3カット以上は等分（`split_row`）。題の札は
-   `title_card_seconds`（4.0まで）で消え、札が1行目と別の字なら1行目の字幕は札の下に出る
+   **書かなければ** 2カットは声の文の切れ目、3カット以上は等分（`split_row`）
 4. **指示書を組む**: `python3 tools/shorts/plan/build_edit.py {{spec}} --clips <index.json> --voice $S/voice/{{name}}/lines.json --plan {{sid}} --bgm {{bgm}} --overrides {{ov}} --out {{edit}}`。
    声がまだなら `--voice` と `--plan` を外す（Open JTalk の仮の声で尺を組む）。**止まって「字を何%減らす」と出たら、原稿の字の話なのでまとめ役へ返す**
 5. **書き出す（Actions）**: `python3 tools/shorts/render/remote.py up --detach --name {{name}} --key $K --out $S/render {{edit}}` →
@@ -159,7 +158,6 @@
 
 fish の Chrome は声と TikTok の担当が使い回す。**列 `fish` の札で1人ずつ**。
 見る `python3 $E queue`。声と TikTok の道具は札を自分で取る。
-手で何手も触るなら `python3 $E hold fish --who <名前> --purpose '<何のため>' -- <コマンド>`。
 `backup` → `state` → `gen` を続けて守るなら `&&` でつないだ1本の sh を `nohup /usr/local/sbin/ec2-queue hold fish --who <名前> --purpose '声 <回>' -- sh -c '<つないだもの>' > <ログ> 2>&1 &`。
 止めるのは自分の札を返してから `python3 $E stop`（ほかの札があれば断られる。30分で見張りが止める）。
 
