@@ -82,6 +82,11 @@ export function dayOf(on: string): string {
 export const UPDATES: Update[] = [
   {
     on: "2026-12-20",
+    /* 島のくらし Ver.4。ほかの人の画面に映る印（`v4/walk4.ts` の walkMark4・`walkers.ts`・ルールの gameWalk の item）が料理だけだった */
+    text: "着せ替えで持たせたレアアイテム・名所の写真・外食が、ほかの人の画面に映るあなたの姿の手にも出るようにしました。",
+  },
+  {
+    on: "2026-12-20",
     /* 島のくらし Ver.4。歩く姿へ渡す着せ替えが料理のほかの品を捨てていた（`v4/walk4.ts` の wearOf4・`scene.ts` の needPhoto） */
     text: "着せ替えで持たせたレアアイテム・名所の写真・外食が、料理と同じように島を歩く姿の手に出るようにしました。",
   },

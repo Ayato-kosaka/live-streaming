@@ -74,13 +74,34 @@ export type WalkMark = {
   dir: Pose["dir"];
   left: boolean;
   walking: boolean;
-  wear: Wear | null;
+  /** 手に持つ品（料理は `dish`。Ver.4 の島だけ、料理のほかの品〈珍品・外食・名所の写真〉を `item` に載せる） */
+  wear: WalkWear | null;
   /**
    * 連れているペットの種類（V-A03-1。Ver.4 の島だけが書く・読む・描く）。いまの版の島の印には無い。
    * ルール（`firestore.rules` の `gameWalk`）は英小文字・数字・ハイフンの30字までの字だけを受けるので、形の違う字は書かない
    */
   pet?: string | null;
 };
+
+/**
+ * **手に持つ料理のほかの品**（Ver.4 の島の珍品・外食・名所の写真。#1909 の残り・仕様 §36.16）。絵は同じ置き場の道だけ
+ * （`lib/held.ts` の `carryOf` が決めた道）。写真（`photo`）は描き手が白い縁の1枚にする。
+ */
+export type WalkItem = { src: string; photo: boolean };
+/** 印に載せる着せ替え（料理か、料理のほかの品と、置き方） */
+export type WalkWear = Wear & { item?: WalkItem | null };
+/**
+ * 品の絵の道の形。**ルール（`firestore.rules` の `gameWalk` の `item`）と同じ形**: 同じ置き場の画像だけ（`//` で始まる外の道・
+ * `..`〈道のどこにも〉・問い合わせの字は通さない。`lib/held.ts` の `PHOTO_PATH` と同じ形）。写真でない品は珍品の絵（`/game/item/rare-….webp`）だけ
+ */
+export const WALK_ITEM = /^\/[A-Za-z0-9_-][A-Za-z0-9._/-]{0,199}\.(?:webp|png|jpe?g)$/;
+const WALK_RARE = /^\/game\/item\/rare-[a-z0-9][a-z0-9-]{0,63}\.webp$/;
+/** 印の品が描いてよい形か（ルールの形に合い、`..` を含まず、写真でなければ珍品の絵） */
+export function walkItemOk(i: { src?: unknown; photo?: unknown } | null | undefined): i is WalkItem {
+  if (!i || typeof i.src !== "string" || typeof i.photo !== "boolean") return false;
+  if (!WALK_ITEM.test(i.src) || i.src.includes("..")) return false;
+  return i.photo || WALK_RARE.test(i.src);
+}
 
 /** 連れているペットの種類の形（英小文字・数字・ハイフンで30字まで。ルールの `gameWalk` の `pet` と同じ） */
 export const WALK_PET = /^[a-z0-9-]{1,30}$/;
@@ -133,8 +154,14 @@ function fieldsOf(m: WalkMark, gone: boolean): Record<string, Val> {
   };
   /* 連れているペット（Ver.4 の島だけ。形の違う字を書くと、ルールが書類ごと断って歩く姿が止まる） */
   if (m.pet && WALK_PET.test(m.pet)) f.pet = { stringValue: m.pet };
-  if (m.wear?.dish) {
-    f.dish = { stringValue: m.wear.dish };
+  /* 料理か、料理のほかの品（Ver.4 の島だけ）。どちらも置き方（wx・wy・ws）を添える。形の違う道は書かない（ルールが書類ごと断る） */
+  const item = !m.wear?.dish && walkItemOk(m.wear?.item) ? m.wear!.item! : null;
+  if (m.wear?.dish) f.dish = { stringValue: m.wear.dish };
+  else if (item) {
+    f.item = { stringValue: item.src };
+    f.photo = { booleanValue: item.photo };
+  }
+  if (m.wear && (m.wear.dish || item)) {
     f.wx = { doubleValue: r3(m.wear.x) };
     f.wy = { doubleValue: r3(m.wear.y) };
     f.ws = { doubleValue: r3(m.wear.s) };
@@ -239,6 +266,8 @@ export function restWalk(island: string, uid: string, token: () => Promise<strin
             walking: f.walking?.booleanValue,
             gone: f.gone?.booleanValue,
             dish: f.dish?.stringValue ?? null,
+            item: f.item?.stringValue ?? null,
+            photo: f.photo?.booleanValue ?? null,
             wx: num(f.wx),
             wy: num(f.wy),
             ws: num(f.ws),
@@ -264,6 +293,9 @@ type Raw = {
   walking?: boolean;
   gone?: boolean;
   dish: string | null;
+  /** 料理のほかの品の絵の道と、写真か（Ver.4 の島だけ。無ければ null） */
+  item?: string | null;
+  photo?: boolean | null;
   wx: number;
   wy: number;
   ws: number;
@@ -274,8 +306,15 @@ type Raw = {
 /** 読んだ1枚を確かめて形にする（壊れた印は捨てる。形の違うペットの字は捨てて、人は残す） */
 export function rowOf(key: string, r: Raw): WalkRow | null {
   if (!r.icon || !Number.isFinite(r.x) || !Number.isFinite(r.y) || !Number.isFinite(r.at)) return null;
-  const wear: Wear | null =
-    r.dish && Number.isFinite(r.wx) && Number.isFinite(r.wy) && Number.isFinite(r.ws) ? { dish: r.dish, x: r.wx, y: r.wy, s: r.ws } : null;
+  const placed = Number.isFinite(r.wx) && Number.isFinite(r.wy) && Number.isFinite(r.ws);
+  const item = { src: r.item, photo: r.photo };
+  /* 料理が先。料理のほかの品は、形の合うものだけ（形の違う道は捨てて、人は残す） */
+  const wear: WalkWear | null =
+    r.dish && placed
+      ? { dish: r.dish, x: r.wx, y: r.wy, s: r.ws }
+      : walkItemOk(item) && placed
+        ? { dish: null, item: { src: item.src, photo: item.photo }, x: r.wx, y: r.wy, s: r.ws }
+        : null;
   return {
     key,
     icon: r.icon,
@@ -298,7 +337,7 @@ export type WalkOpts = {
   /** 自分の姿の今（描き手の `pose`）。描き手がまだ無ければ null */
   pose: () => Pose | null;
   /** 書いてよい人なら、その絵と手に持つもの・連れているペット（Ver.4 の島だけ）。書かない人（キャラクターの無い人）は null */
-  mark: () => { icon: string; wear: Wear | null; pet?: string | null } | null;
+  mark: () => { icon: string; wear: WalkWear | null; pet?: string | null } | null;
   /** 描き手へ渡す（近い順・上限まで） */
   show: (list: WalkerIn[]) => void;
   /** サーバーの時計（ミリ秒） */
@@ -321,6 +360,8 @@ export function pickNear(rows: Iterable<WalkRow>, at: { x: number; y: number }, 
       left: r.left,
       walking: r.walking,
       held: r.wear?.dish ? ({ dish: r.wear.dish, x: r.wear.x, y: r.wear.y, s: r.wear.s } as Held) : null,
+      /* 料理のほかの品（Ver.4 の島だけ。印にあるときだけ渡す） */
+      ...(!r.wear?.dish && r.wear?.item ? { item: { ...r.wear.item, x: r.wear.x, y: r.wear.y, s: r.wear.s } } : {}),
       /* 連れているペットは、印にあるときだけ渡す（いまの版の島の印には無いので、渡すものは前と同じ） */
       ...(r.pet ? { pet: r.pet } : {}),
     }));
@@ -344,6 +385,7 @@ export function startWalk(o: WalkOpts): () => void {
 
   /* 書き手 */
   let last: { x: number; y: number; walking: boolean; dish: string | null; pet: string | null; at: number } | null = null;
+  /* 持ち替えの見分けは、料理は slug、料理のほかの品は絵の道（`/` で始まるので slug と重ならない） */
   let writing = false;
   let wrote = false;
 
@@ -369,7 +411,7 @@ export function startWalk(o: WalkOpts): () => void {
     /* ---- 書く ---- */
     const m = on && p ? o.mark() : null;
     if (m && p) {
-      const dish = m.wear?.dish ?? null;
+      const dish = m.wear?.dish ?? m.wear?.item?.src ?? null;
       const pet = m.pet ?? null;
       const moved =
         !last ||

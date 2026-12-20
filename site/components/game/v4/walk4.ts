@@ -9,12 +9,12 @@
  *   いまの島と違うので、同じ置き場に書くと、いまの版の島を歩く人の画面に、Ver.4 の島の座標で人が立つ（切り替えまで、
  *   テスターではない人の島を1画素も変えない）。名前は仮で、決めるのは切り替えの決定の記録（V-X07-6）。
  *   ルール（`firestore.rules` の `gameWalk/{island}`）は島の名前を英小文字 1〜20 字で受けるので、ルールは直さない
- * - **書く印**（`walkMark4`）。書くのは描いたキャラクターの姿で歩く人だけ（G-102）。手に持つのは料理だけ
- *   （印の欄はルールが決めていて、料理のほかの品の欄は無い）。連れたペット（V-A03-1）は、島に絵の在る子だけを
+ * - **書く印**（`walkMark4`）。書くのは描いたキャラクターの姿で歩く人だけ（G-102）。手に持つのは料理（`dish`）と、
+ *   料理のほかの品（珍品・外食・名所の写真。`item`。2026-12-20 まで印に欄が無く、ほかの人の画面では手が空だった。
+ *   ルールの `gameWalk` の `item`・`photo`）。連れたペット（V-A03-1）は、島に絵の在る子だけを
  *   種類の ID で載せる（ルールの `gameWalk` の `pet`。英小文字・数字・ハイフンの30字まで。読み方は表8-15）
  */
 
-import type { Wear } from "@/content/game";
 import type { Carry, Wear4 } from "@/lib/held";
 
 /** Ver.4 の島の印の置き場（`gameWalk/{WALK_ISLAND4}/walkers/{uid}`）。仮の名前（V-X07-6） */
@@ -23,17 +23,22 @@ export const WALK_ISLAND4 = "balkansvfour";
 /**
  * 書く印の絵と手に持つもの・連れているペット（書かない人は null）。
  * @param look いまの姿（描いたキャラクターなら `{kind: "char", id}`）
- * @param wear 描き手に渡している着せ替え（料理と、連れて歩くペットを印に載せる。`wearOf4` が島に絵の在るものだけにしてある）
- * @return 印の絵と手に持つ料理と、連れているペット
+ * @param wear 描き手に渡している着せ替え（料理か料理のほかの品と、連れて歩くペットを印に載せる。`wearOf4` が島に絵の在るものだけに
+ *   してある）
+ * @return 印の絵と手に持つ品と、連れているペット
  */
 export function walkMark4(
   look: { kind: string; id?: string },
-  wear: Wear | null,
-): { icon: string; wear: Wear | null; pet: string | null } | null {
+  wear: Wear4 | null,
+): { icon: string; wear: Wear4 | null; pet: string | null } | null {
   if (look.kind !== "char" || !look.id) return null;
   return {
     icon: look.id,
-    wear: wear?.dish ? { dish: wear.dish, x: wear.x, y: wear.y, s: wear.s } : null,
+    wear: wear?.dish
+      ? { dish: wear.dish, x: wear.x, y: wear.y, s: wear.s }
+      : wear?.item
+        ? { dish: null, item: { src: wear.item.src, photo: wear.item.photo }, x: wear.x, y: wear.y, s: wear.s }
+        : null,
     pet: wear?.pet ?? null,
   };
 }

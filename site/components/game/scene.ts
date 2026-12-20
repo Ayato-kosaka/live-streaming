@@ -278,9 +278,17 @@ export type WalkerIn = {
   left: boolean;
   walking: boolean;
   held: Held | null;
+  /**
+   * 手に持つ料理のほかの品（Ver.4 の島の珍品・外食・名所の写真。`walkers.ts` の `walkItemOk` を通した同じ置き場の絵の道）。
+   * 写真は白い縁の1枚にする（自分の手の品と同じ `needPhoto`）。料理を持つ人は `held` だけ
+   */
+  item?: { src: string; photo: boolean; x: number; y: number; s: number } | null;
   /** 連れているペットの種類（V-A03-1）。描くのは Ver.4 の島（`v4` を渡した描き手）だけ。いまの島は描かない */
   pet?: string | null;
 };
+
+/** ほかの人・住人の手に持つ絵（料理は `dish` から引く。ほかの人の料理のほかの品は `src` と写真か。`WalkerIn.item`） */
+type HeldArt = Held & { src?: string; photo?: boolean };
 
 /** 自分の姿の今（印を書くため）。歩いているか・横向きのとき左か */
 export type Pose = { x: number; y: number; dir: "side" | "front" | "back"; left: boolean; walking: boolean; mode: Mode };
@@ -2584,15 +2592,16 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       });
     }
   }
-  function layoutFolkHeld(v: Pick<FolkV, "heldData" | "held" | "fw" | "fh" | "foot">) {
+  function layoutFolkHeld(v: Pick<FolkV, "held" | "fw" | "fh" | "foot"> & { heldData: HeldArt | null }) {
     const h = v.heldData;
     if (!h) {
       v.held.visible = false;
       return;
     }
-    const src = sceneDish(h.dish);
+    /* 料理は料理の絵、ほかの人の料理のほかの品は印の絵の道（写真は白い縁の1枚） */
+    const src = h.src ?? sceneDish(h.dish);
     if (!src) return;
-    void need(src, 0.5).then((t) => {
+    void (h.photo ? needPhoto(src) : need(src, 0.5)).then((t) => {
       if (!t || v.heldData !== h) return;
       v.held.texture = t;
       const sq = heldRect(h, v.fw, v.fh);
@@ -2617,7 +2626,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     body: Container;
     fig: Sprite;
     held: Sprite;
-    heldData: Held | null;
+    heldData: HeldArt | null;
     fw: number;
     fh: number;
     foot: [number, number];
@@ -2783,9 +2792,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       v.ty = w.y;
       v.walking = w.walking;
       v.left = w.left;
-      const h = w.held;
+      /* 料理か、料理のほかの品（Ver.4 の島。絵の道で持ち替えを見分ける） */
+      const h: HeldArt | null = w.held ?? (w.item ? { dish: "", x: w.item.x, y: w.item.y, s: w.item.s, src: w.item.src, photo: w.item.photo } : null);
       const o = v.heldData;
-      if (h?.dish !== o?.dish || h?.x !== o?.x || h?.y !== o?.y || h?.s !== o?.s) {
+      if (h?.dish !== o?.dish || h?.src !== o?.src || h?.x !== o?.x || h?.y !== o?.y || h?.s !== o?.s) {
         v.heldData = h;
         if (h) layoutFolkHeld(v);
         else v.held.visible = false;

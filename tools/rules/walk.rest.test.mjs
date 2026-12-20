@@ -139,6 +139,26 @@ await sleep(1100); /* 前の確かめが誤って通っても、1秒の縛りで
 await t("ペットの ID が31字", "deny", () => put("uidA", fields("iconA", { pet: { stringValue: "a".repeat(31) } }), A));
 await sleep(1100); /* 前の確かめが誤って通っても、1秒の縛りで断られて見逃さないように */
 await t("ペットが字でない", "deny", () => put("uidA", fields("iconA", { pet: { integerValue: "3" } }), A));
+/* 手に持つ料理のほかの品（Ver.4 の珍品・外食・名所の写真。#1909 の残り）は、同じ置き場の画像の道と、写真かと、置き方 */
+const at = { wx: { doubleValue: 0.72 }, wy: { doubleValue: 0.58 }, ws: { doubleValue: 0.32 } };
+await sleep(1100);
+await t("珍品を持つ（Ver.4）", "ok", () => put("uidA", fields("iconA", { item: { stringValue: "/game/item/rare-gear.webp" }, photo: { booleanValue: false }, ...at }), A));
+await sleep(1100);
+await t("外食の写真を持つ（Ver.4）", "ok", () => put("uidA", fields("iconA", { item: { stringValue: "/travel/north-macedonia/skopje/kosmos-cevapi-480.webp" }, photo: { booleanValue: true }, ...at }), A));
+await sleep(1100);
+await t("品の道が外（//）", "deny", () => put("uidA", fields("iconA", { item: { stringValue: "//evil.example/a.webp" }, photo: { booleanValue: true }, ...at }), A));
+await sleep(1100);
+await t("品の道に ..", "deny", () => put("uidA", fields("iconA", { item: { stringValue: "/game/../x.webp" }, photo: { booleanValue: true }, ...at }), A));
+await sleep(1100);
+await t("品の道が画像でない", "deny", () => put("uidA", fields("iconA", { item: { stringValue: "/game/item/x.svg" }, photo: { booleanValue: false }, ...at }), A));
+await sleep(1100);
+await t("品に写真かが無い", "deny", () => put("uidA", fields("iconA", { item: { stringValue: "/game/item/rare-gear.webp" }, ...at }), A));
+await sleep(1100);
+await t("品に置き方が無い", "deny", () => put("uidA", fields("iconA", { item: { stringValue: "/game/item/rare-gear.webp" }, photo: { booleanValue: false } }), A));
+await sleep(1100);
+await t("料理と品を一緒に", "deny", () => put("uidA", fields("iconA", { dish: { stringValue: "banitsa" }, item: { stringValue: "/game/item/rare-gear.webp" }, photo: { booleanValue: false }, ...at }), A));
+await sleep(1100);
+await t("写真かだけ", "deny", () => put("uidA", fields("iconA", { photo: { booleanValue: true } }), A));
 /* 島を広げたので、位置は 20,000 まで受ける（地図の担当の広げた島。決定の記録 0068 の第2版） */
 await sleep(1100);
 await t("広げた島の奥（19,500）", "ok", () => put("uidA", fields("iconA", { x: { doubleValue: 19500 }, y: { doubleValue: 19500 } }), A));
