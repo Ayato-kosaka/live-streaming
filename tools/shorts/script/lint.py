@@ -774,7 +774,7 @@ def nick_at(text: str, nick: str):
 
 
 def l_nick(c: Ctx):
-    """F-048・F-008 配信の中の呼び名（ポチ）を、初見に通じる言葉に替える。題の札も見る。"""
+    """F-048・F-008 配信の中の呼び名（ポチ）と地域の呼び名（バルカン）を、初見に通じる言葉に替える。題の札も見る。"""
     d = nicknames()
     if not d:
         return None
@@ -783,7 +783,7 @@ def l_nick(c: Ctx):
     for i, ln in targets:
         for bad, good in d.items():
             if nick_at(ln, bad):
-                out.append(Hit("L-NICK", i, ln, f"配信の中の呼び名「{bad}」。初見には何の話か分からない（あやとの直し:「{good}」）"))
+                out.append(Hit("L-NICK", i, ln, f"初見に通じない呼び名「{bad}」。何の話か分からない（あやとの直し:「{good}」）"))
     return out
 
 
