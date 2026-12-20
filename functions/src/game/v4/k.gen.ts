@@ -79,7 +79,7 @@ export const K = {
   /** 編集所の予約の枠 */
   "K-42": 80,
   /** 同時処理枠の段と、開く共同クエストの量 */
-  "K-43": {"initial":2,"tiers":[3,4,5,6],"need":[300,1000,3000,10000]},
+  "K-43": {"initial":2,"tiers":[3,4,5,6],"need":[39,78,157,313]},
   /** 編集1本の基礎の処理時間と、美食家のレベルでの短縮 */
   "K-44": {"baseMin":10,"cutPerLevel":0.05,"cutMax":0.4},
   /** 編集の報酬（素材の種類・星・希少度ごと） */
@@ -111,9 +111,9 @@ export const K = {
   /** 市場の値段の段・口数・手数料・期限 */
   "K-58": {"tiers":[1,1.25,1.5,2,3],"slots":5,"fee":0.1,"expiryHours":72},
   /** 共同クエストの人数の係数 */
-  "K-59": {"alpha":0.5},
+  "K-59": {"alpha":1},
   /** 共同クエストの条件の量と、数えの種類ごとの重み */
-  "K-60": {"weights":{"cook":1,"trip":1,"dine":1,"photo":1,"gather":0.2,"edit":1},"projects":[{"id":"名所1","kind":"landmark","count":"all","base":400},{"id":"旅枠2","kind":"tripSlot","count":"trip","base":120},{"id":"コンロ2","kind":"stove","count":"cook","base":200},{"id":"名所2","kind":"landmark","count":"all","base":500},{"id":"同時処理枠3","kind":"editSlot","count":"edit","base":300},{"id":"名所3","kind":"landmark","count":"all","base":800},{"id":"コンロ3","kind":"stove","count":"cook","base":700},{"id":"旅枠3","kind":"tripSlot","count":"trip","base":600},{"id":"同時処理枠4","kind":"editSlot","count":"edit","base":1000},{"id":"名所4","kind":"landmark","count":"all","base":1200},{"id":"名所5","kind":"landmark","count":"all","base":1600},{"id":"コンロ4","kind":"stove","count":"cook","base":1800},{"id":"同時処理枠5","kind":"editSlot","count":"edit","base":3000},{"id":"名所6","kind":"landmark","count":"all","base":2200},{"id":"名所7","kind":"landmark","count":"all","base":2800},{"id":"名所8","kind":"landmark","count":"all","base":3500},{"id":"同時処理枠6","kind":"editSlot","count":"edit","base":10000}]},
+  "K-60": {"weights":{"cook":1,"trip":1,"dine":1,"photo":1,"gather":0.2,"edit":1},"projects":[{"id":"名所1","kind":"landmark","count":"all","base":109},{"id":"旅枠2","kind":"tripSlot","count":"trip","base":12},{"id":"コンロ2","kind":"stove","count":"cook","base":23},{"id":"名所2","kind":"landmark","count":"all","base":109},{"id":"同時処理枠3","kind":"editSlot","count":"edit","base":39},{"id":"名所3","kind":"landmark","count":"all","base":164},{"id":"コンロ3","kind":"stove","count":"cook","base":54},{"id":"旅枠3","kind":"tripSlot","count":"trip","base":37},{"id":"同時処理枠4","kind":"editSlot","count":"edit","base":78},{"id":"名所4","kind":"landmark","count":"all","base":163},{"id":"名所5","kind":"landmark","count":"all","base":218},{"id":"コンロ4","kind":"stove","count":"cook","base":84},{"id":"同時処理枠5","kind":"editSlot","count":"edit","base":157},{"id":"名所6","kind":"landmark","count":"all","base":218},{"id":"名所7","kind":"landmark","count":"all","base":273},{"id":"名所8","kind":"landmark","count":"all","base":381},{"id":"同時処理枠6","kind":"editSlot","count":"edit","base":313}]},
   /** 切り替えで、品質を持たない料理（調理中の皿・持ち物・出品・図鑑の最高品質）に付ける既定の星 */
   "K-61": 3,
   /** 切り替えのときの趣味の経験値の写しと、園芸の経験値の扱い */
@@ -147,9 +147,9 @@ export const K = {
   /** ゲームの日の切れ目（日本時間の時） */
   "K-76": {"hourJst":0},
   /** 導入クエストの手順ごとの島民経験値（続けて遊べば3つ目の趣味まで開き、その先はデイリーで開く形） */
-  "K-77": [{"stage":1,"ev":"pick","xp":50,"label":"初めて拾う"},{"stage":1,"ev":"shake","xp":50,"label":"初めて揺する・掘る"},{"stage":1,"ev":"dispatch","xp":50,"label":"初めて旅に出す"},{"stage":2,"ev":"cook","xp":80,"label":"初めて料理を作る（はじめの配りもの）"},{"stage":2,"ev":"eat","xp":40,"label":"料理を食べる"},{"stage":2,"ev":"sellShop","xp":40,"label":"売店で売る"},{"stage":2,"ev":"buyRecipe","xp":40,"label":"レシピ屋でレシピを買う"},{"stage":2,"ev":"receiveTrip","xp":40,"label":"旅から受け取る"},{"stage":2,"ev":"n:cook:25","xp":360,"label":"料理を25回作る"},{"stage":3,"ev":"media1","xp":40,"label":"選んだ趣味を初めて遊ぶ"},{"stage":3,"ev":"enqueue","xp":30,"label":"素材を編集所に入れる"},{"stage":3,"ev":"receiveEdit","xp":40,"label":"編集を受け取る"},{"stage":3,"ev":"trip2city","xp":30,"label":"2つ目の都市へ旅に出す"},{"stage":4,"ev":"media2","xp":40,"label":"残りの趣味を初めて遊ぶ"},{"stage":4,"ev":"sellMedia","xp":30,"label":"素材を売店で売る"},{"stage":4,"ev":"cook2","xp":30,"label":"2つ目のレシピで作る"},{"stage":4,"ev":"dispatch2","xp":30,"label":"もう一度旅に出す"},{"stage":5,"ev":"adoptPet","xp":60,"label":"ペットを迎える"},{"stage":5,"ev":"petCare","xp":40,"label":"ペットの世話をする"}],
+  "K-77": [{"stage":1,"ev":"pick","xp":50,"label":"初めて拾う"},{"stage":1,"ev":"shake","xp":50,"label":"初めて揺する・掘る"},{"stage":1,"ev":"dispatch","xp":50,"label":"初めて旅に出す"},{"stage":2,"ev":"cook","xp":80,"label":"初めて料理を作る（はじめの配りもの）"},{"stage":2,"ev":"eat","xp":40,"label":"料理を食べる"},{"stage":2,"ev":"sellShop","xp":40,"label":"売店で売る"},{"stage":2,"ev":"buyRecipe","xp":40,"label":"レシピ屋でレシピを買う"},{"stage":2,"ev":"receiveTrip","xp":40,"label":"旅から受け取る"},{"stage":2,"ev":"n:cook:10","xp":200,"label":"料理を10回作る"},{"stage":3,"ev":"media1","xp":40,"label":"選んだ趣味を初めて遊ぶ"},{"stage":3,"ev":"enqueue","xp":30,"label":"素材を編集所に入れる"},{"stage":3,"ev":"receiveEdit","xp":40,"label":"編集を受け取る"},{"stage":3,"ev":"trip2city","xp":30,"label":"2つ目の都市へ旅に出す"},{"stage":4,"ev":"media2","xp":40,"label":"残りの趣味を初めて遊ぶ"},{"stage":4,"ev":"sellMedia","xp":30,"label":"素材を売店で売る"},{"stage":4,"ev":"cook2","xp":30,"label":"2つ目のレシピで作る"},{"stage":4,"ev":"dispatch2","xp":30,"label":"もう一度旅に出す"},{"stage":5,"ev":"adoptPet","xp":60,"label":"ペットを迎える"},{"stage":5,"ev":"petCare","xp":40,"label":"ペットの世話をする"}],
   /** 島民レベルの、次の段に要る島民経験値の表と上限（3つ目より先の趣味はデイリーの島民経験値で開く形） */
-  "K-78": {"need":[150,600,1100,1000,1100],"growAfter":50,"cap":null},
+  "K-78": {"need":[150,600,1100,850,1100],"growAfter":50,"cap":null},
   /** 名所写真家の撮影の、ふつうの腕前の押す時刻のずれ・1回の当たりの上限・枠の大きさと動き・続けて押せない間・時刻の言い分の余裕 */
   "K-79": {"skillSdMs":492,"hitMax":0.95,"frame":{"w":0.42,"h":0.46},"swing":0.8,"hitR":0.9,"jitter":0.03,"freezeMs":700,"netMs":5000,"minRate":0.5},
   /** クッキングの、島を離れているあいだ次の合図の手前で止める間・合図を出してよい早さ・出した合図の締め切りに足す通信の幅 */

@@ -638,11 +638,12 @@ add("CO-8 名所の予定地は、旅で実際に見た建物（見た配信つ�
   let b = env.co.step4(env.co.bookOf4(null), sumOf({gather: 1}), T0);
   const placed = [];
   let t = T0;
-  for (let i = 1; i <= 40 && placed.length < order.length; i++) {
+  /* 1時間ごとに足す量は、名所の1人あたりの量（K-60。2026-12-20 から 109〜）より小さく、1回のまとめで2軒開かない幅 */
+  for (let i = 1; i <= 120 && placed.length < order.length; i++) {
     const building = Object.keys(b.base).filter((id) => order.includes(id) && b.open[id] === undefined);
     need(building.length <= 1, `建設中の名所が ${building.length} 軒`);
     for (const id of building) if (!placed.includes(id)) placed.push(id);
-    b = env.co.step4(b, sumOf({cook: i * 400, gather: 1}), (t += H));
+    b = env.co.step4(b, sumOf({cook: i * 50, gather: 1}), (t += H));
   }
   const all = Object.keys(b.base).filter((id) => env.rules.PLOTS.some((p) => p.id === id));
   need(all.every((id) => order.includes(id)), "絵の無い予定地・表に無い建物を置いた");
@@ -799,7 +800,8 @@ add("CO-15 島の発展の板（画面に返す `coop`）は、名所・旅枠�
   need(rows.tripSlot.now === 1 && rows.tripSlot.next === 2, `旅枠の行が ${JSON.stringify(rows.tripSlot)}`);
   need(me.me.coop.rows.every((r) => r.ratio >= 0 && r.ratio <= 1), "進みが 0〜1 の外");
   let b = env.co.step4(env.co.bookOf4(null), sumOf({gather: 1}), T0);
-  b = env.co.step4(b, sumOf({cook: 200, gather: 1}), T0 + MIN);
+  /* コンロの最初の段（K-60 の1人あたりの量・1人の島）にちょうど届く数。超えた分は次の段へ持ち越すので、ちょうどにする */
+  b = env.co.step4(b, sumOf({cook: Math.ceil(K["K-60"].projects.find((p) => p.kind === "stove").base), gather: 1}), T0 + MIN);
   const v = worldOf(env, b).coop;
   const stove = v.rows.find((r) => r.kind === "stove");
   need(stove.now === K["K-70"].byTier[1] && stove.next === K["K-70"].byTier[2] && stove.ratio === 0,
@@ -836,8 +838,9 @@ const breaks = {
   "co-close": {why: "まとめのたびに、開いたものを読み直さない",
     patches: B("game/v4/coop", "const open = Object.assign({}, prev.open);", "const open = {};"),
     red: ["CO-5", "CO-13"]},
-  "co-alpha": {why: "人数の係数 K-59 を読まず、人数にそのまま比例させる",
-    patches: B("game/v4/catalog", "Math.pow(n, k_gen_1.K[\"K-59\"].alpha)", "Math.pow(n, 1)"),
+  /* 2026-12-20 に K-59 を 1.0 にしたので（決定の記録 0102）、読まない形は前の平方根（0.5）に置く */
+  "co-alpha": {why: "人数の係数 K-59 を読まず、人数の平方根で数える",
+    patches: B("game/v4/catalog", "Math.pow(n, k_gen_1.K[\"K-59\"].alpha)", "Math.pow(n, 0.5)"),
     red: ["CO-6"]},
   "co-carry": {why: "届いた量を超えた分を、次の計画に持ち越さない",
     patches: B("game/v4/coop", "if (carry > 0) {", "if (carry > 0 && false) {"),

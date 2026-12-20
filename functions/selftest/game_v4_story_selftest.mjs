@@ -257,8 +257,8 @@ function rest(d) {
 
 /**
  * **物語を本人の操作で進める。** 記録する手順は `story.step`、K-77 の手順は遊んだ行動
- * （`trial.event`。遊びの部品が出すのと同じ名前）、`choose` は選ぶ段の操作。第6話・第7話の
- * 段の趣味は、デイリーの島民経験値の代わりに、その段の頭まで島民経験値を足して開く。
+ * （`trial.event`。遊びの部品が出すのと同じ名前）、`choose` は選ぶ段の操作。選ぶ段（第4話の終わり）と第6話・第7話の
+ * 段の趣味は、デイリーの島民経験値の代わりに、その段の頭まで島民経験値を足して開く（決定の記録 0102）。
  * @param {object} env 一式
  * @param {object} o `{s, pick, bread, stop, world, uid, check}`。`stop` は `"<章>/<手順>"`
  *   （その手順の前で止める）か、章の id（その章の前で止める）。ほったらかしパンは、第3話を終えたら買った形で
@@ -300,6 +300,8 @@ function play(env, o = {}) {
       const name = m ? PLAY[m[1]] : e === "media1" ? PLAY[pick] : e === "media2" ? PLAY[other] : e;
       s = drive(env, s, Array.from({length: left}, () => ev(name)), c());
     } else if (kind === "choose") {
+      /* 導入クエストだけでは選ぶ段に届かない（決定の記録 0102）。デイリーの島民経験値の代わりに、段の頭まで足す */
+      fill("choice");
       if (!s.hobbies[pick]) s = drive(env, s, [{type: "choose", hobby: pick}], c());
     } else if (kind === "quiz") {
       send(id, {pick: WATER.answer});
@@ -612,14 +614,25 @@ add("ST-6 K-77 の手順は、その行動をしたか（intro.seen）で済む�
   const v = view(env, s);
   need(v.step.step === "talk:chef.c3end", `経験値の入る順を待って、物語が止まった: ${v.step?.step}`);
   need(act(env, s, step("talk:chef.c3end")).ok, "第3話を終えられない");
-  /* 回数の条件は進みを返す（料理を作る回数の「n/25」）。骨組みの id（画面との取り決め。`k77:n:cook:40`）は変えず、
-     回数は K-77 の行から読む（2026-12-16 に 40 → 25 に決め直した） */
+  /* 回数の条件は進みを返す（料理を作る回数の「n/10」）。骨組みの id（画面との取り決め。`k77:n:cook:40`）は変えず、
+     回数は K-77 の行から読む（2026-12-16 に 40 → 25、2026-12-20 に 25 → 10 に決め直した。決定の記録 0102） */
   const c4 = play(env, {stop: "c4/k77:n:cook:40", bread: false}).s;
   const p = view(env, c4).step;
   const want = Number(k77Row(env.K, "n:cook:40").ev.split(":")[2]);
-  need(want === 25, `見本の前提: K-77 の料理の回数が ${want}`);
+  need(want === 10, `見本の前提: K-77 の料理の回数が ${want}`);
   need(p.step === "k77:n:cook:40" && p.progress.need === want && p.progress.n === Math.min(want, c4.intro.seen.cook),
     `回数の条件の進みが違う（回数は K-77 から読む）: ${JSON.stringify(p)}`);
+  /* 料理の回数を終えても、選ぶ段の島民レベルに届くまでは「選ぶ」を出さず、章の待ちと同じに見せる（決定の記録 0102） */
+  const w4 = play(env, {stop: "c4/choose", bread: false}).s;
+  const w = view(env, w4);
+  const at = env.K["K-03"].choice;
+  need(env.lv.residentLevel(w4.residentXp) < at, "見本の前提: 料理の回数を終えた時点で選ぶ段に届いている");
+  need(w.chooseAt === at && w.ready === false && w.step === null && w.level === at &&
+    !w.open.some((x) => x.chapter === "c4"), `選ぶ手順が島民レベルを待つ形でない: ${JSON.stringify({...w, done: undefined})}`);
+  const f4 = structuredClone(w4);
+  env.lv.gainResident(f4, env.lv.levelFloor(at) - f4.residentXp);
+  const g = view(env, f4);
+  need(g.chooseAt === null && g.ready === true && g.step?.step === "choose", `選ぶ段に届いても「選ぶ」を出さない: ${JSON.stringify(g.step)}`);
   return true;
 });
 
@@ -1041,8 +1054,9 @@ const breaks = {
   "st-xp": {why: "物語の手順を記録するたびに島民経験値を足す（入口を増やす）",
     patches: B("game/v4/story", "    mark(s, ch, step, now);\n",
       "    mark(s, ch, step, now);\n    (0, level_1.gainResident)(s, 10);\n"),
-    /* 仕組みを教える手順（開く・着せ替え）も、物語の外が動いたと見る */
-    red: ["ST-3", "ST-12", "ST-17", "ST-18", "ST-19", "ST-20"]},
+    /* 仕組みを教える手順（開く・着せ替え）も、物語の外が動いたと見る。物語で島民経験値が増えると、料理の回数を終えた
+       時点で選ぶ段に届き、選ぶ手順が島民レベルを待たなくなる（ST-6。決定の記録 0102） */
+    red: ["ST-3", "ST-6", "ST-12", "ST-17", "ST-18", "ST-19", "ST-20"]},
   "st-coins": {why: "物語の手順を記録するたびにコインを付ける",
     patches: B("game/v4/story", "    mark(s, ch, step, now);\n", "    mark(s, ch, step, now);\n    s.coins += 5;\n"),
     red: ["ST-3", "ST-12", "ST-17", "ST-18", "ST-19", "ST-20"]},
@@ -1143,7 +1157,7 @@ const breaks = {
     red: ["ST-21"]},
   "st-k77count": {why: "回数の条件の手順を、id の字のとおりの K-77 の行でしか引かない（回数を K-77 から読まない）",
     patches: B("game/v4/story", "(m ? rows.find((r) => r.ev.startsWith(`n:${m[1]}:`)) : undefined)", "undefined"),
-    /* 第4話の料理の回数の手順（id は k77:n:cook:40・K-77 は n:cook:25）が済まなくなり、第4話より先を通す確かめが全部止まる */
+    /* 第4話の料理の回数の手順（id は k77:n:cook:40・K-77 は n:cook:10）が済まなくなり、第4話より先を通す確かめが全部止まる */
     red: ["ST-3", "ST-4", "ST-6", "ST-15", "ST-16", "ST-17", "ST-19", "ST-20", "ST-22", "ST-23"]},
   "sw-place": {why: "試しの書類でなく、いまの書類に書く",
     patches: B("game/v4/serve", "route === \"trial\" ? shape_1.NAMES.trial : shape_1.NAMES.players",

@@ -535,7 +535,8 @@ export const VIDEOS = [
     id: "play",
     /*
      * PR ごとの合格の線（決定の記録 0090 の2つ目の改め 2026-12-16・§36.6）: 上限の時間（`TUTORIAL_SEC`）まで止まらずに進み、
-     * 第4話の料理の手順（`k77:n:cook:40`）に入っていること。3つ目の趣味に届けばそこで終える。3つ目の趣味まで届くかは毎晩の長い回で見る
+     * 第4話の料理の手順（`k77:n:cook:40`）に入っていること。3つ目の趣味に届けばそこで終える。料理の手順を終えて、つぎの趣味を
+     * 選ぶのが島民レベルを待っている（決定の記録 0102）ところまで進めば、そこで終える。3つ目の趣味まで届くかは毎晩の長い回で見る
      */
     label: "通しのプレイ（新規。最初の会話から、止まらずに第4話の料理の手順まで。3つ目の趣味に届けばそこまで）",
     states: ["new"],
@@ -2082,6 +2083,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
   let lastTick = Date.now();
   let assisted = null;
   let reached = false;
+  let levelWait = false;
   let floorHit = false;
   const sheetTries = new Map();
   const tileTries = new Map();
@@ -2156,6 +2158,16 @@ async function tutorial(t, goal = "end", floor = undefined) {
     /* 受入の料理の場面（`cookWatch`）だけ: 途中を撮る。押しかたは変えない */
     if (t.watch) await watchShots(t, now, s);
     if (goalReached(goal, { step: now, hobbies, moved })) {
+      reached = true;
+      break;
+    }
+    /*
+     * PR ごとの通し（日をまたがない回）: 最低の手順を通ったあと、物語が島民レベルを待っている（帯の手順が無く、口の物語が
+     * 待ちを返す）なら、導入クエストは終わっている。足りない島民経験値はデイリーで貯める（決定の記録 0102）ので、その先は
+     * 毎晩の長い回（`dailyRound`）で見る。ここで「進まない」と数えない
+     */
+    if (!t.long && floor && floorHit && !now && me?.story && me.story.ready === false) {
+      levelWait = true;
       reached = true;
       break;
     }
@@ -2363,7 +2375,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
     sec: sec(),
     steps: [...prev.steps, ...log],
     stalls: [...prev.stalls, ...stalls],
-    runs: [...prev.runs, { goal, reached, end, sec: Math.round((Date.now() - r0) / 1000), stalled: stalls.length > 0, ...(floor ? { floor, floorHit: floorHit || end === floor } : {}) }],
+    runs: [...prev.runs, { goal, reached, end, sec: Math.round((Date.now() - r0) / 1000), stalled: stalls.length > 0, ...(floor ? { floor, floorHit: floorHit || end === floor } : {}), ...(levelWait ? { levelWait } : {}) }],
     waits,
     gainMiss: [...(prev.gainMiss ?? []), ...gainMiss],
     end,
