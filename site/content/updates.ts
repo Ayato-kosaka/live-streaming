@@ -82,6 +82,11 @@ export function dayOf(on: string): string {
 export const UPDATES: Update[] = [
   {
     on: "2026-12-20",
+    /* 島のくらし Ver.4。チュートリアル（メインの章）のあいだ、帯の外の買ったレシピの物語の思い出・品をそろえる・受け取るが決めるボタンに出ず、レシピが開かなかった（`story/aim.ts` の sideStepOf・`now.ts` の wantOff） */
+    text: "チュートリアルの途中でレシピを買うと、料理できるようにならないことがあるのを直しました。",
+  },
+  {
+    on: "2026-12-20",
     /* 島のくらし Ver.4。ほかの人の画面に映る印（`v4/walk4.ts` の walkMark4・`walkers.ts`・ルールの gameWalk の item）が料理だけだった */
     text: "着せ替えで持たせたレアアイテム・名所の写真・外食が、ほかの人の画面に映るあなたの姿の手にも出るようにしました。",
   },
