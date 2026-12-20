@@ -397,16 +397,17 @@ export const SCENES = [
   { id: "hammam-press", label: "浴場の戸口の前と、浴場の押し先（旧市街の休む場所）", states: ["new"], do: [["peek", "at:2110,1208"], ["wait", 1200], ["shot", "door"], ["peek", "at:1950,1632"], ["wait", 1200], ["shot"]] },
   /*
    * 着せ替えで持たせた品が、島を歩く姿の手に出るか（料理・外食・名所の写真・珍品。名指ししたときだけ回す）。近くの1枚と、
-   * 珍品の人だけ引きの1枚。立たせるのは売店の前（ほかの場面と同じ所）
+   * 珍品の人だけ引きの1枚。立たせるのは売店の前（ほかの場面と同じ所）。受入の番号はオーナーの指摘の PR（#1909）
    */
   ...["dish", "dine", "sight", "rare"].map((k) => ({
     id: `hold-${k}`,
     label: `島を歩く姿の手の品（${k}・近く）`,
+    accept: "#1909",
     named: true,
     states: [`hold-${k}`],
     do: [["peek", "place:store", 1.7], ["wait", 2500], ["shot"]],
   })),
-  { id: "hold-wide", label: "島を歩く姿の手の品（珍品・引き）", named: true, states: ["hold-rare"], do: [["peek", "place:store", 0.7], ["wait", 2500], ["shot"]] },
+  { id: "hold-wide", label: "島を歩く姿の手の品（珍品・引き）", accept: "#1909", named: true, states: ["hold-rare"], do: [["peek", "place:store", 0.7], ["wait", 2500], ["shot"]] },
   /* 島の発展はメニューに置かず、各趣味の「島クエスト」タブ（VU-16・VU-23） */
   { id: "coop", label: "島の発展（クッキングの島クエストタブ）", states: ["existing"], do: [["tile", "cook"], ["wait", 800], ["tab", "島クエスト"], ["wait", 600], ["shot"]] },
   { id: "store", label: "売店", do: [["board", "store"], ["wait", 800], ["sheetShots"]] },
