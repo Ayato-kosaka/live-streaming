@@ -112,6 +112,7 @@ import Quiet from "./Quiet";
 import { PurseBand4, usePurse4 } from "./purse4";
 import { useFresh4 } from "./useFresh4";
 import { WALK_ISLAND4, walkMark4, wearOf4, type WearIn4 } from "./walk4";
+import { carryOf } from "@/lib/held";
 
 /** 帯に1行を出しておく長さ */
 const SAY_MS = 3600;
@@ -145,8 +146,8 @@ const NO_RETRY = new Set(["signin", "closed"]);
 /** 日本時間で数えた通算日数（住人の顔ぶれの日替わりの種。いまの版の層と同じ数え方） */
 const jstDay = (d: Date) => Math.floor((d.getTime() + 9 * 3600000) / 86400000);
 
-/** 描き手が島に描ける着せ替え（迎えた子の絵・料理の絵が島に在るか） */
-const WEAR_OK = { pet: (id: string) => PETS.some((p) => p.id === id), dish: (slug: string) => !!recipeBySlug(slug) };
+/** 描き手が島に描ける着せ替え（迎えた子の絵・料理の絵が島に在るか。料理のほかの品の絵は、アラートと同じ `carryOf` で決める） */
+const WEAR_OK = { pet: (id: string) => PETS.some((p) => p.id === id), dish: (slug: string) => !!recipeBySlug(slug), carry: carryOf };
 
 /** 撮影の台（`?v4mock=1`）で、見本の歩く人のうち2人に連れさせるペット（ほかの人の画面のペット。V-A03-1） */
 const MOCK_PETS4 = mockWalk.petsOf(PETS, new Date());
