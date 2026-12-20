@@ -336,12 +336,13 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   ] },
   "k77:buyRecipe": { kind: "guide", act: "レシピ屋でレシピを1つ買う" },
   /*
-   * 料理の回数は字に書かない（回数は K-77 の `n:cook:<回数>`。帯はサーバーの進み「12/25」を添える。VS-3-1）。
-   * 手順の id の 40 は画面とサーバーの取り決めの名前で、回数ではない（2026-12-16 に 40 → 25 に決め直した）
+   * 料理の回数は字に書かない（回数は K-77 の `n:cook:<回数>`。帯はサーバーの進み「3/10」を添える。VS-3-1）。
+   * 手順の id の 40 は画面とサーバーの取り決めの名前で、回数ではない（2026-12-16 に 40 → 25、2026-12-20 に 25 → 10 に
+   * 決め直した。決定の記録 0102）
    */
   "k77:n:cook:40": { kind: "guide", act: "宿のみんなに、料理をふるまう" },
   "open:level": { kind: "open", act: "島民レベルを開く",
-    lead: { who: "nextlevel", text: "こんなに作ったら、腕が上がったね。島民レベルも上がって、新しい趣味を1つ始められるよ" } },
+    lead: { who: "nextlevel", text: "こんなに作ったら、腕が上がったね。島民レベルが上がると、新しい趣味を1つ始められるよ" } },
   "talk:nextlevel.c4end": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "みんな大喜びだったよ。すっかり宿の一員だね" },
     { who: "nextlevel", text: "旅も料理も、島の『趣味』なんだ。つぎに覚える趣味を決めよう" },
@@ -1555,6 +1556,16 @@ export function hadLine(slug: string): string {
  */
 export function talkAct(who: Who): string {
   return `${NPCS[who].name}と話す`;
+}
+
+/**
+ * 「つぎの趣味を選ぶ」が島民レベルを待っているときの1行（導入クエストを終えても、選ぶ段に要る島民経験値はデイリーで
+ * 貯める分が残る。選べる島民レベルは口が返す `chooseAt`。決定の記録 0102）。
+ * @param level 選べるようになる島民レベル
+ * @return 字
+ */
+export function waitChooseLine(level: number): string {
+  return `島民レベル ${level} になると、つぎの趣味を選べます`;
 }
 
 /**

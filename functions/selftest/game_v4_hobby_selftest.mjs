@@ -269,8 +269,10 @@ const checks = [
     name: "CQ-row",
     run(env) {
       const sum = (c) => ({counts: {cook: 0, trip: 0, dine: 0, shot: 0, gather: 0, edit: 0, ...c}, cooks: {}, active: 1});
+      /* コンロの最初の段に届かない料理の数（K-60 の1人あたりの量より少し少なく。2026-12-20 に基準を置き直した。決定の記録 0102） */
+      const cooked = Math.max(1, Math.ceil(env.K["K-60"].projects.find((p) => p.kind === "stove").base) - 6);
       let b = env.co.step4(env.co.bookOf4(null), sum({gather: 1}), T0, ISL);
-      b = env.co.step4(b, sum({cook: 37, trip: 11, edit: 5, dine: 4, gather: 1}), T0 + 86_400_000, ISL);
+      b = env.co.step4(b, sum({cook: cooked, trip: 3, edit: 5, dine: 4, gather: 1}), T0 + 86_400_000, ISL);
       const v = env.co.coopView4(b, {landmarks: 0, tripSlots: 1, stoves: 3, lanes: 2}, ISL);
       const link = {tripSlot: "travel", stove: "cook", editSlot: "gourmet", landmark: "photo"};
       for (const r of v.rows) {
@@ -286,7 +288,7 @@ const checks = [
       for (const r of v.rows) if (r.max !== want[r.kind]) return `${r.kind} の最大 ${r.max}（${want[r.kind]} のはず）`;
       const stove = v.rows.find((r) => r.kind === "stove");
       const base = proj.find((p) => p.kind === "stove").base;
-      if (stove.need !== Math.ceil(base) || stove.have !== 37) return `コンロの分数 ${stove.have}/${stove.need}（37/${base} のはず）`;
+      if (stove.need !== Math.ceil(base) || stove.have !== cooked) return `コンロの分数 ${stove.have}/${stove.need}（${cooked}/${base} のはず）`;
       const lm = v.rows.find((r) => r.kind === "landmark");
       if (!lm.plot || !lm.plot.name || !env.chapter.islandPlots4(ISL).some((p) => p.id === lm.plot.id)) return "建てている名所が無いか、章の島の名所でない";
       return true;

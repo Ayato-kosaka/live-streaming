@@ -28,6 +28,7 @@ import {
   guideAct,
   talkAct,
   waitChapterLine,
+  waitChooseLine,
   type Line,
   type StepScript,
   type Who,
@@ -52,6 +53,8 @@ export type StoryNow = {
   step: StepNow | null;
   open: readonly StepNow[];
   done: readonly string[];
+  /** 「つぎの趣味を選ぶ」が島民レベルを待っているなら、選べるようになる島民レベル（決定の記録 0102） */
+  chooseAt?: number | null;
 };
 
 /** 採集ポイント（口の `gather.points` のうち、ここが読む所） */
@@ -194,6 +197,7 @@ export function bandOf(story: StoryNow | null | undefined): Band | null {
     const p = st.progress;
     return { text, n: p && p.need > 1 ? `${Math.min(p.n, p.need)}/${p.need}` : null };
   }
+  if (story.chooseAt) return { text: waitChooseLine(story.chooseAt), n: null };
   if (story.chapter !== null && !story.ready) return { text: waitChapterLine(story.chapter, story.level), n: null };
   return null;
 }

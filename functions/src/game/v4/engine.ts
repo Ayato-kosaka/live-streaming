@@ -54,6 +54,7 @@ import {
   advanceIntro,
   choosable,
   gainResident,
+  introDone,
   introNext,
   introSteps,
   levelCoins,
@@ -643,7 +644,6 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
   const floor = levelFloor(lv);
   const next = introNext(s);
   const steps = introSteps();
-  const done = s.intro?.done ?? {};
   const today = day4(c.now);
   const daily = s.daily && s.daily.day === today ? s.daily : null;
   const out: Json = {
@@ -681,7 +681,7 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
     })),
     choice: choosable(s, c.world),
     intro: {
-      done: steps.filter((st) => done[st.ev] !== undefined).length,
+      done: steps.filter((st) => introDone(s, st)).length,
       total: steps.length,
       step: next ? {
         ev: next.ev,

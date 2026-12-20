@@ -63,6 +63,10 @@ on:
         description: 日をまたぐ長い回（yes で回す。毎晩は schedule が回す）
         required: false
         default: 'no'
+      media:
+        description: 撮った静止画を枝 review-media/game-tour-<この字> に置く（あやとが開ける raw の URL にする。空なら置かない）
+        required: false
+        default: ''
   schedule:
     # 毎晩 04:23 JST（19:23 UTC）。日をまたぐ長い回だけ（巡回と PR ごとの通しは回さない）
     - cron: '23 19 * * *'
@@ -195,6 +199,49 @@ jobs:
           fi
 
   # 通しのプレイ（§36.6）。巡回と並べて回す（書き出しは別。巡回の静止画を待たない）。止まりで赤
+  # 撮った静止画を、あやとが開ける raw の URL に置く（作業箱は成果物を落とせない。`tip_e2e.yml` の media と同じ作法:
+  # orphan の1コミットを force push）。手で起こして `media` を入れたときだけ
+  media:
+    needs: tour
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.media != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: game-tour
+          path: /tmp/game-tour
+
+      - name: 静止画を枝に置く
+        env:
+          TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+          NAME: ${{ inputs.media }}
+        run: |
+          set -uo pipefail
+          case "$NAME" in *[!a-z0-9-]*) echo "::error::media は英小文字・数字・ハイフンだけ"; exit 1;; esac
+          pub=/tmp/game-tour-pub
+          mkdir -p "$pub"
+          ( cd /tmp/game-tour 2>/dev/null && find . -name '*.png' -exec cp --parents {} "$pub/" \; )
+          [ -f /tmp/game-tour/summary.md ] && cp /tmp/game-tour/summary.md "$pub/"
+          if [ -z "$(find "$pub" -name '*.png' | head -1)" ]; then
+            echo "置くものが無い（撮れなかった）"
+            exit 0
+          fi
+          who=(-c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com')
+          git -C "$pub" init -q -b media
+          git -C "$pub" add -A
+          git -C "$pub" "${who[@]}" commit -q -m "島のくらしの受入の巡回の静止画（${SHA:0:7}）"
+          if git -C "$pub" push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/review-media/game-tour-${NAME}"; then
+            echo "置いた: review-media/game-tour-${NAME}（${SHA:0:7}）" | tee -a "$GITHUB_STEP_SUMMARY"
+            ( cd "$pub" && find . -name '*.png' | sort | sed "s|^\./|- https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/review-media/game-tour-${NAME}/|" ) | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::review-media/game-tour-${NAME} への push に失敗した"
+          fi
+
   play:
     if: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.play != 'none') }}
     runs-on: ubuntu-24.04
