@@ -160,6 +160,42 @@ export const STATES = [
       return FIG_STATES.find((s) => s.id === "rich").seed(db, now);
     },
   },
+  /*
+   * 着せ替えで品を手に持たせた人（2026-12-20 のオーナーの指摘「なぜ？不具合じゃん」。料理のほかの品が島を歩く姿の手に出なかった）。
+   * `rich` の書類に、持てる品の4種類（料理 `d:`・外食 `o:`・名所の写真 `l:`・珍品 `r:`）を1つずつ図鑑に載せて品の枠に付ける。
+   * 置き方は着せ替えの画面の既定（`WEAR_DEFAULT`）。品の鍵は口の一覧の頭から選ぶ（名所は `rich` が島に建てる頭の1つ）
+   */
+  ...[
+    ["dish", "料理", async () => "d:assassins-pasta"],
+    ["dine", "外食", async () => `o:${(await import(pathToFileURL(fromRoot("functions/src/game/v4/quiz.gen.ts")).href)).QUIZ_DISHES4[0].id}`],
+    ["sight", "名所の写真", async () => `l:${(await import(pathToFileURL(fromRoot("functions/src/game/v4/photo.ts")).href)).landmarks4()[0].plot.id}`],
+    ["rare", "珍品", async () => "r:gear"],
+  ].map(([kind, name, pick]) => ({
+    id: `hold-${kind}`,
+    label: `着せ替えで${name}を手に持たせた人`,
+    from: "existing",
+    named: true,
+    /**
+     * @param {object} doc 移行した書類
+     * @param {number} now いま
+     * @return {Promise<object>} 手を入れた書類
+     */
+    async patch(doc, now) {
+      const { STATES: FIG_STATES } = await import("./play_figs.mjs");
+      const rich = await FIG_STATES.find((s) => s.id === "rich").patch(doc, now);
+      const key = await pick();
+      return { ...rich, dex: { ...rich.dex, [key]: now - 3_600_000 }, wear: { ...rich.wear, item: key, x: 0.72, y: 0.58, s: 0.32 } };
+    },
+    /**
+     * @param {object} db 偽の置き場
+     * @param {number} now いま
+     * @return {Promise<void>}
+     */
+    async seed(db, now) {
+      const { STATES: FIG_STATES } = await import("./play_figs.mjs");
+      return FIG_STATES.find((s) => s.id === "rich").seed(db, now);
+    },
+  })),
 ];
 
 /** その場面・動画を、その状態で回すか（`states` の名指しが無ければ、名指しを求めない状態だけ） */
@@ -359,6 +395,18 @@ export const SCENES = [
      名所を指すか（展望台の前に立って、帯と向きの矢印を撮る）。展望台の画面は「のぞく」を押せず、布の所へ行く1行を出すか */
   { id: "photo-veil", label: "名所写真家の撮る手順で、布を外す前（帯と展望台の画面）", states: ["veil"], do: [["peek", "place:tower"], ["wait", 1500], ["shot", "band"], ["board", "photo"], ["wait", 1200], ["shot"]] },
   { id: "hammam-press", label: "浴場の戸口の前と、浴場の押し先（旧市街の休む場所）", states: ["new"], do: [["peek", "at:2110,1208"], ["wait", 1200], ["shot", "door"], ["peek", "at:1950,1632"], ["wait", 1200], ["shot"]] },
+  /*
+   * 着せ替えで持たせた品が、島を歩く姿の手に出るか（料理・外食・名所の写真・珍品。名指ししたときだけ回す）。近くの1枚と、
+   * 珍品の人だけ引きの1枚。立たせるのは売店の前（ほかの場面と同じ所）
+   */
+  ...["dish", "dine", "sight", "rare"].map((k) => ({
+    id: `hold-${k}`,
+    label: `島を歩く姿の手の品（${k}・近く）`,
+    named: true,
+    states: [`hold-${k}`],
+    do: [["peek", "place:store", 1.7], ["wait", 2500], ["shot"]],
+  })),
+  { id: "hold-wide", label: "島を歩く姿の手の品（珍品・引き）", named: true, states: ["hold-rare"], do: [["peek", "place:store", 0.7], ["wait", 2500], ["shot"]] },
   /* 島の発展はメニューに置かず、各趣味の「島クエスト」タブ（VU-16・VU-23） */
   { id: "coop", label: "島の発展（クッキングの島クエストタブ）", states: ["existing"], do: [["tile", "cook"], ["wait", 800], ["tab", "島クエスト"], ["wait", 600], ["shot"]] },
   { id: "store", label: "売店", do: [["board", "store"], ["wait", 800], ["sheetShots"]] },
