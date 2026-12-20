@@ -1297,20 +1297,16 @@ def l_story(c: Ctx):
         return None
     st = c.story
     if not st or str(st.get("answer") or "").strip() not in STORY_ANSWERS:
-        return [Hit("L-STORY", None, "（story が無い）",
-                    "話の形（spec の story）が無い・answer が「人・自分・物」のどれでもない。"
-                    '{"answer": "人", "who": "友達", "slips": 3} の形で、答え（山）は誰の何か・途中の小さな失敗や壁の数を書く（F-121）')]
+        return [Hit("L-STORY", None, "story 無し", "story に答えと失敗の数を書く")]
     out = []
     if st["answer"].strip() == "物":
-        out.append(Hit("L-STORY", None, "答え: 物", "答え（山）が物の見た目。人の一言・人がしたことが答えになる話を、同じ回から選び直せないか"
-                       "（F-121。カレー・すき焼きは友達の一言が答え）", look=True))
+        out.append(Hit("L-STORY", None, "答え: 物", "人の一言が答えの話を、同じ回から選び直せないか", look=True))
     try:
         slips = int(st.get("slips") or 0)
     except (TypeError, ValueError):
         slips = 0
     if slips <= 0:
-        out.append(Hit("L-STORY", None, "途中の失敗: 0", "目的に向かう途中の小さな失敗・壁が無い。見物だけの話になっていないか（F-121。すき焼きは蓋・タオル・醤油の3つ）",
-                       look=True))
+        out.append(Hit("L-STORY", None, "途中の失敗: 0", "見物だけの話になっていないか", look=True))
     return out
 
 
@@ -1703,7 +1699,7 @@ RULES = (
     Rule("T-HEAD", ("F-119",), "2026-12-18:7825286889", "題が名乗り「脱サラ海外旅ライバー」で始まっていない（12-18 16:41Z より前に決まった「無帰国二年ライバー」の題は通す）", t_head),
     Rule("L-GEAR", ("F-048",), "2026-12-18:7825286889", "題の話でない配信の道具の話（マイク・機材は ✕、充電・電波・Wi-Fi は △。題と締めは見ない）", l_gear),
     # ---- 2026-12-20（#1853 チャット、F-121）: カレー・すき焼きの形（人の一言の答え・途中の失敗）を企画の段で決めさせる ----
-    Rule("L-STORY", ("F-121",), "2026-12-20", "spec に話の形（story: 答えは人・自分・物か・途中の失敗の数）が無い（✕）。答えが物・失敗0（△）", l_story),
+    Rule("L-STORY", ("F-121",), "2026-12-20", "話の形（spec の story）が無い（✕）・答えが物か失敗0（△）", l_story),
 )
 
 
