@@ -7,16 +7,19 @@
  * - マスを押して選ぶと、画面の下に選んだ品の帯が出て、そこの「買う」が一番の操作（VU-7）
  * - 並ぶ幅はそれぞれの趣味のレベルで決まる（口の `cook.shelf`・`shelf`）。並ぶ前の品の数・レベルを字で出さない（VU-61）
  * - 買うと、その品の物語が始まる（上の帯に出る。VS-3）。知らせは「◯◯の物語が始まった」
+ * - 買って、まだ受け取っていないレシピ・行き先は、棚の下に「準備中」の行で出し、次にすることを1行添える（VU-61 の注。
+ *   `story/bought.ts`。棚から消えたまま何も出さないと、買ったものが消えたように見えた。利用者の付箋 2026-12-20）
  *
  * 口は確かめ台と同じ `{type: "recipe.buy", recipe}`・`{type: "shelf.trip", city}`・`{type: "shelf.dish", dish}`。
  */
 
 import { Fragment, useState } from "react";
 import { recipeStart, tripStart } from "../../story/now";
+import { boughtOf } from "../../story/bought";
 import { recipeBySlug } from "@/content/recipes";
 import { dishPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
-import { PickBar4, PlaceScreen4, Price4, useAct4, type PlaceProps4 } from "./facility4";
+import { Bought4, PickBar4, PlaceScreen4, Price4, useAct4, type PlaceProps4 } from "./facility4";
 import { cityArt4 } from "./look4";
 import { cookOf4 } from "./useStoves4";
 
@@ -58,6 +61,17 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
     return id ? { kind: "recipe", id } : null;
   });
   const sel = pick ? rows[pick.kind].find((r) => r.id === pick.id) ?? null : null;
+  /* 買って、まだ受け取っていないもの（準備中の行。料理は飲食店街の名前を口が返すまで出さない） */
+  const now = Date.now();
+  const cityName = (id: string) => view.travel?.cities.find((x) => x.id === id)?.name ?? null;
+  const bought: Record<Kind, { id: string; art: string | null; name: string; line: string | null }[]> = {
+    recipe: boughtOf(view.story, "recipe", now).map((b) => ({ ...b, art: dishPic4(b.id), name: dishName(b.id) })),
+    trip: boughtOf(view.story, "trip", now).flatMap((b) => {
+      const name = cityName(b.id);
+      return name ? [{ ...b, art: cityArt4(b.id), name }] : [];
+    }),
+    dish: [],
+  };
   const shelves = SHELVES.filter((s) => isOpen(s.hobby));
 
   const buy = async () => {
@@ -113,6 +127,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
             ) : (
               <p className="pl4-empty">いま並んでいるものは、ぜんぶ持っているよ。{s.more}</p>
             )}
+            <Bought4 rows={bought[s.kind]} label={`${s.title}（準備中）`} />
           </Fragment>
         ))
       )}
