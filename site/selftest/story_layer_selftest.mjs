@@ -130,6 +130,8 @@ const CONTROLS = [
   ["claim-focus", "claim", "v4/story/aim.ts", "  if (here.focus === null && !(band && bandOwnsHere(band, here, story.done))) {", "  if (!(band && bandOwnsHere(band, here, story.done))) {"],
   /* 帯の手順の行動の場所でも、物語の先生の一言を借りる（乗り場の「旅に出る」の横に「タカシおじさんと話す」） */
   ["claim-owns", "claim", "v4/story/aim.ts", "  if (here.focus === null && !(band && bandOwnsHere(band, here, story.done))) {", "  if (here.focus === null) {"],
+  /* 帯に出ていない中身の物語（チュートリアルのあいだに買ったレシピ）の手順を借りない（買ったレシピが開かない。2026-12-20） */
+  ["claim-side", "claim", "v4/story/aim.ts", "    const side = sideStepOf(story, band, here, now);\n", "    const side = null as StepNow | null;\n"],
   /* 品をそろえる・待つ手順を、遊び場の前でも借りる（市場の「市場をのぞく」をふさぐ） */
   ["claim-weak", "claim", "v4/story/aim.ts", "(k !== null && WEAK.has(k) && here.focus === null)", "(k !== null && WEAK.has(k))"],
   /* 描くたびに、歩かせないを返す */
@@ -590,6 +592,24 @@ function check(m, text) {
     ok("claim", want(dishes, kitchen, { focus: "kitchen" })?.kind === "step", "台所でお皿を洗う手順を、台所で借りない");
     const knead = storyAt("recipe:hottarakashi-bread", "tap:knead", { main: false });
     ok("claim", want(knead, far, { focus: "kitchen" })?.kind === "step", "生地をこねる手順を、どこでも借りない");
+    /*
+     * チュートリアルのあいだに買ったレシピの物語（帯はメインの章の「料理を40回作る」）: 帯に出ていない物語の、どこでもできる手順
+     * （思い出・品をそろえる・受け取る・待ち終えた待つ）を、遊び場の外で借りる。借りないと買ったレシピが開かない（オーナー 2026-12-20）
+     */
+    const S = "recipe:chicken-cream-stew";
+    const tut = (id, until = null) => storyAt("c4", "k77:n:cook:40", { done: ["c1", "c2", "c3"], extra: [{ chapter: S, step: id, until }] });
+    /* 前提: 帯はメインの章（帯の決まりは 1. band が見る。帯が崩れた写しでは、ここは見ない） */
+    const bandOk = m.bandStep(tut(`reward:${S}`))?.chapter === "c4";
+    if (bandOk) for (const id of [`memory:${S}.2`, `own:${S}`, `tap:${S}.7`, `reward:${S}`]) {
+      const w = want(tut(id), far);
+      ok("claim", w?.kind === "step" && w.st.step === id, `チュートリアルのあいだ、買ったレシピの物語の「${id}」を借りない（${JSON.stringify(w)}）`);
+      ok("claim", want(tut(id), kitchen, { focus: "kitchen" }) === null, `買ったレシピの物語の「${id}」が、台所の前で「料理を作る」をふさぐ`);
+    }
+    if (bandOk) ok("claim", want(tut(`wait:${S}.99`, 9e15), far) === null, "買ったレシピの物語の待つ手順を、待っているあいだも借りる");
+    if (bandOk) ok("claim", m.sideStepOf?.(tut(`wait:${S}.99`, 1000), m.bandStep(tut(`wait:${S}.99`, 1000)), hereOf(m, far), 2000)?.step === `wait:${S}.99`, "待ち終えた待つ手順を借りない");
+    /* 帯（メインの章）の手順は、帯の外の物語より先 */
+    const mainMem = storyAt("c2", "memory:c2", { done: ["c1"], extra: [{ chapter: S, step: `reward:${S}`, until: null }] });
+    if (m.bandStep(mainMem)?.chapter === "c2") ok("claim", want(mainMem, far)?.st?.step === "memory:c2", "帯の手順より、帯の外の物語の手順を先に借りる");
     /* 導入クエストの手順は借りない */
     ok("claim", want(storyAt("c3", "k77:cook"), far) === null, "導入クエストの手順で決めるボタンを借りる");
     /* 物語の先生: 終えた会話の最後の1行。会っていなければ借りない。遊び場の前では借りない */

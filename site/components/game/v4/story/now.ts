@@ -535,7 +535,7 @@ export function recallOff(story: StoryNow | null | undefined, here: Here): boole
 
 /**
  * **借りかけた決めるボタンを、いまの手順のために返すか。** 帯の手順ではない会話（ほかに始まっている章の会話・終えた会話の
- * 最後の1行）は、`recallOff` が「借りない」と言う手順のあいだ借りない。第4話「レシピを買う」のあいだ、第3話を終えて
+ * 最後の1行）は、`recallOff` が「借りない」と言う手順のあいだ借りない（ほかの章の会話は、そのうち帯の行き先に着いているあいだだけ）。第4話「レシピを買う」のあいだ、第3話を終えて
  * 始まったパンの章の「フレッドと話す」がレシピ屋の前で決めるボタンを取り、レシピ屋に入れなかった（通しのプレイ
  * 2026-12-15）。帯の手順の会話は返さない。レシピを買ったあと（歩き回る手順）は、パンの章の会話をまた借りる
  * @param story 物語の欄
@@ -545,8 +545,15 @@ export function recallOff(story: StoryNow | null | undefined, here: Here): boole
  */
 export function wantOff(story: StoryNow | null | undefined, here: Here, w: { kind: string; st?: StepNow } | null): boolean {
   if (!w || !story) return false;
-  const side = w.kind === "recall" || (w.kind === "talk" && w.st?.step !== bandStep(story)?.step);
-  return side && recallOff(story, here);
+  if (w.kind === "recall") return recallOff(story, here);
+  if (w.kind !== "talk" || w.st?.step === bandStep(story)?.step) return false;
+  /* ほかの章の会話（チュートリアルのあいだに買ったレシピの物語のフレッドなど）は、帯の行き先に着いているあいだだけ返す。
+     行き先を持つ手順のあいだずっと返すと、料理40回の手順のあいだ買ったレシピの物語を始められず、レシピが開かなかった
+     （オーナー 2026-12-20「チュートリアル中も操作は一通りできないと困る」「レシピを買っても解放できない」） */
+  if (!recallOff(story, here)) return false;
+  const st = bandStep(story);
+  const a = st ? aimOf(st, here, story.done) : null;
+  return a !== null && here.near(a.at);
 }
 
 /* ======================================================= 8. 撮る手順で、撮れる名所が0のとき（布の所へ） */

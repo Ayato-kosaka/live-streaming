@@ -82,6 +82,11 @@ export function dayOf(on: string): string {
 export const UPDATES: Update[] = [
   {
     on: "2026-12-20",
+    /* 島のくらし Ver.4。チュートリアル（メインの章）のあいだ、帯の外の買ったレシピの物語の思い出・品をそろえる・受け取るが決めるボタンに出ず、レシピが開かなかった（`story/aim.ts` の sideStepOf・`now.ts` の wantOff） */
+    text: "チュートリアルの途中でレシピを買うと、料理できるようにならないことがあるのを直しました。",
+  },
+  {
+    on: "2026-12-20",
     /* 島のくらし Ver.4。物語の手順のあいだ施設・島の外へ出るボタンをふさいでいた（`story/aim.ts` の isleActFits・`story/now.ts` の onlyPlace を外した。VU-43 の注） */
     text: "チュートリアルの途中でも、レシピ屋・旅に出る・ほかの施設を、いつでも使えるようにしました。",
   },
