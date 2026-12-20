@@ -162,8 +162,8 @@ export const STATES = [
   },
   /*
    * レシピ屋で買って、まだ受け取っていない品がある人（2026-12-20 の利用者の付箋「買ったものはどこに行ったのか」）。`rich` の書類に、
-   * 持っていないレシピ1つ（フレッドと話す前）・ほったらかしパン（発酵を待っているあいだ）・持っていない行き先1つ（タカシおじさんと
-   * 話す前）を買った形にする。レシピ屋・台所・乗り場の「準備中」の行を撮る（VU-61 の注）
+   * 持っていないレシピ1つ（フレッドと話す前）・ほったらかしパン（発酵を待っているあいだ）・行き先1つ（タカシおじさんと話す前。
+   * 移行した人は行き先を全部持っているので、最後の1つを受け取る前に戻す）を買った形にする。レシピ屋・台所・乗り場の「準備中」の行を撮る（VU-61 の注）
    */
   {
     id: "bought",
@@ -185,7 +185,9 @@ export const STATES = [
       const owned = new Set(Array.isArray(rich.recipes) ? rich.recipes : Object.keys(rich.recipes ?? {}));
       const free = (kind, id) => !I.chapterGiven4({ kind, id }) && !done[`${kind}:${id}`];
       const recipe = RECIPES4.find((r) => !r.story && r.id !== "hottarakashi-bread" && !owned.has(r.id) && free("recipe", r.id))?.id;
-      const trip = CITIES4.find((c) => free("trip", c.id))?.id;
+      /* 移行した人は行き先を全部持っているので、章が渡さない最後の行き先を、買って受け取る前の形に戻す */
+      const trip = [...CITIES4].reverse().find((c) => !I.chapterGiven4({ kind: "trip", id: c.id }))?.id;
+      if (trip) for (const k of Object.keys(done)) if (k === `trip:${trip}` || k.startsWith(`trip:${trip}:`)) delete done[k];
       const items = [];
       if (recipe) items.push(`recipe:${recipe}`);
       if (!owned.has("hottarakashi-bread") && free("recipe", "hottarakashi-bread")) {
