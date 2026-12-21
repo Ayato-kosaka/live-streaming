@@ -105,7 +105,7 @@ master からは `workflow_dispatch` でも回せる。
 - 0秒目の画は原稿の1行目の画のまま決めない。`tools/shorts/plan/hook.py` で素材から候補3つを測って並べ、その動画の答え（オチ）を先に見せる画を選ぶ（`references/production.md` 3）
 - 見る人の頭に「？」を残さない。話の前提が見る人の常識と食い違うところは、先に前提をそろえてから違いを見せる（`references/script_writing.md` 0.7）
 - **原稿の流れ（2026-11-26 #1457、帳面 F-100・F-101）**: 作文 → lint → 視聴者役 → 事実の確かめ役。頼む文はどれもリポジトリの固定のファイル（`references/writer_prompt.md`・`writer_pairs.md`・`viewer_critic_prompt.md`・`fact_check_prompt.md`）で、変えるのはチケットで
-  1. **作文**: `python3 tools/shorts/script/brief.py writer --video <id> --range <区間> --about "<誰に向けてか・基本線>" -o <scratch>/brief.md` の1枚だけを `claude -p` に渡す（頼む文6,000字・見本3,000字・材料8,000字・合わせて2万字を道具が数え、越えたら止まる。材料が多ければ `--spec`・`--plan` で使う区間に切る。チャットの本文は入れない。F-048）。返った原稿を `script.txt`（1行目は題の札をそのまま読む）と `spec.json`（`persona`・`baseline`・`title_card`・**`shape`**（回の型。配信アーカイブを本人の声で語る回は「配信」）・**`story`**（話の形。答えは人・自分・物か・途中の失敗の数。F-121）・`rows` の line・why・visual・orig_voice・**`kind`**（題・出来事・引っ張り・数・前置き・説明・反応・味・締め）・**`turn`**（o・c・oc・-））に置く。`shape`・`kind`・`turn`・`story` が無いと lint が ✕ にする（L-SHAPE・L-KIND・L-STORY。F-052・F-093・F-121）。本編集でカットの種類を書くときは `cut_kind`（footage・card・island…）で、行の `kind` とは別の欄
+  1. **作文**: `python3 tools/shorts/script/brief.py writer --video <id> --range <区間> --about "<誰に向けてか・基本線>" -o <scratch>/brief.md` の1枚だけを `claude -p` に渡す（頼む文6,000字・見本3,000字・材料8,000字・合わせて2万字を道具が数え、越えたら止まる。材料が多ければ `--spec`・`--plan` で使う区間に切る。チャットの本文は入れない。F-048）。返った原稿を `script.txt`（1行目は題の札をそのまま読む）と `spec.json`（`persona`・`baseline`・`title_card`・**`titles`**（題の3案。`type`・`title`・`why`。推す1案が `title_card`。lint の T-TRIO。F-122）・**`shape`**（回の型。配信アーカイブを本人の声で語る回は「配信」）・**`story`**（話の形。答えは人・自分・物か・途中の失敗の数。F-121）・`rows` の line・why・visual（作文者は画を選ばない。「確認中」。F-123）・orig_voice・**`kind`**（題・出来事・引っ張り・数・前置き・説明・反応・味・締め）・**`turn`**（o・c・oc・-））に置く。`shape`・`kind`・`turn`・`story` が無いと lint が ✕ にする（L-SHAPE・L-KIND・L-STORY。F-052・F-093・F-121）。本編集でカットの種類を書くときは `cut_kind`（footage・card・island…）で、行の `kind` とは別の欄
   2. **lint**: `python3 tools/shorts/script/lint.py shorts/videos/<id>/<版>/script.txt` の ✕ 0。**✕ を「あやとの指定だから」で外せるのは、あやと本人の言葉がその決まりを名指しで外しているときだけ**（`docs/island-misses.md` #305）
   3. **視聴者役**: `brief.py viewer <script.txt> -o <scratch>/viewer.md` の1枚（題の札・行・画の短い説明だけ）を `claude -p` に渡す。1行ずつ「ここまでの話」「この行が来る訳」とストレス0〜3が返る。**ストレス1以上の行が無くなるまで、作文者が直して回す。回数の上限は5回**（残ったら、残った行と理由を plan.md に書いて main に渡す）
   4. **事実の確かめ役**: `brief.py fact <script.txt> --video <id> -o <scratch>/fact.md` の1枚（原稿の行と根拠の時刻の字幕）。起きたか・言ったか・順番・呼び名の ✕ が0になるまで直す
@@ -117,7 +117,7 @@ master からは `workflow_dispatch` でも回せる。
 - **原稿はあやとに先に見せてから声を作る**（声の無料枠は月 8,000 クレジットで、作り直すほど減る）
 - 尺は行の間を含めて毎秒6.7字前後で見積もり（声を速める倍率の上限 1.4 で読んだ実測。60秒未満なら 390字・26行前後まで）、声を作ったら実物の長さで測り直す。**上限を越える原稿は、倍率ではなく字を減らす**（`script_writing.md` 6、`docs/island-misses.md` #285）
 
-作る順: 原稿（plan.md。1行ずつ根拠と使う画）を書いて出す → あやとの返事 → 本編集。絵コンテは、あやとが指示したときだけ（F-066）。
+作る順: 原稿（plan.md。題の3案（`lint.py <script.txt> --titles` の節をそのまま）・1行ずつ根拠）を書いて出す → あやとの返事 → 本編集（画は原稿のあと、`production.md` 3 の順で選ぶ。F-123）。絵コンテは、あやとが指示したときだけ（F-066）。
 
 ```bash
 python3 tools/shorts/plan/storyboard.py <spec_A.json> <復号した材料/videoId> <出力>   # 表と絵コンテの絵（コマの下に秒・元動画の時刻・原稿）
@@ -132,7 +132,7 @@ spec の still は `H:MM:SS`（その回）か `videoId@H:MM:SS`（同じ置き�
 見せるのは2回——企画（3案）と、完成動画。どちらも制作 issue に出して、あやとが「出して」と言った案を作る・出す。
 
 1. 制作 issue を立てる（札 `shorts`）。題は「【ショート制作】<回の名前>（<videoId>）」
-2. plan.md の中身をそのままコメントに貼る（絵は raw.githubusercontent.com のコミット固定の URL）。頭に付ける印は無い。
+2. plan.md の中身をそのままコメントに貼る（絵は raw.githubusercontent.com のコミット固定の URL）。頭に付ける印は無い。題は3案（◎ が推す1案と根拠）を並べ、あやとが別の案を選んだら題の札と1行目をその字に替える（F-122）。
    **1次は原稿だけで出す。** 絵コンテ（コマに原稿入り）は、あやとが指示したときだけ作り、同じ issue に別のコメントで足す（F-066）
 3. 札 `待ち-あやと` を付け、`call_ayato.yml` で通知する（`ask-ayato` スキル。**自分のアカウントの @ は飛ばない**）
 4. **あやとが決めるまで本編集に進まない。** 決まるのは issue の返事かチャット。**返事はあやとの言葉をそのまま読む**（`A`・`全部`・`Aがいい`・`Aは今出して`、ひとこと付きでも、あとで書き足してあっても同じ）。チャットで決まったら、issue に「あやと（日付・チャット）: …」と書き残して進む——**issue で書き直してもらわない**。読みかたに迷ったときだけ、1回確かめる。待つあいだは別の段（取り込み・調べ）を進める

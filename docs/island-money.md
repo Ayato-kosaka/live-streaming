@@ -271,6 +271,7 @@ Doneru 側が `lookupKeys` なのは、**配信中のカードとアラートボ
 | その見張り | `python/admin/calendar_top_selftest.py` | 毎 PR |
 | 月ごとの面へ焼く | `python/build_monthly.py` | 手元（上の出力を読む） |
 | 貯金箱の見張り | `python/admin/fund_check.py` ほか | Actions |
+| **目標を決めた時刻に切り替える**（いまの額を支出に書き、新しい目標を 0円 から。机の口を叩く。既定は下見。#1936） | `python/admin/fund_switch.py`（見張りは `fund_switch_selftest.py`。毎 PR） | Actions（`run_admin_script`） |
 
 ```
 script: monthly_tips_run

@@ -27,7 +27,8 @@
 | (k) 画に居ない人（視聴者のコメントなど）の言葉を持ち出した行（`outsider`） | (m) 題の答えの次の行が、出来事・引っ張り・問いのどれでもなく、締めでもない（`after`。#1403。落とさない） |
 | (i) 跳ぶ行・答えない問い・答える前に移る問い・前に声の無い数 | |
 | (i) 取消の2回目・印の無い取消・理由が声に無い取消・2行以上を消す取消・すぐ向きを戻す取消 | |
-| (l) 題の直後から締めの2行前までに、問いを開きも閉じもしない行（`turn` の「-」）が2行続く（#1403・F-093） | |
+| (l) 題の直後から締めの2行前までに、問いを開きも閉じもしない行（`turn` の「-」）が2行続く（#1403・F-093） | (n) 次が気になるかが 6/10 の行（あやとの今の点のまま） |
+| (n) 1行目から締めの手前までに、次が気になるか（`pull`）が 5/10 以下の行（2026-12-21・F-070） | |
 
 **「人の話の印があるか」は当てない**（2026-10-23 #1019、帳面 F-048）。前は印の無い伝聞を ✕ にしていて、批評役が「コメントで」を
 要求する作りだった（滝の回 p1 の8・9行目がそれで通り、関所が「思てたのに」を足させる向きに押した）。いまの当たりは (k)。
@@ -47,6 +48,8 @@
 75回のうち72回が4だった。題の直後の1行は見る欄が無く、出した37本でいちばん深く落ちる行なのに、一度も離れる行に挙がらなかった。
 **(l) 行ごとの問いの開け閉め**（`turn`）も同じ日から。どちらもしない行（「-」）が題の直後から締めの2行前までに2行続いたら ✕
 （作文者の頼む文の方針0と同じ線。最後の2行は締め・落ちの所なので数えない）。
+
+**(n) 行ごとの「次が気になるか」（`pull`、0〜10）**（2026-12-21 #1403 の書き置き、帳面 F-070 の3回目）。あやと「次気になるなとかインパクトとか、点数で言ったら60点ぐらい。あと40点は上げれそう」。物差しの 6 をその60点に置き、**5 以下（いまより下）は ✕、6（いまのまま）は △、7 以上は通す**。題を読む1行目（フック）も数え、締め（最後の問い・アーカイブ）からあとは数えない。閾値の根拠は帳面 F-070 の決まりにある。
 
 **△ だけなら通る。** △ は1回だけ直す候補で、2人目の批評役は呼ばない（`script_writing.md` 7 の上限）。
 """
@@ -75,6 +78,8 @@ ABSENT = re.compile(r"\s*回に(無|な)い")   # 【画は確認中】の行で
 AFTER_OPENS = ("出来事", "引っ張り", "問い", "締め")   # (m) 題の答えの次の行がこれなら挙げない（締めは F-032 の終わりの形）
 SCORE_KEYS = ("a1", "a2", "b", "c", "d", "e", "f")   # (a) は a1（0秒目の画）と a2（題の直後の1行）に分けた（2026-11-25 #1403）
 IDLE = "-"   # (l) 問いを開きも閉じもしない行（turn）
+PULL_FAIL = 5   # (n) 次が気になるか（0〜10）がこれ以下の行は ✕（あやとの今の点 60点＝6 より下。帳面 F-070）
+PULL_LOOK = 6   # 今の点のままの行は △（あと40点を上げる所）
 
 
 def check_shape(d, schema: dict, where: str = "") -> list:
@@ -235,6 +240,17 @@ def judge(d: dict, c, rows: list, led=None, as_of: tuple | None = None) -> dict:
             if tn[i - 2] == IDLE and tn[i - 1] == IDLE:
                 put(i, "(l) 開け閉め", f"{i - 1}・{i}行目が続けて、見る人の問いを開きも閉じもしない")
 
+    # (n) 行ごとの「次が気になるか」（2026-12-21、F-070）。1行目（題＝フック）から締めの手前まで。5以下は ✕・6は △
+    pl = d.get("pull", [])
+    if len(pl) != n:
+        bad.append(f"pull が {len(pl)} 個（原稿は {n} 行）")
+    else:
+        for i in range(1, lint_mod.closing_index(c.lines)):
+            if pl[i - 1] <= PULL_FAIL:
+                put(i, "(n) 次が気になる", f"{pl[i - 1]}/10（{PULL_FAIL}以下。答えを伏せる・新しい「どうなる？」を開く形に）")
+            elif pl[i - 1] == PULL_LOOK:
+                look.append((i, "(n) 次が気になる", f"{PULL_LOOK}/10（いまの60点のまま）"))
+
     # (m) 題の答えの直後の行（#1403）。次の行が開かないなら △。答えのすぐあとが締め（問い・問い → アーカイブ）なら挙げない
     af = d.get("after") or {}
     al = af.get("line")
@@ -319,6 +335,7 @@ def report(res: dict, lint_fails: list, d: dict) -> str:
     alone = [x for x in d.get("alone") or [] if x.get("line")]
     out.append(f"点: {' '.join(f'{k}={s.get(k)}' for k in SCORE_KEYS)}  つなぎ: 跳 {tsu.count('跳')}/{len(tsu)}・取消 {cancels}"
                f"  その行だけで通らない: {sum(1 for x in alone if not x.get('ok'))}/{len(alone)}  当てた約束: {len(set(d.get('checked') or []))}"
+               f"  次が気になる: 平均 {sum(pl) / len(pl) if (pl := d.get('pull') or []) else 0:.1f}/10・{PULL_FAIL}以下 {sum(1 for x in pl if x <= PULL_FAIL)}行"
                f"  批評役の一言: {d.get('verdict')}")
     hi = any(k.startswith(("(h)", "(i)", "(j)", "(k)")) for _, k, _ in res["fail"])
     if nf and hi:
@@ -367,6 +384,7 @@ def main() -> int:
                           "fail_lines": sorted({x[0] for x in res["fail"] if isinstance(x[0], int)}),
                           "critic_fail": len(res["fail"]), "lint_fail": len(lint_fails),
                           "scores": d.get("scores"), "jump": (d.get("tsunagi") or []).count("跳"),
+                          "pull_low": sum(1 for x in d.get("pull") or [] if x <= PULL_FAIL),
                           "verdict": d.get("verdict")}, ensure_ascii=False))
     else:
         print(report(res, lint_fails, d))
