@@ -1,0 +1,42 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "channels__UCCwutAH6ieHNvdyJAfSld7w__shorts",
+ "mode": "channel",
+ "dest": "channels/UCCwutAH6ieHNvdyJAfSld7w/shorts",
+ "video": null,
+ "channel": "UCCwutAH6ieHNvdyJAfSld7w",
+ "request": "shorts/requests/ts1221-own-ch.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "channel": "ok"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 155,
+  "files": 5
+ },
+ "bytes": {
+  "plain": 114806,
+  "tar_gz": 25094,
+  "encrypted": 25104
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 25104,
+   "sha256": "c6c352abb0477d20de3f783ba2543e38e901e85701546641456021df4b8227f4"
+  }
+ ],
+ "hmac_sha256": "8be96ddf6c938b5251c35d08330601f8852b05d81c0fb53bb1ccb981b6f90e8c",
+ "pubkey_sha256": "932e78389afafe8ee4987a2f5a0a657644824ba60bd22f7dbcad50fd57aa740d",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50854952481",
+ "created_at": "2026-12-21T17:41:40+00:00"
+}
