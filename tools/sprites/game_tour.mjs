@@ -3413,7 +3413,9 @@ async function textPlay(t, route) {
   let waitMs = 0;
   let lastTick = Date.now();
   let anchor = null;
-  const progress = (me) => JSON.stringify([me?.story?.step?.step ?? null, me?.story?.done ?? [], (me?.story?.open ?? []).map((x) => x.step), me?.intro?.done ?? null, me?.coins ?? null]);
+  /* 回数の手順（第4話の料理 10 回）の数も入れる。入れないと、1回ごとに同じ帯に戻るたびに「1回だけ試す」を使い切り、
+     3回目の料理で台所へ行けなくなった（字だけのプレイ 2026-12-21 #1934） */
+  const progress = (me) => JSON.stringify([me?.story?.step?.step ?? null, me?.story?.step?.progress?.n ?? null, me?.story?.done ?? [], (me?.story?.open ?? []).map((x) => x.step), me?.intro?.done ?? null, me?.coins ?? null]);
   const did = (what) => {
     tp.acts.push(`${sec()}秒 ${what}`);
     if (tp.acts.length > 400) tp.acts.shift();
