@@ -45,7 +45,7 @@ export type Resident = {
 
 export const RESIDENTS: Resident[] = [
   { icon: "18okO58dwMaci-9R1go0Rj1dTqliSWlz3", emoji: "💙", days: 86, score: 0.952, channel: "UCNTxy7hXktoG4V6jT6A3M9A" },
-  { icon: "f203e9529b7941c89940a568e03b83b00", emoji: "🫘", days: 85, score: 0.918, channel: "UCgCbojfalXxkRW9XPdoX6pQ" },
+  { icon: "f203e9529b7941c89940a568e03b83b00", emoji: "🫘", days: 85, score: 0.913, channel: "UCgCbojfalXxkRW9XPdoX6pQ" },
   { icon: "cf129e7ea06f499693a002543dcd7c290", emoji: "🐏", days: 82, score: 0.957, channel: "UCjPL5OEBxF25njVbJ1Kq_wQ" },
   { icon: "1qWjhGcv3Y--7hTEnrzOZk_rzud3qdzqb", emoji: "🧩", days: 72, score: 0.904, channel: "UCQEkHcVktFFDrFJRSaN_40w" },
   { icon: "1ekFUI08fLxau-_-f3YOlizDLLYpYi21x", emoji: "🐯", days: 70, score: 0.976, channel: "UCL08aPtZiZQ5wigmTKlUjeg" },
