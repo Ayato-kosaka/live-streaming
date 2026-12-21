@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "Tei1c74VfNk__reference",
+ "mode": "reference",
+ "dest": "Tei1c74VfNk/reference",
+ "video": "Tei1c74VfNk",
+ "channel": null,
+ "request": "shorts/requests/ts1221-saionji-ref.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1376,
+  "tar_gz": 1078,
+  "encrypted": 1088
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1088,
+   "sha256": "c61289b48e46af4f599f69e08e78c287699642e1a14e65b8978bf4886b05f9f7"
+  }
+ ],
+ "hmac_sha256": "d4e645e825663e1affac507b75960ce72dac6b176561f5b262f93d2a973c0fae",
+ "pubkey_sha256": "932e78389afafe8ee4987a2f5a0a657644824ba60bd22f7dbcad50fd57aa740d",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50858220531",
+ "created_at": "2026-12-21T17:47:15+00:00"
+}
