@@ -46,6 +46,7 @@
 import {existsSync, readFileSync} from "node:fs";
 import {dirname, join, resolve} from "node:path";
 import {LIB, build, load, runAll} from "./game_harness.mjs";
+import {must, readArray, readMap} from "../../tools/sprites/tsread.mjs";
 
 build();
 
@@ -88,11 +89,11 @@ const ROOT = resolve(dirname(new URL(import.meta.url).pathname), "..", "..");
 function siteOf(patches) {
   const read = (f) => patches.reduce((t, [a, b]) => t.replace(a, b), readFileSync(join(ROOT, f), "utf8"));
   const art = new Set(Object.keys(JSON.parse(readFileSync(join(ROOT, "site/public/game/art.json"), "utf8"))));
-  const look = read("site/components/game/v4/screens/place/look4.ts");
-  const body = look.slice(look.indexOf("CITY_ART4"), look.indexOf("};", look.indexOf("CITY_ART4")));
-  const city = Object.fromEntries([...body.matchAll(/^\s+"?([a-z0-9-]+)"?: "([^"]+)",/gm)].map((m) => [m[1], m[2]]));
-  const game = read("site/content/game.ts");
-  const dishes = new Set([...game.matchAll(/\{ slug: "([a-z0-9-]+)"/g)].map((m) => m[1]));
+  /* TS は字の読み手の1本（`tools/sprites/tsread.mjs`）で読む（自前の正規表現で読まない。#694） */
+  const city = Object.fromEntries(readMap(read("site/components/game/v4/screens/place/look4.ts"), "CITY_ART4")
+    .map(([k, v]) => [String(k).replace(/^"|"$/g, ""), String(v).replace(/^"|"$/g, "")]));
+  const dishes = new Set(must(readArray(read("site/content/game.ts"), "GAME_RECIPES", {keys: ["slug"]}), "content/game.ts の GAME_RECIPES")
+    .map((r) => r.slug));
   return {
     /* `dishPic4`: 料理の記録の絵か、絵の目録 */
     recipe: (id) => dishes.has(id) || art.has(id),

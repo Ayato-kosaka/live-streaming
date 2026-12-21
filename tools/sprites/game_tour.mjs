@@ -3872,11 +3872,17 @@ async function textPlay(t, route) {
         continue;
       }
     }
-    /* 料理を受け取ったあと: 帯の最後の字（「料理を飲食店街に出す」）の料理を食べに、料理通りへ */
+    /* 料理を受け取ったあと: 帯の最後の字（「料理を料理通りのお店に出す」）の料理を食べに、料理通りへ。着いたら店に入る */
     if (want?.kind === "dish" && want.story && (me?.story?.done ?? []).includes(want.story) && !want.ate) {
+      if (s.act && !s.actOff && /店に入る|料理通り/.test(s.act) && tryOnce(`dineract|${g}|${Math.floor(sec() / 20)}`, 1)) {
+        await page.click(SEL.act).catch(() => {});
+        await sleep(1500);
+        did(`料理通りの「${s.act}」`);
+        continue;
+      }
       if (tryOnce(`diner|${want.entered}|${g}|${Math.floor(sec() / 60)}`, 1) && (await goTo("料理通り"))) {
         const s1 = await look(page);
-        if (s1.act && s1.act.includes("料理通り")) await page.click(SEL.act).catch(() => {});
+        if (s1.act && /店に入る|料理通り/.test(s1.act)) await page.click(SEL.act).catch(() => {});
         await sleep(1500);
         did("料理通りへ行く（受け取った料理を食べる）");
         continue;
