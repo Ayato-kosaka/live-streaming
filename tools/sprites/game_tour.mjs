@@ -141,6 +141,25 @@ export const STATES = [
     },
   },
   /*
+   * **一般公開の戻しのあとの人**（本番と同じ形。`python/admin/game_v4_release_reset.py` の `fresh_player`）。前の版から移行した書類の
+   * レシピをはじめの1品（K-66）・趣味を空・導入と物語を始めた人の形・島民経験値を 0 に戻し、ほかの欄（コイン・持ち物・習熟度）は残す。
+   * 島の書類は置かない（コンロ1台・旅の枠1つから始まる）。字だけのプレイ（`text-recipe`・`text-trip`）が使う
+   */
+  {
+    id: "reset",
+    label: "一般公開の戻しのあとの人",
+    from: "existing",
+    named: true,
+    /**
+     * @param {object} doc 移行した書類
+     * @return {Promise<object>} 戻した書類
+     */
+    async patch(doc) {
+      const { K } = await import(pathToFileURL(fromRoot("functions/src/game/v4/k.gen.ts")).href);
+      return { ...doc, recipes: [K["K-66"].recipe], hobbies: {}, intro: { done: {}, seen: {} }, story: { done: {} }, residentXp: 0 };
+    },
+  },
+  /*
    * 受入の資料のために物語を進める人（書類の無い新規から始める）。物語の途中の場面（第1話の思い出・第1話の途中の住人との
    * 会話・第3話のコンロ）は、置き場の物語を先へ進めるので、ほかの状態の場面と置き場を分ける（新規の場面の撮り方を変えない）。
    * 場面は物語の順に並べる（`until:` は戻れない）
@@ -563,11 +582,11 @@ export const SCENES = [
   { id: "help-ingame", label: "遊び方（ゲーム内の「？」）", do: [["board", "travel"], ["wait", 800], ["help"], ["wait", 400], ["shot"]] },
   { id: "howto-menu", label: "遊び方（メニューのボタン）", do: [["tile", "howto"], ["wait", 2500], ["shot"]] },
   { id: "howto-page", label: "遊び方（/play ページ）", do: [["page", "/play"], ["wait", 1500], ["shot"], ["fullShot"]] },
-  { id: "npc-bird", label: "NPC との会話（案内鳥・物語）", accept: "⑥", do: [["peek", "npc:bird"], ["wait", 1200], ["shot", "stand"], ["press", `${NPC.bird}と話す`], ["wait", 900], ["shot"]] },
+  { id: "npc-bird", label: "NPC との会話（案内鳥・物語）", accept: "⑥", do: [["wait", 2500], ["endTalk"], ["peek", "npc:bird"], ["wait", 1200], ["shot", "stand"], ["press", `${NPC.bird}と話す`], ["wait", 900], ["shot"]] },
   ...["nextlevel", "takashi", "chef", "fred"].map((who) => ({
     id: `npc-${who}`,
     label: `NPC の立ち位置（${NPC[who]}）`,
-    do: [["peek", `npc:${who}`], ["wait", 1200], ["shot"], ["press?", `${NPC[who]}と話す`], ["wait", 900], ["shot?", "talk"]],
+    do: [["wait", 2500], ["endTalk"], ["peek", `npc:${who}`], ["wait", 1200], ["shot"], ["press?", `${NPC[who]}と話す`], ["wait", 900], ["shot?", "talk"]],
   })),
   /* Ver.4 の地区は旧市街・境目の広場・新市街の3つ（`v4/district.ts` の `DISTRICTS4`。バザールは境目の広場になった） */
   { id: "district-ring", label: "街並み：境目の広場", do: [["peek", "district:ring", 0.75], ["wait", 1500], ["shot"]] },
@@ -706,6 +725,13 @@ export const VIDEOS = [
     play: true,
     do: [["tutorial", "until:k77:dispatch"], ["reopen"], ["tutorial", "more:2"]],
   },
+  /*
+   * **画面の字だけで進む通しのプレイ**（記録 #398・#399。`tools/sprites/game_textplay.mjs` が名指しして回す）。手順の id・行き先の表を
+   * 使わず、帯の題・字・補足と、決めるボタン・板・行き方の字だけで押すものを選ぶ（`textPlay`）。島クエストの板（4種）は段ごとに口の数と比べる
+   */
+  { id: "text-tutorial", label: "字だけのプレイ: 新しく始めた人のチュートリアル（第1話〜第7話の終わり。PR では第4話の料理の手順まで）", states: ["new"], play: true, do: [["textPlay", "tutorial"]] },
+  { id: "text-recipe", label: "字だけのプレイ: 一般公開の戻しのあとの人が、チュートリアル途中でレシピを買い、帯から物語を切り替えて受け取るまで", states: ["reset"], play: true, do: [["textPlay", "recipe"]] },
+  { id: "text-trip", label: "字だけのプレイ: 一般公開の戻しのあとの人が、旅先を買って受け取り、旅に出して帰って受け取るまで", states: ["reset"], play: true, do: [["textPlay", "trip"]] },
   {
     id: "continue",
     label: "既存のプレイヤーのデータから続ける（帯と目的地が出て、次の手順へ進む）",
@@ -1428,6 +1454,8 @@ async function op(t, [name0, ...args]) {
         return shot(t, "full", { fullPage: true });
       case "tutorial":
         return tutorial(t, args[0], args[1]);
+      case "textPlay":
+        return textPlay(t, args[0]);
       case "reopen":
         return reopen(t);
       case "expectAim":
@@ -2042,6 +2070,7 @@ export function judgePlay(row) {
   }
   if (n.resume && !n.resume.same) why.push(`開き直したら続きから始まらない（前 ${stepLabel(n.resume.before)} → 後 ${stepLabel(n.resume.after)}・帯「${n.resume.band ?? "無し"}」）`);
   if (n.aim && !n.aim.ok) why.push(`帯と目的地が出ない（帯「${n.aim.band ?? "無し"}」・自動で歩く ${n.aim.auto ? "有り" : "無し"}・決めるボタン「${n.aim.act ?? "無し"}」）`);
+  if (n.textplay) why.push(...judgeText(n.textplay));
   if (!row.ok && row.reason && !why.length) why.push(row.reason);
   if (!row.ok && !why.length) why.push("回し切れなかった");
   return { pass: row.ok && !why.length, why };
@@ -2958,7 +2987,7 @@ async function runVideo(browser, pw, G, dev, state, v, rows) {
     await page.clock.install();
     t.clock = true;
   }
-  t.long = !!v.long;
+  t.long = !!v.long || (v.do?.[0]?.[0] === "textPlay" && process.env.MODE === "long");
   const row = { kind: "video", device: dev.id, state: state.id, scene: v.id, label: v.label, ok: false, missing: false, files: [], reason: null, jsErrors: 0, consoleErrors: 0, notes: {} };
   rows.push(row);
   const ms0 = Date.now();
@@ -2997,6 +3026,839 @@ async function runVideo(browser, pw, G, dev, state, v, rows) {
   rmSync(dir, { recursive: true, force: true });
   console.log(`  ${name}.webm: ${row.ok ? "撮れた" : "×"}${row.reason ? `（${row.reason}）` : ""}（${Math.round(row.ms / 1000)}秒）${row.jsErrors ? ` JS ${row.jsErrors}` : ""}`);
   if (row.play) console.log(`  ${name}: 通しのプレイ ${row.play.pass ? "合格" : `不合格（${row.play.why.join(" / ")}）`}`);
+}
+
+/* ------------------------------------------------------------------ 画面の字だけで進む通しのプレイ（記録 #398・#399） */
+
+/*
+ * **なぜ在るか。** 通しのプレイ（`tutorial`）は、台本が手順の id（`talk:` `k77:cook` …）と、手順ごとの行き先の表（`TUTORIAL.steps`）を
+ * 知って、正しいボタンを押す。だから「帯に『売店に寄る』としか出ず、売店で何をすればよいか分からない」（記録 #398）や、
+ * 「島クエストの板の数が合わない」（記録 #399）を見つけられなかった。
+ *
+ * ここは**手順の id・口の答え・行き先の表を使わずに**、画面に見えている字（左上の帯の題・字・補足、決めるボタンの字、板の見出し・
+ * タブ・品のマスの読み上げ・ボタンの字、行き方の場所の名前、メニューのタイルの字）だけを読んで、次に押すものを選ぶ。
+ * 選べない（帯と補足の字に当たる押せるものが画面に無い）回が続いたら、その場面を撮って「止まり」にする。
+ *
+ * 口（`server.last()`）を読むのは**判定だけ**（物語が進んだか・目標に着いたか・島クエストの板の数が口の数と合うか）。押すものの選びには使わない。
+ * 例外は2つで、表に名前を出す: 島民レベルを待つあいだのデイリー依頼（`dailyRound`。物語の手順の外の遊び）と、スタミナが足りず店で
+ * 断られたときに休む場所へ歩く手（`restNearby`）。
+ */
+
+/** 帯の補足の字を壊す対照（`BREAK=hint`: 補足から「売店」の字を外す）・板の数をずらす対照（`BREAK=quest`: 島クエストの板の「いま」を1つ足して読む） */
+const TEXT_BREAK = BREAK;
+
+/** 字の止まり: 押すものを選べない回がこれだけ続いたら止まり（1回はおよそ 0.7〜1 秒） */
+const TEXT_BLIND = Number(process.env.TEXT_BLIND || 30);
+
+/**
+ * ひらがな・空白・記号・数字でない字の並び（2字以上）。帯の字と押せるものの字を比べる単位
+ * @param {string | null | undefined} s 字
+ * @return {string[]} 並び
+ */
+export function textRuns(s) {
+  return String(s ?? "").match(/[^\p{Script=Hiragana}\s\p{P}\p{S}0-9０-９]{2,}/gu) ?? [];
+}
+
+/**
+ * **押せるものの字が、帯の字に当たるか**（純粋な式）。押せるものの字のひらがなでない並びのうち、2字続きの1つが帯の字に出れば当たる。
+ * 「話す」「入る」のような1字の漢字とひらがなだけの重なりは数えない（住人の「話す」を、案内鳥の手順と取り違えない）
+ * @param {string | null | undefined} label 押せるものの字
+ * @param {string | null | undefined} text 帯の字と補足
+ * @return {boolean} 当たるか
+ */
+export function textHits(label, text) {
+  const h = String(text ?? "");
+  if (!h) return false;
+  if (textRuns(label).some((r) => [...r].some((_, k, cs) => k + 1 < cs.length && h.includes(cs[k] + cs[k + 1])))) return true;
+  /* 末尾の動詞（漢字1字＋送りがな。「拾う」「揺する」）が帯に出れば当たる。どの手順にも出る動詞（話す・入る・行く・見る…）は数えない */
+  const verb = /\p{Script=Han}\p{Script=Hiragana}{1,2}$/u.exec(String(label ?? "").trim())?.[0];
+  return !!verb && !VERB_STOP.has(verb) && h.includes(verb);
+}
+
+/** 動詞だけでは当てない字（どの手順・どの建物にも出る） */
+const VERB_STOP = new Set(["話す", "入る", "行く", "見る", "開く", "押す", "閉じる", "選ぶ"]);
+
+/**
+ * 字の中に出る場所の名前（行き方の一覧の名前のうち、いちばん長く当たるもの）
+ * @param {string | null | undefined} text 字
+ * @param {string[]} places 行き方の場所の名前
+ * @return {string | null} 名前
+ */
+export function placeIn(text, places) {
+  const s = String(text ?? "");
+  return [...places].sort((a, b) => b.length - a.length).find((p) => p && s.includes(p)) ?? null;
+}
+
+/**
+ * 補足の「要る品の数」の字を読む（「小麦 0/2（売店で買う・拾う）、トマト 1/1（そろった）」）
+ * @param {string | null | undefined} hint 補足
+ * @return {{ name: string, have: number, n: number, at: string }[]} 品
+ */
+export function needsOf(hint) {
+  const out = [];
+  for (const m of String(hint ?? "").matchAll(/([^\s、,（）()0-9]+)\s*(\d+)\s*\/\s*(\d+)\s*（([^）]*)）/g)) {
+    out.push({ name: m[1], have: Number(m[2]), n: Number(m[3]), at: m[4] });
+  }
+  return out;
+}
+
+/**
+ * 補足が名指しするメニューのタイル（「メニューの「持ち物」から食べられます」→ 持ち物）
+ * @param {string | null | undefined} text 字
+ * @return {string | null} タイルの字
+ */
+export function menuNamed(text) {
+  return /メニューの「([^」]+)」/.exec(String(text ?? ""))?.[1] ?? null;
+}
+
+/**
+ * **島クエストの板が、口の数と合っているか**（純粋な式）。板1枚の読み（いま・上限・次に増えるもの・島の進みの帯）と、口の行を比べる。
+ * - いま・上限・帯（集めた数 / 要る数）が口の行と同じ
+ * - 次に増えるものの番号（「3台目」「3台目と4台目」「3〜5台目」）が、いまの次から始まり、次の段の数で終わる
+ *   （2026-12-21 のオーナーの指摘「コンロの台数の数値が変です。次は3台目じゃない？」）
+ * - 帯の集めた数が要る数を超えない・いまが上限を超えない
+ * @param {{ now: number | null, max: number | null, next: string | null, have: number | null, need: number | null }} seen 板の読み
+ * @param {{ kind: string, now: number, max?: number | null, next: number | null, have?: number | null, need?: number | null }} row 口の行
+ * @return {string[]} 合わないところ（合っていれば空）
+ */
+export function questBad(seen, row) {
+  const bad = [];
+  const max = row.max ?? row.next ?? row.now;
+  if (seen.now !== row.now) bad.push(`いまの数が ${seen.now}（口は ${row.now}）`);
+  if (seen.max !== null && seen.max !== max) bad.push(`上限が ${seen.max}（口は ${max}）`);
+  if (seen.now !== null && seen.max !== null && seen.now > seen.max) bad.push(`いま ${seen.now} が上限 ${seen.max} を超える`);
+  if (row.next !== null && row.next !== undefined && row.kind !== "landmark") {
+    const nums = [...String(seen.next ?? "").matchAll(/(\d+)/g)].map((m) => Number(m[1]));
+    const from = Math.min(row.now + 1, row.next);
+    if (!nums.length) bad.push(`次に増えるものに番号が無い（「${seen.next ?? "無し"}」）`);
+    else if (nums[0] !== from || nums[nums.length - 1] !== row.next) bad.push(`次に増えるものが「${seen.next}」（いま ${row.now} の次は ${from}、次の段は ${row.next}）`);
+  }
+  const need = row.need ?? 0;
+  if (need > 0) {
+    if (seen.need !== need || seen.have !== Math.min(row.have ?? 0, need)) bad.push(`島の進みの帯が ${seen.have}/${seen.need}（口は ${row.have ?? 0}/${need}）`);
+    if (seen.have !== null && seen.need !== null && seen.have > seen.need) bad.push(`島の進みの帯 ${seen.have} が要る数 ${seen.need} を超える`);
+  }
+  return bad;
+}
+
+/**
+ * **字のプレイの判定**（純粋な式）。止まり・補足が切れて読めない・島クエストの板の不一致・目標に届かない、で不合格
+ * @param {object} n 字のプレイの控え（`notes.textplay`）
+ * @return {string[]} 落ちた理由（合格なら空）
+ */
+export function judgeText(n) {
+  if (!n) return ["字のプレイを回していない"];
+  const why = [];
+  for (const s of n.stalls ?? []) why.push(`止まった（${s.sec}秒・${s.why}・帯「${s.band ?? "無し"}」${s.hint ? `／補足「${s.hint}」` : ""}）`);
+  for (const c of n.cut ?? []) why.push(`帯の補足が切れて、押しても全部読めない（「${c}」）`);
+  for (const q of n.quests ?? []) for (const b of q.bad ?? []) why.push(`島クエストの板（${q.stage}・${q.board}）: ${b}`);
+  if (!n.reached && !(n.stalls ?? []).length) why.push(`目標（${n.goalLabel ?? n.route}）に届かない（最後の帯「${n.lastBand ?? "無し"}」）`);
+  return why;
+}
+
+/**
+ * 画面の字を読む（押すものを選ぶのはこの読みだけ。口・確かめの口は読まない）
+ * @param {import("playwright-core").Page} page 画面
+ * @return {Promise<object>} 読み
+ */
+async function textLook(page) {
+  return page
+    .evaluate((S) => {
+      const vis = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+      const tx = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : null);
+      const cut = (el) => !!el && el.scrollWidth > el.clientWidth + 1;
+      const q = (s) => document.querySelector(s);
+      const bandEl = q(".st4-band");
+      const band = vis(bandEl)
+        ? {
+            title: tx(bandEl.querySelector(".st4-band-t > span:first-child")),
+            text: tx(bandEl.querySelector("p")),
+            hint: tx(bandEl.querySelector(".st4-band-h")),
+            cut: cut(bandEl.querySelector(".st4-band-h")),
+            more: !!bandEl.querySelector(".st4-band-more"),
+            n: tx(bandEl.querySelector(".st4-band-n")),
+          }
+        : null;
+      const actEl = q(S.act);
+      const story = q(S.story);
+      const storyRead = story
+        ? {
+            title: story.getAttribute("aria-label"),
+            follow: [...story.querySelectorAll("button[data-follow]")].map((b) => ({ text: tx(b), on: b.getAttribute("aria-pressed") === "true" })),
+            choices: [...story.querySelectorAll(".st4-choices button:not(:disabled)")].length,
+            gold: [...story.querySelectorAll("button.is-gold:not(:disabled)")].map((b) => tx(b)),
+            wait: [...story.querySelectorAll(".st4-left:not(.is-ready)")].some(vis),
+          }
+        : null;
+      const sheetEl = q(S.sheet);
+      let sheet = null;
+      if (sheetEl) {
+        const inSheet = (s) => [...sheetEl.querySelectorAll(s)].filter(vis);
+        sheet = {
+          title: sheetEl.getAttribute("aria-label"),
+          place: sheetEl.querySelector(".pl4[data-place]")?.getAttribute("data-place") ?? null,
+          tabs: inSheet("[role=tab]").map((b) => ({ text: tx(b), on: b.getAttribute("aria-selected") === "true" })),
+          cells: inSheet("button[aria-pressed]").map((b) => ({ label: b.getAttribute("aria-label") ?? tx(b), on: b.getAttribute("aria-pressed") === "true", off: b.disabled, shelf: b.closest("ul")?.getAttribute("aria-label") ?? null })),
+          buttons: inSheet("button:not([role=tab]):not([aria-pressed])")
+            .filter((b) => !b.matches(".u4-x, .g-close, .hp4-q"))
+            .map((b) => ({ text: tx(b) || b.getAttribute("aria-label") || "", off: b.disabled, gold: b.matches(".is-gold, .u4-btn") })),
+          stoves: inSheet(S.stove).filter((b) => b.tagName === "BUTTON" && !b.disabled).map((b) => b.getAttribute("aria-label") ?? ""),
+          picks: inSheet(".lv5-choose .lv5-pick").map((b) => ({ text: tx(b), on: b.getAttribute("aria-checked") === "true" })),
+          places: inSheet(".rt5-place b").map((b) => tx(b)),
+          got: inSheet(".st4-got, .pl4-got, .tw4-done, .ea4-done").length > 0,
+        };
+      }
+      const menu = q(S.menuPanel);
+      return {
+        band,
+        say: vis(q(".play-band.is-say p")) ? tx(q(".play-band.is-say p")) : null,
+        act: vis(actEl) ? tx(actEl) : null,
+        actOff: !!actEl?.disabled,
+        auto: vis(q(S.auto)),
+        gain: !!q(".u4-gain button.u4-btn"),
+        story: storyRead,
+        folk: !!q(S.folkTalk),
+        sheet,
+        menu: menu ? [...menu.querySelectorAll("[data-tile]")].filter(vis).map((b) => ({ id: b.getAttribute("data-tile"), text: tx(b) })) : null,
+      };
+    }, { act: SEL.act, auto: SEL.auto, story: SEL.story, sheet: SEL.sheet, stove: SEL.stove, menuPanel: SEL.menuPanel, folkTalk: SEL.folkTalk })
+    .catch(() => ({ band: null, sheet: null, story: null, menu: null }));
+}
+
+/** 字を押す（板の中のボタン・マスを、読んだ字で引き当てて押す） */
+async function pressText(page, scope, kind, text) {
+  return page
+    .evaluate(
+      ([scope, kind, text]) => {
+        const root = document.querySelector(scope);
+        if (!root) return false;
+        const tx = (el) => (el.textContent ?? "").replace(/\s+/g, " ").trim();
+        const vis = (el) => el.getClientRects().length > 0;
+        const all =
+          kind === "cell"
+            ? [...root.querySelectorAll("button[aria-pressed]")].filter((b) => (b.getAttribute("aria-label") ?? tx(b)) === text)
+            : kind === "tab"
+              ? [...root.querySelectorAll("[role=tab]")].filter((b) => tx(b) === text)
+              : kind === "place"
+                ? [...root.querySelectorAll(".rt5-place")].filter((b) => tx(b.querySelector("b") ?? b) === text)
+                : kind === "pick"
+                  ? [...root.querySelectorAll(".lv5-choose .lv5-pick")].filter((b) => tx(b) === text)
+                  : kind === "follow"
+                    ? [...root.querySelectorAll("button[data-follow]")].filter((b) => tx(b) === text)
+                    : [...root.querySelectorAll("button:not([role=tab]):not([aria-pressed])")].filter((b) => (tx(b) || b.getAttribute("aria-label")) === text);
+        const b = all.find((x) => vis(x) && !x.disabled);
+        if (!b) return false;
+        b.click();
+        return true;
+      },
+      [scope, kind, text],
+    )
+    .catch(() => false);
+}
+
+/** 口の書類から島クエストの行を探す（判定だけに使う） */
+function coopRowsOf(me) {
+  const seen = new Set();
+  const walk = (x, d) => {
+    if (!x || typeof x !== "object" || d > 6 || seen.has(x)) return null;
+    seen.add(x);
+    if (Array.isArray(x.rows) && x.rows.some((r) => r && typeof r === "object" && "kind" in r && "now" in r)) return x.rows;
+    for (const v of Object.values(x)) {
+      const r = walk(v, d + 1);
+      if (r) return r;
+    }
+    return null;
+  };
+  return walk(me, 0) ?? [];
+}
+
+/** 島クエストの板の名前 → 口の行の種類（`screens/hobby/hobby4.ts` の `ROW_OF4` と同じ並び。判定の読み合わせだけ） */
+const QUEST_BOARDS = [
+  { tile: "travel", kind: "tripSlot" },
+  { tile: "cook", kind: "stove" },
+  { tile: "gourmet", kind: "editSlot" },
+  { tile: "photo", kind: "landmark" },
+];
+
+/**
+ * **島クエストの板（4種）を開いて読み、口の数と比べる**（B）。メニューのタイルから趣味の画面を開き、「島クエスト」の札で読む。
+ * 開いていない趣味（タイルが無い・板が開かない）は読まない
+ * @param {object} t 撮る回
+ * @param {string} stage 段の名前（表に出す）
+ * @return {Promise<void>}
+ */
+async function questCheck(t, stage) {
+  const { page, server } = t;
+  const tp = t.notes.textplay;
+  for (const b of QUEST_BOARDS) {
+    try {
+      await op(t, ["menu"]);
+      const has = await page.$(`${SEL.tile(b.tile)}:not([aria-disabled="true"]):not(:disabled)`);
+      if (!has) {
+        await page.evaluate((H) => window[H].menu(false), HOOK).catch(() => {});
+        continue;
+      }
+      await has.click({ timeout: 4000 });
+      const opened = await page.waitForSelector(SEL.sheet, { state: "visible", timeout: 4000 }).catch(() => null);
+      if (!opened) continue;
+      await op(t, ["tab", "島クエスト"]).catch(() => {});
+      await sleep(900);
+      const seen = await page.evaluate(() => {
+        const num = (s) => (s == null ? null : Number((/(\d+)/.exec(s) ?? [])[1] ?? NaN));
+        const box = document.querySelector(".hb5-quest");
+        if (!box) return null;
+        const nowEl = box.querySelector(".hb5-qnum b");
+        const maxEl = box.querySelector(".hb5-qnum span");
+        const meter = box.querySelector(".hb5-qmeter [role=progressbar]");
+        return {
+          title: box.querySelector(".hb5-qtitle")?.textContent.trim() ?? null,
+          now: num(nowEl?.textContent),
+          max: num(maxEl?.textContent),
+          next: box.querySelector(".hb5-qnext-name")?.textContent.trim() ?? null,
+          have: meter ? Number(meter.getAttribute("aria-valuenow")) : null,
+          need: meter ? Number(meter.getAttribute("aria-valuemax")) : null,
+        };
+      });
+      if (seen && TEXT_BREAK === "quest" && seen.now !== null) seen.now += 1;
+      const row = coopRowsOf(server.last()).find((r) => r.kind === b.kind) ?? null;
+      const bad = !seen ? ["板に島クエストが出ない"] : row ? questBad(seen, row) : [];
+      tp.quests.push({ stage, board: seen?.title ?? b.tile, seen, row: row ? { now: row.now, max: row.max ?? null, next: row.next ?? null, have: row.have ?? null, need: row.need ?? null } : null, bad });
+      if (bad.length) await shot(t, `quest-${b.tile}-${tp.quests.length}`).catch(() => {});
+      await op(t, ["close"]).catch(() => {});
+    } catch (e) {
+      dbg("島クエストの板を読めない", String(e?.message ?? e).slice(0, 80));
+      await reset(t).catch(() => {});
+    }
+  }
+  await reset(t).catch(() => {});
+}
+
+/** 字のプレイの運転（A の3つの道） */
+export const TEXT_ROUTES = {
+  /* (1) 新しく始めた人が、第1話から第7話の終わりまで（PR では第4話の料理の手順まで。毎晩・手で起こしたときに第7話まで） */
+  tutorial: { label: "チュートリアル第1話〜第7話の終わり", goal: "c7", floor: "k77:n:cook:40" },
+  /* (2) チュートリアルの途中でレシピを買い、左上の帯から物語を切り替えて、レシピを受け取るまで（オーナー 2026-12-20） */
+  recipe: { label: "チュートリアル途中でレシピを買い、帯から物語を切り替えて受け取るまで", want: { kind: "recipe", name: "ほったらかしパン" } },
+  /* (3) 旅先を買って受け取り、旅に出して帰って受け取るまで */
+  trip: { label: "旅先を買って受け取り、旅に出して帰って受け取るまで", want: { kind: "trip", name: null } },
+};
+
+/**
+ * **画面の字だけで進む通しのプレイ**（`op` の `textPlay <運転>`）。
+ * @param {object} t 撮る回
+ * @param {keyof typeof TEXT_ROUTES} route 運転
+ */
+async function textPlay(t, route) {
+  const { page, server } = t;
+  const R = TEXT_ROUTES[route];
+  if (!R) throw new Missing(`字のプレイの運転「${route}」が無い`);
+  const t0 = Date.now();
+  const sec = () => Math.round((Date.now() - t0) / 1000);
+  const tp = { route, goalLabel: R.label, steps: [], stalls: [], cut: [], quests: [], acts: [], reached: false, lastBand: null, exceptions: {} };
+  t.notes.textplay = tp;
+  const maxMs = TUTORIAL.maxSec * 1000;
+  const want = R.want ? { ...R.want, bought: false, story: null, followed: false, taken: false, sent: false, city: null } : null;
+  tp.want = want;
+  /* 行き方の場所の名前（画面の一覧から読む） */
+  let places = [];
+  const tries = new Map();
+  const tryOnce = (k, n = 1) => {
+    const c = tries.get(k) ?? 0;
+    if (c >= n) return false;
+    tries.set(k, c + 1);
+    return true;
+  };
+  const full = new Map(); /* 帯の字 → 押して読めた補足の全文 */
+  let blind = 0;
+  let lastKey = "";
+  /** 最後に読んだ帯 */
+  let mem = null;
+  let lastTitle = null;
+  let sig = "";
+  let idleFrom = Date.now();
+  let waitMs = 0;
+  let lastTick = Date.now();
+  let anchor = null;
+  const progress = (me) => JSON.stringify([me?.story?.step?.step ?? null, me?.story?.done ?? [], (me?.story?.open ?? []).map((x) => x.step), me?.intro?.done ?? null, me?.coins ?? null]);
+  const did = (what) => {
+    tp.acts.push(`${sec()}秒 ${what}`);
+    if (tp.acts.length > 400) tp.acts.shift();
+    dbg(`${sec()}秒 ${what}`);
+    blind = 0;
+    return true;
+  };
+  const clickBand = async () => {
+    await page.click(".st4-band", { timeout: 3000 }).catch(() => {});
+    await sleep(900);
+  };
+  const walkAuto = async () => {
+    const w0 = (await look(page)).where;
+    await page.click(SEL.auto, { timeout: 3000 }).catch(() => {});
+    await settle(page, 45_000);
+    const w1 = (await look(page)).where;
+    if (w0 && w1 && Math.hypot(w1.x - w0.x, w1.y - w0.y) > 24) idleFrom = Date.now();
+  };
+  const goTo = async (name) => {
+    await op(t, ["tile", "route"]).catch(() => {});
+    await page.waitForSelector(".rt5-place", { state: "visible", timeout: 5000 }).catch(() => {});
+    if (!places.length) places = await page.$$eval(".rt5-place b", (bs) => bs.map((b) => b.textContent.trim())).catch(() => []);
+    const ok = await pressText(page, SEL.sheet, "place", name);
+    await sleep(900);
+    if (!ok) {
+      await reset(t).catch(() => {});
+      return false;
+    }
+    if ((await look(page)).auto) await walkAuto();
+    return true;
+  };
+  /* 一覧を先に1回読む（画面の字。行き方の一覧の名前） */
+  await endTalk(t);
+  await op(t, ["tile", "route"]).catch(() => {});
+  await page.waitForSelector(".rt5-place", { state: "visible", timeout: 6000 }).catch(() => {});
+  places = await page.$$eval(".rt5-place b", (bs) => bs.map((b) => b.textContent.trim())).catch(() => []);
+  await reset(t).catch(() => {});
+  tp.places = places.length;
+  await questCheck(t, "はじめ");
+
+  const goalHit = (me) => {
+    if (route === "tutorial") {
+      if ((me?.story?.done ?? []).includes(R.goal)) return true;
+      if (!t.long && stepNow(me) === R.floor) return (tp.floorHit = true);
+      return false;
+    }
+    if (route === "recipe") return !!want.story && (me?.story?.done ?? []).includes(want.story);
+    return want.taken;
+  };
+
+  while (Date.now() - t0 < maxMs) {
+    const me = server.last();
+    const tick = Date.now();
+    const g = progress(me);
+    if (g !== sig) {
+      sig = g;
+      idleFrom = tick;
+    }
+    /* 買った物語の id（判定に使う。押すものの選びには使わない） */
+    if (want && want.bought && !want.story) want.story = (me?.story?.items ?? []).find((x) => x.startsWith(`${want.kind}:`) && !(tp.items0 ?? []).includes(x)) ?? null;
+    if (goalHit(me)) {
+      tp.reached = true;
+      break;
+    }
+    const s = await textLook(page);
+    const w = await look(page);
+    if (s.band && TEXT_BREAK === "hint" && s.band.hint) s.band.hint = s.band.hint.replace(/売店/g, "");
+    const key = s.band ? `${s.band.title}|${s.band.text}` : "";
+    if (key !== lastKey && s.band) {
+      lastKey = key;
+      tp.lastBand = s.band.text;
+      tp.steps.push({ sec: sec(), title: s.band.title, text: s.band.text, hint: s.band.hint, cut: s.band.cut || undefined });
+      if (tp.steps.length <= 120) await shot(t, `t${String(tp.steps.length).padStart(3, "0")}`).catch(() => {});
+      if (s.band.title && lastTitle && s.band.title !== lastTitle && /^第\d+話/.test(s.band.title) && s.band.title.slice(0, 3) !== lastTitle.slice(0, 3)) await questCheck(t, s.band.title.split(" ")[0]);
+      if (s.band.title) lastTitle = s.band.title;
+    }
+    /* 待ち: 画面が待っていると示しているあいだは止まりに数えず、時計を進める */
+    const waiting = !!w.wait || !!s.story?.wait || s.band?.text?.includes("また実るのを待つ");
+    if (waiting) {
+      waitMs += tick - lastTick;
+      idleFrom = tick;
+    }
+    lastTick = tick;
+    if (idleFrom === tick) anchor = w.where ?? anchor;
+    ({ anchor, idleFrom } = moveClock({ anchor, idleFrom }, w.where, tick));
+    const why = blind >= TEXT_BLIND ? `画面の字から押すものを選べない（${blind}回続いた）` : stallOf({ idleMs: tick - idleFrom, waitMs, stallSec: TUTORIAL.stallSec * 3, waitMaxSec: TUTORIAL.waitMaxSec }) ? "物語が進まない" : null;
+    if (why) {
+      const file = `stall-${tp.stalls.length + 1}`;
+      await shot(t, file).catch(() => {});
+      tp.stalls.push({ sec: sec(), why, band: s.band?.text ?? null, hint: s.band?.hint ?? null, title: s.band?.title ?? null, act: s.act, sheet: s.sheet?.title ?? null, file: `${t.name}-${file}.png` });
+      break;
+    }
+
+    /* ---- 1. 祝いの札 */
+    if (s.gain) {
+      await page.evaluate(() => document.querySelector(".u4-gain button.u4-btn")?.click()).catch(() => {});
+      await sleep(700);
+      did("祝いの札を閉じる");
+      continue;
+    }
+    /* ---- 2. 物語の板（会話・思い出・押す・一覧） */
+    if (s.story) {
+      if (s.story.follow.length) {
+        /* 追う物語の一覧（帯を押すと出る）。買った品の名前の行を選ぶ */
+        const name = want?.name;
+        const row = name ? s.story.follow.find((f) => f.text.includes(name)) : null;
+        if (row && !row.on) {
+          await pressText(page, SEL.story, "follow", row.text);
+          want.followed = true;
+          await sleep(900);
+          did(`一覧で「${row.text}」を選ぶ`);
+        } else if (row?.on) {
+          want.followed = true;
+          await page.keyboard.press("Escape");
+          await sleep(500);
+          did("一覧を閉じる（選んである）");
+        } else {
+          /* 帯の補足が切れていたら、一覧の「いま帯に出している行」で全文を読む */
+          const on = s.story.follow.find((f) => f.on);
+          if (on && s.band === null && lastKey) full.set(lastKey, on.text);
+          await page.keyboard.press("Escape");
+          await sleep(500);
+          if (name && want.bought && !want.story) blind += 1;
+          else did("一覧を閉じる");
+        }
+        continue;
+      }
+      if (s.story.choices) {
+        const bs = await page.$$(SEL.storyChoice);
+        await bs[Math.floor((tick - idleFrom) / 4000) % Math.max(1, bs.length)]?.click().catch(() => {});
+        await sleep(t.pace ?? 900);
+        did("3択を選ぶ");
+        continue;
+      }
+      if (s.story.gold.length) {
+        await page.click(SEL.storyGo, { timeout: 3000 }).catch(() => {});
+        await sleep(t.pace ?? 800);
+        did(`物語の板「${s.story.gold[0]}」`);
+        continue;
+      }
+      if (s.story.wait) {
+        await advance(t, 20_000);
+        await sleep(t.clock ? 400 : 1000);
+        continue;
+      }
+      await page.keyboard.press("Escape");
+      await sleep(500);
+      did("物語の板を閉じる");
+      continue;
+    }
+    if (s.folk) {
+      await page.keyboard.press("Escape");
+      await sleep(400);
+      continue;
+    }
+    /* 板を開いているあいだ帯は隠れる。遊ぶ人と同じく、最後に読んだ帯の字を覚えておいて使う */
+    if (s.band) mem = { key, band: s.band };
+    const band = s.band;
+    const rb = s.band ?? mem?.band ?? null;
+    const rk = s.band ? key : (mem?.key ?? "");
+    const hint0 = rb ? (full.get(rk) ?? (rb.cut ? null : rb.hint)) : null;
+    const text = rb ? `${rb.text} ${hint0 ?? ""}` : "";
+    /* ---- 3. 施設の板 */
+    if (s.sheet) {
+      const sh = s.sheet;
+      const sk = `${rk}|${sh.title}|${g}`;
+      const ps = await lookPlace(page);
+      const pm = placeMove(ps);
+      if (pm) {
+        if (pm.kind === "rest") {
+          tp.exceptions.rest = (tp.exceptions.rest ?? 0) + 1;
+          await restNearby(t, ps.place);
+          did("スタミナが足りないので休む場所で休む（例外）");
+          continue;
+        }
+        if (pm.kind === "close") await op(t, ["close"]).catch(() => {});
+        else await pressPlace(page, pm);
+        await sleep(pm.kind === "toggle" || pm.kind === "wait" ? 300 : 900);
+        did(`店・塔の画面: ${pm.kind}`);
+        continue;
+      }
+      /* 行き方の一覧が開いている（ここで開いたものではない）: 閉じる */
+      if (sh.places.length) {
+        await reset(t).catch(() => {});
+        continue;
+      }
+      /* コンロ: 合図・受け取る・片づけるは押す。火にかけるのは、帯が料理を求めているときだけ */
+      const cookAsk = /コンロ|料理|作る|焼|煮|ふるまう/.test(text);
+      const stove = STOVE_ORDER.map((re, i) => (i === 3 && !cookAsk ? null : sh.stoves.find((l) => re.test(l)))).find(Boolean);
+      if (stove) {
+        await page.click(`${SEL.stove}[aria-label="${stove.replace(/"/g, '\\"')}"]`, { timeout: 3000, force: true }).catch(() => {});
+        await sleep(/いま押す$/.test(stove) ? 150 : 700);
+        did(`コンロ「${stove}」`);
+        continue;
+      }
+      if (w.wait && /調理中/.test(w.wait)) {
+        await advance(t, 1500);
+        await sleep(300);
+        continue;
+      }
+      /* 売店: 補足の「（…売店で買う…）」の品を、足りない数だけ買う */
+      const lack = needsOf(hint0).filter((x) => x.have < x.n && x.at.includes("売店"));
+      if (sh.title === "売店" && lack.length && tryOnce(`buy|${sk}`, 2)) {
+        const tab = sh.tabs.find((x) => x.text.includes("買う"));
+        if (tab && !tab.on) await pressText(page, SEL.sheet, "tab", tab.text);
+        await sleep(500);
+        try {
+          for (const x of lack) await buyFood(t, x.name, x.n - x.have);
+          did(`売店で ${lack.map((x) => `${x.name}×${x.n - x.have}`).join("・")} を買う`);
+        } catch (e) {
+          dbg("買えない", String(e.message).slice(0, 80));
+        }
+        continue;
+      }
+      /* レシピ屋で、決めた品を買う（買った品の物語を追う運転）。第4話の「レシピを1つ買う」は、並んでいる最初の品 */
+      if (sh.title === "レシピ屋") {
+        const shelfWord = want?.kind === "trip" ? "行き先" : "レシピ";
+        const cells = sh.cells.filter((c) => !c.off && (c.shelf ?? "").includes(shelfWord));
+        const mine = want && !want.bought ? (want.name ? cells.find((c) => c.label.includes(want.name)) : cells[0]) ?? (want.kind === "recipe" ? cells[0] : null) : null;
+        const tutorialBuy = !mine && /レシピ屋でレシピを/.test(text) ? sh.cells.find((c) => !c.off && (c.shelf ?? "").includes("レシピ")) : null;
+        const pick = mine ?? tutorialBuy;
+        if (pick && tryOnce(`shop|${pick.label}|${g}`, 2)) {
+          if (!pick.on) await pressText(page, SEL.sheet, "cell", pick.label);
+          await sleep(600);
+          const buy = await page.$(`:is(${SEL.sheet}) .pl4-pick .u4-btn:not(:disabled)`);
+          if (buy) {
+            if (mine && want) {
+              tp.items0 = [...(server.last()?.story?.items ?? [])];
+              want.name = want.name ?? pick.label.split(" ")[0];
+              want.label = pick.label;
+            }
+            await buy.click();
+            await sleep(1200);
+            if (mine && want) want.bought = true;
+            did(`レシピ屋で「${pick.label}」を買う`);
+            continue;
+          }
+        }
+      }
+      /* 乗り場: 行き先を受け取ったあと、その街へ旅に出す・帰ったら受け取る */
+      if (sh.title === "乗り場" && want?.kind === "trip" && want.story && (server.last()?.story?.done ?? []).includes(want.story)) {
+        const take = sh.buttons.find((b) => !b.off && b.text.includes("受け取る"));
+        if (take && want.sent) {
+          await pressText(page, SEL.sheet, "button", take.text);
+          await sleep(1500);
+          want.taken = true;
+          did("乗り場で旅を受け取る");
+          continue;
+        }
+        if (!want.sent) {
+          const city = sh.cells.find((c) => !c.off && c.label.includes(want.name));
+          if (city && !city.on) {
+            await pressText(page, SEL.sheet, "cell", city.label);
+            await sleep(600);
+            did(`乗り場で「${city.label}」を選ぶ`);
+            continue;
+          }
+          const go = sh.buttons.find((b) => !b.off && /出す|出発/.test(b.text));
+          if (city && go) {
+            await pressText(page, SEL.sheet, "button", go.text);
+            await sleep(1500);
+            want.sent = true;
+            did(`乗り場で「${want.name}」へ旅に出す`);
+            continue;
+          }
+        }
+        if (w.wait) {
+          await advance(t, 20_000);
+          await sleep(t.clock ? 400 : 1000);
+          continue;
+        }
+      }
+      /* 島民レベルの選ぶ段: 帯に名前が出ている趣味を選ぶ */
+      const pk = sh.picks.find((p) => !p.on && textHits(p.text, text)) ?? (sh.picks.length && !sh.picks.some((p) => p.on) && /選/.test(text) ? sh.picks[0] : null);
+      if (pk && tryOnce(`pick|${sk}`, 2)) {
+        await pressText(page, SEL.sheet, "pick", pk.text);
+        await sleep(800);
+        did(`選ぶ段で「${pk.text}」`);
+        continue;
+      }
+      /* タブ: 帯・補足の字に当たるタブ */
+      const tab = sh.tabs.find((x) => !x.on && textHits(x.text, text));
+      if (tab && tryOnce(`tab|${sk}|${tab.text}`)) {
+        await pressText(page, SEL.sheet, "tab", tab.text);
+        await sleep(800);
+        did(`タブ「${tab.text}」`);
+        continue;
+      }
+      /* ボタン: 帯・補足の字に当たるボタン（閉じる・戻るは除く） */
+      const btn = sh.buttons.find((b) => !b.off && b.text && !/とじる|閉じる|戻る|もどる|物語を見る/.test(b.text) && textHits(b.text, text));
+      if (btn && tryOnce(`btn|${sk}|${btn.text}`, 2)) {
+        await pressText(page, SEL.sheet, "button", btn.text);
+        await sleep(1000);
+        did(`板のボタン「${btn.text}」`);
+        continue;
+      }
+      /* 品を選んで決める手順（食べる・身に付ける・入れる・選ぶ）: 選んでいなければ最初の品を選ぶ */
+      if (/食べ|持|連れ|入れ|選|着せ替え|売/.test(text) && sh.cells.length && !sh.cells.some((c) => c.on) && tryOnce(`cell|${sk}`, 2)) {
+        const c = sh.cells.find((x) => !x.off);
+        if (c) {
+          await pressText(page, SEL.sheet, "cell", c.label);
+          await sleep(800);
+          did(`品「${c.label}」を選ぶ`);
+          continue;
+        }
+      }
+      /* 金のボタン（板の一番の操作）を2回まで */
+      const gold = sh.buttons.find((b) => !b.off && b.gold && b.text && !/とじる|閉じる|戻る|もどる|物語を見る|コイン不足/.test(b.text));
+      if (gold && textHits(sh.title, text) && tryOnce(`gold|${sk}`, 2)) {
+        await pressText(page, SEL.sheet, "button", gold.text);
+        await sleep(1000);
+        did(`板の「${gold.text}」`);
+        continue;
+      }
+      if (w.wait) {
+        await advance(t, 20_000);
+        await sleep(t.clock ? 400 : 1000);
+        continue;
+      }
+      /* 帯の求めることが、この板では済まない: 閉じる */
+      await op(t, ["close"]).catch(() => {});
+      blind += 1;
+      continue;
+    }
+    if (s.menu) {
+      await page.evaluate((H) => window[H].menu(false), HOOK).catch(() => {});
+      await sleep(400);
+      continue;
+    }
+    /* ---- 4. 島の上 */
+    /* 運転の目的（決めた品を買う・旅に出す）: 帯の外の遊び。行き方で施設へ歩く */
+    if (want && !want.bought && (route === "trip" ? /^第[3-9]話/.test(band?.title ?? "") : /レシピ屋でレシピを/.test(text))) {
+      if (tryOnce(`wantshop|${g}`, 2) && (await goTo("レシピ屋"))) {
+        const s1 = await look(page);
+        if (s1.act && textHits(s1.act, "レシピ屋")) await page.click(SEL.act).catch(() => {});
+        await sleep(1500);
+        did("レシピ屋へ行く（買いに行く）");
+        continue;
+      }
+    }
+    if (want?.kind === "trip" && want.story && (me?.story?.done ?? []).includes(want.story) && !want.taken) {
+      if (tryOnce(`station|${want.sent}|${g}|${Math.floor(sec() / 60)}`, 1) && (await goTo("乗り場"))) {
+        const s1 = await look(page);
+        if (s1.act && textHits(s1.act, "乗り場")) await page.click(SEL.act).catch(() => {});
+        await sleep(1500);
+        did("乗り場へ行く（旅に出す・受け取る）");
+        continue;
+      }
+      if (want.sent) {
+        await advance(t, 30_000);
+        await sleep(t.clock ? 400 : 1000);
+        idleFrom = Date.now();
+        continue;
+      }
+    }
+    if (!band) {
+      if (s.act && !s.actOff && want?.bought && tryOnce(`noband|${g}`, 2)) {
+        await page.click(SEL.act).catch(() => {});
+        did(`帯の無いときの決めるボタン「${s.act}」`);
+        continue;
+      }
+      blind += 1;
+      await sleep(700);
+      continue;
+    }
+    /* 買った品の物語へ、帯を切り替える（帯に「ほか n つ ›」が出ていれば押して一覧から選ぶ） */
+    if (want?.bought && want.name && !(band.title ?? "").includes(want.name) && !(want.kind === "trip" && want.story && (me?.story?.done ?? []).includes(want.story))) {
+      if (band.more && tryOnce(`switch|${key}`, 3)) {
+        await clickBand();
+        did("帯を押して、追う物語の一覧を開く");
+        continue;
+      }
+    }
+    /* 補足が切れている: 帯を押して全文を読む（押して読めなければ、読めないまま記録する） */
+    if (band.cut && !full.has(key)) {
+      if (tryOnce(`cut|${key}`)) {
+        await clickBand();
+        const s1 = await textLook(page);
+        if (s1.band && !s1.band.cut) full.set(key, s1.band.hint);
+        else if (s1.story?.follow?.length) {
+          const on = s1.story.follow.find((f) => f.on);
+          if (on && on.text.includes(band.hint?.replace(/…$/, "").slice(0, 6) ?? "")) full.set(key, on.text);
+          await page.keyboard.press("Escape");
+          await sleep(400);
+        }
+        if (!full.has(key)) tp.cut.push(band.hint ?? "");
+        did("帯を押して補足の全文を読む");
+        continue;
+      }
+    }
+    /* 島民レベルを待つ（帯が「島民レベル n になると…」）: 長い回はデイリー依頼（例外）。PR の回は、最低の手順を過ぎていれば終える */
+    if (/島民レベル\s*\d+\s*になると/.test(band.text ?? "")) {
+      if (t.long) {
+        tp.exceptions.daily = (tp.exceptions.daily ?? 0) + 1;
+        await dailyRound(t, sec());
+        idleFrom = Date.now();
+        anchor = null;
+        did("島民レベルを待つあいだ、デイリー依頼をこなす（例外）");
+        continue;
+      }
+      if (route === "tutorial" && tp.floorHit) {
+        tp.reached = true;
+        break;
+      }
+    }
+    /* 補足がメニューのタイルを名指し */
+    const tileName = menuNamed(hint0) ?? menuNamed(band.text);
+    if (tileName && tryOnce(`tile|${key}|${g}`, 2)) {
+      await op(t, ["menu"]).catch(() => {});
+      const s1 = await textLook(page);
+      const tile = (s1.menu ?? []).find((x) => x.text?.includes(tileName));
+      if (tile) {
+        await op(t, ["tile", tile.id]).catch(() => {});
+        await sleep(1200);
+        did(`メニューの「${tileName}」`);
+      } else {
+        await page.evaluate((H) => window[H].menu(false), HOOK).catch(() => {});
+        blind += 1;
+      }
+      continue;
+    }
+    /* 決めるボタン: 帯・補足の字に当たるか、補足が「下のボタン」を指す */
+    if (s.act && !s.actOff && (s.act === band.text || textHits(s.act, text) || (/下のボタン/.test(hint0 ?? "") && tryOnce(`anywhere|${key}|${s.act}|${g}`, 3)))) {
+      await page.click(SEL.act, { timeout: 3000 }).catch(() => {});
+      await sleep(t.pace ?? 1000);
+      did(`決めるボタン「${s.act}」`);
+      continue;
+    }
+    /* 字に出る場所へ、行き方で歩く */
+    const place = placeIn(text, places);
+    if (place && tryOnce(`go|${key}|${place}|${g}`, 2)) {
+      if (await goTo(place)) {
+        did(`行き方で「${place}」へ歩く`);
+        continue;
+      }
+    }
+    /* 採集・印のところ: 「自動で歩く」で印へ（無ければ帯を押して印を引き直す） */
+    if (/印|拾う|揺す|掘る|採集/.test(text)) {
+      if (s.auto) {
+        await walkAuto();
+        did("印へ「自動で歩く」");
+        continue;
+      }
+      if (tryOnce(`mark|${key}|${g}`, 2)) {
+        await clickBand();
+        did("帯を押して印を引き直す");
+        continue;
+      }
+    }
+    /* 話す相手のいる所（「◯◯にいます」が行き方の一覧に無い所。例: 宿）: 帯を押して道を引き、「自動で歩く」 */
+    if (/にいます|へ行く|に入る|に寄る/.test(text)) {
+      if (s.auto && tryOnce(`walk|${key}|${g}|${Math.round((w.where?.x ?? 0) / 50)}`, 1)) {
+        await walkAuto();
+        did("帯の行き先へ「自動で歩く」");
+        continue;
+      }
+      if (tryOnce(`aim|${key}|${g}`, 2)) {
+        await clickBand();
+        did("帯を押して行き先を引き直す");
+        continue;
+      }
+    }
+    if (w.wait) {
+      await advance(t, 20_000);
+      await sleep(t.clock ? 400 : 1000);
+      continue;
+    }
+    blind += 1;
+    await sleep(700);
+  }
+  if (!tp.reached && !tp.stalls.length) {
+    await shot(t, "end").catch(() => {});
+  }
+  await questCheck(t, "おわり");
+  tp.sec = sec();
+  tp.end = stepNow(server.last());
+  tp.acts = tp.acts.slice(-60);
+  const why = judgeText(tp);
+  if (why.length) t.reason = why[0];
 }
 
 /* ------------------------------------------------------------------ 表と一覧 */
@@ -3040,6 +3902,38 @@ function stepLabel(step) {
 }
 
 /** 全部の表（Actions の要約）。自己テストが、場面を絞った行でも落ちないことを見る */
+/**
+ * 字だけのプレイの表（帯の題・字・補足の並び、止まり、島クエストの板）。視聴者さんの名前は出ない（帯と板の字だけ）
+ * @param {object[]} rows 行
+ * @return {string[]} 行
+ */
+function textSummary(rows) {
+  const L = [];
+  const esc = (x) => String(x ?? "").replace(/\|/g, "／");
+  for (const r of rows.filter((x) => x.notes?.textplay)) {
+    const n = r.notes.textplay;
+    const why = judgeText(n);
+    L.push("");
+    L.push(`## 字だけのプレイ（${n.goalLabel}）: ${why.length ? "**不合格**" : "合格"}（${n.sec ?? "?"}秒）`);
+    for (const w of why) L.push(`- ${w}`);
+    for (const s of n.stalls ?? []) L.push(`- 止まりの静止画: \`${s.file}\``);
+    if (n.exceptions && Object.keys(n.exceptions).length) L.push(`- 字の外の手（例外）: ${Object.entries(n.exceptions).map(([k, v]) => `${k === "daily" ? "島民レベル待ちのデイリー" : k === "rest" ? "スタミナ切れで休む" : k} ${v}回`).join("・")}`);
+    if (n.want) L.push(`- 買った品: ${n.want.label ?? "（買えていない）"}・帯の切り替え ${n.want.followed ? "した" : "していない"}${n.want.kind === "trip" ? `・旅に出す ${n.want.sent ? "した" : "していない"}・受け取る ${n.want.taken ? "した" : "していない"}` : ""}`);
+    const qs = n.quests ?? [];
+    if (qs.length) {
+      L.push("");
+      L.push("| 段 | 島クエストの板 | いま / 上限 | 次に増えるもの | 島の進みの帯 | 合わないところ |");
+      L.push("| --- | --- | --- | --- | --- | --- |");
+      for (const q of qs) L.push(`| ${esc(q.stage)} | ${esc(q.board)} | ${q.seen?.now ?? "?"} / ${q.seen?.max ?? "?"} | ${esc(q.seen?.next)} | ${q.seen?.need ? `${q.seen.have}/${q.seen.need}` : "—"} | ${q.bad?.length ? esc(q.bad.join("・")) : "—"} |`);
+    }
+    L.push("");
+    L.push("| 秒 | 帯の題 | 帯の字 | 補足 |");
+    L.push("| ---: | --- | --- | --- |");
+    for (const s of (n.steps ?? []).slice(0, 150)) L.push(`| ${s.sec} | ${esc(s.title)} | ${esc(s.text)} | ${esc(s.hint)}${s.cut ? "（1行で切れている）" : ""} |`);
+  }
+  return L;
+}
+
 export function summarize(rows, meta) {
   const shots = rows.filter((r) => r.kind === "shot");
   const vids = rows.filter((r) => r.kind === "video");
@@ -3160,6 +4054,7 @@ export function summarize(rows, meta) {
       L.push(`| ${lab} | ${c.api.me} / ${c.api.act} | ${refused} | ${other} | ${c.net404} |`);
     }
   }
+  L.push(...textSummary(rows));
   return L.join("\n") + "\n";
 }
 

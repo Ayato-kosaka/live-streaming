@@ -20761,6 +20761,8 @@ master の重い見張り（`heavy_watch.yml` の browserwatch）が 3d64ebe か
 
 1. 物語の各手順は、どこで・何を・いくつを画面に出す。出す前に、全部の物語の全部の手順を表にして1行ずつ確かめ、本番と同じ操作の道で次の手順へ進むかまで見る（`docs/island-standards.md` §36.19。画面の仕様は `docs/island-game-v4-screens.md` VU-66）
 
+**この E2E で見張る（2026-12-21 追記）**: 画面の字だけで進む通しのプレイ（`tools/sprites/game_textplay.mjs`・`game_tour.yml` の `text-play`）は、手順の id を使わず、帯の題・字・補足と決めるボタン・板・行き方の字だけで押すものを選ぶ。売店の名前の無い補足では売店に寄れず止まる（対照 `BREAK=hint`）。帯の補足が1行で切れて押しても読めない形も赤にする。仕様の条は `docs/island-standards.md` §36.20
+
 ## #399 島クエストの板で、コンロ「2 / 6 台」の次が「4台目のコンロ」と出て、旅歩きと料理の帯が 0 のまま進まなかった（2026-12-21。島のくらし Ver.4）
 
 ### 言われたこと
@@ -20786,3 +20788,5 @@ master の重い見張り（`heavy_watch.yml` の browserwatch）が 3d64ebe か
 2. 島クエストの板の「次に増えるもの」は、いまの数の次から次の段の数までを全部書く（「3台目と4台目のコンロ」）
 
 決めごと1は移行の仕様の VM-40 に置いた。2はこの板の言葉だけの直しなので、この節かぎり（見張りは `functions/selftest/game_v4_coop_selftest.mjs` の CO-16・CO-17）。
+
+**この E2E で見張る（2026-12-21 追記）**: 画面の字だけで進む通しのプレイ（`tools/sprites/game_textplay.mjs`・`game_tour.yml` の `text-play`）が、3つの道の段ごとに島クエストの板（4種）を開き、いま・上限・次に増えるものの番号・島の進みの帯を口の数と比べる（`questBad`）。合わなければ赤。仕様の条は `docs/island-standards.md` §36.20

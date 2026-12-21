@@ -325,5 +325,39 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   ok(/github\.event_name != 'schedule'/.test(job("tour")) && /github\.event_name == 'workflow_dispatch' && inputs\.play != 'none'/.test(job("play")), "毎晩は巡回と PR ごとの通しを回さない");
 }
 
+/* ---------------------------------------------------------------- 画面の字だけで進む通しのプレイ（記録 #398・#399） */
+{
+  const T = await import("./game_tour.mjs");
+  ok(T.textHits("小麦を拾う", "乗り場の近くで、落ちているものを拾う"), "字: 決めるボタンの動詞（拾う）が帯に出れば押す");
+  ok(T.textHits("宿の台所に入る", "宿の台所へ行く 中に入ると、次にすることが出ます"), "字: 建物の名前（台所）が帯に出れば押す");
+  ok(!T.textHits("話す", "案内鳥と話す"), "対照: 住人の「話す」を、案内鳥と話す手順と取り違えない");
+  ok(!T.textHits("売店に入る", "レシピ屋でレシピを1つ買う"), "対照: 「入る」だけの重なりでは別の建物に入らない");
+  ok(T.placeIn("宿のみんなに料理をふるまう（宿の台所でできます）", ["宿の台所", "売店", "乗り場"]) === "宿の台所", "字: 帯と補足に出る行き方の場所を読む");
+  ok(T.placeIn("ネクストレベルニキと話す 宿にいます", ["宿の台所", "売店"]) === null, "対照: 行き方に無い所（宿）は場所に読まない");
+  const need = T.needsOf("小麦 0/2（売店で買う・拾う）、トマト 1/1（そろった）");
+  ok(need.length === 2 && need[0].name === "小麦" && need[0].n === 2 && need[0].at.includes("売店"), `字: 補足の要る品の数を読む（${JSON.stringify(need)}）`);
+  ok(!T.needsOf("小麦 0/2（で買う・拾う）")[0].at.includes("売店"), "対照: 補足から売店の名前を外すと、売店で買う品に読めない（BREAK=hint の足）");
+  ok(T.menuNamed("メニューの「持ち物」から食べられます") === "持ち物", "字: 補足が名指しするメニューのタイル");
+  /* 島クエストの板 */
+  const row = { kind: "stove", now: 2, max: 4, next: 4, have: 30, need: 120 };
+  ok(T.questBad({ now: 2, max: 4, next: "3台目と4台目のコンロ", have: 30, need: 120 }, row).length === 0, "板: 口の数と同じなら合う");
+  ok(T.questBad({ now: 2, max: 4, next: "4台目のコンロ", have: 30, need: 120 }, row).length === 1, "対照: 次が「4台目」だけ（3台目を飛ばす。2026-12-21 の指摘）なら合わない");
+  ok(T.questBad({ now: 3, max: 4, next: "3台目と4台目のコンロ", have: 30, need: 120 }, row).length >= 1, "対照: いまの数を1つずらすと合わない（BREAK=quest の足）");
+  ok(T.questBad({ now: 1, max: 2, next: "2つ目の旅", have: 0, need: 120 }, { kind: "tripSlot", now: 1, max: 2, next: 2, have: 18, need: 120 }).length === 1, "対照: 島の進みの帯が 0 のまま（口は 18。旅歩きの島クエストが進まない指摘）なら合わない");
+  /* 判定 */
+  const good = { route: "recipe", reached: true, stalls: [], cut: [], quests: [{ stage: "はじめ", board: "x", bad: [] }] };
+  ok(T.judgeText(good).length === 0, "判定: 着いて止まりが無ければ合格");
+  ok(T.judgeText({ ...good, stalls: [{ sec: 40, why: "画面の字から押すものを選べない", band: "売店に寄る" }] }).length === 1, "対照: 止まりが1つあれば不合格");
+  ok(T.judgeText({ ...good, cut: ["トマト 1/…"] }).length === 1, "対照: 補足が押しても全部読めなければ不合格");
+  ok(T.judgeText({ ...good, quests: [{ stage: "第3話", board: "宿の台所のコンロ", bad: ["いまの数が 3（口は 2）"] }] }).length === 1, "対照: 板の数が合わなければ不合格");
+  ok(T.judgeText({ ...good, reached: false }).length === 1, "対照: 目標に届かなければ不合格");
+  const tv = T.VIDEOS.filter((v) => v.id.startsWith("text-"));
+  ok(tv.length === 3 && tv.every((v) => v.play) && T.videosFor("").every((v) => !v.id.startsWith("text-")), "字のプレイの3つの道は通しのプレイとして名指しでだけ回る");
+  ok(T.STATES.some((x) => x.id === "reset" && x.named), "一般公開の戻しのあとの人（reset）で始める");
+  const wf = readFileSync(join(root, ".github/workflows/game_tour.yml"), "utf8");
+  const job = wf.split(/\n  (?=[a-z-]+:\n)/).find((b) => b.startsWith("text-play:")) ?? "";
+  ok(/node tools\/sprites\/game_textplay\.mjs/.test(job) && /pull_request/.test(job) && /字だけのプレイが止まった/.test(job), "ワークフローが PR ごとに字だけのプレイを回し、止まりで赤にする");
+}
+
 console.log(`game_playthrough_selftest: ${n - fail} / ${n} 通った`);
 process.exit(fail ? 1 : 0);

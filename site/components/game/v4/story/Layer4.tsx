@@ -182,6 +182,27 @@ export default function Layer4(host: StoryHostFace4) {
   const [flying, setFlying] = useState(false);
   /** 目的地を引き直した回数（足あとが消えた・帯を押したときに増やす。VU-43） */
   const [routeN, setRouteN] = useState(0);
+  /* 帯の補足・題を全文で出しているか（帯を押すと開く。帯の手順が替わると閉じる。VU-66 の注） */
+  const [bandOpen, setBandOpen] = useState("");
+  /*
+   * 帯の下の端を枠に渡す（`--st4-band-low`）。帯の字が2行に折れると帯が背を伸ばし、帯の下の段の「島をながめる」と元気の札が
+   * 補足の行に重なって読めなかった（「乗り場の近くで、落ちているものを拾う」の補足「…（印のところ）」。字だけのプレイ 2026-12-21）。
+   * 下の段は、この値より下へ下がる（`isle4.css`・`screens4.css`）
+   */
+  const [bandEl, setBandEl] = useState<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    const el = bandEl;
+    const frame = el?.closest<HTMLElement>(".gi-frame") ?? null;
+    if (!el || !frame) return;
+    const put = () => frame.style.setProperty("--st4-band-low", `${Math.round(el.getBoundingClientRect().bottom - frame.getBoundingClientRect().top)}px`);
+    put();
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(put);
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      frame.style.removeProperty("--st4-band-low");
+    };
+  }, [bandEl]);
   const [wrong, setWrong] = useState(false);
   const sending = useRef(false);
   /** 出した歩く手順の一言・画面を開く手順の一言（同じ一言を2回出さない） */
@@ -806,6 +827,12 @@ export default function Layer4(host: StoryHostFace4) {
   const bandTitle = band && bandSt ? storyLabel(bandSt.chapter) : null;
   /* 帯を押すと、追う物語の一覧（2つ以上あるとき）。1つなら目的地を引き直す（VU-43） */
   const choices = story && bandSt ? followChoices(story, bandSt) : [];
+  /* 一覧の行にも補足を全文で添える（帯の補足は1行で「…」になることがある。押せば全部読める。記録 #398 のあと 2026-12-21） */
+  const hintOfChoice = (c: FollowChoice) => {
+    const st = story?.open.find((x) => x.chapter === c.id);
+    return st ? hintOf(st, { name: (f) => foodName4(f, names), now: Date.now(), done: story?.done, city: cityName }) : null;
+  };
+  const bandKeyNow = bandSt ? `${bandSt.chapter}|${bandSt.step}|${band?.text ?? ""}` : "";
 
   return (
     <>
@@ -814,12 +841,19 @@ export default function Layer4(host: StoryHostFace4) {
       {band ? (
         <button
           type="button"
+          ref={setBandEl}
           className="play-band st4-band"
           aria-live="polite"
           data-wait={band.wait ? "gather" : undefined}
           data-one={band.one ? "1" : undefined}
           aria-haspopup={choices.length > 1 ? "dialog" : undefined}
-          onClick={() => (choices.length > 1 ? open({ kind: "follow" }) : setRouteN((n) => n + 1))}
+          data-open={bandOpen === bandKeyNow && bandKeyNow ? "1" : undefined}
+          onClick={() => {
+            if (choices.length > 1) return open({ kind: "follow" });
+            /* 1つなら目的地を引き直し、切れていた補足・題を全文で出す（もう一度押すと1行に戻す） */
+            setBandOpen((k) => (k === bandKeyNow ? "" : bandKeyNow));
+            setRouteN((n) => n + 1);
+          }}
         >
           <img src="/tip/bird-s.webp" alt="" width={34} height={34} />
           <span className="st4-band-col">
@@ -850,6 +884,7 @@ export default function Layer4(host: StoryHostFace4) {
             onWear={openWear}
             onClose={() => open(null)}
             choices={choices}
+            choiceHint={hintOfChoice}
             hint={(st) => hintOf(st, { name: (f) => foodName4(f, names), now: Date.now(), city: cityName })}
             onFollow={(id) => {
               writeFollow(id);
@@ -897,7 +932,7 @@ function titleOf(p: Panel): string {
 }
 
 /** 板の中身 */
-function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, onWear, onClose, choices, onFollow, hint }: {
+function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, onWear, onClose, choices, choiceHint, onFollow, hint }: {
   p: Panel;
   busy: boolean;
   wrong: boolean;
@@ -909,6 +944,7 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
   onWear: (st: StepNow) => void;
   onClose: () => void;
   choices: readonly FollowChoice[];
+  choiceHint?: (c: FollowChoice) => string | null;
   onFollow: (id: string) => void;
   hint: (st: StepNow) => string | null;
 }) {
@@ -929,6 +965,7 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
                 <button type="button" className={c.on ? "lv4-btn is-gold" : "lv4-btn is-sub"} aria-pressed={c.on} data-follow={c.id} onClick={() => onFollow(c.id)}>
                   <b>{c.label}</b>
                   <span>{c.act}</span>
+                  {choiceHint?.(c) ? <small className="st4-follow-h">{choiceHint(c)}</small> : null}
                 </button>
               </li>
             ))}
