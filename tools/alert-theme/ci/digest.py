@@ -290,7 +290,7 @@ def build(res):
     else:
         row("貯金箱の大きさ（PRISM の scale 込み）", False, "回っていない", [_why(r, "banksize")] + ((t or {}).get("broken") or [])[:3])
 
-    # 貯金箱の字の濃さ（banksize の shard が alert-bankink.mjs も回す。いまの額・目標額・旅の名前の3つとも 4.5 以上。#400）
+    # 貯金箱の字の濃さ（banksize の shard が alert-bankink.mjs も回す。いまの額・目標額・旅の名前の3つとも 4.5 以上。#401）
     bi = (r or {}).get("ink")
     bt = (bi or {}).get("tool")
     if r and r.get("na"):

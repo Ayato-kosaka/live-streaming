@@ -456,7 +456,7 @@ def live(name, s, log, out, js=None):
 
 def bank_ink(s, base, log, out, control=False):
     """貯金箱の字（いまの額・目標額・旅の名前）の濃さ（alert-bankink.mjs。地は合成の4枚 × 溜まり 0・50・100・120%）。
-    目印を持つ貯金箱のテーマだけ（`BANK_INK_KINDS`）。字体はスマホと同じ（--phone-font）。2026-12-21・#400"""
+    目印を持つ貯金箱のテーマだけ（`BANK_INK_KINDS`）。字体はスマホと同じ（--phone-font）。2026-12-21・#401"""
     themes = [t["theme"] for t in s["themes"] if t.get("bankInk")]
     if not themes:
         return {"exit": None, "na": "字の目印を持つ季節の貯金箱が無い"}
@@ -503,7 +503,7 @@ def controls(s, base, log, out):
             cmd = [*cmd, "--out", o]
         code, _ = sh([*cmd, "--json", o / "out.json"], log, cwd=SPRITES)
         got[kind] = {"exit": code, "tool": load(o / "out.json")}
-    # 貯金箱の字の色を縁取りに近い暗い赤にする（字の目印を持つ季節の貯金箱があるときだけ。#400）
+    # 貯金箱の字の色を縁取りに近い暗い赤にする（字の目印を持つ季節の貯金箱があるときだけ。#401）
     bi = bank_ink(s, base, log, out, control=True)
     if bi.get("exit") is not None:
         got["bankink"] = bi

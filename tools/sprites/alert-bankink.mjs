@@ -7,7 +7,7 @@
  *   node alert-bankink.mjs ... --control flat                # 対照: 字の色を縁取りに近い暗い赤にする。字が割れて 1 で終われば正しい
  *   node alert-bankink.mjs ... --json <結果.json>            # 同じ数を機械向けに（`tools/alert-theme/ci/` の banksize の shard が読む）
  *
- * ## 3つの字を全部、合否にする（あやと 2026-12-21。`docs/island-misses.md` #400）
+ * ## 3つの字を全部、合否にする（あやと 2026-12-21。`docs/island-misses.md` #401）
  *
  * 字に `data-ink-role` が付いていれば、役で分けて数える。
  * - `amount`（いまの額）・`target`（目標額）・`label`（旅の名前）と、役の付いていない字: **どれも 4.5 以上で合格**

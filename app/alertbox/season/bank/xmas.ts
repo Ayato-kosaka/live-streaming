@@ -55,7 +55,7 @@ export { castleBox as xmasBox };
  *
  * 前は11月の城（`CASTLE_FONT`）と同じで、目標と旅の名前はいまの額の半分・縁取りなし・少し透かしていた
  * （あやと 2026-11-02「今の金額以外の文字はよく見たら見えるくらいで良い」）。12月に、何の目標か読めないと言われて改めた
- * （`docs/island-misses.md` #400）。城は期間が終わっているので、城の字は前のまま
+ * （`docs/island-misses.md` #401）。城は期間が終わっているので、城の字は前のまま
  */
 export const XMAS_FONT = { amount: 0.068, target: 0.044, label: 0.044, gap: 0.002 } as const;
 
