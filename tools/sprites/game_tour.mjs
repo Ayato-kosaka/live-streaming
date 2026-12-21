@@ -3911,7 +3911,12 @@ async function textPlay(t, route) {
     /* 島の外の面へ出るボタン（「作った料理へ」「配信へ」「歩いた国へ」）は、字が少し当たっただけでは押さない。帯の
        「宿のみんなに、料理をふるまう」の「料理」で「作った料理へ」を押し、スタンプ帳の面へ出て止まった（字だけのプレイ 2026-12-21 #1934） */
     const exit = /へ$/.test(s.act ?? "") && s.act !== band.text;
-    if (actOk && !reopen && !exit && s.act && !s.actOff && (s.act === band.text || hit(s.act, text) || (/下のボタン/.test(hint0 ?? "") && tryOnce(`anywhere|${key}|${s.act}|${g}`, 3)))) {
+    /* 帯が名指す場所と別の場所のボタン（帯「料理通りの店へ行く」のときの「宿の台所で料理する」）は、「料理」の字が当たっても押さない
+       （字だけのプレイ 2026-12-21 #1934。台所の板に入って出る、を繰り返した） */
+    const bandPlace = placeIn(band.text, places);
+    const actPlace = placeIn(s.act, places);
+    const elsewhere = !!bandPlace && !!actPlace && !bandPlace.includes(actPlace) && !actPlace.includes(bandPlace) && s.act !== band.text;
+    if (actOk && !reopen && !exit && !elsewhere && s.act && !s.actOff && (s.act === band.text || hit(s.act, text) || (/下のボタン/.test(hint0 ?? "") && tryOnce(`anywhere|${key}|${s.act}|${g}`, 3)))) {
       await page.click(SEL.act, { timeout: 3000 }).catch(() => {});
       await sleep(t.pace ?? 1000);
       did(`決めるボタン「${s.act}」`);
