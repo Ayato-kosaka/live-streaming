@@ -3765,7 +3765,8 @@ async function textPlay(t, route) {
         }
       }
       /* 帰ってきた・できあがったものの「受け取る」は、いつ押しても先へ進む */
-      const take = sh.buttons.find((b) => !b.off && /受け取る/.test(b.text));
+      /* 「コインを受け取った」（編集所の仕上がりの札）も同じ（押さないと札が残って止まった。字だけのプレイ 2026-12-21 #1934） */
+      const take = sh.buttons.find((b) => !b.off && /受け取(る|った)/.test(b.text));
       if (take && tryOnce(`take|${sk}|${take.text}`, 2)) {
         await pressText(page, SEL.sheet, "button", take.text);
         await sleep(1200);
