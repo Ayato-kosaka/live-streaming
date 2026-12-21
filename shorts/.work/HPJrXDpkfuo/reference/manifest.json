@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "HPJrXDpkfuo__reference",
+ "mode": "reference",
+ "dest": "HPJrXDpkfuo/reference",
+ "video": "HPJrXDpkfuo",
+ "channel": null,
+ "request": "shorts/requests/ts1221-saionji-ref.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1376,
+  "tar_gz": 1079,
+  "encrypted": 1088
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1088,
+   "sha256": "37a4e48afebbed7e5f677a840d9687ebd6318d0ad47b091ef02c2cc7bec24390"
+  }
+ ],
+ "hmac_sha256": "ec8b5458ee9e181b5091d0c7b64422d43877e2b3599b59911cd0ed406ff90b2d",
+ "pubkey_sha256": "932e78389afafe8ee4987a2f5a0a657644824ba60bd22f7dbcad50fd57aa740d",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50858220531",
+ "created_at": "2026-12-21T17:48:28+00:00"
+}
