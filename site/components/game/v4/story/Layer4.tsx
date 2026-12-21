@@ -86,7 +86,7 @@ import {
 } from "./aim";
 import { foodName4 } from "../screens/place/look4";
 import { cookOf4 } from "../screens/place/useStoves4";
-import { boardStepOf, eatFull, FULL_HINT, gatherLead, landmarkWait, LANDMARK_WAIT, leadBand, leadHint, needFoods, pointDist, reachable, shortNow, TRIP_HINT, tripAim, tripBand, tripLead, VEIL_HINT, veilAim, veilBand, veilLead, wantOff } from "./now";
+import { boardStepOf, eatFull, FULL_HINT, gatherLead, landmarkWait, LANDMARK_WAIT, LANDMARK_WAIT_BAND, leadBand, leadHint, needFoods, pointDist, reachable, shortNow, TRIP_HINT, tripAim, tripBand, tripLead, VEIL_HINT, veilAim, veilBand, veilLead, wantOff } from "./now";
 import { towerOf } from "../screens/place/fields4";
 import "./story4.css";
 import Tips4 from "./Tips4";
@@ -243,6 +243,8 @@ export default function Layer4(host: StoryHostFace4) {
   /* 撮る手順で、撮れる名所が0（本人がまだ布を外して物語を終えていない）: 展望台では撮れないので、帯・印は布をかぶった名所か、
      布を外した名所の物語の続きを指す（`now.ts` の `veilLead`。口の `pool` を読む） */
   const veil = veilLead(story, view ? towerOf(view) : null);
+  /* 名所が1つも建っていない島で撮る手順を待つあいだ（VS-14）。帯は待つことを言い、展望台を指さない（`now.ts` の `landmarkWait`） */
+  const lmWait = landmarkWait(story, view ? towerOf(view) : null);
   /* 2つ目の街へ旅に出す手順で、行ける街が1つ（ほかの街はレシピ屋で買って物語を終えると行ける）: 乗り場では出せないので、帯・印は
      レシピ屋か、買った行き先の物語の続きを指す（`now.ts` の `tripLead`。口の旅歩きの欄を読む） */
   const trip = tripLead(story, view?.travel ?? null);
@@ -397,7 +399,9 @@ export default function Layer4(host: StoryHostFace4) {
           ? lead.points.length
             ? gatherTo(lead.points[0].kind, lead.points)
             : null
-          : veil
+          : lmWait
+            ? null
+            : veil
             ? veilAim(veil, here, story.done)
             : trip
               ? tripAim(trip, here, story.done)
@@ -847,15 +851,16 @@ export default function Layer4(host: StoryHostFace4) {
       ? { text: leadBand(lead, hintOpt.name), hint: leadHint(lead, short, hintOpt.name), n: band0?.n ?? null, wait: !lead.verb, one: true }
       : full
         ? { text: shake0?.food ? `${foodName4(shake0.food, names)}を${shake0.verb === "dig" ? "掘って" : "揺すって"}、おなかをすかせる` : "おなかがすくまで、島を歩く", hint: FULL_HINT }
-        : veil
-          ? { text: veilBand(veil), hint: veil.kind === "step" ? hintOf(veil.st, hintOpt) : VEIL_HINT }
-          : trip
-            ? { text: tripBand(trip), hint: trip.kind === "step" ? hintOf(trip.st, hintOpt) : TRIP_HINT }
-            : null;
+        : lmWait
+          ? { text: LANDMARK_WAIT_BAND, hint: LANDMARK_WAIT }
+          : veil
+            ? { text: veilBand(veil), hint: veil.kind === "step" ? hintOf(veil.st, hintOpt) : VEIL_HINT }
+            : trip
+              ? { text: tripBand(trip), hint: trip.kind === "step" ? hintOf(trip.st, hintOpt) : TRIP_HINT }
+              : null;
   const band: (Band & { wait?: boolean; one?: boolean }) | null = !band0 ? null : sub ? { text: sub.text, n: sub.n ?? null, wait: sub.wait, one: sub.one } : band0;
   const plain = band !== null && band === band0;
-  /* 名所が1つも建っていない島で撮る手順を待つあいだは、なぜ進まないかと進みの見どころを言う（VS-14。`now.ts` の `landmarkWait`） */
-  const bandHint = plain && bandSt ? (landmarkWait(story, view ? towerOf(view) : null) ? LANDMARK_WAIT : hintOf(bandSt, hintOpt)) : band && sub ? sub.hint : null;
+  const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;
   const bandTitle = band && bandSt ? storyLabel(bandSt.chapter) : null;
   /* 帯を押すと、追う物語の一覧（2つ以上あるとき）。1つなら目的地を引き直す（VU-43） */
   /* 帯を採集・満腹・名所・旅の案内に替えているあいだは、一覧のその物語の行も帯と同じ字・補足にする（#1934。一覧の行が台本の

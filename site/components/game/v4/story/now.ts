@@ -606,6 +606,9 @@ export type PhotoNow = { ready: boolean; pool?: number; veils?: readonly { id: s
  */
 export const LANDMARK_WAIT = "島のみんなで名所を建てています。建つと撮れます（進みはメニューの「名所写真家」の島クエストで見られます）";
 
+/** 同じあいだの帯の1行（展望台へは行かせない。行っても「まだ、遠くに何も見えない」と出るだけ） */
+export const LANDMARK_WAIT_BAND = "島に名所が建つのを待つ";
+
 /**
  * **撮る手順が、島に名所が建つのを待っているか**（VS-14）。帯の手順が名所写真家で撮る手順（`veilLead` と同じ2つ）で、口の
  * 名所写真家の欄が「島に名所が建っていない」（`ready` が偽）と言うとき

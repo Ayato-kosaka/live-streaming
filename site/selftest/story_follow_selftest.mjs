@@ -92,7 +92,7 @@ const CONTROLS = [
   ["wired-band", "wired", "Layer4.tsx", 'open({ kind: "follow" })', "setRouteN((n) => n + 1)"],
   ["wired-enter", "wired", "Layer4.tsx", "const entered = story && board !== null ? enteredGo(story, board) : null;", "const entered = null as StepNow | null;"],
   /* 採集・満腹・名所・旅の案内に替えた帯に補足を出さない・行き方の別の道が着いて消えても印を引き直さない（#1934） */
-  ["wired-sub", "wired", "Layer4.tsx", " : band && sub ? sub.hint : null;", " : null;"],
+  ["wired-sub", "wired", "Layer4.tsx", "const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;", "const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : null;"],
   ["wired-list", "wired", "Layer4.tsx", "    if (sub && c.id === subbed) return sub.hint;\n", ""],
   ["wired-reroute", "wired", "Layer4.tsx", "    setRouteN((n) => n + 1);\n  }, [routing]);", "  }, [routing]);"],
   ["wired-own", "wired", "Layer4.tsx", "const ownSt = story && near && board === null && !shown ? ownReady(story) : null;", "const ownSt = null as StepNow | null;"],
@@ -105,7 +105,8 @@ const CONTROLS = [
   ["press-book", "press", HINT, "const anywhere = opt.book ? ANYWHERE_BOOK : ANYWHERE;", "const anywhere = ANYWHERE;"],
   /* 名所が建っていない島でも待ちを言わない（建っている島でも言う）・帯に出さない */
   ["landmark-ready", "landmark", NOWTS, "if (!story || !st || !photo || photo.ready) return false;", "if (!story || !st || !photo) return false;"],
-  ["landmark-band", "landmark", "Layer4.tsx", "landmarkWait(story, view ? towerOf(view) : null) ? LANDMARK_WAIT : ", ""],
+  ["landmark-band", "landmark", "Layer4.tsx", "? { text: LANDMARK_WAIT_BAND, hint: LANDMARK_WAIT }", "? null"],
+  ["landmark-aim", "landmark", "Layer4.tsx", "          : lmWait\n            ? null\n            : veil", "          : veil"],
   /* 帰る時刻を過ぎた旅を数えない・乗り場の前のボタンが替わらない・知らせを出さない */
   ["home-time", "home", SIGNS, "x.ready || x.endsAt <= now", "x.ready"],
   ["home-act", "home", "Isle4.tsx", 'if (id === "busstop" && home > 0) return { label: TRIP_HOME_ACT4, run, tone: "main" };', ""],
@@ -307,7 +308,7 @@ function check(m, text) {
     ok("wired", l.includes("const entered = story && board !== null ? enteredGo(story, board) : null;"), "建物に入っても、歩く手順を送らない");
     ok("wired", l.includes("const ownSt = story && near && board === null && !shown ? ownReady(story) : null;"), "品がそろっても、品をそろえる手順を送らない");
     ok("wired", l.includes('{bandHint ? <small className="st4-band-h">{bandHint}</small> : null}'), "帯に補足が出ない");
-    ok("wired", /const bandHint = plain && bandSt \? .*hintOf\(bandSt, hintOpt\).* : band && sub \? sub\.hint : null;/.test(l) && l.includes("hint: leadHint(lead, short, hintOpt.name)"), "採集の案内に替えた帯に、補足が出ない");
+    ok("wired", l.includes("const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;") && l.includes("hint: leadHint(lead, short, hintOpt.name)"), "採集の案内に替えた帯に、補足が出ない");
     ok("wired", l.includes("followChoices(story, bandSt).map((c) => (sub && c.id === subbed ? { ...c, act: sub.text } : c))") && l.includes("if (sub && c.id === subbed) return sub.hint;"), "帯を案内に替えたのに、一覧の行が台本の字・補足のまま（帯と食い違う）");
     ok("wired", /if \(was === null \|\| was === mine\.current \|\| !routed\.current \|\| !aimRef\.current\) return;\s*setRouteN\(\(n\) => n \+ 1\);/.test(l) && i.includes("routing: route?.id ?? null,"), "行き方で引いた別の道が着いて消えても、帯の印を引き直さない");
   }
@@ -341,7 +342,9 @@ function check(m, text) {
     ok("landmark", m.landmarkWait(c5p, { ready: true, pool: 1, veils: [] }) === false, "名所が建っている島で、待ちを言う");
     ok("landmark", m.landmarkWait(midStory(), { ready: false }) === false, "撮る手順でないのに、名所の待ちを言う");
     ok("landmark", /名所を建てています/.test(m.LANDMARK_WAIT) && /建つと撮れます/.test(m.LANDMARK_WAIT) && /島クエスト/.test(m.LANDMARK_WAIT), `待ちの補足が「${m.LANDMARK_WAIT}」（なぜ進まないか・どこで進みを見るか）`);
-    ok("landmark", l.includes("landmarkWait(story, view ? towerOf(view) : null) ? LANDMARK_WAIT : "), "名所の待ちの補足を、帯に出さない");
+    ok("landmark", l.includes("? { text: LANDMARK_WAIT_BAND, hint: LANDMARK_WAIT }") && l.includes("const lmWait = landmarkWait(story, view ? towerOf(view) : null);"), "名所の待ちを、帯の字と補足に出さない");
+    ok("landmark", /: lmWait\s*\?\s*null\s*: veil/.test(l), "名所の待ちのあいだも、印が展望台を指す（行っても撮れない）");
+    ok("landmark", /待つ/.test(m.LANDMARK_WAIT_BAND) && !/撮る/.test(m.LANDMARK_WAIT_BAND), `待ちの帯が「${m.LANDMARK_WAIT_BAND}」`);
   }
 
   /* 10. home */
