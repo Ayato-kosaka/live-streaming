@@ -836,6 +836,9 @@ export default function Layer4(host: StoryHostFace4) {
   const bandSt = story ? bandStep(story) : null;
   const cityName = (id: string) => view?.travel?.cities.find((c) => c.id === id)?.name ?? null;
   const hintOpt = { name: (f: string) => foodName4(f, names), now: Date.now(), done: story?.done, city: cityName };
+  /* 帯（一覧の行）を押せば始まる手順: 補足が「ここを押すと」と言っているものだけ（`aim.ts` の `bandStarts`）。画面を開く・品の数を
+     言う補足の手順は、押すと補足の全文を出す（今までどおり。補足が1行で切れていても読める） */
+  const startsHere = (st: StepNow) => bandStarts(st) && (hintOf(st, hintOpt) ?? "").includes(ANYWHERE);
   /* 帯の手順の代わりに出す案内（採集・満腹・名所・旅）の字と補足。補足にも、どこで・何を・いくつを出す（#1934。§36.19）。
      物語の続きの手順を指すときは、その手順の補足。板（一覧）を開いて帯が隠れているあいだも同じものを一覧の行に出すので、帯とは別に組む */
   const sub: { text: string; hint: string | null; n?: string | null; wait?: boolean; one?: boolean } | null = !story
@@ -885,7 +888,7 @@ export default function Layer4(host: StoryHostFace4) {
             if (choices.length > 1) return open({ kind: "follow" });
             /* どこでもできる手順（思い出・受け取る・品をそろえる…）は、帯を押せば始まる（補足「ここを押すと、どこでもできます」。
                決めるボタンは遊び場・住人のそばでは遊び場・「話す」のものになる。`aim.ts` の `bandStarts`） */
-            if (plain && bandSt && bandStarts(bandSt, here, story?.done ?? [])) return begin({ kind: "step", st: bandSt });
+            if (plain && bandSt && startsHere(bandSt)) return begin({ kind: "step", st: bandSt });
             /* 1つなら目的地を引き直し、切れていた補足・題を全文で出す（もう一度押すと1行に戻す） */
             setBandOpen((k) => (k === bandKeyNow ? "" : bandKeyNow));
             setRouteN((n) => n + 1);
@@ -930,7 +933,7 @@ export default function Layer4(host: StoryHostFace4) {
               writeFollow(id);
               /* 選んだ物語の次が、どこでもできる手順なら、そのまま始める（一覧の行の補足「ここを押すと、どこでもできます」） */
               const st = story?.open.find((x) => x.chapter === id);
-              if (st && bandStarts(st, here, story?.done ?? [])) return begin({ kind: "step", st });
+              if (st && startsHere(st)) return begin({ kind: "step", st });
               open(null);
               setRouteN((n) => n + 1);
             }}
