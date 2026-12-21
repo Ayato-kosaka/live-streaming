@@ -3918,7 +3918,7 @@ async function textPlay(t, route) {
     const bandPlace = placeIn(band.text, places);
     const actPlace = placeIn(s.act, places);
     const elsewhere = !!bandPlace && !!actPlace && !bandPlace.includes(actPlace) && !actPlace.includes(bandPlace) && s.act !== band.text;
-    if (actOk && !reopen && !exit && !elsewhere && s.act && !s.actOff && (s.act === band.text || hit(s.act, text) || (/下のボタン/.test(hint0 ?? "") && tryOnce(`anywhere|${key}|${s.act}|${g}`, 3)))) {
+    if (actOk && !reopen && !exit && !elsewhere && s.act && !s.actOff && (s.act === band.text || hit(s.act, text) || text.includes(`「${s.act}」`) || (/下のボタン/.test(hint0 ?? "") && tryOnce(`anywhere|${key}|${s.act}|${g}`, 3)))) {
       await page.click(SEL.act, { timeout: 3000 }).catch(() => {});
       await sleep(t.pace ?? 1000);
       did(`決めるボタン「${s.act}」`);
