@@ -182,14 +182,31 @@ function cookAt(lv: number): HobbyGain4[] {
   return out;
 }
 
+/** 章の島ごとの店の段（`shopsOf` の答え。一覧と K は動かないので、島ごとに1回だけ組む） */
+const SHOPS_OF = new Map<string, Map<string, {lv: number; ids: string[]}>>();
+
 /**
  * その章の島の飲食店街に入る店（店ごとに、いちばん早く出会えるレベルと、その店の料理）。
  * 1つの店に、段の違う料理がいくつか在るので、店は最初の段に1回だけ数える（同じ店を2度「増える」と見せない）。
- * 在庫の足りない料理は出ないので入れない。
+ * 在庫の足りない料理は出ないので入れない。一覧（料理・店・在庫）と K は動かないので、島ごとに1回だけ組んで持つ
+ * （まだ開いていない趣味の梯子も読み出しのたびに返すので、段ごとに組み直すと読み出しが重くなる。決定の記録 0105）。
  * @param {string} island 章の島
  * @return {Map<string, {lv: number, ids: string[]}>} 店の名前 → 段と料理
  */
 function shopsOf(island: string): Map<string, {lv: number; ids: string[]}> {
+  const hit = SHOPS_OF.get(island);
+  if (hit) return hit;
+  const out = shopsOfRaw(island);
+  SHOPS_OF.set(island, out);
+  return out;
+}
+
+/**
+ * 店の段を一覧から組む（`shopsOf` の中身。在庫の数え `servable` が重いので、読み出しのたび・段ごとに組まない）。
+ * @param {string} island 章の島
+ * @return {Map<string, {lv: number, ids: string[]}>} 店の名前 → 段と料理
+ */
+function shopsOfRaw(island: string): Map<string, {lv: number; ids: string[]}> {
   const streets = new Set(streetsOf4(island).map((x) => x.id));
   const cap = K["K-51"].cap;
   const out = new Map<string, {lv: number; ids: string[]}>();
