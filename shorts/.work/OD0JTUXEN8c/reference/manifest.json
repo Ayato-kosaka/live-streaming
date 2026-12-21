@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "OD0JTUXEN8c__reference",
+ "mode": "reference",
+ "dest": "OD0JTUXEN8c/reference",
+ "video": "OD0JTUXEN8c",
+ "channel": null,
+ "request": "shorts/requests/ts1221-saionji-ref.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1376,
+  "tar_gz": 1087,
+  "encrypted": 1088
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1088,
+   "sha256": "157ec1585c68110fac36ee1dd1fabfea3e73f08c0f15ed3661188a0595034d4e"
+  }
+ ],
+ "hmac_sha256": "bf19018725f2e7381c489594a54873f0667bcabdada2565f1665e1bd80a73e47",
+ "pubkey_sha256": "932e78389afafe8ee4987a2f5a0a657644824ba60bd22f7dbcad50fd57aa740d",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50858220531",
+ "created_at": "2026-12-21T17:47:43+00:00"
+}
