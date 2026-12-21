@@ -3896,7 +3896,10 @@ async function textPlay(t, route) {
     /* 決めるボタン: 帯・補足の字に当たるか、補足が「下のボタン」を指す */
     /* 押しても進まなかった物語の板（品がそろっていない「小麦を2つそろえる」）を開き直すだけの決めるボタンは、同じ進みのあいだ押さない */
     const reopen = s.act === band.text && shut.has(`${key}|${g}`);
-    if (actOk && !reopen && s.act && !s.actOff && (s.act === band.text || hit(s.act, text) || (/下のボタン/.test(hint0 ?? "") && tryOnce(`anywhere|${key}|${s.act}|${g}`, 3)))) {
+    /* 島の外の面へ出るボタン（「作った料理へ」「配信へ」「歩いた国へ」）は、字が少し当たっただけでは押さない。帯の
+       「宿のみんなに、料理をふるまう」の「料理」で「作った料理へ」を押し、スタンプ帳の面へ出て止まった（字だけのプレイ 2026-12-21 #1934） */
+    const exit = /へ$/.test(s.act ?? "") && s.act !== band.text;
+    if (actOk && !reopen && !exit && s.act && !s.actOff && (s.act === band.text || hit(s.act, text) || (/下のボタン/.test(hint0 ?? "") && tryOnce(`anywhere|${key}|${s.act}|${g}`, 3)))) {
       await page.click(SEL.act, { timeout: 3000 }).catch(() => {});
       await sleep(t.pace ?? 1000);
       did(`決めるボタン「${s.act}」`);
