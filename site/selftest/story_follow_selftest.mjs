@@ -268,7 +268,7 @@ function check(m, text) {
     const i = stripComments(text["Isle4.tsx"]);
     ok("wired", i.includes("const story = withFollow(view0?.story, follow);") && i.includes("const follow = useFollow();"), "島の画面が、追う物語を口の欄に足さない");
     const l = stripComments(text["Layer4.tsx"]);
-    ok("wired", l.includes('choices.length > 1 ? open({ kind: "follow" })'), "帯を押しても、追う物語の一覧が出ない");
+    ok("wired", l.includes('if (choices.length > 1) return open({ kind: "follow" })'), "帯を押しても、追う物語の一覧が出ない");
     ok("wired", l.includes("const entered = story && board !== null ? enteredGo(story, board) : null;"), "建物に入っても、歩く手順を送らない");
     ok("wired", l.includes("const ownSt = story && near && board === null && !shown ? ownReady(story) : null;"), "品がそろっても、品をそろえる手順を送らない");
     ok("wired", l.includes('{bandHint ? <small className="st4-band-h">{bandHint}</small> : null}'), "帯に補足が出ない");

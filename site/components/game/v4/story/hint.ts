@@ -18,6 +18,18 @@ import type { Who } from "./script";
 /** どこでもできる手順の補足 */
 export const ANYWHERE = "どこでも、下のボタンからできます";
 
+/**
+ * 画面を開く手順の補足（どこにいても必ず開ける入口）。「どこでも、下のボタンから」は、遊び場（宿の台所など）の前では
+ * 下のボタンが遊び場のボタンになり、言ったとおりにならなかった（字だけの通しのプレイ 2026-12-21。第3話「図鑑を開く」を
+ * 台所の前で読むと、下のボタンは「宿の台所で料理する」）。メニューの印（`now.ts` の `menuAim`）と同じ入口を言う
+ */
+export const OPEN_AT: Readonly<Record<string, string>> = {
+  "open:book": "メニューの「クッキング」の図鑑から開けます",
+  "open:level": "メニューの「島民レベル」から開けます",
+  "open:daily": "メニューの「デイリー依頼」から開けます",
+  "open:buffs": "売店に入ると開けます",
+};
+
 /** 食材の手に入れ方の字（口の `needs[].at`） */
 export const NEED_AT: Readonly<Record<string, string>> = {
   store: "売店で買う",
@@ -100,7 +112,7 @@ export function hintOf(st: StepNow, opt: { name: (food: string) => string; now: 
     case "own":
       return needsLine(st.needs, opt.name, opt.city) ?? ANYWHERE;
     case "open":
-      return ANYWHERE;
+      return OPEN_AT[st.step] ?? ANYWHERE;
     case "wear":
       return "メニューの「着せ替え」からできます";
     case "guide": {

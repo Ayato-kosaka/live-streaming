@@ -67,6 +67,14 @@
  * `HUD4.band` の1か所に出し、その下に「島をながめる」。前は帯を「島をながめる」の右へ寄せて下げていて、
  * 左上に丸と帯が横に並んでいた（Q1-1）。広い画面は上のまん中のまま（`game.css` の 640px 以上）
  */
+/*
+ * 縦持ちで帯が背を伸ばしたとき（字が2行・押して補足を全文で開いた）は、帯の下の段（「島をながめる」と元気の札）を帯の下へ下げる。
+ * 帯の下の端は物語の層が枠に渡す（`story/Layer4.tsx` の `--st4-band-low`）。下げないと補足の行に重なって読めなかった（2026-12-21）
+ */
+@media (max-width: 639.98px) {
+  .gi-frame[data-v4] .gi-look { top: max(calc(var(--h4-look-top) + env(safe-area-inset-top)), calc(var(--st4-band-low, 0px) + 6px)); }
+  .gi-frame[data-v4] .h4-st { top: max(calc(var(--h4-st-top) + env(safe-area-inset-top)), calc(var(--st4-band-low, 0px) + 6px)); }
+}
 @media (max-width: 639.98px) {
   .p4 .play-band {
     top: calc(var(--h4-band-top) + env(safe-area-inset-top));
