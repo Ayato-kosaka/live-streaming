@@ -96,7 +96,8 @@ CUTS = {
                  '        fix = flat(it.fields.get("直す前 → 直した後", "")).split(" ／ ")[0]\n', {"full"},
                  "直しの例を最初の1組だけにする（前の形）"),
     "holdout": ("brief.py", "        if avoid and quotes_script(fix, avoid):\n", "        if False:\n",
-                {"holdout"}, "見ている原稿の行を引く例も渡す"),
+                # c_source も落ちる: 伏せていた直しの例が入ると、批評役の1枚が上限の5万字を越えて止まる（master でも同じ。2026-12-21 に確かめた）
+                {"holdout", "c_source"}, "見ている原稿の行を引く例も渡す"),
     "rows_stop": ("lint.py", "        if not isinstance(rows, list):\n", "        if False:\n", {"rows_stop"},
                   "rows の無い spec を黙って読む（lint.build が止めている）"),
     "c_cards": ("brief.py", '        "cards": cards(avoid=c.lines) + "\\n\\n" + critic_retouch(mine, c.lines),\n',

@@ -1223,11 +1223,12 @@ def buckets(lines: list, step: int = 30) -> list:
 
 
 def title_types(study: Path | None = None, led=None) -> str:
-    """作文者の1枚の「題の型」（F-122）。表の「バズる題の型3つ」の見出しの下から、同じ深さの次の見出しまで。無ければ帳面 F-122 の決まり。"""
+    """作文者の1枚の「題の型」（F-122）。表の「バズる題の型3つ」の見出しの下から、同じ深さの次の見出しまで。無ければ帳面 F-122 の決まり。
+    同じ見出しが2つ以上あれば**いちばん後ろ**（日付の付いた表は本文を直さず、追記の節で入れ替える。2026-12-21 夜に型Bを入れ替えた）。"""
     p = study or TITLE_STUDY
     lines = p.read_text(encoding="utf-8").splitlines() if p.exists() else []
-    for i, ln in enumerate(lines):
-        m = TITLE_HEAD.match(ln)
+    for i in range(len(lines) - 1, -1, -1):
+        m = TITLE_HEAD.match(lines[i])
         if not m:
             continue
         body = []
