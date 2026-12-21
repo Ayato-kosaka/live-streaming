@@ -60,14 +60,17 @@ import {
   LEAN,
   LINES,
   POSE_LEAN,
+  RUN_FRAMES,
   RUN_POSES,
   RUN_TREAT,
   STEP_MS,
   WAVE_SWAY,
   dustPuffs,
   fillWidth,
+  frameKeys,
   heartFlights,
   hopLift,
+  isRunFrame,
   pipoXAt,
   readRunDef,
   runBox,
@@ -399,7 +402,7 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
       for (const name of RUN_POSES) {
         const el = poseRefs.current[name];
         if (!el) continue;
-        const on = p === "run" ? name === "run0" || name === "run1" : name === p;
+        const on = p === "run" ? isRunFrame(name) : name === p;
         el.style.visibility = on ? "visible" : "hidden";
       }
       const pose: RunPose = p === "run" ? "run0" : p;
@@ -414,15 +417,10 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
       legs = [];
       bob?.cancel();
       bob = null;
-      const r0 = poseRefs.current.run0;
-      const r1 = poseRefs.current.run1;
-      if (r0) r0.style.opacity = legsOn ? "" : "1";
       if (legsOn) {
+        // 走りの1周（4コマ）は2歩ぶん。コマ i は 1周の i/N〜(i+1)/N のあいだだけ見せる（止めると最初のコマに戻る）
         const opt = { duration: STEP_MS * 2, easing: "linear" };
-        legs = [
-          loop(r0, [{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0, offset: 0.5 }, { opacity: 0 }], opt),
-          loop(r1, [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1, offset: 0.5 }, { opacity: 1 }], opt),
-        ];
+        legs = RUN_FRAMES.map((name, i) => loop(poseRefs.current[name], frameKeys(i, RUN_FRAMES.length), opt));
       }
       if (bobOn)
         bob = loop(body, [
@@ -818,7 +816,9 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
           top: -h * sp.foot[1],
           width: w,
           height: h,
-          visibility: p === "run0" || p === "run1" ? "visible" : "hidden",
+          visibility: isRunFrame(p) ? "visible" : "hidden",
+          // 足の入れ替え（`setRunning`）が止まっているときは、走る絵の最初のコマだけを見せる
+          opacity: isRunFrame(p) && p !== RUN_FRAMES[0] ? 0 : 1,
           pointerEvents: "none",
           userSelect: "none",
         }}
@@ -860,11 +860,12 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
             width: post.w,
             height: post.h,
             borderRadius: post.w / 2,
-            background: `linear-gradient(90deg, ${C.post}, #C8894A 45%, ${C.post})`,
+            // つやは柱の色に依らない（季節の色の上に、明るい筋と両端の陰を重ねる。1月は朱塗りの柱）
+            background: `linear-gradient(90deg, rgba(0,0,0,0.28), rgba(255,236,200,0.55) 45%, rgba(0,0,0,0.28)), ${C.post}`,
             boxShadow: "0 0 0 1px rgba(40,20,4,0.85)",
           }}
         />
-        {/* 帯（道）。まだ溜まっていない所は濃い藍、塗りは左から右へのグラデーション（超えたら金色）。縞が前へ流れる */}
+        {/* 帯（道）。まだ溜まっていない所は `colors.track`（1月は漆の黒紅）、塗りは左から右へのグラデーション（超えたら金色）。縞が前へ流れる */}
         <div
           style={{
             position: "absolute",

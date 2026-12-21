@@ -19,10 +19,11 @@
  * 道・札・ピポ・ハート・線・けむりは、どれもこの四角から出さない（試験 `run.test.ts` が全部の動きで確かめる）。
  * 例外はアラート明けのちゅ～るだけ（飛ぶあいだは四角の外を通ってよい。`treat.ts`）。
  *
- * ## 絵は差し替える前提（1月のテーマはオーナーに聞いている最中。#1936）
+ * ## 絵は `run.json` が持つ（2027年1月はお正月の駅伝のピポ。#1936）
  *
- * 絵の名前・大きさ・足もと・顔の四角・札の字の置き場は `run.json` が持つ。今は11月の城のピポの絵を仮に使っている。
- * 絵を替えるときは、絵と `run.json` だけを替える（ここと `RunBank.tsx` は触らない）。
+ * 絵の名前・大きさ・足もと・顔の四角・札の字の置き場は `run.json` が持つ。1月は、赤いたすきと鉢巻で駅伝を走るピポと、
+ * 紅白と金の中継所の札（オーナー 2026-12-21「お正月中心で」）。
+ * 次の季節で絵を替えるときは、絵と `run.json` だけを替える（ここと `RunBank.tsx` は触らない）。
  */
 import { BREATH, castleBox } from "./castle";
 
@@ -30,14 +31,21 @@ export { castleBox as runBox };
 
 /**
  * ピポのポーズ。絵はどれも右向き（振り返るときは左右を返す）。
- * - run0 / run1: 走る（足違いの2枚を速く入れ替える）
+ * - run0〜run3: 走る（走りの1周を4つに分けた絵を、順に速く入れ替える。`RUN_FRAMES`）
  * - jump: 小さく跳ぶ
  * - wave: 振り返って手を振る（左右を返して描く）
  * - catch: アラート明けにちゅ～るを受け取る（`treat.ts`）
  * - cheer: バンザイ（受け取ったあと・100% を超えたとき）
  */
-export const RUN_POSES = ["run0", "run1", "jump", "wave", "catch", "cheer"] as const;
+export const RUN_POSES = ["run0", "run1", "run2", "run3", "jump", "wave", "catch", "cheer"] as const;
 export type RunPose = (typeof RUN_POSES)[number];
+
+/**
+ * 走る絵のコマ（この順に入れ替える）。2コマの足の入れ替えでは「その場で足踏み」に見えたので、
+ * 走りの1周（蹴る・浮く・着く・脚をたたむ）を4コマにした（オーナー 2026-12-21「疾走感が欲しい」）
+ */
+export const RUN_FRAMES = ["run0", "run1", "run2", "run3"] as const satisfies readonly RunPose[];
+export const isRunFrame = (p: RunPose): boolean => (RUN_FRAMES as readonly RunPose[]).includes(p);
 
 /** ポーズの絵1枚（絵の px） */
 export type RunSprite = {
@@ -236,8 +244,24 @@ export function spriteSize(def: RunDef, W: number, pose: RunPose): { w: number; 
 export const LEAN = { run: 7, dash: 13, lookUp: -7 } as const;
 /** 体の上下（場面の高さに対する割合。1歩ごとに弾む） */
 export const BOB = 0.022;
-/** 足の入れ替え1回（ms）。城の歩き（170ms）より速く */
-export const STEP_MS = 105;
+/**
+ * 1歩（体の上下1回）の長さ（ms）。走りの1周（4コマ）は2歩ぶんなので、1コマは `STEP_MS / 2`。
+ * 城の歩き（1歩 170ms）より速く
+ */
+export const STEP_MS = 120;
+/**
+ * 走る絵のコマ i（`n` コマのうち）の不透明度のキーフレーム。1周の i/n〜(i+1)/n のあいだだけ 1、ほかは 0
+ * （どの時刻も、見えている走る絵はちょうど1枚）
+ */
+export function frameKeys(i: number, n: number): { opacity: number; offset: number }[] {
+  const a = i / n;
+  const b = (i + 1) / n;
+  const out = [{ opacity: i === 0 ? 1 : 0, offset: 0 }];
+  if (i > 0) out.push({ opacity: 0, offset: a }, { opacity: 1, offset: a });
+  if (i < n - 1) out.push({ opacity: 1, offset: b }, { opacity: 0, offset: b });
+  out.push({ opacity: i === n - 1 ? 1 : 0, offset: 1 });
+  return out;
+}
 /** 振り返って手を振るときの揺れ（度） */
 export const WAVE_SWAY = 7;
 /** 小さく跳ぶ・バンザイで跳ぶ高さ（場面の高さに対する割合）。札の台に届かない高さ */
@@ -255,14 +279,23 @@ export type PipoForm = { pose: RunPose; dir: 1 | -1; tilt: number; lift: number;
  * ポーズごとの前傾（度）。走る・跳ぶは前へ傾け、受け取る・バンザイ・振り返るは傾けない（振り返るは揺れだけ）。
  * `RunBank` はこの値で傾け、`pipoForms` も同じ値で場面に収まるかを数える
  */
-export const POSE_LEAN: Record<RunPose, number> = { run0: LEAN.run, run1: LEAN.run, jump: LEAN.run, wave: 0, catch: 0, cheer: 0 };
+export const POSE_LEAN: Record<RunPose, number> = {
+  run0: LEAN.run,
+  run1: LEAN.run,
+  run2: LEAN.run,
+  run3: LEAN.run,
+  jump: LEAN.run,
+  wave: 0,
+  catch: 0,
+  cheer: 0,
+};
 
 /** 走っているあいだにとりうる形ぜんぶ（場面から出ないかを、この全部で確かめる。`RunBank` の動きと同じ値） */
 export function pipoForms(H: number): PipoForm[] {
   const bob = H * BOB;
   const out: PipoForm[] = [];
   // 走る（ふだん・ダッシュ・見上げる）。1歩ごとに弾む
-  for (const pose of ["run0", "run1"] as RunPose[])
+  for (const pose of RUN_FRAMES)
     for (const tilt of [LEAN.run, LEAN.dash, LEAN.lookUp]) out.push({ pose, dir: 1, tilt, lift: bob, scale: BREATH });
   // 振り返って手を振る（左右を返し、揺れながら弾む）
   for (const s of [-WAVE_SWAY, WAVE_SWAY]) out.push({ pose: "wave", dir: -1, tilt: s, lift: bob, scale: BREATH });

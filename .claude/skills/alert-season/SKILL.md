@@ -91,6 +91,7 @@ description: 投げ銭アラート（app/alertbox）の季節テーマ（ふだ�
 2. **あやとは「ポーズ絵」**（部品に分けない）: 並べた設定画からその仮装を切り出して添え、「この子の次のポーズ」と頼む。見せ場ごとに1枚（例: 魔法使い fly / cast / idle、ドラキュラ rise / spread / idle）。**設定画と並べて、顔が同じで崩れていないかを見てから使う**。顔の幅は仮装の中でそろえる（切り替えで顔が跳ねない）
    ```bash
    python3 tools/alert-theme/poses.py add <置き場> <名前> <ChatGPT の絵.png> --face-w 300
+   python3 tools/alert-theme/poses.py add <置き場> <名前> <絵.png> --face-w 120 --face x0,y0,x1,y1   # 肌色の無い子（黒猫のピポ）は顔の四角を手で渡す
    python3 tools/alert-theme/poses.py check <置き場> <out.png>     # 紺と緑の地・顔の枠
    python3 tools/alert-theme/poses_webp.py ...                      # WebP q90 に（容量が半分）
    ```

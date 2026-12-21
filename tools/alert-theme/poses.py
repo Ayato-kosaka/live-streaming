@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """あやとの仮装の「ポーズ絵」（1枚まるごと）を、配信に出せる形にそろえて poses.json を書く道具。
 
-    python3 tools/alert-theme/poses.py add <置き場> <名前> <ChatGPT の絵.png> [--face-w 300] [--no-quant]
+    python3 tools/alert-theme/poses.py add <置き場> <名前> <ChatGPT の絵.png> [--face-w 300] [--no-quant] [--face x0,y0,x1,y1]
         絵を整えて <置き場>/<名前>.png に置き、poses.json を書き直す
         （出す前に tools/alert-theme/poses_webp.py で WebP にする。PNG のままだと 1枚 300〜440KB）
+        --face: 顔の四角を、渡した絵の px で手で渡す（肌色の無い子。黒猫のピポなど）。書き出しの px に直して poses.json に書く
     python3 tools/alert-theme/poses.py check <置き場> <out.png>
         置き場のポーズを、紺と緑の地に同じ縮尺で並べた絵（顔の枠と基準点つき）
 
@@ -106,9 +107,12 @@ def cmd_add(o):
         print(f"描かれた地（市松模様）を抜いた: {nbg}px")
     a = AT.clean_alpha(a)
     a = AT.drop_specks(a, 300)
-    f = face_box(a, o.skin)
+    given = [float(v) for v in o.face.split(",")] if o.face else None
+    if given and (len(given) != 4 or given[2] <= given[0] or given[3] <= given[1]):
+        raise SystemExit(f"--face は x0,y0,x1,y1（x1 > x0・y1 > y0）: {o.face}")
+    f = given or face_box(a, o.skin)
     if not f:
-        raise SystemExit("顔（肌色の塊）が見つからない")
+        raise SystemExit("顔（肌色の塊）が見つからない（肌色の無い子は --face で渡す）")
     k = face_w / (f[2] - f[0])
     if k > 1.0:
         # 拡大で埋めない（ChatGPT の絵より細かくはならない）。小さいまま置き、そう書く
@@ -118,16 +122,24 @@ def cmd_add(o):
     if k != 1.0:
         im = im.convert("RGBa").resize((round(im.width * k), round(im.height * k)), Image.LANCZOS).convert("RGBA")
     a = AT.clean_alpha(np.array(im))
+    off = 0
     if o.rim:
         # 黒い衣装（死神のローブ）が、暗くした画面や配信者の黒い服に溶けないよう、外形にだけ細い光のふちを敷く
         from rigbuild import add_rim, pad as padimg
-        a = add_rim(padimg(a, int(o.rim) + 4), o.rim, tuple(int(o.rim_color[i:i + 2], 16) for i in (0, 2, 4)))
+        off = int(o.rim) + 4
+        a = add_rim(padimg(a, off), o.rim, tuple(int(o.rim_color[i:i + 2], 16) for i in (0, 2, 4)))
     x0, y0, x1, y1 = bbox(a)
     P = o.pad
-    a = a[max(0, y0 - P):y1 + P, max(0, x0 - P):x1 + P]
+    cx, cy = max(0, x0 - P), max(0, y0 - P)
+    a = a[cy:y1 + P, cx:x1 + P]
     out = os.path.join(o.dir, f"{o.name}.png")
     n = AT.save(Image.fromarray(a), out, quant=not o.no_quant)
     e = describe(np.array(Image.open(out).convert("RGBA")), o.skin)
+    if given:
+        # 手で渡した顔の四角を、縮めて切った書き出しの px に直す（肌色を探すと、黒猫では外れる）
+        fb = [given[0] * k + off - cx, given[1] * k + off - cy, given[2] * k + off - cx, given[3] * k + off - cy]
+        e["face"] = [round(v, 1) for v in fb]
+        e["faceCenter"] = [round((fb[0] + fb[2]) / 2, 1), round((fb[1] + fb[3]) / 2, 1)]
     e["file"] = f"{o.name}.png"
     e["scale"] = round(k, 4)
     J["poses"][o.name] = e
@@ -178,6 +190,7 @@ def main():
     p.add_argument("--rim", type=float, default=0, help="外形に敷く光のふちの太さ px（0 で付けない）")
     p.add_argument("--rim-color", default="b9a0ff")
     p.add_argument("--skin", default="normal", choices=["normal", "zombie"], help="顔を探す肌の色（ゾンビは緑がかった肌）")
+    p.add_argument("--face", default="", help="顔の四角 x0,y0,x1,y1（渡した絵の px）。肌色の無い子（黒猫）は手で渡す")
     p = sp.add_parser("check"); p.add_argument("dir"); p.add_argument("out")
     o = ap.parse_args()
     globals()["cmd_" + o.cmd](o)

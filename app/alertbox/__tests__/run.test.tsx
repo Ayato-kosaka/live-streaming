@@ -24,8 +24,11 @@ import {
   HEART,
   HOP_LIFT,
   RUN_FONT,
+  RUN_FRAMES,
   RUN_POSES,
   dustPuffs,
+  frameKeys,
+  isRunFrame,
   fillWidth,
   heartFlights,
   heartKeyBounds,
@@ -97,7 +100,7 @@ describe("2. 置いてある部品", () => {
     const b = readFileSync(join(DIR, f));
     return [b.readUInt32BE(16), b.readUInt32BE(20)];
   };
-  it("run.json が読めて、呼ぶ絵が全部ある。ポーズは6つ", () => {
+  it("run.json が読めて、呼ぶ絵が全部ある。ポーズは8つ（走る4コマ・跳ぶ・振り返る・受け取る・バンザイ）", () => {
     expect(def).not.toBeNull();
     for (const f of runFiles(def)) expect(existsSync(join(DIR, f))).toBe(true);
     expect(Object.keys(def.pipo.poses).sort()).toEqual([...RUN_POSES].sort());
@@ -184,6 +187,21 @@ describe("5. ピポ", () => {
       expect(((sp.face[2] - sp.face[0]) * k) / 285).toBeCloseTo(0.135, 3);
     }
   });
+  it("走る絵は4コマを順に入れ替え、どの時刻も見えている走る絵はちょうど1枚", () => {
+    expect(RUN_FRAMES.length).toBe(4);
+    // 段のキーフレーム（同じ offset に2つ並ぶ所で切り替わる）の、時刻 t の値
+    const at = (keys: { opacity: number; offset: number }[], t: number) => {
+      let v = keys[0].opacity;
+      for (const k of keys) if (k.offset <= t) v = k.opacity;
+      return v;
+    };
+    for (let j = 0; j < 400; j++) {
+      const t = j / 400;
+      const vis = RUN_FRAMES.map((_, i) => at(frameKeys(i, RUN_FRAMES.length), t));
+      expect(vis.filter((v) => v === 1).length).toBe(1);
+      expect(vis.indexOf(1)).toBe(Math.floor(t * RUN_FRAMES.length));
+    }
+  });
   it("塗りの先頭を走る: 溜まるほど右へ。0% は左の端、100% はゴールの柱", () => {
     for (const w of SIZES) {
       const L = runLayout(runBox(w), def);
@@ -205,7 +223,7 @@ describe("5. ピポ", () => {
         for (const f of forms) expect(inside(pipoBounds(def, L.W, f, x, L.ground), L.W, L.H)).toBe(true);
         // ダッシュで前へ出たところ（前傾いっぱい）
         const s = surgeAt(def, L, x);
-        for (const f of forms.filter((g) => g.pose === "run0" || g.pose === "run1"))
+        for (const f of forms.filter((g) => isRunFrame(g.pose)))
           expect(inside(pipoBounds(def, L.W, f, x + s, L.ground), L.W, L.H)).toBe(true);
       }
     }
