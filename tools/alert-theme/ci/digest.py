@@ -217,6 +217,9 @@ def build(res):
         if "holelate" in cc:
             keys["穴が1コマ遅れる"] = "holelate"
             hit["穴が1コマ遅れる"] = tl("holelate").get("faceMiss", 0)
+        if "bankink" in cc:
+            keys["貯金箱の字"] = "bankink"
+            hit["貯金箱の字"] = len(tl("bankink").get("fails") or [])
         if "live" in cc:
             keys["本物の通知で1.5秒"] = "live"
             hit["本物の通知で1.5秒"] = tl("live").get("missed", 0)
@@ -286,6 +289,32 @@ def build(res):
         )
     else:
         row("貯金箱の大きさ（PRISM の scale 込み）", False, "回っていない", [_why(r, "banksize")] + ((t or {}).get("broken") or [])[:3])
+
+    # 貯金箱の字の濃さ（banksize の shard が alert-bankink.mjs も回す。いまの額・目標額・旅の名前の3つとも 4.5 以上。#400）
+    bi = (r or {}).get("ink")
+    bt = (bi or {}).get("tool")
+    if r and r.get("na"):
+        row("貯金箱の字の濃さ", None, r["na"])
+    elif bi and bi.get("na"):
+        row("貯金箱の字の濃さ", None, bi["na"])
+    elif bt and bt.get("rows"):
+        NAME = {"amount": "いまの額", "target": "目標額", "label": "旅の名前"}
+        br = bt.get("byRole") or {}
+        roles = "・".join(f"{NAME.get(k, k)} {v['size']}px {v['minMid']:.2f}" for k, v in br.items())
+        by = bt.get("byTheme") or {}
+        every = bool(by) and all(v > 0 for v in by.values()) and all(k in br for k in NAME)
+        b = [f"{f['theme']} {f['fill']}% 地:{bgn.get(f['bg'], f['bg'])} {NAME.get(f['role'], f['role'])}「{f['t']}」 中央値 {f['mid']:.2f} 地 {f['rhi']:.2f}" for f in bt.get("fails") or []] + (bt.get("errs") or [])[:2]
+        if not every:
+            b.insert(0, "数が 0 のテーマか、測れていない字（いまの額・目標額・旅の名前）がある")
+        row(
+            "貯金箱の字の濃さ",
+            bi.get("exit") == 0 and every,
+            f"{bt['rows']}字（{'・'.join(f'{k} {v}' for k, v in by.items())}・溜まり {'・'.join(map(str, bt.get('fills') or []))}% × 地 {len(bt.get('bgs') or [])}種）: {roles}・"
+            f"中央値の最小 {bt['minMid']:.2f} / 明るい・暗い地に対して {bt['minRhi']:.2f}（3つとも 4.5 以上）",
+            b,
+        )
+    else:
+        row("貯金箱の字の濃さ", False, "回っていない", [_why(bi, "bankink") if bi else _why(r, "banksize")] + ((bt or {}).get("errs") or [])[:2])
 
     # 展開
     r = _load(res, "decode")

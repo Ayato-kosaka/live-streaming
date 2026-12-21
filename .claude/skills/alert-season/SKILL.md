@@ -21,7 +21,7 @@ description: 投げ銭アラート（app/alertbox）の季節テーマ（ふだ�
 | 隠さない（厳禁） | **演出（主役・粒・光）は、その人のキャラ絵の顔に乗せない。字は、あやと（主役）の顔に乗せない** |
 | 前兆の暗さ | ウィジェットは画面いっぱいではない。暗さは**箱の縁で 0 に溶かす**（四角い暗い箱を浮かせない） |
 | 音 | **配信に出ない**ので作らない |
-| 貯金箱の字 | いまの額・目標・旅の名前の3つ（豚と同じ）。**豚と同じ字体**（react-native-web の既定。スマホでは英数字 Roboto・日本語ゴシック）。**目立たせるのは いまの額だけ**（あやと 2026-11-02「文字が貯金箱より目立ってる。今の金額以外の文字はよく見たら見えるくらいで良い」）: いまの額は豚の字（20px）くらい・太い縁取りで濃さ 4.5 以上、目標と旅の名前はその半分ほどの大きさで縁取りを付けずに少し透かす（ハロウィンは額が 37px で大きすぎた）。**絵の上に直に乗せない**: 11月の城は、刺繍のリボンを城の足もとに置いて、その帯に載せた。**台は城より目立たせない**: 2版目でリボンを場面の幅の 64%・落ち着いたワイン色に細くし、空いたぶん城を大きくした（初版は場面の幅いっぱいの赤で、城より目立った。`season/bank/castle.ts` の `castleLayout`・`CASTLE_FONT`。#1078） |
+| 貯金箱の字 | いまの額・目標額・旅の名前の3つ（豚と同じ）。**豚と同じ字体**（react-native-web の既定。スマホでは英数字 Roboto・日本語ゴシック）。**3つとも配信の実寸で一目で読める大きさと縁取りにし、透かさない。目立たせる順は いまの額 > 旅の名前・目標額**（あやと 2026-12-21「文字が何の目標なのかっていう文字がちょっと見にくい」「しっかり投げ銭の目標が書いてあって、今いくら溜まってるのかとかが分かればいい」。`docs/island-misses.md` #400）: いまの額は豚の字（20px）くらい・太い縁取り、旅の名前と目標額は いまの額の 6〜7 割の大きさで同じ考え方の縁取り。3つとも濃さ 4.5 以上（alert_check の「貯金箱の字の濃さ」）。いまの額を大きくしすぎない（ハロウィンは額が 37px で、11/02「文字が貯金箱より目立ってる」と言われた）。前は 11/02 の「今の金額以外の文字はよく見たら見えるくらいで良い」に合わせて、目標と旅の名前を半分の大きさ・縁取りなし・透かしにしていたが、何の目標か読めなかった（12月は `xmas.ts` の `XMAS_FONT`。11月の城の `CASTLE_FONT` は期間の外なので前のまま、来年の11月の前に直す）。**絵の上に直に乗せない**: 11月の城は、刺繍のリボンを城の足もとに置いて、その帯に載せた。**台は城より目立たせない**: 2版目でリボンを場面の幅の 64%・落ち着いたワイン色に細くし、空いたぶん城を大きくした（初版は場面の幅いっぱいの赤で、城より目立った。`season/bank/castle.ts` の `castleLayout`・`CASTLE_FONT`。#1078） |
 | 貯金箱のマスコットの大きさ | **配信の実寸で顔と表情が分かる大きさ**（あやと 2026-11-02「ピポもうちょっと大きくしないと見えない」）。11月の城は顔の幅を場面の幅の 13.5%（豚の 1.6 倍の四角の幅 285px のとき約 38px、配信の約 54px）にして、初版の 1.5〜2.5 倍（`alert-pipoface.mjs` で数える）。どのポーズの絵も**顔の幅でそろえて**描く（ポーズを替えても顔が跳ねない。`castle.json` の `pipo.poses[*].face`）。ハロウィンでも「バケツの高さの 55〜65%」と言われた。**マスコットは小さく作ると必ず言われる** |
 | 貯金箱のマスコットの動き | **ハロウィンのクロのように、くじで次の動きを決める**（あやと「ピポの動きもっと加えたい（前回可愛かった）」。`season/bank/kuroBrain.ts`・`castleBrain.ts`）。歩く・止まる・小芸（同じ芸を続けない）・ときどき大きな出来事（城の後ろから顔を出す・岩山に跳び乗る・眠る）。**どこへ動いても豚の 1.6 倍の四角から出さない**（`castle.ts` の `pipoStage`・`fitPipoX` と試験）。隅は座ったマスコットが四角の端に来る所にする（幅の広いポーズを基準にすると、90 秒のうちにそのポーズが出ないと幅が 1.5 倍を割る） |
 | アラート明け | **投げ銭のアラートが終わったら、ピポがみんなの応援を受け取るのを見せる**（あやと 2026-11-02。#1478、親 #1469「ピポ＝みんなの応援を預かる」）。**豚も季節の貯金箱も、飛ばすのは `season/bank/treat.ts` の共通の「ちゅ～る」で、ピポが受け取る。季節ごとに別の物（金貨など）を飛ばさない**（`treat.test.tsx` が見張る。`docs/island-standards.md` §35.6）。アラートの面の真ん中からちゅ～る 3 本が弧を描いてピポの受け取る所（城は巾着袋の口、12月は上げた両手のあいだ。部品の json の `pipo.treatIn`）に飛び込み → バンザイ → 灯りが前の額から今の額まで上がる（約 2.3〜2.8 秒）。ちゅ～るが飛ぶあいだだけは豚の 1.6 倍の外を通ってよい（一瞬だけ）。**投げ銭は額を足してからアラートを出す**ので、そのすきまに貯金箱が額の増えを受け取らないよう `index.tsx` が `alertPending` を渡す（受け取ってしまうと、明けたときに「前の額」が残っておらず、ちゅ～るが飛ばない）。前の季節を写して作るときは、写したあとに元へ入った直しを `git log <写した日>.. -- <元のファイル>` で全部見て取り込む（`docs/island-misses.md` #352） |
@@ -201,9 +201,10 @@ description: 投げ銭アラート（app/alertbox）の季節テーマ（ふだ�
 | --- | --- | --- |
 | 重なり | `alert-overlap.mjs` | キャラ12人 × 7段 × 436x776・664x1180 × 字4通り。台本の秒を道具が知らないテーマは、滞在を 1.5 秒おきに撮る秒を渡す。**動画の段の主役の顔×字は、主役の居る帯を顔の枠の代わりに置いて数える**（manifest の `heroBands`。段4〜7 は上 20%・〜999円は下 28%。帯の中身を描き直したら帯も直す） |
 | 札の出る順（重なりの行に出る） | `alert-reveal.mjs` | 動画の段の1万円 × 436x776・664x1180 × CPU 1・4・6倍 × 回線の遅れ あり/なし × 5回を、止めずに毎コマ。札が動画の revealAt より前に見えたコマ・額が「0」のまま見えたコマが 0。キャラ絵と札は**動画が revealAt に来た知らせ**で組む（`VideoShow` の onReveal。#1117） |
-| 対照 | overlap `--control face`・`hero`・`band`、reveal `--control early`、textfit `--control edge`、ink `--control flat`、decode `--limit 1` | どれも 1 で落ち、落ちた数が 0 でないこと |
+| 対照 | overlap `--control face`・`hero`・`band`、reveal `--control early`、textfit `--control edge`、ink `--control flat`、bankink `--control flat`、decode `--limit 1` | どれも 1 で落ち、落ちた数が 0 でないこと |
 | 字の切れ | `alert-textfit.mjs` | テーマの7段（動画の段は manifest の `revealAt` から待つ秒を決める）・豚 × 2サイズ × 長い字/短い字 |
 | 字の濃さ | `alert-ink.mjs` | テーマの7段・豚 × 地は合成（白・黒・明暗の縞・灰の雑音）× 12人 |
+| 貯金箱の字の濃さ（banksize の shard が回す） | `alert-bankink.mjs --phone-font` | 字の目印を持つ季節の貯金箱（`run.py` の `BANK_INK_KINDS`）× 溜まり 0・50・100・120% × 地は合成の4枚。いまの額・目標額・旅の名前の3つとも 4.5 以上 |
 | 貯金箱の大きさ | `alert-banksize.mjs` | scale 0.5 と 0.36（PRISM の縮み方込み） |
 | 展開の上限 | `alert-decode.mjs` | テーマの7段 × CPU 1・4・6倍 × 3回。動画の段は動画の用意がそろったことも合否に入れる |
 | fx の動画 | `fx_check.py <fx> --sheet` | 焼く前の連番が無いので、画質（PSNR）と焼いたコマとの透明の差は見ない（下の焼くときの手順で） |
@@ -231,7 +232,7 @@ python3 tools/alert-theme/ci/run.py shard textfit && python3 tools/alert-theme/c
 node alert-overlap.mjs --base … --chars <置き場> --theme <id> [--fx full] --amounts … --sizes 436x776,664x1180 --texts short:none,short:3,long:1,long:3 --out <置き場> --json <結果.json>
 node alert-ink.mjs --base … --bg-dir <bg> --chars <置き場> --amounts … --out <置き場> --json <結果.json>     # textfit・banksize・decode も --json を持つ
 node alert-record.mjs --base … --portrait --ui --also-small --sheet 6 --amount 20000 --frame 401,722,607,1082 --zoom 1.39 --out <置き場>/t7.mp4
-node alert-bankink.mjs --base … --bg-dir <bg> --themes <id> --phone-font --out <置き場>     # 貯金箱の字（CI には入れていない）
+node alert-bankink.mjs --base … --bg-dir <bg> --themes <id> --phone-font --out <置き場>     # 貯金箱の字（CI では banksize の shard が回す。手元は本物の配信画面の写真を地に）
 node alert-pipoface.mjs --base … --old-base <前の版> --fills 0,60,120 ; node alert-bankperf.mjs --base … ; node alert-cpu.mjs --base … --char <キャラ> --rounds 3
 node alert-record.mjs --base … --mode bank --theme <id> --portrait --phone-font --rise 12 --backdrop <スクラッチ>/bg-nopig/prism-street.jpg \
      --frame 455,597,685,1218 --zoom 1.57 --beside-pig -383 --out <置き場>/bank.mp4                                  # 豚と並べた貯金箱

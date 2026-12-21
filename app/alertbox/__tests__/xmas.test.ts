@@ -3,7 +3,7 @@
  *
  *   npx jest app/alertbox/__tests__/xmas.test.ts
  *
- * 守りたいのは7つ。
+ * 守りたいのは8つ。
  *   1. 期間は 12/1 0:00〜1/1 0:00（JST）。配信に出す（live を外した）。11月の城からの切り替えと、1/1 の豚への戻りは日付で決まる
  *   2. 置いてある globe.json が読めて、呼ぶ絵が全部置いてある（ピポは城と同じ 12 のポーズ）
  *   3. 大きさは豚と同じ物差し（Dimensions の幅）。場面は豚の 1.6 倍の四角に収まる
@@ -12,6 +12,7 @@
  *   6. ピポの顔の幅は場面の幅の 13.5%。どの居場所・どのポーズ（跳ねても・傾けても）でも場面から出ない。
  *      眠るのはいる隅でそのまま（丸くなった姿が帯に隠れない）で、寝息で広がっても z が流れても場面から出ない
  *   7. ピポの動きは城のくじ（castleBrain）そのまま。スノードームの場所で、90 秒のうちに全部の動きが入る
+ *   8. 字は いまの額 > 旅の名前・目標額。旅の名前と目標額も縁取りを付けて透かさず、いまの額の 6〜7 割の大きさ（2026-12-21）
  */
 import { readFileSync, existsSync } from "fs";
 import { join } from "path";
@@ -273,8 +274,53 @@ describe("7. ピポの動きは城のくじ（castleBrain）そのまま", () =>
       if (over) expect(kinds.has("dance")).toBe(true);
     }
   });
-  it("目立たせる字は いまの額だけ（目標と旅の名前は半分ほど）", () => {
-    expect(XMAS_FONT.target / XMAS_FONT.amount).toBeLessThan(0.6);
-    expect(XMAS_FONT.label / XMAS_FONT.amount).toBeLessThan(0.6);
+});
+
+describe("8. 貯金箱の字（あやと 2026-12-21「文字が何の目標なのかっていう文字がちょっと見にくい」。docs/island-misses.md #400）", () => {
+  const SRC = readFileSync(join(__dirname, "../season/bank/XmasBank.tsx"), "utf-8");
+  const CASTLE_SRC = readFileSync(join(__dirname, "../season/bank/CastleBank.tsx"), "utf-8");
+  /** 役（amount / target / label）の字の要素の、開きタグから閉じタグまで */
+  const roleTag = (src: string, role: string) => {
+    const i = src.indexOf(`data-ink-role="${role}"`);
+    if (i < 0) return "";
+    const from = src.lastIndexOf("<", i);
+    return src.slice(from, src.indexOf(">", src.indexOf("}}", i)) + 1);
+  };
+  /** 縁取りを付けて、透かしていないか（`tone(…)` で塗り、`quiet(…)`・opacity を使わない） */
+  const outlined = (tag: string) => /\.\.\.tone\(/.test(tag) && !/quiet\(|opacity/.test(tag);
+
+  it("いまの額がいちばん大きく、目標額と旅の名前は いまの額の 6〜7 割", () => {
+    for (const k of ["target", "label"] as const) {
+      expect(XMAS_FONT[k]).toBeLessThan(XMAS_FONT.amount);
+      expect(XMAS_FONT[k] / XMAS_FONT.amount).toBeGreaterThanOrEqual(0.6);
+      expect(XMAS_FONT[k] / XMAS_FONT.amount).toBeLessThanOrEqual(0.7);
+    }
+  });
+  it.each([218, 300, 480])("Dimensions の幅 %s: いまの額は豚の字（20px）くらい。2行が帯の字の枠の高さに収まる", (d) => {
+    const box = xmasBox(d);
+    const P = box.width;
+    if (d === 218) {
+      expect(P * XMAS_FONT.amount).toBeGreaterThanOrEqual(18);
+      expect(P * XMAS_FONT.amount).toBeLessThanOrEqual(22);
+      // 目標額と旅の名前も 12px 以上（配信では約 1.4 倍の 17px 以上）
+      expect(P * XMAS_FONT.label).toBeGreaterThanOrEqual(12);
+    }
+    const L = xmasLayout(box, def);
+    const [, tt, , tb] = def.band.text;
+    const textH = def.band.rect[3] * L.s * (tb - tt);
+    expect(P * (XMAS_FONT.amount + XMAS_FONT.gap + XMAS_FONT.label)).toBeLessThanOrEqual(textH);
+  });
+  it("目標額と旅の名前は、いまの額と同じく縁取りを付けて、透かさない", () => {
+    for (const role of ["amount", "target", "label"]) {
+      const tag = roleTag(SRC, role);
+      expect({ role, found: tag.length > 0 }).toEqual({ role, found: true });
+      expect({ role, outlined: outlined(tag) }).toEqual({ role, outlined: true });
+    }
+    expect(SRC).not.toMatch(/function quiet\(/);
+  });
+  it("対照: 11月の城（期間の外。前の決まりのまま）の目標と旅の名前は、縁取りなしで透かしていると分かる", () => {
+    expect(outlined(roleTag(CASTLE_SRC, "amount"))).toBe(true);
+    expect(outlined(roleTag(CASTLE_SRC, "target"))).toBe(false);
+    expect(outlined(roleTag(CASTLE_SRC, "label"))).toBe(false);
   });
 });
