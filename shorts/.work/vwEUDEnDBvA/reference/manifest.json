@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "vwEUDEnDBvA__reference",
+ "mode": "reference",
+ "dest": "vwEUDEnDBvA/reference",
+ "video": "vwEUDEnDBvA",
+ "channel": null,
+ "request": "shorts/requests/ts1221-ours-ref.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1373,
+  "tar_gz": 1088,
+  "encrypted": 1104
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1104,
+   "sha256": "16ace932c6a129b85fbe4b7033388a81500d132b701b5a952f4b263a1e9d94be"
+  }
+ ],
+ "hmac_sha256": "4d4e84d229eb22a4f5d8de0d11435ff53fdd15df9314efcaf0ee05d1529392c0",
+ "pubkey_sha256": "932e78389afafe8ee4987a2f5a0a657644824ba60bd22f7dbcad50fd57aa740d",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50856081744",
+ "created_at": "2026-12-21T17:30:15+00:00"
+}
