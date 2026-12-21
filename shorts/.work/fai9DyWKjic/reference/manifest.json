@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "fai9DyWKjic__reference",
+ "mode": "reference",
+ "dest": "fai9DyWKjic/reference",
+ "video": "fai9DyWKjic",
+ "channel": null,
+ "request": "shorts/requests/ts1221-ours-ref.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1373,
+  "tar_gz": 1074,
+  "encrypted": 1088
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1088,
+   "sha256": "96354dbabd7637658dd24ab21c5be0787b947b6a823ce94f820f3b8afbc74497"
+  }
+ ],
+ "hmac_sha256": "be51b462d6b079cfd35bf621791d5dfef6c589e05196e855983806106132594a",
+ "pubkey_sha256": "932e78389afafe8ee4987a2f5a0a657644824ba60bd22f7dbcad50fd57aa740d",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50856081744",
+ "created_at": "2026-12-21T17:30:16+00:00"
+}
