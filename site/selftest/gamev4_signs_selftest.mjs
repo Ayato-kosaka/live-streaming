@@ -15,7 +15,9 @@
  *               行き方の画面と島の決めるボタンが、この表を読む
  *  2. district  島の帯に地区の名前（旧市街・新市街）を出さない（案内鳥が話すのは物語の案内だけ）。島の画面の知らせは案内鳥の
  *               顔を付けない（`tell`）
- *  3. lock      まだ開いていない趣味を押したら、メニューの中に「島民レベル N で始められます」の1行（島民レベルの画面へ飛ばない）
+ *  3. lock      まだ開いていない趣味を押したら、その趣味の画面が開く（島民レベルの画面へ飛ばない。決定の記録 0105・VU-24）。
+ *               画面は習熟度を Lv0 と見せ、始め方の1行（「島民レベル N で始められます」・選べる趣味は「島民レベル」で選ぶ）を出し、
+ *               島クエストと図鑑の札は開いた人と同じに出す（開いていない趣味の画面を閉じる守りを置かない）
  *  4. far       全景で押せる建物（施設の建物・家の形の施設・遊び場の物）を全部数え、どれも返事の1行を引ける（G-155「押すと
  *               必ず返事をします」）。名前は看板の字の表（`signs4.ts` の `farLine4`）から引き、島の画面の `farTap` がその表を読む。
  *               前は行き先の表から名前を引けない浴場・あずまや・旧市街と新市街の飲食店を押しても黙っていた（受入 2026-12-16）。
@@ -42,6 +44,7 @@ const TEXT = {
   "Isle4.tsx": join(V4, "Isle4.tsx"),
   "Menu4.tsx": join(V4, "Menu4.tsx"),
   "Route4.tsx": join(V4, "screens", "Route4.tsx"),
+  "Hobby4.tsx": join(V4, "screens", "hobby", "Hobby4.tsx"),
   ...Object.fromEntries(readdirSync(PLACE_DIR).filter((f) => f.endsWith(".tsx")).map((f) => [f, join(PLACE_DIR, f)])),
 };
 const TEXT_SRC = Object.fromEntries(Object.entries(TEXT).map(([k, p]) => [k, readFileSync(p, "utf8")]));
@@ -62,8 +65,12 @@ const CONTROLS = [
   ["district-say", "district", "Isle4.tsx", 'if (up.current.mode === "near") district.current = d;', 'if (up.current.mode === "near") {\n      if (district.current && district.current !== d) say(d);\n      district.current = d;\n    }'],
   /* 島の画面の知らせに案内鳥の顔を付ける */
   ["district-bird", "district", "Isle4.tsx", 'const tell = useCallback((text: string) => say(text, ""), [say]);', "const tell = useCallback((text: string) => say(text), [say]);"],
-  /* まだ開いていない趣味を押すと、島民レベルの画面へ飛ぶ */
-  ["lock-jump", "lock", "Menu4.tsx", "onClick={() => (locked ? setLock(id as Hobby4) : onTile(id))}", "onClick={() => onTile(id)}"],
+  /* まだ開いていない趣味を押しても、画面を開かない（前の、メニューの中で1行だけを出す形） */
+  ["lock-jump", "lock", "Menu4.tsx", "onClick={() => onTile(id)}", "onClick={() => (locked ? undefined : onTile(id))}"],
+  /* まだ開いていない趣味の画面を閉じる（名所写真館の島クエストが見られない。2026-12-21） */
+  ["lock-shut", "lock", "Hobby4.tsx", "  if (!row) return null;", "  if (!row || !row.open) return null;"],
+  /* まだ始めていない趣味の習熟度を、口のレベル（経験値0で1）のまま見せる */
+  ["lock-lv0", "lock", "Hobby4.tsx", "const lv = row.open || (row.xp ?? 0) > 0 ? row.level : 0;", "const lv = row.level;"],
   /* 1行に、始められる島民レベルを出さない */
   ["lock-line", "lock", "Menu4.tsx", "return lv ? `島民レベル ${lv} で始められます` : ", "return lv ? `まだ始められません` : "],
   /* 全景の名前の引き方を元に戻す（行き先の表の施設だけ。料理通りは境目の広場の1か所だけ） */
@@ -204,9 +211,14 @@ function check(m, text) {
   /* 3. lock */
   {
     const menu = stripComments(text["Menu4.tsx"]);
-    ok("lock", menu.includes("onClick={() => (locked ? setLock(id as Hobby4) : onTile(id))}"), "まだ開いていない趣味を押すと、メニューの外（島民レベルの画面）へ飛ぶ");
-    ok("lock", menu.includes("return lv ? `島民レベル ${lv} で始められます` : ") && menu.includes("{lockLine4(view, lock)}") && menu.includes('role="status"'),
-      "まだ開いていない趣味を押したときに「島民レベル N で始められます」の1行を出さない");
+    ok("lock", menu.includes("onClick={() => onTile(id)}") && !menu.includes("setLock("), "まだ開いていない趣味を押しても、その趣味の画面が開かない");
+    ok("lock", menu.includes("return lv ? `島民レベル ${lv} で始められます` : ") && menu.includes('if (view?.choice?.includes(id)) return "メニューの「島民レベル」で選ぶと始められます";'),
+      "始め方の1行（島民レベル N で始められます・選べる趣味は島民レベルで選ぶ）が無い");
+    const hb = stripComments(text["Hobby4.tsx"]);
+    ok("lock", hb.includes("  if (!row) return null;") && !/!row\.open\)\s*return null|if \(shut\)/.test(hb), "まだ開いていない趣味の画面を閉じる（島クエストの札が見られない）");
+    ok("lock", hb.includes("const lv = row.open || (row.xp ?? 0) > 0 ? row.level : 0;") && hb.includes("const start = row.open ? null : lockLine4(view, id);") && hb.includes("<span>{start}</span>"),
+      "まだ始めていない趣味の画面に、Lv0 と始め方の1行が無い");
+    ok("lock", hb.includes('{tab === "quest" ? <Quest h={id} v={v} /> : null}'), "島クエストの札を、開いているかで隠す");
     const isle = stripComments(text["Isle4.tsx"]);
     ok("lock", !isle.includes("locked") && !isle.includes("setLevelAt(viewRef.current?.levels"), "島の画面に、まだ開いていない趣味を島民レベルの画面へ送る口が残る");
   }
@@ -274,4 +286,4 @@ if (failedLegs(bad).length || ctlBad) {
   console.log("落ちた");
   process.exit(1);
 }
-console.log(`足 ${LEGS.length} 本・対照 ${CONTROLS.length} 本。行き方の名前は島の看板の字と同じ、地区の名前は帯に出さず、まだ開いていない趣味はその場で1行、全景で押した建物はどれも返事をする`);
+console.log(`足 ${LEGS.length} 本・対照 ${CONTROLS.length} 本。行き方の名前は島の看板の字と同じ、地区の名前は帯に出さず、まだ開いていない趣味も画面が開いて Lv0 と始め方の1行、全景で押した建物はどれも返事をする`);

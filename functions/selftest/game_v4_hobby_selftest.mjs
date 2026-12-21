@@ -13,7 +13,7 @@
  * ## 足
  *
  * - HB-xp      5つの趣味の経験値の進み（累計・レベルの頭からの分・次までに要る分）が K-51 どおり。上限では要る分が 0。
- *              読み出し（`view4`）は5つとも進みを返し、梯子は開いた趣味だけに付く
+ *              読み出し（`view4`）は5つとも進みと梯子を返す（まだ開いていない趣味の画面も開ける。VU-24）
  * - HB-travel  旅歩きの梯子: 都市と乗り物は K-25 の段に1つずつ・持ち帰る食材の上乗せは K-22 が増える段に、その数で
  * - HB-cook    クッキングの梯子: レシピ屋に並ぶレシピ（物語で開くレシピを除く）が段ごとに1つずつ・星の上限が K-52 の段に
  * - HB-gourmet 美食家の梯子: その章の島の店が、その店の料理の K-37 のいちばん早い段に1回だけ・星の上限が K-52 の段に
@@ -151,7 +151,9 @@ const checks = [
       const v = env.en.view4(s, ctx(T0), env.reg);
       for (const h of v.hobbies) {
         if (typeof h.into !== "number" || typeof h.need !== "number" || typeof h.xp !== "number") return `${h.id} に進みが無い`;
-        if (!!h.ladder !== !!s.hobbies[h.id]) return `${h.id} の梯子が、開いているかと合わない`;
+        /* まだ開いていない趣味の画面も開けるので、梯子は5つとも返す（VU-24・決定の記録 0105） */
+        if (!Array.isArray(h.ladder) || h.ladder.length !== cap) return `${h.id} の梯子が無い（開いている: ${!!s.hobbies[h.id]}）`;
+        if (h.open !== !!s.hobbies[h.id]) return `${h.id} の open が書類と合わない`;
       }
       const c = v.hobbies.find((h) => h.id === "cook");
       if (c.level !== 3 || c.into !== 3 || c.need !== cum[3] - cum[2]) return `読み出しのクッキングの進みが違う: ${JSON.stringify(c).slice(0, 80)}`;
