@@ -830,50 +830,36 @@ export default function Layer4(host: StoryHostFace4) {
   /* 足りない食材を採る（出ていなければ、いちばん近いポイントを採って空いた所に実りを出す）・満タンなら揺すっておなかをすかせる、の1行（帯は印と同じ1つを指す。VU-43） */
   const names = view?.travel?.names?.foods;
   const shake0 = full ? (view?.gather?.points ?? []).find((p) => p.kind === "shake") : undefined;
-  const band: (Band & { wait?: boolean; one?: boolean }) | null = !band0
-    ? null
-    : lead
-      ? { text: leadBand(lead, (f) => foodName4(f, names)), n: band0.n, wait: !lead.verb, one: true }
-      : full
-        ? { text: shake0?.food ? `${foodName4(shake0.food, names)}を${shake0.verb === "dig" ? "掘って" : "揺すって"}、おなかをすかせる` : "おなかがすくまで、島を歩く", n: null }
-        : veil
-          ? { text: veilBand(veil), n: null }
-          : trip
-            ? { text: tripBand(trip), n: null }
-            : band0;
   const isTalk = shown?.kind === "talk" || shown?.kind === "greet";
   /* 帯の題と補足（どの物語の・どこで・いくつ。VU-66） */
   const bandSt = story ? bandStep(story) : null;
   const cityName = (id: string) => view?.travel?.cities.find((c) => c.id === id)?.name ?? null;
-  const plain = band !== null && band === band0;
   const hintOpt = { name: (f: string) => foodName4(f, names), now: Date.now(), done: story?.done, city: cityName };
-  /* 採集・満腹・名所・旅の案内に替えた帯にも、どこで・何を・いくつを補足に出す（#1934。§36.19）。物語の続きの手順を指すときは、その手順の補足 */
-  const subHint =
-    band === null || plain
-      ? null
-      : lead
-        ? leadHint(lead, short, hintOpt.name)
-        : full
-          ? FULL_HINT
-          : veil
-            ? veil.kind === "step"
-              ? hintOf(veil.st, hintOpt)
-              : VEIL_HINT
-            : trip
-              ? trip.kind === "step"
-                ? hintOf(trip.st, hintOpt)
-                : TRIP_HINT
-              : null;
-  const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : subHint;
+  /* 帯の手順の代わりに出す案内（採集・満腹・名所・旅）の字と補足。補足にも、どこで・何を・いくつを出す（#1934。§36.19）。
+     物語の続きの手順を指すときは、その手順の補足。板（一覧）を開いて帯が隠れているあいだも同じものを一覧の行に出すので、帯とは別に組む */
+  const sub: { text: string; hint: string | null; n?: string | null; wait?: boolean; one?: boolean } | null = !story
+    ? null
+    : lead
+      ? { text: leadBand(lead, hintOpt.name), hint: leadHint(lead, short, hintOpt.name), n: band0?.n ?? null, wait: !lead.verb, one: true }
+      : full
+        ? { text: shake0?.food ? `${foodName4(shake0.food, names)}を${shake0.verb === "dig" ? "掘って" : "揺すって"}、おなかをすかせる` : "おなかがすくまで、島を歩く", hint: FULL_HINT }
+        : veil
+          ? { text: veilBand(veil), hint: veil.kind === "step" ? hintOf(veil.st, hintOpt) : VEIL_HINT }
+          : trip
+            ? { text: tripBand(trip), hint: trip.kind === "step" ? hintOf(trip.st, hintOpt) : TRIP_HINT }
+            : null;
+  const band: (Band & { wait?: boolean; one?: boolean }) | null = !band0 ? null : sub ? { text: sub.text, n: sub.n ?? null, wait: sub.wait, one: sub.one } : band0;
+  const plain = band !== null && band === band0;
+  const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;
   const bandTitle = band && bandSt ? storyLabel(bandSt.chapter) : null;
   /* 帯を押すと、追う物語の一覧（2つ以上あるとき）。1つなら目的地を引き直す（VU-43） */
   /* 帯を採集・満腹・名所・旅の案内に替えているあいだは、一覧のその物語の行も帯と同じ字・補足にする（#1934。一覧の行が台本の
      「宿のみんなに、料理をふるまう／宿の台所でできます」のままで、帯「あまいものを拾う」と食い違い、台所へ行って止まった） */
-  const subbed = band !== null && !plain && bandSt ? bandSt.chapter : null;
-  const choices = story && bandSt ? followChoices(story, bandSt).map((c) => (band && c.id === subbed ? { ...c, act: band.text } : c)) : [];
+  const subbed = sub && bandSt ? bandSt.chapter : null;
+  const choices = story && bandSt ? followChoices(story, bandSt).map((c) => (sub && c.id === subbed ? { ...c, act: sub.text } : c)) : [];
   /* 一覧の行にも補足を全文で添える（帯の補足は1行で「…」になることがある。押せば全部読める。記録 #398 のあと 2026-12-21） */
   const hintOfChoice = (c: FollowChoice) => {
-    if (c.id === subbed) return bandHint;
+    if (sub && c.id === subbed) return sub.hint;
     const st = story?.open.find((x) => x.chapter === c.id);
     return st ? hintOf(st, { name: (f) => foodName4(f, names), now: Date.now(), done: story?.done, city: cityName }) : null;
   };
