@@ -452,7 +452,14 @@ if (!done.length) nothing("国の表（`COUNTRIES`）から、閉じた滞在を
    （宛先は2回目で開き直した。1回目の出た日に閉じていると読むと、開いている宛先が赤くなる） */
 const STAYS_ALL = req(join(OUT, "stays.js")).STAYS ?? [];
 const reentered = new Set(done.filter((c) => STAYS_ALL.some((s) => s.country === c.slug && s.from >= c.leftOn)).map((c) => c.slug));
-const left = [...done.filter((c) => !reentered.has(c.slug)), ...ahead.slice(0, -1).map((c, i) => ({ ...c, leftOn: ahead[i + 1].entered }))].filter((c) => T.themeById(c.slug));
+/* 歩いている国の出た日は、**入った日のあとで、ほかの国の滞在がはじめて始まる日**。つぎの「入った国」（`AHEAD_COUNTRIES`）の
+   入った日ではない——歩き終わった国へ入り直す行（アルバニアの2回目）は名前を持たず `AHEAD_COUNTRIES` に出ないので、
+   それで読むとクロアチアの出た日が 12-22 ではなく、その先のギリシャの 12-28 になり、閉じた宛先を「まだ書ける」と言って赤くなった（2026-12-22） */
+const aheadLeft = ahead.slice(0, -1).flatMap((c) => {
+  const next = STAYS_ALL.filter((s) => s.country !== c.slug && s.from > c.entered).map((s) => s.from).sort()[0];
+  return next ? [{ ...c, leftOn: next }] : [];
+});
+const left = [...done.filter((c) => !reentered.has(c.slug)), ...aheadLeft].filter((c) => T.themeById(c.slug));
 if (left.length === 0) nothing("出た国のうち、付箋の宛先を持つ国が1つも無い");
 for (const c of left) {
   const [y, m, d] = c.leftOn.split("-").map(Number);
