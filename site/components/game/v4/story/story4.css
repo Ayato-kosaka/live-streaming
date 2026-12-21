@@ -659,6 +659,13 @@ body:has(.st4-isle.is-talk) .gi-atlas {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* 押して開いた帯は、題と補足を折り返して全文で出す（帯の下の元気の札に重なってよい。もう一度押すと1行に戻る） */
+.play-band.st4-band[data-open] .st4-band-h,
+.play-band.st4-band[data-open] .st4-band-t > span:first-child {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+}
 .st4-band-t {
   display: flex;
   gap: 6px;
@@ -692,6 +699,12 @@ body:has(.st4-isle.is-talk) .gi-atlas {
   width: 100%;
   min-height: 48px;
   text-align: left;
+}
+.st4-follow .lv4-btn .st4-follow-h {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink-2, #5b4a36);
 }
 .st4-follow .lv4-btn span {
   font-size: var(--fs-note);
