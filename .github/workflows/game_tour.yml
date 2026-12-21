@@ -454,7 +454,7 @@ jobs:
   text-play:
     if: ${{ github.event_name == 'pull_request' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.text != 'none') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 250
+    timeout-minutes: 300
     permissions:
       contents: write
       pull-requests: write
