@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { BUILT_AT, daysUntil } from "@/lib/nightly";
 import { phaseOf, upNext, type Ahead, type StayCard, type UpNext } from "@/lib/leadPlan";
 import { guidesForStay, type GuideSpan } from "@/lib/guideDay";
@@ -78,7 +78,13 @@ export default function NextUp({ guides, guideLabel, townLabel }: { guides: Guid
     return () => clearInterval(id);
   }, []);
 
-  const { here, next, plans } = view;
+  const { here, next, plans, later } = view;
+  /* **ガイドを持つ先の滞在だけ並べる。** 滞在の行は国を移るたびに増えるので、
+     ぜんぶ出すと「これから」が旅程表になる。ここに出す値打ちがあるのは、
+     **押す先がある**もの（＝ガイドの出来ている滞在）だけ（決定の記録 0101） */
+  const ahead = later
+    .map((s) => ({ stay: s, guides: guidesForStay(guides, s, "next", today ?? BUILT_AT) }))
+    .filter((x) => x.guides.length > 0);
   const [lead, ...rest] = plans;
   return (
     <section className="nextup">
@@ -106,6 +112,20 @@ export default function NextUp({ guides, guideLabel, townLabel }: { guides: Guid
           />
         </>
       )}
+      {ahead.map((x) => (
+        <Fragment key={`${x.stay.country}-${x.stay.from}`}>
+          <p className="nextup-eyebrow nextup-eyebrow2">そのあと</p>
+          <StayBlock
+            stay={x.stay}
+            role="next"
+            guides={x.guides}
+            label={guideLabel}
+            townLabel={townLabel}
+            today={today}
+            small
+          />
+        </Fragment>
+      ))}
       {lead && (
         <>
           <p className="nextup-eyebrow nextup-eyebrow2">日にちの決まった回</p>
