@@ -3072,7 +3072,9 @@ export function textHits(label, text) {
   if (textRuns(label).some((r) => [...r].some((_, k, cs) => k + 1 < cs.length && h.includes(cs[k] + cs[k + 1])))) return true;
   /* 末尾の動詞（漢字1字＋送りがな。「拾う」「揺する」）が帯に出れば当たる。どの手順にも出る動詞（話す・入る・行く・見る…）は数えない */
   const verb = /\p{Script=Han}\p{Script=Hiragana}{1,2}$/u.exec(String(label ?? "").trim())?.[0];
-  return !!verb && !VERB_STOP.has(verb) && h.includes(verb);
+  if (!verb || VERB_STOP.has(verb)) return false;
+  /* 送りがなが2字の動詞は、活用しても変わらない頭（「食べる」→「食べ」）で当てる（帯の「食べて」） */
+  return h.includes(verb.length === 3 ? verb.slice(0, 2) : verb);
 }
 
 /** 動詞だけでは当てない字（どの手順・どの建物にも出る） */
@@ -3845,8 +3847,12 @@ async function textPlay(t, route) {
       }
       continue;
     }
+    /* 話す手順（「（名前）と話す」）は、その人の名前の入った決めるボタンだけを押す。補足の「宿の台所にいます」は歩く先で、
+       そこにある建物のボタン（「宿の台所で料理する」）を押す字ではない */
+    const talkTo = /^(.+)と話す$/.exec(band.text ?? "")?.[1] ?? null;
+    const actOk = !talkTo || !s.act || s.act.includes(talkTo);
     /* 決めるボタン: 帯・補足の字に当たるか、補足が「下のボタン」を指す */
-    if (s.act && !s.actOff && (s.act === band.text || hit(s.act, text) || (/下のボタン/.test(hint0 ?? "") && tryOnce(`anywhere|${key}|${s.act}|${g}`, 3)))) {
+    if (actOk && s.act && !s.actOff && (s.act === band.text || hit(s.act, text) || (/下のボタン/.test(hint0 ?? "") && tryOnce(`anywhere|${key}|${s.act}|${g}`, 3)))) {
       await page.click(SEL.act, { timeout: 3000 }).catch(() => {});
       await sleep(t.pace ?? 1000);
       did(`決めるボタン「${s.act}」`);
