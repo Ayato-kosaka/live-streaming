@@ -575,6 +575,9 @@ export const SCENES = [
   /* 島の発展はメニューに置かず、各趣味の「島クエスト」タブ（VU-16・VU-23） */
   { id: "coop", label: "島の発展（クッキングの島クエストタブ）", states: ["existing"], do: [["tile", "cook"], ["wait", 800], ["tab", "島クエスト"], ["wait", 600], ["shot"]] },
   /* 買って、まだ受け取っていない品の「準備中」の行（VU-61 の注。名指ししたときだけ回す） */
+  /* 美食家 Lv1 の人のレシピ屋の美食家の棚と、美食家の画面の「レベルごとに増えるもの」（2026-12-21 の指摘。同じ料理が出るか。記録 #400） */
+  { id: "dish-shelf", label: "レシピ屋：美食家 Lv1 の人の美食家の料理の棚", accept: "#400", named: true, states: ["gourmet"], do: [["board", "recipe"], ["wait", 1200], ["sheetShots"]] },
+  { id: "dish-ladder", label: "美食家の画面：美食家 Lv1 の人のレベルごとに増えるもの", accept: "#400", named: true, states: ["gourmet"], do: [["board", "hobby:gourmet"], ["wait", 1200], ["sheetShots"]] },
   { id: "bought-recipe", label: "レシピ屋：買って受け取る前の品（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "recipe"], ["wait", 1200], ["sheetShots"]] },
   { id: "bought-kitchen", label: "宿の台所：買って受け取る前のレシピ（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "cook"], ["wait", 1200], ["sheetShots"]] },
   { id: "bought-station", label: "乗り場：買って受け取る前の行き先（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "travel"], ["wait", 1200], ["sheetShots"]] },
