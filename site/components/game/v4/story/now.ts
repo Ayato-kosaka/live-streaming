@@ -416,6 +416,41 @@ export function leadBand(lead: { food: string; verb: string | null; any: boolean
   return `${name(lead.food)}を${VERB_JA[lead.verb] ?? "拾う"}`;
 }
 
+/** 採れる言い方（補足の「〜できます」の形） */
+const CAN_JA: Readonly<Record<string, string>> = { pick: "拾えます", shake: "揺すれます", dig: "掘れます" };
+
+/**
+ * **帯の補足（足りない食材を採る）**（#1934・`docs/island-standards.md` §36.19「どこで・何を・いくつ」）。帯の字は「（食材）を
+ * （動き）」の1行だけなので、補足に、いくつ要るかと、どこで採るか（島の採集の場所の印のところ）を出す。前は採集の案内に替えた帯は
+ * 補足を出さず、第4話の料理の課題の「あまいものを拾う 2/10」で、字だけでは次に何をすればよいか分からなかった。
+ * 足りない食材と別のポイントを指すとき（`any`）は、そこで採ると空いた所に実りが出ることを言う（台所の板の `leadLine` と同じ）。
+ * 採れるポイントが1つも無いあいだ（待つ帯）は、待つ手順の補足と同じ言い方
+ * @param lead `gatherLead` の答え
+ * @param short `dishShort` の答え（足りない数）
+ * @param name 食材の名前
+ * @return 補足
+ */
+export function leadHint(
+  lead: { food: string; verb: string | null; need: string; any: boolean },
+  short: { short: readonly [string, number][] } | null | undefined,
+  name: (food: string) => string,
+): string {
+  if (!lead.verb) return "どこにいても待てます。待つあいだも島で遊べます";
+  const n = short?.short.find(([f]) => f === lead.need)?.[1] ?? 1;
+  const need = `${name(lead.need)}があと${n}つ要ります`;
+  if (!lead.any) return `${need}。島の採集の場所で${CAN_JA[lead.verb] ?? "拾えます"}（印のところ）`;
+  return `${need}。印のところで${name(lead.food)}を${VERB_JA[lead.verb] ?? "拾う"}と、空いた所に新しい実りが出ます`;
+}
+
+/** 元気が満タンで食べられないあいだの帯の補足（揺する・掘るのポイントへ案内する。`eatFull`） */
+export const FULL_HINT = "島の採集の場所でできます（印のところ）";
+
+/** 撮れる名所が0のあいだの帯「名所の布を外しに行く」の補足（布をかぶった名所の前で、決めるボタンが「布を外す」になる） */
+export const VEIL_HINT = "印のところの名所の前で「布を外す」を押す";
+
+/** 行ける街が1つのあいだの帯「レシピ屋で行き先を買う」の補足（レシピ屋の棚の名前。`RecipeShop4.tsx`） */
+export const TRIP_HINT = "レシピ屋の「旅歩きの行き先」の棚で買えます";
+
 /**
  * 台所の板の1行（足りない食材を採る）。帯と同じ1つを指す
  * @param lead `gatherLead` の答え
