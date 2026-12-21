@@ -433,35 +433,41 @@ const jst = (y, m, d, h, mi = 0) => new Date(Date.UTC(y, m - 1, d, h - 9, mi, 0)
 /* ==================================== 6. 出た国あての付箋が、書けるまま残っていない
 
    2026-11-20 に、北マケドニアあて（`north-macedonia`）が出た日（11-12）のあとも書けるままだったのを見つけた。
-   **出た日は国の表から導く**——歩いている国はつぎの国に入った日（`content/countries.ts` の `AHEAD_COUNTRIES` の
-   `entered`）、歩き終わった国は滞在の終わりの翌日（`COUNTRIES` の `stays` の `to`。境目の日は入った国が取る）。
+   **出た日は滞在の表から導く**——その国のいちばんあとの滞在の、**すぐつぎの滞在の `from`**
+   （`content/stays.ts`。境目の日は入った国が取る。歩き終わった国も歩いている国も同じ1本の式）。
    ここに日付を書き写さない（国を1つ越えた日に、ここだけ古い表で緑になる）。
-   **歩き終わった国も見る。** 2026-11-22 にアルバニア・北マケドニア・ブルガリアを `COUNTRIES` へ移したので、
-   `AHEAD_COUNTRIES` だけを見ていると、出た国あての3つが黙って確かめの外へ出る */
-const C = req(join(OUT, "countries.js"));
-const nextDay = (d) => new Date(Date.parse(`${d}T00:00:00Z`) + 86400_000).toISOString().slice(0, 10);
-const ahead = [...(C.AHEAD_COUNTRIES ?? [])]
-  .map((c) => ({ slug: c.slug, entered: c.entered }))
-  .sort((a, b) => a.entered.localeCompare(b.entered));
-const done = (C.COUNTRIES ?? []).flatMap((c) => {
-  const last = c.stays.map((s) => s.to).filter(Boolean).sort().at(-1);
-  return last ? [{ slug: c.slug, leftOn: nextDay(last) }] : [];
-});
-if (!done.length) nothing("国の表（`COUNTRIES`）から、閉じた滞在を1つも読めない");
-/* 同じ国に2回入る国（アルバニア。2回目はシュコドラ）は、歩き終わった1回目ではなく**あとの滞在の出た日**で見る
-   （宛先は2回目で開き直した。1回目の出た日に閉じていると読むと、開いている宛先が赤くなる） */
+   **`AHEAD_COUNTRIES` どうしで次を取らない。** 国の記録が在る国の滞在（アルバニアの2回目）は `AHEAD_COUNTRIES` に
+   入らないので、それを飛ばしてクロアチアの出た日をギリシャの着く日（12-28）と読み、クロアチアあてが閉じた
+   12-22 0:00（日本時間）から「まだ書けるはず」で赤くなった（2026-12-21 UTC の master の赤）。
+   同じ国に2回入る国（アルバニア）は、いちばんあとの滞在で見る（宛先は2回目で開き直した） */
 const STAYS_ALL = req(join(OUT, "stays.js")).STAYS ?? [];
-const reentered = new Set(done.filter((c) => STAYS_ALL.some((s) => s.country === c.slug && s.from >= c.leftOn)).map((c) => c.slug));
-const left = [...done.filter((c) => !reentered.has(c.slug)), ...ahead.slice(0, -1).map((c, i) => ({ ...c, leftOn: ahead[i + 1].entered }))].filter((c) => T.themeById(c.slug));
+if (!STAYS_ALL.length) nothing("滞在の表（`STAYS`）が読めない");
+const FROMS = STAYS_ALL.map((s) => s.from).filter(Boolean).sort();
+const lastFrom = new Map();
+for (const s of STAYS_ALL) if (!(lastFrom.get(s.country) >= s.from)) lastFrom.set(s.country, s.from);
+const left = [...lastFrom]
+  .map(([slug, from]) => ({ slug, leftOn: FROMS.find((f) => f > from) }))
+  .filter((c) => c.leftOn && T.themeById(c.slug));
 if (left.length === 0) nothing("出た国のうち、付箋の宛先を持つ国が1つも無い");
+const prevDay = (d) => new Date(Date.parse(`${d}T00:00:00Z`) - 86400_000).toISOString().slice(0, 10);
 for (const c of left) {
   const [y, m, d] = c.leftOn.split("-").map(Number);
   const t = T.themeById(c.slug);
   check(`出た国あて（${c.slug}）は、出た日（${c.leftOn}）の 0:00（日本時間）から書けない`, isOpenTheme(t, jst(y, m, d, 0, 0)) === false);
+  /* 移動の日（前の国を出て、つぎの国に着く前の日。アルバニア 12/27 → アテネ 12/28）に閉じるのはよい。
+     それより早く閉じると、まだ居る国あてに書けない */
+  check(
+    `出た国あて（${c.slug}）の閉じる日は、出た日の前日（${prevDay(c.leftOn)}）より早くない`,
+    !t.closesOn || t.closesOn >= prevDay(c.leftOn),
+    `closesOn=${t.closesOn}`,
+  );
   /* 出る日が先（滞在の表に先の `to` を置いた日。2026-12-02 のルーマニア → 12-05）のあいだは、まだ書ける。
-     「きょうも書けない」を日付なしで言うと、出る日の前から赤くなる */
-  const gone = TODAY.getTime() >= jst(y, m, d, 0, 0).getTime();
-  check(`出た国あて（${c.slug}）は、${gone ? "きょうも書けない" : `出る日（${c.leftOn}）の前なので、きょうはまだ書ける`}`, isOpenTheme(t, TODAY) === !gone);
+     「きょうも書けない」を日付なしで言うと、出る日の前から赤くなる。閉じる日（`closesOn`）が移動の日で
+     出た日より早いなら、そちらで閉じる */
+  const shut = t.closesOn && t.closesOn < c.leftOn ? t.closesOn : c.leftOn;
+  const [sy, sm, sd] = shut.split("-").map(Number);
+  const gone = TODAY.getTime() >= jst(sy, sm, sd, 0, 0).getTime();
+  check(`出た国あて（${c.slug}）は、${gone ? "きょうも書けない" : `閉じる日（${shut}）の前なので、きょうはまだ書ける`}`, isOpenTheme(t, TODAY) === !gone);
 }
 /* 対照: 閉じる日を外した写しなら、出た日のあとも書ける（上の確かめが、閉じる日を本当に見ている） */
 {
