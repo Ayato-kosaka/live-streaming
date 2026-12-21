@@ -276,7 +276,7 @@ describe("7. ピポの動きは城のくじ（castleBrain）そのまま", () =>
   });
 });
 
-describe("8. 貯金箱の字（あやと 2026-12-21「文字が何の目標なのかっていう文字がちょっと見にくい」。docs/island-misses.md #401）", () => {
+describe("8. 貯金箱の字（あやと 2026-12-21「文字が何の目標なのかっていう文字がちょっと見にくい」。docs/island-misses.md #1936）", () => {
   const SRC = readFileSync(join(__dirname, "../season/bank/XmasBank.tsx"), "utf-8");
   const CASTLE_SRC = readFileSync(join(__dirname, "../season/bank/CastleBank.tsx"), "utf-8");
   /** 役（amount / target / label）の字の要素の、開きタグから閉じタグまで */
