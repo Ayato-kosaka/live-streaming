@@ -575,9 +575,9 @@ export const SCENES = [
   /* 島の発展はメニューに置かず、各趣味の「島クエスト」タブ（VU-16・VU-23） */
   { id: "coop", label: "島の発展（クッキングの島クエストタブ）", states: ["existing"], do: [["tile", "cook"], ["wait", 800], ["tab", "島クエスト"], ["wait", 600], ["shot"]] },
   /* 買って、まだ受け取っていない品の「準備中」の行（VU-61 の注。名指ししたときだけ回す） */
-  /* 美食家 Lv1 の人のレシピ屋の美食家の棚と、美食家の画面の「レベルごとに増えるもの」（2026-12-21 の指摘。同じ料理が出るか。記録 #400） */
-  { id: "dish-shelf", label: "レシピ屋：美食家 Lv1 の人の美食家の料理の棚", accept: "#400", named: true, states: ["gourmet"], do: [["board", "recipe"], ["wait", 1200], ["sheetShots"]] },
-  { id: "dish-ladder", label: "美食家の画面：美食家 Lv1 の人のレベルごとに増えるもの", accept: "#400", named: true, states: ["gourmet"], do: [["board", "hobby:gourmet"], ["wait", 1200], ["sheetShots"]] },
+  /* 美食家 Lv1 の人のレシピ屋の美食家の棚と、美食家の画面の「レベルごとに増えるもの」（2026-12-21 の指摘。同じ料理が出るか。記録 #401） */
+  { id: "dish-shelf", label: "レシピ屋：美食家 Lv1 の人の美食家の料理の棚", accept: "#401", named: true, states: ["gourmet"], do: [["board", "recipe"], ["wait", 1200], ["sheetShots"]] },
+  { id: "dish-ladder", label: "美食家の画面：美食家 Lv1 の人のレベルごとに増えるもの", accept: "#401", named: true, states: ["gourmet"], do: [["board", "hobby:gourmet"], ["wait", 1200], ["sheetShots"]] },
   { id: "bought-recipe", label: "レシピ屋：買って受け取る前の品（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "recipe"], ["wait", 1200], ["sheetShots"]] },
   { id: "bought-kitchen", label: "宿の台所：買って受け取る前のレシピ（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "cook"], ["wait", 1200], ["sheetShots"]] },
   { id: "bought-station", label: "乗り場：買って受け取る前の行き先（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "travel"], ["wait", 1200], ["sheetShots"]] },
@@ -3226,6 +3226,7 @@ async function textLook(page) {
             follow: [...story.querySelectorAll("button[data-follow]")].map((b) => ({ text: tx(b), on: b.getAttribute("aria-pressed") === "true" })),
             choices: [...story.querySelectorAll(".st4-choices button:not(:disabled)")].length,
             gold: [...story.querySelectorAll("button.is-gold:not(:disabled)")].map((b) => tx(b)),
+            body: (story.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 200),
             wait: [...story.querySelectorAll(".st4-left:not(.is-ready)")].some(vis),
             left: tx(story.querySelector(".st4-left:not(.is-ready) b")),
           }
@@ -3413,6 +3414,8 @@ async function textPlay(t, route) {
   /* 行き方の場所の名前（画面の一覧から読む） */
   let places = [];
   const tries = new Map();
+  /** 押しても進まなかった物語の板の、帯の鍵と進み（`storygold` を使い切って閉じたもの） */
+  const shut = new Set();
   const tryOnce = (k, n = 1) => {
     const c = tries.get(k) ?? 0;
     if (c >= n) return false;
@@ -3438,7 +3441,9 @@ async function textPlay(t, route) {
   let waitMs = 0;
   let lastTick = Date.now();
   let anchor = null;
-  const progress = (me) => JSON.stringify([me?.story?.step?.step ?? null, me?.story?.done ?? [], (me?.story?.open ?? []).map((x) => x.step), me?.intro?.done ?? null, me?.coins ?? null]);
+  /* 回数の手順（第4話の料理 10 回）の数も入れる。入れないと、1回ごとに同じ帯に戻るたびに「1回だけ試す」を使い切り、
+     3回目の料理で台所へ行けなくなった（字だけのプレイ 2026-12-21 #1934） */
+  const progress = (me) => JSON.stringify([me?.story?.step?.step ?? null, me?.story?.step?.progress?.n ?? null, me?.story?.done ?? [], (me?.story?.open ?? []).map((x) => x.step), me?.intro?.done ?? null, me?.coins ?? null]);
   const did = (what) => {
     tp.acts.push(`${sec()}秒 ${what}`);
     if (tp.acts.length > 400) tp.acts.shift();
@@ -3575,10 +3580,20 @@ async function textPlay(t, route) {
         did("3択を選ぶ");
         continue;
       }
-      if (s.story.gold.length) {
+      /* 同じ板の同じ字の金のボタンを、口の進みが変わらないまま押し続けない（品がそろっていない「小麦を2つそろえる」は、押すと
+         「市場か売店で買ってから」と断るだけで板が残る。遊ぶ人と同じく、3回で板を閉じて帯の字に戻る。字だけのプレイ 2026-12-21 #1934） */
+      if (s.story.gold.length && tryOnce(`storygold|${s.story.body}|${s.story.gold[0]}|${g}`, 3)) {
         await page.click(SEL.storyGo, { timeout: 3000 }).catch(() => {});
         await sleep(t.pace ?? 800);
         did(`物語の板「${s.story.gold[0]}」`);
+        continue;
+      }
+      if (s.story.gold.length && !s.story.wait) {
+        /* 押しても進まなかった板。決めるボタンがこの板を開き直すだけなら、同じ進みのあいだは押さない（下の `shut`） */
+        shut.add(`${lastKey}|${g}`);
+        await page.keyboard.press("Escape");
+        await sleep(500);
+        did(`物語の板「${s.story.gold[0]}」が進まないので閉じる`);
         continue;
       }
       if (s.story.wait) {
@@ -3769,7 +3784,9 @@ async function textPlay(t, route) {
         }
       }
       /* 島民レベルの選ぶ段: 帯に名前が出ている趣味を選ぶ */
-      const pk = sh.picks.find((p) => !p.on && hit(p.text, text)) ?? (sh.picks.length && !sh.picks.some((p) => p.on) && /選/.test(text) ? sh.picks[0] : null);
+      /* 1つ選んだら選び直さない（帯が2つの名前を出すと、2つ目へ選び直していた。遊ぶ人と同じく、先に読んだ方を選ぶ） */
+      const none = !sh.picks.some((p) => p.on);
+      const pk = none ? sh.picks.find((p) => hit(p.text, text)) ?? (sh.picks.length && /選/.test(text) ? sh.picks[0] : null) : null;
       if (pk && tryOnce(`pick|${sk}`, 2)) {
         await pressText(page, SEL.sheet, "pick", pk.text);
         await sleep(800);
@@ -3784,8 +3801,18 @@ async function textPlay(t, route) {
         did(`タブ「${tab.text}」`);
         continue;
       }
-      /* ボタン: 帯・補足の字に当たるボタン（閉じる・戻るは除く） */
-      const btn = sh.buttons.find((b) => !b.off && b.text && !/とじる|閉じる|戻る|もどる|物語を見る/.test(b.text) && hit(b.text, text));
+      /* 選ぶ段で選んだ品の名前が入ったボタン（「美食家を始める」）を先に押す */
+      const picked = sh.picks.find((p) => p.on);
+      const startBtn = picked ? sh.buttons.find((b) => !b.off && b.text && b.text !== picked.text && b.text.includes(picked.text)) : null;
+      if (startBtn && tryOnce(`start|${sk}|${startBtn.text}`, 2)) {
+        await pressText(page, SEL.sheet, "button", startBtn.text);
+        await sleep(1000);
+        did(`板のボタン「${startBtn.text}」`);
+        continue;
+      }
+      /* ボタン: 帯・補足の字に当たるボタン（閉じる・戻る・板の中のページ送りは除く。「前のレベル」は補足の「島民レベル」の字に当たるが、
+         選ぶ段から離れるだけ。字だけのプレイ 2026-12-21 #1934） */
+      const btn = sh.buttons.find((b) => !b.off && b.text && !/とじる|閉じる|戻る|もどる|物語を見る|^前の|^次の/.test(b.text) && hit(b.text, text));
       if (btn && tryOnce(`btn|${sk}|${btn.text}`, 2)) {
         await pressText(page, SEL.sheet, "button", btn.text);
         await sleep(1000);
@@ -3803,7 +3830,8 @@ async function textPlay(t, route) {
         }
       }
       /* 帰ってきた・できあがったものの「受け取る」は、いつ押しても先へ進む */
-      const take = sh.buttons.find((b) => !b.off && /受け取る/.test(b.text));
+      /* 「コインを受け取った」（編集所の仕上がりの札）も同じ（押さないと札が残って止まった。字だけのプレイ 2026-12-21 #1934） */
+      const take = sh.buttons.find((b) => !b.off && /受け取(る|った)/.test(b.text));
       if (take && tryOnce(`take|${sk}|${take.text}`, 2)) {
         await pressText(page, SEL.sheet, "button", take.text);
         await sleep(1200);
@@ -3962,7 +3990,17 @@ async function textPlay(t, route) {
     const pressLabel = /「([^」]+)」を(?:\d+回)?押す/.exec(hint0 ?? "")?.[1] ?? null;
     const actOk = (!talkTo || !s.act || s.act.includes(talkTo)) && (!pressLabel || !s.act || s.act.includes(pressLabel));
     /* 決めるボタン: 帯・補足の字に当たるか、補足が「下のボタン」を指す */
-    if (actOk && s.act && !s.actOff && (s.act === band.text || hit(s.act, text) || (/下のボタン/.test(hint0 ?? "") && tryOnce(`anywhere|${key}|${s.act}|${g}`, 3)))) {
+    /* 押しても進まなかった物語の板（品がそろっていない「小麦を2つそろえる」）を開き直すだけの決めるボタンは、同じ進みのあいだ押さない */
+    const reopen = s.act === band.text && shut.has(`${key}|${g}`);
+    /* 島の外の面へ出るボタン（「作った料理へ」「配信へ」「歩いた国へ」）は、字が少し当たっただけでは押さない。帯の
+       「宿のみんなに、料理をふるまう」の「料理」で「作った料理へ」を押し、スタンプ帳の面へ出て止まった（字だけのプレイ 2026-12-21 #1934） */
+    const exit = /へ$/.test(s.act ?? "") && s.act !== band.text;
+    /* 帯が名指す場所と別の場所のボタン（帯「料理通りの店へ行く」のときの「宿の台所で料理する」）は、「料理」の字が当たっても押さない
+       （字だけのプレイ 2026-12-21 #1934。台所の板に入って出る、を繰り返した） */
+    const bandPlace = placeIn(band.text, places);
+    const actPlace = placeIn(s.act, places);
+    const elsewhere = !!bandPlace && !!actPlace && !bandPlace.includes(actPlace) && !actPlace.includes(bandPlace) && s.act !== band.text;
+    if (actOk && !reopen && !exit && !elsewhere && s.act && !s.actOff && (s.act === band.text || hit(s.act, text) || text.includes(`「${s.act}」`) || (/下のボタン/.test(hint0 ?? "") && tryOnce(`anywhere|${key}|${s.act}|${g}`, 3)))) {
       await page.click(SEL.act, { timeout: 3000 }).catch(() => {});
       await sleep(t.pace ?? 1000);
       did(`決めるボタン「${s.act}」`);
@@ -4011,6 +4049,12 @@ async function textPlay(t, route) {
     if (s.auto && tryOnce(`autoAny|${key}|${g}`, 4)) {
       await walkAuto();
       did("字に当たるボタンが無いので「自動で歩く」");
+      continue;
+    }
+    /* 「自動で歩く」で歩いている途中（主人公が動いている）は、押すものが無くても選べないに数えない。遠い採集の場所から台所までは
+       30回（約20秒）を超えて歩く（字だけのプレイ 2026-12-21 #1934）。動かないまま続けば、止まりの時計（`stallOf`）が止まりにする */
+    if (tick - idleFrom < 3000) {
+      await sleep(700);
       continue;
     }
     blind += 1;

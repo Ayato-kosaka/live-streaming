@@ -28,6 +28,7 @@
 | `pending` | (h) F-014 が、画の「確認中」の行（1次の原稿。spec の visual に「確認中」）に当たったら △。why が「回に無い:」で始まれば（その回に無い画を当てにしている）✕ のまま。確認中でない行の F-014 は ✕（2026-11-04） |
 | `cli` | 終了コード: 通る 0・落ちる 1・形が違う 2 |
 | `after` | (m) 題の答え（15行目）の次が反応・味・説明・数・前置きなら、次の行（16行目）を △（✕ にはしない）。出来事・引っ張り・問い・締めなら出さない。答えのすぐあとが締め（20行の控えは 19行目の問い → アーカイブ）なら出さない。答えが無い（0）なら見ない。範囲の外の行は崩れ（#1403） |
+| `pull` | (n) 行ごとの次が気になるか（`pull`、0〜10）が 5 以下の行を ✕、6（あやとの今の60点）を △、7 以上は何も出さない。題を読む1行目も数え、締め（20行の控えは 19・20行目）は数えない。数が原稿と違えば崩れ（2026-12-21、帳面 F-070） |
 | `idle` | (l) 題の直後から締めの2行前までに、開け閉め（`turn`）の「-」が2行続いたら2行目を ✕。1行おきは通す。題の行・締めの手前・締め（20行の控えは 18〜20行目）は数えない。【あやと】の行は △。数が原稿と違えば崩れ（2026-11-25 #1403） |
 | `focaccia` | フォカッチャの下書き（あやと「台本の品質が悪い」#1014）は、添削の時点（2026-10-23:6354242835）の決まりでも、批評役が何も挙げなくても lint の T-READ（1行目）・L-NEXT（21行目）で落ちる。あやとの添削版は同じ時点で lint の ✕ 0（日付だけにすると夕方の規則まで当たる）。批評役の (h) F-047 は ✕ |
 """
@@ -111,6 +112,14 @@ CUTS = {
     "idle_end": ("critic_gate.py", "        last = lint_mod.closing_index(c.lines) - 2\n", "        last = n\n", {"idle"},
                  "締めと、その手前の行まで数える"),
     "idle_count": ("critic_gate.py", "    if len(tn) != n:\n", "    if False:\n", {"idle"}, "turn の数を見ない"),
+    # ---- 2026-12-21（#1403 の書き置き、帳面 F-070 の3回目）: (n) 行ごとの「次が気になるか」 ----
+    "pull_fail": ("critic_gate.py", "            if pl[i - 1] <= PULL_FAIL:\n", "            if False:\n", {"pull"}, "5/10 以下の行を通す"),
+    "pull_look": ("critic_gate.py", "            elif pl[i - 1] == PULL_LOOK:\n", "            elif False:\n", {"pull"}, "6/10 の行を △ に出さない"),
+    "pull_end": ("critic_gate.py", "        for i in range(1, lint_mod.closing_index(c.lines)):\n            if pl", "        for i in range(1, n + 1):\n            if pl",
+                 {"pull"}, "締めの行まで数える"),
+    "pull_title": ("critic_gate.py", "        for i in range(1, lint_mod.closing_index(c.lines)):\n            if pl", "        for i in range(2, lint_mod.closing_index(c.lines)):\n            if pl",
+                   {"pull"}, "題を読む1行目（フック）を数えない"),
+    "pull_count": ("critic_gate.py", "    if len(pl) != n:\n", "    if False:\n", {"pull"}, "pull の数を見ない"),
 }
 
 
@@ -131,7 +140,7 @@ def base(n=20) -> dict:
     """何にも当たらない批評役の JSON（20行・全部4・約束のカードを全部当てた）。"""
     return {"scores": dict.fromkeys(SK, 4), "score_why": dict.fromkeys(SK, ""), "checked": list(CARD_IDS),
             "alone": [{"line": i, "ok": True, "why": ""} for i in range(1, n + 1)], "outsider": [],
-            "tsunagi": ["題"] + ["足"] * (n - 3) + ["締", "締"], "turn": ["o"] * n, "questions": [], "turns": [],
+            "tsunagi": ["題"] + ["足"] * (n - 3) + ["締", "締"], "turn": ["o"] * n, "pull": [8] * n, "questions": [], "turns": [],
             "numbers": [], "after": {"line": 0, "next": "無し", "why": ""}, "ledger": [], "leave": [], "fixes": [], "verdict": "通る"}
 
 
@@ -163,6 +172,9 @@ def leg_shape(G):
     del no_turn["turn"]
     old_a = with_(scores={**dict.fromkeys("abcdef", 4)}, score_why=dict.fromkeys("abcdef", ""))
     bad_turn = with_(turn=["o", "x"] + ["o"] * 18)
+    no_pull = base()
+    del no_pull["pull"]
+    bad_pull = with_(pull=[8, 11] + [8] * 18)
     bad_enum = with_(tsunagi=["題", "飛"] + ["足"] * 18)
     extra = with_(note="長い説明")
     return [("決まりの形の JSON は通る", ok),
@@ -171,6 +183,8 @@ def leg_shape(G):
             ("turn（(l) 行ごとの開け閉め。2026-11-25）が無ければ崩れ", bool(G.check_shape(no_turn, schema))),
             ("点が前の形（a1・a2 に分けていない a）なら崩れ", bool(G.check_shape(old_a, schema))),
             ("turn に「x」（o・c・oc・- のどれでもない）があれば崩れ", bool(G.check_shape(bad_turn, schema))),
+            ("pull（(n) 行ごとの次が気になるか。2026-12-21）が無い・11（0〜10 の外）があれば崩れ",
+             bool(G.check_shape(no_pull, schema)) and bool(G.check_shape(bad_pull, schema))),
             ("つなぎに「飛」（enum に無い字）があれば崩れ", bool(G.check_shape(bad_enum, schema))),
             ("決まりに無い鍵（note）があれば崩れ", bool(G.check_shape(extra, schema)))]
 
@@ -255,6 +269,21 @@ def leg_checked(G):
             ("帳面の外の約束 X2 の当たりも ✕（カードに無い ID の △ にしない）", [x[1] for x in own["fail"]] == ["(h) X2"])]
 
 
+def leg_pull(G):
+    """(n) 行ごとの「次が気になるか」（0〜10）。5以下は ✕・6は △・7以上は通す。1行目から締めの手前まで（2026-12-21、F-070）。"""
+    def at(**pos):
+        p = [8] * 20
+        for k, v in pos.items():
+            p[int(k[1:]) - 1] = v
+        return run(G, with_(pull=p))
+    low, six, title = at(l7=5), at(l7=6), at(l1=3)
+    end = at(l19=2, l20=0)
+    return [("7行目が 5/10 なら ✕", [(x[0], x[1]) for x in low["fail"]] == [(7, "(n) 次が気になる")]),
+            ("6/10（いまの60点）は △ だけ", not six["fail"] and [(x[0], x[1]) for x in six["look"]] == [(7, "(n) 次が気になる")]),
+            ("題を読む1行目（フック）も数える", [x[0] for x in title["fail"]] == [1]),
+            ("締めの問い（19行目）とアーカイブ（20行目）は数えない", not end["fail"] and not end["look"]),
+            ("7以上は何も出さない", not run(G, base())["fail"] and not run(G, base())["look"]),
+            ("数が原稿と違えば崩れ", bool(run(G, with_(pull=[8] * 19))["bad"]))]
 def leg_numbers(G):
     return [("前の声に無い数（15行目）を ✕", [x[0] for x in fails(G, with_(numbers=[{"line": 15, "said_before": False}]))] == [15]),
             ("前に言った数は通す", not fails(G, with_(numbers=[{"line": 15, "said_before": True}])))]
@@ -399,7 +428,7 @@ LEGS = {
     "shape": leg_shape, "count": leg_count, "jump": leg_jump, "question": leg_question, "cancel": leg_cancel,
     "outsider": leg_outsider, "alone": leg_alone, "checked": leg_checked, "numbers": leg_numbers, "ledger": leg_ledger, "scores": leg_scores, "ayato": leg_ayato,
     "i_side": leg_i_side, "pending": leg_pending, "as_of": leg_as_of, "cli": leg_cli, "focaccia": leg_focaccia,
-    "after": leg_after, "idle": leg_idle,
+    "after": leg_after, "idle": leg_idle, "pull": leg_pull,
 }
 
 if __name__ == "__main__":

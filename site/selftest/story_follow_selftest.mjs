@@ -15,9 +15,10 @@
  *  3. entered  建物の板を開くと、その建物が行き先の歩く手順（帯に出ていない物語のものも）を済ませる。済ませたあとに板を閉じない
  *  4. own      要る食材が全部そろった品をそろえる手順だけを、押さなくても進める
  *  5. table    全部の物語の全部の手順で、帯の字と補足に「どこで・何を・いくつ（押す回数・品の数）」が在る。
- *              品をそろえる手順は「小麦 0/2（売店で買う・拾う）」の形
+ *              品をそろえる手順は「小麦 0/2（売店で買う・拾う）」の形。採集・満腹・名所・旅の案内に替えた帯の補足も（#1934）
  *  6. book     図鑑とレシピ屋の準備中の行に「物語を見る」が在り、押すと追う物語にして島に戻る
- *  7. wired    島の画面が追う物語を口の欄に足し、物語の層が帯を押すと一覧を出し、入った建物・そろった品で手順を送る
+ *  7. wired    島の画面が追う物語を口の欄に足し、物語の層が帯を押すと一覧を出し、入った建物・そろった品で手順を送る。
+ *              案内に替えた帯にも補足を出し、行き方で引いた別の道が着いて消えたら帯の印を引き直す（#1934）
  *
  * ## 対照（わざと壊すと、その足だけが落ちる）
  *
@@ -73,6 +74,8 @@ const CONTROLS = [
   ["table-tap", "table", HINT, 'return s.taps > 1 ? `${at}「${s.label}」を${s.taps}回押す` : `${at}「${s.label}」を押す`;', "return null;"],
   ["table-own", "table", HINT, "const got = `${name(x.food)} ${Math.min(x.have, x.n)}/${x.n}`;", "const got = name(x.food);"],
   ["table-store", "table", SCRIPT, 'act: "売店に入る"', 'act: "売店に寄る"'],
+  /* 採集の案内に替えた帯の補足が、いくつ・どこでを出さない（#1934） */
+  ["table-lead", "table", NOWTS, "  if (!lead.any) return `あと${n}つ。印の所で${CAN_JA[lead.verb] ?? \"拾えます\"}`;", "  if (!lead.any) return \"\";"],
   /* 図鑑に準備中の行が無い・「物語を見る」が追う物語にしない */
   ["book-row", "book", "HobbyBook4.tsx", '<Bought4 rows={bought} label="準備中" onStory={onStory} />', ""],
   ["book-follow", "book", "Hobby4.tsx", "writeFollow(story);\n              close();", "close();"],
@@ -81,6 +84,10 @@ const CONTROLS = [
   ["wired-isle", "wired", "Isle4.tsx", "const story = withFollow(view0?.story, follow);", "const story = view0?.story;"],
   ["wired-band", "wired", "Layer4.tsx", 'open({ kind: "follow" })', "setRouteN((n) => n + 1)"],
   ["wired-enter", "wired", "Layer4.tsx", "const entered = story && board !== null ? enteredGo(story, board) : null;", "const entered = null as StepNow | null;"],
+  /* 採集・満腹・名所・旅の案内に替えた帯に補足を出さない・行き方の別の道が着いて消えても印を引き直さない（#1934） */
+  ["wired-sub", "wired", "Layer4.tsx", "const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;", "const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : null;"],
+  ["wired-list", "wired", "Layer4.tsx", "    if (sub && c.id === subbed) return sub.hint;\n", ""],
+  ["wired-reroute", "wired", "Layer4.tsx", "    setRouteN((n) => n + 1);\n  }, [routing]);", "  }, [routing]);"],
   ["wired-own", "wired", "Layer4.tsx", "const ownSt = story && near && board === null && !shown ? ownReady(story) : null;", "const ownSt = null as StepNow | null;"],
 ];
 
@@ -154,7 +161,7 @@ async function build(ctl) {
 
 const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'])\/\/.*$/gm, "$1");
 const NOW = Date.UTC(2026, 11, 21, 3, 0, 0);
-const FOODS = { flour: "小麦", tomato: "トマト", milk: "ミルクとチーズ", olive: "オリーブ", spice: "スパイス", chicken: "鶏肉" };
+const FOODS = { honey: "あまいもの", flour: "小麦", tomato: "トマト", milk: "ミルクとチーズ", olive: "オリーブ", spice: "スパイス", chicken: "鶏肉" };
 const name = (f) => FOODS[f] ?? f;
 
 /** 第4話の料理の回数のあいだに、マルゲリータ（いま「売店に入る」）とクリームシチュー（いま「フレッドと話す」）を買った人 */
@@ -249,6 +256,13 @@ function check(m, text) {
     const bread = m.hintOf({ chapter: "recipe:hottarakashi-bread", step: "own:flour:2", until: null, needs: [{ food: "flour", n: 2, have: 0, at: ["store", "pick"] }] }, { name, now: NOW });
     ok("table", bread === "小麦 0/2（売店で買う・拾う）", `パンの小麦の補足が「${bread}」`);
     ok("table", m.actOf({ chapter: "c7", step: "go:store", until: null }) === "売店に入る", "「売店に寄る」のまま（着いたあと何をするかが読めない）");
+    /* 帯を採集・満腹・名所・旅の案内に替えたときの補足（#1934。第4話の料理の課題の「あまいものを拾う 2/10」に補足が無かった） */
+    const lh = m.leadHint({ food: "honey", verb: "pick", need: "honey", any: false }, { short: [["honey", 1]] }, name);
+    ok("table", /印の所/.test(lh) && /あと1つ/.test(lh) && /拾/.test(lh), `採集の案内の帯の補足が「${lh}」（どこで・いくつが無い）`);
+    const la = m.leadHint({ food: "tomato", verb: "pick", need: "honey", any: true }, { short: [["flour", 1], ["honey", 2]] }, name);
+    ok("table", /あまいものあと2つ/.test(la) && /印/.test(la), `別の実りを指す帯の補足が「${la}」`);
+    ok("table", lh.length <= 14 && la.length <= 18, `採集の案内の帯の補足が長く、スマホ縦の1行で切れる（${lh.length}字・${la.length}字）`);
+    ok("table", PLACE.test(m.FULL_HINT) && PLACE.test(m.TRIP_HINT) && /「布を外す」を押す/.test(m.VEIL_HINT), "満腹・旅・名所の案内の帯の補足に、どこでが無い");
   }
 
   /* 6. book */
@@ -272,6 +286,9 @@ function check(m, text) {
     ok("wired", l.includes("const entered = story && board !== null ? enteredGo(story, board) : null;"), "建物に入っても、歩く手順を送らない");
     ok("wired", l.includes("const ownSt = story && near && board === null && !shown ? ownReady(story) : null;"), "品がそろっても、品をそろえる手順を送らない");
     ok("wired", l.includes('{bandHint ? <small className="st4-band-h">{bandHint}</small> : null}'), "帯に補足が出ない");
+    ok("wired", l.includes("const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;") && l.includes("hint: leadHint(lead, short, hintOpt.name)"), "採集の案内に替えた帯に、補足が出ない");
+    ok("wired", l.includes("followChoices(story, bandSt).map((c) => (sub && c.id === subbed ? { ...c, act: sub.text } : c))") && l.includes("if (sub && c.id === subbed) return sub.hint;"), "帯を案内に替えたのに、一覧の行が台本の字・補足のまま（帯と食い違う）");
+    ok("wired", /if \(was === null \|\| was === mine\.current \|\| !routed\.current \|\| !aimRef\.current\) return;\s*setRouteN\(\(n\) => n \+ 1\);/.test(l) && i.includes("routing: route?.id ?? null,"), "行き方で引いた別の道が着いて消えても、帯の印を引き直さない");
   }
   return bad;
 }
