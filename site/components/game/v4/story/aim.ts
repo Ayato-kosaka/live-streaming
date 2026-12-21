@@ -489,6 +489,25 @@ export type Want =
   /** 物語の先生の、終えた会話の最後の1行 */
   | { kind: "recall"; who: Who; line: Line };
 
+/**
+ * **左上の帯を押せば始められる手順か**（どこでもできる物語の操作。VU-66 の注）。思い出・受け取る・品をそろえる・待ち終えた待つ・
+ * 行き先の無い押す・画面を開く。決めるボタンは、遊び場の前では遊び場の、住人のそばでは「話す」のものになる（`isleOrder`）ので、
+ * 補足の「どこでも、下のボタンから」は言ったとおりにならなかった（字だけの通しのプレイ 2026-12-21。宿の台所の前で
+ * 「レシピを受け取る」を読むと、下のボタンは「宿の台所で料理する」）。帯はいつも同じ所にあるので、帯を押して始められるようにする
+ * @param st 手順
+ * @param here いまのようす（押す手順の行き先を引く）
+ * @param done 終えた章
+ * @param now いま（待つ手順の締め切りと比べる）
+ * @return 帯から始められるか
+ */
+export function bandStarts(st: StepNow, here: Pick<Here, "district" | "points">, done: readonly string[] = [], now: number = Date.now()): boolean {
+  const k = kindOf(st.step);
+  if (k === "memory" || k === "reward" || k === "own" || k === "open") return true;
+  if (k === "wait") return st.until !== null && st.until <= now;
+  if (k === "tap") return aimOf(st, here, done) === null;
+  return false;
+}
+
 /** 遊び場の前でも借りる手順（1回で済み、物語の板からしかできない） */
 const STRONG = new Set<StepScript["kind"]>(["memory", "reward", "quiz", "tap"]);
 /** 遊び場の前では借りない手順（長く続く・メニューからも開ける） */

@@ -7,7 +7,7 @@
  *     node site/selftest/story_follow_selftest.mjs
  *     BREAK=band-follow node site/selftest/story_follow_selftest.mjs   # 守りを1つ外した写しで回す → 1
  *
- * ## 何を見ているか（足は7本）
+ * ## 何を見ているか（足は10本）
  *
  *  1. band     追う物語を選ぶと、帯の手順がその物語のいまの手順になる。選ばない・終えた物語を選んでいるときは今までどおり
  *              （メインの章が先）
@@ -19,6 +19,12 @@
  *  6. book     図鑑とレシピ屋の準備中の行に「物語を見る」が在り、押すと追う物語にして島に戻る
  *  7. wired    島の画面が追う物語を口の欄に足し、物語の層が帯を押すと一覧を出し、入った建物・そろった品で手順を送る。
  *              案内に替えた帯にも補足を出し、行き方で引いた別の道が着いて消えたら帯の印を引き直す（#1934）
+ *  8. press    どこでもできる手順（思い出・受け取る…）は、帯を押せば始まり、補足もそう言う（「下のボタンから」と言わない。
+ *              下のボタンは遊び場の前では遊び場の、住人のそばでは「話す」のもの。字だけの通しのプレイ 2026-12-21）。
+ *              一覧の行を押しても始まる。図鑑の行は「物語を見る」から言う
+ *  9. landmark 名所が1つも建っていない島で撮る手順のあいだ、帯の補足が、なぜ進まないかと進みの見どころを言う（VS-14）
+ * 10. home     帰ってきた旅（帰る時刻を過ぎた旅を含む）を数え、島の知らせの1行と、乗り場の前の「帰った旅を受け取る」で言う
+ *              （本番で、帰った旅を受け取っていない人が遊んだ10人中6人いた。2026-12-21）
  *
  * ## 対照（わざと壊すと、その足だけが落ちる）
  *
@@ -52,7 +58,8 @@ const FOLLOW = "v4/story/follow.ts";
 const HINT = "v4/story/hint.ts";
 const NOWTS = "v4/story/now.ts";
 const SCRIPT = "v4/story/script.ts";
-const TS_FILES = [AIM, FOLLOW, HINT, NOWTS, SCRIPT];
+const SIGNS = "v4/signs4.ts";
+const TS_FILES = [AIM, FOLLOW, HINT, NOWTS, SCRIPT, SIGNS];
 const TS_SRC = Object.fromEntries(TS_FILES.map((f) => [f, readFileSync(join(GAME, f), "utf8")]));
 
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
@@ -85,13 +92,26 @@ const CONTROLS = [
   ["wired-band", "wired", "Layer4.tsx", 'open({ kind: "follow" })', "setRouteN((n) => n + 1)"],
   ["wired-enter", "wired", "Layer4.tsx", "const entered = story && board !== null ? enteredGo(story, board) : null;", "const entered = null as StepNow | null;"],
   /* 採集・満腹・名所・旅の案内に替えた帯に補足を出さない・行き方の別の道が着いて消えても印を引き直さない（#1934） */
-  ["wired-sub", "wired", "Layer4.tsx", "const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;", "const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : null;"],
+  ["wired-sub", "wired", "Layer4.tsx", " : band && sub ? sub.hint : null;", " : null;"],
   ["wired-list", "wired", "Layer4.tsx", "    if (sub && c.id === subbed) return sub.hint;\n", ""],
   ["wired-reroute", "wired", "Layer4.tsx", "    setRouteN((n) => n + 1);\n  }, [routing]);", "  }, [routing]);"],
   ["wired-own", "wired", "Layer4.tsx", "const ownSt = story && near && board === null && !shown ? ownReady(story) : null;", "const ownSt = null as StepNow | null;"],
+  /* どこでもできる手順を帯から始めない・補足が「下のボタンから」に戻る・一覧の行で始めない・図鑑の行も「ここを押すと」と言う */
+  ["press-starts", "press", AIM, 'if (k === "memory" || k === "reward" || k === "own" || k === "open") return true;', ""],
+  ["press-band", "press", "Layer4.tsx", 'bandStarts(bandSt, here, story?.done ?? [])) return begin({ kind: "step", st: bandSt });', "false) return;"],
+  ["press-row", "press", "Layer4.tsx", 'if (st && bandStarts(st, here, story?.done ?? [])) return begin({ kind: "step", st });', ""],
+  ["press-hint", "press", HINT, 'export const ANYWHERE = "ここを押すと、どこでもできます";', 'export const ANYWHERE = "どこでも、下のボタンからできます";'],
+  ["press-book", "press", HINT, "const anywhere = opt.book ? ANYWHERE_BOOK : ANYWHERE;", "const anywhere = ANYWHERE;"],
+  /* 名所が建っていない島でも待ちを言わない（建っている島でも言う）・帯に出さない */
+  ["landmark-ready", "landmark", NOWTS, "if (!story || !st || !photo || photo.ready) return false;", "if (!story || !st || !photo) return false;"],
+  ["landmark-band", "landmark", "Layer4.tsx", "landmarkWait(story, view ? towerOf(view) : null) ? LANDMARK_WAIT : ", ""],
+  /* 帰る時刻を過ぎた旅を数えない・乗り場の前のボタンが替わらない・知らせを出さない */
+  ["home-time", "home", SIGNS, "x.ready || x.endsAt <= now", "x.ready"],
+  ["home-act", "home", "Isle4.tsx", 'if (id === "busstop" && home > 0) return { label: TRIP_HOME_ACT4, run, tone: "main" };', ""],
+  ["home-tell", "home", "Isle4.tsx", "if (home > (before ?? 0)) tell(TRIP_HOME_LINE4);", ""],
 ];
 
-const LEGS = ["band", "choices", "entered", "own", "table", "book", "wired"];
+const LEGS = ["band", "choices", "entered", "own", "table", "book", "wired", "press", "landmark", "home"];
 
 /* ======================================================= 組み立て */
 
@@ -152,7 +172,7 @@ async function build(ctl) {
   const key = tsCtl ? tsCtl[0] : "clean";
   if (built.has(key)) return built.get(key);
   const js = (f) => import(pathToFileURL(join(GAME, f)).href + (tsCtl ? `?ctl=${key}` : ""));
-  const m = { ...(await js(SCRIPT)), ...(await js(AIM)), ...(await js(NOWTS)), ...(await js(FOLLOW)), ...(await js(HINT)), ...(await js("v4/story/items.ts")) };
+  const m = { ...(await js(SCRIPT)), ...(await js(AIM)), ...(await js(NOWTS)), ...(await js(FOLLOW)), ...(await js(HINT)), ...(await js("v4/story/items.ts")), ...(await js(SIGNS)) };
   built.set(key, m);
   return m;
 }
@@ -286,9 +306,50 @@ function check(m, text) {
     ok("wired", l.includes("const entered = story && board !== null ? enteredGo(story, board) : null;"), "建物に入っても、歩く手順を送らない");
     ok("wired", l.includes("const ownSt = story && near && board === null && !shown ? ownReady(story) : null;"), "品がそろっても、品をそろえる手順を送らない");
     ok("wired", l.includes('{bandHint ? <small className="st4-band-h">{bandHint}</small> : null}'), "帯に補足が出ない");
-    ok("wired", l.includes("const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;") && l.includes("hint: leadHint(lead, short, hintOpt.name)"), "採集の案内に替えた帯に、補足が出ない");
+    ok("wired", /const bandHint = plain && bandSt \? .*hintOf\(bandSt, hintOpt\).* : band && sub \? sub\.hint : null;/.test(l) && l.includes("hint: leadHint(lead, short, hintOpt.name)"), "採集の案内に替えた帯に、補足が出ない");
     ok("wired", l.includes("followChoices(story, bandSt).map((c) => (sub && c.id === subbed ? { ...c, act: sub.text } : c))") && l.includes("if (sub && c.id === subbed) return sub.hint;"), "帯を案内に替えたのに、一覧の行が台本の字・補足のまま（帯と食い違う）");
     ok("wired", /if \(was === null \|\| was === mine\.current \|\| !routed\.current \|\| !aimRef\.current\) return;\s*setRouteN\(\(n\) => n \+ 1\);/.test(l) && i.includes("routing: route?.id ?? null,"), "行き方で引いた別の道が着いて消えても、帯の印を引き直さない");
+  }
+
+  /* 8. press */
+  {
+    const l = stripComments(text["Layer4.tsx"]);
+    ok("press", !m.ANYWHERE.includes("下のボタン") && m.ANYWHERE.includes("ここを押す"), `どこでもできる手順の補足が「${m.ANYWHERE}」（帯を押せば始まることを言うはず）`);
+    const stories = { ...m.CHAPTER_STEPS };
+    for (const id of Object.keys(m.CHAPTERS)) if (!stories[id]) stories[id] = server.itemSteps4(id);
+    const reward = Object.entries(stories).flatMap(([ch, ss]) => ss.filter((x) => m.stepOf(x)?.kind === "reward").map((step) => ({ chapter: ch, step, until: null })))[0];
+    const memory = Object.entries(stories).flatMap(([ch, ss]) => ss.filter((x) => m.stepOf(x)?.kind === "memory").map((step) => ({ chapter: ch, step, until: null })))[0];
+    const talk = Object.entries(stories).flatMap(([ch, ss]) => ss.filter((x) => m.stepOf(x)?.kind === "talk").map((step) => ({ chapter: ch, step, until: null })))[0];
+    const wait = Object.entries(stories).flatMap(([ch, ss]) => ss.filter((x) => m.stepOf(x)?.kind === "wait").map((step) => ({ chapter: ch, step })))[0];
+    const here = { district: null, points: [] };
+    ok("press", m.hintOf(reward, { name, now: NOW }) === m.ANYWHERE, `受け取る手順の補足が「${m.hintOf(reward, { name, now: NOW })}」`);
+    ok("press", m.hintOf(reward, { name, now: NOW, book: true }) === m.ANYWHERE_BOOK, "図鑑の準備中の行で、受け取る手順の補足が「ここを押すと」のまま（図鑑の行は押しても始まらない）");
+    ok("press", m.bandStarts(reward, here, [], NOW) && m.bandStarts(memory, here, [], NOW), "受け取る・思い出の手順を、帯を押して始められない");
+    ok("press", !m.bandStarts(talk, here, [], NOW), "話す手順を、帯を押して始める（相手のそばで話すはず）");
+    ok("press", wait && !m.bandStarts({ ...wait, until: NOW + 60_000 }, here, [], NOW) && m.bandStarts({ ...wait, until: NOW - 1 }, here, [], NOW), "待つ手順を、待ち終える前に帯から始める・待ち終えても始められない");
+    ok("press", l.includes('if (plain && bandSt && bandStarts(bandSt, here, story?.done ?? [])) return begin({ kind: "step", st: bandSt });'), "帯を押しても、どこでもできる手順が始まらない");
+    ok("press", l.includes('if (st && bandStarts(st, here, story?.done ?? [])) return begin({ kind: "step", st });'), "一覧の行を押しても、どこでもできる手順が始まらない");
+  }
+
+  /* 9. landmark */
+  {
+    const l = stripComments(text["Layer4.tsx"]);
+    const c5p = { chapter: "c5p", ready: true, level: null, step: { chapter: "c5p", step: "k77:media1", until: null }, done: ["c1", "c2", "c3", "c4"], items: [], open: [{ chapter: "c5p", step: "k77:media1", until: null }] };
+    ok("landmark", m.landmarkWait(c5p, { ready: false, pool: 0, veils: [] }) === true, "名所が建っていない島で撮る手順なのに、待ちを言わない");
+    ok("landmark", m.landmarkWait(c5p, { ready: true, pool: 1, veils: [] }) === false, "名所が建っている島で、待ちを言う");
+    ok("landmark", m.landmarkWait(midStory(), { ready: false }) === false, "撮る手順でないのに、名所の待ちを言う");
+    ok("landmark", /名所を建てています/.test(m.LANDMARK_WAIT) && /建つと撮れます/.test(m.LANDMARK_WAIT) && /島クエスト/.test(m.LANDMARK_WAIT), `待ちの補足が「${m.LANDMARK_WAIT}」（なぜ進まないか・どこで進みを見るか）`);
+    ok("landmark", l.includes("landmarkWait(story, view ? towerOf(view) : null) ? LANDMARK_WAIT : "), "名所の待ちの補足を、帯に出さない");
+  }
+
+  /* 10. home */
+  {
+    const i = stripComments(text["Isle4.tsx"]);
+    const trips = [{ ready: false, endsAt: NOW - 1 }, { ready: true, endsAt: NOW + 60_000 }, { ready: false, endsAt: NOW + 60_000 }];
+    ok("home", m.tripsHome4(trips, NOW) === 2, `帰ってきた旅を ${m.tripsHome4(trips, NOW)} と数える（帰る時刻を過ぎた旅と ready の旅の2つのはず）`);
+    ok("home", /受け取/.test(m.TRIP_HOME_ACT4) && /乗り場/.test(m.TRIP_HOME_ACT4) && /帰って/.test(m.TRIP_HOME_LINE4) && /乗り場で受け取れます/.test(m.TRIP_HOME_LINE4), "帰ってきた旅の字が、どこで何をするかを言わない");
+    ok("home", i.includes('if (id === "busstop" && home > 0) return { label: TRIP_HOME_ACT4, run, tone: "main" };'), "帰ってきた旅があっても、乗り場の前のボタンが「旅に出る」のまま");
+    ok("home", i.includes("if (home > (before ?? 0)) tell(TRIP_HOME_LINE4);"), "旅が帰ってきても、島で知らせない");
   }
   return bad;
 }
@@ -318,5 +379,5 @@ for (const ctl of CONTROLS) {
   if (!good) bad += 1;
 }
 console.log(`足 ${LEGS.length} 本・対照 ${CONTROLS.length} 本 / 落ちた ${bad}`);
-console.log("追う物語は、左上の札と図鑑から選べ、どの手順も帯の字と補足で、どこで・何を・いくつが読める");
+console.log("追う物語は、左上の札と図鑑から選べ、どの手順も帯の字と補足で、どこで・何を・いくつが読める。どこでもできる手順は帯を押せば始まる");
 process.exit(bad ? 1 : 0);

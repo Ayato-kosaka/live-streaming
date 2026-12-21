@@ -4,6 +4,7 @@
  *   ORIGIN=http://127.0.0.1:4326 node tools/sprites/game_textplay.mjs                     # 3つの道（PR の長さ）
  *   ORIGIN=... TEXT=recipe node tools/sprites/game_textplay.mjs                           # 1つの道だけ
  *   ORIGIN=... MODE=long TEXT=tutorial node tools/sprites/game_textplay.mjs               # 第7話の終わりまで（日をまたぐ）
+ *   ORIGIN=... MODE=long TEXT=tutorial-photo node tools/sprites/game_textplay.mjs         # 名所写真家を選んで第7話の終わりまで
  *   ORIGIN=... BREAK=hint TEXT=tutorial node tools/sprites/game_textplay.mjs              # 対照: 補足から「クッキング」を外すと「図鑑を開く」で止まる
  *   ORIGIN=... BREAK=quest TEXT=trip node tools/sprites/game_textplay.mjs                 # 対照: 島クエストの板の数を1つずらすと落ちる
  *
@@ -20,7 +21,9 @@
  *
  * | 道 | 始める人 | 着いたら合格 |
  * | --- | --- | --- |
- * | `tutorial` | 書類の無い新規 | PR: 第4話の料理の手順（`k77:n:cook:40`）に入る。長い回: 第7話を終える |
+ * | `tutorial` | 書類の無い新規（島に名所が1つ建っている。本番と同じ） | PR: 第4話の料理の手順（`k77:n:cook:40`）に入る。長い回: 美食家を選んで第7話を終える |
+ * | `tutorial-photo` | 同上 | 長い回: 名所写真家を選んで第7話を終える（第5話で展望台で撮り、第6話でスフラキを受け取る） |
+ * | `photo-wait` | 名所写真家の撮る手順まで来た人（島に名所が1つも建っていない） | 帯の補足に「名所を建てています。建つと撮れます」が出る（VS-14） |
  * | `recipe` | 一般公開の戻しのあとの人（コンロ1台・旅の枠1つ） | 第4話の「レシピを1つ買う」でほったらかしパンを買い、左上の帯から物語を切り替え、レシピを受け取る |
  * | `trip` | 同上 | 第3話に入ったらレシピ屋で行き先を買い、帯から切り替えて受け取り、その街へ旅に出して、帰ったら受け取る |
  *
@@ -29,7 +32,7 @@
  */
 
 const env = process.env;
-const ROUTES = { tutorial: "new", recipe: "reset", trip: "reset" };
+const ROUTES = { tutorial: "isle1", "tutorial-photo": "isle1", "photo-wait": "nolm", recipe: "reset", trip: "reset" };
 const want = (env.TEXT || "tutorial,recipe,trip").split(",").map((x) => x.trim()).filter((x) => ROUTES[x]);
 env.VIDEOS = want.map((x) => `text-${x}`).join(",");
 env.STATES = [...new Set(want.map((x) => ROUTES[x]))].join(",");
@@ -39,7 +42,8 @@ env.PLAY_CLOCK ||= "1";
 env.ASSIST = "0";
 env.STRICT = "1";
 env.OUT ||= "out/game_textplay";
-env.TUTORIAL_SEC ||= env.MODE === "long" ? "8400" : "2700";
+/* 長い回は第7話まで（4つ目・5つ目の趣味は日をまたぐ。デイリー依頼で島民経験値を貯める）。第4話の終わりまでで約5500秒かかった（2026-12-21）ので、前の 8400 秒では足りない見込み */
+env.TUTORIAL_SEC ||= env.MODE === "long" ? "12600" : "2700";
 env.STALL_SEC ||= "40";
 env.WAIT_MAX_SEC ||= "900";
 

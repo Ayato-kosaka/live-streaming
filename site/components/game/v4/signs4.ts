@@ -27,6 +27,22 @@ export const SPOT_ACT4: Readonly<Record<string, string>> = {
   seedShed: `${name("edit")}に入る`,
 };
 
+/** 乗り場の前の決めるボタン（帰ってきた旅があるとき。`Isle4.tsx`） */
+export const TRIP_HOME_ACT4 = `${name("busstop")}で、帰った旅を受け取る`;
+
+/** 旅が帰ってきたときの島の知らせの1行（`Isle4.tsx`） */
+export const TRIP_HOME_LINE4 = `旅から帰ってきました。${name("busstop")}で受け取れます`;
+
+/**
+ * 帰ってきて、まだ受け取っていない旅の数（口の `ready`、または帰る時刻を過ぎた旅。乗り場の画面の「帰ってきた」と同じ読み）
+ * @param trips 口の旅歩きの欄の出ている旅
+ * @param now いま
+ * @return 数
+ */
+export function tripsHome4(trips: readonly { ready: boolean; endsAt: number }[] | null | undefined, now: number): number {
+  return (trips ?? []).filter((x) => x.ready || x.endsAt <= now).length;
+}
+
 /** 行き先 → 描き手の遊び場の鍵（施設の前の決めるボタンが出る所。建物の無い行き先は無い） */
 export const PLACE_SPOT4: Readonly<Partial<Record<PlaceId4, string>>> = {
   busstop: "busstop",

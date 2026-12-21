@@ -66,7 +66,7 @@ export function boughtOf(
     if (out.some((b) => b.id === id)) continue;
     const st = story.open.find((x) => x.chapter === sid);
     /* 補足（どこで・いくつ。`hint.ts`）は、食材の名前を渡されたときだけ（図鑑・レシピ屋） */
-    const hint = st && names ? hintOf(st, { ...names, now, done: story.done }) : null;
+    const hint = st && names ? hintOf(st, { ...names, now, done: story.done, book: true }) : null;
     out.push({ id, line: st ? boughtLine(st, now) : null, story: sid, hint });
   }
   return out;

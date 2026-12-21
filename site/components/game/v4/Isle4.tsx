@@ -97,7 +97,7 @@ import { holdsOf } from "@/components/wardrobe/model";
 import { WORLD_BOARDS4 } from "./story/tips";
 import { hudVars4 } from "./hud4";
 import Hud4 from "./screens/Hud4";
-import { SPOT_ACT4, farLine4 } from "./signs4";
+import { SPOT_ACT4, TRIP_HOME_ACT4, TRIP_HOME_LINE4, farLine4, tripsHome4 } from "./signs4";
 import Level4 from "./screens/Level4";
 import Daily4 from "./screens/Daily4";
 import Bag4 from "./screens/Bag4";
@@ -950,9 +950,31 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const trip = tripLead(story, view?.travel ?? null);
   /* 着せ替えの手順のあいだは、メニューからでも物語からでも、作った料理を選んだ形で開く（持ち物の「手に持つ」と同じ。VU-32・VU-43） */
   const wearFirst = useMemo(() => wearStart(story, holdsOf(view).map((h) => h.key)), [story, view]);
+  /*
+   * **帰ってきた旅**（受け取っていない数）。島の上で、帰ってきたことと、乗り場で受け取れることを字で言う。前は物語の手順
+   * （第3話「旅から帰ってきたら、乗り場で受け取る」）のほかに、帰ったことを島の画面で言うところが無く、本番で遊んだ10人中6人に
+   * 受け取っていない旅が7件残っていた（2026-12-21。読むだけの道具 `python/admin/game_v4_coop_check.py`）。
+   * 帰る時刻は口を読み直さなくても過ぎるので、15秒ごとに数え直す。増えたとき（島に来たときに帰っていたものを含む）に知らせを1行
+   * 出し、乗り場の前の決めるボタンを「帰った旅を受け取る」にする（`tripsHome4`）
+   */
+  const [home, setHome] = useState(0);
+  const homeSeen = useRef<number | null>(null);
+  useEffect(() => {
+    const count = () => setHome(tripsHome4(viewRef.current?.travel?.trips, Date.now()));
+    count();
+    const id = window.setInterval(count, 15_000);
+    return () => window.clearInterval(id);
+  }, [view?.travel?.trips]);
+  useEffect(() => {
+    if (!view) return;
+    const before = homeSeen.current;
+    homeSeen.current = home;
+    if (home > (before ?? 0)) tell(TRIP_HOME_LINE4);
+  }, [home, view, tell]);
   /** 遊び場1つの決めるボタン（字の無い遊び場は null。物語の手順では変えない） */
   const spotAction = (id: string): Action | null => {
     const run = () => doSpot(id);
+    if (id === "busstop" && home > 0) return { label: TRIP_HOME_ACT4, run, tone: "main" };
     if (id.startsWith("g:")) {
       const p = view?.gather?.points?.find((q) => `g:${q.id}` === id);
       if (!p) return null;
@@ -1022,7 +1044,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       anywhere: claim,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- spotAction は view・island（遊び場の様子）だけで決まる
-  }, [claimed, folkNear, mode, focus, doSpot, openTalk, view, island, askedId]);
+  }, [claimed, folkNear, mode, focus, doSpot, openTalk, view, island, askedId, home]);
   /** 出す決めるボタン（物語の層が隠しているあいだは、ボタンも決めるキーも無い） */
   const shownAction = actionHidden ? null : action;
   runAction.current = () => shownAction?.run();

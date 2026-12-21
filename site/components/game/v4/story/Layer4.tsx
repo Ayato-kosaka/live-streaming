@@ -63,6 +63,7 @@ import {
   enteredGo,
   ownReady,
   goLeadOf,
+  bandStarts,
   kindOf,
   layerSends,
   leadSay,
@@ -85,12 +86,12 @@ import {
 } from "./aim";
 import { foodName4 } from "../screens/place/look4";
 import { cookOf4 } from "../screens/place/useStoves4";
-import { boardStepOf, eatFull, FULL_HINT, gatherLead, leadBand, leadHint, needFoods, pointDist, reachable, shortNow, TRIP_HINT, tripAim, tripBand, tripLead, VEIL_HINT, veilAim, veilBand, veilLead, wantOff } from "./now";
+import { boardStepOf, eatFull, FULL_HINT, gatherLead, landmarkWait, LANDMARK_WAIT, leadBand, leadHint, needFoods, pointDist, reachable, shortNow, TRIP_HINT, tripAim, tripBand, tripLead, VEIL_HINT, veilAim, veilBand, veilLead, wantOff } from "./now";
 import { towerOf } from "../screens/place/fields4";
 import "./story4.css";
 import Tips4 from "./Tips4";
 import { followChoices, writeFollow, type FollowChoice } from "./follow";
-import { hintOf } from "./hint";
+import { ANYWHERE, hintOf } from "./hint";
 import { storyLabel } from "./items";
 
 /** 開いている板 */
@@ -850,7 +851,8 @@ export default function Layer4(host: StoryHostFace4) {
             : null;
   const band: (Band & { wait?: boolean; one?: boolean }) | null = !band0 ? null : sub ? { text: sub.text, n: sub.n ?? null, wait: sub.wait, one: sub.one } : band0;
   const plain = band !== null && band === band0;
-  const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;
+  /* 名所が1つも建っていない島で撮る手順を待つあいだは、なぜ進まないかと進みの見どころを言う（VS-14。`now.ts` の `landmarkWait`） */
+  const bandHint = plain && bandSt ? (landmarkWait(story, view ? towerOf(view) : null) ? LANDMARK_WAIT : hintOf(bandSt, hintOpt)) : band && sub ? sub.hint : null;
   const bandTitle = band && bandSt ? storyLabel(bandSt.chapter) : null;
   /* 帯を押すと、追う物語の一覧（2つ以上あるとき）。1つなら目的地を引き直す（VU-43） */
   /* 帯を採集・満腹・名所・旅の案内に替えているあいだは、一覧のその物語の行も帯と同じ字・補足にする（#1934。一覧の行が台本の
@@ -881,6 +883,9 @@ export default function Layer4(host: StoryHostFace4) {
           data-open={bandOpen === bandKeyNow && bandKeyNow ? "1" : undefined}
           onClick={() => {
             if (choices.length > 1) return open({ kind: "follow" });
+            /* どこでもできる手順（思い出・受け取る・品をそろえる…）は、帯を押せば始まる（補足「ここを押すと、どこでもできます」。
+               決めるボタンは遊び場・住人のそばでは遊び場・「話す」のものになる。`aim.ts` の `bandStarts`） */
+            if (plain && bandSt && bandStarts(bandSt, here, story?.done ?? [])) return begin({ kind: "step", st: bandSt });
             /* 1つなら目的地を引き直し、切れていた補足・題を全文で出す（もう一度押すと1行に戻す） */
             setBandOpen((k) => (k === bandKeyNow ? "" : bandKeyNow));
             setRouteN((n) => n + 1);
@@ -916,9 +921,16 @@ export default function Layer4(host: StoryHostFace4) {
             onClose={() => open(null)}
             choices={choices}
             choiceHint={hintOfChoice}
-            hint={(st) => hintOf(st, { name: (f) => foodName4(f, names), now: Date.now(), city: cityName })}
+            hint={(st) => {
+              /* 板の中では「ここを押すと」は言わない（板の金のボタンがそれ） */
+              const h = hintOf(st, { name: (f) => foodName4(f, names), now: Date.now(), city: cityName });
+              return h === ANYWHERE ? null : h;
+            }}
             onFollow={(id) => {
               writeFollow(id);
+              /* 選んだ物語の次が、どこでもできる手順なら、そのまま始める（一覧の行の補足「ここを押すと、どこでもできます」） */
+              const st = story?.open.find((x) => x.chapter === id);
+              if (st && bandStarts(st, here, story?.done ?? [])) return begin({ kind: "step", st });
               open(null);
               setRouteN((n) => n + 1);
             }}
