@@ -3719,7 +3719,9 @@ async function textPlay(t, route) {
         }
       }
       /* 島民レベルの選ぶ段: 帯に名前が出ている趣味を選ぶ */
-      const pk = sh.picks.find((p) => !p.on && hit(p.text, text)) ?? (sh.picks.length && !sh.picks.some((p) => p.on) && /選/.test(text) ? sh.picks[0] : null);
+      /* 1つ選んだら選び直さない（帯が2つの名前を出すと、2つ目へ選び直していた。遊ぶ人と同じく、先に読んだ方を選ぶ） */
+      const none = !sh.picks.some((p) => p.on);
+      const pk = none ? sh.picks.find((p) => hit(p.text, text)) ?? (sh.picks.length && /選/.test(text) ? sh.picks[0] : null) : null;
       if (pk && tryOnce(`pick|${sk}`, 2)) {
         await pressText(page, SEL.sheet, "pick", pk.text);
         await sleep(800);
