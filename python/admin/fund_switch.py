@@ -101,6 +101,9 @@ TITLE_MAX = 60
 LABEL_MAX = 40
 
 KEYS = frozenset({"from", "label", "yen", "spend_day", "apply", "title"})
+# 前の切り替えの支出を、閉じた日の前後何日まで探すか・何行まで出すか
+NEAR_DAYS = 3
+NEAR_MAX = 4
 ALERTBOX_ID = re.compile(r"^[0-9a-f]{32}$")
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -270,25 +273,29 @@ def current_goal(goals: list):
 def last_switch(goals: list, spends: list):
     """前の切り替え。閉じた目標のうちいちばん新しいものと、その名前を含む支出。
 
+    名前を含む支出が無いときは、閉じた日の前後 `NEAR_DAYS` 日の支出を `near` に並べる
+    （題は人が見て合わせる。支出の題は運営が書いた字で、視聴者さんの字ではない）。
+
     Returns:
-        `{"goal", "spend"}`（支出が見つからなければ `spend` は None）。閉じた目標が無ければ None
+        `{"goal", "spend", "near"}`（支出が見つからなければ `spend` は None）。
+        閉じた目標が無ければ None
     """
     closed = sorted((g for g in goals if g.get("to")),
                     key=lambda g: str(g.get("from") or ""), reverse=True)
-    for g in closed:
-        label = str(g.get("label") or "")
-        hits = [s for s in spends if label and label in s["title"]]
-        if not hits:
-            return {"goal": g, "spend": None}
+    if not closed:
+        return None
+    g = closed[0]
+    label = str(g.get("label") or "")
 
-        def far(s, to=str(g["to"])):
-            try:
-                return abs((datetime.date.fromisoformat(s["day"])
-                            - datetime.date.fromisoformat(to)).days)
-            except ValueError:
-                return 10 ** 6
-        return {"goal": g, "spend": min(hits, key=far)}
-    return None
+    def far(s, to=str(g["to"])):
+        try:
+            return abs((datetime.date.fromisoformat(s["day"])
+                        - datetime.date.fromisoformat(to)).days)
+        except ValueError:
+            return 10 ** 6
+    hits = [s for s in spends if label and label in s["title"]]
+    near = sorted((s for s in spends if far(s) <= NEAR_DAYS), key=far)[:NEAR_MAX]
+    return {"goal": g, "spend": min(hits, key=far) if hits else None, "near": near}
 
 
 def title_of(label: str, last) -> str:
@@ -415,8 +422,11 @@ def show_plan(want: dict, p: dict, apply: bool) -> None:
     last = p.get("last")
     if last:
         g, s = last["goal"], last.get("spend")
+        near = " / ".join(f"{n['day']} 「{n['title']}」 {n['yen']:,}円"
+                          for n in last.get("near") or [])
         tail = (f"支出 {s['day']} 「{s['title']}」 {s['yen']:,}円" if s
-                else "その名前を含む支出は台帳に無い")
+                else "その名前を含む支出は台帳に無い。閉じた日の前後"
+                     f"{NEAR_DAYS}日の支出: {near or '無し'}")
         say(f"前の切り替え: 「{g.get('label')}」（{g.get('from')}〜{g.get('to')}）→ {tail}")
     elif "x" in p:
         say("前の切り替え: 閉じた目標がありません")
