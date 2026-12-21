@@ -103,7 +103,9 @@ const CONTROLS = [
   /* 島に行き先を持つ手順でも、先生の一言を借りる（レシピ屋の前でフレッドの「話す」が残る） */
   ["only-recall", "only", NOW, "  return aimOf(st, here, story.done) !== null;\n}", "  return false;\n}"],
   /* ほかの章の会話を、帯の手順と同じに扱う（パンの章の「フレッドと話す」がレシピ屋の前で残る） */
-  ["only-side", "only", NOW, '(w.kind === "talk" && w.st?.step !== bandStep(story)?.step)', "false"],
+  ["only-side", "only", NOW, '  if (w.kind !== "talk" || w.st?.step === bandStep(story)?.step) return false;\n', "  return false;\n"],
+  /* ほかの章の会話を、帯の行き先から離れていても返す（料理40回のあいだ買ったレシピの物語を始められず、レシピが開かない。2026-12-20） */
+  ["only-away", "only", NOW, "  return a !== null && here.near(a.at);\n}", "  return true;\n}"],
   /* 食べる手順で、台所へ印を引く */
   ["only-aim", "only", "Layer4.tsx", ": boardStepOf(story)\n        ? null\n        : lead", ": false\n        ? null\n        : lead"],
   /* 手順の料理の材料が足りなくても、足りない材料を返さない（帯・印・台所が売店を指さない） */
@@ -446,12 +448,23 @@ function check(m, text) {
     /* ほかの章の会話（第3話のあとに始まるパンの章の「フレッドと話す」）は、レシピを買うあいだ借りない。帯の会話は借りる */
     const buy = storyAt("c4", "k77:buyRecipe", ["c1", "c2", "c3"]);
     const bread = { ...buy, open: [...buy.open, step("recipe:hottarakashi-bread", "talk:fred.bread")] };
-    ok("only", m.wantOff(bread, HERE0, { kind: "talk", st: step("recipe:hottarakashi-bread", "talk:fred.bread") }), "レシピを買う手順で、パンの章の「フレッドと話す」が決めるボタンを取る");
+    /* 帯の行き先に着いている（レシピ屋の前・台所の前）／離れている いまのようす */
+    const atAim = (st) => {
+      const a = m.aimOf(bandStepOf(st), HERE0, st.done);
+      return { ...HERE0, focus: null, pos: a?.at ?? null, near: (p) => !!a && p[0] === a.at[0] && p[1] === a.at[1] };
+    };
+    const away = { ...HERE0, focus: null, pos: [0, 0], near: () => false };
+    const bandStepOf = (st) => m.bandStep(st);
+    const fredBread = { kind: "talk", st: step("recipe:hottarakashi-bread", "talk:fred.bread") };
+    ok("only", m.wantOff(bread, atAim(bread), fredBread), "レシピを買う手順で、レシピ屋の前にいるのに、パンの章の「フレッドと話す」が決めるボタンを取る");
     const fred = storyAt("c4", "talk:fred.c4", ["c1", "c2", "c3"]);
-    ok("only", !m.wantOff(fred, HERE0, { kind: "talk", st: fred.step }), "帯の会話（フレッドと話す）を返している");
+    ok("only", !m.wantOff(fred, atAim(fred), { kind: "talk", st: fred.step }), "帯の会話（フレッドと話す）を返している");
     const cook40 = { ...storyAt("c4", "k77:n:cook:40", ["c1", "c2", "c3"]) };
-    /* 料理を作る手順（40回）のあいだは、パンの章の会話も借りない（決めるボタンは「料理を作る」の1つ。まとめ役の決定 2026-12-16 の3） */
-    ok("only", m.wantOff({ ...cook40, open: [...cook40.open, step("recipe:hottarakashi-bread", "talk:fred.bread")] }, HERE0, { kind: "talk", st: step("recipe:hottarakashi-bread", "talk:fred.bread") }), "料理40回の手順で、パンの章の会話が決めるボタンを取る");
+    const cook40b = { ...cook40, open: [...cook40.open, step("recipe:hottarakashi-bread", "talk:fred.bread")] };
+    /* 料理を作る手順（40回）のあいだ、台所の前ではパンの章の会話を借りない（決めるボタンは「料理を作る」の1つ。まとめ役の決定 2026-12-16 の3） */
+    ok("only", m.wantOff(cook40b, atAim(cook40b), fredBread), "料理40回の手順で、台所の前にいるのに、パンの章の会話が決めるボタンを取る");
+    /* 台所から離れていれば、買ったレシピの物語の会話を借りる（チュートリアルのあいだもレシピの物語を始められる。オーナー 2026-12-20） */
+    ok("only", !m.wantOff(cook40b, away, fredBread), "料理40回の手順のあいだ、台所から離れていても、買ったレシピの物語の「フレッドと話す」を返す（レシピが開かない）");
     ok("only", /const want = wantOff\((story|storyLed), here, want0\) \? null : want0;/.test(stripComments(text["Layer4.tsx"])), "物語の層が、借りるかに wantOff を使っていない");
     const eat = m.boardStepOf(storyAt("c3", "k77:eat", ["c1", "c2"]));
     ok("only", eat?.board === "bag" && !!eat.act, "食べる手順に、持ち物を開く決めるボタンが無い");

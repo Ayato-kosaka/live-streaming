@@ -333,6 +333,7 @@ SOLO = [
     "travel/serbia/belgrade/fortress",
     "travel/serbia/belgrade/bus-station",
     "travel/serbia/belgrade/xmas-market",
+    "travel/romania/bucharest/xmas-market",
     "travel/serbia/belgrade/saint-sava",
     "travel/croatia/dubrovnik",
     "travel/croatia/split",

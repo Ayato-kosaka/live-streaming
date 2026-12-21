@@ -29,6 +29,15 @@
 # 4つ目・5つ目の趣味は日をまたがないと開かない（K-78）。毎晩（schedule）と手で起こしたとき（`long: yes`）だけ、
 # `MODE=long` で、時計を進めて日をまたぎ、デイリー依頼を画面の操作でこなして5つの趣味が開くまで回す。
 # PR では回さない（長いため）。止まったら赤にする。成果物 `game-play-long`。
+# ## 画面の字だけで進む通しのプレイ（仕事 `text-play`。記録 #398・#399・`docs/island-standards.md` §36.20）
+#
+# 通しのプレイ（`play`）は台本が手順の id を知って正しいボタンを押すので、「帯の字だけでは次に何をすればよいか分からない」
+# 「島クエストの板の数が合わない」を見つけられなかった。`tools/sprites/game_textplay.mjs` は、帯の題・字・補足と、決めるボタン・
+# 板・行き方の字だけで押すものを選び、選べない回が続いたらその場面を撮って赤にする。島クエストの板（4種）は段ごとに口の数と比べる。
+# 3つの道（新規のチュートリアル・途中でレシピを買って帯から切り替える・旅先を買って旅に出す）を並べて回す。PR ごとに回り、赤なら
+# `ship.yml` は出さない（head の check が全部緑でないと出さない）。毎晩はチュートリアルを第7話の終わりまで（`MODE=long`）。
+# 止まりの静止画は成果物 `game-textplay-<道>`。手で起こして `media` を入れると、静止画を枝 review-media/game-text-<この字>-<道> に置く。
+
 name: 島のくらしの受入の巡回
 
 on:
@@ -40,6 +49,8 @@ on:
       - 'functions/src/game/v4/**'
       - 'tools/sprites/game_tour.mjs'
       - 'tools/sprites/game_play*.mjs'
+      - 'tools/sprites/game_textplay.mjs'
+      - 'tools/sprites/route.mjs'
       - '.github/workflows/game_tour.yml'
   workflow_dispatch:
     inputs:
@@ -57,6 +68,14 @@ on:
         default: ''
       play:
         description: 通しのプレイ（play・resume・continue をカンマで。空なら3本。none で回さない）
+        required: false
+        default: ''
+      text:
+        description: 画面の字だけで進む通しのプレイ（tutorial・recipe・trip のどれか1つ。空なら3つ。none で回さない）
+        required: false
+        default: ''
+      break:
+        description: 字だけのプレイの対照（hint＝帯の補足から「売店」を外す・quest＝島クエストの板の数を1つずらす。空なら当てない）
         required: false
         default: ''
       long:
@@ -426,5 +445,138 @@ jobs:
           fi
           if [ "${CODE:-2}" != "0" ]; then
             echo "::error::日をまたぐ長い回を回せなかった（終了コード ${CODE:-なし}）。成果物の run.log を見る"
+            exit 1
+          fi
+
+  # 画面の字だけで進む通しのプレイ（記録 #398・#399）。3つの道を並べて回す。止まり・補足が読めない・板の数が合わないで赤
+  text-play:
+    if: ${{ github.event_name == 'pull_request' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.text != 'none') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 175
+    permissions:
+      contents: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        route: ${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.text != '') && format('["{0}"]', inputs.text) || '["tutorial","recipe","trip"]') }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: site の依存を入れる
+        working-directory: site
+        run: npm ci --no-audit --no-fund
+
+      - name: 書き出す
+        working-directory: site
+        env:
+          NEXT_DIST_DIR: .next-text
+        run: npx next build
+
+      - name: 確認用の道具の依存を入れる（playwright-core）
+        working-directory: tools/sprites
+        run: npm ci --no-audit --no-fund
+
+      - name: ブラウザを入れる
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /opt/pw-browsers
+          sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
+          node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
+          chrome=/opt/pw-browsers/chromium-1194/chrome-linux/chrome
+          if [ ! -x "$chrome" ]; then
+            echo "::error::$chrome が無い。道具が名指ししている場所と違う"
+            exit 2
+          fi
+          if ! ls -d /opt/pw-browsers/ffmpeg-* > /dev/null 2>&1; then
+            node tools/sprites/node_modules/playwright-core/cli.js install ffmpeg
+          fi
+
+      # 終了コードで読む（0=合格 / 1=止まった・板が合わない / 2=回せなかった）。`| tail` を挟まない（#124）
+      - name: 画面の字だけで遊ぶ
+        id: text
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+          TEXT: ${{ matrix.route }}
+          MODE: ${{ (matrix.route == 'tutorial' && (github.event_name == 'schedule' || inputs.long == 'yes')) && 'long' || '' }}
+          BREAK: ${{ inputs.break || '' }}
+          OUT: out/game_textplay
+          TOUR_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -uo pipefail
+          case "${BREAK}" in ""|hint|quest) ;; *) echo "::error::break は hint か quest"; exit 2;; esac
+          python3 -m http.server 4321 --bind 127.0.0.1 --directory site/.next-text > /tmp/serve-text.log 2>&1 &
+          sv=$!
+          trap 'kill $sv 2>/dev/null || true' EXIT
+          for _ in $(seq 30); do
+            curl -sf -o /dev/null "http://127.0.0.1:4321/index.html" && break
+            sleep 1
+          done
+          rc=0
+          ORIGIN=http://127.0.0.1:4321 node tools/sprites/game_textplay.mjs > /tmp/text.log 2>&1 || rc=$?
+          echo "── 終了コード ${rc}"
+          grep -E '^(──|game_tour|game_play|  .*(通しのプレイ|webm))' /tmp/text.log || true
+          echo "code=${rc}" >> "$GITHUB_OUTPUT"
+          if [ -f out/game_textplay/summary.md ]; then
+            cat out/game_textplay/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          cp /tmp/text.log out/game_textplay/run.log 2>/dev/null || true
+
+      - name: 成果物に上げる
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-textplay-${{ matrix.route }}
+          path: out/game_textplay/
+          if-no-files-found: warn
+          retention-days: 14
+
+      # 止まり・板の不一致の静止画を、あやとが開ける raw の URL に置く（手で起こして `media` を入れたときだけ。巡回の media と同じ作法）
+      - name: 静止画を枝に置く
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.media != '' }}
+        env:
+          TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+          NAME: ${{ inputs.media }}
+          ROUTE: ${{ matrix.route }}
+        run: |
+          set -uo pipefail
+          case "$NAME" in *[!a-z0-9-]*) echo "::error::media は英小文字・数字・ハイフンだけ"; exit 1;; esac
+          pub=/tmp/game-text-pub
+          mkdir -p "$pub"
+          find out/game_textplay -maxdepth 1 \( -name '*-stall-*.png' -o -name '*-quest-*.png' -o -name '*-end.png' -o -name '*-t0[0-9][0-9].png' \) -exec cp {} "$pub/" \; 2>/dev/null || true
+          [ -f out/game_textplay/summary.md ] && cp out/game_textplay/summary.md "$pub/"
+          if [ -z "$(find "$pub" -name '*.png' | head -1)" ]; then
+            echo "置くものが無い"
+            exit 0
+          fi
+          who=(-c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com')
+          git -C "$pub" init -q -b media
+          git -C "$pub" add -A
+          git -C "$pub" "${who[@]}" commit -q -m "画面の字だけで進む通しのプレイの静止画（${SHA:0:7}・${ROUTE}）"
+          if git -C "$pub" push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/review-media/game-text-${NAME}-${ROUTE}"; then
+            ( cd "$pub" && find . -name '*-stall-*.png' -o -name '*-quest-*.png' -o -name '*-end.png' | sort | sed "s|^\./|- https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/review-media/game-text-${NAME}-${ROUTE}/|" ) | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::review-media/game-text-${NAME}-${ROUTE} への push に失敗した"
+          fi
+
+      - name: 止まったら赤に
+        if: ${{ always() }}
+        env:
+          CODE: ${{ steps.text.outputs.code }}
+        run: |
+          if [ "${CODE:-2}" = "1" ]; then
+            echo "::error::字だけのプレイが止まった（要約の表と、成果物 game-textplay の止まりの静止画を見る）"
+            exit 1
+          fi
+          if [ "${CODE:-2}" != "0" ]; then
+            echo "::error::字だけのプレイを回せなかった（終了コード ${CODE:-なし}）。成果物の run.log を見る"
             exit 1
           fi

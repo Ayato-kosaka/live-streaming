@@ -329,6 +329,11 @@ export type Sticky = {
   /** あやとからの返信。1枚につき1つ */
   reply?: string;
   repliedAt?: string;
+  /**
+   * 返信の名義（決定の記録 0104）。`"guide"` は「あやと島案内鳥」。**無ければあやと。**
+   * 画面に出す名前は `lib/replyName.ts` の `replyName()` から取る（字を面に直に書かない）
+   */
+  replyAs?: "guide";
   /** しまってあるか。戻す画面でしか返ってこない */
   archived?: boolean;
   /**
@@ -448,7 +453,7 @@ export const heartSticky = (id: string, token?: string | null) =>
 
 /** 返信する。**あやとだけ。** 空で送ると取り消し。書き直せば上書き。 */
 export const replySticky = (id: string, text: string, token: string) =>
-  req<{ reply: string | null; repliedAt: string | null }>(
+  req<{ reply: string | null; repliedAt: string | null; replyAs?: "guide" | null }>(
     `/stickies/${id}/reply`,
     { method: "POST", headers: auth(token), body: JSON.stringify({ text }) },
   );

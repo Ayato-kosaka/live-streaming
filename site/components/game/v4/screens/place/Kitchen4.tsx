@@ -15,6 +15,9 @@
  *   「光っている鍋を押す」を出す（物語の仕様 VS-26 の1回だけの1行。済めば口の `intro.step` が次へ移り、二度と出ない。
  *   #384 ⑪）。仕組みは説明しない
  *
+ * - レシピ屋で買って、まだ受け取っていないレシピは、作る料理の格子の下に「準備中」の行で出し、次にすることを1行添える
+ *   （VU-61 の注。`story/bought.ts`。買ったのに台所に無く、消えたように見えた。利用者の付箋 2026-12-20）
+ *
  * コンロの時計と口の叩き方は `useStoves4.ts`。
  */
 
@@ -22,8 +25,9 @@ import { useEffect, useRef, useState } from "react";
 import { recipeBySlug } from "@/content/recipes";
 import { dishPic4, foodPic4 } from "../../pics";
 import { VERB_JA, distFrom, dishShort, firstDish, gatherLead, leadLine, newestFirst, reachable, stepDish } from "../../story/now";
+import { boughtOf } from "../../story/bought";
 import { ItemCell4 } from "../../ui/ItemCell4";
-import { PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
+import { Bought4, PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { foodName4 } from "./look4";
 import StoveRow4 from "./StoveRow4";
 import { cookOf4, useStoves4, type Cook4, type Cooked4 } from "./useStoves4";
@@ -65,6 +69,10 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
   const st = useStoves4(c, api.act, (why) => notice({ text: whyPlace4(why) }), cooked);
 
   const cur = recipes.find((r) => r.id === sel) ?? null;
+  /* レシピ屋で買って、まだ受け取っていないレシピ（準備中の行。持っているレシピは入れない） */
+  const bought = boughtOf(view.story, "recipe", Date.now())
+    .filter((b) => !c.recipes.some((r) => r.id === b.id))
+    .map((b) => ({ ...b, art: dishPic4(b.id), name: dishName(b.id) }));
   const names = view.travel?.names?.foods;
   const empty = st.faces.find((f) => f.kind === "empty");
   const done = st.faces.find((f) => f.kind === "ready") ?? st.faces.find((f) => f.kind === "burnt");
@@ -165,9 +173,10 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
             </li>
           ))}
         </ul>
-      ) : (
+      ) : bought.length ? null : (
         <p className="pl4-empty">レシピ屋で、レシピを買ってみよう</p>
       )}
+      <Bought4 rows={bought} label="作る料理（準備中）" />
     </PlaceScreen4>
   );
 }

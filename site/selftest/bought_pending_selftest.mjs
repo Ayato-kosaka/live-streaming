@@ -1,0 +1,238 @@
+/**
+ * 買ったが、まだ使えないレシピ・行き先の「準備中」の行（`site/components/game/v4/story/bought.ts`。VU-61 の注）の確かめ。
+ * 利用者の付箋（2026-12-20）「レシピや旅先を買っても反映されない。買ったものはどこに行ったのか」から。
+ *
+ *     node site/selftest/bought_pending_selftest.mjs
+ *     BREAK=pure-done node site/selftest/bought_pending_selftest.mjs   # 守りを1つ外した写しで回す → 1
+ *
+ * ## 何を見ているか（足は5本）
+ *
+ *  1. pure     買って受け取る前のレシピ・行き先が、買った順に、次にすること（台本の字。話す・待つ〈残りの時間つき〉・受け取る）と
+ *              出る。受け取った（終えた）ものは出ない。ほかの種類（料理・名所）は混ざらない
+ *  2. same     何も買っていない人: 準備中の中身は0で、行の部品は何も描かない（板は今と同じ）
+ *  3. shop     レシピ屋の板が、レシピと行き先の棚の下に準備中の行を出す
+ *  4. kitchen  台所の板が、作る料理の下に準備中のレシピを出す（もう持っているレシピは入れない）。準備中があるあいだ
+ *              「レシピ屋で、レシピを買ってみよう」を出さない
+ *  5. station  乗り場の板が、行き先の下に準備中の行き先を出し、その都市の影絵を押すと「レシピ屋で行き先を買うと行けます」で
+ *              なく次にすることを返す
+ *
+ * ## 対照（わざと壊すと、その足だけが落ちる）
+ *
+ * 下の `CONTROLS` が、守りを1つずつ外した写しを組み、狙った足だけが落ちて、ほかの足は通ることを見る。どの足にも対照がある。
+ */
+
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { register } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+process.removeAllListeners("warning");
+const HERE = dirname(fileURLToPath(import.meta.url));
+const SITE = join(HERE, "..");
+const GAME = join(SITE, "components", "game");
+const PLACE = join(GAME, "v4", "screens", "place");
+
+/** 字だけを見るもの（鍵 → 道） */
+const TEXT = {
+  "RecipeShop4.tsx": join(PLACE, "RecipeShop4.tsx"),
+  "Kitchen4.tsx": join(PLACE, "Kitchen4.tsx"),
+  "Station4.tsx": join(PLACE, "Station4.tsx"),
+  "facility4.tsx": join(PLACE, "facility4.tsx"),
+};
+const TEXT_SRC = Object.fromEntries(Object.entries(TEXT).map(([k, p]) => [k, readFileSync(p, "utf8")]));
+const BOUGHT = "v4/story/bought.ts";
+const TS_SRC = { [BOUGHT]: readFileSync(join(GAME, BOUGHT), "utf8") };
+
+/** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
+const CONTROLS = [
+  /* 受け取ったものも準備中に残す */
+  ["pure-done", "pure", BOUGHT, " || story.done.includes(sid)) continue;", ") continue;"],
+  /* 種類を見ない（料理や名所が、レシピの板に混ざる） */
+  ["pure-kind", "pure", BOUGHT, "if (!sid.startsWith(head) ||", "if ("],
+  /* 待つ手順に残りの時間を添えない */
+  ["pure-wait", "pure", BOUGHT, "return left ? `${s.act}（${left}）`", "return left ? s.act"],
+  /* 準備中が無くても、空の一覧を描く */
+  ["same-empty", "same", "facility4.tsx", "  if (!rows.length) return null;\n", ""],
+  /* レシピ屋が準備中の行を出さない */
+  ["shop-unwired", "shop", "RecipeShop4.tsx", "<Bought4 rows={bought[s.kind]}", "<Bought4 rows={[]}"],
+  ["shop-trip", "shop", "RecipeShop4.tsx", 'trip: boughtOf(view.story, "trip", now)', 'trip: boughtOf(null, "trip", now)'],
+  /* 台所が準備中のレシピを出さない・持っているレシピも準備中に出す・準備中なのに「買ってみよう」を出す */
+  ["kitchen-unwired", "kitchen", "Kitchen4.tsx", '<Bought4 rows={bought} label="作る料理（準備中）" />', ""],
+  ["kitchen-owned", "kitchen", "Kitchen4.tsx", "    .filter((b) => !c.recipes.some((r) => r.id === b.id))\n", ""],
+  ["kitchen-empty", "kitchen", "Kitchen4.tsx", ") : bought.length ? null : (", ") : ("],
+  /* 乗り場が準備中の行き先を出さない・影絵を押すと「レシピ屋で行き先を買うと行けます」のまま */
+  ["station-unwired", "station", "Station4.tsx", '<Bought4 rows={bought} label="行き先（準備中）" />', ""],
+  ["station-notice", "station", "Station4.tsx", "const b = boughtOfCity(c.id);", "const b = undefined as ReturnType<typeof boughtOfCity>;"],
+];
+
+const LEGS = ["pure", "same", "shop", "kitchen", "station"];
+
+/* ======================================================= 組み立て */
+
+function variant(src, ctl, f) {
+  if (ctl && ctl[2] === f) {
+    const n = src.split(ctl[3]).length - 1;
+    if (n !== 1) throw new Error(`対照 ${ctl[0]}: 書き換える字が ${n} か所（1か所のはず）`);
+    return src.replace(ctl[3], ctl[4]);
+  }
+  return src;
+}
+
+/* 読み込みの口: `@/…` と拡張子の無い import を site/ の .ts に向け、`?ctl=名前` の付いた組は、その対照が狙う TS の字を置き換えて読む
+   （`story_now_selftest.mjs` と同じ手） */
+register(
+  "data:text/javascript," +
+    encodeURIComponent(`
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+const SITE = ${JSON.stringify(pathToFileURL(SITE + "/").href)};
+let PATCH = {};
+export function initialize(d) { PATCH = d.patch; }
+const json = (r, ctx) => (r.url.split("?")[0].endsWith(".json") ? { ...r, importAttributes: { ...(ctx.importAttributes || {}), type: "json" } } : r);
+export async function resolve(spec, ctx, next) {
+  const p = ctx.parentURL ?? "";
+  const tag = p.includes("?ctl=") ? p.slice(p.indexOf("?ctl=")) : "";
+  if (spec.startsWith("@/")) spec = SITE + spec.slice(2);
+  let r;
+  try { r = await next(spec, ctx); } catch (e) {
+    for (const ext of [".ts", ".tsx", "/index.ts"]) { try { r = await next(spec + ext, ctx); break; } catch {} }
+    if (!r) throw e;
+  }
+  if (tag && r.url.startsWith(SITE) && !r.url.includes("?")) r = { ...r, url: r.url + tag };
+  return json(r, ctx);
+}
+export async function load(url, ctx, next) {
+  const i = url.indexOf("?ctl=");
+  if (i < 0 || !url.endsWith(".ts", i)) return next(url, ctx);
+  const file = fileURLToPath(url.slice(0, i));
+  let src = readFileSync(file, "utf8");
+  for (const [f, a, b] of PATCH[url.slice(i + 5)] ?? []) if (file.endsWith(f)) src = src.replace(a, b);
+  return { format: "module-typescript", source: src, shortCircuit: true };
+}`),
+  { data: { patch: Object.fromEntries(CONTROLS.filter((c) => c[2] in TS_SRC).map((c) => [c[0], [["/components/game/" + c[2], c[3], c[4]]]])) } },
+);
+
+const built = new Map();
+async function build(ctl) {
+  const tsCtl = ctl && ctl[2] in TS_SRC ? ctl : null;
+  if (tsCtl) variant(TS_SRC[tsCtl[2]], tsCtl, tsCtl[2]);
+  const key = tsCtl ? tsCtl[0] : "clean";
+  if (built.has(key)) return built.get(key);
+  const js = (f) => import(pathToFileURL(join(GAME, f)).href + (tsCtl ? `?ctl=${key}` : ""));
+  const m = { ...(await js("v4/story/script.ts")), ...(await js(BOUGHT)) };
+  built.set(key, m);
+  return m;
+}
+
+/* ======================================================= 確かめ */
+
+const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'])\/\/.*$/gm, "$1");
+const NOW = Date.UTC(2026, 11, 21, 3, 0, 0);
+
+function check(m, text) {
+  const bad = Object.fromEntries(LEGS.map((l) => [l, []]));
+  const ok = (leg, cond, why) => {
+    if (!cond) bad[leg].push(why);
+  };
+
+  /* 1. pure: 第4話の料理の回数のあいだに、レシピ2つと行き先1つを買い、パンは受け取り済み・料理と名所も1つずつ始めた人 */
+  {
+    const story = {
+      chapter: "c4",
+      done: ["c1", "c2", "c3", "recipe:hottarakashi-bread"],
+      items: ["recipe:hottarakashi-bread", "recipe:shopska-salad", "trip:skopje", "recipe:ajillo", "dish:byrek", "landmark:p1"],
+      open: [
+        { chapter: "c4", step: "k77:n:cook:40", until: null },
+        { chapter: "recipe:shopska-salad", step: "talk:fred.recipe:shopska-salad.1", until: null },
+        { chapter: "trip:skopje", step: "reward:trip:skopje", until: null },
+        { chapter: "recipe:ajillo", step: "wait:ferment", until: NOW + 90 * 60_000 },
+        { chapter: "dish:byrek", step: "talk:nextlevel.dish:byrek.1", until: null },
+      ],
+    };
+    const r = m.boughtOf(story, "recipe", NOW);
+    ok("pure", r.map((b) => b.id).join(",") === "shopska-salad,ajillo", `準備中のレシピが ${r.map((b) => b.id).join(",")}（買った順に shopska-salad,ajillo のはず。受け取ったパン・料理・名所は入らない）`);
+    ok("pure", r[0]?.line === m.talkAct("fred"), `次にすることが「${r[0]?.line}」（「フレッドと話す」のはず）`);
+    ok("pure", r[1]?.line === "生地がふくらむのを待つ（あと1時間30分）", `待つ手順の1行が「${r[1]?.line}」（残りの時間つきのはず）`);
+    const late = m.boughtOf(story, "recipe", NOW + 2 * 3600_000);
+    ok("pure", late[1]?.line === "生地がふくらむのを待つ（もう終わったころ）", `待ち終えた1行が「${late[1]?.line}」`);
+    const t = m.boughtOf(story, "trip", NOW);
+    ok("pure", t.length === 1 && t[0].id === "skopje" && /受け取る$/.test(t[0].line ?? ""), `準備中の行き先が ${JSON.stringify(t)}（skopje・「…受け取る」のはず）`);
+    /* 受け取ったら普通の行に戻る（準備中から消える） */
+    const after = { ...story, done: [...story.done, "trip:skopje"], open: story.open.filter((x) => x.chapter !== "trip:skopje") };
+    ok("pure", m.boughtOf(after, "trip", NOW).length === 0, "受け取った行き先が、準備中に残る");
+  }
+
+  /* 2. same: 何も買っていない人 */
+  {
+    const none = { chapter: "c4", done: ["c1", "c2", "c3"], items: [], open: [{ chapter: "c4", step: "k77:n:cook:40", until: null }] };
+    ok("same", m.boughtOf(none, "recipe", NOW).length === 0 && m.boughtOf(none, "trip", NOW).length === 0 && m.boughtOf(null, "recipe", NOW).length === 0,
+      "何も買っていない人に、準備中の中身が出る");
+    const f = stripComments(text["facility4.tsx"]);
+    ok("same", /export function Bought4\([^]*?\n  if \(!rows\.length\) return null;\n/.test(f), "準備中が無いとき、行の部品が何かを描く（板が今と変わる）");
+  }
+
+  /* 3. shop */
+  {
+    const s = stripComments(text["RecipeShop4.tsx"]);
+    ok("shop", s.includes("<Bought4 rows={bought[s.kind]}"), "レシピ屋の棚の下に、準備中の行が無い");
+    ok("shop", s.includes('recipe: boughtOf(view.story, "recipe", now') && s.includes('trip: boughtOf(view.story, "trip", now)'), "レシピ屋が、準備中のレシピ・行き先を読んでいない");
+  }
+
+  /* 4. kitchen */
+  {
+    const k = stripComments(text["Kitchen4.tsx"]);
+    ok("kitchen", k.includes('<Bought4 rows={bought} label="作る料理（準備中）" />'), "台所に、準備中のレシピの行が無い");
+    ok("kitchen", k.includes('boughtOf(view.story, "recipe", Date.now())\n    .filter((b) => !c.recipes.some((r) => r.id === b.id))'), "台所の準備中に、もう持っているレシピが入る");
+    ok("kitchen", k.includes(") : bought.length ? null : ("), "準備中のレシピがあるのに「レシピ屋で、レシピを買ってみよう」を出す");
+  }
+
+  /* 5. station */
+  {
+    const st = stripComments(text["Station4.tsx"]);
+    ok("station", st.includes('<Bought4 rows={bought} label="行き先（準備中）" />') && st.includes('boughtOf(view.story, "trip", now)'), "乗り場に、準備中の行き先の行が無い");
+    ok("station", st.includes("const b = boughtOfCity(c.id);") && st.includes("つぎは「${b.line}」"), "準備中の都市を押しても、次にすることを返さない");
+  }
+  return bad;
+}
+
+function show(bad) {
+  for (const l of LEGS) for (const why of bad[l]) console.log(`✕  ${l}: ${why}`);
+}
+
+const textOf = (ctl) => Object.fromEntries(Object.keys(TEXT).map((k) => [k, variant(TEXT_SRC[k], ctl, k)]));
+
+const BREAK = process.env.BREAK || "";
+if (BREAK) {
+  const ctl = CONTROLS.find((c) => c[0] === BREAK);
+  if (!ctl) {
+    console.log(`BREAK=${BREAK} は無い（${CONTROLS.map((c) => c[0]).join(" / ")}）`);
+    process.exit(2);
+  }
+  const bad = check(await build(ctl), textOf(ctl));
+  show(bad);
+  const failed = LEGS.filter((l) => bad[l].length);
+  console.log(`BREAK=${BREAK}: 落ちた足 ${failed.join("・") || "なし"}（狙いは ${ctl[1]}）`);
+  process.exit(failed.length ? 1 : 0);
+}
+
+let fails = 0;
+const clean = check(await build(null), textOf(null));
+show(clean);
+if (LEGS.some((l) => clean[l].length)) fails++;
+for (const ctl of CONTROLS) {
+  const bad = check(await build(ctl), textOf(ctl));
+  const failed = LEGS.filter((l) => bad[l].length);
+  const only = failed.length === 1 && failed[0] === ctl[1];
+  console.log(`[対照] BREAK=${ctl[0]} → ${only ? `○ ${ctl[1]} だけが落ちる` : `✕ 落ちた足: ${failed.join("・") || "なし"}（狙いは ${ctl[1]}）`}`);
+  if (!only) fails++;
+}
+const covered = LEGS.filter((l) => CONTROLS.some((c) => c[1] === l));
+if (covered.length !== LEGS.length) {
+  console.log(`対照の無い足: ${LEGS.filter((l) => !covered.includes(l)).join("・")}`);
+  fails++;
+}
+if (fails) {
+  console.log("落ちた");
+  process.exit(1);
+}
+console.log(`足 ${LEGS.length} 本・対照 ${CONTROLS.length} 本。買って受け取る前のレシピ・行き先が、レシピ屋・台所・乗り場に準備中と次の1行で出る`);

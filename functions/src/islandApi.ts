@@ -1294,6 +1294,12 @@ async function pageOf<T>(
   return {items, more, next: more && last ? cursorOf(last) : null};
 }
 
+/**
+ * 返信の名義「あやと島案内鳥」を書類に持つときの字（決定の記録 0104）。
+ * 運営（案内鳥）が付箋に返すとき、あやとの名で出さないための印。**あやとの名は字を持たない**（欄が無い＝あやと）
+ */
+const REPLY_AS_GUIDE = "guide";
+
 /** テーマ付きの付箋1枚。画面に返す形(#160)。 */
 type StickyShape = {
   id: string;
@@ -1311,6 +1317,12 @@ type StickyShape = {
   /** あやとからの返信。1つだけ */
   reply?: string;
   repliedAt?: string;
+  /**
+   * 返信を**誰の名で**出したか（決定の記録 0104）。`"guide"` は「あやと島案内鳥」。
+   * **無ければあやと**——この欄ができる前の返信は全部あやとの名なので、足すだけで既存の書類は変わらない。
+   * 返信が無い付箋には付けない
+   */
+  replyAs?: "guide";
   /** しまってあるか。**しまっても消えない**ので、戻すときに要る */
   archived?: boolean;
   /**
@@ -1368,6 +1380,9 @@ function stickyShape(d: FirebaseFirestore.QueryDocumentSnapshot): StickyShape {
     repliedAt: v.repliedAt ?
       new Date(v.repliedAt as number).toISOString() :
       undefined,
+    /* 名義は**決まった字1つだけ**通す（決定の記録 0104）。ほかの字・返信の無い付箋の名義は
+       無かったことにする——無いときは画面が「あやと」と出すので、取り違えても案内鳥を名乗らない向きに倒れる */
+    replyAs: reply && v.replyAs === REPLY_AS_GUIDE ? REPLY_AS_GUIDE : undefined,
     archived: v.archived === true ? true : undefined,
     /* 印だけ返す。**届け先（`contact`）と手がかり（`env`）はここで拾わない**
        （拾う欄を名指しで並べる作り。上の注）。あやとの机は `privateShape` を通る */
@@ -4590,7 +4605,13 @@ export const islandApi = onRequest(
       }
 
       /* あやとからの返信。1枚につき1つ。**空で送ると取り消し。**
-         直すのも同じ口で、書き直せば上書きになる。 */
+         直すのも同じ口で、書き直せば上書きになる。
+
+         **名義（`as`）**（決定の記録 0104）。`"guide"` を付けると「あやと島案内鳥」の名で出る
+         （運営が毎日の付箋の見回りで返すとき。`python/admin/sticky_reply.py`）。付けなければ
+         あやとの名——机から書き直したときも `as` は付かないので、書き直した返信はあやとの名に戻る
+         （書いた人の名で出す）。知らない字は書かずに `400 bad as`。**叩けるのは今までどおりあやとの札だけ**
+         （案内鳥の名で返す道も、この関所の内側にしか無い） */
       const replyMatch = path.match(
         /^\/stickies\/([A-Za-z0-9_-]{6,})\/reply$/,
       );
@@ -4608,6 +4629,13 @@ export const islandApi = onRequest(
           res.status(400).json({error: "too long"});
           return;
         }
+        const as = body.as === undefined || body.as === null || body.as === "" ?
+          "" :
+          body.as;
+        if (as !== "" && as !== REPLY_AS_GUIDE) {
+          res.status(400).json({error: "bad as"});
+          return;
+        }
         const ref = NOTES.doc(replyMatch[1]);
         const cur = await ref.get();
         if (!cur.exists) {
@@ -4617,11 +4645,20 @@ export const islandApi = onRequest(
         const now = Date.now();
         await ref.set(
           text ?
-            {reply: text, repliedAt: now, repliedBy: uid} :
+            {
+              reply: text,
+              repliedAt: now,
+              repliedBy: uid,
+              /* あやとの名で書き直したら、前の案内鳥の印を残さない（欄が無い＝あやと） */
+              replyAs: as === REPLY_AS_GUIDE ?
+                REPLY_AS_GUIDE :
+                admin.firestore.FieldValue.delete(),
+            } :
             {
               reply: admin.firestore.FieldValue.delete(),
               repliedAt: admin.firestore.FieldValue.delete(),
               repliedBy: admin.firestore.FieldValue.delete(),
+              replyAs: admin.firestore.FieldValue.delete(),
             },
           {merge: true},
         );
@@ -4629,6 +4666,7 @@ export const islandApi = onRequest(
         res.json({
           reply: text || null,
           repliedAt: text ? new Date(now).toISOString() : null,
+          replyAs: text && as === REPLY_AS_GUIDE ? REPLY_AS_GUIDE : null,
         });
         return;
       }

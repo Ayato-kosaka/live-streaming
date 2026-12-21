@@ -1633,6 +1633,7 @@ Doneru の鍵も `islandFundConfig/doneru` へ移った。**
 | `pic` | object \| null | 貼られた絵1枚（2026-10-08）。**ログインした人だけ**（1日6枚）。中身は `url` `w` `h`（開くほう）/ `thumb` `tw` `th`（板に並ぶほう）/ `path` `thumbPath`（置き場の道。**画面には返さない**）/ `at`。無ければ null |
 | `picDroppedAt` / `picDroppedBy` | number / string | あやとが絵を外した印。**置き場の実体も消えている**ので、戻らない |
 | `reply` / `repliedAt` / `repliedBy` | string / number / string | あやとからの返信。1枚に1つ。消す・直すもできる。**改行が残る**（「改行」） |
+| `replyAs` | `"guide"` \| 無い | **返信の名義**（2026-12-20・決定の記録 0104）。`"guide"` は運営が毎日の付箋の見回りで返した1枚で、画面は「あやと島案内鳥」と出す。**無ければあやと**（この欄ができる前の返信は全部あやと）。書くのは返信の口だけで、名義を付けずに書き直す・取り消すと欄ごと消える |
 | `seen` / `seenAt` / `seenBy` | boolean / number / string | **既読**（2026-10-13）。「読んだが、返信はしない」の印で、**まだ返していない数から外れるだけ**。板からは消えないし、ハートも返信欄もそのまま。戻せる（戻すと欄ごと消える）。**口は返さない**——下の注 |
 | `archived` / `archivedAt` / `archivedBy` | boolean / number / string | しまってあるか。**消さずにしまう。戻せる** |
 | `hidden` | boolean | 隠すとき（管理スクリプトから） |

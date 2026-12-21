@@ -181,6 +181,7 @@ export function bagStart(story: StoryNow | null | undefined, dishes: readonly st
  * **板の中の操作で帯の手順が進んだあと、板を閉じて島に戻すか。**
  * - 次の手順が思い出の場面（旅に出した直後の第2話・食べ歩きの第5話・2度目の旅の第6話）→ 閉じる（場面は島の上に出る）
  * - 終えた手順が、板でする手順（食べる）→ 閉じる（次の手順の帯と決めるボタンが島に出る）
+ * - 終えた手順が、建物に入って済んだ歩く手順 → 閉じない（入った店で、これから買い物をする）
  * - ほか（料理を作り終えた・画面を開いた…）→ 閉じない（遊んでいる板をふさがない）
  * @param prev 操作の前の物語の欄
  * @param next 操作の後の物語の欄
@@ -188,8 +189,11 @@ export function bagStart(story: StoryNow | null | undefined, dishes: readonly st
  */
 export function closeAfter(prev: StoryNow | null | undefined, next: StoryNow | null | undefined): boolean {
   const a = prev ? bandStep(prev) : null;
-  const b = next ? bandStep(next) : null;
+  /* 口の答えは追う物語を持たないので、前の欄の選びを当てて比べる（`follow.ts`） */
+  const b = next ? bandStep(prev?.follow && !next.follow ? { ...next, follow: prev.follow } : next) : null;
   if (!a || !b || (a.chapter === b.chapter && a.step === b.step)) return false;
+  /* 建物に入って済んだ歩く手順（`aim.ts` の `enteredGo`）のあとは閉じない。入った店で買い物をする前に板が閉じる */
+  if (a.step.startsWith("go:")) return false;
   if (kindOf(b.step) === "memory") return true;
   return Object.hasOwn(BOARD_STEP, a.step);
 }
@@ -535,7 +539,7 @@ export function recallOff(story: StoryNow | null | undefined, here: Here): boole
 
 /**
  * **借りかけた決めるボタンを、いまの手順のために返すか。** 帯の手順ではない会話（ほかに始まっている章の会話・終えた会話の
- * 最後の1行）は、`recallOff` が「借りない」と言う手順のあいだ借りない。第4話「レシピを買う」のあいだ、第3話を終えて
+ * 最後の1行）は、`recallOff` が「借りない」と言う手順のあいだ借りない（ほかの章の会話は、そのうち帯の行き先に着いているあいだだけ）。第4話「レシピを買う」のあいだ、第3話を終えて
  * 始まったパンの章の「フレッドと話す」がレシピ屋の前で決めるボタンを取り、レシピ屋に入れなかった（通しのプレイ
  * 2026-12-15）。帯の手順の会話は返さない。レシピを買ったあと（歩き回る手順）は、パンの章の会話をまた借りる
  * @param story 物語の欄
@@ -545,8 +549,15 @@ export function recallOff(story: StoryNow | null | undefined, here: Here): boole
  */
 export function wantOff(story: StoryNow | null | undefined, here: Here, w: { kind: string; st?: StepNow } | null): boolean {
   if (!w || !story) return false;
-  const side = w.kind === "recall" || (w.kind === "talk" && w.st?.step !== bandStep(story)?.step);
-  return side && recallOff(story, here);
+  if (w.kind === "recall") return recallOff(story, here);
+  if (w.kind !== "talk" || w.st?.step === bandStep(story)?.step) return false;
+  /* ほかの章の会話（チュートリアルのあいだに買ったレシピの物語のフレッドなど）は、帯の行き先に着いているあいだだけ返す。
+     行き先を持つ手順のあいだずっと返すと、料理40回の手順のあいだ買ったレシピの物語を始められず、レシピが開かなかった
+     （オーナー 2026-12-20「チュートリアル中も操作は一通りできないと困る」「レシピを買っても解放できない」） */
+  if (!recallOff(story, here)) return false;
+  const st = bandStep(story);
+  const a = st ? aimOf(st, here, story.done) : null;
+  return a !== null && here.near(a.at);
 }
 
 /* ======================================================= 8. 撮る手順で、撮れる名所が0のとき（布の所へ） */

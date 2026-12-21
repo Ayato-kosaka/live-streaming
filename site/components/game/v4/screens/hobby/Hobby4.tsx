@@ -22,6 +22,7 @@ import { useOpened } from "../../useOpened";
 import { FullScreen4, Tabs4 } from "../../ui/panel";
 import { Done4, Meter4, Stars4 } from "../../ui/state";
 import { iconSrc4 } from "../table4";
+import { writeFollow } from "../../story/follow";
 import HobbyBook4 from "./HobbyBook4";
 import { NEED4, QUEST4, ROW_OF4, gainLook4, hobbyName4, plotArt4, type HobbyGain4, type HobbyRow4, type HobbyView4 } from "./hobby4";
 import "../../ui/ui4.css";
@@ -85,7 +86,17 @@ function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
       <Tabs4 tabs={TABS[id === "pet" ? "pet" : "main"]} value={tab} onChange={setTab} label={`${hobbyName4(id)}の札`} />
       <div role="tabpanel" data-tab={tab}>
         {tab === "mastery" ? <Mastery h={id} row={row} /> : null}
-        {tab === "book" ? <HobbyBook4 h={id} v={v} /> : null}
+        {tab === "book" ? (
+          <HobbyBook4
+            h={id}
+            v={v}
+            onStory={(story) => {
+              /* 追う物語にして島に戻る（左上の札がその物語の次にすることを出す。VU-66） */
+              writeFollow(story);
+              close();
+            }}
+          />
+        ) : null}
         {tab === "quest" ? <Quest h={id} v={v} /> : null}
         {tab === "care" ? <Care v={v} /> : null}
       </div>
@@ -213,7 +224,7 @@ function Quest({ h, v }: { h: Hobby4; v: HobbyView4 }) {
   const art = gameSize(q.art)?.src ?? "";
   const max = row.max ?? row.next ?? row.now;
   const land = row.kind === "landmark";
-  const nextName = land ? (row.plot?.name ?? q.next(0)) : q.next(row.next ?? 0);
+  const nextName = land ? (row.plot?.name ?? q.next(0, row.now)) : q.next(row.next ?? 0, row.now);
   const nextArt = (land && row.plot ? plotArt4(row.plot.id) : null) ?? art;
   const need = row.need ?? 0;
   return (

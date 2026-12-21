@@ -370,6 +370,15 @@ export async function v4Switched(): Promise<boolean> {
 }
 
 /**
+ * Ver.4 の形の島の書類か（移行と Ver.4 のまとめが `v: 4` を書く）。
+ * @param {Record<string, unknown>} d 島の書類の中身
+ * @return {boolean} Ver.4 の形なら true
+ */
+export function isV4Island(d: Record<string, unknown>): boolean {
+  return d.v === 4;
+}
+
+/**
  * 島の開きを返す。**前のまとめから1分たっていれば、数え札をまとめ直す**
  * （G-93）。開いた時刻と、予定地が置かれたときの数（`base`。G-35）と人数（`people`。0054）は、
  * 一度書いたら動かさない（G-33）。
@@ -381,6 +390,13 @@ export async function islandNow(now: number): Promise<IslandState> {
   const snap = await ref.get();
   const had = snap.exists ? snap.data() ?? {} : {};
   const at = Number(had.rolledAt) || 0;
+  /* **Ver.4 の形の島の書類は、いまの版のまとめで書かない**（読んで返すだけ）。いまの版のまとめは書類を
+     丸ごと置き換えるので、書けば Ver.4 の印（`v`）と数え（`counts`）が消え、Ver.4 のまとめ
+     （`v4/serve.ts` の `islandNow4`）が島を進めなくなる。2026-12-21、目印が Ver.4 のあいだも誰でも読む
+     この口がまとめ続けて、本番の島クエストの帯が全部 0 で止まっていた（コンロ・旅の枠ほか） */
+  if (isV4Island(had)) {
+    return islandStateOf(GAME_ISLAND, viewOf(had), at || now);
+  }
   if (at && now - at < ROLLUP_MS) {
     return islandStateOf(GAME_ISLAND, viewOf(had), at);
   }
@@ -391,6 +407,8 @@ export async function islandNow(now: number): Promise<IslandState> {
     ]);
     const c = cur.exists ? cur.data() ?? {} : {};
     const was = Number(c.rolledAt) || 0;
+    /* 取引の中でも見直す（読んだあとに Ver.4 の形になっていたら、書かない） */
+    if (isV4Island(c)) return {v: viewOf(c), at: was || now};
     /* 同じ1分に、ほかの誰かがまとめ終えていた */
     if (was && now - was < ROLLUP_MS) return {v: viewOf(c), at: was};
     const parts: Shard[] = [];

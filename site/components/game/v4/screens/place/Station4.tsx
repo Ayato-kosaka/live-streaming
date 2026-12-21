@@ -11,6 +11,10 @@
  *   乗れない乗り物は影絵にし、押すと「レベルが上がると行けます」を知らせで返す（数を出さない。VU-61）
  * - 時間短縮（ジュエル・広告）は出ている旅にだけ置く（`Hurry4.tsx`）
  *
+ * - レシピ屋で買って、まだ受け取っていない行き先は、行き先の下に「準備中」の行で出し、次にすることを1行添える。その都市の
+ *   影絵を押したときも、その1行を返す（VU-61 の注。`story/bought.ts`。前は買ったあとも「レシピ屋で行き先を買うと行けます」を
+ *   返していた。利用者の付箋 2026-12-20）
+ *
  * 口は確かめ台と同じ: 出す `{type: "trip.go", city, ride}`・受け取る `{type: "trip.take", slot}`。
  */
 
@@ -18,10 +22,11 @@ import { useEffect, useMemo, useState } from "react";
 import { Coin } from "../../../ui";
 import type { BagItem4, Body4, Received4, Ride4 } from "../../api4";
 import { boostLine, boostOf } from "../../Boost";
+import { boughtOf } from "../../story/bought";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { itemLook4 } from "../table4";
 import Hurry4 from "./Hurry4";
-import { Lock4, PlaceScreen4, useAct4, type PlaceProps4 } from "./facility4";
+import { Bought4, Lock4, PlaceScreen4, useAct4, type PlaceProps4 } from "./facility4";
 import { cityArt4, rideArt4 } from "./look4";
 
 /** かかる時間を「10分」「8時間」「1時間30分」に */
@@ -68,6 +73,12 @@ export default function Station4({ view, busy, send, notice, onBack }: PlaceProp
   }, [waiting]);
 
   const cityOf = (id: string | null) => t.cities.find((c) => c.id === id);
+  /* レシピ屋で買って、まだ受け取っていない行き先（準備中の行。もう行ける都市は入れない） */
+  const bought = boughtOf(view.story, "trip", now).flatMap((b) => {
+    const c = cityOf(b.id);
+    return c && !c.open ? [{ ...b, art: cityArt4(b.id), name: c.name }] : [];
+  });
+  const boughtOfCity = (id: string) => bought.find((b) => b.id === id);
   const rideOf = (id: string | null) => t.rides.find((r) => r.id === id);
   const pick = t.cities.find((c) => c.id === city && c.open);
   const by = t.rides.find((r) => r.id === ride && r.open);
@@ -185,12 +196,20 @@ export default function Station4({ view, busy, send, notice, onBack }: PlaceProp
                 type="button"
                 className={c.open ? "st4-card" : "st4-card is-locked"}
                 aria-pressed={c.open && c.id === city}
-                aria-label={c.open ? c.name : `${c.name}（まだ行けません）`}
-                onClick={() =>
-                  c.open
-                    ? setCity(c.id)
-                    : notice({ text: c.owned === false && c.lv <= tlv ? "レシピ屋で行き先を買うと行けます" : "旅歩きのレベルが上がると行けます" })
-                }
+                aria-label={c.open ? c.name : `${c.name}（${boughtOfCity(c.id) ? "準備中" : "まだ行けません"}）`}
+                onClick={() => {
+                  if (c.open) return setCity(c.id);
+                  const b = boughtOfCity(c.id);
+                  notice({
+                    text: b
+                      ? b.line
+                        ? `${c.name}は準備中。つぎは「${b.line}」`
+                        : `${c.name}は準備中です`
+                      : c.owned === false && c.lv <= tlv
+                        ? "レシピ屋で行き先を買うと行けます"
+                        : "旅歩きのレベルが上がると行けます",
+                  });
+                }}
               >
                 <span className="st4-card-art">{art ? <img src={art} alt="" width={96} height={76} loading="lazy" draggable={false} /> : null}</span>
                 <b>{c.name}</b>
@@ -200,6 +219,7 @@ export default function Station4({ view, busy, send, notice, onBack }: PlaceProp
           );
         })}
       </ul>
+      <Bought4 rows={bought} label="行き先（準備中）" />
 
       <h3 className="pl4-h">乗り物</h3>
       <ul className="st4-pick is-ride" aria-label="乗り物">

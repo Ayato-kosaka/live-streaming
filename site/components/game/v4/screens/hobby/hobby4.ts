@@ -222,11 +222,26 @@ export function hobbyGainRows4(row: HobbyRow4 | undefined, from: number): { art:
 /** 趣味 → 島の発展の行（ペットは持たない。口が `hobby` を返さないときの読み） */
 export const ROW_OF4: Partial<Record<Hobby4, CoopRow4["kind"]>> = { travel: "tripSlot", cook: "stove", gourmet: "editSlot", photo: "landmark" };
 
-/** 島クエストの行の見せ方 */
-export const QUEST4: Record<CoopRow4["kind"], { title: string; unit: string; art: string; next: (n: number) => string }> = {
-  tripSlot: { title: "乗り場から出せる旅", unit: "つ", art: "bus-stop", next: (n) => `${n}つ目の旅` },
-  stove: { title: "宿の台所のコンロ", unit: "台", art: "stove-4:open", next: (n) => `${n}台目のコンロ` },
-  editSlot: { title: "ショート編集所の編集の机", unit: "台", art: "shorts-studio", next: (n) => `${n}台目の編集の机` },
+/**
+ * 次に増える番号（いまの数の次から、次の段の数まで）。段で2つ以上増えるとき（コンロは K-70 で 2台 → 4台）は、
+ * 増える番号を全部書く。「4台目のコンロ」だけでは、3台目を飛ばすように読める（2026-12-21 の指摘）。
+ * @param cur いまの数
+ * @param n 次の段の数
+ * @param unit 番号の後ろ（「台目」「つ目」）
+ * @return 番号の言葉（例: 「3台目」「3台目と4台目」「3〜5台目」）
+ */
+export const nextNums4 = (cur: number, n: number, unit: string): string => {
+  const from = Math.min(cur + 1, n);
+  if (n <= from) return `${n}${unit}`;
+  if (n === from + 1) return `${from}${unit}と${n}${unit}`;
+  return `${from}〜${n}${unit}`;
+};
+
+/** 島クエストの行の見せ方。`next` は、いまの数と次の段の数から「次に増えるもの」の言葉 */
+export const QUEST4: Record<CoopRow4["kind"], { title: string; unit: string; art: string; next: (n: number, cur: number) => string }> = {
+  tripSlot: { title: "乗り場から出せる旅", unit: "つ", art: "bus-stop", next: (n, cur) => `${nextNums4(cur, n, "つ目")}の旅` },
+  stove: { title: "宿の台所のコンロ", unit: "台", art: "stove-4:open", next: (n, cur) => `${nextNums4(cur, n, "台目")}のコンロ` },
+  editSlot: { title: "ショート編集所の編集の机", unit: "台", art: "shorts-studio", next: (n, cur) => `${nextNums4(cur, n, "台目")}の編集の机` },
   landmark: { title: "島に建つ名所", unit: "つ", art: "lookout-deck", next: () => "次の名所" },
 };
 

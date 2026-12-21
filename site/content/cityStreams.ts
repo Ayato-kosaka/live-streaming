@@ -3887,6 +3887,11 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "BwNBC_lqr7Y",
         "title": "🇭🇷クロアチアのスプリットからドゥブロブニクまでのバスのります",
         "date": "2026-12-19"
+      },
+      {
+        "videoId": "J5ECgOf4KSA",
+        "title": "🇭🇷クロアチアのドゥブロブニクに遂についたぞおおおおおおお",
+        "date": "2026-12-20"
       }
     ]
   }

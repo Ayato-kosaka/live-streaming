@@ -6,6 +6,7 @@
     python3 tools/shorts/cost/tally.py --match 'critic|批評'     # 説明の字で絞る
     python3 tools/shorts/cost/tally.py --runs <critic.py の控え.jsonl>   # `claude -p` で回した批評役も並べる
     python3 tools/shorts/cost/tally.py --json                   # 表ではなく1担当1行の JSON
+    python3 tools/shorts/cost/tally.py --match 'edit|編集' --by-kind   # 何をした呼び出しに重さが掛かったか（待つ・調べる・素材選び…）
 
 終了コード 0=数えた / 2=数えるものが無い（0 を答えにしない）。
 
@@ -103,6 +104,7 @@ class Agent:
     active: float = 0.0             # 動いていた秒（read_calls）
     models: set = field(default_factory=set)
     out_true_last: int | None = None
+    path: str = ""                  # 担当の記録（--by-kind が道具の呼び出しを読み直す）
 
     def total(self, k: str) -> int:
         return sum(getattr(c, k) for c in self.calls)
@@ -318,7 +320,7 @@ def load(session: Path, since: str = "", until: str = "", match: str = "", main:
         calls, first, last, models, active = read_calls(Path(real))
         if not calls:
             continue
-        a = Agent(aid, desc, stage_of(desc), calls, first, last, models=models, active=active)
+        a = Agent(aid, desc, stage_of(desc), calls, first, last, models=models, active=active, path=str(real))
         n = notes.get(aid)
         # 通知の数が最後の呼び出しの入力より小さいなら、途中（裏の仕事を待つあいだ）の通知。表示にも校正にも使わない
         if n and n[0] == "completed" and 0 < n[1] - calls[-1].prompt < 128000:
@@ -331,6 +333,77 @@ def load(session: Path, since: str = "", until: str = "", match: str = "", main:
             agents.append(Agent(sid[:8], "まとめ役（セッション本体）", MAIN, calls, calls[0].t0 or first, last,
                                 models=models, active=active))
     return agents
+
+
+# ---------- 何をした呼び出しか（--by-kind。2026-12-20 #1853・帳面 F-085・#396） ----------
+# 12/16 の週の本編集6人を分けたら、道具を調べる 21%・素材選び 15%・待ち 13% が上位だった（#1011 のコメント）。
+# 次の週も同じ物差しで比べられるよう、ここに置く。重さは、その道具を呼んだ呼び出しのキャッシュ（読み＋書き）。
+# 上から順に当て、最初に当たったものにする（sleep と run の覗きは、ほかの字を含んでいても「待つ」）
+TOOL_KINDS = [
+    ("待つ（sleep・run を覗く）", re.compile(r"\bsleep \d|gh run|actions/runs|actions/jobs|run view|until ")),
+    ("道具を調べる（ソース・--help）", re.compile(r"sed -n [0-9,]+p (tools|\.claude|docs)|--help|\s-h\b|grep -rn|grep -n .* tools/|cat tools/")),
+    ("手元の画の検査（鮮明さ・qa.json）", re.compile(r"sharp|focus|qa\.json|check\.py|scene_verdict|picture_critic|hook_picture")),
+    ("素材選び（アルバム・コマ・並べ絵）", re.compile(r"album|footage|frame_at|mont\.py|contact|ffprobe|gcloud storage|PIL")),
+    ("声（Fish・LUFS）", re.compile(r"fish|voice|tts|loudness|lufs|asr|whisper", re.I)),
+    ("指示書の手直し（overrides・build_edit）", re.compile(r"overrides|build_edit|edit_\w+\.json|spec\.json")),
+    ("書き出しを頼む（remote.py）", re.compile(r"remote\.py|render")),
+    ("原稿の関所（brief・lint）", re.compile(r"lint\.py|brief\.py|claude -p|critic|viewer|fact")),
+    ("取り込み（clips・復号）", re.compile(r"ingest|decrypt|clips|zoom|manifest")),
+    ("下見・投稿・issue", re.compile(r"preview|put\.py|post\.py|preflight|posted|issues")),
+    ("git", re.compile(r"\bgit ")),
+]
+
+
+def tool_kind(name: str, inp: dict) -> str:
+    if name == "Read":
+        return "画像を読む" if re.search(r"\.(png|jpe?g|webp)$", str(inp.get("file_path", "")), re.I) else "ファイルを読む"
+    if name in ("Edit", "Write"):
+        return "書く・直す"
+    text = str(inp.get("command", "")) if name == "Bash" else json.dumps(inp, ensure_ascii=False)
+    for k, rx in TOOL_KINDS:
+        if rx.search(text):
+            return k
+    return "ほかの Bash" if name == "Bash" else "ほかの道具"
+
+
+def by_kind(paths: list) -> dict:
+    """記録を読み、何をした呼び出しかごとに {種類: [道具の回数, 重さ]}。1回の呼び出しの重さは、最初の道具の種類に1回だけ足す。"""
+    out: dict = {}
+    for p in paths:
+        seen = set()
+        try:
+            fh = open(p, encoding="utf-8")
+        except OSError:
+            continue
+        with fh:
+            for line in fh:
+                if '"type":"assistant"' not in line and '"type": "assistant"' not in line:
+                    continue
+                try:
+                    d = json.loads(line)
+                except ValueError:
+                    continue
+                msg = d.get("message") or {}
+                u = msg.get("usage") or {}
+                for b in msg.get("content") or []:
+                    if not (isinstance(b, dict) and b.get("type") == "tool_use"):
+                        continue
+                    k = tool_kind(b.get("name", ""), b.get("input") or {})
+                    row = out.setdefault(k, [0, 0])
+                    row[0] += 1
+                    key = msg.get("id")
+                    if key not in seen:
+                        seen.add(key)
+                        row[1] += u.get("cache_read_input_tokens", 0) + u.get("cache_creation_input_tokens", 0)
+    return out
+
+
+def kind_table(kinds: dict) -> str:
+    total = sum(w for _, w in kinds.values()) or 1
+    lines = ["| 何をしたか | 道具の回数 | 重さ（キャッシュ） | 割合 |", "| --- | --- | --- | --- |"]
+    for k, (n, w) in sorted(kinds.items(), key=lambda kv: -kv[1][1]):
+        lines.append(f"| {k} | {n} | {fmt_n(w)} | {100 * w / total:.0f}% |")
+    return "\n".join(lines)
 
 
 def load_runs(path: Path) -> list:
@@ -412,6 +485,7 @@ def main() -> int:
     ap.add_argument("--no-main", action="store_true", help="まとめ役を数えない")
     ap.add_argument("--runs", action="append", default=[], help="critic.py の控え（.jsonl）。何回でも渡せる")
     ap.add_argument("--json", action="store_true", help="1担当1行の JSON")
+    ap.add_argument("--by-kind", action="store_true", help="担当の道具の呼び出しを、何をしたか（待つ・道具を調べる・素材選び…）で分けた表")
     a = ap.parse_args()
 
     since = "" if a.all else (a.since or datetime.now(timezone.utc).strftime("%Y-%m-%dT00:00"))
@@ -432,6 +506,9 @@ def main() -> int:
         for i, c in enumerate(x.calls):
             last = i == len(x.calls) - 1
             c.out = x.out_true_last if (last and x.out_true_last is not None) else max(0.0, cal[0] * c.sig + cal[1] * c.vis)
+    if a.by_kind:
+        print(kind_table(by_kind([x.path for x in agents if x.path])))
+        return 0
     if a.json:
         for x in sorted(agents, key=lambda x: x.start):
             print(json.dumps({"id": x.id, "desc": x.desc, "stage": x.stage, "start": x.start, "calls": len(x.calls),

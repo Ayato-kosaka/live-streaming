@@ -92,6 +92,7 @@ L-PARTICLE・L-ATE）は、城塞 p1（ポチ・「夕日見に行ったら」�
 | `voicen` | 本人の声（orig_voice・voice_src）の行が3つなら通し、2つなら △（✕ にはしない）。spec が無ければ「見ていない」（L-VOICEN。#1445・F-078） |
 | `kind_turn` | spec の全部の行に種類（kind）と問いの開け閉め（turn）が決まりの字で無ければ ✕（L-KIND。2026-11-27、帳面 F-093 を控えから出した）。spec が無ければ「見ていない」 |
 | `shape` | spec に回の型（shape）が無ければ ✕（L-SHAPE。帳面 F-052）。「配信」でない型の回には、配信の回の型の規則（終わりの問い・です調・語り手・題の札・次の配信）を当てず、ほかの規則は当てる |
+| `story` | spec に話の形（story）が無い・answer が「人・自分・物」の外なら ✕。答えが「人」で失敗1つ以上なら通し、「物」か失敗0なら △（✕ にはしない）。spec が無ければ「見ていない」（L-STORY。2026-12-20 #1853、帳面 F-121。カレー・すき焼きの形） |
 | `gourmet` | グルメの回の題「行列店に並んだら、大当たりやった！」と「AIに聞いたら、名物は」を ✕。あやとの直し（大衆食堂を食べてみた）・グルメでない回は見ない（L-GOURMET。F-055） |
 | `town` | 「エディンバラで、羊の内臓料理ハギスを食べてみた！」を街と内臓で ✕。あやとの直し・知られた街（パリ）は通し、街歩きの題（あやとが通したエディンバラの1日）は △ だけ（T-TOWN。F-057）。街の名前は `cityStreams.ts` の街だけ見える（ヨークは拾えない） |
 | `easy` | 題が「簡単」の回の「うわあ、最悪や！」と、温度・時間・分量の数の無い原稿を ✕。あやとの直し（1時間・230℃で30分）は通す（T-EASY。F-061） |
@@ -374,6 +375,11 @@ CUTS = {
                   "型の違う回にも、配信の回の型の規則（問い・関西弁・札）を当てる（F-052）"),
     "shape_read": ("lint.py", '        shape = str(s.get("shape") or "").strip() or None\n', "        shape = None\n", {"shape"},
                    "spec の shape を読まない"),
+    "story_need": ("lint.py", '    if not st or str(st.get("answer") or "").strip() not in STORY_ANSWERS:\n',
+                   "    if not st:\n        return []\n    if False:\n", {"story"}, "話の形（story）の無い spec を通す（F-121）"),
+    "story_thing": ("lint.py", '    if st["answer"].strip() == "物":\n', "    if False:\n", {"story"}, "答えが物の見た目でも △ を出さない（F-121）"),
+    "story_read": ("lint.py", '        story = s.get("story") if isinstance(s.get("story"), dict) else None\n', "        story = None\n", {"story"},
+                   "spec の story を読まない"),
     "gourmet_eval": ("lint.py", "    m = EVAL_ONLY.search(t)\n", "    m = None\n", {"gourmet"}, "グルメの回の題の「大当たり」を拾わない"),
     "gourmet_ai": ("lint.py", "        m = AI_MENU.search(ln)\n", "        m = None\n", {"gourmet"}, "AI に聞いたメニューを拾わない"),
     "gourmet_scope": ("lint.py", "    if not GOURMET.search(t):\n        return []\n", "", {"gourmet"}, "グルメでない回の題まで拾う"),
@@ -1302,6 +1308,29 @@ def leg_shape(L):
             ("spec が無ければ「見ていない」", "L-SHAPE" in L.lint(L.Ctx(lines=lines, title_card=None, title_from="足", rows=None), TODAY)["blind"])]
 
 
+def leg_story(L):
+    """F-121 spec に話の形（story）が無ければ ✕。答えが物・途中の失敗0なら △。"""
+    lines = ["友達にすき焼きを作ったら「料理の達人」って言われた！", "蓋と格闘してたら、なんか燃えてる！？", "みんなは、海外で日本料理作ったことある？"]
+
+    def got(story, spec=True):
+        c = L.Ctx(lines=lines, title_card=None, title_from="足", rows=[{"line": ln} for ln in lines], has_spec=spec, story=story)
+        res = L.lint(c, TODAY)
+        return "L-STORY" in res["blind"], [h.look for h in res["hits"] if h.rule == "L-STORY"]
+    with tempfile.TemporaryDirectory() as td:
+        sc = Path(td) / "script.txt"
+        sc.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        (Path(td) / "spec.json").write_text(json.dumps({"story": {"answer": "人", "slips": 3}, "rows": [{"line": ln} for ln in lines]},
+                                                       ensure_ascii=False), encoding="utf-8")
+        read = L.build(sc).story
+    return [("story の無い spec は L-STORY ✕", got(None) == (False, [False])),
+            ("answer が決まりの字でなければ ✕", got({"answer": "友達", "slips": 2}) == (False, [False])),
+            ("答えが人・失敗3つ（すき焼き）なら通す", got({"answer": "人", "who": "友達", "slips": 3}) == (False, [])),
+            ("答えが物（要塞の恐竜）なら △（✕ にはしない）", got({"answer": "物", "slips": 1}) == (False, [True])),
+            ("途中の失敗0（大聖堂）なら △", got({"answer": "自分", "slips": 0}) == (False, [True])),
+            (f"spec の story を読む（{read}）", read == {"answer": "人", "slips": 3}),
+            ("spec が無ければ「見ていない」", got(None, spec=False)[0])]
+
+
 def leg_voicen(L):
     def got(n, spec=True):
         lines = [f"{i}行目" for i in range(1, 9)]
@@ -1320,7 +1349,7 @@ def leg_new_fixtures(L):
     for rel in (V5, V9):
         # L-SHAPE（回の型。2026-11-27）は2本が通ったあとの決まり。2本の spec は配信の回の型のまま shape の欄を持たない
         # T-HEAD（題の頭の名乗り。2026-12-18）も2本が通ったあとの決まり。2本の題は名乗りを持たない
-        f = [h.rule for h in fails(L, fix(L, rel)) if h.rule not in ("L-ATE", "L-BASE", "L-BUY", "L-SHAPE", "T-HEAD")]
+        f = [h.rule for h in fails(L, fix(L, rel)) if h.rule not in ("L-ATE", "L-BASE", "L-BUY", "L-SHAPE", "T-HEAD", "L-STORY")]
         out.append((f"{rel} は今日の決まりで ✕ 0" + (f" ← {f}" if f else ""), not f))
     return out
 
@@ -1514,7 +1543,7 @@ LEGS = {
     "prev": leg_prev, "pickwhy": leg_pickwhy, "tenki": leg_tenki,
     "run": leg_run, "ansnext": leg_ansnext,
     "cliff": leg_cliff, "hook": leg_hook, "num38": leg_num38, "voice0": leg_voice0, "bang": leg_bang, "new_fixtures": leg_new_fixtures,
-    "base": leg_base, "voicen": leg_voicen, "kind_turn": leg_kind_turn, "shape": leg_shape,
+    "base": leg_base, "voicen": leg_voicen, "kind_turn": leg_kind_turn, "shape": leg_shape, "story": leg_story,
     "gourmet": leg_gourmet, "town": leg_town, "easy": leg_easy, "pitch": leg_pitch, "setup": leg_setup, "buy": leg_buy,
     "four": leg_four, "mood": leg_mood, "shout": leg_shout, "passed7": leg_passed7,
 }
