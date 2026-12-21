@@ -3877,6 +3877,13 @@ async function textPlay(t, route) {
     /* ---- 4. 島の上 */
     /* 運転の目的（決めた品を買う・旅に出す）: 帯の外の遊び。行き方で施設へ歩く */
     if (want && !want.bought && (route === "trip" ? /^第[3-9]話/.test(band?.title ?? "") : route === "dish" ? true : /レシピ屋でレシピを/.test(text))) {
+      /* 歩いて着いたあとに戸口の決めるボタン（「レシピ屋に入る」）が出た: 押して入る（着く前に押した1回で入れなかったとき） */
+      if (s.act && !s.actOff && /レシピ屋/.test(s.act) && tryOnce(`wantact|${g}|${Math.floor(sec() / 20)}`, 1)) {
+        await page.click(SEL.act).catch(() => {});
+        await sleep(1500);
+        did(`戸口の「${s.act}」`);
+        continue;
+      }
       if (tryOnce(`wantshop|${g}`, 2) && (await goTo("レシピ屋"))) {
         const s1 = await look(page);
         if (s1.act && s1.act.includes("レシピ屋")) await page.click(SEL.act).catch(() => {});
