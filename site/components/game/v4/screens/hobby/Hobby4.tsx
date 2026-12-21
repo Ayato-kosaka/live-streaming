@@ -224,7 +224,7 @@ function Quest({ h, v }: { h: Hobby4; v: HobbyView4 }) {
   const art = gameSize(q.art)?.src ?? "";
   const max = row.max ?? row.next ?? row.now;
   const land = row.kind === "landmark";
-  const nextName = land ? (row.plot?.name ?? q.next(0)) : q.next(row.next ?? 0);
+  const nextName = land ? (row.plot?.name ?? q.next(0, row.now)) : q.next(row.next ?? 0, row.now);
   const nextArt = (land && row.plot ? plotArt4(row.plot.id) : null) ?? art;
   const need = row.need ?? 0;
   return (

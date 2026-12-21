@@ -114,6 +114,33 @@ export const STATES = [
     },
   },
   /*
+   * 島クエストが進んでいる島（2026-12-21 のオーナーの指摘を撮り直す形）。`rich` の人で、島はコンロ2台目まで開き、
+   * 次のコンロ（K-70 で 2台 → 4台）と旅枠2が途中まで進んでいる。数え札も Ver.4 の形（`v: 4`）で置く。
+   * 数は 2026-12-21 に本番で見た件数（数え札の合計・始まりの数・人数）を、戻しの道具で戻したあとの形にそろえた
+   */
+  {
+    id: "coop",
+    label: "島クエストが進んでいる島",
+    from: "existing",
+    named: true,
+    async patch(doc, now) {
+      const { STATES: FIG_STATES } = await import("./play_figs.mjs");
+      return FIG_STATES.find((s) => s.id === "rich").patch(doc, now);
+    },
+    async seed(db, now) {
+      const C = await import(pathToFileURL(fromRoot("functions/src/game/v4/chapter.ts")).href);
+      const isl = `gameIsland/${C.CHAPTER4}`;
+      const t = now - 86_400_000;
+      await db.doc(`${isl}/shards/0`).set({ v: 4, counts: { cook: 163, trip: 44, dine: 16, shot: 0, gather: 870, edit: 4 }, cooks: {}, active: {} });
+      await db.doc(isl).set({
+        v: 4, island: C.CHAPTER4, first: t - 86_400_000, open: { "stove-2": t },
+        counts: { cook: 163, trip: 44, dine: 16, shot: 0, gather: 870, edit: 4 }, cooks: {},
+        base: { "stove-3": { cook: 116 }, "trip-2": { trip: 18 }, "lane-3": { edit: 0 } },
+        people: { "stove-3": 5, "trip-2": 4, "lane-3": 4 },
+      });
+    },
+  },
+  /*
    * 受入の資料のために物語を進める人（書類の無い新規から始める）。物語の途中の場面（第1話の思い出・第1話の途中の住人との
    * 会話・第3話のコンロ）は、置き場の物語を先へ進めるので、ほかの状態の場面と置き場を分ける（新規の場面の撮り方を変えない）。
    * 場面は物語の順に並べる（`until:` は戻れない）
@@ -475,6 +502,13 @@ export const SCENES = [
       do: [["board", `hobby:${h.id}`], ["wait", 800], ["tab", t.text], ["wait", 600], ["shot"]],
     })),
   ]),
+  /* 島クエストの板（2026-12-21 の指摘）。いまの数・上限・次に増えるもの・帯が合っているか */
+  ...["cook", "travel", "gourmet", "photo"].map((h) => ({
+    id: `coop-${h}`,
+    label: `島クエストが進んでいる島：${HOBBIES.find((x) => x.id === h)?.name ?? h}の島クエスト`,
+    states: ["coop"],
+    do: [["board", `hobby:${h}`], ["wait", 800], ["tab", "島クエスト"], ["wait", 600], ["shot"]],
+  })),
   /* ショート編集所はメニューに置かず、島の施設だけ（VU-16。新市街の大通りの事務所の1階）。戸口の前に立って決めるボタンを撮る */
   { id: "studio", label: "ショート編集所（新市街の戸口）", do: [["near", "seedShed"], ["wait", 1200], ["shot"]] },
   /* ペットの家の立つ所は、戸口の前の東の角（料理通りから 15 秒の内。決定の記録 0094 の追記）。着いた主人公がペットの家の前にいるように見えるか */
