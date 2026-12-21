@@ -52,7 +52,7 @@
 
 {{material}}
 
-**棚に無い画は使わない。フック（0〜3秒）は `hook_ok` の上位から。** 画の無い行はカードの止め絵か「行を削る」と返す。
+**棚に無い画は使わない。フック（0〜3秒）は `hook_ok` の上位から。** 画の無い行はカードの止め絵（行は削らない。F-123）。
 
 {{shelf}}
 
@@ -74,8 +74,7 @@
    - **コマ一覧から見る（mp4 は開かない）**: 「作業枝に在る・コマ一覧の封あり」の配信は
      `python3 tools/shorts/ingest/decrypt.py --key $K --out $S/ingest --sheets --branch claude/serene-darwin-sf09tt`
      （1か所だけなら末尾に `shorts/.work/<videoId>/clips`）→ `$S/ingest/<videoId>/clips/sheets/NN_PP.jpg` を Read。
-     区間ごと・2秒に1コマ（帯は「配信の時刻＋mp4 の中の秒」）。
-     「古い形」は mp4 を開いて手元で（`mkdir -p $S/sheets && ffmpeg -i <窓の mp4> -vf "fps=0.5,scale=240:-1,tile=6x5" $S/sheets/<番号>_%02d.jpg`）
+     区間ごと・2秒に1コマ。「古い形」は mp4 を開いて ffmpeg（`fps=0.5,scale=240:-1,tile=6x5`）で手元に
    - **mp4**（指示書を組む・書き出す・カクつきを測るのに要る）: **作業枝は `git fetch` しない**（ディスクが埋まる）。この回の置き場だけ取る:
      `python3 tools/shorts/ingest/decrypt.py --key $K --out $S/ingest --branch claude/serene-darwin-sf09tt shorts/.work/<videoId>/clips`
      （鍵違いは開かない。開いたら `$S/ingest/.sealed` の封の写しと、使い終えた mp4 を消す）
@@ -90,8 +89,7 @@
      （開いた clips・zoom から。ほかの配信の行はその置き場から。地図の行は外す）
 2. **声**（Fish Audio・Holiday Twist。EC2 の Chrome）: 声に渡す字は `{{vl}}`（`key`・`plan`・`n`・`caption`・`emotion`・`tts_text`・`bytes`）。
    無ければ `python3 tools/shorts/script/brief.py edit --episode $V{{pat_arg}} --voice-lines {{vl}}` が spec の `tts_text` から作る。
-   直すのは読み違えそうな所だけ（数・英字・読みが割れる漢字）。**言う中身は字幕と同じ。** かなの数が助詞と紛れるときは漢数字
-   （「とおか」「二千年」）。**行ごとの気持ち（F-107）:** 各行の `emotion` に Fish の感情の印を1つ決め（`python3 tools/shorts/voice/emotion.py list`）、
+   直すのは読み違えそうな所だけ（数・英字・読みが割れる漢字）。**言う中身は字幕と同じ。****行ごとの気持ち（F-107）:** 各行の `emotion` に Fish の感情の印を1つ決め（`python3 tools/shorts/voice/emotion.py list`）、
    `python3 tools/shorts/voice/emotion.py apply {{vl}}` で `tts_text` の頭に `[印]` を写す（字幕には入れない。無い行は `gen` が止まる。付けない訳は `no_emotion`）。札を取ったら（下）:
    - 道具と字を置く: `python3 $E put tools/shorts/voice/fish_web.py /home/ubuntu/cdp/fish_web.py`（`asr_check.py`・`emotion.py` も同じ）・
      `python3 $E put {{vl}} /home/ubuntu/voice/{{name}}-lines_in.json`
@@ -109,14 +107,14 @@
    `{"id": "{{sid}}", "title_card": "🇫🇷 …", "title_card_seconds": 4.0, "narration_cps_target": 9.0, "rows": [{"line", "src": ["H:MM:SS.s"], "visual", "why", "tts_text", "card": true（1行目）, "mood", "big": true, "corner_note"}]}`。
    様式は上の「回の型と様式」の `presets/<型>.json` を重ねる（`--style`）。`mood` は感情が動く行だけ（`tense_shake` 不安・`tense_tilt` 困惑・`tense_still` 落胆・`up_pop` 喜び。ほかは `plain`）。spec に書けない割りかたは
    `{{ov}}` に `{"rows": {"<0始まりの行>": {"cuts": [{"t": "H:MM:SS.s", "share": 0.6, "until": "…", "note": "なぜこの画か"}, …]}}}`。
-   `share`（行の中の割合。全カットに書いたときだけ効く）か `len`（秒で固定）。ほかに `zoom`（`{"to": 1.1, "x": 0.5, "y": 0.75}`）・`hold`（行の後ろに足す秒）・
-   `telop`（`""` で出さない）・`highlight`（字幕で黄色にする語）・`bgm_db`（全体の BGM の上げ下げ。行の外に書く）。
+   `share`（行の中の割合。全カットに書いたときだけ効く）か `len`（秒）。ほかに `zoom`・`hold`（行の後ろに足す秒）・
+   `telop`（`""` で出さない）・`highlight`（黄色にする語）・`bgm_db`（行の外に書く）。
    **撮影の素材**（`footage.py table <配信>` の ID）は `src` か `t` に `"<ID> <秒>"`（作業用の頭からの秒。音は使えないので `audio_db` は書かない）。
    効果音・札・窓の帯は `{{ov}}` の上の段の `sfx`・`stickers`・`bands`（時は `{"row": 行, "cut": 何本目, "f": コマ}`）に書く。
    **カットごとに `shows`（写っている物・場所の短い言葉。狙いでなく写っている物）を必ず書き、配信でない画は `kind`（`footage`・`card`・`island`・`map`・`art`・`stock`・`screen`）も**（F-104。無ければ `scene.py` が落とす）。
    行ごとに書くなら spec の行の `cut_kind`（行の `kind` はカットの種類ではない）。島の画面の絵の窓は `art_clips.py --kind island`、見出しの札「1. …」は字幕と同じ言葉でも消えない。
    組んだ指示書を手で直さない（組み直すと消える）
-   **書かなければ** 2カットは声の文の切れ目、3カット以上は等分（`split_row`）
+   書かなければ2カットは声の文の切れ目、3カット以上は等分
 4. **指示書を組む**: `python3 tools/shorts/plan/build_edit.py {{spec}} --clips <index.json> --voice $S/voice/{{name}}/lines.json --plan {{sid}} --bgm {{bgm}} --overrides {{ov}} --out {{edit}}`。
    声がまだなら `--voice` と `--plan` を外す（Open JTalk の仮の声で尺を組む）。**止まって「字を何%減らす」と出たら、原稿の字の話なのでまとめ役へ返す**
 5. **書き出す（Actions）**: `python3 tools/shorts/render/remote.py up --detach --name {{name}} --key $K --out $S/render {{edit}}` →
@@ -148,9 +146,8 @@
 8. **画の関所**: 検査が通ったら mp4 を落とし（`remote.py fetch … --all`）`python3 tools/shorts/qa/picture_critic.py $S/render/{{name}}/{{sid}}/{{sid}}.mp4 --name {{gate_name}} --out $S/pcritic/{{name}}`。
    **フック80・本編70未満は落ち。** `hits`・`weak` を棚の画で直し、もう1回だけ回す。それも落ちたら見せずにまとめ役へ返す
 9. **下見と記録**: 下見は本番の書き出しが Hosting に置く（`put.py` は回さない）。URL は `summary.json` の `preview.page`（7日で消える）。
-   **報告に書く。** 制作 issue に出すのはまとめ役。記録は `{{qa}}`（版ごとの sha256・秒・カット数・検査の数／画の関所の点／帳面の画・音の項目の ○△／
-   行ごとの画（棚の順）と、写せなかった物と代わりの画／声に渡した字・行ごとの気持ち（印）と聞き取り／前の版から直したこと／投稿の文に入れるもの: 元のアーカイブ・
-   `BGM：ポケットサウンド – https://pocket-se.info/`）と、spec・上書き・指示書・声の字。コミットのしかたは、まとめ役の頼む文に従う
+   **報告に書く。** 制作 issue に出すのはまとめ役。記録は `{{qa}}`（下の報告の型の 1〜7。BGM は `BGM：ポケットサウンド – https://pocket-se.info/`）と、
+   spec・上書き・指示書・声の字。コミットのしかたは、まとめ役の頼む文に従う
 
 ## EC2 の札（列 `fish`）
 
@@ -174,8 +171,8 @@ fish の Chrome は声と TikTok の担当が使い回す。**列 `fish` の札�
 1. 版の名前・sha256 の頭12字・秒・カット数（双子の一致）
 2. 検査: 合格 / 人が見る / 落ち の数。合格以外の項目と、どう処分したか
 3. 下見の URL（`preview.page`。7日）
-4. 画の関所の点と `hits`（`gate.txt`）。帳面の画・音・投稿の項目: ○ / △（△は何が写せず、代わりに何を当てたか）
-5. 声: 取り直した行と理由・使ったクレジットと残り・下書きを戻したか
+4. 画の関所の点と `hits`。帳面の画・音・投稿の項目: ○ / △（△は何が写せず、代わりに何を当てたか。行ごとの画は棚の順）
+5. 声: 行ごとの気持ちの印・取り直した行と理由・使ったクレジットと残り・下書きを戻したか
 6. 前の版から変えたカット（行・前 → 後・なぜ）
 7. 投稿の文に入れるもの（元のアーカイブの videoId・BGM のクレジット）
 8. コミットの SHA と変えたファイル（まとめ役がコミットを頼んだときだけ）

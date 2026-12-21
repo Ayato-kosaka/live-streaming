@@ -11,7 +11,7 @@
 
 | 足 | 確かめること |
 | --- | --- |
-| `cards` | 約束のカードは、帳面の題・言い回し・事実・構成の項目に、字に効く F-014（画）・F-019（音）・F-050（進め方）と帳面の外の X2 を足したもの。F-044（進め方・往復の上限）と画・音・投稿だけの項目は入らない |
+| `cards` | 約束のカードは、帳面の題・言い回し・事実・構成の項目に、字に効く F-019（音）・F-050（進め方）と帳面の外の X2 を足したもの。F-044（進め方・往復の上限）と画・音・投稿だけの項目（F-014・F-073 は 2026-12-21 から本編集。F-123）は入らない |
 | `full` | カードの決まり（する／しない）と直す前 → 直した後が、帳面の字と1字も違わずに入る（前は題と例の頭を90字で切っていた）。作文者・批評役とも |
 | `replaced` | 帳面で「置き換わった」へ移した古い字（F-043「別の字でよい」・F-004「足りないところだけ同じ口調で足す」・F-035「少なく」）が、カードに出ない |
 | `grows` | 帳面に項目を1つ足すと、手で直さずにカードに入る |
@@ -25,6 +25,7 @@
 | `c_cards` | 批評役の1枚に、作文者と同じカード（ID の見出しが全部）と「当てる ID」の並びが入る |
 | `rows_stop` | spec が `rows` でなく `lines` で書いてあれば、批評役の1枚を作らずに止まる（滝の回 p1 は、画の列が空のまま回っていた） |
 | `w_order` | 作文者の1枚は、固定の頼む文（`writer_prompt.md` の線より後ろ）→ 見本（`writer_pairs.md`）→ 材料（まとめ役から → 字幕）の順で、差し込み口が残らない。帳面のカード・当て表を組まない。字幕は ‹h:mm:ss› の印。節ごとの字数を返す（#1457） |
+| `w_titles` | 作文者の1枚の「題の型」は、調べ担当の `references/title_study_2026-12.md` の「バズる題の型3つ」の節（下の見出しごと、同じ深さの次の見出しの手前まで）。表が無い・節が無いうちは帳面 F-122 の決まりを全文で入れる。1,000字を越えたら止まる（2026-12-21 #1403、帳面 F-122） |
 | `w_caps` | 頼む文 6,000字・見本 3,000字・材料 8,000字・合わせて 2万字。1つでも越えたら止まり、どこが何字かを出す。`--spec`・`--plan` を渡すと、材料は書いた時刻の前後30秒だけ（#1457、帳面 F-101） |
 | `w_nochat` | 作文者の1枚にチャットの本文が1行も入らない（同じ区間のチャットがあっても、本人が読み上げて自動字幕に入っていても。読み上げは〔コメントの読み上げ〕に伏せる）。`--chat` を渡すと止まる（F-048） |
 | `w_read` | 本人が読み上げた書き込みを伏せる（こしらえた字幕とチャットで）: 6字のそのまま・かな ↔ 漢字（漢字の側まで伏せる）・長音と句読点と絵文字の名前・1行に2回・長い書き込みの一部（切れ目なく12字）・5字のめずらしい字・6字の頭4字（末尾の笑いの w を除いて 2/3）。伏せないもの: 書き込みから80秒を越えた読み上げ（4字の書き込みも）・本人が先に言った字（前の行・同じ行の前のほう。5字の書き込みも）・3字と挨拶・合う字が少ない書き込み・8字の書き込みの半分だけ。伏せた所の前後の本人の言葉は残す |
@@ -85,7 +86,7 @@ import legs  # noqa: E402
 CUTS = {
     # 約束のカード（#1019、帳面 F-048〜F-050）。選びかたは帳面の読み手（ledger.py）にある
     "cards_place": ("ledger.py", '    return it.category in SCRIPT_CATS or bool(it.lint) or WRITE in it.place or "批評役" in it.place\n',
-                    "    return it.category in SCRIPT_CATS\n", {"cards"}, "分類だけで選ぶ（F-014・F-019・F-050 が落ちる）"),
+                    "    return it.category in SCRIPT_CATS\n", {"cards"}, "分類だけで選ぶ（F-019・F-050 が落ちる）"),
     "cards_own": ("ledger.py", "    return [it for it in led.items.values() if for_script(it)] + list(OWN)\n",
                   "    return [it for it in led.items.values() if for_script(it)]\n", {"cards"}, "帳面の外の約束（X2）を入れない"),
     "full_rule": ("brief.py", "        body = [head, \"\", f\"- **決まり**: {flat(it.fields.get('決まり', ''))}\",\n",
@@ -112,7 +113,16 @@ CUTS = {
     "mark_keep": ("brief.py", "            text = text[:a] + READ_MARK + kept + text[b2:]\n", "            text = text[:a] + READ_MARK + text[b2:]\n",
                   {"w_marks"}, "伏せた所に挟まった言った秒の印を消す"),
     # 作文者の1枚の上限（2026-11-26 #1457、帳面 F-101）
-    "w_cap": ("brief.py", "    if over or len(text) > WRITER_TOTAL:\n", "    if False:\n", {"w_caps"}, "上限を越えた1枚も渡す"),
+    "w_cap": ("brief.py", "    if over or len(text) > WRITER_TOTAL:\n", "    if False:\n", {"w_caps", "w_titles"}, "上限を越えた1枚も渡す"),
+    # ---- 2026-12-21（#1403 の書き置き、帳面 F-122）: 題の型 ----
+    "t_fill": ("brief.py", 'text = fill(tmpl, {"TITLES": tt, ', 'text = fill(tmpl, {"TITLES": "", ', {"w_order", "w_titles"}, "題の型を作文者の1枚に入れない"),
+    "t_end": ("brief.py", "            if h and len(h.group(1)) <= len(m.group(1)):\n", "            if False:\n", {"w_titles"},
+              "表の次の節まで題の型に入れる"),
+    "t_fallback": ("brief.py", '    it = (led or ledger_mod.load()).items.get("F-122")\n', "    it = None\n", {"w_titles"},
+                   "表が無いうちに、帳面 F-122 の決まりを出さない"),
+    "t_types": ("brief.py", '    body = re.sub(r"\\s*(?=[②③])", "\\n", m.group(1)) if m else rule\n', "    body = rule\n", {"w_titles"},
+                "表が無いうちに、帳面 F-122 の決まりを全文で渡す（書きかたが頼む文と二重になる）"),
+    "t_cap": ("brief.py", '"題の型": 1000,', '"題の型": 100000,', {"w_titles", "w_caps"}, "題の型の上限を見ない"),
     "w_cutspec": ("brief.py", "    per = used_ranges(videos, spec, plan) if (spec or plan) else", "    per = {} if False else", {"w_caps"},
                   "--spec・--plan を渡しても、材料を使う区間に切らない"),
     # 読み上げの伏せ字（2026-11-04。クラムチャウダーの回で、6字・かな ↔ 漢字・絵文字の名前つきの書き込みが素通りした）
@@ -238,8 +248,10 @@ CUTS = {
                   "spec の行の気持ち（emotion）を声に渡す字の頭に書かない（印の無い平らな声になる。帳面 F-107）"),
     "e_name": ("brief.py", '    while f"{head}{v}" in used:\n', "    while False:\n", {"e_name"},
                "頼んだことのある書き出しの名前を勧める"),
-    "e_order": ("brief.py", "    parts = [MATERIAL_ORDER, SING_LINE]\n", "    parts = []\n", {"e_order"},
+    "e_order": ("brief.py", "    parts = [MATERIAL_ORDER, PICK_ORDER, SING_LINE]\n", "    parts = []\n", {"e_order"},
                 "素材の順番（動画が先・静止画は動画の無い行だけ。F-094）を1枚に入れない"),
+    "e_pickorder": ("brief.py", "    parts = [MATERIAL_ORDER, PICK_ORDER, SING_LINE]\n", "    parts = [MATERIAL_ORDER, SING_LINE]\n", {"e_order"},
+               "画の選びかた（原稿は変えない・写る → 綺麗 → 画質の足切り。F-123）を1枚に入れない"),
     "e_hist": ("brief.py", '"log", "--full-history", "--format=", "--name-only", "--",\n', '"log", "--format=", "--name-only", "--",\n',
                {"e_name"}, "担当の枝で足して下ろした書き出しの依頼を、既定の省略のまま数えない"),
     # ---- 2026-11-25（#1441、帳面 F-092・F-093）: 回の型の様式と編集の決め ----
@@ -334,10 +346,11 @@ def leg_cards(B):
     other = [it.id for it in led.items.values() if it.category not in cats and not names_stage(it)]
     block = B.cards()
     return [(f"題・言い回し・事実・構成の {len(script_cats)} 項目が全部入る", bool(script_cats) and all(i in ids for i in script_cats)),
-            (f"分類は別でも原稿の段を名指す {len(staged)} 項目（F-014 画・F-019 音・F-050 進め方ほか）と、帳面の外の X2 も入る",
-             {"F-014", "F-019", "F-050"} <= set(staged) and all(i in ids for i in staged) and "X2" in ids),
-            # 作文者が spec の題の行の画を決めるので、当てる場所に書く段を足した（2026-11-13）
-            ("F-073（題の札の行も、題の前半・後半で画を割る。分類は画）は、当てる場所が書く段なので入る", "F-073" in staged and "F-073" in ids),
+            (f"分類は別でも原稿の段を名指す {len(staged)} 項目（F-019 音・F-050 進め方ほか）と、帳面の外の X2 も入る",
+             {"F-019", "F-050"} <= set(staged) and all(i in ids for i in staged) and "X2" in ids),
+            # 画は原稿を決めたあとで本編集が選ぶ（2026-12-21 帳面 F-123）。作文者・批評役は画を見ないので、画の項目はカードに入れない
+            ("F-014・F-073（画。本編集が F-123 の順で選ぶ）は入らない",
+             {"F-014", "F-073"} <= set(other) and not ({"F-014", "F-073"} & set(ids))),
             ("F-044（往復の上限）・画や音だけの項目（F-012・F-028 ほか）は入らない",
              "F-044" in other and "F-012" in other and not any(i in ids for i in other)),
             (f"1枚に、全部の ID の見出しが1枚ずつ（{len(ids)}枚）", all(block.count(f"### {i} ") == 1 for i in ids))]
@@ -585,13 +598,56 @@ def leg_w_order(B):
     w, sizes = writer(B)
     tmpl = B.fixed_text(B.WRITER_TMPL)
     pairs = B.fixed_text(B.PAIRS_TMPL).strip()
-    at = [w.find(x) for x in (tmpl.split("{{PAIRS}}", 1)[0][-40:], pairs[:30], "### まとめ役から", "### ZZZZZZZZZZ1")]
-    return [("固定の頼む文 → 見本 → 材料（まとめ役から → 字幕）の順。差し込み口は残らない",
+    tt = B.title_types()
+    at = [w.find(x) for x in (tmpl.split("{{TITLES}}", 1)[0][-40:], tt[:30], pairs[:30], "### まとめ役から", "### ZZZZZZZZZZ1")]
+    return [("固定の頼む文 → 題の型 → 見本 → 材料（まとめ役から → 字幕）の順。差し込み口は残らない",
              all(x >= 0 for x in at) and at == sorted(at) and "{{" not in w),
             ("頼む文は references/writer_prompt.md の線より後ろの字のまま（帳面のカード・当て表を組まない）",
-             w.startswith(tmpl.split("{{PAIRS}}", 1)[0]) and "約束のカード" not in w and "promises" not in w),
+             w.startswith(tmpl.split("{{TITLES}}", 1)[0]) and "約束のカード" not in w and "promises" not in w),
             ("字幕は ‹h:mm:ss› の印で入る", "‹0:00:30›" in w and "[0:00:30]" not in w),
-            ("字数を節ごとに返す（頼む文・見本・材料）", set(sizes) == {"頼む文", "見本", "材料"} and sizes["見本"] == len(pairs))]
+            ("字数を節ごとに返す（頼む文・題の型・見本・材料）", set(sizes) == {"頼む文", "題の型", "見本", "材料"}
+             and sizes["見本"] == len(pairs) and sizes["題の型"] == len(tt))]
+
+
+STUDY = """# 題の調べ（見張り）
+
+## バズる題の型3つ
+
+1. みはりの型A — 〜したら、〈結果〉！
+### 根拠
+みはりの数字
+
+## ほかの節
+
+みはりの外"""
+
+
+def leg_w_titles(B):
+    """F-122 作文者の1枚の「題の型」は、調べ担当の表の「バズる題の型3つ」の節。無いうちは帳面 F-122 の決まり。1,000字を越えたら止まる。"""
+    with tempfile.TemporaryDirectory() as td:
+        st = Path(td) / "title_study_2026-12.md"
+        st.write_text(STUDY, encoding="utf-8")
+        got = writer(B, study=st)[0]
+        part = got.split("## 題の型", 1)[1].split("\n## 見本", 1)[0] if "## 題の型" in got else ""
+        none = writer(B, study=Path(td) / "nai.md")[0]
+        other = Path(td) / "other.md"
+        other.write_text("# 表\n\n## ほかの節\n\nみはりの外\n", encoding="utf-8")
+        nosec = B.title_types(other)
+        big = Path(td) / "big.md"
+        big.write_text("## バズる題の型3つ\n\n" + "あ" * 1001 + "\n", encoding="utf-8")
+        try:
+            writer(B, study=big)
+            msg = ""
+        except ValueError as e:
+            msg = str(e)
+    rule = B.flat(B.ledger_mod.load().items["F-122"].fields["決まり"])
+    return [("表の「バズる題の型3つ」の節が、下の見出し（### 根拠）ごと入る", "みはりの型A" in part and "みはりの数字" in part),
+            ("同じ深さの次の見出し（## ほかの節）から後ろは入らない", "みはりの外" not in got),
+            ("表が無いうちは、帳面 F-122 の決まりの型の3つだけ（1行ずつ。書きかたは頼む文に在るので入れない）",
+             "帳面 F-122" in none and "\n①出来事の言い切り" in none and "\n②素直な" in none and "\n③落ちを伏せる" in none
+             and "推す1案を題の札" in rule and "推す1案を題の札" not in none),
+            ("表に節が無ければ、同じく帳面 F-122 の3つ", "帳面 F-122" in nosec and "③落ちを伏せる" in nosec),
+            ("題の型が 1,000字を越えたら止まり、どこが何字かを出す", "題の型" in msg and "上限 1,000" in msg)]
 
 
 def leg_w_caps(B):
@@ -622,7 +678,8 @@ def leg_w_caps(B):
             B.WRITER_MAX.update(small)
     return [("頼む文が 6,000字を越えたら止まり、どこが何字かを出す", "頼む文 6,0" in p_msg and "上限 6,000" in p_msg and "材料" in p_msg),
             ("見本が 3,000字を越えたら止まる", "見本 3,001字" in x_msg),
-            ("上限は 6,000・3,000・8,000・合わせて 2万字", small == {"頼む文": 6000, "見本": 3000, "材料": 8000} and B.WRITER_TOTAL == 20000),
+            ("上限は 6,000・題の型 1,000・3,000・8,000・合わせて 2万字", small == {"頼む文": 6000, "題の型": 1000, "見本": 3000, "材料": 8000}
+             and B.WRITER_TOTAL == 20000),
             ("材料が上限を越えたら止まり、spec か plan で切れと言う", "材料" in big and "--spec か --plan" in big),
             ("--spec を渡すと、材料は spec に書いた時刻（0:07:30）の前後30秒だけ", "‹0:07:30›" in cut and "‹0:07:00›" in cut and "‹0:06:00›" not in cut),
             ("--plan を渡すと、企画に書いた回と時刻（Zzzzzzzzzz2 0:07:30）の前後30秒だけ", "‹0:07:30›" in pcut and "‹0:05:00›" not in pcut)]
@@ -910,8 +967,8 @@ def leg_c_pending(B):
     return [("画に「確認中」のある行に【画は確認中】の印（頭でも、括弧の中でも）",
              "【画は確認中】" in B.marks(rows[0]) and "【画は確認中】" in B.marks(rows[1]) and "【画は確認中】" not in B.marks(rows[2])),
             ("批評役の1枚の表の印の列に出る（1・2行目だけ）", [ln.rstrip(" |").endswith("【画は確認中】") for ln in table] == [True, True, False]),
-            ("雛形の (h) に、F-014 は確認中の行を当てず、その回に無い画は「回に無い:」で挙げる線引き",
-             "**F-014" in h and "【画は確認中】の行" in h and "「回に無い:」" in h and "渡していない" in text)]
+            ("雛形の (h) に、画は当てない（F-123。本編集が原稿のあとで選ぶ）。回に無い出来事は F-047 の 1",
+             "**画は当てない**（F-123）" in h and "F-047 の 1" in h and "渡していない" in text)]
 
 
 PAIRS_FAKE = """# 差の表（見張り）
@@ -1186,6 +1243,11 @@ def leg_e_order(B):
         out.append((f"{what}: 素材の節の頭に素材の順番の決まり（F-094）", head == B.MATERIAL_ORDER))
         out.append((f"{what}: 素材の節に歌の場面の印の決まり（F-110。`sing: true`・山の動きで終える）",
                     B.SING_LINE in mat and "`sing: true`" in B.SING_LINE and "山の動き" in B.SING_LINE))
+        out.append((f"{what}: 素材の節に画の選びかた（F-123。原稿は変えない・写る → 綺麗 → 画質の足切り）",
+                    B.PICK_ORDER in mat))
+    p = B.PICK_ORDER
+    out.append(("画の選びかたは ① その物が写る → ② 綺麗 → ③ 画質の足切り（sharpness）。行の字は変えない",
+                p.index("写る") < p.index("綺麗") < p.index("画質") and "sharpness" in p and "変えない" in p))
     o = B.MATERIAL_ORDER
     out.append(("順番は、あやとが渡した動画 → 配信の動画 → 静止画（動画の無い行だけ）。線と検査の名前、顔はぼかさない",
                 o.index("あやとが渡した動画") < o.index("配信の動画") < o.index("静止画") and "動画の無い行だけ" in o
@@ -1497,7 +1559,7 @@ LEGS = {
     "cards": leg_cards, "full": leg_full, "replaced": leg_replaced, "grows": leg_grows, "holdout": leg_holdout,
     "ranges": leg_ranges, "fill": leg_fill, "ayato": leg_ayato,
     "c_source": leg_c_source, "c_ranges": leg_c_ranges, "c_leak": leg_c_leak, "c_cards": leg_c_cards, "rows_stop": leg_rows_stop,
-    "w_order": leg_w_order, "w_caps": leg_w_caps, "w_nochat": leg_w_nochat,
+    "w_order": leg_w_order, "w_caps": leg_w_caps, "w_titles": leg_w_titles, "w_nochat": leg_w_nochat,
     "w_read": leg_w_read, "w_real": leg_w_real, "w_short": leg_w_short, "w_keep": leg_w_keep, "w_corpus": leg_w_corpus, "w_marks": leg_w_marks, "w_multi": leg_w_multi, "c_multi": leg_c_multi, "c_extra": leg_c_extra,
     "c_pending": leg_c_pending, "w_pairs": leg_w_pairs, "w_stay": leg_w_stay, "c_retouch": leg_c_retouch,
     "e_ledger": leg_e_ledger, "e_check": leg_e_check, "e_lines": leg_e_lines, "e_secs": leg_e_secs,

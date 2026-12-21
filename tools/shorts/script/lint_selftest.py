@@ -88,11 +88,13 @@ L-PARTICLE・L-ATE）は、城塞 p1（ポチ・「夕日見に行ったら」�
 | `voice0` | 0〜8秒（見込み）に本人の声（orig_voice）の行が無ければ △。4行目（7.7秒）なら通し、7行目だけなら出す。spec が無ければ「見ていない」（L-VOICE0。#1403） |
 | `bang` | 山でない行の「！」が6行で △、5行は通す。題・【答】・本人の声・【大】の「！」は数えない（L-BANG。#1403） |
 | `new_fixtures` | 温泉 v5・ボザ v9（`approved/2EKBYEnv850_p1_v5`・`approved/bg-boza_p1_v9`。あやと #1441「ブラッシュアップ完璧」）が今日の決まりで ✕ 0（当て表 L-ATE と、書く前の persona・baseline の L-BASE は控えに入れていないので外す。ボザの「捨てる覚悟で買った！」の L-BUY は、承認 11-25 のあとの F-102（11-26）なので外す） |
-| `base` | spec に persona（ペルソナ3つのどれかを名指す）と baseline（5〜7行）があれば通す。persona が無い・3つのどれも名指さない・基本線が4行・8行なら ✕。spec が無ければ「見ていない」。11-26 のあやとのコメントより前の時点では当てない（L-BASE。#1446・F-099） |
+| `base` | spec に persona（題材の柱3つ: ハプニング・トラブル／情報／グルメのどれかを名指す）と baseline（5〜7行）があれば通す。persona が無い・3つのどれも名指さない・基本線が4行・8行なら ✕。spec が無ければ「見ていない」。11-26 のあやとのコメントより前の時点では当てない（L-BASE。#1446・F-099） |
 | `voicen` | 本人の声（orig_voice・voice_src）の行が3つなら通し、2つなら △（✕ にはしない）。spec が無ければ「見ていない」（L-VOICEN。#1445・F-078） |
 | `kind_turn` | spec の全部の行に種類（kind）と問いの開け閉め（turn）が決まりの字で無ければ ✕（L-KIND。2026-11-27、帳面 F-093 を控えから出した）。spec が無ければ「見ていない」 |
 | `shape` | spec に回の型（shape）が無ければ ✕（L-SHAPE。帳面 F-052）。「配信」でない型の回には、配信の回の型の規則（終わりの問い・です調・語り手・題の札・次の配信）を当てず、ほかの規則は当てる |
 | `story` | spec に話の形（story）が無い・answer が「人・自分・物」の外なら ✕。答えが「人」で失敗1つ以上なら通し、「物」か失敗0なら △（✕ にはしない）。spec が無ければ「見ていない」（L-STORY。2026-12-20 #1853、帳面 F-121。カレー・すき焼きの形） |
+| `trio` | spec の titles に型の違う3案（type・title・why）があり、どれも名乗りで始まり、題の札がそのどれかで、隣の plan.md に3案が並べば通す。2案・型の重なり・名乗りの無い案・札が3案の外・plan.md に無い案を、それぞれ ✕。spec の titles を読む。spec が無ければ「見ていない」。`--titles` は推す1案に ◎ を付けた貼る形を出す（T-TRIO。2026-12-21 #1403、帳面 F-122） |
+| `tempo` | 参考のテンポ（自前の例 {字の中央値 12・最長 18・秒の中央値 2.2・最長 3.0}）より1行の字の中央値が遅い原稿を ✕、最長を越える行を △。1行目の題と本人の声の行は見ない。物差しが無ければ「見ていない」（素通り）。形の違う物差しは読まない。build は `tempo_targets.json` を読む（L-TEMPO。帳面 F-034 の3回目） |
 | `gourmet` | グルメの回の題「行列店に並んだら、大当たりやった！」と「AIに聞いたら、名物は」を ✕。あやとの直し（大衆食堂を食べてみた）・グルメでない回は見ない（L-GOURMET。F-055） |
 | `town` | 「エディンバラで、羊の内臓料理ハギスを食べてみた！」を街と内臓で ✕。あやとの直し・知られた街（パリ）は通し、街歩きの題（あやとが通したエディンバラの1日）は △ だけ（T-TOWN。F-057）。街の名前は `cityStreams.ts` の街だけ見える（ヨークは拾えない） |
 | `easy` | 題が「簡単」の回の「うわあ、最悪や！」と、温度・時間・分量の数の無い原稿を ✕。あやとの直し（1時間・230℃で30分）は通す（T-EASY。F-061） |
@@ -172,7 +174,7 @@ CUTS = {
     "sorry": ("lint.py", "        m = SORRY.search(ln)\n", "        m = None\n",
               {"sorry"}, "謝る行を拾わない"),
     "spec_title": ("lint.py", '            card, came = s["title_card"], f"{sp.name} の title_card"\n', "            pass\n",
-                   {"later_rule_live", "title_read", "as_of_id", "particle"}, "spec の題の札を読まない"),
+                   {"later_rule_live", "title_read", "as_of_id", "particle", "trio"}, "spec の題の札を読まない"),
     # ---- 2026-10-21（#1011）に足した規則 ----
     "card": ("lint.py", "    if c.card_seconds <= CARD_MAX:\n", "    if True:\n", {"card"}, "題の札の秒を見ない"),
     "card_spec": ("lint.py", '        secs = s.get("title_card_seconds")\n', "        secs = None\n",
@@ -226,7 +228,7 @@ CUTS = {
     "head_form": ("lint.py", 'NAME_OLD = r"(海外)?[二2２]?年?無帰国[二2２]?年?の?(海外)?ライバー"',
                   'NAME_OLD = r"無帰国二年ライバーが"', {"head"}, "「無帰国ライバーの」（#1669）・前のあやとの題「海外二年無帰国ライバーの」を落とす"),
     # ---- 2026-12-18 16:41Z（#1865 の 7846920206・チャットの書き置き #1853）: 名乗りが「脱サラ海外旅ライバー」に変わった ----
-    "head_new": ("lint.py", 'NAME_NEW = r"脱サラ海外旅行?ライバー"', 'NAME_NEW = r"無帰国二年ライバー"', {"head"},
+    "head_new": ("lint.py", 'NAME_NEW = r"脱サラ海外旅行?ライバー"', 'NAME_NEW = r"無帰国二年ライバー"', {"head", "trio"},
                  "新しい名乗り「脱サラ海外旅ライバーが／による」の題を ✕ で落とす"),
     "head_old": ("lint.py", 'NAME_HEAD = re.compile(f"{NAME_NEW}|{NAME_OLD}")', 'NAME_HEAD = re.compile(NAME_NEW)', {"head", "sec"},
                  "16:41Z より前に決まった「無帰国二年ライバー」の題（日付をもらった3本）まで ✕ で落とす"),
@@ -277,7 +279,7 @@ CUTS = {
     "wide_count": ("lint.py", "    return [(i, spoken_chars(ln)) for i, ln in", "    return [(i, chars(ln)) for i, ln in",
                    {"wide"}, "L-SEC の数えかた（「ー」を数えない）で数える"),
     "wide_voice": ("lint.py", '    return isinstance(r, dict) and bool(r.get("orig_voice") or r.get("voice_src"))\n', "    return False\n",
-                   {"wide", "width_median", "voice0", "bang", "voicen", "shout", "passed7", "new_fixtures"}, "本人の声の行まで読み上げる行に数える（L-VOICE0・L-BANG・L-VOICEN も同じ見分けを使う）"),
+                   {"wide", "width_median", "voice0", "bang", "voicen", "shout", "passed7", "new_fixtures", "tempo"}, "本人の声の行まで読み上げる行に数える（L-VOICE0・L-BANG・L-VOICEN も同じ見分けを使う）"),
     "wide_vsrc": ("lint.py", 'bool(r.get("orig_voice") or r.get("voice_src"))', 'bool(r.get("orig_voice"))',
                   {"wide", "new_fixtures"}, "声だけ別の秒から取る本人の声（voice_src）を読み上げる行に数える"),
     "width_line": ("lint.py", "    if wl:\n        out.append(wl)\n", "", {"width_median"}, "行の字数の中央値を出さない"),
@@ -380,6 +382,27 @@ CUTS = {
     "story_thing": ("lint.py", '    if st["answer"].strip() == "物":\n', "    if False:\n", {"story"}, "答えが物の見た目でも △ を出さない（F-121）"),
     "story_read": ("lint.py", '        story = s.get("story") if isinstance(s.get("story"), dict) else None\n', "        story = None\n", {"story"},
                    "spec の story を読まない"),
+    # ---- 2026-12-21（#1403 の書き置き 7920067916）: 題の3案（F-122）・テンポ（F-034）・題材の柱（F-099） ----
+    "trio_count": ("lint.py", "    if len(ts) != TRIO or len(ok) != TRIO:\n        return [Hit", "    if not ts:\n        return [Hit", {"trio"},
+                   "2案でも3案に数える"),
+    "trio_type": ("lint.py", '    if len({norm_title(x["type"]) for x in ok}) != TRIO:\n', "    if False:\n", {"trio"}, "型の重なる3案を通す"),
+    "trio_head": ("lint.py", '            if not title_head(x["title"])]', "            if False]", {"trio"}, "名乗りの無い案を通す"),
+    "trio_card": ("lint.py", "    if c.title_card and norm_title(c.title_card) not in keys:\n", "    if False:\n", {"trio"},
+                  "題の札が3案の外でも通す"),
+    "trio_plan": ("lint.py", '        if gone:\n            out.append(Hit("T-TRIO", None, "plan.md"', '        if False:\n            out.append(Hit("T-TRIO", None, "plan.md"',
+                  {"trio"}, "plan.md に3案が並んでいなくても通す"),
+    "trio_read": ("lint.py", '        titles = s.get("titles") if isinstance(s.get("titles"), list) else None\n', "        titles = None\n", {"trio"},
+                  "spec の titles を読まない"),
+    "tempo_med": ("lint.py", '        if goal.get("median") and med > goal["median"] * (1 + tol):\n', "        if False:\n", {"tempo"},
+                  "中央値が参考より遅い原稿を通す"),
+    "tempo_max": ("lint.py", '            for r in rows if r[pos] > goal["max"]]', "            for r in rows if False]", {"tempo"},
+                  "参考の最長を越える行を出さない"),
+    "tempo_title": ("lint.py", "for i, n in read_lines(c) if i > 1]", "for i, n in read_lines(c)]", {"tempo"}, "1行目の題まで数える"),
+    "tempo_shape": ("lint.py", '    if not isinstance(d, dict) or not any(isinstance(d.get(k), dict) and d[k] for k in ("line_chars", "line_sec")):\n        return None\n',
+                    "", {"tempo"}, "形の違う物差しも読む"),
+    "tempo_build": ("lint.py", "titles=titles, tempo=load_tempo())", "titles=titles, tempo=None)", {"tempo"}, "build が物差しを読まない"),
+    "base_trouble": ("lint.py", 'PERSONAS = ("ハプニング", "トラブル", "情報", "グルメ")', 'PERSONAS = ("ハプニング", "情報", "グルメ")', {"base"},
+                     "題材の柱「海外のトラブル」の persona を ✕ にする（2026-12-21 の言いかた）"),
     "gourmet_eval": ("lint.py", "    m = EVAL_ONLY.search(t)\n", "    m = None\n", {"gourmet"}, "グルメの回の題の「大当たり」を拾わない"),
     "gourmet_ai": ("lint.py", "        m = AI_MENU.search(ln)\n", "        m = None\n", {"gourmet"}, "AI に聞いたメニューを拾わない"),
     "gourmet_scope": ("lint.py", "    if not GOURMET.search(t):\n        return []\n", "", {"gourmet"}, "グルメでない回の題まで拾う"),
@@ -1250,6 +1273,7 @@ def leg_base(L):
     return [("persona（情報）と基本線6行があれば通す", got() == (False, [])),
             ("persona が無ければ ✕", got(persona=None)[1] == [(0, False)]),
             ("ペルソナ3つのどれも名指さない persona（「旅好き」）は ✕", got(persona="旅好き")[1] == [(0, False)]),
+            ("題材の柱「海外のトラブル」を名指す persona は通す（2026-12-21）", got(persona="海外のトラブルを面白がる人") == (False, [])),
             ("基本線が4行・8行なら ✕", got(baseline=BASELINE[:4])[1] == [(None, False)]
              and got(baseline=BASELINE + ["宿に着いた", "寝た"])[1] == [(None, False)]),
             ("spec が無ければ「見ていない」", got(spec=False)[0]),
@@ -1331,6 +1355,81 @@ def leg_story(L):
             ("spec が無ければ「見ていない」", got(None, spec=False)[0])]
 
 
+NAME = "脱サラ海外旅ライバーが"
+TRIO3 = [{"type": "出来事の言い切り", "title": f"🇷🇸{NAME}セルビアの大聖堂行ったら、壁一面が金ピカすぎた！", "why": "結果を言い切る題が伸びた"},
+         {"type": "素直", "title": f"{NAME}セルビアの大聖堂に行ってみた！", "why": "ハプニングの無い回の形"},
+         {"type": "伏線", "title": f"{NAME}セルビアの大聖堂で、まさかの事態に！", "why": "落ちを伏せる形"}]
+
+
+def leg_trio(L):
+    """F-122 spec の titles に型の違う3案。どれも名乗りで始まり、題の札がそのどれかで、plan.md があればそこに並ぶ。"""
+    lines = [TRIO3[0]["title"][2:], "入ったら……", "みんなは？"]
+
+    def got(titles, card=TRIO3[0]["title"], plan=None, spec=True):
+        c = L.Ctx(lines=lines, title_card=card, title_from="足", rows=[{"line": ln} for ln in lines], has_spec=spec,
+                  titles=titles, plan=plan)
+        res = L.lint(c, TODAY)
+        return "T-TRIO" in res["blind"], [h.note for h in res["hits"] if h.rule == "T-TRIO"]
+    swap = lambda k, **kw: [dict(x, **kw) if i == k else x for i, x in enumerate(TRIO3)]  # noqa: E731
+    plan_all = "## 題の3案\n" + "\n".join(x["title"] for x in TRIO3)
+    with tempfile.TemporaryDirectory() as td:
+        sc = Path(td) / "script.txt"
+        sc.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        (Path(td) / "spec.json").write_text(json.dumps({"titles": TRIO3, "title_card": TRIO3[0]["title"], "rows": [{"line": ln} for ln in lines]},
+                                                       ensure_ascii=False), encoding="utf-8")
+        built = L.build(sc)
+        md = L.titles_md(built) or ""
+    return [("型の違う3案・名乗りつき・札が1案目なら通す", got(TRIO3) == (False, [])),
+            ("titles が無い・2案なら ✕（3案を書く）", got(None)[1] == got(TRIO3[:2])[1] == ["spec の titles に題を3案（type・title・why）書く"]),
+            ("why の無い案があれば3案に数えない", got(swap(1, why=""))[1] == ["spec の titles に題を3案（type・title・why）書く"]),
+            ("型の重なる3案は ✕", got(swap(2, type="素直"))[1] == ["3案の型が重なる。型ごとに1案"]),
+            ("名乗りの無い案は ✕（T-HEAD）", got(swap(1, title="セルビアの大聖堂に行ってみた！"))[1] == ["2案目が名乗りで始まらない（T-HEAD）"]),
+            ("題の札が3案のどれでもなければ ✕", got(TRIO3, card=f"{NAME}ベオグラードを歩いてみた！")[1] == ["題の札が3案のどれでもない（推す1案を札に）"]),
+            ("plan.md に3案が並べば通し、2案だけなら ✕",
+             got(TRIO3, plan=plan_all) == (False, []) and got(TRIO3, plan=plan_all.rsplit("\n", 1)[0])[1] == ["plan.md に3案目の題が無い（3案を並べる）"]),
+            ("spec の titles を読み、--titles の形は推す1案に ◎", built.titles == TRIO3 and f"◎ 1. 〈出来事の言い切り〉 {TRIO3[0]['title']}" in md
+             and "・ 2. 〈素直〉" in md),
+            ("spec が無ければ「見ていない」", got(None, spec=False)[0])]
+
+
+TEMPO_GOAL = {"line_chars": {"median": 12, "max": 18}, "line_sec": {"median": 2.2, "max": 3.0}, "tolerance": 0.15}
+
+
+def leg_tempo(L):
+    """F-034 の3回目: 参考のテンポ（tempo_targets.json）に、1行の字と見積もりの秒を当てる。物差しが無ければ素通り。"""
+    def got(lines, goal=TEMPO_GOAL, rows=None):
+        c = L.Ctx(lines=lines, title_card=None, title_from="足", rows=rows, tempo=goal)
+        res = L.lint(c, TODAY)
+        return "L-TEMPO" in res["blind"], [(h.line, h.look) for h in res["hits"] if h.rule == "L-TEMPO"]
+    title = "脱サラ海外旅ライバーがセルビアの大聖堂行ったら、壁一面が金ピカすぎた！"
+    quick = [title, "扉を開けたら、真っ暗。", "電気をつけたら……", "壁が全部、金ピカ！", "みんなは行きたい？"]
+    slow = [title, "扉を開けて中に入ったら、真っ暗で何も見えへん！", "近くにいたおじさんが電気をつけてくれたら……",
+            "天井から壁まで、ぜんぶ金色のモザイクやった！", "みんなは、こういう教会に行ってみたい？"]
+    long1 = quick[:2] + ["近くにいたおじさんが、電気をつけてくれたら……"] + quick[3:]
+    voice = [{"line": ln} for ln in long1]
+    voice[2]["orig_voice"] = "0:10:00〜0:10:04"
+    bad = {"line_chars": "12字"}
+    with tempfile.TemporaryDirectory() as td:
+        real = L.TEMPO
+        try:
+            L.TEMPO = Path(td) / "tempo_targets.json"
+            none = L.load_tempo()
+            L.TEMPO.write_text(json.dumps(TEMPO_GOAL), encoding="utf-8")
+            sc = Path(td) / "script.txt"
+            sc.write_text("\n".join(quick) + "\n", encoding="utf-8")
+            read = L.build(sc, use_spec=False).tempo
+            L.TEMPO.write_text(json.dumps(bad), encoding="utf-8")
+            odd = L.load_tempo()
+        finally:
+            L.TEMPO = real
+    return [("参考に近い原稿（題の行は長くても見ない）は通す", got(quick) == (False, [])),
+            ("字と秒の中央値が参考より遅い原稿は ✕ 2つ（原稿ぜんぶ）・最長を越える行（2〜4行目）は △",
+             sorted(got(slow)[1], key=str) == sorted([(None, False)] * 2 + [(i, True) for i in (2, 3, 4)] * 2, key=str)),
+            ("1行だけ長い行は △ だけ（✕ にしない）", got(long1)[1] == [(3, True), (3, True)]),
+            ("本人の声の行は見ない", got(long1, rows=voice) == (False, [])),
+            ("物差しが無ければ「見ていない」（素通り）", got(quick, goal=None)[0] and none is None),
+            ("形の違う物差し（line_chars が数でない欄）は読まない", odd is None),
+            ("build は tempo_targets.json を読む", read == TEMPO_GOAL)]
 def leg_voicen(L):
     def got(n, spec=True):
         lines = [f"{i}行目" for i in range(1, 9)]
@@ -1349,7 +1448,8 @@ def leg_new_fixtures(L):
     for rel in (V5, V9):
         # L-SHAPE（回の型。2026-11-27）は2本が通ったあとの決まり。2本の spec は配信の回の型のまま shape の欄を持たない
         # T-HEAD（題の頭の名乗り。2026-12-18）も2本が通ったあとの決まり。2本の題は名乗りを持たない
-        f = [h.rule for h in fails(L, fix(L, rel)) if h.rule not in ("L-ATE", "L-BASE", "L-BUY", "L-SHAPE", "T-HEAD", "L-STORY")]
+        # T-TRIO（題の3案）・L-TEMPO（参考のテンポ。物差しは調べ担当が置く）も 2026-12-21 の決まり
+        f = [h.rule for h in fails(L, fix(L, rel)) if h.rule not in ("L-ATE", "L-BASE", "L-BUY", "L-SHAPE", "T-HEAD", "L-STORY", "T-TRIO", "L-TEMPO")]
         out.append((f"{rel} は今日の決まりで ✕ 0" + (f" ← {f}" if f else ""), not f))
     return out
 
@@ -1544,6 +1644,7 @@ LEGS = {
     "run": leg_run, "ansnext": leg_ansnext,
     "cliff": leg_cliff, "hook": leg_hook, "num38": leg_num38, "voice0": leg_voice0, "bang": leg_bang, "new_fixtures": leg_new_fixtures,
     "base": leg_base, "voicen": leg_voicen, "kind_turn": leg_kind_turn, "shape": leg_shape, "story": leg_story,
+    "trio": leg_trio, "tempo": leg_tempo,
     "gourmet": leg_gourmet, "town": leg_town, "easy": leg_easy, "pitch": leg_pitch, "setup": leg_setup, "buy": leg_buy,
     "four": leg_four, "mood": leg_mood, "shout": leg_shout, "passed7": leg_passed7,
 }
