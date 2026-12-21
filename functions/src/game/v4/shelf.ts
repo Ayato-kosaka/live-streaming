@@ -102,6 +102,18 @@ export type DishRow4 = {d: QuizDish4; rarity: Rarity4; level: number;
  * @return {DishRow4[]} 並び（出会える習熟度の低い順、同じなら表の順）
  */
 export function dishTable4(): DishRow4[] {
+  if (!DISH_TABLE4) DISH_TABLE4 = buildDishTable4();
+  return DISH_TABLE4;
+}
+
+/** 料理の表の控え（表と在庫は動かないので1回だけ組む。梯子はレベルごとに読む） */
+let DISH_TABLE4: DishRow4[] | null = null;
+
+/**
+ * 料理の表を組む（`dishTable4` が1回だけ呼ぶ）。
+ * @return {DishRow4[]} 並び
+ */
+function buildDishTable4(): DishRow4[] {
   const need = K["K-37"].unlockLv as Readonly<Record<Rarity4, number>>;
   const out: (DishRow4 & {i: number})[] = [];
   QUIZ_DISHES4.forEach((d, i) => {
