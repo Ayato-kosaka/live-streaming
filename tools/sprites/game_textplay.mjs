@@ -1,0 +1,47 @@
+/**
+ * **画面の字だけで進む通しのプレイ**（記録 #398・#399。`docs/island-standards.md` §36.20）。
+ *
+ *   ORIGIN=http://127.0.0.1:4326 node tools/sprites/game_textplay.mjs                     # 3つの道（PR の長さ）
+ *   ORIGIN=... TEXT=recipe node tools/sprites/game_textplay.mjs                           # 1つの道だけ
+ *   ORIGIN=... MODE=long TEXT=tutorial node tools/sprites/game_textplay.mjs               # 第7話の終わりまで（日をまたぐ）
+ *   ORIGIN=... BREAK=hint TEXT=tutorial node tools/sprites/game_textplay.mjs              # 対照: 補足から「クッキング」を外すと「図鑑を開く」で止まる
+ *   ORIGIN=... BREAK=quest TEXT=trip node tools/sprites/game_textplay.mjs                 # 対照: 島クエストの板の数を1つずらすと落ちる
+ *
+ * 書き出し（`tools/build.sh <ポート>`）を `python3 -m http.server <別のポート> --bind 127.0.0.1` で配ってから回す。ふだんは Actions
+ * （`.github/workflows/game_tour.yml` の `text-play`）で回し、表と止まりの静止画だけを読む。
+ *
+ * ## 何を見つけるためのものか
+ *
+ * 通しのプレイ（`game_play.mjs`）は、台本が手順の id と行き先の表を知って正しいボタンを押すので、「帯の字だけでは次に何をすれば
+ * よいか分からない」（売店に寄る・とだけ出て、売店で何をするか書いていない）と「島クエストの板の数が合わない」を見つけられなかった。
+ * ここは、帯の題・字・補足と、決めるボタン・板・行き方の字**だけ**で押すものを選ぶ（`game_tour.mjs` の `textPlay`）。
+ * 帯の字に当たる押せるものが画面に無い回が続いたら（`TEXT_BLIND` 回）、その場面を撮って止まりにする。段ごとに島クエストの板（4種）の
+ * いま・次・帯の数を口の数と比べる。
+ *
+ * | 道 | 始める人 | 着いたら合格 |
+ * | --- | --- | --- |
+ * | `tutorial` | 書類の無い新規 | PR: 第4話の料理の手順（`k77:n:cook:40`）に入る。長い回: 第7話を終える |
+ * | `recipe` | 一般公開の戻しのあとの人（コンロ1台・旅の枠1つ） | 第4話の「レシピを1つ買う」でほったらかしパンを買い、左上の帯から物語を切り替え、レシピを受け取る |
+ * | `trip` | 同上 | 第3話に入ったらレシピ屋で行き先を買い、帯から切り替えて受け取り、その街へ旅に出して、帰ったら受け取る |
+ *
+ * 状態は差し込まない。時計は画面が待ちを示しているあいだだけ進める（`PLAY_CLOCK=1`）。
+ * 終了コード: 0＝全部合格／1＝止まり・補足が読めない・板の数が合わない・目標に届かない／2＝回せなかった
+ */
+
+const env = process.env;
+const ROUTES = { tutorial: "new", recipe: "reset", trip: "reset" };
+const want = (env.TEXT || "tutorial,recipe,trip").split(",").map((x) => x.trim()).filter((x) => ROUTES[x]);
+env.VIDEOS = want.map((x) => `text-${x}`).join(",");
+env.STATES = [...new Set(want.map((x) => ROUTES[x]))].join(",");
+env.SCENES = "none";
+env.DEVICES ||= "phone";
+env.PLAY_CLOCK ||= "1";
+env.ASSIST = "0";
+env.STRICT = "1";
+env.OUT ||= "out/game_textplay";
+env.TUTORIAL_SEC ||= env.MODE === "long" ? "8400" : "2700";
+env.STALL_SEC ||= "40";
+env.WAIT_MAX_SEC ||= "900";
+
+const { main } = await import("./game_tour.mjs");
+await main();
