@@ -3611,6 +3611,11 @@ async function textPlay(t, route) {
       const sk = `${rk}|${sh.title}|${g}`;
       const ps = await lookPlace(page);
       const pm = placeMove(ps);
+      /* 受け取った料理の席に入って、食べ終えたカードが出た（`text-dish` の合格。カードは下の `close` で閉じる） */
+      if (want?.kind === "dish" && want.entered && ps?.place === "diner" && ps.phase === "done" && !want.ate) {
+        want.ate = true;
+        did(`料理通りで「${want.name}」を食べ終える`);
+      }
       if (pm) {
         if (pm.kind === "rest") {
           tp.exceptions.rest = (tp.exceptions.rest ?? 0) + 1;
@@ -3626,11 +3631,6 @@ async function textPlay(t, route) {
       }
       /* 料理通り: 受け取った料理の席を、席の料理の名前で選んで入る（`text-dish`）。食べ終えたカードが出たら合格 */
       if (ps?.place === "diner" && want?.kind === "dish" && want.story && (server.last()?.story?.done ?? []).includes(want.story)) {
-        if (want.entered && ps.phase === "done") {
-          want.ate = true;
-          did(`料理通りで「${want.name}」を食べ終える`);
-          continue;
-        }
         if (!want.entered && !ps.phase) {
           const seat = await page
             .evaluate((nm) => {
