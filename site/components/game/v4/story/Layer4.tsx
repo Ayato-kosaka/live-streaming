@@ -867,9 +867,13 @@ export default function Layer4(host: StoryHostFace4) {
   const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : subHint;
   const bandTitle = band && bandSt ? storyLabel(bandSt.chapter) : null;
   /* 帯を押すと、追う物語の一覧（2つ以上あるとき）。1つなら目的地を引き直す（VU-43） */
-  const choices = story && bandSt ? followChoices(story, bandSt) : [];
+  /* 帯を採集・満腹・名所・旅の案内に替えているあいだは、一覧のその物語の行も帯と同じ字・補足にする（#1934。一覧の行が台本の
+     「宿のみんなに、料理をふるまう／宿の台所でできます」のままで、帯「あまいものを拾う」と食い違い、台所へ行って止まった） */
+  const subbed = band !== null && !plain && bandSt ? bandSt.chapter : null;
+  const choices = story && bandSt ? followChoices(story, bandSt).map((c) => (band && c.id === subbed ? { ...c, act: band.text } : c)) : [];
   /* 一覧の行にも補足を全文で添える（帯の補足は1行で「…」になることがある。押せば全部読める。記録 #398 のあと 2026-12-21） */
   const hintOfChoice = (c: FollowChoice) => {
+    if (c.id === subbed) return bandHint;
     const st = story?.open.find((x) => x.chapter === c.id);
     return st ? hintOf(st, { name: (f) => foodName4(f, names), now: Date.now(), done: story?.done, city: cityName }) : null;
   };
