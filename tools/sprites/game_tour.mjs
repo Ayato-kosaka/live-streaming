@@ -3200,6 +3200,7 @@ async function textLook(page) {
             follow: [...story.querySelectorAll("button[data-follow]")].map((b) => ({ text: tx(b), on: b.getAttribute("aria-pressed") === "true" })),
             choices: [...story.querySelectorAll(".st4-choices button:not(:disabled)")].length,
             gold: [...story.querySelectorAll("button.is-gold:not(:disabled)")].map((b) => tx(b)),
+            body: (story.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 200),
             wait: [...story.querySelectorAll(".st4-left:not(.is-ready)")].some(vis),
             left: tx(story.querySelector(".st4-left:not(.is-ready) b")),
           }
@@ -3385,6 +3386,8 @@ async function textPlay(t, route) {
   /* 行き方の場所の名前（画面の一覧から読む） */
   let places = [];
   const tries = new Map();
+  /** 押しても進まなかった物語の板の、帯の鍵と進み（`storygold` を使い切って閉じたもの） */
+  const shut = new Set();
   const tryOnce = (k, n = 1) => {
     const c = tries.get(k) ?? 0;
     if (c >= n) return false;
@@ -3546,10 +3549,20 @@ async function textPlay(t, route) {
         did("3択を選ぶ");
         continue;
       }
-      if (s.story.gold.length) {
+      /* 同じ板の同じ字の金のボタンを、口の進みが変わらないまま押し続けない（品がそろっていない「小麦を2つそろえる」は、押すと
+         「市場か売店で買ってから」と断るだけで板が残る。遊ぶ人と同じく、3回で板を閉じて帯の字に戻る。字だけのプレイ 2026-12-21 #1934） */
+      if (s.story.gold.length && tryOnce(`storygold|${s.story.body}|${s.story.gold[0]}|${g}`, 3)) {
         await page.click(SEL.storyGo, { timeout: 3000 }).catch(() => {});
         await sleep(t.pace ?? 800);
         did(`物語の板「${s.story.gold[0]}」`);
+        continue;
+      }
+      if (s.story.gold.length && !s.story.wait) {
+        /* 押しても進まなかった板。決めるボタンがこの板を開き直すだけなら、同じ進みのあいだは押さない（下の `shut`） */
+        shut.add(`${lastKey}|${g}`);
+        await page.keyboard.press("Escape");
+        await sleep(500);
+        did(`物語の板「${s.story.gold[0]}」が進まないので閉じる`);
         continue;
       }
       if (s.story.wait) {
@@ -3881,7 +3894,9 @@ async function textPlay(t, route) {
     const pressLabel = /「([^」]+)」を(?:\d+回)?押す/.exec(hint0 ?? "")?.[1] ?? null;
     const actOk = (!talkTo || !s.act || s.act.includes(talkTo)) && (!pressLabel || !s.act || s.act.includes(pressLabel));
     /* 決めるボタン: 帯・補足の字に当たるか、補足が「下のボタン」を指す */
-    if (actOk && s.act && !s.actOff && (s.act === band.text || hit(s.act, text) || (/下のボタン/.test(hint0 ?? "") && tryOnce(`anywhere|${key}|${s.act}|${g}`, 3)))) {
+    /* 押しても進まなかった物語の板（品がそろっていない「小麦を2つそろえる」）を開き直すだけの決めるボタンは、同じ進みのあいだ押さない */
+    const reopen = s.act === band.text && shut.has(`${key}|${g}`);
+    if (actOk && !reopen && s.act && !s.actOff && (s.act === band.text || hit(s.act, text) || (/下のボタン/.test(hint0 ?? "") && tryOnce(`anywhere|${key}|${s.act}|${g}`, 3)))) {
       await page.click(SEL.act, { timeout: 3000 }).catch(() => {});
       await sleep(t.pace ?? 1000);
       did(`決めるボタン「${s.act}」`);
