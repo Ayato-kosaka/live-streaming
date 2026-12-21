@@ -2392,7 +2392,9 @@ async function dailyRound(t, sec) {
     }
     await page.evaluate((H) => window[H].route(null), HOOK).catch(() => {});
     const a = await look(page);
-    if (a.act && !a.actOff && a.act !== "話す" && !/と話す$/.test(a.act)) {
+    /* 島の外へ出るボタン（「配信へ」など、字の終わりが「へ」）は押さない。押すと島の画面を離れ、そのあとのデイリーが全部空振りした
+       （字だけの通しのプレイの長い回 2026-12-22。配信の面に出たまま止まった） */
+    if (a.act && !a.actOff && a.act !== "話す" && !/と話す$/.test(a.act) && !/へ$/.test(a.act)) {
       await page.click(SEL.act).catch(() => {});
       await sleep(1200);
     }
@@ -3534,6 +3536,13 @@ async function textPlay(t, route) {
     }
     const s = await textLook(page);
     const w = await look(page);
+    /* 島の画面を離れていたら（島の外へ出るボタン・リンクで別の面へ出た）、島に戻る。遊ぶ人もブラウザで戻る */
+    if (w.url && w.url !== "/index.html" && w.url !== "/") {
+      await reset(t).catch(() => {});
+      tp.exceptions.back = (tp.exceptions.back ?? 0) + 1;
+      did(`島の画面に戻る（${w.url ?? "?"} にいた）`);
+      continue;
+    }
     const key = s.band ? `${s.band.title}|${s.band.text}` : "";
     if (key !== lastKey && s.band) {
       lastKey = key;
@@ -4124,7 +4133,7 @@ function textSummary(rows) {
     L.push(`## 字だけのプレイ（${n.goalLabel}）: ${why.length ? "**不合格**" : "合格"}（${n.sec ?? "?"}秒）`);
     for (const w of why) L.push(`- ${w}`);
     for (const s of n.stalls ?? []) L.push(`- 止まりの静止画: \`${s.file}\``);
-    if (n.exceptions && Object.keys(n.exceptions).length) L.push(`- 字の外の手（例外）: ${Object.entries(n.exceptions).map(([k, v]) => `${k === "daily" ? "島民レベル待ちのデイリー" : k === "rest" ? "スタミナ切れで休む" : k} ${v}回`).join("・")}`);
+    if (n.exceptions && Object.keys(n.exceptions).length) L.push(`- 字の外の手（例外）: ${Object.entries(n.exceptions).map(([k, v]) => `${k === "daily" ? "島民レベル待ちのデイリー" : k === "rest" ? "スタミナ切れで休む" : k === "back" ? "島の画面を離れたので戻る" : k} ${v}回`).join("・")}`);
     if (n.want) L.push(`- 買った品: ${n.want.label ?? "（買えていない）"}・帯の切り替え ${n.want.followed ? "した" : "していない"}${n.want.kind === "trip" ? `・旅に出す ${n.want.sent ? "した" : "していない"}・受け取る ${n.want.taken ? "した" : "していない"}` : ""}`);
     const qs = n.quests ?? [];
     if (qs.length) {
