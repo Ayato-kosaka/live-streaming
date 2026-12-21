@@ -122,6 +122,9 @@ export function hintOf(st: StepNow, opt: { name: (food: string) => string; now: 
       const a = aimOf(st, { district: null, points: [] }, opt.done ?? []);
       if (st.step === "k77:pick" || st.step === "k77:shake" || (a && typeof a.route !== "string")) return "島の採集の場所でできます（印のところ）";
       const p = a && typeof a.route === "string" ? (PLACES4 as Record<string, { name: string } | undefined>)[a.route] : undefined;
+      /* 料理通りは、空いている店の前で「店に入る」を押して食べる（#1934。「料理通りでできます」だけでは、決めるボタン「店に入る」と
+         つながらなかった） */
+      if (p && a?.route === "diner") return `${p.name}の店に入ってできます`;
       if (p) return `${p.name}でできます`;
       return /^k77:media\d$/.test(st.step) ? `${PLACES4.diner.name}か${PLACES4.tower.name}でできます` : null;
     }

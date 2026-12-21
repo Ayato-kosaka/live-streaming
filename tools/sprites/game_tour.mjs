@@ -3736,7 +3736,7 @@ async function textPlay(t, route) {
       }
       /* 選ぶ段で選んだ品の名前が入ったボタン（「美食家を始める」）を先に押す */
       const picked = sh.picks.find((p) => p.on);
-      const startBtn = picked ? sh.buttons.find((b) => !b.off && b.text && b.text.includes(picked.text)) : null;
+      const startBtn = picked ? sh.buttons.find((b) => !b.off && b.text && b.text !== picked.text && b.text.includes(picked.text)) : null;
       if (startBtn && tryOnce(`start|${sk}|${startBtn.text}`, 2)) {
         await pressText(page, SEL.sheet, "button", startBtn.text);
         await sleep(1000);
