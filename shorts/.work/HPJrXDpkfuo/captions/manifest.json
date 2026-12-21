@@ -1,0 +1,36 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "HPJrXDpkfuo__captions",
+ "mode": "captions",
+ "dest": "HPJrXDpkfuo/captions",
+ "video": "HPJrXDpkfuo",
+ "channel": null,
+ "request": "shorts/requests/ts1221-saionji-cap.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed",
+  "captions": "failed"
+ },
+ "counts": {
+  "caption_segments": 0,
+  "caption_lines": 0,
+  "files": 5
+ },
+ "bytes": {
+  "plain": 10931,
+  "tar_gz": 2891,
+  "encrypted": 2896
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 2896,
+   "sha256": "6432eab0c607b606e09de9d7a9a4f1710589717491c1b996abd7345d074b3d3e"
+  }
+ ],
+ "hmac_sha256": "521fddef1d1b703459dbfe587a6b93310794bbf3d1825c6ad068f87838a0ad73",
+ "pubkey_sha256": "932e78389afafe8ee4987a2f5a0a657644824ba60bd22f7dbcad50fd57aa740d",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50862425866",
+ "created_at": "2026-12-21T17:53:23+00:00"
+}
