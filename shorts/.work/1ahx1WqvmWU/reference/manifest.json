@@ -5,37 +5,43 @@
  "dest": "1ahx1WqvmWU/reference",
  "video": "1ahx1WqvmWU",
  "channel": null,
- "request": "shorts/requests/ts1221-ours-ref.json",
- "status": "failed",
+ "request": "shorts/requests/ts1221-ours-ref2.json",
+ "status": "ok",
  "stages": {
-  "download": "failed"
+  "download": "ok",
+  "meta": "ok",
+  "captions": "ok",
+  "audio": "ok",
+  "visual": "ok",
+  "whisper": "ok",
+  "structure": "ok"
  },
  "counts": {
-  "sheets": 0,
-  "caption_segments": 0,
-  "transcript_segments": 0,
-  "cuts": 0,
+  "sheets": 4,
+  "caption_segments": 18,
+  "transcript_segments": 2,
+  "cuts": 23,
   "clips": 0,
   "clips_ok": 0,
   "clip_seconds": 0,
   "channel_entries": 0,
-  "files": 2
+  "files": 18
  },
  "bytes": {
-  "plain": 1373,
-  "tar_gz": 1075,
-  "encrypted": 1088
+  "plain": 1236375,
+  "tar_gz": 1180484,
+  "encrypted": 1180496
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 1088,
-   "sha256": "3e504c419b2d4b608f873d7efeb29bc07a5649babdc0102c831f4b6c3581e2a5"
+   "bytes": 1180496,
+   "sha256": "702eb3a19077f55aa05765f38fa2a7376a08b7f57c8f9bbb2f9e5047d969f1e2"
   }
  ],
- "hmac_sha256": "2ecd745abf4070889af4320ccb0a50d08dd00a348c64f236fcb1f47466fd3b7e",
+ "hmac_sha256": "4d2d997221f1744d962a3b4445d62da149b943e86e75e1deef50079fc910af39",
  "pubkey_sha256": "932e78389afafe8ee4987a2f5a0a657644824ba60bd22f7dbcad50fd57aa740d",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
- "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50856081744",
- "created_at": "2026-12-21T17:30:37+00:00"
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50861574337",
+ "created_at": "2026-12-21T18:30:26+00:00"
 }
