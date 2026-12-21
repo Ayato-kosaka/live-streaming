@@ -192,6 +192,9 @@ const PLACE_SPOT: Record<string, string> = {
   petshop: "petshop",
 };
 
+/** 布をかぶった名所の立つ点に「着いた」とみる近さ（縦は 1.4 倍に縮めて測る。遊び場の近さ `REACH` に、立つ点が区画の際にあって届き切らない分を足す） */
+const VEIL_NEAR = REACH * 1.4;
+
 /** 断りの1行（遊ぶ人の言葉。`screens/reply4.ts`） */
 const whyOf = why4;
 
@@ -1018,6 +1021,11 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       if (act && storyAsks(story, act, here4, (pl) => PLACE_SPOT[pl], to)) best = { id, q };
     };
     const q = (x: number, y: number, reach: number) => Math.hypot(pos.x - x, (pos.y - y) * 1.4) / reach;
+    /* 撮れる名所が0で、帯・印が布をかぶった名所を指しているあいだは、その名所の立つ点に着けば、その名所の区画が求める遊び場
+       （「布を外す」）。区画は隣り合って並び、描き手は近いほうの区画（まだ建っていない予定地）を向くことがあって、着いても
+       決めるボタンが「予定地を見る」のままだった（字だけの通しのプレイ 2026-12-22。第5話〈名所写真家〉） */
+    const vl = veilLead(story, view ? towerOf(view) : null);
+    if (vl?.kind === "veil" && Math.hypot(pos.x - vl.at[0], (pos.y - vl.at[1]) * 1.4) < VEIL_NEAR) return `plot:${vl.id}`;
     /* 描き手が向いている遊び場が求めるものなら、それ（描き手と同じ1つ） */
     if (focus) take(focus, 0);
     for (const sp of [...geo.spots, ...spots]) {
@@ -1038,7 +1046,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     return isleOrder<Action>({
       here: claimed?.here ? claim : null,
       asked: askedId ? spotAction(askedId) : null,
-      askedIsSpot: !!askedId && askedId === focus,
+      /* 布を外す名所（区画）と、向いている隣の予定地（区画）が違うときは、布を外す名所を先に（上の `askedId`） */
+      askedIsSpot: !!askedId && (askedId === focus || (askedId.startsWith("plot:") && !!focus?.startsWith("plot:"))),
       folk: folkNear && mode === "near" ? { label: "話す", run: () => openTalk(folkNear.icon), tone: "main" } : null,
       spot: focus ? spotAction(focus) : null,
       anywhere: claim,

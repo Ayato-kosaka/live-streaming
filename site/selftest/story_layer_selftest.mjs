@@ -748,7 +748,7 @@ function check(m, text) {
     const spotFn = isle.slice(isle.indexOf("const spotAction = "), isle.indexOf("const askedId"));
     ok("isle", spotFn.length > 0 && !/\b(story|only|bandStep|COOKING)\b/.test(spotFn), "島の画面の遊び場の決めるボタンが、物語の手順を見て消える");
     const act = isle.slice(isle.indexOf("const action: Action | null = useMemo("), isle.indexOf("const shownAction ="));
-    ok("isle", act.includes("return isleOrder<Action>({") && act.includes('folk: folkNear && mode === "near" ? {') && act.includes("spot: focus ? spotAction(focus) : null,") && act.includes("askedIsSpot: !!askedId && askedId === focus,") && !/\bstory\b/.test(act),
+    ok("isle", act.includes("return isleOrder<Action>({") && act.includes('folk: folkNear && mode === "near" ? {') && act.includes("spot: focus ? spotAction(focus) : null,") && act.includes("askedIsSpot: !!askedId && (askedId === focus || (askedId.startsWith(\"plot:\") && !!focus?.startsWith(\"plot:\"))),") && !/\bstory\b/.test(act),
       "島の画面の決めるボタンが `isleOrder` を通らない・住人の「話す」か遊び場を物語の手順で消す");
     ok("isle", /\n\s*focus,\n\s*board: sheet/.test(isle), "物語の層に渡す「遊び場の前」を、物語の手順で消している");
     const layer = stripComments(text["Layer4.tsx"]);
