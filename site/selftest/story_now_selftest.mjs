@@ -171,7 +171,7 @@ const CONTROLS = [
   /* 物語の層の印が、案内を通さない（乗り場を指したまま） */
   ["trip-layer", "trip", "Layer4.tsx", "            : trip\n              ? tripAim(trip, here, story.done)\n", "            : false\n              ? tripAim(trip, here, story.done)\n"],
   /* 物語の層の帯が、案内を通さない（帯は「2つ目の街へ旅に出す」のまま） */
-  ["trip-band", "trip", "Layer4.tsx", "? { text: tripBand(trip), n: null }", "? { text: band0?.text ?? \"\", n: null }"],
+  ["trip-band", "trip", "Layer4.tsx", "? { text: tripBand(trip), hint:", "? { text: band0?.text ?? \"\", hint:"],
   /* 物語の続きの会話を、帯の手順ではない会話として返す（帯が「タカシおじさんと話す」なのに、そばで決めるボタンが出ない） */
   ["trip-want", "trip", "Layer4.tsx", "const want = wantOff(storyLed, here, want0) ? null : want0;", "const want = wantOff(story, here, want0) ? null : want0;"],
   /* 島の画面の求める施設が、案内を通さない（乗り場を先に出す） */
@@ -590,7 +590,7 @@ function check(m, text) {
     ok("veil", m.veilLead(storyAt("c6", "k77:media2", ["c1", "c2", "c3", "c4", "c5p"]), veiled) === null, "名所写真家を選んだ人の第6話（店で食べる）で、布の所へ引く");
     /* 画面: 物語の層の帯・印と、島の画面の「いまやること」が案内を通し、展望台は撮れる名所が0なら「のぞく」を押せない */
     const layer = stripComments(text["Layer4.tsx"]);
-    ok("veil", layer.includes("const veil = veilLead(story, view ? towerOf(view) : null);") && layer.includes("          : veil\n            ? veilAim(veil, here, story.done)\n") && layer.includes("? { text: veilBand(veil), n: null }"),
+    ok("veil", layer.includes("const veil = veilLead(story, view ? towerOf(view) : null);") && layer.includes("          : veil\n            ? veilAim(veil, here, story.done)\n") && layer.includes("? { text: veilBand(veil), hint:"),
       "物語の層の帯・印が、撮れる名所が0のときの案内を通さない");
     const isle = stripComments(text["Isle4.tsx"]);
     ok("veil", isle.includes("const veil = v?.story ? veilLead(v.story, towerOf(v)) : null;") && isle.includes("      routeTo(to.route);"), "島の画面の「いまやること」が、撮れる名所が0のときの案内を通さない");
@@ -638,7 +638,7 @@ function check(m, text) {
     ok("trip", w?.kind === "talk" && w.st.step === talk.step && !m.wantOff(led, nearT, w), "物語の続きのタカシおじさんのそばで、決めるボタン「タカシおじさんと話す」を借りない");
     /* 画面: 物語の層の帯・印・決めるボタン、島の画面の施設のボタン・求める施設・「いまやること」、レシピ屋の最初の選びが案内を通す */
     const layer = stripComments(text["Layer4.tsx"]);
-    ok("trip", layer.includes("const trip = tripLead(story, view?.travel ?? null);") && layer.includes("            : trip\n              ? tripAim(trip, here, story.done)\n") && layer.includes("? { text: tripBand(trip), n: null }"),
+    ok("trip", layer.includes("const trip = tripLead(story, view?.travel ?? null);") && layer.includes("            : trip\n              ? tripAim(trip, here, story.done)\n") && layer.includes("? { text: tripBand(trip), hint:"),
       "物語の層の帯・印が、行ける街が1つのときの案内を通さない");
     ok("trip", layer.includes('const nextSt = veil?.kind === "step" ? veil.st : trip?.kind === "step" ? trip.st : null;') && layer.includes("wantOf(storyLed, hereTalk)") && layer.includes("const want = wantOff(storyLed, here, want0) ? null : want0;"),
       "物語の層の決めるボタンが、物語の続きの手順を帯の手順として借りない");

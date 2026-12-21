@@ -85,7 +85,7 @@ import {
 } from "./aim";
 import { foodName4 } from "../screens/place/look4";
 import { cookOf4 } from "../screens/place/useStoves4";
-import { boardStepOf, eatFull, gatherLead, leadBand, needFoods, pointDist, reachable, shortNow, tripAim, tripBand, tripLead, veilAim, veilBand, veilLead, wantOff } from "./now";
+import { boardStepOf, eatFull, FULL_HINT, gatherLead, leadBand, leadHint, needFoods, pointDist, reachable, shortNow, TRIP_HINT, tripAim, tripBand, tripLead, VEIL_HINT, veilAim, veilBand, veilLead, wantOff } from "./now";
 import { towerOf } from "../screens/place/fields4";
 import "./story4.css";
 import Tips4 from "./Tips4";
@@ -168,6 +168,9 @@ const reduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(p
 function nearestPoint<P extends { kind: string; spot: number }>(points: readonly P[], x: number, y: number): P {
   return points.reduce((a, b) => (pointDist(b, x, y) < pointDist(a, x, y) ? b : a));
 }
+
+/** 印を引いて、描き手から行き先がまだ返っていない（`Layer4` の `mine`） */
+const PENDING = "\u0000pending";
 
 export default function Layer4(host: StoryHostFace4) {
   const hostRef = useRef(host);
@@ -501,6 +504,8 @@ export default function Layer4(host: StoryHostFace4) {
   const aimRef = useRef(aim);
   aimRef.current = aim;
   const routed = useRef(false);
+  /** 自分で引いた道の、描き手の行き先の id（引いた直後は `PENDING`） */
+  const mine = useRef<string | null>(null);
   useEffect(() => {
     const a = aimRef.current;
     if (!routeKey || !a) {
@@ -512,6 +517,7 @@ export default function Layer4(host: StoryHostFace4) {
        着いたにならなかった。宿の台所は 60 ずれていた。調査 2026-12-14） */
     hostRef.current.route(a.at);
     routed.current = true;
+    mine.current = PENDING;
     /* 着いた手順を送った直後は、自動の歩きがまだ前の行き先へ進んでいて、新しい行き先が描き手に届く前に前の行き先へ
        「着いた」になり、印も足あとも消えることがある（2026-12-14 の通しで、宿に着いたあとネクストレベルニキへの道が
        出なかった）。少し待ってもう1回だけ同じ行き先を頼む */
@@ -521,6 +527,23 @@ export default function Layer4(host: StoryHostFace4) {
     }, 450);
     return () => window.clearTimeout(again);
   }, [routeKey]);
+
+  /* **行き方の一覧から引いた別の道が着いて消えたら、帯の手順の印を引き直す**（#1934）。行き方で引いた道は帯の印を上書きし、
+     着くと消える。前は印の鍵（`routeKey`）が替わらないので引き直さず、台所へ行き方で歩いて着いたあと、帯「あまいものを拾う」の
+     印も「自動で歩く」も出ないまま、字だけでは進めなかった（台所の板の「あまいものを拾いに行く」で戻っても同じ）。
+     自分で引いた道（`mine`。引いたあと最初に描き手から返った行き先）が着いて消えたときは引き直さない（離れたら下の `gone` が引き直す） */
+  const routing = host.routing ?? null;
+  const routingWas = useRef<string | null>(null);
+  useEffect(() => {
+    const was = routingWas.current;
+    routingWas.current = routing;
+    if (routing !== null) {
+      if (mine.current === PENDING) mine.current = routing;
+      return;
+    }
+    if (was === null || was === mine.current || !routed.current || !aimRef.current) return;
+    setRouteN((n) => n + 1);
+  }, [routing]);
 
   /* 足あとが消えた（着いた所まで寄ってから離れた）ら、引き直す。描き手は `ARRIVE_STOP` で足あとを消すので、
      `ARRIVE` の内に入ったら「消えた」と見て、`ARRIVE` から十分に離れたら出し直す（VU-43） */
@@ -807,28 +830,36 @@ export default function Layer4(host: StoryHostFace4) {
   /* 足りない食材を採る（出ていなければ、いちばん近いポイントを採って空いた所に実りを出す）・満タンなら揺すっておなかをすかせる、の1行（帯は印と同じ1つを指す。VU-43） */
   const names = view?.travel?.names?.foods;
   const shake0 = full ? (view?.gather?.points ?? []).find((p) => p.kind === "shake") : undefined;
-  const band: (Band & { wait?: boolean; one?: boolean }) | null = !band0
-    ? null
-    : lead
-      ? { text: leadBand(lead, (f) => foodName4(f, names)), n: band0.n, wait: !lead.verb, one: true }
-      : full
-        ? { text: shake0?.food ? `${foodName4(shake0.food, names)}を${shake0.verb === "dig" ? "掘って" : "揺すって"}、おなかをすかせる` : "おなかがすくまで、島を歩く", n: null }
-        : veil
-          ? { text: veilBand(veil), n: null }
-          : trip
-            ? { text: tripBand(trip), n: null }
-            : band0;
   const isTalk = shown?.kind === "talk" || shown?.kind === "greet";
-  /* 帯の題と補足（どの物語の・どこで・いくつ。VU-66）。採集・満腹・名所・旅の案内に替えているときは補足を出さない */
+  /* 帯の題と補足（どの物語の・どこで・いくつ。VU-66） */
   const bandSt = story ? bandStep(story) : null;
   const cityName = (id: string) => view?.travel?.cities.find((c) => c.id === id)?.name ?? null;
+  const hintOpt = { name: (f: string) => foodName4(f, names), now: Date.now(), done: story?.done, city: cityName };
+  /* 帯の手順の代わりに出す案内（採集・満腹・名所・旅）の字と補足。補足にも、どこで・何を・いくつを出す（#1934。§36.19）。
+     物語の続きの手順を指すときは、その手順の補足。板（一覧）を開いて帯が隠れているあいだも同じものを一覧の行に出すので、帯とは別に組む */
+  const sub: { text: string; hint: string | null; n?: string | null; wait?: boolean; one?: boolean } | null = !story
+    ? null
+    : lead
+      ? { text: leadBand(lead, hintOpt.name), hint: leadHint(lead, short, hintOpt.name), n: band0?.n ?? null, wait: !lead.verb, one: true }
+      : full
+        ? { text: shake0?.food ? `${foodName4(shake0.food, names)}を${shake0.verb === "dig" ? "掘って" : "揺すって"}、おなかをすかせる` : "おなかがすくまで、島を歩く", hint: FULL_HINT }
+        : veil
+          ? { text: veilBand(veil), hint: veil.kind === "step" ? hintOf(veil.st, hintOpt) : VEIL_HINT }
+          : trip
+            ? { text: tripBand(trip), hint: trip.kind === "step" ? hintOf(trip.st, hintOpt) : TRIP_HINT }
+            : null;
+  const band: (Band & { wait?: boolean; one?: boolean }) | null = !band0 ? null : sub ? { text: sub.text, n: sub.n ?? null, wait: sub.wait, one: sub.one } : band0;
   const plain = band !== null && band === band0;
-  const bandHint = plain && bandSt ? hintOf(bandSt, { name: (f) => foodName4(f, names), now: Date.now(), done: story?.done, city: cityName }) : null;
+  const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;
   const bandTitle = band && bandSt ? storyLabel(bandSt.chapter) : null;
   /* 帯を押すと、追う物語の一覧（2つ以上あるとき）。1つなら目的地を引き直す（VU-43） */
-  const choices = story && bandSt ? followChoices(story, bandSt) : [];
+  /* 帯を採集・満腹・名所・旅の案内に替えているあいだは、一覧のその物語の行も帯と同じ字・補足にする（#1934。一覧の行が台本の
+     「宿のみんなに、料理をふるまう／宿の台所でできます」のままで、帯「あまいものを拾う」と食い違い、台所へ行って止まった） */
+  const subbed = sub && bandSt ? bandSt.chapter : null;
+  const choices = story && bandSt ? followChoices(story, bandSt).map((c) => (sub && c.id === subbed ? { ...c, act: sub.text } : c)) : [];
   /* 一覧の行にも補足を全文で添える（帯の補足は1行で「…」になることがある。押せば全部読める。記録 #398 のあと 2026-12-21） */
   const hintOfChoice = (c: FollowChoice) => {
+    if (sub && c.id === subbed) return sub.hint;
     const st = story?.open.find((x) => x.chapter === c.id);
     return st ? hintOf(st, { name: (f) => foodName4(f, names), now: Date.now(), done: story?.done, city: cityName }) : null;
   };
