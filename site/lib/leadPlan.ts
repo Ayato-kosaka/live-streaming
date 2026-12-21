@@ -15,7 +15,7 @@
  */
 import { daysUntil } from "@/lib/nightly";
 import { STAYS, type Stay } from "@/content/stays";
-import { stayHere, stayNext, type StayCard } from "@/lib/stayHere";
+import { stayHere, stayNext, staysAhead, type StayCard } from "@/lib/stayHere";
 import { PROJECTS, isLegend, type Project } from "@/content/projects";
 import { THEMES } from "@/content/themes";
 import { streamTypeBySlug } from "@/content/streamTypes";
@@ -112,12 +112,22 @@ export type UpNext = {
   next: StayCard | undefined;
   /** 日にちの決まった回（いま行っている → まだ来ていない）。**行ってきたものは入らない** */
   plans: Ahead[];
+  /**
+   * ［つぎ］より先の、これからの滞在（決定の記録 0101）。
+   * **ガイドを持つものだけ出すかは、呼ぶ側が決める**（ガイドの表を知っているのはあちら）
+   */
+  later: StayCard[];
 };
 
 export function upNext(today: Date, rows: readonly Stay[] = STAYS, ahead: readonly Ahead[] = AHEAD): UpNext {
   const during = ahead.filter((a) => phaseOf(a, today) === "during");
   const before = ahead.filter((a) => phaseOf(a, today) === "before");
-  return { here: stayHere(today, rows), next: stayNext(today, rows), plans: [...during, ...before] };
+  return {
+    here: stayHere(today, rows),
+    next: stayNext(today, rows),
+    plans: [...during, ...before],
+    later: staysAhead(today, rows),
+  };
 }
 
 /** 3段目の先頭の1件。**先が0件なら `undefined`**——行ってきた企画に落ちない（#673） */
