@@ -1,0 +1,36 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "Uee_ODVoevk__captions",
+ "mode": "captions",
+ "dest": "Uee_ODVoevk/captions",
+ "video": "Uee_ODVoevk",
+ "channel": null,
+ "request": "shorts/requests/ts1221-saionji-cap.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "captions": "ok"
+ },
+ "counts": {
+  "caption_segments": 15,
+  "caption_lines": 43,
+  "files": 6
+ },
+ "bytes": {
+  "plain": 21319,
+  "tar_gz": 6201,
+  "encrypted": 6208
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 6208,
+   "sha256": "42391f36666077b884a90608e906399a5922059a23eeb0de6433c8f94bc17af5"
+  }
+ ],
+ "hmac_sha256": "36f78246194189b1bab8e022c56c66d4863b6b43d285037b8f1d8ff1eb586c28",
+ "pubkey_sha256": "932e78389afafe8ee4987a2f5a0a657644824ba60bd22f7dbcad50fd57aa740d",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50862425866",
+ "created_at": "2026-12-21T17:53:35+00:00"
+}
