@@ -39,9 +39,18 @@ export type DishWhere4 = "done" | "story" | "chapter" | "shelf" | "later";
 export const DISH_WHERE4: Record<DishWhere4, string> = {
   shelf: "レシピ屋で買える料理",
   story: "買った料理（受け取る前）",
-  done: "飲食店街で食べられる料理",
+  done: "料理通りで食べられる料理",
   chapter: "お話の中で受け取る料理",
   later: "レベルが上がるとレシピ屋に並ぶ料理",
+};
+
+/** 料理の在りかの短い字（梯子の行の名前の下。どこで手に入るか） */
+export const DISH_WHERE_SHORT4: Record<DishWhere4, string> = {
+  shelf: "レシピ屋で買える",
+  story: "受け取る前",
+  done: "料理通りで食べられる",
+  chapter: "お話でもらう",
+  later: "レシピ屋に並ぶ",
 };
 
 /** 梯子の1段 */
