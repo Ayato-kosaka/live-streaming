@@ -2540,17 +2540,8 @@ async function tutorial(t, goal = "end", floor = undefined) {
       break;
     }
     if (!now && goal === "end") break;
-    const why = stallOf({ idleMs: tick - idleFrom, waitMs, stallSec: T.stallSec, waitMaxSec: T.waitMaxSec });
-    if (why) {
-      const stall = { sec: sec(), step: now, kind: why, band: s.band, act: s.act, auto: s.auto, sheet: s.sheet, story: !!s.story, wait: s.wait, stoves: s.stoves, where: s.where, assisted: false };
-      stalls.push(stall);
-      if (!T.assist || assisted === now || !now || !(await assist(t, now, stall))) break;
-      assisted = now;
-      idleFrom = Date.now();
-      anchor = null;
-      waitMs = 0;
-      continue;
-    }
+    /* 祝いの札は止まりを数える前に閉じる（札が出ているあいだに止まりの時計が切れ、手助けに回って札を押さないまま止まりに数えていた。
+       巡回のスマホ・新規、第2話「タカシおじさんと話す」。2026-12-22） */
     const gain = await page.$(".u4-gain button.u4-btn");
     if (gain) {
       /* 祝いの札は出てくるあいだ動いている。止まるのを待つと押せないまま30秒たち、止まりに数えていた（長い回、第3話の
@@ -2564,12 +2555,33 @@ async function tutorial(t, goal = "end", floor = undefined) {
       const err = await gain.click({ timeout: 3000, force: true }).then(() => null, (e) => String(e?.message ?? e).split("\n")[0]);
       await sleep(600);
       if (await page.$(".u4-gain button.u4-btn")) {
-        gainMiss.push({ sec: sec(), step: now, err });
+        /* 押した所でいちばん上にあった要素（札の上に何かかぶっていれば、遊ぶ人も押せない。画面の不具合か道具の押しかたかを分ける） */
+        const top = await page
+          .evaluate(() => {
+            const b = document.querySelector(".u4-gain button.u4-btn");
+            const r = b?.getBoundingClientRect();
+            if (!r) return null;
+            const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return { hit: el === b || !!b?.contains(el), el: el ? `${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]}` : null, y: Math.round(r.top), h: innerHeight };
+          })
+          .catch(() => null);
+        gainMiss.push({ sec: sec(), step: now, err, top });
         if (gainTries >= 2) {
           await page.evaluate(() => document.querySelector(".u4-gain button.u4-btn")?.click()).catch(() => {});
           await sleep(600);
         }
       } else gainTries = 0;
+      continue;
+    }
+    const why = stallOf({ idleMs: tick - idleFrom, waitMs, stallSec: T.stallSec, waitMaxSec: T.waitMaxSec });
+    if (why) {
+      const stall = { sec: sec(), step: now, kind: why, band: s.band, act: s.act, auto: s.auto, sheet: s.sheet, story: !!s.story, wait: s.wait, stoves: s.stoves, where: s.where, assisted: false };
+      stalls.push(stall);
+      if (!T.assist || assisted === now || !now || !(await assist(t, now, stall))) break;
+      assisted = now;
+      idleFrom = Date.now();
+      anchor = null;
+      waitMs = 0;
       continue;
     }
     if (s.story) {
@@ -4167,7 +4179,7 @@ export function summarize(rows, meta) {
     const st = tu.stalls?.[0];
     L.push(`- チュートリアル（${combos.find((c) => c.key === `${v.device}-${v.state}`)?.label}）: ${st ? `**${stepLabel(st.step)} で最初に止まった**（${st.sec}秒）` : "止まらずに進んだ"}・手助けを入れて最後に着いた手順 ${stepLabel(tu.end)}・島民レベル ${tu.level}・導入クエスト ${tu.intro}`);
     const gm = tu.gainMiss ?? [];
-    if (gm.length) L.push(`  - 祝いの札を押しても閉じなかった: ${gm.length} 回（最初 ${gm[0].sec}秒・${stepLabel(gm[0].step)}・${gm[0].err ?? "押しは通った"}）`);
+    if (gm.length) L.push(`  - 祝いの札を押しても閉じなかった: ${gm.length} 回（最初 ${gm[0].sec}秒・${stepLabel(gm[0].step)}・${gm[0].err ?? "押しは通った"}${gm[0].top ? `・押した所の上は ${gm[0].top.hit ? "札のボタン" : gm[0].top.el}（ボタンの上端 ${gm[0].top.y}／画面の高さ ${gm[0].top.h}）` : ""}）`);
   }
   const fell = rows.filter((r) => r.notes?.fell);
   if (fell.length) L.push(`- **気づいたこと**: 板を閉じただけで表紙（全景）に戻された（${fell.map((r) => `${combos.find((c) => c.key === `${r.device}-${r.state}`)?.label ?? ""} ${r.label}`).join("、")}）`);
