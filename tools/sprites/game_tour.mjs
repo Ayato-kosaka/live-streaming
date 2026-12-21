@@ -3368,6 +3368,14 @@ async function textPlay(t, route) {
     tries.set(k, c + 1);
     return true;
   };
+  /* 字が当たるか: 字の並び・末尾の動詞か、押せるものに出る行き方の場所の名前が帯にも出るか（「乗り場から旅に出る」と「乗り場から、はじめての旅に出す」） */
+  /* 場所の名前で当てるのは帯の字（する事）だけ。補足の「乗り場にいます」（話す相手の居場所）で、乗り場の「旅に出る」を押さない */
+  let bandText = "";
+  const hit = (label, txt) => {
+    if (textHits(label, txt)) return true;
+    const p = placeIn(label, places);
+    return !!p && bandText.includes(p);
+  };
   const full = new Map(); /* 帯の字 → 押して読めた補足の全文 */
   let blind = 0;
   let lastKey = "";
@@ -3451,7 +3459,9 @@ async function textPlay(t, route) {
     if (key !== lastKey && s.band) {
       lastKey = key;
       tp.lastBand = s.band.text;
-      tp.steps.push({ sec: sec(), title: s.band.title, text: s.band.text, hint: s.band.hint, cut: s.band.cut || undefined });
+      /* 口の手順は判定の控えだけ（表で、どの手順の帯かを読み合わせる） */
+      tp.steps.push({ sec: sec(), title: s.band.title, text: s.band.text, hint: s.band.hint, cut: s.band.cut || undefined, step: stepNow(me) });
+      dbg(`${sec()}秒 帯「${s.band.title ?? ""}／${s.band.text}／${s.band.hint ?? ""}」（口の手順 ${stepNow(me)}）`);
       if (tp.steps.length <= 120) await shot(t, `t${String(tp.steps.length).padStart(3, "0")}`).catch(() => {});
       if (s.band.title && lastTitle && s.band.title !== lastTitle && /^第\d+話/.test(s.band.title) && s.band.title.slice(0, 3) !== lastTitle.slice(0, 3)) await questCheck(t, s.band.title.split(" ")[0]);
       if (s.band.title) lastTitle = s.band.title;
@@ -3542,6 +3552,7 @@ async function textPlay(t, route) {
     const rk = s.band ? key : (mem?.key ?? "");
     const hint0 = rb ? (full.get(rk) ?? (rb.cut ? null : rb.hint)) : null;
     const text = rb ? `${rb.text} ${hint0 ?? ""}` : "";
+    bandText = rb?.text ?? "";
     /* ---- 3. 施設の板 */
     if (s.sheet) {
       const sh = s.sheet;
@@ -3638,6 +3649,18 @@ async function textPlay(t, route) {
             continue;
           }
           const go = sh.buttons.find((b) => !b.off && /出す|出発/.test(b.text));
+          /* 乗り物の並び（行き先の並びの外）で、まだ何も選んでいなければ、乗れる最初の1つを選ぶ */
+          if (city?.on && !go) {
+            const groups = new Map();
+            for (const c of sh.cells) if (c.shelf !== city.shelf) groups.set(c.shelf, [...(groups.get(c.shelf) ?? []), c]);
+            const ride = [...groups.values()].find((g) => !g.some((c) => c.on))?.find((c) => !c.off);
+            if (ride && tryOnce(`ride|${ride.label}|${g}`, 2)) {
+              await pressText(page, SEL.sheet, "cell", ride.label);
+              await sleep(600);
+              did(`乗り場で乗り物「${ride.label}」を選ぶ`);
+              continue;
+            }
+          }
           if (city && go) {
             await pressText(page, SEL.sheet, "button", go.text);
             await sleep(1500);
@@ -3653,7 +3676,7 @@ async function textPlay(t, route) {
         }
       }
       /* 島民レベルの選ぶ段: 帯に名前が出ている趣味を選ぶ */
-      const pk = sh.picks.find((p) => !p.on && textHits(p.text, text)) ?? (sh.picks.length && !sh.picks.some((p) => p.on) && /選/.test(text) ? sh.picks[0] : null);
+      const pk = sh.picks.find((p) => !p.on && hit(p.text, text)) ?? (sh.picks.length && !sh.picks.some((p) => p.on) && /選/.test(text) ? sh.picks[0] : null);
       if (pk && tryOnce(`pick|${sk}`, 2)) {
         await pressText(page, SEL.sheet, "pick", pk.text);
         await sleep(800);
@@ -3661,7 +3684,7 @@ async function textPlay(t, route) {
         continue;
       }
       /* タブ: 帯・補足の字に当たるタブ */
-      const tab = sh.tabs.find((x) => !x.on && textHits(x.text, text));
+      const tab = sh.tabs.find((x) => !x.on && hit(x.text, text));
       if (tab && tryOnce(`tab|${sk}|${tab.text}`)) {
         await pressText(page, SEL.sheet, "tab", tab.text);
         await sleep(800);
@@ -3669,7 +3692,7 @@ async function textPlay(t, route) {
         continue;
       }
       /* ボタン: 帯・補足の字に当たるボタン（閉じる・戻るは除く） */
-      const btn = sh.buttons.find((b) => !b.off && b.text && !/とじる|閉じる|戻る|もどる|物語を見る/.test(b.text) && textHits(b.text, text));
+      const btn = sh.buttons.find((b) => !b.off && b.text && !/とじる|閉じる|戻る|もどる|物語を見る/.test(b.text) && hit(b.text, text));
       if (btn && tryOnce(`btn|${sk}|${btn.text}`, 2)) {
         await pressText(page, SEL.sheet, "button", btn.text);
         await sleep(1000);
@@ -3686,9 +3709,29 @@ async function textPlay(t, route) {
           continue;
         }
       }
+      /* 帰ってきた・できあがったものの「受け取る」は、いつ押しても先へ進む */
+      const take = sh.buttons.find((b) => !b.off && /受け取る/.test(b.text));
+      if (take && tryOnce(`take|${sk}|${take.text}`, 2)) {
+        await pressText(page, SEL.sheet, "button", take.text);
+        await sleep(1200);
+        did(`板の「${take.text}」`);
+        continue;
+      }
+      /* 一番のボタンが押せず「〜を選んでね」と出ている: 選んでいない並び（行き先・乗り物…）の最初の品を選ぶ */
+      if (sh.buttons.some((b) => b.off && /選ん/.test(b.text)) && hit(sh.title, text)) {
+        const groups = new Map();
+        for (const c of sh.cells) groups.set(c.shelf, [...(groups.get(c.shelf) ?? []), c]);
+        const c = [...groups.values()].find((gr) => !gr.some((x) => x.on))?.find((x) => !x.off && !/準備中|まだ/.test(x.label));
+        if (c && tryOnce(`choose|${sk}|${c.label}`, 2)) {
+          await pressText(page, SEL.sheet, "cell", c.label);
+          await sleep(700);
+          did(`「選んでね」の板で「${c.label}」を選ぶ`);
+          continue;
+        }
+      }
       /* 金のボタン（板の一番の操作）を2回まで */
       const gold = sh.buttons.find((b) => !b.off && b.gold && b.text && !/とじる|閉じる|戻る|もどる|物語を見る|コイン不足/.test(b.text));
-      if (gold && textHits(sh.title, text) && tryOnce(`gold|${sk}`, 2)) {
+      if (gold && hit(sh.title, text) && tryOnce(`gold|${sk}`, 2)) {
         await pressText(page, SEL.sheet, "button", gold.text);
         await sleep(1000);
         did(`板の「${gold.text}」`);
@@ -3700,6 +3743,7 @@ async function textPlay(t, route) {
         continue;
       }
       /* 帯の求めることが、この板では済まない: 閉じる */
+      dbg(`${sec()}秒 板「${sh.title}」で押すものが無いので閉じる（ボタン ${sh.buttons.map((b) => `${b.text}${b.off ? "×" : ""}`).join("／").slice(0, 120)}）`);
       await op(t, ["close"]).catch(() => {});
       blind += 1;
       continue;
@@ -3714,7 +3758,7 @@ async function textPlay(t, route) {
     if (want && !want.bought && (route === "trip" ? /^第[3-9]話/.test(band?.title ?? "") : /レシピ屋でレシピを/.test(text))) {
       if (tryOnce(`wantshop|${g}`, 2) && (await goTo("レシピ屋"))) {
         const s1 = await look(page);
-        if (s1.act && textHits(s1.act, "レシピ屋")) await page.click(SEL.act).catch(() => {});
+        if (s1.act && s1.act.includes("レシピ屋")) await page.click(SEL.act).catch(() => {});
         await sleep(1500);
         did("レシピ屋へ行く（買いに行く）");
         continue;
@@ -3723,7 +3767,7 @@ async function textPlay(t, route) {
     if (want?.kind === "trip" && want.story && (me?.story?.done ?? []).includes(want.story) && !want.taken) {
       if (tryOnce(`station|${want.sent}|${g}|${Math.floor(sec() / 60)}`, 1) && (await goTo("乗り場"))) {
         const s1 = await look(page);
-        if (s1.act && textHits(s1.act, "乗り場")) await page.click(SEL.act).catch(() => {});
+        if (s1.act && s1.act.includes("乗り場")) await page.click(SEL.act).catch(() => {});
         await sleep(1500);
         did("乗り場へ行く（旅に出す・受け取る）");
         continue;
@@ -3802,7 +3846,7 @@ async function textPlay(t, route) {
       continue;
     }
     /* 決めるボタン: 帯・補足の字に当たるか、補足が「下のボタン」を指す */
-    if (s.act && !s.actOff && (s.act === band.text || textHits(s.act, text) || (/下のボタン/.test(hint0 ?? "") && tryOnce(`anywhere|${key}|${s.act}|${g}`, 3)))) {
+    if (s.act && !s.actOff && (s.act === band.text || hit(s.act, text) || (/下のボタン/.test(hint0 ?? "") && tryOnce(`anywhere|${key}|${s.act}|${g}`, 3)))) {
       await page.click(SEL.act, { timeout: 3000 }).catch(() => {});
       await sleep(t.pace ?? 1000);
       did(`決めるボタン「${s.act}」`);
@@ -3831,7 +3875,7 @@ async function textPlay(t, route) {
     }
     /* 話す相手のいる所（「◯◯にいます」が行き方の一覧に無い所。例: 宿）: 帯を押して道を引き、「自動で歩く」 */
     if (/にいます|へ行く|に入る|に寄る/.test(text)) {
-      if (s.auto && tryOnce(`walk|${key}|${g}|${Math.round((w.where?.x ?? 0) / 50)}`, 1)) {
+      if (s.auto && tryOnce(`walk|${key}|${g}`, 6)) {
         await walkAuto();
         did("帯の行き先へ「自動で歩く」");
         continue;
