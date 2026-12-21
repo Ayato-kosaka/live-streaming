@@ -3734,8 +3734,18 @@ async function textPlay(t, route) {
         did(`タブ「${tab.text}」`);
         continue;
       }
-      /* ボタン: 帯・補足の字に当たるボタン（閉じる・戻るは除く） */
-      const btn = sh.buttons.find((b) => !b.off && b.text && !/とじる|閉じる|戻る|もどる|物語を見る/.test(b.text) && hit(b.text, text));
+      /* 選ぶ段で選んだ品の名前が入ったボタン（「美食家を始める」）を先に押す */
+      const picked = sh.picks.find((p) => p.on);
+      const startBtn = picked ? sh.buttons.find((b) => !b.off && b.text && b.text.includes(picked.text)) : null;
+      if (startBtn && tryOnce(`start|${sk}|${startBtn.text}`, 2)) {
+        await pressText(page, SEL.sheet, "button", startBtn.text);
+        await sleep(1000);
+        did(`板のボタン「${startBtn.text}」`);
+        continue;
+      }
+      /* ボタン: 帯・補足の字に当たるボタン（閉じる・戻る・板の中のページ送りは除く。「前のレベル」は補足の「島民レベル」の字に当たるが、
+         選ぶ段から離れるだけ。字だけのプレイ 2026-12-21 #1934） */
+      const btn = sh.buttons.find((b) => !b.off && b.text && !/とじる|閉じる|戻る|もどる|物語を見る|^前の|^次の/.test(b.text) && hit(b.text, text));
       if (btn && tryOnce(`btn|${sk}|${btn.text}`, 2)) {
         await pressText(page, SEL.sheet, "button", btn.text);
         await sleep(1000);
