@@ -23,6 +23,7 @@ import { useOpened } from "../../useOpened";
 import { FullScreen4, Tabs4 } from "../../ui/panel";
 import { Done4, Meter4, Stars4 } from "../../ui/state";
 import { iconSrc4 } from "../table4";
+import { towerOf } from "../place/fields4";
 import { writeFollow } from "../../story/follow";
 import HobbyBook4 from "./HobbyBook4";
 import { NEED4, QUEST4, ROW_OF4, gainLook4, hobbyName4, plotArt4, type HobbyGain4, type HobbyRow4, type HobbyView4 } from "./hobby4";
@@ -97,7 +98,7 @@ function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
             }}
           />
         ) : null}
-        {tab === "quest" ? <Quest h={id} v={v} /> : null}
+        {tab === "quest" ? <Quest h={id} v={v} veiled={(towerOf(view)?.veils ?? []).filter((x) => x.state === "veil").length} /> : null}
         {tab === "care" ? <Care v={v} /> : null}
       </div>
     </FullScreen4>
@@ -220,7 +221,7 @@ function Mastery({ h, row, lv, start }: { h: Hobby4; row: HobbyRow4; lv: number;
 
 /* ================================================================ 島クエスト（VU-23） */
 
-function Quest({ h, v }: { h: Hobby4; v: HobbyView4 }) {
+function Quest({ h, v, veiled = 0 }: { h: Hobby4; v: HobbyView4; veiled?: number }) {
   const rows = v.coop?.rows ?? [];
   const row = rows.find((r) => r.hobby === h) ?? rows.find((r) => r.kind === ROW_OF4[h]);
   if (!row) return <p className="u5-empty">島のようすを読み込めませんでした。少し待ってから開き直してください。</p>;
@@ -249,6 +250,12 @@ function Quest({ h, v }: { h: Hobby4; v: HobbyView4 }) {
         </div>
       </section>
 
+      {/* 建ったのにまだ布をかぶっている名所がある人へ、外し方を1行（名所写真家を始めていなくても外せる。決定の記録 0092・0105） */}
+      {land && veiled > 0 ? (
+        <p className="hb5-qveil" data-veil={veiled}>
+          建った名所が布をかぶっています。島で名所の前に立ち「布を外す」を押すと見られます
+        </p>
+      ) : null}
       {row.next !== null ? (
         <section className="hb5-sec">
           <h3 className="hb5-h">次に増えるもの</h3>

@@ -262,3 +262,6 @@
   .hb5-quest > .hb5-sec:first-of-type { margin-top: 0; }
   .hb5-pets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* 布をかぶった名所の外し方の1行（島クエストの札。決定の記録 0105） */
+.hb5-qveil { margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--u4-ground-2); color: var(--u4-ink); font-size: 14px; font-weight: 800; line-height: 1.45; }
