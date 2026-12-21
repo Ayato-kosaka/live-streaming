@@ -25,7 +25,7 @@
 | `c_cards` | 批評役の1枚に、作文者と同じカード（ID の見出しが全部）と「当てる ID」の並びが入る |
 | `rows_stop` | spec が `rows` でなく `lines` で書いてあれば、批評役の1枚を作らずに止まる（滝の回 p1 は、画の列が空のまま回っていた） |
 | `w_order` | 作文者の1枚は、固定の頼む文（`writer_prompt.md` の線より後ろ）→ 見本（`writer_pairs.md`）→ 材料（まとめ役から → 字幕）の順で、差し込み口が残らない。帳面のカード・当て表を組まない。字幕は ‹h:mm:ss› の印。節ごとの字数を返す（#1457） |
-| `w_titles` | 作文者の1枚の「題の型」は、調べ担当の `references/title_study_2026-12.md` の「バズる題の型3つ」の節（下の見出しごと、同じ深さの次の見出しの手前まで）。表が無い・節が無いうちは帳面 F-122 の決まりを全文で入れる。1,000字を越えたら止まる（2026-12-21 #1403、帳面 F-122） |
+| `w_titles` | 作文者の1枚の「題の型」は、調べ担当の `references/title_study_2026-12.md` の「バズる題の型3つ」の節（下の見出しごと、同じ深さの次の見出しの手前まで）。表が無い・節が無いうちは帳面 F-122 の決まりを全文で入れる。1,000字を越えたら止まる（2026-12-21 #1403、帳面 F-122）。同じ見出しが2つあれば後ろ（追記の節）。終わりに、この回の肩書きの言い方（台帳 posted.json の YouTube の記録の順番で次。無ければ先頭。`--head` で名指し、候補に無い id は止まる）を1行（帳面 F-119 の A/B） |
 | `w_caps` | 頼む文 6,000字・見本 3,000字・材料 8,000字・合わせて 2万字。1つでも越えたら止まり、どこが何字かを出す。`--spec`・`--plan` を渡すと、材料は書いた時刻の前後30秒だけ（#1457、帳面 F-101） |
 | `w_nochat` | 作文者の1枚にチャットの本文が1行も入らない（同じ区間のチャットがあっても、本人が読み上げて自動字幕に入っていても。読み上げは〔コメントの読み上げ〕に伏せる）。`--chat` を渡すと止まる（F-048） |
 | `w_read` | 本人が読み上げた書き込みを伏せる（こしらえた字幕とチャットで）: 6字のそのまま・かな ↔ 漢字（漢字の側まで伏せる）・長音と句読点と絵文字の名前・1行に2回・長い書き込みの一部（切れ目なく12字）・5字のめずらしい字・6字の頭4字（末尾の笑いの w を除いて 2/3）。伏せないもの: 書き込みから80秒を越えた読み上げ（4字の書き込みも）・本人が先に言った字（前の行・同じ行の前のほう。5字の書き込みも）・3字と挨拶・合う字が少ない書き込み・8字の書き込みの半分だけ。伏せた所の前後の本人の言葉は残す |
@@ -96,7 +96,8 @@ CUTS = {
                  '        fix = flat(it.fields.get("直す前 → 直した後", "")).split(" ／ ")[0]\n', {"full"},
                  "直しの例を最初の1組だけにする（前の形）"),
     "holdout": ("brief.py", "        if avoid and quotes_script(fix, avoid):\n", "        if False:\n",
-                {"holdout"}, "見ている原稿の行を引く例も渡す"),
+                # c_source も落ちる: 伏せていた直しの例が入ると、批評役の1枚が上限の5万字を越えて止まる（master でも同じ。2026-12-21 に確かめた）
+                {"holdout", "c_source"}, "見ている原稿の行を引く例も渡す"),
     "rows_stop": ("lint.py", "        if not isinstance(rows, list):\n", "        if False:\n", {"rows_stop"},
                   "rows の無い spec を黙って読む（lint.build が止めている）"),
     "c_cards": ("brief.py", '        "cards": cards(avoid=c.lines) + "\\n\\n" + critic_retouch(mine, c.lines),\n',
@@ -122,6 +123,13 @@ CUTS = {
                    "表が無いうちに、帳面 F-122 の決まりを出さない"),
     "t_types": ("brief.py", '    body = re.sub(r"\\s*(?=[②③])", "\\n", m.group(1)) if m else rule\n', "    body = rule\n", {"w_titles"},
                 "表が無いうちに、帳面 F-122 の決まりを全文で渡す（書きかたが頼む文と二重になる）"),
+    # 前の節（1,028字）は上限の1,000字を越えるので、作文者の1枚を作る足が全部止まる
+    "t_last": ("brief.py", "    for i in range(len(lines) - 1, -1, -1):\n", "    for i in range(len(lines)):\n",
+               {"w_titles", "w_caps", "w_multi", "w_nochat", "w_order"}, "同じ見出しが2つあるとき、前（入れ替える前の記録）を取る"),
+    "t_head": ("brief.py", 'tt = title_types(study) + "\\n\\n" + persona_ab.brief_line(assign_head(head, rows))', "tt = title_types(study)",
+               {"w_titles", "w_order"}, "この回の肩書きの言い方を1枚に書かない（F-119 の A/B）"),
+    "t_named": ("brief.py", "    if hid:\n        h = persona_ab.by_id(hid)\n", "    if False:\n        h = persona_ab.by_id(hid)\n", {"w_titles"},
+                "--head の名指しを読まない"),
     "t_cap": ("brief.py", '"題の型": 1000,', '"題の型": 100000,', {"w_titles", "w_caps"}, "題の型の上限を見ない"),
     "w_cutspec": ("brief.py", "    per = used_ranges(videos, spec, plan) if (spec or plan) else", "    per = {} if False else", {"w_caps"},
                   "--spec・--plan を渡しても、材料を使う区間に切らない"),
@@ -606,7 +614,7 @@ def leg_w_order(B):
              w.startswith(tmpl.split("{{TITLES}}", 1)[0]) and "約束のカード" not in w and "promises" not in w),
             ("字幕は ‹h:mm:ss› の印で入る", "‹0:00:30›" in w and "[0:00:30]" not in w),
             ("字数を節ごとに返す（頼む文・題の型・見本・材料）", set(sizes) == {"頼む文", "題の型", "見本", "材料"}
-             and sizes["見本"] == len(pairs) and sizes["題の型"] == len(tt))]
+             and sizes["見本"] == len(pairs) and sizes["題の型"] == len(tt + "\n\n" + B.persona_ab.brief_line(B.assign_head())))]
 
 
 STUDY = """# 題の調べ（見張り）
@@ -640,8 +648,28 @@ def leg_w_titles(B):
             msg = ""
         except ValueError as e:
             msg = str(e)
+        st2 = Path(td) / "study2.md"
+        st2.write_text(STUDY + "\n\n## 追記\n\nみはりの追記の前書き\n\n### バズる題の型3つ（入れ替えた版）\n\nみはりの新しい型B\n\n## 後ろ\n\nみはりの後ろ\n",
+                       encoding="utf-8")
+        later = B.title_types(st2)
+        hs = B.persona_ab.heads()
+        rows = [{"place": "youtube", "state": "done", "head": hs[0]["id"]}, {"place": "tiktok", "state": "done", "head": hs[1]["id"]}]
+        nxt = writer(B, study=st, rows=rows)[0]
+        first = writer(B, study=st, rows=[])[0]
+        named = writer(B, study=st, head=hs[-1]["id"])[0]
+        try:
+            writer(B, study=st, head="zzz")
+            bad = ""
+        except ValueError as e:
+            bad = str(e)
     rule = B.flat(B.ledger_mod.load().items["F-122"].fields["決まり"])
+    line = lambda h: B.persona_ab.brief_line(h)  # noqa: E731
     return [("表の「バズる題の型3つ」の節が、下の見出し（### 根拠）ごと入る", "みはりの型A" in part and "みはりの数字" in part),
+            ("同じ見出しが2つあれば後ろ（追記の節）だけが入り、追記の前書きと後ろの節は入らない",
+             "みはりの新しい型B" in later and "みはりの型A" not in later and "前書き" not in later and "みはりの後ろ" not in later),
+            ("題の型の終わりに、台帳の順番で次の肩書きの言い方が1行入る（YouTube の記録だけを数える。無ければ先頭）",
+             line(hs[1]) in nxt and line(hs[0]) in first and line(hs[0]) not in nxt),
+            ("--head で名指した言い方が入り、候補に無い id は止まる", line(hs[-1]) in named and "候補" in bad),
             ("同じ深さの次の見出し（## ほかの節）から後ろは入らない", "みはりの外" not in got),
             ("表が無いうちは、帳面 F-122 の決まりの型の3つだけ（1行ずつ。書きかたは頼む文に在るので入れない）",
              "帳面 F-122" in none and "\n①出来事の言い切り" in none and "\n②素直な" in none and "\n③落ちを伏せる" in none
