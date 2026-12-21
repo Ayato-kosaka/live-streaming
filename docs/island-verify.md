@@ -160,7 +160,7 @@ symlink だと `playwright-core/cli.js` が**元の clone の絶対パス**に�
 
 ```bash
 ORIGIN=http://127.0.0.1:4372 TEXT=recipe node tools/sprites/game_textplay.mjs
-ORIGIN=... BREAK=hint TEXT=recipe node tools/sprites/game_textplay.mjs   # 対照: 補足から「売店」を外すと、その場面で止まる
+ORIGIN=... BREAK=hint TEXT=tutorial node tools/sprites/game_textplay.mjs   # 対照: 補足から「クッキング」を外すと、第3話「図鑑を開く」で止まる
 ORIGIN=... BREAK=quest TEXT=trip node tools/sprites/game_textplay.mjs    # 対照: 板の「いま」を1つずらすと、板の不一致で落ちる
 ```
 

@@ -4,7 +4,7 @@
  *   ORIGIN=http://127.0.0.1:4326 node tools/sprites/game_textplay.mjs                     # 3つの道（PR の長さ）
  *   ORIGIN=... TEXT=recipe node tools/sprites/game_textplay.mjs                           # 1つの道だけ
  *   ORIGIN=... MODE=long TEXT=tutorial node tools/sprites/game_textplay.mjs               # 第7話の終わりまで（日をまたぐ）
- *   ORIGIN=... BREAK=hint TEXT=recipe node tools/sprites/game_textplay.mjs                # 対照: 補足から「売店」を外すと止まる
+ *   ORIGIN=... BREAK=hint TEXT=tutorial node tools/sprites/game_textplay.mjs              # 対照: 補足から「クッキング」を外すと「図鑑を開く」で止まる
  *   ORIGIN=... BREAK=quest TEXT=trip node tools/sprites/game_textplay.mjs                 # 対照: 島クエストの板の数を1つずらすと落ちる
  *
  * 書き出し（`tools/build.sh <ポート>`）を `python3 -m http.server <別のポート> --bind 127.0.0.1` で配ってから回す。ふだんは Actions

@@ -3044,7 +3044,7 @@ async function runVideo(browser, pw, G, dev, state, v, rows) {
  * 断られたときに休む場所へ歩く手（`restNearby`）。
  */
 
-/** 帯の補足の字を壊す対照（`BREAK=hint`: 補足から「売店」の字を外す）・板の数をずらす対照（`BREAK=quest`: 島クエストの板の「いま」を1つ足して読む） */
+/** 帯の補足の字を壊す対照（`BREAK=hint`: 補足から入口の名前「クッキング」を外す。「図鑑を開く」は補足だけが入口を言うので、外すとそこで止まる。売店は「拾う」でも小麦がそろうので、外しても止まらない）・板の数をずらす対照（`BREAK=quest`: 島クエストの板の「いま」を1つ足して読む） */
 const TEXT_BREAK = BREAK;
 
 /** 字の止まり: 押すものを選べない回がこれだけ続いたら止まり（1回はおよそ 0.7〜1 秒） */
@@ -3159,6 +3159,17 @@ export function judgeText(n) {
 }
 
 /**
+ * 待ちの板の残りの字（「あと7時間14分」「あと10分」「あと2日」）を、進める時計の長さにする（1分足す）
+ * @param {string|null|undefined} s 字
+ * @return {number} ミリ秒（読めなければ 0）
+ */
+export function leftMs(s) {
+  const m = /あと\s*(?:(\d+)\s*日)?\s*(?:(\d+)\s*時間)?\s*(?:(\d+)\s*分)?\s*(?:(\d+)\s*秒)?/.exec(s ?? "");
+  if (!m || !(m[1] || m[2] || m[3] || m[4])) return 0;
+  return ((+(m[1] ?? 0) * 24 + +(m[2] ?? 0)) * 60 + +(m[3] ?? 0) + 1) * 60_000 + +(m[4] ?? 0) * 1000;
+}
+
+/**
  * 画面の字を読む（押すものを選ぶのはこの読みだけ。口・確かめの口は読まない）
  * @param {import("playwright-core").Page} page 画面
  * @return {Promise<object>} 読み
@@ -3190,6 +3201,7 @@ async function textLook(page) {
             choices: [...story.querySelectorAll(".st4-choices button:not(:disabled)")].length,
             gold: [...story.querySelectorAll("button.is-gold:not(:disabled)")].map((b) => tx(b)),
             wait: [...story.querySelectorAll(".st4-left:not(.is-ready)")].some(vis),
+            left: tx(story.querySelector(".st4-left:not(.is-ready) b")),
           }
         : null;
       const sheetEl = q(S.sheet);
@@ -3456,7 +3468,7 @@ async function textPlay(t, route) {
     }
     const s = await textLook(page);
     const w = await look(page);
-    if (s.band && TEXT_BREAK === "hint" && s.band.hint) s.band.hint = s.band.hint.replace(/売店/g, "");
+    if (s.band && TEXT_BREAK === "hint" && s.band.hint) s.band.hint = s.band.hint.replace(/「クッキング」/g, "");
     const key = s.band ? `${s.band.title}|${s.band.text}` : "";
     if (key !== lastKey && s.band) {
       lastKey = key;
@@ -3533,7 +3545,8 @@ async function textPlay(t, route) {
         continue;
       }
       if (s.story.wait) {
-        await advance(t, 20_000);
+        /* 画面に出ている残り（「あと7時間14分」）だけ時計を進める。一晩の待ちを20秒ずつでは待ち切れない */
+        await advance(t, leftMs(s.story.left) || 20_000);
         await sleep(t.clock ? 400 : 1000);
         continue;
       }
@@ -3595,12 +3608,14 @@ async function textPlay(t, route) {
       }
       /* 売店: 補足の「（…売店で買う…）」の品を、足りない数だけ買う */
       const lack = needsOf(hint0).filter((x) => x.have < x.n && x.at.includes("売店"));
-      if (sh.title === "売店" && lack.length && tryOnce(`buy|${sk}`, 2)) {
+      /* 買ったあとも板を閉じるまで帯は覚えた字（0/2）のままなので、同じ帯の字では1回だけ買う */
+      if (sh.title === "売店" && lack.length && !tp.boughtAt?.has(`store|${rk}`) && tryOnce(`buy|${sk}`, 2)) {
         const tab = sh.tabs.find((x) => x.text.includes("買う"));
         if (tab && !tab.on) await pressText(page, SEL.sheet, "tab", tab.text);
         await sleep(500);
         try {
           for (const x of lack) await buyFood(t, x.name, x.n - x.have);
+          (tp.boughtAt ??= new Set()).add(`store|${rk}`);
           did(`売店で ${lack.map((x) => `${x.name}×${x.n - x.have}`).join("・")} を買う`);
         } catch (e) {
           dbg("買えない", String(e.message).slice(0, 80));
@@ -3612,7 +3627,9 @@ async function textPlay(t, route) {
         const shelfWord = want?.kind === "trip" ? "行き先" : "レシピ";
         const cells = sh.cells.filter((c) => !c.off && (c.shelf ?? "").includes(shelfWord));
         const mine = want && !want.bought ? (want.name ? cells.find((c) => c.label.includes(want.name)) : cells[0]) ?? (want.kind === "recipe" ? cells[0] : null) : null;
-        const tutorialBuy = !mine && /レシピ屋でレシピを/.test(text) ? sh.cells.find((c) => !c.off && (c.shelf ?? "").includes("レシピ")) : null;
+        /* 「レシピを1つ買う」は1つだけ。板を開いているあいだ帯は隠れて、覚えた帯の字（買う前の字）のままなので、
+           買ったあとも字に当たり続けて棚を全部買っていた（字だけのプレイ 2026-12-21） */
+        const tutorialBuy = !mine && !tp.boughtAt?.has(rk) && /レシピ屋でレシピを/.test(text) ? sh.cells.find((c) => !c.off && (c.shelf ?? "").includes("レシピ")) : null;
         const pick = mine ?? tutorialBuy;
         if (pick && tryOnce(`shop|${pick.label}|${g}`, 2)) {
           if (!pick.on) await pressText(page, SEL.sheet, "cell", pick.label);
@@ -3627,6 +3644,7 @@ async function textPlay(t, route) {
             await buy.click();
             await sleep(1200);
             if (mine && want) want.bought = true;
+            (tp.boughtAt ??= new Set()).add(rk);
             did(`レシピ屋で「${pick.label}」を買う`);
             continue;
           }
@@ -3850,7 +3868,10 @@ async function textPlay(t, route) {
     /* 話す手順（「（名前）と話す」）は、その人の名前の入った決めるボタンだけを押す。補足の「宿の台所にいます」は歩く先で、
        そこにある建物のボタン（「宿の台所で料理する」）を押す字ではない */
     const talkTo = /^(.+)と話す$/.exec(band.text ?? "")?.[1] ?? null;
-    const actOk = !talkTo || !s.act || s.act.includes(talkTo);
+    /* 押す手順（補足「…で「お皿を洗う」を6回押す」）は、その字の入った決めるボタンだけを押す。台所の前の「宿の台所で料理する」は
+       「台所」の字に当たるが、押す字ではない（字だけのプレイ 2026-12-21。押すと台所の板に入って出る、を繰り返した） */
+    const pressLabel = /「([^」]+)」を(?:\d+回)?押す/.exec(hint0 ?? "")?.[1] ?? null;
+    const actOk = (!talkTo || !s.act || s.act.includes(talkTo)) && (!pressLabel || !s.act || s.act.includes(pressLabel));
     /* 決めるボタン: 帯・補足の字に当たるか、補足が「下のボタン」を指す */
     if (actOk && s.act && !s.actOff && (s.act === band.text || hit(s.act, text) || (/下のボタン/.test(hint0 ?? "") && tryOnce(`anywhere|${key}|${s.act}|${g}`, 3)))) {
       await page.click(SEL.act, { timeout: 3000 }).catch(() => {});
@@ -3895,6 +3916,12 @@ async function textPlay(t, route) {
     if (w.wait) {
       await advance(t, 20_000);
       await sleep(t.clock ? 400 : 1000);
+      continue;
+    }
+    /* 字に当たるものが無く、画面に「自動で歩く」が出ている: 遊ぶ人と同じく、それで印のところへ寄る */
+    if (s.auto && tryOnce(`autoAny|${key}|${g}`, 4)) {
+      await walkAuto();
+      did("字に当たるボタンが無いので「自動で歩く」");
       continue;
     }
     blind += 1;
