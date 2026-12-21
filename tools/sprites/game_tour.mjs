@@ -3236,6 +3236,15 @@ async function textLook(page) {
         menu: menu ? [...menu.querySelectorAll("[data-tile]")].filter(vis).map((b) => ({ id: b.getAttribute("data-tile"), text: tx(b) })) : null,
       };
     }, { act: SEL.act, auto: SEL.auto, story: SEL.story, sheet: SEL.sheet, stove: SEL.stove, menuPanel: SEL.menuPanel, folkTalk: SEL.folkTalk })
+    .then((r) => {
+      /* 対照 `BREAK=hint`: 補足を読むところ（帯・帯を押して開いた全文・追う物語の一覧）のどれからも、入口の名前を外す */
+      if (TEXT_BREAK === "hint") {
+        const cut = (x) => (typeof x === "string" ? x.replace(/「クッキング」/g, "") : x);
+        if (r.band) r.band.hint = cut(r.band.hint);
+        for (const f of r.story?.follow ?? []) f.text = cut(f.text);
+      }
+      return r;
+    })
     .catch(() => ({ band: null, sheet: null, story: null, menu: null }));
 }
 
@@ -3468,7 +3477,6 @@ async function textPlay(t, route) {
     }
     const s = await textLook(page);
     const w = await look(page);
-    if (s.band && TEXT_BREAK === "hint" && s.band.hint) s.band.hint = s.band.hint.replace(/「クッキング」/g, "");
     const key = s.band ? `${s.band.title}|${s.band.text}` : "";
     if (key !== lastKey && s.band) {
       lastKey = key;
