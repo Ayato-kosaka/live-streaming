@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "Uee_ODVoevk__reference",
+ "mode": "reference",
+ "dest": "Uee_ODVoevk/reference",
+ "video": "Uee_ODVoevk",
+ "channel": null,
+ "request": "shorts/requests/ts1221-saionji-ref.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1376,
+  "tar_gz": 1074,
+  "encrypted": 1088
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1088,
+   "sha256": "542dd48fe1fcba3a38188c341fb2db7453579ba3a6825fa39e1cac695041832c"
+  }
+ ],
+ "hmac_sha256": "2521d99a026a3f6daa830301007f458ffc7a99c4c2fe2e0657f427c7ba96269c",
+ "pubkey_sha256": "932e78389afafe8ee4987a2f5a0a657644824ba60bd22f7dbcad50fd57aa740d",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/50858220531",
+ "created_at": "2026-12-21T17:47:46+00:00"
+}
