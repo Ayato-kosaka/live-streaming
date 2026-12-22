@@ -55,6 +55,21 @@ node tools/sprites/routemoves.mjs --dist site/.next-3130 --dist public   # 書�
 配信で見せた授賞式の面）と `/nordic/city/*.svg`（日ごとの面の街の地図）は動かしていないので、
 転送は動かした道だけを1本ずつ名指しする（転送は実ファイルより先に効く。上の 1）。
 
+## 配り直しをまたぐ画面を確かめるとき
+
+配ると前の版の `_next` の束は消える（上の `zzz-nope.js` と同じ 404 になる）。開いたままの画面がそれを踏んだときの決まりは
+[`spec/routes.md`](./spec/routes.md) の R-30〜R-34。1つの版しか配らない撮影の道具では見えないので、書き出し1つから2つ目の版を
+こしらえて、開いたまま配り先を切り替える道具で見る。
+
+```bash
+tools/build.sh 3141
+DIST=site/.next-3141 SHOTS=/tmp/x node tools/sprites/deploygap.mjs     # 14 の道。約4分
+node site/selftest/fresh_selftest.mjs                                  # 決まりの字（書き出しは要らない。毎 PR）
+```
+
+`next` の版を上げて `site/build/flightUrl.cjs` の書き出しが落ちたら、字を合わせ直してからこの道具の `abort` を見る。
+本番で `.txt` の札が効いているかは `curl -sI https://ayato-arigato.com/index.txt | grep -i refresh`。
+
 ## 受け皿（`"source": "**"` → `/index.html`）を置かない
 
 2026-09-18 に外した。**足し直さないこと。** あれは Expo（SPA）の名残で、

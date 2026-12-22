@@ -50,8 +50,8 @@ function dishStream(slug: string): { date: string; v: string; t?: number } | nul
 /** 項目の名前（口が返す名前。料理は料理の記録から引く） */
 function nameOf(it: BookItem4): string {
   if (!it.key) return "？？？";
-  if (it.key.startsWith("d:")) return recipeBySlug(idOf(it.key))?.name ?? "";
-  return it.name ?? "";
+  if (it.key.startsWith("d:")) return recipeBySlug(idOf(it.key))?.name ?? it.name ?? "新しい料理";
+  return it.name ?? "新しいもの";
 }
 
 /** 項目の絵（品の表から引く。引けなければ趣味のアイコン） */

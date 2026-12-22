@@ -25,14 +25,53 @@ type Props = {
   reset?: unknown;
   children: ReactNode;
   /**
-   * 画面いっぱいの層（歩く画面ぜんぶ。`../GameLive.tsx`）を包むとき。落ちたら、板の1枚ではなく画面いっぱいに
-   * 「読み込み直す」を出す（2026-12-19 の「島を歩くを押すと真っ白」。束を取りにいって落ちた人が、ページを
-   * 読み込み直せば戻る）。ここは島の CSS が読めていないこともあるので、形は字の中に書く
+   * 落ちたときに、板の1枚の代わりに出すもの。画面いっぱいの層（歩く画面ぜんぶ。`../GameLive.tsx`）を包むときに渡す
+   * （2026-12-19 の「島を歩くを押すと真っ白」。束を取りにいって落ちた人が、開き直せば戻る）。`null` なら何も出さない
    */
-  whole?: boolean;
+  fallen?: ReactNode;
 };
 
 type State = { down: boolean };
+
+/** 歩く画面の中か（近景は `<html>` に印を付けて全画面にしている。`../GameLive.tsx`） */
+const walking = (): boolean => typeof document !== "undefined" && document.documentElement.classList.contains("gi-lock");
+
+const paper = { border: "3px solid #c98a3c", borderRadius: 26, background: "#fffae8", boxShadow: "0 5px 0 #a86115, 0 16px 32px rgba(20,50,70,.3)" } as const;
+const pill = { minHeight: 52, padding: "0 20px", borderRadius: 999, border: "2.5px solid #5b3a15", color: "#5b3a15", font: "inherit", fontSize: 17, fontWeight: 900, cursor: "pointer" } as const;
+
+/**
+ * 歩いている途中で、開いた板が落ちたときの1枚。板は画面いっぱいや島の上に出るので、置き場に字を残すだけだと島の後ろに
+ * 隠れて「押しても何も起きない」になる。島の上に出して、島へ戻る道（端末の「戻る」と同じ。板の段を1つ閉じる）と、
+ * 開き直す道を置く。島の CSS に頼らない
+ */
+function Shut({ name }: { name: string }) {
+  return (
+    <div role="alertdialog" aria-label={name} data-shut={name} style={{ position: "fixed", inset: 0, zIndex: 8000, display: "grid", placeItems: "center", padding: 20, background: "rgba(24, 58, 74, .55)", color: "#5b3a15" }}>
+      <div style={{ ...paper, position: "relative", width: "min(100%, 360px)", padding: "34px 20px 22px", textAlign: "center" }}>
+        <img src="/tip/bird-receive.webp" alt="" width={92} height={94} draggable={false} style={{ position: "absolute", left: "50%", top: -72, marginLeft: -46 }} />
+        <p style={{ margin: "4px 0 18px", fontSize: 17, fontWeight: 900, lineHeight: 1.7 }}>
+          {name}を、いま開けませんでした。
+        </p>
+        <div style={{ display: "grid", gap: 12 }}>
+          <button type="button" style={{ ...pill, background: "#ffd34d", boxShadow: "0 4px 0 #c98a1d" }} onClick={() => window.history.back()}>
+            島にもどる
+          </button>
+          <button
+            type="button"
+            style={{ ...pill, background: "#fff", boxShadow: "0 4px 0 #d8c39a" }}
+            onClick={() => {
+              const u = new URL(window.location.href);
+              u.searchParams.set("walk", "1");
+              window.location.replace(u.toString());
+            }}
+          >
+            ひらきなおす
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default class Guard extends Component<Props, State> {
   state: State = { down: false };
@@ -58,6 +97,13 @@ export default class Guard extends Component<Props, State> {
         }),
       )
       .catch(() => {});
+    /* 配り直されて古くなった画面が、新しい口の答えを読んで落ちたのなら、新しい版に替えて歩く画面へ戻す（板はもう遊べて
+       いない。`site/lib/fresh.ts`・決定の記録 0113）。画面いっぱいの層は、出すもの（`fallen`）が自分で見る */
+    if (this.props.fallen === undefined && walking()) {
+      import("../../../lib/fresh")
+        .then((m) => m.checkStale(0).then((old) => old && m.renew(true)))
+        .catch(() => {});
+    }
   }
 
   componentDidUpdate(prev: Props): void {
@@ -65,47 +111,8 @@ export default class Guard extends Component<Props, State> {
   }
 
   render(): ReactNode {
-    if (this.state.down && this.props.whole) {
-      return (
-        <section
-          aria-label={this.props.name}
-          role="alert"
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 60,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 16,
-            padding: 24,
-            background: "#fbf4e4",
-            color: "#5b3a15",
-            textAlign: "center",
-            fontWeight: 700,
-          }}
-        >
-          <p style={{ margin: 0, lineHeight: 1.7 }}>{this.props.name}を、いま開けませんでした。</p>
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            style={{
-              minHeight: 48,
-              padding: "0 28px",
-              borderRadius: 999,
-              border: "2px solid #5b3a15",
-              background: "#ffd66b",
-              color: "#5b3a15",
-              fontSize: 16,
-              fontWeight: 800,
-            }}
-          >
-            読み込み直す
-          </button>
-        </section>
-      );
-    }
+    if (this.state.down && this.props.fallen !== undefined) return this.props.fallen;
+    if (this.state.down && walking()) return <Shut name={this.props.name} />;
     if (this.state.down) {
       return (
         <section className="lv4-card" aria-label={this.props.name}>

@@ -1081,7 +1081,7 @@ async function loadPw() {
  * `@/…`・拡張子の無い import・JSON は、`gamedef.mjs` と同じ受け口で解く。firebase の2つは、読まれても
  * 使われない（`serve.ts` から先は firebase を読まない）ので、空の写しを渡す。
  */
-async function loadGame() {
+export async function loadGame() {
   const site = pathToFileURL(join(ROOT, "site") + "/").href;
   register(
     "data:text/javascript," +
@@ -1130,7 +1130,7 @@ export async function load(url, ctx, next) {
  * 1つの文脈（端末×状態×撮る回）の口。書類は文脈ごとに別（新規は空、既存は移行した書類）。
  * 乱数の種は呼ばれた順に決めた値（同じ台本なら同じ答え）。
  */
-async function makeServer(G, state) {
+export async function makeServer(G, state) {
   const { db, docs } = G.harness.makeDb();
   const uid = "tour";
   const who = { operator: false, tester: false, open: true };

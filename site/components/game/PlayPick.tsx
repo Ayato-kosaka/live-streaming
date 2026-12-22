@@ -22,10 +22,9 @@ import { API_BASE } from "@/lib/api";
 import PlayLayer, { type PlayProps } from "./PlayLayer";
 import { realApi } from "./api";
 import { mockFlagOf, onLocal } from "./local";
-import { retryImport } from "./retry";
 import { knownOf, layerOf, probe4, readHint, waitOf, writeHint } from "./v4/gate4";
 
-const Isle4 = dynamic(() => retryImport(() => import("./v4/Isle4")), { ssr: false });
+const Isle4 = dynamic(() => import("./v4/Isle4"), { ssr: false });
 
 /** `closed` を覚えておく鍵（このタブのあいだだけ。人ごと） */
 const CLOSED_KEY = "island-game:v4-closed";

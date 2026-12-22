@@ -4,7 +4,7 @@
  *     node site/selftest/clientlog_selftest.mjs
  *     BREAK=nodedupe node site/selftest/clientlog_selftest.mjs   # 守りを1つ外した写しで回す → 1
  *
- * ## 足（8本）
+ * ## 足（9本）
  *
  *  1. pass     島の道で `window` の `error` が起きると、口（`/island-api/clientlog`）へ1件送る。体は決めた欄だけで、
  *              ログインしていなければ sendBeacon で送る
@@ -15,6 +15,7 @@
  *  6. token    ログインしていれば合言葉を付けて keepalive の fetch で送る（体に uid は載せない）
  *  7. raise    歩く画面の段上げ（`guard.ts` の `onRaise`）が `lite` で届く。知らせ先をつなぐ前に起きた分も
  *  8. wire     サイトで1回組む（`app/layout.tsx` の `<ClientLog />`）・Ver.4 の板の受け止めと段上げから送る、がつながっている
+ *  9. live     本番（`ayato-arigato.com`）を人が開いているときだけ送る。手元の配りと、機械が動かすブラウザからは送らない
  *
  * send.ts と guard.ts は**その場で TypeScript から JS に落として**動かす（写しを置かない）。`window`・`navigator`・
  * `fetch` は偽物。`@/lib/ask`（端末の種類）は本物を読む。口にも本番にも1バイトも送らない。
@@ -57,9 +58,11 @@ const CONTROLS = [
   ["nocap", ["cap"], "    if (count >= CLIENTLOG_PER_PAGE) return;\n", "", 1],
   ["nopath", ["outside"], "    if (!onIslandPath(cleanPath(env.path()))) return;\n", "", 2],
   ["noquery", ["query"], "  p = p.split(/[?#]/)[0];\n", "", 1],
+  ["nolive", ["live"], "    if (!env.live()) return;\n", "", 1],
+  ["nobot", ["live"], " && navigator.webdriver !== true", "", 1],
   ["noscrub", ["query"], "  return s\n    .replace(", "  return s; s\n    .replace(", 1],
 ];
-const LEGS = ["pass", "dedupe", "cap", "outside", "query", "token", "raise", "wire"];
+const LEGS = ["pass", "dedupe", "cap", "outside", "query", "token", "raise", "wire", "live"];
 
 /* ---------------------------------------------------------------- 偽の世界 */
 
@@ -73,7 +76,7 @@ function makeWorld() {
   const store = new Map();
   const w = {
     sent: [],
-    location: { pathname: "/" },
+    location: { pathname: "/", hostname: "ayato-arigato.com" },
     localStorage: {
       getItem: (k) => (store.has(k) ? store.get(k) : null),
       setItem: (k, v) => store.set(k, String(v)),
@@ -130,7 +133,7 @@ function loadAll(sendSrc) {
   );
   const guard = { exports: {} };
   new Function("module", "exports", "window", "document", compile(GUARD_SRC, "guard.ts"))(guard, guard.exports, w, doc);
-  return { w, send: send.exports, guard: guard.exports };
+  return { w, nav, send: send.exports, guard: guard.exports };
 }
 
 const tick = () => new Promise((ok) => setTimeout(ok, 0));
@@ -299,6 +302,25 @@ async function legs(sendSrc) {
     if (!(lost.indexOf('raised("gl-lost", lv);') > 0 && lost.indexOf('raised("gl-lost", lv);') < lost.indexOf("giveUp();"))) {
       return "描く置き場を失って段を上げたとき、読み直す前に知らせていない";
     }
+    return true;
+  });
+
+  await run("live", async () => {
+    const url = /url: "https:\/\/([^"/]+)"/.exec(readFileSync(join(SITE, "content", "site.ts"), "utf8"))?.[1];
+    const at = (host, bot) => {
+      const x = loadAll(sendSrc);
+      x.w.location.hostname = host;
+      x.nav.webdriver = bot;
+      x.send.watchWindow(x.w);
+      errorAt(x.w, "/", "boom");
+      x.send.reportClient({ kind: "render", part: "趣味", msg: "boom2" });
+      return [x.w.sent.length, x.send.LIVE_HOST];
+    };
+    const [n, host] = at(url, false);
+    if (host !== url) return `送ってよい配り先が ${host}（content/site.ts は ${url}）`;
+    if (n !== 2) return `本番の人の画面から ${n} 件（2件のはず）`;
+    for (const h of ["127.0.0.1", "localhost", "preview--ayato-arigato.example"]) if (at(h, false)[0]) return `${h} から送った`;
+    if (at(url, true)[0]) return "機械が動かすブラウザから送った";
     return true;
   });
   return out;
