@@ -36,7 +36,7 @@ BIG, BAND = (296.0, 575.0), (333.0, 152.0)       # 顔の真ん中（船の真�
 WATER = 2.75                        # 顔の真ん中から水の線まで（顔の幅の倍数）
 CLIP = 230.0                        # これより下の船は、主役の層でなく奥の層に描く（キャラ絵の後ろへ回る画素を主役に数えない）
 # 手前の波（どの絵か, 上の端の y, 幅, 横の揺れ, 上下の揺れ, 位相, 深さ）
-WAVES = ((0, 905, 900, 26, 7, 0.0, 0.5), (1, 985, 980, 34, 10, 0.35, 0.75), (0, 1105, 1080, 44, 13, 0.7, 1.0))
+WAVES = ((0, 905, 900, 14, 5, 0.0, 0.5), (1, 985, 980, 18, 7, 0.35, 0.75), (0, 1105, 1080, 24, 10, 0.7, 1.0))
 # 波に浮かぶ宝（絵, x, 波の番号, 高さ, 沈み）
 FLOAT = (("senryo", 112, 1, 150, 0.30), ("sango", 628, 1, 150, 0.28), ("kozuchi", 560, 2, 120, 0.25), ("fukuro", 200, 2, 118, 0.28))
 SHOOT = ((3.9, 690.0, 60.0, 166.0, 330.0, 0.6), (5.6, 330.0, 40.0, 160.0, 280.0, 0.55))
@@ -47,6 +47,7 @@ class Scene(Stage):
     INTRO, STAY, OUTRO, REVEAL = 4.0, 3.0, 1.2, 3.2
     VARIANTS = ("full",)
     FRONT = {"full": True}
+    BUDGET_KB = {"full": 5650}          # 波の柄が細かいので、ほかの段（5300）より少し多く。1通り 6MB の約束の内
 
     def setup(self):
         a = lambda n: jh.art(6, n)  # noqa: E731
@@ -62,7 +63,7 @@ class Scene(Stage):
         t4 = lambda n: jh.art(4, n)  # noqa: E731
         self.koban = [t4("koban0"), t4("koban1")]
         self.ume, self.petal = [t4("ume_red"), t4("ume_white")], t4("petal")
-        self.fall = jh.Falls([self.koban[0], self.petal, self.koban[1], self.ume[0], self.koban[0], self.petal, self.ume[1]], 34, 6201, size=(24, 44), sway=30)
+        self.fall = jh.Falls([self.koban[0], self.petal, self.koban[1], self.ume[0], self.koban[0], self.petal, self.ume[1]], 24, 6201, size=(24, 44), sway=30)
         gold = [self.koban[0], self.ume[0], self.koban[1], self.koban[0], self.petal, self.koban[1], self.ume[1]]
         self.boom = jh.Shower(gold, 22, 6202, vx=(-780, 780), vy=(-1500, -350), g=1500, size=(34, 88), life=1.35)
         # 船の手前に飛ぶぶんは左右だけ（あやとの顔の前を通さない）
@@ -70,7 +71,7 @@ class Scene(Stage):
         self.drops = jh.Shower([Art(self.drop_art())], 16, 6203, vx=(-700, 700), vy=(-1250, -300), g=1900, size=(12, 34), life=0.9)
         self.sky = StarSky(6204, n=130, n_big=18, y0=20, y1=560)
         self.motes = jh.Motes(6205, n=56)
-        self.path = fs.Loop(60, 6206, cycles=(1, 2))
+        self.path = fs.Loop(38, 6206, cycles=(1, 2))
         self.rib = [jh.Ribbon(((-60, 940), (260, 930), (690, 660), (430, 380)), 26, 6207),
                     jh.Ribbon(((-60, 1010), (330, 990), (760, 660), (480, 380)), 18, 6208),
                     jh.Ribbon(((540, 330), (640, 320), (690, 210), (800, 170)), 14, 6209)]
@@ -230,7 +231,8 @@ class Scene(Stage):
                 sprite(cv, self.items[nm], fx_, y + 34 + h * sink + 6 * math.sin(p) + 160 * (1 - q), h, anchor=(0.5, 1.0),
                        rot=5 * math.sin(p + 1.2), k=k, rim=0.35)
         fog = 0.80 + 0.20 * d
-        sprite(cv, art, x, y, wd * art.h / art.w, anchor=(0.5, 0.0), sx=-1.0 if i == 2 else 1.0, k=k, grade=np.float32([fog, fog, fog]), rim=0.3)
+        sprite(cv, art, x, y, wd * art.h / art.w, anchor=(0.5, 0.0), sx=-1.0 if i == 2 else 1.0, k=k, grade=np.float32([fog, fog, fog]), rim=0.3,
+               blur=1.6 * (1 - d))                       # 奥の波ほど少しぼかす（奥行き。細かい柄のまま動かすと画質の予算も食う）
         # 波の下は、同じ色の海で埋める（帯の絵の下の辺を見せない）
         for j in range(6):
             tw = max(0.0, math.sin(2 * math.pi * (c.ph * (1 + j % 2) + 0.17 * j + ph))) ** 4

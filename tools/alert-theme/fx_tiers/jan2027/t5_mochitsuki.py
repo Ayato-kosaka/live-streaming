@@ -9,7 +9,7 @@
 - 山場 1.95: 2つ目のぺったんで餅が弾け、金の「福」が臼から大きく飛び出す。丸餅と梅の花と金の粉が箱いっぱいに散る
 - 2.50〜2.84: あやとと臼が上の帯へ退き、「福」が真ん中で輝く
 - キャラ絵が出たら（3.0）: 「福」が金の輪になって弾け、その中からキャラ絵が出る
-- 滞在（3秒の輪）: 里の景色は全面のまま。あやとは上の帯で 1.5秒に1回ついて、つくたびに金の粉と丸餅が飛ぶ。
+- 滞在（3秒の輪）: 里の景色は全面のまま。あやとは上の帯で 1秒に1回ついて、つくたびに金の粉と丸餅が飛ぶ。
   下の隅で鏡餅と丸餅が弾み、湯気が立ち、提灯がまたたき、梅の花びらが降る
 - 締め 1.2秒: あやとが最後のひとつきで湯気の中へ消え、景色が溶ける
 """
@@ -36,7 +36,7 @@ USU_BIG, USU_BAND = (440.0, GROUND + 6), (292.0, 436.0)  # 臼の幅・下の端
 MOCHI = 0.17                                              # 臼の絵の中の、餅をつく所の高さ
 CLIP = 230.0
 HITS = (1.00, 1.95)                                       # つく絵の切り替えを増やさない（1秒に何度も替えると明滅に数えられる）
-STAY_HITS = (0.55, 2.05)                                  # 滞在の輪の中でつく秒（1.5秒おき）
+STAY_HITS = (0.45, 1.45, 2.45)                            # 滞在の輪の中でつく秒（1秒おき）
 KINE_YOI = (0.127, 0.31)                                  # よいしょの絵の中の、杵の頭
 DOWN = 0.24                                               # ついてから、杵が下にある秒
 NOBI = (1.34, 1.80)                                       # 餅がのびている秒
@@ -60,14 +60,15 @@ class Scene(Stage):
         self.ume, self.petal = [t4("ume_red"), t4("ume_white")], t4("petal")
         self.kine = a("kine")                              # ぺったんの絵の、杵だけ（臼の餅の手前に重ねる）
         self.fuku_gold = fs.gold_mask(self.fuku.levels[0])
-        self.fall = jh.Falls([self.petal, self.ume[0], self.petal, self.petal, self.ume[1]], 34, 5201, size=(18, 34))
+        self.fall = jh.Falls([self.petal, self.ume[0], self.petal, self.petal, self.ume[1]], 34, 5201, size=(18, 36))
+        self.leaf = jh.Falls([Art(jh.gold_leaf(s)) for s in (1, 2, 3)], 40, 5210, size=(12, 26), cycles=(1, 2), sway=60, spin=3)
         self.boom = jh.Shower([self.maru[0], self.ume[0], self.maru[1], self.petal, self.maru[2], self.ume[1], self.petal], 20, 5202,
                               vx=(-820, 820), vy=(-1350, -250), g=1500, size=(40, 104), life=1.15)
         # あやとの手前に飛ぶぶん（左右へ大きく。顔の上は通らない）
         self.boom_f = [jh.Shower([self.maru[0], self.ume[0], self.petal, self.maru[1]], 9, 5208 + i, vx=v, vy=(-900, 100), g=1300, size=(56, 124), life=1.1)
                        for i, v in enumerate(((-980, -420), (420, 980)))]
         self.pop1 = jh.Shower([self.maru[0], self.maru[1], self.maru[2]], 5, 5203, vx=(-430, 430), vy=(-900, -600), g=2100, size=(56, 78), life=0.85)
-        self.pop_s = jh.Shower([self.maru[2], self.petal, self.maru[0], self.ume[0]], 6, 5204, vx=(-420, 420), vy=(-420, -220), g=900, size=(26, 40), life=1.2)
+        self.pop_s = jh.Shower([self.maru[2], self.petal, self.maru[0], self.ume[0]], 8, 5204, vx=(-560, 560), vy=(-460, -200), g=820, size=(30, 50), life=1.3)
         self.mist = fs.Mist(5205)
         self.motes = jh.Motes(5206, n=56)
         self.spark = np.random.default_rng(5207).random((26, 4))
@@ -186,6 +187,7 @@ class Scene(Stage):
             if m is not None:
                 back.over(*m)
         self.fall.draw(c, back, ease(ramp(Ti, 0.5, 1.2)) * out_k)
+        self.leaf.draw(c, back, ease(ramp(Ti, HITS[1], HITS[1] + 0.4)) * out_k)          # 福が出たあとは、金箔も舞い続ける
 
         # ---- 鏡餅と丸餅（下の隅。キャラ絵の後ろ）
         self.corners(c, back, out_k)

@@ -145,6 +145,20 @@ class Falls:
                    grade=np.float32([sh, sh, sh]) if grade is None else np.asarray(grade) * sh)
 
 
+def gold_leaf(seed):
+    """金箔のかけら（ふちが少しちぎれた四角）"""
+    R = np.random.default_rng(seed)
+    n = 64
+    pts = [(32 + 24 * math.cos(t) * (0.7 + 0.5 * R.random()), 32 + 24 * math.sin(t) * (0.7 + 0.5 * R.random()))
+           for t in np.linspace(0, 2 * math.pi, 7, endpoint=False)]
+    m = np.zeros((n, n), np.float32)
+    cv2.fillPoly(m, [np.int32(np.array(pts) * 16)], 1.0, cv2.LINE_AA, shift=4)
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32) / n
+    sh = 0.75 + 0.45 * np.clip(1.2 - np.abs(xx - yy) * 3, 0, 1)
+    col = np.dstack([1.0 * sh, 0.76 * sh, 0.30 * sh])
+    return np.dstack([np.clip(col, 0, 1.15) * m[..., None], m]).astype(np.float32)
+
+
 class Shower:
     """一度きりの噴き出し（小判・花びら・餅）。t0 に (x, y) から v で飛び出し、重力で落ちる"""
 

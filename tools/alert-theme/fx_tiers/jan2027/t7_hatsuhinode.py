@@ -8,11 +8,11 @@
 - 2.55〜3.15: 晴れ着のあやとが、金の雲に乗って雲海から箱の真ん中へ大きく昇ってくる（閉じた扇を胸に構えて）
 - 3.30: 扇をぱっと開く。同時に、あやとの後ろで箱の幅いっぱいの金の大扇が、端から端へ開く。金箔と梅の花がはじける
 - 3.45〜4.6: 鶴が2羽、あやとの手前を、左右の下から大きく舞い上がる
-- 4.35〜5.25: 鷹が朝日の中から右の手前へ大きく舞い降りて、右の空へ（一富士二鷹。初夢の縁起）
+- 4.35〜5.25: 鷹が朝日の中から右の手前へ大きく舞い降りて、朝日の下へ（一富士二鷹。初夢の縁起）
 - 4.42〜4.8: あやとと大扇が上の帯へ退き、左から松、右から紅梅の枝がのびて、花が咲く
 - 4.80〜5.3: 真ん中に、紅白と金の水引の大きな結び目がぽんと結ばれ、朝日の光が滑る
 - キャラ絵が出たら（5.3）: 水引がほどけて金の輪になり、その中からキャラ絵が出る（贈り物の結び目）
-- 滞在（3秒の輪）: 全面の景色のまま。朝日の光がゆっくり息をし、金の雲が流れ、鶴と鷹が羽ばたき、金箔と花びらが降る。
+- 滞在（3秒の輪）: 全面の景色のまま。朝日の光がゆっくり息をし、金の雲が流れ、鶴と鷹が羽ばたき、金箔の雨と花びらが降る。
   上の帯で、大扇を背にしたあやとが扇を振って舞う
 - 締め 1.5秒: 金の雲がまた左右から閉じかけて、景色ごと金の粉になって消える
 
@@ -81,8 +81,9 @@ class Scene(Stage):
         self.ogi, self.pine, self.plum, self.knot = a("ogi"), a("pine"), a("plum"), a("mizuhiki")
         t4 = lambda n: jh.art(4, n)  # noqa: E731
         self.ume, self.petal = [t4("ume_red"), t4("ume_white")], t4("petal")
-        self.leaf = [Art(self.gold_leaf(s)) for s in (1, 2, 3)]
+        self.leaf = [Art(jh.gold_leaf(s)) for s in (1, 2, 3)]
         self.fall = jh.Falls([self.petal, self.leaf[0], self.ume[0], self.leaf[1], self.petal, self.leaf[2], self.ume[1]], 34, 7201, size=(14, 32), sway=46)
+        self.rain = jh.Falls(self.leaf, 64, 7206, size=(16, 40), cycles=(1, 2), sway=70, spin=3)       # 金箔の雨（キャラ絵が出てから）
         self.boom = jh.Shower([self.leaf[0], self.ume[0], self.leaf[1], self.petal, self.leaf[2], self.ume[1]], 60, 7202,
                               vx=(-760, 760), vy=(-1150, 100), g=1050, size=(18, 58), life=1.5)
         self.sky = StarSky(7203, n=90, n_big=12, y0=20, y1=520)
@@ -96,20 +97,6 @@ class Scene(Stage):
         self.ogi_ang = np.arctan2((xs / gw - 0.5) * gw, np.maximum((0.97 - ys / gh) * gh, 1e-3))   # 真上が 0・左がマイナス
         self.ogi_src = self.ogi.levels[1]
 
-    @staticmethod
-    def gold_leaf(seed):
-        """金箔のかけら（ふちが少しちぎれた四角）"""
-        R = np.random.default_rng(seed)
-        n = 64
-        pts = [(32 + 24 * math.cos(t) * (0.7 + 0.5 * R.random()), 32 + 24 * math.sin(t) * (0.7 + 0.5 * R.random()))
-               for t in np.linspace(0, 2 * math.pi, 7, endpoint=False)]
-        m = np.zeros((n, n), np.float32)
-        cv2.fillPoly(m, [np.int32(np.array(pts) * 16)], 1.0, cv2.LINE_AA, shift=4)
-        yy, xx = np.mgrid[0:n, 0:n].astype(np.float32) / n
-        sh = 0.75 + 0.45 * np.clip(1.2 - np.abs(xx - yy) * 3, 0, 1)
-        col = np.dstack([1.0 * sh, 0.76 * sh, 0.30 * sh])
-        return np.dstack([np.clip(col, 0, 1.15) * m[..., None], m]).astype(np.float32)
-
     # ---------------- 金の雲
     def cloud_items(self, c):
         """奥（深さの小さいもの）から順に。返す: moving に渡す並び"""
@@ -118,7 +105,7 @@ class Scene(Stage):
         for j, (n, x0, y0, wd, x1, y1, d, flip) in enumerate(CLOUDS):
             art = self.kumo[n]
             side = -1 if x1 < 360 else 1
-            drift = 9 * d * math.sin(2 * math.pi * (c.ph + 0.17 * j)) if c.clip != "outro" else 9 * d * math.sin(2 * math.pi * 0.17 * j)
+            drift = 15 * d * math.sin(2 * math.pi * (c.ph + 0.17 * j)) if c.clip != "outro" else 15 * d * math.sin(2 * math.pi * 0.17 * j)
             if c.clip == "intro" and T < OPEN[0]:
                 q = back_out(ramp(T, CLOSE[0] + 0.05 * (j % 4), CLOSE[1] - 0.12 + 0.05 * (j % 4)), 0.8)
                 x, y, s = lerp(x0 + side * (900 + 200 * d), x0, q), y0 + 60 * (1 - q), 1.0
@@ -220,7 +207,7 @@ class Scene(Stage):
         up = 340 * ease_in(ramp(c.u, 0.1, 0.8))
         seq = (0, 1, 2, 1)
         for j, (t0, P, h, flip) in enumerate(((3.30, ((-240, 1120), (180, 1080), (190, 760), (112, 470)), 0.40, False),
-                                              (3.58, ((960, 1220), (520, 1120), (540, 860), (612, 700)), 0.36, True))):
+                                              (3.58, ((960, 1220), (520, 1120), (540, 860), (598, 748)), 0.36, True))):
             q = ease(ramp(T, t0, t0 + 1.45)) if c.clip == "intro" else 1.0
             if q <= 0:
                 continue
@@ -235,12 +222,12 @@ class Scene(Stage):
         return out or None
 
     def hawks(self, c):
-        """鷹。朝日の中から、右の手前へ大きく舞い降りて（真ん中の水引には重ねない）、右の空に残る"""
+        """鷹。朝日の中から、右の手前へ大きく舞い降りて（真ん中の水引には重ねない）、朝日の下に残る（朝日を隠さない）"""
         T, ph = c.T, c.ph if c.clip != "outro" else 0.0
         up, out = 340 * ease_in(ramp(c.u, 0.1, 0.8)), []
         q = ramp(T, 4.35, 5.25) if c.clip == "intro" else 1.0
         if q > 0:
-            x, y = bez(((SUN[0], SUN[1]), (470, 620), (590, 1120), (612, 392)), ease(q))
+            x, y = bez(((SUN[0], SUN[1]), (470, 620), (600, 1120), (622, 566)), ease(q))
             s = 0.2 + 0.8 * ease(q) + 1.5 * math.sin(math.pi * ease(q)) if c.clip == "intro" else 1.0
             fl = (T - self.INTRO) * 2 if c.clip == "intro" else ph * 6
             n = int(math.floor(fl + 0.5)) % 2
@@ -283,6 +270,8 @@ class Scene(Stage):
         self.branches(c, back, out_k)
         # ---- 降る金箔と花びら
         self.fall.draw(c, back, ease(ramp(Ti, 0.2, 0.9)) * out_k)
+
+        self.rain.draw(c, back, ease(ramp(Ti, self.REVEAL - 0.1, self.INTRO - 0.1)) * out_k)
 
         # ---- 金の雲（奥の5つは鳥の後ろ・手前の4つは鳥の前）
         ck = ease(ramp(Ti, 0.0, 0.25)) * (1 - ease(ramp(u, 0.55, 1.0)))
