@@ -331,6 +331,18 @@ async function keyHold(p, dir, ms, done) {
   await p.keyboard.up(KEY[dir]);
 }
 
+/**
+ * 決めるボタンのまん中を、指（マウス）で押す。`p.click` は「動かなくなるまで」をページの描く間合いで待つので、混んだ箱の
+ * 広い画面では 30秒でも押せなかった。画面の上の点を押すだけなので、上に物が覆っていれば、人と同じにその物に当たる
+ */
+async function tapAct(p) {
+  const c = await p.evaluate(() => {
+    const r = document.querySelector(".play-act")?.getBoundingClientRect();
+    return r ? [r.left + r.width / 2, r.top + r.height / 2] : null;
+  });
+  if (c) await p.mouse.click(c[0], c[1]);
+}
+
 /** 会話の板が開いていたら閉じる（開いているあいだは歩けず、台も板に隠れる）。住人のほうからは開かない（F が数える）ので、ふだんは何もしない */
 async function shutTalk(p) {
   for (let i = 0; i < 3; i++) {
@@ -674,10 +686,12 @@ async function run(ctx, view, plant) {
     }
     if (hasAct) {
       const before = await R();
-      await p.click(".play-act");
-      await p.waitForTimeout(1500);
-      const after = await R().catch(() => null);
-      went = { in: !after || after.path !== before.path || after.sheet };
+      await tapAct(p);
+      for (let i = 0; i < 10 && !went?.in; i++) {
+        await p.waitForTimeout(1000);
+        const after = await R().catch(() => null);
+        went = { in: !after || after.path !== before.path || after.sheet };
+      }
     } else {
       /* 出ないときは、何が居たかを残す（描き手の向き・足元・そばの住人・開いている板） */
       note.noAct = await p.evaluate((id) => {
@@ -782,9 +796,11 @@ async function run(ctx, view, plant) {
         const label = await p.evaluate(() => document.querySelector(".play-act")?.textContent?.trim() ?? "");
         if (label.includes("話す")) {
           const before = await p.evaluate(TALK_SEEN);
-          await p.click(".play-act");
-          await p.waitForTimeout(700);
-          opened = (await p.evaluate(TALK_SEEN)) > before && !!(await p.$(".gt"));
+          await tapAct(p);
+          for (let k = 0; k < 8 && !opened; k++) {
+            await p.waitForTimeout(700);
+            opened = (await p.evaluate(TALK_SEEN)) > before && !!(await p.$(".gt"));
+          }
           break;
         }
         /* 住人が歩いて離れた。いちばん近い人へ1歩寄る */
