@@ -36,9 +36,15 @@
 
 ## 批評役の1枚（前の関所。2026-11-26 から流れでは使わず、視聴者役と事実の確かめ役に分けた）
 
-作文者と**同じカード**を入れる。批評役は当てた ID を全部 `checked` に並べ、欠けたら `critic_gate.py` が ✕ にする。
+帳面の原稿の段の項目を**全部の ID で**カードにする。批評役は当てた ID を全部 `checked` に並べ、欠けたら `critic_gate.py` が ✕ にする。
 いま見ている原稿の行を引いている直しの例だけは、伏せる（例との一致で落とす・通すのを避ける。`quotes_script`）。
-`--video` で配信の字幕を入れる（#1014、帳面 F-047。作文者が根拠に挙げた時刻の前後30秒か `--range`）。
+`--video` で配信の字幕を入れる（#1014、帳面 F-047。作文者が根拠に挙げた時刻の前後30秒か `--range`。行の中の言った秒の印は外す）。
+
+**帳面が増えても伸びにくい形にしてある**（2026-12-22、帳面 F-085）。前は全部の項目を決まりと直しの全文で入れ、教会の回で 49,983字
+（上限 50,000字の17字手前）・クリスマスマーケットの回は 54,331字で作れず、帳面に1項目足すたびに CI が赤になった（#1922・#1927）。
+いまは、決まりの全文は残し、直しの例は1項目1つ・画・音・投稿と当てる場所に批評役も書く段も無い項目は見出しの1行・
+決まりがほかの項目へ移った項目は1行・「あやとの目で直す」の例は種類ごとに1つ（直した・残した）。項目を1つ足して伸びるのは、
+その題と決まりと最初の例の字だけ。上限は上げない。
 画が「確認中」の行（1次の原稿）には【画は確認中】の印を付ける（`critic_gate.py` が F-014 の当たりを △ にする。その回に無い画を当てにした行は ✕）。
 
 ## 字幕の中の、本人が読み上げた書き込み
@@ -134,35 +140,106 @@ def card_ids(led=None) -> list:
     return [it.id for it in ledger_mod.script_items(led)]
 
 
-def cards(led=None, avoid: list | None = None, first: dict | None = None) -> str:
-    """約束のカード。帳面の決まり（する／しない）と直す前 → 直した後を、**1字も切らずに**入れる。
+# 批評役の1枚のカードの形（2026-12-22、帳面 F-085）。
+# 前は全部の項目を決まりと直しの全文で入れ、1枚は上限 50,000字の17字手前まで来ていた（教会の回 49,983字。クリスマスマーケットの回は
+# 54,331字で作れなかった）。帳面に1項目足すたびに CI が赤になった（#1922・#1927）。決まりの全文は残し、次の3つを畳む:
+# - 直しの例は1項目1つ（帳面の最初の例。2つ目からは「ほか N 例は帳面」と数だけ）。例は決まりの読みかたを見せるためで、数を並べても当たりは増えない
+# - 画・音・投稿の項目は見出しの1行だけ（ID は残す。批評役は画も音も当てない。F-123。字に効く所は lint が見て、見出しに lint の名前を書く）
+# - 当てる場所に批評役も書く段も無い項目（lint・check・人の目が当てる）も、見出しの1行だけ。当てる所は帳面が決めている
+# - 決まりが丸ごとほかの項目に移った項目（決まりの欄が「→ F-NNN」だけ）は、見出しの1行に移り先を書くだけ
+FOLD_CATS = ("画", "音", "投稿")
+MOVED = re.compile(r"^→\s*((?:F-\d{3}|X\d+)(?:・(?:F-\d{3}|X\d+))*)")
+_OPEN, _CLOSE = "「『（(【", "」』）)】"
+_NTH = re.compile(r"\s+-\s+\d+回目[:：]\s*")
 
-    `avoid`（いま見る原稿の行）を引いている直しの例は、批評役の1枚では伏せる。
+
+def examples(fix: str) -> list:
+    """直す前 → 直した後の欄を、例ごとに分ける。区切りは括弧の外の「／」「。」と「 - N回目:」。
+
+    1例は「→」を1つ含む塊。「→」の無い切れ端は、頭にあれば次と（「A（…）／C（…）→ p2 …」の A）、
+    例のあとにあればその例と（「…→ 17行。「…」を削った」の添え書き）合わせる。
+    """
+    s, parts, cur, depth, i = flat(fix), [], "", 0, 0
+    while i < len(s):
+        ch = s[i]
+        depth += ch in _OPEN
+        depth = max(0, depth - (ch in _CLOSE))
+        m = _NTH.match(s, i) if depth == 0 else None
+        if depth == 0 and (ch in "／。" or m):
+            parts.append((cur + ("。" if ch == "。" else "")).strip())
+            cur, i = "", (m.end() if m else i + 1)
+            continue
+        cur += ch
+        i += 1
+    parts.append(cur.strip())
+    out, acc = [], ""
+    for p in (p for p in parts if p):
+        if "→" not in p and not acc and out:
+            out[-1] = f"{out[-1]}{'' if out[-1].endswith('。') else '／'}{p}"
+            continue
+        acc = f"{acc}{'' if not acc or acc.endswith('。') else '／'}{p}"
+        if "→" in acc:
+            out.append(acc)
+            acc = ""
+    if acc:
+        out.append(acc)
+    return [o.rstrip("。") for o in out]
+
+
+def headline_only(it) -> bool:
+    """批評役の1枚で見出しだけにする項目か（画・音・投稿か、当てる場所に批評役も書く段も無い）。"""
+    return it.category in FOLD_CATS or not ("批評役" in it.place or ledger_mod.WRITE in it.place)
+
+
+def cards(led=None, avoid: list | None = None, first: dict | None = None) -> str:
+    """約束のカード。帳面の決まり（する／しない）は**1字も切らずに**、直しの例は帳面の最初の1つを入れる。
+
+    `avoid`（いま見る原稿の行）を引いている直しの例は、批評役の1枚では伏せる（欄のどの例が引いていても伏せる）。
     **その原稿の行が帳面に「ダメな例」として載っていると、批評役は決まりではなく例との一致で落とす。**
     対照（銅像 p2 は帳面 F-039・F-040 の例そのもの）が答えを見て落ちるので、雛形の良し悪しを測れなくなる。
 
     `first`（帳面の ID → あやとの書き直しで直された か所の数。`rewrite_counts`）を渡すと、多い順に先頭へ並べ、見出しに数を書く。
     2026-11-13 に数えると、あやとの書き直しの差57か所のうち34か所は、カードがもうある決まりだった（`rewrite_diff_2026-11-13.md`）。
     41枚を帳面の順に同じ重さで並べると、いちばん外している F-008 は5枚目に埋もれる。
+
+    画・音・投稿の項目・当てる場所に批評役も書く段も無い項目（`headline_only`）と、決まりがほかの項目に移った項目（`MOVED`）は、見出しの1行だけ。
     """
-    out = []
+    out, heads_only = [], []
     items = ledger_mod.script_items(led)
     if first:
         pos = {it.id: i for i, it in enumerate(items)}
         items = sorted(items, key=lambda it: (-first.get(it.id, 0), pos[it.id]))
+    own_ids = {o.id for o in ledger_mod.OWN}
     for it in items:
-        own = it.id in {o.id for o in ledger_mod.OWN}   # 帳面の外の約束
-        times = f"・{it.times}回言われた" if it.times > 1 else ""
-        fixed = f"・あやとの書き直しで{first[it.id]}か所直された" if first and first.get(it.id) else ""
-        head = f"### {it.id} {it.title}（{it.category}{times}{fixed}{'・帳面の外の約束' if own else ''}）"
-        fix = flat(it.fields.get("直す前 → 直した後", ""))
-        if avoid and quotes_script(fix, avoid):
-            fix = "（いま見る原稿の行を引いているので、この1枚では伏せた。決まりで当てる）"
-        body = [head, "", f"- **決まり**: {flat(it.fields.get('決まり', ''))}",
-                f"- **{'直した例' if own else 'あやとの直し'}**: {fix}"]
+        rule = flat(it.fields.get("決まり", ""))
+        notes = [it.category]
+        if it.times > 1:
+            notes.append(f"{it.times}回言われた")
+        if first and first.get(it.id):
+            notes.append(f"あやとの書き直しで{first[it.id]}か所直された")
+        if it.id in own_ids:
+            notes.append("帳面の外の約束")
         if it.lint:
-            body.append(f"- **機械の守り**: lint の {'・'.join(sorted(it.lint))}（lint の結果に出る）")
-        out.append("\n".join(body))
+            notes.append(f"lint {'・'.join(sorted(it.lint))}")
+        head = f"### {it.id} {it.title}（{'・'.join(notes)}）"
+        moved = MOVED.match(rule)
+        if moved:
+            out.append(f"{head} → 決まりは {moved.group(1)} に移った")
+            continue
+        if headline_only(it):
+            heads_only.append(head)
+            continue
+        fix = flat(it.fields.get("直す前 → 直した後", ""))
+        exs = examples(fix)
+        if avoid and quotes_script(fix, avoid):
+            ex = "（いま見る原稿の行を引いているので、この1枚では伏せた。決まりで当てる）"
+        else:
+            ex = (exs[0] if exs else fix) + ("（ほかの例は帳面）" if len(exs) > 1 else "")
+        out.append(f"{head}\n{rule}\n- 直し: {ex}")
+    if heads_only:
+        out.append("見出しだけの項目（画・音・投稿と、当てる場所が lint・検査・人の目の項目。決まりの全文は帳面。"
+                   "見出しと lint の結果で当てる）:\n\n"
+                   + "\n".join(heads_only))
     return "\n\n".join(out)
 
 
@@ -341,7 +418,7 @@ def retouch_block(videos: list, data: tuple | None = None, per_kind: int = 3, av
         i += 1
         lines.append(f"{i}. **残す — 削りすぎ**（作文者が削って、戻させた字・{len(loose)}か所）: 短くするために、筋に要る段"
                      "（何をした・なぜ）と助詞（を・は・から）を消さない。収まらなければ、出来事の切れ目で分けるか、35字までの1行のままにする")
-        lines.extend(f"   - {_kept(p)}" for p in loose)
+        lines.extend(f"   - {_kept(p)}" for p in _pick(loose, per_kind))
     if last_cut < 0:
         put_loose()
     for j, k in enumerate(order):
@@ -359,17 +436,16 @@ def retouch_block(videos: list, data: tuple | None = None, per_kind: int = 3, av
 
 
 def critic_retouch(videos: list, avoid: list, data: tuple | None = None) -> str:
-    """批評役の1枚の「あやとの目で直す」（作文者と同じ節）。いま見る原稿の行を引く例と、この回の組は伏せる。
+    """批評役の1枚の「あやとの目で直す」。いま見る原稿の行を引く例と、この回の組は伏せる。例は種類ごとに1つ（直した・残した）。
 
     1回目（2026-11-13）は作文者の1枚にしか無く、批評役はあやとの直しの向きを知らないまま、作文者の原稿を通していた。
+    例を種類ごとに3つ並べていた頃は 6,800字あり、批評役の1枚が上限の手前まで来た（2026-12-22、帳面 F-085）。向きは種類の言い方で伝わる。
+    「残した」の読みかたは `retouch_block` の頭に1度だけ書く（前はここと2か所で同じ説明をしていた）。
     """
-    return ("### あやとの目で直す（ほかの回で、あやとがこちらの原稿を書き直した所。作文者にも同じ節を渡している）\n\n"
-            "あやとが書き直すときに毎回する直しなので、この原稿の行に同じ直しが要るかを当てる。\n\n"
-            "- 帳面の ID が付いた種類に当たる行は、そのカードの当たりとして `ledger` に挙げる。「帳面に無い」種類は落とす理由にせず、"
-            "`fixes` に直し案だけ書く\n"
-            "- **「残した」と同じ形の行を、消す側で挙げない。** 消す種類に見えても、その行が無いと次の行か題の約束に渡れない行は、"
-            "あやとが残してきた。行を消す直し案を出す前に、残した例と比べる\n\n"
-            + retouch_block(videos, data, avoid=avoid))
+    return ("### あやとの目で直す（ほかの回で、あやとがこちらの原稿を書き直した所）\n\n"
+            "帳面の ID が付いた種類に当たる行は、そのカードの当たりとして `ledger` に挙げる。「帳面に無い」種類は落とす理由にせず、"
+            "`fixes` に直し案だけ書く。**「残した」と同じ形の行を、消す側で挙げない**（行を消す直し案を出す前に、残した例と比べる）。\n\n"
+            + retouch_block(videos, data, per_kind=1, avoid=avoid))
 
 
 def beats(codes: list) -> str:
@@ -1011,7 +1087,10 @@ def critic_source(video, ranges: list, rows: list, extra: list | tuple = ()) -> 
             continue
         how = "まとめ役が渡した区間" if given.get(v) else f"spec の why・src に書いた時刻の前後{PAD}秒"
         note = f"。{masked_note(n)}" if n else ""
-        blocks.append((v, tr, f"自動字幕（{rel(tr)}、30秒ごと。言った秒は行の中の ‹h:mm:ss›。{how}{note}）:\n\n```\n" + "\n".join(got) + "\n```"))
+        # 行の中の言った秒の印（‹h:mm:ss›）は外す。批評役が見るのは出来事と言い方が配信にあるかで、秒は事実の確かめ役が見る。
+        # 印はクリスマスマーケットの回で字幕の 36%（3,645字）を占めていた（2026-12-22、帳面 F-085）。伏せ字は印のある字で当て終えている
+        got = [stream_text.unmark(g) for g in got]
+        blocks.append((v, tr, f"自動字幕（{rel(tr)}、30秒ごと。{how}{note}）:\n\n```\n" + "\n".join(got) + "\n```"))
     if len(blocks) == 1 and not extra:
         return blocks[0][2]
     parts = [f"### {v}" + (f"（{stream_title(tr)}）" if tr else "") + "\n\n" + body for v, tr, body in blocks]
@@ -1122,7 +1201,8 @@ SHEET_MAX = {
     "edit": 20000,     # = EDIT_MAX（#1011）
     "viewer": 6000,    # 頼む文 3,000 ＋ 題の札と原稿の行と画の短い説明
     "fact": 20000,     # 頼む文 2,000 ＋ 原稿 ＋ 字幕（16,000 まで）。F-101 の「合わせて2万字」
-    # 批評役（流れでは使わない前の関所）はカードを全文で入れるので、ほかより大きい。越えたら、カードか字幕を削る
+    # 批評役（流れでは使わない前の関所）はカードの決まりを全文で入れるので、ほかより大きい。越えたら、カードの形か字幕を削る
+    # （2026-12-22 に畳んで、本物の2回で 37,000〜38,500字。帳面 F-085）
     "critic": 50000,
 }
 # 機械の関所の名前。帳面の当てる場所が `brief:<名前>` で名指す（`ledger.py --check` がこの鍵を引いて、在るかを見る）
