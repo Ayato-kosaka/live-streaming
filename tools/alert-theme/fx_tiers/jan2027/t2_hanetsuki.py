@@ -1,14 +1,14 @@
 """段2（200〜499円・水色）: 兄のジモモとオレオの羽根つき。羽根が弧を描き、打った瞬間だけ梅がぽんと咲く（画面の下の帯。暗くしない。#1936）。
 
 流れ（秒は登場の動画の時刻）:
-- 前兆 0〜0.4: 雪の山が2つぽこっと出て、大きなジモモが左から、オレオが右から跳ねてくる
+- 前兆 0〜0.4: 若草の丘がせり上がって、大きなジモモが左から、オレオが右から跳ねてくる
 - 登場 0.4〜0.67: ジモモが羽根をぽんと放り上げて、最初の一打。水色の光がはじけ、梅の花がぱっと咲く
 - 山場 0.67〜2.0: 羽根が高く大きな弧を描いて（1.1 で投げた人のキャラ絵）、オレオが跳び上がって強く打ち返す（1.33）。梅が大きく咲く
 - 滞在（4秒の輪）: 0.67秒ごとに打ち合う6打。ジモモの3打目と、オレオの6打目は、跳び上がっての強打（光の筋がまっすぐ走り、
   花がひとまわり大きく咲く）。打たない側は足を踏みかえて構える。羽根の通ったあとに、丸い点が弧を描いて残る
 - 締め 1.0秒: 羽根は高く上がって光になり、ふたりはばんざいで左右へ帰る
 
-2026-12-22 作り直し（オーナー「10月に比べてかわいさがなくなった」）: 2匹を 1.4倍（面積で約2倍）にして、足もとを雪の山に隠した。
+2026-12-22 作り直し（オーナー「10月に比べてかわいさがなくなった」）: 2匹を 1.4倍（面積で約2倍）にして、足もとを丘のふちに隠した。
 梅の枝・金の雲・降り続ける花びら・またたく光をやめ、2匹の顔と羽根の弧だけが目に入るようにした。
 
 置き方は 12月の段2 と同じ決まり: 〜999円の猫は、キャラ絵が出る瞬間のふくらみ（942）より下〜1140 に収まる。
@@ -25,18 +25,18 @@ ME = os.path.dirname(os.path.abspath(__file__))  # fx_stage も HERE を持つ�
 sys.path.insert(0, os.path.join(ME, "..", ".."))
 sys.path.insert(0, ME)
 from fx_stage import *  # noqa: E402,F401,F403
-from jan_low_kit import art_dir, bloom_pop, dots_trail, mask_below, snow_mound  # noqa: E402
+from jan_low_kit import art_dir, bloom_pop, deco_art, dots_trail, globe, ground_y, mask_below  # noqa: E402
 from xmas_kit import burst, pose_point  # noqa: E402
 
 SC = 0.565                       # 並べ絵 → 画面の倍率（ふたりとも同じ。顔の幅が約 140px）
 JX, OX = 142.0, 578.0            # ジモモ（左）・オレオ（右）
-G = 1168.0                       # 足もと（1140 から下は、手前の雪の山が隠す）
-SNOW = 1162.0                    # 2匹の手前の、雪の山の真ん中の高さ
+G = 1168.0                       # 足もと（1140 から下は、手前の丘のふちが隠す）
+HILL = (360.0, 3512.0, 2400.0)    # 低い若草の丘（円の真ん中と半径。真上が y 1112。段3 と同じ色で、こちらは止まっている）
 BEAT = 4.0 / 6                   # 一打の間
 N_PRE = 2                        # 登場のうちに打つ数（滞在の頭の前に2打）
 JUMPS = (2, 5)                   # 跳んで打つ番（0 からの番号。偶数がジモモ・奇数がオレオ）
 RACK = {"hit": 0.84, "hit_y": 0.30, "jump": 0.84, "jump_y": 0.16}   # 羽子板の面の真ん中（右向きの絵の割合。オレオは左右さかさ）
-H_HANE = 82.0
+H_HANE = 74.0
 AQUA = np.float32([0.40, 0.88, 1.0])
 UP = 34.0                        # 跳んで打つ高さ
 
@@ -53,6 +53,7 @@ class Scene(Stage):
         a = lambda n: Art.load(os.path.join(art_dir(2), n + ".webp"))
         self.art = {w: {p: a(f"{n}_{p}") for p in ("ready", "hit", "jump")} for w, n in (("j", "jimomo"), ("o", "oreo"))}
         self.hane = a("hane")
+        self.pine = deco_art("pine")
         self.flowers, self.petals = [a("ume_red"), a("ume_white")], [a("petal"), a("petal"), a("ume_white")]
         # 打つ所（羽子板の面の真ん中が、打つ瞬間にいる所）
         self.pt = {}
@@ -92,7 +93,7 @@ class Scene(Stage):
         return Pose(art, art.h * SC, home + side * (8 + 10 * q), lift, rot=rot, sx=1 + 0.07 * st, sy=1 - 0.03 * st)
 
     def cat(self, c, w):
-        T, Ti, u = c.T, c.Ti, c.u
+        T, u = c.T, c.u
         side = 1 if w == "j" else -1
         home = JX if w == "j" else OX
         A = self.art[w]
@@ -164,7 +165,7 @@ class Scene(Stage):
         k0, k1 = self.kind(n), self.kind(n1)
         x0, y0 = self.pt[self.who(n), k0]
         x1, y1 = self.pt[self.who(n1), k1]
-        hgt = 128.0 if n == -N_PRE else (8.0 if k0 == "jump" else 38.0)
+        hgt = 128.0 if n == -N_PRE else (4.0 if k0 == "jump" else 17.0)
         if k0 == "jump":
             f = f ** 0.8     # 強打は出だしが速い
         x, y = lerp(x0, x1, f), lerp(y0, y1, f) - arc(f, hgt)
@@ -178,11 +179,13 @@ class Scene(Stage):
         out_k = 1 - ease(ramp(u, 0.4, 1.0))
         k = ease(ramp(Ti, 0.0, 0.22)) * out_k
 
-        # 雪の山（2匹の手前に1つずつ。大きくした足もとをここに隠す）
-        snow = Canvas()
+        # 若草の丘（2匹の手前に1つ。大きくした足もとをふちに隠す）と、真ん中の小さな松
+        hill = Canvas()
         gr = back_out(ramp(Ti, 0.0, 0.3), 1.2) if intro else 1.0
-        for x, fl in ((JX, 1), (OX, -1)):
-            snow_mound(snow, x, SNOW + 90 * (1 - gr), k, flip=fl)
+        hx, hy, hr = HILL
+        hy += 190 * (1 - gr) + 120 * ease_in(ramp(u, 0.4, 1.0))
+        sprite(hill, self.pine, 372, ground_y(hx, hy, hr, 372) + 4, 84, rot=1.2 * c.osc(1), k=k)
+        globe(hill, hx, hy, hr, (0.385, 0.66, 0.29), k, 1.2, step=3.4)
 
         # 打つたびに梅が咲く（滞在の輪で同じ番が同じ花。登場の2打は番 4・5 と同じ）
         for m in range(6):
@@ -242,5 +245,5 @@ class Scene(Stage):
 
         out = cv.finish(bloom=0.5, edge=self.edge)
         out = over_rgba(self.finish_hero(hero, bloom=0.0), out)
-        out = over_rgba(snow.finish(bloom=0.0, edge=self.hero_edge), out)
+        out = over_rgba(hill.finish(bloom=0.0, edge=self.edge), out)
         return over_rgba(top.finish(bloom=0.45, edge=self.edge), out), None

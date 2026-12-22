@@ -14,13 +14,13 @@
 - キャラ絵が出たら（5.3）: 水引がほどけて金の輪になり、その中からキャラ絵が出る（贈り物の結び目）
 - 滞在（3秒の輪）: 全面の景色のまま。朝日の光がゆっくり息をし、金の雲が流れ、鶴と鷹が羽ばたき、金箔と花びらが少し降る。
   上の帯で、あやととピポが並んで扇を振って舞う
-- 締め 1.5秒: 金の雲がまた左右から閉じかけて、景色ごと金の粉になって消える
+- 締め 1.5秒: 2人が空の上へ抜けて、景色ごと溶ける
 
 朝日は、ふちのやわらかい丸い光とにじみだけで描く。**赤い丸から光の筋が放射状に伸びる形にしない**（旭日旗に見える図柄に
 なるため。海外の視聴者さんがいる。god_rays も使わない）。
 
 2026-12-22 作り直し（オーナー「10月に比べてかわいさがなくなった」）: おそろいの紋付きのピポを、あやとの隣に。背景・富士・雲は
-彩度と細かさを落として淡くし、大扇（柄が細かく、2人の扇と重なる）は光の丸に替え、松と梅の枝はやめた。金箔・花びら・星は半分以下。
+彩度と細かさを落として淡くし、金の雲は開いたあと3つ（足もとの1つと、上の端の小さい2つ）だけにして、空と日の出の余白を作った。大扇（柄が細かく、2人の扇と重なる）は光の丸に替え、松と梅の枝はやめた。金箔・花びら・星は半分以下。
 """
 import math
 import os
@@ -53,12 +53,13 @@ PIPO_BIG, PIPO_BAND = (556.0, 956.0, 372.0), (522.0, 266.0, 186.0)   # ピポの
 PIPO_IN = (3.24, 3.56)
 CLIP = 230.0
 
-# 金の雲（絵の番号, 閉じた所 x, y, 幅, 開いて残る所 x, y, 手前ほど 1 に近い深さ, 左右を返す）
-CLOUDS = ((0, 150, 150, 760, -60, 300, 0.35, False), (1, 590, 240, 700, 800, 210, 0.35, True),
-          (2, 330, 420, 640, -150, 560, 0.45, True), (0, 640, 560, 820, 800, 690, 0.55, True),
-          (1, 80, 640, 760, -40, 830, 0.55, False), (2, 470, 800, 700, 800, 940, 0.7, False),
-          (0, 170, 930, 860, -30, 1090, 0.8, False), (1, 600, 1080, 860, 760, 1150, 0.9, True),
-          (0, 330, 1210, 960, 250, 1330, 1.0, False))
+# 金の雲（絵の番号, 閉じた所 x, y, 幅, 開いたあとの所 x, y, 手前ほど 1 に近い深さ, 左右を返す, 開いたあとの大きさ）
+# 幕のように閉じて開くのは9つ。開いたあとに残るのは、上の端の小さい2つだけ（ほかは箱の外へ抜ける。空と日の出の余白）
+CLOUDS = ((0, 150, 150, 760, 44, 318, 0.35, False, 0.30), (1, 590, 240, 700, 684, 214, 0.35, True, 0.36),
+          (2, 330, 420, 640, -520, 560, 0.45, True, 0.8), (0, 640, 560, 820, 1240, 690, 0.55, True, 0.8),
+          (1, 80, 640, 760, -560, 830, 0.55, False, 0.8), (2, 470, 800, 700, 1200, 940, 0.7, False, 0.8),
+          (0, 170, 930, 860, -600, 1090, 0.8, False, 0.8), (1, 600, 1080, 860, 1260, 1150, 0.9, True, 0.8),
+          (0, 330, 1210, 960, 330, 1750, 1.0, False, 0.8))
 
 
 # 鳥の絵の中の、体の真ん中（割合）。羽ばたきの絵は切り口の大きさがちがうので、体で重ねる
@@ -98,11 +99,13 @@ class Scene(Stage):
         self.sea = np.broadcast_to(ease_arr((yy - (HZ + 4)) / 60), (H, W)).astype(np.float32).copy()
 
     # ---------------- 金の雲
-    def cloud_items(self, c):
+    def cloud_items(self, c, lo, hi):
         """奥（深さの小さいもの）から順に。返す: moving に渡す並び"""
         T = c.T
         out = []
-        for j, (n, x0, y0, wd, x1, y1, d, flip) in enumerate(CLOUDS):
+        for j, (n, x0, y0, wd, x1, y1, d, flip, z1) in enumerate(CLOUDS):
+            if not lo <= j < hi:
+                continue
             art = self.kumo[n]
             side = -1 if x1 < 360 else 1
             drift = 15 * d * math.sin(2 * math.pi * (c.ph + 0.17 * j)) if c.clip != "outro" else 15 * d * math.sin(2 * math.pi * 0.17 * j)
@@ -114,10 +117,9 @@ class Scene(Stage):
                 # 手前のものほど大きく外へふくらんでから、残る所へ落ち着く
                 over = math.sin(math.pi * q) * 130 * d
                 x, y, s = lerp(x0, x1, q) + side * over, lerp(y0, y1, q), 1 + 0.25 * d * math.sin(math.pi * q)
-                s *= lerp(1.0, 0.80, q)
-            if c.clip == "outro":
-                q = ease_in(ramp(c.u, 0.0, 0.8))
-                x = lerp(x1, x0 + side * 120, q)
+                s *= lerp(1.0, z1, q)
+                if q >= 1 and z1 > 0.5:                   # 抜けた雲は描かない
+                    continue
             h = wd * s * art.h / art.w
             out.append((0, art, x + drift, y, h, dict(anchor=(0.5, 0.5), sx=-1.0 if flip else 1.0, rim=0.25,
                                                  grade=np.float32([0.80, 0.74, 0.74]) + np.float32([0.26, 0.30, 0.26]) * d)))   # 奥の雲ほど沈める
@@ -167,11 +169,11 @@ class Scene(Stage):
         art, h, face = self.poses.at(name, fw)
         z = fw / FW_BIG
         cl = self.kumo[1]
-        wd = lerp(700, 660, r)
+        wd = lerp(660, 540, r)
         cy = lerp(y + 306 * z, CLIP - 44, r)
         clip = lerp(cy + 60 * z, CLIP, r)
         return [(0, art, x, y, h, dict(anchor=face, rot=rot, rim=0.5, light_dir=(0.5, -0.8), clip_below=clip)),
-                (1, cl, lerp(x + 34, 312, r), cy, wd * cl.h / cl.w, dict(anchor=(0.5, 0.12), rim=0.3))]
+                (1, cl, lerp(x + 34, 340, r), cy, wd * cl.h / cl.w, dict(anchor=(0.5, 0.12), rim=0.3))]
 
     def pipo_items(self, c):
         """おそろいの紋付きのピポ。扇をひらく瞬間に、あやとの隣へぴょんと跳び出す。上の帯では、あやとと同じ拍で扇を上げる"""
@@ -267,7 +269,7 @@ class Scene(Stage):
 
         # ---- 金の雲（奥の5つは鳥の後ろ・手前の4つは鳥の前）
         ck = ease(ramp(Ti, 0.0, 0.25)) * (1 - ease(ramp(u, 0.55, 1.0)))
-        jh.moving(self, c, [back], lambda q: self.cloud_items(q)[:5], k=ck, px=6, nmax=20)
+        jh.moving(self, c, [back], lambda q: self.cloud_items(q, 0, 5), k=ck, px=6, nmax=20)
         a0 = T - FAN[0] if intro else -1
         if 0 <= a0 < 1.6:
             star_burst(self.kit, back, sp_b, 360, BIG[1] + 60, a0, 1.0, 7210, n=14, reach=520, rays=0)
@@ -275,7 +277,7 @@ class Scene(Stage):
         birdk = 1 - ease(ramp(u, 0.5, 0.8))
         jh.moving(self, c, [back], self.hawks, k=birdk, shutter=1.0, nmax=20)
         jh.moving(self, c, [back], self.cranes, k=birdk, shutter=0.8, nmax=16)
-        jh.moving(self, c, [back], lambda q: self.cloud_items(q)[5:], k=ck, px=6, nmax=24)
+        jh.moving(self, c, [back], lambda q: self.cloud_items(q, 5, 9), k=ck, px=6, nmax=24)
         if intro and T < OPEN[1]:
             # 閉じた雲のすき間からもれる光
             m = env(T, 0.5, 1.1, 1.2, 1.7)

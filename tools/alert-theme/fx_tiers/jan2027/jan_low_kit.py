@@ -339,19 +339,6 @@ def disc(cv, x, y, r, k, col=(1.0, 0.97, 0.90), ring=None, a=0.82, soft=2.0):
         cv.over(g[..., None] * ring, g, x0, y0)
 
 
-def snow_mound(cv, x, y, k, size=1.0, flip=1):
-    """もこもこの雪の山（絵と同じ太い線とクリームのふち）。大きくした猫の足もとを、この後ろに隠す"""
-    if k <= 0.003:
-        return
-    t = np.linspace(0, 2 * math.pi, 60, endpoint=False)
-    lumps = ((-4 * flip, -4, 66, 48), (-88 * flip, 0, 50, 40), (84 * flip, 3, 52, 36), (-44 * flip, 16, 84, 24), (46 * flip, 16, 84, 24))
-    p = Patch(x - 165 * size, y - 60 * size, x + 165 * size, y + 60 * size)
-    for g, col, up in ((6.5, CREAM, 0), (3.2, INK, 0), (0.0, np.float32([0.80, 0.90, 1.0]), 0), (-4.0, np.float32([1.0, 1.0, 1.0]), -5)):
-        for dx, dy, rx, ry in lumps:
-            p.poly(np.stack([x + (dx + np.cos(t) * (rx + g)) * size, y + (dy + up + np.sin(t) * (ry + g)) * size], -1), col)
-    p.into(cv, k)
-
-
 def globe(cv, x, y, r, col, k, deg, step=7.0):
     """手前で回り続ける丸い地面。(x, y) は円の真ん中、deg は回った角度（増えるほど左へ流れる）。草の印が一緒に回って、速さが見える"""
     if k <= 0.003:

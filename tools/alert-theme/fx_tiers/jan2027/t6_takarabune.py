@@ -8,12 +8,13 @@
 - 2.74〜3.08: 船は金の川に乗って夜空を昇り、上の帯へ
 - キャラ絵が出たら（3.2）: 金の輪がはじける
 - 滞在（3秒の輪）: 夜の海は全面のまま。船は上の帯で波に乗って揺れ、あやとが櫂を、先頭のピポが片手を突き上げて跳ねる。
-  手前の金の波は左へ流れ続け、千両箱と福袋が浮かんで揺れ、流れ星が走る
+  手前の低い波は左へゆっくり流れ続け、流れ星が走る
 - 締め 1.2秒: 船が右の空へ走り去り、波が沈んで景色が溶ける
 
 2026-12-22 作り直し（オーナー「10月に比べてかわいさがなくなった」「手前の背景が回ってたら疾走感あるかも」）: 船の先頭にピポを乗せ、
 船の向きを左右返して（先頭が右）、手前の波を左へ流し続けて進んで見えるようにした。海と空は淡くぼかし、主役の後ろに光の丸
-（初夢の月）を1つ。波は3段を2段に、小判・梅・星は半分以下。
+（初夢の月）を1つ。波は1種類・2段だけにして、高さを6割に下げ、淡い藍に寄せて少しぼかした（細かい金の波が一番混んで見えた）。
+浮かぶ宝はやめ、小判・梅・星は半分以下。
 """
 import math
 import os
@@ -39,10 +40,9 @@ BIG, BAND = (380.0, 590.0), (366.0, 152.0)       # 顔の真ん中（船とピ�
 BOW, PIPO_H = (1.20, 1.66), (2.05, 2.30)         # 船の先頭（顔の真ん中からの x, y。顔の幅の倍数）と、ピポの高さ（寄り・上の帯）
 WATER = 2.75                        # 顔の真ん中から水の線まで（顔の幅の倍数）
 CLIP = 230.0                        # これより下の船は、主役の層でなく奥の層に描く（キャラ絵の後ろへ回る画素を主役に数えない）
-# 手前の波（どの絵か, 上の端の y, 幅, —, 上下の揺れ, 位相, 深さ）。どれも滞在の3秒で幅ひとつぶん左へ流れる
-WAVES = ((0, 975, 860, 14, 5, 0.0, 0.6), (1, 1062, 1020, 24, 8, 0.7, 1.0))
-# 波に浮かぶ宝（絵, x, 波の番号, 高さ, 沈み）
-FLOAT = (("senryo", 120, 1, 160, 0.30), ("fukuro", 604, 1, 140, 0.28))
+# 手前の波（上の端の y, 絵の倍率, 上下の揺れ, 位相, 深さ）。どれも滞在の3秒で、山ふたつぶん左へ流れる
+WAVES = ((1032, 0.58, 4, 0.0, 0.7), (1104, 0.70, 6, 0.55, 1.0))
+NAMI = (118, 205, 2, 64)            # 波の絵から切り出す所（左の端・山ひとつの幅・いくつ分・つなぎ目の幅。絵の px）
 SHOOT = ((3.9, 690.0, 60.0, 166.0, 330.0, 0.6), (5.6, 330.0, 40.0, 160.0, 280.0, 0.55))
 
 
@@ -57,16 +57,17 @@ class Scene(Stage):
         a = lambda n: jh.art(6, n)  # noqa: E731
         self.plate = jh.Plate(os.path.join(jh.ART_ROOT, "t6", "plate.webp"), soft=(0.62, (0.86, 0.83, 1.0), 0.52, 4.5))
         self.poses = jh.Poses(6)
-        soft = lambda n: jh.pale(a(n), 0.78, (0.92, 0.94, 1.0), 0.40)  # noqa: E731
-        self.waves, self.splash = [soft("nami0"), soft("nami1")], soft("shibuki")
-        self.strips = [jh.loop_strip(self.melt(w)) for w in self.waves]
+        soft = lambda n, px: jh.soften(jh.pale(a(n), 0.50, (0.70, 0.74, 0.96), 0.52), px)  # noqa: E731
+        self.nami, self.splash = soft("nami0", 1.8), soft("shibuki", 1.0)
+        x0, wv, n, lap = NAMI
+        w0 = self.melt(self.nami).levels[0][:, x0:x0 + wv * n + lap]
+        self.strip = jh.loop_strip(Art(np.ascontiguousarray(w0)), lap=lap / w0.shape[1] + 1e-6)
         self.pipo = jh.sticker(a("pipo"), 9)
         # 上の帯の船を乗せる波は、下の辺と左右を溶かす（宙に浮くので、帯の切り口を見せない）
-        w1 = self.waves[1].levels[0]
+        w1 = self.nami.levels[0]
         v, u = np.linspace(0, 1, w1.shape[0], dtype=np.float32)[:, None], np.linspace(0, 1, w1.shape[1], dtype=np.float32)[None, :]
         sm = lambda q: q * q * (3 - 2 * q)  # noqa: E731
         self.crest = Art(np.ascontiguousarray(w1 * (sm(np.clip((self.foot(w1) - v) / 0.42, 0, 1)) * sm(np.clip(np.minimum(u, 1 - u) / 0.20, 0, 1)))[..., None]))
-        self.items = {n: a(n) for n in ("senryo", "fukuro")}
         t4 = lambda n: jh.art(4, n)  # noqa: E731
         self.koban = [t4("koban0"), t4("koban1")]
         self.ume, self.petal = [t4("ume_red"), t4("ume_white")], t4("petal")
@@ -170,7 +171,7 @@ class Scene(Stage):
         out = [(0, art, x, y, h, dict(kw, clip_below=clip)), (2, art, x, y, h, kw)]
         # 船を乗せる金の波（主役より手前の層）
         w1 = self.crest
-        wd = 560 * (0.7 + 0.3 * r)
+        wd = 470 * (0.7 + 0.3 * r)
         out.append((1, w1, x - 6 + 14 * math.sin(2 * math.pi * t / self.STAY + 2.0), y + 2.35 * fw + 4 * math.sin(2 * math.pi * 2 * t / self.STAY),
                     wd * w1.h / w1.w, dict(anchor=(0.5, 0.0), k=k * ease(ramp(r, 0.4, 0.95)), rim=0.35)))
         return out
@@ -254,26 +255,17 @@ class Scene(Stage):
         jh.moving(self, c, [heroc], lambda q: self.ship_items(q, "pipo"), k=k, shutter=1.0, px=6, nmax=16)
 
     def wave(self, c, cv, i, w, k, sunk):
-        n, top, wd, _, ay, ph, d = w
+        top, zm, ay, ph, d = w
         T, intro = c.T, c.clip == "intro"
         up = back_out(ramp(T, 0.15 + 0.12 * (1 - i), 0.62 + 0.12 * (1 - i)), 0.9) if intro else 1.0
         t = T - self.INTRO
         y = top + ay * math.sin(2 * math.pi * (2 * t / self.STAY + ph)) + 420 * (1 - up) + sunk
-        art = self.strips[n]
-        # 宝は波の後ろに半分沈んで浮かぶ
-        for nm, fx_, wi, h, sink in FLOAT:
-            if wi != i:
-                continue
-            q = back_out(ramp(T, 2.75, 3.1), 1.3) if intro else 1.0
-            if q > 0.02:
-                p = 2 * math.pi * (2 * t / self.STAY + ph + 0.12)
-                sprite(cv, self.items[nm], fx_, y + 34 + h * sink + 6 * math.sin(p) + 160 * (1 - q), h, anchor=(0.5, 1.0),
-                       rot=5 * math.sin(p + 1.2), k=k, rim=0.35)
+        art, wd = self.strip, self.strip.w * zm
         fog = 0.80 + 0.20 * d
         # 左へ流れ続ける（滞在の3秒で、帯の幅ひとつぶん。つなぎ目は loop_strip が溶かしてある）
         x = -((t / self.STAY + ph) % 1.0) * wd
         while x < W:
-            sprite(cv, art, x, y, wd * art.h / art.w, anchor=(0.0, 0.0), k=k, grade=np.float32([fog, fog, fog]), blur=1.6 * (1 - d))
+            sprite(cv, art, x, y, wd * art.h / art.w, anchor=(0.0, 0.0), k=k, grade=np.float32([fog, fog, fog]), blur=1.2 * (1 - d))
             x += wd
         # 波の下は、同じ色の海で埋める（帯の絵の下の辺を見せない）
         for j in range(3):

@@ -37,6 +37,11 @@ def pale(ar, sat, tint, mix):
     return Art(np.ascontiguousarray(np.dstack([c3, im[..., 3]]).astype(np.float32)))
 
 
+def soften(ar, px):
+    """絵を px だけぼかす（奥の物・流れる物）"""
+    return Art(np.ascontiguousarray(cv2.GaussianBlur(ar.levels[0], (0, 0), px)))
+
+
 def loop_strip(ar, lap=0.14):
     """横に流し続ける帯（波）。右の端を左の端へ溶かし込んで、横に並べてもつなぎ目が見えない絵にする"""
     im = ar.levels[0]
