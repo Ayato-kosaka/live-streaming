@@ -14,11 +14,24 @@ import { waitLeft } from "./left";
 import { stepOf } from "./items";
 import { hintOf } from "./hint";
 
-/** 準備中の行の札の字 */
+/** 準備中の行の札の字（残りが分からないとき） */
 export const BOUGHT_WORD = "準備中";
 
-/** 買って、まだ使えない中身1つ（`line` は次にすることの1行。決まらなければ null。`story` は物語の id。図鑑の「物語を見る」が追う物語にする） */
-export type Bought = { id: string; line: string | null; story: string; hint: string | null };
+/** 使えるようになると何ができるか（中身の種類ごと） */
+const SOON: Readonly<Record<"recipe" | "trip" | "dish", string>> = { recipe: "作れる", trip: "行ける", dish: "食べられる" };
+
+/**
+ * 準備中の行の札（「あと3つで作れる」）。「準備中」だけでは、買ったのに作れない理由も、いつ作れるかも分からなかった
+ * （通しのプレイ 2026-12-22）。
+ * @param kind 中身の種類
+ * @param left 残っている手順の数（いまの手順を含む。古い口は返さない）
+ * @return 字
+ */
+export const soonWord = (kind: "recipe" | "trip" | "dish", left?: number): string =>
+  !left || left < 1 ? `もうすぐ${SOON[kind]}` : left === 1 ? `つぎで${SOON[kind]}` : `あと${left}つで${SOON[kind]}`;
+
+/** 買って、まだ使えない中身1つ（`line` は次にすることの1行。決まらなければ null。`soon` は札の字。`story` は物語の id。図鑑の「物語を見る」が追う物語にする） */
+export type Bought = { id: string; line: string | null; soon: string; story: string; hint: string | null };
 
 /** ここが読む物語の欄（口の `story` のうち、始めた中身・終えた章・いまの手順） */
 export type BoughtStory = {
@@ -67,7 +80,7 @@ export function boughtOf(
     const st = story.open.find((x) => x.chapter === sid);
     /* 補足（どこで・いくつ。`hint.ts`）は、食材の名前を渡されたときだけ（図鑑・レシピ屋） */
     const hint = st && names ? hintOf(st, { ...names, now, done: story.done, book: true }) : null;
-    out.push({ id, line: st ? boughtLine(st, now) : null, story: sid, hint });
+    out.push({ id, line: st ? boughtLine(st, now) : null, soon: soonWord(kind, st?.left), story: sid, hint });
   }
   return out;
 }

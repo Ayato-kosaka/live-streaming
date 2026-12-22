@@ -9,7 +9,7 @@
  * | `PickBar4` | 格子で選んだ品の帯（絵・名前・値段と、その品の一番の操作）。`main` に渡す |
  * | `Price4` | 値段（コインの絵と数）。品のマスの下に置く |
  * | `Lock4` | まだ選べないもの（影絵の上に置く錠の図） |
- * | `Bought4` | 買ったが、まだ使えない品の行（絵・名前・「準備中」の札・次にすることの1行。`story/bought.ts`）。レシピ屋・台所・乗り場の一覧に置く |
+ * | `Bought4` | 買ったが、まだ使えない品の行（絵・名前・いつ使えるかの札・次にすることの1行。`story/bought.ts`）。レシピ屋・台所・乗り場の一覧に置く |
  * | `whyPlace4` | 断りの1行（遊ぶ人の言葉。`reply4.ts` の `why4` に、施設だけの断りを足したもの） |
  * | `useAct4` | 送って、断られたら知らせ（`ui/notice.tsx`）で1行返す口 |
  *
@@ -190,7 +190,7 @@ export function PickBar4({ art, name, sub, action, extra }: { art: string | null
 }
 
 /**
- * **買ったが、まだ使えない品の行**（レシピ屋・台所・乗り場の一覧。VU-61 の注）。札は「準備中」、下に次にすることの1行。
+ * **買ったが、まだ使えない品の行**（レシピ屋・台所・乗り場の一覧。VU-61 の注）。札は「あと3つで作れる」、下に次にすることの1行。
  * 押す操作は置かない（進めるのは島の上の決めるボタンと、NPC のそばの「話す」。一番の操作は1つのまま。VU-7）。
  * @param rows 品（絵・名前・次にすること）
  * @param label 読み上げの見出し
@@ -203,8 +203,10 @@ export function Bought4({ rows, label, onStory }: {
     line: string | null;
     story?: string;
     hint?: string | null;
-    /** 札の字（省くと「準備中」） */
+    /** 札の字（受け取ったものなど。無ければ `soon`） */
     tag?: string;
+    /** いつ使えるかの字（「あと3つで作れる」。`story/bought.ts` の `soonWord`。省くと「準備中」） */
+    soon?: string;
     /** 右のボタン（「物語を見る」の代わり。受け取った料理の「道を出す」） */
     go?: { word: string; run: () => void };
   }[];
@@ -221,7 +223,7 @@ export function Bought4({ rows, label, onStory }: {
           <span className="pl4-pick-t">
             <b>
               {r.name}
-              <span className={r.tag ? "pl4-bought-tag is-got" : "pl4-bought-tag"}>{r.tag ?? BOUGHT_WORD}</span>
+              <span className={r.tag ? "pl4-bought-tag is-got" : "pl4-bought-tag"}>{r.tag ?? r.soon ?? BOUGHT_WORD}</span>
             </b>
             {r.line ? <span className="pl4-bought-line">つぎは「{r.line}」</span> : null}
             {r.hint ? <span className="pl4-bought-hint">{r.hint}</span> : null}

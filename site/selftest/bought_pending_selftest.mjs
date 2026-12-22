@@ -10,7 +10,8 @@
  *  1. pure     買って受け取る前のレシピ・行き先が、買った順に、次にすること（台本の字。話す・待つ〈残りの時間つき〉・受け取る）と
  *              出る。受け取った（終えた）ものは出ない。ほかの種類（料理・名所）は混ざらない
  *  2. same     何も買っていない人: 準備中の中身は0で、行の部品は何も描かない（板は今と同じ）
- *  3. shop     レシピ屋の板が、いちばん上の「買ったもの」に、準備中の行を出す
+ *              札は残りの手順の数つき（「あと3つで作れる」。「準備中」だけでは、買ったのに作れない理由が伝わらなかった）
+ *  3. shop     レシピ屋の板が、いちばん上の「買ったもの」に、準備中の行を出す。買う前の帯に、買うとお話が始まることと材料を出す
  *  4. kitchen  台所の板が、作る料理の下に準備中のレシピを出す（もう持っているレシピは入れない）。準備中があるあいだ
  *              「レシピ屋で、レシピを買ってみよう」を出さない
  *  5. station  乗り場の板が、行き先の下に準備中の行き先を出し、その都市の影絵を押すと「レシピ屋で行き先を買うと行けます」で
@@ -51,6 +52,11 @@ const CONTROLS = [
   ["pure-kind", "pure", BOUGHT, "if (!sid.startsWith(head) ||", "if ("],
   /* 待つ手順に残りの時間を添えない */
   ["pure-wait", "pure", BOUGHT, "return left ? `${s.act}（${left}）`", "return left ? s.act"],
+  /* 札が残りの数を言わない・行の部品が札を出さない */
+  ["pure-soon", "pure", BOUGHT, "soon: soonWord(kind, st?.left)", 'soon: "準備中"'],
+  ["same-soon", "same", "facility4.tsx", "{r.tag ?? r.soon ?? BOUGHT_WORD}", "{r.tag ?? BOUGHT_WORD}"],
+  /* 買う前に、お話が始まること・材料を言わない */
+  ["shop-buyline", "shop", "RecipeShop4.tsx", 'where: buyLine("recipe"), uses: r.uses', 'where: whereOf("recipe")'],
   /* 準備中が無くても、空の一覧を描く */
   ["same-empty", "same", "facility4.tsx", "  if (!rows.length) return null;\n", ""],
   /* レシピ屋が準備中の行を出さない */
@@ -143,8 +149,8 @@ function check(m, text) {
       items: ["recipe:hottarakashi-bread", "recipe:shopska-salad", "trip:skopje", "recipe:ajillo", "dish:byrek", "landmark:p1"],
       open: [
         { chapter: "c4", step: "k77:n:cook:40", until: null },
-        { chapter: "recipe:shopska-salad", step: "talk:fred.recipe:shopska-salad.1", until: null },
-        { chapter: "trip:skopje", step: "reward:trip:skopje", until: null },
+        { chapter: "recipe:shopska-salad", step: "talk:fred.recipe:shopska-salad.1", until: null, left: 3 },
+        { chapter: "trip:skopje", step: "reward:trip:skopje", until: null, left: 1 },
         { chapter: "recipe:ajillo", step: "wait:ferment", until: NOW + 90 * 60_000 },
         { chapter: "dish:byrek", step: "talk:nextlevel.dish:byrek.1", until: null },
       ],
@@ -157,6 +163,8 @@ function check(m, text) {
     ok("pure", late[1]?.line === "生地がふくらむのを待つ（もう終わったころ）", `待ち終えた1行が「${late[1]?.line}」`);
     const t = m.boughtOf(story, "trip", NOW);
     ok("pure", t.length === 1 && t[0].id === "skopje" && /受け取る$/.test(t[0].line ?? ""), `準備中の行き先が ${JSON.stringify(t)}（skopje・「…受け取る」のはず）`);
+    ok("pure", r[0]?.soon === "あと3つで作れる" && t[0]?.soon === "つぎで行ける", `札の字が「${r[0]?.soon}」「${t[0]?.soon}」（あと3つで作れる・つぎで行ける のはず）`);
+    ok("pure", r[1]?.soon === "もうすぐ作れる", `残りを返さない古い口の札が「${r[1]?.soon}」`);
     /* 受け取ったら普通の行に戻る（準備中から消える） */
     const after = { ...story, done: [...story.done, "trip:skopje"], open: story.open.filter((x) => x.chapter !== "trip:skopje") };
     ok("pure", m.boughtOf(after, "trip", NOW).length === 0, "受け取った行き先が、準備中に残る");
@@ -168,6 +176,7 @@ function check(m, text) {
     ok("same", m.boughtOf(none, "recipe", NOW).length === 0 && m.boughtOf(none, "trip", NOW).length === 0 && m.boughtOf(null, "recipe", NOW).length === 0,
       "何も買っていない人に、準備中の中身が出る");
     const f = stripComments(text["facility4.tsx"]);
+    ok("same", f.includes("{r.tag ?? r.soon ?? BOUGHT_WORD}"), "行の部品が、残りの数の札を出さない");
     ok("same", /export function Bought4\([^]*?\n  if \(!rows\.length\) return null;\n/.test(f), "準備中が無いとき、行の部品が何かを描く（板が今と変わる）");
   }
 
@@ -176,6 +185,7 @@ function check(m, text) {
     const s = stripComments(text["RecipeShop4.tsx"]);
     ok("shop", s.includes("<Bought4 key={s.kind} rows={bought[s.kind]}"), "レシピ屋の「買ったもの」に、準備中の行が無い");
     ok("shop", s.includes('recipe: boughtOf(view.story, "recipe", now') && s.includes('trip: boughtOf(view.story, "trip", now)'), "レシピ屋が、準備中のレシピ・行き先を読んでいない");
+    ok("shop", s.includes("`買うとお話が始まって、終わると${whereOf(kind, street)}`") && s.includes('where: buyLine("recipe"), uses: r.uses'), "買う前の帯に、買うとお話が始まることか材料が無い");
   }
 
   /* 4. kitchen */

@@ -82,6 +82,7 @@ const CONTROLS = [
   ["table-talk", "table", HINT, "return w ? `${w}にいます` : null;", "return null;"],
   ["table-tap", "table", HINT, 'return s.taps > 1 ? `${at}「${s.label}」を${s.taps}回押す` : `${at}「${s.label}」を押す`;', "return null;"],
   ["table-own", "table", HINT, "const got = `${name(x.food)} ${Math.min(x.have, x.n)}/${x.n}`;", "const got = name(x.food);"],
+  ["table-market", "table", HINT, 'if (x.at.includes("trip")) at.splice', 'if (false) at.splice'],
   ["table-store", "table", SCRIPT, 'act: "売店に入る"', 'act: "売店に寄る"'],
   /* 採集の案内に替えた帯の補足が、いくつ・どこでを出さない（#1934） */
   ["table-lead", "table", NOWTS, "  if (!lead.any) return `あと${n}つ。印の所で${CAN_JA[lead.verb] ?? \"拾えます\"}`;", "  if (!lead.any) return \"\";"],
@@ -287,6 +288,10 @@ function check(m, text) {
     ok("table", n > 300, `数えた手順が ${n}（全部の物語の手順のはず）`);
     const bread = m.hintOf({ chapter: "recipe:hottarakashi-bread", step: "own:flour:2", until: null, needs: [{ food: "flour", n: 2, have: 0, at: ["store", "pick"] }] }, { name, now: NOW });
     ok("table", bread === "小麦 0/2（売店で買う・拾う）", `パンの小麦の補足が「${bread}」`);
+    /* 旅でしか採れない食材は市場も添え、まだ行けない街なら市場を先に、行けるようになるレベルを言う */
+    const ownHint = (need) => m.hintOf({ chapter: "recipe:okonomiyaki", step: "own:recipe:okonomiyaki", until: null, needs: [{ food: "cabbage", n: 2, have: 0, at: ["trip"], city: "timisoara", ...need }] }, { name: () => "キャベツ", now: NOW, city: () => "ティミショアラ" });
+    ok("table", ownHint({ level: 4 }) === "キャベツ 0/2（市場で買う・旅歩きのレベル4で行けるティミショアラへの旅で持ち帰る）", `まだ行けない街の食材の補足が「${ownHint({ level: 4 })}」`);
+    ok("table", ownHint({}) === "キャベツ 0/2（ティミショアラへの旅で持ち帰る・市場で買う）", `行ける街の食材の補足が「${ownHint({})}」`);
     ok("table", m.actOf({ chapter: "c7", step: "go:store", until: null }) === "売店に入る", "「売店に寄る」のまま（着いたあと何をするかが読めない）");
     /* 帯を採集・満腹・名所・旅の案内に替えたときの補足（#1934。第4話の料理の課題の「あまいものを拾う 2/10」に補足が無かった） */
     const lh = m.leadHint({ food: "honey", verb: "pick", need: "honey", any: false }, { short: [["honey", 1]] }, name);

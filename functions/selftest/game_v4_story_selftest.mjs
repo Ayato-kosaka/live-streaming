@@ -1036,10 +1036,26 @@ add("ST-23 第6話の残りの趣味（k77:media2）を、美食家を選んだ�
   return true;
 });
 
+add("ST-left 買った中身の物語は、終えるまでに残っている手順の数（いまの手順を含む）を返す。最後の手順で1。メインの章には付けない", (env) => {
+  const steps = env.it.itemSteps4(BR);
+  for (const at of ["own:flour:2", steps[steps.length - 1]]) {
+    const p = play(env, {stop: `${BR}/${at}`});
+    const v = view(env, p.s, ctx({now: p.now}));
+    const row = v.open.find((x) => x.chapter === BR);
+    need(row?.step === at && row.left === steps.length - steps.indexOf(at),
+      `${at}: 残りが ${row?.left}（${steps.length - steps.indexOf(at)} のはず。いまの手順 ${row?.step}）`);
+    need(v.open.filter((x) => !x.chapter.includes(":")).every((x) => x.left === undefined), "メインの章に残りの数が付く");
+  }
+  return true;
+});
+
 /* ================================================================ 対照 */
 
 const B = (rel, from, to) => ({[rel]: [[from, to]]});
 const breaks = {
+  "st-left": {why: "残りの手順の数に、いまの手順を入れない（最後の手順で「あと0」になる）",
+    patches: B("game/v4/story", "out.left = ch.steps.length - ch.steps.indexOf(st);", "out.left = ch.steps.length - ch.steps.indexOf(st) - 1;"),
+    red: ["ST-left"]},
   "st-id": {why: "画面と共通の手順の id を変える",
     patches: B("game/v4/story", "\"talk:nextlevel.c1end\"", "\"talk:nextlevel.c1fin\""),
     /* 画面の送るいまの id を、口が形で断るようになる */
@@ -1086,12 +1102,12 @@ const breaks = {
     patches: B("game/v4/story", "const out = { chapter: ch.id, step: st, until: waitUntil(s, ch) };",
       "const out = { chapter: ch.id, step: ch.steps[0], until: waitUntil(s, ch) };"),
     red: ["ST-4", "ST-5", "ST-6", "ST-7", "ST-8", "ST-14", "ST-15", "ST-16", "ST-17", "ST-18", "ST-19",
-      "ST-21", "ST-22", "ST-23"]},
+      "ST-21", "ST-22", "ST-23", "ST-left"]},
   "st-seen": {why: "K-77 の手順を、経験値の入る順（intro.done）で済ませる",
     patches: B("game/v4/story", "return row ? (0, level_1.stepProgress)(s, row) : null;",
       "return row ? { n: s.intro.done[ev] === undefined ? 0 : 1, need: 1 } : null;"),
     red: ["ST-3", "ST-4", "ST-5", "ST-6", "ST-7", "ST-8", "ST-12", "ST-13", "ST-14", "ST-15", "ST-16",
-      "ST-17", "ST-19", "ST-20", "ST-21", "ST-22", "ST-23"]},
+      "ST-17", "ST-19", "ST-20", "ST-21", "ST-22", "ST-23", "ST-left"]},
   "st-wait": {why: "待ちの締め切りを見ない",
     patches: B("game/v4/story", "if (at === null || now < at)", "if (at === null)"),
     red: ["ST-7"]},
@@ -1114,7 +1130,7 @@ const breaks = {
   "st-key": {why: "記録の鍵を手順の id だけにする（章を分けない）",
     patches: B("game/v4/story", "return `${ch.id}:${step}`;", "return step;"),
     /* パンの台所へ歩く手順が第3話の記録で済み、パンを通す見本が途中で断られる（第4話の市場も、パンの記録で済む） */
-    red: ["ST-3", "ST-5", "ST-7", "ST-8", "ST-10", "ST-11", "ST-12", "ST-14", "ST-17", "ST-20", "ST-21", "ST-22"]},
+    red: ["ST-3", "ST-5", "ST-7", "ST-8", "ST-10", "ST-11", "ST-12", "ST-14", "ST-17", "ST-20", "ST-21", "ST-22", "ST-left"]},
   "st-seal": {why: "章を終えた記録を書かない（手順から見て終えたかだけで読む形に戻す）",
     patches: B("game/v4/story", "const sealed = sealChapters(s, now);", "const sealed = [];"),
     // パンが並ぶのは第3話を終えた記録を見てから（決定の記録 0092）なので、ST-4 も赤くなる

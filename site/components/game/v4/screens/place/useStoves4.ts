@@ -46,7 +46,8 @@ export type Cook4 = {
   stoves: number;
   /** `got` は教わった順（0 が最初。台所の板の並びと最初の選びに使う） */
   recipes: { id: string; level: number; uses: Record<string, number>; can: number; got?: number }[];
-  shelf: { id: string; level: number; price: number }[];
+  /** レシピ屋に並ぶレシピ（`uses` は1品の材料。古い口は返さない） */
+  shelf: { id: string; level: number; price: number; uses?: Record<string, number> }[];
   row: { stove: number; play: CookPlay4 | null }[];
 };
 

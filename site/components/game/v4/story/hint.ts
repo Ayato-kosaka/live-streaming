@@ -45,6 +45,7 @@ export const NEED_AT: Readonly<Record<string, string>> = {
   shake: "揺する",
   dig: "掘る",
   trip: "旅で持ち帰る",
+  market: "市場で買う",
 };
 
 /**
@@ -60,7 +61,9 @@ export function whereOf(who: Who): string | null {
 }
 
 /**
- * 要る食材の数の1行（「小麦 1/2（売店で買う・拾う）、白インゲン豆 0/1（スコピエへの旅で持ち帰る）」）。そろったものは後ろへ。
+ * 要る食材の数の1行（「小麦 1/2（売店で買う・拾う）、白インゲン豆 0/1（スコピエへの旅で持ち帰る・市場で買う）」）。そろったものは後ろへ。
+ * 旅でしか採れない食材は、ほかの人が市場に出していることがあるので、市場も添える。その街にまだ行けない人には、市場を先に、
+ * 旅は行けるようになる旅歩きのレベルつきで言う（「旅で持ち帰る」だけでは、行けない街を探して乗り場で止まった）。
  * @param needs 口の `needs`
  * @param name 食材の名前
  * @param city 街の名前（その街への旅でだけ持ち帰る食材）
@@ -74,7 +77,10 @@ export function needsLine(needs: StepNow["needs"], name: (food: string) => strin
       const got = `${name(x.food)} ${Math.min(x.have, x.n)}/${x.n}`;
       if (x.have >= x.n) return `${got}（そろった）`;
       const c = x.city ? city?.(x.city) : null;
-      return `${got}（${x.at.map((a) => (a === "trip" && c ? `${c}への旅で持ち帰る` : NEED_AT[a] ?? a)).join("・")}）`;
+      const trip = `${x.level ? `旅歩きのレベル${x.level}で行ける${c ?? "街"}への` : c ? `${c}への` : ""}${NEED_AT.trip}`;
+      const at = x.at.map((a) => (a === "trip" ? trip : NEED_AT[a] ?? a));
+      if (x.at.includes("trip")) at.splice(x.level ? 0 : at.length, 0, NEED_AT.market);
+      return `${got}（${at.join("・")}）`;
     })
     .join("、");
 }

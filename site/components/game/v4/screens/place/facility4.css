@@ -111,6 +111,10 @@
 .pl4-pick-t { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
 .pl4-pick-t > b { overflow: hidden; font-size: 17px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
 .pl4-pick-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; font-weight: 700; }
+/* 買う前の材料（絵と数） */
+.pl4-uses { display: inline-flex; flex-wrap: wrap; gap: 2px 8px; }
+.pl4-uses > span { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 900; }
+.pl4-uses img { width: 22px; height: 22px; object-fit: contain; }
 .pl4-got { color: var(--u4-main); font-weight: 900; }
 .pl4-pick-do { display: flex; flex: none; gap: 6px; }
 .pl4-pick-do .u4-btn { padding: 0 16px; }

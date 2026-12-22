@@ -813,6 +813,11 @@ export type StoryStep4 = {
    * そろえるかが分からなかった。オーナー 2026-12-20。記録 #398）。足した欄で、前の画面は読まない
    */
   needs?: OwnNeed4[];
+  /**
+   * 買った中身の物語なら、終えるまでに残っている手順の数（いまの手順を含む）。「あと3つで作れる」と出すため
+   * （買った直後に「準備中」とだけ出て、いつ使えるのかが分からなかった。2026-12-22 の点検）
+   */
+  left?: number;
 };
 
 /** 品をそろえる手順の、要る食材1つ */
@@ -918,6 +923,7 @@ function stepView(s: Life4, ch: Chapter4): StoryStep4 | null {
     const needs = needsOf4(s, st);
     if (needs) out.needs = needs;
   }
+  if (ch.kind !== "main") out.left = ch.steps.length - ch.steps.indexOf(st);
   return out;
 }
 
