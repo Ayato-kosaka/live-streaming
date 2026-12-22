@@ -76,6 +76,8 @@ const SAY_TOL = Number(process.env.SAY_TOL || 2);
  * そのあと止まって待つ長さ（`F_STILL_MS`）
  */
 const F_MS = Number(process.env.F_MS || (process.env.BREAK ? 11000 : 14000));
+/** 「話す」が1度も出ないときに、寄るのを続ける長さの上限（ミリ秒） */
+const F_MAX_MS = 45000;
 const F_STILL_MS = Number(process.env.F_STILL_MS || 3000);
 /** 話せる近さ（`layout.ts` の TALK_REACH。縦は 1.4 倍に数える）。ここまで寄れたら「そばに居た」 */
 const TALK_REACH = 56;
@@ -660,7 +662,16 @@ async function run(ctx, view, plant) {
     await p.waitForTimeout(700);
     await p.evaluate((i) => window.__gameScene.mode("near", i), spots[0]);
     await p.waitForTimeout(1500);
-    const hasAct = await p.waitForSelector(".play-act", { state: "visible", timeout: 6000 }).then(() => true).catch(() => false);
+    /* 見えているかは、こちらから読みに行く。`waitForSelector` はページの描く間合いで見るので、1コマに1秒近く掛かる混んだ箱の
+       広い画面では、ボタンが出ているのに 6秒で「出ない」と言った（2026-12-22。16回のうち5回） */
+    let hasAct = false;
+    for (const t0 = Date.now(); !hasAct && Date.now() - t0 < 20000; ) {
+      hasAct = await p.evaluate(() => {
+        const e = document.querySelector(".play-act");
+        return !!e && getComputedStyle(e).visibility === "visible" && e.getBoundingClientRect().width > 4;
+      });
+      if (!hasAct) await p.waitForTimeout(300);
+    }
     if (hasAct) {
       const before = await R();
       await p.click(".play-act");
@@ -735,7 +746,8 @@ async function run(ctx, view, plant) {
       minQ = Infinity;
     }
     const t0 = Date.now();
-    while (Date.now() - t0 < F_MS) {
+    /* 混んだ箱では同じ秒数でも進む量が小さい（`holdWait` の注）。「話す」が出るまでは、長めに歩いて寄る */
+    while (Date.now() - t0 < F_MS || (!talkBtn && Date.now() - t0 < F_MAX_MS)) {
       const r = await look();
       if (!r || !r.best) {
         await p.waitForTimeout(300);
@@ -747,7 +759,7 @@ async function run(ctx, view, plant) {
       if (r.best.q > 0.6) dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "r" : "l") : dy > 0 ? "d" : "u";
       else dir = ["u", "r", "d", "l"][turn++ % 4];
       await p.keyboard.down(KEY[dir]);
-      await p.waitForTimeout(260);
+      await p.waitForTimeout(r.best.q > 1.5 ? 700 : 260);
       await p.keyboard.up(KEY[dir]);
     }
     const t1 = Date.now();
