@@ -44,6 +44,7 @@
  *   決めるボタンで**入れる**ことを対で見る
  */
 import { chromium } from "playwright-core";
+import { greetDone } from "./greet4.mjs";
 import { at, net, LOCAL } from "./islereachsite.mjs";
 import { ORIGIN } from "./prod.mjs";
 import { offline } from "./route.mjs";
@@ -456,6 +457,8 @@ async function enterNear(p) {
     null,
     { timeout: 60000 },
   );
+  /* 初めて来た人には案内鳥のあいさつが自動で始まり、そのあいだは歩けない（VU-42）。人と同じに閉じてから歩く */
+  await greetDone(p);
   await p.waitForTimeout(1200);
 }
 
