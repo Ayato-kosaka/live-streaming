@@ -667,9 +667,20 @@ async function run(ctx, view, plant) {
       await p.waitForTimeout(1500);
       const after = await R().catch(() => null);
       went = { in: !after || after.path !== before.path || after.sheet };
+    } else {
+      /* 出ないときは、何が居たかを残す（描き手の向き・足元・そばの住人・開いている板） */
+      note.noAct = await p.evaluate((id) => {
+        const sc = window.__gameScene;
+        const w = sc.where();
+        const st = sc.spots().find((s) => s.id === id);
+        const near = window.__gameCam.folk().map((f) => [f.icon, Math.round(Math.hypot(f.x - w.x, f.y - w.y))]).sort((a, b) => a[1] - b[1]).slice(0, 2);
+        const open = [...document.querySelectorAll(".st4-board, .st4-talk, .gt, .u4-full, .u4-panel, [role=dialog]")].map((e) => e.className).slice(0, 4);
+        const act = document.querySelector(".play-act");
+        return JSON.stringify({ id, focus: window.__game4?.focus() ?? null, view: document.querySelector(".gi-frame")?.dataset.view, where: [Math.round(w.x), Math.round(w.y)], stand: st && [Math.round(st.x), Math.round(st.y)], moving: window.__gameCam.get().moving, near, open, act: act && [act.textContent, getComputedStyle(act).visibility] });
+      }, spots[0]);
     }
   }
-  if (went === null) say.C.push("決めるボタンが出ない（建物の戸口に降りても出ていない）");
+  if (went === null) say.C.push(`決めるボタンが出ない（建物の戸口に降りても出ていない） ${note.noAct ?? ""}`);
   else if (!went.in) say.C.push("決めるボタンを押しても入れない");
   note.went = went === null ? "押せず" : went.in ? "入れた" : "入れず";
   /* 入ったあとは別の面・開いた板が残る。ここから先は開き直して、新しい状態で測る */
