@@ -29,10 +29,12 @@
  *
  * ## 測りかたの決め
  *
- * - **口の見本（`?gamemock=1`）で開く。** 見本の口は手元の配り（127.0.0.1・localhost）でだけ開く
- *   （`site/components/game/local.ts`）ので、本番を指しているときは測れず 2 で落ちる。
- *   歩く位置・カメラ・建物の画面の矩形は、見本の口のときだけ出る確かめの口
- *   （`window.__gameScene`・`window.__gameCam`。`PlayLayer.tsx`・`scene.ts`）から読む
+ * - **視聴者さんが歩く島（Ver.4 の島。`v4/Isle4.tsx`）を、ログインしていない人の姿（`?v4mock=guest`）で開く。**
+ *   2026-12-19 に全員の島が Ver.4 に替わったあとも、2026-12-22 まで `?gamemock=1`（前の版の島）を測っていて、
+ *   もう誰も歩かない島の赤を出していた（`docs/island-misses.md` #409）。台の口は手元の配り（127.0.0.1・localhost）で
+ *   だけ開く（`site/components/game/local.ts`）ので、本番を指しているときは測れず 2 で落ちる。
+ *   歩く位置・カメラ・建物の画面の矩形は、そのときだけ出る確かめの口（`window.__game4`・`window.__gameCam`。
+ *   `Isle4.tsx`・`scene.ts`）から読む。下の `HOOK` が、道具の中の名前（`__gameScene`）に合わせて渡す
  * - **押すのは実際の入力で。** ジョイスティックは台を押して離すまでを `mouse` で、矢印はキーで。
  *   確かめの口で位置を書き換えない（読むだけ。降りる所を決める `mode("near", 場所)` だけは使う）
  * - **覆われているかは、重なり順で見る。** 指を通す設定（`pointer-events: none`）の札は
@@ -109,7 +111,7 @@ const READ = `(() => {
     hx: hero.x, hy: hero.y, W: c.W, H: c.H, foot: c.foot, lift: c.lift, moving: !!c.moving,
     ox: world.left, oy: world.top,
     path: location.pathname,
-    sheet: !!document.querySelector(".play-sheets"),
+    sheet: !!document.querySelector(".play-sheets, .u4-full, .u4-panel"),
     talk: !!document.querySelector(".gt"),
     act: !!document.querySelector(".play-act"),
   };
@@ -236,7 +238,7 @@ const PLANT = {
   C: `(() => {
     document.addEventListener("click", (e) => {
       if (!e.target.closest || !e.target.closest(".gi-surface")) return;
-      window.__gameScene.walkTo("market", false);
+      window.__gameScene.mode("near", "market");
       history.pushState({}, "", "/about");
     }, true);
     return true;
@@ -351,7 +353,39 @@ const moved = (dir, a, b) =>
 
 const urlOf = (path) => {
   const u = at(path);
-  return u + (u.includes("?") ? "&" : "?") + "gamemock=1";
+  return u + (u.includes("?") ? "&" : "?") + "v4mock=guest";
+};
+/**
+ * ページの始めに置く。(1) この端末は前に Ver.4 の島を描いた（`v4/gate4.ts` の印。台の口には答えるサーバーが無いので、
+ * 印が無いと前の版へ落ちる） (2) Ver.4 の島の確かめの口（`__game4`）を、道具の中の名前で読めるようにする
+ */
+const HOOK = () => {
+  try {
+    localStorage.setItem("island-game:layer", "v4");
+  } catch {
+    /* 空のページ（about:blank）では置けない */
+  }
+  let shim = null;
+  let from = null;
+  Object.defineProperty(window, "__gameScene", {
+    configurable: true,
+    get() {
+      const g = window.__game4;
+      if (!g) return undefined;
+      if (from !== g) {
+        from = g;
+        shim = {
+          where: () => g.where(),
+          spots: () => g.spots(),
+          /* `near` は、いったん引いてから降ろすところまでを1つでやる。引くだけの回は何もしない */
+          mode: (m, at) => (m === "near" ? g.near(at) : undefined),
+          arrive: (id) => g.arrive(id),
+          folkIcons: () => g.folkIcons(),
+        };
+      }
+      return shim;
+    },
+  });
 };
 
 /**
@@ -690,7 +724,8 @@ async function run(ctx, view, plant) {
     if (seenF > 0) say.F.push(`住人のそばを歩いて待っただけで、押していないのに会話の板が ${seenF} 回開いた`);
     else if (waving > 0) say.F.push(`押していないのに、住人が会話の姿になった（${waving}/${looks} 回読んだうち）`);
     if (!looks) say.F.push("住人を読めない（__gameCam.folk が無い。測れていない）");
-    else if (!talkBtn) say.F.push(`住人の話せる近さまで寄れていない（近さの最小 ${Number.isFinite(minQ) ? minQ.toFixed(2) : "-"}。測れていない）`);
+    /* 歩けない（A が赤い）ときは、住人のそばへ寄れないので F は測れない。A の赤に任せて F は赤にしない（B と同じ） */
+    else if (!talkBtn && !weak.length) say.F.push(`住人の話せる近さまで寄れていない（近さの最小 ${Number.isFinite(minQ) ? minQ.toFixed(2) : "-"}。測れていない）`);
     /* 裏返し: 押していないのに開かないだけの緑は、会話が全部死んでいても緑。決めるボタンの「話す」を押せば開くことを見る */
     await shutTalk(p);
     if (talkBtn && !seenF) {
@@ -820,7 +855,7 @@ async function run(ctx, view, plant) {
 /* ---- 回す --------------------------------------------------------------- */
 
 if (!LOCAL) {
-  console.log(`！ ${ORIGIN} は手元の配りではない。口の見本（?gamemock=1）は 127.0.0.1・localhost でしか開かないので、測れない（site/components/game/local.ts）`);
+  console.log(`！ ${ORIGIN} は手元の配りではない。撮影の台（?v4mock=guest）は 127.0.0.1・localhost でしか開かないので、測れない（site/components/game/local.ts）`);
   console.log("  ORIGIN=http://127.0.0.1:<ポート> を渡す（書き出しを `python3 -m http.server` で配る）");
   process.exit(2);
 }
@@ -834,6 +869,7 @@ async function once(view, plant) {
   const ctx = await b.newContext({ viewport: { width: view.w, height: view.h }, deviceScaleFactor: 2 });
   await net(ctx);
   await offline(ctx);
+  await ctx.addInitScript(HOOK);
   /* 理由が読める長さで残す（押せないときの記録と、ページの中の数。`whyNoClick`） */
   const r = await run(ctx, view, plant).catch((e) => ({ skip: String(e).slice(0, 1400) }));
   await ctx.close();

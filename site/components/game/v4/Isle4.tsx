@@ -224,6 +224,10 @@ export type Game4Hook = {
   route: (to: string | readonly [number, number] | null) => void;
   /** 物語の層の決めるボタンを隠す（`StoryHost4.hideAction` と同じ口） */
   hideAction: (on: boolean) => void;
+  /** 着いたことにする（描き手の `onArrive` と同じ口。`folk:<住人>` で立ち話が始まる。歩ける島の見張り `islewalk.mjs` が使う） */
+  arrive: (id: string) => void;
+  /** 島にいる住人の絵の鍵 */
+  folkIcons: () => string[];
 };
 
 export default function Isle4(props: PlayProps & { first: unknown; mock: boolean }) {
@@ -1221,11 +1225,13 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       fresh: () => ({ ...freshRef.current }),
       route: (to) => routeTo(to),
       hideAction: (on) => setActionHidden(on),
+      arrive: (id) => arrive.current(id),
+      folkIcons: () => roster.map((f) => f.icon),
     };
     return () => {
       delete w.__game4;
     };
-  }, [mock, openBoard, geo, routeTo]);
+  }, [mock, openBoard, geo, routeTo, roster]);
   const focusRef = useRef(focus);
   focusRef.current = focus;
   const spotsRef = useRef(spots);
