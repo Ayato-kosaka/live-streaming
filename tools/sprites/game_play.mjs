@@ -44,12 +44,12 @@ env.VIDEOS = env.PLAY || (env.MODE === "long" ? "long" : "play,resume,continue")
 env.PLAY_CLOCK ||= "1";
 env.SCENES = "none";
 env.DEVICES ||= "phone";
-env.STATES ||= "new,existing,rich";
+env.STATES ||= "diag";
 env.ASSIST = "0";
 env.STRICT = "1";
 env.OUT ||= "out/game_play";
 /* 1本の上限（秒）。長い回は日をまたぐ分だけ長い */
-env.TUTORIAL_SEC ||= env.MODE === "long" ? "7000" : "2700";
+env.TUTORIAL_SEC ||= env.MODE === "long" ? "3000" : "2700";
 env.STALL_SEC ||= "40";
 
 const { main } = await import("./game_tour.mjs");

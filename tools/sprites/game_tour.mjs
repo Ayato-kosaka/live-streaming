@@ -193,6 +193,19 @@ export const STATES = [
    * 名所が建つまで進まない（VS-14）ので、第7話の終わりまでは通らない（待つ補足は `nolm` で確かめる）
    */
   {
+    id: "diag",
+    label: "検証: 第5話を終えて島民レベル4を待つ人",
+    from: "existing",
+    named: true,
+    async patch(doc, now) {
+      const { K } = await import(pathToFileURL(fromRoot("functions/src/game/v4/k.gen.ts")).href);
+      const t = now - 3_600_000;
+      const done = Object.fromEntries(["c1", "c2", "c3", "c4", "c5g", "dish:sufllaqe", "trip:skopje"].map((k) => [k, t]));
+      const idone = Object.fromEntries(K["K-77"].filter((x) => x.stage <= 3).map((x) => [x.ev, t]));
+      return { ...doc, bag: {}, coins: 200, recipes: [K["K-66"].recipe, "assassins-pasta"], hobbies: { gourmet: { at: t, by: "choice" } }, intro: { done: idone, seen: {} }, story: { done }, residentXp: 890 };
+    },
+  },
+  {
     id: "isle1",
     label: "新規（名所が1つ建った島）",
     named: true,
@@ -778,7 +791,7 @@ export const VIDEOS = [
     id: "long",
     /* 日をまたぐ長い回（毎晩・手で起こしたとき。PR では回さない）。時計を進めて日をまたぎ、デイリー依頼を画面の操作でこなす */
     label: "日をまたぐ長い回（新規。最初の会話から5つの趣味が全部開くまで）",
-    states: ["new"],
+    states: ["diag"],
     play: true,
     long: true,
     do: [["tutorial", "hobbies"]],
