@@ -3964,6 +3964,9 @@ async function textPlay(t, route) {
     if (s.gain) {
       await page.evaluate(() => document.querySelector(".u4-gain button.u4-btn")?.click()).catch(() => {});
       await sleep(700);
+      /* 祝いの札にさえぎられたメニューの項目は、もう一度押せる（祝いが2枚続くと、「島民レベル」を開く2回を使い切って止まった。
+         新規からの回 2026-12-22 run 51046520487） */
+      for (const k of [...tries.keys()]) if (k.startsWith("tile|")) tries.delete(k);
       did("祝いの札を閉じる");
       continue;
     }
@@ -4291,6 +4294,16 @@ async function textPlay(t, route) {
           await pressText(page, SEL.sheet, "cell", c.label);
           await sleep(800);
           did(`品「${c.label}」を選ぶ`);
+          continue;
+        }
+      }
+      /* 連れて歩く子を選ぶ（はじめは「ひとりで歩く」が選んである） */
+      if (sh.title === "着せ替え" && /連れて歩く/.test(bandText)) {
+        const kid = sh.cells.some((c) => c.on && /ひとりで歩く/.test(c.label)) ? sh.cells.find((c) => !c.on && !c.off) : null;
+        if (kid && tryOnce(`kid|${sk}`, 2)) {
+          await pressText(page, SEL.sheet, "cell", kid.label);
+          await sleep(1200);
+          did(`連れて歩く子「${kid.label}」を選ぶ`);
           continue;
         }
       }
