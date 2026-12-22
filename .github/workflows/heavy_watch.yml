@@ -170,9 +170,9 @@ jobs:
     # 141面を JS 切り／入りで2回ずつ開くぶん（`preclaim`）を足したので 25 → 35。
     # 日を進めた2枚めの書き出し（`datebake`）で 35 → 40（手元で書き出し 1分17秒
     # ＋ 突き合わせ 53秒。2026-10-14 実測）
-    # 60 → 90: 全部の step が緑の回（2026-12-13）が 59分24秒で、住人の絵を落とし直す回は 8分のびて 60分を越え、
+    # 60 → 100: 全部の step が緑の回（2026-12-13）が 59分24秒で、住人の絵を落とし直す回は 8分のびて 60分を越え、
     # 後ろの step が打ち切られる（2026-12-22 の回 51098359695。`docs/island-misses.md` #410）
-    timeout-minutes: 90
+    timeout-minutes: 100
 
     steps:
       - uses: actions/checkout@v5
@@ -390,7 +390,7 @@ jobs:
       # 長いので step に上限を置く。
       - name: 歩ける島の基本原則（四方・定位置・面が変わらない・字の場所・道具を覆わない）
         if: ${{ !cancelled() && steps.art.outcome == 'success' }}
-        timeout-minutes: 30
+        timeout-minutes: 40  # 30 → 40: 混んだ箱で対照8回と本物3面に 26分かかった（2026-12-22 の回 51120875274）
         run: |
           set -uo pipefail
           python3 -m http.server 4213 --directory site/.next-ci >/tmp/serve-iw.log 2>&1 &
