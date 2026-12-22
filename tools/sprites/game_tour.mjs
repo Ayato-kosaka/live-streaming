@@ -2432,6 +2432,17 @@ async function dailyRound(t, sec) {
   if (rec) rec.left = tasks.filter((x) => !x.done).map((x) => x.type);
   await advance(t, next - now);
   await sleep(2500);
+  /* 日が替わったことを口から読み直す（遊ぶ人がデイリー依頼の画面を開くのと同じ）。読み直さないと、最後の答え（`server.last()`）が
+     前の日のまま残り、済んだ依頼の日を何千回も繰り返した（字だけのプレイの長い回・名所写真家の道 2026-12-22。4724回） */
+  if (server.last()?.daily?.day === day) {
+    await op(t, ["tile", "daily"]).catch(() => {});
+    await sleep(1500);
+    await op(t, ["close"]).catch(() => {});
+    if (server.last()?.daily?.day === day) {
+      await page.reload({ waitUntil: "domcontentloaded" }).catch(() => {});
+      await sleep(4000);
+    }
+  }
   return "日の切れ目まで進めた";
 }
 
