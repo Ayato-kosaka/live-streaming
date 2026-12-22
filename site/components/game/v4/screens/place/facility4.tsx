@@ -97,6 +97,7 @@ export function PlaceScreen4({
   help,
   coins,
   main,
+  hero = true,
   onBack,
   children,
 }: {
@@ -105,6 +106,8 @@ export function PlaceScreen4({
   help?: Help4Id;
   coins?: number;
   main?: ReactNode;
+  /** 上の施設のイラスト。画面の側が施設の絵を自分の場面に描くときだけ false（ペットの家の「うちの子」） */
+  hero?: boolean;
   onBack: () => void;
   children: ReactNode;
 }) {
@@ -122,9 +125,11 @@ export function PlaceScreen4({
   return (
     <FullScreen4 title={title} onBack={onBack} help={head} id={`place-${place}`}>
       <div className="pl4" data-place={place}>
-        <div className="pl4-hero" aria-hidden="true">
-          {art ? <img src={art} alt="" draggable={false} /> : null}
-        </div>
+        {hero ? (
+          <div className="pl4-hero" aria-hidden="true">
+            {art ? <img src={art} alt="" draggable={false} /> : null}
+          </div>
+        ) : null}
         {children}
       </div>
       {main ? <div className="pl4-foot">{main}</div> : null}
