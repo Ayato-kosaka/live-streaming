@@ -190,9 +190,10 @@ def beat_ring(cv, x, y, age, k=1.0, r0=60, r1=620, dur=0.7, squash=0.42, col=Non
     cv.emit((band[..., None] * col).astype(np.float32))
 
 
-def reveal_ring(back, front, kit, T, t0, tint=RED, seed=78):
-    """キャラ絵が出る瞬間: 真ん中の後ろから金の輪と、ふちの星（12月と同じ）"""
-    rv = (T - t0) / 0.7
+def reveal_ring(back, front, kit, T, t0, tint=RED, seed=78, dur=0.6):
+    """キャラ絵が出る瞬間: 真ん中の後ろから金の輪と、ふちの星。登場の動画の中で消えきるよう、dur は INTRO - REVEAL 以下に
+    （12月は輪が残ったまま滞在に替わり、1コマで消えていた）"""
+    rv = (T - t0) / dur
     if 0 <= rv < 1:
         yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
         rr = 110 + 300 * ease_out(rv)
@@ -201,13 +202,13 @@ def reveal_ring(back, front, kit, T, t0, tint=RED, seed=78):
         back.emit((band[..., None] * (GOLD * 1.1 + WHITE * 0.5 + tint * 0.25) * 1.2).astype(np.float32))
         glow(back, 360, 760, 220, GOLD * 0.7 + WHITE * 0.2, 0.6 * (1 - rv) ** 2)
     a = T - t0
-    if 0 <= a < 0.9:
+    if 0 <= a < dur:
         R = np.random.default_rng(seed)
         for k in range(26):
             ang = R.random() * 6.283
-            dist = 170 + 220 * ease_out(a / 0.9) * (0.6 + 0.4 * R.random())
+            dist = 170 + 220 * ease_out(a / dur) * (0.6 + 0.4 * R.random())
             fxv.stamp(front.L, kit.star["gold" if k % 3 else "white"], 360 + math.cos(ang) * dist * 0.9,
-                      760 + math.sin(ang) * dist * 1.05, 0.85 * (1 - a / 0.9) ** 1.5 * (0.5 + 0.5 * R.random()))
+                      760 + math.sin(ang) * dist * 1.05, 0.85 * (1 - a / dur) ** 1.5 * (0.5 + 0.5 * R.random()))
 
 
 class Motes:
@@ -248,7 +249,7 @@ class Poses:
             w, h = e["size"]
             x0, y0, x1, y1 = e["face"]
             self.p[name] = dict(art=ar, w=w, h=h, fw=(x1 - x0) / w, face=((x0 + x1) / 2 / w, (y0 + y1) / 2 / h),
-                                foot=(e["bottom"][0] / w, e["bottom"][1] / h))
+                                foot=(e["bottom"][0] / w, e["bottom"][1] / h), fh=(y1 - y0) / (x1 - x0))
 
     def at(self, name, face_w):
         q = self.p[name]
@@ -256,6 +257,13 @@ class Poses:
 
     def foot(self, name):
         return self.p[name]["foot"]
+
+
+def thud(T, t0, px, w=0.06):
+    """ドスン、と1回だけ沈む揺れ（px 下へ。w 秒で戻る）。画面を細かく震わせると、描き込みの多い背景の柄が
+    1秒に何度も画素をまたいで明滅に数えられる（段4 の1回目の焼きは、震わせたコマで箱の 4割以上だった）"""
+    a = T - t0
+    return px * (a / w) * math.exp(1 - a / w) if a > 0 else 0.0
 
 
 def hop(p, h):
