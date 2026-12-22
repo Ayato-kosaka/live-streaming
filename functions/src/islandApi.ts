@@ -53,6 +53,8 @@ import {handleAlertLog} from "./alertLog";
    **Cloud Logging に1行書くだけで、Firestore には書かない**（1日の枠の
    `takeQuota` だけ借りる）。uid は合言葉からだけ読む（`verifiedUid` を渡す）。 */
 import {handleClientLog} from "./clientLog";
+/* 1日の回数を1つ数える中身（`takeQuota`）。島のくらしの口だけ、数えられなかったときに通す */
+import {countOne, type QuotaDb} from "./quota";
 /* 締め切った宛先の表(#225)。**島の表（`site/content/themes.ts`）の写し**で、
    `functions/tools/shutthemes.mjs` が組み立てる。手で直さない。 */
 import {SHUT_THEMES} from "./shutThemes";
@@ -1184,27 +1186,24 @@ const isCid = (v: unknown): boolean =>
  * @param {string} cid ブラウザが持つ端末ID
  * @param {string} kind 種別(idea / note)
  * @param {number} limit 1日あたりの上限
+ * @param {boolean} onFail 数えられなかったときの答え（ふだんは断る）
  * @return {Promise<boolean>} 上限内なら true
  */
 async function takeQuota(
   cid: string,
   kind: string,
   limit: number,
+  onFail = false,
 ): Promise<boolean> {
-  const ref = RATE.doc(`${kind}_${today()}_${cid}`);
-  try {
-    return await db.runTransaction(async (tx) => {
-      const snap = await tx.get(ref);
-      const n = (snap.exists ? (snap.data()?.n as number) : 0) ?? 0;
-      if (n >= limit) return false;
-      const at = Date.now();
-      tx.set(ref, {n: n + 1, kind, day: today(), updatedAt: at}, {merge: true});
-      return true;
-    });
-  } catch (e) {
-    logger.error("takeQuota failed", e);
-    return false;
-  }
+  const day = today();
+  return countOne(
+    db as unknown as QuotaDb,
+    RATE.doc(`${kind}_${day}_${cid}`),
+    {kind, day},
+    limit,
+    onFail,
+    (e) => logger.error("takeQuota failed", e),
+  );
 }
 
 /**
@@ -2893,7 +2892,9 @@ export const islandApi = onRequest(
             {
               whoIs,
               ownerUid,
-              takeQuota,
+              /* 数えられなかっただけで遊びを断らない（決定の記録 0106） */
+              takeQuota: (who, kind, limit) =>
+                takeQuota(who, kind, limit, true),
               syncHeld: syncHeldDish,
               hasCharacter,
               walkPass,
