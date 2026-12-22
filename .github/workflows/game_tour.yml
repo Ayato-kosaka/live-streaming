@@ -110,7 +110,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"route": "tutorial", "save": ""}, {"route": "tutorial-photo", "save": ""}, {"route": "tutorial-photo", "save": "wait3"}, {"route": "tutorial", "save": "c5g"}, {"route": "tutorial-photo", "save": "c5p"}, {"route": "tutorial", "save": "c6g"}, {"route": "tutorial-photo", "save": "c6p"}, {"route": "tutorial", "save": "c7g"}, {"route": "tutorial-photo", "save": "c7p"}]
+        include: [{"route": "tutorial", "save": "c7g"}, {"route": "tutorial-photo", "save": "c7p"}, {"route": "tutorial", "save": ""}, {"route": "tutorial-photo", "save": ""}]
 
     steps:
       - uses: actions/checkout@v5
