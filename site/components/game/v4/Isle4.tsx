@@ -112,7 +112,6 @@ import { useNotices4 } from "./ui/notice";
 import { GOAL4, plot4, routeAfterSpots4, routing4, storyOp4 } from "./host4";
 import Quiet from "./Quiet";
 import dynamic from "next/dynamic";
-import { retryImport } from "../retry";
 import { PurseBand4, usePurse4 } from "./purse4";
 import { useFresh4 } from "./useFresh4";
 import { WALK_ISLAND4, walkMark4, wearOf4, type WearIn4 } from "./walk4";
@@ -172,7 +171,7 @@ const TITLE: Partial<Record<Board4, string>> = {
 };
 
 /** アルバム（一歩ごとの思い出の中身を抱えるので、開いたときに別の束で読む。VS-4-1） */
-const Album4 = dynamic(() => retryImport(() => import("./story/Album4")), { ssr: false });
+const Album4 = dynamic(() => import("./story/Album4"), { ssr: false });
 
 /** 自分で見出しと枠を持つ画面（`screens/`。全画面と世界を残す板。施設の画面は `screens/place/`） */
 const SCREENS4: ReadonlySet<Board4> = new Set<Board4>(["level", "daily", "bag", "route", "wear", "store", "market", "cook", "recipe", "travel", "gourmet", "photo", "pet", "album"]);

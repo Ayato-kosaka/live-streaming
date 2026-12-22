@@ -11,12 +11,11 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { retryImport } from "../../retry";
 import type { Board4 } from "../slot4";
 import type { StoryNow } from "./aim";
 import { movedOf, type Moment4 } from "./moments";
 
-const load = () => retryImport(() => import("./momentPack"));
+const load = () => import("./momentPack");
 /** 板の上に出してよい施設（1回で済む買い物の板） */
 const OVER: ReadonlySet<Board4> = new Set<Board4>(["store", "recipe"]);
 /** 板の返事（コインの動き・知らせ）を見せてから出すまで */
