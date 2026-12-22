@@ -14,6 +14,7 @@
 
 import { COOKING, actOf, aimOf, bandStep, kindOf, type Aim, type Here, type StepNow, type StoryNow } from "./aim";
 import { stepOf } from "./items";
+import { sellRows4, type SellIn4 } from "../sell4";
 import { GATHER4, ISLAND4, placeOf } from "../district";
 
 /* ======================================================= 1. 島に行き先を持たない手順 */
@@ -159,6 +160,7 @@ export function storeStart(story: StoryNow | null | undefined, rows: readonly Se
   /* 物語の手順で売店の品を買わせない（物語の仕様 表3-1 の注「第3話の材料と第7話の売店は、寄るだけの手順」）。足りない材料は採集へ（`dishShort`） */
   const st = story ? bandStep(story) : null;
   if (st?.step === "k77:sellShop") return { tab: "sell", pick: (rows.find((r) => r.kind === "dish") ?? rows[0])?.key ?? null };
+  if (st?.step === "k77:lack:sell") return { tab: "sell", pick: (rows.find((r) => r.kind === "dish") ?? rows[0])?.key ?? null };
   if (st?.step === "k77:sellMedia") return { tab: "sell", pick: rows.find((r) => r.kind === "media")?.key ?? null };
   return { tab: "buy", pick: null };
 }
@@ -783,4 +785,94 @@ export function petLead(story: StoryNow | null | undefined, pet: PetNow | null |
   const st = story ? bandStep(story) : null;
   if (!story || st?.step !== "k77:petCare" || !pet || pet.pets.length) return null;
   return story.open.find((x) => x.chapter.startsWith("pet:")) ?? null;
+}
+
+/**
+ * 帯の手順の代わりに物語の続きの手順（布を外した名所・買った行き先・迎えた子の物語）を指すあいだの、物語の欄。決めるボタンを
+ * 借りる判断もその手順を帯の手順として見る（追う物語を選んでいても、物が無くて先にすることを指していても、続きの手順が先）
+ * @param story 物語の欄
+ * @param next 続きの手順（無ければ null）
+ * @return 物語の欄
+ */
+export function ledStory<S extends StoryNow>(story: S | null, next: StepNow | null | undefined): S | null {
+  return story && next ? { ...story, lack: { st: next, why: "" } } : story;
+}
+
+/* ======================================================= 11. 物が無くて、帯の手順ができないとき（VU-67） */
+
+/** 口の欄のうち、ここが読む所（`api4.ts` の `View4`。読み込みの順でどれが無くてもよい） */
+export type LackView = SellIn4 & {
+  coins?: number;
+  bag?: { items: readonly { tab: string; n: number }[] } | null;
+  hobbies?: readonly { id: string; open: boolean }[] | null;
+  edit?: { media: readonly { n: number }[] } | null;
+  shelf?: { cook: readonly { price: number }[]; travel: readonly { price: number }[] } | null;
+  travel?: TravelNow | null;
+  pet?: { price: number | null } | null;
+};
+
+/** 棚のいちばん安い値（空なら 0。売り切れは帯の手順のまま） */
+const cheap = (rows: readonly { price: number }[] | null | undefined) => (rows?.length ? Math.min(...rows.map((r) => r.price)) : 0);
+
+/**
+ * 帯の手順に要る物が手もとに無いなら、先にすること1つ（あれば null）。何が無いか（`why`）を添える
+ * @param st 手順
+ * @param v 口の欄
+ * @return 先にする手順と、足りないもの
+ */
+function lackOf(st: StepNow, v: LackView): { step: string; chapter?: string; why: string } | null {
+  /** コインが足りなければ、売店で売る */
+  const coin = (price: number | null | undefined, what: string) => {
+    const n = (price ?? 0) - (v.coins ?? Infinity);
+    return n > 0 ? { step: "k77:lack:sell", why: `${what}コインが、あと${n}足りません` } : null;
+  };
+  /** 素材が無ければ、店で食べる（必ず動画の素材が1つ手に入る）。美食家が開いていない人は名所を撮る */
+  const media = (what: string) => {
+    if (!v.edit || v.edit.media.some((x) => x.n > 0)) return null;
+    const dine = !!v.hobbies?.find((h) => h.id === "gourmet")?.open;
+    return { ...(dine ? { step: "k77:lack:dine" } : { step: "k77:media1", chapter: "c5p" }), why: `${what}素材が、手もとにありません` };
+  };
+  switch (st.step) {
+    case "k77:eat":
+      return v.bag && !v.bag.items.some((x) => x.tab === "dish" && x.n > 0) ? { step: "k77:cook", why: "食べる料理が、手もとにありません" } : null;
+    case "k77:enqueue":
+      return media("編集所に入れる");
+    case "k77:sellMedia":
+      return media("売る");
+    case "k77:sellShop":
+    case "k77:lack:sell":
+      return v.cook && v.shop && !sellRows4(v).length ? { step: "k77:lack:pick", why: "売れるものが、手もとにありません" } : null;
+    case "k77:buyRecipe":
+      return coin(cheap(v.shelf?.cook), "レシピを買う");
+    case "k77:trip2city":
+      return v.travel && v.travel.cities.filter((c) => c.open).length < 2 ? coin(cheap(v.shelf?.travel), "行き先を買う") : null;
+    case "k77:adoptPet":
+      return coin(v.pet?.price, "ペットを迎える");
+    default:
+      return null;
+  }
+}
+
+/**
+ * **物が無くてできない帯の手順を、先にすることに替える**（VU-67）。料理を売り切った人の「自分の分も食べて」、素材を売った人の
+ * 「編集所に素材を入れる」、コインの無い人の「レシピを1つ買う」は、指す場所へ行っても何もできず、次に何をするかも出なかった
+ * （記録 #409）。帯・印・決めるボタン・「いまやること」・売店の最初の札が同じ1つを指すよう、島の画面が物語の欄に1回だけ足す
+ * @param story 物語の欄（追う物語を当てたあと。`follow.ts` の `withFollow`）
+ * @param v 口の欄
+ * @return 物語の欄（替えるものが無ければそのまま）
+ */
+export function withLack<S extends StoryNow>(story: S | null | undefined, v: LackView | null | undefined): S | null {
+  if (!story || !v) return story ?? null;
+  const st0 = bandStep(story);
+  if (!st0) return story;
+  let st = st0;
+  let why = "";
+  /* 先にすることにも物が要ることがある（コインが無い → 売る → 売れるものが無い → 拾う） */
+  for (let i = 0; i < 3; i++) {
+    const next = lackOf(st, v);
+    if (!next) break;
+    why ||= next.why;
+    st = { chapter: next.chapter ?? st0.chapter, step: next.step, until: null };
+  }
+  return st === st0 ? story : { ...story, lack: { st, why } };
 }
