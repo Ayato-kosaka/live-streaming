@@ -41,7 +41,7 @@ def main() -> int:
             print("  " + x)
         bad += 1
     key = "ferris-wheel:built"
-    for tier, name in (("lo", "小さい写し"), ("md", "中くらいの写し")):
+    for tier, name in (("xs", "極小の写し"), ("lo", "小さい写し"), ("md", "中くらいの写し")):
         art = json.loads(ART.read_text(encoding="utf-8"))
         if not art.get(key, {}).get(tier):
             print(f"::error::対照に使う {key} の{name}が無い")
@@ -54,7 +54,7 @@ def main() -> int:
                 print(f"::error::対照: {name}の指紋をずらした目録で --check が落ちない（確かめが効いていない）")
                 bad += 1
     if not bad:
-        print("ok 建物の絵の小さい写し・中くらいの写しは、いまの元の絵から焼かれている（対照も2つとも落ちる）")
+        print("ok 建物の絵の極小・小さい・中くらいの写しは、いまの元の絵から焼かれている（対照も3つとも落ちる）")
     return 1 if bad else 0
 
 

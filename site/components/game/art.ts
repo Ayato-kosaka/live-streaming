@@ -45,6 +45,7 @@ type Entry = {
   state?: string;
   provisional?: boolean;
   k?: number;
+  xs?: { src: string; w: number; h: number };
   lo?: { src: string; w: number; h: number };
   md?: { src: string; w: number; h: number };
 };
@@ -66,6 +67,23 @@ for (const e of Object.values(GAME)) if (e.src && e.md?.src && !MD.has(e.src)) M
  * 元の絵ではなくこれに差し替える（元の絵は開くと1枚 31〜42MB で、スマホで近景を歩くと落ちた。#375・G-156）
  */
 export const mdOf = (src: string) => MD.get(src) ?? null;
+/** 絵の道 → 極小の写し（1単位 1.6px）の道と、元の絵の 1px に対する画素の割合 */
+const XS = new Map<string, { src: string; f: number }>();
+for (const e of Object.values(GAME)) if (e.src && e.xs?.src && !XS.has(e.src)) XS.set(e.src, { src: e.xs.src, f: e.xs.w / e.w });
+/**
+ * 中くらいの写し（1単位 5px）で足りるとみなす、映る細かさとの比。スマホ（横幅 440px まで・画素比 2）の近景は
+ * 写しの 1.1〜1.25倍の細かさで映すが、その拡大は見分けがつかない。足りない端末（PC の画素比 2・タブレット）は元の絵
+ */
+export const MD_SLACK = 1.25;
+/** 中くらいの写しの細かさ（1単位あたりの px。`tools/game/art_lo.py` の `MD_PPU`） */
+const MD_PPU = 5;
+/**
+ * 描き手がはじめに読む写し（写しの無い絵は null）。`pxMax` は近景でワールド1単位が画面の何画素になるか。
+ * 近景が中くらいの写しで足りる端末（スマホ）は極小の写しから始める——引きと見わたすはこれで足り、近景のカメラの周りは
+ * 差し替わる。Ver.4 の島は建物が 33枚あり、小さい写しでも全部開くと 78MB になる（記録 #409）。
+ * 足りない端末（PC・タブレット）は近景に入る建物が多く、差し替える枚数の上限を越えるので、小さい写しから
+ */
+export const baseOf = (src: string, pxMax: number) => (pxMax <= MD_PPU * MD_SLACK ? XS.get(src) : undefined) ?? LO.get(src) ?? null;
 /** 板・一覧に出す建物の絵の道（背 210px までの枠なので、写しで足りる）。写しの無い絵は元の道 */
 export const smallSrc = (src: string) => LO.get(src)?.src ?? src;
 const META = SPRITE_META as Record<string, { w: number; h: number; ox: number; oy: number; ow: number; oh: number }>;

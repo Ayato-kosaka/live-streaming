@@ -8,6 +8,10 @@
 中くらいの写し（`md`）、足りない端末（PC・タブレット）では元の絵。元の絵を開くと1枚 31〜42MB になり、スマホで
 近景を歩くと描くプロセスが落ちた（#375・G-156）
 
+**スマホがはじめに読むのは、もう一段小さい写し（`xs`。1単位 `XS_PPU` px）。** Ver.4 の島は建物が 33枚に増え、`lo` だけで
+開くと 78MB になって記憶の予算を超えた（#944・記録 #409）。スマホの引き（1単位 0.3px）と見わたす（1.6px）は `xs` で足り、
+近景のカメラの周りは `md` に差し替わるので、映る細かさは変わらない
+
 - 写すのは `site/public/game/{house,facility,plot}/` の絵のうち、長い辺が `MIN_SIDE` px を超えるもの
   （1単位 10px の建物の絵。古い端末の絵の上限 2048px を越える）。屋台や小物の小さい絵は写さない
 - 写しは `site/public/game/<lo|md>/<元と同じ置き場>/<元と同じ名>.webp`。縮める割合は `LO_PPU`（`MD_PPU`）÷
@@ -44,10 +48,49 @@ DIRS = ("/game/house/", "/game/facility/", "/game/plot/")
 LO_PPU = 2.5
 #: 中くらいの写しの細かさ。スマホの近景（画面の横幅 390px・画素比 2 で 1単位 5px）にちょうど足りる。開くと元の絵の 1/4
 MD_PPU = 5.0
+#: いちばん小さい写しの細かさ。スマホの「見わたす」（1単位 1.6px）にちょうど足りる
+XS_PPU = 1.6
 #: 写しの段（目録の鍵 → 細かさ・置き場）
-TIERS = {"lo": (LO_PPU, "/game/lo/"), "md": (MD_PPU, "/game/md/")}
+TIERS = {"xs": (XS_PPU, "/game/xs/"), "lo": (LO_PPU, "/game/lo/"), "md": (MD_PPU, "/game/md/")}
 #: これより長い辺を持つ絵だけ写す
 MIN_SIDE = 2048
+#: 長い辺は `MIN_SIDE` 以下でも、建物と同じ扱いで写す絵（1単位 10px 前後で描かれ、開くと1枚 5〜15MB）
+ALSO = ("/game/facility/gazebo.webp", "/game/facility/city-wall.webp")
+#: 建物ではない置き物で、島に映る大きさより細かすぎる絵 → その絵の、島での細かさ（1単位あたりの px。Ver.4 の島の背から
+#: 出した値）。`md` だけを焼き、描き手は足りる端末（スマホ）でだけ元の絵の代わりに読む（足りるかは描き手が見る。ここの数が
+#: 古くなっても、重くなるだけで粗くは映らない）
+PROPS = {
+    "/game/prop/gather-olive-ripe.webp": 15.0,
+    "/game/prop/gather-olive-idle.webp": 14.9,
+    "/game/prop/gather-mill-idle.webp": 13.6,
+    "/game/prop/gather-mill-ripe.webp": 13.6,
+    "/game/stove/stove-1-open.webp": 10.0,
+    "/game/stove/stove-1-closed.webp": 10.1,
+    "/game/facility/errand-post.webp": 9.5,
+    "/game/prop/eatery-bazaar.webp": 8.8,
+    "/game/prop/eatery-newtown.webp": 8.1,
+    "/game/prop/eatery-oldtown.webp": 8.1,
+    "/game/prop/gather-rack-idle.webp": 8.2,
+    "/game/prop/gather-rack-ripe.webp": 8.2,
+    "/game/prop/gather-hive-ripe.webp": 8.2,
+    "/game/prop/gather-hive-idle.webp": 8.2,
+    "/game/prop/gather-spice-ripe.webp": 8.2,
+    "/game/prop/gather-spice-idle.webp": 8.2,
+    **{
+        f"/game/prop/{n}.webp": 7.8
+        for n in (
+            "crop-tomato-ripe",
+            "crop-tomato-grow",
+            "crop-paprika-ripe",
+            "crop-paprika-grow",
+            "crop-potato-ripe",
+            "crop-carrot-ripe",
+            "crop-onion-ripe",
+            "crop-garlic-ripe",
+            "farm-plot-empty",
+        )
+    },
+}
 #: webp の質（色・透明度）。写しは引きで 1単位 1px 前後に縮めて映すので、元の絵（q70〜85）より下げても見分けが付かない。
 #: 観覧車の細い輻（や）のように透明の所が多い絵は透明度の層が重さの半分を占めるので、透明度も同じ帯に下げる
 QUALITY = 70
@@ -67,7 +110,12 @@ def digest(path: Path) -> str:
 
 def wants_lo(e: dict) -> bool:
     s = e.get("src") or ""
-    return s.startswith(DIRS) and max(e.get("w", 0), e.get("h", 0)) > MIN_SIDE
+    return s in ALSO or (s.startswith(DIRS) and max(e.get("w", 0), e.get("h", 0)) > MIN_SIDE)
+
+
+def tiers_of(src: str) -> tuple[str, ...]:
+    """その絵に焼く段。写さない絵は空"""
+    return ("md",) if src in PROPS else tuple(TIERS)
 
 
 def tier_src(tier: str, src: str) -> str:
@@ -94,11 +142,11 @@ def main() -> int:
     art = json.loads(a.art.read_text(encoding="utf-8"))
     by_src: dict[str, list[str]] = {}
     for k, e in art.items():
-        if wants_lo(e):
+        want = wants_lo(e) or e.get("src") in PROPS
+        if want:
             by_src.setdefault(e["src"], []).append(k)
-            continue
         for tier in TIERS:
-            if tier in e:
+            if tier in e and not (want and tier in tiers_of(e["src"])):
                 if a.check:
                     print(f"余り: {k} は写さない絵なのに {tier} を持つ")
                 else:
@@ -117,8 +165,11 @@ def main() -> int:
         of = digest(path)
         row = [src, e0["w"], e0["h"], path.stat().st_size]
         total["hi"] += row[-1]
-        for tier, (tppu, _) in TIERS.items():
-            f = tppu / ppu
+        for tier in TIERS:
+            if tier not in tiers_of(src):
+                row += ["—", 0]
+                continue
+            f = TIERS[tier][0] / PROPS.get(src, ppu)
             w, h = max(1, round(e0["w"] * f)), max(1, round(e0["h"] * f))
             want = {"src": tier_src(tier, src), "w": w, "h": h, "of": of}
             out = PUB / want["src"].lstrip("/")
@@ -138,7 +189,7 @@ def main() -> int:
         rows.append(row)
 
     for tier, (_, tdir) in TIERS.items():
-        used = {tier_src(tier, s) for s in by_src}
+        used = {tier_src(tier, s) for s in by_src if tier in tiers_of(s)}
         root = PUB / tdir.strip("/")
         for p in sorted(root.rglob("*.webp")) if root.is_dir() else []:
             rel = "/" + p.relative_to(PUB).as_posix()
@@ -152,12 +203,12 @@ def main() -> int:
     if not a.check:
         ART.write_text(json.dumps(dict(sorted(art.items())), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
-    print("\n| 元の絵 | 元（px） | 元（KB） | 小（px） | 小（KB） | 中（px） | 中（KB） |")
-    print("| --- | --- | --- | --- | --- | --- | --- |")
-    for src, w0, h0, hi, lo_wh, lo, md_wh, md in rows:
-        print(f"| {src} | {w0}×{h0} | {hi // 1024} | {lo_wh} | {lo // 1024} | {md_wh} | {md // 1024} |")
+    print("\n| 元の絵 | 元（px） | 元（KB） | 極小（px） | 極小（KB） | 小（px） | 小（KB） | 中（px） | 中（KB） |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    for src, w0, h0, hi, xs_wh, xs, lo_wh, lo, md_wh, md in rows:
+        print(f"| {src} | {w0}×{h0} | {hi // 1024} | {xs_wh} | {xs // 1024} | {lo_wh} | {lo // 1024} | {md_wh} | {md // 1024} |")
     print(
-        f"\n{len(rows)}枚: 元 {total['hi'] / 1e6:.1f}MB → 小さい写し {total['lo'] / 1e6:.2f}MB（1単位 {LO_PPU}px）"
+        f"\n{len(rows)}枚: 元 {total['hi'] / 1e6:.1f}MB → 極小の写し {total['xs'] / 1e6:.2f}MB（1単位 {XS_PPU}px）・小さい写し {total['lo'] / 1e6:.2f}MB（1単位 {LO_PPU}px）"
         f"・中くらいの写し {total['md'] / 1e6:.2f}MB（1単位 {MD_PPU}px）"
     )
     if a.check:
