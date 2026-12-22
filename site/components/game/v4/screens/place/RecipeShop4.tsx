@@ -26,7 +26,7 @@ import { dishPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { eateryOf } from "./fields4";
 import { EATS4, PLACES4 } from "../../district";
-import { Bought4, PickBar4, PlaceScreen4, Price4, useAct4, type PlaceProps4 } from "./facility4";
+import { Bought4, CellName4, PickBar4, PlaceScreen4, Price4, useAct4, type PlaceProps4 } from "./facility4";
 import { cityArt4, foodName4 } from "./look4";
 import { cookOf4 } from "./useStoves4";
 
@@ -164,7 +164,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
   ) : null;
 
   return (
-    <PlaceScreen4 place="recipe" title="レシピ屋" help="cook" coins={view.coins} onBack={onBack} main={main}>
+    <PlaceScreen4 place="recipe" title="レシピ屋" help="recipe" coins={view.coins} onBack={onBack} main={main}>
       {!shelves.length ? (
         <p className="pl4-empty">島民レベルが上がると、レシピが買えるよ</p>
       ) : (
@@ -191,6 +191,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
                       selected={pick?.kind === r.kind && pick.id === r.id}
                       onClick={() => (setGot(null), setPick({ kind: r.kind, id: r.id }))}
                     />
+                    <CellName4 name={r.name} />
                     <Price4 n={r.price} />
                   </li>
                 ))}

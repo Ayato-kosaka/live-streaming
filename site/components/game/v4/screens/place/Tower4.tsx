@@ -33,7 +33,7 @@ const WHY: Record<string, string> = {
   "no-landmark": "まだ、遠くに何も見えません。",
   "no-chance": "天候が悪くて、いまはよく見えません。",
 };
-const whyOf = (why: string) => WHY[why] ?? whyPlace4(why);
+const whyOf = (why: string) => WHY[why] ?? whyPlace4(why, "photo.shoot");
 
 /** 1回撮ったときの一言 */
 const SHOT_WORD = (star: number | null) => (star === null ? "ぶれた…" : star >= 5 ? "ぴったり！" : star >= 3 ? "いい感じ！" : "とれた");
@@ -318,7 +318,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
           </button>
         ) : null}
         {phase === "shoot" || phase === "hold" ? (
-          <button type="button" className="tw4-shutter" onPointerDown={(e) => void shoot(e)} aria-label="撮る" disabled={phase !== "shoot"}>
+          <button type="button" className="tw4-shutter" onPointerDown={(e) => void shoot(e)} onClick={(e) => e.detail === 0 && void shoot(e)} aria-label="撮る" disabled={phase !== "shoot"}>
             <span />
           </button>
         ) : null}

@@ -24,6 +24,7 @@ import type { BagItem4, Body4, Received4, Ride4 } from "../../api4";
 import { boostLine, boostOf } from "../../Boost";
 import { boughtOf } from "../../story/bought";
 import { ItemCell4 } from "../../ui/ItemCell4";
+import { Reading4 } from "../../ui/layer4";
 import { itemLook4 } from "../table4";
 import Hurry4 from "./Hurry4";
 import { Bought4, Lock4, PlaceScreen4, useAct4, type PlaceProps4 } from "./facility4";
@@ -245,6 +246,7 @@ export default function Station4({ view, busy, send, notice, onBack }: PlaceProp
 
       {got ? (
         <>
+          <Reading4 />
           <div className="st4-got-scrim" onClick={() => setGot(null)} aria-hidden="true" />
           <div className="st4-got" role="dialog" aria-modal="true" aria-label="帰ってきた旅" data-got="trip">
             <h3>{cityOf(got.r.city)?.name ?? "旅"}から帰ってきた</h3>

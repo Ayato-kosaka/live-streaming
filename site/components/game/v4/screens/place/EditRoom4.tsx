@@ -25,9 +25,10 @@ import { placeOf } from "../../district";
 import type { Body4, Res4 } from "../../api4";
 import { boostLine, boostOf } from "../../Boost";
 import { ItemCell4 } from "../../ui/ItemCell4";
+import { Reading4 } from "../../ui/layer4";
 import { Stars4 } from "../../ui/state";
 import Hurry4 from "./Hurry4";
-import { PlaceScreen4, useAct4, type PlaceProps4 } from "./facility4";
+import { Count4x, PickBar4, PlaceScreen4, useAct4, type PlaceProps4 } from "./facility4";
 import { Badge4, Mark4 } from "./Marks4";
 import { FusenBand4, FusenDone4, FusenPad4, useFusenDests4, useFusenSeen4 } from "./Fusen4";
 import { TimeLeft4, useNow4 } from "./Time4";
@@ -56,6 +57,8 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
   const act = useAct4(send, notice);
   /** 入れる素材（鍵 → 本数） */
   const [sel, setSel] = useState<Record<string, number>>({});
+  /** いちばん後に押した素材（画面の下の帯で、本数を選ぶ1つ） */
+  const [last, setLast] = useState<string | null>(null);
   /** もどす素材（始まる前の1つ） */
   const [back, setBack] = useState<string | null>(null);
   /** 受け取った（乗り場の受け取りと同じ板） */
@@ -88,18 +91,37 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
   const media = e.media.filter((m) => photoOf(m));
   const chosen = Object.entries(sel).filter(([k, n]) => n > 0 && media.some((m) => m.key === k));
   const total = chosen.reduce((a, [, n]) => a + n, 0);
-  /* 選ぶ・外す（入れられる数を超えるときは、知らせで1行） */
-  const toggle = (key: string, have: number) => {
-    if (sel[key]) {
-      const rest = { ...sel };
-      delete rest[key];
-      setSel(rest);
-      return;
-    }
-    const n = Math.min(have, room - total);
-    if (n < 1) return notice({ text: "いまはこれ以上入れられません。仕上がってから、また入れてね。" });
-    setSel({ ...sel, [key]: n });
+  const cur = media.find((m) => m.key === last && sel[m.key]) ?? media.find((m) => sel[m.key]) ?? null;
+  /** 1つの素材に選べる数（持っている数と、入れられる残り） */
+  const most = (key: string, have: number) => Math.min(have, room - total + (sel[key] ?? 0));
+  const put = (key: string, n: number) => {
+    const rest = { ...sel };
+    delete rest[key];
+    setSel(n > 0 ? { ...rest, [key]: n } : rest);
   };
+  /* 押すたびに1本ふやす（前は持っている数をぜんぶ選び、1本だけ入れることができなかった）。減らす・ぜんぶは下の帯で */
+  const more = (key: string, have: number) => {
+    if (e.done.n) return notice({ text: "先に、仕上がったショートを受け取ろう" });
+    const n = (sel[key] ?? 0) + 1;
+    setLast(key);
+    if (n > have) return;
+    if (n > most(key, have)) return notice({ text: "いまはこれ以上入れられません。仕上がってから、また入れてね。" });
+    put(key, n);
+  };
+  /* 持っている素材を、入れられるだけ選ぶ（並びの順に） */
+  const pickAll = () => {
+    if (e.done.n) return notice({ text: "先に、仕上がったショートを受け取ろう" });
+    let left = room;
+    const out: Record<string, number> = {};
+    for (const m of media) {
+      const n = Math.min(m.n, left);
+      if (n > 0) out[m.key] = n;
+      left -= n;
+    }
+    setSel(out);
+    setLast(media[0]?.key ?? null);
+  };
+  const full = media.length > 0 && total >= Math.min(room, media.reduce((a, m) => a + m.n, 0));
   const add = async () => {
     if (!total) return;
     const r = await act({ type: "edit.add", items: Object.fromEntries(chosen) });
@@ -153,10 +175,24 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
   ) : media.length ? (
     <>
       {room < 1 ? <p className="pl4-foot-line">いまは編集でいっぱいです。仕上がったら、また入れてね</p> : null}
-      <button type="button" className="u4-btn" disabled={busy || !total} onClick={() => void add()}>
-        <Mark4 k="film" size={22} />
-        {total ? `編集に入れる（${total}本）` : "入れる素材を選んでね"}
-      </button>
+      {cur ? (
+        <PickBar4
+          art={photoOf(cur)}
+          name={cur.name}
+          sub={cur.kind === "video" ? "動画" : "写真"}
+          count={<Count4x n={sel[cur.key]} min={0} max={most(cur.key, cur.n)} all={cur.n > 1} onChange={(n) => put(cur.key, n)} />}
+          action={
+            <button type="button" className="u4-btn" disabled={busy} onClick={() => void add()}>
+              {`${total}本を編集に入れる`}
+            </button>
+          }
+        />
+      ) : (
+        <button type="button" className="u4-btn" disabled>
+          <Mark4 k="film" size={22} />
+          入れる素材を選んでね
+        </button>
+      )}
     </>
   ) : null;
 
@@ -231,12 +267,27 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
         </>
       ) : null}
 
-      <h3 className="pl4-h">素材</h3>
+      <h3 className="pl4-h">
+        素材
+        {media.length && room > 0 ? (
+          <button type="button" className="er4-all" aria-pressed={full} onClick={() => (full ? setSel({}) : pickAll())}>
+            {full ? "選びなおす" : "ぜんぶ選ぶ"}
+          </button>
+        ) : null}
+      </h3>
       {media.length ? (
         <ul className="u4-grid er4-media">
           {media.map((m) => (
             <li key={m.key} className="er4-cell">
-              <ItemCell4 art={photoOf(m)!} name={nameOf(m)} n={m.n} star={m.star} selected={!!sel[m.key]} onClick={() => toggle(m.key, m.n)} />
+              <ItemCell4 art={photoOf(m)!} name={nameOf(m)} n={m.n} star={m.star} selected={!!sel[m.key]} onClick={() => more(m.key, m.n)} />
+              {sel[m.key] ? (
+                <span className="er4-n" role="status" aria-label={`${sel[m.key]}本を入れる`}>
+                  <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+                    <path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  {sel[m.key]}
+                </span>
+              ) : null}
               <Badge4 k={m.kind === "video" ? "video" : "camera"} size={12} />
             </li>
           ))}
@@ -258,6 +309,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
       ) : null}
       {got ? (
         <>
+          <Reading4 />
           <div className="st4-got-scrim" onClick={() => setGot(null)} aria-hidden="true" />
           <div className="st4-got" role="dialog" aria-modal="true" aria-label="ショートが仕上がった" data-got="edit">
             <h3>ショートが仕上がった！</h3>

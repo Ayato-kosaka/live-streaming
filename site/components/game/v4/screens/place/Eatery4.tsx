@@ -27,6 +27,7 @@ import { gameSize } from "../../../art";
 import { EATS4, placeOf } from "../../district";
 import { useGameClock } from "../../ui";
 import type { Body4, Res4 } from "../../api4";
+import { brName4 } from "../../ui/ItemCell4";
 import { Meter4, Stars4 } from "../../ui/state";
 import { placeArt4 } from "../table4";
 import { boughtOf } from "../../story/bought";
@@ -41,7 +42,7 @@ const WHY: Record<string, string> = {
   seat: "その席は、いま準備中です。",
   gone: "その席のお店が替わりました。もう一度選んでね。",
 };
-const whyOf = (why: string) => WHY[why] ?? whyPlace4(why);
+const whyOf = (why: string) => WHY[why] ?? whyPlace4(why, "gourmet.answer");
 
 const KIND_WORD = { A: "料理の問題", B: "配信の問題" } as const;
 const RARITY_WORD = { common: null, uncommon: "やや珍しい", rare: "珍しい" } as const;
@@ -219,7 +220,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
                   >
                     <img src={d.photo} alt="" width={56} height={56} loading="lazy" draggable={false} />
                     <span>
-                      <b>{d.name}</b>
+                      <b>{brName4(d.name)}</b>
                       <small>{d.streetName}</small>
                       <em>
                         {word(d)}
@@ -286,7 +287,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
                             {rare ? <span className={`ea4-rare is-${d.rarity}`}>{rare}</span> : null}
                           </span>
                           <span className="ea4-name">
-                            <b>{d.name}</b>
+                            <b>{brName4(d.name)}</b>
                             <small>{d.shop}</small>
                           </span>
                         </button>

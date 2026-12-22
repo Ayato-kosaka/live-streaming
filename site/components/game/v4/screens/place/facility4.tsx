@@ -7,6 +7,8 @@
  * | --- | --- |
  * | `PlaceScreen4` | 施設の全画面。上に施設のイラスト（`table4.ts` の `placeArt4`。島の行き方と同じ絵）、下に**一番の操作を1つだけ**（`main`）。`<PlaceScreen4 place="busstop" title="乗り場" help="travel" onBack={close} main={…}>…</PlaceScreen4>` |
  * | `PickBar4` | 格子で選んだ品の帯（絵・名前・値段と、その品の一番の操作）。`main` に渡す |
+ * | `CellName4` | 店の格子で、マスの下・値段の上に置く品の名前（3行まで） |
+ * | `Count4x` | 数を選ぶ口（−・数・＋・ぜんぶ）。`PickBar4` の `count` に渡す |
  * | `Price4` | 値段（コインの絵と数）。品のマスの下に置く |
  * | `Lock4` | まだ選べないもの（影絵の上に置く錠の図） |
  * | `Bought4` | 買ったが、まだ使えない品の行（絵・名前・「準備中」の札・次にすることの1行。`story/bought.ts`）。レシピ屋・台所・乗り場の一覧に置く |
@@ -18,7 +20,7 @@
  * - 色は `ui/ui4.css` の役割の5色だけ。押せるものの厚みは1種類（`.u4-btn`）
  */
 
-import { useCallback, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { Coin } from "../../../ui";
 import { Help4 } from "../../Help4";
 import { BOUGHT_WORD } from "../../story/bought";
@@ -26,6 +28,8 @@ import type { Help4Id } from "../../help4";
 import type { Body4, Res4, View4 } from "../../api4";
 import { FullScreen4 } from "../../ui/panel";
 import type { Notice4 } from "../../ui/notice";
+import { brName4 } from "../../ui/ItemCell4";
+import { LockMark4 } from "../../ui/state";
 import { why4 } from "../reply4";
 import { placeArt4 } from "../table4";
 import "../../ui/ui4.css";
@@ -50,7 +54,6 @@ export type PlaceProps4 = {
 const WHY_PLACE: Record<string, string> = {
   "no-material": "材料が足りません。",
   "no-recipe": "そのレシピを、まだ持っていません。",
-  "no-play": "そのコンロは空いています。",
   stove: "そのコンロは、まだ使えません。",
   early: "少し早かったみたい。もう一度どうぞ。",
   "not-done": "まだできあがっていません。",
@@ -64,9 +67,10 @@ const WHY_PLACE: Record<string, string> = {
 /**
  * 断りの1行。
  * @param why 口の断りの理由
+ * @param type 送った操作
  * @return 遊ぶ人に出す1行
  */
-export const whyPlace4 = (why: string): string => WHY_PLACE[why] ?? why4(why);
+export const whyPlace4 = (why: string, type?: string): string => WHY_PLACE[why] ?? why4(why, type);
 
 /**
  * 送って、断られたら知らせで1行返す。
@@ -78,7 +82,7 @@ export function useAct4(send: (body: Body4) => Promise<Res4>, notice: (n: Notice
   return useCallback(
     async (body: Body4): Promise<Res4> => {
       const r = await send(body);
-      if (!r.ok) notice({ text: whyPlace4(r.why) });
+      if (!r.ok) notice({ text: whyPlace4(r.why, body.type) });
       return r;
     },
     [send, notice],
@@ -125,17 +129,60 @@ export function PlaceScreen4({
     </>
   );
   return (
-    <FullScreen4 title={title} onBack={onBack} help={head} id={`place-${place}`}>
+    <FullScreen4 title={title} onBack={onBack} help={head} id={`place-${place}`} wide={hero}>
       <div className="pl4" data-place={place}>
         {hero ? (
           <div className="pl4-hero" aria-hidden="true">
             {art ? <img src={art} alt="" draggable={false} /> : null}
           </div>
         ) : null}
-        {children}
+        <div className="pl4-main">{children}</div>
       </div>
       {main ? <div className="pl4-foot">{main}</div> : null}
     </FullScreen4>
+  );
+}
+
+/**
+ * 店の格子の、マスの下の品の名前（3行まで。「（」の前で折る）。絵だけでは似た食材を見分けられず、押すまで名前が分からなかった。
+ * @param name 名前
+ */
+export function CellName4({ name }: { name: string }) {
+  return (
+    <span className="pl4-name" aria-hidden="true">
+      {brName4(name)}
+    </span>
+  );
+}
+
+/**
+ * 数を選ぶ口（−・数・＋・ぜんぶ）。
+ * @param n 選んでいる数
+ * @param max 選べる数の上限
+ * @param all 「ぜんぶ」を出すか
+ * @param min いちばん少ない数（省くと 1。0 まで減らせると、選ぶのをやめられる）
+ * @param onChange 選び直した数
+ */
+export function Count4x({ n, max, min = 1, all, onChange }: { n: number; max: number; min?: number; all: boolean; onChange: (n: number) => void }) {
+  return (
+    <span className="pl4-count" role="group" aria-label="数">
+      <button type="button" className="pl4-step" aria-label="1つ減らす" disabled={n <= min} onClick={() => onChange(n - 1)}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M6 12h12" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" />
+        </svg>
+      </button>
+      <b aria-live="polite">{n}</b>
+      <button type="button" className="pl4-step" aria-label="1つ増やす" disabled={n >= max} onClick={() => onChange(n + 1)}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M6 12h12M12 6v12" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" />
+        </svg>
+      </button>
+      {all ? (
+        <button type="button" className="pl4-all" aria-pressed={n >= max} onClick={() => onChange(max)}>
+          ぜんぶ
+        </button>
+      ) : null}
+    </span>
   );
 }
 
@@ -153,14 +200,11 @@ export function Price4({ n }: { n: number }) {
   );
 }
 
-/** まだ選べないもの（影絵の右上の錠） */
+/** まだ選べないもの（絵の右上の錠） */
 export function Lock4() {
   return (
-    <span className="pl4-lock" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="16" height="16">
-        <path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-        <rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor" />
-      </svg>
+    <span className="pl4-lock">
+      <LockMark4 />
     </span>
   );
 }
@@ -172,16 +216,45 @@ export function Lock4() {
  * @param sub 名前の下の1行（星・持っている数など）
  * @param action 一番の操作（`.u4-btn` を1つ）
  * @param extra 二番目の操作（`.u4-btn.is-sub`）
+ * @param count 数を選ぶ口（`Count4x`）
+ * @param app アプリのアイコン（角を丸める）
+ *
+ * 名前は2行まで。ボタンが2つか、数を選ぶ口があるときは、ボタンを名前の下の自分の段へ下ろす（横に並べると、360 で名前が
+ * 「ブ…」まで縮んだ）
  */
-export function PickBar4({ art, name, sub, action, extra }: { art: string | null; name: string; sub?: ReactNode; action: ReactNode; extra?: ReactNode }) {
+export function PickBar4({
+  art,
+  name,
+  sub,
+  action,
+  extra,
+  count,
+  app = false,
+}: {
+  art: string | null;
+  name: string;
+  sub?: ReactNode;
+  action: ReactNode;
+  extra?: ReactNode;
+  count?: ReactNode;
+  app?: boolean;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  /* 帯が出ると、押した品が帯の下に隠れる。見える所まで送る（もう見えているときは動かない） */
+  useEffect(() => {
+    const on = [...(box.current?.closest(".u4-full")?.querySelectorAll<HTMLElement>('.u4-cell[aria-pressed="true"]') ?? [])];
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    (on.find((c) => c.title.startsWith(name)) ?? on[0])?.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  }, [name]);
   return (
-    <div className="pl4-pick" role="group" aria-label={name}>
+    <div ref={box} className={app ? "pl4-pick is-app" : "pl4-pick"} role="group" aria-label={name} data-two={extra || count ? true : undefined}>
       <span className="pl4-pick-art">{art ? <img src={art} alt="" width={56} height={56} draggable={false} /> : null}</span>
       <span className="pl4-pick-t">
-        <b>{name}</b>
+        <b>{brName4(name)}</b>
         {sub ? <span className="pl4-pick-sub">{sub}</span> : null}
       </span>
       <span className="pl4-pick-do">
+        {count}
         {extra}
         {action}
       </span>
@@ -217,10 +290,10 @@ export function Bought4({ rows, label, onStory }: {
     <ul className="pl4-bought" aria-label={label}>
       {rows.map((r) => (
         <li key={r.id} className="pl4-bought-row">
-          <span className="pl4-pick-art">{r.art ? <img src={r.art} alt="" width={44} height={44} loading="lazy" draggable={false} /> : null}</span>
+          <span className="pl4-pick-art">{r.art ? <img src={r.art} alt="" width={44} height={44} draggable={false} /> : null}</span>
           <span className="pl4-pick-t">
             <b>
-              {r.name}
+              <span className="pl4-bought-name">{brName4(r.name)}</span>
               <span className={r.tag ? "pl4-bought-tag is-got" : "pl4-bought-tag"}>{r.tag ?? BOUGHT_WORD}</span>
             </b>
             {r.line ? <span className="pl4-bought-line">つぎは「{r.line}」</span> : null}

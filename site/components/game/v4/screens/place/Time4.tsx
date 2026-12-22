@@ -19,9 +19,10 @@ import "./time4.css";
 /**
  * 見えているあいだだけ進む時計。
  * @param ms 描き直す間（ミリ秒）
+ * @param next 次に何かが変わる時刻（お世話ができるようになる時刻など）。その時刻ちょうどに、もう1回描き直す（無ければ省く）
  * @return いまの時刻
  */
-export function useNow4(ms: number): number {
+export function useNow4(ms: number, next?: number | null): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const tick = () => {
@@ -34,6 +35,12 @@ export function useNow4(ms: number): number {
       document.removeEventListener("visibilitychange", tick);
     };
   }, [ms]);
+  useEffect(() => {
+    const left = (next ?? 0) - Date.now();
+    if (left <= 0 || left > ms) return;
+    const id = window.setTimeout(() => setNow(Date.now()), left + 50);
+    return () => window.clearTimeout(id);
+  }, [ms, next, now]);
   return now;
 }
 

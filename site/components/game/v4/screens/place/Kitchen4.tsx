@@ -66,7 +66,7 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
   const cooked = (got: Cooked4) => {
     if (got.failed) notice({ text: `${dishName(got.dish)}は、こげてしまった`, art: dishPic4(got.dish) });
   };
-  const st = useStoves4(c, api.act, (why) => notice({ text: whyPlace4(why) }), cooked);
+  const st = useStoves4(c, api.act, (why) => notice({ text: whyPlace4(why, "cook.step") }), cooked);
 
   const cur = recipes.find((r) => r.id === sel) ?? null;
   /* レシピ屋で買って、まだ受け取っていないレシピ（準備中の行。持っているレシピは入れない） */

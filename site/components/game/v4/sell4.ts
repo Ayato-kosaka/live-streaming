@@ -44,13 +44,33 @@ export function sellRows4(v: SellIn4): SellRow4[] {
   ];
 }
 
+/** 1回に売れる数の上限（口の `shop.sell` が受ける `n` の上限と同じ） */
+export const SELL_MAX4 = 999;
+
 /**
- * 1つ売るときに送る中身（クッキングの板と同じ `shop.sell`）。
+ * 選んだ数を、いま売れる数の中に収める（売ったあとに持っている数が減っても、減った数で止まる）。
+ * @param n 選んだ数
+ * @param have 持っている数
+ * @return 1 から持っている数まで
+ */
+export const sellCount4 = (n: number, have: number): number => Math.max(1, Math.min(Math.floor(n) || 1, have, SELL_MAX4));
+
+/**
+ * 「ぜんぶ」を出してよいか。食材と自分の料理だけ。食べた店の写真・撮った名所の写真は図鑑や編集所の素材で、まとめて手放すと
+ * 取り返せない思い出なので、数を選んで売るところまでにする。
  * @param row 行
+ * @return 出すか
+ */
+export const sellAll4 = (row: Pick<SellRow4, "kind">): boolean => row.kind !== "media";
+
+/**
+ * 売るときに送る中身（クッキングの板と同じ `shop.sell`）。
+ * @param row 行
+ * @param n 売る数（既定は1つ）
  * @return 送る中身
  */
-export function sellBody4(row: { key: string }): { type: "shop.sell"; key: string; n: number } {
-  return { type: "shop.sell", key: row.key, n: 1 };
+export function sellBody4(row: { key: string }, n = 1): { type: "shop.sell"; key: string; n: number } {
+  return { type: "shop.sell", key: row.key, n: Math.max(1, Math.min(Math.floor(n) || 1, SELL_MAX4)) };
 }
 
 /**

@@ -11,21 +11,24 @@
  * - 買うのも売るのも、1日の上限は無い（V-X08-7）
  * - アプリの棚を開いたら、物語の「アプリの棚を開く」の手順を1回送る（`useOpened`）
  *
- * 口は確かめ台と同じ: `shop.buy {key, n: 1}`・`buff.use {app}`・`shop.sell {key, n: 1}`。
+ * - 売る数は、帯の −・＋・「ぜんぶ」で選ぶ（食べた店と名所の写真は「ぜんぶ」を出さない。`sell4.ts` の `sellAll4`）。ボタンに合計のコイン
+ * - 品のマスの下に名前と値段。まだ使えないアプリは錠と「◯◯で使える」を出し、値段を薄くする
+ *
+ * 口は確かめ台と同じ: `shop.buy {key, n: 1}`・`buff.use {app}`・`shop.sell {key, n}`。
  */
 
 import { useState } from "react";
 import { appBySlug } from "@/content/apps";
 import type { Body4, Hobby4, View4 } from "../../api4";
 import { useOpened } from "../../useOpened";
-import { sellBody4, sellRows4, type SellIn4 } from "../../sell4";
+import { SELL_MAX4, sellAll4, sellBody4, sellCount4, sellRows4, type SellIn4 } from "../../sell4";
 import { storeStart } from "../../story/now";
 import { Tabs4 } from "../../ui/panel";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Stars4 } from "../../ui/state";
 import { foodPic4 } from "../../pics";
 import { HOBBY_NAME4 } from "../table4";
-import { PickBar4, PlaceScreen4, Price4, useAct4, type PlaceProps4 } from "./facility4";
+import { CellName4, Count4x, Lock4, PickBar4, PlaceScreen4, Price4, useAct4, type PlaceProps4 } from "./facility4";
 import { foodName4, lookOf4 } from "./look4";
 
 /** アプリのバフ1つ（`functions/src/game/v4/shop.ts` の `BuffView4`） */
@@ -77,7 +80,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
   useOpened("buffs", view.story, api.act, !!shop);
   /*
    * 物語の売る手順（第4話「売店で、あまったものを売る」・第6話の素材を売る）なら「売る」の札で、売る品を選んだ形で開く
-   * （画面の下の1つのボタンが「1つ売る」。VU-43）。前は「買う」の札で開き、帯の手順と板の中身が食い違って進めなかった
+   * （画面の下の1つのボタンが「売る」。VU-43）。前は「買う」の札で開き、帯の手順と板の中身が食い違って進めなかった
    * （通しのプレイ 2026-12-15。`story/now.ts` の `storeStart`）
    */
   /* 物語の手順で売店の品を買わせない（足りない材料の案内は採集の場所へ。`now.ts` の `dishShort`・`gatherLead`） */
@@ -93,9 +96,15 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
   );
   const [tab, setTab] = useState<Tab>(start.tab);
   const [pick, setPick] = useState<string | null>(start.pick);
+  /** 売る数（品を選び直したら1つに戻す） */
+  const [count, setCount] = useState(1);
+  const choose = (key: string | null) => {
+    setPick(key);
+    setCount(1);
+  };
   const turn = (t: Tab) => {
     setTab(t);
-    setPick(null);
+    choose(null);
   };
 
   if (!shop) {
@@ -147,13 +156,17 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
       );
       main = (
         <PickBar4
+          app
           art={app?.logo ?? null}
           name={app?.name ?? b.app}
           sub={
             <>
               <Price4 n={b.price} />
               <span>{!b.open ? `${HOBBY_NAME4[b.hobby]}を始めると使えます` : b.active ? "いま効いています" : effect(b)}</span>
-              <a href={`/apps/${b.app}`}>アプリの紹介</a>
+              {/* 別の画面で開く（同じ画面で開くと、遊んでいた島が閉じて読み込みからになる） */}
+              <a href={`/apps/${b.app}`} target="_blank" rel="noopener">
+                アプリの紹介
+              </a>
             </>
           }
           extra={canUse ? buyBtn : null}
@@ -172,6 +185,11 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
   } else if (tab === "sell" && pick) {
     const x = rows.find((y) => y.r.key === pick);
     if (x) {
+      const n = sellCount4(count, x.r.n);
+      const sell = async () => {
+        const r = await act(sellBody4(x.r, n));
+        if (r.ok) setCount(1);
+      };
       main = (
         <PickBar4
           art={x.look.art}
@@ -183,9 +201,10 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
               <span>持っている {x.r.n}</span>
             </>
           }
+          count={x.r.n > 1 ? <Count4x n={n} max={Math.min(x.r.n, SELL_MAX4)} all={sellAll4(x.r)} onChange={setCount} /> : null}
           action={
-            <button type="button" className="u4-btn" disabled={busy} onClick={() => void act(sellBody4(x.r))}>
-              1つ売る
+            <button type="button" className="u4-btn" aria-label={`${n}つ売る ${n * x.r.value}コイン`} disabled={busy} onClick={() => void sell()}>
+              売る <Price4 n={n * x.r.value} />
             </button>
           }
         />
@@ -202,7 +221,8 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
           <ul className="u4-grid" aria-label="食材">
             {foods.map((f) => (
               <li key={f.key} className="pl4-cell">
-                <ItemCell4 art={foodPic4(f.food)!} name={`${foodName4(f.food, names)} ${f.price}コイン`} selected={pick === f.key} onClick={() => setPick(f.key)} />
+                <ItemCell4 art={foodPic4(f.food)!} name={`${foodName4(f.food, names)} ${f.price}コイン`} selected={pick === f.key} onClick={() => choose(f.key)} />
+                <CellName4 name={foodName4(f.food, names)} />
                 <Price4 n={f.price} />
               </li>
             ))}
@@ -210,15 +230,20 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
           <h3 className="pl4-h">アプリの棚</h3>
           <ul className="u4-grid" aria-label="アプリの棚" data-shelf="apps">
             {buffs.map((b) => (
-              <li key={b.app} className="pl4-cell">
+              <li key={b.app} className={b.open ? "pl4-cell" : "pl4-cell is-locked"}>
                 <ItemCell4
                   art={appBySlug(b.app)!.logo!}
                   name={`${appBySlug(b.app)?.name ?? b.app} ${b.price}コイン`}
                   n={b.have}
                   dim={!b.open}
                   selected={pick === `b:${b.app}`}
-                  onClick={() => setPick(`b:${b.app}`)}
+                  onClick={() => choose(`b:${b.app}`)}
                 />
+                {b.open ? null : <Lock4 />}
+                <span className="pl4-names">
+                  <CellName4 name={appBySlug(b.app)?.name ?? b.app} />
+                  {b.open ? null : <span className="pl4-need">{HOBBY_NAME4[b.hobby]}で使える</span>}
+                </span>
                 <Price4 n={b.price} />
               </li>
             ))}
@@ -228,7 +253,8 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
         <ul className="u4-grid" aria-label="売る">
           {rows.map(({ r, look }) => (
             <li key={r.key} className="pl4-cell">
-              <ItemCell4 art={look.art!} name={`${look.name} ${r.value}コイン`} n={r.n} star={r.kind === "food" ? 0 : r.star} selected={pick === r.key} onClick={() => setPick(r.key)} />
+              <ItemCell4 art={look.art!} name={`${look.name} ${r.value}コイン`} n={r.n} star={r.kind === "food" ? 0 : r.star} selected={pick === r.key} onClick={() => choose(r.key)} />
+              <CellName4 name={look.name} />
               <Price4 n={r.value} />
             </li>
           ))}
