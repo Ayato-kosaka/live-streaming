@@ -10,7 +10,7 @@
  * - 起きたかは `tips.ts` の `tipsBetween`（口の答えの前と今を比べる）と `wearOpenTip`（開いている板が着せ替え `"wear"` で、
  *   口の答えの `card` が true）。出したことのある名前（`view.story.tips`）は出さない
  * - **1人1回。** 出したら `{type: "story.tip", tip}` を1回送る（口が `story.done` に覚え、端末を替えても2回出さない）
- * - 読み飛ばせる: タップか8秒で消える。説明の板は開かない。同時に2つ起きたら、1つずつ順に出す
+ * - 読み飛ばせる: タップか4秒で消える。説明の板は開かない。同時に2つ起きたら、1つずつ順に出す
  * - 出すのは近景（`mode === "near"`）で、会話の板が開いていないとき（`talking`）、かつ全画面（島民レベル・デイリー依頼・
  *   趣味・施設）を開いていないとき（`tips.ts` の `tipShowsOver`。1行が全画面の見出しに重なるため）。全画面のあいだに
  *   起きた1行は並べたまま待ち、閉じてから出す。世界を残す板（持ち物・着せ替え・行き方）はページの上に出るので、1行も
@@ -30,8 +30,8 @@ import { TIPS } from "./script";
 import { tipShowsOver, tipsBetween, wearOpenTip, type TipView } from "./tips";
 import "./story4.css";
 
-/** 1行が出ている長さ（ミリ秒。タップでも消える） */
-const SHOW_MS = 8000;
+/** 1行が出ている長さ（ミリ秒。タップでも消える）。1行を読み切れて、次の動きのじゃまをしない長さ */
+const SHOW_MS = 4000;
 
 type Props = StoryHost4 & {
   /** 物語の会話の板（思い出の場面を含む）が開いているか */
@@ -82,7 +82,7 @@ export default function Tips4({ view, mode, board, send, talking = false }: Prop
     }
   }, [shown, can, queue, view]);
 
-  /* 出ているあいだ: 8秒で消える。引きになった・会話が始まった・全画面を開いたら、そこで消す */
+  /* 出ているあいだ: 4秒で消える。引きになった・会話が始まった・全画面を開いたら、そこで消す */
   useEffect(() => {
     if (shown === null) return;
     if (!can) {

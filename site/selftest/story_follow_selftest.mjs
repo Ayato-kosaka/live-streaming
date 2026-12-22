@@ -90,7 +90,7 @@ const CONTROLS = [
   ["book-follow", "book", "Hobby4.tsx", "writeFollow(story);\n              close();", "close();"],
   ["book-shop", "book", "RecipeShop4.tsx", " onStory={toStory} />\n              ))}", " />\n              ))}"],
   /* 島の画面が追う物語を足さない・帯を押しても一覧を出さない・入った建物とそろった品で送らない */
-  ["wired-isle", "wired", "Isle4.tsx", "const story = withLack(withFollow(view0?.story, follow), view0);", "const story = view0?.story;"],
+  ["wired-isle", "wired", "Isle4.tsx", "const story = withLack(withFollow(view0?.story, follow), view0, Date.now(), seenAt);", "const story = view0?.story;"],
   ["wired-band", "wired", "Layer4.tsx", 'open({ kind: "follow" })', "setRouteN((n) => n + 1)"],
   ["wired-enter", "wired", "Layer4.tsx", "const entered = story && board !== null ? enteredGo(story, board) : null;", "const entered = null as StepNow | null;"],
   /* 採集・満腹・名所・旅の案内に替えた帯に補足を出さない・行き方の別の道が着いて消えても印を引き直さない（#1934） */
@@ -312,7 +312,7 @@ function check(m, text) {
   /* 7. wired */
   {
     const i = stripComments(text["Isle4.tsx"]);
-    ok("wired", i.includes("const story = withLack(withFollow(view0?.story, follow), view0);") && i.includes("const follow = useFollow();"), "島の画面が、追う物語を口の欄に足さない");
+    ok("wired", i.includes("const story = withLack(withFollow(view0?.story, follow), view0, Date.now(), seenAt);") && i.includes("const follow = useFollow();"), "島の画面が、追う物語を口の欄に足さない");
     const l = stripComments(text["Layer4.tsx"]);
     ok("wired", l.includes('if (choices.length > 1) return open({ kind: "follow" })'), "帯を押しても、追う物語の一覧が出ない");
     ok("wired", l.includes("const entered = story && board !== null ? enteredGo(story, board) : null;"), "建物に入っても、歩く手順を送らない");

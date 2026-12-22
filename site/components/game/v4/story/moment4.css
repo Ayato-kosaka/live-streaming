@@ -195,6 +195,50 @@
   .st4-mo-stamp { animation: none; }
 }
 
+/*
+ * 小さく見せる1枚（`Moment4.tsx` の `MomentChip`）。左から写真が出て、右上のメニュー（アルバムの入口）のほうへ吸い込まれて消える。
+ * 帯・決めるボタン・ジョイスティックのどれにも重ならない左の中ほどに置き、指は取らない。長さは `useMoments.ts` の `CHIP_MS`
+ */
+.st4-mo-chip {
+  position: fixed;
+  top: 33%;
+  left: calc(10px + env(safe-area-inset-left));
+  z-index: calc(var(--u4-z) + 7);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  max-width: min(286px, calc(100vw - 96px));
+  padding: 7px 14px 7px 7px;
+  border: 2px solid var(--u4-head);
+  border-radius: 16px;
+  background: var(--u4-ground);
+  box-shadow: 0 6px 16px rgba(40, 26, 6, 0.28);
+  color: var(--u4-ink);
+  pointer-events: none;
+  animation: st4-mo-chip 3.4s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+.st4-mo-chip-print {
+  flex: none;
+  padding: 3px 3px 5px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(60, 40, 10, 0.28);
+  transform: rotate(-3deg);
+}
+.st4-mo-chip-print > img { display: block; width: 84px; height: 67px; object-fit: cover; }
+.st4-mo-chip-body { min-width: 0; }
+.st4-mo-chip-body > small { display: block; color: var(--u4-head); font-size: 12.5px; font-weight: 800; }
+.st4-mo-chip-body > b { display: block; font-size: 15px; font-weight: 900; line-height: 1.4; line-break: strict; word-break: auto-phrase; }
+@keyframes st4-mo-chip {
+  0% { opacity: 0; transform: translateX(-60px) rotate(-4deg); }
+  9% { opacity: 1; transform: none; }
+  88% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translate(56vw, -26vh) scale(0.2) rotate(8deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st4-mo-chip { animation: none; }
+}
+
 /* ------------------------------------------------------------------ アルバム */
 
 .st4-al-ch { margin: 0 0 20px; }

@@ -6,17 +6,17 @@
 import type { Moment4 } from "./moments";
 
 export const MOMENTS: Record<string, Moment4> = {
-  "go:hostel": { date: "2026-09-28", place: "アルバニア・ティラナ", title: "1泊1400円の宿", text: ["アルバニアで最初に泊まったのは、1泊1400円ぐらいのホステルでした。", "着いたその日に、まず3泊することにしています。"], video: "zjHZucyfrq8", at: 600, photo: "/game/album/go-hostel.webp" },
+  "talk:nextlevel.c1end": { date: "2026-09-28", place: "アルバニア・ティラナ", title: "1泊1400円の宿", text: ["アルバニアで最初に泊まったのは、1泊1400円ぐらいのホステルでした。", "着いたその日に、まず3泊することにしています。"], video: "zjHZucyfrq8", at: 600, photo: "/game/album/talk-nextlevel-c1end.webp" },
   "k77:pick": { date: "2026-11-13", place: "ブルガリア・ソフィア", title: "青空の市場で買い出し", text: ["目当ての「女性市場」に着きました。", "ドライフルーツやスパイスが、量り売りでずらりと並んでいたそうです。"], video: "jnKVIXn4qQs", at: 1175, photo: "/game/album/k77-pick.webp" },
   "k77:shake": { date: "2026-10-20", place: "北マケドニア・スコピエ", title: "まっ赤になった並木", text: ["3日前は3割ほどだった並木の色づきが、この日はほぼまっ赤でした。", "カメラを向けると、紅葉が黒くなってなかなか映りません。"], video: "DNLVmUpew48", at: 4770, photo: "/game/album/k77-shake.webp" },
-  "go:busstop": { date: "2026-10-12", place: "アルバニア・ティラナ", title: "つぎの国へ向かう乗り場", text: ["市バスを降りて、広いバスターミナルに着きました。", "スコピエ行きを探すと、小さなミニバスだと教えてもらいます。"], video: "yk-by7R7iPA", at: 2615, photo: "/game/album/go-busstop.webp" },
-  "go:kitchen": { date: "2026-09-29", place: "アルバニア・ティラナ", title: "台所があれば、十分", text: ["この宿には台所があって、シャワーからはお湯が出ました。", "コンロの火も付くので、これで十分だと話しています。"], video: "-XSFRIeEpSw", at: 330, photo: "/game/album/go-kitchen.webp" },
+  "k77:cook": { date: "2026-09-29", place: "アルバニア・ティラナ", title: "台所があれば、十分", text: ["この宿には台所があって、シャワーからはお湯が出ました。", "コンロの火も付くので、これで十分だと話しています。"], video: "-XSFRIeEpSw", at: 330, photo: "/game/album/k77-cook.webp" },
   "k77:eat": { date: "2026-10-26", place: "北マケドニア・スコピエ", title: "最近は、毎日3人前", text: ["ピザを焼いて食べた日の話です。", "最近は毎日3人前ぐらい食べていて、前の日もカレーを3人前作って1人で食べたそうです。"], video: "814E2V_257A", at: 6370, photo: "/game/album/k77-eat.webp" },
   "open:book": { date: "2026-11-03", place: "北マケドニア・スコピエ", title: "生地を3つ、くらべる", text: ["作り方を変えて、パンを3つこねました。", "写真に書きこみながらくらべて、小麦粉1kgを1日で使い切っています。"], video: "yNA44SQbYjM", at: 930, photo: "/game/album/open-book.webp" },
   "wear:dish": { date: "2026-10-12", place: "アルバニア・ティラナ", title: "バスを待つあいだの一本", text: ["乗り場で、焼いたパンにポテトを詰めたケバブを買いました。", "出発まで25分しかなく、間に合うか心配しながらの一本です。"], quote: "ビッグマックソースみたいな感じで美味しい", video: "yk-by7R7iPA", at: 3610, photo: "/game/album/wear-dish.webp" },
+  "talk:chef.c3end": { date: "2026-11-18", place: "ブルガリア・ソフィア", title: "動画を見て気づいたこと", text: ["ビリヤニを作り終えたあとに、作り方の動画を見ました。", "そこで初めて、トマトを入れ忘れていたことに気づきます。"], video: "sOvaH0tBzSg", at: 7140, photo: "/game/album/talk-chef-c3end.webp" },
+  "k77:receiveTrip": { date: "2026-10-12", place: "アルバニア・ティラナ", title: "つぎの国へ向かう乗り場", text: ["市バスを降りて、広いバスターミナルに着きました。", "スコピエ行きを探すと、小さなミニバスだと教えてもらいます。"], video: "yk-by7R7iPA", at: 2615, photo: "/game/album/k77-receiveTrip.webp" },
   "k77:sellShop": { date: "2026-10-12", place: "北マケドニア・スコピエ", title: "ビルの中の、安い店", text: ["着いた日に、街でいちばん安いと噂のスーパーへ行きました。", "100円ぐらいのチョコが並ぶ棚を見て、うれしそうです。"], quote: "アルバニアより安いよ", video: "NY9pzYrA-5o", at: 1230, photo: "/game/album/k77-sellShop.webp" },
   "go:market": { date: "2026-10-13", place: "北マケドニア・スコピエ", title: "何でも売っている市場", text: ["傘も、爪切りも、スニーカーも売っている、とても広い市場がありました。", "安いダウンベストの前では、買うかどうか迷っています。"], video: "donehL4hO68", at: 510, photo: "/game/album/go-market.webp" },
-  "go:recipe": { date: "2026-11-18", place: "ブルガリア・ソフィア", title: "動画を見て気づいたこと", text: ["ビリヤニを作り終えたあとに、作り方の動画を見ました。", "そこで初めて、トマトを入れ忘れていたことに気づきます。"], video: "sOvaH0tBzSg", at: 7140, photo: "/game/album/go-recipe.webp" },
   "k77:buyRecipe": { date: "2026-11-06", place: "北マケドニア・スコピエ", title: "店の味を、自分の台所で", text: ["前の日に食堂で飲んだレンズ豆のスープが、とてもおいしかったそうです。", "帰ってから、さっそく自分でも作ってみました。"], video: "O2rMcC78ADg", at: 3510, photo: "/game/album/k77-buyRecipe.webp" },
   "k77:n:cook:40": { date: "2026-11-02", place: "北マケドニア・スコピエ", title: "焼きたてを、おすそわけ", text: ["焼き上がったパンの匂いに、おじさんがつられてやって来ました。", "分けてあげると、喜んでもらえたそうです。"], video: "nRsDFgZmBqQ", at: 5160, photo: "/game/album/k77-n-cook-40.webp" },
   "open:level": { date: "2026-11-18", place: "ブルガリア・ソフィア", title: "前より、うまくなった日", text: ["いちど失敗したビリヤニに、もう一度挑んだ日です。", "味はしっかり染みて、前の回にくらべたら大成功でした。"], quote: "すごい大成功です", video: "sOvaH0tBzSg", at: 6720, photo: "/game/album/open-level.webp" },

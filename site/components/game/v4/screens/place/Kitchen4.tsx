@@ -84,6 +84,8 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
   const short = dishShort(view.story ?? null, c.recipes, have, st.faces.flatMap((f) => (f.kind === "cook" || f.kind === "ready" ? [f.dish] : [])), opt);
   /* 足りない食材のポイントがどれも出ていなければ、台所からいちばん近いポイント（島に戻ったときの帯と同じ1つ。待たせない） */
   const lead = gatherLead(short, reach, distFrom("kitchen"));
+  /* 火にかけている品（この画面でもうすることが無いときの案内に使う） */
+  const pots = st.faces.flatMap((f) => (f.kind === "cook" ? [f] : []));
 
   const fire = (no: number) => {
     if (!cur) return;
@@ -127,6 +129,21 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
           {lead.verb ? `${foodName4(lead.food, names)}を${(VERB_JA[lead.verb] ?? "拾う").replace(/う$/, "い").replace(/る$/, "り")}に行く` : "島にもどる"}
         </button>
       </>
+    ) : pots.length && (!empty || !canStart) ? (
+      /*
+       * 火にかけているあいだ（空いたコンロか材料が無く、ここでできることが無い）。押せない「火にかける」を置いたままにせず、
+       * 合図が残っていれば鍋を見ていること、残っていなければ島に戻ってよいことを言う（できたら島で知らせる。`Isle4.tsx`）
+       */
+      pots.some((f) => f.calls) ? (
+        (tapLine ?? <p className="pl4-foot-line">鍋が光ったら、その鍋を押してね</p>)
+      ) : (
+        <>
+          <p className="pl4-foot-line">できたら知らせるよ。島で待っていてね</p>
+          <button type="button" className="u4-btn" onClick={onBack}>
+            島に戻る
+          </button>
+        </>
+      )
     ) : empty ? (
       <>
         {tapLine}

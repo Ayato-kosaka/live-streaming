@@ -31,7 +31,7 @@ recipe:olive-margherita#3	recipe	2026-10-26	814E2V_257A	1:37:30	5850	mem/recipe-
 recipe:ajillo#1	recipe	2026-10-29	urwD3EmjTxs	0:20:30	1230	mem/recipe-ajillo-1.webp	「マッシュルーム買うわ」	まだ
 recipe:ajillo#2	recipe	2026-10-30	28Tcc0c5sNE	1:29:30	5370	mem/recipe-ajillo-2.webp	「一言で言うならやばい」	まだ
 recipe:ajillo#3	recipe	2026-10-30	28Tcc0c5sNE	1:38:30	5910	mem/recipe-ajillo-3.webp	「小麦の甘味がふわってって、めちゃくちゃ幸せな気分です」	撮った
-recipe:raisin-walnut-bread#1	recipe	2026-11-01	EKTCLeoiQMA	2:00:30	7230	mem/recipe-raisin-walnut-bread-1.webp	「えぐい趣味見つかったわ」	まだ
+recipe:raisin-walnut-bread#1	recipe	2026-11-01	EKTCLeoiQMA	2:00:30	7230	mem/recipe-raisin-walnut-bread-1.webp	「えぐい趣味見つかったわ」	撮った
 recipe:raisin-walnut-bread#2	recipe	2026-11-02	nRsDFgZmBqQ	0:08:30	510	mem/recipe-raisin-walnut-bread-2.webp	「ローストしちゃいました。ロースト。もうローストが何かようわかってへんけど」	撮った
 recipe:raisin-walnut-bread#3	recipe	2026-11-02	nRsDFgZmBqQ	1:23:00	4980	mem/recipe-raisin-walnut-bread-3.webp	「めちゃくちゃうまい。めちゃくちゃ美味しいわ」	撮った
 recipe:tavce-gravce#1	recipe	2026-11-06	O2rMcC78ADg	1:31:30	5490	mem/recipe-tavce-gravce-1.webp	「難しそうやで、これ」	まだ
@@ -55,7 +55,7 @@ recipe:acqua-pazza#1	recipe	2026-08-06	jwh1FeaQwzE	0:30:00	1800	mem/recipe-acqua
 recipe:acqua-pazza#2	recipe	2026-08-07	dkmw3DHDMX4	0:12:00	720	mem/recipe-acqua-pazza-2.webp	「ほぼほぼ骨じゃね、これ」	まだ
 recipe:acqua-pazza#3	recipe	2026-08-07	dkmw3DHDMX4	1:01:30	3690	mem/recipe-acqua-pazza-3.webp	「化け物みたいにうまい」	まだ
 trip:tirana#1	trip	2026-09-28	HjSLfg57t7E	0:27:00	1620	mem/trip-tirana.webp	「日本の田舎って言われても分からへんねん」	まだ
-trip:skopje#1	trip	2026-10-12	NY9pzYrA-5o	0:15:00	900	mem/trip-skopje.webp	「なんかいい街です。平和です」	まだ
+trip:skopje#1	trip	2026-10-12	NY9pzYrA-5o	0:15:00	900	mem/trip-skopje.webp	「なんかいい街です。平和です」	撮った
 trip:sofia#1	trip	2026-11-12	4izd3enURM8	0:33:30	2010	mem/trip-sofia.webp	「次はブルガリアのソフィアです」	まだ
 trip:bucharest#1	trip	2026-11-22	ir-qwKKlr2k	0:05:30	330	mem/trip-bucharest.webp	「この街でかい。めちゃくちゃでかい。めっちゃ都会」	まだ
 trip:timisoara#1	trip	2026-12-06	j1xXGb6KfDc	0:21:00	1260	mem/trip-timisoara.webp	「かわいらしい街なんかちょっとドイツっぽい感じがするね」	撮った
@@ -83,7 +83,7 @@ landmark:mineral-baths#1	landmark	2026-11-16	2EKBYEnv850	0:18:30	1110	mem/landma
 landmark:column-theatre#1	landmark	2026-11-17	aGOz5otlEs8	0:14:30	870	mem/landmark-column-theatre.webp	「この劇場めっちゃかっこよくね」	撮った
 landmark:xmas-market-big#1	landmark	2026-11-20	tr_YBmyLGUc	1:24:30	5070	mem/landmark-xmas-market-big.webp	「すごいもんが見えてきてるやんか」	撮った
 landmark:oldtown-terrace#1	landmark	2026-11-23	43BT1vLo_ZA	0:31:30	1890	mem/landmark-oldtown-terrace.webp	「冬でもあの外でご飯食べれる」	撮った
-landmark:drip-coffee#1	landmark	2026-11-24	vXYYLJy1Uyc	1:04:00	3840	mem/landmark-drip-coffee.webp	「いいやんか。いい匂いしてるよ」	まだ
+landmark:drip-coffee#1	landmark	2026-11-24	vXYYLJy1Uyc	1:04:00	3840	mem/landmark-drip-coffee.webp	「いいやんか。いい匂いしてるよ」	撮った
 landmark:light-bookstore#1	landmark	2026-11-25	YLda-SgcF6k	0:35:00	2100	mem/landmark-light-bookstore.webp	「あ、これやん。本屋さんあったよ」	撮った
 landmark:ferris-wheel#1	landmark	2026-11-29	AaHIlPiYMdI	2:23:30	8610	mem/landmark-ferris-wheel.webp	「今から登っていきますね」	撮った
 landmark:space-capsule#1	landmark	2026-12-01	MozFyJWAoBs	0:10:00	600	mem/landmark-space-capsule.webp	「ドラゴンボールの宇宙移動するやつみたいだね」	まだ

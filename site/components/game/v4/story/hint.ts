@@ -10,8 +10,8 @@
  */
 
 import { EATS4, PLACES4 } from "../district";
-import { eatAct4 } from "../signs4";
-import { aimOf, type StepNow } from "./aim";
+import { SPOT_ACT4, eatAct4 } from "../signs4";
+import { LOOK_IN, aimOf, type StepNow } from "./aim";
 import { stepOf } from "./items";
 import { waitLeft } from "./left";
 import type { Who } from "./script";
@@ -82,19 +82,19 @@ export function needsLine(needs: StepNow["needs"], name: (food: string) => strin
 /**
  * **手順の補足。** 帯の字に足りない「どこで・いくつ」を1行で。
  * - 話す・3択: その人がいる場所
- * - 建物へ行く: 中に入れば次へ進むこと
+ * - 歩く: 印のところまで行けば続きが始まること（市場は、中を見ること）
  * - 思い出・受け取る・品をそろえる（数が来ていないとき）: どこでも、帯を押せばできること（図鑑の行は `book`）
  * - 押す: 押す場所と回数
  * - 待つ: 残りの時間（待つあいだも遊べること）
  * - 品をそろえる: 要る食材ごとの数と手に入れ方（`needsLine`）
  * - 導入クエストの行動: 行動の場所（食べる・趣味を選ぶはメニューの板）
  * @param st 手順
- * @param opt 食材の名前・いま・終えた章（選ばなかった趣味の場所を決める）
+ * @param opt 食材の名前・いま・終えた章（選ばなかった趣味の場所を決める）・出ている旅が帰る時刻（`now.ts` の `tripBack`）
  * @return 字（足すことが無ければ null）
  */
 export function hintOf(
   st: StepNow,
-  opt: { name: (food: string) => string; now: number; done?: readonly string[]; city?: (id: string) => string | null; book?: boolean },
+  opt: { name: (food: string) => string; now: number; done?: readonly string[]; city?: (id: string) => string | null; book?: boolean; back?: number | null },
 ): string | null {
   const s = stepOf(st.step);
   if (!s) return null;
@@ -105,11 +105,9 @@ export function hintOf(
       const w = whereOf(s.who);
       return w ? `${w}にいます` : null;
     }
-    case "go": {
-      const id = st.step.slice("go:".length);
-      const p = (PLACES4 as Record<string, { building?: string } | undefined>)[id];
-      return p?.building ? "中に入ると、次にすることが出ます" : "着くと、次にすることが出ます";
-    }
+    case "go":
+      /* 着いたら済む（建物でも、入らなくてよい）。市場だけは、決めるボタンで中を見る（`aim.ts` の `LOOK_IN`） */
+      return LOOK_IN.has(st.step) ? `印のところで「${SPOT_ACT4[st.step.slice("go:".length)]}」を押す` : "印のところまで行くと、続きが始まります";
     case "memory":
     case "reward":
       return anywhere;
@@ -130,6 +128,12 @@ export function hintOf(
     case "guide": {
       /* 導入クエストの行動: 行動の場所（食べる・趣味を選ぶは板でする） */
       if (st.step === "k77:eat") return "メニューの「持ち物」から食べられます";
+      /* 旅が帰るまでは、残り時間（VU-66）。帰ったら、下で乗り場を言う */
+      if (st.step === "k77:lack:wait") return "待つあいだも島で遊べます";
+      if (st.step === "k77:receiveTrip") {
+        const left = waitLeft(opt.back ?? null, opt.now);
+        if (left) return `${left}。待つあいだも島で遊べます`;
+      }
       if (st.step === "choose") return "メニューの「島民レベル」から選べます";
       const a = aimOf(st, { district: null, points: [] }, opt.done ?? []);
       if (st.step === "k77:pick" || st.step === "k77:shake" || (a && typeof a.route !== "string")) return "島の採集の場所でできます（印のところ）";

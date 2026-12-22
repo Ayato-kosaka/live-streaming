@@ -41,6 +41,12 @@ export const TRIP_HOME_ACT4 = `${name("busstop")}で、帰った旅を受け取�
 /** 旅が帰ってきたときの島の知らせの1行（`Isle4.tsx`） */
 export const TRIP_HOME_LINE4 = `旅から帰ってきました。${name("busstop")}で受け取れます`;
 
+/** 宿の台所の前の決めるボタン（できあがった料理があるとき。`Isle4.tsx`） */
+export const DISH_UP_ACT4 = `${name("kitchen")}で、料理を受け取る`;
+
+/** 火にかけた料理ができたときの島の知らせの1行（`Isle4.tsx`。台所の画面が「できたら知らせるよ」と言う） */
+export const DISH_UP_LINE4 = `料理ができました。${name("kitchen")}で受け取れます`;
+
 /**
  * 帰ってきて、まだ受け取っていない旅の数（口の `ready`、または帰る時刻を過ぎた旅。乗り場の画面の「帰ってきた」と同じ読み）
  * @param trips 口の旅歩きの欄の出ている旅

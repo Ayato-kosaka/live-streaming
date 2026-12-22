@@ -7,6 +7,8 @@
  *   （口の答えが前後して届くと、手順が戻ってまた進んだように見える）
  * - 島の上（近景・板なし）ではすぐ、売店・レシピ屋の板の中では、買った・売ったの返事を見てから出す。ほかの板（料理・旅・撮影…）は
  *   できたものを見る板なので、閉じてから出す
+ * - **続けて閉じさせない。** 思い出の場面か1枚を見て閉じてから 30 秒のあいだに次の1枚が来たら、大きく開かず、画面のはしに小さい写真で
+ *   見せてアルバムへ入れる（押さなくてよい。`Moment4.tsx` の `MomentChip`。決定の記録 0115）。どの1枚も、あとからアルバムで見られる
  * - 中身の束が読めなければ、出さずに進む（物語は止めない）
  */
 
@@ -20,22 +22,32 @@ const load = () => import("./momentPack");
 const OVER: ReadonlySet<Board4> = new Set<Board4>(["store", "recipe"]);
 /** 板の返事（コインの動き・知らせ）を見せてから出すまで */
 const OVER_MS = 900;
+/** 見て閉じてから、次に大きく開くまでに空ける間（この間に来た1枚は小さく見せる） */
+const QUIET_MS = 30_000;
+/** 小さく見せる長さ（`moment4.css` の `st4-mo-chip` と同じ） */
+export const CHIP_MS = 3400;
 /** ためておく枚数（まとめて進んだときに、続けて何枚も見せない） */
 const KEEP = 2;
 
 /** 出す1枚（`n` はアルバムの何枚目か） */
 export type Shown4 = { key: string; m: Moment4; n: number };
+/** 出すもの: 大きい1枚（閉じる）か、小さい写真（ひとりでに消える） */
+export type MomentsNow = { card: Shown4 | null; chip: Shown4 | null; done: () => void };
 
 /**
  * @param story 物語の欄
  * @param near 近景か
  * @param board 開いている板
- * @return いま出す1枚（無ければ null）と、それを済ませる口
+ * @return いま出す1枚（大きい1枚か、小さい写真。無ければどちらも null）と、大きい1枚を済ませる口
  */
-export function useMoments(story: StoryNow | null, near: boolean, board: Board4 | null): [Shown4 | null, () => void] {
+export function useMoments(story: StoryNow | null, near: boolean, board: Board4 | null): MomentsNow {
   const [queue, setQueue] = useState<readonly Shown4[]>([]);
   const was = useRef<StoryNow | null>(null);
   const seen = useRef(new Set<string>());
+  /** 大きい絵（思い出の場面・1枚）を、最後に閉じた時刻 */
+  const looked = useRef(-QUIET_MS);
+  /** いま出している1枚を、小さく見せるか（出し始めたときに決め、途中で替えない） */
+  const way = useRef({ key: "", small: false });
 
   const has = story !== null;
   useEffect(() => {
@@ -46,6 +58,7 @@ export function useMoments(story: StoryNow | null, near: boolean, board: Board4 
     const moved = movedOf(was.current, story);
     was.current = story;
     if (!moved.length) return;
+    if (moved.some((x) => x.from.startsWith("memory:"))) looked.current = performance.now();
     load().then(
       (pack) => {
         const n = pack.albumCount(story);
@@ -74,7 +87,18 @@ export function useMoments(story: StoryNow | null, near: boolean, board: Board4 
     return () => window.clearTimeout(t);
   }, [wait]);
 
-  const done = useCallback(() => setQueue((q) => q.slice(1)), []);
+  const done = useCallback(() => {
+    looked.current = performance.now();
+    setQueue((q) => q.slice(1));
+  }, []);
   const on = head !== null && near && (board === null || (over && late === head.key));
-  return [on ? head : null, done];
+  if (on && way.current.key !== head.key) way.current = { key: head.key, small: performance.now() - looked.current < QUIET_MS };
+  const small = on && way.current.small;
+  const chipKey = small ? head.key : "";
+  useEffect(() => {
+    if (!chipKey) return;
+    const t = window.setTimeout(() => setQueue((q) => q.slice(1)), CHIP_MS);
+    return () => window.clearTimeout(t);
+  }, [chipKey]);
+  return { card: on && !small ? head : null, chip: small ? head : null, done };
 }

@@ -88,8 +88,8 @@ export const STATES = [
         xp: { ...doc.xp, gourmet: doc.xp?.cook ?? 0, photo: doc.xp?.pet ?? 0 },
         /* 美食家で手に入れた動画素材（`v:<料理>:<星>`）。ショート編集所の図に、選べる素材の格子が写る（空の編集所を図にしない） */
         bag: { ...doc.bag, "v:byrek:3": 2, "v:sufllaqe:2": 1, "v:qofte:1": 1 },
-        /* 物語は第1話を終え、第2話の乗り場まで来たところ（次はタカシおじさんと話す。物語の図はその会話） */
-        story: { ...doc.story, done: { ...doc.story?.done, c1: now - 3_600_000, "c2:go:busstop": now - 60_000 } },
+        /* 物語は第1話を終えたところ（次は乗り場のタカシおじさんと話す。物語の図はその会話） */
+        story: { ...doc.story, done: { ...doc.story?.done, c1: now - 3_600_000 } },
       };
     },
     /**

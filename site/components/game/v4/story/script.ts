@@ -171,7 +171,7 @@ export type StepScript =
   /** 品をそろえる */
   | { kind: "own"; act: string; lack: string; lead?: Line }
   /** 物語で開くレシピを受け取る（VS-15・VS-20） */
-  | { kind: "reward"; act: string; recipe: string }
+  | { kind: "reward"; act: string; recipe: string; lead?: Line }
   /** 画面を開く（図鑑・島民レベル・デイリー・アプリの棚。`act` は「〇〇を開く」） */
   | { kind: "open"; act: string; lead?: Line }
   /** 着せ替えで付ける（付いているかはサーバーが見る。`lack` は付いていないときの一言） */
@@ -202,22 +202,16 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "HjSLfg57t7E", at: 390,
     links: [{ label: "記事「ティラナ空港からバスで市街へ」", href: "/travel/albania/tirana/airport" }],
   } },
-  "go:hostel": { kind: "go", act: "宿の台所へ行く",
-    lead: { who: "bird", text: "まずは宿の台所へ行こう。乗り場から歩いてすぐだよ", em: ["宿の台所"] } },
-  "talk:nextlevel.c1": { kind: "talk", who: "nextlevel", lines: [
-    { who: "nextlevel", text: "やあ、新しい人だね。この宿へようこそ" },
-    { who: "nextlevel", text: "朝ごはん、まだでしょ。宿のまわりに、拾えるものが落ちてるよ" },
-  ] },
   /* 帯は島で名前の見える場所で言う（宿の戸口は行き方に出さない。VU-38）。拾う所は宿と乗り場のあいだで、乗り場に近い（VU-43） */
   "k77:pick": { kind: "guide", act: "乗り場の近くで、落ちているものを拾う" },
   "k77:shake": { kind: "guide", act: "木を揺するか、土を掘る" },
   "talk:nextlevel.c1end": { kind: "talk", who: "nextlevel", lines: [
-    { who: "nextlevel", text: "いいね。いま拾ったぶんも、島の名所が建つ力になるんだ" },
+    { who: "nextlevel", text: "やあ、新しい人だね。この宿へようこそ" },
+    { who: "nextlevel", text: "もう拾ってきたの？ いいね。いま拾ったぶんも、島の名所が建つ力になるんだ" },
     { who: "nextlevel", text: "ここで暮らすなら、乗り場にも顔を出しておくといいよ。みんなをタカシって呼ぶおじさんがいるんだ", em: ["乗り場", "タカシ"] },
   ] },
 
   /* ───────── 第2話 結構好きかもしれん ───────── */
-  "go:busstop": { kind: "go", act: "乗り場へ行く" },
   "talk:takashi.c2": { kind: "talk", who: "takashi", lines: [
     { who: "takashi", text: "やあ、タカシ！ ……ん？ 日本の人は、みんなタカシだろう？" },
     { who: "takashi", text: "わしはジョージアから、いろんな国を回ってきた。旅はいいぞ", em: ["ジョージア"] },
@@ -244,13 +238,14 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   ] },
 
   /* ───────── 第3話 暗殺者のパスタ ───────── */
-  "go:kitchen": { kind: "go", act: "宿の台所へ行く" },
   "talk:chef.c3": { kind: "talk", who: "chef", lines: [
     { who: "chef", text: "おっ、新入りか。この台所は、わしの城みたいなもんだ" },
     { who: "chef", text: "お近づきのしるしに、あやとがティラナで作ってたパスタを教えよう。フライパン1つで、麺を揚げて作るんだ", em: ["ティラナ"] },
     { who: "chef", text: "鍋がときどき呼ぶから、そのとき1回押すんだ" },
   ] },
-  "reward:recipe:assassins-pasta": { kind: "reward", act: "レシピを教わる", recipe: "暗殺者のパスタ" },
+  "reward:recipe:assassins-pasta": { kind: "reward", act: "レシピと材料をもらう", recipe: "暗殺者のパスタ",
+    /* 渡す材料はサーバーの `REWARD_FOODS4`（1皿ぶんのオリーブとスパイス。決定の記録 0115） */
+    lead: { who: "chef", text: "オリーブとスパイスは、島の端まで行かないと採れん。1皿ぶん、持っていきな", em: ["オリーブ", "スパイス"] } },
   /* 章が渡す暗殺者のパスタの物語の場面（第3話の場面とは別に数え、レシピを渡す手順のところに置く。VS-4・表4-3 の注） */
   "memory:recipe:assassins-pasta.5": { kind: "memory", memory: {
     date: "2026-10-06", place: "アルバニア・ティラナ",
@@ -282,14 +277,14 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "wear:dish": { kind: "wear", act: "着せ替えで、作った料理を手に持つ",
     lack: "まだ料理を手に持っていません。着せ替えで料理を付けてから、もう一度押してください。",
     lead: { who: "nextlevel", text: "そのパスタ、持って歩いたら、みんな振り向くよ" } },
-  "k77:receiveTrip": { kind: "guide", act: "旅から帰ってきたら、乗り場で受け取る" },
   /* はじめの配りもののレシピ（レーズンくるみパン）の物語の場面。始めた人の書類で渡してあり、渡す手順は無い。
-     「初めて料理を作る」の札のある第3話に、パスタの流れのあとまとめて置く（VS-4・VS-16・表4-3。決定の記録 0094） */
+     第4話の、パン好きのフレッドに会ったとき・みんなにふるまったあと・章の終わりに1つずつ置く（VS-4・VS-16・表4-3。
+     決定の記録 0115） */
   "memory:recipe:raisin-walnut-bread.1": { kind: "memory", memory: {
     date: "2026-11-01", place: "北マケドニア・スコピエ",
     title: "パンの話が止まらない夜",
     quotes: ["えぐい趣味見つかったわ"],
-    video: "EKTCLeoiQMA", at: 7230,
+    video: "EKTCLeoiQMA", at: 7230, photo: "/game/story/memory-recipe-raisin-walnut-bread-1.webp",
   } },
   "memory:recipe:raisin-walnut-bread.3": { kind: "memory", memory: {
     date: "2026-11-02", place: "北マケドニア・スコピエ",
@@ -322,14 +317,14 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "cpOZCgtD4GI", at: 4620,
     lead: { who: "nextlevel", text: "ピカピカだ。これは……ネクストレベル！" },
   } },
+  "k77:receiveTrip": { kind: "guide", act: "帰ってきた旅を、乗り場で受け取る" },
   "k77:sellShop": { kind: "guide", act: "売店で、あまったものを売る" },
-  /* 市場はパンの章でも歩く（同じ場所。第4話とパンが同時に市場の前なら、1度着けば両方とも済む） */
-  "go:market": { kind: "go", act: "市場へ行く", by: {
+  /* 市場はパンの章でも寄る。着いただけでは済まず、中を1度見たら済む（`aim.ts` の `LOOK_IN`。第4話とパンが同時に市場の前なら、
+     1度見れば両方とも済む） */
+  "go:market": { kind: "go", act: "市場をのぞく", by: {
     c4: { who: "nextlevel", text: "市場では、ほかの人が出した材料が買えるし、作った料理も並べられるよ" },
     "recipe:hottarakashi-bread": { who: "fred", text: "まずは小麦だね。市場まで歩いて、買っておいで" },
   } },
-  "go:recipe": { kind: "go", act: "レシピ屋へ行く",
-    lead: { who: "nextlevel", text: "レシピ屋にも行ってみなよ。旅先の料理を集めてる人がいるんだ" } },
   "talk:fred.c4": { kind: "talk", who: "fred", lines: [
     { who: "fred", text: "いらっしゃい。ここはレシピ屋。旅先の料理を、1枚ずつ集めてるんだ" },
     { who: "fred", text: "気になるレシピがあったら、持っていってね" },
@@ -515,6 +510,9 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   } },
   "reward:recipe:hottarakashi-bread": { kind: "reward", act: "レシピを受け取る", recipe: "ほったらかしパン" },
 
+  /* レシピの物語が歩く先（第1〜4話には、着くだけの手順を置かない。決定の記録 0115） */
+  "go:busstop": { kind: "go", act: "乗り場へ行く" },
+  "go:kitchen": { kind: "go", act: "宿の台所へ行く" },
   /* ───────── 中身の物語（決定の記録 0092・VS-19・VS-21。表4-3〜表4-7） ─────────
      手順の id と並びはサーバーの `functions/src/game/v4/itemsteps.ts`。台詞と思い出の場面は台本 `tools/game/story/scenario.js` の
      同じ番号の手順から写した（VS-24。品を渡す手順は、渡す相手と話す手順として台本の台詞を持つ）。歩く手順（`go:`）はメインの章と
@@ -932,7 +930,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-12", place: "北マケドニア・スコピエ",
     title: "バスで7時間、着いた街",
     quotes: ["なんかいい街です。平和です"],
-    video: "NY9pzYrA-5o", at: 900,
+    video: "NY9pzYrA-5o", at: 900, photo: "/game/story/memory-trip-skopje-2.webp",
     links: [{ label: "街の案内「スコピエ」", href: "/travel/north-macedonia/skopje" }],
   } },
   "reward:trip:skopje": { kind: "reward", act: "行き先を受け取る", recipe: "スコピエ" },
@@ -1251,7 +1249,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-24", place: "ルーマニア・ブカレスト",
     title: "風邪の日のドリップコーヒー",
     quotes: ["いいやんか。いい匂いしてるよ"],
-    video: "vXYYLJy1Uyc", at: 3840,
+    video: "vXYYLJy1Uyc", at: 3840, photo: "/game/story/memory-landmark-drip-coffee-3.webp",
     links: [{ label: "旅の記事", href: "/travel/romania/bucharest" }],
   } },
   "reward:landmark:drip-coffee": { kind: "reward", act: "名所を撮れるようにする", recipe: "ドリップコーヒーの店" },
@@ -1601,6 +1599,8 @@ export const LACK_STEPS: Readonly<Record<string, Extract<StepScript, { kind: "gu
   "k77:lack:dine": { kind: "guide", act: "料理通りで食べて、動画の素材を手に入れる" },
   "k77:lack:sell": { kind: "guide", act: "売店で売って、コインをためる" },
   "k77:lack:pick": { kind: "guide", act: "売れるものを、島で拾う" },
+  /* 出した旅がまだ帰らないあいだ（`now.ts` の `lackOf`。乗り場で待たせず、島で遊べることを1つ指す。VU-66） */
+  "k77:lack:wait": { kind: "guide", act: "待つあいだ、島で拾う" },
 };
 
 /**
