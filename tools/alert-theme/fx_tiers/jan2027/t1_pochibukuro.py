@@ -163,16 +163,15 @@ class Scene(Stage):
                light_dir=(-0.4, -1.0))
         contact_shadow(cv, pose.x, SEAT, 74 * (1 - min(0.5, pose.lift / 120)), 0.34 * ck)
 
-        # 大きなぽち袋（抱きとめるまで。ひらひら、右へ左へ揺れながら降りてくる）
+        # ピポと、大きなぽち袋（抱きとめるまで。左右に揺れながら降りてきて、飛びついた両手のあいだに収まる）
+        big = Canvas()
         if intro and T < CATCH:
-            q = T / CATCH
-            x = CX + 12 + 92 * (1 - q) * math.cos(2.2 * math.pi * q)
-            y = 888 + (975 - 888) * q ** 1.1 + 10 * math.sin(2.2 * math.pi * q)
-            flutter(hero if y > 940 else cv, self.pochi[0], x, y, H_POCHI, 0.9 * math.sin(4.2 * math.pi * q), 30 * math.cos(2.2 * math.pi * q) * (1 - q),
+            q = clamp01(T / (JUMP + 0.06))
+            x = CX - 4 + 96 * (1 - q) * math.cos(2.2 * math.pi * q)
+            y = 882 + 30 * q ** 1.2 + 10 * math.sin(2.2 * math.pi * q)
+            flutter(big, self.pochi[0], x, y, H_POCHI, 0.9 * math.sin(4 * math.pi * q), 30 * math.cos(2.2 * math.pi * q) * (1 - q),
                     k=ease(ramp(T, 0.0, 0.1)), min_sx=0.35)
             glow(cv, x, y, 34, GOLD * 0.6 + BLUE * 0.3, 0.35 * ramp(T, 0, 0.2))
-
-        # ピポ
         put_pose((hero,), pose, SEAT, self.ceiling(c), k=(1 - ease(ramp(u, 0.75, 1.0))), rim=0.35, light_dir=(-0.4, -1.0))
 
         # 光の粒: 抱きとめた瞬間にぱっとはじけ、滞在はぽち袋のまわりから昇る
@@ -206,4 +205,6 @@ class Scene(Stage):
             fxv.stamp(cv.L, self.dot if j % 3 else self.dot_b, x, y, math.sin(math.pi * a_[j]) ** 0.7 * 0.5 * (0.4 + 0.6 * rr[2]) * fk)
 
         out = over_rgba(self.finish_hero(hero, bloom=0.0), cv.finish(bloom=0.5, edge=self.edge))
+        if intro and T < CATCH:
+            out = over_rgba(big.finish(bloom=0.0, edge=self.edge), out)
         return over_rgba(top.finish(bloom=0.5, edge=self.edge), out), None
