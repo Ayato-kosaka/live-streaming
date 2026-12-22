@@ -535,22 +535,10 @@
    0.471,
    0.964
   ],
-  "xs": {
-   "src": "/game/xs/facility/city-wall.webp",
-   "w": 215,
-   "h": 154,
-   "of": "94a38d6d0ac4"
-  },
-  "lo": {
-   "src": "/game/lo/facility/city-wall.webp",
-   "w": 336,
-   "h": 240,
-   "of": "94a38d6d0ac4"
-  },
   "md": {
    "src": "/game/md/facility/city-wall.webp",
-   "w": 672,
-   "h": 481,
+   "w": 653,
+   "h": 467,
    "of": "94a38d6d0ac4"
   }
  },
@@ -1659,22 +1647,10 @@
    0.488,
    0.977
   ],
-  "xs": {
-   "src": "/game/xs/facility/gazebo.webp",
-   "w": 298,
-   "h": 318,
-   "of": "ad99241440fb"
-  },
-  "lo": {
-   "src": "/game/lo/facility/gazebo.webp",
-   "w": 466,
-   "h": 496,
-   "of": "ad99241440fb"
-  },
   "md": {
    "src": "/game/md/facility/gazebo.webp",
-   "w": 932,
-   "h": 992,
+   "w": 847,
+   "h": 902,
    "of": "ad99241440fb"
   }
  },
