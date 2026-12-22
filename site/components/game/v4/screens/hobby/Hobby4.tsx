@@ -13,7 +13,7 @@
  *   この画面には遊ぶ操作を置かないので、始めていない人ができない操作は出ない
  */
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { gameSize } from "../../../art";
 import type { Hobby4 } from "../../api4";
 import { Help4 } from "../../Help4";
@@ -27,6 +27,7 @@ import { towerOf } from "../place/fields4";
 import { writeFollow } from "../../story/follow";
 import HobbyBook4 from "./HobbyBook4";
 import { DISH_WHERE_SHORT4, NEED4, QUEST4, ROW_OF4, gainLook4, hobbyName4, plotArt4, type HobbyGain4, type HobbyRow4, type HobbyView4 } from "./hobby4";
+import { tidyHobby4 } from "./tidy4";
 import "../../ui/ui4.css";
 import "../screens4.css";
 import "./hobby4.css";
@@ -59,12 +60,19 @@ export default function Hobby4(props: HobbyScreenProps4) {
 }
 
 function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
-  const v = view as unknown as HobbyView4;
+  /* 口の答えは、描く前に1か所でそろえる（知らない種類・欠けた欄で落ちない。`tidy4.ts`） */
+  const v = useMemo<HobbyView4>(() => tidyHobby4(view, Object.keys(QUEST4)), [view]);
   const row = v.hobbies.find((h) => h.id === id);
   const [tab, setTab] = useState<HobbyTab4>(() => tabFor(id, asked));
   /* 図鑑の札を開いたとき、物語のいまの手順が「図鑑を開く」なら1回送る（`open4.ts`。送れなくても札は動く） */
-  useOpened("book", view.story, api.act, tab === "book");
-  if (!row) return null;
+  useOpened("book", v.story, api.act, tab === "book");
+  if (!row) {
+    return (
+      <FullScreen4 title={hobbyName4(id)} onBack={close} id={`hobby-${id}`} lead={<MenuIcon4 k={id} size={44} />} wide>
+        <p className="u5-empty">いま読み込めませんでした。少し待ってから開き直してください。</p>
+      </FullScreen4>
+    );
+  }
   /* まだ始めていない趣味は Lv0（口のレベルは経験値0で1を返すので、画面で0に読む。VU-24）。公開の戻しで閉じ直した趣味は
      習熟度が残っているので（V-A05-6 の改め）、経験値があればそのレベルを見せる */
   const lv = row.open || (row.xp ?? 0) > 0 ? row.level : 0;

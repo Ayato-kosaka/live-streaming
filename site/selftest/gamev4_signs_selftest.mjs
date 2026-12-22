@@ -68,7 +68,7 @@ const CONTROLS = [
   /* まだ開いていない趣味を押しても、画面を開かない（前の、メニューの中で1行だけを出す形） */
   ["lock-jump", "lock", "Menu4.tsx", "onClick={() => onTile(id)}", "onClick={() => (locked ? undefined : onTile(id))}"],
   /* まだ開いていない趣味の画面を閉じる（名所写真館の島クエストが見られない。2026-12-21） */
-  ["lock-shut", "lock", "Hobby4.tsx", "  if (!row) return null;", "  if (!row || !row.open) return null;"],
+  ["lock-shut", "lock", "Hobby4.tsx", "  if (!row) {", "  if (!row || !row.open) {"],
   /* まだ始めていない趣味の習熟度を、口のレベル（経験値0で1）のまま見せる */
   ["lock-lv0", "lock", "Hobby4.tsx", "const lv = row.open || (row.xp ?? 0) > 0 ? row.level : 0;", "const lv = row.level;"],
   /* 1行に、始められる島民レベルを出さない */
@@ -215,7 +215,7 @@ function check(m, text) {
     ok("lock", menu.includes("return lv ? `島民レベル ${lv} で始められます` : ") && menu.includes('if (view?.choice?.includes(id)) return "メニューの「島民レベル」で選ぶと始められます";'),
       "始め方の1行（島民レベル N で始められます・選べる趣味は島民レベルで選ぶ）が無い");
     const hb = stripComments(text["Hobby4.tsx"]);
-    ok("lock", hb.includes("  if (!row) return null;") && !/!row\.open\)\s*return null|if \(shut\)/.test(hb), "まだ開いていない趣味の画面を閉じる（島クエストの札が見られない）");
+    ok("lock", hb.includes("  if (!row) {") && !/!row\.open\)\s*(?:return null|\{)|if \(shut\)/.test(hb), "まだ開いていない趣味の画面を閉じる（島クエストの札が見られない）");
     ok("lock", hb.includes("const lv = row.open || (row.xp ?? 0) > 0 ? row.level : 0;") && hb.includes("const start = row.open ? null : lockLine4(view, id);") && hb.includes("<span>{start}</span>"),
       "まだ始めていない趣味の画面に、Lv0 と始め方の1行が無い");
     ok("lock", hb.includes('{tab === "quest" ? <Quest h={id} v={v} veiled=') && hb.includes("「布を外す」を押すと見られます"), "島クエストの札を、開いているかで隠す");

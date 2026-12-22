@@ -1552,6 +1552,7 @@ curl -sS -X POST "https://<島のホスト>/island-api/game/jewels" \
 - 上限: 体は2KB まで。端末ID または uid ごとに1日50件（`islandRate`）。口ぜんぶで1分300件（端末ID を作り直す連打への栓。`alertLog.ts` と同じ作り）。超えたものと、形の違うものは黙って捨てて 204 を返す（画面は何もしない）
 - **名前・メール・入力した字・URL の問い合わせ・IP・端末ID は、送らない・書かない。** 字（`msg`・`stack`）の中の問い合わせの字・メール・二重引用符の中の入力は、画面と口の両方で削る（`scrub`）
 - 画面の側は、同じ出来事（`kind` と `msg` が同じもの）を1回の読み込みで1回、1回の読み込みで5件まで送る。`error`・`rejection` を拾うのは島の道（表紙 `/`〈歩く画面はここで遊ぶ〉・`/island`・`/play`・`/me/game-v4`）だけ（`site/components/clientlog/send.ts` の `onIslandPath`）。`render` は Ver.4 の板の受け止め、`gl-lost`・`lite` は歩く画面の段上げ（`guard.ts` の `onRaise`）から送る
+- **本番（`ayato-arigato.com`）を人が開いているときだけ送る。** 手元の配り・撮影の台と、機械が動かすブラウザ（`navigator.webdriver`）からは送らない（`send.ts` の `env.live`。2026-12-22、見張りの分で人の分が見えなくなっていた。決定の記録 0113）
 - ログインしている人の `gl-lost` は、読み直しより先に ID トークンが取れないと uid なしで届くことがある
 - 読むのは `python/admin/clientlog_read.py`（`run_admin_script.yml`）。公開のログに出すのは日付・種類・道・版ごとの件数だけ。字・履歴・uid は `_seal.py` で暗号化して受け取る
 

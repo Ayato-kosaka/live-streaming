@@ -12,6 +12,8 @@
  * | `render` | Ver.4 の板の受け止め（`components/game/v4/Guard.tsx` の `componentDidCatch`） | 置いてある所だけ |
  * | `gl-lost`・`lite` | 歩く画面の段上げ（`components/game/guard.ts` の `onRaise`） | 同じ |
  *
+ * **本番（`LIVE_HOST`）を人が開いているときだけ送る。** 手元の配り・撮影の台・機械が動かすブラウザからは送らない。
+ *
  * ## 量の上限（画面の側）
  *
  * - 同じ出来事（種類と字が同じもの）は1ページ1回。1ページで `CLIENTLOG_PER_PAGE` 件まで。
@@ -33,6 +35,9 @@ import { envOfThisDevice } from "@/lib/ask";
 /** 出来事の種類。**口（`functions/src/clientLog.ts` の `CLIENTLOG_KINDS`）と同じ並び** */
 export const CLIENTLOG_KINDS = ["render", "error", "rejection", "gl-lost", "lite"] as const;
 export type ClientKind = (typeof CLIENTLOG_KINDS)[number];
+
+/** 送ってよい配り先（本番）。正は `content/site.ts` の `SITE.url`（あちらは料理の表まで連れてくるので読まない。同じかは見張りが見る） */
+export const LIVE_HOST = "ayato-arigato.com";
 
 /** 1ページで送る件数の上限 */
 export const CLIENTLOG_PER_PAGE = 5;
@@ -129,6 +134,8 @@ function stackOf(s: string): string {
 
 /** 送るときに要る、この端末のこと。試験では差し替える */
 export type ClientLogEnv = {
+  /** 本番の画面を、人が開いているか。**違えば1件も送らない** */
+  live: () => boolean;
   /** いまの道（`location.pathname`） */
   path: () => string;
   /** 版（ビルドの印） */
@@ -158,6 +165,9 @@ function postDefault(url: string, body: string, token: string | null): void {
 }
 
 const env: ClientLogEnv = {
+  /* 手元の配り（127.0.0.1）から本物の口へつないだ見張りと、本番を開く見張り（機械が動かすブラウザ）の分で、記録が埋まっていた
+     （2026-12-22。人の分が見えない）。ここで止める */
+  live: () => window.location.hostname === LIVE_HOST && navigator.webdriver !== true,
   path: () => window.location.pathname,
   build: () => String(process.env.NEXT_PUBLIC_BUILT_AT ?? "").slice(0, 40) || "unknown",
   device: () => {
@@ -244,6 +254,7 @@ async function tokenWithin(p: Promise<string | null>): Promise<string | null> {
 export function reportClient(ev: ClientEvent): void {
   try {
     if (typeof window === "undefined") return;
+    if (!env.live()) return;
     if (!(CLIENTLOG_KINDS as readonly string[]).includes(ev.kind)) return;
     if (count >= CLIENTLOG_PER_PAGE) return;
     const body = bodyOf(ev);

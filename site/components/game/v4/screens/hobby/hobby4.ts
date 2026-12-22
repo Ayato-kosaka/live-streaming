@@ -12,6 +12,7 @@ import { gameSize } from "../../../art";
 import type { Hobby4, View4 } from "../../api4";
 import { dishPic4, foodPic4 } from "../../pics";
 import { HOBBY_NAME4, iconSrc4 } from "../table4";
+import { tidyRow4 } from "./tidy4";
 
 /* ================================================================ 口の欄の形 */
 
@@ -192,6 +193,9 @@ function skillLine(id: HobbySkill4): string {
       return "カメラの動きがゆっくりになる";
     case "trick":
       return "芸を早く覚えるようになる";
+    default:
+      /* 画面の知らない能力（口のほうが新しい） */
+      return "できることが増える";
   }
 }
 
@@ -211,6 +215,7 @@ export function gainLook4(h: Hobby4, g: HobbyGain4): GainLook4 {
     case "recipe":
       return { art: dishPic4(g.id) ?? icon, label: recipeBySlug(g.id)?.name ?? "新しいレシピ", what: "作れるレシピ" };
     case "star":
+      if (!(g.n > 0)) break;
       return { art: null, label: `星${g.n}まで`, what: STAR_WHAT[h] ?? "星", stars: g.n };
     case "dish":
       return g.name
@@ -222,21 +227,21 @@ export function gainLook4(h: Hobby4, g: HobbyGain4): GainLook4 {
       return { art: icon, label: `${g.n}匹`, what: "いっしょに暮らせる子" };
     case "skill":
       return { art: icon, label: skillLine(g.id), what: "上手になる" };
-    default:
-      /* 口が画面の知らない種類を返しても、画面を落とさない（サイトと口は別々に配るので、版の違うあいだが必ずある。
-         「入れる店」（`shop`）を料理（`dish`）に替えた 2026-12-22 に、配るあいだだけ美食家の画面が落ちる形だった） */
-      return { art: icon, label: "？？？", what: "増えるもの", shade: true };
   }
+  /* 口が画面の知らない種類を返しても、画面を落とさない（サイトと口は別々に配るので、版の違うあいだが必ずある。
+     「入れる店」（`shop`）を料理（`dish`）に替えた 2026-12-22 に、開きっぱなしの画面が2度落ちた） */
+  return { art: icon, label: "？？？", what: "増えるもの", shade: true };
 }
 
 /**
  * 習熟度が上がった瞬間の、増えたもののカードの行（第1工程の祝いの部品 `ui/notice.tsx` の `Gain4` の `rows`）。
  * 島民レベルの返事（`screens/reply4.ts`）が、趣味のレベルが上がったときに呼ぶ。
- * @param row 上がったあとの趣味の行（口の答え）
+ * @param raw 上がったあとの趣味の行（口の答え）
  * @param from 上がる前のレベル（その次の段から、いまのレベルまでを全部出す）
  * @return 行（増えるものが無ければ空。祝いだけ出る）
  */
-export function hobbyGainRows4(row: HobbyRow4 | undefined, from: number): { art: string; label: string }[] {
+export function hobbyGainRows4(raw: HobbyRow4 | undefined, from: number): { art: string; label: string }[] {
+  const row = tidyRow4(raw);
   if (!row?.ladder) return [];
   const out: { art: string; label: string }[] = [];
   for (const st of row.ladder) {

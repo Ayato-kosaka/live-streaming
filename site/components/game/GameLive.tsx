@@ -43,15 +43,16 @@ import { posterOf } from "./local";
 import { pausedFor } from "./pause";
 import { holdFrames } from "./hold";
 import { liteLevel } from "./guard";
-import { retryImport } from "./retry";
+import { checkStale, renew } from "@/lib/fresh";
+import Fallen from "@/components/fresh/Fallen";
 import Guard from "./v4/Guard";
 import type { FarBoot, FarOut, Hud, HudKey } from "./farLayout";
 import type { Rect } from "./islands/types";
 import type { PlayEls } from "./PlayLayer";
 import type { Mode } from "./scene";
 
-/* 歩く画面の束。分かれ道（`PlayPick.tsx`）が、いまの版の遊ぶ層と Ver.4 の島のどちらかを描く（切り替えの目印1つで決まる） */
-const PlayLayer = dynamic(() => retryImport(() => import("./PlayPick")), { ssr: false });
+/* 歩く画面の束（取りにいって落ちたときの取り直しは、サイトの全部の束と同じ `@/lib/fresh` の `steadyAll`）。分かれ道（`PlayPick.tsx`）が、いまの版の遊ぶ層と Ver.4 の島のどちらかを描く（切り替えの目印1つで決まる） */
+const PlayLayer = dynamic(() => import("./PlayPick"), { ssr: false });
 
 type Folk = { icon: string; days: number; score?: number };
 
@@ -424,6 +425,8 @@ export default function GameLive({
   const [want, setWant] = useState<Mode>("far");
   /** 描き手が動き始めた段（`data-view`）。HUD の出し入れはこれだけを見る */
   const [view, setView] = useState<Mode>("far");
+  const viewRef = useRef(view);
+  viewRef.current = view;
   /** 近景へ降ろす遊び場の鍵（戻るで帰ってきた扉の前）。降りきったら消す */
   const [pendingAt, setPendingAt] = useState<string | null>(null);
   /** 全景の解（`farLayout`） */
@@ -538,7 +541,7 @@ export default function GameLive({
             if (!alive || wokeRef.current) return;
             idle = ric ? ric(wake, { timeout: 2500 }) : window.setTimeout(wake, 600);
           })
-          /* 先読みが落ちても何もしない（押したときに取り直す。`./retry.ts`） */
+          /* 先読みが落ちても何もしない（押したときに取り直す。`lib/fresh.ts`） */
           .catch(() => {});
       }).catch(() => {});
     };
@@ -623,6 +626,11 @@ export default function GameLive({
         X: { posters: m.posterBoxes(def.poster), drop: chapter ? ["say"] : [] },
       };
       solve();
+    }).catch(() => {
+      /* 解く束が届かない。配り直しで消えていたのなら新しい画面へ（表紙が出たばかりで、失うものは無い） */
+      void checkStale(0).then((old) => {
+        if (old && alive) renew();
+      });
     });
     return () => {
       alive = false;
@@ -845,6 +853,10 @@ export default function GameLive({
           /* 押した見た目（ボタンの輪と字）を先に描く。描き手を起こす（歩く画面を組み立てる）のは、その1フレームが描かれたあと。
              同じ押下の中で起こすと、組み立ての分だけ押した見た目が遅れる（#944） */
           setWant("near");
+          /* 開いたまま配り直されていたら、降りる前に新しい版へ替える（降りてから落ちるより先に。0113） */
+          void checkStale().then((old) => {
+            if (old && viewRef.current !== "near") renew(true);
+          });
           if (wokeRef.current) return;
           let called = false;
           const go = () => {
@@ -944,9 +956,10 @@ export default function GameLive({
 
       {/* 止めているあいだは、何かの道で起きても描き手を置かない（束を取りにいかない） */}
       {woke && els && !pausedView && (
-        /* 歩く画面が描けなかったとき（束を取り直しても落ちた・描画の例外）に、ページごと真っ白にしない。
-           「読み込み直す」を出す（2026-12-19。`./retry.ts`） */
-        <Guard name="島" whole>
+        /* 歩く画面が描けなかったとき（束を取り直しても落ちた・描画の例外）に、ページごと真っ白にしない。島の絵の上に
+           「ひらきなおす」を出す（2026-12-19・決定の記録 0113）。表紙を見ているあいだに先に作りはじめて落ちたのなら、
+           表紙はそのまま使えるので何も出さず、「島を歩く」を押したときに出す */
+        <Guard name="島" fallen={want === "near" || near ? <Fallen walk /> : null}>
         <PlayLayer
           island={island}
           els={els}

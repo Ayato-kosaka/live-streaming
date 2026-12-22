@@ -5,6 +5,8 @@ import Here from "@/components/live/Here";
 import ClientLog from "@/components/clientlog/ClientLog";
 import { SITE } from "@/content/site";
 import { HANDOFF_SCRIPT } from "@/lib/handoff";
+import { BOOT_SCRIPT } from "@/lib/fresh";
+import Fresh from "@/components/fresh/Fresh";
 
 /* 島の書体は `app/css/fonts.css`（自動生成。`tools/fonts/subset.py`）が持っている。
  * 丸ゴシックは、あつ森の字の「角が無い・字面が大きい・線が均一」に近い。
@@ -96,6 +98,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* 古いドメインから 301 で来た人だけ、手元の記録を取りに1往復する（`lib/handoff.ts`）。
             島を描き始める前に移りたいので、いちばん上に置く。目印の無い人には何も起きない */}
         <script dangerouslySetInnerHTML={{ __html: HANDOFF_SCRIPT }} />
+        {/* 端末が控えていた古い HTML が、もう無い束や CSS を指していたら1回だけ読み直す（`lib/fresh.ts`。字だけの面・押しても
+            動かない面を残さない）。束を読む札より前に無いと、落ちたのを聞き逃す */}
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
         {/* 島の空の色を見ている人の時計に合わせる。描き始める前に決めたいので、React を待たずにここで入れておく。
 
             **島の景色（`data-theme`）はここで入れない**（#1278）。前は Firestore の `current.theme` を
@@ -120,6 +125,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* 画面で起きた出来事を運営の記録へ送る（決定の記録 0086）。何も描かない。
               ページより前に置く（歩く画面の段上げの知らせ先を、ページが動く前につなぐ） */}
           <ClientLog />
+          {/* 開きっぱなしの画面を、失うものが無いところで新しい版へ替える（決定の記録 0113）。何も描かない */}
+          <Fresh />
           {children}
         </AuthProvider>
       </body>
