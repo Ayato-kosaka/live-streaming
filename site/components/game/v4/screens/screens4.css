@@ -135,17 +135,17 @@
 }
 
 .m4-links {
-  grid-template-columns: repeat(2, max-content);
+  grid-template-columns: repeat(3, max-content);
   justify-content: center;
-  gap: 12px;
+  gap: 8px;
   margin-top: 16px;
 }
 .m4-link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-height: 48px;
-  padding: 0 18px 0 8px;
+  padding: 0 12px 0 6px;
   border: 0;
   border-radius: 999px;
   background: var(--u4-ground-2);

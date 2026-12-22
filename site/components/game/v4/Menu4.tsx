@@ -8,7 +8,7 @@
  * | 頭 | 自分の姿・名前・島民レベルの札（押すと島民レベルの画面）・コイン・ジュエル |
  * | 基本（4列） | 島民レベル・デイリー依頼・持ち物・着せ替え |
  * | 趣味（5列） | 旅歩き・クッキング・美食家・ペット・名所写真家 |
- * | 下 | 小さなボタン「行き方」「遊び方」 |
+ * | 下 | 小さなボタン「アルバム」「行き方」「遊び方」 |
  * | （ログインしていない人だけ）頭のすぐ下 | 「YouTubeでログイン」の1押しと、押す前の一言（`SignInWarn`） |
  *
  * - 基本と趣味は位置で別のまとまりにする。ラベルはいつも付ける。ページ送りを作らない。器具の比喩を使わない
@@ -41,7 +41,7 @@ import "./ui/ui4.css";
 import "./screens/screens4.css";
 
 /** 項目の名前（押すと何を開くか） */
-export type Tile4 = "level" | "daily" | "bag" | "wear" | Hobby4 | "route" | "howto";
+export type Tile4 = "level" | "daily" | "bag" | "wear" | Hobby4 | "album" | "route" | "howto";
 
 /** 趣味の名前（`screens/table4.ts` と同じ表） */
 export const HOBBY4_NAME = HOBBY_NAME4;
@@ -235,6 +235,12 @@ export default function Menu4({
             {HOBBY_ORDER4.map((id, i) => item(id, HOBBY_NAME4[id], 52, i + 4, !!view && !opened(id)))}
           </ul>
           <ul className="m4-links">
+            <li>
+              <button type="button" className="m4-link" data-tile="album" onClick={() => onTile("album")}>
+                <MenuIcon4 k="album" size={32} />
+                <span>アルバム</span>
+              </button>
+            </li>
             <li>
               <button type="button" className="m4-link" data-tile="route" onClick={() => onTile("route")}>
                 <MenuIcon4 k="route" size={32} />

@@ -47,6 +47,8 @@ export type Board4 =
   | "photo"
   /** ペットの家 */
   | "pet"
+  /** アルバム（世界を残す板。物語の仕様 VS-4-1。`story/Album4.tsx`） */
+  | "album"
   /** 趣味の画面（全画面。VU-20。中身は次の段の `HobbyScreen4`） */
   | HobbyBoard4;
 

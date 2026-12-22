@@ -111,6 +111,8 @@ import { nextChange4, replyOf4, why4 } from "./screens/reply4";
 import { useNotices4 } from "./ui/notice";
 import { GOAL4, plot4, routeAfterSpots4, routing4, storyOp4 } from "./host4";
 import Quiet from "./Quiet";
+import dynamic from "next/dynamic";
+import { retryImport } from "../retry";
 import { PurseBand4, usePurse4 } from "./purse4";
 import { useFresh4 } from "./useFresh4";
 import { WALK_ISLAND4, walkMark4, wearOf4, type WearIn4 } from "./walk4";
@@ -169,8 +171,11 @@ const TITLE: Partial<Record<Board4, string>> = {
   pet: "ペット",
 };
 
+/** アルバム（一歩ごとの思い出の中身を抱えるので、開いたときに別の束で読む。VS-4-1） */
+const Album4 = dynamic(() => retryImport(() => import("./story/Album4")), { ssr: false });
+
 /** 自分で見出しと枠を持つ画面（`screens/`。全画面と世界を残す板。施設の画面は `screens/place/`） */
-const SCREENS4: ReadonlySet<Board4> = new Set<Board4>(["level", "daily", "bag", "route", "wear", "store", "market", "cook", "recipe", "travel", "gourmet", "photo", "pet"]);
+const SCREENS4: ReadonlySet<Board4> = new Set<Board4>(["level", "daily", "bag", "route", "wear", "store", "market", "cook", "recipe", "travel", "gourmet", "photo", "pet", "album"]);
 /** 世界を残す板（開いていても HUD を消さない。VU-5・VU-14）。案内鳥の1行と同じ表（`story/tips.ts`）から引く */
 const WORLD4: ReadonlySet<string> = new Set<string>(WORLD_BOARDS4);
 
@@ -1160,6 +1165,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       if (id === "howto") return leave("/play");
       up.current.setMenuOpen(false);
       if (id === "route") return openBoard("route");
+      if (id === "album") return needIn("album");
       /* まだ開いていない趣味の影絵は、メニューの中で「島民レベル N で始められます」の1行を出す（ここへ来ない。`Menu4.tsx`・VU-17） */
       if (id in HOBBY4_NAME) return needIn(hobbyBoard4(id as Hobby4));
       /* 着せ替えは、ログインしていなくても開く（板がログインの1押しを出す。VU-35）。島のきせかえ小屋からは開かない（VU-37） */
@@ -1315,6 +1321,12 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         return (
           <Guard name="持ち物" reset={v}>
             <Bag4 view={v} jewels={jewels} busy={busy} onClose={closeSheet} send={send} onHold={holdItem} tab={bagTab.current} />
+          </Guard>
+        );
+      case "album":
+        return (
+          <Guard name="アルバム" reset={v}>
+            <Album4 view={v} onClose={closeSheet} />
           </Guard>
         );
       case "route":

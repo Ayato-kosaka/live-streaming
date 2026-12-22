@@ -17,7 +17,7 @@ import type { BagItem4 } from "../api4";
 /* ================================================================ メニューのアイコン（VU-6・VU-18） */
 
 /** 画面を開くアイコンの鍵（`site/public/game/ui/menu4/<鍵>.webp`） */
-export type Icon4 = "level" | "daily" | "bag" | "wear" | Hobby4 | "route" | "howto";
+export type Icon4 = "level" | "daily" | "bag" | "wear" | Hobby4 | "album" | "route" | "howto";
 
 /** 画面を開くアイコンの絵 */
 export const iconSrc4 = (k: Icon4): string => `/game/ui/menu4/${k}.webp`;
@@ -39,6 +39,7 @@ export const ICON_GROUND4: Record<Icon4, string> = {
   gourmet: ground(55),
   pet: ground(340),
   photo: ground(150),
+  album: ground(75),
   route: ground(175),
   howto: ground(120),
 };
