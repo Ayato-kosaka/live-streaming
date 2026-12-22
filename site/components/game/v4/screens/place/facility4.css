@@ -426,3 +426,9 @@
 /* 一番の操作の字を、句の切れ目でだけ折る（`Kitchen4.tsx`） */
 .kc4-nowrap { display: inline-block; max-width: 100%; }
 .pl4-bought-hint { display: block; color: var(--u4-head); font-size: 13px; font-weight: 700; line-height: 1.45; }
+
+/* レシピ屋の棚の1段（並びの中で箱を作らない）。美食家の料理は配信の写真で縦長・横長のまま来るので、角丸の正方形に
+   切りそろえる（絵の品は今のまま。2026-12-22） */
+.pl4-shelf { display: contents; }
+.pl4-shelf[data-shelf="dish"] .u4-grid img,
+.pl4-shelf[data-shelf="dish"] .pl4-pick-art img { aspect-ratio: 1; object-fit: cover; border-radius: 12px; }

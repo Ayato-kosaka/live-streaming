@@ -38,15 +38,29 @@
  * 決まる）に、縦横比を保って下の端をそろえて拡げる（`xmasLayout`）。PRISM の % が何でも豚との比は同じ。
  * 絵の中の目印（ドーム・灯りの範囲・星）は、その絵の幅・高さに対する割合で書く。
  */
-import { BREATH, CASTLE_FONT, PIPO_POSES, castleBox, fitPipoX, pipoSize, type PipoPose, type PipoSet, type PipoSprite } from "./castle";
+import { BREATH, PIPO_POSES, castleBox, fitPipoX, pipoSize, type PipoPose, type PipoSet, type PipoSprite } from "./castle";
 
 export { castleBox as xmasBox };
 
 /**
- * 字の大きさ（場面の幅に対する割合）。11月の城と同じ: **目立たせるのは いまの額だけ**（豚の字 20px くらい）、
- * 目標と旅の名前はその半分ほど（あやと 2026-11-02「今の金額以外の文字はよく見たら見えるくらいで良い」）
+ * 字の大きさ（場面の幅に対する割合）と縁取りの太さ（同じく場面の幅に対する割合。`rim`）。
+ *
+ * **旅の名前と目標額も、配信の実寸で一目で読める大きさと縁取りにする**（あやと 2026-12-21「文字が何の目標なのかっていう
+ * 文字がちょっと見にくい」「しっかり投げ銭の目標が書いてあって、今いくら溜まってるのかとかが分かればいい」）。
+ * 目立たせる順は いまの額 > 旅の名前・目標額:
+ *
+ * - いまの額は豚の字（20px）くらいのまま（Dimensions の幅 218 で場面の幅 285px のとき 19.4px）
+ * - 目標額と旅の名前は、いまの額の 65%（豚の上下の字が いまの額の 7〜8 割）。いまの額と同じ考え方の縁取りを付け、透かさない
+ * - 2行（いまの額と目標額 / 旅の名前）と行の間（`gap`）で、帯の字の枠（`band.text`）の高さに収まる
+ *
+ * 前は11月の城（`CASTLE_FONT`）と同じで、目標と旅の名前はいまの額の半分・縁取りなし・少し透かしていた
+ * （あやと 2026-11-02「今の金額以外の文字はよく見たら見えるくらいで良い」）。12月に、何の目標か読めないと言われて改めた
+ * （#1936）。城は期間が終わっているので、城の字は前のまま
  */
-export const XMAS_FONT = CASTLE_FONT;
+export const XMAS_FONT = { amount: 0.068, target: 0.044, label: 0.044, gap: 0.002 } as const;
+
+/** 縁取りの太さ（場面の幅に対する割合。下限は px）。いまの額は前のまま、目標額と旅の名前は字の大きさに合わせて少し細く */
+export const XMAS_RIM = { amount: 0.0065, sub: 0.0055, min: { amount: 1.4, sub: 1.2 } } as const;
 
 type XY = [number, number];
 /** 左・上・幅・高さ */

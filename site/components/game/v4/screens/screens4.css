@@ -122,26 +122,6 @@
 @media (prefers-reduced-motion: reduce) {
   .m4-item[data-aim] .m4-ico-box::after { animation: none; }
 }
-/* まだ開いていない趣味を押したときの1行（その場に出す。島民レベルの画面へ飛ばない。#384・VU-17） */
-.m4-lock {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin: 10px 0 0;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: var(--u4-ground-2);
-  color: var(--u4-ink);
-  font-size: 16px;
-  font-weight: 800;
-  line-height: 1.3;
-  animation: m4-lock-in 0.18s ease-out;
-}
-@keyframes m4-lock-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) {
-  .m4-lock { animation: none; }
-}
 /* 赤い点（数を付けない。VU-15） */
 .m4-ico-box .gm-tile-dot {
   position: absolute;

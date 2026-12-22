@@ -8,20 +8,22 @@
  *   板の名前に札が付いていれば（物語の「図鑑を開く」は `hobby:cook:book`）、その札から
  * - 遊ぶ操作（旅に出す・料理する・撮る・世話する）と行き方は置かない
  * - 中身は口の値だけで描く（`hobbies[]` の進みと梯子・`book` の部・`coop` の行・`pet`）。式を組み直さない（VU-27）
- * - まだ開いていない趣味の画面は作らない（VU-24。メニューの影絵は島民レベルの画面へ行く）。開いていない趣味の板が
- *   開かれたら、島へ戻す
+ * - まだ開いていない趣味の画面も開ける（VU-24・決定の記録 0105）。習熟度は Lv0 と見せ、習熟度の札に始め方の1行
+ *   （`lockLine4`）を出す。図鑑と島クエストの板は開いた人と同じ（島クエストは島の全員で進めるので、始める前から見られる）。
+ *   この画面には遊ぶ操作を置かないので、始めていない人ができない操作は出ない
  */
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { gameSize } from "../../../art";
 import type { Hobby4 } from "../../api4";
 import { Help4 } from "../../Help4";
-import { MenuIcon4 } from "../../Menu4";
+import { MenuIcon4, lockLine4 } from "../../Menu4";
 import type { HobbyScreenProps4, HobbyTab4 } from "../../slot4";
 import { useOpened } from "../../useOpened";
 import { FullScreen4, Tabs4 } from "../../ui/panel";
 import { Done4, Meter4, Stars4 } from "../../ui/state";
 import { iconSrc4 } from "../table4";
+import { towerOf } from "../place/fields4";
 import { writeFollow } from "../../story/follow";
 import HobbyBook4 from "./HobbyBook4";
 import { DISH_WHERE_SHORT4, NEED4, QUEST4, ROW_OF4, gainLook4, hobbyName4, plotArt4, type HobbyGain4, type HobbyRow4, type HobbyView4 } from "./hobby4";
@@ -62,12 +64,11 @@ function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
   const [tab, setTab] = useState<HobbyTab4>(() => tabFor(id, asked));
   /* 図鑑の札を開いたとき、物語のいまの手順が「図鑑を開く」なら1回送る（`open4.ts`。送れなくても札は動く） */
   useOpened("book", view.story, api.act, tab === "book");
-  /* まだ開いていない趣味の画面は作らない（VU-24） */
-  const shut = !row?.open;
-  useEffect(() => {
-    if (shut) close();
-  }, [shut, close]);
-  if (!row || shut) return null;
+  if (!row) return null;
+  /* まだ始めていない趣味は Lv0（口のレベルは経験値0で1を返すので、画面で0に読む。VU-24）。公開の戻しで閉じ直した趣味は
+     習熟度が残っているので（V-A05-6 の改め）、経験値があればそのレベルを見せる */
+  const lv = row.open || (row.xp ?? 0) > 0 ? row.level : 0;
+  const start = row.open ? null : lockLine4(view, id);
 
   return (
     <FullScreen4
@@ -76,8 +77,8 @@ function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
       id={`hobby-${id}`}
       lead={<MenuIcon4 k={id} size={44} />}
       tail={
-        <span className="hb5-badge" aria-label={`習熟度 レベル${row.level}`}>
-          Lv<b>{row.level}</b>
+        <span className="hb5-badge" aria-label={`習熟度 レベル${lv}`}>
+          Lv<b>{lv}</b>
         </span>
       }
       help={<Help4 id={id} />}
@@ -85,7 +86,7 @@ function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
     >
       <Tabs4 tabs={TABS[id === "pet" ? "pet" : "main"]} value={tab} onChange={setTab} label={`${hobbyName4(id)}の札`} />
       <div role="tabpanel" data-tab={tab}>
-        {tab === "mastery" ? <Mastery h={id} row={row} /> : null}
+        {tab === "mastery" ? <Mastery h={id} row={row} lv={lv} start={start} /> : null}
         {tab === "book" ? (
           <HobbyBook4
             h={id}
@@ -97,7 +98,7 @@ function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
             }}
           />
         ) : null}
-        {tab === "quest" ? <Quest h={id} v={v} /> : null}
+        {tab === "quest" ? <Quest h={id} v={v} veiled={(towerOf(view)?.veils ?? []).filter((x) => x.state === "veil").length} /> : null}
         {tab === "care" ? <Care v={v} /> : null}
       </div>
     </FullScreen4>
@@ -112,7 +113,7 @@ function GainCard({ h, g }: { h: Hobby4; g: HobbyGain4 }) {
   return (
     <li className="hb5-gain">
       <span className="hb5-gain-art">
-        {look.stars ? <Stars4 n={look.stars} size={22} inline /> : <img src={look.art ?? ""} alt="" className={look.shade ? "is-shade" : undefined} draggable={false} />}
+        {look.stars ? <Stars4 n={look.stars} size={22} inline /> : <img src={look.art ?? ""} alt="" className={look.shade ? "is-shade" : look.photo ? "is-photo" : undefined} draggable={false} />}
       </span>
       <span className="hb5-gain-txt">
         <span className="hb5-gain-what">{look.what}</span>
@@ -127,7 +128,7 @@ function Chip({ h, g }: { h: Hobby4; g: HobbyGain4 }) {
   const look = gainLook4(h, g);
   return (
     <li className="hb5-chip" title={`${look.what} ${look.label}`}>
-      {look.stars ? <Stars4 n={look.stars} size={13} inline /> : <img src={look.art ?? ""} alt="" className={look.shade ? "is-shade" : undefined} draggable={false} />}
+      {look.stars ? <Stars4 n={look.stars} size={13} inline /> : <img src={look.art ?? ""} alt="" className={look.shade ? "is-shade" : look.photo ? "is-photo" : undefined} draggable={false} />}
       <span>
         {look.stars ? look.what : look.label}
         {/* 料理はどこで手に入るかを添える（2026-12-21 の指摘: ？？？ だけでは、レシピ屋で買えることが分からなかった） */}
@@ -137,9 +138,8 @@ function Chip({ h, g }: { h: Hobby4; g: HobbyGain4 }) {
   );
 }
 
-function Mastery({ h, row }: { h: Hobby4; row: HobbyRow4 }) {
-  const lv = row.level;
-  const top = !(Number(row.need) > 0);
+function Mastery({ h, row, lv, start }: { h: Hobby4; row: HobbyRow4; lv: number; start: string | null }) {
+  const top = !start && !(Number(row.need) > 0);
   const ladder = row.ladder ?? [];
   /* 次に増えるもの（次のレベルで増えるものが無ければ、その先で最初に増える段） */
   const next = ladder.find((s) => s.level > lv && s.gains.length) ?? null;
@@ -148,13 +148,18 @@ function Mastery({ h, row }: { h: Hobby4; row: HobbyRow4 }) {
       {/* PC では左の列（いまのレベルの大きい札と、次に増えるもの）と右の列（レベルごとに増えるもの）に分ける（hobby4.css） */}
       <div className="hb5-side">
       <section className="hb5-lvcard" aria-label="いまのレベル">
-        <MenuIcon4 k={h} size={96} />
+        <MenuIcon4 k={h} size={96} locked={!!start} />
         <div className="hb5-lvmain">
           <p className="hb5-lv">
             レベル <b>{lv}</b>
           </p>
           <div className="hb5-lvstate">
-            {top ? (
+            {start ? (
+              <p className="hb5-start" data-start="1">
+                <b>まだ始めていません</b>
+                <span>{start}</span>
+              </p>
+            ) : top ? (
               <Done4 label="いちばん上のレベル" />
             ) : (
               <>
@@ -168,7 +173,7 @@ function Mastery({ h, row }: { h: Hobby4; row: HobbyRow4 }) {
 
       {next ? (
         <section className="hb5-sec">
-          <h3 className="hb5-h">{next.level === lv + 1 ? "次のレベルで増えるもの" : `レベル${next.level}で増えるもの`}</h3>
+          <h3 className="hb5-h">{start && next.level === 1 ? "始めると増えるもの" : next.level === lv + 1 ? "次のレベルで増えるもの" : `レベル${next.level}で増えるもの`}</h3>
           <ul className="hb5-gains">
             {next.gains.map((g, i) => (
               <GainCard key={i} h={h} g={g} />
@@ -220,7 +225,7 @@ function Mastery({ h, row }: { h: Hobby4; row: HobbyRow4 }) {
 
 /* ================================================================ 島クエスト（VU-23） */
 
-function Quest({ h, v }: { h: Hobby4; v: HobbyView4 }) {
+function Quest({ h, v, veiled = 0 }: { h: Hobby4; v: HobbyView4; veiled?: number }) {
   const rows = v.coop?.rows ?? [];
   const row = rows.find((r) => r.hobby === h) ?? rows.find((r) => r.kind === ROW_OF4[h]);
   if (!row) return <p className="u5-empty">島のようすを読み込めませんでした。少し待ってから開き直してください。</p>;
@@ -249,6 +254,12 @@ function Quest({ h, v }: { h: Hobby4; v: HobbyView4 }) {
         </div>
       </section>
 
+      {/* 建ったのにまだ布をかぶっている名所がある人へ、外し方を1行（名所写真家を始めていなくても外せる。決定の記録 0092・0105） */}
+      {land && veiled > 0 ? (
+        <p className="hb5-qveil" data-veil={veiled}>
+          建った名所が布をかぶっています。島で名所の前に立ち「布を外す」を押すと見られます
+        </p>
+      ) : null}
       {row.next !== null ? (
         <section className="hb5-sec">
           <h3 className="hb5-h">次に増えるもの</h3>

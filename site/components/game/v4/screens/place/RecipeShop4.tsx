@@ -13,7 +13,7 @@
  * 口は確かめ台と同じ `{type: "recipe.buy", recipe}`・`{type: "shelf.trip", city}`・`{type: "shelf.dish", dish}`。
  */
 
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { recipeStart, tripStart } from "../../story/now";
 import { boughtOf } from "../../story/bought";
 import { writeFollow } from "../../story/follow";
@@ -115,7 +115,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
         <p className="pl4-empty">島民レベルが上がると、レシピが買えるよ</p>
       ) : (
         shelves.map((s) => (
-          <Fragment key={s.kind}>
+          <div key={s.kind} className="pl4-shelf" data-shelf={s.kind}>
             <h3 className="pl4-h">{s.title}</h3>
             {rows[s.kind].length ? (
               <ul className="u4-grid" aria-label={s.title}>
@@ -136,7 +136,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
             )}
             {/* 「物語を見る」は追う物語にして島に戻る（左上の札がその物語の次にすることを出す。VU-66） */}
             <Bought4 rows={bought[s.kind]} label={`${s.title}（準備中）`} onStory={(story) => (writeFollow(story), onBack())} />
-          </Fragment>
+          </div>
         ))
       )}
     </PlaceScreen4>

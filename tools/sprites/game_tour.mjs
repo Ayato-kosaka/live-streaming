@@ -539,6 +539,7 @@ const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takas
  * | `zoomOut` | 「見わたす」で引いた近景へ |
  * | `near <遊び場>` | 近景をその遊び場（島の定義の点の id。例 `seedShed`＝ショート編集所の戸口）の前へ降ろし直す（確かめの口の `near`） |
 | `peek <所> [倍率]` | 主人公とカメラをその所へ置く（`district:<id>`・`npc:<who>`・`place:<id>`・`island:center`。倍率はいまの近景に掛ける数） |
+ * | `reroute <場所>` | 話す手順の途中で、行き方の一覧からその場所へ歩き、着いたあとに帯の相手へ「自動で歩く」で戻って話せるか |
  * | `press <字>` | 決めるボタンの字がその字を含めば押す |
  * | `waitAct <字>` | 決めるボタンにその字が出るまで待つ（住人が通りかかるのを待つ） |
  * | `page <道>` | サイトの面を開く（`/play`） |
@@ -573,7 +574,7 @@ export const SCENES = [
   { id: "book", label: "図鑑（クッキングの図鑑タブ）", accept: "⑭", states: ["existing"], do: [["tile", "cook"], ["wait", 800], ["tab", "図鑑"], ["wait", 600], ["shot"]] },
   { id: "route", label: "行き方", accept: "⑬", do: [["tile", "route"], ["wait", 800], ["sheetShots"]] },
   ...HOBBIES.flatMap((h) => [
-    /* 名所写真家は初めての人にはまだ開いていない（受入の⑮「未開放の趣味を押した場面」） */
+    /* 名所写真家は初めての人にはまだ開いていない（受入の⑮「未開放の趣味を押した場面」。押すと Lv0 の趣味の画面が開く。決定の記録 0105） */
     { id: `tile-${h.id}`, label: `${h.name}（メニューの趣味）`, ...(h.id === "photo" ? { accept: "⑮" } : {}), do: [["tile", h.id], ["wait", 800], ["shot"]] },
     { id: `hobby-${h.id}`, label: `${h.name}の画面`, states: ["rich"], do: [["board", `hobby:${h.id}`], ["wait", 1200], ["sheetShots"]] },
     ...(h.id === "pet" ? PET_TABS : HOBBY_TABS).map((t) => ({
@@ -582,6 +583,14 @@ export const SCENES = [
       states: ["rich"],
       do: [["board", `hobby:${h.id}`], ["wait", 800], ["tab", t.text], ["wait", 600], ["shot"]],
     })),
+  ]),
+  /* まだ始めていない趣味の画面（2026-12-21 の指摘「名所写真館が押せない」。決定の記録 0105・VU-24）。趣味を1つも開いていない
+     新しい人が、メニューの影絵から開いて、習熟度は Lv0 と始め方の1行・島クエストの札は始めた人と同じに見える */
+  ...["photo", "cook", "gourmet", "travel", "pet"].flatMap((h) => [
+    { id: `fresh-${h}`, label: `まだ始めていない${HOBBIES.find((x) => x.id === h)?.name ?? h}の画面（Lv0）`, states: ["new"], do: [["tile", h], ["wait", 1200], ["shot"]] },
+    ...(h === "pet"
+      ? []
+      : [{ id: `fresh-${h}-quest`, label: `まだ始めていない${HOBBIES.find((x) => x.id === h)?.name ?? h}：島クエストタブ`, states: ["new"], do: [["tile", h], ["wait", 1000], ["tab", "島クエスト"], ["wait", 600], ["shot"]] }]),
   ]),
   /* 島クエストの板（2026-12-21 の指摘）。いまの数・上限・次に増えるもの・帯が合っているか */
   ...["cook", "travel", "gourmet", "photo"].map((h) => ({
@@ -690,6 +699,8 @@ export const SCENES = [
    * 上がる（受入の巡回の通しのプレイの記録）。物語が進んで置き場の書類が変わるので、いちばん最後に回す。物語を遊ぶ人と同じ押しかたで、その次の手順（第2話の思い出）まで進めて札を撮る
    */
   { id: "levelup", label: "島民レベルが上がった（祝いの札）", states: ["new"], do: [["tutorial", "until:memory:c2"], ["close"], ["waitFor", ".u4-gain"], ["wait", 700], ["shot"]] },
+  /* 話す手順の途中で、行き方から採集の場所へ寄り道して戻る（着いたあと帯の相手への印が戻らず、帯だけが残った。記録 #405） */
+  { id: "reroute", label: "話す手順の途中で行き方から寄り道して、相手のところへ戻る", states: ["new"], do: [["tutorial", "until:talk:takashi.c2end"], ["reroute", "gather"], ["wait", 500], ["shot"]] },
   /*
    * ───── 受入の資料だけの場面（`named: true`。`SCENES=accept` か id で名指ししたときだけ回す）─────
    * 既存の人の2つは、主人公の位置とカメラを動かすので、既存の人の場面のいちばん後ろに置く
@@ -1458,6 +1469,8 @@ async function op(t, [name0, ...args]) {
         t.notes.at = `${args[0]} (${p[0]}, ${p[1]})`;
         return;
       }
+      case "reroute":
+        return reroute(t, args[0]);
       case "press": {
         const s = await look(page);
         if (!s.act || !s.act.includes(args[0])) throw new Missing(`決めるボタンに「${args[0]}」が出ない（出ているのは「${s.act ?? "無し"}」）`);
@@ -1839,6 +1852,47 @@ async function walkTo(t, place) {
   }
   const to = (await look(page)).where;
   t.notes.walk = [...(t.notes.walk ?? []), { to: place, from: from && [from.x, from.y], at: to && [to.x, to.y], districts: seen, sec: Math.round((Date.now() - t0) / 1000) }];
+}
+
+/**
+ * **話す手順の途中で、行き方の一覧から別の場所へ歩き、着いたあとに帯の相手へ戻れるか。** 画面の操作だけで進める
+ * （メニュー → 行き方 → 場所 → 自動で歩く → 着く → 自動で歩く → 相手と話すボタン）。着いたあとに「自動で歩く」が戻らない・
+ * 相手のそばで話すボタンが出なければ「無い」
+ * @param {object} t 巡回
+ * @param {string} place 行き方の場所の id
+ * @return {Promise<void>}
+ */
+async function reroute(t, place) {
+  const { page, server } = t;
+  const step = stepNow(server.last());
+  if (!/^talk:/.test(step ?? "")) throw new Missing(`話す手順ではない（${stepLabel(step)}）`);
+  /* 祝いの札を閉じてから */
+  await page.waitForSelector(".u4-gain button.u4-btn", { state: "visible", timeout: 6000 }).then((b) => b.click({ timeout: 3000, force: true })).catch(() => {});
+  await sleep(600);
+  await op(t, ["tile", "route"]);
+  await sleep(800);
+  const row = await page.$(`.rt5-place[data-place="${place}"]`);
+  if (!row) throw new Missing(`行き方に「${place}」が無い`);
+  await row.click();
+  /* 一度だけ押し、消えるか動かなくなるまで待つ（着いたあとに引き直された道は押さない） */
+  await page.waitForSelector(SEL.auto, { state: "visible", timeout: 8000 }).catch(() => {});
+  await sleep(600);
+  await tap(page, SEL.auto);
+  await settle(page, 60_000);
+  await sleep(2500);
+  const s = await look(page);
+  const n = { place, step, apart: apartOf(t, step, s.where), where: s.where, auto: s.auto, act: s.act };
+  t.notes.reroute = n;
+  if (!s.auto) throw new Missing(`行き方で「${place}」に着いたあと、帯「${s.band}」の相手への「自動で歩く」が出ない（相手まで ${n.apart}・決めるボタン「${s.act ?? "無し"}」）`);
+  for (let i = 0; i < 4; i++) {
+    await tap(page, SEL.auto);
+    await settle(page, 40_000);
+    const e = await look(page);
+    Object.assign(n, { endApart: apartOf(t, step, e.where), endAct: e.act });
+    if (e.act && actFits(step, e.act)) return;
+    if (!e.auto) break;
+  }
+  throw new Missing(`相手のそばまで歩いても話すボタンが出ない（相手まで ${n.endApart}・決めるボタン「${n.endAct ?? "無し"}」）`);
 }
 
 /* ------------------------------------------------------------------ 受入の資料の場面（地区をまたぐ・料理） */
@@ -2460,6 +2514,29 @@ const sigOf = (me) =>
       ])
     : "";
 
+
+/**
+ * 島のボタンを、3秒までで押す。上限を付けないと、押す直前に祝いの全画面や札が上に出たとき、Playwright がどくのを 30秒待ち、
+ * 札を閉じるのも止まりの時計を戻すのも、その後になった（巡回のスマホ・新規、第2話「タカシおじさんと話す」で、島民レベル 2 の
+ * 札が 34秒 出たままになり、閉じた直後に止まりに数えた。run 50970570428）。押せなければ画面を読み直して選び直す
+ * @param {import("playwright-core").Page} page 画面
+ * @param {string} sel 押すもの
+ * @return {Promise<void>}
+ */
+const tap = (page, sel) => page.click(sel, { timeout: 3000 }).then(() => {}, () => {});
+
+/**
+ * 話す手順の相手の立ち位置までの遠さ（島の画面と同じ物差し。縦は 1.4 倍。64 未満で話せる）。話す手順でなければ null
+ * @param {object} t 巡回
+ * @param {string | null} step 手順
+ * @param {{ x: number, y: number } | null} where 主人公の足元
+ * @return {number | null}
+ */
+function apartOf(t, step, where) {
+  const at = /^talk:/.test(step ?? "") ? t.G.aim.standOf(step.slice(5).split(".")[0]) : null;
+  return at && where ? Math.round(Math.hypot(where.x - at[0], (where.y - at[1]) * 1.4)) : null;
+}
+
 /**
  * 物語を、遊ぶ人と同じ押しかたで進める（帯の行き先へ「自動で歩く」・決めるボタン・物語の板の金のボタン・板の中の金のボタン・
  * 台所のコンロ）。手順が `stallSec` 進まなければ「止まった」と記録し、`assist` なら NPC・行き先・採集の場所へ主人公を置いて先を見る。
@@ -2612,7 +2689,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
     }
     const why = stallOf({ idleMs: tick - idleFrom, waitMs, stallSec: T.stallSec, waitMaxSec: T.waitMaxSec });
     if (why) {
-      const stall = { sec: sec(), step: now, kind: why, band: s.band, act: s.act, auto: s.auto, sheet: s.sheet, story: !!s.story, wait: s.wait, stoves: s.stoves, where: s.where, assisted: false };
+      const stall = { sec: sec(), step: now, kind: why, apart: apartOf(t, now, s.where), band: s.band, act: s.act, auto: s.auto, sheet: s.sheet, story: !!s.story, wait: s.wait, stoves: s.stoves, where: s.where, assisted: false };
       stalls.push(stall);
       if (!T.assist || assisted === now || !now || !(await assist(t, now, stall))) break;
       assisted = now;
@@ -2627,7 +2704,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
         const bs = await page.$$(SEL.storyChoice);
         const i = Math.floor((tick - idleFrom) / 4000) % Math.max(1, bs.length);
         await bs[i]?.click().catch(() => {});
-      } else if (s.story.go.length) await page.click(SEL.storyGo).catch(() => {});
+      } else if (s.story.go.length) await tap(page, SEL.storyGo);
       else if (holds) {
         await tickClock(s);
         await sleep(t.clock ? 400 : 1000);
@@ -2758,7 +2835,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
        ボタンだけなので、通り道のほかの人・施設のボタンは押さない */
     const talkNow = String(now ?? "").startsWith("talk:");
     if (talkNow && s.act && !s.actOff && actFits(now, s.act)) {
-      await page.click(SEL.act).catch(() => {});
+      await tap(page, SEL.act);
       await sleep(t.pace ?? 900);
       continue;
     }
@@ -2768,7 +2845,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
       continue;
     }
     if (s.auto) {
-      await page.click(SEL.auto).catch(() => {});
+      await tap(page, SEL.auto);
       const w0 = s.where;
       await settle(page, 40_000);
       const w1 = (await look(page)).where;
@@ -2779,7 +2856,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
       continue;
     }
     if (s.act && !s.actOff && (actFits(now, s.act) || leadTalk(s.band, s.act)) && bandFits(now, s.band, s.act)) {
-      await page.click(SEL.act).catch(() => {});
+      await tap(page, SEL.act);
       await sleep(t.pace ?? 900);
       continue;
     }
@@ -2907,7 +2984,9 @@ function assistAim(t, step, where = null) {
   const [kind, rest = ""] = step.split(":");
   if (kind === "talk") {
     const who = rest.split(".")[0];
-    return { at: spotOf(G, `npc:${who}`), press: "と話す" };
+    /* 行き方で引くのは相手の立ち位置そのもの（島の画面と同じ。描き手が相手の横で止める）。置くときだけ横の点（`side`）。
+       前は横の点へ引いていて、その手前（相手から 79）で止まり、話せる近さ（64）に入らないまま足あとを消していた */
+    return { at: G.aim.standOf(who), side: spotOf(G, `npc:${who}`), press: "と話す" };
   }
   if (kind === "go") {
     const id = rest.replace(/-back$/, "");
@@ -2965,13 +3044,15 @@ async function assist(t, step, stall) {
     if (w && Math.hypot(w.x - at[0], w.y - at[1]) < 60) how = "行き方で歩かせた";
   }
   if (how === "置いた") {
-    await page.evaluate(([H, x, y, k]) => window[H].peek(x, y, k), [HOOK, at[0], at[1], t.baseS || s.where?.s || 2]);
+    const put = aim.side ?? at;
+    await page.evaluate(([H, x, y, k]) => window[H].peek(x, y, k), [HOOK, put[0], put[1], t.baseS || s.where?.s || 2]);
   }
   await page.evaluate((H) => window[H].route(null), HOOK).catch(() => {});
   stall.assist = `主人公を ${xy} へ${how}`;
   await sleep(1500);
   const a = await look(page);
   stall.afterAct = a.act;
+  stall.afterApart = apartOf(t, step, a.where);
   if (aim.press !== null && a.act && !a.actOff && a.act.includes(aim.press) && a.act !== "話す" && actFits(step, a.act)) {
     await page.click(SEL.act).catch(() => {});
     stall.assisted = true;
@@ -4369,7 +4450,7 @@ export function summarize(rows, meta) {
     L.push("| ---: | --- | --- | ---: |");
     for (const s of tu.steps) L.push(`| ${s.sec}秒 | ${stepLabel(s.step)} \`${s.step}\`${s.assisted ? "（手助け）" : ""} | ${(s.band ?? "").replace(/\|/g, "／")} | ${s.level ?? ""} |`);
     for (const st of tu.stalls) {
-      L.push(`| ${st.sec}秒 | **止まった: ${stepLabel(st.step)}** | ${(st.band ?? "").replace(/\|/g, "／")} | 決めるボタン「${st.act ?? "無し"}」・自動で歩く ${st.auto ? "有り" : "無し"}${st.assist ? `・${st.assist}` : "・ここで打ち切り"} |`);
+      L.push(`| ${st.sec}秒 | **止まった: ${stepLabel(st.step)}** | ${(st.band ?? "").replace(/\|/g, "／")} | 決めるボタン「${st.act ?? "無し"}」・自動で歩く ${st.auto ? "有り" : "無し"}${st.apart != null ? `・相手まで ${st.apart}` : ""}${st.assist ? `・${st.assist}` : "・ここで打ち切り"} |`);
     }
   }
   const ctxs = rows.filter((r) => r.kind === "context");
@@ -4480,6 +4561,17 @@ ${vids.length ? `<h2 style="font-size:16px">動画</h2><ul>${vlist}</ul>` : ""}
   await ctx.close();
 }
 
+/**
+ * **巡回（通しのプレイではない回）のチュートリアルの止まり**（純粋な式）。1つでもあれば終了コード 1
+ * @param {object[]} rows 撮った行
+ * @return {string[]} 止まり（端末-状態-場面: 手順・秒）
+ */
+export function tourStalls(rows) {
+  return rows
+    .filter((r) => !r.play)
+    .flatMap((r) => (r.notes?.tutorial?.stalls ?? []).map((x) => `${r.device}-${r.state}-${r.scene}: ${stepLabel(x.step)}（${x.sec}秒・決めるボタン「${x.act ?? "無し"}」）`));
+}
+
 /* ------------------------------------------------------------------ 本体 */
 
 /** 前の回の出力を消す（この道具が出す形のファイルだけ） */
@@ -4494,7 +4586,7 @@ function cleanOut() {
 
 /**
  * 本体。`game_play.mjs`（通しのプレイ）は環境の字を決めてから、これを読んで呼ぶ。
- * 終了コード: 0＝回し切った／1＝通しのプレイ（`STRICT=1`）が止まった・目標に届かない／2＝回せなかった
+ * 終了コード: 0＝回し切った／1＝通しのプレイ（`STRICT=1`）が止まった・目標に届かない・巡回のチュートリアルが止まった／2＝回せなかった
  */
 export async function main() {
   if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(ORIGIN)) {
@@ -4576,6 +4668,10 @@ export async function main() {
     for (const r of bad) console.log(`game_play: 不合格 ${r.device}-${r.state}-${r.scene}: ${r.play.why.join(" / ")}`);
     if (TUTORIAL.strict && bad.length) process.exitCode = 1;
   }
+  /* 巡回のチュートリアルが止まったら赤にする（前は表に出るだけで、check が緑のまま何度も見過ごした。手助けで先へ進めた止まりも数える） */
+  const stuck = tourStalls(rows);
+  for (const w of stuck) console.log(`game_tour: チュートリアルが止まった ${w}`);
+  if (stuck.length) process.exitCode = 1;
 }
 
 /* 直に起こされたときだけ回す（`game_play.mjs` と自己テストは読むだけ） */
