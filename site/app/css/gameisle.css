@@ -320,8 +320,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 /* じゅんび中（押してから歩く画面が出るまで）: 靴の絵を進みの輪に替え、押しても沈まない */
 .gi-walk.is-busy { cursor: progress; }
 .gi-walk.is-busy:active { transform: none; box-shadow: 0 var(--pop-d2) 0 var(--frame-deep), inset 0 -3px 0 rgba(206, 131, 39, 0.3), 3px 8px 10px var(--cast); }
-.gi-walk-ring,
-.gi-veil-ring {
+.gi-walk-ring {
   flex: none;
   display: block;
   box-sizing: border-box;
@@ -331,21 +330,6 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 }
 .gi-walk-ring { width: 30px; height: 30px; margin: 0 7px; border-width: 4px; border-color: rgba(168, 97, 21, 0.22); border-top-color: var(--frame-dark); }
 @keyframes gi-spin { to { transform: rotate(360deg); } }
-/* 暗転の幕（0.5 秒を超えて待つときだけ）。島の絵・札の上、HUD の下 */
-.gi-veil {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(ellipse 80% 70% at 50% 45%, rgba(18, 24, 44, 0.38), rgba(18, 24, 44, 0.62));
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
-}
-.gi-veil[data-on] { opacity: 1; visibility: visible; transition: opacity 0.25s ease; }
-.gi-veil-ring { width: 56px; height: 56px; border-width: 6px; border-color: rgba(255, 253, 246, 0.28); border-top-color: #fffdf6; }
 .gi-walk:focus-visible,
 .gm-watch:focus-visible,
 .gi-look:focus-visible,
@@ -590,9 +574,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   .gi-walk-print,
   .gi-walk-pic > img,
   .gi-walk::after { animation: none; }
-  .gi-walk-ring,
-  .gi-veil-ring { animation-duration: 2.4s; }
-  .gi-veil { transition: none; }
+  .gi-walk-ring { animation-duration: 2.4s; }
 }
 
 /* ---- 角のボタンを「島を歩く」の靴と同じ作りにそろえる（茶の縁・陰・左上の光。r3 の指摘） ----

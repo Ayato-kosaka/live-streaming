@@ -9,7 +9,7 @@
  * ## 測るもの（押した瞬間からのミリ秒）
  *
  * - `busy`   … ボタンが「じゅんび中」に替わった（`.gi-walk[aria-busy]`）。前の版には無いので null
- * - `veil`   … 島の上の暗転の幕が出た（`.gi-veil[data-on]`。0.5 秒を超えたときだけ）
+ * - `veil`   … 島に着くまでの場面が出た（`.ar`。描き手がもう島を描き終えていたら出ない）
  * - `near`   … 描き手が歩く画面へ動き始めた（`.gi-frame[data-view="near"]`）＝最初の絵が変わった時
  * - `live`   … 描き手が描き終わった（`.gi-frame[data-live]`）
  *
@@ -77,7 +77,7 @@ for (const wait of WAITS) {
           const look = () => {
             const t = Math.round(performance.now() - t0);
             if (out.busy === null && document.querySelector(".gi-walk[aria-busy]")) out.busy = t;
-            if (out.veil === null && document.querySelector(".gi-veil[data-on]")) out.veil = t;
+            if (out.veil === null && document.querySelector(".ar")) out.veil = t;
             if (out.near === null && fr?.getAttribute("data-view") === "near") out.near = t;
             if (out.live === null && fr?.hasAttribute("data-live")) out.live = t;
             if (out.near !== null && out.live !== null) finish();
@@ -112,6 +112,6 @@ console.log(`\n回線 下り ${DOWN}kbps・往復 ${RTT}ms・CPU ${CPU}倍・390
 for (const wait of WAITS) {
   const rs = rows.filter((r) => r.wait === wait);
   console.log(
-    `表紙で ${wait}ms 待って押す: じゅんび中 ${med(rs.map((r) => r.busy))}ms・幕 ${med(rs.map((r) => r.veil))}ms・歩く画面 ${med(rs.map((r) => r.near))}ms・描き終わり ${med(rs.map((r) => r.live))}ms（中央値・${rs.length}回）`,
+    `表紙で ${wait}ms 待って押す: じゅんび中 ${med(rs.map((r) => r.busy))}ms・場面 ${med(rs.map((r) => r.veil))}ms・歩く画面 ${med(rs.map((r) => r.near))}ms・描き終わり ${med(rs.map((r) => r.live))}ms（中央値・${rs.length}回）`,
   );
 }
