@@ -91,7 +91,7 @@ import Menu4, { HOBBY4_NAME, type Tile4 } from "./Menu4";
 import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4 } from "./slot4";
 import type { StoryHostFace4 } from "./story/Layer4";
 import { aimOf, bandStep, isleOrder, storyAsks } from "./story/aim";
-import { closeAfter, eatFull, hudAim, menuAim, nearestGatherAt, needFoods, reachable, shortNow, tripAim, tripLead, veilAim, veilLead, wearStart } from "./story/now";
+import { closeAfter, eatFull, hudAim, menuAim, nearestGatherAt, needFoods, petLead, reachable, shortNow, tripAim, tripLead, veilAim, veilLead, wearStart } from "./story/now";
 import { cookOf4 } from "./screens/place/useStoves4";
 import { holdsOf } from "@/components/wardrobe/model";
 import { WORLD_BOARDS4 } from "./story/tips";
@@ -104,7 +104,7 @@ import Bag4 from "./screens/Bag4";
 import Route4 from "./screens/Route4";
 import Eatery4 from "./screens/place/Eatery4";
 import Tower4 from "./screens/place/Tower4";
-import { towerOf } from "./screens/place/fields4";
+import { petHouseOf, towerOf } from "./screens/place/fields4";
 import PetHouse4 from "./screens/place/PetHouse4";
 import EditRoom4 from "./screens/place/EditRoom4";
 import { nextChange4, replyOf4, why4 } from "./screens/reply4";
@@ -955,6 +955,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const story = view?.story ?? null;
   /* 2つ目の街へ旅に出す手順で、行ける街が1つなら、物語の求める施設はレシピ屋（帯・印と同じ。`story/now.ts` の `tripLead`） */
   const trip = tripLead(story, view?.travel ?? null);
+  /* なでる手順で迎えた子がまだ家にいなければ、その子の物語の続き（帯・印と同じ。`now.ts` の `petLead`） */
+  const petSt = petLead(story, view ? petHouseOf(view) : null);
   /* 着せ替えの手順のあいだは、メニューからでも物語からでも、作った料理を選んだ形で開く（持ち物の「手に持つ」と同じ。VU-32・VU-43） */
   const wearFirst = useMemo(() => wearStart(story, holdsOf(view).map((h) => h.key)), [story, view]);
   /*
@@ -1015,7 +1017,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     if (mode !== "near" || !pos || !story) return null;
     const here4 = { district: pos.district ?? null, points: view?.gather?.points ?? [] };
     /* 帯・印がレシピ屋を指しているあいだは、求める施設もレシピ屋（`story/now.ts` の `tripAim`） */
-    const to = trip ? tripAim(trip, here4, story.done) : null;
+    const to = trip ? tripAim(trip, here4, story.done) : petSt ? aimOf(petSt, here4, story.done) : null;
     let best: { id: string; q: number } | null = null;
     /** 遊び場1つを、届く近さの割合 `q`（1 未満で届く）で候補にする */
     const take = (id: string, q: number) => {
@@ -1173,7 +1175,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     const st = v?.story ? bandStep(v.story) : null;
     /* 手順の料理の材料が足りなければ、いま要る食材のポイントへ（帯・印と同じ。`now.ts` の `shortNow`） */
     const need = v ? needFoods(shortNow(v, cookOf4(v))) : [];
-    const a = st ? aimOf(st, { district: district.current, points: v?.gather?.points ?? [], need }, v?.story?.done ?? []) : null;
+    /* なでる手順で迎えた子がまだ家にいなければ、その子の物語の続きへ（`now.ts` の `petLead`） */
+    const st1 = petLead(v?.story, v ? petHouseOf(v) : null) ?? st;
+    const a = st1 ? aimOf(st1, { district: district.current, points: v?.gather?.points ?? [], need }, v?.story?.done ?? []) : null;
     /* 撮る手順で撮れる名所が0なら、展望台でなく布をかぶった名所か、名所の物語の続きへ（帯・印と同じ。`now.ts` の `veilLead`） */
     const veil = v?.story ? veilLead(v.story, towerOf(v)) : null;
     /* 2つ目の街へ旅に出す手順で行ける街が1つなら、乗り場でなくレシピ屋か、買った行き先の物語の続きへ（帯・印と同じ。`now.ts` の `tripLead`） */

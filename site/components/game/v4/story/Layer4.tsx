@@ -57,6 +57,7 @@ import {
   aimOf,
   arrivedGo,
   bandOf,
+  actOf,
   bandStep,
   chainable,
   doneLine,
@@ -86,13 +87,13 @@ import {
 } from "./aim";
 import { foodName4 } from "../screens/place/look4";
 import { cookOf4 } from "../screens/place/useStoves4";
-import { boardStepOf, eatFull, FULL_HINT, gatherLead, landmarkWait, LANDMARK_WAIT, LANDMARK_WAIT_BAND, leadBand, leadHint, needFoods, pointDist, reachable, shortNow, TRIP_HINT, tripAim, tripBand, tripLead, VEIL_HINT, veilAim, veilBand, veilLead, wantOff } from "./now";
-import { towerOf } from "../screens/place/fields4";
+import { boardStepOf, eatFull, FULL_HINT, gatherLead, landmarkWait, LANDMARK_WAIT, LANDMARK_WAIT_BAND, leadBand, leadHint, needFoods, petLead, pointDist, reachable, shortNow, TRIP_HINT, tripAim, tripBand, tripLead, VEIL_HINT, veilAim, veilBand, veilLead, wantOff } from "./now";
+import { petHouseOf, towerOf } from "../screens/place/fields4";
 import "./story4.css";
 import Tips4 from "./Tips4";
 import { followChoices, writeFollow, type FollowChoice } from "./follow";
 import { ANYWHERE, hintOf } from "./hint";
-import { redraws4 } from "../host4";
+import { redraws4, yields4 } from "../host4";
 import { storyLabel } from "./items";
 
 /** 開いている板 */
@@ -246,10 +247,12 @@ export default function Layer4(host: StoryHostFace4) {
   /* 2つ目の街へ旅に出す手順で、行ける街が1つ（ほかの街はレシピ屋で買って物語を終えると行ける）: 乗り場では出せないので、帯・印は
      レシピ屋か、買った行き先の物語の続きを指す（`now.ts` の `tripLead`。口の旅歩きの欄を読む） */
   const trip = tripLead(story, view?.travel ?? null);
-  /* 帯・印が帯の手順の代わりに物語の続きの手順を指している（布を外した名所の物語・買った行き先の物語）あいだは、決めるボタンを借りる
+  /* なでる手順で、迎えた子がまだ家に来ていない: 帯・印はその子の物語の続きを指す（`now.ts` の `petLead`） */
+  const pet = petLead(story, view ? petHouseOf(view) : null);
+  /* 帯・印が帯の手順の代わりに物語の続きの手順を指している（布を外した名所の物語・買った行き先の物語・迎えた子の物語）あいだは、決めるボタンを借りる
      判断もその手順を帯の手順として見る。帯の手順ではない会話として返すと、帯が「タカシおじさんと話す」なのに、そばに着いても
      決めるボタンが出なかった（`now.ts` の `wantOff`） */
-  const nextSt = veil?.kind === "step" ? veil.st : trip?.kind === "step" ? trip.st : null;
+  const nextSt = veil?.kind === "step" ? veil.st : trip?.kind === "step" ? trip.st : pet;
   const storyLed: StoryNow | null = story && nextSt ? { ...story, step: nextSt } : story;
 
   /* ------------------------------------------------------------ 送る */
@@ -403,7 +406,7 @@ export default function Layer4(host: StoryHostFace4) {
             ? veilAim(veil, here, story.done)
             : trip
               ? tripAim(trip, here, story.done)
-              : aimOf(bandStep(story), here, story.done);
+              : aimOf(pet ?? bandStep(story), here, story.done);
   /* 描き手が動き出す（`pos` が来る）までは頼まない。描き手より先に頼んだ印は島の画面に捨てられ、行き先が替わるまで
      出し直さないので、開いた直後の手順に印も矢印も出なかった。物語の板を開いているあいだも出さない（VS-3-1）。
      引き直した回数（`routeN`）も鍵に入れる（足あとが消えたら、手順が変わらなくても出し直す。VU-43） */
@@ -507,8 +510,28 @@ export default function Layer4(host: StoryHostFace4) {
   const aimRef = useRef(aim);
   aimRef.current = aim;
   const routed = useRef(false);
+  const routing = host.routing ?? null;
+  const routingRef = useRef(routing);
+  routingRef.current = routing;
+  /** 帯の手順（道に手を出すかの見分け。`yields4`） */
+  const aimStep = story ? bandStep(story) : null;
+  const aimStepRef = useRef("");
+  aimStepRef.current = aimStep ? stepKey(aimStep) : "";
+  /** 前に帯の道を扱ったときの手順 */
+  const drawnStep = useRef("");
+  /** 帯を押して、帯の道を頼んだ（行き方で引いた道があっても、帯の道に替える） */
+  const asked = useRef(false);
   useEffect(() => {
     const a = aimRef.current;
+    /* 行き方の一覧から引いた道を歩いているあいだは、同じ手順の道で上書きしない・消さない（記録 #408。`host4.ts` の `yields4`）。
+       着いて消えたら、下の `redraws4` が引き直す */
+    const waits = yields4(routingRef.current, drawnStep.current, aimStepRef.current, asked.current);
+    asked.current = false;
+    if (waits) {
+      routed.current = !!routeKey && !!a;
+      return;
+    }
+    drawnStep.current = aimStepRef.current;
     if (!routeKey || !a) {
       if (routed.current) hostRef.current.route(null);
       routed.current = false;
@@ -523,6 +546,7 @@ export default function Layer4(host: StoryHostFace4) {
        出なかった）。少し待ってもう1回だけ同じ行き先を頼む */
     const again = window.setTimeout(() => {
       const now = aimRef.current;
+      if (yields4(routingRef.current, drawnStep.current, aimStepRef.current, false)) return;
       if (now && aimKey(now) === aimKey(a)) hostRef.current.route(now.at);
     }, 450);
     return () => window.clearTimeout(again);
@@ -534,7 +558,6 @@ export default function Layer4(host: StoryHostFace4) {
      自分で引いた道が着いて消えたときは引き直さない（離れたら下の `gone` が引き直す）。前は描き手の行き先の鍵で自分の道かを
      見分けていて、点への道はどれも鍵が同じなので、「タカシおじさんと話す」の途中で行き方から採集の場所へ寄り道すると、
      印も「自動で歩く」も戻らなかった（記録 #405）。だれが引いたかは島の画面が知らせる（`host4.ts` の `redraws4`） */
-  const routing = host.routing ?? null;
   const routingWas = useRef<string | null>(null);
   useEffect(() => {
     const was = routingWas.current;
@@ -850,7 +873,9 @@ export default function Layer4(host: StoryHostFace4) {
             ? { text: veilBand(veil), hint: veil.kind === "step" ? hintOf(veil.st, hintOpt) : VEIL_HINT }
             : trip
               ? { text: tripBand(trip), hint: trip.kind === "step" ? hintOf(trip.st, hintOpt) : TRIP_HINT }
-              : null;
+              : pet
+                ? { text: actOf(pet) ?? "", hint: hintOf(pet, hintOpt) }
+                : null;
   const band: (Band & { wait?: boolean; one?: boolean }) | null = !band0 ? null : sub ? { text: sub.text, n: sub.n ?? null, wait: sub.wait, one: sub.one } : band0;
   const plain = band !== null && band === band0;
   const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;
@@ -889,6 +914,7 @@ export default function Layer4(host: StoryHostFace4) {
             if (plain && bandSt && startsHere(bandSt)) return begin({ kind: "step", st: bandSt });
             /* 1つなら目的地を引き直し、切れていた補足・題を全文で出す（もう一度押すと1行に戻す） */
             setBandOpen((k) => (k === bandKeyNow ? "" : bandKeyNow));
+            asked.current = true;
             setRouteN((n) => n + 1);
           }}
         >
@@ -933,6 +959,7 @@ export default function Layer4(host: StoryHostFace4) {
               const st = story?.open.find((x) => x.chapter === id);
               if (st && startsHere(st)) return begin({ kind: "step", st });
               open(null);
+              asked.current = true;
               setRouteN((n) => n + 1);
             }}
           />

@@ -551,6 +551,16 @@ export function wearStart(story: StoryNow | null | undefined, keys: readonly str
 }
 
 /**
+ * **着せ替えの板を「いっしょに歩く子」の札で開くか。** 第7話「迎えた子を連れて歩く」（`wear:pet`）の手順だけ。前は「姿」の札で開き、
+ * 子を選ぶところが見えなかった（第3話の料理は、選んだ形で開く。`wearStart`。記録 #408）。子は自分で選ぶ
+ * @param story 物語の欄
+ * @return その札で開くか
+ */
+export function wearPetFirst(story: StoryNow | null | undefined): boolean {
+  return (story ? bandStep(story) : null)?.step === "wear:pet";
+}
+
+/**
  * **物語の先生の一言（終えた会話の最後の1行）を、決めるボタンに借りないか。** 帯の手順が板でする手順（食べる）か、島に
  * 行き先を持つ導入クエストの行動・行き先の手順（レシピを買う・市場へ行く…）なら借りない。決めるボタンは、いまの手順の
  * 1つだけ（VU-43）。第4話「レシピを買う」で、レシピ屋の前に立つフレッドの「フレッドと話す」が決めるボタンに残り、
@@ -752,4 +762,25 @@ export function tripStart(
 ): string | null {
   if (tripLead(story, travel)?.kind !== "shop") return null;
   return (shelf.find((r) => r.price <= coins) ?? shelf[0])?.id ?? null;
+}
+
+/* ======================================================= 10. なでる手順で、迎えた子がまだ家に来ていないとき（その子の物語へ） */
+
+/** 口のペットの欄のうち、ここが読む所（`fields4.ts` の `PetHouse4View` の `pets`。連れて帰った子だけが入る） */
+export type PetNow = { pets: readonly unknown[] };
+
+/**
+ * **なでる手順で、迎えた子がまだ家にいないときの案内**（V-C09-1・物語の仕様 VS-19 表4-0）。迎えるとその子の物語が始まり、終えると連れて
+ * 帰る。それまでペットの家に「うちの子」は無く、なでるボタンも出ない。第7話の帯が「迎えた子をなでる／ペットの家でできます」の
+ * ままで、ペットの家に入っても何もできなかった（字だけのプレイ 2026-12-22。記録 #408）。帯・印・「いまやること」は、その子の
+ * 物語の次の手順を指す（VU-43「次にやることはいつも1つ」。`veilLead`・`tripLead` と同じ形）。
+ * 家に1匹でもいる（前から遊んでいる人）・口がペットの欄を返さない・ほかの手順のときは null
+ * @param story 物語の欄
+ * @param pet 口のペットの欄
+ * @return 迎えた子の物語の次の手順（無ければ null）
+ */
+export function petLead(story: StoryNow | null | undefined, pet: PetNow | null | undefined): StepNow | null {
+  const st = story ? bandStep(story) : null;
+  if (!story || st?.step !== "k77:petCare" || !pet || pet.pets.length) return null;
+  return story.open.find((x) => x.chapter.startsWith("pet:")) ?? null;
 }

@@ -59,7 +59,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { register } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -563,7 +563,7 @@ const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takas
  * | `zoomOut` | 「見わたす」で引いた近景へ |
  * | `near <遊び場>` | 近景をその遊び場（島の定義の点の id。例 `seedShed`＝ショート編集所の戸口）の前へ降ろし直す（確かめの口の `near`） |
 | `peek <所> [倍率]` | 主人公とカメラをその所へ置く（`district:<id>`・`npc:<who>`・`place:<id>`・`island:center`。倍率はいまの近景に掛ける数） |
- * | `reroute <場所>` | 話す手順の途中で、行き方の一覧からその場所へ歩き、着いたあとに帯の相手へ「自動で歩く」で戻って話せるか |
+ * | `reroute <場所> [beside]` | 話す手順の途中で（`beside` は先に相手のそばまで歩いて）、行き方の一覧からその場所へ歩き、着いたあとに帯の相手へ「自動で歩く」で戻って話せるか |
  * | `veilWalk` | 布をかぶった名所へ「自動で歩く」で着き、「布を外す」を押す（着いた所の1枚も撮る） |
  * | `press <字>` | 決めるボタンの字がその字を含めば押す |
  * | `waitAct <字>` | 決めるボタンにその字が出るまで待つ（住人が通りかかるのを待つ） |
@@ -727,6 +727,7 @@ export const SCENES = [
    */
   { id: "levelup", label: "島民レベルが上がった（祝いの札）", states: ["new"], do: [["tutorial", "until:memory:c2"], ["close"], ["waitFor", ".u4-gain"], ["wait", 700], ["shot"]] },
   /* 話す手順の途中で、行き方から採集の場所へ寄り道して戻る（着いたあと帯の相手への印が戻らず、帯だけが残った。記録 #405） */
+  { id: "reroute-place", label: "話す相手のそばから、行き方で別の場所（宿の台所）へ歩いて着き、相手のところへ戻る", states: ["new"], do: [["tutorial", "until:talk:takashi.c2end"], ["reroute", "kitchen", "beside"], ["wait", 500], ["shot"]] },
   { id: "reroute", label: "話す手順の途中で行き方から寄り道して、相手のところへ戻る", states: ["new"], do: [["tutorial", "until:talk:takashi.c2end"], ["reroute", "gather"], ["wait", 500], ["shot"]] },
   /*
    * ───── 受入の資料だけの場面（`named: true`。`SCENES=accept` か id で名指ししたときだけ回す）─────
@@ -959,6 +960,12 @@ const DEBUG = process.env.DEBUG === "1";
  * `BREAK=reach`: 島民レベルが足りず進めない導入クエストの手順（`intro.step.reachable` が false）も、いまの手順に数える
  */
 const BREAK = process.env.BREAK || "";
+/**
+ * **長い回の控えの続きから始める**（`SAVE_FROM=<save-….json>`）。字だけの長い回は、題（第n話）が替わるたびに置き場の書類を
+ * `OUT` に控える。第6話・第7話の止まりを直すたびに第1話から1〜2時間かけて回し直さないため。**合格は控え無しの通しで取る**
+ * （控えから始めた回は表に「控えの続きから」と出る）
+ */
+const SAVE_FROM = process.env.SAVE_FROM || "";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const dbg = (...a) => DEBUG && console.log("   ·", ...a);
 
@@ -1042,7 +1049,7 @@ export async function load(url, ctx, next) {
  * 乱数の種は呼ばれた順に決めた値（同じ台本なら同じ答え）。
  */
 async function makeServer(G, state) {
-  const { db } = G.harness.makeDb();
+  const { db, docs } = G.harness.makeDb();
   const uid = "tour";
   const who = { operator: false, tester: false, open: true };
   const stats = { me: 0, act: 0, refused: {}, other: {} };
@@ -1052,7 +1059,8 @@ async function makeServer(G, state) {
    * 置き場の時計（通しのプレイが、画面が待ちを示しているあいだだけ進める。`advance`）。画面の時計（Playwright の
    * `clock.fastForward`）と同じだけ進め、口の「いま」と画面の「いま」をそろえる。書類には触らない
    */
-  let skew = 0;
+  const saved = SAVE_FROM ? JSON.parse(readFileSync(fromRoot(SAVE_FROM), "utf8")) : null;
+  let skew = saved ? Math.max(0, saved.now - Date.now()) : 0;
   const clock = () => Date.now() + skew;
   await db.doc(G.sv.SWITCH_PATH).set({ mode: "v4", cutoverAt: 0, marketStopAt: null });
   if (state.id === "existing" || state.from === "existing") {
@@ -1063,6 +1071,8 @@ async function makeServer(G, state) {
   }
   /* 島の書類（みんなで建てた名所など。遊ぶ人の書類の外）を置く状態は、ここで置く */
   if (state.seed) await state.seed(db, clock());
+  /* 控えの続きから始める回（`SAVE_FROM`）は、書類を控えのとおりに置き直す */
+  for (const [path, v] of Object.entries(saved?.docs ?? {})) await db.doc(path).set(v);
   async function answer(method, path, body) {
     const route = G.sv.routeOf(await G.sv.readSwitch4(db), who);
     if (route === "closed" || route === "maintenance") return [route === "closed" ? 403 : 503, { ok: false, why: route }];
@@ -1090,6 +1100,8 @@ async function makeServer(G, state) {
       skew += Math.max(0, ms);
       return skew;
     },
+    /** 置き場の書類と時刻の控え（`SAVE_FROM` で、ここからの続きを始められる） */
+    save: () => ({ now: clock(), docs: Object.fromEntries([...docs].map(([path, d]) => [path, d.v])) }),
     async attach(ctx) {
       /* ほかの口（住人の数え・島の開き・見た印など）は 404。数えて表に出す */
       await ctx.route(/\/island-api\//, async (r) => {
@@ -1505,7 +1517,7 @@ async function op(t, [name0, ...args]) {
         return;
       }
       case "reroute":
-        return reroute(t, args[0]);
+        return reroute(t, args[0], args[1] === "beside");
       case "veilWalk": {
         for (let i = 0; i < 4 && (await look(page)).auto; i++) {
           await tap(page, SEL.auto);
@@ -1911,15 +1923,23 @@ async function walkTo(t, place) {
  * 相手のそばで話すボタンが出なければ「無い」
  * @param {object} t 巡回
  * @param {string} place 行き方の場所の id
+ * @param {boolean} [beside] 先に帯の相手のそばまで歩いてから始めるか
  * @return {Promise<void>}
  */
-async function reroute(t, place) {
+async function reroute(t, place, beside = false) {
   const { page, server } = t;
   const step = stepNow(server.last());
   if (!/^talk:/.test(step ?? "")) throw new Missing(`話す手順ではない（${stepLabel(step)}）`);
   /* 祝いの札を閉じてから */
   await page.waitForSelector(".u4-gain button.u4-btn", { state: "visible", timeout: 6000 }).then((b) => b.click({ timeout: 3000, force: true })).catch(() => {});
   await sleep(600);
+  for (let i = 0; beside && i < 5; i++) {
+    const b = await look(page);
+    if (b.act && actFits(step, b.act)) break;
+    if (i === 4) throw new Missing(`相手のそばまで歩けない（決めるボタン「${b.act ?? "無し"}」）`);
+    if (b.auto) await tap(page, SEL.auto);
+    await settle(page, 40_000);
+  }
   await op(t, ["tile", "route"]);
   await sleep(800);
   const row = await page.$(`.rt5-place[data-place="${place}"]`);
@@ -1932,7 +1952,11 @@ async function reroute(t, place) {
   await settle(page, 60_000);
   await sleep(2500);
   const s = await look(page);
-  const n = { place, step, apart: apartOf(t, step, s.where), where: s.where, auto: s.auto, act: s.act };
+  /* 行き方で選んだ所に着いたか（前は、相手から離れた所で帯の道に上書きされ、途中で止まっても、出た「自動で歩く」を見て通していた。#408） */
+  const goal = t.G.district.placeOf(place)?.at ?? null;
+  const short = goal && s.where ? Math.round(Math.hypot(s.where.x - goal[0], (s.where.y - goal[1]) * 1.4)) : null;
+  if (short !== null && short > 160) throw new Missing(`行き方で「${place}」を選んで歩いても着かない（${short} 手前で止まった。帯「${s.band}」・自動で歩く ${s.auto ? "有り" : "無し"}）`);
+  const n = { place, step, short, apart: apartOf(t, step, s.where), where: s.where, auto: s.auto, act: s.act };
   t.notes.reroute = n;
   if (!s.auto) throw new Missing(`行き方で「${place}」に着いたあと、帯「${s.band}」の相手への「自動で歩く」が出ない（相手まで ${n.apart}・決めるボタン「${s.act ?? "無し"}」）`);
   for (let i = 0; i < 4; i++) {
@@ -2620,6 +2644,71 @@ async function dailyMove(t, sec) {
   return "日の切れ目まで進めた";
 }
 
+/**
+ * **デイリー依頼のために開いた板の1手**（字だけの長い回。`textPlay`）。`tutorial` の板の手と同じ決まり: 受け取った品の札 →
+ * 済んだら閉じる → コンロ → 店・塔 → 待ち → 品を選ぶ → 金のボタン2回まで → 閉じる。帯が島民レベルの待ちの1行なので、帯の字では
+ * 板の中の押すものを選べない（前は料理に火をかけず、旅にも出さずに板を閉じ、デイリーが1件も済まなかった。2026-12-22）
+ * @param {object} t 撮る回の持ち物
+ * @param {object} s いまの画面（`look`）
+ * @return {Promise<string>} したこと
+ */
+async function dailyBoard(t, s) {
+  const { page, server } = t;
+  const d = t.dailyNow;
+  const me = server.last();
+  const got = await page.$(`:is(${SEL.sheet}) .st4-got button.u4-btn`);
+  if (got) {
+    await got.click({ timeout: 3000, force: true }).catch(() => {});
+    await sleep(600);
+    return "受け取った品の札を閉じる";
+  }
+  if (me?.daily?.day !== d.day || me.daily.tasks.find((x) => x.id === d.id)?.done) {
+    await op(t, ["close"]).catch(() => {});
+    return "済んだので閉じる";
+  }
+  const lab = STOVE_ORDER.map((re) => s.stoves?.find((l) => re.test(l))).find(Boolean);
+  if (lab) {
+    await page.click(`${SEL.stove}[aria-label="${lab.replace(/"/g, '\\"')}"]`, { timeout: 3000, force: true }).catch(() => {});
+    await sleep(/いま押す$/.test(lab) ? 150 : 700);
+    return `コンロ「${lab}」`;
+  }
+  const ps = await lookPlace(page);
+  const pm = placeMove(ps);
+  if (pm) {
+    if (pm.kind === "rest") await restNearby(t, ps.place);
+    else if (pm.kind === "close") await op(t, ["close"]).catch(() => {});
+    else await pressPlace(page, pm);
+    await sleep(pm.kind === "toggle" || pm.kind === "wait" ? 300 : pm.kind === "shoot" ? 1100 : 900);
+    return `店・塔の画面: ${pm.kind}`;
+  }
+  if (s.wait) {
+    await advance(t, s.wait === "残り時間の札" ? 60_000 : /調理中/.test(s.wait) ? 1500 : 20_000);
+    await sleep(250);
+    return "";
+  }
+  const left = (k, n) => {
+    const key = `${k}|${d.visit}|${sigOf(me)}|${s.sheet}`;
+    const c = t.boardTries?.get(key) ?? 0;
+    (t.boardTries ??= new Map()).set(key, c + 1);
+    return c < n;
+  };
+  const want = TUTORIAL.picks[DAILY_PICK[d.type]];
+  if (want && !(await page.$(`:is(${SEL.sheet}) [aria-pressed="true"]`)) && left("pick", 3)) {
+    const cell = await page.$(`:is(${SEL.sheet}) ${want.grid} li button:not(:disabled)`);
+    if (cell) {
+      await cell.click().catch(() => {});
+      await sleep(900);
+      return "品を選ぶ";
+    }
+  }
+  const gold = left("gold", 2) ? await page.$(`:is(${SEL.sheet}) :is(button.is-gold, button.u4-btn):not(:disabled):not(.pl4-bought-go)`) : null;
+  const text = gold ? ((await gold.textContent()) ?? "").trim() : "";
+  if (gold) await gold.click().catch(() => {});
+  else await op(t, ["close"]).catch(() => {});
+  await sleep(1200);
+  return gold ? `「${text}」` : "閉じる";
+}
+
 /** 進んだかの印（手順が同じでも、40回の数・持ち物・コイン・レベルが動けば「進んだ」。止まりの時計を戻す） */
 /* 始まっている章の手順（買った行き先・レシピ・名所の物語）が進んだら、メインの手順が同じでも進んでいる（第5話「2つ目の街へ旅に出す」で、
    レシピ屋で買った行き先の物語を進めるあいだ。2026-12-17） */
@@ -3301,7 +3390,8 @@ async function runVideo(browser, pw, G, dev, state, v, rows) {
   const t = { page, server, G, files: [], notes: {}, name, pace: v.pace, reason: null };
   /* 通しのプレイは、画面が待ちを示しているあいだだけ時計を進める（`advance`。`game_play.mjs` が PLAY_CLOCK=1） */
   if (v.play && process.env.PLAY_CLOCK === "1") {
-    await page.clock.install();
+    /* 控えの続きから始める回は、置き場の時計が先へ進んでいる。画面の時計も同じ時刻から始める */
+    await page.clock.install({ time: server.now() });
     t.clock = true;
   }
   t.long = !!v.long || (v.do?.[0]?.[0] === "textPlay" && process.env.MODE === "long");
@@ -3374,6 +3464,18 @@ const TEXT_BLIND = Number(process.env.TEXT_BLIND || 30);
  */
 export function textRuns(s) {
   return String(s ?? "").match(/[^\p{Script=Hiragana}\s\p{P}\p{S}0-9０-９]{2,}/gu) ?? [];
+}
+
+/**
+ * **ボタンの名前が、帯の1行にそのまま入っているか**（3字から。「迎えた子をなでる」の「なでる」）。`textHits` は漢字・カタカナの
+ * 重なりで見るので、ひらがなだけの名前に当たらない
+ * @param {string | null} label ボタンの字
+ * @param {string} band 帯の1行（補足は入れない）
+ * @return {boolean} 入っているか
+ */
+export function sameWord(label, band) {
+  const l = String(label ?? "").trim();
+  return [...l].length >= 3 && !/^(とじる|閉じる|もどる|戻る)$/.test(l) && String(band ?? "").includes(l);
 }
 
 /**
@@ -3704,7 +3806,7 @@ async function textPlay(t, route) {
   if (!R) throw new Missing(`字のプレイの運転「${route}」が無い`);
   const t0 = Date.now();
   const sec = () => Math.round((Date.now() - t0) / 1000);
-  const tp = { route, goalLabel: R.label, steps: [], stalls: [], cut: [], quests: [], acts: [], reached: false, lastBand: null, exceptions: {} };
+  const tp = { route, goalLabel: `${R.label}${SAVE_FROM ? "・控えの続きから" : ""}`, steps: [], stalls: [], cut: [], quests: [], acts: [], reached: false, lastBand: null, exceptions: {} };
   t.notes.textplay = tp;
   const maxMs = TUTORIAL.maxSec * 1000;
   const want = R.want ? { ...R.want, bought: false, story: null, followed: false, taken: false, sent: false, city: null, entered: false, ate: false } : null;
@@ -3809,6 +3911,8 @@ async function textPlay(t, route) {
     if (g !== sig) {
       sig = g;
       idleFrom = tick;
+      /* 待ちの合計は進みごとに数え直す（日をまたぐ長い回は、合計だと待ちの上限を超えて止まりに数える） */
+      waitMs = 0;
     }
     /* 買った物語の id（判定に使う。押すものの選びには使わない） */
     if (want && want.bought && !want.story) want.story = (me?.story?.items ?? []).find((x) => x.startsWith(`${want.kind}:`) && !(tp.items0 ?? []).includes(x)) ?? null;
@@ -3835,6 +3939,8 @@ async function textPlay(t, route) {
       dbg(`${sec()}秒 帯「${s.band.title ?? ""}／${s.band.text}／${s.band.hint ?? ""}」（口の手順 ${stepNow(me)}）`);
       if (tp.steps.length <= 120) await shot(t, `t${String(tp.steps.length).padStart(3, "0")}`).catch(() => {});
       if (s.band.title && lastTitle && s.band.title !== lastTitle && /^第\d+話/.test(s.band.title) && s.band.title.slice(0, 3) !== lastTitle.slice(0, 3)) await questCheck(t, s.band.title.split(" ")[0]);
+      const ch = /^第\d+話/.exec(s.band.title ?? "")?.[0];
+      if (t.long && ch && !lastTitle?.startsWith(ch)) writeFileSync(join(OUT, `save-${route}-${ch.replace(/\D/g, "")}.json`), JSON.stringify(server.save()));
       if (s.band.title) lastTitle = s.band.title;
     }
     /* 待ち: 画面が待っていると示しているあいだは止まりに数えず、時計を進める */
@@ -3858,6 +3964,9 @@ async function textPlay(t, route) {
     if (s.gain) {
       await page.evaluate(() => document.querySelector(".u4-gain button.u4-btn")?.click()).catch(() => {});
       await sleep(700);
+      /* 祝いの札にさえぎられたメニューの項目は、もう一度押せる（祝いが2枚続くと、「島民レベル」を開く2回を使い切って止まった。
+         新規からの回 2026-12-22 run 51046520487） */
+      for (const k of [...tries.keys()]) if (k.startsWith("tile|")) tries.delete(k);
       did("祝いの札を閉じる");
       continue;
     }
@@ -3951,6 +4060,13 @@ async function textPlay(t, route) {
     bandText = rb?.text ?? "";
     doHere = hint0 ?? "";
     /* ---- 3. 施設の板 */
+    /* 島民レベルを待つあいだに、デイリー依頼のために開いた板（例外） */
+    if (s.sheet && t.long && t.dailyNow && /島民レベル\s*\d+\s*になると/.test(bandText)) {
+      const what = await dailyBoard(t, w);
+      idleFrom = Date.now();
+      if (what) did(`デイリーの板「${w.sheet}」: ${what}`);
+      continue;
+    }
     if (s.sheet) {
       const sh = s.sheet;
       const sk = `${rk}|${sh.title}|${g}`;
@@ -4134,6 +4250,15 @@ async function textPlay(t, route) {
         did(`選ぶ段で「${pk.text}」`);
         continue;
       }
+      /* 帯の1行にそのまま入っている名前のボタン（「迎えた子をなでる」の「なでる」）は、タブより先に押す。字の当たりは漢字・カタカナの
+         重なりで見るので、ひらがなだけの「なでる」に当たらず、「迎える」のタブへ移っていた（控えからの回 2026-12-22 run 51046520487） */
+      const same = sh.buttons.find((b) => !b.off && sh.title !== "売店" && sameWord(b.text, bandText));
+      if (same && tryOnce(`same|${sk}|${same.text}`, 2)) {
+        await pressText(page, SEL.sheet, "button", same.text);
+        await sleep(1000);
+        did(`板のボタン「${same.text}」`);
+        continue;
+      }
       /* タブ: 帯・補足の字に当たるタブ */
       const tab = sh.tabs.find((x) => !x.on && hit(x.text, text));
       if (tab && tryOnce(`tab|${sk}|${tab.text}`)) {
@@ -4172,9 +4297,21 @@ async function textPlay(t, route) {
           continue;
         }
       }
+      /* 連れて歩く子を選ぶ（はじめは「ひとりで歩く」が選んである） */
+      if (sh.title === "着せ替え" && /連れて歩く/.test(bandText)) {
+        const kid = sh.cells.some((c) => c.on && /ひとりで歩く/.test(c.label)) ? sh.cells.find((c) => !c.on && !c.off) : null;
+        if (kid && tryOnce(`kid|${sk}`, 2)) {
+          await pressText(page, SEL.sheet, "cell", kid.label);
+          await sleep(1200);
+          did(`連れて歩く子「${kid.label}」を選ぶ`);
+          continue;
+        }
+      }
       /* 帰ってきた・できあがったものの「受け取る」は、いつ押しても先へ進む */
       /* 「コインを受け取った」（編集所の仕上がりの札）も同じ（押さないと札が残って止まった。字だけのプレイ 2026-12-21 #1934） */
-      const take = sh.buttons.find((b) => !b.off && /受け取(る|った)/.test(b.text));
+      /* 「持ち物に入れた」（帰ってきた旅の札）も同じ。デイリー依頼で旅を受け取ったあと、帯が乗り場を言わないと押さず、札が残って
+         止まった（字だけの長い回 2026-12-22 run 50991862176） */
+      const take = sh.buttons.find((b) => !b.off && /受け取(る|った)|持ち物に入れた/.test(b.text));
       if (take && tryOnce(`take|${sk}|${take.text}`, 2)) {
         await pressText(page, SEL.sheet, "button", take.text);
         await sleep(1200);
@@ -4306,10 +4443,11 @@ async function textPlay(t, route) {
     if (/島民レベル\s*\d+\s*になると/.test(band.text ?? "")) {
       if (t.long) {
         tp.exceptions.daily = (tp.exceptions.daily ?? 0) + 1;
-        await dailyRound(t, sec());
+        const what = await dailyRound(t, sec());
         idleFrom = Date.now();
         anchor = null;
-        did("島民レベルを待つあいだ、デイリー依頼をこなす（例外）");
+        waitMs = 0;
+        did(`島民レベルを待つあいだ、${what}（例外）`);
         continue;
       }
       if (R.goal && tp.floorHit) {

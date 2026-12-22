@@ -13,6 +13,7 @@ import { useAuth } from "@/lib/auth";
 import { onLocal } from "@/components/game/local";
 import { useMyShelf } from "@/components/me/Wardrobe";
 import type { WearScreenProps4 } from "@/components/game/v4/slot4";
+import { wearPetFirst } from "@/components/game/v4/story/now";
 import WearPanel from "./WearPanel";
 
 export default function GameWear({ view, item, api, close, self }: WearScreenProps4) {
@@ -30,6 +31,7 @@ export default function GameWear({ view, item, api, close, self }: WearScreenPro
       act={api.act}
       shelf={shelfOn ? shelf : null}
       item={item}
+      petFirst={wearPetFirst(view?.story)}
       name={me?.nickname || user?.name || null}
       onClose={close}
       signIn={false}

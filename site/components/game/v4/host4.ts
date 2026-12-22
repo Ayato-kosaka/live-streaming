@@ -50,6 +50,21 @@ export function redraws4(was: string | null, now: string | null): boolean {
 }
 
 /**
+ * **物語の層が、いまの道に手を出さずに待つか**（引かない・消さない）。遊ぶ人が行き方の一覧から引いた道があるあいだは、その道が
+ * 正。前は、話す相手のそばから行き方で別の所へ歩くと、相手から離れた所で層が相手への道を引き直し、歩いている道と
+ * 「自動で歩く」が消えて、行きたい所へ着けなかった（記録 #408）。着いて道が消えたら `redraws4` で引き直す。
+ * 帯の手順が替わったとき・帯を押したとき（`asked`）は、帯の行き先を引く
+ * @param routing いまの `routing4`
+ * @param drawn 前に帯の道を扱ったときの手順の鍵
+ * @param step いまの帯の手順の鍵
+ * @param asked 遊ぶ人が帯を押して、帯の道を頼んだか
+ * @return 待つか
+ */
+export function yields4(routing: string | null, drawn: string, step: string, asked: boolean): boolean {
+  return !!routing?.startsWith(BY_MENU) && !asked && drawn === step;
+}
+
+/**
  * 物語の操作か（`story.step`・`story.tip`）。物語の操作が断られたときは、島の画面は断りの字を出さない
  * （物語の層が、物語の言い方で自分の字を出す。#1810 の依頼2）。
  * @param type 送った操作の `type`
