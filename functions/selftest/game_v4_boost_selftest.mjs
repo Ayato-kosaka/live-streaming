@@ -708,7 +708,7 @@ const balOk = (k, id) => {
   need(got.ok, `${id} が通らない（${got.value}）`);
 };
 
-add("SIM-1 旅に効く広告の進め方（いまより前に戻さない）と、広告の回数の日の区切りが、試算と同じ。付せんの特典は広告1回を超えない。BAL-05・BAL-41 が通る", (env) => {
+add("SIM-1 旅に効く広告の進め方（いまより前に戻さない）と、広告の回数の日の区切りが、試算と同じ。付せんの特典は1日1回。BAL-05・BAL-41 が通る", (env) => {
   const k = KSRC.cloneK();
   const K = env.K;
   for (const id of ["K-21", "K-44", "K-65", "K-73", "K-76"]) need(same(k[id].value, K[id]), `${id} の写しが正本と違う`);
@@ -732,7 +732,7 @@ add("SIM-1 旅に効く広告の進め方（いまより前に戻さない）と
     const b = SIM.gameDay(k, (base + off - sim0) / SEC) === SIM.gameDay(k, (base - SEC - sim0) / SEC);
     need(a === b, `日本時間0時から ${off / MIN} 分の日の区切りが、試算と違う`);
   }
-  need(K["K-73"].perDay * K["K-73"].editMin <= K["K-65"].adMin, "付せんの1日の特典が広告1回を超える");
+  need(K["K-73"].perDay === 1, "付せんの特典が1日1回でない");
   balOk(k, "BAL-05");
   balOk(k, "BAL-41");
   return true;

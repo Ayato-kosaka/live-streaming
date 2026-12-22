@@ -287,6 +287,8 @@ export default function Notes({
   const [baking, setBaking] = useState(false);
   const [sending, setSending] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  /** 島のくらしの特典（ショートの案で、編集所の編集がぜんぶ終わる。V-A06-4）が、いま貼った1枚に付いたか */
+  const [perk, setPerk] = useState(false);
   /** 書く欄が開いているか。読みに来る面は畳んだ状態から始める
       （開きっぱなしにすると 300px ぶん、付箋の山が下へ押し出される）。
       掲示板だけは開いて出す（`writeOpen`）。 */
@@ -386,12 +388,17 @@ export default function Notes({
     if (fixed || !themes) return;
     const read = () => {
       const id = decodeURIComponent(location.hash.slice(1));
-      if (id && themes.some((t) => t.id === id)) setPick(id);
+      /* **机で足したお題も見る**（`shelf`。焼き込みの `themes` だけを見ていたので、足したお題の `#` では棚が開かなかった）。
+         書ける宛先なら、書く先もそこにする（前のページで選んで来た人に、もう一度選ばせない） */
+      const hit = id ? shelf.find((t) => t.id === id) : undefined;
+      if (!hit) return;
+      setPick(id);
+      if (isOpenTheme(hit, new Date())) setTo(id);
     };
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
-  }, [fixed, themes]);
+  }, [fixed, themes, shelf]);
 
   /* 掲示板は1回で全部読む。テーマごとの枚数も、選んだテーマの中身も、
      同じ1回から出せる（枚数を出すには、どのみち全部が要る）。
@@ -528,7 +535,7 @@ export default function Notes({
     setSending(true);
     setErr(null);
     try {
-      const { note } = await postSticky(
+      const { note, perk: won } = await postSticky(
         {
           theme: dest.id,
           text: t,
@@ -544,6 +551,7 @@ export default function Notes({
         },
         await token(),
       );
+      setPerk(won === true);
       setNotes((cur) => [note, ...(cur ?? [])]);
       setText("");
       setLink("");
@@ -901,6 +909,15 @@ export default function Notes({
               {sending ? "はりだし中…" : "はりだす"}
             </button>
           </div>
+          {perk && (
+            <p className="nt-perk" role="status">
+              <span>貼ってくれてありがとう。島のショート編集所の編集が、ぜんぶ終わるよ！</span>
+              <Link className="nt-shut-go" href="/" prefetch={false}>
+                島へ受け取りに行く
+                <Icon name="right" size={13} />
+              </Link>
+            </p>
+          )}
           {err && (
             <p className="err">
               <Icon name="alert" size={13} /> {err}

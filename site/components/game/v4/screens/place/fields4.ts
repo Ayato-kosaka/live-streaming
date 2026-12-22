@@ -128,6 +128,17 @@ export type MediaRef4 = { photo: string; card: boolean; v: string; date: string;
 /** 素材1つ */
 export type Line4 = { key: string; kind: "video" | "photo"; name: string; star: number; media?: MediaRef4 | null };
 
+/** ショートの案の付箋の特典（`studio.ts` の `EditView4` の `tip`。V-A06-4） */
+export type Fusen4View = {
+  /** 今日、特典の付いた付箋の数（1日 `perDay` 回まで） */
+  today: number;
+  perDay: number;
+  /** 編集所が空のときに貼って、取っておいてある1回があるか */
+  held: boolean;
+  /** 特典で仕上がって、まだ受け取っていない分 */
+  swept: { at: number; n: number } | null;
+};
+
 export type EditRoom4View = {
   /** 列に入れておける数と、いま入っている数 */
   cap: number;
@@ -138,6 +149,7 @@ export type EditRoom4View = {
   lastAt: number | null;
   done: { n: number; coins: number; items: (Line4 & { n: number; coins: number })[] };
   media: (Line4 & { n: number })[];
+  tip: Fusen4View;
 };
 
 export const editRoomOf = (v: View4) => (v as View4 & { edit?: EditRoom4View }).edit;
