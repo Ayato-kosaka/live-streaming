@@ -1,12 +1,15 @@
 """段1（〜199円・青）: ぽち袋がひらひら降ってきて、末っ子のピポが飛びついて抱える（画面の下の帯だけ。暗くしない。#1936）。
 
 流れ（秒は登場の動画の時刻）:
-- 前兆 0〜0.42: 門松と鏡餅がぽんと立ち、赤い座布団の上でピポがおしりをふりふり。上から大きなぽち袋がひらひら降りてくる
+- 前兆 0〜0.42: 光の丸の前、赤い座布団の上で大きなピポがおしりをふりふり。横に鏡餅がぽんと立ち、上からぽち袋がひらひら降りてくる
 - 登場 0.42〜0.92: ぐっと縮んで飛びつき、宙でぎゅっと抱きとめる（0.68）。青と金の光がはじける（0.7 で投げた人のキャラ絵）。
   座布団にぽふっと着地する
-- 山場 0.92〜1.6: ぽち袋を抱えてにっこり。後ろに金の後光、小さなぽち袋がつぎつぎ舞い降りる
+- 山場 0.92〜1.6: ふかふかの座布団に半分しずんで、ぽち袋を抱えてにっこり。小さなぽち袋があと2枚だけ舞い降りる
 - 滞在（4秒の輪）: 抱えてゆらゆら（まばたき）→ 目を細めてほっぺをすりすり → 立ち上がって頭の上に掲げ、2回跳ねる → また座る
 - 締め 1.0秒: ぽち袋を掲げたまま右へぴょんぴょん帰り、飾りが消える
+
+2026-12-22 作り直し（オーナー「10月に比べてかわいさがなくなった」）: ピポを 1.5倍に（帯の高さに入りきらない足もとは、座布団に
+しずめて隠す）、門松と後光をやめて物を減らし、顔を主役にした。
 
 置き方は 12月の段1〜3 と同じ決まり: 〜999円の猫は、どの枠でも全身がキャラ絵の箱の下の端より下〜箱を広げたときに切れる高さ
 （1140）に収まる。物は箱の下 30%（y 896）より上に出さない（fx_check の〜999円の場所）。
@@ -22,18 +25,19 @@ ME = os.path.dirname(os.path.abspath(__file__))  # fx_stage も HERE を持つ�
 sys.path.insert(0, os.path.join(ME, "..", ".."))
 sys.path.insert(0, ME)
 from fx_stage import *  # noqa: E402,F401,F403
-from jan_low_kit import art_dir, flutter, halo_rays  # noqa: E402
-from xmas_kit import burst, soft_dot  # noqa: E402
+from jan_low_kit import INK, art_dir, disc, flutter, mask_below  # noqa: E402
+from xmas_kit import burst  # noqa: E402
 
-SC = 0.35                      # 並べ絵 → 画面の倍率（ピポの顔の幅が約 95px）
-CX = 360.0                     # 座布団とピポの真ん中
-G_CUSH, W_CUSH, FLAT = 1139.0, 232.0, 0.56   # 座布団の下の端・幅・縦の縮め（横から見た厚み）
-SEAT = 1110.0                  # ピポの足もと（座布団のくぼみ）
-G_DECO = 1137.0
-X_MATSU, H_MATSU = 166.0, 174.0
-X_MOCHI, H_MOCHI = 556.0, 138.0
+SC = 0.525                     # 並べ絵 → 画面の倍率（ピポの顔の幅が約 143px）
+CX = 336.0                     # 座布団とピポの真ん中
+G_CUSH, W_CUSH, FLAT = 1206.0, 400.0, 0.54   # 座布団の下の端・幅・縦の縮め（横から見た厚み）
+SEAT = 1174.0                  # ピポの足もと（座布団にしずむ。1140 から下は座布団の手前の半分が隠す）
+LIP = 1124.0                   # 座布団の手前の半分が始まる高さ（ピポの体の真ん中）
+G_DECO = 1184.0
+X_MOCHI, H_MOCHI = 612.0, 176.0
+FALLS = ((92.0, 0.12, 1), (196.0, 0.62, 3))    # 舞い降りる小さなぽち袋（x・位相・どの柄か）。抱えた1枚と合わせて3枚
 JUMP, CATCH, LAND = 0.48, 0.68, 0.92
-H_POCHI = 68.0                 # 降ってくる大きなぽち袋（抱えた絵のぽち袋と同じ大きさ）
+H_POCHI = 100.0                # 降ってくる大きなぽち袋（抱えた絵のぽち袋と同じ大きさ）
 BLUE = np.float32([0.45, 0.75, 1.0])
 
 
@@ -50,19 +54,15 @@ class Scene(Stage):
         self.crouch, self.jump, self.catch = a("crouch"), a("jump"), a("catch")
         self.hug, self.nuzzle, self.lift = a("hug"), a("nuzzle"), a("lift")
         self.pochi = [a(f"pochi{i}") for i in range(4)]
-        self.cushion, self.matsu, self.mochi = a("cushion"), a("kadomatsu"), a("mochi")
+        self.cushion, self.mochi = a("cushion"), a("mochi")
         self.h_cush = W_CUSH * self.cushion.h / self.cushion.w
-        self.fall = Loop(8, 2711, cycles=(1, 2))
-        self.float_ = Loop(26, 2712, cycles=(1, 2))
-        self.dust = Loop(46, 2713, cycles=(1, 2))
-        self.dot = soft_dot(1.7, GOLD * 1.0 + WHITE * 0.3)
-        self.dot_b = soft_dot(2.4, BLUE * 1.1 + WHITE * 0.2)
+        self.float_ = Loop(9, 2712, cycles=(1, 2))
 
     def ceiling(self, c):
         if c.clip == "intro" and c.T < self.REVEAL:
-            return 902.0
+            return 880.0
         if c.clip == "intro" and c.T < self.REVEAL + 0.9:
-            return 942.0
+            return lerp(942.0, 926.0, ease(ramp(c.T, self.REVEAL + 0.55, self.REVEAL + 0.88)))   # 滞在（926）へ、ずれずにつなぐ
         return 926.0
 
     # ---------------- ピポ
@@ -74,18 +74,18 @@ class Scene(Stage):
             if T < 0.4:
                 # おしりをふりふり（だんだん速く）
                 w = env(T, 0.04, 0.12, 0.34, 0.4)
-                return P(self.crouch, 4 * math.sin(T * 44) * w, rot=2.2 * math.sin(T * 44) * w), 0.25
+                return P(self.crouch, 6 * math.sin(T * 44) * w, 14, rot=2.2 * math.sin(T * 44) * w), 0.25
             if T < JUMP:
                 q = ease((T - 0.4) / (JUMP - 0.4))
-                return P(self.crouch, sx=1 + 0.09 * q, sy=1 - 0.17 * q), 0.25 + 0.6 * q
+                return P(self.crouch, 0.0, 14, sx=1 + 0.09 * q, sy=1 - 0.17 * q), 0.25 + 0.6 * q
             if T < CATCH:
                 q = (T - JUMP) / (CATCH - JUMP)
-                return P(self.jump, 0.0, 62 * math.sin(math.pi / 2 * ease_out(q)), sx=1 - 0.08 * math.sin(math.pi * q),
+                return P(self.jump, 0.0, 92 * math.sin(math.pi / 2 * ease_out(q)), sx=1 - 0.08 * math.sin(math.pi * q),
                          sy=1 + 0.10 * math.sin(math.pi * q), rot=3 * q), -0.3 * (1 - q)
             if T < LAND:
                 q = (T - CATCH) / (LAND - CATCH)
                 pop = math.exp(-(q / 0.25) ** 2)
-                return P(self.catch, 4 * (1 - q), 56 * (1 - q * q), rot=-9 * math.sin(math.pi * q), sx=1 + 0.07 * pop,
+                return P(self.catch, 4 * (1 - q), 88 * (1 - q * q), rot=-9 * math.sin(math.pi * q), sx=1 + 0.07 * pop,
                          sy=1 + 0.05 * pop), 0.0
             # 着地: つぶれて、ぷるんと戻る（1.6 までに止まる）
             q = T - LAND
@@ -93,7 +93,7 @@ class Scene(Stage):
             return P(self.hug, sx=1 + 0.13 * b, sy=1 - 0.16 * b), 0.3 + 0.75 * b
         if c.clip == "outro":
             if u < 0.12:
-                return P(self.hug, sx=1 + 0.08 * math.sin(math.pi * u / 0.12), sy=1 - 0.13 * math.sin(math.pi * u / 0.12)), 0.6
+                return P(self.hug, sx=1 + 0.08 * math.sin(math.pi * u / 0.12), sy=1 - 0.13 * math.sin(math.pi * u / 0.12)), 0.3 + 0.3 * math.sin(math.pi * u / 0.12)
             w = ramp(u, 0.12, 1.0)
             lift, land = hops(u, 0.12, 1.0, 3, 26)
             return P(self.lift, 420 * w ** 1.25, lift, rot=5 * math.sin(6.283 * 3 * w), sx=1 + 0.07 * land, sy=1 - 0.09 * land), 0.3 * (1 - w)
@@ -123,6 +123,19 @@ class Scene(Stage):
         b = math.exp(-q * 9) * math.cos(q * 24) * (1 - ease(ramp(s, 3.8, 3.97)))
         return P(self.hug, sx=1 + 0.11 * b, sy=1 - 0.14 * b), 0.3 + 0.7 * b
 
+    def cushion_lip(self, cv, press, k):
+        """座布団の手前の半分（ピポの足もとを隠す）。重みで真ん中がくぼみ、両わきがぷくっと盛り上がる"""
+        sprite(cv, self.cushion, CX, G_CUSH, self.h_cush, sx=1 + 0.05 * press, sy=FLAT * (1 - 0.16 * press), k=k, rim=0.2, light_dir=(-0.4, -1.0))
+        xx, yy = np.arange(W, dtype=np.float32)[None, :], np.arange(H, dtype=np.float32)[:, None]
+        q = np.clip(np.abs(xx - CX) / 124.0, 0, 1.6)
+        edge = LIP + 5 * press - 24 * np.exp(-((q - 1.0) / 0.42) ** 2) * (0.4 + 0.6 * press)
+        m = np.clip((yy - edge) / 2.0, 0, 1) * np.clip((1.55 - q) / 0.25, 0, 1)
+        for a in (cv.P, cv.L):
+            a *= m[..., None]
+        cv.A *= m
+        ln = np.exp(-((yy - edge - 1) / 2.4) ** 2) * np.clip((1.28 - q) / 0.3, 0, 1) * np.clip(press * 3, 0, 1) * k * 0.85
+        cv.over((ln[..., None] * INK).astype(np.float32), ln.astype(np.float32))
+
     def draw(self, c):
         T, Ti, u = c.T, c.Ti, c.u
         cv, hero = Canvas(), Canvas()
@@ -131,80 +144,73 @@ class Scene(Stage):
         lit = ease(ramp(Ti, CATCH - 0.03, CATCH + 0.25)) * out_k
         flash = math.exp(-((T - CATCH - 0.03) / 0.09) ** 2) * intro
 
-        # 後光（抱きとめると灯る。滞在の輪でゆっくり回る）
-        halo_rays(cv, CX, 1036, 150, (0.62 + 0.10 * c.osc(2)) * lit + 0.6 * flash, c.ph * 2, top=905)
+        # 光の丸（主役の後ろに1つ。抱きとめた瞬間にぽんとふくらむ）
+        grow = (back_out(ramp(Ti, 0.0, 0.3), 1.4) if intro else 1.0) * (1 + 0.05 * flash)
+        disc(cv, CX, 1040, 132 * max(0.0, grow), ease(ramp(Ti, 0.0, 0.15)) * out_k, col=(0.80, 0.91, 1.0), ring=(1.0, 0.80, 0.36))
 
-        # 小さなぽち袋がつぎつぎ舞い降りる（ピポの後ろ。滞在の輪で同じ落ちかた）
-        g = self.fall
-        a_ = g.age(c)
+        # 小さなぽち袋が2枚だけ舞い降りる（ピポの後ろ。滞在の輪で同じ落ちかた）
         fk = ease(ramp(Ti, 0.05, 0.6)) * out_k
-        for j in range(g.n):
-            rr = g.r[j]
-            x = 62 + (j + 0.5 + 0.5 * (rr[0] - 0.5)) * (596 / g.n) + 24 * math.sin(6.283 * (1.5 * a_[j] + rr[1]) if g.m[j] % 2 == 0 else 6.283 * (a_[j] + rr[1]))
-            y = 918 + 214 * a_[j]
-            kk = fk * min(1.0, math.sin(math.pi * a_[j]) * 3.2)
-            sw = 6.283 * ((2 if rr[2] < 0.5 else 1) * a_[j] + rr[3])
-            flutter(cv, self.pochi[1 + j % 3], x, y, 40 + 10 * rr[4], sw, 22 * math.sin(6.283 * (2 * a_[j] + rr[1])), k=kk)
+        for x0, ph, n in FALLS:
+            a_ = (c.ph + ph) % 1.0
+            flutter(cv, self.pochi[n], x0 + 26 * math.sin(6.283 * (2 * a_ + ph)), 906 + 250 * a_, 84, 0.75 * math.sin(6.283 * (2 * a_ + ph)),
+                    20 * math.cos(6.283 * (2 * a_ + ph)), k=fk * min(1.0, math.sin(math.pi * a_) * 3.2))
 
-        # 門松と鏡餅（ぽん、と立つ）
-        for art, x, h, t0 in ((self.matsu, X_MATSU, H_MATSU, 0.0), (self.mochi, X_MOCHI, H_MOCHI, 0.07)):
+        # 鏡餅（ぽん、と立つ）
+        for art, x, h, t0 in ((self.mochi, X_MOCHI, H_MOCHI, 0.07),):
             p = ramp(Ti, t0, t0 + 0.26)
             s_ = back_out(p, 2.2) if intro else 1.0
             b = 0.05 * math.exp(-((T - LAND - 0.03) / 0.05) ** 2) * intro   # ピポの着地でぴょこっと揺れる
-            contact_shadow(cv, x, G_DECO, 78, 0.26 * p * out_k)
+            contact_shadow(cv, x, G_DECO, 100, 0.26 * p * out_k)
             sprite(cv, art, x, G_DECO - 26 * b * 4, h * max(0.05, s_), sx=1 - b, sy=1 + b, k=min(1.0, p * 4) * out_k, rim=0.25,
                    light_dir=(-0.4, -1.0))
 
         # 座布団（ピポの重みでくぼむ）
         pose, press = self.pipo(c)
         ck = ease(ramp(Ti, 0.0, 0.12)) * out_k
-        contact_shadow(cv, CX, G_CUSH, 150, 0.32 * ck)
+        contact_shadow(cv, CX, G_CUSH - 4, 250, 0.32 * ck)
         sprite(cv, self.cushion, CX, G_CUSH, self.h_cush, sx=1 + 0.05 * press, sy=FLAT * (1 - 0.16 * press), k=ck, rim=0.2,
                light_dir=(-0.4, -1.0))
-        contact_shadow(cv, pose.x, SEAT, 74 * (1 - min(0.5, pose.lift / 120)), 0.34 * ck)
+        contact_shadow(cv, pose.x, LIP + 6, 120 * (1 - min(0.5, pose.lift / 160)), 0.34 * ck)
 
         # ピポと、大きなぽち袋（抱きとめるまで。左右に揺れながら降りてきて、飛びついた両手のあいだに収まる）
         big = Canvas()
         if intro and T < CATCH:
             q = clamp01(T / (JUMP + 0.06))
-            x = CX - 4 + 96 * (1 - q) * math.cos(2.2 * math.pi * q)
-            y = 882 + 30 * q ** 1.2 + 10 * math.sin(2.2 * math.pi * q)
+            x = CX - 4 + 120 * (1 - q) * math.cos(2.2 * math.pi * q)
+            y = 868 + 34 * q ** 1.2 + 10 * math.sin(2.2 * math.pi * q)
             flutter(big, self.pochi[0], x, y, H_POCHI, 0.9 * math.sin(4 * math.pi * q), 30 * math.cos(2.2 * math.pi * q) * (1 - q),
                     k=ease(ramp(T, 0.0, 0.1)), min_sx=0.35)
             glow(cv, x, y, 34, GOLD * 0.6 + BLUE * 0.3, 0.35 * ramp(T, 0, 0.2))
         put_pose((hero,), pose, SEAT, self.ceiling(c), k=(1 - ease(ramp(u, 0.75, 1.0))), rim=0.35, light_dir=(-0.4, -1.0))
+        mask_below(hero, 1139.0)
+        lip = Canvas()
+        self.cushion_lip(lip, press, ck)
 
         # 光の粒: 抱きとめた瞬間にぱっとはじけ、滞在はぽち袋のまわりから昇る
         top = Canvas()
         if intro:
             # はじける光は顔にかぶせない: 星はピポの後ろの層、手前はぽち袋のまわりのやわらかい光だけ
-            burst(cv, self.kit, CX + 8, 1010, (T - CATCH + 0.04) / 0.6, 2714, n=22, spread=150, cols=("cyan", "gold", "white"))
-            glow(top, CX + 18, 1036, 38, WHITE * 0.45 + BLUE * 0.4, 0.5 * flash)
+            burst(cv, self.kit, CX + 8, 1010, (T - CATCH + 0.04) / 0.6, 2714, n=12, spread=170, cols=("cyan", "gold", "white"))
+            glow(top, CX + 24, 1060, 46, WHITE * 0.45 + BLUE * 0.4, 0.5 * flash)
             for sd in (-1, 1):
-                burst(cv, self.kit, CX + sd * 96, SEAT - 4, (T - LAND) / 0.4, 2715 + sd, n=8, spread=48, cols=("gold", "white"))
+                burst(cv, self.kit, CX + sd * 150, LIP, (T - LAND) / 0.4, 2715 + sd, n=6, spread=54, cols=("gold", "white"))
         if c.clip == "stay":
             s = (c.ph * self.STAY) % self.STAY
             for t0, seed in ((2.69, 2716), (3.23, 2717)):   # 掲げて跳んだ頂で、ぽち袋がきらり
-                burst(cv, self.kit, CX + 30, 965, (s - t0) / 0.55, seed, n=16, spread=104, cols=("gold", "cyan", "white"))
+                burst(cv, self.kit, CX + 34, 968, (s - t0) / 0.55, seed, n=8, spread=120, cols=("gold", "cyan", "white"))
         g = self.float_
         a_ = g.age(c)
         for j in range(g.n):
             rr = g.r[j]
-            x = CX + (rr[0] - 0.5) * 330 + 12 * math.sin(6.283 * (a_[j] + rr[1]))
+            x = CX + (rr[0] - 0.5) * 440 + 12 * math.sin(6.283 * (a_[j] + rr[1]))
             y = 1128 - a_[j] * 205
             tw = (0.5 + 0.5 * math.sin(6.283 * (a_[j] * 3 + rr[3]))) ** 2
             kk = math.sin(math.pi * a_[j]) * (0.35 + 0.55 * rr[2]) * tw * lit
             if y > 912 and kk > 0.02:
                 fxv.stamp(top.L, self.kit.star[("cyan", "gold", "white", "cyan")[j % 4]], x, y, kk)
-        g = self.dust
-        a_ = g.age(c)
-        for j in range(g.n):
-            rr = g.r[j]
-            x = 40 + rr[0] * 640 + 16 * math.sin(6.283 * (a_[j] + rr[1]))
-            y = 912 + a_[j] * 218
-            fxv.stamp(cv.L, self.dot if j % 3 else self.dot_b, x, y, math.sin(math.pi * a_[j]) ** 0.7 * 0.5 * (0.4 + 0.6 * rr[2]) * fk)
 
         out = over_rgba(self.finish_hero(hero, bloom=0.0), cv.finish(bloom=0.5, edge=self.edge))
+        out = over_rgba(lip.finish(bloom=0.0, edge=self.edge), out)
         if intro and T < CATCH:
             out = over_rgba(big.finish(bloom=0.0, edge=self.edge), out)
         return over_rgba(top.finish(bloom=0.5, edge=self.edge), out), None

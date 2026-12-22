@@ -1,12 +1,15 @@
-"""段2（200〜499円・水色）: 兄のジモモとオレオの羽根つき。羽根が弧を描き、打つたびに梅の花が咲く（画面の下の帯。暗くしない。#1936）。
+"""段2（200〜499円・水色）: 兄のジモモとオレオの羽根つき。羽根が弧を描き、打った瞬間だけ梅がぽんと咲く（画面の下の帯。暗くしない。#1936）。
 
 流れ（秒は登場の動画の時刻）:
-- 前兆 0〜0.4: 左右から満開の紅梅の枝がのび、金の雲がたなびく。ジモモが左から、オレオが右から跳ねてくる
+- 前兆 0〜0.4: 雪の山が2つぽこっと出て、大きなジモモが左から、オレオが右から跳ねてくる
 - 登場 0.4〜0.67: ジモモが羽根をぽんと放り上げて、最初の一打。水色の光がはじけ、梅の花がぱっと咲く
 - 山場 0.67〜2.0: 羽根が高く大きな弧を描いて（1.1 で投げた人のキャラ絵）、オレオが跳び上がって強く打ち返す（1.33）。梅が大きく咲く
 - 滞在（4秒の輪）: 0.67秒ごとに打ち合う6打。ジモモの3打目と、オレオの6打目は、跳び上がっての強打（光の筋がまっすぐ走り、
-  花がひとまわり大きく咲く）。打たない側は足を踏みかえて構える。花びらはずっと舞う
+  花がひとまわり大きく咲く）。打たない側は足を踏みかえて構える。羽根の通ったあとに、丸い点が弧を描いて残る
 - 締め 1.0秒: 羽根は高く上がって光になり、ふたりはばんざいで左右へ帰る
+
+2026-12-22 作り直し（オーナー「10月に比べてかわいさがなくなった」）: 2匹を 1.4倍（面積で約2倍）にして、足もとを雪の山に隠した。
+梅の枝・金の雲・降り続ける花びら・またたく光をやめ、2匹の顔と羽根の弧だけが目に入るようにした。
 
 置き方は 12月の段2 と同じ決まり: 〜999円の猫は、キャラ絵が出る瞬間のふくらみ（942）より下〜1140 に収まる。
 物は箱の下 1/3（y 853）より上に出さない（fx_check の〜999円の場所）。
@@ -22,19 +25,20 @@ ME = os.path.dirname(os.path.abspath(__file__))  # fx_stage も HERE を持つ�
 sys.path.insert(0, os.path.join(ME, "..", ".."))
 sys.path.insert(0, ME)
 from fx_stage import *  # noqa: E402,F401,F403
-from jan_low_kit import Drift, art_dir, bloom_pop, cloud_bank, comet  # noqa: E402
+from jan_low_kit import art_dir, bloom_pop, dots_trail, mask_below, snow_mound  # noqa: E402
 from xmas_kit import burst, pose_point  # noqa: E402
 
-SC = 0.405                       # 並べ絵 → 画面の倍率（ふたりとも同じ。顔の幅が約 100px）
+SC = 0.565                       # 並べ絵 → 画面の倍率（ふたりとも同じ。顔の幅が約 140px）
 JX, OX = 142.0, 578.0            # ジモモ（左）・オレオ（右）
-G = 1131.0
+G = 1168.0                       # 足もと（1140 から下は、手前の雪の山が隠す）
+SNOW = 1162.0                    # 2匹の手前の、雪の山の真ん中の高さ
 BEAT = 4.0 / 6                   # 一打の間
 N_PRE = 2                        # 登場のうちに打つ数（滞在の頭の前に2打）
 JUMPS = (2, 5)                   # 跳んで打つ番（0 からの番号。偶数がジモモ・奇数がオレオ）
 RACK = {"hit": 0.84, "hit_y": 0.30, "jump": 0.84, "jump_y": 0.16}   # 羽子板の面の真ん中（右向きの絵の割合。オレオは左右さかさ）
-H_HANE = 60.0
+H_HANE = 82.0
 AQUA = np.float32([0.40, 0.88, 1.0])
-UP = 26.0                        # 跳んで打つ高さ
+UP = 34.0                        # 跳んで打つ高さ
 
 
 class Scene(Stage):
@@ -48,10 +52,8 @@ class Scene(Stage):
     def setup(self):
         a = lambda n: Art.load(os.path.join(art_dir(2), n + ".webp"))
         self.art = {w: {p: a(f"{n}_{p}") for p in ("ready", "hit", "jump")} for w, n in (("j", "jimomo"), ("o", "oreo"))}
-        self.hane, self.branch, self.cloud = a("hane"), a("branch"), a("cloud")
+        self.hane = a("hane")
         self.flowers, self.petals = [a("ume_red"), a("ume_white")], [a("petal"), a("petal"), a("ume_white")]
-        self.drift = Drift(2721, 40, h=(13, 21), laps=(1, 2), wind=70)
-        self.tw = Loop(30, 2722, cycles=(2, 3))
         # 打つ所（羽子板の面の真ん中が、打つ瞬間にいる所）
         self.pt = {}
         for w in ("j", "o"):
@@ -105,7 +107,7 @@ class Scene(Stage):
                 return R(-(1 - p) * 330, lift, rot=side * 5 * (1 - p), sx=1 + 0.09 * land, sy=1 - 0.11 * land)
         if c.clip == "outro":
             if u < 0.2:
-                return self.swing(w, "hit", 0.03 + u) if w == "j" and u < 0.16 else R(sx=1 + 0.05, sy=0.93)
+                return self.swing(w, "hit", u) if w == "j" and u < 0.16 else R(sx=1 + 0.05, sy=0.93)
             p = ramp(u, 0.2, 1.0)
             lift, land = hops(u, 0.2, 1.0, 3, 24)
             art = A["jump"]
@@ -162,7 +164,7 @@ class Scene(Stage):
         k0, k1 = self.kind(n), self.kind(n1)
         x0, y0 = self.pt[self.who(n), k0]
         x1, y1 = self.pt[self.who(n1), k1]
-        hgt = 128.0 if n == -N_PRE else (6.0 if k0 == "jump" else 58.0)
+        hgt = 128.0 if n == -N_PRE else (8.0 if k0 == "jump" else 38.0)
         if k0 == "jump":
             f = f ** 0.8     # 強打は出だしが速い
         x, y = lerp(x0, x1, f), lerp(y0, y1, f) - arc(f, hgt)
@@ -176,18 +178,11 @@ class Scene(Stage):
         out_k = 1 - ease(ramp(u, 0.4, 1.0))
         k = ease(ramp(Ti, 0.0, 0.22)) * out_k
 
-        # 紅梅の枝（左右からのびてくる。風でゆれる）と、金の雲
-        gr = back_out(ramp(Ti, 0.0, 0.42), 1.3) if intro else 1.0
-        sway = 1.8 * c.osc(1) + 0.8 * c.osc(2, 0.2)
-        for side, x in ((1, -52.0), (-1, W + 52.0)):
-            # 猫より一段奥: 少し暗く、ほんの少しぼかして、猫の輪郭を立たせる
-            sprite(cv, self.branch, x, 1112.0, 214.0 * max(0.05, gr), anchor=(0.02, 0.98), rot=side * (sway - 6 * (1 - min(1, gr))), sx=side, k=k,
-                   blur=0.9, grade=np.float32([0.80, 0.74, 0.80]))
-        cloud_bank(cv, self.cloud, ((JX + 8, 1176, 92, False, 8, 0.0, 0.94), (OX - 8, 1176, 92, True, 8, 0.4, 0.94), (360, 1176, 66, False, 14, 0.7, 1.0)), c, k)
-
-        # 舞う花びら（猫の後ろと、手前に少し）
-        amb = ease(ramp(Ti, 0.3, 1.2)) * (1 - ease(ramp(u, 0.3, 0.9)))
-        self.drift.draw(cv, self.petals, c, 0.95 * amb, 884, 1140)
+        # 雪の山（2匹の手前に1つずつ。大きくした足もとをここに隠す）
+        snow = Canvas()
+        gr = back_out(ramp(Ti, 0.0, 0.3), 1.2) if intro else 1.0
+        for x, fl in ((JX, 1), (OX, -1)):
+            snow_mound(snow, x, SNOW + 90 * (1 - gr), k, flip=fl)
 
         # 打つたびに梅が咲く（滞在の輪で同じ番が同じ花。登場の2打は番 4・5 と同じ）
         for m in range(6):
@@ -200,11 +195,11 @@ class Scene(Stage):
                 x, y = self.pt[w, "jump" if big else "hit"]
                 sd = 2730 + m
                 ek = 1 - ease(ramp(u, 0.3, 0.9))
-                bloom_pop(cv, self.flowers if w == "o" else self.flowers[::-1], self.petals, x, y, age, 1.1, sd, n_f=9 if big else 6, n_p=22 if big else 14,
-                          spread=178 if big else 126, k=ek, top=862.0, size=1.12 if big else 1.0)
+                bloom_pop(cv, self.flowers if w == "o" else self.flowers[::-1], self.petals, x, y, age, 1.1, sd, n_f=5 if big else 3, n_p=7 if big else 4,
+                          spread=170 if big else 120, k=ek * (1 - ease(ramp(age, 0.45, 0.8))), top=862.0, size=1.25 if big else 1.1)
                 fl = math.exp(-(age / 0.07) ** 2)
                 glow(top, x, y, 34 if big else 26, AQUA * 0.7 + WHITE * 0.6, (0.95 if big else 0.7) * fl * ek)
-                burst(cv, self.kit, x, y, age / 0.5, sd + 20, n=20 if big else 14, spread=130 if big else 84, cols=("cyan", "white", "cyan"), k=ek)
+                burst(cv, self.kit, x, y, age / 0.5, sd + 20, n=10 if big else 7, spread=130 if big else 84, cols=("cyan", "white", "cyan"), k=ek)
                 if age < 0.4:
                     # 水色の光の輪
                     r = 16 + (120 if big else 78) * ease_out(age / 0.4)
@@ -214,21 +209,22 @@ class Scene(Stage):
                     sp.add_screen(x + np.cos(an) * r, yy, (AQUA * 1.1 + WHITE * 0.4)[None] * vis * (1.1 * (1 - age / 0.4) ** 1.4 * ek), coc=np.full(150, 1.7))
 
         # ふたり
-        ceil = 900.0 if intro and T < self.REVEAL else (942.0 if intro and T < self.REVEAL + 0.9 else 926.0)
+        ceil = 884.0 if intro and T < self.REVEAL else (lerp(942.0, 926.0, ease(ramp(T, self.REVEAL + 0.55, self.REVEAL + 0.88))) if intro else 926.0)
         fk = 1 - ease(ramp(u, 0.7, 1.0))
         for w in ("j", "o"):
             p = self.cat(c, w)
             if p is None:
                 continue
-            contact_shadow(cv, p.x, G, 70 * (1 - min(0.6, p.lift / 60)), 0.32 * k)
             put_pose((hero,), p, G, ceil, k=fk, rim=0.35, light_dir=(-0.4, -1.0))
 
-        # 羽根（いつも玉が先。光の尾を引く）
+        mask_below(hero, 1139.0)
+
+        # 羽根（いつも玉が先。通ったあとに丸い点の弧が残る）
         h = self.hane_at(c)
         if h is not None:
             x, y, vx, vy, hard, hk = h
             tail = []
-            for i in range(1, 41):
+            for i in range(1, 61):
                 g = self.hane_at(c, i / 100.0)
                 if g is None:
                     break
@@ -237,27 +233,14 @@ class Scene(Stage):
                 tail.append((g[0], g[1]))
             if tail:
                 P = np.array([(x, y)] + tail)
-                n = 150
-                t_ = np.linspace(0, 1, n)
-                i_ = np.linspace(0, len(P) - 1, n)
-                tx, ty = np.interp(i_, np.arange(len(P)), P[:, 0]), np.interp(i_, np.arange(len(P)), P[:, 1])
-                e = (1 - t_) ** 1.5 * hk
-                # 明るい配信の景色の上でも弧が見えるように、うすい水色の帯を敷く（先細り）
-                comet(cv, tx[::3], ty[::3], 17.0 if hard else 12.0, np.float32([0.72, 0.95, 1.0]), 0.62 * hk)
-                sp.add_screen(tx, ty, (WHITE * 0.8 + AQUA * 0.9)[None] * (e * (3.4 if hard else 2.6))[:, None], coc=np.full(n, 1.8))
-                sp.add_screen(tx[::2], ty[::2], (AQUA * 1.1)[None] * (e[::2] * (11.0 if hard else 7.5))[:, None], coc=np.full(len(tx[::2]), 5.0))
+                dots_trail(top, P, hk, r0=9.0 if hard else 7.5, gap=20.0 if hard else 18.0)
             ang = math.degrees(math.atan2(vy, vx)) - 90
             sprite(top, self.hane, x, y, H_HANE * (1.12 if hard else 1.0), anchor=(0.5, 0.62), rot=ang, k=hk, rim=0.3, light_dir=(-0.3, -1.0))
             if c.clip == "outro":
                 burst(top, self.kit, x, y, (u - 0.3) / 0.5, 2760, n=14, spread=60, cols=("cyan", "gold", "white"))
-        # またたく光（枝と雲のまわり）
-        for j in range(self.tw.n):
-            rr = self.tw.r[j]
-            tw = math.sin(math.pi * self.tw.age(c)[j]) ** 6
-            if tw > 0.04:
-                fxv.stamp(cv.L, self.kit.star[("gold", "white", "cyan")[j % 3]], 30 + rr[0] * 660, 905 + rr[1] * 225, 0.6 * tw * amb)
         sp.into(cv)
 
         out = cv.finish(bloom=0.5, edge=self.edge)
         out = over_rgba(self.finish_hero(hero, bloom=0.0), out)
+        out = over_rgba(snow.finish(bloom=0.0, edge=self.hero_edge), out)
         return over_rgba(top.finish(bloom=0.45, edge=self.edge), out), None

@@ -10,14 +10,16 @@
 - 2.50〜2.84: あやとと臼が上の帯へ退き、「福」が真ん中で輝く
 - キャラ絵が出たら（3.0）: 「福」が金の輪になって弾け、その中からキャラ絵が出る
 - 滞在（3秒の輪）: 里の景色は全面のまま。あやとは上の帯で 1秒に1回ついて、つくたびに金の粉と丸餅が飛ぶ。
-  下の隅で鏡餅と丸餅が弾み、湯気が立ち、提灯がまたたき、梅の花びらが降る
+  下の隅で鏡餅と丸餅が弾み、湯気が立ち、梅の花びらが少し降る
 - 締め 1.2秒: あやとが最後のひとつきで湯気の中へ消え、景色が溶ける
+
+2026-12-22 作り直し（オーナー「10月に比べてかわいさがなくなった」）: 臼の横に、餅を返すピポを足した。杵が落ちるたびに、
+ひゃっと手を引っ込めて弾む。里の背景は淡くぼかし、主役の後ろに光の丸を1つ。金の粒・花びら・飛ぶ餅は半分以下。
 """
 import math
 import os
 import sys
 
-import cv2
 import numpy as np
 
 ME = os.path.dirname(os.path.abspath(__file__))  # fx_stage も HERE を持つので、別の名前に
@@ -41,6 +43,8 @@ KINE_YOI = (0.127, 0.31)                                  # よいしょの絵�
 DOWN = 0.24                                               # ついてから、杵が下にある秒
 NOBI = (1.34, 1.80)                                       # 餅がのびている秒
 RETREAT = (2.50, 2.84)
+PIPO_BIG, PIPO_BAND = (592.0, GROUND + 26, 322.0), (560.0, 274.0, 190.0)   # 餅を返すピポの足もとの x, y と高さ（寄り・上の帯）
+PIPO_IN = (0.52, 0.80)
 FUKU = (1.97, 2.29)
 
 
@@ -52,26 +56,27 @@ class Scene(Stage):
 
     def setup(self):
         a = lambda n: jh.art(5, n)  # noqa: E731
-        self.plate = jh.Plate(os.path.join(jh.ART_ROOT, "t5", "plate.webp"))
+        self.plate = jh.Plate(os.path.join(jh.ART_ROOT, "t5", "plate.webp"), soft=(0.62, (1.0, 0.95, 0.86), 0.42, 5.0))
         self.poses = jh.Poses(5)
         self.usu, self.nobi, self.fuku, self.kagami = a("usu"), a("nobi"), a("fuku"), a("kagami")
+        self.pipo = jh.sticker(a("pipo"), 9)
         self.maru = [a("mochi0"), a("mochi1"), a("mochi2")]
         t4 = lambda n: jh.art(4, n)  # noqa: E731
         self.ume, self.petal = [t4("ume_red"), t4("ume_white")], t4("petal")
         self.kine = a("kine")                              # ぺったんの絵の、杵だけ（臼の餅の手前に重ねる）
         self.fuku_gold = fs.gold_mask(self.fuku.levels[0])
-        self.fall = jh.Falls([self.petal, self.ume[0], self.petal, self.petal, self.ume[1]], 34, 5201, size=(18, 36))
-        self.leaf = jh.Falls([Art(jh.gold_leaf(s)) for s in (1, 2, 3)], 40, 5210, size=(12, 26), cycles=(1, 2), sway=60, spin=3)
-        self.boom = jh.Shower([self.maru[0], self.ume[0], self.maru[1], self.petal, self.maru[2], self.ume[1], self.petal], 20, 5202,
+        self.fall = jh.Falls([self.petal, self.ume[0], self.petal, self.petal, self.ume[1]], 10, 5201, size=(18, 36))
+        self.leaf = jh.Falls([Art(jh.gold_leaf(s)) for s in (1, 2, 3)], 10, 5210, size=(12, 26), cycles=(1, 2), sway=60, spin=3)
+        self.boom = jh.Shower([self.maru[0], self.ume[0], self.maru[1], self.petal, self.maru[2], self.ume[1], self.petal], 10, 5202,
                               vx=(-820, 820), vy=(-1350, -250), g=1500, size=(40, 104), life=1.15)
         # あやとの手前に飛ぶぶん（左右へ大きく。顔の上は通らない）
-        self.boom_f = [jh.Shower([self.maru[0], self.ume[0], self.petal, self.maru[1]], 9, 5208 + i, vx=v, vy=(-900, 100), g=1300, size=(56, 124), life=1.1)
+        self.boom_f = [jh.Shower([self.maru[0], self.ume[0], self.petal, self.maru[1]], 4, 5208 + i, vx=v, vy=(-900, 100), g=1300, size=(56, 124), life=1.1)
                        for i, v in enumerate(((-980, -420), (420, 980)))]
-        self.pop1 = jh.Shower([self.maru[0], self.maru[1], self.maru[2]], 5, 5203, vx=(-430, 430), vy=(-900, -600), g=2100, size=(56, 78), life=0.85)
-        self.pop_s = jh.Shower([self.maru[2], self.petal, self.maru[0], self.ume[0]], 8, 5204, vx=(-560, 560), vy=(-460, -200), g=820, size=(30, 50), life=1.3)
+        self.pop1 = jh.Shower([self.maru[0], self.maru[1], self.maru[2]], 3, 5203, vx=(-430, 430), vy=(-900, -600), g=2100, size=(56, 78), life=0.85)
+        self.pop_s = jh.Shower([self.maru[2], self.petal, self.maru[0], self.ume[0]], 4, 5204, vx=(-560, 560), vy=(-460, -200), g=820, size=(30, 50), life=1.3)
         self.mist = fs.Mist(5205)
-        self.motes = jh.Motes(5206, n=56)
-        self.spark = np.random.default_rng(5207).random((26, 4))
+        self.motes = jh.Motes(5206)
+        self.spark = np.random.default_rng(5207).random((10, 4))
 
     # ---------------- 拍
     def hits(self, c):
@@ -161,6 +166,37 @@ class Scene(Stage):
         clip = lerp(2000, CLIP, ease(ramp(r, 0.5, 1.0)))
         return [(0, art, x, y, hh, dict(anchor=face, rot=rot, rim=0.5, light_dir=(0.3, -1.0), clip_below=clip))]
 
+    # ---------------- 餅を返すピポ（臼の横）
+    def pipo_items(self, c):
+        """つくあいだに臼へ手をのばして餅を返し、杵が落ちるたびに、ひゃっと後ろへ弾む"""
+        T, u = c.T, c.u
+        if c.clip == "intro" and T < PIPO_IN[0]:
+            return None
+        r, _, _ = self.place(c)
+        h = self.hits(c)
+        age, wait = (h[0][0] if h else 9), self.next_hit(c)
+        x, y, hh = (lerp(PIPO_BIG[i], PIPO_BAND[i], r) for i in range(3))
+        z = hh / PIPO_BIG[2]
+        p = clamp01(age / 0.34)
+        up, back = hop(p, 58 * z), 34 * z * math.exp(-((p - 0.45) / 0.35) ** 2) * (age < 0.6)
+        land = math.exp(-((age - 0.36) / 0.05) ** 2)
+        # 臼へかがみこむ（杵が上がっているあいだ。つく直前に引っ込める）
+        lean = ease(ramp(age, 0.40, 0.55)) * ease(ramp(wait, 0.03, 0.16)) if h or wait < 9 else 0.0
+        if c.clip == "intro":
+            if not h:
+                lean = ease(ramp(T, 0.80, 0.90)) * ease(ramp(wait, 0.03, 0.12))
+            x += 330 * (1 - ease_out(ramp(T, *PIPO_IN)))
+            up += hop(ramp(T, *PIPO_IN), 46)
+            if T >= HITS[1]:                              # 福が飛び出したら、福の右下の手前へ跳んでよろこぶ
+                q = ease(ramp(T, HITS[1], HITS[1] + 0.28)) * (1 - r)
+                x, y = x + 22 * q, y + 138 * q
+                up += hop(((T - HITS[1] - 0.34) / 0.28) % 1.0, 26) * (T > HITS[1] + 0.34) * (1 - r)
+        if c.clip == "outro":
+            y += 220 * ease_in(ramp(u, 0.3, 0.6))
+        bob = math.sin(2 * math.pi * 3 * age) * lean
+        return [(0, self.pipo, x + back - 26 * z * lean, y - up, hh,
+                 dict(rot=8 * math.exp(-((p - 0.4) / 0.3) ** 2) * (age < 0.6) - (11 + 2 * bob) * lean, sx=1 + 0.08 * land - 0.03 * p * (1 - p), sy=1 - 0.10 * land + 0.05 * p * (1 - p), rim=0.4))]
+
     # ---------------- 1コマ
     def draw(self, c):
         Ti, T, u = c.Ti, c.T, c.u
@@ -180,10 +216,13 @@ class Scene(Stage):
         warm = ease(ramp(Ti, 0.1, 0.8))
         # 3つ目で里をすっと沈めて、金の福を光らせる（キャラ絵が出るときに戻る）
         dim = ease(ramp(T, HITS[1], HITS[1] + 0.14)) * (1 - ease(ramp(T, 2.86, 3.12))) if intro else 0.0
-        self.plate.draw(back, drop * sk, grade=np.float32([1.0, 0.98, 0.96]) * (0.72 + 0.28 * warm) * (1 - 0.42 * dim), blur=2.0 * dim, **kw)
-        glow(back, 590, 150, 300, GOLD * 0.55 + WHITE * 0.15, (0.34 + 0.05 * c.osc(1)) * sk * warm)       # 朝の光
-        glow(back, 64, 700, 70, AMBER, (0.40 + 0.12 * c.osc(5) + 0.06 * c.osc(8, 0.3)) * sk * (1 - dim))   # かまどの火
-        self.plate.lights(back, lambda y_, x_: 0.55 + 0.45 * np.sin(6.283 * (c.ph * 3 + x_ * 8 + y_ * 7)) ** 2, 0.55 * sk * warm, **kw)
+        self.plate.draw(back, drop * sk, grade=np.float32([1.0, 1.0, 1.0]) * (0.82 + 0.18 * warm) * (1 - 0.14 * dim), blur=2.0 * dim, **kw)
+        glow(back, 590, 150, 300, GOLD * 0.55 + WHITE * 0.15, (0.18 + 0.05 * c.osc(1)) * sk * warm)       # 朝の光
+        glow(back, 64, 700, 70, AMBER, (0.24 + 0.12 * c.osc(5) + 0.06 * c.osc(8, 0.3)) * sk * (1 - dim))   # かまどの火
+        self.plate.lights(back, lambda y_, x_: 0.55 + 0.45 * np.sin(6.283 * (c.ph * 3 + x_ * 8 + y_ * 7)) ** 2, 0.18 * sk * warm, **kw)
+        # 光の丸（主役の後ろに1つ。あやとが跳び出すのと一緒にふくらみ、退くと消える）
+        dk = ramp(T, 0.46, 0.56) * (1 - ease(ramp(T, RETREAT[0], RETREAT[0] + 0.2))) if intro else 0.0
+        jh.disc(back, 360, 600, 322 * back_out(ramp(T, 0.46, 0.76), 1.2), dk)
         # かまどの湯気（左から）と、里の朝もや
         for y0, y1, amt, laps in ((520, 980, 0.30, 1), (820, 1230, 0.24, -1)):
             m = self.mist.layer(c, y0, y1, amt * sk, (1.0, 0.95, 0.88), laps=laps)
@@ -206,7 +245,7 @@ class Scene(Stage):
         for age, j in self.hits(c):
             big = {0: 0.85, 1: 1.5}.get(j, 0.8)
             jh.beat_ring(back, 360, rimy, age, k=0.9 * big * uk, r0=40 * z, r1=560 * z * big, dur=0.6, squash=0.36, width=(6 * z + 1, 22 * z + 2))
-            burst(back, self.kit, 360, rimy, age / 0.6, 5300 + j, n=18, spread=190 * z * big, cols=("gold", "white"), k=uk)
+            burst(back, self.kit, 360, rimy, age / 0.6, 5300 + j, n=8, spread=190 * z * big, cols=("gold", "white"), k=uk)
             if j == 0:
                 self.pop1.draw(back, 360, rimy, age, k=1.0)
             elif j >= 10:
@@ -220,6 +259,9 @@ class Scene(Stage):
         jh.moving(self, c, [heroc], self.hero_items, k=1 - ease(ramp(u, 0.45, 0.62)), shutter=sh, px=5)
         jh.moving(self, c, [lipc], self.usu_items, k=uk, shutter=sh, px=5)
         self.stretch(c, lipc, rimy)
+        near = intro and HITS[1] <= T < RETREAT[1]        # 福より手前に居るあいだは、福のあとに描く
+        if not near:
+            jh.moving(self, c, [lipc], self.pipo_items, k=uk, shutter=0.8, px=5)
         # 上の帯の臼の下は、湯気に溶ける
         self.steam_bank(c, lipc, r * uk)
         fx = Canvas()
@@ -227,11 +269,13 @@ class Scene(Stage):
             if 0 <= a3:
                 bk = 1 - ease(ramp(T, 2.95, 3.16))
                 sp_x = Splat()
-                star_burst(self.kit, fx, sp_x, 360, 780, a3 - 0.02, 1.0, 5210, n=26, reach=600, rays=10)
+                star_burst(self.kit, fx, sp_x, 360, 780, a3 - 0.02, 0.9, 5210, n=11, reach=600, rays=0)
                 sp_x.into(fx)
                 for b_ in self.boom_f:
                     b_.draw(fx, 360, 800, a3, k=bk)
             self.put_fuku(c, fx)
+            if near:
+                jh.moving(self, c, [fx], self.pipo_items, k=uk, shutter=0.8, px=5)
 
         sp_b.into(back)
         jh.reveal_ring(back, front, self.kit, T if intro else -9, self.REVEAL)
@@ -312,7 +356,7 @@ class Scene(Stage):
         if q > 0.02:
             sq = 0.04 * self.thump(c)
             sprite(cv, self.kagami, 118, 1190, 250, anchor=(0.5, 1.0), sx=q * (1 + sq), sy=q * (1 - sq), k=k, rim=0.3)
-        for j, (x, y, h, ph) in enumerate(((560, 1178, 86, 0.0), (640, 1188, 100, 0.33), (600, 1118, 72, 0.6))):
+        for j, (x, y, h, ph) in enumerate(((548, 1180, 92, 0.0), (636, 1188, 112, 0.33))):
             q = back_out(ramp(T, 2.60 + 0.07 * j, 2.92 + 0.05 * j), 1.6) if intro else 1.0
             if q <= 0.02:
                 continue

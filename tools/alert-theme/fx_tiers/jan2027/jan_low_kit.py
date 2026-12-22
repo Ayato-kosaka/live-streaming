@@ -309,3 +309,131 @@ def halo_rays(cv, x, y, r, k, phase, n=14, col=None, top=0.0):
         g = g * np.clip((yy - top) / 26.0, 0, 1)
     col = GOLD * 0.75 + WHITE * 0.2 if col is None else col
     cv.L[y0:y1, x0:x1] += (g[..., None] * col * k).astype(np.float32)
+
+
+# ------------------------------------------------------------------ 主役を大きく見せる舞台（2026-12-22。10月に比べて猫が小さく、物で混み合っていた）
+def mask_below(cv, y, soft=3.0):
+    """この y より下を消す。大きくした猫の足もとを、手前の座布団・雪・地面に隠すとき（帯の下の端 1140 を主役が越えないように）"""
+    yy = np.arange(H, dtype=np.float32)[:, None]
+    m = np.clip((y - yy) / soft, 0, 1)
+    cv.P *= m[..., None]
+    cv.A *= m
+    cv.L *= m[..., None]
+
+
+def disc(cv, x, y, r, k, col=(1.0, 0.97, 0.90), ring=None, a=0.82, soft=2.0):
+    """主役の後ろの光の丸（1つだけ）。ふちに細い輪。黒猫の輪郭が、どんな配信の景色の上でも立つように"""
+    if k <= 0.003 or r <= 2:
+        return
+    p = r + 16
+    x0, x1, y0, y1 = max(0, int(x - p)), min(W, int(x + p)), max(0, int(y - p)), min(H, int(y + p))
+    if x1 <= x0 or y1 <= y0:
+        return
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+    d = np.hypot(xx - x, yy - y)
+    m = (np.clip((r - d) / soft, 0, 1) * a * k * (0.80 + 0.20 * np.clip(d / r, 0, 1) ** 2)).astype(np.float32)
+    cv.over(m[..., None] * np.float32(col), m, x0, y0)
+    ring = GOLD if ring is None else np.float32(ring)
+    for rr, w in ((r - 2, 2.6), (r - 13, 1.1)):
+        g = (np.clip(w - np.abs(d - rr), 0, 1) * k * 0.95).astype(np.float32)
+        cv.over(g[..., None] * ring, g, x0, y0)
+
+
+def snow_mound(cv, x, y, k, size=1.0, flip=1):
+    """もこもこの雪の山（絵と同じ太い線とクリームのふち）。大きくした猫の足もとを、この後ろに隠す"""
+    if k <= 0.003:
+        return
+    t = np.linspace(0, 2 * math.pi, 60, endpoint=False)
+    lumps = ((-4 * flip, -4, 66, 48), (-88 * flip, 0, 50, 40), (84 * flip, 3, 52, 36), (-44 * flip, 16, 84, 24), (46 * flip, 16, 84, 24))
+    p = Patch(x - 165 * size, y - 60 * size, x + 165 * size, y + 60 * size)
+    for g, col, up in ((6.5, CREAM, 0), (3.2, INK, 0), (0.0, np.float32([0.80, 0.90, 1.0]), 0), (-4.0, np.float32([1.0, 1.0, 1.0]), -5)):
+        for dx, dy, rx, ry in lumps:
+            p.poly(np.stack([x + (dx + np.cos(t) * (rx + g)) * size, y + (dy + up + np.sin(t) * (ry + g)) * size], -1), col)
+    p.into(cv, k)
+
+
+def globe(cv, x, y, r, col, k, deg, step=7.0):
+    """手前で回り続ける丸い地面。(x, y) は円の真ん中、deg は回った角度（増えるほど左へ流れる）。草の印が一緒に回って、速さが見える"""
+    if k <= 0.003:
+        return
+    half = math.degrees(math.asin(min(1.0, (W / 2 + 60 + abs(x - W / 2)) / r)))
+    t = np.radians(np.linspace(-half, half, 160))
+    top = y - r
+    p = Patch(0, top - 10, W, H)
+    col = np.float32(col)
+    arc_ = lambda g: np.stack([x + np.sin(t) * (r + g), y - np.cos(t) * (r + g)], -1)
+    shut = lambda P: np.vstack([P, [[W + 90, H + 40], [-90, H + 40]]])
+    p.poly(shut(arc_(6.5)), CREAM)
+    p.poly(shut(arc_(3.0)), INK)
+    p.poly(shut(arc_(0.0)), col * 1.0 + 0.16 * (1 - col))
+    p.poly(shut(arc_(-13.0)), col)
+    p.poly(shut(arc_(-74.0)), col * np.float32([0.88, 0.92, 0.90]))
+    a0 = math.floor(-half / step) - 1
+    off = deg % step
+    lap = math.floor(deg / step)
+    for j in range(int(a0), int(half / step) + 3):
+        n = int(j + lap)
+        rr = r - (34 if n % 2 else 54)
+        a = np.radians(np.linspace(-0.9, 0.9, 8) + j * step - off)
+        p.line(np.stack([x + np.sin(a) * rr, y - np.cos(a) * rr], -1), col + 0.30 * (1 - col), 7.0)
+    p.into(cv, k)
+
+
+def on_globe(x, y, r, a):
+    """丸い地面のふちの、角度 a（度。真上が 0・右がプラス）の点"""
+    return x + math.sin(math.radians(a)) * r, y - math.cos(math.radians(a)) * r
+
+
+def ground_y(cx, cy, r, x):
+    return cy - math.sqrt(max(0.0, r * r - (x - cx) ** 2))
+
+
+def deco_art(kind):
+    """地面のふちに立つ小物（丸い松・のぼり旗）。絵と同じ太い線・クリームのふち"""
+    s = 4
+    w, h = 110 * s, 130 * s
+    a = np.zeros((h, w), np.float32)
+    shapes = []
+    q = lambda P: np.int32(np.array(P, np.float64) * s * 16)
+    if kind == "pine":
+        shapes = [("p", [(50, 78), (60, 78), (62, 126), (48, 126)], (0.60, 0.36, 0.22)),
+                  ("e", (55, 78, 40, 18), (0.16, 0.50, 0.30)), ("e", (55, 54, 31, 17), (0.20, 0.57, 0.34)), ("e", (55, 32, 20, 15), (0.26, 0.64, 0.38))]
+    else:
+        shapes = [("p", [(24, 8), (30, 8), (30, 126), (24, 126)], (0.80, 0.56, 0.30)), ("p", [(30, 12), (98, 34), (30, 58)], (1.0, 0.97, 0.90)),
+                  ("e", (48, 35, 9, 9), (0.92, 0.20, 0.20))]
+    rgb = np.zeros((h, w, 3), np.float32)
+    for grow, c_ in ((7.0, CREAM), (3.6, INK), (0.0, None)):
+        for t, g, col in shapes:
+            if c_ is not None and kind != "pine" and t == "e":
+                continue
+            m = np.zeros((h, w), np.float32)
+            if t == "p":
+                cv2.fillPoly(m, [q(g)], 1.0, cv2.LINE_AA, shift=4)
+            else:
+                cv2.ellipse(m, (int(g[0] * s), int(g[1] * s)), (int(g[2] * s), int(g[3] * s)), 0, 0, 360, 1.0, -1, cv2.LINE_AA)
+            if grow:
+                n = int(grow * s) * 2 + 1
+                m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n)))
+            rgb = rgb * (1 - m[..., None]) + np.float32(col if c_ is None else c_) * m[..., None]
+            a = np.maximum(a, m)
+    im = np.dstack([rgb, a]).astype(np.float32)
+    from fx_stage import Art
+    return Art(cv2.resize(im, (w // 2, h // 2), interpolation=cv2.INTER_AREA))
+
+
+def dots_trail(cv, pts, k, r0=6.0, gap=19.0, col=(1.0, 1.0, 1.0), edge=(0.06, 0.45, 0.72)):
+    """羽根の通ったあとの丸い点（いま居る所ほど大きい）。にじんだ尾より、弧の形がはっきり見える"""
+    P = np.asarray(pts, np.float64)
+    if len(P) < 3 or k <= 0.01:
+        return
+    s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+    total = s[-1]
+    for j, d in enumerate(np.arange(gap * 1.6, total, gap)):
+        q = d / max(total, 1)
+        x, y = float(np.interp(d, s, P[:, 0])), float(np.interp(d, s, P[:, 1]))
+        r = r0 * (1 - 0.45 * q)
+        t = np.linspace(0, 2 * math.pi, 20, endpoint=False)
+        p = Patch(x - r - 5, y - r - 5, x + r + 5, y + r + 5)
+        p.poly(np.stack([x + np.cos(t) * (r + 2.2), y + np.sin(t) * (r + 2.2)], -1), edge)
+        p.poly(np.stack([x + np.cos(t) * r, y + np.sin(t) * r], -1), col)
+        p.into(cv, k * (1 - 0.55 * q))

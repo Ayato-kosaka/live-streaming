@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.join(HERE_, "..", "christmas"))
 import fx_stage as fs  # noqa: E402
 from fx_stage import FPS, GOLD, H, W, WHITE, Art, Canvas, clamp01, ease, ease_in, ease_out, fxv, glow, lerp, ramp, sprite  # noqa: E402,F401
 from xmas_kit import burst, emit_masked, soft_dot, trail  # noqa: E402,F401
+from jan_low_kit import disc  # noqa: E402,F401  主役の後ろの光の丸（段1〜3 と同じもの）
 
 ART_ROOT = os.path.join(HERE_, "..", "..", "fx_art", "jan2027")
 RED = np.float32([1.0, 0.25, 0.2])
@@ -26,6 +27,39 @@ SHUTTER, BLUR_PX, BLUR_MAX = 2.0, 4.0, 40
 
 def art(tier, name, max_side=None):
     return Art.load(os.path.join(ART_ROOT, f"t{tier}", name + ".webp"), max_side)
+
+
+def pale(ar, sat, tint, mix):
+    """絵の彩度を落として、淡い色を混ぜる（波・富士・雲など、主役より奥の物）"""
+    im = ar.levels[0]
+    lum = (im[..., :3] @ np.float32([0.30, 0.59, 0.11]))[..., None]
+    c3 = (lum + (im[..., :3] - lum) * sat) * (1 - mix) + np.float32(tint) * mix * im[..., 3:4]
+    return Art(np.ascontiguousarray(np.dstack([c3, im[..., 3]]).astype(np.float32)))
+
+
+def loop_strip(ar, lap=0.14):
+    """横に流し続ける帯（波）。右の端を左の端へ溶かし込んで、横に並べてもつなぎ目が見えない絵にする"""
+    im = ar.levels[0]
+    w = im.shape[1]
+    n = int(w * lap)
+    q = np.linspace(0, 1, n, dtype=np.float32)[None, :, None]
+    q = q * q * (3 - 2 * q)
+    out = im[:, :w - n].copy()
+    out[:, :n] = im[:, :n] * q + im[:, w - n:] * (1 - q)
+    return Art(np.ascontiguousarray(out))
+
+
+def sticker(ar, w, col=(1.0, 0.985, 0.95)):
+    """絵のまわりに白いふちを付ける（あやとのポーズ絵と同じステッカーのふち）。黒いピポが、どんな色の背景の上でも立つように。
+    w は絵の px。まわりに w ぶん広がるが、置く計算が変わらないよう、絵の大きさは変えない（はみ出すぶんは余白を足して返す）"""
+    im = ar.levels[0]
+    p = int(w) + 3
+    im = cv2.copyMakeBorder(im, p, p, p, p, cv2.BORDER_CONSTANT, value=0)
+    n = int(w) * 2 + 1
+    m = cv2.dilate(im[..., 3], cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n)))
+    m = np.clip(cv2.GaussianBlur(m, (0, 0), 1.2) * 1.6 - 0.3, 0, 1)
+    out = np.dstack([im[..., :3] + np.float32(col) * (m * (1 - im[..., 3]))[..., None], np.maximum(m, im[..., 3])])
+    return Art(np.ascontiguousarray(out.astype(np.float32)))
 
 
 # ------------------------------------------------------------------ 動きのぶれ
@@ -83,11 +117,20 @@ class Plate:
     """人の居ない背景の1枚（1024×1536）。縦横べつの倍率で箱に敷く（横を少し詰めて、左右の端の見どころを箱に残す）。
     draw の zoom・px・py は寄り（zoom 1 で落ち着いた姿。px, py を中心に寄る）"""
 
-    def __init__(self, path, sx=0.775, sy=0.845):
+    def __init__(self, path, sx=0.775, sy=0.845, soft=None):
+        """soft=(彩度, 混ぜる淡い色, 混ぜる量, ぼかし px): 主役のふちがはっきり立つよう、背景の彩度と細かさを落として淡くする
+        （2026-12-22。写実的で派手な背景に、主役が埋もれていた）"""
         self.rgba = fs.load_rgba(path)
         self.h, self.w = self.rgba.shape[:2]
         self.sx, self.sy = sx * 1024 / self.w, sy * 1536 / self.h
         self.win = fs.window_mask(self.rgba)
+        if soft is not None:
+            sat, tint, mix, blur = soft
+            c3 = self.rgba[..., :3]
+            lum = (c3 @ np.float32([0.30, 0.59, 0.11]))[..., None]
+            c3 = (lum + (c3 - lum) * sat) * (1 - mix) + np.float32(tint) * mix
+            c3 = cv2.GaussianBlur(c3.astype(np.float32), (0, 0), blur)
+            self.rgba = np.ascontiguousarray(np.dstack([c3, self.rgba[..., 3]]).astype(np.float32))
 
     def mat(self, zoom=1.0, px=W / 2, py=H / 2, dy=0.0):
         x0 = (W - self.w * self.sx) / 2
@@ -239,7 +282,7 @@ def reveal_ring(back, front, kit, T, t0, tint=RED, seed=78, dur=0.6):
 class Motes:
     """金の粉が昇る（front）と、大きなぼけ玉（front）。光と粒だけ"""
 
-    def __init__(self, seed, n=50, n_bok=10):
+    def __init__(self, seed, n=20, n_bok=4):
         self.d = fs.Loop(n, seed, cycles=(1, 2))
         self.b = fs.Loop(n_bok, seed + 1, cycles=(1, 1))
 

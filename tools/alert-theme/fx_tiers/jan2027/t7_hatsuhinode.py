@@ -6,24 +6,26 @@
 - 1.15〜2.1: 金の雲が、手前のものほど速く左右へ割れて開く。奥に、藍色の富士と雲海
 - 2.0〜2.95: 初日の出。富士の肩からやわらかい朝日が昇り、空が藍 → 紫 → 桃 → 金に明けて、雲海の頭が金色に染まる
 - 2.55〜3.15: 晴れ着のあやとが、金の雲に乗って雲海から箱の真ん中へ大きく昇ってくる（閉じた扇を胸に構えて）
-- 3.30: 扇をぱっと開く。同時に、あやとの後ろで箱の幅いっぱいの金の大扇が、端から端へ開く。金箔と梅の花がはじける
-- 3.45〜4.6: 鶴が2羽、あやとの手前を、左右の下から大きく舞い上がる
+- 3.30: 扇をぱっと開く。同時に、おそろいの紋付きのピポが隣へぴょんと跳び出して、2人で扇を上げる。後ろに光の丸がふくらむ
+- 3.45〜4.6: 鶴が2羽、2人の後ろを、左右の下から大きく舞い上がる
 - 4.35〜5.25: 鷹が朝日の中から右の手前へ大きく舞い降りて、朝日の下へ（一富士二鷹。初夢の縁起）
-- 4.42〜4.8: あやとと大扇が上の帯へ退き、左から松、右から紅梅の枝がのびて、花が咲く
+- 4.42〜4.8: あやととピポが並んで上の帯へ退く
 - 4.80〜5.3: 真ん中に、紅白と金の水引の大きな結び目がぽんと結ばれ、朝日の光が滑る
 - キャラ絵が出たら（5.3）: 水引がほどけて金の輪になり、その中からキャラ絵が出る（贈り物の結び目）
-- 滞在（3秒の輪）: 全面の景色のまま。朝日の光がゆっくり息をし、金の雲が流れ、鶴と鷹が羽ばたき、金箔の雨と花びらが降る。
-  上の帯で、大扇を背にしたあやとが扇を振って舞う
+- 滞在（3秒の輪）: 全面の景色のまま。朝日の光がゆっくり息をし、金の雲が流れ、鶴と鷹が羽ばたき、金箔と花びらが少し降る。
+  上の帯で、あやととピポが並んで扇を振って舞う
 - 締め 1.5秒: 金の雲がまた左右から閉じかけて、景色ごと金の粉になって消える
 
 朝日は、ふちのやわらかい丸い光とにじみだけで描く。**赤い丸から光の筋が放射状に伸びる形にしない**（旭日旗に見える図柄に
-なるため。海外の視聴者さんがいる。god_rays も使わない）。扇の骨も、朝日に重ならない所（あやとの真後ろ）に置く。
+なるため。海外の視聴者さんがいる。god_rays も使わない）。
+
+2026-12-22 作り直し（オーナー「10月に比べてかわいさがなくなった」）: おそろいの紋付きのピポを、あやとの隣に。背景・富士・雲は
+彩度と細かさを落として淡くし、大扇（柄が細かく、2人の扇と重なる）は光の丸に替え、松と梅の枝はやめた。金箔・花びら・星は半分以下。
 """
 import math
 import os
 import sys
 
-import cv2
 import numpy as np
 
 ME = os.path.dirname(os.path.abspath(__file__))  # fx_stage も HERE を持つので、別の名前に
@@ -32,7 +34,7 @@ sys.path.insert(0, ME)
 from fx_stage import *  # noqa: E402,F401,F403
 import fx_stage as fs  # noqa: E402
 import jan_high as jh  # noqa: E402
-from jan_high import RED, burst, hop  # noqa: E402
+from jan_high import burst, hop  # noqa: E402
 from xmas_t345 import StarSky, star_burst  # noqa: E402
 
 CORAL = np.float32([1.0, 0.55, 0.38])
@@ -46,9 +48,10 @@ RISE = (2.55, 3.15)                     # あやとが昇ってくる
 FAN = (3.30, 3.66)                      # 扇がひらく
 RETREAT = (4.42, 4.80)
 FW_BIG, FW_BAND = 190.0, 92.0           # 顔の幅（寄り・上の帯）
-BIG, BAND = (360.0, 560.0), (360.0, 118.0)   # 顔の真ん中
+BIG, BAND = (270.0, 560.0), (282.0, 118.0)   # あやとの顔の真ん中
+PIPO_BIG, PIPO_BAND = (556.0, 956.0, 372.0), (522.0, 266.0, 186.0)   # ピポの足もとの x, y と高さ（寄り・上の帯）
+PIPO_IN = (3.24, 3.56)
 CLIP = 230.0
-FAN_BIG, FAN_BAND = 700.0, 430.0        # 大扇の幅
 
 # 金の雲（絵の番号, 閉じた所 x, y, 幅, 開いて残る所 x, y, 手前ほど 1 に近い深さ, 左右を返す）
 CLOUDS = ((0, 150, 150, 760, -60, 300, 0.35, False), (1, 590, 240, 700, 800, 210, 0.35, True),
@@ -74,28 +77,25 @@ class Scene(Stage):
 
     def setup(self):
         a = lambda n: jh.art(7, n)  # noqa: E731
-        self.plate = jh.Plate(os.path.join(jh.ART_ROOT, "t7", "sky.webp"))
+        self.plate = jh.Plate(os.path.join(jh.ART_ROOT, "t7", "sky.webp"), soft=(0.66, (1.0, 0.90, 0.90), 0.42, 5.0))
         self.poses = jh.Poses(7)
-        self.fuji, self.kumo = a("fuji"), [a("kumo0"), a("kumo1"), a("kumo2")]
+        self.pipo = jh.sticker(a("pipo"), 9)
+        self.fuji = jh.pale(a("fuji"), 0.70, (1.0, 0.92, 0.94), 0.30)
+        self.kumo = [jh.pale(a(f"kumo{i}"), 0.70, (1.0, 0.95, 0.86), 0.32) for i in range(3)]
         self.crane, self.hawk = [a("crane0"), a("crane1"), a("crane2")], [a("hawk0"), a("hawk1")]
-        self.ogi, self.pine, self.plum, self.knot = a("ogi"), a("pine"), a("plum"), a("mizuhiki")
+        self.knot = a("mizuhiki")
         t4 = lambda n: jh.art(4, n)  # noqa: E731
         self.ume, self.petal = [t4("ume_red"), t4("ume_white")], t4("petal")
         self.leaf = [Art(jh.gold_leaf(s)) for s in (1, 2, 3)]
-        self.fall = jh.Falls([self.petal, self.leaf[0], self.ume[0], self.leaf[1], self.petal, self.leaf[2], self.ume[1]], 34, 7201, size=(14, 32), sway=46)
-        self.rain = jh.Falls(self.leaf, 64, 7206, size=(16, 40), cycles=(1, 2), sway=70, spin=3)       # 金箔の雨（キャラ絵が出てから）
-        self.boom = jh.Shower([self.leaf[0], self.ume[0], self.leaf[1], self.petal, self.leaf[2], self.ume[1]], 60, 7202,
+        self.fall = jh.Falls([self.petal, self.leaf[0], self.ume[0], self.leaf[1], self.petal, self.leaf[2], self.ume[1]], 10, 7201, size=(14, 32), sway=46)
+        self.rain = jh.Falls(self.leaf, 14, 7206, size=(16, 40), cycles=(1, 2), sway=70, spin=3)       # 金箔の雨（キャラ絵が出てから）
+        self.boom = jh.Shower([self.leaf[0], self.ume[0], self.leaf[1], self.petal, self.leaf[2], self.ume[1]], 18, 7202,
                               vx=(-760, 760), vy=(-1150, 100), g=1050, size=(18, 58), life=1.5)
-        self.sky = StarSky(7203, n=90, n_big=12, y0=20, y1=520)
-        self.motes = jh.Motes(7204, n=60, n_bok=12)
-        self.glint = fs.Loop(26, 7205, cycles=(1, 2))
+        self.sky = StarSky(7203, n=30, n_big=4, y0=20, y1=520)
+        self.motes = jh.Motes(7204)
+        self.glint = fs.Loop(10, 7205, cycles=(1, 2))
         yy = np.arange(H, dtype=np.float32)[:, None]
         self.sea = np.broadcast_to(ease_arr((yy - (HZ + 4)) / 60), (H, W)).astype(np.float32).copy()
-        # 大扇を、要のまわりの角度で少しずつ見せるための格子（絵の割合）
-        gh, gw = self.ogi.levels[1].shape[:2]
-        ys, xs = np.mgrid[0:gh, 0:gw].astype(np.float32)
-        self.ogi_ang = np.arctan2((xs / gw - 0.5) * gw, np.maximum((0.97 - ys / gh) * gh, 1e-3))   # 真上が 0・左がマイナス
-        self.ogi_src = self.ogi.levels[1]
 
     # ---------------- 金の雲
     def cloud_items(self, c):
@@ -167,41 +167,35 @@ class Scene(Stage):
         art, h, face = self.poses.at(name, fw)
         z = fw / FW_BIG
         cl = self.kumo[1]
-        wd = lerp(620, 500, r)
-        cy = lerp(y + 330 * z, CLIP - 26, r)
+        wd = lerp(700, 660, r)
+        cy = lerp(y + 306 * z, CLIP - 44, r)
         clip = lerp(cy + 60 * z, CLIP, r)
         return [(0, art, x, y, h, dict(anchor=face, rot=rot, rim=0.5, light_dir=(0.5, -0.8), clip_below=clip)),
-                (1, cl, x, cy, wd * cl.h / cl.w, dict(anchor=(0.5, 0.12), rim=0.3))]
+                (1, cl, lerp(x + 34, 312, r), cy, wd * cl.h / cl.w, dict(anchor=(0.5, 0.12), rim=0.3))]
 
-    def put_ogi(self, c, cv, k):
-        """あやとの後ろの金の大扇。左の端から右の端へ、骨がひろがるように開く"""
-        hp = self.hero_at(c)
-        if hp is None or c.T < FAN[0] - 0.02:
-            return
-        _, x, y, fw, rot, r = hp
-        op = back_out(ramp(c.T, *FAN), 0.6) if c.clip == "intro" else 1.0
-        wd = lerp(FAN_BIG, FAN_BAND, r)
-        src = self.ogi_src
-        lim = (math.pi / 2 + 0.12) * min(op, 1.0)
-        m = np.clip((lim - np.abs(self.ogi_ang)) / 0.03, 0, 1)
-        im = Art.__new__(Art)
-        im.levels, im.h, im.w = [np.ascontiguousarray(src * m[..., None])], src.shape[0], src.shape[1]
-        im.level_for = lambda s: 0
-        py = lerp(y + 150 * fw / FW_BIG, 222.0 + (y - BAND[1]), r)
-        dst = sprite(cv, im, x, py, wd * src.shape[0] / src.shape[1] * (1 + 0.04 * max(0, op - 1)), anchor=(0.5, 0.97), rot=0.6 * rot, k=k, rim=0.3)
-        # 金の面を光の帯が滑る
-        if dst is not None and op > 0.9:
-            s = c.ph if c.clip != "intro" else ramp(c.T, FAN[1], FAN[1] + 0.8)
-            if not hasattr(self, "_gm"):
-                self._gm = fs.gold_mask(src)
-            em = fs.sweep(self._gm, s, -0.4, 1.5, width=0.10)[..., None] * (GOLD * 0.6 + WHITE * 0.5) * 0.7 * k
-            rr = fs.warp_into(em.astype(np.float32), np.float32([[0, 0], [src.shape[1], 0], [src.shape[1], src.shape[0]], [0, src.shape[0]]]), dst)
-            if rr is not None:
-                cv.emit(rr[0][..., :3], rr[1], rr[2])
+    def pipo_items(self, c):
+        """おそろいの紋付きのピポ。扇をひらく瞬間に、あやとの隣へぴょんと跳び出す。上の帯では、あやとと同じ拍で扇を上げる"""
+        T, u = c.T, c.u
+        if c.clip == "intro" and T < PIPO_IN[0]:
+            return None
+        r = ease(ramp(T, *RETREAT)) if c.clip == "intro" else 1.0
+        x, y, h = (lerp(PIPO_BIG[i], PIPO_BAND[i], r) for i in range(3))
+        t = T - self.INTRO
+        q = (t / 0.75) % 1.0                               # 滞在の3秒で4回
+        up, land = hop(min(1.0, q / 0.6), 0.075 * h), math.exp(-((q - 0.64) / 0.07) ** 2)
+        rot = 5 * math.sin(2 * math.pi * t / 1.5)
+        if c.clip == "intro":
+            p = ramp(T, *PIPO_IN)
+            y += 420 * (1 - ease_out(p))
+            up = up * ease(ramp(T, 3.8, 4.1)) + hop(p, 70)
+            rot = lerp(14, 0, ease(p)) + rot * ease(ramp(T, 3.6, 4.0))
+        if c.clip == "outro":
+            y -= 430 * ease_in(ramp(u, 0.14, 0.74))
+        return [(0, self.pipo, x, y - up, h, dict(rot=rot, sx=1 + 0.06 * land, sy=1 - 0.07 * land, rim=0.4, light_dir=(0.5, -0.8)))]
 
     # ---------------- 鳥
     def cranes(self, c):
-        """鶴2羽。登場はあやとの手前を大きく舞い上がり（顔には掛からない左右の端を通る）、滞在は残る所のまわりで羽ばたく"""
+        """鶴2羽。登場は2人の後ろを大きく舞い上がり（顔や着物の前を横切らせない）、滞在は残る所のまわりで羽ばたく"""
         T, out = c.T, []
         ph = c.ph if c.clip != "outro" else 0.0
         up = 340 * ease_in(ramp(c.u, 0.1, 0.8))
@@ -266,8 +260,6 @@ class Scene(Stage):
         self.plate.draw(back, self.sea * sk, grade=grade, **kw)
         self.sea_glints(c, back, dawn * out_k)
 
-        # ---- 松と梅の枝
-        self.branches(c, back, out_k)
         # ---- 降る金箔と花びら
         self.fall.draw(c, back, ease(ramp(Ti, 0.2, 0.9)) * out_k)
 
@@ -278,12 +270,11 @@ class Scene(Stage):
         jh.moving(self, c, [back], lambda q: self.cloud_items(q)[:5], k=ck, px=6, nmax=20)
         a0 = T - FAN[0] if intro else -1
         if 0 <= a0 < 1.6:
-            star_burst(self.kit, back, sp_b, 360, BIG[1] + 60, a0, 1.0, 7210, n=40, reach=520, rays=0)
+            star_burst(self.kit, back, sp_b, 360, BIG[1] + 60, a0, 1.0, 7210, n=14, reach=520, rays=0)
             self.boom.draw(back, 360, BIG[1] + 160, a0)
         birdk = 1 - ease(ramp(u, 0.5, 0.8))
-        crane_cv = Canvas() if (intro and T < 5.0) else back
         jh.moving(self, c, [back], self.hawks, k=birdk, shutter=1.0, nmax=20)
-        jh.moving(self, c, [crane_cv], self.cranes, k=birdk, shutter=0.8, nmax=16)
+        jh.moving(self, c, [back], self.cranes, k=birdk, shutter=0.8, nmax=16)
         jh.moving(self, c, [back], lambda q: self.cloud_items(q)[5:], k=ck, px=6, nmax=24)
         if intro and T < OPEN[1]:
             # 閉じた雲のすき間からもれる光
@@ -291,9 +282,12 @@ class Scene(Stage):
             glow(back, 360, 620, 260, GOLD * 0.9 + WHITE * 0.4, 0.55 * m)
             fxv.stamp(back.L, self.kit.flare, 360, 620, 0.55 * math.exp(-((T - 1.18) / 0.14) ** 2))
 
-        # ---- 大扇・あやと・足もとの雲
+        # ---- 光の丸（主役の後ろに1つ）・ピポ・あやと・足もとの雲
         hk = 1 - ease(ramp(u, 0.4, 0.75))
-        self.put_ogi(c, fanc, hk)
+        if intro and T < RETREAT[1]:
+            jh.disc(fanc, 360, 640, 330 * back_out(ramp(T, FAN[0] - 0.08, FAN[0] + 0.24), 1.2),
+                    ramp(T, FAN[0] - 0.08, FAN[0] + 0.04) * (1 - ease(ramp(T, RETREAT[0], RETREAT[0] + 0.22))))
+        jh.moving(self, c, [heroc], self.pipo_items, k=hk, shutter=1.6, px=5)
         jh.moving(self, c, [heroc, cloudc], self.hero_items, k=hk, shutter=2.0, px=5)
         sp_b.into(back)
         jh.reveal_ring(back, front, self.kit, T if intro else -9, self.REVEAL)
@@ -302,8 +296,6 @@ class Scene(Stage):
             out_b = over_rgba(fanc.finish(bloom=0.5, edge=self.hero_edge), out_b)
         out_b = over_rgba(self.finish_hero(heroc, bloom=0.4), out_b)
         out_b = over_rgba(cloudc.finish(bloom=0.0, edge=self.hero_edge), out_b)
-        if crane_cv is not back and crane_cv.A.any():
-            out_b = over_rgba(crane_cv.finish(bloom=0.0, edge=self.edge), out_b)
         if intro and T >= KNOT[0]:
             kc = Canvas()
             self.put_knot(c, kc)
@@ -362,20 +354,6 @@ class Scene(Stage):
             y = HZ + 40 + g.r[j, 0] ** 0.8 * 560
             x = 20 + g.r[j, 1] * 680
             fxv.stamp(cv.L, self.kit.star["gold" if j % 3 else "white"], x, y, 0.85 * math.sin(math.pi * a[j]) ** 4 * k)
-
-    def branches(self, c, cv, out_k):
-        T, intro = c.T, c.clip == "intro"
-        for art, x, y, wd, t0, side in ((self.pine, -26, 905, 330, 4.55, -1), (self.plum, 746, 930, 330, 4.70, 1)):
-            q = back_out(ramp(T, t0, t0 + 0.42), 1.1) if intro else 1.0
-            if q <= 0.01:
-                continue
-            sw = 1.6 * math.sin(2 * math.pi * (c.ph + (0.25 if side > 0 else 0)))
-            sprite(cv, art, x + side * 260 * (1 - q), y, wd * art.h / art.w, anchor=(0.0 if side < 0 else 1.0, 0.5), rot=sw + side * 14 * (1 - q),
-                   k=out_k, rim=0.35)
-            if intro:
-                for i in range(4):
-                    burst(cv, self.kit, x - side * (70 + 62 * i), y - 40 + 30 * (i % 2), (T - t0 - 0.2 - 0.07 * i) / 0.5, 7300 + i, n=10, spread=60,
-                          cols=("gold", "white", "pink"))
 
 
 def ease_arr(v):
