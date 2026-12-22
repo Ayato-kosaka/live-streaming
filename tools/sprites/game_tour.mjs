@@ -4082,7 +4082,9 @@ async function textPlay(t, route) {
       }
       /* 帰ってきた・できあがったものの「受け取る」は、いつ押しても先へ進む */
       /* 「コインを受け取った」（編集所の仕上がりの札）も同じ（押さないと札が残って止まった。字だけのプレイ 2026-12-21 #1934） */
-      const take = sh.buttons.find((b) => !b.off && /受け取(る|った)/.test(b.text));
+      /* 「持ち物に入れた」（帰ってきた旅の札）も同じ。デイリー依頼で旅を受け取ったあと、帯が乗り場を言わないと押さず、札が残って
+         止まった（字だけの長い回 2026-12-22 run 50991862176） */
+      const take = sh.buttons.find((b) => !b.off && /受け取(る|った)|持ち物に入れた/.test(b.text));
       if (take && tryOnce(`take|${sk}|${take.text}`, 2)) {
         await pressText(page, SEL.sheet, "button", take.text);
         await sleep(1200);
