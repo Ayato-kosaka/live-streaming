@@ -1429,8 +1429,19 @@ async function boot(t, { cover = true } = {}) {
   for (let i = 0; i < 40 && t.server.stats.me <= me0; i++) await sleep(250);
   await sleep(1200);
   /* 起きたての近景の倍率を控える（`peek` の倍率の基準。peek のあとの `where().s` は peek の倍率になるので使わない） */
-  const w = (await look(page)).where;
-  if (w?.s && !t.baseS) t.baseS = w.s;
+  if (t.baseS) return;
+  /* 降りるときの寄りが終わるまで待つ（混んだ箱では寄りの途中を控え、遠い倍率のまま会話を撮っていた） */
+  let w = (await look(page)).where;
+  const seen = [w?.s];
+  for (let i = 0, calm = 0; i < 60 && calm < 3; i++) {
+    await sleep(250);
+    const v = (await look(page)).where;
+    calm = v?.s && w?.s && Math.abs(v.s - w.s) < 0.001 ? calm + 1 : 0;
+    w = v;
+    seen.push(v?.s);
+  }
+  if (process.env.SHOW_BASE) console.log("近景の倍率:", seen.map((v) => v?.toFixed?.(2)).join(" "));
+  if (w?.s) t.baseS = w.s;
 }
 
 /** 場面の頭: 板・メニュー・会話を閉じ、近景の大きいカメラに戻す（島の外の面にいたら開き直す） */
