@@ -204,8 +204,9 @@ const BREAKS = [
   /* バスの当たりを太くする（北の歩道までふさぐ） */
   ["coachwalk", "coach", "v4/island4.ts", "y: COACH[1] - 22, r: 46 }", "y: COACH[1] - 22, r: 110 }"],
   /* スキップを、板の上のふちから上へはみ出す前の置き場に戻す */
-  ["skipup", "skip", "storyCss", "  margin: 0 0 -16px auto;\n  min-width: 88px;\n  min-height: 40px;", "  margin: 0 0 22px auto;\n  min-width: 88px;\n  min-height: 48px;"],
+  ["skipup", "skip", "storyCss", "  top: 48px;\n  white-space: nowrap;\n  min-width: 88px;\n  min-height: 40px;", "  top: 2px;\n  white-space: nowrap;\n  min-width: 88px;\n  min-height: 48px;"],
   /* 本文をスキップの段の下から始めない（本文の1行目がスキップに重なる） */
+  ["skipslim", "skip", "storyCss", "    padding: 50px 14px 12px;", "    padding: 28px 14px 12px;"],
   ["skiptext", "skip", "storyCss", ".st4-talk {\n  position: relative;\n  padding: 50px 18px 14px;\n}", ".st4-talk {\n  position: relative;\n  padding: 30px 18px 14px;\n}"],
 ];
 const LEGS = ["body", "road", "gather", "xray", "wrap", "greet", "stand", "npc", "arrow", "memtall", "skip", "talkview", "scale", "bazaar", "front", "terminal", "coach"];
@@ -648,7 +649,7 @@ function check(src, M) {
   })();
 
   out.skip = (() => {
-    /* 板（.st4-talk）の上のふちを 0 とした縦の位置で見る。頭の段は top から顔の背まで、スキップは頭の段の下のふちから margin の下だけ上 */
+    /* 板（.st4-talk）の上のふちを 0 とした縦の位置で見る。頭の段は top から、スキップは頭の段の中の top から（名札と幅を分け合わない） */
     const css = bare(src.storyCss);
     const px = (sel, prop) => {
       const m = new RegExp(`(?:^|\\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`).exec(css);
@@ -657,33 +658,38 @@ function check(src, M) {
     };
     const headTop = parseFloat(px(".st4-talk-head", "top"));
     const pad = px(".st4-talk", "padding");
-    const margin = px(".st4-skip", "margin");
+    const skipTop = px(".st4-skip", "position") === "absolute" ? parseFloat(px(".st4-skip", "top")) : NaN;
+    /* 縦持ち（幅 639 以下）の板の余白。広い幅と別に書かれている */
+    const slim = /@media \(max-width: 639px\) \{\s*\.st4-talk \{\s*padding: (\d+)px/.exec(css);
     const h = parseFloat(px(".st4-skip", "min-height"));
-    if (!pad || !margin || !Number.isFinite(headTop) || !Number.isFinite(h)) return "会話の板・頭の段・スキップの置き場を読めない";
+    if (!pad || !slim || !Number.isFinite(skipTop) || !Number.isFinite(headTop) || !Number.isFinite(h)) return "会話の板・頭の段・スキップの置き場を読めない";
     if (!/<Face who=\{line\.who\} size=\{72\} \/>/.test(src.talkV4 ?? "")) return "顔の大きさ（72）を読めない";
-    const headBottom = headTop + 72;
-    const bottom = headBottom - parseFloat(margin.split(/\s+/)[2]);
-    const top = bottom - h;
+    const top = headTop + skipTop;
+    const bottom = top + h;
     if (top < 0) return `スキップが板の上のふちから ${-top}px 島の上へはみ出す`;
     if (h < 40) return `スキップの背 ${h}px が押せる大きさに足りない`;
-    if (parseFloat(pad.split(/\s+/)[0]) < bottom + 4) return `本文（板の上から ${parseFloat(pad)}px）がスキップ（〜${bottom}px）に重なる`;
+    const text = Math.min(parseFloat(pad), Number(slim[1]));
+    if (text < bottom + 4) return `本文（板の上から ${text}px）がスキップ（〜${bottom}px）に重なる`;
     return true;
   })();
 
   out.talkview = (() => {
     /*
-     * 会話の板（`story4.css`）の形。縦持ち（幅 639 以下）の字の大きさと余白で、板の背 = 縁 3 + 上の余白 28 + 本文 3行（16.5px・行 1.7）
+     * 会話の板（`story4.css`）の形。縦持ち（幅 639 以下）の字の大きさと余白で、板の背 = 縁 3 + 上の余白 50 + 本文 3行（16.5px・行 1.7）
      * と本文の上下 4 + 下の余白 12 + 縁 3。顔（72）は板の上のふちから 42 上へ出て、名札（字 15・左右 14）はその右で板の上のふちに乗る。
      * 字が替わったら、この物差しも替える
      */
     const css = bare(src.storyCss);
-    for (const need of ["  bottom: calc(16px + env(safe-area-inset-bottom));", "  border-width: 3px;", "    padding: 28px 14px 12px;", "    font-size: 16.5px;", "  min-height: calc(3 * 1.7em + 8px);", "  top: -42px;", "  margin: 0 0 30px;", "  padding: 4px 14px;"]) {
+    for (const need of ["  bottom: calc(16px + env(safe-area-inset-bottom));", "  border-width: 3px;", "    font-size: 16.5px;", "  min-height: calc(3 * 1.7em + 8px);", "  top: -42px;", "  margin: 0 0 30px;", "  padding: 4px 14px;"]) {
       if (!css.includes(need)) return `会話の板の物差し（${need.trim()}）が story4.css に無い（物差しを直す）`;
     }
     if (!/<Face who=\{line\.who\} size=\{72\} \/>/.test(src.talkV4 ?? "")) return "顔の大きさ（72）を読めない";
+    /* 上の余白は字から読む（スキップの下から始める高さ。足りるかは skip の足が見る） */
+    const padTop = Number(/^ {4}padding: (\d+)px 14px 12px;$/m.exec(css)?.[1]);
+    if (!padTop) return "縦持ちの会話の板の上の余白を読めない（物差しを直す）";
     const W = 390;
     const H = 664;
-    const boardH = 3 + 28 + (3 * 1.7 * 16.5 + 8) + 12 + 3;
+    const boardH = 3 + padTop + (3 * 1.7 * 16.5 + 8) + 12 + 3;
     /* 板の外の左右 12（縁の内 3）・顔は縁の内から 14・名札は顔の右 8 から */
     const covers = (name) => {
       const top = H - 16 - boardH;
