@@ -306,7 +306,7 @@ async function legs(sendSrc) {
   });
 
   await run("live", async () => {
-    const url = /url: "https:\/\/([^"/]+)"/.exec(readFileSync(join(SITE, "content", "site.ts"), "utf8"))?.[1];
+    const url = readFileSync(join(SITE, "content", "site.ts"), "utf8").split('url: "https://')[1]?.split('"')[0];
     const at = (host, bot) => {
       const x = loadAll(sendSrc);
       x.w.location.hostname = host;

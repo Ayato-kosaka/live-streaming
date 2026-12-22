@@ -108,7 +108,7 @@ function legs(src) {
   /* 2. wire */
   out.wire = (() => {
     const passes = src.isle.split("<WearScreen4 ").length - 1;
-    const withSelf = (src.isle.match(/<WearScreen4 [^>]*self=\{charId\} selfWait=\{selfChar\.wait\}[^>]*\/>/g) ?? []).length;
+    const withSelf = src.isle.split("<WearScreen4 ").slice(1).filter((t) => t.split("/>")[0].includes("self={charId} selfWait={selfChar.wait}")).length;
     if (!passes || withSelf !== passes) return `島の画面の着せ替え ${passes} か所のうち、歩く姿を渡しているのが ${withSelf} か所`;
     if (!/self=\{self \?\? null\}/.test(src.game)) return "GameWear が歩く姿を板へ渡していない";
     if (!/wearSelfOf\(s\.st === "ok" \? \{ st: "ok", who: s\.who, pics: pics\.length \} : s, self, selfWait\)/.test(src.panel)) return "板が対象を wearSelfOf で決めていない";

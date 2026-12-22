@@ -510,6 +510,14 @@ const ALLOW = {
     1,
     "`functions/src` の TS を**1行だけ当てて書き替える**仕込み（字面の手術）。焼き込みは読まない",
   ],
+  "functions/selftest/game_v4_studio_selftest.mjs": [
+    1,
+    "`functions/src/game/v4/studio.ts` を**1行だけ当てて書き替える**仕込み（字面の手術。素材の鍵 `v:…` の形）。焼き込みは読まない",
+  ],
+  "site/selftest/gamev4_wearself_selftest.mjs": [
+    1,
+    "着せ替えの部品（`.tsx`）が姿を `wearSelfOf` で決めているかの1行を当てる。焼き込みは読まない",
+  ],
   "site/selftest/popdepth_selftest.mjs": [1, "CSS の変数を読む（TS ではない）"],
   "site/selftest/gamev4_walkview_selftest.mjs": [
     2,
