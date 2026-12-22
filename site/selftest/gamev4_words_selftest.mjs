@@ -9,20 +9,23 @@
  *
  *  1. src     旅の話には必ず出どころがあり、`facts.data.ts` の字が、文字起こし（`streams/`）のその秒の前後60秒に字のまま在る。
  *             出どころの無い言葉が、街の名前やあやとの出来事を言わない。あやとがしたこと（`self`）を住人が話すときは
- *             「あやと」と言う（視聴者さんの絵が、自分の体験として話さない）
+ *             「あやと」と言う。「あやと」と言わない旅の話は、過去形・願望の形にしない（視聴者さんの絵が、自分の体験や
+ *             好みとして話さない）。**同じ出来事の id は、だれが話しても同じ**
  *  2. length  1本 28 字まで（シェフおじは 25 字まで）。1つの束に同じ字の言葉が2つ無い
  *  3. hearsay 伝聞（〜んだって・らしい・そうです・んやて）が 25% まで
- *  4. voice   案内役5人の口調（自分の呼び方・語尾・口ぐせの割合・各16本）と、住人の口調の型
+ *  4. voice   案内役5人の口調（自分の呼び方・語尾・口ぐせの割合・各16本）と、住人の口調の型。
+ *             **1人の中で、あやとの呼び方が1つ・丁寧さが1つ**（自分の言葉・共通の話題・あいさつの全部で）
  *  5. ban     金額・投げ銭・動く数・絵文字・名前の手がかり・避ける題材・無い建物・責める言い方・空の色や暗さが無い
  *  6. clock   時刻のあいさつが、その時刻にしか出ない（夜の「おはよう」0）。帯は日本時間の 5・10・17・20・22・1 時で替わる
  *  7. pick    選び方（優先・条件の数・聞いていない・同じ日に同じ言葉を出さない・札に触れる人数・続けて話したときの行の数）
- *  8. record  端末の記録（400 件・20 件・14 KB・利用者ごと・壊れた字・使えない置き場）
- *  9. sim     種を固定した模擬（1日5人・住人12人・名所1／3／8・14日）で、7日の再登場3%以下・案内15%以下・伝聞25%以下・空の会話0
+ *  8. record  端末の記録（400 件・20 件・14 KB・利用者ごと・壊れた字・使えない置き場）。話さなくても来た日を書く（「久しぶり」）
+ *  9. sim     種を固定した模擬（1日5人・住人12人・名所1／3／8・14日。いちばん新しい名所は途中で建つ）で、7日の再登場3%以下・
+ *             案内15%以下・伝聞25%以下・空の会話0。**案内役5人を足しても、同じ出来事を同じ日に2人から聞かない・7日のうちに聞き直さない**
  * 10. people  住人の表が、声の控え（`content/chatter.ts`）の全員ぶん在り、案内は1人1本
  *
  * ## 対照（わざと壊すと、その足だけが落ちる）
  *
- * 下の `CONTROLS` が、読んだ中身の写しを1か所だけ壊す。どの足にも対照がある。
+ * 下の `CONTROLS` が、読んだ中身の写しを1か所だけ壊す。どの足にも対照がある（`足:見どころ` は、1つの足の2つめから）。
  */
 
 import { existsSync, readFileSync } from "node:fs";
@@ -59,8 +62,8 @@ const { TONES4 } = await load(WORDS, "tones.data.ts");
 const { bandOf4, clock4 } = await load(WORDS, "clock4.ts");
 const P = await load(WORDS, "pick4.ts");
 const S = await load(WORDS, "said4.ts");
-const { poolOf4, toneOf4 } = await load(WORDS, "pool4.ts");
-const { say4, did4 } = await load(WORDS, "say4.ts");
+const { poolOf4, toneOf4, isNpc4 } = await load(WORDS, "pool4.ts");
+const { say4, did4, land4 } = await load(WORDS, "say4.ts");
 const { VOICES } = await load(SITE, "content", "chatter.ts");
 const { PLOTS } = await load(SITE, "content", "game.ts");
 const TALK = await load(SITE, "components", "game", "talk.ts");
@@ -104,6 +107,14 @@ function script(v) {
 }
 
 const HEARSAY = /(?:んだって|んですって|らしい(?:よ|で|ね|です)?|そうです(?:よ|ね)?|そうだ(?:よ|ね)?|んやて|ねんて|(?<=[いだや])て|んだとさ?|って聞いた(?:よ|で)?|って(?:さ|よ))[。！!？?wｗ草笑〜ー…]*$/u;
+/** 文の終わりの印 */
+const TAIL = "[。、！!？?wｗ草笑〜ー…\\s]*$";
+/** 過去形（「〜したよ」「〜やってん」）。「また」「じゅうたん」「〜たより」は外す */
+const PAST = new RegExp(`(?<!ま|じゅう)た(?=よ(?!り)|ね|な|わ|で|ん|と|ば|ぜ|ぞ|ょ|の(?!し)|[。、！!？?wｗ草笑〜ー…\\s]|$)|(?:まし|でし)た|てん${TAIL}`, "u");
+/** 話す人の好み・願望に聞こえる形 */
+const WANT = /(?:[いきしちにびりえけせてねべめれげ]|[飲読休住]み)たい(?!へん|ら|てい)|たく(?:な|て)|[ほ欲]しい|好き(?!そう)|すき[ーで]/u;
+const POLITE = new RegExp(`(?:です|ます|でした|ました|ません|ましょう|でしょう|ください|すね)(?:よ|ね|か|の)*${TAIL}`, "u");
+const CASUAL = new RegExp(`(?:(?:だ|[るたい])(?:よ|ね|ぜ|わ|ん)+|[^で]すよ|んだ|やで|やん|ねん|てん|だな|ばい)${TAIL}`, "u");
 const PLACES = /ティラナ|スコピエ|ソフィア|ブカレスト|ティミショアラ|ベオグラード|スプリット|マトカ|ブルガリア|ルーマニア|マケドニア|アルバニア|セルビア|クロアチア|あやと/u;
 const BANS = [
   ["金額・投げ銭", /[0-9０-９]\s*(?:円|ユーロ|レフ|レイ|ディナール|レク)|投げ銭|スパチャ|スーパーチャット|チップをくれ/u],
@@ -127,6 +138,7 @@ function pack() {
     chats: [...CHATS4],
     pick: { ...P },
     rec: { ...S },
+    say: { did4, land4 },
     band: bandOf4,
   };
 }
@@ -152,13 +164,18 @@ const LEGS = {
   src(d) {
     const bad = [];
     const used = new Set();
+    const idOf = new Map();
     for (const { who, w } of every(d)) {
       if (w.src) {
         used.add(w.src);
+        if ((idOf.get(w.src) ?? w.id) !== w.id) bad.push(`${w.src}: 同じ出来事の id が2つ（${idOf.get(w.src)}・${w.id}）`);
+        idOf.set(w.src, w.id);
+        if (!NPCS.includes(who) && !w.text.includes("あやと") && (PAST.test(w.text) || WANT.test(w.text))) bad.push(`${w.id}: 住人の体験・好みに聞こえる「${w.text}」`);
         if (!d.facts[w.src]) bad.push(`${w.id}: 出どころ ${w.src} が表に無い`);
         else if (d.facts[w.src].self && !NPCS.includes(who) && !w.text.includes("あやと")) bad.push(`${w.id}: 住人が自分でしたように聞こえる「${w.text}」`);
       } else if (w.kind === "trip" || PLACES.test(w.text.replace(/\{[^}]+\}/g, ""))) bad.push(`${who} ${w.id}: 出どころの無い旅の話「${w.text}」`);
     }
+    for (const f of d.folk) if (WANT.test(f.isle)) bad.push(`住人 ${f.no}: 好みを作っている「${f.isle}」`);
     for (const t of d.chats) if (PLACES.test(t)) bad.push(`雑談に出どころの無い旅の話「${t}」`);
     for (const [k, f] of Object.entries(d.facts)) {
       if (!used.has(k)) bad.push(`${k}: どの言葉も使っていない`);
@@ -220,6 +237,16 @@ const LEGS = {
     for (const w of talk("npc-takashi")) if (!/(?:ぞ|だ|な|からな)$|、タカシ$/u.test(strip(w.text))) bad.push(`タカシおじさん ${w.id}: 語尾「${w.text}」`);
     if (share(all("npc-takashi"), /タカシ/u) > 0.5) bad.push("「タカシ」が2本に1本を超える");
     for (const w of talk("npc-fred")) if (!/(?:です|でした|ます|ました|さい|ません|しょう)(?:よ|ね|か)*$/u.test(strip(w.text))) bad.push(`フレッド ${w.id}: 語尾「${w.text}」`);
+    /* 1人の中で、あやとの呼び方が1つ・丁寧さが1つ */
+    for (const [who, pool] of d.pools) {
+      if (isNpc4(who)) continue;
+      const desu = toneOf4(who) === "desu";
+      const name = `住人 ${d.folk.find((f) => f.icon === who)?.no ?? "（表に無い人）"}（${toneOf4(who)}）`;
+      for (const w of pool) {
+        if (desu ? /あやと(?!さん)/u.test(w.text) : /あやと(?:さん|くん)/u.test(w.text)) bad.push(`${name} ${w.id}: 呼び方「${w.text}」`);
+        if (desu ? CASUAL.test(w.text) && !POLITE.test(w.text) : POLITE.test(w.text)) bad.push(`${name} ${w.id}: 丁寧さが違う「${w.text}」`);
+      }
+    }
     /* 住人の口調の型: その型の印が、あいさつと自分の言葉に在る（型の割り当てが崩れたら落ちる） */
     const mark = {
       kansai: /[やへ]ん|や(?:で|な|ろ|ね|わ|し|っ|けど|思)|や[。、！w]?$|ねん|てん|とる|とっ|とこ|しと|で[。wー！]?$|[わなし]|おお|ええ/u,
@@ -372,6 +399,17 @@ const LEGS = {
     r = noteEv4(noteEv4(r, "trip", "ソフィア", 5), "trip", "ソフィア", 7);
     if (r.ev.length !== 1 || r.ev[0].d !== 7) bad.push("同じ街の札が重なる");
     if (arrive4({ ...emptyRec4(), last: 5 }, 7).ev.length || arrive4({ ...emptyRec4(), last: 5 }, 8).ev[0]?.k !== "away" || arrive4(emptyRec4(), 8).ev.length) bad.push("久しぶりの札");
+    /* 来た日は、話さなくても書く: 毎日降りるだけ・毎日料理だけの人に「久しぶり」と言わない。3日あいたら言う */
+    for (const [name, come] of [["料理だけ", (at, st) => d.say.did4("a", "dish", `料理${at}`, at, st)], ["降りただけ", (at, st) => d.say.land4("a", at, st)]]) {
+      forgetSaid4();
+      const st = box();
+      say4(VOICES[0].icon, { ...isle, uid: "a" }, T0, st);
+      for (let k = 1; k <= 4; k++) come(T0 + k * DAY, st);
+      say4(VOICES[1].icon, { ...isle, uid: "a" }, T0 + 5 * DAY, st);
+      if (loadSaid4("a", st).ev.some((e) => e.k === "away")) bad.push(`毎日${name}の人に「久しぶり」と言う`);
+      come(T0 + 9 * DAY, st);
+      if (!loadSaid4("a", st).ev.some((e) => e.k === "away")) bad.push(`4日あいたのに「久しぶり」の札が無い（${name}）`);
+    }
     /* 名所・旅・久しぶりが、入口から言葉になる */
     for (const [name, before, isle2, re] of [
       ["旅", (st) => did4("e", "trip", "ソフィア", T0, st), isle, /ソフィア|旅/u],
@@ -399,6 +437,9 @@ const LEGS = {
       if (r.sameDay) bad.push(`名所${built}: 同じ日に同じ言葉 ${r.sameDay}`);
       if (r.lines < 1.6) bad.push(`名所${built}: 1回の会話が短い ${r.lines.toFixed(2)} 言`);
     }
+    const r = simulate(d, { built: 3, days: 7, runs: 60, npcs: 5 });
+    if (r.topicDay) bad.push(`案内役5人と: 同じ日に、同じ出来事を2人から ${r.topicDay}`);
+    if (r.topic7 > 0.03) bad.push(`案内役5人と: 7日のうちに聞き直した出来事 ${pct(r.topic7)}`);
     return bad;
   },
   people(d) {
@@ -430,12 +471,13 @@ function rng(seed) {
 
 /**
  * 島の住人 12 人のうち、毎日5人と1回ずつ話す（3日に1回は旅から帰った日。案内役は `npcs` 人を足す）。
- * 再登場は「前の7日（14日）のうちに同じ字を聞いた言葉の割合」
+ * 名所は `built` 個。いちばん新しい1つは2〜6日目に建ち、札が付く（ほかは前から建っている）。
+ * 再登場は「前の7日（14日）のうちに同じ字を聞いた言葉の割合」。`topic7` は同じ字でなく、同じ出来事（`src`）で数える
  */
 function simulate(d, { built, days, runs, perDay = 5, npcs = 0, old = false }) {
-  let lines = 0, talks = 0, again7 = 0, again14 = 0, guide = 0, hearsay = 0, empty = 0, wrongHour = 0, sameDay = 0;
+  let lines = 0, talks = 0, again7 = 0, again14 = 0, guide = 0, hearsay = 0, empty = 0, wrongHour = 0, sameDay = 0, topic7 = 0, topicDay = 0;
   for (let run = 0; run < runs; run++) {
-    const rand = rng(run * 7919 + built);
+    const rand = rng(run * 7919 + 1);
     const pickN = (list, n) => {
       const a = [...list];
       const out = [];
@@ -445,18 +487,23 @@ function simulate(d, { built, days, runs, perDay = 5, npcs = 0, old = false }) {
     const folk = pickN(VOICES.map((v) => v.icon), 12);
     let rec = d.rec.emptyRec4();
     const heard = new Map();
+    const topics = new Map();
+    const plots = PLOTS.slice(0, built);
+    const newDay = 1 + Math.floor(rng(run * 104729 + 7)() * 5);
     for (let day = 0; day < days; day++) {
       const hour = [8, 12, 18, 21, 23][Math.floor(rand() * 5)];
       const at = T0 - 12 * HOUR + day * DAY + hour * HOUR;
       const c = clock4(at);
       if (old) resetTalk();
       else if (day % 3 === 1) rec = d.rec.noteEv4(rec, "trip", ["ティラナ", "スコピエ", "ソフィア"][Math.floor(rand() * 3)], c.day);
+      const open = old || day >= newDay ? plots : plots.slice(0, built - 1);
+      if (!old && day === newDay) rec = d.rec.noteEv4(rec, "built", plots[built - 1].name, c.day);
       const today = new Set();
       for (const who of [...pickN(folk, perDay), ...pickN(NPCS, npcs)]) {
         let words;
-        if (old) words = talkLines(who, new Date(at), rand, { built: PLOTS.slice(0, built).map((p) => p.id), building: false }, false).map((text) => ({ text, kind: "" }));
+        if (old) words = talkLines(who, new Date(at), rand, { built: open.map((p) => p.id), building: false }, false).map((text) => ({ text, kind: "" }));
         else {
-          const out = d.pick.talk4(d.pools.get(who), { who, ...c, at, built: [], lv: 5, night: true }, rec);
+          const out = d.pick.talk4(d.pools.get(who), { who, ...c, at, built: open.map((p) => p.id), lv: 5, night: true }, rec);
           rec = d.rec.trim4(out.rec, c.day);
           words = out.words.map((w, i) => ({ ...w, text: d.pick.fill4(w.text, out.args[i]) }));
         }
@@ -469,6 +516,12 @@ function simulate(d, { built, days, runs, perDay = 5, npcs = 0, old = false }) {
           if (last !== undefined && day - last < 14) again14++;
           if (today.has(w.text)) sameDay++;
           today.add(w.text);
+          if (w.src) {
+            const t = topics.get(w.src);
+            if (t === day) topicDay++;
+            if (t !== undefined && day - t < 7) topic7++;
+            topics.set(w.src, day);
+          }
           heard.set(w.text, day);
           if (w.kind === "guide" || (old && /「[^」]+」/u.test(w.text))) guide++;
           if (HEARSAY.test(w.text)) hearsay++;
@@ -477,7 +530,7 @@ function simulate(d, { built, days, runs, perDay = 5, npcs = 0, old = false }) {
       }
     }
   }
-  return { again7: again7 / lines, again14: again14 / lines, guide: guide / lines, hearsay: hearsay / lines, lines: lines / talks, empty, wrongHour, sameDay };
+  return { again7: again7 / lines, again14: again14 / lines, guide: guide / lines, hearsay: hearsay / lines, lines: lines / talks, empty, wrongHour, sameDay, topic7: topic7 / lines, topicDay };
 }
 
 /* ------------------------------------------------------------------ 対照 */
@@ -495,9 +548,15 @@ const CONTROLS = {
   record: (d) => void (d.rec.trim4 = (r) => r),
   sim: (d) => { for (const [who, p] of d.pools) d.pools.set(who, p.filter((w) => w.kind !== "trip" || who.startsWith("npc-")).map((w) => (w.kind === "own" ? { ...w, cool: 1 } : w))); },
   people: (d) => void d.folk.pop(),
+  "src:past": (d) => editPool(d, A, (p) => p.map((w) => (w.id === "c.f291" ? { ...w, text: "橋に銅像が20体も立っとったで" } : w))),
+  "src:want": (d) => editPool(d, A, (p) => p.map((w) => (w.id === "c.f859" ? { ...w, text: "ツリーが回る乗り物、乗りたいなあ" } : w))),
+  "voice:name": (d) => editPool(d, A, (p) => p.map((w) => ({ ...w, text: w.text.replace("あやと、", "あやとさん、") }))),
+  "voice:polite": (d) => editPool(d, A, (p) => p.map((w) => (w.id === "c.f291" ? { ...w, text: "橋には、銅像が並んでいます" } : w))),
+  "record:did": (d) => void (d.say.did4 = (uid, k, name, at, st) => d.rec.saveSaid4(uid, d.rec.noteEv4(d.rec.loadSaid4(uid, st), k, name, clock4(at).day), clock4(at).day, st)),
+  "sim:topic": (d) => { for (const who of NPCS) editPool(d, who, (p) => p.map((w) => (w.src ? { ...w, id: `${who}.${w.src}` } : w))); },
 };
 /** 1か所の壊しが、筋として一緒に落とす足（使われない出どころが出る・束が縮むなど） */
-const WITH = { sim: ["src", "pick", "hearsay"], hearsay: ["src", "sim", "length"], clock: ["sim"] };
+const WITH = { sim: ["src", "pick", "hearsay"], hearsay: ["src", "sim", "length"], clock: ["sim"], "sim:topic": ["src"] };
 
 function runAll(d) {
   const out = {};
@@ -527,10 +586,13 @@ for (const b of [1, 3, 8]) {
   row(`前 名所${b}`, simulate(d0, { built: b, days: 14, runs: 60, old: true }));
   row(`今 名所${b}`, simulate(d0, { built: b, days: 14, runs: 60 }));
 }
-row("今 1日10人＋案内役3人", simulate(d0, { built: 3, days: 14, runs: 60, perDay: 10, npcs: 3 }));
+row("今 1日10人＋案内役3人（名所3）", simulate(d0, { built: 3, days: 14, runs: 60, perDay: 10, npcs: 3 }));
+const t5 = simulate(d0, { built: 3, days: 7, runs: 60, npcs: 5 });
+console.log(`出来事で数える（1日5人＋案内役5人・7日）: 同じ日に2人から ${t5.topicDay} 件・7日のうちに聞き直し ${pct(t5.topic7)}`);
 const all = every(d0);
-const count = (k) => all.filter(({ w }) => w.kind === k).length;
-console.log(`言葉 ${all.length} 本（旅 ${count("trip") + count("own")}・島 ${count("isle")}・案内 ${count("guide")}・時刻 ${count("clock")}・気づき ${count("event")}・続けて ${count("again") + count("bye") + count("quick")}）・出どころ ${Object.keys(d0.facts).length} 件`);
+/* 同じ話の口調ちがい・語尾ちがいは、1本に数える */
+const count = (...k) => new Set(all.filter(({ w }) => !k.length || k.includes(w.kind)).map(({ w }) => w.id)).size;
+console.log(`話 ${count()} 本（旅 ${count("trip", "own")}・島 ${count("isle")}・案内 ${count("guide")}・時刻 ${count("clock")}・気づき ${count("event")}・続けて ${count("again", "bye", "quick")}）・言い方 ${all.length} 通り・出どころ ${Object.keys(d0.facts).length} 件`);
 
 if (process.env.SHOW) {
   S.forgetSaid4();
@@ -552,10 +614,11 @@ if (!broke) {
     const d = pack();
     f(d);
     const got = Object.keys(runAll(d));
-    const ok = got.includes(k) && got.every((x) => x === k || (WITH[k] ?? []).includes(x));
+    const leg = k.split(":")[0];
+    const ok = got.includes(leg) && got.every((x) => x === leg || (WITH[k] ?? []).includes(x));
     if (!ok) failed++;
     console.log(`${ok ? "  対照" : "不合格 対照"} ${k} → ${got.join(",") || "落ちない"}`);
   }
 }
-console.log(failed ? `不合格 ${failed}` : "合格: 住人と案内役のふだんの一言（10足・対照10本）");
+console.log(failed ? `不合格 ${failed}` : `合格: 住人と案内役のふだんの一言（10足・対照${Object.keys(CONTROLS).length}本）`);
 process.exit(failed ? 1 : 0);

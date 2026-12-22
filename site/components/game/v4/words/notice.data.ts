@@ -20,7 +20,7 @@ export const NOTICE4: readonly Notice4[] = [
   { event: "trip", phase: "1", tone: "plain", text: ["きのうの{街}の旅、いいもの見つけた？", "きのうの旅の荷物、もう開けた？"] },
   { event: "trip", phase: "14", tone: "kansai", text: ["前に{街}の旅、行っとったなあ", "前の旅の荷物、棚に残っとらへん？"] },
   { event: "trip", phase: "14", tone: "desu", text: ["前に、{街}の旅がありましたね", "少し前の旅、また行きたくなりますね"] },
-  { event: "trip", phase: "14", tone: "plain", text: ["この前の{街}の旅、また行くのかな", "この前の旅の話、また聞きたいな"] },
+  { event: "trip", phase: "14", tone: "plain", text: ["この前の{街}の旅、また行くのかな", "この前の旅の荷物、もう全部使った？"] },
   { event: "dish", phase: "0", tone: "kansai", text: ["{料理}、はじめて作ったん？ええ匂いやったで", "はじめての料理、図鑑に載ったやろ"] },
   { event: "dish", phase: "0", tone: "desu", text: ["{料理}、はじめて作ったんですね", "台所から、はじめての匂いがしました"] },
   { event: "dish", phase: "0", tone: "plain", text: ["{料理}、はじめて作ったんだね", "台所のほうから、知らない匂いがしたよ"] },

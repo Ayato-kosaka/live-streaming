@@ -188,7 +188,7 @@ export const NPC4: Readonly<Record<NpcId4, Npc4>> = {
       { event: "dish", phase: "0", text: "{料理}か。……はじめてにしては、上出来だ" },
       { event: "dish", phase: "1", text: "きのうの{料理}、もう一度作れ。手が覚える" },
       { event: "burned", phase: "0", text: "焦がしたか。……いい。鍋を洗って、もう1回だ" },
-      { event: "burned", phase: "0", text: "焦げは、火が強い。……次は弱火でいけ" },
+      { event: "burned", phase: "0", text: "焦げか。……次は、鍋が呼んだらすぐ行け" },
       { event: "away", phase: "0", text: "久しぶりだな。……ひと皿、食っていけ" },
     ],
   },

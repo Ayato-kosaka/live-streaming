@@ -147,7 +147,8 @@ export function noteEv4(rec: Rec4, k: Ev4Kind, arg: string, day: number): Rec4 {
 }
 
 /**
- * 島に来た日を書く。`AWAY_DAYS4` 日以上あいていたら「久しぶり」の札を足す。
+ * 島に来た日を書く（**島に降りたとき・話したとき・何かをしたとき**の、どれでも。話した日だけを数えると、毎日遊ぶ人に「久しぶり」と言う）。
+ * `AWAY_DAYS4` 日以上あいていたら「久しぶり」の札を足す。
  * @param rec 記録
  * @param day きょうの連番
  * @return 新しい記録

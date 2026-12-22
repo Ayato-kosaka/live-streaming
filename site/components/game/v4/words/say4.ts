@@ -48,7 +48,19 @@ export function say4(who: string, isle: Isle4Now, now: number = Date.now(), stor
 }
 
 /**
- * 自分がしたことの札を足す（操作の答えを受け取った所で呼ぶ）。
+ * 島に来たことを書く（島に降りたら1回。`later4.ts` の `landWords4` が呼ぶ）。同じ日の2回目からは何も変わらない。
+ * @param uid 利用者
+ * @param now いま（ミリ秒）
+ * @param store 置き場（自己テストが差し替える）
+ */
+export function land4(uid: string | null, now: number = Date.now(), store?: Store4 | null): void {
+  const { day } = clock4(now);
+  const rec = loadSaid4(uid, store);
+  if (rec.last !== day) saveSaid4(uid, arrive4(rec, day), day, store);
+}
+
+/**
+ * 自分がしたことの札を足す（来た日も書く。話さずに料理や旅だけをした日も、島に来た日）（操作の答えを受け取った所で呼ぶ）。
  * @param uid 利用者
  * @param kind 旅から帰った・初めての料理・こがした
  * @param name 街・料理の、画面に出す名前
@@ -57,5 +69,5 @@ export function say4(who: string, isle: Isle4Now, now: number = Date.now(), stor
  */
 export function did4(uid: string | null, kind: Exclude<Ev4Kind, "built" | "away">, name: string, now: number = Date.now(), store?: Store4 | null): void {
   const { day } = clock4(now);
-  saveSaid4(uid, noteEv4(loadSaid4(uid, store), kind, name, day), day, store);
+  saveSaid4(uid, noteEv4(arrive4(loadSaid4(uid, store), day), kind, name, day), day, store);
 }

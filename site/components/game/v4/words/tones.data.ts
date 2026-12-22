@@ -10,12 +10,16 @@ export type Tone4 = "kansai" | "slow" | "desu" | "lively" | "blunt" | "kyushu" |
 
 export const TONES4: readonly Tone4[] = ["kansai", "slow", "desu", "lively", "blunt", "kyushu", "english", "plain"];
 
-/** その口調の言い方が無いときに借りる型（`kansai`・`desu`・`plain` はいつも在る） */
+/**
+ * その口調の言い方が無いときに借りる型（`kansai`・`desu`・`plain` はいつも在る）。
+ *
+ * **借りる先は、同じ丁寧さの型だけ。** です・ますの人は `desu`、くだけた人は `plain` か `kansai`。混ぜると、同じ人が日によって別人に聞こえる
+ */
 export const TONE_BACK4: Readonly<Record<Tone4, "kansai" | "desu" | "plain">> = {
   kansai: "kansai",
   slow: "plain",
   desu: "desu",
-  lively: "desu",
+  lively: "plain",
   blunt: "plain",
   kyushu: "plain",
   english: "plain",
@@ -29,7 +33,7 @@ export const TONE_OF4: Readonly<Record<string, Tone4>> = {
   "1b0Xiz4G4ITGoNeTsNFkzUTXO_xNQd-LU": "desu",
   "1XUYZEts8lz9SFqQmKuBd4G8KMRfBmPL-": "slow",
   "1Exzjd1XGvm_kzdNpjY2z8GxSanZ4u_Bp": "kansai",
-  "1rJ2HWtuTb6yME_OSJ4mK6jipz08cJlXq": "lively",
+  "1rJ2HWtuTb6yME_OSJ4mK6jipz08cJlXq": "desu",
   "1kzs_Lm8VmHXkfcW3_7LfssXu2P6sDA47": "kansai",
   "18okO58dwMaci-9R1go0Rj1dTqliSWlz3": "plain",
   "1bGJUOx4NJU112oix9BwSVrZQJgsakGIq": "desu",
@@ -60,7 +64,7 @@ export const TONE_OF4: Readonly<Record<string, Tone4>> = {
   "1cLFhOOGK9vHibsqRwbMcqXE9-28bELI1": "kansai",
   "1QKJBnvPkBcoi235RWZ0THbe4D5Bly4_D": "plain",
   "1h6oOLYFl6J1jb5_dGWcokkKw_bE78Pt_": "kansai",
-  "1AGGCwvD2ZSwlL69Gff_EvVnunRvKq9qp": "lively",
+  "1AGGCwvD2ZSwlL69Gff_EvVnunRvKq9qp": "desu",
   "1EDpfnUuIpgzv_xTNg1iLYjOSBtxPD8bd": "kansai",
   "1Ngr31whwrzOnlOah0MctMlsACXsMbIgM": "desu",
   "1RAzLmaR8Kk8UZYDqUl85uNQEdd4QFu9C": "english",
@@ -86,7 +90,7 @@ export const TONE_OF4: Readonly<Record<string, Tone4>> = {
   "1xsgHUd1SDC049DHL7yLWAIfal8DQvT8Z": "plain",
   "1qXh-o-wpSd_lHP6CjiUgsW56QDK9TbDp": "desu",
   "1F9mvP0wZ0hjX4S3bzcfytUd4jBxKuAXk": "slow",
-  "1itaFtShGqKKOPGGFVYzdSJC-kFMCmHus": "lively",
+  "1itaFtShGqKKOPGGFVYzdSJC-kFMCmHus": "kansai",
   "1Xe4pfpOYsRBZqnZtZpXnydZiOm-ijzn9": "kansai",
   "10hbypXDmWLEcat6gTZz3TuotslN8EiSb": "plain",
   "18-GR9oQLMF6V_qEY2q9D0HO2ggdXsCsC": "desu",
@@ -99,5 +103,29 @@ export const TONE_OF4: Readonly<Record<string, Tone4>> = {
   "1lMatgwohGSKOXMGRMO0UFrusGh8D9KgN": "plain",
   "1rkhrzVUpkZGXfSpDbyxzOKoHLUZKy8VL": "kansai",
   "1xBrE8SUvCt4P9jwrrVv-Ok1dA0AaXCf4": "desu",
-  "cf129e7ea06f499693a002543dcd7c290": "plain",
+  "cf129e7ea06f499693a002543dcd7c290": "lively",
+};
+
+/** 言い切りの終わり（「？」「か」や、もう印の付いた字には足さない） */
+const END = /(?<![！？!?か…。〜ーw])$/u;
+/** くだけた言い切り（「〜だよ！」「〜るよ！」） */
+const YO = /([だるたい])よ！$/u;
+
+/**
+ * 語尾のくせ（置き換える所 → 置き換える字）。**誰でも話せる言葉・あいさつにも掛ける。**
+ * 自分だけの言葉が「〜ぜ！」の人が、共通の話題になると「〜だよ」と言う、の食い違いを無くすため
+ */
+export const ACCENT4: Readonly<Record<string, readonly [from: RegExp, to: string]>> = {
+  "1rJ2HWtuTb6yME_OSJ4mK6jipz08cJlXq": [END, "！"],
+  "1AGGCwvD2ZSwlL69Gff_EvVnunRvKq9qp": [END, "！！"],
+  "1PBmqkQtcTeuNPIfILna1FLh9W7VtNliX": [END, "！！"],
+  "1itaFtShGqKKOPGGFVYzdSJC-kFMCmHus": [END, "！"],
+  "f003927aa7df4f5599a6bd58e2d324450": [END, "〜"],
+  "1qXh-o-wpSd_lHP6CjiUgsW56QDK9TbDp": [END, "〜"],
+  "c3cca678865a4021a048e617fab35db30": [YO, "$1ぜ！"],
+  "1yzAcYk81VKiWiONNJnyLvTTjIv5VgpDO": [YO, "$1わ！"],
+  "1e3c_PP-qNYQf1B3ZIYX_CoJolVZkCQ2D": [YO, "$1よん！"],
+  "1U4OS9WR37dE3rBLZf4oVBpmOZVkPsKfE": [/([よね])！$/u, "$1〜！"],
+  "1EjhtLAwDDBF_8sr60802BeCtebKXbc_Y": [/([よね])！$/u, "$1ー！！"],
+  "1h8-hyQRdUyqKWSfrQlz55VJLTUN2ibiB": [/([よね])！$/u, "$1ーー！"],
 };

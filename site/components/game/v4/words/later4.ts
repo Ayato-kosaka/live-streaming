@@ -6,6 +6,8 @@ type Say = typeof import("./say4");
 
 let got: Say | null = null;
 let asked = false;
+/** 読めるまでのあいだに島に降りた人（読めたら来た日を書く） */
+let landed: { uid: string | null; at: number } | null = null;
 
 /** 読み始める（島が出て、手が空いたときに1回呼ぶ。読めなかったら、次に話しかけたときにもう一度読む） */
 export function warmWords4(): void {
@@ -14,11 +16,23 @@ export function warmWords4(): void {
   import("./say4").then(
     (m) => {
       got = m;
+      if (landed) m.land4(landed.uid, landed.at);
+      landed = null;
     },
     () => {
       asked = false;
     },
   );
+}
+
+/**
+ * 島に降りたことを伝える（表も読み始める）。**来た日は、話さなくても書く**（「久しぶり」が、毎日遊ぶ人に出ないように）。
+ * @param uid 利用者（入っていない人は null）
+ */
+export function landWords4(uid: string | null): void {
+  if (got) got.land4(uid);
+  else landed = { uid, at: Date.now() };
+  warmWords4();
 }
 
 /**

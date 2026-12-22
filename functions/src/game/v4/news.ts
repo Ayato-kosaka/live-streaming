@@ -57,6 +57,10 @@ export type Seen4 = {day: string; at: number; prevAt: number | null};
 
 /**
  * 来たことを書く。同じ日の2回目からは何も変わらない（読み直し・別の端末でも1日1回）。
+ *
+ * `prevAt` は、前に来た日の**最初**の時刻。その日に遊んでいる最中に建った名所は、
+ * 本人が見ていても、次の日の島だよりにもう1度出る。最後に居た時刻を持つには
+ * 開くたびに書き込みが要るので、直すかは紙の画面を作る段（決定の記録 0122）で決める。
  * @param {Seen4 | null | undefined} seen 前の控え
  * @param {number} now いま
  * @return {{seen: Seen4, first: boolean}} 新しい控えと、その日の初回か

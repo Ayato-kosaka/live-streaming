@@ -2,7 +2,8 @@
  * **話す人ごとの、言葉の束を組む**（表 `*.data.ts` → `pick4.ts` の `Word4`）。
  *
  * 住人は「その人だけが話すこと」＋「誰でも話せる旅の話」＋「あいさつ・気づき・続けて話したとき」。案内役は自分の表だけ。
- * 言葉の id は、同じ出来事なら口調が違っても同じ（関西の人から聞いた日に、別の人から同じ話を聞かない）。
+ * **旅の話の id は、出来事の鍵で作る**（`c.<src>`）。口調が違っても、その人だけの話でも、案内役の話でも同じになるので、
+ * だれかから聞いた出来事は、その日も、そのあと 14 日も、ほかの人から聞かない。
  */
 
 import { COMMON4 } from "./common.data";
@@ -12,7 +13,7 @@ import { NOTICE4 } from "./notice.data";
 import { NPC4, type Npc4, type NpcId4 } from "./npc.data";
 import { PRIO4, type Kind4, type When4, type Word4 } from "./pick4";
 import { BAND_FROM4, type Band4 } from "./clock4";
-import { TONE_BACK4, TONE_OF4, type Tone4 } from "./tones.data";
+import { ACCENT4, TONE_BACK4, TONE_OF4, type Tone4 } from "./tones.data";
 
 const BANDS: readonly Band4[] = BAND_FROM4.map(([, b]) => b);
 /** 時期ごとの優先（当日の出来事・きのうの自分・14日後の思い出） */
@@ -28,8 +29,13 @@ export const toneOf4 = (icon: string): Tone4 => TONE_OF4[icon] ?? "plain";
 /** 案内役か */
 export const isNpc4 = (who: string): who is NpcId4 => who in NPC4;
 
-/** その口調の言い方（無ければ、借りる型の言い方） */
-const sayAs = (say: Partial<Record<Tone4, string>>, tone: Tone4): string | undefined => say[tone] ?? say[TONE_BACK4[tone]];
+/** その口調の言い方（無ければ、借りる型の言い方。元気な人は、借りた言い切りに「！」を付ける） */
+const sayAs = (say: Partial<Record<Tone4, string>>, tone: Tone4): string | undefined => say[tone] ?? cheer(say[TONE_BACK4[tone]], tone);
+const cheer = <T extends string | undefined>(t: T, tone: Tone4) => (t && tone === "lively" ? t.replace(/(?<![！？か])$/u, "！") : t);
+/** その人の語尾のくせを付ける */
+const accent = (icon: string, text: string) => (ACCENT4[icon] ? text.replace(...ACCENT4[icon]) : text);
+/** 旅の話の id（出来事ごとに1つ） */
+const tripId = (src: string) => `c.${src}`;
 
 const word = (id: string, kind: Kind4, prio: number, text: string, more: { when?: When4; cool?: number; once?: string; src?: string } = {}): Word4 => ({
   id,
@@ -44,7 +50,7 @@ function npcPool(who: NpcId4, n: Npc4): Word4[] {
   const id = (s: string) => `${who.slice(4)}.${s}`;
   return [
     ...n.own.map((t, i) => word(id(`o${i}`), "own", PRIO4.own, t)),
-    ...n.trip.map(([t, src]) => word(id(src), "trip", PRIO4.own, t, { src })),
+    ...n.trip.map(([t, src]) => word(tripId(src), "trip", PRIO4.own, t, { src })),
     ...n.guide.map((t, i) => word(id(`g${i}`), "guide", PRIO4.guide, t)),
     /* 案内役の時刻のあいさつは1つの帯に1本。毎日会う人なので、2日あけてまた言う */
     ...BANDS.map((b) => word(id(`h.${b}`), "clock", PRIO4.clock, n.hello[b], { when: { band: [b] }, cool: NPC_HELLO_COOL })),
@@ -61,12 +67,13 @@ function folkPool(icon: string): Word4[] {
   const me = FOLK4.find((f) => f.icon === icon);
   const out: Word4[] = [];
   if (me) {
-    me.trip.forEach(([t, src], i) => out.push(word(`p${me.no}.${i}`, "own", PRIO4.own, t, { src })));
+    me.trip.forEach(([t, src]) => out.push(word(tripId(src), "own", PRIO4.own, t, { src })));
     out.push(word(`p${me.no}.s`, "isle", PRIO4.trip, me.isle), word(`p${me.no}.g`, "guide", PRIO4.guide, me.guide));
   }
   for (const c of COMMON4) {
+    if (me?.trip.some(([, src]) => src === c.src)) continue; // 自分の言い方を持つ出来事
     const t = sayAs(c.say, tone);
-    if (t) out.push(word(`c.${c.src}`, "trip", PRIO4.trip, t, { src: c.src }));
+    if (t) out.push(word(tripId(c.src), "trip", PRIO4.trip, t, { src: c.src }));
   }
   for (const b of BANDS) HELLO4[b][tone].forEach((t, i) => out.push(word(`h.${b}.${tone}.${i}`, "clock", PRIO4.clock, t, { when: { band: [b] } })));
   DOW4.forEach((d, i) => {
@@ -80,9 +87,9 @@ function folkPool(icon: string): Word4[] {
   for (const k of ["again", "bye", "quick"] as const) TURN4[k][tone].forEach((t, i) => out.push(word(`${k}.${tone}.${i}`, k, PRIO4.clock, t, { cool: TURN_COOL })));
   for (const n of NOTICE4) {
     if (n.tone !== back) continue;
-    n.text.forEach((t, i) => out.push(word(`e.${n.event}.${n.phase}.${back}.${i}`, "event", PHASE_PRIO[n.phase], t, { when: { event: n.event, phase: n.phase }, cool: EV_COOL })));
+    n.text.forEach((t, i) => out.push(word(`e.${n.event}.${n.phase}.${back}.${i}`, "event", PHASE_PRIO[n.phase], cheer(t, tone), { when: { event: n.event, phase: n.phase }, cool: EV_COOL })));
   }
-  return out;
+  return out.map((w) => ({ ...w, text: accent(icon, w.text) }));
 }
 
 const pools = new Map<string, readonly Word4[]>();
