@@ -296,8 +296,8 @@ async function legs(sendSrc) {
       return "Ver.4 の板の受け止めが送っていない";
     }
     const lost = GUARD_SRC.slice(GUARD_SRC.indexOf("export function watchLost"));
-    if (!(lost.indexOf('raised("gl-lost", lv);') > 0 && lost.indexOf('raised("gl-lost", lv);') < lost.indexOf("giveUp();"))) {
-      return "描く置き場を失って段を上げたとき、読み直す前に知らせていない";
+    if (!(lost.indexOf('raised("gl-lost", lv);') > 0 && lost.indexOf('raised("gl-lost", lv);') < lost.indexOf("giveUp(lv);"))) {
+      return "描く置き場を失って段を上げたとき、作り直す前に知らせていない";
     }
     return true;
   });

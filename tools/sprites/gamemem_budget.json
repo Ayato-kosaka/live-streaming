@@ -1,10 +1,33 @@
 {
-  "why": "表紙 →「島を歩く」→ 近景で歩く、までの記憶の山の上限（MB）。直した版（2026-12-11）の3回の最大に約1割の余白。直す前（405MB）とわざと 4096×4096 を2枚足した対照（396MB）は超える。根拠は docs/adr/0076-game-memory-budget.md。gamemem.mjs が中央の回で比べる。超えたら数を緩めず、いちばん大きい山から下げる",
+  "why": "表紙 →「島を歩く」→ 近景で歩く、までの記憶の山の上限（MB）。直した版（2026-12-11）の3回の最大に約1割の余白。直す前（405MB）とわざと 4096×4096 を2枚足した対照（396MB）は超える。根拠は docs/adr/0076-game-memory-budget.md。gamemem.mjs が中央の回で比べる。超えたら数を緩めず、いちばん大きい山から下げる。tiers は端末に合わせて軽くした段（site/components/game/tier.ts。決定の記録 0108）の上限で、2026-12-22 の3回の最大に約1割の余白。段 0（いちばん重い段）と段の無い版は limits で見る",
   "limits": {
     "texMB": 210,
     "canvasMB": 95,
     "heapMB": 25,
     "decodedMB": 135,
     "sumMB": 315
+  },
+  "tiers": {
+    "1": {
+      "texMB": 205,
+      "canvasMB": 15,
+      "heapMB": 25,
+      "decodedMB": 125,
+      "sumMB": 235
+    },
+    "2": {
+      "texMB": 100,
+      "canvasMB": 20,
+      "heapMB": 25,
+      "decodedMB": 105,
+      "sumMB": 140
+    },
+    "3": {
+      "texMB": 5,
+      "canvasMB": 20,
+      "heapMB": 25,
+      "decodedMB": 115,
+      "sumMB": 40
+    }
   }
 }

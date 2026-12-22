@@ -94,7 +94,9 @@ import {
 } from "./layout";
 import { farIn, farLayout, type FarOut } from "./farLayout";
 import type { BridgeDef, HouseDef, IslandDef, PlotSite, PosterDef, Rect } from "./islands/types";
-import type { Lite } from "./guard";
+import { TIERS, makeGovernor, type Tier } from "./tier";
+import { firstArts } from "./firstArt";
+import { makeGrid } from "./grid";
 
 export { ACROSS, FOOT, SPAN_H };
 /** ジョイスティックの半径（画面 px）と、効き始め（割合） */
@@ -309,8 +311,16 @@ export type SceneOpts = {
   folk: FolkIn[];
   /** 最初の1枚を作るとき（住人・札・あやとを描かず、この窓だけを描く） */
   poster?: PosterDef;
-  /** 軽くする段（`guard.ts`。前の歩く画面が端末の中で落ちていたら上がる。決定の記録 0076） */
-  lite?: Lite;
+  /** はじめの段（`tier.ts`。端末の手がかりと、前に落ちた印で決まる。決定の記録 0108） */
+  tier?: Tier;
+  /** 段を決め打ちする（確かめる道具。遊びながら上げ下げしない） */
+  pinned?: boolean;
+  /** 立つ所（作り直し・続きから）。`near` は近景のまま始める */
+  start?: { x: number; y: number; near: boolean } | null;
+  /** 段が替わった（遊びながらの上げ下げ・WebGL が使えずいちばん軽い段で始めた） */
+  onTier?: (t: Tier) => void;
+  /** 描くたびに投げて、もう描けない（呼び手が作り直す） */
+  onStuck?: () => void;
   ev: SceneEvents;
   /**
    * Ver.4 の島（`v4/Isle4.tsx`）だけが渡す。いまの島は渡さない（描き方も決めるボタンも、1つも変えない）。
@@ -318,7 +328,11 @@ export type SceneOpts = {
    * 渡すと、**置かれていない予定地は何も描かない**（工事まえの置き物も区画も無い雪のまま。足元も歩ける。Q1-2）。
    * 島に描く予定地は、建った名所といま建てている1つだけ（どれを置くかは包む側が `SceneView.placed` で渡す）
    */
-  v4?: { drop: readonly string[] };
+  v4?: {
+    drop: readonly string[];
+    /** 先に焼いた地面の板（`tools/sprites/groundbake.mjs`）。`tiles` は行ごとの在る無し（0 は海だけの板） */
+    ground: { dir: string; print: string; tiles: readonly string[] };
+  };
 };
 
 export type Scene = {
@@ -397,6 +411,25 @@ function loadImage(url: string): Promise<HTMLImageElement | null> {
     img.src = url;
   });
 }
+
+/**
+ * 1回だけ GPU へ送って手放す絵（地面の板と、近景の細かい建物）。`ImageBitmap` で開くと、開く仕事が描く手を止めず、送ったあとに閉じて画素を
+ * その場で返せる（`Image` は、いつ返すかを端末が決める）。作れない端末では `Image`
+ */
+async function openOnce(url: string): Promise<HTMLImageElement | ImageBitmap | null> {
+  if (typeof createImageBitmap === "function") {
+    try {
+      const r = await fetch(url);
+      if (r.ok) return await createImageBitmap(await r.blob());
+    } catch {
+      /* 開けなければ、ふつうの読みかたで */
+    }
+  }
+  return loadImage(url);
+}
+const closeImg = (r: unknown) => {
+  if (typeof ImageBitmap !== "undefined" && r instanceof ImageBitmap) r.close();
+};
 
 function rng(seed: number) {
   let a = seed >>> 0;
@@ -490,8 +523,9 @@ function watched(ev: SceneEvents, trail: Trail, frameNo: () => number): SceneEve
 export async function createScene(opts: SceneOpts): Promise<Scene> {
   const { def, host, surface, keys: keyEl, stick: stickEls } = opts;
   const poster = opts.poster ?? null;
-  /** 軽くする段（`guard.ts`）。1 から描く細かさを画素比 1 にして元の絵を開かない、2 から細かい地面を描かない */
-  const lite: Lite = poster ? 0 : (opts.lite ?? 0);
+  /** 端末に合わせた段と、その中身（`tier.ts`）。遊びながら替わる（`setTier`） */
+  let tier: Tier = poster ? 0 : (opts.tier ?? 0);
+  let spec = TIERS[tier];
   /**
    * 確かめる道具の口（`window.__gameCam`）を出すか。モックサーバー（手元の配り）のときと、手元の配りの Ver.4 の撮影の台
    * （`?v4mock=1`。予定地の姿・住人の近さを Ver.4 の島で数える。Q1）のときだけ
@@ -537,7 +571,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   const vw = () => (poster ? Math.round(poster.w * poster.res) : host.clientWidth || window.innerWidth);
   const vh = () => (poster ? Math.round(poster.h * poster.res) : host.clientHeight || window.innerHeight);
-  const res = poster ? 1 : lite >= 1 ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+  const resOf = () => (poster ? 1 : Math.min(window.devicePixelRatio || 1, spec.res));
+  let res = resOf();
   /** 近景の段（G-131 の2段。1 = ちかく、`NEAR_SMALL_K` = 見わたす）。映す世界の広さを何倍にするか */
   let nearK = 1;
   /**
@@ -550,18 +585,31 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /* 全景は世界の外（海）も映る。枠の地の色と同じ平らな色にして、縁を見せない（interaction.md 1.4） */
   const sea = getComputedStyle(host).getPropertyValue("--gi-sea").trim() || "#3aa8c8";
 
-  const renderer: Renderer = await autoDetectRenderer({
-    preference: "webgl",
-    width: vw(),
-    height: vh(),
-    resolution: res,
-    autoDensity: !poster,
-    antialias: false,
-    background: sea,
-    preserveDrawingBuffer: !!poster,
-    /* 当たり・字・読み上げの仕組みは使わない（押すのは DOM で受ける）。読まずに済ませる */
-    skipExtensionImports: true,
-  });
+  const openRenderer = (preference: "webgl" | "canvas"): Promise<Renderer> =>
+    autoDetectRenderer({
+      /* 並びで渡すと、書いた描き方だけを試す（WebGPU には回さない） */
+      preference: [preference],
+      width: vw(),
+      height: vh(),
+      resolution: res,
+      autoDensity: !poster,
+      antialias: false,
+      background: sea,
+      preserveDrawingBuffer: !!poster,
+      /* 当たり・字・読み上げの仕組みは使わない（押すのは DOM で受ける）。読まずに済ませる */
+      skipExtensionImports: true,
+    });
+  /* WebGL が使えない端末（切ってある・古い・もう置き場をもらえない）は、ふつうのキャンバスに描く */
+  const renderer: Renderer = spec.canvas
+    ? await openRenderer("canvas")
+    : await openRenderer("webgl").catch((e) => {
+        if (poster) throw e;
+        tier = 3;
+        spec = TIERS[3];
+        res = resOf();
+        opts.onTier?.(3);
+        return openRenderer("canvas");
+      });
   const canvas = renderer.canvas as HTMLCanvasElement;
   canvas.className = "play-canvas";
   host.prepend(canvas);
@@ -638,15 +686,15 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 読んだ絵を、割合 `f`（読んだ絵の 1px に対する）まで縮めて画素の置き場にする。縮めなかったら `f` は 1。
    * `mip` が偽なら縮めた段（ミップマップ。画素の 1/3 を足す）を作らない（近景でしか使わない細かい絵）
    */
-  function texOf(img: HTMLImageElement, f: number, mip = true): { t: Texture; f: number } {
+  function texOf(img: HTMLImageElement | ImageBitmap, f: number, mip = true): { t: Texture; f: number } {
     if (f >= 0.8) return { t: new Texture({ source: new ImageSource({ resource: img, autoGenerateMipmaps: mip }) }), f: 1 };
     const cv = document.createElement("canvas");
-    cv.width = Math.max(1, Math.round(img.naturalWidth * f));
-    cv.height = Math.max(1, Math.round(img.naturalHeight * f));
+    cv.width = Math.max(1, Math.round(img.width * f));
+    cv.height = Math.max(1, Math.round(img.height * f));
     const c = cv.getContext("2d")!;
     c.imageSmoothingQuality = "high";
     c.drawImage(img, 0, 0, cv.width, cv.height);
-    return { t: new Texture({ source: new CanvasSource({ resource: cv, autoGenerateMipmaps: mip }) }), f: cv.width / img.naturalWidth };
+    return { t: new Texture({ source: new CanvasSource({ resource: cv, autoGenerateMipmaps: mip }) }), f: cv.width / img.width };
   }
 
   /**
@@ -718,45 +766,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   /* 町の絵と飾りは、はじめに全部読む。かまど・予定地・料理・姿は、使うときに読む */
   {
-    const first: Promise<unknown>[] = [];
-    const seen = new Set<string>();
-    const add = (a: Art | null | undefined) => {
-      if (!a?.src || seen.has(a.src)) return;
-      seen.add(a.src);
-      first.push(needArt(a));
-    };
-    const used = new Set<string>([
-      ...def.ground.map((g) => g.art),
-      ...def.decor.map((d) => d.art),
-      ...def.trees.kinds,
-      ...def.trees.smallKinds,
-      ...(cp ? [cp.art] : []),
-      "rock-a",
-      "rock-b",
-      "errand-post",
-      "errand-bird",
-      "errand-bird-fly",
-      "signpost-flags",
-      "sit-a",
-      "sit-b",
-    ]);
-    for (const k of used) add(ART[k]);
-    for (const { h } of houses) {
-      add(townArt(h));
-      if (h.prop && !h.prop.sprite.startsWith("@")) add(propArt(h.prop));
-    }
-    for (const b of def.bridges) add(bridgeArt(b.id, b.artW));
-    /* Ver.4 の街並みのうち、目録に絵が届いた物（届くまでは型で描くので読まない。`townPiece`） */
-    for (const h of def.homes ?? []) add(town4Art(h.kind, h.h));
-    for (const g0 of def.gatherSpots ?? []) {
-      const fh = (GATHER_SIZE[gatherShape(g0.ripe).shape] ?? [60, 50])[1];
-      add(town4Art(g0.ripe, fh));
-      add(town4Art(g0.idle, fh));
-    }
-    for (const d of def.decor) if (!ART[d.art] && PROP_SIZE4[d.art]) add(town4Art(d.art, PROP_SIZE4[d.art][1]));
-    /* 畑の柵・門・かかしは島に据えた物なので、町の飾りと同じく先に読む（`place` は読んだ絵しか置かない。
-       区画と作物は育ちで替わるので、使うときに読む） */
-    if (def.farm) for (const k of ["farm-fence-wattle", "farm-gate-wattle", "farm-scarecrow-snow"]) add(farmArt(k));
+    const first: Promise<unknown>[] = firstArts(def).map((a) => needArt(a));
     first.push(need(AYATO_WALK_SRC, 1));
     /* 札の字は、ページの字が届いてから焼く（届く前に焼くと、端末の字で固まる） */
     if (!poster)
@@ -775,7 +785,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   await cut(599);
   const stage = new Container();
   await cut(601);
-  const world = new Container();
+  /* カメラが動くたびに 600 個ほどの物の置き場を計算し直さない（動かすのは箱1つ） */
+  const world = new Container({ isRenderGroup: true });
   await cut(603);
   stage.addChild(world);
   /** 島ぜんぶの地面の板（近景の細かい板が見える所を全部覆ったら隠す。同じ画面を2回塗らない） */
@@ -784,7 +795,42 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /* 地面は1枚に描いて、4枚に切って貼る。1枚のままだと 2400px になり、
      古い端末の上限（2048px）を越える */
   await cut(610);
-  {
+  /** 先に焼いた地面（Ver.4 の島）。読めなかったら null にして、下でいままでどおり描く */
+  let baked = poster ? null : (opts.v4?.ground ?? null);
+  const bakedUrl = (name: string) => `${baked!.dir}/${name}.webp?v=${baked!.print}`;
+  /**
+   * 開いた地面を GPU へ送り、画素を閉じる（描く置き場が戻ったときは `groundBack` が読み直す）。キャンバスに描く段は、
+   * 描くたびに要るので閉じない（手放すときに閉じる）
+   */
+  const sendOnce = (img: HTMLImageElement | ImageBitmap): Texture => {
+    const src = new ImageSource({ resource: img });
+    /* 映っていないあいだに Pixi に捨てさせない（もう一度送る画素を持っていない） */
+    src.autoGarbageCollect = false;
+    const gl = (renderer as unknown as { gl?: WebGLRenderingContext; texture?: { initSource?: (s: unknown) => void } }).gl;
+    if (gl && !gl.isContextLost() && typeof ImageBitmap !== "undefined" && img instanceof ImageBitmap) {
+      (renderer as unknown as { texture: { initSource: (s: unknown) => void } }).texture.initSource(src);
+      img.close();
+    }
+    return new Texture({ source: src });
+  };
+  let farName = "far-lo";
+  if (baked) {
+    /* 島ぜんぶの1枚。引きの倍率で足りる小さいほうを選ぶ（スマホはいつも小さいほう） */
+    const gl = (renderer as unknown as { gl?: WebGLRenderingContext }).gl;
+    const big = !!gl && spec.ground === "hi" && farLayout(farIn(def), vw(), vh()).s * res > 0.3 && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096;
+    if (big) farName = "far";
+    const img = await openOnce(bakedUrl(farName));
+    if (img) {
+      const [iw, ih] = [img.width, img.height];
+      const t = sendOnce(img);
+      owned.push(t);
+      const g = new Sprite(t);
+      g.scale.set(WORLD.w / iw, WORLD.h / ih);
+      world.addChild(g);
+      baseGround.push(g);
+    } else baked = null;
+  }
+  if (!baked) {
     await cut(612);
     const full = await paintGroundAsync(geo, cut);
     await cut(614);
@@ -824,18 +870,15 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   await cut(641);
   world.addChild(fine);
   await cut(643);
-  const fineTiles = new Map<string, { s: Sprite; t: Texture; used: number }>();
+  const fineTiles = new Map<string, { s: Sprite; t: Texture; used: number; bytes?: number }>();
   await cut(645);
   let fineRes = 0;
   await cut(647);
   let finePending = false;
   await cut(649);
   const FINE = 256;
-  /**
-   * 持っておく板の数。板の画素の合計が約 48MB に収まる数（解像度 2 で 45枚・3.5 で 14枚）。行き来で描き直さない。
-   * 歩く画面が端末の中で落ちたことのある端末（`guard.ts` の段 1）は半分の 24MB（0076）
-   */
-  const fineKeep = (R: number) => (lite >= 1 ? Math.max(9, Math.floor(24e6 / ((FINE * R) ** 2 * 4))) : Math.max(12, Math.floor(48e6 / ((FINE * R) ** 2 * 4))));
+  /** 持っておく板の数（板の画素の合計が段の上限 `groundBytes` に収まる数）。行き来で描き直さない */
+  const fineKeep = (R: number) => Math.max(9, Math.floor(spec.groundBytes / ((FINE * R) ** 2 * 4)));
   /** 近景の倍率と端末の画素の比から、板の解像度（px/単位）。2〜3.5 の 0.5 きざみ（にじまない最小で、重さを抑える） */
   const fineResNow = () => Math.max(2, Math.min(3.5, Math.ceil(sN() * res * 2) / 2));
   function fineDrop(key: string) {
@@ -843,16 +886,102 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (!f) return;
     fine.removeChild(f.s);
     f.s.destroy();
+    const img = f.t.source.resource as unknown;
     f.t.destroy(true);
+    closeImg(img);
     fineTiles.delete(key);
   }
+  /** 描く置き場が戻った（中身は空）。閉じた地面は Pixi が送り直せないので、読み直す */
+  function groundBack() {
+    if (!baked) return;
+    for (const k of [...fineTiles.keys()]) fineDrop(k);
+    const g = baseGround[0];
+    void openOnce(bakedUrl(farName)).then((img) => {
+      if (!img || gone) return closeImg(img);
+      const old = g.texture;
+      const i = owned.indexOf(old);
+      const t = sendOnce(img);
+      if (i >= 0) owned[i] = t;
+      g.texture = t;
+      old.destroy(true);
+    });
+  }
+  /** 読んでいる板と、読めなかった板（次に試す時刻） */
+  const tileBusy = new Set<string>();
+  const tileFail = new Map<string, number>();
+  /**
+   * 先に焼いた地面の板を、カメラの周りだけ読んで貼る（`groundbake.mjs`）。細かさは映る倍率で選び（見わたす・画素比 1 は
+   * 軽い写し）、段の上限を越えた分は長く映っていない順に手放す。**歩くほど増えない**
+   */
+  function stepBaked(v: View, now: number) {
+    const lv = spec.ground === "hi" && sN() * res > 1.7 ? "hi" : "lo";
+    const has = (i: number, j: number) => baked!.tiles[j]?.[i] === "1";
+    const range = (m: number) => ({
+      i0: Math.max(0, Math.floor((v.x0 - m) / FINE)),
+      j0: Math.max(0, Math.floor((v.y0 - m) / FINE)),
+      i1: Math.min(Math.ceil(WORLD.w / FINE) - 1, Math.floor((v.x0 + v.w + m) / FINE)),
+      j1: Math.min(Math.ceil(WORLD.h / FINE) - 1, Math.floor((v.y0 + v.h + m) / FINE)),
+    });
+    const see = range(0);
+    let covered = !tr;
+    for (let j = see.j0; j <= see.j1 && covered; j++) for (let i = see.i0; i <= see.i1; i++) if (has(i, j) && !fineTiles.has(`${lv}:${i}:${j}`)) covered = false;
+    /* 見える所を板が全部覆っていれば、下の1枚は塗らない（塗る画素が半分になる）。キャンバスに描く段は板の継ぎ目に
+       下の色が出るので残す */
+    for (const g of baseGround) g.visible = !covered || spec.canvas;
+    const near = range(FINE / 2);
+    const cx = v.x0 + v.w / 2;
+    const cy = v.y0 + v.h / 2;
+    const miss: { i: number; j: number; d: number }[] = [];
+    for (let j = near.j0; j <= near.j1; j++) {
+      for (let i = near.i0; i <= near.i1; i++) {
+        if (!has(i, j)) continue;
+        const key = `${lv}:${i}:${j}`;
+        const f = fineTiles.get(key);
+        if (f) f.used = now;
+        else if (!tileBusy.has(key) && (tileFail.get(key) ?? 0) < now) miss.push({ i, j, d: Math.hypot((i + 0.5) * FINE - cx, (j + 0.5) * FINE - cy) });
+      }
+    }
+    /* 細かさが替わったら、いまの細かさの板がそろってから前の板を手放す（ぼけた地面を見せない） */
+    if (covered) for (const k of [...fineTiles.keys()]) if (!k.startsWith(lv)) fineDrop(k);
+    let bytes = 0;
+    for (const f of fineTiles.values()) bytes += f.bytes ?? 0;
+    if (bytes > spec.groundBytes) {
+      for (const [k, f] of [...fineTiles.entries()].sort((a, b) => a[1].used - b[1].used)) {
+        if (bytes <= spec.groundBytes || f.used >= now) break;
+        bytes -= f.bytes ?? 0;
+        fineDrop(k);
+      }
+    }
+    miss.sort((a, b) => a.d - b.d);
+    for (const { i, j } of miss.slice(0, Math.max(0, 4 - tileBusy.size))) {
+      const key = `${lv}:${i}:${j}`;
+      tileBusy.add(key);
+      void openOnce(bakedUrl(`${lv}/${i}-${j}`)).then((img) => {
+        tileBusy.delete(key);
+        if (gone || fineTiles.has(key)) return closeImg(img);
+        if (!img) {
+          tileFail.set(key, performance.now() + 10_000);
+          return;
+        }
+        /* 閉じると寸法が 0 になるので、先に控える */
+        const [iw, ih] = [img.width, img.height];
+        const t = sendOnce(img);
+        const sp = new Sprite(t);
+        sp.position.set(i * FINE, j * FINE);
+        sp.scale.set(Math.min(FINE, WORLD.w - i * FINE) / iw, Math.min(FINE, WORLD.h - j * FINE) / ih);
+        fine.addChild(sp);
+        fineTiles.set(key, { s: sp, t, used: performance.now(), bytes: iw * ih * 4 });
+      });
+    }
+  }
   function stepFine(v: View, now: number) {
-    const want = !poster && lite < 2 && (mode === "near" ? !tr || tr.target === "near" : !!tr && tr.target === "near");
+    const want = !poster && (!!baked || tier < 2) && (mode === "near" ? !tr || tr.target === "near" : !!tr && tr.target === "near");
     fine.visible = want;
     if (!want) {
       for (const g of baseGround) g.visible = true;
       return;
     }
+    if (baked) return stepBaked(v, now);
     const R = fineResNow();
     if (R !== fineRes) {
       for (const k of [...fineTiles.keys()]) fineDrop(k);
@@ -983,10 +1112,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const still = !!reduced?.matches;
     snowT += dt;
     for (const g of glows) g.s.alpha = still ? g.a : g.a * (0.86 + 0.14 * Math.sin(snowT * 1.2 + g.ph));
-    snowLayer.visible = !poster && !still;
+    snowLayer.visible = !poster && !still && spec.snow > 0;
     if (!snowLayer.visible) return;
     /* 画面の広さに合わせた数（スマホ 約55・広い枠 約100）。手前の大きい粒ほど速い */
-    const want = Math.min(110, Math.round((W * H) / 6000));
+    const want = Math.round(Math.min(110, (W * H) / 6000) * spec.snow);
     while (flakes.length < want) {
       const z = 0.4 + Math.random() * 0.6;
       const sp = new Sprite(flakeTex);
@@ -2378,8 +2507,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   let walkerIcons = new Set<string>();
   const isTwin = (f: FolkV) => (f.icon === selfIcon || walkerIcons.has(f.icon)) && !f.talk && !f.hold;
   function showFolk() {
+    let n = 0;
     for (const f of folk) {
-      if (isTwin(f)) f.box.visible = false;
+      /* 段の人数の上限（`tier.ts`）を越えた住人は出さない（遊びながら軽くしたとき。NPC は数えない） */
+      if (!f.keeper && ++n > spec.folk && !f.talk) f.box.visible = false;
+      else if (isTwin(f)) f.box.visible = false;
       else if (f.fig.texture !== Texture.EMPTY && !f.box.visible) f.box.visible = true;
     }
   }
@@ -2474,7 +2606,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       for (let j = wi === 0 ? 2 : 0; j < w.max; j++) homes.push({ ...pick(w.x, w.y, w.rx, w.ry), hx: w.x, hy: w.y, rx: w.rx, ry: w.ry });
     });
     await cut(1943);
-    opts.folk.slice(0, FOLK_MAX).forEach((f, i) => {
+    opts.folk.slice(0, Math.min(FOLK_MAX, spec.folk)).forEach((f, i) => {
       const home = homes[i % homes.length];
       const p = charPlace(f.icon, CHAR_FIGURE);
       const ar = charBox(f.icon)[4] || 1;
@@ -2757,6 +2889,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   function setWalkers(list: WalkerIn[]) {
     if (poster) return;
     const seen = new Set<string>();
+    /* 段の人数の上限まで。いま出している人を優先し、残りは近い順（出たり消えたりさせない） */
+    if (list.length > spec.walkers) {
+      const far2 = (w: WalkerIn) => (walkers.has(w.key) ? 0 : 1e9) + (w.x - me.x) ** 2 + (w.y - me.y) ** 2;
+      list = [...list].sort((a, b) => far2(a) - far2(b)).slice(0, spec.walkers);
+    }
     for (const w0 of list) {
       const n = walkerNudge(w0.key);
       const w: WalkerIn = { ...w0, ...offKeeper(w0.x + n.x, w0.y + n.y) };
@@ -3439,7 +3576,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       .join(",");
     if (key !== openKey) {
       openKey = key;
-      buildGrid();
+      gridDirty = true;
     }
   }
   /** 建った名所を出す（橋の予定地は、渡る人が橋板の上に描かれるように2枚に分ける） */
@@ -3470,7 +3607,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const i = obstacles.indexOf(ob);
       if (i >= 0) obstacles.splice(i, 1);
     }
-    buildGrid();
+    gridDirty = true;
   }
 
   function applyView(v: SceneView) {
@@ -3526,7 +3663,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         drawBed(b, sn);
       }
     }
-    let gridDirty = false;
     for (const [id, pl] of plots) {
       const b = !!v.built[id];
       const here = b || (v.placed?.[id] ?? true);
@@ -3627,8 +3763,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         }),
       );
     }
-    /* 置かれた予定地の当たりが替わったら、歩ける升を作り直す（橋が開いたときは openBridges が作り直す） */
-    if (gridDirty) buildGrid();
     openBridges();
     const w = v.wear;
     /* 料理は slug、料理のほかの品は絵の道（`/` で始まるので slug と重ならない）で、持ち替えを見分ける */
@@ -3844,6 +3978,18 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** 近景に降りた（1回目は降り立つ点、2回目からは最後に居た所） */
   await cut(2954);
   let landed = false;
+  /** 作り直し・続きからの立つ所。物の上（置き物が増えた・台所のかまどの脇）なら、いちばん近い歩ける升。無ければ降り立つ点 */
+  function startAt(): { x: number; y: number } | null {
+    const p = poster ? null : opts.start;
+    if (!p) return null;
+    /* その場の作り直しは、いま立っている所そのもの。続きからは、物の縁に押し出されて立っていることがあり（`resolve`）、控えは
+       丸めた数なので、縁の 4 は許す */
+    if (p.near || clearOf(p.x, p.y, -4)) return { x: p.x, y: p.y };
+    freshGrid();
+    const [i, j] = cellOf(p.x, p.y);
+    const c = nearestFree(i, j);
+    return c === null ? null : { x: ((c % GW) + 0.5) * CELL, y: (Math.floor(c / GW) + 0.5) * CELL };
+  }
   function face(dx: number, dy: number) {
     if (Math.abs(dx) > Math.abs(dy) * 1.3) {
       me.dir = "side";
@@ -3899,10 +4045,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (m === "near") {
       if (opt?.at) landAt(opt.at);
       else if (!landed) {
-        const p0 = spawnPoint();
+        const again = startAt();
+        const p0 = again ?? spawnPoint();
         me.x = p0.x;
         me.y = p0.y;
-        me.dir = "back";
+        me.dir = again ? "front" : "back";
       }
       landed = true;
       /* 行き先の近景を先に決めておく（降りた所の焦点と持ち上げまで。降りてから足元が動かない） */
@@ -4207,41 +4354,18 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
      まっすぐ行けるところは升を飛ばす（見通しの効く点まで一直線）。
      押したところ・案内の行き先が木や建物の向こうでも、回りこんで着く。
      升は石の橋が開いたときに引き直す（`openBridges`） */
-  const GW = Math.ceil(WORLD.w / CELL);
-  const GH = Math.ceil(WORLD.h / CELL);
-  const free = new Uint8Array(GW * GH);
-  /**
-   * 建物の足元（`geo.feet`）のまわり、この幅の内に中心がある升を歩けない升にする（升の半分）。
-   * 升の中心だけで見ると、足元の縁が升の中心に重なった建物（カフェの集合住宅の東西の壁が x 1720・2040）で、半分が足元に
-   * 入った升が「歩ける」になる。自動で歩く道はその升の中心（壁の線の上）を通り、壁ぞいに寄るたびに1歩が縮んで角で止まった
-   * （通しのプレイの第3話「コンロで料理を作る」。2026-12-16）。余白が升の半分あれば、歩ける升はどれも丸ごと足元の外にあり、
-   * 升をつないだ道は壁に触れない。橋の予定地（`plot`。建てば渡る）と、空けた足元（幅 0）は見ない。
-   * 着けるかは `site/selftest/walk_grid_selftest.mjs` が数える
+  const grid = await makeGrid(geo, WORLD, CELL, def.sand * 0.45, cut);
+  const { GW, GH, free } = grid;
+  /*
+   * 歩ける升の決まり（建物の足元のまわりの余白・川と橋と崖のふちの余白）は `grid.ts`。理由は `site/selftest/walk_grid_selftest.mjs`
+   * の頭。**引き直すのは、道を探すとき**: 予定地・橋・かまどの当たりは続けて替わるので、替わるたびに引き直さず印だけ付ける
    */
-  const FOOT_PAD = CELL / 2;
-  /**
-   * 川・橋・崖のふちの余白。升の中心から `EDGE_PAD` の8点（四隅と上下左右）がどれも歩けるときだけ、歩ける升にする。
-   * 升の中心だけで見ると、橋のふちの升は中心が橋の上にあるので「歩ける」になり、升の一部が川にかかる。市場の石の橋の
-   * 南東の角（1711, 1558）で、自動で歩く道が橋のふちと川の岸の作る角に挟まり、3回引き直してあきらめた（2026-12-16。
-   * 環状の大通りの南西側から巣箱へ。町の西半分の 4,750 の出発点のうち 53）。余白 6 では直らない。
-   * 当たりの円は `clearOf` の 8 で見ているので、ここは地面（`walkable`）だけを見る。数えるのは `walk_grid_selftest.mjs` の足 edge・bridge
-   */
-  const EDGE_PAD = 8;
-  const EDGE_AT = [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]] as const;
-  const edgeOk = (x: number, y: number) => EDGE_AT.every(([a, b]) => walkable(x + a * EDGE_PAD, y + b * EDGE_PAD));
-  function buildGrid() {
-    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) free[j * GW + i] = clearOf((i + 0.5) * CELL, (j + 0.5) * CELL, 8) && edgeOk((i + 0.5) * CELL, (j + 0.5) * CELL) ? 1 : 0;
-    for (const f of geo.feet) {
-      const [l, t, r, b] = f.r;
-      if (f.plot || r <= l || b <= t) continue;
-      const i0 = Math.max(0, Math.ceil((l - FOOT_PAD) / CELL - 0.5));
-      const i1 = Math.min(GW - 1, Math.floor((r + FOOT_PAD) / CELL - 0.5));
-      const j0 = Math.max(0, Math.ceil((t - FOOT_PAD) / CELL - 0.5));
-      const j1 = Math.min(GH - 1, Math.floor((b + FOOT_PAD) / CELL - 0.5));
-      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) free[j * GW + i] = 0;
-    }
+  let gridDirty = true;
+  function freshGrid() {
+    if (!gridDirty) return;
+    gridDirty = false;
+    grid.build(obstacles);
   }
-  buildGrid();
   const cellOf = (x: number, y: number) => [Math.max(0, Math.min(GW - 1, Math.floor(x / CELL))), Math.max(0, Math.min(GH - 1, Math.floor(y / CELL)))];
   function nearestFree(i: number, j: number): number | null {
     for (let r = 0; r < 12; r++) {
@@ -4268,6 +4392,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const SEE_FINE = 2;
   /** a から b が升の上で見通せるか。両端の1升ぶんは見ない（入口の前は建物に近い） */
   const sees = (ax: number, ay: number, bx: number, by: number) => {
+    freshGrid();
     const d = Math.hypot(bx - ax, by - ay);
     /* 両端の1升は、`SEE_FINE` 刻みで歩けるかを見る。8 刻みでは、川の岸と橋のふちが作る幅 1〜3 の切れ込みを飛び越え、
        そこに立った人に「見通せる」と返して、3回引き直してあきらめた（市場の石の橋の北西の角 (1632,1465)。2026-12-16） */
@@ -4292,6 +4417,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     return true;
   };
   function plan(tx: number, ty: number): { x: number; y: number }[] {
+    freshGrid();
     if (sees(me.x, me.y, tx, ty)) return [{ x: tx, y: ty }];
     const [si, sj] = cellOf(me.x, me.y);
     const [ti, tj] = cellOf(tx, ty);
@@ -5045,11 +5171,14 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     /* 近景の細かさに足りる、いちばん小さい写し（軽くした端末は小さい写し・スマホは中くらいの写し）。無ければ元の絵 */
     const base = [loOf(url), mdOf(url)].find((c) => c && k * pxMax <= c.f * MD_SLACK) ?? null;
     sharping++;
-    void loadImage(base ? base.src : url).then((img) => {
+    void openOnce(base ? base.src : url).then((img) => {
       sharping--;
-      if (!alive || !img || hiTex.get(url) !== null) return;
+      if (!alive || !img || hiTex.get(url) !== null) return closeImg(img);
       const f0 = base ? base.f : 1;
-      const got = texOf(img, Math.min(1, (k * pxMax * 1.1) / f0), false);
+      const by = Math.min(1, (k * pxMax * 1.1) / f0);
+      /* 縮めずに使う絵は、送って画素を閉じる（中くらいの写しでも開くと1枚 5〜15MB ある）。縮めた絵は、写したら閉じる */
+      const got = by >= 0.8 ? { t: sendOnce(img), f: 1 } : texOf(img, by, false);
+      if (by < 0.8) closeImg(img);
       const hi = { t: got.t, f: f0 * got.f };
       owned.push(hi.t);
       srcUrl.set(hi.t.source, url);
@@ -5068,17 +5197,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     srcUrl.delete(hi.t.source);
     const i = owned.indexOf(hi.t);
     if (i >= 0) owned.splice(i, 1);
+    const img = hi.t.source.resource as unknown;
     hi.t.destroy(true);
+    closeImg(img);
   }
   let sharpAt = -1e9;
-  /** 細かい絵を持っておく数（近い順。中くらいの写しなら1枚 約 10MB） */
-  const HI_MAX = 6;
   /** 細かい絵に差し替える近さ・持っておく近さ（画面の外の、画面の幅・高さの何倍まで） */
   const SHARP_IN = 0.35;
   const SHARP_KEEP = 1;
   /**
    * 近景のカメラの周り（画面の外の 0.35画面ぶんまで）に入った建物だけ、小さい写しを細かい絵に差し替える。一度に読むのは
-   * 1枚で、近い順。1画面ぶんより離れた建物・近い順で `HI_MAX` 枚を越えた建物・引きの建物は小さい写しに戻す。
+   * 1枚で、近い順。1画面ぶんより離れた建物・近い順で段の上限（`tier.ts` の `sharp`）を越えた建物・引きの建物は小さい写しに戻す。
    * 映る細かさが小さい写しで足りるとき（見わたす・画素比 1）は差し替えない（#375・G-156）
    */
   function stepSharp(now: number) {
@@ -5106,7 +5235,16 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         if (d <= SHARP_KEEP && d < (dist.get(url) ?? Infinity)) dist.set(url, d);
       }
     }
-    const order = [...dist.entries()].sort((a, b) => a[1] - b[1]).slice(0, HI_MAX);
+    /* 差し替え済みの建物を少し近く数える（上限の境で、読んでは捨てるのをくり返さない） */
+    for (const [u, d] of dist) if (hiTex.has(u)) dist.set(u, d - 0.2);
+    /* 枚数と、開いた大きさの合計の両方で止める（建物は大きいもので1枚 22MB あり、枚数だけでは記憶の予算を超える） */
+    let room = spec.sharpBytes;
+    const order: [string, number][] = [];
+    for (const e of [...dist.entries()].sort((a, b) => a[1] - b[1])) {
+      room -= mdOf(e[0])?.bytes ?? 0;
+      if (order.length >= spec.sharp || (room < 0 && order.length)) break;
+      order.push(e);
+    }
     const keep = new Set(order.map(([u]) => u));
     for (const url of [...hiTex.keys()]) if (!keep.has(url)) blunt(url);
     if (sharping) return;
@@ -5164,6 +5302,56 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
   }
 
+  /*
+   * ---- 描く置き場（WebGL）を失ったとき ----
+   * 失っているあいだに描くと、Pixi が無い置き場でシェーダを作ろうとして投げる（2026-12-22 の記録
+   * `Argument 1 ('shader') to WebGL2RenderingContext.shaderSource must be an instance of WebGLShader`）。描かずに待ち、
+   * 戻ったら描き直す。戻らなければ `guard.ts` の `watchLost` が呼び手に知らせ、呼び手が軽い段で作り直す（`begin.ts`）
+   */
+  let glDown = false;
+  let threw = 0;
+  const glLost = (e: Event) => {
+    e.preventDefault();
+    glDown = true;
+  };
+  const glBack = () => {
+    glDown = false;
+    /* 送ったあとに閉じた絵は、中身が無い。地面は読み直し、細かい建物は小さい写しへ戻す（`stepSharp` がまた読む） */
+    for (const u of [...hiTex.keys()]) blunt(u);
+    groundBack();
+  };
+  canvas.addEventListener("webglcontextlost", glLost);
+  canvas.addEventListener("webglcontextrestored", glBack);
+  function draw() {
+    if (glDown) return;
+    try {
+      renderer.render(stage);
+      threw = 0;
+    } catch (e) {
+      const gl = (renderer as unknown as { gl?: WebGLRenderingContext }).gl;
+      if (gl?.isContextLost?.()) {
+        glDown = true;
+        return;
+      }
+      /* 1回だけなら次のフレームで描けることがある。続けて投げたら、作り直してもらう */
+      if (++threw < 3) return;
+      if (threw === 3 && opts.onStuck) opts.onStuck();
+      else throw e;
+    }
+  }
+
+  /** 遊びながら段を上げ下げする係（`tier.ts`）。ふつうのキャンバスの段・段を決め打ちした確かめでは使わない */
+  const governor = poster || spec.canvas || opts.pinned ? null : makeGovernor(tier);
+  function setTier(t: Tier) {
+    if (t === tier) return;
+    tier = t;
+    spec = TIERS[t];
+    res = resOf();
+    renderer.resize(vw(), vh(), res);
+    showFolk();
+    opts.onTier?.(t);
+  }
+
   function frame(now: number) {
     if (!alive || !running) return;
     /* 「島を歩く」を押した直後は、押した見た目を先に出すため、島の描き直しを飛ばす（`hold.ts`） */
@@ -5172,13 +5360,25 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       raf = requestAnimationFrame(frame);
       return;
     }
+    /* 段の描く回数の上限（30 回/秒の段は、1つおきに飛ばす） */
+    if (!poster && spec.fps && now - last < 1000 / spec.fps - 6) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
     frameNo++;
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const began = performance.now();
+    const gap = now - last;
+    /* 描く間が空いても、歩く速さは変えない（前は 0.05 秒で頭打ちで、毎秒 10 回しか描けない端末では半分の速さでしか歩けなかった）。
+       当たりは小さい歩みで見るので、歩くのと住人は 0.05 秒ずつに割って進める */
+    const dt = Math.min(0.25, gap / 1000);
+    const parts = Math.max(1, Math.ceil(dt / 0.05));
     last = now;
     const t = now / 1000;
     if (!poster) {
-      stepMe(dt);
-      stepFolk(dt, t);
+      for (let i = 0; i < parts; i++) {
+        stepMe(dt / parts);
+        stepFolk(dt / parts, t);
+      }
       stepWalkers(dt);
       stepNpc(dt);
       stepFocus();
@@ -5200,11 +5400,15 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const k = 1 - Math.exp(-dt * 12);
       const gx = talkF ? (me.x + talkF.x) / 2 : me.x;
       const gy = talkF ? (me.y + talkF.y) / 2 : me.y;
-      cam.x += (gx - cam.x) * k;
-      cam.y += (gy - cam.y) * k;
-      if (Math.abs(gx - cam.x) < 0.3 && Math.abs(gy - cam.y) < 0.3) {
-        cam.x = gx;
-        cam.y = gy;
+      /* 相手が離れて立っているとき（続きから始めた所で、案内鳥の最初の話が始まった）は、相手が画面から出ない所まで寄せる */
+      const within = (v: number, at: number, r: number) => Math.max(at - r, Math.min(at + r, v));
+      const ax = talkF ? within(gx, talkF.x, (vw() / sN()) * 0.3) : gx;
+      const ay = talkF ? within(gy, talkF.y, (vh() / sN()) * 0.2) : gy;
+      cam.x += (ax - cam.x) * k;
+      cam.y += (ay - cam.y) * k;
+      if (Math.abs(ax - cam.x) < 0.3 && Math.abs(ay - cam.y) < 0.3) {
+        cam.x = ax;
+        cam.y = ay;
       }
       const goal = footGoal();
       foot += (goal - foot) * (1 - Math.exp(-dt * 6));
@@ -5284,7 +5488,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     } else ripple.visible = false;
 
     /* 別の面へ出ていくあいだは絵だけ描かない（動き・選ばれた物は上で進めてある。`hold.ts` の `paint`） */
-    if (poster || !(paint.until > now)) renderer.render(stage);
+    if (poster || !(paint.until > now)) draw();
+    /* 描けなくて作り直してもらった（この描き手はもう片づいている） */
+    if (!alive) return;
 
     /* 切り替えの終わり（描いたあとで知らせる。動きを減らす設定では、頼まれた次の1フレームで終わる） */
     if (tr && (tr.T === 0 || now - tr.t0 >= tr.T)) {
@@ -5303,6 +5509,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       /* 描き終わり＝かまど・予定地・遊ぶ人の姿まで届いたところ。届かなくても、待つのは上限まで */
       ready = true;
       ev.onReady();
+    }
+    if (governor && ready && !tr) {
+      const t2 = governor.frame(now, gap, performance.now() - began);
+      if (t2 !== null) setTier(t2);
     }
     raf = requestAnimationFrame(frame);
   }
@@ -5331,7 +5541,19 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     { rootMargin: "60px" },
   );
   if (!poster) io.observe(host);
-  const vis = () => (document.hidden ? stop() : run());
+  /**
+   * 裏へ回ったら、いま映っている分のほかの地面の板と、細かい建物の絵を手放す（裏のページは、記憶を多く持つものから
+   * 端末に片づけられる。戻ったときに読み直されて表紙に戻るのを減らす）。戻れば、映る分から読み直す
+   */
+  function trim() {
+    for (const [k, f] of [...fineTiles.entries()]) if (f.used < last) fineDrop(k);
+    for (const url of [...hiTex.keys()]) blunt(url);
+  }
+  const vis = () => {
+    if (!document.hidden) return run();
+    stop();
+    if (!poster) trim();
+  };
   document.addEventListener("visibilitychange", vis);
 
   /* 大きさが変わったら描き直す（向き・アドレスバー・キーボード）。 */
@@ -5409,6 +5631,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       },
     };
   }
+  /* 作り直したときは、近景のまま始める（全景から降り直さない） */
+  if (opts.start?.near) setMode("near", { instant: true });
   run();
   /* 作り終えた。待たせていた絵の続きを、割れ目が無かった頃と同じ順で動かす */
   buildGate = null;
@@ -5466,6 +5690,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       io.disconnect();
       ro.disconnect();
       document.removeEventListener("visibilitychange", vis);
+      canvas.removeEventListener("webglcontextlost", glLost);
+      canvas.removeEventListener("webglcontextrestored", glBack);
       surface.removeEventListener("pointerdown", down);
       surface.removeEventListener("pointermove", move);
       surface.removeEventListener("pointerup", up);
@@ -5485,10 +5711,16 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       keyEl.removeEventListener("focusout", blur);
       window.removeEventListener("blur", blur);
       if (probe) delete (window as unknown as { __gameCam?: unknown }).__gameCam;
-      stage.destroy({ children: true });
-      for (const t of owned) t.destroy(true);
-      renderer.destroy();
+      /* 失った置き場の片づけは投げることがある。何が投げても、画布は外し、記憶は返す */
       canvas.remove();
+      for (const f of [() => stage.destroy({ children: true }), ...[...fineTiles.values()].map((f) => () => f.t.destroy(true)), ...owned.map((t) => () => t.destroy(true)), () => renderer.destroy()]) {
+        try {
+          f();
+        } catch {
+          /* 次の片づけへ */
+        }
+      }
+      canvas.width = canvas.height = 0;
     },
   };
 }
