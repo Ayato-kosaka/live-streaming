@@ -821,10 +821,10 @@ const cheap = (rows: readonly { price: number }[] | null | undefined) => (rows?.
  * @return 先にする手順と、足りないもの
  */
 function lackOf(st: StepNow, v: LackView): { step: string; chapter?: string; why: string } | null {
-  /** コインが足りなければ、売店で売る */
+  /** コインが足りなければ、売店で売る（「買う」と書かない。売店の「買う」の札と取り違える） */
   const coin = (price: number | null | undefined, what: string) => {
     const n = (price ?? 0) - (v.coins ?? Infinity);
-    return n > 0 ? { step: "k77:lack:sell", why: `${what}コインが、あと${n}足りません` } : null;
+    return n > 0 ? { step: "k77:lack:sell", why: `${what}まで、あと${n}コイン` } : null;
   };
   /** 素材が無ければ、店で食べる（必ず動画の素材が1つ手に入る）。美食家が開いていない人は名所を撮る */
   const media = (what: string) => {
@@ -843,11 +843,11 @@ function lackOf(st: StepNow, v: LackView): { step: string; chapter?: string; why
     case "k77:lack:sell":
       return v.cook && v.shop && !sellRows4(v).length ? { step: "k77:lack:pick", why: "売れるものが、手もとにありません" } : null;
     case "k77:buyRecipe":
-      return coin(cheap(v.shelf?.cook), "レシピを買う");
+      return coin(cheap(v.shelf?.cook), "レシピ");
     case "k77:trip2city":
-      return v.travel && v.travel.cities.filter((c) => c.open).length < 2 ? coin(cheap(v.shelf?.travel), "行き先を買う") : null;
+      return v.travel && v.travel.cities.filter((c) => c.open).length < 2 ? coin(cheap(v.shelf?.travel), "次の行き先") : null;
     case "k77:adoptPet":
-      return coin(v.pet?.price, "ペットを迎える");
+      return coin(v.pet?.price, "ペット");
     default:
       return null;
   }
