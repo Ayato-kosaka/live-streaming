@@ -192,7 +192,7 @@ function gateLeg({ layerOf, knownOf, waitOf }) {
   want("答え待ち・印 v4 は待たない", w(true, null, "v4"), false);
   want("答え待ち・印 v3 は待たない", w(true, null, "v3"), false);
   for (const why of ["ok", "closed", "down", "maintenance", "limit", "signin"]) want(`答え ${why}・印なしは待たない`, w(true, why, null), false);
-  /* ログインしていない人は、島の開きの答えを待つ（待たずにいまの版を作ると、Ver.4 の島と2つ作る。#409）。答えが返った・
+  /* ログインしていない人は、島の開きの答えを待つ（待たずにいまの版を作ると、Ver.4 の島と2つ作る。#410）。答えが返った・
      届かなかったら待たない */
   const g = (open, hint, openMiss = false) => waitOf({ poster: false, signedIn: false, probe: null, open, openMiss, hint });
   want("ログインしていない人・開きの答え待ち・印なしは待つ", g(null, null), true);

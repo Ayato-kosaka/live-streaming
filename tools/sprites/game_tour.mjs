@@ -82,6 +82,48 @@ export const DEVICES = [
 ];
 
 /**
+ * 一般公開の戻しのあとの書類を、物語の1つの手順の頭まで進める（前の手順は全部済んだ形）。
+ * @param {object} doc 移行した書類
+ * @param {number} now いま
+ * @param {string} chapter 章
+ * @param {string} step いまにする手順
+ * @param {{level: string, drop?: RegExp, coins?: number}} o 段（K-03 の鍵）・無くす持ち物・コイン
+ * @return {Promise<object>} 書類
+ */
+async function sideDoc(doc, now, chapter, step, o) {
+  const load = (f) => import(pathToFileURL(fromRoot(f)).href);
+  const [{ K }, L, { CHAPTER_STEPS }] = await Promise.all([load("functions/src/game/v4/k.gen.ts"), load("functions/src/game/v4/level.ts"), load("site/components/game/v4/story/aim.ts")]);
+  const t = now - 3_600_000;
+  const order = ["c1", "c2", "c3", "c4", "c5g", "c6", "c7"];
+  const story = {};
+  const intro = { done: {}, seen: {} };
+  const pass = (st) => {
+    if (!st.startsWith("k77:")) return false;
+    const ev = st.slice(4);
+    intro.done[L.introSteps().find((x) => x.ev === ev || (ev.startsWith("n:") && x.ev.startsWith("n:")))?.ev ?? ev] = t;
+    if (!ev.startsWith("n:")) intro.seen[ev] = 1;
+    return true;
+  };
+  for (const c of order.slice(0, order.indexOf(chapter))) {
+    CHAPTER_STEPS[c].forEach(pass);
+    story[c] = t;
+  }
+  const steps = CHAPTER_STEPS[chapter];
+  if (!steps.includes(step)) throw new Error(`寄り道の状態: ${chapter} に ${step} が無い`);
+  for (const st of steps.slice(0, steps.indexOf(step))) if (!pass(st) && st !== "choose") story[`${chapter}:${st}`] = t;
+  if (chapter > "c4") intro.seen.cook = L.seenCap("cook");
+  const u = K["K-03"];
+  const lv = u[o.level];
+  const open = (at) => ({ at: t, by: at });
+  const hobbies = { travel: open("level"), ...(lv >= u.cook ? { cook: open("level") } : {}), ...(chapter > "c4" ? { gourmet: open("choice") } : {}), ...(lv >= u.remaining ? { photo: open("level") } : {}), ...(lv >= u.pet ? { pet: open("level") } : {}) };
+  const bag = Object.fromEntries(Object.entries(doc.bag ?? {}).filter(([k]) => !o.drop?.test(k)));
+  return {
+    ...doc, bag, coins: o.coins ?? doc.coins, recipes: [K["K-66"].recipe, "assassins-pasta"], hobbies, intro,
+    story: { done: { ...story, ...(chapter > "c5" ? { "dish:sufllaqe": t } : {}) } }, residentXp: L.levelFloor(lv),
+  };
+}
+
+/**
  * 遊ぶ人の状態。`named: true` の状態は、`states` でその状態を名指しした場面・動画だけを回す（名指しの無い場面は回さない）。
  * `rich` は、既存の人の書類を、5つの趣味が全部開いた人に上げたもの（遊び方の図と同じ人。`play_figs.mjs` の `rich`）。
  * まだ開いていない趣味の画面は作らない（VU-24）ので、5つの趣味の画面と札は、この人で撮る
@@ -179,6 +221,42 @@ export const STATES = [
       const t = now - 3_600_000;
       const done = Object.fromEntries(["c1", "c2", "c3", "c4", "c5g", "c6", "c7", "dish:sufllaqe"].map((k) => [k, t]));
       return { ...doc, recipes: [K["K-66"].recipe], hobbies: { gourmet: { at: t, by: "choice" } }, intro: { done: {}, seen: {} }, story: { done }, residentXp: 0 };
+    },
+  },
+  /*
+   * **寄り道した人・前からの利用者**（記録 #409）。戻しのあとの人の書類を、物語の1つの手順の頭まで進め、その手順に要る物を無くす。
+   * 字だけのプレイ（`text-side-*`）が、帯の字だけでその手順を越えられるかを見る（手順×寄り道の総当たりは `story_side_selftest.mjs`）
+   */
+  {
+    id: "side-eat",
+    label: "第3話の「食べる」で、作った料理を先に売った人",
+    from: "existing",
+    named: true,
+    patch: (doc, now) => sideDoc(doc, now, "c3", "k77:eat", { level: "cook", drop: /^d:/ }),
+  },
+  {
+    id: "side-media",
+    label: "第5話の「編集所に素材を入れる」で、素材を先に売った人",
+    from: "existing",
+    named: true,
+    patch: (doc, now) => sideDoc(doc, now, "c5g", "k77:enqueue", { level: "choice", drop: /^[vf]:/ }),
+  },
+  {
+    id: "side-coins",
+    label: "第4話の「レシピを買う」で、コインが足りない人",
+    from: "existing",
+    named: true,
+    patch: (doc, now) => sideDoc(doc, now, "c4", "k77:buyRecipe", { level: "cook", coins: 100 }),
+  },
+  {
+    id: "side-pet",
+    label: "第7話の「ペットの家へ行く」で、前からペットを1匹飼っている人",
+    from: "existing",
+    named: true,
+    patch: async (doc, now) => {
+      const d = await sideDoc(doc, now, "c7", "go:petshop", { level: "pet" });
+      /* 飼える数の上限（K-48）は習熟度で上がる。上限が1匹のままの人にする */
+      return { ...d, pets: ["kuro"], xp: { ...d.xp, pet: 0 } };
     },
   },
   /*
@@ -839,6 +917,10 @@ export const VIDEOS = [
   { id: "text-recipe", label: "字だけのプレイ: 一般公開の戻しのあとの人が、チュートリアル途中でレシピを買い、帯から物語を切り替えて受け取るまで", states: ["reset"], play: true, do: [["textPlay", "recipe"]] },
   { id: "text-trip", label: "字だけのプレイ: 一般公開の戻しのあとの人が、旅先を買って受け取り、旅に出して帰って受け取るまで", states: ["reset"], play: true, do: [["textPlay", "trip"]] },
   { id: "text-dish", label: "字だけのプレイ: 美食家を選んだ人が、レシピ屋で料理を買って受け取り、料理通りで食べるまで", states: ["gourmet"], play: true, do: [["textPlay", "dish"]] },
+  { id: "text-side-eat", label: "字だけのプレイ: 作った料理を先に売った人が、第3話の「食べる」を越えるまで", states: ["side-eat"], play: true, do: [["textPlay", "side-eat"]] },
+  { id: "text-side-media", label: "字だけのプレイ: 素材を先に売った人が、第5話の「編集所に素材を入れる」を越えるまで", states: ["side-media"], play: true, do: [["textPlay", "side-media"]] },
+  { id: "text-side-coins", label: "字だけのプレイ: コインの足りない人が、第4話の「レシピを買う」を越えるまで", states: ["side-coins"], play: true, do: [["textPlay", "side-coins"]] },
+  { id: "text-side-pet", label: "字だけのプレイ: 前からペットを飼っている人が、第7話を終えるまで", states: ["side-pet"], play: true, do: [["textPlay", "side-pet"]] },
   {
     id: "continue",
     label: "既存のプレイヤーのデータから続ける（帯と目的地が出て、次の手順へ進む）",
@@ -3793,6 +3875,11 @@ export const TEXT_ROUTES = {
   trip: { label: "旅先を買って受け取り、旅に出して帰って受け取るまで", want: { kind: "trip", name: null } },
   /* (4) 美食家の料理をレシピ屋で買って受け取り、料理通りで食べるまで（2026-12-21。美食家 Lv1 で棚が空だった） */
   dish: { label: "美食家の料理をレシピ屋で買って受け取り、料理通りで食べるまで", want: { kind: "dish", name: null } },
+  /* (5) 寄り道した人・前からの利用者（記録 #409）。`past` の手順を越えたら合格 */
+  "side-eat": { label: "作った料理を先に売った人が、第3話の「食べる」を越えるまで", past: "k77:eat" },
+  "side-media": { label: "素材を先に売った人が、第5話の「編集所に素材を入れる」を越えるまで", past: "k77:enqueue" },
+  "side-coins": { label: "コインの足りない人が、第4話の「レシピを買う」を越えるまで", past: "k77:buyRecipe" },
+  "side-pet": { label: "前からペットを飼っている人が、第7話を終えるまで", goal: "c7" },
 };
 
 /**
@@ -3894,6 +3981,11 @@ async function textPlay(t, route) {
 
   const goalHit = (me) => {
     if (R.waitHint) return !!tp.waitSeen;
+    if (R.past) {
+      const now = stepNow(me);
+      if (now === R.past) tp.pastSeen = true;
+      return !!tp.pastSeen && !!now && now !== R.past;
+    }
     if (R.goal) {
       if ((me?.story?.done ?? []).includes(R.goal)) return true;
       if (!t.long && stepNow(me) === R.floor) return (tp.floorHit = true);
