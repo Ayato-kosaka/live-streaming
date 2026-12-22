@@ -48,6 +48,19 @@ export const WANT = {
 /** 輪: 強さの帯と、束の基準の大きさ */
 export const WANT_LOOP = { wind: { band: [150, 1600], db: -24 }, water: { band: [250, 2600], db: -18 }, market: { band: [80, 2200], db: -20 }, hearth: { band: [90, 4800], db: -20 } };
 
+/**
+ * スマホの内蔵スピーカーで残る大きさの線。`hz` より上だけで測り直して、`lose` dB を超えて小さくならない。足音は、同じ条件の
+ * いちばん近い水の音より `over` dB 以上大きい（桟橋・橋は水のそばに在る）。
+ * **450Hz という境は推定**（機種で違う。実機では確かめていない）
+ */
+export const SMALL = { hz: 450, lose: 6, over: 2 };
+/** `SMALL.hz` より下を切る（24dB/oct） */
+const small = (x, sr, biquad) => {
+  const a = biquad("hp", SMALL.hz, 0.54, sr);
+  const b = biquad("hp", SMALL.hz, 1.31, sr);
+  return x.map((v) => b(a(v)));
+};
+
 /** 短い区間の高さ（自分とのずれの重なりから。純音に近い音だけ） */
 export function pitch(x, sr, lo, hi) {
   let best = -Infinity;
@@ -98,7 +111,7 @@ export function look(x, sr, loud) {
 export function checkAll(load) {
   const { CUES, LOOPS } = load("cues");
   const { cueWave, loopWave } = load("bank");
-  const { loud, LOUD_MS } = load("dsp");
+  const { loud, LOUD_MS, biquad } = load("dsp");
   const { UI0 } = load("mix");
   const rows = [];
   const bad = [];
@@ -108,10 +121,11 @@ export function checkAll(load) {
     for (let v = 0; v < (d.vary ?? 1); v++) {
       const { x, sr } = cueWave(id, v);
       const m = look(x, sr, loud(x, sr, LOUD_MS) - UI0);
-      const row = { id: `${id}#${v}`, ...m };
+      const row = { id: `${id}#${v}`, ...m, small: loud(small(x, sr, biquad), sr, LOUD_MS) - UI0 };
       rows.push(row);
       if (!(Math.abs(m.ms - (w.ms ?? d.spec.ms)) <= 1)) no(row.id, `長さ ${m.ms.toFixed(1)}ms（狙い ${w.ms ?? d.spec.ms}）`);
       if (!(Math.abs(m.loud - (w.db ?? d.db)) <= 0.5)) no(row.id, `大きさ ${m.loud.toFixed(1)}dB（狙い ${w.db ?? d.db}）`);
+      if (!(m.loud - row.small <= SMALL.lose)) no(row.id, `${SMALL.hz}Hz より上だけでは ${row.small.toFixed(1)}dB（${(m.loud - row.small).toFixed(1)}dB 小さくなる。線は ${SMALL.lose}）`);
       if (!(m.peak <= -4.9)) no(row.id, `山 ${m.peak.toFixed(1)}dBFS（−4.9 まで。つまみを上げきると +3.9 されるため）`);
       if (m.clip) no(row.id, `割れ ${m.clip}`);
       if (!(m.head <= 1e-3 && m.tail <= 1e-3)) no(row.id, `始まりか終わりが 0 でない（${m.head.toFixed(4)}・${m.tail.toFixed(4)}）`);
@@ -149,7 +163,7 @@ export function checkAll(load) {
     const w = WANT_LOOP[id];
     const { x, sr } = loopWave(id);
     const m = look(x, sr, loud(x, sr) - UI0);
-    const row = { id: `loop.${id}`, ...m, share: share(x, sr, ...w.band) };
+    const row = { id: `loop.${id}`, ...m, small: loud(small(x, sr, biquad), sr) - UI0, share: share(x, sr, ...w.band) };
     /* つなぎ目: 終わりの1粒と頭の1粒の段が、ふだんの隣どうしの段の範囲に収まるか。前後 10ms の大きさの差 */
     const gap = Math.abs(x[0] - x[x.length - 1]);
     let usual = 0;
@@ -163,6 +177,10 @@ export function checkAll(load) {
     if (!(row.seam <= 1)) no(row.id, `つなぎ目の段が、ふだんの段の ${row.seam.toFixed(2)} 倍`);
     if (!(row.share >= 0.9)) no(row.id, `${w.band.join("〜")}Hz に入る強さ ${(row.share * 100).toFixed(0)}%`);
   }
+  const water = rows.find((r) => r.id === "loop.water").small;
+  for (const r of rows) {
+    if (r.id.startsWith("step.") && !(r.small >= water + SMALL.over)) no(r.id, `${SMALL.hz}Hz より上だけでは ${r.small.toFixed(1)}dB で、水（${water.toFixed(1)}dB）に埋もれる`);
+  }
   return { rows, bad };
 }
 
@@ -170,9 +188,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { rows, bad } = checkAll(world());
   if (process.argv.includes("--json")) console.log(JSON.stringify({ rows, bad }));
   else {
-    console.log("音              長さ   山dBFS  大きさ(押す=0)  中心Hz  帯の割合  高さ");
+    console.log("音              長さ   山dBFS  大きさ(押す=0)  450Hzより上  中心Hz  帯の割合  高さ");
     for (const r of rows) {
-      console.log([r.id.padEnd(15), `${r.ms.toFixed(0)}ms`.padStart(7), r.peak.toFixed(1).padStart(7), r.loud.toFixed(1).padStart(8), r.hz.toFixed(0).padStart(10), r.share ? `${(r.share * 100).toFixed(0)}%`.padStart(7) : "      -", [r.tones?.join("・"), r.glide?.join("→"), r.seam !== undefined ? `つなぎ目 ${r.seam.toFixed(2)}` : ""].filter(Boolean).join(" ")].join(" "));
+      console.log([r.id.padEnd(15), `${r.ms.toFixed(0)}ms`.padStart(7), r.peak.toFixed(1).padStart(7), r.loud.toFixed(1).padStart(8), r.small.toFixed(1).padStart(12), r.hz.toFixed(0).padStart(10), r.share ? `${(r.share * 100).toFixed(0)}%`.padStart(7) : "      -", [r.tones?.join("・"), r.glide?.join("→"), r.seam !== undefined ? `つなぎ目 ${r.seam.toFixed(2)}` : ""].filter(Boolean).join(" ")].join(" "));
     }
     console.log(bad.length ? `\n外れ ${bad.length}\n  ✕ ${bad.join("\n  ✕ ")}` : `\n${rows.length} 本とも、依頼の数に合っている`);
   }

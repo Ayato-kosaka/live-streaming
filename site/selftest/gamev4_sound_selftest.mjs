@@ -10,9 +10,12 @@
  * | 足 | 見ること |
  * | --- | --- |
  * | mouth | 押す前は音の口が0個。「島を歩く」のあとは1個で動く。何回触っても増えない |
- * | away | 裏で止まり、戻って動く。戻っても時計が進まない口は捨て、次に触ったときに作り直す |
+ * | away | 裏で止まり、戻って動く（絞りきる前に戻っても）。戻っても時計が進まない口は捨て、次に触ったときに作り直す |
+ * | call | 画面が隠れないまま端末に口を止められても（着信・Siri・目覚まし）、次に触ると鳴る。動かなければ作り直す |
+ * | net | 鳴らす側を取りに行けなくても、次に触ったときにもう1回取りに行く |
  * | off | 1回で消え、読み直しても消えたまま（口も作らない）。出すと、つまみの前の値で鳴る |
- * | one | 1回の操作で鳴るのは1つ。採集の音が勝つ。なぞっただけの指では鳴らない |
+ * | one | 1回の操作で鳴るのは1つ。採集は、体が届いた瞬間の音だけ。なぞっただけの指では鳴らない |
+ * | warm | 1回だけ鳴る音を全部、先に作る。まだ無い長い音を、鳴らす瞬間に作って画面を止めない |
  * | route | 合図の全部に答えがある。足音は主人公だけ・地面ごと・同じ1粒を続けない・遅れた足音は捨てる |
  * | wave | 作った波形の長さ・高さ・帯・大きさ・割れ・ぷつ音が、依頼の数に合う（`tools/game/sound/measure.mjs`） |
  * | memory | 持つ波形の合計が 8MB 以下（全部の効果音＋輪＋曲1つ） |
@@ -23,7 +26,7 @@
  * | score | 節の6音と長さ・ドリアの音だけ・旋律の無い小節・1秒の音数。節を鳴らした波形の高さと拍が譜面に合う |
  * | hold | 曲は切の印のあいだ何もしない。入れても軽い端末では鳴らない。間に合わない音は捨てる |
  * | small | はじめの束に入る `tap.ts` が 1KB 以内で、`engine.ts` を直に読まない。音の口を作る所が1か所だけ |
- * | film | 音つきの動画の道具が、記録から同じ音を作り、ずれを数える |
+ * | film | 音つきの動画の道具が、記録から同じ音を作り、ずれと、鳴らなかった合図を数える |
  *
  * どの足にも、守りを1つ外した写し（`CONTROLS`）がある。引数なしで全部の写しも回し、狙った足だけが落ちることを見る。
  */
@@ -33,7 +36,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { compile, SITE, SOUND, unionOf, world } from "../../tools/game/sound/load.mjs";
 import { checkAll } from "../../tools/game/sound/measure.mjs";
-import { drift, limit, mixdown } from "../../tools/game/sound/mixdown.mjs";
+import { drift, judge, limit, mixdown } from "../../tools/game/sound/mixdown.mjs";
 import { checkNotes, density, jingle, lay, tape } from "../../tools/game/sound/play.mjs";
 import { db, peak } from "../../tools/game/sound/wav.mjs";
 
@@ -71,8 +74,11 @@ class Node_ {
   }
 }
 
-/** 代わりの画面1枚。`store` を渡すと、前に残した字で始まる（読み直し） */
-function screen({ store = new Map(), mock = true, edit, stuck = false } = {}) {
+/**
+ * 代わりの画面1枚。`store` を渡すと、前に残した字で始まる（読み直し）。`stuck` は一度止まると戻らない口、`dumb` は初めの何個かの
+ * 口が動き出さない、`offline` は `engine.ts` を取りに行くのに何回失敗するか
+ */
+function screen({ store = new Map(), mock = true, edit, stuck = false, dumb = 0, offline = 0 } = {}) {
   const made = [];
   class Ctx {
     constructor() {
@@ -82,25 +88,38 @@ function screen({ store = new Map(), mock = true, edit, stuck = false } = {}) {
       this.destination = new Node_("out");
       this.started = [];
       this.stuck = stuck;
+      this.dumb = made.length < dumb;
+      this.onstatechange = null;
       made.push(this);
+    }
+    /* 本物と同じく、変わったことはあとから知らせる */
+    turn(state) {
+      if (this.state === state) return;
+      this.state = state;
+      setTimeout(() => this.onstatechange?.(), 0);
     }
     get currentTime() {
       return this.held + (this.t0 === null ? 0 : (performance.now() - this.t0) / 1000);
     }
     resume() {
-      if (this.stuck && this.held > 0) return Promise.resolve(); /* 戻ると言うだけで、動かない口 */
+      if (this.dumb || (this.stuck && this.held > 0)) return Promise.resolve(); /* 戻ると言うだけで、動かない口 */
       if (this.t0 === null) this.t0 = performance.now();
-      this.state = "running";
+      this.turn("running");
       return Promise.resolve();
     }
     suspend() {
       this.held = Math.max(1e-6, this.currentTime);
       this.t0 = null;
-      this.state = "suspended";
+      this.turn("suspended");
       return Promise.resolve();
     }
+    /** 端末が口を止める（画面は隠れない） */
+    interrupt() {
+      this.suspend();
+      this.turn("interrupted");
+    }
     close() {
-      this.state = "closed";
+      this.turn("closed");
       return Promise.resolve();
     }
     createBuffer(n, length, sampleRate) {
@@ -140,7 +159,14 @@ function screen({ store = new Map(), mock = true, edit, stuck = false } = {}) {
     location: { hostname: mock ? "127.0.0.1" : "ayato-arigato.com", search: mock ? "?gamemock=1" : "" },
     localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
   });
-  const load = world({ globals: { window, document }, edit });
+  let fail = offline;
+  const stub = {
+    get "./engine"() {
+      if (fail-- > 0) throw new Error("取りに行けない");
+      return load("engine");
+    },
+  };
+  const load = world({ globals: { window, document }, edit, stub: offline ? stub : {} });
   /** ボタンの代わり */
   const el = (cls = "", attrs = {}, text = "") => {
     const e = {
@@ -175,6 +201,11 @@ async function walkIn(o) {
   return { ...s, tap, eng: tap.sound(), act: s.load("act"), store4: s.load("store") };
 }
 const done = (s) => s.eng?.stopAll();
+/** 先に作る波形が、全部できるまで待つ */
+async function made(s) {
+  const eng = s.load("tap").sound();
+  for (let i = 0; i < 1200 && eng.peek().making; i++) await wait(25);
+}
 const names = (list) => list.map((h) => h.id.split("#")[0]);
 
 /* ======================================================= 足 */
@@ -201,9 +232,10 @@ const LEGS = {
     await wait(5);
     chime4();
     chime4(3);
-    soon4(2, 1230);
     const cancel = soon4(2, 1230);
     cancel();
+    await made(k);
+    soon4(2, 1230);
     k.press(k.el("u4-btn"));
     await wait(150);
     ok(k.made.length === 1 && names(k.heard()).join() === "cook.now1,cook.now3,cook.soon", `台所の合図: ${names(k.heard())}`);
@@ -227,7 +259,38 @@ const LEGS = {
     ok(s.made[0].state === "running", `戻って ${s.made[0].state}`);
     await wait(450);
     ok(s.eng.cue("pick") === true && s.made.length === 1, "戻ったあと鳴らない");
+    /* 絞りきる前に戻る */
+    s.hide(true);
+    await wait(10);
+    s.hide(false);
+    await wait(450);
+    ok(s.made[0].state === "running" && s.eng.cue("pick") === true, `10ms で戻ったら ${s.made[0].state}`);
+    /* 島から出た。裏と行き来しても、ほかの面で口を動かさない */
+    s.tap.leaveSound();
+    await wait(130);
+    s.hide(true);
+    s.hide(false);
+    await wait(130);
+    ok(s.made[0].state === "suspended", `島の外で、裏から戻ると ${s.made[0].state}`);
     done(s);
+    /* 台所だけで開いた口（島に入ったと知らされていない）も同じ */
+    const k = screen({ edit });
+    const { chime4, unlockChime4 } = k.load("../screens/place/chime4");
+    unlockChime4();
+    await wait(5);
+    k.hide(true);
+    await wait(10);
+    k.hide(false);
+    await wait(450);
+    chime4(4);
+    ok(k.made.length === 1 && k.made[0].state === "running" && names(k.heard()).join() === "cook.now4", `台所で、裏へ 10ms 回して戻ると ${k.made[0].state}・${names(k.heard())}`);
+    /* 島を出た直後に、台所の合図の口を開く */
+    k.load("tap").leaveSound();
+    await wait(30);
+    unlockChime4();
+    await wait(130);
+    ok(k.made[0].state === "running", `島を出た直後に開いた口が ${k.made[0].state}`);
+    k.load("tap").sound()?.stopAll();
     /* 戻っても動かない口 */
     const d = await walkIn({ edit, stuck: true });
     d.hide(true);
@@ -239,6 +302,76 @@ const LEGS = {
     await wait(5);
     ok(d.made.length === 2 && d.made[1].state === "running" && d.eng.cue("pick") === true, "次に触っても、口を作り直さない");
     done(d);
+  },
+
+  async call(ok, edit) {
+    const s = await walkIn({ edit });
+    const tap = () => s.document.fire("pointerup", { target: s.el() });
+    tap();
+    ok(s.document.count() === 6, `動いているのに、口を開く聞き手が残っている（${s.document.count()}）`);
+    s.made[0].interrupt();
+    await wait(5);
+    ok(s.eng.cue("pick") === false, "止められた口で鳴ったことになった");
+    tap();
+    await wait(5);
+    ok(s.made.length === 1 && s.made[0].state === "running" && s.eng.cue("pick") === true, `止められたあとに触っても ${s.made[0].state}`);
+    /* 端末が自分で戻したときは、そのまま */
+    s.made[0].interrupt();
+    await wait(5);
+    s.made[0].resume();
+    await wait(5);
+    ok(s.eng.cue("get") === true && s.made.length === 1, "端末が戻した口で鳴らない");
+    done(s);
+    /* 触っても動かない口は、作り直す */
+    const d = await walkIn({ edit, stuck: true });
+    d.document.fire("pointerup", { target: d.el() });
+    d.made[0].interrupt();
+    await wait(5);
+    d.document.fire("pointerup", { target: d.el() });
+    await wait(350);
+    ok(d.made[0].state === "closed", `触っても動かない口を捨てていない（${d.made[0].state}）`);
+    d.document.fire("pointerup", { target: d.el() });
+    await wait(5);
+    ok(d.made.length === 2 && d.eng.cue("pick") === true, "作り直した口で鳴らない");
+    done(d);
+    /* 作ったのに動き出さない口 */
+    const n = await walkIn({ edit, dumb: 1 });
+    await wait(2050);
+    n.document.fire("pointerup", { target: n.el() });
+    await wait(5);
+    ok(n.made[0].state === "closed" && n.made.length === 2 && n.eng.cue("pick") === true, `動き出さない口のままになる（${n.made.map((m) => m.state)}）`);
+    done(n);
+  },
+
+  async net(ok, edit) {
+    const b = screen({ edit });
+    b.load("tap").openSound();
+    b.hide(true);
+    await wait(130);
+    ok(b.made[0].state === "suspended", `取りに行っているあいだに裏へ回ると ${b.made[0].state}`);
+    b.load("tap").sound()?.stopAll();
+    const s = await walkIn({ edit, offline: 2 });
+    ok(s.eng === null && s.made[0].state === "running", "取りに行けないときの様子が違う");
+    for (let i = 0; i < 2; i++) {
+      s.document.fire("pointerup", { target: s.el() });
+      await wait(5);
+    }
+    ok(s.made.length === 1 && s.tap.sound()?.cue("pick") === true, "取りに行けなかったあと、触っても鳴らない");
+    s.document.fire("pointerup", { target: s.el() });
+    ok(s.document.count() === 6, "揃ったのに、口を開く聞き手が残っている");
+    s.tap.sound()?.stopAll();
+  },
+
+  async warm(ok, edit) {
+    const s = await walkIn({ edit });
+    ok(s.eng.cue("bus.go") === false && s.made[0].started.length === 0, "まだ無い長い音を、鳴らす瞬間に作った");
+    ok(s.eng.cue("cook.now6") === true, "まだ無い短い音が鳴らない");
+    await made(s);
+    const { CUES, rateOf } = s.load("cues");
+    const want = Object.values(CUES).reduce((n, d) => n + (d.vary ?? 1) * Math.round((d.spec.ms / 1000) * rateOf(d)) * 4, 0);
+    ok(s.eng.peek().bytes === want, `先に作った量 ${s.eng.peek().bytes}（表の全部は ${want}）`);
+    ok(s.eng.cue("bus.go") === true, "できたあとも、長い音が鳴らない");
+    done(s);
   },
 
   async off(ok, edit) {
@@ -267,6 +400,7 @@ const LEGS = {
 
   async one(ok, edit) {
     const s = await walkIn({ edit });
+    await made(s);
     const take = async (f) => {
       await wait(75);
       const n = s.all().length;
@@ -283,7 +417,20 @@ const LEGS = {
     is(await take(() => s.press(s.el("", { "data-snd": "none" }))), [], "鳴らさないと書いたボタン");
     is(await take(() => s.press(s.el("u4-btn"), { dx: 9 })), [], "9px なぞった指");
     is(await take(() => s.press(s.el("u4-btn"), { key: true })), ["ui.decide"], "キーボード");
-    is(await take(() => { s.press(s.el("play-act")); s.act.emit({ id: "press" }); s.act.emit({ id: "shake1" }); }), ["shake"], "採集のボタン");
+    is(await take(() => { s.press(s.el("play-act")); s.act.emit({ id: "press" }); }), ["ui.decide"], "島の決めるボタン（話す・入る）");
+    /* 採集のボタン。時刻は、体の動きの表（揺するは 210ms と 450ms が山、掘るは 240ms で沈む、拾うは 120ms で届く）のとおりに置く */
+    for (const [verb, at] of [["shake", [["shake1", 210], ["shake2", 450]]], ["dig", [["dig1", 240]]], ["pick", [["pick", 120]]]]) {
+      await wait(75);
+      const n = s.all().length;
+      const t0 = performance.now();
+      s.press(s.el("play-act"));
+      s.act.emit({ id: "press", verb });
+      for (const [id, ms] of at) {
+        await wait(ms - (performance.now() - t0));
+        s.act.emit({ id });
+      }
+      is(names(s.all().slice(n).filter((h) => h.ev === "cue")), at.map(() => verb), `採集のボタン（${verb}）`);
+    }
     is(await take(() => { s.press(s.el("u4-btn")); s.act.emit({ id: "coin", n: 4 }); }), ["coin", "coin"], "売るボタンと硬貨");
     is(await take(() => { s.act.emit({ id: "get" }); s.act.emit({ id: "first" }); }), ["first"], "初めての品");
     is(await take(() => { s.press(s.el("u4-btn")); s.press(s.el("u4-btn")); }), ["ui.decide"], "続けて2回");
@@ -351,8 +498,9 @@ const LEGS = {
     ok(mb <= 8, `合計 ${mb.toFixed(2)}MB`);
     /* 数え方が、本当に持つ量と合っているか */
     const s = await walkIn({ edit });
+    const was = s.eng.peek().bytes;
     s.eng.cue("get");
-    ok(Math.abs(s.eng.peek().bytes / (CUES.get.spec.ms * 44.1 * 4) - 1) < 0.01, `持っている量の数え方が違う（${s.eng.peek().bytes}）`);
+    ok(Math.abs((s.eng.peek().bytes - was) / (CUES.get.spec.ms * 44.1 * 4) - 1) < 0.01, `持っている量の数え方が違う（${s.eng.peek().bytes}）`);
     done(s);
   },
 
@@ -360,6 +508,7 @@ const LEGS = {
     for (const [lite, cap] of [[0, 16], [2, 8]]) {
       const store = new Map(lite ? [["gi-walk-lite", JSON.stringify({ lv: lite, t: Date.now() })]] : []);
       const s = await walkIn({ edit, store });
+      await made(s); /* 作りながら鳴らすと、遅い箱では、数える前に短い音が終わる */
       s.eng.cue("bird");
       for (let i = 0; i < 3; i++) s.eng.cue("step.snow");
       for (let i = 0; i < cap - 4; i++) s.eng.cue("land");
@@ -416,7 +565,7 @@ const LEGS = {
     const s = await walkIn({ edit });
     s.eng.loop("wind", 1, 0);
     ok(s.eng.peek().voices.length === 0, "輪を、その場で作って画面を止めた");
-    for (let i = 0; i < 80 && !s.eng.peek().voices.includes("wind"); i++) {
+    for (let i = 0; i < 300 && !s.eng.peek().voices.includes("wind"); i++) {
       await wait(50);
       s.eng.loop("wind", 1, 0);
     }
@@ -595,7 +744,21 @@ const LEGS = {
     NUM.film = `合図と音のずれ（代わりの口で）: 足音 中央 ${d.step.mid?.toFixed(1)}ms・最大 ${d.step.max?.toFixed(1)}ms`;
     ok(d.step.got === 4 && d.step.mid <= 20, `足音のずれ ${JSON.stringify(d.step)}`);
     const off = drift({ snd: log.snd, act: act.map((e) => ({ ...e, at: e.at - 30 })) });
-    ok(off.step.mid > 20, "30ms ずらした記録を、ずれと言わない");
+    ok(off.step.mid > 20 && judge(off).length > 0, "30ms ずらした記録を、ずれと言わない");
+    ok(judge(d).length === 0, `合っている記録で落ちる: ${judge(d)}`);
+    /* 鳴らなかった足音。1つも鳴らないときも、隣の1歩が鳴っているときも見つける */
+    const none = drift({ snd: log.snd.filter((h) => !h.id.startsWith("step.")), act });
+    ok(none.step.miss === 4 && judge(none).length > 0, `足音が1つも無い記録で合格になる: ${JSON.stringify(none.step)}`);
+    const three = [0, 300, 600].map((at) => ({ id: "step", at }));
+    const cue = (id, t) => ({ ev: "cue", id, bus: "near", t });
+    const gap = drift({ snd: [cue("step.snow#0", 1), cue("step.snow#1", 601)], act: three });
+    ok(gap.step.miss === 1 && judge(gap).length > 0, `1歩だけ抜けた記録で合格になる: ${JSON.stringify(gap.step)}`);
+    const far = drift({ snd: three.map((e) => cue("step.snow#0", e.at + 450)), act: three.slice(0, 1) });
+    ok(far.step.miss === 1 && far.step.extra === 3 && judge(far).length > 0, `450ms ずれた音を黙って除く: ${JSON.stringify(far.step)}`);
+    const calm = drift({ snd: [{ ev: "master", id: "master", t: -10, v: 0 }], act: [...three, { id: "press", at: 5 }] });
+    ok(judge(calm).length === 0, `消しているあいだの合図を、鳴らなかったと言う: ${judge(calm)}`);
+    const take = drift({ snd: [], act: [{ id: "press", at: 0, verb: "dig" }] });
+    ok(judge(take).length === 0 && judge(drift({ snd: [], act: [{ id: "press", at: 0 }] })).length > 0, "押した合図の数え方が違う");
     done(s);
   },
 };
@@ -610,6 +773,12 @@ const sub = (file, a, b) => (f, src) => {
 const CONTROLS = {
   eager: { leg: "mouth", edit: sub("/tap.ts", "let ac: AudioContext | null = null;", "let ac: AudioContext | null = new window.AudioContext();") },
   norest: { leg: "away", edit: sub("/engine.ts", "  hidden = true;\n", "") },
+  rewind: { leg: "away", edit: sub("/engine.ts", "  if (sleep) clearTimeout(sleep);\n  sleep = null;\n  asleep = false;", "  asleep = false;") },
+  deaf: { leg: "call", edit: sub("/engine.ts", '&& !asleep) onLost();', '&& !asleep) void 0;') },
+  once: { leg: "net", edit: sub("/tap.ts", "eng && ac?.state", "ac?.state") },
+  freeze: { leg: "warm", edit: sub("/bank.ts", "const ON_SPOT_MS = 500;", "const ON_SPOT_MS = 1e9;") },
+  double: { leg: "one", edit: sub("/route.ts", "return e.verb ? [] :", "return") },
+  muffled: { leg: "wave", edit: sub("/cues.ts", "ms: 80, a: 1, tau: 20, g: 1 }", "ms: 80, a: 1, tau: 20, g: 0 }") },
   forget: { leg: "off", edit: sub("/store.ts", "window.localStorage.setItem(storeKey(KEY), JSON.stringify(now));", "") },
   both: { leg: "one", edit: sub("/engine.ts", "if (rank && now - last.t < ONE_MS) {", "if (rank && now - last.t < 0) {") },
   same: { leg: "route", edit: sub("/engine.ts", "if (n > 1 && k === was) k = (k + 1) % n;", "if (n > 1) k = 0;") },

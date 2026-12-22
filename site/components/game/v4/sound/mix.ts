@@ -52,6 +52,8 @@ export const SLIP_PX = 8;
 export const FADE = { hide: 80, hush: 300, back: 600 } as const;
 /** 戻ってからこれだけたっても音の時計が進まなければ、次に触ったときに口を作り直す（ミリ秒） */
 export const REVIVE_MS = 300;
+/** 作ったばかりの口が、これだけ待っても動き出さなければ、次に触ったときに作り直す（ミリ秒。遅い端末の動き出しを待つ） */
+export const START_MS = 2000;
 /** 島を見わたしているあいだのまわりの音 */
 export const FAR_VIEW = { db: -8, hz: 900, ms: 400 } as const;
 

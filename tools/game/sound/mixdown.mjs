@@ -12,10 +12,13 @@
  * - `zero` が分からないときは、撮り始めに画面を1コマ真っ白にして、その時刻を `flash` に書き、`--flash` を付ける。
  *   動画の中の白いコマを探して合わせる
  * - 音は島と同じ波形（`bank.ts`）・同じ束の大きさ・同じ出口の押さえ（`mix.ts` の `LIMIT`）で重ねる。端末のスピーカーの癖は入らない
- * - ずれの表は、着地の合図（`__act` の `step`）と足音、押した合図（`press`）と押す音を、時刻の近いものどうしで比べる。
- *   端末が音を出すまでの遅れ（出口の遅れ）は、記録に入らないので含まない
+ * - ずれの表は、着地の合図（`__act` の `step`）と足音、押した合図（`press`）と押す音を、時刻の近いものから1対1で組にして比べる。
+ *   150ms の中に相手の音が無い合図は「鳴らなかった」、合図の無い足音は「余り」として数える。消している・裏・動画のあいだの合図と、
+ *   採集のボタン（`verb` つきの `press`。わざと鳴らさない）は数えない
+ * - 端末が音を出すまでの遅れ（出口の遅れ）は、記録に入らないので含まない
  *
- * 終了コード 0=書いた・ずれも線の中 / 1=ずれが線を超えた（足音の中央 20ms・押す音の中央 30ms）か割れた / 2=記録が読めない
+ * 終了コード 0=書いた・合図の全部に音があり、ずれも線の中 / 1=鳴らなかった合図か、合図の無い足音がある・ずれが線を超えた
+ * （足音の中央 20ms・押す音の中央 30ms）・割れた / 2=記録が読めない
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, unlinkSync } from "node:fs";
@@ -27,6 +30,8 @@ import { db, lufs, peak, writeWav } from "./wav.mjs";
 const SR = 44100;
 /** 合格の線（ミリ秒。`docs/island-game-v4-screens.md` 17章） */
 export const LINE = { step: 20, press: 30 };
+/** 合図と音を組にする幅（ミリ秒）。歩く1歩は約 300ms なので、隣の1歩の音を取らない半分まで */
+const PAIR_MS = 150;
 
 /** 折れ線の値（記録の「何秒かけてどこへ」を、時刻ごとの大きさにする） */
 function curve(points, first) {
@@ -137,15 +142,51 @@ export function mixdown(load, log) {
   return { ch: out, raw, skipped };
 }
 
-/** 合図と音のずれ（ミリ秒）。合図1つに、いちばん近い音を1つ */
+/**
+ * 合図と音のずれ（ミリ秒）。近いものから1対1で組にする
+ * @param {{snd: object[], act?: object[]}} log 記録
+ * @return {{step: object, press: object}} `all` 合図の数・`got` 組になった数・`miss` 鳴らなかった合図・`extra` 合図の無い音・`mid` `max` ずれ
+ */
 export function drift(log) {
+  const master = log.snd.filter((h) => h.ev === "master");
+  const mute = (t) => master.filter((h) => h.t <= t).at(-1)?.v === 0;
   const row = (act, is) => {
-    const a = (log.act ?? []).filter((e) => e.id === act && typeof e.at === "number" && (act !== "step" || !e.who || e.who === "me"));
+    const a = (log.act ?? []).filter((e) => e.id === act && typeof e.at === "number" && !e.verb && (act !== "step" || !e.who || e.who === "me") && !mute(e.at));
     const s = log.snd.filter((h) => h.ev === "cue" && is(h.id)).map((h) => h.t);
-    const d = a.map((e) => Math.min(...s.map((t) => Math.abs(t - e.at)))).filter((v) => v < 400).sort((x, y) => x - y);
-    return { all: a.length, got: d.length, mid: d.length ? d[Math.floor(d.length / 2)] : null, max: d.at(-1) ?? null };
+    const pairs = a.flatMap((e, i) => s.map((t, k) => [Math.abs(t - e.at), i, k])).filter(([d]) => d <= PAIR_MS).sort((x, y) => x[0] - y[0]);
+    const usedA = new Set();
+    const usedS = new Set();
+    const d = [];
+    for (const [v, i, k] of pairs) {
+      if (usedA.has(i) || usedS.has(k)) continue;
+      usedA.add(i);
+      usedS.add(k);
+      d.push(v);
+    }
+    return { all: a.length, got: d.length, miss: a.length - d.length, extra: s.length - d.length, mid: d.length ? d[Math.floor(d.length / 2)] : null, max: d.at(-1) ?? null };
   };
-  return { step: row("step", (id) => id.startsWith("step.")), press: row("press", (id) => id.startsWith("ui.") || /^(shake|dig|pick)/.test(id)) };
+  return {
+    step: row("step", (id) => id.startsWith("step.")),
+    /* 同じ瞬間に強い音（硬貨・断り・料理・扉）が来た押す音は、そちらに譲る */
+    press: row("press", (id) => /^(ui|cook|door)\.|^(bus\.door|coin|deny|get|first)/.test(id)),
+  };
+}
+
+/**
+ * 合格しない理由（無ければ空）
+ * @param {ReturnType<typeof drift>} d ずれの表
+ * @param {number} clip 割れの数
+ * @return {string[]} 理由
+ */
+export function judge(d, clip = 0) {
+  const why = [];
+  if (clip) why.push(`割れ ${clip}`);
+  if (d.step.miss) why.push(`鳴らなかった足音 ${d.step.miss}（着地の合図 ${d.step.all}）`);
+  if (d.step.extra) why.push(`着地の合図の無い足音 ${d.step.extra}`);
+  if (d.press.miss) why.push(`鳴らなかった押す音 ${d.press.miss}（押した合図 ${d.press.all}）`);
+  if ((d.step.mid ?? 0) > LINE.step) why.push(`足音のずれの中央 ${d.step.mid.toFixed(1)}ms`);
+  if ((d.press.mid ?? 0) > LINE.press) why.push(`押す音のずれの中央 ${d.press.mid.toFixed(1)}ms`);
+  return why;
 }
 
 /** 動画の中の、最初の白いコマの秒 */
@@ -196,12 +237,14 @@ function main() {
     unlinkSync(wav);
   }
   const d = drift(log);
-  const say = (r) => (r.got ? `中央 ${r.mid.toFixed(1)}ms・最大 ${r.max.toFixed(1)}ms（${r.got}/${r.all}）` : `比べる合図が無い（${r.all}）`);
+  const say = (r) => (r.got ? `中央 ${r.mid.toFixed(1)}ms・最大 ${r.max.toFixed(1)}ms（${r.got}/${r.all}）` : r.all ? `1つも鳴っていない（0/${r.all}）` : "合図が無い（確かめていない）");
   console.log(`書いた: ${out}`);
   console.log(`山 ${db(Math.max(...ch.map(peak))).toFixed(1)}dBFS（押さえる前 ${raw.toFixed(1)}）・${lufs(ch, SR, load("dsp").kWeight).toFixed(1)} LUFS・割れ ${clip}`);
   console.log(`着地と足音のずれ: ${say(d.step)}（線は中央 ${LINE.step}ms）`);
   console.log(`押した合図と音のずれ: ${say(d.press)}（線は中央 ${LINE.press}ms）`);
   if (skipped.length) console.log(`鳴らせなかった記録: ${[...new Set(skipped)].join("・")}`);
-  process.exit(clip || (d.step.mid ?? 0) > LINE.step || (d.press.mid ?? 0) > LINE.press ? 1 : 0);
+  const why = judge(d, clip);
+  if (why.length) console.log(`✕ ${why.join("\n✕ ")}`);
+  process.exit(why.length ? 1 : 0);
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) main();

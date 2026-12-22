@@ -6,7 +6,8 @@
  *     export type { ActEvent, ActId, Ground } from "../act/bus";
  *     export { emit, on } from "../act/bus";
  *
- * それまでは、同じ型・同じ形の小さい口をここに置き、音の側と自己テストがこれで動く。
+ * それまでは、同じ型・同じ形の小さい口をここに置き、音の側と自己テストがこれで動く。`verb` の1欄だけは、音の側から足した
+ * （`bus.ts` の型にも要る。無いまま替えると `route.ts` の型が通らないので、気づける）。
  * 音は合図を**聞くだけ**で、自分からは出さない。ほかの担当は音を直接鳴らさず、合図だけを出す（決定の記録 0118）。
  */
 
@@ -29,6 +30,8 @@ export type ActEvent = {
   slot?: number;
   n?: number;
   door?: "wood" | "bell" | "shutter" | "bus";
+  /** `press` だけに付ける。押したら採集の体の動きが始まるときの、その動き。採らずに画面が開くとき（ログインなど）は付けない */
+  verb?: "shake" | "dig" | "pick";
 };
 
 const ears = new Set<(e: ActEvent) => void>();

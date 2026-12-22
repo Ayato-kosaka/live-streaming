@@ -30,8 +30,12 @@ const SAY = { bus: "voice", db: LEVEL.voice, jit: [0.98, 1.03] } as const;
 const WOOD: NonNullable<Extract<Part, { k: "tone" }>["h"]> = [[1, 1], [2.7, 0.22, 0.45]];
 /** 木の鍵盤の倍音 */
 const MALLET: typeof WOOD = [[1, 1], [3.95, 0.16, 0.35]];
+/** 低い断りの音の倍音。高さは低いまま、スマホのスピーカーに残る所（600Hz〜1kHz）を持たせる */
+const LOW: typeof WOOD = [[1, 1], [2, 0.7], [3, 0.6], [4, 0.5], [5, 0.3]];
+/** 木の扉が閉まる鳴りの倍音 */
+const THUD: typeof WOOD = [[1, 1], [2.1, 0.7], [4.3, 0.9, 0.7], [6.2, 0.6, 0.6]];
 /** 声の倍音 */
-const THROAT: typeof WOOD = [[1, 1], [2, 0.5], [3, 0.22], [4, 0.1]];
+const THROAT: typeof WOOD = [[1, 1], [2, 0.65], [3, 0.6], [4, 0.5], [5, 0.32], [6, 0.16]];
 
 /** コンロの合図: 1台目から順に高くなる、5度の2音（`docs/island-game-v4-screens.md` 17章） */
 const stove = (hz: number): CueDef => ({
@@ -94,8 +98,9 @@ const CUES_ = {
       parts: [
         { k: "tone", hz: 160, loose: 0.03, a: 1.5, tau: 30 },
         { k: "tone", hz: 320, loose: 0.03, a: 1.2, tau: 24, g: 0.75 },
-        /* 小さいスピーカーは 160Hz をほとんど出せない。叩いた瞬間だけ高いほうを足して、板だと分かるようにする */
-        { k: "tone", hz: 1100, loose: 0.03, ms: 30, a: 0.6, tau: 5, g: 0.35 },
+        /* 板の鳴りの上のほう。スマホのスピーカーで残るのはここだけなので、水のそばの桟橋でも水に負けない量にする */
+        { k: "tone", hz: 640, loose: 0.03, ms: 80, a: 1, tau: 20, g: 1 },
+        { k: "tone", hz: 1100, loose: 0.03, ms: 50, a: 0.6, tau: 11, g: 1.05 },
       ],
     },
   },
@@ -141,8 +146,8 @@ const CUES_ = {
     spec: {
       ms: 90,
       parts: [
-        { k: "tone", hz: [240, 200], a: 2, tau: 18, h: [[1, 1], [2, 0.35]] },
-        { k: "grains", n: 7, band: [900, 3200], len: [5, 9], a: 1, tau: 30, g: 0.8 },
+        { k: "tone", hz: [240, 200], a: 2, tau: 18, h: [[1, 1], [2, 0.5], [3, 0.45], [4, 0.25]] },
+        { k: "grains", n: 7, band: [900, 3200], len: [5, 9], a: 1, tau: 30, g: 1.1 },
       ],
     },
   },
@@ -173,8 +178,8 @@ const CUES_ = {
     spec: {
       ms: 90,
       parts: [
-        { k: "tone", hz: 200, ms: 48, a: 3, tau: 18, h: [[1, 1], [2, 0.6], [3, 0.35]] },
-        { k: "tone", hz: 160, at: 42, a: 3, tau: 18, h: [[1, 1], [2, 0.6], [3, 0.35]] },
+        { k: "tone", hz: 200, ms: 48, a: 3, tau: 18, h: LOW },
+        { k: "tone", hz: 160, at: 42, a: 3, tau: 18, h: LOW },
       ],
     },
   },
@@ -282,7 +287,7 @@ const CUES_ = {
       parts: [
         { k: "tone", hz: 1900, ms: 30, a: 0.6, tau: 5, g: 0.5 },
         { k: "tone", hz: [210, 260], at: 40, ms: 160, a: 40, tau: 90, g: 0.25, h: [[1, 1], [2, 0.8], [3, 0.7], [5, 0.35]] },
-        { k: "tone", hz: 140, at: 215, a: 2, tau: 32, h: [[1, 1], [2.1, 0.6], [4.3, 0.25, 0.5]] },
+        { k: "tone", hz: 140, at: 215, a: 2, tau: 32, h: THUD },
       ],
     },
   },
@@ -294,7 +299,7 @@ const CUES_ = {
       ms: 900,
       parts: [
         { k: "tone", hz: 1900, ms: 30, a: 0.6, tau: 5, g: 0.4 },
-        { k: "tone", hz: 140, at: 60, ms: 160, a: 2, tau: 32, g: 0.7, h: [[1, 1], [2.1, 0.6], [4.3, 0.25, 0.5]] },
+        { k: "tone", hz: 140, at: 60, ms: 160, a: 2, tau: 32, g: 0.7, h: THUD },
         { k: "tone", hz: NOTE.A6, at: 110, ms: 500, a: 1.5, tau: 150, g: 0.6, h: [[1, 1], [2.76, 0.3, 0.5]] },
         { k: "tone", hz: NOTE.D6 * 2, at: 250, a: 1.5, tau: 170, g: 0.45, h: [[1, 1], [2.76, 0.2, 0.5]] },
       ],
@@ -318,8 +323,8 @@ const CUES_ = {
     spec: {
       ms: 1700,
       parts: [
-        { k: "tone", hz: [[0, 62], [0.35, 74], [1, 118]], a: 220, tau: 1100, h: [[1, 0.8], [2, 1], [3, 0.8], [4, 0.6], [6, 0.35], [8, 0.18]] },
-        { k: "noise", band: [200, 900], a: 260, tau: 800, am: [11, 0.4], g: 0.5 },
+        { k: "tone", hz: [[0, 62], [0.35, 74], [1, 118]], a: 220, tau: 1100, h: [[1, 0.8], [2, 1], [3, 0.8], [4, 0.7], [6, 0.7], [8, 0.7], [10, 0.5], [13, 0.3]] },
+        { k: "noise", band: [300, 1500], a: 260, tau: 800, am: [11, 0.4], g: 1 },
       ],
     },
   },
@@ -373,7 +378,7 @@ const LOOPS_ = {
   hearth: {
     bus: "amb",
     db: -20,
-    spec: { ms: 5000, loop: true, seed: 41, parts: [{ k: "noise", band: [120, 500], am: [0.6, 0.4] }, { k: "grains", n: 34, band: [1200, 4200], len: [3, 8], g: 0.5 }] },
+    spec: { ms: 5000, loop: true, seed: 41, parts: [{ k: "noise", band: [120, 700], am: [0.6, 0.4] }, { k: "grains", n: 34, band: [1200, 4200], len: [3, 8], g: 0.5 }] },
   },
 } satisfies Record<string, CueDef>;
 export type LoopId = keyof typeof LOOPS_;

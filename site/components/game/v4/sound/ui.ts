@@ -3,7 +3,7 @@
  *
  * - 型は4つ: 押す・決める・閉じる・断る。`data-snd="press|decide|close|deny|none"` を付ければ、それが勝つ
  * - 指が 8px より動いたら、なぞっただけなので鳴らさない。キーボードの Enter・Space は click で受ける
- * - 島の「決めるボタン」（`.play-act`）は、ここでは鳴らさない。押した合図（`press`・`shake1` ほか）が鳴らす。採集の音が勝つ
+ * - 島の「決めるボタン」（`.play-act`）は、ここでは鳴らさない。合図が鳴らす（ふだんは `press`、採集は体が届いた瞬間の `shake1` ほか）
  */
 import type { CueId } from "./cues";
 import { ONE_MS, SLIP_PX } from "./mix";

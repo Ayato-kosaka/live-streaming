@@ -10,8 +10,7 @@ import type { CueId } from "./cues";
 export type Play = { id: CueId; gain?: number; rate?: number; pan?: number; delay?: number };
 
 /** 1つの合図に1つの音で済むもの。null は鳴らさない（理由は右） */
-const PLAIN: Readonly<Record<Exclude<ActId, "step" | "talkLine" | "coin" | "open" | "close" | "busOut">, CueId | null>> = {
-  press: "ui.decide",
+const PLAIN: Readonly<Record<Exclude<ActId, "press" | "step" | "talkLine" | "coin" | "open" | "close" | "busOut">, CueId | null>> = {
   shake1: "shake",
   shake2: "shake",
   dig1: "dig",
@@ -80,6 +79,10 @@ let left = false;
  */
 export function routeOf(e: ActEvent): Play[] {
   switch (e.id) {
+    /* 採集のボタンは、押す音を鳴らさない。葉や土の音は、体が対象に届く 0.1〜0.3 秒あとに来るので、重なった音を1つにする決まり
+       （60ms）では消せず、1回押して2つ鳴る。返事は、体が動くことと、届いた瞬間の音でする */
+    case "press":
+      return e.verb ? [] : [{ id: "ui.decide" }];
     case "step": {
       if (e.who && e.who !== "me") return []; // 足音は主人公だけ
       left = !left;

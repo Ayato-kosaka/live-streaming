@@ -15,7 +15,7 @@ import { mockFlagOf } from "../../local";
 import { on, type ActEvent } from "./act";
 import { Bank } from "./bank";
 import { CUES, LOOPS, type CueId, type LoopId } from "./cues";
-import { amp, BUSES, FADE, FAR_VIEW, KIND_BUS, LIMIT, LIMIT_TRIM, ONE_MS, PLAY_MUSIC, REVIVE_MS, VOICES, volGain, type Bus } from "./mix";
+import { amp, BUSES, FADE, FAR_VIEW, KIND_BUS, LIMIT, LIMIT_TRIM, ONE_MS, PLAY_MUSIC, REVIVE_MS, START_MS, VOICES, volGain, type Bus } from "./mix";
 import { routeOf } from "./route";
 import { onSound, soundNow, type Kind } from "./store";
 import { hands, UI_CUE } from "./ui";
@@ -39,8 +39,12 @@ let g: Graph | null = null;
 let bank: Bank | null = null;
 let voices: Voice[] = [];
 let onDead: () => void = () => {};
-let onIsle = false;
+let onLost: () => void = () => {};
 let hidden = false;
+/** 島から出た（台所の合図だけで口を開いたときは、出たことにしない） */
+let out = false;
+/** こちらから止めている（裏・消した・島から出た）。端末に止められたのと見分ける */
+let asleep = false;
 let hushed = false;
 let wired: (() => void)[] = [];
 let offHands: (() => void) | null = null;
@@ -107,27 +111,57 @@ function level(ms: number): void {
 function rest(ms: number): void {
   level(ms);
   if (sleep) clearTimeout(sleep);
+  asleep = true;
   sleep = setTimeout(() => {
     sleep = null;
-    if (g && (hidden || soundNow().off || !onIsle)) void g.ac.suspend().catch(() => {});
+    if (g) void g.ac.suspend().catch(() => {});
   }, ms + 10);
+}
+/** 止めるのをやめる。絞っている途中で戻ったときに、残った時計があとから止めないように消す */
+function wake(): void {
+  if (sleep) clearTimeout(sleep);
+  sleep = null;
+  asleep = false;
+}
+/** 少し待って、音の時計が進んでいなければ口を捨てる（次に触ったときに作り直す） */
+function check(mine: Graph): void {
+  const from = mine.ac.currentTime;
+  setTimeout(
+    () => {
+      if (asleep || g !== mine) return;
+      if (mine.ac.state === "running" && mine.ac.currentTime > from) return;
+      drop();
+      g = null;
+      onDead();
+    },
+    from > 0 ? REVIVE_MS : START_MS,
+  );
 }
 
 /**
  * 鳴らす口をつなぐ（`tap.ts` が、人が触った操作の中で呼ぶ。同じ口なら何もしない）
  * @param ac 音の口
  * @param dead 口が死んでいるときに呼ぶ（次に触ったときに作り直す）
- * @param isle 島にいるか
+ * @param lost 口が端末に止められたときに呼ぶ（次に触ったときに、もう1回動かす）
+ * @param isle_ 島にいるか
  */
-export function start(ac: AudioContext, dead: () => void, isle_: boolean): void {
+export function start(ac: AudioContext, dead: () => void, lost: () => void, isle_: boolean): void {
   onDead = dead;
+  onLost = lost;
   if (g?.ac !== ac) {
     drop();
     g = build(ac);
     if (bank) bank.use(ac);
     else bank = new Bank(ac);
     volumes(0);
+    /* 着信・Siri・目覚ましは、画面を隠さないまま口を止めることがある（iPhone の interrupted。戻るかは端末しだい） */
+    ac.onstatechange = () => {
+      if (g?.ac === ac && ac.state !== "running" && !asleep) onLost();
+    };
   }
+  out = false;
+  wake();
+  if (ac.state !== "running") check(g);
   level(20);
   if (!wired.length) {
     document.addEventListener("visibilitychange", seen);
@@ -146,14 +180,17 @@ export function start(ac: AudioContext, dead: () => void, isle_: boolean): void 
   /* 島の外（台所の合図だけ）で開いたときは、押す音の聞き手を置かない */
   if (isle_) isle(true);
   bank?.warm();
+  /* 取りに行っているあいだに裏へ回っていたら、聞き手がまだ無かったので、ここで止める */
+  if (document.visibilityState === "hidden") away();
 }
 
 /** 島に入った・出た。出たら、押す音もまわりの音も止める（表紙やほかの面で鳴らさない） */
 export function isle(on_: boolean): void {
-  onIsle = on_;
+  out = !on_;
   if (on_) {
     offHands ??= hands(document, (k) => cue(UI_CUE[k], {}, k === "deny" ? 2 : 1));
     if (g && open()) {
+      wake();
       if (g.ac.state !== "running") void g.ac.resume().catch(() => {});
       level(20);
     }
@@ -185,18 +222,11 @@ function seen(): void {
   if (document.visibilityState === "hidden") return away();
   if (!hidden) return;
   hidden = false;
-  if (!g || soundNow().off) return;
-  const mine = g;
-  const from = mine.ac.currentTime;
-  void mine.ac.resume().catch(() => {});
+  if (!g || soundNow().off || out) return;
+  wake();
+  void g.ac.resume().catch(() => {});
   level(FADE.hide);
-  setTimeout(() => {
-    if (hidden || g !== mine || soundNow().off) return;
-    if (mine.ac.state === "running" && mine.ac.currentTime > from) return;
-    drop();
-    g = null;
-    onDead();
-  }, REVIVE_MS);
+  check(g);
 }
 
 /* ---- 設定 */
@@ -221,6 +251,7 @@ function changed(): void {
   wasOff = off;
   if (off) return rest(FADE.hide);
   /* 出す側の再開は、押した操作の中で `openSound()` がやる */
+  if (!out) wake();
   level(FADE.hide);
 }
 
@@ -328,18 +359,18 @@ export function cue(id: CueId, o: CueOpt = {}, rank: number = CUES[id].rank ?? 0
   const now = performance.now();
   /* 押す音だけ 8ms あとに置く。同じ操作の中で採集の音が来たら、鳴り出す前に取り消せる */
   const delay = Math.max(0, o.delay ?? 0) + (d.bus === "ui" ? 0.008 : 0);
-  if (rank && now - last.t < ONE_MS) {
-    if (rank <= last.rank) return false;
-    if (last.v) cut(last.v);
-  }
+  if (rank && now - last.t < ONE_MS && rank <= last.rank) return false;
   const n = d.vary ?? 1;
   const was = lastVary.get(id);
   let k = Math.floor(Math.random() * n);
   if (n > 1 && k === was) k = (k + 1) % n;
   lastVary.set(id, k);
   const [lo, hi] = d.jit ?? [1, 1];
+  const buf = bank.cue(id, k);
+  if (!buf) return false;
+  if (rank && last.v && now - last.t < ONE_MS) cut(last.v);
   const full = { pan: o.pan ?? 0, gain: o.gain ?? 1, rate: (o.rate ?? 1) * (lo + (hi - lo) * Math.random()), delay };
-  const v = plug(bank.cue(id, k), id, d.bus, full, false);
+  const v = plug(buf, id, d.bus, full, false);
   if (rank) last = { t: now, rank, v };
   if (!v) return false;
   note({ ev: "cue", id: `${id}#${k}`, bus: d.bus, t: now + delay * 1000, gain: full.gain, rate: full.rate, pan: full.pan });
@@ -419,7 +450,7 @@ export function hear(e: ActEvent): void {
 }
 
 /** 確かめる道具と自己テストのための、いまの様子 */
-export const peek = () => ({ voices: voices.map((v) => v.id), bytes: bank?.bytes() ?? 0, running: g?.ac.state === "running", hushed, hidden });
+export const peek = () => ({ voices: voices.map((v) => v.id), bytes: bank?.bytes() ?? 0, making: bank?.making() ?? 0, running: g?.ac.state === "running", hushed, hidden });
 /** 全部外す（自己テスト） */
 export function stopAll(): void {
   drop();

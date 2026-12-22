@@ -17,13 +17,16 @@ let loading = false;
 let armed = false;
 let isle = false;
 
-const touch = () => (ac?.state === "running" ? arm(false) : openMouth());
+/* 鳴らす側まで揃うまで外さない（電波が悪くて取りに行けなかったら、次に触ったときにもう1回） */
+const touch = () => (eng && ac?.state === "running" ? arm(false) : openMouth());
 function arm(on: boolean): void {
   if (armed === on) return;
   armed = on;
   for (const k of TOUCH) document[on ? "addEventListener" : "removeEventListener"](k, touch, true);
 }
-/** 裏から戻っても動かない口を捨て、次に触ったときに作り直す */
+/** 着信などで口が止まった。次に触ったときに、もう1回動かす */
+const lost = () => arm(true);
+/** 動かない口を捨て、次に触ったときに作り直す */
 const dead = () => {
   void ac?.close().catch(() => {});
   ac = null;
@@ -40,13 +43,13 @@ export function openMouth(): void {
   } catch {
     return;
   }
-  if (eng) eng.start(ac, dead, isle);
+  if (eng) eng.start(ac, dead, lost, isle);
   else if (!loading) {
     loading = true;
     import("./engine")
       .then((m) => {
         eng = m;
-        if (ac) m.start(ac, dead, isle);
+        if (ac) m.start(ac, dead, lost, isle);
       })
       .catch(() => {})
       .finally(() => (loading = false));
