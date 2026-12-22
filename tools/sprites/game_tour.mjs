@@ -2733,7 +2733,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
     if (floor && now === floor) floorHit = true;
     if (now !== step) {
       dbg(`${sec()}秒 手順 ${now ?? "（無し）"}・帯「${s.band ?? ""}」・レベル ${me?.resident?.level ?? "?"}・進めた時計 ${Math.round((t.notes.clock ?? 0) / 1000)}秒`);
-      log.push({ sec: sec(), step: now, band: s.band ?? null, level: me?.resident?.level ?? null, assisted: assisted === step ? true : undefined });
+      log.push({ sec: sec(), step: now, band: s.band ?? null, level: me?.resident?.level ?? null, assisted: assisted !== null && assisted === step ? true : undefined });
       step = now;
       moved += 1;
       idleFrom = tick;
