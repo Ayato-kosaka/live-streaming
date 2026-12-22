@@ -29,14 +29,25 @@ def art(tier, name, max_side=None):
 
 
 # ------------------------------------------------------------------ 動きのぶれ
+def pose_T(c):
+    """どの絵（ポーズ・羽ばたきの段）を出すかを決める時刻。ぶれのために前後の時刻を描くときも、絵はそのコマの1枚に決める。
+    前後の時刻のまま絵を選ぶと、切り替えの前後のコマで2つのポーズが半透明に重なり、顔が読めなくなる
+    （段4 の1.8秒。運営の指摘 2026-12-22）。位置・傾き・伸び縮みだけを、前後の時刻で動かす"""
+    return getattr(c, "Tpose", c.T)
+
+
 def moving(st, c, cvs, fn, k=1.0, shutter=SHUTTER, px=BLUR_PX, nmax=BLUR_MAX):
     """fn(c) は、そのコマに描く絵の並び [(どの面か, 絵, x, y, 高さ, sprite の残りの引数の dict)…]（無ければ None）。
     shutter コマのあいだの動きを測り、速ければ道に沿って何枚も描いて平均する（ゆっくりなら1枚）。cvs は面の並び"""
+    def at(i):
+        q = st.ctx(c.clip, i)
+        q.Tpose = c.T
+        return fn(q)
+
     now = fn(c)
-    if now is None and c.clip != "intro":
+    if now is None:
         return None
-    a = fn(st.ctx(c.clip, c.i - shutter / 2))
-    b = fn(st.ctx(c.clip, c.i + shutter / 2))
+    a, b = at(c.i - shutter / 2), at(c.i + shutter / 2)
     n = 1
     if a is not None and b is not None and c.clip != "stay":
         d = 0.0
@@ -50,7 +61,7 @@ def moving(st, c, cvs, fn, k=1.0, shutter=SHUTTER, px=BLUR_PX, nmax=BLUR_MAX):
         return now
     acc = [Canvas() for _ in cvs]
     for j in range(n):
-        got = fn(st.ctx(c.clip, c.i + ((j + 0.5) / n - 0.5) * shutter))
+        got = at(c.i + ((j + 0.5) / n - 0.5) * shutter)
         if got is None:
             continue
         sub = [Canvas() for _ in cvs]

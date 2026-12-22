@@ -90,8 +90,8 @@ class Scene(Stage):
     # ---------------- 船
     def ship_at(self, c):
         """返す: (ポーズ, 顔の x, y, 顔の幅, 傾き, 濃さ, 退きの進み)"""
-        T, u = c.T, c.u
-        if c.clip == "intro" and T < COME[0]:
+        T, u, Tp = c.T, c.u, jh.pose_T(c)                 # 絵は Tp で選ぶ（コマごとに1枚）
+        if c.clip == "intro" and Tp < COME[0]:
             return None
         t = T - self.INTRO
         if c.clip == "intro" and T < RETREAT[0]:
@@ -106,7 +106,7 @@ class Scene(Stage):
                 y -= 26 * ease(ramp(q, 0.0, 0.4)) + hop(q, 26)
                 rot += -3 * math.sin(math.pi * ramp(q, 0.0, 0.5)) + 1.5 * math.sin(math.pi * ramp(q, 0.5, 1.0))
                 s *= 1 + 0.03 * math.sin(math.pi * q)
-            return ("ganbaru" if T >= LEAP[0] + 0.10 else "kogu"), x, y, FW_BIG * s, rot, ease(ramp(T, COME[0], COME[0] + 0.2)), 0.0
+            return ("ganbaru" if Tp >= LEAP[0] + 0.10 else "kogu"), x, y, FW_BIG * s, rot, ease(ramp(T, COME[0], COME[0] + 0.2)), 0.0
         r = ease(ramp(T, *RETREAT)) if c.clip == "intro" else 1.0
         x = lerp(BIG[0], BAND[0], r) + 60 * math.sin(math.pi * r) + 12 * r * math.sin(2 * math.pi * t / self.STAY)
         y = lerp(BIG[1], BAND[1], r) + 5 * r * math.sin(2 * math.pi * 2 * t / self.STAY)
@@ -116,8 +116,8 @@ class Scene(Stage):
             x, y, rot = x + 760 * q, y - 90 * q, rot - 8 * q
         # 滞在は 0.75秒ごとに こぐ ⇄ 突き上げる（切り替えは輪の継ぎ目から外す）
         name = "ganbaru"
-        if c.clip != "intro" or T > self.INTRO - 0.3:
-            name = "kogu" if int(math.floor((t + self.STAY) / 0.75 + 0.5)) % 2 else "ganbaru"
+        if c.clip != "intro" or Tp > self.INTRO - 0.3:
+            name = "kogu" if int(math.floor((Tp - self.INTRO + self.STAY) / 0.75 + 0.5)) % 2 else "ganbaru"
         return name, x, y, lerp(FW_BIG, FW_BAND, r), rot, 1.0, r
 
     def ship_items(self, c):

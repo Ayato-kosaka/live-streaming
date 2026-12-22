@@ -7,8 +7,8 @@
 - 呼び出し 1.05〜1.45: バッ！と布の山から、獅子頭をかぶったあやとが箱いっぱいに跳び出す（金の閃き・紅白の梅がはじける）
 - 注目 1.45〜2.0: 左、右と見得を切る
 - 山場 1.94〜3.0: 画面いっぱいの大きな獅子頭が上下から迫って「パクッ」（2.18）。噛んだまま歯のあいだから金の光がもれ、
-  ぱっと口を開けると（2.70）、中から小判と梅の福があふれる。あやとは上の帯へ移っている（引きのカメラの代わりに、口が場面を替える）
-- キャラ絵が出たら（3.2〜3.64）: 金の輪がはじけ、景色がすっと引いて、縁（上の帯の提灯・左右の灯籠・下の隅の門松）だけが残る
+  ぱっと口を開けると（2.70）、あふれる金の光の中から、朱の「福」の大判が小判の束と梅を連れて大きく飛び出す。あやとは上の帯へ移っている（引きのカメラの代わりに、口が場面を替える）
+- キャラ絵が出たら（3.4〜3.84）: 「福」の大判が金の輪になってはじけ、その中からキャラ絵が出る。景色がすっと引いて、縁（上の帯の提灯・左右の灯籠・下の隅の門松）だけが残る
 - 滞在（3秒の輪）: 上の帯で、唐草の布から体を出したあやとが、0.5秒の拍で左右に見得を切って踊り続ける。提灯がまたたき、
   梅の花びらと小判が降り、金の光が獅子のまわりを回る
 - 締め 1.0秒: あやとが布の中へすぽっと戻り、布がひと跳ねして、景色が溶ける
@@ -48,16 +48,17 @@ FLOOD = (2.80, 2.88, 3.12)          # 口からあふれる金の光（箱ぜん
 TEETH = 770.0                      # 噛んだときの歯の線（画面の y）
 LION_W = 850.0                     # 大きな獅子の幅（箱より広い）
 UP_TEETH, LO_TEETH, LO_W = 0.9236, 0.0617, 0.835   # 絵の中の歯の線（高さの割合）と、歯の幅をそろえる下あごの幅
+OBAN = (2.74, 2.96)                # 「福」の大判が飛び出す
 BEAT = 0.5
 FRAME = (74.0, 646.0, 180.0, 1156.0, 90.0, 45.0, 0.95, 0.42, 0.95)   # 残す額（thin_keep。12月の段4 と同じ形）
 
 
 class Scene(Stage):
     TIER = 4
-    INTRO, STAY, OUTRO, REVEAL = 3.8, 3.0, 1.0, 3.2
+    INTRO, STAY, OUTRO, REVEAL = 4.0, 3.0, 1.0, 3.4
     VARIANTS = ("full",)
     FRONT = {"full": True}
-    THIN = (3.24, 3.64)
+    THIN = (3.44, 3.84)
 
     def setup(self):
         a = lambda n: jh.art(4, n)  # noqa: E731
@@ -66,6 +67,8 @@ class Scene(Stage):
         self.cloth, self.up, self.lo = a("cloth"), a("lion_up"), a("lion_lo")
         self.ume, self.petal = [a("ume_red"), a("ume_white")], a("petal")
         self.koban = [a("koban0"), a("koban1")]
+        self.oban = a("fuku_oban")                         # 朱の「福」の大判（小判の絵に、段5 の福の字を朱の漆の色で載せたもの）
+        self.oban_gold = fs.gold_mask(self.oban.levels[0])
         self.keep = self.thin_keep()
         mid = lambda x, y: 0.0 if 130 < x < 590 and y > 300 else 1.0  # noqa: E731
         self.mid = mid
@@ -105,27 +108,31 @@ class Scene(Stage):
     # ---------------- あやと
     def hero_at(self, c):
         T, u = c.T, c.u
-        if c.clip == "intro" and T < POP:
+        Tp = jh.pose_T(c)                                 # 絵はコマごとに1枚（ぶれは位置と傾きだけ）
+        if c.clip == "intro" and Tp < POP:
             return None
-        if c.clip == "intro" and T < BITE + 0.12:
-            if T < LAND:                                  # 布から跳び出す
+        if c.clip == "intro" and Tp < BITE + 0.12:
+            if Tp < LAND:                                  # 布から跳び出す
                 p = ramp(T, POP, LAND)
                 art, h, _ = self.poses.at("tobu", FW_BIG * lerp(0.62, 1.0, ease_out(p / 0.5)))
-                y = GROUND + 120 * (1 - p) ** 2 - 250 * (1 - (2 * p - 1) ** 4)
+                y = GROUND + 120 * (1 - p) ** 2 - 150 * (1 - (2 * p - 1) ** 4)
                 return [(0, art, 360, y, h, dict(anchor=self.poses.foot("tobu"), rot=lerp(-10, 3, p), rim=0.5, light_dir=(0.0, -1.0)))]
-            n = int(T >= STEP)                            # 左 → 右 と見得
-            q = ramp(T, STEP, STEP + 0.13) if n else 1.0
+            # 左 → 右 と見得。絵は1コマで替え、足もとを軸に軽く沈んで伸びる弾みだけでつなぐ
+            # （跳ねたり傾いたりしながら替えると、2つの絵が重なって見えるか、輪郭が何度も画素をまたぐ）
+            n = int(Tp >= STEP)
             name, side = ("miR", 1) if n else ("miL", -1)
-            sq = math.exp(-((T - LAND) / 0.05) ** 2) + n * math.exp(-((T - STEP - 0.14) / 0.045) ** 2)
+            a = T - (STEP if n else LAND)
+            sq = math.exp(-a / 0.05) * math.cos(a * 24) if a > 0 else 1.0
             art, h, _ = self.poses.at(name, FW_BIG)
-            return [(0, art, 360 + 20 * side * q, GROUND - hop(q, 40) * n, h,
-                     dict(anchor=self.poses.foot(name), rot=3.0 * side * q, sx=1 + 0.06 * sq, sy=1 - 0.09 * sq, rim=0.5, light_dir=(0.0, -1.0)))]
-        if c.clip == "intro" and T < BITE_OUT[0] + 0.02:  # 噛まれているあいだは、口の中
+            return [(0, art, 360 + 8 * side, GROUND, h,
+                     dict(anchor=self.poses.foot(name), rot=1.5 * side, sx=1 + 0.03 * sq, sy=1 - 0.045 * sq, rim=0.5, light_dir=(0.0, -1.0)))]
+        if c.clip == "intro" and Tp < FLOOD[0]:  # 噛まれているあいだは、口の中
             return None
         # ---- 上の帯
         t = T - self.INTRO + (self.STAY if c.clip != "stay" else 0)
         b = t / BEAT + 0.5                                # 拍の頭を、輪の継ぎ目から半拍ずらす
-        n, q = int(math.floor(b)), b - math.floor(b)
+        n = int(math.floor((Tp - T) / BEAT + b))
+        q = max(0.0, b - n)
         side = -1 if n % 2 == 0 else 1
         name = "miL" if side < 0 else "miR"
         art, h, face = self.poses.at(name, FW_BAND)
@@ -141,7 +148,7 @@ class Scene(Stage):
     def band_cloth(self, c):
         """上の帯の、あやとの体を隠す唐草の布の山（拍に合わせてふくらむ）"""
         T, u = c.T, c.u
-        if c.clip == "intro" and T < BITE_OUT[0] + 0.02:
+        if c.clip == "intro" and T < FLOOD[0]:
             return None
         t = T - self.INTRO
         beat = math.exp(-(((t / BEAT + 0.5) % 1.0) / 0.22) ** 2)
@@ -230,7 +237,7 @@ class Scene(Stage):
             self.pop_f.draw(back, 360, GROUND - 160, a0)
         # ---- あやと（主役だけの層）と、手前の布
         hk = 1.0
-        jh.moving(self, c, [hero], self.hero_at, k=hk, shutter=3.0 if intro and T < BITE else 2.0, px=6)
+        jh.moving(self, c, [hero], self.hero_at, k=hk, shutter=3.2 if intro and T < LAND else 1.3, px=5)
         ck = 1 - ease(ramp(u, 0.6, 0.95))
         jh.moving(self, c, [clothc], self.band_cloth, k=ck)
         if not (intro and T < BITE):
@@ -243,8 +250,9 @@ class Scene(Stage):
             jh.moving(self, c, [lionc], self.lion, shutter=2.6, px=6, nmax=48)
             self.bite_light(c, lionc, o)
         self.flood(c, lionc)
-        if intro and T >= BITE_OUT[0]:
-            self.luck.draw(lionc, 360, TEETH, T - BITE_OUT[0], k=1 - ease(ramp(T, self.REVEAL + 0.05, 3.55)))
+        if intro and T >= OBAN[0]:
+            self.luck.draw(lionc, 360, TEETH, T - OBAN[0], k=1 - ease(ramp(T, self.REVEAL - 0.1, self.REVEAL + 0.2)))
+        self.put_oban(c, lionc)
 
         sp_b.into(back)
         jh.reveal_ring(back, front, self.kit, T if intro else -9, self.REVEAL)
@@ -288,6 +296,41 @@ class Scene(Stage):
         m = np.exp(-(((xx - 360) / 520) ** 2 + ((yy - TEETH) / 620) ** 2))[..., None]
         col = np.float32([1.0, 0.70, 0.26]) * (1 - m) + np.float32([1.0, 0.92, 0.66]) * m
         cv.over((a[..., None] * col).astype(np.float32), a.copy())
+
+    def oban_items(self, c):
+        """大判と、その後ろに扇にひらく小判の束・紅白の梅"""
+        T = c.T
+        if c.clip != "intro" or T < OBAN[0]:
+            return None
+        q = lerp(0.12, 1.0, back_out(ramp(T, *OBAN), 1.5))
+        out = ramp(T, self.REVEAL - 0.02, self.REVEAL + 0.14)
+        k = 1 - ease(out)
+        z = q * (1 + 0.12 * out)
+        y = lerp(TEETH, 730, ease_out(ramp(T, *OBAN))) + 5 * math.sin((T - OBAN[1]) * 5) * ramp(T, OBAN[1], OBAN[1] + 0.2)
+        items = []
+        op = back_out(ramp(T, OBAN[0] + 0.05, OBAN[1] + 0.10), 1.2)          # 束が扇にひらく
+        for j in range(9):
+            a = math.radians((j - 4) * 27 * op)
+            items.append((0, self.koban[0], 360 + math.sin(a) * 262 * z, y - math.cos(a) * 262 * z, 176 * z, dict(anchor=(0.5, 0.5), rot=math.degrees(a), k=k, rim=0.4)))
+        for j, (dx, dy, h, n) in enumerate(((-232, 190, 124, 0), (232, 190, 124, 0), (-150, 292, 104, 1), (150, 292, 104, 1), (0, 330, 120, 0))):
+            items.append((0, self.ume[n], 360 + dx * z * op, y + dy * z * op, h * z, dict(anchor=(0.5, 0.5), rot=12 * (dx > 0) - 12 * (dx < 0), k=k)))
+        items.append((0, self.oban, 360, y, 590 * z, dict(anchor=(0.5, 0.5), rot=-10 * (1 - ramp(T, *OBAN)), k=k, rim=0.5)))
+        return items
+
+    def put_oban(self, c, cv):
+        if c.clip != "intro" or not (OBAN[0] <= c.T < self.REVEAL + 0.14):
+            return
+        got = jh.moving(self, c, [cv], self.oban_items, px=6, nmax=20)
+        if not got:
+            return
+        _, ar, x, y, h, kw = got[-1]
+        w = h * ar.w / ar.h
+        em = fs.sweep(self.oban_gold, ramp(c.T, OBAN[1] + 0.04, self.REVEAL - 0.04), -0.4, 1.5, width=0.14)[..., None] * (GOLD * 0.5 + WHITE * 0.6) * kw["k"]
+        n = self.oban_gold.shape
+        rr = fs.warp_into(em.astype(np.float32), np.float32([[0, 0], [n[1], 0], [n[1], n[0]], [0, n[0]]]),
+                          np.float32([[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]]))
+        if rr is not None:
+            cv.emit(rr[0][..., :3], rr[1], rr[2])
 
     def bite_light(self, c, cv, o):
         """噛んだ瞬間の火花と、歯のあいだからもれる金の光"""

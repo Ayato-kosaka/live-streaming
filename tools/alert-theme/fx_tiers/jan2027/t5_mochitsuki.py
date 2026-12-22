@@ -92,7 +92,7 @@ class Scene(Stage):
     def thump(self, c):
         """ついた瞬間のつぶれ（1 → 0）"""
         h = self.hits(c)
-        return math.exp(-(h[0][0] / 0.07) ** 2) if h else 0.0
+        return jh.thud(h[0][0], 0.0, 1.0, 0.05) if h else 0.0   # 0 から沈んで戻る（いきなり 1 から始めると、ついたコマで二重に見える）
 
     # ---------------- 臼とあやと
     def place(self, c):
@@ -110,7 +110,7 @@ class Scene(Stage):
         r, w, y = self.place(c)
         sq = self.thump(c) * 0.06
         if c.clip == "intro":
-            sq += 0.14 * math.exp(-((c.T - 0.45) / 0.05) ** 2)
+            sq += 0.12 * jh.thud(c.T, 0.42, 1.0, 0.05)
         h = w * self.usu.h / self.usu.w
         out = [(0, self.usu, 360, y, h, dict(anchor=(0.5, 1.0), sx=1 + 0.7 * sq, sy=1 - sq, rim=0.3))]
         ho = self.hero_items(c)
@@ -120,7 +120,11 @@ class Scene(Stage):
         return out
 
     def pose_at(self, c):
-        T = c.T
+        T = jh.pose_T(c)                                  # 絵はコマごとに1枚（ぶれは位置と傾きだけ）
+        if T != c.T:
+            q = Ctx(c.clip, c.i, self.INTRO, self.STAY, self.OUTRO, self.variant)
+            q.T = T
+            return self.pose_at(q)
         h = self.hits(c)
         age, wait = (h[0][0] if h else 9), self.next_hit(c)
         if age < DOWN or wait < 0.035:
@@ -146,12 +150,11 @@ class Scene(Stage):
         x, y = lerp(FACE_BIG[0], FACE_BAND[0], r), lerp(FACE_BIG[1], FACE_BAND[1], r)
         z = fw / FW_BIG
         if c.clip == "intro" and T < 0.9:
-            p = ramp(T, 0.50, 0.80)
-            y += 330 * (1 - back_out(p, 1.1))
-        lift = 26 * z * ease(ramp(age, DOWN, DOWN + 0.35)) * (not down) - 22 * z * math.exp(-(age / 0.10) ** 2) * down
+            y += 330 * (1 - ease_out(ramp(T, 0.50, 0.72)))
+        lift = 26 * z * ease(ramp(age, DOWN, DOWN + 0.35)) * (not down) - 14 * z * jh.thud(age, 0.0, 1.0, 0.06) * down
         if c.clip == "intro" and HITS[0] <= T < HITS[1]:  # よいしょ、と伸び上がって餅をのばす
-            lift += 100 * ease(ramp(T, HITS[0] + DOWN, HITS[0] + DOWN + 0.12)) * (1 - ease_in(ramp(T, NOBI[1], HITS[1]))) * z
-        rot = (2.5 * math.sin(2 * math.pi * (T - self.INTRO) / self.STAY)) * r - 4 * ease(1 - min(1.0, wait / 0.16)) * (not down)
+            lift += 100 * ease(ramp(T, HITS[0] + DOWN, HITS[0] + DOWN + 0.12)) * (1 - ease(ramp(T, NOBI[1], HITS[1] - 0.05))) * z
+        rot = (2.5 * math.sin(2 * math.pi * (T - self.INTRO) / self.STAY)) * r - 3 * ease(1 - min(1.0, wait / 0.16)) * (not down)
         y -= lift
         if c.clip == "outro":
             y += 220 * ease_in(ramp(u, 0.3, 0.6))
@@ -213,8 +216,9 @@ class Scene(Stage):
         if 0 <= a3 < 1.4:
             glow(back, 360, 760, 420, GOLD * 0.8 + AMBER * 0.25, 0.55 * dim)
             self.boom.draw(back, 360, 700, a3, k=1 - ease(ramp(T, 2.95, 3.16)))
-        jh.moving(self, c, [heroc], self.hero_items, k=1 - ease(ramp(u, 0.45, 0.62)), shutter=3.0, px=6)
-        jh.moving(self, c, [lipc], self.usu_items, k=uk, shutter=3.0, px=6)
+        sh = (4.0 if T < 0.9 else 3.0 if T > RETREAT[0] else 1.6) if intro else 1.6     # 落ちてくる・跳び出す・退くところは長くぶらす
+        jh.moving(self, c, [heroc], self.hero_items, k=1 - ease(ramp(u, 0.45, 0.62)), shutter=sh, px=5)
+        jh.moving(self, c, [lipc], self.usu_items, k=uk, shutter=sh, px=5)
         self.stretch(c, lipc, rimy)
         # 上の帯の臼の下は、湯気に溶ける
         self.steam_bank(c, lipc, r * uk)

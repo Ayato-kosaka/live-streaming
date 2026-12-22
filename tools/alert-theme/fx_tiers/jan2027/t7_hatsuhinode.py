@@ -126,18 +126,18 @@ class Scene(Stage):
     # ---------------- あやと
     def hero_at(self, c):
         """返す: (ポーズ, 顔の x, y, 顔の幅, 傾き, 退きの進み)"""
-        T, u = c.T, c.u
-        if c.clip == "intro" and T < RISE[0]:
+        T, u, Tp = c.T, c.u, jh.pose_T(c)                 # 絵は Tp で選ぶ（コマごとに1枚）
+        if c.clip == "intro" and Tp < RISE[0]:
             return None
         t = T - self.INTRO
         bob = math.sin(2 * math.pi * t / self.STAY)
-        if c.clip == "intro" and T < FAN[0]:
+        if c.clip == "intro" and Tp < FAN[0]:
             name = "kamae"
-        elif c.clip == "intro" and T < RETREAT[1]:
+        elif c.clip == "intro" and Tp < RETREAT[1]:
             name = "hiraku"
         else:
             # 滞在は3秒で、扇ひらき ⇄ ばんざい を2回ずつ（切り替えは輪の継ぎ目から外す）
-            name = "iwau" if int(math.floor((t + self.STAY) / 0.75 + 0.5)) % 2 else "hiraku"
+            name = "iwau" if int(math.floor((Tp - self.INTRO + self.STAY) / 0.75 + 0.5)) % 2 else "hiraku"
         r = ease(ramp(T, *RETREAT)) if c.clip == "intro" else 1.0
         up = back_out(ramp(T, *RISE), 0.7) if c.clip == "intro" else 1.0
         x, y = lerp(BIG[0], BAND[0], r), lerp(BIG[1] + 900 * (1 - up), BAND[1], r)
@@ -213,7 +213,7 @@ class Scene(Stage):
                 continue
             x, y = bez(P, q)
             s = 1 + 1.3 * math.sin(math.pi * q) if c.clip == "intro" else 1.0
-            fl = (T - self.INTRO) * 4 / 3 * 2 if c.clip == "intro" else ph * 8          # 3秒で 8 段（2 羽ばたき）
+            fl = (jh.pose_T(c) - self.INTRO) * 4 / 3 * 2 if c.clip == "intro" else ph * 8          # 3秒で 8 段（2 羽ばたき）
             n = seq[int(math.floor(fl + 0.5 + 2 * j)) % 4]
             art = self.crane[n]
             x += 10 * math.sin(2 * math.pi * (ph + 0.3 * j)) * q
@@ -229,7 +229,7 @@ class Scene(Stage):
         if q > 0:
             x, y = bez(((SUN[0], SUN[1]), (470, 620), (600, 1120), (622, 566)), ease(q))
             s = 0.2 + 0.8 * ease(q) + 1.5 * math.sin(math.pi * ease(q)) if c.clip == "intro" else 1.0
-            fl = (T - self.INTRO) * 2 if c.clip == "intro" else ph * 6
+            fl = (jh.pose_T(c) - self.INTRO) * 2 if c.clip == "intro" else ph * 6
             n = int(math.floor(fl + 0.5)) % 2
             art = self.hawk[n]
             out.append((0, art, x + 8 * math.sin(2 * math.pi * (ph + 0.6)), y + 9 * math.sin(2 * math.pi * (ph * 2 + 0.1)) - up, art.h * 0.34 * s,
@@ -294,7 +294,7 @@ class Scene(Stage):
         # ---- 大扇・あやと・足もとの雲
         hk = 1 - ease(ramp(u, 0.4, 0.75))
         self.put_ogi(c, fanc, hk)
-        jh.moving(self, c, [heroc, cloudc], self.hero_items, k=hk, shutter=3.0, px=6)
+        jh.moving(self, c, [heroc, cloudc], self.hero_items, k=hk, shutter=2.0, px=5)
         sp_b.into(back)
         jh.reveal_ring(back, front, self.kit, T if intro else -9, self.REVEAL)
         out_b = back.finish(bloom=0.8, edge=self.edge)
