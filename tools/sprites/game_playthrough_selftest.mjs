@@ -14,6 +14,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { registerHooks } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -390,7 +391,21 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   ok(!T.TEXT_ROUTES["photo-wait"].waitHint.test("展望の塔でできます"), "対照: 待ちを言わない補足（「展望の塔でできます」）では名所の待ちの道は合格しない");
   {
     /* 新しく始めた人の通しの終点は、骨組みのメインの最後の話（話を足したのに、毎晩の通しが前の話で終わると、足した話を誰も通さない） */
+    /* 画面の表は拡張子なしで読み合う（Next の書き方）ので、無ければ `.ts` を足して解く。焼いた JSON は型の印を添える */
+    const hooks = registerHooks({
+      resolve(spec, ctx, next) {
+        const s = spec.startsWith("@/") ? new URL(`../../site/${spec.slice(2)}`, import.meta.url).href : spec;
+        try {
+          const r = next(s, ctx);
+          return r.url.endsWith(".json") ? { ...r, importAttributes: { ...ctx.importAttributes, type: "json" } } : r;
+        } catch (e) {
+          if (/\.(ts|mjs|json)$/.test(s)) throw e;
+          return next(`${s}.ts`, ctx);
+        }
+      },
+    });
     const { CHAPTER_STEPS } = await import(new URL("../../site/components/game/v4/story/aim.ts", import.meta.url).href);
+    hooks.deregister();
     const last = `c${Math.max(...Object.keys(CHAPTER_STEPS).filter((x) => x[0] === "c" && x[1] >= "0" && x[1] <= "9").map((x) => parseInt(x.slice(1), 10)))}`;
     ok(!!last && ["tutorial", "tutorial-photo", `chapter${last?.slice(1)}`].every((r) => T.TEXT_ROUTES[r]?.goal === last), `長い回の2つの道と、最後の話だけの道の終点が、メインの最後の話（${last}）`);
     const wait = T.STATES.find((x) => x.id === "after7");
