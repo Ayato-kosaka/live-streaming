@@ -24,10 +24,34 @@ export type HobbyGain4 =
   | { kind: "ride"; id: "walk" | "bus" | "mini" | "flix"; name: string }
   | { kind: "recipe"; id: string }
   | { kind: "star"; n: number }
-  | { kind: "shop"; name: string | null; photo: string | null }
+  | { kind: "dish"; id: string | null; name: string | null; photo: string | null; where: DishWhere4 }
   | { kind: "landmark"; name: string | null; photo: string | null }
   | { kind: "pets"; n: number }
   | { kind: "skill"; id: HobbySkill4 };
+
+/** 料理の在りか（`shelf.ts` の `DishWhere4`。どこで手に入るか） */
+export type DishWhere4 = "done" | "story" | "chapter" | "shelf" | "later";
+
+/**
+ * 料理の在りかの字（美食家の画面の「増えるもの」の2行目。どこで手に入るかを、遊ぶ人の言葉で。2026-12-21 の指摘:
+ * 「？？？」が並ぶだけで、レシピ屋で買えることが分からなかった）。
+ */
+export const DISH_WHERE4: Record<DishWhere4, string> = {
+  shelf: "レシピ屋で買える料理",
+  story: "買った料理（受け取る前）",
+  done: "料理通りで食べられる料理",
+  chapter: "お話の中で受け取る料理",
+  later: "レベルが上がるとレシピ屋に並ぶ料理",
+};
+
+/** 料理の在りかの短い字（梯子の行の名前の下。どこで手に入るか） */
+export const DISH_WHERE_SHORT4: Record<DishWhere4, string> = {
+  shelf: "レシピ屋で買える",
+  story: "受け取る前",
+  done: "料理通りで食べられる",
+  chapter: "お話でもらう",
+  later: "レシピ屋に並ぶ",
+};
 
 /** 梯子の1段 */
 export type HobbyStep4 = { level: number; gains: HobbyGain4[] };
@@ -186,14 +210,20 @@ export function gainLook4(h: Hobby4, g: HobbyGain4): GainLook4 {
       return { art: dishPic4(g.id) ?? icon, label: recipeBySlug(g.id)?.name ?? "新しいレシピ", what: "作れるレシピ" };
     case "star":
       return { art: null, label: `星${g.n}まで`, what: STAR_WHAT[h] ?? "星", stars: g.n };
-    case "shop":
-      return g.name ? { art: g.photo ?? icon, label: g.name, what: "入れる店" } : { art: icon, shade: true, label: "？？？", what: "入れる店" };
+    case "dish":
+      return g.name
+        ? { art: g.photo ?? icon, label: g.name, what: DISH_WHERE4[g.where] ?? DISH_WHERE4.shelf }
+        : { art: icon, shade: true, label: "？？？", what: DISH_WHERE4[g.where] ?? DISH_WHERE4.later };
     case "landmark":
       return g.name ? { art: g.photo ?? icon, label: g.name, what: "撮れる名所" } : { art: icon, shade: true, label: "？？？", what: "撮れる名所" };
     case "pets":
       return { art: icon, label: `${g.n}匹`, what: "いっしょに暮らせる子" };
     case "skill":
       return { art: icon, label: skillLine(g.id), what: "上手になる" };
+    default:
+      /* 口が画面の知らない種類を返しても、画面を落とさない（サイトと口は別々に配るので、版の違うあいだが必ずある。
+         「入れる店」（`shop`）を料理（`dish`）に替えた 2026-12-22 に、配るあいだだけ美食家の画面が落ちる形だった） */
+      return { art: icon, label: "？？？", what: "増えるもの", shade: true };
   }
 }
 

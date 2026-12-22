@@ -3892,6 +3892,11 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "J5ECgOf4KSA",
         "title": "🇭🇷クロアチアのドゥブロブニクに遂についたぞおおおおおおお",
         "date": "2026-12-20"
+      },
+      {
+        "videoId": "Qyjl2ClEjE4",
+        "title": "🇭🇷クロアチアのドゥブロブニクに遂についたぞおおおおおおお",
+        "date": "2026-12-21"
       }
     ]
   }

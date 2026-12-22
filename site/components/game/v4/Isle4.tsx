@@ -1209,6 +1209,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     close: closeSheet,
     send,
     route: routeTo,
+    routing: route?.id ?? null,
     say,
     claim: setClaimed,
     hideAction: setActionHidden,

@@ -143,6 +143,12 @@ export type StoryHost4 = {
    * null で消す。着いたら消える（いまの G-128 と同じ）
    */
   route: (to: string | readonly [number, number] | null) => void;
+  /**
+   * いま島に引いてある行き方の行き先（描き手の `onRoute` の id。無ければ null）。物語の層は、行き方の一覧から引いた別の道が
+   * 着いて消えたとき、帯の手順の印を引き直すのに使う（#1934。台所へ行き方で歩いて着くと、帯「あまいものを拾う」の印も
+   * 「自動で歩く」も戻らず、字だけでは進めなかった）
+   */
+  routing?: string | null;
   /** 島の上の帯に1行出す（3秒ほどで消える） */
   say: (text: string) => void;
   /**
