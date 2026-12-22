@@ -3467,6 +3467,18 @@ export function textRuns(s) {
 }
 
 /**
+ * **ボタンの名前が、帯の1行にそのまま入っているか**（3字から。「迎えた子をなでる」の「なでる」）。`textHits` は漢字・カタカナの
+ * 重なりで見るので、ひらがなだけの名前に当たらない
+ * @param {string | null} label ボタンの字
+ * @param {string} band 帯の1行（補足は入れない）
+ * @return {boolean} 入っているか
+ */
+export function sameWord(label, band) {
+  const l = String(label ?? "").trim();
+  return [...l].length >= 3 && !/^(とじる|閉じる|もどる|戻る)$/.test(l) && String(band ?? "").includes(l);
+}
+
+/**
  * **押せるものの字が、帯の字に当たるか**（純粋な式）。押せるものの字のひらがなでない並びのうち、2字続きの1つが帯の字に出れば当たる。
  * 「話す」「入る」のような1字の漢字とひらがなだけの重なりは数えない（住人の「話す」を、案内鳥の手順と取り違えない）
  * @param {string | null | undefined} label 押せるものの字
@@ -4233,6 +4245,15 @@ async function textPlay(t, route) {
         await pressText(page, SEL.sheet, "pick", pk.text);
         await sleep(800);
         did(`選ぶ段で「${pk.text}」`);
+        continue;
+      }
+      /* 帯の1行にそのまま入っている名前のボタン（「迎えた子をなでる」の「なでる」）は、タブより先に押す。字の当たりは漢字・カタカナの
+         重なりで見るので、ひらがなだけの「なでる」に当たらず、「迎える」のタブへ移っていた（控えからの回 2026-12-22 run 51046520487） */
+      const same = sh.buttons.find((b) => !b.off && sh.title !== "売店" && sameWord(b.text, bandText));
+      if (same && tryOnce(`same|${sk}|${same.text}`, 2)) {
+        await pressText(page, SEL.sheet, "button", same.text);
+        await sleep(1000);
+        did(`板のボタン「${same.text}」`);
         continue;
       }
       /* タブ: 帯・補足の字に当たるタブ */

@@ -113,7 +113,7 @@ export type Fresh = {
 };
 
 /**
- * その日にあと何回始められるか（K-63）。
+ * その日にあと何回始められるか（K-63。機械の連打の歯止めで、人は届かない。V-X08-7）。
  * @param {Life4} s 書類
  * @param {number} now いま
  * @return {number} 残り
@@ -138,7 +138,7 @@ export function beginPlay(
 ): {play: Play4; resumed: boolean} | {why: string} {
   const cur = playAt(s, slot);
   if (cur) return {play: cur, resumed: true};
-  if (playsLeft(s, now) <= 0) return {why: "limit"};
+  if (playsLeft(s, now) <= 0) return {why: "quota"};
   const f = make();
   if ("why" in f) return f;
   const play: Play4 = {id: f.id, startedAt: now, seed: f.seed, plan: f.plan,
