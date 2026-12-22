@@ -1,5 +1,60 @@
 {
   "tiers": {
+    "1": {
+      "variants": {
+        "full": {
+          "back": {
+            "intro": "t1-full-back-intro.webm",
+            "stay": "t1-full-back-stay.webm",
+            "outro": "t1-full-back-outro.webm"
+          },
+          "front": null
+        }
+      },
+      "revealAt": 0.7,
+      "introDur": 1.6,
+      "stayDur": 4.0,
+      "outroDur": 1.0,
+      "charBottom": 0.72
+    },
+    "2": {
+      "variants": {
+        "full": {
+          "back": {
+            "intro": "t2-full-back-intro.webm",
+            "stay": "t2-full-back-stay.webm",
+            "outro": "t2-full-back-outro.webm"
+          },
+          "front": null
+        }
+      },
+      "revealAt": 1.1,
+      "introDur": 2.0,
+      "stayDur": 4.0,
+      "outroDur": 1.0,
+      "charBottom": 0.72
+    },
+    "3": {
+      "variants": {
+        "full": {
+          "back": {
+            "intro": "t3-full-back-intro.webm",
+            "stay": "t3-full-back-stay.webm",
+            "outro": "t3-full-back-outro.webm"
+          },
+          "front": {
+            "intro": "t3-full-front-intro.webm",
+            "stay": "t3-full-front-stay.webm",
+            "outro": "t3-full-front-outro.webm"
+          }
+        }
+      },
+      "revealAt": 1.5,
+      "introDur": 2.4,
+      "stayDur": 4.0,
+      "outroDur": 1.0,
+      "charBottom": 0.72
+    },
     "4": {
       "variants": {
         "full": {
