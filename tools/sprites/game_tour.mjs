@@ -2738,8 +2738,9 @@ async function dailyMove(t, sec) {
     await sleep(1500);
     await op(t, ["close"]).catch(() => {});
     if (server.last()?.daily?.day === day) {
-      await page.reload({ waitUntil: "domcontentloaded" }).catch(() => {});
-      await sleep(4000);
+      /* 読み直すと表紙から始まるので、「島を歩く」で降りるところまでする。読み直しただけでは表紙に残り、帯が無いまま止まった
+         （字だけの長い回 2026-12-22 run 51149058098。島民レベル3を待つ所） */
+      await boot(t).catch(() => {});
     }
   }
   return "日の切れ目まで進めた";
