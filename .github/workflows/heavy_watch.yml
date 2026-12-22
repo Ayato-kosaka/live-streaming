@@ -286,6 +286,7 @@ jobs:
       # だから枚数を数えて、落ちていなければここで止める。
       # `chars.py` は既に在るぶんを飛ばすので、当たった回は0枚落として帰る
       - name: 住人の絵を落とす（落ちていなければ止める）
+        id: art
         run: |
           set -euo pipefail
           python3 tools/sprites/chars.py
@@ -299,6 +300,9 @@ jobs:
       # 落ちた1本で止めない。**2本とも回してから、まとめて落ちる。**
       # 配るのは書き出したもの（開発サーバーは使わない）。4190 は使わない
       # ——Chrome も node も「危ない口」として塞いでいる（`dexfit.mjs`）
+      # **前の step が赤くても、後ろの step は回す**（下の5つの `if`。書き出し・ブラウザ・絵がそろっていれば、
+      # 互いに頼らない）。前は1つ赤いと後ろが全部飛ばされ、2026-12-15 から22日まで、JS 前の字・焼いた日付・
+      # 仕様の説明・振り返り資料が1本も回らず、手前の赤が、奥の赤を隠していた（`docs/island-misses.md` #409）
       - name: 歩いた国の数と、図鑑の絵を数える
         run: |
           set -uo pipefail
@@ -383,6 +387,7 @@ jobs:
       # 値段（Actions・2026-12-10 実測）: 対照が6回ぶん、本物が3面ぶん。
       # 長いので step に上限を置く。
       - name: 歩ける島の基本原則（四方・定位置・面が変わらない・字の場所・道具を覆わない）
+        if: ${{ !cancelled() && steps.art.outcome == 'success' }}
         timeout-minutes: 30
         run: |
           set -uo pipefail
@@ -454,6 +459,7 @@ jobs:
       # **開発サーバーには当てない。** 書き出したものを静的に配る（`CLAUDE.md`）。
       # 上の step とポートを分けてあるのは、落ちた理由を混ぜないため
       - name: JS が動く前の字に、言い切りが混ざっていないか
+        if: ${{ !cancelled() && steps.art.outcome == 'success' }}
         run: |
           set -uo pipefail
           python3 -m http.server 4212 --directory site/.next-ci >/tmp/serve-pc.log 2>&1 &
@@ -496,6 +502,7 @@ jobs:
       # 手元の箱で 53秒（2026-10-14 実測。136面を読んで、字の違った5面だけを
       # 2つの時計で開く）
       - name: 焼き込まれた日付の字が、画面が出てから数え直されているか
+        if: ${{ !cancelled() && steps.art.outcome == 'success' }}
         run: |
           set -uo pipefail
           python3 -m http.server 4213 --directory site/.next-ci >/tmp/serve-db.log 2>&1 &
@@ -532,6 +539,7 @@ jobs:
       # （消す／その人の言葉に書き直す／画面のほうを直す）。外す面は
       # 道具の `SKIP` に**理由つきで**並べてあって、回るたびに印字される
       - name: 画面が、システムの仕様を説明していないか
+        if: ${{ !cancelled() && steps.art.outcome == 'success' }}
         run: DIST=site/.next-ci node tools/sprites/nospec.mjs
 
       # 振り返り資料（`public/nordic/review.html`）は**配信で一発目に出す1枚**で、
@@ -545,6 +553,7 @@ jobs:
       #   deckctrl … 進行の画面（?role=ctrl）にクイズの答えが出ていないか
       #              （あやとが視聴者さんと一緒に答えるので、手元にだけは出さない）
       - name: 振り返り資料を歩く
+        if: ${{ !cancelled() && steps.art.outcome == 'success' }}
         run: |
           set -uo pipefail
           tools/sprites/deckserve.sh 4733 >/tmp/deckserve.log 2>&1 &
