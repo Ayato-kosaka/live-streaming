@@ -1,162 +1,314 @@
-/* 遊び方の面（`app/play/page.tsx`）。
-   図は実際のゲームの画面の写し（`public/play/fig/`。`./figs.ts`）。字は「これからすること」だけ。
+/* 遊び方の面（`app/play/page.tsx`。決定の記録 0114）。
+   島に着く扉の絵から始まり、章ごとに地の色を替えた帯が続く。主役は絵で、字は短い。
 
    押せるものの合図は厚み1種類（`docs/island-design.md` 3-3）。
-   - 「あやと島へ」は1枚の板なので厚みを付ける
-   - 目次は文中のリンクなので厚みを付けない
-   - 画面の写しは押せないので、完全に平ら（落ち影だけ） */
+   - 「島に降りる」は1枚の板なので厚みを付ける
+   - もくじは小さな札。たたみ（`Fold`）はサイト共通の形
+   - 挿し絵・写真・画面の写しは押せないので、平ら（ぼかした落ち影だけ） */
 
-/* ---- 頭 ---------------------------------------------------------- */
-
-.pl-hero { margin: 0 0 var(--sp-5); }
-
-/* 頭の1枚（広い画面の島の全景の写し）。押せないので平ら（落ち影だけ） */
-.pl-hero-art {
-  margin: 0;
-  overflow: hidden;
-  aspect-ratio: 16 / 10;
-  border-radius: var(--r-2);
-  box-shadow: var(--shadow-1);
-  background: var(--paper-2);
+.pl {
+  --pl-edge: #fff;
+  /* `.page` の左右の余白（`css/pages.css`）。帯と扉の絵を画面の端まで伸ばすときに打ち消す */
+  --pl-pad: var(--sp-3);
+  /* 本文の字。読ませる面なので、サイトの札の字（--fs-body）より大きくする */
+  --pl-fs: 16px;
 }
-.pl-hero-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 720px) { .pl { --pl-pad: var(--sp-5); --pl-fs: 17px; } }
 
-.pl-head { margin: var(--sp-4) 0 var(--sp-3); }
+/* ---- 扉 ---------------------------------------------------------- */
 
-/* 「あやと島へ」。この面でいちばん押してほしい1枚。金のふちに厚み（表紙の `.hjoin` と同じ作り） */
+.pl-hero { position: relative; margin: calc(var(--sp-2) * -1) 0 var(--sp-4); }
+.pl-cover { display: block; margin: 0 calc(var(--pl-pad) * -1); }
+/* スマホ: 縦長の絵を端から端まで。下は字の札が重なる */
+.pl-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  max-height: 58svh;
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+.pl-hero-say {
+  position: relative;
+  padding: var(--sp-4) var(--sp-4) var(--sp-5);
+  border-radius: var(--r-3);
+  background: var(--paper);
+  box-shadow: var(--shadow-2);
+}
+.pl-hero.has-art .pl-hero-say { margin-top: -30px; }
+.pl-hero h1 {
+  margin: 0 0 var(--sp-2);
+  font-size: clamp(27px, 7.6vw, 40px);
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: var(--ls-head);
+  color: var(--ink);
+  text-align: center;
+}
+.pl-lead {
+  margin: 0 0 var(--sp-4);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.75;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+@media (min-width: 720px) {
+  /* 広い画面: 絵は横長のまま、切らずに左へ。字は右 */
+  .pl-hero.has-art {
+    display: grid;
+    grid-template-columns: minmax(0, 1.62fr) minmax(300px, 1fr);
+    align-items: center;
+    margin: 0 0 var(--sp-5);
+  }
+  .pl-cover { margin: 0; }
+  .pl-cover img {
+    aspect-ratio: 3 / 2;
+    max-height: none;
+    border-radius: var(--r-4);
+    border: 8px solid var(--pl-edge);
+    box-shadow: var(--shadow-2);
+  }
+  .pl-hero.has-art .pl-hero-say { margin: 0 0 0 -36px; padding: var(--sp-5); }
+  .pl-hero h1 { font-size: 31px; }
+  .pl-lead { font-size: 16px; }
+}
+@media (min-width: 1120px) {
+  /* 絵を主役に、本文の幅より外へ少し広げる */
+  .pl-hero.has-art { margin-inline: -86px; }
+  .pl-hero h1 { font-size: 38px; }
+  .pl-hero.has-art .pl-hero-say { padding: var(--sp-6) var(--sp-5); }
+}
+
+/* 「島に降りる」。この面でいちばん押してほしい1枚。海の青に厚み（島の画面の決めるボタンと同じ色） */
 .pl-go {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  min-height: 64px;
-  padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-2);
-  background: linear-gradient(180deg, #fffdf5 0%, #fff4dd 100%);
-  box-shadow: inset 0 0 0 3px var(--frame), 0 var(--pop-d4) 0 var(--frame-dark);
+  min-height: 68px;
+  max-width: 380px;
+  margin: 0 auto;
+  padding: var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-2);
+  border-radius: var(--r-pill);
+  background: linear-gradient(180deg, #ffd873 0%, #ffc246 100%);
+  box-shadow: inset 0 0 0 3px #fff3c9, 0 var(--pop-d4) 0 var(--frame-deep);
   color: var(--ink);
   text-decoration: none;
   transition: transform 90ms ease, box-shadow 90ms ease;
 }
-.pl-go:active {
-  transform: translateY(5px);
-  box-shadow: inset 0 0 0 3px var(--frame), 0 1px 0 var(--frame-dark);
-}
+.pl-go:active { transform: translateY(5px); box-shadow: inset 0 0 0 3px #fff3c9, 0 1px 0 var(--frame-deep); }
+.pl-go-pic { flex: none; width: 52px; height: 52px; padding: 4px; border-radius: 50%; background: #fffdf3; }
 .pl-go-body { flex: 1 1 auto; min-width: 0; }
-.pl-go-body b {
-  display: block;
-  font-size: 19px;
-  font-weight: 900;
-  letter-spacing: var(--ls-head);
-  line-height: 1.3;
+.pl-go-body b { display: block; font-size: 21px; font-weight: 900; letter-spacing: var(--ls-head); line-height: 1.3; }
+.pl-go-body i { display: block; font-style: normal; font-size: 13px; font-weight: 700; line-height: 1.5; color: #5b3f15; }
+.pl-go-arrow { flex: none; color: var(--frame-deep); }
+/* 幅 389px までの画面: ボタンの2行目が折れて、最初の1画面からはみ出さないようにする */
+@media (max-width: 389px) {
+  .pl-hero-say { padding: var(--sp-3) var(--sp-3) var(--sp-4); }
+  .pl-lead { margin-bottom: var(--sp-3); line-height: 1.6; }
+  .pl-go { gap: var(--sp-2); padding-right: var(--sp-3); }
+  .pl-go-pic { width: 46px; height: 46px; }
+  .pl-go-body i { font-size: 12px; white-space: nowrap; }
 }
-.pl-go-body i {
-  display: block;
-  margin-top: 2px;
-  font-style: normal;
-  font-size: var(--fs-note);
-  font-weight: 700;
-  line-height: 1.6;
-  color: var(--ink-2);
-}
-.pl-go-arrow { flex: none; color: var(--frame-dark); }
-/* 島のくらしを止めているあいだの告知の札（`GAME_PAUSED`）。ボタンと同じ形で、押せる厚みと沈みは持たない。
-   金の縁（表紙の「準備中」の札と同じ黄）で、島の告知だと分かるようにする */
-.pl-pause {
-  background: linear-gradient(180deg, #fffbea 0%, #fff1c7 100%);
-  box-shadow: inset 0 0 0 3px #e6b23a, 0 2px 0 rgba(168, 97, 21, 0.25);
-}
-.pl-pause:active { transform: none; box-shadow: inset 0 0 0 3px #e6b23a, 0 2px 0 rgba(168, 97, 21, 0.25); }
+@media (max-width: 719px) and (max-height: 700px) { .pl-cover img { max-height: 46svh; } }
+/* 島のくらしを止めているあいだの告知の札（`GAME_PAUSED`）。押せる厚みと沈みは持たない */
+.pl-pause { padding: var(--sp-3) var(--sp-5); border-radius: var(--r-2); background: linear-gradient(180deg, #fffbea 0%, #fff1c7 100%); box-shadow: inset 0 0 0 3px #e6b23a, var(--shadow-1); }
+.pl-pause:active { transform: none; box-shadow: inset 0 0 0 3px #e6b23a, var(--shadow-1); }
 
-@media (min-width: 720px) {
-  /* 広い画面では、絵と字を横に並べる。絵が 940px いっぱいに伸びると、1画面が絵だけになる（絵が在るときだけ） */
-  .pl-hero.has-art {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    column-gap: var(--sp-5);
-    align-items: center;
-  }
-  .pl-hero.has-art .pl-hero-art { grid-row: 1 / span 2; }
-  .pl-hero.has-art .pl-head { margin-top: 0; }
-  .pl-hero.has-art > .pl-go { align-self: start; }
-}
+/* ---- もくじ ------------------------------------------------------- */
 
-/* ---- 紙の中 ------------------------------------------------------- */
-
-.pl-p {
-  margin: 0 0 var(--sp-3);
-  max-width: var(--read-col);
-  font-size: var(--fs-body);
-  font-weight: 700;
-  line-height: 1.8;
-  color: var(--zk-ink-2);
-}
-
-/* 目次。章を2列（広い画面は3列）に。指で押す行なので、1行を 48px の押しどころにする（reachwatch。字は 21px の高さしかなく割れた） */
-.pl-toc {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 var(--sp-3);
-  margin: 0;
-  padding: 0 0 0 1.6em;
-  font-size: var(--fs-body);
-  font-weight: 800;
-  line-height: 1.6;
-}
-.pl-toc a { display: flex; align-items: center; min-height: 48px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--frame); text-underline-offset: 3px; }
-@media (min-width: 720px) { .pl-toc { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-
-/* 章。番号の丸（押せないので平ら）・字・図。広い画面では字と図を横に（図が在るときだけ） */
-.pl-ch { scroll-margin-top: 72px; }
-.pl-ch-n {
-  display: inline-grid;
-  place-items: center;
-  width: 1.6em;
-  height: 1.6em;
-  margin-right: 8px;
-  border-radius: 50%;
-  background: var(--frame);
-  color: #fff;
-  font-size: 0.9em;
-  font-weight: 900;
-  vertical-align: 1px;
-}
-.pl-ch-body { display: grid; gap: var(--sp-3); }
-.pl-ch-text .pl-p:last-child { margin-bottom: 0; }
-@media (min-width: 720px) {
-  .pl-ch-body.has-art { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; column-gap: var(--sp-5); }
-}
-
-/* 趣味ごと・施設ごとの節。たたんで並べる（`Fold`。`docs/island-design.md` 4章） */
-.pl-parts { display: grid; gap: var(--sp-2); margin-top: var(--sp-4); }
-.pl-part { scroll-margin-top: 72px; }
-
-/* 画面の写し。スマホの枠に入れて、落ち影だけ（押せない） */
-.pl-shot {
-  margin: 0 auto;
-  width: min(62vw, 240px);
-  padding: 6px;
-  border-radius: 26px;
-  background: #3b2a12;
-  box-shadow: var(--shadow-1);
-}
-/* 縦横比は `page.tsx` の `Fig` が決め打ちする（届いた絵の比で面の高さを変えない）。
-   比の違う絵が来ても、引き伸ばさずに切る */
-.pl-shot img { display: block; width: 100%; height: auto; object-fit: cover; border-radius: 20px; }
-
-/* 最後の一言と、もう1つの入口 */
-.pl-end { display: grid; gap: var(--sp-2); }
-
-.pl-tiles { margin-top: var(--sp-2); }
-
-/* 見出しは蛍光ペンの黄緑の帯をやめ、島の板と同じクリームの札にする（黄緑は島に無い色。r4）。
-   押せないので厚みは付けない（3-3）。島のくらしの面だけ（ほかの面の `.zk-h` はそのまま） */
-.pl .zk-h {
-  display: inline-block;
-  padding: 2px 12px;
-  border: 2px solid var(--frame-dark);
-  border-radius: 10px;
-  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
+.pl-toc { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin: 0 0 var(--sp-5); }
+.pl-toc a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--frame), 0 var(--pop-d1) 0 var(--frame-dark);
   color: var(--ink);
-  line-height: 1.5;
+  font-size: 13px;
+  font-weight: 800;
   text-decoration: none;
 }
+@media (min-width: 720px) { .pl-toc a { padding: 0 var(--sp-4); font-size: 15px; } }
+
+/* ---- 章の帯 ------------------------------------------------------- */
+
+/* 地の色を章ごとに替えて、画面の端まで敷く。上の端は波（隣の帯と切り替わる所を、線ではなく波打ちぎわにする） */
+.pl-ch {
+  --band: var(--paper);
+  position: relative;
+  margin: 0 calc(var(--pl-pad) * -1);
+  padding: calc(var(--sp-6) + var(--sp-1)) var(--pl-pad) calc(var(--sp-6) + var(--sp-3));
+  scroll-margin-top: 56px;
+}
+.pl-ch::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw) -14px;
+  background: var(--band);
+  -webkit-mask: radial-gradient(20px 14px at 50% 14px, #000 98%, transparent) 0 0 / 36px 14px repeat-x, linear-gradient(#000 0 0) 0 13px / 100% 100% no-repeat;
+  mask: radial-gradient(20px 14px at 50% 14px, #000 98%, transparent) 0 0 / 36px 14px repeat-x, linear-gradient(#000 0 0) 0 13px / 100% 100% no-repeat;
+}
+.pl-ch-about { --band: #fffaea; }
+.pl-ch-start { --band: #d5eef2; }
+.pl-ch-hobby { --band: #fff3d3; }
+.pl-ch-day { --band: #dfe3f5; }
+.pl-ch-memory { --band: #fdebdc; }
+.pl-ch-studio { --band: #ebe2f3; }
+.pl-ch-together { --band: #dff0d8; }
+.pl-ch-tools { --band: #fffaea; }
+.pl-ch-help { --band: #d5eef2; }
+
+.pl-ch h2 {
+  margin: 0 0 var(--sp-3);
+  font-size: clamp(25px, 6.6vw, 34px);
+  font-weight: 900;
+  line-height: 1.35;
+  letter-spacing: var(--ls-head);
+  color: var(--ink);
+  text-align: center;
+}
+.pl-text p { margin: 0 0 var(--sp-3); font-size: var(--pl-fs); font-weight: 700; line-height: 1.85; color: var(--ink); }
+.pl-text p:last-child { margin-bottom: 0; }
+.pl-ch-say > .pl-text { max-width: 34em; margin: 0 auto; text-align: center; }
+.pl-ch-say > .fold { max-width: 420px; margin: var(--sp-4) auto 0; }
+
+@media (min-width: 720px) {
+  .pl-ch { padding-block: calc(var(--sp-6) + var(--sp-5)) calc(var(--sp-6) + var(--sp-6) + var(--sp-2)); }
+  /* 絵のある章は、絵と字を横に。章ごとに左右を入れ替える */
+  .pl-ch-in.has-art { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--sp-6); align-items: start; }
+  .pl-ch-in.has-art > .pl-ch-say { padding-top: var(--sp-3); }
+  .pl-ch-in.has-art h2, .pl-ch-in.has-art .pl-ch-say > .pl-text { text-align: left; margin-inline: 0; }
+  .pl-ch-in.has-art .pl-ch-say > .fold { margin-inline: 0; }
+  .pl-ch-memory .pl-ch-in, .pl-ch-together .pl-ch-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  .pl-ch-memory .pl-art, .pl-ch-together .pl-art { order: 2; }
+}
+
+/* 挿し絵。白いふちの1枚（押せないので平ら） */
+.pl-art { margin: 0 0 var(--sp-4); }
+.pl-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  border: 6px solid var(--pl-edge);
+  border-radius: var(--r-3);
+  background: var(--paper-2);
+  box-shadow: var(--shadow-1);
+}
+@media (min-width: 720px) { .pl-ch-in.has-art > .pl-art { margin: 0; } }
+
+/* ---- 旅の写真 → 島の絵 --------------------------------------------- */
+
+.pl-pairs { display: grid; gap: var(--sp-5); max-width: 520px; margin: var(--sp-5) auto 0; padding: 0; list-style: none; }
+.pl-pair { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); gap: var(--sp-2) var(--sp-1); align-items: center; justify-items: center; }
+.pl-pair img { display: block; width: 100%; height: auto; }
+/* 写真は、少し傾けた印画紙 */
+.pl-pair-photo { width: 100%; padding: 6px 6px 16px; background: #fff; box-shadow: var(--shadow-1); transform: rotate(-2.2deg); }
+.pl-pair-photo img { object-fit: cover; }
+.pl-pair:nth-child(even) .pl-pair-photo { transform: rotate(1.8deg); }
+.pl-pair-to { color: var(--frame-dark); }
+.pl-pair-game img { object-fit: contain; }
+.pl-pair-game { width: 100%; }
+.pl-pair-name { grid-column: 1 / -1; text-align: center; }
+.pl-pair-name b { font-size: var(--pl-fs); font-weight: 900; color: var(--ink); }
+.pl-pair-name i { margin-left: var(--sp-2); font-style: normal; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+@media (min-width: 900px) {
+  .pl-pairs { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; gap: var(--sp-5); }
+  .pl-pair { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .pl-pair-name i { display: block; margin: 2px 0 0; }
+  .pl-pair-photo { width: 86%; }
+  .pl-pair-to { transform: rotate(90deg); }
+}
+
+/* ---- はじめの一歩 -------------------------------------------------- */
+
+/* 狭い画面は横に送る。次の1枚の頭が必ず見える幅にして、続きがあると分かるようにする */
+.pl-steps {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(66vw, 250px);
+  gap: var(--sp-4);
+  margin: var(--sp-5) calc(var(--pl-pad) * -1) 0;
+  padding: var(--sp-1) var(--sp-5) var(--sp-3);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--sp-5);
+  list-style: none;
+}
+.pl-step { scroll-snap-align: start; scroll-margin-top: 72px; }
+.pl-step h3 { display: flex; align-items: center; justify-content: center; gap: var(--sp-2); margin: var(--sp-3) 0 var(--sp-1); font-size: 18px; font-weight: 900; color: var(--ink); }
+.pl-step .pl-text p { font-size: 14.5px; line-height: 1.75; text-align: center; }
+.pl-n { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sea-deep-ink, #04607f); color: #fff; font-size: 15px; font-weight: 900; line-height: 1; }
+@media (min-width: 900px) {
+  .pl-steps { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-columns: auto; margin-inline: 0; padding-inline: 0; overflow: visible; }
+}
+
+/* 画面の写し。スマホの枠に入れて、落ち影だけ（押せない）。縦横比は `page.tsx` の `Fig` が決め打ちする
+   （届いた絵の比で面の高さを変えない）。比の違う絵が来ても、引き伸ばさずに切る */
+.pl-shot { margin: 0 auto; width: min(62vw, 230px); padding: 5px; border-radius: 28px; background: #4a3716; box-shadow: var(--shadow-1); }
+.pl-shot img { display: block; width: 100%; height: auto; object-fit: cover; border-radius: 23px; }
+.pl-step .pl-shot { width: 100%; max-width: 230px; }
+
+/* ---- 5つの趣味 ----------------------------------------------------- */
+
+.pl-cards { display: grid; gap: var(--sp-5); margin-top: var(--sp-5); }
+.pl-card { padding: 0 0 var(--sp-4); border-radius: var(--r-3); background: #fffdf5; box-shadow: var(--shadow-1); scroll-margin-top: 72px; }
+.pl-card .pl-art { margin: 0; }
+.pl-card .pl-art img { border-radius: var(--r-3); box-shadow: none; }
+.pl-card h3 { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--sp-2); margin: var(--sp-3) var(--sp-4) 0; font-size: 22px; font-weight: 900; line-height: 1.4; color: var(--ink); }
+.pl-mark { flex: none; width: 40px; height: 40px; }
+.pl-catch { margin: var(--sp-1) var(--sp-4) var(--sp-3); font-size: var(--pl-fs); font-weight: 700; line-height: 1.7; text-align: center; color: var(--ink-2); }
+.pl-card .fold { margin: 0 var(--sp-3); }
+@media (min-width: 720px) {
+  .pl-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: start; }
+  .pl-card { grid-column: span 3; }
+  .pl-card:nth-child(n + 3) { grid-column: span 2; }
+  /* 3つ並ぶ細い札は、たたみの中の字を1段小さくして、札の端に触れさせない */
+  .pl-card:nth-child(n + 3) .pl-text p { font-size: 15px; }
+  .pl-card:nth-child(n + 3) .pl-shot { width: min(100%, 210px); }
+}
+
+/* ---- たたみの中 ---------------------------------------------------- */
+
+.pl-folds { display: grid; gap: var(--sp-2); max-width: 620px; margin: var(--sp-5) auto 0; }
+.has-art .pl-folds { margin-top: var(--sp-4); max-width: none; }
+.pl-fold { scroll-margin-top: 72px; }
+.pl-fold-t { display: flex; align-items: center; gap: var(--sp-2); }
+.pl-fold-t .pl-mark { width: 32px; height: 32px; }
+.pl-in { display: grid; gap: var(--sp-4); padding: var(--sp-1) 0 var(--sp-2); }
+@media (min-width: 560px) {
+  .pl-folds .pl-in.has-fig { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .pl-folds .pl-in .pl-shot { width: 200px; }
+  /* 絵の横の細い列では、字と写しを縦に積む（横に並べると、字が写しの下にもぐる） */
+  .has-art .pl-folds .pl-in.has-fig { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---- 終わり ------------------------------------------------------- */
+
+/* 最後の一声も、章と同じ波の帯に置く（帯の色は扉の札と同じクリーム） */
+.pl-end { --band: #fff3d3; margin-bottom: var(--sp-6); text-align: center; }
+.pl-end > p { margin: 0 0 var(--sp-4); font-size: clamp(20px, 5.4vw, 26px); font-weight: 900; line-height: 1.6; color: var(--ink); }
+.pl-end .pl-go { text-align: left; }
+.pl-end::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto calc(50% - 50vw) -28px;
+  height: 14px;
+  background: var(--band);
+  -webkit-mask: radial-gradient(20px 14px at 50% 0, #000 98%, transparent) 0 0 / 36px 14px repeat-x;
+  mask: radial-gradient(20px 14px at 50% 0, #000 98%, transparent) 0 0 / 36px 14px repeat-x;
+}
+.pl-tiles { margin-top: var(--sp-4); }
+
+/* たたみは、帯の上に置くクリームの札にする（サイトの紙の型のままだと、色の付いた帯の上で沈む） */
+.pl .fold { border: 0; border-radius: var(--r-2); background: #fffdf5; box-shadow: 0 0 0 2px color-mix(in srgb, var(--frame) 45%, transparent); overflow: hidden; }
+.pl-card .fold { background: var(--paper-2); box-shadow: none; }
+.pl .fold > summary::before { border-radius: calc(var(--r-2) - 3px); }

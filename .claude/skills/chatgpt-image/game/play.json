@@ -1,0 +1,151 @@
+{
+ "meta": {
+  "about": "遊び方の面（/play）の挿し絵。扉の絵（横・縦）と、章・趣味ごとの場面の絵。ChatGPT（プロジェクト「あやと島案内鳥」）で描き、tools/game/play_art.py が site/public/play/art/ に焼く（決定の記録 0114）",
+  "howToAsk": "会話ごとに、1枚目へ refs の3枚（主人公・島の人と案内鳥とピポ・島の建物）を添えて style + 場面 + negative を送り、続きは同じ会話へ場面 + keep + negative だけを送る。1つの会話は8枚まで。描き直しは v を上げて --only",
+  "refs": [
+   "ref-ayato",
+   "ref-people",
+   "ref-town"
+  ],
+  "refSheets": {
+   "about": "添える3枚は、site/public/ の下の次の絵を白い地に格子で並べて作る",
+   "ref-ayato": [
+    "characters/ayato.webp"
+   ],
+   "ref-people": [
+    "game/npc/npc-takashi.webp",
+    "game/npc/npc-fred.webp",
+    "game/npc/npc-chef.webp",
+    "tip/bird-s.webp",
+    "game/npc/npc-kittens.webp",
+    "game/pet/lg/pipo-castle.webp"
+   ],
+   "ref-town": [
+    "game/house/home-old-1.webp",
+    "game/house/home-old-4.webp",
+    "game/house/home-old-6.webp",
+    "game/house/walked-countries-han.webp",
+    "game/facility/tower.webp",
+    "game/facility/bus-terminal.webp",
+    "game/facility/kitchen-plaza.webp",
+    "game/prop/eatery-oldtown.webp",
+    "game/facility/shorts-studio.webp"
+   ]
+  }
+ },
+ "style": "You are drawing the illustrations for the official introduction page of a cozy slow-life island game. All pictures must look like one family, made by the same artist, as key art of a top-quality Nintendo-like cozy game.\nATTACHED IMAGES: (1) the main character AYATO, in a flat cartoon style. Keep his identity exactly: a big round head, voluminous curly black hair with brown highlights, a happy smile, a black hooded puffer jacket with a white zipper, a black T-shirt, black trousers, black-and-white canvas sneakers. BUT redraw him in the soft 3D look of image 2 (no black outlines). (2) the island people, the guide bird (round white bird, light blue-grey wings and scarf, small blue-and-yellow satchel, orange beak and feet), two tuxedo kittens, and the pet cat PIPO (black cat, big yellow eyes, red-and-white patterned scarf, red cape with gold trim). This image defines the CHARACTER STYLE: smooth soft-vinyl 3D toys, big heads, small bodies, rosy cheeks, gentle satin shading. (3) the island buildings. This image defines the BUILDING STYLE: plump stone-and-plaster Balkan houses, orange clay-tile roofs with a little soft snow on them, warm yellow windows.\nLOOK: soft 3D render with rounded chunky shapes, clean uncluttered composition, one clear focal point, bright and warm light, fresh saturated but gentle colours, cream, honey, teal sea blue and terracotta. Full scene with background filling the whole picture to every edge (no white background, no vignette, no frame).",
+ "keep": "Same artist, same soft 3D look, same characters and same light as the pictures before. Full scene filling the whole picture to every edge, no frame, no white background.",
+ "negative": "STRICT: no text, letters, numbers, logos, signs with writing or watermarks anywhere. Each character appears exactly ONCE; never draw the same person twice, no look-alikes, no background crowd. Correct anatomy: two arms, two legs, five or four rounded fingers. Nothing important is cropped at the edges. No black outlines, no photorealism, no noise. No Christmas wreaths, no red bows, no Christmas trees.",
+ "items": [
+  {
+   "id": "cover",
+   "conv": "a",
+   "size": [
+    1536,
+    1024
+   ],
+   "v": 1,
+   "scene": "SCENE (landscape 1536x1024): the opening picture of the game. In the lower right foreground AYATO has just arrived on a wooden pier with a small travel backpack, seen from a three-quarter back view, his face turned so that we see his happy smile, one arm raised to wave at the island. The guide bird flies toward him from the left to welcome him, wings open. In front of them the whole island rises out of a sparkling teal sea in clear early-morning light: a sandy shore, a small harbour, a round plaza, colourful houses with orange tile roofs and soft snow climbing up a gentle hillside in terraces, and at the very top one tall slim stone lookout tower. A tiny green tram crosses a stone bridge. The upper third is calm open sky with a few soft clouds."
+  },
+  {
+   "id": "cover-tall",
+   "conv": "a",
+   "size": [
+    1024,
+    1536
+   ],
+   "v": 1,
+   "scene": "SCENE (portrait 1024x1536): the same opening picture recomposed for a tall phone screen. AYATO on the wooden pier in the lower part, a little right of centre, large enough to read his smile, waving. The guide bird flies to him from the left at his head height. The whole island with the terraced houses and the single tall stone tower rises behind them in the middle of the picture. The top quarter is calm open sky with soft clouds."
+  },
+  {
+   "id": "travel",
+   "conv": "a",
+   "size": [
+    1536,
+    1024
+   ],
+   "v": 1,
+   "scene": "SCENE (landscape 1536x1024): the hobby 'journeys'. In front of the dark-green bus terminal of image 3, AYATO, with a travel backpack, steps up into the open door of a cute cream-and-red coach, looking back over his shoulder with an excited smile and holding a folded paper map without writing. Beside the door stand a wicker basket full of vegetables and a jar of honey brought back from the last journey. Behind, a road winds to distant snowy mountains."
+  },
+  {
+   "id": "cook",
+   "conv": "a",
+   "size": [
+    1536,
+    1024
+   ],
+   "v": 1,
+   "scene": "SCENE (landscape 1536x1024): the hobby 'cooking'. Inside a warm stone inn kitchen with a big arched oven glowing orange, AYATO, wearing a simple cream apron over his black jacket, stirs a steaming pan of red tomato spaghetti on the stove with a wooden spoon, delighted. A smartphone on a small tripod stands on the counter and films the pan. On the counter: tomatoes, garlic, an onion, a bottle of olive oil. Hanging copper pans, a window with soft morning light."
+  },
+  {
+   "id": "gourmet",
+   "conv": "a",
+   "size": [
+    1536,
+    1024
+   ],
+   "v": 1,
+   "scene": "SCENE (landscape 1536x1024): the hobby 'eating out'. At a small table on a stone-paved old-town lane outside a cosy restaurant, AYATO sits facing us, holding up his smartphone with one hand to film the dish in front of him: a steaming brown clay pot of baked beans and a golden round pie cut in slices. His eyes shine. String lights above, warm evening light, the lane leads up between colourful houses."
+  },
+  {
+   "id": "photo",
+   "conv": "a",
+   "size": [
+    1536,
+    1024
+   ],
+   "v": 1,
+   "scene": "SCENE (landscape 1536x1024): the hobby 'photographing landmarks'. On the open stone balcony at the top of the old tower, AYATO looks through a camera on a wooden tripod, one eye closed, smiling. Beyond the railing, far below, the town with orange roofs, a stone bridge with statues over a blue river, and a big Ferris wheel by the sea, in golden late-afternoon light."
+  },
+  {
+   "id": "pet",
+   "conv": "a",
+   "size": [
+    1536,
+    1024
+   ],
+   "v": 1,
+   "scene": "SCENE (landscape 1536x1024): the hobby 'pets'. In a sunny little garden in front of a small wooden pet house with a round cat door, AYATO crouches and gently strokes the head of the cat PIPO, who closes his eyes happily. A bowl of food, a ball of yarn and a few flowers in the grass. Draw exactly one cat."
+  },
+  {
+   "id": "together",
+   "conv": "b",
+   "size": [
+    1536,
+    1024
+   ],
+   "v": 1,
+   "scene": "SCENE (landscape 1536x1024): the whole island builds a landmark together. In the centre an elegant half-finished stone arch gate with light wooden scaffolding, half of it already finished in warm cream stone. The three island people of image 2 work happily around it, each exactly once: the man in the white T-shirt and red shorts holds a map and points up, the man in the black T-shirt carries his blue water bottle, the cook in the white apron brings a basket of bread. The guide bird flies above carrying a little orange flag. The two tuxedo kittens watch from a stack of stones. AYATO is not in this picture. Blue sky, orange roofs behind."
+  },
+  {
+   "id": "album",
+   "conv": "b",
+   "size": [
+    1536,
+    1024
+   ],
+   "v": 1,
+   "scene": "SCENE (landscape 1536x1024): memories of the journey. A close view of an open travel photo album on a warm wooden table by a window. On its cream pages lie several instant photos with white borders, showing only scenery and food in the same soft 3D look: a stone bridge over a river at sunset, a bowl of soup, snowy mountains behind a coach, a colourful umbrella-covered street. The guide bird stands at the left edge of the album, holding one more photo in its beak, looking at us. A cup of cocoa, a folded map, a small sprig of lavender. AYATO is not in this picture."
+  },
+  {
+   "id": "studio",
+   "conv": "b",
+   "size": [
+    1536,
+    1024
+   ],
+   "v": 1,
+   "scene": "SCENE (landscape 1536x1024): the short-video studio. Inside a cosy wooden attic studio with a purple-tiled dormer window, AYATO sits at a desk with a laptop that shows only coloured blocks, turned toward us, holding up one yellow sticky note in triumph. Behind him a big cork board is covered with blank coloured sticky notes (pink, yellow, light blue, green). On the desk film reels, a clapperboard without writing, a ring light and a small potted plant. Confetti in the air: all the work has just been finished."
+  },
+  {
+   "id": "evening",
+   "conv": "b",
+   "size": [
+    1536,
+    1024
+   ],
+   "v": 1,
+   "scene": "SCENE (landscape 1536x1024): the end of an easy day. Blue-hour evening over the round stone plaza of the island: warm windows, street lamps, string lights, stars. AYATO sits relaxed on a wooden bench in the centre with a cup of tea, seen from the front, smiling, and PIPO the cat (exactly one cat) sleeps curled up beside him. The cream-and-red coach has just come back at the stop on the right with a basket of vegetables on the ground next to it. The guide bird sits on a lamp post on the left. Calm, quiet, no hurry."
+  }
+ ]
+}
