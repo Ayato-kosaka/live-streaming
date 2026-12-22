@@ -16,20 +16,21 @@ import { Suspense, lazy, useEffect, useState } from "react";
 import { AYATO_SRC } from "@/lib/ayatoArt";
 import { useAuth } from "@/lib/auth";
 import { pausedFor } from "@/components/game/pause";
+import { charImg } from "@/lib/charImg";
 import { outfitPic, type ShelfHook } from "@/components/me/Wardrobe";
 import "./wardrobe.css";
 
 const PageWear = lazy(() => import("./PageWear"));
 
-/** キャラクターの棚に絵があるか（1枚でも。いまの姿として見せる） */
-const hasLook = (shelf: ShelfHook) => shelf.s.st === "ok" && shelf.s.w.outfits.length > 0;
+/** キャラクターを持つ人か（棚に絵を足していない人も、姿は在る） */
+const hasLook = (shelf: ShelfHook) => shelf.s.st === "ok";
 
-/** いま着ている絵（無ければ棚の1枚目） */
+/** いま着ている絵（無ければ棚の1枚目。棚に絵の無い人は、そのキャラクターの1枚） */
 function wornPic(shelf: ShelfHook, w: 128 | 256): string | null {
   if (shelf.s.st !== "ok") return null;
   const os = shelf.s.w.outfits;
   const o = os.find((x) => x.id === (shelf.s.st === "ok" ? shelf.s.w.wearing.outfit : "")) ?? os[0];
-  return o ? outfitPic(o, w) : null;
+  return (o && outfitPic(o, w)) || charImg(shelf.s.who, w);
 }
 
 /** 島のくらしを開いているか（画面が出てから読む） */

@@ -2,14 +2,14 @@
  * 島のくらし Ver.4 の**売店**（`docs/island-game-v4.md` 19章 V-B07-1〜V-B07-4・
  * V-B04・V-B05、9章のバフ。段11。#1772）。
  *
- * 品ごとの値段と1日の上限（K-57）:
+ * 品ごとの値段（K-57。1日の上限は置かない。V-X08-7）:
  *
  * - **売店が売る（遊ぶ人が買う）**
  *   - 食材のうち K-57 の `sale` に値段のある分け方（いまは基本の食材だけ）。
- *     値段は K-57 `sale`。上限は `saleCapPerDay`（買った食材の数）
+ *     値段は K-57 `sale`
  *   - アプリのバフの品 `b:<アプリ>`（`buff.ts`）。値段は K-19。上限なし
  *     （重ねて使えない。V-D04-5）
- * - **売店が買い取る（遊ぶ人が売る）**。上限はどれも `buybackCapPerDay`（受け取ったコイン）
+ * - **売店が買い取る（遊ぶ人が売る）**
  *   - 食材・料理（`parts/cook.ts` の `shop.sell`。段5）。値段は K-57 `buyback`・K-56
  *   - 動画素材 `v:<外食の料理>:<星>`（段11で足した）。値段は K-45 × K-54 × 希少度 × K-46
  *   - 写真素材 `f:<名所>:<星>`（段7で足した）。値段は動画素材と同じ式で、K-45 の `photo`・名所の希少度
@@ -79,7 +79,7 @@ export function salePrice(key: string): number | null {
 }
 
 /**
- * その日に売店で買った食材の数（K-57 の `saleCapPerDay` で数える）。
+ * その日に売店で買った食材の数。
  * @param {Life4} s 書類
  * @param {number} now いま
  * @return {number} 数
@@ -89,7 +89,7 @@ export function boughtToday(s: Life4, now: number): number {
 }
 
 /**
- * その日に売店から受け取ったコイン（K-57 の `buybackCapPerDay` で数える）。
+ * その日に売店から受け取ったコイン。
  * @param {Life4} s 書類
  * @param {number} now いま
  * @return {number} コイン
@@ -103,7 +103,7 @@ export type Bought4 = {key: string; n: number; coins: number};
 
 /**
  * **売店で買う**（V-B07-1）。断るときは理由（`bad-request` 売らない品・`locked` バフの趣味が開いていない・
- * `limit` その日の食材の上限を超える・`coins` コインが足りない）。断るときは何も変えない。
+ * `coins` コインが足りない）。断るときは何も変えない。
  * @param {Life4} s 書類（書き換える）
  * @param {string} key 品の鍵
  * @param {number} n 個数
@@ -127,7 +127,6 @@ export function buyShop(
   if (def && !s.hobbies?.[def.hobby]) return {why: "locked"};
   const day = day4(now);
   const used = boughtToday(s, now);
-  if (!app && used + n > K["K-57"].saleCapPerDay) return {why: "limit"};
   const coins = price * n;
   if ((Number(s.coins) || 0) < coins) return {why: "coins"};
   s.coins = (Number(s.coins) || 0) - coins;
@@ -249,13 +248,19 @@ export type BuffView4 = {
   active: Active4 | null;
 };
 
+/**
+ * 売店の1日の上限の欄に返す、届かない数。上限は無い（V-X08-7）が、開きっぱなしの
+ * 前の画面は `cap` と比べて「売る」を押せるか決めるので、欄は残す（いまの画面は読まない）
+ */
+export const NO_CAP4 = 1_000_000_000;
+
 /** 画面に返す売店の欄 */
 export type ShopView4 = {
   /** 売店が売る食材 */
   foods: {key: string; food: string; price: number; have: number}[];
-  /** その日に買った食材の数と上限（K-57） */
+  /** その日に買った食材の数（`cap` は前の画面のため。`NO_CAP4`） */
   bought: {n: number; cap: number};
-  /** その日に受け取ったコインと上限（K-57） */
+  /** その日に受け取ったコイン（同じ） */
   sold: {coins: number; cap: number};
   buffs: BuffView4[];
   /** 売れるメディア素材（`name` は外食の料理か名所の名前） */
@@ -286,8 +291,8 @@ export function shopView(s: Life4, island: string, now: number): ShopView4 {
     foods: saleFoods4().map((f) => ({key: `m:${f}`, food: f,
       price: foodSalePrice(f) as number,
       have: itemCount4(s, island, `m:${f}`)})),
-    bought: {n: boughtToday(s, now), cap: K["K-57"].saleCapPerDay},
-    sold: {coins: soldToday(s, now), cap: K["K-57"].buybackCapPerDay},
+    bought: {n: boughtToday(s, now), cap: NO_CAP4},
+    sold: {coins: soldToday(s, now), cap: NO_CAP4},
     buffs: BUFFS4.map((d) => ({
       app: d.app, hobby: d.hobby, on: d.on, price: buffPrice(d.app),
       uses: buffUses(d.app), open: !!s.hobbies?.[d.hobby],

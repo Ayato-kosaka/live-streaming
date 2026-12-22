@@ -84,7 +84,6 @@ const WHY: Record<string, string> = {
   seat: "その席は、いま準備中です",
   gone: "その席に出ている店が変わりました。もう一度選んでください",
   stamina: "スタミナが足りません",
-  limit: "今日はもう遊べません",
   locked: "美食家がまだ開いていません",
 };
 

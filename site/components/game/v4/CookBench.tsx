@@ -531,7 +531,7 @@ function CookCard({
                       食べる +{Math.floor(d.gain)}
                     </button>
                     <button type="button" className="lv4-btn"
-                      disabled={busy || c.stall.coins + d.value > c.stall.cap}
+                      disabled={busy}
                       onClick={() => void act({ type: "shop.sell", key: d.key, n: 1 }, () => `${dishName(d.dish)}を売りました（コイン +${d.value}）`)}>
                       売る {d.value}
                     </button>
@@ -544,7 +544,7 @@ function CookCard({
           )}
 
           <h3 className="ck4-h">売店</h3>
-          <p className="lv4-sub">今日の買い取り {c.stall.coins} / {c.stall.cap} コイン</p>
+          <p className="lv4-sub">今日の買い取り {c.stall.coins} コイン</p>
           {c.foods.length ? (
             <ul className="ck4-list">
               {c.foods.map((f) => (
@@ -552,7 +552,7 @@ function CookCard({
                   <span className="ck4-grow">
                     <b>{foodName(f.food, names)}</b> ×{f.n}
                   </span>
-                  <button type="button" className="lv4-btn" disabled={busy || c.stall.coins + f.value > c.stall.cap}
+                  <button type="button" className="lv4-btn" disabled={busy}
                     onClick={() => void act({ type: "shop.sell", key: f.key, n: 1 }, () => `${foodName(f.food, names)}を売りました（コイン +${f.value}）`)}>
                     1つ売る {f.value}
                   </button>

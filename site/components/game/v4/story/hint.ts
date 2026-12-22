@@ -9,7 +9,8 @@
  * React も `@/` も読まない（自己テスト `site/selftest/story_follow_selftest.mjs` がその場で読む）。
  */
 
-import { PLACES4 } from "../district";
+import { EATS4, PLACES4 } from "../district";
+import { eatAct4 } from "../signs4";
 import { aimOf, type StepNow } from "./aim";
 import { stepOf } from "./items";
 import { waitLeft } from "./left";
@@ -133,9 +134,9 @@ export function hintOf(
       const a = aimOf(st, { district: null, points: [] }, opt.done ?? []);
       if (st.step === "k77:pick" || st.step === "k77:shake" || (a && typeof a.route !== "string")) return "島の採集の場所でできます（印のところ）";
       const p = a && typeof a.route === "string" ? (PLACES4 as Record<string, { name: string } | undefined>)[a.route] : undefined;
-      /* 料理通りは、空いている店の前で「店に入る」を押して食べる（#1934。「料理通りでできます」だけでは、決めるボタン「店に入る」と
-         つながらなかった） */
-      if (p && a?.route === "diner") return `${p.name}の空いている店で「店に入る」を押す`;
+      /* 料理通りは、空いている店の前で「ティラナの店に入る」を押して食べる（#1934。「料理通りでできます」だけでは、決めるボタンと
+         つながらなかった。字は決めるボタンと同じ1本 `eatAct4`） */
+      if (p && a?.route === "diner") return `${p.name}で「${eatAct4(EATS4.find((e) => e.district === PLACES4.diner.district)?.name ?? p.name)}」を押す`;
       if (p) return `${p.name}でできます`;
       return /^k77:media\d$/.test(st.step) ? `${PLACES4.diner.name}か${PLACES4.tower.name}でできます` : null;
     }

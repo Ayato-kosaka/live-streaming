@@ -7,7 +7,7 @@
  * - 品は格子（縦持ち4列・広い画面5〜6列）。マスは平らで、星は左下・数は右下（`ui/ItemCell4.tsx`）。並びは新しく
  *   手に入れた順（口の `view.bag.items` の順のまま）。品質の違う同じ品は別のマス
  * - マスを押すと詳しい板: 大きいイラスト・名前・星・数・どこで手に入れたか（都市・配信の日付）。操作は持ち物で行うものだけ:
- *   料理は「食べる」（`dish.eat`）、手に持てる品は「手に持つ」（着せ替えの画面を、その品を選んだ状態で開く）
+ *   料理は「食べる」（`dish.eat`）、食材と素材は使い所の1行と「行き方」、手に持てる品は「手に持つ」（着せ替えの画面を、その品を選んだ状態で開く）
  * - 空のときは、次にすることを1行だけ
  */
 
@@ -19,6 +19,7 @@ import { WorldPanel4, Tabs4 } from "../ui/panel";
 import { ItemCell4 } from "../ui/ItemCell4";
 import { Stars4 } from "../ui/state";
 import { bagStart, eatFull } from "../story/now";
+import { PLACES4 } from "../district";
 import { itemLook4 } from "./table4";
 import "../ui/ui4.css";
 import "./screens4.css";
@@ -55,6 +56,7 @@ export default function Bag4({
   onClose,
   send,
   onHold,
+  onRoute,
   tab: tab0 = null,
 }: {
   view: View4;
@@ -64,6 +66,8 @@ export default function Bag4({
   send: (body: Body4) => Promise<Res4>;
   /** 手に持つ（着せ替えの画面を開く。開けないあいだは null でボタンを出さない） */
   onHold: ((hold: string) => void) | null;
+  /** 品の使い所への道を出す（板を閉じて、足あとを引く） */
+  onRoute?: (place: string) => void;
   /** 最初に開く札（島のスタミナから開いたときは料理の札。物語の手順の札があればそちらが先） */
   tab?: "dish" | null;
 }) {
@@ -87,6 +91,12 @@ export default function Bag4({
   const shown = tab === "all" ? items : items.filter((x) => x.it.tab === tab);
   const sel = pick ? items.find((x) => x.it.key === pick) ?? null : null;
   const st = view.stamina;
+  /* 使い所の1行と、そこへの道（食材・素材は持ち物の板では使えない。どこで使う物かが分からないまま溜まっていた） */
+  const use = (() => {
+    if (sel?.it.tab === "food" && view.hobbies.some((h) => h.id === "cook" && h.open)) return { to: "kitchen", line: `${PLACES4.kitchen.name}で料理に使えるよ` };
+    if (sel?.it.tab === "media" && view.levels?.some((r) => r.level <= view.resident.level && r.features.includes("edit"))) return { to: "edit", line: `${PLACES4.edit.name}で動画にできるよ` };
+    return null;
+  })();
 
   const head = (
     <span className="bg5-purse">
@@ -124,10 +134,16 @@ export default function Bag4({
                 食べる
               </button>
             ) : null}
-            {/* 物語の「自分の分も食べる」で満タン: 食べる操作は断る（V-D03-6）。島で揺する・掘ると、おなかがすいて食べられる（`now.ts` の `eatFull`） */}
-            {sel.it.tab === "dish" && eatFull(view.story ?? null, st) ? <p className="bg5-from">おなかがいっぱい。島で揺するか掘ると、おなかがすくよ</p> : null}
+            {/* 満タンで食べられないわけを、いつも1行出す（前は物語の「自分の分も食べる」のあいだだけで、ほかのときは押せないボタンだけが出ていた）。食べる操作は断る（V-D03-6）。島で揺する・掘ると、おなかがすいて食べられる（`now.ts` の `eatFull`） */}
+            {sel.it.tab === "dish" && (st.v >= st.max || eatFull(view.story ?? null, st)) ? <p className="bg5-from">おなかがいっぱい。島で揺するか掘ると、おなかがすくよ</p> : null}
+            {use ? <p className="bg5-from">{use.line}</p> : null}
+            {use && onRoute ? (
+              <button type="button" className="u4-btn" data-route={use.to} onClick={() => onRoute(use.to)}>
+                行き方
+              </button>
+            ) : null}
             {sel.it.hold && onHold ? (
-              <button type="button" className={sel.it.tab === "dish" ? "u4-btn is-sub" : "u4-btn"} onClick={() => onHold(sel.it.hold!)}>
+              <button type="button" className={sel.it.tab === "dish" || use ? "u4-btn is-sub" : "u4-btn"} onClick={() => onHold(sel.it.hold!)}>
                 手に持つ
               </button>
             ) : null}

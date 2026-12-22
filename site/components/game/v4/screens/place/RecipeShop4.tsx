@@ -7,8 +7,12 @@
  * - マスを押して選ぶと、画面の下に選んだ品の帯が出て、そこの「買う」が一番の操作（VU-7）
  * - 並ぶ幅はそれぞれの趣味のレベルで決まる（口の `cook.shelf`・`shelf`）。並ぶ前の品の数・レベルを字で出さない（VU-61）
  * - 買うと、その品の物語が始まる（上の帯に出る。VS-3）。知らせは「◯◯の物語が始まった」
- * - 買って、まだ受け取っていないレシピ・行き先は、棚の下に「準備中」の行で出し、次にすることを1行添える（VU-61 の注。
- *   `story/bought.ts`。棚から消えたまま何も出さないと、買ったものが消えたように見えた。利用者の付箋 2026-12-20）
+ * - 買って、まだ受け取っていないレシピ・行き先・料理は、画面のいちばん上の「買ったもの」に「準備中」の行で出し、次にすることを
+ *   1行添える（VU-61 の注。`story/bought.ts`。棚から消えたまま何も出さないと、買ったものが消えたように見えた。利用者の付箋
+ *   2026-12-20）。前は棚ごとの格子の下に出していて、美食家の料理は画面のいちばん下になり、見つからなかった（同 2026-12-22）
+ * - 買った直後は、画面の下の帯が買った品と「つぎは…」に替わり、「物語を見る」が一番の操作になる。受け取ってまだ食べていない
+ *   料理も「買ったもの」に残し、どの通りの店で食べられるかと、そこへの道を出す
+ * - 選んだ品の帯に、どこで使えるかを1行添える（買う前に、買ったあと行く所が分かる）
  *
  * 口は確かめ台と同じ `{type: "recipe.buy", recipe}`・`{type: "shelf.trip", city}`・`{type: "shelf.dish", dish}`。
  */
@@ -20,6 +24,8 @@ import { writeFollow } from "../../story/follow";
 import { recipeBySlug } from "@/content/recipes";
 import { dishPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
+import { eateryOf } from "./fields4";
+import { EATS4, PLACES4 } from "../../district";
 import { Bought4, PickBar4, PlaceScreen4, Price4, useAct4, type PlaceProps4 } from "./facility4";
 import { cityArt4, foodName4 } from "./look4";
 import { cookOf4 } from "./useStoves4";
@@ -27,7 +33,7 @@ import { cookOf4 } from "./useStoves4";
 const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
 
 type Kind = "recipe" | "trip" | "dish";
-type Row = { kind: Kind; id: string; name: string; art: string; price: number };
+type Row = { kind: Kind; id: string; name: string; art: string; price: number; where: string };
 
 /** 棚の見出し（趣味の名前と、並ぶもの） */
 const SHELVES: readonly { kind: Kind; hobby: string; title: string; more: string }[] = [
@@ -36,23 +42,27 @@ const SHELVES: readonly { kind: Kind; hobby: string; title: string; more: string
   { kind: "dish", hobby: "gourmet", title: "美食家の料理", more: "美食家のレベルが上がると、新しい料理が並ぶよ" },
 ];
 
-export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceProps4) {
+/** 棚の品の使い所の1行（料理は、出る通りの名前） */
+const whereOf = (kind: Kind, street?: string): string =>
+  kind === "recipe" ? `${PLACES4.kitchen.name}で作れるよ` : kind === "trip" ? `${PLACES4.busstop.name}から旅に出られるよ` : `${street || PLACES4.diner.name}で食べられるよ`;
+
+export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute }: PlaceProps4) {
   const act = useAct4(send, notice);
   const c = cookOf4(view);
   const isOpen = (h: string) => view.hobbies.some((x) => x.id === h && x.open);
   /* 絵の引けない品は格子に入れない（VU-10） */
   const recipes = (c?.shelf ?? []).filter((r) => !!dishPic4(r.id));
   const rows: Record<Kind, Row[]> = {
-    recipe: recipes.map((r) => ({ kind: "recipe", id: r.id, name: dishName(r.id), art: dishPic4(r.id)!, price: r.price })),
+    recipe: recipes.map((r) => ({ kind: "recipe", id: r.id, name: dishName(r.id), art: dishPic4(r.id)!, price: r.price, where: whereOf("recipe") })),
     trip: (view.shelf?.travel ?? []).flatMap((x) => {
       const art = cityArt4(x.id);
-      return art ? [{ kind: "trip" as const, id: x.id, name: x.name, art, price: x.price }] : [];
+      return art ? [{ kind: "trip" as const, id: x.id, name: x.name, art, price: x.price, where: whereOf("trip") }] : [];
     }),
     /* 美食家の料理は、配信で食べた料理の写真（口の `photo`）。料理の記録の絵を持たない料理が多く、絵で絞ると棚が
        空になっていた（2026-12-21 の指摘: 美食家 Lv1 で1品も並ばない） */
     dish: (view.shelf?.gourmet ?? []).flatMap((x) => {
       const art = x.photo ?? dishPic4(x.id);
-      return art ? [{ kind: "dish" as const, id: x.id, name: x.name, art, price: x.price }] : [];
+      return art ? [{ kind: "dish" as const, id: x.id, name: x.name, art, price: x.price, where: whereOf("dish", x.street) }] : [];
     }),
   };
   /* 第4話「レシピを買う」の手順なら、買える最初のレシピを選んだ形で開く（一番の操作が「買う」。VU-43。`story/now.ts`）。
@@ -63,12 +73,14 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
     if (trip) return { kind: "trip", id: trip };
     return id ? { kind: "recipe", id } : null;
   });
+  /** いま買った品（買った直後の帯。別の品を選ぶと消える） */
+  const [got, setGot] = useState<Row | null>(null);
   const sel = pick ? rows[pick.kind].find((r) => r.id === pick.id) ?? null : null;
   /* 買って、まだ受け取っていないもの（準備中の行。料理の名前と絵は口の `gourmetBought`） */
   const now = Date.now();
   const cityName = (id: string) => view.travel?.cities.find((x) => x.id === id)?.name ?? null;
   const names = { name: (f: string) => foodName4(f, view.travel?.names?.foods), city: cityName };
-  const bought: Record<Kind, { id: string; art: string | null; name: string; line: string | null }[]> = {
+  const bought: Record<Kind, { id: string; art: string | null; name: string; line: string | null; story: string }[]> = {
     recipe: boughtOf(view.story, "recipe", now, names).map((b) => ({ ...b, art: dishPic4(b.id), name: dishName(b.id) })),
     trip: boughtOf(view.story, "trip", now).flatMap((b) => {
       const name = cityName(b.id);
@@ -79,7 +91,26 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
       return d ? [{ ...b, art: d.photo, name: d.name }] : [];
     }),
   };
+  /* 受け取って、まだ食べていない料理（飲食店の画面を開かなくても、受け取った料理と食べられる通りがここで分かる） */
+  const ready = (eateryOf(view)?.dishes ?? []).filter((d) => !d.eaten).map((d) => {
+    const at = EATS4.find((e) => e.street === d.street)?.district;
+    return {
+      id: d.id,
+      art: d.photo,
+      name: d.name,
+      line: null,
+      tag: "受け取った",
+      hint: whereOf("dish", d.streetName),
+      ...(onRoute && at ? { go: { word: "道を出す", run: () => onRoute(`eat:${at}`) } } : {}),
+    };
+  });
   const shelves = SHELVES.filter((s) => isOpen(s.hobby));
+  const mine = shelves.some((s) => bought[s.kind].length) || ready.length > 0;
+  /** 追う物語にして島に戻る（左上の札がその物語の次にすることを出す。VU-66） */
+  const toStory = (story: string) => {
+    writeFollow(story);
+    onBack();
+  };
 
   const buy = async () => {
     if (!sel) return;
@@ -92,18 +123,36 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
     const r = await act(body);
     if (r.ok) {
       notice({ text: `${sel.name}の物語が始まった`, art: sel.art, tone: "done" });
+      setGot(sel);
       setPick(null);
     }
   };
 
+  const gotRow = got ? bought[got.kind].find((b) => b.id === got.id) ?? null : null;
   const main = sel ? (
     <PickBar4
       art={sel.art}
       name={sel.name}
-      sub={<Price4 n={sel.price} />}
+      sub={
+        <>
+          <Price4 n={sel.price} />
+          <span>{sel.where}</span>
+        </>
+      }
       action={
         <button type="button" className="u4-btn" disabled={busy || view.coins < sel.price} onClick={() => void buy()}>
           {view.coins < sel.price ? "コイン不足" : "買う"}
+        </button>
+      }
+    />
+  ) : got && gotRow ? (
+    <PickBar4
+      art={got.art}
+      name={`${got.name}を買った！`}
+      sub={gotRow.line ? <span>つぎは「{gotRow.line}」</span> : null}
+      action={
+        <button type="button" className="u4-btn" data-story={gotRow.story} onClick={() => toStory(gotRow.story)}>
+          物語を見る
         </button>
       }
     />
@@ -114,7 +163,17 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
       {!shelves.length ? (
         <p className="pl4-empty">島民レベルが上がると、レシピが買えるよ</p>
       ) : (
-        shelves.map((s) => (
+        <>
+          {mine ? (
+            <section className="pl4-mine" aria-label="買ったもの">
+              <h3 className="pl4-h">買ったもの</h3>
+              {shelves.map((s) => (
+                <Bought4 key={s.kind} rows={bought[s.kind]} label={`${s.title}（準備中）`} onStory={toStory} />
+              ))}
+              <Bought4 rows={ready} label="受け取った料理" />
+            </section>
+          ) : null}
+          {shelves.map((s) => (
           <div key={s.kind} className="pl4-shelf" data-shelf={s.kind}>
             <h3 className="pl4-h">{s.title}</h3>
             {rows[s.kind].length ? (
@@ -125,7 +184,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
                       art={r.art}
                       name={`${r.name} ${r.price}コイン`}
                       selected={pick?.kind === r.kind && pick.id === r.id}
-                      onClick={() => setPick({ kind: r.kind, id: r.id })}
+                      onClick={() => (setGot(null), setPick({ kind: r.kind, id: r.id }))}
                     />
                     <Price4 n={r.price} />
                   </li>
@@ -134,10 +193,9 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
             ) : (
               <p className="pl4-empty">いま並んでいるものは、ぜんぶ持っているよ。{s.more}</p>
             )}
-            {/* 「物語を見る」は追う物語にして島に戻る（左上の札がその物語の次にすることを出す。VU-66） */}
-            <Bought4 rows={bought[s.kind]} label={`${s.title}（準備中）`} onStory={(story) => (writeFollow(story), onBack())} />
           </div>
-        ))
+          ))}
+        </>
       )}
     </PlaceScreen4>
   );

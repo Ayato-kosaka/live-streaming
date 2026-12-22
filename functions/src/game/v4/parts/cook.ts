@@ -15,7 +15,7 @@
  *   U-07 の推奨 A）→ `buyRecipe`。買うとレシピの物語（`recipe:<料理>`）が始まり、物語の最後でレシピが開く
  *   （決定の記録 0092）。章が渡すレシピ（V-C03-7。第3話の暗殺者のパスタ）は `story` で断る
  * - `dish.eat` `{key}` → 料理を1皿食べてスタミナを戻す（K-14。上限なら断る）→ `eat`
- * - `shop.sell` `{key, n}` → 食材・料理・動画素材を売店に売る（K-57 の買い取り値と1日の上限）
+ * - `shop.sell` `{key, n}` → 食材・料理・動画素材を売店に売る（K-57 の買い取り値）
  *   → `sellShop`（メディア素材は `sellMedia` も。動画素材は段11・写真素材は段7で足した。
  *   値は `shop.ts` の `mediaPrice`）
  *
@@ -81,7 +81,7 @@ import {
   stoveSlot,
 } from "../play";
 import {dishKey, parseDishKey, starCap} from "../quality";
-import {mediaPrice} from "../shop";
+import {mediaPrice, NO_CAP4} from "../shop";
 import {eatGain, eatStamina} from "../stamina";
 import {type Life4, type Play4} from "../shape";
 
@@ -428,7 +428,7 @@ function isMediaKey(key: string): boolean {
 const FOOD_IDS = new Set<string>(FOODS4);
 
 /**
- * その日に売店で受け取ったコイン（K-57 の1日の上限で数える）。
+ * その日に売店で受け取ったコイン。
  * @param {Life4} s 書類
  * @param {number} now いま
  * @return {number} コイン
@@ -455,9 +455,6 @@ const sellOp = defineOp<{key: string; n: number}>({
     }
     const coins = price * b.n;
     const paid = soldToday(s, c.now);
-    if (paid + coins > K["K-57"].buybackCapPerDay) {
-      return {ok: false, why: "limit"};
-    }
     takeItem4(s, c.world.island, b.key, b.n);
     s.coins = (Number(s.coins) || 0) + coins;
     const day = day4(c.now);
@@ -561,7 +558,7 @@ export function cookView(s: Life4, c: Ctx4): CookView4 {
       ({id: r.id, level: r.tier, price: recipePrice4(r)})),
     dishes,
     foods,
-    stall: {coins: soldToday(s, c.now), cap: K["K-57"].buybackCapPerDay},
+    stall: {coins: soldToday(s, c.now), cap: NO_CAP4},
     fails: Object.entries(s.fails ?? {})
       .filter(([d, at]) => recipe4(d) && typeof at === "number")
       .map(([dish, at]) => ({dish, at: at as number})),

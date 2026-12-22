@@ -21,7 +21,7 @@ import { appBySlug } from "@/content/apps";
 import { recipeBySlug } from "@/content/recipes";
 import type { Hobby4, Res4, View4 } from "./api4";
 import { foodName } from "./GatherBench";
-import { canSell4, sellBody4, sellRows4, soldOf4, type SellIn4, type SellRow4 } from "./sell4";
+import { sellBody4, sellRows4, soldOf4, type SellIn4, type SellRow4 } from "./sell4";
 import { Stars } from "./ui";
 import { Head4 } from "./Help4";
 import { useOpened } from "./useOpened";
@@ -109,7 +109,6 @@ export default function ShopBench({ v, busy, onSend }: Props) {
   /* 売店（アプリの棚）を開いたとき、物語のいまの手順が「アプリの棚を開く」なら1回送る（`open4.ts`） */
   useOpened("buffs", v.story, onSend, !!shop);
   if (!shop) return null;
-  const capLeft = shop.bought.cap - shop.bought.n;
   const rows = sellRows4(v as View4 & SellIn4);
   const names = v.travel?.names?.foods;
   const group = (kind: SellRow4["kind"], label: string) => {
@@ -125,7 +124,7 @@ export default function ShopBench({ v, busy, onSend }: Props) {
                 <b>{rowName(r, names)}</b> ×{r.n}
                 {r.kind === "food" ? null : <Stars n={r.star} size={12} />}
               </span>
-              <button type="button" className="lv4-btn" disabled={busy || !canSell4(r, shop.sold)} onClick={() => void onSend(sellBody4(r))}>
+              <button type="button" className="lv4-btn" disabled={busy} onClick={() => void onSend(sellBody4(r))}>
                 売る {r.value}
               </button>
             </li>
@@ -175,7 +174,7 @@ export default function ShopBench({ v, busy, onSend }: Props) {
       </ul>
 
       <h3 className="sh4-h">食材を買う</h3>
-      <p className="lv4-sub">今日買った食材 {shop.bought.n} / {shop.bought.cap}</p>
+      <p className="lv4-sub">今日買った食材 {shop.bought.n}</p>
       <ul className="sh4-foods">
         {shop.foods.map((f) => (
           <li key={f.key}>
@@ -183,7 +182,7 @@ export default function ShopBench({ v, busy, onSend }: Props) {
               <b>{foodName(f.food)}</b>
               <span className="lv4-sub">持っている {f.have}</span>
             </span>
-            <button type="button" className="lv4-btn" disabled={busy || capLeft < 1 || v.coins < f.price}
+            <button type="button" className="lv4-btn" disabled={busy || v.coins < f.price}
               onClick={() => void onSend({ type: "shop.buy", key: f.key, n: 1 })}>
               買う {f.price}
             </button>
@@ -192,7 +191,7 @@ export default function ShopBench({ v, busy, onSend }: Props) {
       </ul>
 
       <h3 className="sh4-h">売る</h3>
-      <p className="lv4-sub">今日の買い取り {shop.sold.coins} / {shop.sold.cap} コイン</p>
+      <p className="lv4-sub">今日の買い取り {shop.sold.coins} コイン</p>
       {rows.length ? (
         <>
           {group("food", "食材")}
