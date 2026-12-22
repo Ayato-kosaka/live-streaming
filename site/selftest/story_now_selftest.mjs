@@ -160,6 +160,7 @@ const CONTROLS = [
   /* 布を外して物語の途中なのに、物語の続きでなく（無い）布の所を探して、何も指さない */
   ["veil-story", "veil", NOW, '    if (next) return { kind: "step", st: next };\n', ""],
   /* 第5話で美食家を選んだ人の「選んだ趣味を1回やる」（店で食べる）まで、布の所へ引く */
+  ["veil-play", "veil", NOW, ' || st.step === "play:photo"', ""],
   ["veil-chapter", "veil", NOW, '(st.step === "k77:media1" && st.chapter === "c5p")', '(st.step === "k77:media1")'],
   /* 物語の層の帯・印が、案内を通さない（展望台を指したまま） */
   ["veil-layer", "veil", "Layer4.tsx", "          : veil\n            ? veilAim(veil, here, story.done)\n", "          : false\n            ? veilAim(veil, here, story.done)\n"],
@@ -580,10 +581,11 @@ function check(m, text) {
     const same = (a, b) => !!a && !!b && a[0] === b[0] && a[1] === b[1];
     const c5p = storyAt("c5p", "k77:media1", ["c1", "c2", "c3", "c4"]);
     const c6p = storyAt("c6", "k77:media2", ["c1", "c2", "c3", "c4", "c5g"]);
+    const c8 = storyAt("c8", "play:photo", ["c1", "c2", "c3", "c4", "c5g", "c6", "c7"]);
     const veiled = { ready: true, pool: 0, veils: [{ id: lm, state: "veil" }] };
     const opened = { ready: true, pool: 1, veils: [] };
     ok("veil", !!lm && !!site, "台本に名所の物語がある島の名所の置き場が見つからない（見本が組めない）");
-    for (const [name, story] of [["第5話〈名所写真家〉の撮る手順", c5p], ["第6話の残りの趣味（名所写真家）", c6p]]) {
+    for (const [name, story] of [["第5話〈名所写真家〉の撮る手順", c5p], ["第6話の残りの趣味（名所写真家）", c6p], ["第8話の撮る手順", c8]]) {
       /* 布を外す前: 布をかぶった名所の立つ点。帯は「名所の布を外しに行く」 */
       const v = m.veilLead(story, veiled);
       const a = v ? m.veilAim(v, HERE0, story.done) : null;

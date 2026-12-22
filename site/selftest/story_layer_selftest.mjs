@@ -103,6 +103,7 @@ const CONTROLS = [
     "if (story.chapter !== null && story.ready) return story.step;",
     "if (story.chapter !== null && story.ready && story.open.every((x) => x.chapter === story.chapter)) return story.step;"],
   /* 帯に、導入クエストの進みを添えない */
+  ["band-wait", "band", "v4/story/aim.ts", "return !!story && bandStep(story) === null && !story.ready", "return !!story && !story.ready"],
   ["band-n", "band", "v4/story/aim.ts", "n: p && p.need > 1 ?", "n: p && p.need > 99 ?"],
   /* 食べる行動の印を、美食家の店に出す */
   ["aim-eat", "aim", "v4/story/aim.ts", 'eat: null,', 'eat: "kitchen",'],
@@ -419,6 +420,10 @@ function check(m, text) {
     ok("band", m.bandOf(over)?.text === "生地をこねる", `メインが終わっているのに、帯がレシピの物語の手順でない（${m.bandOf(over)?.text}）`);
     const alone = { chapter: "c6", ready: false, level: 12, step: null, open: [], done: [] };
     ok("band", m.bandOf(alone)?.text === m.waitChapterLine("c6", 12) && /12/.test(m.bandOf(alone)?.text ?? ""), `待ちの章の1行が違う（${m.bandOf(alone)?.text}）`);
+    /* 島民レベルを待つあいだだけ、補足（あといくつ・何でたまるか）を出し、押すとデイリー依頼を開く（VU-43） */
+    const choosing = { chapter: "c4", ready: false, level: 3, chooseAt: 3, step: null, open: [], done: ["c1", "c2", "c3"] };
+    ok("band", m.levelWait(alone) && m.levelWait(choosing) && !m.levelWait(both) && !m.levelWait(waiting) && !m.levelWait(over) && !m.levelWait(null), "島民レベルを待っているかの見分けが違う");
+    ok("band", m.waitHint(380).includes("あと380の島民経験値") && m.waitHint(380).includes("デイリー依頼") && !/undefined|null/.test(m.waitHint(null) + m.waitHint(undefined)), `待つあいだの補足が違う（${m.waitHint(380)}）`);
     ok("band", m.bandOf({ chapter: null, ready: false, level: null, step: null, open: [], done: [] }) === null, "全部読み終えて何も無いのに帯を出す");
     ok("band", m.bandOf(null) === null && m.bandOf(undefined) === null, "物語の欄が無いのに帯を出す");
     const cook = storyAt("c4", "k77:n:cook:40", { progress: { n: 12, need: 40 } });

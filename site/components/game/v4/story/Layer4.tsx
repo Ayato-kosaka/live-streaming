@@ -884,7 +884,8 @@ export default function Layer4(host: StoryHostFace4) {
   const plain = band !== null && band === band0;
   /* つぎの話・つぎの趣味が島民レベルを待っているあいだ: あといくつ・何でたまるかを補足に出し、押すとデイリー依頼を開く（VU-43・VS-3） */
   const leveling = plain && levelWait(story);
-  const bandHint = leveling ? waitHint(story?.left) : plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;
+  const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;
+  const bandSub = leveling ? waitHint(story?.left) : bandHint;
   const bandTitle = band && bandSt ? storyLabel(bandSt.chapter) : null;
   /* 帯を押すと、追う物語の一覧（2つ以上あるとき）。1つなら目的地を引き直す（VU-43） */
   /* 帯を採集・満腹・名所・旅の案内に替えているあいだは、一覧のその物語の行も帯と同じ字・補足にする（#1934。一覧の行が台本の
@@ -934,7 +935,7 @@ export default function Layer4(host: StoryHostFace4) {
               </small>
             ) : null}
             <p>{band.text}</p>
-            {bandHint ? <small className="st4-band-h">{bandHint}</small> : null}
+            {bandSub ? <small className="st4-band-h">{bandSub}</small> : null}
           </span>
           {band.n ? <b className="st4-band-n">{band.n}</b> : null}
         </button>
