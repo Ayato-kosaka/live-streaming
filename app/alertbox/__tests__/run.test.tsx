@@ -10,7 +10,8 @@
  *   4. 字: いまの額がいちばん大きく、旅の名前と目標額はその 6〜7 割。字の四角は帯・札の台の上
  *   5. ピポは塗りの先頭を走り、どの形（走る・ダッシュ・見上げる・振り返る・跳ぶ・受け取る・バンザイ）でも四角から出ない。
  *      跳んでも札の台に掛からない。顔の幅は場面の幅の 13.5%
- *   6. ハート・速さの線・土けむりは、どの溜まり具合・どのくじでも四角から出ない
+ *   6. ハート・速さの線・土けむり・沿道は、どの溜まり具合・どのくじでも四角から出ない。ハートは絶え間なく出て
+ *      （いつ見ても3〜5個）、字（いまの額・札の台）に重ならない。沿道は帯と札に掛からない
  *   7. くじは同じ芸を続けない・止まりきらない。ちゅ～るを受け取ったあとに帯が前の額から今の額まで伸びる
  */
 import React from "react";
@@ -22,7 +23,13 @@ import { THEMES, themeAt, themeFromParam } from "../themes";
 import { CASTLE_TIMES, PIG_BOX, castleBox } from "../season/bank/castle";
 import {
   HEART,
+  HEART_GAP,
+  HEART_GAP_OVER,
+  HEART_LIFE,
+  HEART_POOL,
   HOP_LIFT,
+  LINE_H,
+  ROADSIDE,
   RUN_FONT,
   RUN_FRAMES,
   RUN_POSES,
@@ -38,6 +45,7 @@ import {
   pipoRange,
   pipoXAt,
   readRunDef,
+  roadsideBand,
   runBox,
   runFiles,
   runLayout,
@@ -107,13 +115,17 @@ describe("2. 置いてある部品", () => {
   });
   it("絵の大きさが表と同じ（ずれると足もとと顔が跳ねる）", () => {
     for (const p of RUN_POSES) expect(pngSize(def.pipo.poses[p].file)).toEqual(def.pipo.poses[p].size);
-    expect(pngSize(def.heart.file)).toEqual(def.heart.size);
+    for (const f of def.heart.files) expect(pngSize(f)).toEqual(def.heart.size);
     expect(pngSize(def.goal.file)).toEqual(def.goal.size);
+    expect(pngSize(def.roadside.near.file)).toEqual(def.roadside.near.size);
+    expect(pngSize(def.roadside.far.file)).toEqual(def.roadside.far.size);
   });
   it("欠けていれば読まない（部品の欠けた道を出さない。豚に落ちる）", () => {
     expect(readRunDef(null)).toBeNull();
     expect(readRunDef({ ...RAW, pipo: { ...RAW.pipo, poses: { run0: RAW.pipo.poses.run0 } } })).toBeNull();
-    expect(readRunDef({ ...RAW, heart: { file: "heart.png" } })).toBeNull();
+    expect(readRunDef({ ...RAW, heart: { files: ["heart.png"] } })).toBeNull();
+    expect(readRunDef({ ...RAW, heart: { ...RAW.heart, files: [] } })).toBeNull();
+    expect(readRunDef({ ...RAW, roadside: { near: RAW.roadside.near } })).toBeNull();
     expect(readRunDef({ ...RAW, goal: { ...RAW.goal, text: [0.9, 0.2, 0.1, 0.8] } })).toBeNull();
     expect(readRunDef({ ...RAW, colors: { ...RAW.colors, fill: ["#fff"] } })).toBeNull();
   });
@@ -270,7 +282,7 @@ describe("6. ハート・速さの線・土けむり", () => {
       }
     }
   });
-  it("ハートは後ろ（左）へ弧を描いて上がり、大きさと間がばらつく", () => {
+  it("ハートは後ろ（左）へ弧を描いて2回跳ね（2回目は低い）、大きさと間がばらつく", () => {
     const L = runLayout(runBox(218), def);
     const x = pipoXAt(def, L, 0.6);
     const fs = heartFlights(L, from(L, x), 3, seededRandom("arc"));
@@ -280,6 +292,14 @@ describe("6. ハート・速さの線・土けむり", () => {
       expect(Math.min(...ys)).toBeLessThan(f.keys[0].y - L.H * 0.1);
       expect(f.keys[0].o).toBe(0);
       expect(f.keys[f.keys.length - 1].o).toBe(0);
+      // 時刻は 0 から 1 へ並ぶ（WAAPI の offset）
+      expect(f.keys[0].t).toBe(0);
+      expect(f.keys[f.keys.length - 1].t).toBe(1);
+      for (let i = 1; i < f.keys.length; i++) expect(f.keys[i].t).toBeGreaterThan(f.keys[i - 1].t);
+      // 山が2つ（1回目の山 → 谷 → 2回目の山。2回目は低い）
+      const peaks = ys.filter((y, i) => i > 0 && i < ys.length - 1 && y < ys[i - 1] && y <= ys[i + 1]);
+      expect(peaks.length).toBe(2);
+      expect(peaks[1]).toBeGreaterThan(peaks[0]);
     }
     const sizes = new Set(fs.map((f) => f.size.toFixed(2)));
     expect(sizes.size).toBe(3);
@@ -289,12 +309,91 @@ describe("6. ハート・速さの線・土けむり", () => {
       expect(f.size).toBeLessThanOrEqual(L.W * HEART.size * HEART.max + 1e-9);
     }
   });
+  it("ハートは12月の試作（5.8%）の約2倍。いつ見ても3〜5個（100% を超えたら6個まで。絶え間なく出す。寿命 ÷ 間）", () => {
+    expect(HEART.size / 0.058).toBeGreaterThanOrEqual(1.8);
+    expect(HEART.size / 0.058).toBeLessThanOrEqual(2);
+    // RunBank と同じ並び（間は HEART_GAP、超えたら HEART_GAP_OVER、寿命は HEART_LIFE）で 60 秒出したとき、不透明度 0.5 以上で見えている数
+    const L = runLayout(runBox(218), def);
+    for (const [lv, gap] of [[0.5, HEART_GAP], [1, HEART_GAP_OVER]] as const) {
+      const x = pipoXAt(def, L, lv);
+      const rnd = seededRandom("count");
+      const born: { at: number; f: ReturnType<typeof heartFlights>[number] }[] = [];
+      for (let t = 120; t < 60000; t += gap[0] + (gap[1] - gap[0]) * rnd()) {
+        const [f] = heartFlights(L, from(L, x), 1, rnd);
+        born.push({ at: t + f.delay, f });
+      }
+      const opacityAt = (f: (typeof born)[number]["f"], q: number) => {
+        const k = f.keys;
+        for (let i = 1; i < k.length; i++)
+          if (q <= k[i].t) return k[i - 1].o + ((k[i].o - k[i - 1].o) * (q - k[i - 1].t)) / (k[i].t - k[i - 1].t);
+        return 0;
+      };
+      let min = Infinity;
+      let max = 0;
+      let alive = 0;
+      for (let t = 3000; t < 60000; t += 50) {
+        const on = born.filter((b) => t >= b.at && t < b.at + b.f.ms && opacityAt(b.f, (t - b.at) / b.f.ms) >= 0.5).length;
+        min = Math.min(min, on);
+        max = Math.max(max, on);
+        alive = Math.max(alive, born.filter((b) => t >= b.at && t < b.at + b.f.ms).length);
+      }
+      expect(min).toBeGreaterThanOrEqual(3);
+      expect(max).toBeLessThanOrEqual(lv < 1 ? 5 : 6);
+      // 使い回す数は、同時に飛ぶ数と芸の着地の3個より多い（足りないと飛んでいる途中のハートが消える）
+      expect(HEART_POOL).toBeGreaterThanOrEqual(alive + 3);
+      expect(HEART_LIFE[1] / gap[0] + 3).toBeLessThanOrEqual(HEART_POOL);
+    }
+  });
+  it("ハートは字に重ならない: いまの額（帯）より上、札の台（旅の名前・目標額）に掛からない", () => {
+    const hit = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    for (const w of SIZES) {
+      const L = runLayout(runBox(w), def);
+      for (const lv of levels.filter((_, i) => i % 5 === 0)) {
+        const x = pipoXAt(def, L, lv);
+        for (let seed = 0; seed < 20; seed++)
+          for (const f of heartFlights(L, from(L, x), 3, seededRandom(`t-${seed}`)))
+            for (const k of f.keys) {
+              const r = heartKeyBounds(f, k);
+              expect(r.y + r.h).toBeLessThanOrEqual(L.bar.y);
+              expect(hit(r, L.board)).toBe(false);
+            }
+      }
+    }
+  });
+  it("対照: 札の台の下に置いたまま高く跳ばせると、台に掛かる（台の下で高さを抑えているのが効いている）", () => {
+    const L = runLayout(runBox(218), def);
+    const x = pipoXAt(def, L, 1);
+    const [f] = heartFlights(L, from(L, x), 1, seededRandom("roof"));
+    const top = Math.min(...f.keys.map((k) => heartKeyBounds(f, k).y));
+    expect(top).toBeGreaterThanOrEqual(L.board.y + L.board.h);
+    // 抑えずに、くじのいちばん高い弧（0.38H）で跳ばせたときの頂は、台の下の端より上に出る
+    expect(f.keys[0].y - L.H * 0.38 - f.size / 2).toBeLessThan(L.board.y + L.board.h);
+  });
+  it("沿道は四角の中で、地面（帯の上のふち）に足を着け、札の台に掛からない。淡く、富士は近い列よりゆっくり", () => {
+    for (const w of SIZES) {
+      const L = runLayout(runBox(w), def);
+      for (const which of ["near", "far"] as const) {
+        const b = roadsideBand(def, L, which);
+        expect(inside(b, L.W, L.H)).toBe(true);
+        expect(b.y + b.h).toBeCloseTo(L.bar.y, 6);
+        expect(b.y).toBeGreaterThan(L.board.y + L.board.h);
+        expect(b.opacity).toBeLessThanOrEqual(0.65);
+        // 絵1枚の幅は四角の幅以上（同じ並びが一度に2回見えない）
+        expect(b.tile).toBeGreaterThanOrEqual(L.W);
+      }
+      expect(ROADSIDE.far.speed).toBeLessThan(ROADSIDE.near.speed);
+    }
+  });
   it("対照: 0% の近く（左に空きが無い）では、飛ぶ幅を空きまで縮めている（縮めないと左の端から出る）", () => {
     const L = runLayout(runBox(218), def);
     const x = pipoXAt(def, L, 0);
     const f0 = from(L, x);
     expect(f0.x - L.W * 0.1).toBeLessThan(L.W * HEART.size);
-    for (const f of heartFlights(L, f0, 3, seededRandom("edge"))) expect(f.keys[f.keys.length - 1].x).toBeGreaterThan(0);
+    for (const f of heartFlights(L, f0, 3, seededRandom("edge"))) {
+      expect(f.keys[f.keys.length - 1].x).toBeGreaterThan(0);
+      // 後ろに空きが無いので、前（右）へ跳ねて広がる（同じ所に縦に積み上がらない）
+      expect(f.keys[f.keys.length - 1].x - f.keys[0].x).toBeGreaterThan(L.W * 0.15);
+    }
   });
   it("速さの線は、流れきっても四角の左の端から出ない。体の高さに並ぶ", () => {
     for (const w of SIZES) {
@@ -306,6 +405,9 @@ describe("6. ハート・速さの線・土けむり", () => {
           expect(ln.x).toBeLessThanOrEqual(x);
           expect(ln.y - ln.h / 2).toBeGreaterThan(0);
           expect(ln.y + ln.h / 2).toBeLessThan(L.ground);
+          // 太い線（12月の試作の 1.2% の倍以上。配信の実寸で暗い道に消えない）
+          expect(ln.h).toBeGreaterThanOrEqual(Math.max(2.5, L.H * Math.min(...LINE_H)) - 1e-9);
+          expect(Math.min(...LINE_H)).toBeGreaterThanOrEqual(0.024);
         }
       }
       // 50% のあたりでは、線がしっかり見える長さ

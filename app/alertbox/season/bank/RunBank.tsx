@@ -9,9 +9,11 @@
  *
  * - 横長の**道**（帯）が貯金箱の本体。塗りが いまの額 / 目標額。帯の右の端に**ゴールの札**（上に貯金箱の口の付いた台）が
  *   柱で立ち、旅の名前と目標額を載せる。いまの額は帯の中（いちばん大きい字）
- * - ピポは**塗りの先頭**で走る: 足の速い入れ替え（105ms）・1歩ごとに弾む・前傾。後ろに速さの線、足もとに土けむり、
- *   足もとの目印（小石・草）と塗りの縞が後ろへ流れる（その場で走っていても進んで見える）。ハートが弧を描いて後ろへ
- *   ぴょんぴょん出る（1.1〜2.7 秒おき。大きさと間をばらす。100% を超えたら間を詰める）
+ * - ピポは**塗りの先頭**で走る: 4コマの足（1コマ 70ms）・浮いたコマで体が上がる弾み・前傾。後ろに白から金の先細りの
+ *   速さの線（明るい地でも暗い地でも見える縁付き）、足もとに土けむり。ピポの後ろを**沿道**（松・のぼり・応援の小旗・
+ *   門松、遠くに富士）が左へ流れ、足もとの目印（小石・草）と塗りの縞も流れる（その場で走っていても進んで見える）。
+ *   ハートは**絶え間なく**（0.27〜0.33 秒おき）背中から出て、弧を描いて後ろへ2回跳ねる（いつ見ても3〜5個。赤と桃を
+ *   交互に、大きさをばらす。100% を超えたら間を少し詰める。字には重ねない）
  * - ときどきの出来事（`runBrain.ts` のくじ。同じ芸を続けない。止まりきらない）: 一気に加速して前へ出る・小さく跳ぶ・
  *   振り返って手を振る・ゴールの札を見上げる（札がきらっと光る）・100% を超えたらバンザイで跳ねる
  * - 100% を超えたら塗りが金色に変わり、札のまわりが金色に光る（100% ちょうどと違って見える）
@@ -26,8 +28,9 @@
  *
  * 場面は豚の 1.6 倍（`castleBox`。Dimensions の幅だけで決まる）。道・札・ピポ・ハート・線・けむりは場面から出さない
  * （`run.ts` の関数が決め、`__tests__/run.test.ts` が確かめる。念のため場面で切る）。動かすのは transform と opacity だけ
- * （Web Animations）。rAF を回すのは帯が伸びるあいだと数え上げだけ。無限に回る層は、足2枚・弾み・線3本・けむり3つ・
- * 地面の目印1枚・塗りの縞1枚（どれも小さい）。ピポの絵は出す大きさの約 2.6 倍、ハートは約 3 倍の絵を使う。
+ * （Web Animations）。rAF を回すのは帯が伸びるあいだと数え上げだけ。無限に回る層は、足4枚・弾み・線3本・けむり3つ・
+ * 地面の目印1枚・沿道2枚・塗りの縞1枚（どれも小さい）。ハートは飛ぶあいだだけ（同時に 4〜6 個）。大きさは絵の幅を
+ * 変えずに transform の scale で決める（飛ぶたびに寸法を書き換えない）。ピポの絵は出す大きさの約 2.6 倍、ハートは約 2 倍の絵を使う。
  */
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RunBankDef, SeasonTheme, TextTone } from "../../themes";
@@ -52,11 +55,14 @@ import {
 } from "./treat";
 import {
   BOB,
+  BOB_PHASE,
   DASH_LINES,
   GROUND_SPEED,
   GROUND_TILE,
+  HEART,
   HEART_GAP,
   HEART_GAP_OVER,
+  HEART_POOL,
   LEAN,
   LINES,
   POSE_LEAN,
@@ -73,6 +79,7 @@ import {
   isRunFrame,
   pipoXAt,
   readRunDef,
+  roadsideBand,
   runBox,
   runFiles,
   runLayout,
@@ -192,8 +199,11 @@ const fmt = (n: number) => `${Math.round(n).toLocaleString("ja-JP")}円`;
 /** 豚と同じ字体（react-native-web の既定） */
 const FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
 
-/** ハートの数（同時に飛んでいてよい数。使い回す） */
-const HEART_POOL = 8;
+/** 沿道の両の端を溶かす（四角の端で松がぶつ切りに見えない） */
+const ROAD_FADE = "linear-gradient(90deg, rgba(0,0,0,0) 0%, #000 7%, #000 93%, rgba(0,0,0,0) 100%)";
+/** 速さの線の形（右＝背中の側が太く、左の尾へ細る） */
+const LINE_EDGE = "polygon(0% 34%, 92% 0%, 100% 50%, 92% 100%, 0% 66%)";
+const LINE_CORE = "polygon(0% 40%, 90% 0%, 100% 50%, 90% 100%, 0% 60%)";
 
 /** 動きが止められた（場面を組み直す・片づける）ことを伝える印 */
 const STOP = Symbol("stop");
@@ -221,6 +231,7 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
   const overFillRef = useRef<HTMLDivElement | null>(null);
   const stripesRef = useRef<HTMLDivElement | null>(null);
   const groundRef = useRef<HTMLDivElement | null>(null);
+  const roadRefs = useRef<(HTMLDivElement | null)[]>([]);
   // 線・けむり（ピポの x に置く）
   const trailRef = useRef<HTMLDivElement | null>(null);
   const lineRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -378,6 +389,14 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
       duration: (tile / (W * GROUND_SPEED)) * 1000,
       easing: "linear",
     });
+    // 沿道（遠い富士はゆっくり、近い松・のぼり・小旗は速く）
+    (["far", "near"] as const).forEach((which, i) => {
+      const b = roadsideBand(def, L, which);
+      loop(roadRefs.current[i], [{ transform: "translateX(0px)" }, { transform: `translateX(${(-b.tile).toFixed(2)}px)` }], {
+        duration: b.ms,
+        easing: "linear",
+      });
+    });
     const stripe = L.bar.h * 0.62;
     loop(stripesRef.current, [{ transform: "translateX(0px) skewX(-24deg)" }, { transform: `translateX(${stripe}px) skewX(-24deg)` }], {
       duration: 300,
@@ -422,12 +441,13 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
         const opt = { duration: STEP_MS * 2, easing: "linear" };
         legs = RUN_FRAMES.map((name, i) => loop(poseRefs.current[name], frameKeys(i, RUN_FRAMES.length), opt));
       }
+      // 弾みの山を、足が地面を離れたコマ（run1・run3）の真ん中に合わせる（足と同時に始めて `BOB_PHASE` ずらす）
       if (bobOn)
         bob = loop(body, [
-          { transform: "translateY(0px) scale(1.03, 0.96)", easing: "cubic-bezier(0.2, 0.7, 0.4, 1)" },
-          { transform: `translateY(${(-L.H * BOB).toFixed(2)}px) scale(0.98, 1.03)`, offset: 0.5, easing: "cubic-bezier(0.6, 0, 0.8, 0.4)" },
-          { transform: "translateY(0px) scale(1.03, 0.96)" },
-        ], { duration: STEP_MS, easing: "linear" });
+          { transform: "translateY(0px) scale(1.05, 0.94)", easing: "cubic-bezier(0.2, 0.7, 0.4, 1)" },
+          { transform: `translateY(${(-L.H * BOB).toFixed(2)}px) scale(0.97, 1.04)`, offset: 0.5, easing: "cubic-bezier(0.6, 0, 0.8, 0.4)" },
+          { transform: "translateY(0px) scale(1.05, 0.94)" },
+        ], { duration: STEP_MS, delay: legsOn ? -BOB_PHASE * STEP_MS : 0, easing: "linear" });
     };
 
     /** 線・けむりを、いまのピポの x に置き直す（線の長さは左の端までの空きで変わる）。動き出しと、帯が伸び終わったとき */
@@ -449,11 +469,13 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
         el.style.visibility = ln.len > 2 && (i < LINES || extraOn) ? "visible" : "hidden";
         if (i >= LINES && !extraOn) return;
         trailLoops.push(
+          // すぐ伸びて、しばらくはっきり見えたまま流れ、尾へ縮んで消える（止め絵でも線が見える）
           loop(el, [
-            { opacity: 0, transform: "translateX(0px) scaleX(0.35)" },
-            { opacity: 0.95, transform: `translateX(${(-ln.travel * 0.3).toFixed(2)}px) scaleX(1)`, offset: 0.3 },
+            { opacity: 0, transform: "translateX(0px) scaleX(0.4)" },
+            { opacity: 1, transform: `translateX(${(-ln.travel * 0.2).toFixed(2)}px) scaleX(1)`, offset: 0.18 },
+            { opacity: 1, transform: `translateX(${(-ln.travel * 0.65).toFixed(2)}px) scaleX(0.9)`, offset: 0.68 },
             { opacity: 0, transform: `translateX(${(-ln.travel).toFixed(2)}px) scaleX(0.55)` },
-          ], { duration: ln.ms, delay: ln.delay, easing: "ease-out" })
+          ], { duration: ln.ms, delay: ln.delay, easing: "linear" })
         );
       });
       dustPuffs(def, L, px).forEach((d, i) => {
@@ -478,10 +500,10 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
       layTrail();
     };
 
-    /* ---- ハート: 背中の上から、弧を描いて後ろへぴょんぴょん ---- */
-    let heartsOn = true;
+    /* ---- ハート: 背中の上から絶え間なく、弧を描いて後ろへぴょんぴょん（赤と桃を交互に。絵の幅は変えず scale で大きさ） ---- */
     let heartNext = 0;
     const run0 = spriteSize(def, W, "run0");
+    const heartBase = W * HEART.size;
     const burst = (n: number) => {
       const from = { x: px - run0.w * 0.22, y: L.ground - run0.h * 0.72 };
       const flights = heartFlights(L, from, n, rand);
@@ -489,18 +511,16 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
         const el = heartRefs.current[heartNext];
         heartNext = (heartNext + 1) % HEART_POOL;
         if (!el) continue;
+        const k0 = f.size / heartBase;
         m.after(f.delay, () => {
-          const im = el.firstElementChild as HTMLElement | null;
-          if (im) {
-            im.style.width = `${f.size}px`;
-            im.style.height = `${(f.size * def.heart.size[1]) / def.heart.size[0]}px`;
-            im.style.left = `${-f.size / 2}px`;
-            im.style.top = `${-(f.size * def.heart.size[1]) / def.heart.size[0] / 2}px`;
-          }
           el.style.visibility = "visible";
           const a = m.play(
             el,
-            f.keys.map((k) => ({ transform: `translate(${k.x.toFixed(1)}px, ${k.y.toFixed(1)}px) rotate(${k.r.toFixed(1)}deg) scale(${k.s.toFixed(3)})`, opacity: k.o })),
+            f.keys.map((k) => ({
+              transform: `translate(${k.x.toFixed(1)}px, ${k.y.toFixed(1)}px) rotate(${k.r.toFixed(1)}deg) scale(${(k.s * k0).toFixed(3)})`,
+              opacity: k.o,
+              offset: k.t,
+            })),
             { duration: f.ms, easing: "linear" }
           );
           const done = () => {
@@ -511,9 +531,10 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
         });
       }
     };
+    // 1個ずつ、絶え間なく（ちゅ～るを受け取るあいだも止めない。いつ見ても3〜5個）
     const heartTick = () => {
       if (dead) return;
-      if (heartsOn) burst(1 + (rand() < 0.35 ? 1 : 0) + (curOver ? 1 : 0));
+      burst(1);
       const [a, b] = curOver ? HEART_GAP_OVER : HEART_GAP;
       m.after(range(rand, a, b), heartTick);
     };
@@ -615,7 +636,6 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
     /* ---- アラート明け: 足を止めてちゅ～るを受け取る → バンザイ → 加速して走りながら帯が伸びる
        （飛ばし方は `treat.ts`。城・スノードームの `treats` と同じ組み立て） ---- */
     const treats = async () => {
-      heartsOn = false;
       setPhase("treats");
       setRunning(false);
       show("catch");
@@ -672,7 +692,6 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
       await tween(lv, 1200, ov);
       setRate(1);
       extraLines(false);
-      heartsOn = true;
       setPhase("idle");
     };
 
@@ -698,7 +717,7 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
       show("run");
       setRunning(true);
       layTrail();
-      m.after(700, heartTick);
+      m.after(120, heartTick);
       if (treatsIn) {
         if (amountRef.current) amountRef.current.textContent = fmt(fromAmount);
         await treats();
@@ -830,12 +849,48 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
   const groundH = L.H * 0.05;
   const tile = W * GROUND_TILE;
   const stripe = bar.h * 0.62;
-  const heartH = (W * 0.06 * def.heart.size[1]) / def.heart.size[0];
+  const heartW = W * HEART.size;
+  const heartH = (heartW * def.heart.size[1]) / def.heart.size[0];
+  const roads = (["far", "near"] as const).map((which) => ({ which, b: roadsideBand(def, L, which) }));
 
   return (
     <div ref={hostRef} data-run-bank="road" data-run-phase="idle" style={{ position: "relative", width: L.W, height: L.H }}>
       {/* 場面ぜんぶを豚の 1.6 倍の四角で切る（どの動きも `run.ts` が四角の中に決めてあるが、念のため） */}
       <div style={{ ...abs, width: L.W, height: L.H, overflow: "hidden", pointerEvents: "none" }}>
+        {/* 沿道（いちばん奥。遠い富士・近い松とのぼりと小旗が、左へ流れる。淡く、両の端は溶かす） */}
+        {roads.map(({ which, b }, i) => (
+          <div
+            key={which}
+            data-run-road={which}
+            style={{
+              position: "absolute",
+              left: b.x,
+              top: b.y,
+              width: b.w,
+              height: b.h,
+              overflow: "hidden",
+              opacity: b.opacity,
+              WebkitMaskImage: ROAD_FADE,
+              maskImage: ROAD_FADE,
+            }}
+          >
+            <div
+              ref={(el) => {
+                roadRefs.current[i] = el;
+              }}
+              style={{
+                position: "absolute",
+                left: 0,
+                top: 0,
+                width: b.w + b.tile,
+                height: b.h,
+                backgroundImage: `url(${url(def.roadside[which].file)})`,
+                backgroundSize: `${b.tile.toFixed(2)}px ${b.h.toFixed(2)}px`,
+                backgroundRepeat: "repeat-x",
+              }}
+            />
+          </div>
+        ))}
         {/* 札のまわりの金の光（100% を超えたとき・見上げたとき） */}
         <div
           ref={glowRef}
@@ -931,17 +986,22 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
               ref={(el) => {
                 lineRefs.current[i] = el;
               }}
-              style={{
-                position: "absolute",
-                left: 0,
-                top: 0,
-                opacity: 0,
-                visibility: "hidden",
-                transformOrigin: "100% 50%",
-                borderRadius: 99,
-                background: "linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.95))",
-              }}
-            />
+              style={{ position: "absolute", left: 0, top: 0, opacity: 0, visibility: "hidden", transformOrigin: "100% 50%" }}
+            >
+              {/* 先細りの線（背中の側が太く、尾へ細る）。外に琥珀の縁（明るい地で見える）、中に金から白（暗い地で見える） */}
+              <div style={{ position: "absolute", inset: 0, clipPath: LINE_EDGE, background: "linear-gradient(90deg, rgba(150,78,0,0.1), rgba(150,78,0,0.8) 40%, rgba(120,60,0,0.9))" }} />
+              <div
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  right: "6%",
+                  top: "18%",
+                  bottom: "18%",
+                  clipPath: LINE_CORE,
+                  background: "linear-gradient(90deg, rgba(255,206,70,0.2), rgba(255,210,80,1) 30%, #FFF8E2 80%, #FFFFFF)",
+                }}
+              />
+            </div>
           ))}
           {Array.from({ length: 3 }, (_, i) => (
             <div
@@ -969,7 +1029,7 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
             }}
             style={{ ...abs, width: 0, height: 0, visibility: "hidden", pointerEvents: "none" }}
           >
-            {img(def.heart.file, -W * 0.03, -heartH / 2, W * 0.06, heartH)}
+            {img(def.heart.files[i % def.heart.files.length], -heartW / 2, -heartH / 2, heartW, heartH)}
           </div>
         ))}
         {/* ピポ */}

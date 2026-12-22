@@ -7,9 +7,10 @@
  *
  * - 横長の**道**（進み具合の帯）が貯金箱の本体。帯の塗りが いまの額 / 目標額。帯の右の端に**ゴールの札**
  *   （上に貯金箱の口の付いた台。旅の名前と目標額を載せる）が柱で立つ。帯の右の端（柱の所）が 100%
- * - ピポは**塗りの先頭**で走る（足の速い入れ替え・体の上下・前傾）。後ろに速さの線、足もとに土けむり、
- *   ハートが弧を描いて後ろへぴょんぴょん出る（`heartFlights`）。足もとの地の目印（小石・草）が後ろへ流れて、
- *   その場で走っていても進んで見える
+ * - ピポは**塗りの先頭**で走る（4コマの足・浮いたコマで体が上がる弾み・前傾）。後ろに白から金の速さの線、
+ *   足もとに土けむり。ハートは**絶え間なく**背中から出て、弧を描いて後ろへ2回ぴょんぴょん跳ねる（`heartFlights`。
+ *   いつ見ても3〜5個）。ピポの後ろを**沿道**（松・のぼり・応援の小旗・門松、遠くに富士）が左へ流れ、足もとの目印
+ *   （小石・草）も流れて、その場で走っていても進んで見える（運営 2026-12-22「止め絵でもハートが3個以上・流れが分かる」）
  * - 字は3つとも縁取り付き。いまの額がいちばん大きく（帯の中）、旅の名前と目標額はその 6〜7 割（札の台の上）。
  *   半透明にしない。絵の上に直に乗せない（帯か札の台に載せる）
  *
@@ -59,6 +60,9 @@ export type RunSprite = {
 
 type Box4 = [number, number, number, number];
 
+/** 横に並べて流す絵1枚（絵の px） */
+export type RunTile = { file: string; size: [number, number] };
+
 /** `run.json` の中身 */
 export type RunDef = {
   pipo: {
@@ -68,8 +72,10 @@ export type RunDef = {
     treatIn: [number, number];
     poses: Record<RunPose, RunSprite>;
   };
-  /** ハートの絵 */
-  heart: { file: string; size: [number, number] };
+  /** ハートの絵（赤・桃など。同じ大きさ。順に使い分ける） */
+  heart: { files: string[]; size: [number, number] };
+  /** 沿道の絵（横に継ぎ目なく並ぶ1枚。`near` は松・のぼり・小旗・門松、`far` は遠くの富士）。`ROADSIDE` の帯に流す */
+  roadside: { near: RunTile; far: RunTile };
   /** ゴールの札（台）の絵。`text` は字を置く四角（絵の幅・高さに対する割合。左・上・右・下） */
   goal: { file: string; size: [number, number]; text: Box4 };
   /** 道の色（絵ではなく CSS で描くもの）。テーマが決まったら替える */
@@ -109,7 +115,8 @@ export function readRunDef(json: unknown): RunDef | null {
   const heart = obj(o?.heart);
   const goal = obj(o?.goal);
   const colors = obj(o?.colors);
-  if (!o || !pipo || !heart || !goal || !colors) return null;
+  const road = obj(o?.roadside);
+  if (!o || !pipo || !heart || !goal || !colors || !road) return null;
   if (!num(pipo.face) || pipo.face <= 0 || !nums(pipo.treatIn, 2)) return null;
   const ps = obj(pipo.poses);
   if (!ps) return null;
@@ -119,7 +126,17 @@ export function readRunDef(json: unknown): RunDef | null {
     if (!sp) return null;
     poses[name] = sp;
   }
-  if (!str(heart.file) || !nums(heart.size, 2)) return null;
+  const hearts = Array.isArray(heart.files) ? heart.files : [];
+  if (hearts.length === 0 || !hearts.every(str) || !nums(heart.size, 2)) return null;
+  const tile = (v: unknown): RunTile | null => {
+    const t = obj(v);
+    if (!t || !str(t.file) || !nums(t.size, 2)) return null;
+    const [w, h] = t.size as number[];
+    return w > 0 && h > 0 ? { file: t.file, size: [w, h] } : null;
+  };
+  const near = tile(road.near);
+  const far = tile(road.far);
+  if (!near || !far) return null;
   if (!str(goal.file) || !nums(goal.size, 2) || !nums(goal.text, 4)) return null;
   const [tl, tt, tr, tb] = goal.text as number[];
   if (!(tr > tl && tb > tt)) return null;
@@ -138,7 +155,8 @@ export function readRunDef(json: unknown): RunDef | null {
   if (!track || !trackEdge || !post || !pebble || !grass || !fill || !over) return null;
   return {
     pipo: { face: pipo.face, treatIn: pipo.treatIn as [number, number], poses },
-    heart: { file: heart.file, size: heart.size as [number, number] },
+    heart: { files: hearts as string[], size: heart.size as [number, number] },
+    roadside: { near, far },
     goal: { file: goal.file, size: goal.size as [number, number], text: goal.text as Box4 },
     colors: { track, trackEdge, fill, over, post, pebble, grass },
   };
@@ -146,7 +164,7 @@ export function readRunDef(json: unknown): RunDef | null {
 
 /** 道が使う絵のファイル名ぜんぶ（ちゅ～るは共通の絵なので `treat.ts`） */
 export function runFiles(def: RunDef): string[] {
-  const out = [def.heart.file, def.goal.file];
+  const out = [...def.heart.files, def.goal.file, def.roadside.near.file, def.roadside.far.file];
   for (const name of RUN_POSES) out.push(def.pipo.poses[name].file);
   return [...new Set(out)];
 }
@@ -242,13 +260,21 @@ export function spriteSize(def: RunDef, W: number, pose: RunPose): { w: number; 
 
 /** ふだん掛けている前傾（度。足もとを軸に前へ傾ける）・ダッシュの前傾・見上げるときの反り */
 export const LEAN = { run: 7, dash: 13, lookUp: -7 } as const;
-/** 体の上下（場面の高さに対する割合。1歩ごとに弾む） */
-export const BOB = 0.022;
+/**
+ * 体の上下（場面の高さに対する割合。1歩ごとに弾む）。12月の試作の 2.2% では配信の実寸で震えにしか見えなかったので、
+ * 跳ねて見える高さに（運営 2026-12-22「足のコマも今の4コマを活かして、跳ねるように」）
+ */
+export const BOB = 0.036;
 /**
  * 1歩（体の上下1回）の長さ（ms）。走りの1周（4コマ）は2歩ぶんなので、1コマは `STEP_MS / 2`。
- * 城の歩き（1歩 170ms）より速く
+ * 城の歩き（1歩 170ms）より速く、弾みが目で追える長さ
  */
-export const STEP_MS = 120;
+export const STEP_MS = 140;
+/**
+ * 弾みの山を、足が地面を離れたコマ（run1・run3。1歩の後ろ半分）の真ん中に合わせるずらし（1歩に対する割合）。
+ * 弾みのキーフレームは 0.5 が山なので、0.75 ずらすと 1歩の 0.75（浮いたコマの真ん中）が山、0.25（着いたコマ）が谷になる
+ */
+export const BOB_PHASE = 0.75;
 /**
  * 走る絵のコマ i（`n` コマのうち）の不透明度のキーフレーム。1周の i/n〜(i+1)/n のあいだだけ 1、ほかは 0
  * （どの時刻も、見えている走る絵はちょうど1枚）
@@ -392,6 +418,11 @@ export type TrailLine = { x: number; y: number; len: number; h: number; travel: 
 /** ふだんの本数と、ダッシュで足す本数 */
 export const LINES = 3;
 export const DASH_LINES = 2;
+/**
+ * 線の太さ（場面の高さに対する割合。1本ずつ少し変える）。12月の試作の 1.2% の灰色は配信の実寸で暗い道に消えたので、
+ * 白から金の太い線に（先細りは `RunBank` の形。運営 2026-12-22）
+ */
+export const LINE_H = [0.05, 0.042, 0.036] as const;
 
 /**
  * 速さの線（場面の px）。ピポの背中の後ろ、体の高さに。左へ流れきっても場面の左の端から出ない長さにする。
@@ -402,15 +433,15 @@ export function trailLines(def: RunDef, L: RunLayout, x: number): TrailLine[] {
   const sp = def.pipo.poses.run0;
   const back = x - run.w * sp.foot[0] * 0.55;
   const top = L.ground - run.h * sp.foot[1];
-  const hs = [0.3, 0.52, 0.74, 0.41, 0.63];
-  const lens = [0.15, 0.12, 0.1, 0.13, 0.11];
-  const ms = [430, 380, 470, 340, 400];
+  const hs = [0.32, 0.54, 0.74, 0.43, 0.64];
+  const lens = [0.24, 0.19, 0.15, 0.21, 0.17];
+  const ms = [420, 370, 460, 340, 400];
   const out: TrailLine[] = [];
   for (let i = 0; i < LINES + DASH_LINES; i++) {
     const want = L.W * lens[i];
     // 流れきったときの左の端 = back - len - travel（travel = len の 0.6 倍）。それが 1px 内側に来る長さまで
     const len = Math.max(0, Math.min(want, (back - 1) / 1.6));
-    out.push({ x: back, y: top + run.h * hs[i], len, h: Math.max(1.5, L.H * 0.012), travel: len * 0.6, ms: ms[i], delay: -i * 137 });
+    out.push({ x: back, y: top + run.h * hs[i], len, h: Math.max(2.5, L.H * LINE_H[i % LINE_H.length]), travel: len * 0.6, ms: ms[i], delay: -i * 137 });
   }
   return out;
 }
@@ -435,52 +466,93 @@ export function dustPuffs(def: RunDef, L: RunLayout, x: number): DustPuff[] {
 
 /* ---------------- ハート ---------------- */
 
-/** ハートの大きさ（場面の幅に対する割合）と、ばらつき */
-export const HEART = { size: 0.058, min: 0.7, max: 1.25 } as const;
-/** ハートが出る間（ms）。ふだんと、100% を超えたとき */
-export const HEART_GAP: [number, number] = [1100, 2700];
-export const HEART_GAP_OVER: [number, number] = [650, 1500];
+/**
+ * ハートの大きさ（場面の幅に対する割合）と、ばらつき。12月の試作の 5.8% は配信の実寸で小さかったので約1.9倍
+ * （運営 2026-12-22「大きさを今の 1.8〜2倍、大小と、赤・桃の2色くらいで可愛く」）
+ */
+export const HEART = { size: 0.11, min: 0.72, max: 1.22 } as const;
+/**
+ * ハートが出る間（ms）。**絶え間なく**出す（1個の寿命 ÷ 間 ≒ 4.5。いつ見ても3〜5個が跳ねている。
+ * オーナー 2026-12-21「ハートがピョンピョンピョンピョンピョンって出てる」）。100% を超えたら少し詰める（6個まで）
+ */
+export const HEART_GAP: [number, number] = [270, 330];
+export const HEART_GAP_OVER: [number, number] = [230, 290];
+/** ハート1個の寿命（ms） */
+export const HEART_LIFE: [number, number] = [1350, 1650];
+/** 同時に飛んでいてよい数（使い回す。寿命の長い方 ÷ 間の短い方 ＋ 芸の着地の3個より多く。偶数: 色を交互に持たせる） */
+export const HEART_POOL = 14;
+/** いちばんふくらんだときの倍率と、傾きの上限（度）。張り出しの見積もりに使う */
+const HEART_POP = 1.14;
+const HEART_SPIN = 14;
+/** ぴょんぴょんの1回目が着く時刻（寿命に対する割合）。2回目は低く短い */
+const HOP1 = 0.58;
 
-/** ハートのコマ1つ（場面の px。真ん中・大きさの倍率・傾き・不透明度） */
-export type HeartKey = { x: number; y: number; s: number; r: number; o: number };
+/** ハートのコマ1つ（場面の px。真ん中・大きさの倍率・傾き・不透明度・時刻（寿命に対する割合）） */
+export type HeartKey = { x: number; y: number; s: number; r: number; o: number; t: number };
 export type HeartFlight = { delay: number; ms: number; size: number; keys: HeartKey[] };
 
+/** 真ん中から、傾けていちばんふくらんだときの張り出し（px） */
+const heartHalf = (size: number) => (size / 2) * HEART_POP * (Math.cos((HEART_SPIN * Math.PI) / 180) + Math.sin((HEART_SPIN * Math.PI) / 180));
+
 /**
- * ハートのぴょんぴょん1回ぶん（`n` 個。少しずつ間をあけて出る）。ピポの背中の上 `from` から、弧を描いて後ろ（左）へ。
- * 大きさ・弧の高さ・飛ぶ幅・間はくじでばらす。**どのコマも場面の中**（傾けても広げても）。
- * 左に空きが無い所（0% の近く）では、上へ高く出る
+ * ハートのぴょんぴょん（`n` 個。少しずつ間をあけて出る）。ピポの背中の上 `from` から、弧を描いて後ろ（左）へ
+ * **2回跳ねる**（1回目は高く、2回目は低く）。大きさ・弧の高さ・飛ぶ幅・寿命・間・出る所はくじでばらす。
+ * **どのコマも場面の中**（傾けても広げても）で、**字に重ねない**: 帯（いまの額）より上、札の台（旅の名前・目標額）の下。
+ * 左に空きが無い所（0% の近く）では、前（右）へ跳ねる
  */
 export function heartFlights(L: RunLayout, from: { x: number; y: number }, n: number, rnd: () => number): HeartFlight[] {
   const out: HeartFlight[] = [];
   let delay = 0;
   for (let i = 0; i < n; i++) {
     const size = L.W * HEART.size * (HEART.min + (HEART.max - HEART.min) * rnd());
-    // 傾き（±14°）と、いちばん大きくふくらむ 1.18 倍を入れた、真ん中からの張り出し
-    const half = (size / 2) * 1.18 * (Math.cos((14 * Math.PI) / 180) + Math.sin((14 * Math.PI) / 180));
-    const x0 = Math.max(half + 1, Math.min(L.W - half - 1, from.x));
-    const y0 = Math.max(half + 1, Math.min(L.H - half - 1, from.y));
-    const dx = Math.min(L.W * (0.1 + 0.2 * rnd()), Math.max(0, x0 - half - 1));
-    const rise = Math.min(L.H * (0.16 + 0.2 * rnd()), Math.max(0, y0 - half - 1));
-    const drop = rise * (0.25 + 0.2 * rnd());
-    const spin = (rnd() < 0.5 ? -1 : 1) * (8 + 6 * rnd());
-    const keys: HeartKey[] = [];
-    const K = 9;
-    for (let j = 0; j < K; j++) {
-      const t = j / (K - 1);
-      // 上りは速く（弧の頂は t=0.45）、頂から先は `drop` だけゆっくり落ちる
-      const y = t <= 0.45 ? y0 - rise * (1 - Math.pow(1 - t / 0.45, 2)) : y0 - rise + drop * Math.pow((t - 0.45) / 0.55, 2);
-      const x = x0 - dx * (1 - Math.pow(1 - t, 1.6));
-      const s = j === 0 ? 0.3 : t < 0.2 ? 0.3 + (1.18 - 0.3) * (t / 0.2) : 1.18 - 0.33 * ((t - 0.2) / 0.8);
-      const o = j === 0 ? 0 : j === K - 1 ? 0 : t > 0.7 ? 1 - (t - 0.7) / 0.3 : 1;
-      keys.push({
-        x: Math.max(half + 1, Math.min(L.W - half - 1, x)),
-        y: Math.max(half + 1, Math.min(L.H - half - 1, y)),
-        s,
-        r: spin * Math.sin(t * Math.PI * 1.5),
-        o,
-      });
-    }
-    out.push({ delay, ms: 950 + 450 * rnd(), size, keys });
+    const half = heartHalf(size);
+    // 下は帯の上のふちまで（いまの額に掛けない）
+    const low = L.bar.y - 1 - half;
+    // 出る所を少しばらす（同じ所から同じ弧で出ると、重なって1つの塊に見える）
+    const x0 = Math.max(half + 1, Math.min(L.W - half - 1, from.x + L.W * 0.06 * (rnd() - 0.5)));
+    const y0 = Math.max(half + 1, Math.min(low, from.y + L.H * 0.06 * (rnd() - 0.5)));
+    // 後ろ（左）へ跳ねる。左に空きが無い所（0% の近く）では前（右）へ（同じ所に縦に積み上がって見えない）
+    const want = L.W * (0.22 + 0.26 * rnd());
+    const roomL = Math.max(0, x0 - half - 1);
+    const roomR = Math.max(0, L.W - half - 1 - x0);
+    const dir = roomL >= want * 0.5 || roomL >= roomR ? -1 : 1;
+    const dx = dir * Math.min(want, dir < 0 ? roomL : roomR);
+    // 上は四角の上の端まで。通り道が札の台の下に掛かるなら、台の下の端まで（旅の名前・目標額に重ねない）
+    const xa = Math.min(x0, x0 + dx) - half;
+    const xb = Math.max(x0, x0 + dx) + half;
+    const underBoard = xb >= L.board.x - 1 && xa <= L.board.x + L.board.w + 1;
+    const high = underBoard ? L.board.y + L.board.h + 1 + half : half + 1;
+    const rise = Math.min(L.H * (0.15 + 0.23 * rnd()), Math.max(0, y0 - high));
+    const spin = (rnd() < 0.5 ? -1 : 1) * (8 + (HEART_SPIN - 8) * rnd());
+    // 1回目: y0 から y1 へ、高さ rise の弧。2回目: y1 から y2 へ、低い弧
+    const y1 = y0 - rise * 0.35;
+    const y2 = y1 - rise * 0.12;
+    const yAt = (t: number) => {
+      if (t <= HOP1) {
+        const u = t / HOP1;
+        return y0 + (y1 - y0) * u - rise * 0.82 * 4 * u * (1 - u);
+      }
+      const v = (t - HOP1) / (1 - HOP1);
+      return y1 + (y2 - y1) * v - rise * 0.4 * 4 * v * (1 - v);
+    };
+    const sAt = (t: number) => {
+      if (t < 0.1) return 0.35 + (HEART_POP - 0.35) * (t / 0.1);
+      if (t < 0.2) return HEART_POP - (HEART_POP - 1) * ((t - 0.1) / 0.1);
+      // 着くところで少し縮み（ぽよん）、離れて戻る
+      const land = Math.abs(t - HOP1) < 0.07 ? 0.06 * (1 - Math.abs(t - HOP1) / 0.07) : 0;
+      return 1 - land - 0.18 * Math.max(0, (t - 0.8) / 0.2);
+    };
+    const oAt = (t: number) => (t <= 0 || t >= 1 ? 0 : t < 0.05 ? t / 0.05 : t > 0.8 ? (1 - t) / 0.2 : 1);
+    const times = [0, 0.05, 0.1, 0.16, 0.22, 0.29, 0.36, 0.43, 0.5, HOP1, 0.65, 0.72, 0.79, 0.86, 0.93, 1];
+    const keys: HeartKey[] = times.map((t) => ({
+      x: Math.max(half + 1, Math.min(L.W - half - 1, x0 + dx * (1 - Math.pow(1 - t, 1.25)))),
+      y: Math.max(high, Math.min(low, yAt(t))),
+      s: sAt(t),
+      r: spin * Math.sin(t * Math.PI * 2),
+      o: oAt(t),
+      t,
+    }));
+    out.push({ delay, ms: HEART_LIFE[0] + (HEART_LIFE[1] - HEART_LIFE[0]) * rnd(), size, keys });
     delay += 110 + 170 * rnd();
   }
   return out;
@@ -496,3 +568,26 @@ export function heartKeyBounds(f: HeartFlight, k: HeartKey): Rect {
 /** 足もとの目印（小石・草）の1周の幅（px）と、流れる速さ（場面の幅 / 秒） */
 export const GROUND_TILE = 0.16;
 export const GROUND_SPEED = 1.05;
+
+/* ---------------- 沿道 ---------------- */
+
+/**
+ * 沿道の帯。地面（帯の上のふち）に足を着けて、ピポの後ろを左へ流れる（場面の高さに対する割合・流れる速さは場面の幅 / 秒・
+ * 不透明度）。**小さく淡く**（ピポと字より目立たせない）。近い列は速く、遠い富士はゆっくり（奥行きで速さが分かる）。
+ * 運営 2026-12-22「地面がほぼ流れて見えない → ピポの後ろを低い沿道（松・のぼり・応援の小旗・遠くの富士）が左へ流れる帯」
+ */
+export const ROADSIDE = {
+  near: { h: 0.3, speed: 0.5, opacity: 0.6 },
+  far: { h: 0.38, speed: 0.1, opacity: 0.36 },
+} as const;
+
+/** 沿道の帯1本（場面の px）。`tile` は絵1枚を描く幅（この幅だけ左へずらして繰り返す）、`ms` は1枚ぶん流れる時間 */
+export type RoadBand = Rect & { tile: number; ms: number; opacity: number };
+
+export function roadsideBand(def: RunDef, L: RunLayout, which: "near" | "far"): RoadBand {
+  const k = ROADSIDE[which];
+  const h = L.H * k.h;
+  const [tw, th] = def.roadside[which].size;
+  const tile = (tw * h) / th;
+  return { x: 0, y: L.bar.y - h, w: L.W, h, tile, ms: (tile / (L.W * k.speed)) * 1000, opacity: k.opacity };
+}

@@ -773,6 +773,9 @@ SEASON_BANK = (
     ("", "steps=0,25,50,75,100,120&stepSec=5&gapSec=0.6", 120, 33),
     ("-pipo", "pipoAct=yawn,nap:6000,walk:right,flag,sit:2000&pipoSeed=3", 60, 26),
 )
+# オーナーに見せる録画は、その月の本物の目標で撮る（試し表示の既定「おためし表示 / 目標 50,000円」では、何の貯金箱かが
+# 伝わらない。運営 2026-12-22）。テーマが決まった月だけ書く。書いていないテーマは既定のまま
+BANK_GOAL = {"jan2027": "goal=80000&label=インド旅"}
 
 
 def season_banks(s, base, log, out, scene):
@@ -780,6 +783,8 @@ def season_banks(s, base, log, out, scene):
     for t in s["themes"]:
         for suf, query, fill, sec in SEASON_BANK:
             name = f"bank-{t['theme']}{suf}"
+            if t["theme"] in BANK_GOAL:
+                query = f"{query}&{BANK_GOAL[t['theme']]}"
             mp4 = out / f"{name}.mp4"
             cmd = node(
                 "alert-record.mjs", "--base", base, "--mode", "bank", "--portrait", "--ui", "--also-small", "--sheet", "6",
