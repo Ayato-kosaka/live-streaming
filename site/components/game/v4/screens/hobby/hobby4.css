@@ -138,7 +138,9 @@
 .hb5-petrow { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: start; gap: 10px; }
 .hb5-grid.is-one { grid-template-columns: 1fr; }
 /* PC の8列（`ui4.css` の `.is-wide .u4-grid`）が、子1匹だけの格子にも効いて、絵が 11px に縮んでいた */
-.u4-full.is-wide .hb5-grid.is-one { grid-template-columns: 1fr; }
+/* 組の中は、どの幅でも4つ並び（組が2列に並ぶ PC で8列にすると、マスが小さくなりすぎる） */
+.u4-full.is-wide .hb5-group .hb5-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.u4-full.is-wide .hb5-group .hb5-grid.is-one { grid-template-columns: 1fr; }
 .hb5-tricks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .hb5-tricks > li {
   padding: 6px 12px;
@@ -269,7 +271,7 @@
   .hb5-step { padding-top: 12px; padding-bottom: 12px; }
   .hb5-chip { font-size: 14px; }
   .hb5-chip > img { width: 44px; height: 44px; }
-  .hb5-groups:has(.hb5-petrow) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hb5-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hb5-petrow { grid-template-columns: 112px minmax(0, 1fr); }
   .hb5-quest { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); gap: 0 32px; align-items: start; }
   .hb5-quest > .hb5-qhead { grid-column: 1; grid-row: 1 / span 3; flex-direction: column; text-align: center; padding: 28px 24px; }

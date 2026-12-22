@@ -44,7 +44,7 @@ export const HOW_LINE4 = {
   eat: "料理通りで食べる",
   shot: "展望台で撮る",
   trip: "旅で見つける",
-  rare: "旅の珍しい品",
+  rare: "旅の珍品",
   adopt: "ペットの家で迎える",
 } as const;
 export type How4 = keyof typeof HOW_LINE4;
