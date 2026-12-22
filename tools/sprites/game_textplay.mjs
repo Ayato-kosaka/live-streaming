@@ -1,7 +1,7 @@
 /**
  * **画面の字だけで進む通しのプレイ**（記録 #398・#399。`docs/island-standards.md` §36.20）。
  *
- *   ORIGIN=http://127.0.0.1:4326 node tools/sprites/game_textplay.mjs                     # 3つの道（PR の長さ）
+ *   ORIGIN=http://127.0.0.1:4326 node tools/sprites/game_textplay.mjs                     # 4つの道（PR の長さ）
  *   ORIGIN=... TEXT=recipe node tools/sprites/game_textplay.mjs                           # 1つの道だけ
  *   ORIGIN=... MODE=long TEXT=tutorial node tools/sprites/game_textplay.mjs               # 第7話の終わりまで（日をまたぐ）
  *   ORIGIN=... BREAK=hint TEXT=tutorial node tools/sprites/game_textplay.mjs              # 対照: 補足から「クッキング」を外すと「図鑑を開く」で止まる
@@ -23,14 +23,15 @@
  * | `tutorial` | 書類の無い新規 | PR: 第4話の料理の手順（`k77:n:cook:40`）に入る。長い回: 第7話を終える |
  * | `recipe` | 一般公開の戻しのあとの人（コンロ1台・旅の枠1つ） | 第4話の「レシピを1つ買う」でほったらかしパンを買い、左上の帯から物語を切り替え、レシピを受け取る |
  * | `trip` | 同上 | 第3話に入ったらレシピ屋で行き先を買い、帯から切り替えて受け取り、その街へ旅に出して、帰ったら受け取る |
+ * | `dish` | 美食家を選んで第7話まで終えた、戻しのあとの人 | レシピ屋で美食家の料理を買い、帯の字で物語を進めて受け取り、料理通りでその料理の席に入って食べ終える |
  *
  * 状態は差し込まない。時計は画面が待ちを示しているあいだだけ進める（`PLAY_CLOCK=1`）。
  * 終了コード: 0＝全部合格／1＝止まり・補足が読めない・板の数が合わない・目標に届かない／2＝回せなかった
  */
 
 const env = process.env;
-const ROUTES = { tutorial: "new", recipe: "reset", trip: "reset" };
-const want = (env.TEXT || "tutorial,recipe,trip").split(",").map((x) => x.trim()).filter((x) => ROUTES[x]);
+const ROUTES = { tutorial: "new", recipe: "reset", trip: "reset", dish: "gourmet" };
+const want = (env.TEXT || "tutorial,recipe,trip,dish").split(",").map((x) => x.trim()).filter((x) => ROUTES[x]);
 env.VIDEOS = want.map((x) => `text-${x}`).join(",");
 env.STATES = [...new Set(want.map((x) => ROUTES[x]))].join(",");
 env.SCENES = "none";

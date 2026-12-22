@@ -116,11 +116,12 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
     return () => window.clearTimeout(timer);
   }, [api, due]);
 
-  /* 並べる通り（店の前から入ったら、その通りだけ） */
+  /* 並べる通り（店の前から入ったら、その通りを先に。ほかの通りもその下に並べる: レシピ屋で買って受け取った料理は、その料理の
+     街の通りにだけ出るので、入った通りだけを出すと「受け取った料理がどこにも無い」に見えた。2026-12-21・記録 #402） */
   const streets = useMemo(() => {
     const all = g?.streets ?? [];
-    const one = street ? all.filter((s) => s.id === street) : [];
-    return one.length ? one : all;
+    if (!street) return all;
+    return [...all.filter((s) => s.id === street), ...all.filter((s) => s.id !== street)];
   }, [g, street]);
   /* 選んでいる席（無い・もう空いていなければ、最初の空き） */
   const free = streets.flatMap((st) => st.seats.filter((x) => x.free && x.dish).map((x) => ({ street: st.id, seat: x.seat, dish: x.dish!.id })));

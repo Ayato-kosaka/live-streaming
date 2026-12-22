@@ -356,7 +356,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     { who: "nextlevel", text: "空いてる席で食べると、店の人が料理のことを聞いてくるよ" },
   ] },
   /* 美食家の章の始まりに渡すスフラキ（章が渡す料理。第6話で美食家が開く人は第6話で同じ手順。表4-7・決定の記録 0094） */
-  "reward:dish:sufllaqe": { kind: "reward", act: "料理を飲食店街に出す", recipe: "スフラキ（ピタパンの包み）" },
+  "reward:dish:sufllaqe": { kind: "reward", act: "料理を料理通りのお店に出す", recipe: "スフラキ（ピタパンの包み）" },
   "memory:dish:sufllaqe.2": { kind: "memory", memory: {
     date: "2026-09-30", place: "アルバニア・ティラナ",
     title: "肉いっぱいのスフラキ",
@@ -1329,7 +1329,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "zjHZucyfrq8", at: 2700,
     links: [{ label: "街の案内「ティラナ」", href: "/travel/albania/tirana" }],
   } },
-  "reward:dish:byrek": { kind: "reward", act: "料理を飲食店街に出す", recipe: "ほうれん草のパイ（ビュレク）" },
+  "reward:dish:byrek": { kind: "reward", act: "料理を料理通りのお店に出す", recipe: "ほうれん草のパイ（ビュレク）" },
   /* dish:qofte（ミートボールのスープ） */
   "talk:nextlevel.dish:qofte.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "ティラナの大衆食堂ジェルトレで、あやとはミートボールのスープを頼んだんだ" },
@@ -1342,7 +1342,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "3zGkoi8FuwM", at: 3870,
     links: [{ label: "旅の記事", href: "/travel/albania/tirana/gjelltore" }],
   } },
-  "reward:dish:qofte": { kind: "reward", act: "料理を飲食店街に出す", recipe: "ミートボールのスープ" },
+  "reward:dish:qofte": { kind: "reward", act: "料理を料理通りのお店に出す", recipe: "ミートボールのスープ" },
   /* dish:kebapi（ケバピ（チェバピ）） */
   "talk:nextlevel.dish:kebapi.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "スコピエの食堂コスモスは、行列のできる人気の店なんだ" },
@@ -1355,7 +1355,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "UQdkUSro9Ck", at: 4290,
     links: [{ label: "旅の記事", href: "/travel/north-macedonia/skopje/kosmos" }],
   } },
-  "reward:dish:kebapi": { kind: "reward", act: "料理を飲食店街に出す", recipe: "ケバピ（チェバピ）" },
+  "reward:dish:kebapi": { kind: "reward", act: "料理を料理通りのお店に出す", recipe: "ケバピ（チェバピ）" },
   /* dish:tavche（タヴチェ・グラフチェ） */
   "talk:nextlevel.dish:tavche.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "タヴチェ・グラフチェは、北マケドニアの豆の煮込みだよ" },
@@ -1368,7 +1368,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "UQdkUSro9Ck", at: 4470,
     links: [{ label: "旅の記事", href: "/travel/north-macedonia/skopje/kosmos" }],
   } },
-  "reward:dish:tavche": { kind: "reward", act: "料理を飲食店街に出す", recipe: "タヴチェ・グラフチェ" },
+  "reward:dish:tavche": { kind: "reward", act: "料理を料理通りのお店に出す", recipe: "タヴチェ・グラフチェ" },
   /* dish:doner（ドネル・ケバブ） */
   "talk:nextlevel.dish:doner.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "スコピエの旧市街で、あやとはチキンのドネルを買って、城塞で夕日を待ちながら食べたんだ" },
@@ -1381,7 +1381,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "TDArug_te90", at: 10260,
     links: [{ label: "街の案内「スコピエ」", href: "/travel/north-macedonia/skopje" }],
   } },
-  "reward:dish:doner": { kind: "reward", act: "料理を飲食店街に出す", recipe: "ドネル・ケバブ" },
+  "reward:dish:doner": { kind: "reward", act: "料理を料理通りのお店に出す", recipe: "ドネル・ケバブ" },
   /* dish:bakery（パンパンのパン） */
   "talk:nextlevel.dish:bakery.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "宿が急に閉まって引っ越した日、祝日で店が閉まるなか、パン屋のパンパンは開いてたんだ" },
@@ -1394,7 +1394,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "vZ2O8pabk1g", at: 10740,
     links: [{ label: "旅の記事", href: "/travel/north-macedonia/skopje/panpan" }],
   } },
-  "reward:dish:bakery": { kind: "reward", act: "料理を飲食店街に出す", recipe: "パンパンのパン" },
+  "reward:dish:bakery": { kind: "reward", act: "料理を料理通りのお店に出す", recipe: "パンパンのパン" },
   /* dish:leca-chorba（レンズ豆のスープ（チョルバ）） */
   "talk:nextlevel.dish:leca-chorba.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "スコピエの旧市街の裏通りに、口コミがほとんど星5の食堂があったんだ" },
@@ -1407,7 +1407,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "rrGvgfbFNIc", at: 3330,
     links: [{ label: "街の案内「スコピエ」", href: "/travel/north-macedonia/skopje" }],
   } },
-  "reward:dish:leca-chorba": { kind: "reward", act: "料理を飲食店街に出す", recipe: "レンズ豆のスープ（チョルバ）" },
+  "reward:dish:leca-chorba": { kind: "reward", act: "料理を料理通りのお店に出す", recipe: "レンズ豆のスープ（チョルバ）" },
   /* dish:banitsa（バニツァ） */
   "talk:nextlevel.dish:banitsa.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "バニツァは、ブルガリアのチーズのパイだよ" },
@@ -1420,7 +1420,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "hJ6vFAGX3rI", at: 2550,
     links: [{ label: "旅の記事", href: "/travel/bulgaria/sofia/banitsa" }],
   } },
-  "reward:dish:banitsa": { kind: "reward", act: "料理を飲食店街に出す", recipe: "バニツァ" },
+  "reward:dish:banitsa": { kind: "reward", act: "料理を料理通りのお店に出す", recipe: "バニツァ" },
   /* dish:musaka（ムサカ） */
   "talk:nextlevel.dish:musaka.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "ソフィアの女性市場の食堂は、料理を100gずつ量って売ってくれるんだ" },
@@ -1433,7 +1433,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "aGOz5otlEs8", at: 6570,
     links: [{ label: "街の案内「ソフィア」", href: "/travel/bulgaria/sofia" }],
   } },
-  "reward:dish:musaka": { kind: "reward", act: "料理を飲食店街に出す", recipe: "ムサカ" },
+  "reward:dish:musaka": { kind: "reward", act: "料理を料理通りのお店に出す", recipe: "ムサカ" },
   /* dish:mekitsa（メキツァ（揚げパン）） */
   "talk:nextlevel.dish:mekitsa.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "メキツァは、ブルガリアの揚げパンだよ" },
@@ -1446,7 +1446,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "KjB_aBsTIf0", at: 2730,
     links: [{ label: "旅の記事", href: "/travel/bulgaria/sofia/mekitsa" }],
   } },
-  "reward:dish:mekitsa": { kind: "reward", act: "料理を飲食店街に出す", recipe: "メキツァ（揚げパン）" },
+  "reward:dish:mekitsa": { kind: "reward", act: "料理を料理通りのお店に出す", recipe: "メキツァ（揚げパン）" },
   /* dish:sarmale（サルマーレ） */
   "talk:nextlevel.dish:sarmale.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "チャンネル登録2000人のお祝いに、あやとはブカレストでサルマーレを食べたんだ。フレッドも一緒だったんだって" },
@@ -1459,7 +1459,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "NecEObN9ZA0", at: 4560,
     links: [{ label: "旅の記事", href: "/travel/romania/bucharest/sarmale" }],
   } },
-  "reward:dish:sarmale": { kind: "reward", act: "料理を飲食店街に出す", recipe: "サルマーレ" },
+  "reward:dish:sarmale": { kind: "reward", act: "料理を料理通りのお店に出す", recipe: "サルマーレ" },
   /* dish:papanasi（パパナシ（揚げドーナツ）） */
   "talk:nextlevel.dish:papanasi.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "ルーマニアの最後の日、あやとは雪のブカレストを歩いて、パパナシを食べに行ったんだ" },
@@ -1472,7 +1472,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "1wQXy-RaWN4", at: 3480,
     links: [{ label: "旅の記事", href: "/travel/romania/bucharest/papanasi" }],
   } },
-  "reward:dish:papanasi": { kind: "reward", act: "料理を飲食店街に出す", recipe: "パパナシ（揚げドーナツ）" },
+  "reward:dish:papanasi": { kind: "reward", act: "料理を料理通りのお店に出す", recipe: "パパナシ（揚げドーナツ）" },
 };
 
 /**

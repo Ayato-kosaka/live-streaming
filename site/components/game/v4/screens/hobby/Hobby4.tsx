@@ -26,7 +26,7 @@ import { iconSrc4 } from "../table4";
 import { towerOf } from "../place/fields4";
 import { writeFollow } from "../../story/follow";
 import HobbyBook4 from "./HobbyBook4";
-import { NEED4, QUEST4, ROW_OF4, gainLook4, hobbyName4, plotArt4, type HobbyGain4, type HobbyRow4, type HobbyView4 } from "./hobby4";
+import { DISH_WHERE_SHORT4, NEED4, QUEST4, ROW_OF4, gainLook4, hobbyName4, plotArt4, type HobbyGain4, type HobbyRow4, type HobbyView4 } from "./hobby4";
 import "../../ui/ui4.css";
 import "../screens4.css";
 import "./hobby4.css";
@@ -129,7 +129,11 @@ function Chip({ h, g }: { h: Hobby4; g: HobbyGain4 }) {
   return (
     <li className="hb5-chip" title={`${look.what} ${look.label}`}>
       {look.stars ? <Stars4 n={look.stars} size={13} inline /> : <img src={look.art ?? ""} alt="" className={look.shade ? "is-shade" : undefined} draggable={false} />}
-      <span>{look.stars ? look.what : look.label}</span>
+      <span>
+        {look.stars ? look.what : look.label}
+        {/* 料理はどこで手に入るかを添える（2026-12-21 の指摘: ？？？ だけでは、レシピ屋で買えることが分からなかった） */}
+        {g.kind === "dish" ? <small className="hb5-chip-where">{DISH_WHERE_SHORT4[g.where] ?? ""}</small> : null}
+      </span>
     </li>
   );
 }
