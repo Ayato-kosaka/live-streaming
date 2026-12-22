@@ -5,6 +5,7 @@
  *   ORIGIN=... TEXT=recipe node tools/sprites/game_textplay.mjs                           # 1つの道だけ
  *   ORIGIN=... MODE=long TEXT=tutorial node tools/sprites/game_textplay.mjs               # 第7話の終わりまで（日をまたぐ）
  *   ORIGIN=... MODE=long TEXT=tutorial-photo node tools/sprites/game_textplay.mjs         # 名所写真家を選んで第7話の終わりまで
+ *   ORIGIN=... MODE=long TEXT=tutorial SAVE_FROM=save-tutorial-6.json node …              # 前の長い回の控えから、第6話の頭を始める（合格には数えない）
  *   ORIGIN=... BREAK=hint TEXT=tutorial node tools/sprites/game_textplay.mjs              # 対照: 補足から「クッキング」を外すと「図鑑を開く」で止まる
  *   ORIGIN=... BREAK=quest TEXT=trip node tools/sprites/game_textplay.mjs                 # 対照: 島クエストの板の数を1つずらすと落ちる
  *
@@ -45,6 +46,8 @@ env.STRICT = "1";
 env.OUT ||= "out/game_textplay";
 /* 長い回は第7話まで（4つ目・5つ目の趣味は日をまたぐ。デイリー依頼で島民経験値を貯める）。第4話の終わりまでで約4000〜5800秒かかった（2026-12-22）ので、前の 8400 秒では足りない */
 env.TUTORIAL_SEC ||= env.MODE === "long" ? "16200" : "2700";
+/* 長い回は画面の倍率を1にする（`game_play.mjs` の長い回と同じ理由。描画が遅いと主人公が本来の数分の1でしか歩かない） */
+if (env.MODE === "long") env.PHONE_DPR ||= "1";
 env.STALL_SEC ||= "40";
 env.WAIT_MAX_SEC ||= "900";
 

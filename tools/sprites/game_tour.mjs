@@ -59,7 +59,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { register } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -959,6 +959,12 @@ const DEBUG = process.env.DEBUG === "1";
  * `BREAK=reach`: 島民レベルが足りず進めない導入クエストの手順（`intro.step.reachable` が false）も、いまの手順に数える
  */
 const BREAK = process.env.BREAK || "";
+/**
+ * **長い回の控えの続きから始める**（`SAVE_FROM=<save-….json>`）。字だけの長い回は、題（第n話）が替わるたびに置き場の書類を
+ * `OUT` に控える。第6話・第7話の止まりを直すたびに第1話から1〜2時間かけて回し直さないため。**合格は控え無しの通しで取る**
+ * （控えから始めた回は表に「控えの続きから」と出る）
+ */
+const SAVE_FROM = process.env.SAVE_FROM || "";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const dbg = (...a) => DEBUG && console.log("   ·", ...a);
 
@@ -1042,7 +1048,7 @@ export async function load(url, ctx, next) {
  * 乱数の種は呼ばれた順に決めた値（同じ台本なら同じ答え）。
  */
 async function makeServer(G, state) {
-  const { db } = G.harness.makeDb();
+  const { db, docs } = G.harness.makeDb();
   const uid = "tour";
   const who = { operator: false, tester: false, open: true };
   const stats = { me: 0, act: 0, refused: {}, other: {} };
@@ -1052,7 +1058,8 @@ async function makeServer(G, state) {
    * 置き場の時計（通しのプレイが、画面が待ちを示しているあいだだけ進める。`advance`）。画面の時計（Playwright の
    * `clock.fastForward`）と同じだけ進め、口の「いま」と画面の「いま」をそろえる。書類には触らない
    */
-  let skew = 0;
+  const saved = SAVE_FROM ? JSON.parse(readFileSync(fromRoot(SAVE_FROM), "utf8")) : null;
+  let skew = saved ? Math.max(0, saved.now - Date.now()) : 0;
   const clock = () => Date.now() + skew;
   await db.doc(G.sv.SWITCH_PATH).set({ mode: "v4", cutoverAt: 0, marketStopAt: null });
   if (state.id === "existing" || state.from === "existing") {
@@ -1063,6 +1070,8 @@ async function makeServer(G, state) {
   }
   /* 島の書類（みんなで建てた名所など。遊ぶ人の書類の外）を置く状態は、ここで置く */
   if (state.seed) await state.seed(db, clock());
+  /* 控えの続きから始める回（`SAVE_FROM`）は、書類を控えのとおりに置き直す */
+  for (const [path, v] of Object.entries(saved?.docs ?? {})) await db.doc(path).set(v);
   async function answer(method, path, body) {
     const route = G.sv.routeOf(await G.sv.readSwitch4(db), who);
     if (route === "closed" || route === "maintenance") return [route === "closed" ? 403 : 503, { ok: false, why: route }];
@@ -1090,6 +1099,8 @@ async function makeServer(G, state) {
       skew += Math.max(0, ms);
       return skew;
     },
+    /** 置き場の書類と時刻の控え（`SAVE_FROM` で、ここからの続きを始められる） */
+    save: () => ({ now: clock(), docs: Object.fromEntries([...docs].map(([path, d]) => [path, d.v])) }),
     async attach(ctx) {
       /* ほかの口（住人の数え・島の開き・見た印など）は 404。数えて表に出す */
       await ctx.route(/\/island-api\//, async (r) => {
@@ -2620,6 +2631,71 @@ async function dailyMove(t, sec) {
   return "日の切れ目まで進めた";
 }
 
+/**
+ * **デイリー依頼のために開いた板の1手**（字だけの長い回。`textPlay`）。`tutorial` の板の手と同じ決まり: 受け取った品の札 →
+ * 済んだら閉じる → コンロ → 店・塔 → 待ち → 品を選ぶ → 金のボタン2回まで → 閉じる。帯が島民レベルの待ちの1行なので、帯の字では
+ * 板の中の押すものを選べない（前は料理に火をかけず、旅にも出さずに板を閉じ、デイリーが1件も済まなかった。2026-12-22）
+ * @param {object} t 撮る回の持ち物
+ * @param {object} s いまの画面（`look`）
+ * @return {Promise<string>} したこと
+ */
+async function dailyBoard(t, s) {
+  const { page, server } = t;
+  const d = t.dailyNow;
+  const me = server.last();
+  const got = await page.$(`:is(${SEL.sheet}) .st4-got button.u4-btn`);
+  if (got) {
+    await got.click({ timeout: 3000, force: true }).catch(() => {});
+    await sleep(600);
+    return "受け取った品の札を閉じる";
+  }
+  if (me?.daily?.day !== d.day || me.daily.tasks.find((x) => x.id === d.id)?.done) {
+    await op(t, ["close"]).catch(() => {});
+    return "済んだので閉じる";
+  }
+  const lab = STOVE_ORDER.map((re) => s.stoves?.find((l) => re.test(l))).find(Boolean);
+  if (lab) {
+    await page.click(`${SEL.stove}[aria-label="${lab.replace(/"/g, '\\"')}"]`, { timeout: 3000, force: true }).catch(() => {});
+    await sleep(/いま押す$/.test(lab) ? 150 : 700);
+    return `コンロ「${lab}」`;
+  }
+  const ps = await lookPlace(page);
+  const pm = placeMove(ps);
+  if (pm) {
+    if (pm.kind === "rest") await restNearby(t, ps.place);
+    else if (pm.kind === "close") await op(t, ["close"]).catch(() => {});
+    else await pressPlace(page, pm);
+    await sleep(pm.kind === "toggle" || pm.kind === "wait" ? 300 : pm.kind === "shoot" ? 1100 : 900);
+    return `店・塔の画面: ${pm.kind}`;
+  }
+  if (s.wait) {
+    await advance(t, s.wait === "残り時間の札" ? 60_000 : /調理中/.test(s.wait) ? 1500 : 20_000);
+    await sleep(250);
+    return "";
+  }
+  const left = (k, n) => {
+    const key = `${k}|${d.visit}|${sigOf(me)}|${s.sheet}`;
+    const c = t.boardTries?.get(key) ?? 0;
+    (t.boardTries ??= new Map()).set(key, c + 1);
+    return c < n;
+  };
+  const want = TUTORIAL.picks[DAILY_PICK[d.type]];
+  if (want && !(await page.$(`:is(${SEL.sheet}) [aria-pressed="true"]`)) && left("pick", 3)) {
+    const cell = await page.$(`:is(${SEL.sheet}) ${want.grid} li button:not(:disabled)`);
+    if (cell) {
+      await cell.click().catch(() => {});
+      await sleep(900);
+      return "品を選ぶ";
+    }
+  }
+  const gold = left("gold", 2) ? await page.$(`:is(${SEL.sheet}) :is(button.is-gold, button.u4-btn):not(:disabled):not(.pl4-bought-go)`) : null;
+  const text = gold ? ((await gold.textContent()) ?? "").trim() : "";
+  if (gold) await gold.click().catch(() => {});
+  else await op(t, ["close"]).catch(() => {});
+  await sleep(1200);
+  return gold ? `「${text}」` : "閉じる";
+}
+
 /** 進んだかの印（手順が同じでも、40回の数・持ち物・コイン・レベルが動けば「進んだ」。止まりの時計を戻す） */
 /* 始まっている章の手順（買った行き先・レシピ・名所の物語）が進んだら、メインの手順が同じでも進んでいる（第5話「2つ目の街へ旅に出す」で、
    レシピ屋で買った行き先の物語を進めるあいだ。2026-12-17） */
@@ -3301,7 +3377,8 @@ async function runVideo(browser, pw, G, dev, state, v, rows) {
   const t = { page, server, G, files: [], notes: {}, name, pace: v.pace, reason: null };
   /* 通しのプレイは、画面が待ちを示しているあいだだけ時計を進める（`advance`。`game_play.mjs` が PLAY_CLOCK=1） */
   if (v.play && process.env.PLAY_CLOCK === "1") {
-    await page.clock.install();
+    /* 控えの続きから始める回は、置き場の時計が先へ進んでいる。画面の時計も同じ時刻から始める */
+    await page.clock.install({ time: server.now() });
     t.clock = true;
   }
   t.long = !!v.long || (v.do?.[0]?.[0] === "textPlay" && process.env.MODE === "long");
@@ -3704,7 +3781,7 @@ async function textPlay(t, route) {
   if (!R) throw new Missing(`字のプレイの運転「${route}」が無い`);
   const t0 = Date.now();
   const sec = () => Math.round((Date.now() - t0) / 1000);
-  const tp = { route, goalLabel: R.label, steps: [], stalls: [], cut: [], quests: [], acts: [], reached: false, lastBand: null, exceptions: {} };
+  const tp = { route, goalLabel: `${R.label}${SAVE_FROM ? "・控えの続きから" : ""}`, steps: [], stalls: [], cut: [], quests: [], acts: [], reached: false, lastBand: null, exceptions: {} };
   t.notes.textplay = tp;
   const maxMs = TUTORIAL.maxSec * 1000;
   const want = R.want ? { ...R.want, bought: false, story: null, followed: false, taken: false, sent: false, city: null, entered: false, ate: false } : null;
@@ -3809,6 +3886,8 @@ async function textPlay(t, route) {
     if (g !== sig) {
       sig = g;
       idleFrom = tick;
+      /* 待ちの合計は進みごとに数え直す（日をまたぐ長い回は、合計だと待ちの上限を超えて止まりに数える） */
+      waitMs = 0;
     }
     /* 買った物語の id（判定に使う。押すものの選びには使わない） */
     if (want && want.bought && !want.story) want.story = (me?.story?.items ?? []).find((x) => x.startsWith(`${want.kind}:`) && !(tp.items0 ?? []).includes(x)) ?? null;
@@ -3835,6 +3914,8 @@ async function textPlay(t, route) {
       dbg(`${sec()}秒 帯「${s.band.title ?? ""}／${s.band.text}／${s.band.hint ?? ""}」（口の手順 ${stepNow(me)}）`);
       if (tp.steps.length <= 120) await shot(t, `t${String(tp.steps.length).padStart(3, "0")}`).catch(() => {});
       if (s.band.title && lastTitle && s.band.title !== lastTitle && /^第\d+話/.test(s.band.title) && s.band.title.slice(0, 3) !== lastTitle.slice(0, 3)) await questCheck(t, s.band.title.split(" ")[0]);
+      const ch = /^第\d+話/.exec(s.band.title ?? "")?.[0];
+      if (t.long && ch && !lastTitle?.startsWith(ch)) writeFileSync(join(OUT, `save-${route}-${ch.replace(/\D/g, "")}.json`), JSON.stringify(server.save()));
       if (s.band.title) lastTitle = s.band.title;
     }
     /* 待ち: 画面が待っていると示しているあいだは止まりに数えず、時計を進める */
@@ -3951,6 +4032,13 @@ async function textPlay(t, route) {
     bandText = rb?.text ?? "";
     doHere = hint0 ?? "";
     /* ---- 3. 施設の板 */
+    /* 島民レベルを待つあいだに、デイリー依頼のために開いた板（例外） */
+    if (s.sheet && t.long && t.dailyNow && /島民レベル\s*\d+\s*になると/.test(bandText)) {
+      const what = await dailyBoard(t, w);
+      idleFrom = Date.now();
+      if (what) did(`デイリーの板「${w.sheet}」: ${what}`);
+      continue;
+    }
     if (s.sheet) {
       const sh = s.sheet;
       const sk = `${rk}|${sh.title}|${g}`;
@@ -4308,10 +4396,11 @@ async function textPlay(t, route) {
     if (/島民レベル\s*\d+\s*になると/.test(band.text ?? "")) {
       if (t.long) {
         tp.exceptions.daily = (tp.exceptions.daily ?? 0) + 1;
-        await dailyRound(t, sec());
+        const what = await dailyRound(t, sec());
         idleFrom = Date.now();
         anchor = null;
-        did("島民レベルを待つあいだ、デイリー依頼をこなす（例外）");
+        waitMs = 0;
+        did(`島民レベルを待つあいだ、${what}（例外）`);
         continue;
       }
       if (R.goal && tp.floorHit) {
