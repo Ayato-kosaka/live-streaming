@@ -12,11 +12,12 @@ export async function greetDone(page, wait = 3500) {
     () => false,
   );
   if (!seen) return false;
-  await skip.click();
+  /* 混んだ箱では1コマに1秒近く掛かり、押せる形に落ち着くまで長い（2026-12-22、広い画面で 8秒では足りなかった） */
+  await skip.click({ timeout: 45000 });
   const end = page.locator(".st4-end .lv4-btn");
   /* 最後の1枚は、字が出そろってから「閉じる」が出る。1回押すと全部出る */
-  if (!(await end.isVisible())) await page.locator(".st4-talk-text").click({ timeout: 3000 }).catch(() => {});
-  await end.click({ timeout: 8000 });
-  await end.waitFor({ state: "hidden", timeout: 3000 });
+  if (!(await end.isVisible())) await page.locator(".st4-talk-text").click({ timeout: 20000 }).catch(() => {});
+  await end.click({ timeout: 45000 });
+  await end.waitFor({ state: "hidden", timeout: 15000 });
   return true;
 }

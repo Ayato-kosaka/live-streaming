@@ -76,6 +76,8 @@ const SAY_TOL = Number(process.env.SAY_TOL || 2);
  * そのあと止まって待つ長さ（`F_STILL_MS`）
  */
 const F_MS = Number(process.env.F_MS || (process.env.BREAK ? 11000 : 14000));
+/** 「話す」が1度も出ないときに、寄るのを続ける長さの上限（ミリ秒） */
+const F_MAX_MS = 45000;
 const F_STILL_MS = Number(process.env.F_STILL_MS || 3000);
 /** 話せる近さ（`layout.ts` の TALK_REACH。縦は 1.4 倍に数える）。ここまで寄れたら「そばに居た」 */
 const TALK_REACH = 56;
@@ -327,6 +329,18 @@ async function keyHold(p, dir, ms, done) {
   await p.keyboard.down(KEY[dir]);
   await holdWait(p, ms, done);
   await p.keyboard.up(KEY[dir]);
+}
+
+/**
+ * 決めるボタンのまん中を、指（マウス）で押す。`p.click` は「動かなくなるまで」をページの描く間合いで待つので、混んだ箱の
+ * 広い画面では 30秒でも押せなかった。画面の上の点を押すだけなので、上に物が覆っていれば、人と同じにその物に当たる
+ */
+async function tapAct(p) {
+  const c = await p.evaluate(() => {
+    const r = document.querySelector(".play-act")?.getBoundingClientRect();
+    return r ? [r.left + r.width / 2, r.top + r.height / 2] : null;
+  });
+  if (c) await p.mouse.click(c[0], c[1]);
 }
 
 /** 会話の板が開いていたら閉じる（開いているあいだは歩けず、台も板に隠れる）。住人のほうからは開かない（F が数える）ので、ふだんは何もしない */
@@ -660,16 +674,38 @@ async function run(ctx, view, plant) {
     await p.waitForTimeout(700);
     await p.evaluate((i) => window.__gameScene.mode("near", i), spots[0]);
     await p.waitForTimeout(1500);
-    const hasAct = await p.waitForSelector(".play-act", { state: "visible", timeout: 6000 }).then(() => true).catch(() => false);
+    /* 見えているかは、こちらから読みに行く。`waitForSelector` はページの描く間合いで見るので、1コマに1秒近く掛かる混んだ箱の
+       広い画面では、ボタンが出ているのに 6秒で「出ない」と言った（2026-12-22。16回のうち5回） */
+    let hasAct = false;
+    for (const t0 = Date.now(); !hasAct && Date.now() - t0 < 20000; ) {
+      hasAct = await p.evaluate(() => {
+        const e = document.querySelector(".play-act");
+        return !!e && getComputedStyle(e).visibility === "visible" && e.getBoundingClientRect().width > 4;
+      });
+      if (!hasAct) await p.waitForTimeout(300);
+    }
     if (hasAct) {
       const before = await R();
-      await p.click(".play-act");
-      await p.waitForTimeout(1500);
-      const after = await R().catch(() => null);
-      went = { in: !after || after.path !== before.path || after.sheet };
+      await tapAct(p);
+      for (let i = 0; i < 10 && !went?.in; i++) {
+        await p.waitForTimeout(1000);
+        const after = await R().catch(() => null);
+        went = { in: !after || after.path !== before.path || after.sheet };
+      }
+    } else {
+      /* 出ないときは、何が居たかを残す（描き手の向き・足元・そばの住人・開いている板） */
+      note.noAct = await p.evaluate((id) => {
+        const sc = window.__gameScene;
+        const w = sc.where();
+        const st = sc.spots().find((s) => s.id === id);
+        const near = window.__gameCam.folk().map((f) => [f.icon, Math.round(Math.hypot(f.x - w.x, f.y - w.y))]).sort((a, b) => a[1] - b[1]).slice(0, 2);
+        const open = [...document.querySelectorAll(".st4-board, .st4-talk, .gt, .u4-full, .u4-panel, [role=dialog]")].map((e) => e.className).slice(0, 4);
+        const act = document.querySelector(".play-act");
+        return JSON.stringify({ id, focus: window.__game4?.focus() ?? null, view: document.querySelector(".gi-frame")?.dataset.view, where: [Math.round(w.x), Math.round(w.y)], stand: st && [Math.round(st.x), Math.round(st.y)], moving: window.__gameCam.get().moving, near, open, act: act && [act.textContent, getComputedStyle(act).visibility] });
+      }, spots[0]);
     }
   }
-  if (went === null) say.C.push("決めるボタンが出ない（建物の戸口に降りても出ていない）");
+  if (went === null) say.C.push(`決めるボタンが出ない（建物の戸口に降りても出ていない） ${note.noAct ?? ""}`);
   else if (!went.in) say.C.push("決めるボタンを押しても入れない");
   note.went = went === null ? "押せず" : went.in ? "入れた" : "入れず";
   /* 入ったあとは別の面・開いた板が残る。ここから先は開き直して、新しい状態で測る */
@@ -724,7 +760,8 @@ async function run(ctx, view, plant) {
       minQ = Infinity;
     }
     const t0 = Date.now();
-    while (Date.now() - t0 < F_MS) {
+    /* 混んだ箱では同じ秒数でも進む量が小さい（`holdWait` の注）。「話す」が出るまでは、長めに歩いて寄る */
+    while (Date.now() - t0 < F_MS || (!talkBtn && Date.now() - t0 < F_MAX_MS)) {
       const r = await look();
       if (!r || !r.best) {
         await p.waitForTimeout(300);
@@ -736,7 +773,7 @@ async function run(ctx, view, plant) {
       if (r.best.q > 0.6) dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "r" : "l") : dy > 0 ? "d" : "u";
       else dir = ["u", "r", "d", "l"][turn++ % 4];
       await p.keyboard.down(KEY[dir]);
-      await p.waitForTimeout(260);
+      await p.waitForTimeout(r.best.q > 1.5 ? 700 : 260);
       await p.keyboard.up(KEY[dir]);
     }
     const t1 = Date.now();
@@ -759,9 +796,11 @@ async function run(ctx, view, plant) {
         const label = await p.evaluate(() => document.querySelector(".play-act")?.textContent?.trim() ?? "");
         if (label.includes("話す")) {
           const before = await p.evaluate(TALK_SEEN);
-          await p.click(".play-act");
-          await p.waitForTimeout(700);
-          opened = (await p.evaluate(TALK_SEEN)) > before && !!(await p.$(".gt"));
+          await tapAct(p);
+          for (let k = 0; k < 8 && !opened; k++) {
+            await p.waitForTimeout(700);
+            opened = (await p.evaluate(TALK_SEEN)) > before && !!(await p.$(".gt"));
+          }
           break;
         }
         /* 住人が歩いて離れた。いちばん近い人へ1歩寄る */
