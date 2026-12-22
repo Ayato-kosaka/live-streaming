@@ -83,7 +83,7 @@ function envOf(patches) {
     holder,
     K: one("game/v4/k.gen").K,
     day: one("game/v4/day"),
-    daily: one("game/v4/daily"),
+    seed: one("game/v4/seed"),
     st: one("game/v4/stamina"),
     tr: one("game/v4/travel"),
     go: one("game/v4/gourmet"),
@@ -213,7 +213,10 @@ function quiet(env, {open = ["travel", "gourmet", "photo"], coins = 5000, c = ct
   if (travelLv) s.xp = {...s.xp, travel: K["K-51"].cum[travelLv - 1]};
   const out = me(env, s, c);
   out.hobbies = Object.fromEntries(open.map((h) => [h, {at: c.now, by: "level"}]));
-  return out;
+  /* 美食家を開いた人の席の料理を、先に決めておく（決めるのは次の読み。断った操作の「書かない」に混ぜない） */
+  const set = me(env, out, c);
+  set.hobbies = out.hobbies;
+  return set;
 }
 /** 画面に返す形の売店の欄 */
 const view = (env, s, c = ctx()) => env.en.view4(s, c, env.reg).shop;
@@ -328,7 +331,7 @@ add("BF-1 バフはあやとの3つのアプリ（apps.ts の slug）で、売�
 
 add("BF-2 スペリーブは使ったあとに出発する旅1回に付き、珍品の当たりの確率を K-20 倍にする。珍品の残っていない都市への旅には付かず次まで残り、付いた旅を受け取るまで効く（V-D04-2）", (env) => {
   const K = env.K;
-  const {tr, daily, bf} = env;
+  const {tr, seed: sd, bf} = env;
   const mult = K["K-20"].spelieveRareMult;
   const c = ctx();
   let s = buyUse(env, quiet(env, {travelLv: capLv(K)}), "spelieve", c);
@@ -361,7 +364,7 @@ add("BF-2 スペリーブは使ったあとに出発する旅1回に付き、珍
   const p = K["K-24"].flix;
   let seed = 0;
   for (let x = 1; x < 20000 && !seed; x++) {
-    const roll = tr.rareRoll4("skopje", daily.seedOf(`deck:skopje:${x}`), 0);
+    const roll = tr.rareRoll4("skopje", sd.seedOf(`deck:skopje:${x}`), 0);
     if (roll >= p && roll < p * mult) seed = x;
   }
   need(seed, "見本の前提が崩れた（境の引きが見つからない）");
@@ -722,7 +725,7 @@ add("SIM-1 なに食べよの式は試算と同じ: 試算の doDine（なに食
 add("SIM-2 スペリーブの式は試算と同じ: 出発の当たりは 引き < K-24 × K-20（試算の rp *= spelieveRareMult）。K-19・K-20 の写しは正本と同じで、バフの買い得の制約 BAL-29 が通る", (env) => {
   const k = KSRC.cloneK();
   const K = env.K;
-  const {tr, daily} = env;
+  const {tr, seed: sd} = env;
   for (const id of ["K-19", "K-20", "K-24"]) need(same(k[id].value, K[id]), `${id} の写しが正本と違う`);
   const mult = k["K-20"].value.spelieveRareMult;
   let hits = 0;
@@ -732,7 +735,7 @@ add("SIM-2 スペリーブの式は試算と同じ: 出発の当たりは 引き
       const s = buyUse(env, quiet(env, {travelLv: capLv(K), c}), "spelieve", c);
       const r = act(env, s, {type: "trip.go", city: "skopje", ride}, c);
       need(r.ok, `種${seed} ${ride}: 出せない`);
-      const roll = tr.rareRoll4("skopje", daily.seedOf(`deck:skopje:${seed}`), 0);
+      const roll = tr.rareRoll4("skopje", sd.seedOf(`deck:skopje:${seed}`), 0);
       const rp = k["K-24"].value[ride] * mult;
       need(r.s.trips["trip-1"].hit === roll < rp, `種${seed} ${ride}: 当たりが試算の式と違う（引き ${roll.toFixed(4)}・確率 ${rp}）`);
       if (r.s.trips["trip-1"].hit) hits += 1;

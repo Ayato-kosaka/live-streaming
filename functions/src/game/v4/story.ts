@@ -74,9 +74,10 @@ import {
   residentLevel,
   stepProgress,
 } from "./level";
-import {dexBonus, gainHobbyXp} from "./mastery";
+import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
 import {bringPet4} from "./pet";
 import {HOBBIES4, type Life4} from "./shape";
+import {foodTravelLevel4} from "./travel";
 
 /* ======================================================= 章の骨組み */
 
@@ -819,6 +820,8 @@ export type OwnNeed4 = {
   food: string; n: number; have: number; at: NeedAt4[];
   /** その街への旅でだけ持ち帰る食材なら、街の id */
   city?: string;
+  /** 採れる街に旅歩きのレベルがまだ届いていなければ、要るレベル（市場で買うほうを先に案内する） */
+  level?: number;
 };
 /** 食材の手に入れ方 */
 export type NeedAt4 = "store" | "pick" | "shake" | "dig" | "trip";
@@ -857,9 +860,11 @@ export function needsOf4(s: Life4, step: string): OwnNeed4[] | null {
   }
   return pairs.map(([food, n]) => {
     const city = CITY_FOODS4.find((x) => x.id === food)?.city;
+    const level = foodTravelLevel4(food);
     return {
       food, n, have: itemCount4(s, "", `m:${food}`), at: needAt4(food),
       ...(city ? {city} : {}),
+      ...(level > hobbyLevel4(s, "travel") ? {level} : {}),
     };
   });
 }

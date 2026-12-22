@@ -1029,7 +1029,7 @@ const breaks = {
   "ga-reroll": {why: "戻る場所を、決まった種でなく呼ぶたびに変わる数で選ぶ",
     /* Math.random だと、まれに偶然そろって赤にならない。呼ぶたびに進む決まった列にする（2026-12-13） */
     patches: B("game/v4/gather",
-      "const seed = (0, daily_1.seedOf)(`gather:${island}:${uid}:${pointId(kind, i)}:${backAt}`);",
+      "const seed = (0, seed_1.seedOf)(`gather:${island}:${uid}:${pointId(kind, i)}:${backAt}`);",
       "const seed = (globalThis.__gaRe = (Math.imul(globalThis.__gaRe ?? 0x9e3779b9, 1103515245) + 12345) >>> 0);"),
     red: ["GA-3"]},
   "ga-yield": {why: "1回の量を K-10 でなく2つにする",
