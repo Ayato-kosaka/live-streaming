@@ -2465,6 +2465,62 @@ const JST_MS = 9 * 3_600_000;
 const DAILY_AT = { cook: "kitchen", trip: "busstop", dine: "diner", photo: "tower", edit: "edit", pet: "petshop" };
 
 /**
+ * **デイリー依頼1件の、次に歩く先**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。遊ぶ人と同じ選びかた:
+ * - 採集は、出ている点のうち**いる所にいちばん近い点**（前は並びの先頭の点で、島の端まで歩いて時間を使い切った）
+ * - 料理は、作れる品があれば台所。無ければ、採集だけでそろう品のうち足りない数がいちばん少ない品の、**足りない食材**の点
+ *   （前は並びの先頭の点を拾い続け、トマトだけが増えて1品も作れない日があった）
+ * - 編集は、入れる素材も編集中・仕上がりも無ければ、素材が手に入る料理通りの店（編集所の画面の1行のとおり）
+ * @param {object | null} me 口の返事
+ * @param {{ type: string, target?: string | null }} task 依頼
+ * @param {{ pick: readonly (readonly number[])[], shake: readonly (readonly number[])[] }} spots 採集の場所
+ * @param {{ x: number, y: number } | null | undefined} where いる所
+ * @return {{ type: string, at: string | [number, number] } | null} 歩く先（いまはできなければ null）
+ */
+export function dailyAim(me, task, spots, where) {
+  const points = me?.gather?.points ?? [];
+  const canShake = me?.gather?.canShake !== false;
+  const near = (ok) => {
+    let best = null;
+    for (const p of points) {
+      const xy = spots?.[p.kind]?.[p.spot];
+      if (!xy || (p.kind === "shake" && !canShake) || !ok(p)) continue;
+      const d = where ? Math.hypot(xy[0] - where.x, xy[1] - where.y) : 0;
+      if (!best || d < best.d) best = { d, xy };
+    }
+    return best ? { type: "gather", at: [best.xy[0], best.xy[1] + 20] } : null;
+  };
+  if (task.type === "gather") return near((p) => p.kind === (task.target === "shake" ? "shake" : "pick"));
+  if (task.type === "cook") {
+    const recipes = me?.cook?.recipes ?? [];
+    const busy = (me?.cook?.row ?? []).some((x) => x.play);
+    if (busy || recipes.some((r) => r.can > 0)) return { type: "cook", at: DAILY_AT.cook };
+    const have = new Map((me?.cook?.foods ?? []).map((f) => [f.food, f.n]));
+    const out = new Set(points.filter((p) => p.kind === "pick" || canShake).map((p) => p.food));
+    const lacks = recipes
+      .map((r) => Object.entries(r.uses ?? {}).map(([f, n]) => [f, n - (have.get(f) ?? 0)]).filter(([, n]) => n > 0))
+      .filter((l) => l.length && l.every(([f]) => out.has(f)))
+      .sort((a, b) => a.reduce((x, [, n]) => x + n, 0) - b.reduce((x, [, n]) => x + n, 0));
+    return lacks.length ? near((p) => lacks[0].some(([f]) => f === p.food)) : null;
+  }
+  if (task.type === "edit") {
+    const e = me?.edit;
+    if (e && !(e.media?.length || e.busy?.length || e.queue?.length || e.done?.n)) return { type: "dine", at: DAILY_AT.dine };
+  }
+  return DAILY_AT[task.type] ? { type: task.type, at: DAILY_AT[task.type] } : null;
+}
+
+/** デイリーの途中で開いた板で、品のマスを選ぶ手順（`TUTORIAL.picks` の鍵） */
+const DAILY_PICK = { edit: "k77:enqueue" };
+
+/**
+ * 物語の手順が、遊ぶ人の手では進まない待ちか（島に名所が建つのを待つ。VS-14）。帯の字で読む（`story/now.ts` の
+ * `LANDMARK_WAIT_BAND`）。このあいだ、遊ぶ人はデイリー依頼などで遊ぶ
+ * @param {string | null | undefined} band 帯の字
+ * @return {boolean} 待ちか
+ */
+export const bandWaits = (band) => band === "島に名所が建つのを待つ";
+
+/**
  * **日をまたぐ長い回の1手**（`MODE=long`）。物語の章が島民レベルを待っているあいだ（帯の手順が無い）、遊ぶ人と同じく
  * デイリー依頼の画面を開いて見て（日に1回）、済んでいない依頼を1つずつ画面の操作でこなす（採集はポイントへ歩いて拾う・
  * 揺する。ほかは行き方でその施設へ歩いて決めるボタン。板の中は通しの板の押しかたのまま）。こなせる依頼が無くなったら、
@@ -2475,6 +2531,23 @@ const DAILY_AT = { cook: "kitchen", trip: "busstop", dine: "diner", photo: "towe
  * @return {Promise<string>} したこと
  */
 async function dailyRound(t, sec) {
+  /* 1手ごとの控え（依頼・押したボタン・かかった秒・進み）。長い回が時間切れになったとき、どの依頼で空振りしたかを表の数から
+     読めなかった（夜の長い回 2026-12-17〜22 は、録画と「こなせなかった依頼」の名前しか残らなかった） */
+  const { server } = t;
+  const from = Date.now();
+  const day0 = server.last()?.daily?.day ?? null;
+  const left0 = dailyLeft(server.last());
+  const did = await dailyMove(t, sec);
+  const rec = (t.notes.days ?? []).find((x) => x.day === day0);
+  if (rec) (rec.moves ??= []).push([did, Math.round((Date.now() - from) / 1000), left0, dailyLeft(server.last())]);
+  return did;
+}
+
+/** 今日のデイリー依頼の進み（`cook 0/1` の並び） */
+const dailyLeft = (me) => (me?.daily?.tasks ?? []).map((x) => `${x.target ?? x.type} ${x.done ? "済" : `${x.n ?? "?"}/${x.need ?? "?"}`}`).join("・");
+
+/** `dailyRound` の1手の中身。したことの字を返す */
+async function dailyMove(t, sec) {
   const { page, server, G } = t;
   const me = server.last();
   const d = me?.daily;
@@ -2493,33 +2566,29 @@ async function dailyRound(t, sec) {
   }
   t.dailyTries ??= new Map();
   for (const task of tasks.filter((x) => !x.done)) {
+    /* 試しは「続けて何も進まなかった回」で数える（進めば数え直す）。前は1件6回で、採集5つ・料理2品のように手数の多い依頼が、
+       順調に進んでいても打ち切られていた（長い回 2026-12-17〜22）。1件の手の合計にも上限を置き、回り続けない */
     const key = `${day}|${task.id}`;
-    const n = t.dailyTries.get(key) ?? 0;
-    if (n >= 6) {
+    const sig = JSON.stringify([task.n ?? 0, me?.bag?.items?.map((x) => [x.key, x.n]) ?? null]);
+    const was = t.dailyTries.get(key) ?? { sig: null, idle: 0, all: 0 };
+    const idle = was.sig === sig ? was.idle + 1 : 0;
+    if (idle >= 4 || was.all >= 40) {
       if (rec && !rec.skipped.includes(task.type)) rec.skipped.push(task.type);
       continue;
     }
-    t.dailyTries.set(key, n + 1);
-    if (task.type === "gather") {
-      const kind = task.target === "shake" ? "shake" : "pick";
-      if (kind === "shake" && me?.gather && !me.gather.canShake) continue;
-      const p = (me?.gather?.points ?? []).find((q) => q.kind === kind);
-      const xy = p && G.district.GATHER4?.[p.kind]?.[p.spot];
-      if (!xy) continue;
-      await page.evaluate(([H, x, y]) => window[H].route([x, y + 20]), [HOOK, xy[0], xy[1]]).catch(() => {});
-    } else if (task.type === "cook" && !(me?.cook?.recipes ?? []).some((r) => r.can > 0)) {
-      /* 作れる料理が無い: 拾う（材料は採集でそろう） */
-      const p = (me?.gather?.points ?? []).find((q) => q.kind === "pick");
-      const xy = p && G.district.GATHER4?.pick?.[p.spot];
-      if (!xy) continue;
-      await page.evaluate(([H, x, y]) => window[H].route([x, y + 20]), [HOOK, xy[0], xy[1]]).catch(() => {});
-    } else if (DAILY_AT[task.type]) {
-      await page.evaluate(([H, id]) => window[H].route(id), [HOOK, DAILY_AT[task.type]]).catch(() => {});
-    } else continue;
+    const to = dailyAim(me, task, G.district.GATHER4, (await look(page)).where);
+    if (!to) continue;
+    t.dailyTries.set(key, { sig, idle, all: was.all + 1 });
+    /* 板の中の押しかた（`tutorial` の板の手）が、いまどの依頼で開いたかを読む */
+    t.dailyNow = { id: task.id, day, type: to.type, visit: (t.dailyNow?.visit ?? 0) + 1 };
+    await page.evaluate(([H, x]) => window[H].route(x), [HOOK, to.at]).catch(() => {});
     await sleep(700);
-    if ((await look(page)).auto) {
-      await page.click(SEL.auto).catch(() => {});
-      await settle(page, 40_000);
+    /* 遠い行き先は1回の見守り（40秒）では着かない。歩き続けているあいだは続きを見守る。前は途中で行き先を消していた */
+    for (let k = 0; k < 4; k++) {
+      const w0 = await look(page);
+      if (w0.auto) await page.click(SEL.auto).catch(() => {});
+      else if (k === 0) break;
+      if (await settle(page, 40_000)) break;
     }
     await page.evaluate((H) => window[H].route(null), HOOK).catch(() => {});
     const a = await look(page);
@@ -2529,7 +2598,7 @@ async function dailyRound(t, sec) {
       await page.click(SEL.act).catch(() => {});
       await sleep(1200);
     }
-    return `デイリー「${task.type}」`;
+    return `デイリー「${task.target ?? task.type}」 → ${a.act ? `「${a.act}」${a.actOff ? "（押せない）" : ""}` : "ボタン無し"}`;
   }
   /* こなせる依頼が無い: 日の切れ目まで時計を進める */
   const now = server.now();
@@ -2664,7 +2733,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
     if (floor && now === floor) floorHit = true;
     if (now !== step) {
       dbg(`${sec()}秒 手順 ${now ?? "（無し）"}・帯「${s.band ?? ""}」・レベル ${me?.resident?.level ?? "?"}・進めた時計 ${Math.round((t.notes.clock ?? 0) / 1000)}秒`);
-      log.push({ sec: sec(), step: now, band: s.band ?? null, level: me?.resident?.level ?? null, assisted: assisted === step ? true : undefined });
+      log.push({ sec: sec(), step: now, band: s.band ?? null, level: me?.resident?.level ?? null, assisted: assisted !== null && assisted === step ? true : undefined });
       step = now;
       moved += 1;
       idleFrom = tick;
@@ -2775,6 +2844,22 @@ async function tutorial(t, goal = "end", floor = undefined) {
       await sleep(t.clock ? 400 : 1000);
       continue;
     }
+    /* 章の待ちのあいだ（手順が無い・名所が建つのを待つ）に、デイリー依頼のために開いた板か */
+    const free = !now || bandWaits(s.band) || (t.dailyNow && now === t.dailyNow.step);
+    const daily = t.long && free ? (t.dailyNow ?? null) : null;
+    if (s.sheet && daily) {
+      /* 受け取った品の札は、上にかぶっている「受け取った」を先に押す。その依頼が済んでいれば板を閉じて次へ */
+      const got = await page.$(`:is(${SEL.sheet}) .st4-got button.u4-btn`);
+      if (got) {
+        await got.click({ timeout: 3000, force: true }).catch(() => {});
+        await sleep(600);
+        continue;
+      }
+      if (me?.daily?.day === daily.day && me.daily.tasks.find((x) => x.id === daily.id)?.done) {
+        await op(t, ["close"]);
+        continue;
+      }
+    }
     if (s.sheet) {
       /* 台所のコンロ: 合図に応える・受け取る・片づける・火にかける。調理中は板を閉じずに見ている（離れると合図の手前で止まる） */
       const lab = STOVE_ORDER.map((re) => s.stoves?.find((l) => re.test(l))).find(Boolean);
@@ -2817,7 +2902,9 @@ async function tutorial(t, goal = "end", floor = undefined) {
         continue;
       }
       if (holds) {
-        await tickClock(s);
+        /* デイリーの待ち（旅の帰り・編集の仕上がり。1時間を超える）は、20秒ずつでは待ちだけで数分かかる。1分ずつ進める */
+        if (daily && s.wait === "残り時間の札") await advance(t, 60_000);
+        else await tickClock(s);
         await sleep(250);
         continue;
       }
@@ -2828,8 +2915,11 @@ async function tutorial(t, goal = "end", floor = undefined) {
         continue;
       }
       /* 品を選ぶ手順: タブを選び、最初の品のマスを押す（選んだあとの決めるボタンは下の金のボタン） */
-      const want = T.picks[now];
-      const pk = `${now}|${sig}|${s.sheet}|pick`;
+      const want = T.picks[daily ? DAILY_PICK[daily.type] : now];
+      /* デイリーは来るたびに数え直す。手順の名前（無し）・持ち物が同じだと、前の日の「2回まで」が残り、帰った旅・編集所の板を
+         開いた直後に閉じ続けた（検証の回 50973657784。乗り場6回・編集所6回とも2秒で閉じた） */
+      const at = daily ? `daily${daily.visit}` : now;
+      const pk = `${at}|${sig}|${s.sheet}|pick`;
       if (want && (sheetTries.get(pk) ?? 0) < 3 && !(await page.$(`:is(${SEL.sheet}) [aria-pressed="true"], :is(${SEL.sheet}) .bg5-detail`))) {
         sheetTries.set(pk, (sheetTries.get(pk) ?? 0) + 1);
         if (want.tab) {
@@ -2846,7 +2936,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
         }
       }
       /* 物語が開いた板・施設の板: 中の金のボタンを2回まで押して、進まなければ閉じる */
-      const k = `${now}|${sig}|${s.sheet}`;
+      const k = `${at}|${sig}|${s.sheet}`;
       const n = sheetTries.get(k) ?? 0;
       sheetTries.set(k, n + 1);
       /* 準備中の行の「物語を見る」は追う物語を替える脇のボタン（VU-66）。押すと帯がその物語に向き、通しのプレイの手順の物差しとずれる */
@@ -2872,8 +2962,10 @@ async function tutorial(t, goal = "end", floor = undefined) {
       continue;
     }
     /* 日をまたぐ長い回: 物語の章が島民レベルを待っているあいだは、デイリー依頼をこなし、済んだら日の切れ目まで進める */
-    if (t.long && !now && !s.story && !s.sheet && me?.story) {
+    if (t.long && (!now || bandWaits(s.band)) && !s.story && !s.sheet && me?.story) {
       const did = await dailyRound(t, sec());
+      if (t.dailyNow) t.dailyNow.step = now;
+      waitMs = 0;
       dbg(`${sec()}秒 ${did}`);
       /* デイリー依頼の1手（見る・1件こなす・日の切れ目まで進める）は、章の待ちのあいだの遊ぶ人の手。1件の試しは日ごとに6回までで、
          尽きれば日の切れ目まで進めるので、止まりの時計を戻しても回り続けない（届かなければ上限の時間で目標に届かないと落ちる） */
