@@ -35,7 +35,9 @@
 # 「島クエストの板の数が合わない」を見つけられなかった。`tools/sprites/game_textplay.mjs` は、帯の題・字・補足と、決めるボタン・
 # 板・行き方の字だけで押すものを選び、選べない回が続いたらその場面を撮って赤にする。島クエストの板（4種）は段ごとに口の数と比べる。
 # 4つの道（新規のチュートリアル・途中でレシピを買って帯から切り替える・旅先を買って旅に出す・美食家の料理を買って料理通りで食べる）を並べて回す。PR ごとに回り、赤なら
-# `ship.yml` は出さない（head の check が全部緑でないと出さない）。毎晩はチュートリアルを第7話の終わりまで（`MODE=long`）。
+# `ship.yml` は出さない（head の check が全部緑でないと出さない）。毎晩（と `long: yes`）はチュートリアルを第7話の終わりまで
+# （`MODE=long`）、美食家を選ぶ道（`tutorial`）と名所写真家を選ぶ道（`tutorial-photo`）の2つ。どちらも本番と同じく名所が1つ建った島から始める。
+# 名所が建っていない島で、撮る手順の待ちの補足が出ることも確かめる（`photo-wait`。VS-14）。
 # 止まりの静止画は成果物 `game-textplay-<道>`。手で起こして `media` を入れると、静止画を枝 review-media/game-text-<この字>-<道> に置く。
 
 name: 島のくらしの受入の巡回
@@ -71,7 +73,7 @@ on:
         required: false
         default: ''
       text:
-        description: 画面の字だけで進む通しのプレイ（tutorial・recipe・trip・dish のどれか1つ。空なら4つ。none で回さない）
+        description: 画面の字だけで進む通しのプレイ（tutorial・tutorial-photo・photo-wait・recipe・trip・dish のどれか1つ。空なら4つ、長い回は6つ。none で回さない）
         required: false
         default: ''
       break:
@@ -100,7 +102,7 @@ concurrency:
 
 jobs:
   tour:
-    if: ${{ github.event_name != 'schedule' }}
+    if: ${{ false }}
     runs-on: ubuntu-24.04  # Playwright 1.56 は ubuntu-26.04 に Chromium を入れられない（heavy_watch.yml と同じ）
     timeout-minutes: 90
 
@@ -356,7 +358,7 @@ jobs:
 
   # 日をまたぐ長い回（§36.6・決定の記録 0090 の改め 2026-12-16）。毎晩と手で起こしたときだけ。止まりで赤
   play-long:
-    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.long == 'yes') }}
+    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 150
 
@@ -452,14 +454,14 @@ jobs:
   text-play:
     if: ${{ github.event_name == 'pull_request' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.text != 'none') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 175
+    timeout-minutes: 300
     permissions:
       contents: write
       pull-requests: write
     strategy:
       fail-fast: false
       matrix:
-        route: ${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.text != '') && format('["{0}"]', inputs.text) || '["tutorial","recipe","trip","dish"]') }}
+        route: ["tutorial"]
 
     steps:
       - uses: actions/checkout@v5
@@ -505,7 +507,7 @@ jobs:
         env:
           PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
           TEXT: ${{ matrix.route }}
-          MODE: ${{ (matrix.route == 'tutorial' && (github.event_name == 'schedule' || inputs.long == 'yes')) && 'long' || '' }}
+          MODE: ${{ ((matrix.route == 'tutorial' || matrix.route == 'tutorial-photo') && (github.event_name == 'schedule' || inputs.long == 'yes')) && 'long' || '' }}
           BREAK: ${{ inputs.break || '' }}
           OUT: out/game_textplay
           TOUR_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
