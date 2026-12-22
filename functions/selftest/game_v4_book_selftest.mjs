@@ -717,7 +717,7 @@ add("BK-7 画面に返す形に、図鑑の集めた数と分母・最高品質�
   return true;
 });
 
-add("BK-8 料理の部は、開いたレシピと開いていないレシピを分けて返す: 持っているがまだ作っていないレシピは鍵と own を返し（名前・星・出典は返さない）、持っていないレシピは鍵を返さず、開き方だけを返す（物語で開くレシピは story、ほかは shop）（#384 ⑭・V-C03-7）", (env) => {
+add("BK-8 料理の部は、開いたレシピと開いていないレシピを分けて返す: 持っているがまだ作っていないレシピは鍵と own を返し（名前・星・出典は返さない）、持っていないレシピは鍵を返さず、開き方だけを返す（物語で開くレシピは story、ほかは shop）。ほかの部の影絵にも、手に入れ方だけを付ける（#384 ⑭・V-C03-7）", (env) => {
   const s = life(env);
   const rs = env.ck.RECIPES4;
   const story = new Set(Object.keys(env.c4.CHAPTER_ITEMS4.recipe));
@@ -737,6 +737,15 @@ add("BK-8 料理の部は、開いたレシピと開いていないレシピを�
   const storyN = locked.filter((x) => x.how === "story").length;
   const shopN = locked.filter((x) => x.how === "shop").length;
   need(storyN === story.size && shopN === locked.length - story.size, `開き方: 物語 ${storyN}・店 ${shopN}`);
+  /* どの部の影絵にも、手に入れ方を付ける（料理だけに付けていたので、ほかの図鑑は「？？？」が並ぶだけだった） */
+  const WAYS = {dine: ["eat", "story", "shop"], sight: ["shot"], trip: ["trip", "rare"], pet: ["adopt"]};
+  const parts = view(env, s).book.parts;
+  for (const [id, ways] of Object.entries(WAYS)) {
+    const part = parts.find((p) => p.id === id);
+    need(!!part, `図鑑の部 ${id} が無い`);
+    const dark = part.items.flatMap((x) => (id === "trip" ? x.items : [x])).filter((x) => x.at === null);
+    need(dark.length > 0 && dark.every((x) => ways.includes(x.how)), `${id} の影絵に、手に入れ方が無い（${JSON.stringify(dark.find((x) => !ways.includes(x.how)))}）`);
+  }
   return true;
 });
 
@@ -985,6 +994,9 @@ const breaks = {
     red: ["BK-8"]},
   "bk-how": {why: "開いていないレシピの開き方を、どれも「レシピ屋で買う」にする",
     patches: B("game/v4/bookview", "it.how = r.story ? \"story\" : \"shop\";", "it.how = \"shop\";"),
+    red: ["BK-8"]},
+  "bk-how2": {why: "料理のほかの部の影絵に、手に入れ方を付けない（直す前）",
+    patches: B("game/v4/bookview", "if (it.at === null)\n        it.how = how;", "if (false)\n        it.how = how;"),
     red: ["BK-8"]},
   "bk-leak": {why: "影絵に鍵と名前と出典を残す",
     patches: B("game/v4/bookview", "        if (x.at !== null)\n            return Object.assign(Object.assign({}, x), kids);",

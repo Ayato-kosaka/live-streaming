@@ -22,11 +22,11 @@ import type { HobbyScreenProps4, HobbyTab4 } from "../../slot4";
 import { useOpened } from "../../useOpened";
 import { FullScreen4, Tabs4 } from "../../ui/panel";
 import { Done4, Meter4, Stars4 } from "../../ui/state";
-import { iconSrc4 } from "../table4";
+import {  } from "../table4";
 import { towerOf } from "../place/fields4";
 import { writeFollow } from "../../story/follow";
 import HobbyBook4 from "./HobbyBook4";
-import { DISH_WHERE_SHORT4, NEED4, QUEST4, ROW_OF4, gainLook4, hobbyName4, plotArt4, type HobbyGain4, type HobbyRow4, type HobbyView4 } from "./hobby4";
+import { DISH_WHERE_SHORT4, NEED4, QUEST4, ROW_OF4, gainLook4, hobbyName4, skillShort4, type HobbyGain4, type HobbyRow4, type HobbyView4 } from "./hobby4";
 import { tidyHobby4 } from "./tidy4";
 import "../../ui/ui4.css";
 import "../screens4.css";
@@ -138,7 +138,7 @@ function Chip({ h, g }: { h: Hobby4; g: HobbyGain4 }) {
     <li className="hb5-chip" title={`${look.what} ${look.label}`}>
       {look.stars ? <Stars4 n={look.stars} size={13} inline /> : <img src={look.art ?? ""} alt="" className={look.shade ? "is-shade" : look.photo ? "is-photo" : undefined} draggable={false} />}
       <span>
-        {look.stars ? look.what : look.label}
+        {look.stars ? look.what : g.kind === "skill" ? skillShort4(g.id) : look.label}
         {/* 料理はどこで手に入るかを添える（2026-12-21 の指摘: ？？？ だけでは、レシピ屋で買えることが分からなかった） */}
         {g.kind === "dish" ? <small className="hb5-chip-where">{DISH_WHERE_SHORT4[g.where] ?? ""}</small> : null}
       </span>
@@ -194,7 +194,8 @@ function Mastery({ h, row, lv, start }: { h: Hobby4; row: HobbyRow4; lv: number;
       <section className="hb5-sec hb5-main">
         <h3 className="hb5-h">レベルごとに増えるもの</h3>
         <ol className="hb5-ladder">
-          {ladder.map((st) => {
+          {/* 増えるものが無い段は出さない（「―」だけの行が並び、上げても何も無いように見えた）。次のレベルだけは残し、どの段で増えるかを書く */}
+          {ladder.filter((st) => st.gains.length || (st.level === lv + 1 && next)).map((st) => {
             const state = st.level <= lv ? "done" : st.level === lv + 1 ? "next" : "later";
             return (
               <li key={st.level} className={`hb5-step is-${state}`} data-state={state}>
@@ -203,21 +204,12 @@ function Mastery({ h, row, lv, start }: { h: Hobby4; row: HobbyRow4; lv: number;
                 </span>
                 {st.gains.length ? (
                   <ul className="hb5-chips">
-                    {st.gains
-                      .filter((g) => g.kind !== "skill")
-                      .map((g, i) => (
-                        <Chip key={i} h={h} g={g} />
-                      ))}
-                    {/* 伸びる能力は1つにまとめる（中身は「次のレベルで増えるもの」のカードで見せる） */}
-                    {st.gains.some((g) => g.kind === "skill") ? (
-                      <li className="hb5-chip">
-                        <img src={iconSrc4(h)} alt="" draggable={false} />
-                        <span>腕前が上がる</span>
-                      </li>
-                    ) : null}
+                    {st.gains.map((g, i) => (
+                      <Chip key={i} h={h} g={g} />
+                    ))}
                   </ul>
                 ) : (
-                  <span className="hb5-chips is-none">―</span>
+                  <span className="hb5-chips is-none">{next ? `つぎは、レベル${next.level}で増えます` : ""}</span>
                 )}
                 <span className="hb5-step-st">
                   {state === "done" ? <Done4 label="済み" /> : state === "next" ? <span className="hb5-next">次</span> : <span className="hb5-later">これから</span>}
@@ -242,7 +234,7 @@ function Quest({ h, v, veiled = 0 }: { h: Hobby4; v: HobbyView4; veiled?: number
   const max = row.max ?? row.next ?? row.now;
   const land = row.kind === "landmark";
   const nextName = land ? (row.plot?.name ?? q.next(0, row.now)) : q.next(row.next ?? 0, row.now);
-  const nextArt = (land && row.plot ? plotArt4(row.plot.id) : null) ?? art;
+  const nextArt = (q.nextArt ? gameSize(q.nextArt)?.src : null) ?? art;
   const need = row.need ?? 0;
   return (
     <div className="hb5-quest">
@@ -272,7 +264,8 @@ function Quest({ h, v, veiled = 0 }: { h: Hobby4; v: HobbyView4; veiled?: number
         <section className="hb5-sec">
           <h3 className="hb5-h">次に増えるもの</h3>
           <div className="hb5-qnext">
-            <span className="hb5-qnext-art">
+            {/* 編集の机の絵は無いので、編集所の窓（机とパソコン）を寄せて見せる */}
+            <span className="hb5-qnext-art" data-look={row.kind === "editSlot" ? "desk" : undefined}>
               <img src={nextArt} alt="" draggable={false} />
             </span>
             <b className="hb5-qnext-name">{nextName}</b>
