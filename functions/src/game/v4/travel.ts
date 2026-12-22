@@ -7,7 +7,7 @@
  *
  * ## 出す（`dispatch`）
  *
- * - 都市（V-C02-2。並びは配信で行った順）と乗り物の4段（V-C01-2。時間は K-21）を選ぶ。どちらも旅歩きの
+ * - 都市（V-C02-2。並びは配信で行った順）と乗り物の4段（V-C01-2。時間は K-21。はじめての旅だけ K-82）を選ぶ。どちらも旅歩きの
  *   レベルで開く（K-25）。同時に出せるのは島の旅枠の数まで（V-C01-4。`trip-1` ははじめから在る）
  * - **持ち帰りは出発のときに全部決める**（V-C01-3・V-C01-6・V-E04-1）: 食材は都市ごとの山札（K-23 の枚数）から
  *   順にめくる（V-C02-6）。量とコインは乗り物の段で決まり（K-22）、都市によらない（V-C02-1）。旅歩きの
@@ -121,6 +121,28 @@ export function rideLevel(r: Ride4): number {
  */
 export function rideMs(r: Ride4): number {
   return K["K-21"][r] * 60_000;
+}
+
+/**
+ * **はじめての旅か**（導入クエストの「旅に出す」の行動も、終えた記録もまだ無い。`intro`）。
+ * @param {Life4} s 書類
+ * @return {boolean} はじめてなら true
+ */
+export function firstTrip4(s: Life4): boolean {
+  return !(Number(s.intro?.seen?.dispatch) > 0) &&
+    s.intro?.done?.dispatch === undefined;
+}
+
+/**
+ * **その人の旅の時間**（ms）。はじめての旅だけは、どの乗り物でも K-82 の長さで帰る（第3話を読み終えるころに
+ * 帰り、第4話の1周で受け取れる。10分や1時間を待つだけにしない。決定の記録 0115）。
+ * @param {Life4} s 書類（出す前）
+ * @param {Ride4} r 段
+ * @return {number} ms
+ */
+export function tripMs4(s: Life4, r: Ride4): number {
+  return firstTrip4(s) ? Math.min(rideMs(r), K["K-82"].min * 60_000) :
+    rideMs(r);
 }
 
 /**
@@ -329,7 +351,7 @@ export function dispatchTrip(
     drawn: deck.drawn + size.items, count: deck.count + 1}};
 
   const trip: Trip4 = {
-    city: city.id, ride, startedAt: now, endsAt: now + rideMs(ride),
+    city: city.id, ride, startedAt: now, endsAt: now + tripMs4(s, ride),
     haul: {items, coins: size.coins}, rare: null, hit,
     xp: K["K-26"][ride], buff: boarded ? "spelieve" : null, old: false,
   };
@@ -507,7 +529,8 @@ export function travelView(s: Life4, slots: number, now: number): TravelView {
       rares: {have: c.rares.length - raresLeft(c, s.rares).length,
         of: c.rares.length},
     })),
-    rides: RIDES4.map((r) => ({id: r, name: RIDE_NAMES[r], min: K["K-21"][r],
+    rides: RIDES4.map((r) => ({id: r, name: RIDE_NAMES[r],
+      min: tripMs4(s, r) / 60_000,
       lv: rideLevel(r), open: lv >= rideLevel(r)})),
     names: {
       foods: Object.fromEntries(

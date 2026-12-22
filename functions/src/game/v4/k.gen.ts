@@ -1,6 +1,6 @@
 /* eslint-disable */
 /**
- * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-81 の 74 件）
+ * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-82 の 75 件）
  *
  * `functions/tools/v4k.mjs --write` が、正本の値（`value`）だけを写したもの。
  * ずれたら `functions/selftest/game_v4_migrate_selftest.mjs` が落ちる。
@@ -156,4 +156,6 @@ export const K = {
   "K-80": {"holdMs":3000,"earlyMs":1000,"netMs":5000},
   /** 中身の物語（レシピの物語）の待つ手順の長さ（ほったらかしパンは VS-20 の8時間・2時間で、ここに入れない） */
   "K-81": {"min":{"recipe:choco-cheesecake.10":10,"recipe:cheese-olive-focaccia.6":180,"recipe:tavce-gravce.5":480,"recipe:biryani.8":480,"recipe:chicken-couscous.8":10,"recipe:okonomiyaki.7":480}},
+  /** はじめての旅が帰るまでの時間（どの乗り物でも。2回目からは K-21） */
+  "K-82": {"min":3},
 } as const;

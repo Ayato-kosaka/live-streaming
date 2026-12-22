@@ -216,7 +216,7 @@ const checks = [
       /* 機能 → その機能へ初めて案内する物語の手順（物語の仕様 表3-1。画面の行き先・開く画面の手順の id） */
       const STEP = {
         "gather": "k77:pick", "book": "open:book", "wear": "wear:dish", "store": "k77:sellShop",
-        "market": "go:market", "recipe": "go:recipe", "rest": "go:rest", "edit": "go:edit",
+        "market": "go:market", "recipe": "talk:fred.c4", "rest": "go:rest", "edit": "go:edit",
         "daily": "open:daily", "buffs": "open:buffs", "pet-wear": "wear:pet",
       };
       const u = env.K["K-03"];

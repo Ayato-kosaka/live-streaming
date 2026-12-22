@@ -122,7 +122,7 @@ function act(env, raw, body) {
 
 /**
  * **第4話の「売店で売る」の手前の書類**（この見張りが物語の仕様 表3-1 と K-77 から組む）。第1話〜第3話を終え、第4話の
- * 手前の3つ（話す・料理を並べる・思い出）を記録し、K-77 の手前の手順（拾う〜食べる）を済ませた人。食材と料理は持つが、
+ * 手前の3つ（話す・料理を並べる・思い出）を記録し、K-77 の手前の手順（拾う〜食べる・旅から受け取る）を済ませた人。食材と料理は持つが、
  * 素材（写真・動画）は持たない。
  * @param {object} env 一式
  * @return {{s: object, food: string, dish: string}} 書類と、持たせた食材と料理の鍵
@@ -134,7 +134,7 @@ function atSellShop(env) {
   s.residentXp = env.lv.levelFloor(env.K["K-03"].cook);
   s.hobbies = {...s.hobbies, travel: {at: T0, by: "level"}, cook: {at: T0, by: "level"}};
   const before = ["pick", "shake", "dispatch", "cook", "eat"];
-  s.intro = {done: Object.fromEntries(before.map((e) => [e, T0])), seen: Object.fromEntries(before.map((e) => [e, 1]))};
+  s.intro = {done: Object.fromEntries(before.map((e) => [e, T0])), seen: Object.fromEntries([...before, "receiveTrip"].map((e) => [e, 1]))};
   s.story = {done: {"c1": T0, "c2": T0, "c3": T0,
     "c4:talk:nextlevel.c4": T0, "c4:tap:dishes": T0, "c4:memory:c4": T0}};
   const food = env.cat.FOODS4.find((f) => (env.pc.sellPrice(`m:${f}`) ?? 0) > 0);

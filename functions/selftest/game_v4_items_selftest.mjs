@@ -186,8 +186,10 @@ const purse = (s) => ({coins: s.coins, residentXp: s.residentXp, xp: s.xp});
 
 const checks = [];
 const add = (name, run) => checks.push({name, run});
+/** 物語が歩いて行く島の施設（画面の `aim.ts` の GO_SPOT。骨組みの章には歩くだけの手順を置かない。決定の記録 0115） */
+const PLACES = new Set(["kitchen", "market", "busstop", "store", "diner"].map((x) => `go:${x}`));
 
-add("IT-1 物語の登録: 物語ごとの手順は、どれも物語の id を持つ手順か章をまたぐ歩く手順で、同じ手順が2つ無く、最後は受け取る手順。章が渡す中身（ティラナ・暗殺者のパスタ・はじめの配りもののレシピ・スフラキ）は手順を持たず、思い出の場面を渡す章（第2話・第3話・美食家の章の始まり〈第5話（美食家）と第6話〉）に置く。台本に無い中身も種類ごとの型で物語を持つ（VS-4・VS-19・VS-21・決定の記録 0092）", (env) => {
+add("IT-1 物語の登録: 物語ごとの手順は、どれも物語の id を持つ手順か島の施設へ歩く手順で、同じ手順が2つ無く、最後は受け取る手順。章が渡す中身（ティラナ・暗殺者のパスタ・はじめの配りもののレシピ・スフラキ）は手順を持たず、思い出の場面を渡す章（第2話・第3話・美食家の章の始まり〈第5話（美食家）と第6話〉）に置く。台本に無い中身も種類ごとの型で物語を持つ（VS-4・VS-19・VS-21・決定の記録 0092）", (env) => {
   const {it, sy} = env;
   const table = env.steps;
   need(Object.keys(table).length >= 50, `物語の表が少ない: ${Object.keys(table).length}`);
@@ -197,7 +199,7 @@ add("IT-1 物語の登録: 物語ごとの手順は、どれも物語の id を�
     need(steps[steps.length - 1] === `reward:${S}`, `${S}: 最後が受け取る手順でない`);
     for (const st of steps) {
       need(sy.kindOf(st) && sy.isStepId(st), `${S}: 送れない手順 ${st}`);
-      if (st.startsWith("go:")) need(sy.STEP_IDS.has(st), `${S}: 章に無い場所へ歩く ${st}`);
+      if (st.startsWith("go:")) need(PLACES.has(st), `${S}: 島に無い場所へ歩く ${st}`);
       else need(it.storyOfStep4(st) === S, `${S}: 手順 ${st} が物語の id を持たない`);
     }
   }

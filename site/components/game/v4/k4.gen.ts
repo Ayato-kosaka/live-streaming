@@ -1,6 +1,6 @@
 /* eslint-disable */
 /**
- * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-81 の 74 件）
+ * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-82 の 75 件）
  *
  * `functions/tools/v4k.mjs --write` が、正本の値と、運営の定数のページ（`Rules4.tsx`。V-X04-1）に出す欄を写したもの。
  * ずれたら `node functions/tools/v4k.mjs --check` と `functions/selftest/game_v4_pages_selftest.mjs` が落ちる。
@@ -106,4 +106,5 @@ export const K4: Readonly<Record<string, K4Row>> = {
   "K-79": {"what":"名所写真家の撮影の、ふつうの腕前の押す時刻のずれ・1回の当たりの上限・枠の大きさと動き・続けて押せない間・時刻の言い分の余裕","value":{"skillSdMs":492,"hitMax":0.95,"frame":{"w":0.42,"h":0.46},"swing":0.8,"hitR":0.9,"jitter":0.03,"freezeMs":700,"netMs":5000,"minRate":0.5},"how":"試作で確定","by":"運営（試作で確かめた値。PR #1805 の実装に置いた値を、値を変えずに移した。2026-12-13）","range":"—（試作の台で確かめた値のまま。見直すのはふつうの腕前の押す時刻のずれ σ で、テスターの手ざわりで当たりが K-40 より多い・少ないときに、この1つで判定の幅がまとめて動く。PR #1805 の依頼事項4）","bal":[],"check":"実装の自己テスト（game_v4_photo の PH-5〜PH-8・TM-1・SIM-1・CAM）"},
   "K-80": {"what":"クッキングの、島を離れているあいだ次の合図の手前で止める間・合図を出してよい早さ・出した合図の締め切りに足す通信の幅","value":{"holdMs":3000,"earlyMs":1000,"netMs":5000},"how":"試作で確定","by":"運営（試作で確かめた値。PR #1806 の実装に置いた値を、値を変えずに移した。2026-12-13）","range":"—（試作の台で確かめた値のまま）","bal":[],"check":"実装の自己テスト（game_v4_cook の CK-3・RS-2〜RS-4・PROTO-1）"},
   "K-81": {"what":"中身の物語（レシピの物語）の待つ手順の長さ（ほったらかしパンは VS-20 の8時間・2時間で、ここに入れない）","value":{"min":{"recipe:choco-cheesecake.10":10,"recipe:cheese-olive-focaccia.6":180,"recipe:tavce-gravce.5":480,"recipe:biryani.8":480,"recipe:chicken-couscous.8":10,"recipe:okonomiyaki.7":480}},"how":"試算で確定","by":"運営（決定の記録 0092 の実装。2026-12-16）","bal":[],"check":"実装の自己テスト（game_v4_items の IT-6）"},
+  "K-82": {"what":"はじめての旅が帰るまでの時間（どの乗り物でも。2回目からは K-21）","value":{"min":3},"how":"試算で確定","by":"運営（決定の記録 0115。2026-12-22）","bal":[],"check":"実装の自己テスト（game_v4_travel の TR-1）"},
 };
