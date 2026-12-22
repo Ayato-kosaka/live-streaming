@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, stepNow, stallOf, moveClock, judgePlay, videosFor, bandFits, leadTalk, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
+const { goalReached, stepNow, stallOf, moveClock, judgePlay, videosFor, bandFits, leadTalk, dailyAim, bandWaits, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -90,9 +90,34 @@ ok(bandFits("k77:pick", "乗り場の近くで、落ちているものを拾う"
   ok(stepNow({ ...wait6, story: { ...wait6.story, ready: true, step: { chapter: "c6", step: "talk:nextlevel.c6", until: null } } }) === "talk:nextlevel.c6",
     "対照: 第6話が始まっていれば、メインの章の手順を先に数える");
   const tour = readFileSync(join(here, "game_tour.mjs"), "utf8");
-  const loop = tour.slice(tour.indexOf("if (t.long && !now && !s.story && !s.sheet && me?.story) {"));
+  const loop = tour.slice(tour.indexOf("if (t.long && (!now || bandWaits(s.band)) && !s.story && !s.sheet && me?.story) {"));
   ok(/const did = await dailyRound\(t, sec\(\)\);[\s\S]{0,400}?idleFrom = Date\.now\(\);[\s\S]{0,60}?continue;/.test(loop.slice(0, 700)),
     "デイリー依頼の1手のあとは止まりの時計を戻す（章の待ちのあいだの遊ぶ人の手を「進まない」に数えない）");
+}
+
+{
+  /*
+   * 夜の長い回 2026-12-17〜22 と検証の回 50973657784 の空振り: デイリーの採集で並びの先頭の点へ歩いて時間を使い切る・料理で足りない
+   * 食材と関係のない点を拾い続ける・素材が無いのに編集所を開き続ける
+   */
+  const spots = { pick: [[4000, 100], [300, 100], [900, 100]], shake: [[200, 500]] };
+  const me = {
+    gather: { canShake: true, points: [{ kind: "pick", spot: 0, food: "tomato" }, { kind: "pick", spot: 1, food: "tomato" }, { kind: "pick", spot: 2, food: "honey" }, { kind: "shake", spot: 0, food: "olive" }] },
+    cook: { foods: [{ food: "flour", n: 2 }], row: [{ stove: 1, play: null }], recipes: [{ id: "bread", uses: { flour: 2, honey: 1 }, can: 0 }, { id: "far", uses: { saffron: 1 }, can: 0 }] },
+    edit: { media: [], busy: [], queue: [], done: { n: 0 } },
+  };
+  const here0 = { x: 250, y: 100 };
+  const at = (task, m = me) => JSON.stringify(dailyAim(m, task, spots, here0)?.at ?? null);
+  ok(at({ type: "gather", target: "pick" }) === "[300,120]", "採集のデイリー: いる所にいちばん近い点へ歩く（並びの先頭の遠い点へ行かない）");
+  ok(at({ type: "gather", target: "shake" }) === "[200,520]" && at({ type: "gather", target: "shake" }, { ...me, gather: { ...me.gather, canShake: false } }) === "null", "揺する: スタミナがあれば木へ、足りなければいまは行かない");
+  ok(at({ type: "cook" }) === "[900,120]", "料理のデイリー: 作れる品が無ければ、採集だけでそろう品の足りない食材の点へ（近くても要らない食材は拾わない）");
+  ok(at({ type: "cook" }, { ...me, cook: { ...me.cook, recipes: [{ ...me.cook.recipes[0], can: 1 }] } }) === '"kitchen"', "対照: 作れる品があれば台所へ");
+  ok(at({ type: "edit" }) === '"diner"' && at({ type: "edit" }, { ...me, edit: { ...me.edit, media: [{ key: "v:a:1", n: 1 }] } }) === '"edit"' && at({ type: "edit" }, { ...me, edit: { ...me.edit, done: { n: 1 } } }) === '"edit"',
+    "編集のデイリー: 素材も仕上がりも無ければ料理通りの店へ、あれば編集所へ");
+  ok(bandWaits("島に名所が建つのを待つ") && !bandWaits("料理通りの店へ行く") && !bandWaits(null), "名所が建つのを待つ帯（VS-14）のあいだはデイリーで遊ぶ。ほかの帯では手順を進める");
+  ok(readFileSync(join(root, "site/components/game/v4/story/now.ts"), "utf8").includes('LANDMARK_WAIT_BAND = "島に名所が建つのを待つ"'), "名所の待ちの帯の字が、画面の字（now.ts）と同じ");
+  const tour = readFileSync(join(here, "game_tour.mjs"), "utf8");
+  ok(tour.includes("const at = daily ? `daily${daily.visit}` : now;") && tour.includes("const k = `${at}|${sig}|${s.sheet}`;"), "デイリーで開いた板の「金のボタンは2回まで」は、来るたびに数え直す（前の日の数で板を閉じ続けない）");
 }
 
 /* ---------------------------------------------------------------- 動いたかの時計（#1852 の第4話「あまいものを拾う」） */
