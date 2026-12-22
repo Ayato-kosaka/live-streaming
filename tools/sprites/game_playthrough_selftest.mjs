@@ -355,7 +355,7 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   ok(T.judgeText({ ...good, quests: [{ stage: "第3話", board: "宿の台所のコンロ", bad: ["いまの数が 3（口は 2）"] }] }).length === 1, "対照: 板の数が合わなければ不合格");
   ok(T.judgeText({ ...good, reached: false }).length === 1, "対照: 目標に届かなければ不合格");
   const tv = T.VIDEOS.filter((v) => v.id.startsWith("text-"));
-  ok(tv.length === 5 && tv.every((v) => v.play) && T.videosFor("").every((v) => !v.id.startsWith("text-")), "字のプレイの5つの道（PR の3つと、長い回の名所写真家・名所の待ち）は通しのプレイとして名指しでだけ回る");
+  ok(tv.length === Object.keys(T.TEXT_ROUTES).length && tv.length === 6 && T.TEXT_ROUTES.dish && tv.every((v) => v.play) && T.videosFor("").every((v) => !v.id.startsWith("text-")), "字のプレイの6つの道（PR の4つと、長い回の名所写真家・名所の待ち）は通しのプレイとして名指しでだけ回る");
   /* 長い回のチュートリアルは、本番と同じく名所が1つ建った島から始める（名所が無い島では、撮る手順が名所が建つまで進まない。VS-14） */
   const isle = T.STATES.find((x) => x.id === "isle1");
   ok(!!isle?.seed && ["text-tutorial", "text-tutorial-photo"].every((id) => T.VIDEOS.find((v) => v.id === id)?.states?.[0] === "isle1"), "チュートリアルの2つの道は、名所が1つ建った島（isle1）から始める");
