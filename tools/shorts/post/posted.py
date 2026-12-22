@@ -86,6 +86,8 @@ def bad_record(r):
         return "done なのに投稿 ID が無い（止めたときに、何を見ればいいか言えない）"
     if r["state"] == "dropped" and not str(r.get("note") or "").strip():
         return "dropped なのに note に訳が無い（出ていないとどこで確かめたか・なぜ閉じたかを書く）"
+    if "head" in r and not (isinstance(r["head"], str) and re.fullmatch(r"[a-z][a-z0-9_]{0,15}", r["head"])):
+        return f"肩書きの言い方（head）が id の字ではない: {r['head']!r}"
     if "approval" in r and not approval_ok(r["approval"]):
         return f"承認がコメントID の字でも、チャットの行（kind chat・session・uuid・at・quote）でもない: {r['approval']!r}"
     return None
@@ -172,12 +174,15 @@ def refusal(rows, sha, place, again=False):
     return f"止めた: 知らない状態 {r['state']!r}"
 
 
-def begin(sha, place, plan, again=False, path=None, approval=None):
-    """投稿を始める直前に pending を書く。**落ちたら pending のまま残る**のが狙い。approval は承認に数えたあやとのコメントID か、チャットの行の dict（F-002）"""
+def begin(sha, place, plan, again=False, path=None, approval=None, head=None):
+    """投稿を始める直前に pending を書く。**落ちたら pending のまま残る**のが狙い。approval は承認に数えたあやとのコメントID か、チャットの行の dict（F-002）。
+    head は出した題の肩書きの言い方（`tools/shorts/script/persona_ab.json` の id。F-119 の A/B テスト。`shorts_metrics.py by-head` が読む）"""
     rows = load(path)
     rec = {"plan": plan, "place": place, "state": "pending", "id": None, "sha256": sha, "at": now()}
     if approval:
         rec["approval"] = approval
+    if head:
+        rec["head"] = head
     if again and latest(rows, sha, place):
         rec["again"] = True
     rows.append(rec)

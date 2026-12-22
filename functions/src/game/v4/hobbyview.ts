@@ -11,27 +11,25 @@
  * | --- | --- | --- |
  * | 旅歩き | 行ける都市・乗れる乗り物（K-25） | 持ち帰る食材の上乗せ（K-22） |
  * | クッキング | 作れるレシピ（レシピの段）・料理の星の上限（K-52） | 押せる時間（K-69）・高い星の出やすさ（K-71） |
- * | 美食家 | 入れる店（K-37 の希少度の段）・動画素材の星の上限（K-52） | 編集の速さ（K-44）・珍しい店の出会いやすさ（K-37） |
+ * | 美食家 | 飲食店街に出る料理（K-37。棚と同じ表）・動画素材の星（K-52） | 編集の速さ（K-44）・珍しい店の出会いやすさ（K-37） |
  * | 名所写真家 | 撮れる名所（K-39 の段）・写真素材の星の上限（K-52） | カメラの動きの遅さ（K-40） |
  * | ペット | いっしょに暮らせる子の数（K-48） | 芸の覚えやすさ（K-50） |
  *
- * - **店と名所は、まだ行っていない・撮っていないものの正体を返さない**（図鑑の影絵と同じ。V-E03-4・
- *   V-C06-2）。図鑑に載ったものだけ名前と絵を返し、ほかは数だけ（`name: null`）
+ * - **名所は、まだ撮っていないものの正体を返さない**（図鑑の影絵と同じ。V-E03-4・V-C06-2）。図鑑に
+ *   載ったものだけ名前と絵を返し、ほかは数だけ（`name: null`）。料理は、まだのレベルの料理だけ正体を返さない
+ *   （いまのレベルの料理はレシピ屋の棚に名前が出ている）
  * - 能力は「伸びた」ことだけを返す（`skill`）。計算の途中の数は返さない（VU-8）。持ち帰る食材だけは
  *   遊ぶ人の数（食材 +N）なので `n` を付ける
  *
  * 画面とサーバーを知らない純粋な関数だけを置く。数は K（`k.gen.ts`）と各部品の関数からだけ読む。
  */
 
-import {mediaRef4} from "./bookview";
 import {floorXp4, level4} from "./catalog";
 import {islandPlots4} from "./chapter";
 import {RECIPES4, graceMs} from "./cook";
 import {
-  RARITY4,
   editMs4,
-  servable,
-  streetOf,
+  gourmetLevel,
   streetsOf4,
   weightOf,
 } from "./gourmet";
@@ -40,7 +38,7 @@ import {type World4} from "./level";
 import {petCap, trickNeed} from "./pet";
 import {camSpeed4, landmarks4, landmarkView, unlockLv} from "./photo";
 import {starCap} from "./quality";
-import {QUIZ_DISHES4} from "./quiz.gen";
+import {type DishWhere4, dishTable4, dishWhere4} from "./shelf";
 import {
   CITIES4,
   RIDES4,
@@ -111,8 +109,12 @@ export type HobbyGain4 =
   | {kind: "recipe"; id: string}
   /** 星の上限（作れる料理・作れる動画素材・撮れる写真素材の星） */
   | {kind: "star"; n: number}
-  /** 入れる店（行ったことのない店は `name`・`photo` が null） */
-  | {kind: "shop"; name: string | null; photo: string | null}
+  /**
+   * 飲食店街に出る料理（レシピ屋の美食家の棚と同じ表）。`where` はどこで手に入るか（`shelf.ts` の `DishWhere4`）。
+   * まだのレベルの料理は `id`・`name`・`photo` が null
+   */
+  | {kind: "dish"; id: string | null; name: string | null;
+      photo: string | null; where: DishWhere4}
   /** 撮れる名所（撮ったことのない名所は `name`・`photo` が null） */
   | {kind: "landmark"; name: string | null; photo: string | null}
   /** いっしょに暮らせる子の数 */
@@ -183,48 +185,26 @@ function cookAt(lv: number): HobbyGain4[] {
 }
 
 /**
- * その章の島の飲食店街に入る店（店ごとに、いちばん早く出会えるレベルと、その店の料理）。
- * 1つの店に、段の違う料理がいくつか在るので、店は最初の段に1回だけ数える（同じ店を2度「増える」と見せない）。
- * 在庫の足りない料理は出ないので入れない。
- * @param {string} island 章の島
- * @return {Map<string, {lv: number, ids: string[]}>} 店の名前 → 段と料理
- */
-function shopsOf(island: string): Map<string, {lv: number; ids: string[]}> {
-  const streets = new Set(streetsOf4(island).map((x) => x.id));
-  const cap = K["K-51"].cap;
-  const out = new Map<string, {lv: number; ids: string[]}>();
-  for (const d of QUIZ_DISHES4) {
-    const r = RARITY4[d.id];
-    const st = streetOf(d);
-    if (!r || !st || !streets.has(st.id) || !servable(d.id)) continue;
-    let lv = 1;
-    while (lv <= cap && weightOf(r, lv) <= 0) lv++;
-    if (lv > cap) continue;
-    const cur = out.get(d.shop);
-    if (!cur) {
-      out.set(d.shop, {lv, ids: [d.id]});
-    } else {
-      cur.lv = Math.min(cur.lv, lv);
-      cur.ids.push(d.id);
-    }
-  }
-  return out;
-}
-
-/**
- * 美食家のそのレベルで増えるもの（その章の島の飲食店街に入る店）。
- * @param {Life4} s 書類（行ったことのある店だけ名前と絵を返す）
+ * 美食家のそのレベルで増えるもの（その章の島の飲食店街に出る料理。V-C04-7: 飲食店街に出るのは、レシピ屋で買って物語を
+ * 終えた料理だけ）。料理はレシピ屋の美食家の棚と**同じ表**（`shelf.ts` の `dishTable4`）から並べ、どこで手に入るか
+ * （`where`）を添える。いまのレベルで手に入る料理（棚に並ぶ・物語のとちゅう・持っている・章で受け取る）は名前と絵を返す
+ * （棚に名前が出ているので隠さない）。まだのレベルの料理は正体を返さない（`name`・`photo` が null。V-E03-4）。
+ * @param {Life4} s 書類
  * @param {number} lv レベル
  * @param {string} island 章の島
  * @return {HobbyGain4[]} 並び
  */
 function gourmetAt(s: Life4, lv: number, island: string): HobbyGain4[] {
+  const streets = new Set(streetsOf4(island).map((x) => x.id));
+  const own = gourmetLevel(s);
   const out: HobbyGain4[] = [];
-  for (const [shop, x] of shopsOf(island)) {
-    if (x.lv !== lv) continue;
-    const been = x.ids.find((id) => s.dex?.[`o:${id}`] !== undefined);
-    out.push({kind: "shop", name: been ? shop : null,
-      photo: been ? mediaRef4(`o:${been}`)?.photo ?? null : null});
+  for (const row of dishTable4()) {
+    if (row.level !== lv || !streets.has(row.street)) continue;
+    const where = dishWhere4(s, row, own);
+    const known = where !== "later";
+    out.push({kind: "dish", id: known ? row.d.id : null,
+      name: known ? row.d.name : null,
+      photo: known ? row.d.photo : null, where});
   }
   out.push(...starGain(lv));
   if (grew(lv, (n) => -editMs4(n))) out.push({kind: "skill", id: "edit"});

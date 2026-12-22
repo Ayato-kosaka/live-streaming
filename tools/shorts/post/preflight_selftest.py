@@ -58,7 +58,7 @@ CUTS = {
                "承認のコメントが無くても通す"),
     "wire_approval": ("post.py", "    ap = approved(a)\n    if ap is None:\n        return 1\n", "    ap = approved(a)\n",
                       {"approval_wire", "approval_chat_wire"}, "post.py の投稿の段が承認の関所の答えで止まらない"),
-    "record": ("post.py", ", a.again, approval=ap)", ", a.again)", {"approval_wire", "approval_chat_wire"}, "承認（コメントID・チャットの行）を台帳に残さない"),
+    "record": ("post.py", ", a.again, approval=ap, head=head_of(a))", ", a.again, head=head_of(a))", {"approval_wire", "approval_chat_wire"}, "承認（コメントID・チャットの行）を台帳に残さない"),
     # ---- 2026-12-17: チャットの承認（会話の記録の、人の手で送った行）----
     "chat_origin": ("preflight.py", '    if origin.get("kind") != "human":\n', "    if False:\n", {"approval_chat"},
                     "origin.kind が human でない行（エージェント・知らせ）を数える"),

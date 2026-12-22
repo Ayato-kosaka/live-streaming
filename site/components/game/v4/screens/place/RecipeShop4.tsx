@@ -48,8 +48,10 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
       const art = cityArt4(x.id);
       return art ? [{ kind: "trip" as const, id: x.id, name: x.name, art, price: x.price }] : [];
     }),
+    /* 美食家の料理は、配信で食べた料理の写真（口の `photo`）。料理の記録の絵を持たない料理が多く、絵で絞ると棚が
+       空になっていた（2026-12-21 の指摘: 美食家 Lv1 で1品も並ばない） */
     dish: (view.shelf?.gourmet ?? []).flatMap((x) => {
-      const art = dishPic4(x.id);
+      const art = x.photo ?? dishPic4(x.id);
       return art ? [{ kind: "dish" as const, id: x.id, name: x.name, art, price: x.price }] : [];
     }),
   };
@@ -62,7 +64,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
     return id ? { kind: "recipe", id } : null;
   });
   const sel = pick ? rows[pick.kind].find((r) => r.id === pick.id) ?? null : null;
-  /* 買って、まだ受け取っていないもの（準備中の行。料理は飲食店街の名前を口が返すまで出さない） */
+  /* 買って、まだ受け取っていないもの（準備中の行。料理の名前と絵は口の `gourmetBought`） */
   const now = Date.now();
   const cityName = (id: string) => view.travel?.cities.find((x) => x.id === id)?.name ?? null;
   const names = { name: (f: string) => foodName4(f, view.travel?.names?.foods), city: cityName };
@@ -72,7 +74,10 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
       const name = cityName(b.id);
       return name ? [{ ...b, art: cityArt4(b.id), name }] : [];
     }),
-    dish: [],
+    dish: boughtOf(view.story, "dish", now).flatMap((b) => {
+      const d = view.shelf?.gourmetBought?.find((x) => x.id === b.id);
+      return d ? [{ ...b, art: d.photo, name: d.name }] : [];
+    }),
   };
   const shelves = SHELVES.filter((s) => isOpen(s.hobby));
 
