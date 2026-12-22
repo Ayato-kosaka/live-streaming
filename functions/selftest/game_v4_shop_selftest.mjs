@@ -334,7 +334,7 @@ add("BF-2 スペリーブは使ったあとに出発する旅1回に付き、珍
   let s = buyUse(env, quiet(env, {travelLv: capLv(K)}), "spelieve", c);
   need(same(s.buffs.spelieve, {at: T0, left: 1, trip: null}), `使ったスペリーブの形が違う: ${JSON.stringify(s.buffs.spelieve)}`);
   /* ティラナの珍品を全部持っている → 付かない */
-  s.rares = {"dragon-shaver": 1};
+  s.rares = Object.fromEntries(tr.findCity("tirana").rares.map((x) => [x, 1]));
   let r = act(env, s, {type: "trip.go", city: "tirana", ride: "walk"}, c);
   need(r.ok && r.s.trips["trip-1"].buff === null && same(r.s.buffs.spelieve, {at: T0, left: 1, trip: null}),
     "珍品を全部持っている都市への旅にスペリーブが付いた");

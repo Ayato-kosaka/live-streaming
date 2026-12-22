@@ -113,6 +113,7 @@ export default function Bag4({
             <Stars4 n={sel.it.star} size={20} inline />
             <span>{sel.it.n}こ</span>
           </p>
+          {sel.it.from?.line ? <p className="bg5-from">{sel.it.from.line}</p> : null}
           {sel.it.from?.city || sel.it.from?.src ? (
             <p className="bg5-from">
               {[sel.it.from.city, sel.it.from.src ? streamDay(sel.it.from.src.date) : null].filter(Boolean).join("・")}

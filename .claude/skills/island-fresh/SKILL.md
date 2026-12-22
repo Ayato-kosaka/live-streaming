@@ -298,6 +298,15 @@ cd ../tools/sprites && node crawl.mjs        # 全ページの 絵・h1・JSエ�
 
 終わったら開発サーバーは落とす（`lsof -ti:4321 | xargs -r kill -9`）。
 
+### 2-6. レアアイテムを足す（毎月、流行語大賞が決まったら）
+
+月末配信の流行語の大賞とノミネートから、「もの」を1〜2品足す（決定の記録 0112・`docs/island-game-v4.md` V-C02-3）。
+
+1. 議事録（`streams/`）で、その言葉が出た日・都市・何があったかを確かめる。人の名前の品は作らない
+2. `functions/src/game/v4/content4.ts` の `NEW_RARES4` に1行（`line` は配信であったことを1文で。視聴者さんの名前を書かない）、`CITIES4` のその都市の `rares` に id を足す。大賞の品は先頭に置く
+3. 絵は `/chatgpt-image` の8章で、いまの `site/public/game/item/rare-*.webp` を参照に渡して描く（鍵は `rare-<id>`）。**絵ができるまで表に足さない**（絵の無い品を見せない）
+4. `node functions/selftest/game_v4_travel_selftest.mjs`・`game_v4_book_selftest.mjs`・`game_v4_screens_selftest.mjs` を通す
+
 ---
 
 ## 3. `voices.ts` / `shorts.ts` / `countries.ts`

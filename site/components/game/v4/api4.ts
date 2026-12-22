@@ -103,8 +103,8 @@ export type BagItem4 = {
   media?: { photo: string; card: boolean; v: string; date: string; mark: "video" | "camera" };
   /** 珍品の絵の鍵（絵の表に無い新しい珍品） */
   rareArt?: string | null;
-  /** どこで手に入れたか（都市・配信の日付） */
-  from?: { city?: string; src?: { date: string; v: string } };
+  /** どこで手に入れたか（都市・配信の日付。珍品は、配信でそこであったことの1行 `line` も。V-E04-3） */
+  from?: { city?: string; src?: { date: string; v: string }; line?: string };
   /** 手に持てる品なら、着せ替えの品の鍵 */
   hold?: string;
 };
