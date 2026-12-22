@@ -1,0 +1,77 @@
+/*
+ * メニューの下の段の「音」（`SoundRow4.tsx`）。色は `ui/ui4.css` の役の名前だけを使う。押せる物は 48px 以上（VU-1）
+ */
+.snd4 { margin-top: 8px; }
+.snd4-row { display: flex; justify-content: center; gap: 8px; }
+.snd4-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--u4-ground-2);
+  color: var(--u4-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.snd4-btn.is-more { padding: 0 14px 0 16px; }
+.snd4-btn:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
+.snd4-bars { width: min(360px, 100%); margin: 8px auto 0; }
+.snd4-bar {
+  display: grid;
+  grid-template-columns: 6em minmax(0, 1fr) 2.2em;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  color: var(--u4-ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+.snd4-bar b { color: var(--u4-main); font-weight: 900; font-variant-numeric: tabular-nums; text-align: right; }
+/* つまみ。触れる所は背 48px いっぱい、見える帯は 12px（`.u4-meter-bar` と同じ太さ） */
+.snd4-bar input {
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.snd4-bar input:focus-visible { outline: 3px solid var(--u4-head); outline-offset: -6px; border-radius: 12px; }
+.snd4-bar input::-webkit-slider-runnable-track {
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--u4-main) var(--v), var(--u4-ground-2) var(--v));
+  box-shadow: inset 0 0 0 1.5px rgba(91, 63, 21, 0.25);
+}
+.snd4-bar input::-webkit-slider-thumb {
+  width: 28px;
+  height: 28px;
+  margin-top: -8px;
+  appearance: none;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--u4-main);
+  box-shadow: var(--u4-thick);
+}
+.snd4-bar input::-moz-range-track {
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--u4-main) var(--v), var(--u4-ground-2) var(--v));
+  box-shadow: inset 0 0 0 1.5px rgba(91, 63, 21, 0.25);
+}
+.snd4-bar input::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--u4-main);
+}
