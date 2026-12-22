@@ -15,8 +15,10 @@
  * | `wear:<枠>` | 着せ替えで付けた（付け替えは `wear.set`） | 枠に料理・迎えた子が付いているか（`not-worn`） |
  * | `reward:recipe:` | レシピを受け取る | 物語で開くレシピを1つ開く |
  *
- * - K-77 の手順（`k77:`）と `choose` は送らない。ほかの部品の行動と選ぶ段の書類から読む
- * - **行動（`events`）を出さない。** 島民経験値・コイン・袋・スタミナを動かさない（VS-12・VS-19）。
+ * - K-77 の手順（`k77:`）・趣味の手順（`play:`）・`choose` は送らない。ほかの部品の行動と選ぶ段の書類から読む
+ * - **行動（`events`）を出さない。** 島民経験値・コイン・袋・スタミナを動かさない（VS-12・VS-19）。第8話から先の話を
+ *   終えた報酬（K-82。VS-27）だけは、終えた記録を書いた章を `sealed` で受け口に渡し、
+ *   `engine.ts` の `credit` が付ける。
  *   スタミナを書かないので、受け口の見張り（`staminaGuard`）の外の動きは無い
  * - 1つの手順の中で遊ぶ時間は無い（`inPlay` でない）。1日の枠は `game4-act` で数える
  * - `story.tip` の名前は閉じた表（`TIP_NAMES`）だけ。表に無い名前は形で断る（何も書かず、1日の枠も使わない）。
@@ -45,7 +47,7 @@ const stepOp = defineOp<{step: string; pick?: string}>({
   run(s, b, c) {
     const r = takeStep(s, b.step, b.pick, c.world.island, c.now);
     if ("why" in r) return {ok: false, why: r.why};
-    return {ok: true, got: {story: r}};
+    return {ok: true, got: {story: r}, sealed: r.sealed};
   },
 });
 

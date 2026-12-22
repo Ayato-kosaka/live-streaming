@@ -622,7 +622,18 @@ export const LANDMARK_WAIT = "島のみんなで名所を建てています。�
 export const LANDMARK_WAIT_BAND = "島に名所が建つのを待つ";
 
 /**
- * **撮る手順が、島に名所が建つのを待っているか**（VS-14）。帯の手順が名所写真家で撮る手順（`veilLead` と同じ2つ）で、口の
+ * **島の名所を撮る手順か**: 第5話〈名所写真家〉の `media1`・第5話で美食家を選んだ人の第6話の `media2`・第8話から先の
+ * `play:photo`（VS-27）
+ * @param st 帯の手順
+ * @param done 終えた章
+ * @return 撮る手順か
+ */
+export function shoots(st: StepNow, done: readonly string[]): boolean {
+  return (st.step === "k77:media1" && st.chapter === "c5p") || (st.step === "k77:media2" && done.includes("c5g")) || st.step === "play:photo";
+}
+
+/**
+ * **撮る手順が、島に名所が建つのを待っているか**（VS-14）。帯の手順が名所写真家で撮る手順（`shoots`）で、口の
  * 名所写真家の欄が「島に名所が建っていない」（`ready` が偽）と言うとき
  * @param story 物語の欄
  * @param photo 口の名所写真家の欄
@@ -631,10 +642,7 @@ export const LANDMARK_WAIT_BAND = "島に名所が建つのを待つ";
 export function landmarkWait(story: StoryNow | null | undefined, photo: PhotoNow | null | undefined): boolean {
   const st = story ? bandStep(story) : null;
   if (!story || !st || !photo || photo.ready) return false;
-  /* 第5話〈名所写真家〉の撮る手順と、第5話で美食家を選んだ人の第6話の撮る手順（`veilLead` と同じ2つ） */
-  const c5 = st.chapter === "c5p" && st.step === "k77:media1";
-  const c6 = story.done.includes("c5g") && st.step === "k77:media2";
-  return c5 || c6;
+  return shoots(st, story.done);
 }
 
 /** 撮れる名所が0で、布をかぶった名所へ案内するときの帯の1行 */
@@ -645,7 +653,7 @@ export type VeilLead = { kind: "veil"; id: string; at: [number, number] } | { ki
 
 /**
  * **撮る手順で、撮れる名所が0のときの案内**（V-F01-1・決定の記録 0092。オーナーの指摘 ⑫「何をすればよいか分からない」）。
- * 帯の手順が名所写真家で撮る手順（第5話〈名所写真家〉の `media1`・第5話で美食家を選んだ人の第6話の `media2`）で、島に名所が
+ * 帯の手順が名所写真家で撮る手順（`shoots`）で、島に名所が
  * 建っているのに撮れる名所（口の `pool`。本人が布を外して物語を終えた名所）が0なら、展望台では撮れない（`no-landmark`）。
  * 展望台を指したままにせず、帯・印・「いまやること」は次の1つを指す（VU-43「次にやることはいつも1つ」）:
  * - 布を外して物語の途中の名所があれば、その物語の次の手順（物語の続きは帯から進める。`Isle4.tsx` の予定地を押したとき）
@@ -658,8 +666,7 @@ export type VeilLead = { kind: "veil"; id: string; at: [number, number] } | { ki
 export function veilLead(story: StoryNow | null | undefined, photo: PhotoNow | null | undefined): VeilLead | null {
   const st = story ? bandStep(story) : null;
   if (!story || !st || !photo?.ready || photo.pool !== 0) return null;
-  const shoot = (st.step === "k77:media1" && st.chapter === "c5p") || (st.step === "k77:media2" && story.done.includes("c5g"));
-  if (!shoot) return null;
+  if (!shoots(st, story.done)) return null;
   const veils = photo.veils ?? [];
   for (const v of veils) {
     const next = v.state === "story" ? story.open.find((x) => x.chapter === `landmark:${v.id}`) : undefined;

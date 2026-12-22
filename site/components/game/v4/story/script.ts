@@ -1,5 +1,5 @@
 /**
- * **島のくらし Ver.4 の物語の台本**（第1話〜第7話・レシピの物語「ほったらかしパン」・中身の物語〈レシピ・行き先・料理・
+ * **島のくらし Ver.4 の物語の台本**（第1話〜第8話・レシピの物語「ほったらかしパン」・中身の物語〈レシピ・行き先・料理・
  * 名所・ペット。決定の記録 0092・表4-3〜表4-7〉）。
  * 決まりは `docs/island-game-v4-story.md`（VS-1〜VS-24）。台詞と思い出の場面は、試作の台本
  * `tools/game/story/scenario.js` から写し、品名と場所の名前だけを本番に合わせた（VS-24）。
@@ -54,6 +54,8 @@ export const CHAPTERS: Readonly<Record<string, ChapterScript>> = {
   c5p: { no: "第5話", branch: "名所写真家", title: "夕日の大階段" },
   c6: { no: "第6話", title: "最後の1席" },
   c7: { no: "第7話", title: "弟頑張れ" },
+  /* 第8話から先は、サーバーの章の骨組みと並べて1行ずつ足す（VS-27） */
+  c8: { no: "第8話", title: "今まで見た夕日の中で一番" },
   "recipe:hottarakashi-bread": { no: "レシピの物語", title: "ほったらかしパン" },
   /* 中身の物語（決定の記録 0092・表4-3〜表4-7。題は台本 `tools/game/story/scenario.js` の章の題） */
   "recipe:choco-cheesecake": { no: "レシピの物語", title: "チョコチーズケーキ" },
@@ -471,6 +473,29 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "talk:bird.c7end": { kind: "talk", who: "bird", lines: [
     { who: "bird", text: "あやとのときは、なでさせてもらえなかったんだって" },
     { who: "bird", text: "よかったね。おなかがすいたら、作った料理をあげてね" },
+  ] },
+
+  /* ───────── 第8話 今まで見た夕日の中で一番（表3-1-3。2026-10-16 スコピエの緊急配信） ───────── */
+  "talk:bird.c8": { kind: "talk", who: "bird", lines: [
+    { who: "bird", text: "あやとがスコピエにいた日の話、してもいい？" },
+    { who: "bird", text: "配信を終えて、ひと息ついてたら、空が真っ赤になってきたんだって" },
+    { who: "bird", text: "ぼくたちも、広場の展望台へ行ってみよう。遠くまでよく見えるよ" },
+  ] },
+  "play:photo": { kind: "guide", act: "展望台から、島の名所を1枚撮る" },
+  "talk:nextlevel.c8": { kind: "talk", who: "nextlevel", lines: [
+    { who: "nextlevel", text: "おっ、撮ってきたんだ。見せて見せて。……これは、ネクストレベル！" },
+    { who: "nextlevel", text: "きれいなものって、だれかに見せたくなるよね" },
+    { who: "nextlevel", text: "あやともあの日、急いで配信をつけたんだよ" },
+  ] },
+  "memory:c8": { kind: "memory", memory: {
+    date: "2026-10-16", place: "北マケドニア・スコピエ",
+    title: "配信を終えたあとの、6分だけの緊急配信",
+    quotes: ["今まで見た夕日の中で一番すごいよ", "18時か。こんなにすごいのか"],
+    video: "WJ8KEi1V-no", at: 0,
+  } },
+  "talk:bird.c8end": { kind: "talk", who: "bird", lines: [
+    { who: "bird", text: "あの夕日は、5分くらいで沈んじゃったんだって。見られてよかったね" },
+    { who: "bird", text: "また夕日を見に行こうって、あやとも言ってたよ" },
   ] },
 
   /* ───────── レシピの物語 ほったらかしパン ───────── */
@@ -1569,6 +1594,16 @@ export function talkAct(who: Who): string {
  */
 export function waitChooseLine(level: number): string {
   return `島民レベル ${level} になると、つぎの趣味を選べます`;
+}
+
+/**
+ * 島民レベルを待っているあいだの帯の補足（VU-43。あといくつで届くかと、何をすればたまるか。帯を押すとデイリー依頼の画面が開く。
+ * スマホの帯は補足が1行20字ほどで切れるので、4桁の数でも収まる字にする）
+ * @param left 届くまでに要る島民経験値（口の `left`。返さない口では null）
+ * @return 字
+ */
+export function waitHint(left: number | null | undefined): string {
+  return left ? `あと${left.toLocaleString("ja-JP")}の経験値。押すとデイリー依頼へ` : "押すとデイリー依頼へ";
 }
 
 /**
