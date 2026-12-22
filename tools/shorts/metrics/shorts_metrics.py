@@ -7,6 +7,7 @@
     python3 $M ship --key <秘密鍵.pem> --work <リポジトリの外>
                                              # EC2 の JSON を、Actions（shorts_metrics.yml）に BigQuery へ入れてもらう
     python3 $M summary-sql                   # 中央値との比を出す SELECT（公開側に書くのはこの比だけ）
+    python3 $M by-head --ec2                 # 題の肩書きの言い方ごとに、7日の比を並べる（EC2 の JSON で計算し、比だけ持ち帰る）
 
 手元の画面に出るのは、どの入口も**件数と成否だけ**。
 
@@ -108,6 +109,92 @@ def ledger_plans(path=LEDGER):
         if e.get("place") == "youtube" and e.get("state") == "done" and e.get("id"):
             out.setdefault(e["id"], e.get("plan") or "")
     return out
+
+
+def ledger_heads(path=LEDGER):
+    """台帳の YouTube の done から {動画ID: 肩書きの言い方の id}（post.py が出した題から残した head。F-119 の A/B テスト）"""
+    out = {}
+    for e in json.load(open(path)):
+        if e.get("place") == "youtube" and e.get("state") == "done" and e.get("id") and e.get("head"):
+            out.setdefault(e["id"], e["head"])
+    return out
+
+
+# ---- 言い方ごとの比（2026-12-21 #1403 の返事 7922191472「ABテストで良い文言を探りたい」） ----
+#
+# 1本ごとに言い方を順番に替える（`tools/shorts/script/persona_ab.py`）。比べるのは7日の値の、中央値（33本）との比。
+# 本数が少ないうちは、差が出ても「まだ分からない」と出す（言い方ごとに MIN_PER_HEAD 本の7日の値が揃うまで）。
+# 週の押し（12/11 の週）・国・題の型が混ざるので、揃ってからも「どれが効いたか」は人が読む。生の数は出さない
+
+MIN_PER_HEAD = 5
+HEAD_METRICS = (("engaged_x", "engaged_views", "engaged_views_7d"), ("stayed_x", "stayed_to_watch_pct", "stayed_to_watch_pct"),
+                ("views_x", "views", "views_7d"))
+
+
+def _median(xs):
+    xs = sorted(xs)
+    if not xs:
+        return None
+    k = len(xs) // 2
+    return round(xs[k] if len(xs) % 2 else (xs[k - 1] + xs[k]) / 2, 2)
+
+
+def by_head(rows, heads, order=(), min_n=MIN_PER_HEAD, checkpoint="7d"):
+    """{言い方: 本数・仮の本数・比の中央値} と判定。rows は EC2 の JSON の行、heads は {動画ID: 言い方}。比だけを返す"""
+    per = {h: [] for h in order}
+    for r in rows:
+        if r.get("platform") == "youtube" and r.get("checkpoint") == checkpoint and r.get("video_id") in heads:
+            per.setdefault(heads[r["video_id"]], []).append(r)
+    out = []
+    for h, rs in per.items():
+        e = {"head": h, "n": len(rs), "provisional": sum(1 for r in rs if r.get("provisional"))}
+        for name, col, base in HEAD_METRICS:
+            e[name] = _median([r[col] / BASELINE[base] for r in rs if isinstance(r.get(col), (int, float))])
+        out.append(e)
+    short = [f"{e['head']} {e['n']}本" for e in out if e["n"] < min_n]
+    if not out or short:
+        verdict = (f"まだ分からない（言い方ごとに7日の値が{min_n}本ずつ揃うまで。いま "
+                   + ("・".join(f"{e['head']} {e['n']}本" for e in out) or "0本") + "）")
+    else:
+        top = max(out, key=lambda e: e["engaged_x"] or 0)
+        verdict = (f"{min_n}本ずつ揃った。EV の中央値がいちばん高いのは {top['head']}（{top['engaged_x']}）。"
+                   "週・国・題の型が混ざるので、差が小さければまだ決めない")
+    return {"checkpoint": checkpoint, "min_n": min_n, "heads": out, "verdict": verdict}
+
+
+def by_head_md(res, names=None):
+    names = names or {}
+    lines = [f"| 言い方 | 7日の本数（仮） | EV | 継続 | 再生 |", "| --- | ---: | ---: | ---: | ---: |"]
+    for e in res["heads"]:
+        lines.append(f"| {names.get(e['head'], e['head'])}（{e['head']}） | {e['n']}（{e['provisional']}） | "
+                     f"{e['engaged_x'] if e['engaged_x'] is not None else '—'} | {e['stayed_x'] if e['stayed_x'] is not None else '—'} | "
+                     f"{e['views_x'] if e['views_x'] is not None else '—'} |")
+    return "\n".join(lines) + "\n\n" + res["verdict"]
+
+
+def by_head_sh(heads, order, timeout=120):
+    """EC2 で比を出す sh。渡すのは {動画ID: 言い方}（台帳の公開物と同じ中身）だけ。返るのは比と本数だけ"""
+    doc = json.dumps({"heads": heads, "order": list(order)}, ensure_ascii=False)
+    if "HEADS_EOF" in doc:
+        raise ValueError("台帳に HEADS_EOF の字がある")
+    return (f"mkdir -p {REMOTE_DIR} && cat > {REMOTE_DIR}/heads.json <<'HEADS_EOF'\n{doc}\nHEADS_EOF\n"
+            f"cd {CDP} && timeout {timeout - 20} python3 shorts_metrics.py by-head --heads {REMOTE_DIR}/heads.json "
+            f"--store {STORE} --json 2>&1 | tail -3\n")
+
+
+def by_head_remote(heads, order, timeout=120):
+    ec2 = _ec2()
+    ec2.put(os.path.join(HERE, "studio_metrics.py"), f"{CDP}/studio_metrics.py")
+    ec2.put(os.path.join(HERE, "shorts_metrics.py"), f"{CDP}/shorts_metrics.py")
+    st, out = ec2.run(by_head_sh(heads, order, timeout), timeout, quiet=True)
+    r = _result(out)
+    return r if r else {"error": f"結果の行が無い（ssm {st}）: {out.strip()[-300:]}"}
+
+
+def _persona():
+    sys.path.insert(0, os.path.join(ROOT, "tools", "shorts", "script"))
+    import persona_ab
+    return persona_ab
 
 
 # ---- 置き場の守り ----
@@ -545,6 +632,13 @@ def main(argv=None):
     p.add_argument("--timeout", type=float, default=1800)
     p = sub.add_parser("summary-sql")
     p.add_argument("--table", default=BQ_TABLE)
+    p = sub.add_parser("by-head", help="題の肩書きの言い方ごとに、7日の比を並べる（F-119 の A/B。比だけを出す）")
+    p.add_argument("--ledger", default=LEDGER)
+    p.add_argument("--store", default=STORE, help="EC2 の JSON（手元で回すときは、リポジトリの外に開いた写し）")
+    p.add_argument("--heads", help="{heads: {動画ID: 言い方}, order: [...]} の JSON（EC2 の上で回すとき。手元は台帳から作る）")
+    p.add_argument("--ec2", action="store_true", help="EC2 の JSON で計算して、比だけ持ち帰る")
+    p.add_argument("--min", type=int, default=MIN_PER_HEAD)
+    p.add_argument("--json", action="store_true", help="表でなく RESULT の1行で出す")
     a = ap.parse_args(argv)
 
     if a.cmd == "plan":
@@ -573,6 +667,28 @@ def main(argv=None):
         return 0 if r.get("ok") else 1
     if a.cmd == "summary-sql":
         print(summary_sql(a.table))
+        return 0
+    if a.cmd == "by-head":
+        if a.heads:
+            doc = json.load(open(a.heads))
+            heads, order, names = doc["heads"], doc.get("order", []), {}
+            if not a.json:   # EC2 の上（--json）には persona_ab.py を置かないので、手元のときだけ言い方の字を引く
+                names = {h["id"]: h["head"] for h in _persona().heads()}
+        else:
+            pa = _persona()
+            hs = pa.heads()
+            heads, order, names = ledger_heads(a.ledger), [h["id"] for h in hs], {h["id"]: h["head"] for h in hs}
+        if a.ec2:
+            res = by_head_remote(heads, order)
+            if "error" in res:
+                print(res["error"], file=sys.stderr)
+                return 1
+        else:
+            if not outside_repo(a.store):
+                print(f"断った: {a.store} はリポジトリ（公開）の中。生の数字の JSON はリポジトリの外に置く", file=sys.stderr)
+                return 2
+            res = by_head(load_store(a.store), heads, order, a.min)
+        print("RESULT " + json.dumps(res, ensure_ascii=False) if a.json else by_head_md(res, names))
         return 0
     return 2
 
