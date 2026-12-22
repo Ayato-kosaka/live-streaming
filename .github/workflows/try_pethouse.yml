@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      matrix: { n: [1, 2, 3, 4] }
+      matrix: { n: [1, 2, 3, 4, 5] }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -26,4 +26,4 @@ jobs:
       - run: |
           (python3 -m http.server 4213 --directory site/.next-ci >/dev/null 2>&1 &)
           sleep 2
-          for i in 1 2 3 4; do W=1280 H=800 PAGES=/ ORIGIN=http://127.0.0.1:4213 node tools/sprites/islewalk.mjs || true; done
+          if [ ${{ matrix.n }} = 5 ]; then BREAK=1 PAGES=/ ORIGIN=http://127.0.0.1:4213 node tools/sprites/islewalk.mjs; else for i in 1 2 3 4; do W=1280 H=800 PAGES=/ ORIGIN=http://127.0.0.1:4213 node tools/sprites/islewalk.mjs || true; done; fi
