@@ -18,6 +18,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / "python"))
+import ts_read  # noqa: E402  TS を読む口はここ1本（自前の正規表現で読まない）
 OUT = ROOT / "site/components/game/v4/story/moments.data.ts"
 ALBUM = ROOT / "site/public/game/album"
 STORY = ROOT / "site/public/game/story"
@@ -38,8 +40,12 @@ def slug(key):
 def item_steps():
     """中身の物語の手順の並び（サーバーの itemsteps.ts の ITEM_STEPS4 の写し。アルバムが「どこまで済んだか」を数えるのに使う）"""
     src = (ROOT / "functions/src/game/v4/itemsteps.ts").read_text()
-    src = src[src.index("export const ITEM_STEPS4"):]
-    return {k: re.findall(r'"([^"]+)"', v) for k, v in re.findall(r'"([a-z]+:[a-z0-9-]+)": \[(.*?)\]', src, re.S)}
+    out = {}
+    for key, val in ts_read.entries(ts_read.object_body(ts_read.code_only(src), "ITEM_STEPS4")):
+        out[key] = [val[i:j] for i, j in ts_read.string_spans(val)]
+    if not out or not all(out.values()):
+        raise SystemExit("itemsteps.ts の ITEM_STEPS4 を読めない")
+    return out
 
 
 def bake():
