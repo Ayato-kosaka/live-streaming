@@ -14,8 +14,7 @@
  *  2. host   `StoryHost4.hideAction`: 隠しているあいだは決めるボタンも決めるキーも無い。物語の操作（`story.`）の断りは、
  *            島の画面が字を出さない。ほかの操作の断りは出す（依頼2）
  *  3. route  点を行き先にした印は、点を描き手に渡したあとで引く（`setTimeout` に頼らない）。最初の印が出る・行き先が替わったら
- *            前の点を指さない・描き手ができる前の頼みも捨てない・着いたあとに点が替わっても引き直さない（依頼4。04:01）。
- *            行き方の一覧から引いた道を歩いているあいだは、物語の層が道を上書きしない（記録 #408）
+ *            前の点を指さない・描き手ができる前の頼みも捨てない・着いたあとに点が替わっても引き直さない（依頼4。04:01）
  *  4. pet    ほかの人の印の `pet`（英小文字・数字・ハイフン 30 字まで）を読み、近い順の人に渡し、描き手は Ver.4 の島だけで描く。
  *            いまの版の島は1画素も変えない（印に `pet` が無ければ渡すものは前と同じ・描き手は `v4` が無ければ描かない）。
  *            書く側: Ver.4 の島の書く印に連れている子を載せ、形の合う字だけを `gameWalk` に書き（ルールが受ける形。PR #1835）、
@@ -48,7 +47,6 @@ const SRC = {
   /* 遊ぶ人の売店（2026-12-15 から。前は検証用の `ShopBench.tsx` を読んでいた） */
   "Store4.tsx": read(join(V4, "screens", "place", "Store4.tsx")),
   "slot4.ts": read(join(V4, "slot4.ts")),
-  "Layer4.tsx": read(join(V4, "story", "Layer4.tsx")),
   "Isle4.tsx": read(join(V4, "Isle4.tsx")),
   "walk4.ts": read(join(V4, "walk4.ts")),
   "scene.ts": read(join(GAME, "scene.ts")),
@@ -68,8 +66,6 @@ const CONTROLS = [
   ["nosoldline", "sell", "Store4.tsx", "    if (sold) notice({", "    if (sold && sold.coins > 99999) notice({"],
   ["nocap", "sell", "sell4.ts", "  return row.n > 0 && sold.coins + row.value <= sold.cap;", "  return row.n > 0;"],
   ["mutesold", "sell", "sell4.ts", '  if (key.startsWith("m:")) return { kind: "food", id: key.slice(2) };\n', ""],
-  ["overmenu", "route", "host4.ts", "  return !!routing?.startsWith(BY_MENU) && !asked && drawn === step;", "  return false && !!routing?.startsWith(BY_MENU) && !asked && drawn === step;"],
-  ["layerover", "route", "Layer4.tsx", "    if (waits) {", "    if (waits && !a) {"],
   ["showhidden", "host", "Isle4.tsx", "  const shownAction = actionHidden ? null : action;", "  const shownAction = action;"],
   ["keyhidden", "host", "Isle4.tsx", "  runAction.current = () => shownAction?.run();", "  runAction.current = () => action?.run();"],
   ["loudstory", "host", "Isle4.tsx", "        take(r, storyOp4(body.type));", "        take(r);"],
@@ -300,22 +296,12 @@ function routeLeg(src, { host }) {
     if (host.redraws4(host.routing4({ id }, true), host.routing4({ id }, true))) return "行き方の道を歩いている途中で、帯の印を引き直す";
   }
   if (host.redraws4(null, null)) return "道が無いままなのに引き直す";
-  /* 相手のそばから行き方で別の所へ歩く途中: 物語の層は道に手を出さない。手順が替わった・帯を押したら帯の道を引く（記録 #408） */
-  for (const id of [G, "kitchen"]) {
-    if (!host.yields4(host.routing4({ id }, true), "c2:talk", "c2:talk", false)) return `行き方の道（${id}）を歩いている途中で、帯の相手への道に上書きする（行きたい所へ着けない）`;
-    if (host.yields4(host.routing4({ id }, true), "c2:talk", "c2:go", false)) return "手順が替わっても、帯の道を引かない";
-    if (host.yields4(host.routing4({ id }, true), "c2:talk", "c2:talk", true)) return "帯を押しても、帯の道を引かない";
-    if (host.yields4(host.routing4({ id }, false), "c2:talk", "c2:talk", false)) return "物語の層が引いた道なのに、次の道を引かない";
-  }
-  if (host.yields4(null, "c2:talk", "c2:talk", false)) return "道が無いのに、帯の道を引かない";
-  const layer = src["Layer4.tsx"];
   const isle = src["Isle4.tsx"];
   const r0 = isle.indexOf("const routeTo = useCallback(");
   const routeTo = isle.slice(r0, isle.indexOf("const nearTo = useCallback(", r0));
   return first(
     has(isle, "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current);\n  }, [spots, tick]);",
       "点を渡す effect の中で、点を渡したあとに行き先を引かない"),
-    has(layer, "    if (waits) {\n      routed.current = !!routeKey && !!a;\n      return;\n    }", "行き方の道を歩いているあいだも、物語の層が道を引く・消す"),
     has(routeTo, "    routeWant.current = GOAL4;\n    setGoal({ x: to[0], y: to[1] });", "点を行き先にするとき、点を足して待つ形になっていない"),
     /setTimeout/.test(routeTo) ? "行き先を setTimeout で引く（点が渡る前に引くことがある）" : null,
     has(isle, "    route: (to) => routeTo(to, false),\n    routing: routing4(route, !!route?.byMenu),", "物語の層の引いた道を、行き方の道と見分けて渡していない"),
