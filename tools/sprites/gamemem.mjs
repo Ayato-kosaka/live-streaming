@@ -173,7 +173,7 @@ const INIT = () => {
     g.decodedN++;
     g.top.push([b, `${name} ${wd}x${ht}`]);
     g.top.sort((x, y) => y[0] - x[0]);
-    g.top.length = Math.min(g.top.length, 8);
+    g.top.length = Math.min(g.top.length, 400);
     bump();
   };
   const di = CanvasRenderingContext2D.prototype.drawImage;
@@ -457,6 +457,8 @@ async function once(n) {
     r.decoded = Object.fromEntries(Object.entries(gm.peak).map(([k, v]) => [k, MB(v.decoded)]));
     r.canvasTopAtPeak = gm.peak.walk?.canvasTop || gm.peak.tap?.canvasTop || [];
     r.decodedTop = gm.top.map(([bb, s]) => `${MB(bb)}MB ${s}`).slice(0, 5);
+    /* 1MB を超える絵の全部（表には上の5つだけ。どの絵から下げるかは、残した行のこれを読む） */
+    r.decodedBig = gm.top.filter(([bb]) => bb > 1e6).map(([bb, s]) => `${MB(bb)} ${s}`);
     r.decodedN = gm.decodedN;
     r.playCanvas = gm.glCanvas;
     r.bytes = Object.fromEntries(Object.entries(bytes).map(([k, v]) => [k, MB(v)]));

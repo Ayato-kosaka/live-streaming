@@ -21,21 +21,38 @@
 
 /* ---------------------------------------------------------------- 子の絵と様子 */
 
-.pt5-pet { padding: 4px 0 0; }
-.pt5-stage { position: relative; display: grid; place-items: end center; height: 200px; }
+/*
+ * 場面の背は、画面の背から決める。札・子を選ぶ列・名前・世話の列・下の帯（ご飯）を引いた残りを使い、世話の5つが
+ * いつも下の帯より上に出る（前は 200px 固定で、上に施設のイラストが別にあり、390×844 でも「なでる」が送らないと
+ * 見えなかった。#409）。施設のイラスト（`.pt5-house`）は同じ場面の左奥に描く
+ */
+.pt5-pet { padding: 0; }
+.pt5-stage {
+  --pt5-h: clamp(100px, calc(100svh - 480px), 210px);
+  position: relative;
+  display: grid;
+  place-items: end center;
+  height: var(--pt5-h);
+  overflow: hidden;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse 58% 16% at 50% 92%, rgba(91, 63, 21, 0.16), transparent 70%),
+    linear-gradient(180deg, #e3f3fb 0%, #f4f6ea 62%, var(--u4-ground-2) 100%);
+}
+.pt5-house { position: absolute; left: 5%; bottom: 14%; width: auto; height: 80%; max-width: 48%; object-fit: contain; object-position: 0 100%; }
 .pt5-rug {
   position: absolute;
-  left: 50%;
-  bottom: 6px;
-  width: 210px;
-  height: 46px;
+  left: 66%;
+  bottom: 3%;
+  width: 46%;
+  height: 22%;
   border-radius: 50%;
   background: var(--u4-ground-2);
   box-shadow: inset 0 0 0 4px rgba(168, 97, 21, 0.18);
   transform: translateX(-50%);
 }
-.pt5-art { position: relative; width: auto; height: 184px; max-width: 80%; object-fit: contain; object-position: 50% 100%; margin-bottom: 18px; }
-.pt5-art.is-wait { width: 140px; height: 140px; border-radius: 50%; background: var(--u4-ground-2); }
+.pt5-art { position: relative; left: 16%; width: auto; height: calc(var(--pt5-h) * 0.8); max-width: 52%; object-fit: contain; object-position: 50% 100%; margin-bottom: calc(var(--pt5-h) * 0.09); }
+.pt5-art.is-wait { width: 96px; height: 96px; border-radius: 50%; background: var(--u4-ground-2); }
 .pt5-art.is-happy { animation: pt5-hop 0.6s ease-out; }
 @keyframes pt5-hop {
   0%, 100% { transform: none; }
@@ -78,14 +95,14 @@
 .pt5-mood.is-low { background: var(--u4-ground-2); color: var(--u4-ink); }
 .pt5-bond { display: inline-flex; align-items: center; gap: 4px; color: var(--u4-main); font-size: 17px; font-weight: 900; }
 .pt5-bond svg { color: var(--u4-head); }
-.pt5-meters { display: grid; gap: 8px; margin: 14px 0 0; }
+.pt5-meters { display: grid; gap: 8px; margin: 16px 0 0; }
 .pt5-meters > div { display: grid; grid-template-columns: 4.5em 1fr; align-items: center; gap: 8px; }
 .pt5-meters dt { font-size: 15px; font-weight: 900; }
 .pt5-meters dd { margin: 0; min-width: 0; }
 
 /* ---------------------------------------------------------------- お世話（5つ。単色の図） */
 
-.pt5-cares { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pt5-cares { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
 .pt5-care {
   display: grid;
   justify-items: center;
@@ -108,6 +125,17 @@
 .pt5-care b { font-size: 15px; font-weight: 900; }
 .pt5-care small { min-height: 15px; font-size: 12px; font-weight: 800; line-height: 15px; }
 .pt5-care:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
+
+/* 背の低い端末（320×568 など）は、子が2匹いて下の帯が全部出ていても世話の列が見えるように、間と札の背を詰める（48px は割らない） */
+@media (max-height: 600px) {
+  .pl4[data-place="petshop"] .u4-tabs { margin-bottom: 6px; }
+  .pt5-who { margin-bottom: 4px; }
+  .pt5-who-b { width: 50px; height: 50px; }
+  .pt5-who-b > img { width: 40px; height: 40px; }
+  .pt5-name { margin-top: 2px; }
+  .pt5-cares { margin-top: 6px; }
+  .pt5-care { min-height: 80px; padding: 4px 2px 3px; gap: 0; }
+}
 
 /* ---------------------------------------------------------------- 芸 */
 

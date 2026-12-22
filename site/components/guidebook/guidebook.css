@@ -907,10 +907,12 @@
   color: var(--accent-2);
 }
 
-/* 当たり判定は 48px まで広げる。**横も**——「ボザ」は字が2つで 26px しかない。
-   短い字は 50px になるまで左右に広げ、長い字は 4px ずつ（隣とのあいだ 12px に収まる） */
-.gb-places-it a { position: relative; }
-.gb-places-it a::after { content: ""; position: absolute; inset: -8px min(-4px, calc((100% - 50px) / 2)); }
+/* 当たり判定は 48px まで広げる。**横も**——「ボザ」は字が2つで 26px しかない。短い字は**箱のほうを 42px まで
+   広げる**。当たり（`::after`）だけを 50px まで伸ばすと、左右 12px ずつが隣の当たり（4px）と重なり、両隣のある
+   「フリ」「ウゾ」は 46px に削れた（`reachwatch`。2026-12-18）。箱が 42px あれば左右 4px ずつで 50px になり、
+   隣とのあいだ 12px に収まる */
+.gb-places-it a { position: relative; justify-content: center; min-width: 42px; }
+.gb-places-it a::after { content: ""; position: absolute; inset: -8px -4px; }
 
 .gb-far {
   display: grid;

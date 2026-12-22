@@ -3,13 +3,13 @@
 /**
  * **ペットの家の画面。**（VU-60・VU-61。仕組みは `docs/island-game-v4.md` 15章 V-C08）
  *
- * 施設の画面の型（`facility4.tsx` の `PlaceScreen4`。乗り場・台所と同じ）。上にペットの家のイラスト。札は「うちの子」
- * 「迎える」の2つ（迎えた子がいなければ「迎える」だけ）。断りは知らせで1行返す（`ui/notice.tsx`）。
+ * 施設の画面の型（`facility4.tsx` の `PlaceScreen4`。乗り場・台所と同じ）。「迎える」は上にペットの家のイラスト、「うちの子」は
+ * 子の絵のうしろにペットの家のイラスト。札は「うちの子」「迎える」の2つ（迎えた子がいなければ「迎える」だけ）。断りは知らせで1行返す（`ui/notice.tsx`）。
  *
  * - 子の絵は大きい絵（`/game/pet/lg/<名>.webp`。背480）。背160の元の絵は島の歩きとアラートのまま
  *
- * - **うちの子**: 迎えた子の絵（大きく）と様子（なかよし度・おなか・元気）、世話の5つ（なでる・お風呂・遊ぶ・芸・
- *   散歩。単色の図）、**ご飯は料理の絵の格子から選ぶ**（持ち物と同じマス `ItemCell4`。`<select>` を使わない）。
+ * - **うちの子**: 迎えた子の絵（大きく）となかよし度、すぐ下に世話の5つ（なでる・お風呂・遊ぶ・芸・散歩。単色の図。
+ *   送らずに押せる所に置く。#409）、様子（おなか・元気）、**ご飯は料理の絵の格子から選ぶ**（持ち物と同じマス `ItemCell4`。`<select>` を使わない）。
  *   主役のボタンは「◯◯をあげる」の1つ（VU-7）
  * - **迎える**: 配信で出会った子の絵の格子から選び、主役のボタン「迎える」→ 手放せないことを一言添えて確かめる
  * - 画面が送るのは「どの子に、何をするか」だけ（`pet.care`・`pet.feed`・`pet.adopt`）。数は口が返した値を出すだけ
@@ -27,6 +27,7 @@ import { ItemCell4 } from "../../ui/ItemCell4";
 import { Tabs4 } from "../../ui/panel";
 import { Done4, Meter4 } from "../../ui/state";
 import { PickBar4, PlaceScreen4, Price4, whyPlace4, type PlaceProps4 } from "./facility4";
+import { placeArt4 } from "../table4";
 import { Mark4, type Mark4Key } from "./Marks4";
 import { useNow4 } from "./Time4";
 import { clock4, petHouseOf, type Care4, type PetHouse4View, type PetOne4 } from "./fields4";
@@ -82,8 +83,8 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
   const [asking, setAsking] = useState(false);
 
   const title = placeOf("petshop")?.name ?? "ペットの家";
-  const head = (body: ReactNode, main?: ReactNode) => (
-    <PlaceScreen4 place="petshop" title={title} help="pet" coins={view.coins} onBack={onBack} main={main}>
+  const head = (body: ReactNode, main?: ReactNode, hero = true) => (
+    <PlaceScreen4 place="petshop" title={title} help="pet" coins={view.coins} onBack={onBack} main={main} hero={hero}>
       {body}
     </PlaceScreen4>
   );
@@ -184,6 +185,8 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
 
   /* ---------------------------------------------------------------- うちの子 */
   const src = petArt(one.art);
+  /* 施設のイラスト（VU-60）は、別の段に出さずに子の絵のうしろに描く。世話のボタンを、開いたときに見える所に置くため */
+  const house = placeArt4("petshop");
   const dishes = p.dishes.filter((d) => dishPic4(d.dish));
   const chosen = dishes.find((d) => d.key === dish) ?? dishes[0] ?? null;
   const trickName = (id: string) => p.trickNames.find((t) => t.id === id)?.name ?? "";
@@ -208,6 +211,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
 
       <section className="pt5-pet" aria-label={one.name}>
         <div className="pt5-stage">
+          {house ? <img className="pt5-house" src={house} alt="" draggable={false} /> : null}
           <span className="pt5-rug" aria-hidden="true" />
           {src ? <img key={c?.n ?? 0} className={c ? "pt5-art is-happy" : "pt5-art"} src={src} alt="" draggable={false} /> : <span className="pt5-art is-wait" />}
           {c ? (
@@ -224,24 +228,10 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
             {one.bond}
           </span>
         </div>
-        <dl className="pt5-meters">
-          <div>
-            <dt>おなか</dt>
-            <dd>
-              <Meter4 n={one.full.v} need={one.full.max} label="おなか" />
-            </dd>
-          </div>
-          <div>
-            <dt>元気</dt>
-            <dd>
-              <Meter4 n={one.energy.v} need={one.energy.max} label="元気" />
-            </dd>
-          </div>
-        </dl>
       </section>
 
-      <h3 className="pl4-h">お世話</h3>
-      <ul className="pt5-cares">
+      {/* 世話は、子の絵のすぐ下。どの大きさのスマホでも、開いたときに下の帯より上に全部出る（`pethouse_fit.mjs`。#409） */}
+      <ul className="pt5-cares" aria-label="お世話">
         {one.cares.map((x) => {
           const wait = x.at !== null && x.at > now;
           const tired = one.energy.v < x.cost;
@@ -260,6 +250,21 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
           );
         })}
       </ul>
+
+      <dl className="pt5-meters">
+        <div>
+          <dt>おなか</dt>
+          <dd>
+            <Meter4 n={one.full.v} need={one.full.max} label="おなか" />
+          </dd>
+        </div>
+        <div>
+          <dt>元気</dt>
+          <dd>
+            <Meter4 n={one.energy.v} need={one.energy.max} label="元気" />
+          </dd>
+        </div>
+      </dl>
 
       <div className="pt5-tricks">
         <span className="pt5-tricks-k">
@@ -310,5 +315,6 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
         />
       ) : null}
     </>,
+    false,
   );
 }
