@@ -789,7 +789,7 @@ add("PAY-2 足りなければ始めない: make を呼ばず、1回を作らず�
     lim.stamina = {v: K["K-11"], at: T0};
     lim.playDay = {day: env.day.day4(T0), n: K["K-63"]};
     const l = act(env, lim, {type});
-    need(!l.ok && l.why === "limit" && env.st.staminaNow(l.s, T0) === K["K-11"],
+    need(!l.ok && l.why === "quota" && env.st.staminaNow(l.s, T0) === K["K-11"],
       `${use}: 1日の上限で断ったのにスタミナを使った（${l.why}）`);
   }
   return true;
