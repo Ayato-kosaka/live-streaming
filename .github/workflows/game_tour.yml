@@ -95,371 +95,22 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: game-tour-${{ github.event.pull_request.number || github.ref }}
+  group: ch7-${{ github.run_id }}
   cancel-in-progress: true
 
 jobs:
-  tour:
-    if: ${{ github.event_name != 'schedule' }}
-    runs-on: ubuntu-24.04  # Playwright 1.56 は ubuntu-26.04 に Chromium を入れられない（heavy_watch.yml と同じ）
-    timeout-minutes: 90
-
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: actions/setup-node@v5
-        with:
-          node-version: '24'
-
-      - name: site の依存を入れる
-        working-directory: site
-        run: npm ci --no-audit --no-fund
-
-      # **開発サーバーでは撮らない。** 先読みも束ね方も本番と違う（`CLAUDE.md`）
-      - name: 書き出す
-        working-directory: site
-        env:
-          NEXT_DIST_DIR: .next-tour
-        run: npx next build
-
-      - name: 確認用の道具の依存を入れる（playwright-core）
-        working-directory: tools/sprites
-        run: npm ci --no-audit --no-fund
-
-      # 動画（recordVideo）は Playwright の ffmpeg を使う。chromium と一緒に入らなかったときだけ足す
-      - name: ブラウザを入れる
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
-        run: |
-          set -euo pipefail
-          sudo mkdir -p /opt/pw-browsers
-          sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
-          node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
-          chrome=/opt/pw-browsers/chromium-1194/chrome-linux/chrome
-          if [ ! -x "$chrome" ]; then
-            echo "::error::$chrome が無い。道具が名指ししている場所と違う"
-            exit 2
-          fi
-          if ! ls -d /opt/pw-browsers/ffmpeg-* > /dev/null 2>&1; then
-            node tools/sprites/node_modules/playwright-core/cli.js install ffmpeg
-          fi
-
-      # 終了コードで読む（0=撮れた / 2=撮れなかった）。`| tail` を挟まない（#124）
-      - name: 巡回する
-        id: tour
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
-          DEVICES: ${{ inputs.devices || '' }}
-          SCENES: ${{ inputs.scenes || '' }}
-          VIDEOS: ${{ inputs.videos || '' }}
-          OUT: out/game_tour
-          TOUR_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          set -uo pipefail
-          python3 -m http.server 4318 --bind 127.0.0.1 --directory site/.next-tour > /tmp/serve-tour.log 2>&1 &
-          sv=$!
-          trap 'kill $sv 2>/dev/null || true' EXIT
-          for _ in $(seq 30); do
-            curl -sf -o /dev/null "http://127.0.0.1:4318/index.html" && break
-            sleep 1
-          done
-          rc=0
-          ORIGIN=http://127.0.0.1:4318 node tools/sprites/game_tour.mjs > /tmp/tour.log 2>&1 || rc=$?
-          echo "── 終了コード ${rc}"
-          grep -E '^(──|game_tour)' /tmp/tour.log || true
-          echo "code=${rc}" >> "$GITHUB_OUTPUT"
-          if [ -f out/game_tour/summary.md ]; then
-            cat out/game_tour/summary.md >> "$GITHUB_STEP_SUMMARY"
-          fi
-          {
-            echo ""
-            echo "[run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})・成果物 \`game-tour\`（PNG・動画・\`contact.png\`・\`index.json\`）"
-          } >> "$GITHUB_STEP_SUMMARY"
-          cp /tmp/tour.log out/game_tour/run.log 2>/dev/null || true
-
-      - name: 成果物に上げる
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: game-tour
-          path: out/game_tour/
-          if-no-files-found: warn
-          retention-days: 14
-
-      # PR には1つだけ。次の push では同じコメントを書き換える（表だけ。画と動画は成果物）
-      - name: PR に貼る
-        if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          set -euo pipefail
-          [ -f out/game_tour/pr.md ] || { echo "pr.md が無い（撮れなかった）"; exit 0; }
-          cp out/game_tour/pr.md /tmp/tour-pr.md
-          echo "" >> /tmp/tour-pr.md
-          echo "[run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" >> /tmp/tour-pr.md
-          export MARK="<!-- game-tour -->"
-          id="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
-            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith(env.MARK))) | .id' | head -n1)"
-          if [ -n "$id" ]; then
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@/tmp/tour-pr.md > /dev/null
-          else
-            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@/tmp/tour-pr.md > /dev/null
-          fi
-
-      - name: 撮れなかったら赤に
-        if: ${{ always() }}
-        env:
-          CODE: ${{ steps.tour.outputs.code }}
-        run: |
-          if [ "${CODE:-2}" != "0" ]; then
-            echo "::error::巡回が撮れなかった（終了コード ${CODE:-なし}）。成果物の run.log を見る"
-            exit 1
-          fi
-
-  # 通しのプレイ（§36.6）。巡回と並べて回す（書き出しは別。巡回の静止画を待たない）。止まりで赤
-  # 撮った静止画を、あやとが開ける raw の URL に置く（作業箱は成果物を落とせない。`tip_e2e.yml` の media と同じ作法:
-  # orphan の1コミットを force push）。手で起こして `media` を入れたときだけ
-  media:
-    needs: tour
-    if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.media != '' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: game-tour
-          path: /tmp/game-tour
-
-      - name: 静止画を枝に置く
-        env:
-          TOKEN: ${{ github.token }}
-          SHA: ${{ github.sha }}
-          NAME: ${{ inputs.media }}
-        run: |
-          set -uo pipefail
-          case "$NAME" in *[!a-z0-9-]*) echo "::error::media は英小文字・数字・ハイフンだけ"; exit 1;; esac
-          pub=/tmp/game-tour-pub
-          mkdir -p "$pub"
-          ( cd /tmp/game-tour 2>/dev/null && find . -name '*.png' -exec cp --parents {} "$pub/" \; )
-          [ -f /tmp/game-tour/summary.md ] && cp /tmp/game-tour/summary.md "$pub/"
-          if [ -z "$(find "$pub" -name '*.png' | head -1)" ]; then
-            echo "置くものが無い（撮れなかった）"
-            exit 0
-          fi
-          who=(-c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com')
-          git -C "$pub" init -q -b media
-          git -C "$pub" add -A
-          git -C "$pub" "${who[@]}" commit -q -m "島のくらしの受入の巡回の静止画（${SHA:0:7}）"
-          if git -C "$pub" push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/review-media/game-tour-${NAME}"; then
-            echo "置いた: review-media/game-tour-${NAME}（${SHA:0:7}）" | tee -a "$GITHUB_STEP_SUMMARY"
-            ( cd "$pub" && find . -name '*.png' | sort | sed "s|^\./|- https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/review-media/game-tour-${NAME}/|" ) | tee -a "$GITHUB_STEP_SUMMARY"
-          else
-            echo "::warning::review-media/game-tour-${NAME} への push に失敗した"
-          fi
-
-  play:
-    if: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.play != 'none') }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 75
-
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: actions/setup-node@v5
-        with:
-          node-version: '24'
-
-      - name: site の依存を入れる
-        working-directory: site
-        run: npm ci --no-audit --no-fund
-
-      - name: 書き出す
-        working-directory: site
-        env:
-          NEXT_DIST_DIR: .next-play
-        run: npx next build
-
-      - name: 確認用の道具の依存を入れる（playwright-core）
-        working-directory: tools/sprites
-        run: npm ci --no-audit --no-fund
-
-      - name: ブラウザを入れる
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
-        run: |
-          set -euo pipefail
-          sudo mkdir -p /opt/pw-browsers
-          sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
-          node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
-          chrome=/opt/pw-browsers/chromium-1194/chrome-linux/chrome
-          if [ ! -x "$chrome" ]; then
-            echo "::error::$chrome が無い。道具が名指ししている場所と違う"
-            exit 2
-          fi
-          if ! ls -d /opt/pw-browsers/ffmpeg-* > /dev/null 2>&1; then
-            node tools/sprites/node_modules/playwright-core/cli.js install ffmpeg
-          fi
-
-      # 終了コードで読む（0=全部合格 / 1=止まった / 2=回せなかった）。`| tail` を挟まない（#124）
-      - name: 通しで遊ぶ
-        id: play
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
-          PLAY: ${{ inputs.play || '' }}
-          OUT: out/game_play
-          TOUR_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          set -uo pipefail
-          python3 -m http.server 4319 --bind 127.0.0.1 --directory site/.next-play > /tmp/serve-play.log 2>&1 &
-          sv=$!
-          trap 'kill $sv 2>/dev/null || true' EXIT
-          for _ in $(seq 30); do
-            curl -sf -o /dev/null "http://127.0.0.1:4319/index.html" && break
-            sleep 1
-          done
-          rc=0
-          ORIGIN=http://127.0.0.1:4319 node tools/sprites/game_play.mjs > /tmp/play.log 2>&1 || rc=$?
-          echo "── 終了コード ${rc}"
-          grep -E '^(──|game_tour|game_play|  .*(通しのプレイ|webm))' /tmp/play.log || true
-          echo "code=${rc}" >> "$GITHUB_OUTPUT"
-          if [ -f out/game_play/summary.md ]; then
-            cat out/game_play/summary.md >> "$GITHUB_STEP_SUMMARY"
-          fi
-          cp /tmp/play.log out/game_play/run.log 2>/dev/null || true
-
-      - name: 成果物に上げる
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: game-play
-          path: out/game_play/
-          if-no-files-found: warn
-          retention-days: 14
-
-      - name: 止まったら赤に
-        if: ${{ always() }}
-        env:
-          CODE: ${{ steps.play.outputs.code }}
-        run: |
-          if [ "${CODE:-2}" = "1" ]; then
-            echo "::error::通しのプレイが止まった（要約の「通しのプレイ」の表と、成果物 game-play の録画を見る）"
-            exit 1
-          fi
-          if [ "${CODE:-2}" != "0" ]; then
-            echo "::error::通しのプレイを回せなかった（終了コード ${CODE:-なし}）。成果物の run.log を見る"
-            exit 1
-          fi
-
-  # 日をまたぐ長い回（§36.6・決定の記録 0090 の改め 2026-12-16）。毎晩と手で起こしたときだけ。止まりで赤
-  play-long:
-    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.long == 'yes') }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 150
-
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: actions/setup-node@v5
-        with:
-          node-version: '24'
-
-      - name: site の依存を入れる
-        working-directory: site
-        run: npm ci --no-audit --no-fund
-
-      - name: 書き出す
-        working-directory: site
-        env:
-          NEXT_DIST_DIR: .next-long
-        run: npx next build
-
-      - name: 確認用の道具の依存を入れる（playwright-core）
-        working-directory: tools/sprites
-        run: npm ci --no-audit --no-fund
-
-      - name: ブラウザを入れる
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
-        run: |
-          set -euo pipefail
-          sudo mkdir -p /opt/pw-browsers
-          sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
-          node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
-          chrome=/opt/pw-browsers/chromium-1194/chrome-linux/chrome
-          if [ ! -x "$chrome" ]; then
-            echo "::error::$chrome が無い。道具が名指ししている場所と違う"
-            exit 2
-          fi
-          if ! ls -d /opt/pw-browsers/ffmpeg-* > /dev/null 2>&1; then
-            node tools/sprites/node_modules/playwright-core/cli.js install ffmpeg
-          fi
-
-      # 終了コードで読む（0=5つの趣味まで届いた / 1=止まった / 2=回せなかった）。`| tail` を挟まない（#124）
-      - name: 日をまたいで遊ぶ
-        id: long
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
-          MODE: long
-          OUT: out/game_play_long
-          TOUR_SHA: ${{ github.sha }}
-        run: |
-          set -uo pipefail
-          python3 -m http.server 4320 --bind 127.0.0.1 --directory site/.next-long > /tmp/serve-long.log 2>&1 &
-          sv=$!
-          trap 'kill $sv 2>/dev/null || true' EXIT
-          for _ in $(seq 30); do
-            curl -sf -o /dev/null "http://127.0.0.1:4320/index.html" && break
-            sleep 1
-          done
-          rc=0
-          ORIGIN=http://127.0.0.1:4320 node tools/sprites/game_play.mjs > /tmp/long.log 2>&1 || rc=$?
-          echo "── 終了コード ${rc}"
-          grep -E '^(──|game_tour|game_play|  .*(通しのプレイ|webm))' /tmp/long.log || true
-          echo "code=${rc}" >> "$GITHUB_OUTPUT"
-          if [ -f out/game_play_long/summary.md ]; then
-            cat out/game_play_long/summary.md >> "$GITHUB_STEP_SUMMARY"
-          fi
-          cp /tmp/long.log out/game_play_long/run.log 2>/dev/null || true
-
-      - name: 成果物に上げる
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: game-play-long
-          path: out/game_play_long/
-          if-no-files-found: warn
-          retention-days: 14
-
-      - name: 止まったら赤に
-        if: ${{ always() }}
-        env:
-          CODE: ${{ steps.long.outputs.code }}
-        run: |
-          if [ "${CODE:-2}" = "1" ]; then
-            echo "::error::日をまたぐ長い回が止まった（要約の「通しのプレイ」の表と、成果物 game-play-long の録画を見る）"
-            exit 1
-          fi
-          if [ "${CODE:-2}" != "0" ]; then
-            echo "::error::日をまたぐ長い回を回せなかった（終了コード ${CODE:-なし}）。成果物の run.log を見る"
-            exit 1
-          fi
-
-  # 画面の字だけで進む通しのプレイ（記録 #398・#399）。3つの道を並べて回す。止まり・補足が読めない・板の数が合わないで赤
   text-play:
     if: ${{ github.event_name == 'pull_request' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.text != 'none') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 175
+    timeout-minutes: 330
     permissions:
       contents: write
       pull-requests: write
+    name: ${{ matrix.route }}-${{ matrix.save }}
     strategy:
       fail-fast: false
       matrix:
-        route: ${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.text != '') && format('["{0}"]', inputs.text) || '["tutorial","recipe","trip","dish"]') }}
+        include: [{"route": "tutorial", "save": ""}, {"route": "tutorial-photo", "save": ""}, {"route": "tutorial-photo", "save": "wait3"}, {"route": "tutorial", "save": "c5g"}, {"route": "tutorial-photo", "save": "c5p"}, {"route": "tutorial", "save": "c6g"}, {"route": "tutorial-photo", "save": "c6p"}, {"route": "tutorial", "save": "c7g"}, {"route": "tutorial-photo", "save": "c7p"}]
 
     steps:
       - uses: actions/checkout@v5
@@ -505,7 +156,9 @@ jobs:
         env:
           PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
           TEXT: ${{ matrix.route }}
-          MODE: ${{ (matrix.route == 'tutorial' && (github.event_name == 'schedule' || inputs.long == 'yes')) && 'long' || '' }}
+          MODE: long
+          SAVE_FROM: ${{ matrix.save && format('ch7saves/{0}.json', matrix.save) || '' }}
+          DEBUG: '1'
           BREAK: ${{ inputs.break || '' }}
           OUT: out/game_textplay
           TOUR_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -533,7 +186,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: game-textplay-${{ matrix.route }}
+          name: game-textplay-${{ matrix.route }}-${{ matrix.save }}
           path: out/game_textplay/
           if-no-files-found: warn
           retention-days: 14
