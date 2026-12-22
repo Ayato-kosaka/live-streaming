@@ -373,8 +373,8 @@ function check(m, text) {
       ok("landmark", m.plot4(p.id, null, new Map()) === "site" && m.plot4(p.id, { [p.id]: 1 }, new Map()) === "built" && m.plot4(p.id, null, new Map([[p.id, "story"]])) === "story", `${p.id} の予定地・建った名所・物語の途中を取り違える`);
     }
     const isle = stripComments(text["Isle4.tsx"]);
-    ok("landmark", /const at = plot4\(pl\.id, island\?\.open, veils\);\s*if \(at === "site"\) return \{ label: "予定地を見る"[^\n]*\s*if \(at === "veil"\) return \{ label: "布を外す"/.test(isle), "決めるボタンの字が、予定地の様子（`plot4`）を見ない");
-    ok("landmark", /const at = plot4\(plot, island\?\.open, veils\);\s*if \(at === "veil"\) \{[^]*?type: "landmark\.unveil"/.test(isle), "「布を外す」を押したときの動きが、字と別の決まりを見る");
+    ok("landmark", isle.includes('      const at = plot4(pl.id, island?.open, veils);\n      if (at === "site") return { label: "予定地を見る", run, tone: "main" };\n      if (at === "veil") return { label: "布を外す", run, tone: "main" };\n'), "決めるボタンの字が、予定地の様子（`plot4`）を見ない");
+    ok("landmark", isle.includes('        const at = plot4(plot, island?.open, veils);\n        if (at === "veil") {\n') && isle.includes("landmark.unveil"), "「布を外す」を押したときの動きが、字と別の決まりを見る");
     ok("landmark", /待つ/.test(m.LANDMARK_WAIT_BAND) && !/撮る/.test(m.LANDMARK_WAIT_BAND), `待ちの帯が「${m.LANDMARK_WAIT_BAND}」`);
   }
 
