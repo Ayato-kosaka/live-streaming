@@ -218,14 +218,18 @@ export const CHECKS = [
   },
   {
     id: "BAL-06", axis: "待ちのバランス",
-    title: "ミニゲームの1日の上限は、人が遊ぶ量では届かない",
-    persona: "P8", metric: "8時間休まず遊んだ日のミニゲームの開始回数（クッキング・入店・撮影の合計）",
-    pass: "K-63 が、その回数の 1.2倍以上",
-    basis: "V-B09-3（機械の連打だけを止める）。人の遊びを止めない",
-    ks: ["K-63"],
+    title: "ミニゲームを1日に始められる回数は、24時間休まず押し続けても届かない",
+    persona: "P8", metric: "24時間、1秒に1回の呼び出しを続けたときに始められる回数（いちばん呼び出しの少ない1回で割る）と、8時間休まず遊んだ日の開始回数",
+    pass: "K-63 が、24時間の回数を上回る",
+    basis: "V-X08-7（遊ぶ量を1日で止めない。オーナー 2026-12-22）。機械の連打だけを止める",
+    ks: ["K-63", "K-68", "K-34"],
     measure(ctx) {
       const m = Math.max(...ctx.run("P8").map((r) => (r.st.starts.cook + r.st.starts.dine + r.st.starts.photo) / PERSONAS.P8.days));
-      return { value: `8時間で ${Math.round(m)} 回・上限 ${v(ctx.k, "K-63")}`, ok: v(ctx.k, "K-63") >= 1.2 * m };
+      /* 1回の呼び出しの数: 始める + 段 + 終える（クッキングは合図ごとに出す・押すの2回、撮影は3回撮る） */
+      const calls = 2 + Math.min(2 * Math.min(...v(ctx.k, "K-68").signalsByLevel), v(ctx.k, "K-34").questions, 3);
+      const day = Math.floor(86400 / calls);
+      const cap = v(ctx.k, "K-63");
+      return { value: `24時間で ${day} 回（8時間の型は ${Math.round(m)} 回）・歯止め ${cap}`, ok: cap > day && day > m * 3 };
     },
   },
 
@@ -893,7 +897,7 @@ export const BREAKS = {
   "BAL-03": { kind: "値", note: "K-16 撮影の機会の戻りを 12分に", apply: (k) => { k["K-16"].value.recoverMin = 12; } },
   "BAL-04": { kind: "線", note: "K-64 の idleMaxShort を -0.01 に（5分・30分の型の測りが効いているか）", apply: (k) => { k["K-64"].value.idleMaxShort = -0.01; } },
   "BAL-05": { kind: "値", note: "K-65 広告の1日の回数を 30 に", apply: (k) => { k["K-65"].value.adPerDay = 30; } },
-  "BAL-06": { kind: "値", note: "K-63 を 100回に", apply: (k) => { k["K-63"].value = 100; } },
+  "BAL-06": { kind: "値", note: "K-63 を 500回に（2026-12-22 までの値）", apply: (k) => { k["K-63"].value = 500; } },
   "BAL-07": { kind: "値", note: "K-08 出ている採集の場所を、いつも全部にする（採集だけを回す人が旅より得になる）。2026-12-12 の並べたコンロと旅歩きの上乗せが重なり、拾う採集の戻りを縮める壊し方は BAL-25 ③ も落とすようになり、旅の持ち帰りを半分にする壊し方は 2026-12-13 に物語で開く2レシピを入れてから BAL-04 も一緒に落ちるようになったので、採集の側を太らせる形に替えた。2026-12-16 に拾う採集の戻りを 9分にしてから（K-09）、全部にすると BAL-25 ③ も落ちるようになったので 0.9 にした", apply: (k) => { k["K-08"].value.activeShare = 0.9; } },
   "BAL-08": { kind: "値", note: "K-22 ミニ旅行のコインを 250 に（いちばん短い旅が、1分あたりバスより得になる）。2026-12-13 に物語で開く2レシピを入れてから、バスの持ち帰りを減らす壊し方では BAL-02・BAL-04 も一緒に落ちるようになったので、反対の側（ミニ旅行を太らせる）から壊す形に替えた", apply: (k) => { k["K-22"].value.coins.mini = 250; } },
   "BAL-09": { kind: "値", note: "K-22 後の都市ほど量を 5% ずつ増やす", apply: (k) => { k["K-22"].value.citySizeStep = 0.05; } },

@@ -1194,7 +1194,7 @@ add("PL-4 ミニゲームを始めた回数は1日 K-63 まで（日が替われ
   const s = cookReady(env);
   s.playDay = {day: env.day.day4(T0), n: env.K["K-63"]};
   const r = act(env, s, {type: "sample.start"});
-  need(r.kind === "done" && !r.ok && r.why === "limit", `上限で断らない（${r.why}）`);
+  need(r.kind === "done" && !r.ok && r.why === "quota", `歯止めで断らない（${r.why}）`);
   const t = act(env, s, {type: "sample.start"}, ctx({now: T0 + DAY}));
   need(t.ok && t.s.playDay.n === 1, "次の日に始められない");
   return true;
