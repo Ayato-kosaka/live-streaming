@@ -27,6 +27,8 @@ import type { StoveFace4 } from "./useStoves4";
 const POP = { hit: "よし！", miss: "あっ…" } as const;
 /** 作っているあいだのコンロの字（どの料理にも合う言葉。`docs/island-standards.md` 36.13） */
 export const STOVE_COOKING4 = "調理中";
+/** 電波が切れて、鍋を止めて待っているあいだの字（押した1回は控えてあり、つながりしだい送り直す。V-X08-4） */
+export const STOVE_WAIT4 = "つながり待ち";
 /** コンロの絵は8台ぶん（使えないコンロは布をかけた `-closed`） */
 const art = (no: number, closed: boolean) => `/game/stove/stove-${((no - 1) % 8) + 1}-${closed ? "closed" : "open"}.webp`;
 const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
@@ -92,8 +94,8 @@ export default function StoveRow4({
             <li key={f.no} data-stove={f.no}>
               <button
                 type="button"
-                className={f.live ? "kc4-stove is-cook is-live" : "kc4-stove is-cook"}
-                aria-label={f.live ? `${dishName(f.dish)}。いま押す` : `${dishName(f.dish)}を作っています`}
+                className={f.live ? "kc4-stove is-cook is-live" : f.wait ? "kc4-stove is-cook is-wait" : "kc4-stove is-cook"}
+                aria-label={f.live ? `${dishName(f.dish)}。いま押す` : f.wait ? `${dishName(f.dish)}。つながりを待っています` : `${dishName(f.dish)}を作っています`}
                 aria-disabled={!f.live}
                 onPointerDown={press}
                 onClick={() => f.live && onTap(f.no)}
@@ -116,7 +118,7 @@ export default function StoveRow4({
                 <span className="kc4-bar" aria-hidden="true">
                   <i />
                 </span>
-                <span className="kc4-cap">{f.live ? "いま！" : STOVE_COOKING4}</span>
+                <span className="kc4-cap">{f.live ? "いま！" : f.wait ? STOVE_WAIT4 : STOVE_COOKING4}</span>
               </button>
             </li>
           );

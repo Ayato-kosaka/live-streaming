@@ -168,6 +168,30 @@ function leaveShown(p: Play4, plan: CookPlan, now: number): void {
 }
 
 /**
+ * **遅れて届いた「押した」を通す**（V-X08-4「その時点までの入力で判定する」）。締め切りまでに届かず、取引の頭か開き直しで
+ * 「逃した」にした合図でも、押した時刻が合図の出ているあいだなら、押せたに直す（電波が切れた間に押した1回で、鍋が焦げて材料が
+ * 無くなっていた）。直すのは、いちばん後ろの、入力が届いていない（`input` が null の）逃しだけ。押さずに過ぎたと画面が言ってきた
+ * 逃し（`t` が null）と、押した時刻が外れたものは直さない。
+ * @param {Play4} p 1品（書き換える）
+ * @param {CookPlan} plan 中身
+ * @param {number} i 合図
+ * @param {number | null} t 押した、調理の時計の時刻
+ * @param {number} now いま
+ * @return {boolean} 直したか
+ */
+function lateHit(
+  p: Play4, plan: CookPlan, i: number, t: number | null, now: number,
+): boolean {
+  const last = p.steps[i];
+  if (t === null || !last || i !== p.steps.length - 1) return false;
+  if (last.judge !== "miss" || last.input !== null) return false;
+  if (judgeInput(plan, i, {t}) !== "hit") return false;
+  p.steps = [...p.steps.slice(0, i),
+    {i, input: {t}, judge: "hit", at: now}];
+  return true;
+}
+
+/**
  * コンロの番号の本文か（1〜K-70 のいちばん多い段）。
  * @param {unknown} x 本文の値
  * @return {boolean} 番号か
@@ -280,6 +304,7 @@ const stepOp = defineOp<{stove: number; i: number; t: number | null}>({
         }
       }
     }
+    const fixed = lateHit(p, plan, b.i, b.t, c.now);
     const slot = stoveSlot(b.stove);
     const out = stepPlay(s, slot, b.i, {t: b.t}, c.now, plan.n,
       (q, i, input) => judgeInput(q as unknown as CookPlan, i, input));
@@ -287,7 +312,8 @@ const stepOp = defineOp<{stove: number; i: number; t: number | null}>({
     const after = cur(s, b.stove);
     if (!after) return {ok: false, why: "bad-play"};
     return {ok: true, got: {cook: {stove: b.stove,
-      step: {i: out.step.i, judge: out.step.judge}, already: out.already,
+      step: {i: out.step.i, judge: out.step.judge},
+      already: out.already && !fixed,
       play: publicCook(b.stove, after.p, after.plan, c.now)}}};
   },
 });
