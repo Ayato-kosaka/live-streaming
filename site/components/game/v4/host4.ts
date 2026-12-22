@@ -8,6 +8,22 @@
 /** 点（ワールド座標）を行き先にしたときの、足した点の鍵（`Isle4.tsx` の `spots` の最後の1つ） */
 export const GOAL4 = "goal";
 
+/** 予定地の様子: 建つ前・本人がまだ布を外していない・布を外して物語の途中・建った */
+export type Plot4 = "site" | "veil" | "story" | "built";
+
+/**
+ * **予定地の様子**（決めるボタンの字と、押したときの動きは、どちらもこれで決める）。本人の書類の布の欄（口の `veils`。建った
+ * 名所しか返さない）を、島の開きの口（`open`）より先に見る。島の開きは別の口で、読めない・まだ古いことがある。前は
+ * そのあいだ、帯が「名所の布を外しに行く」と言うのに、着いても「予定地を見る」しか出なかった（字だけの通しのプレイ 2026-12-22）
+ * @param id 予定地の id
+ * @param open 島の開きの口の `open`（読めていなければ null）
+ * @param veils 本人の布の欄（名所の id → 様子）
+ * @return 様子
+ */
+export function plot4(id: string, open: Readonly<Record<string, number>> | null | undefined, veils: ReadonlyMap<string, "veil" | "story">): Plot4 {
+  return veils.get(id) ?? (open?.[id] ? "built" : "site");
+}
+
 /** 行き方の一覧など、物語の層の外から引いた道の印（`routing4` の頭） */
 const BY_MENU = "menu:";
 

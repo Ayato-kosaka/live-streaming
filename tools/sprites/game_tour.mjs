@@ -268,6 +268,30 @@ export const STATES = [
       return FIG_STATES.find((s) => s.id === "rich").seed(db, now);
     },
   },
+  /* `veil` と同じ人で、島の開きの口（`/game/island`）が読めない（本番でも、読み込みに失敗すると次の1分まで同じ） */
+  {
+    id: "veil-down",
+    label: "名所の布を外す前の人で、島の開きの口が読めない",
+    from: "existing",
+    named: true,
+    noIsland: true,
+    /**
+     * @param {object} doc 移行した書類
+     * @param {number} now いま
+     * @return {Promise<object>} 手を入れた書類
+     */
+    async patch(doc, now) {
+      return STATES.find((s) => s.id === "veil").patch(doc, now);
+    },
+    /**
+     * @param {object} db 偽の置き場
+     * @param {number} now いま
+     * @return {Promise<void>}
+     */
+    async seed(db, now) {
+      return STATES.find((s) => s.id === "veil").seed(db, now);
+    },
+  },
   /*
    * レシピ屋で買って、まだ受け取っていない品がある人（2026-12-20 の利用者の付箋「買ったものはどこに行ったのか」）。`rich` の書類に、
    * 持っていないレシピ1つ（フレッドと話す前）・ほったらかしパン（発酵を待っているあいだ）・行き先1つ（タカシおじさんと話す前。
@@ -540,6 +564,7 @@ const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takas
  * | `near <遊び場>` | 近景をその遊び場（島の定義の点の id。例 `seedShed`＝ショート編集所の戸口）の前へ降ろし直す（確かめの口の `near`） |
 | `peek <所> [倍率]` | 主人公とカメラをその所へ置く（`district:<id>`・`npc:<who>`・`place:<id>`・`island:center`。倍率はいまの近景に掛ける数） |
  * | `reroute <場所>` | 話す手順の途中で、行き方の一覧からその場所へ歩き、着いたあとに帯の相手へ「自動で歩く」で戻って話せるか |
+ * | `veilWalk` | 布をかぶった名所へ「自動で歩く」で着き、「布を外す」を押す（着いた所の1枚も撮る） |
  * | `press <字>` | 決めるボタンの字がその字を含めば押す |
  * | `waitAct <字>` | 決めるボタンにその字が出るまで待つ（住人が通りかかるのを待つ） |
  * | `page <道>` | サイトの面を開く（`/play`） |
@@ -607,6 +632,8 @@ export const SCENES = [
   /* 名所写真家の撮る手順で、島に名所が建っているのに本人がまだ布を外していない（撮れる名所が0）。帯と印が展望台でなく布をかぶった
      名所を指すか（展望台の前に立って、帯と向きの矢印を撮る）。展望台の画面は「のぞく」を押せず、布の所へ行く1行を出すか */
   { id: "photo-veil", label: "名所写真家の撮る手順で、布を外す前（帯と展望台の画面）", states: ["veil"], do: [["peek", "place:tower"], ["wait", 1500], ["shot", "band"], ["board", "photo"], ["wait", 1200], ["shot"]] },
+  /* 印へ「自動で歩く」で着いたら「布を外す」が出て、押すと物語が始まる（第5話〈名所写真家〉。記録 #405）。島の開きの口が読めない人でも同じ */
+  { id: "veil-walk", label: "布をかぶった名所へ歩いて、布を外す", states: ["veil", "veil-down"], do: [["peek", "place:tower"], ["wait", 1500], ["veilWalk"], ["wait", 900], ["shot"]] },
   { id: "hammam-press", label: "浴場の戸口の前と、浴場の押し先（旧市街の休む場所）", states: ["new"], do: [["peek", "at:2110,1208"], ["wait", 1200], ["shot", "door"], ["peek", "at:1950,1632"], ["wait", 1200], ["shot"]] },
   /*
    * 着せ替えで持たせた品が、島を歩く姿の手に出るか（料理・外食・名所の写真・珍品。名指ししたときだけ回す）。近くの1枚と、
@@ -992,7 +1019,7 @@ export async function load(url, ctx, next) {
   );
   const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
   try {
-    const [sv, parts, eng, mig, harness, district, aim, script] = await Promise.all([
+    const [sv, parts, eng, mig, harness, district, aim, script, chapter] = await Promise.all([
       imp("functions/src/game/v4/serve.ts"),
       imp("functions/src/game/v4/parts.ts"),
       imp("functions/src/game/v4/engine.ts"),
@@ -1001,9 +1028,10 @@ export async function load(url, ctx, next) {
       imp("site/components/game/v4/district.ts"),
       imp("site/components/game/v4/story/aim.ts"),
       imp("site/components/game/v4/story/script.ts"),
+      imp("functions/src/game/v4/chapter.ts"),
     ]);
     SCRIPT = script;
-    return { sv, parts, eng, mig, harness, district, aim, script };
+    return { sv, parts, eng, mig, harness, district, aim, script, chapter };
   } catch (e) {
     blind(`口の中身か島の定義を読めない（${String(e).split("\n")[0].slice(0, 200)}）`);
   }
@@ -1085,6 +1113,13 @@ async function makeServer(G, state) {
           else stats.act += 1;
           if (!res[1].ok) stats.refused[res[1].why] = (stats.refused[res[1].why] ?? 0) + 1;
           return r.fulfill({ status: res[0], contentType: "application/json", body: JSON.stringify(res[1]) });
+        }
+        /* 島の開き（建った名所・開いた旅の枠など）は、置き場の島の書類をそのまま返す。前は 404 で、口は名所が建ったと言うのに
+           島の画面は知らず、布をかぶった名所の前で「予定地を見る」が出て、名所写真家の道が止まった（run 50970614053） */
+        if (p === "/game/island" && req.method() === "GET" && !state.noIsland) {
+          const isle = (await db.doc(`gameIsland/${G.chapter.CHAPTER4}`).get()).data() ?? {};
+          const body = { island: "balkans", cooks: {}, errands: {}, harvests: {}, open: isle.open ?? {}, people: {}, first: null, at: clock() };
+          return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
         }
         const k = p.split("/").slice(0, 3).join("/");
         stats.other[k] = (stats.other[k] ?? 0) + 1;
@@ -1471,6 +1506,22 @@ async function op(t, [name0, ...args]) {
       }
       case "reroute":
         return reroute(t, args[0]);
+      case "veilWalk": {
+        for (let i = 0; i < 4 && (await look(page)).auto; i++) {
+          await tap(page, SEL.auto);
+          await settle(page, 60_000);
+        }
+        const s = await look(page);
+        t.notes.veil = { where: s.where, act: s.act, band: s.band };
+        await shot(t, "arrive");
+        if (!s.act?.includes("布を外す")) throw new Missing(`布をかぶった名所の前に着いても「布を外す」が出ない（出ているのは「${s.act ?? "無し"}」・帯「${s.band ?? "無し"}」）`);
+        const before = await page.$eval(".st4-band", (e) => e.textContent).catch(() => "");
+        await tap(page, SEL.act);
+        await page.waitForFunction((b) => { const e = document.querySelector(".st4-band"); return !e || e.textContent !== b; }, before, { timeout: 8000 }).catch(() => {
+          throw new Missing("「布を外す」を押しても、帯が次に進まない");
+        });
+        return;
+      }
       case "press": {
         const s = await look(page);
         if (!s.act || !s.act.includes(args[0])) throw new Missing(`決めるボタンに「${args[0]}」が出ない（出ているのは「${s.act ?? "無し"}」）`);
@@ -3594,6 +3645,8 @@ async function textPlay(t, route) {
   let pressFor = "";
   let blind = 0;
   let lastKey = "";
+  /** 乗り場の板で旅に出したときに覚えていた帯の鍵（板を閉じて、帯を読み直す） */
+  let departed = "";
   /** 最後に読んだ帯 */
   let mem = null;
   let lastTitle = null;
@@ -3809,6 +3862,15 @@ async function textPlay(t, route) {
     if (s.sheet) {
       const sh = s.sheet;
       const sk = `${rk}|${sh.title}|${g}`;
+      /* 旅に出したら板を閉じて、帯を読み直す（遊ぶ人も、出発したら島に戻る）。板を開いているあいだ帯は隠れ、覚えた「旅に出す」の
+         ままなので、次の手順（デイリーを開く）に替わっても受け取りと出発を繰り返して止まった（字だけの長い回 2026-12-22） */
+      if (sh.title === "乗り場" && departed && departed === rk) {
+        departed = "";
+        await op(t, ["close"]).catch(() => {});
+        await sleep(600);
+        did("旅に出したので、乗り場の板を閉じる");
+        continue;
+      }
       const ps = await lookPlace(page);
       const pm = placeMove(ps);
       /* 受け取った料理の席に入って、食べ終えたカードが出た（`text-dish` の合格。カードは下の `close` で閉じる） */
@@ -4045,6 +4107,7 @@ async function textPlay(t, route) {
         await pressText(page, SEL.sheet, "button", gold.text);
         await sleep(1000);
         did(`板の「${gold.text}」`);
+        if (/出発/.test(gold.text)) departed = rk;
         continue;
       }
       if (w.wait) {

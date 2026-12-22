@@ -109,7 +109,7 @@ import PetHouse4 from "./screens/place/PetHouse4";
 import EditRoom4 from "./screens/place/EditRoom4";
 import { nextChange4, replyOf4, why4 } from "./screens/reply4";
 import { useNotices4 } from "./ui/notice";
-import { GOAL4, routeAfterSpots4, routing4, storyOp4 } from "./host4";
+import { GOAL4, plot4, routeAfterSpots4, routing4, storyOp4 } from "./host4";
 import Quiet from "./Quiet";
 import { PurseBand4, usePurse4 } from "./purse4";
 import { useFresh4 } from "./useFresh4";
@@ -633,18 +633,22 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
    * 描き手は `v4` を渡すと置かれていない予定地を描かない）。置かれた時を持たない島（見本・巡回の偽の DB）では
    * `isPlaced` が建設中の上限の軒数を返すので、ここで1つに絞る（工事の姿が島に何軒も並ばない。Q1-2）
    */
-  const building = useMemo(() => plotOrder().find((p) => !island?.open[p.id] && isPlaced(island ?? { open: {} }, p.id))?.id ?? null, [island]);
   /**
    * **建った名所のうち、本人がまだ布を外していない・物語の途中のもの**（`photo.ts` の `veilsOf4`。V-F01-1・決定の記録 0092）。
    * 布の絵がまだ無いので、布のあいだは建てている姿で描く（布の絵は別に要る）
    */
   const veils = useMemo(() => new Map((view ? towerOf(view)?.veils ?? [] : []).map((v) => [v.id, v.state])), [view]);
+  /* 布をかぶった名所は建っている（島の開きがまだ読めていなくても、建てている途中の1つに数えない。`plot4`） */
+  const building = useMemo(
+    () => plotOrder().find((p) => plot4(p.id, island?.open, veils) === "site" && isPlaced(island ?? { open: {} }, p.id))?.id ?? null,
+    [island, veils],
+  );
   const sceneView = useMemo<SceneView>(
     () => ({
       stoves: null,
       errand: null,
-      built: Object.fromEntries(PLOTS.map((p) => [p.id, !!island?.open[p.id] && !veils.has(p.id)])),
-      placed: Object.fromEntries(PLOTS.map((p) => [p.id, !!island?.open[p.id] || p.id === building])),
+      built: Object.fromEntries(PLOTS.map((p) => [p.id, plot4(p.id, island?.open, veils) === "built"])),
+      placed: Object.fromEntries(PLOTS.map((p) => [p.id, plot4(p.id, island?.open, veils) !== "site" || p.id === building])),
       wear: wearOf4(hold, WEAR_OK),
       skew: 0,
       guide: null,
@@ -898,15 +902,15 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       if (id.startsWith("plot:")) {
         const plot = id.slice(5);
         /* 布をかぶった名所は、押すと布を外して物語が始まる（V-F01-1・決定の記録 0092）。物語の途中は帯から進める */
-        const veil = island?.open[plot] ? veils.get(plot) : undefined;
-        if (veil === "veil") {
+        const at = plot4(plot, island?.open, veils);
+        if (at === "veil") {
           if (!signedIn) return setSheet({ kind: "signin" });
           void send({ type: "landmark.unveil", landmark: plot });
           return;
         }
-        if (veil === "story") return;
+        if (at === "story") return;
         /* 建つ前の予定地は、名所写真家の画面の島クエストの札（VU-23） */
-        if (island?.open[plot]) setSheet({ kind: "landmark", id: plot });
+        if (at === "built") setSheet({ kind: "landmark", id: plot });
         else needIn(hobbyBoard4("photo", "quest"));
         return;
       }
@@ -992,10 +996,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     if (id.startsWith("plot:")) {
       const pl = PLOTS.find((p) => `plot:${p.id}` === id);
       if (!pl) return null;
-      const built = !!island?.open[pl.id];
-      if (!built) return { label: "予定地を見る", run, tone: "main" };
-      if (veils.get(pl.id) === "veil") return { label: "布を外す", run, tone: "main" };
-      if (veils.has(pl.id)) return null;
+      const at = plot4(pl.id, island?.open, veils);
+      if (at === "site") return { label: "予定地を見る", run, tone: "main" };
+      if (at === "veil") return { label: "布を外す", run, tone: "main" };
+      if (at !== "built") return null; /* 布を外して、物語の途中 */
       return { label: pl.name.length > 8 ? "建物を見る" : `${pl.name}を見る`, run, tone: "main" };
     }
     /* 施設の決めるボタンの字は、行き方の行き先の名前と同じ表から（`screens/place/signs4.ts`。島の看板の字） */
@@ -1022,8 +1026,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     };
     const q = (x: number, y: number, reach: number) => Math.hypot(pos.x - x, (pos.y - y) * 1.4) / reach;
     /* 撮れる名所が0で、帯・印が布をかぶった名所を指しているあいだは、その名所の立つ点に着けば、その名所の区画が求める遊び場
-       （「布を外す」）。区画は隣り合って並び、描き手は近いほうの区画（まだ建っていない予定地）を向くことがあって、着いても
-       決めるボタンが「予定地を見る」のままだった（字だけの通しのプレイ 2026-12-22。第5話〈名所写真家〉） */
+       （「布を外す」）。そばの住人や、ほかの遊び場のほうを向いていても出す */
     const vl = veilLead(story, view ? towerOf(view) : null);
     if (vl?.kind === "veil" && Math.hypot(pos.x - vl.at[0], (pos.y - vl.at[1]) * 1.4) < VEIL_NEAR) return `plot:${vl.id}`;
     /* 描き手が向いている遊び場が求めるものなら、それ（描き手と同じ1つ） */

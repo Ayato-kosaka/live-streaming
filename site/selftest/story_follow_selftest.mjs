@@ -22,7 +22,8 @@
  *  8. press    どこでもできる手順（思い出・受け取る…）は、帯を押せば始まり、補足もそう言う（「下のボタンから」と言わない。
  *              下のボタンは遊び場の前では遊び場の、住人のそばでは「話す」のもの。字だけの通しのプレイ 2026-12-21）。
  *              一覧の行を押しても始まる。図鑑の行は「物語を見る」から言う
- *  9. landmark 名所が1つも建っていない島で撮る手順のあいだ、帯の補足が、なぜ進まないかと進みの見どころを言う（VS-14）
+ *  9. landmark 名所が1つも建っていない島で撮る手順のあいだ、帯の補足が、なぜ進まないかと進みの見どころを言う（VS-14）。
+ *              布をかぶった名所は、全部の区画で、印の所に着けば「布を外す」が出る（島の開きの口が読めないあいだも。記録 #405）
  * 10. home     帰ってきた旅（帰る時刻を過ぎた旅を含む）を数え、島の知らせの1行と、乗り場の前の「帰った旅を受け取る」で言う
  *              （本番で、帰った旅を受け取っていない人が遊んだ10人中6人いた。2026-12-21）
  *
@@ -59,7 +60,8 @@ const HINT = "v4/story/hint.ts";
 const NOWTS = "v4/story/now.ts";
 const SCRIPT = "v4/story/script.ts";
 const SIGNS = "v4/signs4.ts";
-const TS_FILES = [AIM, FOLLOW, HINT, NOWTS, SCRIPT, SIGNS];
+const HOST4 = "v4/host4.ts";
+const TS_FILES = [AIM, FOLLOW, HINT, NOWTS, SCRIPT, SIGNS, HOST4];
 const TS_SRC = Object.fromEntries(TS_FILES.map((f) => [f, readFileSync(join(GAME, f), "utf8")]));
 
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
@@ -106,6 +108,9 @@ const CONTROLS = [
   /* 名所が建っていない島でも待ちを言わない（建っている島でも言う）・帯に出さない */
   ["landmark-ready", "landmark", NOWTS, "if (!story || !st || !photo || photo.ready) return false;", "if (!story || !st || !photo) return false;"],
   ["landmark-band", "landmark", "Layer4.tsx", "? { text: LANDMARK_WAIT_BAND, hint: LANDMARK_WAIT }", "? null"],
+  /* 島の開きの口が読めないあいだ、布の欄を見ずに予定地と言う（直す前の形）・字と動きが `plot4` を見ない・案内が布の所を指さない */
+  ["landmark-open", "landmark", HOST4, 'return veils.get(id) ?? (open?.[id] ? "built" : "site");', 'return open?.[id] ? (veils.get(id) ?? "built") : "site";'],
+  ["landmark-act", "landmark", "Isle4.tsx", "      const at = plot4(pl.id, island?.open, veils);", '      const at = island?.open[pl.id] ? plot4(pl.id, island.open, veils) : "site";'],
   ["landmark-veil", "landmark", "Isle4.tsx", 'if (vl?.kind === "veil" && Math.hypot(pos.x - vl.at[0], (pos.y - vl.at[1]) * 1.4) < VEIL_NEAR) return `plot:${vl.id}`;', ""],
   ["landmark-aim", "landmark", "Layer4.tsx", "          : lmWait\n            ? null\n            : veil", "          : veil"],
   /* 帰る時刻を過ぎた旅を数えない・乗り場の前のボタンが替わらない・知らせを出さない */
@@ -162,6 +167,10 @@ export async function load(url, ctx, next) {
   { data: { patch: Object.fromEntries(CONTROLS.filter((c) => c[2] in TS_SRC).map((c) => [c[0], [["/components/game/" + c[2], c[3], c[4]]]])) } },
 );
 
+/* 島の定義（予定地の立つ点）と、歩ける所（対照で変えない） */
+const DISTRICT = await import(pathToFileURL(join(GAME, "v4", "district.ts")).href);
+const LAYOUT = await import(pathToFileURL(join(GAME, "layout.ts")).href);
+
 /* サーバーの手順の並びと、品をそろえる手順の要る食材（対照で変えない） */
 const server = {
   ...(await import(pathToFileURL(join(ROOT, "functions", "src", "game", "v4", "items.ts")).href)),
@@ -175,7 +184,7 @@ async function build(ctl) {
   const key = tsCtl ? tsCtl[0] : "clean";
   if (built.has(key)) return built.get(key);
   const js = (f) => import(pathToFileURL(join(GAME, f)).href + (tsCtl ? `?ctl=${key}` : ""));
-  const m = { ...(await js(SCRIPT)), ...(await js(AIM)), ...(await js(NOWTS)), ...(await js(FOLLOW)), ...(await js(HINT)), ...(await js("v4/story/items.ts")), ...(await js(SIGNS)) };
+  const m = { ...(await js(SCRIPT)), ...(await js(AIM)), ...(await js(NOWTS)), ...(await js(FOLLOW)), ...(await js(HINT)), ...(await js("v4/story/items.ts")), ...(await js(SIGNS)), ...(await js(HOST4)) };
   built.set(key, m);
   return m;
 }
@@ -347,6 +356,25 @@ function check(m, text) {
     ok("landmark", /: lmWait\s*\?\s*null\s*: veil/.test(l), "名所の待ちのあいだも、印が展望台を指す（行っても撮れない）");
     /* 布をかぶった名所の立つ点に着いたら、隣の予定地を向いていても「布を外す」が決めるボタンに出る（第5話〈名所写真家〉。2026-12-22） */
     ok("landmark", stripComments(text["Isle4.tsx"]).includes("if (vl?.kind === \"veil\" && Math.hypot(pos.x - vl.at[0], (pos.y - vl.at[1]) * 1.4) < VEIL_NEAR) return `plot:${vl.id}`;"), "布をかぶった名所の前に着いても、隣の予定地の「予定地を見る」が決めるボタンを取る");
+    /* **全部の区画で**、印の所に着けば「布を外す」が出る: 帯・印の先（`veilLead`）がその区画の立つ点で、立つ点が歩ける所に在り、
+       足あとの止まる近さ（48）が「着いた」とみる近さ（64 × 1.4）の内で、島の開きの口がどの様子でも（読めない・古い・新しい）布と読む */
+    const geo = LAYOUT.makeGeo(DISTRICT.ISLAND4);
+    const sites = DISTRICT.ISLAND4.plotSites;
+    ok("landmark", sites.length >= 23, `予定地が ${sites.length} 区画しか無い`);
+    for (const p of sites) {
+      const lead = m.veilLead(c5p, { ready: true, pool: 0, veils: [{ id: p.id, state: "veil" }] });
+      ok("landmark", lead?.kind === "veil" && lead.id === p.id && lead.at[0] === p.stand[0] && lead.at[1] === p.stand[1], `布をかぶった ${p.id} を、帯・印が指さない`);
+      geo.setOpen({ [p.id]: true });
+      let near = Infinity;
+      for (let dx = -48; dx <= 48; dx += 4) for (let dy = -36; dy <= 36; dy += 4) if (geo.walkable(p.stand[0] + dx, p.stand[1] + dy)) near = Math.min(near, Math.hypot(dx, dy * 1.4));
+      ok("landmark", near < 48, `${p.id} の立つ点のそばに、足あとの止まる近さまで歩ける所が無い`);
+      const veils = new Map([[p.id, "veil"]]);
+      for (const open of [null, {}, { "stove-2": 1 }, { [p.id]: 1 }]) ok("landmark", m.plot4(p.id, open, veils) === "veil", `${p.id} の布を、島の開きが ${JSON.stringify(open)} のとき「${m.plot4(p.id, open, veils)}」と読む（「布を外す」が出ない）`);
+      ok("landmark", m.plot4(p.id, null, new Map()) === "site" && m.plot4(p.id, { [p.id]: 1 }, new Map()) === "built" && m.plot4(p.id, null, new Map([[p.id, "story"]])) === "story", `${p.id} の予定地・建った名所・物語の途中を取り違える`);
+    }
+    const isle = stripComments(text["Isle4.tsx"]);
+    ok("landmark", /const at = plot4\(pl\.id, island\?\.open, veils\);\s*if \(at === "site"\) return \{ label: "予定地を見る"[^\n]*\s*if \(at === "veil"\) return \{ label: "布を外す"/.test(isle), "決めるボタンの字が、予定地の様子（`plot4`）を見ない");
+    ok("landmark", /const at = plot4\(plot, island\?\.open, veils\);\s*if \(at === "veil"\) \{[^]*?type: "landmark\.unveil"/.test(isle), "「布を外す」を押したときの動きが、字と別の決まりを見る");
     ok("landmark", /待つ/.test(m.LANDMARK_WAIT_BAND) && !/撮る/.test(m.LANDMARK_WAIT_BAND), `待ちの帯が「${m.LANDMARK_WAIT_BAND}」`);
   }
 

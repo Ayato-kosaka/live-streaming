@@ -378,6 +378,8 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   ok(/if \(stuck\.length\) process\.exitCode = 1;/.test(tour), "巡回のチュートリアルの止まりを終了コード 1 にする");
   const loop = tour.slice(tour.indexOf("async function tutorial(t, goal"), tour.indexOf("t.notes.tutorial = {"));
   ok(!/page\.click\(SEL\.(auto|act|storyGo)\)/.test(loop) && /const tap = \(page, sel\) => page\.click\(sel, \{ timeout: 3000 \}\)/.test(tour), "チュートリアルの押しには上限の秒を付ける（祝いの札が上に出たあいだ、30秒 押せずに待たない）");
+  ok(/if \(\/出発\/\.test\(gold\.text\)\) departed = rk;/.test(tour) && /sh\.title === "乗り場" && departed && departed === rk/.test(tour), "字だけのプレイは、旅に出したら乗り場の板を閉じて帯を読み直す（受け取りと出発を繰り返さない）");
+  ok(/p === "\/game\/island" && req\.method\(\) === "GET" && !state\.noIsland/.test(tour), "撮影の台は、島の開きの口（建った名所）を置き場の書類から返す");
   ok(tour.includes("return { at: G.aim.standOf(who), side: spotOf(G, `npc:${who}`)"), "手助けは相手の立ち位置そのものへ引く（横の点へ引くと、話せる近さの外で止まる）");
 }
 
