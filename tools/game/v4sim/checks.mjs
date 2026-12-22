@@ -51,6 +51,8 @@ export const PERSONAS = {
   P6p: { label: "撮影を先に回す人（2時間）", sessions: S120, days: 4, policy: "photoMax", island: ISLANDS.base, start: "allOpen" },
   P6G: { label: "採集だけを回す人（2時間）", sessions: S120, days: 4, policy: "gatherMax", island: ISLANDS.base, start: "allOpen" },
   P2ad: { label: "30分×1日1回・広告を1日3回", sessions: S30, days: 30, policy: "balanced", island: ISLANDS.base, choice: "gourmet", daily: true, ads: true },
+  P2st: { label: "30分×1日1回・ショートの案の付せんを毎日貼る", sessions: S30, days: 30, policy: "balanced", island: ISLANDS.base, choice: "gourmet", daily: true, sticky: true },
+  P3st: { label: "2時間つづけて・ショートの案の付せんを毎日貼る", sessions: S120, days: 14, policy: "balanced", island: ISLANDS.base, choice: "photo", daily: true, sticky: true },
   P8: { label: "8時間休まず（連打の上限の確かめ）", sessions: [{ at: 600, len: 480 }], days: 2, policy: "balanced", island: ISLANDS.max, start: "allOpen" },
 };
 
@@ -873,14 +875,16 @@ export const CHECKS = [
   },
   {
     id: "BAL-41", axis: "編集所",
-    title: "ショートの提案の付せんの特典は、1人1日1件で、広告1回ぶんを超えない",
-    persona: "計算", metric: "1日に特典が付く付せんの件数・1日の特典で早まる編集の分 ÷ 広告1回で早まる分（K-65）",
-    pass: "1件・1.0 以下",
-    basis: "あやと（2026-12-12、U-01「特典は1人1日1件まで。それ以上貼るのは自由」）・原則3（投げ銭や意見で差をつけすぎない）",
-    ks: ["K-73", "K-65"],
+    title: "ショートの提案の付せんの特典は、1人1日1回で、貼らない人を置いていかない",
+    persona: "P2 と P2st・P3 と P3st", metric: "1日に特典が付く回数・毎日貼る人（編集がぜんぶ終わる）の新しいコインの、貼らない人に対する上乗せ（30分の型の30日・2時間の型の14日）",
+    pass: "1回・どちらも 10% 以下",
+    basis: "あやと（2026-12-22「1日1人1個まで、全短縮でいい」）・原則3（全員無料。貼るのに投げ銭は要らないが、貼らない人が遅れすぎない）。報酬の量は変えず待ちだけを終わらせる（V-B08-9）ので、差は受け取りが早まる分に留まる。10% は運営の線（広告を毎日上限まで見る人の線 25%〈BAL-05〉より小さく置く）",
+    ks: ["K-73", "K-42", "K-44"],
     measure(ctx) {
-      const n = v(ctx.k, "K-73"), q = (n.perDay * n.editMin) / v(ctx.k, "K-65").adMin;
-      return { value: `${n.perDay}件・${f2(q)}`, ok: n.perDay === 1 && q <= 1 };
+      const n = v(ctx.k, "K-73").perDay;
+      const gain = (a, b) => ctx.run(a).reduce((s, r) => s + inTotal(r.st), 0) / ctx.run(b).reduce((s, r) => s + inTotal(r.st), 0) - 1;
+      const g = [gain("P2st", "P2"), gain("P3st", "P3")];
+      return { value: `${n}回・${g.map((x) => `${x < 0 ? "" : "+"}${pct(x)}`).join("・")}`, ok: n === 1 && g.every((x) => x <= 0.1) };
     },
   },
 ];
@@ -932,7 +936,7 @@ export const BREAKS = {
   "BAL-38": { kind: "値", alsoFails: ["BAL-16", "BAL-02", "BAL-04"], note: "K-14 料理の回復を食材1つ 1 に（スタミナが尽き、2時間で集まる素材が減る）。BAL-16 も一緒に落ちる（2時間の型の1時間の稼ぎが下がり、外食の上限の比が上がるため）。BAL-02・BAL-04 も一緒に落ちる（導入クエストの料理の課題のあいだは、作った料理を食べてから揺する・掘るで手を埋めるので、回復が細ると手が止まる。2026-12-16 に試算を本物の採集に直してから結びついた）", apply: (k) => { k["K-14"].value.perIngredient = 1; } },
   "BAL-39": { kind: "値", note: "K-68 Lv6 のレシピの合図を 10 に（ハートピアの Lv11 の数。並べた台数で追いつけない）", apply: (k) => { k["K-68"].value.signalsByLevel[5] = 10; } },
   "BAL-40": { kind: "値", note: "K-76 日の切れ目を 4時に（いまの島のくらしの形）", apply: (k) => { k["K-76"].value.hourJst = 4; } },
-  "BAL-41": { kind: "値", note: "K-73 特典の付く付せんを1日3件に", apply: (k) => { k["K-73"].value.perDay = 3; } },
+  "BAL-41": { kind: "値", note: "K-73 特典の付く付せんを1日3回に", apply: (k) => { k["K-73"].value.perDay = 3; } },
 };
 
 /** 制約を全部測る */

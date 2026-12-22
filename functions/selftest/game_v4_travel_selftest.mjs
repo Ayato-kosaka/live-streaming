@@ -615,18 +615,30 @@ add("RA-1 珍品の当たりは出発で K-24 の確率で引き、どれかは�
   /* 同じ都市へ並べて出した2本が両方当たった: 先に受け取ったほうが持ち帰り、あとのほうは当たりが無くなる */
   const W2 = {...W1, tripSlots: 2};
   let s = quiet(env, ctx({world: W2}), capLv(K));
+  const [rare, ...rest] = tr.findCity("tirana").rares;
+  s.rares = Object.fromEntries(rest.map((x) => [x, 1]));
   s = act(env, s, go("tirana", "flix"), ctx({world: W2})).s;
   s = act(env, s, go("tirana", "flix"), ctx({world: W2})).s;
   s.trips["trip-1"].hit = true;
   s.trips["trip-2"].hit = true;
   const end = s.trips["trip-2"].endsAt;
   const first = act(env, s, take("trip-2"), ctx({now: end, world: W2}));
-  const rare = tr.findCity("tirana").rares[0];
   need(first.ok && first.got.trip.rare === rare && first.s.rares[rare] === 1, "当たった旅で、その都市の珍品を持ち帰らない");
   const second = act(env, first.s, take("trip-1"), ctx({now: end, world: W2}));
   need(second.ok && second.got.trip.rare === null && second.s.rares[rare] === 1 &&
     total(second.got.trip.items) === K["K-22"].items.flix + bonusOf(K, capLv(K)),
   "全部持っているのに、同じ珍品をもう1つ持ち帰った・食材まで無くした");
+  /* 都市に珍品を足した日（決定の記録 0112）: 前からの品を持っている人は、持っている品が減らず、まだの品が次に出る */
+  for (const c of tr.CITIES4) {
+    for (const had of c.rares) {
+      const left = c.rares.filter((x) => x !== had);
+      const g = act(env, {...quiet(env, ctx(), capLv(K)), rares: {[had]: 1}}, go(c.id, "walk"));
+      g.s.trips["trip-1"].hit = true;
+      const got = act(env, g.s, take("trip-1"), ctx({now: g.s.trips["trip-1"].endsAt}));
+      need(got.ok && got.got.trip.rare === (left[0] ?? null) && got.s.rares[had] === 1,
+        `${c.id}: ${had} を持っている人の次の当たりが、まだの品でない`);
+    }
+  }
   return true;
 });
 
@@ -1096,20 +1108,20 @@ const breaks = {
       "return cards[((globalThis.__trRe = (Math.imul(globalThis.__trRe ?? 0x9e3779b9, 1103515245) + 12345) >>> 0) >>> 16) % n];"),
     red: ["TR-8", "LB-1"]},
   "ct-rare2": {why: "同じ珍品を2つの都市に置く",
-    patches: B("game/v4/content4", "regional: [\"white-beans\", \"chicken\"], rares: [\"gear\"],",
-      "regional: [\"white-beans\", \"chicken\"], rares: [\"gear\", \"dragon-shaver\"],"),
+    patches: B("game/v4/content4", "regional: [\"white-beans\", \"chicken\"], rares: [\"gear\", \"donabe\"],",
+      "regional: [\"white-beans\", \"chicken\"], rares: [\"gear\", \"donabe\", \"dragon-shaver\"],"),
     red: ["CT-2"]},
   "ct-norare": {why: "後ろの都市に珍品を置かない（いまの暫定の表の形）",
-    patches: B("game/v4/content4", "regional: [\"danube-fish\", \"rice\"], rares: [\"commemorative-mic\"],",
-      "regional: [\"danube-fish\", \"rice\"], rares: [],"),
+    patches: B("game/v4/content4", "rares: [\"commemorative-mic\", \"bananacake\"],",
+      "rares: [],"),
     red: ["CT-1", "CT-2"]},
   "ct-noregion": {why: "地域の素材のかわりに、採集で出る食材を置く",
     patches: B("game/v4/content4", "regional: [\"sarmale-cabbage\", \"milk\"], rares: [\"carousel\"],",
       "regional: [\"sarmale-cabbage\", \"flour\"], rares: [\"carousel\"],"),
     red: ["CT-1"]},
   "ct-shared": {why: "その都市の素材を、ほかの都市でも出す（3種の組み替えの形）",
-    patches: B("game/v4/content4", "regional: [\"danube-fish\", \"rice\"], rares: [\"commemorative-mic\"],",
-      "regional: [\"sarmale-cabbage\", \"rice\"], rares: [\"commemorative-mic\"],"),
+    patches: B("game/v4/content4", "regional: [\"danube-fish\", \"rice\"],",
+      "regional: [\"sarmale-cabbage\", \"rice\"],"),
     red: ["CT-2"]},
   "ct-norecipe": {why: "ベオグラードの素材を使う皿を置かない",
     patches: B("game/v4/content4", "uses: { \"danube-fish\": 2, \"tomato\": 1, \"olive\": 1 },",

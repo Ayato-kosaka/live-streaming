@@ -17,12 +17,14 @@
  * - 列に入れた素材は持ち物から出る。始まる前なら列から外して戻せる。始まったものは取り消さない（V-B08-8）
  * - できた分は、受け取るまで失われない。まとめて受け取る（V-B08-6）。報酬は K-45 × 星（K-54）× 希少度
  *   （`shop.ts` の `editReward4`。V-B08-7）。直接売る値は、その K-46 倍（`mediaPrice`）
- * - **進める分（`edit.boost`）**: 時間短縮（K-65）と付せんの特典（K-73）は、どちらも「編集を何分進めるか」
- *   だけを持つ（いまの G-50）。処理中の枠のうち早く終わるものから、残りの時間を縮める。縮めきった品は
- *   その時刻にできあがり、続く品が同じ枠に入って残りを受ける。処理中の枠が無ければ、次に枠へ入るまで残す
- *   （特典を失わせない）。進めても報酬は変えない（V-B08-9）
- * - **付せんの特典**（V-A06-4）: 付せんの口が書いた印（`edit.tips.<日>`。`tip4.ts`）を、取引の頭で特典に
- *   換える。1日 K-73 の `perDay` 件まで。特典を付けた日と件数は `edit.tip`。過ぎた日の印は消す
+ * - **進める分（`edit.boost`）**: 時間短縮（K-65）は「編集を何分進めるか」だけを持つ（いまの G-50）。
+ *   処理中の枠のうち早く終わるものから、残りの時間を縮める。縮めきった品はその時刻にできあがり、続く品が
+ *   同じ枠に入って残りを受ける。処理中の枠が無ければ、次に枠へ入るまで残す。進めても報酬は変えない（V-B08-9）
+ * - **付せんの特典（ぜんぶ仕上げる）**（V-A06-4・決定の記録 0111）: 付せんの口が書いた印（`edit.tips.<日>`。
+ *   `tip4.ts`）を、取引の頭で特典に換える。1日 K-73 の `perDay` 回まで。特典1回で、**そのとき編集中と
+ *   順番待ちの素材の全部**ができあがる。何も入っていなければ使わずに1回分だけ取っておき（`edit.sweep`。貼った日）、
+ *   次に入れた素材の全部に使う（空のときに貼った人が損をしない。日をまたいでも消えない。2回分は貯まらない）。
+ *   特典を付けた日と回数は `edit.tip`、特典で仕上がって受け取っていない本数は `edit.swept`。過ぎた日の印は消す
  *
  * 画面とサーバーを知らない純粋な関数だけを置く。数は K（`k.gen.ts`）からだけ読む。
  */
@@ -193,7 +195,8 @@ function refill(
 }
 
 /**
- * 付せんの印を特典に換える（V-A06-4・K-73）。過ぎた日の印は消す。
+ * 付せんの印を特典（ぜんぶ仕上げる1回）に換える（V-A06-4・K-73）。使うのは `useSweep`。取っておけるのは
+ * 1回分だけ。過ぎた日の印は消す。
  * @param {Edit4} e 編集所（書き換える）
  * @param {number} now いま
  */
@@ -211,13 +214,32 @@ function takeTips(e: Edit4, now: number): void {
     const closed = !!e.tip && day < e.tip.day;
     const give = closed ? 0 : Math.max(0, Math.min(posted, t.perDay) - had);
     if (give > 0) {
-      e.boost = (Number(e.boost) || 0) + give * t.editMin * 60_000;
+      e.sweep = day;
       e.tip = {day, n: had + give};
     }
     if (day < today) delete tips[day];
   }
   if (Object.keys(tips).length) e.tips = tips;
   else delete e.tips;
+}
+
+/**
+ * 付せんの特典を使う: 編集中と順番待ちの全部を、いまできた分へ移す（報酬は変えない。V-B08-9）。
+ * 何も入っていなければ使わずに残す。
+ * @param {Edit4} e 編集所（書き換える）
+ * @param {number} now いま
+ */
+function useSweep(e: Edit4, now: number): void {
+  if (!e.sweep) return;
+  const lanes = busyLanes(e);
+  const n = lanes.length + e.queue.length;
+  if (!n) return;
+  for (const [, l] of lanes) e.done.push({key: l.key, at: now});
+  for (const q of e.queue) e.done.push({key: q.key, at: now});
+  e.lanes = {};
+  e.queue = [];
+  e.swept = {at: now, n: (e.swept?.n ?? 0) + n};
+  delete e.sweep;
 }
 
 /**
@@ -249,7 +271,7 @@ function useBoost(e: Edit4, lanes: number, now: number, ms: number): void {
 
 /**
  * **取引の頭の片付け**（部品の `settle`）。終わる時刻を過ぎた枠を、時刻の順に、できた分へ移して列の先頭を
- * その時刻に入れる（ログアウト中も進む）。空いた枠に列の先頭を入れ、付せんの印を特典に換え、
+ * その時刻に入れる（ログアウト中も進む）。空いた枠に列の先頭を入れ、付せんの印を特典に換えて使い、
  * 進める分を当てる。書類が変わったら true。
  * @param {Life4} s 書類（書き換える）
  * @param {number} lanes 枠の数
@@ -273,6 +295,7 @@ export function settleEdit(s: Life4, lanes: number, now: number): boolean {
     if (!e.lanes[laneId(n)]) fill(e, laneId(n), now, ms);
   }
   takeTips(e, now);
+  useSweep(e, now);
   useBoost(e, lanes, now, ms);
   if (JSON.stringify(e) === before) return false;
   s.edit = e;
@@ -376,6 +399,7 @@ export function takeEdit(s: Life4): Taken4 | {why: string} {
   }
   const n = e.done.length;
   e.done = [];
+  delete e.swept;
   s.edit = e;
   s.coins = (Number(s.coins) || 0) + coins;
   return {n, coins,
@@ -383,7 +407,7 @@ export function takeEdit(s: Life4): Taken4 | {why: string} {
 }
 
 /**
- * **進める**（時間短縮・付せんの特典の入口。V-B08-9・V-D06-6）。進める分に足して当てる。報酬は変えない。
+ * **進める**（時間短縮の入口。V-B08-9・V-D06-6）。進める分に足して当てる。報酬は変えない。
  * @param {Life4} s 書類（書き換える）
  * @param {number} ms 進める時間
  * @param {number} lanes 枠の数
@@ -457,8 +481,12 @@ export type EditView4 = {
   media: (MediaLine4 & {n: number; coins: number; direct: number})[];
   /** 進める分の残り（分） */
   boostMin: number;
-  /** 付せんの特典（今日付いた件数・1日の件数・1件で早まる分） */
-  tip: {today: number; perDay: number; min: number};
+  /**
+   * 付せんの特典（今日付いた回数・1日の回数・まだ使っていない1回があるか・特典で仕上がって受け取っていない
+   * 分の時刻と本数）
+   */
+  tip: {today: number; perDay: number; held: boolean;
+    swept: {at: number; n: number} | null};
 };
 
 /**
@@ -543,6 +571,7 @@ export function editView(s: Life4, world: World4, now: number): EditView4 {
     media,
     boostMin: (Number(e.boost) || 0) / 60_000,
     tip: {today: e.tip && e.tip.day === day4(now) ? e.tip.n : 0,
-      perDay: t.perDay, min: t.editMin},
+      perDay: t.perDay, held: !!e.sweep,
+      swept: e.swept ? {at: e.swept.at, n: e.swept.n} : null},
   };
 }

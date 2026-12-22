@@ -5804,6 +5804,94 @@
    "scale": 0.489
   }
  },
+ "rare-bananacake": {
+  "job": "rare-bananacake",
+  "v": 1,
+  "prompt_sha": "7b03494dad",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2adca7-9db0-83ee-8def-28d9114befd4",
+  "drawn": "2026-12-22",
+  "step": 40,
+  "thread": "s40-rare-boza",
+  "refs": [
+   "ref-rare-strawberry-yogurt-rare-strawberry-yogurt-386d832d.png",
+   "ref-rare-carousel-rare-carousel-0b5d9598.png"
+  ],
+  "file": "/game/item/rare-bananacake.webp",
+  "w": 360,
+  "h": 426,
+  "anchor": [
+   0.49,
+   0.979
+  ],
+  "cutout": false,
+  "specks_dropped": 40,
+  "obj_h_raw": 1169,
+  "need_h": 320.0,
+  "scale": 0.3492,
+  "bytes": 15662,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1169px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 42px（物の 0.01%。湯気・煙なら目で見る）・白い縁 0/4538（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 15.3KB / 見込み 29.3KB ×1.5 = 43.9KB"
+   }
+  }
+ },
+ "rare-boza": {
+  "job": "rare-boza",
+  "v": 1,
+  "prompt_sha": "ee55842157",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2adca7-9db0-83ee-8def-28d9114befd4",
+  "drawn": "2026-12-22",
+  "step": 40,
+  "thread": "s40-rare-boza",
+  "refs": [
+   "ref-rare-strawberry-yogurt-rare-strawberry-yogurt-386d832d.png",
+   "ref-rare-carousel-rare-carousel-0b5d9598.png"
+  ],
+  "file": "/game/item/rare-boza.webp",
+  "w": 360,
+  "h": 417,
+  "anchor": [
+   0.768,
+   0.976
+  ],
+  "cutout": false,
+  "specks_dropped": 8,
+  "obj_h_raw": 1081,
+  "need_h": 320.0,
+  "scale": 0.3681,
+  "bytes": 14802,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1081px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 2px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/5181（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 14.5KB / 見込み 29.3KB ×1.5 = 43.9KB"
+   }
+  }
+ },
  "rare-carousel": {
   "job": "rare-carousel",
   "v": 1,
@@ -5892,6 +5980,50 @@
    }
   }
  },
+ "rare-donabe": {
+  "job": "rare-donabe",
+  "v": 1,
+  "prompt_sha": "0f692c1db1",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2adca7-9db0-83ee-8def-28d9114befd4",
+  "drawn": "2026-12-22",
+  "step": 40,
+  "thread": "s40-rare-boza",
+  "refs": [
+   "ref-rare-strawberry-yogurt-rare-strawberry-yogurt-386d832d.png",
+   "ref-rare-carousel-rare-carousel-0b5d9598.png"
+  ],
+  "file": "/game/item/rare-donabe.webp",
+  "w": 360,
+  "h": 254,
+  "anchor": [
+   0.49,
+   0.969
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 847,
+  "need_h": 320.0,
+  "scale": 0.2824,
+  "bytes": 14240,
+  "shadow": {
+   "px": 2,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 847px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 58px（物の 0.01%。湯気・煙なら目で見る）・白い縁 0/4726（0.00%）・穴 2（5518px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 13.9KB / 見込み 29.3KB ×1.5 = 43.9KB"
+   }
+  }
+ },
  "rare-dragon-shaver": {
   "job": "rare-dragon-shaver",
   "v": 1,
@@ -5936,6 +6068,50 @@
    }
   }
  },
+ "rare-ferriswheel": {
+  "job": "rare-ferriswheel",
+  "v": 1,
+  "prompt_sha": "d75998b0b2",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2adca7-9db0-83ee-8def-28d9114befd4",
+  "drawn": "2026-12-22",
+  "step": 40,
+  "thread": "s40-rare-boza",
+  "refs": [
+   "ref-rare-strawberry-yogurt-rare-strawberry-yogurt-386d832d.png",
+   "ref-rare-carousel-rare-carousel-0b5d9598.png"
+  ],
+  "file": "/game/item/rare-ferriswheel.webp",
+  "w": 360,
+  "h": 433,
+  "anchor": [
+   0.494,
+   0.979
+  ],
+  "cutout": false,
+  "specks_dropped": 313,
+  "obj_h_raw": 1146,
+  "need_h": 320.0,
+  "scale": 0.3622,
+  "bytes": 29130,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1146px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 436px（物の 0.07%。湯気・煙なら目で見る）・白い縁 0/13792（0.00%）・穴 22（130124px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 28.4KB / 見込み 29.3KB ×1.5 = 43.9KB"
+   }
+  }
+ },
  "rare-gear": {
   "job": "rare-gear",
   "v": 1,
@@ -5977,6 +6153,50 @@
    "A12": {
     "ok": true,
     "value": "webp 19.2KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
+ "rare-kutsu": {
+  "job": "rare-kutsu",
+  "v": 1,
+  "prompt_sha": "bea0d3f5f1",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2adca7-9db0-83ee-8def-28d9114befd4",
+  "drawn": "2026-12-22",
+  "step": 40,
+  "thread": "s40-rare-boza",
+  "refs": [
+   "ref-rare-strawberry-yogurt-rare-strawberry-yogurt-386d832d.png",
+   "ref-rare-carousel-rare-carousel-0b5d9598.png"
+  ],
+  "file": "/game/item/rare-kutsu.webp",
+  "w": 360,
+  "h": 311,
+  "anchor": [
+   0.279,
+   0.974
+  ],
+  "cutout": false,
+  "specks_dropped": 11,
+  "obj_h_raw": 996,
+  "need_h": 320.0,
+  "scale": 0.297,
+  "bytes": 14842,
+  "shadow": {
+   "px": 2,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 996px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 69px（物の 0.01%。湯気・煙なら目で見る）・白い縁 0/6182（0.00%）・穴 1（716px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 14.5KB / 見込み 29.3KB ×1.5 = 43.9KB"
    }
   }
  },

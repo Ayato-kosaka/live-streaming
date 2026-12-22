@@ -1490,6 +1490,19 @@
 }
 
 
+/* 島のくらしの特典が付いたときの1行（`Notes.tsx` の `perk`）。貼った紙のすぐ下に出る */
+.nt-perk {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: var(--bw-1) solid var(--frame);
+  border-radius: var(--r-md, 16px);
+  background: #fff7d6;
+}
+.nt-perk > span { font-size: var(--fs-note); font-weight: 800; line-height: 1.7; color: var(--ink); }
+
 /* =========================================================
    12. 付箋に貼る絵（2026-10-08。`components/live/NotePic.tsx`）
    あやとの言葉:「付箋に画像も貼れるようにしてほしくて。

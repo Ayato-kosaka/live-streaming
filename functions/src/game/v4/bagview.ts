@@ -24,6 +24,7 @@ import {
   CITIES4,
   CITY_FOODS4,
   NEW_RARES4,
+  RARE_LINE4,
   RARE_SRC4,
   type StreamSrc4,
 } from "./content4";
@@ -56,8 +57,8 @@ export type BagItem4 = {
   media?: MediaRef4;
   /** 珍品の絵の鍵（`site/public/game/art.json` の鍵。まだ描いていなければ null） */
   rareArt?: string | null;
-  /** どこで手に入れたか（都市の名前と、元の配信） */
-  from?: {city?: string; src?: StreamSrc4};
+  /** どこで手に入れたか（都市の名前と、元の配信。珍品はそこであったことの1行も） */
+  from?: {city?: string; src?: StreamSrc4; line?: string};
   /** 「手に持つ」で着せ替えに渡す図鑑の鍵（手に持てる品だけ） */
   hold?: string;
 };
@@ -99,15 +100,19 @@ function foodFrom(food: string): {city?: string; src?: StreamSrc4} | null {
 }
 
 /**
- * 珍品が出る都市と、元の配信。
+ * 珍品が出る都市と、元の配信と、そこであったことの1行（V-E04-3）。
  * @param {string} id 珍品
  * @return {object} 出どころ
  */
-function rareFrom(id: string): {city?: string; src?: StreamSrc4} {
+function rareFrom(
+  id: string,
+): {city?: string; src?: StreamSrc4; line?: string} {
   const city = CITIES4.find((c) => c.rares.includes(id));
-  const src = NEW_RARES4.find((r) => r.id === id)?.src ?? RARE_SRC4[id] ??
-    city?.src;
-  return {...(city ? {city: city.name} : {}), ...(src ? {src} : {})};
+  const add = NEW_RARES4.find((r) => r.id === id);
+  const src = add?.src ?? RARE_SRC4[id] ?? city?.src;
+  const line = add?.line ?? RARE_LINE4[id];
+  return {...(city ? {city: city.name} : {}), ...(src ? {src} : {}),
+    ...(line ? {line} : {})};
 }
 
 /**
