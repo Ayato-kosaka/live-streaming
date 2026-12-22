@@ -226,7 +226,7 @@ export type Game4Hook = {
   hideAction: (on: boolean) => void;
   /** 着いたことにする（描き手の `onArrive` と同じ口。`folk:<住人>` で立ち話が始まる。歩ける島の見張り `islewalk.mjs` が使う） */
   arrive: (id: string) => void;
-  /** 島にいる住人の絵の鍵 */
+  /** 島にいる住人のうち、「話す」で話せる人の絵の鍵（物語の先生は自分の言葉を持たない。`hasWords`） */
   folkIcons: () => string[];
 };
 
@@ -1226,7 +1226,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       route: (to) => routeTo(to),
       hideAction: (on) => setActionHidden(on),
       arrive: (id) => arrive.current(id),
-      folkIcons: () => roster.map((f) => f.icon),
+      folkIcons: () => roster.map((f) => f.icon).filter(hasWords),
     };
     return () => {
       delete w.__game4;
