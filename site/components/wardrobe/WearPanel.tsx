@@ -62,10 +62,12 @@ export type WearPanelProps = {
   /** ログインしていない人に、ログインの1押しを出すか（島のくらしの中は false。ADR 0051 決定3。既定 true） */
   signIn?: boolean;
   /**
-   * 島を歩く姿（キャラクターの id。あやとの姿なら null）。島のくらしの入口だけが渡し、着せ替えの対象をこの値に合わせる
-   * （`self.ts` の `wearSelfOf`）。`/me`・`/tip` は渡さない（棚だけで決める）
+   * 自分のキャラクター（id。居なければ null）。どの入口も `useSelfChar.ts` の1つの引き方で決めて渡し、着せ替えの対象を
+   * この値に合わせる（`self.ts` の `wearSelfOf`）。渡さなければ棚だけで決める
    */
   self?: string | null;
+  /** 自分のキャラクターがまだ決まっていないか */
+  selfWait?: boolean;
 };
 
 type Tab = "look" | "hold" | "pet";
@@ -131,15 +133,17 @@ function SignedOutLine() {
 /** 棚の読み（読みに行かない人は「キャラクターが無い」と同じ） */
 const shelfOf = (shelf: ShelfHook | null): MyShelf => shelf?.s ?? { st: "none" };
 
-function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self }: WearPanelProps) {
+function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, selfWait }: WearPanelProps) {
   const s = shelfOf(shelf);
-  /* 対象は、島を歩く姿と同じ値から決める（棚で引けない人も、歩いている自分のキャラクターに着せる。`self.ts`） */
-  const target = wearSelfOf(s, self);
-  const outfits = target.kind === "shelf" && s.st === "ok" ? s.w.outfits : [];
+  /* 対象は、島を歩く姿と同じ値から決める（棚で引けない人・棚に絵の無い人も、自分のキャラクターに着せる。`self.ts`） */
+  const all = s.st === "ok" ? s.w.outfits : [];
+  const pics = all.filter((o) => !!outfitPic(o, 640));
+  const target = wearSelfOf(s.st === "ok" ? { st: "ok", who: s.who, pics: pics.length } : s, self, selfWait);
   const walker = target.kind === "char" ? target.id : null;
-  const hasChar = !!walker || outfits.length > 0;
-  const worn = target.kind === "shelf" && s.st === "ok" ? (outfits.find((o) => o.id === s.w.wearing.outfit) ?? outfits[0] ?? null) : null;
-  const body = walker ? charImg(walker, 640) : (worn && outfitPic(worn, 640)) || AYATO_SRC;
+  const hasChar = !!walker || target.kind === "shelf";
+  const worn = target.kind === "shelf" && s.st === "ok" ? (pics.find((o) => o.id === s.w.wearing.outfit) ?? pics[0]) : null;
+  /* 決まるまでは何も描かない（あやとの姿を先に出すと、決まった瞬間に別の人へ替わる） */
+  const body = target.kind === "wait" ? null : walker ? charImg(walker, 640) : (worn && outfitPic(worn, 640)) || AYATO_SRC;
   const miniBody = walker ? charImg(walker, 256) : (worn && outfitPic(worn, 256)) || body;
 
   const live = game === "ok" && !!view;
@@ -244,7 +248,7 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self }: W
   };
   const nudge = (dx: number, dy: number) => change({ ...latest.current, x: clampWear("x", latest.current.x + dx), y: clampWear("y", latest.current.y + dy) });
 
-  const mini = hasChar ? { body: miniBody, name: name ?? null } : null;
+  const mini = hasChar && miniBody ? { body: miniBody, name: name ?? null } : null;
 
   return (
     <div className="wd">
@@ -338,9 +342,9 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self }: W
 /** 姿の札: キャラクターの棚。1枚の人にも「いまの姿」として。キャラクターの無い人は、あやとの姿 */
 function Looks({ shelf, hasChar, target }: { shelf: ShelfHook | null; hasChar: boolean; target: WearSelf }) {
   const s = shelfOf(shelf);
-  /* 棚で引けないが、島を自分のキャラクターで歩いている人: その1枚を「いまの姿」として（着替えの棚は出さない） */
+  /* 棚で引けない人・棚に絵の無い人: 自分のキャラクターの1枚を「いまの姿」として（着替えの棚は出さない） */
   if (target.kind === "char") return <OneLook src={charImg(target.id, 256)} />;
-  if (s.st === "wait") {
+  if (target.kind === "wait" || s.st === "wait") {
     return (
       <ul className="wd-looks" aria-busy="true">
         <li>
@@ -452,7 +456,8 @@ function Stage({
   onMoveEnd,
   onNudge,
 }: {
-  body: string;
+  /** 体の絵。まだ決まらないあいだは null */
+  body: string | null;
   carry: ReturnType<typeof carryAt>;
   pet: string | null;
   mini: { body: string; name: string | null } | null;
@@ -526,7 +531,8 @@ function Stage({
         aria-hidden={movable ? undefined : true}
       >
         <span className="wd-floor" aria-hidden="true" />
-        {w > 0 ? <Dressed body={body} carry={carry} pet={pet} width={w} height={STAGE_H} area={area} mode="stage" frame={frame} cue={movable} /> : null}
+        {!body ? <p className="wd-line wd-wait">読み込んでいます…</p> : null}
+        {body && w > 0 ? <Dressed body={body} carry={carry} pet={pet} width={w} height={STAGE_H} area={area} mode="stage" frame={frame} cue={movable} /> : null}
       </div>
       {mini ? (
         <figure className="wd-mini">

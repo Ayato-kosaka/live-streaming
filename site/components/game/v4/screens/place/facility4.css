@@ -111,6 +111,7 @@
 .pl4-pick-t { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
 .pl4-pick-t > b { overflow: hidden; font-size: 17px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
 .pl4-pick-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; font-weight: 700; }
+.pl4-got { color: var(--u4-main); font-weight: 900; }
 .pl4-pick-do { display: flex; flex: none; gap: 6px; }
 .pl4-pick-do .u4-btn { padding: 0 16px; }
 
@@ -432,3 +433,10 @@
 .pl4-shelf { display: contents; }
 .pl4-shelf[data-shelf="dish"] .u4-grid img,
 .pl4-shelf[data-shelf="dish"] .pl4-pick-art img { aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+
+/* レシピ屋の「買ったもの」（棚の上）と、受け取った料理の札 */
+.pl4-mine { margin-bottom: 6px; }
+.pl4-mine .pl4-bought:first-of-type { margin-top: 0; }
+.pl4-bought-tag.is-got { background: var(--u4-done); color: var(--u4-done-ink); }
+/* 配信の写真の料理は、角丸の正方形に切りそろえる */
+.pl4-pick-art img:is([src^="/guide/"], [src^="/travel/"]) { aspect-ratio: 1; object-fit: cover; border-radius: 12px; }

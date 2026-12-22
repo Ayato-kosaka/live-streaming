@@ -10,7 +10,7 @@
  *  1. pure     買って受け取る前のレシピ・行き先が、買った順に、次にすること（台本の字。話す・待つ〈残りの時間つき〉・受け取る）と
  *              出る。受け取った（終えた）ものは出ない。ほかの種類（料理・名所）は混ざらない
  *  2. same     何も買っていない人: 準備中の中身は0で、行の部品は何も描かない（板は今と同じ）
- *  3. shop     レシピ屋の板が、レシピと行き先の棚の下に準備中の行を出す
+ *  3. shop     レシピ屋の板が、いちばん上の「買ったもの」に、準備中の行を出す
  *  4. kitchen  台所の板が、作る料理の下に準備中のレシピを出す（もう持っているレシピは入れない）。準備中があるあいだ
  *              「レシピ屋で、レシピを買ってみよう」を出さない
  *  5. station  乗り場の板が、行き先の下に準備中の行き先を出し、その都市の影絵を押すと「レシピ屋で行き先を買うと行けます」で
@@ -54,7 +54,7 @@ const CONTROLS = [
   /* 準備中が無くても、空の一覧を描く */
   ["same-empty", "same", "facility4.tsx", "  if (!rows.length) return null;\n", ""],
   /* レシピ屋が準備中の行を出さない */
-  ["shop-unwired", "shop", "RecipeShop4.tsx", "<Bought4 rows={bought[s.kind]}", "<Bought4 rows={[]}"],
+  ["shop-unwired", "shop", "RecipeShop4.tsx", "<Bought4 key={s.kind} rows={bought[s.kind]}", "<Bought4 key={s.kind} rows={[]}"],
   ["shop-trip", "shop", "RecipeShop4.tsx", 'trip: boughtOf(view.story, "trip", now)', 'trip: boughtOf(null, "trip", now)'],
   /* 台所が準備中のレシピを出さない・持っているレシピも準備中に出す・準備中なのに「買ってみよう」を出す */
   ["kitchen-unwired", "kitchen", "Kitchen4.tsx", '<Bought4 rows={bought} label="作る料理（準備中）" />', ""],
@@ -174,7 +174,7 @@ function check(m, text) {
   /* 3. shop */
   {
     const s = stripComments(text["RecipeShop4.tsx"]);
-    ok("shop", s.includes("<Bought4 rows={bought[s.kind]}"), "レシピ屋の棚の下に、準備中の行が無い");
+    ok("shop", s.includes("<Bought4 key={s.kind} rows={bought[s.kind]}"), "レシピ屋の「買ったもの」に、準備中の行が無い");
     ok("shop", s.includes('recipe: boughtOf(view.story, "recipe", now') && s.includes('trip: boughtOf(view.story, "trip", now)'), "レシピ屋が、準備中のレシピ・行き先を読んでいない");
   }
 

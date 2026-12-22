@@ -102,6 +102,8 @@ export type WearScreenProps4 = {
    * （歩いているのは自分のキャラクターなのに、着せ替えがあやとの姿、を起こさない。`components/wardrobe/self.ts`）
    */
   self?: string | null;
+  /** 歩く姿がまだ決まっていないか（決まるまで、着せ替えはあやとの姿を見せない） */
+  selfWait?: boolean;
 };
 
 /*

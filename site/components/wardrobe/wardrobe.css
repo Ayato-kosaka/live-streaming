@@ -267,3 +267,5 @@ span.wd-look { cursor: default; }
 .wd-door-t i { font-style: normal; font-size: 16px; font-weight: 700; color: var(--ink-2, #7a5a2a); }
 .wd-door-t i > span { display: inline-block; }
 .wd-door-go { flex: none; font-size: 20px; font-weight: 900; }
+/* 姿がまだ決まらないあいだの1行（見本の箱の真ん中） */
+.wd-wait { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; }

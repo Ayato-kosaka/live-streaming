@@ -372,7 +372,10 @@
 /* 話し手の名札は、話す1行と同じ 16px（VU-1。12/14 の所見で 13px だった）。色と太さで分ける */
 .dl5-line b { margin-right: 6px; color: var(--u4-head); font-size: 16px; font-weight: 900; }
 .dl5-art { justify-self: center; width: 36px; height: 36px; object-fit: contain; }
-.dl5-what { font-size: 16px; font-weight: 800; }
+.dl5-what { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 16px; font-weight: 800; }
+/* 見た目は 34px（5件が1画面に収まる背を変えない）。押せる所は上下に 5px 広げて 44px */
+.dl5-go { position: relative; flex: none; min-height: 34px; padding: 0 14px; font-size: 14px; }
+.dl5-go::after { content: ""; position: absolute; inset: -5px -4px; }
 .dl5-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; min-height: 28px; }
 .dl5-prog { flex: 1 1 auto; min-width: 0; }
 .dl5-reward { display: inline-flex; gap: 10px; flex: none; font-size: 16px; font-weight: 900; color: var(--u4-main); }
@@ -398,11 +401,12 @@
   font-weight: 800;
   cursor: pointer;
 }
-.bg5-big { display: grid; place-items: center; width: 200px; height: 200px; border-radius: 24px; background: var(--u4-ground-2); }
-.bg5-big > img { width: 168px; height: 168px; object-fit: contain; }
+.bg5-big { display: grid; place-items: center; width: 168px; height: 168px; border-radius: 24px; background: var(--u4-ground-2); }
+.bg5-big > img { width: 140px; height: 140px; object-fit: contain; }
 .bg5-name { margin: 4px 0 0; color: var(--u4-ink); font-size: 20px; font-weight: 900; }
 .bg5-meta { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 17px; font-weight: 800; }
 .bg5-from { margin: 0; color: var(--u4-ink); font-size: 16px; text-align: center; text-wrap: balance; }
+.bg5-verbs > .bg5-from { flex: 1 0 100%; }
 .bg5-verbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 8px 0 4px; }
 
 /* ---------------------------------------------------------------- 行き方（`Route4.tsx`） */
@@ -435,3 +439,6 @@
 .rt5-art > img { max-width: 96px; max-height: 68px; width: auto; height: auto; object-fit: contain; }
 .rt5-place b { font-weight: 800; line-height: 1.3; word-break: keep-all; }
 .rt5-hobby { position: absolute; top: 6px; right: 6px; }
+.rt5-sub { font-size: 13px; font-weight: 700; line-height: 1.3; }
+.rt5-n { position: absolute; top: 8px; left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--u4-ground-2); color: var(--u4-ink); font-size: 13px; font-weight: 900; }
+.rt5-n.is-open { background: var(--u4-done); color: var(--u4-done-ink); }

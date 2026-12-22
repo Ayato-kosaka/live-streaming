@@ -706,6 +706,38 @@ add("GM-12 同じ通りの空いた席に、同じ料理を並べない（2席�
   return true;
 });
 
+add("GM-13 受け取って、まだ食べていない料理は、その街の通りの空いた席にかならず出て、入れる。画面に返す `dishes` は、持っている料理ごとに通り・食べたか・いま出ている席か空く時刻を持つ（珍しい料理〈ムサカ〉を買って物語を終えても、抽選で出ないままだった。利用者の付箋 2026-12-22）", (env) => {
+  const {go} = env;
+  const rare = Object.keys(go.RARITY4).filter((id) => go.RARITY4[id] === "rare");
+  let entered = 0;
+  for (const id of rare) {
+    for (let i = 0; i < 30; i++) {
+      const c = ctx({uid: `uidSELFTESTFRESH${String(i).padStart(12, "0")}`});
+      const s = quiet(env, c);
+      s.xp = {...s.xp, gourmet: xpFor(env.K, 10)};
+      /* ほかの料理は食べたことがあり、この1つだけがまだ */
+      s.dex = {...s.dex};
+      for (const x of go.ownedDishes4(s)) if (x !== id) s.dex[`o:${x}`] = {at: T0, n: 1};
+      delete s.dex[`o:${id}`];
+      if (!go.ownedDishes4(s).has(id) || go.poolOf(go.streetOf(go.dishOf(id)), go.gourmetLevel(s)).every((p) => p.d.id !== id)) continue;
+      const v = view(env, s, c);
+      const row = v.dishes.find((d) => d.id === id);
+      const st = v.streets.find((x) => x.id === row?.street);
+      need(row && !row.eaten && row.streetName === st?.name, `${id}: 持っている料理の一覧に無い（${JSON.stringify(row)}）`);
+      need(row.seat !== null && st.seats[row.seat].dish?.id === id, `${id}: 受け取ったのに、どの席にも出ない`);
+      if (i === 0) {
+        const e = act(env, s, enterBody({street: st.id, seat: row.seat, dish: st.seats[row.seat].dish}, {dish: id}), c);
+        need(e.ok && planIn(e.s).dish === id, `${id}: 一覧の席に入れない（${e.why}）`);
+        const w = view(env, e.s, c).dishes.find((d) => d.id === id);
+        need(w.seat === null || w.seat !== row.seat, `${id}: 使った席に、まだ出ていると言う`);
+        entered++;
+      }
+    }
+  }
+  need(entered > 0, "見本の前提: 珍しい料理に入れる人がいない");
+  return true;
+});
+
 /* ---------------- 食事のクイズ（12.2） ---------------- */
 
 add("QZ-0 サーバーの在庫は、島の画面の在庫（quizStock.ts）と1字も違わない。写しの道具の --check が通る（在庫を2か所に手で写さない）", (env) => {
@@ -1145,9 +1177,12 @@ const breaks = {
   "gm-samedish": {why: "同じ通りの席の料理を、先の席に出た料理と重なっても引き直さない",
     patches: B("game/v4/gourmet", "if (!taken.has(first.id))\n        return first;", "return first;"),
     red: ["GM-12"]},
+  "gm-fresh": {why: "直す前: 受け取ったばかりの料理を先に出さない（珍しい料理が抽選で出ない）",
+    patches: B("game/v4/gourmet", "const first = news.some((x) => !taken.has(x.d.id)) ? news : pool;", "const first = pool;"),
+    red: ["GM-13"]},
   "gm-unlock": {why: "習熟度で開く希少度（K-37 の unlockLv）を見ない",
     patches: B("game/v4/gourmet", "if (lv < g.unlockLv[rarity])\n        return 0;", ""),
-    red: ["GM-4", "SIM-2"]},
+    red: ["GM-4", "GM-7", "SIM-2"]},
   "gm-fee": {why: "入店でコインを取る",
     patches: B("game/v4/gourmet", "const l = (0, bag_1.localOf)(s, island);", "s.coins -= 10; const l = (0, bag_1.localOf)(s, island);"),
     red: ["GM-5"]},

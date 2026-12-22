@@ -412,7 +412,8 @@ add("BF-4 なに食べよは美食家のバフで、K-20 回の入店のぶん�
     const seat = gview(env, m.s, c).streets.find((x) => x.id === m.where.street).seats[m.where.seat];
     if (i < uses) {
       need(used === now - seatMs(K), `${i + 1} 回目: 席を「戻る時間ぶん前に使った」と書かない`);
-      const next = go.streetDishes(ISL, ME, st, m.s.local[ISL].seats[m.where.street], lv, now)[m.where.seat];
+      const next = go.streetDishes(ISL, ME, st, m.s.local[ISL].seats[m.where.street], lv, now,
+        go.ownedDishes4(m.s), go.freshDishes4(m.s))[m.where.seat];
       need(seat.free && seat.backAt === null && seat.dish?.id === next.id,
         `${i + 1} 回目: 使った席がすぐ次の店で埋まらない`);
       need((m.s.buffs.nanitabeyo?.left ?? 0) === uses - i - 1, `${i + 1} 回目のあとの残りが違う`);
@@ -546,7 +547,7 @@ add("SH-1 売店は食材とアプリのバフを売り、食材・料理・動�
   const v = view(env, s);
   need(same(v.foods.map((f) => f.food).sort(), [...new Set(basic)].sort()), "売店に並ぶ食材が基本の食材と違う");
   need(v.foods.every((f) => f.price === K["K-57"].sale.basic), "食材の値段が K-57 の販売値と違う");
-  need(v.bought.cap === K["K-57"].saleCapPerDay && v.sold.cap === K["K-57"].buybackCapPerDay, "1日の上限が K-57 と違う");
+  need(K["K-57"].saleCapPerDay === undefined && K["K-57"].buybackCapPerDay === undefined, "K-57 に1日の上限が残っている（決定の記録 0106 の続き）");
   let n = 0;
   for (const f of v.foods) {
     const before = s.coins;
@@ -599,7 +600,7 @@ add("SH-2 動画素材は売店で安く直接売れ、編集に回したほう�
   return true;
 });
 
-add("SH-3 売店で買った食材で作って売るだけでは儲からない: 全レシピ×全星で料理の買い取り値 ≦ 材料の販売値。同じ品の買い取り値 ≦ 販売値、市場のいちばん低い段 ≧ 買い取り値、1日の上限で止まる（V-B07-3・V-B09-3）", (env) => {
+add("SH-3 売店で買った食材で作って売るだけでは儲からない: 全レシピ×全星で料理の買い取り値 ≦ 材料の販売値。同じ品の買い取り値 ≦ 販売値、市場のいちばん低い段 ≧ 買い取り値。1日に何個でも買える（V-B07-3・V-B09-3）", (env) => {
   const K = env.K;
   const {ck, sh, pc} = env;
   /* 同じ品の買い取り値は販売値を超えない */
@@ -625,20 +626,14 @@ add("SH-3 売店で買った食材で作って売るだけでは儲からない:
   need(closed > 0 && needsTrip > 0, `見本の前提が崩れた（売店の材料だけのレシピ ${closed}・旅の素材が要るレシピ ${needsTrip}）`);
   /* 市場のいちばん低い段は、売店の買い取り値を下回らない（K-58 は買い取り値の倍率） */
   need(Math.min(...K["K-58"].tiers) >= 1, "市場のいちばん低い段が、売店の買い取り値を下回る");
-  /* 1日の上限: 販売は買った食材の数、買い取りは受け取ったコイン */
-  const cap = K["K-57"].saleCapPerDay;
-  need(cap > 0 && K["K-57"].buybackCapPerDay > 0, "1日の上限が無い");
-  const s = quiet(env, {coins: 100_000});
-  const fit = act(env, s, buy("m:flour", cap));
-  need(fit.ok && fit.s.stall.n === cap, "上限ちょうどまで買えない");
-  const over = act(env, fit.s, buy("m:flour", 1));
-  need(!over.ok && over.why === "limit" && !over.write, `1日の上限を超えて買えた（${over.why}）`);
-  const next = ctx({now: T0 + DAY});
-  const tmr = act(env, me(env, fit.s, next), buy("m:flour", 1), next);
-  need(tmr.ok && tmr.s.stall.n === 1, "日が替わっても上限が戻らない");
-  /* バフは食材の上限に数えない（売れないので輪にならない） */
-  const bb = act(env, fit.s, buy("b:spelieve", 1));
-  need(bb.ok && bb.s.stall.n === cap, "バフを食材の上限で数えた");
+  /* 1日の上限は無い（決定の記録 0106 の続き。前は1日60個で「今日はおしまい」になった）。輪は値段の差だけで閉じる */
+  let s = quiet(env, {coins: 100_000});
+  for (let i = 0; i < 10; i++) {
+    const r = act(env, s, buy("m:flour", 20));
+    need(r.ok, `1日に ${(i + 1) * 20} 個目の食材が買えない（${r.why}）`);
+    s = r.s;
+  }
+  need(s.stall.n === 200, "買った数の記録が合わない");
   return true;
 });
 
@@ -818,8 +813,8 @@ const breaks = {
   "sh-loop": {why: "基本の食材の販売値を、料理にして売ると儲かる値まで下げる（K-57 を読まず 5 に）",
     patches: B("game/v4/shop", "return typeof p === \"number\" && p > 0 ? p : null;", "return typeof p === \"number\" && p > 0 ? 5 : null;"),
     red: ["SH-1", "SH-3"]},
-  "sh-cap": {why: "売店で買う食材に、1日の上限を置かない",
-    patches: B("game/v4/shop", "if (!app && used + n > k_gen_1.K[\"K-57\"].saleCapPerDay)", "if (false)"),
+  "sh-cap": {why: "直す前: 売店で買う食材を、1日60個で止める",
+    patches: B("game/v4/shop", "const used = boughtToday(s, now);", "const used = boughtToday(s, now); if (!app && used + n > 60) return { why: \"limit\" };"),
     red: ["SH-3"]},
   "sh-regional": {why: "地域の素材も、基本の食材の販売値で売る",
     patches: B("game/v4/shop", "const p = sale[(0, cook_1.foodClass)(food)];", "const p = sale.basic;"),

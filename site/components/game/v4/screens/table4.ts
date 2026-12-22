@@ -128,6 +128,16 @@ export function dailyLook4(type: string, target: string | null): DailyLook4 {
   }
 }
 
+/**
+ * 依頼をしに行く所（行き先の表の id。「行き方」のボタンが道を引く）。依頼の型が増えて表に無ければ null（ボタンを出さない）
+ * @param type 依頼の型
+ * @return 行き先
+ */
+export function dailyPlace4(type: string): string | null {
+  const to: Record<string, string> = { gather: "gather", trip: "busstop", cook: "kitchen", dine: "diner", photo: "tower", edit: "edit", pet: "petshop" };
+  return Object.hasOwn(to, type) ? to[type] : null;
+}
+
 /* ================================================================ 品（VU-31・VU-32） */
 
 export type ItemLook4 = { name: string; art: string | null };

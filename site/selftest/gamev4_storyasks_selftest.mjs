@@ -66,7 +66,7 @@ const CONTROLS = [
   ["mediaonly", "sell", "Store4.tsx", "  const rows = sellRows4(view as View4 & SellIn4)", "  const rows = sellRows4({ shop } as View4 & SellIn4)"],
   ["onlyfood", "sell", "Store4.tsx", "    .filter((x) => !!x.look.art);", "    .filter((x) => !!x.look.art && x.r.kind === \"food\");"],
   ["nosoldline", "sell", "Store4.tsx", "    if (sold) notice({", "    if (sold && sold.coins > 99999) notice({"],
-  ["nocap", "sell", "sell4.ts", "  return row.n > 0 && sold.coins + row.value <= sold.cap;", "  return row.n > 0;"],
+  ["daycap", "sell", "Store4.tsx", "disabled={busy} onClick={() => void act(sellBody4(x.r))}", "disabled={busy || shop.sold.coins >= 300} onClick={() => void act(sellBody4(x.r))}"],
   ["mutesold", "sell", "sell4.ts", '  if (key.startsWith("m:")) return { kind: "food", id: key.slice(2) };\n', ""],
   ["overmenu", "route", "host4.ts", "  return !!routing?.startsWith(BY_MENU) && !asked && drawn === step;", "  return false && !!routing?.startsWith(BY_MENU) && !asked && drawn === step;"],
   ["layerover", "route", "Layer4.tsx", "    if (waits) {", "    if (waits && !a) {"],
@@ -191,8 +191,6 @@ function sellLeg(src, { sell }) {
   }
   const media = sell.sellRows4({ ...v, shop: { media: [{ key: "f:white-stairs:3", kind: "photo", dish: "white-stairs", name: "白い階段", star: 3, n: 1, value: 50 }] } });
   if (!same(media.map((r) => r.kind), ["food", "dish", "media"])) return `素材の行が食材と料理のあとに並ばない（${media.map((r) => r.kind)}）`;
-  if (!sell.canSell4({ n: 1, value: 30 }, { coins: 270, cap: 300 })) return "上限ちょうどまでの1つを売れない";
-  if (sell.canSell4({ n: 1, value: 31 }, { coins: 270, cap: 300 })) return "1日の買い取りの上限を超えて売れる";
   const kinds = ["m:egg", "d:assassins-pasta:2", "v:shopska:1", "f:white-stairs:3"].map((k) => sell.soldOf4(k)?.kind);
   if (!same(kinds, ["food", "dish", "video", "photo"])) return `売った1行の種類が読めない（${kinds}）`;
   const shop = src["Store4.tsx"];
@@ -204,8 +202,8 @@ function sellLeg(src, { sell }) {
     /\bkind\b/.test(rowsDef) ? "売店の画面が、売る行を品の種類で絞る（食材・料理・素材のどれかが並ばない）" : null,
     has(shop, '<ul className="u4-grid" aria-label="売る">', "売店の画面に売る品の格子が無い"),
     has(shop, "{rows.map(({ r, look }) => (", "売店の画面が、売る行を格子に並べない"),
-    has(shop, "const ok = canSell4(x.r, shop.sold);", "売店の画面が、1日の買い取りの上限を見ない"),
-    has(shop, "disabled={busy || !ok} onClick={() => void act(sellBody4(x.r))}", "売店の画面が、選んだ品を押して shop.sell を送らない・上限で押せなくならない"),
+    has(shop, "disabled={busy} onClick={() => void act(sellBody4(x.r))}", "売店の画面が、選んだ品を押して shop.sell を送らない・1日の数で押せなくする（上限は無い。V-X08-7）"),
+    /今日はおしまい|今日の分/.test(shop) ? "売店の画面に、1日の終わりを言う字が残っている" : null,
     /if \(sold\) notice\(\{/.test(shop) ? null : "売ったときの知らせが、品の種類によらず出ない",
   );
 }

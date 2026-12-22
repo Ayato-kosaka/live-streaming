@@ -1055,8 +1055,7 @@ function shopDay(st) {
 }
 
 function sellTo(st, coins, key, hobby) {
-  const s = shopDay(st), cap = v(st.k, "K-57").buybackCapPerDay;
-  if (s.buyback + coins > cap) return false;
+  const s = shopDay(st);
   s.buyback += coins; st.coins += coins; add(st, "in", key, coins);
   if (hobby) st.hobbyCoins[hobby] += coins;
   return true;

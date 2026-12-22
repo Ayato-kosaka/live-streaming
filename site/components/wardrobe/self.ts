@@ -1,33 +1,65 @@
 /**
- * **着せ替えの対象（姿）を、島を歩く姿と同じ1つの値から決める。**（VU-35。2026-12-19 の問い合わせ）
+ * **自分の姿を決める、ただ1つの決まり。**（VU-35。2026-12-19・2026-12-22 の問い合わせ）
  *
- * 島のくらしは、歩く姿を「口の棚（`/me/wardrobe`）で引けたキャラクター、引けなければ住人の名簿をチャンネルで」で決める
- * （`Isle4.tsx` の `charId`）。着せ替えが棚だけを見ていたので、名簿でだけ結ばれている人（キャラクターの書類に
- * `channelId` が無く、名乗りで結ばれた人）は、**島を自分のキャラクターで歩くのに、着せ替えの見本があやとの姿**になり、
- * 持たせた品が自分の姿に付いて見えなかった。島の画面は歩く姿の値（`self`）を渡し、ここで同じ値から対象を決める。
+ * 島を歩く姿・着せ替えの見本・「配信での姿」は、どれもここの2つの式で決める。
  *
- * | `self`（歩く姿） | 棚 | 対象 |
+ * ## 1. 自分のキャラクターは誰か（`selfCharOf`。`useSelfChar.ts` が呼ぶ）
+ *
+ * 口の答え（`GET /me/wardrobe`）→ 住人の名簿（結んだチャンネル）→ この端末で前に引けた答え、の順。
+ * **「引けなかった」と「居ない」を混ぜない。** 前は、口の失敗も、チャンネルがまだ読めていないのも「居ない」に倒し、
+ * 引き直しもしなかったので、キャラクターを持つ人が島でもあやとの姿のままになった。
+ *
+ * ## 2. 着せ替えは何を着せるか（`wearSelfOf`）
+ *
+ * | 棚（`/me/wardrobe`） | 島を歩く姿（`self`） | 対象 |
  * | --- | --- | --- |
- * | 渡されない（`/me`・`/tip`） | 引けた | 棚（いままでどおり） |
- * | 渡されない | 引けない | あやとの姿 |
- * | null（あやとの姿で歩く） | どれでも | あやとの姿 |
- * | キャラクターの id | 同じ id で引けた | 棚（着替えられる） |
- * | キャラクターの id | 引けない・読んでいる・別の id | 歩く姿の1枚（着替えの棚は出さない。棚を引けるのは結んだチャンネルだけ。C-4） |
+ * | 自分のキャラクターで引けて、絵が在る | 同じ人・まだ決まらない・渡されない | 棚（着替えられる） |
+ * | 自分のキャラクターで引けたが、絵が1枚も無い | 同じ | そのキャラクターの1枚（棚に絵を足していないだけで、姿は在る） |
+ * | 引けない・読んでいる・別の人 | キャラクターの id | 歩く姿の1枚 |
+ * | 引けない | まだ決まらない | 待つ（あやとの姿を先に見せない） |
+ * | 引けない | キャラクターが居ない | あやとの姿 |
+ *
+ * 前は「引けたが絵が無い」をあやとの姿にしていた。読み終わるまでは歩く姿（自分のキャラクター）と「配信での姿」が出るので、
+ * 開いた直後に自分のキャラクターが見えて、棚を読み終えた瞬間にあやとへ変わり、「配信での姿」ごと消えていた。
  *
  * 画面と口を知らない関数だけ（自己テスト `site/selftest/gamev4_wearself_selftest.mjs` がそのまま読む）。
  */
 
 /** 着せ替えの対象 */
-export type WearSelf = { kind: "shelf" } | { kind: "char"; id: string } | { kind: "ayato" };
+export type WearSelf = { kind: "shelf" } | { kind: "char"; id: string } | { kind: "ayato" } | { kind: "wait" };
+
+/** 自分のキャラクター。`wait` は、居るとも居ないともまだ言えない */
+export type SelfChar = { id: string | null; wait: boolean };
+
+/** 口に聞いた結果。`undefined` はまだ聞けていない（読んでいる・届かなかった） */
+export type Answer = string | null | undefined;
+
+/**
+ * 自分のキャラクターを決める。
+ * @param answer 口の答え（id・居ない `null`・まだ `undefined`）
+ * @param known 住人の名簿を、結んだチャンネルで引いたもの
+ * @param last この端末で前に引けた答え
+ * @return 自分のキャラクター
+ */
+export function selfCharOf(answer: Answer, known: string | null, last: string | null): SelfChar {
+  if (answer) return { id: answer, wait: false };
+  if (known) return { id: known, wait: false };
+  if (answer === null) return { id: null, wait: false };
+  return { id: last, wait: !last };
+}
 
 /**
  * 着せ替えの対象を決める。
- * @param shelf 棚の読み（`st` が `ok` のとき `who` が棚のキャラクターの id）
- * @param self 島を歩く姿のキャラクターの id（あやとの姿なら null。島の外の入口は渡さない）
+ * @param shelf 棚の読み（`st` が `ok` のとき `who` が棚のキャラクターの id、`pics` が絵の在る枚数）
+ * @param self 島を歩く姿のキャラクターの id（居なければ null。棚だけで決める入口は渡さない）
+ * @param wait 歩く姿がまだ決まっていないか
+ * @return 着せ替えの対象
  */
-export function wearSelfOf(shelf: { st: string; who?: string }, self: string | null | undefined): WearSelf {
-  if (self === undefined) return shelf.st === "ok" ? { kind: "shelf" } : { kind: "ayato" };
-  if (self === null) return { kind: "ayato" };
-  if (shelf.st === "ok" && shelf.who === self) return { kind: "shelf" };
-  return { kind: "char", id: self };
+export function wearSelfOf(shelf: { st: string; who?: string; pics?: number }, self: string | null | undefined, wait = false): WearSelf {
+  if (shelf.st === "ok" && shelf.who && (!self || self === shelf.who)) {
+    return shelf.pics ? { kind: "shelf" } : { kind: "char", id: shelf.who };
+  }
+  if (self) return { kind: "char", id: self };
+  if (wait || (self === undefined && shelf.st === "wait")) return { kind: "wait" };
+  return { kind: "ayato" };
 }

@@ -2,8 +2,8 @@
  * **売店で売れるもの**（V-B07-1「売店は、食材・料理・メディア素材を買い取る」。#1810 の依頼1）。
  *
  * 口の答えの `cook.foods`・`cook.dishes`（買い取り値は、クッキングの板と同じ `parts/cook.ts` の `sellPrice`）と
- * `shop.media` を、売店の板（`ShopBench.tsx`）の行にする。送るのはどれも `shop.sell`（`{key, n}`）で、1日の上限
- * （K-57 の `buybackCapPerDay`）は3つで1つ。物語の第4話の手順「売店で、あまったものを売る」（K-77 の `sellShop`）は、
+ * `shop.media` を、売店の板（`ShopBench.tsx`）の行にする。送るのはどれも `shop.sell`（`{key, n}`）。1日の
+ * 上限は無い（V-X08-7）。物語の第4話の手順「売店で、あまったものを売る」（K-77 の `sellShop`）は、
  * 素材をまだ持っていない時期に来るので、食材と料理が売店で売れないと先へ進めない。
  *
  * 画面とサーバーを知らない純粋な関数だけを置く（自己テスト `gamev4_storyasks_selftest.mjs` が tsc に通して読む）。
@@ -51,16 +51,6 @@ export function sellRows4(v: SellIn4): SellRow4[] {
  */
 export function sellBody4(row: { key: string }): { type: "shop.sell"; key: string; n: number } {
   return { type: "shop.sell", key: row.key, n: 1 };
-}
-
-/**
- * 1つ売れるか（その日の買い取りの上限を超えない）。
- * @param row 行
- * @param sold その日に受け取ったコインと上限
- * @return 売れるなら true
- */
-export function canSell4(row: { n: number; value: number }, sold: { coins: number; cap: number }): boolean {
-  return row.n > 0 && sold.coins + row.value <= sold.cap;
 }
 
 /**

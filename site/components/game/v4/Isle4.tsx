@@ -60,8 +60,8 @@ import { PLACES } from "@/components/island/layout";
 import { rosterOf } from "@/components/island/roster";
 import { MATERIALS, PETS, PLOTS, isPlaced, plotOrder, type IslandState, type MaterialId } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
-import { RESIDENTS } from "@/content/residents";
 import { charImg } from "@/lib/charImg";
+import { useSelfChar } from "@/components/wardrobe/useSelfChar";
 import { realApi } from "../api";
 import { liteLevel, markRunning, watchLost } from "../guard";
 import { holdBack, markDoor } from "../backStack";
@@ -78,7 +78,7 @@ import { sayable, talkLines } from "../talk";
 import { LandmarkSheet } from "../IslandSheet";
 import type { PlayProps } from "../PlayLayer";
 import { realApi4, type Body4, type Hobby4, type Res4, type View4 } from "./api4";
-import { DECK4, EATS4, GATHER4, ISLAND4, PLACES4, districtAt, placeOf, restIntent, restNear, type DistrictId4 } from "./district";
+import { DECK4, EATS4, GATHER4, ISLAND4, PLACES4, districtAt, eatOf4, placeOf, restIntent, restNear, type DistrictId4 } from "./district";
 import { boostLine, boostOf } from "./Boost";
 import Station4 from "./screens/place/Station4";
 import Kitchen4 from "./screens/place/Kitchen4";
@@ -97,14 +97,14 @@ import { holdsOf } from "@/components/wardrobe/model";
 import { WORLD_BOARDS4 } from "./story/tips";
 import { hudVars4 } from "./hud4";
 import Hud4 from "./screens/Hud4";
-import { SPOT_ACT4, TRIP_HOME_ACT4, TRIP_HOME_LINE4, farLine4, tripsHome4 } from "./signs4";
+import { SPOT_ACT4, TRIP_HOME_ACT4, TRIP_HOME_LINE4, eatAct4, farLine4, tripsHome4 } from "./signs4";
 import Level4 from "./screens/Level4";
 import Daily4 from "./screens/Daily4";
 import Bag4 from "./screens/Bag4";
 import Route4 from "./screens/Route4";
 import Eatery4 from "./screens/place/Eatery4";
 import Tower4 from "./screens/place/Tower4";
-import { petHouseOf, towerOf } from "./screens/place/fields4";
+import { eateryOf, petHouseOf, towerOf } from "./screens/place/fields4";
 import PetHouse4 from "./screens/place/PetHouse4";
 import EditRoom4 from "./screens/place/EditRoom4";
 import { nextChange4, replyOf4, why4 } from "./screens/reply4";
@@ -597,24 +597,11 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     up.current.onGuide(null);
   }, []);
 
-  /* 姿: 描いたキャラクターを持つ人は、その姿で歩く（いまの版の層と同じ引き方。口で引けなければ住人の名簿をチャンネルで）。
-     持たない人・ログインしていない人・撮影の台は、あやとの決まった姿 */
-  const [charId, setCharId] = useState<string | null>(null);
+  /* 姿: 描いたキャラクターを持つ人は、その姿で歩く。持たない人・ログインしていない人・撮影の台は、あやとの決まった姿。
+     引き方と、届かなかったときの聞き直しは着せ替えと同じ1つ（`components/wardrobe/useSelfChar.ts`） */
   const uid = mock ? null : (auth.user?.uid ?? null);
-  useEffect(() => {
-    if (!uid) return setCharId(null);
-    let alive = true;
-    void realApi(auth.token)
-      .character()
-      .then((id) => {
-        const known = auth.user?.channelId ? RESIDENTS.find((r) => r.channel === auth.user?.channelId)?.icon : undefined;
-        if (alive) setCharId(id ?? known ?? null);
-      });
-    return () => {
-      alive = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- 引き直すのは人が替わったときだけ
-  }, [uid]);
+  const selfChar = useSelfChar(uid, auth.me?.channelId ?? auth.user?.channelId, () => realApi(auth.token).character());
+  const charId = selfChar.id;
   const look: Look = useMemo(() => (charId ? { kind: "char", id: charId } : { kind: "ayato" }), [charId]);
   useEffect(() => {
     scene.current?.setLook(figureOf(look));
@@ -700,13 +687,21 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /* 足した点（乗り場・展望台・ショート編集所・飲食店街・採集の場所に出ている食材・行き方の行き先） */
   const [goal, setGoal] = useState<{ x: number; y: number } | null>(null);
   const points = view?.gather?.points;
+  /* 空いている飲食店の扉の上に、いま食べられる料理の写真の吹き出しを出す（どの通りにいま入れる店があるかが、島を歩いていて分かる。
+     利用者の付箋 2026-12-22）。店が2軒の通りは、空いている席を順に1軒ずつ */
+  const eats = view ? eateryOf(view) : undefined;
+  const eatKey = eats?.open ? eats.streets.map((s) => `${s.id}=${s.seats.flatMap((x) => (x.free && x.dish ? [x.dish.photo] : [])).join("|")}`).join(";") : "";
   const spots = useMemo<ExtraSpot[]>(() => {
     const out: ExtraSpot[] = [
       { id: "busstop", x: PLACES4.busstop.at[0], y: PLACES4.busstop.at[1], focus: true },
       { id: "tower", x: DECK4[0], y: DECK4[1], focus: true },
       /* ショート編集所の戸口（島の施設からだけ開く全画面。VU-16。島の定義の遊び場に入っていないので、ここで足す） */
       { id: "seedShed", x: PLACES4.edit.at[0], y: PLACES4.edit.at[1], focus: true },
-      ...EATS4.map((e) => ({ id: `eat:${e.district}`, x: e.area.x, y: e.area.y, focus: true })),
+      ...EATS4.flatMap((e) => {
+        const line = eatKey.split(";").find((x) => x.startsWith(`${e.street}=`));
+        const photos = line ? line.slice(e.street.length + 1).split("|").filter(Boolean) : [];
+        return e.doors.map((d, i) => ({ id: d.id, x: d.at[0], y: d.at[1], focus: true, badge: photos[i] ?? null }));
+      }),
     ];
     for (const p of points ?? []) {
       const at = GATHER4[p.kind]?.[p.spot];
@@ -715,7 +710,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     }
     if (goal) out.push({ id: GOAL4, x: goal.x, y: goal.y, focus: false });
     return out;
-  }, [points, goal]);
+  }, [points, goal, eatKey]);
   /** 描き手に引くのを待っている行き先（遊び場の鍵か `goal`。`routeTo` が置き、下の effect が引く） */
   const routeWant = useRef<string | null>(null);
   useEffect(() => {
@@ -887,7 +882,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       if (id.startsWith("g:")) return gatherAt(id);
       if (id.startsWith("eat:")) {
         /* 入った店の前の飲食店街の席を出す（飲食店の画面。VU-60） */
-        eatStreet.current = EATS4.find((e) => `eat:${e.district}` === id)?.street ?? null;
+        eatStreet.current = eatOf4(id)?.street ?? null;
         return needIn("gourmet");
       }
       if (id === "seedShed") {
@@ -995,7 +990,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       const verb = p.verb === "pick" ? "拾う" : p.verb === "dig" ? "掘る" : "揺する";
       return { label: `${foodLabel(p.food, view?.travel?.names?.foods)}を${verb}`, run, tone: "main" };
     }
-    if (id.startsWith("eat:")) return { label: "店に入る", run, tone: "main" };
+    if (id.startsWith("eat:")) return { label: eatAct4(eatOf4(id)?.name ?? PLACES4.diner.name), run, tone: "main" };
     if (id.startsWith("town:")) {
       const place = PLACES.find((p) => `town:${p.id}` === id);
       return place ? { label: `${place.label}へ`, run, tone: "go" } : null;
@@ -1101,7 +1096,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       return;
     }
     if (typeof to === "string") {
-      const spot = PLACE_SPOT[to];
+      const spot = PLACE_SPOT[to] ?? (eatOf4(to) ? to : undefined);
       if (spot) {
         setGoal(null);
         if (scene.current) scene.current.setRoute(spot);
@@ -1308,13 +1303,13 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "daily":
         return (
           <Guard name="デイリー依頼" reset={v}>
-            <Daily4 view={v} onBack={closeSheet} opened={boardApi.act} />
+            <Daily4 view={v} onBack={closeSheet} opened={boardApi.act} onRoute={goRoute} />
           </Guard>
         );
       case "bag":
         return (
           <Guard name="持ち物" reset={v}>
-            <Bag4 view={v} jewels={jewels} busy={busy} onClose={closeSheet} send={send} onHold={holdItem} tab={bagTab.current} />
+            <Bag4 view={v} jewels={jewels} busy={busy} onClose={closeSheet} send={send} onHold={holdItem} onRoute={goRoute} tab={bagTab.current} />
           </Guard>
         );
       case "route":
@@ -1326,7 +1321,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "wear":
         return WearScreen4 ? (
           <Guard name="着せ替え" reset={v}>
-            <WearScreen4 view={v} item={wearItem ?? wearFirst} busy={busy} api={boardApi} close={closeSheet} self={charId} />
+            <WearScreen4 view={v} item={wearItem ?? wearFirst} busy={busy} api={boardApi} close={closeSheet} self={charId} selfWait={selfChar.wait} />
           </Guard>
         ) : null;
       case "store":
@@ -1344,7 +1339,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "recipe":
         return (
           <Guard name="レシピ屋" reset={v}>
-            <RecipeShop4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
+            <RecipeShop4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} onRoute={goRoute} />
           </Guard>
         );
       case "cook":
@@ -1362,7 +1357,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "gourmet":
         return (
           <Guard name="飲食店" reset={v}>
-            <Eatery4 view={v} street={eatStreet.current} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
+            <Eatery4 view={v} street={eatStreet.current} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} onRoute={goRoute} />
           </Guard>
         );
       case "photo":
@@ -1428,7 +1423,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       ? view
         ? boardOf(boardId, view)
         : boardId === "wear" && WearScreen4
-          ? <WearScreen4 view={null} item={null} busy={busy} api={boardApi} close={closeSheet} self={charId} />
+          ? <WearScreen4 view={null} item={null} busy={busy} api={boardApi} close={closeSheet} self={charId} selfWait={selfChar.wait} />
           : <Route4 view={null} onClose={closeSheet} onGo={goRoute} />
       : null;
 

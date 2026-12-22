@@ -116,7 +116,7 @@ const BREAKS = [
   /* 行き先に車道を選ぶ */
   ["roadwalk", "road", "scene", "const room = footDist(nx, ny, me.x, me.y) >= BODY_GAP && !onCarriage(def, nx, ny);", "const room = footDist(nx, ny, me.x, me.y) >= BODY_GAP;"],
   /* 歩道の帯の割合が、地面の描き手と食い違う */
-  ["curb", "road", "layout.ts", "export const SIDEWALK_K = 0.16;", "export const SIDEWALK_K = 0.3;"],
+  ["curb", "road", "layout.ts", "export const SIDEWALK_K = 0.16;", "export const SIDEWALK_K = 0.2;"],
   /* 広場の南西の角の菜園を、乗り場の屋根の後ろ（前の位置）に戻す */
   ["p17", "gather", "v4/island4.ts", 'g("pick", 17, "garden", "tomato", [3200, 1990]),', 'g("pick", 17, "garden", "tomato", [3200, 2075]),'],
   /* 路地の菜園を、街の入口の家（住んでる人の家）の後ろ（前の位置）に戻す */
@@ -144,11 +144,11 @@ const BREAKS = [
   /* 撮影の道具が、住人を配信者の絵で写す */
   ["ayato", "stand", "tour", "await offline(ctx, { stand: true });", "await offline(ctx);"],
   /* たかしを、大通りの車道の上（前の位置。中心線から 7）に戻す */
-  ["npcroad", "npc", "v4/district.ts", "const TAKASHI_AT: XY = [TERMINAL_AT[0] + 117, TERMINAL_AT[1] + 63];", "const TAKASHI_AT: XY = [TERMINAL_AT[0] + 48, TERMINAL_AT[1] + 38];"],
+  ["npcroad", "npc", "v4/district.ts", "const TAKASHI_AT: XY = [TERMINAL_AT[0] + 96, TERMINAL_AT[1] - 8];", "const TAKASHI_AT: XY = [TERMINAL_AT[0] + 96, TERMINAL_AT[1] + 38];"],
   /* 案内鳥を、大通りの車道の上（前の位置。中心線から 33）に戻す */
-  ["npcbird", "npc", "v4/district.ts", "const GUIDE_AT: XY = [TERMINAL_AT[0] + 1, TERMINAL_AT[1] + 81];", "const GUIDE_AT: XY = [TERMINAL_AT[0] + 22, TERMINAL_AT[1] + 82];"],
+  ["npcbird", "npc", "v4/district.ts", "const GUIDE_AT: XY = [LANDING_AT[0] + 1, LANDING_AT[1] + 81];", "const GUIDE_AT: XY = [LANDING_AT[0] + 22, LANDING_AT[1] + 82];"],
   /* 案内鳥を、乗り場の建物の背の後ろ（西。車道ではないが、乗り場の絵に隠れる）に立てる */
-  ["npchide", "npc", "v4/district.ts", "const GUIDE_AT: XY = [TERMINAL_AT[0] + 1, TERMINAL_AT[1] + 81];", "const GUIDE_AT: XY = [TERMINAL_AT[0] - 60, TERMINAL_AT[1] + 81];"],
+  ["npchide", "npc", "v4/district.ts", "const GUIDE_AT: XY = [LANDING_AT[0] + 1, LANDING_AT[1] + 81];", "const GUIDE_AT: XY = [LANDING_AT[0] - 60, LANDING_AT[1] + 81];"],
   /* 矢印の枠の上を、前の 34 に戻す（左上の矢印が帯と「島をながめる」の裏に入る） */
   ["arrowcss", "arrow", "isle4css", "--route-safe-top: calc(var(--h4-st-top) + var(--h4-st-h) + 28px + env(safe-area-inset-top, 0px));", "--route-safe-top: 34px;"],
   /* 描き手が枠の余白を使わない（どのふちからも 34） */
@@ -831,7 +831,7 @@ function check(src, M) {
     if (booths.length !== 2) return `焼き場の店構えが ${booths.length} 軒（2軒のはず）`;
     const bad = readOk("eatery-bazaar");
     if (bad) return bad;
-    const shops = (def.homes ?? []).filter((h) => h.spot === "eat:oldtown");
+    const shops = (def.homes ?? []).filter((h) => h.spot?.startsWith("eat:oldtown"));
     const stands = I4.EAT_FRONTS?.oldtown ?? [];
     const bridge = (def.bridges ?? []).find((b) => b.id === "market-bridge");
     const [signX] = def.market?.sign ?? [];

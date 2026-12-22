@@ -27,6 +27,14 @@ export const SPOT_ACT4: Readonly<Record<string, string>> = {
   seedShed: `${name("edit")}に入る`,
 };
 
+/**
+ * 飲食店の前の決めるボタン（通りの街の名前を含む。「ティラナの店に入る」。前は3つの通りとも「店に入る」で、いまどの通りに
+ * いるのか分からなかった）。通りの名前のままだと「ソフィアとブカレストの通りの店に入る」が縦持ちの操作台に掛かるので、「の通り」は略す
+ * @param street 通りの名前（`EATS4` の `name`）
+ * @return 字
+ */
+export const eatAct4 = (street: string): string => `${street.replace(/の通り$/, "")}の店に入る`;
+
 /** 乗り場の前の決めるボタン（帰ってきた旅があるとき。`Isle4.tsx`） */
 export const TRIP_HOME_ACT4 = `${name("busstop")}で、帰った旅を受け取る`;
 
@@ -68,8 +76,8 @@ const REST_NAME4: Readonly<Record<string, string>> = { "rest-oldtown": "浴場",
 export const FAR_NAME4: Readonly<Record<string, string>> = {
   ...Object.fromEntries(Object.entries(PLACE_SPOT4).map(([id, spot]) => [spot, name(id as PlaceId4)])),
   inn: name("hostel"),
-  /* 飲食店の建物は3つの地区とも料理通り（行き先の表の料理通りは、境目の広場の1か所だけを指す） */
-  ...Object.fromEntries(EATS4.map((e) => [`eat:${e.district}`, name("diner")])),
+  /* 飲食店の建物は通りの名前（飲食店の画面の見出し・行き方・決めるボタンと同じ字） */
+  ...Object.fromEntries(EATS4.flatMap((e) => e.doors.map((d) => [d.id, e.name]))),
   ...REST_NAME4,
 };
 

@@ -29,6 +29,20 @@ export type Dish4 = {
   rarity: "common" | "uncommon" | "rare";
 };
 
+/** 持っている料理1つ（口の `gourmet.dishes`。どの通りの店で食べられるかと、いまの様子） */
+export type OwnDish4 = {
+  id: string;
+  name: string;
+  photo: string;
+  street: string;
+  streetName: string;
+  eaten: boolean;
+  /** いま出ている席（出ていなければ null） */
+  seat: number | null;
+  /** 席がどれも使ったあとなら、次に空く時刻 */
+  backAt: number | null;
+};
+
 /** 1問（口は字だけを返す） */
 export type Ask4 = { i: number; kind: "A" | "B"; q: string; hint: string; opts: string[] };
 
@@ -42,6 +56,8 @@ export type Eatery4View = {
     name: string;
     seats: { seat: number; free: boolean; backAt: number | null; dish: Dish4 | null }[];
   }[];
+  /** 持っている料理（前の口は返さない） */
+  dishes?: OwnDish4[];
   play: {
     id: string;
     dish: Dish4 & { intro: string; memory: string };

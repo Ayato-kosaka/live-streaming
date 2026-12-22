@@ -7,7 +7,45 @@
 
 /* ---------------------------------------------------------------- 席と料理の写真 */
 
+.ea4-street { scroll-margin-top: 70px; }
 .ea4-street + .ea4-street { margin-top: 6px; }
+/* 通りの見出しの、空いている店の数 */
+.ea4-n { flex: none; padding: 1px 10px; border-radius: 999px; background: var(--u4-ground-2); color: var(--u4-ink); font-size: 13px; font-weight: 900; }
+.ea4-n.is-open { background: var(--u4-done); color: var(--u4-done-ink); }
+/* 持っている料理の無い通り（待っても空かないので、席を描かない） */
+.ea4-none { display: grid; gap: 10px; padding: 14px 16px; border-radius: 18px; background: var(--u4-ground-2); }
+.ea4-none p { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.6; }
+.ea4-none .u4-btn { min-height: 44px; font-size: 15px; }
+
+/* あなたの料理（どの通りで食べられるか・いま空いているか。押すとその席を選ぶ） */
+.ea4-mine > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ea4-own {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 72px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--u4-ground-2);
+  color: var(--u4-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ea4-own[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--u4-head); }
+.ea4-own:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
+.ea4-own > img { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; }
+.ea4-own:not(.is-open) > img { filter: grayscale(0.7) opacity(0.7); }
+.ea4-own > span { display: grid; gap: 1px; min-width: 0; }
+.ea4-own b { overflow: hidden; font-size: 15px; font-weight: 900; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.ea4-own small { font-size: 12px; font-weight: 700; line-height: 1.3; }
+.ea4-own em { display: flex; flex-wrap: wrap; gap: 2px 6px; font-size: 13px; font-style: normal; font-weight: 900; line-height: 1.4; }
+.ea4-own.is-open em { color: var(--u4-done-ink); }
+.ea4-own i { padding: 0 6px; border-radius: 999px; background: var(--u4-main); color: #fff; font-size: 12px; font-style: normal; }
 .ea4-seats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -222,3 +260,6 @@ div.ea4-opt { cursor: default; }
   text-align: left;
 }
 @media (prefers-reduced-motion: reduce) { .ea4-done { animation: none; } }
+
+/* 一番の操作の上の1行に添える、選んだ料理の通り */
+.ea4-at { color: var(--u4-head); font-size: 14px; }

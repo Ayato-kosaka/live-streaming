@@ -7,6 +7,10 @@
  * **店の席と料理の写真**。空いている席は「空きあり」、使った席は「準備中」と空く時刻（V-C04-3）。席を写真で選び、
  * 画面の下の一番の操作「この店に入る」を押す（強調は1つ。VU-7）。断りは知らせで1行返す（`ui/notice.tsx`）。
  *
+ * - 席の上に「あなたの料理」（レシピ屋で買って受け取った料理と、章が渡した料理）。料理ごとに、どの通りで食べられるかと、いま空いて
+ *   いるか・空く時刻。押すとその席を選ぶ（席は通りごとの抽選なので、席だけ並べると、買った料理がどこにあるのかが分からない。
+ *   利用者の付箋 2026-12-22）。買ってまだ受け取っていない料理は、その上に「準備中」の行で出す
+ * - 通りの見出しに空いている店の数。持っている料理の無い通りは「準備中」と言わない（待っても空かない）。次にすることを出す
  * - 入ると、**料理の写真を主役に**したクイズ（V-C05-1）。料理の写真が施設のイラストの場所に替わり、その下に問いと
  *   選択肢。1問の時計は写真の下の帯
  *   （K-34。画面が見えているあいだだけ進む。V-X08-4）。時間が来たら、その時点で選んでいた項目を送る
@@ -25,9 +29,11 @@ import { useGameClock } from "../../ui";
 import type { Body4, Res4 } from "../../api4";
 import { Meter4, Stars4 } from "../../ui/state";
 import { placeArt4 } from "../table4";
-import { PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
+import { boughtOf } from "../../story/bought";
+import { writeFollow } from "../../story/follow";
+import { Bought4, PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { Badge4, Mark4 } from "./Marks4";
-import { clock4, eateryOf, type Ask4, type Dined4, type Dish4 } from "./fields4";
+import { clock4, eateryOf, type Ask4, type Dined4, type Dish4, type OwnDish4 } from "./fields4";
 import "./eatery4.css";
 
 /** 断りの理由（飲食店だけのもの。ほかは施設の型の `whyPlace4`） */
@@ -53,7 +59,7 @@ function eateryArt(street: string | null): string | null {
 
 type Pick = { street: string; seat: number; dish: string };
 
-export default function Eatery4({ view, street, busy, send: post, api, notice, onBack }: PlaceProps4 & { street: string | null }) {
+export default function Eatery4({ view, street, busy, send: post, api, notice, onBack, onRoute }: PlaceProps4 & { street: string | null }) {
   const g = eateryOf(view);
   const [pick, setPick] = useState<Pick | null>(null);
   const [picked, setPicked] = useState<number[]>([]);
@@ -123,9 +129,10 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
     if (!street) return all;
     return [...all.filter((s) => s.id === street), ...all.filter((s) => s.id !== street)];
   }, [g, street]);
-  /* 選んでいる席（無い・もう空いていなければ、最初の空き） */
+  /* 選んでいる席（無い・もう空いていなければ、まだ食べていない料理の席、それも無ければ最初の空き。店の前から入ったときは、その通りの中で） */
+  const fresh = new Set((g?.dishes ?? []).filter((d) => !d.eaten).map((d) => d.id));
   const free = streets.flatMap((st) => st.seats.filter((x) => x.free && x.dish).map((x) => ({ street: st.id, seat: x.seat, dish: x.dish!.id })));
-  const chosen = (pick && free.find((f) => f.street === pick.street && f.seat === pick.seat && f.dish === pick.dish)) ?? free[0] ?? null;
+  const chosen = (pick && free.find((f) => f.street === pick.street && f.seat === pick.seat && f.dish === pick.dish)) ?? free.find((f) => (!street || f.street === street) && fresh.has(f.dish)) ?? free[0] ?? null;
 
   const title = placeOf("diner")?.name ?? "料理通り";
   /** 準備中の席に出す店の絵（入った通りの店） */
@@ -166,54 +173,131 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
 
   /* ---------------------------------------------------------------- 通り（席と料理の写真） */
   if (phase === "street") {
-    const many = streets.length > 1;
+    const dishes = g.dishes ?? null;
     const stamina = !g.canPay ? `スタミナが足りません${view.stamina.nextAt ? `（次の1つは ${clock4(view.stamina.nextAt)}）` : ""}` : null;
-    const line = stamina ?? (!chosen ? "どの席も準備中です。少ししてから来てね。" : null);
+    const soon = streets.flatMap((st) => st.seats.flatMap((x) => (x.backAt ? [x.backAt] : []))).reduce((a, b) => Math.min(a, b), Infinity);
+    const none = soon === Infinity ? "いま食べられる料理が、まだありません。" : `どの店も準備中です。${clock4(soon)}に空きます。`;
+    const sel = chosen ? streets.find((s) => s.id === chosen.street) : null;
+    const selDish = sel?.seats.find((x) => x.seat === chosen?.seat)?.dish ?? null;
+    const line: ReactNode = stamina ?? (!chosen ? none : selDish && sel ? (
+      <>
+        <span className="kc4-nowrap">{selDish.name}</span> <small className="kc4-nowrap ea4-at">{sel.name}</small>
+      </>
+    ) : null);
+    /* 買って、まだ受け取っていない料理（レシピ屋の「準備中」と同じ行。ここで食べられると思って来た人に、次にすることを返す） */
+    const waiting = boughtOf(view.story, "dish", Date.now()).flatMap((b) => {
+      const d = view.shelf?.gourmetBought?.find((x) => x.id === b.id);
+      return d ? [{ ...b, art: d.photo, name: d.name, hint: d.street ? `受け取ると、${d.street}で食べられるよ` : null }] : [];
+    });
+    const word = (d: OwnDish4) => (d.seat !== null ? "空きあり" : d.backAt ? `${clock4(d.backAt)}に空く` : "ほかの料理の番");
+    const toSeat = (d: OwnDish4) => {
+      if (d.seat !== null) setPick({ street: d.street, seat: d.seat, dish: d.id });
+      document.getElementById(`ea4-${d.street}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+    };
     return head(
       <>
-        {streets.map((st) => (
-          <section key={st.id} className="ea4-street" aria-label={st.name}>
-            {many ? <h3 className="pl4-h">{st.name}</h3> : null}
-            <ul className="ea4-seats">
-              {st.seats.map((x) => {
-                const d = x.free ? x.dish : null;
-                if (!d) {
-                  return (
-                    <li key={x.seat}>
-                      <div className="ea4-seat is-wait">
-                        <span className="ea4-photo">
-                          {art ? <img src={art} alt="" draggable={false} /> : null}
-                          <span className="ea4-sign">準備中</span>
-                        </span>
-                        <span className="ea4-name">
-                          <b>準備中</b>
-                          <small>{x.backAt ? `${clock4(x.backAt)}に空きます` : "まもなく空きます"}</small>
-                        </span>
-                      </div>
-                    </li>
-                  );
-                }
-                const on = !!chosen && chosen.street === st.id && chosen.seat === x.seat;
-                const rare = RARITY_WORD[d.rarity];
-                return (
-                  <li key={x.seat}>
-                    <button type="button" className="ea4-seat" aria-pressed={on} onClick={() => setPick({ street: st.id, seat: x.seat, dish: d.id })}>
-                      <span className="ea4-photo">
-                        <img src={d.photo} alt="" loading="lazy" draggable={false} />
-                        <span className="ea4-open">空きあり</span>
-                        {rare ? <span className={`ea4-rare is-${d.rarity}`}>{rare}</span> : null}
-                      </span>
-                      <span className="ea4-name">
-                        <b>{d.name}</b>
-                        <small>{d.shop}</small>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
+        <Bought4
+          rows={waiting}
+          label="買った料理（準備中）"
+          onStory={(story) => {
+            writeFollow(story);
+            onBack();
+          }}
+        />
+        {dishes?.length ? (
+          <section className="ea4-mine" aria-label="あなたの料理">
+            <h3 className="pl4-h">あなたの料理</h3>
+            <ul>
+              {dishes.map((d) => (
+                <li key={d.id}>
+                  <button
+                    type="button"
+                    className={d.seat !== null ? "ea4-own is-open" : "ea4-own"}
+                    data-dish={d.id}
+                    aria-pressed={chosen?.dish === d.id && chosen.street === d.street}
+                    onClick={() => toSeat(d)}
+                  >
+                    <img src={d.photo} alt="" width={56} height={56} loading="lazy" draggable={false} />
+                    <span>
+                      <b>{d.name}</b>
+                      <small>{d.streetName}</small>
+                      <em>
+                        {word(d)}
+                        {d.eaten ? null : <i>はじめて</i>}
+                      </em>
+                    </span>
+                  </button>
+                </li>
+              ))}
             </ul>
           </section>
-        ))}
+        ) : null}
+        {streets.map((st) => {
+          const open = st.seats.filter((x) => x.free && x.dish).length;
+          /* 持っている料理がこの通りに無い（前の口は `dishes` を返さないので、そのときは席の様子だけで決める） */
+          const empty = dishes ? !dishes.some((d) => d.street === st.id) : false;
+          const sold = (view.shelf?.gourmet ?? []).some((x) => x.street === st.name);
+          return (
+            <section key={st.id} id={`ea4-${st.id}`} className="ea4-street" aria-label={st.name}>
+              <h3 className="pl4-h">
+                {st.name}
+                {empty ? null : <small className={open ? "ea4-n is-open" : "ea4-n"}>{open ? `空き ${open}` : "準備中"}</small>}
+              </h3>
+              {empty ? (
+                <div className="ea4-none">
+                  <p>
+                    {sold
+                      ? "この通りで食べられる料理は、まだ持っていないよ。レシピ屋で買えるよ"
+                      : "この通りで食べられる料理は、まだ持っていないよ。美食家のレベルが上がると、レシピ屋に並ぶよ"}
+                  </p>
+                  {sold && onRoute ? (
+                    <button type="button" className="u4-btn is-sub" onClick={() => onRoute("recipe")}>
+                      レシピ屋への道を出す
+                    </button>
+                  ) : null}
+                </div>
+              ) : (
+                <ul className="ea4-seats">
+                  {st.seats.map((x) => {
+                    const d = x.free ? x.dish : null;
+                    if (!d) {
+                      return (
+                        <li key={x.seat}>
+                          <div className="ea4-seat is-wait">
+                            <span className="ea4-photo">
+                              {art ? <img src={art} alt="" draggable={false} /> : null}
+                              <span className="ea4-sign">準備中</span>
+                            </span>
+                            <span className="ea4-name">
+                              <b>{x.backAt ? `${clock4(x.backAt)}に空きます` : "準備中"}</b>
+                            </span>
+                          </div>
+                        </li>
+                      );
+                    }
+                    const on = !!chosen && chosen.street === st.id && chosen.seat === x.seat;
+                    const rare = RARITY_WORD[d.rarity];
+                    return (
+                      <li key={x.seat}>
+                        <button type="button" className="ea4-seat" aria-pressed={on} onClick={() => setPick({ street: st.id, seat: x.seat, dish: d.id })}>
+                          <span className="ea4-photo">
+                            <img src={d.photo} alt="" loading="lazy" draggable={false} />
+                            <span className="ea4-open">空きあり</span>
+                            {rare ? <span className={`ea4-rare is-${d.rarity}`}>{rare}</span> : null}
+                          </span>
+                          <span className="ea4-name">
+                            <b>{d.name}</b>
+                            <small>{d.shop}</small>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          );
+        })}
       </>,
       <>
         {line ? <p className="pl4-foot-line">{line}</p> : null}

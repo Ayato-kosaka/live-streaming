@@ -14,7 +14,9 @@ import { holdBack } from "@/components/game/backStack";
 import { pausedFor } from "@/components/game/pause";
 import { realApi4, type Body4, type Res4, type View4 } from "@/components/game/v4/api4";
 import type { ShelfHook } from "@/components/me/Wardrobe";
+import { realApi } from "@/components/game/api";
 import WearPanel, { type WearGame } from "./WearPanel";
+import { useSelfChar } from "./useSelfChar";
 
 /**
  * くらしの答えを読む（開いたときに1回）。
@@ -56,7 +58,10 @@ function useWearGame(on: boolean) {
 }
 
 export default function PageWear({ shelf, onClose }: { shelf: ShelfHook | null; onClose: () => void }) {
-  const { user, me, owner } = useAuth();
+  const { user, me, owner, token } = useAuth();
+  const channelId = me?.channelId ?? user?.channelId;
+  /* 自分のキャラクターは、島を歩く姿と同じ引き方（棚で引けない人も、名簿で引けた自分の姿） */
+  const self = useSelfChar(user?.uid ?? null, channelId, () => realApi(token).character());
   const g = useWearGame(!!user && !pausedFor(owner === "yes"));
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -82,7 +87,10 @@ export default function PageWear({ shelf, onClose }: { shelf: ShelfHook | null; 
       view={g.view}
       game={g.game}
       act={g.act}
-      shelf={shelf}
+      /* 結んだチャンネルの無い人の棚は読みに行かない（読んでいるように見せない） */
+      shelf={channelId ? shelf : null}
+      self={self.id}
+      selfWait={self.wait}
       name={me?.nickname || user?.name || null}
       onClose={onClose}
       onRetry={() => void g.load()}

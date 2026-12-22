@@ -27,6 +27,8 @@
  * - 空席は本人だけのもの（`local.{島}.seats`。飲食店街 → 席の番号の順に、使った時刻）。1席ずつ K-15 の分のあとに戻る
  * - 席に出る店と料理は、**その席が戻った時刻・本人・席**の種で、いまの習熟度で出会える料理から K-37 の重みで引く。
  *   開き直しても変わらない。まだ戻っていない席は「準備中」と戻る時刻だけを返し、何が出るかは返さない
+ * - **受け取って、まだ食べていない料理は、空いた席に先に出す**（`freshDishes4`）。珍しい料理（重み 1）は、レシピ屋で買って
+ *   物語を終えても抽選で外れつづけ、「買ったのにどこにも出ない」になっていた（利用者の付箋 2026-12-22）
  * - 引く料理は在庫が K-36 の下限に届いたものだけ（V-C05-8）。出る料理を時刻・天候で変えない（V-C04-10）
  * - なに食べよ（`buff.ts`。段11）が効いているあいだは、入った席を「戻る時間ぶん前に使った」と書く。席はすぐ空き、
  *   戻った時刻（入った時刻）の種で次の店が出る（V-D04-4）。習熟度で出会える料理の外は出さない（V-D04-6）
@@ -318,6 +320,15 @@ export function ownedDishes4(s: Life4): Set<string> {
 }
 
 /**
+ * **受け取って、まだ食べていない料理**（図鑑の外食 `o:<料理>` が無いもの）。その街の通りの空いた席に先に出す。
+ * @param {Life4} s 書類
+ * @return {Set<string>} 料理
+ */
+export function freshDishes4(s: Life4): Set<string> {
+  return new Set([...ownedDishes4(s)].filter((id) => !s.dex?.[`o:${id}`]));
+}
+
+/**
  * 重みで1つ選ぶ（試算の `pick` と同じ: 0 以上 1 未満の x を重みの合計に掛け、並びの頭から引いていく）。
  * @param {number[]} ws 重み
  * @param {number} x 0 以上 1 未満
@@ -444,6 +455,7 @@ function drawSeat(
  * @param {number} lv 美食家の習熟度
  * @param {number} now いま
  * @param {Set<string> | null} owned 持っている料理（null なら絞らない）
+ * @param {Set<string> | null} fresh まだ食べていない料理（`freshDishes4`。空いた席に先に出す）
  * @return {(QuizDish4 | null)[]} 席の番号の順の料理
  */
 export function streetDishes(
@@ -454,6 +466,7 @@ export function streetDishes(
   lv: number,
   now: number,
   owned: ReadonlySet<string> | null = null,
+  fresh: ReadonlySet<string> | null = null,
 ): (QuizDish4 | null)[] {
   const pool = poolOf(street, lv, QUIZ_DISHES4, QUIZ_STOCK4, owned);
   const ms = seatMs();
@@ -464,7 +477,9 @@ export function streetDishes(
     .filter((o) => slotWait(o.t, ms, now) <= 0)
     .sort((a, b) => a.back - b.back || a.seat - b.seat);
   for (const o of order) {
-    const d = drawSeat(pool, island, uid, street, o.seat, o.back, taken);
+    const news = pool.filter((x) => fresh?.has(x.d.id));
+    const first = news.some((x) => !taken.has(x.d.id)) ? news : pool;
+    const d = drawSeat(first, island, uid, street, o.seat, o.back, taken);
     out[o.seat] = d;
     if (d) taken.add(d.id);
   }
@@ -619,7 +634,7 @@ export function enterShop(
     if (slotWait(times[req.seat], seatMs(), now) > 0) return {why: "seat"};
     const lv = gourmetLevel(s);
     const d = streetDishes(island, uid, street, times, lv, now,
-      ownedDishes4(s))[req.seat];
+      ownedDishes4(s), freshDishes4(s))[req.seat];
     if (!d) return {why: "seat"};
     if (req.dish !== undefined && req.dish !== d.id) return {why: "gone"};
     const qs = makePlan(seed >>> 0, d.id, recentOf(s, d.id), stock);
@@ -777,6 +792,25 @@ export type SeatView4 = {
   dish: DishView4 | null;
 };
 
+/**
+ * 持っている料理1つ（レシピ屋で買って受け取った料理と、章が渡した料理）。どの通りの店で食べられるかと、いまの様子。
+ * 画面は「あなたの料理」の一覧に出す（席の抽選だけだと、持っている料理がいまどこで食べられるのかが分からない）
+ */
+export type OwnDish4 = {
+  id: string;
+  name: string;
+  photo: string;
+  /** 出る飲食店街（`STREETS4` の id と名前） */
+  street: string;
+  streetName: string;
+  /** 食べたことがある（図鑑の外食に載っている） */
+  eaten: boolean;
+  /** いま出ている席（出ていなければ null） */
+  seat: number | null;
+  /** 出ていないとき、その通りで次に席が空く時刻（空いているのに出ていないなら null） */
+  backAt: number | null;
+};
+
 /** 画面に返す1回（正しい項目は、判定の済んだ問いの分だけ） */
 export type PlayView4 = {
   id: string;
@@ -803,6 +837,8 @@ export type GourmetView4 = {
   /** 編集所の1本の処理時間（分。K-44。いまの習熟度で） */
   editMin: number;
   streets: {id: string; name: string; seats: SeatView4[]}[];
+  /** 持っている料理（通りの順。`OwnDish4`） */
+  dishes: OwnDish4[];
   play: PlayView4 | null;
 };
 
@@ -866,6 +902,21 @@ export function gourmetView(
   const l = s.local?.[island];
   const p = s.play?.gourmet;
   const owned = ownedDishes4(s);
+  const fresh = freshDishes4(s);
+  const streets = open ? streetsOf4(island).map((st) => {
+    const times = seatTimes(l, st.id);
+    const ds = streetDishes(island, uid, st, times, lv, now, owned, fresh);
+    return {
+      id: st.id,
+      name: st.name,
+      seats: times.map((t, seat) => {
+        const wait = slotWait(t, ms, now);
+        if (wait > 0) return {seat, free: false, backAt: t + ms, dish: null};
+        const d = ds[seat];
+        return {seat, free: !!d, backAt: null, dish: d ? dishView(d) : null};
+      }),
+    };
+  }) : [];
   return {
     open,
     level: lv,
@@ -874,20 +925,34 @@ export function gourmetView(
     canPay: canPay(s, "dine", now),
     sec: K["K-34"].secPerQuestion,
     editMin: editMs4(lv) / 60_000,
-    streets: open ? streetsOf4(island).map((st) => {
-      const times = seatTimes(l, st.id);
-      const ds = streetDishes(island, uid, st, times, lv, now, owned);
-      return {
-        id: st.id,
-        name: st.name,
-        seats: times.map((t, seat) => {
-          const wait = slotWait(t, ms, now);
-          if (wait > 0) return {seat, free: false, backAt: t + ms, dish: null};
-          const d = ds[seat];
-          return {seat, free: !!d, backAt: null, dish: d ? dishView(d) : null};
-        }),
-      };
-    }) : [],
+    streets,
+    dishes: streets.flatMap((st) => ownIn(s, st, owned)),
     play: p ? playView(p) : null,
   };
+}
+
+/**
+ * その通りに出る、持っている料理（`OwnDish4`）。
+ * @param {Life4} s 書類
+ * @param {object} st 画面に返す通り
+ * @param {Set<string>} owned 持っている料理
+ * @return {OwnDish4[]} 料理の表の順
+ */
+function ownIn(
+  s: Life4,
+  st: {id: string; name: string; seats: SeatView4[]},
+  owned: ReadonlySet<string>,
+): OwnDish4[] {
+  const backs = st.seats.flatMap((x) => (x.backAt ? [x.backAt] : []));
+  return QUIZ_DISHES4
+    .filter((d) => owned.has(d.id) && streetOf(d)?.id === st.id &&
+      servable(d.id))
+    .map((d) => {
+      const at = st.seats.find((x) => x.free && x.dish?.id === d.id);
+      const free = st.seats.some((x) => x.free);
+      return {id: d.id, name: d.name, photo: d.photo, street: st.id,
+        streetName: st.name, eaten: !!s.dex?.[`o:${d.id}`],
+        seat: at ? at.seat : null,
+        backAt: at || free || !backs.length ? null : Math.min(...backs)};
+    });
 }

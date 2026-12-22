@@ -70,7 +70,6 @@ const WHY: Record<string, string> = {
   "no-landmark": "まだ、遠くに何も見えません",
   "no-chance": "天候が悪くて、いまはよく見えません",
   stamina: "スタミナが足りません",
-  limit: "今日はもう遊べません",
   locked: "名所写真家がまだ開いていません",
   "bad-request": "うまく届きませんでした。もう一度押してください",
 };

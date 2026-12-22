@@ -8,7 +8,7 @@
  * - 売る: 持っている食材・料理・素材（動画と写真）を品のマスの格子で（行は `sell4.ts` の `sellRows4`。クッキングの欄の
  *   食材と料理を含む。物語の第4話の「売店で売る」がここで進む）
  * - マスを押して選ぶと、画面の下に選んだ品の帯が出て、そこの1つのボタンが一番の操作（VU-7）
- * - 1日の上限は、届いたときだけ「今日はおしまい」で伝える（数と仕組みを書かない。§6）
+ * - 買うのも売るのも、1日の上限は無い（V-X08-7）
  * - アプリの棚を開いたら、物語の「アプリの棚を開く」の手順を1回送る（`useOpened`）
  *
  * 口は確かめ台と同じ: `shop.buy {key, n: 1}`・`buff.use {app}`・`shop.sell {key, n: 1}`。
@@ -18,7 +18,7 @@ import { useState } from "react";
 import { appBySlug } from "@/content/apps";
 import type { Body4, Hobby4, View4 } from "../../api4";
 import { useOpened } from "../../useOpened";
-import { canSell4, sellBody4, sellRows4, type SellIn4 } from "../../sell4";
+import { sellBody4, sellRows4, type SellIn4 } from "../../sell4";
 import { storeStart } from "../../story/now";
 import { Tabs4 } from "../../ui/panel";
 import { ItemCell4 } from "../../ui/ItemCell4";
@@ -42,8 +42,8 @@ type Buff4 = {
 /** 売店の欄（`shop.ts` の `ShopView4`） */
 type Shop4 = {
   foods: { key: string; food: string; price: number; have: number }[];
-  bought: { n: number; cap: number };
-  sold: { coins: number; cap: number };
+  bought: { n: number };
+  sold: { coins: number };
   buffs: Buff4[];
 };
 
@@ -109,14 +109,12 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
   const names = view.travel?.names?.foods;
   const foods = shop.foods.filter((f) => !!foodPic4(f.food));
   const buffs = shop.buffs.filter((b) => !!appBySlug(b.app)?.logo);
-  const buyLeft = shop.bought.cap - shop.bought.n;
 
   let main = null;
   if (tab === "buy" && pick) {
     const f = foods.find((x) => x.key === pick);
     const b = buffs.find((x) => `b:${x.app}` === pick);
     if (f) {
-      const out = buyLeft < 1;
       main = (
         <PickBar4
           art={foodPic4(f.food)}
@@ -128,8 +126,8 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
             </>
           }
           action={
-            <button type="button" className="u4-btn" disabled={busy || out || view.coins < f.price} onClick={() => void act({ type: "shop.buy", key: f.key, n: 1 })}>
-              {out ? "今日はおしまい" : view.coins < f.price ? "コイン不足" : "買う"}
+            <button type="button" className="u4-btn" disabled={busy || view.coins < f.price} onClick={() => void act({ type: "shop.buy", key: f.key, n: 1 })}>
+              {view.coins < f.price ? "コイン不足" : "買う"}
             </button>
           }
         />
@@ -144,7 +142,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
           disabled={busy || !b.open || view.coins < b.price}
           onClick={() => void act({ type: "shop.buy", key: `b:${b.app}`, n: 1 })}
         >
-          買う
+          {b.open && view.coins < b.price ? "コイン不足" : "買う"}
         </button>
       );
       main = (
@@ -174,7 +172,6 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
   } else if (tab === "sell" && pick) {
     const x = rows.find((y) => y.r.key === pick);
     if (x) {
-      const ok = canSell4(x.r, shop.sold);
       main = (
         <PickBar4
           art={x.look.art}
@@ -187,8 +184,8 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
             </>
           }
           action={
-            <button type="button" className="u4-btn" disabled={busy || !ok} onClick={() => void act(sellBody4(x.r))}>
-              {ok ? "1つ売る" : "今日はおしまい"}
+            <button type="button" className="u4-btn" disabled={busy} onClick={() => void act(sellBody4(x.r))}>
+              1つ売る
             </button>
           }
         />

@@ -293,8 +293,11 @@ type HeldArt = Held & { src?: string; photo?: boolean };
 /** 自分の姿の今（印を書くため）。歩いているか・横向きのとき左か */
 export type Pose = { x: number; y: number; dir: "side" | "front" | "back"; left: boolean; walking: boolean; mode: Mode };
 
-/** 島の定義の遊び場に足す点（`Scene.setSpots`）。`art` は足元に置く絵（採集の場所に出ている食材） */
-export type ExtraSpot = { id: string; x: number; y: number; focus: boolean; art?: string | null };
+/**
+ * 島の定義の遊び場に足す点（`Scene.setSpots`）。`art` は足元に置く絵（採集の場所に出ている食材）、`badge` は扉の上の
+ * 吹き出しの絵（コンロの吹き出しと同じ形。空いている飲食店の、いま食べられる料理の写真）
+ */
+export type ExtraSpot = { id: string; x: number; y: number; focus: boolean; art?: string | null; badge?: string | null };
 
 export type SceneOpts = {
   def: IslandDef;
@@ -1697,8 +1700,48 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const spotArt = new Map<string, { s: Sprite; src: string }>();
   /** 足した点の絵の背（ワールド単位。地面に置いた食材1つぶん） */
   const SPOT_ART_H = 18;
+  /** 扉の上の吹き出し（`setSpots` の `badge`）。点の鍵 → 吹き出し */
+  const spotBadge = new Map<string, { box: Container; src: string }>();
+  /** 吹き出しのまん中の、立つ所からの高さ（扉の絵のすぐ上） */
+  const BADGE_UP = 172;
+  function setBadges(list: ExtraSpot[]) {
+    const want = new Map(list.filter((e) => !!e.badge).map((e) => [e.id, e]));
+    for (const [id, v] of spotBadge) {
+      if (want.get(id)?.badge === v.src) continue;
+      v.box.destroy({ children: true });
+      spotBadge.delete(id);
+    }
+    if (poster) return;
+    for (const e of want.values()) {
+      if (spotBadge.has(e.id) || !e.badge) continue;
+      const src = e.badge;
+      const box = new Container();
+      const bg = new Graphics();
+      bg.circle(0, 0, 25).fill(0xfffdf6);
+      bg.poly([-7, 22, 7, 22, 0, 34]).fill(0xfffdf6);
+      const face = new Sprite(Texture.EMPTY);
+      face.anchor.set(0.5);
+      const hole = new Graphics();
+      hole.circle(0, 0, 21).fill(0xffffff);
+      box.addChild(bg, face, hole);
+      face.mask = hole;
+      box.position.set(e.x, e.y - BADGE_UP);
+      /* 扉の前に立つと、決めるボタンが店の名前を言う。吹き出しは画面の上の帯に掛かるので、そのあいだは消す */
+      box.alpha = e.id === focus ? 0 : 1;
+      box.visible = false;
+      over.addChild(box);
+      spotBadge.set(e.id, { box, src });
+      void need(src, (px) => 42 / px).then((t) => {
+        if (!t || spotBadge.get(e.id)?.box !== box) return;
+        face.texture = t;
+        face.scale.set(42 / Math.min(t.width, t.height));
+        box.visible = true;
+      });
+    }
+  }
   function setSpots(list: ExtraSpot[]) {
     extra = list.slice();
+    setBadges(list);
     if (fixtures.length) {
       /* 置き物の島（Ver.4）: 採れる点の置き物を実らせ、ほかは採ったあとの姿。地面に品の絵は置かない（VU-58） */
       const ripeAt = list.filter((e) => !!e.art);
@@ -4760,6 +4803,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   function setFocus(spot: string | null, f: FolkV | null) {
     if (spot !== focus) {
       focus = spot;
+      for (const [id, v] of spotBadge) v.box.alpha = id === spot ? 0 : 1;
       ev.onFocus(spot);
     }
     if (f !== folkNear) {

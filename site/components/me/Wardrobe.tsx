@@ -57,7 +57,6 @@ export function wornOutfit(s: MyShelf): Outfit | null {
 }
 
 const SAY = {
-  today: "今日の着替えはここまで。また明日、えらんでね。",
   signin: "ログインが切れていました。入りなおしてから、もう一度押してください。",
   moved: "棚が変わっていました。もう一度えらんでください。",
   again: "いま着替えられませんでした。少し待って、もう一度押してください。",
@@ -133,7 +132,7 @@ export function useMyShelf(on: boolean): ShelfHook {
       } catch (e) {
         if (!alive.current) return;
         const code = String(e instanceof Error ? e.message : e).slice(0, 3);
-        setSay(code === "429" ? SAY.today : code === "401" ? SAY.signin : code === "404" ? SAY.moved : SAY.again);
+        setSay(code === "401" ? SAY.signin : code === "404" ? SAY.moved : SAY.again);
         /* 消された1枚を押した（あやとが机で棚を直した）。並びを読み直して、押せるものだけにする */
         if (code === "404") void load();
       } finally {

@@ -74,7 +74,7 @@ const CONTROLS = [
   /* 1行に、始められる島民レベルを出さない */
   ["lock-line", "lock", "Menu4.tsx", "return lv ? `島民レベル ${lv} で始められます` : ", "return lv ? `まだ始められません` : "],
   /* 全景の名前の引き方を元に戻す（行き先の表の施設だけ。料理通りは境目の広場の1か所だけ） */
-  ["far-table", "far", "signs4.ts", '  ...Object.fromEntries(EATS4.map((e) => [`eat:${e.district}`, name("diner")])),\n  ...REST_NAME4,\n};', '  "eat:ring": name("diner"),\n};'],
+  ["far-table", "far", "signs4.ts", '  ...Object.fromEntries(EATS4.flatMap((e) => e.doors.map((d) => [d.id, e.name]))),\n  ...REST_NAME4,\n};', '  "eat:ring": name("diner"),\n};'],
   /* 島の画面が、看板の字の表を通さずに行き先の表から名前を引く */
   ["far-unwired", "far", "Isle4.tsx", "const line = farLine4(id);", "const line = Object.values(PLACES4).find((p) => PLACE_SPOT[p.id] === id)?.name ?? null;"],
 ];

@@ -48,7 +48,11 @@ try {
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
 const CONTROLS = [
   ["noself", ["rule"], "self", "return { kind: \"char\", id: self };", "return { kind: \"ayato\" };"],
-  ["nopass", ["wire"], "isle", "close={closeSheet} self={charId} />", "close={closeSheet} />"],
+  /* 直す前: 棚で引けたが絵の無い人を、あやとの姿にする */
+  ["barelost", ["rule"], "self", "return shelf.pics ? { kind: \"shelf\" } : { kind: \"char\", id: shelf.who };", "return shelf.pics ? { kind: \"shelf\" } : { kind: \"ayato\" };"],
+  /* 直す前: 口に届かないのを「居ない」に倒す */
+  ["downisnone", ["rule"], "self", "return { id: last, wait: !last };", "return { id: null, wait: false };"],
+  ["nopass", ["wire"], "isle", "close={closeSheet} self={charId} selfWait={selfChar.wait} />", "close={closeSheet} />"],
 ];
 
 function load(src) {
@@ -64,21 +68,39 @@ function legs(src) {
   const out = {};
   /* 1. rule */
   out.rule = (() => {
-    const { wearSelfOf } = load(src.self);
-    const ok = { st: "ok", who: "c1" };
+    const { wearSelfOf, selfCharOf } = load(src.self);
+    const ok = { st: "ok", who: "c1", pics: 2 };
+    const bare = { st: "ok", who: "c1", pics: 0 };
     const cases = [
       [{ st: "none" }, "c9", { kind: "char", id: "c9" }, "棚で引けない人が自分のキャラクターで歩いている"],
       [{ st: "down" }, "c9", { kind: "char", id: "c9" }, "棚が読めなかったが、自分のキャラクターで歩いている"],
       [{ st: "wait" }, "c9", { kind: "char", id: "c9" }, "棚を読んでいるあいだも、歩く姿"],
       [ok, "c1", { kind: "shelf" }, "棚と歩く姿が同じ"],
       [ok, "c2", { kind: "char", id: "c2" }, "棚と歩く姿が違えば、歩く姿"],
-      [ok, null, { kind: "ayato" }, "あやとの姿で歩く人"],
+      [ok, null, { kind: "shelf" }, "歩く姿はまだ引けていないが、棚で自分のキャラクターが引けた"],
+      [bare, "c1", { kind: "char", id: "c1" }, "棚で引けたが、絵が1枚も無い（前はあやとの姿に変わり「配信での姿」ごと消えた）"],
+      [bare, null, { kind: "char", id: "c1" }, "棚で引けたが絵が無く、歩く姿もまだ"],
+      [bare, undefined, { kind: "char", id: "c1" }, "島の外の入口（棚で引けたが絵が無い）"],
+      [{ st: "wait" }, null, { kind: "wait" }, "まだ決まらない（あやとの姿を先に見せない）", true],
+      [{ st: "down" }, null, { kind: "wait" }, "棚も歩く姿も、まだ届いていない", true],
       [{ st: "none" }, null, { kind: "ayato" }, "キャラクターの無い人"],
       [ok, undefined, { kind: "shelf" }, "島の外の入口（棚で引けた）"],
       [{ st: "none" }, undefined, { kind: "ayato" }, "島の外の入口（棚で引けない）"],
     ];
-    for (const [shelf, self, want, what] of cases) {
-      const got = wearSelfOf(shelf, self);
+    for (const [shelf, self, want, what, wait] of cases) {
+      const got = wearSelfOf(shelf, self, !!wait);
+      if (JSON.stringify(got) !== JSON.stringify(want)) return `${what}: ${JSON.stringify(got)}（欲しいのは ${JSON.stringify(want)}）`;
+    }
+    const who = [
+      ["c1", null, null, { id: "c1", wait: false }, "口が答えた"],
+      [undefined, "c1", null, { id: "c1", wait: false }, "口はまだだが、名簿で引けた"],
+      [null, "c1", null, { id: "c1", wait: false }, "口は居ないと言うが、名簿で引けた"],
+      [undefined, null, "c1", { id: "c1", wait: false }, "口に届かないが、この端末で前に引けた"],
+      [undefined, null, null, { id: null, wait: true }, "まだ分からない（居ないと言わない）"],
+      [null, null, "c1", { id: null, wait: false }, "居ないと答えた（前の答えより新しい）"],
+    ];
+    for (const [answer, known, last, want, what] of who) {
+      const got = selfCharOf(answer, known, last);
       if (JSON.stringify(got) !== JSON.stringify(want)) return `${what}: ${JSON.stringify(got)}（欲しいのは ${JSON.stringify(want)}）`;
     }
     return null;
@@ -86,11 +108,11 @@ function legs(src) {
   /* 2. wire */
   out.wire = (() => {
     const passes = src.isle.split("<WearScreen4 ").length - 1;
-    const withSelf = (src.isle.match(/<WearScreen4 [^>]*self=\{charId\}[^>]*\/>/g) ?? []).length;
+    const withSelf = (src.isle.match(/<WearScreen4 [^>]*self=\{charId\} selfWait=\{selfChar\.wait\}[^>]*\/>/g) ?? []).length;
     if (!passes || withSelf !== passes) return `島の画面の着せ替え ${passes} か所のうち、歩く姿を渡しているのが ${withSelf} か所`;
     if (!/self=\{self \?\? null\}/.test(src.game)) return "GameWear が歩く姿を板へ渡していない";
-    if (!src.panel.includes("wearSelfOf(s, self)")) return "板が対象を wearSelfOf で決めていない";
-    if (!/const body = walker \? charImg\(walker, 640\)/.test(src.panel)) return "見本の体が、歩く姿から引かれていない";
+    if (!/wearSelfOf\(s\.st === "ok" \? \{ st: "ok", who: s\.who, pics: pics\.length \} : s, self, selfWait\)/.test(src.panel)) return "板が対象を wearSelfOf で決めていない";
+    if (!/const body = target\.kind === "wait" \? null : walker \? charImg\(walker, 640\)/.test(src.panel)) return "見本の体が、歩く姿から引かれていない";
     return null;
   })();
   return out;

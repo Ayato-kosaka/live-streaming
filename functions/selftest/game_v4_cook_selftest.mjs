@@ -855,7 +855,7 @@ add("EAT-1 料理を食べると K-14（材料の数 × 星の倍率）だけ戻
 
 /* ---------------- 売店（V-B07） ---------------- */
 
-add("SH-1 売店に食材・料理を売ると K-57 の買い取り値（料理は K-56 × 材料 × K-54）が入り、星ごとに分けて持つ。1日の上限（K-57）を超える売りは断り、日が替われば戻る（V-B07-1・V-B07-3・V-E01-6）", (env) => {
+add("SH-1 売店に食材・料理を売ると K-57 の買い取り値（料理は K-56 × 材料 × K-54）が入り、星ごとに分けて持つ。1日に何個でも売れる（V-B07-1・V-B07-3・V-E01-6）", (env) => {
   const K = env.K;
   const bb = K["K-57"].buyback;
   const bag = {"m:flour": 5, "m:chicken": 2, [dk(BREAD, 1)]: 3, [dk(BREAD, 4)]: 1};
@@ -877,17 +877,15 @@ add("SH-1 売店に食材・料理を売ると K-57 の買い取り値（料理�
   const over = act(env, s, {type: "shop.sell", key: dk(BREAD, 1), n: 5});
   need(!over.ok && over.why === "no-item", "持っている数より多く売れた");
   need(env.en.parseAct4({type: "shop.sell", op: newOp(), key: "m:nothing", n: 1}, env.reg) === null, "無い食材を売る本文を受けた");
-  /* 1日の上限 */
-  const cap = K["K-57"].buybackCapPerDay;
-  const near = cook(env, {bag: {"m:flour": 10}, coins: 0});
-  near.stall = {day: env.day.day4(T0), n: 0, sold: 0, coins: cap - 2 * bb.basic};
-  const two = act(env, near, {type: "shop.sell", key: "m:flour", n: 3});
-  need(!two.ok && two.why === "limit" && !two.write, `1日の上限を超えて買い取った（${two.why}）`);
-  const fit = act(env, near, {type: "shop.sell", key: "m:flour", n: 2});
-  need(fit.ok && fit.s.stall.coins === cap, "上限ちょうどまでの売りを断った");
-  const next = ctx({now: T0 + DAY});
-  const tmr = act(env, me(env, fit.s, next), {type: "shop.sell", key: "m:flour", n: 3}, next);
-  need(tmr.ok && tmr.s.stall.coins === 3 * bb.basic, "日が替わっても上限が戻らない");
+  /* 1日の上限は無い（決定の記録 0106 の続き。前は1日の買い取りの合計で「今日の分はおしまい」になった） */
+  need(K["K-57"].buybackCapPerDay === undefined, "K-57 に買い取りの1日の上限が残っている");
+  let rich = cook(env, {bag: {"m:flour": 1000}, coins: 0});
+  for (let i = 0; i < 10; i++) {
+    const r = act(env, rich, {type: "shop.sell", key: "m:flour", n: 100});
+    need(r.ok, `1日に ${(i + 1) * 100} 個目が売れない（${r.why}）`);
+    rich = r.s;
+  }
+  need(rich.coins === 1000 * bb.basic && rich.stall.coins === rich.coins, "売ったぶんのコインが合わない");
   return true;
 });
 
@@ -1410,8 +1408,8 @@ const breaks = {
   "eat-take": {why: "食べても料理を減らさない",
     patches: B("game/v4/parts/cook", "(0, bag_1.takeItem4)(s, c.world.island, b.key, 1);", ""),
     red: ["EAT-1"]},
-  "sh-cap": {why: "売店の1日の上限を見ない",
-    patches: B("game/v4/parts/cook", "if (paid + coins > k_gen_1.K[\"K-57\"].buybackCapPerDay) {", "if (false) {"),
+  "sh-cap": {why: "直す前: 売店の買い取りを、1日の合計で止める",
+    patches: B("game/v4/parts/cook", "const paid = soldToday(s, c.now);", "const paid = soldToday(s, c.now); if (paid + coins > 1000) return { ok: false, why: \"limit\" };"),
     red: ["SH-1"]},
   "sh-star8": {why: "星5 の倍率を、調査の魚の値（8倍）にする",
     patches: B("game/v4/quality", "const m = k_gen_1.K[\"K-54\"][star - 1];",

@@ -173,13 +173,13 @@ add("CAP-4 歯止めは、24時間1秒に1回押し続けても届かない数�
   return true;
 });
 
-add("CAP-5 歯止めの断りの字は、1日の終わりを言わない（「今日」「明日」「たくさん」が無い）。展望の塔も同じ字を使う。売店の `limit` の字はそのまま", (env) => {
+add("CAP-5 歯止めの断りの字は、1日の終わりを言わない（「今日」「明日」「たくさん」が無い）。展望の塔も同じ字を使う。売店の `limit` の字（「今日の分はおしまい」）は無い", (env) => {
   const why4 = readConst(env.texts.reply4, "WHY4");
   for (const [k, table] of [["reply4", why4], ["bench", readConst(env.texts.bench, "WHY")]]) {
     const line = table.quota;
     need(line && !/今日|明日|たくさん|上限/.test(line), `${k} の quota の字: ${line}`);
   }
-  need(why4.limit === "今日の分はおしまい。また明日。", "売店の1日の数の字が変わっている");
+  need(why4.limit === undefined, "売店の1日の数の字（「今日の分はおしまい」）が残っている（1日の上限は無い）");
   need(!/また明日|今日はたくさん/.test(env.texts.tower4) && /p\.playsLeft < 1\s*\?\s*whyPlace4\("quota"\)/.test(env.texts.tower4),
     "展望の塔が、1日の終わりを言う字を持っている");
   return true;
