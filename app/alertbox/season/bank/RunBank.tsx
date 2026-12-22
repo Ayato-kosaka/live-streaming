@@ -69,6 +69,7 @@ import {
   RUN_FRAMES,
   RUN_POSES,
   RUN_TREAT,
+  SIGN_LINE,
   STEP_MS,
   WAVE_SWAY,
   dustPuffs,
@@ -1065,18 +1066,19 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
           alignItems: "center",
           justifyContent: "center",
           fontFamily: FONT,
-          lineHeight: 1.12,
+          lineHeight: SIGN_LINE,
           whiteSpace: "nowrap",
           pointerEvents: "none",
         }}
       >
+        {/* 字の大きさは行（div）に付ける。中の span だけに付けると、行の高さが既定の 16px で決まって2行が札からはみ出す */}
         <div
           ref={(el) => {
             fitRefs.current[1] = el;
           }}
-          style={{ transformOrigin: "50% 50%" }}
+          style={{ transformOrigin: "50% 50%", fontSize: L.font.label }}
         >
-          <span data-ink="fill" data-ink-role="label" style={{ fontSize: L.font.label, fontWeight: 900, ...tone(theme.text.bottom, Math.max(1.2, W * 0.0048)) }}>
+          <span data-ink="fill" data-ink-role="label" style={{ fontWeight: 900, ...tone(theme.text.bottom, Math.max(1.2, W * 0.0048)) }}>
             {label}
           </span>
         </div>
@@ -1084,9 +1086,9 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
           ref={(el) => {
             fitRefs.current[2] = el;
           }}
-          style={{ transformOrigin: "50% 50%", marginTop: W * 0.004 }}
+          style={{ transformOrigin: "50% 50%", fontSize: L.font.target }}
         >
-          <span data-ink="fill" data-ink-role="target" style={{ fontSize: L.font.target, fontWeight: 800, ...tone(theme.text.top, Math.max(1.2, W * 0.0048)) }}>
+          <span data-ink="fill" data-ink-role="target" style={{ fontWeight: 800, ...tone(theme.text.top, Math.max(1.2, W * 0.0048)) }}>
             {`目標 ${fmt(targetAmount)}`}
           </span>
         </div>

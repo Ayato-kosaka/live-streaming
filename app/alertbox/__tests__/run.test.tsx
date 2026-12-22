@@ -51,6 +51,7 @@ import {
   runLayout,
   runLevel,
   runOver,
+  signTextHeight,
   spriteSize,
   surgeAt,
   trailLines,
@@ -181,7 +182,7 @@ describe("4. 字", () => {
       expect(within(L.text, L.board)).toBe(true);
       expect(L.font.amount * 1.2).toBeLessThan(L.bar.h);
       // 札の台に2行（旅の名前・目標額）が入る
-      expect(L.font.label * 1.12 + L.font.target * 1.12).toBeLessThan(L.text.h);
+      expect(signTextHeight(L)).toBeLessThan(L.text.h);
     }
   });
   it("「目標 80,000円」が縮めずに札の台に入る幅（字の幅は 全角 1・数字 0.6 で数える）", () => {
@@ -534,6 +535,30 @@ describe("7. くじと、アラート明け", () => {
   });
   afterEach(() => {
     jest.useRealTimers();
+  });
+
+  it("札の2行は、描いた要素の行の高さで数えても札の字の場所に収まる（目標額が下の金の枠に乗らない）", async () => {
+    // 配信の条件（Dimensions の幅 218）で描く。字が既定の 16px より小さいこの幅でだけ、はみ出しが出る
+    const win = Dimensions.get("window");
+    Dimensions.set({ window: { ...win, width: 218, height: 388 } });
+    let r!: renderer.ReactTestRenderer;
+    await act(async () => {
+      r = renderer.create(bank(1000, false), { createNodeMock: fake });
+    });
+    // 行の高さは、行（div）の字の大きさ × lineHeight で決まる。中の span だけに大きさを付けると、行は既定の 16px で決まる
+    const lineOf = (role: string) => {
+      const line = r.root.findByProps({ "data-ink-role": role }).parent!;
+      const box = line.parent!;
+      const size = (line.props.style as React.CSSProperties).fontSize ?? 16;
+      return { h: Number(size) * Number(box.props.style.lineHeight), room: Number(box.props.style.height) };
+    };
+    const a = lineOf("label");
+    const b = lineOf("target");
+    await act(async () => {
+      r.unmount();
+    });
+    Dimensions.set({ window: win });
+    expect(a.h + b.h).toBeLessThanOrEqual(a.room);
   });
 
   /** 開いて、投げ銭が来て、アラートで消えて、明けて出直す。`pendingWired` が false なら、待っていることを渡し忘れた形 */

@@ -176,6 +176,10 @@ export type Rect = { x: number; y: number; w: number; h: number };
  * その 0.65 倍（オーナー 2026-12-21「何の目標なのかの字が見にくい」。11月・12月の半分・透かしから上げた）
  */
 export const RUN_FONT = { amount: 0.072, target: 0.047, label: 0.047 } as const;
+/** 札の字の行の高さ（字の大きさの倍） */
+export const SIGN_LINE = 1.12;
+/** 札の字2行の高さ（px）。札の字の場所（`L.text.h`）より高いと、目標額が下の金の枠に乗る */
+export const signTextHeight = (L: RunLayout) => (L.font.label + L.font.target) * SIGN_LINE;
 
 /**
  * 場面の中の並び（場面の幅 W・高さ H に対する割合）。
