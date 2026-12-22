@@ -563,7 +563,7 @@ const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takas
  * | `zoomOut` | 「見わたす」で引いた近景へ |
  * | `near <遊び場>` | 近景をその遊び場（島の定義の点の id。例 `seedShed`＝ショート編集所の戸口）の前へ降ろし直す（確かめの口の `near`） |
 | `peek <所> [倍率]` | 主人公とカメラをその所へ置く（`district:<id>`・`npc:<who>`・`place:<id>`・`island:center`。倍率はいまの近景に掛ける数） |
- * | `reroute <場所>` | 話す手順の途中で、行き方の一覧からその場所へ歩き、着いたあとに帯の相手へ「自動で歩く」で戻って話せるか |
+ * | `reroute <場所> [beside]` | 話す手順の途中で（`beside` は先に相手のそばまで歩いて）、行き方の一覧からその場所へ歩き、着いたあとに帯の相手へ「自動で歩く」で戻って話せるか |
  * | `veilWalk` | 布をかぶった名所へ「自動で歩く」で着き、「布を外す」を押す（着いた所の1枚も撮る） |
  * | `press <字>` | 決めるボタンの字がその字を含めば押す |
  * | `waitAct <字>` | 決めるボタンにその字が出るまで待つ（住人が通りかかるのを待つ） |
@@ -727,6 +727,7 @@ export const SCENES = [
    */
   { id: "levelup", label: "島民レベルが上がった（祝いの札）", states: ["new"], do: [["tutorial", "until:memory:c2"], ["close"], ["waitFor", ".u4-gain"], ["wait", 700], ["shot"]] },
   /* 話す手順の途中で、行き方から採集の場所へ寄り道して戻る（着いたあと帯の相手への印が戻らず、帯だけが残った。記録 #405） */
+  { id: "reroute-place", label: "話す相手のそばから、行き方で別の場所（売店）へ歩いて着き、相手のところへ戻る", states: ["new"], do: [["tutorial", "until:talk:takashi.c2end"], ["reroute", "store", "beside"], ["wait", 500], ["shot"]] },
   { id: "reroute", label: "話す手順の途中で行き方から寄り道して、相手のところへ戻る", states: ["new"], do: [["tutorial", "until:talk:takashi.c2end"], ["reroute", "gather"], ["wait", 500], ["shot"]] },
   /*
    * ───── 受入の資料だけの場面（`named: true`。`SCENES=accept` か id で名指ししたときだけ回す）─────
@@ -1516,7 +1517,7 @@ async function op(t, [name0, ...args]) {
         return;
       }
       case "reroute":
-        return reroute(t, args[0]);
+        return reroute(t, args[0], args[1] === "beside");
       case "veilWalk": {
         for (let i = 0; i < 4 && (await look(page)).auto; i++) {
           await tap(page, SEL.auto);
@@ -1922,15 +1923,23 @@ async function walkTo(t, place) {
  * 相手のそばで話すボタンが出なければ「無い」
  * @param {object} t 巡回
  * @param {string} place 行き方の場所の id
+ * @param {boolean} [beside] 先に帯の相手のそばまで歩いてから始めるか
  * @return {Promise<void>}
  */
-async function reroute(t, place) {
+async function reroute(t, place, beside = false) {
   const { page, server } = t;
   const step = stepNow(server.last());
   if (!/^talk:/.test(step ?? "")) throw new Missing(`話す手順ではない（${stepLabel(step)}）`);
   /* 祝いの札を閉じてから */
   await page.waitForSelector(".u4-gain button.u4-btn", { state: "visible", timeout: 6000 }).then((b) => b.click({ timeout: 3000, force: true })).catch(() => {});
   await sleep(600);
+  for (let i = 0; beside && i < 5; i++) {
+    const b = await look(page);
+    if (b.act && actFits(step, b.act)) break;
+    if (i === 4) throw new Missing(`相手のそばまで歩けない（決めるボタン「${b.act ?? "無し"}」）`);
+    if (b.auto) await tap(page, SEL.auto);
+    await settle(page, 40_000);
+  }
   await op(t, ["tile", "route"]);
   await sleep(800);
   const row = await page.$(`.rt5-place[data-place="${place}"]`);
@@ -1943,7 +1952,11 @@ async function reroute(t, place) {
   await settle(page, 60_000);
   await sleep(2500);
   const s = await look(page);
-  const n = { place, step, apart: apartOf(t, step, s.where), where: s.where, auto: s.auto, act: s.act };
+  /* 行き方で選んだ所に着いたか（前は、相手から離れた所で帯の道に上書きされ、途中で止まっても、出た「自動で歩く」を見て通していた。#408） */
+  const goal = t.G.district.placeOf(place)?.at ?? null;
+  const short = goal && s.where ? Math.round(Math.hypot(s.where.x - goal[0], (s.where.y - goal[1]) * 1.4)) : null;
+  if (short !== null && short > 160) throw new Missing(`行き方で「${place}」を選んで歩いても着かない（${short} 手前で止まった。帯「${s.band}」・自動で歩く ${s.auto ? "有り" : "無し"}）`);
+  const n = { place, step, short, apart: apartOf(t, step, s.where), where: s.where, auto: s.auto, act: s.act };
   t.notes.reroute = n;
   if (!s.auto) throw new Missing(`行き方で「${place}」に着いたあと、帯「${s.band}」の相手への「自動で歩く」が出ない（相手まで ${n.apart}・決めるボタン「${s.act ?? "無し"}」）`);
   for (let i = 0; i < 4; i++) {

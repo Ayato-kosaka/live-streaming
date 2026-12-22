@@ -92,7 +92,7 @@ import "./story4.css";
 import Tips4 from "./Tips4";
 import { followChoices, writeFollow, type FollowChoice } from "./follow";
 import { ANYWHERE, hintOf } from "./hint";
-import { redraws4 } from "../host4";
+import { redraws4, yields4 } from "../host4";
 import { storyLabel } from "./items";
 
 /** 開いている板 */
@@ -507,8 +507,28 @@ export default function Layer4(host: StoryHostFace4) {
   const aimRef = useRef(aim);
   aimRef.current = aim;
   const routed = useRef(false);
+  const routing = host.routing ?? null;
+  const routingRef = useRef(routing);
+  routingRef.current = routing;
+  /** 帯の手順（道に手を出すかの見分け。`yields4`） */
+  const aimStep = story ? bandStep(story) : null;
+  const aimStepRef = useRef("");
+  aimStepRef.current = aimStep ? stepKey(aimStep) : "";
+  /** 前に帯の道を扱ったときの手順 */
+  const drawnStep = useRef("");
+  /** 帯を押して、帯の道を頼んだ（行き方で引いた道があっても、帯の道に替える） */
+  const asked = useRef(false);
   useEffect(() => {
     const a = aimRef.current;
+    /* 行き方の一覧から引いた道を歩いているあいだは、同じ手順の道で上書きしない・消さない（記録 #408。`host4.ts` の `yields4`）。
+       着いて消えたら、下の `redraws4` が引き直す */
+    const waits = yields4(routingRef.current, drawnStep.current, aimStepRef.current, asked.current);
+    asked.current = false;
+    if (waits) {
+      routed.current = !!routeKey && !!a;
+      return;
+    }
+    drawnStep.current = aimStepRef.current;
     if (!routeKey || !a) {
       if (routed.current) hostRef.current.route(null);
       routed.current = false;
@@ -523,6 +543,7 @@ export default function Layer4(host: StoryHostFace4) {
        出なかった）。少し待ってもう1回だけ同じ行き先を頼む */
     const again = window.setTimeout(() => {
       const now = aimRef.current;
+      if (yields4(routingRef.current, drawnStep.current, aimStepRef.current, false)) return;
       if (now && aimKey(now) === aimKey(a)) hostRef.current.route(now.at);
     }, 450);
     return () => window.clearTimeout(again);
@@ -534,7 +555,6 @@ export default function Layer4(host: StoryHostFace4) {
      自分で引いた道が着いて消えたときは引き直さない（離れたら下の `gone` が引き直す）。前は描き手の行き先の鍵で自分の道かを
      見分けていて、点への道はどれも鍵が同じなので、「タカシおじさんと話す」の途中で行き方から採集の場所へ寄り道すると、
      印も「自動で歩く」も戻らなかった（記録 #405）。だれが引いたかは島の画面が知らせる（`host4.ts` の `redraws4`） */
-  const routing = host.routing ?? null;
   const routingWas = useRef<string | null>(null);
   useEffect(() => {
     const was = routingWas.current;
@@ -889,6 +909,7 @@ export default function Layer4(host: StoryHostFace4) {
             if (plain && bandSt && startsHere(bandSt)) return begin({ kind: "step", st: bandSt });
             /* 1つなら目的地を引き直し、切れていた補足・題を全文で出す（もう一度押すと1行に戻す） */
             setBandOpen((k) => (k === bandKeyNow ? "" : bandKeyNow));
+            asked.current = true;
             setRouteN((n) => n + 1);
           }}
         >
@@ -933,6 +954,7 @@ export default function Layer4(host: StoryHostFace4) {
               const st = story?.open.find((x) => x.chapter === id);
               if (st && startsHere(st)) return begin({ kind: "step", st });
               open(null);
+              asked.current = true;
               setRouteN((n) => n + 1);
             }}
           />
