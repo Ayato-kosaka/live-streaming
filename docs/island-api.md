@@ -1394,17 +1394,18 @@ ID トークンに印が載らなかったとき・支払い画面が `cs_live_`
 いまの版の口も、切り替えの目印 `gameConfig/switch` を読む（`functions/src/game/store.ts` の `Gate3`。移行の仕様 VM-8）。
 ゲームを止めるときは目印を `stop` にし、画面の旗 `GAME_PAUSED` と組で使う（`docs/island-game.md` G-157）。Ver.4 の口の行き先は下の「Ver.4 の口」の表。
 
-| 目印 | いまの版の遊ぶ口（`GET /game/me`・`POST /game/act`・`POST /game/market`・`POST /game/jewels`） | 誰でも読む2本（`GET /game/island`・`GET /game/market`） |
+| 目印 | いまの版の遊ぶ口（`GET /game/me`・`POST /game/act`・`POST /game/market`・`POST /game/jewels`。運営のジュエルだけは下の注） | 誰でも読む2本（`GET /game/island`・`GET /game/market`） |
 | --- | --- | --- |
 | 無い・`v3` | 通す（関所は上の `GAME_OPEN`・`GAME_TESTERS` のとおり） | 開いたまま（島の開きは前と1字も変えない） |
-| `v4` | 503 `maintenance`（切り替えたあとは Ver.4 の口だけが人ごとの書類を書く） | 開いたまま（島の開きに `v4: true`） |
+| `v4` | 503 `maintenance`（切り替えたあとは Ver.4 の口だけが人ごとの書類を書く）。**`POST /game/jewels` だけは通す** | 開いたまま（島の開きに `v4: true`） |
 | `check` | 503 `maintenance` | 503 `maintenance` |
 | `stop`・形が違う・読めない | 503 `maintenance` | 503 `maintenance` |
 
 - 遊ぶ口は目印を毎回読み（控えない）、**名乗り（401）と1日の枠より前に断る。** 枠を使わず、何も書かない（はじめての人のくらしも作らない）
-- 書く取引（くらしを作る・操作・市場・運営のジュエル）は、取引の最初の読みで目印を読み直し、`v3` でなければ取引ごと捨てて 503（`mustPlay3`・`GamePaused`）。入口で通したあとに止めても、その取引は1字も書かない
+- 書く取引（くらしを作る・操作・市場・運営のジュエル）は、取引の最初の読みで目印を読み直し、`v3` でなければ取引ごと捨てて 503（`mustPlay3`・`GamePaused`。運営のジュエルは `v3`・`v4` のどちらでもなければ。`mustOpen`）。入口で通したあとに止めても、その取引は1字も書かない
 - 誰でも読む2本は、目印を温かいインスタンスで30秒控える（`GATE_CACHE_MS`。売り台の控えと同じ長さ）。止めてから最大30秒は開いた答えを返しうるが、2本とも遊ぶ人の書類を書かない。保守中の答えは `Cache-Control: no-store`（CDN に置かない）
 - `check` のあいだ運営の操作を通すのは Ver.4 の口だけ。いまの版の口は、運営のジュエル（`/game/jewels`）も含めて保守中と答える
+- **運営のジュエル（`/game/jewels`）は、`v4` でも通す**（2026-12-22）。ジュエルの台帳（`gamePlayers/{接頭辞}_{uid}/jewels`）は版をまたいで1つで、Ver.4 の口も同じ書類を読む。付けた数は `GET /game/v4/me` の `boost.jewels.n` に見える。叩けるのはあやとだけ（403）・同じ `op` は1回・1日の枠（`game-jewels`）は変わらない
 - **目印の書類を消さない。** 書類が無いのは切り替えの前（`v3`）と同じに読むので、止めているあいだに消すと、いまの版の口が開く。止めるのも開けるのも `mode` の書き換えで行う（`run_admin_script.yml` の `firestore_write`。merge で書く）
 - 見張りは `node functions/selftest/game_play_selftest.mjs` の 24〜26（下の「見張り」）
 
@@ -1494,7 +1495,9 @@ curl -sS -X POST "https://<島のホスト>/island-api/game/jewels" \
 ```
 
 - 期限は投げ銭と同じ（付いた日から `SKIP.jewelDays` 日）。負い目があれば先に埋める
-- まだ遊び始めていない人にも付けられる（はじめて `/game/me` を開いたときに見える）
+- 切り替えの目印が `v4` でも付けられる。`stop`・`check` のあいだは 503 で、何も書かない
+- あやと自身に付けて前後を確かめるのは `python/admin/game_jewels_owner.py`（`run_admin_script.yml`）
+- まだ遊び始めていない人にも付けられる（はじめて `/game/v4/me` を開いたときに見える）
 - 形が違えば 400、あやとでなければ 403。どちらも何も書かない
 
 ### Ver.4 の口（`/game/v4/*`。段2 #1763・PR #1785。**名前は仮**）

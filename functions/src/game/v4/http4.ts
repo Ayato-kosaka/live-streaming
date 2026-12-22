@@ -191,6 +191,9 @@ export async function handleV4(
   if (out.unknown > 0) {
     logger.warn(`game4: unknown keys in a player doc (${out.unknown})`);
   }
+  if (out.cardFailed !== undefined) {
+    logger.warn(`game4: card sync failed (${out.cardFailed})`);
+  }
   if (!out.ok) {
     refuse(res, out.why === "bad-request" ? 400 : 200, out.why ?? "?", out.me);
     return true;
