@@ -22,7 +22,7 @@ ME = os.path.dirname(os.path.abspath(__file__))  # fx_stage も HERE を持つ�
 sys.path.insert(0, os.path.join(ME, "..", ".."))
 sys.path.insert(0, ME)
 from fx_stage import *  # noqa: E402,F401,F403
-from jan_low_kit import Drift, art_dir, bloom_pop, cloud_bank  # noqa: E402
+from jan_low_kit import Drift, art_dir, bloom_pop, cloud_bank, comet  # noqa: E402
 from xmas_kit import burst, pose_point  # noqa: E402
 
 SC = 0.405                       # 並べ絵 → 画面の倍率（ふたりとも同じ。顔の幅が約 100px）
@@ -242,6 +242,8 @@ class Scene(Stage):
                 i_ = np.linspace(0, len(P) - 1, n)
                 tx, ty = np.interp(i_, np.arange(len(P)), P[:, 0]), np.interp(i_, np.arange(len(P)), P[:, 1])
                 e = (1 - t_) ** 1.5 * hk
+                # 明るい配信の景色の上でも弧が見えるように、うすい水色の帯を敷く（先細り）
+                comet(cv, tx[::3], ty[::3], 17.0 if hard else 12.0, np.float32([0.72, 0.95, 1.0]), 0.62 * hk)
                 sp.add_screen(tx, ty, (WHITE * 0.8 + AQUA * 0.9)[None] * (e * (3.4 if hard else 2.6))[:, None], coc=np.full(n, 1.8))
                 sp.add_screen(tx[::2], ty[::2], (AQUA * 1.1)[None] * (e[::2] * (11.0 if hard else 7.5))[:, None], coc=np.full(len(tx[::2]), 5.0))
             ang = math.degrees(math.atan2(vy, vx)) - 90

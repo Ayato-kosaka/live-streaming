@@ -76,11 +76,13 @@ def foil(cv, x, y, w, h, spin, rot, col, k):
     cs = math.cos(spin)
     hw, hh = max(0.6, abs(cs) * w / 2), h / 2
     c_, s_ = math.cos(rot), math.sin(rot)
-    pts = [(x + c_ * u - s_ * v, y + s_ * u + c_ * v) for u, v in ((-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh))]
-    r = max(w, h) * 0.8 + 2
+    quad = lambda a, b: [(x + c_ * u - s_ * v, y + s_ * u + c_ * v) for u, v in ((-a, -b), (a, -b), (a, b), (-a, b))]
+    r = max(w, h) * 0.8 + 3
     p = Patch(x - r, y - r, x + r, y + r)
     lit = 0.55 + 0.5 * abs(math.cos(spin - 0.5)) + (0.12 if cs > 0 else -0.05)
-    p.poly(pts, np.clip(col * lit, 0, 1.15))
+    # 細い濃いふち（明るい配信の景色の上でも、箔の形が見えるように）
+    p.poly(quad(hw + 0.9, hh + 0.9), np.clip(col * 0.42, 0, 1))
+    p.poly(quad(hw, hh), np.clip(col * lit, 0, 1.15))
     p.into(cv, k)
     return max(0.0, math.cos(spin - 0.5)) ** 14
 
@@ -128,7 +130,7 @@ def confetti_pop(cv, kit, x, y, age, dur, seed, n=40, speed=620, up=0.5, size=1.
         v = speed * (0.35 + 0.65 * R.random())
         px = x + math.cos(ang) * v * drag
         py = y + (math.sin(ang) * 0.85 - up) * v * drag + grav * age * age * 0.5
-        gl = foil(cv, px, py, (6 + 5 * R.random()) * size, (8 + 6 * R.random()) * size, 6.283 * (age * (2 + 3 * R.random()) + R.random()),
+        gl = foil(cv, px, py, (8 + 6 * R.random()) * size, (10 + 7 * R.random()) * size, 6.283 * (age * (2 + 3 * R.random()) + R.random()),
                   6.283 * (age * R.random() + R.random()), cols[int(R.random() * len(cols))], k * (1 - q ** 3))
         if gl > 0.15:
             fxv.stamp(cv.L, kit.star["gold"], px, py, 0.6 * gl * k * (1 - q))
@@ -226,6 +228,30 @@ def tail_path(x, y, ang, length, c, phase, amp=9.0, waves=1.3, laps=3, n=26, lag
     py = y + dy * length * t + dx * wob + lag[1] * t ** 1.6
     slope = np.cos(2 * math.pi * (waves * t - laps * c.ph + phase))
     return np.stack([px, py], -1), 0.86 + 0.16 * slope
+
+
+def comet(cv, x, y, width, col, k):
+    """先細りの帯（羽根の尾）。x, y は頭から尾へ。尾へ向かって細く・うすく"""
+    n = len(x)
+    if n < 3 or k <= 0.01:
+        return
+    P = np.stack([x, y], -1).astype(np.float64)
+    d = np.gradient(P, axis=0)
+    nrm = np.stack([-d[:, 1], d[:, 0]], -1) / (np.hypot(d[:, 0], d[:, 1])[:, None] + 1e-6)
+    t = np.linspace(0, 1, n)
+    w = width * (1 - t) ** 0.8 / 2
+    lo, hi = P.min(0) - width, P.max(0) + width
+    p = Patch(lo[0], lo[1], hi[0], hi[1])
+    if not p.ok:
+        return
+    p.poly(np.vstack([P + nrm * w[:, None], (P - nrm * w[:, None])[::-1]]), col)
+    size = (p.x1 - p.x0, p.y1 - p.y0)
+    a = cv2.GaussianBlur(cv2.resize(p.a, size, interpolation=cv2.INTER_AREA), (0, 0), 1.6)
+    # 濃さは頭からの近さで（いちばん近い尾の点の進み）
+    yy, xx = np.mgrid[p.y0:p.y1, p.x0:p.x1].astype(np.float32)
+    dist = np.hypot(xx - P[0, 0], yy - P[0, 1]) / (np.hypot(*(P[-1] - P[0])) + 1e-6)
+    a = a * np.clip(1 - dist, 0, 1) ** 0.9 * k
+    cv.over((a[..., None] * col).astype(np.float32), a.astype(np.float32), p.x0, p.y0)
 
 
 def catmull(nodes, per=12):

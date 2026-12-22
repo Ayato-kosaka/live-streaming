@@ -13,7 +13,8 @@
 
 置き方: 〜999円の決まりどおり、猫の全身はキャラ絵の箱の下の端より下〜1140 の帯に収める。
 back（キャラ絵の後ろ）は箱の下半分より上に出さない。空へ上がった凧は、キャラ絵の箱（上の端 0.2）より上の空いた帯の中だけに
-小さく置く（キャラ絵に重ならない。front の不透明の面の上限 2% の中）。そこへ伸びる糸は、箱の右の端を通る細い光の線だけにする。
+小さく置く（キャラ絵に重ならない。front の不透明の面の上限 2% の中）。そこへ伸びる糸は箱の右の端を通し、
+下半分は back（キャラ絵の後ろ）、上半分だけを front の細い線にする。紙吹雪も、下半分の大半はキャラ絵と猫の後ろに降らせる。
 段2 との差は、この「箱いっぱいの高さ」（足もとの家族 → 右の糸 → 空の凧 → 降る紙吹雪）で見せる。
 
 絵は設定画と同じ会話で描いた（`fx_art/jan2027/t3/`）。引く・引っぱられる・ばんざいの3つの絵を同じ倍率で縮める。
@@ -29,7 +30,7 @@ ME = os.path.dirname(os.path.abspath(__file__))  # fx_stage も HERE を持つ�
 sys.path.insert(0, os.path.join(ME, "..", ".."))
 sys.path.insert(0, ME)
 from fx_stage import *  # noqa: E402,F401,F403
-from jan_low_kit import (FOILS, IVORY, RED, Confetti, art_dir, catmull, cloud_bank, confetti_pop, halo_rays, light_string,  # noqa: E402
+from jan_low_kit import (FOIL, FOILS, IVORY, RED, Confetti, art_dir, catmull, cloud_bank, confetti_pop, halo_rays, light_string,  # noqa: E402
                          patch_of, ribbon, rope, tail_path)
 from xmas_kit import burst, pose_point  # noqa: E402
 from xmas_t345 import StarSky, star_burst  # noqa: E402
@@ -40,11 +41,11 @@ HOME = {"pipo": 82.0, "oreo": 206.0, "jimomo": 336.0, "lovebu": 482.0}
 G = {"pipo": 1133.0, "oreo": 1129.0, "jimomo": 1133.0, "lovebu": 1131.0}
 GRIP = {("pipo", "pull"): (0.71, 0.64), ("oreo", "pull"): (0.70, 0.67), ("jimomo", "pull"): (0.69, 0.66), ("lovebu", "pull"): (0.71, 0.63),
         ("pipo", "drag"): (0.87, 0.415), ("oreo", "drag"): (0.86, 0.42), ("jimomo", "drag"): (0.87, 0.43), ("lovebu", "drag"): (0.84, 0.40)}
-SKY = (578.0, 158.0)             # 空の凧の居場所
-H_SKY, H_LOW = 100.0, 166.0      # 凧の高さ（空の上・低く飛ぶとき）
+SKY = (580.0, 140.0)             # 空の凧の居場所
+H_SKY, H_LOW = 96.0, 166.0      # 凧の高さ（空の上・低く飛ぶとき）
 RISE = (1.0, 1.6)                # 凧が駆け上がる秒
 GUST, YAY = (1.0, 1.95), (2.3, 3.45)   # 滞在の輪の中の、風と、ばんざい
-GREEN = np.float32([0.20, 0.62, 0.36])
+PAPER = FOILS + (FOIL, FOIL, np.float32([0.20, 0.62, 0.36]))   # 金が主役。紅白と、段の色の緑を少し
 SPLIT = 700.0                    # 凧の真ん中がこれより上なら front に描く
 
 
@@ -62,8 +63,8 @@ class Scene(Stage):
         self.art = {(w, p): a(f"{w}_{p}") for w in WHO for p in ("pull", "drag", "yay")}
         self.paw = {k: Art(patch_of(self.art[k].levels[0], g[0], g[1], 0.155, 0.105)) for k, g in GRIP.items()}
         self.kite, self.cloud = a("kite"), a("cloud")
-        self.rain = Confetti(2731, 42, cols=FOILS + (GREEN,), laps=(1, 2))
-        self.low = Confetti(2732, 20, w=(6, 9), h=(8, 11), laps=(1, 2))
+        self.rain = Confetti(2731, 22, w=(9, 13), h=(11, 16), cols=PAPER, laps=(1, 2))
+        self.low = Confetti(2732, 46, w=(9, 14), h=(11, 17), cols=PAPER, laps=(1, 2))
         self.sky = StarSky(2733, n=70, n_big=16, y0=24, y1=1100)
         self.bok = Loop(12, 2734, cycles=(1, 1))
         self.tw = Loop(30, 2735, cycles=(2, 3))
@@ -95,26 +96,26 @@ class Scene(Stage):
             y = lerp(893, SKY[1], e)
             h = lerp(H_LOW, H_SKY, 1 - (1 - e) ** 5)
             k = ease(ramp(T, RISE[1], 2.4))
-            return x + drift[0] * k, y + drift[1] * k, h * (1 + 0.07 * math.exp(-((T - RISE[1] - 0.04) / 0.07) ** 2)), -14 * (1 - q) + 5 * k * math.sin(2 * math.pi * 2 * ph), 1.0
+            return x + drift[0] * k, y + drift[1] * k, h * (1 + 0.05 * math.exp(-((T - RISE[1] - 0.04) / 0.07) ** 2)), -14 * (1 - q) + 5 * k * math.sin(2 * math.pi * 2 * ph), 1.0
         if c.clip == "outro":
             u = c.u
             q = ease_in(ramp(u, 0.0, 0.85))
             return SKY[0] + 40 * q, SKY[1] - 330 * q, H_SKY * (1 - 0.25 * q), -10 * q, 1 - ease(ramp(u, 0.55, 0.9))
         s = (ph * self.STAY) % self.STAY
         x, y, rot = SKY[0] + drift[0], SKY[1] + drift[1], 5 * math.sin(2 * math.pi * 2 * ph)
-        # 風: 左へ大きく弧を描いて戻る
+        # 風: 左へ大きく弧を描いて戻る（下がらない。尾の先まで、キャラ絵の箱より上の帯の中）
         if GUST[0] <= s < GUST[1] + 0.25:
             q = (s - GUST[0]) / (GUST[1] + 0.25 - GUST[0])
-            x -= 235 * math.sin(math.pi * ease(q))
-            y -= 44 * math.sin(2 * math.pi * ease(q))
+            x -= 215 * math.sin(math.pi * ease(q))
+            y -= 34 * math.sin(math.pi * ease(q)) ** 2 + 10 * math.sin(2 * math.pi * ease(q))
             rot += -26 * math.sin(2 * math.pi * ease(q))
         hop = math.exp(-((s - YAY[0] - 0.06) / 0.08) ** 2)
-        return x, y - 6 * hop, H_SKY * (1 + 0.07 * hop), rot, 1.0
+        return x, y - 6 * hop, H_SKY * (1 + 0.05 * hop), rot, 1.0
 
     def draw_kite(self, cv, c, x, y, h, rot, k):
         """凧と、紅白の尾（下の2つの角から。動きに遅れてなびく）"""
         a, b = self.kite_at(c), self.kite_at(c, 0.09)
-        lag = (float(np.clip((b[0] - a[0]) * 1.5, -90, 90)), float(np.clip((b[1] - a[1]) * 0.9, -20, 70)))
+        lag = (float(np.clip((b[0] - a[0]) * 1.5, -90, 90)), float(np.clip((b[1] - a[1]) * 0.9, -20, 70)) - 26 * self.gust(self.s_of(c)))
         r = math.radians(rot)
         s_ = h / self.kite.h
         for i, (fx, col) in enumerate(((0.27, RED), (0.73, IVORY), (0.5, np.float32([0.97, 0.74, 0.26])))):
@@ -230,8 +231,8 @@ class Scene(Stage):
             fxv.stamp(cv.L, self.kit.bokeh_spr(16 + rr[5] * 18, j % 2, (GOLD * 0.9, WHITE * 0.6 + GOLD * 0.5)[j % 2], 4 + rr[6] * 4),
                       40 + rr[1] * 640 + 14 * math.sin(6.283 * (a1 + rr[2])), 1120 - 180 * a1, kk)
 
-        # 帯の紙吹雪（猫の後ろ）
-        self.low.draw(cv, self.kit, c, amb, 905, 1150)
+        # 下半分の紙吹雪（キャラ絵と猫の後ろ）
+        self.low.draw(cv, self.kit, c, amb, 662, 1160)
 
         # 家族。綱を通してから、握った手を重ねる
         fk = 1 - ease(ramp(u, 0.8, 1.0))
@@ -262,14 +263,19 @@ class Scene(Stage):
             rope(hero, np.vstack([body, string]), k=fk, width=3.6)
         else:
             # 母の手から右の端を通って、空の凧へ。上のほう（キャラ絵の箱の高さ）は細い光の線
-            edge = 676.0 + 10 * c.osc(1) + 16 * self.gust(s)
+            edge = 660.0 + 8 * c.osc(1) + 8 * self.gust(s)
             # 高さは母の手 → 凧の割合で決める（駆け上がる途中でも、凧より上へ行きすぎない）
             v = lambda f: lerp(my, tie[1], f)
             string = catmull([(mx, my), (lerp(mx, edge, 0.62), v(0.105)), (edge, v(0.28)), (edge + 6, v(0.55)), (lerp(edge, tie[0], 0.30), v(0.82)), tie], 22)
             solid = string[string[:, 1] > 926]
             rope(hero, np.vstack([body, solid]), k=fk, width=3.6)
             sky_pts = string[string[:, 1] < 942]
-            light_string(sp_f, sky_pts, 1.25 * fk * kk_)
+            # キャラ絵の箱の高さは、下半分を back（キャラ絵の後ろ）・上半分を front の細い線で通す
+            rope(cv, string[(string[:, 1] < 940) & (string[:, 1] > 652)], k=fk * kk_, width=2.6)
+            hi = string[string[:, 1] < 664]
+            if len(hi) > 1:
+                rope(kfront, hi, k=0.92 * fk * kk_, width=2.0)
+            light_string(sp_f, sky_pts, 0.8 * fk * kk_)
             # 糸を昇る光の粒（家族の「うんとこしょ」が凧へ届く）
             m = len(sky_pts)
             for j in range(3):
@@ -319,13 +325,13 @@ class Scene(Stage):
         self.sky.draw(c, self.kit, front, sp_f, 0.8 * sky_k, wave=wave)
         self.rain.draw(front, self.kit, c, amb, -30, 1180, sway=30)
         if intro:
-            confetti_pop(front, self.kit, SKY[0] - 30, SKY[1] + 30, T - RISE[1], 0.78, 2750, n=38, speed=1500, up=-0.25, size=1.15, grav=700)
-            star_burst(self.kit, front, sp_f, SKY[0], SKY[1], T - RISE[1], 1.1 * (1 - ease(ramp(T, 2.2, 2.4))), 2751, n=34, reach=520, rays=16)
+            confetti_pop(front, self.kit, SKY[0] - 30, SKY[1] + 30, T - RISE[1], 0.78, 2750, n=24, speed=1500, up=-0.25, size=1.1, grav=700)
+            star_burst(self.kit, front, sp_f, SKY[0], SKY[1], T - RISE[1], 0.95 * (1 - ease(ramp(T, 2.2, 2.4))), 2751, n=34, reach=520, rays=16)
         if c.clip == "stay":
             for sx_, seed in ((SKY[0] - 30, 2752), (120.0, 2753)):
-                confetti_pop(front, self.kit, sx_, SKY[1] + 10, s - YAY[0] - (0.12 if seed == 2753 else 0), 1.45, seed, n=19, speed=1050, up=-0.12,
+                confetti_pop(front, self.kit, sx_, SKY[1] + 10, s - YAY[0] - (0.12 if seed == 2753 else 0), 1.45, seed, n=10, speed=1050, up=-0.12,
                              size=1.1, grav=330)
-            star_burst(self.kit, front, sp_f, kx, ky, s - YAY[0], 0.75 * (1 - ease(ramp(s, 3.4, 3.7))), 2754, n=22, reach=420, rays=12, ring=True)
+            star_burst(self.kit, front, sp_f, kx, ky, s - YAY[0], 0.55 * (1 - ease(ramp(s, 3.4, 3.7))), 2754, n=22, reach=420, rays=12, ring=True)
         sp_f.into(front)
 
         out = cv.finish(bloom=0.5, edge=self.edge)
