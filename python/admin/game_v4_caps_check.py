@@ -18,8 +18,10 @@ import sys
 from collections import defaultdict
 
 RATE = "islandRate"
-# 口の1日の上限（`functions/src/game/v4/http4.ts` の `V4_QUOTA`。この道具を書いた時の値）
-CAPS = {"game4-me": 1500, "game4-act": 800, "game4-play": 8000}
+# 機械の連打の歯止め（`functions/src/game/v4/http4.ts` の `V4_QUOTA`。`functions/selftest/game_v4_caps_selftest.mjs` が同じ数かを見る）
+CAPS = {"game4-me": 100000, "game4-act": 100000, "game4-play": 400000}
+# 2026-12-22 までの上限。この数を超えて遊べた人が居れば、直しが効いている
+OLD = {"game4-me": 1500, "game4-act": 800, "game4-play": 8000}
 BANDS = (0.25, 0.5, 0.75, 1.0)
 
 
@@ -29,10 +31,11 @@ def count(rows) -> list:
     for d in rows:
         kind, day, n = d.get("kind"), d.get("day"), d.get("n")
         if kind in CAPS and isinstance(day, str) and isinstance(n, (int, float)):
-            by[(day, kind)].append(n / CAPS[kind])
+            by[(day, kind)].append(n)
     out = []
     for (day, kind), xs in sorted(by.items()):
-        bands = "・".join(f"{int(b * 100)}%以上 {sum(x >= b for x in xs)}人" for b in BANDS)
+        bands = "・".join(f"{int(b * 100)}%以上 {sum(x >= b * CAPS[kind] for x in xs)}人" for b in BANDS)
+        bands += f"・前の上限に届いた {sum(x >= OLD[kind] for x in xs)}人・超えて遊べた {sum(x > OLD[kind] for x in xs)}人"
         out.append(f"{day}（UTC） {kind}: {len(xs)}人・{bands}")
     return out or ["数える書類がありません"]
 
