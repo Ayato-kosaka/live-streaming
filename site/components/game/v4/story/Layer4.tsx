@@ -87,7 +87,7 @@ import {
 } from "./aim";
 import { foodName4 } from "../screens/place/look4";
 import { cookOf4 } from "../screens/place/useStoves4";
-import { boardStepOf, eatFull, FULL_HINT, gatherLead, landmarkWait, LANDMARK_WAIT, LANDMARK_WAIT_BAND, leadBand, leadHint, needFoods, petLead, pointDist, reachable, shortNow, TRIP_HINT, tripAim, tripBand, tripLead, VEIL_HINT, veilAim, veilBand, veilLead, wantOff } from "./now";
+import { boardStepOf, eatFull, FULL_HINT, gatherLead, landmarkWait, LANDMARK_WAIT, LANDMARK_WAIT_BAND, leadBand, leadHint, ledStory, needFoods, petLead, pointDist, reachable, shortNow, TRIP_HINT, tripAim, tripBand, tripLead, VEIL_HINT, veilAim, veilBand, veilLead, wantOff } from "./now";
 import { petHouseOf, towerOf } from "../screens/place/fields4";
 import "./story4.css";
 import Tips4 from "./Tips4";
@@ -253,7 +253,7 @@ export default function Layer4(host: StoryHostFace4) {
      判断もその手順を帯の手順として見る。帯の手順ではない会話として返すと、帯が「タカシおじさんと話す」なのに、そばに着いても
      決めるボタンが出なかった（`now.ts` の `wantOff`） */
   const nextSt = veil?.kind === "step" ? veil.st : trip?.kind === "step" ? trip.st : pet;
-  const storyLed: StoryNow | null = story && nextSt ? { ...story, step: nextSt } : story;
+  const storyLed: StoryNow | null = ledStory(story, nextSt);
 
   /* ------------------------------------------------------------ 送る */
 
@@ -875,7 +875,10 @@ export default function Layer4(host: StoryHostFace4) {
               ? { text: tripBand(trip), hint: trip.kind === "step" ? hintOf(trip.st, hintOpt) : TRIP_HINT }
               : pet
                 ? { text: actOf(pet) ?? "", hint: hintOf(pet, hintOpt) }
-                : null;
+                : story.lack
+                  ? /* 物が無くて先にすることを指しているあいだは、足りないものを先に言う（VU-67） */
+                    { text: actOf(story.lack.st) ?? "", hint: `${story.lack.why}。${hintOf(story.lack.st, hintOpt) ?? ""}` }
+                  : null;
   const band: (Band & { wait?: boolean; one?: boolean }) | null = !band0 ? null : sub ? { text: sub.text, n: sub.n ?? null, wait: sub.wait, one: sub.one } : band0;
   const plain = band !== null && band === band0;
   const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;

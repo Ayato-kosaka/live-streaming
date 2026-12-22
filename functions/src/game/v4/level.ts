@@ -437,6 +437,18 @@ function seenOf(s: Life4, ev: string): number {
 }
 
 /**
+ * 「ペットを迎える」を、もう済んだとみるか。前の版からペットを飼っている人は、一般公開の戻し（VM-39）の
+ * あとも子が残り、導入クエストだけがはじめからになる。もう1匹を求めると、飼える数の上限（K-48）で断られ、
+ * 全部の子がいる人は迎える相手もいないので、第7話が終わらない（物語の仕様 VS-13-3。記録 #409）。
+ * @param {Life4} s 書類
+ * @param {string} ev 行動
+ * @return {boolean} 済んだとみるなら true
+ */
+function keptPet(s: Life4, ev: string): boolean {
+  return ev === "adoptPet" && Array.isArray(s.pets) && s.pets.length > 0;
+}
+
+/**
  * 手順の進み（画面の「1/3」と、済んだかの判定に使う）。
  * @param {Life4} s 書類
  * @param {IntroStep} step 手順
@@ -447,7 +459,9 @@ export function stepProgress(
   step: IntroStep,
 ): {n: number; need: number} {
   const c = condOf(step.ev);
-  if (c.kind === "once") return {n: Math.min(1, seenOf(s, c.ev)), need: 1};
+  if (c.kind === "once") {
+    return {n: keptPet(s, c.ev) ? 1 : Math.min(1, seenOf(s, c.ev)), need: 1};
+  }
   return {n: Math.min(c.n, seenOf(s, PLAY_EV[c.hobby])), need: c.n};
 }
 

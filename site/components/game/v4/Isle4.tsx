@@ -91,7 +91,7 @@ import Menu4, { HOBBY4_NAME, type Tile4 } from "./Menu4";
 import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4 } from "./slot4";
 import type { StoryHostFace4 } from "./story/Layer4";
 import { aimOf, bandStep, isleOrder, storyAsks } from "./story/aim";
-import { closeAfter, eatFull, hudAim, menuAim, nearestGatherAt, needFoods, petLead, reachable, shortNow, tripAim, tripLead, veilAim, veilLead, wearStart } from "./story/now";
+import { closeAfter, eatFull, hudAim, menuAim, nearestGatherAt, needFoods, petLead, reachable, shortNow, tripAim, tripLead, veilAim, veilLead, wearStart, withLack } from "./story/now";
 import { cookOf4 } from "./screens/place/useStoves4";
 import { holdsOf } from "@/components/wardrobe/model";
 import { WORLD_BOARDS4 } from "./story/tips";
@@ -291,7 +291,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /* 追う物語（端末に保存した選び。帯・印・決めるボタン・「いまやること」が同じ1つを指す。`story/follow.ts`。VU-66） */
   const follow = useFollow();
   const view = useMemo(() => {
-    const story = withFollow(view0?.story, follow);
+    /* 物が無くてできない手順は、先にすることに替える（`story/now.ts` の `withLack`。VU-67） */
+    const story = withLack(withFollow(view0?.story, follow), view0);
     return view0 && story && story !== view0.story ? { ...view0, story } : view0;
   }, [view0, follow]);
   const [why, setWhy] = useState<string | null>(null);

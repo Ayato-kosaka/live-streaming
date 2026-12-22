@@ -28,13 +28,15 @@
  * | `recipe` | 一般公開の戻しのあとの人（コンロ1台・旅の枠1つ） | 第4話の「レシピを1つ買う」でほったらかしパンを買い、左上の帯から物語を切り替え、レシピを受け取る |
  * | `trip` | 同上 | 第3話に入ったらレシピ屋で行き先を買い、帯から切り替えて受け取り、その街へ旅に出して、帰ったら受け取る |
  * | `dish` | 美食家を選んで第7話まで終えた、戻しのあとの人 | レシピ屋で美食家の料理を買い、帯の字で物語を進めて受け取り、料理通りでその料理の席に入って食べ終える |
+ * | `side-eat`・`side-media`・`side-coins` | 物語の1つの手順の頭で、要る物（料理・素材・コイン）が無い人（記録 #409） | 帯の字だけで、その手順（第3話の食べる・第5話の編集所に入れる・第4話のレシピを買う）を越える |
+ * | `side-pet` | 前からペットを1匹飼っている人（第7話の途中） | 第7話を終える |
  *
  * 状態は差し込まない。時計は画面が待ちを示しているあいだだけ進める（`PLAY_CLOCK=1`）。
  * 終了コード: 0＝全部合格／1＝止まり・補足が読めない・板の数が合わない・目標に届かない／2＝回せなかった
  */
 
 const env = process.env;
-const ROUTES = { tutorial: "isle1", "tutorial-photo": "isle1", "photo-wait": "nolm", recipe: "reset", trip: "reset", dish: "gourmet" };
+const ROUTES = { tutorial: "isle1", "tutorial-photo": "isle1", "photo-wait": "nolm", recipe: "reset", trip: "reset", dish: "gourmet", "side-eat": "side-eat", "side-media": "side-media", "side-coins": "side-coins", "side-pet": "side-pet" };
 const want = (env.TEXT || "tutorial,recipe,trip,dish").split(",").map((x) => x.trim()).filter((x) => ROUTES[x]);
 env.VIDEOS = want.map((x) => `text-${x}`).join(",");
 env.STATES = [...new Set(want.map((x) => ROUTES[x]))].join(",");

@@ -31,7 +31,7 @@
  *
  * - **視聴者さんが歩く島（Ver.4 の島。`v4/Isle4.tsx`）を、ログインしていない人の姿（`?v4mock=guest`）で開く。**
  *   2026-12-19 に全員の島が Ver.4 に替わったあとも、2026-12-22 まで `?gamemock=1`（前の版の島）を測っていて、
- *   もう誰も歩かない島の赤を出していた（`docs/island-misses.md` #409）。台の口は手元の配り（127.0.0.1・localhost）で
+ *   もう誰も歩かない島の赤を出していた（`docs/island-misses.md` #410）。台の口は手元の配り（127.0.0.1・localhost）で
  *   だけ開く（`site/components/game/local.ts`）ので、本番を指しているときは測れず 2 で落ちる。
  *   歩く位置・カメラ・建物の画面の矩形は、そのときだけ出る確かめの口（`window.__game4`・`window.__gameCam`。
  *   `Isle4.tsx`・`scene.ts`）から読む。下の `HOOK` が、道具の中の名前（`__gameScene`）に合わせて渡す
