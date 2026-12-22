@@ -582,3 +582,42 @@ jobs:
             echo "::error::字だけのプレイを回せなかった（終了コード ${CODE:-なし}）。成果物の run.log を見る"
             exit 1
           fi
+
+  # **毎晩の長い回が赤いあいだ、issue を1本だけ開いておく**（`python/game_long_down.py`。記録 #406）。PR では回らない回なので、
+  # 赤が Actions の一覧にしか出ず、6晩続けて不合格でもだれも気づかなかった。もう開いていれば run のリンクを足すだけ、通れば自分で閉じる。
+  # 手で起こした長い回では見るだけ（issue は動かない）。長い回が赤くても、この job は赤くしない。`cancelled`・`skipped` は触らない
+  long_down:
+    needs: [play-long, text-play]
+    if: ${{ always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.long == 'yes')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      # 素性の見張り（下）が読み込むぶん。この係そのものは使わない
+      - name: 素性の見張りが読み込むぶんだけ入れる
+        run: pip install -r python/requirements.txt
+
+      - name: 公開のログに素性が出ない側が効いているか
+        run: python3 python/logsafe_selftest.py
+
+      - name: 赤いあいだ issue を1本だけ開いておく
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RESULTS: "play-long=${{ needs.play-long.result }},text-play=${{ needs.text-play.result }}"
+          RUN_URL: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          APPLY: ${{ github.event_name == 'schedule' && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          args=(--results "$RESULTS" --run-url "$RUN_URL")
+          if [ "$APPLY" = "1" ]; then args+=(--apply); fi
+          python3 python/game_long_down.py "${args[@]}"
