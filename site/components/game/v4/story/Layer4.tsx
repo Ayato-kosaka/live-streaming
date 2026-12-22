@@ -92,6 +92,7 @@ import "./story4.css";
 import Tips4 from "./Tips4";
 import { followChoices, writeFollow, type FollowChoice } from "./follow";
 import { ANYWHERE, hintOf } from "./hint";
+import { redraws4 } from "../host4";
 import { storyLabel } from "./items";
 
 /** 開いている板 */
@@ -169,9 +170,6 @@ const reduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(p
 function nearestPoint<P extends { kind: string; spot: number }>(points: readonly P[], x: number, y: number): P {
   return points.reduce((a, b) => (pointDist(b, x, y) < pointDist(a, x, y) ? b : a));
 }
-
-/** 印を引いて、描き手から行き先がまだ返っていない（`Layer4` の `mine`） */
-const PENDING = "\u0000pending";
 
 export default function Layer4(host: StoryHostFace4) {
   const hostRef = useRef(host);
@@ -509,8 +507,6 @@ export default function Layer4(host: StoryHostFace4) {
   const aimRef = useRef(aim);
   aimRef.current = aim;
   const routed = useRef(false);
-  /** 自分で引いた道の、描き手の行き先の id（引いた直後は `PENDING`） */
-  const mine = useRef<string | null>(null);
   useEffect(() => {
     const a = aimRef.current;
     if (!routeKey || !a) {
@@ -522,7 +518,6 @@ export default function Layer4(host: StoryHostFace4) {
        着いたにならなかった。宿の台所は 60 ずれていた。調査 2026-12-14） */
     hostRef.current.route(a.at);
     routed.current = true;
-    mine.current = PENDING;
     /* 着いた手順を送った直後は、自動の歩きがまだ前の行き先へ進んでいて、新しい行き先が描き手に届く前に前の行き先へ
        「着いた」になり、印も足あとも消えることがある（2026-12-14 の通しで、宿に着いたあとネクストレベルニキへの道が
        出なかった）。少し待ってもう1回だけ同じ行き先を頼む */
@@ -536,17 +531,15 @@ export default function Layer4(host: StoryHostFace4) {
   /* **行き方の一覧から引いた別の道が着いて消えたら、帯の手順の印を引き直す**（#1934）。行き方で引いた道は帯の印を上書きし、
      着くと消える。前は印の鍵（`routeKey`）が替わらないので引き直さず、台所へ行き方で歩いて着いたあと、帯「あまいものを拾う」の
      印も「自動で歩く」も出ないまま、字だけでは進めなかった（台所の板の「あまいものを拾いに行く」で戻っても同じ）。
-     自分で引いた道（`mine`。引いたあと最初に描き手から返った行き先）が着いて消えたときは引き直さない（離れたら下の `gone` が引き直す） */
+     自分で引いた道が着いて消えたときは引き直さない（離れたら下の `gone` が引き直す）。前は描き手の行き先の鍵で自分の道かを
+     見分けていて、点への道はどれも鍵が同じなので、「タカシおじさんと話す」の途中で行き方から採集の場所へ寄り道すると、
+     印も「自動で歩く」も戻らなかった（記録 #405）。だれが引いたかは島の画面が知らせる（`host4.ts` の `redraws4`） */
   const routing = host.routing ?? null;
   const routingWas = useRef<string | null>(null);
   useEffect(() => {
     const was = routingWas.current;
     routingWas.current = routing;
-    if (routing !== null) {
-      if (mine.current === PENDING) mine.current = routing;
-      return;
-    }
-    if (was === null || was === mine.current || !routed.current || !aimRef.current) return;
+    if (!redraws4(was, routing) || !routed.current || !aimRef.current) return;
     setRouteN((n) => n + 1);
   }, [routing]);
 

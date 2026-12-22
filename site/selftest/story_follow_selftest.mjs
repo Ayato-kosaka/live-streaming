@@ -311,7 +311,7 @@ function check(m, text) {
     ok("wired", l.includes('{bandHint ? <small className="st4-band-h">{bandHint}</small> : null}'), "帯に補足が出ない");
     ok("wired", l.includes("const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;") && l.includes("hint: leadHint(lead, short, hintOpt.name)"), "採集の案内に替えた帯に、補足が出ない");
     ok("wired", l.includes("followChoices(story, bandSt).map((c) => (sub && c.id === subbed ? { ...c, act: sub.text } : c))") && l.includes("if (sub && c.id === subbed) return sub.hint;"), "帯を案内に替えたのに、一覧の行が台本の字・補足のまま（帯と食い違う）");
-    ok("wired", /if \(was === null \|\| was === mine\.current \|\| !routed\.current \|\| !aimRef\.current\) return;\s*setRouteN\(\(n\) => n \+ 1\);/.test(l) && i.includes("routing: route?.id ?? null,"), "行き方で引いた別の道が着いて消えても、帯の印を引き直さない");
+    ok("wired", /if \(!redraws4\(was, routing\) \|\| !routed\.current \|\| !aimRef\.current\) return;\s*setRouteN\(\(n\) => n \+ 1\);/.test(l) && i.includes("routing: routing4(route, !!route?.byMenu),"), "行き方で引いた別の道が着いて消えても、帯の印を引き直さない");
   }
 
   /* 8. press */

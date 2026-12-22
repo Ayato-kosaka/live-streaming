@@ -109,7 +109,7 @@ import PetHouse4 from "./screens/place/PetHouse4";
 import EditRoom4 from "./screens/place/EditRoom4";
 import { nextChange4, replyOf4, why4 } from "./screens/reply4";
 import { useNotices4 } from "./ui/notice";
-import { GOAL4, routeAfterSpots4, storyOp4 } from "./host4";
+import { GOAL4, routeAfterSpots4, routing4, storyOp4 } from "./host4";
 import Quiet from "./Quiet";
 import { PurseBand4, usePurse4 } from "./purse4";
 import { useFresh4 } from "./useFresh4";
@@ -261,7 +261,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /** 住人（キャラクター）の持たせている料理（いまの版の層と同じ。決定の記録 0057） */
   const heldDishes = useHeld();
   /** 行き方の行き先と、「自動で歩く」でその道を歩いている途中か（G-128。描き手が知らせる） */
-  const [route, setRouteNow] = useState<{ id: string; auto: boolean } | null>(null);
+  const [route, setRouteNow] = useState<{ id: string; auto: boolean; byMenu: boolean } | null>(null);
   /** 島民レベルの画面を開くレベル（メニューの影絵から来たとき。無ければ現在） */
   const [levelAt, setLevelAt] = useState<number | null>(null);
   /** 着せ替えの画面で選んでおく品（持ち物の「手に持つ」） */
@@ -544,7 +544,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
           up.current.onMove(x, y);
         },
         onFarTap: (id) => farTap.current(id),
-        onRoute: (r) => setRouteNow(r),
+        onRoute: (r) => setRouteNow(r && { ...r, byMenu: routeByMenu.current }),
       },
     })
       .then((s) => {
@@ -1080,7 +1080,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
    * 点（NPC の立ち位置など）を行き先にするときは、点を足して（`setGoal`）、引くのは点を描き手に渡す effect に任せる
    * （`routeWant`。描き手がまだ無いときも、できてから引く）。遊び場の鍵はその場で引き、前に足した点は外す
    */
-  const routeTo = useCallback((to: string | readonly [number, number] | null) => {
+  /** いまの道を、物語の層の外（行き方の一覧・いまやること）から引いたか（`host4.ts` の `routing4`） */
+  const routeByMenu = useRef(false);
+  const routeTo = useCallback((to: string | readonly [number, number] | null, byMenu = true) => {
+    routeByMenu.current = byMenu;
     routeWant.current = null;
     if (to === null) {
       setGoal(null);
@@ -1239,8 +1242,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     open: needIn,
     close: closeSheet,
     send,
-    route: routeTo,
-    routing: route?.id ?? null,
+    route: (to) => routeTo(to, false),
+    routing: routing4(route, !!route?.byMenu),
     say,
     claim: setClaimed,
     hideAction: setActionHidden,

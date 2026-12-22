@@ -8,6 +8,31 @@
 /** 点（ワールド座標）を行き先にしたときの、足した点の鍵（`Isle4.tsx` の `spots` の最後の1つ） */
 export const GOAL4 = "goal";
 
+/** 行き方の一覧など、物語の層の外から引いた道の印（`routing4` の頭） */
+const BY_MENU = "menu:";
+
+/**
+ * **いま島に引いてある道を、物語の層に渡す字にする**（`StoryHost4.routing`）。だれが引いた道かを字に入れる。点への道は、
+ * 帯の相手への道も、行き方の「採集の場所」への道も描き手の鍵が同じ（`GOAL4`）で、鍵だけでは見分けられなかった
+ * @param route 描き手の行き先（無ければ null）
+ * @param byMenu 物語の層の外（行き方の一覧・いまやること）から引いたか
+ * @return 字（無ければ null）
+ */
+export function routing4(route: { id: string } | null, byMenu: boolean): string | null {
+  return route ? (byMenu ? BY_MENU + route.id : route.id) : null;
+}
+
+/**
+ * **帯の手順の印を引き直すか。** 物語の層の外から引いた道が着いて消えたときだけ。帯の印は、その道に上書きされて消えている。
+ * 物語の層が自分で引いた道が消えたときは引き直さない（着いた。離れたら、層が引き直す）
+ * @param was 前の `routing4`
+ * @param now いまの `routing4`
+ * @return 引き直すか
+ */
+export function redraws4(was: string | null, now: string | null): boolean {
+  return now === null && !!was?.startsWith(BY_MENU);
+}
+
 /**
  * 物語の操作か（`story.step`・`story.tip`）。物語の操作が断られたときは、島の画面は断りの字を出さない
  * （物語の層が、物語の言い方で自分の字を出す。#1810 の依頼2）。
