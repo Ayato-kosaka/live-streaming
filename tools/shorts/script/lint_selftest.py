@@ -67,6 +67,7 @@ L-PARTICLE・L-ATE）は、城塞 p1（ポチ・「夕日見に行ったら」�
 | `title_read` | フォカッチャの下書きの1行目（札と違う字）を ✕。あやとの添削版・城塞 p1（札は国旗と改行つき）は通す。札が無ければ「見ていない」。10-22 の決まりでは当てない（T-READ） |
 | `next_time` | 下書きの最後「…配信見にきてね！」（時刻なし）を ✕。添削版（22時）は通す。spec の next_stream と違う時刻・「3時間」（時刻ではない）は ✕。アーカイブの1行・問いの終わりは見ない（L-NEXT） |
 | `head` | 新しい名乗りの題（#1865 の 16:41Z「脱サラ海外旅ライバーが…」・チャットの「…による〜ランキング」）を通し、名乗りの無いランキングの題・「脱サラ」だけ・「海外旅ライバー」だけの題を ✕。✕ の言葉は新しい名乗りを勧める。16:41Z より前に決まった題（#1865・#1861・#1862「無帰国二年ライバーが…」・#1669「無帰国ライバーの…」）と前のあやとの題（#1551「海外二年無帰国ライバーの…」）も通す。国旗が頭でも名乗りの後ろでも通す。こちらの題「🇷🇸セルビアの大聖堂に入ったら…」・名乗りが途中の題を ✕。12-18 のコメントより前の決まりでは当てない（T-HEAD。F-119） |
+| `head_ab` | 帳面 F-119 の A/B（2026-12-21 #1403 の返事）: spec の head（brief.py writer が割り当てた言い方）が tabi なら「脱サラして海外を旅してる…」の札を通し、「脱サラ海外旅ライバーが…」を ✕（割り当てを名指す）。候補に無い head・題の3案の回で head が無い spec を ✕。3案のうち割り当てと違う1案を T-TRIO が名指す。割り当ての無い回は候補のどれでも名乗りに数える。build は spec の head を読む（T-HEAD・T-TRIO） |
 | `gear` | 大聖堂の回の3行目「中で小声で話せるようマイクを付けたら、つながらへん！」を ✕。題がマイクの回の「マイク」・1行目の題・締めの問いは見ない。「充電」は △ だけ（L-GEAR。F-048 の2回目、#1865） |
 | `inner` | 滝の回 p1 の8行目「配信のコメントで…」・銅像 p2 の6行目・「チャットで」・題の札の「リスナー」を ✕。締めの問い・アーカイブ・次の配信への誘いは見ない。本人が人の動画に「コメントした（ら）」は見ず、「コメントしてくれた」「コメントした人」「みんながコメントしたら」「コメントしてね」は ✕（L-INNER） |
 | `nick` | 滝の回 p1 の2・10・12行目「ポチ」を ✕。城塞 p1 の13行目は今日の決まりで ✕・承認の時点では当てない。「ポチっと」「ポチった」・直した「野良犬」は見ない。帳面に `呼び名「…」→「…」` を足すと辞書が増え、帳面に1つも無ければ「見ていない」（L-NICK） |
@@ -228,9 +229,10 @@ CUTS = {
     "head_form": ("lint.py", 'NAME_OLD = r"(海外)?[二2２]?年?無帰国[二2２]?年?の?(海外)?ライバー"',
                   'NAME_OLD = r"無帰国二年ライバーが"', {"head"}, "「無帰国ライバーの」（#1669）・前のあやとの題「海外二年無帰国ライバーの」を落とす"),
     # ---- 2026-12-18 16:41Z（#1865 の 7846920206・チャットの書き置き #1853）: 名乗りが「脱サラ海外旅ライバー」に変わった ----
-    "head_new": ("lint.py", 'NAME_NEW = r"脱サラ海外旅行?ライバー"', 'NAME_NEW = r"無帰国二年ライバー"', {"head", "trio"},
+    "head_new": ("lint.py", 'NAME_HEAD = re.compile(f"{NAME_NEW}|{NAME_OLD}|{persona_ab.pattern()}")', 'NAME_HEAD = re.compile(NAME_OLD)', {"head", "trio", "head_ab"},
                  "新しい名乗り「脱サラ海外旅ライバーが／による」の題を ✕ で落とす"),
-    "head_old": ("lint.py", 'NAME_HEAD = re.compile(f"{NAME_NEW}|{NAME_OLD}")', 'NAME_HEAD = re.compile(NAME_NEW)', {"head", "sec"},
+    "head_old": ("lint.py", 'NAME_HEAD = re.compile(f"{NAME_NEW}|{NAME_OLD}|{persona_ab.pattern()}")',
+                 'NAME_HEAD = re.compile(f"{NAME_NEW}|{persona_ab.pattern()}")', {"head", "sec"},
                  "16:41Z より前に決まった「無帰国二年ライバー」の題（日付をもらった3本）まで ✕ で落とす"),
     "gear": ("lint.py", "            m = gear.search(ln)\n", "            m = None\n", {"gear"}, "配信の道具の話を拾わない"),
     "gear_title": ("lint.py", "            if m and m.group(0) not in t:\n", "            if m:\n", {"gear"},
@@ -400,7 +402,13 @@ CUTS = {
     "tempo_title": ("lint.py", "for i, n in read_lines(c) if i > 1]", "for i, n in read_lines(c)]", {"tempo"}, "1行目の題まで数える"),
     "tempo_shape": ("lint.py", '    if not isinstance(d, dict) or not any(isinstance(d.get(k), dict) and d[k] for k in ("line_chars", "line_sec")):\n        return None\n',
                     "", {"tempo"}, "形の違う物差しも読む"),
-    "tempo_build": ("lint.py", "titles=titles, tempo=load_tempo())", "titles=titles, tempo=None)", {"tempo"}, "build が物差しを読まない"),
+    "tempo_build": ("lint.py", "               tempo=load_tempo())", "               tempo=None)", {"tempo"}, "build が物差しを読まない"),
+    "head_assigned": ("lint.py", "    miss = assigned_miss(c, t)\n", "    miss = None\n", {"head_ab"}, "題が割り当てられた言い方でなくても通す（F-119 の A/B）"),
+    "head_missing": ("lint.py", "    if c.has_spec and c.titles and not c.head:\n", "    if False:\n", {"head_ab"},
+                     "題の3案の回で spec に head（割り当て）が無くても通す"),
+    "head_build": ("lint.py", '        head = str(s.get("head") or "").strip() or None\n', "        head = None\n", {"head_ab"}, "build が spec の head を読まない"),
+    "trio_assigned": ("lint.py", '            if title_head(x["title"]) and assigned_miss(c, x["title"])]', "            if False]", {"head_ab"},
+                      "3案のうち割り当てと違う言い方の案を通す"),
     "base_trouble": ("lint.py", 'PERSONAS = ("ハプニング", "トラブル", "情報", "グルメ")', 'PERSONAS = ("ハプニング", "情報", "グルメ")', {"base"},
                      "題材の柱「海外のトラブル」の persona を ✕ にする（2026-12-21 の言いかた）"),
     "gourmet_eval": ("lint.py", "    m = EVAL_ONLY.search(t)\n", "    m = None\n", {"gourmet"}, "グルメの回の題の「大当たり」を拾わない"),
@@ -889,6 +897,37 @@ def leg_head(L):
             ("札が無ければ1行目を題として ✕", len(line1) == 1),
             ("名乗りが題の途中（「セルビアで無帰国二年ライバーが…」）は ✕", bool(th("セルビアで無帰国二年ライバーが、大聖堂に入ったら金ピカ！"))),
             ("12-18 のコメントより前の決まりでは当てない", not th("🇷🇸セルビアの大聖堂に入ったら、壁一面が金ピカやった！", "2026-12-17"))]
+
+
+def leg_head_ab(L):
+    """F-119 の A/B（2026-12-21 #1403 の返事 7922191472）: spec の head に割り当てた言い方で、題（札）と3案が始まっているか。"""
+    tabi = "🇷🇸脱サラして海外を旅してる私がセルビアでバスに乗ろうとしたら、置いていかれた！"
+    liver = "🇷🇸脱サラ海外旅ライバーがセルビアでバスに乗ろうとしたら、置いていかれた！"
+    shinu = "脱サラ旅人が死ぬまでにやりたいこと。🇷🇸セルビアで戦闘機に乗ってみたい！"
+    trio = [dict(x, title=x["title"].replace(NAME, "脱サラして海外を旅してる私が")) for x in TRIO3]
+
+    def th(card, head=None, titles=None, spec=True):
+        lines = [L.FLAG_PAIR.sub("", card), "置いていかれた！", "みんなは？"]
+        c = L.Ctx(lines=lines, title_card=card, title_from="足", rows=[{"line": ln} for ln in lines], has_spec=spec, titles=titles, head=head)
+        res = L.lint(c, TODAY)["hits"]
+        return [h.note for h in res if h.rule == "T-HEAD"], [h.note for h in res if h.rule == "T-TRIO"]
+    with tempfile.TemporaryDirectory() as td:
+        sc = Path(td) / "script.txt"
+        sc.write_text("題\nみんなは？\n", encoding="utf-8")
+        (Path(td) / "spec.json").write_text(json.dumps({"head": "tabi", "rows": [{"line": "題"}, {"line": "みんなは？"}]}), encoding="utf-8")
+        built = L.build(sc)
+    return [("割り当て tabi の札「脱サラして海外を旅してる私が…」は通す", th(tabi, "tabi")[0] == []),
+            ("割り当て tabi で「脱サラ海外旅ライバーが…」は ✕（割り当てた言い方を名指す）",
+             len(th(liver, "tabi")[0]) == 1 and "脱サラして海外を旅してる" in th(liver, "tabi")[0][0]),
+            ("候補に無い head は ✕", any("候補" in n for n in th(tabi, "zzz")[0])),
+            ("題の3案の回で spec に head が無ければ ✕", th(trio[0]["title"], None, trio)[0] == [
+                "題の3案の回は、brief.py writer が割り当てた言い方の id を spec の head に書く（A/B テスト）"]),
+            ("3案とも割り当ての言い方なら通し、1案だけ違えば T-TRIO が名指す",
+             th(trio[0]["title"], "tabi", trio) == ([], [])
+             and th(trio[0]["title"], "tabi", [trio[0], dict(trio[1], title=f"{NAME}セルビアの大聖堂に行ってみた！"), trio[2]])[1]
+             == ["2案目が割り当てられた言い方「脱サラして海外を旅してる」で始まっていない（tabi。A/B テスト）"]),
+            ("割り当ての無い回（3案の無い spec）は、候補の言い方どれでも名乗りに数える", th(shinu)[0] == [] and th(tabi)[0] == []),
+            ("build は spec の head を読む", built.head == "tabi")]
 
 
 def leg_gear(L):
@@ -1636,7 +1675,7 @@ LEGS = {
     "card": leg_card, "sec": leg_sec, "after": leg_after, "num": leg_num, "quote": leg_quote,
     "ask": leg_ask, "desu": leg_desu,
     "title_read": leg_title_read, "next_time": leg_next_time,
-    "head": leg_head, "gear": leg_gear,
+    "head": leg_head, "head_ab": leg_head_ab, "gear": leg_gear,
     "inner": leg_inner, "nick": leg_nick, "particle": leg_particle, "ate": leg_ate,
     "as_of_id": leg_as_of_id, "spec_rows": leg_spec_rows,
     "wide": leg_wide, "width_median": leg_width_median, "hypo_link": leg_hypo_link,

@@ -3,7 +3,7 @@
 
     D=<動画と投稿文の置き場（A.mp4 post_A.json …）>
     python3 tools/shorts/post/post.py send     --dir $D --video yk-by7R7iPA --option A
-    python3 tools/shorts/post/post.py yt-draft   --video yk-by7R7iPA --option A --sha <sha256> --approval <あやとのコメントの URL>
+    python3 tools/shorts/post/post.py yt-draft   --video yk-by7R7iPA --option A --sha <sha256> --post-json $D/post_A.json --approval <あやとのコメントの URL>
     python3 tools/shorts/post/post.py yt-draft   --video yk-by7R7iPA --option A --sha <sha256> --approval-chat --chat-quote "<あやとの言葉の原文の一部>"
     python3 tools/shorts/post/post.py yt-related --video yk-by7R7iPA --id <ショートのID>
     python3 tools/shorts/post/post.py yt-publish --id <ショートのID> [--at 2026-10-17T05:00:00Z]
@@ -147,6 +147,25 @@ def approved(a):
     return ap
 
 
+def head_of(a):
+    """出す題の肩書きの言い方（persona_ab.json の id）。手元の投稿文（--post-json か --dir の post_<案>.json）の YouTube の題から読む。
+    割り当て（spec の head）ではなく出した字で残す（7日の数字を言い方ごとに並べるのは、見た人が読んだ字だから）。読めなければ None"""
+    pj = getattr(a, "post_json", None) or (os.path.join(a.dir, f"post_{a.option}.json") if getattr(a, "dir", None) else None)
+    try:
+        title = json.load(open(pj, encoding="utf-8"))["youtube"]["title"] if pj else ""
+    except (OSError, ValueError, KeyError, TypeError):
+        title = ""
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "tools", "shorts", "script"))
+        import persona_ab   # 見張りが写しで回すときは無いことがある（そのときは head を付けない）
+        hid = persona_ab.of(title) if title else None
+    except (ImportError, OSError, ValueError):
+        hid = None
+    if not hid:
+        print("台帳: 題の肩書きの言い方を読めなかった（--post-json か --dir の post_<案>.json）。head を付けずに残す")
+    return hid
+
+
 def posting(a, place, body, timeout):
     """投稿の段を台帳で挟む。**EC2 に触る前に引く** → EC2 の mp4 を照らす → 始める直前に pending →
     ID が取れたら done。落ちたら pending のまま残る（次の回が止まる）"""
@@ -177,7 +196,7 @@ def posting(a, place, body, timeout):
     # 台帳に書く sha256 が、実際に上げるもの（EC2 に送った mp4）と同じであること
     if not remote_sha_ok(a, sha):
         return 1
-    rec = posted.begin(sha, place, f"{a.video}/{a.option}", a.again, approval=ap)
+    rec = posted.begin(sha, place, f"{a.video}/{a.option}", a.again, approval=ap, head=head_of(a))
     r = remote_run(body, timeout, LANES[place])
     if r.get("error") in ("desktop_busy", "queue_busy"):
         # GUARD は本体を1行も動かさずに戻る（札が取れなかったときも、EC2 では何も始まっていない）。pending を残さない
@@ -365,7 +384,8 @@ def main(argv=None):
     p.add_argument("--cover", action="store_true", help="tt-post / ig-post: 題の札が見えるコマ（<案>_cover.jpg、送り済み）をカバーにする")
     p.add_argument("--again", action="store_true", help="yt-draft / tt-post: 台帳に記録があっても出す（投稿先で出ていないのを見たときだけ）")
     p.add_argument("--draft", action="store_true", help="tt-post: 投稿せず TikTok の下書きに保存する")
-    p.add_argument("--post-json", help="tt-post: 投稿文（tiktok.sound を読む）・ig-post: cover_at_s を読む。手元の post_<案>.json")
+    p.add_argument("--post-json", help="tt-post: 投稿文（tiktok.sound を読む）・ig-post: cover_at_s を読む。手元の post_<案>.json。"
+                                       "yt-draft / tt-post / ig-post: 題の肩書きの言い方を台帳の head に残す（F-119 の A/B）")
     p.add_argument("--replaces", help="yt-draft: 予約を差し替える回の、非公開で残した古い動画の ID（同じ題の見張りをその1本だけ通す）")
     p.add_argument("--place", help="mark: youtube / tiktok / instagram")
     p.add_argument("--remote", help="EC2 の置き場（<REMOTE>/ の下）。無ければ --video。ほかの担当と置き場を分けて送ったとき")

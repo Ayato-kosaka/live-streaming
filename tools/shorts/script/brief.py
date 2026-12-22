@@ -29,7 +29,8 @@
 前は帳面からカード48枚・方針・書く形・当て表を毎回組み、⑥の1枚は 162,225字だった（カード 60,241・書く形 28,738・材料 46,026）。
 指摘が1つ増えるたびに1枚が勝手に長くなり、作文者は当て表を埋めることに力を使って、目的（何も知らない人がストレスなく続きを見たくなる1分）が埋もれた。
 いまは**頼む文 6,000字・題の型 1,000字・見本 3,000字・材料 8,000字・合わせて 2万字**を道具が数え、1つでも越えたら渡さない（どこが何字かを出して止まる）。
-題の型（2026-12-21、帳面 F-122）は `references/title_study_2026-12.md` の「バズる題の型3つ」の節で、無いうちは帳面 F-122 の決まり。
+題の型（2026-12-21、帳面 F-122）は `references/title_study_2026-12.md` の「バズる題の型3つ」の節で、無いうちは帳面 F-122 の決まり。同じ見出しが2つあれば後ろ（追記の節）。
+題の型の終わりに、この回の肩書きの言い方を1行足す（帳面 F-119 の A/B テスト。台帳 posted.json の順番で次の候補、`--head` で名指し。`persona_ab.py`）。
 頼む文と見本はリポジトリの固定のファイルで、変えるときはチケットで（前後はコミットに残る）。帳面は記録で、1枚に写さない。
 材料は使う区間の字幕だけ（チャットの本文は入れない。読み上げた書き込みは伏せる。F-048）。
 
@@ -93,6 +94,7 @@ sys.path.insert(0, str(HERE))
 import critic_viewer as viewer_mod  # noqa: E402
 import ledger as ledger_mod  # noqa: E402
 import lint as lint_mod  # noqa: E402
+import persona_ab  # noqa: E402
 sys.path.insert(0, str(ROOT / "python"))
 import stream_text  # noqa: E402  字幕の行の中の、言った秒の印（‹h:mm:ss›）
 
@@ -1223,11 +1225,12 @@ def buckets(lines: list, step: int = 30) -> list:
 
 
 def title_types(study: Path | None = None, led=None) -> str:
-    """作文者の1枚の「題の型」（F-122）。表の「バズる題の型3つ」の見出しの下から、同じ深さの次の見出しまで。無ければ帳面 F-122 の決まり。"""
+    """作文者の1枚の「題の型」（F-122）。表の「バズる題の型3つ」の見出しの下から、同じ深さの次の見出しまで。無ければ帳面 F-122 の決まり。
+    同じ見出しが2つ以上あれば**いちばん後ろ**（日付の付いた表は本文を直さず、追記の節で入れ替える。2026-12-21 夜に型Bを入れ替えた）。"""
     p = study or TITLE_STUDY
     lines = p.read_text(encoding="utf-8").splitlines() if p.exists() else []
-    for i, ln in enumerate(lines):
-        m = TITLE_HEAD.match(ln)
+    for i in range(len(lines) - 1, -1, -1):
+        m = TITLE_HEAD.match(lines[i])
         if not m:
             continue
         body = []
@@ -1254,16 +1257,27 @@ def size_line(sizes: dict, total: int) -> str:
     return "・".join(f"{k} {v:,}字（上限 {WRITER_MAX[k]:,}）" for k, v in sizes.items()) + f"・合わせて {total:,}字（上限 {WRITER_TOTAL:,}）"
 
 
+def assign_head(hid: str | None = None, rows: list | None = None) -> dict:
+    """この回の肩書きの言い方（F-119 の A/B テスト）。既定は台帳 posted.json の順番で次の候補。--head で名指しもできる。"""
+    if hid:
+        h = persona_ab.by_id(hid)
+        if h is None:
+            raise ValueError(f"--head {hid} は言い方の候補（persona_ab.json）に無い: " + "・".join(x["id"] for x in persona_ab.heads()))
+        return h
+    return persona_ab.next_head(rows)
+
+
 def build_writer(video, ranges: list, about: str, chat: bool, extra: list, spec: Path | None = None,
                  plan: Path | None = None, prompt: Path | None = None, pairs: Path | None = None,
-                 study: Path | None = None) -> tuple:
-    """作文者の1枚と、節ごとの字数。上限（WRITER_MAX・WRITER_TOTAL）を1つでも越えたら止まる（ValueError に字数）。"""
+                 study: Path | None = None, head: str | None = None, rows: list | None = None) -> tuple:
+    """作文者の1枚と、節ごとの字数。上限（WRITER_MAX・WRITER_TOTAL）を1つでも越えたら止まる（ValueError に字数）。
+    題の型の終わりに、この回に割り当てた肩書きの言い方を1行足す（3案ともその言い方で。spec の head に id。lint の T-HEAD）。"""
     if chat:
         raise ValueError("作文者の1枚にチャットの本文は入れない（視聴者の書き込みで話を動かさない。帳面 F-048）。--chat を外す")
     tmpl = fixed_text(prompt or WRITER_TMPL)
     ex = fixed_text(pairs or PAIRS_TMPL).strip("\n")
     mat = material(video, ranges, about, extra, spec, plan)
-    tt = title_types(study)
+    tt = title_types(study) + "\n\n" + persona_ab.brief_line(assign_head(head, rows))
     sizes = writer_sizes(tmpl, ex, mat, tt)
     text = fill(tmpl, {"TITLES": tt, "PAIRS": ex, "MATERIAL": mat})
     over = [k for k, v in sizes.items() if v > WRITER_MAX[k]]
@@ -1884,6 +1898,8 @@ def main() -> int:
     w.add_argument("--prompt", help="頼む文を差し替える（試すとき。既定は references/writer_prompt.md）")
     w.add_argument("--pairs", help="見本を差し替える（試すとき。既定は references/writer_pairs.md）")
     w.add_argument("--titles", help="題の型の表を差し替える（既定は references/title_study_2026-12.md の「バズる題の型3つ」。無ければ帳面 F-122）")
+    w.add_argument("--head", help="肩書きの言い方を名指す（persona_ab.json の id）。既定は台帳 posted.json の順番で次。"
+                                  "週にまとめて書くときは、同じ言い方が続かないようにここで回す")
     w.add_argument("--chat", action="store_true", help="使わない（作文者の1枚にチャットの本文は入れない。帳面 F-048）。渡すと止まる")
     c = sub.add_parser("critic", help="批評役へ（関所）")
     c.add_argument("script")
@@ -1949,7 +1965,7 @@ def main() -> int:
         else:
             text, sizes = build_writer(a.video, a.range, a.about, a.chat, a.extra, Path(a.spec) if a.spec else None,
                                        Path(a.plan) if a.plan else None, Path(a.prompt) if a.prompt else None,
-                                       Path(a.pairs) if a.pairs else None, Path(a.titles) if a.titles else None)
+                                       Path(a.pairs) if a.pairs else None, Path(a.titles) if a.titles else None, a.head)
             print(size_line(sizes, len(text)), file=sys.stderr)
     except (OSError, KeyError, ValueError) as e:
         print(f"作れない: {e}", file=sys.stderr)
