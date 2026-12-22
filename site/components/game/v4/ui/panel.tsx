@@ -14,8 +14,9 @@
  * - 開いたら焦点を板の頭へ移す（読み上げが板の名前から読む）
  */
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useBoard4 } from "./layer4";
 import "./ui4.css";
 
 const CloseMark = () => (
@@ -65,6 +66,7 @@ export function WorldPanel4({
   tall?: boolean;
 }) {
   const ref = useFocusHead();
+  useBoard4("world");
   return createPortal(
     <>
       <div className="u4-scrim" onClick={onClose} aria-hidden="true" />
@@ -117,6 +119,7 @@ export function FullScreen4({
   wide?: boolean;
 }) {
   const ref = useFocusHead();
+  useBoard4("full");
   return createPortal(
     <section className={wide ? "u4-full is-wide" : "u4-full"} role="dialog" aria-modal="true" aria-label={title} data-screen={id}>
       <header className="u4-head">
@@ -153,4 +156,20 @@ export function Tabs4<T extends string>({ tabs, value, onChange, label }: { tabs
       ))}
     </div>
   );
+}
+
+/**
+ * 一覧 → 詳しい板 → 戻る、で一覧の送った位置に戻す（持ち物・図鑑。前は戻るたびに一番上へ飛び、下の品を続けて見られなかった）。
+ * @param detail 詳しい板を出しているか
+ * @return 中身を包む箱に付ける `ref` と、詳しい板を開く直前に呼ぶ `keep`
+ */
+export function useKeepScroll4(detail: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const top = useRef(0);
+  const body = () => ref.current?.closest<HTMLElement>(".u4-body") ?? null;
+  useLayoutEffect(() => {
+    const b = body();
+    if (b) b.scrollTop = detail ? 0 : top.current;
+  }, [detail]);
+  return { ref, keep: () => void (top.current = body()?.scrollTop ?? 0) };
 }

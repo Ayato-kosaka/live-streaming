@@ -79,6 +79,9 @@
 }
 .u4-meter-n {
   flex: none;
+  /* 数の欄は同じ幅で右寄せ（「99 / 100」の帯が「100 / 100」の帯より長くなり、満タンのほうが短く見えた） */
+  min-width: 4.6em;
+  text-align: right;
   color: var(--u4-main);
   font-size: 16px;
   font-weight: 900;
@@ -275,6 +278,11 @@
   font-weight: 800;
   cursor: pointer;
 }
+/* 幅の狭い端末でも、6つの札が送らずに並ぶ（最後の札が端で切れていた） */
+@media (max-width: 379px) {
+  .u4-tabs { gap: 4px; }
+  .u4-tab { min-width: 48px; padding: 0 7px; font-size: 15px; }
+}
 .u4-tab[aria-selected="true"] { background: var(--u4-head); color: #fff; }
 
 /* ================================================================ 品のマス（`ItemCell4.tsx`）。紙の型で平ら */
@@ -305,17 +313,33 @@
   cursor: pointer;
 }
 .u4-cell > img { width: 70%; height: 70%; max-height: 70%; object-fit: contain; }
+/* 配信の写真は縦長・横長のまま来るので、角丸の正方形に切りそろえる */
+.u4-cell > img:is([src^="/guide/"], [src^="/travel/"]) { aspect-ratio: 1; height: auto; object-fit: cover; border-radius: 12px; }
 .u4-cell[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--u4-head); }
 .u4-cell.is-dim > img { filter: grayscale(1) opacity(0.45); }
-.u4-cell.is-shadow > img { filter: brightness(0) opacity(0.25); }
+.u4-cell.is-shadow > img { filter: grayscale(1) opacity(0.4); }
+/* 錠の札（`state.tsx` の `LockMark4`） */
+.u4-lock { display: grid; place-items: center; border-radius: 50%; background: #fff; color: #8a6a3a; box-shadow: 0 1px 3px rgba(91, 63, 21, 0.28); }
 
 /* ================================================================ 知らせ・短い祝い・増えたもののカード（`notice.tsx`） */
 
-.u4-notice {
+/* 知らせの置き場（3枚まで重なる）。島の上は画面の下の中央、板を開いているあいだは上の端（押すボタン・選んだ品の名前と数にかからない） */
+.u4-notices {
   position: fixed;
   z-index: calc(var(--u4-z) + 5);
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: calc(var(--h4-notice-bottom, 196px) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.u4-notices[data-at="full"] { top: calc(66px + env(safe-area-inset-top)); bottom: auto; gap: 4px; }
+.u4-notices[data-at="world"] { top: calc(10px + env(safe-area-inset-top)); bottom: auto; gap: 4px; }
+.u4-notice {
+  position: relative;
   display: flex;
   /* 短い字は1行の丸い札、長い字は幅の中で折り返す（右へはみ出さない）。角は1行の札の半分の高さ */
   width: max-content;
@@ -325,23 +349,32 @@
   min-height: 52px;
   padding: 6px 20px 6px 8px;
   border-radius: 26px;
+  box-sizing: border-box;
   background: var(--u4-ground);
   color: var(--u4-ink);
   font-size: 17px;
   font-weight: 900;
   box-shadow: var(--u4-thick), 0 6px 16px rgba(12, 40, 52, 0.22);
-  transform: translateX(-50%);
-  pointer-events: none;
   animation: u4-pop 0.18s ease-out;
 }
+.u4-notices[data-at="full"] > .u4-notice,
+.u4-notices[data-at="world"] > .u4-notice { min-height: 46px; padding: 4px 18px 4px 8px; font-size: 16px; }
+.u4-notice:not(:has(> img)) { padding-left: 20px; padding-right: 20px; }
 .u4-notice > img { flex: none; width: 40px; height: 40px; object-fit: contain; }
 .u4-notice > span { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; text-wrap: pretty; }
 .u4-notice b { color: var(--u4-main); }
 .u4-notice.is-done { background: var(--u4-done); color: var(--u4-done-ink); }
 .u4-notice.is-done b { color: var(--u4-done-ink); }
 @keyframes u4-pop {
-  from { transform: translate(-50%, 10px); opacity: 0; }
-  to { transform: translate(-50%, 0); opacity: 1; }
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+/* 同じ種類がまとまって数が増えた（コイン +4 → +8）: 字だけが弾む */
+.u4-notice > span.is-bump { animation: u4-bump 0.22s ease-out; }
+@keyframes u4-bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
 }
 /* 品のイラストが持ち物のボタンへ飛ぶ */
 .u4-fly {
@@ -391,34 +424,83 @@
   25% { transform: scale(1.08); }
   40% { transform: scale(1); }
 }
+/* 祝いのカードの後ろ（後ろのボタンが押せそうに見えた。押すと閉じる） */
+.u4-gain-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--u4-z) + 9);
+  background: rgba(12, 40, 52, 0.58);
+  animation: u4-dim 0.2s ease-out;
+}
+@keyframes u4-dim { from { opacity: 0; } }
+/* 題・一覧・「とじる」の3段。送るのは一覧だけで、題と「とじる」はいつも見える（8行の札ごと送っていて、題が上のふちに張り付いた） */
 .u4-gain {
   position: fixed;
   z-index: calc(var(--u4-z) + 10);
   left: 50%;
   top: 50%;
-  width: min(340px, calc(100vw - 40px));
-  padding: 20px 20px 16px;
-  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  width: min(352px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 18px 0 16px;
+  border-radius: 26px;
+  box-sizing: border-box;
   background: var(--u4-ground);
   color: var(--u4-ink);
   text-align: center;
   box-shadow: 0 10px 30px rgba(12, 40, 52, 0.35);
   transform: translate(-50%, -50%);
-  /* 島民レベル 2 の札は8行あり、背の低いスマホ（高さ 664）では頭と「とじる」が画面のふちで切れていた。画面に収め、はみ出す分は札の中で送る */
-  max-height: calc(100dvh - 24px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  animation: u4-gain-in 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.25);
 }
-.u4-gain h2 { margin: 0 0 4px; color: var(--u4-head); font-size: 22px; font-weight: 900; }
-.u4-gain ul { display: grid; gap: 8px; margin: 12px 0 16px; padding: 0; list-style: none; }
-.u4-gain li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; background: var(--u4-ground-2); font-size: 17px; font-weight: 800; text-align: left; }
-.u4-gain li img { width: 44px; height: 44px; object-fit: contain; }
-.u4-gain li b { color: var(--u4-main); }
+@keyframes u4-gain-in { from { opacity: 0; transform: translate(-50%, -46%) scale(0.92); } }
+.u4-gain h2 { flex: none; margin: 0 20px 12px; color: var(--u4-head); font-size: 24px; font-weight: 900; }
+.u4-gain-body { flex: 1 1 auto; min-height: 0; padding: 0 18px; overflow-y: auto; overscroll-behavior: contain; }
+.u4-gain > .u4-btn { flex: none; margin: 14px 18px 0; }
+.u4-gain-lead {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 12px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #ffcf4d;
+  text-align: left;
+}
+.u4-gain-lead.is-half { grid-template-columns: 64px minmax(0, 1fr); margin-bottom: 8px; padding: 8px 12px; }
+.u4-gain-lead > img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.u4-gain-lead > p { display: grid; gap: 4px; margin: 0; }
+.u4-gain-lead b { font-size: 19px; font-weight: 900; line-height: 1.3; word-break: auto-phrase; }
+.u4-gain-lead p > span { font-size: 14px; font-weight: 700; line-height: 1.5; word-break: auto-phrase; }
+.u4-gain-k { margin: 0 0 6px; color: var(--u4-head); font-size: 14px; font-weight: 900; text-align: left; }
+.u4-gain-tiles { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 8px 4px; margin: 0 0 12px; padding: 10px 6px; border-radius: 18px; background: var(--u4-ground-2); list-style: none; }
+.u4-gain-tiles > li { display: grid; justify-items: center; align-content: start; gap: 4px; font-size: 12px; font-weight: 800; line-height: 1.3; word-break: auto-phrase; }
+.u4-gain-tiles img { width: 48px; height: 48px; object-fit: contain; }
+.u4-gain-lines { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.u4-gain-lines > li { display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-radius: 14px; background: var(--u4-ground-2); text-align: left; }
+.u4-gain-lines img { flex: none; width: 40px; height: 40px; object-fit: contain; }
+.u4-gain-lines li > span { display: grid; gap: 1px; min-width: 0; }
+.u4-gain-lines small { color: var(--u4-head); font-size: 13px; font-weight: 800; }
+.u4-gain-lines b { font-size: 16px; font-weight: 900; line-height: 1.35; word-break: auto-phrase; }
 
 @media (prefers-reduced-motion: reduce) {
-  .u4-panel, .u4-notice, .u4-cele, .u4-cele > p { animation: none; }
+  .u4-panel, .u4-notice, .u4-notice > span.is-bump, .u4-cele, .u4-cele > p, .u4-gain, .u4-gain-scrim { animation: none; }
   .u4-fly { display: none; }
 }
 
 /* 知らせの層（置き場の数を渡すだけの箱） */
 .u4-layer { display: contents; }
+
+/* ================================================================ 言葉の折り返し
+ * 語の途中で折らない（「つづ／く」「戻す所／だ」「話／す」）。文節で折り、1字だけの最後の行も作らない。板・知らせ・会話の
+ * どの字にも効くように、根に1つだけ置く（効かないブラウザでは、いままでどおり字で折る） */
+.u4-full,
+.u4-panel,
+.u4-notices,
+.u4-gain,
+.st4-board,
+.st4-talk,
+.st4-tip,
+.st4-memwrap { word-break: auto-phrase; line-break: strict; overflow-wrap: anywhere; text-wrap: pretty; }

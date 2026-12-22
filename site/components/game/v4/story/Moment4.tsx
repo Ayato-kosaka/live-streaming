@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useRef, useState, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { dateLabel, memoryHref, timeLabel } from "./script";
+import { useReading4 } from "../ui/layer4";
 import { useTapGuard } from "./tapGuard";
 import type { Shown4 } from "./useMoments";
 import "./moment4.css";
@@ -37,6 +38,7 @@ export function DateStamp({ date }: { date: string }) {
 
 export default function Moment4({ shown, onDone, box }: { shown: Shown4; onDone: () => void; box: Ref<HTMLDivElement> }) {
   const { m, n } = shown;
+  useReading4();
   const [out, setOut] = useState(false);
   const leaving = useRef(false);
   const tap = useRef(useTapGuard());

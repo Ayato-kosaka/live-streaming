@@ -1,11 +1,12 @@
 /**
- * **状態の部品4つ。**（VU-3。全画面で置き場所をそろえる。画面ごとに描き直さない）
+ * **状態の部品5つ。**（VU-3。全画面で置き場所をそろえる。画面ごとに描き直さない）
  *
  * | 部品 | 置き場所 | 使い方 |
  * | --- | --- | --- |
  * | `Count4` | マスの右下 | `<Count4 n={3} />`。**1 と 0 は出さない**（1つなら数を見せない） |
  * | `Stars4` | マスの左下 | `<Stars4 n={2} />`。0 は出さない。カードの中で字に並べるときは `inline` |
  * | `Meter4` | 進みを見せる所 | `<Meter4 n={12} need={40} />`。帯と分数をいつも組で出す |
+ * | `LockMark4` | 絵の右下（丸い札） | まだ使えない・まだ始めていないもの。`<LockMark4 size={26} />` |
  * | `Done4` | `Meter4` と同じ位置 | 済んだら帯の代わりに置く（緑。字は「達成」） |
  *
  * マスの右下・左下は、親が `position: relative` の箱（`ItemCell4` など）のとき。色は `ui4.css` の役割の5色だけ。
@@ -65,6 +66,22 @@ export function Meter4({ n, need, label }: { n: number; need: number; label?: st
         {now} / {need}
       </b>
     </div>
+  );
+}
+
+/**
+ * 錠の札（白い丸に錠）。まだ使えないものの絵に重ねる。絵は消さず、線が読める濃さで残す（黒く塗りつぶすと、何が待っているのか
+ * 分からなかった）。
+ * @param size 丸の直径（px）
+ */
+export function LockMark4({ size = 26 }: { size?: number }) {
+  return (
+    <span className="u4-lock" style={{ width: size, height: size }} aria-hidden="true">
+      <svg viewBox="0 0 24 24" width={Math.round(size * 0.62)} height={Math.round(size * 0.62)}>
+        <path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+        <rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor" />
+      </svg>
+    </span>
   );
 }
 
