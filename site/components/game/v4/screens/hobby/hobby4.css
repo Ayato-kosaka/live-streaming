@@ -70,6 +70,9 @@
 .hb5-gain-art > img { width: 68px; height: 68px; object-fit: contain; }
 .hb5-gain-art > img.is-shade,
 .hb5-chip > img.is-shade { filter: brightness(0) opacity(0.25); }
+/* 星は枠（80）に3つまで並ぶ。4つは2つずつ、5つは3つと2つの2段に折る（1段のままだと5つで枠の左右にはみ出した） */
+.hb5-gain-art > .u4-stars { flex-wrap: wrap; justify-content: center; gap: 2px; width: 72px; }
+.hb5-gain-art > .u4-stars:has(> :nth-child(4):last-child) { width: 48px; }
 .hb5-gain-txt { display: grid; gap: 2px; }
 .hb5-gain-what { color: var(--u4-head); font-size: 13px; font-weight: 900; }
 .hb5-gain-label { color: var(--u4-ink); font-size: 16px; font-weight: 900; line-height: 1.35; }

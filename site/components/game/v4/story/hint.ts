@@ -15,8 +15,15 @@ import { stepOf } from "./items";
 import { waitLeft } from "./left";
 import type { Who } from "./script";
 
-/** どこでもできる手順の補足 */
-export const ANYWHERE = "どこでも、下のボタンからできます";
+/**
+ * どこでもできる手順の補足（帯と、帯を押して出る一覧の行）。帯を押すと始まる（`aim.ts` の `bandStarts`）。前は「どこでも、下のボタンから
+ * できます」と言っていたが、下のボタンは遊び場の前では遊び場の、住人のそばでは「話す」のものになり、言ったとおりにならなかった
+ * （字だけの通しのプレイ 2026-12-21。宿の台所の前で「レシピを受け取る」を読むと、下のボタンは「宿の台所で料理する」）
+ */
+export const ANYWHERE = "ここを押すと、どこでもできます";
+
+/** 図鑑・レシピ屋の準備中の行の、どこでもできる手順の補足（その行の「物語を見る」で島に戻ると、左上の案内から始められる） */
+export const ANYWHERE_BOOK = "「物語を見る」で島に戻り、左上の案内を押すとできます";
 
 /**
  * 画面を開く手順の補足（どこにいても必ず開ける入口）。「どこでも、下のボタンから」は、遊び場（宿の台所など）の前では
@@ -75,7 +82,7 @@ export function needsLine(needs: StepNow["needs"], name: (food: string) => strin
  * **手順の補足。** 帯の字に足りない「どこで・いくつ」を1行で。
  * - 話す・3択: その人がいる場所
  * - 建物へ行く: 中に入れば次へ進むこと
- * - 思い出・受け取る・品をそろえる（数が来ていないとき）: どこでもできること
+ * - 思い出・受け取る・品をそろえる（数が来ていないとき）: どこでも、帯を押せばできること（図鑑の行は `book`）
  * - 押す: 押す場所と回数
  * - 待つ: 残りの時間（待つあいだも遊べること）
  * - 品をそろえる: 要る食材ごとの数と手に入れ方（`needsLine`）
@@ -84,9 +91,13 @@ export function needsLine(needs: StepNow["needs"], name: (food: string) => strin
  * @param opt 食材の名前・いま・終えた章（選ばなかった趣味の場所を決める）
  * @return 字（足すことが無ければ null）
  */
-export function hintOf(st: StepNow, opt: { name: (food: string) => string; now: number; done?: readonly string[]; city?: (id: string) => string | null }): string | null {
+export function hintOf(
+  st: StepNow,
+  opt: { name: (food: string) => string; now: number; done?: readonly string[]; city?: (id: string) => string | null; book?: boolean },
+): string | null {
   const s = stepOf(st.step);
   if (!s) return null;
+  const anywhere = opt.book ? ANYWHERE_BOOK : ANYWHERE;
   switch (s.kind) {
     case "talk":
     case "quiz": {
@@ -100,19 +111,19 @@ export function hintOf(st: StepNow, opt: { name: (food: string) => string; now: 
     }
     case "memory":
     case "reward":
-      return ANYWHERE;
+      return anywhere;
     case "tap": {
       const at = aimOf(st, { district: null, points: [] }) ? "宿の台所で" : "どこでも";
       return s.taps > 1 ? `${at}「${s.label}」を${s.taps}回押す` : `${at}「${s.label}」を押す`;
     }
     case "wait": {
       const left = waitLeft(st.until, opt.now);
-      return left ? `${left}。どこにいても待てます。待つあいだも島で遊べます` : "もう終わったころです。どこでも、下のボタンから見られます";
+      return left ? `${left}。どこにいても待てます。待つあいだも島で遊べます` : `もう終わったころです。${anywhere}`;
     }
     case "own":
-      return needsLine(st.needs, opt.name, opt.city) ?? ANYWHERE;
+      return needsLine(st.needs, opt.name, opt.city) ?? anywhere;
     case "open":
-      return OPEN_AT[st.step] ?? ANYWHERE;
+      return OPEN_AT[st.step] ?? anywhere;
     case "wear":
       return "メニューの「着せ替え」からできます";
     case "guide": {
