@@ -3460,10 +3460,14 @@ async function textPlay(t, route) {
   /* 字が当たるか: 字の並び・末尾の動詞か、押せるものに出る行き方の場所の名前が帯にも出るか（「乗り場から旅に出る」と「乗り場から、はじめての旅に出す」） */
   /* 場所の名前で当てるのは帯の字（する事）だけ。補足の「乗り場にいます」（話す相手の居場所）で、乗り場の「旅に出る」を押さない */
   let bandText = "";
+  /** いまの補足（「（場所）でできます」の場所で当てる） */
+  let doHere = "";
   const hit = (label, txt) => {
     if (textHits(label, txt)) return true;
     const p = placeIn(label, places);
-    return !!p && bandText.includes(p);
+    /* 補足が「（場所）でできます」と、する場所を名指すときも当てる（第5話「2つ目の街へ旅に出す」／「乗り場でできます」で、
+       乗り場の「乗り場から旅に出る」を押せず止まった。字だけのプレイの長い回 2026-12-22）。「（場所）にいます」は居場所なので当てない */
+    return !!p && (bandText.includes(p) || doHere.includes(`${p}でできます`));
   };
   const full = new Map(); /* 帯の字 → 押して読めた補足の全文 */
   /** 補足が「ここを押すと」と言ったので押した帯（その帯の字の鍵） */
@@ -3679,6 +3683,7 @@ async function textPlay(t, route) {
     const hint0 = rb ? (full.get(rk) ?? (rb.cut ? null : rb.hint)) : null;
     const text = rb ? `${rb.text} ${hint0 ?? ""}` : "";
     bandText = rb?.text ?? "";
+    doHere = hint0 ?? "";
     /* ---- 3. 施設の板 */
     if (s.sheet) {
       const sh = s.sheet;
