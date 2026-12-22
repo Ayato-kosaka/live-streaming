@@ -95,6 +95,8 @@ import { followChoices, writeFollow, type FollowChoice } from "./follow";
 import { ANYWHERE, hintOf } from "./hint";
 import { redraws4, yields4 } from "../host4";
 import { storyLabel } from "./items";
+import MomentCard from "./Moment4";
+import { useMoments, type Shown4 } from "./useMoments";
 
 /** 開いている板 */
 type Panel =
@@ -115,14 +117,16 @@ type Panel =
   /** 身に付ける手順の一言（押すと着せ替えを開く） */
   | { kind: "wear"; st: StepNow }
   /** 追う物語を選ぶ一覧（帯を押すと開く。`follow.ts`。VU-66） */
-  | { kind: "follow" };
+  | { kind: "follow" }
+  /** 済んだ手順の思い出（物語の板より先に出す。VS-4-1） */
+  | { kind: "moment"; now: Shown4 };
 
 /** 決めるボタンに貸すもの */
 /**
  * 歩かせない板（会話の板と思い出の場面。台本の一言の板・開く前の一言の板も会話の板）。押す・3択・待つ・品をそろえる・レシピの
  * 板（`step`）のあいだは歩ける（#384）
  */
-const STOPS_WALK: ReadonlySet<Panel["kind"]> = new Set<Panel["kind"]>(["talk", "greet", "recall", "lines", "memory", "open", "wear"]);
+const STOPS_WALK: ReadonlySet<Panel["kind"]> = new Set<Panel["kind"]>(["talk", "greet", "recall", "lines", "memory", "open", "wear", "moment"]);
 
 /** 借りる決めるボタン（`here` はその場でしかできない手順: 物語の相手と話す・行き先で押す。住人の「話す」より先。`Isle4.tsx`） */
 type Act = { key: string; label: string; run: () => void; here?: boolean };
@@ -215,7 +219,13 @@ export default function Layer4(host: StoryHostFace4) {
 
   const near = mode === "near";
   /** 板は、近景で、島の板が閉じていて、物語の欄が読めているときだけ出す（ログインしていない人のあいさつは物語の欄なし） */
-  const shown = (story || panel?.kind === "greet") && near && board === null ? panel : null;
+  /* 手順を1つ済ませた直後は、その行動の思い出を先に出す（次の会話・次の手順の板は、閉じたあとに出る。VS-4-1） */
+  const [moment, momentDone] = useMoments(story, near, board);
+  const shown: Panel | null = moment
+    ? { kind: "moment", now: moment }
+    : (story || panel?.kind === "greet") && near && board === null
+      ? panel
+      : null;
   /*
    * いまの手順の料理の材料が足りない（第3話のパスタ・第4話の料理の課題（回数は K-77））: 帯・印は、足りない食材の採集の場所を指す（物語の手順で
    * 売店の品を買わせない。`now.ts` の `dishShort`・`gatherLead`）。島の画面の「いまやること」・行き方の「採集の場所」も
@@ -497,7 +507,7 @@ export default function Layer4(host: StoryHostFace4) {
      金のボタンが無い・押せない（3択・待っている途中）ときは板そのものへ移す（3択の1つ目を Enter で選ばせない） */
 
   const boxRef = useRef<HTMLDivElement | null>(null);
-  const panelKey = shown ? `${shown.kind}:${"st" in shown ? stepKey(shown.st) : ""}` : "";
+  const panelKey = shown ? `${shown.kind}:${"st" in shown ? stepKey(shown.st) : "now" in shown ? shown.now.key : ""}` : "";
   useEffect(() => {
     const box = boxRef.current;
     if (!panelKey || busy || !box) return;
@@ -935,7 +945,9 @@ export default function Layer4(host: StoryHostFace4) {
           {band.n ? <b className="st4-band-n">{band.n}</b> : null}
         </button>
       ) : null}
-      {shown ? (
+      {shown?.kind === "moment" ? (
+        <MomentCard key={shown.now.key} shown={shown.now} onDone={momentDone} box={boxRef} />
+      ) : shown ? (
         <div ref={boxRef} className={isTalk ? "lv4 st4-isle is-talk" : "lv4 st4-isle"} role="dialog" aria-label={titleOf(shown)} tabIndex={-1}>
           <V4Defs />
           <PanelBody
@@ -994,6 +1006,8 @@ function titleOf(p: Panel): string {
       return talkAct(p.line.who);
     case "lines":
       return NPCS[p.lines[0].who].name;
+    case "moment":
+      return p.now.m.title;
     case "memory": {
       const s = stepOf(p.st.step)!;
       return s.kind === "memory" ? s.memory.title : ISLE_WORDS.memory;
@@ -1028,6 +1042,8 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
     </div>
   );
   switch (p.kind) {
+    case "moment":
+      return null;
     case "follow":
       /* 追う物語の一覧（VU-66）。選ぶと帯・印・決めるボタンがその物語の次にすることへ向く */
       return (

@@ -109,7 +109,7 @@ export function tipsBetween(prev: TipView | null, next: TipView | null): string[
  * 世界を残す板（VU-5。開いていても島が見えていて、1行を重ねてよい板）。島の画面（`Isle4.tsx`）の `WORLD4` と同じ並び
  * （`site/selftest/story_tips_selftest.mjs` の full の足が突き合わせる）。ほかの板は全画面で、1行を出さない
  */
-export const WORLD_BOARDS4: readonly string[] = ["bag", "route", "wear"];
+export const WORLD_BOARDS4: readonly string[] = ["bag", "route", "wear", "album"];
 
 /**
  * **いま開いている板の上に、1行を出してよいか。** 板が開いていない・世界を残す板（着せ替えを除く）なら true、全画面と

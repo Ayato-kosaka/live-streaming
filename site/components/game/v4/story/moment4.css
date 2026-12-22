@@ -1,0 +1,269 @@
+/*
+ * 一歩ごとの思い出の1枚（`Moment4.tsx`）と、アルバム（`Album4.tsx`）。VS-4-1。
+ * 台紙はクリームの紙に縫い目、写真は白いふちとテープ、日付は判子。色は島の色のトークンから取る。
+ */
+.st4-mo-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--u4-z) + 8);
+  display: grid;
+  place-items: center;
+  padding: calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(46, 32, 12, 0.5);
+  animation: st4-mo-dim 0.22s ease-out;
+  touch-action: none;
+}
+.lv4.st4-isle.st4-mo {
+  position: relative;
+  inset: auto;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  display: grid;
+  gap: 10px;
+  width: min(100%, 380px);
+  max-height: 100%;
+  margin: 0;
+  padding: 16px 18px 12px;
+  border: 3px solid var(--u4-head);
+  border-radius: 20px;
+  background: var(--u4-ground);
+  box-shadow: 0 16px 40px rgba(40, 26, 6, 0.4);
+  animation: st4-mo-in 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  touch-action: pan-y;
+}
+/* 台紙の縫い目 */
+.st4-mo::before {
+  position: absolute;
+  inset: 6px;
+  border: 2px dashed color-mix(in srgb, var(--u4-head) 34%, transparent);
+  border-radius: 13px;
+  content: "";
+  pointer-events: none;
+}
+.st4-mo-lead {
+  margin: 0;
+  color: var(--u4-head);
+  font-size: 15px;
+  font-weight: 900;
+  text-align: center;
+}
+/* 写真（白いふち・少し傾けてテープで貼る） */
+.st4-mo-print {
+  position: relative;
+  justify-self: center;
+  width: min(100%, calc(36svh * 1.25));
+  margin: 6px 0 2px;
+  padding: 7px 7px 9px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(60, 40, 10, 0.28);
+  transform: rotate(-1.4deg);
+  animation: st4-mo-paste 0.42s cubic-bezier(0.2, 0.8, 0.3, 1.1) both;
+}
+.st4-mo-print > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 4;
+  background: linear-gradient(#f3e6c4, #e6d3a3);
+  object-fit: cover;
+}
+.st4-mo-print::before {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 84px;
+  height: 22px;
+  background: rgba(255, 214, 102, 0.86);
+  box-shadow: 0 1px 3px rgba(60, 40, 10, 0.2);
+  clip-path: polygon(0 0, 3% 20%, 0 40%, 3% 60%, 0 80%, 3% 100%, 97% 100%, 100% 80%, 97% 60%, 100% 40%, 97% 20%, 100% 0);
+  content: "";
+  transform: translateX(-50%) rotate(2deg);
+}
+.st4-mo-stamp {
+  position: absolute;
+  right: -6px;
+  bottom: -10px;
+  display: grid;
+  place-content: center;
+  width: 58px;
+  height: 58px;
+  border: 2.5px solid #c8402f;
+  border-radius: 50%;
+  outline: 1.5px solid #c8402f;
+  outline-offset: -6px;
+  background: rgba(255, 252, 240, 0.94);
+  color: #b03324;
+  line-height: 1.05;
+  text-align: center;
+  transform: rotate(-9deg);
+  animation: st4-mo-stamp 0.26s cubic-bezier(0.3, 0, 0.4, 1.4) 0.34s both;
+}
+.st4-mo-stamp > small { font-size: 10px; font-weight: 800; }
+.st4-mo-stamp > b { font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.st4-mo-body { padding: 0 4px; }
+.st4-mo-date {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+.st4-mo-title {
+  margin: 2px 0 6px;
+  color: var(--u4-ink);
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.35;
+}
+.st4-mo-text {
+  margin: 0 0 4px;
+  color: var(--u4-ink);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.st4-mo-quote {
+  margin: 8px 0 0;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--u4-ground-2);
+  color: var(--u4-main);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.5;
+}
+.st4-mo-end { display: grid; gap: 4px; }
+.st4-mo-end > .lv4-btn { width: 100%; font-size: 17px; }
+.st4-mo-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 4px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+.st4-mo-foot > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--u4-main);
+}
+/* 閉じる（写真がアルバムへ入るように小さくなる。幕は動きのあいだも押した指を受け止める） */
+.st4-mo-scrim[data-out] { animation: st4-mo-undim 0.3s ease-in both; }
+.st4-mo-scrim[data-out] > .st4-mo { animation: st4-mo-out 0.3s ease-in both; }
+
+/* 低い画面（横向きの電話）は、写真と字を左右に並べる */
+@media (max-height: 520px) and (min-width: 560px) {
+  .lv4.st4-isle.st4-mo {
+    grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: 18px;
+    width: min(100%, 660px);
+  }
+  .st4-mo-print { grid-row: 1 / 4; align-self: center; width: min(100%, calc(66svh * 1.25)); }
+  .st4-mo-lead { grid-column: 2; text-align: left; }
+  .st4-mo-body, .st4-mo-end { grid-column: 2; }
+  .lv4.st4-isle.st4-mo { row-gap: 6px; padding-top: 13px; }
+  .st4-mo-text { font-size: 15px; line-height: 1.45; }
+  /* 字の多い1枚は中で送る。閉じるボタンは、送らなくても下に見えている */
+  .st4-mo-end { position: sticky; bottom: -12px; padding-bottom: 6px; background: var(--u4-ground); }
+}
+/* 360×640 の電話で、一言が2行の1枚も、いちばん下の「配信で見る」まで1画面に収める */
+@media (max-height: 700px) and (max-width: 559px) {
+  .st4-mo-print { width: min(100%, calc(30svh * 1.25)); }
+  .lv4.st4-isle.st4-mo { gap: 8px; }
+}
+/* 背の低い縦の電話（ブラウザの帯が出ている 360×560 前後）は、写真を少し小さくして、押す所まで1画面に収める */
+@media (max-height: 600px) and (max-width: 559px) {
+  .st4-mo-print { width: min(100%, calc(26svh * 1.25)); }
+  .lv4.st4-isle.st4-mo { gap: 7px; padding-top: 13px; }
+  .st4-mo-text { font-size: 15px; line-height: 1.5; }
+}
+
+@keyframes st4-mo-dim { from { opacity: 0; } }
+@keyframes st4-mo-undim { 60% { opacity: 1; } to { opacity: 0; } }
+@keyframes st4-mo-in { from { opacity: 0; transform: translateY(26px) scale(0.95); } }
+@keyframes st4-mo-out { to { opacity: 0; transform: translateY(34vh) scale(0.24) rotate(6deg); } }
+@keyframes st4-mo-paste { from { opacity: 0; transform: rotate(5deg) translateY(-22px) scale(1.12); } }
+@keyframes st4-mo-stamp { from { opacity: 0; transform: rotate(-9deg) scale(1.9); } }
+@media (prefers-reduced-motion: reduce) {
+  .st4-mo-scrim,
+  .st4-mo-scrim[data-out],
+  .lv4.st4-isle.st4-mo,
+  .st4-mo-scrim[data-out] > .st4-mo,
+  .st4-mo-print,
+  .st4-mo-stamp { animation: none; }
+}
+
+/* ------------------------------------------------------------------ アルバム */
+
+.st4-al-ch { margin: 0 0 20px; }
+.st4-al-ch > h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding: 0 0 4px;
+  border-bottom: 2px dashed color-mix(in srgb, var(--u4-head) 40%, transparent);
+  color: var(--u4-head);
+  font-size: 16px;
+  font-weight: 900;
+}
+.st4-al-ch > h3 > small { flex: none; color: var(--ink-2); font-size: 13px; font-weight: 800; }
+.st4-al-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 16px 12px;
+  margin: 0;
+  padding: 0 2px;
+  list-style: none;
+}
+.st4-al-item {
+  display: block;
+  width: 100%;
+  padding: 5px 5px 7px;
+  border: 0;
+  background: #fff;
+  box-shadow: 0 3px 8px rgba(60, 40, 10, 0.22);
+  color: var(--u4-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transform: rotate(-1.1deg);
+}
+.st4-al-grid > li:nth-child(even) .st4-al-item { transform: rotate(0.9deg); }
+.st4-al-item:active { transform: scale(0.97); }
+.st4-al-item > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 4;
+  background: linear-gradient(#f3e6c4, #e6d3a3);
+  object-fit: cover;
+}
+.st4-al-item > b { display: block; margin: 5px 2px 0; font-size: 14px; font-weight: 800; line-height: 1.35; }
+.st4-al-item > small { display: block; margin: 1px 2px 0; color: var(--ink-2); font-size: 12px; font-weight: 700; }
+/* これから貼る所 */
+.st4-al-none {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5 / 4;
+  border: 2px dashed color-mix(in srgb, var(--u4-head) 45%, transparent);
+  border-radius: 6px;
+  color: color-mix(in srgb, var(--u4-head) 60%, transparent);
+  font-size: 26px;
+  font-weight: 900;
+}
+.st4-al-zero { margin: 24px 0; text-align: center; font-size: 16px; line-height: 1.7; }
+/* 1枚を大きく */
+.st4-al-one { display: grid; gap: 12px; max-width: 460px; margin: 0 auto; }
+.st4-al-one .st4-mo-print { width: 100%; animation: none; }
+.st4-al-one .st4-mo-stamp { animation: none; }
+.st4-al-one .st4-mo-foot { margin: 0; }
+.st4-al-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+/* 行の頭に「ー」や小さい字を置かない（360 で「ス／ーパー」と折れた）。題は文節で折る */
+.st4-mo-text,
+.st4-mo-quote { line-break: strict; text-wrap: pretty; }
+.st4-mo-title,
+.st4-al-item > b { line-break: strict; word-break: auto-phrase; }

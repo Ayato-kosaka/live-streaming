@@ -242,6 +242,20 @@ export const STATES = [
     patch: (doc, now) => sideDoc(doc, now, "c5g", "k77:enqueue", { level: "choice", drop: /^[vf]:/ }),
   },
   {
+    id: "moment-sell",
+    label: "第4話の「売店で、あまったものを売る」の頭（一歩ごとの思い出・アルバム）",
+    from: "existing",
+    named: true,
+    patch: (doc, now) => sideDoc(doc, now, "c4", "k77:sellShop", { level: "cook" }),
+  },
+  {
+    id: "moment-eat",
+    label: "第3話の「自分の分も食べて、元気をつけよう」の頭（一歩ごとの思い出を閉じた直後の帯）",
+    from: "existing",
+    named: true,
+    patch: (doc, now) => sideDoc(doc, now, "c3", "k77:eat", { level: "cook" }),
+  },
+  {
     id: "side-coins",
     label: "第4話の「レシピを買う」で、コインが足りない人",
     from: "existing",
@@ -675,6 +689,26 @@ export const SCENES = [
   /* 図鑑はメニューの項目ではなく、各趣味の画面の「図鑑」タブ（VU-16・VU-22）。メニューからクッキングを開いて札を押す。
      初めての人（new）はクッキングがまだ開いていない（タイルは島民レベルの板を開く）ので、続けて遊んでいる人だけ */
   { id: "book", label: "図鑑（クッキングの図鑑タブ）", accept: "⑭", states: ["existing"], do: [["tile", "cook"], ["wait", 800], ["tab", "図鑑"], ["wait", 600], ["shot"]] },
+  /* 一歩ごとの思い出（物語の仕様 VS-4-1）: 売店で1つ売ると、板の上に配信の1枚が出る。続けて押しても、下の品は売れない。貼ったら、
+     メニューの下のアルバムに残っている */
+  {
+    id: "moment-store",
+    label: "売店で売る → 配信の思い出の1枚 → アルバム",
+    accept: "VS-4-1",
+    named: true,
+    states: ["moment-sell"],
+    do: [["board", "store"], ["wait", 1200], ["shot", "01-before"], ["mash"], ["shot", "02-moment"], ["click", ".st4-mo .is-gold"], ["wait", 900], ["shot", "03-after"], ["close"], ["wait", 600], ["tile", "album"], ["wait", 1500], ["shot", "04-album"], ["click", ".st4-al-item"], ["wait", 800], ["shot", "05-one"]],
+  },
+  {
+    /* 元気が出る → 思い出の1枚 → 貼った直後に、帯を1回押して補足の全文が出る（1枚が消えたあとに、押せない層が残らない） */
+    id: "moment-eat",
+    label: "持ち物から食べる → 配信の思い出の1枚 → すぐ帯を押す",
+    accept: "VS-4-1",
+    named: true,
+    states: ["moment-eat"],
+    do: [["tile", "bag"], ["wait", 800], ["click", 'button:has-text("食べる")'], ["waitFor", ".st4-mo"], ["wait", 900], ["shot", "01-moment"], ["click", ".st4-mo .is-gold"], ["click", ".st4-band"], ["waitFor", ".st4-band[data-open]"], ["shot", "02-band"]],
+  },
+  { id: "album", label: "アルバム（物語で済ませた手順の思い出）", accept: "VS-4-1", named: true, states: ["existing", "rich", "new"], do: [["tile", "album"], ["wait", 1800], ["sheetShots"]] },
   { id: "route", label: "行き方", accept: "⑬", do: [["tile", "route"], ["wait", 800], ["sheetShots"]] },
   ...HOBBIES.flatMap((h) => [
     /* 名所写真家は初めての人にはまだ開いていない（受入の⑮「未開放の趣味を押した場面」。押すと Lv0 の趣味の画面が開く。決定の記録 0105） */
@@ -1620,6 +1654,47 @@ async function op(t, [name0, ...args]) {
         const s = await look(page);
         if (!s.act || !s.act.includes(args[0])) throw new Missing(`決めるボタンに「${args[0]}」が出ない（出ているのは「${s.act ?? "無し"}」）`);
         await page.click(SEL.act);
+        return;
+      }
+      case "mash": {
+        /* 「1つ売る」を続けて押す指（80 ミリ秒おき）。思い出の1枚が出ても、読む前に閉じず、下の品も続けて売れない */
+        const b = page.locator('button:has-text("1つ売る")').last();
+        const box = await b.boundingBox({ timeout: 8000 }).catch(() => null);
+        if (!box) throw new Missing("「1つ売る」が出ない");
+        const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+        /* 押す間は画面の中の時計で刻む（この道具から1押しずつ送ると、混んだ箱では間が 0.45 秒を超えて「続けて押した指」にならない）。
+           1枚が出る前から押し続け、出てから 1.2 秒まで押す */
+        const r = await page.evaluate(
+          ([px, py]) =>
+            new Promise((done) => {
+              const t0 = performance.now();
+              const o = { sold: 0, more: 0, gap: 0, still: false, shown: false };
+              let born = 0;
+              let last = t0;
+              const id = setInterval(() => {
+                const now = performance.now();
+                const card = document.querySelector(".st4-mo");
+                if (card && !born) born = now;
+                o.gap = Math.max(o.gap, Math.round(now - last));
+                last = now;
+                const b = document.elementFromPoint(px, py)?.closest("button") ?? null;
+                if (b && !b.disabled) {
+                  if (b.textContent.trim() === "1つ売る") o[born ? "more" : "sold"] += 1;
+                  b.click();
+                }
+                if ((born && now - born >= 1200) || now - t0 >= 12_000) {
+                  clearInterval(id);
+                  setTimeout(() => done({ ...o, shown: born > 0, still: !!document.querySelector(".st4-mo:not([data-out] *)") }), 500);
+                }
+              }, 80);
+            }),
+          [x, y],
+        );
+        t.notes.mash = r;
+        if (!r.shown) throw new Missing("売っても、思い出の1枚が出ない");
+        if (r.gap >= 450) throw new Missing(`画面が重くて、押す間が ${r.gap} ミリ秒あいた（続けて押した指にならない）`);
+        if (r.more) throw new Error(`思い出の1枚が出ているあいだに、下の「1つ売る」が ${r.more} 回押せた`);
+        if (!r.still) throw new Error("続けて押した指で、思い出の1枚が読む前に閉じた");
         return;
       }
       case "waitAct": {
@@ -3698,6 +3773,8 @@ async function textLook(page) {
       const storyRead = story
         ? {
             title: story.getAttribute("aria-label"),
+            /* 一歩ごとの思い出の1枚か、思い出の場面（どちらも題を控える。物語の仕様 VS-4-1） */
+            moment: story.getAttribute("data-moment") ?? (story.querySelector(".st4-mem") ? "memory" : null),
             follow: [...story.querySelectorAll("button[data-follow]")].map((b) => ({ text: tx(b), on: b.getAttribute("aria-pressed") === "true" })),
             choices: [...story.querySelectorAll(".st4-choices button:not(:disabled)")].length,
             gold: [...story.querySelectorAll("button.is-gold:not(:disabled)")].map((b) => tx(b)),
@@ -3893,7 +3970,7 @@ async function textPlay(t, route) {
   if (!R) throw new Missing(`字のプレイの運転「${route}」が無い`);
   const t0 = Date.now();
   const sec = () => Math.round((Date.now() - t0) / 1000);
-  const tp = { route, goalLabel: `${R.label}${SAVE_FROM ? "・控えの続きから" : ""}`, steps: [], stalls: [], cut: [], quests: [], acts: [], reached: false, lastBand: null, exceptions: {} };
+  const tp = { route, goalLabel: `${R.label}${SAVE_FROM ? "・控えの続きから" : ""}`, steps: [], stalls: [], cut: [], quests: [], acts: [], moments: [], reached: false, lastBand: null, exceptions: {} };
   t.notes.textplay = tp;
   const maxMs = TUTORIAL.maxSec * 1000;
   const want = R.want ? { ...R.want, bought: false, story: null, followed: false, taken: false, sent: false, city: null, entered: false, ate: false } : null;
@@ -4064,6 +4141,14 @@ async function textPlay(t, route) {
     }
     /* ---- 2. 物語の板（会話・思い出・押す・一覧） */
     if (s.story) {
+      /* 一歩ごとの思い出・思い出の場面は、初めて出たときに題を控えて1枚撮る（`MOMENT_SHOTS=0` で撮らない） */
+      if (s.story.moment && !tp.moments.some((m) => m.title === s.story.title)) {
+        tp.moments.push({ sec: sec(), key: s.story.moment, title: s.story.title, over: !!s.sheet });
+        if (process.env.MOMENT_SHOTS !== "0") {
+          await sleep(700);
+          await shot(t, `moment-${String(tp.moments.length).padStart(2, "0")}`).catch(() => {});
+        }
+      }
       if (s.story.follow.length) {
         /* 追う物語の一覧（帯を押すと出る）。買った品の名前の行を選ぶ */
         const name = want?.name;
@@ -4516,7 +4601,8 @@ async function textPlay(t, route) {
     }
     /* 補足が切れている: 帯を押して全文を読む（押して読めなければ、読めないまま記録する） */
     if (band.cut && !full.has(key)) {
-      if (tryOnce(`cut|${key}`)) {
+      /* 箱が混んでいると帯の1押しが 3 秒で届かないことがある。3回押しても読めなければ、読めないと記録する */
+      if (tryOnce(`cut|${key}`, 3)) {
         await clickBand();
         const s1 = await textLook(page);
         if (s1.band && !s1.band.cut) full.set(key, s1.band.hint);
@@ -4526,7 +4612,7 @@ async function textPlay(t, route) {
           await page.keyboard.press("Escape");
           await sleep(400);
         }
-        if (!full.has(key)) tp.cut.push(band.hint ?? "");
+        if (!full.has(key) && !tryOnce(`cutleft|${key}`, 2)) tp.cut.push(band.hint ?? "");
         did("帯を押して補足の全文を読む");
         continue;
       }
