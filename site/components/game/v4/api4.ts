@@ -58,7 +58,10 @@ export type View4 = {
 export type Shelf4 = {
   cook: { id: string; level: number; price: number }[];
   travel: { id: string; name: string; level: number; price: number }[];
-  gourmet: { id: string; name: string; city: string; rarity: string; level: number; price: number }[];
+  /** 美食家の料理（`photo` は料理の写真。料理の記録に絵の無い料理も、これで棚に並ぶ） */
+  gourmet: { id: string; name: string; city: string; rarity: string; level: number; price: number; photo?: string }[];
+  /** 買って、まだ受け取っていない料理（準備中の行の名前と絵。前の口は返さない） */
+  gourmetBought?: { id: string; name: string; photo: string }[];
 };
 
 /** 島民レベルの画面の「使えるようになる機能」の鍵（`level.ts` の `Feature4`） */
