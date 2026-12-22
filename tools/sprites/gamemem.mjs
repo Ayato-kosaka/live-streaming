@@ -51,6 +51,7 @@
  * 段 n で始める。段 1・2 は軽くして歩けること、段 3 は歩く画面を作らず、表紙（止まった島と入口の札）のままで、
  * 「島を歩く」が出ていないことを見る。
  */
+import { greetDone } from "./greet4.mjs";
 import { chromium } from "playwright-core";
 import fs from "node:fs";
 import { at, LOCAL, ORIGIN } from "./islereachsite.mjs";
@@ -173,7 +174,7 @@ const INIT = () => {
     g.decodedN++;
     g.top.push([b, `${name} ${wd}x${ht}`]);
     g.top.sort((x, y) => y[0] - x[0]);
-    g.top.length = Math.min(g.top.length, 8);
+    g.top.length = Math.min(g.top.length, 400);
     bump();
   };
   const di = CanvasRenderingContext2D.prototype.drawImage;
@@ -418,6 +419,8 @@ async function once(n) {
     phase = "walk";
     await page.evaluate(() => window.__gm.setPhase("walk"));
     if (BREAK) await page.evaluate(() => window.__gm.bloat());
+    /* 初めて来た人には案内鳥のあいさつが自動で始まり、そのあいだは歩けない。人と同じに閉じてから歩く */
+    r.greeted = await greetDone(page);
     /* 歩く: 島の面に焦点を置いて、矢印を 4 方向 */
     await sleep(600);
     const dotAt = () =>
@@ -457,6 +460,8 @@ async function once(n) {
     r.decoded = Object.fromEntries(Object.entries(gm.peak).map(([k, v]) => [k, MB(v.decoded)]));
     r.canvasTopAtPeak = gm.peak.walk?.canvasTop || gm.peak.tap?.canvasTop || [];
     r.decodedTop = gm.top.map(([bb, s]) => `${MB(bb)}MB ${s}`).slice(0, 5);
+    /* 1MB を超える絵の全部（表には上の5つだけ。どの絵から下げるかは、残した行のこれを読む） */
+    r.decodedBig = gm.top.filter(([bb]) => bb > 1e6).map(([bb, s]) => `${MB(bb)} ${s}`);
     r.decodedN = gm.decodedN;
     r.playCanvas = gm.glCanvas;
     r.bytes = Object.fromEntries(Object.entries(bytes).map(([k, v]) => [k, MB(v)]));

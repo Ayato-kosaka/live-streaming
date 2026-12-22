@@ -59,7 +59,7 @@ import {
   AYATO_WALK_ROW,
   AYATO_WALK_SRC,
 } from "@/lib/ayatoArt";
-import { ART, FARM_BED_W, bridgeArt, farmArt, gameSize, hasGameArt, loOf, mdOf, plotArt, plotKitArt, rideArt, sceneDish, spriteArt, stoveArt, town4Art, townArt, unplaced, type Art } from "./art";
+import { ART, FARM_BED_W, bridgeArt, farmArt, gameSize, hasGameArt, MD_SLACK, baseOf, loOf, mdOf, plotArt, plotKitArt, rideArt, sceneDish, spriteArt, stoveArt, town4Art, townArt, unplaced, type Art } from "./art";
 import { bedLooks, farmStage, type BedLook, type FarmStage } from "./farm";
 import { STORE_AT, STORE_LABEL, keepersOn } from "./keepers";
 import { rideOf } from "./rides";
@@ -652,26 +652,30 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /**
    * 絵を1枚読む。`k` はその絵をいちばん大きく使うときの縮尺（1px あたりのワールド単位）。
    * 絵の寸法で決まるとき（姿）は、元の絵の高さ（px）から縮尺を出す関数で渡す。
-   * 建物の絵は、まず小さい写し（`art.ts` の `loOf`。1単位 2.5px 前後）を読む。引きと遠くの建物はこれで足り、
-   * 近景のカメラの周りに入った建物だけ `stepSharp` が元の絵に差し替える（写しが読めなければ元の絵を読む）
+   * 建物の絵は、まず小さい写し（`art.ts` の `baseOf`。スマホは1単位 1.6px、ほかは 2.5px 前後）を読む。引きと遠くの建物は
+   * これで足り、近景のカメラの周りに入った建物だけ `stepSharp` が細かい絵に差し替える（写しが読めなければ元の絵を読む）。
+   * 建物ではない置き物（採集・コンロ・作物など）で中くらいの写しだけを持つ絵は、近景がそれで足りる端末ではそれを読んだまま使う
    */
   function need0(url: string, k: number | ((px: number) => number)): Promise<Texture | null> {
     const had = tex.get(url);
     if (had) return Promise.resolve(had);
     const wait = loading.get(url);
     if (wait) return wait;
-    const lo = loOf(url);
-    const p = (lo ? loadImage(lo.src) : Promise.resolve(null)).then(async (small) => {
+    /* 最初の1枚を作るとき（`poster`）は差し替えが無いので、いつも小さい写し */
+    const lo = poster ? loOf(url) : baseOf(url, pxMax);
+    const md = lo || poster || typeof k !== "number" ? null : mdOf(url);
+    const from = lo ?? (md && (k as number) * pxMax <= md.f * MD_SLACK ? md : null);
+    const p = (from ? loadImage(from.src) : Promise.resolve(null)).then(async (small) => {
       const img = small ?? (await loadImage(url));
       if (!img) return null;
-      const base = small ? lo!.f : 1;
+      const base = small ? from!.f : 1;
       const kk = typeof k === "number" ? k : k(img.naturalHeight / base);
       const got = texOf(img, Math.min(1, (kk * pxMax * 1.1) / base));
       owned.push(got.t);
       upload(got.t);
       tex.set(url, got.t);
       shrink.set(url, base * got.f);
-      if (small) {
+      if (small && lo) {
         kOf.set(url, kk);
         loTex.set(url, { t: got.t, f: base * got.f });
         srcUrl.set(got.t.source, url);
@@ -5026,11 +5030,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     };
     walk(stage);
   }
-  /**
-   * 中くらいの写し（1単位 5px）で足りるとみなす、映る細かさとの比。スマホ（横幅 440px まで・画素比 2）の近景は
-   * 写しの 1.1〜1.25倍の細かさで映すが、その拡大は見分けがつかない。足りない端末（PC の画素比 2・タブレット）は元の絵
-   */
-  const MD_SLACK = 1.25;
   /** 細かい絵を読んでいる数（一度に読むのは1枚。開いた画素が同時に積み上がらないように） */
   let sharping = 0;
   /**
@@ -5043,8 +5042,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (hiTex.has(url)) return;
     hiTex.set(url, null);
     const k = kOf.get(url) ?? 1;
-    const md = mdOf(url);
-    const base = md && k * pxMax <= md.f * MD_SLACK ? md : null;
+    /* 近景の細かさに足りる、いちばん小さい写し（軽くした端末は小さい写し・スマホは中くらいの写し）。無ければ元の絵 */
+    const base = [loOf(url), mdOf(url)].find((c) => c && k * pxMax <= c.f * MD_SLACK) ?? null;
     sharping++;
     void loadImage(base ? base.src : url).then((img) => {
       sharping--;
@@ -5083,7 +5082,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 映る細かさが小さい写しで足りるとき（見わたす・画素比 1）は差し替えない（#375・G-156）
    */
   function stepSharp(now: number) {
-    if (poster || lite >= 1 || !loTex.size || now - sharpAt < 250) return;
+    if (poster || !loTex.size || now - sharpAt < 250) return;
     sharpAt = now;
     const near = mode === "near" ? !tr || tr.target === "near" : !!tr && tr.target === "near";
     /** 道 → 画面からの離れ（画面の幅・高さの何倍か。画面に掛かっていれば 0） */

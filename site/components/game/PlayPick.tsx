@@ -58,6 +58,8 @@ export default function PlayPick(props: PlayProps) {
   /** Ver.4 の口の答え（聞いた人と組で持つ。人が替わったら聞き直す） */
   const [probe, setProbe] = useState<{ uid: string; why: string; me: unknown } | null>(null);
   const [open, setOpen] = useState<boolean | null>(null);
+  /** 島の開きを読みにいって、届かなかった（待つのをやめて、前に決めた方かいまの版を描く） */
+  const [openMiss, setOpenMiss] = useState(false);
 
   /* 合言葉はいちばん新しい口から取る（ログインの口が描き直しで替わっても、聞き直さない） */
   const tokenRef = useRef(auth.token);
@@ -86,7 +88,9 @@ export default function PlayPick(props: PlayProps) {
     void realApi(async () => null)
       .island()
       .then((s) => {
-        if (alive && s) setOpen((s as { v4?: boolean }).v4 === true);
+        if (!alive) return;
+        if (s) setOpen((s as { v4?: boolean }).v4 === true);
+        else setOpenMiss(true);
       });
     return () => {
       alive = false;
@@ -98,6 +102,7 @@ export default function PlayPick(props: PlayProps) {
     signedIn,
     probe: probe && probe.uid === uid ? probe.why : null,
     open,
+    openMiss,
     hint,
   };
   const known = knownOf(gate);
@@ -105,8 +110,8 @@ export default function PlayPick(props: PlayProps) {
     if (known) writeHint(known);
   }, [known]);
 
-  /* 前に決めたことの無い端末で、ログインしている人の答えを待つあいだは、どちらも描かない（表紙のまま。島の枠は
-     描き手の onReady まで表紙を出している）。いまの版の島を一瞬写して、いまの版の口を叩かない */
+  /* 前に決めたことの無い端末で答えを待つあいだは、どちらも描かない（表紙のまま。島の枠は描き手の onReady まで表紙を
+     出している）。いまの版の島を作ってから捨てて、Ver.4 の島を作り直さない */
   if (waitOf(gate)) return null;
   if (layerOf(gate) === "v4") return <Isle4 {...props} first={probe?.uid === uid && probe.why === "ok" ? probe.me : null} mock={v4mock} />;
   return <PlayLayer {...props} />;

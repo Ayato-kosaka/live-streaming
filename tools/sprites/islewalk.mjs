@@ -24,15 +24,17 @@
  * | B | 主人公は画面の決まった場所に居る | `.isle` の中の足元の高さ・横位置 | `__gameCam.toScreen` で出した足元が、止まるたびに同じ画面位置 | 変えていない（G-82「寄りは主人公を追い、島の端で止まる」） |
  * | C | 建物を押しても面は変わらない | `.isle-hit` を押して行き先・板が変わらない | 近景で建物と地面を押して、行き先・板・足元・会話が変わらない。入るのは決めるボタンだけ | 押して歩く・話す口は外した: G-149・0070 |
  * | D | 字は画面の決まった場所に出る | 札と吹き出しの上辺が画面の上の1か所 | 会話の板（`.gt`）が下のまん中の1か所で、道具と重ならない。**島の上の札**（D2）は前の約束のまま | 会話の板が下のまん中: G-89・0053 決定5 |
- * | E | 札が上の道具を覆わない | 札が左上の「島をながめる」「島の地図」を隠さない | 引きは「島の地図」「島を歩く」、寄りは「島をながめる」と時計を、ほかの要素が覆わない（重なり順で見る） | 変えていない |
+ * | E | 札が上の道具を覆わない | 札が左上の「島をながめる」「島の地図」を隠さない | 引きは「島の地図」「島を歩く」、寄りは「島をながめる」とメニューのボタンを、ほかの要素が覆わない（重なり順で見る） | 変えていない |
  * | F | 住人から話しかけてこない | （前の島は降りて9秒で住人が声をかける作りで、測っていない） | 近景で住人のそばを矢印で歩き回り、止まって待っても、こちらが押さないかぎり会話の板（`.gt`）が1度も DOM に入らず、住人が手を振る（会話の）姿にならない。裏返しに、決めるボタンの「話す」を押せば板が開く | オーナー 2026-12-11「住人が話しかけてくる仕様がある？あれば消して欲しい」: G-89・0072 |
  *
  * ## 測りかたの決め
  *
- * - **口の見本（`?gamemock=1`）で開く。** 見本の口は手元の配り（127.0.0.1・localhost）でだけ開く
- *   （`site/components/game/local.ts`）ので、本番を指しているときは測れず 2 で落ちる。
- *   歩く位置・カメラ・建物の画面の矩形は、見本の口のときだけ出る確かめの口
- *   （`window.__gameScene`・`window.__gameCam`。`PlayLayer.tsx`・`scene.ts`）から読む
+ * - **視聴者さんが歩く島（Ver.4 の島。`v4/Isle4.tsx`）を、ログインしていない人の姿（`?v4mock=guest`）で開く。**
+ *   2026-12-19 に全員の島が Ver.4 に替わったあとも、2026-12-22 まで `?gamemock=1`（前の版の島）を測っていて、
+ *   もう誰も歩かない島の赤を出していた（`docs/island-misses.md` #410）。台の口は手元の配り（127.0.0.1・localhost）で
+ *   だけ開く（`site/components/game/local.ts`）ので、本番を指しているときは測れず 2 で落ちる。
+ *   歩く位置・カメラ・建物の画面の矩形は、そのときだけ出る確かめの口（`window.__game4`・`window.__gameCam`。
+ *   `Isle4.tsx`・`scene.ts`）から読む。下の `HOOK` が、道具の中の名前（`__gameScene`）に合わせて渡す
  * - **押すのは実際の入力で。** ジョイスティックは台を押して離すまでを `mouse` で、矢印はキーで。
  *   確かめの口で位置を書き換えない（読むだけ。降りる所を決める `mode("near", 場所)` だけは使う）
  * - **覆われているかは、重なり順で見る。** 指を通す設定（`pointer-events: none`）の札は
@@ -42,6 +44,7 @@
  *   決めるボタンで**入れる**ことを対で見る
  */
 import { chromium } from "playwright-core";
+import { greetDone } from "./greet4.mjs";
 import { at, net, LOCAL } from "./islereachsite.mjs";
 import { ORIGIN } from "./prod.mjs";
 import { offline } from "./route.mjs";
@@ -109,7 +112,7 @@ const READ = `(() => {
     hx: hero.x, hy: hero.y, W: c.W, H: c.H, foot: c.foot, lift: c.lift, moving: !!c.moving,
     ox: world.left, oy: world.top,
     path: location.pathname,
-    sheet: !!document.querySelector(".play-sheets"),
+    sheet: !!document.querySelector(".play-sheets, .u4-full, .u4-panel"),
     talk: !!document.querySelector(".gt"),
     act: !!document.querySelector(".play-act"),
   };
@@ -200,7 +203,7 @@ const TALKBOX = `(() => {
     top: Math.round(b.top - fr.top), bottom: Math.round(b.bottom - fr.top),
     mid: Math.round((b.left + b.right) / 2 - fr.left), w: Math.round(b.width),
     FW: Math.round(fr.width), FH: Math.round(fr.height),
-    overlap: [".gi-look", ".gm-watch", ".gi-stick", ".gi-zoom", ".play-act"].filter(vis),
+    overlap: [".gi-look", ".h4-btn", ".gi-stick", ".gi-zoom", ".play-act"].filter(vis),
   };
 })()`;
 
@@ -236,7 +239,7 @@ const PLANT = {
   C: `(() => {
     document.addEventListener("click", (e) => {
       if (!e.target.closest || !e.target.closest(".gi-surface")) return;
-      window.__gameScene.walkTo("market", false);
+      window.__gameScene.mode("near", "market");
       history.pushState({}, "", "/about");
     }, true);
     return true;
@@ -254,10 +257,12 @@ const PLANT = {
     cam.things = () => [...o(), { label: "sign:対照", kind: "sign", z: 0, sort: 0, legacy: null, b: [10, 10, 60, 40] }];
     return true;
   })()`,
-  /* E: 「見わたす」の札を左上へ寄せて、「島をながめる」を覆う（新しい道具を左上に置いた日の姿） */
+  /* E: 「見わたす」を「島をながめる」の真上へ動かして覆う（新しい道具を同じ所に置いた日の姿） */
   E: `(() => {
     const st = document.createElement("style");
-    st.textContent = ".gi-zoom { left: 0 !important; top: 0 !important; right: auto !important; bottom: auto !important; z-index: 9 !important; display: block !important; visibility: visible !important; opacity: 1 !important }";
+    const box = document.querySelector(".gi-look").getBoundingClientRect();
+    const fr = document.querySelector(".gi-frame").getBoundingClientRect();
+    st.textContent = ".gi-zoom { left: " + (box.left - fr.left) + "px !important; top: " + (box.top - fr.top) + "px !important; right: auto !important; bottom: auto !important; z-index: 9 !important; display: block !important; visibility: visible !important; opacity: 1 !important }";
     document.head.appendChild(st);
     return true;
   })()`,
@@ -271,7 +276,8 @@ const CALL_PLANT = `(() => {
   setTimeout(() => {
     const sc = window.__gameScene, cam = window.__gameCam;
     const w = sc.where();
-    const f = cam.folk().slice().sort((a, b) => Math.hypot(a.x - w.x, a.y - w.y) - Math.hypot(b.x - w.x, b.y - w.y))[0];
+    const words = new Set(sc.folkIcons());
+    const f = cam.folk().filter((x) => words.has(x.icon)).sort((a, b) => Math.hypot(a.x - w.x, a.y - w.y) - Math.hypot(b.x - w.x, b.y - w.y))[0];
     if (f) sc.arrive("folk:" + f.icon);
   }, 4000);
   return true;
@@ -351,7 +357,39 @@ const moved = (dir, a, b) =>
 
 const urlOf = (path) => {
   const u = at(path);
-  return u + (u.includes("?") ? "&" : "?") + "gamemock=1";
+  return u + (u.includes("?") ? "&" : "?") + "v4mock=guest";
+};
+/**
+ * ページの始めに置く。(1) この端末は前に Ver.4 の島を描いた（`v4/gate4.ts` の印。台の口には答えるサーバーが無いので、
+ * 印が無いと前の版へ落ちる） (2) Ver.4 の島の確かめの口（`__game4`）を、道具の中の名前で読めるようにする
+ */
+const HOOK = () => {
+  try {
+    localStorage.setItem("island-game:layer", "v4");
+  } catch {
+    /* 空のページ（about:blank）では置けない */
+  }
+  let shim = null;
+  let from = null;
+  Object.defineProperty(window, "__gameScene", {
+    configurable: true,
+    get() {
+      const g = window.__game4;
+      if (!g) return undefined;
+      if (from !== g) {
+        from = g;
+        shim = {
+          where: () => g.where(),
+          spots: () => g.spots(),
+          /* `near` は、いったん引いてから降ろすところまでを1つでやる。引くだけの回は何もしない */
+          mode: (m, at) => (m === "near" ? g.near(at) : undefined),
+          arrive: (id) => g.arrive(id),
+          folkIcons: () => g.folkIcons(),
+        };
+      }
+      return shim;
+    },
+  });
 };
 
 /**
@@ -422,6 +460,8 @@ async function enterNear(p) {
     null,
     { timeout: 60000 },
   );
+  /* 初めて来た人には案内鳥のあいさつが自動で始まり、そのあいだは歩けない（VU-42）。人と同じに閉じてから歩く */
+  await greetDone(p);
   await p.waitForTimeout(1200);
 }
 
@@ -645,6 +685,7 @@ async function run(ctx, view, plant) {
     const f0 = await p.evaluate(TALK_SEEN);
     if (plant === "F") await p.evaluate(CALL_PLANT);
     await p.evaluate(() => document.querySelector(".gi-surface")?.focus({ preventScroll: true }));
+    const talkers = new Set(await p.evaluate(() => window.__gameScene.folkIcons?.() ?? []));
     let minQ = Infinity;
     let talkBtn = false;
     let waving = 0;
@@ -657,13 +698,31 @@ async function run(ctx, view, plant) {
       if (s.folk.some((f) => f.talk)) waving++;
       if (s.act.includes("話す")) talkBtn = true;
       let best = null;
+      /* 寄るのは、自分の言葉を持つ住人だけ。物語の先生（タカシおじさんなど）のそばでは「話す」は出ない（`Isle4.tsx` の `hasWords`） */
       for (const f of s.folk) {
+        if (!talkers.has(f.icon)) continue;
         const q = Math.hypot(f.x - s.x, (f.y - s.y) * 1.4) / TALK_REACH;
         if (!best || q < best.q) best = { ...f, q };
       }
       if (best) minQ = Math.min(minQ, best.q);
       return { s, best };
     };
+    /* 話せる住人が遠ければ、その人にいちばん近い遊び場へ降り直す（歩いて寄るだけでは時間が足りない） */
+    const r0 = await look();
+    if (r0?.best && r0.best.q > 3) {
+      const at = await p.evaluate(
+        ({ x, y }) => window.__gameScene.spots().sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]?.id ?? null,
+        { x: r0.best.x, y: r0.best.y },
+      );
+      if (at) {
+        await p.evaluate(() => window.__gameScene.mode("far"));
+        await p.waitForTimeout(700);
+        await p.evaluate((i) => window.__gameScene.mode("near", i), at);
+        await p.waitForTimeout(1500);
+        await p.evaluate(() => document.querySelector(".gi-surface")?.focus({ preventScroll: true }));
+      }
+      minQ = Infinity;
+    }
     const t0 = Date.now();
     while (Date.now() - t0 < F_MS) {
       const r = await look();
@@ -690,7 +749,8 @@ async function run(ctx, view, plant) {
     if (seenF > 0) say.F.push(`住人のそばを歩いて待っただけで、押していないのに会話の板が ${seenF} 回開いた`);
     else if (waving > 0) say.F.push(`押していないのに、住人が会話の姿になった（${waving}/${looks} 回読んだうち）`);
     if (!looks) say.F.push("住人を読めない（__gameCam.folk が無い。測れていない）");
-    else if (!talkBtn) say.F.push(`住人の話せる近さまで寄れていない（近さの最小 ${Number.isFinite(minQ) ? minQ.toFixed(2) : "-"}。測れていない）`);
+    /* 歩けない（A が赤い）ときは、住人のそばへ寄れないので F は測れない。A の赤に任せて F は赤にしない（B と同じ） */
+    else if (!talkBtn && !weak.length) say.F.push(`住人の話せる近さまで寄れていない（近さの最小 ${Number.isFinite(minQ) ? minQ.toFixed(2) : "-"}。測れていない）`);
     /* 裏返し: 押していないのに開かないだけの緑は、会話が全部死んでいても緑。決めるボタンの「話す」を押せば開くことを見る */
     await shutTalk(p);
     if (talkBtn && !seenF) {
@@ -778,8 +838,8 @@ async function run(ctx, view, plant) {
   note.signs = signs ? signs.length : -1;
   if (signs && signs.length) say.D2.push(`寄りなのに島の上に札が ${signs.length}枚（${signs.slice(0, 3).map((s) => s.replace(/^sign:/, "")).join("・")}${signs.length > 3 ? "…" : ""}）`);
 
-  /* --- E（寄り）: 「島をながめる」と時計が、覆われていない ---------------- */
-  const nearTools = [".gi-look", ".gm-watch"];
+  /* --- E（寄り）: 「島をながめる」とメニューのボタンが、覆われていない ---- */
+  const nearTools = [".gi-look", ".h4-btn"];
   const covers = [["引き", farCover]];
   covers.push(["寄り", await p.evaluate(`${COVER}(${JSON.stringify(nearTools)})`)]);
   /* +N の札が出ているとき */
@@ -820,7 +880,7 @@ async function run(ctx, view, plant) {
 /* ---- 回す --------------------------------------------------------------- */
 
 if (!LOCAL) {
-  console.log(`！ ${ORIGIN} は手元の配りではない。口の見本（?gamemock=1）は 127.0.0.1・localhost でしか開かないので、測れない（site/components/game/local.ts）`);
+  console.log(`！ ${ORIGIN} は手元の配りではない。撮影の台（?v4mock=guest）は 127.0.0.1・localhost でしか開かないので、測れない（site/components/game/local.ts）`);
   console.log("  ORIGIN=http://127.0.0.1:<ポート> を渡す（書き出しを `python3 -m http.server` で配る）");
   process.exit(2);
 }
@@ -834,6 +894,7 @@ async function once(view, plant) {
   const ctx = await b.newContext({ viewport: { width: view.w, height: view.h }, deviceScaleFactor: 2 });
   await net(ctx);
   await offline(ctx);
+  await ctx.addInitScript(HOOK);
   /* 理由が読める長さで残す（押せないときの記録と、ページの中の数。`whyNoClick`） */
   const r = await run(ctx, view, plant).catch((e) => ({ skip: String(e).slice(0, 1400) }));
   await ctx.close();
