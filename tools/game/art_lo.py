@@ -54,12 +54,12 @@ XS_PPU = 1.6
 TIERS = {"xs": (XS_PPU, "/game/xs/"), "lo": (LO_PPU, "/game/lo/"), "md": (MD_PPU, "/game/md/")}
 #: これより長い辺を持つ絵だけ写す
 MIN_SIDE = 2048
-#: 長い辺は `MIN_SIDE` 以下でも、建物と同じ扱いで写す絵（1単位 10px 前後で描かれ、開くと1枚 5〜15MB）
-ALSO = ("/game/facility/gazebo.webp", "/game/facility/city-wall.webp")
-#: 建物ではない置き物で、島に映る大きさより細かすぎる絵 → その絵の、島での細かさ（1単位あたりの px。Ver.4 の島の背から
+#: 長い辺が `MIN_SIDE` 以下の絵（置き物と、公園の東屋・城壁）で、島に映る大きさより細かすぎる絵 → その絵の、島での細かさ（1単位あたりの px。Ver.4 の島の背から
 #: 出した値）。`md` だけを焼き、描き手は足りる端末（スマホ）でだけ元の絵の代わりに読む（足りるかは描き手が見る。ここの数が
 #: 古くなっても、重くなるだけで粗くは映らない）
 PROPS = {
+    "/game/facility/gazebo.webp": 11.0,
+    "/game/facility/city-wall.webp": 10.3,
     "/game/prop/gather-olive-ripe.webp": 15.0,
     "/game/prop/gather-olive-idle.webp": 14.9,
     "/game/prop/gather-mill-idle.webp": 13.6,
@@ -110,7 +110,7 @@ def digest(path: Path) -> str:
 
 def wants_lo(e: dict) -> bool:
     s = e.get("src") or ""
-    return s in ALSO or (s.startswith(DIRS) and max(e.get("w", 0), e.get("h", 0)) > MIN_SIDE)
+    return s.startswith(DIRS) and max(e.get("w", 0), e.get("h", 0)) > MIN_SIDE
 
 
 def tiers_of(src: str) -> tuple[str, ...]:
