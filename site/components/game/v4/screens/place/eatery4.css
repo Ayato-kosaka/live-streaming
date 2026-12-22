@@ -260,3 +260,6 @@ div.ea4-opt { cursor: default; }
   text-align: left;
 }
 @media (prefers-reduced-motion: reduce) { .ea4-done { animation: none; } }
+
+/* 一番の操作の上の1行に添える、選んだ料理の通り */
+.ea4-at { color: var(--u4-head); font-size: 14px; }

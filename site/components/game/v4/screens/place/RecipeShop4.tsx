@@ -148,8 +148,13 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
   ) : got && gotRow ? (
     <PickBar4
       art={got.art}
-      name={`${got.name}を買った！`}
-      sub={gotRow.line ? <span>つぎは「{gotRow.line}」</span> : null}
+      name={got.name}
+      sub={
+        <>
+          <span className="pl4-got">買った！</span>
+          {gotRow.line ? <span>つぎは「{gotRow.line}」</span> : null}
+        </>
+      }
       action={
         <button type="button" className="u4-btn" data-story={gotRow.story} onClick={() => toStory(gotRow.story)}>
           物語を見る

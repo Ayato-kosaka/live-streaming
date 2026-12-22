@@ -129,9 +129,10 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
     if (!street) return all;
     return [...all.filter((s) => s.id === street), ...all.filter((s) => s.id !== street)];
   }, [g, street]);
-  /* 選んでいる席（無い・もう空いていなければ、最初の空き） */
+  /* 選んでいる席（無い・もう空いていなければ、まだ食べていない料理の席、それも無ければ最初の空き。店の前から入ったときは、その通りの中で） */
+  const fresh = new Set((g?.dishes ?? []).filter((d) => !d.eaten).map((d) => d.id));
   const free = streets.flatMap((st) => st.seats.filter((x) => x.free && x.dish).map((x) => ({ street: st.id, seat: x.seat, dish: x.dish!.id })));
-  const chosen = (pick && free.find((f) => f.street === pick.street && f.seat === pick.seat && f.dish === pick.dish)) ?? free[0] ?? null;
+  const chosen = (pick && free.find((f) => f.street === pick.street && f.seat === pick.seat && f.dish === pick.dish)) ?? free.find((f) => (!street || f.street === street) && fresh.has(f.dish)) ?? free[0] ?? null;
 
   const title = placeOf("diner")?.name ?? "料理通り";
   /** 準備中の席に出す店の絵（入った通りの店） */
@@ -178,7 +179,11 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
     const none = soon === Infinity ? "いま食べられる料理が、まだありません。" : `どの店も準備中です。${clock4(soon)}に空きます。`;
     const sel = chosen ? streets.find((s) => s.id === chosen.street) : null;
     const selDish = sel?.seats.find((x) => x.seat === chosen?.seat)?.dish ?? null;
-    const line = stamina ?? (!chosen ? none : selDish && sel ? `${selDish.name}（${sel.name}）` : null);
+    const line: ReactNode = stamina ?? (!chosen ? none : selDish && sel ? (
+      <>
+        <span className="kc4-nowrap">{selDish.name}</span> <small className="kc4-nowrap ea4-at">{sel.name}</small>
+      </>
+    ) : null);
     /* 買って、まだ受け取っていない料理（レシピ屋の「準備中」と同じ行。ここで食べられると思って来た人に、次にすることを返す） */
     const waiting = boughtOf(view.story, "dish", Date.now()).flatMap((b) => {
       const d = view.shelf?.gourmetBought?.find((x) => x.id === b.id);

@@ -1726,6 +1726,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       box.addChild(bg, face, hole);
       face.mask = hole;
       box.position.set(e.x, e.y - BADGE_UP);
+      /* 扉の前に立つと、決めるボタンが店の名前を言う。吹き出しは画面の上の帯に掛かるので、そのあいだは消す */
+      box.alpha = e.id === focus ? 0 : 1;
       box.visible = false;
       over.addChild(box);
       spotBadge.set(e.id, { box, src });
@@ -4801,6 +4803,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   function setFocus(spot: string | null, f: FolkV | null) {
     if (spot !== focus) {
       focus = spot;
+      for (const [id, v] of spotBadge) v.box.alpha = id === spot ? 0 : 1;
       ev.onFocus(spot);
     }
     if (f !== folkNear) {

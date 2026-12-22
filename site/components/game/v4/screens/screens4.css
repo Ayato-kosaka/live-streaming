@@ -401,8 +401,8 @@
   font-weight: 800;
   cursor: pointer;
 }
-.bg5-big { display: grid; place-items: center; width: 200px; height: 200px; border-radius: 24px; background: var(--u4-ground-2); }
-.bg5-big > img { width: 168px; height: 168px; object-fit: contain; }
+.bg5-big { display: grid; place-items: center; width: 168px; height: 168px; border-radius: 24px; background: var(--u4-ground-2); }
+.bg5-big > img { width: 140px; height: 140px; object-fit: contain; }
 .bg5-name { margin: 4px 0 0; color: var(--u4-ink); font-size: 20px; font-weight: 900; }
 .bg5-meta { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 17px; font-weight: 800; }
 .bg5-from { margin: 0; color: var(--u4-ink); font-size: 16px; }
