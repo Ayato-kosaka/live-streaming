@@ -54,6 +54,7 @@ const CONTROLS = [
   ["pure-wait", "pure", BOUGHT, "return left ? `${s.act}（${left}）`", "return left ? s.act"],
   /* 札が残りの数を言わない・行の部品が札を出さない */
   ["pure-soon", "pure", BOUGHT, "soon: soonWord(kind, st?.left)", 'soon: "準備中"'],
+  ["pure-tsu", "pure", BOUGHT, "left > 9 ?", "left > 99 ?"],
   ["same-soon", "same", "facility4.tsx", "{r.tag ?? r.soon ?? BOUGHT_WORD}", "{r.tag ?? BOUGHT_WORD}"],
   /* 買う前に、お話が始まること・材料を言わない */
   ["shop-buyline", "shop", "RecipeShop4.tsx", 'where: buyLine("recipe"), uses: r.uses', 'where: whereOf("recipe")'],
@@ -164,6 +165,7 @@ function check(m, text) {
     const t = m.boughtOf(story, "trip", NOW);
     ok("pure", t.length === 1 && t[0].id === "skopje" && /受け取る$/.test(t[0].line ?? ""), `準備中の行き先が ${JSON.stringify(t)}（skopje・「…受け取る」のはず）`);
     ok("pure", r[0]?.soon === "あと3つで作れる" && t[0]?.soon === "つぎで行ける", `札の字が「${r[0]?.soon}」「${t[0]?.soon}」（あと3つで作れる・つぎで行ける のはず）`);
+    ok("pure", m.soonWord("recipe", 9) === "あと9つで作れる" && m.soonWord("recipe", 15) === "お話のあとで作れる", `長いお話の札が「${m.soonWord("recipe", 15)}」（「あと15つ」とは数えない）`);
     ok("pure", r[1]?.soon === "もうすぐ作れる", `残りを返さない古い口の札が「${r[1]?.soon}」`);
     /* 受け取ったら普通の行に戻る（準備中から消える） */
     const after = { ...story, done: [...story.done, "trip:skopje"], open: story.open.filter((x) => x.chapter !== "trip:skopje") };

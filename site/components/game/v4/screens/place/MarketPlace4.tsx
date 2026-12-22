@@ -241,7 +241,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
           {full ? (
             <p className="pl4-foot-line">いちどに出せるのは{m.slots.cap}つまで。売れるか取り下げると、また出せるよ</p>
           ) : claimFirst ? (
-            <p className="pl4-foot-line">売れた分と売れ残りを受け取ると、また出せるよ</p>
+            <p className="pl4-foot-line">出した物を受け取ると、また出せるよ</p>
           ) : null}
           {full || claimFirst ? (
             <button type="button" className="u4-btn" onClick={() => turn("mine")}>

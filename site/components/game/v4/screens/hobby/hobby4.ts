@@ -279,7 +279,7 @@ export function gainLook4(h: Hobby4, g: HobbyGain4): GainLook4 {
     case "ride":
       return { art: (RIDE_ART[g.id] ? gameSize(RIDE_ART[g.id])?.src : null) ?? iconSrc4("travel"), label: g.name, what: "乗れる乗り物" };
     case "recipe":
-      return { art: dishPic4(g.id) ?? icon, label: recipeBySlug(g.id)?.name ?? "新しいレシピ", what: g.travel ? `旅歩きのレベル${g.travel}でレシピ屋に並ぶレシピ` : (g.where && RECIPE_WHERE4[g.where]) || "レシピ屋に並ぶレシピ" };
+      return { art: dishPic4(g.id) ?? icon, label: recipeBySlug(g.id)?.name ?? "新しいレシピ", what: g.travel ? `旅歩きのレベル${g.travel}で並ぶレシピ` : (g.where && RECIPE_WHERE4[g.where]) || "レシピ屋に並ぶレシピ" };
     case "star":
       if (!(g.n > 0)) break;
       return { art: null, label: `星${g.n}まで`, what: STAR_WHAT[h] ?? "星", stars: g.n };

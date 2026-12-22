@@ -116,6 +116,8 @@
 .pl4-uses > span { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 900; }
 .pl4-uses img { width: 22px; height: 22px; object-fit: contain; }
 .pl4-got { color: var(--u4-main); font-weight: 900; }
+/* レシピ屋の帯は、名前を切らずに折る（買った直後はボタンが長く、名前が「ほったらか…」になった） */
+.pl4-pick:is(:has(.pl4-got), :has(.pl4-uses)) .pl4-pick-t > b { white-space: normal; }
 .pl4-pick-do { display: flex; flex: none; gap: 6px; }
 .pl4-pick-do .u4-btn { padding: 0 16px; }
 
@@ -132,7 +134,8 @@
 }
 .pl4-bought-row .pl4-pick-art { width: 50px; height: 50px; }
 .pl4-bought-row .pl4-pick-art > img { width: 44px; height: 44px; }
-.pl4-bought-row .pl4-pick-t > b { display: flex; align-items: center; gap: 8px; white-space: normal; font-size: 16px; }
+/* 札が長いときは名前の下の段に落とす（横に並べると、名前が2字ずつに折れた） */
+.pl4-bought-row .pl4-pick-t > b { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; white-space: normal; font-size: 16px; }
 .pl4-bought-tag { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--u4-ground-2); color: var(--u4-head); font-size: 13px; font-weight: 900; }
 .pl4-bought-line { color: var(--u4-main); font-size: 14px; font-weight: 800; line-height: 1.4; }
 .pl4-bought + .pl4-h { margin-top: 20px; }
