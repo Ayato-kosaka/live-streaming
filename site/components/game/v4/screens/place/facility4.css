@@ -417,6 +417,8 @@
 .mp4-line b { font-size: 16px; }
 .mp4-state { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; }
 .mp4-item .u4-meter { grid-column: 2; }
+/* 売り切れの札も同じ列に（絵の細い列に入って、字が縦に1つずつ折れていた） */
+.mp4-item .u4-done { grid-column: 2; justify-self: start; }
 .mp4-item .u4-btn { min-height: 48px; padding: 0 14px; font-size: 15px; }
 
 @media (prefers-reduced-motion: reduce) {
