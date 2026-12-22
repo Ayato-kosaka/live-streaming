@@ -35,7 +35,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { rememberVisit } from "@/components/today/visit";
 import { GAME_PAUSED } from "@/content/game";
-import { useOwner } from "@/lib/auth";
+import { useAuth, useOwner } from "@/lib/auth";
 import { hrefOf } from "@/content/kinds";
 import { UI } from "@/content/voice";
 import { doorBack, holdBack, replaceUrl } from "./backStack";
@@ -46,6 +46,8 @@ import { liteLevel } from "./guard";
 import { checkStale, renew } from "@/lib/fresh";
 import Fallen from "@/components/fresh/Fallen";
 import Guard from "./v4/Guard";
+import Ride from "./v4/arrive/Ride";
+import { useRide } from "./v4/arrive/useRide";
 import type { FarBoot, FarOut, Hud, HudKey } from "./farLayout";
 import type { Rect } from "./islands/types";
 import type { PlayEls } from "./PlayLayer";
@@ -58,7 +60,6 @@ type Folk = { icon: string; days: number; score?: number };
 
 /** HUD の実測を 1.6 の表と同じとみなす差（px。7.3 の受け入れと同じ） */
 const HUD_SLACK = 2;
-
 
 /**
  * 要素の箱を、枠の左上からの px で。**offset の連なりで測る**（ロゴの入りの動きの transform に引きずられない）。
@@ -470,21 +471,17 @@ export default function GameLive({
   useEffect(() => setStill(liteLevel() >= 3), []);
 
   /*
-   * ---- 押してから歩く画面が出るまで（第5周レビュー bugs 2） ----
+   * ---- 押してから歩く画面が出るまで（第5周レビュー bugs 2・決定の記録 0109） ----
    * 近景を頼んだのに、まだ描き手が動き始めていないあいだが「じゅんび中」。押した瞬間にボタンを進みの輪と字に替えて
-   * 二度押しを止め、0.5 秒を超えたら島の絵の上に暗転の幕を出す（押せたことが分かるように。待ちが長い端末だけに出す）
+   * 二度押しを止め、島に着くまでの場面（`v4/arrive/Arrive.tsx`。バスで島へ向かう）を出す。
+   * いつ出して、いつ消すかは `v4/arrive/useRide.ts`
    */
   const busy = want === "near" && view !== "near";
-  const [dim, setDim] = useState(false);
   useEffect(() => {
-    if (!busy) {
-      setDim(false);
-      return;
-    }
-    setSaid(UI.walkBusy);
-    const t = window.setTimeout(() => setDim(true), 500);
-    return () => window.clearTimeout(t);
+    if (busy) setSaid(UI.walkBusy);
   }, [busy]);
+  const auth = useAuth();
+  const ride = useRide({ busy, live, uid: auth.user === undefined ? undefined : (auth.user?.uid ?? null), token: auth.token });
 
   /*
    * 戻るで歩く画面の扉の段へ帰ってきた（扉からページへ出て、端末の戻るで戻った）なら、表紙を経ずに扉の前へ降りる
@@ -810,6 +807,7 @@ export default function GameLive({
       data-live={live ? "1" : undefined}
       data-poster={poster ?? undefined}
       data-view={view}
+      data-ride={ride && !ride.out ? "1" : undefined}
       data-full={full ? "1" : undefined}
       data-talk={talk ? "1" : undefined}
       data-still={still ? "1" : undefined}
@@ -874,10 +872,19 @@ export default function GameLive({
       </button>
       )}
 
-      {/* 0.5 秒を超えて待つときだけ、島の絵の上に暗転の幕。HUD（じゅんび中のボタン・時計）は幕の上に残る。字は読み上げの1行が持つ */}
-      <div className="gi-veil" data-on={dim ? "1" : undefined} aria-hidden="true">
-        <span className="gi-veil-ring" />
-      </div>
+      {/* 島に着くまでの場面（バスで島へ向かう）。画面いっぱいに、HUD の上へ出す */}
+      {ride && (
+        <Ride
+          view={ride}
+          live={live}
+          frame={frame}
+          onBack={() => {
+            setWant("far");
+            /* 表紙のまま（`view` は動いていない）なので、下が見えるようになったら、ここで押した札へ戻す */
+            requestAnimationFrame(() => requestAnimationFrame(() => frame.current?.querySelector<HTMLElement>(".gi-walk")?.focus({ preventScroll: true })));
+          }}
+        />
+      )}
 
       {/* 島をながめる（近景の左上。メニューと左右対称）。丸の中は島の小さい地図と自分の点 */}
       <button

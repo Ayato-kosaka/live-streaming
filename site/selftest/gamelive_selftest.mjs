@@ -36,7 +36,7 @@ const MUST = [
   ["島を歩くで近景を頼む", 'setWant("near")'],
   ["島をながめる（近景 → 引き）", 'className="gi-look"'],
   ["島をながめるで引きを頼む", 'setWant("far")'],
-  ["じゅんび中の暗転の幕", 'className="gi-veil"'],
+  ["島に着くまでの場面（押してから近景まで）", "<Ride"],
 ];
 
 /* 正規表現で TS を読まない（`tools/sprites/tsread_selftest.mjs` の決まり）。字がそのまま在るかだけを見る */
