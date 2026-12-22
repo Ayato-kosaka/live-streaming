@@ -8,8 +8,13 @@
   box-shadow: inset 0 -3px 0 rgba(91, 63, 21, 0.12);
 }
 .m4-ico > img { display: block; object-fit: contain; }
-/* まだ開いていない趣味: 同じ形の影絵（VU-17） */
-.m4-ico.is-locked > img { filter: brightness(0) opacity(0.3); }
+/* まだ開いていない趣味: 絵は線が読める濃さで残し、右下に錠（VU-17。黒い塗りつぶしは、何が待っているのか分からず壊れた絵に見えた） */
+.m4-ico.is-locked > img { filter: grayscale(1) opacity(0.5); }
+.m4-ico > .u4-lock { position: absolute; right: -3px; bottom: -3px; }
+/* 答えを待つあいだ（ログインしている人）: 開いているかどうかを言わずに、淡く息をする */
+.m4-hobby[data-wait] .m4-ico { animation: m4-wait 1.4s ease-in-out infinite; }
+@keyframes m4-wait { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .m4-hobby[data-wait] .m4-ico { animation: none; opacity: 0.75; } }
 
 .m4 { max-height: 90svh; }
 .m4-head {
@@ -104,9 +109,14 @@
   font-weight: 800;
   line-height: 1.2;
   text-align: center;
-  word-break: keep-all;
+  white-space: nowrap;
 }
 .m4-basic .m4-label { font-size: 14px; }
+/* 幅 380 未満では、いちばん長い名前（デイリー依頼・名所写真家）が1列に入る大きさにする */
+@media (max-width: 379px) {
+  .m4-label { font-size: 12px; }
+  .m4-basic .m4-label { font-size: 12.5px; }
+}
 .m4-item[data-locked] .m4-label { color: rgba(91, 63, 21, 0.62); }
 /* 物語の目的地の印（メニューのボタンと同じ橙の輪。VS-3-1。`story/now.ts` の `menuAim`） */
 .m4-item[data-aim] .m4-ico-box::after {
@@ -121,6 +131,15 @@
 .m4-item[data-aim] .m4-label { color: #b45309; }
 @media (prefers-reduced-motion: reduce) {
   .m4-item[data-aim] .m4-ico-box::after { animation: none; }
+}
+/* 横にしたスマホ（高さが無い）: 9つを1段に並べ、下の3つの入口まで送らずに見せる */
+@media (max-height: 460px) and (min-width: 640px) {
+  .m4 { width: min(720px, calc(100vw - 24px)); max-height: calc(100svh - 12px); }
+  .m4 .m4-head { padding-block: 6px 4px; }
+  .m4 .m4-me, .m4 .m4-me > img { width: 44px; height: 44px; }
+  .m4-body:not(:has(.m4-in)) { display: grid; grid-template-columns: 4fr 5fr; column-gap: 12px; }
+  .m4-body:not(:has(.m4-in)) > .m4-links { grid-column: 1 / -1; }
+  .m4-body:not(:has(.m4-in)) > .m4-hobby { margin-top: 0; padding: 0 0 0 12px; border-top: 0; border-left: 2px dashed rgba(168, 97, 21, 0.35); }
 }
 /* 赤い点（数を付けない。VU-15） */
 .m4-ico-box .gm-tile-dot {
@@ -300,7 +319,8 @@
 .lv5-art > img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
 .lv5-who figcaption { flex: 1 1 auto; min-width: 0; padding-bottom: 10px; }
 .lv5-name { color: var(--u4-head); font-size: 15px; font-weight: 900; }
-.lv5-line { margin: 4px 0 0; font-size: 17px; font-weight: 700; line-height: 1.55; }
+.lv5-line { margin: 4px 0 0; font-size: 17px; font-weight: 700; line-height: 1.55; word-break: auto-phrase; text-wrap: balance; }
+@media (max-width: 379px) { .lv5-line { font-size: 16px; letter-spacing: 0; } }
 .lv5-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -332,7 +352,26 @@
 .lv5-state { display: grid; gap: 6px; min-height: 56px; margin: 16px 0 0; align-content: center; justify-items: start; }
 .lv5-state .u4-meter { width: 100%; }
 .lv5-state-h { color: var(--u4-head); font-size: 13px; font-weight: 900; }
-.lv5-now { display: flex; justify-content: center; margin: auto 0 8px; padding-top: 18px; }
+/* 「いまやること」はいつも画面の下に見える（解放の多いレベルでは、送らないと見えなかった） */
+.lv5-now {
+  position: sticky;
+  bottom: -20px;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  margin: auto -16px -20px;
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+  background: var(--u4-ground);
+  box-shadow: 0 -8px 16px rgba(255, 250, 228, 0.9);
+}
+/* PC: 左に人物と「いまやること」、右に解放と報酬 */
+@media (min-width: 960px) {
+  .u4-full.is-wide[data-screen="level"] .lv5-page { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 32px; align-items: start; }
+  .u4-full.is-wide[data-screen="level"] .lv5-who { grid-row: 1 / span 2; flex-direction: column; gap: 16px; margin: 0; padding: 24px 20px 20px; text-align: center; }
+  .u4-full.is-wide[data-screen="level"] .lv5-art { width: 240px; height: 320px; }
+  .u4-full.is-wide[data-screen="level"] .lv5-ribbon { margin-bottom: 20px; }
+  .u4-full.is-wide[data-screen="level"] .lv5-card { padding: 16px 18px; }
+}
 /* 選ぶ段（V-A05-2）: 候補の2つを大きいイラストで並べ、選んだほうに縁を付ける */
 .lv5-choose { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 .lv5-pick { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 104px; padding: 12px 8px; border: 0; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1.5px rgba(168, 97, 21, 0.22); color: var(--u4-ink); font-size: 16px; font-weight: 900; cursor: pointer; }

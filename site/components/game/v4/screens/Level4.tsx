@@ -20,10 +20,12 @@ import { Help4 } from "../Help4";
 import { useOpened } from "../useOpened";
 import type { SendStep4 } from "../open4";
 import type { Hobby4, LevelRow4, View4 } from "../api4";
+import { notify4 } from "../ui/layer4";
 import { FullScreen4 } from "../ui/panel";
 import { Done4, Meter4 } from "../ui/state";
 import { MenuIcon4 } from "../Menu4";
 import { FEATURE4 } from "./feature4";
+import { why4 } from "./reply4";
 import { BIRD_FIRST4, BIRD_LINES4, HOBBY_LINE4, HOBBY_NAME4, TEACHER4, personOf } from "./table4";
 import "../ui/ui4.css";
 import "./screens4.css";
@@ -56,7 +58,7 @@ export default function Level4({
   /** 物語の「開く」手順を送る口（`open4.ts`） */
   opened: SendStep4;
   /** 選ぶ段で趣味を1つ選ぶ口（`choose`。V-A05-2「その場で美食家か名所写真家を選ぶ」）。無ければ選ぶボタンを出さない */
-  choose?: (hobby: Hobby4) => Promise<{ ok: boolean }>;
+  choose?: (hobby: Hobby4) => Promise<{ ok: boolean; why?: string }>;
 }) {
   useOpened("level", view.story, opened);
   const rows = useMemo(() => view.levels ?? [], [view.levels]);
@@ -78,12 +80,14 @@ export default function Level4({
   const start = async () => {
     if (!pick || !choose || sending) return;
     setSending(true);
-    await choose(pick).catch(() => null);
+    const r = await choose(pick).catch(() => null);
     setSending(false);
+    /* 断られた・届かなかったときも、必ず1行返す（前はボタンが元に戻るだけだった） */
+    if (!r?.ok) notify4({ text: why4(r?.why ?? "down") });
   };
 
   return (
-    <FullScreen4 title="島民レベル" onBack={onBack} help={<Help4 id="level" />} id="level">
+    <FullScreen4 title="島民レベル" onBack={onBack} help={<Help4 id="level" />} id="level" wide>
       <div className="lv5-wrap">
       <div className="lv5-ribbon">
         <button type="button" className="lv5-arrow" aria-label="前のレベル" disabled={lv <= first} onClick={() => setLv(clamp(lv - 1))}>
