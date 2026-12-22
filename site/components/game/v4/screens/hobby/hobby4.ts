@@ -157,6 +157,8 @@ export type GainLook4 = {
   what: string;
   /** 星の行の数 */
   stars?: number;
+  /** 絵が写真（料理・名所。縦長・横長のまま。画面は角丸の正方形に切りそろえる） */
+  photo?: boolean;
 };
 
 /** 乗り物の絵（乗り場の絵の表。徒歩は旅歩きのアイコン） */
@@ -212,10 +214,10 @@ export function gainLook4(h: Hobby4, g: HobbyGain4): GainLook4 {
       return { art: null, label: `星${g.n}まで`, what: STAR_WHAT[h] ?? "星", stars: g.n };
     case "dish":
       return g.name
-        ? { art: g.photo ?? icon, label: g.name, what: DISH_WHERE4[g.where] ?? DISH_WHERE4.shelf }
+        ? { art: g.photo ?? icon, photo: !!g.photo, label: g.name, what: DISH_WHERE4[g.where] ?? DISH_WHERE4.shelf }
         : { art: icon, shade: true, label: "？？？", what: DISH_WHERE4[g.where] ?? DISH_WHERE4.later };
     case "landmark":
-      return g.name ? { art: g.photo ?? icon, label: g.name, what: "撮れる名所" } : { art: icon, shade: true, label: "？？？", what: "撮れる名所" };
+      return g.name ? { art: g.photo ?? icon, photo: !!g.photo, label: g.name, what: "撮れる名所" } : { art: icon, shade: true, label: "？？？", what: "撮れる名所" };
     case "pets":
       return { art: icon, label: `${g.n}匹`, what: "いっしょに暮らせる子" };
     case "skill":

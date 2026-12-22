@@ -76,6 +76,9 @@ const CONTROLS = [
     "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current);",
     "    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current);\n    scene.current?.setSpots(spots);"],
   ["nowait", "route", "host4.ts", "  if (want === GOAL4 && !spots.some((s) => s.id === GOAL4)) return want;\n", ""],
+  /* 行き方で引いた点への道が着いて消えても、帯の印を引き直さない（だれが引いたかを、描き手の鍵で見分けていた。記録 #405） */
+  ["samegoal", "route", "host4.ts", "  return route ? (byMenu ? BY_MENU + route.id : route.id) : null;", "  return route ? route.id : null;"],
+  ["ownroute", "route", "Isle4.tsx", "    route: (to) => routeTo(to, false),", "    route: routeTo,"],
   ["v3pet", "pet", "scene.ts", "  const walkerPets = !!opts.v4;", "  const walkerPets = true;"],
   ["badpet", "pet", "walkers.ts", "    ...(r.pet && WALK_PET.test(r.pet) ? { pet: r.pet } : {}),", "    ...(r.pet ? { pet: r.pet } : {}),"],
   ["nopick", "pet", "walkers.ts", "      ...(r.pet ? { pet: r.pet } : {}),\n    }));", "    }));"],
@@ -286,6 +289,13 @@ function routeLeg(src, { host }) {
   const s4 = fakeScene();
   s4.setSpots([{ id: "kitchen", x: 50, y: 60 }]);
   if (host.routeAfterSpots4(s4, s4.spots, "kitchen") !== null || s4.route?.id !== "kitchen") return "遊び場の鍵の行き先を引かない";
+  /* 帯の相手への道（点）を、行き方の「採集の場所」（点）・台所（遊び場の鍵）が上書きし、着いて消えた。描き手の鍵は点どうしで同じ */
+  for (const id of [G, "kitchen"]) {
+    if (!host.redraws4(host.routing4({ id }, true), host.routing4(null, true))) return `行き方で引いた道（${id}）が着いて消えても、帯の印を引き直さない（「自動で歩く」が戻らない）`;
+    if (host.redraws4(host.routing4({ id }, false), null)) return `物語の層が引いた道（${id}）が着いて消えたのに引き直す（着いた所でまた印を出す）`;
+    if (host.redraws4(host.routing4({ id }, true), host.routing4({ id }, true))) return "行き方の道を歩いている途中で、帯の印を引き直す";
+  }
+  if (host.redraws4(null, null)) return "道が無いままなのに引き直す";
   const isle = src["Isle4.tsx"];
   const r0 = isle.indexOf("const routeTo = useCallback(");
   const routeTo = isle.slice(r0, isle.indexOf("const nearTo = useCallback(", r0));
@@ -294,6 +304,8 @@ function routeLeg(src, { host }) {
       "点を渡す effect の中で、点を渡したあとに行き先を引かない"),
     has(routeTo, "    routeWant.current = GOAL4;\n    setGoal({ x: to[0], y: to[1] });", "点を行き先にするとき、点を足して待つ形になっていない"),
     /setTimeout/.test(routeTo) ? "行き先を setTimeout で引く（点が渡る前に引くことがある）" : null,
+    has(isle, "    route: (to) => routeTo(to, false),\n    routing: routing4(route, !!route?.byMenu),", "物語の層の引いた道を、行き方の道と見分けて渡していない"),
+    has(isle, "onRoute: (r) => setRouteNow(r && { ...r, byMenu: routeByMenu.current }),", "描き手の道に、だれが引いたかを付けていない"),
     has(isle, "if (goal) out.push({ id: GOAL4, x: goal.x, y: goal.y, focus: false });", "足す点の鍵が、待つ行き先の鍵（GOAL4）と違う"),
   );
 }

@@ -599,6 +599,32 @@ export function wantOff(story: StoryNow | null | undefined, here: Here, w: { kin
 /** 口の名所写真家の欄のうち、ここが読む所（`photo.ts` の `photoView`。`screens/place/fields4.ts` の `Tower4View`） */
 export type PhotoNow = { ready: boolean; pool?: number; veils?: readonly { id: string; state: "veil" | "story" }[] };
 
+/**
+ * 名所が1つも建っていない島で、撮る手順を待つあいだの帯の補足（VS-14。U-11 のご回答 C）。撮る手順は名所が建つまで進まないので、
+ * なぜ進まないかと、どこで進みを見られるか（撮る趣味の画面の島クエスト）を言う。前は補足が「展望の塔でできます」のままで、
+ * 塔に行っても「まだ、遠くに何も見えない」と出るだけだった（字だけの通しのプレイ 2026-12-21）
+ */
+export const LANDMARK_WAIT = "島のみんなで名所を建てています。建つと撮れます（進みはメニューの「名所写真家」の島クエストで見られます）";
+
+/** 同じあいだの帯の1行（展望台へは行かせない。行っても「まだ、遠くに何も見えない」と出るだけ） */
+export const LANDMARK_WAIT_BAND = "島に名所が建つのを待つ";
+
+/**
+ * **撮る手順が、島に名所が建つのを待っているか**（VS-14）。帯の手順が名所写真家で撮る手順（`veilLead` と同じ2つ）で、口の
+ * 名所写真家の欄が「島に名所が建っていない」（`ready` が偽）と言うとき
+ * @param story 物語の欄
+ * @param photo 口の名所写真家の欄
+ * @return 待っているか
+ */
+export function landmarkWait(story: StoryNow | null | undefined, photo: PhotoNow | null | undefined): boolean {
+  const st = story ? bandStep(story) : null;
+  if (!story || !st || !photo || photo.ready) return false;
+  /* 第5話〈名所写真家〉の撮る手順と、第5話で美食家を選んだ人の第6話の撮る手順（`veilLead` と同じ2つ） */
+  const c5 = st.chapter === "c5p" && st.step === "k77:media1";
+  const c6 = story.done.includes("c5g") && st.step === "k77:media2";
+  return c5 || c6;
+}
+
 /** 撮れる名所が0で、布をかぶった名所へ案内するときの帯の1行 */
 export const VEIL_BAND = "名所の布を外しに行く";
 

@@ -184,6 +184,7 @@ function cookAt(lv: number): HobbyGain4[] {
   return out;
 }
 
+
 /**
  * 美食家のそのレベルで増えるもの（その章の島の飲食店街に出る料理。V-C04-7: 飲食店街に出るのは、レシピ屋で買って物語を
  * 終えた料理だけ）。料理はレシピ屋の美食家の棚と**同じ表**（`shelf.ts` の `dishTable4`）から並べ、どこで手に入るか
@@ -196,7 +197,9 @@ function cookAt(lv: number): HobbyGain4[] {
  */
 function gourmetAt(s: Life4, lv: number, island: string): HobbyGain4[] {
   const streets = new Set(streetsOf4(island).map((x) => x.id));
-  const own = gourmetLevel(s);
+  /* まだ始めていない人のレシピ屋には美食家の棚が出ない（`shelfView4`）。習熟度は 0 と読み、「レシピ屋で買える」と言わない
+     （決定の記録 0105。物語のとちゅう・持っている・章で受け取る料理は、始める前でもそのまま） */
+  const own = s.hobbies?.gourmet ? gourmetLevel(s) : 0;
   const out: HobbyGain4[] = [];
   for (const row of dishTable4()) {
     if (row.level !== lv || !streets.has(row.street)) continue;
@@ -214,6 +217,23 @@ function gourmetAt(s: Life4, lv: number, island: string): HobbyGain4[] {
   return out;
 }
 
+/** 章の島ごとの名所（`marksOf` の答え。名所の並びは動かないので、島ごとに1回だけ組む） */
+const MARKS_OF = new Map<string, ReturnType<typeof landmarks4>>();
+
+/**
+ * その章の島の名所（読み出しのたび・段ごとに名所の並びを組み直さない。決定の記録 0105）。
+ * @param {string} island 章の島
+ * @return {Landmark4[]} 名所
+ */
+function marksOf(island: string): ReturnType<typeof landmarks4> {
+  const hit = MARKS_OF.get(island);
+  if (hit) return hit;
+  const here = new Set(islandPlots4(island).map((p) => p.id));
+  const out = landmarks4().filter((m) => here.has(m.plot.id));
+  MARKS_OF.set(island, out);
+  return out;
+}
+
 /**
  * 名所写真家のそのレベルで増えるもの（その章の島の名所。撮ったことのある名所だけ名前と絵を返す）。
  * @param {Life4} s 書類
@@ -222,10 +242,9 @@ function gourmetAt(s: Life4, lv: number, island: string): HobbyGain4[] {
  * @return {HobbyGain4[]} 並び
  */
 function photoAt(s: Life4, lv: number, island: string): HobbyGain4[] {
-  const here = new Set(islandPlots4(island).map((p) => p.id));
   const out: HobbyGain4[] = [];
-  for (const m of landmarks4()) {
-    if (!here.has(m.plot.id) || unlockLv(m.order) !== lv) continue;
+  for (const m of marksOf(island)) {
+    if (unlockLv(m.order) !== lv) continue;
     const shot = s.dex?.[`l:${m.plot.id}`] !== undefined;
     out.push({kind: "landmark", name: shot ? m.plot.name : null,
       photo: shot ? landmarkView(m).photo : null});
