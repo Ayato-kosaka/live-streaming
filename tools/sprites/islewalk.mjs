@@ -203,7 +203,7 @@ const TALKBOX = `(() => {
     top: Math.round(b.top - fr.top), bottom: Math.round(b.bottom - fr.top),
     mid: Math.round((b.left + b.right) / 2 - fr.left), w: Math.round(b.width),
     FW: Math.round(fr.width), FH: Math.round(fr.height),
-    overlap: [".gi-look", ".gm-watch", ".gi-stick", ".gi-zoom", ".play-act"].filter(vis),
+    overlap: [".gi-look", ".h4-btn", ".gi-stick", ".gi-zoom", ".play-act"].filter(vis),
   };
 })()`;
 
@@ -257,10 +257,12 @@ const PLANT = {
     cam.things = () => [...o(), { label: "sign:対照", kind: "sign", z: 0, sort: 0, legacy: null, b: [10, 10, 60, 40] }];
     return true;
   })()`,
-  /* E: 「見わたす」の札を左上へ寄せて、「島をながめる」を覆う（新しい道具を左上に置いた日の姿） */
+  /* E: 「見わたす」を「島をながめる」の真上へ動かして覆う（新しい道具を同じ所に置いた日の姿） */
   E: `(() => {
     const st = document.createElement("style");
-    st.textContent = ".gi-zoom { left: 0 !important; top: 0 !important; right: auto !important; bottom: auto !important; z-index: 9 !important; display: block !important; visibility: visible !important; opacity: 1 !important }";
+    const box = document.querySelector(".gi-look").getBoundingClientRect();
+    const fr = document.querySelector(".gi-frame").getBoundingClientRect();
+    st.textContent = ".gi-zoom { left: " + (box.left - fr.left) + "px !important; top: " + (box.top - fr.top) + "px !important; right: auto !important; bottom: auto !important; z-index: 9 !important; display: block !important; visibility: visible !important; opacity: 1 !important }";
     document.head.appendChild(st);
     return true;
   })()`,
@@ -274,7 +276,8 @@ const CALL_PLANT = `(() => {
   setTimeout(() => {
     const sc = window.__gameScene, cam = window.__gameCam;
     const w = sc.where();
-    const f = cam.folk().slice().sort((a, b) => Math.hypot(a.x - w.x, a.y - w.y) - Math.hypot(b.x - w.x, b.y - w.y))[0];
+    const words = new Set(sc.folkIcons());
+    const f = cam.folk().filter((x) => words.has(x.icon)).sort((a, b) => Math.hypot(a.x - w.x, a.y - w.y) - Math.hypot(b.x - w.x, b.y - w.y))[0];
     if (f) sc.arrive("folk:" + f.icon);
   }, 4000);
   return true;
@@ -682,6 +685,7 @@ async function run(ctx, view, plant) {
     const f0 = await p.evaluate(TALK_SEEN);
     if (plant === "F") await p.evaluate(CALL_PLANT);
     await p.evaluate(() => document.querySelector(".gi-surface")?.focus({ preventScroll: true }));
+    const talkers = new Set(await p.evaluate(() => window.__gameScene.folkIcons?.() ?? []));
     let minQ = Infinity;
     let talkBtn = false;
     let waving = 0;
@@ -694,13 +698,31 @@ async function run(ctx, view, plant) {
       if (s.folk.some((f) => f.talk)) waving++;
       if (s.act.includes("話す")) talkBtn = true;
       let best = null;
+      /* 寄るのは、自分の言葉を持つ住人だけ。物語の先生（タカシおじさんなど）のそばでは「話す」は出ない（`Isle4.tsx` の `hasWords`） */
       for (const f of s.folk) {
+        if (!talkers.has(f.icon)) continue;
         const q = Math.hypot(f.x - s.x, (f.y - s.y) * 1.4) / TALK_REACH;
         if (!best || q < best.q) best = { ...f, q };
       }
       if (best) minQ = Math.min(minQ, best.q);
       return { s, best };
     };
+    /* 話せる住人が遠ければ、その人にいちばん近い遊び場へ降り直す（歩いて寄るだけでは時間が足りない） */
+    const r0 = await look();
+    if (r0?.best && r0.best.q > 3) {
+      const at = await p.evaluate(
+        ({ x, y }) => window.__gameScene.spots().sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]?.id ?? null,
+        { x: r0.best.x, y: r0.best.y },
+      );
+      if (at) {
+        await p.evaluate(() => window.__gameScene.mode("far"));
+        await p.waitForTimeout(700);
+        await p.evaluate((i) => window.__gameScene.mode("near", i), at);
+        await p.waitForTimeout(1500);
+        await p.evaluate(() => document.querySelector(".gi-surface")?.focus({ preventScroll: true }));
+      }
+      minQ = Infinity;
+    }
     const t0 = Date.now();
     while (Date.now() - t0 < F_MS) {
       const r = await look();
@@ -816,8 +838,8 @@ async function run(ctx, view, plant) {
   note.signs = signs ? signs.length : -1;
   if (signs && signs.length) say.D2.push(`寄りなのに島の上に札が ${signs.length}枚（${signs.slice(0, 3).map((s) => s.replace(/^sign:/, "")).join("・")}${signs.length > 3 ? "…" : ""}）`);
 
-  /* --- E（寄り）: 「島をながめる」と時計が、覆われていない ---------------- */
-  const nearTools = [".gi-look", ".gm-watch"];
+  /* --- E（寄り）: 「島をながめる」とメニューのボタンが、覆われていない ---- */
+  const nearTools = [".gi-look", ".h4-btn"];
   const covers = [["引き", farCover]];
   covers.push(["寄り", await p.evaluate(`${COVER}(${JSON.stringify(nearTools)})`)]);
   /* +N の札が出ているとき */
