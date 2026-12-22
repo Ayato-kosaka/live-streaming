@@ -220,6 +220,10 @@ export function gainLook4(h: Hobby4, g: HobbyGain4): GainLook4 {
       return { art: icon, label: `${g.n}匹`, what: "いっしょに暮らせる子" };
     case "skill":
       return { art: icon, label: skillLine(g.id), what: "上手になる" };
+    default:
+      /* 口が画面の知らない種類を返しても、画面を落とさない（サイトと口は別々に配るので、版の違うあいだが必ずある。
+         「入れる店」（`shop`）を料理（`dish`）に替えた 2026-12-22 に、配るあいだだけ美食家の画面が落ちる形だった） */
+      return { art: icon, label: "？？？", what: "増えるもの", shade: true };
   }
 }
 

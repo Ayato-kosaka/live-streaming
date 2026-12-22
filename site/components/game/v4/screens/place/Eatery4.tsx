@@ -117,7 +117,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
   }, [api, due]);
 
   /* 並べる通り（店の前から入ったら、その通りを先に。ほかの通りもその下に並べる: レシピ屋で買って受け取った料理は、その料理の
-     街の通りにだけ出るので、入った通りだけを出すと「受け取った料理がどこにも無い」に見えた。2026-12-21・記録 #401） */
+     街の通りにだけ出るので、入った通りだけを出すと「受け取った料理がどこにも無い」に見えた。2026-12-21・記録 #402） */
   const streets = useMemo(() => {
     const all = g?.streets ?? [];
     if (!street) return all;

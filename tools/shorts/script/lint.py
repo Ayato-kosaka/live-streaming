@@ -65,6 +65,8 @@ sys.path.insert(0, str(ROOT / "tools/shorts/plan"))
 sys.path.insert(0, str(ROOT / "python"))
 from readtime import chars  # noqa: E402  尺の見積もりと同じ数えかた（記号を除いた字数）
 from ts_read import entries, read_map  # noqa: E402
+sys.path.insert(0, str(HERE))
+import persona_ab  # noqa: E402  題の頭の肩書きの言い方の候補（A/B テスト。F-119）
 
 FLAGS = ROOT / "tools/shorts/render/flags/SOURCES.json"
 CITIES = ROOT / "site/content/cityStreams.ts"
@@ -120,6 +122,7 @@ class Ctx:
     shape: str | None = None                         # spec の shape（回の型。「配信」か、別の型の名前。F-052）
     story: dict | None = None                        # spec の story（話の形: 答えは誰の何か・途中の失敗の数。F-121）
     titles: list | None = None                       # spec の titles（題の3案: type・title・why。F-122）
+    head: str | None = None                          # spec の head（brief.py writer が割り当てた肩書きの言い方の id。F-119 の A/B）
     tempo: dict | None = None                        # 参考のテンポ（tempo_targets.json。無ければ None。F-034）
 
     @property
@@ -255,7 +258,9 @@ def t_real(c: Ctx):
 # #1551 は「海外二年無帰国ライバーの…」）。前の名乗りで決まった題は、見てもらった字のまま変えないので、これも通す
 NAME_NEW = r"脱サラ海外旅行?ライバー"
 NAME_OLD = r"(海外)?[二2２]?年?無帰国[二2２]?年?の?(海外)?ライバー"
-NAME_HEAD = re.compile(f"{NAME_NEW}|{NAME_OLD}")
+# 2026-12-21（#1403 の返事 7922191472「ABテストで良い文言を探りたい」）: 言い方の候補（`persona_ab.json`）も名乗りに数える。
+# spec に割り当て（`head`）があれば、T-HEAD・T-TRIO はその言い方だけを通す
+NAME_HEAD = re.compile(f"{NAME_NEW}|{NAME_OLD}|{persona_ab.pattern()}")
 HEAD_NOISE = re.compile(r"^[\W_]+")   # 頭の記号（◆・空白・国旗を外した跡）
 
 
@@ -264,11 +269,26 @@ def title_head(t: str) -> bool:
     return bool(NAME_HEAD.match(HEAD_NOISE.sub("", FLAG_PAIR.sub("", t or "").replace("\n", ""))))
 
 
+def assigned_miss(c: Ctx, t: str) -> str | None:
+    """spec に割り当て（head）があるとき、題がその言い方で始まっていなければ直しの字。割り当てが無ければ None。"""
+    if not c.head:
+        return None
+    h = persona_ab.by_id(c.head)
+    if h is None:
+        return f"spec の head「{c.head}」が言い方の候補（persona_ab.json）に無い"
+    return None if persona_ab.starts(t, h) else f"割り当てられた言い方「{h['head']}」で始まっていない（{h['id']}。A/B テスト）"
+
+
 def t_head(c: Ctx):
-    """F-119 題は、名乗り「脱サラ海外旅ライバー」で始める（あやとの仮の題の頭の名乗りを落とさない）。"""
+    """F-119 題は、名乗り（肩書き）で始める（あやとの仮の題の頭の名乗りを落とさない）。spec に割り当て（head）があれば、その言い方で。"""
     t = c.title
     if not t:
         return None
+    if c.has_spec and c.titles and not c.head:
+        return [Hit("T-HEAD", 0, "（spec の head が無い）", "題の3案の回は、brief.py writer が割り当てた言い方の id を spec の head に書く（A/B テスト）")]
+    miss = assigned_miss(c, t)
+    if miss:
+        return [Hit("T-HEAD", 0, t, miss)]
     if title_head(t):
         return []
     # 字は短く（作文者と批評役の1枚に、lint の出力ごと入る。手本の字は帳面 F-119 にある）
@@ -1654,6 +1674,8 @@ def t_trio(c: Ctx):
         out.append(Hit("T-TRIO", 0, "・".join(x["type"] for x in ok), "3案の型が重なる。型ごとに1案"))
     out += [Hit("T-TRIO", 0, x["title"], f"{k}案目が名乗りで始まらない（T-HEAD）") for k, x in enumerate(ok, 1)
             if not title_head(x["title"])]
+    out += [Hit("T-TRIO", 0, x["title"], f"{k}案目が{assigned_miss(c, x['title'])}") for k, x in enumerate(ok, 1)
+            if title_head(x["title"]) and assigned_miss(c, x["title"])]
     keys = [norm_title(x["title"]) for x in ok]
     if c.title_card and norm_title(c.title_card) not in keys:
         out.append(Hit("T-TRIO", 0, c.title, "題の札が3案のどれでもない（推す1案を札に）"))
@@ -1779,7 +1801,7 @@ RULES = (
     Rule("L-KIND", ("F-093",), "2026-11-27", "spec の行に種類（kind）・問いの開け閉め（turn）が無い・決まりの字でない", l_kind),
     Rule("L-SHAPE", ("F-052",), "2026-11-27", "spec に回の型（shape）が無い（「配信」でない型には配信の回の型の規則を当てない）", l_shape),
     # ---- 2026-12-18（#1865・#1861・#1862・#1669、F-119・F-048）: あやとが書き直した題と、大聖堂の回の「マイク」の行 ----
-    Rule("T-HEAD", ("F-119",), "2026-12-18:7825286889", "題が名乗り「脱サラ海外旅ライバー」で始まっていない（12-18 16:41Z より前に決まった「無帰国二年ライバー」の題は通す）", t_head),
+    Rule("T-HEAD", ("F-119",), "2026-12-18:7825286889", "題が名乗りで始まっていない（spec の head に割り当てがあれば、その言い方で。12-18 16:41Z より前に決まった「無帰国二年ライバー」の題は通す）", t_head),
     Rule("L-GEAR", ("F-048",), "2026-12-18:7825286889", "題の話でない配信の道具の話（マイク・機材は ✕、充電・電波・Wi-Fi は △。題と締めは見ない）", l_gear),
     # ---- 2026-12-20（#1853 チャット、F-121）: カレー・すき焼きの形（人の一言の答え・途中の失敗）を企画の段で決めさせる ----
     Rule("L-STORY", ("F-121",), "2026-12-20", "話の形（spec の story）が無い（✕）・答えが物か失敗0（△）", l_story),
@@ -1819,7 +1841,7 @@ def build(script: Path, title: str | None = None, spec: Path | None = None, use_
     rows, card, came, secs, nxt = None, None, "原稿の1行目（国旗は見ていない）", None, None
     sp = spec or spec_for(script)
     has_spec, promises, persona, baseline, no_price = False, None, None, None, None
-    shape, story, titles = None, None, None
+    shape, story, titles, head = None, None, None, None
     if use_spec and sp.exists():
         s = json.loads(sp.read_text(encoding="utf-8"))
         rows = s.get("rows")
@@ -1839,6 +1861,7 @@ def build(script: Path, title: str | None = None, spec: Path | None = None, use_
         shape = str(s.get("shape") or "").strip() or None
         story = s.get("story") if isinstance(s.get("story"), dict) else None
         titles = s.get("titles") if isinstance(s.get("titles"), list) else None
+        head = str(s.get("head") or "").strip() or None
         for i, r in enumerate(rows or [], 1):
             if "【答】" in (r.get("why") or ""):
                 answer.add(i)
@@ -1852,7 +1875,8 @@ def build(script: Path, title: str | None = None, spec: Path | None = None, use_
     plan = pl.read_text(encoding="utf-8") if pl.exists() else None
     return Ctx(lines=lines, title_card=card, title_from=came, rows=rows, ashi_marked=ashi, answer_marked=answer,
                card_seconds=secs, next_stream=nxt, has_spec=has_spec, promises=promises, persona=persona, baseline=baseline,
-               plan=plan, option=option, no_price=no_price, shape=shape, story=story, titles=titles, tempo=load_tempo())
+               plan=plan, option=option, no_price=no_price, shape=shape, story=story, titles=titles, head=head,
+               tempo=load_tempo())
 
 
 AS_OF = re.compile(r"20\d\d-\d\d-\d\d(:\d+)?")
