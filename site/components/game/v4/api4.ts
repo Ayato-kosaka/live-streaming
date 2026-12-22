@@ -125,7 +125,7 @@ export type StoryStep4 = {
 
 /** 物語の欄（`story.ts` の `StoryView4`） */
 export type Story4 = {
-  /** いまのメインの章（第7話まで終えていれば null） */
+  /** いまのメインの章（最後の話まで終えていれば null） */
   chapter: string | null;
   /** その章が始まっているか（段の趣味が開いていなければ false） */
   ready: boolean;
@@ -135,6 +135,8 @@ export type Story4 = {
   step: StoryStep4 | null;
   /** 「つぎの趣味を選ぶ」が島民レベルを待っているなら、選べるようになる島民レベル（決定の記録 0102。古い口は返さない） */
   chooseAt?: number | null;
+  /** 島民レベルを待っているなら、届くまでにあといくつの島民経験値が要るか（古い口は返さない） */
+  left?: number | null;
   /** 始まっていて、まだ終えていない章（パンを含む）と、それぞれのいまの手順 */
   open: StoryStep4[];
   /** 終えた章 */
@@ -229,6 +231,8 @@ export type Progress4 = {
   levels: number[];
   coins: number;
   unlocked: Hobby4[];
+  /** 終えた話の報酬（第8話から先。VS-27） */
+  chapter?: { id: string; xp: number; coins: number };
 };
 
 /** 断られた理由 */

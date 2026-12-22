@@ -578,6 +578,7 @@ const introNow = (st) => {
 function storyTick(st) {
   const S = st.story;
   if (st.open.gourmet) giveChapterDish(st);
+  chapterTick(st);
   if (S.c3 === undefined && st.open.cook && st.seen.has("dispatch")) S.c3 = openStory(st, "c3");
   if (S.c3 === undefined) return;
   if (S.c3done === undefined && ["cook", "eat", "receiveTrip"].every((e) => st.seen.has(e))) S.c3done = st.t;
@@ -593,6 +594,25 @@ function storyTick(st) {
   if (S.knead === undefined) { if ((st.inv.food.flour ?? 0) >= 2) S.knead = st.t; return; }
   if (S.lid === undefined) { if (st.t >= S.knead + STORY_WAIT_SEC.ferment) S.lid = st.t; return; }
   if (st.t >= S.lid + STORY_WAIT_SEC.rest) S.bread = openStory(st, "bread");
+}
+
+/**
+ * **第8話から先の話**（VS-27・K-82。実装 `functions/src/game/v4/story.ts` の `needMet`・`engine.ts` の `credit`）。前の話を終えて
+ * 島民レベルが届いたら始まる（`story:c8.open`）。終えたことにするのは、始まったその回のうち（会話・歩く・1回の行動は、
+ * 導入クエストの手順と同じく秒を数えない。VS-12）。終えたら島民経験値とコインを1度だけ付ける。
+ * 第7話の終わりは、導入クエストの最後の手順（`petCare`）を終えた時刻
+ * @param {object} st 遊ぶ人
+ */
+function chapterTick(st) {
+  if (!st.open.pet || !st.seen.has("petCare") || st.introAt < v(st.k, "K-77").length) return;
+  for (const [id, r] of Object.entries(v(st.k, "K-82"))) {
+    if (st.story[id] !== undefined) continue;
+    if (st.ilv < r.level) return;
+    openStory(st, id);
+    st.story[id] = st.t; st.story[`${id}xp`] = st.dailyXp;
+    st.coins += r.coins; add(st, "in", "chapter", r.coins);
+    gainIxp(st, r.xp);
+  }
 }
 
 /** 章が渡す料理（`STREETS` の頭の通りの普通の1皿。実装のスフラキに当たる） */

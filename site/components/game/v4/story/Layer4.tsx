@@ -50,7 +50,7 @@ import { V4Defs } from "../ui";
 import MemoryCard from "./MemoryCard";
 import { OpenStep, Quiz3, TapStep, WaitStep } from "./Steps";
 import { Say, TalkPage } from "./Talk";
-import { GREET, ISLE_WORDS, NPCS, hadLine, resumeLine, talkAct, type Line, type Who } from "./script";
+import { GREET, ISLE_WORDS, NPCS, hadLine, resumeLine, talkAct, waitHint, type Line, type Who } from "./script";
 import { stepOf } from "./items";
 import {
   aimKey,
@@ -67,6 +67,7 @@ import {
   bandStarts,
   kindOf,
   layerSends,
+  levelWait,
   leadSay,
   leadToSay,
   npcOf,
@@ -881,7 +882,9 @@ export default function Layer4(host: StoryHostFace4) {
                   : null;
   const band: (Band & { wait?: boolean; one?: boolean }) | null = !band0 ? null : sub ? { text: sub.text, n: sub.n ?? null, wait: sub.wait, one: sub.one } : band0;
   const plain = band !== null && band === band0;
-  const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;
+  /* つぎの話・つぎの趣味が島民レベルを待っているあいだ: あといくつ・何でたまるかを補足に出し、押すとデイリー依頼を開く（VU-43・VS-3） */
+  const leveling = plain && levelWait(story);
+  const bandHint = leveling ? waitHint(story?.left) : plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;
   const bandTitle = band && bandSt ? storyLabel(bandSt.chapter) : null;
   /* 帯を押すと、追う物語の一覧（2つ以上あるとき）。1つなら目的地を引き直す（VU-43） */
   /* 帯を採集・満腹・名所・旅の案内に替えているあいだは、一覧のその物語の行も帯と同じ字・補足にする（#1934。一覧の行が台本の
@@ -912,6 +915,7 @@ export default function Layer4(host: StoryHostFace4) {
           data-open={bandOpen === bandKeyNow && bandKeyNow ? "1" : undefined}
           onClick={() => {
             if (choices.length > 1) return open({ kind: "follow" });
+            if (leveling) return hostRef.current.open("daily");
             /* どこでもできる手順（思い出・受け取る・品をそろえる…）は、帯を押せば始まる（補足「ここを押すと、どこでもできます」。
                決めるボタンは遊び場・住人のそばでは遊び場・「話す」のものになる。`aim.ts` の `bandStarts`） */
             if (plain && bandSt && startsHere(bandSt)) return begin({ kind: "step", st: bandSt });
