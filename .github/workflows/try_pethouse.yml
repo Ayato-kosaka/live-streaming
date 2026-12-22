@@ -1,0 +1,30 @@
+name: 試し（歩ける島の見張り。マージしない）
+on:
+  push:
+    branches: [claude/heavy-watch-try]
+jobs:
+  walk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { brk: ["1", ""] }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund
+        working-directory: site
+      - run: npx next build
+        working-directory: site
+        env: { NEXT_DIST_DIR: .next-ci }
+      - run: npm ci --no-audit --no-fund
+        working-directory: tools/sprites
+      - run: |
+          sudo mkdir -p /opt/pw-browsers; sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
+          PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
+      - run: |
+          (python3 -m http.server 4213 --directory site/.next-ci >/dev/null 2>&1 &)
+          sleep 2
+          if [ -n "$BRK" ]; then BREAK=1 PAGES=/ ORIGIN=http://127.0.0.1:4213 node tools/sprites/islewalk.mjs; else ORIGIN=http://127.0.0.1:4213 node tools/sprites/islewalk.mjs; fi
+        env: { BRK: "${{ matrix.brk }}" }
