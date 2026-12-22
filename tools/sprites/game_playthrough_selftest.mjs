@@ -294,7 +294,7 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   /* 話す手順では、名指しの人のボタンを「自動で歩く」より先に押す（そばに着いても「自動で歩く」が残って止まった。2026-12-16） */
   const tour = readFileSync(join(here, "game_tour.mjs"), "utf8");
   const talkAt = tour.indexOf("if (talkNow && s.act && !s.actOff && actFits(now, s.act)) {");
-  const autoAt = tour.indexOf("    if (s.auto) {\n      await page.click(SEL.auto)");
+  const autoAt = tour.indexOf("    if (s.auto) {\n      await tap(page, SEL.auto)");
   ok(talkAt > 0 && autoAt > talkAt, "話す手順は、その人の「と話す」を「自動で歩く」より先に押す");
 }
 
@@ -390,6 +390,22 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   const wf = readFileSync(join(root, ".github/workflows/game_tour.yml"), "utf8");
   const job = wf.split(/\n  (?=[a-z-]+:\n)/).find((b) => b.startsWith("text-play:")) ?? "";
   ok(/node tools\/sprites\/game_textplay\.mjs/.test(job) && /pull_request/.test(job) && /字だけのプレイが止まった/.test(job), "ワークフローが PR ごとに字だけのプレイを回し、止まりで赤にする");
+}
+
+{
+  /* 巡回のチュートリアルの止まり（スマホ・新規の第2話「タカシおじさんと話す」。run 50970570428。記録 #405） */
+  const T = await import(new URL("./game_tour.mjs", import.meta.url).href);
+  const stall = { sec: 163, step: "talk:takashi.c2end", act: "乗り場から旅に出る", assisted: true };
+  const row = (x) => ({ kind: "video", device: "phone", state: "new", scene: "tutorial", notes: { tutorial: { stalls: x } } });
+  ok(T.tourStalls([row([]), row([stall])]).length === 1, "巡回のチュートリアルが1つでも止まれば数える（手助けで先へ進めた止まりも）");
+  ok(T.tourStalls([row([]), { kind: "shot", notes: {} }, { ...row([stall]), play: { pass: false } }]).length === 0, "対照: 止まらない回・チュートリアルの無い行・通しのプレイの行（別に数える）は数えない");
+  const tour = readFileSync(join(here, "game_tour.mjs"), "utf8");
+  ok(/if \(stuck\.length\) process\.exitCode = 1;/.test(tour), "巡回のチュートリアルの止まりを終了コード 1 にする");
+  const loop = tour.slice(tour.indexOf("async function tutorial(t, goal"), tour.indexOf("t.notes.tutorial = {"));
+  ok(!/page\.click\(SEL\.(auto|act|storyGo)\)/.test(loop) && /const tap = \(page, sel\) => page\.click\(sel, \{ timeout: 3000 \}\)/.test(tour), "チュートリアルの押しには上限の秒を付ける（祝いの札が上に出たあいだ、30秒 押せずに待たない）");
+  ok(/if \(\/出発\/\.test\(gold\.text\)\) departed = rk;/.test(tour) && /sh\.title === "乗り場" && departed && departed === rk/.test(tour), "字だけのプレイは、旅に出したら乗り場の板を閉じて帯を読み直す（受け取りと出発を繰り返さない）");
+  ok(/p === "\/game\/island" && req\.method\(\) === "GET" && !state\.noIsland/.test(tour), "撮影の台は、島の開きの口（建った名所）を置き場の書類から返す");
+  ok(tour.includes("return { at: G.aim.standOf(who), side: spotOf(G, `npc:${who}`)"), "手助けは相手の立ち位置そのものへ引く（横の点へ引くと、話せる近さの外で止まる）");
 }
 
 console.log(`game_playthrough_selftest: ${n - fail} / ${n} 通った`);

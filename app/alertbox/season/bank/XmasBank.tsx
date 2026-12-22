@@ -62,6 +62,7 @@ import {
   HOP,
   SLEEP_SCALE,
   XMAS_FONT,
+  XMAS_RIM,
   YAWN_SCALE,
   ZZZ,
   canvasBox,
@@ -962,18 +963,22 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
     api.current?.setLevel(level, currentAmount, over);
   }, [level, currentAmount, over]);
 
-  /* 額の桁が増えても、1行目（いまの額と目標）が帯からはみ出さないように縮める（城と同じ。描いた字の幅で測る） */
+  /* 額の桁が増えても、1行目（いまの額と目標額）が帯からはみ出さないように縮める（城と同じ。描いた字の幅で測る）。
+     旅の名前の行も、名前が長ければ同じに縮める（目標額と旅の名前を大きくしたので、長い名前で枠を越えうる） */
   const lineRef = useRef<HTMLDivElement | null>(null);
+  const labelRef = useRef<HTMLDivElement | null>(null);
   const [tl, tt, tr2, tb] = def.band.text;
   const band = { x: X(def.band.rect[0]), y: Y(def.band.rect[1]), w: def.band.rect[2] * S, h: def.band.rect[3] * S };
   const text = { x: band.x + band.w * tl, y: band.y + band.h * tt, w: band.w * (tr2 - tl), h: band.h * (tb - tt) };
   useLayoutEffect(() => {
-    const el = lineRef.current;
-    if (!el) return;
+    const els = [lineRef.current, labelRef.current].filter((e): e is HTMLDivElement => !!e);
+    if (!els.length) return;
     const fit = () => {
-      const w = el.offsetWidth;
       const max = text.w * 0.98;
-      el.style.transform = w > max ? `scale(${max / w})` : "";
+      for (const el of els) {
+        const w = el.offsetWidth;
+        el.style.transform = w > max ? `scale(${max / w})` : "";
+      }
     };
     fit();
     let alive = true;
@@ -985,7 +990,7 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
     return () => {
       alive = false;
     };
-  }, [currentAmount, targetAmount, text.w]);
+  }, [currentAmount, targetAmount, label, text.w]);
 
   const abs: React.CSSProperties = { position: "absolute", left: 0, top: 0 };
   const url = (f: string) => imgs.get(f)!.url;
@@ -1004,6 +1009,9 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
   const treatW = P * GLOBE_TREAT.w;
   const treatH = (treatIm.height / treatIm.width) * treatW;
   const tone = (t: TextTone, w: number): React.CSSProperties => ({ color: t.color, textShadow: outline(t.shadow, w) });
+  /** 縁取りの太さ。いまの額と、目標額・旅の名前（どちらも同じ考え方の縁。`XMAS_RIM`） */
+  const rimAmount = Math.max(XMAS_RIM.min.amount, P * XMAS_RIM.amount);
+  const rimSub = Math.max(XMAS_RIM.min.sub, P * XMAS_RIM.sub);
   /** ピポの絵1枚（足もとが (0,0)） */
   const pose = (p: PipoPose, ref?: (el: HTMLImageElement | null) => void, visible = false) => {
     const sp = def.pipo.poses[p];
@@ -1235,7 +1243,8 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
           }}
         />
       </div>
-      {/* 字。いまの額（大）と目標（小）を1行に、その下に旅の名前（小）。目立たせるのは いまの額だけ（城と同じ） */}
+      {/* 字。いまの額（大）と目標額を1行に、その下に旅の名前。目立たせる順は いまの額 > 旅の名前・目標額。
+          旅の名前と目標額も縁取りを付けて透かさない（あやと 2026-12-21。`xmas.ts` の `XMAS_FONT`） */}
       <div
         style={{
           position: "absolute",
@@ -1254,14 +1263,19 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
         }}
       >
         <div ref={lineRef} style={{ fontWeight: 900, transformOrigin: "50% 50%" }}>
-          <span ref={amountRef} data-ink="fill" data-ink-role="amount" style={{ fontSize: P * XMAS_FONT.amount, ...tone(theme.text.center, Math.max(1.4, P * 0.0065)) }}>
+          <span ref={amountRef} data-ink="fill" data-ink-role="amount" style={{ fontSize: P * XMAS_FONT.amount, ...tone(theme.text.center, rimAmount) }}>
             {fmt(currentAmount)}
           </span>
-          <span data-ink="fill" data-ink-role="target" style={{ fontSize: P * XMAS_FONT.target, fontWeight: 700, ...quiet(theme.text.top) }}>
+          <span data-ink="fill" data-ink-role="target" style={{ fontSize: P * XMAS_FONT.target, fontWeight: 800, ...tone(theme.text.top, rimSub) }}>
             {` / ${fmt(targetAmount)}`}
           </span>
         </div>
-        <div data-ink="fill" data-ink-role="label" style={{ fontSize: P * XMAS_FONT.label, fontWeight: 700, marginTop: P * 0.006, ...quiet(theme.text.bottom) }}>
+        <div
+          ref={labelRef}
+          data-ink="fill"
+          data-ink-role="label"
+          style={{ fontSize: P * XMAS_FONT.label, fontWeight: 800, marginTop: P * XMAS_FONT.gap, transformOrigin: "50% 50%", ...tone(theme.text.bottom, rimSub) }}
+        >
           {label}
         </div>
       </div>
@@ -1295,7 +1309,3 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
   );
 };
 
-/** 控えめな字（目標・旅の名前）。縁取りを付けず、少し透かす（城と同じ） */
-function quiet(t: TextTone): React.CSSProperties {
-  return { color: t.color, opacity: 0.62, textShadow: `0 1px 1px ${t.shadow}` };
-}
