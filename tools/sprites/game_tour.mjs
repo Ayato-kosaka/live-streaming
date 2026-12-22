@@ -533,7 +533,7 @@ export const SCENES = [
   { id: "book", label: "図鑑（クッキングの図鑑タブ）", accept: "⑭", states: ["existing"], do: [["tile", "cook"], ["wait", 800], ["tab", "図鑑"], ["wait", 600], ["shot"]] },
   { id: "route", label: "行き方", accept: "⑬", do: [["tile", "route"], ["wait", 800], ["sheetShots"]] },
   ...HOBBIES.flatMap((h) => [
-    /* 名所写真家は初めての人にはまだ開いていない（受入の⑮「未開放の趣味を押した場面」） */
+    /* 名所写真家は初めての人にはまだ開いていない（受入の⑮「未開放の趣味を押した場面」。押すと Lv0 の趣味の画面が開く。決定の記録 0105） */
     { id: `tile-${h.id}`, label: `${h.name}（メニューの趣味）`, ...(h.id === "photo" ? { accept: "⑮" } : {}), do: [["tile", h.id], ["wait", 800], ["shot"]] },
     { id: `hobby-${h.id}`, label: `${h.name}の画面`, states: ["rich"], do: [["board", `hobby:${h.id}`], ["wait", 1200], ["sheetShots"]] },
     ...(h.id === "pet" ? PET_TABS : HOBBY_TABS).map((t) => ({
@@ -542,6 +542,14 @@ export const SCENES = [
       states: ["rich"],
       do: [["board", `hobby:${h.id}`], ["wait", 800], ["tab", t.text], ["wait", 600], ["shot"]],
     })),
+  ]),
+  /* まだ始めていない趣味の画面（2026-12-21 の指摘「名所写真館が押せない」。決定の記録 0105・VU-24）。趣味を1つも開いていない
+     新しい人が、メニューの影絵から開いて、習熟度は Lv0 と始め方の1行・島クエストの札は始めた人と同じに見える */
+  ...["photo", "cook", "gourmet", "travel", "pet"].flatMap((h) => [
+    { id: `fresh-${h}`, label: `まだ始めていない${HOBBIES.find((x) => x.id === h)?.name ?? h}の画面（Lv0）`, states: ["new"], do: [["tile", h], ["wait", 1200], ["shot"]] },
+    ...(h === "pet"
+      ? []
+      : [{ id: `fresh-${h}-quest`, label: `まだ始めていない${HOBBIES.find((x) => x.id === h)?.name ?? h}：島クエストタブ`, states: ["new"], do: [["tile", h], ["wait", 1000], ["tab", "島クエスト"], ["wait", 600], ["shot"]] }]),
   ]),
   /* 島クエストの板（2026-12-21 の指摘）。いまの数・上限・次に増えるもの・帯が合っているか */
   ...["cook", "travel", "gourmet", "photo"].map((h) => ({

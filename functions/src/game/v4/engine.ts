@@ -668,8 +668,8 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
     /* キャラクターを持つかだけ（書類の道は返さない。#1810） */
     card: c.card === true,
     /*
-     * 趣味の画面の習熟度の札（VU-21）: 経験値の進み（5つとも）と、開いた趣味のレベルの梯子
-     * （`hobbyview.ts`）。画面は式を組み直さない
+     * 趣味の画面の習熟度の札（VU-21）: 経験値の進みとレベルの梯子（5つとも。まだ開いていない趣味の画面も
+     * 開けるので、梯子も返す。VU-24・決定の記録 0105。`hobbyview.ts`）。画面は式を組み直さない
      */
     hobbies: HOBBIES4.map((h) => ({
       id: h,
@@ -677,7 +677,7 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
       by: s.hobbies?.[h]?.by ?? null,
       level: level4(Number(s.xp?.[h]) || 0),
       ...hobbyXp4(s, h),
-      ...(s.hobbies?.[h] ? {ladder: hobbyLadder4(s, h, c.world)} : {}),
+      ladder: hobbyLadder4(s, h, c.world),
     })),
     choice: choosable(s, c.world),
     intro: {
