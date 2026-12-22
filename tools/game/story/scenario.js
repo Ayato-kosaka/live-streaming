@@ -439,7 +439,8 @@ window.SCENARIO = {
         { t: "photo", place: "tower", target: "stairs", obj: "展望台から、島の名所を1枚撮る" },
         { t: "talk", npc: "nextlevel", obj: "ネクストレベルニキと話す", lines: [
           { who: "nextlevel", text: "おっ、撮ってきたんだ。見せて見せて。……これは、ネクストレベル！" },
-          { who: "nextlevel", text: "きれいなものって、だれかに見せたくなるよね。あやともあの日、急いで配信をつけたんだよ" },
+          { who: "nextlevel", text: "きれいなものって、だれかに見せたくなるよね" },
+          { who: "nextlevel", text: "あやともあの日、急いで配信をつけたんだよ" },
         ] },
         { t: "memory", card: {
           photo: "mem/sunset-skopje.webp", date: "2026年10月16日", place: "北マケドニア・スコピエ",

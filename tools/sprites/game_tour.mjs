@@ -4083,7 +4083,9 @@ async function textPlay(t, route) {
     }
 
     if (R.shots && (s.gain || s.story || s.sheet)) {
-      await sleep(500);
+      /* 会話の字は1字ずつ出るので、出そろってから撮る */
+      await sleep(s.story ? 1800 : 600);
+      if (s.story) s.story.body = (await textLook(page)).story?.body ?? s.story.body;
       await snapOnce(s.gain ? `gain|${progress(me)}` : s.story ? `story|${s.story.body}|${s.story.gold.join("/")}` : `sheet|${s.sheet.title}`);
     }
     /* ---- 1. 祝いの札 */
@@ -4569,10 +4571,10 @@ async function textPlay(t, route) {
     if (/島民レベル\s*\d+\s*になると/.test(band.text ?? "")) {
       /* 待つあいだに何をすればよいかが、画面の字で分かるか（VS-3・VU-43）。補足のとおり帯を押すと、デイリー依頼の画面が開く */
       if (R.daily && tryOnce("waitpress")) {
-        const asks = /ここを押して.*デイリー依頼/.test(hint0 ?? band.hint ?? "");
+        const asks = /押すとデイリー依頼/.test(hint0 ?? band.hint ?? "");
         await clickBand();
         const s1 = await textLook(page);
-        if (R.shots) await snapOnce("waitpress");
+        if (R.shots) await snapOnce(`sheet|${s1.sheet?.title}`);
         if (!asks || s1.sheet?.title !== "デイリー依頼") {
           tp.stalls.push({ sec: sec(), why: "待ちの帯から、続きの開きかた（デイリー依頼）へ行けない", band: band.text, hint: band.hint ?? null, title: band.title ?? null, act: s.act, sheet: s1.sheet?.title ?? null, file: "" });
           break;
@@ -4695,6 +4697,13 @@ async function textPlay(t, route) {
     }
     blind += 1;
     await sleep(700);
+  }
+  if (R.shots && tp.reached) {
+    /* 話を終えた報酬の知らせと、そのあとの帯 */
+    for (let i = 0; i < 4; i++) {
+      await sleep(900);
+      await snapOnce(`end|${i}`);
+    }
   }
   if (!tp.reached && !tp.stalls.length) {
     await shot(t, "end").catch(() => {});

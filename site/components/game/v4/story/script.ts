@@ -484,7 +484,8 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "play:photo": { kind: "guide", act: "展望台から、島の名所を1枚撮る" },
   "talk:nextlevel.c8": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "おっ、撮ってきたんだ。見せて見せて。……これは、ネクストレベル！" },
-    { who: "nextlevel", text: "きれいなものって、だれかに見せたくなるよね。あやともあの日、急いで配信をつけたんだよ" },
+    { who: "nextlevel", text: "きれいなものって、だれかに見せたくなるよね" },
+    { who: "nextlevel", text: "あやともあの日、急いで配信をつけたんだよ" },
   ] },
   "memory:c8": { kind: "memory", memory: {
     date: "2026-10-16", place: "北マケドニア・スコピエ",
@@ -1596,12 +1597,13 @@ export function waitChooseLine(level: number): string {
 }
 
 /**
- * 島民レベルを待っているあいだの帯の補足（VU-43。あといくつで届くかと、何をすればたまるか。帯を押すとデイリー依頼の画面が開く）
+ * 島民レベルを待っているあいだの帯の補足（VU-43。あといくつで届くかと、何をすればたまるか。帯を押すとデイリー依頼の画面が開く。
+ * スマホの帯は補足が1行20字ほどで切れるので、4桁の数でも収まる字にする）
  * @param left 届くまでに要る島民経験値（口の `left`。返さない口では null）
  * @return 字
  */
 export function waitHint(left: number | null | undefined): string {
-  return left ? `あと${left.toLocaleString("ja-JP")}の島民経験値。ここを押して、デイリー依頼でためられます` : "ここを押して、デイリー依頼で島民経験値をためられます";
+  return left ? `あと${left.toLocaleString("ja-JP")}の経験値。押すとデイリー依頼へ` : "押すとデイリー依頼へ";
 }
 
 /**
