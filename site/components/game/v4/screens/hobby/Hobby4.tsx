@@ -113,7 +113,7 @@ function GainCard({ h, g }: { h: Hobby4; g: HobbyGain4 }) {
   return (
     <li className="hb5-gain">
       <span className="hb5-gain-art">
-        {look.stars ? <Stars4 n={look.stars} size={22} inline /> : <img src={look.art ?? ""} alt="" className={look.shade ? "is-shade" : undefined} draggable={false} />}
+        {look.stars ? <Stars4 n={look.stars} size={22} inline /> : <img src={look.art ?? ""} alt="" className={look.shade ? "is-shade" : look.photo ? "is-photo" : undefined} draggable={false} />}
       </span>
       <span className="hb5-gain-txt">
         <span className="hb5-gain-what">{look.what}</span>
@@ -128,7 +128,7 @@ function Chip({ h, g }: { h: Hobby4; g: HobbyGain4 }) {
   const look = gainLook4(h, g);
   return (
     <li className="hb5-chip" title={`${look.what} ${look.label}`}>
-      {look.stars ? <Stars4 n={look.stars} size={13} inline /> : <img src={look.art ?? ""} alt="" className={look.shade ? "is-shade" : undefined} draggable={false} />}
+      {look.stars ? <Stars4 n={look.stars} size={13} inline /> : <img src={look.art ?? ""} alt="" className={look.shade ? "is-shade" : look.photo ? "is-photo" : undefined} draggable={false} />}
       <span>
         {look.stars ? look.what : look.label}
         {/* 料理はどこで手に入るかを添える（2026-12-21 の指摘: ？？？ だけでは、レシピ屋で買えることが分からなかった） */}

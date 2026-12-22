@@ -266,3 +266,7 @@
 
 /* 布をかぶった名所の外し方の1行（島クエストの札。決定の記録 0105） */
 .hb5-qveil { margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--u4-ground-2); color: var(--u4-ink); font-size: 14px; font-weight: 800; line-height: 1.45; }
+
+/* 写真の品（料理・名所）は縦長・横長のまま来るので、角丸の正方形に切りそろえる（絵の品は今のまま。2026-12-22） */
+.hb5-gain-art > img.is-photo { object-fit: cover; border-radius: 14px; }
+.hb5-chip > img.is-photo { object-fit: cover; border-radius: 7px; }
