@@ -1,0 +1,30 @@
+name: 試し（ペットの家の撮影。マージしない）
+on:
+  push:
+    branches: [claude/heavy-watch-try]
+permissions:
+  contents: write
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund
+        working-directory: site
+      - run: npx next build
+        working-directory: site
+        env: { NEXT_DIST_DIR: .next-ci }
+      - run: npm ci --no-audit --no-fund
+        working-directory: tools/sprites
+      - run: node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
+      - run: |
+          (cd site/.next-ci && python3 -m http.server 4330 >/dev/null 2>&1 &)
+          sleep 2; rc=0; BOARD=pet node tools/try/shot.mjs || rc=$?
+          B=review-media/pethouse-nade-$GITHUB_RUN_NUMBER
+          cd /tmp/shots && git init -q -b "$B" . && git add . && git -c user.name=ci -c user.email=ci@example.invalid commit -qm "ペットの家の撮影"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$T" | base64 -w0)" push "https://github.com/${{ github.repository }}" "$B"
+          exit $rc
+        env: { T: "${{ github.token }}" }
