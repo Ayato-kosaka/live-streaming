@@ -727,7 +727,7 @@ export const SCENES = [
    */
   { id: "levelup", label: "島民レベルが上がった（祝いの札）", states: ["new"], do: [["tutorial", "until:memory:c2"], ["close"], ["waitFor", ".u4-gain"], ["wait", 700], ["shot"]] },
   /* 話す手順の途中で、行き方から採集の場所へ寄り道して戻る（着いたあと帯の相手への印が戻らず、帯だけが残った。記録 #405） */
-  { id: "reroute-place", label: "話す相手のそばから、行き方で別の場所（売店）へ歩いて着き、相手のところへ戻る", states: ["new"], do: [["tutorial", "until:talk:takashi.c2end"], ["reroute", "store", "beside"], ["wait", 500], ["shot"]] },
+  { id: "reroute-place", label: "話す相手のそばから、行き方で別の場所（宿の台所）へ歩いて着き、相手のところへ戻る", states: ["new"], do: [["tutorial", "until:talk:takashi.c2end"], ["reroute", "kitchen", "beside"], ["wait", 500], ["shot"]] },
   { id: "reroute", label: "話す手順の途中で行き方から寄り道して、相手のところへ戻る", states: ["new"], do: [["tutorial", "until:talk:takashi.c2end"], ["reroute", "gather"], ["wait", 500], ["shot"]] },
   /*
    * ───── 受入の資料だけの場面（`named: true`。`SCENES=accept` か id で名指ししたときだけ回す）─────

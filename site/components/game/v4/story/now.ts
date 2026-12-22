@@ -753,3 +753,24 @@ export function tripStart(
   if (tripLead(story, travel)?.kind !== "shop") return null;
   return (shelf.find((r) => r.price <= coins) ?? shelf[0])?.id ?? null;
 }
+
+/* ======================================================= 10. なでる手順で、迎えた子がまだ家に来ていないとき（その子の物語へ） */
+
+/** 口のペットの欄のうち、ここが読む所（`fields4.ts` の `PetHouse4View` の `pets`。連れて帰った子だけが入る） */
+export type PetNow = { pets: readonly unknown[] };
+
+/**
+ * **なでる手順で、迎えた子がまだ家にいないときの案内**（V-C09-1・物語の仕様 VS-19 表4-0）。迎えるとその子の物語が始まり、終えると連れて
+ * 帰る。それまでペットの家に「うちの子」は無く、なでるボタンも出ない。第7話の帯が「迎えた子をなでる／ペットの家でできます」の
+ * ままで、ペットの家に入っても何もできなかった（字だけのプレイ 2026-12-22。記録 #408）。帯・印・「いまやること」は、その子の
+ * 物語の次の手順を指す（VU-43「次にやることはいつも1つ」。`veilLead`・`tripLead` と同じ形）。
+ * 家に1匹でもいる（前から遊んでいる人）・口がペットの欄を返さない・ほかの手順のときは null
+ * @param story 物語の欄
+ * @param pet 口のペットの欄
+ * @return 迎えた子の物語の次の手順（無ければ null）
+ */
+export function petLead(story: StoryNow | null | undefined, pet: PetNow | null | undefined): StepNow | null {
+  const st = story ? bandStep(story) : null;
+  if (!story || st?.step !== "k77:petCare" || !pet || pet.pets.length) return null;
+  return story.open.find((x) => x.chapter.startsWith("pet:")) ?? null;
+}
