@@ -42,7 +42,7 @@ import { doorBack, holdBack, replaceUrl } from "./backStack";
 import { posterOf } from "./local";
 import { pausedFor } from "./pause";
 import { holdFrames } from "./hold";
-import { liteLevel } from "./guard";
+import { mayPrebuild, resumeWalk } from "./begin";
 import { checkStale, renew } from "@/lib/fresh";
 import Fallen from "@/components/fresh/Fallen";
 import Guard from "./v4/Guard";
@@ -447,7 +447,6 @@ export default function GameLive({
   const fns = useRef<FarBoot | null>(null);
   const chapter = !cover;
 
-  /* 歩く画面が続けて落ちた端末（`guard.ts` の段 3）は、描き手を起こさない。表紙の止まった島と入口の札のまま（0076） */
   /*
    * **島のくらしを止めているか**（`content/game.ts` の `GAME_PAUSED`。緊急停止 2026-12-13）。止めているあいだは、どの道からも
    * 描き手（`PlayPick` から先。いまの版・Ver.4 とも）を起こさず、束も取りにいかない。押す・起こす・先読みの度に読む。
@@ -459,16 +458,13 @@ export default function GameLive({
   openRef.current = open;
   const paused = useCallback(() => !openRef.current, []);
   const wake = useCallback(() => {
-    if (!paused() && liteLevel() < 3) setWoke(true);
+    if (!paused()) setWoke(true);
   }, [paused]);
   /**
    * 「島を歩く」の箱に、止めているあいだの札を出すか（焼いた HTML は旗のまま。あやとと手元の配りだけ、画面が出てから島を歩くに戻す）
    */
   const [pausedView, setPausedView] = useState(GAME_PAUSED);
   useEffect(() => setPausedView(!open), [open]);
-  /** 歩く画面を作らない段（`guard.ts` の 3）。ボタンは箱を残したまま隠す（全景の札の解が変わらないように） */
-  const [still, setStill] = useState(false);
-  useEffect(() => setStill(liteLevel() >= 3), []);
 
   /*
    * ---- 押してから歩く画面が出るまで（第5周レビュー bugs 2・決定の記録 0109） ----
@@ -489,7 +485,13 @@ export default function GameLive({
    */
   useEffect(() => {
     /* 止めているあいだは、戻るの扉の印も `?walk=1` も読まない（古い履歴や紹介の面のリンクから降りない） */
-    if (paused() || liteLevel() >= 3) return;
+    if (paused()) return;
+    /* 歩いている途中で落ちた・読み直された: 表紙に戻さず、同じ所から続ける（`begin.ts`。0108） */
+    if (resumeWalk()) {
+      setWoke(true);
+      setWant("near");
+      return;
+    }
     const at = doorBack();
     if (at) {
       setWoke(true);
@@ -515,8 +517,7 @@ export default function GameLive({
   const wokeRef = useRef(woke);
   wokeRef.current = woke;
   useEffect(() => {
-    /* 歩く画面が端末の中で落ちたことのある端末（`guard.ts` の段 2 から）は、押すまで作らない */
-    if (wokeRef.current || paused() || liteLevel() >= 2) return;
+    if (wokeRef.current || paused()) return;
     let idle = 0;
     let stop: (() => void) | null = null;
     let alive = true;
@@ -535,7 +536,8 @@ export default function GameLive({
         });
         void Promise.all([bundle, art])
           .then(() => {
-            if (!alive || wokeRef.current) return;
+            /* 記憶の少ない端末（`tier.ts`）は、束と絵を取っておくだけにして、作るのは押されてから */
+            if (!alive || wokeRef.current || !mayPrebuild()) return;
             idle = ric ? ric(wake, { timeout: 2500 }) : window.setTimeout(wake, 600);
           })
           /* 先読みが落ちても何もしない（押したときに取り直す。`lib/fresh.ts`） */
@@ -743,7 +745,7 @@ export default function GameLive({
 
   /* マウスのある広い画面は、画面が落ち着いたら待たずに島を動かす */
   useEffect(() => {
-    if (paused() || !window.matchMedia("(min-width: 640px) and (hover: hover) and (pointer: fine)").matches || liteLevel() >= 2) return;
+    if (paused() || !window.matchMedia("(min-width: 640px) and (hover: hover) and (pointer: fine)").matches || !mayPrebuild()) return;
     let idle = 0;
     const go = () => {
       const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
@@ -810,7 +812,6 @@ export default function GameLive({
       data-ride={ride && !ride.out ? "1" : undefined}
       data-full={full ? "1" : undefined}
       data-talk={talk ? "1" : undefined}
-      data-still={still ? "1" : undefined}
     >
       <div className="gi-world" ref={host} />
       {/* 止まった1枚と、入口の札（`GameIsland.tsx` が焼く） */}
@@ -845,8 +846,8 @@ export default function GameLive({
         }}
         onClick={() => {
           holdFrames(250);
-          /* じゅんび中は押しても何もしない（二度押しで段の頼みが重ならないように）。歩く画面を作らない段も同じ */
-          if (busy || liteLevel() >= 3) return;
+          /* じゅんび中は押しても何もしない（二度押しで段の頼みが重ならないように） */
+          if (busy) return;
           focusNext.current = "surface";
           /* 押した見た目（ボタンの輪と字）を先に描く。描き手を起こす（歩く画面を組み立てる）のは、その1フレームが描かれたあと。
              同じ押下の中で起こすと、組み立ての分だけ押した見た目が遅れる（#944） */

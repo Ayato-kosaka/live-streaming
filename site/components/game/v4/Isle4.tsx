@@ -63,7 +63,7 @@ import { recipeBySlug } from "@/content/recipes";
 import { charImg } from "@/lib/charImg";
 import { useSelfChar } from "@/components/wardrobe/useSelfChar";
 import { realApi } from "../api";
-import { liteLevel, markRunning, watchLost } from "../guard";
+import { runScene } from "../begin";
 import { holdBack, markDoor } from "../backStack";
 import { holdForLeave, releasePaint } from "../hold";
 import { materialArt } from "../art";
@@ -78,6 +78,7 @@ import { sayable, talkLines } from "../talk";
 import { LandmarkSheet } from "../IslandSheet";
 import type { PlayProps } from "../PlayLayer";
 import { realApi4, type Body4, type Hobby4, type Res4, type View4 } from "./api4";
+import { GROUND4_PRINT, GROUND4_TILES } from "./ground4.gen";
 import { DECK4, EATS4, GATHER4, ISLAND4, PLACES4, districtAt, eatOf4, placeOf, restIntent, restNear, type DistrictId4 } from "./district";
 import { boostLine, boostOf } from "./Boost";
 import Station4 from "./screens/place/Station4";
@@ -157,6 +158,8 @@ const MOCK_PETS4 = mockWalk.petsOf(PETS, new Date());
 
 /** Ver.4 に無い遊びの建物（決めるボタンの的にしない。撤去は #1776） */
 const DROP = ["farm", "errand", "vet", "coop"] as const;
+/** 先に焼いた地面の板（`tools/sprites/groundbake.mjs`。決定の記録 0108） */
+const GROUND4 = { dir: "/game/ground/v4", print: GROUND4_PRINT, tiles: GROUND4_TILES };
 
 /** 施設の板の見出し（島民レベル・デイリー依頼・持ち物・行き方・着せ替え・趣味は、画面が自分で見出しを持つ） */
 const TITLE: Partial<Record<Board4, string>> = {
@@ -520,61 +523,50 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   }, [folk]);
 
   useEffect(() => {
-    let dead = false;
     let made: Scene | null = null;
-    const lite = liteLevel();
-    const unmark = markRunning();
-    const unlost = watchLost(els.host, () => window.location.reload());
-    createScene({
-      def,
+    return runScene<Scene>({
       host: els.host,
-      surface: els.surface,
-      keys: els.keys,
-      stick: { base: els.stickBase, knob: els.stickKnob },
-      folk: roster.map((f) => ({ icon: f.icon, held: null })),
-      lite,
-      v4: { drop: DROP },
-      ev: {
-        onFocus: (id) => setFocus(id),
-        onReady: () => {
-          if (talkTo.current) made?.talk(talkTo.current);
-          setReady(true);
-          readyRef.current();
-        },
-        onAction: () => runAction.current(),
-        onArrive: (id) => arrive.current(id),
-        onMode: (m, phase) => {
-          up.current.onMode(m, phase);
-          if (m === "near" && talkTo.current) scene.current?.talk(talkTo.current);
-        },
-        onFolk: (near) => folkSeen(near && up.current.mode === "near" && hasWords(near.icon) ? near : null),
-        onMove: (x, y) => {
-          moved.current(x, y);
-          up.current.onMove(x, y);
-        },
-        onFarTap: (id) => farTap.current(id),
-        onRoute: (r) => setRouteNow(r && { ...r, byMenu: routeByMenu.current }),
+      island: def.key,
+      make: (b) =>
+        createScene({
+          def,
+          host: els.host,
+          surface: els.surface,
+          keys: els.keys,
+          stick: { base: els.stickBase, knob: els.stickKnob },
+          folk: roster.map((f) => ({ icon: f.icon, held: null })),
+          ...b,
+          v4: { drop: DROP, ground: GROUND4 },
+          ev: {
+            onFocus: (id) => setFocus(id),
+            onReady: () => {
+              if (talkTo.current) made?.talk(talkTo.current);
+              setReady(true);
+              readyRef.current();
+            },
+            onAction: () => runAction.current(),
+            onArrive: (id) => arrive.current(id),
+            onMode: (m, phase) => {
+              up.current.onMode(m, phase);
+              if (m === "near" && talkTo.current) scene.current?.talk(talkTo.current);
+            },
+            onFolk: (near) => folkSeen(near && up.current.mode === "near" && hasWords(near.icon) ? near : null),
+            onMove: (x, y) => {
+              moved.current(x, y);
+              up.current.onMove(x, y);
+            },
+            onFarTap: (id) => farTap.current(id),
+            onRoute: (r) => setRouteNow(r && { ...r, byMenu: routeByMenu.current }),
+          },
+        }),
+      put: (s) => {
+        made = s;
+        scene.current = s;
+        if (!s) return setReady(false);
+        if (talkTo.current) s.talk(talkTo.current);
+        setTick((n) => n + 1);
       },
-    })
-      .then((s) => {
-        if (dead) s.destroy();
-        else {
-          made = s;
-          scene.current = s;
-          if (talkTo.current) s.talk(talkTo.current);
-          setTick((n) => n + 1);
-        }
-      })
-      .catch(() => {
-        /* 描けない端末（WebGL が無い）。表紙の絵と入口のリンクがそのまま残る */
-      });
-    return () => {
-      dead = true;
-      made?.destroy();
-      scene.current = null;
-      unlost();
-      unmark();
-    };
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 描き手は1回だけ作る
   }, []);
 

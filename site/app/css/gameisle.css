@@ -260,14 +260,10 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-/* 歩く画面が続けて落ちた端末（`guard.ts` の段 3・0076）は、島を歩くを出さない。箱は残す（全景の札の解を変えない） */
-.gi-frame[data-still] .gi-walk { visibility: hidden; }
 /* 島のくらしを止めているあいだ（`GAME_PAUSED`。緊急停止 2026-12-13）の札。箱・金の札・縁は島を歩くと同じで、
-   光の輪と足踏みは出さない（遊べる見た目にしない）。押すと遊び方の面へ。字は2行（大型アップデート／準備中）。
-   軽い見え方の端末（段 3）でも出す（告知は誰にでも届ける） */
+   光の輪と足踏みは出さない（遊べる見た目にしない）。押すと遊び方の面へ。字は2行（大型アップデート／準備中） */
 .gi-walk.is-paused { text-decoration: none; padding-right: 14px; }
 .gi-walk.is-paused::after { animation: none; opacity: 0; }
-.gi-frame[data-still] .gi-walk.is-paused { visibility: visible; }
 .gi-walk.is-paused .gi-walk-cap { display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.12; }
 .gi-pause-top { font-size: 12.5px; font-weight: 800; letter-spacing: 0.02em; }
 .gi-pause-cap { font-size: 18px; letter-spacing: 0.12em; }
@@ -330,6 +326,24 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 }
 .gi-walk-ring { width: 30px; height: 30px; margin: 0 7px; border-width: 4px; border-color: rgba(168, 97, 21, 0.22); border-top-color: var(--frame-dark); }
 @keyframes gi-spin { to { transform: rotate(360deg); } }
+/* 描き手をその場で作り直しているあいだ（`begin.ts`。描く置き場を失った端末）。雪の明るい地に輪だけ */
+.gi-again {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#cfe3f1, #eef4fa 60%, #dfeaf4);
+}
+.gi-again > span {
+  width: 52px;
+  height: 52px;
+  box-sizing: border-box;
+  border: 6px solid rgba(58, 120, 150, 0.2);
+  border-top-color: #3a7896;
+  border-radius: 50%;
+  animation: gi-again 0.9s linear infinite;
+}
+@keyframes gi-again { to { transform: rotate(360deg); } }
 .gi-walk:focus-visible,
 .gm-watch:focus-visible,
 .gi-look:focus-visible,
