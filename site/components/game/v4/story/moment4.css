@@ -163,10 +163,19 @@
   .st4-mo-print { grid-row: 1 / 4; align-self: center; width: min(100%, calc(66svh * 1.25)); }
   .st4-mo-lead { grid-column: 2; text-align: left; }
   .st4-mo-body, .st4-mo-end { grid-column: 2; }
+  .lv4.st4-isle.st4-mo { row-gap: 6px; padding-top: 13px; }
+  .st4-mo-text { font-size: 15px; line-height: 1.45; }
+  /* 字の多い1枚は中で送る。閉じるボタンは、送らなくても下に見えている */
+  .st4-mo-end { position: sticky; bottom: -12px; padding-bottom: 6px; background: var(--u4-ground); }
+}
+/* 360×640 の電話で、一言が2行の1枚も、いちばん下の「配信で見る」まで1画面に収める */
+@media (max-height: 700px) and (max-width: 559px) {
+  .st4-mo-print { width: min(100%, calc(30svh * 1.25)); }
+  .lv4.st4-isle.st4-mo { gap: 8px; }
 }
 /* 背の低い縦の電話（ブラウザの帯が出ている 360×560 前後）は、写真を少し小さくして、押す所まで1画面に収める */
 @media (max-height: 600px) and (max-width: 559px) {
-  .st4-mo-print { width: min(100%, calc(31svh * 1.25)); }
+  .st4-mo-print { width: min(100%, calc(26svh * 1.25)); }
   .lv4.st4-isle.st4-mo { gap: 7px; padding-top: 13px; }
   .st4-mo-text { font-size: 15px; line-height: 1.5; }
 }
@@ -253,3 +262,8 @@
 .st4-al-one .st4-mo-stamp { animation: none; }
 .st4-al-one .st4-mo-foot { margin: 0; }
 .st4-al-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+/* 行の頭に「ー」や小さい字を置かない（360 で「ス／ーパー」と折れた）。題は文節で折る */
+.st4-mo-text,
+.st4-mo-quote { line-break: strict; text-wrap: pretty; }
+.st4-mo-title,
+.st4-al-item > b { line-break: strict; word-break: auto-phrase; }

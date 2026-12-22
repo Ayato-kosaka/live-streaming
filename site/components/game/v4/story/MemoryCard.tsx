@@ -19,14 +19,12 @@
  * **チャットのコメントは出さない**（U-S1 が未決。台本にも持たない）。
  */
 
-import { useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { useEffect, useState, type SyntheticEvent } from "react";
 import { memoryArts, memoryThumb, pillarboxed, THUMB_MIN_W } from "./memoryArt";
 import { Say } from "./Talk";
+import { useTapGuard } from "./tapGuard";
 import { dateLabel, MEMORY_PHOTO, memoryHref, timeLabel, type Memory } from "./script";
 import "./memory4.css";
-
-/** 出てすぐの「とじる」は受けない（前の板のボタンを続けて押していた指で、見る前に閉じない。`Moment4.tsx` と同じ） */
-const GUARD_MS = 450;
 
 type Props = {
   m: Memory;
@@ -36,10 +34,8 @@ type Props = {
 
 export default function MemoryCard({ m, busy, onDone }: Props) {
   const [play, setPlay] = useState(false);
-  const born = useRef(0);
-  useEffect(() => {
-    born.current = performance.now();
-  }, []);
+  /* 前の板のボタンを続けて押していた指で、見る前に閉じない（`Moment4.tsx` と同じ） */
+  const tap = useTapGuard();
   /* いま試している画（読めなければ次へ。最後の題の絵は読み込みが無い） */
   const arts = memoryArts(m);
   const [at, setAt] = useState(0);
@@ -149,7 +145,7 @@ export default function MemoryCard({ m, busy, onDone }: Props) {
         </figcaption>
       </figure>
       <div className="lv4-row st4-end">
-        <button type="button" className="lv4-btn is-gold" disabled={busy} onClick={() => performance.now() - born.current >= GUARD_MS && onDone()}>とじる</button>
+        <button type="button" className="lv4-btn is-gold" disabled={busy} onClick={() => tap() && onDone()}>とじる</button>
       </div>
     </div>
   );

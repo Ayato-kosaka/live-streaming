@@ -57,6 +57,7 @@ const load = (...p) => import(pathToFileURL(join(...p)).href);
 const pack = await load(STORY, "momentPack.ts");
 const { MOMENTS, ITEM_STEPS } = await load(STORY, "moments.data.ts");
 const { movedOf } = await load(STORY, "moments.ts");
+const { tapPasses } = await load(STORY, "tapGuard.ts");
 const { CHAPTER_STEPS } = await load(STORY, "aim.ts");
 const { STEPS } = await load(STORY, "script.ts");
 const SERVER = await load(ROOT, "functions", "src", "game", "v4", "story.ts");
@@ -131,6 +132,7 @@ const world = () => ({
   items: structuredClone(ITEM_STEPS),
   chapters: structuredClone(CHAPTER_STEPS),
   moved: movedOf,
+  tap: tapPasses,
   pick: pack.momentFor,
   layer: text("Layer4.tsx"),
   card: text("Moment4.tsx"),
@@ -254,7 +256,16 @@ function check(w) {
   /* 8. wire */
   ok("wire", /const shown: Panel \| null = moment\s*\?/.test(w.layer), "物語の層が、思い出を物語の板より先に出していない");
   ok("wire", /STOPS_WALK[^;]*"moment"\]/.test(w.layer), "思い出のあいだに歩ける");
-  ok("wire", w.card.includes("performance.now() - born.current < GUARD_MS") && w.card.includes("leaving.current ||"), "出てすぐ・閉じる途中の押し間違いを受け止めていない");
+  ok("wire", w.card.includes("leaving.current || !tap.current()") && text("MemoryCard.tsx").includes("tap() && onDone()"), "出てすぐ・閉じる途中の押し間違いを受け止めていない");
+  /* 続けて押す指（80・150・250 ミリ秒おき）は2秒のあいだ受けず、指を止めた人・ゆっくり押した人・2.5 秒を超えた人は受ける */
+  for (const gap of [80, 150, 250]) {
+    const g = { born: 1000, last: 0 };
+    let passed = 0;
+    for (let t = 1010; t < 3000; t += gap) passed += w.tap(g, t) ? 1 : 0;
+    ok("wire", passed === 0, `${gap} ミリ秒おきに続けて押すと、見る前に閉じる`);
+    ok("wire", w.tap(g, 3500) === true, `${gap} ミリ秒おきに押し続けた人が、2.5 秒たっても閉じられない`);
+  }
+  ok("wire", w.tap({ born: 1000, last: 0 }, 1460) === true, "ふつうに1回押した人が閉じられない");
   ok("wire", w.card.includes("stopImmediatePropagation"), "Esc で、下の売店の板まで閉じる");
   ok("wire", w.hook.includes('new Set<Board4>(["store", "recipe"])'), "売店・レシピ屋の板の上に出していない");
   for (const [k, m] of Object.entries(w.moments)) {
@@ -277,7 +288,9 @@ const CONTROLS = [
   ["again", "twice", (w) => { w.moments["go:recipe"].photo = w.moments["go:market"].photo; w.files.delete("go-recipe.webp"); }],
   ["steps", "order", (w) => { w.items["recipe:biryani"].splice(2, 1); }],
   ["back", "moved", (w) => { w.moved = (a, b) => movedOf(a, b).map((x) => ({ ...x, to: null })); }],
-  ["guard", "wire", (w) => { w.card = w.card.replace("performance.now() - born.current < GUARD_MS", "false"); }],
+  ["guard", "wire", (w) => { w.tap = () => true; }],
+  ["burst", "wire", (w) => { w.tap = (g, now) => now - g.born >= 450; }],
+  ["stuck", "wire", (w) => { w.tap = () => false; }],
   ["after", "wire", (w) => { w.layer = w.layer.replace("const shown: Panel | null = moment", "const shown: Panel | null = !panel && moment"); }],
 ];
 

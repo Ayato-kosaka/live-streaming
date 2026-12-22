@@ -249,6 +249,13 @@ export const STATES = [
     patch: (doc, now) => sideDoc(doc, now, "c4", "k77:sellShop", { level: "cook" }),
   },
   {
+    id: "moment-eat",
+    label: "第3話の「自分の分も食べて、元気をつけよう」の頭（一歩ごとの思い出を閉じた直後の帯）",
+    from: "existing",
+    named: true,
+    patch: (doc, now) => sideDoc(doc, now, "c3", "k77:eat", { level: "cook" }),
+  },
+  {
     id: "side-coins",
     label: "第4話の「レシピを買う」で、コインが足りない人",
     from: "existing",
@@ -691,6 +698,15 @@ export const SCENES = [
     named: true,
     states: ["moment-sell"],
     do: [["board", "store"], ["wait", 1200], ["shot", "01-before"], ["mash"], ["shot", "02-moment"], ["click", ".st4-mo .is-gold"], ["wait", 900], ["shot", "03-after"], ["close"], ["wait", 600], ["tile", "album"], ["wait", 1500], ["shot", "04-album"], ["click", ".st4-al-item"], ["wait", 800], ["shot", "05-one"]],
+  },
+  {
+    /* 元気が出る → 思い出の1枚 → 貼った直後に、帯を1回押して補足の全文が出る（1枚が消えたあとに、押せない層が残らない） */
+    id: "moment-eat",
+    label: "持ち物から食べる → 配信の思い出の1枚 → すぐ帯を押す",
+    accept: "VS-4-1",
+    named: true,
+    states: ["moment-eat"],
+    do: [["tile", "bag"], ["wait", 800], ["click", 'button:has-text("食べる")'], ["waitFor", ".st4-mo"], ["wait", 900], ["shot", "01-moment"], ["click", ".st4-mo .is-gold"], ["click", ".st4-band"], ["waitFor", ".st4-band[data-open]"], ["shot", "02-band"]],
   },
   { id: "album", label: "アルバム（物語で済ませた手順の思い出）", accept: "VS-4-1", named: true, states: ["existing", "rich", "new"], do: [["tile", "album"], ["wait", 1800], ["sheetShots"]] },
   { id: "route", label: "行き方", accept: "⑬", do: [["tile", "route"], ["wait", 800], ["sheetShots"]] },
@@ -1152,7 +1168,7 @@ async function makeServer(G, state) {
   const { db, docs } = G.harness.makeDb();
   const uid = "tour";
   const who = { operator: false, tester: false, open: true };
-  const stats = { me: 0, act: 0, sold: 0, refused: {}, other: {} };
+  const stats = { me: 0, act: 0, refused: {}, other: {} };
   let n = 0;
   let last = null;
   /*
@@ -1223,7 +1239,6 @@ async function makeServer(G, state) {
           }
           if (p.endsWith("/me")) stats.me += 1;
           else stats.act += 1;
-          if (res[1].ok && body?.type === "shop.sell") stats.sold += 1;
           if (!res[1].ok) stats.refused[res[1].why] = (stats.refused[res[1].why] ?? 0) + 1;
           return r.fulfill({ status: res[0], contentType: "application/json", body: JSON.stringify(res[1]) });
         }
@@ -1646,23 +1661,40 @@ async function op(t, [name0, ...args]) {
         const b = page.locator('button:has-text("1つ売る")').last();
         const box = await b.boundingBox({ timeout: 8000 }).catch(() => null);
         if (!box) throw new Missing("「1つ売る」が出ない");
-        const sold = () => t.server.stats.sold;
         const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-        let after = 0;
-        const n0 = sold();
-        await page.mouse.click(x, y);
-        await page.waitForSelector(".st4-mo", { state: "visible", timeout: 8000 }).catch(() => {
-          throw new Missing("売っても、思い出の1枚が出ない");
-        });
-        const n1 = sold();
-        for (; after < 5; after++) {
-          await page.mouse.click(x, y);
-          await sleep(80);
-        }
-        await sleep(700);
-        t.notes.mash = { sold: n1 - n0, more: sold() - n1, still: !!(await page.$(".st4-mo")) };
-        if (t.notes.mash.more) throw new Error(`思い出の1枚が出ているあいだに、下の品が ${t.notes.mash.more} 個売れた`);
-        if (!t.notes.mash.still) throw new Error("続けて押した指で、思い出の1枚が読む前に閉じた");
+        /* 押す間は画面の中の時計で刻む（この道具から1押しずつ送ると、混んだ箱では間が 0.45 秒を超えて「続けて押した指」にならない）。
+           1枚が出る前から押し続け、出てから 1.2 秒まで押す */
+        const r = await page.evaluate(
+          ([px, py]) =>
+            new Promise((done) => {
+              const t0 = performance.now();
+              const o = { sold: 0, more: 0, gap: 0, still: false, shown: false };
+              let born = 0;
+              let last = t0;
+              const id = setInterval(() => {
+                const now = performance.now();
+                const card = document.querySelector(".st4-mo");
+                if (card && !born) born = now;
+                o.gap = Math.max(o.gap, Math.round(now - last));
+                last = now;
+                const b = document.elementFromPoint(px, py)?.closest("button") ?? null;
+                if (b && !b.disabled) {
+                  if (b.textContent.trim() === "1つ売る") o[born ? "more" : "sold"] += 1;
+                  b.click();
+                }
+                if ((born && now - born >= 1200) || now - t0 >= 12_000) {
+                  clearInterval(id);
+                  setTimeout(() => done({ ...o, shown: born > 0, still: !!document.querySelector(".st4-mo:not([data-out] *)") }), 500);
+                }
+              }, 80);
+            }),
+          [x, y],
+        );
+        t.notes.mash = r;
+        if (!r.shown) throw new Missing("売っても、思い出の1枚が出ない");
+        if (r.gap >= 450) throw new Missing(`画面が重くて、押す間が ${r.gap} ミリ秒あいた（続けて押した指にならない）`);
+        if (r.more) throw new Error(`思い出の1枚が出ているあいだに、下の「1つ売る」が ${r.more} 回押せた`);
+        if (!r.still) throw new Error("続けて押した指で、思い出の1枚が読む前に閉じた");
         return;
       }
       case "waitAct": {
@@ -4569,7 +4601,8 @@ async function textPlay(t, route) {
     }
     /* 補足が切れている: 帯を押して全文を読む（押して読めなければ、読めないまま記録する） */
     if (band.cut && !full.has(key)) {
-      if (tryOnce(`cut|${key}`)) {
+      /* 箱が混んでいると帯の1押しが 3 秒で届かないことがある。3回押しても読めなければ、読めないと記録する */
+      if (tryOnce(`cut|${key}`, 3)) {
         await clickBand();
         const s1 = await textLook(page);
         if (s1.band && !s1.band.cut) full.set(key, s1.band.hint);
@@ -4579,7 +4612,7 @@ async function textPlay(t, route) {
           await page.keyboard.press("Escape");
           await sleep(400);
         }
-        if (!full.has(key)) tp.cut.push(band.hint ?? "");
+        if (!full.has(key) && !tryOnce(`cutleft|${key}`, 2)) tp.cut.push(band.hint ?? "");
         did("帯を押して補足の全文を読む");
         continue;
       }

@@ -6,7 +6,7 @@
  * 島の画面いっぱいの幕の上に、アルバムの台紙を1枚出す: 上に「このとき、こんなことがありました」、テープで貼った写真と
  * 日付の判子、題、その日のこと2行、あやとの一言。金のボタン1つで閉じる。
  *
- * - **連打で次を押し間違えない**: 出てすぐの `GUARD_MS` は押しても閉じず、閉じる動きのあいだも幕が押した指を受け止める
+ * - **連打で次を押し間違えない**: 出てすぐと、続けて押しているあいだは閉じず（`tapGuard.ts`）、閉じる動きのあいだも幕が押した指を受け止める
  *   （売店の「売る」を続けて押していた人が、読む前に閉じたり、下の板の別の品を売ったりしない）
  * - 幕を押しても閉じない（金のボタンか Esc だけ）
  * - 動きを減らす設定では、動かさずに出して、すぐ閉じる
@@ -15,11 +15,10 @@
 import { useCallback, useEffect, useRef, useState, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { dateLabel, memoryHref, timeLabel } from "./script";
+import { useTapGuard } from "./tapGuard";
 import type { Shown4 } from "./useMoments";
 import "./moment4.css";
 
-/** 出てから、閉じられるようになるまで */
-const GUARD_MS = 450;
 /** 閉じる動きの長さ（`moment4.css` の `st4-mo-out` と同じ） */
 const OUT_MS = 300;
 
@@ -39,15 +38,12 @@ export function DateStamp({ date }: { date: string }) {
 export default function Moment4({ shown, onDone, box }: { shown: Shown4; onDone: () => void; box: Ref<HTMLDivElement> }) {
   const { m, n } = shown;
   const [out, setOut] = useState(false);
-  const born = useRef(0);
   const leaving = useRef(false);
+  const tap = useRef(useTapGuard());
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
-  useEffect(() => {
-    born.current = performance.now();
-  }, []);
   const close = useCallback(() => {
-    if (leaving.current || performance.now() - born.current < GUARD_MS) return;
+    if (leaving.current || !tap.current()) return;
     leaving.current = true;
     setOut(true);
     window.setTimeout(() => doneRef.current(), still() ? 0 : OUT_MS);

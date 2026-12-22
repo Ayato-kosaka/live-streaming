@@ -94,7 +94,7 @@ export const MOMENTS: Record<string, Moment4> = {
   "recipe:acqua-pazza|go:kitchen": { date: "2026-08-07", place: "ジョージア・カズベキ", title: "250円の、ごちそう", text: ["魚だけで、250円ほどしました。", "あやとにとっては、ごちそうです。"], video: "dkmw3DHDMX4", at: 1115, photo: "/game/album/recipe-acqua-pazza-go-kitchen.webp" },
   "tap:recipe:acqua-pazza.10": { date: "2026-08-07", place: "ジョージア・カズベキ", title: "煮つまっていく鍋", text: ["ふたをして煮るうちに、水がどんどん減っていきました。", "味が濃くなって、スープというよりソースのようです。"], quote: "ソースみたいになってるよ", video: "dkmw3DHDMX4", at: 3990, photo: "/game/album/tap-recipe-acqua-pazza-10.webp" },
   "c8|go:tower": { date: "2026-10-18", place: "北マケドニア・スコピエ", title: "丘の上の、無料の城塞", text: ["街を見わたせる丘の城塞まで、歩いて行きました。", "入り口を見つけると、料金はかからず、そのまま中に入れました。"], video: "TDArug_te90", at: 2220, photo: "/game/album/c8-go-tower.webp" },
-  "play:photo": { date: "2026-11-20", place: "ブルガリア・ソフィア", title: "スケート場ごしに、1枚", text: ["ブルガリア最後の日に、いちばん大きいクリスマスマーケットへ行きました。", "本物のツリーを見つけて、スケート場ごしに写真を撮っています。"], quote: "アイスケート越しのクリスマスツリー。めっちゃかっこいい。パシャ。", video: "tr_YBmyLGUc", at: 8010, photo: "/game/album/play-photo.webp" },
+  "play:photo": { date: "2026-11-20", place: "ブルガリア・ソフィア", title: "スケート場ごしに、1枚", text: ["最後の日に、いちばん大きいクリスマスマーケットへ行きました。", "本物のツリーを見つけて、スケート場ごしに写真を撮っています。"], quote: "アイスケート越しのクリスマスツリー。めっちゃかっこいい。", video: "tr_YBmyLGUc", at: 8010, photo: "/game/album/play-photo.webp" },
 };
 
 /** 中身の物語の手順の並び（`functions/src/game/v4/itemsteps.ts` の写し） */
