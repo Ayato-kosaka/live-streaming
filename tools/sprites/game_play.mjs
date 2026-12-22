@@ -51,6 +51,12 @@ env.OUT ||= "out/game_play";
 /* 1本の上限（秒）。長い回は日をまたぐ分だけ長い */
 env.TUTORIAL_SEC ||= env.MODE === "long" ? "7000" : "2700";
 env.STALL_SEC ||= "40";
+/*
+ * 長い回は画面の倍率を1にする。Actions のソフトウェア描画では倍率2だとコマが落ち、1コマで進む時間に上限があるので、主人公が
+ * 本来の数分の1の速さでしか歩かない（1日のデイリーに約585秒。検証の回 50985512332）。録画は倍率にかかわらず画面の大きさで
+ * 撮るので、残るものは変わらない。PR ごとの通しは本番の端末と同じ2のまま
+ */
+if (env.MODE === "long") env.PHONE_DPR ||= "1";
 
 const { main } = await import("./game_tour.mjs");
 await main();

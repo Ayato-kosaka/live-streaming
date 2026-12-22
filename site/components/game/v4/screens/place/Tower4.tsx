@@ -235,7 +235,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
           : !p.canPay
             ? `スタミナが足りません${view.stamina.nextAt ? `（次の1つは ${clock4(view.stamina.nextAt)}）` : ""}`
             : p.playsLeft < 1
-              ? "今日はたくさん撮ったね。続きはまた明日。"
+              ? whyPlace4("quota")
               : null;
 
   return head(
