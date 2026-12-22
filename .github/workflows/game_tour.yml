@@ -583,7 +583,7 @@ jobs:
             exit 1
           fi
 
-  # **毎晩の長い回が赤いあいだ、issue を1本だけ開いておく**（`python/game_long_down.py`。記録 #406）。PR では回らない回なので、
+  # **毎晩の長い回が赤いあいだ、issue を1本だけ開いておく**（`python/game_long_down.py`。記録 #407）。PR では回らない回なので、
   # 赤が Actions の一覧にしか出ず、6晩続けて不合格でもだれも気づかなかった。もう開いていれば run のリンクを足すだけ、通れば自分で閉じる。
   # 手で起こした長い回では見るだけ（issue は動かない）。長い回が赤くても、この job は赤くしない。`cancelled`・`skipped` は触らない
   long_down:
