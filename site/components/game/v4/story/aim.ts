@@ -57,6 +57,11 @@ export type StoryNow = {
   done: readonly string[];
   /** 「つぎの趣味を選ぶ」が島民レベルを待っているなら、選べるようになる島民レベル（決定の記録 0102） */
   chooseAt?: number | null;
+  /**
+   * 帯の手順の代わりに指す1つ（口は返さない）。物が無くて帯の手順ができないあいだの、先にすること（`now.ts` の `withLack`。
+   * `why` は足りないもの）と、物語の続きを指すあいだの、その手順（`now.ts` の `ledStory`）
+   */
+  lack?: { st: StepNow; why: string } | null;
   /** 追う物語（端末に保存した選び。`follow.ts` の `withFollow`。始まっていない物語なら見ない） */
   follow?: string | null;
 };
@@ -159,6 +164,8 @@ export function stepKey(st: StepNow): string {
  * @return 手順（無ければ null）
  */
 export function bandStep(story: StoryNow): StepNow | null {
+  /* 物が無くてできない手順は、先にすることに替える（追う物語の手順でも同じ） */
+  if (story.lack) return story.lack.st;
   /* 追う物語を選んでいれば、その物語のいまの手順（左上の札を押して選ぶ・図鑑の「物語を見る」。オーナー 2026-12-20） */
   if (story.follow) {
     const f = story.open.find((x) => x.chapter === story.follow);
@@ -266,6 +273,9 @@ export const GUIDE_AT: Readonly<Record<string, string | null>> = {
   choose: null,
 };
 
+/** 物が無いあいだに先にすること（`script.ts` の `LACK_STEPS`）の行き先 */
+const LACK_AT: Readonly<Record<string, string>> = { "lack:dine": "diner", "lack:sell": "store", "lack:pick": "gather:pick" };
+
 /** 美食家・名所写真家の場所（料理通りの店・展望台） */
 const MEDIA_AT = { gourmet: "diner", photo: "tower" } as const;
 
@@ -340,7 +350,7 @@ export function aimOf(st: StepNow | null, here: Pick<Here, "district" | "points"
         const g = gatherAim(null, here.points, need);
         if (g) return g;
       }
-      const to = Object.hasOwn(GUIDE_AT, ev) ? GUIDE_AT[ev] : null;
+      const to = Object.hasOwn(GUIDE_AT, ev) ? GUIDE_AT[ev] : (LACK_AT[ev] ?? null);
       if (!to) return null;
       if (to.startsWith("gather:")) return gatherAim(to.slice("gather:".length), here.points, need);
       if (to === "media:chosen") {
@@ -721,6 +731,7 @@ export function storyAsks(
   if (!st) return false;
   /* 第1話の「拾う」「揺する」が求めるのは、その種類の採集ポイントだけ（ほかの種類も押せるが、決めるボタンの先には出さない） */
   if (st.step === "k77:pick" || st.step === "k77:shake") return act.kind === "gather" && act.point === st.step.slice("k77:".length);
+  if (st.step === "k77:lack:pick") return act.kind === "gather";
   if (COOKING.test(st.step)) return act.kind === "gather" || act.id === "kitchen";
   if (act.kind !== "spot" || kindOf(st.step) !== "guide") return false;
   const a = to ?? aimOf(st, here, story.done);

@@ -1594,6 +1594,16 @@ export function chapterLabel(id: string): string {
 }
 
 /**
+ * **物が無くて帯の手順ができないあいだ、先にすること**（VU-67。`now.ts` の `lackOf`）。章の骨組みに無い、画面だけの案内で、
+ * 口へは送らない。料理が無い・撮る素材が無いときは、章の手順（`k77:cook`・`k77:media1`）の字をそのまま使う
+ */
+export const LACK_STEPS: Readonly<Record<string, Extract<StepScript, { kind: "guide" }>>> = {
+  "k77:lack:dine": { kind: "guide", act: "料理通りで食べて、動画の素材を手に入れる" },
+  "k77:lack:sell": { kind: "guide", act: "売店で売って、コインをためる" },
+  "k77:lack:pick": { kind: "guide", act: "売れるものを、島で拾う" },
+};
+
+/**
  * 案内の一言（章で言い方が変わる手順は、その章の一言）。
  * @param s 台本
  * @param chapter 章

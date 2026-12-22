@@ -16,7 +16,7 @@
  * 足りない台本の数は自己テスト `site/selftest/story_items_selftest.mjs` が数える。
  */
 
-import { CHAPTERS, NPCS, STEPS, chapterLabel, type StepScript, type Who } from "./script";
+import { CHAPTERS, LACK_STEPS, NPCS, STEPS, chapterLabel, type StepScript, type Who } from "./script";
 
 /** 種類ごとの章の呼び名（題の台本が無いとき） */
 const KIND_WORD: Readonly<Record<string, string>> = {
@@ -67,6 +67,7 @@ const isWho = (x: string): x is Who => Object.hasOwn(NPCS, x);
  */
 export function stepOf(step: string): StepScript | null {
   if (Object.hasOwn(STEPS, step)) return STEPS[step];
+  if (Object.hasOwn(LACK_STEPS, step)) return LACK_STEPS[step];
   const story = storyOfStep(step);
   if (!story) return null;
   const head = step.slice(0, step.indexOf(":"));
