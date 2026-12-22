@@ -13,8 +13,8 @@
 
 置き方: 〜999円の決まりどおり、猫の全身はキャラ絵の箱の下の端より下〜1140 の帯に収める。
 back（キャラ絵の後ろ）は箱の下半分より上に出さない。空へ上がった凧は、キャラ絵の箱（上の端 0.2）より上の空いた帯の中だけに
-小さく置く（キャラ絵に重ならない。front の不透明の面の上限 2% の中）。そこへ伸びる糸は箱の右の端を通し、
-下半分は back（キャラ絵の後ろ）、上半分だけを front の細い線にする。紙吹雪も、下半分の大半はキャラ絵と猫の後ろに降らせる。
+小さく置く（キャラ絵に重ならない。front の不透明の面の上限 2% の中）。そこへ伸びる糸は、箱の右の端の
+細い線1本で back（キャラ絵の後ろ）を通す。紙吹雪も、下半分の大半はキャラ絵と猫の後ろに降らせる。
 段2 との差は、この「箱いっぱいの高さ」（足もとの家族 → 右の糸 → 空の凧 → 降る紙吹雪）で見せる。
 
 絵は設定画と同じ会話で描いた（`fx_art/jan2027/t3/`）。引く・引っぱられる・ばんざいの3つの絵を同じ倍率で縮める。
@@ -30,7 +30,7 @@ ME = os.path.dirname(os.path.abspath(__file__))  # fx_stage も HERE を持つ�
 sys.path.insert(0, os.path.join(ME, "..", ".."))
 sys.path.insert(0, ME)
 from fx_stage import *  # noqa: E402,F401,F403
-from jan_low_kit import (FOIL, FOILS, IVORY, RED, Confetti, art_dir, catmull, cloud_bank, confetti_pop, halo_rays, light_string,  # noqa: E402
+from jan_low_kit import (FOIL, FOILS, IVORY, RED, Confetti, art_dir, catmull, cloud_bank, confetti_pop, halo_rays,  # noqa: E402
                          patch_of, ribbon, rope, tail_path)
 from xmas_kit import burst, pose_point  # noqa: E402
 from xmas_t345 import StarSky, star_burst  # noqa: E402
@@ -63,7 +63,7 @@ class Scene(Stage):
         self.art = {(w, p): a(f"{w}_{p}") for w in WHO for p in ("pull", "drag", "yay")}
         self.paw = {k: Art(patch_of(self.art[k].levels[0], g[0], g[1], 0.155, 0.105)) for k, g in GRIP.items()}
         self.kite, self.cloud = a("kite"), a("cloud")
-        self.rain = Confetti(2731, 22, w=(9, 13), h=(11, 16), cols=PAPER, laps=(1, 2))
+        self.rain = Confetti(2731, 27, w=(9, 13), h=(11, 16), cols=PAPER, laps=(1, 2))
         self.low = Confetti(2732, 46, w=(9, 14), h=(11, 17), cols=PAPER, laps=(1, 2))
         self.sky = StarSky(2733, n=70, n_big=16, y0=24, y1=1100)
         self.bok = Loop(12, 2734, cycles=(1, 1))
@@ -232,7 +232,7 @@ class Scene(Stage):
                       40 + rr[1] * 640 + 14 * math.sin(6.283 * (a1 + rr[2])), 1120 - 180 * a1, kk)
 
         # 下半分の紙吹雪（キャラ絵と猫の後ろ）
-        self.low.draw(cv, self.kit, c, amb, 662, 1160)
+        self.low.draw(cv, self.kit, c, amb, 676, 1160)
 
         # 家族。綱を通してから、握った手を重ねる
         fk = 1 - ease(ramp(u, 0.8, 1.0))
@@ -262,7 +262,7 @@ class Scene(Stage):
             string = catmull([(mx, my), mid, tie], 16)
             rope(hero, np.vstack([body, string]), k=fk, width=3.6)
         else:
-            # 母の手から右の端を通って、空の凧へ。上のほう（キャラ絵の箱の高さ）は細い光の線
+            # 母の手から右の端を通って、空の凧へ。上のほう（キャラ絵の箱の高さ）は細い線
             edge = 660.0 + 8 * c.osc(1) + 8 * self.gust(s)
             # 高さは母の手 → 凧の割合で決める（駆け上がる途中でも、凧より上へ行きすぎない）
             v = lambda f: lerp(my, tie[1], f)
@@ -270,12 +270,12 @@ class Scene(Stage):
             solid = string[string[:, 1] > 926]
             rope(hero, np.vstack([body, solid]), k=fk, width=3.6)
             sky_pts = string[string[:, 1] < 942]
-            # キャラ絵の箱の高さは、下半分を back（キャラ絵の後ろ）・上半分を front の細い線で通す
-            rope(cv, string[(string[:, 1] < 940) & (string[:, 1] > 652)], k=fk * kk_, width=2.6)
-            hi = string[string[:, 1] < 664]
+            # キャラ絵の箱の高さは back（キャラ絵の後ろ）を通す。横長のキャラ絵でも、糸が絵の途中で切れて見えない。
+            # 箱の上の端（0.2）より上の、凧の近くだけを凧と同じ front に描く
+            rope(cv, string[(string[:, 1] < 940) & (string[:, 1] > 248)], k=fk * kk_, width=1.8, ink=1.2)
+            hi = string[string[:, 1] < 258]
             if len(hi) > 1:
-                rope(kfront, hi, k=0.92 * fk * kk_, width=2.0)
-            light_string(sp_f, sky_pts, 0.8 * fk * kk_)
+                rope(kfront, hi, k=fk * kk_, width=1.8, ink=1.2)
             # 糸を昇る光の粒（家族の「うんとこしょ」が凧へ届く）
             m = len(sky_pts)
             for j in range(3):

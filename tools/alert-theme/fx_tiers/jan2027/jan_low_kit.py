@@ -1,4 +1,4 @@
-"""1月（お正月）の段1〜3 の台本で共通に使う部品（紙吹雪・舞う花びら・凧の尾・綱・金の雲・地の影）。
+"""1月（お正月）の段1〜3 の台本で共通に使う部品（紙吹雪・舞う花びら・羽根と凧の尾・綱・金の雲・後光）。
 
 粒・星・はじけ・目印の置き方は 12月の `christmas/xmas_kit.py`・`xmas_t345.py` をそのまま借りる（同じものを2つ持たない）。
 段の名前（t<段>_）を持たないので、ここを直して push すると 1月の段が全部焼き直される（fx_ci/run.py の plan）。
@@ -267,12 +267,12 @@ def catmull(nodes, per=12):
     return np.asarray(out)
 
 
-def rope(cv, pts, k=1.0, width=3.4, col=None):
+def rope(cv, pts, k=1.0, width=3.4, col=None, ink=2.8):
     """綱（絵と同じ太い輪郭線・生成り色）"""
     pts = np.asarray(pts)
     lo, hi = pts.min(0) - 8, pts.max(0) + 8
     p = Patch(lo[0], lo[1], hi[0], hi[1])
-    p.line(pts, INK, width + 2.8)
+    p.line(pts, INK, width + ink)
     p.line(pts, np.float32([0.93, 0.80, 0.55]) if col is None else col, width)
     p.into(cv, k)
 
@@ -293,20 +293,6 @@ def patch_of(art_rgba, u, v, ru, rv):
     yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32)
     d = np.hypot((xx / ww - u) / ru, (yy / hh - v) / rv)
     return np.ascontiguousarray(art_rgba * np.clip((1.0 - d) / 0.12, 0, 1)[..., None])
-
-
-def light_string(sp, pts, k, col=None, core=0.9):
-    """凧の糸（光の細い線）。front に置く（光だけなので、投げた人のキャラ絵を汚さない）"""
-    if k <= 0.003:
-        return
-    pts = np.asarray(pts)
-    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(pts, axis=0).T))])
-    n = max(2, int(d[-1] / 1.2))
-    s = np.linspace(0, d[-1], n)
-    x, y = np.interp(s, d, pts[:, 0]), np.interp(s, d, pts[:, 1])
-    col = GOLD * 0.9 + WHITE * 0.5 if col is None else col
-    sp.add_screen(x, y, np.tile(col * core * k, (n, 1)))
-    sp.add_screen(x[::2], y[::2], np.tile(GOLD * 0.8 * k * core, (len(x[::2]), 1)), coc=np.full(len(x[::2]), 2.4))
 
 
 def halo_rays(cv, x, y, r, k, phase, n=14, col=None, top=0.0):
