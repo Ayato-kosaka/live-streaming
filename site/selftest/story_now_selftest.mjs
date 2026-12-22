@@ -69,6 +69,8 @@ const TEXT = {
   "Isle4.tsx": join(GAME, "v4", "Isle4.tsx"),
   "Layer4.tsx": join(GAME, "v4", "story", "Layer4.tsx"),
   "Tower4.tsx": join(GAME, "v4", "screens", "place", "Tower4.tsx"),
+  "GameWear.tsx": join(GAME, "..", "wardrobe", "GameWear.tsx"),
+  "WearPanel.tsx": join(GAME, "..", "wardrobe", "WearPanel.tsx"),
 };
 const TEXT_SRC = Object.fromEntries(Object.entries(TEXT).map(([k, p]) => [k, readFileSync(p, "utf8")]));
 /** 対照が字を置き換える TS（`components/game/` からの道） */
@@ -183,6 +185,9 @@ const CONTROLS = [
   ["trip-now", "trip", "Isle4.tsx", "      : trip\n        ? tripAim(trip, { district: district.current", "      : false\n        ? tripAim(trip, { district: district.current"],
   /* 迎えた子がまだ家にいないのに、なでる手順のまま（ペットの家へ行っても、なでるボタンが無い。記録 #408） */
   ["pet-lead", "pet", NOW, '  return story.open.find((x) => x.chapter.startsWith("pet:")) ?? null;', "  return null;"],
+  /* 連れて歩く手順で、着せ替えが「姿」の札で開く（子を選ぶところが見えない） */
+  ["pet-wear", "pet", NOW, '?.step === "wear:pet";', '?.step === "wear:none";'],
+  ["pet-wear-tab", "pet", "WearPanel.tsx", 'petFirst ? "pet" : "look"', '"look"'],
   /* 家に子がいて、もうなでられるのに、2匹目の物語へ引く */
   ["pet-home", "pet", NOW, "|| !pet || pet.pets.length) return null;", "|| !pet) return null;"],
   /* 物語の層の印・帯・決めるボタンと、島の画面が、案内を通さない */
@@ -672,6 +677,8 @@ function check(m, text) {
     ok("pet", s?.step === talk.step, "迎えた子の物語の途中なのに、その物語の次の手順を指さない");
     ok("pet", m.petLead(mid, { pets: [{ id: "kuro" }] }) === null, "家に子がいてなでられるのに、2匹目の物語へ引く");
     ok("pet", m.petLead(at, none) === null && m.petLead({ ...storyAt("c7", "k77:adoptPet", at.done), open: mid.open }, none) === null && m.petLead(mid, null) === null, "ほかの手順・物語の無いときに、案内を出す");
+    ok("pet", m.wearPetFirst(storyAt("c7", "wear:pet", at.done)) && !m.wearPetFirst(at) && !m.wearPetFirst(storyAt("c3", "wear:dish", ["c1", "c2"])) && !m.wearPetFirst(null), "連れて歩く手順だけ、着せ替えを「いっしょに歩く子」の札で開く、になっていない");
+    ok("pet", stripComments(text["GameWear.tsx"]).includes("petFirst={wearPetFirst(view?.story)}") && stripComments(text["WearPanel.tsx"]).includes('useState<Tab>(item ? "hold" : petFirst ? "pet" : "look")'), "着せ替えの板が、最初の札に wearPetFirst を使っていない");
     const bird = m.standOf("bird");
     const nearB = { near: (p) => p[0] === bird[0] && p[1] === bird[1], focus: null, pos: bird, district: null, points: [] };
     const led = s ? { ...mid, step: s } : mid;

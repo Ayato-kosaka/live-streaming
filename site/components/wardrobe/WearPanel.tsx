@@ -52,6 +52,8 @@ export type WearPanelProps = {
   shelf: ShelfHook | null;
   /** 持ち物の「手に持つ」で選んだ品（開いたときに持たせる） */
   item?: string | null;
+  /** 「いっしょに歩く子」の札で開くか（島のくらしの第7話。`item` があれば、そちらが先） */
+  petFirst?: boolean;
   /** 配信での姿の札に出す名前（無ければ出さない） */
   name?: string | null;
   onClose: () => void;
@@ -129,7 +131,7 @@ function SignedOutLine() {
 /** 棚の読み（読みに行かない人は「キャラクターが無い」と同じ） */
 const shelfOf = (shelf: ShelfHook | null): MyShelf => shelf?.s ?? { st: "none" };
 
-function Room({ view, game, act, shelf, item, name, onRetry, self }: WearPanelProps) {
+function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self }: WearPanelProps) {
   const s = shelfOf(shelf);
   /* 対象は、島を歩く姿と同じ値から決める（棚で引けない人も、歩いている自分のキャラクターに着せる。`self.ts`） */
   const target = wearSelfOf(s, self);
@@ -145,7 +147,7 @@ function Room({ view, game, act, shelf, item, name, onRetry, self }: WearPanelPr
   const pets = useMemo(() => (live ? petsOf(view) : []), [live, view]);
   const server = wearNowOf(live ? view : null);
   const [draft, setDraft] = useState<WearNow>(server);
-  const [tab, setTab] = useState<Tab>(item ? "hold" : "look");
+  const [tab, setTab] = useState<Tab>(item ? "hold" : petFirst ? "pet" : "look");
   const [say, setSay] = useState("");
 
   /* ---------------------------------------------------------------- 送る（保存のボタンは無い） */

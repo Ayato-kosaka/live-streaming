@@ -551,6 +551,16 @@ export function wearStart(story: StoryNow | null | undefined, keys: readonly str
 }
 
 /**
+ * **着せ替えの板を「いっしょに歩く子」の札で開くか。** 第7話「迎えた子を連れて歩く」（`wear:pet`）の手順だけ。前は「姿」の札で開き、
+ * 子を選ぶところが見えなかった（第3話の料理は、選んだ形で開く。`wearStart`。記録 #408）。子は自分で選ぶ
+ * @param story 物語の欄
+ * @return その札で開くか
+ */
+export function wearPetFirst(story: StoryNow | null | undefined): boolean {
+  return (story ? bandStep(story) : null)?.step === "wear:pet";
+}
+
+/**
  * **物語の先生の一言（終えた会話の最後の1行）を、決めるボタンに借りないか。** 帯の手順が板でする手順（食べる）か、島に
  * 行き先を持つ導入クエストの行動・行き先の手順（レシピを買う・市場へ行く…）なら借りない。決めるボタンは、いまの手順の
  * 1つだけ（VU-43）。第4話「レシピを買う」で、レシピ屋の前に立つフレッドの「フレッドと話す」が決めるボタンに残り、
