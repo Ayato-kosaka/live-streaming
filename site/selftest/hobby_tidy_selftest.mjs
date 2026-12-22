@@ -179,7 +179,8 @@ function legs(edit) {
       const v = good();
       v.hobbies = v.hobbies.map((h) => (h.id === id ? { ...h, ladder: [{ level: 1, gains }, { level: 3, gains: [] }] } : h));
       const html = draw(v, id, "mastery");
-      return html.slice(html.indexOf('data-state="done"'), html.indexOf('data-state="next"'));
+      /* 見える字だけを読む（札の title 属性にも同じ言葉が入るので、消えていても合格になった） */
+      return html.slice(html.indexOf('data-state="done"'), html.indexOf('data-state="next"')).replace(/<[^>]*>/g, " ");
     };
     const city = (id, name, where) => ({ kind: "city", id, name, food: "tomato", ...(where ? { where } : {}) });
     const cases = [
