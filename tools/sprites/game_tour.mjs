@@ -850,7 +850,7 @@ export const SCENES = [
    * 住人との会話。島のボタンはどの手順のあいだも出す（VU-43 の注）。降りた直後は案内鳥のそばで物語の相手と話すボタンが
    * 先に出るので、物語を第2話の「はじめての旅に出す」まで進めてから、住人のそばに立つ。住人は立っている主人公から空けて歩く（scene.ts の `FOLK_GAP_ME`）
    */
-  { id: "npc-folk", label: "住人との会話", states: ["new"], do: [["tutorial", "until:k77:dispatch"], ["seekFolk", "話す"], ["press", "話す"], ["talkOpens"], ["wait", 900], ["shot"]] },
+  { id: "npc-folk", label: "住人との会話", states: ["new"], do: [["tutorial", "until:k77:dispatch"], ["seekFolk", "話す", "wide"], ["press", "話す"], ["talkOpens"], ["wait", 900], ["shot"]] },
   /*
    * 島民レベルが上がったときの祝いの札（`.u4-gain`）。初めての人が第2話の「はじめての旅に出す」を終えると島民レベル 2 に
    * 上がる（受入の巡回の通しのプレイの記録）。物語が進んで置き場の書類が変わるので、いちばん最後に回す。物語を遊ぶ人と同じ押しかたで、その次の手順（第2話の思い出）まで進めて札を撮る
