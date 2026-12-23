@@ -293,7 +293,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
             })}
           </ul>
         ) : (
-          <p className="pl4-empty">{offer ? "いまは、売りに出ている物がないよ。最初の1つを、並べてみない？" : "拾った物や料理を、ここに並べられるよ"}</p>
+          <p className="pl4-empty">{offer ? "いまは、売りに出ている物がないよ。最初の1つを、並べてみない？" : "拾った物や料理を並べられるよ"}</p>
         )
       ) : null}
       {tab === "sell" ? (

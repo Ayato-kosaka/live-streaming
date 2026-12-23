@@ -1280,7 +1280,7 @@ const breaks = {
     red: ["ST-8"]},
   "st-foods": {why: "レシピを渡す手順に、遠くの材料を添えない（取りに行く往復が戻る）",
     patches: B("game/v4/story", "foods = giveFoods(s, argOf(step), island, now);", "foods = undefined;"),
-    red: ["ST-12"]},
+    red: ["ST-12", "ST-26"]},
   "st-foodlate": {why: "材料を添える前にレシピだけ受け取った人に、あとから渡さない（島の端まで取りに行かせる）",
     patches: B("game/v4/parts/story", "settle: (s, now, world) =>", "settle_: (s, now, world) =>"),
     red: ["ST-26"]},
