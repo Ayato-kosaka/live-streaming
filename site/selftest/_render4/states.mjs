@@ -7,7 +7,7 @@ const HOUR = 3_600_000;
 
 export async function more(G, of) {
   const F = "functions/src/game/v4/";
-  const [C, Q, P, X, L, CH, GM] = await Promise.all([`${F}cook.ts`, `${F}quiz.gen.ts`, `${F}photo.ts`, `${F}content4.ts`, `${F}level.ts`, `${F}chapter.ts`, "site/content/game.ts"].map(G.imp));
+  const [C, Q, P, X, L, CH, { K }, GM] = await Promise.all([`${F}cook.ts`, `${F}quiz.gen.ts`, `${F}photo.ts`, `${F}content4.ts`, `${F}level.ts`, `${F}chapter.ts`, `${F}k.gen.ts`, "site/content/game.ts"].map(G.imp));
   const rich = async (d, now) => of("rich").patch(d, now);
   const from = "existing";
   const marks = P.landmarks4();
@@ -63,7 +63,14 @@ export async function more(G, of) {
   return [
     { id: "max", label: "何でも持っている人", from, patch: max, seed: built },
     { id: "empty", label: "5つとも開いていて、何も持っていない人", from, seed, patch: async (d, now) => ({ ...(await rich(d, now)), bag: {}, rares: {}, dex: {}, best: {}, cooked: {}, pets: [], petState: {}, trips: {} }) },
-    { id: "poor", label: "コインもジュエルも無い人", from, seed, patch: async (d, now) => ({ ...(await rich(d, now)), coins: 0 }) },
+    { id: "poor", label: "コインが無い人（ほかは何でも持っていて、ペットは1匹）", from, seed: built, patch: async (d, now) => ({ ...(await max(d, now)), pets: [GM.PETS[0].id], coins: 0 }) },
+    { id: "poor-start", label: "コインが無い人（まだ買っていない品が並ぶ）", from, seed, patch: async (d, now) => ({ ...(await of("life").patch(d, now)), coins: 0 }) },
+    { id: "full", label: "旅も編集も、いっぱいの人（受け取っていない素材が12種類）", from, seed: built, patch: async (d, now) => {
+      const r = await max(d, now);
+      const keys = Q.QUIZ_DISHES4.map((x) => `v:${x.id}:2`);
+      const out = { startedAt: now - 60_000, endsAt: now + HOUR, haul: { items: { "m:tomato": 2 }, coins: 5 }, rare: null, hit: false, xp: 10, buff: null, old: false };
+      return { ...r, trips: { "trip-1": { ...out, city: "tirana", ride: "bus" }, "trip-2": { ...out, city: "skopje", ride: "walk" } }, edit: { ...r.edit, done: keys.slice(0, 12).map((key) => ({ key, at: now - HOUR })), lanes: Object.fromEntries([1, 2].map((n) => [`lane-${n}`, { key: keys[n], startedAt: now - 60_000, endsAt: now + HOUR }])), queue: Array.from({ length: K["K-42"] - 2 }, (_, i) => ({ key: keys[i % 9], at: now })) } };
+    } },
     { id: "buffed", label: "アプリを3つとも使っている人", from, seed, patch: async (d, now) => ({ ...(await of("life").patch(d, now)), buffs: { nanikore: { left: 3, at: now, trip: null }, spelieve: { left: 1, at: now, trip: null }, nanitabeyo: { left: 3, at: now, trip: null } } }) },
     { id: "bought-dish", label: "美食家の料理を2品買って、受け取る前の人", from, patch: async (d, now) => { const r = await of("gourmet").patch(d, now); return { ...r, story: { ...r.story, items: ["dish:bakery", "dish:leca-chorba"] } }; } },
     { id: "bought-pet", label: "ペットを迎えて、会いに行く前の人", from, seed, patch: async (d, now) => { const r = await rich(d, now); const id = GM.PETS.find((p) => !(r.pets ?? []).includes(p.id)).id; return { ...r, pets: [...(r.pets ?? []), id], story: { ...r.story, items: [...(r.story.items ?? []), `pet:${id}`] } }; } },
