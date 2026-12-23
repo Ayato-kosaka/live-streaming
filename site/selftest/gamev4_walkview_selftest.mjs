@@ -162,6 +162,7 @@ const BREAKS = [
   /* 描き手が枠の余白を使わない（どのふちからも 34） */
   ["arrowscene", "arrow", "scene", "const fits = v.w * lastS - ins[1] - ins[3] > 80 && v.h * lastS - ins[0] - ins[2] > 80;", "const fits = false;"],
   /* 縦の配信の枠を横（16:9）に戻す（左右の黒い帯が見える） */
+  ["memend", "memtall", "memCss", "@media (max-height: 760px) and (max-width: 639.98px) {", "@media (max-height: 1px) {"],
   ["memwide", "memtall", "memCss", ".st4-mem-frame[data-tall] {\n  justify-self: center;\n  width: auto;\n  height: min(46svh, 380px);\n  max-width: 100%;\n  aspect-ratio: 9 / 16;", ".st4-mem-frame[data-tall] {\n  justify-self: center;\n  width: auto;\n  height: min(46svh, 380px);\n  max-width: 100%;\n  aspect-ratio: 16 / 9;"],
   /* 縦の配信かを見ない（いつも横の枠） */
   ["memprobe", "memtall", "memCard", "if (pillarboxed(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height)) setTall(true);", ""],
@@ -680,6 +681,9 @@ function check(src, M) {
     if (!/\.st4-mem-frame\[data-tall\] \.st4-mem-photo\.is-thumb \{ object-fit: cover;/.test(css)) return "縦の配信の画を切って敷かない（帯が残る）";
     const keep = frame / (4 / 3);
     if (!(0.5 - keep / 2 >= 0.285 && 0.5 + keep / 2 <= 0.715)) return `縦の枠に残る画の横 ${(keep * 100).toFixed(1)}% が、縦の画の幅（29〜71%）を越えて帯が入る`;
+    /* 背の低い縦の電話（390×664）で、「とじる」が板の下に隠れない */
+    const low = css.slice(css.indexOf("@media (max-height: 760px) and (max-width: 639.98px) {"));
+    if (!/^@media[^{]*\{[\s\S]*?\.st4-memwrap > \.st4-end \{ position: sticky; bottom: -16px;/.test(low)) return "背の低い縦の電話で、縦の配信の思い出の「とじる」が、送らないと見えない";
     return true;
   })();
 

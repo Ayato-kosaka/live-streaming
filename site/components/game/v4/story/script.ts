@@ -243,7 +243,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "talk:chef.c3": { kind: "talk", who: "chef", lines: [
     { who: "chef", text: "おっ、新入りか。この台所は、わしの城みたいなもんだ" },
     { who: "chef", text: "お近づきのしるしに、あやとがティラナで作ってたパスタを教えよう。フライパン1つで、麺を揚げて作るんだ", em: ["ティラナ"] },
-    { who: "chef", text: "鍋がときどき呼ぶから、そのとき1回押すんだ" },
+    { who: "chef", text: "コンロがときどき光るから、そのとき1回押すんだ" },
   ] },
   "reward:recipe:assassins-pasta": { kind: "reward", act: "暗殺者のパスタのレシピと材料をもらう", recipe: "暗殺者のパスタ",
     /* 渡す材料はサーバーの `REWARD_FOODS4`（1皿ぶんのオリーブとスパイス。決定の記録 0115） */
