@@ -24,7 +24,7 @@
  *              一覧の行を押しても始まる。図鑑の行は「物語を見る」から言う
  *  9. landmark 名所が1つも建っていない島で撮る手順のあいだ、帯の補足が、なぜ進まないかと進みの見どころを言う（VS-14）。
  *              布をかぶった名所は、全部の区画で、印の所に着けば「布を外す」が出る（島の開きの口が読めないあいだも。記録 #405）
- * 10. home     帰ってきた旅（帰る時刻を過ぎた旅を含む）を数え、島の知らせの1行と、乗り場の前の「帰った旅を受け取る」で言う
+ * 10. home     帰ってきた旅（帰る時刻を過ぎた旅を含む）を数え、島の知らせの1行と、乗り場の前の「旅の荷物を受け取る」で言う
  *              （本番で、帰った旅を受け取っていない人が遊んだ10人中6人いた。2026-12-21）
  *
  * ## 対照（わざと壊すと、その足だけが落ちる）
@@ -265,7 +265,8 @@ function check(m, text) {
   {
     const stories = { ...m.CHAPTER_STEPS };
     for (const id of Object.keys(m.CHAPTERS)) if (!stories[id]) stories[id] = server.itemSteps4(id);
-    const PLACE = /乗り場|宿|台所|売店|市場|料理通り|展望|レシピ屋|編集所|ペットの家|採集|どこでも|どこにいても|メニュー|休む場所|コンロ|旅で持ち帰る/;
+    const PLACE = /乗り場|宿|台所|売店|市場|料理通り|展望|レシピ屋|編集所|ペットの家|採集|印のところ|印の所|島で|どこでも|メニュー|休む場所|コンロ|旅で持ち帰る/;
+    const em = (t) => Math.round([...t].reduce((x, c) => x + (/[\x20-\x7e]/.test(c) ? 0.6 : 1), 0) * 10) / 10;
     let n = 0;
     for (const [ch, steps] of Object.entries(stories)) {
       for (const step of steps) {
@@ -280,6 +281,8 @@ function check(m, text) {
           continue;
         }
         ok("table", PLACE.test(`${act} ${hint}`), `${ch} ${step}: どこでするかが無い（${act}／${hint}）`);
+        /* 品をそろえる（数と手に入れ方の並び）と、店の決めるボタンの名前をそのまま言う手順は、押すと全文を出す */
+        if (s.kind !== "own" && !/の店に入る」/.test(hint)) ok("table", em(hint) <= m.HINT_EM, `${ch} ${step}: 補足が長く、幅 360 の1行に入らない（${em(hint)}字ぶん・${hint}）`);
         if (s.kind === "tap") ok("table", /回押す|を押す$/.test(hint), `${ch} ${step}: 押す回数が無い（${hint}）`);
         if (s.kind === "own") ok("table", /\d+\/\d+（/.test(hint), `${ch} ${step}: 品の数と手に入れ方が無い（${hint}）`);
       }
@@ -294,7 +297,7 @@ function check(m, text) {
     const la = m.leadHint({ food: "tomato", verb: "pick", need: "honey", any: true }, { short: [["flour", 1], ["honey", 2]] }, name);
     ok("table", /あまいものあと2つ/.test(la) && /印/.test(la), `別の実りを指す帯の補足が「${la}」`);
     ok("table", lh.length <= 14 && la.length <= 18, `採集の案内の帯の補足が長く、スマホ縦の1行で切れる（${lh.length}字・${la.length}字）`);
-    ok("table", PLACE.test(m.FULL_HINT) && PLACE.test(m.TRIP_HINT) && /「布を外す」を押す/.test(m.VEIL_HINT), "満腹・旅・名所の案内の帯の補足に、どこでが無い");
+    ok("table", PLACE.test(m.FULL_HINT) && PLACE.test(`${m.TRIP_BAND} ${m.TRIP_HINT}`) && [m.FULL_HINT, m.TRIP_HINT, m.VEIL_HINT].every((x) => em(x) <= m.HINT_EM) && /「布を外す」を押す/.test(m.VEIL_HINT), "満腹・旅・名所の案内の帯の補足に、どこでが無い");
   }
 
   /* 6. book */

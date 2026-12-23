@@ -438,20 +438,20 @@ export function leadHint(
   short: { short: readonly [string, number][] } | null | undefined,
   name: (food: string) => string,
 ): string {
-  if (!lead.verb) return "どこにいても待てます。待つあいだも島で遊べます";
+  if (!lead.verb) return "待つあいだも、島で遊べます";
   const n = short?.short.find(([f]) => f === lead.need)?.[1] ?? 1;
   if (!lead.any) return `あと${n}つ。印の所で${CAN_JA[lead.verb] ?? "拾えます"}`;
   return `${name(lead.need)}あと${n}つ。印で採ると出ます`;
 }
 
 /** 元気が満タンで食べられないあいだの帯の補足（揺する・掘るのポイントへ案内する。`eatFull`） */
-export const FULL_HINT = "島の採集の場所でできます（印のところ）";
+export const FULL_HINT = "印のところでできます";
 
 /** 撮れる名所が0のあいだの帯「名所の布を外しに行く」の補足（布をかぶった名所の前で、決めるボタンが「布を外す」になる） */
-export const VEIL_HINT = "印のところの名所の前で「布を外す」を押す";
+export const VEIL_HINT = "名所の前で「布を外す」を押す";
 
 /** 行ける街が1つのあいだの帯「レシピ屋で行き先を買う」の補足（レシピ屋の棚の名前。`RecipeShop4.tsx`） */
-export const TRIP_HINT = "レシピ屋の「旅歩きの行き先」の棚で買えます";
+export const TRIP_HINT = "「旅歩きの行き先」の棚で買えます";
 
 /**
  * 台所の板の1行（足りない食材を採る）。帯と同じ1つを指す
@@ -841,6 +841,17 @@ export function potsAt(row: PotRow, seen: number): (number | null)[] {
 }
 
 /**
+ * できあがった料理（こげていないもの）が、受け取られずにコンロに載っているか。片づけるだけの鍋は「受け取る」と言わない
+ * @param row 口のコンロの並び
+ * @param seen その並びを受け取った時刻
+ * @param now いま
+ * @return 載っているか
+ */
+export function dishReady(row: PotRow, seen: number, now: number): boolean {
+  return dishesUp((row ?? []).filter((r) => !r.play?.failed), seen, now) > 0;
+}
+
+/**
  * できあがって、まだ受け取っていない料理の数（島の知らせと、台所の前の決めるボタンが読む）
  * @param row 口のコンロの並び
  * @param seen その並びを受け取った時刻
@@ -901,6 +912,8 @@ function lackOf(st: StepNow, v: LackView, now: number, seen: number): { step: st
       /* 火にかけて島に戻った: できあがるまで台所を指さず、島で拾うを指す（拾ったものは次の料理になる）。料理の回数の手順は、
          空いたコンロがあれば次の1品を作りに行ける */
       const row = v.cook?.row ?? [];
+      /* できた料理が待っている: 「料理を作る」と言わず、受け取りを言う（知らせを見逃した人が、もう1品作るのだと読んだ） */
+      if (dishReady(row, seen, now)) return { step: "k77:lack:dish", why: "" };
       const pots = potsAt(row, seen);
       if (!pots.length || pots.some((t) => t === null || t <= now)) return null;
       if (st.step !== "k77:cook" && row.some((r) => !r.play)) return null;

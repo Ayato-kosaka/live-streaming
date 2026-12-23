@@ -723,7 +723,10 @@ function check(m, text) {
     const many = storyAt("c4", "k77:n:cook:40", ["c1", "c2", "c3"]);
     const at = (row) => ({ cook: { row } });
     ok("wait", led(cook, at([pot({})])) === "c3:k77:lack:wait" && led(many, at([pot({})])) === "c4:k77:lack:wait", "火にかけて島に戻った人に、待つあいだにすることを出さない");
-    ok("wait", led(cook, at([pot({})]), T + 40_000) === "c3:k77:cook", "料理ができても、台所の手順に戻らない");
+    const up = m.withLack(cook, at([pot({})]), T + 40_000, T);
+    ok("wait", led(cook, at([pot({})]), T + 40_000) === "c3:k77:lack:dish" && led(many, at([pot({}), pot({ done: true })])) === "c4:k77:lack:dish", "料理ができているのに、受け取ることを言わない（もう1品作るのだと読む）");
+    ok("wait", m.actOf(m.bandStep(up)) === "できた料理を受け取る" && m.aimOf(m.bandStep(up), { district: null, points: [] })?.route === "kitchen" && up.lack.why === "", "できた料理の受け取りの帯・行き先が違う");
+    ok("wait", led(cook, at([pot({ failed: true, done: true })])) === "c3:k77:cook", "こげた鍋だけなのに「できた料理を受け取る」と言う");
     ok("wait", led(cook, at([pot({ next: { i: 1, at: 30_000 } })])) === "c3:k77:cook", "鍋の合図が残っているのに、台所から離す（合図の手前で鍋が待ち、できあがらない）");
     ok("wait", led(many, at([pot({}), { play: null }])) === "c4:k77:n:cook:40", "空いたコンロがあるのに、次の1品へ案内しない");
     ok("wait", m.dishesUp([pot({}), pot({ done: true })], T, T) === 1 && m.dishesUp([pot({}), pot({ done: true })], T, T + 40_000) === 2, "できあがった料理の数が合わない");

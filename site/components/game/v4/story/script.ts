@@ -312,7 +312,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     lead: { who: "nextlevel", text: "ピカピカだ。これは……ネクストレベル！" },
   } },
   "k77:sellShop": { kind: "guide", act: "売店で、あまったものを売る" },
-  "k77:receiveTrip": { kind: "guide", act: "帰ってきた旅を、乗り場で受け取る" },
+  "k77:receiveTrip": { kind: "guide", act: "旅の荷物を受け取る" },
   /* 章が渡す行き先ティラナの物語の場面（章の場面とは別に数え、ティラナへ出した旅を受け取った手順のすぐあとに置く。VS-4・表4-4 の注・決定の記録 0115） */
   "memory:trip:tirana.2": { kind: "memory", memory: {
     date: "2026-09-28", place: "アルバニア・ティラナ",
@@ -1636,6 +1636,8 @@ export const LACK_STEPS: Readonly<Record<string, Extract<StepScript, { kind: "gu
   "k77:lack:pick": { kind: "guide", act: "売れるものを、島で拾う" },
   /* 出した旅がまだ帰らないあいだ（`now.ts` の `lackOf`。乗り場で待たせず、島で遊べることを1つ指す。VU-66） */
   "k77:lack:wait": { kind: "guide", act: "待つあいだ、島で拾う" },
+  /* 火にかけた料理ができて、まだ受け取っていない（「コンロで料理を作る」のままだと、もう1品作るのだと読む） */
+  "k77:lack:dish": { kind: "guide", act: "できた料理を受け取る" },
 };
 
 /**

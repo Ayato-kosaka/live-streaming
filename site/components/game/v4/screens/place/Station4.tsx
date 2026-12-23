@@ -125,7 +125,7 @@ export default function Station4({ view, busy, send, notice, onBack }: PlaceProp
   const first = ready[0];
   const main = first ? (
     <button type="button" className="u4-btn" disabled={busy} onClick={() => void take(first.slot)}>
-      帰ってきた旅を受け取る
+      旅の荷物を受け取る
     </button>
   ) : full ? (
     /* 旅枠が全部出ている（ここでできることが無い）: 押せない「出発」を置いたままにせず、島に戻る（帰ったら島で知らせる。`Isle4.tsx`） */

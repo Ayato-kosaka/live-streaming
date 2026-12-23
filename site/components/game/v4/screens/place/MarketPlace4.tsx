@@ -166,6 +166,14 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
       </button>
     );
   }
+  /* 売り台も手もとも空: 押せる物の無い画面で終わらせず、島へ返す（並べるものは島で拾える） */
+  if (tab === "buy" && !board.length && !sell.length) {
+    main = (
+      <button type="button" className="u4-btn" onClick={onBack}>
+        島で拾ってくる
+      </button>
+    );
+  }
   if (tab === "buy" && pick) {
     const x = board.find((y) => y.b.key === pick);
     if (x) {
@@ -285,7 +293,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
             })}
           </ul>
         ) : (
-          <p className="pl4-empty">いまは、売りに出ている物がないよ。{offer ? "最初の1つを、並べてみない？" : "料理や拾った物は、ここに並べられるよ"}</p>
+          <p className="pl4-empty">{offer ? "いまは、売りに出ている物がないよ。最初の1つを、並べてみない？" : "拾った物や料理を、ここに並べられるよ"}</p>
         )
       ) : null}
       {tab === "sell" ? (

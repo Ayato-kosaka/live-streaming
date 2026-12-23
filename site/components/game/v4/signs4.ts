@@ -36,7 +36,7 @@ export const SPOT_ACT4: Readonly<Record<string, string>> = {
 export const eatAct4 = (street: string): string => `${street.replace(/の通り$/, "")}の店に入る`;
 
 /** 乗り場の前の決めるボタン（帰ってきた旅があるとき。`Isle4.tsx`） */
-export const TRIP_HOME_ACT4 = `${name("busstop")}で、帰った旅を受け取る`;
+export const TRIP_HOME_ACT4 = `${name("busstop")}で、旅の荷物を受け取る`;
 
 /** 旅が帰ってきたときの島の知らせの1行（`Isle4.tsx`） */
 export const TRIP_HOME_LINE4 = `旅から帰ってきました。${name("busstop")}で受け取れます`;

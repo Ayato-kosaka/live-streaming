@@ -4,6 +4,7 @@
  * 帯の字（台本の `act`・「（名前）と話す」）だけでは、どこで・何を・いくつが分からない手順があった（「売店に寄る」と
  * 出て売店で小麦を買っても進まず、何をすればよいか分からない。オーナー 2026-12-20。記録 #398）。
  * 帯の字と補足を合わせて、どの手順も「どこで・何を・いくつ」が読めるようにする（`docs/island-standards.md` §36.19）。
+ * 補足は**幅 360 のスマホで1行に入る長さ**（全角 `HINT_EM` 字ぶん）にする。入らないと、いちばん要る終わりが「…」で切れるか折れる
  * 字は遊ぶ人に向けた案内だけにし、仕組みの言葉（物語・手順・サーバー）を出さない（§6）。
  *
  * React も `@/` も読まない（自己テスト `site/selftest/story_follow_selftest.mjs` がその場で読む）。
@@ -32,11 +33,14 @@ export const ANYWHERE_BOOK = "「物語を見る」で島に戻り、左上の�
  * 台所の前で読むと、下のボタンは「宿の台所で料理する」）。メニューの印（`now.ts` の `menuAim`）と同じ入口を言う
  */
 export const OPEN_AT: Readonly<Record<string, string>> = {
-  "open:book": "メニューの「クッキング」から開けます",
-  "open:level": "メニューの「島民レベル」から開けます",
-  "open:daily": "メニューの「デイリー依頼」から開けます",
+  "open:book": "メニューの「クッキング」から",
+  "open:level": "メニューの「島民レベル」から",
+  "open:daily": "メニューの「デイリー依頼」から",
   "open:buffs": "売店に入ると開けます",
 };
+
+/** 帯の補足の1行の長さ（全角の字の数。半角は 0.6）。幅 360 で、帯の字の箱は約 210px・補足は 12px */
+export const HINT_EM = 17;
 
 /** 食材の手に入れ方の字（口の `needs[].at`） */
 export const NEED_AT: Readonly<Record<string, string>> = {
@@ -107,7 +111,7 @@ export function hintOf(
     }
     case "go":
       /* 着いたら済む（建物でも、入らなくてよい）。市場だけは、決めるボタンで中を見る（`aim.ts` の `LOOK_IN`） */
-      return LOOK_IN.has(st.step) ? `印のところで「${SPOT_ACT4[st.step.slice("go:".length)]}」を押す` : "印のところまで行くと、続きが始まります";
+      return LOOK_IN.has(st.step) ? `印の所で「${SPOT_ACT4[st.step.slice("go:".length)]}」を押す` : "印のところで、続きが始まります";
     case "memory":
     case "reward":
       return anywhere;
@@ -117,27 +121,27 @@ export function hintOf(
     }
     case "wait": {
       const left = waitLeft(st.until, opt.now);
-      return left ? `${left}。どこにいても待てます。待つあいだも島で遊べます` : `もう終わったころです。${anywhere}`;
+      return left ? `${left}。島で遊んで待てます` : anywhere;
     }
     case "own":
       return needsLine(st.needs, opt.name, opt.city) ?? anywhere;
     case "open":
       return OPEN_AT[st.step] ?? anywhere;
     case "wear":
-      return "メニューの「着せ替え」からできます";
+      return "メニューの「着せ替え」から";
     case "guide": {
       /* 導入クエストの行動: 行動の場所（食べる・趣味を選ぶは板でする） */
-      if (st.step === "k77:eat") return "メニューの「持ち物」から食べられます";
+      if (st.step === "k77:eat") return "メニューの「持ち物」から";
       /* 待つあいだ: 帯の1行には、残りの時間（`now.ts` の `withLack`）が先に入る。足すと右で切れる（390 の画面）ので、何も足さない */
       if (st.step === "k77:lack:wait") return null;
       /* 旅が帰るまでは、残り時間（VU-66）。帰ったら、下で乗り場を言う */
       if (st.step === "k77:receiveTrip") {
         const left = waitLeft(opt.back ?? null, opt.now);
-        if (left) return `${left}。待つあいだも島で遊べます`;
+        if (left) return `${left}。島で遊んで待てます`;
       }
-      if (st.step === "choose") return "メニューの「島民レベル」から選べます";
+      if (st.step === "choose") return "メニューの「島民レベル」から";
       const a = aimOf(st, { district: null, points: [] }, opt.done ?? []);
-      if (st.step === "k77:pick" || st.step === "k77:shake" || (a && typeof a.route !== "string")) return "島の採集の場所でできます（印のところ）";
+      if (st.step === "k77:pick" || st.step === "k77:shake" || (a && typeof a.route !== "string")) return "印のところでできます";
       const p = a && typeof a.route === "string" ? (PLACES4 as Record<string, { name: string } | undefined>)[a.route] : undefined;
       /* 料理通りは、空いている店の前で「ティラナの店に入る」を押して食べる（#1934。「料理通りでできます」だけでは、決めるボタンと
          つながらなかった。字は決めるボタンと同じ1本 `eatAct4`） */

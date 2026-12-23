@@ -290,7 +290,7 @@ export const GUIDE_AT: Readonly<Record<string, string | null>> = {
 };
 
 /** 物が無いあいだに先にすること（`script.ts` の `LACK_STEPS`）の行き先 */
-const LACK_AT: Readonly<Record<string, string>> = { "lack:dine": "diner", "lack:sell": "store", "lack:pick": "gather:pick", "lack:wait": "gather:pick" };
+const LACK_AT: Readonly<Record<string, string>> = { "lack:dine": "diner", "lack:sell": "store", "lack:pick": "gather:pick", "lack:wait": "gather:pick", "lack:dish": "kitchen" };
 
 /**
  * 最初に拾う食材（第1話「落ちているものを拾う」）。第3話のパスタに使うトマトを先に指す（どれを拾っても進む。拾ったものが
