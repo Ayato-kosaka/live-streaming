@@ -102,15 +102,14 @@ export { ACROSS, FOOT, SPAN_H };
 
 /** 足元の影の色。雪の上の家と木の影（`ground.ts`）と同じ青みの灰。前は草の上の色のままで、雪と石畳で緑の染みに見えた（2026-12-22） */
 const SHADE = 0x39425f;
-/** 人とペットの足元の影。ふちの硬い1枚の円に見えないよう、外へ薄く2段で落とす */
-const footShade = (g: Graphics, x: number, y: number, rx: number, ry: number, alpha: number) =>
-  g
-    .ellipse(x, y, rx * 1.12, ry * 1.12)
-    .fill({ color: SHADE, alpha: alpha * 0.4 })
-    .ellipse(x, y, rx * 0.92, ry * 0.92)
-    .fill({ color: SHADE, alpha: alpha * 0.4 })
-    .ellipse(x, y, rx * 0.68, ry * 0.68)
-    .fill({ color: SHADE, alpha: alpha * 0.4 });
+/** 人とペットの足元の影。ふちの硬い1枚の円に見えないよう、薄い円を外から内へ重ねてぼかす（段が輪に見えない細かさで） */
+const SHADE_STEPS = 7;
+function footShade(g: Graphics, x: number, y: number, rx: number, ry: number, alpha: number): void {
+  for (let i = 0; i < SHADE_STEPS; i++) {
+    const k = 1.2 - (0.72 * i) / (SHADE_STEPS - 1);
+    g.ellipse(x, y, rx * k, ry * k).fill({ color: SHADE, alpha: (alpha * 1.25) / SHADE_STEPS });
+  }
+}
 /** ジョイスティックの半径（画面 px）と、効き始め（割合） */
 const STICK_R = 46;
 /** 向きの決めかた（記録 #362）。横でないときに横へ移る比（ax ≥ ay × これ）と、横のまま居る比。横を優先する */

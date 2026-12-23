@@ -554,7 +554,7 @@ const PATHS: PathDef[] = [
   path("avenue-w", "avenue", "asphalt", [[X_B1, Math.round(yAt(RING, X_B1))], [X_B1, Y_SEA]], W_AV2, "new"),
   /* まん中の大通りは島の外へ出る大通りで終わり、そこから広場までは人の歩く石畳（広場の南の口）。前は車道が広場まで入り、
      島に降りて最初に見えるのが灰色の車道だった（レビュー 2026-12-22） */
-  path("square-mouth", "avenue", "cobble-ochre", [[X_B2, SQUARE.y + 60], [X_B2, Y_BLVD - W_AV / 2]], W_AV2, "new"),
+  path("square-mouth", "avenue", "cobble-ochre", [[X_B2, SQUARE.y + 190], [X_B2, Y_BLVD - W_AV / 2]], W_AV2, "new"),
   path("avenue-c", "avenue", "asphalt", [[X_B2, Y_BLVD], [X_B2, Y_SEA]], W_AV2, "new"),
   path("avenue-e", "avenue", "asphalt", [[X_B3, 1700], [X_B3, Y_SEA]], W_AV2, "new"),
   /* 旧市街: 市場の通り・3本の路地（等高線に沿って曲がる） */

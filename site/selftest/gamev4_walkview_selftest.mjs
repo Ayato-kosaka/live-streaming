@@ -146,7 +146,7 @@ const BREAKS = [
   /* たかしを、大通りの車道の上（前の位置。中心線から 7）に戻す */
   ["npcroad", "npc", "v4/district.ts", "const TAKASHI_AT: XY = [TERMINAL_AT[0] + 96, TERMINAL_AT[1] - 8];", "const TAKASHI_AT: XY = [TERMINAL_AT[0] + 96, TERMINAL_AT[1] + 38];"],
   /* 降り立つ広場の口を車道に戻し、案内鳥の足もとへ寄せる（案内鳥が車道の上に立つ） */
-  ["npcbird", "npc", "v4/island4.ts", 'path("square-mouth", "avenue", "cobble-ochre", [[X_B2, SQUARE.y + 60], [X_B2,', 'path("square-mouth", "avenue", "asphalt", [[X_B2 - 40, SQUARE.y + 60], [X_B2 - 40,'],
+  ["npcbird", "npc", "v4/island4.ts", 'path("square-mouth", "avenue", "cobble-ochre", [[X_B2, SQUARE.y + 190], [X_B2,', 'path("square-mouth", "avenue", "asphalt", [[X_B2 - 40, SQUARE.y + 190], [X_B2 - 40,'],
   /* 案内鳥を、乗り場の建物の背の後ろ（西。車道ではないが、乗り場の絵に隠れる）に立てる */
   ["npchide", "npc", "v4/district.ts", "const GUIDE_AT: XY = [LANDING_AT[0] + 1, LANDING_AT[1] + 81];", "const GUIDE_AT: XY = [LANDING_AT[0] - 60, LANDING_AT[1] + 81];"],
   /* 矢印の枠の上を、前の 34 に戻す（左上の矢印が帯と「島をながめる」の裏に入る） */

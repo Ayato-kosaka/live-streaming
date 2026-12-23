@@ -1,6 +1,6 @@
 /** 自動生成（`node tools/sprites/groundbake.mjs`）。手で直さない。Ver.4 の島の地面の、焼いた板の一覧（決定の記録 0108） */
 /** 焼いたときの描き方と島の定義の指紋（`site/selftest/game_ground_selftest.mjs` が、いまのものと比べる） */
-export const GROUND4_PRINT = "5ec5d9b584369751";
+export const GROUND4_PRINT = "95b11e2d912ca10d";
 /** 行 j・列 i の板が在るか（0 は海だけの板。焼かない） */
 export const GROUND4_TILES: readonly string[] = [
   "00001111111111111000000000",
