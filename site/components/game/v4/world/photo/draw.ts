@@ -1,0 +1,938 @@
+/**
+ * **塔からの眺めの絵。**（VU-97）島と同じ画（`stage` の `over`）に、画面の px で描く。奥から順に:
+ * 海と空 → 遠い霧 → 影 → 近い霧 → 自分の島の岸 → 手すりとランタン → 主人公（描き手の `aloft` が手前に出す）。
+ *
+ * 何をいつ動かすかは `play.ts` が決める。ここは、置いて、毎フレームすこし動かすだけ。絵が届いていないあいだは、
+ * ぼけた丸（霧・影）で描き、四角い空の枠を出さない
+ */
+
+import { CanvasSource, Container, Graphics, Sprite, Texture, TilingSprite } from "pixi.js";
+import type { Stage4 } from "../stage";
+import { LINE, arcAt, at, bandOf, camAt, finderOf, placeOf, type Pt, type Shade4 } from "./geo";
+import type { PhotoCam, PhotoLook } from "../../photoCam";
+
+const FX = "/game/fx/";
+const FORMS = ["tower", "bridge", "dome", "castle", "stairs", "ship", "any"] as const;
+const TAU = Math.PI * 2;
+const mix = (a: number, b: number, p: number) => a + (b - a) * p;
+const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = (p: number) => p * p * (3 - 2 * p);
+/** 行き過ぎて戻る（立ちあがる・置く） */
+const pop = (p: number) => 1 + 2.2 * (p - 1) ** 3 + 1.2 * (p - 1) ** 2;
+const blend = (a: number, b: number, p: number) => {
+  const c = (s: number) => Math.round(mix((a >> s) & 255, (b >> s) & 255, p)) << s;
+  return c(16) | c(8) | c(0);
+};
+
+/** 沖の影と、手前の影の色（遠いほど空の色に溶ける） */
+const FAR = 0x7690b8;
+const NEAR = 0x475684;
+const GOLD = 0xffd34d;
+
+let soft: Texture | null = null;
+/** ぼけた丸 */
+function softTex(): Texture {
+  if (soft && !soft.destroyed) return soft;
+  const n = 96;
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = n;
+  const c = cv.getContext("2d")!;
+  const g = c.createRadialGradient(n / 2, n / 2, 1, n / 2, n / 2, n / 2);
+  g.addColorStop(0, "rgba(255,255,255,1)");
+  g.addColorStop(0.4, "rgba(255,255,255,.7)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  c.fillStyle = g;
+  c.fillRect(0, 0, n, n);
+  soft = new Texture({ source: new CanvasSource({ resource: cv }) });
+  return soft;
+}
+const puff = (r: number, color: number, alpha = 1): Sprite => {
+  const s = new Sprite(softTex());
+  s.anchor.set(0.5);
+  s.width = s.height = r * 2;
+  s.tint = color;
+  s.alpha = alpha;
+  return s;
+};
+
+/** 絵の形だけを白く抜いた1枚（色はあとで付ける。輪郭を光らせるのにも使う） */
+function whiten(t: Texture): Texture | null {
+  const src = t.source.resource as CanvasImageSource | undefined;
+  if (!src) return null;
+  const cv = document.createElement("canvas");
+  cv.width = t.source.pixelWidth;
+  cv.height = t.source.pixelHeight;
+  const c = cv.getContext("2d")!;
+  try {
+    c.drawImage(src, 0, 0, cv.width, cv.height);
+  } catch {
+    return null;
+  }
+  c.globalCompositeOperation = "source-in";
+  c.fillStyle = "#fff";
+  c.fillRect(0, 0, cv.width, cv.height);
+  /* 元の絵は半透明の霧の色なので、重ねて濃くする */
+  c.globalCompositeOperation = "source-over";
+  for (let i = 0; i < 2; i++) c.drawImage(cv, 0, 0);
+  return new Texture({ source: new CanvasSource({ resource: cv, autoGenerateMipmaps: true }) });
+}
+
+export type Spot = {
+  v: Shade4;
+  box: Container;
+  /** 影の体（足元が原点） */
+  core: Container;
+  body: Sprite;
+  water: Sprite;
+  rim: Sprite[];
+  mist: Sprite[];
+  glow: Sprite;
+  stars: Graphics[];
+  x: number;
+  foot: number;
+  w: number;
+  h: number;
+  /** いまの濃さと、向かう濃さ */
+  a: number;
+  to: number;
+  /** 湧いてからの秒（負なら、まだ） */
+  born: number;
+  /** 沈みぐあい（0〜1） */
+  sink: number;
+  rimTo: number;
+  mistTo: number;
+  shake: number;
+};
+
+export class Deck {
+  readonly root = new Container();
+  /** 寄る・引く組（海・霧・影・名所） */
+  readonly view = new Container();
+  private sky = new Container();
+  private sea: Sprite | null = null;
+  private fogs: { s: TilingSprite; v: number; y: number; h: number; a: number }[] = [];
+  private thick: Sprite[] = [];
+  private spotsBox = new Container();
+  private hero = new Container();
+  private shore = new Container();
+  private rail = new Container();
+  private marks = new Container();
+  private arc = new Graphics();
+  private ringG = new Graphics();
+  private orb = new Container();
+  private finder = new Graphics();
+  private prints = new Container();
+  private card = new Container();
+  private flashG = new Graphics();
+  private sweepBox = new Container();
+  private waves = new Graphics();
+  private rows: TilingSprite[] = [];
+  private lamps: { off: Sprite; on: Sprite; halo: Sprite; v: number; hop: number }[] = [];
+  private sil: Record<string, Texture> = {};
+  private owned: Texture[] = [];
+  private bits: { g: Container; x: number; y: number; vx: number; vy: number; t: number; T: number; grow?: number; g0?: number }[] = [];
+
+  spots: Spot[] = [];
+  W = 1;
+  H = 1;
+  /** 寄りぐあい: 見る点（眺めの px）を、画面のどこに、何倍で置くか */
+  cam = { x: 0, y: 0, sx: 0, sy: 0, z: 1 };
+  /** 霧の濃さ（0 いつも・1 天気が悪い） */
+  murk = 0;
+  murkTo = 0;
+  lampTo: number[] = [];
+  ring: { x: number; y: number; r: number; on: boolean; show: number; t: number } = { x: 0, y: 0, r: 40, on: false, show: 0, t: 0 };
+  hand: Pt = { x: 0, y: 0 };
+  private t = 0;
+  private dead = false;
+
+  constructor(
+    private stage: Stage4,
+    private veils: readonly string[],
+    private bare: boolean,
+  ) {
+    this.root.visible = false;
+    this.root.eventMode = "none";
+    this.view.addChild(this.sky, this.waves, this.spotsBox, this.hero);
+    this.root.addChild(this.view, this.shore, this.rail, this.marks, this.prints, this.card, this.flashG, this.sweepBox);
+    this.marks.addChild(this.arc, this.ringG, this.finder, this.orb);
+    this.spotsBox.sortableChildren = true;
+    this.finder.visible = false;
+    this.card.visible = false;
+    stage.put(this.root, "over");
+    const { w, h } = stage.size();
+    this.W = w;
+    this.H = h;
+    this.build();
+    for (const f of FORMS)
+      void stage.tex(`${FX}shade-${f}.webp`, 130).then((t) => {
+        const w0 = t && !this.dead ? whiten(t) : null;
+        if (!w0) return;
+        this.sil[f] = w0;
+        this.owned.push(w0);
+        for (const s of this.spots) this.dress(s);
+      });
+  }
+
+  off(): void {
+    this.dead = true;
+    if (!this.root.destroyed) this.root.destroy({ children: true });
+    for (const t of this.owned) t.destroy(true);
+  }
+
+  /* ------------------------------------------------------------ 組み立て */
+
+  private img(url: string, h: number, on: (t: Texture) => void): void {
+    void this.stage.tex(url, h / Math.max(0.2, this.stage.scale())).then((t) => {
+      if (t && !this.dead) on(t);
+    });
+  }
+
+  /** 画面の大きさが変わったら、置き直す */
+  private build(): void {
+    const { W, H } = this;
+    for (const c of [this.sky, this.shore, this.rail, this.sweepBox]) for (const x of c.removeChildren()) x.destroy({ children: true });
+    this.fogs = [];
+    this.rows = [];
+    this.thick = [];
+    this.lamps = [];
+    this.cam = { x: W / 2, y: H * 0.4, sx: W / 2, sy: H * 0.4, z: 1 };
+
+    /* 海と空。絵が届くまでは、同じ色の段 */
+    const bg = new Graphics();
+    const horizon = H * LINE.sea;
+    const wide = W * 0.6;
+    bg.rect(-wide, -H, W + wide * 2, H + horizon).fill(0x8fd0fb);
+    bg.rect(-wide, horizon, W + wide * 2, H).fill(0x7fdcec);
+    this.sky.addChild(bg);
+    this.img(`${FX}view-sea.webp`, H, (t) => {
+      const s = new Sprite(t);
+      const k = Math.max((H * 0.9) / t.height, (W * 1.22) / t.width);
+      s.scale.set(k);
+      s.position.set(W / 2 - (t.width * k) / 2, horizon - t.height * k * 0.515);
+      this.sea = s;
+      this.sky.addChildAt(s, 1);
+    });
+
+    const fog = (into: Container, name: string, y: number, h: number, v: number, a: number, tint = 0xffffff, ratio = 4.25) => {
+      const s = new TilingSprite({ texture: Texture.EMPTY, width: W + wide * 2, height: h });
+      s.position.set(-wide, y);
+      s.alpha = a;
+      s.tint = tint;
+      into.addChild(s);
+      this.fogs.push({ s, v, y, h, a });
+      this.img(`${FX}${name}.webp`, h, (t) => {
+        if (s.destroyed) return;
+        s.texture = t;
+        s.tileScale.set((h * ratio) / t.width, h / t.height);
+      });
+      return s;
+    };
+    fog(this.sky, "fog-far", horizon - H * 0.03, H * 0.055, 5, 0.95, 0xffffff, 14.8);
+    /* 天気が悪いときに濃くなる、ぼけた雲の列（影の奥と手前） */
+    const n = Math.ceil(W / (H * 0.14)) + 3;
+    for (let i = 0; i < n * 2; i++) {
+      const p = puff(H * 0.15, 0xf0f5fb, 0);
+      p.width = H * 0.42;
+      p.height = H * 0.2;
+      p.position.set((i % n) * H * 0.14 - H * 0.14, H * (i < n ? 0.44 : 0.6) + Math.sin(i * 1.9) * H * 0.02);
+      this.thick.push(p);
+    }
+    for (const p of this.thick) this.sky.addChild(p);
+
+    /* 自分の島の岸: 手すりのすぐ向こうに、家の屋根と木が見える */
+    const b = bandOf(W, H);
+    const near = fog(this.shore, "fog-near", H * 0.605, H * 0.13, -9, 0.92);
+    near.label = "near";
+    const snow = new Graphics();
+    snow.moveTo(-10, H * 0.79);
+    snow.bezierCurveTo(W * 0.2, H * 0.71, W * 0.3, H * 0.75, W * 0.5, H * 0.752);
+    snow.bezierCurveTo(W * 0.72, H * 0.755, W * 0.82, H * 0.705, W + 10, H * 0.775);
+    snow.lineTo(W + 10, H).lineTo(-10, H).fill(0xf4f9ff);
+    snow.moveTo(-10, H * 0.815).bezierCurveTo(W * 0.3, H * 0.74, W * 0.7, H * 0.79, W + 10, H * 0.8).lineTo(W + 10, H).lineTo(-10, H).fill(0xd6e6f6);
+    this.shore.addChild(snow);
+    const stand = (url: string, x: number, foot: number, h: number, z = 0) => {
+      const s = new Sprite(Texture.EMPTY);
+      s.anchor.set(0.5, 1);
+      s.position.set(x, foot);
+      s.zIndex = z;
+      this.shore.addChild(s);
+      this.img(url, h, (t) => {
+        if (s.destroyed) return;
+        s.texture = t;
+        s.scale.set(h / t.height);
+      });
+      return s;
+    };
+    const u = H;
+    stand("/game/prop/tree-birch-snow.webp", W * 0.015 + 8, u * 0.765, u * 0.1);
+    stand("/game/prop/tree-fir-snow.webp", W - 12, u * 0.77, u * 0.115);
+    stand("/game/xs/house/home-old-1.webp", b.x > 40 ? W * 0.1 : W * 0.115, u * 0.79, u * 0.105);
+    stand("/game/xs/house/home-old-3.webp", b.x > 40 ? W * 0.88 : W * 0.85, u * 0.79, u * 0.098);
+    if (b.x > 40) {
+      stand("/game/prop/tree-fir-snow.webp", W * 0.19, u * 0.785, u * 0.1);
+      stand("/game/xs/house/home-old-3.webp", W * 0.27, u * 0.795, u * 0.1);
+      stand("/game/prop/tree-birch-snow.webp", W * 0.73, u * 0.785, u * 0.11);
+      stand("/game/xs/house/home-old-1.webp", W * 0.79, u * 0.795, u * 0.1);
+    }
+    /* 布をかぶった名所・予定地の柵。岸のまん中に、よく見えるように */
+    const vs = this.veils.slice(0, 2);
+    vs.forEach((_, k) => stand("/game/plot/scaffold.webp", b.x + b.w * (vs.length > 1 ? 0.36 + k * 0.28 : 0.42), u * 0.785, u * (vs.length > 1 ? 0.13 : 0.155), 2));
+    if (this.bare) this.shore.addChild(fence(b.x + b.w * 0.42, u * 0.772, u * 0.001));
+
+    /* 床 */
+    const floor = new Graphics();
+    floor.rect(-4, H * LINE.floor, W + 8, H).fill(0xb87333);
+    const planks = 7;
+    for (let i = 0; i <= planks * 2; i++) {
+      /* 奥から手前へ広がる板の目 */
+      const p = (i / (planks * 2)) * 2 - 1;
+      floor.moveTo(W / 2 + p * W * 0.62, H * LINE.floor).lineTo(W / 2 + p * W * 1.05, H + 4).stroke({ color: 0x8c5222, width: 2.4, alpha: 0.75 });
+    }
+    floor.rect(-4, H * LINE.floor, W + 8, 9).fill({ color: 0x5b3414, alpha: 0.35 });
+    /* 端に残った雪 */
+    for (const [x, w] of [[-6, W * 0.24], [W * 0.8, W * 0.26]] as const) floor.ellipse(x + w / 2, H * 1.0, w * 0.62, H * 0.026).fill(0xf7fbff);
+    const hr = H * 0.118;
+    const rail = new TilingSprite({ texture: Texture.EMPTY, width: W + 8, height: hr });
+    rail.position.set(-4, H * LINE.rail);
+    this.rail.addChild(floor, rail);
+    this.img(`${FX}deck-rail.webp`, hr, (t) => {
+      if (rail.destroyed) return;
+      rail.texture = t;
+      rail.tileScale.set(hr / t.height);
+      rail.tilePosition.x = W / 2 - (t.width * (hr / t.height)) / 2;
+    });
+    this.lampRow();
+
+    for (let r = 0; r < 6; r++) {
+      const h = H * 0.42;
+      const s = new TilingSprite({ texture: Texture.EMPTY, width: W + 8, height: h });
+      s.position.set(-4, 0);
+      this.sweepBox.addChild(s);
+      this.rows.push(s);
+      this.img(`${FX}fog-near.webp`, h, (t) => {
+        if (s.destroyed) return;
+        s.texture = t;
+        s.tileScale.set(h / t.height);
+        s.tilePosition.x = r * 170;
+      });
+    }
+    this.sweepBox.visible = false;
+    for (const s of this.spots) this.settle(s);
+  }
+
+  private lampRow(): void {
+    const { W, H } = this;
+    const b = bandOf(W, H);
+    const n = Math.max(1, this.lampTo.length || 5);
+    const h = H * 0.078;
+    /* まん中は主人公の後ろ頭が通るので空ける */
+    const xs = n === 5 ? [0.075, 0.215, 0.355, 0.66, 0.8] : Array.from({ length: n }, (_, i) => 0.08 + (i / Math.max(1, n - 1)) * 0.72);
+    for (let i = 0; i < n; i++) {
+      const x = b.x + b.w * xs[i];
+      const y = H * (LINE.rail + 0.012);
+      const halo = puff(h * 0.95, 0xffc45a, 0);
+      halo.position.set(x, y - h * 0.4);
+      const off = new Sprite(Texture.EMPTY);
+      const on = new Sprite(Texture.EMPTY);
+      for (const s of [off, on]) {
+        s.anchor.set(0.5, 1);
+        s.position.set(x, y);
+      }
+      on.alpha = 0;
+      this.rail.addChild(halo, off, on);
+      this.lamps.push({ off, on, halo, v: this.lampTo[i] ?? 0, hop: 0 });
+      for (const [s, u] of [[off, "deck-lamp-off"], [on, "deck-lamp-on"]] as const)
+        this.img(`${FX}${u}.webp`, h, (t) => {
+          if (s.destroyed) return;
+          s.texture = t;
+          s.scale.set(h / t.height);
+        });
+    }
+  }
+  /** ランタンの灯りの所（眺めの外の px） */
+  lampAt(i: number): Pt {
+    const l = this.lamps[clamp(i, 0, this.lamps.length - 1)];
+    return l ? { x: l.off.x, y: l.off.y - this.H * 0.03 } : this.hand;
+  }
+  lampHop(i: number): void {
+    const l = this.lamps[i];
+    if (l) l.hop = 0.5;
+  }
+
+  /* ------------------------------------------------------------ 影 */
+
+  private settle(s: Spot): void {
+    const p = placeOf(s.v, this.W, this.H);
+    Object.assign(s, p);
+    s.box.position.set(p.x, p.foot);
+    s.box.zIndex = p.foot;
+    this.dress(s);
+  }
+  private dress(s: Spot): void {
+    const t = this.sil[s.v.form];
+    const depth = s.v.y;
+    const tint = blend(FAR, NEAR, 0.25 + depth * 0.75);
+    const put = (x: Sprite, tex: Texture, w: number, h: number) => {
+      x.texture = tex;
+      x.width = w;
+      x.height = h;
+    };
+    if (t) {
+      put(s.body, t, s.w, s.h);
+      put(s.water, t, s.w, s.h * 0.4);
+      s.water.scale.y *= -1;
+      for (const r of s.rim) put(r, t, s.w, s.h);
+      s.body.anchor.set(0.5, 1);
+    } else {
+      /* 絵が届くまで: 足元まで届く、ぼけた影 */
+      put(s.body, softTex(), s.w * 1.2, s.h * 1.5);
+      s.body.anchor.set(0.5, 0.8);
+      put(s.water, Texture.EMPTY, 1, 1);
+      for (const r of s.rim) r.texture = Texture.EMPTY;
+    }
+    s.body.tint = tint;
+    s.water.tint = tint;
+    const R = Math.max(3, s.w * 0.045);
+    s.rim.forEach((r, k) => {
+      const a = (k / s.rim.length) * TAU;
+      r.position.set(Math.cos(a) * R, Math.sin(a) * R);
+    });
+    s.glow.width = s.w * 2;
+    s.glow.height = s.h * 2;
+    s.glow.position.set(0, -s.h * 0.5);
+    s.mist.forEach((m, k) => {
+      m.width = s.w * (0.95 - (k % 2) * 0.15);
+      m.height = s.h * 0.72;
+    });
+    s.stars.forEach((g, k) => {
+      g.position.set(Math.sin(k * 2.5 + s.v.i) * s.w * 0.56, -s.h * (0.12 + 0.98 * ((k * 0.618 + 0.1) % 1)));
+    });
+  }
+  private make(v: Shade4, wait: number): Spot {
+    const box = new Container();
+    const core = new Container();
+    const sprite = () => {
+      const s = new Sprite(Texture.EMPTY);
+      s.anchor.set(0.5, 1);
+      return s;
+    };
+    const glow = puff(10, v.kira > 1 ? 0xffe9a6 : 0xffffff, 0);
+    const rim = Array.from({ length: 8 }, sprite);
+    for (const r of rim) {
+      r.tint = 0xffc21f;
+      r.alpha = 0;
+    }
+    const body = sprite();
+    const water = sprite();
+    const mist = Array.from({ length: 4 }, () => puff(10, 0xf3f8fd, 0));
+    const stars = Array.from({ length: v.kira > 1 ? 7 : v.kira ? 3 : 0 }, () => {
+      const r = 7 + v.kira;
+      const g = new Graphics();
+      g.star(0, 0, 4, r, r * 0.3).fill(v.kira > 1 ? 0xffe27a : 0xffffff);
+      g.alpha = 0;
+      return g;
+    });
+    core.addChild(...rim, body);
+    box.addChild(glow, water, core, ...mist, ...stars);
+    this.spotsBox.addChild(box);
+    const s: Spot = { v, box, core, body, water, rim, mist, glow, stars, x: 0, foot: 0, w: 1, h: 1, a: 0, to: 1, born: -wait, sink: 0, rimTo: 0, mistTo: 0, shake: 0 };
+    this.settle(s);
+    return s;
+  }
+  /**
+   * 口の影の並びに合わせる。同じ番号・同じ回の影はそのまま残し、替わった枠だけ、あとから湧く
+   * @param keep 並びに無くても残す影（いま撮っている影）
+   * @return 新しく湧く影
+   */
+  sync(list: readonly Shade4[], keep: number | null = null): Spot[] {
+    const same = (s: Spot, v: Shade4) => s.v.i === v.i && s.v.n === v.n;
+    this.spots = this.spots.filter((s) => {
+      if (s.v.i === keep || list.some((v) => same(s, v))) return true;
+      s.box.destroy({ children: true });
+      return false;
+    });
+    const fresh = list.filter((v) => !this.spots.some((s) => same(s, v)));
+    /* 手前から順に湧く */
+    const made = [...fresh].sort((a, b) => b.y - a.y).map((v, k) => this.make(v, 0.1 + k * 0.17));
+    this.spots.push(...made);
+    return made;
+  }
+  spot = (i: number): Spot | undefined => this.spots.find((s) => s.v.i === i);
+  /** 影のまん中（いまの画の px） */
+  mid(s: Spot): Pt {
+    return this.toScreen({ x: s.x, y: s.foot - s.h * 0.5 });
+  }
+  toScreen(p: Pt): Pt {
+    const c = this.cam;
+    return { x: c.sx + (p.x - c.x) * c.z, y: c.sy + (p.y - c.y) * c.z };
+  }
+
+  /* ------------------------------------------------------------ 寄る */
+
+  /** 影が、撮る枠の的に収まる寄りかた */
+  close(s: Spot, target: Pt, look: PhotoLook): typeof this.cam {
+    const b = finderOf(this.W, this.H);
+    const z = clamp(Math.min((look.frame.w * b.w * 0.98) / s.w, (look.frame.h * b.h * 0.96) / s.h), 0.8, 3.4);
+    const p = at(b, target);
+    return { x: s.x, y: s.foot - s.h * 0.5, sx: p.x, sy: p.y, z };
+  }
+  wide(): typeof this.cam {
+    return { x: this.W / 2, y: this.H * 0.4, sx: this.W / 2, sy: this.H * 0.4, z: 1 };
+  }
+  camMix(a: typeof this.cam, b: typeof this.cam, p: number): void {
+    const e = ease(p);
+    for (const k of ["x", "y", "sx", "sy", "z"] as const) this.cam[k] = mix(a[k], b[k], e);
+  }
+
+  /* ------------------------------------------------------------ 輪・弧・光 */
+
+  private drawAim(lite: boolean): void {
+    const r = this.ring;
+    this.arc.clear();
+    this.ringG.clear();
+    if (r.show < 0.02) return;
+    const n = 15;
+    for (let k = 1; k < n; k++) {
+      const p = (k + (lite ? 0 : (this.t * 1.5) % 1)) / n;
+      if (p > 0.94) continue;
+      const q = arcAt(this.hand, r, p);
+      const s = mix(4.6, 2.6, p);
+      this.arc.circle(q.x, q.y, s + 1.6).fill({ color: 0x35507a, alpha: 0.35 * r.show });
+      this.arc.circle(q.x, q.y, s).fill({ color: r.on ? GOLD : 0xffffff, alpha: r.show });
+    }
+    const beat = lite ? 0 : Math.sin(this.t * 4.4) * (r.on ? 2.5 : 1.5);
+    const kick = clamp(1 - r.t / 0.22);
+    const R = r.r + beat + kick * 14;
+    const c = r.on ? GOLD : 0xffffff;
+    this.ringG.circle(r.x, r.y, R).stroke({ color: 0x2f4468, width: r.on ? 10 : 8, alpha: 0.3 * r.show });
+    this.ringG.circle(r.x, r.y, R).stroke({ color: c, width: r.on ? 6 : 4.5, alpha: r.show });
+    /* 四方の爪（狙っている印） */
+    for (let k = 0; k < 4; k++) {
+      const a = (k / 4) * TAU + (lite ? 0 : this.t * (r.on ? 1.2 : 0.4));
+      const x = r.x + Math.cos(a) * (R + 9);
+      const y = r.y + Math.sin(a) * (R + 9);
+      this.ringG.poly([x + Math.cos(a) * 7, y + Math.sin(a) * 7, x + Math.cos(a + 2.2) * 6, y + Math.sin(a + 2.2) * 6, x + Math.cos(a - 2.2) * 6, y + Math.sin(a - 2.2) * 6]).fill({ color: c, alpha: r.show });
+    }
+  }
+
+  /** ランタンの光の玉を置く（null で消す） */
+  glowAt(p: Pt | null, k = 1): void {
+    if (!this.orb.children.length) {
+      this.orb.addChild(puff(34, 0xffb43c, 0.85), puff(17, 0xfff3c4, 1), new Graphics().circle(0, 0, 7).fill(0xffffff));
+    }
+    this.orb.visible = !!p;
+    if (!p) return;
+    this.orb.position.set(p.x, p.y);
+    this.orb.scale.set(k);
+  }
+  /** 光の尾 */
+  trail(p: Pt): void {
+    if (this.stage.lite() && this.bits.length > 12) return;
+    const g = puff(9, 0xffd77a, 0.9);
+    g.position.set(p.x, p.y);
+    this.marks.addChild(g);
+    this.bits.push({ g, x: p.x, y: p.y, vx: 0, vy: 12, t: 0, T: 0.4 });
+  }
+  /** 霧に広がる輪（光が届いた・光が消えた） */
+  ripple(p: Pt, color = 0xffffff): void {
+    for (const k of [0, 1]) {
+      const g = new Graphics();
+      g.ellipse(0, 0, 40, 15).stroke({ color, width: 5 });
+      g.position.set(p.x, p.y);
+      this.marks.addChild(g);
+      this.bits.push({ g, x: p.x, y: p.y, vx: 0, vy: 0, t: -k * 0.14, T: 0.62, grow: 2.2, g0: 0.5 });
+    }
+  }
+  /** ぱっと散る星 */
+  burst(p: Pt, n: number, color = GOLD, R = 150): void {
+    const m = this.stage.lite() ? Math.min(8, n) : n;
+    for (let i = 0; i < m; i++) {
+      const r = 9 - (i % 3) * 2;
+      const g = new Graphics();
+      g.star(0, 0, 4, r, r * 0.34).fill(i % 3 ? color : 0xffffff);
+      const a = (i / m) * TAU + (i % 2) * 0.2;
+      const v = R * (0.8 + 0.4 * ((i * 0.618) % 1));
+      g.position.set(p.x, p.y);
+      this.marks.addChild(g);
+      this.bits.push({ g, x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, T: 0.75 });
+    }
+  }
+  private stepBits(dt: number, calm: boolean): void {
+    for (let i = this.bits.length - 1; i >= 0; i--) {
+      const b = this.bits[i];
+      b.t += dt;
+      const q = b.t / b.T;
+      b.g.visible = q >= 0;
+      if (q >= 1) {
+        b.g.destroy();
+        this.bits.splice(i, 1);
+        continue;
+      }
+      if (q < 0) continue;
+      const e = calm ? 0.6 : 1 - (1 - q) ** 2;
+      b.g.position.set(b.x + b.vx * e * b.T, b.y + b.vy * e * b.T);
+      if (b.grow) b.g.scale.set(calm ? b.grow * 0.6 : mix(b.g0 ?? 1, b.grow, e));
+      b.g.alpha = 1 - q;
+    }
+  }
+
+  /* ------------------------------------------------------------ 撮る枠・撮った1枚 */
+
+  private gold = false;
+  private lens(w: number, h: number, on: boolean): void {
+    const g = this.finder;
+    g.clear();
+    const L = Math.min(w, h) * 0.24;
+    const c = on ? GOLD : 0xffffff;
+    for (const [col, wd, a] of [[0x22304f, on ? 13 : 11, 0.5], [c, on ? 8 : 6, 1]] as const) {
+      for (const sx of [-1, 1])
+        for (const sy of [-1, 1]) {
+          const x = (sx * w) / 2;
+          const y = (sy * h) / 2;
+          g.moveTo(x - sx * L, y).lineTo(x, y).lineTo(x, y - sy * L).stroke({ color: col, width: wd, alpha: a, cap: "round", join: "round" });
+        }
+      g.circle(0, 0, on ? 5 : 4).fill({ color: col, alpha: a });
+    }
+  }
+  /** 枠を、通り道の上に置く（null で消す） */
+  finderAt(p: Pt | null, look?: PhotoLook, on = false): void {
+    this.finder.visible = !!p;
+    if (!p || !look) return;
+    const b = finderOf(this.W, this.H);
+    if (this.gold !== on || !this.lensUp) {
+      this.lens(look.frame.w * b.w, look.frame.h * b.h, on);
+      this.gold = on;
+      this.lensUp = true;
+    }
+    const q = at(b, p);
+    this.finder.position.set(q.x, q.y);
+  }
+  private lensUp = false;
+  finderSwell(k: number): void {
+    this.finder.scale.set(k);
+  }
+  flash(): void {
+    this.flashT = 0;
+  }
+  private flashT = 9;
+
+  /** 撮った1枚（枠の中に写っていたもの）。画面の左下へ縮んで重なる */
+  print(cam: PhotoCam, look: PhotoLook, t: number, s: Spot, n: number): void {
+    const b = finderOf(this.W, this.H);
+    const w = look.frame.w * b.w;
+    const h = look.frame.h * b.h;
+    const p = camAt(cam, look, t);
+    const from = at(b, p);
+    const c = new Container();
+    const rim = 7;
+    const paper = new Graphics().roundRect(-w / 2 - rim, -h / 2 - rim, w + rim * 2, h + rim * 3.4, 5).fill(0xffffff).stroke({ color: 0x5b6d8f, width: 2.5, alpha: 0.5 });
+    const win = new Container();
+    const mask = new Graphics().rect(-w / 2, -h / 2, w, h).fill(0xffffff);
+    const y0 = (LINE.sea * this.H - this.cam.y) * this.cam.z + this.cam.sy - from.y;
+    const sky = new Graphics().rect(-w / 2, -h / 2, w, h).fill(0xa9ddfb);
+    if (y0 < h / 2) sky.rect(-w / 2, Math.max(-h / 2, y0), w, h).fill(0x86dbeb);
+    win.addChild(sky);
+    const m = this.mid(s);
+    const pic = new Sprite(s.body.texture);
+    pic.anchor.set(0.5, 0.5);
+    pic.width = s.w * this.cam.z;
+    pic.height = s.h * this.cam.z;
+    pic.tint = NEAR;
+    pic.position.set(m.x - from.x, m.y - from.y);
+    win.addChild(pic, mask);
+    win.mask = mask;
+    c.addChild(paper, win);
+    c.position.set(from.x, from.y);
+    this.prints.addChild(c);
+    const k = 66 / w;
+    this.shots.push({ c, t: 0, from, to: { x: 16 + (w * k) / 2 + n * 30, y: this.H * 0.625 - n * 5 }, k, rot: [-0.13, 0.03, 0.15][n % 3] });
+  }
+  private shots: { c: Container; t: number; from: Pt; to: Pt; k: number; rot: number }[] = [];
+  dropPrints(): void {
+    for (const s of this.shots) s.c.destroy({ children: true });
+    this.shots = [];
+  }
+  private stepPrints(dt: number, calm: boolean): void {
+    for (const s of this.shots) {
+      s.t += dt;
+      const p = calm ? 1 : ease(clamp((s.t - 0.16) / 0.42));
+      s.c.position.set(mix(s.from.x, s.to.x, p), mix(s.from.y, s.to.y, p) - Math.sin(p * Math.PI) * 26);
+      s.c.scale.set(mix(1, s.k, p));
+      s.c.rotation = s.rot * p;
+    }
+  }
+
+  /* ------------------------------------------------------------ 渦 → 名所 → 掲げる1枚 */
+
+  private swirl: { puffs: Sprite[]; at: Pt; r: number; a: number; to: number; gold: number; out: number } | null = null;
+  swirlOn(s: Spot): void {
+    const at0 = { x: s.x, y: s.foot - s.h * 0.5 };
+    const puffs = Array.from({ length: this.stage.lite() ? 9 : 14 }, () => puff(1, 0xffffff, 0));
+    this.hero.addChild(...puffs);
+    this.swirl = { puffs, at: at0, r: Math.max(s.w, s.h) * 0.62, a: 0, to: 1, gold: 0, out: 0 };
+  }
+  swirlGold(): void {
+    if (this.swirl) this.swirl.gold = 1;
+  }
+  swirlOut(): void {
+    if (this.swirl) this.swirl.out = 1e-4;
+  }
+  private stepSwirl(dt: number, calm: boolean): void {
+    const w = this.swirl;
+    if (!w) return;
+    w.a = Math.min(1, w.a + dt * 3.4);
+    if (w.out) w.out = Math.min(1, w.out + dt * 1.7);
+    if (w.out >= 1) {
+      for (const p of w.puffs) p.destroy();
+      this.swirl = null;
+      return;
+    }
+    const n = w.puffs.length;
+    w.puffs.forEach((p, i) => {
+      const inner = i % 3;
+      const a = (i / n) * TAU + (calm ? 0 : this.t * (2.6 - inner * 0.5) * (inner === 1 ? 1 : 1));
+      const e = w.out ? 1 + 2.4 * (1 - (1 - w.out) ** 2) : 1.35 - 0.35 * ease(w.a);
+      const r = w.r * (0.3 + inner * 0.33) * (calm ? 1 : e);
+      p.position.set(w.at.x + Math.cos(a) * r, w.at.y + Math.sin(a) * r * 0.72);
+      const R = w.r * (0.78 - inner * 0.1);
+      p.width = R * 2.1;
+      p.height = R * 1.5;
+      p.alpha = 0.96 * ease(w.a) * (1 - w.out);
+      p.tint = w.gold && i % 2 ? 0xffe39a : i % 4 ? 0xffffff : 0xe3edf8;
+    });
+  }
+
+  private reveal: { s: Sprite; rays: Graphics; glow: Sprite; h: number; t: number } | null = null;
+  /** 名所を、影の立っていた所に色つきで立たせる */
+  rise(s: Spot, tex: Texture | null, grand: boolean): void {
+    const rays = new Graphics();
+    const R = Math.max(s.w, s.h) * 1.5;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU;
+      rays.poly([0, 0, Math.cos(a - 0.1) * R, Math.sin(a - 0.1) * R, Math.cos(a + 0.1) * R, Math.sin(a + 0.1) * R]).fill({ color: grand ? 0xffdf7a : 0xffffff, alpha: grand ? 0.6 : 0.34 });
+    }
+    rays.position.set(s.x, s.foot - s.h * 0.55);
+    const glow = puff(R * 0.62, grand ? 0xffeaa8 : 0xffffff, 0.85);
+    glow.position.copyFrom(rays.position);
+    const b = new Sprite(tex ?? Texture.EMPTY);
+    b.anchor.set(0.5, 1);
+    b.position.set(s.x, s.foot + s.h * 0.04);
+    const want = Math.max(s.h * 1.05, s.w * 0.8);
+    const h = tex ? Math.min(want, (Math.max(s.w, s.h) * 1.3 * tex.height) / tex.width) : want;
+    this.hero.addChildAt(rays, 0);
+    this.hero.addChildAt(glow, 1);
+    this.hero.addChildAt(b, 2);
+    s.box.visible = false;
+    this.reveal = { s: b, rays, glow, h, t: 0 };
+  }
+  dropReveal(): void {
+    if (this.reveal) for (const x of [this.reveal.s, this.reveal.rays, this.reveal.glow]) x.destroy();
+    this.reveal = null;
+  }
+  private stepReveal(dt: number, calm: boolean): void {
+    const r = this.reveal;
+    if (!r) return;
+    r.t += dt;
+    const p = calm ? 1 : clamp(r.t / 0.5);
+    const th = r.s.texture === Texture.EMPTY ? 1 : r.s.texture.height;
+    const k = (r.h / th) * Math.max(0.05, pop(p));
+    r.s.scale.set(k * (1 + (1 - p) * 0.25), k);
+    r.s.alpha = clamp(r.t / 0.12);
+    r.rays.rotation = calm ? 0 : this.t * 0.35;
+    r.rays.alpha = clamp(r.t / 0.3) * 0.9;
+    r.glow.alpha = clamp(r.t / 0.3) * 0.85;
+  }
+
+  /** 掲げる1枚（名所の写真）。まん中の点で置く */
+  setCard(tex: Texture | null): void {
+    for (const x of this.card.removeChildren()) x.destroy({ children: true });
+    this.card.visible = !!tex;
+    if (!tex) return;
+    const w = 104;
+    const h = 84;
+    this.card.addChild(new Graphics().roundRect(-w / 2 - 7, -h / 2 - 7, w + 14, h + 25, 5).fill(0xffffff).stroke({ color: 0x4a2f1b, width: 2.5, alpha: 0.45 }));
+    this.card.addChild(new Graphics().rect(-w / 2, -h / 2, w, h).fill(0xaadffb).rect(-w / 2, h * 0.12, w, h * 0.38).fill(0x84d9e8));
+    const s = new Sprite(tex);
+    s.anchor.set(0.5, 1);
+    s.position.set(0, h * 0.46);
+    s.scale.set(Math.min((w * 0.94) / tex.width, (h * 0.88) / tex.height));
+    this.card.addChild(s);
+  }
+  cardAt(p: Pt, k: number, rot = 0): void {
+    this.card.position.set(p.x, p.y);
+    this.card.scale.set(k);
+    this.card.rotation = rot;
+  }
+
+  /* ------------------------------------------------------------ 画面を横切る霧（登る・降りる） */
+
+  private sweepV = 0;
+  /** 0 何も無い → 1 霧で埋まる → 2 上へ抜ける */
+  sweep(v: number): void {
+    this.sweepV = v;
+    this.sweepBox.visible = v > 0.001 && v < 1.999;
+  }
+  private stepSweep(): void {
+    if (!this.sweepBox.visible) return;
+    const { H } = this;
+    const v = this.sweepV;
+    const calm = this.stage.calm();
+    this.rows.forEach((s, r) => {
+      const home = H * (-0.2 + r * 0.2);
+      if (calm) {
+        s.y = home;
+        s.alpha = v < 1 ? v : 2 - v;
+        return;
+      }
+      const p = v < 1 ? ease(clamp(v * 1.5 - r * 0.02)) : ease(clamp((v - 1) * 1.35 - (5 - r) * 0.06));
+      /* 上へ登るので、霧は下から上がってくるのではなく、上から下へ流れる */
+      s.y = v < 1 ? mix(home - H * 1.25, home, p) : mix(home, home + H * 1.3, p);
+      s.alpha = v < 1 ? clamp(p * 1.6) : 1 - clamp((p - 0.55) / 0.45);
+      s.tilePosition.x += (r % 2 ? 1 : -1) * 0.7;
+    });
+  }
+
+  /* ------------------------------------------------------------ 毎フレーム */
+
+  /** 島の窓に貼りつける（画面の px で描けるように） */
+  place(): void {
+    if (this.root.destroyed) return;
+    const o = this.stage.toWorld({ x: 0, y: 0 });
+    this.root.position.set(o.x, o.y);
+    this.root.scale.set(1 / this.stage.scale());
+  }
+  /**
+   * @param held 輪が付いている影（薄れない）
+   */
+  step(dt: number, held: number | null): void {
+    if (this.root.destroyed) return;
+    const { stage } = this;
+    const lite = stage.lite();
+    const calm = stage.calm();
+    this.t += dt;
+    const size = stage.size();
+    if (Math.abs(size.w - this.W) > 1 || Math.abs(size.h - this.H) > 1) {
+      this.W = size.w;
+      this.H = size.h;
+      this.lensUp = false;
+      this.build();
+    }
+    this.place();
+    this.stepSweep();
+
+    const c = this.cam;
+    this.view.scale.set(c.z);
+    this.view.position.set(c.sx - c.x * c.z, c.sy - c.y * c.z);
+    /* 寄ると、岸と霧は手前へ流れて下がる */
+    const near = clamp((c.z - 1) / 1.2);
+    this.shore.y = near * this.H * 0.07;
+
+    this.murk += (this.murkTo - this.murk) * (calm ? 1 : 1 - Math.exp(-dt * 2.6));
+    for (const f of this.fogs) {
+      if (!lite) f.s.tilePosition.x += f.v * dt;
+      f.s.alpha = f.a;
+    }
+    this.thick.forEach((p, i) => {
+      p.alpha = this.murk * 0.92;
+      if (!lite) p.x += (i % 2 ? 7 : -5) * dt;
+    });
+
+    /* 1つずつ、薄れて、少し離れた所にまた現れる（見た目だけ） */
+    const turn = 6.5;
+    const who = this.spots.length > 3 ? Math.floor(this.t / turn) % this.spots.length : -1;
+    const ph = (this.t % turn) / turn;
+    this.spots.forEach((s, i) => {
+      s.born += dt;
+      const up = calm ? (s.born >= 0 ? 1 : 0) : ease(clamp(s.born / 1.1));
+      let veil = 1;
+      if (i === who && s.v.i !== held && !calm) veil = 1 - 0.82 * Math.sin(clamp((ph - 0.1) / 0.8) * Math.PI);
+      const want = s.to * veil * (1 - this.murk * 0.62);
+      s.a += (want - s.a) * (calm ? 1 : 1 - Math.exp(-dt * 5));
+      const seed = s.v.i * 1.7 + s.v.n;
+      const slow = calm ? 0 : 1;
+      const dir = s.v.i % 2 ? 1 : -1;
+      const drift = Math.sin(this.t * (0.16 + s.v.i * 0.03) + seed) * dir * this.W * 0.018 * slow;
+      const bob = Math.sin(this.t * 0.9 + seed) * 2 * slow;
+      const quake = s.shake && !calm ? Math.sin(this.t * 34) * s.shake * 5 : 0;
+      s.shake = Math.max(0, s.shake - dt * 1.9);
+      s.x = placeOf(s.v, this.W, this.H).x + drift;
+      const down = s.sink * s.h * 1.15 + (1 - up) * s.h * 0.35;
+      s.box.position.set(s.x, s.foot);
+      s.core.position.set(quake, bob + down);
+      s.core.skew.x = Math.sin(this.t * 1.3 + seed) * 0.018 * slow;
+      s.core.scale.set(1 - this.murk * 0.12);
+      const a = s.a * up * (1 - s.sink);
+      s.core.alpha = a * (s.v.y < 0.3 ? 0.88 : 0.95);
+      s.water.alpha = a * 0.2;
+      s.water.position.set(quake * 0.5, 1);
+      const rim = s.rimTo;
+      const cur = s.rim[0].alpha;
+      const next = calm ? rim * 0.9 : cur + (rim * 0.9 - cur) * (1 - Math.exp(-dt * 26));
+      for (const r of s.rim) r.alpha = next;
+      s.body.tint = blend(blend(FAR, NEAR, 0.25 + s.v.y * 0.75), 0x2c3a66, next * 0.7);
+      s.glow.alpha = Math.max(s.v.kira > 1 ? (0.55 + (lite ? 0 : 0.15 * Math.sin(this.t * 2.4))) * Math.max(up * (1 - s.sink), 0) * Math.max(0.6, veil) : 0, next * 0.8);
+      s.mist.forEach((m, j) => {
+        const want2 = s.mistTo * 0.88;
+        m.alpha += (want2 - m.alpha) * (calm ? 1 : 1 - Math.exp(-dt * 22));
+        const sw = lite ? 0 : Math.sin(this.t * 1.1 + j * 1.6) * s.w * 0.06;
+        m.position.set((j % 2 ? 0.26 : -0.26) * s.w * (1 + (1 - s.mistTo) * 0.7) + sw, -s.h * (0.24 + 0.24 * j * 0.85));
+      });
+      s.stars.forEach((g, j) => {
+        const v = lite ? (j % 2 ? 0.7 : 1) : Math.max(0, Math.sin(this.t * 3.1 + j * 1.9));
+        g.alpha = v * up * (1 - s.sink) * Math.max(0.55, this.murk ? 0.7 : 1);
+        g.scale.set((0.4 + 0.75 * v) * (s.w < 60 ? 0.85 : 1));
+      });
+    });
+
+    this.lamps.forEach((l, i) => {
+      const v = this.lampTo[i] ?? 0;
+      l.v += (v - l.v) * (calm ? 1 : 1 - Math.exp(-dt * 9));
+      l.on.alpha = l.v;
+      const f = lite ? 1 : 0.9 + 0.1 * Math.sin(this.t * 6 + i * 2);
+      l.halo.alpha = l.v > 0.9 ? 0.75 * f : l.v * 0.45;
+      l.hop = Math.max(0, l.hop - dt);
+      const h = l.hop && !calm ? Math.sin((l.hop / 0.5) * Math.PI * 4) * l.hop : 0;
+      l.on.rotation = l.off.rotation = h * 0.5;
+    });
+
+    this.flashT += dt;
+    this.flashG.clear();
+    if (this.flashT < 0.26) this.flashG.rect(0, 0, this.W, this.H).fill({ color: 0xffffff, alpha: (calm ? 0.35 : 0.9) * (1 - this.flashT / 0.26) ** 1.5 });
+    this.ring.t += dt;
+    this.drawAim(lite);
+    this.stepBits(dt, calm);
+    this.stepPrints(dt, calm);
+    this.stepSwirl(dt, calm);
+    this.stepReveal(dt, calm);
+
+    this.waves.clear();
+    if (this.root.visible && !lite)
+      for (let i = 0; i < 9; i++) {
+        const y = this.H * (0.45 + 0.026 * i);
+        const x = this.W * ((i * 0.377 + 0.1) % 1);
+        const a = 0.5 + 0.5 * Math.sin(this.t * 1.1 + i * 2);
+        this.waves.moveTo(x - 9 - i * 1.6, y).lineTo(x + 9 + i * 1.6, y).stroke({ color: 0xffffff, width: 1.6, alpha: 0.55 * a, cap: "round" });
+      }
+  }
+}
+
+/** 名所の予定地の柵と、小さな旗（まだ1つも建っていない島） */
+function fence(x: number, y: number, u: number): Graphics {
+  const g = new Graphics();
+  const w = 118 * u;
+  const h = 40 * u;
+  g.ellipse(x, y + 4 * u, w * 0.62, 14 * u).fill(0xe4eefa);
+  for (const row of [0, 1]) {
+    const yy = y - 16 * u + row * 22 * u;
+    g.moveTo(x - w / 2, yy - 16 * u).lineTo(x + w / 2, yy - 16 * u).stroke({ color: row ? 0x9a5b2c : 0x7d4720, width: 5 * u });
+    for (let i = 0; i < 5; i++) {
+      const px = x - w / 2 + (i * w) / 4;
+      g.roundRect(px - 4 * u, yy - h * 0.75, 8 * u, h * 0.86, 2 * u).fill(row ? 0xb46f38 : 0x8f5427);
+      g.ellipse(px, yy - h * 0.75, 5.5 * u, 3 * u).fill(0xffffff);
+    }
+  }
+  g.moveTo(x, y - 8 * u).lineTo(x, y - 82 * u).stroke({ color: 0x7d4720, width: 5 * u });
+  g.poly([x + 2 * u, y - 82 * u, x + 40 * u, y - 70 * u, x + 2 * u, y - 56 * u]).fill(0xe5483a);
+  return g;
+}

@@ -119,7 +119,6 @@ import Daily4 from "./screens/Daily4";
 import Bag4 from "./screens/Bag4";
 import Route4 from "./screens/Route4";
 import Eatery4 from "./screens/place/Eatery4";
-import Tower4 from "./screens/place/Tower4";
 import { petHouseOf, towerOf } from "./screens/place/fields4";
 import PetHouse4 from "./screens/place/PetHouse4";
 import EditRoom4 from "./screens/place/EditRoom4";
@@ -1689,11 +1688,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
           </Guard>
         );
       case "photo":
-        return (
-          <Guard name="名所写真家の塔" reset={v}>
-            <Tower4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
-          </Guard>
-        );
+        /* 板は無い。`openBoard` が塔への道を出し、塔の上の眺め（`world/photo/`）で遊ぶ（決定の記録 0125） */
+        return null;
       case "pet":
         return (
           <Guard name="ペットの家" reset={v}>

@@ -150,10 +150,11 @@ const LEGS = {
       { id: "goal:v4", x: 7, y: 8, focus: false },
     ];
     const view = {};
-    if (JSON.stringify(p.withPlays4(base, view)) !== JSON.stringify(base)) return "どの遊びもまだなのに、島の点が変わる";
-    if (p.hush4().length) return "どの遊びもまだなのに、台所が的から外れる";
-    for (const s of ["eat:tirana:1", "kitchen", "tower", "cook:1"]) if (p.ownerOf4(s)) return `まだの遊びが ${s} を受ける`;
-    for (const b of ["gourmet", "cook", "photo"]) if (p.playOf4(b)) return `まだの遊びが板 ${b} を受ける`;
+    const none = ["gourmet", "cook", "photo"].map((id) => ({ id, ready: false, spots: () => [], act: () => null, Layer: () => null }));
+    if (JSON.stringify(p.withPlays4(base, view, none)) !== JSON.stringify(base)) return "どの遊びもまだなのに、島の点が変わる";
+    if (p.hush4(none).length) return "どの遊びもまだなのに、台所が的から外れる";
+    for (const s of ["eat:tirana:1", "kitchen", "tower", "cook:1"]) if (p.ownerOf4(s, none)) return `まだの遊びが ${s} を受ける`;
+    for (const b of ["gourmet", "cook", "photo"]) if (p.playOf4(b, none)) return `まだの遊びが板 ${b} を受ける`;
     const kinds = { gourmet: ["eat:tirana:1", "gourmet:x"], cook: ["kitchen", "cook:2"], photo: ["tower", "photo:x"] };
     for (let bits = 1; bits < 8; bits++) {
       const list = ["gourmet", "cook", "photo"].map((id, i) => ({ id, ready: !!((bits >> i) & 1), spots: () => (id === "photo" ? [{ id: "tower", x: 9, y: 9, focus: true }] : [{ id: `${id}:x`, x: 0, y: 0, focus: true }]), act: () => null, Layer: () => null }));

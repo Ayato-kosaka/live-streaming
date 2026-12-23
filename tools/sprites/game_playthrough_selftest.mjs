@@ -305,8 +305,8 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
   ok(placeMove(ask({ phase: "review" }))?.kind === "next" && placeMove({ place: "diner", phase: "finish" })?.kind === "next", "答え合わせと「ぜんぶの問題に答えたよ」は下のボタン（つぎの問題・けっかを見る）");
   ok(placeMove({ place: "diner", phase: "done" })?.kind === "close", "食べ終えたカードが出たら板を閉じる（物語とデイリーは食べ終えた時点で進む。V-C05-4）");
   ok(placeMove({ place: "diner", phase: null }) === null && placeMove({ place: "kitchen" }) === null && placeMove(null) === null, "対照: 席を選ぶ段・ほかの施設は受け持たない（金のボタンの押しかたのまま）");
-  ok(placeMove({ place: "tower", shutter: "on" })?.kind === "shoot" && placeMove({ place: "tower", shutter: "off" })?.kind === "wait" && placeMove({ place: "tower", done: true })?.kind === "close" && placeMove({ place: "tower", shutter: null }) === null,
-    "塔: シャッターが押せれば撮る・撮った直後は待つ・撮れた写真のカードで閉じる・のぞく前は受け持たない");
+  ok(placeMove({ place: "tower", shutter: "on" })?.kind === "shoot" && placeMove({ place: "tower", shutter: "off" })?.kind === "wait" && placeMove({ place: "tower", done: true })?.kind === "close" && placeMove({ place: "tower", phase: "climb", shutter: "off" })?.kind === "wait",
+    "塔: 「撮る」が出ていれば押す・登る途中と霧が割れるあいだは待つ・1回撮り終えて影の前に戻ったら降りる");
   /* 長い回 2026-12-16 の止まり: 問いの画面で金のボタン（ヒント・こたえる）を2回押して板を閉じた。施設の画面の中の手を先に見る */
   const tour = readFileSync(join(here, "game_tour.mjs"), "utf8");
   const pmAt = tour.indexOf("const pm = placeMove(ps);");
@@ -321,8 +321,8 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
    */
   const tiredDiner = { place: "diner", phase: null, tired: true, q: null, hint: null, hintButton: false, opts: [] };
   ok(placeMove(tiredDiner)?.kind === "rest", "スタミナで断られた料理通りの店: 板を閉じ、そばの休む場所で休んでから戻る（長い回 2026-12-16 の第5話の止まり）");
-  ok(placeMove({ place: "tower", tired: true, done: false, shutter: null })?.kind === "rest", "スタミナで断られた塔（のぞく前）: 同じく休む場所で休んでから戻る");
-  ok(placeMove({ ...tiredDiner, tired: false }) === null && placeMove({ place: "tower", tired: false, shutter: null }) === null, "対照: 断られていなければ、席を選ぶ段・のぞく前は受け持たない（入る・撮るは金のボタンの押しかたのまま）");
+  ok(placeMove({ place: "tower", tired: true, done: false, shutter: null })?.kind === "rest", "スタミナで断られた塔（影の前）: 同じく休む場所で休んでから戻る");
+  ok(placeMove({ ...tiredDiner, tired: false }) === null && placeMove({ place: "tower", tired: false, shutter: "on" })?.kind === "shoot", "対照: 断られていなければ、塔は撮り、席を選ぶ段は受け持たない（入る・撮るは金のボタンの押しかたのまま）");
   ok(placeMove({ place: "kitchen", tired: true }) === null, "対照: 休みに行くのは入る・撮るでスタミナを使う店と塔だけ（ほかの施設は受け持たない）");
   /* 画面の断りの1行と、読み手の字がそろっているか（画面の字が替わったら、読み手が気づけずにまた止まる） */
   for (const f of ["Eatery4.tsx", "Tower4.tsx"]) {

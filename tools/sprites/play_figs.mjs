@@ -171,7 +171,7 @@ export const FIGS = [
   { id: "travel", device: "phone", state: "life", do: [["board", "travel"], ["wait", 1200], ["shot"]] },
   { id: "cook", device: "phone", state: "life", do: [["board", "cook"], ["wait", 1200], ["shot"]] },
   { id: "gourmet", device: "phone", state: "life", do: [["board", "gourmet"], ["wait", 1800], ["shot"]] },
-  { id: "photo", device: "phone", state: "life", do: [["board", "photo"], ["wait", 1200], ["shot"]] },
+  { id: "photo", device: "phone", state: "life", do: [["near", "tower"], ["wait", 1500], ["press", "展望の塔にのぼる"], ["waitFor", '.ph4[data-phase="aim"]'], ["wait", 2500], ["shot"]] },
   { id: "pet", device: "phone", state: "life", do: [["board", "pet"], ["wait", 1200], ["shot"]] },
   { id: "daily", device: "phone", state: "life", do: [["board", "daily"], ["wait", 1200], ["shot"]] },
   /*

@@ -13,6 +13,7 @@
 
 import type { View4 } from "../../api4";
 import type { PhotoCam, PhotoLook } from "../../photoCam";
+import type { Shade4 } from "../../world/photo/geo";
 
 /* ================================================================ 美食家（飲食店） */
 
@@ -83,7 +84,10 @@ export type Tower4View = {
   pool?: number;
   /** まだ撮れない、建った名所の布の様子（`photo.ts` の `veilsOf4`。布を外すと物語。決定の記録 0092・V-F01-1） */
   veils?: { id: string; state: "veil" | "story" }[];
-  chances: { free: number; size: number; nextAt: number | null };
+  /** 霧の中に漂う影（撮っている影は入っていない。何の名所かは言わない。`photo.ts` の `ShadeView4`） */
+  shades?: Shade4[];
+  /** `backs` は使った機会が戻る時刻（早い順）、`everyMs` は1つが戻るまでの長さ */
+  chances: { free: number; size: number; nextAt: number | null; backs?: number[]; everyMs?: number };
   /** オーディオガイドの残り（機会が途切れない回数） */
   guide: number;
   playsLeft: number;
@@ -91,6 +95,8 @@ export type Tower4View = {
   play: {
     id: string;
     size: number;
+    /** 選んだ影（影を選べる前に始めた1回には無い） */
+    shade?: Shade4 | null;
     total: number;
     cam: PhotoCam;
     shots: { i: number; t: number; star: number | null }[];
@@ -101,7 +107,7 @@ export type Tower4View = {
 export type Shot4 = {
   star: number;
   first: boolean;
-  landmark: { id: string; name: string; date: string; memory: string; photo: string; card: boolean } | null;
+  landmark: { id: string; name: string; date: string; memory: string; photo: string; card: boolean; rarity?: "common" | "uncommon" | "rare" } | null;
 };
 
 export const towerOf = (v: View4) => (v as View4 & { photo?: Tower4View }).photo;
