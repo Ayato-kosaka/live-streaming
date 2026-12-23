@@ -76,14 +76,6 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
   const apiRef = useRef(api);
   apiRef.current = api;
 
-  /* 次の1本が仕上がる時刻に、読み直す */
-  const due = e?.busy.length ? Math.min(...e.busy.map((b) => b.endsAt)) : null;
-  useEffect(() => {
-    if (!due) return;
-    const timer = window.setTimeout(() => void apiRef.current.me(), Math.min(30 * 60_000, Math.max(1000, due - now4() + 500)));
-    return () => window.clearTimeout(timer);
-  }, [due]);
-
   /* 島の「動画を受け取る」で入ったら、同じボタンをもう一度押させず、そのまま受け取る */
   const takeNow = useRef(() => {});
   useEffect(() => {

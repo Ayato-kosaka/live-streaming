@@ -151,7 +151,8 @@ const CASES = {
   }},
   energy: {part: "pet", make(s, env) {
     s.pets = ["kuro"];
-    s.petState = {kuro: {bond: 0, energy: 3, energyAt: T0 - 1000, full: 0, fullAt: T0, care: {}, tricks: {}}};
+    /* 元気は、押せるようになる点（遊ぶ・芸）と5点ごとの切れ目で読み直す。1点ごとは NX-rate が止める */
+    s.petState = {kuro: {bond: 0, energy: env.K["K-17"].play - 1, energyAt: T0 - 1000, full: 0, fullAt: T0, care: {}, tricks: {}}};
     return T0 - 1000 + env.K["K-17"].secPerPoint * 1000;
   }},
   full: {part: "pet", make(s, env) {
@@ -206,6 +207,27 @@ const checks = [
       "trip-2": {city: "sofia", ride: "walk", startedAt: T0 - MIN, endsAt: T0 + 30 * MIN, seed: 1}};
     return view(env, s, T0).nextAt === T0 + 30 * MIN || "早いほうの旅を言わない";
   }},
+  {name: "NX-rate", run(env) {
+    /* 1人が1時間、画面を開いたままにしたときの `GET /me` の回数（画面は `nextAt` の0.5秒あとに読む。`next4.ts`）。
+       スタミナを使ったばかりで、旅・編集・席・撮影・ペット2匹が動いている、いちばん多い人 */
+    const s = base(env);
+    s.stamina = {v: 3, at: T0 - 1000};
+    s.pets = ["kuro", "shiro"];
+    s.petState = Object.fromEntries(s.pets.map((id, i) => [id, {bond: 0, energy: 3, energyAt: T0 - 1000 - i * 37_000, full: 80, fullAt: T0 - i * 51_000, care: {}, tricks: {}}]));
+    s.trips = {"trip-1": {city: "sofia", ride: "walk", startedAt: T0 - MIN, endsAt: T0 + 20 * MIN, seed: 1}};
+    s.edit = {queue: [], lanes: {"lane-1": {key: "f:charles-bridge:3", startedAt: T0, endsAt: T0 + 25 * MIN}}, done: []};
+    (s.local[W.island] ??= {}).shots = {0: T0 - MIN};
+    let now = T0;
+    let n = 0;
+    for (;;) {
+      const at = view(env, s, now).nextAt;
+      now += Math.min(30 * MIN, Math.max(1000, (at ?? Infinity) - now + 500));
+      if (now > T0 + 60 * MIN) break;
+      n++;
+    }
+    run1.rate = n;
+    return n <= 45 || `1時間に ${n} 回読む（45回まで。スタミナだけで24回）`;
+  }},
   {name: "NX-places", run(env) {
     const src = readFileSync(join(REPO, "site/components/game/v4/district.ts"), "utf8");
     const line = /export const PLACE_IDS4[^=]*= (\[[^\]]*\]);/.exec(src);
@@ -252,6 +274,8 @@ const breaks = {
     patches: {"game/v4/day": [["/ 86400000) + 1) * 86400000", "/ 86400000) + 2) * 86400000"]]}},
   last: {why: "先に見つけた時刻を言い、早いほうを選ばない", red: ["NX-soonest"],
     patches: {"game/v4/parts/travel": [["next: (s, c) => (0, cooldown_1.soonest4)(", "next: (s, c) => (([x]) => x !== null && x !== void 0 ? x : null)("]]}},
+  eachpoint: {why: "ペットの元気を、1点戻るたびに読み直させる（直す前の数え）", red: ["NX-rate"],
+    patches: {"game/v4/pet": [["(aim - v - 1) * step", "0"]]}},
   onlyeat: {why: "編集所を、美食家だけの施設にする（直す前）", red: ["NX-places"],
     patches: {"game/v4/places4": [["edit: [\"gourmet\", \"photo\"]", "edit: [\"gourmet\"]"]]}},
   norow: {why: "断りの理由の表から、操作を1行抜く", red: ["NX-ops"],

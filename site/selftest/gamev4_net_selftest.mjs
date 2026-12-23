@@ -60,8 +60,8 @@ const CONTROLS = [
   ["lookclick", "hud", "GameLive.tsx", '        className="gi-look"\n        {...lookPress}', '        className="gi-look"\n        onClick={() => setWant("far")}'],
   ["blink", "notice", "noticeMs.ts", "const PER_CHAR = 110;", "const PER_CHAR = 0;"],
   ["memwait", "mem", "v4/story/Layer4.tsx", 'if (shown?.kind === "memory") memRead(shown.st);', 'if (shown?.kind === "memory") void step(shown.st);'],
-  ["yesterday", "day", "next4.ts", ", dayEnd4(v.day)]", "]"],
-  ["onceonly", "day", "v4/Isle4.tsx", "}, [view, turnAt, reload]);", "}, [turnAt, reload]);"],
+  ["yesterday", "day", "next4.ts", "? v.nextAt : null", "? null : null"],
+  ["onceonly", "day", "next4.ts", "}, [view, due]);", "}, [due]);"],
   ["twobuy", "lost", "lost4.ts", "? x.op : fresh();", "? fresh() : fresh();"],
   ["hasty", "lost", "lost4.ts", "now - x.done < LANDED_HOLD_MS", "false"],
   ["plustwo", "lost", "v4/Isle4.tsx", "settledRef.current(fresh ? prev : r.me, r.me, x)", "settledRef.current(prev, r.me, x)"],
@@ -88,7 +88,7 @@ function compile(src) {
   /* フックは部品の外で呼べないので、`useRef` だけの偽の React を渡す */
   mkdirSync(join(work, "out"), { recursive: true });
   writeFileSync(join(work, "out", "react-stub.js"), "exports.useRef=(v)=>({current:v});exports.useEffect=()=>{};exports.useState=(v)=>[v,()=>{}];");
-  for (const n of ["press4.js", "again4.js"]) {
+  for (const n of ["press4.js", "again4.js", "next4.js"]) {
     const p = join(work, "out", n);
     writeFileSync(p, readFileSync(p, "utf8").replace('require("react")', 'require("./react-stub.js")'));
   }
@@ -275,16 +275,17 @@ async function run(src) {
       ok("tower", /\.tw4-frame\.is-ghost\.is-held \{ animation: none; \}/.test(src["tower4.css"]) && src["Tower4.tsx"].includes('snap.star === undefined ? "tw4-frame is-ghost is-held"'), "答えを待つあいだに止めた枠が薄れて、枠が1つも無くなる");
     }
     {
-      const { nextChange4, dayEnd4, waitChange4 } = c.m("next4.js");
+      const { nextChange4, waitChange4 } = c.m("next4.js");
       const kv = (await import("../../tools/game/v4sim/k.mjs")).cloneK()["K-76"].value.hourJst;
       const end = Date.UTC(2026, 11, 14, 15 + kv, 0, 0);
       const full = { day: "2026-12-14", stamina: { v: 5, max: 5, nextAt: null }, gather: { waiting: { pick: { n: 0, nextAt: null }, shake: { n: 0, nextAt: null } } } };
-      ok("day", nextChange4(full) === end, "スタミナが満タンの人は、日が替わっても読み直さない");
-      ok("day", nextChange4({ ...full, stamina: { v: 1, max: 5, nextAt: end - 60_000 } }) === end - 60_000, "先に戻るスタミナの時刻で読み直さない");
-      ok("day", nextChange4({}) === null && dayEnd4("きょう") === null, "日付の読めない答えで投げる");
+      /* 日の切れ目・スタミナ・採集などのいちばん早い時刻は、口が `nextAt` で言う（`functions/selftest/game_v4_next_selftest.mjs`） */
+      ok("day", nextChange4({ ...full, nextAt: end }) === end, "口が言った次の時刻（日の切れ目）で読み直さない");
+      ok("day", nextChange4({ ...full, nextAt: end - 60_000 }) === end - 60_000, "先に戻るスタミナの時刻で読み直さない");
+      ok("day", nextChange4({}) === null && nextChange4(null) === null && waitChange4(null, end) === 1_800_000, "次の時刻の無い答えで投げるか、30分で読み直さない");
       ok("day", waitChange4(end, end - 7_200_000) === 1_800_000 && waitChange4(end, end - 200) >= 700 && waitChange4(end, end + 60_000) >= 10_000, "待つ長さが、30分より長いか、替わったあとに続けて叩く");
       const isle = src["v4/Isle4.tsx"];
-      ok("day", isle.includes("[view, turnAt, reload]"), "読み直しても次の時刻が同じだと、時計を掛け直さない（30分で1度読んで終わる）");
+      ok("day", src["next4.ts"].includes("[view, due]") && isle.includes("useNext4(view, reload, sheet)"), "読み直しても次の時刻が同じだと、時計を掛け直さない（30分で1度読んで終わる）");
       ok("day", isle.includes("dayWas.current !== view.day") && isle.includes("text: NEW_DAY4"), "日が替わったことを知らせない");
     }
     {

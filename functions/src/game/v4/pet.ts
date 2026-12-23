@@ -531,8 +531,31 @@ export function feedable(s: Life4, key: string): boolean {
   return !!d && !!r && r.pet && s.dex?.[`d:${d.dish}`] !== undefined;
 }
 
+/** 元気の量を読み直す刻み（点）。1点ごと（90秒）に読むと、画面を開いているだけで1時間に60回を超える */
+const ENERGY_STEP = 5;
+
 /**
- * ペットの欄が次に替わる時刻: 元気が1つ戻る・世話がまたできる・満腹度が1つ減る（機嫌の線も1皿ぶんの空きも、
+ * 元気を次に読み直す時刻。元気を使う世話（遊ぶ・芸）ができるところまで戻る時（灰色のボタンが押せるようになる）は
+ * ちょうど、量だけが増えるあいだは、どの子も同じ刻みの切れ目（子が増えても、読む回数は増えない）。
+ * @param {PetState4 | undefined} p その子の記録
+ * @param {number} now いま
+ * @return {number | null} 時刻（満ちていれば null）
+ */
+function energyNextAt(p: PetState4 | undefined, now: number): number | null {
+  const m = {v: p?.energy, at: p?.energyAt};
+  const next = meterNextAt(m, energyRule(), now);
+  if (next === null) return null;
+  const v = Math.floor(meterRead(m, energyRule(), now).v);
+  const k = K["K-17"];
+  const step = k.secPerPoint * 1000;
+  const aim = Math.min(...[k.play, k.trick, k.max].filter((x) => x > v));
+  const grid = ENERGY_STEP * step;
+  return Math.min(next + (aim - v - 1) * step,
+    (Math.floor(now / grid) + 1) * grid);
+}
+
+/**
+ * ペットの欄が次に替わる時刻: 元気が押せるところまで戻る（`energyNextAt`）・世話がまたできる・満腹度が1つ減る（機嫌の線も1皿ぶんの空きも、
  * 満腹度の1つの替わり目で変わる）。
  * @param {Life4} s 書類
  * @param {number} now いま
@@ -549,7 +572,7 @@ export function petsNextAt4(s: Life4, now: number): number | null {
     const less = full > 0 ?
       Math.floor(now + (full - Math.floor(full)) * perPoint) + 1 : null;
     return [
-      meterNextAt({v: p?.energy, at: p?.energyAt}, energyRule(), now),
+      energyNextAt(p, now),
       less,
       ...TIMED_CARES4.map((kind) =>
         now + slotWait(p?.care?.[kind], recoverMs("care", kind), now)),

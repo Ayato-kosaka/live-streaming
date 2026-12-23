@@ -128,8 +128,9 @@ import Tower4 from "./screens/place/Tower4";
 import { eateryOf, petHouseOf, towerOf } from "./screens/place/fields4";
 import PetHouse4 from "./screens/place/PetHouse4";
 import EditRoom4 from "./screens/place/EditRoom4";
-import { LANDED4, MISSED4, NEW_DAY4, replyOf4, why4 } from "./screens/reply4";
-import { dayEnd4, nextChange4, waitChange4 } from "./next4";
+import { LANDED4, MISSED4, NEW_DAY4, replyOf4 } from "./screens/reply4";
+import { why4, whyLoad4, type Op4 } from "./why4";
+import { useNext4 } from "./next4";
 import { useNotices4 } from "./ui/notice";
 import { useLayer4, useStage4 } from "./ui/layer4";
 import { Lines4 } from "./ui/line4";
@@ -238,8 +239,6 @@ const HOBBY_SPOT: Readonly<Record<string, Hobby4>> = { kitchen: "cook", petshop:
 /** 布をかぶった名所の立つ点に「着いた」とみる近さ（縦は 1.4 倍に縮めて測る。遊び場の近さ `REACH` に、立つ点が区画の際にあって届き切らない分を足す） */
 const VEIL_NEAR = REACH * 1.4;
 
-/** 断りの1行（遊ぶ人の言葉。`screens/reply4.ts`） */
-const whyOf = why4;
 
 /** `key` は、その遊び場を口へ送っている途中かを見分ける鍵（`flightOf4`）。口を使わないボタン（店に入る・話す）には無い */
 /** 決めるボタンの中身が替わってから、押しを読むまで（ミリ秒。人が替わったのに気づくまで） */
@@ -516,27 +515,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     };
   }, [retry, reload]);
 
-  /* ポイントやスタミナが戻る時刻に読み直す（欄が無くても投げない） */
-  const turnAt = view ? nextChange4(view) : null;
-  /* 読み直しても次の時刻が同じことがある（日の切れ目だけを待つあいだ）。くらしが替わるたびに数え直す */
-  useEffect(() => {
-    if (!turnAt) return;
-    const timer = window.setTimeout(() => void reload(), waitChange4(turnAt, now4()));
-    return () => window.clearTimeout(timer);
-  }, [view, turnAt, reload]);
-  /* 端末が眠っていたあいだは、上の時計が進まない。画面を開いたときに日が替わっていれば、読み直す */
-  const dayEnd = dayEnd4(view?.day);
-  useEffect(() => {
-    if (sheet && dayEnd && now4() > dayEnd) void reload();
-  }, [sheet, dayEnd, reload]);
-  /* 画面に戻ってきたら読み直す */
-  useEffect(() => {
-    const onShow = () => {
-      if (document.visibilityState === "visible") void reload();
-    };
-    document.addEventListener("visibilitychange", onShow);
-    return () => document.removeEventListener("visibilitychange", onShow);
-  }, [reload]);
+  /* 何かが替わる時刻と、画面に戻ってきたときに読み直す（口の `view.nextAt`） */
+  useNext4(view, reload, sheet);
 
   /**
    * 行動への返事（VU-45）。品を手に入れた・経験値・デイリー依頼の達成・レベルが上がった。操作の答えを受け取った所
@@ -544,9 +524,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
    */
   const { push: pushNotice, celebrate } = notices;
   const reply = useCallback(
-    (prev: View4 | null, r: Res4) => {
+    (prev: View4 | null, r: Res4, lost = false) => {
       if (!r.ok) return;
-      const out = replyOf4(prev, r.me, r.got);
+      const out = replyOf4(prev, r.me, r.got, lost);
       out.gains.forEach(celebrate);
       out.notices.forEach(pushNotice);
       /* 自分がしたことを、あとで住人が話す（`words/`。旅から帰った・初めての料理・こがした） */
@@ -573,7 +553,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
    * `quiet` のときは断りの字を出さない（物語の操作の断りは物語の層が自分の言い方で出す。`slot4.ts` の `send`）
    */
   const take = useCallback(
-    (r: Res4, quiet = false) => {
+    (r: Res4, op: Op4, quiet = false) => {
       let line: string | null;
       let bad = false;
       if (r.ok) {
@@ -581,7 +561,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         line = boostLine(r.got);
       } else {
         if (quiet || r.why === "signin") return;
-        line = whyOf(r.why);
+        line = why4(op, r.why);
         bad = true;
         emit({ id: "deny" });
       }
@@ -602,8 +582,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     if (!x.got) return pushNotice({ text: MISSED4 });
     const r: Res4 = { ok: true, me, got: x.got };
     pushNotice({ text: LANDED4 });
-    take(r);
-    reply(prev, r);
+    take(r, x.body.type as Op4);
+    reply(prev, r, true);
   };
   const leaveFor = useCallback((prev: View4 | null, r: Res4) => {
     if (!r.ok || sheetRef.current?.kind !== "board") return;
@@ -630,7 +610,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
               return before(a);
             }),
         );
-        take(r, storyOp4(body.type));
+        take(r, body.type as Op4, storyOp4(body.type));
         reply(prev, r);
         leaveFor(was, r);
         return r;
@@ -1607,7 +1587,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /** くらしが読めていないときの板の中身（ひとりでに読み直しているので、つながればそのまま開く） */
   const waitBody = why && !asking ? (
     <>
-      <p className="lv4-msg">{NO_RETRY.has(why) ? whyOf(why) : "電波が弱いようです。つながったら、このまま開きます。"}</p>
+      <p className="lv4-msg">{NO_RETRY.has(why) ? whyLoad4(why) : "電波が弱いようです。つながったら、このまま開きます。"}</p>
       {NO_RETRY.has(why) ? null : (
         <button type="button" className="u4-btn p4-again" onClick={() => void askMe()}>
           もう一度
@@ -1929,7 +1909,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       )}
       {waitMe && !toast && bare && (
         <div className="play-band is-say is-wait" role="status">
-          <p>{asking || !why ? LINKING : NO_RETRY.has(why) ? whyOf(why) : "つながるのを待っています"}</p>
+          <p>{asking || !why ? LINKING : NO_RETRY.has(why) ? whyLoad4(why) : "つながるのを待っています"}</p>
           {why && !NO_RETRY.has(why) ? (
             <button type="button" className="play-band-go" disabled={asking} {...askPress}>
               もう一度
