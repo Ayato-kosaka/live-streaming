@@ -148,13 +148,13 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
   function table(): Hud {
     var t: Hud = {};
     if (phone) {
-      t.logo = H < 560 ? [0, 0, 140, 79] : [0, 0, 250, 131];
+      t.logo = H < 560 ? [0, 0, 140, 74] : [0, 0, 250, 122];
       if (H >= 640) t.say = [0, 122, 262, 178];
       /* 全景には時計（メニュー）も今日の島も無い（G-129・記録 #362）。ほかの島は右上の角、島を歩くは下のまん中 */
       t.islandMap = [W - 72, 0, W, 85];
       t.walk = [W / 2 - 116, H - 100, W / 2 + 116, H - 36];
     } else {
-      t.logo = H < 640 ? [0, 0, 156, 88] : [0, 0, 300, 156];
+      t.logo = H < 640 ? [0, 0, 156, 82] : [0, 0, 300, 146];
       if (H >= 640) t.say = [0, 146, 334, 218];
       t.islandMap = [W - 88, 0, W, 87];
       /* 島を歩くは広い枠でも下のまん中（記録 #362）。`gameisle.css` の広い枠の `.gi-walk` と同じ箱 */

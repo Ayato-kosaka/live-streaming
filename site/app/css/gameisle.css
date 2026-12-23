@@ -122,6 +122,22 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   touch-action: manipulation;
   outline: none;
 }
+/*
+ * 全景の枠の下ぎわに、島の海と同じ色の波をかぶせる。島の南の岸は枠より下まで続くので、枠のふちで雪の地面・砂浜・木が
+ * まっすぐ断ち切られて見えた（レビュー 2026-12-22）。波の下の続きは `home.css` の砂の帯の水（同じ色）。押せる面の邪魔をしない
+ */
+.hero .gi-frame:not([data-full])::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  height: 44px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='312' height='44' viewBox='0 0 312 44'%3E%3Cpath d='M0 44V11C26 11 38 3 70 3S118 16 156 16 208 6 240 6 288 11 312 11V44Z' fill='%23fff' fill-opacity='.92'/%3E%3Cpath d='M0 44V17C26 17 38 9 70 9S118 22 156 22 208 12 240 12 288 17 312 17V44Z' fill='%236fcbdf'/%3E%3Cpath d='M0 44V25C26 25 38 18 70 18S118 30 156 30 208 21 240 21 288 25 312 25V44Z' fill='%2339a8c7'/%3E%3C/svg%3E") 50% 100% / 312px 44px repeat-x;
+}
+.hero .gi-frame[data-view="near"]::after { display: none; }
 /* 近景は全画面で、払いもピンチも島が持つ（上の `[data-full]`） */
 /* 焦点の輪は、キーボードで動いている人にだけ見せる（`GameLive` が Tab で `<html data-gi-keys>` を付け、押したら外す）。
    会話や板を閉じると焦点を島の面へ戻すので、`:focus-visible` だけだと、指で遊ぶ画面のふちに白い枠が出た */
