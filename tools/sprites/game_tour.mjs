@@ -1001,11 +1001,11 @@ export const SCENES = [
   },
   {
     id: "trip-skip", label: "旅：発つ場面を押して飛ばす", accept: "#1966", states: ["trip-more"], fresh: true,
-    do: [["board", "travel"], ["wait", 1200], ["shot", "01-arrived"], ["click", 'button.u4-btn:has-text("荷物を受け取る")'], ["waitFor", ".st4-got"], ["wait", 1200], ["shot", "02-open"], ["click", ".st4-got button.u4-btn"], ["wait", 900], ["click", 'button.u4-btn:has-text("荷物を受け取る")'], ["waitFor", ".st4-got"], ["wait", 1200], ["shot", "03-rare"], ["click", ".st4-got button.u4-btn"], ["wait", 900], ["shot", "04-empty"], ["click", 'button.u4-btn:has-text("出発")'], ["waitFor", ".dp"], ["wait", 450], ["click", ".dp-skip"], ["gone", ".dp"], ["wait", 700], ["shot", "05-back"], ["wait", 3500], ["shot", "06-home"]],
+    do: [["board", "travel"], ["wait", 1200], ["shot", "01-arrived"], ["click", 'button.u4-btn:has-text("荷物を受け取る")'], ["waitFor", ".st4-got"], ["wait", 1200], ["shot", "02-open"], ["click", ".st4-got button.u4-btn"], ["wait", 900], ["click", 'button.u4-btn:has-text("荷物を受け取る")'], ["waitFor", ".st4-got"], ["wait", 1200], ["shot", "03-rare"], ["click", ".st4-got button.u4-btn"], ["wait", 900], ["shot", "04-empty"], ["click", 'button.u4-btn:has-text("出発")'], ["waitFor", ".dp"], ["wait", 450], ["hit", ".dp-skip"], ["gone", ".dp"], ["wait", 700], ["shot", "05-back"], ["wait", 3500], ["shot", "06-home"]],
   },
   {
     id: "trip-first-parcel", label: "旅：はじめての荷物（受け取ると思い出の場面が開く）", accept: "#1966", states: ["trip-home"], fresh: true,
-    do: [["near", "busstop"], ["wait", 1200], ["shot", "01-door"], ["press", "荷物を受け取る"], ["wait", 1200], ["click", 'button.u4-btn:has-text("荷物を受け取る")'], ["waitFor", ".st4-got"], ["wait", 1200], ["shot", "02-open"], ["click", ".st4-got button.u4-btn"], ["memory"], ["wait", 900], ["shot", "03-memory"]],
+    do: [["near", "busstop"], ["wait", 1200], ["shot", "01-door"], ["press", "荷物を受け取る"], ["waitFor", ".st4-got"], ["wait", 1200], ["shot", "02-open"], ["click", ".st4-got button.u4-btn"], ["memory"], ["wait", 900], ["shot", "03-memory"]],
   },
 ];
 
@@ -2022,6 +2022,16 @@ async function op(t, [name0, ...args]) {
         const el = await page.waitForSelector(args[0], { state: "visible", timeout: 8000 }).catch(() => null);
         if (!el) throw new Missing(`「${args[0]}」が出ない`);
         await el.click();
+        return sleep(400);
+      }
+      case "hit": {
+        /* 動いている場面の中のボタンを、止まるのを待たずに押す（`click` は止まるのを待つので、押す前に場面が終わって「外れた」で落ちた） */
+        const ok = await page.evaluate((q) => {
+          const el = document.querySelector(q);
+          if (el instanceof HTMLElement) el.click();
+          return !!el;
+        }, args[0]);
+        if (!ok) throw new Missing(`「${args[0]}」が出ない`);
         return sleep(400);
       }
       case "followRun":
@@ -4759,6 +4769,11 @@ async function textPlay(t, route) {
         }
       }
       /* 乗り場: 行き先を受け取ったあと、その街へ旅に出る・荷物が届いたら受け取る */
+      /* 島の「荷物を受け取る」で入ると、そのまま荷物が開く（中でもう一度は押さない） */
+      if (want?.kind === "trip" && want.sent && !want.taken && sh.buttons.some((b) => b.text.includes("持ち物に入れた"))) {
+        want.taken = true;
+        did("乗り場で旅の荷物を受け取る");
+      }
       if (sh.title === "乗り場" && want?.kind === "trip" && want.story && (server.last()?.story?.done ?? []).includes(want.story)) {
         const take = sh.buttons.find((b) => !b.off && b.text.includes("受け取る"));
         if (take && want.sent) {

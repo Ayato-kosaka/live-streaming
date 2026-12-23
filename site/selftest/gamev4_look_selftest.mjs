@@ -82,6 +82,7 @@ const BREAKS = [
   ["foot", "plots", "scene", "if (freeFoot(id, bare)) gridDirty = true;", ""],
   ["three", "plots", "shape", "|| p.id === building]))", "|| isPlaced(isle, p.id)]))"],
   ["gain", "gain", "notice", "const quiet = !may.gain;", "const quiet = false;"],
+  ["gainwalk", "gain", "notice", '<Modal4 kind="gain" but={{ walk: false }} />', '<Modal4 kind="gain" />'],
   ["nohud", "gain", "isle", "hidden={!may.hud}", "hidden={false}"],
   ["walk", "folk", "scene", "const ok = (free || roomy(nx, ny, me.x, me.y)) && ", "const ok = true && "],
   ["leave", "folk", "scene", "if (f === folkNear && !f.keeper && footDist(f.x, f.y, me.x, me.y) >= BODY_GAP) {", "if (false) {"],
@@ -159,6 +160,7 @@ function check(src, hud) {
     const n = bare(src.notice);
     if (!n.includes("const { may, board: front } = useStage4();")) return "知らせの部品が、前に出ている層を読んでいない";
     if (!n.includes("const quiet = !may.gain;") || !n.includes("const gain = quiet ? undefined : gains[0];")) return "待たせているあいだも祝いを出す";
+    if (!n.includes('<Modal4 kind="gain" but={{ walk: false }} />')) return "増えたもののカードを読んでいるあいだも、後ろで歩き続ける";
     if (!isle.includes("hidden={!may.hud}")) return "島の画面が、会話・全画面のあいだも HUD を出す";
     return true;
   })();

@@ -136,7 +136,8 @@ function GainCard({ gain, onClose }: { gain: Gain4; onClose: () => void }) {
       <InnerBack4 onClose={close} />
       <div className="u4-gain-scrim" onClick={close} aria-hidden="true" />
       <div className="u4-gain" role="dialog" aria-modal="true" aria-label={gain.title}>
-        <Modal4 kind="gain" />
+        {/* 読む札のあいだは、自動で歩くのも止める（札の後ろで主人公が歩いていった）。1.2秒の祝いの1行では止めない（`RULE4.gain`） */}
+        <Modal4 kind="gain" but={{ walk: false }} />
         <h2>{gain.title}</h2>
         <div className="u4-gain-body">
           {lead.map((r, i) => (

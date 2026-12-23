@@ -148,6 +148,8 @@ import { carryOf } from "@/lib/held";
 const UNVEIL_MAX_MS = 9000;
 /** 帯に1行を出しておく長さ */
 const SAY_MS = 3600;
+/** 「◯◯、おしまい。」の長さ。すぐ下の帯に次の話の題が出るので、短くして譲る（題を見る前に、次の会話を始めていた） */
+const SAY_END_MS = 2000;
 /** 帯の字1つを読む長さ（これで数えて `SAY_MS` より長ければ、そちらまで出しておく） */
 const SAY_CHAR_MS = 130;
 /** 島に降りてから、くらしが届くのを黙って待つ長さ。過ぎたら、待っていることと「もう一度」を帯の所に出す */
@@ -406,7 +408,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /* 消すまでの長さは、**見えてから**数える（描き手を待つあいだに出した知らせが、見える前に消えていた）。字の長い1枚は長めに */
   useEffect(() => {
     if (!toast || !ready) return;
-    const id = window.setTimeout(() => setToast(null), Math.max(SAY_MS, toast.text.length * SAY_CHAR_MS));
+    const id = window.setTimeout(() => setToast(null), /おしまい。$/.test(toast.text) ? SAY_END_MS : Math.max(SAY_MS, toast.text.length * SAY_CHAR_MS));
     return () => window.clearTimeout(id);
   }, [toast, ready]);
   /** 島の画面の知らせ（案内鳥の顔を付けない） */
