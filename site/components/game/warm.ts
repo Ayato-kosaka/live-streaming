@@ -20,7 +20,7 @@ import { gameIslandOf } from "./islands";
 import { sNear } from "./layout";
 import { TIERS } from "./tier";
 import { ISLAND4 } from "./v4/district";
-import { guessOf, readHint } from "./v4/gate4";
+import { guessOf } from "./v4/gate4";
 import { GROUND4_PRINT, GROUND4_TILES } from "./v4/ground4.gen";
 
 /**
@@ -28,7 +28,7 @@ import { GROUND4_PRINT, GROUND4_TILES } from "./v4/ground4.gen";
  * 前は端末の覚えが `v4` のときだけ Ver.4 の絵を温め、初めて来た人には、もう誰も歩かない前の版の島の絵を取らせていた
  */
 export function firstArtSrcs(island: string): string[] {
-  const v4 = typeof window !== "undefined" && guessOf(readHint()) === "v4";
+  const v4 = typeof window !== "undefined" && guessOf() === "v4";
   const def = v4 ? ISLAND4 : gameIslandOf(island);
   if (!def) return [];
   const out = new Set<string>();

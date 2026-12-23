@@ -43,7 +43,7 @@
 /* スマホは看板を大きく見せたい。PCは島が主役なので控えめに。 */
 /* 切ったあとの縦横比。**`height: auto` だけでは切れない**——絵が届いた時点で
    ブラウザは元の絵の比に戻すので、`aspect-ratio` を CSS で持たせておく */
-.hero-logo-full { display: block; width: clamp(232px, 58vw, 360px); aspect-ratio: 900 / 410; }
+.hero-logo-full { display: block; width: clamp(232px, 58vw, 360px); aspect-ratio: 900 / 440; }
 @media (min-width: 640px) { .hero-logo-full { width: 300px; } }
 @media (min-width: 1024px) { .hero-logo-full { width: 268px; } }
 .hero-logo-mark { display: none; width: 124px; aspect-ratio: 520 / 240; }

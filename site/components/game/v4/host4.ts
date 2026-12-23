@@ -83,15 +83,17 @@ export function storyOp4(type: string): boolean {
  * @param scene 描き手（まだ無ければ null。そのときは待つ）
  * @param spots いま描き手に渡した点
  * @param want 待っている行き先（遊び場の鍵か `goal`。無ければ null）
+ * @param pin 着いたあと、行き先の印を残すか（行き方の一覧から引いた道は残さない）
  * @return まだ待つ行き先（引いたら null）
  */
 export function routeAfterSpots4(
-  scene: { setRoute: (id: string | null) => void } | null,
+  scene: { setRoute: (id: string | null, opt?: { pin?: boolean }) => void } | null,
   spots: readonly { id: string }[],
   want: string | null,
+  pin = true,
 ): string | null {
   if (!scene || !want) return want;
   if (want === GOAL4 && !spots.some((s) => s.id === GOAL4)) return want;
-  scene.setRoute(want);
+  scene.setRoute(want, { pin });
   return null;
 }

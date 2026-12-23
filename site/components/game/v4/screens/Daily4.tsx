@@ -49,7 +49,7 @@ export default function Daily4({ view, onBack, opened, onRoute }: { view: View4;
   const tasks = d?.tasks ?? [];
   const done = tasks.filter((t) => t.done).length;
   return (
-    <FullScreen4 title="デイリー依頼" onBack={onBack} help={<Help4 id="daily" />} id="daily">
+    <FullScreen4 title="デイリー依頼" onBack={onBack} help={<Help4 id="daily" />} id="daily" wide>
       <div className="dl5-top">
         <span className="dl5-day">{dayLabel(d?.day ?? view.day)}</span>
         <span className="dl5-sum">

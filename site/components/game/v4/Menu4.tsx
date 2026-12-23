@@ -12,7 +12,7 @@
  * | （ログインしていない人だけ）頭のすぐ下 | 「YouTubeでログイン」の1押しと、押す前の一言（`SignInWarn`） |
  *
  * - 基本と趣味は位置で別のまとまりにする。ラベルはいつも付ける。ページ送りを作らない。器具の比喩を使わない
- * - まだ開いていない趣味は、位置を最初から取ってアイコンを影絵にする。押すと、その趣味の画面を開く（習熟度は Lv0・始め方の1行・
+ * - まだ開いていない趣味は、位置を最初から取り、アイコンの色を落として錠を付ける（線は残す。黒い塗りつぶしにしない）。押すと、その趣味の画面を開く（習熟度は Lv0・始め方の1行・
  *   島クエストの板と図鑑はほかの人と同じ。趣味の操作は画面に置かない。オーナー 2026-12-21「名所写真館が押せない」。VU-17・
  *   決定の記録 0105）。島民レベルの画面へは飛ばない（2026-12-16 #384「突然開いて意味が分からない」）
  * - 物語の手順がメニューの項目を指すとき（食べる・デイリー依頼・身に付ける ほか）は、その項目に HUD と同じ目的地の印（VS-3-1。
@@ -37,6 +37,8 @@ import { holdBack } from "../backStack";
 import type { Hobby4, View4 } from "./api4";
 import { HOBBY_NAME4, HOBBY_ORDER4, ICON_GROUND4, iconSrc4, type Icon4 } from "./screens/table4";
 import type { MenuAim } from "./story/now";
+import { useBoard4 } from "./ui/layer4";
+import { LockMark4 } from "./ui/state";
 import "./ui/ui4.css";
 import "./screens/screens4.css";
 
@@ -73,6 +75,7 @@ export function MenuIcon4({ k, size, locked = false }: { k: Icon4; size: number;
   return (
     <span className={locked ? "m4-ico is-locked" : "m4-ico"} style={{ width: size, height: size, background: locked ? "hsl(40 30% 88%)" : ICON_GROUND4[k] }} aria-hidden="true">
       <img src={iconSrc4(k)} alt="" width={Math.round(size * 0.84)} height={Math.round(size * 0.84)} draggable={false} />
+      {locked ? <LockMark4 size={Math.max(15, Math.round(size * 0.36))} /> : null}
     </span>
   );
 }
@@ -117,6 +120,7 @@ export default function Menu4({
   const panel = useRef<HTMLElement>(null);
   const live = useRef({ open, setOpen, watch });
   live.current = { open, setOpen, watch };
+  useBoard4(open ? "world" : null);
   const close = useCallback((refocus: boolean) => {
     live.current.setOpen(false);
     if (refocus) live.current.watch?.focus({ preventScroll: true });
@@ -156,7 +160,9 @@ export default function Menu4({
   if (!open) return null;
   const fig = look ? figureOf(look) : null;
   const face = fig?.kind === "char" ? fig.src : AYATO_SRC;
-  const opened = (id: Hobby4) => !!view?.hobbies?.find((h) => h.id === id)?.open;
+  /* まだ始めていない趣味。ログインしていない人は、最初から始められる旅歩きのほかが錠（前は全部が開いて見え、押すとログインを頼まれた）。
+     ログインしている人の答えがまだ来ていないあいだは、錠とは言い切らず、淡く待つ形にする */
+  const shut = (id: Hobby4) => (view ? !view.hobbies?.find((h) => h.id === id)?.open : signedOut && id !== "travel");
 
   const item = (id: Tile4 & Icon4, label: string, size: number, i: number, locked = false) => {
     const dot = !!fresh?.[id] && !locked;
@@ -231,8 +237,8 @@ export default function Menu4({
           <ul className="m4-basic" aria-label="基本">
             {BASIC4.map((t, i) => item(t.id, t.label, 64, i))}
           </ul>
-          <ul className="m4-hobby" aria-label="趣味">
-            {HOBBY_ORDER4.map((id, i) => item(id, HOBBY_NAME4[id], 52, i + 4, !!view && !opened(id)))}
+          <ul className="m4-hobby" aria-label="趣味" data-wait={!view && !signedOut ? "1" : undefined}>
+            {HOBBY_ORDER4.map((id, i) => item(id, HOBBY_NAME4[id], 52, i + 4, shut(id)))}
           </ul>
           <ul className="m4-links">
             <li>

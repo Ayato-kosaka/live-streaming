@@ -287,7 +287,7 @@ export const CHAPTER_ITEMS4: Readonly<{
   },
   trip: {
     "tirana": {chapter: "c2",
-      from: "第2話 結構好きかもしれん。乗り場のタカシおじさんと、はじめて旅に出す（表3-1）"},
+      from: "第2話 結構好きかもしれん。乗り場のタカシおじさんと、はじめて旅に出る（表3-1）"},
   },
   dish: {
     "sufllaqe": {chapter: "c5g",

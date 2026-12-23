@@ -12,7 +12,9 @@
  *   島の画面で本物の図鑑・島民レベル・デイリー・売店の棚を開くのは、あとの段
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { now4 } from "../clock4";
+import Dishes4 from "./Dishes4";
 import { Say } from "./Talk";
 import { clock, nextTick, waitLeft } from "./left";
 import type { StepScript } from "./script";
@@ -20,7 +22,7 @@ import type { StepScript } from "./script";
 type Of<K extends StepScript["kind"]> = Extract<StepScript, { kind: K }>;
 
 /** 決まった回数押す */
-export function TapStep({ s, busy, onDone }: { s: Of<"tap">; busy: boolean; onDone: () => void }) {
+export function TapStep({ s, busy, onDone, close }: { s: Of<"tap">; busy: boolean; onDone: () => void; close?: ReactNode }) {
   const [n, setN] = useState(0);
   const tap = () => {
     if (n + 1 >= s.taps) {
@@ -33,11 +35,15 @@ export function TapStep({ s, busy, onDone }: { s: Of<"tap">; busy: boolean; onDo
   return (
     <div className="st4-tap">
       {s.lead ? <Say line={s.lead} /> : null}
+      {/お皿/.test(s.act) ? <Dishes4 n={Math.min(n, s.taps)} all={s.taps} /> : null}
       <p className="st4-act">{s.act}</p>
-      <button type="button" className="lv4-btn is-gold st4-tapbtn" disabled={busy} onClick={tap}>
-        <span>{s.label}</span>
-        {s.taps > 1 ? <small className="lv4-n">{Math.min(n, s.taps)} / {s.taps}</small> : null}
-      </button>
+      <div className="st4-do">
+        {close}
+        <button type="button" className="lv4-btn is-gold st4-tapbtn" disabled={busy} onClick={tap}>
+          <span>{s.label}</span>
+          {s.taps > 1 ? <small className="lv4-n">{Math.min(n, s.taps)} / {s.taps}</small> : null}
+        </button>
+      </div>
     </div>
   );
 }
@@ -70,11 +76,11 @@ export function WaitStep({ s, until, busy, onDone }: {
   busy: boolean;
   onDone: () => void;
 }) {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(() => now4());
   useEffect(() => {
     const t = nextTick(until, now);
     if (t === null) return;
-    const id = setTimeout(() => setNow(Date.now()), t + 50);
+    const id = setTimeout(() => setNow(now4()), t + 50);
     return () => clearTimeout(id);
   }, [until, now]);
   const left = waitLeft(until, now);

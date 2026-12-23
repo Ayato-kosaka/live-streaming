@@ -35,6 +35,10 @@
   width: 100%;
   height: var(--gi-h);
   overflow: hidden;
+  /* 枠の中を送らせない。隠した表紙の絵が枠より約22px大きく、`hidden` の箱は、焦点の移動や道具の寄せで中が送られ、画面が左上へ
+     ずれたまま戻らないことがある（右と下に海の色が出た。レビュー 2026-12-22）。`clip` は送れない。`clip` を持たない端末では、
+     上の hidden のまま、`GameLive` が送りを 0 に戻す */
+  overflow: clip;
   /* 描き手と同じ海の色。絵が届く前・絵の外 */
   background: #3aa8c8;
   -webkit-tap-highlight-color: transparent;
@@ -119,8 +123,26 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   touch-action: manipulation;
   outline: none;
 }
+/*
+ * 全景の枠の下ぎわに、島の海と同じ色の波をかぶせる。島の南の岸は枠より下まで続くので、枠のふちで雪の地面・砂浜・木が
+ * まっすぐ断ち切られて見えた（レビュー 2026-12-22）。波の下の続きは `home.css` の砂の帯の水（同じ色）。押せる面の邪魔をしない
+ */
+.hero .gi-frame:not([data-full])::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  height: 44px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='312' height='44' viewBox='0 0 312 44'%3E%3Cpath d='M0 44V11C26 11 38 3 70 3S118 16 156 16 208 6 240 6 288 11 312 11V44Z' fill='%23fff' fill-opacity='.92'/%3E%3Cpath d='M0 44V17C26 17 38 9 70 9S118 22 156 22 208 12 240 12 288 17 312 17V44Z' fill='%236fcbdf'/%3E%3Cpath d='M0 44V25C26 25 38 18 70 18S118 30 156 30 208 21 240 21 288 25 312 25V44Z' fill='%2339a8c7'/%3E%3C/svg%3E") 50% 100% / 312px 44px repeat-x;
+}
+.hero .gi-frame[data-view="near"]::after { display: none; }
 /* 近景は全画面で、払いもピンチも島が持つ（上の `[data-full]`） */
-.gi-surface:focus-visible { box-shadow: inset 0 0 0 3px rgba(255, 253, 246, 0.85); }
+/* 焦点の輪は、キーボードで動いている人にだけ見せる（`GameLive` が Tab で `<html data-gi-keys>` を付け、押したら外す）。
+   会話や板を閉じると焦点を島の面へ戻すので、`:focus-visible` だけだと、指で遊ぶ画面のふちに白い枠が出た */
+html[data-gi-keys] .gi-surface:focus-visible { box-shadow: inset 0 0 0 3px rgba(255, 253, 246, 0.85); }
 
 /* ---- 入口の札（2.1・2.5） ----
    家の絵の箱が透明の押せる面、子の札が見える名前。札は親の外へはみ出してよい */
@@ -320,6 +342,18 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 /* じゅんび中（押してから歩く画面が出るまで）: 靴の絵を進みの輪に替え、押しても沈まない */
 .gi-walk.is-busy { cursor: progress; }
 .gi-walk.is-busy:active { transform: none; box-shadow: 0 var(--pop-d2) 0 var(--frame-deep), inset 0 -3px 0 rgba(206, 131, 39, 0.3), 3px 8px 10px var(--cast); }
+/* 束が届く前に押された（`components/game/early.ts`）。React の持つ字や class には触れず、上から輪と字を重ねる */
+[data-gi-early] .gi-walk { cursor: progress; }
+[data-gi-early] .gi-walk > * { visibility: hidden; }
+[data-gi-early] .gi-walk::before {
+  content: "じゅんび中";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: inherit;
+}
+[data-gi-early] .gi-walk::after { animation: none; opacity: 0; }
 .gi-walk-ring {
   flex: none;
   display: block;
@@ -348,6 +382,9 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   animation: gi-again 0.9s linear infinite;
 }
 @keyframes gi-again { to { transform: rotate(360deg); } }
+/* 引き（表紙）で失ったときは、輪の代わりに止まった1枚をそのまま出しておく（同じ島が同じ所に描いてある） */
+.gi-frame[data-view="far"]:has(.gi-world[data-lost]) .gi-poster { opacity: 1; visibility: visible; transition: none; }
+.gi-frame[data-view="far"] .gi-world[data-lost] { opacity: 0; transition: none; }
 .gi-walk:focus-visible,
 .gm-watch:focus-visible,
 .gi-look:focus-visible,
@@ -404,7 +441,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   filter: drop-shadow(3px 7px 6px var(--cast, rgba(78, 96, 72, 0.28)));
 }
 .gi-look-front { transition: transform 0.06s ease-out; }
-.gi-look:active .gi-look-front { transform: translateY(3px); }
+.gi-look:is(:active, [data-down]) .gi-look-front { transform: translateY(3px); }
 .gm-art {
   position: absolute;
   left: 0;
@@ -576,6 +613,12 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 .gi-frame[data-view="far"] :is(.play-act, .play-auto, .play-band, .play-purse, .play-menu) { visibility: hidden; }
 /* 住人と話しているあいだは、時計・ながめる・ジョイスティックを隠す（4.5） */
 .gi-frame[data-talk] :is(.gm, .gi-look, .gi-stick, .gi-zoom) { opacity: 0; visibility: hidden; transition: none; }
+/* 名所の布が落ちる見せ場（`scene.ts` の `stepShow`）のあいだは、名所だけを見せる（帯が先に次の手順を読ませていた。記録 #425） */
+.gi-frame:has(.gi-world[data-show]) :is(.gm, .gi-look, .gi-stick, .gi-zoom, .h4, .play-side, .play-band, .play-act, .play-auto, .st4-tip) {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .gi-poster,
   .gi-world,

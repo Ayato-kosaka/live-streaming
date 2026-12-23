@@ -3,7 +3,8 @@
  * 上に施設のイラスト、下に一番の操作を1つ（VU-60・VU-7）。品の格子は持ち物と同じマス（`.u4-grid`・`ItemCell4`）
  */
 
-.pl4 { padding-bottom: 8px; }
+/* 最後の行の名前と値段が下の帯に掛からないだけの余白 */
+.pl4 { padding-bottom: 20px; }
 
 /* 施設のイラスト（紙の型。平ら） */
 .pl4-hero {
@@ -45,6 +46,11 @@
 .pl4-note { margin: 0; color: var(--u4-ink); font-size: 15px; font-weight: 700; }
 .pl4-empty { margin: 18px 8px; color: var(--u4-ink); font-size: 17px; font-weight: 800; text-align: center; line-height: 1.6; }
 
+/* 全部買った人の1枚（レシピ屋） */
+.pl4-full { display: grid; justify-items: center; gap: 10px; padding: 28px 12px; text-align: center; }
+.pl4-full b { font-size: 19px; font-weight: 900; }
+.pl4-full p { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+
 /* 値段（品のマスの下） */
 .pl4-price {
   display: inline-flex;
@@ -57,28 +63,41 @@
   font-variant-numeric: tabular-nums;
 }
 .pl4-price > img { width: 18px; height: 18px; }
-.pl4-cell { display: grid; gap: 4px; justify-items: center; }
+/* マス・名前・値段の3段。同じ行の値段の高さをそろえる（名前が1行と2行のマスが並ぶ） */
+.pl4-cell { position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 3px; justify-items: center; }
+.pl4-name {
+  display: -webkit-box;
+  overflow: hidden;
+  width: 100%;
+  color: var(--u4-ink);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+/* アプリの棚: アイコンは角を丸める（四角いままだと、ほかの品と違って切り貼りに見えた）。使えない品は値段を薄くして、使える趣味を書く */
+.u4-grid[data-shelf="apps"] .u4-cell > img,
+.pl4-pick.is-app .pl4-pick-art > img { border-radius: 22%; }
+.pl4-cell.is-locked .pl4-price { opacity: 0.5; }
+.pl4-need { color: var(--u4-head); font-size: 12px; font-weight: 800; line-height: 1.3; text-align: center; word-break: auto-phrase; }
+.pl4-names { display: grid; align-content: start; gap: 2px; width: 100%; }
+.pl4-empty > p { margin: 0 0 14px; word-break: auto-phrase; }
 
 /* まだ選べないもの */
-.pl4-lock {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: #fff;
-  color: rgba(91, 63, 21, 0.62);
-}
+.pl4-lock { position: absolute; top: 4px; right: 4px; }
 
 /* 画面の下の一番の操作（いつも見える位置。VU-7） */
 /* 下の操作の帯を画面の下端に付ける（全画面の本文の下の余白があると、帯の下に中身がのぞく） */
 .u4-full[data-screen^="place-"] > .u4-body { padding-bottom: 0; }
 .pl4-foot {
   position: sticky;
-  bottom: 0;
+  /* 端末の画面の比が半端だと、帯の下に1px だけ中身がのぞくので、画面の外へ少し出す */
+  bottom: -2px;
   z-index: 2;
   display: flex;
   flex-direction: column;
@@ -94,10 +113,12 @@
 }
 .pl4-foot > .u4-btn { width: 100%; }
 .pl4-foot-line { margin: 0; color: var(--u4-ink); font-size: 15px; font-weight: 800; text-align: center; }
+.pl4-foot-line.is-soft { margin-top: -4px; color: var(--ink-2); font-size: 13px; font-weight: 700; }
 
 /* 選んだ品の帯 */
 .pl4-pick {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   min-height: 72px;
@@ -108,12 +129,72 @@
 }
 .pl4-pick-art { display: grid; place-items: center; flex: none; width: 60px; height: 60px; border-radius: 14px; background: var(--u4-ground-2); }
 .pl4-pick-art > img { width: 50px; height: 50px; object-fit: contain; }
-.pl4-pick-t { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
-.pl4-pick-t > b { overflow: hidden; font-size: 17px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
-.pl4-pick-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; font-weight: 700; }
+/* 名前の欄は、名前が2行に収まる幅を先に取る（`PickBar4`）。横に入らないボタンは、下の段で幅いっぱいになる */
+.pl4-pick-t { display: grid; gap: 2px; flex: 99 1 calc(var(--name-em, 6) * 16px); min-width: 0; }
+.pl4-pick-t > b {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.pl4-pick-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: 14px; font-weight: 700; line-height: 1.3; }
+/* 買う前の材料（絵と数） */
+.pl4-uses { display: inline-flex; flex-wrap: wrap; gap: 2px 8px; }
+.pl4-uses > span { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 900; }
+.pl4-uses img { width: 22px; height: 22px; object-fit: contain; }
 .pl4-got { color: var(--u4-main); font-weight: 900; }
-.pl4-pick-do { display: flex; flex: none; gap: 6px; }
-.pl4-pick-do .u4-btn { padding: 0 16px; }
+.pl4-away { color: var(--u4-head); }
+.pl4-pick-do { display: flex; flex: 1 0 auto; gap: 6px; }
+.pl4-pick-do .u4-btn { flex: 1 0 auto; padding: 0 16px; }
+/* ボタンが2つか、数を選ぶか、名前の下に文があるときは、絵と名前の下の段に下ろす */
+.pl4-pick[data-two] { padding-right: 8px; padding-bottom: 8px; }
+.pl4-pick[data-two] .pl4-pick-t { flex-basis: calc(100% - 78px); }
+.pl4-pick[data-two] .pl4-pick-do { flex: 1 1 100%; flex-wrap: wrap; gap: 8px; }
+.pl4-pick[data-two] .pl4-pick-do > .u4-btn { flex: 1 1 112px; min-width: max-content; padding: 0 12px; white-space: nowrap; }
+.pl4-pick[data-two] .pl4-pick-sub > :is(.pl4-away, .pl4-when, .pl4-got, .pl4-got ~ span) { flex: 1 1 100%; }
+.pl4-pick[data-two] .pl4-pick-sub > :is(.pl4-away, .pl4-when) { font-size: 13px; }
+/* 背の低いスマホ（320×568 など）: 帯を詰めて、上の一番の操作（ペットの世話など）を隠さない */
+@media (max-height: 600px) and (max-width: 639px) {
+  .pl4-foot { padding: 6px 12px calc(8px + env(safe-area-inset-bottom)); }
+  .pl4-pick { gap: 6px 10px; min-height: 56px; }
+  .pl4-pick-art { width: 44px; height: 44px; }
+  .pl4-pick-art > img { width: 40px; height: 40px; }
+}
+.u4-btn > .pl4-price { color: inherit; font-size: inherit; }
+/* 数を選ぶ（−・数・＋・ぜんぶ）。押す所は 44px 以上 */
+.pl4-count { display: inline-flex; align-items: center; flex: none; gap: 2px; }
+.pl4-count > b { min-width: 34px; color: var(--u4-ink); font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; text-align: center; }
+.pl4-step,
+.pl4-all {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--u4-ground-2);
+  color: var(--u4-head);
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.pl4-all { margin-left: 4px; padding: 0 10px; font-size: 15px; font-weight: 900; }
+.pl4-all[aria-pressed="true"] { background: var(--u4-head); color: #fff; }
+.pl4-step:active:not(:disabled),
+.pl4-all:active { transform: translateY(2px); }
+.pl4-step:disabled { opacity: 0.4; cursor: default; }
+.pl4-step:focus-visible,
+.pl4-all:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
 
 /* 買ったが、まだ使えない品の行（準備中） */
 .pl4-bought { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
@@ -128,12 +209,32 @@
 }
 .pl4-bought-row .pl4-pick-art { width: 50px; height: 50px; }
 .pl4-bought-row .pl4-pick-art > img { width: 44px; height: 44px; }
-.pl4-bought-row .pl4-pick-t > b { display: flex; align-items: center; gap: 8px; white-space: normal; font-size: 16px; }
+/* 札が長いときは名前の下の段に落とす（横に並べると、名前が2字ずつに折れた） */
+.pl4-bought-row .pl4-pick-t > b { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; white-space: normal; font-size: 16px; }
+.pl4-bought-name { min-width: 0; white-space: pre-line; overflow-wrap: anywhere; word-break: keep-all; line-height: 1.35; }
 .pl4-bought-tag { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--u4-ground-2); color: var(--u4-head); font-size: 13px; font-weight: 900; }
-.pl4-bought-line { color: var(--u4-main); font-size: 14px; font-weight: 800; line-height: 1.4; }
+.pl4-bought-line { color: var(--u4-main); font-size: 14px; font-weight: 800; line-height: 1.4; word-break: auto-phrase; }
 .pl4-bought + .pl4-h { margin-top: 20px; }
 .pl4-bought-row .pl4-pick-t { flex: 1 1 auto; min-width: 0; }
 .pl4-bought-go { flex: none; min-height: 44px; padding: 0 14px; font-size: 14px; }
+/* 材料の並び（行の幅いっぱい。絵と数。そろったものは印） */
+.pl4-bought-row:has(.pl4-needs) { flex-wrap: wrap; }
+.pl4-bought-row:has(.pl4-needs) .pl4-pick-t { flex-basis: calc(100% - 180px); }
+.pl4-needs { flex: 1 1 100%; order: 1; display: grid; gap: 4px; padding: 6px 4px 4px; border-top: 2px dotted var(--u4-ground-2); }
+.pl4-needs > ul { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 2px; padding: 0; list-style: none; }
+.pl4-needs li { display: inline-flex; align-items: center; gap: 3px; color: var(--u4-ink); font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.pl4-needs li img { width: 30px; height: 30px; object-fit: contain; }
+.pl4-needs li.is-ok { color: var(--u4-done-ink); }
+.pl4-needs li.is-ok img { opacity: 0.55; }
+.pl4-needs p { margin: 0; color: var(--u4-ink); font-size: 13px; font-weight: 800; line-height: 1.45; }
+.pl4-needs p small { margin-left: 6px; color: var(--u4-head); font-size: 13px; font-weight: 700; }
+/* スマホの幅では、行のボタンを下の段に下ろす（横に並べると、字の列が9字ぶんしか残らず、語の途中で折れた） */
+@media (max-width: 559px) {
+  .pl4-bought-row { flex-wrap: wrap; }
+  .pl4-bought-row .pl4-pick-t,
+  .pl4-bought-row:has(.pl4-needs) .pl4-pick-t { flex-basis: calc(100% - 60px); }
+  .pl4-bought-go { order: 2; flex: 1 1 100%; }
+}
 
 /* 札（買う・売るなど）の下の格子のすき間 */
 .pl4 .u4-tabs { margin-top: 2px; }
@@ -169,7 +270,8 @@
 .st4-city > img { max-width: 56px; max-height: 56px; object-fit: contain; }
 .st4-where { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 900; }
 .st4-where img { width: 44px; height: 26px; object-fit: contain; }
-.st4-time { grid-column: 2; }
+.st4-time { display: grid; gap: 1px; grid-column: 2; }
+.st4-time > small { font-size: 13px; font-weight: 800; }
 .st4-road { position: relative; display: flex; align-items: center; gap: 10px; }
 .st4-road .u4-meter-bar { height: 12px; }
 .st4-road .u4-meter-bar > i { transition: width 1s linear; }
@@ -209,10 +311,10 @@
 .st4-pick.is-ride .st4-card-art > img { max-height: 46px; }
 .st4-card b { font-size: 15px; font-weight: 900; line-height: 1.25; word-break: keep-all; }
 .st4-card small { font-size: 13px; font-weight: 800; color: var(--u4-main); }
-.st4-card.is-locked .st4-card-art > img { filter: brightness(0) opacity(0.22); }
+.st4-card.is-locked .st4-card-art > img { filter: grayscale(1) opacity(0.45); }
 .st4-card.is-locked b { color: rgba(91, 63, 21, 0.62); }
 
-/* 帰ってきた旅の受け取り（珍品が先・大きく。V-E04-3） */
+/* 届いた旅の荷物（珍品が先・大きく。V-E04-3） */
 .st4-got-scrim { position: fixed; inset: 0; z-index: calc(var(--u4-z) + 8); background: rgba(12, 40, 52, 0.42); }
 .st4-got {
   position: fixed;
@@ -233,7 +335,9 @@
   box-shadow: 0 10px 30px rgba(12, 40, 52, 0.35);
   transform: translate(-50%, -50%);
   box-sizing: border-box;
+  animation: st4-got-in 0.24s cubic-bezier(0.2, 0.9, 0.25, 1.08);
 }
+@keyframes st4-got-in { from { opacity: 0; transform: translate(-50%, -46%) scale(0.94); } }
 .st4-got h3 { margin: 0; color: var(--u4-head); font-size: 20px; font-weight: 900; }
 .st4-rare { display: grid; justify-items: center; gap: 4px; width: 100%; padding: 12px 8px; border-radius: 18px; background: #fff7d6; box-shadow: inset 0 0 0 2px #ffcf4d; }
 .st4-rare > img { width: 132px; height: 132px; object-fit: contain; }
@@ -242,8 +346,41 @@
 .st4-got .u4-grid { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .st4-got .u4-btn { width: 100%; margin-top: 4px; }
 .st4-coins { font-size: 18px; }
+/* 荷物に入っていた旅先の写真（アルバムの写真と同じ紙・判子 `story/moment4.css`）。珍品があるときは、珍品より小さく横に並べる */
+.st4-post { display: grid; justify-items: center; gap: 12px; width: 100%; margin: 0; }
+.st4-post .st4-mo-print { width: min(76%, calc(30svh * 1.25)); margin: 8px 0 0; box-sizing: border-box; }
+.st4-post figcaption { display: grid; gap: 1px; }
+.st4-post small { color: var(--u4-main); font-size: 13px; font-weight: 800; }
+.st4-post b { font-size: 16px; font-weight: 900; line-height: 1.35; text-wrap: balance; }
+.st4-got[data-rare] .st4-post { grid-template-columns: 116px minmax(0, 1fr); align-items: center; gap: 18px; text-align: left; }
+.st4-got[data-rare] .st4-post .st4-mo-print { width: 116px; margin: 6px 0 14px; padding: 5px 5px 6px; }
+.st4-got[data-rare] .st4-mo-print::before { width: 48px; height: 15px; top: -7px; }
+.st4-got[data-rare] .st4-mo-stamp { width: 40px; height: 40px; border-width: 2px; outline-offset: -5px; }
+.st4-got[data-rare] .st4-mo-stamp > small { font-size: 8px; }
+.st4-got[data-rare] .st4-mo-stamp > b { font-size: 11px; }
+/* 中身が多くて送る板でも、しまうボタンはいつも見えている */
+.st4-got > .u4-btn { position: sticky; bottom: 0; z-index: 1; box-shadow: var(--u4-thick), 0 0 0 17px var(--u4-ground); }
+/* 背の低い窓: 珍品の絵を左、名前と配信の1行を右に置いて、写真とボタンまで1画面に入れる */
+@media (max-height: 760px) {
+  .st4-got[data-rare] .st4-rare { grid-template-columns: 96px minmax(0, 1fr); align-items: center; justify-items: start; column-gap: 12px; padding: 8px 10px; text-align: left; }
+  .st4-got[data-rare] .st4-rare > span { font-size: 14px; }
+  .st4-got[data-rare] .st4-rare > img { grid-row: 1 / span 3; width: 96px; height: 96px; object-fit: contain; }
+}
+/* 横に持ったスマホ: 左に写真か珍品、右に中身 */
+@media (max-height: 480px) {
+  .st4-got { width: min(560px, calc(100vw - 32px)); max-height: calc(100svh - 20px); grid-template-columns: 200px minmax(0, 1fr); align-content: start; gap: 6px 16px; padding: 14px 18px 12px; }
+  .st4-got > * { grid-column: 2; }
+  .st4-got > h3,
+  .st4-got > .u4-btn,
+  .st4-got:not(:has(.st4-post)):not([data-rare]) > * { grid-column: 1 / -1; }
+  .st4-got:not([data-rare]) > .st4-post,
+  .st4-got > .st4-rare { grid-column: 1; grid-row: 2 / span 3; align-self: start; }
+  .st4-got:not([data-rare]) .st4-post .st4-mo-print { width: 170px; }
+  .st4-got > .st4-rare { grid-template-columns: minmax(0, 1fr) !important; justify-items: center !important; text-align: center !important; }
+  .st4-got > .st4-rare > img { grid-row: auto !important; width: 72px !important; height: 72px !important; }
+}
 
-/* 出発した旅（乗り物が右へ走り去る。動きを減らす設定では出さない） */
+/* 出たばかりの旅（乗り物が右へ走り去る。動きを減らす設定では出さない） */
 .st4-trip.is-new .st4-where img { animation: st4-go 1.2s ease-in; }
 @keyframes st4-go {
   0% { transform: translateX(0); }
@@ -353,18 +490,28 @@
 }
 /* 進みの帯（React の外で毎フレーム書く） */
 .kc4-bar { position: relative; display: block; width: 84%; height: 8px; overflow: hidden; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px rgba(91, 63, 21, 0.22); }
+.kc4-bar.is-none { visibility: hidden; }
 .kc4-bar > i { position: absolute; inset: 0; border-radius: 999px; background: var(--u4-main); transform: scaleX(0); transform-origin: 0 50%; }
 .kc4-cap { min-height: 18px; font-size: 13px; font-weight: 900; line-height: 18px; white-space: nowrap; }
+.kc4-stove.is-empty .kc4-cap { display: grid; justify-items: center; }
+.kc4-stove.is-empty .kc4-cap > span { grid-area: 1 / 1; }
+.kc4-last { animation: kc4-gone 0.4s ease-in 2.6s both; }
+.kc4-free.is-late { animation: kc4-come 0.4s ease-out 3s both; }
+@keyframes kc4-gone { to { opacity: 0; } }
+@keyframes kc4-come { from { opacity: 0; } to { opacity: 1; } }
 .kc4-stove.is-ready .kc4-cap { color: var(--u4-done-ink); }
 .kc4-stove.is-live .kc4-cap { color: #a85100; }
+/* 電波が切れて止まって待っている鍋（絵を少し沈める。押した1回は控えてある） */
+.kc4-stove.is-wait .kc4-pot { opacity: 0.6; }
 .kc4-memo { margin: 8px 4px 0; padding: 8px 12px; border-radius: 14px; background: #fff; font-size: 15px; font-weight: 700; line-height: 1.5; }
 
 /* 作る料理（選んだ料理の材料） */
-.kc4-need { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; padding: 0; list-style: none; }
-.kc4-need li { display: inline-flex; align-items: center; gap: 2px; font-size: 15px; font-weight: 900; }
-.kc4-need li img { width: 30px; height: 30px; object-fit: contain; }
-.kc4-need li.is-short { color: rgba(91, 63, 21, 0.55); }
-.kc4-need li.is-short img { filter: grayscale(1) opacity(0.5); }
+.kc4-need { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.kc4-need li { display: inline-flex; align-items: center; gap: 3px; min-height: 34px; padding: 1px 9px 1px 5px; border-radius: 999px; background: var(--u4-ground-2); font-size: 14px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.kc4-need li img { width: 26px; height: 26px; object-fit: contain; }
+/* 足りない材料は、何があと何こ要るかを字で（前は灰色の小さい絵だけで、何を取りに行くか読めなかった） */
+.kc4-need li.is-short { background: #fff; box-shadow: inset 0 0 0 2px var(--u4-main); }
+.kc4-need li.is-short b { margin-left: 6px; color: var(--u4-main); font-weight: 900; }
 
 /* ================================================================ 市場（`MarketPlace4.tsx`） */
 
@@ -409,7 +556,11 @@
 .mp4-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 15px; font-weight: 800; }
 .mp4-line b { font-size: 16px; }
 .mp4-state { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; }
+.mp4-now { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
+.mp4-sum { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; }
 .mp4-item .u4-meter { grid-column: 2; }
+/* 売り切れの札も同じ列に（絵の細い列に入って、字が縦に1つずつ折れていた） */
+.mp4-item .u4-done { grid-column: 2; justify-self: start; }
 .mp4-item .u4-btn { min-height: 48px; padding: 0 14px; font-size: 15px; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -431,6 +582,7 @@
 /* レシピ屋の棚の1段（並びの中で箱を作らない）。美食家の料理は配信の写真で縦長・横長のまま来るので、角丸の正方形に
    切りそろえる（絵の品は今のまま。2026-12-22） */
 .pl4-shelf { display: contents; }
+.pl4-shelf + .pl4-shelf > .pl4-h { margin-top: 22px; }
 .pl4-shelf[data-shelf="dish"] .u4-grid img,
 .pl4-shelf[data-shelf="dish"] .pl4-pick-art img { aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
 
@@ -439,4 +591,44 @@
 .pl4-mine .pl4-bought:first-of-type { margin-top: 0; }
 .pl4-bought-tag.is-got { background: var(--u4-done); color: var(--u4-done-ink); }
 /* 配信の写真の料理は、角丸の正方形に切りそろえる */
-.pl4-pick-art img:is([src^="/guide/"], [src^="/travel/"]) { aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+.pl4-pick-art img:is([src^="/guide/"], [src^="/travel/"], [src^="/game/dine/"]) { aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+
+/*
+ * PC の横幅（960 以上）: 左に施設のイラストと、その下に選んだ品と一番の操作・右に棚。560 の細い列が画面のまん中に残り、
+ * 左右が空いて、操作は画面のいちばん下に離れていた。左の列は送っても残る。スマホ縦とタブレットの縦は前のまま
+ */
+@media (min-width: 960px) {
+  .u4-full.is-wide[data-screen^="place-"] > .u4-body { display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: auto; align-items: start; column-gap: 32px; padding-top: 12px; padding-bottom: 32px; }
+  .u4-full.is-wide[data-screen^="place-"] .pl4 { display: contents; }
+  .u4-full.is-wide[data-screen^="place-"] .pl4-hero { grid-area: 1 / 1; position: sticky; top: 0; height: 220px; margin: 0; }
+  .u4-full.is-wide[data-screen^="place-"] .pl4-hero > img { max-height: 196px; }
+  .u4-full.is-wide[data-screen^="place-"] .pl4-main { grid-area: 1 / 2; min-width: 0; }
+  .u4-full.is-wide[data-screen^="place-"] .pl4-foot { grid-area: 1 / 1; position: sticky; top: 236px; bottom: auto; max-width: none; margin: 236px 0 0; padding: 0; background: none; box-shadow: none; }
+  /* 棚は右の幅に合わせて並べる（1つの品のマスが大きくなりすぎない） */
+  .u4-full.is-wide[data-screen^="place-"] .u4-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  .u4-full.is-wide[data-screen^="place-"] .pl4-name { font-size: 14px; }
+  /* 選んだ品は、絵・名前・ボタンを縦に積んだ大きい札にする */
+  .u4-full.is-wide[data-screen^="place-"] .pl4-pick { flex-wrap: wrap; gap: 12px; padding: 14px; }
+  .u4-full.is-wide[data-screen^="place-"] .pl4-pick-art { width: 84px; height: 84px; }
+  .u4-full.is-wide[data-screen^="place-"] .pl4-pick-art > img { width: 72px; height: 72px; }
+  .u4-full.is-wide[data-screen^="place-"] .pl4-pick .pl4-pick-t { flex: 1 1 calc(100% - 96px); }
+  .u4-full.is-wide[data-screen^="place-"] .pl4-pick .pl4-pick-do { flex: 1 1 100%; flex-wrap: wrap; gap: 8px; }
+  .u4-full.is-wide[data-screen^="place-"] .pl4-pick .pl4-pick-do > .u4-btn { flex: 1 1 112px; }
+}
+
+/*
+ * スマホの横向き（740×360 など）: 上の施設のイラストと下の帯だけで画面が埋まり、棚が見えなかった。左にイラストと一番の操作、
+ * 右に棚の2列にして、開いたときから品が見えるようにする
+ */
+@media (min-width: 640px) and (max-width: 959px) and (max-height: 480px) {
+  .u4-full.is-wide[data-screen^="place-"] > .u4-head,
+  .u4-full.is-wide[data-screen^="place-"] > .u4-body { max-width: none; }
+  .u4-full.is-wide[data-screen^="place-"] > .u4-body { display: grid; grid-template-columns: 272px minmax(0, 1fr); grid-template-rows: auto; align-items: start; column-gap: 16px; padding-bottom: 12px; }
+  .u4-full.is-wide[data-screen^="place-"] .pl4 { display: contents; }
+  .u4-full.is-wide[data-screen^="place-"] .pl4-hero { grid-area: 1 / 1; position: sticky; top: 0; height: 104px; margin: 0; }
+  .u4-full.is-wide[data-screen^="place-"] .pl4-hero > img { max-height: 92px; margin-bottom: 6px; }
+  .u4-full.is-wide[data-screen^="place-"] .pl4-main { grid-area: 1 / 2; min-width: 0; }
+  .u4-full.is-wide[data-screen^="place-"] .pl4-foot { grid-area: 1 / 1; position: sticky; top: 112px; bottom: auto; max-width: none; margin: 112px 0 0; padding: 0; background: none; box-shadow: none; }
+  /* マスは縦持ちの4列と同じ幅を保つ（狭いと「フォカッチャ」が語の途中で折れる） */
+  .u4-full.is-wide[data-screen^="place-"] .u4-grid { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); }
+}

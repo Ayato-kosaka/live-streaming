@@ -1,7 +1,9 @@
 /**
  * 島が持つ、端末の「戻る」の段。
  *
- * 段は名前で重なる。下から「近景」（`near`。島に降りているあいだ）と「重ね」（`overlay`。メニューと板）。
+ * 段は名前で重なる。下から「近景」（`near`。島に降りているあいだ）と「重ね」（`overlay`。メニューと板）、その上に、
+ * 会話（`talk`）・物語の板（`story`）・板の中で開いた詳しい板（`inner:…`。`v4/ui/inner4.tsx`）。**戻るは、いま見えている
+ * いちばん上のものだけを閉じる**（前は会話・思い出・品の詳しい板が段を持たず、戻ると島ごと表紙へ出ていた）。
  * 1つの段は履歴の1段にあたり、戻るでいちばん上の段だけを閉じる:
  *   - 近景で板を開いている → 戻るで板だけ閉じる → もう一度戻るで全景へ（ページの外へは出ない）
  *   - 全景には段が無い → 戻るはふつうにページを離れる
@@ -25,13 +27,32 @@ const DOOR = "gameDoor";
 /** sessionStorage の控えを信じる長さ（ページで遊んで戻るまで） */
 const DOOR_TTL = 2 * 60 * 60 * 1000;
 
-type Holder = { onPop: () => void };
+/** 閉じるのを断る（送っている途中で、閉じると続きが消える）なら `false` を返す。段はそのまま残る */
+type OnPop = () => void | false;
+type Holder = { onPop: OnPop };
 type Layer = { name: string; holders: Set<Holder> };
 
 const stack: Layer[] = [];
 /** 自分で戻して、まだ popstate が届いていない数 */
 let pending = 0;
 let listening = false;
+let giveUp: ReturnType<typeof setTimeout> | undefined;
+/** 自分で戻した popstate を待つ長さ。来ないまま待つと、次に開いた板が段を持てず、戻るでページの外へ出る */
+const POP_WAIT = 1500;
+
+/** 履歴を自分で戻す（popstate は数えて読み捨てる） */
+function goBack(n: number) {
+  pending++;
+  window.history.go(-n);
+  clearTimeout(giveUp);
+  giveUp = setTimeout(() => {
+    if (pending === 0) return;
+    pending = 0;
+    /* 戻れなかった。いまの段の深さを、島の段の数に書き直して続ける（同じ戻しをくり返さない） */
+    if (depth() > stack.length) window.history.replaceState({ ...(window.history.state ?? {}), [KEY]: stack.length }, "");
+    sync();
+  }, POP_WAIT);
+}
 
 /** いまの履歴の段の深さ（島の段の外なら 0） */
 function depth(): number {
@@ -47,10 +68,7 @@ function sync() {
     cur++;
     window.history.pushState({ ...(window.history.state ?? {}), [KEY]: cur }, "");
   }
-  if (cur > stack.length) {
-    pending++;
-    window.history.go(stack.length - cur);
-  }
+  if (cur > stack.length) goBack(cur - stack.length);
 }
 
 function onPopState() {
@@ -63,10 +81,19 @@ function onPopState() {
   /* 進むで段の上に戻ってきた・同じ段のまま、なら何もしない */
   if (d >= stack.length) return;
   const gone = stack.splice(d).reverse();
+  const kept: Layer[] = [];
   for (const l of gone) {
     const hs = [...l.holders];
     l.holders.clear();
-    for (const h of hs) h.onPop();
+    const stay = hs.filter((h) => h.onPop() === false);
+    if (!stay.length) continue;
+    stay.forEach((h) => l.holders.add(h));
+    kept.unshift(l);
+  }
+  /* 閉じるのを断った段は、積み直す（次の戻るも、島の外へ出さずにその段が受ける） */
+  if (kept.length) {
+    stack.push(...kept);
+    sync();
   }
   /* 下に、もう持ち手の居ない段が残っていれば、それも戻す（戻るが1回空振りしないように） */
   setTimeout(settle, 0);
@@ -81,15 +108,31 @@ function settle() {
   sync();
 }
 
+function listen() {
+  if (listening) return;
+  window.addEventListener("popstate", onPopState);
+  listening = true;
+}
+
+/**
+ * **表紙から始めるのに、履歴だけが島の段の上に居る**（板や近景を開いたまま読み直した・よそのページから戻った）なら、
+ * 履歴をいちばん下の段へ戻す。戻さないと、表紙で戻るを押しても、残った段の数だけ何も起きない。島の枠が、続きからでも扉の前
+ * からでもないと決めたあとに1回呼ぶ（`GameLive.tsx`）
+ */
+export function rootBack(): void {
+  if (stack.length || pending) return;
+  const d = depth();
+  if (d < 1) return;
+  listen();
+  goBack(d);
+}
+
 /**
  * 戻るの段を持つ。`name` が同じ段がいちばん上にあれば、そこに相乗りする。
  * 返す関数で手放す（戻るで閉じたあとに呼んでも何もしない）
  */
-export function holdBack(onPop: () => void, name = "overlay"): () => void {
-  if (!listening) {
-    window.addEventListener("popstate", onPopState);
-    listening = true;
-  }
+export function holdBack(onPop: OnPop, name = "overlay"): () => void {
+  listen();
   const h: Holder = { onPop };
   const top = stack[stack.length - 1];
   let layer: Layer;

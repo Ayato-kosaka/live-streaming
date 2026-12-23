@@ -1,0 +1,8 @@
+.st4-dishes { display: block; width: min(100%, 260px); height: auto; margin: 0 auto 8px; }
+.st4-dishes-water { stroke-dasharray: 14 5; animation: st4-water 0.4s linear infinite; }
+.st4-dishes-new { animation: st4-plate 0.32s cubic-bezier(0.2, 0.8, 0.3, 1.2) both; }
+.st4-dishes-shine { animation: st4-shine 0.7s ease-out both; }
+@keyframes st4-water { to { stroke-dashoffset: -19; } }
+@keyframes st4-plate { from { transform: translate(-126px, -26px) rotate(-10deg); } }
+@keyframes st4-shine { from { opacity: 0; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .st4-dishes * { animation: none !important; } }

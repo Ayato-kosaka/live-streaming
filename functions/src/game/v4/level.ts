@@ -23,6 +23,7 @@
  * 渡し、ここは書き換えるだけ。数は K（`k.gen.ts`）からだけ読む。
  */
 
+import {CHAPTER_ITEMS4} from "./content4";
 import {K} from "./k.gen";
 import {HOBBIES4, type Hobby4, type Life4} from "./shape";
 
@@ -296,7 +297,7 @@ export const FEATURES4: readonly {
   {id: "wear", stage: "cook", step: "wear:dish"},
   {id: "store", stage: "cook", step: "k77:sellShop"},
   {id: "market", stage: "cook", step: "go:market"},
-  {id: "recipe", stage: "cook", step: "go:recipe"},
+  {id: "recipe", stage: "cook", step: "talk:fred.c4"},
   {id: "rest", stage: "choice", step: "go:rest"},
   {id: "edit", stage: "choice", step: "go:edit"},
   {id: "daily", stage: "choice", step: "open:daily"},
@@ -396,7 +397,7 @@ export function introSteps(): readonly IntroStep[] {
 
 /**
  * 趣味を遊んだと数える行動（クッキングの段の終わりの `n:` の条件で数える。V-G01-2）。
- * 旅歩きは「旅に出す」、クッキングは「作れた」、美食家は「入って食べる」、名所写真家は「撮る」、
+ * 旅歩きは「旅に出る」、クッキングは「作れた」、美食家は「入って食べる」、名所写真家は「撮る」、
  * ペットは「世話」（数値の試算 `sim.mjs` の `plays` と同じ行動）
  */
 export const PLAY_EV: Readonly<Record<Hobby4, string>> = {
@@ -450,6 +451,19 @@ function keptPet(s: Life4, ev: string): boolean {
 }
 
 /**
+ * 「レシピ屋でレシピを買う」を、もう済んだとみるか。はじめの配りものと章が渡すレシピのほかに、レシピ屋に並ぶレシピを
+ * もう持っている人（買った記録の無い古い書類）に、もう1つ買うことを求めない。材料の街へまだ行けないレシピは
+ * 並ばないので（V-C03-7）、棚が空のまま、買う手順から進めなくなる（2026-12-22 の点検）。
+ * @param {Life4} s 書類
+ * @param {string} ev 行動
+ * @return {boolean} 済んだとみるなら true
+ */
+function keptRecipe(s: Life4, ev: string): boolean {
+  return ev === "buyRecipe" && (s.recipes ?? []).some((id) =>
+    id !== K["K-66"].recipe && !CHAPTER_ITEMS4.recipe[id]);
+}
+
+/**
  * 手順の進み（画面の「1/3」と、済んだかの判定に使う）。
  * @param {Life4} s 書類
  * @param {IntroStep} step 手順
@@ -461,7 +475,8 @@ export function stepProgress(
 ): {n: number; need: number} {
   const c = condOf(step.ev);
   if (c.kind === "once") {
-    return {n: keptPet(s, c.ev) ? 1 : Math.min(1, seenOf(s, c.ev)), need: 1};
+    const kept = keptPet(s, c.ev) || keptRecipe(s, c.ev);
+    return {n: kept ? 1 : Math.min(1, seenOf(s, c.ev)), need: 1};
   }
   return {n: Math.min(c.n, seenOf(s, PLAY_EV[c.hobby])), need: c.n};
 }
@@ -559,4 +574,20 @@ export function advanceIntro(s: Life4, now: number): IntroGain {
     gain.coins += g.coins;
   }
   return {steps, gain};
+}
+
+/**
+ * **覚えているあいだに、もう作った品の数**（導入クエストの「料理を10回」を終えるまで。`intro`。K-84・V-C03-14）。
+ * 前は1品目だけで、2品目からいきなり3秒の合図になり、よそ見のうちにこげて材料集めに戻った（レビュー 2026-12-23）。
+ * @param {Life4} s 書類
+ * @return {number | null} 作った数。覚え終えていれば null
+ */
+export function learnCook4(s: Life4): number | null {
+  const st = introSteps().find((x) => {
+    const c = condOf(x.ev);
+    return c.kind === "count" && c.hobby === "cook";
+  });
+  if (!st || introDone(s, st)) return null;
+  const {n, need} = stepProgress(s, st);
+  return n < need ? n : null;
 }

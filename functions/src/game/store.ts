@@ -359,6 +359,14 @@ async function mustPlay3(tx: FirebaseFirestore.Transaction): Promise<void> {
 }
 
 /**
+ * 取引の中で目印を読み直し、**止めているあいだだけ**止める（運営のジュエル。`v3` でも `v4` でも同じ台帳に付ける）。
+ * @param {FirebaseFirestore.Transaction} tx 取引
+ */
+async function mustOpen(tx: FirebaseFirestore.Transaction): Promise<void> {
+  if (gate3Of(await tx.get(switchRef())) === "paused") throw new GamePaused();
+}
+
+/**
  * 切り替えの目印（`gameConfig/switch`）が Ver.4 か。島の開き（誰でも読む口）に
  * `v4: true` を足すかを決める。ログインしていない人の画面は、Ver.4 の口に
  * 入れない（名乗らないと目印を読む前に断る）ので、どちらの島を描くかをここで知る。
@@ -828,7 +836,8 @@ async function marketTry(
 /* ------------------------------------------------------------ ジュエル */
 
 /**
- * 運営がジュエルを付ける（テスト・試験・お詫び）。**同じ操作の番号では1回だけ。**
+ * 運営がジュエルを付ける（テスト・試験・お詫び）。**同じ操作の番号では1回だけ。** 台帳
+ * （`gamePlayers/{接頭辞}_{uid}/jewels`）は Ver.4 も同じものを読むので、切り替えのあとも同じ所へ付ける。
  * 本物の投げ銭からの付与は `tip.ts` の `recordPaid`（止めてある。G-55）。
  * @param {string} uid 付ける相手
  * @param {number} n 数
@@ -846,7 +855,7 @@ export async function grantByOperator(
 ): Promise<boolean> {
   const id = `${source}_${op}`;
   return runTx(async (tx) => {
-    await mustPlay3(tx);
+    await mustOpen(tx);
     const book = await readBook(tx, db, LEDGER_PREFIX, uid, now);
     const g = await tx.get(book.player.collection(JEWELS).doc(id));
     if (g.exists) return false;

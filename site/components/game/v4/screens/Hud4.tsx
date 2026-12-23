@@ -15,6 +15,7 @@ import { forwardRef } from "react";
 import { HUD4_BUTTONS, HUD4_LABEL, hudButtonTop4, hudVars4, type HudButton4 } from "../hud4";
 import { Meter4 } from "../ui/state";
 import type { View4 } from "../api4";
+import { usePress4 } from "../ui/press4";
 import "../ui/ui4.css";
 import "./screens4.css";
 
@@ -37,6 +38,9 @@ type Props = {
 /** HUD。`ref` はメニューのボタン（メニューを閉じたら焦点をここへ返す） */
 const Hud4 = forwardRef<HTMLButtonElement, Props>(function Hud4({ view, hidden, near, dot, menuOpen, onButton, onStamina, aim = null }, ref) {
   const st = view?.stamina;
+  /* 歩きながら、もう片方の指でも押せる（`ui/press4.ts`） */
+  const menuPress = usePress4(() => onButton("menu"));
+  const stPress = usePress4(onStamina);
   return (
     <div className="h4" hidden={hidden} style={hudVars4()}>
       {HUD4_BUTTONS.map((id) => (
@@ -50,7 +54,7 @@ const Hud4 = forwardRef<HTMLButtonElement, Props>(function Hud4({ view, hidden, 
           style={{ top: `calc(${hudButtonTop4(id)}px + env(safe-area-inset-top))` }}
           aria-expanded={id === "menu" ? menuOpen : undefined}
           aria-describedby={id === "menu" && dot ? "h4-new" : undefined}
-          onClick={() => onButton(id)}
+          {...menuPress}
         >
           <span className="m4-ico-box">
             <span className="m4-ico h4-menu" style={{ width: 56, height: 56 }} aria-hidden="true">
@@ -69,7 +73,7 @@ const Hud4 = forwardRef<HTMLButtonElement, Props>(function Hud4({ view, hidden, 
         </span>
       ) : null}
       {near && st ? (
-        <button type="button" className="h4-st" data-hud="stamina" aria-label={`スタミナ ${st.v} / ${st.max}。持ち物の料理を開く`} onClick={onStamina}>
+        <button type="button" className="h4-st" data-hud="stamina" aria-label={`スタミナ ${st.v} / ${st.max}。持ち物の料理を開く`} {...stPress}>
           <span className="h4-st-ico" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="20" height="20">
               <path d="M13.5 2 5 13.2h5.6L9.6 22 19 9.8h-5.7z" fill="currentColor" />

@@ -242,7 +242,7 @@ function place(env, s, {live = false, lots = {}, now = T0} = {}) {
     uses: (kind = "game4-act") => quota.get(`${kind}_${ME}`) ?? 0};
 }
 /** 旅に出た人の書類（バスの旅1つ。T0 に出た） */
-const onTrip = (env) => ok(act(env, life(env), goBus), "旅に出す");
+const onTrip = (env) => ok(act(env, life(env), goBus), "旅に出る");
 /**
  * 編集所に入れた人の書類。
  * @param {object} env 一式

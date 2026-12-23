@@ -10,10 +10,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { WorldPanel4 } from "../ui/panel";
 import type { View4 } from "../api4";
+import { InnerBack4 } from "../ui/inner4";
 import { albumOf, type Page4 } from "./momentPack";
 import { memoryThumb } from "./memoryArt";
 import { DateStamp } from "./Moment4";
 import { dateLabel, memoryHref, timeLabel } from "./script";
+import { Ph4 } from "../ui/phrase4";
 import "./moment4.css";
 
 const artOf = (p: Page4) => p.photo ?? memoryThumb(p.video) ?? "/tip/bird-s.webp";
@@ -31,18 +33,19 @@ export default function Album4({ view, onClose }: { view: View4; onClose: () => 
     <WorldPanel4 title="アルバム" onClose={onClose} id="album" tall>
       {one && at !== null ? (
         <div className="st4-al-one">
+          <InnerBack4 onClose={() => setAt(null)} />
           <div className="st4-mo-print">
             <img src={artOf(one)} alt="" width={640} height={512} decoding="async" referrerPolicy="no-referrer" />
             <DateStamp date={one.date} />
           </div>
           <div className="st4-mo-body">
             <p className="st4-mo-date"><span className="g-sr">{dateLabel(one.date)}・</span>{one.place}</p>
-            <h3 className="st4-mo-title">{one.title}</h3>
+            <h3 className="st4-mo-title"><Ph4 t={one.title} /></h3>
             {one.text.map((t) => (
-              <p key={t} className="st4-mo-text">{t}</p>
+              <p key={t} className="st4-mo-text"><Ph4 t={t} /></p>
             ))}
             {one.quotes.map((q) => (
-              <p key={q} className="st4-mo-quote">「{q}」</p>
+              <p key={q} className="st4-mo-quote"><Ph4 t={`「${q}」`} /></p>
             ))}
           </div>
           <p className="st4-mo-foot">
@@ -80,7 +83,16 @@ export default function Album4({ view, onClose }: { view: View4; onClose: () => 
           </section>
         ))
       ) : (
-        <p className="st4-al-zero">物語を進めると、あやとの旅の写真が<br />ここに増えていきます。</p>
+        <div className="st4-al-zero">
+          <ul className="st4-al-grid" aria-hidden="true">
+            {[0, 1, 2, 3].map((i) => (
+              <li key={i}>
+                <span className="st4-al-none" />
+              </li>
+            ))}
+          </ul>
+          <p>物語を進めると、あやとの旅の写真が<br />ここに増えていきます。</p>
+        </div>
       )}
     </WorldPanel4>
   );

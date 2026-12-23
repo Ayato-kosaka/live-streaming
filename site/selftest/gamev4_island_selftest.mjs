@@ -44,6 +44,7 @@ const GAME = join(SITE, "components", "game");
 const V4 = join(GAME, "v4");
 const read = (p) => readFileSync(p, "utf8");
 const SRC = {
+  "clock4.ts": read(join(V4, "clock4.ts")),
   "gate4.ts": read(join(V4, "gate4.ts")),
   "Quiet.tsx": read(join(V4, "Quiet.tsx")),
   "Isle4.tsx": read(join(V4, "Isle4.tsx")),
@@ -65,7 +66,7 @@ function stop(why) {
 const CONTROLS = [
   ["closedv4", "gate", "gate4.ts", 'closed: "v3"', 'closed: "v4"'],
   ["mock", "gate", "gate4.ts", '  if (i.mock) return "v3";\n', ""],
-  ["guessold", "gate", "gate4.ts", "return hint ?? COVER_LAYER;", 'return hint ?? "v3";'],
+  ["guessold", "gate", "gate4.ts", "  return COVER_LAYER;\n}", '  return "v3";\n}'],
   ["signinold", "gate", "gate4.ts", 'closed: "v3" }', 'closed: "v3", signin: "v3" }'],
   ["hintfirst", "gate", "gate4.ts", "  const known = knownOf(i);\n  if (known) return known;\n", ""],
   ["waitall", "gate", "gate4.ts", "  return i.probe === null;\n", "  return true;\n"],
@@ -172,23 +173,25 @@ function gateLeg({ layerOf, knownOf, waitOf, COVER_LAYER }) {
   want("目印を v3 に戻したログインしていない人", run("v3", "out", "v4"), "v3");
   /* 見本の口はいつもいまの版 */
   for (const mode of [null, "v4"]) for (const who of ["viewer", "out", "operator"]) want(`見本の口（${mode}・${who}）`, run(mode, who, "v4", true), "v3");
-  /* 答えが分からないあいだ（ログインの途中・届かない・保守中）は、端末の印。印が無ければ、表紙の止まった1枚に焼いてある島
-     （`COVER_LAYER`。違う島を描くと、表紙の1枚と入れ替わって見える。2026-12-23） */
-  want("ログインの途中・印なし", layerOf({ signedIn: undefined, probe: null, open: null, hint: null }), COVER_LAYER);
-  want("ログインの途中・印 v4", layerOf({ signedIn: undefined, probe: null, open: null, hint: "v4" }), "v4");
-  for (const why of ["down", "maintenance", "limit"]) {
-    want(`${why}・印なし`, layerOf({ signedIn: true, probe: why, open: null, hint: null }), COVER_LAYER);
-    want(`${why}・印 v4`, layerOf({ signedIn: true, probe: why, open: null, hint: "v4" }), "v4");
+  /* 答えが分からないあいだ（ログインの途中・届かない・保守中・合言葉が取れない）は、端末の印が在っても無くても、表紙の止まった1枚に
+     焼いてある島（`COVER_LAYER`。違う島を描くと、表紙の1枚と入れ替わって見える。2026-12-23）。全員が替わったあとも既定がいまの版の
+     ままで、電波の谷で降りた人に前の島が出た */
+  want("表紙の1枚に焼いてある島", COVER_LAYER, "v4");
+  for (const hint of [null, "v3", "v4"]) {
+    want(`ログインの途中・印 ${hint}`, layerOf({ signedIn: undefined, probe: null, open: null, hint }), COVER_LAYER);
+    for (const why of ["down", "maintenance", "limit", "signin"]) {
+      want(`${why}・印 ${hint}`, layerOf({ signedIn: true, probe: why, open: null, hint }), COVER_LAYER);
+    }
+    want(`島の開きが届かない・印 ${hint}`, layerOf({ signedIn: false, probe: null, open: null, openMiss: true, hint }), COVER_LAYER);
   }
-  want("島の開きが届かない・印なし", layerOf({ signedIn: false, probe: null, open: null, openMiss: true, hint: null }), COVER_LAYER);
-  /* ログインが切れた（signin）は、目印を言い当てない（前に決めた方。無ければ表紙の1枚の島） */
-  for (const hint of ["v4", null]) want(`ログインが切れた（印 ${hint}）`, layerOf({ signedIn: true, probe: "signin", open: null, hint }), "v4");
-  want("ログインが切れたときは印を書かない", knownOf({ signedIn: true, probe: "signin", open: null, hint: null }), null);
+  want("島の開きをまだ読んでいない・印なし", layerOf({ signedIn: false, probe: null, open: null, hint: null }), COVER_LAYER);
+  /* 合言葉が取れない（signin）は目印を言い当てない（端末の印を消さない・出ている島を替えない） */
+  for (const hint of ["v4", null]) want(`合言葉が取れないときは印を書かない（印 ${hint}）`, knownOf({ signedIn: true, probe: "signin", open: null, hint }), null);
   /* 端末に残す印は、目印を言い当てたときだけ */
   want("保守中は印を書かない", knownOf({ signedIn: true, probe: "maintenance", open: null, hint: null }), null);
   want("見本の口は印を書かない", knownOf({ mock: true, signedIn: true, probe: "ok", open: null, hint: null }), null);
   /* 前に決めたことの無い端末で答えを待つあいだは、どちらも描かない（いまの版を一瞬写さない）。
-     答えが返ったら待たない（届かない・保守中でも。表紙の1枚の島へ落ちる）。印のある端末・見本の口は待たない */
+     答えが返ったら待たない（届かない・保守中でも。表紙の1枚の島を描いて聞き直す）。印のある端末・見本の口は待たない */
   if (typeof waitOf !== "function") return "待つかを決める関数（waitOf）が無い";
   const w = (signedIn, probe, hint, mock = false) => waitOf({ mock, signedIn, probe, open: null, hint });
   want("答え待ち・印なしは待つ", w(true, null, null), true);
@@ -308,7 +311,7 @@ function runLegs(ctl) {
   const src = { ...SRC };
   if (ctl) src[ctl[2]] = swap(src[ctl[2]], ctl);
   /* 差し込み口（slot4.ts）は物語の層の一式を読むので組み立てない。字だけを見る */
-  const c = compile({ "gate4.ts": src["gate4.ts"], "Quiet.tsx": src["Quiet.tsx"] });
+  const c = compile({ "clock4.ts": src["clock4.ts"], "gate4.ts": src["gate4.ts"], "Quiet.tsx": src["Quiet.tsx"] });
   try {
     const gate = c.mods["gate4.ts"];
     return {

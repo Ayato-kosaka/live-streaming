@@ -35,15 +35,21 @@ export const SPOT_ACT4: Readonly<Record<string, string>> = {
  */
 export const eatAct4 = (street: string): string => `${street.replace(/の通り$/, "")}の店に入る`;
 
-/** 乗り場の前の決めるボタン（帰ってきた旅があるとき。`Isle4.tsx`） */
-export const TRIP_HOME_ACT4 = `${name("busstop")}で、帰った旅を受け取る`;
+/** 乗り場の前の決めるボタン（届いた旅の荷物があるとき。`Isle4.tsx`） */
+export const TRIP_HOME_ACT4 = `${name("busstop")}で、荷物を受け取る`;
 
-/** 旅が帰ってきたときの島の知らせの1行（`Isle4.tsx`） */
-export const TRIP_HOME_LINE4 = `旅から帰ってきました。${name("busstop")}で受け取れます`;
+/** 旅の荷物が届いたときの島の知らせの1行（`Isle4.tsx`。旅から帰ってくるのは自分で、待つのは荷物。決定の記録 0122） */
+export const TRIP_HOME_LINE4 = `旅の荷物が届きました。${name("busstop")}で受け取れます`;
+
+/** 宿の台所の前の決めるボタン（できあがった料理があるとき。`Isle4.tsx`） */
+export const DISH_UP_ACT4 = `${name("kitchen")}で、料理を受け取る`;
+
+/** 火にかけた料理ができたときの島の知らせの1行（`Isle4.tsx`。台所の画面が「できたら知らせるよ」と言う） */
+export const DISH_UP_LINE4 = `料理ができました。${name("kitchen")}で受け取れます`;
 
 /**
- * 帰ってきて、まだ受け取っていない旅の数（口の `ready`、または帰る時刻を過ぎた旅。乗り場の画面の「帰ってきた」と同じ読み）
- * @param trips 口の旅歩きの欄の出ている旅
+ * 届いて、まだ受け取っていない荷物の数（口の `ready`、または届く時刻を過ぎた旅。乗り場の画面の「届きました」と同じ読み）
+ * @param trips 口の旅歩きの欄の旅（荷物を待っているものと、届いたもの）
  * @param now いま
  * @return 数
  */

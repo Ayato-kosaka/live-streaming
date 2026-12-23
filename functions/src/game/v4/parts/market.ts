@@ -98,9 +98,10 @@ const listOp = defineOp<ListBody>({
     const openNow = mine.filter((l) => l.status === "open" &&
       l.expiresAt > c.now).length;
     if (openNow >= MARKET_SLOTS4) return {ok: false, why: "listing-limit"};
-    /* 受け取っていない出品が上限なら、先に受け取ってもらう（いまの #1633 の見直し 2） */
+    /* 受け取っていない出品が上限なら、先に受け取ってもらう（いまの #1633 の見直し 2）。枠がいっぱいとは
+       直しかたが違うので、理由を分ける */
     if (mine.length >= MARKET_UNCLAIMED4) {
-      return {ok: false, why: "listing-limit"};
+      return {ok: false, why: "claim-first"};
     }
     const prices = marketPrices4(b.key);
     if (!prices) return {ok: false, why: "bad-request"};

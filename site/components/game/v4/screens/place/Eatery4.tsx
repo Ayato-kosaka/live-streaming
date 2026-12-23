@@ -13,7 +13,8 @@
  * - 通りの見出しに空いている店の数。持っている料理の無い通りは「準備中」と言わない（待っても空かない）。次にすることを出す
  * - 入ると、**料理の写真を主役に**したクイズ（V-C05-1）。料理の写真が施設のイラストの場所に替わり、その下に問いと
  *   選択肢。1問の時計は写真の下の帯
- *   （K-34。画面が見えているあいだだけ進む。V-X08-4）。時間が来たら、その時点で選んでいた項目を送る
+ *   （K-34。画面が見えているあいだだけ進む。V-X08-4）。時間が来たら、その時点で選んでいた項目を送る。問いの進め方（いま出す
+ *   問い・時計・選んだ項目・送る）は `useAsk4.ts` が持ち、ここは描くだけ
  * - 判定と星はサーバー（V-C05-11）。画面は選んだ番号だけを送り、答え合わせは口が返した判定の済んだ段で描く
  * - 終えたら、動画素材のカード（写真・ビデオの印・星・どの配信の店か・思い出の1行。V-C04-8）
  * - 見出しの字に習熟度・経験値・スタミナの数を出さない（VU-61）。経験値と手に入れた素材は、島の画面の知らせ
@@ -23,17 +24,20 @@
  */
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { gameSize } from "../../../art";
+import { now4 } from "../../clock4";
 import { EATS4, placeOf } from "../../district";
-import { useGameClock } from "../../ui";
 import type { Body4, Res4 } from "../../api4";
+import { mediaPic4 } from "../../pics";
+import { brName4 } from "../../ui/ItemCell4";
 import { Meter4, Stars4 } from "../../ui/state";
-import { placeArt4 } from "../table4";
+import { eateryArt4, placeArt4 } from "../table4";
 import { boughtOf } from "../../story/bought";
 import { writeFollow } from "../../story/follow";
 import { Bought4, PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { Badge4, Mark4 } from "./Marks4";
-import { clock4, eateryOf, type Ask4, type Dined4, type Dish4, type OwnDish4 } from "./fields4";
+import { useAsk4 } from "./useAsk4";
+import { useSteady4 } from "./steady4";
+import { clock4, eateryOf, type Dined4, type Dish4, type OwnDish4 } from "./fields4";
 import "./eatery4.css";
 
 /** 断りの理由（飲食店だけのもの。ほかは施設の型の `whyPlace4`） */
@@ -41,7 +45,7 @@ const WHY: Record<string, string> = {
   seat: "その席は、いま準備中です。",
   gone: "その席のお店が替わりました。もう一度選んでね。",
 };
-const whyOf = (why: string) => WHY[why] ?? whyPlace4(why);
+const whyOf = (why: string) => WHY[why] ?? whyPlace4(why, "gourmet.answer");
 
 const KIND_WORD = { A: "料理の問題", B: "配信の問題" } as const;
 const RARITY_WORD = { common: null, uncommon: "やや珍しい", rare: "珍しい" } as const;
@@ -54,7 +58,7 @@ const dayOf = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3�
 /** 飲食店街（district の `street`）の店の絵。無ければ料理通りの絵 */
 function eateryArt(street: string | null): string | null {
   const d = street ? EATS4.find((e) => e.street === street)?.district : null;
-  return (d ? gameSize(`eatery-${d}`)?.src : null) ?? placeArt4("diner");
+  return d ? eateryArt4(d) : placeArt4("diner");
 }
 
 type Pick = { street: string; seat: number; dish: string };
@@ -62,23 +66,10 @@ type Pick = { street: string; seat: number; dish: string };
 export default function Eatery4({ view, street, busy, send: post, api, notice, onBack, onRoute }: PlaceProps4 & { street: string | null }) {
   const g = eateryOf(view);
   const [pick, setPick] = useState<Pick | null>(null);
-  const [picked, setPicked] = useState<number[]>([]);
-  const [hint, setHint] = useState(false);
-  /** 答え合わせを見せている問い（答えた直後） */
-  const [review, setReview] = useState<number | null>(null);
   const [done, setDone] = useState<{ r: Dined4; dish: Dish4 & { intro: string; memory: string } } | null>(null);
-  const pickedRef = useRef<number[]>([]);
-  pickedRef.current = picked;
-  const sending = useRef(false);
-  /** 時間が来て送った問い（1問に1度だけ） */
-  const fired = useRef<number | null>(null);
-  /** 答え合わせに描く問い（答えたあとは口が次の問いを返すので、答えた問いの字を控える） */
-  const reviewQ = useRef<Ask4 | null>(null);
   const barRef = useRef<HTMLSpanElement>(null);
 
   const play = g?.play ?? null;
-  const next = play?.next ?? null;
-  const phase = done ? "done" : !play ? "street" : review !== null ? "review" : next ? "ask" : "finish";
   const limit = (g?.sec ?? 0) * 1000;
 
   /* 送って、断られたら知らせで1行（施設の型の `useAct4` と同じ。飲食店だけの断りを足す） */
@@ -88,37 +79,26 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
     return r;
   };
 
-  const answer = async () => {
-    if (!next || sending.current) return;
-    sending.current = true;
-    reviewQ.current = next;
-    try {
-      const r = await send({ type: "gourmet.answer", i: next.i, picked: pickedRef.current });
-      if (r.ok) setReview(next.i);
-    } finally {
-      sending.current = false;
-    }
-  };
-
-  useGameClock({
-    running: phase === "ask" && limit > 0,
-    base: 0,
-    onFrame: (t) => {
+  const ask = useAsk4({
+    play,
+    limit,
+    send,
+    onLeft: (left) => {
       const bar = barRef.current;
-      if (bar) bar.style.transform = `scaleX(${Math.max(0, 1 - t / limit).toFixed(4)})`;
-      if (t >= limit && next && fired.current !== next.i) {
-        fired.current = next.i;
-        void answer();
-      }
+      if (bar) bar.style.transform = `scaleX(${left.toFixed(4)})`;
     },
-    onHide: () => {},
   });
+  const { q, picked, hint } = ask;
+  const phase = done ? "done" : !play ? "street" : ask.phase;
+  const wait = busy || ask.waiting;
+  /** 「けっかを見る」→「通りにもどる」→「この店に入る」も同じ所に出る（続けて押した指で、次の店に入ってスタミナを使わない） */
+  const steady = useSteady4(`${phase}:${q?.i ?? ""}`);
 
   /* 準備中の席が空く時刻に、読み直す */
   const due = g?.streets.flatMap((s) => s.seats.map((x) => x.backAt ?? Infinity)).reduce((a, b) => Math.min(a, b), Infinity);
   useEffect(() => {
     if (!due || due === Infinity) return;
-    const timer = window.setTimeout(() => void api.me(), Math.min(30 * 60_000, Math.max(1000, due - Date.now() + 500)));
+    const timer = window.setTimeout(() => void api.me(), Math.min(30 * 60_000, Math.max(1000, due - now4() + 500)));
     return () => window.clearTimeout(timer);
   }, [api, due]);
 
@@ -138,7 +118,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
   /** 準備中の席に出す店の絵（入った通りの店） */
   const art = eateryArt(street ?? streets[0]?.id ?? null);
   const head = (body: ReactNode, main?: ReactNode) => (
-    <PlaceScreen4 place="diner" title={title} help="gourmet" onBack={onBack} main={main}>
+    <PlaceScreen4 top={`${phase}:${q?.i}`} place="diner" title={title} help="gourmet" onBack={onBack} main={main}>
       {body}
     </PlaceScreen4>
   );
@@ -147,29 +127,16 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
   if (!g.open) return head(<p className="pl4-empty">美食家を始めると、料理通りのお店に入れるよ。</p>);
 
   const enter = async () => {
-    if (!chosen) return;
+    if (!chosen || !steady()) return;
     setDone(null);
-    setReview(null);
-    setPicked([]);
-    setHint(false);
-    fired.current = null;
     await send({ type: "gourmet.enter", street: chosen.street, seat: chosen.seat, dish: chosen.dish });
   };
-  const toNext = () => {
-    setReview(null);
-    setPicked([]);
-    setHint(false);
-  };
   const finish = async () => {
-    if (!play) return;
+    if (!play || !steady()) return;
     const dish = play.dish;
     const r = await send({ type: "gourmet.finish" });
-    if (r.ok && r.got?.dined) {
-      setReview(null);
-      setDone({ r: r.got.dined as Dined4, dish });
-    }
+    if (r.ok && r.got?.dined) setDone({ r: r.got.dined as Dined4, dish });
   };
-  const toggle = (i: number) => setPicked((xs) => (xs.includes(i) ? xs.filter((x) => x !== i) : [...xs, i]));
 
   /* ---------------------------------------------------------------- 通り（席と料理の写真） */
   if (phase === "street") {
@@ -185,11 +152,11 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
       </>
     ) : null);
     /* 買って、まだ受け取っていない料理（レシピ屋の「準備中」と同じ行。ここで食べられると思って来た人に、次にすることを返す） */
-    const waiting = boughtOf(view.story, "dish", Date.now()).flatMap((b) => {
+    const waiting = boughtOf(view.story, "dish", now4()).flatMap((b) => {
       const d = view.shelf?.gourmetBought?.find((x) => x.id === b.id);
-      return d ? [{ ...b, art: d.photo, name: d.name, hint: d.street ? `受け取ると、${d.street}で食べられるよ` : null }] : [];
+      return d ? [{ ...b, art: mediaPic4(d.photo), name: d.name, hint: d.street ? `受け取ると、${d.street}で食べられるよ` : null }] : [];
     });
-    const word = (d: OwnDish4) => (d.seat !== null ? "空きあり" : d.backAt ? `${clock4(d.backAt)}に空く` : "ほかの料理の番");
+    const word = (d: OwnDish4) => (d.seat !== null ? "空きあり" : d.backAt ? `${clock4(d.backAt)}に空く` : "いまは出ていない");
     const toSeat = (d: OwnDish4) => {
       if (d.seat !== null) setPick({ street: d.street, seat: d.seat, dish: d.id });
       document.getElementById(`ea4-${d.street}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -217,9 +184,9 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
                     aria-pressed={chosen?.dish === d.id && chosen.street === d.street}
                     onClick={() => toSeat(d)}
                   >
-                    <img src={d.photo} alt="" width={56} height={56} loading="lazy" draggable={false} />
+                    <img src={mediaPic4(d.photo) ?? d.photo} alt="" width={56} height={56} loading="lazy" draggable={false} />
                     <span>
-                      <b>{d.name}</b>
+                      <b>{brName4(d.name)}</b>
                       <small>{d.streetName}</small>
                       <em>
                         {word(d)}
@@ -286,7 +253,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
                             {rare ? <span className={`ea4-rare is-${d.rarity}`}>{rare}</span> : null}
                           </span>
                           <span className="ea4-name">
-                            <b>{d.name}</b>
+                            <b>{brName4(d.name)}</b>
                             <small>{d.shop}</small>
                           </span>
                         </button>
@@ -334,7 +301,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
           {d.memory ? <p className="ea4-memory">{d.memory}</p> : null}
         </div>
       </>,
-      <button type="button" className="u4-btn" onClick={() => setDone(null)}>
+      <button type="button" className="u4-btn" onClick={() => steady() && setDone(null)}>
         通りにもどる
       </button>,
     );
@@ -342,14 +309,12 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
 
   /* ---------------------------------------------------------------- クイズ（料理の写真が主役） */
   if (!play) return null;
-  const step = review !== null ? (play.steps.find((s) => s.i === review) ?? null) : null;
-  const rq = step && reviewQ.current?.i === step.i ? reviewQ.current : null;
-  const q = phase === "ask" ? next : phase === "review" ? rq : null;
+  const step = phase === "review" ? (play.steps.find((s) => s.i === q?.i) ?? null) : null;
   const answered = play.steps.length;
   const word = step ? (step.right.every((i) => step.picked.includes(i)) && step.picked.every((i) => step.right.includes(i)) ? "ぜんぶ正解！" : step.pts > 0 ? "おしい！" : "ざんねん…") : null;
 
   return head(
-    <>
+    <div className="ea4-play">
       <figure className="ea4-hero">
         <img src={play.dish.photo} alt={play.dish.name} draggable={false} />
         <figcaption>
@@ -369,7 +334,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
             <span className={`ea4-tag is-${q.kind}`}>{KIND_WORD[q.kind]}</span>
             {word ? <b className={step && step.pts > 0 ? "ea4-word-q is-good" : "ea4-word-q"}>{word}</b> : null}
             {phase === "ask" && !hint ? (
-              <button type="button" className="u4-btn is-sub ea4-hint-b" onClick={() => setHint(true)}>
+              <button type="button" className="u4-btn is-sub ea4-hint-b" onClick={ask.openHint}>
                 <Mark4 k="bulb" size={18} />
                 ヒント
               </button>
@@ -389,7 +354,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
                 const on = picked.includes(i);
                 return (
                   <li key={i}>
-                    <button type="button" className="ea4-opt" aria-pressed={on} disabled={busy} onClick={() => toggle(i)}>
+                    <button type="button" className="ea4-opt" aria-pressed={on} disabled={wait} onClick={() => ask.toggle(i)}>
                       <span className="ea4-box" aria-hidden="true" />
                       <span>{t}</span>
                     </button>
@@ -414,14 +379,14 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
       ) : phase === "finish" ? (
         <p className="pl4-empty">ぜんぶの問題に答えたよ。</p>
       ) : null}
-    </>,
+    </div>,
     phase === "ask" ? (
-      <button type="button" className="u4-btn" disabled={busy} onClick={() => void answer()}>
+      <button type="button" className="u4-btn" disabled={wait} onClick={() => void ask.answer()}>
         こたえる
       </button>
     ) : phase === "review" ? (
-      <button type="button" className="u4-btn" disabled={busy} onClick={() => (next ? toNext() : void finish())}>
-        {next ? "つぎの問題" : "けっかを見る"}
+      <button type="button" className="u4-btn" disabled={wait} onClick={() => (ask.more ? ask.toNext() : void finish())}>
+        {ask.more ? "つぎの問題" : "けっかを見る"}
       </button>
     ) : phase === "finish" ? (
       <button type="button" className="u4-btn" disabled={busy} onClick={() => void finish()}>

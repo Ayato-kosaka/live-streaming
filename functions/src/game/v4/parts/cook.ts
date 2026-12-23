@@ -66,6 +66,7 @@ import {
   type CookPlan,
 } from "../cook";
 import {day4} from "../day";
+import {learnCook4} from "../level";
 import {itemStarted4, startItem4, storyId4} from "../items";
 import {defineOp, type Ctx4, type Part4} from "../engine";
 import {K} from "../k.gen";
@@ -81,9 +82,11 @@ import {
   stoveSlot,
 } from "../play";
 import {dishKey, parseDishKey, starCap} from "../quality";
+import {foodCity4} from "../shelf";
 import {mediaPrice, NO_CAP4} from "../shop";
 import {eatGain, eatStamina} from "../stamina";
 import {type Life4, type Play4} from "../shape";
+import {needAt4} from "../story";
 
 /* ======================================================= 1品の形 */
 
@@ -110,6 +113,8 @@ export type CookPlay4 = {
   failed: boolean;
   /** 終えられる（`cook.end` を呼べる） */
   done: boolean;
+  /** 覚えているあいだの1品か（合図が消えず、離れてもこげない。K-84） */
+  calm: boolean;
 };
 
 /**
@@ -138,7 +143,7 @@ export function publicCook(
     grace: plan.grace,
     steps: pub.steps, next: pub.next as CookPlay4["next"],
     shown: p.shownAt !== null && !failed, clock: cookClock(p, plan, now),
-    failed, done: doneOf(p, plan, now),
+    failed, done: doneOf(p, plan, now), calm: plan.calm === true,
   };
 }
 
@@ -155,16 +160,47 @@ function cur(s: Life4, stove: number): {p: Play4; plan: CookPlan} | null {
 }
 
 /**
- * 続きを開いた: 出ていて判定の済んでいない合図を、逃した扱いにする（V-X08-4）。
+ * 続きを開いた: 出ていて判定の済んでいない合図を、逃した扱いにする（V-X08-4）。覚えているあいだは、合図を
+ * 出す前に戻すだけ（戻ってから、もう一度出る）。
  * @param {Play4} p 1品（書き換える）
  * @param {CookPlan} plan 中身
  * @param {number} now いま
  */
 function leaveShown(p: Play4, plan: CookPlan, now: number): void {
   if (p.shownAt === null || failedOf(p) || p.steps.length >= plan.n) return;
+  if (plan.calm) {
+    p.shownAt = null;
+    return;
+  }
   const miss = {i: p.steps.length, input: null, judge: "miss", at: now};
   p.steps = [...p.steps, miss];
   p.shownAt = null;
+}
+
+/**
+ * **遅れて届いた「押した」を通す**（V-X08-4「その時点までの入力で判定する」）。締め切りまでに届かず、取引の頭か開き直しで
+ * 「逃した」にした合図でも、押した時刻が合図の出ているあいだなら、押せたに直す（電波が切れた間に押した1回で、鍋が焦げて材料が
+ * 無くなっていた）。直すのは、いちばん後ろの、入力が届いていない（`input` が null の）逃しだけ。押さずに過ぎたと画面が言ってきた
+ * 逃し（`t` が null）と、押した時刻が外れたものは直さない。覚えているあいだの1品（`calm`。K-84）は、そもそも逃した扱いに
+ * しないので通さない。
+ * @param {Play4} p 1品（書き換える）
+ * @param {CookPlan} plan 中身
+ * @param {number} i 合図
+ * @param {number | null} t 押した、調理の時計の時刻
+ * @param {number} now いま
+ * @return {boolean} 直したか
+ */
+function lateHit(
+  p: Play4, plan: CookPlan, i: number, t: number | null, now: number,
+): boolean {
+  if (plan.calm) return false;
+  const last = p.steps[i];
+  if (t === null || !last || i !== p.steps.length - 1) return false;
+  if (last.judge !== "miss" || last.input !== null) return false;
+  if (judgeInput(plan, i, {t}) !== "hit") return false;
+  p.steps = [...p.steps.slice(0, i),
+    {i, input: {t}, judge: "hit", at: now}];
+  return true;
 }
 
 /**
@@ -214,8 +250,8 @@ const startOp = defineOp<{stove: number; recipe: string | null}>({
         takeItem4(s, isl, `m:${f}`, n);
         items[`m:${f}`] = n;
       }
-      return {id: c.op, seed: c.seed >>> 0, plan: makePlan(rec, cookLevel(s)),
-        paid: {items}};
+      return {id: c.op, seed: c.seed >>> 0, paid: {items},
+        plan: makePlan(rec, cookLevel(s), learnCook4(s))};
     });
     if ("why" in r) return {ok: false, why: r.why};
     const plan = planOf(r.play);
@@ -280,6 +316,7 @@ const stepOp = defineOp<{stove: number; i: number; t: number | null}>({
         }
       }
     }
+    const fixed = lateHit(p, plan, b.i, b.t, c.now);
     const slot = stoveSlot(b.stove);
     const out = stepPlay(s, slot, b.i, {t: b.t}, c.now, plan.n,
       (q, i, input) => judgeInput(q as unknown as CookPlan, i, input));
@@ -287,7 +324,8 @@ const stepOp = defineOp<{stove: number; i: number; t: number | null}>({
     const after = cur(s, b.stove);
     if (!after) return {ok: false, why: "bad-play"};
     return {ok: true, got: {cook: {stove: b.stove,
-      step: {i: out.step.i, judge: out.step.judge}, already: out.already,
+      step: {i: out.step.i, judge: out.step.judge},
+      already: out.already && !fixed,
       play: publicCook(b.stove, after.p, after.plan, c.now)}}};
   },
 });
@@ -300,6 +338,8 @@ export type Cooked4 = {
   star: number | null;
   /** 押せた合図の数 */
   hit: number;
+  /** 覚えているあいだに渡した材料（食材 → 数）と、いくつ目の品か（K-84） */
+  treat?: {n: number; items: Record<string, number>};
   /** 逃した合図の数 */
   miss: number;
   /** 入ったクッキングの経験値 */
@@ -343,6 +383,17 @@ const endOp = defineOp<{stove: number}>({
     const second = !!starter && dish !== starter.id;
     const events = ["cook", ...(second ? ["cook2"] : [])];
     const got: Cooked4 = {...base, failed: false, star, xp, first};
+    /* 覚えているあいだは、何品か作るごとに、いま作った料理の材料を渡す（同じ往復だけが10回続かない。K-84・V-C03-14） */
+    const made = learnCook4(s);
+    const t = K["K-84"];
+    if (made !== null && (made + 1) % t.treatEvery === 0) {
+      const items: Record<string, number> = {};
+      for (const [f, n] of Object.entries(recipe4(dish)?.uses ?? {})) {
+        addItem4(s, c.world.island, `m:${f}`, n * t.treatDishes, c.now);
+        items[f] = n * t.treatDishes;
+      }
+      got.treat = {n: made + 1, items};
+    }
     return {ok: true, got: {cooked: got}, events};
   },
 });
@@ -487,8 +538,12 @@ export type CookView4 = {
   recipes: {id: string; level: number; uses: Record<string, number>;
     signals: number; sec: number; can: number; starter: boolean;
     got: number}[];
-  /** レシピ屋に並ぶもの */
-  shelf: {id: string; level: number; price: number}[];
+  /**
+   * レシピ屋に並ぶもの（`uses` は材料。買う前に、何が要るかを見せる）。`away` は、旅でしか採れない材料のうち、
+   * 採れる街の行き先をまだ持っていないもの（食材 → 街の名前。買ってから行けないと知ることのないように）
+   */
+  shelf: {id: string; level: number; price: number;
+    uses: Record<string, number>; away?: Record<string, string>}[];
   /** 持っている料理（星ごと。`value` は売店の買い取り値、`gain` は食べて戻るスタミナ） */
   dishes: {key: string; dish: string; star: number; n: number; value: number;
     gain: number}[];
@@ -554,8 +609,14 @@ export function cookView(s: Life4, c: Ctx4): CookView4 {
     stoves,
     grace: graceMs(lv),
     recipes,
-    shelf: shelf(s).map((r) =>
-      ({id: r.id, level: r.tier, price: recipePrice4(r)})),
+    shelf: shelf(s).map((r) => {
+      const away = Object.fromEntries(Object.keys(r.uses).flatMap((f) => {
+        const c = needAt4(f).includes("trip") ? foodCity4(s, f) : null;
+        return c?.where ? [[f, c.name]] : [];
+      }));
+      return {id: r.id, level: r.tier, price: recipePrice4(r),
+        uses: {...r.uses}, ...(Object.keys(away).length ? {away} : {})};
+    }),
     dishes,
     foods,
     stall: {coins: soldToday(s, c.now), cap: NO_CAP4},

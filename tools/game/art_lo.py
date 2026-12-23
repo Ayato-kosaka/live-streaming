@@ -60,10 +60,11 @@ MIN_SIDE = 2048
 PROPS = {
     "/game/facility/gazebo.webp": 11.0,
     "/game/facility/city-wall.webp": 10.3,
-    "/game/prop/gather-olive-ripe.webp": 15.0,
-    "/game/prop/gather-olive-idle.webp": 14.9,
+    "/game/prop/gather-olive-ripe.webp": 9.1,
+    "/game/prop/gather-olive-idle.webp": 9.1,
     "/game/prop/gather-mill-idle.webp": 13.6,
     "/game/prop/gather-mill-ripe.webp": 13.6,
+    "/game/prop/chestnut-cart.webp": 18.1,
     "/game/stove/stove-1-open.webp": 10.0,
     "/game/stove/stove-1-closed.webp": 10.1,
     "/game/facility/errand-post.webp": 9.5,
@@ -74,8 +75,8 @@ PROPS = {
     "/game/prop/gather-rack-ripe.webp": 8.2,
     "/game/prop/gather-hive-ripe.webp": 8.2,
     "/game/prop/gather-hive-idle.webp": 8.2,
-    "/game/prop/gather-spice-ripe.webp": 8.2,
-    "/game/prop/gather-spice-idle.webp": 8.2,
+    "/game/prop/gather-spice-ripe.webp": 9.3,
+    "/game/prop/gather-spice-idle.webp": 12.7,
     **{
         f"/game/prop/{n}.webp": 7.8
         for n in (

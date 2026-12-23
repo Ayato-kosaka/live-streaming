@@ -127,7 +127,8 @@ export function talkLines(
   }
   const pool = isle.built.flatMap((id) => LANDMARK_RUMORS[id] ?? []).filter(sayable);
   const rumor = pool.length ? pool : isle.building ? BUILDING_RUMORS.filter(sayable) : [];
-  if (!rumor.length) return out;
+  /* 物語の先生と案内鳥は、自分の口調の言葉だけを話す（うわさは住人の口調で書いてある） */
+  if (!rumor.length || keeperOf(icon)?.yields) return out;
   const r = rumor[Math.floor(rand() * rumor.length)];
   if (out.includes(r)) return out;
   /* 最後の1言をうわさにする（挨拶は残す）。言葉が3つに満たなければ足す */

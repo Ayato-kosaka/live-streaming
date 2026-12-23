@@ -18,6 +18,24 @@
 }
 .wd-top > .u4-tabs { margin: 0; }
 
+/*
+ * 横向きのスマホ: 左に見本、右に札と一覧。1列のままだと、頭に留めた見本と札が板の背をぜんぶ使い、品の並びが1つも見えず
+ * 選べなかった（レビュー 2026-12-23・記録 #425）
+ */
+@media (max-height: 480px) and (min-width: 560px) {
+  .wd { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); grid-auto-rows: max-content; column-gap: 16px; align-items: start; }
+  .wd-top { display: contents; }
+  .wd-top > .wd-stage { position: sticky; top: 0; grid-column: 1; grid-row: 1 / span 20; align-self: start; }
+  .wd-top > :not(.wd-stage),
+  .wd > :not(.wd-top) { grid-column: 2; min-width: 0; }
+  .wd-top > .u4-tabs { position: sticky; top: -4px; z-index: 1; padding: 4px 0; background: var(--u4-ground); }
+  .wd-top > .u4-tabs { gap: 4px; }
+  .wd-top > .u4-tabs > .u4-tab { flex: 1 1 auto; min-width: 0; padding: 0 5px; font-size: 13px; letter-spacing: -0.02em; }
+  .wd .u4-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wd .wd-looks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wd-stage { gap: 8px; }
+}
+
 /* ---------------------------------------------------------------- 見本の段 */
 .wd-stage { display: flex; align-items: flex-end; gap: 10px; }
 .wd-big {

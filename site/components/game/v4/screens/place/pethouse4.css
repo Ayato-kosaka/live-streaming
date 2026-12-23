@@ -94,7 +94,7 @@
 }
 .pt5-mood.is-low { background: var(--u4-ground-2); color: var(--u4-ink); }
 .pt5-bond { display: inline-flex; align-items: center; gap: 4px; color: var(--u4-main); font-size: 17px; font-weight: 900; }
-.pt5-bond svg { color: var(--u4-head); }
+.pt5-bond svg { color: #f4595f; }
 .pt5-meters { display: grid; gap: 8px; margin: 16px 0 0; }
 .pt5-meters > div { display: grid; grid-template-columns: 4.5em 1fr; align-items: center; gap: 8px; }
 .pt5-meters dt { font-size: 15px; font-weight: 900; }
@@ -177,6 +177,7 @@
 .pt5-cand-art > img { max-width: 100%; height: 104px; object-fit: contain; }
 .pt5-cand b { font-size: 17px; font-weight: 900; }
 .pt5-cand small { font-size: 13px; font-weight: 700; }
-.pt5-cand .u4-done { position: absolute; top: 8px; right: 8px; min-height: 26px; font-size: 13px; }
+/* 絵の上に重ねない（帽子や耳が隠れた） */
+.pt5-cand .u4-done { margin-top: 4px; min-height: 26px; font-size: 13px; }
 .pt5-cand:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .pt5-art.is-happy, .pt5-cheer { animation: none; } }

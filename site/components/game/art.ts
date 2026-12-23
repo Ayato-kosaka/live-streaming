@@ -86,6 +86,14 @@ const MD_PPU = 5;
 export const baseOf = (src: string, pxMax: number) => (pxMax <= MD_PPU * MD_SLACK ? XS.get(src) : undefined) ?? LO.get(src) ?? null;
 /** 板・一覧に出す建物の絵の道（背 210px までの枠なので、写しで足りる）。写しの無い絵は元の道 */
 export const smallSrc = (src: string) => LO.get(src)?.src ?? src;
+/**
+ * 目録の鍵から、板・一覧に出す絵の道（建物は小さい写し）。目録に無ければ null。島の建物の元の絵は1枚 3,000〜5,000px あり、
+ * 画面の1枚に元の絵を渡すと、開いただけで 30〜50MB を使う（行き方・行き先の一覧が元の絵を読んでいた。2026-12-22）
+ */
+export const picSrc = (key: string): string | null => {
+  const src = GAME[key]?.src;
+  return src ? smallSrc(src) : null;
+};
 const META = SPRITE_META as Record<string, { w: number; h: number; ox: number; oy: number; ow: number; oh: number }>;
 
 /** 目録の1枚。縮尺は `k`（1px あたりのワールド単位）で渡す */
@@ -150,6 +158,14 @@ export const ART: Record<string, Art> = {
   "tree-olive": game("tree-olive", 0.26),
   "tree-plum": game("tree-plum", 0.25),
   "tree-poplar": game("tree-poplar", 0.19),
+  /* 上の3本の雪の姿（Ver.4 の冬の島。背は夏の絵とそろえる。前は雪の島に夏の木が混ざっていた。レビュー 2026-12-22） */
+  "tree-olive-snow": game("tree-olive-snow", 0.2425),
+  "tree-berry-snow": game("tree-berry-snow", 0.2415),
+  "tree-cypress-snow": game("tree-cypress-snow", 0.185),
+  /* 降り立つ広場の冬の市の小物（焼き栗の屋台・雪だるま・鉢の樅） */
+  "chestnut-cart": game("chestnut-cart", 0.125),
+  snowman: game("snowman", 0.125),
+  "pot-fir": game("pot-fir", 0.125),
 
   /* 広場と飾り（表紙の島から借りる） */
   fountain: spriteArt("fountain", 50),
@@ -186,6 +202,8 @@ export const K_LANDMARK = 0.2;
 export const K_TREE = 0.23;
 /** 小物・屋台・茂み・岩 */
 export const K_PROP = 0.125;
+/** 島に立つ大人（施設の主と物語の先生）。描かれた部分の背が主人公とそろう（前は小物の縮尺で主人公の7割の背になり、大人が子どもに見えた。2026-12-22） */
+const K_NPC = 0.162;
 /** 案内鳥（`npc-guide`）。背 36 前後（施設の主の 44 と、おつかいの小鳥の 29 のあいだ） */
 const K_GUIDE = 0.14;
 
@@ -235,12 +253,12 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
   ["errand-birdhouse", K_TOWN, 122, 44, { game: "errand-post" }],
   /* 売店（市場の買い取り台を置く建物。LIDL 風の平屋の箱型の店で、看板はあやとステッカーのロゴ。会社の名前・ロゴは描かない）。届くまでは街の家の絵を借りる */
   ["discount-store", K_TOWN, 120, 140, { sprite: "hall-museum" }],
-  /* 施設の主（実際に出会った2人）と物語の先生2人（`keepers.ts`。住人の背 46 より少し高い）。借りる絵は無い（目録の行が
+  /* 施設の主（実際に出会った2人）と物語の先生2人（`keepers.ts`。描かれた背は主人公と同じ 56 前後）。借りる絵は無い（目録の行が
      消えたら描かない。案内鳥と同じ）。前は前の島の箱型の人形を借りていて、本番に出ない姿の控えが残っていた（2026-12-16） */
-  ["npc-fred", K_PROP, 52, 26, { game: "npc-fred" }],
-  ["npc-nextlevel", K_PROP, 52, 26, { game: "npc-nextlevel" }],
-  ["npc-takashi", K_PROP, 52, 26, { game: "npc-takashi" }],
-  ["npc-chef", K_PROP, 52, 26, { game: "npc-chef" }],
+  ["npc-fred", K_NPC, 60, 30, { game: "npc-fred" }],
+  ["npc-nextlevel", K_NPC, 60, 30, { game: "npc-nextlevel" }],
+  ["npc-takashi", K_NPC, 60, 30, { game: "npc-takashi" }],
+  ["npc-chef", K_NPC, 60, 30, { game: "npc-chef" }],
   /* ベンチに座る人（にぎわい。`scene.ts` の座る人）。冬服の2頭身の座り姿が目録に届いた日から置く。借りる絵は無い
      （前は前の島の夏服の箱型の人形を表に持ち、置かないのに歩く画面の先読みで読んでいた） */
   ["sit-a", K_PROP, 40, 26, { game: "sit-a" }],
@@ -483,6 +501,11 @@ export function plotArt(id: string, built: boolean, h?: number): Art {
     return { src: p.src, foot: p.anchor, k: p.w === b.w ? k : (b.w * k) / p.w };
   }
   return built ? game(`${id}:built`, K_PLOT) : game(`${id}:plan`, K_SCAFFOLD);
+}
+/** 名所の建った絵の寸法（画素。絵が無ければ null）。布で包む大きさを、名所の外形から決める（`scene.ts` の `dressPlot`） */
+export function plotSize(id: string): { w: number; h: number } | null {
+  const b = GAME[`${id}:built`];
+  return b ? { w: b.w, h: b.h } : null;
 }
 /**
  * 工事まえ（まだ島に置かれていない）の区画に置く、布をかけた足場の一式（`plot-scaffold`。工事中の姿に重ねてある足場と同じ絵）。

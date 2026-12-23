@@ -35,6 +35,7 @@ import {
   fixedCrypto,
   load,
   makeDb,
+  ownAll,
   runAll,
 } from "./game_harness.mjs";
 
@@ -632,7 +633,8 @@ function replayP2(env, seed) {
   const DAY0 = Date.UTC(2026, 11, 19, 15, 0, 0);
   const at = (t) => DAY0 + t * 1000;
   const c = (now) => ({uid: ME, now, world, seed: 1, op: newOp(), place: "trial"});
-  let s = env.en.fresh4(ME, at(sessions[0].t0));
+  /* 試算の人は、開いた趣味の料理と名所を持っている（物語は試算に無い） */
+  let s = ownAll(env.en.fresh4(ME, at(sessions[0].t0)));
   const step = (evs, now) => {
     env.en.credit(s, evs, c(now));
     if (env.lv.choosable(s, world).includes(first)) {
@@ -732,6 +734,11 @@ add("IQ-2 先にやってあった手順は、出たときにすぐ済みにす�
   s = drive(env, s, [ev("dispatch"), ev("cook"), ev("eat")]);
   need(s.intro.done.sellShop !== undefined, "先にした「売店で売る」が、出たときに済みにならない");
   need(env.lv.introNext(s).ev === "buyRecipe", `次の手順: ${env.lv.introNext(s).ev}`);
+  /* レシピ屋に並ぶレシピをもう持っている人には、もう1つ買わせない（棚が空のことがある）。はじめの配りものと章が渡すレシピは数えない */
+  const step = env.K["K-77"].find((x) => x.ev === "buyRecipe");
+  const have = (...ids) => env.lv.stepProgress({...s, recipes: ids}, step).n;
+  need(have(env.K["K-66"].recipe, "assassins-pasta") === 0, "もらっただけのレシピで、買う手順が済む");
+  need(have(env.K["K-66"].recipe, "hottarakashi-bread") === 1, "レシピ屋のレシピをもう持っているのに、もう1つ買うことを求める");
   return true;
 });
 
@@ -886,11 +893,16 @@ add("DL-2 日の区切りは日本時間の K-76 時（0時。島の記録と同
   return true;
 });
 
-/** デイリーを確かめる状態（V-G02-7 の6つ） */
+/** 外食の素材（編集に入れられる品）を n 個持つ形 */
+const media = (n) => ({bag: {"v:sufllaqe:3": n}});
+
+/** デイリーを確かめる状態（V-G02-7 の6つと、趣味は開いたのに遊べる中身がまだ無い人） */
 function states(env) {
   const u = env.K["K-03"];
-  const mk = (lv, over = {}) => {
+  const mk = (lv, over = {}, own = true) => {
     const s = atLevel(env, lv);
+    /* 料理と名所の物語を終えた人（終えていない人は下の3つ） */
+    if (own) ownAll(s);
     if (lv >= u.choice) env.lv.choose(s, "photo", W1, T0);
     env.lv.syncUnlocks(s, W1, T0);
     return Object.assign(s, over);
@@ -902,6 +914,12 @@ function states(env) {
     {name: "ペットを迎えていない", s: mk(u.pet, {recipes: ["x"], pets: []}), world: W1},
     {name: "名所が1つも建っていない", s: mk(u.pet, {recipes: ["x"], pets: ["p"]}), world: W0},
     {name: "コインが少ない", s: mk(u.pet, {recipes: ["x"], pets: ["p"], coins: 0}), world: W1},
+    {name: "料理も名所も、まだ1つも受け取っていない", world: W1,
+      s: mk(u.pet, {recipes: ["x"], pets: ["p"]}, false)},
+    {name: "料理も名所もまだで、編集に入れる素材だけある", world: W1,
+      s: mk(u.pet, {recipes: ["x"], pets: ["p"], ...media(5)}, false)},
+    {name: "料理も名所もまだで、編集に入れる素材が足りない", world: W1,
+      s: mk(u.pet, {recipes: ["x"], pets: ["p"], ...media(1)}, false)},
   ];
 }
 
@@ -917,9 +935,13 @@ function okFor(t, s, w) {
   if (t.type === "gather") return t.target === "pick" || t.target === "shake";
   if (t.type === "trip") return !!h.travel;
   if (t.type === "cook") return !!h.cook && s.recipes.length > 0;
-  if (t.type === "dine") return !!h.gourmet;
-  if (t.type === "photo") return !!h.photo && w.landmarks > 0;
-  if (t.type === "edit") return !!h.gourmet || (!!h.photo && w.landmarks > 0);
+  /* 見本の人は「全部受け取った」か「1つも受け取っていない」のどちらか */
+  const got = Object.keys(s.story?.done ?? {}).some((k) => k.startsWith("dish:"));
+  const dine = !!h.gourmet && got;
+  const photo = !!h.photo && w.landmarks > 0 && got;
+  if (t.type === "dine") return dine;
+  if (t.type === "photo") return photo;
+  if (t.type === "edit") return dine || photo || (!!h.gourmet && (s.bag["v:sufllaqe:3"] ?? 0) >= 2);
   if (t.type === "pet") return !!h.pet && s.pets.length > 0;
   return false;
 }
@@ -1331,6 +1353,9 @@ const breaks = {
   "iq-seen": {why: "先にやってあった行動を数えない",
     patches: B("game/v4/level", "if (!cap)\n            continue;", "continue;"),
     red: ["IQ-1", "IQ-2", "IQ-3", "IQ-4", "LV-3", "UN-5", "IQ-6"]},
+  "iq-kept": {why: "レシピ屋のレシピをもう持っている人にも、もう1つ買うことを求める",
+    patches: B("game/v4/level", "|| keptRecipe(s, c.ev)", ""),
+    red: ["IQ-2"]},
   "iq-cond": {why: "段の終わりの回数の条件を読まない（全部1度の行動として読む）",
     patches: B("game/v4/level", "/^n:([a-z]+):(\\d+)$/", "/^$/"),
     red: ["IQ-1", "IQ-3", "IQ-4", "LV-3", "UN-5", "IQ-6"]},
@@ -1357,8 +1382,14 @@ const breaks = {
     patches: {"game/v4/daily": [["taskMin(kind, need) > D.maxMin", "false"],
       ["total() > D.totalMaxMin", "false"]]},
     red: ["DL-3"]},
-  "dl-ok": {why: "名所0の島でも撮影の依頼を出す",
-    patches: B("game/v4/daily", "return !!h.photo && world.landmarks > 0;", "return !!h.photo;"),
+  "dl-ok": {why: "直す前: 撮れる名所が無くても、撮影の依頼を出す",
+    patches: B("game/v4/daily", "return (0, photo_1.canShoot4)(s, world);", "return !!h.photo;"),
+    red: ["DL-4"]},
+  "dl-dine": {why: "直す前: 料理を1つも持っていない人（席がずっと準備中）にも、外食の依頼を出す",
+    patches: B("game/v4/daily", "return (0, gourmet_1.canDine4)(s, world.island);", "return !!h.gourmet;"),
+    red: ["DL-4"]},
+  "dl-edit": {why: "素材が足りない人にも、編集の依頼を出す",
+    patches: B("game/v4/daily", "mediaOf(s) >= hi", "mediaOf(s) >= 0"),
     red: ["DL-4"]},
   "dl-top": {why: "1つの行動を並びの下の依頼に数える",
     patches: B("game/v4/daily", "s.daily.tasks.find((x) =>", "[...s.daily.tasks].reverse().find((x) =>"),

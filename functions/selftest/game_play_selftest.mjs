@@ -885,7 +885,7 @@ const checks = [
     },
   },
   {
-    name: "25 目印が v4 のとき、いまの版の遊ぶ口は 503 maintenance で何も書かない。誰でも読む2本は開いたまま",
+    name: "25 目印が v4 のとき、いまの版の遊ぶ口は 503 maintenance で何も書かない（運営のジュエルだけは通る。game_jewel の 18）。誰でも読む2本は開いたまま",
     run: async (E) => {
       await E.me("Bearer a");
       const before = JSON.stringify(E.doc(E.pid(UID.a)));
@@ -899,7 +899,6 @@ const checks = [
         await E.me("Bearer a"),
         await E.act("Bearer a", {type: "errand.start", tier: "s"}),
         await E.call("POST", "/game/market", "Bearer a", {op: E.op(), type: "claim"}),
-        await E.call("POST", "/game/jewels", "Bearer owner", {op: E.op(), uid: UID.a, n: 5, source: "operator"}),
       ]) {
         if (r.status !== 503 || r.body.why !== "maintenance") return `v4 でいまの版の口が通った ${why(r)}`;
       }
@@ -1141,7 +1140,7 @@ const breaks = {
   },
   playOpen: {
     why: "いまの版の遊ぶ口の入口で、目印を見ない（取引の中の読み直しだけ残す）",
-    patches: {"game/http": [["if ((await (0, store_1.gate3)()) !== \"v3\") {", "if (false) {"]]},
+    patches: {"game/http": [["if (gate !== \"v3\" && !(grant && gate === \"v4\")) {", "if (false) {"]]},
     red: [C(24), C(25)],
   },
   txOnce: {

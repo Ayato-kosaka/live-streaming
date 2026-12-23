@@ -41,7 +41,7 @@ export function stepsOf(chapter: string): readonly string[] {
 }
 
 /**
- * 手順の思い出（その物語だけの1枚が在ればそれ、無ければ手順の1枚。会話・思い出の場面・受け取る手順には無い）。
+ * 手順の思い出（その物語だけの1枚が在ればそれ、無ければ手順の1枚。会話は一部だけ、思い出の場面・受け取る手順には無い）。
  * @param chapter 物語の id
  * @param step 手順の id
  * @return 思い出
@@ -54,7 +54,7 @@ export function momentOf(chapter: string, step: string): Moment4 | null {
 
 /**
  * **いま見せる1枚。** 済ませた手順の思い出。会話を終えて、その先の「もう済んでいた行動」もまとめて進んだときは、その行動の
- * 1枚を見せる（思い出の場面を見た直後は重ねない）。古い答えがあとから届いて手順が戻ったように見えるときは出さない。
+ * 1枚を見せる（思い出の場面を見た直後・会話をはさんでも次が思い出の場面のときは重ねない。その手順の1枚はアルバムに貼ってある）。古い答えがあとから届いて手順が戻ったように見えるときは出さない。
  * @param m 進んだ物語
  * @return 手順と思い出（出すものが無ければ null）
  */
@@ -63,6 +63,7 @@ export function momentFor(m: Moved): { step: string; m: Moment4 } | null {
   const i = steps.indexOf(m.from);
   const j = m.to === null ? steps.length : steps.indexOf(m.to);
   if (i < 0 || j <= i) return null;
+  if (steps.slice(j).find((x) => !x.startsWith("talk:"))?.startsWith("memory:")) return null;
   const passed = m.from.startsWith("memory:") ? [m.from] : steps.slice(i, j);
   for (const step of passed) {
     const got = momentOf(m.chapter, step);
@@ -104,6 +105,24 @@ export function albumOf(story: StoryNow | null): Chapter4[] {
     if (pages.length || open.has(id)) out.push({ id, label: storyLabel(id), pages, left: all.length - pages.length });
   }
   return out.filter((c) => c.pages.length > 0);
+}
+
+/**
+ * **その街の写真**（旅の荷物を受け取る板に入れる1枚を選ぶもと）。アルバムにもう貼ってある、その街の1枚から選ぶ。物語より先に
+ * 見せないので、あとで開く思い出を先に見せてしまわない。まだ1枚も無い人（前の版で行けるようになった街）には、街に着いた日の場面。
+ * @param story 物語の欄
+ * @param city 街の id
+ * @param name 街の名前（思い出の場所の終わりと比べる）
+ * @return ページ（写真を持つものがあれば、それだけ）
+ */
+export function cityPages(story: StoryNow | null, city: string, name: string): Page4[] {
+  const got = albumOf(story)
+    .flatMap((c) => c.pages)
+    .filter((p) => p.place.endsWith(name));
+  const own = pageOf(`trip:${city}`, `memory:trip:${city}.2`);
+  const all = got.length ? got : own ? [own] : [];
+  const shot = all.filter((p) => p.photo);
+  return shot.length ? shot : all;
 }
 
 /**

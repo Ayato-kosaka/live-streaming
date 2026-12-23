@@ -155,7 +155,7 @@ function act(env, raw, body, c = ctx()) {
 /** 取引の頭を通した、その日の書類（読み出しのあと） */
 const me = (env, raw, c = ctx()) => env.en.me4(raw, c, env.reg).s;
 /**
- * 始めた人の書類。導入クエストは終えた形・その日のデイリーは空にして、旅の数えだけを見る。
+ * 始めた人の書類。導入クエストは終えた形（旅は前に出した人）・その日のデイリーは空にして、旅の数えだけを見る。
  * @param {object} env 一式
  * @param {object} c 文脈
  * @param {number} lv 旅歩きのレベル（K-51 のその段のはじめの経験値にする）
@@ -205,7 +205,7 @@ const add = (name, run) => checks.push({name, run});
 
 /* ---------------- 旅（10章 V-C01） ---------------- */
 
-add("TR-1 都市と乗り物を選んで出し、待って、受け取る。時間は K-21 の4段。旅のあいだもほかの操作ができ、取り消す操作は無い（V-C01-1・V-C01-2・V-C01-3）", (env) => {
+add("TR-1 都市と乗り物を選んで出し、待って、受け取る。時間は K-21 の4段（はじめての旅だけ K-83）。旅のあいだもほかの操作ができ、取り消す操作は無い（V-C01-1・V-C01-2・V-C01-3）", (env) => {
   const K = env.K;
   const c = ctx();
   const s0 = quiet(env, c);
@@ -237,6 +237,20 @@ add("TR-1 都市と乗り物を選んで出し、待って、受け取る。時�
   }
   need(r.s.coins - b.s.coins === got.coins + (r.got.progress?.coins ?? 0), "コインが入らない");
   need(!r.s.trips["trip-1"] && !view(env, r.s, ctx({now: t.endsAt})).trips.length, "受け取った旅が残った");
+  /* はじめての旅（旅に出るをまだしていない人）だけは、どの乗り物でも K-83 の長さで帰る。画面に出す時間も同じ。持ち帰る数と
+     コインは変わらず、2回目からは K-21（決定の記録 0115） */
+  const first = K["K-83"].min;
+  need(first > 0 && first < K["K-21"].walk, `はじめての旅の長さ ${first} 分が、徒歩より短くない`);
+  for (const ride of ["walk", "bus"]) {
+    const s1 = structuredClone(s0);
+    s1.intro = {done: {}, seen: {}};
+    need(view(env, s1, c).rides.every((x) => x.min === first), "はじめての旅の前に、画面の時間が K-83 でない");
+    const g = act(env, s1, go("tirana", ride), c);
+    need(g.ok && g.got.sent.endsAt === c.now + first * MIN && g.s.trips["trip-1"].endsAt === g.got.sent.endsAt,
+      `はじめての旅（${ride}）の帰る時刻が K-83 でない`);
+    need(total(g.s.trips["trip-1"].haul.items) === K["K-22"].items[ride], "はじめての旅の持ち帰る数が違う");
+    need(view(env, g.s, c).rides.every((x) => x.min === K["K-21"][x.id]), "出したあとも、画面の時間がはじめての旅のまま");
+  }
   return true;
 });
 
@@ -738,7 +752,7 @@ add("XP-3 J-7 の答えが B になっても、K-51 の差し替えだけで、�
 /* ---------------- 行動の数え（導入クエスト・デイリー） ---------------- */
 
 /**
- * 導入クエストの途中（旅に出す手順の手前）の書類。
+ * 導入クエストの途中（旅に出る手順の手前）の書類。
  * @param {object} env 一式
  * @param {object} c 文脈
  * @return {object} 書類
@@ -764,18 +778,21 @@ add("EV-1 出すと dispatch、2度目から dispatch2、2つ目の都市へ初�
   const b = act(env, a.s, go("tirana", "walk"), c);
   need(seen(b).dispatch2 === 1 && !seen(b).trip2city, "同じ都市へもう一度出して、dispatch2 だけを数えない");
   const t = b.s.trips["trip-1"].endsAt;
+  need(t === T0 + env.K["K-83"].min * MIN, "はじめての旅が K-83 の長さで帰らない");
   const r = act(env, b.s, take("trip-1"), ctx({now: t, world: W2}));
   need(r.ok && seen(r).receiveTrip === 1 && r.s.daily.tasks[0].done === t && r.got.progress.daily.includes("d0"),
     "受け取って、受け取りとデイリーの旅を数えない");
   const d = act(env, r.s, go("skopje", "walk"), ctx({now: t, world: W2}));
   need(seen(d).trip2city === 1, "2つ目の都市へ初めて出して trip2city を数えない");
-  const e = act(env, d.s, take("trip-2"), ctx({now: t, world: W2}));
-  const f = act(env, e.s, go("skopje", "walk"), ctx({now: t, world: W2}));
+  /* もう1つの枠は2回目の旅なので、K-21 の徒歩の時間で帰る */
+  const t2 = T0 + env.K["K-21"].walk * MIN;
+  const e = act(env, d.s, take("trip-2"), ctx({now: t2, world: W2}));
+  const f = act(env, e.s, go("skopje", "walk"), ctx({now: t2, world: W2}));
   need(f.ok && seen(f).trip2city === 1, "行ったことのある都市へ出して trip2city をもう一度数えた");
   return true;
 });
 
-const STEP3 = "{ \"stage\": 1, \"ev\": \"dispatch\", \"xp\": 50, \"label\": \"初めて旅に出す\" }";
+const STEP3 = "{ \"stage\": 1, \"ev\": \"dispatch\", \"xp\": 50, \"label\": \"初めて旅に出る\" }";
 add("EV-2 J-6 の答えが B になっても、K-77 の差し替えだけで、受け取るだけの手順に替わる", (env) => {
   const e2 = env.with({"game/v4/k.gen": [[STEP3,
     "{ \"stage\": 1, \"ev\": \"receiveTrip\", \"xp\": 50, \"label\": \"旅を受け取る\" }"]]});
@@ -1041,7 +1058,7 @@ add("SIM-2 旅と習熟度の K は試算の写しと同じで、レベルの表
     "end: st.t + v(k, \"K-21\")[len] * 60",
     "if (!st.dex.city.has(tr.city)) { st.dex.city.add(tr.city); gainXp(st, \"travel\", v(k, \"K-55\")); }",
     "gainXp(st, \"travel\", v(k, \"K-26\")[tr.len]);",
-    /* 「もう一度旅に出す」を2本目から数える（EV-1 と同じ読み。表2-9） */
+    /* 「もう一度旅に出る」を2本目から数える（EV-1 と同じ読み。表2-9） */
     "if (again) intro(st, \"dispatch2\");",
   ]) {
     need(SIM_SRC.includes(src), `試算の式が変わった（この見張りの写しを直す）: ${src}`);
@@ -1179,10 +1196,10 @@ const breaks = {
   "ev-take": {why: "受け取っても行動を数えない",
     patches: B("game/v4/parts/travel", "events: [\"receiveTrip\"] };", "events: [] };"),
     red: ["EV-1", "EV-2"]},
-  "ev-d2": {why: "1本目から「もう一度旅に出す」を数える",
+  "ev-d2": {why: "1本目から「もう一度旅に出る」を数える",
     patches: B("game/v4/travel", "if (before > 0)\n        events.push(\"dispatch2\");", "events.push(\"dispatch2\");"),
     red: ["EV-1"]},
-  "st-pay": {why: "旅に出すときにスタミナを使う",
+  "st-pay": {why: "旅に出るときにスタミナを使う",
     patches: {"game/v4/parts/travel": [
       ["type: \"trip.go\",\n    hobby: \"travel\",", "type: \"trip.go\", stamina: \"shake\",\n    hobby: \"travel\","],
       ["const r = (0, travel_1.dispatchTrip)(",
@@ -1192,6 +1209,9 @@ const breaks = {
     patches: B("game/v4/travel", "if (t.old) {\n        rare = typeof t.rare === \"string\" &&",
       "if (t.old) {\n        rare = null && typeof t.rare === \"string\" &&"),
     red: ["MIG-1"]},
+  "tr-first": {why: "はじめての旅も K-21 の時間で帰る（第3話のあと、待つだけになる）",
+    patches: B("game/v4/travel", "return firstTrip4(s) ?", "return false ?"),
+    red: ["TR-1", "EV-1"]},
   "sim-k21": {why: "FlixBus の時間を K-21 の正本と違う値で読む",
     patches: B("game/v4/k.gen", "\"flix\": 480 },", "\"flix\": 420 },"),
     red: ["SIM-1", "SIM-2"]},

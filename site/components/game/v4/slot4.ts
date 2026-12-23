@@ -129,6 +129,8 @@ export type StoryHost4 = {
   focus: string | null;
   /** 開いている板（開いていなければ null） */
   board: Board4 | null;
+  /** 板のほかに、島の上に何かが開いているか（メニュー・住人との会話・名所の板…）。小さい写真を重ねないために読む */
+  covered?: boolean;
   /** 場所の ID から場所を引く（`district.ts` の `placeOf`。台本の `go:<ID>` の ID） */
   placeOf: (id: string) => Place4 | null;
   /** 場所の ID か、点（ワールド座標）に、いま主人公が着いているか（遊び場の届く近さ） */

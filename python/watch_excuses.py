@@ -351,6 +351,10 @@ EXCUSES: dict[str, str] = {
         "島の上で持たせる料理の小さい写し（`site/public/game/dish-128/`）を焼く道具で、`--check` は写しが元の絵と"
         "合うかを webp のバイト列で見る。**料理の絵（`site/public/game/dish/`）を描き直したときに、焼き直しと一緒に"
         "手で回す**（絵を触らない PR では答えが変わらない。2026-12-09）",
+    "tools/game/dine_thumb.py":
+        "美食家の料理の写真を、マスに合う正方形に切りそろえた写し（`site/public/game/dine/`）を焼く道具。**クイズの料理を"
+        "足した・写真を替えたときに手で回す。** 焼き忘れは `site/selftest/gamev4_names_selftest.mjs` が毎 PR で赤くする"
+        "（2026-12-23）",
     # `tools/sprites/play_figs.mjs` は 2026-12-15 に断りを外した。受入の巡回（`game_tour.mjs`）が人の状態（`rich`）を
     # 読みに import するので、巡回のワークフローの中で走る（数えられている）
     "tools/sprites/deploygap.mjs":

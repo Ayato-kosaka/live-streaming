@@ -38,13 +38,15 @@ import { GAME_PAUSED } from "@/content/game";
 import { useAuth, useOwner } from "@/lib/auth";
 import { hrefOf } from "@/content/kinds";
 import { UI } from "@/content/voice";
-import { doorBack, holdBack, replaceUrl } from "./backStack";
+import { doorBack, holdBack, replaceUrl, rootBack } from "./backStack";
 import { pausedFor } from "./pause";
 import { holdFrames } from "./hold";
 import { mayPrebuild, resumeWalk } from "./begin";
+import { takeEarlyWalk } from "./early";
 import { checkStale, renew } from "@/lib/fresh";
 import Fallen from "@/components/fresh/Fallen";
 import Guard from "./v4/Guard";
+import { usePress4 } from "./v4/ui/press4";
 import Ride from "./v4/arrive/Ride";
 import { useRide } from "./v4/arrive/useRide";
 import type { FarBoot, FarOut, Hud, HudKey } from "./farLayout";
@@ -441,6 +443,11 @@ export default function GameLive({
   const [said, setSaid] = useState("");
   /** 押したボタンで段を替えたときだけ、終わりで焦点を移す（読み込みや描き手の都合では焦点を動かさない） */
   const focusNext = useRef<"surface" | "walk" | null>(null);
+  /** 島をながめる。歩きながら、もう片方の指でも押せる（VU-90） */
+  const lookPress = usePress4(() => {
+    focusNext.current = "walk";
+    setWant("far");
+  });
   /** `<script>` が残した解く関数と数（無ければ束を取りにいく） */
   const fns = useRef<FarBoot | null>(null);
   const chapter = !cover;
@@ -476,6 +483,14 @@ export default function GameLive({
   }, [busy]);
   const auth = useAuth();
   const ride = useRide({ busy, live, uid: auth.user === undefined ? undefined : (auth.user?.uid ?? null), token: auth.token });
+  /* 場面の「トップへ戻る」で戻ったら、場面が消えたところで、押した札へ目当てを戻す（表紙のままで `view` は動かない） */
+  const rideBack = useRef(false);
+  const riding = ride !== null;
+  useEffect(() => {
+    if (riding || !rideBack.current) return;
+    rideBack.current = false;
+    frame.current?.querySelector<HTMLElement>(".gi-walk")?.focus({ preventScroll: true });
+  }, [riding]);
 
   /*
    * 戻るで歩く画面の扉の段へ帰ってきた（扉からページへ出て、端末の戻るで戻った）なら、表紙を経ずに扉の前へ降りる
@@ -483,7 +498,7 @@ export default function GameLive({
    */
   useEffect(() => {
     /* 止めているあいだは、戻るの扉の印も `?walk=1` も読まない（古い履歴や紹介の面のリンクから降りない） */
-    if (paused()) return;
+    if (paused()) return rootBack();
     /* 歩いている途中で落ちた・読み直された: 表紙に戻さず、同じ所から続ける（`begin.ts`。0108） */
     if (resumeWalk()) {
       setWoke(true);
@@ -498,7 +513,8 @@ export default function GameLive({
       return;
     }
     const u = new URL(window.location.href);
-    if (u.searchParams.get("walk") !== "1") return;
+    /* 表紙から始める。読み直しで残った近景・板の段は、履歴から下ろす（戻るが空振りしない） */
+    if (u.searchParams.get("walk") !== "1") return rootBack();
     u.searchParams.delete("walk");
     /* 道から外す（読み直しで、もう一度歩く画面を起こさない）。Next.js の印は落とさない（落とすと、板を × で閉じたときに
        ページが読み直されて表紙へ戻る。`backStack.ts` の `replaceUrl`） */
@@ -507,6 +523,11 @@ export default function GameLive({
     focusNext.current = "surface";
     setWant("near");
   }, [open]);
+
+  /* 束が届く前に押されていたら、いま押されたのと同じに島へ降りる（`early.ts`） */
+  useEffect(() => {
+    if (takeEarlyWalk() && !paused()) walkBtn.current?.click();
+  }, [paused]);
 
   /*
    * 表紙を見ているあいだ、手の空いた時間に、歩く画面の束（描き手と板）と最初の一画面ぶんの絵を先読みする（`warm.ts`）。
@@ -576,6 +597,34 @@ export default function GameLive({
     };
     /* 起きたら止めない（取りかけの絵は描き手がそのまま使う）。島が替わったときだけやり直す */
   }, [island, wake, open]);
+
+  /* 枠の中が送られたら 0 に戻す（`overflow: clip` を持たない端末。`gameisle.css` の `.gi-frame`） */
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const back = () => {
+      if (el.scrollLeft) el.scrollLeft = 0;
+      if (el.scrollTop) el.scrollTop = 0;
+    };
+    back();
+    el.addEventListener("scroll", back, { passive: true });
+    return () => el.removeEventListener("scroll", back);
+  }, []);
+  /* キーボードで動いているあいだだけ、島の面の焦点の輪を見せる（`gameisle.css` の `.gi-surface:focus-visible`） */
+  useEffect(() => {
+    const html = document.documentElement;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Tab") html.setAttribute("data-gi-keys", "1");
+    };
+    const press = () => html.removeAttribute("data-gi-keys");
+    window.addEventListener("keydown", key, true);
+    window.addEventListener("pointerdown", press, true);
+    return () => {
+      window.removeEventListener("keydown", key, true);
+      window.removeEventListener("pointerdown", press, true);
+      press();
+    };
+  }, []);
 
   /*
    * ---- 全景を解く（interaction.md 2.4） ----
@@ -761,11 +810,11 @@ export default function GameLive({
    * 描き手が描けるまでに全景で押された所（最初の1回だけ）。描けたら同じ所を押したことにして、区画なら板、店ならお知らせを返す
    * （表紙の絵を押して何も起きない、を残さない。G-155・記録 #372）。指で送った・引いたは押したに数えない（click だけ）
    */
-  const [firstTap, setFirstTap] = useState<{ x: number; y: number } | null>(null);
+  const [firstTap, setFirstTap] = useState<{ x: number; y: number; t: number } | null>(null);
   const onTap = (e: MouseEvent<HTMLDivElement>) => {
     if (live || near || firstTap || e.button > 0) return;
     const r = e.currentTarget.getBoundingClientRect();
-    setFirstTap({ x: e.clientX - r.left, y: e.clientY - r.top });
+    setFirstTap({ x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() });
   };
 
   const onReady = useCallback(() => setLive(true), []);
@@ -836,6 +885,8 @@ export default function GameLive({
           /* じゅんび中は押しても何もしない（二度押しで段の頼みが重ならないように） */
           if (busy) return;
           focusNext.current = "surface";
+          /* 先に押した所より、いま頼んだ「島を歩く」。表紙で押した建物の板やページが、島に着いてから開かない */
+          setFirstTap(null);
           /* 押した見た目（ボタンの輪と字）を先に描く。描き手を起こす（歩く画面を組み立てる）のは、その1フレームが描かれたあと。
              同じ押下の中で起こすと、組み立ての分だけ押した見た目が遅れる（#944） */
           setWant("near");
@@ -868,8 +919,7 @@ export default function GameLive({
           frame={frame}
           onBack={() => {
             setWant("far");
-            /* 表紙のまま（`view` は動いていない）なので、下が見えるようになったら、ここで押した札へ戻す */
-            requestAnimationFrame(() => requestAnimationFrame(() => frame.current?.querySelector<HTMLElement>(".gi-walk")?.focus({ preventScroll: true })));
+            rideBack.current = true;
           }}
         />
       )}
@@ -878,10 +928,7 @@ export default function GameLive({
       <button
         type="button"
         className="gi-look"
-        onClick={() => {
-          focusNext.current = "walk";
-          setWant("far");
-        }}
+        {...lookPress}
       >
         <span className="gi-look-face" aria-hidden="true">
           <LookArt map={look} />

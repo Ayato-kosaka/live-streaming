@@ -1,0 +1,369 @@
+/**
+ * **宿の台所のコンロが、画面を離れても・電波が切れても、焦がさずに待つか。**（V-C03-11・V-X08-4）
+ *
+ *     node site/selftest/gamev4_stoves_selftest.mjs
+ *     BREAK=nofreeze node site/selftest/gamev4_stoves_selftest.mjs   # 対照を1本だけ（終了コード 1）
+ *
+ * 起きたこと（2026-12-22 の点検）: 煮込みのあいだに画面を裏にして、60秒後に戻ると、時計が離れていた60秒を丸ごと進め、
+ * 出ていない合図まで出し、すぐ「逃した」を送って鍋が焦げた。もう1つ、合図を押した1回が電波で届かないと、その1回を捨てて
+ * 開き直していたので、押したのに逃した扱いになった。
+ *
+ * 見かた: `useStoves4.ts` の本物を、手で回せる小さい React（状態・参照・効果だけ）と、手で進める時計・口の写しの上で動かす。
+ * 口の写しは、決まりをサーバー（`functions/src/game/v4/parts/cook.ts`）から写した最小の形（次の合図の手前で止まって待つ・
+ * 遅れて届いた「押した」を通す。サーバーの側は `functions/selftest/game_v4_cook_selftest.mjs` の RS-2〜RS-5 が見る）。
+ *
+ * 足（確かめ）:
+ *  1. away   煮込みのあいだに60秒離れて戻っても、合図を出さず・逃したを送らず、開き直しのあと同じ合図を押せて、できあがる
+ *  2. slow   戻ってから開き直しの答えが来るまで4秒かかっても、そのあいだ合図を出さない
+ *  3. line   合図を押した1回が届かなければ、鍋に「つながり待ち」を出し、押した時刻のまま送り直して、押せたになる
+ *  4. noshow 合図を出したほうも届いていなければ、出してから、同じ1回を送る
+ *  5. close  押した1回が届かないまま台所を閉じ、つながってから開き直しても、開き直しより先にその1回を送り、押せたになる
+ *            （2026-12-22 の点検: 押した控えが画面と一緒に消え、開き直しだけが飛んで、こげていた）
+ *
+ * 0=通った / 1=落ちた / 2=確かめられなかった
+ */
+
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
+const stop = (m) => {
+  console.log(`確かめられません: ${m}`);
+  process.exit(2);
+};
+let ts;
+try {
+  ts = createRequire(join(SITE, "package.json"))("typescript");
+} catch {
+  stop("typescript が無い（cd site && npm ci）");
+}
+const SRC = readFileSync(join(SITE, "components", "game", "v4", "screens", "place", "useStoves4.ts"), "utf8");
+
+const AT = 20_000;
+const GRACE = 3_000;
+const DUR = 40_000;
+const HOLD = 3_000;
+
+/** 1つの場（画面と口と時計） */
+function world(src) {
+  let now = 1_000;
+  let id = 0;
+  const frames = new Map();
+  const timers = new Map();
+  const on = { document: {}, window: {} };
+  const listen = (k) => ({
+    addEventListener: (t, f) => (on[k][t] ??= new Set()).add(f),
+    removeEventListener: (t, f) => on[k][t]?.delete(f),
+  });
+  const fire = (k, t) => [...(on[k][t] ?? [])].forEach((f) => f());
+  const document = { visibilityState: "visible", ...listen("document") };
+  const timer = (f, ms, every) => (timers.set(++id, { f, at: now + ms, every }), id);
+  const window = {
+    ...listen("window"),
+    setTimeout: (f, ms) => timer(f, ms, 0),
+    clearTimeout: (i) => timers.delete(i),
+    setInterval: (f, ms) => timer(f, ms, ms),
+    clearInterval: (i) => timers.delete(i),
+  };
+
+  /* 手で回す React */
+  const slots = [];
+  let cur = 0;
+  let dirty = true;
+  const same = (a, b) => a && b && a.length === b.length && a.every((x, i) => Object.is(x, b[i]));
+  const React = {
+    useState(init) {
+      const i = cur++;
+      slots[i] ??= { v: typeof init === "function" ? init() : init };
+      const s = slots[i];
+      return [s.v, (n) => ((s.v = typeof n === "function" ? n(s.v) : n), (dirty = true))];
+    },
+    useRef: (v) => (slots[cur] ??= { current: v }) && slots[cur++],
+    useCallback(f, deps) {
+      const i = cur++;
+      if (!slots[i] || !same(slots[i].deps, deps)) slots[i] = { f, deps };
+      return slots[i].f;
+    },
+    useEffect(f, deps) {
+      const i = cur++;
+      if (slots[i] && same(slots[i].deps, deps)) return;
+      const old = slots[i];
+      slots[i] = { deps };
+      effects.push(() => (old?.off?.(), (slots[i].off = f() ?? null)));
+    },
+  };
+  let effects = [];
+
+  /* 口の写し（サーバーの1品） */
+  const play = { steps: [], shownAt: null, anchor: { clock: 0, at: now } };
+  const net = { up: true, delay: 0, dropShow: false };
+  const log = [];
+  const clock = (hold) => {
+    if (play.shownAt !== null) return AT + (now - play.shownAt);
+    const raw = play.anchor.clock + (now - play.anchor.at);
+    return play.steps.length ? Math.min(raw, DUR) : hold ? Math.min(raw, Math.max(play.anchor.clock, AT - HOLD)) : raw;
+  };
+  const pub = () => {
+    const failed = play.steps.some((x) => x.judge === "miss");
+    const done = failed || (play.steps.length > 0 && clock(true) >= DUR);
+    return {
+      stove: 1, id: "p", startedAt: 0, recipe: "stew", n: 1, durMs: DUR, lv: 1, cap: 3, grace: GRACE, steps: [...play.steps],
+      next: play.steps.length ? null : { i: 0, at: AT }, shown: play.shownAt !== null, clock: clock(true), failed, done,
+    };
+  };
+  const serve = (b) => {
+    if (b.type === "cook.start") {
+      if (play.shownAt !== null && !play.steps.length) play.steps = [{ i: 0, judge: "miss" }];
+      const p = pub();
+      play.anchor = { clock: p.clock, at: now };
+      play.shownAt = null;
+      return { ok: true, got: { cook: { play: pub() } } };
+    }
+    if (b.type === "cook.show") {
+      if (clock(false) < AT - 1_000) return { ok: false, why: "early" };
+      play.shownAt ??= now;
+      return { ok: true, got: {} };
+    }
+    if (b.type === "cook.step") {
+      if (b.t !== null && play.shownAt === null && !play.steps.length) return { ok: false, why: "bad-request" };
+      const judge = b.t !== null && b.t >= AT && b.t <= AT + GRACE ? "hit" : "miss";
+      play.steps = [{ i: 0, judge }];
+      play.anchor = { clock: judge === "hit" ? b.t : AT + GRACE, at: now };
+      play.shownAt = null;
+      return { ok: true, got: { cook: { step: { i: 0, judge }, already: false, play: pub() } } };
+    }
+    return { ok: false, why: "bad-request" };
+  };
+  const act = (b) =>
+    new Promise((ok) => {
+      const lost = !net.up || (net.dropShow && b.type === "cook.show");
+      const send = () => {
+        log.push({ ...b, lost, now });
+        ok(lost ? { ok: false, why: "down" } : serve(b));
+      };
+      if (net.delay) timer(send, net.delay, 0);
+      else send();
+    });
+
+  const mod = { exports: {} };
+  const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const req = (n) => (n === "react" ? React : n.endsWith("chime4") ? { chime4() {}, unlockChime4() {} } : stop(`${n} を読もうとした`));
+  new Function("require", "module", "exports", "document", "window", "performance", "requestAnimationFrame", "cancelAnimationFrame", js)(
+    req, mod, mod.exports, document, window, { now: () => now },
+    (f) => (frames.set(++id, f), id),
+    (i) => frames.delete(i),
+  );
+
+  const said = [];
+  let out;
+  let c = { stoves: 1, recipes: [], shelf: [], row: [{ stove: 1, play: pub() }] };
+  const refuse = (w) => said.push(w);
+  const cooked = () => {};
+  const render = () => {
+    for (let g = 0; dirty && g < 50; g++) {
+      dirty = false;
+      cur = 0;
+      effects = [];
+      out = mod.exports.useStoves4(c, act, refuse, cooked);
+      effects.forEach((f) => f());
+    }
+  };
+  const settle = async () => {
+    for (let i = 0; i < 30; i++) await Promise.resolve();
+    render();
+  };
+  return {
+    net, log, said, play,
+    face: () => out.faces[0],
+    tap: async () => (out.tap(1), await settle()),
+    /** 時計を進める（見えているあいだは毎コマ、裏では止まったまま） */
+    async run(ms) {
+      for (const end = now + ms; now < end; ) {
+        now = Math.min(end, now + 50);
+        for (const [i, t] of [...timers]) if (now >= t.at) (t.every ? (t.at = now + t.every) : timers.delete(i), t.f());
+        if (document.visibilityState === "visible") {
+          const fs = [...frames.values()];
+          frames.clear();
+          fs.forEach((f) => f(now));
+        }
+        await settle();
+      }
+    },
+    async hide() {
+      document.visibilityState = "hidden";
+      fire("document", "visibilitychange");
+      await settle();
+    },
+    async show() {
+      document.visibilityState = "visible";
+      fire("document", "visibilitychange");
+      await settle();
+    },
+    boot: settle,
+    /** 台所を閉じる（部品が消える。効果の後始末を回し、状態は残らない） */
+    async close() {
+      for (const s of slots) s?.off?.();
+      slots.length = 0;
+      await Promise.resolve();
+    },
+    /** 台所を開き直す（口の形から組み直す） */
+    async open() {
+      c = { ...c, row: [{ stove: 1, play: pub() }] };
+      dirty = true;
+      await settle();
+    },
+  };
+}
+
+/** 押せるまで進めて押す（押せなければ落とす） */
+async function pressLive(w, max = 30_000) {
+  for (let t = 0; t < max; t += 100) {
+    if (w.face().live) return void (await w.tap());
+    await w.run(100);
+  }
+  throw new Error(`合図が出ない（${JSON.stringify(w.face())}）`);
+}
+const need = (ok, m) => {
+  if (!ok) throw new Error(m);
+};
+
+const LEGS = {
+  async away(src) {
+    const w = world(src);
+    await w.boot();
+    await w.run(5_000);
+    await w.hide();
+    await w.run(60_000);
+    const n = w.log.length;
+    w.net.delay = 200;
+    await w.show();
+    await w.run(500);
+    need(!w.log.slice(n).some((x) => x.type !== "cook.start"), `戻った直後に ${w.log.slice(n).map((x) => x.type).join("・")} を送った`);
+    need(w.face().kind === "cook" && !w.face().live, `戻った直後の鍋が ${w.face().kind}（合図 ${w.face().live}）`);
+    await pressLive(w);
+    await w.run(DUR);
+    need(w.face().kind === "ready", `できあがらない（${w.face().kind}）`);
+  },
+  async slow(src) {
+    const w = world(src);
+    await w.boot();
+    await w.run(5_000);
+    await w.hide();
+    await w.run(60_000);
+    w.net.delay = 4_000;
+    const n = w.log.length;
+    await w.show();
+    await w.run(3_900);
+    need(!w.face().live && !w.log.slice(n).some((x) => x.type === "cook.show" || x.type === "cook.step"), "開き直しの答えの前に、合図を出した");
+    w.net.delay = 0;
+    await w.run(200);
+    await pressLive(w);
+    await w.run(DUR);
+    need(w.face().kind === "ready", `できあがらない（${w.face().kind}）`);
+  },
+  async line(src) {
+    const w = world(src);
+    await w.boot();
+    for (let t = 0; t < 30_000 && !w.face().live; t += 100) await w.run(100);
+    w.net.up = false;
+    await w.tap();
+    const sent = w.log.at(-1);
+    await w.run(20_000);
+    need(w.face().kind === "cook" && w.face().wait, `切れているあいだの鍋が ${w.face().kind}（待ち ${w.face().wait}）`);
+    w.net.up = true;
+    await w.run(4_000);
+    const last = w.log.filter((x) => x.type === "cook.step").at(-1);
+    need(last && !last.lost && last.t === sent.t, `押した時刻のまま送り直していない（${sent.t} → ${last?.t}）`);
+    need(w.play.steps[0]?.judge === "hit" && !w.face().wait, `押せたになっていない（${JSON.stringify(w.play.steps)}）`);
+    need(w.log.filter((x) => !x.lost && x.type === "cook.step").length === 1, "届いた「押した」が1回でない");
+    await w.run(DUR);
+    need(w.face().kind === "ready", `できあがらない（${w.face().kind}）`);
+  },
+  async noshow(src) {
+    const w = world(src);
+    await w.boot();
+    w.net.delay = 300;
+    w.net.dropShow = true;
+    for (let t = 0; t < 30_000 && !w.face().live; t += 100) await w.run(100);
+    await w.tap();
+    await w.run(400);
+    w.net.dropShow = false;
+    await w.run(5_000);
+    need(w.play.steps[0]?.judge === "hit", `押せたになっていない（${JSON.stringify(w.play.steps)}・${w.log.map((x) => x.type).join(" ")}）`);
+    need(!w.said.length, `断りを知らせた（${w.said.join("・")}）`);
+  },
+  async close(src) {
+    const w = world(src);
+    await w.boot();
+    for (let t = 0; t < 30_000 && !w.face().live; t += 100) await w.run(100);
+    w.net.up = false;
+    await w.tap();
+    const sent = w.log.at(-1);
+    await w.close();
+    w.net.up = true;
+    const n = w.log.length;
+    await w.open();
+    const first = w.log[n];
+    need(first?.type === "cook.step" && first.t === sent.t, `開き直して先に送ったのが ${first?.type}（押した時刻 ${sent.t} → ${first?.t}）`);
+    need(w.play.steps[0]?.judge === "hit", `押せたになっていない（${JSON.stringify(w.play.steps)}）`);
+    await w.run(DUR);
+    need(w.face().kind === "ready", `できあがらない（${w.face().kind}）`);
+    /* 届いた控えは残らない（次に開いたときは、ふつうに続きから） */
+    await w.close();
+    const m = w.log.length;
+    await w.open();
+    need(w.log[m]?.type === "cook.start", `届いた1回をまた送った（${w.log[m]?.type}）`);
+  },
+};
+
+const swap = (a, b) => {
+  if (SRC.split(a).length !== 2) stop(`対照の当て先が1つでない: ${a}`);
+  return SRC.replace(a, b);
+};
+const BREAKS = {
+  nofreeze: ["離れるときも、開き直すときも時計を止めない（直す前）", ["away", "slow"], () =>
+    swap("for (const key of Object.keys(plays.current)) freeze(Number(key));", "").replace(
+      "    async (no: number) => {\n      freeze(no);\n", "    async (no: number) => {\n")],
+  drop: ["届かなかった「押した」を捨てて、開き直す（直す前）", ["line", "close"], () =>
+    swap('if (r.why === "down") return hold(no, { i, t });', "")],
+  forget: ["押した控えを、画面を閉じたら忘れる（直す前）", ["close"], () =>
+    swap("if (late?.id === x.play.id) void step(x.stove, late.i, late.t);\n      else", "")],
+  noreshow: ["出していないと返った「押した」を、そのまま断りにする", ["noshow"], () =>
+    swap('r.why === "bad-request" && t !== null', "false")],
+};
+
+async function run(src) {
+  const red = [];
+  for (const [k, f] of Object.entries(LEGS)) {
+    try {
+      await f(src);
+    } catch (e) {
+      red.push([k, e.message]);
+    }
+  }
+  return red;
+}
+
+const one = process.env.BREAK;
+if (one) {
+  if (!BREAKS[one]) stop(`BREAK=${one} は無い（${Object.keys(BREAKS).join("・")}）`);
+  const red = await run(BREAKS[one][2]());
+  for (const [k, m] of red) console.log(`落ちた ${k}: ${m}`);
+  process.exit(red.length ? 1 : 0);
+}
+let bad = 0;
+const red = await run(SRC);
+for (const k of Object.keys(LEGS)) {
+  const m = red.find((x) => x[0] === k)?.[1];
+  console.log(m ? `落ちた ${k}: ${m}` : `ok     ${k}`);
+  if (m) bad++;
+}
+for (const [k, [why, want, make]] of Object.entries(BREAKS)) {
+  const got = (await run(make())).map((x) => x[0]);
+  const ok = got.join() === want.join();
+  console.log(`${ok ? "ok    " : "落ちた"} 対照 ${k}（${why}）→ 赤 ${got.join("・") || "なし"}`);
+  if (!ok) bad++;
+}
+process.exit(bad ? 1 : 0);

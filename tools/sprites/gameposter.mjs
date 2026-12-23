@@ -42,6 +42,19 @@ const GEN = join(GAME, "cover.gen.ts");
 /** 表紙に出す章 */
 export const CHAPTER = "balkans";
 export const KINDS = ["phone", "wide"];
+
+/** WebP から色の札（ICC。456バイト）を抜いて、いちばん短い字にする（HTML の中に入れて運ぶので） */
+function bare(url) {
+  const b = Buffer.from(url.split(",")[1], "base64");
+  for (let at = 12; at + 8 <= b.length; at += 8 + ((b.readUInt32LE(at + 4) + 1) & ~1)) {
+    if (b.toString("latin1", at, at + 4) !== "VP8 ") continue;
+    const body = b.subarray(at, at + 8 + ((b.readUInt32LE(at + 4) + 1) & ~1));
+    const head = Buffer.from("RIFF\0\0\0\0WEBP", "latin1");
+    head.writeUInt32LE(4 + body.length, 4);
+    return `data:image/webp;base64,${Buffer.concat([head, body]).toString("base64")}`;
+  }
+  return url;
+}
 /** webp の質。止まった1枚は描き手の絵に入れ替わるまでの数秒しか見ないので、軽さを取る */
 const QUALITY = 0.8;
 /** 誰でも読める島の開き（読むだけ） */
@@ -141,6 +154,7 @@ async function main() {
   const used = new Set();
   const type = (p) => (p.endsWith(".webp") ? "image/webp" : p.endsWith(".png") ? "image/png" : p.endsWith(".svg") ? "image/svg+xml" : "application/octet-stream");
   const out = {};
+  const blur = {};
   let shape = null;
   for (const kind of KINDS) {
     const page = await b.newPage({ viewport: { width: 390, height: 844 } });
@@ -200,7 +214,14 @@ async function main() {
           c.width = img.naturalWidth;
           c.height = img.naturalHeight;
           c.getContext("2d").drawImage(img, 0, 0);
-          return { url: c.toDataURL("image/webp", q), w: c.width, h: c.height, built: Object.keys(shape_.built).filter((k) => shape_.built[k]), placed: Object.keys(shape_.placed).filter((k) => shape_.placed[k]) };
+          /* 絵が届く前に敷く、にじんだ1枚（横 20px。HTML の字の中に入れて運ぶ） */
+          const s = document.createElement("canvas");
+          s.width = 20;
+          s.height = Math.round((20 * c.height) / c.width);
+          const g = s.getContext("2d");
+          g.imageSmoothingQuality = "high";
+          g.drawImage(c, 0, 0, s.width, s.height);
+          return { blur: s.toDataURL("image/webp", 0.4), url: c.toDataURL("image/webp", q), w: c.width, h: c.height, built: Object.keys(shape_.built).filter((k) => shape_.built[k]), placed: Object.keys(shape_.placed).filter((k) => shape_.placed[k]) };
         },
         [CHAPTER, kind, isle, QUALITY],
       )
@@ -212,6 +233,7 @@ async function main() {
       process.exit(1);
     }
     out[kind] = Buffer.from(got.url.split(",")[1], "base64");
+    blur[kind] = bare(got.blur);
     shape = got;
     console.log(`  ok  ${CHAPTER}-${kind}.webp ${got.w}x${got.h} ${(out[kind].length / 1024).toFixed(1)}KB`);
   }
@@ -229,6 +251,10 @@ export const COVER_ART = {
   print: "${coverPrint(def, files)}",
   /** 焼いた絵の中身の指紋（絵の道に付ける） */
   v: "${imagePrint(def)}",
+  /** 絵が届く前に敷く、にじんだ1枚（\`GameIsland.tsx\`） */
+  blur: {
+${KINDS.map((k) => `    ${k}: ${JSON.stringify(blur[k])},`).join("\n")}
+  },
   /** 写っている、みんなの島の建ち具合: 建った名所・開いたコンロ・置かれた予定地 */
   built: ${list(shape.built)} as readonly string[],
   stoves: ${list(stoves)} as readonly string[],

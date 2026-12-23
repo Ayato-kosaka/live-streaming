@@ -20,8 +20,10 @@
  * - HB-shelf   美食家の画面で「レシピ屋で買える」と出る料理と、レシピ屋の美食家の棚の品が、どのレベルでも同じ。棚の品に絵が付く
  * - HB-photo   名所写真家の梯子: その章の島の名所が K-39 の段（上限で頭打ち）に1つずつ
  * - HB-pet     ペットの梯子: いっしょに暮らせる子の数が K-48 の段に（レベル1を含む）
- * - HB-shelf-cook   クッキングの画面の「作れるレシピ」と、レシピ屋のレシピの棚が食い違わない（差は持っている・並ぶのを待つ・章が渡すものだけ）
- * - HB-shelf-travel 旅歩きの画面の「行ける都市」と、レシピ屋の行き先の棚が食い違わない（差は章が渡す都市だけ）
+ * - HB-shelf-cook   クッキングの画面で「レシピ屋で買える」と出るレシピと、レシピ屋のレシピの棚が、どのレベル（旅歩きも）でも同じ
+ * - HB-shelf-travel 旅歩きの画面で「レシピ屋で買える」と出る行き先と、レシピ屋の行き先の棚が、どのレベルでも同じ
+ * - HB-where   在りか: 持っているもの・買って物語のとちゅうのもの・まだ並ばないもの（要る旅歩きのレベルつき）を言い分け、
+ *              始めていない趣味は「買える」と言わない。名所は、撮った・撮れる・布の下・まだ建っていない、を言い分ける
  * - HB-art     棚に並びうる品（レシピ・行き先・料理）の全部に、レシピ屋の画面が引ける絵が在る（絵の無い品は格子から落ちる）
  * - HB-veil    まだのレベルの料理・撮っていない名所は、名前も絵も返さない（図鑑の影絵と同じ。V-E03-4・V-C06-2）。
  *              いまのレベルの料理は名前と絵と在りか（買った料理は「受け取る前」）を返す
@@ -31,12 +33,14 @@
  * ## 対照（守りを1本外すと、狙った足だけが赤くなる）
  *
  * - xp      次までに要る分を、頭を引かずに累計で返す → HB-xp
- * - city    都市を1つ上の段に置く → HB-travel・HB-shelf-travel
+ * - city    都市を1つ上の段に置く → HB-travel
  * - story   物語で開くレシピもレシピ屋の段に並べる → HB-cook
  * - veil    まだのレベルの料理の名前を返す → HB-veil
  * - shelf   レシピ屋の美食家の棚だけ、1つ上のレベルで並べる → HB-shelf
  * - tripshelf 行き先の棚だけ、1つ上のレベルの都市まで並べる → HB-shelf-travel
  * - cookshelf レシピの棚だけ、1つ上の段のレシピまで並べる → HB-shelf-cook
+ * - where   直す前: 持っているかを見ず、レベルが届いた行き先はどれも持っている扱いにする → HB-where・HB-shelf-travel
+ * - mark    直す前: 建っていない名所も、レベルが届けば撮れると言う → HB-where
  * - cityart スコピエの絵の鍵を外す → HB-art
  * - pets    暮らせる数の増える段を、1つ上の段で見せる → HB-pet
  * - link    クッキングの札にショート編集所の行を結ぶ → CQ-row
@@ -281,20 +285,18 @@ const checks = [
   {
     name: "HB-shelf-cook",
     run(env) {
-      /* クッキング: 画面の「作れるレシピ」（いまのレベルまで）と、レシピ屋のレシピの棚。棚に在るのに画面に無い品は0。
-         画面に在るのに棚に無い品は、持っている・並ぶのを待つ（`SHELF_AFTER4`）・章が渡すものだけ */
+      /* クッキング: 画面で「レシピ屋で買える」と出るレシピと、レシピ屋のレシピの棚。旅歩きのレベルを変えても同じ */
       const cum = env.K["K-51"].cum;
       const first = env.K["K-66"].recipe;
       for (let lv = 1; lv <= capOf(env.K); lv++) {
         const s = {hobbies: {cook: {at: T0, by: "choice"}}, xp: {cook: cum[lv - 1] ?? 0}, recipes: [first], story: {done: {}}};
-        const page = env.hv.hobbyLadder4(s, "cook", W).filter((x) => x.level <= lv).flatMap((x) => x.gains)
-          .filter((x) => x.kind === "recipe").map((x) => x.id);
-        const shelf = env.cook.shelf(s).map((r) => r.id);
-        const extra = shelf.filter((id) => !page.includes(id));
-        if (extra.length) return `Lv${lv}: 棚に在るのに画面に無い ${extra.join("・")}`;
-        const miss = page.filter((id) => !shelf.includes(id) && id !== first &&
-          !env.items.SHELF_AFTER4[`recipe:${id}`] && !env.items.chapterGiven4({kind: "recipe", id}));
-        if (miss.length) return `Lv${lv}: 画面に在るのに棚に無い ${miss.join("・")}`;
+        for (const trip of [1, 3, capOf(env.K)]) {
+          s.xp.travel = cum[trip - 1];
+          const page = env.hv.hobbyLadder4(s, "cook", W).flatMap((x) => x.gains)
+            .filter((x) => x.kind === "recipe" && x.where === "shelf").map((x) => x.id).sort();
+          const shelf = env.cook.shelf(s).map((r) => r.id).sort();
+          if (!same(page, shelf)) return `Lv${lv}・旅歩き Lv${trip}: 画面の「レシピ屋で買える」${page.join("・") || "なし"}／棚 ${shelf.join("・") || "なし"}`;
+        }
       }
       return true;
     },
@@ -302,18 +304,53 @@ const checks = [
   {
     name: "HB-shelf-travel",
     run(env) {
-      /* 旅歩き: 画面の「行ける都市」（いまのレベルまで）と、レシピ屋の行き先の棚。差は章が渡す都市だけ */
+      /* 旅歩き: 画面で「レシピ屋で買える」と出る行き先と、レシピ屋の行き先の棚 */
       const cum = env.K["K-51"].cum;
       for (let lv = 1; lv <= capOf(env.K); lv++) {
         const s = {hobbies: {travel: {at: T0, by: "choice"}}, xp: {travel: cum[lv - 1] ?? 0}, story: {done: {}}};
-        const page = env.hv.hobbyLadder4(s, "travel", W).filter((x) => x.level <= lv).flatMap((x) => x.gains)
-          .filter((x) => x.kind === "city").map((x) => x.id);
+        const page = env.hv.hobbyLadder4(s, "travel", W).flatMap((x) => x.gains)
+          .filter((x) => x.kind === "city" && x.where === "shelf").map((x) => x.id);
         const shelf = env.sh.tripShelf4(s).map((r) => r.id);
-        const extra = shelf.filter((id) => !page.includes(id));
-        if (extra.length) return `Lv${lv}: 棚に在るのに画面に無い ${extra.join("・")}`;
-        const miss = page.filter((id) => !shelf.includes(id) && !env.items.chapterGiven4({kind: "trip", id}));
-        if (miss.length) return `Lv${lv}: 画面に在るのに棚に無い ${miss.join("・")}`;
+        if (!same(page, shelf)) return `Lv${lv}: 画面の「レシピ屋で買える」${page.join("・") || "なし"}／棚 ${shelf.join("・") || "なし"}`;
       }
+      return true;
+    },
+  },
+  {
+    name: "HB-where",
+    run(env) {
+      const cum = env.K["K-51"].cum;
+      const top = cum[capOf(env.K) - 1];
+      const all = (s, h, kind, w = W) => env.hv.hobbyLadder4(s, h, w).flatMap((x) => x.gains).filter((x) => x.kind === kind);
+      const open = {travel: {at: T0, by: "level"}, cook: {at: T0, by: "level"}, photo: {at: T0, by: "level"}};
+      /* 行き先: 章が渡す頭の都市は持っている・買った街は物語のとちゅう・終えた街は持っている・レベルの先は later */
+      const c = env.content.CITIES4.map((x) => x.id);
+      const s = {hobbies: open, xp: {travel: cum[1]}, story: {items: [`trip:${c[1]}`], done: {[`trip:${c[2]}`]: T0}}};
+      const got = Object.fromEntries(all(s, "travel", "city").map((x) => [x.id, x.where]));
+      if (got[c[0]] !== "done" || got[c[1]] !== "story" || got[c[2]] !== "done" || got[c[4]] !== "later") return `行き先の在りかが違う: ${JSON.stringify(got)}`;
+      const fresh = all({hobbies: open, xp: {}, story: {done: {}}}, "travel", "city").find((x) => x.id === c[1]);
+      if (fresh.where !== "shelf") return `買っていない行き先が「買える」でない（${fresh.where}）`;
+      /* レシピ: 持っている・物語のとちゅう・旅歩きが届かない（要るレベルつき）・前の物語を待つ */
+      const r = {hobbies: open, xp: {cook: top}, recipes: ["biryani"], story: {items: ["recipe:chicken-cream-stew"], done: {}}};
+      const by = Object.fromEntries(all(r, "cook", "recipe").map((x) => [x.id, x]));
+      if (by.biryani.where !== "done" || by["chicken-cream-stew"].where !== "story") return "持っているレシピか、買ったレシピの在りかが違う";
+      if (by.okonomiyaki.where !== "wait" || by.okonomiyaki.travel !== env.K["K-25"].cities[c.indexOf("timisoara")]) return `材料の街に行けないレシピが、要るレベルを返さない: ${JSON.stringify(by.okonomiyaki)}`;
+      if (by["hottarakashi-bread"].where !== "wait" || "travel" in by["hottarakashi-bread"]) return "前の物語を待つレシピの在りかが違う";
+      /* 始めていない趣味は「買える」「撮れる」と言わない（決定の記録 0105） */
+      const none = {hobbies: {}, xp: {cook: top}, story: {done: {}}};
+      if (all(none, "cook", "recipe").some((x) => x.where === "shelf")) return "まだ始めていないクッキングで「買える」と言う";
+      /* 名所 */
+      const lms = env.photo.landmarks4().filter((m) => env.chapter.islandPlots4(ISL).some((p) => p.id === m.plot.id));
+      const w3 = {island: ISL, landmarks: 3, built: lms.slice(0, 3).map((m) => m.plot.id)};
+      const p = {hobbies: open, xp: {photo: top}, dex: {[`l:${lms[0].plot.id}`]: T0},
+        story: {done: {[`landmark:${lms[0].plot.id}`]: T0, [`landmark:${lms[1].plot.id}`]: T0}}};
+      const marks = all(p, "photo", "landmark", w3).map((x) => x.where).sort();
+      const want = ["shot", "ready", "veil", ...lms.slice(3).map(() => "build")].sort();
+      if (!same(marks, want)) return `名所の様子が違う: ${marks}`;
+      if (all({...p, xp: {}, dex: {}}, "photo", "landmark", w3).filter((x) => x.where === "later").length < 1) return "まだのレベルの名所が later でない";
+      if (all({...p, hobbies: {}, dex: {}}, "photo", "landmark", w3).some((x) => !["later", "build"].includes(x.where))) return "まだ始めていない名所写真家で「撮れる」と言う";
+      /* 建っていない名所は、レベルが足りなくても「島に建つと撮れる」（レベルが上がっただけでは撮れない） */
+      if (all({...p, xp: {}, dex: {}}, "photo", "landmark", {...w3, landmarks: 0, built: []}).some((x) => x.where !== "build")) return "建っていない名所を、レベルが上がれば撮れると言う";
       return true;
     },
   },
@@ -458,8 +495,7 @@ const breaks = {
   city: {
     why: "都市を1つ上の段に置く",
     patches: {[HV]: [["if ((0, travel_1.cityLevel)(i) === lv) {", "if ((0, travel_1.cityLevel)(i) + 1 === lv) {"]]},
-    /* 画面だけ段がずれると、行き先の棚とも食い違う */
-    red: ["HB-travel", "HB-shelf-travel"],
+    red: ["HB-travel"],
   },
   story: {
     why: "物語で開くレシピもレシピ屋の段に並べる",
@@ -483,8 +519,18 @@ const breaks = {
   },
   cookshelf: {
     why: "レシピの棚だけ、1つ上の段のレシピまで並べる",
-    patches: {"game/v4/cook": [["r.tier <= lv)", "r.tier <= lv + 1)"]]},
+    patches: {"game/v4/cook": [["r.tier <= lv &&", "r.tier <= lv + 1 &&"]]},
     red: ["HB-shelf-cook"],
+  },
+  where: {
+    why: "直す前: 持っているかを見ず、レベルが届いた行き先はどれも持っている扱いにする",
+    patches: {[SHELF]: [["if ((0, travel_1.cityOwned4)(s, id))\n        return \"done\";", "if ((0, travel_1.cityLevel)(i) <= lv)\n        return \"done\";"]]},
+    red: ["HB-where", "HB-shelf-travel"],
+  },
+  mark: {
+    why: "直す前: 建っていない名所も、レベルが届けば撮れると言う",
+    patches: {[HV]: [["!built.has(m.plot.id) ? \"build\" :", ""]]},
+    red: ["HB-where"],
   },
   cityart: {
     why: "スコピエの絵の鍵を外す（棚から行き先が消える）",

@@ -12,7 +12,6 @@
  *   （物語の手順だけが使う「宿」の戸口は出さない。#384）
  */
 
-import { gameSize } from "../../art";
 import type { View4 } from "../api4";
 import { DISTRICTS4, EATS4, PLACES4 } from "../district";
 import { eateryOf } from "./place/fields4";
@@ -20,7 +19,7 @@ import { ROUTE_IDS4 } from "../signs4";
 import { Help4 } from "../Help4";
 import { WorldPanel4 } from "../ui/panel";
 import { MenuIcon4 } from "../Menu4";
-import { HOBBY_NAME4, PLACE_HOBBY4, placeArt4 } from "./table4";
+import { HOBBY_NAME4, PLACE_HOBBY4, eateryArt4, placeArt4 } from "./table4";
 import "../ui/ui4.css";
 import "./screens4.css";
 
@@ -67,7 +66,7 @@ export default function Route4({ view, onClose, onGo }: { view: View4 | null; on
                 );
               })}
               {eat.map((e) => {
-                const art = gameSize(`eatery-${e.district}`)?.src ?? placeArt4("diner");
+                const art = eateryArt4(e.district);
                 const on = open("diner");
                 const n = seatsOf(e.street);
                 return (

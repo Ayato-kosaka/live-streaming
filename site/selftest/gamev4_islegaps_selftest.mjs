@@ -71,7 +71,7 @@ const CONTROLS = [
   ["v3key", "walk", "Isle4.tsx", "restWalk(WALK_ISLAND4, authUid, auth.token)", "restWalk(GAME_ISLAND, authUid, auth.token)"],
   ["noself", "walk", "Isle4.tsx", "    scene.current?.setSelf(charId);\n", ""],
   ["nopet", "pet", "walk4.ts", "    pet: w.pet && ok.pet(w.pet) ? w.pet : null,", "    pet: null,"],
-  ["walkdist", "pet", "Isle4.tsx", "    /* 休む場所（近づいて休む・離れると立つ。V-D03-4） */", '    void api.act({ type: "pet.walk", d: 1 });\n    /* 休む場所（近づいて休む・離れると立つ。V-D03-4） */'],
+  ["walkdist", "pet", "Isle4.tsx", "  /* ------------------------------------------------------------ 歩いた先（地区・休む場所） */", '  const walked = () => void api.act({ type: "pet.walk", d: 1 });'],
   ["firstshow", "purse", "money4.ts", "  if (!was) return null;", "  if (!was) was = { coins: 0, jewels: 0 };"],
   ["nohold", "purse", "Isle4.tsx", "usePurse4(view, !!sheet || !!talk)", "usePurse4(view, false)"],
   ["coinfirst", "purse", "purse4.tsx",
@@ -85,7 +85,7 @@ const CONTROLS = [
   ["nohuddot", "dot", "Isle4.tsx", "        dot={dots.any}\n", "        dot={false}\n"],
   ["nowatch", "dot", "Isle4.tsx", "    up.current.onFresh(dots.any);", "    up.current.onFresh(false);"],
   ["noauto", "extra", "Isle4.tsx", "        onRoute: (r) => setRouteNow(r && { ...r, byMenu: routeByMenu.current }),\n", ""],
-  ["retryclosed", "extra", "Isle4.tsx", 'const NO_RETRY = new Set(["signin", "closed"]);', 'const NO_RETRY = new Set(["signin"]);'],
+  ["retryclosed", "extra", "Isle4.tsx", 'const NO_RETRY = new Set(["closed"]);', 'const NO_RETRY = new Set<string>();'],
   ["sharedseen", "v3", "fresh4.ts", 'export const SEEN_KEY4 = "menu4-seen-2";', 'export const SEEN_KEY4 = "menu-seen-2";'],
   ["leak", "v3", "PlayLayer.tsx", 'import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";', 'import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";\nimport { countsOf4 } from "./v4/fresh4";'],
 ];
@@ -343,7 +343,7 @@ function extraLeg(src) {
       ? null
       : "自動で歩くを、歩いている途中・板・会話・メニュー・物語が止めているあいだにも出す",
     !a || a !== b ? `読み直す間がいまの版と違う（${a} / ${b}）` : null,
-    /const NO_RETRY = new Set\(\["signin", "closed"\]\);/.test(isle) ? null : "待っても替わらない断り（signin・closed）まで読み直す、または読み直さない断りが違う",
+    /const NO_RETRY = new Set\(\["closed"\]\);/.test(isle) ? null : "待っても替わらない断り（closed。signin は、ログインしている人の合言葉が電波のせいで取れないときなので読み直す）まで読み直す、または読み直さない断りが違う",
     has(isle, "const retry = !!why && !NO_RETRY.has(why);", "くらしが読めなかったときに読み直さない"),
     has(isle, "extra={tagline}", "低い広い枠のメニューの一言を渡さない"),
     has(menu, '{extra && <div className="gm-today">{extra}</div>}', "メニューが一言を描かない"),
