@@ -540,8 +540,8 @@ function Bubbles({
   /** 煮えているあいだに、つぎに使える台（見えている空きが無いときだけ、いちばん近い1台を画面のふちで指す） */
   const [idle, setIdle] = useState(0);
   const idleRef = useRef(0);
-  useTick4(stage, (dt, now) => {
-    if (now - last.current > 90) {
+  useTick4(stage, (dt, now, lite) => {
+    if (now - last.current > (lite ? 180 : 90)) {
       last.current = now;
       const m = stage.me();
       const at1 = live.current.faces.find((x) => {
@@ -637,13 +637,18 @@ const SHIFT: readonly (readonly [number, number])[] = [[0, 0], [0, -40], [0, 40]
 function Touch({ stage, no, press }: { stage: Stage4; no: number; press: (no: number) => void }) {
   const el = useRef<HTMLButtonElement>(null);
   const b = usePress4(() => press(no));
+  const was = useRef("");
   useTick4(stage, () => {
     const e = el.current;
     if (!e) return;
     const s = stoveAt(no);
     const a = stage.toScreen({ x: s.x - 27, y: s.y - 62 });
     const k = stage.scale();
-    e.style.transform = `translate3d(${a.x.toFixed(1)}px, ${a.y.toFixed(1)}px, 0)`;
+    /* 動いたときだけ書く（6台ぶん、毎コマ書くと軽い端末で重い） */
+    const next = `${a.x.toFixed(0)} ${a.y.toFixed(0)} ${k.toFixed(2)}`;
+    if (next === was.current) return;
+    was.current = next;
+    e.style.transform = `translate3d(${a.x.toFixed(0)}px, ${a.y.toFixed(0)}px, 0)`;
     e.style.width = `${(54 * k).toFixed(0)}px`;
     e.style.height = `${(64 * k).toFixed(0)}px`;
   });

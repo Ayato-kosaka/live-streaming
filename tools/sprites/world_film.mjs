@@ -97,6 +97,8 @@ if (env.NOTEXT === "1") {
     });
   });
 }
+/* `LS="鍵=値"` 端末の控えを、開く前に置く（布の外れる場面など、前に見た数との差で始まるもの） */
+if (env.LS) await ctx.addInitScript((kv) => localStorage.setItem(kv.slice(0, kv.indexOf("=")), kv.slice(kv.indexOf("=") + 1)), env.LS);
 const page = await ctx.newPage();
 const errs = [];
 page.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));

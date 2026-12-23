@@ -27,6 +27,10 @@ const FIRE = { held: 0.42, boil: 0.72, 1: 0.95, 2: 1.3, 3: 1.75 } as const;
 const SHAKE = { held: 0, boil: 0.35, 1: 0.7, 2: 1.5, 3: 2.7 } as const;
 const BROWN = { held: 0xffffff, boil: 0xffffff, 1: 0xffffff, 2: 0xd9a877, 3: 0x7d5236 } as const;
 
+/** 描いておく炎の高さと、炎の舌（横の位置・幅・ゆらぎのずれ） */
+const TALL = 15;
+const TONGUES = [[-9, 8, 0], [0, 10, 2.1], [9, 8, 4.2], [-4, 6, 1.2], [5, 6, 3.1]] as const;
+
 const put = (s: Sprite, t: Texture | null, h: number) => {
   if (!t) return;
   s.texture = t;
@@ -40,8 +44,18 @@ export function makeRange4(stage: Stage4, no: number) {
   const box = new Container();
   box.position.set(at.x, at.y - SHELF);
   const glow = lamp4(stage, { x: at.x, y: at.y + 5 }, { r: 50, color: 0xff9a3d });
-  const fire = new Graphics();
-  fire.blendMode = "add";
+  /* 炎は1度だけ描き、毎コマは伸び縮みと傾きだけ変える（毎コマ描き直すと、台が6つ煮えたとき軽い端末で重い） */
+  const fire = new Container();
+  fire.visible = false;
+  const tongues = TONGUES.map(([x, w]) => {
+    const g = new Graphics();
+    g.blendMode = "add";
+    g.moveTo(-w / 2, 0).quadraticCurveTo(-w * 0.62, -0.45 * TALL, 0, -TALL).quadraticCurveTo(w * 0.62, -0.45 * TALL, w / 2, 0).fill({ color: 0xff7a1f, alpha: 0.72 });
+    g.moveTo(-w * 0.28, 0).quadraticCurveTo(-w * 0.34, -0.25 * TALL, 0, -0.58 * TALL).quadraticCurveTo(w * 0.34, -0.25 * TALL, w * 0.28, 0).fill({ color: 0xffd860, alpha: 0.8 });
+    g.position.set(x, 2);
+    fire.addChild(g);
+    return g;
+  });
   const pan = new Container();
   const iron = new Sprite(Texture.EMPTY);
   iron.anchor.set(0.63, 0.62);
@@ -97,15 +111,16 @@ export function makeRange4(stage: Stage4, no: number) {
     const want = cook && inPan ? (calmed ? 0.5 : FIRE[k]) : 0;
     power += (want - power) * Math.min(1, dt * 7);
     glow.power(look.kind === "burnt" ? 0.12 : Math.min(1, power * 0.62));
-    fire.clear();
-    if (power > 0.04) {
+    fire.visible = power > 0.04;
+    if (fire.visible) {
       const f = calm ? 1.3 : t;
-      for (const [x, w, s] of [[-9, 8, 0], [0, 10, 2.1], [9, 8, 4.2], [-4, 6, 1.2], [5, 6, 3.1]] as const) {
-        const h = power * (15 + 4 * Math.sin(f * 9 + s) + 2.5 * Math.sin(f * 17 + s * 2));
-        const lean = Math.sin(f * 6 + s) * 2.4;
-        fire.moveTo(x - w / 2, 2).quadraticCurveTo(x - w * 0.62, -h * 0.45, x + lean, -h).quadraticCurveTo(x + w * 0.62, -h * 0.45, x + w / 2, 2).fill({ color: look.heat === 3 ? 0xff3b1c : 0xff7a1f, alpha: 0.72 });
-        fire.moveTo(x - w * 0.28, 2).quadraticCurveTo(x - w * 0.34, -h * 0.25, x + lean * 0.5, -h * 0.58).quadraticCurveTo(x + w * 0.34, -h * 0.25, x + w * 0.28, 2).fill({ color: 0xffd860, alpha: 0.8 });
-      }
+      tongues.forEach((g, n) => {
+        const w = TONGUES[n][2];
+        const h = power * (15 + 4 * Math.sin(f * 9 + w) + 2.5 * Math.sin(f * 17 + w * 2));
+        g.scale.y = h / TALL;
+        g.skew.x = (Math.sin(f * 6 + w) * 2.4) / Math.max(6, h);
+        g.tint = look.heat === 3 ? 0xff8f7a : 0xffffff;
+      });
     }
     /* 鍋と、中で跳ねる材料 */
     pan.visible = cook && !away;
