@@ -163,6 +163,7 @@
 .u4-cell.is-dark { background: rgba(122, 90, 38, 0.07); box-shadow: inset 0 0 0 2px rgba(122, 90, 38, 0.14); cursor: default; }
 .u4-cell.is-dark > img { filter: grayscale(0.75) opacity(0.5); }
 .hb5-h.is-dark { margin-top: 18px; }
+.hb5-h.is-dark > small { margin-left: 10px; color: #7a5a26; font-size: 14px; font-weight: 800; }
 .hb5-cell-name.is-how { margin-top: 1px; }
 .hb5-rest { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 134px), 1fr)); gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
 .hb5-rest > li { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 10px; border-radius: 14px; background: rgba(122, 90, 38, 0.07); color: #7a5a26; }

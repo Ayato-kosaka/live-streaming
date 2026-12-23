@@ -7,7 +7,7 @@
 
 import "./time4.css";
 
-export type Mark4Key = "video" | "camera" | "bulb" | "heart" | "pet" | "bath" | "play" | "trick" | "walk" | "feed" | "film" | "back" | "lock" | "basket" | "bell" | "spark" | "find";
+export type Mark4Key = "video" | "camera" | "bulb" | "heart" | "pet" | "bath" | "play" | "trick" | "walk" | "feed" | "film" | "back" | "lock" | "sight" | "basket" | "bell" | "spark" | "find";
 
 const PATHS: Record<Mark4Key, string> = {
   /* ビデオ（動画素材の印） */
@@ -35,6 +35,9 @@ const PATHS: Record<Mark4Key, string> = {
   film: "M4 4h16v16H4zM6 6v2h2V6zm0 5v2h2v-2zm0 5v2h2v-2zM16 6v2h2V6zm0 5v2h2v-2zm0 5v2h2v-2zM9.5 6v12h5V6z",
   /* もどす */
   back: "M9 5 3 11l6 6v-4h6a4 4 0 0 1 0 8h-2v2h2a6 6 0 0 0 0-12H9z",
+  /* 名所（写真の枠の中の山） */
+  sight:
+    "M4 3.500h16a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2m.6 2.600v11.800h14.800V6.100zM6 16.500l4-6 2.800 3.900 1.900-2.400 3.300 4.500zM15.800 7.600a1.700 1.700 0 1 1 0 3.400 1.700 1.700 0 0 1 0-3.400",
   /* かご（持ち帰りが増える） */
   basket:
     "M4 10h16a1 1 0 0 1 1 1.200l-1.500 7.500a2 2 0 0 1-2 1.600h-11a2 2 0 0 1-2-1.600L3 11.200A1 1 0 0 1 4 10M6.500 9a5.500 5.500 0 0 1 11 0h-2.200a3.300 3.300 0 0 0-6.600 0zM8 12.500v5h1.600v-5zm3.200 0v5h1.600v-5zm3.200 0v5H16v-5z",

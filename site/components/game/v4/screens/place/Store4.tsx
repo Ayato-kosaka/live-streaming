@@ -124,7 +124,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
     const f = foods.find((x) => x.key === pick);
     const b = buffs.find((x) => `b:${x.app}` === pick);
     if (f) {
-      /* いまのコインで買える数まで選べる（買ったあともその数のまま。コインが減れば、買える数に収まる） */
+      /* いまのコインで買える数まで選べる（買ったら1つに戻す。続けて押して、同じ数をもう一度買わない） */
       const most = Math.min(Math.floor(view.coins / f.price), SELL_MAX4);
       const n = sellCount4(count, Math.max(1, most));
       main = (
@@ -139,7 +139,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
           }
           count={most > 1 ? <Count4x n={n} max={most} all={false} onChange={setCount} /> : null}
           action={
-            <button type="button" className="u4-btn" aria-label={most < 1 ? undefined : `${n}つ買う ${n * f.price}コイン`} disabled={busy || most < 1} onClick={() => void act({ type: "shop.buy", key: f.key, n })}>
+            <button type="button" className="u4-btn" aria-label={most < 1 ? undefined : `${n}つ買う ${n * f.price}コイン`} disabled={busy || most < 1} onClick={() => void act({ type: "shop.buy", key: f.key, n }).then((r) => r.ok && setCount(1))}>
               {most < 1 ? (
                 "コイン不足"
               ) : (

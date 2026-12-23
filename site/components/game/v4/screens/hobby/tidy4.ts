@@ -92,7 +92,7 @@ function pet(p: unknown): PetView4 | undefined {
         tricks: { learned: strs(t.learned), next },
       };
     });
-  return { cap: num(p.cap, pets.length), have: num(p.have, pets.length), pets, trickNames: objs(p.trickNames) as PetView4["trickNames"] };
+  return { cap: num(p.cap, pets.length), have: num(p.have, pets.length), pets, trickNames: objs(p.trickNames) as PetView4["trickNames"], shop: objs(p.shop).filter((x) => !!str(x.id) && !!str(x.name)) as PetView4["shop"] };
 }
 
 /**

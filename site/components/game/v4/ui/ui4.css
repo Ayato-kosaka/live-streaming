@@ -494,6 +494,10 @@
   .u4-gain-body:has(> .u4-gain-tiles) > .u4-gain-lead:not(.is-half) { grid-row: 1 / span 2; align-self: start; }
   .u4-gain-body:has(> .u4-gain-lead) > .u4-gain-k { grid-area: 1 / 2; }
   .u4-gain-body:has(> .u4-gain-lead) > .u4-gain-tiles { grid-area: 2 / 2; align-self: start; }
+  .u4-gain-body:has(> .u4-gain-lead):has(> .u4-gain-tiles) > .u4-gain-lines { grid-column: 1 / -1; }
+  .u4-gain-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .u4-gain-lines > li { gap: 8px; padding: 4px 10px; }
+  .u4-gain-lines img { width: 34px; height: 34px; }
   .u4-gain > .u4-btn { margin-top: 10px; }
 }
 

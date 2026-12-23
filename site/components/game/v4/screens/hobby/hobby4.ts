@@ -122,6 +122,8 @@ export type PetView4 = {
   have: number;
   pets: PetOne4[];
   trickNames: { id: string; name: string }[];
+  /** ペットの家で会える子（図鑑のまだの子の名前と絵に使う） */
+  shop?: { id: string; name: string; art: string; adopted: boolean }[];
 };
 
 /** 趣味の画面が読む口の答え（`View4` に、ほかの部品の欄を足したもの） */
@@ -290,7 +292,7 @@ export function gainLook4(h: Hobby4, g: HobbyShow4): GainLook4 {
     case "landmark":
       return g.name ? { art: g.photo ?? icon, photo: !!g.photo, label: g.name, what: "撮れる名所" } : { art: icon, shade: true, label: "？？？", what: "撮れる名所" };
     case "marks":
-      return { art: icon, mark: "camera", label: `名所が${g.n}か所`, what: "撮れるようになる" };
+      return { art: icon, mark: "sight", label: `名所が${g.n}か所`, what: "撮れるようになる" };
     case "pets":
       return { art: icon, label: `${g.n}匹まで暮らせる`, what: "いっしょに暮らせる子" };
     case "skill":

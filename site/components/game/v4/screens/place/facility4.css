@@ -429,9 +429,9 @@
 .kc4-memo { margin: 8px 4px 0; padding: 8px 12px; border-radius: 14px; background: #fff; font-size: 15px; font-weight: 700; line-height: 1.5; }
 
 /* 作る料理（選んだ料理の材料） */
-.kc4-need { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.kc4-need li { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 2px 12px 2px 6px; border-radius: 999px; background: var(--u4-ground-2); font-size: 14px; font-weight: 800; line-height: 1.2; }
-.kc4-need li img { width: 30px; height: 30px; object-fit: contain; }
+.kc4-need { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.kc4-need li { display: inline-flex; align-items: center; gap: 3px; min-height: 34px; padding: 1px 9px 1px 5px; border-radius: 999px; background: var(--u4-ground-2); font-size: 14px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.kc4-need li img { width: 26px; height: 26px; object-fit: contain; }
 /* 足りない材料は、何があと何こ要るかを字で（前は灰色の小さい絵だけで、何を取りに行くか読めなかった） */
 .kc4-need li.is-short { background: #fff; box-shadow: inset 0 0 0 2px var(--u4-main); }
 .kc4-need li.is-short b { margin-left: 6px; color: var(--u4-main); font-weight: 900; }

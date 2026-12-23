@@ -19,7 +19,7 @@ import { useEffect, useState } from "react";
 import { findPet, findRare } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { gameSize } from "../../../art";
-import type { Hobby4, View4 } from "../../api4";
+import type { Hobby4 } from "../../api4";
 import { dishPic4, foodPic4, mediaPic4, rarePic4 } from "../../pics";
 import { InnerBack4 } from "../../ui/inner4";
 import { ItemCell4, brName4 } from "../../ui/ItemCell4";
@@ -31,7 +31,6 @@ import { boughtOf } from "../../story/bought";
 import { storyLabel } from "../../story/items";
 import { CHAPTERS } from "../../story/script";
 import { Bought4 } from "../place/facility4";
-import { petHouseOf } from "../place/fields4";
 import { cityArt4, foodName4 } from "../place/look4";
 
 /** 口が足す2つ: 持っているがまだ作っていないレシピ `own`（料理の部）・まだのものの手に入れ方 `how`（どの部も） */
@@ -300,7 +299,7 @@ export function bookBought4(h: Hobby4, v: Pick<HobbyView4, "story" | "travel">, 
  */
 function groupFaces4(h: Hobby4, v: HobbyView4, groups: readonly BookItem4[]): ({ name: string; art: string | null } | null)[] {
   const has = new Set(groups.map((g) => g.key));
-  const pets = petHouseOf(v as unknown as View4)?.shop ?? [];
+  const pets = v.pet?.shop ?? [];
   const cities = v.travel?.cities ?? [];
   const left =
     h === "pet"
@@ -422,6 +421,7 @@ export default function HobbyBook4({
 
   const got = part.items.filter((x) => x.key);
   const dark = splitDark4(part.items.filter((x) => !x.key), known4(h, v, new Set(got.map((x) => x.key!))), h);
+  const hows = new Set(dark.known.map((x) => x.how));
   return (
     <div className="hb5-book" ref={ref}>
       {head}
@@ -432,11 +432,17 @@ export default function HobbyBook4({
           ))}
         </ul>
       ) : null}
-      {dark.known.length || dark.rest.length ? <h3 className="hb5-h is-dark">まだのもの</h3> : null}
+      {dark.known.length || dark.rest.length ? (
+        <h3 className="hb5-h is-dark">
+          まだのもの
+          {/* 手に入れ方が1つなら、見出しに1回だけ出す（同じ1行を全部のマスの下に並べない） */}
+          {hows.size === 1 ? <small>{HOW_LINE4[dark.known[0].how]}</small> : null}
+        </h3>
+      ) : null}
       {dark.known.length ? (
         <ul className="u4-grid hb5-grid">
           {dark.known.map((x) => (
-            <Dark key={x.key} art={x.art!} name={x.name} photo={x.photo} line={HOW_LINE4[x.how]} />
+            <Dark key={x.key} art={x.art!} name={x.name} photo={x.photo} line={hows.size === 1 ? null : HOW_LINE4[x.how]} />
           ))}
         </ul>
       ) : null}
