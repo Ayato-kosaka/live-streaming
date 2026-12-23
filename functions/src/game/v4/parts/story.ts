@@ -32,7 +32,7 @@
 
 import {defineOp, type Part4} from "../engine";
 import {
-  TIP_NAMES, isStepId, markTip, storyView, takeStep,
+  TIP_NAMES, isStepId, markTip, settleFoods4, storyView, takeStep,
 } from "../story";
 
 const stepOp = defineOp<{step: string; pick?: string}>({
@@ -67,5 +67,6 @@ const tipOp = defineOp<{tip: string}>({
 export const storyPart: Part4 = {
   name: "story",
   ops: [stepOp, tipOp],
+  settle: (s, now, world) => settleFoods4(s, world.island, now),
   view: (s) => storyView(s),
 };

@@ -503,7 +503,8 @@ add("ST-3 物語の操作は行動を出さず、島民経験値・コイン・�
     // 章を終えた記録の鍵は章の id（中身の物語の id は `recipe:<slug>` の形で「:」を含む。決定の記録 0092）
     const isCh = (k) => env.sy.STORY.some((ch) => ch.id === k);
     // 章が渡す料理の手順は、料理を持っている記録（`dish:<料理>`。物語の id で「:」を含む）も書く（決定の記録 0094。ST-22 が見る）
-    const steps = keys.filter((k) => !isCh(k) && !(id.startsWith("reward:dish:") && k === id.slice("reward:".length)));
+    // 材料を添えるレシピの手順は、添えた記録（`gift:<物語の id>`）も書く（決定の記録 0115。ST-26 が見る）
+    const steps = keys.filter((k) => !isCh(k) && !(id.startsWith("reward:") && k === `gift:${id.slice("reward:".length)}`) && !(id.startsWith("reward:dish:") && k === id.slice("reward:".length)));
     const sealed = keys.filter(isCh);
     need(steps.length === 1, `${id}: 手順の記録が1つでない（${steps}）`);
     need(same(sealed, r.got.story.sealed) && sealed.every((ch) => r.s.story.done[ch] === r.s.updatedAt),
@@ -1181,6 +1182,30 @@ add("ST-25 並べ替える前の骨組みで第1話〜第4話のどこまで進�
   return true;
 });
 
+add("ST-26 材料を添える前にレシピだけ受け取っていて、まだ1品も作っていない人には、オリーブとスパイスを1皿ぶん、1度だけあとから渡す。作ったことのある人・まだ受け取っていない人・もう添えてもらった人には渡さない（決定の記録 0115）", (env) => {
+  const has = (s) => [s.bag["m:olive"] ?? 0, s.bag["m:spice"] ?? 0];
+  const at = play(env, {stop: "c3/k77:cook"}).s;
+  const strip = (s, over = {}) => {
+    const o = {...structuredClone(s), ...over};
+    o.bag = {...o.bag};
+    delete o.bag["m:olive"];
+    delete o.bag["m:spice"];
+    return o;
+  };
+  need(same(has(me(env, strip(at))), [0, 0]), "添えてもらった人に、もう一度渡した");
+  const old = strip(at);
+  delete old.story.done["gift:recipe:assassins-pasta"];
+  const a = me(env, structuredClone(old));
+  need(same(has(a), [1, 1]) && a.residentXp === old.residentXp && a.coins === old.coins, `レシピだけの人に渡さない（${has(a)}）`);
+  need(same(has(me(env, strip(a))), [0, 0]), "2度渡した");
+  const cooked = structuredClone(old);
+  cooked.intro = {...cooked.intro, seen: {...cooked.intro.seen, cook: 1}, done: {...cooked.intro.done, cook: T0}};
+  need(same(has(me(env, cooked)), [0, 0]), "もう作った人に渡した");
+  const before = strip(play(env, {stop: "c3/reward:recipe:assassins-pasta"}).s);
+  need(same(has(me(env, before)), [0, 0]), "レシピを受け取る前の人に渡した");
+  return true;
+});
+
 /* ================================================================ 対照 */
 
 const B = (rel, from, to) => ({[rel]: [[from, to]]});
@@ -1254,8 +1279,14 @@ const breaks = {
     patches: B("game/v4/story", "out.choices = [...q.choices];", "out.choices = [...q.choices]; out.answer = q.answer;"),
     red: ["ST-8"]},
   "st-foods": {why: "レシピを渡す手順に、遠くの材料を添えない（取りに行く往復が戻る）",
-    patches: B("game/v4/story", "foods = exports.REWARD_FOODS4[argOf(step)];", "foods = undefined;"),
+    patches: B("game/v4/story", "foods = giveFoods(s, argOf(step), island, now);", "foods = undefined;"),
     red: ["ST-12"]},
+  "st-foodlate": {why: "材料を添える前にレシピだけ受け取った人に、あとから渡さない（島の端まで取りに行かせる）",
+    patches: B("game/v4/parts/story", "settle: (s, now, world) =>", "settle_: (s, now, world) =>"),
+    red: ["ST-26"]},
+  "st-foodmany": {why: "添えた記録を見ず、読むたびに材料を渡す",
+    patches: B("game/v4/story", "if (timeOf(s, `gift:${id}`) !== null)", "if (false)"),
+    red: ["ST-26"]},
   "st-moved": {why: "章を移した手順の、前の章の記録を読まない（第3話で見たパンの場面を、第4話でもう一度見せる）",
     patches: B("game/v4/story", "if (moved !== undefined && timeOf(s, moved) !== null)", "if (false)"),
     red: ["ST-25"]},

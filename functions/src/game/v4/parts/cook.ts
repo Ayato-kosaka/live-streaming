@@ -110,6 +110,8 @@ export type CookPlay4 = {
   failed: boolean;
   /** 終えられる（`cook.end` を呼べる） */
   done: boolean;
+  /** はじめての1品か（合図が消えず、離れてもこげない。K-84） */
+  calm: boolean;
 };
 
 /**
@@ -138,7 +140,7 @@ export function publicCook(
     grace: plan.grace,
     steps: pub.steps, next: pub.next as CookPlay4["next"],
     shown: p.shownAt !== null && !failed, clock: cookClock(p, plan, now),
-    failed, done: doneOf(p, plan, now),
+    failed, done: doneOf(p, plan, now), calm: plan.calm === true,
   };
 }
 
@@ -155,13 +157,28 @@ function cur(s: Life4, stove: number): {p: Play4; plan: CookPlan} | null {
 }
 
 /**
- * 続きを開いた: 出ていて判定の済んでいない合図を、逃した扱いにする（V-X08-4）。
+ * **はじめての1品か**（導入クエストの「料理を作る」の行動も、終えた記録もまだ無い。`intro`。K-84・V-C03-14）。
+ * @param {Life4} s 書類
+ * @return {boolean} はじめてなら true
+ */
+export function firstCook4(s: Life4): boolean {
+  return !(Number(s.intro?.seen?.cook) > 0) &&
+    s.intro?.done?.cook === undefined;
+}
+
+/**
+ * 続きを開いた: 出ていて判定の済んでいない合図を、逃した扱いにする（V-X08-4）。はじめての1品は、合図を
+ * 出す前に戻すだけ（戻ってから、もう一度出る）。
  * @param {Play4} p 1品（書き換える）
  * @param {CookPlan} plan 中身
  * @param {number} now いま
  */
 function leaveShown(p: Play4, plan: CookPlan, now: number): void {
   if (p.shownAt === null || failedOf(p) || p.steps.length >= plan.n) return;
+  if (plan.calm) {
+    p.shownAt = null;
+    return;
+  }
   const miss = {i: p.steps.length, input: null, judge: "miss", at: now};
   p.steps = [...p.steps, miss];
   p.shownAt = null;
@@ -214,8 +231,8 @@ const startOp = defineOp<{stove: number; recipe: string | null}>({
         takeItem4(s, isl, `m:${f}`, n);
         items[`m:${f}`] = n;
       }
-      return {id: c.op, seed: c.seed >>> 0, plan: makePlan(rec, cookLevel(s)),
-        paid: {items}};
+      return {id: c.op, seed: c.seed >>> 0, paid: {items},
+        plan: makePlan(rec, cookLevel(s), firstCook4(s))};
     });
     if ("why" in r) return {ok: false, why: r.why};
     const plan = planOf(r.play);

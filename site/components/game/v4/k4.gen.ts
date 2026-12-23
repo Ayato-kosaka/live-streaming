@@ -1,6 +1,6 @@
 /* eslint-disable */
 /**
- * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-83 の 76 件）
+ * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-84 の 77 件）
  *
  * `functions/tools/v4k.mjs --write` が、正本の値と、運営の定数のページ（`Rules4.tsx`。V-X04-1）に出す欄を写したもの。
  * ずれたら `node functions/tools/v4k.mjs --check` と `functions/selftest/game_v4_pages_selftest.mjs` が落ちる。
@@ -108,4 +108,5 @@ export const K4: Readonly<Record<string, K4Row>> = {
   "K-81": {"what":"中身の物語（レシピの物語）の待つ手順の長さ（ほったらかしパンは VS-20 の8時間・2時間で、ここに入れない）","value":{"min":{"recipe:choco-cheesecake.10":10,"recipe:cheese-olive-focaccia.6":180,"recipe:tavce-gravce.5":480,"recipe:biryani.8":480,"recipe:chicken-couscous.8":10,"recipe:okonomiyaki.7":480}},"how":"試算で確定","by":"運営（決定の記録 0092 の実装。2026-12-16）","bal":[],"check":"実装の自己テスト（game_v4_items の IT-6）"},
   "K-82": {"what":"第8話から先のメインの話の、開く島民レベルと、終えたときの島民経験値・コイン","value":{"c8":{"level":6,"xp":100,"coins":200}},"how":"試算で確定","by":"運営（決定の記録 0107。2026-12-22）","bal":["BAL-42","BAL-31"]},
   "K-83": {"what":"はじめての旅が帰るまでの時間（どの乗り物でも。2回目からは K-21）","value":{"min":3},"how":"試算で確定","by":"運営（決定の記録 0115。2026-12-22）","bal":[],"check":"実装の自己テスト（game_v4_travel の TR-1）"},
+  "K-84": {"what":"はじめての1品の、合図が出るまでの秒（2品目からは K-68 の区切り）。この1品は合図が消えず、こげない","value":{"signalSec":5},"how":"試算で確定","by":"運営（決定の記録 0115。2026-12-23）","bal":[],"check":"実装の自己テスト（game_v4_cook の CK-4）"},
 };

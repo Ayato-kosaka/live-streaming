@@ -43,6 +43,8 @@
  *   あとで骨組みに手順を足しても終えたまま（V-G01-3）。最後の手順が K-77 や `choose` の章は
  *   `story.step` が来ないので、どの `story.step` でも、手順から見て終えていて記録の無い章を、
  *   同じ書き込みでまとめて書く（`sealChapters`）
+ * - レシピに食材を添えた記録は **`gift:<物語の id>`**（添える前にレシピだけ
+ *   受け取った人へ、1度だけ渡すため。`settleFoods4`）
  * - **初めて起きたときの1行**（VS-26）を出したかも、同じ入れ物 `story.done` に **`tip:<名前>`** と時刻で書く
  *   （1人1回を端末をまたいで守る。新しい欄は作らない）。名前は閉じた表 `TIP_NAMES` だけ。章の id は
  *   `tip` でないので、章の記録（`<章>`・`<章>:<手順>`）とぶつからず、章の数えは鍵を名指しで読むので混ざらない
@@ -684,6 +686,47 @@ function mark(s: Life4, ch: Chapter4, step: string, now: number): void {
 }
 
 /**
+ * レシピに添える食材を袋に足し、渡した記録（`gift:<物語の id>`）を書く。
+ * @param {Life4} s 書類（書き換える）
+ * @param {string} id 渡す中身の物語の id
+ * @param {string} island 章の島
+ * @param {number} now いま
+ * @return {Record<string, number> | undefined} 添えた食材（添えないレシピなら undefined）
+ */
+function giveFoods(s: Life4, id: string, island: string, now: number):
+  Readonly<Record<string, number>> | undefined {
+  const foods = REWARD_FOODS4[id];
+  if (!foods) return undefined;
+  for (const [f, n] of Object.entries(foods)) {
+    addItem4(s, island, `m:${f}`, n, now);
+  }
+  s.story = {...s.story,
+    done: {...(s.story?.done ?? {}), [`gift:${id}`]: now}};
+  return foods;
+}
+
+/**
+ * **材料を添える前にレシピだけ受け取っていた人へ、あとから1度だけ渡す**（決定の記録 0115）。添える形にしたので、画面は
+ * その材料を島の端へ取りに行く案内をしない。レシピを受け取っていて、添えた記録が無く、まだ1品も作っていない人が対象。
+ * 作ったあとの人には渡さない（もう要らない）。
+ * @param {Life4} s 書類（書き換える）
+ * @param {string} island 章の島
+ * @param {number} now いま
+ * @return {boolean} 渡したか
+ */
+export function settleFoods4(s: Life4, island: string, now: number): boolean {
+  const ch = mainNow(s);
+  if (!ch || stepNow(s, ch) !== "k77:cook") return false;
+  let gave = false;
+  for (const id of Object.keys(REWARD_FOODS4)) {
+    if (timeOf(s, doneKey(ch, `reward:${id}`)) === null) continue;
+    if (timeOf(s, `gift:${id}`) !== null) continue;
+    gave = giveFoods(s, id, island, now) !== undefined || gave;
+  }
+  return gave;
+}
+
+/**
  * 手順から見て終えていて、章の記録が無い章に、記録を書く（V-G01-3）。
  * @param {Life4} s 書類（書き換える）
  * @param {number} now いま
@@ -789,10 +832,7 @@ export function takeStep(
     const it = rewardItemOf(step);
     if (!it) return {why: "bad-request"};
     item = it;
-    foods = REWARD_FOODS4[argOf(step)];
-    for (const [f, n] of Object.entries(foods ?? {})) {
-      addItem4(s, island, `m:${f}`, n, now);
-    }
+    foods = giveFoods(s, argOf(step), island, now);
     if (it.kind === "recipe") {
       // レシピを1つ開く（V-C03-7・VS-15・VS-19）。もう持っていれば渡さず、記録だけ進めて「持っていた」を返す
       // （切り替えの前から遊んでいた人は、いまの版のレシピをそのまま持ち越す。R07。同じものを2度渡さない。VU-47）
