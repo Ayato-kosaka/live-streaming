@@ -25,9 +25,6 @@
   box-shadow: inset 0 0 0 2px var(--u4-done);
 }
 .er4-done .pl4-h { color: var(--u4-done-ink); }
-.er4-done-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.er4-done-list li { position: relative; }
-.er4-done-list .u4-stars { left: 4px; bottom: 4px; }
 .er4-done-coins { display: flex; justify-content: flex-end; margin: 8px 0 0; font-size: 18px; }
 
 /* ---------------------------------------------------------------- 編集中（写真と残りの時間の帯。乗り場の出ている旅と同じ板） */
@@ -74,7 +71,6 @@
 
 /* ---------------------------------------------------------------- 受け取った（板は乗り場と同じ `.st4-got`） */
 
-.er4-got-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
 
 /* ---------------------------------------------------------------- ショートの案の付箋（`Fusen4.tsx`。V-A06-6） */
 
@@ -124,15 +120,11 @@
 
 /* ぜんぶ終わった */
 .fs4-done .fs4-mark { animation: fs4-stick 0.42s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
-.fs4-done-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 4px 0; padding: 0; list-style: none; }
-.fs4-done-list li { position: relative; animation: fs4-pop 0.32s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
-.fs4-done-list img { display: block; width: 64px; height: 64px; border-radius: 12px; object-fit: cover; box-shadow: 0 0 0 2px #fff, 0 2px 0 rgba(91, 63, 21, 0.18); }
-.fs4-done-list i { position: absolute; right: -6px; bottom: -6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--u4-done); color: var(--u4-done-ink); animation: fs4-pop 0.3s cubic-bezier(0.3, 1.8, 0.5, 1) both; }
 .fs4-done-n { margin: 0; font-size: 16px; font-weight: 700; }
 .fs4-done-n b { color: var(--u4-head); font-size: 20px; }
 @keyframes fs4-stick { from { transform: translateY(-46px) rotate(-16deg) scale(1.5); opacity: 0; } to { transform: rotate(-4deg); opacity: 1; } }
 @keyframes fs4-pop { from { transform: scale(0.3); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fs4-nudge { 0%, 100% { transform: none; } 25% { transform: rotate(-1.2deg) scale(1.02); } 75% { transform: rotate(1.2deg) scale(1.02); } }
 @media (prefers-reduced-motion: reduce) {
-  .fs4-band-at.is-nudge, .fs4-done .fs4-mark, .fs4-done-list li, .fs4-done-list i { animation: none; }
+  .fs4-band-at.is-nudge, .fs4-done .fs4-mark { animation: none; }
 }

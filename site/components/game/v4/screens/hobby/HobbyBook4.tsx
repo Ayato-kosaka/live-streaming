@@ -34,11 +34,9 @@ import { Stars4 } from "../../ui/state";
 import { iconSrc4 } from "../table4";
 import { BOOK_LABEL4, PART_OF4, type BookItem4, type HobbyView4, type Where4 } from "./hobby4";
 import { placeArt4 } from "../table4";
-import { storyLabel } from "../../story/items";
 import { nextOf4 } from "../../story/whereNext";
-import { CHAPTERS } from "../../story/script";
 import { BOUGHT_OF4, BoughtList4, boughtRows4 } from "../place/bought4";
-import { cityArt4, foodName4 } from "../place/look4";
+import { cityArt4 } from "../place/look4";
 import { backTo4 } from "../../terms4";
 import { GuideTo4 } from "../../ui/guide4";
 

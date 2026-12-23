@@ -30,6 +30,7 @@ import { GotCard4 } from "../../ui/gotcard4";
 import { sendSticky4 } from "../../sticky4";
 import { WorldPanel4 } from "../../ui/panel";
 import type { Fusen4View } from "./fields4";
+import { GotList4, type Got4 } from "../../ui/item4";
 
 /** 貼れるショートのテーマ */
 export type FusenDest4 = { id: string; name: string; lead: string; placeholder: string };
@@ -260,29 +261,18 @@ export function FusenPad4({ dests, work, perk, onClose, onPosted }: { dests: Fus
 /**
  * 編集がぜんぶ終わった祝い（受け取りの板と同じ型）。付箋がぺたっと貼られ、素材が順に仕上がる。
  * @param n 終わった本数
- * @param photos 仕上がった素材の写真
+ * @param items 仕上がった素材
  * @param coins 受け取れるコイン
  * @param busy 送っている
  * @param onTake まとめて受け取る
  * @param onClose あとで受け取る
  */
-export function FusenDone4({ n, photos, coins, busy, onTake, onClose }: { n: number; photos: { key: string; src: string }[]; coins: number; busy: boolean; onTake: () => void; onClose: () => void }) {
+export function FusenDone4({ n, items, coins, busy, onTake, onClose }: { n: number; items: readonly Got4[]; coins: number; busy: boolean; onTake: () => void; onClose: () => void }) {
   return (
     <GotCard4 label="編集がぜんぶ終わった" className="fs4-done" got="fusen" onClose={onClose}>
       <FusenMark4 size={76} />
       <h3>編集がぜんぶ終わった！</h3>
-      <ul className="fs4-done-list" aria-label={`${n}本`}>
-        {photos.slice(0, 8).map((p, i) => (
-          <li key={p.key} style={{ animationDelay: `${0.35 + i * 0.12}s` }}>
-            <img src={p.src} alt="" width={64} height={64} draggable={false} />
-            <i style={{ animationDelay: `${0.6 + i * 0.12}s` }} aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="16" height="16">
-                <path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </i>
-          </li>
-        ))}
-      </ul>
+      <GotList4 items={items} max={8} label={`${n}本`} done />
       <p className="fs4-done-n">
         付箋をありがとう。<b>{n}本</b>が仕上がったよ
       </p>

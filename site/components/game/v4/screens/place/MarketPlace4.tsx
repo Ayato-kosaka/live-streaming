@@ -159,6 +159,8 @@ export default function MarketPlace4({ view, busy, send, notice, onBack, onRoute
   const claimable = m.mine.filter((l) => l.proceeds > 0 || (l.left > 0 && (l.expired || l.status !== "open")));
   const toClaim = claimable.reduce((a, l) => a + l.proceeds, 0);
 
+  /** いま持っている数 */
+  const bagN = (key: string) => view.bag?.items.find((i) => i.key === key)?.n ?? 0;
   const choose = (key: string) => {
     setPick(key);
     setLot(1);
@@ -166,7 +168,6 @@ export default function MarketPlace4({ view, busy, send, notice, onBack, onRoute
   };
 
   let main = null;
-  let setup = null;
   /* 売り台が空のとき: 見て終わりにせず、手もとの品（料理を先に）を選んだ形で「売りに出す」へ誘う（出すかは自分で決める）。手もとも空なら、
      並べるものを島で拾える。もう出しているなら「出している物」へ */
   const offer = sell.find((x) => x.s.key.startsWith("d:")) ?? sell[0];
@@ -188,13 +189,10 @@ export default function MarketPlace4({ view, busy, send, notice, onBack, onRoute
         <PickBar4
           art={x.l.art}
           name={x.l.name}
-          sub={
-            <>
-              <Price4 n={one.coins} />
-              <Stars4 n={x.l.star} size={14} inline />
-              <span>のこり {total}</span>
-            </>
-          }
+          star={x.l.star}
+          have={bagN(x.b.key)}
+          price={one.coins}
+          sub={<span className="u4-ph">のこり {total}</span>}
           extra={
             lot5 ? (
               <Buy4
@@ -228,61 +226,59 @@ export default function MarketPlace4({ view, busy, send, notice, onBack, onRoute
       const total = n * each;
       /* 売店で同じ品を売ったときの1つの値（比べられるように添える） */
       const shop = sellRows4(view as SellIn4).find((r) => r.key === x.s.key)?.value ?? 0;
-      setup = (
-        <div className="mp4-setup" data-setup={x.s.key}>
-          <div className="mp4-sel">
-            <img src={x.l.art!} alt="" width={64} height={64} draggable={false} />
-            <span>
-              <b>{x.l.name}</b>
-              <br />
-              <Stars4 n={x.l.star} size={14} inline /> 持っている {x.s.n}
-            </span>
-          </div>
-          <p className="mp4-k">いくつ売る？</p>
-          <ul className="mp4-chips">
-            {m.lots.map((l) => (
-              <li key={l}>
-                <button type="button" className="mp4-chip" aria-pressed={l === n} disabled={l > x.s.n} onClick={() => setLot(l)}>
-                  {l}こ
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p className="mp4-k">1つの値段</p>
-          <ul className="mp4-chips">
-            {x.s.prices.map((p, i) => (
-              <li key={i}>
-                <button type="button" className="mp4-chip" aria-pressed={i === step} onClick={() => setStep(i)}>
-                  <Price4 n={p} />
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p className="mp4-get">
-            ぜんぶ売れると <b>{total ? (total - feeOf(total, m.fee)).toLocaleString("ja-JP") : 0}</b> コイン
-            {total ? <small>市場の手数料 {feeOf(total, m.fee).toLocaleString("ja-JP")}</small> : null}
-            {total && shop > 0 ? <small>売店なら {(shop * n).toLocaleString("ja-JP")}</small> : null}
-          </p>
-        </div>
-      );
-      main = (
-        <>
-          {full ? (
-            <p className="pl4-foot-line">いちどに出せるのは{m.slots.cap}つまで。売れるか取り下げると、また出せるよ</p>
-          ) : claimFirst ? (
-            <p className="pl4-foot-line">出した物を受け取ると、また出せるよ</p>
-          ) : null}
-          {full || claimFirst ? (
+      /* 個数と値段は、選んだ品の帯の中で決める（一覧の上に置いていたときは、下の品を押すと画面の外に出て見えなかった） */
+      main =
+        full || claimFirst ? (
+          <>
+            <p className="pl4-foot-line">{full ? `いちどに出せるのは${m.slots.cap}つまで。売れるか取り下げると、また出せるよ` : "出した物を受け取ると、また出せるよ"}</p>
             <button type="button" className="u4-btn" onClick={() => turn("mine")}>
               出している物を見る
             </button>
-          ) : (
-            <button type="button" className="u4-btn" data-spend4="" disabled={busy || lots.length === 0} onClick={() => void act({ type: "market.list", key: x.s.key, lot: n, step })}>
-              {n}こを売りに出す
-            </button>
-          )}
-        </>
-      );
+          </>
+        ) : (
+          <PickBar4
+            art={x.l.art}
+            name={x.l.name}
+            star={x.l.star}
+            have={x.s.n}
+            count={
+              <div className="mp4-setup" data-setup={x.s.key}>
+                <p className="mp4-k">いくつ売る？</p>
+                <ul className="mp4-chips">
+                  {m.lots.map((l) => (
+                    <li key={l}>
+                      <button type="button" className="mp4-chip" aria-pressed={l === n} disabled={l > x.s.n} onClick={() => setLot(l)}>
+                        {l}こ
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mp4-k">1つの値段</p>
+                <ul className="mp4-chips">
+                  {x.s.prices.map((p, i) => (
+                    <li key={i}>
+                      <button type="button" className="mp4-chip" aria-pressed={i === step} onClick={() => setStep(i)}>
+                        <Price4 n={p} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mp4-get">
+                  <span className="u4-ph">
+                    ぜんぶ売れると <b>{total ? (total - feeOf(total, m.fee)).toLocaleString("ja-JP") : 0}</b> コイン
+                  </span>
+                  {total ? <small>市場の手数料 {feeOf(total, m.fee).toLocaleString("ja-JP")}</small> : null}
+                  {total && shop > 0 ? <small>売店なら {(shop * n).toLocaleString("ja-JP")}</small> : null}
+                </p>
+              </div>
+            }
+            action={
+              <button type="button" className="u4-btn" data-spend4="" disabled={busy || lots.length === 0} onClick={() => void act({ type: "market.list", key: x.s.key, lot: n, step })}>
+                {n}こを売りに出す
+              </button>
+            }
+          />
+        );
     }
   } else if (tab === "mine" && claimable.length) {
     main = (
@@ -315,10 +311,8 @@ export default function MarketPlace4({ view, busy, send, notice, onBack, onRoute
       ) : null}
       {tab === "sell" ? (
         <>
-          {setup}
           {sell.length ? (
             <>
-              {setup ? <h3 className="pl4-h">ほかの品</h3> : null}
               {kinds.tabs}
               <ul className="u4-grid" aria-label="売りに出せる物">
                 {kinds.shown.map(({ s, l }) => (

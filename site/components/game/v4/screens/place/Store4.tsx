@@ -19,14 +19,12 @@
 
 import { useState } from "react";
 import { appBySlug } from "@/content/apps";
-import type { Body4, Hobby4, View4 } from "../../api4";
-import type { PlaceId4 } from "../../district";
+import type { Body4, View4 } from "../../api4";
 import { useOpened } from "../../useOpened";
 import { SELL_MAX4, sellAll4, sellBody4, sellCount4, sellRows4, type SellIn4 } from "../../sell4";
 import { storeStart } from "../../story/now";
 import { Tabs4 } from "../../ui/panel";
 import { ItemCell4 } from "../../ui/ItemCell4";
-import { Stars4 } from "../../ui/state";
 import { foodPic4 } from "../../pics";
 import { HOBBY_NAME4 } from "../table4";
 import { CellName4, Count4x, Lock4, PickBar4, PlaceScreen4, Price4, useAct4, useKinds4, type PlaceNow4 } from "./facility4";
@@ -129,12 +127,9 @@ export default function Store4({ view, busy, send, api, notice, onBack, onRoute 
         <PickBar4
           art={foodPic4(f.food)}
           name={foodName4(f.food, names)}
-          sub={
-            <>
-              <Price4 n={f.price} />
-              <span>持っている {f.have}</span>
-            </>
-          }
+          star={null}
+          have={f.have}
+          price={f.price}
           count={most > 1 ? <Count4x n={n} max={most} all={false} onChange={setCount} /> : null}
           action={
             <Buy4
@@ -162,9 +157,11 @@ export default function Store4({ view, busy, send, api, notice, onBack, onRoute 
           app
           art={app?.logo ?? null}
           name={app?.name ?? b.app}
+          star={null}
+          have={b.have}
+          price={b.price}
           sub={
             <>
-              <Price4 n={b.price} />
               <span>{!b.open ? `${HOBBY_NAME4[b.hobby]}は、${lockLine4(view, b.hobby)}` : b.active ? "いま効いています" : effect(b)}</span>
               {/* 別の画面で開く（同じ画面で開くと、遊んでいた島が閉じて読み込みからになる） */}
               <a href={`/apps/${b.app}`} target="_blank" rel="noopener">
@@ -197,13 +194,9 @@ export default function Store4({ view, busy, send, api, notice, onBack, onRoute 
         <PickBar4
           art={x.look.art}
           name={x.look.name}
-          sub={
-            <>
-              <Price4 n={x.r.value} />
-              {x.r.kind === "food" ? null : <Stars4 n={x.r.star} size={14} inline />}
-              <span>持っている {x.r.n}</span>
-            </>
-          }
+          star={x.r.kind === "food" ? null : x.r.star}
+          have={x.r.n}
+          price={x.r.value}
           count={x.r.n > 1 ? <Count4x n={n} max={Math.min(x.r.n, SELL_MAX4)} all={sellAll4(x.r)} onChange={setCount} /> : null}
           action={
             <button type="button" className="u4-btn" data-spend4="" aria-label={`${n}つ売る ${n * x.r.value}コイン`} disabled={busy} onClick={() => void sell()}>

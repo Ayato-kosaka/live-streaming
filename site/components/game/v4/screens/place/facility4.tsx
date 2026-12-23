@@ -41,6 +41,7 @@ import { why4 } from "../reply4";
 import { placeArt4 } from "../table4";
 import { TERMS4 } from "../../terms4";
 import { Buffs4 } from "./buffs4";
+import { Stars4 } from "../../ui/state";
 import "../../ui/ui4.css";
 import "./facility4.css";
 
@@ -420,7 +421,10 @@ export function Phrases4({ parts }: { parts: readonly string[] }) {
  * 格子で選んだ品の帯（画面の下。絵・名前・ひとこと・値段と、一番の操作）。
  * @param art 品の絵
  * @param name 名前
- * @param sub 名前の下の1行（星・持っている数など）
+ * @param star 星（食材・レシピのように星の無い品は null）
+ * @param have いま持っている数（1つしか持てない品・材料の側で数を言う品は null）
+ * @param price 1つの値段（買う・売る品だけ）
+ * @param sub 名前の下に足す1行（残り・効き目など）
  * @param action 一番の操作（`.u4-btn` を1つ）
  * @param extra 二番目の操作（`.u4-btn.is-sub`）
  * @param count 数を選ぶ口（`Count4x`）
@@ -434,6 +438,9 @@ export function Phrases4({ parts }: { parts: readonly string[] }) {
 export function PickBar4({
   art,
   name,
+  star,
+  have,
+  price,
   sub,
   action,
   extra,
@@ -443,6 +450,9 @@ export function PickBar4({
 }: {
   art: string | null;
   name: string;
+  star: number | null;
+  have: number | null;
+  price?: number;
   sub?: ReactNode;
   action: ReactNode;
   extra?: ReactNode;
@@ -452,10 +462,18 @@ export function PickBar4({
 }) {
   return (
     <div className={app ? "pl4-pick is-app" : "pl4-pick"} role="group" aria-label={name} data-two={extra || count || below ? true : undefined}>
-      <span className="pl4-pick-art">{art ? <img src={art} alt="" width={56} height={56} draggable={false} /> : null}</span>
+      <span className="pl4-pick-art">
+        {art ? <img src={art} alt="" width={56} height={56} draggable={false} /> : null}
+        {/* 星は棚のマスと同じに、絵の下に重ねる（字の段に置くと、狭い画面で1段増えて上の棚を隠す） */}
+        <Stars4 n={star ?? 0} size={11} />
+      </span>
       <span className="pl4-pick-t" style={{ "--name-em": nameEm4(name) } as CSSProperties}>
         <b>{brName4(name)}</b>
-        {sub ? <span className="pl4-pick-sub">{sub}</span> : null}
+        <span className="pl4-pick-sub">
+          {price === undefined ? null : <Price4 n={price} />}
+          {have === null ? null : <span className="u4-ph">持っている {have.toLocaleString("ja-JP")}</span>}
+          {sub}
+        </span>
       </span>
       <span className="pl4-pick-do">
         {count}

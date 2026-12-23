@@ -123,17 +123,25 @@ import PetHouse4 from "@/components/game/v4/screens/place/PetHouse4";
 import RecipeShop4 from "@/components/game/v4/screens/place/RecipeShop4";
 import Station4 from "@/components/game/v4/screens/place/Station4";
 import Store4 from "@/components/game/v4/screens/place/Store4";
+import WearPanel from "@/components/wardrobe/WearPanel";
 import { useNotices4 } from "@/components/game/v4/ui/notice";
 import { hudVars4 } from "@/components/game/v4/hud4";
-const ALL: any = { Bag4, Hobby4, Eatery4, EditRoom4, MarketPlace4, PetHouse4, RecipeShop4, Station4, Store4 };
+const ALL: any = { Bag4, Hobby4, Eatery4, EditRoom4, MarketPlace4, PetHouse4, RecipeShop4, Station4, Store4, WearPanel };
 const w = window as any;
 w.SENT = []; w.ROUTED = []; w.NEXT = null;
-const send = async (body: any) => (w.SENT.push(body), w.NEXT ? w.NEXT(body) : { ok: false, why: "no-item" });
+/* 本物（engine.ts）と同じく、答えは画面に映す前に hold へ渡す */
+const send = async (body: any, hold?: any) => {
+  w.SENT.push(body);
+  const r = w.NEXT ? w.NEXT(body) : { ok: false, why: "no-item" };
+  await hold?.(r);
+  return r;
+};
 const no = () => {};
 function App() {
   const [s, set] = useState<any>(null);
   const notices = useNotices4();
   w.put = (name: string, state: string, more: any = {}) => flushSync(() => set({ name, view: w.DATA[state], more, k: Math.random() }));
+  w.push = (n: any) => flushSync(() => notices.push(n));
   const X = s ? ALL[s.name] : null;
   return (
     <div className="gi-frame" data-view="near" data-full="1" data-v4="1" style={hudVars4() as any}>
@@ -146,5 +154,6 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+/* onload までに描き終える（混んだ箱では、描く前に drive が走って止まる） */
+flushSync(() => createRoot(document.getElementById("root")!).render(<App />));
 `;

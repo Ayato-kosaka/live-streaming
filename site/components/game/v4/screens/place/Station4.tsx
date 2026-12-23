@@ -35,7 +35,7 @@ import { movedOf } from "../../story/moments";
 import { closeAfter } from "../../story/now";
 import { offline4 } from "../../ui/net4";
 import { GotCard4 } from "../../ui/gotcard4";
-import { ItemCell4, brName4 } from "../../ui/ItemCell4";
+import { brName4 } from "../../ui/ItemCell4";
 import { itemLook4 } from "../table4";
 import Hurry4 from "./Hurry4";
 import TripPhoto4, { warmTripPhoto } from "./TripPhoto4";
@@ -44,6 +44,7 @@ import { BoughtList4, boughtRows4 } from "./bought4";
 import { cityArt4, rideArt4 } from "./look4";
 import { TERMS4 } from "../../terms4";
 import { GuideTo4 } from "../../ui/guide4";
+import { GotList4 } from "../../ui/item4";
 
 /** かかる時間を「10分」「8時間」「1時間30分」に */
 const span = (min: number) => (min % 60 === 0 ? `${min / 60}時間` : min > 60 ? `${Math.floor(min / 60)}時間${min % 60}分` : `${min}分`);
@@ -312,16 +313,7 @@ export default function Station4({ view, busy, send, notice, onBack, onRoute, de
               {rareFrom?.src ? <span>{[rareFrom.city, streamDay(rareFrom.src.date)].filter(Boolean).join("・")}</span> : null}
             </div>
           ) : null}
-          {got.items.length ? (
-            <ul className="u4-grid">
-              {got.items.map((x) => (
-                <li key={x.it.key}>
-                  <ItemCell4 art={x.art} name={x.name} n={x.n} star={x.it.star} />
-                  <small className="st4-got-n">{x.name}</small>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <GotList4 items={got.items.map((x) => ({ key: x.it.key, art: x.art, name: x.name, n: x.n, star: x.it.star || null }))} max={12} label="荷物の中身" />
           {got.r.coins > 0 ? (
             <span className="st4-coins">
               <Coin n={`+${got.r.coins.toLocaleString("ja-JP")}`} size={24} />

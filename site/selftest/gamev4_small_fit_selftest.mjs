@@ -104,6 +104,7 @@ const PIC = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
 function scenes(load) {
   const { FullScreen4 } = load(join(V4, "ui/panel.tsx"));
   const { ItemCell4 } = load(join(V4, "ui/ItemCell4.tsx"));
+  const { GotList4 } = load(join(V4, "ui/item4.tsx"));
   const html = (n) => server.renderToStaticMarkup(n);
   const nop = () => {};
   const icon = h("svg", { width: 44, height: 44 });
@@ -118,7 +119,7 @@ function scenes(load) {
   out.push(["quiz", 740, 360, quiz], ["quiz", 360, 640, quiz]);
   /* 旅の荷物の札（`Station4.tsx` と `TripPhoto4.tsx` の class のまま）。珍品があるときは、写真が珍品の右の下に来る */
   const post = `<figure class="st4-post"><div class="st4-mo-print"><img src="${PIC}" alt="" width="640" height="512"><span class="st4-mo-stamp"><small>2026</small><b>9.28</b></span></div><figcaption><small>荷物に入っていた写真</small><b>1泊1400円の宿</b></figcaption></figure>`;
-  const foods = `<ul class="u4-grid">${Array.from({ length: 2 }, () => `<li>${html(h(ItemCell4, { art: PIC, name: "x", n: 2 }))}</li>`).join("")}</ul><span class="st4-coins">+45</span>`;
+  const foods = `${html(h(GotList4, { items: ["小麦", "じゃがいも"].map((name) => ({ key: name, art: PIC, name, n: 2, star: null })), max: 12, label: "荷物の中身" }))}<span class="st4-coins">+45</span>`;
   const rare = `<div class="st4-rare"><img src="${PIC}" alt="" width="132" height="132"><b>ギア</b><span>市場で売っていた車のギアに、みんなで盛り上がった</span><span>スコピエ・2026年11月7日の配信</span></div>`;
   /* 本物と同じく、広い施設の画面の中に置く（格子の決まりが、画面の種類で替わる） */
   const got = (x, body) => `<div class="u4-full is-wide" data-screen="place-busstop"><div class="st4-got"${x}><h3>ティラナの荷物が届いた</h3>${body}<button type="button" class="u4-btn">持ち物に入れた</button></div></div>`;

@@ -146,6 +146,8 @@
 .wd-go { width: 100%; }
 
 /* ---------------------------------------------------------------- 一行・知らせ */
+/* 手に持つ品の名前（マスの下。施設の棚と同じ） */
+.wd-name { display: block; margin: 3px -2px 0; color: var(--u4-ink); font-size: 12px; font-weight: 800; line-height: 1.3; text-align: center; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; }
 .wd-line { margin: 4px 0; font-size: 16px; line-height: 1.6; }
 .wd-line.is-why > span { display: block; }
 .wd-line.is-why > .wd-retry { margin-left: 0; }

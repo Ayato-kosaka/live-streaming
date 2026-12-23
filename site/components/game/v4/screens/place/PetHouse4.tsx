@@ -30,7 +30,7 @@ import { GotCard4 } from "../../ui/gotcard4";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Tabs4 } from "../../ui/panel";
 import { Done4, Meter4 } from "../../ui/state";
-import { CellName4, PickBar4, PlaceScreen4, Price4, whyPlace4, type PlaceNow4 } from "./facility4";
+import { CellName4, PickBar4, PlaceScreen4, whyPlace4, type PlaceNow4 } from "./facility4";
 import { BoughtList4, boughtRows4 } from "./bought4";
 import { placeArt4 } from "../table4";
 import { Mark4, type Mark4Key } from "./Marks4";
@@ -208,7 +208,9 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack, onRo
           <PickBar4
             art={petArt(pickNow.art)}
             name={pickNow.name}
-            sub={<Price4 n={price} />}
+            star={null}
+            have={null}
+            price={price}
             action={
               <Buy4 price={price} have={view.coins} cur="coin" label="迎える" busy={busy} onBuy={() => setAsking(true)} />
             }
@@ -343,7 +345,8 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack, onRo
         <PickBar4
           art={dishPic4(chosen.dish)}
           name={dishName(chosen.dish)}
-          sub={<span>持っている {chosen.n}</span>}
+          star={chosen.star}
+          have={chosen.n}
           action={
             <button type="button" className="u4-btn" data-spend4="" disabled={busy || !one.full.room} onClick={() => void send({ type: "pet.feed", pet: one.id, key: chosen.key }, one.id)}>
               <Mark4 k="feed" size={20} />

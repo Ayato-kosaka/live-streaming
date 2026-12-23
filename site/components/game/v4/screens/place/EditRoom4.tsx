@@ -38,12 +38,16 @@ import { TimeLeft4, useNow4 } from "./Time4";
 import { editRoomOf, type Line4 } from "./fields4";
 import { clockAt } from "../../story/left";
 import { GuideTo4 } from "../../ui/guide4";
+import { GotList4, type Got4 } from "../../ui/item4";
 import "./editroom4.css";
 
 /** 素材の写真（絵の無い素材は並べない。VU-10） */
 const photoOf = (x: Line4) => mediaPic4(x.media?.photo);
 /** 素材の名前（動画か写真かを添える） */
 const nameOf = (x: Line4) => `${x.name}（${x.kind === "video" ? "動画" : "写真"}）`;
+
+/** 受け取りの並びの1つ */
+const gotOf = (x: Line4 & { n: number }): Got4 => ({ key: x.key, art: photoOf(x)!, name: x.name, n: x.n, star: x.star, media: x.kind === "video" ? "video" : "camera" });
 
 /** 素材の写真の小さなカード（写真・動画か写真の印） */
 function Thumb({ x, size = 64 }: { x: Line4; size?: number }) {
@@ -67,7 +71,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
   /** もどす素材（始まる前の1つ） */
   const [back, setBack] = useState<string | null>(null);
   /** 受け取った（乗り場の受け取りと同じ板） */
-  const [got, setGot] = useState<{ coins: number; items: Line4[] } | null>(null);
+  const [got, setGot] = useState<{ coins: number; items: (Line4 & { n: number })[] } | null>(null);
   /** 付箋を書く板 */
   const [pad, setPad] = useState(false);
   /** 入口を揺らす（はじめの声かけ） */
@@ -196,6 +200,8 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
         <PickBar4
           art={photoOf(cur)}
           name={cur.name}
+          star={cur.star}
+          have={cur.n}
           sub={cur.kind === "video" ? "動画" : "写真"}
           count={<Count4x n={sel[cur.key]} min={0} max={most(cur.key, cur.n)} all={cur.n > 1} onChange={(n) => put(cur.key, n)} />}
           action={
@@ -223,15 +229,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
       {e.done.n ? (
         <section className="er4-done" aria-label="できあがり">
           <h3 className="pl4-h">できあがり</h3>
-          <ul className="er4-done-list">
-            {doneItems.slice(0, 8).map((x) => (
-              <li key={x.key}>
-                <Thumb x={x} size={72} />
-                <Stars4 n={x.star} size={12} />
-                {x.n > 1 ? <span className="u4-count">{x.n}</span> : null}
-              </li>
-            ))}
-          </ul>
+          <GotList4 items={doneItems.map(gotOf)} max={8} label="できあがったショート" />
           <p className="er4-done-coins">
             <Coin n={`+${e.done.coins.toLocaleString("ja-JP")}`} size={22} />
           </p>
@@ -319,7 +317,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
       {swept ? (
         <FusenDone4
           n={swept.n}
-          photos={doneItems.flatMap((x) => Array.from({ length: x.n }, (_, i) => ({ key: `${x.key}#${i}`, src: photoOf(x)! })))}
+          items={doneItems.map(gotOf)}
           coins={e.done.coins}
           busy={busy}
           onTake={() => void take(true)}
@@ -329,16 +327,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
       {got ? (
         <GotCard4 label="ショートが仕上がった" got="edit" onClose={() => setGot(null)}>
           <h3>ショートが仕上がった！</h3>
-          <ul className="er4-got-list">
-            {got.items
-              .filter((x) => photoOf(x))
-              .slice(0, 6)
-              .map((x) => (
-                <li key={x.key}>
-                  <Thumb x={x} size={72} />
-                </li>
-              ))}
-          </ul>
+          <GotList4 items={got.items.filter((x) => photoOf(x)).map(gotOf)} max={8} label="受け取ったショート" />
           <span className="st4-coins">
             <Coin n={`+${got.coins.toLocaleString("ja-JP")}`} size={24} />
           </span>

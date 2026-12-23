@@ -39,11 +39,12 @@ import { GuideTo4 } from "../../ui/guide4";
 import { openOf4 } from "../../places4";
 import type { Hobby4, View4 } from "../../api4";
 import { Buy4 } from "../../ui/buy4";
+import { RareMark4 } from "../../ui/item4";
 
 const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
 
 type Kind = "recipe" | "trip" | "dish";
-type Row = { kind: Kind; id: string; name: string; art: string; price: number; where: string[]; uses?: Record<string, number>; away?: Record<string, string> };
+type Row = { kind: Kind; id: string; name: string; art: string; price: number; where: string[]; rarity?: string; uses?: Record<string, number>; away?: Record<string, string> };
 
 /** 棚の見出し（趣味の名前と、並ぶもの） */
 const SHELVES: readonly { kind: Kind; hobby: Hobby4; title: string; use: PlaceId4; more: string }[] = [
@@ -83,7 +84,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
        空になっていた（2026-12-21 の指摘: 美食家 Lv1 で1品も並ばない） */
     dish: (view.shelf?.gourmet ?? []).flatMap((x) => {
       const art = mediaPic4(x.photo) ?? dishPic4(x.id);
-      return art ? [{ kind: "dish" as const, id: x.id, name: x.name, art, price: x.price, where: buyLine("dish", x.street) }] : [];
+      return art ? [{ kind: "dish" as const, id: x.id, name: x.name, art, price: x.price, rarity: x.rarity, where: buyLine("dish", x.street) }] : [];
     }),
   };
   /* 第4話「レシピを買う」の手順なら、買える最初のレシピを選んだ形で開く（一番の操作が「買う」。VU-43。`story/now.ts`）。
@@ -100,6 +101,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
   /* 買って、まだ受け取っていないもの（準備中の行） */
   const now = now4();
   const foodName = (f: string) => foodName4(f, view.travel?.names?.foods);
+  const foodHave = (f: string) => view.bag?.items.find((x) => x.key === `m:${f}`)?.n ?? 0;
   const bought: Record<Kind, BoughtRow4[]> = { recipe: boughtRows4(view, "recipe", now, onBack), trip: boughtRows4(view, "trip", now, onBack), dish: boughtRows4(view, "dish", now, onBack) };
   /* 受け取って、まだ食べていない料理（飲食店の画面を開かなくても、受け取った料理と食べられる通りがここで分かる） */
   const ready = (eateryOf(view)?.dishes ?? []).filter((d) => !d.eaten).map((d) => {
@@ -152,15 +154,18 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
       below
       art={sel.art}
       name={sel.name}
+      star={null}
+      have={null}
+      price={sel.price}
       sub={
         <>
-          <Price4 n={sel.price} />
+          <RareMark4 rarity={sel.rarity} />
           {sel.uses && Object.keys(sel.uses).length ? (
             <span className="pl4-uses" aria-label="材料">
               {Object.entries(sel.uses).map(([f, n]) => (
-                <span key={f} aria-label={`${foodName(f)} ${n}`} title={foodName(f)}>
+                <span key={f} className={foodHave(f) >= n ? "is-ok" : undefined} aria-label={`${foodName(f)} ${n}つのうち ${foodHave(f)}`} title={foodName(f)}>
                   {foodPic4(f) ? <img src={foodPic4(f)!} alt="" width={22} height={22} draggable={false} /> : foodName(f)}
-                  {n}
+                  {foodHave(f)}/{n}
                 </span>
               ))}
             </span>
@@ -184,6 +189,8 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
       below
       art={got.art}
       name={got.name}
+      star={null}
+      have={null}
       sub={
         <>
           <span className="pl4-got">
@@ -233,6 +240,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
                       onClick={() => (setGot(null), setPick({ kind: r.kind, id: r.id }))}
                     />
                     <CellName4 name={r.name} />
+                    <RareMark4 rarity={r.rarity} />
                     <Price4 n={r.price} />
                   </li>
                 ))}

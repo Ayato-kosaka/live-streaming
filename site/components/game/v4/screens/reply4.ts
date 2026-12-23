@@ -141,7 +141,7 @@ export function replyOf4(prev: View4 | null, next: View4, got: Record<string, un
     for (const it of up.slice(0, ITEM_MAX)) {
       const look = itemLook4(it);
       if (!look.art) continue;
-      notices.push({ text: `${look.name} +${it.n - (before.get(it.key) ?? 0)}`, art: look.art, fly: true });
+      notices.push({ text: `${look.name} +${it.n - (before.get(it.key) ?? 0)}`, art: look.art, item: it.key, star: it.star, fly: true });
     }
     if (up.length > ITEM_MAX) notices.push({ text: `ほか ${up.length - ITEM_MAX} 種類` });
   }
