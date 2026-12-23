@@ -6,7 +6,8 @@
  *
  * 足: order（答えの新旧）・rest（休む）・clock（島の時計）・back（戻るの段）・press（指とマウスの押し方）・again（送り直す断り）・
  *     talk（案内役の3人が話せる）・hud（島の上のボタンは全部、2本目の指で押せる）・notice（読み終わるまで残す知らせ）・
- *     mem（思い出の板は、通信を待たずに閉じる）・tower（塔は、答えが来るまで止めた枠を残す）
+ *     day（日の切れ目で読み直す。0時を越えて前の日の依頼が残らない）・lost（返事が消えた操作の押し直しで、2回買わない。
+ *     済んだかを読むときに確かめて、済んでいれば成功の返事を出す）・mem（思い出の板は、通信を待たずに閉じる）・tower（塔は、答えが来るまで止めた枠を残す）
  *
  * 部品は TS をその場で tsc に通して動かす（写しを置かない）。`BREAK` なしで回すと、対照が狙った足だけを赤くすることも見る。
  */
@@ -25,6 +26,9 @@ const FILES = {
   "order4.ts": "v4/order4.ts",
   "rest4.ts": "v4/rest4.ts",
   "clock4.ts": "v4/clock4.ts",
+  "lost4.ts": "v4/lost4.ts",
+  "api4.ts": "v4/api4.ts",
+  "next4.ts": "v4/next4.ts",
   "press4.ts": "v4/ui/press4.ts",
   "again4.ts": "v4/story/again4.ts",
   "gate4.ts": "v4/gate4.ts",
@@ -36,7 +40,7 @@ const SRC = Object.fromEntries(Object.entries(FILES).map(([k, p]) => [k, readFil
 for (const p of ["Tower4.tsx", "tower4.css"]) SRC[p] = readFileSync(join(GAME, "v4/screens/place", p), "utf8");
 SRC["keepers.ts"] = readFileSync(join(GAME, "keepers.ts"), "utf8");
 for (const p of HUD) SRC[p] = readFileSync(join(GAME, p), "utf8");
-const LEGS = ["order", "rest", "clock", "back", "press", "again", "talk", "hud", "notice", "mem", "tower"];
+const LEGS = ["order", "rest", "clock", "back", "press", "again", "talk", "hud", "notice", "mem", "tower", "day", "lost"];
 const ts = createRequire(join(SITE, "package.json"))("typescript");
 
 /** [名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
@@ -55,6 +59,11 @@ const CONTROLS = [
   ["lookclick", "hud", "GameLive.tsx", '        className="gi-look"\n        {...lookPress}', '        className="gi-look"\n        onClick={() => setWant("far")}'],
   ["blink", "notice", "noticeMs.ts", "const PER_CHAR = 110;", "const PER_CHAR = 0;"],
   ["memwait", "mem", "v4/story/Layer4.tsx", 'if (shown?.kind === "memory") memRead(shown.st);', 'if (shown?.kind === "memory") void step(shown.st);'],
+  ["yesterday", "day", "next4.ts", ", dayEnd4(v.day)]", "]"],
+  ["onceonly", "day", "v4/Isle4.tsx", "}, [view, due, reload]);", "}, [due, reload]);"],
+  ["twobuy", "lost", "lost4.ts", "all.get(keyOf(who, body))?.op ?? fresh()", "fresh()"],
+  ["noask", "lost", "api4.ts", "const ops = LOST.ask(id);", "const ops: string[] = [];"],
+  ["crossed", "lost", "lost4.ts", "const keyOf = (who: string, body: Sent) => `${who} ", "const keyOf = (_who: string, body: Sent) => `u1 "],
   ["ghostfade", "tower", "tower4.css", ".tw4-frame.is-ghost.is-held { animation: none; }", ""],
 ];
 
@@ -80,6 +89,10 @@ function compile(src) {
     const p = join(work, "out", n);
     writeFileSync(p, readFileSync(p, "utf8").replace('require("react")', 'require("./react-stub.js")'));
   }
+  /* 口（`api4.ts`）は、送り先と番号だけを借りている。通信は足が偽物を渡す */
+  writeFileSync(join(work, "out", "api-stub.js"), 'let n=0;exports.API_BASE="http://x";exports.newOp=()=>"op-"+(++n);');
+  const apiJs = join(work, "out", "api4.js");
+  writeFileSync(apiJs, readFileSync(apiJs, "utf8").replace('require("@/lib/api")', 'require("./api-stub.js")').replace('require("../api")', 'require("./api-stub.js")'));
   const req = createRequire(join(work, "x.js"));
   return { m: (n) => req(join(work, "out", n)), done: () => rmSync(work, { recursive: true, force: true }) };
 }
@@ -249,7 +262,7 @@ async function run(src) {
     {
       const { noticeMs4 } = c.m("noticeMs.js");
       ok("notice", noticeMs4("トマト +1") === 1500, "品を手に入れた知らせが1.5秒でない");
-      ok("notice", noticeMs4("島に届きませんでした。電波の良い所で、もう一度押してください。") >= 3000, "届かなかった知らせが、読み終わる前に消える");
+      ok("notice", noticeMs4("さきほどの操作は、島に届いていませんでした。もう一度押してください。") >= 3000, "届かなかった知らせが、読み終わる前に消える");
     }
     {
       const l = src["v4/story/Layer4.tsx"];
@@ -257,6 +270,85 @@ async function run(src) {
     }
     {
       ok("tower", /\.tw4-frame\.is-ghost\.is-held \{ animation: none; \}/.test(src["tower4.css"]) && src["Tower4.tsx"].includes('snap.star === undefined ? "tw4-frame is-ghost is-held"'), "答えを待つあいだに止めた枠が薄れて、枠が1つも無くなる");
+    }
+    {
+      const { nextChange4, dayEnd4, waitChange4 } = c.m("next4.js");
+      const kv = JSON.parse(readFileSync(join(GAME, "v4/k4.gen.ts"), "utf8").match(/"K-76": (\{.*\}),?$/m)[1]).value.hourJst;
+      const end = Date.UTC(2026, 11, 14, 15 + kv, 0, 0);
+      const full = { day: "2026-12-14", stamina: { v: 5, max: 5, nextAt: null }, gather: { waiting: { pick: { n: 0, nextAt: null }, shake: { n: 0, nextAt: null } } } };
+      ok("day", nextChange4(full) === end, "スタミナが満タンの人は、日が替わっても読み直さない");
+      ok("day", nextChange4({ ...full, stamina: { v: 1, max: 5, nextAt: end - 60_000 } }) === end - 60_000, "先に戻るスタミナの時刻で読み直さない");
+      ok("day", nextChange4({}) === null && dayEnd4("きょう") === null, "日付の読めない答えで投げる");
+      ok("day", waitChange4(end, end - 7_200_000) === 1_800_000 && waitChange4(end, end - 200) >= 700 && waitChange4(end, end + 60_000) >= 10_000, "待つ長さが、30分より長いか、替わったあとに続けて叩く");
+      const isle = src["v4/Isle4.tsx"];
+      ok("day", isle.includes("[view, due, reload]"), "読み直しても次の時刻が同じだと、時計を掛け直さない（30分で1度読んで終わる）");
+      ok("day", isle.includes("dayWas.current !== view.day") && isle.includes("text: NEW_DAY4"), "日が替わったことを知らせない");
+    }
+    {
+      /* 偽のサーバー: 番号ごとに1回だけ買う。`lose` のあいだは、済んだあとの返事が消える */
+      const was = { fetch: globalThis.fetch, setTimeout: globalThis.setTimeout };
+      const s = { coins: 100, ops: {}, seen: [], lose: true, reach: true, asks: true };
+      globalThis.setTimeout = (f, ms, ...a) => was.setTimeout(f, Math.min(ms, ms >= 12_000 ? ms : 1), ...a);
+      globalThis.fetch = async (url, init) => {
+        if (!s.reach) throw new TypeError("offline");
+        const u = new URL(url);
+        const out = { ok: true, me: { coins: s.coins } };
+        if (init.method === "POST") {
+          const b = JSON.parse(init.body);
+          s.seen.push(b.op);
+          if (!s.ops[b.op]) s.coins -= 10;
+          s.ops[b.op] = { bought: b.key };
+          if (s.lose) throw new TypeError("lost");
+          return { status: 200, json: async () => ({ ok: true, got: s.ops[b.op], me: { coins: s.coins } }) };
+        }
+        if (s.lose) throw new TypeError("lost");
+        const asked = (u.searchParams.get("ops") ?? "").split(",").filter(Boolean);
+        if (asked.length && s.asks) out.landed = Object.fromEntries(asked.filter((x) => s.ops[x]).map((x) => [x, s.ops[x]]));
+        return { status: 200, json: async () => out };
+      };
+      try {
+        const { realApi4 } = c.m("api4.js");
+        let who = "u1";
+        const api = realApi4(async () => "t", () => who);
+        const buy = { type: "shop.buy", key: "m:flour", n: 1 };
+        const a = await api.act(buy);
+        ok("lost", !a.ok && a.why === "down" && s.coins === 90, `返事の消えた買い物の前提が崩れた（${s.coins}）`);
+        s.lose = false;
+        const b = await api.act(buy);
+        ok("lost", b.ok && s.coins === 90, `「もう一度」で ${(100 - s.coins) / 10} 回買った`);
+        const b2 = await api.act(buy);
+        ok("lost", b2.ok && s.coins === 80, "返事が来たあとの、次の1つが買えない（同じ番号を使い続けた）");
+        /* 押し直さなくても、つながって読んだときに分かる */
+        s.lose = true;
+        await api.act(buy);
+        s.lose = false;
+        const m = await api.me();
+        ok("lost", m.settled?.length === 1 && m.settled[0].got?.bought === "m:flour" && m.settled[0].body.key === "m:flour", `済んでいた買い物を、読んだときに確かめない（${JSON.stringify(m.settled)}）`);
+        ok("lost", !(await api.me()).settled?.length, "同じことを2度知らせる");
+        /* 本当に届いていなかった: 1度だけ知らせ、番号は控えたまま */
+        s.reach = false;
+        await api.act(buy);
+        s.reach = true;
+        const m2 = await api.me();
+        ok("lost", m2.settled?.length === 1 && m2.settled[0].got === null && !(await api.me()).settled?.length, "届いていなかったことを、1度だけ知らせない");
+        /* ほかの人の番号を送らない・コンロの操作は控えない */
+        s.lose = true;
+        await api.act(buy);
+        const mine = s.seen.at(-1);
+        who = "u2";
+        await api.act(buy);
+        ok("lost", s.seen.at(-1) !== mine, "別の人の番号で送った");
+        who = "u1";
+        s.lose = false;
+        await api.act(buy);
+        ok("lost", s.seen.at(-1) === mine, "本人の押し直しが、同じ番号でない");
+        s.lose = true;
+        await api.act({ type: "cook.start", stove: 0 });
+        s.lose = false;
+        ok("lost", !(await api.me()).settled?.length, "コンロの操作を控えた（古い答えで、鍋の時計がずれる）");
+      } finally {
+        Object.assign(globalThis, was);
+      }
     }
   } finally {
     c.done();

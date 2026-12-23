@@ -12,6 +12,7 @@
 import { API_BASE } from "@/lib/api";
 import { newOp } from "../api";
 import { syncClock4 } from "./clock4";
+import { makeLost4, type Settled4 } from "./lost4";
 
 /** 趣味（Ver.4 の5つ） */
 export type Hobby4 = "travel" | "cook" | "gourmet" | "photo" | "pet";
@@ -243,14 +244,20 @@ export type Progress4 = {
 /** 断られた理由 */
 export type Why4 = "signin" | "closed" | "maintenance" | "quota" | "bad-request" | "down" | string;
 
+/** 操作の結果 */
+export type Got4 = { progress?: Progress4 } & Record<string, unknown>;
+
 export type Res4 =
-  | { ok: true; me: View4; got?: { progress?: Progress4 } & Record<string, unknown> }
+  | { ok: true; me: View4; got?: Got4; landed?: Record<string, Got4>; /** 返事が消えていた操作の、分かったこと（`me` のときだけ。`lost4.ts`） */ settled?: Settled4<Body4>[] }
   | { ok: false; why: Why4; me?: View4 };
 
 /** 送る中身（`op` は付けて送る） */
 export type Body4 = { type: string } & Record<string, unknown>;
 
 type Token = () => Promise<string | null>;
+
+/** 返事の消えた操作の控え（面を移っても残す。人ごとに分ける） */
+const LOST = makeLost4();
 
 const WAIT_MS = 12000;
 const RETRY_MS = [700, 2000];
@@ -315,14 +322,24 @@ export type Api4 = {
 /**
  * 本物の口。
  * @param token 合言葉（押すたびに取り直す）。取れなかったときは投げる（届かなかったのと同じにやり直す。null は合言葉なしで聞く）
+ * @param who いまログインしている人（返事の消えた操作の控えを、人ごとに分ける。`lost4.ts`）
  * @return 口
  */
-export function realApi4(token: Token): Api4 {
+export function realApi4(token: Token, who: () => string = () => ""): Api4 {
   return {
-    me: () => withRetry(() => call("/me", { method: "GET" }, token)),
-    act: (body) => {
-      const op = newOp();
-      return withRetry(() => call("/act", { method: "POST", body: JSON.stringify({ ...body, op }) }, token));
+    me: async () => {
+      const id = who();
+      const ops = LOST.ask(id);
+      const r = await withRetry(() => call(ops.length ? `/me?ops=${ops.join(",")}` : "/me", { method: "GET" }, token));
+      if (!r.ok || !ops.length) return r;
+      return { ...r, settled: LOST.heard(id, ops, r.landed, Date.now()) as Settled4<Body4>[] };
+    },
+    act: async (body) => {
+      const id = who();
+      const op = LOST.op(id, body, newOp);
+      const r = await withRetry(() => call("/act", { method: "POST", body: JSON.stringify({ ...body, op }) }, token));
+      LOST.sent(id, body, op, !r.ok && r.why === "down", Date.now());
+      return r;
     },
   };
 }
