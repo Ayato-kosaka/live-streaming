@@ -121,14 +121,14 @@ jobs:
           python3 -m http.server 4402 --bind 127.0.0.1 --directory site/.next-after > /dev/null 2>&1 &
           sleep 2
           BEFORE=http://127.0.0.1:4401 AFTER=http://127.0.0.1:4402 OUT=/tmp/shots node tools/sprites/wear_shots.mjs || echo "::error::縦"
-          WIDE=1 CASES=empty,none,down,channel,rosterdown BEFORE=http://127.0.0.1:4401 AFTER=http://127.0.0.1:4402 OUT=/tmp/shots/wide node tools/sprites/wear_shots.mjs || echo "::error::横"
+          WIDE=1 CASES=wait,none,down,channel,rosterdown BEFORE=http://127.0.0.1:4401 AFTER=http://127.0.0.1:4402 OUT=/tmp/shots/wide node tools/sprites/wear_shots.mjs || echo "::error::横"
       - name: 書体の表と、トップページの重さ
         env:
           PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
         run: |
           pip install -q 'fonttools[woff]' brotli
           for s in before after; do SPORT=$([ $s = before ] && echo 4401 || echo 4402); (python3 -m http.server $SPORT --directory site/.next-$s >/dev/null 2>&1 &); done; sleep 2
-          first() { SPORT=$1 DIST=site/.next-$2 ONLY=/index.html node tools/sprites/firstload.mjs > /tmp/shots/$3.txt 2>&1 || echo "$3 rc $?" >> /tmp/shots/$3.txt; }
+          first() { SPORT=$1 DIST=site/.next-$2 ONLY=/,/index node tools/sprites/firstload.mjs > /tmp/shots/$3.txt 2>&1 || echo "$3 rc $?" >> /tmp/shots/$3.txt; }
           first 4401 before first-before; first 4402 after first-after
           ONLY=/index.html,/updates.html DIST=site/.next-after SPORT=4402 OUT=/tmp/shots/w.json node tools/sprites/fontweigh.mjs > /tmp/shots/weigh.txt 2>&1
           python3 python/font_table.py --got /tmp/shots/w.json > /tmp/shots/table.txt 2>&1; cat /tmp/shots/table.txt
