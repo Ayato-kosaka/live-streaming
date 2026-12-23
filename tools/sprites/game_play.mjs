@@ -4,6 +4,7 @@
  *   ORIGIN=http://127.0.0.1:4326 node tools/sprites/game_play.mjs
  *   ORIGIN=... PLAY=play TUTORIAL_SEC=900 node tools/sprites/game_play.mjs     # 新規の通しだけ
  *   ORIGIN=... MODE=long node tools/sprites/game_play.mjs                      # 日をまたぐ長い回（5つの趣味まで）
+ *   ORIGIN=... MODE=long PLAY=long6 node tools/sprites/game_play.mjs           # 長い回の後ろ半分（第6話の頭から）
  *
  * 書き出し（`tools/build.sh <ポート>`）を `python3 -m http.server <別のポート> --bind 127.0.0.1` で配ってから回す。
  * 中身は受入の巡回（`game_tour.mjs`）の動画の台本のうち `play: true` の3本で、手助けなし（`ASSIST=0`）・判定あり（`STRICT=1`）:
@@ -13,7 +14,7 @@
  * | `play` | 新規 | 最初の会話から、画面の操作だけで、上限の時間まで止まらずに第4話の料理の手順まで進む（PR ごとの合格の線。3つ目の趣味に届けばそこで終える。決定の記録 0090 の2つ目の改め） |
  * | `resume` | 新規 | 第2話の途中（「乗り場から、はじめての旅に出る」）でページを開き直し、同じ手順の続きから帯が出て、2手順進む |
  * | `continue` | 既存・5つの趣味が開いた人 | 降りた直後に帯と目的地へ向かう手立て（「自動で歩く」か決めるボタン）が出て、1手順進む |
- * | `long`（`MODE=long`） | 新規 | 3つ目のあと、時計を進めて日をまたぎ、デイリー依頼を画面の操作でこなして、4つ目・5つ目の趣味が開く |
+ * | `long`（`MODE=long`） | 新規（本番と同じく名所が1つ建った島） | 3つ目のあと、時計を進めて日をまたぎ、デイリー依頼を画面の操作でこなして、4つ目・5つ目の趣味が開く |
  *
  * 4つ目・5つ目の趣味は、決めた数（K-78。デイリーの島民経験値で7日目・12日目ごろ）のとおり日をまたがないと開かないので、
  * PR ごとには回さない（決定の記録 0090 の改め 2026-12-16）。長い回は毎晩と手で起こしたときに Actions の `play-long` で回す。
@@ -44,12 +45,13 @@ env.VIDEOS = env.PLAY || (env.MODE === "long" ? "long" : "play,resume,continue")
 env.PLAY_CLOCK ||= "1";
 env.SCENES = "none";
 env.DEVICES ||= "phone";
-env.STATES ||= "new,existing,rich";
+/* 長い回は、本番と同じく名所が1つ建った島から始める（`long6` は、その後ろ半分だけを第6話の頭から） */
+env.STATES ||= env.MODE === "long" ? "isle1,at6" : "new,existing,rich";
 env.ASSIST = "0";
 env.STRICT = "1";
 env.OUT ||= "out/game_play";
-/* 1本の上限（秒）。長い回は日をまたぐ分だけ長い */
-env.TUTORIAL_SEC ||= env.MODE === "long" ? "7000" : "2700";
+/* 1本の上限（秒）。長い回は日をまたぐ分だけ長い（2026-12-23 の2本は 5753秒・6557秒。遅い実行機のぶんの余りを足す） */
+env.TUTORIAL_SEC ||= env.MODE === "long" ? "8400" : "2700";
 env.STALL_SEC ||= "40";
 /*
  * 長い回は画面の倍率を1にする。Actions のソフトウェア描画では倍率2だとコマが落ち、1コマで進む時間に上限があるので、主人公が

@@ -9,6 +9,8 @@
  * スタミナで断られた店と塔で休みに行く手を外す（`BREAK=tired`）と、その足（「スタミナで断られた」の2つ）だけが落ちる。
  * 帯が指す物語の続きの会話を押す手を外す（`BREAK=leadtalk`）と、その足（「2つ目の街へ旅に出る」の止まり）だけが落ちる。
  * 島民レベルが足りない導入クエストの手順を数えない守りを外す（`BREAK=reach`）と、その足（第6話の待ちの「まだやっていない趣味を1回やる」の止まり）だけが落ちる。
+ * デイリーで依頼の施設のボタンだけを押す守りを外す（`BREAK=dailyact`）と、その足（記録 #407 の追記 の止まり）だけが落ちる。
+ * 着いたら歩かない守りを外す（`BREAK=dailywalk`）と、その足（着いた所からフレッドの所へ歩く）だけが落ちる。
  * 本物の運転（書き出し・ブラウザ）は Actions の `game_tour.yml` の `play` の仕事で回る。
  * あわせて、受入の巡回の場面の選びかた（`SCENES=accept`・名指しの場面・物語を進める場面の順）と、場面を絞った行の表を見る。
  */
@@ -20,7 +22,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, stepNow, stallOf, moveClock, judgePlay, videosFor, bandFits, leadTalk, dailyAim, bandWaits, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
+const { goalReached, stepNow, stallOf, moveClock, judgePlay, videosFor, bandFits, leadTalk, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -119,6 +121,74 @@ ok(bandFits("k77:pick", "乗り場の近くで、落ちているものを拾う"
   ok(readFileSync(join(root, "site/components/game/v4/story/now.ts"), "utf8").includes('LANDMARK_WAIT_BAND = "島に名所が建つのを待つ"'), "名所の待ちの帯の字が、画面の字（now.ts）と同じ");
   const tour = readFileSync(join(here, "game_tour.mjs"), "utf8");
   ok(tour.includes("const at = daily ? `daily${daily.visit}` : now;") && tour.includes("const k = `${at}|${sig}|${s.sheet}`;"), "デイリーで開いた板の「金のボタンは2回まで」は、来るたびに数え直す（前の日の数で板を閉じ続けない）");
+}
+
+/* 画面の表は拡張子なしで読み合う（Next の書き方）ので、無ければ `.ts` を足して解く。焼いた JSON は型の印を添える */
+const siteHooks = () =>
+  registerHooks({
+    resolve(spec, ctx, next) {
+      const s = spec.startsWith("@/") ? new URL(`../../site/${spec.slice(2)}`, import.meta.url).href : spec;
+      try {
+        const r = next(s, ctx);
+        return r.url.endsWith(".json") ? { ...r, importAttributes: { ...ctx.importAttributes, type: "json" } } : r;
+      } catch (e) {
+        if (/\.(ts|mjs|json)$/.test(s)) throw e;
+        return next(`${s}.ts`, ctx);
+      }
+    },
+  });
+
+{
+  /*
+   * 長い回 run 51188322880（6071秒「待ちが明けない」。記録 #407 の追記）: 旅の依頼が済んだ乗り場の前で、次の「料理通りで食べる」の道が出る前に
+   * 目の前の「乗り場から旅に出る」を押した。食べる依頼は乗り場では済まないので、旅の出発・待ち・受け取りを繰り返した
+   */
+  const hooks = siteHooks();
+  /* `SIGNS4` で、ほかの枝の看板の表を当てて見られる（既定は手元の表） */
+  const signs = await import(new URL(process.env.SIGNS4 || "../../site/components/game/v4/signs4.ts", import.meta.url).href);
+  const { SPOT_ACT4, TRIP_HOME_ACT4 } = signs;
+  const { EATS4 } = await import(new URL("district.ts", new URL(process.env.SIGNS4 || "../../site/components/game/v4/signs4.ts", import.meta.url)).href);
+  hooks.deregister();
+  /* 飲食店のボタンの字は、画面の字を作る所から引く（通りの名前から作る `eatAct4`。まだ無い版は、島の画面に書いてある字）。
+     どちらからも引けなければ落とす（字の置き場が替わったのに、古い字のまま合格しない） */
+  const isle = readFileSync(join(root, "site/components/game/v4/Isle4.tsx"), "utf8");
+  const eats = signs.eatAct4 ? EATS4.map((e) => signs.eatAct4(e.name)) : isle.includes('if (id.startsWith("eat:")) return { label: "店に入る",') ? ["店に入る"] : [];
+  ok(eats.length > 0 && eats.every((x) => dailyFits("dine", x)), `デイリー「dine」: 画面の字「${eats.join("・") || "引けない"}」を押す`);
+  ok(eats.length > 0 && eats.every((x) => ["cook", "trip", "photo", "edit", "pet", "gather"].every((k) => !dailyFits(k, x))) && Object.values(SPOT_ACT4).every((x) => !dailyFits("dine", x)), "対照: 飲食店のボタンはほかの依頼では押さず、食べる依頼ではほかの施設（売店・レシピ屋に入る）のボタンを押さない");
+  ok(eats.every((x) => !dailyFits("dine", x.replace("入る", "はいる"))), "対照: 画面の字が替わったら、食べる依頼のボタンに合わなくなる（上の行が落ちる）");
+  const home = { cook: "kitchen", trip: "busstop", photo: "tower", edit: "seedShed", pet: "petshop" };
+  for (const [type, spot] of Object.entries(home)) {
+    ok(dailyFits(type, SPOT_ACT4[spot]), `デイリー「${type}」: 画面の字「${SPOT_ACT4[spot]}」を押す`);
+    ok(Object.entries(SPOT_ACT4).every(([id, act]) => id === spot || !dailyFits(type, act)), `対照: デイリー「${type}」は、ほかの施設のボタンを押さない`);
+  }
+  ok(dailyFits("trip", TRIP_HOME_ACT4) && dailyFits("gather", "玉ねぎを掘る"), "帰った旅の受け取り・採集のボタンは、その依頼なら押す");
+  ok(!dailyFits("dine", "乗り場から旅に出る") && !dailyFits("trip", "話す") && !dailyFits("dine", "フレッドと話す") && !dailyFits("edit", "配信へ") && !dailyFits("dine", null), "食べる依頼で乗り場に入らない（止まった回の形）。話す・島の外へ出るボタンも押さない");
+  ok(dailyStray("dine", "busstop") && dailyStray("gather", "diner") && !dailyStray("dine", "diner") && !dailyStray("trip", "busstop") && !dailyStray("trip", null), "依頼と違う施設の画面は閉じる。依頼の施設と、施設でない板は閉じない");
+  /* 長い回 2026-12-23（run 51217503136・51217506966）: 着くと行き方の道が消え、帯の相手（フレッド）への「自動で歩く」が出直す */
+  const diner = { x: 3730, y: 1685 };
+  ok(dailyWalk({ type: "dine", act: eats[0], auto: true, where: diner, at: diner }) === "arrived" && dailyWalk({ type: "gather", act: "話す", auto: true, where: { x: 100, y: 130 }, at: { x: 100, y: 100 } }) === "arrived", "着いていれば、「自動で歩く」が出ていても歩かない（住人の「話す」が先に出ていても）");
+  ok(dailyWalk({ type: "cook", act: SPOT_ACT4.kitchen, auto: true, where: { x: 3260, y: 1800 }, at: { x: 3260, y: 1650 } }) === "arrived", "施設のボタンが遠くから出る所（宿の台所）は、依頼のボタンが出ていれば着いたとみる");
+  ok(dailyWalk({ type: "dine", act: eats[0], auto: true, where: { x: 1963, y: 1500 }, at: diner }) === "ask" && dailyWalk({ type: "edit", act: null, auto: false, where: diner, at: { x: 5135, y: 2364 } }) === "wait", "対照: 別の通りの店の前では着いたとみず、着いていなければ自分の道を引いて歩く。歩いている途中は見守る");
+  /* 待ちの上限を延ばさずに直したことを、見回りの形で見る。旅の残り時間が出続ける乗り場で、1回の見回りを1秒とする */
+  const wander = (type) => {
+    let waitMs = 0;
+    for (let i = 0; i < 2000; i++) {
+      if (dailyStray(type, "busstop")) return { why: null, i };
+      waitMs += 1000;
+      const why = stallOf({ idleMs: 0, waitMs, stallSec: 40, waitMaxSec: 660 });
+      if (why) return { why, i };
+    }
+    return { why: null, i: 2000 };
+  };
+  ok(wander("dine").why === null && wander("dine").i === 0, "食べる依頼で乗り場が開いたら、旅の残りを待たずに閉じる");
+  ok(wander("trip").why === "wait" && wander("trip").i === 660, "対照: 依頼の施設の待ちが本当に明けなければ、上限を超えた所で「待ちが明けない」で落ちる");
+  const tour = readFileSync(join(here, "game_tour.mjs"), "utf8");
+  const loop = tour.slice(tour.indexOf("async function tutorial(t, goal"), tour.indexOf("t.notes.tutorial = {"));
+  const stray = loop.indexOf("if (dailyStray(daily.type,");
+  const go = tour.slice(tour.indexOf("async function dailyGo(t, to)"), tour.indexOf("export const dailyStray ="));
+  ok(go.indexOf("window[H].route(x)") > 0 && go.indexOf("window[H].route(x)") < go.indexOf("page.click(SEL.auto, { timeout: 3000 })") && go.split("SEL.auto").length === 2, "デイリーの「自動で歩く」は、自分の道を引いた直後にだけ、3秒の上限つきで押す");
+  ok(stray > 0 && stray < loop.indexOf('if (daily && s.wait === "残り時間の札")'), "長い回は、残り時間を待つ前に、依頼と違う施設かを見る");
+  ok(tour.includes('waitStory: ".st4-isle .st4-left') && tour.includes('waitTime: ".tm4[role=progressbar], .st4-road'), "乗り場の旅の残りを「物語の待ち」と読まない");
 }
 
 /* ---------------------------------------------------------------- 動いたかの時計（#1852 の第4話「あまいものを拾う」） */
@@ -279,7 +349,8 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
 /* ---------------------------------------------------------------- 台本 */
 const byId = Object.fromEntries(VIDEOS.map((v) => [v.id, v]));
 ok(byId.play?.play && byId.play.states.join() === "new" && JSON.stringify(byId.play.do) === JSON.stringify([["tutorial", "hobbies:3", "k77:n:cook:40"]]), "play: 新規で、3つ目の趣味を選ぶまで。上限の時間では最低の手順（第4話の料理）まで（決定の記録 0090 の2つ目の改め）");
-ok(byId.long?.play && byId.long.long && byId.long.states.join() === "new" && JSON.stringify(byId.long.do) === JSON.stringify([["tutorial", "hobbies"]]), "long: 新規で、5つの趣味が全部開くまで（日をまたぐ長い回）");
+ok(byId.long?.play && byId.long.long && byId.long.states.join() === "isle1" && JSON.stringify(byId.long.do) === JSON.stringify([["tutorial", "hobbies"]]), "long: 新規（本番と同じく名所が1つ建った島）で、5つの趣味が全部開くまで（日をまたぐ長い回）");
+ok(byId.long6?.long && byId.long6.states.join() === "at6" && JSON.stringify(byId.long6.do) === JSON.stringify(byId.long.do), "long6: 長い回の後ろ半分。目標は長い回と同じ");
 ok(byId.resume?.play && byId.resume.do.some((o) => o[0] === "reopen") && byId.resume.do[0][1].startsWith("until:"), "resume: 途中まで進めて開き直す");
 ok(byId.continue?.play && byId.continue.states.includes("rich") && byId.continue.do[0][0] === "expectAim", "continue: 5つの趣味が開いた人で、帯と目的地を見る");
 ok(videosFor("").every((v) => !v.play) && videosFor("all").every((v) => !v.play), "受入の巡回の既定（全部）には通しのプレイを入れない");
@@ -394,19 +465,7 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   ok(!T.TEXT_ROUTES["photo-wait"].waitHint.test("展望の塔でできます"), "対照: 待ちを言わない補足（「展望の塔でできます」）では名所の待ちの道は合格しない");
   {
     /* 新しく始めた人の通しの終点は、骨組みのメインの最後の話（話を足したのに、毎晩の通しが前の話で終わると、足した話を誰も通さない） */
-    /* 画面の表は拡張子なしで読み合う（Next の書き方）ので、無ければ `.ts` を足して解く。焼いた JSON は型の印を添える */
-    const hooks = registerHooks({
-      resolve(spec, ctx, next) {
-        const s = spec.startsWith("@/") ? new URL(`../../site/${spec.slice(2)}`, import.meta.url).href : spec;
-        try {
-          const r = next(s, ctx);
-          return r.url.endsWith(".json") ? { ...r, importAttributes: { ...ctx.importAttributes, type: "json" } } : r;
-        } catch (e) {
-          if (/\.(ts|mjs|json)$/.test(s)) throw e;
-          return next(`${s}.ts`, ctx);
-        }
-      },
-    });
+    const hooks = siteHooks();
     const { CHAPTER_STEPS } = await import(new URL("../../site/components/game/v4/story/aim.ts", import.meta.url).href);
     hooks.deregister();
     const last = `c${Math.max(...Object.keys(CHAPTER_STEPS).filter((x) => x[0] === "c" && x[1] >= "0" && x[1] <= "9").map((x) => parseInt(x.slice(1), 10)))}`;
