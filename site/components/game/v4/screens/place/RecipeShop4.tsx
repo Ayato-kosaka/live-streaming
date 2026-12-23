@@ -38,6 +38,7 @@ import { TERMS4 } from "../../terms4";
 import { GuideTo4 } from "../../ui/guide4";
 import { openOf4 } from "../../places4";
 import type { Hobby4, View4 } from "../../api4";
+import { Buy4 } from "../../ui/buy4";
 
 const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
 
@@ -175,9 +176,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
         </>
       }
       action={
-        <button type="button" className="u4-btn" data-spend4="" disabled={busy || view.coins < sel.price} onClick={() => void buy()}>
-          {view.coins < sel.price ? "コイン不足" : "買う"}
-        </button>
+        <Buy4 price={sel.price} have={view.coins} cur="coin" label="買う" busy={busy} onBuy={() => void buy()} />
       }
     />
   ) : got && gotRow ? (

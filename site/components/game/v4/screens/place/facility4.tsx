@@ -40,6 +40,7 @@ import type { Hobby4 } from "../../api4";
 import { why4 } from "../reply4";
 import { placeArt4 } from "../table4";
 import { TERMS4 } from "../../terms4";
+import { Buffs4 } from "./buffs4";
 import "../../ui/ui4.css";
 import "./facility4.css";
 
@@ -232,6 +233,7 @@ export function PlaceScreen4({
             {art ? <img src={art} alt="" draggable={false} /> : null}
           </div>
         ) : null}
+        <Buffs4 place={place} />
         <div className="pl4-main">{children}</div>
       </div>
       {main ? <div className="pl4-foot">{main}</div> : null}

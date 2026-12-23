@@ -27,6 +27,7 @@ import { Done4, Meter4, Stars4 } from "../../ui/state";
 import { CellName4, PickBar4, PlaceScreen4, Price4, useAct4, useKinds4, type PlaceNow4 } from "./facility4";
 import { lookOf4 } from "./look4";
 import { GuideTo4, type Guide4 } from "../../ui/guide4";
+import { Buy4 } from "../../ui/buy4";
 
 /** 売り台の品1つ */
 type Board4 = { key: string; prices: number[]; steps: { step: number; price: number; qty: number }[] };
@@ -179,7 +180,9 @@ export default function MarketPlace4({ view, busy, send, notice, onBack, onRoute
     if (x) {
       const total = x.b.steps.reduce((a, s) => a + s.qty, 0);
       const one = plan(x.b.steps, 1);
-      const many = Math.min(5, total, m.buyMax);
+      /* まとめ買いは、いまのコインで買える数まで（足りない字を2つ並べない） */
+      let many = Math.min(5, total, m.buyMax);
+      while (many > 1 && plan(x.b.steps, many).coins > view.coins) many--;
       const lot5 = many > 1 ? plan(x.b.steps, many) : null;
       main = (
         <PickBar4
@@ -194,28 +197,24 @@ export default function MarketPlace4({ view, busy, send, notice, onBack, onRoute
           }
           extra={
             lot5 ? (
-              <button
-                type="button"
-                className="u4-btn is-sub"
-                data-spend4=""
-                disabled={busy || view.coins < lot5.coins}
-                onClick={() => void act({ type: "market.buy", key: x.b.key, qty: lot5.n, maxStep: lot5.maxStep })}
-              >
-                {view.coins < lot5.coins ? "コイン不足" : `${lot5.n}こ買う`}
-                {view.coins < lot5.coins ? null : <Price4 n={lot5.coins} />}
-              </button>
+              <Buy4
+                sub
+                price={lot5.coins}
+                have={view.coins}
+                cur="coin"
+                busy={busy}
+                label={
+                  <>
+                    {lot5.n}こ買う
+                    <Price4 n={lot5.coins} />
+                  </>
+                }
+                onBuy={() => void act({ type: "market.buy", key: x.b.key, qty: lot5.n, maxStep: lot5.maxStep })}
+              />
             ) : null
           }
           action={
-            <button
-              type="button"
-              className="u4-btn"
-              data-spend4=""
-              disabled={busy || view.coins < one.coins}
-              onClick={() => void act({ type: "market.buy", key: x.b.key, qty: one.n, maxStep: one.maxStep })}
-            >
-              {view.coins < one.coins ? "コイン不足" : "買う"}
-            </button>
+            <Buy4 price={one.coins} have={view.coins} cur="coin" label="買う" busy={busy} onBuy={() => void act({ type: "market.buy", key: x.b.key, qty: one.n, maxStep: one.maxStep })} />
           }
         />
       );

@@ -635,3 +635,9 @@
   /* マスは縦持ちの4列と同じ幅を保つ（狭いと「フォカッチャ」が語の途中で折れる） */
   .u4-full.is-wide[data-screen^="place-"] .u4-grid { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); }
 }
+
+/* 効いているアプリの印（`buffs4.tsx`。施設の絵のすぐ下） */
+.pl4-buffs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; padding: 0; list-style: none; }
+.pl4-buffs > li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 6px; border-radius: 999px; background: #e3f1f6; color: var(--u4-ink); font-size: 14px; font-weight: 800; }
+.pl4-buffs > li > img { border-radius: 6px; }
+.pl4-buffs > li > b { color: var(--u4-main); }

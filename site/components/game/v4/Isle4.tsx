@@ -143,6 +143,7 @@ import { PurseBand4, usePurse4 } from "./purse4";
 import { useFresh4 } from "./useFresh4";
 import { WALK_ISLAND4, walkMark4, wearOf4, type WearIn4 } from "./walk4";
 import { carryOf } from "@/lib/held";
+import { BoardView4 } from "./screens/place/buffs4";
 
 /** 名所の布を外す見せ場（`scene.ts` の `unveil`）の終わりを待つ上限 */
 const UNVEIL_MAX_MS = 9000;
@@ -1839,7 +1840,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
           <div className="lv4 p4-board">
             <V4Defs />
             {note ? <p className={`lv4-note${note.bad ? " is-why" : ""}`} role="status">{note.text}</p> : null}
-            {view ? boardOf(sheet.id, view) : waitBody}
+            {view ? <BoardView4.Provider value={view}>{boardOf(sheet.id, view)}</BoardView4.Provider> : waitBody}
           </div>
         </Sheet>
       )}
@@ -1889,7 +1890,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const own =
     ownNow && boardId
       ? view
-        ? boardOf(boardId, view)
+        ? <BoardView4.Provider value={view}>{boardOf(boardId, view)}</BoardView4.Provider>
         : boardId === "wear" && WearScreen4
           ? <WearScreen4 view={null} item={null} busy={busy} api={boardApi} close={closeSheet} self={charId} selfWait={selfChar.wait} />
           : <Route4 view={null} onClose={closeSheet} onGo={goRoute} />

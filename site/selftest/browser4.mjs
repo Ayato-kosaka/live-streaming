@@ -115,6 +115,8 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import Bag4 from "@/components/game/v4/screens/Bag4";
 import Hobby4 from "@/components/game/v4/screens/hobby/Hobby4";
+import Eatery4 from "@/components/game/v4/screens/place/Eatery4";
+import { BoardView4 } from "@/components/game/v4/screens/place/buffs4";
 import EditRoom4 from "@/components/game/v4/screens/place/EditRoom4";
 import MarketPlace4 from "@/components/game/v4/screens/place/MarketPlace4";
 import PetHouse4 from "@/components/game/v4/screens/place/PetHouse4";
@@ -123,7 +125,7 @@ import Station4 from "@/components/game/v4/screens/place/Station4";
 import Store4 from "@/components/game/v4/screens/place/Store4";
 import { useNotices4 } from "@/components/game/v4/ui/notice";
 import { hudVars4 } from "@/components/game/v4/hud4";
-const ALL: any = { Bag4, Hobby4, EditRoom4, MarketPlace4, PetHouse4, RecipeShop4, Station4, Store4 };
+const ALL: any = { Bag4, Hobby4, Eatery4, EditRoom4, MarketPlace4, PetHouse4, RecipeShop4, Station4, Store4 };
 const w = window as any;
 w.SENT = []; w.ROUTED = []; w.NEXT = null;
 const send = async (body: any) => (w.SENT.push(body), w.NEXT ? w.NEXT(body) : { ok: false, why: "no-item" });
@@ -136,7 +138,9 @@ function App() {
   return (
     <div className="gi-frame" data-view="near" data-full="1" data-v4="1" style={hudVars4() as any}>
       <div className="gi-play p4" data-ready="1">
+        <BoardView4.Provider value={s?.view ?? null}>
         {X ? <X key={s.k} view={s.view} busy={false} send={send} api={{ act: send, me: async () => ({ ok: false, why: "down" }) }} notice={notices.push} onBack={no} onClose={no} close={no} onRoute={(x: any) => w.ROUTED.push(x)} onEat={no} depart={no} jewels={3} onHold={no} {...s.more} /> : null}
+        </BoardView4.Provider>
         {notices.node}
       </div>
     </div>

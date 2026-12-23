@@ -40,6 +40,7 @@ import { petHouseOf, type Care4, type PetHouse4View, type PetOne4 } from "./fiel
 import { clockAt } from "../../story/left";
 import { TERMS4 } from "../../terms4";
 import { GuideTo4 } from "../../ui/guide4";
+import { Buy4 } from "../../ui/buy4";
 import "./pethouse4.css";
 
 /** 世話の名前と図（V-C08-1。ご飯はご飯の段） */
@@ -151,7 +152,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack, onRo
     const coming = boughtRows4(view, "pet", now, onBack).filter((b) => !p.pets.some((x) => x.id === b.id));
     const onWay = (id: string) => coming.some((x) => x.id === id);
     const friend = coming.find((x) => x.id === met) ?? null;
-    const why = price === null ? (coming.length ? null : pickNow && nextLv ? `ペットのレベルが${nextLv}になると、もう1匹迎えられるよ。` : "みんな家族になったよ。うちの子と、いっしょに遊ぼう。") : view.coins < price ? "コインが足りません。" : null;
+    const why = price === null ? (coming.length ? null : pickNow && nextLv ? `ペットのレベルが${nextLv}になると、もう1匹迎えられるよ。` : "みんな家族になったよ。うちの子と、いっしょに遊ぼう。") : null;
     return head(
       <>
         {tabs}
@@ -181,9 +182,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack, onRo
             <img src={petArt(pickNow.art)!} alt="" draggable={false} />
             <h3>{pickNow.name}を、家族に迎える？</h3>
             <p>一度迎えた子とは、ずっといっしょだよ。</p>
-            <button type="button" className="u4-btn" data-spend4="" disabled={busy} onClick={() => void send({ type: "pet.adopt", pet: pickNow.id }, pickNow.id).then((r) => r.ok && setMet(pickNow.id))} autoFocus>
-              迎える
-            </button>
+            <Buy4 price={price} have={view.coins} cur="coin" label="迎える" busy={busy} focus onBuy={() => void send({ type: "pet.adopt", pet: pickNow.id }, pickNow.id).then((r) => r.ok && setMet(pickNow.id))} />
             <button type="button" className="u4-btn is-sub" disabled={busy} onClick={() => setAsking(false)}>
               やめておく
             </button>
@@ -211,9 +210,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack, onRo
             name={pickNow.name}
             sub={<Price4 n={price} />}
             action={
-              <button type="button" className="u4-btn" disabled={busy || view.coins < price} onClick={() => setAsking(true)}>
-                迎える
-              </button>
+              <Buy4 price={price} have={view.coins} cur="coin" label="迎える" busy={busy} onBuy={() => setAsking(true)} />
             }
           />
         ) : null}

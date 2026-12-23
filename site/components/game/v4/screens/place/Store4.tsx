@@ -33,20 +33,9 @@ import { CellName4, Count4x, Lock4, PickBar4, PlaceScreen4, Price4, useAct4, use
 import { foodName4, lookOf4 } from "./look4";
 import { GuideTo4 } from "../../ui/guide4";
 import { lockLine4 } from "../../Menu4";
+import { Buy4 } from "../../ui/buy4";
+import { Buffs4, type Buff4 } from "./buffs4";
 
-/** アプリのバフ1つ（`functions/src/game/v4/shop.ts` の `BuffView4`） */
-type Buff4 = {
-  app: string;
-  hobby: Hobby4;
-  on: "trip" | "seat" | "shot";
-  /** 効く施設（`functions/src/game/v4/shop.ts` の `BUFF_PLACES4`。前の口は返さない） */
-  places?: readonly PlaceId4[];
-  price: number;
-  uses: number;
-  open: boolean;
-  have: number;
-  active: { at: number; left: number; trip: string | null } | null;
-};
 /** 売店の欄（`shop.ts` の `ShopView4`） */
 type Shop4 = {
   foods: { key: string; food: string; price: number; have: number }[];
@@ -148,32 +137,26 @@ export default function Store4({ view, busy, send, api, notice, onBack, onRoute 
           }
           count={most > 1 ? <Count4x n={n} max={most} all={false} onChange={setCount} /> : null}
           action={
-            <button type="button" className="u4-btn" data-spend4="" aria-label={most < 1 ? undefined : `${n}つ買う ${n * f.price}コイン`} disabled={busy || most < 1} onClick={() => void act({ type: "shop.buy", key: f.key, n }).then((r) => r.ok && setCount(1))}>
-              {most < 1 ? (
-                "コイン不足"
-              ) : (
+            <Buy4
+              price={n * f.price}
+              have={view.coins}
+              cur="coin"
+              busy={busy}
+              say={`${n}つ買う ${n * f.price}コイン`}
+              label={
                 <>
                   買う <Price4 n={n * f.price} />
                 </>
-              )}
-            </button>
+              }
+              onBuy={() => void act({ type: "shop.buy", key: f.key, n }).then((r) => r.ok && setCount(1))}
+            />
           }
         />
       );
     } else if (b) {
       const app = appBySlug(b.app);
       const canUse = b.open && b.have > 0 && !b.active;
-      const buyBtn = (
-        <button
-          type="button"
-          className={canUse ? "u4-btn is-sub" : "u4-btn"}
-          data-spend4=""
-          disabled={busy || !b.open || view.coins < b.price}
-          onClick={() => void act({ type: "shop.buy", key: `b:${b.app}`, n: 1 })}
-        >
-          {b.open && view.coins < b.price ? "コイン不足" : "買う"}
-        </button>
-      );
+      const buyBtn = <Buy4 sub={canUse} price={b.price} have={view.coins} cur="coin" label="買う" busy={busy} shut={!b.open} onBuy={() => void act({ type: "shop.buy", key: `b:${b.app}`, n: 1 })} />;
       main = (
         <PickBar4
           app
@@ -248,6 +231,7 @@ export default function Store4({ view, busy, send, api, notice, onBack, onRoute 
             ))}
           </ul>
           <h3 className="pl4-h">アプリの棚</h3>
+          <Buffs4 place="all" view={view} />
           <ul className="u4-grid" aria-label="アプリの棚" data-shelf="apps">
             {buffs.map((b) => (
               <li key={b.app} className={b.open ? "pl4-cell" : "pl4-cell is-locked"}>
