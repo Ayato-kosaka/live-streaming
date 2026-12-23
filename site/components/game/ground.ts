@@ -2423,6 +2423,27 @@ function segDist(x: number, y: number, [ax, ay]: XY, [bx, by]: XY) {
   return Math.hypot(x - ax - t * dx, y - ay - t * dy);
 }
 
+/** 道の曲線の上で、その点にいちばん近い所と向き */
+function onCurve(pts: readonly XY[], x: number, y: number) {
+  const c = curve(pts);
+  let best = { x, y, dx: 1, dy: 0 };
+  let d0 = Infinity;
+  for (let i = 1; i < c.length; i++) {
+    const [ax, ay] = c[i - 1];
+    const dx = c[i][0] - ax;
+    const dy = c[i][1] - ay;
+    const l2 = dx * dx + dy * dy;
+    if (!l2) continue;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2));
+    const d = Math.hypot(x - ax - t * dx, y - ay - t * dy);
+    if (d >= d0) continue;
+    d0 = d;
+    const l = Math.sqrt(l2);
+    best = { x: ax + t * dx, y: ay + t * dy, dx: dx / l, dy: dy / l };
+  }
+  return best;
+}
+
 /** 端を丸めない帯（`stroke` は丸い端で塗る） */
 function flat(ctx: CanvasRenderingContext2D, pts: readonly XY[], w: number, color: string) {
   ctx.beginPath();
@@ -2979,7 +3000,10 @@ function paintTown(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
           const dx = (bx - ax) / len;
           const dy = (by - ay) / len;
           const road = p.w - walkW(p) * 2;
-          ellipse(ctx, c[0], c[1], q.w / 2 - walkW(q), q.w / 2 - walkW(q), TOWN_C.asphalt);
+          /* 交点は折れ線どうしで出すので、曲がる道では車道のまん中から少しずれる。円は擦れた帯が消えるだけの大きさにし（車道の幅
+             いっぱいだと縁石と歩道にはみ出した）、横断歩道は曲線の上に載せ直す（縞が1本、歩道に乗り上げていた） */
+          const rub = (q.w / 2 - walkW(q)) * 0.72;
+          ellipse(ctx, c[0], c[1], rub, rub, TOWN_C.asphalt);
           const out = q.w / 2 + 6;
           for (const sgn of [-1, 1]) {
             const x = c[0] + dx * out * sgn;
@@ -2987,7 +3011,8 @@ function paintTown(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
             const t = ((x - ax) * dx + (y - ay) * dy) / len;
             const firstOrLast = (i === 1 && sgn < 0) || (i === p.pts.length - 1 && sgn > 0);
             if (firstOrLast && (t < 0 || t > 1)) continue;
-            zebra(ctx, x, y, dx, dy, road);
+            const on = onCurve(p.pts, x, y);
+            zebra(ctx, on.x, on.y, on.dx, on.dy, road);
           }
         }
       }

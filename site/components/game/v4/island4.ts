@@ -611,6 +611,9 @@ const AREAS: AreaDef[] = [
   { id: "old-square-w", x: 2650, y: Math.round(yAt(LANE2, 2650) + 62), rx: 86, ry: 38, surface: "cobble-rough" },
   { id: "old-square-c", x: STEP_X.mid, y: Math.round(yAt(LANE2, STEP_X.mid) + 64), rx: 80, ry: 36, surface: "cobble-rough" },
   /* 市場の裏庭（香辛料の棚）と、旧市街のすその菜園の中庭 */
+  /* 店の前の庭・市場の庭・市場の通りのあいだに残っていた、角の立った細い雪を石畳で埋める */
+  { id: "bazaar-join", x: 2052, y: 1596, rx: 222, ry: 72, surface: "cobble-rough" },
+  { id: "market-join", x: 2230, y: 1562, rx: 150, ry: 56, surface: "cobble-rough" },
   { id: "market-yard", x: 2440, y: 1590, rx: 220, ry: 60, surface: "cobble-rough" },
   { id: "old-garden", x: 1990, y: 1880, rx: 150, ry: 48, surface: "cobble-rough" },
   /* 公園と、乗り場の車寄せ（広場の南の口） */

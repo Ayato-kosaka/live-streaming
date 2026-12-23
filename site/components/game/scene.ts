@@ -1533,8 +1533,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const x1 = Math.max(ax, bx) + 6;
       const half = b.artW / 2;
       const deck = new Graphics();
-      /* 影は水の上にだけ落とす（たもとの石畳の上に、水の色の帯が出ていた。レビュー 2026-12-22） */
-      deck.roundRect(x0 + 26, b.y - half + 9, x1 - x0 - 52, half * 2, 8).fill({ color: 0x1d6474, alpha: 0.3 });
+      /* 水の上の影は地面の描き手（`ground.ts`）が落とす。ここで橋の幅の影を敷くと、たもとの石畳と雪の上に水の色の帯が出た（レビュー 2026-12-22） */
       deck.roundRect(x0, b.y - half, x1 - x0, half * 2, 5).fill(0xa06a38);
       /* 橋板: 1枚ずつ色をゆらし、上のふちに光・下のふちに影（まわりの立体の絵とそろえる） */
       for (let x = x0 + 1.5, i = 0; x < x1 - 6; x += 12, i++) {
@@ -3671,6 +3670,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     routeMark.visible = true;
     return true;
   }
+  /** 矢印の半径（画面の px）と、人の足元から顔のまん中までの高さ（単位）。矢印が顔に重ならないようにずらすのに使う */
+  const ROUTE_CLEAR = 24;
+  const ROUTE_FACE = 46;
   function drawRoute(t: number, v: View) {
     if (!route || mode !== "near" || tr) {
       routeDots.visible = false;
@@ -3735,6 +3737,18 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const dy = route.y - cy;
     const k = Math.min(Math.abs(hw / (dx || 1e-6)), Math.abs(hh / (dy || 1e-6)));
     routeArrow.position.set(cx + dx * k, cy + dy * k);
+    /* 話す相手の顔に重なるときは、枠のふちに沿ってずらす（スマホの乗り場で、相手の髪に矢印が乗った。レビュー 2026-12-22） */
+    const onSide = Math.abs(dx) * k > hw - 1;
+    const r = ROUTE_CLEAR / lastS;
+    for (const f of folk) {
+      const gx = routeArrow.x - f.x;
+      const gy = routeArrow.y - (f.y - ROUTE_FACE);
+      const nx = r + 20;
+      const ny = r + 26;
+      if (!f.box.visible || Math.abs(gx) >= nx || Math.abs(gy) >= ny) continue;
+      if (onSide) routeArrow.y = clamp(routeArrow.y + (gy < 0 ? -ny : ny) - gy, cy - hh, cy + hh);
+      else routeArrow.x = clamp(routeArrow.x + (gx < 0 ? -nx : nx) - gx, cx - hw, cx + hw);
+    }
     routeArrow.rotation = Math.atan2(dy, dx);
     /* 透けさせると、木や屋台の上で向きが読めなくなる。目を引くのは大きさの脈で */
     routeArrow.scale.set((1 + 0.07 * Math.sin(t * 4)) / lastS);
