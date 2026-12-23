@@ -3535,6 +3535,16 @@ async function tutorial(t, goal = "end", floor = undefined) {
       }
       continue;
     }
+    /* 思い出を見る手順で、決めるボタンがそばの遊び場（宿の台所など）を指している: 遊び場の前ではそちらが先（`aim.ts` の
+       `isleOrder`）。遊ぶ人は帯の補足「ここを押すと、思い出がひらきます」のとおり帯を押す。一覧が開いたら、その行を押す */
+    if (String(now ?? "").startsWith("memory:") && s.band === "思い出を見る" && s.act !== "思い出を見る") {
+      await page.click(".st4-band", { timeout: 3000 }).catch(() => {});
+      await sleep(600);
+      const row = await page.$('.st4-follow [data-follow][aria-pressed="true"], .st4-follow [data-follow]');
+      if (row) await row.click({ timeout: 3000 }).catch(() => {});
+      await sleep(t.pace ?? 900);
+      continue;
+    }
     if (s.act && !s.actOff && (actFits(now, s.act) || leadTalk(s.band, s.act)) && bandFits(now, s.band, s.act)) {
       await tap(page, SEL.act);
       await sleep(t.pace ?? 900);
@@ -3613,7 +3623,8 @@ function actFits(step, act) {
     const name = NPC[rest.split(".")[0]];
     return /と話す$/.test(act) && (!name || act.includes(name));
   }
-  if (kind === "go") return false;
+  /* 着くだけの手順は押さない。市場だけは、のぞくまで進まない（`story/aim.ts` の `LOOK_IN`） */
+  if (kind === "go") return rest === "market" && act === "市場をのぞく";
   return act !== "話す" && !/と話す$/.test(act);
 }
 
