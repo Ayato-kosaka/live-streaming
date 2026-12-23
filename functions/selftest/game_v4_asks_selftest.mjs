@@ -810,6 +810,9 @@ add("QA-14 導入クエストの手順にも、対象を1つ名指しして返�
   return true;
 });
 
+/* 1つの状態で操作を何度も流す足は、状態をさらに間引く（どちらも、状態の並びの約数でない素数。細工を当てた回は、間引いた並びの中から） */
+const THIN = (env) => env.broken ? 5 : 211;
+
 /**
  * 1操作ごとに、画面の読み出し（`me`）を挟む手。人が途中で画面を開き直したり、2分ごとの読み直しが入ったりするのと同じ。
  * @param {object} h 手
@@ -825,7 +828,7 @@ add("QA-15 始めた1回の途中で画面を開き直しても、依頼は替�
   let at = 0;
   everyState(env, ({s, world, now, name}) => {
     at += 1;
-    if (at % (env.broken ? 1 : 97)) return;
+    if (at % THIN(env)) return;
     const h = hand(env, world);
     const cur = h.me(s, now);
     /* 作ってから時間がたった依頼（替えてよい間に入っている） */
@@ -865,7 +868,7 @@ add("QA-16 新しい依頼を、前の版のサーバーでも終えられる（
   let at = 0;
   everyState(env, ({s, world, now, name}) => {
     at += 1;
-    if (at % (env.broken ? 1 : 97)) return;
+    if (at % THIN(env)) return;
     for (const t of hand(env, world).me(s, now).daily.tasks) {
       const slot = slotOf(env, t);
       const was = {拾う: "pick", "揺する・掘る": "shake"}[slot] ?? null;
