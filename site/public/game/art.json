@@ -318,8 +318,14 @@
   ],
   "md": {
    "src": "/game/md/prop/chestnut-cart.webp",
-   "w": 237,
-   "h": 250,
+   "w": 537,
+   "h": 565,
+   "of": "cc69313bb72c"
+  },
+  "lo": {
+   "src": "/game/lo/prop/chestnut-cart.webp",
+   "w": 268,
+   "h": 282,
    "of": "cc69313bb72c"
   }
  },

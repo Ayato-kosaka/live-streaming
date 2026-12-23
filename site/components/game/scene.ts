@@ -813,8 +813,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (wait) return wait;
     /* 最初の1枚を作るとき（`poster`）は差し替えが無いので、いつも小さい写し */
     const lo = poster ? loOf(url) : baseOf(url, pxMax);
-    const md = lo || poster || typeof k !== "number" ? null : mdOf(url);
-    const from = lo ?? (md && (k as number) * pxMax <= md.f * MD_SLACK ? md : null);
+    const md = lo || poster ? null : mdOf(url);
+    /* 高さから縮尺を出す絵（採集の粉ひき・香草）も、元の高さは目録に在るので、読む前に足りるか分かる */
+    const from = lo ?? (md && (typeof k === "number" ? k : k(md.full)) * pxMax <= md.f * MD_SLACK ? md : null);
     const p = (from ? loadImage(from.src) : Promise.resolve(null)).then(async (small) => {
       const img = small ?? (await loadImage(url));
       if (!img) return null;
