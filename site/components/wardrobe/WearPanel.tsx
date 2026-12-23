@@ -342,11 +342,12 @@ const MINI_NOTE: Record<"wait" | "down" | "none", readonly string[]> = {
   none: ["あなたの絵が", "来ると、", "ここに出ます"],
 };
 
-/** あやとの姿で歩いている理由（姿の札の1行） */
-const WHY_AYATO: Record<"out" | "channel" | "character", string> = {
-  out: "ログインすると、着せ替えができます。",
-  channel: "いまは、あやとの姿で歩いています。YouTubeのチャンネルがつながると、あなたのキャラクターをここで読み込みます。",
-  character: "いまは、あやとの姿で歩いています。あなたのキャラクターが島に来ると、その姿で歩けます。",
+/** あやとの姿になっている理由（姿の札の下。1行ずつ折る） */
+const WHY_AYATO: Record<"out" | "channel" | "character" | "down", readonly string[]> = {
+  out: ["ログインすると、着せ替えができます。"],
+  channel: ["いまは、あやとの姿です。", "YouTubeのチャンネルがつながると、", "あなたのキャラクターを読み込みます。"],
+  character: ["いまは、あやとの姿です。", "あなたの絵が島に来ると、その姿で歩けます。"],
+  down: ["あなたのキャラクターを読めませんでした。", "いまは、あやとの姿です。"],
 };
 
 /** 姿の札: キャラクターの棚。1枚の人にも「いまの姿」として。キャラクターの居ない人は、あやとの姿と理由の1行 */
@@ -376,14 +377,16 @@ function Looks({ shelf, target }: { shelf: ShelfHook | null; target: WearSelf })
     );
   }
   if ("st" in target || s.st !== "ok") {
-    const down = "st" in target && target.st === "down";
+    const why = "st" in target && target.st === "none" ? target.why : "down";
     return (
       <>
         <OneLook src={AYATO_SRC} />
-        <p className="wd-line">
-          {down ? "あなたのキャラクターを読めませんでした。いまは、あやとの姿で歩いています。" : "st" in target && target.st === "none" ? WHY_AYATO[target.why] : null}
-          {down ? again : null}
+        <p className="wd-line is-why">
+          {WHY_AYATO[why].map((t) => (
+            <span key={t}>{t}</span>
+          ))}
         </p>
+        {why === "down" && again ? <p className="wd-line is-why">{again}</p> : null}
       </>
     );
   }
