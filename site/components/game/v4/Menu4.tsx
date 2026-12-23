@@ -117,7 +117,6 @@ export default function Menu4({
   signedOut?: boolean;
 }) {
   const first = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLElement>(null);
   const live = useRef({ open, setOpen, watch });
   live.current = { open, setOpen, watch };
   const close = useCallback((refocus: boolean) => {
@@ -142,16 +141,9 @@ export default function Menu4({
       e.preventDefault();
       close(true);
     };
-    const root = panel.current;
-    const out = (e: Event) => {
-      const to = (e as FocusEvent).relatedTarget as Node | null;
-      if (to && root && !root.contains(to) && to !== w) live.current.setOpen(false);
-    };
     window.addEventListener("keydown", key);
-    root?.addEventListener("focusout", out);
     return () => {
       window.removeEventListener("keydown", key);
-      root?.removeEventListener("focusout", out);
       release();
     };
   }, [open, close]);
@@ -196,7 +188,7 @@ export default function Menu4({
   return createPortal(
     <>
       <div className="u4-scrim" onClick={() => close(false)} aria-hidden="true" />
-      <section id="gm-panel" ref={panel} className="u4-panel m4" role="dialog" aria-modal="true" aria-label={UI.menu}>
+      <section id="gm-panel" className="u4-panel m4" role="dialog" aria-modal="true" aria-label={UI.menu}>
         <Modal4 kind="menu" />
         <header className="m4-head">
           <span className="m4-me">

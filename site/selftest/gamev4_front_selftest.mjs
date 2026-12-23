@@ -62,7 +62,7 @@ const CONTROLS = [
   ["duel", "settle", "layer4.ts", "if (own && rules.some((r) => !r[own])) continue;", ""],
   ["lost", "later", "layer4.ts", "    stack.splice(i, 1);\n", ""],
   ["but", "shop", "layer4.ts", "l.but ? { ...RULE4[l.kind], ...l.but } : RULE4[l.kind]", "RULE4[l.kind]"],
-  ["farnet", "line", "line4.tsx", '  if (s.board) return "board";\n  if (s.far) return null;', '  if (s.far) return null;\n  if (s.board) return "board";'],
+  ["farnet", "line", "line4.tsx", '  if (s.board || s.card) return "board";\n  if (s.far) return null;', '  if (s.far) return null;\n  if (s.board || s.card) return "board";'],
 ];
 
 const built = new Map();

@@ -111,6 +111,8 @@ export const RULE4: Record<Stage4, Rule4> = {
 
 /** 板（電波・案内鳥・知らせの1行を、頭の下か外の余白に置く相手） */
 const BOARD: ReadonlySet<Stage4> = new Set<Stage4>(["full", "world", "menu", "sheet"]);
+/** 板の上にも重なる札（出ているあいだ、上の1行は下の板の頭ではなく、札の外の余白に置く） */
+const CARD: ReadonlySet<Stage4> = new Set<Stage4>(["got", "moment", "gain"]);
 
 /**
  * 自分から出るもの（人が押して開くのではないもの）が、どの欄の許しで出るか。2つが同じ瞬間に出ようとしたら、先に載ったほうが残り、
@@ -135,6 +137,8 @@ export type Front4 = {
   may: Rule4;
   /** いちばん上の板とその箱（受け取りの札が重なっていても、下の板） */
   board: { kind: Stage4; box: Element | null } | null;
+  /** 板の上に重なっている札の箱（無ければ null） */
+  card: Element | null;
   /** 島をながめているか */
   far: boolean;
 };
@@ -159,6 +163,7 @@ export function frontOf4(stack: readonly Layer4[]): Front4 {
     bare: !stack.length,
     may: Object.fromEntries(KEYS.map((k) => [k, rules.every((r) => r[k])])) as Rule4,
     board: b ? { kind: b.kind, box: b.box ?? null } : null,
+    card: stack.filter((l) => l.box && CARD.has(l.kind)).pop()?.box ?? null,
     far: stack.some((l) => l.kind === "far"),
   };
 }

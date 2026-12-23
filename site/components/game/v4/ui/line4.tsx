@@ -38,19 +38,21 @@ const put = (from: Line4From, el: HTMLElement | null) => {
  * どこに積むか（無ければ、いまは出さない）。
  * @param s いま前に出ているもの
  */
-export function linesAt4(s: Pick<Front4, "board" | "far" | "may">): "board" | "isle" | "top" | null {
-  if (s.board) return "board";
+export function linesAt4(s: Pick<Front4, "board" | "card" | "far" | "may">): "board" | "isle" | "top" | null {
+  if (s.board || s.card) return "board";
   if (s.far) return null;
   return s.may.hud ? "isle" : "top";
 }
 
 /** 板の外の上の空きに入るか、頭の下か（画面の上からの px。安全域を除く） */
 function topOf(line: HTMLElement, box: Element, full: boolean): number {
+  const head = box.querySelector(":scope > header");
+  /* 札には頭が無い（画面のまん中に出る）。いちばん上に置く */
+  if (!head) return 8;
   const safe = parseFloat(getComputedStyle(line).borderTopWidth) || 0;
   const tall = line.offsetHeight - safe;
   const room = box.getBoundingClientRect().top - safe;
   if (!full && room >= tall + 16) return 8;
-  const head = box.querySelector(":scope > header") ?? box;
   return Math.max(8, Math.round(head.getBoundingClientRect().bottom - safe) + 6);
 }
 
@@ -59,7 +61,7 @@ export function Lines4() {
   const s = useStage4();
   const at = linesAt4(s);
   const line = useRef<HTMLDivElement | null>(null);
-  const box = s.board?.box ?? null;
+  const box = s.card ?? s.board?.box ?? null;
   const full = s.board?.kind === "full";
   useLayoutEffect(() => {
     const el = line.current;
