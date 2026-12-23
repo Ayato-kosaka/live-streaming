@@ -30,6 +30,7 @@ import {createRequire} from "node:module";
 import {tmpdir} from "node:os";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
+import { emitProject } from "./tsout.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
@@ -59,7 +60,9 @@ function build(patch = null) {
     files[hit] = files[hit].replace(patch[0], patch[1]);
   }
   for (const [f, src] of Object.entries(files)) writeFileSync(join(work, "lib", f), src);
-  execFileSync(TSC, [
+  /* 型の文句で止まるのは素の回だけ。対照は同じ写しを1か所壊しただけなので、書き出しだけをする（`tsout.mjs`） */
+  if (patch) emitProject({compilerOptions: {module: "commonjs", target: "es2022", strict: true, rootDir: work, outDir: out}, files: [join(work, "lib", "held.ts")]});
+  else execFileSync(TSC, [
     join(work, "lib", "held.ts"),
     "--outDir", out,
     "--rootDir", work,

@@ -34,6 +34,7 @@ import {mkdtempSync, readFileSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {dirname, join} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
+import { emitFiles } from "./tsout.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
@@ -53,7 +54,9 @@ async function build(patch = null) {
     src = src.replace(patch[0], patch[1]);
   }
   writeFileSync(join(dir, "petAsk.ts"), src);
-  execFileSync(TSC, ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--strict", "--skipLibCheck", "--outDir", dir, join(dir, "petAsk.ts")], {stdio: "inherit"});
+  /* 型の文句で止まるのは素の回だけ。対照は同じ写しを1か所壊しただけなので、書き出しだけをする（`tsout.mjs`） */
+  if (patch) emitFiles([join(dir, "petAsk.ts")]);
+  else execFileSync(TSC, ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--strict", "--skipLibCheck", "--outDir", dir, join(dir, "petAsk.ts")], {stdio: "inherit"});
   writeFileSync(join(dir, "package.json"), '{"type":"module"}');
   return import(pathToFileURL(join(dir, "petAsk.js")).href);
 }

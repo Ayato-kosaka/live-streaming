@@ -32,15 +32,14 @@
  * 壊しかたは `--hint`。
  */
 import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
 import Module, { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { emitProject } from "./tsout.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
-const TSC = join(SITE, "node_modules", ".bin", "tsc");
 /** 組み立てる企画の表と下書きの並び。**落ちることを確かめる写しだけ、ここを差し替える** */
 const PROJECTS_SRC = process.env.PROJECTS_TS || join(SITE, "content", "projects.ts");
 const DRAFTS_SRC = process.env.DRAFTS_TS || join(SITE, "content", "projectDrafts.ts");
@@ -108,11 +107,8 @@ function build(projectsSrc, draftsSrc, themesSrc) {
       ].map((f) => join(work, f)),
     }),
   );
-  try {
-    execFileSync(TSC, ["-p", join(work, "tsconfig.json")], { stdio: "pipe" });
-  } catch {
-    /* 型の文句で 1 を返しても、JS は書き出されている（`tags_selftest.mjs` と同じ） */
-  }
+  /* 型の文句で 1 を返しても、JS は書き出されている（`tags_selftest.mjs` と同じ） */
+  emitProject(join(work, "tsconfig.json"));
   return out;
 }
 
