@@ -46,6 +46,8 @@ const SRC = {
   "walkers.ts": read(join(GAME, "walkers.ts")),
   /* 遊ぶ人の売店（2026-12-15 から。前は検証用の `ShopBench.tsx` を読んでいた） */
   "Store4.tsx": read(join(V4, "screens", "place", "Store4.tsx")),
+  /* 売れたコインの知らせ（どの施設でも、島の画面の返事が1度だけ言う） */
+  "reply4.ts": read(join(V4, "screens", "reply4.ts")),
   "slot4.ts": read(join(V4, "slot4.ts")),
   "Layer4.tsx": read(join(V4, "story", "Layer4.tsx")),
   "Isle4.tsx": read(join(V4, "Isle4.tsx")),
@@ -64,7 +66,8 @@ const CONTROLS = [
   ["nodish", "sell", "sell4.ts", "    ...(v.cook?.dishes ?? [])\n", "    ...([] as NonNullable<NonNullable<SellIn4[\"cook\"]>[\"dishes\"]>)\n"],
   ["mediaonly", "sell", "Store4.tsx", "  const rows = sellRows4(view as View4 & SellIn4)", "  const rows = sellRows4({ shop } as View4 & SellIn4)"],
   ["onlyfood", "sell", "Store4.tsx", "    .filter((x) => !!x.look.art);", "    .filter((x) => !!x.look.art && x.r.kind === \"food\");"],
-  ["nosoldline", "sell", "Store4.tsx", "    if (paid) notice({", "    if (paid && paid.coins > 99999) notice({"],
+  ["nosoldline", "sell", "reply4.ts", "  if (coin > 0) notices.push({", "  if (coin > 99999) notices.push({"],
+  ["twicesold", "sell", "Store4.tsx", "    if (r.got?.sold) setSold(true);", "    if (r.got?.sold) setSold(true);\n    if (r.got?.sold) notice({ text: `コイン +1` });"],
   ["daycap", "sell", "Store4.tsx", "disabled={busy} onClick={() => void sell()}", "disabled={busy || shop.sold.coins >= 300} onClick={() => void sell()}"],
   ["mutesold", "sell", "sell4.ts", '  if (key.startsWith("m:")) return { kind: "food", id: key.slice(2) };\n', ""],
   ["overmenu", "route", "host4.ts", "  return !!routing?.startsWith(BY_MENU) && !asked && drawn === step;", "  return false && !!routing?.startsWith(BY_MENU) && !asked && drawn === step;"],
@@ -73,7 +76,7 @@ const CONTROLS = [
   ["lockauto", "host", "Isle4.tsx", " || (action?.lock && route?.auto) ? null", " ? null"],
   ["swap", "host", "Isle4.tsx", "    if (performance.now() - actSeen.current.at < SWAP_MS) return;\n", ""],
   ["keyhidden", "host", "Isle4.tsx", "    shownAction.run();\n", "    action?.run();\n"],
-  ["loudstory", "host", "Isle4.tsx", "        take(r, storyOp4(body.type));", "        take(r);"],
+  ["loudstory", "host", "Isle4.tsx", "        take(r, body.type as Op4, storyOp4(body.type));", "        take(r, body.type as Op4);"],
   ["mutestory", "host", "host4.ts", '  return type.startsWith("story.");', '  return type.startsWith("story") || type.startsWith("shop.");'],
   ["timeout", "route", "Isle4.tsx", "    routeWant.current = routeKeep.current = GOAL4;\n    setGoal({ x: to[0], y: to[1] });",
     '    setGoal({ x: to[0], y: to[1] });\n    window.setTimeout(() => scene.current?.setRoute("goal"), 0);'],
@@ -205,7 +208,8 @@ function sellLeg(src, { sell }) {
     has(shop, "await act(sellBody4(x.r, n))", "売店の画面が、選んだ品と数を shop.sell で送らない"),
     has(shop, "disabled={busy} onClick={() => void sell()}", "売店の画面が、選んだ品を押して shop.sell を送らない・1日の数で押せなくする（上限は無い。V-X08-7）"),
     /今日はおしまい|今日の分/.test(shop) ? "売店の画面に、1日の終わりを言う字が残っている" : null,
-    /if \(paid\) notice\(\{/.test(shop) ? null : "売ったときの知らせが、品の種類によらず出ない",
+    has(src["reply4.ts"], "  if (coin > 0) notices.push({ text: `コイン +${jp(coin)}`", "売ったときの知らせが、品の種類によらず出ない"),
+    /コイン \+/.test(shop) ? "売店の画面が、売れたコインを自分でも言う（島の画面の返事と足し合わさって2倍になる）" : null,
   );
 }
 
@@ -227,8 +231,8 @@ function hostLeg(src, { host }) {
     /runAction\.current = \(\) => \{\n    if \(!shownAction \|\| sheetRef\.current \|\| talkingRef\.current \|\| waiting\) return;\n(?:(?!action\.run|action\?\.run)[\s\S])*?\n    shownAction\.run\(\);\n  \};/.test(isle) ? null : "隠しているあいだも決めるキーで決めるボタンが走る",
     /\{action && !sheet/.test(isle) ? "隠したボタンとは別に、決めるボタンを描く所がある" : null,
     has(isle, '{shownAction && may.walk && !sheet && zoomBtn.zoom === "big" && (', "決めるボタンが、隠すかどうかを見ない"),
-    has(isle, "        take(r, storyOp4(body.type));", "物語の操作の断りに、島の画面が字を出す"),
-    /\} else \{\n\s+if \(quiet \|\| r\.why === "signin"\) return;\n\s+line = whyOf\(r\.why\);/.test(take) ? null : "静かにする印で、断りの字だけを止めていない",
+    has(isle, "        take(r, body.type as Op4, storyOp4(body.type));", "物語の操作の断りに、島の画面が字を出す"),
+    /\} else \{\n\s+if \(quiet \|\| r\.why === "signin"\) return;\n\s+line = why4\(op, r\.why\);/.test(take) ? null : "静かにする印で、断りの字だけを止めていない",
   );
 }
 
