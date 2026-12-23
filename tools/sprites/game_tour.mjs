@@ -277,6 +277,15 @@ export const STATES = [
     },
     seed: (db, now) => STATES.find((s) => s.id === "isle1").seed(db, now),
   },
+  /* 美食家を選び、第6話の頭まで来た人（長い回の後ろ半分 `long6` が使う）。島は本番と同じく名所が1つ */
+  {
+    id: "at6",
+    label: "第6話の頭（美食家を選んだ人・名所が1つ建った島）",
+    from: "existing",
+    named: true,
+    patch: (doc, now) => sideDoc(doc, now, "c6", "talk:nextlevel.c6", { level: "remaining" }),
+    seed: (db, now) => STATES.find((s) => s.id === "isle1").seed(db, now),
+  },
   /*
    * 受入の資料のために物語を進める人（書類の無い新規から始める）。物語の途中の場面（第1話の思い出・第1話の途中の住人との
    * 会話・第3話のコンロ）は、置き場の物語を先へ進めるので、ほかの状態の場面と置き場を分ける（新規の場面の撮り方を変えない）。
@@ -612,8 +621,10 @@ export const SEL = {
   /** 宿の台所のコンロ（`screens/place/StoveRow4.tsx`。`aria-label` が「火にかける」「いま押す」「受け取る」「作っています」） */
   stove: ".kc4-stove",
   /** 画面が「待っている」と示す札（物語の待ちの残り時間 `story/Steps.tsx`・施設の残り時間 `screens/place/Time4.tsx`） */
-  waitStory: ".st4-left:not(.is-ready)",
-  waitTime: ".tm4[role=progressbar]",
+  /* 乗り場の旅の残りも同じ字の形（`.st4-left`）なので、物語の待ちは物語の板の中だけを見る。前は旅の残りを「物語の待ち」と読み、
+     止まりの理由が取り違えられていた（長い回 run 51188322880。記録 #411） */
+  waitStory: ".st4-isle .st4-left:not(.is-ready)",
+  waitTime: ".tm4[role=progressbar], .st4-road[role=progressbar]:not([aria-valuenow='100'])",
 };
 
 /** 確かめの口（手元の配りで `?v4mock=1` のときだけ出る。`site/components/game/v4/Isle4.tsx` の `Game4Hook`） */
@@ -913,7 +924,17 @@ export const VIDEOS = [
     id: "long",
     /* 日をまたぐ長い回（毎晩・手で起こしたとき。PR では回さない）。時計を進めて日をまたぎ、デイリー依頼を画面の操作でこなす */
     label: "日をまたぐ長い回（新規。最初の会話から5つの趣味が全部開くまで）",
-    states: ["new"],
+    /* 本番と同じく名所が1つ建った島（字だけの長い回と同じ）。名所が無い島の待ちは `text-photo-wait` が見る */
+    states: ["isle1"],
+    play: true,
+    long: true,
+    do: [["tutorial", "hobbies"]],
+  },
+  {
+    id: "long6",
+    /* 長い回の後ろ半分だけ（`PLAY=long6`。手で起こして直しを早く確かめるため。毎晩は回さない） */
+    label: "日をまたぐ長い回の後ろ半分（第6話の頭から5つの趣味が全部開くまで）",
+    states: ["at6"],
     play: true,
     long: true,
     do: [["tutorial", "hobbies"]],
@@ -2634,6 +2655,40 @@ export function dailyAim(me, task, spots, where) {
   return DAILY_AT[task.type] ? { type: task.type, at: DAILY_AT[task.type] } : null;
 }
 
+/** デイリーで歩いた先の決めるボタン（施設の字は `site/components/game/v4/signs4.ts` の `SPOT_ACT4`・`TRIP_HOME_ACT4`） */
+const DAILY_ACT = {
+  gather: /を(拾う|揺する|掘る)$/,
+  cook: /で料理する$/,
+  trip: /^乗り場(から旅に出る|で、帰った旅を受け取る)$/,
+  dine: /^店に入る$/,
+  photo: /^展望の塔にのぼる$/,
+  edit: /^ショート編集所に入る$/,
+  pet: /^ペットの家に入る$/,
+};
+
+/**
+ * **デイリーで歩いた先の決めるボタンを押してよいか**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。いまの依頼の
+ * 施設のボタンだけを押す。前は出ているボタンを何でも押し、道がまだ出ていない遅い回では、いる所の施設に入っていた。料理通りへ行く
+ * つもりで乗り場に入り、旅の出発と受け取りを繰り返して「待ちが明けない」で止まった（長い回 run 51188322880。記録 #411）
+ * @param {string} type 歩く先の型（`dailyAim` の `type`）
+ * @param {string | null | undefined} act 決めるボタンの字
+ * @return {boolean} 押してよいか
+ */
+export function dailyFits(type, act) {
+  if (!act) return false;
+  if (BREAK === "dailyact") return act !== "話す" && !/と話す$/.test(act) && !/へ$/.test(act);
+  return !!DAILY_ACT[type]?.test(act);
+}
+
+/**
+ * **デイリーのあいだに開いている施設が、いまの依頼のものでないか**（純粋な式）。歩いて戸口に入った・前の依頼の施設が開いたとき。
+ * 依頼に関係のない施設では、そこの残り時間を待たずに閉じる。依頼の施設の待ちは、これまでどおり止まりの時計が数える（`stallOf`）
+ * @param {string} type 歩く先の型
+ * @param {string | null | undefined} place 開いている施設（`data-place`。施設の画面でなければ null）
+ * @return {boolean} 閉じてよいか
+ */
+export const dailyStray = (type, place) => !!place && BREAK !== "dailyact" && DAILY_AT[type] !== place;
+
 /** デイリーの途中で開いた板で、品のマスを選ぶ手順（`TUTORIAL.picks` の鍵） */
 const DAILY_PICK = { edit: "k77:enqueue" };
 
@@ -2706,8 +2761,15 @@ async function dailyMove(t, sec) {
     t.dailyTries.set(key, { sig, idle, all: was.all + 1 });
     /* 板の中の押しかた（`tutorial` の板の手）が、いまどの依頼で開いたかを読む */
     t.dailyNow = { id: task.id, day, type: to.type, visit: (t.dailyNow?.visit ?? 0) + 1 };
-    await page.evaluate(([H, x]) => window[H].route(x), [HOOK, to.at]).catch(() => {});
-    await sleep(700);
+    /* 道が出る（「自動で歩く」か、着いていて依頼のボタンが出る）まで待つ。遅い描画では 0.7 秒で出ないことがあり、歩かないまま
+       いる所のボタンを押していた。3秒で出なければ引き直す */
+    let shown = false;
+    for (let k = 0; k < 12 && !shown; k++) {
+      if (k % 6 === 0) await page.evaluate(([H, x]) => window[H].route(x), [HOOK, to.at]).catch(() => {});
+      await sleep(k % 6 === 0 ? 700 : 400);
+      const w = await look(page);
+      shown = !!w.auto || (!w.actOff && dailyFits(to.type, w.act));
+    }
     /* 遠い行き先は1回の見守り（40秒）では着かない。歩き続けているあいだは続きを見守る。前は途中で行き先を消していた */
     for (let k = 0; k < 4; k++) {
       const w0 = await look(page);
@@ -2717,13 +2779,14 @@ async function dailyMove(t, sec) {
     }
     await page.evaluate((H) => window[H].route(null), HOOK).catch(() => {});
     const a = await look(page);
-    /* 島の外へ出るボタン（「配信へ」など、字の終わりが「へ」）は押さない。押すと島の画面を離れ、そのあとのデイリーが全部空振りした
-       （字だけの通しのプレイの長い回 2026-12-22。配信の面に出たまま止まった） */
-    if (a.act && !a.actOff && a.act !== "話す" && !/と話す$/.test(a.act) && !/へ$/.test(a.act)) {
+    /* 依頼の施設・採集のボタンだけを押す（`dailyFits`）。島の外へ出るボタン（「配信へ」など）を押すと島の画面を離れ、そのあとの
+       デイリーが全部空振りした（字だけの通しのプレイの長い回 2026-12-22） */
+    const fits = dailyFits(to.type, a.act);
+    if (fits && !a.actOff) {
       await page.click(SEL.act).catch(() => {});
       await sleep(1200);
     }
-    return `デイリー「${task.target ?? task.type}」 → ${a.act ? `「${a.act}」${a.actOff ? "（押せない）" : ""}` : "ボタン無し"}`;
+    return `デイリー「${task.target ?? task.type}」 → ${a.act ? `「${a.act}」${a.actOff ? "（押せない）" : fits ? "" : "（押さない）"}` : "ボタン無し"}${shown ? "" : "（道が出ない）"}`;
   }
   /* こなせる依頼が無い: 日の切れ目まで時計を進める */
   const now = server.now();
@@ -2768,13 +2831,17 @@ async function dailyBoard(t, s) {
     await op(t, ["close"]).catch(() => {});
     return "済んだので閉じる";
   }
+  const ps = await lookPlace(page);
+  if (dailyStray(d.type, ps?.place)) {
+    await op(t, ["close"]).catch(() => {});
+    return "依頼と違う施設なので閉じる";
+  }
   const lab = STOVE_ORDER.map((re) => s.stoves?.find((l) => re.test(l))).find(Boolean);
   if (lab) {
     await page.click(`${SEL.stove}[aria-label="${lab.replace(/"/g, '\\"')}"]`, { timeout: 3000, force: true }).catch(() => {});
     await sleep(/いま押す$/.test(lab) ? 150 : 700);
     return `コンロ「${lab}」`;
   }
-  const ps = await lookPlace(page);
   const pm = placeMove(ps);
   if (pm) {
     if (pm.kind === "rest") await restNearby(t, ps.place);
@@ -3048,6 +3115,12 @@ async function tutorial(t, goal = "end", floor = undefined) {
       }
       if (me?.daily?.day === daily.day && me.daily.tasks.find((x) => x.id === daily.id)?.done) {
         await op(t, ["close"]);
+        continue;
+      }
+      /* 依頼と違う施設が開いていれば、そこの残り時間を待たずに閉じる */
+      if (dailyStray(daily.type, (await lookPlace(page))?.place)) {
+        dbg(`${sec()}秒 デイリー「${daily.type}」と違う施設「${s.sheet}」を閉じる`);
+        await op(t, ["close"]).catch(() => {});
         continue;
       }
     }
