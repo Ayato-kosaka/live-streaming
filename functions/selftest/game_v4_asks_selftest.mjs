@@ -17,7 +17,7 @@
 
 import {createRequire} from "node:module";
 import {join} from "node:path";
-import {LIB, blind, build, didFor, loadAll, ownAll, runAll} from "./game_harness.mjs";
+import {LIB, UID, blind, build, caller, didFor, load, loadAll, makeDb, ownAll, runAll, task4} from "./game_harness.mjs";
 import * as play from "./game_v4_play.mjs";
 
 build();
@@ -28,7 +28,7 @@ const need = createRequire(import.meta.url);
 const STOCK = "game/v4/quiz.gen";
 const quiz = need(join(LIB, `${STOCK}.js`));
 const NAMES = ["game/rules.gen", "game/v4/k.gen", "game/v4/catalog", "game/v4/content4", "game/v4/cook", "game/v4/daily", "game/v4/day",
-  "game/v4/engine", "game/v4/gather", "game/v4/gourmet", "game/v4/level", "game/v4/parts", "game/v4/photo"];
+  "game/v4/engine", "game/v4/gather", "game/v4/gourmet", "game/v4/level", "game/v4/parts", "game/v4/photo", "game/v4/studio", "game/v4/http4"];
 const cache = new Map();
 /**
  * 細工を当てた一式（同じ細工なら控えを返す）。
@@ -38,9 +38,10 @@ const cache = new Map();
 function envOf({today, ...patches}) {
   const key = JSON.stringify([today, patches]);
   if (!cache.has(key)) {
-    const [rules, k, cat, c4, ck, dl, day, en, gather, gr, lv, parts, ph] =
-      loadAll(NAMES, {holder: {}, patches, stubs: {[STOCK]: quiz}});
-    cache.set(key, {today, broken: today !== undefined || Object.keys(patches).length > 0, rules, K: k.K, cat, c4, ck, dl, day, en, gather, gr, streets: gr.STREETS4, lv, ph,
+    const holder = {};
+    const [rules, k, cat, c4, ck, dl, day, en, gather, gr, lv, parts, ph, st, h4] =
+      loadAll(NAMES, {holder, patches, stubs: {[STOCK]: quiz}});
+    cache.set(key, {today, broken: today !== undefined || Object.keys(patches).length > 0, rules, K: k.K, cat, c4, ck, dl, day, en, gather, gr, streets: gr.STREETS4, lv, ph, st, h4, holder,
       reg: en.registry(parts.PARTS)});
   }
   return cache.get(key);
@@ -282,11 +283,11 @@ function pickFood(h, s, now, food) {
 const FINISH = {
   gather(env, h, s, now, t) {
     let cur = {s, now};
-    for (let i = t.n; i < t.need; i++) cur = pickFood(h, cur.s, cur.now, t.target.slice(2));
+    for (let i = t.n; i < t.need; i++) cur = pickFood(h, cur.s, cur.now, t.on.slice(2));
     return cur;
   },
   trip(env, h, s, now, t) {
-    const city = t.target.slice(2);
+    const city = t.on.slice(2);
     const on = Object.entries(s.trips).find(([, x]) => x.city === city && x.endsAt < endOf(now));
     if (on) {
       const at = Math.max(now, on[1].endsAt);
@@ -299,7 +300,7 @@ const FINISH = {
     return {s: x.take.s, now: x.now};
   },
   cook(env, h, s, now, t) {
-    const id = t.target.slice(2);
+    const id = t.on.slice(2);
     let cur = {s, now};
     for (const [f, n] of Object.entries(env.ck.recipe4(id).uses)) {
       while ((cur.s.bag[`m:${f}`] ?? 0) < n) {
@@ -315,8 +316,8 @@ const FINISH = {
     const w = rest(h, s, now, env.K["K-12"].dine);
     const v = h.view(w.s, w.now).gourmet;
     const at = v.streets.flatMap((st) => st.seats.map((x) => ({street: st.id, seat: x.seat, id: x.dish?.id})))
-      .find((x) => `o:${x.id}` === t.target);
-    must(at, `${t.target} が、どの席にも出ていない`);
+      .find((x) => `o:${x.id}` === t.on);
+    must(at, `${t.on} が、どの席にも出ていない`);
     const r = play.dine(h, w.s, at, w.now, env.K["K-34"].questions);
     must(r.finish.ok, `食べ終えられない（${r.finish.why}）`);
     return {s: r.finish.s, now: r.now};
@@ -338,11 +339,11 @@ const FINISH = {
   edit(env, h, s, now, t) {
     const from = (key) => `${key[0] === "v" ? "o" : "l"}:${key.split(":")[1]}`;
     const e = s.edit;
-    const inside = [...e.done, ...e.queue, ...Object.values(e.lanes)].some((x) => from(x.key) === t.target);
+    const inside = [...e.done, ...e.queue, ...Object.values(e.lanes)].some((x) => from(x.key) === t.on);
     let cur = {s, now};
     if (!inside) {
-      const key = Object.keys(s.bag).find((k) => /^[vf]:/.test(k) && from(k) === t.target && s.bag[k] > 0);
-      must(key, `${t.target} の素材が、手元にも編集所にも無い`);
+      const key = Object.keys(s.bag).find((k) => /^[vf]:/.test(k) && from(k) === t.on && s.bag[k] > 0);
+      must(key, `${t.on} の素材が、手元にも編集所にも無い`);
       const r = h.act(s, {type: "edit.add", items: {[key]: 1}}, now);
       must(r.ok, `列に入れられない（${r.why}）`);
       cur = {s: r.s, now};
@@ -358,7 +359,7 @@ const FINISH = {
     return cur;
   },
   pet(env, h, s, now, t) {
-    const [, pet, kind] = t.target.split(":");
+    const [, pet, kind] = t.on.split(":");
     if (kind !== "feed") {
       const r = h.act(s, {type: "pet.care", pet, kind}, now);
       must(r.ok, `世話ができない（${kind}・${r.why}）`);
@@ -410,8 +411,8 @@ function shoot(env, h, s) {
  */
 function finish(env, h, s, now, t) {
   const r = FINISH[t.type](env, h, s, now, t);
-  must(done(r.s, t), `${t.type} ${t.target} を遊んでも、依頼が終わらない`);
-  must(r.now < endOf(now), `${t.type} ${t.target} が、その日のうちに終わらない`);
+  must(done(r.s, t), `${t.type} ${t.on} を遊んでも、依頼が終わらない`);
+  must(r.now < endOf(now), `${t.type} ${t.on} が、その日のうちに終わらない`);
   return r;
 }
 
@@ -428,19 +429,19 @@ function finish(env, h, s, now, t) {
 function keyOf(env, s, w, now, t) {
   const hour = Math.floor((now - D0) / H);
   const low = s.stamina.v > 0 ? "満" : "0";
-  const base = [t.type, t.target, t.need, hour];
+  const base = [t.type, t.on, t.need, hour];
   switch (t.type) {
   case "gather": return [...base, low].join("|");
   case "trip": return [...base, w.tripSlots, JSON.stringify(Object.values(s.trips).map((x) => [x.city, x.endsAt])),
-    s.xp.travel, !!s.story?.done?.[t.target.replace("t:", "trip:")]].join("|");
+    s.xp.travel, !!s.story?.done?.[t.on.replace("t:", "trip:")]].join("|");
   case "cook": return [...base, low, s.xp.cook, w.stoveTier,
-    Object.entries(env.ck.recipe4(t.target.slice(2)).uses).map(([f, n]) => (s.bag[`m:${f}`] ?? 0) >= n ? 1 : 0).join("")].join("|");
+    Object.entries(env.ck.recipe4(t.on.slice(2)).uses).map(([f, n]) => (s.bag[`m:${f}`] ?? 0) >= n ? 1 : 0).join("")].join("|");
   case "dine": return [...base, low, s.xp.gourmet, JSON.stringify(s.local[ISL]?.seats ?? {})].join("|");
   case "photo": return [...base, low, s.xp.photo].join("|");
   case "edit": return [...base, w.editLanes, s.xp.gourmet ?? 0, Math.ceil(s.edit.queue.length / 16), Object.keys(s.edit.lanes).length,
-    Object.keys(s.bag).some((k) => /^[vf]:/.test(k) && k.includes(`:${t.target.slice(2)}:`))].join("|");
+    Object.keys(s.bag).some((k) => /^[vf]:/.test(k) && k.includes(`:${t.on.slice(2)}:`))].join("|");
   default: {
-    const p = s.petState[t.target.split(":")[1]];
+    const p = s.petState[t.on.split(":")[1]];
     return [...base, p.energy, p.full, JSON.stringify(p.care), Object.keys(s.bag).filter((k) => k[0] === "d").length > 0].join("|");
   }
   }
@@ -453,7 +454,7 @@ const add = (name, run) => checks.push({name, run});
 
 /** 書類の依頼の種類（この見張りが対象の頭から別に決める） */
 const slotOf = (env, t) => t.type !== "gather" ? t.type :
-  env.gather.SPOT_FOODS.pick.some((x) => `m:${x.food}` === t.target) ? "拾う" : "揺する・掘る";
+  env.gather.SPOT_FOODS.pick.some((x) => `m:${x.food}` === t.on) ? "拾う" : "揺する・掘る";
 
 add("QA-1a どの状態で作った依頼も、対象が1つ名指しされ、本物の操作だけで、その日のうちに終えられる（建った名所の数の全部 × レシピ × 手持ち × 趣味の段階 × 旅枠 × 時刻 ×〈スタミナ・コイン・席・編集所・ペット〉。V-G02-5・V-G02-7）", (env) => {
   const D = env.K["K-07"];
@@ -468,7 +469,7 @@ add("QA-1a どの状態で作った依頼も、対象が1つ名指しされ、�
     must(tasks.length >= least && tasks.length <= env.K["K-05"], `${name}: ${tasks.length}件（${least}件は出るはず）`);
     must(new Set(tasks.map((t) => slotOf(env, t))).size === tasks.length, `${name}: 同じ種類が2件`);
     for (const t of tasks) {
-      must(typeof t.target === "string" && /^[mtdolp]:./.test(t.target), `${name}: ${t.type} に対象が無い（${t.target}）`);
+      must(typeof t.on === "string" && /^[mtdolp]:./.test(t.on), `${name}: ${t.type} に対象が無い（${t.on}）`);
       const [lo, hi] = D.types[t.type];
       must(t.need >= lo && t.need <= hi, `${name}: ${t.type} の量 ${t.need} が幅の外`);
       kinds.set(slotOf(env, t), (kinds.get(slotOf(env, t)) ?? 0) + 1);
@@ -478,7 +479,7 @@ add("QA-1a どの状態で作った依頼も、対象が1つ名指しされ、�
         const r = finish(env, h, cur, now, t);
         seen.set(key, r.now - now);
       } catch (e) {
-        throw new Error(`${name}: ${t.type} ${t.target} ×${t.need} — ${e.message}`);
+        throw new Error(`${name}: ${t.type} ${t.on} ×${t.need} — ${e.message}`);
       }
     }
   });
@@ -506,7 +507,7 @@ add("QA-1b その日の依頼を上から順に全部やり切れる（1件を�
       try {
         cur = finish(env, h, v, cur.now, now2);
       } catch (e) {
-        throw new Error(`${name}: ${tasks.map((x) => x.target).join("・")} を順にやると ${now2.target} — ${e.message}`);
+        throw new Error(`${name}: ${tasks.map((x) => x.on).join("・")} を順にやると ${now2.on} — ${e.message}`);
       }
     }
     n += 1;
@@ -517,7 +518,7 @@ add("QA-1b その日の依頼を上から順に全部やり切れる（1件を�
     const w = {island: ISL, landmarks: 0, built: [], open: {}};
     const s = hand(env, w, `uidFIRSTDAY${d}`).me(env.en.fresh4(`uidFIRSTDAY${d}`, now, ISL), now);
     must(same(s.daily.tasks.map((t) => slotOf(env, t)).sort(), ["trip", "拾う", "揺する・掘る"].sort()),
-      `はじめの日が3件でない: ${s.daily.tasks.map((t) => t.target)}`);
+      `はじめの日が3件でない: ${s.daily.tasks.map((t) => t.on)}`);
   }
   return true;
 });
@@ -591,7 +592,7 @@ add("QA-1d 編集の依頼は、列に何本待っていても、今日のうち
         if (want) last = s;
       }
       if (!last) continue;
-      const t = {id: "e-0", type: "edit", target: `l:${mark}`, need: 1, n: 0, done: null, op: null};
+      const t = task4("edit", `l:${mark}`, {id: "e-0"});
       last.daily = {day: dayOf(now), at: now, tasks: [t]};
       finish(env, h, last, now, t);
     }
@@ -614,7 +615,7 @@ add("QA-2 同じ対象が続かない: 60日のどの日も、候補が2つ以�
       cur = h.me(cur, now);
       const pools = new Map(env.dl.ASK_KINDS4.map((k) => [k, env.dl.asksOf4(k, cur, world, now)
         .map((a) => a.care ? `${a.on}:${a.care}` : a.on)]));
-      const today = cur.daily.tasks.map((t) => t.target);
+      const today = cur.daily.tasks.map((t) => t.on);
       for (const target of today) {
         const pool = [...pools.values()].find((p) => p.includes(target)) ?? [];
         const past = log.slice(-3);
@@ -633,7 +634,10 @@ add("QA-2 同じ対象が続かない: 60日のどの日も、候補が2つ以�
   return true;
 });
 
-add("QA-3 替え: 1つも進んでいない依頼が終えられなくなったら、次の読み出しで、終えられる別の依頼に替わる（番号も新しい）。操作の頭では替わらない。進めた・終えた依頼、前の形の依頼は替わらない（V-G02-9）", (env) => {
+/** 作って（替えて）から替えない間（島の様子が口ごとに古い1分の、2つ分） */
+const REST = 2 * MIN;
+
+add("QA-3 替え: 1つも進んでいない依頼が終えられなくなったら、作って2分たったあとの読み出しで、終えられる別の依頼に替わる（番号も新しい）。操作の頭では替わらない。進めた・終えた依頼、前の形の依頼は替わらない（V-G02-9）", (env) => {
   let n = 0;
   for (let d = 0; d < 40; d++) {
     const now = D0 + d * DAY + 10 * H;
@@ -642,7 +646,7 @@ add("QA-3 替え: 1つも進んでいない依頼が終えられなくなった�
     const h = hand(env, world, s.uid);
     const cur = h.me(s, now);
     const i = cur.daily.tasks.findIndex((t) => t.type === "cook" &&
-      Object.keys(env.ck.recipe4(t.target.slice(2)).uses).some((f) => regional(env).includes(f)));
+      Object.keys(env.ck.recipe4(t.on.slice(2)).uses).some((f) => regional(env).includes(f)));
     if (i < 0) continue;
     n += 1;
     const lost = clone(cur);
@@ -652,23 +656,25 @@ add("QA-3 替え: 1つも進んでいない依頼が終えられなくなった�
     const g = h.act(lost, {type: "gather", point: p.id}, now);
     must(g.ok && g.s.daily.tasks[i].id === cur.daily.tasks[i].id, "操作の頭で依頼が替わった");
     /* 次の読み出しで替わり、ほかの依頼は動かない */
-    const next = h.me(lost, now);
+    const at = now + REST;
+    must(same(h.me(lost, at - 1000).daily, cur.daily), "作ったばかりの依頼が替わった");
+    const next = h.me(lost, at);
     const t = next.daily.tasks[i];
-    must(t.id !== cur.daily.tasks[i].id && t.target !== cur.daily.tasks[i].target && t.n === 0, "終えられない依頼が替わらない");
+    must(t.id !== cur.daily.tasks[i].id && t.on !== cur.daily.tasks[i].on && t.n === 0, "終えられない依頼が替わらない");
     must(new Set(next.daily.tasks.map((x) => x.id)).size === next.daily.tasks.length, "番号が重なった");
     must(new Set(next.daily.tasks.map((x) => slotOf(env, x))).size === next.daily.tasks.length, "替えたら同じ種類が2件になった");
     next.daily.tasks.forEach((x, j) => must(j === i || same(x, cur.daily.tasks[j]), "終えられる依頼まで替わった"));
-    must(same(h.me(next, now + MIN).daily, next.daily), "替えたあとも、読み出すたびに替わる");
-    finish(env, h, next, now, t);
+    must(same(h.me(next, at + REST).daily, next.daily), "替えたあとも、読み出すたびに替わる");
+    finish(env, h, next, at, t);
     /* 進めた・終えた・前の形の依頼は、そのまま */
-    for (const over of [{n: 1, need: 2}, {n: 1, done: now, op: "x"}, {target: null}]) {
+    for (const over of [{n: 1, need: 2}, {n: 1, done: now, op: "x"}, {on: undefined}]) {
       const kept = clone(lost);
       Object.assign(kept.daily.tasks[i], over);
-      must(same(h.me(kept, now).daily, kept.daily), `替えてはいけない依頼が替わった: ${JSON.stringify(over)}`);
+      must(same(h.me(kept, at).daily, kept.daily), `替えてはいけない依頼が替わった: ${JSON.stringify(over)}`);
     }
     /* 前の章の島を訪ねているあいだは替えない（行き来で引き直せない） */
     const away = {...clone(lost), away: "nordic"};
-    must(same(h.me(away, now).daily.tasks, away.daily.tasks), "訪ねているあいだに替わった");
+    must(same(h.me(away, at).daily.tasks, away.daily.tasks), "訪ねているあいだに替わった");
   }
   must(n >= 8, `旅先の食材を使う料理の依頼が ${n} 日だけ`);
   return true;
@@ -681,7 +687,7 @@ add("QA-4 撮影の依頼の名所は、次の1回で必ず撮れる（撮れる
   const h = hand(env, world);
   const base = h.me(s, now);
   const ask = (lm, over = {}) => ({...base, daily: {...base.daily, tasks: [
-    {id: "x-0", type: "photo", target: `l:${lm}`, need: 1, n: 0, done: null, op: null, ...over}]}});
+    task4("photo", `l:${lm}`, {id: "x-0", ...over})]}});
   let hit = 0;
   for (let lv = 1; lv <= env.K["K-51"].cap; lv++) {
     marks.forEach((lm, order) => {
@@ -712,9 +718,8 @@ add("QA-9 切り替えの日: 前の版が作った種類だけの依頼（対�
   const h = hand(env, world);
   const old = [["gather", "pick"], ["gather", "shake"], ["trip", null], ["cook", null], ["dine", null], ["photo", null],
     ["edit", null], ["pet", null]];
-  const DO = {pick: {type: "gather", target: "m:tomato"}, shake: {type: "gather", target: "m:carrot"}, trip: {type: "trip", target: "t:sofia"},
-    cook: {type: "cook", target: "d:ajillo"}, dine: {type: "dine", target: "o:bakery"}, photo: {type: "photo", target: "l:white-stairs"},
-    edit: {type: "edit", target: "o:bakery"}, pet: {type: "pet", target: `p:${petsOf(env)[0]}:bath`}};
+  const DO = {pick: ["gather", "m:tomato"], shake: ["gather", "m:carrot"], trip: ["trip", "t:sofia"], cook: ["cook", "d:ajillo"], dine: ["dine", "o:bakery"],
+    photo: ["photo", "l:white-stairs"], edit: ["edit", "o:bakery"], pet: ["pet", `p:${petsOf(env)[0]}:bath`]};
   const doc = {...clone(s), daily: {day: dayOf(now), at: now - H, tasks: old.map(([type, target], i) =>
     ({id: `${dayOf(now)}-${i}`, type, target, need: 1, n: 0, done: null, op: null}))}};
   let cur = h.me(doc, now);
@@ -723,7 +728,7 @@ add("QA-9 切り替えの日: 前の版が作った種類だけの依頼（対�
   old.forEach(([type, target], i) => {
     const kind = target ?? type;
     const x0 = cur.residentXp;
-    const did = didFor(DO[kind]);
+    const did = didFor(task4(...DO[kind]));
     const p = {uid: ME, now, world, seed: 1, op: `op-old-${i}`, place: "trial"};
     env.en.credit(cur, [kind === "shake" ? {...did, ev: "shake"} : did], p);
     must(cur.daily.tasks[i].done === now, `${kind}: 前の形の依頼が進まない`);
@@ -731,7 +736,7 @@ add("QA-9 切り替えの日: 前の版が作った種類だけの依頼（対�
     must(cur.residentXp - x0 === env.K["K-06"].xp, `${kind}: 報酬が付かない`);
   });
   cur = h.me(cur, now + DAY);
-  must(cur.daily.day === dayOf(now + DAY) && cur.daily.tasks.every((t) => /^[mtdolp]:./.test(t.target)), "次の日も種類だけの依頼が出た");
+  must(cur.daily.day === dayOf(now + DAY) && cur.daily.tasks.every((t) => /^[mtdolp]:./.test(t.on)), "次の日も種類だけの依頼が出た");
   return true;
 });
 
@@ -744,11 +749,11 @@ add("QA-9b 名指しの依頼は、違う対象では進まない（トマトの
     ["photo", "l:white-stairs", `l:${env.rules.plotOrder()[1].id}`, null], ["edit", "o:bakery", "l:white-stairs", null],
     ["pet", `p:${petsOf(env)[0]}:bath`, `p:${petsOf(env)[0]}:walk`, null], ["pet", `p:${petsOf(env)[0]}:pet`, `p:${petsOf(env)[1]}:pet`, null]];
   for (const [type, target, other, was] of rows) {
-    const cur = {...clone(s), daily: {day: dayOf(now), at: now, tasks: [{id: "z-0", type, target, need: 1, n: 0, done: null, op: null}]}};
+    const cur = {...clone(s), daily: {day: dayOf(now), at: now, tasks: [task4(type, target, {id: "z-0"})]}};
     const c = {uid: ME, now, world, seed: 1, op: "op-named", place: "trial"};
-    env.en.credit(cur, [didFor({type, target: other})], c);
+    env.en.credit(cur, [didFor(task4(type, other))], c);
     must(cur.daily.tasks[0].n === 0, `${target} の依頼が、${other} で進んだ`);
-    env.en.credit(cur, [didFor({type, target})], c);
+    env.en.credit(cur, [didFor(task4(type, target))], c);
     must(cur.daily.tasks[0].done === now, `${target} の依頼が、その対象で進まない`);
     const [v] = h.view(cur, now).daily.tasks;
     must(v.target === was && `${v.on}${v.care ? `:${v.care}` : ""}` === target, `画面に返す形: ${JSON.stringify(v)}`);
@@ -785,7 +790,7 @@ add("QA-14 導入クエストの手順にも、対象を1つ名指しして返�
       must(r.ok && r.s.intro.done[ev], `${ev}: ${ask.on} を使っても手順が終わらない（${r.why}）`);
       continue;
     }
-    const t = {id: "s-0", type: ask.type, target: ask.care ? `${ask.on}:${ask.care}` : ask.on, need: 1, n: 0, done: null, op: null};
+    const t = task4(ask.type, ask.care ? `${ask.on}:${ask.care}` : ask.on, {id: "s-0"});
     doc.daily = {day: dayOf(now), at: now, tasks: [t]};
     const r = finish(env, h, doc, now, t);
     must(ev.startsWith("n:") || r.s.intro.done[ev], `${ev}: ${ask.on} を遊んでも手順が終わらない`);
@@ -805,11 +810,166 @@ add("QA-14 導入クエストの手順にも、対象を1つ名指しして返�
   return true;
 });
 
-/** 前の形の依頼を読む道（`daily.ts` の `hitTask4`・`askKindOf` の後ろ半分）を消す期限（日本時間） */
+/**
+ * 1操作ごとに、画面の読み出し（`me`）を挟む手。人が途中で画面を開き直したり、2分ごとの読み直しが入ったりするのと同じ。
+ * @param {object} h 手
+ * @return {object} 手
+ */
+const reload = (h) => ({...h, act(s, body, now, seed) {
+  const r = h.act(h.me(s, now), body, now, seed);
+  return r.ok ? {...r, s: h.me(r.s, now)} : r;
+}});
+
+add("QA-15 始めた1回の途中で画面を開き直しても、依頼は替わらず、終えれば報酬が付く（8つの種類の全部。1操作ごとに読み出しを挟む。材料は1回分だけ・席はいま入ったので最後。コンロの上の料理は、物語と島クエストの名指しからも消えない。V-G02-9）", (env) => {
+  const kinds = new Map();
+  let at = 0;
+  everyState(env, ({s, world, now, name}) => {
+    at += 1;
+    if (at % (env.broken ? 1 : 97)) return;
+    const h = hand(env, world);
+    const cur = h.me(s, now);
+    /* 作ってから時間がたった依頼（替えてよい間に入っている） */
+    cur.daily.at = now - H;
+    for (const t of cur.daily.tasks) {
+      const doc = clone(cur);
+      if (t.type === "cook") {
+        for (const [f, n] of Object.entries(env.ck.recipe4(t.on.slice(2)).uses)) doc.bag[`m:${f}`] = n;
+      }
+      const xp = doc.residentXp;
+      let r;
+      try {
+        r = finish(env, reload(h), doc, now, t);
+      } catch (e) {
+        throw new Error(`${name}: ${t.type} ${t.on} の途中で開き直すと — ${e.message}`);
+      }
+      must(r.s.residentXp >= xp + env.K["K-06"].xp, `${name}: ${t.on} を終えても、報酬が付かない`);
+      kinds.set(slotOf(env, t), (kinds.get(slotOf(env, t)) ?? 0) + 1);
+    }
+  });
+  must(env.broken || (kinds.size === 8 && Math.min(...kinds.values()) >= 5), `見た種類が足りない: ${JSON.stringify([...kinds])}`);
+  /* コンロの上の料理は、材料を使い切っても「いまできる」に残る */
+  const now = D0 + 12 * H;
+  const {s, world} = rich(env, now);
+  const h = hand(env, world);
+  for (const id of s.recipes) {
+    const doc = {...clone(s), bag: Object.fromEntries(Object.entries(env.ck.recipe4(id).uses).map(([f, n]) => [`m:${f}`, n]))};
+    const r = h.act(doc, {type: "cook.start", stove: 1, recipe: id}, now);
+    must(r.ok, `${id} を火にかけられない（${r.why}）`);
+    must(h.view(r.s, now + 1000).asks.can.cook.includes(`d:${id}`), `火にかけている ${id} が、いまできるものから消えた`);
+  }
+  return true;
+});
+
+add("QA-16 新しい依頼を、前の版のサーバーでも終えられる（前の版は、種類と `target` の字〈拾う・揺する・ほかは空〉だけを見る。版を戻した日・混ざるあいだに、進まない依頼を残さない。8つの種類の全部。V-F01-6）", (env) => {
+  const kinds = new Set();
+  let at = 0;
+  everyState(env, ({s, world, now, name}) => {
+    at += 1;
+    if (at % (env.broken ? 1 : 97)) return;
+    for (const t of hand(env, world).me(s, now).daily.tasks) {
+      const slot = slotOf(env, t);
+      const was = {拾う: "pick", "揺する・掘る": "shake"}[slot] ?? null;
+      must((t.target ?? null) === was, `${name}: ${t.on} の依頼が、前の版で進まない（target が ${t.target}）`);
+      kinds.add(slot);
+    }
+  });
+  must(env.broken || kinds.size === 8, `見た種類が ${kinds.size}`);
+  return true;
+});
+
+add("QA-17 建ったばかりの名所の依頼は、島の様子がまだ古い口で読んでも替わらない（口ごとの古さは1分まで。作った直後と、替えた直後の1分59秒まで。V-G02-9）", (env) => {
+  const now = D0 + 12 * H;
+  const all = env.rules.plotOrder().map((p) => p.id);
+  const {s, world} = rich(env, now, {built: all.length});
+  const last = all.at(-1);
+  const old = {...world, built: all.slice(0, -1), landmarks: all.length - 1};
+  const base = hand(env, world).me(s, now);
+  for (const [name, d] of [["作った", {at: now}], ["替えた", {at: now - 5 * H, swapped: now}]]) {
+    const doc = {...clone(base), daily: {...base.daily, swapped: undefined, ...d, tasks: [task4("photo", `l:${last}`, {id: `${dayOf(now)}-0`})]}};
+    for (const ms of [0, 30_000, MIN, REST - 1000]) {
+      const v = hand(env, old).me(doc, now + ms);
+      must(v.daily.tasks[0].on === `l:${last}`, `${name}${ms / 1000}秒あとに、別の口で読むと替わった`);
+    }
+    must(hand(env, world).me(doc, now + REST).daily.tasks[0].on === `l:${last}`, "新しい様子で読んでも替わった");
+  }
+  return true;
+});
+
+add("QA-18 前の画面からの操作（本文に印 `named` が無い）は、依頼を種類だけで数える。いまの画面からの操作（印つき）は、対象も合わせる。口を通して見る（前の画面は「食材を拾う」としか見えない。日をまたいで開いたままでも、遊びを無効にしない。V-F01-6）", async (env) => {
+  const now = D0 + 12 * H;
+  const f = makeDb();
+  env.holder.db = f.db;
+  const gate = {open: false, testers: new Set([UID.t])};
+  const {call} = caller({handleGame: (q, res, deps) => env.h4.handleV4(q, res, deps, gate)}, {t: now});
+  const path = `gameTrial/${ISL}_${UID.t}`;
+  const {s} = rich(env, now);
+  s.uid = UID.t;
+  const other = (food) => food === "m:tomato" ? "m:flour" : "m:tomato";
+  for (const [body, want] of [[{}, 1], [{named: 1}, 0], [{named: 2}, 1]]) {
+    f.docs.set(path, {v: {...clone(s), daily: {day: dayOf(now), at: now, tasks: []}}, ver: 0});
+    const me = (await call("GET", "/game/v4/me", "Bearer t")).body.me ?? (await call("GET", "/game/v4/me", "Bearer t")).body;
+    const p = me.gather.points.find((x) => x.kind === "pick");
+    f.docs.get(path).v.daily.tasks = [task4("gather", other(`m:${p.food}`))];
+    const r = (await call("POST", "/game/v4/act", "Bearer t", {op: `op-named-${++opN}`, type: "gather", point: p.id, ...body})).body;
+    must(r.ok, `採れない（${r.why}）`);
+    must(f.docs.get(path).v.daily.tasks[0].n === want, `印 ${JSON.stringify(body)}: 違う対象の遊びで ${f.docs.get(path).v.daily.tasks[0].n} 進んだ（${want} のはず）`);
+  }
+  return true;
+});
+
+add("QA-19 待つだけの時間が1時間より長い依頼は、ほかに出せる依頼が5件あれば出ない。ほかに無ければ出る（件数は減らさない。帰りの遠い旅を持って日をまたいだ人。V-G02-6）", (env) => {
+  const now = D0 + 9 * H;
+  const w = {island: ISL, landmarks: 0, built: [], tripSlots: 1, stoveTier: 0, editLanes: 2, open: {}};
+  const away = (s, ms) => {
+    s.trips = {"trip-1": {city: "sofia", ride: "walk", startedAt: now - H, endsAt: now + ms, haul: {items: {"m:tomato": 1}, coins: 1}, rare: null, hit: false, xp: 1, buff: null, old: false}};
+    return s;
+  };
+  let near = 0;
+  for (let i = 0; i < 40; i++) {
+    const uid = `uidFAR${i}`;
+    const {s, world} = rich(env, now);
+    s.uid = uid;
+    const far = {...world, tripSlots: 1};
+    const kinds = (ms) => hand(env, far, uid).me(away(clone(s), ms), now).daily.tasks.map((t) => t.type);
+    must(!kinds(4 * H).includes("trip"), "4時間あとに届く旅を、先に出した");
+    near += kinds(30 * MIN).includes("trip") ? 1 : 0;
+    const first = env.en.fresh4(uid, now, ISL);
+    must(hand(env, w, uid).me(away(first, 4 * H), now).daily.tasks.some((t) => t.on === "t:sofia"), "ほかに出せる依頼が無いのに、件数を減らした");
+  }
+  must(near > 10, `30分で届く旅まで出ない（40人のうち ${near}人）`);
+  return true;
+});
+
+add("QA-20 編集の候補を数える手間は、素材の数で増えない（書類の写しは2回まで。素材をたくさん持つ人の返事が、4倍遅かった）", (env) => {
+  const now = D0 + 12 * H;
+  const {s, world} = rich(env, now);
+  const real = JSON.parse;
+  const all = [...quiz.QUIZ_DISHES4.map((d) => `v:${d.id}:2`), ...env.ph.landmarks4().map((m) => `f:${m.plot.id}:2`)];
+  const count = (n) => {
+    const doc = clone(s);
+    doc.bag = Object.fromEntries(all.slice(0, n).map((k) => [k, 1]));
+    let copies = 0;
+    JSON.parse = (...a) => ((copies += 1), real(...a));
+    let got;
+    try {
+      got = env.st.editReady4(doc, world, now, now + 20 * DAY);
+    } finally {
+      JSON.parse = real;
+    }
+    must(got.size === n, `素材 ${n} 種のうち ${got.size} 種だけ`);
+    return copies;
+  };
+  must(all.length > 30, `素材が ${all.length} 種しか無い`);
+  must(count(2) === 2 && count(all.length) === 2, `写しが ${count(2)} → ${count(all.length)} 回`);
+  return true;
+});
+
+/** 前の形の依頼を読む道（`daily.ts` の `hitTask4` の後ろ半分と `byKind`）を消す期限（日本時間） */
 const LEGACY_UNTIL = "2027-01-31";
 
-add(`QA-13 前の形の依頼を読む道は、${LEGACY_UNTIL} までに消す（消す条件は「名指しの依頼を本番に出した翌日の0時を過ぎたら」。V-F01-6。過ぎたら、hitTask4・askKindOf の前の形の分岐と QA-9 とこの足を消す）`, (env) => {
-  const legacy = env.dl.hitTask4({type: "cook", target: null}, {kind: "cook", on: "d:ajillo"});
+add(`QA-13 前の形の依頼を読む道は、${LEGACY_UNTIL} までに消す（消す条件は「名指しの依頼を本番に出した翌日の0時を過ぎたら」。V-F01-6。過ぎたら、hitTask4 の前の形の分岐・byKind・target の欄と、QA-9・QA-16・QA-18 とこの足を消す）`, (env) => {
+  const legacy = env.dl.hitTask4({type: "cook", target: null}, {kind: "cook", on: "d:ajillo"}) ||
+    env.dl.hitTask4(task4("cook", "d:biryani"), {kind: "cook", on: "d:ajillo"}, true);
   const today = env.today ?? dayOf(Date.now());
   must(!legacy || today <= LEGACY_UNTIL, `期限 ${LEGACY_UNTIL} を過ぎた（きょう ${today}）`);
   return true;
@@ -823,34 +983,48 @@ const breaks = {
   "as-bag": {why: "旅先の食材が手元に無くても、料理の依頼を出す",
     patches: B(DAILY, [">= n);", ">= 0);"]), red: ["QA-1a", "QA-1b", "QA-1c", "QA-3"]},
   "as-level": {why: "撮影の依頼で、名所が建っているか・布・習熟度を見ない",
-    patches: B(DAILY, [".some((x) => x.m.plot.id === id)", ".length >= 0"]), red: ["QA-1a", "QA-1b"]},
+    patches: B(DAILY, [".some((x) => x.m.plot.id === id)", ".length >= 0"]), red: ["QA-1a", "QA-1b", "QA-15"]},
   "as-trip": {why: "旅枠と、荷物が今日届くかを見ない",
-    patches: B(DAILY, ["return (0, travel_1.tripBy4)(s, id, (_a = world.tripSlots) !== null && _a !== void 0 ? _a : 1, now, end);",
-      "return !!((_a = s.hobbies) === null || _a === void 0 ? void 0 : _a.travel);"]), red: ["QA-1a", "QA-1b"]},
+    patches: B(DAILY, ["return (0, travel_1.tripReady4)(s, id, (_a = world.tripSlots) !== null && _a !== void 0 ? _a : 1, now) < end;",
+      "return !!((_a = s.hobbies) === null || _a === void 0 ? void 0 : _a.travel);"]), red: ["QA-1a", "QA-1b", "QA-15", "QA-19"]},
   "as-edit": {why: "編集が今日のうちに仕上がるかを見ない",
-    patches: B("game/v4/studio", ["settleEdit(t, lanes, end - 1);", "settleEdit(t, lanes, end + 1e10);"]), red: ["QA-1a", "QA-1d"]},
+    patches: B("game/v4/studio", ["settleEdit(t, lanes, end - 1);", "settleEdit(t, lanes, end + 1e10);"]), red: ["QA-1d"]},
   "as-care": {why: "その世話がいまできるかを見ない",
-    patches: B(DAILY, ["return !!a.care && (0, pet_1.careOpen4)(s, id, a.care, world.island, now);", "return !!a.care;"]), red: ["QA-1a", "QA-1b"]},
+    patches: B(DAILY, ["return !!a.care && (0, pet_1.careOpen4)(s, id, a.care, world.island, now);", "return !!a.care;"]), red: ["QA-1a", "QA-1b", "QA-15"]},
   "as-order": {why: "開いた種類を、1つおきにしか出さない（はじめの日が3件にならない）",
-    patches: B(DAILY, ["const rows = o.kinds.map(", "const rows = o.kinds.filter((k) => k !== \"trip\").map("]), red: ["QA-1a", "QA-1b"]},
+    patches: B(DAILY, ["const rows = o.kinds.map(", "const rows = o.kinds.filter((k) => k !== \"trip\").map("]), red: ["QA-1a", "QA-1b", "QA-19"]},
   "as-recent": {why: "出した対象の控えを読まない",
     patches: B(DAILY, ["(_b = (_a = s.daily) === null || _a === void 0 ? void 0 : _a.recent) !== null && _b !== void 0 ? _b : []", "[]"]), red: ["QA-2"]},
-  "as-head": {why: "操作の頭でも依頼を替える",
-    patches: B("game/v4/engine", ["(0, daily_1.ensureDaily)(s, c.world, c.uid, c.now);",
-      "(0, daily_1.ensureDaily)(s, c.world, c.uid, c.now); (0, daily_1.swapDaily4)(s, c.world, c.uid, c.now);"]), red: ["QA-1a", "QA-1b", "QA-3", "QA-14"]},
+  "as-head": {why: "操作で使ったあと、数える前に依頼を替える",
+    patches: B("game/v4/engine", ["for (const d of did) {\n        (0, level_1.noteEvent)(s, d.ev);",
+      "for (const d of did) {\n        (0, daily_1.swapDaily4)(s, c.world, c.uid, c.now);\n        (0, level_1.noteEvent)(s, d.ev);"]), red: ["QA-1a", "QA-1b", "QA-1d", "QA-15"]},
   "as-keep": {why: "進めた依頼も替える",
-    patches: B(DAILY, ["if (!a || t.n > 0 || t.done !== null ||", "if (!a ||"]), red: ["QA-3"]},
+    patches: B(DAILY, ["if (!a || t.n > 0 || t.done !== null ||", "if (!a ||"]), red: ["QA-3", "QA-15"]},
   "as-wish": {why: "撮影が、望む名所を受け取らない",
-    patches: B("game/v4/photo", ["`l:${x.m.plot.id}` === wish", "false"]), red: ["QA-1a", "QA-1b", "QA-4", "QA-14"]},
+    patches: B("game/v4/photo", ["`l:${x.m.plot.id}` === wish", "false"]), red: ["QA-1a", "QA-1b", "QA-4", "QA-14", "QA-15"]},
   "as-old": {why: "前の版の、種類だけの依頼を数えない",
     patches: B(DAILY, ["return ((_c = t.target) !== null && _c !== void 0 ? _c : null) === ((_d = d.spot) !== null && _d !== void 0 ? _d : null);",
-      "return false;"]), red: ["QA-9"]},
+      "return false;"]), red: ["QA-9", "QA-18"]},
   "as-intro": {why: "導入クエストの料理を、作った回数で替えない",
     patches: B(DAILY, ["if (kind === \"cook\")", "if (false)"]), red: ["QA-14"]},
+  "as-play": {why: "始めた1回を「終えられる」に数えない",
+    patches: B(DAILY, ["if (playing4(s).some((p) => p.type === a.type && p.on === a.on))", "if (false)"]), red: ["QA-15"]},
+  "as-field": {why: "名指しの対象を、前の版が種類を読む欄 `target` に書く",
+    patches: B(DAILY, ["target: a.type === \"gather\" ? kindOf4(a) : null,", "target: targetOf4(a),"]), red: ["QA-3", "QA-16"]},
+  "as-stale": {why: "作った直後・替えた直後でも依頼を替える",
+    patches: B(DAILY, ["const SWAP_REST_MS = 2 * coop_1.ROLL_MS4;", "const SWAP_REST_MS = 0;"]), red: ["QA-3", "QA-17"]},
+  "as-bykind": {why: "前の画面からの操作も、対象まで合わせる",
+    patches: B(DAILY, ["const a = byKind ? null : askOf4(t);", "const a = askOf4(t);"]), red: ["QA-18"]},
+  "as-mark": {why: "いまの画面の印を見ずに、いつも種類だけで数える",
+    patches: B("game/v4/http4", ["q.body[engine_1.NAMED_MARK4] === 1", "false"]), red: ["QA-18"]},
+  "as-long": {why: "長く待つ旅を、先に出す",
+    patches: B(DAILY, ["const LONG_WAIT_MS = 60 * 60000;", "const LONG_WAIT_MS = Infinity;"]), red: ["QA-19"]},
+  "as-copy": {why: "素材ごとに書類の全部を写す",
+    patches: B("game/v4/studio", ["for (const key of held)", "for (const key of held.map((k) => (copy(), k)))"]), red: ["QA-20"]},
   "as-late": {why: "期限を過ぎても、前の形の依頼を読む道が残っている",
     patches: {today: "2027-02-01"}, red: ["QA-13"]},
   "as-any": {why: "名指しの依頼を、種類だけで数える",
-    patches: B(DAILY, ["return a.on === d.on && ", "return "]), red: ["QA-1a", "QA-3", "QA-9b"]},
+    patches: B(DAILY, ["return a.on === d.on && ", "return "]), red: ["QA-1a", "QA-3", "QA-9b", "QA-15", "QA-18"]},
 };
 
 const legName = (leg) => {

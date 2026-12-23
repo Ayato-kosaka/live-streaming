@@ -363,7 +363,8 @@ export function realApi4(token: Token): Api4 {
     me: () => withRetry(() => call("/me", { method: "GET" }, token)),
     act: (body) => {
       const op = newOp();
-      return withRetry(() => call("/act", { method: "POST", body: JSON.stringify({ ...body, op }) }, token));
+      /* `named`: 依頼を対象の名前で見せている画面の印。無い操作（前の画面）は、口がデイリーを種類だけで数える（`engine.ts` の `NAMED_MARK4`） */
+      return withRetry(() => call("/act", { method: "POST", body: JSON.stringify({ ...body, op, named: 1 }) }, token));
     },
   };
 }

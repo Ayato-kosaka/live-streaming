@@ -35,6 +35,7 @@ import {
   load,
   makeDb,
   runAll,
+  task4,
 } from "./game_harness.mjs";
 
 build();
@@ -456,8 +457,8 @@ add("GA-5 採集は趣味の経験値を生まず、導入クエストとデイ�
   const g = view(env, s0, c);
   const food = (kind) => `m:${g.points.find((p) => p.kind === kind).food}`;
   s0.daily = {day: env.day.day4(c.now), at: c.now, tasks: [
-    {id: "t0", type: "gather", target: food("pick"), need: 2, n: 0, done: null, op: null},
-    {id: "t1", type: "gather", target: food("shake"), need: 1, n: 0, done: null, op: null}]};
+    task4("gather", food("pick"), {need: 2}),
+    task4("gather", food("shake"), {id: "t1"})]};
   const a = act(env, s0, gather(g.points.find((p) => p.kind === "pick")), c);
   need(a.ok && a.s.daily.tasks[0].n === 1 && a.s.intro.done.pick !== undefined,
     "拾うがデイリー・導入クエストに数えられない");

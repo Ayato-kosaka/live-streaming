@@ -121,7 +121,7 @@ function askedOf(s: Life4, ev: Did4["ev"]): string | undefined {
   const {daily} = DEED4[deed.kind];
   return s.daily?.tasks.find((t) => t.done === null && t.type === daily &&
     (!deed.spot || askOf4(t)?.verb === "pick" === (deed.spot === "pick")) &&
-    askOf4(t))?.target ?? undefined;
+    askOf4(t))?.on ?? undefined;
 }
 
 /**

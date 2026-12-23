@@ -33,6 +33,7 @@ import {
   build,
   load,
   runAll,
+  task4,
 } from "./game_harness.mjs";
 
 build();
@@ -195,7 +196,7 @@ function setFull(s, id, v, at = T0) {
 /** ペットのデイリーを1件置く（その子の、その世話） */
 function petTask(env, s, kind, c = ctx()) {
   s.daily = {day: env.day.day4(c.now), at: c.now,
-    tasks: [{id: "d-pet", type: "pet", target: `p:${P1}:${kind}`, need: 2, n: 0, done: null, op: null}]};
+    tasks: [task4("pet", `p:${P1}:${kind}`, {id: "d-pet", need: 2})]};
   return s;
 }
 

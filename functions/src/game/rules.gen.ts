@@ -1108,7 +1108,7 @@ export const PLOTS: readonly Plot[] = [
     /* 木の帆船の絵が届いて見た日の順で3軒目になったので、はじめの数軒の条件を帆船へ渡し、帆船の条件を受け取った */
     stars: 2,
     needs: [dishNeed("cheese-olive-focaccia", 20), errandNeed("m", 6), cropNeed("tomato", 30)],
-    likes: { food: ["flour", "carrot"], city: ["skopje"], dish: ["assassins-pasta", "olive-margherita"], eat: ["doner", "mekitsa"] },
+    likes: { food: ["flour", "carrot"], city: ["sofia"], dish: ["assassins-pasta", "olive-margherita"], eat: ["doner", "mekitsa"] },
   },
   {
     id: "city-arch",
@@ -1119,7 +1119,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "スコピエの広場で、白い石の大きな門を見上げた日",
     stars: 2,
     needs: [dishNeed("tavce-gravce", 20), errandNeed("l", 4)],
-    likes: { food: ["olive", "potato"], city: ["skopje"], dish: ["raisin-walnut-bread", "chicken-cream-stew"], eat: ["leca-chorba", "sufllaqe"] },
+    likes: { food: ["olive", "potato"], city: ["tirana"], dish: ["raisin-walnut-bread", "chicken-cream-stew"], eat: ["leca-chorba", "sufllaqe"] },
   },
   {
     id: "hill-fortress",
@@ -1141,7 +1141,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "マトカ渓谷の、岩山と紅葉にかこまれた緑の水を見た日",
     stars: 2,
     needs: [dishNeed("olive-margherita", 20), errandNeed("m", 7)],
-    likes: { food: ["tomato", "onion"], city: ["skopje", "belgrade"], dish: ["raisin-walnut-bread", "acqua-pazza"], eat: ["kebapi", "qofte"] },
+    likes: { food: ["tomato", "onion"], city: ["belgrade"], dish: ["raisin-walnut-bread", "acqua-pazza"], eat: ["kebapi", "qofte"] },
   },
   {
     id: "terrace-cafe",
@@ -1163,7 +1163,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "スコピエの広場で、はちみつだけの屋台がずらりと並ぶお祭りを歩いた日",
     stars: 1,
     needs: [dishNeed("raisin-walnut-bread", 15), cropNeed("flour", 30)],
-    likes: { food: ["honey", "potato"], city: ["skopje"], dish: ["raisin-walnut-bread", "olive-margherita"], eat: ["doner", "sufllaqe"] },
+    likes: { food: ["honey", "potato"], city: ["tirana"], dish: ["raisin-walnut-bread", "olive-margherita"], eat: ["doner", "sufllaqe"] },
   },
   {
     id: "spice-market",
@@ -1186,7 +1186,7 @@ export const PLOTS: readonly Plot[] = [
     stars: 2,
     /* お菓子の屋台なのでお菓子。パンにすると早い名所と小麦を取り合い、毎日2回の人の Lv6 が 42日を超える（G-118・0068 の9） */
     needs: [dishNeed("choco-cheesecake", 15), errandNeed("m", 7)],
-    likes: { food: ["flour", "carrot"], city: ["skopje", "tirana"], dish: ["hottarakashi-bread", "choco-cheesecake"], eat: ["bakery", "qofte"] },
+    likes: { food: ["flour", "carrot"], city: ["tirana"], dish: ["hottarakashi-bread", "choco-cheesecake"], eat: ["bakery", "qofte"] },
   },
   {
     id: "yogurt-shop",
@@ -1220,7 +1220,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "ソフィアの街の下にわく温泉を、蛇口から飲んでみた日",
     stars: 2,
     needs: [dishNeed("biryani", 15), errandNeed("l", 12)],
-    likes: { food: ["olive", "paprika"], city: ["sofia", "belgrade"], dish: ["assassins-pasta", "acqua-pazza"], eat: ["mekitsa", "leca-chorba"] },
+    likes: { food: ["olive", "paprika"], city: ["belgrade"], dish: ["assassins-pasta", "acqua-pazza"], eat: ["mekitsa", "leca-chorba"] },
   },
   {
     id: "column-theatre",
@@ -1231,7 +1231,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "ソフィアの国立劇場の、赤い壁と白い柱を見上げた日",
     stars: 3,
     needs: [dishNeed("biryani", 30), errandNeed("l", 5), cropNeed("potato", 55)],
-    likes: { food: ["flour", "potato"], city: ["sofia"], dish: ["raisin-walnut-bread", "ajillo"], eat: ["banitsa", "sufllaqe"] },
+    likes: { food: ["flour", "potato"], city: ["tirana"], dish: ["raisin-walnut-bread", "ajillo"], eat: ["banitsa", "sufllaqe"] },
   },
   {
     id: "xmas-market-big",
@@ -1275,7 +1275,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "ブカレストの光あふれる本屋で、1時間ほど過ごした日",
     stars: 3,
     needs: [dishNeed("chicken-curry", 35), errandNeed("l", 5), cropNeed("onion", 55)],
-    likes: { food: ["flour", "paprika"], city: ["bucharest", "tirana"], dish: ["raisin-walnut-bread", "choco-cheesecake"], eat: ["mekitsa", "kebapi"] },
+    likes: { food: ["flour", "paprika"], city: ["tirana"], dish: ["raisin-walnut-bread", "choco-cheesecake"], eat: ["mekitsa", "kebapi"] },
   },
   {
     id: "ferris-wheel",
@@ -1286,7 +1286,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "国民の館の前のクリスマスマーケットで、フレッドと出会って観覧車に乗った夜",
     stars: 3,
     needs: [dishNeed("chicken-sukiyaki", 55), errandNeed("l", 5), cropNeed("flour", 55)],
-    likes: { food: ["tomato", "onion"], city: ["bucharest"], dish: ["hottarakashi-bread", "chicken-sukiyaki"], eat: ["musaka", "byrek"] },
+    likes: { food: ["tomato", "onion"], city: ["sofia"], dish: ["hottarakashi-bread", "chicken-sukiyaki"], eat: ["musaka", "byrek"] },
   },
   {
     id: "space-capsule",
@@ -1319,7 +1319,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "ベオグラードの石畳の坂道で、食堂とカフェの並ぶ通りを歩いた日",
     stars: 2,
     needs: [dishNeed("raisin-walnut-bread", 25), errandNeed("m", 7), cropNeed("garlic", 30)],
-    likes: { food: ["flour", "garlic"], city: ["belgrade"], dish: ["raisin-walnut-bread", "acqua-pazza"], eat: ["kebapi", "qofte"] },
+    likes: { food: ["flour", "garlic"], city: ["belgrade", "skopje"], dish: ["raisin-walnut-bread", "acqua-pazza"], eat: ["kebapi", "qofte"] },
   },
 ];
 

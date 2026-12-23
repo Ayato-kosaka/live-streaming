@@ -298,7 +298,7 @@ function implDays(env, isle) {
     counts[key.slice(0, key.indexOf(":"))] += e.w;
     plays[key] = (plays[key] ?? 0) + e.w;
   };
-  const roll = (b, e) => env.co.step4(b, sumOf(counts, isle.n, plays), T0 + e.t * 1000);
+  const roll = (b, e) => env.co.step4(b, sumOf(counts, isle.crowd(e.t), plays), T0 + e.t * 1000);
   let b = env.co.bookOf4(null);
   const SIZE = 200;
   for (let i = 0; i < isle.log.length; i += SIZE) {
@@ -306,7 +306,9 @@ function implDays(env, isle) {
     const was = [{...counts}, {...plays}];
     part.forEach(put);
     const next = roll(b, part.at(-1));
-    if (i > 0 && Object.keys(next.open).length === Object.keys(b.open).length) {
+    const steady = isle.crowd(part[0].t) === isle.crowd(part.at(-1).t) &&
+      isle.crowd(isle.log[Math.max(0, i - 1)].t) === isle.crowd(part[0].t);
+    if (i > 0 && steady && Object.keys(next.open).length === Object.keys(b.open).length) {
       b = next;
       continue;
     }
@@ -471,10 +473,10 @@ add("CO-5 段を越えると、コンロ（K-70: 1→2→4→6台）・同時処
   return true;
 });
 
-add("CO-6 試算と同じ遊び（時刻・種類・対象）を実装のまとめに流すと、名所も施設も、開く日が試算と同じになる（5人・1人・200人の島。42日ぶん。K-59・K-60・K-85・超えた分の持ち越し。数値の仕様 BAL-32・BAL-33・BAL-43 の値が、そのまま実装の値になる）", (env) => {
+add("CO-6 試算と同じ遊び（時刻・種類・対象）を実装のまとめに流すと、名所も施設も、開く日が試算と同じになる（5人・1人・200人・途中で20人から3人に減る島。42日ぶん。K-59・K-60・K-85・超えた分の持ち越し。数値の仕様 BAL-32・BAL-33・BAL-43 の値が、そのまま実装の値になる）", (env) => {
   const ids = idMap(env);
   const c = sim();
-  for (const name of ["small", "solo", "large"]) {
+  for (const name of ["small", "solo", "large", "fade"]) {
     const isle = c.isle(name);
     const want = COOP.daysOf(c.k, isle);
     const got = implDays(env, isle);
@@ -484,7 +486,7 @@ add("CO-6 試算と同じ遊び（時刻・種類・対象）を実装のまと�
       need(day === mine || Math.abs(day - mine) < 1e-6, `${name} の ${id}: 実装 ${mine.toFixed(3)}日・試算 ${day.toFixed(3)}日`);
       if (Number.isFinite(day)) hit += 1;
     }
-    need(hit >= 15, `${name} で開いた計画が ${hit} だけ（見張りが壊れている）`);
+    need(hit >= 14, `${name} で開いた計画が ${hit} だけ（見張りが壊れている）`);
   }
   return true;
 });
@@ -768,7 +770,10 @@ const breaks = {
     red: ["CO-6"]},
   "co-carry": {why: "届いた量を超えた分を、次の計画に持ち越さない",
     patches: B("game/v4/coop", "if (carry > 0) {", "if (carry > 0 && false) {"),
-    red: ["CO-5"]},
+    red: ["CO-5", "CO-6"]},
+  "co-ease": {why: "人が減っても、残りを軽くしない（置いたときの人数の量のまま、何十日も止まる）",
+    patches: B("game/v4/coop", "if (!(was > who) || w.n >= w.need)", "if (was || who)"),
+    red: ["CO-6"]},
   "co-lane": {why: "同時処理枠の計画の id を、編集所が読む `lane-` と違う名前にする",
     patches: B("game/v4/catalog", "editSlot: \"lane\",", "editSlot: \"edit\","),
     red: ["CO-5", "CO-6", "CO-7", "CO-16"]},

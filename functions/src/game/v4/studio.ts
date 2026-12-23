@@ -106,35 +106,48 @@ export function isMediaKey4(key: string): boolean {
 }
 
 /**
- * **その料理か名所の素材を、`end` までに仕上げて受け取れるか**（デイリーの編集の依頼。V-G02-5）。編集所に入れて
- * あるか、手元に在っていま入れた素材を、書類の写しで `end` の直前まで進めて見る（本物と同じ `settleEdit`）。
+ * **`end` までに仕上げて受け取れる素材と、その時刻**（デイリーの編集の依頼。V-G02-5）。編集所に入れてある
+ * 素材の全部と、いま手元から1本入れたときの素材。書類の写しを `end` の直前まで本物と同じ `settleEdit` で進めて
+ * 見る。1本足したときに仕上がる時刻はどの素材でも同じなので、写しは素材の数によらず2回まで（前は素材ごとに書類の
+ * 全部を写していて、素材を多く持つ人の返事が4倍遅かった）。
  * @param {Life4} s 書類
- * @param {string} from 元の鍵（`o:<お店の料理>`・`l:<名所>`）
  * @param {World4} world 島の様子
  * @param {number} now いま
  * @param {number} end 時刻
- * @return {boolean} 受け取れれば true
+ * @return {Map<string, number>} 元の鍵（`o:<お店の料理>`・`l:<名所>`）→ 仕上がる時刻
  */
-export function editBy4(
+export function editReady4(
   s: Life4,
-  from: string,
   world: World4,
   now: number,
   end: number,
-): boolean {
-  if (!s.hobbies?.gourmet && !s.hobbies?.photo) return false;
+): Map<string, number> {
+  const out = new Map<string, number>();
+  if (!s.hobbies?.gourmet && !s.hobbies?.photo) return out;
   const lanes = lanesOf(world);
-  const done = (t: Life4) => {
-    settleEdit(t, lanes, end - 1);
-    return editOf(t).done.some((x) => sourceOf4(x.key) === from);
-  };
   const copy = () => JSON.parse(JSON.stringify(s)) as Life4;
-  if (done(copy())) return true;
-  const key = bagEntries4(s, s.island)
-    .map(([k]) => k).find((k) => isMediaKey4(k) && sourceOf4(k) === from);
-  if (!key) return false;
+  const doneOf = (t: Life4) => {
+    settleEdit(t, lanes, end - 1);
+    return editOf(t).done;
+  };
+  const note = (from: string, at: number) =>
+    out.set(from, Math.min(at, out.get(from) ?? Infinity));
+  for (const x of doneOf(copy())) note(sourceOf4(x.key), x.at);
+  const held = bagEntries4(s, s.island).map(([k]) => k)
+    .filter((k) => isMediaKey4(k) && parseMediaKey(k));
+  if (!held.length) return out;
   const t = copy();
-  return !("why" in addEdit(t, [[key, 1]], lanes, now)) && done(t);
+  if ("why" in addEdit(t, [[held[0], 1]], lanes, now)) return out;
+  const n = (list: readonly {key: string}[]) =>
+    list.filter((x) => x.key === held[0]).length;
+  const before = n(editOf(s).done) + n(editOf(s).queue) +
+    n(busyLanes(editOf(s)).map(([, l]) => l));
+  /* 列は先に入れた順なので、足した1本は、同じ鍵の最後に仕上がる */
+  const mine = doneOf(t).filter((x) => x.key === held[0]);
+  if (mine.length <= before) return out;
+  const at = Math.max(...mine.map((x) => x.at));
+  for (const key of held) note(sourceOf4(key), at);
+  return out;
 }
 
 /**

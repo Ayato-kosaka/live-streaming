@@ -28,7 +28,7 @@ import {randomInt} from "crypto";
 import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
 import type {GameDeps, GameReq, GameRes} from "../http";
-import {parseAct4} from "./engine";
+import {NAMED_MARK4, parseAct4} from "./engine";
 import {K} from "./k.gen";
 import {REG4} from "./parts";
 import {
@@ -38,6 +38,7 @@ import {
   serve4,
   type Who4,
 } from "./serve";
+import {isObj} from "./shape";
 import {type Db} from "./store";
 
 /**
@@ -182,6 +183,7 @@ export async function handleV4(
     world,
     route,
     act: parsed,
+    byKind: isAct && !(isObj(q.body) && q.body[NAMED_MARK4] === 1),
     card,
   }, REG4);
   if (!("me" in out)) {

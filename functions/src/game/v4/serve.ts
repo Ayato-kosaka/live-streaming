@@ -36,6 +36,7 @@ import {landmark4} from "./catalog";
 import {CHAPTER4, awayOf4, pastIslands4} from "./chapter";
 import {stoveTierOf, stovesOpen} from "./cook";
 import {
+  ROLL_MS4,
   addShard4,
   bookChanged4,
   bookData4,
@@ -208,8 +209,6 @@ export async function readWorld(
 
 /** 数え札の数（いまの島と同じ10枚。同じ1枚に集まると書き込みが詰まる） */
 export const SHARDS4 = 10;
-/** 数え札のまとめの間（いまの G-93） */
-export const ROLL_MS4 = 60_000;
 
 /**
  * 行き先の島の書類の道。切り替えの前の試しは試しの入れ物の下（VM-38）。
@@ -369,6 +368,8 @@ export type Job4 = {
   route: "trial" | "live";
   /** 操作（`me` のときは null） */
   act: {act: Act4; def: AnyOp4} | null;
+  /** 前の画面からの操作か（`Ctx4.byKind`） */
+  byKind?: boolean;
   /**
    * 訪ねている前の章の島（`placeJob4` が書類の `away` から決める。いまの章の島なら null。
    * 無ければ null と同じ）。取引の中で書類の `away` と突き合わせる
@@ -677,7 +678,7 @@ async function once4(db: Db, job: Job4, reg: Reg4): Promise<Once4> {
     if (awayOf4(raw?.away) !== (job.visit ?? null)) return {route: "moved"};
     const c0: Ctx4 = {uid: job.uid, now: job.now, world: job.world,
       seed: job.seed, op: job.act?.act.op ?? "", place: route,
-      ads: adsOn4(route), card: !!job.card};
+      ads: adsOn4(route), card: !!job.card, byKind: job.byKind === true};
     const reads = job.act?.def.reads?.(job.act.act.body, c0) ?? [];
     const c: Ctx4 = reads.length ?
       {...c0, side: await readSide(db, tx, route, reads, job.now, job.uid)} :

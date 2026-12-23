@@ -157,7 +157,9 @@ function roll(env, raw, shards, now) {
 function oldRoll(env, raw, shards, now) {
   const prev = env.co.bookOf4(raw);
   const sum = env.co.sumShards4(shards, now);
-  const fac = env.co.step4({...prev, works: {}, seen: null}, sum, now, ISL);
+  /* 前の版は、人が減っても量を軽くしない（軽くしたときの人数の控えを0にすると、いまの版も軽くしない） */
+  const held = Object.fromEntries(Object.keys(prev.people).map((id) => [id, 0]));
+  const fac = env.co.step4({...prev, works: {}, seen: null, crowd: held}, sum, now, ISL);
   const marks = new Set(env.rules.PLOTS.map((p) => p.id));
   const pick = (a, b) => ({...Object.fromEntries(Object.entries(a).filter(([id]) => !marks.has(id))),
     ...Object.fromEntries(Object.entries(b).filter(([id]) => marks.has(id)))});
@@ -288,7 +290,7 @@ function specRows(env) {
     step: Number(c[6])}));
 }
 
-add("QA-6 名所の表（`PLOTS` の `likes`）が、仕様の表20-1 と1行ずつ同じで、表の決まり①〜⑤を守る（続く4軒の窓の全部。V-F01-5）", (env) => {
+add("QA-6 名所の表（`PLOTS` の `likes`）が、仕様の表20-1 と1行ずつ同じで、表の決まり①〜⑥を守る（続く4軒の窓の全部。V-F01-5）", (env) => {
   const spec = specRows(env);
   const order = env.rules.plotOrder().map((p) => p.id);
   must(same(spec.map((r) => r.id), order), "仕様の表20-1 の並びが、名所の並びと違う");
@@ -312,6 +314,10 @@ add("QA-6 名所の表（`PLOTS` の `likes`）が、仕様の表20-1 と1行ず
     const win = order.slice(i, i + 4).map(of);
     const self = new Set(win.flatMap((q) => q.dish).filter((d) => SELF.includes(d)));
     const easy = new Set(win.flatMap((q) => q.food).filter((f) => EASY.includes(f)));
+    const times = {};
+    for (const k of win.flatMap((q) => ["food", "city", "dish", "eat"].flatMap((f) => q[f]))) times[k] = (times[k] ?? 0) + 1;
+    for (const [k, n] of Object.entries(times)) must(n <= 2, `⑥ ${i + 1}軒目からの4軒のうち${n}軒に、同じ ${k} が効く`);
+    must(win.some((q) => q.city.some((c) => ["tirana", "skopje"].includes(c))), `⑥ ${i + 1}軒目からの4軒に、はじめから行ける街が無い`);
     must(self.has(SELF[0]) && self.size >= 2 && easy.size >= 3, `③ ${i + 1}軒目からの4軒で、はじめから効くものが足りない`);
   }
   const used = new Set(order.flatMap((id) => env.cat.likesOf4(id).keys));
@@ -407,7 +413,7 @@ add("QA-8a 切り替えの1回目のまとめで、建ち済み0軒〜全部 × 
   return true;
 });
 
-add("QA-8b 前の版と新しい版が交じり、いったん前の版へ戻しても、開いたもの・割合・数えが1度も減らず、新しい版だけのあいだは、増えた点が遊びの点の合計とぴったり同じ（置いた量は動かない。でたらめな並び 60本 × 70回。V-F01-6）", (env) => {
+add("QA-8b 前の版と新しい版が交じり、いったん前の版へ戻しても、開いたもの・割合・数えが1度も減らず、新しい版だけのあいだは、増えた点が遊びの点の合計とぴったり同じ（置いた量は、人が減って軽くなるときのほか動かない。でたらめな並び 60本 × 70回。V-F01-6）", (env) => {
   const deeds = allDeeds(env);
   const order = env.ch.islandPlots4(ISL).map((p) => p.id);
   const tolerance = 1e-6;
@@ -445,10 +451,12 @@ add("QA-8b 前の版と新しい版が交じり、いったん前の版へ戻し
       }
       if (useNew && lastNew && raw) {
         const gained = grown(was, shards);
+        const fewer = active(shards, now) < Math.max(...Object.values(raw.crowd));
         for (const [id, w] of Object.entries(raw.works)) {
           const nw = next.works[id];
           if (!nw) continue;
-          must(nw.need === w.need, `${id} の量が動いた`);
+          /* 量が動くのは、直近7日に遊んだ人が減ったときに軽くなるだけ */
+          must(nw.need === w.need || (fewer && nw.need < w.need), `${id} の量が ${w.need} から ${nw.need} に動いた`);
           const add = gained.reduce((a, [d, n]) => a + n * points(env, id, d), 0);
           must(nw.n - w.n === add, `${run}本目 ${r}回目 ${id}: 点が ${nw.n - w.n} 増えた（遊びの点の合計は ${add}）`);
           checked += 1;
@@ -462,6 +470,62 @@ add("QA-8b 前の版と新しい版が交じり、いったん前の版へ戻し
     }
   }
   must(checked > 1000, `点の合計を比べたのが ${checked} 回だけ（見張りが壊れている）`);
+  return true;
+});
+
+/** 直近7日に遊んだ人数 */
+const active = (shards, now) => new Set(shards.flatMap((s) => Object.entries(s.active).filter(([, t]) => t >= now - 7 * DAY).map(([u]) => u))).size;
+
+add("QA-8c 人が減った島: 建設中の名所も施設も、残りだけがいまの人数の比で軽くなる（20→3・7→2・200→1・7→7・3→20人 × 建ち済み0軒〜全部 × 進み 0・50・99%）。割合は減らず、増えても重くならず、減って戻ってまた減っても二度は軽くならない。前の版の式で読んでも割合が同じ（V-F01-4）", (env) => {
+  const order = env.ch.islandPlots4(ISL).map((p) => p.id);
+  const crowd = (n, now) => {
+    const shards = newShards();
+    for (let u = 0; u < n; u++) shards[u % 10].active[`u${u}`] = now;
+    shards[3].counts = {cook: 500, trip: 80, dine: 40, shot: 30, gather: 901, edit: 20};
+    return shards;
+  };
+  /* 施設の残り（前の版の式と同じ、K-60 の基準 × 人数） */
+  const rest = (raw) => {
+    const b = env.co.bookOf4(raw);
+    return Object.fromEntries(env.cat.projects4().filter((p) => p.kind !== "landmark" && b.base[p.id] && b.open[p.id] === undefined)
+      .map((p) => [p.id, {n: env.cat.progress4(p, b.counts, b.base[p.id]), need: env.cat.goal4(p, b.people[p.id])}]));
+  };
+  let eased = 0;
+  for (let built = 0; built <= order.length; built++) {
+    for (const [from, to] of [[20, 3], [7, 2], [200, 1], [7, 7], [3, 20]]) {
+      for (const part of [0, 0.5, 0.99]) {
+        const label = `建ち済み${built}・${from}→${to}人・進み${part}`;
+        const counts = crowd(1, T0)[3].counts;
+        const raw = {island: ISL, v: 4, first: T0 - DAY, counts, open: Object.fromEntries(order.slice(0, built).map((x, i) => [x, 100 + i])), base: {}, people: {}};
+        const add = (p) => {
+          raw.people[p.id] = from;
+          const kind = {tripSlot: "trip", stove: "cook", editSlot: "edit"}[p.kind] ?? "cook";
+          raw.base[p.id] = {...counts, [kind]: counts[kind] - part * env.cat.goal4(p, from)};
+        };
+        if (order[built]) add(env.cat.landmark4(order[built]));
+        for (const kind of env.co.FACILITY_KINDS4) add(env.cat.projects4().filter((p) => p.kind === kind).sort((a, b) => a.tier - b.tier)[0]);
+        const a = roll(env, raw, crowd(from, T0), T0);
+        const b = roll(env, a, crowd(to, T0 + H), T0 + H);
+        const why = lost(a, b, newRatios(env, a), newRatios(env, b));
+        must(!why, `${label}: ${why}`);
+        const rows = [[a.works, b.works], [rest(a), rest(b)]];
+        for (const [x, y] of rows) {
+          for (const [id, w] of Object.entries(x)) {
+            const now = y[id];
+            if (!now) continue;
+            const want = to < from ? (w.need - w.n) * to / from : w.need - w.n;
+            must(Math.abs(now.need - now.n - want) <= 1 && now.n >= w.n - 1e-9, `${label}: ${id} の残りが ${w.need - w.n} から ${now.need - now.n}（${want} のはず）`);
+            eased += to < from ? 1 : 0;
+          }
+        }
+        must(!lost(b, b, newRatios(env, b), oldRatios(env, b), 1e-6), `${label}: 前の版の式で読むと、割合が違う`);
+        /* 戻って、また減る */
+        const c = roll(env, roll(env, b, crowd(from, T0 + 2 * H), T0 + 2 * H), crowd(to, T0 + 3 * H), T0 + 3 * H);
+        must(same(c.works, b.works) && same(rest(c), rest(b)), `${label}: 人が戻ってまた減ったら、量が動いた`);
+      }
+    }
+  }
+  must(eased > 1000, `軽くなった組が ${eased} だけ`);
   return true;
 });
 
@@ -568,13 +632,19 @@ const breaks = {
     patches: B("game/v4/coop", "if (!d || add <= 0)", "if (!d || d.on === null || add <= 0)"), red: ["QA-7", "QA-8b"]},
   "qs-mirror": {why: "前の版へ戻す備え（`base` の書き直し）を外す",
     patches: B("game/v4/coop", "for (const w of building())\n        mirror4(out, w);", "for (const w of building())\n        (out.base)[w.plot.id] ?? (out.base[w.plot.id] = Object.assign({}, out.counts));"),
-    red: ["QA-8a", "QA-8b"]},
+    red: ["QA-8a", "QA-8b", "QA-8c"]},
   "qs-old": {why: "前の版が最後にまとめたとき、そこで見えていた割合まで上げない",
     patches: B("game/v4/coop", "if (prev.seen && rolledByOld4(prev.counts, prev.seen)) {", "if (false) {"), red: ["QA-8b"]},
   "qs-seen": {why: "島の書類に、どこまで入れたか（`seen`）を書き忘れる",
     patches: B("game/v4/coop", "if (k === \"seen\" && b.seen === null)", "if (k === \"seen\")"), red: ["QA-7", "QA-8b"]},
   "qs-three": {why: "同時に置く数を3軒にする",
     patches: B("game/v4/coop", "on.length < k85.parallel;", "on.length < 3;"), red: ["QA-8a", "QA-8b"]},
+  "qs-heavy": {why: "人が減っても、前の人数の量のまま背負わせる",
+    patches: B("game/v4/coop", "if (!(was > who) || w.n >= w.need)", "if (true)"), red: ["QA-8c"]},
+  "qs-twice": {why: "軽くした人数を控えない（まとめるたびに、また軽くなる）",
+    patches: B("game/v4/coop", "works[id] = { n: w.n, need: ease4(w, was, who) };\n        out.crowd[id] = who;", "works[id] = { n: w.n, need: ease4(w, was, who) };"), red: ["QA-8c"]},
+  "qs-city": {why: "続く4軒のうち3軒に、同じ街を効かせる",
+    patches: B("game/rules.gen", "city: [\"sofia\"], dish: [\"assassins-pasta\"", "city: [\"skopje\"], dish: [\"assassins-pasta\""), red: ["QA-6"]},
   "qs-shot": {why: "効く撮影を、4軒前でなく1軒前にする（まだ建っていない名所を頼む）",
     patches: B("game/v4/catalog", "order[Math.max(0, i - SHOT_BACK)]", "order[Math.max(0, i - 1)]"), red: ["QA-5", "QA-6", "QA-8b", "QA-11"]},
 };

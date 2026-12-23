@@ -728,20 +728,20 @@ export const CHECKS = [
   {
     id: "BAL-43", axis: "共同クエスト", letter: "k",
     title: "名所が止まらず、後の名所ほど重い",
-    persona: "7人（1日5分×3回 2人・30分 3人・2時間 1人・受け取りだけ 1人）と、1人（30分）・30人・200人",
+    persona: "7人（1日5分×3回 2人・30分 3人・2時間 1人・受け取りだけ 1人）と、1人（30分）・30人・200人・はじめの7日だけ20人で、あとは3人の島",
     metric: "8軒目が建つ日・次の名所が建つまでの最長・レシピも店の料理も撮れる名所も持たない島で全部が建つか",
-    pass: "7人の8軒目 24〜33日・ほかは 35日以内。間の最長 14日以内（どの型も）。止まる名所 0軒",
+    pass: "7人の8軒目 24〜33日・ほかは 35日以内（人が減る島は、減ってからの速さなので8軒目を見ない）。間の最長 14日以内（どの型も。人が減る島も）。止まる名所 0軒",
     basis: "#1905「7人見積もりで30日くらい」・V-F01-4（あやと 2026-12-23。決定の記録 0126）。7人の混ざり方は K-60 と同じ",
     ks: ["K-59", "K-85"],
     measure(ctx) {
-      const isles = ["seven", "solo", "thirty", "large"].map((name) => ({ name, b: ctx.isle(name) }));
-      const eighth = isles.map((x) => ({ name: x.name, day: (x.b.marks[7]?.at ?? Infinity) / DAY }));
+      const isles = ["seven", "solo", "thirty", "large", "fade"].map((name) => ({ name, b: ctx.isle(name) }));
+      const eighth = isles.filter((x) => x.name !== "fade").map((x) => ({ name: x.name, day: (x.b.marks[7]?.at ?? Infinity) / DAY }));
       const gap = Math.max(...isles.map((x) => longestGap(x.b, ISLE_DAYS)));
       /* 効くものを1つもしない島（1種類の遊びだけ）でも、全部が建つか */
       const stuck = Math.max(...Object.keys(v(ctx.k, "K-85").unit).filter((x) => x !== "pet").map((kind) =>
         LANDMARKS.length - build(ctx.k, Array.from({ length: 80 }, (_, i) => ({ t: i, k: kind, id: "-", w: 1e4 })), 1).marks.length));
       const label = { seven: "7人", solo: "1人", thirty: "30人", large: "200人" };
-      return { value: `8軒目 ${eighth.map((x) => `${label[x.name]} ${x.day.toFixed(1)}日`).join("・")}／間の最長 ${gap.toFixed(1)}日／止まる名所 ${stuck}軒`,
+      return { value: `8軒目 ${eighth.map((x) => `${label[x.name]} ${x.day.toFixed(1)}日`).join("・")}／間の最長 ${gap.toFixed(1)}日（20人→3人の島 ${longestGap(isles.at(-1).b, ISLE_DAYS).toFixed(1)}日）／止まる名所 ${stuck}軒`,
         ok: eighth[0].day >= 24 && eighth[0].day <= 33 && eighth.every((x) => x.day <= 35) && gap <= 14 && stuck === 0 };
     },
   },

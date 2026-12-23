@@ -425,13 +425,26 @@ export const sumOf = (counts, active = 1, plays = {}) => {
 /** デイリーの型 → その依頼を進める行動（採集はどちらでも同じ `gather` に数える） */
 const DAILY_EV = {gather: "pick", trip: "receiveTrip", cook: "cook", dine: "dine", photo: "photo", edit: "receiveEdit", pet: "petCare"};
 
+/** 島で揺する・掘る食材（ほかは拾う。`gather.ts` の表を写さず、ここで別に書く） */
+const SHAKE_FOODS = ["m:olive", "m:potato", "m:carrot", "m:onion", "m:garlic"];
+/**
+ * 名指しのデイリー1件の書類の形（`shape.ts` の `DailyTask4`）。**見本の依頼は、必ずこれで作る**（`on` と `target` の
+ * 分けかたが1か所で変えられる）。
+ * @param {string} type 依頼の型
+ * @param {string} on 対象の鍵（ペットは `p:<子>:<世話>`）
+ * @param {object} over 上書き（番号・量など）
+ * @return {object} 1件
+ */
+export const task4 = (type, on, over = {}) => ({id: "t0", type,
+  target: type === "gather" ? SHAKE_FOODS.includes(on) ? "shake" : "pick" : null, on, need: 1, n: 0, done: null, op: null, ...over});
+
 /**
  * デイリーの1件を1つ進める行動。
  * @param {object} t 依頼（`daily.tasks` の1件）
  * @return {object} 行動
  */
 export function didFor(t) {
-  const [, on, care] = /^(\w:[^:]+)(?::(\w+))?$/.exec(t.target) ?? blind(`依頼の対象が読めない: ${t.target}`);
+  const [, on, care] = /^(\w:[^:]+)(?::(\w+))?$/.exec(t.on) ?? blind(`依頼の対象が読めない: ${t.on}`);
   return {...didOf(DAILY_EV[t.type], on), ...(care ? {care} : {})};
 }
 

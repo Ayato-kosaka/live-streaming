@@ -239,32 +239,31 @@ export function freeSlot(s: Life4, slots: number): string | null {
 }
 
 /**
- * **その街の荷物を、`end` までに受け取れるか**（デイリーの旅の依頼。V-G02-5）: もう向かっている（帰っている）
- * 旅の荷物が届くか、空いた旅枠からいま出て、届いている乗り物のどれかで間に合うか。
+ * **その街の荷物を受け取れる、いちばん早い時刻**（デイリーの旅の依頼。V-G02-5）: もう向かっている（帰っている）
+ * 旅の荷物が届く時刻か、空いた旅枠からいま、届いている乗り物のうちいちばん早いもので出たときに届く時刻。
  * @param {Life4} s 書類
  * @param {string} id 都市
  * @param {number} slots 旅枠の数
  * @param {number} now いま
- * @param {number} end 時刻
- * @return {boolean} 受け取れれば true
+ * @return {number} 時刻（受け取れなければ Infinity）
  */
-export function tripBy4(
+export function tripReady4(
   s: Life4,
   id: string,
   slots: number,
   now: number,
-  end: number,
-): boolean {
-  if (!s.hobbies?.travel) return false;
-  const trips = Object.values(isObj(s.trips) ? s.trips : {});
-  if (trips.some((t) => isObj(t) && t.city === id && t.endsAt < end)) {
-    return true;
-  }
+): number {
+  if (!s.hobbies?.travel) return Infinity;
+  const at = Object.values(isObj(s.trips) ? s.trips : {})
+    .filter((t) => isObj(t) && t.city === id).map((t) => t.endsAt);
   const i = CITIES4.findIndex((c) => c.id === id);
   const lv = hobbyLevel4(s, "travel");
-  return i >= 0 && cityOwned4(s, id) && lv >= cityLevel(i) &&
-    freeSlot(s, slots) !== null &&
-    RIDES4.some((r) => lv >= rideLevel(r) && now + tripMs4(s, r) < end);
+  if (i >= 0 && cityOwned4(s, id) && lv >= cityLevel(i) &&
+    freeSlot(s, slots) !== null) {
+    at.push(...RIDES4.filter((r) => lv >= rideLevel(r))
+      .map((r) => now + tripMs4(s, r)));
+  }
+  return Math.min(Infinity, ...at);
 }
 
 /* ======================================================= 山札 */

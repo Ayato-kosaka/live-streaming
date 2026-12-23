@@ -39,6 +39,7 @@ import {
   makeDb,
   ownAll,
   runAll,
+  task4,
 } from "./game_harness.mjs";
 
 build();
@@ -900,15 +901,14 @@ add("DL-2 日の区切りは日本時間の K-76 時（0時。島の記録と同
 function withTasks(env, tasks) {
   const s = env.en.fresh4(ME, T0);
   s.intro = {done: Object.fromEntries(env.K["K-77"].map((x) => [x.ev, T0])), seen: {}};
-  s.daily = {day: env.day.day4(T0), at: T0, tasks: tasks.map((t, i) => ({
-    id: `d${i}`, target: null, n: 0, done: null, op: null, ...t}))};
+  s.daily = {day: env.day.day4(T0), at: T0, tasks: tasks.map((t, i) => ({...t, id: `d${i}`}))};
   return s;
 }
 
 add("DL-5 1つの行動は並びの上の1件だけに数え、達成した取引の中で K-06 を1回だけ付ける", (env) => {
   const r6 = env.K["K-06"];
-  let s = withTasks(env, [{type: "gather", target: "m:tomato", need: 2},
-    {type: "gather", target: "m:tomato", need: 3}, {type: "trip", target: "t:tirana", need: 1}]);
+  let s = withTasks(env, [task4("gather", "m:tomato", {need: 2}),
+    task4("gather", "m:tomato", {need: 3}), task4("trip", "t:tirana", {need: 1})]);
   const c0 = s.coins;
   const x0 = s.residentXp;
   s = drive(env, s, [ev("pick")]);
@@ -928,7 +928,7 @@ add("DL-5 1つの行動は並びの上の1件だけに数え、達成した取�
 });
 
 add("DL-6 持ち越さない・罰が無い（終えなかった依頼は次の日に消え、コインも経験値も減らない）", (env) => {
-  let s = withTasks(env, [{type: "gather", target: "m:tomato", need: 3}]);
+  let s = withTasks(env, [task4("gather", "m:tomato", {need: 3})]);
   s = drive(env, s, [ev("pick")]);
   const c0 = s.coins;
   const x0 = s.residentXp;
@@ -1149,7 +1149,7 @@ add("OP-4 部品と操作の名前が重なったら読み込みで落ちる（�
 });
 
 add("OP-5 画面に返す形に、種・操作の控え・デイリーの操作の番号を出さない", (env) => {
-  const s = drive(env, withTasks(env, [{type: "gather", target: "m:tomato", need: 1}]), [ev("pick")]);
+  const s = drive(env, withTasks(env, [task4("gather", "m:tomato", {need: 1})]), [ev("pick")]);
   const v = JSON.stringify(env.en.view4(s, ctx(), env.reg));
   need(s.daily.tasks[0].op && !v.includes(s.daily.tasks[0].op), "デイリーの操作の番号を返した");
   need(!/"ops"|"seed"|"op"/.test(v), "操作の控え・種を返した");

@@ -6,10 +6,10 @@
  *   （`did.ts` の `Did4`）を `tallyOf4` に通し、口（`serve.ts`）が同じ取引で数え札に足す。各段の操作の中身は
  *   変えない。届ける（納品する）操作は置かない。試しだけの操作・断った操作・同じ番号の2度目は数えない
  * - 島の書類（`gameIsland/{島}`。切り替えの前の試しは `gameTrial/island/gameIsland/{島}`）の
- *   `counts`・`open`・`base`・`people` を、数え札のまとめ（`step4`）が進める。計画は種類（名所・旅枠・
+ *   `counts`・`open`・`base`・`people` を、数え札のまとめ（`step4`）が進める。施設の計画は種類（旅枠・
  *   コンロ・同時処理枠）ごとに1つずつ順に始まり（いまの G-120）、条件の量は K-60 の基準 × 人数^K-59
  *   （`catalog.ts` の `goal4`）。人数は、その計画が始まったときの直近 `QUEST.activeDays` 日に遊んだ人数
- *   （いまの G-34）で、あとで人が増減しても変えない
+ *   （いまの G-34）。**あとで人が減ったら、残りだけをいまの人数の分まで軽くする**（`ease4`）。増えても重くしない
  * - 開いた施設と名所は閉じない（V-F02-3。`open` に一度書いた時刻は動かさない）。開いたものは島の全員が
  *   自分の分として使う（V-F02-2。島の様子 `World4` の数として読むだけで、人ごとの枠を島に持たない）
  * - 施設の、届いた量を超えた分は、同じ種類の次の計画に持ち越す（試算の `coopDays` と同じ、はじめから
@@ -114,7 +114,10 @@ function numMap(v: unknown): Record<string, number> {
 
 /* ======================================================= 島の書類 */
 
-/** 建設中の名所1軒の点と、建つ量（どちらも整数。`need` は置いたときに決めて動かさない） */
+/**
+ * 建設中の名所1軒の点と、建つ量（どちらも整数。`need` は置いたときに決め、人が減ったときだけ
+ * `ease4` で軽くする）
+ */
 export type Work4 = {n: number; need: number};
 
 /** 島の書類のうち、共同クエストが読み書きするもの（表1-6） */
@@ -122,7 +125,10 @@ export type Book4 = {
   counts: Record<Count4, number>;
   open: Record<string, number>;
   base: Record<string, Record<string, number>>;
+  /** 量のもとの人数（施設は、軽くした量を K-60 の基準で割った端数も持つ） */
   people: Record<string, number>;
+  /** 量を最後に決めた・軽くしたときの人数（無ければ `people`。`ease4`） */
+  crowd: Record<string, number>;
   first: number | null;
   /** 建設中の名所 */
   works: Record<string, Work4>;
@@ -176,6 +182,7 @@ const FIELDS4: {readonly [K in keyof Book4]: (v: unknown) => Book4[K]} = {
   open: numMap,
   base: (v) => mapOf(v, (x) => isObj(x) ? numMap(x) : null),
   people: numMap,
+  crowd: numMap,
   first: numOf,
   works: (v) => mapOf(v, (x) => {
     const n = isObj(x) ? numOf(x.n) : null;
@@ -273,6 +280,9 @@ function kindSums4(
 
 /* ======================================================= 進める */
 
+/** 数え札をまとめる間（いまの G-93。島の様子は、口ごとにこの長さまで古い） */
+export const ROLL_MS4 = 60_000;
+
 /** 施設の種類（名所のほか。表の順に進める） */
 export const FACILITY_KINDS4 = ["tripSlot", "stove", "editSlot"] as const;
 
@@ -288,6 +298,20 @@ export function nextOf4(
 ): Project4 | null {
   return projects4().filter((p) => p.kind === kind && open[p.id] === undefined)
     .sort((x, y) => x.tier - y.tier)[0] ?? null;
+}
+
+/**
+ * **人が減った島の、残りの量**（V-F01-4）。量は始めたときの人数で決まるので、そのままだと、人が減った島は
+ * 前の人数の量を少ない人で背負い、何十日も止まる。残りだけを人数の比で軽くする。入った分（`n`）には
+ * 触らないので、進みの割合は下がらない。人が増えても重くしない。
+ * @param {Work4} w いまの点と量
+ * @param {number} was その量を決めたときの人数
+ * @param {number} who いまの人数
+ * @return {number} 建つ・開く量
+ */
+export function ease4(w: Work4, was: number, who: number): number {
+  if (!(was > who) || w.n >= w.need) return w.need;
+  return up4(w.n + (w.need - w.n) * who / was);
 }
 
 /** 名所の点の1（遊び1回の点 K-85。採集とペットの世話は割り切れるように、これより小さい） */
@@ -356,8 +380,8 @@ function plotsOf(island: string | undefined): Plot[] {
  * **数え札のまとめで、共同クエストを進める**（純粋な関数。`now` が開いた時刻と始まった時刻になる）。
  *
  * 1. 島で最初の数えが入ったまとめを `first` にする。それまでは何も始めない（G-35 と同じ）
- * 2. 種類ごとに次の1つを始める（`base` にそのときの数え・`people` にそのときの人数。一度書いたら
- *    変えない）。島が始まったまとめで始める計画は、0 から数える（島の数えは、はじめから全部が島の遊び）
+ * 2. 種類ごとに次の1つを始める（`base` にそのときの数え・`people` にそのときの人数。あとで動かすのは、
+ *    人が減って残りを軽くするとき〈`ease4`〉だけ）。島が始まったまとめで始める計画は、0 から数える（島の数えは、はじめから全部が島の遊び）
  * 3. 届いたら `open` に時刻を書き、超えた分を次の計画に持ち越す（1回のまとめで何段でも開く）
  * 4. 名所は `stepPlots4`（4軒を同時に進める）。`island` を渡せば、その章の島で見た予定地だけを置く
  *    （`chapter.ts` の `islandPlots4`。前の章の名所を次の章の島に出さない。V-G04-4）
@@ -377,10 +401,11 @@ export function step4(
   const base: Record<string, Record<string, number>> = {};
   for (const [id, b] of Object.entries(prev.base)) base[id] = {...b};
   const people = {...prev.people};
+  const crowd = {...prev.crowd};
   const counts = {...sum.counts};
   const any = COUNTS4.some((k) => counts[k] > 0);
   const first = prev.first ?? (any ? now : null);
-  const out: Book4 = {counts, open, base, people, first,
+  const out: Book4 = {counts, open, base, people, crowd, first,
     works: {...prev.works}, seen: prev.seen};
   if (first === null) return out;
   const fresh = prev.first === null;
@@ -397,6 +422,19 @@ export function step4(
     }
     base[p.id] = b;
     people[p.id] = who;
+    crowd[p.id] = who;
+  };
+  /* 人が減っていれば、残りを軽くする（量は「K-60 の基準 × `people`」で読むので、`people` を直す） */
+  const ease = (p: Project4) => {
+    const was = crowd[p.id] ?? people[p.id] ?? who;
+    if (was <= who) return;
+    const need = goal4(p, people[p.id] ?? who);
+    const to = ease4({n: progress4(p, counts, base[p.id] ?? {}), need},
+      was, who);
+    /* 半分引くのは、割って掛け戻した端数で、切り上げが1つ増えないようにするため */
+    people[p.id] = Math.min(people[p.id] ?? who,
+      Math.pow((to - 0.5) / p.base, 1 / K["K-59"].alpha));
+    crowd[p.id] = who;
   };
   /* 届いていれば開いて、超えた分を返す（届いていなければ null） */
   const reach = (p: Project4): number | null => {
@@ -413,6 +451,7 @@ export function step4(
       const p = nextOf4(kind, open);
       if (!p) break;
       start(p, carry);
+      ease(p);
       const left = reach(p);
       if (left === null) break;
       carry = left;
@@ -434,8 +473,9 @@ export function step4(
  * 5. 前の形で建設中だった軒を引き継ぐ（`adopt4`）
  * 6. 前の版が最後にまとめていたら（前の版は `seen` を進めない）、そのとき画面に見えていた割合まで
  *    上げる。足さずに大きいほうを取る（足すと、同じ遊びが二重に入る）
- * 7. 届いた軒を開き、超えた分を次に置く1軒に回して、4軒になるまで置く。届かなくなるまで繰り返す
- * 8. 前の版へ戻しても同じ割合で読めるように、`base` を書き直す（`mirror4`）
+ * 7. 置いたときより人が減っていれば、残りを軽くする（`ease4`）
+ * 8. 届いた軒を開き、超えた分を次に置く1軒に回して、4軒になるまで置く。届かなくなるまで繰り返す
+ * 9. 前の版へ戻しても同じ割合で読めるように、`base` を書き直す（`mirror4`）
  * @param {Book4} prev いままでの島の書類
  * @param {Sum4} sum 数え札を足し合わせたもの
  * @param {Book4} out 次の島の書類（書き換える）
@@ -467,6 +507,7 @@ function stepPlots4(
       const step = k85.step[Math.min(at, k85.step.length - 1)];
       works[order[at].id] = {n: carry, need: left + POINT * step * who};
       out.people[order[at].id] = who;
+      out.crowd[order[at].id] = who;
       carry = 0;
     }
   };
@@ -502,6 +543,14 @@ function stepPlots4(
       works[p.id] = {n: Math.max(w.n,
         up4(Math.min(1, old.n / old.need) * w.need)), need: w.need};
     }
+  }
+
+  for (const w of building()) {
+    const {id} = w.plot;
+    const was = out.crowd[id] ?? out.people[id] ?? who;
+    if (was <= who) continue;
+    works[id] = {n: w.n, need: ease4(w, was, who)};
+    out.crowd[id] = who;
   }
 
   for (let guard = 0; guard < 256; guard++) {

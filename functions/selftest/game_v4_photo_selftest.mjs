@@ -38,6 +38,7 @@ import {
   makeDb,
   runAll,
   ownAll,
+  task4,
 } from "./game_harness.mjs";
 
 build();
@@ -813,7 +814,7 @@ add("EV-1 行動 photo は写真を得た撮影のときだけ1度（デイリ�
   const c = ctx({seed: 170});
   const s0 = quiet(env, c);
   s0.daily = {day: env.day.day4(c.now), at: c.now, tasks: [
-    {id: "t0", type: "photo", target: `l:${env.ph.landmarks4()[0].plot.id}`, need: 2, n: 0, done: null, op: null}]};
+    task4("photo", `l:${env.ph.landmarks4()[0].plot.id}`, {need: 2})]};
   const a = act(env, s0, {type: "photo.start"}, c);
   need(a.ok && a.s.daily.tasks[0].n === 0, "始めただけでデイリーが動いた");
   const miss = round(env, s0, c, [b[0] + 80, b[0] + 80, b[0] + 80]);

@@ -224,11 +224,16 @@ export type DailyTask4 = {
   id: string;
   type: string;
   /**
-   * 対象の鍵（`m:tomato`・`t:skopje`・`d:…`・`o:…`・`l:…`。ペットは
-   * `p:<子>:<世話>`）。2026-12-23 より前に作った依頼だけ、種類の別（`pick`・
-   * `shake`）か null（決定の記録 0126。`daily.ts` の `hitTask4` が読む）
+   * 種類の別（採集は `pick`・`shake`、ほかは null）。**対象はここに書かない**（`on` に書く）。前の版の口は
+   * この欄で進みを数えるので、前の版へ戻した日も、作った依頼がそのまま進む（V-F01-6）
    */
   target: string | null;
+  /**
+   * 名指しした対象の鍵（`m:tomato`・`t:skopje`・`d:…`・`o:…`・`l:…`。ペットは
+   * `p:<子>:<世話>`）。2026-12-23 より前に作った依頼には無い（決定の記録 0126。
+   * 読むのは `daily.ts` の `askOf4` だけ）
+   */
+  on?: string;
   need: number;
   n: number;
   done: number | null;
@@ -321,6 +326,8 @@ export type Life4 = {
     day: string;
     at: number;
     tasks: DailyTask4[];
+    /** 最後に別の依頼へ替えた時刻（V-G02-9。`swapDaily4`） */
+    swapped?: number;
     /** 出した対象と、出した日（新しい順。同じ対象を続けて出さない。V-G02-6。`daily.ts`） */
     recent?: {on: string; day: string}[];
   };
@@ -348,6 +355,8 @@ export type Island4 = {
   open: Record<string, number>;
   base: Record<string, Record<string, number>>;
   people: Record<string, number>;
+  /** 計画 → 量を最後に決めた・軽くしたときの人数（`coop.ts` の `ease4`） */
+  crowd?: Record<string, number>;
   /** 建設中の名所 → 点と、建つ量（`coop.ts` の `Work4`。0126 で足した欄） */
   works?: Record<string, {n: number; need: number}>;
   /** 名所にどこまで入れたか（遊びの種類と対象の鍵 → 回数。`coop.ts`） */

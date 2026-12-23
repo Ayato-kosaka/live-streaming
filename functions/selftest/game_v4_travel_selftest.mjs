@@ -35,6 +35,7 @@ import {
   makeDb,
   runAll,
   ownAll,
+  task4,
 } from "./game_harness.mjs";
 
 build();
@@ -760,7 +761,7 @@ add("XP-3 J-7 の答えが B になっても、K-51 の差し替えだけで、�
 function introAt(env, c) {
   const s = ownAll(env.en.fresh4(c.uid, c.now), c.now);
   s.daily = {day: env.day.day4(c.now), at: c.now, tasks: [
-    {id: "d0", type: "trip", target: "t:tirana", need: 1, n: 0, done: null, op: null}]};
+    task4("trip", "t:tirana", {id: "d0"})]};
   s.intro = {done: {pick: c.now, shake: c.now}, seen: {}};
   return me(env, s, c);
 }

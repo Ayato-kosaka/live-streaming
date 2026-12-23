@@ -40,7 +40,7 @@ import {level4} from "./catalog";
 import {giveStarter} from "./cook";
 import {staminaMax} from "./cooldown";
 import {questGains4, tallyOf4, type Tally4} from "./coop";
-import {askKindOf, askOf4, asks4, dailyHit, ensureDaily, swapDaily4}
+import {askOf4, asks4, dailyHit, ensureDaily, swapDaily4}
   from "./daily";
 import {day4} from "./day";
 import {deedOf4, deedsOf4, type Did4} from "./did";
@@ -113,7 +113,18 @@ export type Ctx4 = {
    * 書類の道や名前は返さない（物語の初めて起きたときの1行。VS-26・#1810）。無ければ持たない
    */
   card?: boolean;
+  /**
+   * 前の画面からの操作か（口が本文の印 `NAMED_MARK4` の有無から決める）。前の画面は依頼を「料理を作る」と
+   * しか見せないので、デイリーを種類だけで数える（V-F01-6）
+   */
+  byKind?: boolean;
 };
+
+/**
+ * いまの画面が操作に付ける印（本文の `named: 1`。`api4.ts`）。名指しの依頼を見せる画面だと
+ * 口に伝える。前の画面からの操作（印の無い操作）が7日続けて0件になったら、`byKind` と外す
+ */
+export const NAMED_MARK4 = "named";
 
 /* ============================================ 人ごとの書類のほかの書類（段12） */
 
@@ -499,7 +510,7 @@ export function credit(
     noteEvent(s, d.ev);
     noteStory(s, d.ev, c.now);
     const deed = deedOf4(d);
-    const t = deed ? dailyHit(s, deed, c.op, c.now) : null;
+    const t = deed ? dailyHit(s, deed, c.op, c.now, c.byKind) : null;
     if (!t) continue;
     p.daily.push(t.id);
     const r = K["K-06"];
@@ -736,8 +747,8 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
       reward: K["K-06"],
       tasks: (daily?.tasks ?? []).map((t) => ({
         id: t.id, type: t.type, need: t.need, n: t.n, done: t.done !== null,
-        /* 前の画面が読む種類の別（`pick`・`shake`。ほかは null）。いまの画面は `on` を読む */
-        target: t.type === "gather" ? askKindOf(t) : null,
+        /* `target` は前の画面が読む種類の別。いまの画面は `on` を読む */
+        target: t.target,
         ...askOf4(t),
       })),
     },
