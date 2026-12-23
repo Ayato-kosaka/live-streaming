@@ -264,6 +264,8 @@ export type Game4Hook = {
   arrive: (id: string) => void;
   /** 島にいる住人のうち、「話す」で話せる人の絵の鍵（`hasWords`） */
   folkIcons: () => string[];
+  /** 主人公の姿を替えて見る（住人の絵の鍵。null であやと）。着せ替えた姿でも体の動きが読めるかを撮る（`world_film.mjs`） */
+  look: (icon: string | null) => void;
 };
 
 export default function Isle4(props: PlayProps & { first: unknown; mock: boolean }) {
@@ -1539,6 +1541,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       hideAction: (on) => setActionHidden(on),
       arrive: (id) => arrive.current(id),
       folkIcons: () => roster.map((f) => f.icon).filter(hasWords),
+      look: (icon) => scene.current?.setLook(figureOf(icon ? { kind: "char", id: icon } : { kind: "ayato" })),
     };
     return () => {
       delete w.__game4;

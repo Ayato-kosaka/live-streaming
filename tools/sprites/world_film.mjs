@@ -118,7 +118,7 @@ try {
   await greetDone(page, 2500);
   /* 開いているもの（会話・板・お知らせ）を閉じる */
   for (let i = 0; i < 6; i++) {
-    const open = await page.evaluate((S) => !!document.querySelector(`${S.sheet}, ${S.storyTalk ?? ".st4-isle.is-talk"}, ${S.menuPanel}`), SEL);
+    const open = await page.evaluate((q) => !!document.querySelector(q), `${SEL.sheet}, ${SEL.menuPanel}, .st4-isle.is-talk`);
     if (!open) break;
     await page.keyboard.press("Escape");
     await wait(700);
@@ -225,6 +225,8 @@ const DOES = {
   menu: async (a) => page.evaluate(([K, b]) => window[K].menu(b), [HOOK, a !== "0"]),
   /** `folk` いちばん近い住人との会話を始める */
   folk: async () => page.evaluate((K) => window[K].arrive(`folk:${window[K].folkIcons()[0]}`), HOOK),
+  /** `look:<n>` 主人公を、島の n 人目の住人の姿にする（着せ替えた姿の見本。空ならあやと） */
+  look: async (a) => page.evaluate(([K, n]) => window[K].look(n === "" ? null : window[K].folkIcons()[Number(n)]), [HOOK, a]),
   /** `show:<見本>`・`body:<動き>`・`js:<式>` 見本の口（`window.__world4`） */
   show: async (a) => page.evaluate((b) => window.__world4.show(b === "none" ? null : b), a),
   body: async (a) => page.evaluate((b) => window.__world4.body(b), a),
@@ -260,7 +262,7 @@ const sheet = await browser.newPage({ deviceScaleFactor: 1 });
 const cw = env.CROP ? xy(env.CROP)[2] : W;
 const cols = Math.min(shots.length, Number(env.COLS || Math.max(1, Math.floor(1980 / (cw + 8)))));
 const esc = (s) => s.replace(/[<&]/g, (c) => `&#${c.charCodeAt(0)};`);
-await sheet.setViewportSize({ width: cols * (cw + 8) + 8, height: 600 });
+await sheet.setViewportSize({ width: cols * (cw + 8) + 8, height: 200 });
 await sheet.setContent(
   `<style>body{margin:8px;background:#26221d;display:grid;grid-template-columns:repeat(${cols},${cw}px);gap:8px;font:700 13px sans-serif;color:#fff}figure{margin:0}img{display:block;width:${cw}px}b.bad{color:#ff9a8a}</style>` +
     shots.map((s) => `<figure><img src="data:image/png;base64,${s.png}">${s.bad ? `<b class="bad">${esc(s.bad)}</b>` : `${s.t}s`}</figure>`).join(""),
