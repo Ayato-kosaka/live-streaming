@@ -93,14 +93,14 @@ export type Here = {
  */
 export const CHAPTER_STEPS: Readonly<Record<string, readonly string[]>> = {
   c1: ["talk:bird.c1", "memory:c1", "k77:pick", "k77:shake", "talk:nextlevel.c1end"],
-  c2: ["talk:takashi.c2", "memory:trip:tirana.2", "k77:dispatch", "memory:c2", "talk:takashi.c2end"],
+  c2: ["talk:takashi.c2", "k77:dispatch", "memory:c2", "talk:takashi.c2end"],
   c3: [
     "talk:chef.c3", "reward:recipe:assassins-pasta", "memory:recipe:assassins-pasta.5", "k77:cook",
-    "talk:nextlevel.c3", "memory:c3", "k77:eat", "open:book", "wear:dish", "memory:recipe:assassins-pasta.8",
+    "memory:c3", "talk:nextlevel.c3", "k77:eat", "open:book", "wear:dish", "memory:recipe:assassins-pasta.8",
     "talk:chef.c3end",
   ],
   c4: [
-    "talk:nextlevel.c4", "tap:dishes", "memory:c4", "k77:receiveTrip", "k77:sellShop", "go:market", "talk:fred.c4",
+    "talk:nextlevel.c4", "tap:dishes", "memory:c4", "k77:sellShop", "k77:receiveTrip", "memory:trip:tirana.2", "go:market", "talk:fred.c4",
     "memory:recipe:raisin-walnut-bread.1", "k77:buyRecipe", "k77:n:cook:40", "memory:recipe:raisin-walnut-bread.3",
     "open:level", "talk:nextlevel.c4end", "memory:recipe:raisin-walnut-bread.6", "choose",
   ],

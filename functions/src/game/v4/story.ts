@@ -114,20 +114,20 @@ export const STORY: readonly Chapter4[] = [
     "talk:bird.c1", "memory:c1", "k77:pick", "k77:shake",
     "talk:nextlevel.c1end"]},
   {id: "c2", kind: "main", stage: 1, after: ["c1"], need: null, steps: [
-    "talk:takashi.c2", "memory:trip:tirana.2", "k77:dispatch", "memory:c2",
-    "talk:takashi.c2end"]},
+    // 行き先ティラナの場面は、その旅から帰って受け取ったあと（第4話）に見せる
+    "talk:takashi.c2", "k77:dispatch", "memory:c2", "talk:takashi.c2end"]},
   {id: "c3", kind: "main", stage: 2, after: ["c2"], need: "cook", steps: [
     // レシピを渡す手順は、遠くにしか無い材料も1皿ぶん添える（`REWARD_FOODS4`）。残りは宿のまわりでそろう
     "talk:chef.c3", "reward:recipe:assassins-pasta",
     "memory:recipe:assassins-pasta.5", "k77:cook",
-    "talk:nextlevel.c3", "memory:c3", "k77:eat", "open:book", "wear:dish",
+    "memory:c3", "talk:nextlevel.c3", "k77:eat", "open:book", "wear:dish",
     "memory:recipe:assassins-pasta.8", "talk:chef.c3end"]},
   {id: "c4", kind: "main", stage: 2, after: ["c3"], need: null, steps: [
-    // 皿を洗ったら、乗り場（帰った旅）→ 売店 → 市場 → 隣のレシピ屋 → 台所 と島を1周する（決定の記録 0115）。
+    // 皿を洗ったら、売店 → 乗り場（帰った旅）→ 市場 → 隣のレシピ屋 → 台所 と島を1周する（決定の記録 0115）。
     // はじめの配りもののレシピ（K-66。始めた人の書類で渡してある）の物語の場面（表4-3。VS-16）は、3つを続けて
     // 見せず、パン好きのフレッドに会ったとき・みんなにふるまったあと・章の終わりに1つずつ置く
-    "talk:nextlevel.c4", "tap:dishes", "memory:c4", "k77:receiveTrip",
-    "k77:sellShop", "go:market", "talk:fred.c4",
+    "talk:nextlevel.c4", "tap:dishes", "memory:c4", "k77:sellShop",
+    "k77:receiveTrip", "memory:trip:tirana.2", "go:market", "talk:fred.c4",
     "memory:recipe:raisin-walnut-bread.1", "k77:buyRecipe",
     // 料理の回数の手順。id の 40 は画面との取り決めの名前で、回数は K-77 から読む（k77Progress）
     "k77:n:cook:40", "memory:recipe:raisin-walnut-bread.3", "open:level",
@@ -176,6 +176,7 @@ export const REWARD_FOODS4: Readonly<
  * **章を移した手順**（いまの鍵 → 前の鍵。決定の記録 0115）。前の章で見た人に、移した先でもう一度見せない
  */
 export const MOVED_STEPS4: Readonly<Record<string, string>> = {
+  "c4:memory:trip:tirana.2": "c2:memory:trip:tirana.2",
   "c4:memory:recipe:raisin-walnut-bread.1":
     "c3:memory:recipe:raisin-walnut-bread.1",
   "c4:memory:recipe:raisin-walnut-bread.3":

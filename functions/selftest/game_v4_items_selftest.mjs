@@ -189,7 +189,7 @@ const add = (name, run) => checks.push({name, run});
 /** 物語が歩いて行く島の施設（画面の `aim.ts` の GO_SPOT。骨組みの章には歩くだけの手順を置かない。決定の記録 0115） */
 const PLACES = new Set(["kitchen", "market", "busstop", "store", "diner"].map((x) => `go:${x}`));
 
-add("IT-1 物語の登録: 物語ごとの手順は、どれも物語の id を持つ手順か島の施設へ歩く手順で、同じ手順が2つ無く、最後は受け取る手順。章が渡す中身（ティラナ・暗殺者のパスタ・はじめの配りもののレシピ・スフラキ）は手順を持たず、思い出の場面を渡す章（第2話・第3話・美食家の章の始まり〈第5話（美食家）と第6話〉）に置く。台本に無い中身も種類ごとの型で物語を持つ（VS-4・VS-19・VS-21・決定の記録 0092）", (env) => {
+add("IT-1 物語の登録: 物語ごとの手順は、どれも物語の id を持つ手順か島の施設へ歩く手順で、同じ手順が2つ無く、最後は受け取る手順。章が渡す中身（ティラナ・暗殺者のパスタ・はじめの配りもののレシピ・スフラキ）は手順を持たず、思い出の場面を章の中（ティラナは旅から帰る第4話、パスタは第3話、スフラキは美食家の章の始まり〈第5話（美食家）と第6話〉）に置く。台本に無い中身も種類ごとの型で物語を持つ（VS-4・VS-19・VS-21・決定の記録 0092）", (env) => {
   const {it, sy} = env;
   const table = env.steps;
   need(Object.keys(table).length >= 50, `物語の表が少ない: ${Object.keys(table).length}`);
@@ -204,7 +204,7 @@ add("IT-1 物語の登録: 物語ごとの手順は、どれも物語の id を�
     }
   }
   /* 章が渡す中身 */
-  const given = [["trip", "tirana", "c2"], ["recipe", "assassins-pasta", "c3"], ["recipe", env.K["K-66"].recipe, null],
+  const given = [["trip", "tirana", "c4"], ["recipe", "assassins-pasta", "c3"], ["recipe", env.K["K-66"].recipe, null],
     /* スフラキは美食家の章の始まりで渡す（美食家を選んだ人は第5話、名所写真家を選んだ人は第6話。決定の記録 0094） */
     ["dish", "sufllaqe", "c5g"], ["dish", "sufllaqe", "c6"]];
   for (const [kind, id, ch] of given) {

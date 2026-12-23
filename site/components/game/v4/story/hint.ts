@@ -129,7 +129,8 @@ export function hintOf(
       /* 導入クエストの行動: 行動の場所（食べる・趣味を選ぶは板でする） */
       if (st.step === "k77:eat") return "メニューの「持ち物」から食べられます";
       /* 旅が帰るまでは、残り時間（VU-66）。帰ったら、下で乗り場を言う */
-      if (st.step === "k77:lack:wait") return "待つあいだも島で遊べます";
+      /* 帯の1行には、足りないもの（残りの時間）が先に入る。足すと右で切れる（390 の画面）ので、何も足さない */
+      if (st.step === "k77:lack:wait") return null;
       if (st.step === "k77:receiveTrip") {
         const left = waitLeft(opt.back ?? null, opt.now);
         if (left) return `${left}。待つあいだも島で遊べます`;

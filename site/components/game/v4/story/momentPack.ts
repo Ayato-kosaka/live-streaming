@@ -54,7 +54,7 @@ export function momentOf(chapter: string, step: string): Moment4 | null {
 
 /**
  * **いま見せる1枚。** 済ませた手順の思い出。会話を終えて、その先の「もう済んでいた行動」もまとめて進んだときは、その行動の
- * 1枚を見せる（思い出の場面を見た直後・次の手順が思い出の場面のときは重ねない。その手順の1枚はアルバムに貼ってある）。古い答えがあとから届いて手順が戻ったように見えるときは出さない。
+ * 1枚を見せる（思い出の場面を見た直後・会話をはさんでも次が思い出の場面のときは重ねない。その手順の1枚はアルバムに貼ってある）。古い答えがあとから届いて手順が戻ったように見えるときは出さない。
  * @param m 進んだ物語
  * @return 手順と思い出（出すものが無ければ null）
  */
@@ -62,7 +62,8 @@ export function momentFor(m: Moved): { step: string; m: Moment4 } | null {
   const steps = stepsOf(m.chapter);
   const i = steps.indexOf(m.from);
   const j = m.to === null ? steps.length : steps.indexOf(m.to);
-  if (i < 0 || j <= i || m.to?.startsWith("memory:")) return null;
+  if (i < 0 || j <= i) return null;
+  if (steps.slice(j).find((x) => !x.startsWith("talk:"))?.startsWith("memory:")) return null;
   const passed = m.from.startsWith("memory:") ? [m.from] : steps.slice(i, j);
   for (const step of passed) {
     const got = momentOf(m.chapter, step);

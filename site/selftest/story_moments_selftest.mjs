@@ -236,13 +236,15 @@ function check(w) {
   const at = (chapter, step, done = []) => ({ chapter: "c4", ready: true, level: null, step: null, open: step ? [{ chapter, step, until: null }] : [], done });
   const title = (a, b) => w.moved(a, b).map((x) => w.pick(x)?.step ?? null).filter(Boolean);
   const cases = [
-    ["売店で売った", at("c4", "k77:sellShop"), at("c4", "go:market"), ["k77:sellShop"]],
+    ["売店で売った", at("c4", "k77:sellShop"), at("c4", "k77:receiveTrip"), ["k77:sellShop"]],
     ["最後の手順で章を終えた", at("c4", "choose"), at("c4", null, ["c4"]), ["choose"]],
     ["変わらない", at("c4", "k77:sellShop"), at("c4", "k77:sellShop"), []],
     ["古い答えで戻った", at("c4", "go:market"), at("c4", "k77:sellShop"), []],
     ["物語が始まっただけ", at("c4", null), at("c4", "talk:nextlevel.c4"), []],
     ["最初の読み込み", null, at("c4", "k77:sellShop"), []],
-    ["市場を見たあと、済んでいた会話も越えた", at("c4", "go:market"), at("c4", "k77:buyRecipe"), ["go:market"]],
+    ["拾ったあと、済んでいた行動も越えた", at("c1", "k77:pick"), at("c1", "talk:nextlevel.c1end"), ["k77:pick"]],
+    ["会話をはさんで次が思い出の場面なら、続けて出さない", at("c4", "go:market"), at("c4", "talk:fred.c4"), []],
+    ["会話のあとが行動なら、その場で出す", at("c4", "open:level"), at("c4", "choose"), ["open:level"]],
     ["次が思い出の場面なら、続けて出さない", at("c4", "talk:fred.c4"), at("c4", "memory:recipe:raisin-walnut-bread.1"), []],
     ["思い出の場面を見た直後", at("c4", "memory:c4"), at("c4", "go:market"), []],
     ["物語だけの1枚", at("recipe:hottarakashi-bread", "go:market"), at("recipe:hottarakashi-bread", "own:flour:2"), ["go:market"]],
@@ -250,7 +252,7 @@ function check(w) {
   for (const [name, a, b, want] of cases) ok("moved", same(title(a, b), want), `${name}: ${JSON.stringify(title(a, b))}（${JSON.stringify(want)} のはず）`);
   const album = pack.albumOf(at("c4", "go:market", ["c1", "c2", "c3"]));
   ok("moved", album.map((c) => c.id).join() === "c1,c2,c3,c4", `アルバムの物語が ${album.map((c) => c.id).join()}`);
-  ok("moved", album[3]?.pages.map((p) => p.step).join() === "memory:c4,k77:receiveTrip,k77:sellShop" && album[3]?.left > 0, "進めている物語のアルバムが、いまの手順の手前までになっていない");
+  ok("moved", album[3]?.pages.map((p) => p.step).join() === "memory:c4,k77:sellShop,k77:receiveTrip,memory:trip:tirana.2" && album[3]?.left > 0, "進めている物語のアルバムが、いまの手順の手前までになっていない");
   ok("moved", album[0]?.left === 0, "終えた物語に、これから貼る所が残る");
   ok("moved", pack.albumOf(at("c4", null, ["landmark:white-stairs"])).length === 1, "名所の物語（3手順）がアルバムに出ない");
 

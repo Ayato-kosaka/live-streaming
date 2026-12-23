@@ -124,13 +124,12 @@ const BR = "recipe:hottarakashi-bread";
  */
 const WANT = {
   c1: [[], null, 1, ["talk:bird.c1", "memory:c1", "k77:pick", "k77:shake", "talk:nextlevel.c1end"]],
-  c2: [["c1"], null, 1, ["talk:takashi.c2", "memory:trip:tirana.2", "k77:dispatch",
-    "memory:c2", "talk:takashi.c2end"]],
+  c2: [["c1"], null, 1, ["talk:takashi.c2", "k77:dispatch", "memory:c2", "talk:takashi.c2end"]],
   c3: [["c2"], "cook", 2, ["talk:chef.c3", "reward:recipe:assassins-pasta",
-    "memory:recipe:assassins-pasta.5", "k77:cook", "talk:nextlevel.c3", "memory:c3", "k77:eat", "open:book",
+    "memory:recipe:assassins-pasta.5", "k77:cook", "memory:c3", "talk:nextlevel.c3", "k77:eat", "open:book",
     "wear:dish", "memory:recipe:assassins-pasta.8", "talk:chef.c3end"]],
-  c4: [["c3"], null, 2, ["talk:nextlevel.c4", "tap:dishes", "memory:c4", "k77:receiveTrip", "k77:sellShop",
-    "go:market", "talk:fred.c4", "memory:recipe:raisin-walnut-bread.1", "k77:buyRecipe", "k77:n:cook:40",
+  c4: [["c3"], null, 2, ["talk:nextlevel.c4", "tap:dishes", "memory:c4", "k77:sellShop", "k77:receiveTrip",
+    "memory:trip:tirana.2", "go:market", "talk:fred.c4", "memory:recipe:raisin-walnut-bread.1", "k77:buyRecipe", "k77:n:cook:40",
     "memory:recipe:raisin-walnut-bread.3", "open:level", "talk:nextlevel.c4end",
     "memory:recipe:raisin-walnut-bread.6", "choose"]],
   c5g: [["c4"], "chosen:gourmet", 3, ["talk:nextlevel.c5g", "reward:dish:sufllaqe",
@@ -608,12 +607,14 @@ add("ST-5 話の途中で離れても、次に開いたときは続きの手順�
 });
 
 add("ST-6 K-77 の手順は、その行動をしたか（intro.seen）で済む。経験値の入る順（intro.done）が遅れていても、物語は止まらない", (env) => {
-  const {s} = play(env, {stop: "c4/k77:sellShop", bread: false});
+  const sell = play(env, {stop: "c4/k77:sellShop", bread: false}).s;
+  need(view(env, sell).step.step === "k77:sellShop" && !sell.intro.seen.sellShop, "売る前に、売る手順が済んでいる");
+  const {s} = play(env, {stop: "c4/go:market", bread: false});
   need(s.intro.seen.receiveTrip === 1 && s.intro.done.receiveTrip === undefined,
     "見本が狙いの形でない（旅から受け取ったのに、経験値の入る順では済んでいない、になっていない）");
   const v = view(env, s);
-  need(v.step.step === "k77:sellShop", `経験値の入る順を待って、物語が止まった: ${v.step?.step}`);
-  need(view(env, drive(env, s, [ev("sellShop")])).step.step === "go:market", "売ったあとの手順へ進まない");
+  need(v.step.step === "go:market", `経験値の入る順を待って、物語が止まった: ${v.step?.step}`);
+  need(view(env, drive(env, s, [step("go:market")])).step.step === "talk:fred.c4", "市場を見たあとの手順へ進まない");
   /* 回数の条件は進みを返す（料理を作る回数の「n/10」）。骨組みの id（画面との取り決め。`k77:n:cook:40`）は変えず、
      回数は K-77 の行から読む（2026-12-16 に 40 → 25、2026-12-20 に 25 → 10 に決め直した。決定の記録 0102） */
   const c4 = play(env, {stop: "c4/k77:n:cook:40", bread: false}).s;

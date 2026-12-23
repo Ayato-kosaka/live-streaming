@@ -217,14 +217,6 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     { who: "takashi", text: "わしはジョージアから、いろんな国を回ってきた。旅はいいぞ", em: ["ジョージア"] },
     { who: "takashi", text: "まずは近くの街まで、旅に出してごらん。何を持ち帰るかは、帰ってのお楽しみだ" },
   ] },
-  /* 章が渡す行き先ティラナの物語の場面（第2話の場面とは別に数え、行き先を渡す手順のところに置く。VS-4・表4-4 の注） */
-  "memory:trip:tirana.2": { kind: "memory", memory: {
-    date: "2026-09-28", place: "アルバニア・ティラナ",
-    title: "朝焼けの首都",
-    quotes: ["日本の田舎って言われても分からへんねん"],
-    video: "HjSLfg57t7E", at: 1620,
-    links: [{ label: "街の案内「ティラナ」", href: "/travel/albania/tirana" }],
-  } },
   "k77:dispatch": { kind: "guide", act: "乗り場から、はじめての旅に出す" },
   "memory:c2": { kind: "memory", memory: {
     date: "2026-09-29", place: "アルバニア・ティラナ",
@@ -260,10 +252,6 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     quotes: ["え、これどうすればいいの?"],
     video: "GRd0d7d7Ngg", at: 1890,
   } },
-  "talk:nextlevel.c3": { kind: "talk", who: "nextlevel", lines: [
-    { who: "nextlevel", text: "わっ、いいにおい。ひと皿もらっていいの？" },
-    { who: "nextlevel", text: "……うまい！ 人と食べるごはんって、いいね" },
-  ] },
   "memory:c3": { kind: "memory", memory: {
     date: "2026-10-06", place: "アルバニア・ティラナ",
     title: "火力の弱いコンロで、約1か月ぶりのクッキング",
@@ -271,6 +259,10 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "GRd0d7d7Ngg", at: 3750, photo: "/game/story/memory-c3.webp",
     links: [{ label: "料理のページ「暗殺者のパスタ」", href: "/kitchen/assassins-pasta" }],
   } },
+  "talk:nextlevel.c3": { kind: "talk", who: "nextlevel", lines: [
+    { who: "nextlevel", text: "わっ、いいにおい。ひと皿もらっていいの？" },
+    { who: "nextlevel", text: "……うまい！ 人と食べるごはんって、いいね" },
+  ] },
   "k77:eat": { kind: "guide", act: "自分の分も食べて、元気をつけよう" },
   "open:book": { kind: "open", act: "図鑑を開く",
     lead: { who: "chef", text: "作った料理は図鑑に載るんだ。あやとが作った回の配信も見られるぞ" } },
@@ -317,8 +309,16 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "cpOZCgtD4GI", at: 4620,
     lead: { who: "nextlevel", text: "ピカピカだ。これは……ネクストレベル！" },
   } },
-  "k77:receiveTrip": { kind: "guide", act: "帰ってきた旅を、乗り場で受け取る" },
   "k77:sellShop": { kind: "guide", act: "売店で、あまったものを売る" },
+  "k77:receiveTrip": { kind: "guide", act: "帰ってきた旅を、乗り場で受け取る" },
+  /* 章が渡す行き先ティラナの物語の場面（章の場面とは別に数え、ティラナへ出した旅を受け取った手順のすぐあとに置く。VS-4・表4-4 の注・決定の記録 0115） */
+  "memory:trip:tirana.2": { kind: "memory", memory: {
+    date: "2026-09-28", place: "アルバニア・ティラナ",
+    title: "朝焼けの首都",
+    quotes: ["日本の田舎って言われても分からへんねん"],
+    video: "HjSLfg57t7E", at: 1620,
+    links: [{ label: "街の案内「ティラナ」", href: "/travel/albania/tirana" }],
+  } },
   /* 市場はパンの章でも寄る。着いただけでは済まず、中を1度見たら済む（`aim.ts` の `LOOK_IN`。第4話とパンが同時に市場の前なら、
      1度見れば両方とも済む） */
   "go:market": { kind: "go", act: "市場をのぞく", by: {

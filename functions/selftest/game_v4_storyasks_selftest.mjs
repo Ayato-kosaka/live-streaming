@@ -12,7 +12,7 @@
  *
  * - SA-1 第4話の手順「売店で売る」（K-77 の `sellShop`。物語の仕様 表3-1）は、素材（写真・動画）をまだ持たない時期に
  *   来る。そのとき、売店の板が並べる食材と料理（口の `cook.foods`・`cook.dishes`。買い取り値つき）があり、
- *   それを `shop.sell` で1つ売ると、第4話が次の手順（市場へ）に進む（V-B07-1「売店は食材・料理・メディア素材を買い取る」）
+ *   それを `shop.sell` で1つ売ると、第4話が次の手順（旅を受け取る）に進む（V-B07-1「売店は食材・料理・メディア素材を買い取る」）
  * - SA-3 画面に返すくらしの `card` は、口がキャラクターの書類の道（`Job4.card`）を渡した人だけ true。返すのは有無だけで、
  *   書類の道・名前は1字も返さない（物語の初めて起きたときの1行。VS-26）
  *
@@ -122,7 +122,7 @@ function act(env, raw, body) {
 
 /**
  * **第4話の「売店で売る」の手前の書類**（この見張りが物語の仕様 表3-1 と K-77 から組む）。第1話〜第3話を終え、第4話の
- * 手前の3つ（話す・料理を並べる・思い出）を記録し、K-77 の手前の手順（拾う〜食べる・旅から受け取る）を済ませた人。食材と料理は持つが、
+ * 手前の3つ（話す・料理を並べる・思い出）を記録し、K-77 の手前の手順（拾う〜食べる）を済ませた人。食材と料理は持つが、
  * 素材（写真・動画）は持たない。
  * @param {object} env 一式
  * @return {{s: object, food: string, dish: string}} 書類と、持たせた食材と料理の鍵
@@ -134,7 +134,7 @@ function atSellShop(env) {
   s.residentXp = env.lv.levelFloor(env.K["K-03"].cook);
   s.hobbies = {...s.hobbies, travel: {at: T0, by: "level"}, cook: {at: T0, by: "level"}};
   const before = ["pick", "shake", "dispatch", "cook", "eat"];
-  s.intro = {done: Object.fromEntries(before.map((e) => [e, T0])), seen: Object.fromEntries([...before, "receiveTrip"].map((e) => [e, 1]))};
+  s.intro = {done: Object.fromEntries(before.map((e) => [e, T0])), seen: Object.fromEntries(before.map((e) => [e, 1]))};
   s.story = {done: {"c1": T0, "c2": T0, "c3": T0,
     "c4:talk:nextlevel.c4": T0, "c4:tap:dishes": T0, "c4:memory:c4": T0}};
   const food = env.cat.FOODS4.find((f) => (env.pc.sellPrice(`m:${f}`) ?? 0) > 0);
@@ -150,7 +150,7 @@ function atSellShop(env) {
 const checks = [];
 const add = (name, run) => checks.push({name, run});
 
-add("SA-1 第4話の「売店で売る」（K-77 の sellShop）は、素材を持たない人でも、売店の板が並べる食材と料理（口の cook.foods・cook.dishes）を shop.sell で1つ売れば、次の手順（市場へ）に進む（V-B07-1）", (env) => {
+add("SA-1 第4話の「売店で売る」（K-77 の sellShop）は、素材を持たない人でも、売店の板が並べる食材と料理（口の cook.foods・cook.dishes）を shop.sell で1つ売れば、次の手順（旅を受け取る）に進む（V-B07-1）", (env) => {
   const {s, food, dish} = atSellShop(env);
   const v = env.en.view4(s, ctx(), env.reg);
   need(v.story?.step?.step === "k77:sellShop", `第4話の「売店で売る」の手前にいない（${v.story?.step?.chapter}/${v.story?.step?.step}）`);
@@ -167,8 +167,8 @@ add("SA-1 第4話の「売店で売る」（K-77 の sellShop）は、素材を�
     need(r.got?.sold?.key === key && r.got.sold.coins === value, `${label}の売れた額が板の値と違う（${JSON.stringify(r.got?.sold)}）`);
     need(r.s.intro?.done?.sellShop !== undefined, `${label}を売っても、導入クエストの「売店で売る」が済まない`);
     const after = env.en.view4(r.s, ctx(), env.reg).story?.step;
-    need(after?.chapter === "c4" && after.step === "go:market",
-      `${label}を売っても、第4話が次の手順（市場へ）に進まない（${after?.chapter}/${after?.step}）`);
+    need(after?.chapter === "c4" && after.step === "k77:receiveTrip",
+      `${label}を売っても、第4話が次の手順（旅を受け取る）に進まない（${after?.chapter}/${after?.step}）`);
   }
   return true;
 });
