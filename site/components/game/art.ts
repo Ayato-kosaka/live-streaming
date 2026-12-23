@@ -502,6 +502,11 @@ export function plotArt(id: string, built: boolean, h?: number): Art {
   }
   return built ? game(`${id}:built`, K_PLOT) : game(`${id}:plan`, K_SCAFFOLD);
 }
+/** 名所の建った絵の寸法（画素。絵が無ければ null）。布で包む大きさを、名所の外形から決める（`scene.ts` の `dressPlot`） */
+export function plotSize(id: string): { w: number; h: number } | null {
+  const b = GAME[`${id}:built`];
+  return b ? { w: b.w, h: b.h } : null;
+}
 /**
  * 工事まえ（まだ島に置かれていない）の区画に置く、布をかけた足場の一式（`plot-scaffold`。工事中の姿に重ねてある足場と同じ絵）。
  * `h` は置き物の背（単位）。建つ物の姿は見せない（工事中から見せる。G-117・G-154）

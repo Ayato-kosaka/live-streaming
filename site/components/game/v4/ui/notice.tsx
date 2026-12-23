@@ -53,6 +53,8 @@ export type Gain4 = {
   title: string;
   /** 増えたもの（絵と字）。無ければカードを出さず祝いだけ */
   rows: GainRow4[];
+  /** 祝いの全画面を出さず、カードから始める（島の中の見せ場がもう祝っている。名所の布を外したとき） */
+  quick?: boolean;
 };
 
 /** 祝いの全画面の長さ */
@@ -177,7 +179,8 @@ export function useNotices4() {
   const wait = !!gain || front.reading || (held && !front.board);
   useEffect(() => {
     if (!gain) return;
-    setPhase("burst");
+    setPhase(gain.quick ? "card" : "burst");
+    if (gain.quick) return;
     const t = window.setTimeout(() => {
       if (gain.rows.length) setPhase("card");
       else setGains((q) => q.slice(1));
@@ -199,12 +202,12 @@ export function useNotices4() {
       : createPortal(
           /* 置き場の数（`hud4.ts`）を、島の枠の外（body）へ出す知らせにも渡す */
           <div className="u4-layer" style={hudVars4() as CSSProperties}>
-            {gain && phase === "burst" && (
+            {gain && !gain.quick && phase === "burst" && (
               <div className="u4-cele" role="status" aria-live="polite">
                 <p>{gain.title}</p>
               </div>
             )}
-            {gain && phase === "card" && <GainCard key={gain.id} gain={gain} onClose={closeGain} />}
+            {gain && (gain.quick || phase === "card") && <GainCard key={gain.id} gain={gain} onClose={closeGain} />}
             {!wait && queue.length ? (
               <div className="u4-notices" data-at={front.board ?? "isle"}>
                 {queue.slice(0, SHOW_MAX).map((n) => (

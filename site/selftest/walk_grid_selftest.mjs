@@ -132,9 +132,7 @@ function obstaclesOf(def) {
     ...(def.homes ?? []),
   ].filter(Boolean);
   for (const h of houses) {
-    const r = Math.min(72, h.footprint.w * 0.46);
-    obs.push({ x: h.x, y: h.y - 8, r });
-    if (h.footprint.d > 50) obs.push({ x: h.x, y: h.y - h.footprint.d / 2, r });
+    obs.push(...LAY.footRounds(h.x, h.y, h.footprint.w, h.footprint.d));
   }
   for (const d of def.decor) {
     if (d.r) obs.push({ x: d.x, y: d.y, r: d.r });

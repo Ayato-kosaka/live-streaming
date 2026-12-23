@@ -29,7 +29,7 @@ export const COVER_ISLE: Isle4Open = {
  * 布を外した名所は、物語の途中でも建った姿で描く（足場のままだと、布を外しても何も外れて見えない）
  * @param isle 島の開き
  * @param veils 本人の布の欄（省くと、みんなの島の姿）
- * @return 建っているか・置かれているか・いま建てている1つ
+ * @return 建っているか・置かれているか・布をかぶっているか・いま建てている1つ
  */
 export function shape4(isle: Isle4Open, veils: Veils = NONE) {
   const at = (id: string) => plot4(id, isle.open, veils);
@@ -37,6 +37,7 @@ export function shape4(isle: Isle4Open, veils: Veils = NONE) {
   return {
     building,
     built: Object.fromEntries(PLOTS.map((p) => [p.id, ["built", "story"].includes(at(p.id))])),
+    veiled: Object.fromEntries(PLOTS.map((p) => [p.id, at(p.id) === "veil"])),
     placed: Object.fromEntries(PLOTS.map((p) => [p.id, at(p.id) !== "site" || p.id === building])),
   };
 }

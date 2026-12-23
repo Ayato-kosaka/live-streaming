@@ -134,7 +134,7 @@ const BREAKS = [
   /* 写しを重ねない（隠れた主人公が見えない） */
   ["noxray", "xray", "scene", "      stepXray(dt);\n", "\n"],
   /* 手前の物を半透明にする前のやり方に戻す */
-  ["fade", "xray", "scene", "  const XRAY_A = 0.55;\n", "  const XRAY_A = 0.55;\n  const SEE_A = 0.45;\n"],
+  ["fade", "xray", "scene", "  const XRAY_A = 0.82;\n", "  const XRAY_A = 0.82;\n  const SEE_A = 0.45;\n"],
   /* 塊の中でも折る */
   ["nowrap", "wrap", "css", ".gt-ph { white-space: nowrap; }", ".gt-ph { }"],
   /* ひらがなの語（助詞・送りがな・語尾）を前の塊に付けない */

@@ -711,7 +711,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const courtOpen = (view as (View4 & { cook?: { stoves?: number } }) | null)?.cook?.stoves ?? null;
   /**
    * **建った名所のうち、本人がまだ布を外していない・物語の途中のもの**（`photo.ts` の `veilsOf4`。V-F01-1・決定の記録 0092）。
-   * 布の絵がまだ無いので、布のあいだは建てている姿で描く（布の絵は別に要る）。**布を外したら、物語の途中でも建った姿で描く**
+   * 布のあいだは、名所の大きさの布と足場で包む（`scene.ts` の `dressPlot`）。**布を外したら、物語の途中でも建った姿で描く**
    * （前は物語を終えるまで足場のままで、「布を外す」を押しても何も外れなかった）。撮れる名所と決めるボタンは、物語を終えてから
    */
   const veils = useMemo(() => new Map((view ? towerOf(view)?.veils ?? [] : []).map((v) => [v.id, v.state])), [view]);
@@ -734,6 +734,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       errand: null,
       built: shape.built,
       placed: shape.placed,
+      veiled: shape.veiled,
       wear: wearOf4(hold, WEAR_OK),
       skew: 0,
       guide: null,
@@ -1051,10 +1052,14 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
             const art = plotArt4(plot);
             if (!r.ok || !pl) return;
             let shown = false;
+            /* 札の絵は、見せ場のあいだに読んでおく（前は札が先に開き、絵の所が空のまま名前だけ出た） */
+            const pic = new Image();
+            if (art) pic.src = art;
             const cheer = () => {
               if (shown) return;
               shown = true;
-              celebrate({ title: "名所が、姿を見せた！", rows: art ? [{ art, label: <span className="p4-unveil">{pl.name}</span> }] : [] });
+              const late = new Promise((r) => window.setTimeout(r, 1500));
+              void Promise.race([art ? pic.decode().catch(() => null) : null, late]).then(() => celebrate({ quick: true, title: "名所が、姿を見せた！", rows: art ? [{ art, label: <span className="p4-unveil">{pl.name}</span> }] : [] }));
             };
             window.setTimeout(cheer, UNVEIL_MAX_MS);
             if (scene.current) scene.current.unveil(plot, cheer);
