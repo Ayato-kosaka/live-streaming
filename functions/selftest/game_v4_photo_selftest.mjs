@@ -284,10 +284,11 @@ function shoot(env, s, i, t, c) {
  * @param {object} s 書類
  * @param {object} c 文脈
  * @param {number[]} offs 通り過ぎからのずれ（ms。3回ぶん）
+ * @param {number} shade 選ぶ影（無ければ番号を送らない）
  * @return {object} `{a, f, s, got}`
  */
-function round(env, s, c, offs = [0, 0, 0]) {
-  const a = act(env, s, {type: "photo.start"}, c);
+function round(env, s, c, offs = [0, 0, 0], shade = undefined) {
+  const a = act(env, s, {type: "photo.start", ...(shade === undefined ? {} : {shade})}, c);
   need(a.ok && !a.got.started.resumed, `撮影を始められない（${a.why}）`);
   let cur = a.s;
   const cam = view(env, cur, c).play.cam;
@@ -373,9 +374,9 @@ const add = (name, run) => checks.push({name, run});
 
 /* ---------------- 撮影（13.1） ---------------- */
 
-add("PH-1 展望台は島に1か所で、撮る操作は撮る対象を受け取らない（始めるの本文は空）。個々の名所へ行って撮る形を採らない（V-C06-1）", (env) => {
+add("PH-1 展望台は島に1か所で、撮る操作は撮る対象を受け取らない（始めるが受け取るのは影の番号だけ）。個々の名所へ行って撮る形を採らない（V-C06-1）", (env) => {
   for (let seed = 21; seed <= 40; seed++) {
-    const c = ctx({seed});
+    const c = ctx({seed, uid: `uid-${seed}`});
     const s0 = quiet(env, c);
     const a = act(env, s0, {type: "photo.start"}, c);
     const b = act(env, s0, {type: "photo.start", lm: "white-stairs", target: "river-galleon"}, c);
@@ -386,12 +387,12 @@ add("PH-1 展望台は島に1か所で、撮る操作は撮る対象を受け取
   return true;
 });
 
-add("PH-2 撮る対象は、島で建った名所のうち、習熟度で開いた名所だけ。撮っているあいだは名前と正体を返さず、影の大きさだけ。名所が0の島では始められず、機会もスタミナも1日の回数も使わない（V-C06-2・U-11 C）", (env) => {
+add("PH-2 撮る対象は、島で建った名所のうち、習熟度で開いた名所だけ。撮っているあいだは名前と正体を返さず、影の見え方だけ。名所が0の島では始められず、機会もスタミナも1日の回数も使わない（V-C06-2・U-11 C）", (env) => {
   const K = env.K;
   const order = env.ph.landmarks4().map((m) => m.plot.id);
   const seen = new Set();
   for (let seed = 1; seed <= 200; seed++) {
-    const c = ctx({seed});
+    const c = ctx({seed, uid: `uid-${seed}`});
     const a = act(env, quiet(env, c), {type: "photo.start"}, c);
     need(a.ok, `始められない（${a.why}）`);
     const lm = planIn(a.s).lm;
@@ -404,7 +405,7 @@ add("PH-2 撮る対象は、島で建った名所のうち、習熟度で開い�
     const m = env.ph.landmarkOf(lm);
     need(!txt.includes(lm) && !txt.includes(m.plot.name) && !("lm" in v) && !("w" in v),
       `撮っているあいだに正体を返した: ${txt.slice(0, 120)}`);
-    need(v.size === {common: 1, uncommon: 2, rare: 3}[m.rarity], "影の大きさが希少度と違う");
+    need(v.size === v.shade?.size && [1, 2, 3].includes(v.size), `影の見え方が無い: ${JSON.stringify(v.shade)}`);
   }
   need(seen.size === 2, `Lv1 で撮れる名所が建つ順の頭の2つでない: ${[...seen]}`);
   /* 名所が0の島: 選べる（開いている）が、始められない。何も使わない */
@@ -528,7 +529,7 @@ add("PH-7 操作の難しさは名所によらない: 同じ習熟度なら、�
   const K = env.K;
   const byLm = new Map();
   for (let seed = 1; seed <= 300; seed++) {
-    const c = ctx({seed});
+    const c = ctx({seed, uid: `uid-${seed}`});
     const s = quiet(env, c);
     s.xp = {...s.xp, photo: xpFor(K, 7)};
     const a = act(env, s, {type: "photo.start"}, c);
@@ -608,7 +609,7 @@ add("PH-10 初めて撮れた名所は図鑑に載り、最高品質を記録す
   let s = r1.s;
   let got = null;
   for (let seed = 102; seed < 160 && !got; seed++) {
-    const c2 = ctx({seed, now: T0 + H + seed * MIN});
+    const c2 = ctx({seed, now: T0 + H + (seed - 101) * shotMs(K)});
     const t = round(env, s, c2, [(b[0] + b[1]) / 2, b[0] + 100, b[0] + 100]);
     s = t.s;
     if (t.got.landmark?.id === lm) got = t;
@@ -621,10 +622,10 @@ add("PH-10 初めて撮れた名所は図鑑に載り、最高品質を記録す
   const want = Math.round(Math.round(K["K-45"].base.photo * K["K-54"][3] * K["K-45"].rarityMult[m.rarity]) *
     K["K-46"].directShare);
   const before = Number(s.coins) || 0;
-  const sold = act(env, s, {type: "shop.sell", key, n: 1}, ctx({now: T0 + 5 * H}));
+  const sold = act(env, s, {type: "shop.sell", key, n: 1}, ctx({now: T0 + 20 * H}));
   need(sold.ok && sold.got.sold.coins === want && sold.s.coins === before + want && !(sold.s.bag[key] > 0),
     `写真素材を売店で売れない・値が違う（${sold.why}・${sold.got?.sold?.coins}／${want}）`);
-  const sv = env.en.view4(s, ctx({now: T0 + 5 * H}), env.reg).shop.media.find((x) => x.key === key);
+  const sv = env.en.view4(s, ctx({now: T0 + 20 * H}), env.reg).shop.media.find((x) => x.key === key);
   need(sv && sv.kind === "photo" && sv.name === m.plot.name && sv.value === want, "売店の画面に写真素材を出さない");
   return true;
 });
@@ -699,6 +700,149 @@ add("PH-13 撮影の途中で離れて戻ると、同じ1回の続き: 撮る対
     "判定の済んだ回を判定し直した");
   const skip = act(env, r.s, {type: "photo.shoot", i: 2, t: Math.round(tauOf(cam, 5))}, c1);
   need(!skip.ok && skip.why === "bad-request", `回を飛ばして撮れた（${skip.why}）`);
+  return true;
+});
+
+/* ---------------- 霧の中の影（V-C06-2） ---------------- */
+
+/** 画面に返す影の並びのうち、番号と「何回目か」だけ */
+const berths = (v) => v.shades.map((x) => `${x.i}:${x.n}`).join(" ");
+/** 書類に置いてある影 */
+const stored = (s) => s.local[ISL].shade;
+
+add("SH-1 影は、残りの機会によらず、いつも K-16 の数だけ漂う（機会が1つでも0でも、並んだ中から選べる）。返すのは番号・大きさ・形・きらめき・場所だけで、名所の id・名前・希少度を言わない（V-C06-2）", (env) => {
+  const n = env.K["K-16"].count;
+  for (const used of [0, n - 1, n]) {
+    const c = ctx();
+    const s = quiet(env, c);
+    s.xp = {...s.xp, photo: xpFor(env.K, 4)};
+    s.local = {...s.local, [ISL]: {points: {}, seats: {}, shots: Object.fromEntries(
+      Array.from({length: used}, (_, i) => [String(i), c.now - i * MIN]))}};
+    const v = view(env, s, c);
+    need(v.chances.free === n - used && v.shades.length === n, `機会 ${n - used} のとき影が ${v.shades.length}`);
+    need(v.chances.backs.length === used && v.chances.everyMs === shotMs(env.K) &&
+      v.chances.backs.every((t) => t > c.now && t <= c.now + shotMs(env.K)), "消えたランタンが戻る時刻を返さない");
+    for (const x of v.shades) {
+      need(same(Object.keys(x).sort(), ["form", "i", "kira", "n", "size", "x", "y"]), `影に余計な欄: ${Object.keys(x)}`);
+      need(x.x > 0 && x.x < 1 && x.y >= 0 && x.y <= 1, "影が景色の外に出る");
+    }
+    const txt = JSON.stringify(v.shades);
+    for (const m of env.ph.landmarks4()) {
+      need(!txt.includes(m.plot.id) && !txt.includes(m.plot.name), `影が正体を言う: ${m.plot.id}`);
+    }
+    need(!/common|uncommon|rare/.test(txt), "影が希少度を言う");
+  }
+  return true;
+});
+
+add("SH-2 選んだ影を撮る。読んだときに見えていた影と、撮り始めて書く影が同じで、待つ・開き直す・習熟度が上がる では変わらない。撮っている影は並びから外れる（V-C06-2）", (env) => {
+  for (let k = 0; k < 40; k++) {
+    const c = ctx({uid: `uid-sh2-${k}`, seed: 300 + k});
+    const s0 = quiet(env, c);
+    const v0 = view(env, s0, c);
+    const pick = k % v0.shades.length;
+    const a = act(env, s0, {type: "photo.start", shade: pick}, c);
+    need(a.ok, `選んだ影で始められない（${a.why}）`);
+    const v1 = view(env, a.s, c);
+    need(same(v1.play.shade, v0.shades[pick]), "撮り始めると、選んだ影の見え方が変わった");
+    need(planIn(a.s).lm === stored(a.s)[pick].lm, "選んだ影と違う名所を撮っている");
+    need(same(v1.shades, v0.shades.filter((x) => x.i !== pick)), "撮り始めると、ほかの影が変わった・撮っている影が残った");
+    /* 9日待って、習熟度も上がる */
+    const c2 = ctx({uid: c.uid, now: T0 + 9 * DAY, seed: 900 + k});
+    const later = me(env, a.s, c2);
+    later.xp = {...later.xp, photo: xpFor(env.K, 4)};
+    need(same(stored(later), stored(a.s)), "待つ・上達するだけで、影が入れ替わった");
+  }
+  return true;
+});
+
+add("SH-3 撮り終えると、撮れても外しても、その枠だけに次の影が湧き、ほかの影は残る（V-C06-2）", (env) => {
+  const b = bandsOf(env.K, 1);
+  for (const [name, off] of [["撮れた", 0], ["外れた", b[0] + 90]]) {
+    const c = ctx({seed: 330});
+    const s0 = quiet(env, c);
+    const before = view(env, s0, c);
+    const r = round(env, s0, c, [off, off, off], 3);
+    need((r.got.star > 0) === (off === 0), `${name}の見本になっていない`);
+    const after = view(env, r.s, r.done);
+    need(berths(after) === berths(before).replace("3:0", "3:1"), `${name}: 枠の並びが違う（${berths(after)}）`);
+    need(same(after.shades.filter((x) => x.i !== 3), before.shades.filter((x) => x.i !== 3)), `${name}: ほかの影が変わった`);
+  }
+  return true;
+});
+
+add("SH-4 無い番号の影では始めず、機会もスタミナも影も減らさない。番号の無い呼び出し（前の画面）は、いちばん先の影を撮る（V-C06-2・決定の記録 0125）", (env) => {
+  const c = ctx({seed: 340});
+  const s0 = quiet(env, c);
+  const no = act(env, s0, {type: "photo.start", shade: env.K["K-16"].count}, c);
+  need(!no.ok && no.why === "no-shade" && same(no.s.local, s0.local) && !no.s.play?.photo &&
+    env.st.staminaNow(no.s, c.now) === env.st.staminaNow(s0, c.now), `無い影を撮れた・何かを使った（${no.why}）`);
+  for (const bad of [-1, 0.5, "1", null]) {
+    const p = env.en.parseAct4({op: newOp(), type: "photo.start", shade: bad}, env.reg);
+    need(bad === null ? p?.act.shade === 0 || p !== null : p === null, `形の違う番号 ${JSON.stringify(bad)} を受けた`);
+  }
+  const old = act(env, s0, {type: "photo.start"}, c);
+  need(old.ok && view(env, old.s, c).play.shade.i === 0, "番号の無い呼び出しが、いちばん先の影を撮らない");
+  return true;
+});
+
+add("SH-5 形は手がかりまで: 撮れる名所が1つしか無い型は、どの形にもなるので、形から正体が決まらない。2つ以上ある型は、その形で見える（V-C06-2）", (env) => {
+  const all = env.ph.landmarks4();
+  const pool = (ids) => ids.map((id) => ({m: env.ph.landmarkOf(id), w: 1}));
+  const forms = (id, ids) => {
+    const n = {};
+    for (let i = 0; i < 1400; i++) {
+      const f = env.ph.shadeView({lm: id, n: i}, i % 5, pool(ids), ME).form;
+      n[f] = (n[f] ?? 0) + 1;
+    }
+    return n;
+  };
+  const lone = ["white-stairs", "river-galleon"].map((id) => forms(id, ["white-stairs", "river-galleon"]));
+  for (const f of lone) {
+    need(Object.keys(f).length === 7 && Math.max(...Object.values(f)) < 1400 * 0.2, `1つしか無い型の形が偏る: ${JSON.stringify(f)}`);
+  }
+  const two = forms("mineral-baths", ["mineral-baths", "column-theatre", "white-stairs"]);
+  need(same(Object.keys(two), ["dome"]), `同じ型が2つあるのに、その形で見えない: ${JSON.stringify(two)}`);
+  /* きらめくのは、珍しい名所と、やや珍しい名所の半分だけ */
+  for (const m of all.slice(0, 8)) {
+    const ks = Array.from({length: 600}, (_, i) => env.ph.shadeView({lm: m.plot.id, n: i}, i % 5, pool([m.plot.id]), ME).kira);
+    const on = ks.filter(Boolean).length / 600;
+    need(m.rarity === "rare" ? ks.every((k) => k === 2) : m.rarity === "uncommon" ? on > 0.4 && on < 0.6 && !ks.includes(2) : on === 0,
+      `${m.plot.id}（${m.rarity}）のきらめきが違う: ${on}`);
+  }
+  return true;
+});
+
+add("SH-6 影を選べても、名所の出やすさ（K-39）は長い目で偏らない: いつもいちばんきらめく影を選ぶ人も、いつも同じ所を選ぶ人も、300回で表の割合から 2 ポイント以内（V-C06-2 の照らし「経済」）", (env) => {
+  const K = env.K;
+  const W = K["K-39"].weights;
+  const tot = 4 * W.common + 3 * W.uncommon + W.rare;
+  const best = (xs) => xs.reduce((a, x) => (x.kira > a.kira ? x : a), xs[0]).i;
+  for (const [who, choose] of [["いちばん光る影", best], ["いつも同じ所", () => 0]]) {
+    const n = {common: 0, uncommon: 0, rare: 0};
+    const R = 40;
+    const T = 300;
+    for (let k = 0; k < R; k++) {
+      const uid = `uid-sh6-${who}-${k}`;
+      const s = quiet(env, ctx({uid}));
+      s.xp = {...s.xp, photo: xpFor(K, 4)};
+      for (let t = 0; t < T; t++) {
+        const at = T0 + t * DAY;
+        const i = choose(env.ph.photoView(s, W8, at, uid).shades);
+        s.stamina = {v: 100, at};
+        const a = env.ph.startPhoto(s, W8, at, k * 7919 + t, `op${t}`, uid, i);
+        need("play" in a, `始められない（${a.why}）`);
+        n[env.ph.landmarkOf(planIn(s).lm).rarity] += 1;
+        s.play.photo.steps = [0, 1, 2].map((q) => ({i: q, input: {t: q}, judge: "miss"}));
+        env.ph.finishPhoto(s, W8, at, (k * 104729 + t * 31337) >>> 0);
+      }
+    }
+    const rare = n.rare / (R * T);
+    const un = n.uncommon / (R * T);
+    if (process.env.PHOTO_RATES) console.log(`  ${who}: 珍しい ${(rare * 100).toFixed(1)}%（表 ${(W.rare / tot * 100).toFixed(1)}%）・やや ${(un * 100).toFixed(1)}%（表 ${(3 * W.uncommon / tot * 100).toFixed(1)}%）`);
+    need(Math.abs(rare - W.rare / tot) < 0.02 && Math.abs(un - 3 * W.uncommon / tot) < 0.02,
+      `${who}を選ぶ人の出方が偏る: ${JSON.stringify(n)}`);
+  }
   return true;
 });
 
@@ -946,7 +1090,7 @@ add("SIM-2 撮る対象の式は試算と同じ: 建った数・習熟度ごと�
   const n = {};
   const N = 4000;
   for (let seed = 1; seed <= N; seed++) {
-    const c = ctx({seed});
+    const c = ctx({seed, uid: `uid-${seed}`});
     const s = quiet(env, c);
     s.xp = {...s.xp, photo: xpFor(K, 4)};
     const a = act(env, s, {type: "photo.start"}, c);
@@ -1031,18 +1175,17 @@ const M = (...xs) => {
 };
 const breaks = {
   "ph-choose": {why: "始めるの本文で、撮る対象を選べる",
-    patches: B("game/v4/parts/photo", "parse: () => ({}),\n    run(s, _b, c) {\n        const r = (0, photo_1.startPhoto)(s, c.world, c.now, c.seed, c.op);",
-      "parse: (b) => ({ lm: b.lm }),\n    run(s, _b, c) {\n        const r = (0, photo_1.startPhoto)(s, c.world, c.now, _b.lm ? 1 : c.seed, c.op);"),
+    patches: B("game/v4/parts/photo", "{ shade: i } : null;", "{ shade: b.lm ? 1 : i } : null;"),
     red: ["PH-1"]},
   "ph-zero": {why: "島で建った名所を見ず、全部の名所から引く（名所が0でも始められる）",
     patches: M(B("game/v4/photo", "if (!((_a = s.play) === null || _a === void 0 ? void 0 : _a.photo) && !builtOf(world).length)\n        return { why: \"no-landmark\" };", ""),
       B("game/v4/photo", "const pool = landmarkPool4(world, lv, unveiledOf4(s, world));", "const pool = landmarkPool4(Object.assign({}, world, { built: undefined, landmarks: 99 }), lv);")),
-    red: ["PH-2", "PH-7", "WD-1"]},
+    red: ["PH-2", "PH-6", "PH-7", "WD-1"]},
   "ph-unlock": {why: "習熟度で開く名所（K-39 の unlockLvStep）を見ない",
     patches: B("game/v4/photo", ".filter((m) => lv >= unlockLv(m.order))", ""),
     red: ["PH-2", "PH-6", "SIM-2", "WD-1"]},
   "ph-leak": {why: "撮っているあいだの画面に、撮る対象の名所を返す",
-    patches: B("game/v4/photo", "size: plan.size,\n        total: exports.SHOTS4,", "size: plan.size, lm: plan.lm,\n        total: exports.SHOTS4,"),
+    patches: B("game/v4/photo", "size: plan.size,\n", "size: plan.size, lm: plan.lm,\n"),
     red: ["PH-2", "LK-1"]},
   "ph-shots": {why: "2回撮っただけで終えられる",
     patches: B("game/v4/photo", "if (p.steps.length < exports.SHOTS4)", "if (p.steps.length < 2)"),
@@ -1064,12 +1207,12 @@ const breaks = {
     red: ["PH-6"]},
   "ph-hard": {why: "珍しい名所ほど、判定の幅を狭める",
     patches: B("game/v4/photo", "cap: (0, quality_1.starCap)(lv), cam, w: widths4(lv) };",
-      "cap: (0, quality_1.starCap)(lv), cam, w: m.rarity === \"rare\" ? { bands: widths4(lv).bands.map((x) => x / 2) } : widths4(lv) };"),
-    red: ["PH-6", "PH-7", "CAM"]},
+      "cap: (0, quality_1.starCap)(lv), cam, w: landmarkOf(mine.lm).rarity === \"rare\" ? { bands: widths4(lv).bands.map((x) => x / 2) } : widths4(lv) };"),
+    red: ["PH-7"]},
   "ph-newer": {why: "名所の希少度を建つ順に上げる（新しい名所が上位互換）",
     patches: B("game/v4/photo", "rarity: exports.LANDMARK_RARITY4[order % exports.LANDMARK_RARITY4.length]",
       "rarity: order < 3 ? \"common\" : order < 6 ? \"uncommon\" : \"rare\""),
-    red: ["PH-9", "SIM-2"]},
+    red: ["PH-9", "SH-6", "SIM-2"]},
   "ph-dexbest": {why: "図鑑の最高品質を、いまの星で上書きする",
     /* 図鑑と最高品質の入口は book.ts の1本（段10。#1771） */
     patches: B("game/v4/book", "if (star > was)", "if (star !== was)"),
@@ -1091,6 +1234,28 @@ const breaks = {
     patches: B("game/v4/photo", "return x.base + x.perStar * (star - 1) + (first ? (0, mastery_1.dexBonus)() : 0);",
       "return x.base + x.perStar * (star - 1);"),
     red: ["PH-12", "SIM-3"]},
+  "sh-few": {why: "影を、残りの機会の数だけしか出さない",
+    patches: B("game/v4/photo", ".filter((x) => x.i !== busy) : [],", ".filter((x) => x.i !== busy).slice(0, st.free) : [],"),
+    red: ["SH-1", "SH-3"]},
+  "sh-tell": {why: "影に、名所の希少度を添えて返す",
+    patches: B("game/v4/photo", "        n: x.n,\n        size: Math", "        n: x.n, rarity: rare,\n        size: Math"),
+    red: ["SH-1"]},
+  "sh-other": {why: "選んだ影でなく、いちばん先の影を撮る",
+    patches: B("game/v4/photo", "const mine = shades[shade];", "const mine = shades[shade] && shades[0];"),
+    red: ["SH-2"]},
+  "sh-time": {why: "読むたびに、影を全部引き直す",
+    patches: M(B("game/v4/photo", "if (cur && can.has(String(cur.lm)))", "if (false)"),
+      B("game/v4/photo", "|${i}|${n}`;", "|${i}|${n}|${Math.random()}`;")),
+    red: ["PH-1", "SH-2", "SH-3"]},
+  "sh-stay": {why: "撮り終えても、同じ影が残る",
+    patches: B("game/v4/photo", "    nextShade(s, world,", "    if (false) nextShade(s, world,"),
+    red: ["SH-3", "SH-6"]},
+  "sh-none": {why: "無い番号の影でも、いちばん先の影で始める",
+    patches: B("game/v4/photo", "const mine = shades[shade];", "const mine = shades[shade] || shades[0];"),
+    red: ["SH-4"]},
+  "sh-form": {why: "1つしか無い型も、そのままの形で見せる",
+    patches: B("game/v4/photo", "alike > 1 ? form", "alike > 0 ? form"),
+    red: ["SH-5"]},
   "ph-redraw": {why: "続きから戻ると、1回を作り直す（撮る対象を引き直す）",
     patches: B("game/v4/photo", "return (0, stamina_1.beginPaid)(s, \"photo\", \"photo\", now, () => {",
       "(0, play_1.endPlay)(s, \"photo\"); return (0, stamina_1.beginPaid)(s, \"photo\", \"photo\", now, () => {"),
@@ -1098,7 +1263,7 @@ const breaks = {
   "ch-ms": {why: "撮影の機会が戻るまでの時間を K-16 の倍にする",
     patches: B("game/v4/cooldown", "if (system === \"shot\")\n        return k_gen_1.K[\"K-16\"].recoverMin * MIN;",
       "if (system === \"shot\")\n        return k_gen_1.K[\"K-16\"].recoverMin * MIN * 2;"),
-    red: ["CH-1", "CH-3", "CH-4"]},
+    red: ["SH-1", "CH-1", "CH-3", "CH-4"]},
   "ch-free": {why: "撮り始めても機会を使わない",
     patches: B("game/v4/photo", "chance = (_a = (0, cooldown_1.takeFromMap)(shots, size, ms, now)) !== null && _a !== void 0 ? _a : \"\";",
       "chance = \"\";"),
