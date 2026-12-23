@@ -110,7 +110,7 @@ export type PlayProps = {
   /** 住人の候補（その章の名簿）。今日の顔ぶれはここで選ぶ */
   folk: { icon: string; days: number; score?: number }[];
   /** 描き手を呼んだきっかけの「押した」（島の枠の中の位置）。描けたら、そこへ歩く */
-  firstTap?: { x: number; y: number } | null;
+  firstTap?: { x: number; y: number; t?: number } | null;
   /** 最初の1枚を作るとき（`tools/sprites/gameposter.mjs`） */
   poster?: "phone" | "wide" | null;
   onReady: () => void;

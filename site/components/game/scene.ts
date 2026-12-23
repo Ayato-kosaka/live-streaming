@@ -355,9 +355,10 @@ export type Scene = {
   walkTo: (spot: string, arrive?: boolean) => void;
   /**
    * 行き方（G-128）。足元からその遊び場の戸口まで、道の上に足あとを点々と出し、行き先が画面の外なら画面のふちに
-   * 向きの矢印を出す。歩くのは本人のジョイスティックか、「自動で歩く」（`walkRoute`）。着いたら消える。null で消す
+   * 向きの矢印を出す。歩くのは本人のジョイスティックか、「自動で歩く」（`walkRoute`）。着いたら消える。null で消す。
+   * 着いたあと、行き先の頭の上の印だけは残す（物語の相手を示す印）。`pin: false` なら印も消す（行き方の一覧から引いた道）
    */
-  setRoute: (spot: string | null) => void;
+  setRoute: (spot: string | null, opt?: { pin?: boolean }) => void;
   /** 行き方の道を自動で歩く（G-128。見わたしのあいだは何もしない） */
   walkRoute: () => void;
   /** 島の枠の中の点を押したのと同じ（描き手が届く前に押された1回を、届いてから渡す） */
@@ -389,6 +390,11 @@ export type Scene = {
    * `focus` の点は決めるボタンの的になり、どの点も行き方（`setRoute`）の行き先になる。`art` の点は、その絵を足元に置く
    */
   setSpots: (list: ExtraSpot[]) => void;
+  /**
+   * 採集の置き物を動かす（Ver.4 の島だけ。押したことを、口の答えを待たずに見せる）。`wait` は揺れ続け、`done` は1回跳ねて
+   * 止まり、`stop` はそのまま止まる（断られた）。動きを減らす設定では動かさない
+   */
+  gatherFx?: (spot: string, phase: "wait" | "done" | "stop") => void;
   /** 主人公の足元（ワールド単位）・段・いま描いている倍率（px/単位）。確かめる道具のため */
   where: () => { x: number; y: number; mode: Mode; s: number; look: string | null; cam: { x: number; y: number }; looking: boolean };
   /** 確かめる道具だけが使う: その場へ移り、倍率 s（px/単位）で見る（島ぜんぶを1枚に撮る）。次の `setMode` で解ける */
@@ -1868,7 +1874,43 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       });
     }
   }
+  /** 押して、口の答えを待っている採集の置き物（`gatherFx`）。`t` は始めてからの秒・`end` は止めにかかった秒 */
+  const shaking = new Map<string, { f: (typeof fixtures)[number]; t: number; end: number | null; hop: boolean }>();
+  function gatherFx(id: string, phase: "wait" | "done" | "stop") {
+    const was = shaking.get(id);
+    if (phase !== "wait") {
+      if (was) {
+        was.end = 0;
+        was.hop = phase === "done";
+      }
+      return;
+    }
+    const e = extra.find((x) => x.id === id);
+    const f = e && fixtures.find((x) => Math.hypot(e.x - x.g.at[0], e.y - x.g.at[1]) <= 30);
+    if (f && !reduced?.matches) shaking.set(id, { f, t: 0, end: null, hop: false });
+  }
+  function stepShake(dt: number) {
+    for (const [id, v] of shaking) {
+      v.t += dt;
+      if (v.end !== null) v.end += dt;
+      const p = v.end === null ? 0 : Math.min(1, v.end / 0.32);
+      /* 押した直後は大きく、待つあいだは小さく揺れ続ける */
+      const sway = Math.sin(v.t * 22) * (0.035 + 0.05 * Math.exp(-v.t * 3)) * (1 - p);
+      const hop = v.hop ? Math.sin(p * Math.PI) * 9 : 0;
+      for (const s of [v.f.ripe, v.f.idle]) {
+        if (!s) continue;
+        s.rotation = sway;
+        s.pivot.y = hop / (Math.abs(s.scale.y) || 1);
+      }
+      if (p >= 1) {
+        for (const s of [v.f.ripe, v.f.idle]) if (s) s.rotation = s.pivot.y = 0;
+        shaking.delete(id);
+      }
+    }
+  }
   function setSpots(list: ExtraSpot[]) {
+    /* 着いたあとに残した印（`pin`）の点が消えた（採り終えた・行き先を外した）ら、印も消す。何も無い所を指し続けない */
+    if (pin && extra.some((e) => e.id === pin?.id) && !list.some((e) => e.id === pin?.id)) pin = null;
     extra = list.slice();
     setBadges(list);
     if (fixtures.length) {
@@ -3446,7 +3488,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** 行き方（G-128）。足あとは足元から 48 動くたびに引き直す（道さがしは押して歩くのと同じ `plan`） */
   await cut(2496);
   /** 行き方の行き先。`side` は NPC の立ち位置へ向かうときの止まる所（相手の横。`besideKeeper`。それ以外は null） */
-  let route: { id: string; x: number; y: number; fx: number; fy: number; side: { x: number; y: number } | null } | null = null;
+  let route: { id: string; x: number; y: number; fx: number; fy: number; side: { x: number; y: number } | null; pin: boolean } | null = null;
   await cut(2498);
   const ROUTE_STEP = 34;
   await cut(2500);
@@ -3459,10 +3501,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   await cut(2503);
   let autoRoute = false;
   const emitRoute = () => ev.onRoute?.(route ? { id: route.id, auto: autoRoute } : null);
-  function setRoute(id: string | null) {
+  function setRoute(id: string | null, opt?: { pin?: boolean }) {
     pin = null;
     const s = id ? spotOf(id) : null;
-    route = s && id ? { id, x: s.x, y: s.y, fx: NaN, fy: NaN, side: besideKeeper(s.x, s.y, me.x, me.y) } : null;
+    route = s && id ? { id, x: s.x, y: s.y, fx: NaN, fy: NaN, side: besideKeeper(s.x, s.y, me.x, me.y), pin: opt?.pin !== false } : null;
     /* 自動で歩いている途中に行き先が替わった・消えたら、前の行き先へは歩き続けない */
     if (autoRoute) {
       me.target = null;
@@ -3528,7 +3570,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
        NPC へ自動で歩いているときは、相手の横（`side`）まで歩き切ってから消す（手前で止まって相手を隠さない） */
     const toSide = !!route.side && autoRoute && !!me.target;
     if (!toSide && Math.hypot(me.x - route.x, (me.y - route.y) * 1.4) < ARRIVE_STOP) {
-      const was = { id: route.id, x: route.x, y: route.y };
+      const was = route.pin ? { id: route.id, x: route.x, y: route.y } : null;
       setRoute(null);
       pin = was;
       return;
@@ -3807,6 +3849,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       );
     }
     openBridges();
+    stepAside();
     const w = v.wear;
     /* 料理は slug、料理のほかの品は絵の道（`/` で始まるので slug と重ならない）で、持ち替えを見分ける */
     const want = w?.dish ? { key: w.dish, src: heldSrc(w.dish), photo: false } : w?.item ? { key: w.item.src, src: w.item.src, photo: w.item.photo } : null;
@@ -4033,6 +4076,29 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const c = nearestFree(i, j);
     return c === null ? null : { x: ((c % GW) + 0.5) * CELL, y: (Math.floor(c / GW) + 0.5) * CELL };
   }
+  /**
+   * 立っている所が、いま置かれた物（予定地の区画・足場・建った名所）の中になったら、いちばん近い歩ける所へ出す。
+   * 予定地は島で1つの答えなので、歩いているあいだにも足元に建つ。前は中に取り残されて、どの向きへも歩けなかった
+   */
+  function stepAside() {
+    if (poster || !landed || clearOf(me.x, me.y, -4)) return;
+    freshGrid();
+    const [i, j] = cellOf(me.x, me.y);
+    const c = nearestFree(i, j);
+    const to = c === null ? spawnPoint() : { x: ((c % GW) + 0.5) * CELL, y: (Math.floor(c / GW) + 0.5) * CELL };
+    me.x = to.x;
+    me.y = to.y;
+    me.target = null;
+    me.path = [];
+    me.arrive = null;
+    releaseApproach();
+    /* 行き方の道は、出た所から引き直す */
+    if (route) route.fx = NaN;
+    if (autoRoute) {
+      autoRoute = false;
+      emitRoute();
+    }
+  }
   function face(dx: number, dy: number) {
     if (Math.abs(dx) > Math.abs(dy) * 1.3) {
       me.dir = "side";
@@ -4070,9 +4136,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const o = placeOf(at);
     if (o) face(o.x - me.x, o.y - me.y);
   }
+  /**
+   * 歩く入力を捨てる。**ジョイスティックに載ったままの指は捨てない**（板が閉じた・会話が終わったら、置き直さなくても歩き出す。
+   * 止めているあいだ歩かないことは `canWalk` が守る）。島から引くとき（`setMode`）だけは、指も離したことにする
+   */
   function stopInput() {
     keys.clear();
-    stickOff();
+    if (stick.id < 0) stickOff();
     me.target = null;
     me.path = [];
     me.arrive = null;
@@ -4085,6 +4155,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     mode = m;
     peekS = null;
     stopInput();
+    if (m === "far") stickOff();
     if (m === "near") {
       if (opt?.at) landAt(opt.at);
       else if (!landed) {
@@ -4230,12 +4301,19 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   function down(e: PointerEvent) {
     if (e.button > 0) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), x0: e.clientX, y0: e.clientY });
+    /* 見わたしのドラッグは、島の面の外（決めるボタン・枠の外）で離しても終わりが分かるように、指とマウスを取る */
+    if (looking && mode === "near") surface.setPointerCapture?.(e.pointerId);
     /* 近景で島を押したら、キーボードは島が受ける（矢印で歩ける）。全景の島は焦点を持たない（interaction.md 1.8） */
     if (mode === "near" && document.activeElement !== keyEl) keyEl.focus({ preventScroll: true });
   }
   function move(e: PointerEvent) {
     const p = pointers.get(e.pointerId);
     if (!p) return;
+    /* 押していないマウスが来た（枠の外で離した）。ドラッグは終わっている */
+    if (e.pointerType === "mouse" && e.buttons === 0) {
+      pointers.delete(e.pointerId);
+      return;
+    }
     /* 見わたしのあいだは、1本指のドラッグでカメラを動かす（地図・街づくりの遊びの標準。指の下の地面が指について動く） */
     if (looking && mode === "near" && !tr && pointers.size === 1) {
       const s = sN();
@@ -4254,9 +4332,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     tapAt(p.x - r.left, p.y - r.top);
   }
 
-  /* ジョイスティック: 台を押しているあいだだけ指を取る（台は `touch-action: none`） */
+  /*
+   * ジョイスティック: 台を押しているあいだだけ指を取る（台は `touch-action: none`）。**歩けないあいだ（会話・板・段の切り替え）に
+   * 載せた指も取る**: 歩けるようになった時にそのまま歩き出す（前は捨てていて、会話を閉じた指・板が閉じる途中に載せた指は、
+   * 置いたままでは何も起きず、離して置き直すまで歩けなかった）。歩くかどうかは毎コマ `canWalk` が見る
+   */
   function stickDown(e: PointerEvent) {
-    if (e.button > 0 || !canWalk()) return;
+    if (e.button > 0 || mode !== "near") return;
     e.preventDefault();
     stickEls.base.setPointerCapture?.(e.pointerId);
     stick.id = e.pointerId;
@@ -4311,8 +4393,22 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const r = host.getBoundingClientRect();
     return r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
   }
+  /**
+   * そのキーを、板（メニュー・施設・会話）に任せるか。押した先が板の中なら任せる。ただし、開いていても歩ける物語の板
+   * （`data-walk`）では、矢印は島が取る
+   */
+  function boardKey(e: KeyboardEvent, arrow: boolean): boolean {
+    if (document.querySelector('[aria-modal="true"]')) return true;
+    const t = e.target instanceof Element ? e.target : null;
+    const box = t?.closest('[role="dialog"]');
+    return !!box && !(arrow && box.hasAttribute("data-walk"));
+  }
+  /**
+   * キーは窓で受ける。前は島の枠（`keyEl`）だけで受けていて、焦点が枠から外れる（板を閉じた・見わたすを押した・ボタンが
+   * 消えた）と、島をもう一度押すまで矢印も決めるキーも効かなかった
+   */
   function keydown(e: KeyboardEvent) {
-    if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || editable(e.target)) return;
+    if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || editable(e.target)) return;
     /* 全景はキーを取らない（矢印でページが動く。interaction.md 1.8） */
     if (mode !== "near") {
       keys.clear();
@@ -4325,6 +4421,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       return;
     }
     const k = KEYMAP[e.code];
+    if (boardKey(e, !!k)) return;
     if (k) {
       e.preventDefault();
       if (!canWalk()) return;
@@ -4338,9 +4435,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (e.code === "Enter" || e.code === "Space") {
       /* 決めるボタン（いま出ている札・話す）を押す。押せるものにフォーカスがあるときはそちらに任せる */
       const t = e.target as HTMLElement | null;
-      if (t && t !== keyEl && t.closest("button, a")) return;
+      if (t && t !== keyEl && t.closest("button, a, summary, [role=button]")) return;
       e.preventDefault();
-      if (!paused && !tr && !talkF && !looking && (focus || folkNear)) ev.onAction();
+      /* 押しっぱなしの繰り返しは数えない（1回押したら1回）。押すものがあるかは受け手が決める: 前はここで、向いている遊び場か
+         住人が居るときだけ渡していて、物語の相手と話す・思い出を見るなど、受け手だけが知る決めるボタンがキーで押せなかった */
+      if (!e.repeat && !paused && !tr && !talkF && !looking) ev.onAction();
     }
   }
   function keyup(e: KeyboardEvent) {
@@ -4364,6 +4463,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     stickEls.base.addEventListener("pointermove", stickMove);
     stickEls.base.addEventListener("pointerup", stickUp);
     stickEls.base.addEventListener("pointercancel", stickUp);
+    /* 台が隠れた・指が取り上げられたときは、台に離したことが届かない。窓でも聞く */
+    window.addEventListener("pointerup", stickUp);
+    window.addEventListener("pointercancel", stickUp);
     stickEls.base.addEventListener("contextmenu", noMenu);
     /* 島の面とジョイスティックの台で始まった指は、ブラウザの身ぶり（端からのスワイプで戻る・引っ張り）に渡さない
        （オーナー 2026-12-09「サファリなどのモバイルブラウザでジョイスティックとスワイプバックが競合する」。記録 #362）。
@@ -4373,9 +4475,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       el.addEventListener("touchstart", noTouch, { passive: false });
       el.addEventListener("touchmove", noTouch, { passive: false });
     }
-    keyEl.addEventListener("keydown", keydown);
-    keyEl.addEventListener("keyup", keyup);
-    keyEl.addEventListener("focusout", blur);
+    window.addEventListener("keydown", keydown);
+    window.addEventListener("keyup", keyup);
     window.addEventListener("blur", blur);
   }
 
@@ -5431,6 +5532,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       stepCloth(dt);
       stepSnowSlide(dt);
       stepFlies(dt);
+      stepShake(dt);
       stepXray(dt);
       tellMove(now);
       /* 押しっぱなしの向きは、島が画面の外へ出たら捨てる（ホイールで送った・キーの押し上げを画面の外で離した） */
@@ -5716,6 +5818,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     setWalkers,
     pose: () => ({ x: me.x, y: me.y, dir: me.dir, left: me.left, walking: me.walking, mode: tr ? (tr.target as Mode) : mode }),
     setSpots,
+    gatherFx,
     peek(x, y, s) {
       me.x = x;
       me.y = y;
@@ -5750,9 +5853,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         el.removeEventListener("touchstart", noTouch);
         el.removeEventListener("touchmove", noTouch);
       }
-      keyEl.removeEventListener("keydown", keydown);
-      keyEl.removeEventListener("keyup", keyup);
-      keyEl.removeEventListener("focusout", blur);
+      window.removeEventListener("pointerup", stickUp);
+      window.removeEventListener("pointercancel", stickUp);
+      window.removeEventListener("keydown", keydown);
+      window.removeEventListener("keyup", keyup);
       window.removeEventListener("blur", blur);
       if (probe) delete (window as unknown as { __gameCam?: unknown }).__gameCam;
       /* 失った置き場の片づけは投げることがある。何が投げても、画布は外し、記憶は返す */

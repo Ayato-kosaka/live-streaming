@@ -38,7 +38,7 @@ import { GAME_PAUSED } from "@/content/game";
 import { useAuth, useOwner } from "@/lib/auth";
 import { hrefOf } from "@/content/kinds";
 import { UI } from "@/content/voice";
-import { doorBack, holdBack, replaceUrl } from "./backStack";
+import { doorBack, holdBack, replaceUrl, rootBack } from "./backStack";
 import { posterOf } from "./local";
 import { pausedFor } from "./pause";
 import { holdFrames } from "./hold";
@@ -485,7 +485,7 @@ export default function GameLive({
    */
   useEffect(() => {
     /* 止めているあいだは、戻るの扉の印も `?walk=1` も読まない（古い履歴や紹介の面のリンクから降りない） */
-    if (paused()) return;
+    if (paused()) return rootBack();
     /* 歩いている途中で落ちた・読み直された: 表紙に戻さず、同じ所から続ける（`begin.ts`。0108） */
     if (resumeWalk()) {
       setWoke(true);
@@ -500,7 +500,8 @@ export default function GameLive({
       return;
     }
     const u = new URL(window.location.href);
-    if (u.searchParams.get("walk") !== "1") return;
+    /* 表紙から始める。読み直しで残った近景・板の段は、履歴から下ろす（戻るが空振りしない） */
+    if (u.searchParams.get("walk") !== "1") return rootBack();
     u.searchParams.delete("walk");
     /* 道から外す（読み直しで、もう一度歩く画面を起こさない）。Next.js の印は落とさない（落とすと、板を × で閉じたときに
        ページが読み直されて表紙へ戻る。`backStack.ts` の `replaceUrl`） */
@@ -773,11 +774,11 @@ export default function GameLive({
    * 描き手が描けるまでに全景で押された所（最初の1回だけ）。描けたら同じ所を押したことにして、区画なら板、店ならお知らせを返す
    * （表紙の絵を押して何も起きない、を残さない。G-155・記録 #372）。指で送った・引いたは押したに数えない（click だけ）
    */
-  const [firstTap, setFirstTap] = useState<{ x: number; y: number } | null>(null);
+  const [firstTap, setFirstTap] = useState<{ x: number; y: number; t: number } | null>(null);
   const onTap = (e: MouseEvent<HTMLDivElement>) => {
     if (live || near || firstTap || e.button > 0) return;
     const r = e.currentTarget.getBoundingClientRect();
-    setFirstTap({ x: e.clientX - r.left, y: e.clientY - r.top });
+    setFirstTap({ x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() });
   };
 
   const onReady = useCallback(() => setLive(true), []);
@@ -849,6 +850,8 @@ export default function GameLive({
           /* じゅんび中は押しても何もしない（二度押しで段の頼みが重ならないように） */
           if (busy) return;
           focusNext.current = "surface";
+          /* 先に押した所より、いま頼んだ「島を歩く」。表紙で押した建物の板やページが、島に着いてから開かない */
+          setFirstTap(null);
           /* 押した見た目（ボタンの輪と字）を先に描く。描き手を起こす（歩く画面を組み立てる）のは、その1フレームが描かれたあと。
              同じ押下の中で起こすと、組み立ての分だけ押した見た目が遅れる（#944） */
           setWant("near");
