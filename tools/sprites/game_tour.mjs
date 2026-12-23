@@ -3696,6 +3696,17 @@ export function textHits(label, text) {
 const VERB_STOP = new Set(["話す", "入る", "行く", "見る", "開く", "押す", "閉じる", "選ぶ"]);
 
 /**
+ * 帯の字から「（場所）の近くで」を外す。することは場所の外（その近く）にあるので、その場所のボタンや行き方を選ぶ字ではない
+ * （第1話の「乗り場の近くで、落ちているものを拾う」で「乗り場から旅に出る」を押し続け、旅を12回くり返して止まった。
+ * 字だけのプレイ・幅 360・2026-12-23）
+ * @param {string | null | undefined} text 帯の字
+ * @return {string} 外した字
+ */
+export function notNear(text) {
+  return String(text ?? "").replace(/[^\s、。「」]+の近くで、?/g, "");
+}
+
+/**
  * 字の中に出る場所の名前（行き方の一覧の名前のうち、いちばん長く当たるもの）
  * @param {string | null | undefined} text 字
  * @param {string[]} places 行き方の場所の名前
@@ -4289,8 +4300,8 @@ async function textPlay(t, route) {
     const rb = s.band ?? mem?.band ?? null;
     const rk = s.band ? key : (mem?.key ?? "");
     const hint0 = rb ? (full.get(rk) ?? (rb.cut ? null : rb.hint)) : null;
-    const text = rb ? `${rb.text} ${hint0 ?? ""}` : "";
-    bandText = rb?.text ?? "";
+    const text = rb ? `${notNear(rb.text)} ${hint0 ?? ""}` : "";
+    bandText = notNear(rb?.text);
     doHere = hint0 ?? "";
     /* ---- 3. 施設の板 */
     /* 島民レベルを待つあいだに、デイリー依頼のために開いた板（例外） */
