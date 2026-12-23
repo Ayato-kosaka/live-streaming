@@ -681,6 +681,7 @@ const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takas
  * | `page <道>` | サイトの面を開く（`/play`） |
  * | `wait <ms>` | 待つ |
  * | `cover` | トップページの表紙を、まっさらな端末で2回開く。最初の1枚（描き手の束を止めた画）と描いたあとを重ね、違えば失敗（`cover_look.mjs`） |
+ * | `cover-chapter` | 同じ島を出す章の島の面（`/island/<章>`）を、同じ物差しで |
  * | `shot [後ろに付ける名前]` | 画面を撮る |
  * | `sheetShots` | 板を撮る（長ければ下へ送って3枚まで） |
  * | `fullShot` | 面の全体を撮る |
@@ -700,6 +701,7 @@ export const SCENES = [
    * （2026-12-19 から4日間、1枚だけ前の版の島のまま残り、読み込みのあとに島がまるごと替わっていた。巡回は降りたあとしか見ていなかった）
    */
   { id: "cover", label: "トップページの表紙（最初の1枚と、描いたあと）", states: ["new"], own: true, do: [["cover"]] },
+  { id: "cover-chapter", label: "章の島の面（最初の1枚と、描いたあと）", states: ["new"], own: true, do: [["cover", "/island/balkans.html"]] },
   { id: "field", label: "フィールド（島に降りた直後）", accept: "②③⑧", fresh: true, do: [["wait", 1500], ["shot"]] },
   { id: "overview", label: "島全体の俯瞰（島をながめる）", accept: "⑧", do: [["far"], ["wait", 1800], ["shot"]] },
   { id: "menu", label: "メニュー（全アイコン）", accept: "①⑧⑨", do: [["menu"], ["wait", 600], ["shot"]] },
@@ -1540,7 +1542,7 @@ async function endTalk(t) {
  * 表紙の最初の1枚と、描いたあとを比べる（`cover_look.mjs`）。ログインしていない初めての人として開き、島の開きは本番の答えを使う
  * （名所が新しく建って、最初の1枚が古くなったことも、ここで分かる）。食い違いは場面の失敗にする（終了コード 1）
  */
-async function coverScene(t) {
+async function coverScene(t, path = "/index.html") {
   const { load, readIsle, builtSince } = await import("./gameposter.mjs");
   const isle = await readIsle();
   const { was } = await load();
@@ -1551,7 +1553,7 @@ async function coverScene(t) {
       await ctx.route(/\/island-api\/game\/island$/, (r) => (isle ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(isle) }) : r.fulfill({ status: 503, body: "{}" })));
       return ctx;
     },
-    url: `${ORIGIN}/index.html`,
+    url: `${ORIGIN}${path}`,
     dpr: t.dev.dpr,
     save: (kind, png) => {
       const file = `${t.name}-${kind}.png`;
@@ -1574,7 +1576,7 @@ async function op(t, [name0, ...args]) {
       case "wait":
         return sleep(Number(args[0]) || 500);
       case "cover":
-        return coverScene(t);
+        return coverScene(t, args[0]);
       case "menu": {
         await endTalk(t);
         const s = await look(page);
@@ -4950,7 +4952,7 @@ export function summarize(rows, meta) {
   for (const r of shots.filter((x) => x.notes?.cover)) {
     const c = r.notes.cover;
     L.push(
-      `- トップページの表紙（${combos.find((x) => x.key === `${r.device}-${r.state}`)?.label}）: ${c.bad.length ? `**最初の1枚と描いたあとが違う** — ${c.bad.join("／")}` : "最初の1枚と描いたあとが同じ島"}（違う升 ${c.diff}%・ずれ ${c.shift.join(", ")}px・名札 ${c.signs}枚・島の開き ${c.isle}）`,
+      `- ${r.label}（${combos.find((x) => x.key === `${r.device}-${r.state}`)?.label}）: ${c.bad.length ? `**最初の1枚と描いたあとが違う** — ${c.bad.join("／")}` : "最初の1枚と描いたあとが同じ島"}（違う升 ${c.diff}%・ずれ ${c.shift.join(", ")}px・名札 ${c.signs}枚・島の開き ${c.isle}）`,
     );
   }
   L.push(`- 一覧の1枚: \`contact.png\`。場面ごとの画は \`<端末>-<状態>-<場面>.png\``);
@@ -5258,8 +5260,8 @@ export async function main() {
   for (const w of stuck) console.log(`game_tour: チュートリアルが止まった ${w}`);
   if (stuck.length) process.exitCode = 1;
   /* 表紙が入れ替わったら赤にする（人が全部の画を見比べなくても分かるように） */
-  const swapped = shots.filter((r) => r.scene === "cover" && !r.ok);
-  for (const r of swapped) console.log(`game_tour: 表紙 ${r.device}: ${r.notes?.cover?.bad.join("／") || r.reason}`);
+  const swapped = shots.filter((r) => r.scene.startsWith("cover") && !r.ok);
+  for (const r of swapped) console.log(`game_tour: 表紙 ${r.device}（${r.scene}）: ${r.notes?.cover?.bad.join("／") || r.reason}`);
   if (swapped.length) process.exitCode = 1;
 }
 

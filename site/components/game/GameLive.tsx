@@ -594,11 +594,10 @@ export default function GameLive({
     const t = f.F(f.I, W, H).hud;
     for (const k of f.X.drop) delete t[k];
     const m = measure(fr, chapter);
-    const keys = Object.keys(t) as HudKey[];
-    const same =
-      keys.length === Object.keys(m).length && keys.every((k) => !!m[k] && m[k]!.every((v, i) => Math.abs(v - t[k]![i]) <= HUD_SLACK));
+    /* 表との差が HUD_SLACK までの箱は、表の値で解く（最初の1枚と同じ答えにする）。1つだけ違う面で、ほかの箱の端数まで効かせない */
+    for (const k of Object.keys(m) as HudKey[]) if (t[k] && m[k]!.every((v, i) => Math.abs(v - t[k]![i]) <= HUD_SLACK)) m[k] = t[k];
     /* 引きでは遊びの場所の札を出さない（G-129）。案内の行き先も札にしない */
-    const out = f.F(f.I, W, H, same ? t : m, null);
+    const out = f.F(f.I, W, H, m, null);
     writeFar(f.C(out, W, H, f.I, f.X.posters));
     setFar(out);
   }, [chapter]);

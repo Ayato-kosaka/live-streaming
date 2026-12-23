@@ -639,6 +639,10 @@ export function bootMain(F: typeof farLayout, C: typeof farCss, I: FarIn, X: Far
     if (X.drop.length) {
       hud = F(I, W, H).hud;
       for (var i = 0; i < X.drop.length; i++) delete hud[X.drop[i]];
+      /* 章の名前の札は字の数で大きさが替わるので、表のロゴの箱ではなく、ここで測った箱で解く。
+         表の箱で解くと、描いたあと（`GameLive` の `measure`）と街の縦の寄せが食い違い、島が 18px 動いた */
+      var sg = fr.querySelector(".gi-sign") as HTMLElement | null;
+      if (sg && sg.offsetWidth) hud.logo = [sg.offsetLeft, sg.offsetTop, sg.offsetLeft + sg.offsetWidth, sg.offsetTop + sg.offsetHeight];
     }
     st.textContent = C(F(I, W, H, hud), W, H, I, X.posters);
   } catch (e) {
