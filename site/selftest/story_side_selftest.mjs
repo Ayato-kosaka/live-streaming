@@ -355,6 +355,11 @@ function obey(p, v) {
       return gather(p, v);
     case "k77:lack:dine":
       return dine(p, v);
+    case "k77:lack:trip":
+      return takeTrip(p, v);
+    case "k77:lack:rest":
+      /* 休む場所で休んで、スタミナを戻す */
+      return p.act({ type: "rest.start" }) && p.wait(30 * MIN);
     case "k77:buyRecipe":
       return p.act({ type: "recipe.buy", recipe: NOW.recipeStart(v.story, v.shelf.cook, v.coins) ?? "" });
     case "k77:media1":

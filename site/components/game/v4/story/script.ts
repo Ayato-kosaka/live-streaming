@@ -1638,6 +1638,10 @@ export const LACK_STEPS: Readonly<Record<string, Extract<StepScript, { kind: "gu
   "k77:lack:wait": { kind: "guide", act: "待つあいだ、島で拾う" },
   /* 火にかけた料理ができて、まだ受け取っていない（「コンロで料理を作る」のままだと、もう1品作るのだと読む） */
   "k77:lack:dish": { kind: "guide", act: "できた料理を受け取る" },
+  /* 旅の荷物が届いていて、次の旅に出る枠が無い（「旅に出る」のままだと、乗り場で出発のボタンが無い） */
+  "k77:lack:trip": { kind: "guide", act: "届いた荷物を受け取る" },
+  /* 食べる・撮る分のスタミナが足りない（店や展望の塔の前まで歩いてから断られた） */
+  "k77:lack:rest": { kind: "guide", act: "ベンチでひと休みする" },
 };
 
 /**

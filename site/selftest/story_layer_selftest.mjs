@@ -652,7 +652,10 @@ function check(m, text) {
   /* 9. effects */
   {
     const src = stripComments(text["Layer4.tsx"]);
-    const ranges = effectRanges(src);
+    /* 帯を押したときだけ走る手続き（`bandRun`）も、描くあいだには走らない */
+    const press = src.indexOf("  bandRun.current = () => {\n");
+    ok("effects", press > 0, "帯を押したときの手続きが読めない");
+    const ranges = [...effectRanges(src), [press, src.indexOf("\n  };\n", press)]];
     const calls = [...src.matchAll(/\.(claim|route|hold|hideAction)\(/g)];
     const outside = calls.filter((c) => !ranges.some(([a, b]) => c.index > a && c.index < b));
     ok("effects", outside.length === 0, `effect の外で呼んでいる: ${outside.map((c) => c[1]).join("・")}`);

@@ -12,7 +12,7 @@
 import { API_BASE } from "@/lib/api";
 import { newOp } from "../api";
 import { syncClock4 } from "./clock4";
-import { makeLost4, type Settled4 } from "./lost4";
+import { makeLost4, seeks4, type Settled4 } from "./lost4";
 
 /** 趣味（Ver.4 の5つ） */
 export type Hobby4 = "travel" | "cook" | "gourmet" | "photo" | "pet";
@@ -337,7 +337,14 @@ export function realApi4(token: Token, who: () => string = () => ""): Api4 {
     act: async (body) => {
       const id = who();
       const op = LOST.op(id, body, newOp, Date.now());
-      const r = await withRetry(() => call("/act", { method: "POST", body: JSON.stringify({ ...body, op }) }, token));
+      const send = () => withRetry(() => call("/act", { method: "POST", body: JSON.stringify({ ...body, op }) }, token));
+      let r = await send();
+      /* 押した人は、まだこの画面で待っている。つながっていれば、済んだかを聞いて中身をいつもの画面へ返し、届いていなければ
+         同じ番号で1回だけ送り直す（`lost4.ts` の `seeks4`） */
+      if (!r.ok && r.why === "down" && seeks4(body.type)) {
+        const m = await call(`/me?ops=${op}`, { method: "GET" }, token).then((x) => x.body, () => null);
+        if (m?.ok) r = m.landed?.[op] ? { ok: true, me: m.me, got: m.landed[op] } : await send();
+      }
       LOST.sent(id, body, op, !r.ok && r.why === "down", Date.now());
       return r;
     },

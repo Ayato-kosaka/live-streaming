@@ -49,6 +49,8 @@ export type Ask4 = { i: number; kind: "A" | "B"; q: string; hint: string; opts: 
 export type Eatery4View = {
   open: boolean;
   canPay: boolean;
+  /** 1回に使うスタミナ */
+  cost?: number;
   /** 1問の時計（秒。K-34） */
   sec: number;
   streets: {
@@ -77,6 +79,8 @@ export const eateryOf = (v: View4) => (v as View4 & { gourmet?: Eatery4View }).g
 export type Tower4View = {
   open: boolean;
   canPay: boolean;
+  /** 1回に使うスタミナ */
+  cost?: number;
   /** 島に建った名所があるか（無ければ、遠くに何も見えない） */
   ready: boolean;
   /** いま撮れる名所の数（本人が布を外して物語を終えた名所のうち、習熟度で開いたもの。`photo.ts` の `photoView`）。0 なら、のぞいても断られる */

@@ -23,7 +23,7 @@ const STAMINA_ART4 = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http:
 
 /** 断りの理由 → 遊ぶ人に出す1行 */
 export const WHY4: Record<string, string> = {
-  signin: "ログインすると遊べます。",
+  signin: "ログインが切れました。ログインしなおすと、続きから遊べます。",
   closed: "いまは遊べません。少し待ってから開き直してください。",
   maintenance: "いまは島の手入れ中です。少し待ってから開き直してください。",
   quota: "うまくいきませんでした。少し待ってから、もう一度押してください。",

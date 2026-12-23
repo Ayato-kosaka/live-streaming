@@ -52,7 +52,36 @@ export type PlaceProps4 = {
   onBack: () => void;
   /** 画面を閉じて、行き先への道を引く（行き先の表の id か、飲食店街の `eat:<地区>`。`Isle4.tsx` の `goRoute`） */
   onRoute?: (to: string) => void;
+  /** 持ち物の「料理」を開く（食べる・撮る分のスタミナが足りない人へ） */
+  onEat?: () => void;
 };
+
+/**
+ * **スタミナが足りない人へ**（料理通り・展望の塔の下の帯）。あといくつかを言い、すぐ戻せるほう（持っている料理を食べる）と、休む場所への
+ * 道を出す。前は「次の1つは 18:52」とだけ言い、1つ戻っても足りないうえ、どうすれば戻るかが出なかった
+ * @param cost 1回に使う数
+ */
+export function Tired4({ view, cost, onRoute, onEat }: Pick<PlaceProps4, "view" | "onRoute" | "onEat"> & { cost: number }) {
+  const n = cost - view.stamina.v;
+  const dish = !!view.bag?.items.some((x) => x.tab === "dish" && x.n > 0);
+  return (
+    <>
+      <p className="pl4-foot-line">{n > 0 ? `スタミナがあと${n}` : "スタミナが足りません"}</p>
+      <span className="pl4-tired">
+        {dish && onEat ? (
+          <button type="button" className="u4-btn" onClick={onEat}>
+            料理を食べる
+          </button>
+        ) : null}
+        {onRoute ? (
+          <button type="button" className={dish && onEat ? "u4-btn is-sub" : "u4-btn"} onClick={() => onRoute("rest")}>
+            休む場所への道
+          </button>
+        ) : null}
+      </span>
+    </>
+  );
+}
 
 /** 施設だけの断り（ほかは `why4`） */
 const WHY_PLACE: Record<string, string> = {
@@ -65,6 +94,7 @@ const WHY_PLACE: Record<string, string> = {
   story: "それは、お話の中で手に入ります。",
   gone: "その品は、もう売り切れました。",
   "sold-out": "その品は、もう売り切れました。",
+  claimed: "売れた分は、もう受け取っています。",
   "bad-play": "うまくいきませんでした。もう一度どうぞ。",
 };
 

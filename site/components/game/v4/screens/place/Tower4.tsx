@@ -24,7 +24,7 @@ import { useGameClock } from "../../ui";
 import { camAt } from "../../photoCam";
 import type { Body4, Res4 } from "../../api4";
 import { Stars4 } from "../../ui/state";
-import { PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
+import { PlaceScreen4, Tired4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { Badge4, Mark4 } from "./Marks4";
 import { useSteady4 } from "./steady4";
 import { clock4, towerOf, type Shot4 } from "./fields4";
@@ -147,7 +147,7 @@ function Land() {
   );
 }
 
-export default function Tower4({ view, busy, send: post, api, notice, onBack }: PlaceProps4) {
+export default function Tower4({ view, busy, send: post, api, notice, onBack, onRoute, onEat }: PlaceProps4) {
   const p = towerOf(view);
   const [done, setDone] = useState<Shot4 | null>(null);
   const [snap, setSnap] = useState<{ n: number; x: number; y: number; star: number | null | undefined } | null>(null);
@@ -304,11 +304,11 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
           ? p.chances.nextAt
             ? `${clock4(p.chances.nextAt)}ごろ、晴れてきそう。`
             : "少しすると、晴れてきそう。"
-          : !p.canPay
-            ? `スタミナが足りません${view.stamina.nextAt ? `（次の1つは ${clock4(view.stamina.nextAt)}）` : ""}`
-            : p.playsLeft < 1
-              ? whyPlace4("quota")
-              : null;
+          : p.playsLeft < 1
+            ? whyPlace4("quota")
+            : null;
+  /** 撮れるのに、スタミナだけが足りない */
+  const tired = phase === "deck" && p.ready && !why && !p.canPay;
 
   return head(
     <>
@@ -375,7 +375,8 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
     </>,
     <>
       {why ? <p className="pl4-foot-line">{why}</p> : null}
-      {phase === "deck" ? (
+      {tired ? <Tired4 view={view} cost={p.cost ?? 0} onRoute={onRoute} onEat={onEat} /> : null}
+      {phase === "deck" && !tired ? (
           <button
             type="button"
             className="u4-btn"

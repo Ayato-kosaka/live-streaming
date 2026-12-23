@@ -7,7 +7,8 @@
  * 足: order（答えの新旧）・rest（休む）・clock（島の時計）・back（戻るの段）・press（指とマウスの押し方）・again（送り直す断り）・
  *     talk（案内役の3人が話せる）・hud（島の上のボタンは全部、2本目の指で押せる）・notice（読み終わるまで残す知らせ）・
  *     day（日の切れ目で読み直す。0時を越えて前の日の依頼が残らない）・lost（返事が消えた操作の押し直しで、2回買わない。
- *     済んだかを読むときに確かめて、済んでいれば成功の返事を出す）・mem（思い出の板は、通信を待たずに閉じる）・tower（塔は、答えが来るまで止めた枠を残す）
+ *     済んだかを読むときに確かめて、済んでいれば成功の返事を出す）・seek（返事だけが消えた受け取りは、待っているうちに
+ *     確かめて、受け取った中身を画面へ返す。届いていなかったときは同じ番号の1回で受け取る）・mem（思い出の板は、通信を待たずに閉じる）・tower（塔は、答えが来るまで止めた枠を残す）
  *
  * 部品は TS をその場で tsc に通して動かす（写しを置かない）。`BREAK` なしで回すと、対照が狙った足だけを赤くすることも見る。
  */
@@ -40,7 +41,7 @@ const SRC = Object.fromEntries(Object.entries(FILES).map(([k, p]) => [k, readFil
 for (const p of ["Tower4.tsx", "tower4.css"]) SRC[p] = readFileSync(join(GAME, "v4/screens/place", p), "utf8");
 SRC["keepers.ts"] = readFileSync(join(GAME, "keepers.ts"), "utf8");
 for (const p of HUD) SRC[p] = readFileSync(join(GAME, p), "utf8");
-const LEGS = ["order", "rest", "clock", "back", "press", "again", "talk", "hud", "notice", "mem", "tower", "day", "lost"];
+const LEGS = ["order", "rest", "clock", "back", "press", "again", "talk", "hud", "notice", "mem", "tower", "day", "lost", "seek"];
 const ts = createRequire(join(SITE, "package.json"))("typescript");
 
 /** [名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
@@ -60,11 +61,14 @@ const CONTROLS = [
   ["blink", "notice", "noticeMs.ts", "const PER_CHAR = 110;", "const PER_CHAR = 0;"],
   ["memwait", "mem", "v4/story/Layer4.tsx", 'if (shown?.kind === "memory") memRead(shown.st);', 'if (shown?.kind === "memory") void step(shown.st);'],
   ["yesterday", "day", "next4.ts", ", dayEnd4(v.day)]", "]"],
-  ["onceonly", "day", "v4/Isle4.tsx", "}, [view, due, reload]);", "}, [due, reload]);"],
+  ["onceonly", "day", "v4/Isle4.tsx", "}, [view, turnAt, reload]);", "}, [turnAt, reload]);"],
   ["twobuy", "lost", "lost4.ts", "? x.op : fresh();", "? fresh() : fresh();"],
   ["hasty", "lost", "lost4.ts", "now - x.done < LANDED_HOLD_MS", "false"],
   ["plustwo", "lost", "v4/Isle4.tsx", "settledRef.current(fresh ? prev : r.me, r.me, x)", "settledRef.current(prev, r.me, x)"],
   ["noask", "lost", "api4.ts", "const ops = LOST.ask(id);", "const ops: string[] = [];"],
+  ["swallow", "seek", "api4.ts", 'r.why === "down" && seeks4(body.type)', 'r.why === "down" && !body'],
+  ["newnumber", "seek", "api4.ts", "got: m.landed[op] } : await send();", "got: m.landed[op] } : await withRetry(() => call(\"/act\", { method: \"POST\", body: JSON.stringify({ ...body, op: newOp() }) }, token));"],
+  ["allcook", "seek", "lost4.ts", "/^(?:cook\\.(?!end$)|", "/^(?:cook\\.|"],
   ["crossed", "lost", "lost4.ts", "const keyOf = (who: string, body: Sent) => `${who} ", "const keyOf = (_who: string, body: Sent) => `u1 "],
   ["ghostfade", "tower", "tower4.css", ".tw4-frame.is-ghost.is-held { animation: none; }", ""],
 ];
@@ -283,7 +287,7 @@ async function run(src) {
       ok("day", nextChange4({}) === null && dayEnd4("きょう") === null, "日付の読めない答えで投げる");
       ok("day", waitChange4(end, end - 7_200_000) === 1_800_000 && waitChange4(end, end - 200) >= 700 && waitChange4(end, end + 60_000) >= 10_000, "待つ長さが、30分より長いか、替わったあとに続けて叩く");
       const isle = src["v4/Isle4.tsx"];
-      ok("day", isle.includes("[view, due, reload]"), "読み直しても次の時刻が同じだと、時計を掛け直さない（30分で1度読んで終わる）");
+      ok("day", isle.includes("[view, turnAt, reload]"), "読み直しても次の時刻が同じだと、時計を掛け直さない（30分で1度読んで終わる）");
       ok("day", isle.includes("dayWas.current !== view.day") && isle.includes("text: NEW_DAY4"), "日が替わったことを知らせない");
     }
     {
@@ -360,6 +364,46 @@ async function run(src) {
         s.lose = false;
         ok("lost", !(await api.me()).settled?.length, "コンロの操作を控えた（古い答えで、鍋の時計がずれる）");
         ok("lost", src["v4/Isle4.tsx"].includes("settledRef.current(fresh ? prev : r.me, r.me, x)"), "押し直しと読み出しの両方が、増えた数を言う（1つ買って「+2」）");
+      } finally {
+        Object.assign(globalThis, was);
+      }
+    }
+    {
+      /* 受け取り: 送った `lose` 回ぶんの返事だけが消える（`reach` が偽なら、そもそも届いていない）。くらしは読める */
+      const was = { fetch: globalThis.fetch, setTimeout: globalThis.setTimeout };
+      globalThis.setTimeout = (f, ms, ...a) => was.setTimeout(f, Math.min(ms, ms >= 12_000 ? ms : 1), ...a);
+      const srv = (o) => {
+        const s = { did: {}, seen: [], gets: 0, lose: 3, reach: true, me: true, ...o };
+        globalThis.fetch = async (url, init) => {
+          if (init.method !== "POST") {
+            s.gets++;
+            if (!s.me) throw new TypeError("offline");
+            const asked = (new URL(url).searchParams.get("ops") ?? "").split(",").filter(Boolean);
+            return { status: 200, json: async () => ({ ok: true, me: {}, landed: Object.fromEntries(asked.filter((x) => s.did[x]).map((x) => [x, s.did[x]])) }) };
+          }
+          const b = JSON.parse(init.body);
+          s.seen.push(b.op);
+          const lost = s.seen.length <= s.lose;
+          if (!lost || s.reach) s.did[b.op] ??= { n: Object.keys(s.did).length + 1 };
+          if (lost) throw new TypeError("lost");
+          return { status: 200, json: async () => ({ ok: true, got: s.did[b.op], me: {} }) };
+        };
+        return s;
+      };
+      try {
+        const { realApi4 } = c.m("api4.js");
+        const api = realApi4(async () => "t", () => "seek");
+        for (const type of ["trip.take", "cook.end", "gourmet.finish", "photo.finish", "market.claim"]) {
+          for (const reach of [true, false]) {
+            const s = srv({ reach });
+            const r = await api.act({ type, reach });
+            ok("seek", r.ok && r.got?.n === 1 && Object.keys(s.did).length === 1 && new Set(s.seen).size === 1, `${type}: ${reach ? "返事が消える" : "届いていない"}と、受け取った中身を見せない（受け取り ${Object.keys(s.did).length} 回・番号 ${new Set(s.seen).size} 個）`);
+          }
+        }
+        const off = srv({ me: false, lose: 99 });
+        ok("seek", !(await api.act({ type: "trip.take", off: 1 })).ok && off.seen.length === 3, `電波が戻っていないのに送り直す（${off.seen.length} 回）`);
+        const own = srv();
+        ok("seek", !(await api.act({ type: "cook.step" })).ok && own.gets === 0, "自分で送り直す鍋の合図を、ここでも待たせる");
       } finally {
         Object.assign(globalThis, was);
       }

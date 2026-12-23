@@ -94,6 +94,7 @@ import "./story4.css";
 import Tips4 from "./Tips4";
 import { holdBack } from "../../backStack";
 import { now4 } from "../clock4";
+import { DAILY_DONE_HINT, OVER_BAND, dailyDone, storyOver, todayNext } from "./today";
 import { again4, useAuto4, type AutoEnd } from "./again4";
 import { usePress4 } from "../ui/press4";
 import { followChoices, writeFollow, type FollowChoice } from "./follow";
@@ -900,7 +901,8 @@ export default function Layer4(host: StoryHostFace4) {
     </>
   );
   /* 帯（VU-43。背 44px 以上・字 16px 以上。押すと目的地を引き直す） */
-  const band0 = story && near && board === null && !shown && !reading && !flying ? bandOf(story) : null;
+  const over = storyOver(story);
+  const band0: Band | null = story && near && board === null && !shown && !reading && !flying ? (over ? { text: OVER_BAND, n: null } : bandOf(story)) : null;
   /* 足りない食材を採る（出ていなければ、いちばん近いポイントを採って空いた所に実りを出す）・満タンなら揺すっておなかをすかせる、の1行（帯は印と同じ1つを指す。VU-43） */
   const names = view?.travel?.names?.foods;
   const shake0 = full ? (view?.gather?.points ?? []).find((p) => p.kind === "shake") : undefined;
@@ -937,7 +939,10 @@ export default function Layer4(host: StoryHostFace4) {
   /* つぎの話・つぎの趣味が島民レベルを待っているあいだ: あといくつ・何でたまるかを補足に出し、押すとデイリー依頼を開く（VU-43・VS-3） */
   const leveling = plain && levelWait(story);
   const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;
-  const bandSub = leveling ? waitHint(story?.left) : bandHint;
+  /* 今日の依頼を終えていれば、終わりを言う。物語を読み終えた人には、今日できること1つ（どちらも、押すとそこへ） */
+  const ended = leveling && dailyDone(view);
+  const next = over || ended ? todayNext(view, now4()) : null;
+  const bandSub = over ? (next?.act ?? null) : ended ? DAILY_DONE_HINT : leveling ? waitHint(story?.left) : bandHint;
   const bandTitle = band && bandSt ? storyLabel(bandSt.chapter) : null;
   /* 帯を押すと、追う物語の一覧（2つ以上あるとき）。1つなら目的地を引き直す（VU-43） */
   /* 帯を採集・満腹・名所・旅の案内に替えているあいだは、一覧のその物語の行も帯と同じ字・補足にする（#1934。一覧の行が台本の
@@ -953,6 +958,7 @@ export default function Layer4(host: StoryHostFace4) {
   const bandKeyNow = bandSt ? `${bandSt.chapter}|${bandSt.step}|${band?.text ?? ""}` : "";
   bandRun.current = () => {
     if (choices.length > 1) return open({ kind: "follow" });
+    if (next) return "board" in next.go ? hostRef.current.open(next.go.board) : hostRef.current.route(next.go.route);
     if (leveling) return hostRef.current.open("daily");
     /* どこでもできる手順（思い出・受け取る・品をそろえる…）は、帯を押せば始まる（補足「ここを押すと、…」。
        決めるボタンは遊び場・住人のそばでは遊び場・「話す」のものになる。`aim.ts` の `bandStarts`） */

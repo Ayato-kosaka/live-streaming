@@ -575,7 +575,7 @@ add("MK-8 名前を出さない・相手を選べない: 売り台と答えに�
   p.set(OTHER, (d) => (d.coins = c0));
   const once = await p.post(OTHER, {type: "market.claim"});
   const twice = await p.post(OTHER, {type: "market.claim"});
-  need(once.ok && !twice.ok && twice.why === "gone" && p.coins(OTHER) === c0 + once.got.market.coins,
+  need(once.ok && !twice.ok && twice.why === "claimed" && p.coins(OTHER) === c0 + once.got.market.coins,
     `受け取りを2度できた（${JSON.stringify(twice.got ?? twice.why)}）`);
   /* 答えに、ほかの人の名前・出品の id・出した時刻が入らない */
   const seen = JSON.stringify([await p.me(BUYER), b]);

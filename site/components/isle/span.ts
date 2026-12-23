@@ -39,8 +39,10 @@ export function isleSpanRange(c: Chapter, today: Date = new Date()): string {
   return to == null ? `${ym(from)}からいままで` : `${ym(from)}から${ym(to)}まで`;
 }
 
-/** 島の1行目。「2025年6月から2026年9月までいた島。」 */
+/** 島の1行目。「2025年6月から2026年9月までいた島。」。いま居る島は「2026年9月から、いま居る島。」 */
 export function isleLead(c: Chapter, today: Date = new Date()): string {
+  const { from, to } = chapterSpan(c, today);
+  if (from != null && to == null) return `${ym(from)}から、いま居る島。`;
   const r = isleSpanRange(c, today);
   /* まだ始まっていない島。**時点を言わない。** 「まだ誰も上陸していない」と書くと、
      出発した日から章の表に日付が入るまで、歩いている島が空き島に読める（#140）。 */

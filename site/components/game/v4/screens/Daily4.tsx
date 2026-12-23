@@ -100,6 +100,15 @@ export default function Daily4({ view, onBack, opened, onRoute }: { view: View4;
       ) : (
         <p className="u5-empty">今日の依頼は、まだ届いていないよ</p>
       )}
+      {tasks.length && done === tasks.length ? (
+        <p className="dl5-end">
+          <img src="/tip/bird-s.webp" alt="" width={40} height={40} draggable={false} />
+          <span>
+            <b>案内鳥</b>
+            ありがとう！ 今日の分は、これでおしまい。また明日ね
+          </span>
+        </p>
+      ) : null}
     </FullScreen4>
   );
 }
