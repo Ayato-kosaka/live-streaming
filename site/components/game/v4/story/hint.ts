@@ -32,7 +32,7 @@ export const ANYWHERE_BOOK = "「物語を見る」で島に戻り、左上の�
  * 台所の前で読むと、下のボタンは「宿の台所で料理する」）。メニューの印（`now.ts` の `menuAim`）と同じ入口を言う
  */
 export const OPEN_AT: Readonly<Record<string, string>> = {
-  "open:book": "メニューの「クッキング」の図鑑から開けます",
+  "open:book": "メニューの「クッキング」から開けます",
   "open:level": "メニューの「島民レベル」から開けます",
   "open:daily": "メニューの「デイリー依頼」から開けます",
   "open:buffs": "売店に入ると開けます",

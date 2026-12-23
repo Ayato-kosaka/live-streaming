@@ -917,7 +917,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
           void send({ type: "landmark.unveil", landmark: plot }).then((r) => {
             const pl = PLOTS.find((p) => p.id === plot);
             const art = plotArt4(plot);
-            if (r.ok && pl) celebrate({ title: `${pl.name}が、姿を見せた！`, rows: art ? [{ art, label: pl.name }] : [] });
+            if (r.ok && pl) celebrate({ title: "名所が、姿を見せた！", rows: art ? [{ art, label: <span className="p4-unveil">{pl.name}</span> }] : [] });
           });
           return;
         }

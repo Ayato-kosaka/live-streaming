@@ -36,9 +36,13 @@ const SHOW_MS = 4000;
 type Props = StoryHost4 & {
   /** 物語の会話の板（思い出の場面を含む）が開いているか */
   talking?: boolean;
+  /** 小さい写真（`Moment4.tsx` の `MomentChip`）が出ているか。出ているあいだは次の1行を始めない（同じ場所に2枚重ねない） */
+  quiet?: boolean;
+  /** 1行が出た・消えた（小さい写真は、1行が消えるまで待つ） */
+  onShown?: (on: boolean) => void;
 };
 
-export default function Tips4({ view, mode, board, send, talking = false }: Props) {
+export default function Tips4({ view, mode, board, send, talking = false, quiet = false, onShown }: Props) {
   /** 前の口の答え（比べる相手） */
   const prev = useRef<TipView | null>(null);
   /** この画面で並べた名前（同じ1行を2度並べない） */
@@ -49,6 +53,8 @@ export default function Tips4({ view, mode, board, send, talking = false }: Prop
   sendRef.current = send;
   const [queue, setQueue] = useState<string[]>([]);
   const [shown, setShown] = useState<string | null>(null);
+  const onShownRef = useRef(onShown);
+  onShownRef.current = onShown;
 
   /* 口の答えが替わったら、起きたことを並べる */
   useEffect(() => {
@@ -71,16 +77,22 @@ export default function Tips4({ view, mode, board, send, talking = false }: Prop
 
   /* 出せるときに、並びの頭を1つ出す（ほかの端末で出したものは、出さずに捨てる） */
   useEffect(() => {
-    if (shown !== null || !can || queue.length === 0) return;
+    if (shown !== null || !can || quiet || queue.length === 0) return;
     const [head, ...rest] = queue;
     setQueue(rest);
     if (view?.story?.tips?.includes(head) || !TIPS[head]) return;
     setShown(head);
+    /* 出すのと同じ描き直しで伝える（1つ遅れると、そのあいだに小さい写真が出て重なる） */
+    onShownRef.current?.(true);
     if (!sent.current.has(head)) {
       sent.current.add(head);
       void sendRef.current({ type: "story.tip", tip: head }).catch(() => {});
     }
-  }, [shown, can, queue, view]);
+  }, [shown, can, quiet, queue, view]);
+
+  useEffect(() => {
+    if (shown === null) onShownRef.current?.(false);
+  }, [shown]);
 
   /* 出ているあいだ: 4秒で消える。引きになった・会話が始まった・全画面を開いたら、そこで消す */
   useEffect(() => {

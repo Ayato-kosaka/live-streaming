@@ -220,8 +220,10 @@ export default function Layer4(host: StoryHostFace4) {
 
   const near = mode === "near";
   /** 板は、近景で、島の板が閉じていて、物語の欄が読めているときだけ出す（ログインしていない人のあいさつは物語の欄なし） */
+  /** 案内鳥の1行が出ているか（小さい写真と重ねない） */
+  const [tipOn, setTipOn] = useState(false);
   /* 手順を1つ済ませた直後は、その行動の思い出を先に出す（次の会話・次の手順の板は、閉じたあとに出る。VS-4-1） */
-  const { card: moment, chip, done: momentDone } = useMoments(story, near, board);
+  const { card: moment, chip, done: momentDone } = useMoments(story, near, board, tipOn);
   const shown: Panel | null = moment
     ? { kind: "moment", now: moment }
     : (story || panel?.kind === "greet") && near && board === null
@@ -849,7 +851,7 @@ export default function Layer4(host: StoryHostFace4) {
   /* ------------------------------------------------------------ 描く */
 
   /* 初めて起きたときの1行（VS-26）は、前の view と比べて起きたことを拾うので、物語の欄が無いときも描き続ける */
-  const tips = <Tips4 {...host} talking={shown !== null} />;
+  const tips = <Tips4 {...host} talking={shown !== null} quiet={chip !== null} onShown={setTipOn} />;
   const bird = flying ? <img className="st4-fly" src="/tip/bird-fly.webp" alt="" width={120} height={120} aria-hidden="true" /> : null;
   if (!story && !shown) return (
     <>

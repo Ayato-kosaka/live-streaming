@@ -38,9 +38,10 @@ export type MomentsNow = { card: Shown4 | null; chip: Shown4 | null; done: () =>
  * @param story 物語の欄
  * @param near 近景か
  * @param board 開いている板
+ * @param tip 案内鳥の1行（`Tips4.tsx`）が出ているか。小さい写真は、1行が消えてから出す（1行の字に重なるため）
  * @return いま出す1枚（大きい1枚か、小さい写真。無ければどちらも null）と、大きい1枚を済ませる口
  */
-export function useMoments(story: StoryNow | null, near: boolean, board: Board4 | null): MomentsNow {
+export function useMoments(story: StoryNow | null, near: boolean, board: Board4 | null, tip = false): MomentsNow {
   const [queue, setQueue] = useState<readonly Shown4[]>([]);
   const was = useRef<StoryNow | null>(null);
   const seen = useRef(new Set<string>());
@@ -91,9 +92,13 @@ export function useMoments(story: StoryNow | null, near: boolean, board: Board4 
     looked.current = performance.now();
     setQueue((q) => q.slice(1));
   }, []);
-  const on = head !== null && near && (board === null || (over && late === head.key));
-  if (on && way.current.key !== head.key) way.current = { key: head.key, small: performance.now() - looked.current < QUIET_MS };
-  const small = on && way.current.small;
+  const may = head !== null && near && (board === null || (over && late === head.key));
+  const fresh = may && way.current.key !== head.key;
+  const tiny = fresh ? performance.now() - looked.current < QUIET_MS : way.current.small;
+  /* 小さい写真は、案内鳥の1行が消えるまで出さない（板を開いて引っ込んだ1枚が、戻るときも同じ） */
+  const on = may && !(tiny && tip);
+  if (on && fresh) way.current = { key: head.key, small: tiny };
+  const small = on && tiny;
   const chipKey = small ? head.key : "";
   useEffect(() => {
     if (!chipKey) return;
