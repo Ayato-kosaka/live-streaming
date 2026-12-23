@@ -1,0 +1,144 @@
+{
+ "island": "winter4-draw",
+ "ja": "島のくらし Ver.4 の冬の絵の足し",
+ "note": "目録は winter4.json。描けたものの控えは winter4-draw.drawn.json（道具が書く）",
+ "assets": "winter4.json",
+ "ec2_dir": "/home/ubuntu/chatgpt/game-winter4",
+ "public": "site/public/game",
+ "art": "site/public/game/art.json",
+ "steps": {
+  "1": {
+   "refs": [
+    {
+     "art": "tree-fir-snow"
+    }
+   ],
+   "thread": "all"
+  },
+  "2": {
+   "refs": [
+    {
+     "art": "tree-fir-snow"
+    }
+   ],
+   "groups": [
+    [
+     "gather-olive-ripe",
+     "gather-olive-idle"
+    ],
+    [
+     "gather-spice-ripe",
+     "gather-spice-idle"
+    ]
+   ]
+  },
+  "3": {
+   "refs": [
+    {
+     "art": "market-stall-veg"
+    }
+   ],
+   "groups": [
+    [
+     "chestnut-cart",
+     "snowman",
+     "pot-fir"
+    ],
+    [
+     "city-tirana"
+    ]
+   ]
+  }
+ },
+ "items": {
+  "tree-olive-snow": {
+   "fix": "The attached first image shows the summer version of this object: keep its shape, size and camera, and turn it into the winter version described. The other attached image shows how much snow and how round the snow caps are. The soft ground shadow falls to the lower right (light from the upper left). ",
+   "refs": [
+    {
+     "art": "tree-olive"
+    },
+    {
+     "art": "tree-fir-snow"
+    }
+   ]
+  },
+  "tree-berry-snow": {
+   "fix": "The attached first image shows the summer version of this object: keep its shape, size and camera, and turn it into the winter version described. The other attached image shows how much snow and how round the snow caps are. The soft ground shadow falls to the lower right (light from the upper left). ",
+   "refs": [
+    {
+     "art": "tree-plum"
+    }
+   ]
+  },
+  "tree-cypress-snow": {
+   "fix": "The attached first image shows the summer version of this object: keep its shape, size and camera, and turn it into the winter version described. The other attached image shows how much snow and how round the snow caps are. The soft ground shadow falls to the lower right (light from the upper left). ",
+   "refs": [
+    {
+     "art": "tree-poplar"
+    }
+   ]
+  },
+  "gather-olive-ripe": {
+   "fix": "Seen straight from the front: the cloth is a flat rectangle whose front edge runs level and parallel to the bottom of the image. The attached first image shows the summer version of this object: keep its shape, size and camera, and turn it into the winter version described. The other attached image shows how much snow and how round the snow caps are. The soft ground shadow falls to the lower right (light from the upper left). ",
+   "refs": [
+    {
+     "art": "gather-olive-ripe"
+    },
+    {
+     "art": "tree-fir-snow"
+    }
+   ]
+  },
+  "gather-olive-idle": {
+   "fix": "Draw exactly the same object as the previous image in this conversation: same composition, size, camera angle, colours and position in the image; only the harvest state changes as described. The soft ground shadow falls to the lower right (light from the upper left). ",
+   "refs": []
+  },
+  "gather-spice-ripe": {
+   "fix": "The attached image shows the colours and materials of the same market; do not draw its stall or roof, only sacks and a basket on the ground. The soft ground shadow falls to the lower right (light from the upper left). ",
+   "refs": [
+    {
+     "art": "gather-spice-ripe"
+    }
+   ]
+  },
+  "gather-spice-idle": {
+   "fix": "Draw exactly the same object as the previous image in this conversation: same composition, size, camera angle, colours and position in the image; only the harvest state changes as described. The soft ground shadow falls to the lower right (light from the upper left). ",
+   "refs": []
+  },
+  "chestnut-cart": {
+   "fix": "The soft ground shadow falls to the lower right (light from the upper left). ",
+   "refs": [
+    {
+     "art": "market-stall-veg"
+    }
+   ]
+  },
+  "snowman": {
+   "fix": "The soft ground shadow falls to the lower right (light from the upper left). ",
+   "refs": [
+    {
+     "art": "tree-fir-snow"
+    }
+   ]
+  },
+  "pot-fir": {
+   "fix": "The soft ground shadow falls to the lower right (light from the upper left). ",
+   "refs": [
+    {
+     "art": "tree-fir-lights"
+    }
+   ]
+  },
+  "city-tirana": {
+   "fix": "The attached first image is the summer version of this building: keep it recognisable. The soft ground shadow falls to the lower right (light from the upper left). ",
+   "refs": [
+    {
+     "art": "white-stairs:built"
+    },
+    {
+     "art": "tree-fir-snow"
+    }
+   ]
+  }
+ }
+}

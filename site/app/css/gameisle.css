@@ -35,6 +35,9 @@
   width: 100%;
   height: var(--gi-h);
   overflow: hidden;
+  /* 枠の中を送らせない。`hidden` の箱は、焦点の移動や道具の寄せで中が送られ、画面が左上へずれたまま戻らないことがある
+     （レビュー 2026-12-22）。`clip` を持たない端末では、`GameLive` が送りを 0 に戻す */
+  overflow: clip;
   /* 描き手と同じ海の色。絵が届く前・絵の外 */
   background: #3aa8c8;
   -webkit-tap-highlight-color: transparent;
@@ -120,7 +123,9 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   outline: none;
 }
 /* 近景は全画面で、払いもピンチも島が持つ（上の `[data-full]`） */
-.gi-surface:focus-visible { box-shadow: inset 0 0 0 3px rgba(255, 253, 246, 0.85); }
+/* 焦点の輪は、キーボードで動いている人にだけ見せる（`GameLive` が Tab で `<html data-gi-keys>` を付け、押したら外す）。
+   会話や板を閉じると焦点を島の面へ戻すので、`:focus-visible` だけだと、指で遊ぶ画面のふちに白い枠が出た */
+html[data-gi-keys] .gi-surface:focus-visible { box-shadow: inset 0 0 0 3px rgba(255, 253, 246, 0.85); }
 
 /* ---- 入口の札（2.1・2.5） ----
    家の絵の箱が透明の押せる面、子の札が見える名前。札は親の外へはみ出してよい */

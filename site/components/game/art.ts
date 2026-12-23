@@ -186,6 +186,8 @@ export const K_LANDMARK = 0.2;
 export const K_TREE = 0.23;
 /** 小物・屋台・茂み・岩 */
 export const K_PROP = 0.125;
+/** 島に立つ大人（施設の主と物語の先生）。描かれた部分の背が主人公とそろう（前は小物の縮尺で主人公の7割の背になり、大人が子どもに見えた。2026-12-22） */
+const K_NPC = 0.162;
 /** 案内鳥（`npc-guide`）。背 36 前後（施設の主の 44 と、おつかいの小鳥の 29 のあいだ） */
 const K_GUIDE = 0.14;
 
@@ -235,12 +237,12 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
   ["errand-birdhouse", K_TOWN, 122, 44, { game: "errand-post" }],
   /* 売店（市場の買い取り台を置く建物。LIDL 風の平屋の箱型の店で、看板はあやとステッカーのロゴ。会社の名前・ロゴは描かない）。届くまでは街の家の絵を借りる */
   ["discount-store", K_TOWN, 120, 140, { sprite: "hall-museum" }],
-  /* 施設の主（実際に出会った2人）と物語の先生2人（`keepers.ts`。住人の背 46 より少し高い）。借りる絵は無い（目録の行が
+  /* 施設の主（実際に出会った2人）と物語の先生2人（`keepers.ts`。描かれた背は主人公と同じ 56 前後）。借りる絵は無い（目録の行が
      消えたら描かない。案内鳥と同じ）。前は前の島の箱型の人形を借りていて、本番に出ない姿の控えが残っていた（2026-12-16） */
-  ["npc-fred", K_PROP, 52, 26, { game: "npc-fred" }],
-  ["npc-nextlevel", K_PROP, 52, 26, { game: "npc-nextlevel" }],
-  ["npc-takashi", K_PROP, 52, 26, { game: "npc-takashi" }],
-  ["npc-chef", K_PROP, 52, 26, { game: "npc-chef" }],
+  ["npc-fred", K_NPC, 60, 30, { game: "npc-fred" }],
+  ["npc-nextlevel", K_NPC, 60, 30, { game: "npc-nextlevel" }],
+  ["npc-takashi", K_NPC, 60, 30, { game: "npc-takashi" }],
+  ["npc-chef", K_NPC, 60, 30, { game: "npc-chef" }],
   /* ベンチに座る人（にぎわい。`scene.ts` の座る人）。冬服の2頭身の座り姿が目録に届いた日から置く。借りる絵は無い
      （前は前の島の夏服の箱型の人形を表に持ち、置かないのに歩く画面の先読みで読んでいた） */
   ["sit-a", K_PROP, 40, 26, { game: "sit-a" }],

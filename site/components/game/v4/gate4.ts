@@ -12,7 +12,8 @@
  * - **答えが分からないあいだ**（ログインの途中・口に届かない・保守中）は、この端末で前に決めた方（`HINT_KEY`）。
  *   前に決めたことが無ければ、いまの版。ただし、前に決めたことが無い端末で答えを待つあいだは、ログインしている人も
  *   していない人も、どちらも描かずに表紙のまま待つ（`waitOf`）。テスターではない人の島は、目印が `v4` になるまで1画素も変わらない
- * - 最初の1枚を作るとき（`?poster=`）は、いつもいまの版（表紙の止まった1枚は、いまの島の絵）
+ * - 最初の1枚を作るとき（`?poster=`。`cover`）は、いつも Ver.4 の島（表紙の止まった1枚と、押して降りる島を同じ島にする。
+ *   2026-12-22 まではいまの版で焼いていて、表紙だけ前の島だった）。見本の口（`?gamemock=`）は、いつもいまの版
  *
  * 画面とサーバーを知らない純粋な関数（`layerOf`）と、端末に残す印の読み書きだけを置く。確かめは
  * `site/selftest/gamev4_island_selftest.mjs`。
@@ -23,8 +24,10 @@ export type Layer = "v3" | "v4";
 
 /** 決めるのに使うもの */
 export type GateIn = {
-  /** 最初の1枚を作るとき */
+  /** 最初の1枚を作るとき・見本の口（どちらも、口に聞かずに決める） */
   poster: boolean;
+  /** 最初の1枚を作るとき（見本の口ではない） */
+  cover?: boolean;
   /** ログインしているか（まだ分からなければ undefined） */
   signedIn: boolean | undefined;
   /** Ver.4 の口の答え（`"ok"` か断られた理由。まだ聞いていなければ null。ログインしている人だけ） */
@@ -50,6 +53,7 @@ const DECIDES: Record<string, Layer> = { ok: "v4", closed: "v3", signin: "v3" };
  * @return 描く島
  */
 export function layerOf(i: GateIn): Layer {
+  if (i.cover) return "v4";
   if (i.poster) return "v3";
   const known = knownOf(i);
   if (known) return known;

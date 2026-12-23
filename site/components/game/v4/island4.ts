@@ -552,7 +552,7 @@ const PATHS: PathDef[] = [
   path("square-w", "alley", "sidewalk", [[X_B1, Y_SQUARE_W], [2930, Y_SQUARE_W], [SQUARE.x - SQUARE.rx + 30, SQUARE.y + 35]], W_ALLEY, "new"),
   /* 南北の大通り（西は環状の大通りから海へ。まん中は広場の南の口から。東は環状の大通りの東の角から） */
   path("avenue-w", "avenue", "asphalt", [[X_B1, Math.round(yAt(RING, X_B1))], [X_B1, Y_SEA]], W_AV2, "new"),
-  path("avenue-c", "avenue", "asphalt", [[X_B2, SQUARE.y + 60], [X_B2, Y_SEA]], W_AV2, "new"),
+  path("avenue-c", "avenue", "asphalt", [[X_B2, SQUARE.y + 130], [X_B2, Y_SEA]], W_AV2, "new"),
   path("avenue-e", "avenue", "asphalt", [[X_B3, 1700], [X_B3, Y_SEA]], W_AV2, "new"),
   /* 旧市街: 市場の通り・3本の路地（等高線に沿って曲がる） */
   path("bazaar", "alley", "cobble-rough", [[1590, Y_BAZAAR], [BAZAAR_X1, Y_BAZAAR]], W_ALLEY, "old"),
@@ -612,7 +612,7 @@ const AREAS: AreaDef[] = [
   { id: "old-garden", x: 1990, y: 1880, rx: 150, ry: 48, surface: "cobble-rough" },
   /* 公園と、乗り場の車寄せ（広場の南の口） */
   PARK,
-  { id: "terminal-apron", x: X_B2, y: LANDING[1] + 25, rx: 100, ry: 55, surface: "sidewalk" },
+  { id: "terminal-apron", x: X_B2, y: LANDING[1] + 15, rx: 185, ry: 66, surface: "sidewalk" },
   /* 東の外れの粉ひき小屋の前庭 */
   { id: "mill-yard", x: 5760, y: 2190, rx: 140, ry: 50, surface: "packed-snow" },
 ];
@@ -773,7 +773,13 @@ const HOMES: HomeDef[] = [...FACILITIES, ...fillHomes(SLOTS, 1404).filter((h) =>
  * `at` は遊ぶ人が立って採る点（道か面の上）、`x`・`y` は置き物の足元
  */
 export type GatherRow4 = Omit<GatherSpotDef, "ripe" | "idle"> & { food: string };
-const g = (kind: "pick" | "shake", spot: number, group: GatherRow4["group"], food: string, at: XY, foot: XY = [at[0], at[1] - 26]): GatherRow4 => ({
+/**
+ * 置き物の足元を、立つ点から何単位奥に置くか。背のある置き物（粉ひき小屋・巣箱）は深めに置く: 浅いと、北から来た主人公が
+ * 置き物の絵の中（足元の線の奥）で「着いた」ことになり、小屋に隠れたまま採っていた（レビュー 2026-12-22。着く近さは
+ * `scene.ts` の `ARRIVE_STOP` 48 で、縦は 1.4 倍に測るので、35 より奥なら絵の裏では着かない）
+ */
+const BEHIND: Record<GatherRow4["group"], number> = { mill: 40, hive: 36, olive: 26, garden: 30, rack: 36, spice: 32, field: 28 };
+const g = (kind: "pick" | "shake", spot: number, group: GatherRow4["group"], food: string, at: XY, foot: XY = [at[0], at[1] - BEHIND[group]]): GatherRow4 => ({
   kind,
   spot,
   group,
@@ -799,9 +805,10 @@ export const GATHER_ROWS4: GatherRow4[] = [
    * **小麦粉とはちみつの場所を、料理の使う量に合わせて増やし、台所のそばに置いた**（口の `SPOT_FOODS` の注記。
    * 導入クエストの「料理を40回」の分析 2026-12-16: 小麦粉とはちみつが島の端の3か所ずつにしかなく、1皿 約5分かかった）。
    * 城壁の門と名残の壁の南の前（門をくぐって環状の大通りへ出たところ）。前は門の北（2,715・1,630）で、門と壁が拾う主人公の
-   * 88% を隠した。門の北のほかの点も、門と壁の絵の背にかかる（決定の記録 0096）
+   * 88% を隠した。門の北のほかの点も、門と壁の絵の背にかかる（決定の記録 0096）。次は門のま下（2,720）で、小屋の屋根に門の柱が
+   * 刺さって見えたので、門の西どなりの壁の前へ 88 寄せた（レビュー 2026-12-22）
    */
-  g("pick", 1, "mill", "flour", [2720, 1698]),
+  g("pick", 1, "mill", "flour", [2632, 1698], [2632, 1670]),
   g("pick", 2, "garden", "tomato", [2730, 1491]),
   g("pick", 3, "garden", "paprika", [4160, 1391]),
   g("pick", 4, "garden", "tomato", [4820, 1411]),
@@ -826,7 +833,7 @@ export const GATHER_ROWS4: GatherRow4[] = [
    * 東どなり。前は x 5,800 で、14 の小屋の屋根が 15 で拾う主人公の脚にかかった（決定の記録 0096）
    */
   g("pick", 14, "mill", "flour", [5751, 2233]),
-  g("pick", 15, "mill", "flour", [5830, 2140]),
+  g("pick", 15, "mill", "flour", [5830, 2140], [5830, 2110]),
   g("pick", 16, "mill", "flour", [5660, 2575]),
   /* 拾う 17・19: 境目と旧市街の中庭の菜園（トマト。広場の南西の角で乗り場のそば。VU-43・下の路地のまん中）／18: パプリカの干し棚（北の家並みの東のはし） */
   g("pick", 17, "garden", "tomato", [3200, 1990]),
@@ -1013,7 +1020,8 @@ const HILLS: HillDef[] = [
     ],
   },
   { id: "fortress-knoll", kind: "rock-knoll", height: 90, blocks: false, poly: [[420, 1150], [400, 1000], [460, 870], [600, 790], [780, 780], [930, 850], [990, 980], [970, 1140]] },
-  { id: "east-hill", kind: "snow-meadow-knoll", height: 95, blocks: false, poly: [[5250, 1060], [5320, 900], [5580, 800], [5900, 810], [6130, 900], [6220, 1060]] },
+  /* 東の丘は、頂（足元の線から 95 上）まで岸の内に収める。前は岸の外の海の上へ出て、全景で白い台形が海に浮いて見えた（レビュー 2026-12-22） */
+  { id: "east-hill", kind: "snow-meadow-knoll", height: 95, blocks: false, poly: [[5170, 1060], [5205, 950], [5320, 880], [5470, 905], [5590, 975], [5660, 1060]] },
 ];
 
 const BRIDGES: BridgeDef[] = [
@@ -1260,7 +1268,8 @@ function decorOf(geo: Geo4 | null): PropDef[] {
   }
   /* 街灯（広場の東西の角・市場の通り） */
   for (const [x, y] of [
-    [SQUARE.x - SQUARE.rx - 25, SQUARE.y - 40],
+    /* 西の街灯は、にんじんの畑（掘る 9。x 2960）と巣箱（拾う 7。x 3120）のあいだの奥。前は畑のま上で、にんじんが柱に隠れた */
+    [SQUARE.x - SQUARE.rx + 48, SQUARE.y - 76],
     [SQUARE.x + SQUARE.rx + 25, SQUARE.y - 40],
     [1980, Y_BAZAAR + 52],
     [2280, Y_BAZAAR + 52],

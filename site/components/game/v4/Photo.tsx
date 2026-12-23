@@ -129,7 +129,7 @@ export default function Photo({
           <V4Icon name="camera" size={30} />
         </span>
         <div className="gv4-ghead-main">
-          <b>展望台</b>
+          <b>展望の塔</b>
           <Stars n={starCap(run?.lv ?? lv)} size={14} label={`星${starCap(run?.lv ?? lv)}まで`} />
         </div>
         {run && (

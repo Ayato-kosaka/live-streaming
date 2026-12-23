@@ -24,7 +24,7 @@ import "@/app/css/gameisle.css";
 import { PLACES } from "@/components/island/layout";
 import { UI } from "@/content/voice";
 import { farBoot, farCss, farIn, farLayout, posterBoxes, type FarBootX, type FarIn, type Hud, type HudKey } from "./farLayout";
-import { gameIslandOf } from "./islands";
+import { coverIslandOf } from "./islands/cover";
 import type { IslandDef } from "./islands/types";
 import GameLive, { type LookMap } from "./GameLive";
 
@@ -125,7 +125,7 @@ export default function GameIsland({
   /** 章の島の面では、島の名前の札がこの面の見出し（h1）になる（`IsleStage.tsx` と同じ） */
   sign?: { name: string; note: string };
 }) {
-  const def = gameIslandOf(island);
+  const def = coverIslandOf(island);
   if (!def) return null;
   const inp = farIn(def);
   /* 章の島の面には看板の一言の板と今日の島が無い（ロゴの箱に章の名前の札が座る） */

@@ -11,7 +11,7 @@
  * - ログインしている人: Ver.4 の口（`GET /game/v4/me`）に1回だけ聞く。`closed`（目印の前でテスターではない）は
  *   このタブのあいだ覚えて、聞き直さない
  * - ログインしていない人: 誰でも読む島の開き（`GET /game/island`）の `v4` を読む（いまの版の層も同じ答えを読む）
- * - 見本の口（`?gamemock=`）と最初の1枚（`?poster=`）は、いつもいまの版。手元の配りで `?v4mock=1` のときだけ、
+ * - 見本の口（`?gamemock=`）は、いつもいまの版。最初の1枚（`?poster=`）は、いつも Ver.4 の島。手元の配りで `?v4mock=1` のときだけ、
  *   ログインを待たずに Ver.4 の口に聞く（撮影の台が口の答えを差し込む。`local.ts` の `onLocal`）
  */
 
@@ -98,6 +98,7 @@ export default function PlayPick(props: PlayProps) {
 
   const gate = {
     poster: still,
+    cover: !!props.poster,
     signedIn,
     probe: probe && probe.uid === uid ? probe.why : null,
     open,
