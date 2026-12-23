@@ -1,5 +1,5 @@
 /**
- * **宿の台所のコンロが、画面を離れても・電波が切れても、焦がさずに待つか。**（V-C03-11・V-X08-4）
+ * **中庭のコンロが、離れても・電波が切れても・遠くに居ても、焦がさずに待つか。**（V-C03-11・V-X08-4・VU-96）
  *
  *     node site/selftest/gamev4_stoves_selftest.mjs
  *     BREAK=nofreeze node site/selftest/gamev4_stoves_selftest.mjs   # 対照を1本だけ（終了コード 1）
@@ -19,6 +19,10 @@
  *  4. noshow 合図を出したほうも届いていなければ、出してから、同じ1回を送る
  *  5. close  押した1回が届かないまま台所を閉じ、つながってから開き直しても、開き直しより先にその1回を送り、押せたになる
  *            （2026-12-22 の点検: 押した控えが画面と一緒に消え、開き直しだけが飛んで、こげていた）
+ *  6. talk   ページは見えたまま、会話・帳面が前に来たとき（`away`）も、60秒のあいだ時計が止まり、戻ったら続きから
+ *  7. far    合図までに歩いて着けない所に居るあいだ（`may` が false）、60秒たっても合図を出さず・焦がさず、着ける所に戻ってから
+ *            0.6秒おいて合図が出る
+ *  8. quick  押した瞬間（口の答えの前）に「押せた」を知らせ、断られたら取り消す
  *
  * 0=通った / 1=落ちた / 2=確かめられなかった
  */
@@ -39,7 +43,7 @@ try {
 } catch {
   stop("typescript が無い（cd site && npm ci）");
 }
-const SRC = readFileSync(join(SITE, "components", "game", "v4", "screens", "place", "useStoves4.ts"), "utf8");
+const SRC = readFileSync(join(SITE, "components", "game", "v4", "world", "cook", "useStoves4.ts"), "utf8");
 
 const AT = 20_000;
 const GRACE = 3_000;
@@ -128,7 +132,7 @@ function world(src) {
     }
     if (b.type === "cook.step") {
       if (b.t !== null && play.shownAt === null && !play.steps.length) return { ok: false, why: "bad-request" };
-      const judge = b.t !== null && b.t >= AT && b.t <= AT + GRACE ? "hit" : "miss";
+      const judge = !net.miss && b.t !== null && b.t >= AT && b.t <= AT + GRACE ? "hit" : "miss";
       play.steps = [{ i: 0, judge }];
       play.anchor = { clock: judge === "hit" ? b.t : AT + GRACE, at: now };
       play.shownAt = null;
@@ -160,13 +164,15 @@ function world(src) {
   let out;
   let c = { stoves: 1, recipes: [], shelf: [], row: [{ stove: 1, play: pub() }] };
   const refuse = (w) => said.push(w);
-  const cooked = () => {};
+  const marks = [];
+  const step = (no, g) => marks.push({ g, now, sent: log.length });
+  const o = { away: false, may: () => true };
   const render = () => {
     for (let g = 0; dirty && g < 50; g++) {
       dirty = false;
       cur = 0;
       effects = [];
-      out = mod.exports.useStoves4(c, act, refuse, cooked);
+      out = mod.exports.useStoves4(c, act, refuse, step, { ...o });
       effects.forEach((f) => f());
     }
   };
@@ -175,7 +181,15 @@ function world(src) {
     render();
   };
   return {
-    net, log, said, play,
+    net, log, said, play, marks,
+    /** 会話・帳面が前に来た・閉じた */
+    async away(on) {
+      o.away = on;
+      dirty = true;
+      await settle();
+    },
+    /** 着ける所に居るか */
+    may: (f) => ((o.may = f), (dirty = true), settle()),
     face: () => out.faces[0],
     tap: async () => (out.tap(1), await settle()),
     /** 時計を進める（見えているあいだは毎コマ、裏では止まったまま） */
@@ -316,6 +330,57 @@ const LEGS = {
     await w.open();
     need(w.log[m]?.type === "cook.start", `届いた1回をまた送った（${w.log[m]?.type}）`);
   },
+  async talk(src) {
+    const w = world(src);
+    await w.boot();
+    await w.run(5_000);
+    await w.away(true);
+    const n = w.log.length;
+    await w.run(60_000);
+    need(!w.face().live && w.log.length === n, `会話のあいだに ${w.log.slice(n).map((x) => x.type).join("・") || "合図"} が出た`);
+    await w.away(false);
+    need(w.log[n]?.type === "cook.start", `戻って最初に送ったのが ${w.log[n]?.type}`);
+    await pressLive(w);
+    await w.run(DUR);
+    need(w.face().kind === "ready", `できあがらない（${w.face().kind}）`);
+  },
+  async far(src) {
+    const w = world(src);
+    const asked = [];
+    await w.boot();
+    await w.may((no, sec) => (asked.push(sec), false));
+    await w.run(AT + 60_000);
+    need(!w.face().live && !w.log.some((x) => x.type !== "cook.start"), `着けない所に居るのに、${w.log.map((x) => x.type).join("・")} を送った`);
+    need(w.face().kind === "cook", `着けない所に居るあいだに ${w.face().kind}`);
+    need(asked.every((x) => x === GRACE / 1000), `猶予でない秒で聞いた（${asked[0]}）`);
+    await w.may(() => true);
+    let ms = 0;
+    for (; ms < 3_000 && !w.face().live; ms += 50) await w.run(50);
+    need(w.face().live && ms >= 550 && ms <= 750, `戻ってから合図までが ${ms}ms`);
+    await w.tap();
+    await w.run(DUR);
+    need(w.face().kind === "ready", `できあがらない（${w.face().kind}）`);
+  },
+  async quick(src) {
+    const w = world(src);
+    await w.boot();
+    for (let t = 0; t < 30_000 && !w.face().live; t += 100) await w.run(100);
+    w.net.delay = 2_000;
+    const n = w.log.length;
+    await w.tap();
+    need(w.marks.length === 1 && w.marks[0].g === "hit" && w.log.length === n, `押した瞬間に知らせない（${JSON.stringify(w.marks)}）`);
+    need(!w.face().live, "押したあとも、合図が出たまま");
+    await w.run(3_000);
+    need(w.marks.length === 1, `押せたのに、もう1つ知らせた（${w.marks.map((x) => x.g).join("・")}）`);
+    /* サーバーが逃した扱いにしたら、押せたを取り消して、焦げたを知らせる */
+    const v = world(src);
+    await v.boot();
+    for (let t = 0; t < 30_000 && !v.face().live; t += 100) await v.run(100);
+    v.play.steps = [];
+    v.net.miss = true;
+    await v.tap();
+    need(v.marks.map((x) => x.g).join() === "hit,undo,miss", `断られたあとの知らせが ${v.marks.map((x) => x.g).join("・")}`);
+  },
 };
 
 const swap = (a, b) => {
@@ -332,6 +397,12 @@ const BREAKS = {
     swap("if (late?.id === x.play.id) void step(x.stove, late.i, late.t);\n      else", "")],
   noreshow: ["出していないと返った「押した」を、そのまま断りにする", ["noshow"], () =>
     swap('r.why === "bad-request" && t !== null', "false")],
+  notalk: ["会話・帳面のあいだも、時計を動かす", ["talk"], () => swap("outRef.current = o.away;", "")],
+  nogate: ["着けない所に居ても、合図を出す", ["far"], () => swap("!mayRef.current(no, p.grace / 1000)", "false")],
+  noeve: ["戻った瞬間に合図を出す（構える間が無い）", ["far"], () => swap("export const EVE_MS = 600;", "export const EVE_MS = 0;")],
+  slowhit: ["口の答えが来てから、押せたを知らせる", ["quick"], () =>
+    swap('    stepRef.current(no, "hit");\n', "").replace("      const got = ", '      if (t !== null) stepRef.current(no, "hit");\n      const got = ')],
+  noundo: ["断られても、押せたのままにする", ["quick"], () => swap('if (t !== null) stepRef.current(no, "undo");\n        if (!got.already)', "if (!got.already)")],
 };
 
 async function run(src) {

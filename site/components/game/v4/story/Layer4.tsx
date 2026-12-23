@@ -87,7 +87,7 @@ import {
   type WearNow,
 } from "./aim";
 import { foodName4 } from "../screens/place/look4";
-import { cookOf4 } from "../screens/place/useStoves4";
+import { cookOf4 } from "../world/cook/useStoves4";
 import { boardStepOf, eatFull, FULL_HINT, gatherLead, landmarkWait, LANDMARK_WAIT, LANDMARK_WAIT_BAND, leadBand, leadHint, ledStory, needFoods, petLead, pointDist, reachable, shortNow, TRIP_HINT, tripAim, tripBack, tripBand, tripLead, VEIL_HINT, veilAim, veilBand, veilLead, wantOff } from "./now";
 import { petHouseOf, towerOf } from "../screens/place/fields4";
 import "./story4.css";

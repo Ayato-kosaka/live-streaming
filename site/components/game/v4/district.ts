@@ -298,6 +298,8 @@ const FRED_AT: XY = [I.recipe.stand[0] - 78, I.recipe.stand[1] - 4];
 const NEXTLEVEL_AT: XY = [INN.stand[0] + 40, INN.stand[1] - 18];
 const KITCHEN_AT: XY = [COURTYARD.x, COURTYARD.y + 35];
 const CHEF_AT: XY = [COURTYARD.x, COURTYARD.y - 20];
+/** 宿の人（シェフおじ）の立つ所。料理の遊びが、材料を渡す手元に使う（`world/cook/spots.ts`） */
+export const CHEF_AT4: XY = CHEF_AT;
 /**
  * 乗り場の主（案内鳥とタカシおじさん）。
  * - 案内鳥は、島に降り立つ所（`LANDING_AT`。広場の南の口の西の歩道）の南 61。歩道の帯（車道の外。`layout.ts` の `onCarriage`）で、

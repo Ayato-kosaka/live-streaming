@@ -1,0 +1,65 @@
+/**
+ * **料理の選び口に並べるもの。**（VU-96 の段2）画面を知らない関数だけ（`Layer.tsx` が描く）
+ *
+ * - 作れる料理が先。はじめに選んでおくのは、物語の手順が名指す料理 → 最後に作った料理 → 作れる料理の1つ目
+ * - 材料の足りない料理は色を落とす。足りない分は、絵と数で出す（`need`）
+ * - レシピ屋で買って、まだ受け取っていないレシピも、色を落とした丸で並べる（「買ったものが消えた」に見せない。VU-61 の注）
+ */
+
+import type { View4 } from "../../api4";
+import { boughtOf } from "../../story/bought";
+import { distFrom, firstDish, gatherLead, newestFirst, reachable, stepDish, VERB_JA } from "../../story/now";
+import type { Cook4 } from "./useStoves4";
+
+export type Need4 = { food: string; n: number; have: number };
+export type Dish4 = {
+  id: string;
+  /** 火にかけられる */
+  can: boolean;
+  need: Need4[];
+  /** 足りない材料を、いま島で採れる所（決めるボタンが、そこへの道を出す） */
+  lead: { food: string; verb: string; kind: string; spot: number } | null;
+  /** まだ作れないわけ（買って、受け取っていないレシピ） */
+  soon: string | null;
+};
+
+/**
+ * 並びと、はじめに選んでおく料理。
+ * @param v くらし
+ * @param c クッキングの欄
+ * @param last 最後に火にかけた料理
+ * @param has 絵のある料理か（絵の引けない料理は並べない。VU-10）
+ * @param now いま（ms）
+ */
+export function dishes4(v: View4, c: Cook4, last: string | null, has: (id: string) => boolean, now: number): { items: Dish4[]; first: string } {
+  const own = newestFirst(c.recipes.filter((r) => has(r.id)));
+  const bag = (f: string) => v.bag?.items.find((x) => x.key === `m:${f}`)?.n ?? 0;
+  const reach = reachable(v.gather);
+  const items: Dish4[] = own.map((r) => {
+    const need = Object.entries(r.uses).map(([food, n]) => ({ food, n, have: bag(food) }));
+    const short = need.filter((x) => x.have < x.n).map((x): [string, number] => [x.food, x.n - x.have]);
+    const lead = short.length ? gatherLead({ short }, reach, distFrom("kitchen")) : null;
+    const p = lead && !lead.any ? (lead.points[0] as { kind: string; spot: number } | undefined) : undefined;
+    return { id: r.id, can: r.can > 0, need, lead: p && lead?.verb ? { food: lead.food, verb: VERB_JA[lead.verb] ?? "拾う", kind: p.kind, spot: p.spot } : null, soon: null };
+  });
+  items.sort((a, b) => Number(b.can) - Number(a.can));
+  const named = stepDish(v.story ?? null);
+  const pick =
+    (named && items.find((x) => x.id === named)) ||
+    items.find((x) => x.id === last && x.can) ||
+    items.find((x) => x.can) ||
+    items.find((x) => x.id === firstDish(v.story ?? null, own, { gatherable: (f) => Object.hasOwn(v.gather?.have ?? {}, f), have: bag, batch: c.stoves, out: (f) => reach.some((p) => p.food === f) })) ||
+    items[0];
+  for (const b of boughtOf(v.story, "recipe", now)) if (has(b.id) && !items.some((x) => x.id === b.id)) items.push({ id: b.id, can: false, need: [], lead: null, soon: b.soon });
+  return { items, first: pick?.id ?? items[0]?.id ?? "" };
+}
+
+/** いちばん先に焦げる台（合図の残りがいちばん短い） */
+export const soonest4 = (live: readonly number[], left: (no: number) => number): number | null => (live.length ? live.reduce((a, b) => (left(b) < left(a) ? b : a)) : null);
+
+/** 覚えているあいだ、何品か作るごとに宿の人が材料をくれるときの一言（3・6・9品目。K-84） */
+export const TREATS4: readonly { who: "chef" | "nextlevel"; text: string }[] = [
+  { who: "chef", text: "いい手つきだ。材料を足しておいたぞ" },
+  { who: "nextlevel", text: "いい匂いだね。材料を持ってきたよ" },
+  { who: "chef", text: "もうすぐ、みんなに行きわたるな。これも使え" },
+];

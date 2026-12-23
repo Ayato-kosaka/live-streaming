@@ -381,6 +381,51 @@ export const STATES = [
     },
   },
   /*
+   * **中庭のコンロで料理する人**（VU-96。`world_film.mjs` の `PLAY=cook`）。`life` の書類に材料を足し、コンロを開けておく。
+   * `cook` コンロ4台・腕前は中ほど／`cook1` コンロ1台で、まだ覚えているあいだの人（焦げた材料を宿の人が渡し直す）／`cook6` 6台／
+   * `cook-short` 材料が1品分も無い人／`cook-mix` 4台が、できた・煮えて6秒でできる・焦げた・3.5秒で合図、の人／`cook6-mix` 6台が
+   * ばらばらの段の人
+   */
+  ...[
+    ["cook", "コンロ4台で料理する人", { tiers: 2, made: 60 }],
+    ["cook1", "コンロ1台で、料理を覚えているあいだの人", { tiers: 0, made: 1 }],
+    ["cook6", "コンロ6台で料理する人", { tiers: 3, made: 60 }],
+    ["cook-short", "材料の足りない人", { tiers: 0, made: 60, foods: 0 }],
+    ["cook-mix", "4台が別々の段の人", { tiers: 2, made: 60, row: ["done", "after:6", "burnt", "cue:3.5"] }],
+    ["cook6-mix", "6台が別々の段の人", { tiers: 3, made: 60, row: ["cue:1", "cue:3.5", "burnt", "done", "after:20", null] }],
+  ].map(([id, label, o]) => ({
+    id,
+    label,
+    from: "existing",
+    named: true,
+    async patch(doc, now) {
+      const C = await import(pathToFileURL(fromRoot("functions/src/game/v4/cook.ts")).href);
+      const { STATES: FIG_STATES } = await import("./play_figs.mjs");
+      const life = await FIG_STATES.find((s) => s.id === "life").patch(doc, now);
+      const own = o.made > 9 ? life.recipes : life.recipes.slice(0, 3);
+      const foods = Object.fromEntries(own.flatMap((id2) => Object.keys(C.recipe4(id2).uses).map((f) => [`m:${f}`, o.foods ?? 40])));
+      const intro = o.made > 9 ? life.intro : { ...life.intro, n: { ...life.intro?.n, cook: o.made }, seen: { ...life.intro?.seen, cook: o.made } };
+      const pots = { play: { ...life.play, cook: {} } };
+      (o.row ?? []).forEach((x, i) => {
+        if (!x) return;
+        const [what, sec = 0] = x.split(":");
+        const rec = C.recipe4(own[i % own.length]);
+        const plan = C.makePlan(rec, 4, null);
+        const cue = plan.at[0];
+        const ago = what === "done" ? plan.durMs + 5_000 : what === "after" ? plan.durMs - sec * 1000 : what === "burnt" ? cue + 9_000 : cue - sec * 1000;
+        const steps = what === "cue" ? [] : [{ i: 0, input: { t: what === "burnt" ? null : cue }, judge: what === "burnt" ? "miss" : "hit", at: now - ago + cue + (what === "burnt" ? plan.grace : 0) }];
+        pots.play.cook[String(i + 1)] = { id: `tour-pot-${i}`, startedAt: now - ago, seed: 7 + i, plan, steps, shownAt: null, paid: { items: {} } };
+      });
+      return { ...life, play: pots.play, recipes: own, bag: Object.fromEntries(Object.entries({ ...life.bag, ...foods }).filter(([, n]) => n > 0)), cooked: Object.fromEntries(own.slice(0, 2).map((x) => [x, Math.max(1, Math.floor(o.made / 2))])), intro,
+        /* 案内鳥が「おなかがすいたみたい」と話しかけて、台の前をふさがない */
+        petState: Object.fromEntries(Object.entries(life.petState ?? {}).map(([k, v]) => [k, { ...v, full: 100, fullAt: now }])) };
+    },
+    async seed(db, now) {
+      const C = await import(pathToFileURL(fromRoot("functions/src/game/v4/chapter.ts")).href);
+      await db.doc(`gameIsland/${C.CHAPTER4}`).set({ open: Object.fromEntries(Array.from({ length: o.tiers }, (_, i) => [`stove-${i + 2}`, now - 86_400_000])) });
+    },
+  })),
+  /*
    * ログインしていない人（`?v4mock=guest`。島の画面はくらしを読まず、メニューをログインしていない人の形にする。`Isle4.tsx` の
    * `guestMock`）。全景・近景・メニューで何が見えるかを撮る（オーナー 2026-12-18「非ログインの人の仕様」）
    */
@@ -666,8 +711,8 @@ export const SEL = {
   storyChoice: ".st4-isle .st4-choices button:not(:disabled)",
   /** 住人との会話の板 */
   folkTalk: ".gt",
-  /** 宿の台所のコンロ（`screens/place/StoveRow4.tsx`。`aria-label` が「火にかける」「いま押す」「受け取る」「作っています」） */
-  stove: ".kc4-stove",
+  /** 中庭のコンロの泡（`world/cook/Layer.tsx`。字は `STOVE_ORDER` と「煮えています」）と、選び口の決めるボタン（「火にかける」か、足りない材料を「…を拾う」） */
+  stove: ".wd-bub[aria-label], .wd-pick .wd-go:not(:disabled)",
   /** 画面が「待っている」と示す札（物語の待ちの残り時間 `story/Steps.tsx`・施設の残り時間 `screens/place/Time4.tsx`） */
   /* 乗り場の旅の残りも同じ字の形（`.st4-left`）なので、物語の待ちは物語の板の中だけを見る。前は旅の残りを「物語の待ち」と読み、
      止まりの理由が取り違えられていた（長い回 run 51188322880。記録 #407 の追記） */
@@ -838,7 +883,7 @@ export const SCENES = [
   { id: "dish-shelf", label: "レシピ屋：美食家 Lv1 の人の美食家の料理の棚", accept: "#402", named: true, states: ["gourmet"], do: [["board", "recipe"], ["wait", 1200], ["sheetShots"]] },
   { id: "dish-ladder", label: "美食家の画面：美食家 Lv1 の人のレベルごとに増えるもの", accept: "#402", named: true, states: ["gourmet"], do: [["board", "hobby:gourmet"], ["wait", 1200], ["sheetShots"]] },
   { id: "bought-recipe", label: "レシピ屋：買って受け取る前の品（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "recipe"], ["wait", 1200], ["sheetShots"]] },
-  { id: "bought-kitchen", label: "宿の台所：買って受け取る前のレシピ（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "cook"], ["wait", 1200], ["sheetShots"]] },
+  { id: "bought-kitchen", label: "宿の台所：買って受け取る前のレシピ（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["near", "kitchen"], ["wait", 1500], ["press", "料理する"], ["wait", 900], ["shot"]] },
   { id: "bought-station", label: "乗り場：買って受け取る前の行き先（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "travel"], ["wait", 1200], ["sheetShots"]] },
   /*
    * 追う物語の切り替えと、売店に入る手順（記録 #398。VU-66。名指ししたときだけ回す）。左上の帯を押して一覧から選び、島の画面の
@@ -1491,12 +1536,12 @@ async function look(page) {
           wait: (() => {
             const all = (s) => [...document.querySelectorAll(s)].filter(vis);
             if (all(S.waitStory).length) return "物語の待ち（残り時間）";
-            if (all(S.stove).some((b) => /を作っています$/.test(b.getAttribute("aria-label") ?? ""))) return "コンロで調理中";
+            if (all(S.stove).some((b) => b.getAttribute("aria-label") === "煮えています")) return "コンロで調理中";
             if (all(S.waitTime).length) return "残り時間の札";
             return null;
           })(),
           /* 押せるコンロ（`aria-label`） */
-          stoves: [...document.querySelectorAll(S.stove)].filter((b) => vis(b) && !b.disabled && b.tagName === "BUTTON").map((b) => b.getAttribute("aria-label") ?? ""),
+          stoves: [...document.querySelectorAll(S.stove)].filter((b) => vis(b) && b.tagName === "BUTTON").map((b) => b.getAttribute("aria-label") ?? b.textContent.trim()),
         };
       },
       [{ ...SEL, tile: undefined }, HOOK],
@@ -2427,11 +2472,11 @@ async function watchShots(t, now, s) {
     w.got.band = { sec: sec(), band: s.band, auto: s.auto };
   }
   const st = s.stoves ?? [];
-  const cooking = st.find((l) => /を作っています$/.test(l));
-  const live = st.some((l) => /いま押す$/.test(l));
+  const cooking = st.find((l) => l === "煮えています");
+  const live = st.some((l) => l === "火を見る");
   if (cooking && !w.cook.start) {
     w.cook.start = Date.now();
-    w.cook.dish = cooking.replace(/を作っています$/, "");
+    w.cook.dish = (t.server.last()?.cook?.row ?? []).find((x) => x.play)?.play.recipe ?? null;
   }
   if (cooking && !w.got.cooking && Date.now() - w.cook.start > 1200) {
     await shot(t, "cooking");
@@ -2596,7 +2641,24 @@ export function judgePlay(row) {
 }
 
 /** コンロの押す順（合図に応える → できた品を受け取る → こげた鍋を片づける → 空いたコンロで火にかける） */
-const STOVE_ORDER = [/いま押す$/, /を受け取る$/, /片づける$/, /火にかける$/];
+const STOVE_ORDER = [/^火にかける$/, /^.+を(拾う|揺する|掘る)$/, /^火を見る$/, /^料理を受け取る$/, /片づける$/, /^料理する$/];
+/**
+ * **コンロの前の1手**（島の上の泡・選び口）。火を見る・受け取る・片づけるは、出ていればいつでも押す。空いた台の「料理する」は、
+ * 料理を求められているとき（`ask`）だけ押し、選び口が開いたら、はじめに選んである料理のまま「火にかける」を押す
+ * @param {object} t 撮る回の持ち物
+ * @param {string[] | undefined} stoves いま見えている字（`look` の `stoves`）
+ * @param {boolean} ask 料理を求められているか
+ * @return {Promise<string | null>} 押した字（押すものが無ければ null）
+ */
+async function cookMove(t, stoves, ask) {
+  const lab = STOVE_ORDER.map((re, i) => (i === STOVE_ORDER.length - 1 && !ask ? null : stoves?.find((l) => re.test(l)))).find(Boolean);
+  if (!lab) return null;
+  /* 合図のあいだは、右下の「火を見る」がいつでも押せる（台が画面の外でも） */
+  const at = lab === "火を見る" ? ".ck-see" : STOVE_ORDER.slice(0, 2).some((re) => re.test(lab)) ? ".wd-pick .wd-go" : `.wd-bub[aria-label="${lab}"]:visible >> nth=0`;
+  await t.page.click(at, { timeout: 3000, force: true }).catch(() => {});
+  await sleep(lab === "火を見る" ? 150 : 700);
+  return lab;
+}
 
 /**
  * **美食家の問いで選ぶ項目**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。画面に出ている字だけで選ぶ:
@@ -2859,7 +2921,7 @@ export function dailyAim(me, task, spots, where) {
     飲食店は「店に入る」と、通りの街の名前の付く「ティラナの店に入る」のどちらも。「売店に入る」は通さない） */
 const DAILY_ACT = {
   gather: /を(拾う|揺する|掘る)$/,
-  cook: /^宿の台所(で料理する|で、料理を受け取る)$/,
+  cook: /^(宿の台所で料理する|料理を受け取る|片づける)$/,
   trip: /^乗り場(から旅に出る|で、荷物を受け取る)$/,
   dine: /^(?:.+の)?店に入る$/,
   photo: /^展望の塔にのぼる$/,
@@ -3100,12 +3162,6 @@ async function dailyBoard(t, s) {
   if (dailyStray(d.type, ps?.place)) {
     await op(t, ["close"]).catch(() => {});
     return "依頼と違う施設なので閉じる";
-  }
-  const lab = STOVE_ORDER.map((re) => s.stoves?.find((l) => re.test(l))).find(Boolean);
-  if (lab) {
-    await page.click(`${SEL.stove}[aria-label="${lab.replace(/"/g, '\\"')}"]`, { timeout: 3000, force: true }).catch(() => {});
-    await sleep(/いま押す$/.test(lab) ? 150 : 700);
-    return `コンロ「${lab}」`;
   }
   const pm = placeMove(ps);
   if (pm) {
@@ -3389,16 +3445,15 @@ async function tutorial(t, goal = "end", floor = undefined) {
         continue;
       }
     }
-    if (s.sheet) {
-      /* 台所のコンロ: 合図に応える・受け取る・片づける・火にかける。調理中は板を閉じずに見ている（離れると合図の手前で止まる） */
-      const lab = STOVE_ORDER.map((re) => s.stoves?.find((l) => re.test(l))).find(Boolean);
-      if (s.stoves?.length) dbg(`${sec()}秒 コンロ`, s.stoves.join(" / "), lab ? `→ ${lab}` : "", s.wait ?? "");
+    /* 中庭のコンロ（板は無い）: 出ている合図・できた皿は、いつでも先に。料理の手順かデイリーのときだけ、空いた台に火を入れる */
+    if (!s.sheet && !s.story && !s.folk && s.stoves?.length) {
+      const lab = await cookMove(t, s.stoves, /^k77:(cook|cook2|n:cook:\d+)$/.test(String(now)) || t.dailyNow?.type === "cook");
       if (lab) {
-        /* 合図の出ているコンロは揺れ続ける（`kc4-shake`）ので、Playwright の「止まるまで待つ」を外して押す（待つと3秒の合図を逃す） */
-        await page.click(`${SEL.stove}[aria-label="${lab.replace(/"/g, '\\"')}"]`, { timeout: 3000, force: true }).catch(() => {});
-        await sleep(/いま押す$/.test(lab) ? 150 : 700);
+        dbg(`${sec()}秒 コンロ`, s.stoves.join(" / "), `→ ${lab}`);
         continue;
       }
+    }
+    if (s.sheet) {
       /*
        * 料理通りの店の問い・塔の撮影: 画面の字だけで、遊ぶ人と同じ手で進める（`placeMove`）。金のボタンを2回まで押して閉じる
        * 決まりでは、問いの画面でヒントと「こたえる」を押したところで板を閉じ、第5話の「選んだ趣味を1回やる」で止まった
@@ -4099,7 +4154,6 @@ async function textLook(page) {
           buttons: inSheet("button:not([role=tab]):not([aria-pressed])")
             .filter((b) => !b.matches(".u4-x, .g-close, .hp4-q"))
             .map((b) => ({ text: tx(b) || b.getAttribute("aria-label") || "", off: b.disabled, gold: b.matches(".is-gold, .u4-btn") })),
-          stoves: inSheet(S.stove).filter((b) => b.tagName === "BUTTON" && !b.disabled).map((b) => b.getAttribute("aria-label") ?? ""),
           picks: inSheet(".lv5-choose .lv5-pick").map((b) => ({ text: tx(b), on: b.getAttribute("aria-checked") === "true" })),
           places: inSheet(".rt5-place b").map((b) => tx(b)),
           got: inSheet(".st4-got, .pl4-got, .tw4-done, .ea4-done").length > 0,
@@ -4556,6 +4610,14 @@ async function textPlay(t, route) {
     const text = rb ? `${notNear(rb.text)} ${hint0 ?? ""}` : "";
     bandText = notNear(rb?.text);
     doHere = hint0 ?? "";
+    /* 中庭のコンロ（板は無い）: 火を見る・受け取る・片づけるは押す。火にかけるのは、帯が料理を求めているときだけ */
+    if (!s.sheet && !s.story && !s.folk && w.stoves?.length) {
+      const lab = await cookMove(t, w.stoves, /コンロ|料理|作る|焼|煮|ふるまう/.test(text));
+      if (lab) {
+        did(`コンロ「${lab}」`);
+        continue;
+      }
+    }
     /* ---- 3. 施設の板 */
     /* 島民レベルを待つあいだに、デイリー依頼のために開いた板（例外） */
     if (s.sheet && (t.long || R.daily) && t.dailyNow && /島民レベル\s*\d+\s*になると/.test(bandText)) {
@@ -4630,20 +4692,6 @@ async function textPlay(t, route) {
       /* 行き方の一覧が開いている（ここで開いたものではない）: 閉じる */
       if (sh.places.length) {
         await reset(t).catch(() => {});
-        continue;
-      }
-      /* コンロ: 合図・受け取る・片づけるは押す。火にかけるのは、帯が料理を求めているときだけ */
-      const cookAsk = /コンロ|料理|作る|焼|煮|ふるまう/.test(text);
-      const stove = STOVE_ORDER.map((re, i) => (i === 3 && !cookAsk ? null : sh.stoves.find((l) => re.test(l)))).find(Boolean);
-      if (stove) {
-        await page.click(`${SEL.stove}[aria-label="${stove.replace(/"/g, '\\"')}"]`, { timeout: 3000, force: true }).catch(() => {});
-        await sleep(/いま押す$/.test(stove) ? 150 : 700);
-        did(`コンロ「${stove}」`);
-        continue;
-      }
-      if (w.wait && /調理中/.test(w.wait)) {
-        await advance(t, 1500);
-        await sleep(300);
         continue;
       }
       /* 売店: 補足の「（…売店で買う…）」の品を、足りない数だけ買う */

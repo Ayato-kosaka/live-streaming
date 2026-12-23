@@ -17,6 +17,7 @@ const name = (id: PlaceId4): string => PLACES4[id].name;
  * 施設の名前を含む。行き方で選んだ名前が、着いた所のボタンに見える）
  */
 export const SPOT_ACT4: Readonly<Record<string, string>> = {
+  /* 台所に画面は無い。空いたコンロの前で、この字が出る（`world/cook/index.tsx`） */
   kitchen: `${name("kitchen")}で料理する`,
   recipe: `${name("recipe")}に入る`,
   store: `${name("store")}に入る`,
@@ -40,12 +41,6 @@ export const TRIP_HOME_ACT4 = `${name("busstop")}で、荷物を受け取る`;
 
 /** 旅の荷物が届いたときの島の知らせの1行（`Isle4.tsx`。旅から帰ってくるのは自分で、待つのは荷物。決定の記録 0122） */
 export const TRIP_HOME_LINE4 = `旅の荷物が届きました。${name("busstop")}で受け取れます`;
-
-/** 宿の台所の前の決めるボタン（できあがった料理があるとき。`Isle4.tsx`） */
-export const DISH_UP_ACT4 = `${name("kitchen")}で、料理を受け取る`;
-
-/** 火にかけた料理ができたときの島の知らせの1行（`Isle4.tsx`。台所の画面が「できたら知らせるよ」と言う） */
-export const DISH_UP_LINE4 = `料理ができました。${name("kitchen")}で受け取れます`;
 
 /**
  * 届いて、まだ受け取っていない荷物の数（口の `ready`、または届く時刻を過ぎた旅。乗り場の画面の「届きました」と同じ読み）
@@ -88,14 +83,14 @@ export const FAR_NAME4: Readonly<Record<string, string>> = {
 };
 
 /**
- * **全景で押した建物の返事の1行**。休む場所は戸口が無いので、入るではなく休むを言う
+ * **全景で押した建物の返事の1行**。休む場所と宿の台所（中庭のコンロ）は戸口が無いので、入るとは言わない
  * @param spot 描き手の押す先の鍵
  * @return 1行（名前の無い鍵は null）
  */
 export function farLine4(spot: string): string | null {
   const n = Object.hasOwn(FAR_NAME4, spot) ? FAR_NAME4[spot] : null;
   if (!n) return null;
-  return `${n}。島を歩いて、${Object.hasOwn(REST_NAME4, spot) ? "近くのベンチでひと休みしてね" : "戸口から入ってね"}`;
+  return `${n}。島を歩いて、${Object.hasOwn(REST_NAME4, spot) ? "近くのベンチでひと休みしてね" : spot === PLACE_SPOT4.kitchen ? "コンロの前へどうぞ" : "戸口から入ってね"}`;
 }
 
 /**

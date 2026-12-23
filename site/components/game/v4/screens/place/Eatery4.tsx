@@ -183,7 +183,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
     const selDish = sel?.seats.find((x) => x.seat === chosen?.seat)?.dish ?? null;
     const line: ReactNode = stamina ?? (!chosen ? none : selDish && sel ? (
       <>
-        <span className="kc4-nowrap">{selDish.name}</span> <small className="kc4-nowrap ea4-at">{sel.name}</small>
+        <span className="pl4-nowrap">{selDish.name}</span> <small className="pl4-nowrap ea4-at">{sel.name}</small>
       </>
     ) : null);
     /* 買って、まだ受け取っていない料理（レシピ屋の「準備中」と同じ行。ここで食べられると思って来た人に、次にすることを返す） */

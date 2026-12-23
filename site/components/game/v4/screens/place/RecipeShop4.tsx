@@ -34,7 +34,7 @@ import { EATS4, PLACES4 } from "../../district";
 import type { HobbyRow4 } from "../hobby/hobby4";
 import { Bought4, CellName4, Phrases4, PickBar4, PlaceScreen4, Price4, useAct4, type PlaceProps4 } from "./facility4";
 import { cityArt4, foodName4 } from "./look4";
-import { cookOf4 } from "./useStoves4";
+import { cookOf4 } from "../../world/cook/useStoves4";
 
 const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
 

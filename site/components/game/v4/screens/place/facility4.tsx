@@ -56,10 +56,6 @@ export type PlaceProps4 = {
 /** 施設だけの断り（ほかは `why4`） */
 const WHY_PLACE: Record<string, string> = {
   "no-material": "材料が足りません。",
-  "no-recipe": "そのレシピを、まだ持っていません。",
-  stove: "そのコンロは、まだ使えません。",
-  early: "少し早かったみたい。もう一度どうぞ。",
-  "not-done": "まだできあがっていません。",
   owned: "それは、もう持っています。",
   story: "それは、お話の中で手に入ります。",
   gone: "その品は、もう売り切れました。",
@@ -333,7 +329,7 @@ export function Phrases4({ parts }: { parts: readonly string[] }) {
   return (
     <>
       {parts.map((p, i) => (
-        <span key={i} className="kc4-nowrap">
+        <span key={i} className="pl4-nowrap">
           {p}
         </span>
       ))}

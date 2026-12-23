@@ -56,7 +56,7 @@ const CONTROLS = [
   /* 塔のボタンの字だけを書き直す（行き方は「展望の塔」、島のボタンは「展望台にのぼる」と食い違っていた） */
   ["names-tower", "names", "signs4.ts", 'tower: `${name("tower")}にのぼる`,', 'tower: "展望台にのぼる",'],
   /* 行き先の表の名前だけを1字変える（施設の画面の見出し「宿の台所」と食い違う） */
-  ["names-kitchen", "names", "district.ts", '{ id: "kitchen", name: "宿の台所",', '{ id: "kitchen", name: "宿のだいどころ",'],
+  ["names-kitchen", "names", "signs4.ts", 'kitchen: `${name("kitchen")}で料理する`,', 'kitchen: "コンロで料理する",'],
   /* 島に名前の見えない「宿」の戸口を、行き方に戻す */
   ["names-hostel", "names", "signs4.ts", 'export const ROUTE_HIDE4: readonly PlaceId4[] = ["hostel"];', "export const ROUTE_HIDE4: readonly PlaceId4[] = [];"],
   /* 行き方の画面が、表を通さずに行き先を並べる */
@@ -244,7 +244,7 @@ function check(m, text) {
       `全景で押しても返事の無い建物 ${silentB.length} / 施設の建物 ${facilities.length}（押す先 ${silent.map(([sp, w]) => `${sp}=${w.join("+")}`).join("・")}）`);
     for (const [sp] of all) {
       const line = m.farLine4(sp);
-      if (line) ok("far", /^[^。]+。島を歩いて、(戸口から入ってね|近くのベンチでひと休みしてね)$/.test(line), `全景の返事「${line}」が、ほかの施設と同じ形でない`);
+      if (line) ok("far", /^[^。]+。島を歩いて、(戸口から入ってね|近くのベンチでひと休みしてね|コンロの前へどうぞ)$/.test(line), `全景の返事「${line}」が、ほかの施設と同じ形でない`);
     }
     ok("far", m.farLine4("home:1") === null && m.farLine4("nowhere") === null, "表に無い押す先にも名前を返す（読み取りが何でも返事ありにしている）");
     const isle = stripComments(text["Isle4.tsx"]);
