@@ -308,7 +308,7 @@ function runLegs(ctl) {
   const src = { ...SRC };
   if (ctl) src[ctl[2]] = swap(src[ctl[2]], ctl);
   /* 差し込み口（slot4.ts）は物語の層の一式を読むので組み立てない。字だけを見る */
-  const c = compile({ "gate4.ts": src["gate4.ts"], "Quiet.tsx": src["Quiet.tsx"] });
+  const c = compile({ "clock4.ts": src["clock4.ts"], "gate4.ts": src["gate4.ts"], "Quiet.tsx": src["Quiet.tsx"] });
   try {
     const gate = c.mods["gate4.ts"];
     return {

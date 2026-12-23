@@ -199,6 +199,8 @@ export default function Layer4(host: StoryHostFace4) {
   panelRef.current = panel;
   /** 読み終えたが、まだ届いていない思い出の手順（`memRead`） */
   const [read, setRead] = useState<StepNow | null>(null);
+  /** それが、1度は届かなかった（帯の「思い出を見る」を出し直す） */
+  const [readLate, setReadLate] = useState(false);
   const [busy, setBusy] = useState(false);
   /** 案内鳥が飛んで来ている（最初の会話・あいさつの前。VU-42） */
   const [flying, setFlying] = useState(false);
@@ -391,6 +393,7 @@ export default function Layer4(host: StoryHostFace4) {
    */
   const memRead = (st: StepNow) => {
     if (read && stepKey(read) === stepKey(st)) return open(null);
+    setReadLate(false);
     setRead(st);
   };
 
@@ -492,8 +495,11 @@ export default function Layer4(host: StoryHostFace4) {
   /* 話す手順の相手のそばに着いた（足あとと「自動で歩く」を消した。`atAim`）あいだは、`ARRIVE` から少し出ても
      （`ARRIVE` ＋ 24 まで。離れたと見るまで）その相手と話せる。着いたあとに住人に押されて `ARRIVE` の外へ出ると、足あとも
      「（名前）と話す」も出ず、帯だけが残った（続きからの通しのプレイ 2026-12-16。タカシおじさんの立ち位置から 66） */
+  /* 読み終えた思い出の答えを待つあいだは、もう一度「思い出を見る」と言わない（届かなかったと分かったら、開き直せるように出す） */
+  const readKey = read && story?.open.some((x) => stepKey(x) === stepKey(read)) ? stepKey(read) : "";
+  const reading = !!readKey && !readLate;
   const hereTalk: Here = atAim && aimAt ? { ...here, near: (at) => here.near(at) || (at[0] === aimAt[0] && at[1] === aimAt[1]) } : here;
-  const want0 = !shown && storyLed && near && board === null ? wantOf(storyLed, hereTalk) : null;
+  const want0 = !shown && !reading && storyLed && near && board === null ? wantOf(storyLed, hereTalk) : null;
   const want = wantOff(storyLed, here, want0) ? null : want0;
   let act: Act | null = null;
   if (want) {
@@ -732,7 +738,6 @@ export default function Layer4(host: StoryHostFace4) {
 
   /* ------------------------------------------------------------ 思い出を読み終えた（板は閉じて、あとから届ける。`memRead`） */
 
-  const readKey = read && story?.open.some((x) => stepKey(x) === stepKey(read)) ? stepKey(read) : "";
   const onRead = () => {
     const p = panelRef.current;
     return p?.kind === "memory" && stepKey(p.st) === readKey;
@@ -751,7 +756,10 @@ export default function Layer4(host: StoryHostFace4) {
         refused(r, st);
       },
     );
-    if (end === "later" && onRead()) open(null);
+    if (end === "later") {
+      setReadLate(true);
+      if (onRead()) open(null);
+    }
     return end;
   });
   useEffect(() => {
@@ -885,7 +893,7 @@ export default function Layer4(host: StoryHostFace4) {
     </>
   );
   /* 帯（VU-43。背 44px 以上・字 16px 以上。押すと目的地を引き直す） */
-  const band0 = story && near && board === null && !shown && !flying ? bandOf(story) : null;
+  const band0 = story && near && board === null && !shown && !reading && !flying ? bandOf(story) : null;
   /* 足りない食材を採る（出ていなければ、いちばん近いポイントを採って空いた所に実りを出す）・満タンなら揺すっておなかをすかせる、の1行（帯は印と同じ1つを指す。VU-43） */
   const names = view?.travel?.names?.foods;
   const shake0 = full ? (view?.gather?.points ?? []).find((p) => p.kind === "shake") : undefined;

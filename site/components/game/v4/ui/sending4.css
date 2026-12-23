@@ -131,6 +131,8 @@ button[data-sending="over"]::after {
 }
 /* 島の上: 物語の帯・メニュー・スタミナの段の下 */
 .sd4[data-at="isle"] { inset-block-start: calc(174px + env(safe-area-inset-top)); }
+/* 広い画面は、スタミナが左に寄っていて、まん中が帯のすぐ下から空いている */
+@media (min-width: 768px) { .sd4[data-at="isle"] { inset-block-start: calc(96px + env(safe-area-inset-top)); } }
 /* 全画面の板: 見出しの行（64px）の下 */
 .sd4[data-at="full"] { inset-block-start: calc(68px + env(safe-area-inset-top)); }
 /* 会話・思い出の板は下から上がる。帯は消えているので、いちばん上 */

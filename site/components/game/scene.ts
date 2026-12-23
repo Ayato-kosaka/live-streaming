@@ -1885,7 +1885,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const REACH_S = 0.42;
   const REACH_EVERY = 1.1;
   /** 飛ぶ実の背・飛ぶ長さ（秒） */
-  const CATCH_H = 30;
+  const CATCH_H = 17;
   const CATCH_S = 0.42;
   /** 拾う動きの、いまの姿（`dip` は 0〜1 のかがみ・`hop` は跳ぶ高さ） */
   function reachPose(dt: number, moving: boolean) {
