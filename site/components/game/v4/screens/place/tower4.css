@@ -5,6 +5,17 @@
 .pl4:has(.tw4-view.is-big) > .pl4-hero,
 .pl4:has(.tw4-done) > .pl4-hero { display: none; }
 .pl4-foot > .tw4-shutter { align-self: center; }
+/* 左右2列の画面（PC・スマホの横向き）では、イラストの抜けた左の列のまん中にシャッターを置く */
+@media (min-width: 960px), (min-width: 640px) and (max-height: 480px) {
+  .u4-full.is-wide[data-screen="place-tower"] .pl4:has(.tw4-view.is-big) ~ .pl4-foot,
+  .u4-full.is-wide[data-screen="place-tower"] .pl4:has(.tw4-done) ~ .pl4-foot { align-self: center; top: 0; margin: 0; }
+}
+/* スマホの横向きは、景色の下の枠と撮った回まで1画面に入れる */
+@media (min-width: 640px) and (max-width: 959px) and (max-height: 480px) {
+  .tw4-view:not(.is-big) { max-height: 56svh; margin: 0 auto; }
+  .tw4-film { margin-top: 8px; }
+  .tw4-film li { padding: 5px 6px; }
+}
 
 /* ---------------------------------------------------------------- 塔からの景色 */
 
@@ -39,8 +50,11 @@
   position: absolute;
   z-index: 1;
   height: auto;
-  fill: #36506a;
-  opacity: 0.5;
+  fill: #3d5a78;
+  opacity: 0.66;
+  /* 足元を向こう岸のもやに溶かす（空に浮いた切り紙に見えない） */
+  -webkit-mask-image: linear-gradient(#000 62%, transparent 98%);
+  mask-image: linear-gradient(#000 62%, transparent 98%);
   pointer-events: none;
   transform: translate(-50%, -50%);
 }

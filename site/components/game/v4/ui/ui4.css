@@ -360,7 +360,7 @@
 .u4-notices[data-at="full"] > .u4-notice,
 .u4-notices[data-at="world"] > .u4-notice { min-height: 46px; padding: 4px 18px 4px 8px; font-size: 16px; }
 .u4-notice:not(:has(> img)) { padding-left: 20px; padding-right: 20px; }
-.u4-notice > img { flex: none; width: 40px; height: 40px; object-fit: contain; }
+.u4-notice > img { flex: none; width: 40px; height: 40px; border-radius: 10px; object-fit: contain; }
 .u4-notice > span { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; text-wrap: pretty; }
 .u4-notice b { color: var(--u4-main); }
 .u4-notice.is-done { background: var(--u4-done); color: var(--u4-done-ink); }

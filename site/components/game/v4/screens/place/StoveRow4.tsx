@@ -65,7 +65,7 @@ export default function StoveRow4({
                 <span className="kc4-pot">
                   <img className="kc4-art" src={art(f.no, true)} alt="" draggable={false} />
                 </span>
-                <span className="kc4-cap">&nbsp;</span>
+                <span className="kc4-cap">これから</span>
               </div>
             </li>
           );

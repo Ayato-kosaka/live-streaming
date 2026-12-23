@@ -534,3 +534,18 @@
   .u4-full.is-wide[data-screen^="place-"] .pl4-pick .pl4-pick-do { flex: 1 1 100%; flex-wrap: wrap; gap: 8px; }
   .u4-full.is-wide[data-screen^="place-"] .pl4-pick .pl4-pick-do > .u4-btn { flex: 1 1 112px; }
 }
+
+/*
+ * スマホの横向き（740×360 など）: 上の施設のイラストと下の帯だけで画面が埋まり、棚が見えなかった。左にイラストと一番の操作、
+ * 右に棚の2列にして、開いたときから品が見えるようにする
+ */
+@media (min-width: 640px) and (max-width: 959px) and (max-height: 480px) {
+  .u4-full.is-wide[data-screen^="place-"] > .u4-head,
+  .u4-full.is-wide[data-screen^="place-"] > .u4-body { max-width: none; }
+  .u4-full.is-wide[data-screen^="place-"] > .u4-body { display: grid; grid-template-columns: 272px minmax(0, 1fr); grid-template-rows: auto; align-items: start; column-gap: 16px; padding-bottom: 12px; }
+  .u4-full.is-wide[data-screen^="place-"] .pl4 { display: contents; }
+  .u4-full.is-wide[data-screen^="place-"] .pl4-hero { grid-area: 1 / 1; position: sticky; top: 0; height: 104px; margin: 0; }
+  .u4-full.is-wide[data-screen^="place-"] .pl4-hero > img { max-height: 92px; margin-bottom: 6px; }
+  .u4-full.is-wide[data-screen^="place-"] .pl4-main { grid-area: 1 / 2; min-width: 0; }
+  .u4-full.is-wide[data-screen^="place-"] .pl4-foot { grid-area: 1 / 1; position: sticky; top: 112px; bottom: auto; max-width: none; margin: 112px 0 0; padding: 0; background: none; box-shadow: none; }
+}

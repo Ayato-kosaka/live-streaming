@@ -27,6 +27,7 @@ import { useKeepScroll4 } from "../../ui/panel";
 import { Stars4 } from "../../ui/state";
 import { iconSrc4 } from "../table4";
 import { BOOK_LABEL4, PART_OF4, type BookItem4, type HobbyView4 } from "./hobby4";
+import { placeArt4 } from "../table4";
 import { boughtOf } from "../../story/bought";
 import { storyLabel } from "../../story/items";
 import { CHAPTERS } from "../../story/script";
@@ -44,7 +45,7 @@ export const HOW_LINE4 = {
   shop: "レシピ屋で買える",
   story: "物語で開く",
   eat: "料理通りで食べる",
-  shot: "展望台で撮る",
+  shot: "展望の塔で撮る",
   trip: "旅で見つける",
   rare: "旅でまれに見つかる",
   adopt: "ペットの家で迎える",
@@ -170,9 +171,28 @@ export function splitDark4(dark: readonly Item4[], known: readonly Known4[], h: 
 /** 数え方（残りの数の字） */
 const UNIT4: Record<Hobby4, string> = { cook: "品", gourmet: "品", photo: "か所", travel: "つ", pet: "匹" };
 
-/** 名前の分からない残り（手に入れ方ごとに1枚） */
-function Rest({ h, rest }: { h: Hobby4; rest: readonly { how: How4; n: number }[] }) {
+/**
+ * 名前の分からない残り（手に入れ方ごとに1枚）
+ * @param art まだ1つも載っていない図鑑で、手に入る所の絵を大きく出すときだけ（線の絵1枚では、白い紙が残るだけだった）
+ */
+function Rest({ h, rest, art }: { h: Hobby4; rest: readonly { how: How4; n: number }[]; art?: string | null }) {
   if (!rest.length) return null;
+  if (art && rest.length === 1) {
+    return (
+      <div className="hb5-first">
+        <span className="hb5-first-art" aria-hidden="true">
+          <img src={art} alt="" draggable={false} />
+        </span>
+        <p>
+          <b>{HOW_LINE4[rest[0].how]}</b>
+          <span>
+            あと{rest[0].n}
+            {UNIT4[h]}
+          </span>
+        </p>
+      </div>
+    );
+  }
   return (
     <ul className="hb5-rest" aria-label="まだのもの">
       {rest.map((r) => (
@@ -446,7 +466,7 @@ export default function HobbyBook4({
           ))}
         </ul>
       ) : null}
-      <Rest h={h} rest={dark.rest} />
+      <Rest h={h} rest={dark.rest} art={h === "photo" && !got.length ? placeArt4("tower") : null} />
     </div>
   );
 }
