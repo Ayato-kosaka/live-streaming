@@ -37,7 +37,7 @@ type In = DueView4 | View4 | null | undefined;
 type Row = {
   place: PlaceId4;
   /** 開いていれば、本人がもう見ている板 */
-  board: Board4 | "studio";
+  board: Board4;
   /** いま待っている数。時刻が過ぎた分は、口を読み直さなくても数える */
   count: (v: DueView4, now: number) => number;
   /** 数が増える時刻（その時刻に数え直す） */
@@ -92,7 +92,7 @@ export const DUE4 = {
     todo: "こげた鍋を片づけに行く",
   },
   edit: {
-    place: "edit", board: "studio", claim: "edit", push: true,
+    place: "edit", board: "edit", claim: "edit", push: true,
     count: (v, now) => (v.edit?.done?.n ?? 0) + (v.edit?.busy ?? []).filter((b) => b.endsAt <= now).length,
     times: (v) => (v.edit?.busy ?? []).map((b) => b.endsAt),
     line: `ショートが仕上がりました。${at("edit")}で受け取れます`,

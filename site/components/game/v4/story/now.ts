@@ -12,7 +12,7 @@
  * React も `@/` も読まない（自己テスト `site/selftest/story_now_selftest.mjs` がその場で tsc に通して読む）。
  */
 
-import { COOKING, actOf, aimOf, bandStep, kindOf, type Aim, type Here, type StepNow, type StoryNow } from "./aim";
+import { COOKING, actOf, aimOf, bandStep, kindOf, pointDist, type Aim, type AimHere, type Here, type StepNow, type StoryNow } from "./aim";
 import { stepOf } from "./items";
 import { waitLeft } from "./left";
 import { sellRows4, type SellIn4 } from "../sell4";
@@ -341,17 +341,7 @@ export function gatherLead<P extends GatherPoint>(
   return { food: p.food, verb: p.verb, points: [p], need, any: true };
 }
 
-/**
- * 採集ポイントまでの遠さ（縦は 1.4 倍に縮めて測る。島の上の置き場は `district.ts` の `GATHER4`。置き場の無いポイントは無限に遠い）。
- * @param p ポイント
- * @param x 測る所
- * @param y 測る所
- * @return 遠さ
- */
-export function pointDist(p: { kind: string; spot: number }, x: number, y: number): number {
-  const at = (GATHER4 as Readonly<Record<string, readonly (readonly [number, number])[]>>)[p.kind]?.[p.spot];
-  return at ? Math.hypot(at[0] - x, (at[1] - y) * 1.4) : Infinity;
-}
+export { pointDist };
 
 /**
  * **いちばん近い採集ポイントの点**（行き方の「採集の場所」の行き先。オーナー 2026-12-16 #384 の12「採集の行き方を押すと何を
@@ -366,6 +356,22 @@ export function pointDist(p: { kind: string; spot: number }, x: number, y: numbe
 export function nearestGatherAt(points: readonly { kind: string; spot: number; food?: string }[], x: number, y: number, need: readonly string[] = []): [number, number] | null {
   const fit = need.length ? points.filter((p) => p.food !== undefined && need.includes(p.food)) : [];
   return nearestOf(fit.length ? fit : points, x, y);
+}
+
+/**
+ * **採集の場所の「行き方」が引く点。** 種類（`kind`。デイリー依頼「木をゆする」の揺する所）を名指しされたら、その種類のポイントの
+ * うちいちばん近いもの（前は種類を渡さず、拾う所へ引いていた。元気が足りなくて揺すれない木へも、別の種類の所へ黙って連れて行かない）。
+ * 名指しが無ければ、いま採れるポイントのうち、いま要る食材のもの
+ * @param v 口の `me`
+ * @param cook 台所の欄
+ * @param pos 測る所
+ * @param kind 種類
+ * @return 点（ポイントが無ければ null）
+ */
+export function gatherGo(v: ShortView | null | undefined, cook: ShortCook, pos: { x: number; y: number }, kind?: string | null): [number, number] | null {
+  const named = (v?.gather?.points ?? []).filter((p) => p.kind === kind);
+  if (named.length) return nearestGatherAt(named, pos.x, pos.y);
+  return nearestGatherAt(reachable(v?.gather), pos.x, pos.y, v ? needFoods(shortNow(v, cook)) : []);
 }
 
 /** いちばん近いポイントの点（無ければ null） */
@@ -480,52 +486,10 @@ export function eatFull(story: StoryNow | null | undefined, stamina: { v: number
   return boardStepOf(story)?.board === "bag" && !!stamina && stamina.v >= stamina.max;
 }
 
-/* ======================================================= 7. 島に行き先を持たない手順の印（HUD のメニューのボタンと、メニューの項目） */
-
-/** 印を付ける HUD のボタン（`hud4.ts` の `HudButton4`。右上はメニューだけ。#384） */
-export type HudAim = "menu";
-
-/**
- * **島に行き先を持たない手順の目的地の印**（VU-43「目的地は必ず示す」・VS-3-1）。右上はメニューのボタンだけなので
- * （オーナー 2026-12-16 #384「持ち物・デイリー依頼のボタンは不要」）、食べる（持ち物）・デイリー依頼・画面を開く・身に付ける・
- * 趣味を選ぶの手順は、どれもメニューのボタンに印を付ける。メニューの中のどの項目かは `menuAim`。
- * 島に行き先のある手順は null（島の上の印と足あと）
- * @param story 物語の欄
- * @param full 食べる手順で元気が満タンか（`eatFull`）
- * @return 印を付ける HUD のボタン
- */
-export function hudAim(story: StoryNow | null | undefined, full = false): HudAim | null {
-  const st = story ? bandStep(story) : null;
-  if (!st) return null;
-  /* 満タンで食べられないあいだは、持ち物に印を付けない（島の採集の場所を指す。`eatFull`） */
-  if (boardStepOf(story)?.board === "bag") return full ? null : "menu";
-  if (st.step === "open:daily") return "menu";
-  const k = kindOf(st.step);
-  if (k === "open" || k === "wear" || st.step === "choose") return "menu";
-  return null;
-}
-
-/** メニューの中で印を付ける項目（`Menu4.tsx` の `Tile4` のうち、物語の手順が指すもの） */
+/** メニューの中で、目的地の印を付ける項目（`Menu4.tsx` の `Tile4` のうち、いまの1つが指すもの。どれかは `lead4.ts`） */
 export type MenuAim = "bag" | "daily" | "level" | "wear" | "cook";
 
-/**
- * **メニューの中の目的地の印**（VS-3-1）。メニューのボタンに印が付いている手順（`hudAim`）で、メニューを開いたときに
- * どの項目を押すかを同じ印で示す。食べるは持ち物・デイリー依頼はデイリー依頼・島民レベルは島民レベル・身に付けるは着せ替え・
- * 図鑑はクッキング（図鑑はクッキングの画面の札。VU-22）。趣味を選ぶ・アプリの棚（売店）は1つの項目に決まらないので印を出さない
- * @param story 物語の欄
- * @param full 食べる手順で元気が満タンか（`eatFull`）
- * @return 印を付ける項目（無ければ null）
- */
-export function menuAim(story: StoryNow | null | undefined, full = false): MenuAim | null {
-  if (hudAim(story, full) !== "menu") return null;
-  if (boardStepOf(story)?.board === "bag") return "bag";
-  const st = story ? bandStep(story) : null;
-  if (!st) return null;
-  const MENU_OF: Readonly<Record<string, MenuAim>> = { "open:daily": "daily", "open:level": "level", "open:book": "cook" };
-  if (Object.hasOwn(MENU_OF, st.step)) return MENU_OF[st.step];
-  if (kindOf(st.step) === "wear") return "wear";
-  return null;
-}
+/* ======================================================= 7. レシピ屋・着せ替えの板の最初の形と、先生の一言 */
 
 /**
  * **レシピ屋の板の最初の選び。** 第4話「レシピを買う」の手順なら、並んでいるうちコインで買える最初のレシピを選んだ形で開く
@@ -698,7 +662,7 @@ export function veilBand(v: VeilLead): string {
  * @param done 終えた章
  * @return 行き先（無ければ null）
  */
-export function veilAim(v: VeilLead, here: Pick<Here, "district" | "points" | "need">, done: readonly string[] = []): Aim | null {
+export function veilAim(v: VeilLead, here: AimHere, done: readonly string[] = []): Aim | null {
   return v.kind === "veil" ? { route: v.at, at: v.at } : aimOf(v.st, here, done);
 }
 
@@ -767,7 +731,7 @@ export function tripBand(v: TripLead): string {
  * @param done 終えた章
  * @return 行き先（無ければ null）
  */
-export function tripAim(v: TripLead, here: Pick<Here, "district" | "points" | "need">, done: readonly string[] = []): Aim | null {
+export function tripAim(v: TripLead, here: AimHere, done: readonly string[] = []): Aim | null {
   if (v.kind === "step") return aimOf(v.st, here, done);
   const p = placeOf("recipe");
   return p ? { route: "recipe", at: p.at } : null;
@@ -821,7 +785,7 @@ export function petLead(story: StoryNow | null | undefined, pet: PetNow | null |
  * @return 物語の欄
  */
 export function ledStory<S extends StoryNow>(story: S | null, next: StepNow | null | undefined): S | null {
-  return story && next ? { ...story, lack: { st: next, why: "" } } : story;
+  return story && next && next !== bandStep(story) ? { ...story, lack: { st: next, why: "" } } : story;
 }
 
 /* ======================================================= 11. 物が無くて、帯の手順ができないとき（VU-67） */

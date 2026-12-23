@@ -8,6 +8,7 @@
  */
 
 import type { StoryNow } from "./aim";
+import type { PlaceId4 } from "../district";
 import { DUE4, DUE_IDS4, type DueView4 } from "../due4";
 import type { LackView } from "./now";
 
@@ -15,7 +16,7 @@ import type { LackView } from "./now";
 export type TodayView = LackView & DueView4 & { daily?: { tasks: readonly { done: boolean }[] } | null };
 
 /** 今日できること。`route` は歩いて行く場所の ID、`board` は開く板 */
-export type Today4 = { act: string; go: { route: string } | { board: "daily" | "hobby:cook:book" | "level" } };
+export type Today4 = { act: string; go: { route: PlaceId4 } | { board: "daily" | "hobby:cook:book" | "level" } };
 
 /** 今日の依頼を、ぜんぶ終えたか（依頼がまだ届いていなければ終えていない） */
 export const dailyDone = (v: TodayView | null | undefined): boolean => !!v?.daily?.tasks.length && v.daily.tasks.every((t) => t.done);

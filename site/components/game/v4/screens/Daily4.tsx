@@ -43,7 +43,7 @@ function goalOf(view: View4, type: string): string | null {
   return EATS4.find((e) => e.street === open?.id)?.doors[0].id ?? to;
 }
 
-export default function Daily4({ view, onBack, opened, onRoute }: { view: View4; onBack: () => void; opened: SendStep4; onRoute?: (to: string) => void }) {
+export default function Daily4({ view, onBack, opened, onRoute }: { view: View4; onBack: () => void; opened: SendStep4; onRoute?: (to: string, kind?: string | null) => void }) {
   useOpened("daily", view.story, opened);
   const d = view.daily;
   const tasks = d?.tasks ?? [];
@@ -75,7 +75,7 @@ export default function Daily4({ view, onBack, opened, onRoute }: { view: View4;
                 <b className="dl5-what">
                   {look.what}
                   {goal && onRoute ? (
-                    <button type="button" className="u4-btn is-sub dl5-go" aria-label={`${look.what}の行き方`} onClick={() => onRoute(goal)}>
+                    <button type="button" className="u4-btn is-sub dl5-go" aria-label={`${look.what}の行き方`} onClick={() => onRoute(goal, t.target)}>
                       行き方
                     </button>
                   ) : null}

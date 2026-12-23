@@ -206,7 +206,7 @@ function check(m, isle) {
   ok("isle", has("{waitMe && !toast") && has("const lacking = signedIn && !view && ready && down;") && has("つながるのを待っています"), "くらしが届かないことを、島の上で言わない");
   ok("isle", has("if (again.length) setNews((w) => [...again, ...w]);") && has("dueAgain4(saying.current.ids, performance.now() - saying.current.at)") && /if \(dueTaken4\(was, due\)\) \{\s*saying\.current = \{ ids: \[\], at: 0 \};/.test(s), "読む前に置き換えられた知らせを忘れる・受け取ったあとにもう一度言う");
   ok("isle", has("dueCount4(view0, now)") && has("dueTimes4(view0, now4())") && !/tripsHome|dishesUp|potsAt|proceeds/.test(s), "島の画面が、表のほかで受け取りを数える");
-  ok("isle", s.split("waitBody").length - 1 >= 3 && has("onClick={() => void askMe()}"), "届かないときの板に「もう一度」が無い");
+  ok("isle", s.split("{waitBody}").length === 2 && has("onClick={() => void askMe()}"), "届かないときの板に「もう一度」が無い");
   return bad;
 }
 

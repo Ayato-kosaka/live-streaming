@@ -100,7 +100,7 @@
   },
   "components/game/v4/story/aim.ts": {
     "@typescript-eslint/switch-exhaustiveness-check": {
-      "count": 2
+      "count": 1
     }
   },
   "components/game/v4/ui/notice.tsx": {

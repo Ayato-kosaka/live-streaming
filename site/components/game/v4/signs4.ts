@@ -9,6 +9,7 @@
  */
 
 import { EATS4, PLACES4, PLACE_IDS4, type PlaceId4 } from "./district";
+import type { Board4 } from "./slot4";
 
 const name = (id: PlaceId4): string => PLACES4[id].name;
 
@@ -46,6 +47,24 @@ export const PLACE_SPOT4: Readonly<Partial<Record<PlaceId4, string>>> = {
   edit: "seedShed",
   petshop: "petshop",
 };
+
+/**
+ * 行き先 → 入ると開く画面（建物の無い採集の場所は null）。施設の前で決めるボタンを押したとき・入った建物の歩く手順を済ませるとき・
+ * 物語の手順が「この施設の画面」を指すときが、同じ1つを読む。行き先を足したら、ここに書かないと型検査で落ちる
+ */
+export const PLACE_BOARD4 = {
+  busstop: "travel",
+  hostel: "cook",
+  kitchen: "cook",
+  store: "store",
+  market: "market",
+  diner: "gourmet",
+  tower: "photo",
+  recipe: "recipe",
+  edit: "edit",
+  petshop: "pet",
+  gather: null,
+} as const satisfies Readonly<Record<PlaceId4, Board4 | null>>;
 
 /** 休む場所の建物の名前（行き先の表に無いので、名前はここだけに持つ。旧市街は浴場、新市街は公園のあずまや。VU-57・決定の記録 0096） */
 const REST_NAME4: Readonly<Record<string, string>> = { "rest-oldtown": "浴場", "rest-newtown": "公園のあずまや" };
