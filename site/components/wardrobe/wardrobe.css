@@ -33,6 +33,8 @@
   .wd-top > .u4-tabs > .u4-tab { flex: 1 1 auto; min-width: 0; padding: 0 5px; font-size: 13px; letter-spacing: -0.02em; }
   .wd .u4-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .wd .wd-looks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* 理由の字と読み直しのボタンは、姿の札より上（下だと板の外に隠れ、読み直せることに気づけない） */
+  .wd > .wd-looks { order: 1; }
   .wd-stage { gap: 8px; }
 }
 
