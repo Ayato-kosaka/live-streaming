@@ -950,11 +950,19 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** 読んでいる板と、読めなかった板（次に試す時刻） */
   const tileBusy = new Set<string>();
   const tileFail = new Map<string, number>();
+  /** いま映っている世界の矩形（板が届いたときに、画面の中かを見る） */
+  const shown = { x0: 0, y0: 0, x1: 0, y1: 0 };
+  /** 届いた板が1コマで濃くなる量（8コマで出きる） */
+  const TILE_FADE = 0.12;
   /**
    * 先に焼いた地面の板を、カメラの周りだけ読んで貼る（`groundbake.mjs`）。細かさは映る倍率で選び（見わたす・画素比 1 は
    * 軽い写し）、段の上限を越えた分は長く映っていない順に手放す。**歩くほど増えない**
    */
   function stepBaked(v: View, now: number) {
+    shown.x0 = v.x0;
+    shown.y0 = v.y0;
+    shown.x1 = v.x0 + v.w;
+    shown.y1 = v.y0 + v.h;
     const lv = spec.ground === "hi" && sN() * res > 1.7 ? "hi" : "lo";
     const has = (i: number, j: number) => baked!.tiles[j]?.[i] === "1";
     const range = (m: number) => ({
@@ -965,7 +973,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     });
     const see = range(0);
     let covered = !tr;
-    for (let j = see.j0; j <= see.j1 && covered; j++) for (let i = see.i0; i <= see.i1; i++) if (has(i, j) && !fineTiles.has(`${lv}:${i}:${j}`)) covered = false;
+    for (let j = see.j0; j <= see.j1 && covered; j++) for (let i = see.i0; i <= see.i1; i++) if (has(i, j) && (fineTiles.get(`${lv}:${i}:${j}`)?.s.alpha ?? 0) < 1) covered = false;
     /* 見える所を板が全部覆っていれば、下の1枚は塗らない（塗る画素が半分になる）。キャンバスに描く段は板の継ぎ目に
        下の色が出るので残す */
     for (const g of baseGround) g.visible = !covered || spec.canvas;
@@ -978,8 +986,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         if (!has(i, j)) continue;
         const key = `${lv}:${i}:${j}`;
         const f = fineTiles.get(key);
-        if (f) f.used = now;
-        else if (!tileBusy.has(key) && (tileFail.get(key) ?? 0) < now) miss.push({ i, j, d: Math.hypot((i + 0.5) * FINE - cx, (j + 0.5) * FINE - cy) });
+        if (f) {
+          f.used = now;
+          /* 届いた板は短く溶けて出る（下の粗い1枚から、板の四角のふちが見える形で入れ替わらない。レビュー 2026-12-22） */
+          if (f.s.alpha < 1) f.s.alpha = Math.min(1, f.s.alpha + TILE_FADE);
+        } else if (!tileBusy.has(key) && (tileFail.get(key) ?? 0) < now) miss.push({ i, j, d: Math.hypot((i + 0.5) * FINE - cx, (j + 0.5) * FINE - cy) });
       }
     }
     /* 細かさが替わったら、いまの細かさの板がそろってから前の板を手放す（ぼけた地面を見せない） */
@@ -1010,6 +1021,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         const sp = new Sprite(t);
         sp.position.set(i * FINE, j * FINE);
         sp.scale.set(Math.min(FINE, WORLD.w - i * FINE) / iw, Math.min(FINE, WORLD.h - j * FINE) / ih);
+        /* 画面の外で届いた板と、キャンバスに描く段は、溶かさずに置く */
+        const seen = i * FINE < shown.x1 && (i + 1) * FINE > shown.x0 && j * FINE < shown.y1 && (j + 1) * FINE > shown.y0;
+        sp.alpha = seen && !spec.canvas ? TILE_FADE : 1;
         fine.addChild(sp);
         fineTiles.set(key, { s: sp, t, used: performance.now(), bytes: iw * ih * 4 });
       });

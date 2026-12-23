@@ -23,12 +23,11 @@
  */
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { gameSize } from "../../../art";
 import { EATS4, placeOf } from "../../district";
 import { useGameClock } from "../../ui";
 import type { Body4, Res4 } from "../../api4";
 import { Meter4, Stars4 } from "../../ui/state";
-import { placeArt4 } from "../table4";
+import { eateryArt4, placeArt4 } from "../table4";
 import { boughtOf } from "../../story/bought";
 import { writeFollow } from "../../story/follow";
 import { Bought4, PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
@@ -54,7 +53,7 @@ const dayOf = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3�
 /** 飲食店街（district の `street`）の店の絵。無ければ料理通りの絵 */
 function eateryArt(street: string | null): string | null {
   const d = street ? EATS4.find((e) => e.street === street)?.district : null;
-  return (d ? gameSize(`eatery-${d}`)?.src : null) ?? placeArt4("diner");
+  return d ? eateryArt4(d) : placeArt4("diner");
 }
 
 type Pick = { street: string; seat: number; dish: string };

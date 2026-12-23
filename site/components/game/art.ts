@@ -86,6 +86,14 @@ const MD_PPU = 5;
 export const baseOf = (src: string, pxMax: number) => (pxMax <= MD_PPU * MD_SLACK ? XS.get(src) : undefined) ?? LO.get(src) ?? null;
 /** 板・一覧に出す建物の絵の道（背 210px までの枠なので、写しで足りる）。写しの無い絵は元の道 */
 export const smallSrc = (src: string) => LO.get(src)?.src ?? src;
+/**
+ * 目録の鍵から、板・一覧に出す絵の道（建物は小さい写し）。目録に無ければ null。島の建物の元の絵は1枚 3,000〜5,000px あり、
+ * 画面の1枚に元の絵を渡すと、開いただけで 30〜50MB を使う（行き方・行き先の一覧が元の絵を読んでいた。2026-12-22）
+ */
+export const picSrc = (key: string): string | null => {
+  const src = GAME[key]?.src;
+  return src ? smallSrc(src) : null;
+};
 const META = SPRITE_META as Record<string, { w: number; h: number; ox: number; oy: number; ow: number; oh: number }>;
 
 /** 目録の1枚。縮尺は `k`（1px あたりのワールド単位）で渡す */
@@ -150,6 +158,14 @@ export const ART: Record<string, Art> = {
   "tree-olive": game("tree-olive", 0.26),
   "tree-plum": game("tree-plum", 0.25),
   "tree-poplar": game("tree-poplar", 0.19),
+  /* 上の3本の雪の姿（Ver.4 の冬の島。背は夏の絵とそろえる。前は雪の島に夏の木が混ざっていた。レビュー 2026-12-22） */
+  "tree-olive-snow": game("tree-olive-snow", 0.2425),
+  "tree-berry-snow": game("tree-berry-snow", 0.2415),
+  "tree-cypress-snow": game("tree-cypress-snow", 0.185),
+  /* 降り立つ広場の冬の市の小物（焼き栗の屋台・雪だるま・鉢の樅） */
+  "chestnut-cart": game("chestnut-cart", 0.125),
+  snowman: game("snowman", 0.125),
+  "pot-fir": game("pot-fir", 0.125),
 
   /* 広場と飾り（表紙の島から借りる） */
   fountain: spriteArt("fountain", 50),

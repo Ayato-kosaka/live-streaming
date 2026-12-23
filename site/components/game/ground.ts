@@ -1130,8 +1130,10 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
   yield 1078;
   const areas = [...def.areas].sort((a, b) => surfaceRank(a.surface) - surfaceRank(b.surface));
   yield 1080;
+  /* Ver.4 の島の広場の扇の石畳は、街並みの面といっしょに `paintTown` が縁ごと塗る（ここでは下のにじみだけ） */
+  const inTown = (sf?: string) => TOWN_SURFACE.has(sf ?? "") || (!!def.townRules && sf === "cobble-ochre");
   paths.forEach((p, i) => {
-    const s = p.surface ?? (p.kind === "stone" ? "cobble-grey" : "packed-snow");
+    const s = inTown(p.surface) ? "packed-snow" : (p.surface ?? (p.kind === "stone" ? "cobble-grey" : "packed-snow"));
     /* 板張りの遊歩道はぼかさない（縁は板の切り口と濃い線。第4周・デザインの高） */
     if (s === "boardwalk") {
       paintBoardwalk(ctx, p.pts, p.w, 7300 + i);
@@ -1163,7 +1165,7 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
    */
   yield 1112;
   paths.forEach((p, i) => {
-    if (p.surface !== "cobble-ochre" && p.surface !== "cobble-grey") return;
+    if (inTown(p.surface) || (p.surface !== "cobble-ochre" && p.surface !== "cobble-grey")) return;
     const { pts, caps } = trimEnds(p, paths);
     if (p.surface === "cobble-ochre") fanPath(ctx, rng(5101 + i * 17), pts, p.w, GRANITE.warm, caps);
     else settPath(ctx, rng(5303 + i * 17), pts, p.w, caps);
@@ -1218,7 +1220,7 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
     }
     /* 街並みの面は `paintTown` が縁ごとまとめて塗る。ここでは塗らず、乱数の順だけそろえる（下に塗った石の輪が、
        広場の外へ暗くにじんでいた。レビュー 2026-12-22） */
-    if (TOWN_SURFACE.has(a.surface ?? "")) {
+    if (inTown(a.surface)) {
       for (let i = 0; i < Math.round((a.rx * a.ry) / 115) * 4; i++) r();
       return;
     }
@@ -1306,7 +1308,7 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
   layer(ctx, all, (c) => {
     const lanes = [...def.paths, ...(def.aprons ?? [])];
     for (const p of lanes) {
-      if (p.surface !== "cobble-ochre" && p.surface !== "cobble-grey") continue;
+      if (inTown(p.surface) || (p.surface !== "cobble-ochre" && p.surface !== "cobble-grey")) continue;
       if (CLIP && !hits(lineBox(p.pts, p.w))) continue;
       const ochre = p.surface === "cobble-ochre";
       /* 縁石も T 字の交わりでは交わる道の縁で止める（石の帯と同じ `trimEnds`） */
@@ -1320,7 +1322,7 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
       }
     }
     for (const a of def.areas) {
-      if (a.surface === "snow-lawn" || TOWN_SURFACE.has(a.surface ?? "")) continue;
+      if (a.surface === "snow-lawn" || inTown(a.surface)) continue;
       if (CLIP && !hits(ebox(a.x, a.y, a.rx + 8, a.ry + 8))) continue;
       const ochre = a.surface === "cobble-ochre";
       const gr = ochre ? GRANITE.warm : GRANITE.cool;
@@ -2377,6 +2379,14 @@ function stretch(pts: readonly XY[], d: number): XY[] {
   return out;
 }
 
+/** 点と線分の距離 */
+function segDist(x: number, y: number, [ax, ay]: XY, [bx, by]: XY) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - ax - t * dx, y - ay - t * dy);
+}
+
 /** 端を丸めない帯（`stroke` は丸い端で塗る） */
 function flat(ctx: CanvasRenderingContext2D, pts: readonly XY[], w: number, color: string) {
   ctx.beginPath();
@@ -2846,6 +2856,50 @@ function paintTown(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
         c.globalCompositeOperation = "source-atop";
         for (const p of ps) slabs(c, lineBox(p.pts, p.w / 2));
         for (const a of as) slabs(c, ebox(a.x, a.y, a.rx, a.ry));
+      });
+    }
+  }
+  /*
+   * 広場の扇の石畳（暖かい花崗岩）。広場と南の口を1つの形にして、扇の柄を広場のまん中にそろえて端から端まで続ける。
+   * 縁は外まわりの縁石だけ。広場に入る歩道はこの下にもぐる。ツリーのまわりに石の輪の模様
+   */
+  {
+    /* 目地は大通りの石畳より明るく（広い面では暗い網に見える） */
+    const warm: Granite = { ...GRANITE.warm, joint: "#978b7a" };
+    const ps = pathsOf("cobble-ochre");
+    const as = areasOf("cobble-ochre");
+    if (ps.length + as.length) {
+      const all = def.areas.filter((a) => a.surface === "cobble-ochre");
+      const lanes = paths.filter((p) => p.surface === "cobble-ochre");
+      const shape = (c: CanvasRenderingContext2D, pad: number, color: string) => {
+        for (const p of ps) flat(c, p.pts, p.w + pad * 2, color);
+        for (const a of as) ellipse(c, a.x, a.y, a.rx + pad, a.ry + pad, color);
+      };
+      shape(ctx, 7, warm.curbUnder);
+      shape(ctx, 5.5, warm.curb);
+      const bs = [...all.map((a) => ebox(a.x, a.y, a.rx, a.ry)), ...lanes.map((p) => lineBox(p.pts, p.w / 2))];
+      const x0 = Math.min(...bs.map((b) => b.x));
+      const x1 = Math.max(...bs.map((b) => b.x + b.w));
+      const y0 = Math.min(...bs.map((b) => b.y));
+      const y1 = Math.max(...bs.map((b) => b.y + b.h));
+      const cx = all[0]?.x ?? (x0 + x1) / 2;
+      const F = 56;
+      const n = Math.ceil((x1 - x0) / 2 / F) * 2 + 2;
+      const within = (x: number, y: number) =>
+        all.some((a) => ((x - a.x) / (a.rx + 8)) ** 2 + ((y - a.y) / (a.ry + 8)) ** 2 <= 1) ||
+        lanes.some((p) => p.pts.slice(1).some((b, i) => segDist(x, y, p.pts[i], b) <= p.w / 2 + 8));
+      layer(ctx, { x: 0, y: 0, w: def.world.w, h: def.world.h }, (c) => {
+        shape(c, 0, warm.joint);
+        c.globalCompositeOperation = "source-atop";
+        fanRows(c, rng(9500), { u0: y0, u1: y1 }, { v0: -F * (n / 2), F, n }, { tx: 0, ty: 1, nx: 1, ny: 0, ox: cx, oy: 0 }, within, warm);
+        const cp = def.centerpiece;
+        if (cp) for (const k of [1, 0.62]) {
+          c.beginPath();
+          c.ellipse(cp.x, cp.y + 8, 90 * k, 90 * k * 0.56, 0, 0, Math.PI * 2);
+          c.lineWidth = 5;
+          c.strokeStyle = warm.curb;
+          c.stroke();
+        }
       });
     }
   }

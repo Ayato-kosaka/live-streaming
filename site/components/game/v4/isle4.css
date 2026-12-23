@@ -105,3 +105,13 @@
 }
 /* 住人と話しているあいだは HUD も隠す（枠の決まりと同じ） */
 .gi-frame[data-talk] .h4 { visibility: hidden; }
+
+/*
+ * 物語の板（思い出・手順の板。`Layer4.tsx` の `.st4-isle`）が開いているあいだ、知らせは板の上の空きへ上げる。前は画面の下の
+ * 中央のままで、「オリーブ +1」が思い出の題と一言の上に重なって読めなかった（2026-12-22）。望遠鏡も板の角に掛かるので引っこめる
+ */
+body:has(.st4-isle:not(.is-talk)) :is(.u4-notices, .u4-layer > .u4-notice) {
+  top: calc(62px + env(safe-area-inset-top));
+  bottom: auto;
+}
+body:has(.st4-isle:not(.is-talk)) .gi-frame .gi-zoom { visibility: hidden; }

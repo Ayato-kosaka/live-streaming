@@ -552,7 +552,10 @@ const PATHS: PathDef[] = [
   path("square-w", "alley", "sidewalk", [[X_B1, Y_SQUARE_W], [2930, Y_SQUARE_W], [SQUARE.x - SQUARE.rx + 30, SQUARE.y + 35]], W_ALLEY, "new"),
   /* 南北の大通り（西は環状の大通りから海へ。まん中は広場の南の口から。東は環状の大通りの東の角から） */
   path("avenue-w", "avenue", "asphalt", [[X_B1, Math.round(yAt(RING, X_B1))], [X_B1, Y_SEA]], W_AV2, "new"),
-  path("avenue-c", "avenue", "asphalt", [[X_B2, SQUARE.y + 130], [X_B2, Y_SEA]], W_AV2, "new"),
+  /* まん中の大通りは島の外へ出る大通りで終わり、そこから広場までは人の歩く石畳（広場の南の口）。前は車道が広場まで入り、
+     島に降りて最初に見えるのが灰色の車道だった（レビュー 2026-12-22） */
+  path("square-mouth", "avenue", "cobble-ochre", [[X_B2, SQUARE.y + 60], [X_B2, Y_BLVD - W_AV / 2]], W_AV2, "new"),
+  path("avenue-c", "avenue", "asphalt", [[X_B2, Y_BLVD], [X_B2, Y_SEA]], W_AV2, "new"),
   path("avenue-e", "avenue", "asphalt", [[X_B3, 1700], [X_B3, Y_SEA]], W_AV2, "new"),
   /* 旧市街: 市場の通り・3本の路地（等高線に沿って曲がる） */
   path("bazaar", "alley", "cobble-rough", [[1590, Y_BAZAAR], [BAZAAR_X1, Y_BAZAAR]], W_ALLEY, "old"),
@@ -594,7 +597,7 @@ const PATHS: PathDef[] = [
 
 /* ---------------------------------------------------------------- 面（広場・中庭・小さな広場） */
 const AREAS: AreaDef[] = [
-  { id: "town-square", x: SQUARE.x, y: SQUARE.y, rx: SQUARE.rx, ry: SQUARE.ry, surface: "sidewalk" },
+  { id: "town-square", x: SQUARE.x, y: SQUARE.y, rx: SQUARE.rx, ry: SQUARE.ry, surface: "cobble-ochre" },
   { id: "kitchen-courtyard", x: COURT.x, y: COURT.y, rx: COURT.rx, ry: COURT.ry, surface: "cobble-rough" },
   /* 境目の広場の休む場所（塔の石段の下の東の小さな前庭。ティラナの店の西どなりで、広場を見下ろす） */
   { id: "rest-ring", x: TOWER_X, y: 1650, rx: 55, ry: 26, surface: "sidewalk" },
@@ -612,7 +615,7 @@ const AREAS: AreaDef[] = [
   { id: "old-garden", x: 1990, y: 1880, rx: 150, ry: 48, surface: "cobble-rough" },
   /* 公園と、乗り場の車寄せ（広場の南の口） */
   PARK,
-  { id: "terminal-apron", x: X_B2, y: LANDING[1] + 15, rx: 185, ry: 66, surface: "sidewalk" },
+  { id: "terminal-apron", x: X_B2, y: LANDING[1] + 45, rx: 200, ry: 130, surface: "cobble-ochre" },
   /* 東の外れの粉ひき小屋の前庭 */
   { id: "mill-yard", x: 5760, y: 2190, rx: 140, ry: 50, surface: "packed-snow" },
 ];
@@ -917,10 +920,10 @@ const DECOR_R4: Record<string, number> = {
   "tree-fir-lights": 18,
   "tree-birch-snow": 14,
   "tree-poplar-winter": 12,
-  "tree-poplar": 12,
+  "tree-cypress-snow": 12,
   "tree-walnut-bare": 20,
-  "tree-plum": 14,
-  "tree-olive": 16,
+  "tree-berry-snow": 14,
+  "tree-olive-snow": 16,
   "lamp-gas-snow": 8,
   "bench-snow": 18,
   "rest-bench": 18,
@@ -938,6 +941,9 @@ const DECOR_R4: Record<string, number> = {
   "court-stove-closed": 0,
   "npc-kittens": 0,
   "flower-box": 6,
+  "chestnut-cart": 26,
+  snowman: 12,
+  "pot-fir": 9,
   cheshma: 16,
 };
 const prop = (zone: string, art: string, x: number, y: number, flip = false, spot?: string): PropDef => ({
@@ -1203,9 +1209,9 @@ const HERO_HALF = 21;
  * 手前から抜くときに使う（`hidesStand`）
  */
 const TREE_BOX: Readonly<Record<string, [number, number]>> = {
-  "tree-olive": [136, 158],
-  "tree-plum": [141, 158],
-  "tree-poplar": [72, 158],
+  "tree-olive-snow": [132, 158],
+  "tree-berry-snow": [138, 158],
+  "tree-cypress-snow": [62, 158],
   "tree-poplar-winter": [68, 235],
   "tree-linden-lights": [154, 190],
   "tree-fir-snow": [131, 173],
@@ -1263,7 +1269,7 @@ function decorOf(geo: Geo4 | null): PropDef[] {
   const busFront = (x: number, y: number) => y > COACH[1] && y - COACH[1] < 120 && COACH_BLOCKS.some((b) => Math.abs(x - b.x) < b.r);
   for (const y0 of [Y_BLVD + W_AV / 2 + 20, Y_SEA + W_AV / 2 + 20]) {
     for (let x = 1760; x < 5900; x += 150) {
-      if (free(x, y0, 4) && clearOf(x, y0, 14) && !busFront(x, y0)) placed.push(prop("street-trees", "tree-poplar", x, y0, placed.length % 2 === 1));
+      if (free(x, y0, 4) && clearOf(x, y0, 14) && !busFront(x, y0)) placed.push(prop("street-trees", "tree-cypress-snow", x, y0, placed.length % 2 === 1));
     }
   }
   /* 街灯（広場の東西の角・市場の通り） */
@@ -1282,6 +1288,19 @@ function decorOf(geo: Geo4 | null): PropDef[] {
     prop("town-square", "cheshma", SQUARE.x - 330, SQUARE.y),
   );
   /*
+   * 降り立つ点のまわりの冬の市（島に降りて最初に見える1枚）。スマホの近景に入るのは、降り立つ点から左右 82・奥へ 174・手前へ 107 だけ
+   * なので、色のある物をその中に置く: 左の奥に焼き栗の屋台、右の奥に電飾の樅、右の手前に雪だるま。まん中（広場のツリーと宿への道）は空ける
+   */
+  placed.push(
+    prop("landing", "chestnut-cart", LANDING[0] - 56, LANDING[1] - 38),
+    prop("landing", "tree-fir-lights", LANDING[0] + 86, LANDING[1] - 46),
+    prop("landing", "snowman", LANDING[0] + 72, LANDING[1] + 22),
+    prop("landing", "pot-fir", LANDING[0] - 122, LANDING[1] - 30),
+    prop("landing", "pot-fir", LANDING[0] + 160, LANDING[1] - 30),
+    prop("landing", "lamp-gas-snow", LANDING[0] - 124, LANDING[1] + 40),
+    prop("landing", "lamp-gas-snow", LANDING[0] + 234, LANDING[1] + 40),
+  );
+  /*
    * 休む場所のベンチ（市場の通りの南の中庭・塔の石段の下・公園のあずまやの脇）。ベンチと井戸は、休む場所のまん中に立つ主人公の
    * 手前（足元が南）で主人公の絵の枠（左右 21）にかからない所に置く（決定の記録 0096）。旧市街の井戸は奥（北）に置く（前は
    * まん中の 20 手前で、主人公の足から腰までを隠す置き場だった）。塔の下のベンチは左右 45 から 56 へ（端が主人公の脚にかかった）
@@ -1291,11 +1310,11 @@ function decorOf(geo: Geo4 | null): PropDef[] {
   const restRing = AREAS.find((a) => a.id === "rest-ring")!;
   placed.push(prop("rest-ring", "rest-bench", restRing.x - REST_RING_BENCH, restRing.y + 6), prop("rest-ring", "rest-bench", restRing.x + REST_RING_BENCH, restRing.y + 6, true));
   placed.push(prop("rest-newtown", "rest-bench", PARK.x - 150, PARK.y + 20), prop("rest-newtown", "rest-bench", PARK.x + 60, PARK.y + 20, true));
-  /* 公園の木（すもも。小道と面のふちを避ける） */
+  /* 公園の木（赤い実の木。小道と面のふちを避ける） */
   for (const [dx, dy] of [[-250, -30], [-110, -70], [150, -70], [260, -10], [120, 130], [-70, 130]] as XY[]) {
     const x = PARK.x + dx;
     const y = PARK.y + dy;
-    if (!nearPath(x, y, 16) && clearOf(x, y, 14)) placed.push(prop("park", "tree-plum", x, y, dx > 0));
+    if (!nearPath(x, y, 16) && clearOf(x, y, 14)) placed.push(prop("park", "tree-berry-snow", x, y, dx > 0));
   }
   /* 市場の屋台・飲食店街の店構え・バスターミナルのバス */
   /* 宿の中庭のコンロ（はじめの段の数だけ開いた姿、残りは布をかぶせた姿。押すと宿の台所へ） */
@@ -1332,7 +1351,7 @@ function decorOf(geo: Geo4 | null): PropDef[] {
         if (TOWN_AREA.some((p) => inPoly(tx, ty, p))) continue;
         if (!free(tx, ty, 22) || !clearOf(tx, ty, 18)) continue;
         if (r() < 0.12) continue;
-        const art = ty > 3000 && tx > 1500 ? "tree-olive" : KINDS[Math.floor(r() * KINDS.length)];
+        const art = ty > 3000 && tx > 1500 ? "tree-olive-snow" : KINDS[Math.floor(r() * KINDS.length)];
         placed.push(prop("woods", art, tx, ty, r() < 0.5));
       }
     }

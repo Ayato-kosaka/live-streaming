@@ -8,7 +8,7 @@
  */
 
 import { recipeBySlug } from "@/content/recipes";
-import { gameSize } from "../../../art";
+import { gameSize, picSrc } from "../../../art";
 import type { Hobby4, View4 } from "../../api4";
 import { dishPic4, foodPic4 } from "../../pics";
 import { HOBBY_NAME4, PLACE_ART4, iconSrc4, placeArt4 } from "../table4";
@@ -297,7 +297,7 @@ export const NEED4: Record<string, { art: string; label: string }> = {
  * @param id 名所
  * @return 絵
  */
-export const plotArt4 = (id: string): string | null => gameSize(`${id}:built`)?.src ?? null;
+export const plotArt4 = (id: string): string | null => picSrc(`${id}:built`);
 
 /** 趣味の名前（表の1か所を引く） */
 export const hobbyName4 = (h: Hobby4) => HOBBY_NAME4[h];

@@ -4458,6 +4458,15 @@
    "of": "d448ceed824f"
   }
  },
+ "tree-berry-snow": {
+  "src": "/game/prop/tree-berry-snow.webp",
+  "w": 571,
+  "h": 684,
+  "anchor": [
+   0.475,
+   0.955
+  ]
+ },
  "tree-birch-snow": {
   "src": "/game/prop/tree-birch-snow.webp",
   "w": 536,
@@ -4465,6 +4474,15 @@
   "anchor": [
    0.457,
    0.975
+  ]
+ },
+ "tree-cypress-snow": {
+  "src": "/game/prop/tree-cypress-snow.webp",
+  "w": 331,
+  "h": 881,
+  "anchor": [
+   0.492,
+   0.969
   ]
  },
  "tree-fir-lights": {
@@ -4501,6 +4519,15 @@
   "anchor": [
    0.501,
    0.957
+  ]
+ },
+ "tree-olive-snow": {
+  "src": "/game/prop/tree-olive-snow.webp",
+  "w": 543,
+  "h": 676,
+  "anchor": [
+   0.473,
+   0.964
   ]
  },
  "tree-plum": {

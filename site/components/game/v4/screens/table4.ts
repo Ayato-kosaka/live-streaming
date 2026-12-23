@@ -8,7 +8,7 @@
 
 import { recipeBySlug } from "@/content/recipes";
 import { appBySlug } from "@/content/apps";
-import { gameSize, materialArt } from "../../art";
+import { gameSize, materialArt, picSrc } from "../../art";
 import { NPCS, type Who } from "../story/script";
 import { dishPic4, foodPic4, rarePic4 } from "../pics";
 import type { Hobby4 } from "../api4";
@@ -110,7 +110,7 @@ export function dailyLook4(type: string, target: string | null): DailyLook4 {
   switch (type) {
     case "gather":
       return target === "shake"
-        ? { who: "bird", line: "木をゆすると、何か落ちてくるかもしれないよ", what: "木をゆする", art: a("gather-shake-tree", "/sprites/signpost.webp") }
+        ? { who: "bird", line: "木をゆすると、何か落ちてくるかもしれないよ", what: "木をゆする", art: placeArt4("gather") ?? "/sprites/signpost.webp" }
         : { who: "bird", line: "島に落ちている食材、拾ってきてくれる？", what: "食材を拾う", art: materialArt("tomato") };
     case "trip":
       return { who: "takashi", line: "タカシ、旅に出てこい。土産話を待っとるぞ", what: "旅から帰る", art: placeArt4("busstop") ?? "/sprites/signpost.webp" };
@@ -170,7 +170,7 @@ export function itemLook4(it: BagItem4): ItemLook4 {
 /**
  * 場所の絵（`district.ts` の `PlaceId4` → 絵の表の鍵）。**島に建っている物と同じ絵**（島の定義 `island4.ts` の施設の型・店の絵）。
  * 行き方・デイリー依頼・島クエストは、全部この表を引く（前は画面ごとに前の島の建物の絵を持っていて、行き方で見た建物を
- * 探しても島に無かった。レビュー 2026-12-22）。島の建物を替えたらここも替える（`isle_pics_selftest.mjs` が突き合わせる）
+ * 探しても島に無かった。レビュー 2026-12-22）。島の建物を替えたらここも替える（`isle_cover_selftest.mjs` が突き合わせる）
  */
 export const PLACE_ART4: Record<string, string> = {
   busstop: "bus-terminal",
@@ -178,18 +178,26 @@ export const PLACE_ART4: Record<string, string> = {
   kitchen: "stove-1:open",
   store: "discount-store",
   market: "market-stall-veg",
-  diner: "eatery-bazaar",
+  diner: "eatery-newtown",
   tower: "tower",
   recipe: "recipe-shop",
   edit: "office-studio",
   petshop: "pet-shop",
-  gather: "gather-shake-tree",
+  gather: "gather-olive-ripe",
 };
 export const placeArt4 = (id: string): string | null => {
   const k = PLACE_ART4[id];
   if (!k) return null;
-  return k.startsWith("/") ? k : (gameSize(k)?.src ?? null);
+  return k.startsWith("/") ? k : picSrc(k);
 };
+
+/** 料理通りの絵（地区 → その通りの店の前に置いてある小物。`island4.ts` の `EATERY_FRONT`） */
+export const EATERY_ART4: Readonly<Record<string, string>> = { oldtown: "eatery-bazaar", ring: "eatery-newtown", newtown: "eatery-oldtown" };
+/**
+ * 料理通りの絵の道。
+ * @param district 地区
+ */
+export const eateryArt4 = (district: string): string | null => (EATERY_ART4[district] ? picSrc(EATERY_ART4[district]) : null) ?? placeArt4("diner");
 
 /** 場所で遊ぶ趣味（無い場所は、いつでも行ける） */
 export const PLACE_HOBBY4: Record<string, Hobby4> = {
