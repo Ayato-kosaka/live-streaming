@@ -96,7 +96,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
   );
   const [tab, setTab] = useState<Tab>(start.tab);
   const [pick, setPick] = useState<string | null>(start.pick);
-  /** 売る数（品を選び直したら1つに戻す） */
+  /** 買う数・売る数（品を選び直したら1つに戻す） */
   const [count, setCount] = useState(1);
   const choose = (key: string | null) => {
     setPick(key);
@@ -124,6 +124,9 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
     const f = foods.find((x) => x.key === pick);
     const b = buffs.find((x) => `b:${x.app}` === pick);
     if (f) {
+      /* いまのコインで買える数まで選べる（買ったあともその数のまま。コインが減れば、買える数に収まる） */
+      const most = Math.min(Math.floor(view.coins / f.price), SELL_MAX4);
+      const n = sellCount4(count, Math.max(1, most));
       main = (
         <PickBar4
           art={foodPic4(f.food)}
@@ -134,9 +137,16 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
               <span>持っている {f.have}</span>
             </>
           }
+          count={most > 1 ? <Count4x n={n} max={most} all={false} onChange={setCount} /> : null}
           action={
-            <button type="button" className="u4-btn" disabled={busy || view.coins < f.price} onClick={() => void act({ type: "shop.buy", key: f.key, n: 1 })}>
-              {view.coins < f.price ? "コイン不足" : "買う"}
+            <button type="button" className="u4-btn" aria-label={most < 1 ? undefined : `${n}つ買う ${n * f.price}コイン`} disabled={busy || most < 1} onClick={() => void act({ type: "shop.buy", key: f.key, n })}>
+              {most < 1 ? (
+                "コイン不足"
+              ) : (
+                <>
+                  買う <Price4 n={n * f.price} />
+                </>
+              )}
             </button>
           }
         />

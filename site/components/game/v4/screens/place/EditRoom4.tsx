@@ -29,7 +29,7 @@ import { ItemCell4 } from "../../ui/ItemCell4";
 import { Reading4 } from "../../ui/layer4";
 import { Stars4 } from "../../ui/state";
 import Hurry4 from "./Hurry4";
-import { Count4x, PickBar4, PlaceScreen4, useAct4, type PlaceProps4 } from "./facility4";
+import { CellName4, Count4x, PickBar4, PlaceScreen4, useAct4, type PlaceProps4 } from "./facility4";
 import { Badge4, Mark4 } from "./Marks4";
 import { FusenBand4, FusenDone4, FusenPad4, useFusenDests4, useFusenSeen4 } from "./Fusen4";
 import { TimeLeft4, useNow4 } from "./Time4";
@@ -255,6 +255,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
             {queue.map((q, i) => (
               <li key={`${q.key}-${i}`} className="er4-cell">
                 <ItemCell4 art={photoOf(q)!} name={nameOf(q)} n={q.n} star={q.star} selected={back === q.key} onClick={() => setBack(back === q.key ? null : q.key)} />
+                <CellName4 name={q.name} />
                 <Badge4 k={q.kind === "video" ? "video" : "camera"} size={12} />
               </li>
             ))}
@@ -281,6 +282,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
           {media.map((m) => (
             <li key={m.key} className="er4-cell">
               <ItemCell4 art={photoOf(m)!} name={nameOf(m)} n={m.n} star={m.star} selected={!!sel[m.key]} onClick={() => more(m.key, m.n)} />
+              <CellName4 name={m.name} />
               {sel[m.key] ? (
                 <span className="er4-n" role="status" aria-label={`${sel[m.key]}本を入れる`}>
                   <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">

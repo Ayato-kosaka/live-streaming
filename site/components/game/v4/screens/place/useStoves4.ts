@@ -14,7 +14,8 @@
  *   **その答えが来るまで、時計も合図も動かさない**（止めずに戻すと、離れていた秒数が丸ごと進み、出ていない合図まで
  *   出て、逃したことになって鍋が焦げる。V-C03-11）
  * - **押した1回は捨てない**（V-X08-4）。電波が切れて届かなかった「押した」は、押した時刻のまま控え、つながりしだい送り直す。
- *   サーバーは、遅れて届いても、押した時刻が合図の出ているあいだなら押せたと判定する。そのあいだ鍋は止まって待つ
+ *   サーバーは、遅れて届いても、押した時刻が合図の出ているあいだなら押せたと判定する。そのあいだ鍋は止まって待つ。台所を
+ *   閉じても・ページを開き直しても残し（`LATE`）、次に開いたときに、続きから開き直すより先に送る
  * - 口は1本ずつ順に叩く（合図を出したと届く前に、押したが届かないように）
  * - 絵は毎フレーム React の外で書く（`paint`。`docs/island-design.md` 3章）
  * - 合図が出たら、短い音を1回鳴らす（`chime4.ts`。火にかけたとき＝人が押したときに鳴らす口を開く。#384 ⑪）
@@ -86,6 +87,31 @@ type Local = {
 
 /** つながりが切れているあいだ、送り直すまでの間（ms） */
 const LATE_MS = 3000;
+
+/** 届いたと分かるまで控えておく「押した」1回（コンロの番号 → その1品の id・合図・押した時刻） */
+type Late = { id: string; i: number; t: number };
+const LATE_KEY = "game4:stove-late";
+/** 画面を閉じても残る控え。ページを開き直しても残るように、使えるなら sessionStorage にも写す */
+let LATE: Record<number, Late> | null = null;
+const lateAll = (): Record<number, Late> => {
+  if (LATE) return LATE;
+  try {
+    LATE = JSON.parse(window.sessionStorage.getItem(LATE_KEY) ?? "{}") as Record<number, Late>;
+  } catch {
+    LATE = {};
+  }
+  return (LATE ??= {});
+};
+const keepLate = (no: number, late: Late | null): void => {
+  const all = lateAll();
+  if (late) all[no] = late;
+  else delete all[no];
+  try {
+    window.sessionStorage.setItem(LATE_KEY, JSON.stringify(all));
+  } catch {
+    /* 置けない端末では、このページのあいだだけ覚える */
+  }
+};
 
 /**
  * 毎フレームの絵（調理の進み p は 0〜1、合図の残り g は 0〜1。合図が出ていなければ負）。
@@ -216,6 +242,7 @@ export function useStoves4(
       freeze(no);
       /* 答えが来るまで控えておく。画面を離れて戻っても、開き直し（出ていた合図は逃した扱い）より先に、これを送る */
       l.late = { i, t };
+      if (t !== null) keepLate(no, { id: plays.current[no].id, i, t });
       redraw();
       sending.current.add(no);
       const send = () => call({ type: "cook.step", stove: no, i, t });
@@ -225,10 +252,12 @@ export function useStoves4(
       sending.current.delete(no);
       if (!r.ok) {
         if (r.why === "down") return hold(no, { i, t });
+        keepLate(no, null);
         refuseRef.current(r.why);
         await resume(no);
         return;
       }
+      keepLate(no, null);
       const got = (r.got as { cook?: { step: { judge: Grade4 }; already: boolean; play: CookPlay4 } } | undefined)?.cook;
       if (!got) return void (await resume(no));
       adopt(no, got.play);
@@ -272,10 +301,19 @@ export function useStoves4(
     [call, resume],
   );
 
-  /* 開いたとき: 作りかけのコンロを、いったん口の形で並べてから、続きから開き直す */
+  /* 開いたとき: 作りかけのコンロを、いったん口の形で並べてから、続きから開き直す。前に押したまま届いていない1回があれば、
+     それを先に送る（開き直しが先だと、出ていた合図は逃した扱いになり、鍋が焦げた） */
   useEffect(() => {
     for (const x of c.row) if (x.play) adopt(x.stove, x.play);
-    for (const x of c.row) if (x.play) void resume(x.stove);
+    for (const x of c.row) {
+      if (!x.play) continue;
+      const late = lateAll()[x.stove];
+      if (late?.id === x.play.id) void step(x.stove, late.i, late.t);
+      else {
+        if (late) keepLate(x.stove, null);
+        void resume(x.stove);
+      }
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

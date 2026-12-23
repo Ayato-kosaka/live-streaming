@@ -2,8 +2,8 @@
  * 色は `ui/ui4.css` の役割の5色と、景色だけ島の色のトークン */
 
 /* のぞいているあいだと撮れた写真は、景色と写真が塔のイラストの場所に入る（撮る的を大きく。V-C06） */
-.pl4:has(> .tw4-view.is-big) > .pl4-hero,
-.pl4:has(> .tw4-done) > .pl4-hero { display: none; }
+.pl4:has(.tw4-view.is-big) > .pl4-hero,
+.pl4:has(.tw4-done) > .pl4-hero { display: none; }
 .pl4-foot > .tw4-shutter { align-self: center; }
 
 /* ---------------------------------------------------------------- 塔からの景色 */

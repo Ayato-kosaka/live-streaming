@@ -93,6 +93,7 @@ export function WorldPanel4({
  * 全画面。
  * @param title 見出し
  * @param onBack 戻る（島へ）
+ * @param backLabel 戻るボタンの読み上げ（島でなく、1つ前の一覧へ戻るとき）
  * @param help 見出しの右の「？」（`Help4`。1つだけ。§33.13）
  * @param id 撮影と確かめの目印（`data-screen`）
  * @param lead 見出しの字の前に置くもの（趣味の画面のアイコン。VU-20）
@@ -102,6 +103,7 @@ export function WorldPanel4({
 export function FullScreen4({
   title,
   onBack,
+  backLabel = "島へもどる",
   children,
   help,
   id,
@@ -111,6 +113,7 @@ export function FullScreen4({
 }: {
   title: string;
   onBack: () => void;
+  backLabel?: string;
   children: ReactNode;
   help?: ReactNode;
   id?: string;
@@ -123,7 +126,7 @@ export function FullScreen4({
   return createPortal(
     <section className={wide ? "u4-full is-wide" : "u4-full"} role="dialog" aria-modal="true" aria-label={title} data-screen={id}>
       <header className="u4-head">
-        <button type="button" className="u4-x" aria-label="島へもどる" onClick={onBack}>
+        <button type="button" className="u4-x" aria-label={backLabel} onClick={onBack}>
           <BackMark />
         </button>
         {lead}

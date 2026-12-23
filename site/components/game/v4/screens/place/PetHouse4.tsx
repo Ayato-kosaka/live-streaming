@@ -27,7 +27,7 @@ import { ItemCell4 } from "../../ui/ItemCell4";
 import { Reading4 } from "../../ui/layer4";
 import { Tabs4 } from "../../ui/panel";
 import { Done4, Meter4 } from "../../ui/state";
-import { PickBar4, PlaceScreen4, Price4, whyPlace4, type PlaceProps4 } from "./facility4";
+import { CellName4, PickBar4, PlaceScreen4, Price4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { placeArt4 } from "../table4";
 import { Mark4, type Mark4Key } from "./Marks4";
 import { useNow4 } from "./Time4";
@@ -296,8 +296,9 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
       {dishes.length ? (
         <ul className="u4-grid pt5-dishes">
           {dishes.map((d) => (
-            <li key={d.key}>
+            <li key={d.key} className="pl4-cell">
               <ItemCell4 art={dishPic4(d.dish)!} name={dishName(d.dish)} n={d.n} star={d.star} selected={chosen?.key === d.key} onClick={() => setDish(d.key)} />
+              <CellName4 name={dishName(d.dish)} />
             </li>
           ))}
         </ul>

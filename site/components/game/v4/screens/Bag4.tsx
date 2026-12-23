@@ -5,7 +5,7 @@
  *
  * - 上に通貨（コイン・ジュエル。増やす「＋」は置かない）、その下に種類の札（すべて・食材・料理・素材・珍品・道具）
  * - 品は格子（縦持ち4列・広い画面5〜6列）。マスは平らで、星は左下・数は右下（`ui/ItemCell4.tsx`）。並びは新しく
- *   手に入れた順（口の `view.bag.items` の順のまま）。品質の違う同じ品は別のマス
+ *   手に入れた順（口の `view.bag.items` の順のまま）。品質の違う同じ品は別のマス。広い画面では、マスの下に名前も出す
  * - マスを押すと詳しい板: 大きいイラスト・名前・星・数・どこで手に入れたか（都市・配信の日付）。操作は持ち物で行うものだけ:
  *   料理は「食べる」（`dish.eat`）、食材と素材は使い所の1行と「行き方」、手に持てる品は「手に持つ」（着せ替えの画面を、その品を選んだ状態で開く）
  * - 空のときは、次にすることを1行だけ
@@ -15,8 +15,9 @@ import { useMemo, useState } from "react";
 import { Coin, Jewel } from "../../ui";
 import type { BagItem4, BagTab4, Body4, Res4, View4 } from "../api4";
 import { Help4 } from "../Help4";
+import { InnerBack4 } from "../ui/inner4";
 import { WorldPanel4, Tabs4, useKeepScroll4 } from "../ui/panel";
-import { ItemCell4 } from "../ui/ItemCell4";
+import { ItemCell4, brName4 } from "../ui/ItemCell4";
 import { notify4 } from "../ui/layer4";
 import { Stars4 } from "../ui/state";
 import { bagStart, eatFull } from "../story/now";
@@ -124,6 +125,7 @@ export default function Bag4({
             </svg>
             持ち物にもどる
           </button>
+          <InnerBack4 onClose={() => setPick(null)} />
           <div className="bg5-big">
             <img src={sel.look.art} alt="" width={168} height={168} draggable={false} />
           </div>
@@ -167,6 +169,9 @@ export default function Bag4({
               {shown.map(({ it, look }) => (
                 <li key={it.key}>
                   <ItemCell4 art={look.art} name={look.name} n={it.n} star={it.star} onClick={() => (keep(), setPick(it.key))} />
+                  <span className="bg5-cell-name" aria-hidden="true">
+                    {brName4(look.name)}
+                  </span>
                 </li>
               ))}
             </ul>

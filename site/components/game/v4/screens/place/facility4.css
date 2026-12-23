@@ -110,6 +110,7 @@
 /* 選んだ品の帯 */
 .pl4-pick {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   min-height: 72px;
@@ -120,7 +121,8 @@
 }
 .pl4-pick-art { display: grid; place-items: center; flex: none; width: 60px; height: 60px; border-radius: 14px; background: var(--u4-ground-2); }
 .pl4-pick-art > img { width: 50px; height: 50px; object-fit: contain; }
-.pl4-pick-t { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
+/* 名前の欄は、名前が2行に収まる幅を先に取る（`PickBar4`）。横に入らないボタンは、下の段で幅いっぱいになる */
+.pl4-pick-t { display: grid; gap: 2px; flex: 99 1 calc(var(--name-em, 6) * 16px); min-width: 0; }
 .pl4-pick-t > b {
   display: -webkit-box;
   overflow: hidden;
@@ -131,20 +133,25 @@
   word-break: keep-all;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
 }
 .pl4-pick-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: 14px; font-weight: 700; line-height: 1.3; }
 .pl4-got { color: var(--u4-main); font-weight: 900; }
-.pl4-pick-do { display: flex; flex: none; gap: 6px; }
-.pl4-pick-do .u4-btn { padding: 0 16px; }
+.pl4-pick-do { display: flex; flex: 1 0 auto; gap: 6px; }
+.pl4-pick-do .u4-btn { flex: 1 0 auto; padding: 0 16px; }
 /* ボタンが2つか、数を選ぶときは、絵と名前の下の段に下ろす */
-.pl4-pick[data-two] { flex-wrap: wrap; padding-right: 8px; padding-bottom: 8px; }
+.pl4-pick[data-two] { padding-right: 8px; padding-bottom: 8px; }
 .pl4-pick[data-two] .pl4-pick-t { flex-basis: calc(100% - 78px); }
 .pl4-pick[data-two] .pl4-pick-do { flex: 1 1 100%; flex-wrap: wrap; gap: 8px; }
 .pl4-pick[data-two] .pl4-pick-do > .u4-btn { flex: 1 1 112px; min-width: max-content; padding: 0 12px; white-space: nowrap; }
+/* 背の低いスマホ（320×568 など）: 帯を詰めて、上の一番の操作（ペットの世話など）を隠さない */
+@media (max-height: 600px) and (max-width: 639px) {
+  .pl4-foot { padding: 6px 12px calc(8px + env(safe-area-inset-bottom)); }
+  .pl4-pick { gap: 6px 10px; min-height: 56px; }
+  .pl4-pick-art { width: 44px; height: 44px; }
+  .pl4-pick-art > img { width: 40px; height: 40px; }
+}
 .u4-btn > .pl4-price { color: inherit; font-size: inherit; }
-/* 選んだ品が下の帯に隠れない位置まで送る（`PickBar4`） */
-.u4-full[data-screen^="place-"] .u4-cell { scroll-margin-block: 12px 270px; }
 /* 数を選ぶ（−・数・＋・ぜんぶ）。押す所は 44px 以上 */
 .pl4-count { display: inline-flex; align-items: center; flex: none; gap: 2px; }
 .pl4-count > b { min-width: 34px; color: var(--u4-ink); font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; text-align: center; }
@@ -161,6 +168,8 @@
   color: var(--u4-head);
   font: inherit;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
@@ -420,11 +429,12 @@
 .kc4-memo { margin: 8px 4px 0; padding: 8px 12px; border-radius: 14px; background: #fff; font-size: 15px; font-weight: 700; line-height: 1.5; }
 
 /* 作る料理（選んだ料理の材料） */
-.kc4-need { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; padding: 0; list-style: none; }
-.kc4-need li { display: inline-flex; align-items: center; gap: 2px; font-size: 15px; font-weight: 900; }
+.kc4-need { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.kc4-need li { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 2px 12px 2px 6px; border-radius: 999px; background: var(--u4-ground-2); font-size: 14px; font-weight: 800; line-height: 1.2; }
 .kc4-need li img { width: 30px; height: 30px; object-fit: contain; }
-.kc4-need li.is-short { color: rgba(91, 63, 21, 0.55); }
-.kc4-need li.is-short img { filter: grayscale(1) opacity(0.5); }
+/* 足りない材料は、何があと何こ要るかを字で（前は灰色の小さい絵だけで、何を取りに行くか読めなかった） */
+.kc4-need li.is-short { background: #fff; box-shadow: inset 0 0 0 2px var(--u4-main); }
+.kc4-need li.is-short b { margin-left: 6px; color: var(--u4-main); font-weight: 900; }
 
 /* ================================================================ 市場（`MarketPlace4.tsx`） */
 
@@ -507,7 +517,6 @@
  * 左右が空いて、操作は画面のいちばん下に離れていた。左の列は送っても残る。スマホ縦とタブレットの縦は前のまま
  */
 @media (min-width: 960px) {
-  .u4-full.is-wide[data-screen^="place-"] .u4-cell { scroll-margin-block: 12px 60px; }
   .u4-full.is-wide[data-screen^="place-"] > .u4-body { display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: auto; align-items: start; column-gap: 32px; padding-top: 12px; padding-bottom: 32px; }
   .u4-full.is-wide[data-screen^="place-"] .pl4 { display: contents; }
   .u4-full.is-wide[data-screen^="place-"] .pl4-hero { grid-area: 1 / 1; position: sticky; top: 0; height: 220px; margin: 0; }

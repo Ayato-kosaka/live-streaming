@@ -27,7 +27,7 @@ import { dishPic4, foodPic4 } from "../../pics";
 import { VERB_JA, distFrom, dishShort, firstDish, gatherLead, leadLine, newestFirst, reachable, stepDish } from "../../story/now";
 import { boughtOf } from "../../story/bought";
 import { ItemCell4 } from "../../ui/ItemCell4";
-import { Bought4, PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
+import { Bought4, CellName4, PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { foodName4 } from "./look4";
 import StoveRow4 from "./StoveRow4";
 import { cookOf4, useStoves4, type Cook4, type Cooked4 } from "./useStoves4";
@@ -156,10 +156,15 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
         <ul className="kc4-need" aria-label={`${dishName(cur.id)}の材料`}>
           {Object.entries(cur.uses).map(([f, n]) => {
             const art = foodPic4(f);
-            const short = have(f) < n;
+            const lack = Math.max(0, n - have(f));
+            const name = foodName4(f, names);
             return (
-              <li key={f} className={short ? "is-short" : undefined} aria-label={`${foodName4(f, names)} ${n}こ${short ? "（足りない）" : ""}`}>
-                {art ? <img src={art} alt="" width={30} height={30} /> : <span>{foodName4(f, names)}</span>}×{n}
+              <li key={f} className={lack ? "is-short" : undefined}>
+                {art ? <img src={art} alt="" width={30} height={30} /> : null}
+                <span>
+                  {name}
+                  {lack ? <b>あと{lack}こ</b> : <> ×{n}</>}
+                </span>
               </li>
             );
           })}
@@ -168,8 +173,9 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
       {recipes.length ? (
         <ul className="u4-grid" style={{ marginTop: 10 }} aria-label="作る料理">
           {recipes.map((r) => (
-            <li key={r.id}>
+            <li key={r.id} className="pl4-cell">
               <ItemCell4 art={dishPic4(r.id)!} name={dishName(r.id)} dim={r.can < 1} selected={r.id === sel} onClick={() => setSel(r.id)} />
+              <CellName4 name={dishName(r.id)} />
             </li>
           ))}
         </ul>

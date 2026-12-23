@@ -39,6 +39,30 @@ export const wrapName4 = (name: string): string => name.replace(/^[^（]+/, (s) 
  */
 export const brName4 = (name: string): string => name.replace(WORDS4, "$1\u200b").replace(/(.)（/, "$1\n（");
 
+/**
+ * 名前が2行に収まる幅（字の大きさの何倍か）。切れ目で分けた1かたまりずつ詰めて数える（全角1・半角の英数字0.6）。
+ * @param name 名前
+ * @return 幅
+ */
+export const nameEm4 = (name: string): number => {
+  const long = (s: string) => [...s].reduce((a, c) => a + (/[\x20-\x7e]/.test(c) ? 0.6 : 1), 0);
+  const lines = brName4(name).split("\n").map((l) => l.split("\u200b").map(long));
+  const rows = (w: number) => {
+    let n = 0;
+    for (const parts of lines) {
+      let left = 0;
+      for (const p of parts) {
+        if (p > left) (n++, (left = w));
+        left -= p;
+      }
+    }
+    return n;
+  };
+  let w = Math.max(...lines.flat());
+  while (rows(w) > 2 && w < 24) w += 0.5;
+  return w + 0.4;
+};
+
 export function ItemCell4({
   art,
   name,

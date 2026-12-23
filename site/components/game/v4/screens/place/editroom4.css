@@ -64,6 +64,7 @@
 
 .er4-back { width: 100%; margin-top: 10px; }
 .er4-cell { position: relative; }
+.er4-cell > .pl4-name { margin-top: 3px; }
 /* 選んだ本数（マスの右上） */
 .er4-n { position: absolute; top: -6px; right: -4px; display: inline-flex; align-items: center; gap: 2px; min-width: 26px; height: 24px; padding: 0 8px; border-radius: 999px; background: var(--u4-main); color: #fff; font-size: 14px; font-weight: 900; line-height: 24px; pointer-events: none; }
 /* 見出しの右の「ぜんぶ選ぶ」 */

@@ -13,6 +13,7 @@ import type { Hobby4, View4 } from "../../api4";
 import { dishPic4, foodPic4, mediaPic4 } from "../../pics";
 import { HOBBY_NAME4, iconSrc4 } from "../table4";
 import { cityArt4 } from "../place/look4";
+import type { Mark4Key } from "../place/Marks4";
 import { tidyRow4 } from "./tidy4";
 
 /* ================================================================ 口の欄の形 */
@@ -159,6 +160,8 @@ export type GainLook4 = {
   what: string;
   /** 星の行の数 */
   stars?: number;
+  /** 伸びる能力の図（`Marks4.tsx`）。前は趣味のアイコンの同じ絵が縦に並び、違いが字でしか分からなかった */
+  mark?: Mark4Key;
   /** 絵が写真（料理・名所。縦長・横長のまま。画面は角丸の正方形に切りそろえる） */
   photo?: boolean;
 };
@@ -210,6 +213,8 @@ const SKILL_SHORT4: Record<HobbySkill4, string> = {
   camera: "カメラがゆっくり",
   trick: "芸を早く覚える",
 };
+/** 伸びる能力の図 */
+const SKILL_MARK4: Record<HobbySkill4, Mark4Key> = { carry: "basket", grace: "bell", cookLuck: "spark", edit: "film", rareMeet: "find", camera: "camera", trick: "trick" };
 /**
  * 梯子の行の、伸びる能力の短い字。
  * @param id 能力
@@ -218,12 +223,54 @@ const SKILL_SHORT4: Record<HobbySkill4, string> = {
 export const skillShort4 = (id: HobbySkill4): string => SKILL_SHORT4[id] ?? "できることが増える";
 
 /**
+ * 画面に出す増えるもの1つ。`marks` は、まだ名前の分からない名所をまとめた1つ（「？？？」を名所の数だけ並べない）。
+ */
+export type HobbyShow4 = HobbyGain4 | { kind: "marks"; n: number };
+
+/**
+ * その段の増えるものを、画面に出す形にする（まだ名前の分からない名所だけ、数の1つにまとめる）。
+ * @param gains 口の並び
+ * @return 出す並び
+ */
+export function packGains4(gains: readonly HobbyGain4[]): HobbyShow4[] {
+  const dark = (g: HobbyGain4) => g.kind === "landmark" && !g.name;
+  const n = gains.filter(dark).length;
+  const at = gains.findIndex(dark);
+  return gains.flatMap((g, i): HobbyShow4[] => (!dark(g) ? [g] : i === at ? [{ kind: "marks", n }] : []));
+}
+
+/** 梯子の1行（伸びだけの同じ段が続くところは、`from`〜`to` の1行にまとめる） */
+export type LadderRow4 = { from: number; to: number; state: "done" | "next" | "later"; gains: HobbyShow4[] };
+
+/**
+ * 梯子の行。増えるものが無い段は出さず、いまより先で最初に増える段を「次」にする（上げても何も増えない段が「次」として
+ * 強調されていた）。伸びる能力だけの同じ段が続くところは、1行にまとめる。
+ * @param ladder 口の梯子
+ * @param lv いまのレベル
+ * @return 行
+ */
+export function ladderRows4(ladder: readonly HobbyStep4[], lv: number): LadderRow4[] {
+  const next = ladder.find((s) => s.level > lv && s.gains.length)?.level;
+  const skills = (g: readonly HobbyShow4[]) => (g.every((x) => x.kind === "skill") ? g.map((x) => (x.kind === "skill" ? x.id : "")).join() : null);
+  const out: LadderRow4[] = [];
+  for (const s of ladder) {
+    if (!s.gains.length) continue;
+    const row: LadderRow4 = { from: s.level, to: s.level, state: s.level <= lv ? "done" : s.level === next ? "next" : "later", gains: packGains4(s.gains) };
+    const old = out[out.length - 1];
+    const same = skills(row.gains);
+    if (old && old.state === row.state && row.state !== "next" && same && skills(old.gains) === same) old.to = s.level;
+    else out.push(row);
+  }
+  return out;
+}
+
+/**
  * 増えるもの1つの絵と字。
  * @param h 趣味
  * @param g 増えるもの
  * @return 見せ方（絵が引けなければ趣味のアイコン）
  */
-export function gainLook4(h: Hobby4, g: HobbyGain4): GainLook4 {
+export function gainLook4(h: Hobby4, g: HobbyShow4): GainLook4 {
   const icon = iconSrc4(h);
   switch (g.kind) {
     case "city":
@@ -242,10 +289,12 @@ export function gainLook4(h: Hobby4, g: HobbyGain4): GainLook4 {
         : { art: icon, shade: true, label: "？？？", what: DISH_WHERE4[g.where] ?? DISH_WHERE4.later };
     case "landmark":
       return g.name ? { art: g.photo ?? icon, photo: !!g.photo, label: g.name, what: "撮れる名所" } : { art: icon, shade: true, label: "？？？", what: "撮れる名所" };
+    case "marks":
+      return { art: icon, mark: "camera", label: `名所が${g.n}か所`, what: "撮れるようになる" };
     case "pets":
       return { art: icon, label: `${g.n}匹まで暮らせる`, what: "いっしょに暮らせる子" };
     case "skill":
-      return { art: icon, label: skillLine(g.id), what: "上手になる" };
+      return { art: icon, mark: SKILL_MARK4[g.id], label: skillLine(g.id), what: "上手になる" };
   }
   /* 口が画面の知らない種類を返しても、画面を落とさない（サイトと口は別々に配るので、版の違うあいだが必ずある。
      「入れる店」（`shop`）を料理（`dish`）に替えた 2026-12-22 に、開きっぱなしの画面が2度落ちた） */
@@ -265,7 +314,7 @@ export function hobbyGainRows4(raw: HobbyRow4 | undefined, from: number): { art:
   const out: { art: string; label: string; note?: string }[] = [];
   for (const st of row.ladder) {
     if (st.level <= from || st.level > row.level) continue;
-    for (const g of st.gains) {
+    for (const g of packGains4(st.gains)) {
       const look = gainLook4(row.id, g);
       out.push({ art: look.art ?? iconSrc4(row.id), label: look.label, note: look.what });
     }
@@ -297,7 +346,7 @@ export const nextNums4 = (cur: number, n: number, unit: string): string => {
 export const QUEST4: Record<CoopRow4["kind"], { title: string; unit: string; art: string; nextArt?: (cur: number) => string; next: (n: number, cur: number) => string }> = {
   tripSlot: { title: "乗り場から出せる旅", unit: "つ", art: "bus-stop", nextArt: () => "errand-coach", next: (n, cur) => `${nextNums4(cur, n, "つ目")}の旅` },
   stove: { title: "宿の台所のコンロ", unit: "台", art: "kitchen-arcade-w", nextArt: (cur) => `stove-${(cur % 8) + 1}:open`, next: (n, cur) => `${nextNums4(cur, n, "台目")}のコンロ` },
-  editSlot: { title: "ショート編集所の編集の机", unit: "台", art: "shorts-studio", next: (n, cur) => `${nextNums4(cur, n, "台目")}の編集の机` },
+  editSlot: { title: "ショート編集所の机", unit: "台", art: "shorts-studio", next: (n, cur) => `${nextNums4(cur, n, "台目")}の編集の机` },
   landmark: { title: "島に建つ名所", unit: "か所", art: "lookout-deck", nextArt: () => "plot-scaffold", next: () => "次の名所" },
 };
 

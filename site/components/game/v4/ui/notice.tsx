@@ -5,7 +5,7 @@
  *
  * | 返事 | 位置・長さ | 呼び方 |
  * | --- | --- | --- |
- * | 品を手に入れた（品のイラストがメニューのボタンへ飛ぶ。持ち物はメニューから開く） | 画面の下の中央・1.5秒 | `push({ text: "トマト +1", art, fly: true })` |
+ * | 品を手に入れた（島の上では、品のイラストがメニューのボタンへ飛ぶ。持ち物はメニューから開く） | 画面の下の中央・1.5秒 | `push({ text: "トマト +1", art, fly: true })` |
  * | 経験値が入った（趣味のアイコンつき） | 同じ位置・1.5秒 | `push({ text: "旅歩き +30", art })` |
  * | デイリー依頼を達成した | 同じ位置・2秒 | `push({ text: …, tone: "done", ms: 2000 })` |
  * | 習熟度・島民レベルが上がった・新しく使えるようになった | 1.2秒の短い祝いの全画面 → 増えたもののカード（押して閉じる） | `celebrate({ title, rows })` |
@@ -33,7 +33,7 @@ export type Notice4 = {
   text: ReactNode;
   /** 左に置く絵（品・趣味のアイコン） */
   art?: string | null;
-  /** 品の絵をメニューのボタンへ飛ばす（持ち物はメニューから開く） */
+  /** 品の絵をメニューのボタンへ飛ばす（持ち物はメニューから開く。板を開いているあいだはボタンが見えず、棚の字の上を横切るので飛ばさない） */
   fly?: boolean;
   tone?: "plain" | "done";
   /** 出しておく長さ（既定 1500ms） */
@@ -57,7 +57,7 @@ export type Gain4 = {
 export const CELEBRATE_MS = 1200;
 
 /** 知らせ1枚（自分の長さだけ出て、消える。数が足されたら数え直す） */
-function NoticeCard({ n, onEnd }: { n: Queued4<Notice4>; onEnd: (id: number) => void }) {
+function NoticeCard({ n, fly, onEnd }: { n: Queued4<Notice4>; fly: boolean; onEnd: (id: number) => void }) {
   const ms = n.ms ?? 1500;
   useEffect(() => {
     const t = window.setTimeout(() => onEnd(n.id), ms);
@@ -71,7 +71,7 @@ function NoticeCard({ n, onEnd }: { n: Queued4<Notice4>; onEnd: (id: number) => 
           {n.text}
         </span>
       </div>
-      {n.fly && n.art ? <img className="u4-fly" src={n.art} alt="" width={40} height={40} /> : null}
+      {fly && n.fly && n.art ? <img className="u4-fly" src={n.art} alt="" width={40} height={40} /> : null}
     </>
   );
 }
@@ -214,7 +214,7 @@ export function useNotices4() {
             {!wait && queue.length ? (
               <div className="u4-notices" data-at={front.board ?? "isle"}>
                 {queue.slice(0, SHOW_MAX).map((n) => (
-                  <NoticeCard key={n.id} n={n} onEnd={end} />
+                  <NoticeCard key={n.id} n={n} fly={!front.board} onEnd={end} />
                 ))}
               </div>
             ) : null}

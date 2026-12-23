@@ -137,7 +137,10 @@
   .m4 { width: min(720px, calc(100vw - 24px)); max-height: calc(100svh - 12px); }
   .m4 .m4-head { padding-block: 6px 4px; }
   .m4 .m4-me, .m4 .m4-me > img { width: 44px; height: 44px; }
-  .m4-body:not(:has(.m4-in)) { display: grid; grid-template-columns: 4fr 5fr; column-gap: 12px; }
+  .m4-body:not(:has(.m4-in)) { display: grid; grid-template-columns: 9fr 10fr; column-gap: 12px; }
+  /* 字の幅で並べる（同じ幅の4列だと「島民レベル」と「デイリー依頼」の字がくっついた） */
+  .m4-body:not(:has(.m4-in)) > .m4-basic { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 8px; }
+  .m4 .m4-label, .m4-basic .m4-label { font-size: 12.5px; }
   .m4-body:not(:has(.m4-in)) > .m4-links { grid-column: 1 / -1; }
   .m4-body:not(:has(.m4-in)) > .m4-hobby { margin-top: 0; padding: 0 0 0 12px; border-top: 0; border-left: 2px dashed rgba(168, 97, 21, 0.35); }
 }
@@ -425,6 +428,9 @@
 /* ---------------------------------------------------------------- 持ち物（`Bag4.tsx`） */
 
 .bg5-purse { display: inline-flex; gap: 10px; font-size: 15px; }
+/* マスの下の名前（広い画面だけ。スマホの縦は絵を主役にし、名前は押したあとの板で見せる。VU-31） */
+.bg5-cell-name { display: none; margin-top: 3px; color: var(--u4-ink); font-size: 13px; font-weight: 800; line-height: 1.3; text-align: center; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; }
+@media (min-width: 640px) { .bg5-cell-name { display: block; } }
 .bg5-detail { display: grid; justify-items: center; gap: 8px; text-align: center; }
 .bg5-back {
   justify-self: start;
