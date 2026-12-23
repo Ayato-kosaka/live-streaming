@@ -1,9 +1,9 @@
 /** 自動生成（`node tools/sprites/gameposter.mjs`）。手で直さない。表紙の止まった1枚を焼いたときの控え */
 export const COVER_ART = {
   /** 焼いたときの島の定義・絵・描き方の指紋（`tools/sprites/gameposter_selftest.mjs` が、いまのものと比べる） */
-  print: "01050d1aac908a36",
+  print: "fa6aa159a1443c74",
   /** 焼いた絵の中身の指紋（絵の道に付ける） */
-  v: "75cd535bd7",
+  v: "b898474a86",
   /** 写っている、みんなの島の建ち具合: 建った名所・開いたコンロ・置かれた予定地 */
   built: [
     "white-stairs",

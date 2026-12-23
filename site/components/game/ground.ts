@@ -782,10 +782,13 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
      * 北の山は、多角形を塗った板に見えないよう別の描き方（`paintMountain`）。当たりの形は多角形のまま。
      * 落ちる影は敷かない（裾は雪の斜面で地面に溶かす。影を敷くと裾に一直線の帯が出た）
      */
-    if (h.kind === "rock-snow-ridge") {
+    if (h.kind === "rock-snow-ridge" || h.kind === "rock-knoll") {
+      /* 城の岩の丘（川の西）も同じ雪の岩山。前は砂の色の板1枚で、雪の島に土の山が置いてあるように見えた（2026-12-22） */
       paintMountain(ctx, h.poly);
       continue;
     }
+    /* 角の立った多角形のまま塗ると、裾が定規で切った線になる。角を3回落として、丘の丸い形にする */
+    const round = roundOff(h.poly, 3);
     /*
      * 落ちる影。丘の背（height）に比例して南東へずらした形を、丘の下に青みの灰で敷く。見下ろしの絵で「高さ」を
      * 読ませるいちばん効く手で、雪の原の丘（地の色とほぼ同じ白）も、これで地面から浮いて見える（decisions 8章 4-2）
@@ -796,14 +799,14 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
       soft(ctx, 7, { x: box.x + sx, y: box.y + sy, w: box.w, h: box.h }, (c) => {
         c.save();
         c.translate(sx, sy);
-        polyPath(c, h.poly);
+        polyPath(c, round);
         c.fillStyle = C.shadow;
         c.fill();
         c.restore();
       });
     }
     soft(ctx, 3, box, (c) => {
-      polyPath(c, h.poly);
+      polyPath(c, round);
       c.fillStyle = base;
       c.fill();
       const g = c.createLinearGradient(box.x, box.y, box.x + box.w, box.y + box.h);
@@ -841,11 +844,11 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
     /* 尾根の雪。北のふちに沿って白い帯、頂は白い丸 */
     soft(ctx, 6, box, (c) => {
       c.save();
-      polyPath(c, h.poly);
+      polyPath(c, round);
       c.clip();
-      for (let i = 0; i < h.poly.length; i++) {
-        const [ax, ay] = h.poly[i];
-        const [bx, by] = h.poly[(i + 1) % h.poly.length];
+      for (let i = 0; i < round.length; i++) {
+        const [ax, ay] = round[i];
+        const [bx, by] = round[(i + 1) % round.length];
         if (bx - ax > 0) stroke(c, [[ax, ay + 10], [bx, by + 10]], 26, "rgba(255, 255, 255, 0.9)");
       }
       c.restore();
@@ -1614,6 +1617,17 @@ function smoothClosed(ctx: CanvasRenderingContext2D, pts: readonly XY[]) {
     ctx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
   }
   ctx.closePath();
+}
+
+/** 多角形の角を落とす（各辺の 1/4 と 3/4 の点でつなぎ直すのを `times` 回） */
+function roundOff(poly: readonly XY[], times: number): XY[] {
+  let p = poly.slice() as XY[];
+  for (let t = 0; t < times; t++)
+    p = p.flatMap(([ax, ay], i): XY[] => {
+      const [bx, by] = p[(i + 1) % p.length];
+      return [[ax * 0.75 + bx * 0.25, ay * 0.75 + by * 0.25], [ax * 0.25 + bx * 0.75, ay * 0.25 + by * 0.75]];
+    });
+  return p;
 }
 
 /**

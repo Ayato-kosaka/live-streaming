@@ -1025,7 +1025,7 @@ const HILLS: HillDef[] = [
       [3300, 860], [3000, 866], [2700, 862], [2400, 868], [2100, 872], [1900, 878],
     ],
   },
-  { id: "fortress-knoll", kind: "rock-knoll", height: 90, blocks: false, poly: [[420, 1150], [400, 1000], [460, 870], [600, 790], [780, 780], [930, 850], [990, 980], [970, 1140]] },
+  { id: "fortress-knoll", kind: "rock-knoll", height: 90, blocks: false, poly: [[420, 1150], [400, 1000], [460, 870], [600, 790], [780, 780], [930, 850], [990, 980], [970, 1128], [850, 1166], [700, 1180], [550, 1170]] },
   /* 東の丘は、頂（足元の線から 95 上）まで岸の内に収める。前は岸の外の海の上へ出て、全景で白い台形が海に浮いて見えた（レビュー 2026-12-22） */
   { id: "east-hill", kind: "snow-meadow-knoll", height: 95, blocks: false, poly: [[5170, 1060], [5205, 950], [5320, 880], [5470, 905], [5590, 975], [5660, 1060]] },
 ];
@@ -1291,12 +1291,13 @@ function decorOf(geo: Geo4 | null): PropDef[] {
   );
   /*
    * 降り立つ点のまわりの冬の市（島に降りて最初に見える1枚）。スマホの近景に入るのは、降り立つ点から左右 82・奥へ 174・手前へ 107 だけ
-   * なので、色のある物をその中に置く: 左の奥に焼き栗の屋台、右の奥に電飾の樅、右の手前に雪だるま。まん中（広場のツリーと宿への道）は空ける
+   * なので、色のある物をその中に置く: 左の奥に電飾の樅、右の奥に焼き栗の屋台、左の手前に雪だるま。
+   * まん中は空ける。樅は、奥の広場のツリーと重ならない側（西）で、奥の採集の場所に立つ人を隠さない所に置く
    */
   placed.push(
-    prop("landing", "chestnut-cart", LANDING[0] - 56, LANDING[1] - 38),
-    prop("landing", "tree-fir-lights", LANDING[0] + 86, LANDING[1] - 46),
-    prop("landing", "snowman", LANDING[0] + 72, LANDING[1] + 22),
+    prop("landing", "tree-fir-lights", LANDING[0] - 65, LANDING[1] - 17),
+    prop("landing", "chestnut-cart", LANDING[0] + 76, LANDING[1] - 38),
+    prop("landing", "snowman", LANDING[0] - 74, LANDING[1] + 26),
     prop("landing", "pot-fir", LANDING[0] - 122, LANDING[1] - 30),
     prop("landing", "pot-fir", LANDING[0] + 160, LANDING[1] - 30),
     prop("landing", "lamp-gas-snow", LANDING[0] - 124, LANDING[1] + 40),
