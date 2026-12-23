@@ -269,7 +269,7 @@ function rescue(S) {
 /* ---------------------------------------------------------------- 8. face */
 function face(S) {
   const lib = { checkStale: async () => false, renew: () => false, reopen: () => {} };
-  const mods = { "@/lib/fresh": lib, "@/components/clientlog/send": { reportClient: () => {} } };
+  const mods = { "@/lib/fresh": lib, "@/components/clientlog/send": { reportClient: () => {} }, "@/components/game/cover.gen": { COVER_ART: { v: "0" } } };
   const Fallen = load(S["Fallen.tsx"].replace("useState(true)", "useState(false)"), {}, mods);
   mods["@/components/fresh/Fallen"] = Fallen;
   for (const f of ["error.tsx", "global-error.tsx"]) {
@@ -278,7 +278,7 @@ function face(S) {
     if (f === "global-error.tsx" && !/^<html/.test(html)) return "global-error が <html> から描いていない";
     const art = [...html.matchAll(/(?:src|srcSet)="(\/[^"]+)"/g)].map((x) => x[1]);
     if (art.length < 3) return `${f} に島の絵が無い（${art.join("・")}）`;
-    const gone = art.find((a) => !existsSync(join(SITE, "public", a)));
+    const gone = art.find((a) => !existsSync(join(SITE, "public", a.split("?")[0])));
     if (gone) return `${f} の絵 ${gone} が無い`;
   }
   return null;

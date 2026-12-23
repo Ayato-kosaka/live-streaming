@@ -111,8 +111,6 @@ export type RunOpts<S extends Run> = {
   host: HTMLElement;
   /** 島の鍵（控えの所を、ほかの島に使わない） */
   island: string;
-  /** 最初の1枚を作る道具のとき（段も見張りも控えも使わない） */
-  poster?: boolean;
   make: (b: Begin) => Promise<S>;
   /** 描き手ができた・作り直すので無くなった（null） */
   put: (s: S | null) => void;
@@ -123,8 +121,8 @@ export function runScene<S extends Run>(o: RunOpts<S>): () => void {
   let dead = false;
   let cur: S | null = null;
   let turn = 0;
-  let tier: Tier = o.poster ? 0 : startTier();
-  let start: Begin["start"] = !o.poster && resume && resume.k === o.island ? { x: resume.x, y: resume.y, near: false } : null;
+  let tier: Tier = startTier();
+  let start: Begin["start"] = resume && resume.k === o.island ? { x: resume.x, y: resume.y, near: false } : null;
 
   /** 作り直しているあいだの幕（描く画布が無い） */
   let veil: HTMLElement | null = null;
@@ -176,7 +174,7 @@ export function runScene<S extends Run>(o: RunOpts<S>): () => void {
         if (!live()) return;
         /* 描き手を作れなかった。いちばん軽い段（ふつうのキャンバス）で1回だけ作り直す。それも駄目なら表紙の絵と入口の札のまま */
         cover(false);
-        if (o.poster || tier >= TIER_MAX) return;
+        if (tier >= TIER_MAX) return;
         tier = TIER_MAX;
         begin();
       },
@@ -201,8 +199,8 @@ export function runScene<S extends Run>(o: RunOpts<S>): () => void {
     begin();
   };
 
-  const unmark = o.poster ? null : markRunning();
-  const unlost = o.poster ? null : watchLost(o.host, again);
+  const unmark = markRunning();
+  const unlost = watchLost(o.host, again);
   /* 失っているあいだの画布は真っ黒（真っ白）になる。戻るか作り直すまで、幕を掛けておく */
   let lift = 0;
   const onLost = () => {
@@ -214,10 +212,8 @@ export function runScene<S extends Run>(o: RunOpts<S>): () => void {
     /* 地面を読み直すあいだも掛けておく */
     lift = window.setTimeout(() => cur && cover(false), 500);
   };
-  if (!o.poster) {
-    o.host.addEventListener("webglcontextlost", onLost, true);
-    o.host.addEventListener("webglcontextrestored", onBack, true);
-  }
+  o.host.addEventListener("webglcontextlost", onLost, true);
+  o.host.addEventListener("webglcontextrestored", onBack, true);
   let last = "";
   const keep = () => {
     if (!cur) return;
@@ -235,8 +231,8 @@ export function runScene<S extends Run>(o: RunOpts<S>): () => void {
     last = key;
     put(AT, { page: pageNow(), k: o.island, x, y, t: Date.now() } satisfies At);
   };
-  const beat = o.poster ? 0 : window.setInterval(keep, KEEP_MS);
-  if (!o.poster) window.addEventListener("pagehide", keep);
+  const beat = window.setInterval(keep, KEEP_MS);
+  window.addEventListener("pagehide", keep);
   begin();
   return () => {
     dead = true;
@@ -256,7 +252,7 @@ export function runScene<S extends Run>(o: RunOpts<S>): () => void {
     } catch {
       /* 失った置き場の片づけ */
     }
-    unlost?.();
-    unmark?.();
+    unlost();
+    unmark();
   };
 }

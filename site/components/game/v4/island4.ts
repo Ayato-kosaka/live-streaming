@@ -1132,7 +1132,8 @@ function base(): IslandDef {
       { area: "park", x: PARK.x, y: PARK.y + 30, rx: 200, ry: 50, max: 1 },
       { area: "old-lane-2", x: 3300, y: yAt(LANE2, 3300) + 8, rx: 500, ry: 10, max: 1 },
     ],
-    far: { box: [280, 240, 6260, 3440], westLean: 0 },
+    /* 伝説の円堂の札は足元に出す（すぐ北に「あやとのこと」の家が在り、屋根の上に札の入る隙間が無い） */
+    far: { box: [280, 240, 6260, 3440], westLean: 0, below: ["legends"] },
     ground: [],
     blocks: COACH_BLOCKS,
     decor: [],
@@ -1152,9 +1153,10 @@ function base(): IslandDef {
     townRules: TOWN_RULES,
     townArea: TOWN_AREA,
     gatherSpots: GATHER_SPOTS,
+    /* 最初の1枚の窓。スマホは、街が横幅いっぱいに入る全景（幅 320〜430 のどれでも世界の x 2,550〜4,740）に余白を足した範囲 */
     poster: {
-      phone: { src: "/game/poster/balkans-phone.webp", x0: 2170, y0: 0, w: 2160, h: 3480, res: 0.5 },
-      wide: { src: "/game/poster/balkans-wide.webp", x0: 0, y0: 0, w: 6440, h: 3480, res: 0.36 },
+      phone: { src: "/game/poster/balkans-phone.webp", x0: 2520, y0: 0, w: 2260, h: 3480, res: 0.49 },
+      wide: { src: "/game/poster/balkans-wide.webp", x0: 0, y0: 0, w: 6440, h: 3480, res: 0.33 },
     },
   };
 }

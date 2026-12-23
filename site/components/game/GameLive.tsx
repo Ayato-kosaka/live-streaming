@@ -39,7 +39,6 @@ import { useAuth, useOwner } from "@/lib/auth";
 import { hrefOf } from "@/content/kinds";
 import { UI } from "@/content/voice";
 import { doorBack, holdBack, replaceUrl } from "./backStack";
-import { posterOf } from "./local";
 import { pausedFor } from "./pause";
 import { holdFrames } from "./hold";
 import { mayPrebuild, resumeWalk } from "./begin";
@@ -420,7 +419,6 @@ export default function GameLive({
   const [woke, setWoke] = useState(false);
   /** 描き手が描き終わったか（止まった1枚を下げる） */
   const [live, setLive] = useState(false);
-  const [poster, setPoster] = useState<"phone" | "wide" | null>(null);
 
   /** 頼んだ段（描き手へ渡す）。いつも全景で始め、覚えない */
   const [want, setWant] = useState<Mode>("far");
@@ -596,11 +594,10 @@ export default function GameLive({
     const t = f.F(f.I, W, H).hud;
     for (const k of f.X.drop) delete t[k];
     const m = measure(fr, chapter);
-    const keys = Object.keys(t) as HudKey[];
-    const same =
-      keys.length === Object.keys(m).length && keys.every((k) => !!m[k] && m[k]!.every((v, i) => Math.abs(v - t[k]![i]) <= HUD_SLACK));
+    /* 表との差が HUD_SLACK までの箱は、表の値で解く（最初の1枚と同じ答えにする）。1つだけ違う面で、ほかの箱の端数まで効かせない */
+    for (const k of Object.keys(m) as HudKey[]) if (t[k] && m[k]!.every((v, i) => Math.abs(v - t[k]![i]) <= HUD_SLACK)) m[k] = t[k];
     /* 引きでは遊びの場所の札を出さない（G-129）。案内の行き先も札にしない */
-    const out = f.F(f.I, W, H, same ? t : m, null);
+    const out = f.F(f.I, W, H, m, null);
     writeFar(f.C(out, W, H, f.I, f.X.posters));
     setFar(out);
   }, [chapter]);
@@ -615,8 +612,8 @@ export default function GameLive({
     }
     /* ブラウザで描いた面（`GameGate`・面の移り）は `<script>` が走らない。解く束をあとから取る */
     let alive = true;
-    Promise.all([import("./farLayout"), import("./islands")]).then(([m, isl]) => {
-      const def = isl.gameIslandOf(island);
+    Promise.all([import("./farLayout"), import("./islands/cover")]).then(([m, isl]) => {
+      const def = isl.coverIslandOf(island);
       if (!alive || !def) return;
       fns.current = {
         F: m.farLayout,
@@ -734,15 +731,6 @@ export default function GameLive({
     if (cover) rememberVisit();
   }, [cover]);
 
-  /* 最初の1枚を作る道具（`tools/sprites/gameposter.mjs`）だけが使う。本番の面では開かない（`local.ts`） */
-  useEffect(() => {
-    const p = posterOf();
-    if (p) {
-      setPoster(p);
-      setWoke(true);
-    }
-  }, []);
-
   /* マウスのある広い画面は、画面が落ち着いたら待たずに島を動かす */
   useEffect(() => {
     if (paused() || !window.matchMedia("(min-width: 640px) and (hover: hover) and (pointer: fine)").matches || !mayPrebuild()) return;
@@ -807,7 +795,6 @@ export default function GameLive({
       className="gi-frame"
       ref={frame}
       data-live={live ? "1" : undefined}
-      data-poster={poster ?? undefined}
       data-view={view}
       data-ride={ride && !ride.out ? "1" : undefined}
       data-full={full ? "1" : undefined}
@@ -973,7 +960,6 @@ export default function GameLive({
           els={els}
           folk={folk}
           firstTap={firstTap}
-          poster={poster}
           onReady={onReady}
           mode={want}
           pendingAt={pendingAt}

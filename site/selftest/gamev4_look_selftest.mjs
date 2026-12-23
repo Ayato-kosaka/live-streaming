@@ -40,6 +40,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
 const FILES = {
   isle: join(SITE, "components", "game", "v4", "Isle4.tsx"),
+  shape: join(SITE, "components", "game", "v4", "shape4.ts"),
   hud: join(SITE, "components", "game", "v4", "hud4.ts"),
   css: join(SITE, "components", "game", "v4", "isle4.css"),
   notice: join(SITE, "components", "game", "v4", "ui", "notice.tsx"),
@@ -79,7 +80,7 @@ const BREAKS = [
   ["stwide", "corner", "hud", "stamina: { gap: 6, width: 176, height: 48 },", "stamina: { gap: 6, width: 260, height: 48 },"],
   ["kit", "plots", "scene", "const bare = !here && bareYet;", "const bare = false;"],
   ["foot", "plots", "scene", "if (freeFoot(id, bare)) gridDirty = true;", ""],
-  ["three", "plots", "isle", "|| p.id === building]))", "|| isPlaced(island ?? { open: {} }, p.id)]))"],
+  ["three", "plots", "shape", "|| p.id === building]))", "|| isPlaced(isle, p.id)]))"],
   ["gain", "gain", "notice", "const gain = held ? undefined : gains[0];", "const gain = gains[0];"],
   ["nohold", "gain", "isle", "useEffect(() => holdGain(hudHidden), [hudHidden, holdGain]);", ""],
   ["walk", "folk", "scene", "const ok = free || roomy(nx, ny, me.x, me.y);", "const ok = true;"],
@@ -148,8 +149,8 @@ function check(src, hud) {
     const arm = view.slice(view.indexOf("if (bare) {"), view.indexOf("if (!here) {"));
     if (!arm.includes("pl.kit.visible = false;") || !arm.includes("pl.lot.visible = false;") || !arm.includes("pl.stage = null;")) return "何も描かない予定地に、置き物か区画が残る";
     if (!view.includes("if (freeFoot(id, bare)) gridDirty = true;")) return "何も描かない予定地の足元が歩けないまま（見えない壁）";
-    if (!isle.includes("plotOrder().find((p) => plot4(p.id, island?.open, veils) === \"site\" && isPlaced(")) return "島の画面が、いま建てている1つを見た日の順の頭から選ばない";
-    if (!isle.includes("placed: Object.fromEntries(PLOTS.map((p) => [p.id, plot4(p.id, island?.open, veils) !== \"site\" || p.id === building]))")) return "島の画面が、建ったものと建てている1つのほかの予定地も置く";
+    if (!isle.includes("shape4(isleNow, landed ? veils : undefined)") || !src.shape.includes("plotOrder().find((p) => at(p.id) === \"site\" && isPlaced(")) return "島の画面が、いま建てている1つを見た日の順の頭から選ばない";
+    if (!isle.includes("placed: shape.placed,") || !src.shape.includes("placed: Object.fromEntries(PLOTS.map((p) => [p.id, at(p.id) !== \"site\" || p.id === building]))")) return "島の画面が、建ったものと建てている1つのほかの予定地も置く";
     return true;
   })();
 
