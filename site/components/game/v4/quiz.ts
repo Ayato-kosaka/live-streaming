@@ -79,17 +79,29 @@ export function stockOf(stock: readonly Question[], dish: string): number {
   return stock.filter((q) => q.dish === dish).length;
 }
 
+/** 配信そのもの（議事録・配信の事実）を根拠に持つ問題か。無ければ、ガイドや島の中身の説明を聞く問題 */
+export const fromStream = (q: Question): boolean => q.src.some((s) => s.file.startsWith("streams/"));
+
+/**
+ * 配信の問題を前へ（それぞれの中の並びは変えない）。店に入って思い出すのは、配信で起きたことと本人の言葉。ガイドの説明を聞く問題は、
+ * 配信の問題が足りないときだけ、うしろに出す
+ */
+const streamFirst = (qs: Question[]): Question[] => [...qs.filter(fromStream), ...qs.filter((q) => !fromStream(q))];
+
 /**
  * 出す問題を引く（V-C05-5）。直近に解いた問題（K-36 avoidRecent）を避け、足りなければ古く解いたものから足す。
- * A と B が両方在れば、両方を1問以上入れる。選択肢は、正しい項目から K-34 correct 個・誤りの項目から残りを引いて混ぜる
+ * A と B が両方在れば、両方を1問以上入れる。選択肢は、正しい項目から K-34 correct 個・誤りの項目から残りを引いて混ぜる。
+ * どちらの種類も配信の問題を先に引き、出す順も配信の問題が先
  */
 export function quizPlan(seed: number, dish: string, stock: readonly Question[], recent: readonly string[], k: QuizK): Asked[] {
   const r = rng(seed);
   const pool = stock.filter((q) => q.dish === dish);
   const avoid = new Set(k.avoidRecent > 0 ? recent.slice(-k.avoidRecent) : []);
-  const fresh = shuffle(
-    pool.filter((q) => !avoid.has(q.id)),
-    r,
+  const fresh = streamFirst(
+    shuffle(
+      pool.filter((q) => !avoid.has(q.id)),
+      r,
+    ),
   );
   /* 避けた問題は、古く解いた順に後ろへ足す */
   const stale = pool.filter((q) => avoid.has(q.id)).sort((a, b) => recent.lastIndexOf(a.id) - recent.lastIndexOf(b.id));
@@ -103,7 +115,7 @@ export function quizPlan(seed: number, dish: string, stock: readonly Question[],
     }
   }
   for (const q of order) if (picked.length < n && !picked.includes(q)) picked.push(q);
-  return shuffle(picked, r).map((q) => {
+  return streamFirst(shuffle(picked, r)).map((q) => {
     const nr = Math.min(Math.max(1, k.correct), q.right.length);
     const nw = Math.min(Math.max(1, k.choices - nr), q.wrong.length);
     const opts = [...shuffle(q.right, r).slice(0, nr).map((text) => ({ text, ok: true })), ...shuffle(q.wrong, r).slice(0, nw).map((text) => ({ text, ok: false }))];

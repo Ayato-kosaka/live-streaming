@@ -984,6 +984,12 @@ add("QZ-5 出題は在庫からランダムに選び、本人が直近に解い�
         if (fresh.length >= K["K-34"].questions) {
           need(mine.every((q) => !recent.slice(-avoid).includes(q.qid)), `${d.id}: 直近に解いた問いをまた出した`);
         }
+        /* 配信で起きたこと・本人の言葉を聞く問いが先。ガイドの説明を聞く問いは、同じ種類の配信の問いが残っていないときだけ、うしろに出す */
+        const of = (id) => qg.QUIZ_STOCK4.find((q) => q.id === id);
+        const live = mine.map((q) => of(q.qid).src.some((x) => x.file.startsWith("streams/")));
+        need(live.indexOf(false) < 0 || live.lastIndexOf(true) < live.indexOf(false), `${d.id} 種${seed}: ガイドの問いが、配信の問いより先に出た`);
+        mine.forEach((q, i) => need(live[i] || !fresh.some((x) => of(x).kind === q.kind && !mine.some((y) => y.qid === x) && of(x).src.some((y) => y.file.startsWith("streams/"))),
+          `${d.id} 種${seed}: 配信の問いが残っているのに、ガイドの問い（${q.qid}）を出した`));
       }
     }
     const plans = new Set(Array.from({length: 20}, (_, i) => go.makePlan(i + 1, d.id, []).map((q) => q.qid).join()));
@@ -1380,6 +1386,9 @@ const breaks = {
     red: ["GM-7", "QZ-4"]},
   "qz-recent": {why: "直近に解いた問いを避けない",
     patches: B("game/v4/gourmet", "const avoid = new Set(avoidN > 0 ? recent.slice(-avoidN) : []);", "const avoid = new Set([]);"),
+    red: ["QZ-5"]},
+  "qz-guide": {why: "ガイドの説明を聞く問いを、配信の問いと同じに引く",
+    patches: B("game/v4/gourmet", "const streamFirst = (qs) => [...qs.filter(exports.fromStream4), ...qs.filter((q) => !(0, exports.fromStream4)(q))];", "const streamFirst = (qs) => qs;"),
     red: ["QZ-5"]},
   "qz-audit": {why: "根拠の無い問いも出す",
     patches: B("game/v4/gourmet", "return q.src.length > 0 && q.src.every((x) => !!x.file && !!x.sec) &&", "return true &&"),

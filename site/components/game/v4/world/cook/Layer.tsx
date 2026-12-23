@@ -531,8 +531,13 @@ function Bubbles({
   /** 泡の置き場。重なる泡は、後まわしの泡をずらす（合図の出ている泡は動かさない） */
   const spots = useRef<Record<number, P4 & { dx: number; dy: number }>>({});
   const at = (no: number) => (spots.current[no] ??= { ...stoveAt(no), dx: 0, dy: 0 });
-  const live = useRef({ faces, rankOf });
-  live.current = { faces, rankOf };
+  /**
+   * 火の合図が出ているあいだは、火の泡だけにする（受け取る・片づける・空きは、待っていても無くならない）。印が4つ並ぶと、
+   * どれを急ぐのか分からなかった。煮えている台の時計は、見えている台だけ残す
+   */
+  const hush = (f: StoveFace4) => !!hot && f.kind !== "cook";
+  const live = useRef({ faces, rankOf, hush, top: hot?.no ?? 0 });
+  live.current = { faces, rankOf, hush, top: hot?.no ?? 0 };
   const last = useRef(0);
   /** 前に立っている台（この台の泡だけ大きくする。隣の台の泡が、主人公の手元に被らない） */
   const [front, setFront] = useState(0);
@@ -550,7 +555,8 @@ function Bubbles({
       });
       if ((at1?.no ?? 0) !== frontRef.current) setFront((frontRef.current = at1?.no ?? 0));
       let to = 0;
-      if (at1 && live.current.faces.some((x) => x.kind === "cook")) {
+      /* 受け取る皿・片づける皿があるうちは、空きより先にそちら（ふちの印を増やさない） */
+      if (at1 && live.current.faces.some((x) => x.kind === "cook") && !live.current.faces.some((x) => x.kind === "ready" || x.kind === "burnt")) {
         const free = live.current.faces.filter((x) => x.kind === "empty");
         if (free.length && !free.some((x) => x.no !== at1.no && !stage.edge({ x: stoveAt(x.no).x, y: stoveAt(x.no).y - BUBBLE_UP }).out))
           to = free.map((x) => ({ no: x.no, d: Math.hypot(stoveAt(x.no).x - m.x, stoveAt(x.no).y - m.y) })).sort((a, b) => a.d - b.d)[0].no;
@@ -559,7 +565,7 @@ function Bubbles({
       const k = 1 / stage.scale();
       const f = stage.safe();
       const kept: { x: number; y: number; r: number }[] = [];
-      for (const x of [...live.current.faces].sort((a, b) => live.current.rankOf(b) - live.current.rankOf(a))) {
+      for (const x of live.current.faces.filter((y) => !live.current.hush(y)).sort((a, b) => live.current.rankOf(b) - live.current.rankOf(a))) {
         const s = stoveAt(x.no);
         const p = at(x.no);
         let best: { dx: number; dy: number; x: number; y: number; r: number; hit: number } | null = null;
@@ -567,7 +573,7 @@ function Bubbles({
           const e = stage.edge({ x: s.x + ox * k, y: s.y - BUBBLE_UP + oy * k });
           /* 空いた台の泡は画面の外では出さないので、重なりを避けて外へ逃がすと、押せる泡が消える */
           if (e.out && x.kind === "empty" && x.no !== idleRef.current) continue;
-          const r = e.out ? 24 : (x.kind === "cook" && x.live) || x.no === frontRef.current ? 33 : 19;
+          const r = x.no === live.current.top ? 35 : e.out ? 24 : x.no === frontRef.current && !live.current.top ? 33 : 19;
           const px = e.out ? e.x : Math.max(f.x0, Math.min(f.x1, e.x));
           const py = e.out ? e.y : Math.max(f.y0, Math.min(f.y1, e.y));
           const hit = kept.reduce((m, q) => Math.max(m, q.r + r + 2 - Math.hypot(q.x - px, q.y - py)), 0);
@@ -605,12 +611,13 @@ function Bubbles({
             label={label}
             /* 合図の泡は、選び口が出ていても押せる（選び口の外を押す面より前） */
             rank={rankOf(f)}
-            near={live1 || f.no === front ? Infinity : 0}
-            edge={f.kind !== "empty" || f.no === idle}
+            near={f.no === front && !hot ? Infinity : 0}
+            top={f.no === hot?.no}
+            edge={hot ? live1 : f.kind !== "empty" || f.no === idle}
             onPress={() => press(f.no)}
             art={icon ?? (f.kind === "cook" ? dishPic4(f.dish) ?? ICON.pot : undefined)}
             dial={(): Dial4 => {
-              if (pick === f.no || (pick !== null && f.kind === "empty") || (quiet && !live1)) return { off: true };
+              if (pick === f.no || (pick !== null && f.kind === "empty") || (quiet && !live1) || hush(f)) return { off: true };
               const gold = goldAt.current[f.no];
               if (gold && performance.now() - gold < GOLD_MS) return { ring: 1, color: GOLD };
               if (f.kind === "empty") return {};

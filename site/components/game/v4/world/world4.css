@@ -11,6 +11,11 @@
 .wd-bubble { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; --wd-b: 36px; }
 .wd-bubble[data-size="near"] { --wd-b: 64px; }
 .wd-bubble[data-size="edge"] { --wd-b: 48px; }
+/* 一番に押してほしい1つ。ふちに寄っても小さくしない */
+.wd-bubble[data-top] { --wd-b: 68px; }
+.wd-bubble[data-top] .wd-ico { animation: wd-beat 0.62s ease-in-out infinite; }
+@keyframes wd-beat { 40% { transform: scale(1.18) rotate(-7deg); } 70% { transform: scale(0.96) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .wd-bubble[data-top] .wd-ico { animation: none; } }
 /* 押せる広さはいつも 48px 以上（見える丸が小さくても、箱は広い） */
 .wd-bub {
   position: absolute;

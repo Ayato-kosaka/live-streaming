@@ -813,9 +813,27 @@ export function shuffle4<T>(xs: readonly T[], r: () => number): T[] {
 }
 
 /**
+ * 配信そのもの（議事録・配信の事実）を根拠に持つ問題か。無ければ、ガイドや島の中身の説明を聞く問題。
+ * @param {QuizQ4} q 問題
+ * @return {boolean} 配信の問題か
+ */
+export const fromStream4 = (q: QuizQ4): boolean =>
+  q.src.some((x) => x.file.startsWith("streams/"));
+
+/**
+ * 配信の問題を前へ（それぞれの中の並びは変えない）。店に入って思い出すのは、配信で起きたことと本人の言葉。
+ * ガイドの説明を聞く問題は、配信の問題が足りないときだけ、うしろに出す。
+ * @param {QuizQ4[]} qs 問題
+ * @return {QuizQ4[]} 並べ直した問題
+ */
+const streamFirst = (qs: QuizQ4[]): QuizQ4[] =>
+  [...qs.filter(fromStream4), ...qs.filter((q) => !fromStream4(q))];
+
+/**
  * **出す問題と選択肢の並びを決める**（試作の `quiz.ts` の `quizPlan` と同じ決まり）。
  * 本人がその料理で直近に解いた問題（K-36 `avoidRecent`）を避け、足りなければ古く解いたものから足す。
  * A と B が両方在れば両方を1問以上入れる。選択肢は正しい項目から K-34 `correct` 個・誤りの項目から残りを引いて混ぜる。
+ * どちらの種類も配信の問題を先に引き、出す順も配信の問題が先。
  * @param {number} seed サーバーの種
  * @param {string} dish 料理
  * @param {string[]} recent その料理で直近に解いた問題（古い順）
@@ -833,7 +851,7 @@ export function makePlan(
   const r = rng(seed);
   const pool = stockOf4(dish, stock);
   const avoid = new Set(avoidN > 0 ? recent.slice(-avoidN) : []);
-  const fresh = shuffle4(pool.filter((q) => !avoid.has(q.id)), r);
+  const fresh = streamFirst(shuffle4(pool.filter((q) => !avoid.has(q.id)), r));
   const stale = pool.filter((q) => avoid.has(q.id))
     .sort((a, b) => recent.lastIndexOf(a.id) - recent.lastIndexOf(b.id));
   const order = [...fresh, ...stale];
@@ -848,7 +866,7 @@ export function makePlan(
   for (const q of order) {
     if (picked.length < n && !picked.includes(q)) picked.push(q);
   }
-  return shuffle4(picked, r).map((q) => {
+  return streamFirst(shuffle4(picked, r)).map((q) => {
     const nr = Math.min(Math.max(1, z.correct), q.right.length);
     const nw = Math.min(Math.max(1, z.choices - nr), q.wrong.length);
     const opts: Opt4[] = [

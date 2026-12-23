@@ -48,12 +48,14 @@ export type BubbleProps4 = {
   near?: number;
   /** 画面の外でも、ふちに出すか（既定 true） */
   edge?: boolean;
+  /** いま一番に押してほしい1つ。画面のふちでも大きいまま、脈を打つ */
+  top?: boolean;
 };
 
 /** 泡のふちの丸（`viewBox` 64） */
 const R = 28.5;
 
-export function Bubble4({ stage, at, up = 78, art, children, label, onPress, dial, rank = 0, near = 170, edge = true }: BubbleProps4) {
+export function Bubble4({ stage, at, up = 78, art, children, label, onPress, dial, rank = 0, near = 170, edge = true, top = false }: BubbleProps4) {
   const box = useRef<HTMLDivElement>(null);
   const ring = useRef<SVGCircleElement>(null);
   const pie = useRef<SVGCircleElement>(null);
@@ -64,8 +66,7 @@ export function Bubble4({ stage, at, up = 78, art, children, label, onPress, dia
     if (!el) return;
     const w = was.current;
     const d = dial?.() ?? {};
-    const top = { x: at.x, y: at.y - up };
-    const e = stage.edge(top);
+    const e = stage.edge({ x: at.x, y: at.y - up });
     const off = !!d.off || (e.out && !edge);
     if (off !== w.off) el.style.visibility = (w.off = off) ? "hidden" : "";
     if (off) return;
@@ -104,7 +105,7 @@ export function Bubble4({ stage, at, up = 78, art, children, label, onPress, dia
   );
   const style: CSSProperties = { zIndex: rank };
   return (
-    <div ref={box} className="wd-bubble" data-size="far" style={style}>
+    <div ref={box} className="wd-bubble" data-size="far" data-top={top ? "" : undefined} style={style}>
       {onPress ? (
         <button type="button" className="wd-bub" aria-label={label} {...press}>
           {inner}

@@ -14,6 +14,9 @@ const KEEP =
 /** 1つの塊の上限（これより長い塊は、箱の中で折ってよい） */
 const LONG = 13;
 
+/** 数と単位（「1万円」「5〜10本」「30℃」「1,800円」）と、2つの語でできた1つの言葉（店の席の問いで、途中で折れていた） */
+const WORDS = /約?\d[\d,.]*(?:[〜～]\d[\d,.]*)?[万億]?(?:か月|ヶ月|時間|年|月|日|円|泊|回|人|本|個|こ|品|点|分|秒|つ|皿|枚|か所|℃|度|ユーロ|タップ|階|杯|位)?|あやと島|LINEスタンプ|Googleマップ|揚げパン|ごまパン|パン屋|白?インゲン豆|買い込|買い食い|目の前|次の日|真夏日/gu;
+
 /**
  * 折ってよい所で分ける。つなぐと元の字。
  * @param t 字
@@ -23,7 +26,7 @@ export function phrases4(t: string): string[] {
   const cuts = new Set<number>();
   let at = 0;
   for (const p of talkPhrases(t)) cuts.add((at += p.length));
-  for (const m of t.matchAll(KEEP)) {
+  for (const m of [...t.matchAll(KEEP), ...t.matchAll(WORDS)]) {
     const from = m.index ?? 0;
     /* 言葉のとちゅうの切れ目を外し、言葉の頭では折ってよい */
     for (let i = from + 1; i < from + m[0].length; i++) cuts.delete(i);
