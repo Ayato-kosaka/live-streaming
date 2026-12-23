@@ -22,7 +22,6 @@ import type { HobbyScreenProps4, HobbyTab4 } from "../../slot4";
 import { useOpened } from "../../useOpened";
 import { FullScreen4, Tabs4 } from "../../ui/panel";
 import { Done4, Meter4, Stars4 } from "../../ui/state";
-import {  } from "../table4";
 import { towerOf } from "../place/fields4";
 import { writeFollow } from "../../story/follow";
 import HobbyBook4 from "./HobbyBook4";
