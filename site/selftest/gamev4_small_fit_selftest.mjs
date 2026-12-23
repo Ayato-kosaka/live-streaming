@@ -165,6 +165,7 @@ function measure(doc, leg, W, H) {
     return [
       rect(doc.querySelector(".st4-post figcaption b")).bottom > top ? "写真の題が隠れる" : "",
       rect(doc.querySelector(".st4-mo-print")).bottom > top ? "写真の下が隠れる" : "",
+      rect(doc.querySelector(".st4-mo-stamp")).bottom > top ? "日付の判子が欠ける" : "",
       (doc.querySelector(".st4-rare") ? rect(doc.querySelector(".st4-rare")).bottom : 0) > top ? "珍品の札の下が隠れる" : "",
       box.scrollHeight > box.clientHeight + 1 ? "札が1枚に収まらない" : "",
     ].filter(Boolean);
