@@ -97,6 +97,8 @@ if (env.NOTEXT === "1") {
     });
   });
 }
+/* `LS="鍵=値"` 端末の控えを、開く前に置く（布の外れる場面など、前に見た数との差で始まるもの） */
+if (env.LS) await ctx.addInitScript((kv) => localStorage.setItem(kv.slice(0, kv.indexOf("=")), kv.slice(kv.indexOf("=") + 1)), env.LS);
 const page = await ctx.newPage();
 const errs = [];
 page.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
@@ -137,6 +139,9 @@ try {
 
 await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 200));
 let clock = 0;
+/* 口の時計も、いっしょに止めて進める（1秒撮るのに数秒かかる。口だけ実の時計で進むと、火の時間が縮んで写る） */
+const at0 = await page.evaluate(() => Date.now());
+server.follow(() => at0 + clock * 1000);
 /** CSS の動きと Web Animations を、ゲームの時計と同じだけ進める */
 const anims = (ms) =>
   page.evaluate((d) => {

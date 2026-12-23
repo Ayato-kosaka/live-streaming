@@ -96,7 +96,6 @@ import { DECK4, EATS4, GATHER4, ISLAND4, PLACES4, districtAt, eatOf4, placeOf, r
 import { boostLine, boostOf } from "./Boost";
 import Station4 from "./screens/place/Station4";
 import { useDepart } from "./depart/useDepart";
-import Kitchen4 from "./screens/place/Kitchen4";
 import RecipeShop4 from "./screens/place/RecipeShop4";
 import Store4 from "./screens/place/Store4";
 import MarketPlace4 from "./screens/place/MarketPlace4";
@@ -107,13 +106,14 @@ import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, typ
 import type { StoryHostFace4 } from "./story/Layer4";
 import { aimOf, bandStep, isleOrder, storyAsks } from "./story/aim";
 import { closeAfter, dishesUp, eatFull, hudAim, menuAim, nearestGatherAt, needFoods, petLead, potsAt, reachable, shortNow, tripAim, tripLead, veilAim, veilLead, wearStart, withLack } from "./story/now";
-import { cookOf4 } from "./screens/place/useStoves4";
+import { cookOf4 } from "./world/cook/useStoves4";
+import { useDesk4 } from "./world/cook/desk";
 import { holdsOf } from "@/components/wardrobe/model";
 import { WORLD_BOARDS4 } from "./story/tips";
 import { hudVars4 } from "./hud4";
 import Hud4 from "./screens/Hud4";
 import { plotArt4 } from "./screens/hobby/hobby4";
-import { DISH_UP_ACT4, DISH_UP_LINE4, SPOT_ACT4, TRIP_HOME_ACT4, TRIP_HOME_LINE4, farLine4, tripsHome4 } from "./signs4";
+import { SPOT_ACT4, TRIP_HOME_ACT4, TRIP_HOME_LINE4, farLine4, tripsHome4 } from "./signs4";
 import Level4 from "./screens/Level4";
 import Daily4 from "./screens/Daily4";
 import Bag4 from "./screens/Bag4";
@@ -1176,7 +1176,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
    * 出し、乗り場の前の決めるボタンを「荷物を受け取る」にする（`tripsHome4`）
    */
   const homeSeen = useRef<number | null>(null);
-  /** 火にかけた料理も同じ（台所の画面が「できたら知らせるよ」と言って島へ戻す。`Kitchen4.tsx`） */
+  /** 火にかけた料理も、できあがる時刻に合わせて数え直す（帯の手順「料理を受け取る」が読む。知らせは台の上の泡が言う） */
   const pots = view0 ? cookOf4(view0)?.row : undefined;
   useEffect(() => {
     const count = () => {
@@ -1203,21 +1203,6 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     /* 受け取ったら、知らせはすぐ消す（受け取ったあとも「受け取れます」と言い続けない） */
     else if (home === 0) setToast((t) => (t?.text === TRIP_HOME_LINE4 ? null : t));
   }, [home, view, tell]);
-  const dishSeen = useRef<number | null>(null);
-  const kitchenOpen = sheet?.kind === "board" && sheet.id === "cook";
-  useEffect(() => {
-    if (!view) return;
-    const before = dishSeen.current;
-    dishSeen.current = dishUp;
-    if (dishUp === 0) return setToast((t) => (t?.text === DISH_UP_LINE4 ? null : t));
-    /* 台所の画面を開いているあいだは、鍋が「できた！」と言う。島の中のコンロは、台の上の泡が言う */
-    if (dishUp <= (before ?? 0) || kitchenOpen || playOf4("cook")) return;
-    /* 旅の知らせが出ているあいだは、そのあとに */
-    if (toastRef.current?.text !== TRIP_HOME_LINE4) return tell(DISH_UP_LINE4);
-    const id = window.setTimeout(() => tell(DISH_UP_LINE4), SAY_MS);
-    return () => window.clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- 数が変わったときだけ
-  }, [dishUp, !view, tell]);
   /** 遊び場1つの決めるボタン（字の無い遊び場は null。物語の手順では変えない） */
   const spotAction = (id: string): Action | null => {
     const run = () => doSpot(id);
@@ -1226,7 +1211,6 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       return a ? { label: a.label, run, tone: "main" } : null;
     }
     if (id === "busstop" && home > 0) return { label: TRIP_HOME_ACT4, run, tone: "main" };
-    if (id === "kitchen" && dishUp > 0) return { label: DISH_UP_ACT4, run, tone: "main" };
     if (id.startsWith("g:")) {
       const p = view?.gather?.points?.find((q) => `g:${q.id}` === id);
       if (!p) return null;
@@ -1284,6 +1268,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /** 島の中の遊びの、いまの場面・気配・選び口（`world/tier4.ts`） */
   const world = useWorld4();
   const playing = !!world.scene || world.pick;
+  /** コンロの段が替わった回数（決めるボタンの「料理する」「料理を受け取る」が替わる） */
+  const desk = useDesk4();
   const action: Action | null = useMemo(() => {
     /* 遊びの場面と選び口のあいだは、決めるボタンも決めるキーも無い */
     if (playing) return null;
@@ -1306,7 +1292,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       anywhere: claim,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- spotAction は view・island（遊び場の様子）だけで決まる
-  }, [playing, claimed, folkNear, mode, focus, doSpot, openTalk, view, island, askedId, home, dishUp]);
+  }, [playing, claimed, folkNear, mode, focus, doSpot, openTalk, view, island, askedId, home, desk]);
   /**
    * **いま何が前か。** 会話・思い出・板・メニュー・旅に発つ場面と、島の中の遊びの場面・気配・知らせ・足あとの重なりは、この1つの表で決める
    * （`world/tier4.ts`。前から順の並びと決まり）
@@ -1661,11 +1647,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
           </Guard>
         );
       case "cook":
-        return (
-          <Guard name="宿の台所" reset={v}>
-            <Kitchen4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
-          </Guard>
-        );
+        /* 板は無い。`openBoard` が宿の中庭への道を出し、コンロの前（`world/cook/`）で遊ぶ（決定の記録 0125） */
+        return null;
       case "travel":
         return (
           <Guard name="乗り場" reset={v}>

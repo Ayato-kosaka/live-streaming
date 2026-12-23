@@ -87,8 +87,7 @@ export const OP_SEC = {
  * @return {number} 秒
  */
 export function firstDishSec(): number {
-  const k = K["K-68"];
-  return k.baseSec + k.perSignalSec * k.signalsByLevel[0];
+  return K["K-68"].secByLevel[0];
 }
 
 /**

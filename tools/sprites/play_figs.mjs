@@ -169,7 +169,7 @@ export const FIGS = [
   /* 4: 物語の人と話す（会話の板・名前の札・顔の絵）。案内鳥の図（1）と重ねない */
   { id: "story", device: "phone", state: "life", do: [["peek", "npc:takashi", 0.8], ["wait", 1500], ["press", "話す"], ["wait", 6000], ["shot"]] },
   { id: "travel", device: "phone", state: "life", do: [["board", "travel"], ["wait", 1200], ["shot"]] },
-  { id: "cook", device: "phone", state: "life", do: [["board", "cook"], ["wait", 1200], ["shot"]] },
+  { id: "cook", device: "phone", state: "life", do: [["near", "kitchen"], ["wait", 1500], ["press", "料理する"], ["wait", 900], ["click", ".wd-go"], ["wait", 1500], ["shot"]] },
   /* 灯りのついた店の前（店は島の中に並ぶ。画面は開かない）。開く店は日で替わるので、焼いたら画を見る */
   { id: "gourmet", device: "phone", state: "life", do: [["peek", "at:2395,2668", 0.8], ["wait", 2600], ["shot"]] },
   { id: "photo", device: "phone", state: "life", do: [["board", "photo"], ["wait", 1200], ["shot"]] },

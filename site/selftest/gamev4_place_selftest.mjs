@@ -30,6 +30,8 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const V4 = join(HERE, "..", "components", "game", "v4");
 const PLACE = join(V4, "screens", "place");
+/** 料理の遊び（板は無い。コンロの前で遊ぶ。決定の記録 0125） */
+const COOK = join(V4, "world", "cook");
 
 const stop = (why) => {
   console.log(`見張れません: ${why}`);
@@ -39,7 +41,9 @@ if (!existsSync(PLACE)) stop("screens/place/ が無い");
 
 const SRC = { "Isle4.tsx": readFileSync(join(V4, "Isle4.tsx"), "utf8") };
 for (const f of readdirSync(PLACE)) if (/\.tsx?$/.test(f)) SRC[`place/${f}`] = readFileSync(join(PLACE, f), "utf8");
-for (const f of ["Station4", "Kitchen4", "RecipeShop4", "Store4", "MarketPlace4", "StoveRow4", "useStoves4", "Tower4", "PetHouse4", "EditRoom4"]) {
+for (const f of readdirSync(COOK)) if (/\.tsx?$/.test(f)) SRC[`cook/${f}`] = readFileSync(join(COOK, f), "utf8");
+if (!SRC["cook/Layer.tsx"] || !SRC["cook/useStoves4.ts"]) stop("world/cook/ が無い");
+for (const f of ["Station4", "RecipeShop4", "Store4", "MarketPlace4", "Tower4", "PetHouse4", "EditRoom4"]) {
   if (!SRC[`place/${f}.tsx`] && !SRC[`place/${f}.ts`]) stop(`place/${f} が無い`);
 }
 
@@ -53,7 +57,7 @@ const BREAKS = [
   ["select", "words", "place/Station4.tsx", "<ul className=\"st4-pick is-ride\"", "<select className=\"st4-pick\"></select><ul className=\"st4-pick is-ride\""],
   ["selectpet", "words", "place/PetHouse4.tsx", '<ul className="u4-grid pt5-dishes">', '<select className="pt5-dishes"></select><ul className="u4-grid pt5-dishes">'],
   ["inner", "words", "place/Station4.tsx", "荷物が届いたら、次の旅に出られます", "旅枠があいたら、次の旅に出られます"],
-  ["eat", "kitchen", "place/Kitchen4.tsx", 'notice({ text: whyPlace4("no-material") });', 'notice({ text: whyPlace4("no-material") }); void act({ type: "dish.eat", key: "d:x" });'],
+  ["eat", "kitchen", "cook/Layer.tsx", "    keepLast(d.id);\n", '    keepLast(d.id);\n    void call({ type: "dish.eat", key: "d:x" });\n'],
   ["mediaonly", "sell", "place/Store4.tsx", "sellRows4(view as View4 & SellIn4)", "sellRows4({ shop } as View4 & SellIn4)"],
   ["nopics", "pics", "place/MarketPlace4.tsx", "pics: m?.pics", "pics: undefined"],
 ];
@@ -67,7 +71,6 @@ const BOARDS = {
   travel: ["Station4"],
   store: ["Store4"],
   market: ["MarketPlace4"],
-  cook: ["Kitchen4"],
   recipe: ["RecipeShop4"],
   photo: ["Tower4"],
   pet: ["PetHouse4"],
@@ -79,7 +82,7 @@ const INNER = ["旅枠", "合図", "星の上限", "コンロ台数", "熟練", 
 function check(src) {
   const out = {};
   const isle = src["Isle4.tsx"];
-  const place = Object.entries(src).filter(([k]) => k.startsWith("place/"));
+  const place = Object.entries(src).filter(([k]) => k.startsWith("place/") || k.startsWith("cook/"));
 
   out.wire = (() => {
     for (const b of BENCHES) {
@@ -132,7 +135,7 @@ function check(src) {
   })();
 
   out.kitchen = (() => {
-    const kitchen = ["place/Kitchen4.tsx", "place/StoveRow4.tsx", "place/useStoves4.ts"].map((k) => bare(src[k] ?? "")).join("\n");
+    const kitchen = Object.keys(src).filter((k) => k.startsWith("cook/")).map((k) => bare(src[k])).join("\n");
     for (const t of ["dish.eat", "shop.sell", "shop.buy", "recipe.buy", "market.", "buff.use"]) {
       if (kitchen.includes(`"${t}`)) return `宿の台所が ${t} を送る（食べる・売る・買うは持ち物・売店・市場・レシピ屋）`;
     }
