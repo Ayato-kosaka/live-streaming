@@ -5,7 +5,8 @@
  * - どの操作も `trialOnly`。**試しの書類（`gameTrial`）でしか受けない。** 切り替えのあと
  *   （本番の書類）では、口が形を見た段で断る（`closed`。1日の枠も使わない）
  * - `trial.event` は、遊びの部品が出すのと同じ形の行動（`did.ts` の `Did4`）を1つ出す。
- *   対象（`on`。`d:<料理>` など）を書かなければ、見本の1つを付ける。行動は本物と同じ受け口
+ *   対象（`on`。`d:<料理>` など。世話は `p:<子>:<世話>`）を書かなければ、今日の依頼の対象を、
+ *   無ければ見本の1つを付ける。行動は本物と同じ受け口
  *   （`engine.ts` の `credit`）を通るので、導入クエスト・デイリー・島民レベルの動きは本物と同じ。
  *   開いていない趣味の行動は、本物と同じく `locked` で断る
  * - `trial.xp` は趣味の経験値を足す（趣味のレベルの上がり方を確かめるため）。導入クエストの
@@ -19,13 +20,14 @@
 import {PETS4} from "../catalog";
 import {CITIES4} from "../content4";
 import {RECIPES4} from "../cook";
-import {ensureDaily} from "../daily";
-import {DID_EVS4, deedOf4, type Did4} from "../did";
+import {askOf4, ensureDaily} from "../daily";
+import {DEED4, DID_EVS4, deedOf4, type Did4} from "../did";
 import {defineOp, fresh4, type Part4} from "../engine";
 import {GATHER_FOODS} from "../gather";
 import {PLAY_EV, condOf, introSteps} from "../level";
 import {QUIZ_DISHES4} from "../quiz.gen";
 import {plotOrder} from "../../rules.gen";
+import {CARES4, type Care4} from "../pet";
 import {HOBBIES4, type Hobby4, type Life4} from "../shape";
 
 /** 行動を出すのに開いていなければならない趣味（`media` は美食家か名所写真家のどちらか） */
@@ -93,7 +95,33 @@ function didOf(ev: Did4["ev"], on: string | undefined): Did4 | null {
   const heads = ev === "sellShop" ? ["m:", "d:", "v:", "f:"] :
     media ? ["o:", "l:"] : [SAMPLE[ev].slice(0, 2)];
   if (!heads.includes(key.slice(0, 2)) || key.length > 64) return null;
-  return {ev, on: key, ...(ev === "petCare" ? {care: "pet"} : {})} as Did4;
+  if (ev !== "petCare") return {ev, on: key} as Did4;
+  const [head, id, care = "pet"] = key.split(":");
+  return isCare(care) ? {ev, on: `${head}:${id}`, care} as Did4 : null;
+}
+
+/**
+ * 世話の名前か。
+ * @param {string} x 字
+ * @return {boolean} 世話なら true
+ */
+function isCare(x: string): x is Care4 {
+  return (CARES4 as readonly string[]).includes(x);
+}
+
+/**
+ * 今日の、まだ終えていない依頼の対象（その行動で進むもの）。
+ * @param {Life4} s 書類
+ * @param {string} ev 行動
+ * @return {string | undefined} 対象の字（無ければ undefined）
+ */
+function askedOf(s: Life4, ev: Did4["ev"]): string | undefined {
+  const deed = deedOf4({ev, on: SAMPLE[ev]} as Did4);
+  if (!deed) return undefined;
+  const {daily} = DEED4[deed.kind];
+  return s.daily?.tasks.find((t) => t.done === null && t.type === daily &&
+    (!deed.spot || askOf4(t)?.verb === "pick" === (deed.spot === "pick")) &&
+    askOf4(t))?.target ?? undefined;
 }
 
 /**
@@ -119,7 +147,7 @@ export function trialEvents(): string[] {
 /**
  * その行動を出してよいか（開いている趣味）。
  * @param {Life4} s 書類
- * @param {Did4["ev"]} ev 行動
+ * @param {string} ev 行動
  * @return {boolean} 出してよいか
  */
 function evOpen(s: Life4, ev: Did4["ev"]): boolean {
@@ -129,18 +157,19 @@ function evOpen(s: Life4, ev: Did4["ev"]): boolean {
   return !!s.hobbies?.[need];
 }
 
-const eventOp = defineOp<{did: Did4}>({
+const eventOp = defineOp<{ev: Did4["ev"]; on?: string}>({
   type: "trial.event",
   trialOnly: true,
   parse(b) {
     if (typeof b.ev !== "string" || !isEv(b.ev) ||
       !trialEvents().includes(b.ev)) return null;
     if (b.on !== undefined && typeof b.on !== "string") return null;
-    const did = didOf(b.ev, b.on);
-    return did ? {did} : null;
+    return didOf(b.ev, b.on) ? {ev: b.ev, on: b.on} : null;
   },
-  run(s, {did}) {
-    if (!evOpen(s, did.ev)) return {ok: false, why: "locked"};
+  run(s, b) {
+    if (!evOpen(s, b.ev)) return {ok: false, why: "locked"};
+    const did = didOf(b.ev, b.on ?? askedOf(s, b.ev));
+    if (!did) return {ok: false, why: "bad-request"};
     return {ok: true, got: {ev: did.ev, on: did.on}, did: [did]};
   },
 });

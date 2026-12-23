@@ -405,8 +405,8 @@ export function didOf(ev, on = DID_ON[ev]) {
   return {ev, on, ...(ev === "petCare" ? {care: "pet"} : {})};
 }
 
-/** デイリーの型 → その依頼を進める行動（採集は動きで決まる） */
-const DAILY_EV = {trip: "receiveTrip", cook: "cook", dine: "dine", photo: "photo", edit: "receiveEdit", pet: "petCare"};
+/** デイリーの型 → その依頼を進める行動（採集はどちらでも同じ `gather` に数える） */
+const DAILY_EV = {gather: "pick", trip: "receiveTrip", cook: "cook", dine: "dine", photo: "photo", edit: "receiveEdit", pet: "petCare"};
 
 /**
  * デイリーの1件を1つ進める行動。
@@ -414,7 +414,8 @@ const DAILY_EV = {trip: "receiveTrip", cook: "cook", dine: "dine", photo: "photo
  * @return {object} 行動
  */
 export function didFor(t) {
-  return didOf(t.type === "gather" ? t.target : DAILY_EV[t.type]);
+  const [, on, care] = /^(\w:[^:]+)(?::(\w+))?$/.exec(t.target) ?? blind(`依頼の対象が読めない: ${t.target}`);
+  return {...didOf(DAILY_EV[t.type], on), ...(care ? {care} : {})};
 }
 
 /**

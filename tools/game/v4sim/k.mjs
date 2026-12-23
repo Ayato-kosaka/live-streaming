@@ -56,7 +56,7 @@ const K = {
     bal: ["BAL-31", "BAL-35"],
   },
   "K-07": {
-    what: "デイリーの型ごとの量の幅（求める拘束の長さ）",
+    what: "デイリーの型ごとの量の幅（求める拘束の長さ。採集はその食材が同時に出る場所の数まで、ほかは1）",
     // 型 → [少ない, 多い]。1件にかかる遊びの時間の上限は maxMin 分
     value: {
       types: { gather: [1, 4], trip: [1, 1], cook: [1, 1], dine: [1, 1], photo: [1, 1], edit: [1, 1], pet: [1, 1] },
@@ -169,8 +169,8 @@ const K = {
     what: "アプリのバフの効く回数と効き目の大きさ",
     value: { spelieveRareMult: 2.0, audioGuideUses: 5, nanitabeyoUses: 4 },
     how: P,
-    range: "スペリーブ 1.5〜2.5倍（旅1回）・オーディオガイド 4〜6回・なに食べよ 4〜6回。3回で BAL-29 が落ちた",
-    edges: [{ spelieveRareMult: 1.5 }, { spelieveRareMult: 2.5 }, { audioGuideUses: 4, nanitabeyoUses: 4 }, { audioGuideUses: 6, nanitabeyoUses: 6 }],
+    range: "スペリーブ 1.5〜2.5倍（旅1回）・オーディオガイド 5〜6回・なに食べよ 4〜6回。オーディオガイドは4回で BAL-29 の下の線（0.6）を割る",
+    edges: [{ spelieveRareMult: 1.5 }, { spelieveRareMult: 2.5 }, { audioGuideUses: 5, nanitabeyoUses: 4 }, { audioGuideUses: 6, nanitabeyoUses: 6 }],
     basis: "調査 H10（確認済み〜出典1つ: 効き目は1分・3分などの短い時間。重ねがけは確認できなかった）。時間ではなく回数で効かせる（V-D04-3・V-D04-4）",
     bal: ["BAL-29"],
   },
@@ -693,7 +693,7 @@ const K = {
     check: "実装の自己テスト（game_v4_cook の CK-4）",
   },
   "K-85": {
-    what: "名所の共同クエストの、同時に建てる数・遊び1回の点・効く遊びの倍率・1人あたりの段の量",
+    what: "同時に進める名所の数・効く遊びの倍率・遊び1回の点・名所の順ごとの段の量",
     // 遊び1回の点 = unit × (その名所に効くなら like)。1軒の量 = 建設中のほかの軒の残りの最大 + unit.cook × step[順] × 人数（step の後ろは最後の値のまま）
     value: { parallel: 4, like: 5, unit: { cook: 5, trip: 5, dine: 5, photo: 5, edit: 5, gather: 1, pet: 1 }, step: [150, 180, 260, 300, 360, 420, 480, 540] },
     how: T,

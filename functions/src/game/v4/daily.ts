@@ -1,199 +1,351 @@
 /**
- * 島のくらし Ver.4 の**任意のデイリー**（`docs/island-game-v4.md` 5.4 V-G02-1〜V-G02-8・
- * `docs/island-game-v4-migration.md` 1.7 VM-11）。
+ * 島のくらし Ver.4 の**任意のデイリー**（`docs/island-game-v4.md` 5.4 V-G02-1〜V-G02-9・
+ * `docs/island-game-v4-migration.md` 1.7 VM-11・決定の記録 0126）。
  *
  * - その日の最初の取引（読み出しを含む）で、日付と本人の uid とそのときの状態だけから
- *   **決定的に**作り、同じ取引で `daily` を書き換える。同じ日の2度目からは作らない。
- *   前の日の依頼は残さない（持ち越さない。V-G02-3）。毎晩の一括の処理は置かない
- * - 件数は K-05（5件）。その日に出せる種類の数がそれより少ないときは、種類の数まで（同じ種類を
- *   2件出さない。拾うと揺する・掘るは別の種類。はじめの日は3件。V-G02-8）
- * - 型ごとの量の幅は K-07。**1件は K-07 の `maxMin` 分以内、合計は `totalMaxMin` 分以内**に
- *   収める（V-G02-5 の「長い拘束」を求めない）。縮めても合計に収まらない依頼は、まだ出していない
- *   基本採集の種類に替え、替えられなければ外す（同じ種類を重ねない）
- * - 出すのは、そのときの状態で達成できる型だけ（開いている趣味・本人が撮れる名所・飲食店街で出会える
- *   持っている料理・編集に入れる素材・迎えたペット・持っているレシピ。V-G02-5）
- * - 1件の報酬はコインと島民経験値（K-06）。島民経験値は、3つ目より先の趣味を開く主な入口になる
- *   （V-A05-3・V-G02-8。報酬を付けるのは `engine.ts` の `credit`）
- * - 進みは、その日のデイリーを作ったあとの行動だけを数える。1つの行動は、条件に合う依頼の
- *   並びの上の1件にだけ数える。達成した行動の取引の中で報酬（K-06）を付け、受け取りの
- *   ボタンを置かない（V-G02-4）
+ *   **決定的に**作り、同じ取引で `daily` を書き換える。前の日の依頼は残さない（V-G02-3）
+ * - 依頼は、**対象を1つ名指しする**（この料理・この名所。V-G02-6）。種類だけの依頼は作らない
+ * - 出すのは、そのときの状態で、その日のうちに達成できる対象だけ。作るとき・替えるとき・検査は、
+ *   どれも同じ1つの判定 `canDo4` を使う（V-G02-5）。候補の無い種類は、その日は出さない
+ * - 件数は K-05。出せる種類の数がそれより少なければ、種類の数まで（同じ種類を2件出さない。V-G02-8）。
+ *   量の幅は K-07。採集は、その食材が同時に出る場所の数まで
+ * - 直近に出した対象と、きのうと同じ対象しか無い種類は、後ろに回す（V-G02-6）
+ * - 進みは、作ったあとの行動のうち、種類と対象の両方が合うものだけを、並びの上の1件に数える。
+ *   報酬（K-06）は、達成した行動の取引の中で `engine.ts` の `credit` が付ける（V-G02-4）
+ * - 引き直しは置かない。1つも進んでいない依頼が、材料を売るなどで達成できなくなったときだけ、
+ *   読み出しのときに別の1件へ替える（V-G02-9）
  *
  * 画面とサーバーを知らない純粋な関数だけを置く。
  */
 
-import {day4} from "./day";
-import {DEED4, type Deed4} from "./did";
-import {canDine4} from "./gourmet";
+import {bagEntries4, itemCount4} from "./bag";
+import {type PointKind} from "./cooldown";
+import {CITIES4} from "./content4";
+import {recipe4, starterRecipe} from "./cook";
+import {day4, dayEnd4} from "./day";
+import {DEED4, sourceOf4, type Deed4} from "./did";
+import {GATHER_FOODS, outOf4, type GatherVerb} from "./gather";
+import {seatsNow4, streetsOf4} from "./gourmet";
 import {K} from "./k.gen";
-import {type World4} from "./level";
-import {canShoot4} from "./photo";
+import {chosenOf, condOf, type World4} from "./level";
+import {CARES4, careOpen4, type Care4} from "./pet";
+import {landmarkPool4, landmarks4, photoLevel, unveiledOf4} from "./photo";
 import {rng, seedOf} from "./seed";
 import {type DailyTask4, type Life4} from "./shape";
+import {editBy4, mediaFrom4} from "./studio";
+import {tripBy4} from "./travel";
 
 /** 依頼の型（V-G02-6。K-07 の鍵） */
 export type DailyType = keyof typeof K["K-07"]["types"];
 
-/** 依頼の中身の種類（型と対象。基本採集は「拾う」と「揺する・掘る」の2つ） */
-export type Kind = {type: DailyType; target: string | null};
+/** 依頼1件の中身（対象の鍵は `did.ts` の表と同じ） */
+export type Ask4 = {
+  type: DailyType;
+  /** 対象の鍵 */
+  on: string;
+  /** 採集の動き（拾う・揺する・掘る） */
+  verb?: GatherVerb;
+  /** ペットの世話 */
+  care?: Care4;
+};
+
+/** 依頼の種類（採集は「拾う」と「揺する・掘る」を別に数える） */
+export type AskKind4 = PointKind | Exclude<DailyType, "gather">;
 
 /** 種類の並び（出す順は日と人で混ぜる） */
-export const KINDS: readonly Kind[] = [
-  {type: "gather", target: "pick"},
-  {type: "gather", target: "shake"},
-  {type: "trip", target: null},
-  {type: "cook", target: null},
-  {type: "dine", target: null},
-  {type: "photo", target: null},
-  {type: "edit", target: null},
-  {type: "pet", target: null},
-];
+export const ASK_KINDS4: readonly AskKind4[] =
+  ["pick", "shake", "trip", "cook", "dine", "photo", "edit", "pet"];
 
-/* ------------------------------------------------------- 見積もり */
+/** 出した対象を後ろに回す日数と、控えておく数（V-G02-6） */
+const REST_DAYS = 3;
+const RECENT_MAX = 40;
+
+/* ------------------------------------------------------- 対象と候補 */
 
 /**
- * 1回の行動にかかる秒の見積もりのうち、K に無いもの。**数値の試算の前提**
- * （`tools/game/v4sim/sim.mjs` の `ASSUME`。数値の仕様 3-5「操作の秒と中身の量は仮の値」）の写しで、
- * バランスの値ではない。ずれると `game_v4_level_selftest.mjs` の「見積もり」が落ちる
+ * 採集の種類（食材は、拾うか、揺する・掘るかのどちらか1つにだけ出る）。
+ * @param {string} on `m:<食材>`
+ * @return {object | null} 種類・食材・動き（島に無い食材は null）
  */
-export const OP_SEC = {
-  walkPick: 12,
-  actPick: 3,
-  walkStove: 10,
-  startSec: 3,
-  walkStreet: 15,
-  walkDeck: 15,
-  shotSec: 12,
-  admin: 5,
-  dispatch: 10,
-  petCare: 10,
-} as const;
-
-/**
- * はじめのレシピ（習熟度 Lv1 で開く）の1品が上がるまでの秒（K-68。数値の試算の `dishSec`）。
- * @return {number} 秒
- */
-export function firstDishSec(): number {
-  const k = K["K-68"];
-  return k.baseSec + k.perSignalSec * k.signalsByLevel[0];
-}
-
-/**
- * その種類の1回にかかる秒（数値の仕様 BAL-30 と同じ式）。料理は、コンロまで歩き・材料を入れ・
- * はじめのレシピの1品が上がるのを待ち・取り出し、材料の3つを拾う秒（K-68）。
- * @param {Kind} kind 種類
- * @return {number} 秒
- */
-export function unitSec(kind: Kind): number {
-  const pick = OP_SEC.walkPick + OP_SEC.actPick;
-  const photo = OP_SEC.walkDeck + 3 * OP_SEC.shotSec;
-  const k34 = K["K-34"];
-  switch (kind.type) {
-  case "gather":
-    return pick;
-  case "trip":
-    return OP_SEC.dispatch;
-  case "cook":
-    return OP_SEC.walkStove + OP_SEC.startSec + firstDishSec() +
-      OP_SEC.admin + 3 * pick;
-  case "dine":
-    return OP_SEC.walkStreet + k34.questions * k34.secPerQuestion;
-  case "photo":
-    return photo / K["K-40"].hitBase;
-  case "edit":
-    return OP_SEC.admin + photo;
-  default:
-    return OP_SEC.petCare;
+function foodOf(on: string):
+  {kind: PointKind; food: string; verb: GatherVerb} | null {
+  for (const kind of ["pick", "shake"] as const) {
+    const f = GATHER_FOODS[kind].find((x) => `m:${x.food}` === on);
+    if (f) return {kind, ...f};
   }
+  return null;
 }
 
 /**
- * 依頼1件にかかる分。
- * @param {Kind} kind 種類
- * @param {number} need 量
- * @return {number} 分
+ * 依頼の種類。
+ * @param {Ask4} a 依頼
+ * @return {AskKind4} 種類
  */
-export function taskMin(kind: Kind, need: number): number {
-  return (need * unitSec(kind)) / 60;
-}
-
-/* ------------------------------------------------------- 出してよい条件 */
-
-/**
- * 基本採集で同時に出ているポイントの数（K-08。1回で回れる量の上限）。
- * @param {string | null} target `pick` か `shake`
- * @return {number} 数
- */
-export function spotsOf(target: string | null): number {
-  const g = K["K-08"];
-  const all = target === "shake" ? g.shakeSpots : g.pickSpots;
-  return Math.max(1, Math.round(all * g.activeShare));
+export function kindOf4(a: Ask4): AskKind4 {
+  if (a.type !== "gather") return a.type;
+  return a.verb === "pick" ? "pick" : "shake";
 }
 
 /**
- * 量の幅（K-07）。基本採集は同時に出ているポイントの数で頭を抑える。
- * @param {Kind} kind 種類
- * @return {[number, number]} 少ない・多い
+ * 書類に控える対象の字（ペットは、子と世話の組）。
+ * @param {Ask4} a 依頼
+ * @return {string} 字
  */
-export function rangeOf(kind: Kind): [number, number] {
-  const t = K["K-07"].types as Readonly<Record<string, readonly number[]>>;
-  const [lo, hi] = t[kind.type];
-  const top = kind.type === "gather" ? Math.min(hi, spotsOf(kind.target)) : hi;
-  return [lo, Math.max(lo, top)];
+export function targetOf4(a: Ask4): string {
+  return a.care ? `${a.on}:${a.care}` : a.on;
 }
 
 /**
- * 編集に入れられる素材・編集所に入れてある素材の数（これから外食や撮影をしなくても受け取れる本数）。
- * @param {Life4} s 書類
- * @return {number} 数
+ * 書類の1件を、依頼として読む。種類だけの古い依頼（2026-12-23 より前。その日の終わりまで残る）は null。
+ * @param {DailyTask4} t 書類の1件
+ * @return {Ask4 | null} 依頼
  */
-function mediaOf(s: Life4): number {
-  let n = 0;
-  for (const [key, k] of Object.entries(s.bag ?? {})) {
-    if (/^[vf]:/.test(key)) n += Math.max(0, Math.floor(Number(k) || 0));
+export function askOf4(t: Pick<DailyTask4, "type" | "target">): Ask4 | null {
+  const {target} = t;
+  const type = t.type as DailyType;
+  if (!target || !target.includes(":")) return null;
+  if (type === "gather") {
+    const f = foodOf(target);
+    return f && {type, on: target, verb: f.verb};
   }
-  const e = s.edit;
-  return n + (e?.queue?.length ?? 0) + Object.keys(e?.lanes ?? {}).length +
-    (e?.done?.length ?? 0);
+  if (type !== "pet") return {type, on: target};
+  const i = target.lastIndexOf(":");
+  const care = CARES4.find((c) => c === target.slice(i + 1));
+  return care ? {type, on: target.slice(0, i), care} : null;
 }
 
 /**
- * その種類の依頼を、いまの状態の人に出してよいか（V-G02-5）。外食は、いまの習熟度で飲食店街に出る料理を持っている
- * とき、撮影は、本人が撮れる名所（布を外して物語を終え、習熟度が届いた名所）があるときだけ。編集は、そのどちらかが
- * できるか、受け取れる素材が量の幅の多いほうまでそろっているとき。趣味が開いているだけで出すと、席がずっと「準備中」の人・
- * 撮れる名所の無い人に、その日のうちに終えられない依頼が出た。
- * @param {Kind} kind 種類
+ * **その依頼を、その日のうちに終えられるか**（V-G02-5 の表）。
+ * @param {Ask4} a 依頼
  * @param {Life4} s 書類
  * @param {World4} world 島の様子
- * @return {boolean} 出してよいか
+ * @param {number} now いま
+ * @return {boolean} 終えられれば true
  */
-export function kindOk(kind: Kind, s: Life4, world: World4): boolean {
-  const h = s.hobbies ?? {};
-  const [lo, hi] = rangeOf(kind);
-  if (kind.type === "gather" && lo > spotsOf(kind.target)) return false;
-  if (taskMin(kind, lo) > K["K-07"].maxMin) return false;
-  switch (kind.type) {
+export function canDo4(a: Ask4, s: Life4, world: World4, now: number): boolean {
+  const id = a.on.slice(2);
+  switch (a.type) {
   case "gather":
-    return true;
+    return foodOf(a.on) !== null;
   case "trip":
-    return !!h.travel;
-  case "cook":
-    return !!h.cook && Array.isArray(s.recipes) && s.recipes.length > 0;
-  case "dine":
-    return canDine4(s, world.island);
-  case "photo":
-    return canShoot4(s, world);
-  case "edit":
-    return canDine4(s, world.island) || canShoot4(s, world) ||
-      ((!!h.gourmet || !!h.photo) && mediaOf(s) >= hi);
-  default:
-    return !!h.pet && Array.isArray(s.pets) && s.pets.length > 0;
+    return tripBy4(s, id, world.tripSlots ?? 1, now, dayEnd4(now));
+  case "cook": {
+    /* 島で採れない材料（旅先の食材）だけは、いま手元に在ること */
+    const r = s.recipes?.includes(id) ? recipe4(id) : null;
+    return !!s.hobbies?.cook && !!r && Object.entries(r.uses).every(([f, n]) =>
+      foodOf(`m:${f}`) !== null || itemCount4(s, world.island, `m:${f}`) >= n);
   }
+  case "dine":
+    return seatDishes(s, world, now).includes(a.on);
+  case "photo":
+    return !!s.hobbies?.photo &&
+      landmarkPool4(world, photoLevel(s), unveiledOf4(s, world))
+        .some((x) => x.m.plot.id === id);
+  case "edit":
+    return editBy4(s, a.on, world, now, dayEnd4(now));
+  default:
+    return !!a.care && careOpen4(s, id, a.care, world.island, now);
+  }
+}
+
+/**
+ * いま席に出ている料理（重ねない）。
+ * @param {Life4} s 書類
+ * @param {World4} world 島の様子
+ * @param {number} now いま
+ * @return {string[]} `o:<お店の料理>`
+ */
+function seatDishes(s: Life4, world: World4, now: number): string[] {
+  if (!s.hobbies?.gourmet) return [];
+  return [...new Set(streetsOf4(world.island)
+    .flatMap((st) => seatsNow4(s, world.island, s.uid, st, now))
+    .flatMap((d) => d ? [`o:${d.id}`] : []))];
+}
+
+/**
+ * 種類ごとの、対象の全部（出してよいかは見ない）。
+ * @param {AskKind4} kind 種類
+ * @param {Life4} s 書類
+ * @param {World4} world 島の様子
+ * @param {number} now いま
+ * @return {Ask4[]} 依頼
+ */
+function everyAsk(
+  kind: AskKind4,
+  s: Life4,
+  world: World4,
+  now: number,
+): Ask4[] {
+  const on = (type: DailyType, keys: readonly string[]): Ask4[] =>
+    keys.map((key) => ({type, on: key}));
+  switch (kind) {
+  case "pick":
+  case "shake":
+    return GATHER_FOODS[kind]
+      .map((f) => ({type: "gather", on: `m:${f.food}`, verb: f.verb}));
+  case "trip":
+    return on(kind, CITIES4.map((c) => `t:${c.id}`));
+  case "cook":
+    return on(kind, (s.recipes ?? []).map((id) => `d:${id}`));
+  case "dine":
+    return on(kind, seatDishes(s, world, now));
+  case "photo":
+    return on(kind, landmarks4().map((m) => `l:${m.plot.id}`));
+  case "edit":
+    return on(kind, mediaFrom4(s));
+  default:
+    return (s.pets ?? []).flatMap((id) =>
+      CARES4.map((care) => ({type: kind, on: `p:${id}`, care})));
+  }
+}
+
+/**
+ * **種類ごとの、いま出してよい依頼**（空なら、その種類は出さない）。
+ * @param {AskKind4} kind 種類
+ * @param {Life4} s 書類
+ * @param {World4} world 島の様子
+ * @param {number} now いま
+ * @return {Ask4[]} 依頼
+ */
+export function asksOf4(
+  kind: AskKind4,
+  s: Life4,
+  world: World4,
+  now: number,
+): Ask4[] {
+  return everyAsk(kind, s, world, now).filter((a) => canDo4(a, s, world, now));
+}
+
+/** 導入クエストの手順 → 名指しする依頼の種類（遊びでない手順は無い） */
+const STEP_KIND4: Readonly<Record<string, AskKind4>> = {
+  pick: "pick", shake: "shake", dispatch: "trip", dispatch2: "trip",
+  trip2city: "trip", receiveTrip: "trip", cook: "cook", cook2: "cook",
+  enqueue: "edit", receiveEdit: "edit", petCare: "pet",
+};
+
+/** 手順の対象（売る・食べるは、デイリーには無い種類） */
+export type StepAsk4 = Ask4 | {type: "sell" | "eat"; on: string};
+
+/** 手持ちを使う手順 → 使える品の鍵 */
+const STEP_HELD4: Readonly<Record<string, RegExp>> = {
+  sellShop: /^[mdvf]:/, sellMedia: /^[vf]:/, eat: /^d:/,
+};
+
+/**
+ * **導入クエストのいまの手順で、名指しする対象**（物語の「料理を10回」も、いま作れる料理の名前で出す。
+ * 決定の記録 0126）。デイリーと同じ候補（`asksOf4`）から選ぶ。料理は、作った回数の少ないものを先に。
+ * 売る・食べるは、手持ちのいちばん多い品。
+ * @param {Life4} s 書類
+ * @param {World4} world 島の様子
+ * @param {number} now いま
+ * @param {string} ev 手順の `ev`（K-77）
+ * @return {StepAsk4 | null} 対象（対象の無い手順・いま何もできない手順は null）
+ */
+export function introAsk4(
+  s: Life4,
+  world: World4,
+  now: number,
+  ev: string,
+): StepAsk4 | null {
+  const held = STEP_HELD4[ev];
+  if (held) {
+    const [top] = bagEntries4(s, world.island)
+      .filter(([k]) => held.test(k)).sort((a, b) => b[1] - a[1]);
+    if (!top) return null;
+    if (ev === "eat") {
+      return {type: "eat", on: top[0].split(":").slice(0, 2).join(":")};
+    }
+    return {type: "sell", on: ev === "sellMedia" ? sourceOf4(top[0]) : top[0]};
+  }
+  const c = condOf(ev);
+  const first = chosenOf(s) === "gourmet";
+  const kind = c.kind === "count" ? (c.hobby === "cook" ? "cook" : undefined) :
+    ev === "media1" ? (first ? "dine" : "photo") :
+      ev === "media2" ? (first ? "photo" : "dine") : STEP_KIND4[ev];
+  if (!kind) return null;
+  const made = (a: Ask4) => Number(s.cooked?.[a.on.slice(2)]) || 0;
+  const away = Object.values(s.trips ?? {}).map((t) => `t:${t.city}`);
+  const all = asksOf4(kind, s, world, now).filter((a) =>
+    ev === "cook2" ? a.on !== `d:${starterRecipe()?.id}` :
+      ev === "trip2city" ? s.decks?.[a.on.slice(2)] === undefined :
+        ev !== "receiveTrip" || !away.length || away.includes(a.on));
+  if (kind === "cook") all.sort((a, b) => made(a) - made(b));
+  return all[0] ?? null;
 }
 
 /* ------------------------------------------------------- 作る */
 
 /** その日のデイリー（表1-8） */
-export type Daily4 = {day: string; at: number; tasks: DailyTask4[]};
+export type Daily4 = NonNullable<Life4["daily"]>;
+
+/** 作る依頼は、対象を必ず持つ */
+type NewTask4 = DailyTask4 & {target: string};
+
+/**
+ * 出せる種類を、日と人の乱数で混ぜて並べ、種類ごとに対象を1つ決める。
+ * @param {object} o 書類・島・いま・乱数・出してよい種類
+ * @return {Ask4[]} 依頼（先に出す順。1種類に1件）
+ */
+function lineUp(o: {
+  s: Life4; world: World4; now: number; r: () => number;
+  kinds: readonly AskKind4[];
+}): Ask4[] {
+  const {s, world, now, r} = o;
+  const day = Date.parse(day4(now));
+  const seen = new Map<string, number>();
+  for (const x of s.daily?.recent ?? []) {
+    const ago = (day - Date.parse(x.day)) / 86_400_000;
+    seen.set(x.on, Math.min(ago, seen.get(x.on) ?? Infinity));
+  }
+  const ago = (a: Ask4) => seen.get(targetOf4(a)) ?? Infinity;
+  const rows = o.kinds.map((kind) => asksOf4(kind, s, world, now))
+    .filter((all) => all.length > 0);
+  for (let i = rows.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [rows[i], rows[j]] = [rows[j], rows[i]];
+  }
+  /* きのう（と、きょう）と同じ対象しか無い種類は後ろ */
+  const stale = (all: Ask4[]) => all.every((a) => ago(a) <= 1) ? 1 : 0;
+  rows.sort((a, b) => stale(a) - stale(b));
+  return rows.map((all) => {
+    const oldest = Math.max(...all.map(ago));
+    const fresh = all.filter((a) => ago(a) > REST_DAYS);
+    const from = fresh.length ? fresh : all.filter((a) => ago(a) === oldest);
+    return from[Math.floor(r() * from.length)];
+  });
+}
+
+/**
+ * 依頼を、書類の1件にする（量は K-07 の幅から。採集は、その食材が同時に出る場所の数まで）。
+ * @param {Ask4} a 依頼
+ * @param {string} id 番号
+ * @param {Function} r 乱数
+ * @return {NewTask4} 1件
+ */
+function taskOf(a: Ask4, id: string, r: () => number): NewTask4 {
+  const [lo, hi] = K["K-07"].types[a.type];
+  const top = a.type === "gather" ?
+    Math.min(hi, outOf4(kindOf4(a) as PointKind, a.on.slice(2))) : hi;
+  const need = lo + Math.floor(r() * (Math.max(lo, top) - lo + 1));
+  return {id, type: a.type, target: targetOf4(a), need, n: 0, done: null,
+    op: null};
+}
+
+/**
+ * 出した対象を控えに足す（新しい順）。
+ * @param {Daily4 | undefined} d 前のデイリー
+ * @param {NewTask4[]} tasks 出した依頼
+ * @param {string} day 日
+ * @return {Array<{on: string, day: string}>} 控え
+ */
+function noteRecent(
+  d: Daily4 | undefined,
+  tasks: readonly NewTask4[],
+  day: string,
+): {on: string; day: string}[] {
+  return [...tasks.map((t) => ({on: t.target, day})), ...(d?.recent ?? [])]
+    .slice(0, RECENT_MAX);
+}
 
 /**
  * **その日のデイリーを作る**（決定的。同じ日・同じ人・同じ状態なら同じ中身）。
@@ -211,53 +363,9 @@ export function makeDaily(
 ): Daily4 {
   const day = day4(now);
   const r = rng(seedOf(`${day}:${uid}`));
-  const D = K["K-07"];
-  const pool = KINDS.filter((k) => kindOk(k, s, world)).slice();
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(r() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  /* K-05 件。出せる種類の数がそれより少ない日は、種類の数まで（同じ種類を重ねない。V-G02-8） */
-  const count = Math.min(Math.max(0, Math.floor(K["K-05"])), pool.length);
-  const picks: Kind[] = pool.slice(0, count);
-  const rows = picks.map((kind) => {
-    const [lo, hi] = rangeOf(kind);
-    let need = lo + Math.floor(r() * (hi - lo + 1));
-    while (need > lo && taskMin(kind, need) > D.maxMin) need -= 1;
-    return {kind, need};
-  });
-  const total = () => rows.reduce((a, x) => a + taskMin(x.kind, x.need), 0);
-  const same = (a: Kind, b: Kind) => a.type === b.type && a.target === b.target;
-  for (let guard = 0; total() > D.totalMaxMin && rows.length && guard < 1000;
-    guard++) {
-    const longest = rows.reduce((a, x) =>
-      taskMin(x.kind, x.need) > taskMin(a.kind, a.need) ? x : a);
-    const [lo] = rangeOf(longest.kind);
-    if (longest.need > lo) {
-      longest.need -= 1;
-      continue;
-    }
-    /* 縮めきった依頼は、まだ出していない基本採集の種類に替え、無ければ外す（同じ種類を重ねない） */
-    const spare = longest.kind.type === "gather" ? undefined :
-      KINDS.find((k) => k.type === "gather" && kindOk(k, s, world) &&
-        !rows.some((x) => same(x.kind, k)));
-    if (spare) {
-      longest.kind = spare;
-      longest.need = rangeOf(spare)[0];
-    } else {
-      rows.splice(rows.indexOf(longest), 1);
-    }
-  }
-  const tasks: DailyTask4[] = rows.map((x, i) => ({
-    id: `${day}-${i}`,
-    type: x.kind.type,
-    target: x.kind.target,
-    need: x.need,
-    n: 0,
-    done: null,
-    op: null,
-  }));
-  return {day, at: now, tasks};
+  const tasks = lineUp({s, world, now, r, kinds: ASK_KINDS4})
+    .slice(0, K["K-05"]).map((a, i) => taskOf(a, `${day}-${i}`, r));
+  return {day, at: now, tasks, recent: noteRecent(s.daily, tasks, day)};
 }
 
 /**
@@ -280,6 +388,75 @@ export function ensureDaily(
 }
 
 /**
+ * **達成できなくなった依頼を替える**（V-G02-9。読み出しのときだけ呼ぶ。操作の頭で替えると、押した操作と行き違う）。
+ * 替えるのは、1つも進んでいない依頼だけ。まだ出していない種類か、同じ種類の別の対象の1件にする。候補が無ければ
+ * そのまま残す。前の章の島を訪ねているあいだは替えない（帰れば終えられる。行き来で引き直せないように）。
+ * @param {Life4} s 書類（書き換える）
+ * @param {World4} world 島の様子
+ * @param {string} uid 本人
+ * @param {number} now いま
+ */
+export function swapDaily4(
+  s: Life4,
+  world: World4,
+  uid: string,
+  now: number,
+): void {
+  const d = s.daily;
+  if (!d || d.day !== day4(now) || s.away) return;
+  let next = d.tasks.length;
+  for (const t of d.tasks) {
+    next = Math.max(next, Number(t.id.slice(d.day.length + 1)) + 1 || 0);
+  }
+  d.tasks.forEach((t, i) => {
+    const a = askOf4(t);
+    if (!a || t.n > 0 || t.done !== null || canDo4(a, s, world, now)) return;
+    const used = d.tasks.filter((x) => x !== d.tasks[i])
+      .map((x) => askKindOf(x));
+    const id = `${d.day}-${next}`;
+    const r = rng(seedOf(`${id}:${uid}`));
+    const [b] = lineUp({s, world, now, r,
+      kinds: ASK_KINDS4.filter((k) => !used.includes(k))});
+    if (!b) return;
+    const row = taskOf(b, id, r);
+    d.tasks[i] = row;
+    d.recent = noteRecent(d, [row], d.day);
+    next += 1;
+  });
+}
+
+/**
+ * 書類の1件の種類（種類だけの古い依頼も読む）。
+ * @param {DailyTask4} t 1件
+ * @return {string} 種類
+ */
+export function askKindOf(t: Pick<DailyTask4, "type" | "target">): string {
+  const a = askOf4(t);
+  return a ? kindOf4(a) : t.type === "gather" ? t.target ?? "pick" : t.type;
+}
+
+/* ------------------------------------------------------- 数える */
+
+/**
+ * その行動が、その依頼の進みになるか（種類と対象の両方が合うとき。V-G02-4）。
+ *
+ * 種類だけの古い依頼（`target` が null・`pick`・`shake`）は、種類だけで数える。切り替えの日に、もう出ている依頼を
+ * 無効にしないため。**消す条件: 名指しの依頼を本番に出した翌日の日本時間0時を過ぎたら**（V-F01-6）。
+ * @param {DailyTask4} t 依頼
+ * @param {Deed4} d 数える行動
+ * @return {boolean} 進むなら true
+ */
+export function hitTask4(
+  t: Pick<DailyTask4, "type" | "target">,
+  d: Deed4,
+): boolean {
+  if (t.type !== DEED4[d.kind].daily) return false;
+  const a = askOf4(t);
+  if (a) return a.on === d.on && (a.care ?? null) === (d.care ?? null);
+  return (t.target ?? null) === (d.spot ?? null);
+}
+
+/**
  * 数える行動を1つ、今日のデイリーの進みに数える（条件に合う、まだ終えていない依頼の並びの上の
  * 1件だけ）。その行動で終えた依頼を返す（報酬は呼ぶ側が同じ取引で付ける）。
  * @param {Life4} s 書類（書き換える）
@@ -295,12 +472,24 @@ export function dailyHit(
   now: number,
 ): DailyTask4 | null {
   if (!s.daily || s.daily.day !== day4(now)) return null;
-  const t = s.daily.tasks.find((x) => x.done === null &&
-    x.type === DEED4[d.kind].daily && (x.target ?? null) === (d.spot ?? null));
+  const t = s.daily.tasks.find((x) => x.done === null && hitTask4(x, d));
   if (!t) return null;
   t.n = Math.min(t.need, t.n + 1);
   if (t.n < t.need) return null;
   t.done = now;
   t.op = op;
   return t;
+}
+
+/**
+ * **いま望む名所**（まだ終えていない撮影の依頼。V-G02-9）。撮影の側はこの値だけを受け取り、デイリーを知らない。
+ * 食事は、いま席に出ている料理からだけ選ぶので要らない。
+ * @param {Life4} s 書類
+ * @param {number} now いま
+ * @return {string | null} `l:<名所>`
+ */
+export function wishOf4(s: Life4, now: number): string | null {
+  if (!s.daily || s.daily.day !== day4(now)) return null;
+  const t = s.daily.tasks.find((x) => x.type === "photo" && x.done === null);
+  return t ? askOf4(t)?.on ?? null : null;
 }

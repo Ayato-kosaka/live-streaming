@@ -208,18 +208,6 @@ export function landmarkPool4(
       (1 + L.newerWeightBonus * m.order)}));
 }
 
-/**
- * **名所を撮れるか**（名所写真家が開いていて、撮る対象の候補が1つでもある。`photoView` の `pool` と同じ式）。
- * デイリーの撮影を出してよいか（V-G02-5）がこれを読む。
- * @param {Life4} s 書類
- * @param {World4} world 島の様子
- * @return {boolean} 撮れれば true
- */
-export function canShoot4(s: Life4, world: World4): boolean {
-  return !!s.hobbies?.photo &&
-    landmarkPool4(world, photoLevel(s), unveiledOf4(s, world)).length > 0;
-}
-
 /** 影の大きさ（撮っているあいだに見せる手がかり。正体は見せない。V-C06-2） */
 const SIZE: Readonly<Record<Rarity4, number>> = {
   common: 1, uncommon: 2, rare: 3,
@@ -480,6 +468,7 @@ function shotsOf(s: Life4, island: string): Record<string, number> {
  * @param {number} now いま
  * @param {number} seed サーバーの種（対象と通り道を決める。画面に返さない）
  * @param {string} op 操作の番号（1回の番号にする）
+ * @param {string | null} wish 望む名所（`l:<名所>`。撮れる名所なら、引かずにそれを撮る。V-G02-9）
  * @return {{play: Play4, resumed: boolean} | {why: string}} 1回か、断る理由
  */
 export function startPhoto(
@@ -488,6 +477,7 @@ export function startPhoto(
   now: number,
   seed: number,
   op: string,
+  wish: string | null = null,
 ): {play: Play4; resumed: boolean} | {why: string} {
   if (!s.play?.photo && !builtOf(world).length) return {why: "no-landmark"};
   return beginPaid(s, "photo", "photo", now, () => {
@@ -500,7 +490,8 @@ export function startPhoto(
       return {why: "no-chance"};
     }
     const r = rng(seed >>> 0);
-    const m = pool[pickIndex(pool.map((x) => x.w), r())].m;
+    const drawn = pool[pickIndex(pool.map((x) => x.w), r())];
+    const {m} = pool.find((x) => `l:${x.m.plot.id}` === wish) ?? drawn;
     const cam = makeCam(r, lv);
     /* なにこれオーディオガイド（V-D04-3）が効いていれば、機会は減らない */
     let chance = "guide";

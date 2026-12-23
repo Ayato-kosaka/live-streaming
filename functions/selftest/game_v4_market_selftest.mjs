@@ -625,8 +625,8 @@ add("MK-10 買った品は図鑑・最高品質・経験値・導入クエスト
   buyer.stamina = {v: 0, at: T0};
   /* その日のデイリーを置く（買うで進まないことを見る） */
   buyer.daily = {day: env.day.day4(T0), at: T0, tasks: [
-    {id: "d1", type: "cook", target: null, need: 1, n: 0, done: null},
-    {id: "d2", type: "sellShop", target: null, need: 1, n: 0, done: null},
+    {id: "d1", type: "cook", target: dish.slice(0, dish.lastIndexOf(":")), need: 1, n: 0, done: null},
+    {id: "d2", type: "sellShop", target: dish, need: 1, n: 0, done: null},
   ]};
   const seller = life(env, SELLER, {bag: {[dish]: 3, [media]: 2, [photo]: 2}});
   seller.stamina = {v: 0, at: T0};

@@ -609,7 +609,7 @@ add("GM-9 美食家の経験値は食事を終えたときだけ K-38（星で�
   const c = ctx();
   const s0 = quiet(env, c);
   s0.daily = {day: env.day.day4(c.now), at: c.now, tasks: [
-    {id: "t0", type: "dine", target: null, need: 1, n: 0, done: null, op: null}]};
+    {id: "t0", type: "dine", target: `o:${planIn(act(env, s0, enterBody(firstFree(view(env, s0, c))), c).s).dish}`, need: 1, n: 0, done: null, op: null}]};
   const e = act(env, s0, enterBody(firstFree(view(env, s0, c))), c);
   need(e.ok && same(e.s.xp, s0.xp) && e.s.daily.tasks[0].n === 0, "入っただけで経験値・デイリーが動いた");
   const s1 = answerAll(env, e.s, c, "right");

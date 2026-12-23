@@ -17,11 +17,12 @@
  * 画面とサーバーを知らない純粋な関数だけを置く。
  */
 
-import {type PointKind} from "./cooldown";
-import {type DailyType} from "./daily";
+/* 形だけの読み込みは `import type`（`{type …}` だと、試算の道具が TS をそのまま読むときに輪になる） */
+import type {PointKind} from "./cooldown";
+import type {DailyType} from "./daily";
 import {K} from "./k.gen";
-import {type Care4} from "./pet";
-import {type Count4} from "./shape";
+import type {Care4} from "./pet";
+import type {Count4} from "./shape";
 
 /** 動画・写真の元になった、お店の料理か名所 */
 export type Source4 = `o:${string}` | `l:${string}`;

@@ -518,6 +518,35 @@ export type PetView4 = {
 };
 
 /**
+ * **いま、その世話ができるか**（デイリーの世話の依頼。V-G02-5）。ご飯は、あげられる皿が手元に在り、満腹度に
+ * 空きがあるとき。ほかは、間が空いていて、元気が足りるとき。
+ * @param {Life4} s 書類
+ * @param {string} id ペット
+ * @param {Care4} kind 世話
+ * @param {string} island 章の島
+ * @param {number} now いま
+ * @return {boolean} できるなら true
+ */
+export function careOpen4(
+  s: Life4,
+  id: string,
+  kind: Care4,
+  island: string,
+  now: number,
+): boolean {
+  if (!s.hobbies?.pet || !hasPet(s, id)) return false;
+  const p = s.petState?.[id];
+  if (!isTimedCare(kind)) {
+    return feedRoom(fullNow(p, now)) &&
+      bagEntries4(s, island).some(([key]) => feedable(s, key));
+  }
+  const rule = energyRule();
+  return slotWait(p?.care?.[kind], recoverMs("care", kind), now) <= 0 &&
+    meterRead({v: p?.energy, at: p?.energyAt}, rule, now).v >=
+      energyCost(kind);
+}
+
+/**
  * ご飯にできる皿か（印と図鑑）。
  * @param {Life4} s 書類
  * @param {string} key 皿の鍵

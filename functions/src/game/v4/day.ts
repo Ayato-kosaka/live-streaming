@@ -26,6 +26,16 @@ export function day4(now: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/**
+ * ゲームの日が替わる時刻（いまの日の終わり。epoch ms）。
+ * @param {number} now いま
+ * @return {number} 時刻
+ */
+export function dayEnd4(now: number): number {
+  const shift = JST_MS - K["K-76"].hourJst * 3_600_000;
+  return (Math.floor((now + shift) / 86_400_000) + 1) * 86_400_000 - shift;
+}
+
 /** 日ごとの数え（`playDay`・`stall` の頭の形） */
 export type DayCount = {day: string; n: number};
 

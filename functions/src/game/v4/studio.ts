@@ -32,6 +32,7 @@
 import {addItem4, bagEntries4, itemCount4, takeItem4} from "./bag";
 import {mediaRef4, type MediaRef4} from "./bookview";
 import {day4} from "./day";
+import {sourceOf4} from "./did";
 import {editMs4, gourmetLevel} from "./gourmet";
 import {K} from "./k.gen";
 import {type World4} from "./level";
@@ -102,6 +103,51 @@ export function lanesOf(world: World4): number {
 export function isMediaKey4(key: string): boolean {
   const m = /^[vf]:[a-z0-9-]{1,60}:(\d{1,2})$/.exec(key);
   return !!m && isStar(Number(m[1]));
+}
+
+/**
+ * **その料理か名所の素材を、`end` までに仕上げて受け取れるか**（デイリーの編集の依頼。V-G02-5）。編集所に入れて
+ * あるか、手元に在っていま入れた素材を、書類の写しで `end` の直前まで進めて見る（本物と同じ `settleEdit`）。
+ * @param {Life4} s 書類
+ * @param {string} from 元の鍵（`o:<お店の料理>`・`l:<名所>`）
+ * @param {World4} world 島の様子
+ * @param {number} now いま
+ * @param {number} end 時刻
+ * @return {boolean} 受け取れれば true
+ */
+export function editBy4(
+  s: Life4,
+  from: string,
+  world: World4,
+  now: number,
+  end: number,
+): boolean {
+  if (!s.hobbies?.gourmet && !s.hobbies?.photo) return false;
+  const lanes = lanesOf(world);
+  const done = (t: Life4) => {
+    settleEdit(t, lanes, end - 1);
+    return editOf(t).done.some((x) => sourceOf4(x.key) === from);
+  };
+  const copy = () => JSON.parse(JSON.stringify(s)) as Life4;
+  if (done(copy())) return true;
+  const key = bagEntries4(s, s.island)
+    .map(([k]) => k).find((k) => isMediaKey4(k) && sourceOf4(k) === from);
+  if (!key) return false;
+  const t = copy();
+  return !("why" in addEdit(t, [[key, 1]], lanes, now)) && done(t);
+}
+
+/**
+ * 手元と編集所に在る素材の、元の料理と名所（重ねない）。
+ * @param {Life4} s 書類
+ * @return {string[]} 元の鍵
+ */
+export function mediaFrom4(s: Life4): string[] {
+  const e = editOf(s);
+  const keys = [...bagEntries4(s, s.island).map(([k]) => k),
+    ...e.done.map((x) => x.key), ...busyLanes(e).map(([, l]) => l.key),
+    ...e.queue.map((x) => x.key)];
+  return [...new Set(keys.filter(isMediaKey4).map(sourceOf4))];
 }
 
 /**

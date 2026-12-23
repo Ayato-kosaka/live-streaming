@@ -223,6 +223,11 @@ export type Play4 = {
 export type DailyTask4 = {
   id: string;
   type: string;
+  /**
+   * 対象の鍵（`m:tomato`・`t:skopje`・`d:…`・`o:…`・`l:…`。ペットは
+   * `p:<子>:<世話>`）。2026-12-23 より前に作った依頼だけ、種類の別（`pick`・
+   * `shake`）か null（決定の記録 0126。`daily.ts` の `hitTask4` が読む）
+   */
   target: string | null;
   need: number;
   n: number;
@@ -312,7 +317,13 @@ export type Life4 = {
    * 章の島（`serve.ts` の `awayWorld4`。表8-10 で足した欄）
    */
   away?: string;
-  daily?: {day: string; at: number; tasks: DailyTask4[]};
+  daily?: {
+    day: string;
+    at: number;
+    tasks: DailyTask4[];
+    /** 出した対象と、出した日（新しい順。同じ対象を続けて出さない。V-G02-6。`daily.ts`） */
+    recent?: {on: string; day: string}[];
+  };
   /** 美食家で、料理ごとに直近に解いた問題（古い順。K-36 の `avoidRecent` 件まで。段6で足した欄） */
   quizRecent?: Record<string, string[]>;
   playDay?: {day: string; n: number};

@@ -453,10 +453,11 @@ add("GA-4 出るのは料理に使う基本の食材だけで、星を持たな�
 add("GA-5 採集は趣味の経験値を生まず、導入クエストとデイリーの「素材の採集」に数える（V-D01-6）", (env) => {
   const c = ctx();
   const s0 = quiet(env, c);
-  s0.daily = {day: env.day.day4(c.now), at: c.now, tasks: [
-    {id: "t0", type: "gather", target: "pick", need: 2, n: 0, done: null, op: null},
-    {id: "t1", type: "gather", target: "shake", need: 1, n: 0, done: null, op: null}]};
   const g = view(env, s0, c);
+  const food = (kind) => `m:${g.points.find((p) => p.kind === kind).food}`;
+  s0.daily = {day: env.day.day4(c.now), at: c.now, tasks: [
+    {id: "t0", type: "gather", target: food("pick"), need: 2, n: 0, done: null, op: null},
+    {id: "t1", type: "gather", target: food("shake"), need: 1, n: 0, done: null, op: null}]};
   const a = act(env, s0, gather(g.points.find((p) => p.kind === "pick")), c);
   need(a.ok && a.s.daily.tasks[0].n === 1 && a.s.intro.done.pick !== undefined,
     "拾うがデイリー・導入クエストに数えられない");
@@ -1142,7 +1143,7 @@ const breaks = {
       "if (Number.isInteger(v) && !used.has(v)) {"),
     red: ["GA-9"]},
   "sim-share": {why: "同時に出るポイントを、場所の全部にする（K-08 の割合を見ない）",
-    patches: B("game/v4/gather", "return (0, daily_1.spotsOf)(kind);", "return spotCount(kind);"),
+    patches: B("game/v4/gather", "return Math.max(1, Math.round(spotCount(kind) * k_gen_1.K[\"K-08\"].activeShare));", "return spotCount(kind);"),
     red: ["GA-3", "SIM-1", "GA-9", "GA-10"]},
 };
 

@@ -40,7 +40,8 @@ import {level4} from "./catalog";
 import {giveStarter} from "./cook";
 import {staminaMax} from "./cooldown";
 import {questGains4, tallyOf4, type Tally4} from "./coop";
-import {dailyHit, ensureDaily} from "./daily";
+import {askKindOf, askOf4, dailyHit, ensureDaily, introAsk4, swapDaily4}
+  from "./daily";
 import {day4} from "./day";
 import {deedOf4, deedsOf4, type Did4} from "./did";
 import {hobbyLadder4, hobbyXp4} from "./hobbyview";
@@ -586,7 +587,8 @@ function stamp(s: Life4, now: number): void {
 }
 
 /**
- * **読み出し（`me`）の取引。** その日の最初なら作ったデイリーを書く。変わらなければ書かない。
+ * **読み出し（`me`）の取引。** その日の最初なら作ったデイリーを書く。達成できなくなった依頼は、ここでだけ
+ * 替える（V-G02-9）。変わらなければ書かない。
  * @param {Json | null} raw 書類の中身
  * @param {Ctx4} c 文脈
  * @param {Reg4} reg 並び
@@ -595,6 +597,7 @@ function stamp(s: Life4, now: number): void {
 export function me4(raw: Json | null, c: Ctx4, reg: Reg4): Out4 {
   const s = prepare(raw, c, reg);
   if (!s) return {kind: "maintenance"};
+  swapDaily4(s, c.world, c.uid, c.now);
   const write = changed(s, raw);
   if (write) stamp(s, c.now);
   return {kind: "done", s, write, ok: true, puts: []};
@@ -722,14 +725,18 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
         stage: next.stage,
         reachable: next.stage <= stageOf(lv),
         ...stepProgress(s, next),
+        /* 名指しする対象（画面で候補を組み直さない。遊びでない手順は null） */
+        ask: introAsk4(s, c.world, c.now, next.ev),
       } : null,
     },
     daily: {
       day: today,
       reward: K["K-06"],
       tasks: (daily?.tasks ?? []).map((t) => ({
-        id: t.id, type: t.type, target: t.target, need: t.need, n: t.n,
-        done: t.done !== null,
+        id: t.id, type: t.type, need: t.need, n: t.n, done: t.done !== null,
+        /* 前の画面が読む種類の別（`pick`・`shake`。ほかは null）。いまの画面は `on` を読む */
+        target: t.type === "gather" ? askKindOf(t) : null,
+        ...askOf4(t),
       })),
     },
   };

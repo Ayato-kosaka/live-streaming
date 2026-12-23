@@ -238,6 +238,35 @@ export function freeSlot(s: Life4, slots: number): string | null {
   return null;
 }
 
+/**
+ * **その街の荷物を、`end` までに受け取れるか**（デイリーの旅の依頼。V-G02-5）: もう向かっている（帰っている）
+ * 旅の荷物が届くか、空いた旅枠からいま出て、届いている乗り物のどれかで間に合うか。
+ * @param {Life4} s 書類
+ * @param {string} id 都市
+ * @param {number} slots 旅枠の数
+ * @param {number} now いま
+ * @param {number} end 時刻
+ * @return {boolean} 受け取れれば true
+ */
+export function tripBy4(
+  s: Life4,
+  id: string,
+  slots: number,
+  now: number,
+  end: number,
+): boolean {
+  if (!s.hobbies?.travel) return false;
+  const trips = Object.values(isObj(s.trips) ? s.trips : {});
+  if (trips.some((t) => isObj(t) && t.city === id && t.endsAt < end)) {
+    return true;
+  }
+  const i = CITIES4.findIndex((c) => c.id === id);
+  const lv = hobbyLevel4(s, "travel");
+  return i >= 0 && cityOwned4(s, id) && lv >= cityLevel(i) &&
+    freeSlot(s, slots) !== null &&
+    RIDES4.some((r) => lv >= rideLevel(r) && now + tripMs4(s, r) < end);
+}
+
 /* ======================================================= 山札 */
 
 /**

@@ -334,21 +334,6 @@ export function freshDishes4(s: Life4): Set<string> {
 }
 
 /**
- * **飲食店で食べられるか**（美食家が開いていて、いまの習熟度で席に出る料理を1つでも持っている。席が準備中でも、待てば
- * 空く）。デイリーの外食を出してよいか（V-G02-5）がこれを読む。
- * @param {Life4} s 書類
- * @param {string} island 章の島
- * @return {boolean} 食べられれば true
- */
-export function canDine4(s: Life4, island: string): boolean {
-  if (!s.hobbies?.gourmet) return false;
-  const lv = gourmetLevel(s);
-  const owned = ownedDishes4(s);
-  return streetsOf4(island).some((st) =>
-    poolOf(st, lv, QUIZ_DISHES4, QUIZ_STOCK4, owned).length > 0);
-}
-
-/**
  * 重みで1つ選ぶ（試算の `pick` と同じ: 0 以上 1 未満の x を重みの合計に掛け、並びの頭から引いていく）。
  * @param {number[]} ws 重み
  * @param {number} x 0 以上 1 未満

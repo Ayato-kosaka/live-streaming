@@ -36,6 +36,7 @@ import {
   runAll,
   ownAll,
 } from "./game_harness.mjs";
+import * as play from "./game_v4_play.mjs";
 
 build();
 
@@ -185,126 +186,28 @@ function life(env, c = ctx(env)) {
 
 /* ---------------------------------------------------------- 各段の操作 */
 
-/**
- * クッキング: はじめのレシピをコンロ1で作る。`taps` は合図ごとの押し方（ずれの ms か、押さない null）。
- * @param {object} env 一式
- * @param {object} s 書類
- * @param {Array<number | null>} taps 押し方
- * @return {object} 受け取る操作の結果
- */
-function cookOnce(env, s, taps) {
-  const c = ctx(env);
-  const start = act(env, s, {type: "cook.start", stove: 1, recipe: env.ck.starterRecipe().id}, c);
-  need(start.ok, `調理を始められない（${start.why}）`);
-  let cur = start.s;
-  let p = start.got.cook.play;
-  let now = c.now;
-  for (let j = 0; j < 40 && !p.done && p.next; j++) {
-    const tap = taps[Math.min(j, taps.length - 1)];
-    const i = p.next.i;
-    now += Math.max(0, p.next.at - p.clock);
-    const sh = act(env, cur, {type: "cook.show", stove: 1, i}, {...c, now});
-    need(sh.ok, `合図 ${i} を出せない（${sh.why}）`);
-    now += 100;
-    const r = act(env, sh.s, {type: "cook.step", stove: 1, i, t: tap === null ? null : p.next.at + tap}, {...c, now});
-    need(r.ok, `合図 ${i} を送れない（${r.why}）`);
-    cur = r.s;
-    p = r.got.cook.play;
-  }
-  if (!p.done) now += Math.max(0, p.durMs - p.clock);
-  return act(env, cur, {type: "cook.end", stove: 1}, {...c, now});
-}
-
-/**
- * 旅歩き: ティラナへ徒歩で出し、`after` ms あとに受け取る。
- * @param {object} env 一式
- * @param {object} s 書類
- * @param {number} after 出してから受け取るまで
- * @return {object} `{go, take}`
- */
-function tripOnce(env, s, after) {
-  const go = act(env, s, {type: "trip.go", city: "tirana", ride: "walk"});
-  need(go.ok, `旅に出せない（${go.why}）`);
-  const take = act(env, go.s, {type: "trip.take", slot: go.got.sent.slot}, ctx(env, {now: T0 + after}));
-  return {go, take};
-}
-
-/**
- * 美食家: 1軒目の通りの1席に入り、`answers` 問だけ答えて食べ終える。
- * @param {object} env 一式
- * @param {object} s 書類
- * @param {number} answers 答える問の数
- * @return {object} `{enter, finish}`
- */
-function dineOnce(env, s, answers) {
-  const v = env.en.view4(s, ctx(env), env.reg).gourmet;
-  const enter = act(env, s, {type: "gourmet.enter", street: v.streets[0].id, seat: 0});
-  need(enter.ok, `入店できない（${enter.why}）`);
-  let cur = enter.s;
-  let now = T0;
-  for (let i = 0; i < answers; i++) {
-    now += 5000;
-    const a = act(env, cur, {type: "gourmet.answer", i, picked: [1]}, ctx(env, {now}));
-    need(a.ok, `答えられない（${a.why}）`);
-    cur = a.s;
-  }
-  const finish = act(env, cur, {type: "gourmet.finish"}, ctx(env, {now: now + 1000}));
-  return {enter, finish};
-}
-
-/**
- * 名所写真家: 撮影を始め、回ごとに星がいちばん高い（`best`）か低い時刻で押して、撮り終える。
- * @param {object} env 一式
- * @param {object} s 書類
- * @param {boolean} best 星の高い時刻で押すか
- * @return {object} 撮り終える操作の結果
- */
-function photoOnce(env, s, best) {
-  const start = act(env, s, {type: "photo.start"});
-  need(start.ok, `撮影を始められない（${start.why}）`);
-  let cur = start.s;
-  const at = cur.play.photo.startedAt;
-  const total = env.en.view4(cur, ctx(env), env.reg).photo.play.total;
-  let last = 0;
-  for (let i = 0; i < total; i++) {
-    let pick = null;
-    for (let t = last + 100; t < last + 20_000; t += 50) {
-      const r = act(env, cur, {type: "photo.shoot", i, t}, ctx(env, {now: at + t}));
-      if (!r.ok) continue;
-      const star = r.got.shot.star ?? 0;
-      if (!pick || (best ? star > pick.star : star < pick.star)) pick = {star, r, t};
-    }
-    need(pick, `回 ${i} を撮れない`);
-    cur = pick.r.s;
-    last = pick.t;
-  }
-  return act(env, cur, {type: "photo.finish"}, ctx(env, {now: at + last + 1000}));
-}
-
-/**
- * 基本採集: ポイント1つを採る。
- * @param {object} env 一式
- * @param {object} s 書類
- * @param {string} kind `pick`・`shake`
- * @return {object} 結果
- */
-const gatherOnce = (env, s, kind) => act(env, s, {type: "gather", point: env.gather.pointId(kind, 0)});
-
-/**
- * ショート編集所: 外食で得た動画素材1本を列に入れ、`after` ms あとに受け取る。
- * @param {object} env 一式
- * @param {object} s 書類（動画素材を持つ）
- * @param {number} after 入れてから受け取るまで
- * @return {object} `{add, take}`
- */
-function editOnce(env, s, after) {
+/** 本物の操作で遊ぶ手（`game_v4_play.mjs`）。時刻だけを渡して1操作ずつ通す */
+const hand = (env) => ({
+  act: (s, body, now = T0) => act(env, s, body, ctx(env, {now})),
+  view: (s, now = T0) => env.en.view4(s, ctx(env, {now}), env.reg),
+});
+/** クッキング: はじめのレシピをコンロ1で作る（`taps` は合図ごとの押し方。ずれの ms か、押さない null） */
+const cookOnce = (env, s, taps) => play.cook(hand(env), s, env.ck.starterRecipe().id, T0, taps);
+/** 旅歩き: ティラナへ徒歩で出し、`after` ms あとに受け取る */
+const tripOnce = (env, s, after) => play.trip(hand(env), s, {city: "tirana", ride: "walk"}, T0, after);
+/** 美食家: 1軒目の通りの1席に入り、`answers` 問だけ答えて食べ終える */
+const dineOnce = (env, s, answers) =>
+  play.dine(hand(env), s, {street: hand(env).view(s).gourmet.streets[0].id, seat: 0}, T0, answers);
+/** 名所写真家: 回ごとに星がいちばん高い（`best`）か低い時刻で押して、撮り終える */
+const photoOnce = (env, s, best) => play.photo(hand(env), s, T0, best);
+/** 基本採集: ポイント1つを採る */
+const gatherOnce = (env, s, kind) => hand(env).act(s, {type: "gather", point: env.gather.pointId(kind, 0)});
+/** ショート編集所: 外食で得た動画素材1本を列に入れ、`after` ms あとに受け取る */
+const editOnce = (env, s, after) => {
   const media = Object.keys(s.bag).find((k) => /^v:/.test(k));
   need(media, "動画素材が無い");
-  const add = act(env, s, {type: "edit.add", items: {[media]: 1}});
-  need(add.ok, `列に入れられない（${add.why}）`);
-  const take = act(env, add.s, {type: "edit.take"}, ctx(env, {now: T0 + after}));
-  return {add, take};
-}
+  return play.edit(hand(env), s, media, T0, after);
+};
 
 /* ---------------------------------------------------------- 口 */
 
@@ -539,7 +442,7 @@ add("CO-4 2人が同時に同じ数え札を増やしても、数が抜けない
   return true;
 });
 
-add("CO-5 段を越えると、コンロ（K-70: 1→2→4→6台）・同時処理枠（K-43: 2→3〜6枠）・旅枠（1→2→3）が増え、一度開いたら、数えが減っても・人が増えても・時間がたっても閉じない（V-F02-1・V-F02-3・T-13）", (env) => {
+add("CO-5 段を越えると、コンロ（K-70: 1→2→4→6台）・同時処理枠（K-43: 2→3〜6枠）・旅枠（1→2→3）が増え、超えた分は次の段に入り、一度開いたら、数えが減っても・人が増えても・時間がたっても閉じない（V-F02-1・V-F02-3・T-13）", (env) => {
   const K = env.K;
   const byTier = K["K-70"].byTier;
   const cum = (kind) => {
@@ -564,7 +467,8 @@ add("CO-5 段を越えると、コンロ（K-70: 1→2→4→6台）・同時処
       counts[kind] = needs[i] - 1;
       b = env.co.step4(b, sumOf(counts), (t += MIN));
       need(read(worldOf(env, b)) === nums[i], `${kind} ${needs[i] - 1} で ${read(worldOf(env, b))}（${nums[i]} のはず）`);
-      counts[kind] = needs[i];
+      /* 1つおきに3つ余分に入れる。超えた分は次の段に入るので、次の段は、ちょうどの数で開く */
+      counts[kind] = needs[i] + (i % 2 ? 0 : 3);
       b = env.co.step4(b, sumOf(counts), (t += MIN));
       need(read(worldOf(env, b)) === nums[i + 1], `${kind} ${needs[i]} で ${read(worldOf(env, b))}（${nums[i + 1]} のはず）`);
     }
@@ -870,14 +774,14 @@ const breaks = {
     red: ["CO-4"]},
   "co-close": {why: "まとめのたびに、開いたものを読み直さない",
     patches: B("game/v4/coop", "const open = Object.assign({}, prev.open);", "const open = {};"),
-    red: ["CO-5", "CO-13"]},
+    red: ["CO-5", "CO-6", "CO-8", "CO-13", "CO-16"]},
   /* 2026-12-20 に K-59 を 1.0 にしたので（決定の記録 0102）、読まない形は前の平方根（0.5）に置く */
   "co-alpha": {why: "人数の係数 K-59 を読まず、人数の平方根で数える",
     patches: B("game/v4/catalog", "Math.pow(n, k_gen_1.K[\"K-59\"].alpha)", "Math.pow(n, 0.5)"),
     red: ["CO-6"]},
   "co-carry": {why: "届いた量を超えた分を、次の計画に持ち越さない",
     patches: B("game/v4/coop", "if (carry > 0) {", "if (carry > 0 && false) {"),
-    red: ["CO-6"]},
+    red: ["CO-5"]},
   "co-lane": {why: "同時処理枠の計画の id を、編集所が読む `lane-` と違う名前にする",
     patches: B("game/v4/catalog", "editSlot: \"lane\",", "editSlot: \"edit\","),
     red: ["CO-5", "CO-6", "CO-7", "CO-16"]},

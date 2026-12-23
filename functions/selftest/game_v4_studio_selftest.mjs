@@ -494,7 +494,7 @@ add("EV-1 入れると導入クエストの「列に入れる」、受け取る�
   delete done.enqueue;
   delete done.receiveEdit;
   s.intro = {done, seen: {}};
-  s.daily = {day: env.day.day4(T0), at: T0, tasks: [{id: "d-edit", type: "edit", target: null, need: 3, n: 0, done: null, op: null}]};
+  s.daily = {day: env.day.day4(T0), at: T0, tasks: [{id: "d-edit", type: "edit", target: `o:${vk.split(":")[1]}`, need: 3, n: 0, done: null, op: null}]};
   const a = act(env, s, add1({[vk]: 2}));
   s = ok(a, "入れる");
   need((s.intro.seen?.enqueue ?? 0) >= 1 || s.intro.done.enqueue, "導入クエストの「列に入れる」を数えない");

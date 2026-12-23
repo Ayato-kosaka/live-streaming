@@ -192,10 +192,10 @@ function setFull(s, id, v, at = T0) {
   s.petState[id] = {...s.petState[id], full: v, fullAt: at};
   return s;
 }
-/** ペットのデイリーを1件置く */
-function petTask(env, s, need = 2, c = ctx()) {
+/** ペットのデイリーを1件置く（その子の、その世話） */
+function petTask(env, s, kind, c = ctx()) {
   s.daily = {day: env.day.day4(c.now), at: c.now,
-    tasks: [{id: "d-pet", type: "pet", target: null, need, n: 0, done: null, op: null}]};
+    tasks: [{id: "d-pet", type: "pet", target: `p:${P1}:${kind}`, need: 2, n: 0, done: null, op: null}]};
   return s;
 }
 
@@ -238,7 +238,7 @@ add("PC-1 世話は6つ（なでる・ご飯・お風呂・遊ぶ・芸・散歩
   need(same(Object.keys(K["K-49"].intimacy).sort(), [...six].sort()) &&
     same(Object.keys(K["K-49"].xp).sort(), [...six].sort()), "K-49 の鍵が6つの世話でない");
   for (const kind of six) {
-    const s = petTask(env, petDoc(env, {pets: [P1], dishes: 3}));
+    const s = petTask(env, petDoc(env, {pets: [P1], dishes: 3}), kind);
     if (kind === "feed") setFull(s, P1, 0);
     const body = kind === "feed" ? feed(P1) : care(P1, kind);
     const r = act(env, s, body);
