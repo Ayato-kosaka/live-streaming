@@ -287,7 +287,7 @@ export function makeCore4(h: CoreHost4) {
     const at = typeof o.at === "function" ? o.at() : o.at;
     const { w: ww, h: wh } = h.world;
     return {
-      x0: w >= ww ? (ww - w) / 2 : clamp(at.x - w / 2, 0, ww - w),
+      x0: w >= ww ? (ww - w) / 2 : clamp(at.x - w * (o.fx ?? 0.5), 0, ww - w),
       y0: hh >= wh ? (wh - hh) / 2 : clamp(at.y - hh * (o.fy ?? 0.5), 0, wh - hh),
       w,
       h: hh,

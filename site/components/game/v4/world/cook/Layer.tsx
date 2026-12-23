@@ -564,7 +564,9 @@ function Bubbles({
       if (to !== idleRef.current) setIdle((idleRef.current = to));
       const k = 1 / stage.scale();
       const f = stage.safe();
-      const kept: { x: number; y: number; r: number }[] = [];
+      /* 主人公の顔には重ねない（横にしたスマホは、上のふちが顔の高さに来る） */
+      const head = stage.toScreen({ x: m.x, y: m.y - 44 });
+      const kept: { x: number; y: number; r: number }[] = [{ x: head.x, y: head.y, r: 15 * stage.scale() }];
       for (const x of live.current.faces.filter((y) => !live.current.hush(y)).sort((a, b) => live.current.rankOf(b) - live.current.rankOf(a))) {
         const s = stoveAt(x.no);
         const p = at(x.no);

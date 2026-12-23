@@ -232,6 +232,9 @@
   .ge-ask { left: 44%; right: 8px; bottom: 6px; max-width: none; max-height: calc(100% - 12px); overflow-y: auto; touch-action: pan-y; }
   .ge-ask { --ge-h: 48px; }
   .ge-shutter { bottom: 14px; width: 76px; height: 76px; margin-left: -38px; }
+  /* 名前と思い出も右へ（写真は、左の主人公の手の上） */
+  .ge-meal .wd-name { left: 44%; right: 12px; top: 16%; }
+  .ge-memo { left: 44%; right: 12px; bottom: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ge-ask, .ge-say > *, .ge-word, .ge-memo, .ge-finder, .ge-print > img { animation-name: wd-fade; }

@@ -341,6 +341,10 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
   const restAt0 = tour.indexOf('if (pm.kind === "rest")');
   ok(restAt0 > pmAt && restAt0 < goldAt, "休みに行く手は、板の金のボタンを2回まで押して閉じる決まりより先に見る");
   const rest = tour.slice(tour.indexOf("async function restNearby("), tour.indexOf("async function advance("));
+  const step = tour.match(/export const waitStep = (.+);/);
+  const f = step ? new Function(`return ${step[1]}`)() : null;
+  ok(f && f("コンロで調理中") <= 2500 && f("残り時間の札") === 20_000 && f(null) === 20_000, "煮えているあいだは、火の合図（数秒）を飛び越えない刻みで時計を進める");
+  ok(!/advance\(t, 20_000\)/.test(tour), "待ちの時計を、合図を見ない20秒で直に進める所が無い");
   ok(rest.length > 100 && !/advance\(|server\.|\.patch\(|db\./.test(rest), "休む手は、時計を進めず・書類を書き換えず、画面の操作（歩く・休む場所に近づく）と HUD の字だけで戻す");
 }
 

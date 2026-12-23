@@ -2950,6 +2950,12 @@ async function advance(t, ms) {
   return ms;
 }
 
+/**
+ * 待ちの1回で進める時計（ミリ秒）。煮えているあいだは、火の合図（数秒）を飛び越えない長さにする。20秒ずつ進めると、
+ * 合図の始まりと終わりを1回でまたぎ、「火を見る」を1度も押せずに毎回焦がした（字だけの通しのプレイ 2026-12-23）
+ */
+export const waitStep = (wait) => (/調理中/.test(wait ?? "") ? 1500 : 20_000);
+
 /** 日本時間の時差。ゲームの日は日本時間の0時で替わる（`functions/src/game/v4/day.ts` の `day4`・K-76） */
 const JST_MS = 9 * 3_600_000;
 
@@ -3291,7 +3297,7 @@ async function dailyBoard(t, s) {
     return `塔の画面: ${pm.kind}`;
   }
   if (s.wait) {
-    await advance(t, s.wait === "残り時間の札" ? 60_000 : /調理中/.test(s.wait) ? 1500 : 20_000);
+    await advance(t, s.wait === "残り時間の札" ? 60_000 : waitStep(s.wait));
     await sleep(250);
     return "";
   }
@@ -3413,7 +3419,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
   let placeSig = "";
   let anchor = null;
   /* 待ちのあいだに進める1回の幅（コンロは合図（3秒）を飛ばさない幅。ほかは旅・採集の戻りの秒に比べて十分小さい幅） */
-  const tickClock = async (s) => advance(t, /調理中/.test(s.wait ?? "") ? 1500 : 20_000);
+  const tickClock = async (s) => advance(t, waitStep(s.wait));
   while (Date.now() - r0 < T.maxSec * 1000) {
     const me = server.last();
     noteHobbies(me);
@@ -4897,7 +4903,7 @@ async function textPlay(t, route) {
           }
         }
         if (w.wait) {
-          await advance(t, 20_000);
+          await advance(t, waitStep(w.wait));
           await sleep(t.clock ? 400 : 1000);
           continue;
         }
@@ -5004,7 +5010,7 @@ async function textPlay(t, route) {
         continue;
       }
       if (w.wait) {
-        await advance(t, 20_000);
+        await advance(t, waitStep(w.wait));
         await sleep(t.clock ? 400 : 1000);
         continue;
       }
@@ -5222,7 +5228,7 @@ async function textPlay(t, route) {
       }
     }
     if (w.wait) {
-      await advance(t, 20_000);
+      await advance(t, waitStep(w.wait));
       await sleep(t.clock ? 400 : 1000);
       continue;
     }

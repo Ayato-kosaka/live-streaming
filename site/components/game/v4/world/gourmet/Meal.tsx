@@ -81,13 +81,16 @@ export default function Meal({
   const photo = mediaPic4(shop.dish.photo) ?? shop.dish.photo;
   const seatAt = { x: shop.stand[0] + SEAT4.me, y: shop.stand[1] };
 
-  /** 部屋と主人公が、画面の上半分に大きく入る寄り */
+  /** 横にしたスマホ・低い窓（`gourmet.css` の `max-height: 460px` と同じ境）は、左に部屋、右に問いと名前 */
+  const low = () => stage.size().h <= 460;
+  /** 部屋と主人公が、画面の上半分（低い窓は左の 44%）に大きく入る寄り */
   const seatShot = (ms: number, on: "seat" | "dish" = "seat") => {
     const { w, h } = stage.size();
     const near = near0.current;
     const s = Math.min((w - 8) / SEAT4.w, (h * 0.44) / (SEAT4.h + 6));
     /* 撮るときは、皿へもう一歩寄る（狙っている、が画でわかる） */
     if (on === "dish") cam.current = stage.shot({ at: { x: shop.stand[0] + SEAT4.table * 0.62, y: shop.stand[1] - 26 }, zoom: (s * 1.42) / near, fy: 0.36, ms });
+    else if (low()) cam.current = stage.shot({ at: { x: shop.stand[0], y: shop.stand[1] + SEAT4.front - SEAT4.h / 2 }, zoom: Math.min((w * 0.44 - 16) / SEAT4.w, (h * 0.9) / SEAT4.h) / near, fx: 0.22, ms });
     else cam.current = stage.shot({ at: { x: shop.stand[0], y: shop.stand[1] + SEAT4.front - SEAT4.h / 2 }, zoom: s / near, fy: 0.29, ms });
   };
   const near0 = useRef(stage.scale());
@@ -197,7 +200,7 @@ export default function Meal({
     room.current?.clear();
     body.current = stage.body("lift", { hold: null, ms: Infinity });
     const h = stage.size().h;
-    cam.current = stage.shot({ at: { x: stage.me().x + 16, y: stage.me().y - 30 }, zoom: Math.min(1.9, (h * 0.0033) / near0.current), fy: 0.66, ms: 420 });
+    cam.current = stage.shot({ at: { x: stage.me().x + 16, y: stage.me().y - 30 }, zoom: Math.min(1.9, (h * 0.0033) / near0.current), fx: low() ? 0.24 : 0.5, fy: low() ? 0.76 : 0.66, ms: 420 });
     setStep("show");
   };
   const waited = useRef(0);
