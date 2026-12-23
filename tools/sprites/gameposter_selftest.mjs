@@ -10,11 +10,13 @@
  * - 2026-12-19: 全員を Ver.4 の島へ替えたのに、1枚だけ前の版の島のまま残った。前の見張りは絵の目録しか見ておらず、
  *   島が替わっても・物の置き場を動かしても緑だった
  *
- * ## 足（4本）
+ * ## 足（5本）
  *  1. print   焼いたときの指紋（島の定義の全部・地面の描き方・絵の目録・写っている絵の中身）が、いまのものと同じ
  *  2. files   1枚が2つとも在り、中身が控え（`cover.gen.ts` の `v`。絵の道に付く）と同じ
  *  3. layer   表紙に焼く島（`islands/cover.ts`）が、答えの無いときに描く島（`gate4.ts` の `COVER_LAYER`）と同じ版
  *  4. wire    表紙（`GameIsland.tsx`・`GameLive.tsx`）が島の定義を `cover.ts` からだけ引き、落ちたときの面も同じ絵の道を使う
+ *  5. sign    章の島の面で、描画の前に解く並べ方（`farLayout.ts` の `bootMain`）が、章の名前の札の実測の箱で解いている
+ *             （表のロゴの箱で解くと、描いたあとに島が縦へ 18px 動いた）
  *
  * あわせて、巡回が「最初の1枚と描いたあとが違う」と言う判定（`cover_look.mjs` の `coverBad`）を、見本の数で確かめる。
  *
@@ -32,18 +34,29 @@ const PUBLIC = join(SITE, "public");
 const disk = (p) => readFileSync(join(PUBLIC, p));
 const { def, was, files } = await load();
 const at = (p) => import(pathToFileURL(join(SITE, "components", "game", p)).href);
-const [{ ISLAND4 }, { gameIslandOf }, { COVER_LAYER }] = await Promise.all([at("v4/district.ts"), at("islands/index.ts"), at("v4/gate4.ts")]);
+const [{ ISLAND4 }, { gameIslandOf }, { COVER_LAYER }, far] = await Promise.all([at("v4/district.ts"), at("islands/index.ts"), at("v4/gate4.ts"), at("farLayout.ts")]);
+/** 章の島の面の枠（幅 390）で `bootMain` を走らせ、書いた CSS を返す。札は表のロゴの箱と違う大きさ */
+const W = 390, H = 726, SIGN = [8, 8, 242, 86];
+function bootCss(boot, d) {
+  const sign = { offsetLeft: SIGN[0], offsetTop: SIGN[1], offsetWidth: SIGN[2] - SIGN[0], offsetHeight: SIGN[3] - SIGN[1] };
+  const st = { textContent: "" };
+  const fr = { getBoundingClientRect: () => ({ width: W, height: H }), querySelector: (q) => (q === ".gi-sign" ? sign : null) };
+  const doc = { querySelector: () => fr, getElementById: () => st };
+  new Function("window", "document", `return ${boot}`)({}, doc)(far.farLayout, far.farCss, far.farIn(d), { posters: far.posterBoxes(d.poster), drop: ["say", "today"] });
+  return st.textContent;
+}
 const text = (p) => readFileSync(join(SITE, "components", p), "utf8");
 const BASE = {
   def,
   gen: was,
   files,
   read: disk,
+  boot: String(far.bootMain),
   src: { island: text("game/GameIsland.tsx"), live: text("game/GameLive.tsx"), fallen: text("fresh/Fallen.tsx") },
 };
 
-function legs({ def: d, gen, files: fs, read, src }) {
-  const out = { print: "", files: "", layer: "", wire: "" };
+function legs({ def: d, gen, files: fs, read, src, boot }) {
+  const out = { print: "", files: "", layer: "", wire: "", sign: "" };
   const now = coverPrint(d, fs, read);
   if (now !== gen.print) out.print = `焼いたとき ${gen.print || "なし"}・いま ${now}`;
   if (!fs.length) out.print ||= "写っている絵の一覧が空";
@@ -57,6 +70,11 @@ function legs({ def: d, gen, files: fs, read, src }) {
   if (!src.island.includes("coverIslandOf(") || src.island.includes("gameIslandOf(")) out.wire = "GameIsland.tsx が cover.ts の島を使っていない";
   else if (!src.live.includes("coverIslandOf(") || src.live.includes("gameIslandOf(")) out.wire = "GameLive.tsx が cover.ts の島を使っていない";
   else if (!src.fallen.includes("COVER_ART.v")) out.wire = "Fallen.tsx の絵の道に、中身の指紋が付いていない";
+  const I = far.farIn(d);
+  const hud = { ...far.farLayout(I, W, H).hud, logo: SIGN };
+  delete hud.say;
+  delete hud.today;
+  if (bootCss(boot, d) !== far.farCss(far.farLayout(I, W, H, hud), W, H, I, far.posterBoxes(d.poster))) out.sign = "章の名前の札の実測の箱で解いていない";
   return out;
 }
 
@@ -76,6 +94,8 @@ const CONTROLS = {
   oldisle: ["print,layer", { ...BASE, def: gameIslandOf(def.key) }],
   /* 表紙が前の引きかたに戻った */
   unwire: ["wire", { ...BASE, src: { ...BASE.src, island: BASE.src.island.replaceAll("coverIslandOf(", "gameIslandOf(") } }],
+  /* 章の名前の札を測らず、表のロゴの箱で解く */
+  nosign: ["sign", { ...BASE, boot: BASE.boot.replaceAll('".gi-sign"', '".none"') }],
 };
 const red = (r) => Object.entries(r).filter(([, v]) => v).map(([k]) => k);
 
