@@ -246,18 +246,19 @@
 .hb5-qnext-art[data-look="desk"] > img { width: 80px; height: 90px; max-width: none; max-height: none; transform: translate(-39px, -28px) scale(2.5); }
 .hb5-qnext-name { color: var(--u4-ink); font-size: 18px; font-weight: 900; }
 .hb5-needs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
-.hb5-needs > li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 4px 12px 4px 4px;
-  border-radius: 999px;
-  background: var(--u4-ground-2);
-  font-size: 15px;
-  font-weight: 800;
-}
-.hb5-needs img { width: 36px; height: 36px; object-fit: contain; }
+.hb5-needs > li { display: flex; min-width: 0; max-width: 100%; }
+/* いまできるものは地に色を付け、まだのものは紙のまま絵の色を落とす（字は読める濃さのまま） */
+.hb5-needs .u4-target { gap: 6px; padding: 3px 12px 3px 5px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px rgba(168, 97, 21, 0.22); font-size: 14px; }
+.hb5-needs .u4-target.is-on { background: var(--u4-done-soft, #dff3d3); box-shadow: inset 0 0 0 1.5px var(--u4-done); }
+.hb5-needs .u4-target:not(.is-on) > img { filter: saturate(0.35) opacity(0.75); }
+/* 建設中の名所（4軒まで。スマホの縦は1列・広い画面は2列） */
+.hb5-plots { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.hb5-plots > li { padding: 10px 12px 12px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1.5px rgba(168, 97, 21, 0.22); }
+.hb5-plot-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.hb5-plot-top > div { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.hb5-plot-top b { color: var(--u4-ink); font-size: 16px; font-weight: 900; line-height: 1.35; word-break: keep-all; }
+.hb5-plot-top .u4-meter { width: 100%; }
+.hb5-plots .hb5-needs { gap: 6px; margin: 0; }
 .hb5-qmeter { padding: 0 4px; }
 .hb5-qmeter .u4-meter { width: 100%; }
 .hb5-qwait { margin: 0; color: var(--u4-ink); font-size: 15px; font-weight: 700; }

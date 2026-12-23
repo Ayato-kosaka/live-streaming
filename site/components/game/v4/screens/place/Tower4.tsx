@@ -23,6 +23,8 @@ import { placeOf } from "../../district";
 import { useGameClock } from "../../ui";
 import { camAt } from "../../photoCam";
 import type { Body4, Res4 } from "../../api4";
+import { nameOfKey4 } from "../../name4";
+import { shortName4 } from "../../say4";
 import { Stars4 } from "../../ui/state";
 import { PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { Badge4, Mark4 } from "./Marks4";
@@ -203,7 +205,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
     </PlaceScreen4>
   );
   if (!p) return null;
-  if (!p.open) return head(<p className="pl4-empty">名所写真家を始めると、ここから名所を撮れるよ。</p>);
+  if (!p.open) return head(<p className="pl4-empty">名所写真家を始めると、ここから島の景色を写真に残せるよ。</p>);
 
   const finish = async () => {
     const r = await send({ type: "photo.finish" });
@@ -289,15 +291,18 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
 
   const playing = phase === "shoot" || phase === "hold" || phase === "finish";
   const say = blind ? "まだ、遠くに何も見えない" : weather ? "天候が悪くなって、よく見えない" : "遠くに、何かが見える";
+  /* 布をかぶった名所を先に、なければ話の途中の名所を、名前で言う（V-G02-6） */
+  const veil = p.veils?.find((v) => v.state === "veil") ?? p.veils?.[0];
+  const veilName = shortName4(nameOfKey4(`l:${veil?.id}`, "名所"));
   const why =
     phase !== "deck"
       ? null
       : !p.ready
         ? "島に名所が建つと、ここから見えるよ。"
         : veiled
-          ? p.veils?.some((v) => v.state === "veil")
-            ? "名所の布を外しに行こう。"
-            : "名所の話を聞き終えると、見えるよ。"
+          ? veil?.state === "veil"
+            ? `${veilName}の布を外しに行こう。`
+            : `${veilName}の話を聞き終えると、見えるよ。`
           : weather
           ? p.chances.nextAt
             ? `${clock4(p.chances.nextAt)}ごろ、晴れてきそう。`

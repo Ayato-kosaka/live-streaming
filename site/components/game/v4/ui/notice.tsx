@@ -32,10 +32,14 @@ import { onNotify4, useFront4 } from "./layer4";
 import { noticeMs4 } from "./noticeMs";
 import { addNotice4, shownNotices4, type Queued4 } from "./noticeQueue";
 import { Ph4 } from "./phrase4";
+import { Target4 } from "./Target4";
+import type { Quest4 } from "../api4";
 import "./ui4.css";
 
 export type Notice4 = {
   text: ReactNode;
+  /** 名所の進み（VU-31-1。字の代わりに、名所の小さい絵と「+25」を軒の数だけ並べて1枚で出す） */
+  quest?: readonly Quest4[];
   /** 左に置く絵（品・趣味のアイコン） */
   art?: string | null;
   /** 品の絵をメニューのボタンへ飛ばす（持ち物はメニューから開く。板を開いているあいだはボタンが見えず、棚の字の上を横切るので飛ばさない） */
@@ -65,6 +69,22 @@ export type Gain4 = {
 /** 祝いの全画面の長さ */
 export const CELEBRATE_MS = 1200;
 
+/** 名所の進み（効いた名所を先に、大きく） */
+function QuestLine({ q, bump }: { q: readonly Quest4[]; bump: number }) {
+  return (
+    <ul className="u4-quest">
+      {q.map((x) => (
+        <li key={x.id} className={x.hot ? "is-hot" : undefined} data-plot={x.id}>
+          <Target4 k={`l:${x.id}`} size={x.hot ? 36 : 26} />
+          <b key={bump} className={bump ? "is-bump" : undefined}>
+            +{x.add.toLocaleString("ja-JP")}
+          </b>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** 知らせ1枚（自分の長さだけ出て、消える。数が足されたら数え直す） */
 function NoticeCard({ n, fly, onEnd }: { n: Queued4<Notice4>; fly: boolean; onEnd: (id: number) => void }) {
   const ms = n.ms ?? noticeMs4(n.text);
@@ -74,11 +94,14 @@ function NoticeCard({ n, fly, onEnd }: { n: Queued4<Notice4>; fly: boolean; onEn
   }, [n.id, n.bump, ms, onEnd]);
   return (
     <>
-      <div className={n.tone === "done" ? "u4-notice is-done" : "u4-notice"} role="status" aria-live="polite">
+      <div className={["u4-notice", n.tone === "done" ? "is-done" : "", n.quest ? "is-quest" : ""].filter(Boolean).join(" ")} role="status" aria-live="polite">
+        {n.quest ? <QuestLine q={n.quest} bump={n.bump} /> : null}
         {n.art ? <img src={n.art} alt="" width={40} height={40} /> : null}
-        <span key={n.bump} className={n.bump ? "is-bump" : undefined}>
-          {typeof n.text === "string" ? <Ph4 t={n.text} /> : n.text}
-        </span>
+        {n.text ? (
+          <span key={n.bump} className={n.bump ? "is-bump" : undefined}>
+            {typeof n.text === "string" ? <Ph4 t={n.text} /> : n.text}
+          </span>
+        ) : null}
       </div>
       {fly && n.fly && n.art ? <img className="u4-fly" src={n.art} alt="" width={40} height={40} /> : null}
     </>

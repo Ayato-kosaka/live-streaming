@@ -18,7 +18,7 @@
  */
 
 import { useState, type ReactNode } from "react";
-import { recipeBySlug } from "@/content/recipes";
+import { dishName4 } from "./look4";
 import { gameSize } from "../../../art";
 import { placeOf } from "../../district";
 import { dishPic4 } from "../../pics";
@@ -59,7 +59,6 @@ const whyOf = (why: string) => WHY[why] ?? whyPlace4(why);
 
 /** 子の大きい絵（`pet-kuro` → `/game/pet/lg/kuro.webp`。背480）。`pet-` で始まらない絵は、絵の表の元の絵 */
 const petArt = (art: string | null) => (!art ? null : art.startsWith("pet-") ? `/game/pet/lg/${art.slice(4)}.webp` : (gameSize(art)?.src ?? null));
-const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
 
 /** 世話のあとの一言（子の絵の上） */
 function cheerOf(r: Res4, p: PetHouse4View): string | null {
@@ -302,8 +301,8 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
         <ul className="u4-grid pt5-dishes">
           {dishes.map((d) => (
             <li key={d.key} className="pl4-cell">
-              <ItemCell4 art={dishPic4(d.dish)!} name={dishName(d.dish)} n={d.n} star={d.star} selected={chosen?.key === d.key} onClick={() => setDish(d.key)} />
-              <CellName4 name={dishName(d.dish)} />
+              <ItemCell4 art={dishPic4(d.dish)!} name={dishName4(d.dish)} n={d.n} star={d.star} selected={chosen?.key === d.key} onClick={() => setDish(d.key)} />
+              <CellName4 name={dishName4(d.dish)} />
             </li>
           ))}
         </ul>
@@ -314,7 +313,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
       {chosen ? (
         <PickBar4
           art={dishPic4(chosen.dish)}
-          name={dishName(chosen.dish)}
+          name={dishName4(chosen.dish)}
           sub={<span>持っている {chosen.n}</span>}
           action={
             <button type="button" className="u4-btn" disabled={busy || !one.full.room} onClick={() => void send({ type: "pet.feed", pet: one.id, key: chosen.key }, one.id)}>

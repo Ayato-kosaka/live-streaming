@@ -7,7 +7,8 @@
  *   （メニューのまだ開いていない趣味の影絵から来たときは、その趣味が開くレベル）
  * - 中身は縦に: 人物のイラスト（趣味が開くレベルはその趣味の先生、ほかは案内鳥）と1行 → 解放と報酬のカード（2列）→ 状態
  * - 状態: 済み＝「達成」の印（緑）・現在＝次のレベルまでの帯と分数・将来＝中身を見せて色を落とす（条件の説明は書かない）
- * - 趣味の習熟度とデイリー依頼は入れない。「いまやること」のボタンを1つ（物語の次の目的地か、デイリー依頼の画面）
+ * - 趣味の習熟度とデイリー依頼は入れない。「いまやること」のボタンを1つ（物語の次の目的地か、デイリー依頼の画面）。上に、何をするかの1行と
+ *   対象の絵
  * - レベルの表は口が返す（`view.levels`。`functions/src/game/v4/level.ts` の `levelRows4`）。式を組み直さない
  * - 「使えるようになる機能」は口の配列（#1846 の答えまで空）。空ならカードを出さない
  * - 縦の釣り合い: 人物のイラストを大きく（画面の高さに合わせて最大 240px）、「いまやること」は画面の下に寄せる
@@ -24,6 +25,9 @@ import { notify4 } from "../ui/layer4";
 import { FullScreen4 } from "../ui/panel";
 import { Done4, Meter4 } from "../ui/state";
 import { MenuIcon4 } from "../Menu4";
+import type { Now4 } from "../story/lead";
+import { wrapName4 } from "../ui/ItemCell4";
+import { Target4 } from "../ui/Target4";
 import { FEATURE4 } from "./feature4";
 import { why4 } from "./reply4";
 import { BIRD_FIRST4, BIRD_LINES4, HOBBY_LINE4, HOBBY_NAME4, TEACHER4, personOf } from "./table4";
@@ -46,6 +50,7 @@ export default function Level4({
   at,
   onBack,
   onNow,
+  now,
   opened,
   choose,
 }: {
@@ -55,6 +60,8 @@ export default function Level4({
   onBack: () => void;
   /** 「いまやること」 */
   onNow: () => void;
+  /** 「いまやること」の中身（島の帯と同じ1つ。`story/lead.ts` の `nowOf`） */
+  now: Now4;
   /** 物語の「開く」手順を送る口（`open4.ts`） */
   opened: SendStep4;
   /** 選ぶ段で趣味を1つ選ぶ口（`choose`。V-A05-2「その場で美食家か名所写真家を選ぶ」）。無ければ選ぶボタンを出さない */
@@ -121,9 +128,17 @@ export default function Level4({
             {pick ? `${HOBBY_NAME4[pick]}を始める` : "始める趣味を選んでね"}
           </button>
         ) : (
-          <button type="button" className="u4-btn" onClick={onNow}>
-            いまやること
-          </button>
+          <>
+            {now.text ? (
+              <p className="lv5-next">
+                {now.key ? <Target4 k={now.key} size={40} /> : null}
+                <span>{wrapName4(now.text)}</span>
+              </p>
+            ) : null}
+            <button type="button" className="u4-btn" onClick={onNow}>
+              いまやること
+            </button>
+          </>
         )}
       </div>
       </div>

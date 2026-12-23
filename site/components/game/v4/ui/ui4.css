@@ -391,8 +391,17 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
   from { transform: translateY(10px); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
+/* 名所の進み（絵と数を軒の数だけ1段に。効いた名所を先に大きく） */
+.u4-notice.is-quest { padding: 4px 14px 4px 8px; }
+.u4-notices[data-at="isle"]:has(> .u4-notice ~ .u4-notice) > .u4-notice.is-quest { padding-right: 10px; }
+.u4-quest { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.u4-quest > li { display: flex; align-items: center; gap: 1px; font-size: 13px; }
+.u4-quest > li.is-hot { font-size: 18px; }
+.u4-quest .u4-target > img { border-radius: 8px; }
+.u4-notice .u4-quest b { color: var(--u4-ink); }
+.u4-notice .u4-quest .is-hot b { color: var(--u4-main); }
 /* 同じ種類がまとまって数が増えた（コイン +4 → +8）: 字だけが弾む */
-.u4-notice > span.is-bump { animation: u4-bump 0.22s ease-out; }
+.u4-notice .is-bump { display: inline-block; animation: u4-bump 0.22s ease-out; }
 @keyframes u4-bump {
   0% { transform: scale(1); }
   40% { transform: scale(1.12); }
@@ -524,7 +533,7 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .u4-panel, .u4-notice, .u4-notice > span.is-bump, .u4-cele, .u4-cele > p, .u4-gain, .u4-gain-scrim { animation: none; }
+  .u4-panel, .u4-notice, .u4-notice .is-bump, .u4-cele, .u4-cele > p, .u4-gain, .u4-gain-scrim { animation: none; }
   .u4-fly { display: none; }
 }
 
@@ -542,3 +551,10 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 .st4-talk,
 .st4-tip,
 .st4-memwrap { word-break: auto-phrase; line-break: strict; overflow-wrap: anywhere; text-wrap: pretty; }
+
+/* ---------------------------------------------------------------- 対象の絵と名前（`Target4.tsx`） */
+
+.u4-target { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.u4-target > img { flex: none; object-fit: contain; }
+.u4-target > img.is-photo { object-fit: cover; border-radius: 22%; }
+.u4-target > span { min-width: 0; font-weight: 800; line-height: 1.35; word-break: keep-all; }

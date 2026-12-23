@@ -11,7 +11,8 @@
  * - まだの依頼に「行き方」。押すと画面を閉じて、その依頼をする所への道を引く（行き方の画面と同じ道案内。依頼を読んでも、どこへ
  *   行けばよいかが分からなかった）。食べる依頼は、いま空いている店のある通りへ
  * - 受ける・受け取るボタンを置かない。達成したら帯の位置に「達成」の印（島の上の知らせは `Isle4.tsx`）
- * - 依頼主は島の NPC（型ごとの割り当てと一言は `table4.ts` の `dailyLook4`）。視聴者さんのキャラクターにしない
+ * - 「何を」は、対象の絵（部品 `Target4`）と、図鑑の名前の入った文（`askText4`）。種類だけの字を出さない（V-G02-6）
+ * - 依頼主は島の NPC（割り当てと一言は `table4.ts` の `dailyLook4`）。視聴者さんのキャラクターにしない
  * - 更新の時刻・持ち越さないことは書かない（§6）
  */
 
@@ -22,10 +23,12 @@ import type { SendStep4 } from "../open4";
 import type { View4 } from "../api4";
 import { FullScreen4 } from "../ui/panel";
 import { Done4, Meter4 } from "../ui/state";
+import { wrapName4 } from "../ui/ItemCell4";
+import { Target4 } from "../ui/Target4";
 import { MenuIcon4 } from "../Menu4";
 import { EATS4 } from "../district";
 import { eateryOf } from "./place/fields4";
-import { dailyLook4, dailyPlace4, personOf } from "./table4";
+import { dailyLook4, personOf, type DailyLook4 } from "./table4";
 import "../ui/ui4.css";
 import "./screens4.css";
 
@@ -35,12 +38,14 @@ const dayLabel = (day: string) => {
   return m ? `${Number(m[1])}月${Number(m[2])}日` : day;
 };
 
-/** 依頼をしに行く所（食べる依頼は、いま空いている店のある通りの扉の前。空きが無ければ料理通り） */
-function goalOf(view: View4, type: string): string | null {
-  const to = dailyPlace4(type);
-  if (to !== "diner") return to;
-  const open = eateryOf(view)?.streets.find((s) => s.seats.some((x) => x.free && x.dish));
-  return EATS4.find((e) => e.street === open?.id)?.doors[0].id ?? to;
+/** 依頼をしに行く所（採集はその食材のポイント、食べる依頼はその料理が出ている通りの扉の前。空きが無ければ料理通り） */
+function goalOf(view: View4, look: DailyLook4): string | null {
+  const id = look.key?.slice(2) ?? "";
+  if (look.place === "gather" && id) return `gather:${id}`;
+  if (look.place !== "diner") return look.place;
+  const seats = (ok: (dish: string) => boolean) => eateryOf(view)?.streets.find((s) => s.seats.some((x) => x.free && x.dish && ok(x.dish.id)));
+  const open = seats((d) => d === id) ?? seats(() => true);
+  return EATS4.find((e) => e.street === open?.id)?.doors[0].id ?? look.place;
 }
 
 export default function Daily4({ view, onBack, opened, onRoute }: { view: View4; onBack: () => void; opened: SendStep4; onRoute?: (to: string) => void }) {
@@ -59,11 +64,11 @@ export default function Daily4({ view, onBack, opened, onRoute }: { view: View4;
       {tasks.length ? (
         <ul className="dl5-list">
           {tasks.map((t) => {
-            const look = dailyLook4(t.type, t.target);
+            const look = dailyLook4(t);
             const who = personOf(look.who);
-            const goal = t.done ? null : goalOf(view, t.type);
+            const goal = t.done ? null : goalOf(view, look);
             return (
-              <li key={t.id} className={t.done ? "dl5-card is-done" : "dl5-card"} data-type={t.type}>
+              <li key={t.id} className={t.done ? "dl5-card is-done" : "dl5-card"} data-type={t.type} data-on={t.on}>
                 <span className="dl5-face">
                   <img src={who.art} alt="" width={44} height={44} draggable={false} />
                 </span>
@@ -71,9 +76,9 @@ export default function Daily4({ view, onBack, opened, onRoute }: { view: View4;
                   <b>{who.name}</b>
                   {look.line}
                 </p>
-                <img className="dl5-art" src={look.art} alt="" width={36} height={36} draggable={false} />
+                <span className="dl5-art">{look.key ? <Target4 k={look.key} size={44} /> : <img src={look.art} alt="" width={44} height={44} draggable={false} />}</span>
                 <b className="dl5-what">
-                  {look.what}
+                  <span>{wrapName4(look.what)}</span>
                   {goal && onRoute ? (
                     <button type="button" className="u4-btn is-sub dl5-go" aria-label={`${look.what}の行き方`} onClick={() => onRoute(goal)}>
                       行き方

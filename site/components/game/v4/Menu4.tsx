@@ -35,6 +35,7 @@ import { figureOf, type Look } from "../look";
 import { Coin, Jewel } from "../ui";
 import { holdBack } from "../backStack";
 import type { Hobby4, View4 } from "./api4";
+import { SIGNIN_LINE4 } from "./name4";
 import { HOBBY_NAME4, HOBBY_ORDER4, ICON_GROUND4, iconSrc4, type Icon4 } from "./screens/table4";
 import type { MenuAim } from "./story/now";
 import { useBoard4 } from "./ui/layer4";
@@ -279,7 +280,7 @@ function MenuSignIn4() {
   }, []);
   return (
     <div className="m4-in g-signin" data-tile="signin">
-      <p className="m4-in-lead">ログインすると、料理を作ったり、旅に出たりできます。</p>
+      <p className="m4-in-lead">{SIGNIN_LINE4}</p>
       <SignInWarn />
       <button type="button" className="u4-btn m4-in-go" onClick={() => void signIn()} disabled={busy}>
         {busy ? "つないでいます…" : "YouTubeでログイン"}

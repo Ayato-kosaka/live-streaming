@@ -13,6 +13,7 @@
  */
 
 import { COOKING, actOf, aimOf, bandStep, kindOf, type Aim, type Here, type StepNow, type StoryNow } from "./aim";
+import { SAY4 } from "../say4";
 import { stepOf } from "./items";
 import { waitLeft } from "./left";
 import { sellRows4, type SellIn4 } from "../sell4";
@@ -401,6 +402,17 @@ export function reachable<P extends { kind: string }>(gather: { points: readonly
   return (gather?.points ?? []).filter((p) => p.kind !== "shake" || gather?.canShake !== false);
 }
 
+/**
+ * 採集ポイントのうち、その点にいちばん近いもの。
+ * @param points ポイント（1つ以上）
+ * @param x 点
+ * @param y 点
+ * @return いちばん近いポイント
+ */
+export function nearestPoint<P extends { kind: string; spot: number }>(points: readonly P[], x: number, y: number): P {
+  return points.reduce((a, b) => (pointDist(b, x, y) < pointDist(a, x, y) ? b : a));
+}
+
 /** 採れるポイントが1つも無いあいだの帯（待てば必ず明ける待ち。K-09） */
 export const LEAD_WAIT = "島の実りが戻るのを待つ";
 
@@ -416,7 +428,7 @@ export const LEAD_WAIT = "島の実りが戻るのを待つ";
  */
 export function leadBand(lead: { food: string; verb: string | null; any: boolean }, name: (food: string) => string): string {
   if (!lead.verb) return LEAD_WAIT;
-  return `${name(lead.food)}を${VERB_JA[lead.verb] ?? "拾う"}`;
+  return SAY4[lead.verb as "pick" | "shake" | "dig"]({ name: name(lead.food) });
 }
 
 /** 採れる言い方（補足の「〜できます」の形） */
@@ -447,7 +459,7 @@ export function leadHint(
 /** 元気が満タンで食べられないあいだの帯の補足（揺する・掘るのポイントへ案内する。`eatFull`） */
 export const FULL_HINT = "印のところでできます";
 
-/** 撮れる名所が0のあいだの帯「名所の布を外しに行く」の補足（布をかぶった名所の前で、決めるボタンが「布を外す」になる） */
+/** 撮れる名所が0のあいだの帯「〈名所〉の布を外す」の補足（布をかぶった名所の前で、決めるボタンが「布を外す」になる） */
 export const VEIL_HINT = "名所の前で「布を外す」を押す";
 
 /** 行ける街が1つのあいだの帯「レシピ屋で行き先を買う」の補足（レシピ屋の棚の名前。`RecipeShop4.tsx`） */
@@ -623,6 +635,13 @@ export const LANDMARK_WAIT = "島のみんなで名所を建てています。�
 export const LANDMARK_WAIT_BAND = "島に名所が建つのを待つ";
 
 /**
+ * 同じあいだの帯の1行。いま建てている名所の名前で言う（どれも建て始めていなければ `LANDMARK_WAIT_BAND`）。
+ * @param name いちばん早く建つ名所の名前
+ * @return 1行
+ */
+export const landmarkBand = (name: string | null): string => (name ? `${name}の完成を待つ` : LANDMARK_WAIT_BAND);
+
+/**
  * **島の名所を撮る手順か**: 第5話〈名所写真家〉の `media1`・第5話で美食家を選んだ人の第6話の `media2`・第8話から先の
  * `play:photo`（VS-27）
  * @param st 帯の手順
@@ -647,7 +666,7 @@ export function landmarkWait(story: StoryNow | null | undefined, photo: PhotoNow
 }
 
 /** 撮れる名所が0で、布をかぶった名所へ案内するときの帯の1行 */
-export const VEIL_BAND = "名所の布を外しに行く";
+export const veilText = (name: string): string => `${name}の布を外す`;
 
 /** 案内の先: 布をかぶった名所（名所の予定地の id と立つ点）か、布を外した名所の物語の次の手順 */
 export type VeilLead = { kind: "veil"; id: string; at: [number, number] } | { kind: "step"; st: StepNow };
@@ -681,12 +700,13 @@ export function veilLead(story: StoryNow | null | undefined, photo: PhotoNow | n
 }
 
 /**
- * 案内の先の帯の1行（布の所は `VEIL_BAND`、物語の続きはその手順の一言）。
+ * 案内の先の帯の1行（布の所は名所の名前で、物語の続きはその手順の一言）。
  * @param v 案内の先
+ * @param name 名所の名前を引く口
  * @return 1行
  */
-export function veilBand(v: VeilLead): string {
-  return v.kind === "veil" ? VEIL_BAND : (actOf(v.st) ?? VEIL_BAND);
+export function veilBand(v: VeilLead, name: (id: string) => string): string {
+  return v.kind === "veil" ? veilText(name(v.id)) : (actOf(v.st) ?? "");
 }
 
 /**

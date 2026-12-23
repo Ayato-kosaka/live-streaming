@@ -6,13 +6,13 @@
  * ここに在るのは、画面ごとの割り当て（どの趣味の先生は誰か・どの依頼は誰の頼みか）と、その人の一言だけ。
  */
 
-import { recipeBySlug } from "@/content/recipes";
 import { appBySlug } from "@/content/apps";
-import { gameSize, materialArt, picSrc } from "../../art";
+import { gameSize, picSrc } from "../../art";
 import { NPCS, type Who } from "../story/script";
-import { dishPic4, foodPic4, mediaPic4, rarePic4 } from "../pics";
-import type { Hobby4 } from "../api4";
-import type { BagItem4 } from "../api4";
+import { artOfKey4, askText4, doOf4, nameOfKey4 } from "../name4";
+import { foodPic4, mediaPic4, rarePic4 } from "../pics";
+import { BARE4, shortName4, type DailyDo4 } from "../say4";
+import type { BagItem4, Hobby4, Task4 } from "../api4";
 
 /* ================================================================ メニューのアイコン（VU-6・VU-18） */
 
@@ -100,46 +100,47 @@ export const BIRD_LINES4: readonly string[] = [
 
 /* ================================================================ デイリー依頼（VU-28〜VU-30） */
 
-export type DailyLook4 = { who: Who; line: string; what: string; art: string };
+/** すること → 頼む人・一言（対象の名前を入れる）・しに行く所（行き先の表の id） */
+const DAILY4: Readonly<Record<DailyDo4, { who: Who; line: (name: string) => string; place: string }>> = {
+  pick: { who: "bird", line: (n) => `${n}、拾ってきてくれる？`, place: "gather" },
+  shake: { who: "bird", line: (n) => `${n}の木、揺すってみようよ`, place: "gather" },
+  dig: { who: "bird", line: (n) => `${n}、そろそろ掘りごろだよ`, place: "gather" },
+  trip: { who: "takashi", line: (n) => `タカシ、${n}の土産話を待っとるぞ`, place: "busstop" },
+  cook: { who: "chef", line: (n) => `今日は、${n}の気分だな`, place: "kitchen" },
+  dine: { who: "nextlevel", line: (n) => `${n}、食べに行ってみてよ`, place: "diner" },
+  photo: { who: "bird", line: (n) => `${n}、撮ってきてほしいな`, place: "tower" },
+  edit: { who: "nextlevel", line: (n) => `${n}、仕上げてみようよ`, place: "edit" },
+  pet: { who: "bird", line: (n) => `${n}が、なでてほしそうだよ`, place: "petshop" },
+  feed: { who: "bird", line: (n) => `${n}、おなかがすいたみたい`, place: "petshop" },
+  bath: { who: "bird", line: (n) => `${n}を、さっぱりさせてあげて`, place: "petshop" },
+  play: { who: "bird", line: (n) => `${n}が、遊びたがっているよ`, place: "petshop" },
+  trick: { who: "bird", line: (n) => `${n}の芸、見てみたいな`, place: "petshop" },
+  walk: { who: "bird", line: (n) => `${n}が、外を見ているよ`, place: "petshop" },
+};
+
+/** 前の口の依頼（`on` が無い）の、頼む人の一言。消す条件は `say4.ts` の `BARE4` と同じ */
+const BARE_LINE4 = "今日も、お願いできるかな";
+
+/** 依頼1件の見せ方。`key` は対象の鍵（絵は部品 `Target4`）・`art` は対象の無い依頼の絵・`place` は行き先（無ければボタンを出さない） */
+export type DailyLook4 = { who: Who; line: string; what: string; key: string | null; art: string; place: string | null };
 
 /**
- * 依頼の型ごとの、頼む人・一言・何を（絵と名前）。
- * @param type 依頼の型（`functions/src/game/v4/daily.ts` の `KINDS`）
- * @param target 型の中の別（採集の `pick`・`shake`）
+ * 依頼1件の、頼む人・一言・何を・行き先（VU-28・VU-30）。
+ * @param t 口の依頼
  * @return 見せ方
  */
-export function dailyLook4(type: string, target: string | null): DailyLook4 {
-  const a = (key: string, fb: string) => gameSize(key)?.src ?? fb;
-  switch (type) {
-    case "gather":
-      return target === "shake"
-        ? { who: "bird", line: "木をゆすると、何か落ちてくるかもしれないよ", what: "木をゆする", art: placeArt4("gather") ?? "/sprites/signpost.webp" }
-        : { who: "bird", line: "島に落ちている食材、拾ってきてくれる？", what: "食材を拾う", art: materialArt("tomato") };
-    case "trip":
-      return { who: "takashi", line: "タカシ、旅に出てこい。土産話を待っとるぞ", what: "旅の荷物を受け取る", art: placeArt4("busstop") ?? "/sprites/signpost.webp" };
-    case "cook":
-      return { who: "chef", line: "腹をすかせた客がいる。料理を頼むぞ", what: "料理を作る", art: placeArt4("kitchen") ?? "/tip/treat.webp" };
-    case "dine":
-      return { who: "nextlevel", line: "料理通りのお店、食べに行ってみてよ", what: "お店で食べる", art: placeArt4("diner") ?? "/tip/treat.webp" };
-    case "photo":
-      return { who: "bird", line: "展望の塔からの景色、撮ってきてほしいな", what: "名所を撮る", art: placeArt4("tower") ?? "/sprites/signpost.webp" };
-    case "edit":
-      return { who: "nextlevel", line: "動画を1本、仕上げてみようよ", what: "動画を仕上げる", art: placeArt4("edit") ?? "/sprites/signpost.webp" };
-    case "pet":
-      return { who: "bird", line: "ペットの子たち、さみしがっているかも", what: "ペットのお世話", art: placeArt4("petshop") ?? "/sprites/signpost.webp" };
-    default:
-      return { who: "bird", line: "島のみんなが、頼みごとをしたいって", what: "島のお手伝い", art: "/tip/bird-s.webp" };
+export function dailyLook4(t: Task4): DailyLook4 {
+  const on = t.on ?? "";
+  const d = doOf4(t) as DailyDo4 | null;
+  const text = askText4({ ...t, on }, { n: t.need });
+  if (d && Object.hasOwn(DAILY4, d) && text) {
+    const row = DAILY4[d];
+    return { who: row.who, line: row.line(shortName4(nameOfKey4(on))), what: text, key: on, art: artOfKey4(on) ?? "", place: row.place };
   }
-}
-
-/**
- * 依頼をしに行く所（行き先の表の id。「行き方」のボタンが道を引く）。依頼の型が増えて表に無ければ null（ボタンを出さない）
- * @param type 依頼の型
- * @return 行き先
- */
-export function dailyPlace4(type: string): string | null {
-  const to: Record<string, string> = { gather: "gather", trip: "busstop", cook: "kitchen", dine: "diner", photo: "tower", edit: "edit", pet: "petshop" };
-  return Object.hasOwn(to, type) ? to[type] : null;
+  /* 前の口の依頼（種類だけ）と、この画面の知らない依頼 */
+  const old = (t.type === "gather" ? (t.target ?? "pick") : t.type) as DailyDo4;
+  const row = Object.hasOwn(DAILY4, old) ? DAILY4[old] : null;
+  return { who: row?.who ?? "bird", line: BARE_LINE4, what: row ? BARE4[old] : "島のお手伝い", key: null, art: (row && placeArt4(row.place)) ?? "/sprites/signpost.webp", place: row?.place ?? null };
 }
 
 /* ================================================================ 品（VU-31・VU-32） */
@@ -156,7 +157,7 @@ export function itemLook4(it: BagItem4): ItemLook4 {
     case "food":
       return { name: it.name ?? it.id, art: foodPic4(it.id) };
     case "dish":
-      return { name: recipeBySlug(it.id)?.name ?? it.name ?? it.id, art: dishPic4(it.id) };
+      return { name: nameOfKey4(`d:${it.id}`, it.name ?? it.id), art: artOfKey4(`d:${it.id}`, null) };
     case "media":
       return { name: it.name ?? it.id, art: mediaPic4(it.media?.photo) };
     case "rare":

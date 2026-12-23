@@ -15,37 +15,26 @@
 
 import { findPet } from "@/content/game";
 import { gameSize } from "../art";
-import type { View4 } from "./api4";
+import type { Coop4, CoopRow4, Count4, View4 } from "./api4";
 import { holdSrc, wearName, type Book4, type Hold } from "./BookBench";
 import { Head4 } from "./Help4";
+import { nameOfKey4 } from "./name4";
 import "./coop4.css";
 
-type Kind = "cook" | "trip" | "dine" | "shot" | "gather" | "edit";
-
-/** 島の発展の1行（`coop.ts` の `CoopRow4`） */
-type Row = {
-  kind: "landmark" | "tripSlot" | "stove" | "editSlot";
-  now: number;
-  next: number | null;
-  ratio: number;
-  by: Kind[];
-};
-
-/** 島の発展の欄（`coopView4` と `alertCard4`） */
-export type Coop4 = {
-  rows: Row[];
-  counts: Record<Kind, number> | null;
+/** 口が返す欄の全部（人の画面は `rows`・`plots` だけを読む） */
+type CoopAll4 = Coop4 & {
+  counts: Record<Count4, number> | null;
   card: { item: string | null; hold: Hold | null; pet: string | null };
 };
 
-const ROW: Record<Row["kind"], { name: string; unit: string }> = {
+const ROW: Record<CoopRow4["kind"], { name: string; unit: string }> = {
   landmark: { name: "建った名所", unit: "軒" },
   tripSlot: { name: "いちどに待てる旅の荷物", unit: "つ" },
   stove: { name: "コンロ", unit: "台" },
   editSlot: { name: "同時に編集できるショート", unit: "本" },
 };
 
-const KIND: Record<Kind, string> = {
+const KIND: Record<Count4, string> = {
   cook: "料理",
   trip: "旅",
   dine: "外食",
@@ -53,12 +42,12 @@ const KIND: Record<Kind, string> = {
   gather: "採集",
   edit: "ショート",
 };
-const ORDER: Kind[] = ["cook", "trip", "dine", "shot", "gather", "edit"];
+const ORDER: Count4[] = ["cook", "trip", "dine", "shot", "gather", "edit"];
 
 type Props = { v: View4 };
 
 export default function CoopBench({ v }: Props) {
-  const c = (v as View4 & { coop?: Coop4 }).coop;
+  const c = v.coop as CoopAll4 | undefined;
   if (!c) return null;
   const book = (v as View4 & { book?: Book4 }).book;
   const holding = holdSrc(c.card.hold);
@@ -94,6 +83,22 @@ export default function CoopBench({ v }: Props) {
             );
           })}
         </ul>
+      ) : null}
+
+      {c.plots?.length ? (
+        <div className="co4-counts">
+          <h3 className="co4-h">建設中の名所</h3>
+          <dl className="co4-grid">
+            {c.plots.map((p) => (
+              <div key={p.id}>
+                <dt>{nameOfKey4(`l:${p.id}`, p.name)}</dt>
+                <dd>
+                  {p.have.toLocaleString("ja-JP")} / {p.need.toLocaleString("ja-JP")}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       ) : null}
 
       {c.counts ? (

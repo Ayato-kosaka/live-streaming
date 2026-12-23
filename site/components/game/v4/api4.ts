@@ -34,11 +34,15 @@ export type View4 = {
     total: number;
     step: { ev: string; label: string; xp: number; stage: number; reachable: boolean; n: number; need: number } | null;
   };
+  /** 名指しできるもの（`daily.ts` の `asks4`。前の口は返さない） */
+  asks?: Asks4;
   daily: {
     day: string;
     reward: { coins: number; xp: number };
-    tasks: { id: string; type: string; target: string | null; need: number; n: number; done: boolean }[];
+    tasks: Task4[];
   };
+  /** 島の発展（`coop.ts` の `coopView4`。画面は `screens/hobby/tidy4.ts` でそろえてから読む） */
+  coop?: Coop4;
   /** 基本採集（`gather.ts` の `gatherView`。段3） */
   gather: Gather4;
   /** 旅歩き（`travel.ts` の `travelView`。段4） */
@@ -56,6 +60,43 @@ export type View4 = {
   /** 持ち物（全種類を1つの欄で。新しく手に入れた順。`bagview.ts` の `bagView4`。VU-31） */
   bag?: { items: BagItem4[] };
 };
+
+/** 名指しの依頼1つ（`daily.ts` の `Ask4`・`StepAsk4`。対象の鍵 `on` は `name4.ts` が名前と絵にする） */
+export type Ask4 = { type: string; on: string; verb?: "pick" | "shake" | "dig"; care?: string };
+
+/** いま名指しできるもの: 種類ごとの対象の鍵と、物語の手順の行動ごとの対象 */
+export type Asks4 = { can: Partial<Record<AskKind4, string[]>>; ev: Record<string, Ask4> };
+export type AskKind4 = "pick" | "shake" | "trip" | "cook" | "dine" | "photo" | "edit" | "pet";
+
+/** デイリーの依頼1件（前の口は `on` を返さない。`target` は前の画面のための種類の別） */
+export type Task4 = Partial<Ask4> & { id: string; type: string; target: string | null; need: number; n: number; done: boolean };
+
+/** 建設中の名所1軒（`coop.ts` の `CoopPlot4`。`likes` は、いちばん進む遊びの対象の鍵。`shot` は撮るとよく進む名所） */
+export type Plot4 = { id: string; name: string; have: number; need: number; likes: string[]; shot: string | null };
+
+/** 数えの種類（`shape.ts` の `Count4`） */
+export type Count4 = "cook" | "trip" | "dine" | "shot" | "gather" | "edit";
+
+/** 島の発展の1行（`coop.ts` の `CoopRow4`） */
+export type CoopRow4 = {
+  kind: "landmark" | "tripSlot" | "stove" | "editSlot";
+  hobby?: Hobby4;
+  now: number;
+  next: number | null;
+  max?: number;
+  ratio: number;
+  have?: number;
+  need?: number;
+  by: Count4[];
+  /** 名所の行の、いちばん進んだ1軒（`plots` を返さない前の口だけのために読む） */
+  plot?: { id: string; name: string } | null;
+};
+
+/** 島の発展の欄（`plots` は建設中の名所。前の口は返さない） */
+export type Coop4 = { rows: CoopRow4[]; plots?: Plot4[] };
+
+/** 操作1回で、建設中の名所がどれだけ進んだか（`coop.ts` の `questGains4`。`got.quest`。並びは板と同じ） */
+export type Quest4 = { id: string; add: number; hot: boolean };
 
 /** レシピ屋の棚（`shelf.ts` の `ShelfView4`）。買うと中身の物語が始まる */
 export type Shelf4 = {

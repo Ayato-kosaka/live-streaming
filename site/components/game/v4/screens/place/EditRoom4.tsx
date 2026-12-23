@@ -21,6 +21,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Coin } from "../../../ui";
+import { tryLine4 } from "../../name4";
 import { placeOf } from "../../district";
 import { now4 } from "../../clock4";
 import type { Body4, Res4 } from "../../api4";
@@ -298,7 +299,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
           ))}
         </ul>
       ) : (
-        <p className="pl4-empty">動画と写真の素材は、料理通りのお店と、名所を撮ると手に入るよ。</p>
+        <p className="pl4-empty">{tryLine4(view, "dine", "料理通りで、", "料理通りか、展望の塔をのぞいてみよう")}</p>
       )}
 
       {pad ? <FusenPad4 dests={dests} work={editWork} perk={e.tip.today < e.tip.perDay && !e.tip.held} onClose={() => setPad(false)} onPosted={(perk) => void posted(perk)} /> : null}

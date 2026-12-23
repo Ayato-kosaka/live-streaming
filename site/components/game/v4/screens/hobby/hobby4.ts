@@ -7,11 +7,11 @@
  * - 字は遊ぶ人の言葉だけ（VU-8）。「上限」「累計」「旅枠」「同時処理」「合図」などの内部の言い方を出さない
  */
 
-import { recipeBySlug } from "@/content/recipes";
-import { gameSize, picSrc } from "../../../art";
-import type { Hobby4, View4 } from "../../api4";
+import { gameSize } from "../../../art";
+import type { AskKind4, Asks4, CoopRow4, Count4, Hobby4, Plot4, View4 } from "../../api4";
+import { canName4, nameOfKey4 } from "../../name4";
 import { dishPic4, foodPic4, mediaPic4 } from "../../pics";
-import { HOBBY_NAME4, PLACE_ART4, iconSrc4, placeArt4 } from "../table4";
+import { HOBBY_NAME4, PLACE_ART4, iconSrc4 } from "../table4";
 import { cityArt4 } from "../place/look4";
 import type { Mark4Key } from "../place/Marks4";
 import { tidyRow4 } from "./tidy4";
@@ -140,20 +140,6 @@ export type HobbyRow4 = {
   ladder?: HobbyStep4[];
 };
 
-/** 島の発展の1行（`coop.ts` の `CoopRow4`） */
-export type CoopRow4 = {
-  kind: "landmark" | "tripSlot" | "stove" | "editSlot";
-  hobby?: Hobby4;
-  now: number;
-  next: number | null;
-  max?: number;
-  ratio: number;
-  have?: number;
-  need?: number;
-  by: string[];
-  plot?: { id: string; name: string } | null;
-};
-
 /** 図鑑の項目（`bookview.ts` の `BookItem4`。まだのものは `key` も null） */
 export type BookItem4 = {
   key: string | null;
@@ -198,7 +184,6 @@ export type PetView4 = {
 export type HobbyView4 = Omit<View4, "hobbies"> & {
   hobbies: HobbyRow4[];
   book?: BookView4;
-  coop?: { rows?: CoopRow4[] };
   pet?: PetView4;
 };
 
@@ -364,7 +349,7 @@ export function gainLook4(h: Hobby4, g: HobbyShow4): GainLook4 {
     case "ride":
       return { art: (RIDE_ART[g.id] ? gameSize(RIDE_ART[g.id])?.src : null) ?? iconSrc4("travel"), label: g.name, what: "乗れる乗り物" };
     case "recipe":
-      return { art: dishPic4(g.id) ?? icon, label: recipeBySlug(g.id)?.name ?? "新しいレシピ", what: g.travel ? `旅歩きのレベル${g.travel}で並ぶレシピ` : (g.where && RECIPE_WHERE4[g.where]) || "レシピ屋に並ぶレシピ" };
+      return { art: dishPic4(g.id) ?? icon, label: nameOfKey4(`d:${g.id}`, "新しいレシピ"), what: g.travel ? `旅歩きのレベル${g.travel}で並ぶレシピ` : (g.where && RECIPE_WHERE4[g.where]) || "レシピ屋に並ぶレシピ" };
     case "star":
       if (!(g.n > 0)) break;
       return { art: null, label: `星${g.n}まで`, what: STAR_WHAT[h] ?? "星", stars: g.n };
@@ -445,22 +430,49 @@ export const QUEST4: Record<CoopRow4["kind"], { title: string; unit: string; art
   landmark: { title: "島に建つ名所", unit: "か所", art: "xmas-market-big:built", nextArt: () => "plot-scaffold", next: () => "次の名所" },
 };
 
-/** 進める遊び（数えの種類）→ 絵と言葉 */
-export const NEED4: Record<string, { art: string; label: string }> = {
-  cook: { art: iconSrc4("cook"), label: "料理を作る" },
-  trip: { art: iconSrc4("travel"), label: "旅の荷物を受け取る" },
-  dine: { art: iconSrc4("gourmet"), label: "お店で食べる" },
-  shot: { art: iconSrc4("photo"), label: "名所を撮る" },
-  gather: { art: placeArt4("gather") ?? iconSrc4("bag"), label: "食材を拾う" },
-  edit: { art: placeArt4("edit") ?? iconSrc4("gourmet"), label: "ショートを仕上げる" },
+/** 進める遊び（数えの種類）→ いま終えられるものを引く欄（口の `asks.can`）と、まだ1つもできない人に見せる例 */
+const CAN_OF4: Record<Count4, { can: readonly AskKind4[]; first: string }> = {
+  cook: { can: ["cook"], first: "d:assassins-pasta" },
+  trip: { can: ["trip"], first: "t:tirana" },
+  dine: { can: ["dine"], first: "o:sufllaqe" },
+  shot: { can: ["photo"], first: "l:white-stairs" },
+  gather: { can: ["pick", "shake"], first: "m:tomato" },
+  edit: { can: ["edit"], first: "o:sufllaqe" },
 };
+/** 施設の行に並べる数（多いと、進みの帯が画面の下へ押し出される） */
+const NEED_MAX4 = 6;
+
+/** 対象の鍵と、本人がいまできるか */
+export type Need4 = { key: string; can: boolean };
 
 /**
- * 名所の絵（建った姿）。
- * @param id 名所
- * @return 絵
+ * 施設の行（コンロ・旅の枠・編集の机）を進めるもの。いま作れる料理・行ける街・手もとの素材（VU-23）。
+ * @param by 進める遊びの種類
+ * @param asks 口の `asks`
+ * @return 対象（いまできるものが無ければ、例を色を落として1つ）
  */
-export const plotArt4 = (id: string): string | null => picSrc(`${id}:built`);
+export function rowNeeds4(by: readonly Count4[], asks: Asks4 | undefined): Need4[] {
+  return by.flatMap((k): Need4[] => {
+    const row = CAN_OF4[k];
+    if (!row) return [];
+    const can = row.can.flatMap((c) => asks?.can[c] ?? []).filter(canName4);
+    return can.length ? can.slice(0, NEED_MAX4).map((key) => ({ key, can: true })) : [{ key: row.first, can: false }];
+  });
+}
+
+/**
+ * 名所1軒に効くもの（いまできるものを先に）。
+ * @param p 建設中の名所
+ * @param asks 口の `asks`
+ * @return 対象
+ */
+export function plotNeeds4(p: Plot4, asks: Asks4 | undefined): Need4[] {
+  const can = new Set(Object.values(asks?.can ?? {}).flat());
+  return [...p.likes, ...(p.shot ? [p.shot] : [])]
+    .filter(canName4)
+    .map((key) => ({ key, can: can.has(key) }))
+    .sort((a, b) => Number(b.can) - Number(a.can));
+}
 
 /** 趣味の名前（表の1か所を引く） */
 export const hobbyName4 = (h: Hobby4) => HOBBY_NAME4[h];

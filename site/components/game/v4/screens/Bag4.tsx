@@ -14,6 +14,7 @@
 import { useMemo, useState } from "react";
 import { Coin, Jewel } from "../../ui";
 import type { BagItem4, BagTab4, Body4, Res4, View4 } from "../api4";
+import { tryLine4 } from "../name4";
 import { Help4 } from "../Help4";
 import { InnerBack4 } from "../ui/inner4";
 import { WorldPanel4, Tabs4, useKeepScroll4 } from "../ui/panel";
@@ -40,13 +41,19 @@ const TABS: readonly { id: Tab; label: string }[] = [
 /** 空の札から行ける所（行き先の表の id。「道を出す」で道を引く） */
 const TO: Partial<Record<Tab, string>> = { all: "gather", food: "gather", dish: "kitchen", media: "diner", rare: "busstop", tool: "store" };
 const TO_WORD = "道を出す";
-const EMPTY: Record<Tab, string> = {
-  all: "島で食材を拾ってみよう",
-  food: "島で食材を拾ってみよう",
-  dish: "宿の台所で料理を作ってみよう",
-  media: "料理通りのお店で食べてみよう",
-  rare: "旅に出ると、めずらしい物が見つかるよ",
-  tool: "売店をのぞいてみよう",
+const emptyLine = (tab: Tab, view: View4): string => {
+  switch (tab) {
+    case "dish":
+      return tryLine4(view, "cook", "宿の台所で、", "宿の台所をのぞいてみよう");
+    case "media":
+      return tryLine4(view, "dine", "料理通りで、", "料理通りをのぞいてみよう");
+    case "rare":
+      return tryLine4(view, "trip", "めずらしい物をさがしに、", "乗り場をのぞいてみよう");
+    case "tool":
+      return "売店をのぞいてみよう";
+    default:
+      return tryLine4(view, "pick", "島で、", "島を歩いてみよう");
+  }
 };
 
 /** 配信の日付（`2025-10-03` → 2025年10月3日の配信） */
@@ -181,7 +188,7 @@ export default function Bag4({
           ) : (
             <div className="u5-empty">
               <img src="/tip/satchel.webp" alt="" width={96} height={96} draggable={false} />
-              <p>{EMPTY[tab]}</p>
+              <p>{emptyLine(tab, view)}</p>
               {TO[tab] && onRoute ? (
                 <button type="button" className="u4-btn" data-route={TO[tab]} onClick={() => onRoute(TO[tab]!)}>
                   {TO_WORD}

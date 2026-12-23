@@ -54,7 +54,6 @@ import { GREET, ISLE_WORDS, NPCS, hadLine, resumeLine, talkAct, waitHint, type L
 import { stepOf } from "./items";
 import {
   aimKey,
-  aimOf,
   arrivedGo,
   bandOf,
   actOf,
@@ -87,9 +86,8 @@ import {
   type WearNow,
 } from "./aim";
 import { foodName4 } from "../screens/place/look4";
-import { cookOf4 } from "../screens/place/useStoves4";
-import { boardStepOf, eatFull, FULL_HINT, gatherLead, landmarkWait, LANDMARK_WAIT, LANDMARK_WAIT_BAND, leadBand, leadHint, ledStory, needFoods, petLead, pointDist, reachable, shortNow, TRIP_HINT, tripAim, tripBack, tripBand, tripLead, VEIL_HINT, veilAim, veilBand, veilLead, wantOff } from "./now";
-import { petHouseOf, towerOf } from "../screens/place/fields4";
+import { boardStepOf, ledStory, needFoods, tripBack, wantOff } from "./now";
+import { leadAimOf, leadsOf, subBandOf } from "./lead";
 import "./story4.css";
 import Tips4 from "./Tips4";
 import { holdBack } from "../../backStack";
@@ -180,17 +178,6 @@ const AUTO_WAIT = "電波が弱いようです。つながったら、続きが�
 /** 動きを減らす設定か */
 const reduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-/**
- * 採集ポイントのうち、その点にいちばん近いもの（島の上の置き場は `district.ts` の `GATHER4`）。
- * @param points ポイント（1つ以上）
- * @param x 点
- * @param y 点
- * @return いちばん近いポイント
- */
-function nearestPoint<P extends { kind: string; spot: number }>(points: readonly P[], x: number, y: number): P {
-  return points.reduce((a, b) => (pointDist(b, x, y) < pointDist(a, x, y) ? b : a));
-}
-
 export default function Layer4(host: StoryHostFace4) {
   const hostRef = useRef(host);
   hostRef.current = host;
@@ -252,14 +239,10 @@ export default function Layer4(host: StoryHostFace4) {
     : (story || panel?.kind === "greet") && near && board === null
       ? panel
       : null;
-  /*
-   * いまの手順の料理の材料が足りない（第3話のパスタ・第4話の料理の課題（回数は K-77））: 帯・印は、足りない食材の採集の場所を指す（物語の手順で
-   * 売店の品を買わせない。`now.ts` の `dishShort`・`gatherLead`）。島の画面の「いまやること」・行き方の「採集の場所」も
-   * 同じ答え（`shortNow`）を使う
-   */
-  /* いま採れるポイント（元気が足りないあいだは揺する・掘るを数えない） */
-  const reach = reachable(view?.gather);
-  const short = view ? shortNow(view, cookOf4(view)) : null;
+  /* 帯・印が帯の手順の代わりに指すもの（足りない食材・満腹・布・名所の待ち・旅・迎えた子）。島民レベルの「いまやること」も
+     同じ答えを読む（`lead.ts`） */
+  const leads = leadsOf(view, story, pos);
+  const { short, lead, full, veil, trip, pet } = leads;
   const here: Here = {
     near: (at) => host.near(at),
     focus,
@@ -269,22 +252,6 @@ export default function Layer4(host: StoryHostFace4) {
     /* 採集の行き先は、いま要る食材のポイントへ（`aim.ts` の `aimOf`。決まらなければ食材を問わず近いもの） */
     need: needFoods(short),
   };
-  /* 足りない食材のポイントのうち、いま立っている所にいちばん近いもの（宿から測ると、行ったり来たりになる）。足りない食材の
-     ポイントがどれも出ていなければ、出ているポイントのうちいちばん近いもの（待たせない。`now.ts` の `gatherLead`） */
-  const lead0 = gatherLead(short, reach, pos ? (p) => pointDist(p, pos.x, pos.y) : undefined);
-  const lead = lead0 && pos && lead0.points.length > 1 ? { ...lead0, points: [nearestPoint(lead0.points, pos.x, pos.y)] } : lead0;
-  /* 食べる手順で元気が満タン（食べる操作は断られる。V-D03-6）: 帯・印は、元気を使う採集（揺する・掘る）を指す（`now.ts` の `eatFull`） */
-  const full = eatFull(story, view?.stamina);
-  /* 撮る手順で、撮れる名所が0（本人がまだ布を外して物語を終えていない）: 展望台では撮れないので、帯・印は布をかぶった名所か、
-     布を外した名所の物語の続きを指す（`now.ts` の `veilLead`。口の `pool` を読む） */
-  const veil = veilLead(story, view ? towerOf(view) : null);
-  /* 名所が1つも建っていない島で撮る手順を待つあいだ（VS-14）。帯は待つことを言い、展望台を指さない（`now.ts` の `landmarkWait`） */
-  const lmWait = landmarkWait(story, view ? towerOf(view) : null);
-  /* 2つ目の街へ旅に出る手順で、行ける街が1つ（ほかの街はレシピ屋で買って物語を終えると行ける）: 乗り場では出せないので、帯・印は
-     レシピ屋か、買った行き先の物語の続きを指す（`now.ts` の `tripLead`。口の旅歩きの欄を読む） */
-  const trip = tripLead(story, view?.travel ?? null);
-  /* なでる手順で、迎えた子がまだ家に来ていない: 帯・印はその子の物語の続きを指す（`now.ts` の `petLead`） */
-  const pet = petLead(story, view ? petHouseOf(view) : null);
   /* 帯・印が帯の手順の代わりに物語の続きの手順を指している（布を外した名所の物語・買った行き先の物語・迎えた子の物語）あいだは、決めるボタンを借りる
      判断もその手順を帯の手順として見る。帯の手順ではない会話として返すと、帯が「タカシおじさんと話す」なのに、そばに着いても
      決めるボタンが出なかった（`now.ts` の `wantOff`） */
@@ -451,28 +418,7 @@ export default function Layer4(host: StoryHostFace4) {
   /* ------------------------------------------------------------ 目的地の印（帯の手順の行き先。替わったときだけ出し直す） */
 
   /* 帯の手順の行き先（帯・印・決めるボタンは同じ1つの手順を指す。VU-43） */
-  /* 板でする手順（食べる）は島に行き先を持たない（`now.ts` の `BOARD_STEP`。台所へ印を引くと、台所の画面に食べるが無く止まった）。
-     手順の料理の材料が足りないあいだは、足りない食材の採集ポイントのうち宿にいちばん近いものへ引く（また実るのを待つあいだは
-     引かない）。食べる手順で満タンのあいだは、揺する・掘るのポイントへ引く（`now.ts` の `gatherLead`・`eatFull`） */
-  const gatherTo = (kind: string, points: Here["points"]): Aim | null =>
-    story ? aimOf({ ...(bandStep(story) ?? { chapter: "", until: null }), step: `k77:${kind}` }, { ...here, points }, story.done) : null;
-  const aim: Aim | null = !story
-    ? null
-    : full
-      ? gatherTo("shake", here.points.filter((p) => p.kind === "shake"))
-      : boardStepOf(story)
-        ? null
-        : lead
-          ? lead.points.length
-            ? gatherTo(lead.points[0].kind, lead.points)
-            : null
-          : lmWait
-            ? null
-            : veil
-            ? veilAim(veil, here, story.done)
-            : trip
-              ? tripAim(trip, here, story.done)
-              : aimOf(pet ?? bandStep(story), here, story.done);
+  const aim: Aim | null = leadAimOf(story, leads, here);
   /* 描き手が動き出す（`pos` が来る）までは頼まない。描き手より先に頼んだ印は島の画面に捨てられ、行き先が替わるまで
      出し直さないので、開いた直後の手順に印も矢印も出なかった。物語の板を開いているあいだも出さない（VS-3-1）。
      引き直した回数（`routeN`）も鍵に入れる（足あとが消えたら、手順が変わらなくても出し直す。VU-43） */
@@ -901,9 +847,7 @@ export default function Layer4(host: StoryHostFace4) {
   );
   /* 帯（VU-43。背 44px 以上・字 16px 以上。押すと目的地を引き直す） */
   const band0 = story && near && board === null && !shown && !reading && !flying ? bandOf(story) : null;
-  /* 足りない食材を採る（出ていなければ、いちばん近いポイントを採って空いた所に実りを出す）・満タンなら揺すっておなかをすかせる、の1行（帯は印と同じ1つを指す。VU-43） */
   const names = view?.travel?.names?.foods;
-  const shake0 = full ? (view?.gather?.points ?? []).find((p) => p.kind === "shake") : undefined;
   const isTalk = shown?.kind === "talk" || shown?.kind === "greet";
   /* 帯の題と補足（どの物語の・どこで・いくつ。VU-66） */
   const bandSt = story ? bandStep(story) : null;
@@ -912,26 +856,9 @@ export default function Layer4(host: StoryHostFace4) {
   /* 帯（一覧の行）を押せば始まる手順: 補足が「ここを押すと」と言っているものだけ（`aim.ts` の `bandStarts`）。画面を開く・品の数を
      言う補足の手順は、押すと補足の全文を出す（今までどおり。補足が1行で切れていても読める） */
   const startsHere = (st: StepNow) => bandStarts(st) && (hintOf(st, hintOpt) ?? "").startsWith(ANYWHERE);
-  /* 帯の手順の代わりに出す案内（採集・満腹・名所・旅）の字と補足。補足にも、どこで・何を・いくつを出す（#1934。§36.19）。
-     物語の続きの手順を指すときは、その手順の補足。板（一覧）を開いて帯が隠れているあいだも同じものを一覧の行に出すので、帯とは別に組む */
-  const sub: { text: string; hint: string | null; n?: string | null; wait?: boolean; one?: boolean } | null = !story
-    ? null
-    : lead
-      ? { text: leadBand(lead, hintOpt.name), hint: leadHint(lead, short, hintOpt.name), n: band0?.n ?? null, wait: !lead.verb, one: true }
-      : full
-        ? { text: shake0?.food ? `${foodName4(shake0.food, names)}を${shake0.verb === "dig" ? "掘って" : "揺すって"}、おなかをすかせる` : "おなかがすくまで、島を歩く", hint: FULL_HINT }
-        : lmWait
-          ? { text: LANDMARK_WAIT_BAND, hint: LANDMARK_WAIT }
-          : veil
-            ? { text: veilBand(veil), hint: veil.kind === "step" ? hintOf(veil.st, hintOpt) : VEIL_HINT }
-            : trip
-              ? { text: tripBand(trip), hint: trip.kind === "step" ? hintOf(trip.st, hintOpt) : TRIP_HINT }
-              : pet
-                ? { text: actOf(pet) ?? "", hint: hintOf(pet, hintOpt) }
-                : story.lack
-                  ? /* 物が無くて先にすることを指しているあいだは、足りないものを先に言う（VU-67） */
-                    { text: actOf(story.lack.st) ?? "", hint: [story.lack.why, hintOf(story.lack.st, hintOpt)].filter(Boolean).join("。") }
-                  : null;
+  /* 帯の手順の代わりに出す案内の字と補足（`lead.ts`）。板（一覧）を開いて帯が隠れているあいだも同じものを一覧の行に出すので、
+     帯とは別に組む */
+  const sub = subBandOf(view, story, leads, hintOpt);
   const band: (Band & { wait?: boolean; one?: boolean }) | null = !band0 ? null : sub ? { text: sub.text, n: sub.n ?? null, wait: sub.wait, one: sub.one } : band0;
   const plain = band !== null && band === band0;
   /* つぎの話・つぎの趣味が島民レベルを待っているあいだ: あといくつ・何でたまるかを補足に出し、押すとデイリー依頼を開く（VU-43・VS-3） */
@@ -1066,7 +993,7 @@ function titleOf(p: Panel): string {
     }
     default: {
       const s = stepOf(p.st.step)!;
-      return s.kind === "quiz" ? talkAct(s.who) : s.kind === "memory" || s.kind === "talk" ? "" : s.act;
+      return s.kind === "quiz" ? talkAct(s.who) : s.kind === "memory" || s.kind === "talk" ? "" : (actOf(p.st) ?? "");
     }
   }
 }
