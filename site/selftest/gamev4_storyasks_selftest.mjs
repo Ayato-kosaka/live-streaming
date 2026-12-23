@@ -322,6 +322,50 @@ function routeLeg(src, { host }) {
 
 /* ---------------------------------------------------------------- 4. pet */
 
+/** walkers.ts の字 → 書き手の足の答え（落ちた理由。通れば null） */
+const wrote = new Map();
+
+/**
+ * 歩く姿の書き手を、本物の時計で動かす
+ * @param W 組み立てた walkers.ts
+ * @return 落ちた理由（通れば null）
+ */
+async function writerLeg(W) {
+  /* 歩く姿の書き手: 印のペットを送り、連れる子を替えたら、止まっていてもすぐ書き直す */
+  globalThis.window = { setInterval: (f, ms) => setInterval(f, ms), clearInterval: (id) => clearInterval(id), addEventListener() {}, removeEventListener() {} };
+  globalThis.document = { visibilityState: "visible", addEventListener() {}, removeEventListener() {} };
+  const puts = [];
+  let mark = { icon: "c1", wear: null, pet: "kuro" };
+  const link = { self: async () => "me", put: async (m) => (puts.push(m), true), gone() {}, read: async () => [] };
+  const stopWalk = W.startWalk({
+    link,
+    pose: () => ({ x: 10, y: 10, dir: "front", left: false, walking: false, mode: "near" }),
+    mark: () => mark,
+    show: () => {},
+    now: () => Date.now(),
+    host: {},
+  });
+  const waitFor = async (cond, ms) => {
+    const t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      if (cond()) return true;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    return cond();
+  };
+  try {
+    if (!(await waitFor(() => puts.length >= 1, 3000))) return "歩く姿の書き手が、印を書かない（身代わりが壊れている）";
+    if (puts[0].pet !== "kuro") return `歩く姿の書き手が、連れているペットを印に載せない（${JSON.stringify(puts[0])}）`;
+    await new Promise((r) => setTimeout(r, W.WALK.writeMs + 100));
+    mark = { ...mark, pet: null };
+    if (!(await waitFor(() => puts.length >= 2, 2500))) return "連れる子を外しても、止まっているあいだ印を書き直さない（ほかの人の画面に前の子が残る）";
+    if (puts[1].pet !== null) return `外したペットを印に載せ続ける（${JSON.stringify(puts[1])}）`;
+  } finally {
+    stopWalk();
+  }
+  return null;
+}
+
 async function petLeg(src, { walkers, walk4 }) {
   const W = walkers;
   const base = { icon: "c1", x: 0, y: 0, dir: "side", left: false, walking: true, gone: false, dish: null, wx: NaN, wy: NaN, ws: NaN, at: 1 };
@@ -366,38 +410,10 @@ async function petLeg(src, { walkers, walk4 }) {
   const wear = { dish: null, x: 0.7, y: 0.6, s: 0.3, pet: "kuro" };
   if (walk4.walkMark4({ kind: "char", id: "c1" }, wear)?.pet !== "kuro") return "Ver.4 の島の書く印に、連れているペットが載らない";
   if (walk4.walkMark4({ kind: "char", id: "c1" }, { ...wear, pet: null })?.pet !== null) return "ペットを連れていない人の書く印に、ペットが載る";
-  /* 歩く姿の書き手: 印のペットを送り、連れる子を替えたら、止まっていてもすぐ書き直す */
-  globalThis.window = { setInterval: (f, ms) => setInterval(f, ms), clearInterval: (id) => clearInterval(id), addEventListener() {}, removeEventListener() {} };
-  globalThis.document = { visibilityState: "visible", addEventListener() {}, removeEventListener() {} };
-  const puts = [];
-  let mark = { icon: "c1", wear: null, pet: "kuro" };
-  const link = { self: async () => "me", put: async (m) => (puts.push(m), true), gone() {}, read: async () => [] };
-  const stopWalk = W.startWalk({
-    link,
-    pose: () => ({ x: 10, y: 10, dir: "front", left: false, walking: false, mode: "near" }),
-    mark: () => mark,
-    show: () => {},
-    now: () => Date.now(),
-    host: {},
-  });
-  const waitFor = async (cond, ms) => {
-    const t0 = Date.now();
-    while (Date.now() - t0 < ms) {
-      if (cond()) return true;
-      await new Promise((r) => setTimeout(r, 50));
-    }
-    return cond();
-  };
-  try {
-    if (!(await waitFor(() => puts.length >= 1, 3000))) return "歩く姿の書き手が、印を書かない（身代わりが壊れている）";
-    if (puts[0].pet !== "kuro") return `歩く姿の書き手が、連れているペットを印に載せない（${JSON.stringify(puts[0])}）`;
-    await new Promise((r) => setTimeout(r, W.WALK.writeMs + 100));
-    mark = { ...mark, pet: null };
-    if (!(await waitFor(() => puts.length >= 2, 2500))) return "連れる子を外しても、止まっているあいだ印を書き直さない（ほかの人の画面に前の子が残る）";
-    if (puts[1].pet !== null) return `外したペットを印に載せ続ける（${JSON.stringify(puts[1])}）`;
-  } finally {
-    stopWalk();
-  }
+  /* 書き手の足は本物の秒で待つ（1回1.7秒）。読むのは walkers.ts だけなので、同じ字なら同じ答えを使う */
+  if (!wrote.has(src["walkers.ts"])) wrote.set(src["walkers.ts"], await writerLeg(W));
+  const w = wrote.get(src["walkers.ts"]);
+  if (w) return w;
   const scene = src["scene.ts"];
   const isle = src["Isle4.tsx"];
   return first(
