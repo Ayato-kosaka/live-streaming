@@ -167,14 +167,14 @@
     animation-name: play-in-low;
   }
   /* タブレットは「今日の島」の板が右下にいる。決めるボタンはその上 */
-  .play-act { bottom: 86px; right: 16px; max-width: 320px; }
-  .play-auto { bottom: 86px; right: 16px; }
-  .play-auto.is-up { bottom: 162px; }
+  .play-act { bottom: calc(86px + env(safe-area-inset-bottom)); right: calc(16px + env(safe-area-inset-right)); max-width: 320px; }
+  .play-auto { bottom: calc(86px + env(safe-area-inset-bottom)); right: calc(16px + env(safe-area-inset-right)); }
+  .play-auto.is-up { bottom: calc(162px + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 1024px) {
-  .play-act { bottom: 18px; right: 20px; }
-  .play-auto { bottom: 18px; right: 20px; }
-  .play-auto.is-up { bottom: 94px; }
+  .play-act { bottom: calc(18px + env(safe-area-inset-bottom)); right: calc(20px + env(safe-area-inset-right)); }
+  .play-auto { bottom: calc(18px + env(safe-area-inset-bottom)); right: calc(20px + env(safe-area-inset-right)); }
+  .play-auto.is-up { bottom: calc(94px + env(safe-area-inset-bottom)); }
 }
 @keyframes play-in-low { from { opacity: 0; transform: translate(-50%, -6px); } }
 /* 施設の板が右に浮いているあいだは、帯を板の左の空きのまん中へ寄せる（板の下に潜って「で、ほったらかしパンを焼」と

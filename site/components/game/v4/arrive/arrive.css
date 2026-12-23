@@ -42,8 +42,9 @@
  * 島の組み立てと取り合う（GPU の無い箱で、押してから島に着くまで 20 秒 → 17 秒。決定の記録 0109）。
  * 場面が出そろってから隠し、着いて消え始めたら戻す
  */
-.gi-frame[data-ride] > *:not(.ar) { visibility: hidden !important; transition: visibility 0s 0.24s !important; }
-.gi-frame[data-ride] *:not(.ar, .ar *) { animation-play-state: paused !important; }
+/* 途中で落ちて「ひらきなおす」（role="alert"。`fresh/Fallen.tsx`）が出たら、それだけは隠さない（場面も1枚も見えない、海だけの画面で止まった） */
+.gi-frame[data-ride] > *:not(.ar, [role="alert"]) { visibility: hidden !important; transition: visibility 0s 0.24s !important; }
+.gi-frame[data-ride] *:not(.ar, .ar *, [role="alert"], [role="alert"] *) { animation-play-state: paused !important; }
 /* 島の束が落ちて「読み込み直す」が出たら、場面は退く（`v4/Guard.tsx` の whole） */
 .gi-frame:has(> [role="alert"]) > .ar { display: none; }
 .ar img { display: block; -webkit-user-drag: none; }

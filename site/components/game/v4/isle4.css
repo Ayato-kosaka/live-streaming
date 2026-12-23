@@ -123,9 +123,9 @@
 @media (max-width: 379px) { .p4 .play-act { padding: 0 10px; font-size: 15px; } }
 /* 横にしたスマホは縦が足りず、決めるボタンの上に積む「自動で歩く」が「見わたす」の名札に重なる。右下の列を下へ詰める */
 @media (min-width: 640px) and (max-width: 1023.98px) and (max-height: 460px) {
-  .p4 .play-act, .p4 .play-auto { bottom: 16px; }
-  .p4 .play-auto.is-up { bottom: 86px; }
-  .p4 .play-side { --side4: 16px; }
+  .p4 .play-act, .p4 .play-auto { bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .p4 .play-auto.is-up { bottom: calc(86px + env(safe-area-inset-bottom)); }
+  .p4 .play-side { --side4: calc(16px + env(safe-area-inset-bottom)); }
 }
 /* 住人と話しているあいだは HUD も隠す（枠の決まりと同じ） */
 .gi-frame[data-talk] .h4 { visibility: hidden; }

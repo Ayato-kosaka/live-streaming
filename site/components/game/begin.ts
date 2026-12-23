@@ -23,6 +23,8 @@ const RESUME_MS = 10 * 60 * 1000;
 /** この長さのうちに `AGAIN_MAX` 回続きから始めたら、次はひとりでに始めない（ボタンからは歩ける） */
 const AGAIN_MS = 3 * 60 * 1000;
 const AGAIN_MAX = 3;
+/** ログインの画面へ、面ごと移った印（`lib/auth.tsx` の `AWAY` と同じ鍵。戻ってきた面で、あちらが消す） */
+const SIGNIN = "ayato-island-signin-away";
 /** 控えを書く間 */
 const KEEP_MS = 1000;
 
@@ -65,9 +67,18 @@ export function startTier(): Tier {
 /** 表紙を見ているあいだに、歩く画面を先に作ってよい端末か */
 export const mayPrebuild = (): boolean => TIERS[startTier()].prebuild;
 
+/** ログインの画面から戻ってきたか（ポップアップの開けない端末は、面ごと Google へ移って戻る） */
+function backFromSignin(): boolean {
+  try {
+    return window.sessionStorage.getItem(SIGNIN) === "1";
+  } catch {
+    return false;
+  }
+}
+
 let resume: At | null | undefined;
 /**
- * 歩いている途中で落ちた・読み直されたページか。真なら、島の枠が歩く画面をひとりでに起こす。
+ * 歩いている途中で落ちた・読み直された・ログインの画面へ移って戻ってきたページか。真なら、島の枠が歩く画面をひとりでに起こす。
  * 1ページに1回だけ決める（2回目からは偽）
  */
 export function resumeWalk(): boolean {
@@ -79,7 +90,7 @@ export function resumeWalk(): boolean {
   put(AT, null);
   if (!p || p.page !== pageNow() || !(now - p.t < RESUME_MS)) return false;
   const nav = performance.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
-  if (!crashed() && nav?.type !== "reload") return false;
+  if (!crashed() && nav?.type !== "reload" && !backFromSignin()) return false;
   const g = get<{ n: number; t: number }>(AGAIN);
   const n = g && now - g.t < AGAIN_MS ? g.n : 0;
   if (n >= AGAIN_MAX) return false;

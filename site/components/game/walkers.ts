@@ -453,8 +453,9 @@ export function startWalk(o: WalkOpts): () => void {
     void o.link
       .read(since)
       .then((got) => {
-        if (!got) return;
-        for (const r of got) {
+        /* 読めなかった（電波が切れた）ときも、古い印を片づける所までは進む。前はここで帰っていて、切れているあいだ、
+           ほかの人がその場で足踏みし続け、居なくなった人も消えなかった */
+        for (const r of got ?? []) {
           if (r.key === self) continue;
           const had = rows.get(r.key);
           if (had && had.at > r.at) continue;
@@ -462,11 +463,18 @@ export function startWalk(o: WalkOpts): () => void {
           else rows.set(r.key, r);
           cursor = Math.max(cursor ?? 0, r.at - WALK.margin);
         }
-        if (cursor === null) cursor = since;
+        if (got && cursor === null) cursor = since;
         /* 上限で切れていなければ、次は今から（同じ印を読み直さない）。切れていたら続きから */
-        if (got.length < WALK.readMax) cursor = Math.max(cursor, now - WALK.margin);
+        if (got && got.length < WALK.readMax) cursor = Math.max(cursor ?? 0, now - WALK.margin);
         const tn = o.now();
-        for (const [k, r] of rows) if (r.at < tn - WALK.staleMs || (r.walking && r.at < tn - WALK.walkStaleMs)) rows.delete(k);
+        for (const [k, r] of rows) {
+          if (r.at < tn - WALK.staleMs) rows.delete(k);
+          else if (r.walking && r.at < tn - WALK.walkStaleMs) {
+            /* 読めているのに歩いている印が途切れた人は、もう居ない。読めていないだけなら、まず立ち止まらせる */
+            if (got) rows.delete(k);
+            else rows.set(k, { ...r, walking: false });
+          }
+        }
         const at = o.pose();
         const list = at && live() ? pickNear(rows.values(), at) : [];
         shown = list.length;

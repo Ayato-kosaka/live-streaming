@@ -38,7 +38,7 @@ import { GAME_PAUSED } from "@/content/game";
 import { useAuth, useOwner } from "@/lib/auth";
 import { hrefOf } from "@/content/kinds";
 import { UI } from "@/content/voice";
-import { doorBack, holdBack, replaceUrl, rootBack } from "./backStack";
+import { doorBack, doorHome, holdBack, replaceUrl, rootBack } from "./backStack";
 import { pausedFor } from "./pause";
 import { holdFrames } from "./hold";
 import { mayPrebuild, resumeWalk } from "./begin";
@@ -505,7 +505,8 @@ export default function GameLive({
       setWant("near");
       return;
     }
-    const at = doorBack();
+    /* 端末の戻るで扉の段へ帰ってきたか、扉から出たあと、ページの「島にもどる」・看板の島の印で帰ってきた */
+    const at = doorBack() ?? doorHome();
     if (at) {
       setWoke(true);
       setPendingAt(at);

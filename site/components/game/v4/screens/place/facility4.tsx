@@ -21,6 +21,7 @@
  * - 色は `ui/ui4.css` の役割の5色だけ。押せるものの厚みは1種類（`.u4-btn`）
  */
 
+import { cutAfter } from "@/lib/cut";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Coin } from "../../../ui";
 import { Help4 } from "../../Help4";
@@ -421,7 +422,7 @@ function Needs4({ rows }: { rows: NeedRows }) {
         <p key={h.at}>
           <Phrases4 parts={[...h.names.map((x, i) => `${x}${i < h.names.length - 1 ? "・" : ""}`)]} />
           <small>
-            <Phrases4 parts={h.at.split(/(?<=[・、])/)} />
+            <Phrases4 parts={cutAfter(h.at, /[・、]/g)} />
           </small>
         </p>
       ))}

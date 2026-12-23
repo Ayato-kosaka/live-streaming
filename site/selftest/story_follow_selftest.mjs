@@ -116,8 +116,8 @@ const CONTROLS = [
   ["landmark-aim", "landmark", "Layer4.tsx", "          : lmWait\n            ? null\n            : veil", "          : veil"],
   /* 届く時刻を過ぎた旅を数えない・乗り場の前のボタンが替わらない・知らせを出さない */
   ["home-time", "home", SIGNS, "x.ready || x.endsAt <= now", "x.ready"],
-  ["home-act", "home", "Isle4.tsx", 'if (id === "busstop" && home > 0) return { label: TRIP_HOME_ACT4, run, tone: "main" };', ""],
-  ["home-tell", "home", "Isle4.tsx", "if (home > (before ?? 0)) tell(TRIP_HOME_LINE4);", ""],
+  ["home-act", "home", "Isle4.tsx", 'if (got) return { label: got, run, tone: "main" };', ""],
+  ["home-tell", "home", "Isle4.tsx", "const text = dueLine4(news, !greeted.current);", "const text = null;"],
 ];
 
 const LEGS = ["band", "choices", "entered", "own", "table", "book", "wired", "press", "landmark", "home"];
@@ -396,8 +396,8 @@ function check(m, text) {
     const trips = [{ ready: false, endsAt: NOW - 1 }, { ready: true, endsAt: NOW + 60_000 }, { ready: false, endsAt: NOW + 60_000 }];
     ok("home", m.tripsHome4(trips, NOW) === 2, `届いた旅の荷物を ${m.tripsHome4(trips, NOW)} と数える（届く時刻を過ぎた旅と ready の旅の2つのはず）`);
     ok("home", /受け取/.test(m.TRIP_HOME_ACT4) && /乗り場/.test(m.TRIP_HOME_ACT4) && /荷物が届/.test(m.TRIP_HOME_LINE4) && /乗り場で受け取れます/.test(m.TRIP_HOME_LINE4), "届いた荷物の字が、どこで何をするかを言わない");
-    ok("home", i.includes('if (id === "busstop" && home > 0) return { label: TRIP_HOME_ACT4, run, tone: "main" };'), "届いた荷物があっても、乗り場の前のボタンが「旅に出る」のまま");
-    ok("home", i.includes("if (home > (before ?? 0)) tell(TRIP_HOME_LINE4);"), "荷物が届いても、島で知らせない");
+    ok("home", i.includes('const got = dueAct4(id, due);\n    if (got) return { label: got, run, tone: "main" };'), "届いた荷物があっても、乗り場の前のボタンが「旅に出る」のまま");
+    ok("home", i.includes("const text = dueLine4(news, !greeted.current);"), "荷物が届いても、島で知らせない");
   }
   return bad;
 }
