@@ -12,7 +12,7 @@ import type { Tone4 } from "./tones.data";
 export type Notice4 = { event: Ev4Kind; phase: "0" | "1" | "14"; tone: Tone4; text: readonly string[] };
 
 export const NOTICE4: readonly Notice4[] = [
-  { event: "trip", phase: "0", tone: "kansai", text: ["{街}の旅、おかえり。ええ顔しとるで", "旅から帰ったとこやろ。荷物おろしや"] },
+  { event: "trip", phase: "0", tone: "kansai", text: ["{街}の旅、おかえり。ええ顔しとるで", "旅で疲れたやろ。ひと休みしいや"] },
   { event: "trip", phase: "0", tone: "desu", text: ["{街}の旅、おかえりなさい", "旅のおかえりですね。少し休んでください"] },
   { event: "trip", phase: "0", tone: "plain", text: ["おかえり。{街}はどうだった？", "旅の荷物、いい匂いがするね"] },
   { event: "trip", phase: "1", tone: "kansai", text: ["きのうの{街}の旅、ええもんあった？", "きのうの旅の荷物、もう片づけたん？"] },

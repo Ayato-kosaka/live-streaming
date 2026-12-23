@@ -31,7 +31,7 @@ export const isNpc4 = (who: string): who is NpcId4 => who in NPC4;
 
 /** その口調の言い方（無ければ、借りる型の言い方。元気な人は、借りた言い切りに「！」を付ける） */
 const sayAs = (say: Partial<Record<Tone4, string>>, tone: Tone4): string | undefined => say[tone] ?? cheer(say[TONE_BACK4[tone]], tone);
-const cheer = <T extends string | undefined>(t: T, tone: Tone4) => (t && tone === "lively" ? t.replace(/(?<![！？か])$/u, "！") : t);
+const cheer = <T extends string | undefined>(t: T, tone: Tone4) => (t && tone === "lively" ? t.replace(/([^！？か])$/u, "$1！") : t);
 /** その人の語尾のくせを付ける */
 const accent = (icon: string, text: string) => (ACCENT4[icon] ? text.replace(...ACCENT4[icon]) : text);
 /** 旅の話の id（出来事ごとに1つ） */

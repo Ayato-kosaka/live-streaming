@@ -33,7 +33,7 @@ export const FOLK4: readonly Folk4[] = [
   {
     no: 3,
     icon: "1b0Xiz4G4ITGoNeTsNFkzUTXO_xNQd-LU",
-    guide: "旅に出すなら、まず近くの街がおすすめです",
+    guide: "はじめての旅なら、まず近くの街がおすすめです",
     isle: "石段の途中で振り返ると、いい眺めですよ",
     trip: [
       ["あやとさんのパソコン、7年使って壊れたんです", "f124"],
@@ -173,7 +173,7 @@ export const FOLK4: readonly Folk4[] = [
   {
     no: 17,
     icon: "1ekFUI08fLxau-_-f3YOlizDLLYpYi21x",
-    guide: "旅の帰りは、乗り場で待つといいよ。",
+    guide: "旅の荷物は、乗り場で受け取るといいよ。",
     isle: "路地はゆっくり歩くといいよ。石だからね。",
     trip: [
       ["山の上は、空気の味がぜんぜん違うんだよ。", "f420"],
@@ -543,7 +543,7 @@ export const FOLK4: readonly Folk4[] = [
   {
     no: 54,
     icon: "1T0NAqeh241mWWnQlV6zmnbflznFtxLkr",
-    guide: "旅に出す前に、持ちものも見たほうが…ね",
+    guide: "旅に出る前に、持ちものも見たほうが…ね",
     isle: "雪の道、すべらないように…ゆっくりね",
     trip: [
       ["あやと、お湯のつもりで…お水を入れてたんだよ", "f932"],
@@ -733,7 +733,7 @@ export const FOLK4: readonly Folk4[] = [
   {
     no: 73,
     icon: "1lMatgwohGSKOXMGRMO0UFrusGh8D9KgN",
-    guide: "旅に出してから料理すると、むだがないね",
+    guide: "荷物を待つあいだに料理すると、むだがないね",
     isle: "石段は、端を歩くとのぼりやすいね",
     trip: [
       ["鶏肉は、前の日から漬けておくといいね", "f808"],

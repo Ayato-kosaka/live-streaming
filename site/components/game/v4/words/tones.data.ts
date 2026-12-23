@@ -107,7 +107,7 @@ export const TONE_OF4: Readonly<Record<string, Tone4>> = {
 };
 
 /** 言い切りの終わり（「？」「か」や、もう印の付いた字には足さない） */
-const END = /(?<![！？!?か…。〜ーw])$/u;
+const END = /([^！？!?か…。〜ーw])$/u;
 /** くだけた言い切り（「〜だよ！」「〜るよ！」） */
 const YO = /([だるたい])よ！$/u;
 
@@ -116,12 +116,12 @@ const YO = /([だるたい])よ！$/u;
  * 自分だけの言葉が「〜ぜ！」の人が、共通の話題になると「〜だよ」と言う、の食い違いを無くすため
  */
 export const ACCENT4: Readonly<Record<string, readonly [from: RegExp, to: string]>> = {
-  "1rJ2HWtuTb6yME_OSJ4mK6jipz08cJlXq": [END, "！"],
-  "1AGGCwvD2ZSwlL69Gff_EvVnunRvKq9qp": [END, "！！"],
-  "1PBmqkQtcTeuNPIfILna1FLh9W7VtNliX": [END, "！！"],
-  "1itaFtShGqKKOPGGFVYzdSJC-kFMCmHus": [END, "！"],
-  "f003927aa7df4f5599a6bd58e2d324450": [END, "〜"],
-  "1qXh-o-wpSd_lHP6CjiUgsW56QDK9TbDp": [END, "〜"],
+  "1rJ2HWtuTb6yME_OSJ4mK6jipz08cJlXq": [END, "$1！"],
+  "1AGGCwvD2ZSwlL69Gff_EvVnunRvKq9qp": [END, "$1！！"],
+  "1PBmqkQtcTeuNPIfILna1FLh9W7VtNliX": [END, "$1！！"],
+  "1itaFtShGqKKOPGGFVYzdSJC-kFMCmHus": [END, "$1！"],
+  "f003927aa7df4f5599a6bd58e2d324450": [END, "$1〜"],
+  "1qXh-o-wpSd_lHP6CjiUgsW56QDK9TbDp": [END, "$1〜"],
   "c3cca678865a4021a048e617fab35db30": [YO, "$1ぜ！"],
   "1yzAcYk81VKiWiONNJnyLvTTjIv5VgpDO": [YO, "$1わ！"],
   "1e3c_PP-qNYQf1B3ZIYX_CoJolVZkCQ2D": [YO, "$1よん！"],
