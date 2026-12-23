@@ -964,7 +964,6 @@ const DECOR_R4: Record<string, number> = {
   "flower-box": 6,
   "chestnut-cart": 26,
   snowman: 12,
-  "adventure-signpost": 8,
   "pot-fir": 9,
   cheshma: 16,
 };
@@ -1368,9 +1367,9 @@ function decorOf(geo: Geo4 | null): PropDef[] {
   }
   /* 車回しのまん中の樅 */
   placed.push(prop("street-trees", "tree-fir-lights", TURN.x, TURN.y));
-  /* 町の外の道ばた: 川を渡る道の終わりの道しるべと、丘・畑・城の道のひと休み（ベンチと雪だるま） */
+  /* 町の外の道ばた: 川を渡る道の終わりの水くみ場と、丘・畑・城の道のひと休み（ベンチと雪だるま） */
   placed.push(
-    prop("outskirts", "adventure-signpost", 1090, 2596),
+    prop("outskirts", "cheshma", 1090, 2596),
     prop("outskirts", "snowman", 1040, 2420),
     prop("outskirts", "rest-bench", 868, 1290),
     prop("outskirts", "snowman", 930, 1302, true),

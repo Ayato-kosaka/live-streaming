@@ -424,7 +424,7 @@ export const FOLK4: readonly Folk4[] = [
     no: 42,
     icon: "1Y1UY-zSP4LrjEvWXvFKXkhJ0JCTD8LFS",
     guide: "食べ歩き、おなかすかせて行ってねー",
-    isle: "はちみつの巣箱、そーっと見てねー",
+    isle: "みつばちの箱、そーっと見てねー",
     trip: [
       ["バニツァはねー、チーズがゴロゴロなんだよー", "f751"],
       ["コズナックねー、あやともおいしいって言ってたよー", "f1056"],

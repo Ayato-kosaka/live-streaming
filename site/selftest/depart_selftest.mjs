@@ -107,7 +107,7 @@ function wordsOf(name, text) {
 const tree = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? tree(join(dir, d.name)) : /\.tsx?$/.test(d.name) ? [join(dir, d.name)] : []));
 /** 配信のその日の出来事を書く字（待つ表示ではない） */
 const DIARY = new Set(["moments.data.ts", "script.ts"]);
-const BANNED = [/旅に出てい/, /旅の途中/, /旅の帰り/, /旅から(帰|かえ)/, /帰(って|った|ってき)[^。「」]{0,3}旅/, /旅が(帰|かえ)/, /旅に出(す|し|せ)/, /旅を(出|受け取)/, /から帰ってき(た|ました)/, /いますぐ帰/];
+const BANNED = [/旅に出てい/, /旅の途中/, /旅の帰/, /旅から(帰|かえ)/, /帰(って|った|ってき)[^。「」]{0,3}旅/, /旅が(帰|かえ)/, /旅に出(す|し|せ)/, /旅を(出|受け取)/, /から帰ってき(た|ました)/, /いますぐ帰/];
 const WORDS = [...tree(V4), ...tree(join(SITE, "app", "play")), ...tree(join(ROOT, "functions", "src", "game", "v4"))].map((p) => ({
   name: relative(ROOT, p),
   /* 台本は台詞と手順の字だけを見る（思い出の場面はその日の出来事） */
