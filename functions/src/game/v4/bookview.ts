@@ -32,10 +32,13 @@ import {
   RARE_SRC4,
   type StreamSrc4,
 } from "./content4";
+import {gourmetLevel} from "./gourmet";
 import {landmarkOf, landmarkView, landmarks4} from "./photo";
 import {QUIZ_DISHES4} from "./quiz.gen";
 import {type Life4} from "./shape";
-import {recipeWhere4, type Where4} from "./shelf";
+import {
+  dishTable4, dishWhere4, recipeWhere4, type Where4,
+} from "./shelf";
 
 /* ======================================================= 絵の参照（22章） */
 
@@ -115,17 +118,23 @@ export function canWear4(s: Life4, key: string): boolean {
 /* ======================================================= 図鑑の並び */
 
 /**
- * まだ開いていないレシピの開き方。習熟度の画面とレシピ屋の棚と同じ在りか（`shelf.ts` の `recipeWhere4`）から決める。前は
- * 章が渡すかどうかだけで分け、棚に並んでいないレシピまで全部「レシピ屋で買える」と言っていた（2026-12-22 の点検）
+ * まだのものの手に入れ方。料理と外食は、習熟度の画面とレシピ屋の棚と同じ在りか（`shelf.ts` の `recipeWhere4`・
+ * `dishWhere4`）から決める。前は章が渡すかどうかだけで分け、棚に並んでいないレシピまで全部「レシピ屋で買える」と
+ * 言っていた（2026-12-22 の点検）
  * - `shop`: いまレシピ屋に並んでいる
- * - `story`: 章の物語で受け取る（`CHAPTER_ITEMS4.recipe`）
+ * - `story`: 章の物語で受け取る（`CHAPTER_ITEMS4`）
  * - `bought`: 買って、物語のとちゅう
- * - `later`: クッキングのレベルが上がるとレシピ屋に並ぶ
+ * - `later`: その趣味のレベルが上がるとレシピ屋に並ぶ
  * - `wait`: 材料の街に旅歩きのレベルが届くか、前の物語を終えるとレシピ屋に並ぶ
+ *
+ * 外食は `eat`（持っていて、料理通りで食べる）、名所は `shot`（展望の塔で撮る）、旅の記録は `trip`（地域の素材）・
+ * `rare`（珍品）、ペットは `adopt`（ペットの家で迎える）。どの部の影絵にも付ける（料理だけに付けていたので、
+ * ほかの図鑑は「？？？」が並ぶだけだった）
  */
-export type BookHow4 = "shop" | "story" | "bought" | "later" | "wait";
+export type BookHow4 = "shop" | "story" | "bought" | "later" | "wait" |
+  "eat" | "shot" | "trip" | "rare" | "adopt";
 
-/** 在りか → 図鑑の開き方（持っているものは影絵にならないので `done` は来ない） */
+/** 在りか → 図鑑の開き方（料理の部は、持っているものが影絵にならないので `done` は来ない） */
 const HOW_OF4: Readonly<Record<Where4, BookHow4>> = {
   shelf: "shop", story: "bought", chapter: "story", done: "story",
   wait: "wait", later: "later",
@@ -155,8 +164,7 @@ export type BookItem4 = {
    */
   own?: true;
   /**
-   * まだ開いていないレシピの開き方（料理の部の影絵だけ。`BookHow4`）。どの料理かは明かさない
-   * （鍵・名前は返さない）
+   * まだのものの手に入れ方（影絵だけ。`BookHow4`）。どの品かは明かさない（鍵・名前は返さない）
    */
   how?: BookHow4;
   /** `how` が `wait` で、材料の街に旅歩きのレベルが届いていないときの、要るレベル */
@@ -184,6 +192,17 @@ export type BookSection4 = {
 
 /** 対象の一覧の1行（鍵と、載ったときに付ける中身） */
 type Entry = {key: string; fill: () => Omit<BookItem4, "key" | "at">};
+
+/**
+ * まだのものに手に入れ方を付ける（載ったものはそのまま）。
+ * @param {BookItem4} it 項目
+ * @param {BookHow4} how 手に入れ方
+ * @return {BookItem4} 同じ項目
+ */
+function withHow(it: BookItem4, how: BookHow4): BookItem4 {
+  if (it.at === null) it.how = how;
+  return it;
+}
 
 /**
  * 1つの項目にする（まだのものも中身を付けて数え・並べ、画面に返す前に `veil` が影絵にする）。
@@ -262,16 +281,23 @@ function cookItems(s: Life4): BookItem4[] {
 }
 
 /**
- * 外食の部（美食家の在庫の店と料理）。
+ * 外食の部（美食家の在庫の店と料理）。手に入れ方は、レシピ屋の棚と同じ在りか（`dishWhere4`）から決める。
  * @param {Life4} s 書類
  * @return {BookItem4[]} 項目
  */
 function dineItems(s: Life4): BookItem4[] {
-  return QUIZ_DISHES4.map((d) => itemOf(s, {key: `o:${d.id}`, fill: () => {
-    const art = mediaRef4(`o:${d.id}`);
-    return {name: d.name, src: {date: d.date, v: d.v},
-      ...(art ? {art} : {})};
-  }}));
+  const lv = gourmetLevel(s);
+  const rows = new Map(dishTable4().map((row) => [row.d.id, row]));
+  return QUIZ_DISHES4.map((d) => {
+    const row = rows.get(d.id);
+    const where = row ? dishWhere4(s, row, lv) : "later";
+    const how: BookHow4 = where === "done" ? "eat" : HOW_OF4[where];
+    return withHow(itemOf(s, {key: `o:${d.id}`, fill: () => {
+      const art = mediaRef4(`o:${d.id}`);
+      return {name: d.name, src: {date: d.date, v: d.v},
+        ...(art ? {art} : {})};
+    }}), how);
+  });
 }
 
 /**
@@ -283,13 +309,14 @@ function sightItems(s: Life4): BookItem4[] {
   const order = landmarks4().map((m, i) => ({m, i}))
     .sort((a, b) => a.m.plot.seen.date.localeCompare(b.m.plot.seen.date) ||
       a.i - b.i);
-  return order.map(({m}) => itemOf(s, {key: `l:${m.plot.id}`, fill: () => {
-    const art = mediaRef4(`l:${m.plot.id}`);
-    return {name: m.plot.name,
-      src: {date: m.plot.seen.date, v: m.plot.seen.videoId,
-        ...(m.plot.seen.t ? {t: Number(m.plot.seen.t)} : {})},
-      ...(art ? {art} : {})};
-  }}));
+  return order.map(({m}) => withHow(itemOf(s, {key: `l:${m.plot.id}`,
+    fill: () => {
+      const art = mediaRef4(`l:${m.plot.id}`);
+      return {name: m.plot.name,
+        src: {date: m.plot.seen.date, v: m.plot.seen.videoId,
+          ...(m.plot.seen.t ? {t: Number(m.plot.seen.t)} : {})},
+        ...(art ? {art} : {})};
+    }}), "shot"));
 }
 
 /**
@@ -311,14 +338,14 @@ function tripItems(s: Life4): BookItem4[] {
   return CITIES4.map((c) => {
     const foods = c.regional.map((f) => {
       const own = CITY_FOODS4.find((x) => x.id === f)?.src ?? c.src;
-      return itemOf(s, {key: `m:${f}`,
-        fill: () => ({name: foodName4(f), src: own})});
+      return withHow(itemOf(s, {key: `m:${f}`,
+        fill: () => ({name: foodName4(f), src: own})}), "trip");
     });
     const rares = c.rares.map((r) => {
       const got = Math.floor(Number(s.rares?.[r]) || 0);
-      return itemOf(s, {key: `r:${r}`,
+      return withHow(itemOf(s, {key: `r:${r}`,
         fill: () => ({name: rareInfo4(r).name, src: rareSrc(r) ?? c.src,
-          ...(got > 0 ? {n: got} : {})})});
+          ...(got > 0 ? {n: got} : {})})}), "rare");
     });
     const city = itemOf(s, {key: `t:${c.id}`,
       fill: () => ({name: c.name, src: c.src})});
@@ -349,7 +376,8 @@ function petItems(s: Life4): BookItem4[] {
   return PETS.map((p) => {
     const items = PET_TRICKS4.map((t) => itemOf(s, {key: `k:${p.id}.${t.id}`,
       fill: () => ({name: t.name})}));
-    const it = itemOf(s, {key: `p:${p.id}`, fill: () => ({name: p.name})});
+    const it = withHow(itemOf(s, {key: `p:${p.id}`,
+      fill: () => ({name: p.name})}), "adopt");
     if (it.at !== null && petShown4(s, p.id)) it.walk = true;
     return {...it, items};
   });

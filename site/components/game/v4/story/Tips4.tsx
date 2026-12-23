@@ -9,13 +9,14 @@
  *
  * - 起きたかは `tips.ts` の `tipsBetween`（口の答えの前と今を比べる）と `wearOpenTip`（開いている板が着せ替え `"wear"` で、
  *   口の答えの `card` が true）。出したことのある名前（`view.story.tips`）は出さない
- * - **1人1回。** 出したら `{type: "story.tip", tip}` を1回送る（口が `story.done` に覚え、端末を替えても2回出さない）
- * - 読み飛ばせる: タップか4秒で消える。説明の板は開かない。同時に2つ起きたら、1つずつ順に出す
+ * - **1人1回。** 読めたら（3秒出ていたか、押して消したら）`{type: "story.tip", tip}` を1回送る（口が `story.done` に覚え、
+ *   端末を替えても2回出さない）
+ * - 読み飛ばせる: タップか8秒で消える。説明の板は開かない。同時に2つ起きたら、1つずつ順に出す
  * - 出すのは近景（`mode === "near"`）で、会話の板が開いていないとき（`talking`）、かつ全画面（島民レベル・デイリー依頼・
  *   趣味・施設）を開いていないとき（`tips.ts` の `tipShowsOver`。1行が全画面の見出しに重なるため）。全画面のあいだに
  *   起きた1行は並べたまま待ち、閉じてから出す。世界を残す板（持ち物・着せ替え・行き方）はページの上に出るので、1行も
- *   板の上に重ねて出す。出ている途中で引きになった・会話が始まった・全画面を開いたら、そこで消す
- *   （出したことにする。あとで同じことを2度言わない）
+ *   板の上に重ねて出す。出ている途中で引きになった・会話が始まった・全画面を開いたら、そこで消す。
+ *   3秒より前に消えたものは読めていないので、並びの頭に戻し、出せるようになったらもう一度出す
  * - 着せ替えの1行は、着せ替えの板の上に重ねて出す（板が開いているときと同じ）
  *
  * props は島の画面が物語の層に渡すもの（`slot4.ts` の `StoryHost4`）。会話の板は物語の層が持つので、
@@ -30,8 +31,10 @@ import { TIPS } from "./script";
 import { tipShowsOver, tipsBetween, wearOpenTip, type TipView } from "./tips";
 import "./story4.css";
 
-/** 1行が出ている長さ（ミリ秒。タップでも消える）。1行を読み切れて、次の動きのじゃまをしない長さ */
-const SHOW_MS = 4000;
+/** 1行が出ている長さ（ミリ秒。タップでも消える） */
+const SHOW_MS = 8000;
+/** 読めたとみなす長さ（ミリ秒。これより前に消えたら、あとでもう一度出す） */
+const READ_MS = 3000;
 
 type Props = StoryHost4 & {
   /** 物語の会話の板（思い出の場面を含む）が開いているか */
@@ -84,25 +87,34 @@ export default function Tips4({ view, mode, board, send, talking = false, quiet 
     setShown(head);
     /* 出すのと同じ描き直しで伝える（1つ遅れると、そのあいだに小さい写真が出て重なる） */
     onShownRef.current?.(true);
-    if (!sent.current.has(head)) {
-      sent.current.add(head);
-      void sendRef.current({ type: "story.tip", tip: head }).catch(() => {});
-    }
   }, [shown, can, quiet, queue, view]);
 
   useEffect(() => {
     if (shown === null) onShownRef.current?.(false);
   }, [shown]);
 
-  /* 出ているあいだ: 4秒で消える。引きになった・会話が始まった・全画面を開いたら、そこで消す */
+  /* 読めた: 1回だけ送る */
+  const read = (name: string) => {
+    if (sent.current.has(name)) return;
+    sent.current.add(name);
+    void sendRef.current({ type: "story.tip", tip: name }).catch(() => {});
+  };
+
+  /* 出ているあいだ: 3秒で読めたことにし、8秒で消える。引きになった・会話が始まった・全画面を開いたら、そこで消す（読めて
+     いなければ、並びの頭に戻す） */
   useEffect(() => {
     if (shown === null) return;
     if (!can) {
+      if (!sent.current.has(shown)) setQueue((q) => [shown, ...q]);
       setShown(null);
       return;
     }
+    const seen = setTimeout(() => read(shown), READ_MS);
     const t = setTimeout(() => setShown(null), SHOW_MS);
-    return () => clearTimeout(t);
+    return () => {
+      clearTimeout(seen);
+      clearTimeout(t);
+    };
   }, [shown, can]);
 
   if (shown === null || !can) return null;
@@ -113,7 +125,10 @@ export default function Tips4({ view, mode, board, send, talking = false, quiet 
       className={`st4-tip${board ? " is-over" : ""}`}
       role="status"
       aria-live="polite"
-      onClick={() => setShown(null)}
+      onClick={() => {
+        read(shown);
+        setShown(null);
+      }}
     >
       <Say line={{ who: "bird", text }} />
     </div>

@@ -16,7 +16,10 @@ import type { Gain4, Notice4 } from "../ui/notice";
 import { CHAPTERS } from "../story/script";
 import { FEATURE4 } from "./feature4";
 import { hobbyGainRows4, type HobbyRow4 } from "./hobby/hobby4";
-import { HOBBY_NAME4, iconSrc4, itemLook4 } from "./table4";
+import { HOBBY_LINE4, HOBBY_NAME4, iconSrc4, itemLook4 } from "./table4";
+
+/** スタミナの印（左上のスタミナの帯 `Hud4.tsx` と同じ稲妻）。前は島民レベルのメダルを借りていて、何が増えたか絵で分からなかった */
+const STAMINA_ART4 = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#fff3c4"/><path d="M27 7 12 27.5h10L20 41l17-22H27z" fill="#f59a1b"/></svg>')}`;
 
 /** 断りの理由 → 遊ぶ人に出す1行 */
 export const WHY4: Record<string, string> = {
@@ -42,8 +45,53 @@ export const WHY4: Record<string, string> = {
   started: "作り始めたものは、もどせません。",
   "listing-limit": "いまは売りに出せる数がいっぱいです。売れるか取り下げると、また出せます。",
   "claim-first": "先に「出している物」で、売れた分と売れ残りを受け取ってください。",
+  jewels: "ジュエルが足りません。",
+  ticket: "広告を最後まで見られませんでした。もう一度どうぞ。",
+  "ad-limit": "いまは、これ以上早められません。少し待ってね。",
+  "ad-off": "いまは広告を出せません。",
+  "no-target": "もう終わっています。開き直してね。",
+  "no-play": "もう終わっています。開き直してね。",
+  settled: "もう終わっています。開き直してね。",
+  "not-owned": "まだ持っていません。",
+  "not-worn": "いまは身につけていません。",
+  "not-built": "島に名所が建つと、できるようになります。",
+  "no-character": "その姿は、まだ選べません。",
+  "no-landmark": "まだ、遠くに何も見えません。",
+  "no-chance": "天候が悪くて、いまはよく見えません。",
+  "no-art": "その姿は、まだ選べません。",
+  "no-material": "材料が足りません。",
+  "no-pet": "その子はいません。",
+  "not-started": "まだ始まっていません。",
+  "not-done": "まだできあがっていません。",
+  already: "もう済んでいます。",
+  owned: "それは、もう持っています。",
+  gone: "もうありません。開き直してね。",
+  seat: "その席は、いま空いていません。",
+  wrong: "ちがうみたい。もう一度見てみてね。",
 };
-export const why4 = (why: string) => WHY4[why] ?? "うまくいきませんでした。もう一度押してください。";
+/** もう終わっている1回に、続きを送ったとき（コンロ・撮影・飲食店） */
+const COOK_WHY4 = { "no-play": "そのコンロは空いています。" };
+const PHOTO_WHY4 = { "no-play": "この回は、もう撮り終わっています。もう一度のぞいてみてね。" };
+const DINE_WHY4 = { "no-play": "このお店の問題は、もう終わっています。席を選び直してね。" };
+/** 同じ理由でも、操作によって言い方が変わるもの（`full` は旅では「出せる人がいっぱい」、食べるでは「おなかがいっぱい」） */
+const WHY_ACT4: Record<string, Record<string, string>> = {
+  "cook.show": COOK_WHY4,
+  "cook.step": COOK_WHY4,
+  "cook.end": COOK_WHY4,
+  "cook.start": COOK_WHY4,
+  "photo.shoot": PHOTO_WHY4,
+  "photo.finish": PHOTO_WHY4,
+  "gourmet.answer": DINE_WHY4,
+  "gourmet.finish": DINE_WHY4,
+  "dish.eat": { full: "おなかがいっぱい。島で揺するか掘ると、おなかがすくよ。", "no-item": "その料理は、もう持っていません。" },
+};
+/**
+ * 断りの1行。
+ * @param why 口の断りの理由
+ * @param type 送った操作（同じ理由の言い分けに使う）
+ * @return 遊ぶ人に出す1行
+ */
+export const why4 = (why: string, type?: string): string => (type ? WHY_ACT4[type]?.[why] : undefined) ?? WHY4[why] ?? "うまくいきませんでした。もう一度押してください。";
 
 /** 答えの中の、趣味の経験値の欄（欄の名前 → 趣味） */
 const XP_OF: Record<string, Hobby4> = { trip: "travel", cooked: "cook", dined: "gourmet", photo: "photo", cared: "pet", fed: "pet" };
@@ -67,9 +115,10 @@ export function replyOf4(prev: View4 | null, next: View4, got: Record<string, un
   for (const lv of p?.levels ?? []) {
     const row = next.levels?.find((r) => r.level === lv);
     const rows: Gain4["rows"] = [];
-    for (const h of row?.hobbies ?? []) if (p?.unlocked.includes(h) || row?.pick !== "one") rows.push({ art: iconSrc4(h), label: `${HOBBY_NAME4[h]}が始められます` });
-    for (const f of row?.features ?? []) rows.push({ art: FEATURE4[f]?.art ?? iconSrc4("level"), label: FEATURE4[f]?.name ?? f });
-    if (row && row.stamina.to > row.stamina.from) rows.push({ art: iconSrc4("level"), label: `スタミナの上限 ${row.stamina.from} → ${row.stamina.to}` });
+    /* いちばん大きいのは、始められる趣味（大きい絵と、先生の一言）。使えるようになった所は小さい絵で横に並べる */
+    for (const h of row?.hobbies ?? []) if (p?.unlocked.includes(h) || row?.pick !== "one") rows.push({ as: "lead", art: iconSrc4(h), label: `${HOBBY_NAME4[h]}が始められます`, note: row?.hobbies.length === 1 ? HOBBY_LINE4[h] : undefined });
+    for (const f of row?.features ?? []) rows.push({ as: "tile", art: FEATURE4[f]?.art ?? iconSrc4("level"), label: FEATURE4[f]?.name ?? f });
+    if (row && row.stamina.to > row.stamina.from) rows.push({ art: STAMINA_ART4, label: `スタミナの上限 ${row.stamina.from} → ${row.stamina.to}` });
     if (row?.coins) rows.push({ art: UI_ART.coin, label: `コイン +${row.coins.toLocaleString("ja-JP")}` });
     gains.push({ title: `島民レベル ${lv}`, rows });
   }

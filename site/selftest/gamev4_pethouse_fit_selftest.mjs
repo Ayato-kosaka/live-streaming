@@ -20,7 +20,9 @@
  *  1. 箱の全部が、本文の見える所（枠の上端〜下の帯の上端）に入っている
  *  2. 大きさが 48px 以上（`docs/island-design.md` 3-2）
  *  3. まん中を押すと、そのボタンに当たる（`elementFromPoint`。帯に覆われていない）
- * を見る。いちばん背の要る形（子が2匹・「おなかがいっぱい」の1行・ご飯の帯が全部出ている）でも見る。
+ *  4. 子の絵が、送らない位置で見える所に全部入っている
+ * を見る。棚の送りは、人が品を押したときだけ（`facility4.tsx` の `showCell4`）で、選んだ品の帯（`PickBar4`）が出ただけでは送らない
+ * ことも見る（開いた瞬間に、選ばれている料理まで送られ、子の絵が画面の外にあった）。いちばん背の要る形（子が2匹・「おなかがいっぱい」の1行・ご飯の帯が全部出ている）でも見る。
  */
 
 import { execFileSync } from "node:child_process";
@@ -70,7 +72,17 @@ const CONTROLS = [
   ["tall", CSS, "--pt5-h: clamp(100px, calc(100svh - 480px), 210px);", "--pt5-h: 210px;"],
   ["below", CSS, ".pt5-cares { display: grid;", ".pt5-cares { position: relative; top: 60px; display: grid;"],
   ["small", CSS, "  min-height: 92px;", "  max-height: 40px; overflow: hidden;"],
+  ["art", CSS, ".pt5-art { position: relative;", ".pt5-art { position: relative; top: -120px;"],
 ];
+
+const FAC = readFileSync(join(PLACE, "facility4.tsx"), "utf8");
+/** 開いただけで棚を送る字（無ければ空）。送ってよいのは、押したときの受け手だけ */
+function autoScroll(src) {
+  const hand = src.slice(src.indexOf("function showCell4("), src.indexOf("\n}", src.indexOf("function showCell4(")));
+  if (!hand.includes("scrollBy")) return "押したときの受け手 showCell4 が無い";
+  const rest = src.replace(hand, "").match(/scrollIntoView|scrollBy|scrollTo\b|scrollTop\s*=/);
+  return rest ? `showCell4 の外に ${rest[0]}` : "";
+}
 
 /* ---------------------------------------------------------------- 部品を描く */
 
@@ -155,6 +167,8 @@ function measure(doc, min) {
     const hit = doc.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     if (!hit || !b.contains(hit)) bad.push(`${name} のまん中を押しても当たらない`);
   }
+  const art = doc.querySelector(".pt5-art")?.getBoundingClientRect();
+  if (!art || art.height < 60 || art.top < box.top - 0.5 || art.bottom > floor + 0.5) bad.push(`子の絵が見える所に無い（${art ? `${Math.round(art.top)}〜${Math.round(art.bottom)}` : "絵が無い"}）`);
   return { low: Math.round(low), floor: Math.round(floor), bad };
 }
 
@@ -212,6 +226,13 @@ let ng = 0;
 for (const r of run(new Map(), process.env.SHOT)) {
   if (r.bad.length) ng++;
   console.log(`  ${r.bad.length ? "NG  " : "ok  "} ${r.w}×${r.h} ${r.look}: 世話の下端 ${r.low} / 見える所の下端 ${r.floor}${r.bad.length ? ` … ${r.bad.slice(0, 3).join(" / ")}` : ""}`);
+}
+{
+  const why = autoScroll(FAC);
+  const wrong = autoScroll(`${FAC}\nuseEffect(() => bar.current?.scrollIntoView(), [name]);`);
+  if (why || !wrong) ng++;
+  console.log(`  ${why ? "NG  " : "ok  "} 開いただけでは棚を送らない${why ? `: ${why}` : ""}`);
+  console.log(`  ${wrong ? "ok  " : "NG  "} 対照: 帯が出たら送る形に戻すと赤（${wrong}）`);
 }
 console.log("\n# 対照: 守りを1つずつ外すと、赤くなる");
 for (const c of CONTROLS) {

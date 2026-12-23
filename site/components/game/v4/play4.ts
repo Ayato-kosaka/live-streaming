@@ -366,6 +366,16 @@ export const PLAY4_CHAPTERS: readonly Play4Chapter[] = [
         fig: { id: "shop", shot: "売店の画面。食材の格子とアプリの棚" },
       },
       {
+        id: "recipe",
+        title: "レシピ屋",
+        icon: "cook",
+        lines: [
+          ["料理のレシピ、", "旅の行き先、", "お店で食べる料理が", "並ぶお店です。"],
+          ["買った品の", "お話を聞き終えると、", "使えるようになりますよ。"],
+          ["趣味のレベルが上がるたび、", "棚に新しい品が増えていきます。"],
+        ],
+      },
+      {
         id: "market",
         title: "市場",
         icon: "market",

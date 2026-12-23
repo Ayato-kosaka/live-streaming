@@ -843,9 +843,23 @@ export function whyLine(why: string, st: StepNow, story: StoryNow | null | undef
   if (why === "not-yet") {
     const cur = story?.open.find((x) => x.chapter === st.chapter);
     const left = waitLeft(cur?.until ?? st.until, now);
-    return left ? `${STORY_WHY["not-yet"]}（${left}）` : STORY_WHY["not-yet"];
+    const line = waitingLine(scriptOf(st.step, "wait")?.label);
+    return left ? `${line}（${left}）` : line;
   }
   return Object.hasOwn(STORY_WHY, why) ? STORY_WHY[why] : STORY_WHY["bad-request"];
+}
+
+/**
+ * まだ待っている途中、の1行。待つものの名前（台本の `label`）から作る（豆を浸す・漬ける・冷やすも、前は「生地はふくらんで
+ * いる途中」と言っていた）。「一次発酵」は「一次発酵の途中」、「冷やす」「漬ける」は「冷やしている」「漬けている」。
+ * @param label 待つものの名前（台本に無ければ決まった1行）
+ * @return 1行
+ */
+export function waitingLine(label: string | undefined): string {
+  if (!label) return STORY_WHY["not-yet"];
+  if (/す$/.test(label)) return `まだ、${label.slice(0, -1)}しているところです。`;
+  if (/[えけせてねへめれげぜでべ]る$/.test(label)) return `まだ、${label.slice(0, -1)}ているところです。`;
+  return `まだ、${label}の途中です。`;
 }
 
 /**

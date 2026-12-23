@@ -201,7 +201,7 @@ function legs(edit) {
         if (miss || more) return `${id} ${JSON.stringify(gains.map((g) => g.where ?? null))}: ${miss ? `「${miss}」が出ない` : `「${more}」が出る`}`;
       }
       const rows = lib.hobbyGainRows4({ id: "cook", open: true, by: null, level: 2, ladder: [{ level: 2, gains: [{ kind: "recipe", id: "biryani", where: "shelf" }, { kind: "recipe", id: "acqua-pazza", where: "wait", travel: 5 }] }] }, 1);
-      if (rows.length !== 1 || !rows[0].label.includes("レシピ屋で買えるレシピ")) return `祝いの行が ${JSON.stringify(rows.map((x) => x.label))}`;
+      if (rows.length !== 1 || !String(rows[0].note).includes("レシピ屋で買えるレシピ")) return `祝いの行が ${JSON.stringify(rows)}`;
       return true;
     } catch (e) {
       return `落ちた: ${e.message}`;
@@ -219,9 +219,9 @@ const CONTROLS = [
   ["notidy", ["kinds", "holes", "gone"], { [F("Hobby4.tsx")]: [["useMemo<HobbyView4>(() => tidyHobby4(view, Object.keys(QUEST4)), [view])", "view as unknown as HobbyView4"]] }],
   ["blank", ["gone"], { [F("Hobby4.tsx")]: [["  if (!row) {\n", "  if (!row) return null;\n  if (!row) {\n"]] }],
   /* 直す前の形: レベルだけで「済み」と言う・どこで手に入るかを添えない・まだ並ばないものも増えたと言う */
-  ["alldone", ["where"], { [F("Hobby4.tsx")]: [["const got = st.gains.every(gainGot4);", "const got = true;"]] }],
+  ["alldone", ["where"], { [F("hobby4.ts")]: [["const got = s.gains.every(gainGot4);", "const got = true;"]] }],
   ["noshort", ["where"], { [F("Hobby4.tsx")]: [["const where = gainShort4(g);", 'const where = "";']] }],
-  ["waitgain", ["where"], { [F("hobby4.ts")]: [[' && g.where === "wait") continue;', " && false) continue;"]] }],
+  ["waitgain", ["where"], { [F("hobby4.ts")]: [[' && g.where === "wait"));', " && false));"]] }],
   ["rawnotice", ["notice"], { [F("hobby4.ts")]: [["const row = tidyRow4(raw);", "const row = raw;"]] }],
 ];
 

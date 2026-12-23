@@ -21,6 +21,7 @@
  * - 2枚目からも貼れる（特典は付かない。V-A06-4）。そのことは「今日のぶん」と言う
  */
 
+import { Reading4 } from "../../ui/layer4";
 import { useEffect, useRef, useState } from "react";
 import { postSticky } from "@/lib/api";
 import { askRefusal } from "@/lib/ask";
@@ -278,6 +279,7 @@ export function FusenPad4({ dests, work, perk, onClose, onPosted }: { dests: Fus
 export function FusenDone4({ n, photos, coins, busy, onTake, onClose }: { n: number; photos: { key: string; src: string }[]; coins: number; busy: boolean; onTake: () => void; onClose: () => void }) {
   return (
     <>
+      <Reading4 />
       <div className="st4-got-scrim" onClick={onClose} aria-hidden="true" />
       <div className="st4-got fs4-done" role="dialog" aria-modal="true" aria-label="編集がぜんぶ終わった" data-got="fusen">
         <InnerBack4 onClose={onClose} />

@@ -496,17 +496,23 @@
 }
 .st4-talk-head .st4-name {
   position: static;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   margin: 0 0 30px;
   padding: 4px 14px;
   font-size: 15px;
   white-space: nowrap;
   box-shadow: 0 2px 0 rgba(60, 40, 10, 0.2);
 }
+/* 名前の札は板のふちの上、「スキップ」は板の中（上から 6〜46）で、高さが重ならない。札の横幅を「スキップ」と分け合うと、長い名前
+   （ネクストレベルニキ）が「スキップ」を板の右の外へ押し出した（360 と 390）ので、並べずに別に置く */
 .st4-skip {
-  flex: none;
+  position: absolute;
+  right: 0;
+  top: 48px;
   white-space: nowrap;
-  margin: 0 0 -16px auto;
   min-width: 88px;
   min-height: 40px;
   padding: 0 16px;
@@ -578,8 +584,9 @@
   margin-top: 6px;
 }
 @media (max-width: 639px) {
+  /* 上の 50 は「スキップ」（板の上から 6〜46）の下から本文を始めるため。縮めると、1行目の右の端に「スキップ」が重なる */
   .st4-talk {
-    padding: 28px 14px 12px;
+    padding: 50px 14px 12px;
   }
   .st4-talk-text {
     font-size: 16.5px;
@@ -591,7 +598,7 @@
 body:has(.st4-isle.is-talk) .gm,
 body:has(.st4-isle.is-talk) .gi-stick,
 body:has(.st4-isle.is-talk) .gi-look,
-body:has(.st4-isle.is-talk) .gi-zoom,
+body:has(.st4-isle) .gi-zoom,
 body:has(.st4-isle.is-talk) .gi-atlas {
   visibility: hidden;
 }

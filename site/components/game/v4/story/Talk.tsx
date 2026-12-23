@@ -14,6 +14,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { gameSize } from "../../art";
+import { useReading4 } from "../ui/layer4";
 import { ISLE_WORDS, NPCS, type Line, type Who } from "./script";
 
 /** 人物の表の1行のうち、顔を切り出すのに読む所（`face` は [左, 上, 一辺]。元の絵の px） */
@@ -133,6 +134,7 @@ export function TalkPage({ line, busy, onNext, onSkip, end }: {
   onSkip: (() => void) | null;
   end?: ReactNode;
 }) {
+  useReading4();
   const npc = NPCS[line.who];
   const len = line.text.length;
   const [n, setN] = useState(() => (reducedMotion() ? len : 0));

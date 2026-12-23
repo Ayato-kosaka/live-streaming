@@ -110,6 +110,7 @@ function envOf(patches) {
     tr: one("game/v4/travel"),
     ph: one("game/v4/photo"),
     sh: one("game/v4/shop"),
+    sf: one("game/v4/shelf"),
     pet: one("game/v4/pet"),
     al: one("game/v4/alert4"),
     it: one("game/v4/items"),
@@ -717,7 +718,7 @@ add("BK-7 画面に返す形に、図鑑の集めた数と分母・最高品質�
   return true;
 });
 
-add("BK-8 料理の部は、開いたレシピと開いていないレシピを分けて返す: 持っているがまだ作っていないレシピは鍵と own を返し（名前・星・出典は返さない）、持っていないレシピは鍵を返さず、開き方だけを返す（物語で開くレシピは story、ほかは在りか。「レシピ屋で買える」の shop は、いま棚に並ぶものだけ）（#384 ⑭・V-C03-7）", (env) => {
+add("BK-8 料理の部は、開いたレシピと開いていないレシピを分けて返す: 持っているがまだ作っていないレシピは鍵と own を返し（名前・星・出典は返さない）、持っていないレシピは鍵を返さず、開き方だけを返す（物語で開くレシピは story、ほかは在りか。「レシピ屋で買える」の shop は、いま棚に並ぶものだけ）。ほかの部の影絵にも、手に入れ方だけを付け、外食の shop も棚に並ぶものだけにする（#384 ⑭・V-C03-7）", (env) => {
   const s = life(env);
   const rs = env.ck.RECIPES4;
   const story = new Set(Object.keys(env.c4.CHAPTER_ITEMS4.recipe));
@@ -738,7 +739,8 @@ add("BK-8 料理の部は、開いたレシピと開いていないレシピを�
   need(storyN === story.size && locked.every((x) => x.how), `開き方: 物語 ${storyN}・無し ${locked.filter((x) => !x.how).length}`);
   /* 「レシピ屋で買える」の数は、いつでもレシピ屋の棚の数と同じ（前は、棚が空でも13マスが「レシピ屋で買える」だった。2026-12-22 の点検） */
   const T = env.K["K-51"].cum;
-  const book = (x) => view(env, x).book.parts.find((p) => p.id === "cook").items.filter((i) => i.key === null);
+  const darkOf = (x, id) => view(env, x).book.parts.find((p) => p.id === id).items.filter((i) => i.key === null);
+  const book = (x) => darkOf(x, "cook");
   const n = (xs, how) => xs.filter((x) => x.how === how).length;
   for (const cookLv of [1, 2, 4]) {
     for (const trip of [1, 3, 4, 6]) {
@@ -755,6 +757,26 @@ add("BK-8 料理の部は、開いたレシピと開いていないレシピを�
   const one = env.ck.shelf(bought)[0].id;
   const after = book({...bought, story: {done: {}, ...bought.story, items: [...(bought.story?.items ?? []), `recipe:${one}`]}});
   need(n(after, "bought") === 1 && n(after, "shop") === n(book(bought), "shop") - 1, `買ったレシピの開き方: とちゅう ${n(after, "bought")}・買える ${n(after, "shop")}`);
+  /* どの部の影絵にも、手に入れ方を付ける（料理だけに付けていたので、ほかの図鑑は「？？？」が並ぶだけだった） */
+  const WAYS = {dine: ["eat", "story", "bought", "shop", "later"], sight: ["shot"], trip: ["trip", "rare"], pet: ["adopt"]};
+  const parts = view(env, s).book.parts;
+  for (const [id, ways] of Object.entries(WAYS)) {
+    const part = parts.find((p) => p.id === id);
+    need(!!part, `図鑑の部 ${id} が無い`);
+    const dark = part.items.flatMap((x) => (id === "trip" ? x.items : [x])).filter((x) => x.at === null);
+    need(dark.length > 0 && dark.every((x) => ways.includes(x.how)), `${id} の影絵に、手に入れ方が無い（${JSON.stringify(dark.find((x) => !ways.includes(x.how)))}）`);
+  }
+  /* 外食の「買える」も、美食家の棚に並んでいる数だけ */
+  for (const lv of [1, 2, 4]) {
+    /* 見本の人は全部の料理を受け取っているので、物語の欄をはじめたばかりの人のものに替える */
+    const x = {...life(env), xp: {gourmet: T[lv - 1]}, story: env.en.fresh4(ME, T0, ISL).story};
+    const shelf = env.sf.dishShelf4(x);
+    need(n(darkOf(x, "dine"), "shop") === shelf.length, `美食家 Lv${lv}: 図鑑の「買える」${n(darkOf(x, "dine"), "shop")}／棚 ${shelf.length}`);
+    if (lv > 1) continue;
+    need(shelf.length > 0 && n(darkOf(x, "dine"), "later") > 0, `見本の前提（いま買える料理と、まだ並ばない料理がある）が崩れた（${shelf.length}・${JSON.stringify(darkOf(x, "dine").map((i) => i.how))}）`);
+    const y = darkOf({...x, story: {done: {}, ...x.story, items: [...(x.story?.items ?? []), `dish:${shelf[0].id}`]}}, "dine");
+    need(n(y, "bought") === 1 && n(y, "shop") === shelf.length - 1, `買った料理の開き方: とちゅう ${n(y, "bought")}・買える ${n(y, "shop")}`);
+  }
   return true;
 });
 
@@ -1006,6 +1028,12 @@ const breaks = {
     red: ["BK-8"]},
   "bk-shelf": {why: "直す前: 棚に並んでいなくても、章が渡さないレシピは全部「レシピ屋で買える」と言う",
     patches: B("game/v4/bookview", "it.how = HOW_OF4[w.where];", "it.how = r.story ? \"story\" : \"shop\";"),
+    red: ["BK-8"]},
+  "bk-how2": {why: "料理のほかの部の影絵に、手に入れ方を付けない（直す前）",
+    patches: B("game/v4/bookview", "if (it.at === null)\n        it.how = how;", "if (false)\n        it.how = how;"),
+    red: ["BK-8"]},
+  "bk-dine": {why: "棚に並んでいない外食の料理も「レシピ屋で買える」と言う（直す前）",
+    patches: B("game/v4/bookview", "\"eat\" : HOW_OF4[where];", "\"eat\" : where === \"chapter\" ? \"story\" : \"shop\";"),
     red: ["BK-8"]},
   "bk-leak": {why: "影絵に鍵と名前と出典を残す",
     patches: B("game/v4/bookview", "        if (x.at !== null)\n            return Object.assign(Object.assign({}, x), kids);",

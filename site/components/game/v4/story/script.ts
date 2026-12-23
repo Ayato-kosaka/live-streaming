@@ -1518,7 +1518,7 @@ export const TIPS: Readonly<Record<string, string>> = {
 /** **断られたときの一言**（相手に分かる言葉で、次にすることを出す。仕組みの話はしない） */
 export const STORY_WHY: Readonly<Record<string, string>> = {
   "not-now": "先に済ませることがあるみたいです。もう一度見てから進めてください。",
-  "not-yet": "生地は、まだふくらんでいる途中です。",
+  "not-yet": "まだ、待っている途中です。",
   wrong: "ちがうみたい。ヒントを見て、もう一度選んでください。",
   "no-item": "まだそろっていません。",
   "not-worn": "まだ付いていません。着せ替えで付けてから、もう一度押してください。",

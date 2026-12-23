@@ -19,7 +19,7 @@ import type { Body4, View4 } from "../../api4";
 import { Tabs4 } from "../../ui/panel";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Done4, Meter4, Stars4 } from "../../ui/state";
-import { PickBar4, PlaceScreen4, Price4, useAct4, type PlaceProps4 } from "./facility4";
+import { CellName4, PickBar4, PlaceScreen4, Price4, useAct4, type PlaceProps4 } from "./facility4";
 import { lookOf4 } from "./look4";
 
 /** 売り台の品1つ */
@@ -123,7 +123,8 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
               : "売れ残りを持ち物にもどした"
             : null;
     if (text) notice({ text, tone: "done" });
-    setPick(null);
+    /* 買ったあとは、同じ品が残っていれば選んだまま（続けて買うたびに棚から選び直させない。売り切れれば帯は消える） */
+    if (body.type !== "market.buy") setPick(null);
     return r;
   };
   if (!m) {
@@ -202,7 +203,8 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
                 disabled={busy || view.coins < lot5.coins}
                 onClick={() => void act({ type: "market.buy", key: x.b.key, qty: lot5.n, maxStep: lot5.maxStep })}
               >
-                {lot5.n}こ買う
+                {view.coins < lot5.coins ? "コイン不足" : `${lot5.n}こ買う`}
+                {view.coins < lot5.coins ? null : <Price4 n={lot5.coins} />}
               </button>
             ) : null
           }
@@ -299,13 +301,23 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
               return (
                 <li key={b.key} className="pl4-cell">
                   <ItemCell4 art={l.art!} name={`${l.name} ${low}コインから`} star={l.star} selected={pick === b.key} onClick={() => setPick(b.key)} />
+                  <CellName4 name={l.name} />
                   <Price4 n={low} />
                 </li>
               );
             })}
           </ul>
         ) : (
-          <p className="pl4-empty">{offer ? "いまは、売りに出ている物がないよ。最初の1つを、並べてみない？" : "拾った物や料理を並べられるよ"}</p>
+          /* 押せる物の無い画面で終わらせない: 売れる物があれば下の「売りに出してみる」、何も無ければ「島で拾ってくる」（`main`）、
+             出せる数がいっぱいなら「出している物」へ */
+          <div className="pl4-empty">
+            <p>{!offer ? "拾った物や料理を並べられるよ" : full ? "いまは、売りに出ている物がないよ" : "いまは、売りに出ている物がないよ。最初の1つを、並べてみない？"}</p>
+            {offer && full ? (
+              <button type="button" className="u4-btn is-sub" onClick={() => turn("mine")}>
+                出している物を見る
+              </button>
+            ) : null}
+          </div>
         )
       ) : null}
       {tab === "sell" ? (
@@ -316,8 +328,9 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
               {setup ? <h3 className="pl4-h">ほかの品</h3> : null}
               <ul className="u4-grid" aria-label="売りに出せる物">
                 {sell.map(({ s, l }) => (
-                  <li key={s.key}>
+                  <li key={s.key} className="pl4-cell">
                     <ItemCell4 art={l.art!} name={l.name} n={s.n} star={l.star} selected={pick === s.key} onClick={() => choose(s.key)} />
+                    <CellName4 name={l.name} />
                   </li>
                 ))}
               </ul>

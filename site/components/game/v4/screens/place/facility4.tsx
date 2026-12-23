@@ -7,6 +7,8 @@
  * | --- | --- |
  * | `PlaceScreen4` | 施設の全画面。上に施設のイラスト（`table4.ts` の `placeArt4`。島の行き方と同じ絵）、下に**一番の操作を1つだけ**（`main`）。`<PlaceScreen4 place="busstop" title="乗り場" help="travel" onBack={close} main={…}>…</PlaceScreen4>` |
  * | `PickBar4` | 格子で選んだ品の帯（絵・名前・値段と、その品の一番の操作）。`main` に渡す。名前の下に文があるときは `below` でボタンを下の段へ |
+ * | `CellName4` | 店の格子で、マスの下・値段の上に置く品の名前（3行まで） |
+ * | `Count4x` | 数を選ぶ口（−・数・＋・ぜんぶ）。`PickBar4` の `count` に渡す |
  * | `Phrases4` | 句の切れ目でだけ折る字（語の途中で折らない） |
  * | `Price4` | 値段（コインの絵と数）。品のマスの下に置く |
  * | `Lock4` | まだ選べないもの（影絵の上に置く錠の図） |
@@ -19,7 +21,7 @@
  * - 色は `ui/ui4.css` の役割の5色だけ。押せるものの厚みは1種類（`.u4-btn`）
  */
 
-import { useCallback, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Coin } from "../../../ui";
 import { Help4 } from "../../Help4";
 import { BOUGHT_WORD } from "../../story/bought";
@@ -29,6 +31,8 @@ import type { Help4Id } from "../../help4";
 import type { Body4, Res4, View4 } from "../../api4";
 import { FullScreen4 } from "../../ui/panel";
 import type { Notice4 } from "../../ui/notice";
+import { brName4, nameEm4 } from "../../ui/ItemCell4";
+import { LockMark4 } from "../../ui/state";
 import { why4 } from "../reply4";
 import { placeArt4 } from "../table4";
 import "../../ui/ui4.css";
@@ -53,7 +57,6 @@ export type PlaceProps4 = {
 const WHY_PLACE: Record<string, string> = {
   "no-material": "材料が足りません。",
   "no-recipe": "そのレシピを、まだ持っていません。",
-  "no-play": "そのコンロは空いています。",
   stove: "そのコンロは、まだ使えません。",
   early: "少し早かったみたい。もう一度どうぞ。",
   "not-done": "まだできあがっていません。",
@@ -67,9 +70,10 @@ const WHY_PLACE: Record<string, string> = {
 /**
  * 断りの1行。
  * @param why 口の断りの理由
+ * @param type 送った操作
  * @return 遊ぶ人に出す1行
  */
-export const whyPlace4 = (why: string): string => WHY_PLACE[why] ?? why4(why);
+export const whyPlace4 = (why: string, type?: string): string => WHY_PLACE[why] ?? why4(why, type);
 
 /**
  * 送って、断られたら知らせで1行返す。
@@ -81,10 +85,36 @@ export function useAct4(send: (body: Body4) => Promise<Res4>, notice: (n: Notice
   return useCallback(
     async (body: Body4): Promise<Res4> => {
       const r = await send(body);
-      if (!r.ok) notice({ text: whyPlace4(r.why) });
+      if (!r.ok) notice({ text: whyPlace4(r.why, body.type) });
       return r;
     },
     [send, notice],
+  );
+}
+
+/**
+ * 押した品（絵・名前・値段の1組）を、見える所まで送る。押すと下の帯が出て、下のほうの品はその後ろに隠れるため。もう全部
+ * 見えていれば動かさない。**人が押したときだけ**送る（最初から選んだ形で開く画面で送ると、ペットの家は開いた瞬間に子の絵が
+ * 上へ消えた）。
+ * @param e 中身のどこかを押した
+ */
+function showCell4(e: MouseEvent<HTMLElement>): void {
+  const cell = (e.target as Element).closest<HTMLElement>(".u4-cell");
+  const box = cell?.closest<HTMLElement>(".u4-body");
+  if (!cell || !box) return;
+  /* 帯が描かれてから測る */
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      if (!cell.isConnected) return;
+      const it = (cell.closest("li") ?? cell).getBoundingClientRect();
+      const view = box.getBoundingClientRect();
+      const foot = box.querySelector(".pl4-foot")?.getBoundingClientRect();
+      /* PC の帯は左の列に在り、棚の下には掛からない */
+      const over = foot && foot.left < it.right && foot.right > it.left;
+      const floor = Math.min(view.bottom, over ? foot.top : Infinity) - 10;
+      const by = it.bottom > floor ? it.bottom - floor : it.top < view.top ? it.top - view.top - 10 : 0;
+      if (by) box.scrollBy({ top: by, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }),
   );
 }
 
@@ -95,6 +125,8 @@ export function useAct4(send: (body: Body4) => Promise<Res4>, notice: (n: Notice
  * @param help 見出しの右の「？」
  * @param coins 見出しの右に出すコイン（買い物の施設だけ）
  * @param main 一番の操作（画面の下に1つ）
+ *
+ * 人がマスを押したときだけ、その品が下の帯に隠れない所まで送る（`showCell4`）
  */
 export function PlaceScreen4({
   place,
@@ -128,17 +160,107 @@ export function PlaceScreen4({
     </>
   );
   return (
-    <FullScreen4 title={title} onBack={onBack} help={head} id={`place-${place}`}>
-      <div className="pl4" data-place={place}>
+    <FullScreen4 title={title} onBack={onBack} help={head} id={`place-${place}`} wide={hero}>
+      <div className="pl4" data-place={place} onClick={showCell4}>
         {hero ? (
           <div className="pl4-hero" aria-hidden="true">
             {art ? <img src={art} alt="" draggable={false} /> : null}
           </div>
         ) : null}
-        {children}
+        <div className="pl4-main">{children}</div>
       </div>
       {main ? <div className="pl4-foot">{main}</div> : null}
     </FullScreen4>
+  );
+}
+
+/**
+ * 店の格子の、マスの下の品の名前（3行まで。「（」の前で折る）。絵だけでは似た食材を見分けられず、押すまで名前が分からなかった。
+ * @param name 名前
+ */
+export function CellName4({ name }: { name: string }) {
+  return (
+    <span className="pl4-name" aria-hidden="true">
+      {brName4(name)}
+    </span>
+  );
+}
+
+/** 押し続けたとき、数が動き始めるまでと、その後の間（ms） */
+const HOLD_MS = [380, 70] as const;
+
+/**
+ * −・＋を押し続けると、続けて動く（30こ買うのに30回押さない）。1回だけ押したら1つ動く。
+ * @param n いまの数
+ * @param by 1回で動く分
+ * @param off もう動かせないか
+ * @param onChange 選び直した数
+ * @return ボタンに付ける受け手
+ */
+function useStep4(n: number, by: number, off: boolean, onChange: (n: number) => void) {
+  const live = useRef({ n, off, onChange });
+  live.current = { n, off, onChange };
+  const timer = useRef(0);
+  const ran = useRef(false);
+  const stop = () => window.clearTimeout(timer.current);
+  useEffect(() => stop, []);
+  const go = () => {
+    const x = live.current;
+    if (x.off) return stop();
+    ran.current = true;
+    x.onChange(x.n + by);
+    timer.current = window.setTimeout(go, HOLD_MS[1]);
+  };
+  return {
+    disabled: off,
+    onPointerDown: () => {
+      stop();
+      ran.current = false;
+      timer.current = window.setTimeout(go, HOLD_MS[0]);
+    },
+    onPointerUp: stop,
+    onPointerLeave: stop,
+    onPointerCancel: stop,
+    onContextMenu: (e: MouseEvent) => e.preventDefault(),
+    onClick: (e: MouseEvent) => {
+      stop();
+      /* 押し続けて動かしたあとの click で、もう1つ動かさない（キーボードの click は detail が 0） */
+      if (!ran.current || e.detail === 0) onChange(n + by);
+      ran.current = false;
+    },
+  };
+}
+
+/**
+ * 数を選ぶ口（−・数・＋・ぜんぶ）。−・＋は押し続けると続けて動く。
+ * @param n 選んでいる数
+ * @param max 選べる数の上限
+ * @param all 「ぜんぶ」を出すか
+ * @param min いちばん少ない数（省くと 1。0 まで減らせると、選ぶのをやめられる）
+ * @param onChange 選び直した数
+ */
+export function Count4x({ n, max, min = 1, all, onChange }: { n: number; max: number; min?: number; all: boolean; onChange: (n: number) => void }) {
+  const less = useStep4(n, -1, n <= min, onChange);
+  const more = useStep4(n, 1, n >= max, onChange);
+  return (
+    <span className="pl4-count" role="group" aria-label="数">
+      <button type="button" className="pl4-step" aria-label="1つ減らす" {...less}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M6 12h12" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" />
+        </svg>
+      </button>
+      <b aria-live="polite">{n}</b>
+      <button type="button" className="pl4-step" aria-label="1つ増やす" {...more}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M6 12h12M12 6v12" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" />
+        </svg>
+      </button>
+      {all ? (
+        <button type="button" className="pl4-all" aria-pressed={n >= max} onClick={() => onChange(max)}>
+          ぜんぶ
+        </button>
+      ) : null}
+    </span>
   );
 }
 
@@ -156,14 +278,11 @@ export function Price4({ n }: { n: number }) {
   );
 }
 
-/** まだ選べないもの（影絵の右上の錠） */
+/** まだ選べないもの（絵の右上の錠） */
 export function Lock4() {
   return (
-    <span className="pl4-lock" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="16" height="16">
-        <path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-        <rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor" />
-      </svg>
+    <span className="pl4-lock">
+      <LockMark4 />
     </span>
   );
 }
@@ -191,17 +310,42 @@ export function Phrases4({ parts }: { parts: readonly string[] }) {
  * @param sub 名前の下の1行（星・持っている数など）
  * @param action 一番の操作（`.u4-btn` を1つ）
  * @param extra 二番目の操作（`.u4-btn.is-sub`）
+ * @param count 数を選ぶ口（`Count4x`）
+ * @param app アプリのアイコン（角を丸める）
  * @param below ボタンを名前の下の自分の段へ下ろす（名前の下に文があるとき。横に並べると、字の列が5字ぶんしか残らなかった）
+ *
+ * 名前は最後まで出す。名前の欄は2行に収まる幅を先に取り（`nameEm4`）、横にボタンが入らなければ、ボタンが自分の段へ下りる
+ * （横に押し込むと、360 で名前が「チーズオリーブ…」と切れた。`gamev4_pickbar_fit_selftest.mjs`）。ボタンが2つか、数を選ぶ口が
+ * あるときは、いつも下の段
  */
-export function PickBar4({ art, name, sub, action, extra, below = false }: { art: string | null; name: string; sub?: ReactNode; action: ReactNode; extra?: ReactNode; below?: boolean }) {
+export function PickBar4({
+  art,
+  name,
+  sub,
+  action,
+  extra,
+  count,
+  app = false,
+  below = false,
+}: {
+  art: string | null;
+  name: string;
+  sub?: ReactNode;
+  action: ReactNode;
+  extra?: ReactNode;
+  count?: ReactNode;
+  app?: boolean;
+  below?: boolean;
+}) {
   return (
-    <div className="pl4-pick" role="group" aria-label={name} data-two={below ? true : undefined}>
+    <div className={app ? "pl4-pick is-app" : "pl4-pick"} role="group" aria-label={name} data-two={extra || count || below ? true : undefined}>
       <span className="pl4-pick-art">{art ? <img src={art} alt="" width={56} height={56} draggable={false} /> : null}</span>
-      <span className="pl4-pick-t">
-        <b>{name}</b>
+      <span className="pl4-pick-t" style={{ "--name-em": nameEm4(name) } as CSSProperties}>
+        <b>{brName4(name)}</b>
         {sub ? <span className="pl4-pick-sub">{sub}</span> : null}
       </span>
       <span className="pl4-pick-do">
+        {count}
         {extra}
         {action}
       </span>
@@ -283,7 +427,7 @@ export function Bought4({ rows, label, onStory }: {
           <span className="pl4-pick-art">{r.art ? <img src={r.art} alt="" width={44} height={44} loading="lazy" draggable={false} /> : null}</span>
           <span className="pl4-pick-t">
             <b>
-              {r.name}
+              <span className="pl4-bought-name">{brName4(r.name)}</span>
               <span className={r.tag ? "pl4-bought-tag is-got" : "pl4-bought-tag"}>{r.tag ?? r.soon ?? BOUGHT_WORD}</span>
             </b>
             {r.line ? (

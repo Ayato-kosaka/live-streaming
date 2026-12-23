@@ -10,7 +10,7 @@ import { recipeBySlug } from "@/content/recipes";
 import { appBySlug } from "@/content/apps";
 import { gameSize, materialArt, picSrc } from "../../art";
 import { NPCS, type Who } from "../story/script";
-import { dishPic4, foodPic4, rarePic4 } from "../pics";
+import { dishPic4, foodPic4, mediaPic4, rarePic4 } from "../pics";
 import type { Hobby4 } from "../api4";
 import type { BagItem4 } from "../api4";
 
@@ -155,7 +155,7 @@ export function itemLook4(it: BagItem4): ItemLook4 {
     case "dish":
       return { name: recipeBySlug(it.id)?.name ?? it.name ?? it.id, art: dishPic4(it.id) };
     case "media":
-      return { name: it.name ?? it.id, art: it.media?.photo ?? null };
+      return { name: it.name ?? it.id, art: mediaPic4(it.media?.photo) };
     case "rare":
       return { name: it.name ?? it.id, art: rarePic4(it.id) ?? (it.rareArt ? (gameSize(it.rareArt)?.src ?? null) : null) };
     case "tool": {

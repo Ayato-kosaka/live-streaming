@@ -123,6 +123,11 @@ body:has(.st4-isle:not(.is-talk)) .gi-frame .gi-zoom { visibility: hidden; }
 /* 布を外した名所のカード（`Isle4.tsx` の `landmark.unveil` のあと）。1つだけなので、行の小さい絵でなく、名所を大きく見せて下に名前を置く */
 .u4-gain li:has(.p4-unveil) { flex-direction: column; gap: 6px; padding: 14px 12px; text-align: center; }
 .u4-gain li:has(.p4-unveil) img { width: 190px; height: 190px; animation: p4-unveil 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+/* 横にしたスマホでは、2列に分けず、まん中に1つ。「とじる」までが1枚に収まる大きさにする */
+.u4-gain-lines:has(.p4-unveil) { grid-template-columns: minmax(0, 1fr); }
+@media (max-height: 460px) {
+  .u4-gain li:has(.p4-unveil) img { width: 132px; height: 132px; }
+}
 @keyframes p4-unveil {
   from { opacity: 0; transform: translateY(18px) scale(0.6); }
 }

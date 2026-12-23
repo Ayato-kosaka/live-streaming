@@ -768,7 +768,7 @@ add("RS-2 合図が出ていたあいだに離れて戻ると、その合図は�
   return true;
 });
 
-add("RS-3 出した合図の締め切り（出した時刻 + 猶予 + 通信の幅）を過ぎたら、次の呼び出しの頭で逃した扱いにする。締め切りまでは待つ。締め切りのあとに届いた「押した」は通さない（VM-10）", (env) => {
+add("RS-3 出した合図の締め切り（出した時刻 + 猶予 + 通信の幅）を過ぎたら、次の呼び出しの頭で逃した扱いにする。締め切りまでは待つ。押さずに過ぎたと送ったあとの「押した」は通さない（VM-10）", (env) => {
   const s0 = cook(env, {bag: stock(env, BREAD, 1)});
   const a = act(env, s0, {type: "cook.start", stove: 1, recipe: BREAD});
   const plan = pl(a.s).plan;
@@ -780,8 +780,32 @@ add("RS-3 出した合図の締め切り（出した時刻 + 猶予 + 通信の�
   need(pl(onDue).steps.length === 0 && pl(onDue).shownAt === shownAt, "締め切りの前に逃した扱いにした");
   const after = me(env, b.s, ctx({now: due + 1}));
   need(same(pl(after).steps.map((x) => x.judge), ["miss"]) && pl(after).shownAt === null, "締め切りを過ぎた合図を逃した扱いにしない");
+  /* 押さずに過ぎたと画面が送ったあとは、押したと言い直せない */
+  const gone = act(env, b.s, {type: "cook.step", stove: 1, i: 0, t: null}, ctx({now: shownAt + graceWant(env.K, 1) + 1}));
+  const again = act(env, gone.s, {type: "cook.step", stove: 1, i: 0, t: plan.at[0]}, ctx({now: shownAt + graceWant(env.K, 1) + 500}));
+  need(gone.got.cook.step.judge === "miss" && again.ok && again.got.cook.already && again.got.cook.step.judge === "miss", "押さずに過ぎた合図を、あとから押せたに言い直せた");
+  return true;
+});
+
+add("RS-5 電波が切れて遅れて届いた「押した」は、押した時刻が合図の出ているあいだなら押せたに直し、鍋を焦がさない（締め切りを過ぎたあとでも、開き直したあとでも）。押した時刻が外れたものは直さず、2度目は数え直さない（V-X08-4）", (env) => {
+  const s0 = cook(env, {bag: stock(env, BREAD, 1)});
+  const a = act(env, s0, {type: "cook.start", stove: 1, recipe: BREAD});
+  const plan = pl(a.s).plan;
+  const shownAt = T0 + plan.at[0];
+  const b = act(env, a.s, {type: "cook.show", stove: 1, i: 0}, ctx({now: shownAt}));
+  const due = shownAt + graceWant(env.K, 1) + env.K["K-80"].netMs;
   const late = act(env, b.s, {type: "cook.step", stove: 1, i: 0, t: plan.at[0]}, ctx({now: due + 1}));
-  need(late.ok && late.got.cook.already && late.got.cook.step.judge === "miss", "締め切りのあとに届いた「押した」を通した");
+  need(late.ok && !late.got.cook.already && late.got.cook.step.judge === "hit" && !late.got.cook.play.failed && pl(late.s).steps.length === 1,
+    `電波が切れた間に押した合図を、押せたに直さない（${JSON.stringify(late.got?.cook?.step)}）`);
+  need(late.got.cook.play.clock === plan.at[0], `直したあと、押した時刻から続かない（${late.got.cook.play.clock}）`);
+  const twice = act(env, late.s, {type: "cook.step", stove: 1, i: 0, t: plan.at[0]}, ctx({now: due + 60_000}));
+  need(twice.ok && twice.got.cook.already && twice.got.cook.step.judge === "hit", "直した「押した」の2度目を、もう一度数えた");
+  const off = act(env, b.s, {type: "cook.step", stove: 1, i: 0, t: plan.at[0] + graceWant(env.K, 1) + 1}, ctx({now: due + 1}));
+  need(off.ok && off.got.cook.already && off.got.cook.step.judge === "miss", "合図が消えたあとの時刻を、押せたに直した");
+  /* 開き直しで逃した扱いになった合図も、そのあとに届いた「押した」で直る（画面は閉じる前に押していた） */
+  const reopen = act(env, b.s, {type: "cook.start", stove: 1}, ctx({now: shownAt + 900}));
+  const sent = act(env, reopen.s, {type: "cook.step", stove: 1, i: 0, t: plan.at[0] + 300}, ctx({now: shownAt + 950}));
+  need(reopen.got.cook.play.failed && sent.ok && sent.got.cook.step.judge === "hit" && !sent.got.cook.play.failed, "開き直しのあとに届いた「押した」を直さない");
   return true;
 });
 
@@ -1404,14 +1428,14 @@ const breaks = {
     red: ["JD-1", "H-1"]},
   "jd-grace": {why: "押せたかを、押した時刻の精度（合図から 150ms 以内）で決める",
     patches: B("game/v4/cook", "t <= plan.at[i] + plan.grace ?", "t <= plan.at[i] + 150 ?"),
-    red: ["JD-1", "JD-2", "JD-4"]},
+    red: ["JD-1", "JD-2", "JD-4", "RS-5"]},
   "jd-widen": {why: "習熟度で猶予を広げない",
     patches: B("game/v4/cook", "return Math.round(w.baseSec * (1 + widen) * 1000);", "return Math.round(w.baseSec * 1000);"),
     red: ["JD-2", "JD-4", "SIM-1", "PROTO-1"]},
   "jd-twomiss": {why: "逃した合図が1つでは失敗にしない（2つで失敗）",
     patches: B("game/v4/cook", "return p.steps.some((x) => x.judge === \"miss\");",
       "return p.steps.filter((x) => x.judge === \"miss\").length >= 2;"),
-    red: ["CK-3", "JD-3", "RS-2", "EV-1"]},
+    red: ["CK-3", "JD-3", "RS-2", "EV-1", "RS-5"]},
   "jd-skill": {why: "押すのが遅いと、星を引き直す（押す上手さで星が変わる）",
     patches: B("game/v4/parts/cook", "(0, cook_1.starOfSeed)(plan.lv, p.seed);",
       "(0, cook_1.starOfSeed)(plan.lv, p.seed + (p.steps.some((st) => st.input && st.input.t > plan.at[st.i]) ? 1 : 0));"),
@@ -1449,22 +1473,25 @@ const breaks = {
   "rs-replan": {why: "続きから戻らず、新しい1品を始め直す",
     patches: B("game/v4/play", "if (cur)\n        return { play: cur, resumed: true };",
       "if (cur && false)\n        return { play: cur, resumed: true };"),
-    red: ["CK-2", "CK-3", "CK-4", "RS-1", "RS-2"]},
+    red: ["CK-2", "CK-3", "CK-4", "RS-1", "RS-2", "RS-5"]},
   "rs-rejudge": {why: "判定の済んだ合図を、送り直しで判定し直す",
     patches: B("game/v4/play", "if (i < p.steps.length)\n        return { step: p.steps[i], already: true };",
       "if (i < p.steps.length)\n        p.steps = p.steps.slice(0, i);"),
-    red: ["RS-1", "RS-3"]},
+    red: ["RS-1", "RS-3", "RS-5"]},
   "rs-leave": {why: "合図が出ていたあいだに離れても、逃した扱いにしない",
     patches: B("game/v4/parts/cook",
       "if (p.shownAt === null || (0, cook_1.failedOf)(p) || p.steps.length >= plan.n)", "if (true)"),
-    red: ["RS-2"]},
+    red: ["RS-2", "RS-5"]},
   "rs-hold": {why: "離れているあいだも、調理の時計を次の合図の先まで進める",
     patches: B("game/v4/cook", "const stop = left ? (hold ? near : Infinity) : plan.durMs;",
       "const stop = left ? Infinity : plan.durMs;"),
     red: ["CK-3", "RS-2", "PROTO-1"]},
   "rs-deadline": {why: "出した合図に締め切りを置かない",
     patches: B("game/v4/cook", "return shownAt + x.grace + k_gen_1.K[\"K-80\"].netMs;", "return null;"),
-    red: ["CK-3", "RS-3"]},
+    red: ["CK-3", "RS-3", "RS-5"]},
+  "rs-late": {why: "電波が切れて遅れて届いた「押した」を、逃したままにする",
+    patches: B("game/v4/parts/cook", "if (last.judge !== \"miss\" || last.input !== null)", "if (true)"),
+    red: ["RS-5"]},
   "rs-early": {why: "合図の時刻より前でも、合図を出せる",
     patches: B("game/v4/parts/cook", "< plan.at[b.i] - k_gen_1.K[\"K-80\"].earlyMs) {", "< -1) {"),
     red: ["CK-3", "RS-4"]},

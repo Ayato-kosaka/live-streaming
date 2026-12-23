@@ -520,8 +520,13 @@ const ALLOW = {
   ],
   "site/selftest/popdepth_selftest.mjs": [1, "CSS の変数を読む（TS ではない）"],
   "site/selftest/gamev4_walkview_selftest.mjs": [
+    4,
+    "`isle4.css` の `@property --route-safe-*` の宣言・思い出の場面の縦の配信の枠の `aspect-ratio`・物語の板の頭の段とスキップの置き場（セレクタの塊と、その中の1つの宣言）を読む（CSS。TS ではない）",
+  ],
+  "tools/sprites/gameposter_selftest.mjs": [
     2,
-    "`isle4.css` の `@property --route-safe-*` の宣言と、思い出の場面の縦の配信の枠の `aspect-ratio` を読む（CSS。TS ではない）",
+    "表紙の CSS の題の絵の箱（`.gi-frame ~ .hero-ui .hero-logo` の幅と高さ）を、並べ方の表と突き合わせる1本と、" +
+      "対照で絵の目録（`art.json`）の幅を1だけ書き替える1本（CSS と JSON。TS ではない）",
   ],
   "tools/sprites/fontfaces.mjs": [
     3,

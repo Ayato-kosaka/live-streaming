@@ -9,7 +9,7 @@
  *
  *  1. sell   遊ぶ人の売店の画面（`screens/place/Store4.tsx`。検証用の `ShopBench.tsx` ではない）は食材・料理・メディア素材を
  *            買い取る（V-B07-1）。行は口の `cook.foods`・`cook.dishes`・`shop.media` から組み（`sell4.ts`）、種類で分けずに1つの
- *            格子に並べ、選んで押すとクッキングの板と同じ `shop.sell`（`{key, n: 1}`）を送る。1日の上限は3つで1つ。
+ *            格子に並べ、選んで押すとクッキングの板と同じ `shop.sell`（`{key, n}`。数を選ばなければ 1）を送る。1日の上限は3つで1つ。
  *            売ったら、品の種類（食材・料理・写真素材・動画素材）によらず知らせが出る（依頼1。第4話の手順「売店で売る」が売店で進む）
  *  2. host   `StoryHost4.hideAction`: 隠しているあいだは決めるボタンも決めるキーも無い。物語の操作（`story.`）の断りは、
  *            島の画面が字を出さない。ほかの操作の断りは出す（依頼2）
@@ -66,7 +66,7 @@ const CONTROLS = [
   ["mediaonly", "sell", "Store4.tsx", "  const rows = sellRows4(view as View4 & SellIn4)", "  const rows = sellRows4({ shop } as View4 & SellIn4)"],
   ["onlyfood", "sell", "Store4.tsx", "    .filter((x) => !!x.look.art);", "    .filter((x) => !!x.look.art && x.r.kind === \"food\");"],
   ["nosoldline", "sell", "Store4.tsx", "    if (sold) notice({", "    if (sold && sold.coins > 99999) notice({"],
-  ["daycap", "sell", "Store4.tsx", "disabled={busy} onClick={() => void act(sellBody4(x.r))}", "disabled={busy || shop.sold.coins >= 300} onClick={() => void act(sellBody4(x.r))}"],
+  ["daycap", "sell", "Store4.tsx", "disabled={busy} onClick={() => void sell()}", "disabled={busy || shop.sold.coins >= 300} onClick={() => void sell()}"],
   ["mutesold", "sell", "sell4.ts", '  if (key.startsWith("m:")) return { kind: "food", id: key.slice(2) };\n', ""],
   ["overmenu", "route", "host4.ts", "  return !!routing?.startsWith(BY_MENU) && !asked && drawn === step;", "  return false && !!routing?.startsWith(BY_MENU) && !asked && drawn === step;"],
   ["layerover", "route", "Layer4.tsx", "    if (waits) {", "    if (waits && !a) {"],
@@ -202,7 +202,8 @@ function sellLeg(src, { sell }) {
     /\bkind\b/.test(rowsDef) ? "売店の画面が、売る行を品の種類で絞る（食材・料理・素材のどれかが並ばない）" : null,
     has(shop, '<ul className="u4-grid" aria-label="売る">', "売店の画面に売る品の格子が無い"),
     has(shop, "{rows.map(({ r, look }) => (", "売店の画面が、売る行を格子に並べない"),
-    has(shop, "disabled={busy} onClick={() => void act(sellBody4(x.r))}", "売店の画面が、選んだ品を押して shop.sell を送らない・1日の数で押せなくする（上限は無い。V-X08-7）"),
+    has(shop, "await act(sellBody4(x.r, n))", "売店の画面が、選んだ品と数を shop.sell で送らない"),
+    has(shop, "disabled={busy} onClick={() => void sell()}", "売店の画面が、選んだ品を押して shop.sell を送らない・1日の数で押せなくする（上限は無い。V-X08-7）"),
     /今日はおしまい|今日の分/.test(shop) ? "売店の画面に、1日の終わりを言う字が残っている" : null,
     /if \(sold\) notice\(\{/.test(shop) ? null : "売ったときの知らせが、品の種類によらず出ない",
   );

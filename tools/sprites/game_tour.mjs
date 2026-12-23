@@ -1728,7 +1728,7 @@ async function op(t, [name0, ...args]) {
       }
       case "mash": {
         /* 「1つ売る」を続けて押す指（80 ミリ秒おき）。思い出の1枚が出ても、読む前に閉じず、下の品も続けて売れない */
-        const b = page.locator('button:has-text("1つ売る")').last();
+        const b = page.locator('button[aria-label^="1つ売る"]').last();
         const box = await b.boundingBox({ timeout: 8000 }).catch(() => null);
         if (!box) throw new Missing("「1つ売る」が出ない");
         const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
@@ -1749,7 +1749,7 @@ async function op(t, [name0, ...args]) {
                 last = now;
                 const b = document.elementFromPoint(px, py)?.closest("button") ?? null;
                 if (b && !b.disabled) {
-                  if (b.textContent.trim() === "1つ売る") o[born ? "more" : "sold"] += 1;
+                  if (b.getAttribute("aria-label")?.startsWith("1つ売る")) o[born ? "more" : "sold"] += 1;
                   b.click();
                 }
                 if ((born && now - born >= 1200) || now - t0 >= 12_000) {

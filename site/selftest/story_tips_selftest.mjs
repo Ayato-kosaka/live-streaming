@@ -5,7 +5,7 @@
  *     node site/selftest/story_tips_selftest.mjs
  *     BREAK=pick-step node site/selftest/story_tips_selftest.mjs   # 守りを1つ外した写しで回す → 1
  *
- * ## 何を見ているか（足は9本）
+ * ## 何を見ているか（足は10本）
  *
  *  1. names   台本の1行の表 `TIPS` の名前が、口の閉じた表（`functions/src/game/v4/story.ts` の `TIP_NAMES`）と過不足なく一致する。
  *             趣味の1行は Ver.4 の趣味（口の `HOBBIES4`）ごとに1つ。拾った数を読む「初めて拾う」が導入クエスト（K-77）の最初の手順
@@ -25,6 +25,9 @@
  *             開いていない・世界を残す板（持ち物・行き方。VU-5）では出す。`Tips4.tsx` が出せるかの判断にこれを入れ、島の画面
  *             （`Isle4.tsx` の `WORLD4`）は世界を残す板の並びを `WORLD_BOARDS4` から引く（同じ表を2つ持たない）
  *             （2026-12-14 の所見: ペットのおなかの1行が全画面の見出しに8秒重なった。12-15: 着せ替えの板に吹き出しが重なった）
+ *
+ * 10. read    読めた（3秒出ていた・押して消した）ときだけ「出した」と送る。読む前に会話や全画面で消えたら、並びの頭に戻す
+ *             （前は出した瞬間に送って消していたので、施設へ入るだけで二度と読めなかった。2026-12-22）
  *
  * `tips.ts` と台本（`script.ts`）、口の名前の表（`story.ts` と、それが読む先）を**その場で tsc に通して**読む
  * （`story_script_selftest.mjs` と同じ手。写しを置くと、本体を直したのに確かめが古いまま通る）。`Tips4.tsx` は字だけを見る。
@@ -72,10 +75,12 @@ const CONTROLS = [
   ["full-any", "full", "tips.ts", "return board === null || (board !== WEAR_BOARD && WORLD_BOARDS4.includes(board));", "return true;"],
   ["full-wear", "full", "tips.ts", "(board !== WEAR_BOARD && WORLD_BOARDS4.includes(board))", "WORLD_BOARDS4.includes(board)"],
   ["full-isle", "full", "Isle4.tsx", "new Set<string>(WORLD_BOARDS4)", 'new Set<string>(["bag", "route", "wear"])'],
+  ["read-early", "read", "Tips4.tsx", "setTimeout(() => read(shown), READ_MS)", "setTimeout(() => read(shown), 0)"],
+  ["read-drop", "read", "Tips4.tsx", "if (!sent.current.has(shown)) setQueue((q) => [shown, ...q]);", ""],
   ["full-unwired", "full", "Tips4.tsx", " && tipShowsOver(board);", ";"],
 ];
 
-const LEGS = ["names", "words", "pick", "hobby", "pet", "told", "order", "wear", "full"];
+const LEGS = ["names", "words", "pick", "hobby", "pet", "told", "order", "wear", "full", "read"];
 
 /**
  * TS の一式をその場で tsc に通して読む。
@@ -335,6 +340,15 @@ function check(m) {
     const isle = stripComments(m.text["Isle4.tsx"]);
     ok("full", /const WORLD4[^\n]*= new Set<string>\(WORLD_BOARDS4\);/.test(isle) && /import \{ WORLD_BOARDS4 \} from "\.\/story\/tips";/.test(isle),
       "島の画面（Isle4.tsx）の WORLD4 が、tips.ts の WORLD_BOARDS4 から引いていない（同じ表を2つ持つ）");
+  }
+
+  /* 10. read */
+  {
+    const tsx = stripComments(m.text["Tips4.tsx"]);
+    ok("read", tsx.split('type: "story.tip"').length - 1 === 1, "Tips4.tsx が、読めたとき（read）のほかでも story.tip を送る");
+    ok("read", /const READ_MS = 3000;/.test(tsx) && /setTimeout\(\(\) => read\(shown\), READ_MS\)/.test(tsx), "Tips4.tsx が、3秒出てから読めたことにしていない");
+    ok("read", /onClick=\{\(\) => \{\s*read\(shown\);\s*setShown\(null\);/.test(tsx), "Tips4.tsx が、押して消した1行を読めたことにしていない");
+    ok("read", tsx.includes("if (!sent.current.has(shown)) setQueue((q) => [shown, ...q]);"), "Tips4.tsx が、読む前に消えた1行を並びの頭に戻していない");
   }
 
   return bad;

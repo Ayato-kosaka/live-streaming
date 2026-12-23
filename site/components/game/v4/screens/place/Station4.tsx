@@ -26,6 +26,7 @@ import { now4 } from "../../clock4";
 import { boughtOf } from "../../story/bought";
 import { InnerBack4 } from "../../ui/inner4";
 import { ItemCell4 } from "../../ui/ItemCell4";
+import { Reading4 } from "../../ui/layer4";
 import { itemLook4 } from "../table4";
 import Hurry4 from "./Hurry4";
 import { Bought4, Lock4, PlaceScreen4, useAct4, type PlaceProps4 } from "./facility4";
@@ -254,6 +255,7 @@ export default function Station4({ view, busy, send, notice, onBack }: PlaceProp
 
       {got ? (
         <>
+          <Reading4 />
           <div className="st4-got-scrim" onClick={() => setGot(null)} aria-hidden="true" />
           <div className="st4-got" role="dialog" aria-modal="true" aria-label="帰ってきた旅" data-got="trip">
             <InnerBack4 onClose={() => setGot(null)} />

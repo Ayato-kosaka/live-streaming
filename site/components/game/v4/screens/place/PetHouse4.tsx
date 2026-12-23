@@ -25,12 +25,14 @@ import { dishPic4 } from "../../pics";
 import type { Body4, Res4 } from "../../api4";
 import { InnerBack4 } from "../../ui/inner4";
 import { ItemCell4 } from "../../ui/ItemCell4";
+import { Reading4 } from "../../ui/layer4";
 import { Tabs4 } from "../../ui/panel";
 import { Done4, Meter4 } from "../../ui/state";
-import { PickBar4, PlaceScreen4, Price4, whyPlace4, type PlaceProps4 } from "./facility4";
+import { CellName4, PickBar4, PlaceScreen4, Price4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { placeArt4 } from "../table4";
 import { Mark4, type Mark4Key } from "./Marks4";
 import { useNow4 } from "./Time4";
+import { now4 } from "../../clock4";
 import { clock4, petHouseOf, type Care4, type PetHouse4View, type PetOne4 } from "./fields4";
 import "./pethouse4.css";
 
@@ -75,7 +77,9 @@ type Tab = "home" | "adopt";
 
 export default function PetHouse4({ view, busy, send: post, notice, onBack }: PlaceProps4) {
   const p = petHouseOf(view);
-  const now = useNow4(30_000);
+  /* 札の「◯:◯◯から」の時刻ちょうどに押せるようにする（前は最大30秒、時刻を過ぎても灰色のままだった） */
+  const soonest = Math.min(...(p?.pets ?? []).flatMap((x) => x.cares.map((c) => c.at ?? 0)).filter((at) => at > now4()), Infinity);
+  const now = useNow4(30_000, Number.isFinite(soonest) ? soonest : null);
   const [cheer, setCheer] = useState<{ pet: string; text: string; n: number } | null>(null);
   const [tab, setTab] = useState<Tab | null>(null);
   const [who, setWho] = useState<string | null>(null);
@@ -151,6 +155,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
         </ul>
         {asking && pickNow && price !== null ? (
           <>
+            <Reading4 />
             <div className="st4-got-scrim" onClick={() => setAsking(false)} aria-hidden="true" />
             <div className="st4-got pt5-ask" role="dialog" aria-modal="true" aria-label={`${pickNow.name}を、家族に迎える？`}>
               <InnerBack4 onClose={() => !busy && setAsking(false)} />
@@ -294,8 +299,9 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
       {dishes.length ? (
         <ul className="u4-grid pt5-dishes">
           {dishes.map((d) => (
-            <li key={d.key}>
+            <li key={d.key} className="pl4-cell">
               <ItemCell4 art={dishPic4(d.dish)!} name={dishName(d.dish)} n={d.n} star={d.star} selected={chosen?.key === d.key} onClick={() => setDish(d.key)} />
+              <CellName4 name={dishName(d.dish)} />
             </li>
           ))}
         </ul>
