@@ -6,7 +6,7 @@
  * - 上にレシピ屋のイラスト。棚は3つ（クッキングのレシピ・旅歩きの行き先・美食家の料理）。閉じた趣味の棚は出さない
  * - マスを押して選ぶと、画面の下に選んだ品の帯が出て、そこの「買う」が一番の操作（VU-7）
  * - 並ぶ幅はそれぞれの趣味のレベルで決まる（口の `cook.shelf`・`shelf`）。並ぶ前の品の数・レベルを字で出さない（VU-61）
- * - 買うと、その品の物語が始まる（上の帯に出る。VS-3）。知らせは「◯◯の物語が始まった」
+ * - 買うと、その品の物語が始まる（上の帯に出る。VS-3）。知らせは、買った品と、次にすること・その場所（VU-68）
  * - 買って、まだ受け取っていないレシピ・行き先は、棚の下に「準備中」の行で出し、次にすることを1行添える（VU-61 の注。
  *   `story/bought.ts`。棚から消えたまま何も出さないと、買ったものが消えたように見えた。利用者の付箋 2026-12-20）
  *
@@ -70,11 +70,11 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
   const names = { name: (f: string) => foodName4(f, view.travel?.names?.foods), city: cityName };
   const bought: Record<Kind, { id: string; art: string | null; name: string; line: string | null }[]> = {
     recipe: boughtOf(view.story, "recipe", now, names).map((b) => ({ ...b, art: dishPic4(b.id), name: dishName(b.id) })),
-    trip: boughtOf(view.story, "trip", now).flatMap((b) => {
+    trip: boughtOf(view.story, "trip", now, names).flatMap((b) => {
       const name = cityName(b.id);
       return name ? [{ ...b, art: cityArt4(b.id), name }] : [];
     }),
-    dish: boughtOf(view.story, "dish", now).flatMap((b) => {
+    dish: boughtOf(view.story, "dish", now, names).flatMap((b) => {
       const d = view.shelf?.gourmetBought?.find((x) => x.id === b.id);
       return d ? [{ ...b, art: d.photo, name: d.name }] : [];
     }),
@@ -91,7 +91,14 @@ export default function RecipeShop4({ view, busy, send, notice, onBack }: PlaceP
           : { type: "shelf.dish", dish: sel.id };
     const r = await act(body);
     if (r.ok) {
-      notice({ text: `${sel.name}の物語が始まった`, art: sel.art, tone: "done" });
+      /* 買った直後に、次にすることと、どこですることかを言う（棚から消えるだけだと、買ったものの行き先が分からない。VU-68） */
+      const b = boughtOf(r.me?.story, sel.kind, Date.now(), names).find((x) => x.id === sel.id);
+      notice({
+        text: b?.line ? `${sel.name}を買った。つぎは「${b.line}」${b.hint && !b.hint.startsWith("「") ? `（${b.hint}）` : ""}` : `${sel.name}の物語が始まった`,
+        art: sel.art,
+        tone: "done",
+        ms: 4000,
+      });
       setPick(null);
     }
   };

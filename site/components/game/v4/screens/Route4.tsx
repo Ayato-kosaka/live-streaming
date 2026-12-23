@@ -11,11 +11,12 @@
  */
 
 import type { View4 } from "../api4";
-import { DISTRICTS4, PLACES4 } from "../district";
+import { DISTRICTS4, EATS4, PLACES4 } from "../district";
 import { ROUTE_IDS4 } from "../signs4";
 import { Help4 } from "../Help4";
 import { WorldPanel4 } from "../ui/panel";
 import { MenuIcon4 } from "../Menu4";
+import { eateryOf } from "./place/fields4";
 import { HOBBY_NAME4, PLACE_HOBBY4, placeArt4 } from "./table4";
 import "../ui/ui4.css";
 import "./screens4.css";
@@ -28,21 +29,31 @@ export default function Route4({ view, onClose, onGo }: { view: View4 | null; on
   return (
     <WorldPanel4 title="行き方" onClose={onClose} help={<Help4 id="route" />} id="route">
       {DISTRICTS4.map((d) => {
-        const places = ROUTE_IDS4.map((id) => PLACES4[id]).filter((p) => p.district === d.id);
+        const base = ROUTE_IDS4.map((id) => PLACES4[id]).filter((p) => p.district === d.id);
+        /* 飲食店街は地区ごとに1つ（V-D05-2）。料理通り（物語が歩かせる1か所）のほかの2つも、通りの名前で出す（VU-68） */
+        const eat = EATS4.find((e) => e.district === d.id);
+        const street = eat && view ? eateryOf(view)?.streets.find((s) => s.id === eat.street) : undefined;
+        const main = base.some((p) => p.id === "diner");
+        const places: { id: string; pic: string; name: string }[] = [
+          ...base.map((p) => ({ id: p.id, pic: p.id, name: p.name })),
+          ...(eat && street && !main ? [{ id: `eat:${eat.district}`, pic: "diner", name: street.name }] : []),
+        ];
+        const left = street?.seats.filter((s) => s.free).length ?? 0;
         if (!places.length) return null;
         return (
           <section key={d.id} className="rt5-area" aria-label={d.name}>
             <h3 className="rt5-h">{d.name}</h3>
             <ul className="rt5-list">
               {places.map((p) => {
-                const art = placeArt4(p.id);
-                const h = PLACE_HOBBY4[p.id];
-                const on = open(p.id);
+                const art = placeArt4(p.pic);
+                const h = PLACE_HOBBY4[p.pic];
+                const on = open(p.pic);
                 return (
                   <li key={p.id}>
                     <button type="button" className={on ? "rt5-place" : "rt5-place is-dim"} data-place={p.id} onClick={() => onGo(p.id)}>
                       <span className="rt5-art">{art ? <img src={art} alt="" width={64} height={56} draggable={false} /> : null}</span>
                       <b>{p.name}</b>
+                      {p.pic === "diner" && street ? <small className="rt5-sub">{left ? `空き ${left}` : "準備中"}</small> : null}
                       {h ? (
                         <span className="rt5-hobby" aria-label={HOBBY_NAME4[h]}>
                           <MenuIcon4 k={h} size={30} locked={!on} />

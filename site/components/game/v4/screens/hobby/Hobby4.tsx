@@ -58,7 +58,7 @@ export default function Hobby4(props: HobbyScreenProps4) {
   return <HobbyScreen key={`${props.id}:${props.tab}`} {...props} />;
 }
 
-function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
+function HobbyScreen({ view, id, tab: asked, close, api, go }: HobbyScreenProps4) {
   const v = view as unknown as HobbyView4;
   const row = v.hobbies.find((h) => h.id === id);
   const [tab, setTab] = useState<HobbyTab4>(() => tabFor(id, asked));
@@ -91,6 +91,7 @@ function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
           <HobbyBook4
             h={id}
             v={v}
+            onGo={go}
             onStory={(story) => {
               /* 追う物語にして島に戻る（左上の札がその物語の次にすることを出す。VU-66） */
               writeFollow(story);

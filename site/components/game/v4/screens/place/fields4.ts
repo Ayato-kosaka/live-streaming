@@ -12,6 +12,7 @@
  */
 
 import type { View4 } from "../../api4";
+import type { OwnDish4 } from "../../story/whereNext";
 import type { PhotoCam, PhotoLook } from "../../photoCam";
 
 /* ================================================================ 美食家（飲食店） */
@@ -49,6 +50,8 @@ export type Eatery4View = {
     steps: { i: number; pts: number; picked: number[]; right: number[] }[];
     next: Ask4 | null;
   } | null;
+  /** 持っている料理が、どの通りで、いつ食べられるか（前の口は返さない） */
+  dishes?: OwnDish4[];
 };
 
 /** 食事を終えた結果（`got.dined`） */

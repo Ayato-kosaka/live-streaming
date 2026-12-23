@@ -8,7 +8,9 @@
  * - 上に「n / m」。格子は絵が主役で、名前は押したあとの詳しい板で見せる。まだのものは影絵と「？？？」
  * - 料理の部は、開いたレシピ（持っているレシピ。まだ作っていなくても絵と名前）と、開いていないレシピ（影絵と、
  *   開き方の1行「レシピ屋で買える」「物語で開く」）を一目で分ける（#384 ⑭。口の `own`・`how`。`bookview.ts`）
- * - 押すと大きいイラスト・名前・いちばん良い星・数・元の配信の日付とサムネイル・配信への1押し
+ * - 手に入れて、まだ使っていないもの（食べていない料理・行っていない都市。口の `own`）も影絵にせず、
+ *   絵と名前と、どこで使えるかを出す（VU-68。`story/whereNext.ts`）
+ * - 押すと大きいイラスト・名前・いちばん良い星・数・どこで使えるかと「行き方」・元の配信の日付とサムネイル・配信への1押し
  * - 旅の記録は都市ごと、ペットは迎えた子ごとにまとめる（子の中に素材・珍品／覚えた芸）
  */
 
@@ -24,13 +26,14 @@ import { iconSrc4 } from "../table4";
 import { BOOK_LABEL4, PART_OF4, type BookItem4, type HobbyView4 } from "./hobby4";
 import { boughtOf } from "../../story/bought";
 import { storyLabel } from "../../story/items";
+import { nextOf4 } from "../../story/whereNext";
 import { CHAPTERS } from "../../story/script";
 import { Bought4 } from "../place/facility4";
 import { cityArt4, foodName4 } from "../place/look4";
 import "./recipebook4.css";
 
-/** 料理の部の項目（口が足す2つ: 持っているがまだ作っていないレシピ `own`・開いていないレシピの開き方 `how`） */
-type Item4 = BookItem4 & { own?: true; how?: "shop" | "story" };
+/** 料理の部の項目（口が足す、開いていないレシピの開き方 `how`） */
+type Item4 = BookItem4 & { how?: "shop" | "story" };
 
 /** 開いていないレシピの1行（数・確率を書かない。開き方だけ） */
 export const HOW_LINE4 = { shop: "レシピ屋で買える", story: "物語で開く" } as const;
@@ -82,7 +85,7 @@ function countLine(it: BookItem4): string | null {
 }
 
 /** 格子の1マス（まだのものは押せない影絵） */
-function Cell({ h, it, onPick }: { h: Hobby4; it: Item4; onPick: (it: BookItem4) => void }) {
+function Cell({ h, it, at, onPick }: { h: Hobby4; it: Item4; at?: string | null; onPick: (it: BookItem4) => void }) {
   if (!it.key) {
     const how = it.how ? HOW_LINE4[it.how] : null;
     return (
@@ -106,15 +109,16 @@ function Cell({ h, it, onPick }: { h: Hobby4; it: Item4; onPick: (it: BookItem4)
   }
   const name = nameOf(it);
   return (
-    <li className={it.art ? "hb5-cell is-photo" : it.own ? "hb5-cell is-own" : "hb5-cell"} data-own={it.own ? "" : undefined}>
+    <li className={it.art ? (it.own ? "hb5-cell is-photo is-own" : "hb5-cell is-photo") : it.own ? "hb5-cell is-own" : "hb5-cell"} data-own={it.own ? "" : undefined}>
       <ItemCell4 art={picOf(h, it)} name={name} n={it.n ?? 0} star={it.best ?? 0} onClick={() => onPick(it)} />
       <span className="hb5-cell-name">{name}</span>
+      {at ? <small className="hb5-cell-at">{at}</small> : null}
     </li>
   );
 }
 
 /** 押したあとの詳しい板 */
-function Detail({ h, it, group, back }: { h: Hobby4; it: BookItem4; group: BookItem4 | null; back: () => void }) {
+function Detail({ h, it, v, group, back, onGo }: { h: Hobby4; it: BookItem4; v: HobbyView4; group: BookItem4 | null; back: () => void; onGo?: (place: string) => void }) {
   const key = it.key ?? "";
   const stream = key.startsWith("d:") ? dishStream(idOf(key)) : (it.src ?? group?.src ?? null);
   const recipe = key.startsWith("d:") ? recipeBySlug(idOf(key)) : null;
@@ -142,6 +146,7 @@ function Detail({ h, it, group, back }: { h: Hobby4; it: BookItem4; group: BookI
           {count ? <span>{count}</span> : null}
         </p>
       ) : null}
+      <NextRow4 k={key} v={v} onGo={onGo} />
       {it.items && key.startsWith("p:") ? (
         <ul className="hb5-tricks is-big" aria-label="覚えた芸">
           {it.items.map((t, i) => (
@@ -159,6 +164,22 @@ function Detail({ h, it, group, back }: { h: Hobby4; it: BookItem4; group: BookI
             <b>配信を見る</b>
           </span>
         </a>
+      ) : null}
+    </div>
+  );
+}
+
+/** 次に使う所の1行と「行き方」（`story/whereNext.ts`。押すと板を閉じて、島に足あとの道を出す） */
+function NextRow4({ k, v, onGo }: { k: string; v: HobbyView4; onGo?: (place: string) => void }) {
+  const n = nextOf4(k, v);
+  if (!n) return null;
+  return (
+    <div className="hb5-next" data-next={n.go}>
+      <span>{n.line}</span>
+      {onGo ? (
+        <button type="button" className="u4-btn is-sub hb5-next-go" onClick={() => onGo(n.go)}>
+          行き方
+        </button>
       ) : null}
     </div>
   );
@@ -186,11 +207,11 @@ export function bookBought4(h: Hobby4, v: Pick<HobbyView4, "story" | "travel">, 
   }));
 }
 
-export default function HobbyBook4({ h, v, onStory }: { h: Hobby4; v: HobbyView4; onStory?: (story: string) => void }) {
+export default function HobbyBook4({ h, v, onStory, onGo }: { h: Hobby4; v: HobbyView4; onGo?: (place: string) => void; onStory?: (story: string) => void }) {
   const [pick, setPick] = useState<{ it: BookItem4; group: BookItem4 | null } | null>(null);
   const part = v.book?.parts.find((p) => p.id === PART_OF4[h]);
   if (!part) return <p className="u5-empty">図鑑を読み込めませんでした。少し待ってから開き直してください。</p>;
-  if (pick) return <Detail h={h} it={pick.it} group={pick.group} back={() => setPick(null)} />;
+  if (pick) return <Detail h={h} it={pick.it} v={v} group={pick.group} onGo={onGo} back={() => setPick(null)} />;
   const bought = bookBought4(h, v, Date.now());
 
   const grouped = part.id === "trip" || part.id === "pet";
@@ -214,6 +235,7 @@ export default function HobbyBook4({ h, v, onStory }: { h: Hobby4; v: HobbyView4
                     {got} / {kids.length}
                   </span>
                 </p>
+                {g.own && g.key ? <NextRow4 k={g.key} v={v} onGo={onGo} /> : null}
                 {part.id === "pet" ? (
                   <div className="hb5-petrow">
                     <ul className="u4-grid hb5-grid is-one">
@@ -241,7 +263,7 @@ export default function HobbyBook4({ h, v, onStory }: { h: Hobby4; v: HobbyView4
       ) : (
         <ul className="u4-grid hb5-grid">
           {part.items.map((x, i) => (
-            <Cell key={x.key ?? `s${i}`} h={h} it={x} onPick={(it) => setPick({ it, group: null })} />
+            <Cell key={x.key ?? `s${i}`} h={h} it={x} at={h === "gourmet" && x.key ? nextOf4(x.key, v)?.at : null} onPick={(it) => setPick({ it, group: null })} />
           ))}
         </ul>
       )}

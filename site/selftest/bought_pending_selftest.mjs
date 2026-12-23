@@ -55,7 +55,7 @@ const CONTROLS = [
   ["same-empty", "same", "facility4.tsx", "  if (!rows.length) return null;\n", ""],
   /* レシピ屋が準備中の行を出さない */
   ["shop-unwired", "shop", "RecipeShop4.tsx", "<Bought4 rows={bought[s.kind]}", "<Bought4 rows={[]}"],
-  ["shop-trip", "shop", "RecipeShop4.tsx", 'trip: boughtOf(view.story, "trip", now)', 'trip: boughtOf(null, "trip", now)'],
+  ["shop-trip", "shop", "RecipeShop4.tsx", 'trip: boughtOf(view.story, "trip", now, names)', 'trip: boughtOf(null, "trip", now, names)'],
   /* 台所が準備中のレシピを出さない・持っているレシピも準備中に出す・準備中なのに「買ってみよう」を出す */
   ["kitchen-unwired", "kitchen", "Kitchen4.tsx", '<Bought4 rows={bought} label="作る料理（準備中）" />', ""],
   ["kitchen-owned", "kitchen", "Kitchen4.tsx", "    .filter((b) => !c.recipes.some((r) => r.id === b.id))\n", ""],
@@ -175,7 +175,7 @@ function check(m, text) {
   {
     const s = stripComments(text["RecipeShop4.tsx"]);
     ok("shop", s.includes("<Bought4 rows={bought[s.kind]}"), "レシピ屋の棚の下に、準備中の行が無い");
-    ok("shop", s.includes('recipe: boughtOf(view.story, "recipe", now') && s.includes('trip: boughtOf(view.story, "trip", now)'), "レシピ屋が、準備中のレシピ・行き先を読んでいない");
+    ok("shop", s.includes('recipe: boughtOf(view.story, "recipe", now') && s.includes('trip: boughtOf(view.story, "trip", now, names)'), "レシピ屋が、準備中のレシピ・行き先を読んでいない");
   }
 
   /* 4. kitchen */

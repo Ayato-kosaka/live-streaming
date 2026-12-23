@@ -222,3 +222,6 @@ div.ea4-opt { cursor: default; }
   text-align: left;
 }
 @media (prefers-reduced-motion: reduce) { .ea4-done { animation: none; } }
+
+/* 通りの見出しの右の、いま入れる店の数 */
+.ea4-left { flex: none; font-size: 14px; font-weight: 700; }

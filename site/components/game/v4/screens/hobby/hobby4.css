@@ -273,3 +273,10 @@
 /* 写真の品（料理・名所）は縦長・横長のまま来るので、角丸の正方形に切りそろえる（絵の品は今のまま。2026-12-22） */
 .hb5-gain-art > img.is-photo { object-fit: cover; border-radius: 14px; }
 .hb5-chip > img.is-photo { object-fit: cover; border-radius: 7px; }
+
+/* 次に使う所の1行と「行き方」（VU-68）。詳しい板と、まだ行っていない都市の見出しの下 */
+.hb5-next { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; padding: 10px 12px; border-radius: 14px; background: var(--u4-ground-2); color: var(--u4-ink); font-size: 14px; font-weight: 700; line-height: 1.5; text-align: left; }
+.hb5-group .hb5-next { margin: 0 0 8px; padding: 0 4px; }
+.hb5-next > span { min-width: 0; }
+.hb5-next-go { flex: none; min-height: 48px; padding: 0 16px; }
+.hb5-cell-at { display: block; color: var(--u4-head); font-size: 12px; font-weight: 700; line-height: 1.3; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }

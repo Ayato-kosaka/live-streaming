@@ -104,7 +104,7 @@ import Bag4 from "./screens/Bag4";
 import Route4 from "./screens/Route4";
 import Eatery4 from "./screens/place/Eatery4";
 import Tower4 from "./screens/place/Tower4";
-import { petHouseOf, towerOf } from "./screens/place/fields4";
+import { eateryOf, petHouseOf, towerOf } from "./screens/place/fields4";
 import PetHouse4 from "./screens/place/PetHouse4";
 import EditRoom4 from "./screens/place/EditRoom4";
 import { nextChange4, replyOf4, why4 } from "./screens/reply4";
@@ -996,7 +996,12 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       const verb = p.verb === "pick" ? "拾う" : p.verb === "dig" ? "掘る" : "揺する";
       return { label: `${foodLabel(p.food, view?.travel?.names?.foods)}を${verb}`, run, tone: "main" };
     }
-    if (id.startsWith("eat:")) return { label: "店に入る", run, tone: "main" };
+    if (id.startsWith("eat:")) {
+      /* その通りで、いま入れる店の数を扉の前で言う（入る前に分かるように。V-C04-3 の「空きあり」「準備中」と同じ言葉） */
+      const seats = view ? eateryOf(view)?.streets.find((s) => s.id === eatsOfSpot4(id)?.street)?.seats : undefined;
+      const n = seats?.filter((s) => s.free).length;
+      return { label: n === undefined ? "店に入る" : n ? `店に入る（空き ${n}）` : "店に入る（準備中）", run, tone: "main" };
+    }
     if (id.startsWith("town:")) {
       const place = PLACES.find((p) => `town:${p.id}` === id);
       return place ? { label: `${place.label}へ`, run, tone: "go" } : null;
@@ -1102,7 +1107,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       return;
     }
     if (typeof to === "string") {
-      const spot = PLACE_SPOT[to];
+      const spot = PLACE_SPOT[to] ?? (eatsOfSpot4(to) ? to : undefined);
       if (spot) {
         setGoal(null);
         if (scene.current) scene.current.setRoute(spot);
@@ -1293,7 +1298,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     if (hb) {
       return HobbyScreen4 ? (
         <Guard name="趣味" reset={v}>
-          <HobbyScreen4 view={v} id={hb.id} tab={hb.tab} busy={busy} send={send} api={boardApi} close={closeSheet} open={needIn} />
+          <HobbyScreen4 view={v} id={hb.id} tab={hb.tab} busy={busy} send={send} api={boardApi} close={closeSheet} open={needIn} go={goRoute} />
         </Guard>
       ) : (
         boardOf(hb.id, v)

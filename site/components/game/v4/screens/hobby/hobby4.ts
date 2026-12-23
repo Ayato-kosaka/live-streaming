@@ -7,6 +7,7 @@
  * - 字は遊ぶ人の言葉だけ（VU-8）。「上限」「累計」「旅枠」「同時処理」「合図」などの内部の言い方を出さない
  */
 
+import type { OwnDish4 } from "../../story/whereNext";
 import { recipeBySlug } from "@/content/recipes";
 import { gameSize } from "../../../art";
 import type { Hobby4, View4 } from "../../api4";
@@ -91,6 +92,8 @@ export type BookItem4 = {
   best?: number;
   n?: number;
   failed?: true;
+  /** 手に入れて、まだ使っていない（作っていないレシピ・食べていない料理・行っていない都市） */
+  own?: true;
   src?: { date: string; v: string; t?: number };
   art?: { photo: string; card: boolean; v: string; date: string; mark: "video" | "camera" };
   items?: BookItem4[];
@@ -127,6 +130,8 @@ export type HobbyView4 = Omit<View4, "hobbies"> & {
   book?: BookView4;
   coop?: { rows?: CoopRow4[] };
   pet?: PetView4;
+  /** 飲食店街と、持っている料理（`story/whereNext.ts` が読む） */
+  gourmet?: { streets?: { id: string; name: string }[]; dishes?: OwnDish4[] };
 };
 
 /* ================================================================ 部と趣味（VU-22） */

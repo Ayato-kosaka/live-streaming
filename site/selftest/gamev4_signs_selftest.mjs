@@ -60,7 +60,7 @@ const CONTROLS = [
   /* 島に名前の見えない「宿」の戸口を、行き方に戻す */
   ["names-hostel", "names", "signs4.ts", 'export const ROUTE_HIDE4: readonly PlaceId4[] = ["hostel"];', "export const ROUTE_HIDE4: readonly PlaceId4[] = [];"],
   /* 行き方の画面が、表を通さずに行き先を並べる */
-  ["names-unwired", "names", "Route4.tsx", "const places = ROUTE_IDS4.map((id) => PLACES4[id])", "const places = Object.values(PLACES4).map((p) => p)"],
+  ["names-unwired", "names", "Route4.tsx", "const base = ROUTE_IDS4.map((id) => PLACES4[id])", "const base = Object.values(PLACES4).map((p) => p)"],
   /* 地区に入ったら、帯に地区の名前を出す */
   ["district-say", "district", "Isle4.tsx", 'if (up.current.mode === "near") district.current = d;', 'if (up.current.mode === "near") {\n      if (district.current && district.current !== d) say(d);\n      district.current = d;\n    }'],
   /* 島の画面の知らせに案内鳥の顔を付ける */
@@ -194,7 +194,7 @@ function check(m, text) {
     ok("names", isle.includes("return SPOT_ACT4[id] ? { label: SPOT_ACT4[id], run, tone: \"main\" } : null;") && !isle.includes("const LABEL: Record<string, string>"),
       "島の決めるボタンが、看板の字の表（SPOT_ACT4）を読まずに自分の字を持つ");
     const route = stripComments(text["Route4.tsx"]);
-    ok("names", route.includes("const places = ROUTE_IDS4.map((id) => PLACES4[id])"), "行き方の画面が、行き先の表（ROUTE_IDS4）を読まない");
+    ok("names", route.includes("const base = ROUTE_IDS4.map((id) => PLACES4[id])"), "行き方の画面が、行き先の表（ROUTE_IDS4）を読まない");
   }
 
   /* 2. district */

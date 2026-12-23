@@ -125,7 +125,9 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
   }, [g, street]);
   /* 選んでいる席（無い・もう空いていなければ、最初の空き） */
   const free = streets.flatMap((st) => st.seats.filter((x) => x.free && x.dish).map((x) => ({ street: st.id, seat: x.seat, dish: x.dish!.id })));
-  const chosen = (pick && free.find((f) => f.street === pick.street && f.seat === pick.seat && f.dish === pick.dish)) ?? free[0] ?? null;
+  /** 受け取って、まだ食べていない料理（席の札と、はじめに選んでおく席） */
+  const isNew = (id: string) => !!g?.dishes?.some((d) => d.id === id && !d.eaten);
+  const chosen = (pick && free.find((f) => f.street === pick.street && f.seat === pick.seat && f.dish === pick.dish)) ?? free.find((f) => isNew(f.dish)) ?? free[0] ?? null;
 
   const title = placeOf("diner")?.name ?? "料理通り";
   /** 準備中の席に出す店の絵（入った通りの店） */
@@ -173,7 +175,12 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
       <>
         {streets.map((st) => (
           <section key={st.id} className="ea4-street" aria-label={st.name}>
-            {many ? <h3 className="pl4-h">{st.name}</h3> : null}
+            {many ? (
+              <h3 className="pl4-h">
+                {st.name}
+                <small className="ea4-left">{st.seats.some((x) => x.free) ? `空き ${st.seats.filter((x) => x.free).length}` : "準備中"}</small>
+              </h3>
+            ) : null}
             <ul className="ea4-seats">
               {st.seats.map((x) => {
                 const d = x.free ? x.dish : null;
@@ -200,7 +207,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
                     <button type="button" className="ea4-seat" aria-pressed={on} onClick={() => setPick({ street: st.id, seat: x.seat, dish: d.id })}>
                       <span className="ea4-photo">
                         <img src={d.photo} alt="" loading="lazy" draggable={false} />
-                        <span className="ea4-open">空きあり</span>
+                        <span className="ea4-open">{isNew(d.id) ? "はじめての料理" : "空きあり"}</span>
                         {rare ? <span className={`ea4-rare is-${d.rarity}`}>{rare}</span> : null}
                       </span>
                       <span className="ea4-name">
