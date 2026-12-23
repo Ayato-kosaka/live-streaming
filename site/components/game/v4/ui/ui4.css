@@ -372,6 +372,10 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
   padding: 0 8px;
   pointer-events: none;
 }
+/* 横に持ったスマホ: スティックと決めるボタンのあいだ（196px 上げると、上の1行と重なった） */
+@media (max-height: 480px) { .u4-notices { bottom: calc(18px + env(safe-area-inset-bottom)); } }
+/* 全画面の上では、下の帯（決めるボタン）のすぐ上 */
+.u4-notices.is-foot { bottom: var(--u4-foot, 96px); }
 .u4-notices > .u4-notice { min-height: 44px; padding-top: 3px; padding-bottom: 3px; font-size: 15px; }
 .u4-notices > .u4-notice > img { width: 34px; height: 34px; }
 .u4-notices:has(> .u4-notice ~ .u4-notice) > .u4-notice { padding-right: 12px; gap: 6px; }

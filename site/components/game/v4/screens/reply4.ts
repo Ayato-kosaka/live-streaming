@@ -171,7 +171,7 @@ export function replyOf4(prev: View4 | null, next: View4, got: Record<string, un
   if (p?.daily.length) {
     const r = next.daily?.reward;
     notices.push({
-      text: r ? `デイリー依頼 達成　コイン +${r.coins * p.daily.length}・島民経験値 +${r.xp * p.daily.length}` : "デイリー依頼 達成",
+      text: r ? `デイリー依頼 達成\nコイン +${r.coins * p.daily.length}・島民経験値 +${r.xp * p.daily.length}` : "デイリー依頼 達成",
       art: iconSrc4("daily"),
       tone: "done",
       ms: 2000,

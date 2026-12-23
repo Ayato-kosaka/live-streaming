@@ -12,18 +12,19 @@
  *
  * 使い方: 画面の根で `const notices = useNotices4();` を1つ持ち、`{notices.node}` を描く。祝いは知らせより先に出す。
  *
- * **知らせは順番待ちにしない**（`noticeQueue.ts`）。同じ種類は1枚に数を足す（コイン +4 → +8）。違うものは、板の上では3枚まで重ね、
- * 島の上では**横に2つまで並べて1段**にする（3段に積むと、まん中に立つ主人公が隠れた。レビュー 2026-12-23）。島の上で出た知らせは、
+ * **知らせは順番待ちにしない**（`noticeQueue.ts`）。同じ種類は1枚に数を足す（コイン +4 → +8）。違うものは、持ち物などの板の上では
+ * 3枚まで重ね、島の上と全画面では**横に2つまで並べて1段**にする（3段に積むと、まん中に立つ主人公が隠れた。レビュー 2026-12-23）。島の上で出た知らせは、
  * 板を開いたら消す（板の題と品に重なる）
- * 置き場は、島の上では画面の下の中央（`hud4.ts` の `HUD4.notice`）、板を開いているあいだは画面の上の1行の置き場（`line4.tsx`。電波・
- * 案内鳥の1行の下に積む）。
+ * 置き場は、島の上では画面の下の中央（`hud4.ts` の `HUD4.notice`）。全画面（施設・趣味）でも同じ下の中央で、決めるボタンのすぐ上
+ * （押した指の先で返事が返る。前は上に積み、札や、できた写真の上に3秒かぶさった。2026-12-23）。持ち物などの板は、画面の上の1行の
+ * 置き場（`line4.tsx`。板の外の空きに入る）。
  *
  * **いつ出すかは `layer4.ts` の表**（`notice`・`gain`）。会話・思い出・受け取りの札を読んでいるあいだは、知らせも祝いも待たせ、閉じてから
  * 出す（題と一言の真上に重なって読めなかった。祝いのカードが会話と台所の画面をふさいでいた。Q1-3）。施設の画面のあいだの知らせ
  * （品・経験値・コイン）は、祝いを追い越して出す（遊んだ返事を遅らせない。VU-45）
  */
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { hudVars4 } from "../hud4";
 import { InnerBack4 } from "./inner4";
@@ -83,6 +84,36 @@ function NoticeCard({ n, fly, onEnd }: { n: Queued4<Notice4>; fly: boolean; onEn
       </div>
       {fly && n.fly && n.art ? <img className="u4-fly" src={n.art} alt="" width={40} height={40} /> : null}
     </>
+  );
+}
+
+/** 全画面の知らせの置き場（下の帯のすぐ上。帯が無ければ画面の下） */
+function FootNotices({ box, children }: { box: Element | null; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !box) return;
+    const set = () => {
+      const foot = box.querySelector(".pl4-foot") ?? null;
+      const y = foot ? foot.getBoundingClientRect().top : Math.min(window.innerHeight, box.getBoundingClientRect().bottom) - 8;
+      el.style.setProperty("--u4-foot", `${Math.max(8, Math.round(window.innerHeight - y) + 8)}px`);
+    };
+    set();
+    /* 帯の背は、選んだ品や段で替わる */
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(set);
+    ro?.observe(box);
+    const foot = box.querySelector(".pl4-foot");
+    if (foot) ro?.observe(foot);
+    window.addEventListener("resize", set);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", set);
+    };
+  });
+  return (
+    <div ref={ref} className="u4-notices is-foot">
+      {children}
+    </div>
   );
 }
 
@@ -163,6 +194,7 @@ export function useNotices4() {
   const seq = useRef(0);
   const { may, board: front } = useStage4();
   const board = front !== null;
+  const full = front?.kind === "full";
   const boardNow = useRef(board);
   boardNow.current = board;
   const push = useCallback((n: Notice4) => {
@@ -206,7 +238,7 @@ export function useNotices4() {
     setGains((q) => q.slice(1));
   }, []);
 
-  const cards = may.notice && queue.length ? shownNotices4(queue, !board).map((n) => <NoticeCard key={n.id} n={n} fly={!board} onEnd={end} />) : null;
+  const cards = may.notice && queue.length ? shownNotices4(queue, !board || full).map((n) => <NoticeCard key={n.id} n={n} fly={!board} onEnd={end} />) : null;
   const node =
     typeof document === "undefined"
       ? null
@@ -220,7 +252,8 @@ export function useNotices4() {
             )}
             {gain && (gain.quick || phase === "card") && <GainCard key={gain.id} gain={gain} onClose={closeGain} />}
             {cards && !board ? <div className="u4-notices">{cards}</div> : null}
-            {cards && board ? <Line4 from="notice">{cards}</Line4> : null}
+            {cards && full ? <FootNotices box={front?.box ?? null}>{cards}</FootNotices> : null}
+            {cards && board && !full ? <Line4 from="notice">{cards}</Line4> : null}
           </div>,
           document.body,
         );

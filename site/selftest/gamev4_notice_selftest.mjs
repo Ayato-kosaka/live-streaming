@@ -133,7 +133,7 @@ const LEGS = {
     let q = [];
     for (let i = 1; i <= 20; i++) q = m.addNotice4(q, { text: `知らせ${"あ".repeat(i)}` }, i);
     need(m.SHOW_MAX === 3 && m.KEEP_MAX === 6 && q.length === 6 && q[5].id === 20, `列が ${q.length} 枚（見せる ${m.SHOW_MAX}）`);
-    need(s.notice.includes("shownNotices4(queue, !board)"), "描き手が shownNotices4 で切っていない");
+    need(s.notice.includes("shownNotices4(queue, !board || full)"), "描き手が shownNotices4 で切っていない");
     const mix = [{text: "トマト +1"}, {text: "旅歩き +30"}, {text: "いまは、電波が弱いようです"}, {text: "コイン +4"}].map((x, i) => ({...x, id: i, bump: 0}));
     need(m.shownNotices4(mix, false).length === 3, "板の上で3枚まで見せない");
     /* 島の上は1段だけ: 短いもの2つまで。長い1行はそれだけ（積むと、まん中に立つ主人公が隠れる。記録 #425） */

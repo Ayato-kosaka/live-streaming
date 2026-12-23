@@ -134,7 +134,7 @@ function App() {
       {s.lines && may.purse ? <PurseBand4 purse={purse} /> : null}
       {s.lines ? <Tips4 view={hungry} mode="near" board={s.board === "world" ? "bag" : null} send={send as any} {...({} as any)} /> : null}
       <Menu4 watch={null} open={s.board === "menu"} setOpen={shut} view={null} jewels={null} name={null} look={null} onTile={() => {}} />
-      {s.board === "full" ? <FullScreen4 title="ショート編集所" onBack={shut} help={x} id="full" but={s.late ? { moment: true } : undefined}><div>{long}</div></FullScreen4> : null}
+      {s.board === "full" ? <FullScreen4 title="ショート編集所" onBack={shut} help={x} id="full" but={s.late ? { moment: true } : undefined}><div>{long}</div><div className="pl4-foot" style={{ position: "fixed", left: 0, right: 0, bottom: 0, height: 80 }} /></FullScreen4> : null}
       {s.board === "world" ? <WorldPanel4 title="持ち物" onClose={shut} help={x} id="bag"><div>{long.slice(0, 3)}</div></WorldPanel4> : null}
       {s.board === "tall" ? <WorldPanel4 title="持ち物" onClose={shut} help={x} id="tall" tall><div>{long}</div></WorldPanel4> : null}
       {s.board === "signin" ? createPortal(<div className="play-sheets p4-sheets"><Sheet title="ログインすると遊べます" onClose={shut}><button type="button">ログイン</button></Sheet></div>, document.body) : null}
@@ -348,12 +348,18 @@ async function drive(LEGS) {
     else if (top) window.put({ [top]: true });
     await sleep(500);
     const name = `${base}${top ? `＋${top}` : ""}`;
-    const all = [...document.querySelectorAll(".sd4 > p, .st4-tip, .l4 .u4-notice, .gm-toast-in")].filter((e) => seen(e));
+    const all = [...document.querySelectorAll(".sd4 > p, .st4-tip, :is(.l4, .u4-notices) .u4-notice, .gm-toast-in")].filter((e) => seen(e));
     const has = (s) => all.some((e) => e.matches(s));
     ok("line", has(".sd4 > p"), `${name}: 電波の1行が出ない`);
     if (!top) {
       if (base !== "none") ok("line", has(".u4-notice"), `${name}: 知らせが出ない`);
       ok("line", has(".st4-tip") === (base === "none"), `${name}: 案内鳥の1行が${has(".st4-tip") ? "出る" : "出ない"}`);
+      /* 全画面の知らせは、下の帯のすぐ上（札や、できた写真の上にかぶせない） */
+      if (base === "full") {
+        const r = $(".u4-notice")?.getBoundingClientRect();
+        const foot = $(`${BOX.full} .pl4-foot`)?.getBoundingClientRect();
+        ok("line", r && foot && r.bottom <= foot.top && r.top > foot.top - 90, `full: 知らせが下の帯のすぐ上に無い（${r && Math.round(r.bottom)}・帯 ${foot && Math.round(foot.top)}）`);
+      }
       if (base === "none") ok("line", has(".gm-toast-in"), "島の上に +N が出ない");
     }
     const front = $(top ? BOX[top] : (BOX[base] ?? ".gi-play"));
