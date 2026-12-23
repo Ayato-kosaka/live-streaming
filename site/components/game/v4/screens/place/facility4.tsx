@@ -33,6 +33,8 @@ import { FullScreen4, Tabs4 } from "../../ui/panel";
 import type { Notice4 } from "../../ui/notice";
 import { brName4, nameEm4 } from "../../ui/ItemCell4";
 import { LockMark4 } from "../../ui/state";
+import { lockLine4 } from "../../Menu4";
+import type { Hobby4 } from "../../api4";
 import { why4 } from "../reply4";
 import { placeArt4 } from "../table4";
 import "../../ui/ui4.css";
@@ -326,6 +328,24 @@ export function Lock4() {
 }
 
 /**
+ * まだ始まっていない趣味の施設の中身（始まるレベルの1行。下のボタンは `soonMain4`）。
+ */
+export function Soon4({ view, hobby }: { view: View4; hobby: Hobby4 }) {
+  return (
+    <p className="pl4-empty pl4-soon">
+      <LockMark4 size={20} />
+      <span>{lockLine4(view, hobby)}</span>
+    </p>
+  );
+}
+/** 施設がまだ使えないときの、下の1つのボタン（島に戻ると、帯が次にすることを言う） */
+export const soonMain4 = (onBack: () => void): ReactNode => (
+  <button type="button" className="u4-btn" onClick={onBack}>
+    島にもどる
+  </button>
+);
+
+/**
  * 句の切れ目でだけ折る字（「つぎは／「フレッドと話す」」）。狭い列で「フ／レッド」「作れ／る」と語の途中で折れていた。
  * @param parts 句の並び（続けて1つの文になる）
  */
@@ -403,7 +423,7 @@ function Needs4({ rows }: { rows: NeedRows }) {
           const art = foodPic4(c.food);
           return (
             <li key={c.food} className={c.ok ? "is-ok" : undefined} title={c.name} aria-label={c.ok ? `${c.name} そろった` : `${c.name} ${c.have}/${c.n}`}>
-              {art ? <img src={art} alt="" width={30} height={30} loading="lazy" draggable={false} /> : <span>{c.name}</span>}
+              {art ? <img src={art} alt="" width={30} height={30} draggable={false} /> : <span>{c.name}</span>}
               {c.ok ? (
                 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                   <path d="M5 12.5l4.6 4.6L19 7.5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />

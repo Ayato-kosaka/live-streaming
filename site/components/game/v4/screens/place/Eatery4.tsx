@@ -381,7 +381,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
       ) : null}
     </div>,
     phase === "ask" ? (
-      <button type="button" className="u4-btn" disabled={wait} onClick={() => void ask.answer()}>
+      <button type="button" className="u4-btn" disabled={wait || !picked.length} onClick={() => void ask.answer()}>
         こたえる
       </button>
     ) : phase === "review" ? (

@@ -97,7 +97,7 @@ export function useWarmPics4(srcs: () => readonly (string | null | undefined)[],
     let stop: (() => void) | null = null;
     const timer = window.setTimeout(() => {
       stop = warmArt([...new Set(srcs().filter((s): s is string => !!s))]);
-    }, 3000);
+    }, 1200);
     return () => {
       window.clearTimeout(timer);
       stop?.();

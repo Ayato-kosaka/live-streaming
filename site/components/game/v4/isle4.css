@@ -132,6 +132,11 @@
 
 /* 物語の板（思い出・手順の板。`Layer4.tsx` の `.st4-isle`）が開いているあいだ、板の角に掛かる望遠鏡と「島をながめる」を引っこめる */
 body:has(.st4-isle:not(.is-talk)) .gi-frame :is(.gi-zoom, .gi-look) { visibility: hidden; }
+/* 札・会話が出た瞬間に引っこめる。枠の 0.25 秒の遅れ（`gameisle.css`）を持ったままだと、札が出ているのに押せて、札ごと消えて
+   島の全景へ飛んだ（2026-12-23） */
+body:has(.st4-isle) .gi-frame :is(.gi-zoom, .gi-look, .gi-stick, .gm) { transition: none; pointer-events: none; }
+/* 会話の本文へ焦点を移したときの縁は、キーボードで動いている人にだけ見せる */
+html:not([data-gi-keys]) .st4-talk-text:focus-visible { outline: none; }
 /* 布を外した名所のカード（`Isle4.tsx` の `landmark.unveil` のあと）。1つだけなので、行の小さい絵でなく、名所を大きく見せて下に名前を置く */
 .u4-gain li:has(.p4-unveil) { flex-direction: column; gap: 6px; padding: 14px 12px; text-align: center; }
 .u4-gain li:has(.p4-unveil) img { width: 190px; height: 190px; animation: p4-unveil 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) both; }

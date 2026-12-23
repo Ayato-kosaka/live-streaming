@@ -10,10 +10,11 @@ import type { View4 } from "../api4";
 import { WorldPanel4 } from "../ui/panel";
 
 type Props = { view: View4; onClose: () => void };
-let book: ComponentType<Props> | null = null;
+type Body = ComponentType<Pick<Props, "view">>;
+let book: Body | null = null;
 
 export default function AlbumDoor4(props: Props) {
-  const [Book, setBook] = useState<ComponentType<Props> | null>(() => book);
+  const [Book, setBook] = useState<Body | null>(() => book);
   const [off, setOff] = useState(false);
   const load = useCallback(() => {
     setOff(false);
@@ -37,17 +38,21 @@ export default function AlbumDoor4(props: Props) {
     window.addEventListener("online", again);
     return () => window.removeEventListener("online", again);
   }, [off, load]);
-  if (Book) return <Book {...props} />;
+  /* 板は1枚のまま、中身だけを替える。中身と一緒に板ごと替えると、せり上がる動きが2回出て、アルバムが2度開いて見えた */
   return (
     <WorldPanel4 title="アルバム" onClose={props.onClose} id="album" tall>
-      <div className="st4-al-wait" role="status">
-        <p>{off ? "電波が弱いようです。つながったら開きます" : "アルバムを開いています…"}</p>
-        {off ? (
-          <button type="button" className="u4-btn" onClick={() => void load()}>
-            もういちど開く
-          </button>
-        ) : null}
-      </div>
+      {Book ? (
+        <Book view={props.view} />
+      ) : (
+        <div className="st4-al-wait" role="status">
+          <p>{off ? "電波が弱いようです。つながったら開きます" : "アルバムを開いています…"}</p>
+          {off ? (
+            <button type="button" className="u4-btn" onClick={() => void load()}>
+              もういちど開く
+            </button>
+          ) : null}
+        </div>
+      )}
     </WorldPanel4>
   );
 }

@@ -103,6 +103,7 @@ export default function StoveRow4({
                 className={f.live ? "kc4-stove is-cook is-live" : f.wait ? "kc4-stove is-cook is-wait" : "kc4-stove is-cook"}
                 aria-label={f.live ? `${dishName(f.dish)}。いま押す` : f.wait ? `${dishName(f.dish)}。つながりを待っています` : `${dishName(f.dish)}を作っています`}
                 aria-disabled={!f.live}
+                data-quick4=""
                 onPointerDown={press}
                 onClick={() => f.live && onTap(f.no)}
               >
