@@ -187,7 +187,11 @@ const reduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(p
 export default function Layer4(host: StoryHostFace4) {
   const hostRef = useRef(host);
   hostRef.current = host;
-  const { view, pos, mode, focus, board, lead: led } = host;
+  const { view, pos, mode, focus, board, lead: led, ask } = host;
+  const follow = useRef<(id: string) => void>(() => {});
+  useEffect(() => {
+    if (ask) follow.current(ask.chapter);
+  }, [ask]);
   const story: StoryNow | null = view?.story ?? null;
 
   const auth = useAuth();
@@ -842,6 +846,16 @@ export default function Layer4(host: StoryHostFace4) {
   const bandRun = useRef<() => void>(() => {});
   const bandPress = usePress4(() => bandRun.current());
 
+  /** 物語を1つ選んで追う（一覧の行・名所の「お話の続きを見る」）。次が、どこでもできる手順なら、そのまま始める（補足「ここを押すと、…」） */
+  follow.current = (id) => {
+    writeFollow(id);
+    const l = view ? leadIf4(view, id, here, now4()) : null;
+    if (l?.step?.chapter === id && l.at.kind === "here") return begin({ kind: "step", st: l.step });
+    open(null);
+    asked.current = true;
+    setRouteN((n) => n + 1);
+  };
+
   /* 初めて起きたときの1行（VS-26）は、前の view と比べて起きたことを拾うので、物語の欄が無いときも描き続ける */
   const tips = <Tips4 {...host} quiet={chip !== null} onShown={setTipOn} />;
   const bird = flying ? <img className="st4-fly" src="/tip/bird-fly.webp" alt="" width={120} height={120} aria-hidden="true" /> : null;
@@ -945,15 +959,7 @@ export default function Layer4(host: StoryHostFace4) {
               const h = hintOf(st, hintOpt4(view, now4()));
               return h?.startsWith(ANYWHERE) ? null : h;
             }}
-            onFollow={(id) => {
-              writeFollow(id);
-              /* 選んだ物語の次が、どこでもできる手順なら、そのまま始める（一覧の行の補足「ここを押すと、どこでもできます」） */
-              const l = view ? leadIf4(view, id, here, now4()) : null;
-              if (l?.step && l.at.kind === "here") return begin({ kind: "step", st: l.step });
-              open(null);
-              asked.current = true;
-              setRouteN((n) => n + 1);
-            }}
+            onFollow={follow.current}
           />
         </div>
       ) : null}

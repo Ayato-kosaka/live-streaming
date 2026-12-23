@@ -9,6 +9,7 @@
  */
 
 import { EATS4, PLACES4, PLACE_IDS4, type PlaceId4 } from "./district";
+import type { Plot4 } from "./host4";
 import type { Board4 } from "./slot4";
 
 const name = (id: PlaceId4): string => PLACES4[id].name;
@@ -93,6 +94,54 @@ export function farLine4(spot: string): string | null {
   const n = Object.hasOwn(FAR_NAME4, spot) ? FAR_NAME4[spot] : null;
   if (!n) return null;
   return `${n}。島を歩いて、${Object.hasOwn(REST_NAME4, spot) ? "近くのベンチでひと休みしてね" : "戸口から入ってね"}`;
+}
+
+/**
+ * **名所の区画を押したら、どうするか**（区画の様子 × 近景・全景）。決めるボタンの字と、押したあとの動きは、どちらもこの表から引く。
+ *
+ * 前は画面の3か所に `if` で書いてあり、抜けが2つあった。全景で布をかぶった名所を押すと、布が落ちる場面を見せないまま外れて
+ * しまい（見せ場は1回しか無い）、布を外して物語の途中の名所は、押しても近づいても黙っていた（2026-12-23 の総点検）。
+ * - 近景は必ず決めるボタンの字（`act`）を持つ（黙る様子は、型として書けない）
+ * - **全景に「布を外す」は無い**（書くと型検査で落ちる）。名前と、行けばできることを1行で言い、島に降りて足あとを引く
+ */
+export const PLOT_DO4 = {
+  /* 建つ前の予定地は、名所写真家の画面の島クエストの札（VU-23） */
+  site: { near: { act: () => "予定地を見る", then: "quest" }, far: { then: "quest" } },
+  veil: { near: { act: () => "布を外す", then: "unveil" }, far: { then: "walk", line: (n) => `${n}。島を歩いて、布を外してね` } },
+  story: { near: { act: () => "お話の続きを見る", then: "story" }, far: { then: "walk", line: (n) => `${n}。お話の続きを見よう` } },
+  built: { near: { act: (n) => (n.length > 8 ? "建物を見る" : `${n}を見る`), then: "landmark" }, far: { then: "landmark" } },
+} as const satisfies Record<Plot4, { near: PlotNear4; far: PlotFar4 }>;
+/** 近景: 決めるボタンの字と、押したあと（島クエスト・布を外す・物語の続き・建物の板） */
+export type PlotNear4 = { act: (name: string) => string; then: "quest" | "unveil" | "story" | "landmark" };
+/** 全景: 開くか、1行を言って島に降りる */
+export type PlotFar4 = { then: "quest" | "landmark" } | { then: "walk"; line: (name: string) => string };
+
+/** つながりを確かめている途中の字（ログインの途中・くらしの読み直し） */
+export const LINKING4 = "つないでいます…";
+/** くらしの様子（島の上で言うこと） */
+export type IsleState4 = "reading" | "refused" | "offline" | "resting" | "ready";
+/**
+ * **くらしの様子ごとに、島の上のどこで、何を言うか。** 様子を足したら、言うことを書くまで型検査で落ちる。
+ * - `band`: 左上の帯の所の1行（`why` は断りの理由の字。`again` は「もう一度」のボタンを付ける）
+ * - `meter`: スタミナの札に添える印（前は、休んでいることがどこにも出ず、戻り始めたのかが分からなかった）
+ */
+export const ISLE_STATE4: Record<IsleState4, { at: "band"; line: string | { why: true }; again: boolean } | { at: "meter"; mark: string } | { at: "none" }> = {
+  reading: { at: "band", line: LINKING4, again: false },
+  refused: { at: "band", line: { why: true }, again: false },
+  offline: { at: "band", line: "つながるのを待っています", again: true },
+  resting: { at: "meter", mark: "休憩中" },
+  ready: { at: "none" },
+};
+/** 待っても開かない断り（切り替えの前でテスターではない。ひとりでに読み直さず、「もう一度」も出さない） */
+export const NO_RETRY4: ReadonlySet<string> = new Set(["closed"]);
+/**
+ * くらしの様子。
+ * @param v くらしを読めたか・口の断りの理由・いま読み直しているか・休み始めた時刻
+ * @return 様子
+ */
+export function isleState4(v: { read: boolean; why: string | null; asking: boolean; restAt: number | null | undefined }): IsleState4 {
+  if (!v.read) return v.asking || !v.why ? "reading" : NO_RETRY4.has(v.why) ? "refused" : "offline";
+  return v.restAt ? "resting" : "ready";
 }
 
 /**

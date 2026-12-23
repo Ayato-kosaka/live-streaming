@@ -203,7 +203,7 @@ function check(m, isle) {
   ok("isle", has("if (!clear || !news.length || toast) return;") && has("const text = dueLine4(news, !greeted.current);"), "何かが重なっているあいだに知らせを出す");
   ok("isle", has("const clear = down && ready && bare;") && /const \{[^}]*\bbare\b[^}]*\} = useStage4\(\);/.test(s) && has('setDown(m === "near" && phase === "end");'), "島に降りきる前に知らせを出す");
   ok("isle", /if \(!toast \|\| !ready\) return;\s*const id = window\.setTimeout\(\(\) => setToast\(null\)/.test(s), "消すまでの長さを、見える前から数える");
-  ok("isle", has("{waitMe && !toast") && has("const lacking = signedIn && !view && ready && down;") && has("つながるのを待っています"), "くらしが届かないことを、島の上で言わない");
+  ok("isle", has("{waitMe && !toast") && has("const lacking = signedIn && !view && ready && down;") && extra.ISLE_STATE4.offline.line === "つながるのを待っています" && has("wait4.line"), "くらしが届かないことを、島の上で言わない");
   ok("isle", has("if (again.length) setNews((w) => [...again, ...w]);") && has("dueAgain4(saying.current.ids, performance.now() - saying.current.at)") && /if \(dueTaken4\(was, due\)\) \{\s*saying\.current = \{ ids: \[\], at: 0 \};/.test(s), "読む前に置き換えられた知らせを忘れる・受け取ったあとにもう一度言う");
   ok("isle", has("dueCount4(view0, now)") && has("dueTimes4(view0, now4())") && !/tripsHome|dishesUp|potsAt|proceeds/.test(s), "島の画面が、表のほかで受け取りを数える");
   ok("isle", s.split("{waitBody}").length === 2 && has("onClick={() => void askMe()}"), "届かないときの板に「もう一度」が無い");

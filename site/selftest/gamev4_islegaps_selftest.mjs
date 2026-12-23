@@ -47,6 +47,7 @@ const SRC = {
   "money4.ts": read(join(V4, "money4.ts")),
   "walk4.ts": read(join(V4, "walk4.ts")),
   "purse4.tsx": read(join(V4, "purse4.tsx")),
+  "signs4.ts": read(join(V4, "signs4.ts")),
   "Isle4.tsx": read(join(V4, "Isle4.tsx")),
   "Menu4.tsx": read(join(V4, "Menu4.tsx")),
   "PlayLayer.tsx": read(join(GAME, "PlayLayer.tsx")),
@@ -85,7 +86,7 @@ const CONTROLS = [
   ["nowatch", "dot", "Isle4.tsx", "    up.current.onFresh(dots.any);", "    up.current.onFresh(false);"],
   ["noauto", "extra", "Isle4.tsx", "setRouteNow(r && { ...r, byMenu: routeByMenu.current });", ""],
   ["autoheld", "extra", "Isle4.tsx", '{route && !route.auto && mode === "near" && may.walk && !sheet', '{route && !route.auto && mode === "near" && !sheet'],
-  ["retryclosed", "extra", "Isle4.tsx", 'const NO_RETRY = new Set(["closed"]);', 'const NO_RETRY = new Set<string>();'],
+  ["retryclosed", "extra", "signs4.ts", 'export const NO_RETRY4: ReadonlySet<string> = new Set(["closed"]);', 'export const NO_RETRY4: ReadonlySet<string> = new Set<string>();'],
   ["sharedseen", "v3", "fresh4.ts", 'export const SEEN_KEY4 = "menu4-seen-2";', 'export const SEEN_KEY4 = "menu-seen-2";'],
   ["leak", "v3", "PlayLayer.tsx", 'import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";', 'import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";\nimport { countsOf4 } from "./v4/fresh4";'],
 ];
@@ -343,8 +344,8 @@ function extraLeg(src) {
       ? null
       : "自動で歩くを、歩いている途中・板・会話・メニュー・物語が止めているあいだにも出す",
     !a || a !== b ? `読み直す間がいまの版と違う（${a} / ${b}）` : null,
-    /const NO_RETRY = new Set\(\["closed"\]\);/.test(isle) ? null : "待っても替わらない断り（closed。signin は、ログインしている人の合言葉が電波のせいで取れないときなので読み直す）まで読み直す、または読み直さない断りが違う",
-    has(isle, "const retry = !!why && !NO_RETRY.has(why);", "くらしが読めなかったときに読み直さない"),
+    src["signs4.ts"].includes('export const NO_RETRY4: ReadonlySet<string> = new Set(["closed"]);') ? null : "待っても替わらない断り（closed。signin は、ログインしている人の合言葉が電波のせいで取れないときなので読み直す）まで読み直す、または読み直さない断りが違う",
+    has(isle, "const retry = !!why && !NO_RETRY4.has(why);", "くらしが読めなかったときに読み直さない"),
     has(isle, "extra={tagline}", "低い広い枠のメニューの一言を渡さない"),
     has(menu, '{extra && <div className="gm-today">{extra}</div>}', "メニューが一言を描かない"),
   );

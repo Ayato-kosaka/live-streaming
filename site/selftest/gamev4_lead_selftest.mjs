@@ -236,7 +236,7 @@ function check(m, text) {
     const lack = { ...v, story: { ...v.story, lack: { st: { chapter: "c4", step: "k77:lack:pick", until: null }, why: "" } } };
     ok("cont", m.leadIf4(lack, "recipe:choco-cheesecake", hereAt(spots[0]), T).at.kind === "here", "先にすることがあると、選んだ物語を始められない");
   }
-  ok("cont", text.layer.includes('if (led.at.kind === "here") return begin({ kind: "step", st: led.step });') && text.layer.includes('if (l?.step && l.at.kind === "here") return begin({ kind: "step", st: l.step });'), "帯・一覧を押しても、その場で始める手順が始まらない");
+  ok("cont", text.layer.includes('if (led.at.kind === "here") return begin({ kind: "step", st: led.step });') && text.layer.includes('if (l?.step?.chapter === id && l.at.kind === "here") return begin({ kind: "step", st: l.step });'), "帯・一覧を押しても、その場で始める手順が始まらない");
 
   /* 4. level */
   {
@@ -321,7 +321,7 @@ function check(m, text) {
     ok("one", files.length > 80 && hits.length === 0, `いまの1つを読まず、自分で行き先を引く所が ${hits.length}（${hits.slice(0, 5).join("・")}）`);
     const i = text.isle;
     const lead = i.split("leadOf4(").length - 1;
-    ok("one", lead === 1 && i.includes("lead: led,") && text.layer.includes("lead: led } = host;") && !text.layer.includes("leadOf4("), "いまの1つを作る所が、1つでない");
+    ok("one", lead === 1 && i.includes("lead: led,") && text.layer.includes("lead: led, ask } = host;") && !text.layer.includes("leadOf4("), "いまの1つを作る所が、1つでない");
     const doNow = i.slice(i.indexOf("const doNow = useCallback("), i.indexOf("[closeSheet, openBoard, routeTo]);"));
     ok("one", doNow.includes("goOf4(ledRef.current.at)") && !doNow.includes("daily"), "「いまやること」が、いまの1つの所へ行かない");
     ok("one", i.includes("tileOf4(led.at)") && i.includes('aim={markTile4 ? "menu" : null}') && i.includes("aim={markTile4}"), "メニューの印が、いまの1つを読まない");

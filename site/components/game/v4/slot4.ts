@@ -124,6 +124,8 @@ export type StoryHost4 = {
   view: View4 | null;
   /** いまの1つ（帯・印・決めるボタン・「いまやること」が読む同じ答え。`story/lead4.ts`） */
   lead: Lead4;
+  /** 島の物から頼まれた物語（布を外した名所の「お話の続きを見る」）。替わるたびに、その物語を追い、その場でできる手順なら始める */
+  ask?: { chapter: string } | null;
   /** 主人公の足元（ワールド座標）といる地区。描き手が動き出す前は null */
   pos: { x: number; y: number; district: DistrictId4 } | null;
   /** 全景（引き）か近景（歩く画面）か。会話・帯・印は近景だけで出す */

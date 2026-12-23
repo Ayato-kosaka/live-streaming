@@ -107,7 +107,7 @@ const CONTROLS = [
   /* どこでもできる手順を帯から始めない・補足が「下のボタンから」に戻る・一覧の行で始めない・図鑑の行も「ここを押すと」と言う */
   ["press-starts", "press", LEAD4, '    case "memory":\n    case "reward":\n      return { kind: "here" };', '    case "memory":\n    case "reward":\n      return { kind: "none" };'],
   ["press-band", "press", "Layer4.tsx", 'if (led.at.kind === "here") return begin({ kind: "step", st: led.step });', ""],
-  ["press-row", "press", "Layer4.tsx", 'if (l?.step && l.at.kind === "here") return begin({ kind: "step", st: l.step });', ""],
+  ["press-row", "press", "Layer4.tsx", 'if (l?.step?.chapter === id && l.at.kind === "here") return begin({ kind: "step", st: l.step });', ""],
   ["press-full", "press", LEAD4, 'st.needs?.length ? { kind: "none" } : { kind: "here" }', '{ kind: "here" }'],
   ["press-hint", "press", HINT, 'export const ANYWHERE = "ここを押すと、";', 'export const ANYWHERE = "どこでも、下から";'],
   ["press-book", "press", HINT, "const anywhere = opt.book ? ANYWHERE_BOOK :", "const anywhere = false ? ANYWHERE_BOOK :"],
@@ -192,7 +192,7 @@ async function build(ctl) {
   const key = tsCtl ? tsCtl[0] : "clean";
   if (built.has(key)) return built.get(key);
   const js = (f) => import(pathToFileURL(join(GAME, f)).href + (tsCtl ? `?ctl=${key}` : ""));
-  const m = { ...(await js(SCRIPT)), ...(await js(AIM)), ...(await js(NOWTS)), ...(await js(FOLLOW)), ...(await js(HINT)), ...(await js("v4/story/items.ts")), ...(await js(DUE)), ...(await js(HOST4)), ...(await js(LEAD4)) };
+  const m = { ...(await js(SCRIPT)), ...(await js(AIM)), ...(await js(NOWTS)), ...(await js(FOLLOW)), ...(await js(HINT)), ...(await js("v4/story/items.ts")), ...(await js(DUE)), ...(await js(HOST4)), ...(await js(LEAD4)), ...(await js(SIGNS)) };
   built.set(key, m);
   return m;
 }
@@ -370,7 +370,7 @@ function check(m, text) {
     ok("press", !starts(talk, NOW) && !starts({ chapter: "c3", step: "open:book", until: null }, NOW), "話す・画面を開く手順を、帯を押して始める（話すは相手のそば、開くは補足の全文を出すはず）");
     ok("press", wait && !starts({ ...wait, until: NOW + 60_000 }, NOW) && starts({ ...wait, until: NOW - 1 }, NOW), "待つ手順を、待ち終える前に帯から始める・待ち終えても始められない");
     ok("press", l.includes('if (led.at.kind === "here") return begin({ kind: "step", st: led.step });'), "帯を押しても、どこでもできる手順が始まらない");
-    ok("press", l.includes('if (l?.step && l.at.kind === "here") return begin({ kind: "step", st: l.step });'), "一覧の行を押しても、どこでもできる手順が始まらない");
+    ok("press", l.includes('if (l?.step?.chapter === id && l.at.kind === "here") return begin({ kind: "step", st: l.step });'), "一覧の行を押しても、どこでもできる手順が始まらない");
     /* 補足が「ここを押すと」と言わない手順（品の数を言う品をそろえる・画面を開く）は、押すと補足の全文を出す（帯の補足が切れても読める） */
     const own = { chapter: "recipe:hottarakashi-bread", step: "own:flour:2", until: null };
     ok("press", !starts({ ...own, needs: [{ food: "flour", n: 2, have: 0, at: ["store", "pick"] }] }) && starts(own), "補足が品の数を言う手順でも帯を押すと始まり、切れた補足の全文が読めない");
@@ -407,8 +407,9 @@ function check(m, text) {
       ok("landmark", m.plot4(p.id, null, new Map()) === "site" && m.plot4(p.id, { [p.id]: 1 }, new Map()) === "built" && m.plot4(p.id, null, new Map([[p.id, "story"]])) === "story", `${p.id} の予定地・建った名所・物語の途中を取り違える`);
     }
     const isle = stripComments(text["Isle4.tsx"]);
-    ok("landmark", isle.includes('      const at = plot4(pl.id, island?.open, veils);\n      if (at === "site") return { label: "予定地を見る", run, tone: "main" };\n      if (at === "veil") return { label: "布を外す", run, tone: "main", key: id };\n'), "決めるボタンの字が、予定地の様子（`plot4`）を見ない");
-    ok("landmark", isle.includes('        const at = plot4(plot, island?.open, veils);\n        if (at === "veil") {\n') && isle.includes("landmark.unveil"), "「布を外す」を押したときの動きが、字と別の決まりを見る");
+    const near = (at, n = "ツリー") => [m.PLOT_DO4[at].near.act(n), m.PLOT_DO4[at].near.then].join("→");
+    ok("landmark", near("site") === "予定地を見る→quest" && near("veil") === "布を外す→unveil" && near("built") === "ツリーを見る→landmark" && isle.includes("      const at = plot4(pl.id, island?.open, veils);\n      return { label: PLOT_DO4[at].near.act(pl.name), run,"), "決めるボタンの字が、予定地の様子（`plot4`）を見ない");
+    ok("landmark", isle.includes("const to = PLOT_DO4[plot4(plot, island?.open, veils)][zoom];") && isle.includes("landmark.unveil"), "「布を外す」を押したときの動きが、字と別の決まりを見る");
     ok("landmark", /待つ/.test(m.LANDMARK_WAIT_BAND) && !/撮る/.test(m.LANDMARK_WAIT_BAND), `待ちの帯が「${m.LANDMARK_WAIT_BAND}」`);
   }
 

@@ -16,6 +16,7 @@ import { HUD4_BUTTONS, HUD4_LABEL, hudButtonTop4, hudVars4, type HudButton4 } fr
 import { Meter4 } from "../ui/state";
 import type { View4 } from "../api4";
 import { usePress4 } from "../ui/press4";
+import { ISLE_STATE4, isleState4 } from "../signs4";
 import "../ui/ui4.css";
 import "./screens4.css";
 
@@ -38,6 +39,9 @@ type Props = {
 /** HUD。`ref` はメニューのボタン（メニューを閉じたら焦点をここへ返す） */
 const Hud4 = forwardRef<HTMLButtonElement, Props>(function Hud4({ view, hidden, near, dot, menuOpen, onButton, onStamina, aim = null }, ref) {
   const st = view?.stamina;
+  /* 休む場所で休んでいるあいだ、札に「休憩中」を添える（スタミナが戻り始めたことが、どこにも出ていなかった） */
+  const now = ISLE_STATE4[isleState4({ read: !!view, why: null, asking: false, restAt: st?.restAt })];
+  const mark = now.at === "meter" ? now.mark : null;
   /* 歩きながら、もう片方の指でも押せる（`ui/press4.ts`） */
   const menuPress = usePress4(() => onButton("menu"));
   const stPress = usePress4(onStamina);
@@ -73,13 +77,14 @@ const Hud4 = forwardRef<HTMLButtonElement, Props>(function Hud4({ view, hidden, 
         </span>
       ) : null}
       {near && st ? (
-        <button type="button" className="h4-st" data-hud="stamina" aria-label={`スタミナ ${st.v} / ${st.max}。持ち物の料理を開く`} {...stPress}>
+        <button type="button" className="h4-st" data-hud="stamina" aria-label={`スタミナ ${st.v} / ${st.max}。${mark ? `${mark}。` : ""}持ち物の料理を開く`} {...stPress}>
           <span className="h4-st-ico" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="20" height="20">
               <path d="M13.5 2 5 13.2h5.6L9.6 22 19 9.8h-5.7z" fill="currentColor" />
             </svg>
           </span>
           <Meter4 n={st.v} need={st.max} label="スタミナ" />
+          {mark ? <b className="h4-st-rest" aria-hidden="true">{mark}</b> : null}
         </button>
       ) : null}
     </div>
