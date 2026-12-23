@@ -142,6 +142,9 @@
 .wd-size > span { flex: none; }
 .wd-size > input { flex: 1 1 auto; min-width: 0; height: 48px; margin: 0; accent-color: var(--u4-main); }
 
+/* 物語の手順で開いた板の、一番の操作 */
+.wd-go { width: 100%; }
+
 /* ---------------------------------------------------------------- 一行・知らせ */
 .wd-line { margin: 4px 0; font-size: 16px; line-height: 1.6; }
 .wd-line.is-why > span { display: block; }

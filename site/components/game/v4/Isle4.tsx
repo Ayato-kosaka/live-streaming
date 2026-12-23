@@ -1747,7 +1747,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "wear":
         return WearScreen4 ? (
           <Guard name="着せ替え" reset={v}>
-            <WearScreen4 view={v} item={wearItem ?? wearFirst} busy={busy} api={boardApi} close={closeSheet} self={charId} selfWait={selfChar.wait} />
+            <WearScreen4 view={v} item={wearItem} suggest={wearItem ? null : wearFirst} busy={busy} api={boardApi} close={closeSheet} self={charId} selfWait={selfChar.wait} />
           </Guard>
         ) : null;
       case "store":

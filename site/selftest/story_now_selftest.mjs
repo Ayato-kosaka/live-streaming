@@ -109,7 +109,11 @@ const CONTROLS = [
   /* 料理を手に持つ手順でも、着せ替えを何も選ばない形（「姿」の札）で開く */
   ["bag-wear", "bag", NOW, '  if (st?.step !== "wear:dish") return null;\n  return keys', '  return null;\n  return keys'],
   /* 島の画面が、着せ替えに手順の品を渡さない（メニューから開くと「姿」の札のまま） */
-  ["bag-wear-unwired", "bag", "Isle4.tsx", "item={wearItem ?? wearFirst}", "item={wearItem}"],
+  ["bag-wear-unwired", "bag", "Isle4.tsx", "suggest={wearItem ? null : wearFirst}", "suggest={null}"],
+  /* 物語で開いた着せ替えが、開いただけで品を着せて送る（選ばないうちに手順が済み、板がひとりでに閉じた。2026-12-23） */
+  ["bag-wear-self", "bag", "Isle4.tsx", "item={wearItem} suggest", "item={wearItem ?? wearFirst} suggest"],
+  /* 着せ替えの手順が済んだ瞬間に、板を閉じる（着た姿が見えない） */
+  ["close-wear", "close", NOW, ' || a.step.startsWith("wear:")', ""],
   /* 施設のボタンを物語の手順の場所に絞る判断を戻す（料理の回数のあいだレシピ屋に入れない。2026-12-20） */
   ["only-gate", "only", NOW, "/* ======================================================= 1. 島に行き先を持たない手順 */", "export function onlyPlace(): string | null | undefined { return undefined; }"],
   /* 図鑑を開く手順で、メニューのボタンに印を付けない */
@@ -197,7 +201,7 @@ const CONTROLS = [
   ["pet-lead", "pet", NOW, '  return story.open.find((x) => x.chapter.startsWith("pet:")) ?? null;', "  return null;"],
   /* 連れて歩く手順で、着せ替えが「姿」の札で開く（子を選ぶところが見えない） */
   ["pet-wear", "pet", NOW, '?.step === "wear:pet";', '?.step === "wear:none";'],
-  ["pet-wear-tab", "pet", "WearPanel.tsx", 'petFirst ? "pet" : "look"', '"look"'],
+  ["pet-wear-tab", "pet", "WearPanel.tsx", ': petFirst ? "pet" : "look"', ': "look"'],
   /* 家に子がいて、もうなでられるのに、2匹目の物語へ引く */
   ["pet-home", "pet", NOW, "|| !pet || pet.pets.length) return null;", "|| !pet) return null;"],
   /* 物語の層の印・帯・決めるボタンと、島の画面が、案内を通さない */
@@ -457,7 +461,9 @@ function check(m, text) {
     ok("bag", m.wearStart(storyAt("c3", "wear:dish", ["c1", "c2"]), ["o:diner-1:1"]) === "o:diner-1:1", "料理が無いとき、外食の料理を選ばない");
     ok("bag", m.wearStart(storyAt("c3", "open:book", ["c1", "c2"]), keys) === null, "ほかの手順で、着せ替えの品を選ぶ");
     const isle = stripComments(text["Isle4.tsx"]);
-    ok("bag", isle.includes("wearStart(story, holdsOf(view)") && isle.includes("item={wearItem ?? wearFirst}"), "島の画面が、着せ替えの最初の品に wearStart を使っていない");
+    ok("bag", isle.includes("wearStart(story, holdsOf(view)") && isle.includes("item={wearItem} suggest={wearItem ? null : wearFirst}"), "島の画面が、着せ替えの見本に wearStart を使っていない（か、選ぶ前に着せる）");
+    const wp = stripComments(text["WearPanel.tsx"]);
+    ok("bag", !/change\([^;]*suggest/.test(wp) && wp.includes("item: trying }, true)}") && (wp.match(/suggest/g) ?? []).length > 3, "着せ替えの板が、見本の品を本人が押す前に着せる");
   }
 
   /* 4. only */
@@ -519,6 +525,7 @@ function check(m, text) {
     const c3 = (id) => storyAt("c3", id, ["c1", "c2"]);
     ok("close", m.closeAfter(c2("k77:dispatch"), c2("memory:c2")) === true, "旅に出して次が思い出の場面なのに、乗り場の板を閉じない");
     ok("close", m.closeAfter(c3("k77:eat"), c3("open:book")) === true, "食べ終えたのに、持ち物の板を閉じない");
+    for (const [ch, st, nx] of [["c3", "wear:dish", "memory:c3"], ["c7", "wear:pet", "talk:bird.c7end"]]) ok("close", m.closeAfter(storyAt(ch, st, []), storyAt(ch, nx, [])) === false, `着せ替えの手順（${st}）が済んだ瞬間に、板を閉じる（着た姿が見えず、選び直せない）`);
     ok("close", m.closeAfter(c3("k77:cook"), c3("talk:nextlevel.c3")) === false, "料理を作り終えたときに、台所の板を閉じる（遊んでいる板をふさぐ）");
     ok("close", m.closeAfter(c2("k77:dispatch"), c2("k77:dispatch")) === false, "手順が替わらないのに板を閉じる");
     const isle = stripComments(text["Isle4.tsx"]);
@@ -692,7 +699,7 @@ function check(m, text) {
     ok("pet", m.petLead(mid, { pets: [{ id: "kuro" }] }) === null, "家に子がいてなでられるのに、2匹目の物語へ引く");
     ok("pet", m.petLead(at, none) === null && m.petLead({ ...storyAt("c7", "k77:adoptPet", at.done), open: mid.open }, none) === null && m.petLead(mid, null) === null, "ほかの手順・物語の無いときに、案内を出す");
     ok("pet", m.wearPetFirst(storyAt("c7", "wear:pet", at.done)) && !m.wearPetFirst(at) && !m.wearPetFirst(storyAt("c3", "wear:dish", ["c1", "c2"])) && !m.wearPetFirst(null), "連れて歩く手順だけ、着せ替えを「いっしょに歩く子」の札で開く、になっていない");
-    ok("pet", stripComments(text["GameWear.tsx"]).includes("petFirst={wearPetFirst(view?.story)}") && stripComments(text["WearPanel.tsx"]).includes('useState<Tab>(item ? "hold" : petFirst ? "pet" : "look")'), "着せ替えの板が、最初の札に wearPetFirst を使っていない");
+    ok("pet", stripComments(text["GameWear.tsx"]).includes("petFirst={wearPetFirst(view?.story)}") && stripComments(text["WearPanel.tsx"]).includes('useState<Tab>(item || suggest ? "hold" : petFirst ? "pet" : "look")'), "着せ替えの板が、最初の札に wearPetFirst を使っていない");
     const bird = m.standOf("bird");
     const nearB = { near: (p) => p[0] === bird[0] && p[1] === bird[1], focus: null, pos: bird, district: null, points: [] };
     const led = s ? { ...mid, step: s } : mid;

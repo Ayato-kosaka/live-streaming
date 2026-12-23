@@ -53,6 +53,11 @@ export type WearPanelProps = {
   shelf: ShelfHook | null;
   /** 持ち物の「手に持つ」で選んだ品（開いたときに持たせる） */
   item?: string | null;
+  /**
+   * 物語の手順（第3話「作った料理を手に持つ」）で、見本に映しておく品。**送らない。** 開いただけで着せると、選ばないうちに
+   * 手順が済み、板がひとりでに閉じた（2026-12-23）。本人が品か「これを手に持つ」を押したときに着る
+   */
+  suggest?: string | null;
   /** 「いっしょに歩く子」の札で開くか（島のくらしの第7話。`item` があれば、そちらが先） */
   petFirst?: boolean;
   /** 配信での姿の札に出す名前（無ければ出さない） */
@@ -142,7 +147,7 @@ function SignedOutLine() {
 /** 棚の読み（読みに行かない人は「キャラクターが無い」と同じ） */
 const shelfOf = (shelf: ShelfHook | null): MyShelf => shelf?.s ?? { st: "none" };
 
-function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, selfWait, me, onSelfRetry }: WearPanelProps) {
+function Room({ view, game, act, shelf, item, suggest, petFirst, name, onClose, onRetry, self, selfWait, me, onSelfRetry }: WearPanelProps) {
   /* 読み直しているあいだは「読んでいる」。押したときの読みと同じなら、まだ答えが来ていない */
   const [asked, setAsked] = useState<MyShelf | null>(null);
   const raw = shelfOf(shelf);
@@ -169,8 +174,12 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, sel
   const pets = useMemo(() => (live ? petsOf(view) : []), [live, view]);
   const server = wearNowOf(live ? view : null);
   const [draft, setDraft] = useState<WearNow>(server);
-  const [tab, setTab] = useState<Tab>(item ? "hold" : petFirst ? "pet" : "look");
+  const [tab, setTab] = useState<Tab>(item || suggest ? "hold" : petFirst ? "pet" : "look");
   const [say, setSay] = useState("");
+  /** 物語の手順で開いた板か（済むと `suggest`・`petFirst` は消えるので、開いたときの値で覚える） */
+  const [quest] = useState(() => (item ? null : suggest ? "hold" : petFirst ? "pet" : null));
+  /** この板で、本人が何か選んだか（選んだら、見本に映しておいた品は引っ込める） */
+  const [chose, setChose] = useState(false);
 
   /* ---------------------------------------------------------------- 送る（保存のボタンは無い） */
   const sent = useRef<WearNow>(server);
@@ -189,8 +198,9 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, sel
     };
   }, []);
 
-  const push = useCallback(async (w: WearNow) => {
-    if (sameWear(w, sent.current)) return;
+  /* 物語の手順では、いまと同じ品・同じ子を選んだときも送る（送らないと、もう持っている人の手順が済まない） */
+  const push = useCallback(async (w: WearNow, force = false) => {
+    if (!force && sameWear(w, sent.current)) return;
     const before = sent.current;
     sent.current = w;
     inFlight.current++;
@@ -212,12 +222,13 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, sel
   const change = useCallback(
     (w: WearNow, soon = false) => {
       setDraft(w);
+      setChose(true);
       setSay("");
       window.clearTimeout(timer.current);
       if (dragging.current) return;
-      timer.current = window.setTimeout(() => void push(w), soon ? 0 : SEND_MS);
+      timer.current = window.setTimeout(() => void push(w, soon && !!quest), soon ? 0 : SEND_MS);
     },
-    [push],
+    [push, quest],
   );
 
   /* 閉じたら、まだ送っていない分を送る */
@@ -251,11 +262,14 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, sel
   }, [item, live, holds, change]);
 
   /* ---------------------------------------------------------------- 見本 */
-  const holding = holds.find((h) => h.key === draft.item) ?? null;
+  /** 見本に映しているだけの品（まだ着ていない。持っている品を勝手に替えない） */
+  const trying = !chose && suggest && holds.some((h) => h.key === suggest) ? suggest : null;
+  const shown = trying ?? draft.item;
+  const holding = holds.find((h) => h.key === shown) ?? null;
   const carry = carryAt(holding, draft);
   const petOne = pets.find((p) => p.id === draft.pet) ?? null;
   const petSrc = petOne?.src ?? null;
-  const movable = live && tab === "hold" && !!carry;
+  const movable = live && tab === "hold" && !!carry && !trying;
   const onMove = (x: number, y: number) => {
     dragging.current = true;
     setDraft((d) => ({ ...d, x: clampWear("x", x), y: clampWear("y", y) }));
@@ -286,6 +300,16 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, sel
             />
           </label>
         ) : null}
+        {/* 物語の手順で開いた板の、一番の操作。選ぶまでは「これを手に持つ」、着たあとは島へ戻る（着た姿を見てから、自分で閉じる） */}
+        {trying && tab === "hold" ? (
+          <button type="button" className="u4-btn wd-go" onClick={() => change({ ...latest.current, item: trying }, true)}>
+            これを手に持つ
+          </button>
+        ) : quest && chose && (quest === "pet" ? draft.pet : draft.item) ? (
+          <button type="button" className="u4-btn wd-go" onClick={onClose}>
+            この姿で島を歩く
+          </button>
+        ) : null}
         {live ? <Tabs4 tabs={TABS} value={tab} onChange={setTab} label="着せ替えの札" /> : null}
       </div>
       {say ? (
@@ -298,13 +322,13 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, sel
         holds.length ? (
           <ul className="u4-grid wd-grid">
             <li>
-              <button type="button" className="u4-cell wd-none" aria-pressed={!draft.item} onClick={() => change({ ...latest.current, item: null }, true)}>
+              <button type="button" className="u4-cell wd-none" aria-pressed={!shown} onClick={() => change({ ...latest.current, item: null }, true)}>
                 なし
               </button>
             </li>
             {holds.map((h) => (
               <li key={h.key}>
-                <ItemCell4 art={h.pic} name={h.name} selected={draft.item === h.key} onClick={() => change({ ...latest.current, item: h.key }, true)} />
+                <ItemCell4 art={h.pic} name={h.name} selected={shown === h.key} onClick={() => change({ ...latest.current, item: h.key }, true)} />
               </li>
             ))}
           </ul>

@@ -96,6 +96,8 @@ export type HobbyScreenProps4 = {
 export type WearScreenProps4 = {
   view: View4 | null;
   item: string | null;
+  /** 物語の手順（料理を手に持つ）で、見本に映しておく品。本人が決めるまで着せない。無ければ null */
+  suggest?: string | null;
   busy: boolean;
   api: { me: () => Promise<Res4>; act: (body: Body4) => Promise<Res4> };
   close: () => void;

@@ -185,6 +185,8 @@ export function bagStart(story: StoryNow | null | undefined, dishes: readonly st
  * - 次の手順が思い出の場面（旅に出た直後の第2話・食べ歩きの第5話・2度目の旅の第6話）→ 閉じる（場面は島の上に出る）
  * - 終えた手順が、板でする手順（食べる）→ 閉じる（次の手順の帯と決めるボタンが島に出る）
  * - 終えた手順が、建物に入って済んだ歩く手順 → 閉じない（入った店で、これから買い物をする）
+ * - 終えた手順が、着せ替え（料理を手に持つ・子を連れて歩く）→ 閉じない（着た姿を見て、選び直せる。思い出は、本人が閉じたあとに
+ *   出る）。押した瞬間に板が消え、何を着たのか見えなかった（2026-12-23）
  * - ほか（料理を作り終えた・画面を開いた…）→ 閉じない（遊んでいる板をふさがない）
  * @param prev 操作の前の物語の欄
  * @param next 操作の後の物語の欄
@@ -196,7 +198,7 @@ export function closeAfter(prev: StoryNow | null | undefined, next: StoryNow | n
   const b = next ? bandStep(prev?.follow && !next.follow ? { ...next, follow: prev.follow } : next) : null;
   if (!a || !b || (a.chapter === b.chapter && a.step === b.step)) return false;
   /* 建物に入って済んだ歩く手順（`aim.ts` の `enteredGo`）のあとは閉じない。入った店で買い物をする前に板が閉じる */
-  if (a.step.startsWith("go:")) return false;
+  if (a.step.startsWith("go:") || a.step.startsWith("wear:")) return false;
   if (kindOf(b.step) === "memory") return true;
   return Object.hasOwn(BOARD_STEP, a.step);
 }
