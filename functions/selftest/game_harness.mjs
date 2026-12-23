@@ -405,6 +405,23 @@ export function didOf(ev, on = DID_ON[ev]) {
   return {ev, on, ...(ev === "petCare" ? {care: "pet"} : {})};
 }
 
+/** 数えの種類（表1-6） */
+export const KINDS = ["cook", "trip", "dine", "shot", "gather", "edit"];
+/** どの種類も0の数え */
+export const zero = () => Object.fromEntries(KINDS.map((k) => [k, 0]));
+/**
+ * 数え札を足し合わせたもの（まとめに渡す形）。`plays` に無い分は、対象の無い数えとして種類だけの鍵に入れる。
+ * @param {object} counts 数え
+ * @param {number} active 人数
+ * @param {object} plays 種類と対象の鍵 → 回数
+ * @return {object} 形
+ */
+export const sumOf = (counts, active = 1, plays = {}) => {
+  const all = {...zero(), ...counts};
+  const named = (k) => Object.entries(plays).reduce((a, [key, n]) => a + (key.startsWith(`${k}:`) ? n : 0), 0);
+  return {counts: all, plays: {...plays, ...Object.fromEntries(KINDS.map((k) => [k, all[k] - named(k)]))}, active};
+};
+
 /** デイリーの型 → その依頼を進める行動（採集はどちらでも同じ `gather` に数える） */
 const DAILY_EV = {gather: "pick", trip: "receiveTrip", cook: "cook", dine: "dine", photo: "photo", edit: "receiveEdit", pet: "petCare"};
 

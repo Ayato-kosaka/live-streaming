@@ -49,7 +49,7 @@
 
 import {existsSync, readFileSync} from "node:fs";
 import {dirname, join, resolve} from "node:path";
-import {LIB, build, load, runAll} from "./game_harness.mjs";
+import {LIB, build, load, runAll, sumOf} from "./game_harness.mjs";
 import {must, readArray, readMap} from "../../tools/sprites/tsread.mjs";
 
 build();
@@ -431,11 +431,10 @@ const checks = [
   {
     name: "CQ-row",
     run(env) {
-      const sum = (c) => ({counts: {cook: 0, trip: 0, dine: 0, shot: 0, gather: 0, edit: 0, ...c}, cooks: {}, active: 1});
       /* コンロの最初の段に届かない料理の数（K-60 の1人あたりの量より少し少なく。2026-12-20 に基準を置き直した。決定の記録 0102） */
       const cooked = Math.max(1, Math.ceil(env.K["K-60"].projects.find((p) => p.kind === "stove").base) - 6);
-      let b = env.co.step4(env.co.bookOf4(null), sum({gather: 1}), T0, ISL);
-      b = env.co.step4(b, sum({cook: cooked, trip: 3, edit: 5, dine: 4, gather: 1}), T0 + 86_400_000, ISL);
+      let b = env.co.step4(env.co.bookOf4(null), sumOf({gather: 1}), T0, ISL);
+      b = env.co.step4(b, sumOf({cook: cooked, trip: 3, edit: 5, dine: 4, gather: 1}), T0 + 86_400_000, ISL);
       const v = env.co.coopView4(b, {landmarks: 0, tripSlots: 1, stoves: 3, lanes: 2}, ISL);
       const link = {tripSlot: "travel", stove: "cook", editSlot: "gourmet", landmark: "photo"};
       for (const r of v.rows) {

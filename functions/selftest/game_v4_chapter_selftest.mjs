@@ -26,6 +26,7 @@
 import {readFileSync} from "node:fs";
 import {dirname, join, resolve} from "node:path";
 import {
+  KINDS,
   LIB,
   REPO,
   UID,
@@ -37,6 +38,7 @@ import {
   makeDb,
   ownAll,
   runAll,
+  sumOf,
 } from "./game_harness.mjs";
 import {must, readArray} from "../../tools/sprites/tsread.mjs";
 
@@ -476,7 +478,7 @@ add("CH-3 施設（旅枠・コンロ・同時処理枠）と名所・共同ク�
   for (const id of Object.keys(BAL_OPEN)) need(nx.open?.[id] === undefined, `次の島に前の島の ${id} が在る`);
   /* 次の島のまとめに、どれだけ数えが来ても、置く名所は次の島で見た予定地だけ */
   const co = env.nxt.co;
-  const huge = {counts: {cook: 1e7, trip: 1e7, dine: 1e7, shot: 1e7, gather: 1e7, edit: 1e7}, cooks: {}, active: 1};
+  const huge = sumOf(Object.fromEntries(KINDS.map((k) => [k, 1e7])));
   const book = co.step4(co.bookOf4(null), huge, T0, NEXT);
   const marks = Object.keys(book.open).filter((id) => PLOTS0.some((x) => x.id === id));
   need(marks.length > 0, "次の島に名所が建たない");
@@ -759,7 +761,7 @@ const breaks = {
     patches: {prod: {"game/v4/chapter": [["{ id: \"balkans\", from: \"2026-09-28\" }", "{ id: \"balkans\", from: \"2026-09-29\" }"]]}},
     red: ["CH-2"]},
   "ch-plots": {why: "島ごとでなく、全部の予定地から次の名所を置く",
-    patches: G("game/v4/coop", "const next = plotsOf(island).find(", "const next = (0, rules_gen_1.plotOrder)().find("),
+    patches: G("game/v4/coop", "return island === undefined ? (0, rules_gen_1.plotOrder)() :", "return true ? (0, rules_gen_1.plotOrder)() :"),
     red: ["CH-3"]},
   "ch-carry": {why: "章が移ったら、持ち越した旅を次の島で出し直す（帰りを1時間のばす）",
     patches: G("game/v4/engine", "        s = clone(raw);", "        s = clone(raw);\n" +

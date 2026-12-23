@@ -210,7 +210,7 @@ const breaks = {
   },
   nosellev: {
     why: "食材と料理を売っても「売店で売る」の行動を出さない",
-    patches: {"game/v4/parts/cook": [['["sellShop", "sellMedia"] : ["sellShop"] };', '["sellShop", "sellMedia"] : [] };']]},
+    patches: {"game/v4/parts/cook": [['did: [{ ev: "sellShop", on: b.key },', "did: [{ ev: \"eat\", on: b.key },"]]},
     red: [checks[0].name],
   },
   cardall: {

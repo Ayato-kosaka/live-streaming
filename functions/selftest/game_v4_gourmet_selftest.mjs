@@ -1276,7 +1276,7 @@ const breaks = {
     red: ["GM-8"]},
   "gm-early": {why: "入っただけで、行動 dine を数える",
     patches: B("game/v4/parts/gourmet", "return { ok: true, got: { entered: { resumed: r.resumed, id: r.play.id } } };",
-      "return { ok: true, got: { entered: { resumed: r.resumed, id: r.play.id } }, did: [{ ev: \"dine\", on: \"o:bakery\" }] };"),
+      "return { ok: true, got: { entered: { resumed: r.resumed, id: r.play.id } }, did: [{ ev: \"dine\", on: `o:${r.play.plan.dish}` }] };"),
     red: ["GM-9"]},
   "gm-quota": {why: "答える・終えるを、始める呼び出しと同じ game4-act の枠で数える",
     patches: B("game/v4/parts/gourmet", "inPlay: true,", ""),

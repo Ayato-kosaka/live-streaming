@@ -24,6 +24,7 @@ import {dirname, join, resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {
   CHANNELS,
+  KINDS,
   LIB,
   REPO,
   UID,
@@ -33,8 +34,10 @@ import {
   fixedCrypto,
   load,
   makeDb,
-  runAll,
   ownAll,
+  runAll,
+  sumOf,
+  zero,
 } from "./game_harness.mjs";
 import * as play from "./game_v4_play.mjs";
 
@@ -248,22 +251,6 @@ function job(env, {uid, route = "trial", body = null, seed = 3, now = T0, card, 
 }
 
 /* ---------------------------------------------------------- 島の発展 */
-
-/** 数えの種類（表1-6） */
-const KINDS = ["cook", "trip", "dine", "shot", "gather", "edit"];
-const zero = () => Object.fromEntries(KINDS.map((k) => [k, 0]));
-/**
- * 数え札を足し合わせたもの（まとめに渡す形）。`plays` に無い分は、対象の無い数えとして種類だけの鍵に入れる。
- * @param {object} counts 数え
- * @param {number} active 人数
- * @param {object} plays 種類と対象の鍵 → 回数
- * @return {object} 形
- */
-const sumOf = (counts, active = 1, plays = {}) => {
-  const all = {...zero(), ...counts};
-  const named = (k) => Object.entries(plays).reduce((a, [key, n]) => a + (key.startsWith(`${k}:`) ? n : 0), 0);
-  return {counts: all, plays: {...plays, ...Object.fromEntries(KINDS.map((k) => [k, all[k] - named(k)]))}, active};
-};
 
 /**
  * 計画の id（試算の id → 実装の id）。この見張りが表1-6 と VM-26 から組む: 施設は `旅枠`→`trip-`・
