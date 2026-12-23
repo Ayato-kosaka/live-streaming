@@ -120,7 +120,7 @@ const BREAKS = [
   /* 広場の南西の角の菜園を、乗り場の屋根の後ろ（前の位置）に戻す */
   ["p17", "gather", "v4/island4.ts", 'g("pick", 17, "garden", "tomato", [3200, 1990]),', 'g("pick", 17, "garden", "tomato", [3200, 2075]),'],
   /* 路地の菜園を、街の入口の家（住んでる人の家）の後ろ（前の位置）に戻す */
-  ["p2", "gather", "v4/island4.ts", 'g("pick", 2, "garden", "tomato", [2730, 1491]),', 'g("pick", 2, "garden", "tomato", onLane(LANE1, 2900, 30)),'],
+  ["p2", "gather", "v4/island4.ts", 'g("pick", 2, "garden", "tomato", [2682, 1491]),', 'g("pick", 2, "garden", "tomato", onLane(LANE1, 2900, 30)),'],
   /* 畑を、名所の区画（像の橋）の後ろ（前の位置）に戻す（建った日に隠れる。既知の残りを増やす） */
   ["s5", "gather", "v4/island4.ts", 'g("shake", 5, "field", "carrot", [1160, 2340]),', 'g("shake", 5, "field", "carrot", [1222, 2499]),'],
   /* 同じ菜園を、乗り場の屋根のすぐ上（隠れはしないが、屋根に乗って見える。1回目の直しの位置）に戻す */
@@ -196,7 +196,7 @@ const BREAKS = [
   /* 乗り場の建物の絵を、読んでいない絵に差し替える */
   ["termpic", "terminal", "artJson", '"src": "/game/facility/bus-terminal.webp"', '"src": "/game/md/facility/bus-terminal.webp"'],
   /* 遠景の写しを、バスの入った前の絵から焼いたものに戻す */
-  ["termlo", "terminal", "artJson", '"of": "781f07b40891"\n  },\n  "md"', '"of": "5170bbe8e863"\n  },\n  "md"'],
+  ["termlo", "terminal", "artJson", '"of": "59fa5fd35414"\n  },\n  "md"', '"of": "5170bbe8e863"\n  },\n  "md"'],
   /* 乗り場の前のバスを、前の鍵（絵の表に無く、描かれない）に戻す */
   ["coachkey", "coach", "v4/island4.ts", 'prop("terminal", "errand-coach-v4", COACH[0], COACH[1])', 'prop("terminal", "errand-coach", COACH[0], COACH[1])'],
   /* バスを小さくする（主人公の頭が窓の段の上に出る） */
@@ -315,7 +315,7 @@ const READ4 = {
   "eatery-bazaar": { sha: "0b8d62636c0b", eave: 0.6 },
   "eatery-newtown": { sha: "eaec25b5c0a0", door: false },
   "eatery-oldtown": { sha: "3c6bfb4f5dd9", door: false },
-  "bus-terminal": { sha: "9474c81df0e7", bus: false },
+  "bus-terminal": { sha: "3e1e67a38fdf", bus: false },
   "errand-coach-v4": { sha: "082276cb577f", window: [0.43, 0.72] },
   "tirana-block": { sha: "71d13f237565" },
   "cafe-block": { sha: "312f0f3e6a16" },
