@@ -942,7 +942,7 @@ export const SCENES = [
   },
   {
     id: "trip-first-parcel", label: "旅：はじめての荷物（受け取ると思い出の場面が開く）", accept: "#1966", states: ["trip-home"], fresh: true,
-    do: [["wait", 1500], ["shot", "01-notice"], ["board", "travel"], ["wait", 1200], ["click", 'button.u4-btn:has-text("荷物を受け取る")'], ["waitFor", ".st4-got"], ["wait", 1200], ["shot", "02-open"], ["click", ".st4-got button.u4-btn"], ["memory"], ["wait", 900], ["shot", "03-memory"]],
+    do: [["near", "busstop"], ["wait", 1200], ["shot", "01-door"], ["press", "荷物を受け取る"], ["wait", 1200], ["click", 'button.u4-btn:has-text("荷物を受け取る")'], ["waitFor", ".st4-got"], ["wait", 1200], ["shot", "02-open"], ["click", ".st4-got button.u4-btn"], ["memory"], ["wait", 900], ["shot", "03-memory"]],
   },
 ];
 
