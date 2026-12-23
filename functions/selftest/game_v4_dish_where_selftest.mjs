@@ -146,7 +146,7 @@ add("W-1 どの料理も、受け取る手順が食べられる通りを言い�
     const says = act?.includes(name) || (st.id === "s1" && act?.includes(D.PLACES4.diner.name));
     need(says, `${d.id}: 受け取る手順が ${name} を言わない（${act}）`);
     const got = W.gotLines4([], [`dish:${d.id}`], v);
-    need(got.length === 1 && got[0].includes(name), `${d.id}: 受け取った知らせが通りを言わない（${got}）`);
+    need(got.length === 1 && got[0].line.includes(name), `${d.id}: 受け取った知らせが通りを言わない（${got.map((g) => g.line)}）`);
   }
 });
 

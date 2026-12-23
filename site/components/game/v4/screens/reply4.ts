@@ -101,7 +101,7 @@ export function replyOf4(prev: View4 | null, next: View4, got: Record<string, un
 
   /* 受け取った中身を、次にどこで使うか（VU-71。受け取った手順のすぐあとに、行く場所を1行で） */
   if (prev?.story && next.story) {
-    for (const line of gotLines4(prev.story.done, next.story.done, next as WhereView4)) notices.push({ text: line, tone: "done", ms: 4000 });
+    for (const g of gotLines4(prev.story.done, next.story.done, next as WhereView4)) notices.push({ text: g.line, art: iconSrc4(g.hobby), tone: "done", ms: 4000 });
   }
 
   /* 話を終えた報酬（第8話から先。VS-27） */

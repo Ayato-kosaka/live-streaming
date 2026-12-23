@@ -8,6 +8,7 @@
  */
 
 import { EATS4, PLACES4 } from "../district";
+import type { Hobby4 } from "../api4";
 import type { OwnDish4 } from "../screens/place/fields4";
 import { CHAPTERS } from "./script";
 
@@ -54,6 +55,8 @@ export function nextOf4(key: string, v: WhereView4): Next4 | null {
   }
 }
 
+/** 物語の中身の種類 → 趣味 */
+const HOBBY_OF: Readonly<Record<string, Hobby4>> = { recipe: "cook", dish: "gourmet", trip: "travel", landmark: "photo", pet: "pet" };
 /** 物語の中身の種類 → 図鑑の鍵の頭 */
 const KEY_OF: Readonly<Record<string, string>> = { recipe: "d", dish: "o", trip: "t", landmark: "l", pet: "p" };
 
@@ -62,9 +65,9 @@ const KEY_OF: Readonly<Record<string, string>> = { recipe: "d", dish: "o", trip:
  * @param before 前に終えていた物語
  * @param after いま終えている物語
  * @param v 口の答え
- * @return 1行（中身を受け取っていなければ空）
+ * @return 1行と、その中身の趣味（知らせの絵に使う。中身を受け取っていなければ空）
  */
-export function gotLines4(before: readonly string[], after: readonly string[], v: WhereView4): string[] {
+export function gotLines4(before: readonly string[], after: readonly string[], v: WhereView4): { hobby: Hobby4; line: string }[] {
   return after.flatMap((s) => {
     const m = /^(recipe|dish|trip|landmark|pet):([a-z0-9-]+)$/.exec(s);
     if (!m || before.includes(s)) return [];
@@ -72,6 +75,6 @@ export function gotLines4(before: readonly string[], after: readonly string[], v
     /* 章が渡す料理は、題の台本を持たないので、口の名前 */
     const name = Object.hasOwn(CHAPTERS, s) ? CHAPTERS[s].title : v.gourmet?.dishes?.find((d) => s === `dish:${d.id}`)?.name;
     if (!n || !name) return [];
-    return [m[1] === "dish" ? `${name}は、${n.at}で食べられます` : `${name}は、${n.line}`];
+    return [{ hobby: HOBBY_OF[m[1]], line: m[1] === "dish" ? `${name}は、${n.at}で食べられます` : `${name}は、${n.line}` }];
   });
 }
