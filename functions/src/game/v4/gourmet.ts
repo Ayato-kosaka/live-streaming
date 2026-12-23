@@ -236,6 +236,21 @@ export function usable(q: QuizQ4): boolean {
     ![q.q, q.hint, ...all].some((x) => WHO.test(x));
 }
 
+/** `usable` の答え（問題ごとに1回だけ調べる。在庫は配ったあと変わらない） */
+const FIT = new WeakMap<QuizQ4, boolean>();
+
+/**
+ * 出してよい問題か（`usable` を問題ごとに1回だけ）。席の料理は操作のたびに読むので、前は毎回、在庫の全問の字を
+ * 調べ直していた（2026-12-23。自己テストが 80 秒から 300 秒に延びて分かった）。
+ * @param {QuizQ4} q 問題
+ * @return {boolean} 出してよいか
+ */
+function fit(q: QuizQ4): boolean {
+  let v = FIT.get(q);
+  if (v === undefined) FIT.set(q, v = usable(q));
+  return v;
+}
+
 /**
  * その料理の、出してよい問題。
  * @param {string} dish 料理
@@ -246,7 +261,7 @@ export function stockOf4(
   dish: string,
   stock: readonly QuizQ4[] = QUIZ_STOCK4,
 ): QuizQ4[] {
-  return stock.filter((q) => q.dish === dish && usable(q));
+  return stock.filter((q) => q.dish === dish && fit(q));
 }
 
 /**

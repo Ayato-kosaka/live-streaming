@@ -1723,7 +1723,7 @@ async function op(t, [name0, ...args]) {
       case "tab": {
         const tabs = await page.$$(SEL.tab);
         for (const el of tabs) {
-          if ((await el.textContent()).includes(args[0])) {
+          if ((await el.textContent()).replace(/[\u200b\n]/g, "").includes(args[0])) {
             await el.click();
             return;
           }
@@ -1751,7 +1751,7 @@ async function op(t, [name0, ...args]) {
         const ok = await page.evaluate(
           ([S, text]) => {
             const root = document.querySelector(S);
-            const el = root && [...root.querySelectorAll("h1,h2,h3,h4,[role=heading],summary,b,strong,p,span")].find((e) => e.textContent.includes(text));
+            const el = root && [...root.querySelectorAll("h1,h2,h3,h4,[role=heading],summary,b,strong,p,span")].find((e) => e.textContent.replace(/[\u200b\n]/g, "").includes(text));
             if (!el) return false;
             el.scrollIntoView({ block: "start" });
             return true;
@@ -4070,7 +4070,7 @@ async function textLook(page) {
   return page
     .evaluate((S) => {
       const vis = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
-      const tx = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : null);
+      const tx = (el) => (el ? el.textContent.replace(/\u200b/g, "").replace(/\s+/g, " ").trim() : null);
       const cut = (el) => !!el && el.scrollWidth > el.clientWidth + 1;
       const q = (s) => document.querySelector(s);
       const bandEl = q(".st4-band");
@@ -4151,7 +4151,7 @@ async function pressText(page, scope, kind, text) {
       ([scope, kind, text]) => {
         const root = document.querySelector(scope);
         if (!root) return false;
-        const tx = (el) => (el.textContent ?? "").replace(/\s+/g, " ").trim();
+        const tx = (el) => (el.textContent ?? "").replace(/\u200b/g, "").replace(/\s+/g, " ").trim();
         const vis = (el) => el.getClientRects().length > 0;
         const all =
           kind === "cell"
@@ -4612,12 +4612,15 @@ async function textPlay(t, route) {
       /* 料理通り: 受け取った料理の席を、席の料理の名前で選んで入る（`text-dish`）。食べ終えたカードが出たら合格 */
       if (ps?.place === "diner" && want?.kind === "dish" && want.story && (server.last()?.story?.done ?? []).includes(want.story)) {
         if (!want.entered && !ps.phase) {
+          /* 料理の名前には、狭いマスで語の途中で折れないための見えない切れ目（`brName4` の U+200B）と改行が入っている。
+             外して比べる（そのまま比べて、空いている席を「まだ空かない」と読み、待ち続けて止まった。2026-12-23） */
           const seat = await page
             .evaluate((nm) => {
-              const b = [...document.querySelectorAll(".u4-full button.ea4-seat")].find((x) => (x.querySelector(".ea4-name b")?.textContent ?? "").includes(nm));
+              const flat = (v) => (v ?? "").replace(/[\s\u200b]+/g, "");
+              const b = [...document.querySelectorAll(".u4-full button.ea4-seat")].find((x) => flat(x.querySelector(".ea4-name b")?.textContent).includes(flat(nm)));
               if (!b) return null;
               if (b.getAttribute("aria-pressed") !== "true") b.click();
-              return b.querySelector(".ea4-name b")?.textContent.trim() ?? "";
+              return b.querySelector(".ea4-name b")?.textContent.replace(/[\u200b\n]/g, "").trim() ?? "";
             }, want.name)
             .catch(() => null);
           if (seat !== null && tryOnce(`dinerseat|${g}`, 3)) {

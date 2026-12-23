@@ -178,8 +178,8 @@ const grown = (env, s) => {
   need(env.lv.learnCook4(s) === null, "見本の前提: 料理を覚え終えていない");
   return s;
 };
-/** 画面に返す形の採集の欄 */
-const view = (env, s, c = ctx()) => env.en.view4(s, c, env.reg).gather;
+/** 画面に返す形の採集の欄。画面ぜんぶ（`view4`）を何百回も作ると重いので、その欄を直に読む。同じことは GA-1 が確かめる */
+const view = (env, s, c = ctx()) => env.ga.gatherView(s, c.world.island, c.uid, c.now);
 const gather = (p) => ({type: "gather", point: p.id ?? p});
 /** 同時に出ているポイントの数（K-08 から、この見張りが組む） */
 const wantN = (K, kind) => {
@@ -293,6 +293,7 @@ add("GA-1 押すと採れて持ち物に入る。1操作で終わり、ミニゲ
   const c = ctx();
   const s0 = quiet(env, c);
   const g = view(env, s0, c);
+  need(same(env.en.view4(s0, c, env.reg).gather, g), "画面ぜんぶ（view4）の採集の欄が、その欄だけの読み出しと違う");
   for (const kind of KINDS) {
     const p = g.points.find((x) => x.kind === kind);
     need(p, `${kind} のポイントが1つも出ていない`);

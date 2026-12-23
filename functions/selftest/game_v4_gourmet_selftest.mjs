@@ -188,8 +188,11 @@ function quiet(env, c = ctx(), open = true) {
   /* 開いたあとの読み出し（空いた席の料理が書類に決まる。V-C04-3） */
   return me(env, s, c);
 }
-/** 画面に返す形の美食家の欄 */
-const view = (env, s, c = ctx()) => env.en.view4(s, c, env.reg).gourmet;
+/**
+ * 画面に返す形の美食家の欄。画面ぜんぶ（`view4`）は1回の確かめで何百回も作ると重い（31周で300秒の上限に届いた。
+ * 2026-12-23）ので、その欄を作る `gourmetView` を直に読む。`view4` の欄と同じことは GM-1 が確かめる
+ */
+const view = (env, s, c = ctx()) => env.go.gourmetView(s, c.world.island, c.uid, c.now);
 /** 空いている席の1つ目（飲食店街の順 → 席の番号の順） */
 function firstFree(g, skip = null) {
   for (const st of g.streets) {
@@ -327,6 +330,8 @@ const add = (name, run) => checks.push({name, run});
 add("GM-1 店と料理は在庫の料理と同じ並びで、飲食店街は K-15 の数。どの料理も1つの通りと希少度を持ち、どの通りにも普通の店がある（V-C04-1・V-C04-3）", (env) => {
   const K = env.K;
   const {go, qg} = env;
+  const doc = quiet(env, ctx());
+  need(same(env.en.view4(doc, ctx(), env.reg).gourmet, view(env, doc)), "画面ぜんぶ（view4）の美食家の欄が、その欄だけの読み出しと違う");
   const ids = qg.QUIZ_DISHES4.map((d) => d.id);
   need(ids.length > 0 && new Set(ids).size === ids.length, "料理が無い・重なる");
   need(same([...ids].sort(), Object.keys(go.RARITY4).sort()), "希少度の表と在庫の料理が違う");
