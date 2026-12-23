@@ -123,7 +123,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
     if (!pick || !by) return;
     /* 電波が切れていると分かっているときは、場面を始めない（最後まで見せてから「届きませんでした」になった） */
     if (offline4()) return notice({ text: OFFLINE_GO });
-    /* 場面は押した瞬間に始め、口の答えはそのあいだに受け取る。答えを映す（板が閉じる・物語が進む）のは、画面が白くなってから */
+    /* 場面は押した瞬間に始め、口の答えはそのあいだに受け取る。答えを映す（板が閉じる・物語が進む）のは、場面を見終えてから（まだ画面を覆っている場面の下） */
     const trip = depart({ city: pick.id, name: pick.name, ride: by.id, rideName: by.name });
     const r = await act({ type: "trip.go", city: pick.id, ride: by.id }, (a) => trip.answer(a.ok));
     if (!r.ok) return void trip.answer(false);
