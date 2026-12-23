@@ -926,6 +926,8 @@ export type SeatView4 = {
 export type OwnDish4 = {
   id: string;
   name: string;
+  /** 店の名前 */
+  shop: string;
   photo: string;
   /** 出る飲食店街（`STREETS4` の id と名前） */
   street: string;
@@ -1076,8 +1078,8 @@ function ownIn(
     .map((d) => {
       const at = st.seats.find((x) => x.free && x.dish?.id === d.id);
       const free = st.seats.some((x) => x.free);
-      return {id: d.id, name: d.name, photo: d.photo, street: st.id,
-        streetName: st.name, eaten: !!s.dex?.[`o:${d.id}`],
+      return {id: d.id, name: d.name, shop: d.shop, photo: d.photo,
+        street: st.id, streetName: st.name, eaten: !!s.dex?.[`o:${d.id}`],
         seat: at ? at.seat : null,
         backAt: at || free || !backs.length ? null : Math.min(...backs)};
     });

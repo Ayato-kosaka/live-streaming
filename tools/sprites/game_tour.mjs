@@ -447,6 +447,51 @@ export const STATES = [
       return STATES.find((s) => s.id === "veil").seed(db, now);
     },
   },
+  /* 料理を全部持っていて、受け取ったばかりの1つだけまだ食べていない人（記録 #428。VU-94）。通りは料理通りでないほう */
+  {
+    id: "dish-new",
+    label: "受け取ったばかりの料理が1つある人",
+    from: "existing",
+    named: true,
+    /**
+     * @param {object} doc 移行した書類
+     * @param {number} now いま
+     * @return {Promise<object>} 手を入れた書類
+     */
+    async patch(doc, now) {
+      const { STATES: FIG_STATES } = await import("./play_figs.mjs");
+      const rich = await FIG_STATES.find((s) => s.id === "rich").patch(doc, now);
+      const { QUIZ_DISHES4 } = await import(pathToFileURL(fromRoot("functions/src/game/v4/quiz.gen.ts")).href);
+      const t = now - 86_400_000;
+      const last = QUIZ_DISHES4.filter((d) => d.city !== "ティラナ").at(-1).id;
+      const done = { ...rich.story?.done, ...Object.fromEntries(QUIZ_DISHES4.map((d) => [`dish:${d.id}`, d.id === last ? now - 60_000 : t])) };
+      const dex = { ...rich.dex, ...Object.fromEntries(QUIZ_DISHES4.map((d) => [`o:${d.id}`, t])) };
+      delete dex[`o:${last}`];
+      return { ...rich, dex, story: { ...rich.story, done } };
+    },
+  },
+  /* `dish-new` の1つ前: 同じ料理の物語が、受け取る手順まで来た人（受け取る手順の字と、受け取った直後の知らせ） */
+  {
+    id: "dish-take",
+    label: "料理を受け取る手順まで来た人",
+    from: "existing",
+    named: true,
+    /**
+     * @param {object} doc 移行した書類
+     * @param {number} now いま
+     * @return {Promise<object>} 手を入れた書類
+     */
+    async patch(doc, now) {
+      const next = await STATES.find((s) => s.id === "dish-new").patch(doc, now);
+      const I = await import(pathToFileURL(fromRoot("functions/src/game/v4/items.ts")).href);
+      const { QUIZ_DISHES4 } = await import(pathToFileURL(fromRoot("functions/src/game/v4/quiz.gen.ts")).href);
+      const story = `dish:${QUIZ_DISHES4.filter((d) => d.city !== "ティラナ").at(-1).id}`;
+      const done = { ...next.story.done };
+      delete done[story];
+      for (const st of I.itemSteps4(story)) if (!st.startsWith("reward:")) done[`${story}:${st}`] = now - 60_000;
+      return { ...next, story: { ...next.story, done, items: [...(next.story.items ?? []), story] } };
+    },
+  },
   /*
    * レシピ屋で買って、まだ受け取っていない品がある人（2026-12-20 の利用者の付箋「買ったものはどこに行ったのか」）。`rich` の書類に、
    * 持っていないレシピ1つ（フレッドと話す前）・ほったらかしパン（発酵を待っているあいだ）・行き先1つ（タカシおじさんと話す前。
@@ -839,6 +884,9 @@ export const SCENES = [
   /* 美食家 Lv1 の人のレシピ屋の美食家の棚と、美食家の画面の「レベルごとに増えるもの」（2026-12-21 の指摘。同じ料理が出るか。記録 #402） */
   { id: "dish-shelf", label: "レシピ屋：美食家 Lv1 の人の美食家の料理の棚", accept: "#402", named: true, states: ["gourmet"], do: [["board", "recipe"], ["wait", 1200], ["sheetShots"]] },
   { id: "dish-ladder", label: "美食家の画面：美食家 Lv1 の人のレベルごとに増えるもの", accept: "#402", named: true, states: ["gourmet"], do: [["board", "hobby:gourmet"], ["wait", 1200], ["sheetShots"]] },
+  { id: "dish-book", label: "美食家の図鑑：受け取って、まだ食べていない料理", accept: "#428", named: true, states: ["dish-new"], do: [["board", "hobby:gourmet:book"], ["wait", 1200], ["sheetShots"], ["click", "li[data-own] button"], ["wait", 600], ["shot", "09-detail"]] },
+  { id: "dish-take", label: "料理を受け取る手順 → 受け取った直後の知らせ", accept: "#428", named: true, states: ["dish-take"], do: [["wait", 1500], ["endTalk"], ["click", ".st4-band"], ["waitFor", ".st4-follow"], ["click", '[data-follow^="dish:"]'], ["wait", 1000], ["shot", "01-step"], ["click", ".st4-go"], ["wait", 900], ["shot", "02-got"], ["wait", 1200], ["shot", "03-after"]] },
+  { id: "dish-route", label: "行き方：飲食店街の3つ", accept: "#428", named: true, states: ["dish-new"], do: [["board", "route"], ["wait", 1200], ["sheetShots"]] },
   { id: "bought-recipe", label: "レシピ屋：買って受け取る前の品（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "recipe"], ["wait", 1200], ["sheetShots"]] },
   { id: "bought-kitchen", label: "宿の台所：買って受け取る前のレシピ（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "cook"], ["wait", 1200], ["sheetShots"]] },
   { id: "bought-station", label: "乗り場：買って受け取る前の行き先（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "travel"], ["wait", 1200], ["sheetShots"]] },
@@ -5529,7 +5577,7 @@ export async function main() {
   const swapped = shots.filter((r) => r.scene.startsWith("cover") && !r.ok);
   for (const r of swapped) console.log(`game_tour: 表紙 ${r.device}（${r.scene}）: ${r.notes?.cover?.bad.join("／") || r.reason}`);
   if (swapped.length) process.exitCode = 1;
-  /* 切り替わりの途中で島が空になった・見られなかったら赤にする（1.5 秒待った1枚だけを見て、本番の真っ黒を通した。記録 #426） */
+  /* 切り替わりの途中で島が空になった・見られなかったら赤にする（1.5 秒待った1枚だけを見て、本番の真っ黒を通した。記録 #429） */
   const blank = flips.filter((r) => r.why);
   for (const r of blank) console.log(`game_tour: 切り替わり ${r.label}・${r.name}: ${r.why}`);
   const slips = doors.filter((r) => r.why);

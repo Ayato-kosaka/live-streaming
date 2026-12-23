@@ -1,9 +1,9 @@
 /** 自動生成（`node tools/sprites/gameposter.mjs`）。手で直さない。表紙の止まった1枚を焼いたときの控え */
 export const COVER_ART = {
   /** 焼いたときの島の定義・絵・描き方の指紋（`tools/sprites/gameposter_selftest.mjs` が、いまのものと比べる） */
-  print: "bea1fae4ab8b0250",
+  print: "1d3f92ded1489521",
   /** 焼いた絵の中身の指紋（絵の道に付ける） */
-  v: "5b9b6b9f5b",
+  v: "7e2985e17f",
   /** 絵が届く前に敷く、にじんだ1枚（`GameIsland.tsx`） */
   blur: {
     phone: "data:image/webp;base64,UklGRvIAAABXRUJQVlA4IOYAAADwBQCdASoUAB8APu1kqk2ppaQiMAgBMB2JaACpJ5Bv/s0EEB2AvawTUhNg8hrtBdoD74hNHZ4QHAD+xgFkb4ypmQ8j5wRbsfxtG324qUHFaDf+SZ+G/Vn/UT3aapgSutrdun3/kYPf/UvA6o+WcN++pC+j2d0+OSXmMRBiFWsoQyISDXejz0WvMDv57pCcCzOT9HZtsZFlLFlglmyuEgOpJTC/QKiIGDF6Ab+mZCvXkEjH/XpY73lKeVxuKZNiXlkE3KC+phOcpOXgnmOF+OBTn1P9N+6gggu2xInyhk1/pNqWI4AAAA==",
