@@ -404,7 +404,7 @@ export const STATES = [
       const life = await FIG_STATES.find((s) => s.id === "life").patch(doc, now);
       const own = o.made > 9 ? life.recipes : life.recipes.slice(0, 3);
       const foods = Object.fromEntries(own.flatMap((id2) => Object.keys(C.recipe4(id2).uses).map((f) => [`m:${f}`, o.foods ?? 40])));
-      const intro = o.made > 9 ? life.intro : { ...life.intro, n: { ...life.intro?.n, cook: o.made }, seen: { ...life.intro?.seen, cook: o.made } };
+      const intro = o.made > 9 ? { ...life.intro, done: { ...life.intro?.done, "n:cook:10": now - 86_400_000 } } : { ...life.intro, n: { ...life.intro?.n, cook: o.made }, seen: { ...life.intro?.seen, cook: o.made } };
       const pots = { play: { ...life.play, cook: {} } };
       (o.row ?? []).forEach((x, i) => {
         if (!x) return;

@@ -298,7 +298,7 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
     const long = x.first;
     const back = long ? stage.shot({ at: () => ({ x: stage.me().x, y: stage.me().y - 44 }), zoom: 1.5, ms: 260 }) : null;
     setGot({ n: ++n.current, name: dishName(x.dish), stars: x.star ?? 0, fresh: x.first, ms: long ? 2400 : 1700 });
-    const m = stage.body("lift", { hold: "plate", art, ms: long ? 1900 : 900 });
+    const m = stage.body("lift", { hold: "plate", art, ms: long ? 1900 : 1500 });
     burst4(stage, { x: stage.me().x, y: stage.me().y - 78 }, { n: long ? 14 : 7, color: 0xffe08a, r: long ? 56 : 36 });
     if (long) twinkle4(stage, { x: stage.me().x, y: stage.me().y - 70 }, { w: 80, h: 60 });
     await Promise.race([m.done, wait(long ? 1900 : 700)]);
@@ -410,7 +410,10 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
     setPick(null);
     if (!d.can) {
       const at = d.lead ? GATHER4[d.lead.kind as keyof typeof GATHER4]?.[d.lead.spot] : null;
-      if (at) route([at[0], at[1]]);
+      if (!at) return;
+      /* 押したら、すぐ歩き出す（道の印も出す。止まっても「自動で歩く」で続けられる） */
+      route([at[0], at[1]]);
+      void stage.goTo({ x: at[0], y: at[1] });
       return;
     }
     keepLast(d.id);
@@ -480,7 +483,7 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
         <Tell4 key={say.n} text={say.text} art={say.art} onPress={say.go ? () => route("kitchen") : undefined} />
       ) : null}
       {got && !away ? (
-        <Over stage={stage}>
+        <Over stage={stage} name={got.name}>
           <Name4 key={got.n} name={got.name} stars={got.stars} fresh={got.fresh} />
         </Over>
       ) : null}
@@ -549,7 +552,7 @@ function Bubbles({
       let to = 0;
       if (at1 && live.current.faces.some((x) => x.kind === "cook")) {
         const free = live.current.faces.filter((x) => x.kind === "empty");
-        if (free.length && !free.some((x) => x.no !== at1.no && stage.inView({ x: stoveAt(x.no).x, y: stoveAt(x.no).y - BUBBLE_UP }, 0)))
+        if (free.length && !free.some((x) => x.no !== at1.no && !stage.edge({ x: stoveAt(x.no).x, y: stoveAt(x.no).y - BUBBLE_UP }).out))
           to = free.map((x) => ({ no: x.no, d: Math.hypot(stoveAt(x.no).x - m.x, stoveAt(x.no).y - m.y) })).sort((a, b) => a.d - b.d)[0].no;
       }
       if (to !== idleRef.current) setIdle((idleRef.current = to));
@@ -562,6 +565,8 @@ function Bubbles({
         let best: { dx: number; dy: number; x: number; y: number; r: number; hit: number } | null = null;
         for (const [ox, oy] of SHIFT) {
           const e = stage.edge({ x: s.x + ox * k, y: s.y - BUBBLE_UP + oy * k });
+          /* 空いた台の泡は画面の外では出さないので、重なりを避けて外へ逃がすと、押せる泡が消える */
+          if (e.out && x.kind === "empty" && x.no !== idleRef.current) continue;
           const r = e.out ? 24 : (x.kind === "cook" && x.live) || x.no === frontRef.current ? 33 : 19;
           const px = e.out ? e.x : Math.max(f.x0, Math.min(f.x1, e.x));
           const py = e.out ? e.y : Math.max(f.y0, Math.min(f.y1, e.y));
@@ -605,7 +610,7 @@ function Bubbles({
             onPress={() => press(f.no)}
             art={icon ?? (f.kind === "cook" ? dishPic4(f.dish) ?? ICON.pot : undefined)}
             dial={(): Dial4 => {
-              if (pick === f.no || (quiet && !live1)) return { off: true };
+              if (pick === f.no || (pick !== null && f.kind === "empty") || (quiet && !live1)) return { off: true };
               const gold = goldAt.current[f.no];
               if (gold && performance.now() - gold < GOLD_MS) return { ring: 1, color: GOLD };
               if (f.kind === "empty") return {};
@@ -646,16 +651,16 @@ function Touch({ stage, no, press }: { stage: Stage4; no: number; press: (no: nu
 }
 
 /** 主人公の頭の上について動く */
-function Over({ stage, children }: { stage: Stage4; children: React.ReactNode }) {
+function Over({ stage, name, children }: { stage: Stage4; name: string; children: React.ReactNode }) {
   const el = useRef<HTMLDivElement>(null);
   useTick4(stage, () => {
     const m = stage.me();
     const s = stage.toScreen({ x: m.x, y: m.y - 104 });
     const w = stage.size().w;
-    if (el.current) el.current.style.transform = `translate3d(${Math.max(130, Math.min(w - 130, s.x)).toFixed(1)}px, ${Math.max(stage.safe().y0, s.y).toFixed(1)}px, 0)`;
+    if (el.current) el.current.style.transform = `translate3d(${Math.max(172, Math.min(w - 172, s.x)).toFixed(1)}px, ${Math.max(stage.safe().y0, 124, s.y).toFixed(1)}px, 0)`;
   });
   return (
-    <div ref={el} className="ck-over">
+    <div ref={el} className="ck-over" style={{ "--ck-name": `${Math.min(27, Math.floor(336 / [...name].length))}px` } as React.CSSProperties}>
       {children}
     </div>
   );

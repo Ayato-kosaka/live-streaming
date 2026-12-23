@@ -31,7 +31,9 @@
 
 /* できた皿の名前と星。主人公の頭の上について動く */
 .ck-over { position: absolute; z-index: 5; left: 0; top: 0; width: 0; height: 0; }
-.gi-frame .ck-over.ck-over > .wd-name.wd-name { top: auto; bottom: 0; left: -130px; right: auto; width: 260px; }
+.gi-frame .ck-over.ck-over > .wd-name.wd-name { top: auto; bottom: 0; left: -172px; right: auto; width: 344px; }
+/* 料理の名前は、いつも1行（長い名前は小さくする。語の途中で折らない） */
+.ck-over .wd-name-1 > b { font-size: var(--ck-name, 27px); white-space: nowrap; }
 
 /* 火を見る。いつもの決めるボタンの場所で、いつものボタンと入れ替わる */
 .wd4 .ck-see { pointer-events: auto; z-index: 7; }
