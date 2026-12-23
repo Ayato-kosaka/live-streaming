@@ -456,6 +456,8 @@ export function town4Art(key: string, h: number, fitW?: number): Art | null {
  */
 export const BRIDGE_ART: Record<string, string> = {
   "town-bridge": "bridge-town-wood",
+  /* 市場の通りの橋も、街の橋と同じ木の橋（幅に合わせて小さく）。前はこの1本だけ板の図形で、隣の絵の橋と別の物に見えた */
+  "market-bridge": "bridge-town-wood",
   "north-footbridge": "bridge-mountain-log",
 };
 /** 橋の絵（届いていなければ null） */

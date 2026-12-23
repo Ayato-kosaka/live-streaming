@@ -622,3 +622,20 @@ mockWalk.petsOf = (pets: readonly { id: string; from: string }[], when: Date, n 
     .slice(0, n)
     .map((p) => p.id);
 };
+
+/** いま出している人を、どれだけ近く数えるか（境で出たり消えたりさせない） */
+const WALKER_KEEP = 0.8;
+/**
+ * 描く人を、段の人数の上限まで近い順に選ぶ。前は出している人をいつも先に数えていて、人の多い日に、離れていった人が枠を
+ * 持ち続け、すぐ隣に来た人が描かれなかった（2026-12-23）
+ * @param list 届いた人
+ * @param max 段の上限
+ * @param at 主人公の足元
+ * @param shown いま出しているか
+ * @return 描く人
+ */
+export function nearWalkers<W extends { key: string; x: number; y: number }>(list: W[], max: number, at: { x: number; y: number }, shown: (key: string) => boolean): W[] {
+  if (list.length <= max) return list;
+  const far2 = (w: W) => (shown(w.key) ? WALKER_KEEP ** 2 : 1) * ((w.x - at.x) ** 2 + (w.y - at.y) ** 2);
+  return [...list].sort((a, b) => far2(a) - far2(b)).slice(0, max);
+}

@@ -134,7 +134,9 @@ const BREAKS = [
   /* 写しを重ねない（隠れた主人公が見えない） */
   ["noxray", "xray", "scene", "      stepXray(dt);\n", "\n"],
   /* 手前の物を半透明にする前のやり方に戻す */
-  ["fade", "xray", "scene", "  const XRAY_A = 0.82;\n", "  const XRAY_A = 0.82;\n  const SEE_A = 0.45;\n"],
+  ["thick", "xray", "scene", "const XRAY_A = 0.34;", "const XRAY_A = 0.82;"],
+  ["norim", "xray", "scene", "rimOf(fig.texture,", "null && rimOf(fig.texture_,"],
+  ["fade", "xray", "scene", "  const XRAY_A = 0.34;\n", "  const XRAY_A = 0.34;\n  const SEE_A = 0.45;\n"],
   /* 塊の中でも折る */
   ["nowrap", "wrap", "css", ".gt-ph { white-space: nowrap; }", ".gt-ph { }"],
   /* ひらがなの語（助詞・送りがな・語尾）を前の塊に付けない */
@@ -142,7 +144,7 @@ const BREAKS = [
   /* 住人の言葉の頭のあいさつを外さない */
   ["hello", "greet", "talk.ts", ".map(timeless).filter(sayable);", ".filter(sayable);"],
   /* 夜の「おやすみなさい」を残す */
-  ["night", "greet", "talk.ts", 'return t.replace(HELLO_AT, "").replace(NIGHT_END, "").trim();', 'return t.replace(HELLO_AT, "").trim();'],
+  ["night", "greet", "talk.ts", 'return t.replace(HELLO_AT, "").replace(NIGHT_END, "$1").trim();', 'return t.replace(HELLO_AT, "").trim();'],
   /* 撮影の道具が、住人を配信者の絵で写す */
   ["ayato", "stand", "tour", "await offline(ctx, { stand: true });", "await offline(ctx);"],
   /* たかしを、大通りの車道の上（前の位置。中心線から 7）に戻す */
@@ -485,6 +487,8 @@ function check(src, M) {
     if (!scene.includes("world.addChildAt(xray, world.getChildIndex(over));")) return "主人公の写しが、物より上・印より下に置かれない";
     const x = body(scene, "function stepXray(");
     if (!x.includes("xray.position.copyFrom(avatar.position);") || !x.includes("xbody.rotation = body.rotation;")) return "主人公の写しが本体と重ならない";
+    if (!(Number(/const XRAY_A = ([\d.]+);/.exec(scene)?.[1]) <= 0.5)) return "写しが濃く、建物の壁の表に貼り付いて見える（奥に居ると分かる薄さは 0.5 まで）";
+    if (!x.includes("rimOf(fig.texture,")) return "薄い写しだけで輪郭が無く、屋根や葉の模様に溶ける";
     return true;
   })();
 
