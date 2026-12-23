@@ -328,7 +328,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
   if (!play) return null;
   const step = phase === "review" ? (play.steps.find((s) => s.i === q?.i) ?? null) : null;
   const answered = play.steps.length;
-  const word = step ? (step.right.every((i) => step.picked.includes(i)) && step.picked.every((i) => step.right.includes(i)) ? "ぜんぶ正解！" : step.pts > 0 ? "おしい！" : "ざんねん…") : null;
+  const word = step ? (step.right.every((i) => step.picked.includes(i)) && step.picked.every((i) => step.right.includes(i)) ? "ぜんぶ正解！" : ask.late ? "時間切れ" : step.pts > 0 ? "おしい！" : "ざんねん…") : null;
 
   return head(
     <div className="ea4-play">

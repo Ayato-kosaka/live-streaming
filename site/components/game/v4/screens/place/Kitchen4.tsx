@@ -155,7 +155,7 @@ function Kitchen({ c, view, api, notice, onBack, onRoute }: PlaceProps4 & { c: C
     ) : empty && short && lead && (short === told || !pots.length) ? (
       <>
         <p className="pl4-foot-line">{leadLine(lead, (f) => foodName4(f, names))}</p>
-        <button type="button" className="u4-btn" data-route="gather" onClick={() => (lead.verb && onRoute ? onRoute({ place: "gather", foods: [lead.food] }) : onBack())}>
+        <button type="button" className="u4-btn" data-route="gather" onClick={() => (lead.verb && onRoute ? onRoute(lackGoal4(view, short.short)?.goal ?? { place: "gather", foods: [lead.food] }) : onBack())}>
           {lead.verb ? `${foodName4(lead.food, names)}を${(VERB_JA[lead.verb] ?? "拾う").replace(/う$/, "い").replace(/る$/, "り")}に行く` : "島にもどる"}
         </button>
       </>
@@ -213,7 +213,7 @@ function Kitchen({ c, view, api, notice, onBack, onRoute }: PlaceProps4 & { c: C
 
   return (
     <PlaceScreen4 place="kitchen" title="宿の台所" help="cook" onBack={onBack} main={main}>
-      <StoveRow4 faces={st.faces} rootRef={st.rootRef} busy={st.busy} canStart={canStart} onStart={fire} onTap={st.tap} onCollect={(no) => void st.collect(no)} />
+      <StoveRow4 faces={st.faces} rootRef={st.rootRef} hold={c.row.some((x) => x.play) || st.faces.some((f) => f.kind !== "empty" && f.kind !== "locked")} busy={st.busy} canStart={canStart} onStart={fire} onTap={st.tap} onCollect={(no) => void st.collect(no)} />
 
       <h3 className="pl4-h">
         <span>作る料理</span>

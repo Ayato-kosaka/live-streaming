@@ -10,7 +10,7 @@
 .ea4-street { scroll-margin-top: 70px; }
 .ea4-street + .ea4-street { margin-top: 6px; }
 /* 通りの見出しの、空いている店の数 */
-.ea4-n { flex: none; padding: 1px 10px; border-radius: 999px; background: var(--u4-ground-2); color: var(--u4-ink); font-size: 13px; font-weight: 900; }
+.ea4-n { flex: none; white-space: nowrap; padding: 1px 10px; border-radius: 999px; background: var(--u4-ground-2); color: var(--u4-ink); font-size: 13px; font-weight: 900; }
 .ea4-n.is-open { background: var(--u4-done); color: var(--u4-done-ink); }
 /* 持っている料理の無い通り（待っても空かないので、席を描かない） */
 .ea4-none { display: grid; gap: 10px; padding: 14px 16px; border-radius: 18px; background: var(--u4-ground-2); }
@@ -87,6 +87,7 @@
 .ea4-open,
 .ea4-rare,
 .ea4-sign {
+  white-space: nowrap;
   position: absolute;
   padding: 2px 10px;
   border-radius: 999px;

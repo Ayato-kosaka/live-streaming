@@ -537,7 +537,7 @@
 .rt5-place b { font-weight: 800; line-height: 1.3; word-break: keep-all; }
 .rt5-hobby { position: absolute; top: 6px; right: 6px; }
 .rt5-sub { font-size: 13px; font-weight: 700; line-height: 1.3; }
-.rt5-n { position: absolute; top: 8px; left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--u4-ground-2); color: var(--u4-ink); font-size: 13px; font-weight: 900; }
+.rt5-n { position: absolute; white-space: nowrap; top: 8px; left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--u4-ground-2); color: var(--u4-ink); font-size: 13px; font-weight: 900; }
 .rt5-n.is-open { background: var(--u4-done); color: var(--u4-done-ink); }
 
 /* メニューの下の段の「じぶんのこと」。絵の代わりに、頭と同じ自分の顔 */

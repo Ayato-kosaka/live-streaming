@@ -146,7 +146,7 @@ const LAYER_OF: Record<Panel["kind"], Stage4 | null> = {
 };
 
 /** 借りる決めるボタン（`here` はその場でしかできない手順: 物語の相手と話す・行き先で押す。住人の「話す」より先。`Isle4.tsx`） */
-type Act = { key: string; label: string; run: () => void; here?: boolean };
+type Act = { key: string; label: string; run: () => void; here?: boolean; who?: Who };
 
 /** 着せ替えの欄（口の `book.wear`） */
 type WithWear = { book?: { wear?: WearNow } };
@@ -490,7 +490,7 @@ export default function Layer4(host: StoryHostFace4) {
     /* その場でしかできない手順（物語の相手と話す・行き先で押す）だけ。物語の先生の一言（`recall`）は手順が求めていないので、
        住人の「話す」より先にしない */
     const here = w.kind === "talk" || (w.kind === "step" && kindOf(w.st.step) === "tap");
-    act = { key, label: wantLabel(w), run: () => begin(w), here };
+    act = { key, label: wantLabel(w), run: () => begin(w), here, who: w.kind === "talk" ? w.who : undefined };
   } else if (!shown && near && may.story && !full) {
     /* 板でする手順（食べるは持ち物の板。VU-32）: 決めるボタンでその板を開く（帯・決めるボタンが同じ1つを指す。VU-43。`now.ts`）。
        満タンで食べられないあいだは借りない（島の採集のボタンを出す） */
@@ -502,11 +502,12 @@ export default function Layer4(host: StoryHostFace4) {
   const actKey = act ? `${act.key}|${act.label}` : "";
   const actLabel = act?.label ?? "";
   const actHere = !!act?.here;
+  const actWho = act?.who;
   useEffect(() => {
     if (!actKey) return;
-    hostRef.current.claim({ label: actLabel, run: () => runRef.current(), here: actHere });
+    hostRef.current.claim({ label: actLabel, run: () => runRef.current(), here: actHere, who: actWho });
     return () => hostRef.current.claim(null);
-  }, [actKey, actLabel, actHere]);
+  }, [actKey, actLabel, actHere, actWho]);
 
   /* ------------------------------------------------------------ 決めるボタンを隠す（板を開いているあいだ）
 
@@ -881,7 +882,9 @@ export default function Layer4(host: StoryHostFace4) {
   /* 帯の手順の代わりに出す案内の字と補足（`lead.ts`）。板（一覧）を開いて帯が隠れているあいだも同じものを一覧の行に出すので、
      帯とは別に組む */
   const sub = subBandOf(view, story, leads, hintOpt);
-  const band: (Band & { wait?: boolean; one?: boolean }) | null = !band0 ? null : sub ? { text: sub.text, n: sub.n ?? null, wait: sub.wait, one: sub.one } : band0;
+  /* 行き方の用事のあいだは、物語の手順の代わりに用事を出す（歩いている先と帯の字が食い違わない。`errand4.ts`） */
+  const errand = band0 ? (host.errand ?? null) : null;
+  const band: (Band & { wait?: boolean; one?: boolean }) | null = errand ? { text: errand.text, n: errand.n } : !band0 ? null : sub ? { text: sub.text, n: sub.n ?? null, wait: sub.wait, one: sub.one } : band0;
   const plain = band !== null && band === band0;
   /* つぎの話・つぎの趣味が島民レベルを待っているあいだ: まだの依頼の1件を名前で・あといくつを補足に出し、押すとデイリー依頼を開く（VU-43・VS-3） */
   const leveling = plain && levelWait(story);
@@ -889,8 +892,8 @@ export default function Layer4(host: StoryHostFace4) {
   /* 今日の依頼を終えていれば、終わりを言う。物語を読み終えた人には、今日できること1つ（どちらも、押すとそこへ） */
   const ended = leveling && dailyDone(view);
   const next = over || ended ? todayOf(view, now4()) : null;
-  const bandSub = over ? (next?.act ?? null) : ended ? DAILY_DONE_HINT : leveling ? waitHint(story?.left, firstAsk(view)?.what) : bandHint;
-  const bandTitle = band && bandSt ? storyLabel(bandSt.chapter) : null;
+  const bandSub = errand ? errand.hint : over ? (next?.act ?? null) : ended ? DAILY_DONE_HINT : leveling ? waitHint(story?.left, firstAsk(view)?.what) : bandHint;
+  const bandTitle = errand ? errand.title : band && bandSt ? storyLabel(bandSt.chapter) : null;
   /* 帯を押すと、追う物語の一覧（2つ以上あるとき）。1つなら目的地を引き直す（VU-43） */
   /* 帯を採集・満腹・名所・旅の案内に替えているあいだは、一覧のその物語の行も帯と同じ字・補足にする（#1934。一覧の行が台本の
      「宿のみんなに、料理をふるまう／宿の台所でできます」のままで、帯「あまいものを拾う」と食い違い、台所へ行って止まった） */
@@ -904,6 +907,12 @@ export default function Layer4(host: StoryHostFace4) {
   };
   const bandKeyNow = bandSt ? `${bandSt.chapter}|${bandSt.step}|${band?.text ?? ""}` : "";
   bandRun.current = () => {
+    /* 行き方の用事のあいだ: 押すと用事をやめて、物語の案内に戻る */
+    if (errand) {
+      hostRef.current.drop?.();
+      asked.current = true;
+      return setRouteN((n) => n + 1);
+    }
     if (choices.length > 1) return open({ kind: "follow" });
     if (next) return "board" in next.go ? hostRef.current.open(next.go.board) : hostRef.current.route(next.go.route);
     if (leveling) return hostRef.current.open("daily");
@@ -934,7 +943,8 @@ export default function Layer4(host: StoryHostFace4) {
           data-wait={band.wait ? "gather" : undefined}
           data-one={band.one ? "1" : undefined}
           data-two={bandTwo ? "1" : undefined}
-          aria-haspopup={choices.length > 1 ? "dialog" : undefined}
+          aria-haspopup={!errand && choices.length > 1 ? "dialog" : undefined}
+          data-errand={errand ? "1" : undefined}
           data-open={bandOpen === bandKeyNow && bandKeyNow ? "1" : undefined}
           {...bandPress}
         >
@@ -943,7 +953,7 @@ export default function Layer4(host: StoryHostFace4) {
             {bandTitle || band.n ? (
               <small className="st4-band-t">
                 <span>{bandTitle}</span>
-                {choices.length > 1 ? <span className="st4-band-more">ほか{choices.length - 1}つ ›</span> : null}
+                {errand ? <span className="st4-band-more">{over ? "案内をやめる" : "物語にもどる ›"}</span> : choices.length > 1 ? <span className="st4-band-more">ほか{choices.length - 1}つ ›</span> : null}
                 {band.n ? <b className="st4-band-n">{band.n}</b> : null}
               </small>
             ) : null}
@@ -983,6 +993,7 @@ export default function Layer4(host: StoryHostFace4) {
               const st = story?.open.find((x) => x.chapter === id);
               if (st && startsHere(st)) return begin({ kind: "step", st });
               open(null);
+              hostRef.current.drop?.();
               asked.current = true;
               setRouteN((n) => n + 1);
             }}

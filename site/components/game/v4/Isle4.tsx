@@ -88,7 +88,7 @@ import { Sending4, beginSend4 } from "./ui/sending4";
 import { reach4, usePics4, useWarmPics4 } from "./ui/net4";
 import AlbumDoor4 from "./story/AlbumDoor4";
 import { dishPic4, foodPic4 } from "./pics";
-import { ICONS4, iconSrc4, placeArt4 } from "./screens/table4";
+import { ICONS4, iconSrc4, placeArt4, personOf } from "./screens/table4";
 import { cityArt4, rideArt4 } from "./screens/place/look4";
 import { faceOf } from "./story/Talk";
 import { NPCS, type Who } from "./story/script";
@@ -121,7 +121,7 @@ import Hud4 from "./screens/Hud4";
 import { artOfKey4, nameOfKey4, SIGNIN_PARTS4 } from "./name4";
 import { SAY4, shortName4 } from "./say4";
 import { addQuest4 } from "./quest4";
-import { SPOT_ACT4, eatAct4, farLine4 } from "./signs4";
+import { COOK_ON_ACT4, SPOT_ACT4, TRIP_WAIT_ACT4, eatAct4, farLine4 } from "./signs4";
 import { askClaim4, DUE4, NO_DUE4, dueAct4, dueCount4, dueLine4, dueNews4, dueTimes4, type Due4, type DueCount4 } from "./due4";
 import Level4 from "./screens/Level4";
 import Daily4 from "./screens/Daily4";
@@ -141,6 +141,8 @@ import { emit } from "./act/bus";
 import { useIsleSound } from "./sound/useIsleSound";
 import { landWords4, words4 } from "./words/later4";
 import { goalWay4, SPOT4, wayOf4, type Goal4 } from "./goal4";
+import { builtLine4, builtNews4, readBuilt4, veiledOf4, writeBuilt4 } from "./built4";
+import { errandNow4, holds4, type Aimed4, type Errand4 } from "./errand4";
 import { GOAL4, plot4, routeAfterSpots4, routing4, storyOp4 } from "./host4";
 import Quiet from "./Quiet";
 import dynamic from "next/dynamic";
@@ -318,7 +320,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /** 島に降りきっているか（近景へ降りる途中は、知らせを出しても見えない） */
   const [down, setDown] = useState(false);
   /** 案内鳥の1行（`img` は鳥の代わりに出す姿。一般住宅の住人。VU-56） */
-  const [toast, setToast] = useState<{ text: string; img?: string; due?: boolean } | null>(null);
+  const [toast, setToast] = useState<{ text: string; img?: string; due?: boolean; go?: Goal4 } | null>(null);
   const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
   /** 送っている途中の操作（`flightOf4` の鍵）。押せなくするのは、その操作のボタンだけ */
   const flights = useRef(new Set<string>());
@@ -326,7 +328,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const busy = flying.has("board");
   const [island, setIsland] = useState<IslandState | null>(null);
   const [pos, setPos] = useState<StoryHostFace4["pos"]>(null);
-  const [claimed, setClaimed] = useState<{ label: string; run: () => void; here?: boolean } | null>(null);
+  const [claimed, setClaimed] = useState<{ label: string; run: () => void; here?: boolean; who?: Who } | null>(null);
   /** 名所の布が落ちる見せ場の途中か */
   const [unveiling, setUnveiling] = useState(false);
   /** 物語の層が決めるボタンを隠しているか（物語の板を開いているあいだ。`StoryHost4.hideAction`） */
@@ -399,7 +401,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /* 消すまでの長さは、**見えてから**数える（描き手を待つあいだに出した知らせが、見える前に消えていた）。字の長い1枚は長めに */
   useEffect(() => {
     if (!toast || !ready) return;
-    const id = window.setTimeout(() => setToast(null), /おしまい。$/.test(toast.text) ? SAY_END_MS : Math.max(SAY_MS, toast.text.length * SAY_CHAR_MS));
+    const id = window.setTimeout(() => setToast(null), toast.go || /おしまい。$/.test(toast.text) ? SAY_END_MS : Math.max(SAY_MS, toast.text.length * SAY_CHAR_MS));
     return () => window.clearTimeout(id);
   }, [toast, ready]);
   /** 島の画面の知らせ（案内鳥の顔を付けない） */
@@ -918,6 +920,11 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   }, [points, goal, eatKey]);
   /** いまの道を、物語の層の外（行き方の一覧・いまやること）から引いたか（`host4.ts` の `routing4`）。その道は、着いたら印も残さない */
   const routeByMenu = useRef(false);
+  /** 「行き方」で頼まれた用事と、その的（下の `goRoute`）。`came` は、的に着いたか */
+  const [errand, setErrand] = useState<Errand4 | null>(null);
+  const errandRef = useRef<Errand4 | null>(null);
+  const [aimed, setAimed] = useState<Aimed4 | null>(null);
+  const came = useRef(false);
   /** いま案内している行き先（描き手が作り直されたら、同じ道を引き直す） */
   const routeKeep = useRef<string | null>(null);
   /** 描き手に引くのを待っている行き先（遊び場の鍵か `goal`。`routeTo` が置き、下の effect が引く） */
@@ -1252,6 +1259,114 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     if (line) tell(line);
   };
 
+  /* ------------------------------------------------------------ 行き方（いまの G-128。物語の目的地の印もこれを使う） */
+
+  /*
+   * 点（NPC の立ち位置など）を行き先にするときは、点を足して（`setGoal`）、引くのは点を描き手に渡す effect に任せる
+   * （`routeWant`。描き手がまだ無いときも、できてから引く）。遊び場の鍵はその場で引き、前に足した点は外す
+   */
+  const routeTo = useCallback((to: string | readonly [number, number] | null, byMenu = true) => {
+    routeByMenu.current = byMenu;
+    routeWant.current = null;
+    routeKeep.current = null;
+    if (to === null) {
+      setGoal(null);
+      scene.current?.setRoute(null);
+      return;
+    }
+    if (typeof to === "string") {
+      const way = wayOf4(to);
+      if (!way) {
+        /* 引けない行き先。黙って前の道を残すと、押した人は違う所へ案内される。試しの島と開発では落として見つける */
+        if (mock || process.env.NODE_ENV !== "production") throw new Error(`行き先が引けない: ${to}`);
+        setGoal(null);
+        scene.current?.setRoute(null);
+        return;
+      }
+      if ("spot" in way) {
+        setGoal(null);
+        routeKeep.current = way.spot;
+        if (scene.current) scene.current.setRoute(way.spot, { pin: !byMenu });
+        else routeWant.current = way.spot;
+        return;
+      }
+      to = way.at;
+    }
+    routeWant.current = routeKeep.current = GOAL4;
+    setGoal({ x: to[0], y: to[1] });
+  }, [mock]);
+  const nearTo = useCallback(
+    (to: string | readonly [number, number]) => {
+      const at = typeof to === "string" ? placeOf(to)?.at : to;
+      if (!at || !pos) return false;
+      return Math.hypot(pos.x - at[0], (pos.y - at[1]) * 1.4) < REACH;
+    },
+    [pos],
+  );
+
+  /*
+   * **用事**（「行き方」で頼まれた1つ。`errand4.ts`）。着くまで・数がそろうまで・依頼を達成するまで、同じ所を指し続ける。あいだ、
+   * 帯は用事を出し、物語の層の道は引かない（`host.route`）。終わると `routing` が null に戻り、物語の層が自分の道を引き直す
+   */
+  const endErrand = useCallback(() => {
+    errandRef.current = null;
+    setErrand(null);
+    setAimed(null);
+    routeTo(null, false);
+  }, [routeTo]);
+  const goRoute = useCallback(
+    (goal: Goal4, ask?: string) => {
+      closeRef.current();
+      came.current = false;
+      errandRef.current = { goal, ask };
+      setAimed(null);
+      setErrand(errandRef.current);
+    },
+    [],
+  );
+  const job = useMemo(() => (errand ? errandNow4(errand, view) : null), [errand, view]);
+  const posRef = useRef(pos);
+  posRef.current = pos;
+  /* 指す所が替わったら（1こ拾った・材料がそろった・的の実が無くなった）、道を引き直す。替わっていなければ、歩いている道に触らない */
+  useEffect(() => {
+    if (!errand) return;
+    if (!job) return endErrand();
+    if (holds4(aimed, job.goal, points ?? [])) return;
+    /* 行き先だけの用事は、着いた所で1回（着いて実を採ったら、次の実までは追わない） */
+    if (aimed && came.current && !job.stay && aimed.place === job.goal.place) return endErrand();
+    const way = goalWay4(job.goal, viewRef.current, posRef.current);
+    if (!way) return endErrand();
+    const at = "at" in way ? way.at : [...geo.spots, ...spots].flatMap((s) => (s.id === way.spot ? [[s.x, s.y] as const] : []))[0];
+    if (!at) return endErrand();
+    const hit = "spot" in way ? way.spot : job.goal.place.startsWith("plot:") ? job.goal.place : (spots.find((s) => s.id.startsWith("g:") && s.x === at[0] && s.y === at[1])?.id ?? null);
+    came.current = false;
+    setAimed({ place: job.goal.place, spot: hit, at });
+    routeTo("at" in way ? way.at : job.goal.place);
+  }, [errand, job, aimed, points, spots, geo, routeTo, endErrand]);
+  /** 用事の的までの近さ（1 未満で、そこの決めるボタンに届く） */
+  const jobNear = aimed && pos ? Math.hypot(pos.x - aimed.at[0], (pos.y - aimed.at[1]) * 1.4) / (aimed.spot === "kitchen" ? REACH_KITCHEN : SPOT_REACH) : Infinity;
+  const jobHere = jobNear < 1;
+  const jobGone = jobNear > 1.6;
+  useEffect(() => {
+    if (jobHere) came.current = true;
+    if (!jobGone || !came.current || !errandRef.current) return;
+    /* 着いてから離れた: 数がそろっていなければ引き直す。行き先だけの用事は、着いた所で終わり */
+    came.current = false;
+    if (job?.stay) setAimed(null);
+    else endErrand();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 着いた・離れたの替わり目だけ
+  }, [jobHere, jobGone]);
+  /* 着いた施設の画面を開いて閉じたら、行き先だけの用事は終わり */
+  const jobUsed = useRef(false);
+  useEffect(() => {
+    if (sheet) jobUsed.current = came.current && !!errandRef.current;
+    else if (jobUsed.current) {
+      jobUsed.current = false;
+      if (came.current && errandRef.current && !job?.stay) endErrand();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 板の開け閉めだけ
+  }, [sheet]);
+
   /*
    * **物語の手順は「案内」であって「ふさぎ」ではない**（VU-43 の注。オーナー 2026-12-20「チュートリアル中であっても、
    * そのゲームの操作は何でもできるようにしてほしい」）。どの手順のあいだも、施設・乗り場・採集ポイント・住人・島の外へ出る
@@ -1314,6 +1429,20 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     setNews([]);
     if (text) setToast({ text, img: "", due: true });
   }, [clear, news, toast]);
+  /* 建った名所（布をかぶったまま）を、1回だけ知らせる。押すと、その名所への行き方（`built4.ts`） */
+  const veiled = useMemo(() => veiledOf4(view0), [view0]);
+  useEffect(() => {
+    if (!clear || !view0 || toast || news.length) return;
+    const was = readBuilt4();
+    const say = builtNews4(was, veiled, !!view0.story?.done.includes("c7"));
+    if (!was || say) writeBuilt4(veiled);
+    if (say) setToast({ text: builtLine4(say), img: gameSize(`l:${say.ids[0]}`)?.src, go: { place: `plot:${say.ids[0]}` } });
+  }, [clear, view0, veiled, news, toast]);
+  const toastPress = usePress4(() => {
+    if (!toast?.go) return;
+    setToast(null);
+    goRoute(toast.go);
+  }, undefined);
   /** 遊び場1つの決めるボタン（字の無い遊び場は null。物語の手順では変えない） */
   const spotAction = (id: string): Action | null => {
     const run = () => doSpot(id);
@@ -1348,6 +1477,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       const name = PLACES4[id as "kitchen" | "petshop" | "tower"].name;
       if (lv) return { label: `${name}は島民レベル${lv}から`, run, tone: "main", lock: true };
     }
+    /* 途中のもの: 火にかけたままの料理・荷物を待つ旅 */
+    if (id === "kitchen" && view && cookOf4(view)?.row.some((x) => x.play && !x.play.done && !x.play.failed)) return { label: COOK_ON_ACT4, run, tone: "main" };
+    if (id === "busstop" && view?.travel && view.travel.trips.length > 0 && view.travel.trips.length >= view.travel.slots) return { label: TRIP_WAIT_ACT4, run, tone: "main" };
     /* 施設の決めるボタンの字は、行き方の行き先の名前と同じ表から（`screens/place/signs4.ts`。島の看板の字） */
     return SPOT_ACT4[id] ? { label: SPOT_ACT4[id], run, tone: "main" } : null;
   };
@@ -1393,17 +1525,19 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
      */
     const claim = claimed ? { label: claimed.label, run: claimed.run, tone: "main" as const } : null;
     return isleOrder<Action>({
+      /* 「行き方」で来た所に着いていれば、そこで押すものを先に（住人・物語の相手の「話す」は、小さいボタンで隣に出す。下の `side`） */
+      errand: jobHere && aimed?.spot ? spotAction(aimed.spot) : null,
       here: claimed?.here ? claim : null,
       asked: askedId ? spotAction(askedId) : null,
       /* 布を外す名所（区画）と、向いている隣の予定地（区画）が違うときは、布を外す名所を先に（上の `askedId`） */
       askedIsSpot: !!askedId && (askedId === focus || (askedId.startsWith("plot:") && !!focus?.startsWith("plot:"))),
-      /* 乗り場・台所の戸口に立つ人は、遊び場に届いているあいだは譲る（`keepers.ts` の `yields`。下の `sideTalk`） */
+      /* 乗り場・台所の戸口に立つ人は、遊び場に届いているあいだは譲る（`keepers.ts` の `yields`。下の `side`） */
       folk: folkNear && mode === "near" && !(focus && keeperOf(folkNear.icon)?.yields) ? { label: "話す", run: () => openTalk(folkNear.icon), tone: "main" } : null,
       spot: focus ? spotAction(focus) : null,
       anywhere: claim,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- spotAction は view・island（遊び場の様子）だけで決まる
-  }, [claimed, folkNear, mode, focus, doSpot, openTalk, view, island, askedId, due]);
+  }, [claimed, folkNear, mode, focus, doSpot, openTalk, view, island, askedId, due, jobHere, aimed]);
   /** 出す決めるボタン（物語の層が隠しているあいだは、ボタンも決めるキーも無い） */
   /* 自動で歩いているあいだは、まだ入れない所の札を出さない（目的と違うボタンを、通りがかりに押させない） */
   const shownAction = actionHidden || (action?.lock && route?.auto) ? null : action;
@@ -1440,51 +1574,6 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [closeSheet, closeTalk]);
-
-  /* ------------------------------------------------------------ 行き方（いまの G-128。物語の目的地の印もこれを使う） */
-
-  /*
-   * 点（NPC の立ち位置など）を行き先にするときは、点を足して（`setGoal`）、引くのは点を描き手に渡す effect に任せる
-   * （`routeWant`。描き手がまだ無いときも、できてから引く）。遊び場の鍵はその場で引き、前に足した点は外す
-   */
-  const routeTo = useCallback((to: string | readonly [number, number] | null, byMenu = true) => {
-    routeByMenu.current = byMenu;
-    routeWant.current = null;
-    routeKeep.current = null;
-    if (to === null) {
-      setGoal(null);
-      scene.current?.setRoute(null);
-      return;
-    }
-    if (typeof to === "string") {
-      const way = wayOf4(to);
-      if (!way) {
-        /* 引けない行き先。黙って前の道を残すと、押した人は違う所へ案内される。試しの島と開発では落として見つける */
-        if (mock || process.env.NODE_ENV !== "production") throw new Error(`行き先が引けない: ${to}`);
-        setGoal(null);
-        scene.current?.setRoute(null);
-        return;
-      }
-      if ("spot" in way) {
-        setGoal(null);
-        routeKeep.current = way.spot;
-        if (scene.current) scene.current.setRoute(way.spot, { pin: !byMenu });
-        else routeWant.current = way.spot;
-        return;
-      }
-      to = way.at;
-    }
-    routeWant.current = routeKeep.current = GOAL4;
-    setGoal({ x: to[0], y: to[1] });
-  }, [mock]);
-  const nearTo = useCallback(
-    (to: string | readonly [number, number]) => {
-      const at = typeof to === "string" ? placeOf(to)?.at : to;
-      if (!at || !pos) return false;
-      return Math.hypot(pos.x - at[0], (pos.y - at[1]) * 1.4) < REACH;
-    },
-    [pos],
-  );
 
   /* ------------------------------------------------------------ +N と赤い点 */
 
@@ -1550,11 +1639,12 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     const n = viewRef.current ? nowRef.current(viewRef.current) : null;
     if (n && !n.board) {
       closeSheet();
+      if (errandRef.current) endErrand();
       if (n.aim) routeTo(n.aim.route);
       return;
     }
     openBoard(n?.board ?? "daily");
-  }, [closeSheet, openBoard, routeTo]);
+  }, [closeSheet, openBoard, routeTo, endErrand]);
   /* シートを開いたら、パネルを閉じる（重ねない） */
   useEffect(() => {
     if (sheet) up.current.setMenuOpen(false);
@@ -1666,8 +1756,11 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     open: needIn,
     close: closeSheet,
     send,
-    route: (to) => routeTo(to, false),
-    routing: routing4(route, !!route?.byMenu),
+    /* 用事のあいだは、物語の層の道を引かない・消さない */
+    route: (to) => (errandRef.current ? undefined : routeTo(to, false)),
+    routing: errand ? routing4({ id: "errand" }, true) : routing4(route, !!route?.byMenu),
+    errand: job,
+    drop: endErrand,
     say,
     claim: setClaimed,
     hideAction: setActionHidden,
@@ -1684,11 +1777,6 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
   const boost = view ? boostOf(view) : undefined;
   const jewels = boost?.jewels?.n ?? null;
-  const goRoute = (goal: Goal4) => {
-    closeSheet();
-    const way = goalWay4(goal, view, pos);
-    routeTo(way && "at" in way ? way.at : goal.place);
-  };
   /** 持ち物を、いちばん上の料理を選んだ形で開く（スタミナが足りない店・塔から。ボタンがその料理の名前を言う） */
   const eatNow = () => {
     openBoard("bag");
@@ -1706,7 +1794,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     if (hb) {
       return HobbyScreen4 ? (
         <Guard name="趣味" reset={v}>
-          <HobbyScreen4 view={v} id={hb.id} tab={hb.tab} busy={busy} send={send} api={boardApi} close={closeSheet} open={needIn} />
+          <HobbyScreen4 view={v} id={hb.id} tab={hb.tab} busy={busy} send={send} api={boardApi} close={closeSheet} open={needIn} onRoute={goRoute} />
         </Guard>
       ) : (
         boardOf(hb.id, v)
@@ -1901,9 +1989,27 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const askPress = usePress4(() => void askMe(), undefined);
   const actPress = usePress4(() => runAction.current(), backToIsle);
   const autoPress = usePress4(() => scene.current?.walkRoute(), backToIsle);
-  /* 遊び場に譲った人の「話す」（乗り場のタカシおじさん・台所のシェフおじ）。決めるボタンの上に小さく出し、どちらもふさがない */
-  const sideTalk = folkNear && focus && keeperOf(folkNear.icon)?.yields && !claimed?.here ? folkNear.icon : null;
-  const sidePress = usePress4(() => sideTalk && openTalk(sideTalk), undefined);
+  /*
+   * **決めるボタンの隣の、もう1つ**（顔か施設の絵と、短い字）。決めるボタンは1つなので、届いているのに出せなかったほうをここに出す:
+   * - 遊び場に譲った人の「話す」（乗り場のタカシおじさん・台所のシェフおじ）
+   * - 「行き方」で着いた施設を先に出したときの、物語の相手・そばの住人の「話す」
+   * - 物語の相手の「話す」を先に出したときの、目の前の施設（台所の前のネクストレベルニキの「話す」だけが出て、台所に入れなかった）
+   */
+  const side: { key: string; img: string | undefined; word: string; label: string; run: () => void } | null = (() => {
+    if (!shownAction) return null;
+    const folkTalk = folkNear ? { key: folkNear.icon, img: gameSize(folkNear.icon)?.src, word: "話す", label: `${nameOf(folkNear.icon)}と話す`, run: () => void openTalk(folkNear.icon) } : null;
+    const led = jobHere && !!aimed?.spot && shownAction.label === spotAction(aimed.spot)?.label;
+    if (led && claimed?.here && claimed.who) return { key: claimed.who, img: personOf(claimed.who).art, word: "話す", label: claimed.label, run: claimed.run };
+    if (folkTalk && !claimed?.here && (led || (focus && keeperOf(folkNear!.icon)?.yields))) return folkTalk;
+    /* 描き手は、住人が近いと遊び場の向きを渡さない。届く施設を、ここで引く */
+    const reach = (s: { id: string; x: number; y: number }) => (pos ? Math.hypot(pos.x - s.x, (pos.y - s.y) * 1.4) / (s.id === "kitchen" ? REACH_KITCHEN : SPOT_REACH) : Infinity);
+    const door = claimed?.here && !led && shownAction.label === claimed.label ? [...geo.spots, ...spots].filter((s) => SPOT_ACT4[s.id] && reach(s) < 1).sort((a, b) => reach(a) - reach(b))[0]?.id : undefined;
+    const place = door && Object.keys(SPOT4).find((k) => SPOT4[k] === door);
+    const go = door ? spotAction(door) : null;
+    if (door && place && go && !go.lock) return { key: door, img: placeArt4(place) ?? undefined, word: PLACES4[place as keyof typeof PLACES4].name, label: go.label, run: go.run };
+    return null;
+  })();
+  const sidePress = usePress4(() => side?.run(), undefined);
 
 
   return (
@@ -1912,6 +2018,11 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         <div className="play-band is-say" role="status" aria-live="polite">
           {toast.img === "" ? null : <img src={toast.img ?? "/tip/bird-s.webp"} alt="" width={34} height={34} />}
           <p><Ph4 t={toast.text} /></p>
+          {toast.go ? (
+            <button type="button" className="play-band-go" {...toastPress}>
+              行き方
+            </button>
+          ) : null}
         </div>
       )}
       {waitMe && !toast && bare && (
@@ -1938,17 +2049,18 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         </button>
       )}
 
-      {sideTalk && shownAction && mode === "near" && may.walk && !sheet && zoomBtn.zoom === "big" && (
-        <button type="button" className="play-side" data-side-talk={sideTalk} aria-label={`${nameOf(sideTalk)}と話す`} {...sidePress}>
-          <img src={gameSize(sideTalk)?.src} alt="" width={38} height={38} draggable={false} />
-          <span>話す</span>
+      {side && mode === "near" && may.walk && !sheet && zoomBtn.zoom === "big" && (
+        <button type="button" className="play-side" data-side-talk={side.key} aria-label={side.label} {...sidePress}>
+          <img src={side.img} alt="" width={38} height={38} draggable={false} />
+          <span>{side.word}</span>
         </button>
       )}
 
-      {/* 自動で歩く（いまの G-128）。行き方の足あとが出ているあいだ、決めるボタンの上に出る。歩いている途中・見わたしの
+      {/* 自動で歩く（いまの G-128）。歩き始めるだけなので、いつでも読む（`data-quick4`。「行き方」を押した指の近くに出て、すぐ押しても
+          歩き出さなかった）。行き方の足あとが出ているあいだ、決めるボタンの上に出る。歩いている途中・見わたしの
           あいだ・板・会話・メニュー・物語が歩くのを止めているあいだは出さない */}
       {route && !route.auto && mode === "near" && may.walk && !sheet && zoomBtn.zoom === "big" && (
-        <button type="button" className={shownAction ? "play-auto is-up" : "play-auto"} aria-label="自動で歩く" {...autoPress}>
+        <button type="button" className={shownAction ? "play-auto is-up" : "play-auto"} data-quick4="" aria-label="自動で歩く" {...autoPress}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <ellipse cx="8" cy="15" rx="3.2" ry="4.6" fill="currentColor" transform="rotate(-12 8 15)" />
             <ellipse cx="16" cy="8" rx="3.2" ry="4.6" fill="currentColor" transform="rotate(12 16 8)" />

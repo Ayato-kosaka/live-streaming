@@ -9,7 +9,7 @@
  * - **縦持ち 390×844 で5件が1画面に収まる背**（カード1枚 約132px）。顔と品の絵を左の1列にそろえ、名前は一言の頭に
  *   並べて1行を浮かせる。字は 16px のまま（名前のラベルだけ 13px）
  * - まだの依頼に「行き方」。押すと画面を閉じて、その依頼をする所への道を引く（行き方の画面と同じ道案内。依頼を読んでも、どこへ
- *   行けばよいかが分からなかった）。行き先は `goal4.ts` の `askGoal4`（食べる依頼は、いま空いている店のある通り。料理の依頼で
+ *   行けばよいかが分からなかった）。達成するまで案内が続く（`errand4.ts`）。行き先は `goal4.ts` の `askGoal4`（食べる依頼は、いま空いている店のある通り。料理の依頼で
  *   材料が足りなければ、「小麦粉が あと2こ」を添えて、その材料の所へ）
  * - 受ける・受け取るボタンを置かない。達成したら帯の位置に「達成」の印（島の上の知らせは `Isle4.tsx`）
  * - 「何を」は、対象の絵（部品 `Target4`）と、図鑑の名前の入った文（`askText4`）。種類だけの字を出さない（V-G02-6）
@@ -27,7 +27,9 @@ import { Done4, Meter4 } from "../ui/state";
 import { Ph4 } from "../ui/phrase4";
 import { Target4 } from "../ui/Target4";
 import { MenuIcon4 } from "../Menu4";
-import { askGoal4, lackLine4, type Goal4 } from "../goal4";
+import { askGoal4, askWait4, lackLine4, type Goal4 } from "../goal4";
+import { waitLeft } from "../story/left";
+import { useNow4 } from "./place/Time4";
 import { foodName4 } from "./place/look4";
 import { dailyLook4, personOf } from "./table4";
 import "../ui/ui4.css";
@@ -39,9 +41,10 @@ const dayLabel = (day: string) => {
   return m ? `${Number(m[1])}月${Number(m[2])}日` : day;
 };
 
-export default function Daily4({ view, onBack, opened, onRoute }: { view: View4; onBack: () => void; opened: SendStep4; onRoute?: (to: Goal4) => void }) {
+export default function Daily4({ view, onBack, opened, onRoute }: { view: View4; onBack: () => void; opened: SendStep4; /** 行き方（どの依頼かも渡す。達成するまで案内を続ける。`errand4.ts`） */ onRoute?: (to: Goal4, ask: string) => void }) {
   useOpened("daily", view.story, opened);
   const d = view.daily;
+  const now = useNow4(15_000);
   const tasks = d?.tasks ?? [];
   const done = tasks.filter((t) => t.done).length;
   return (
@@ -58,6 +61,9 @@ export default function Daily4({ view, onBack, opened, onRoute }: { view: View4;
             const look = dailyLook4(t);
             const who = personOf(look.who);
             const go = t.done ? null : askGoal4(view, look);
+            /* 荷物・仕上がりを待っているだけなら、あと何分かを言う。届いたら、ボタンが「受け取る」になる */
+            const wait = t.done ? null : askWait4(view, look.key, now);
+            const left = wait && !wait.ready ? waitLeft(wait.until, now) : null;
             return (
               <li key={t.id} className={t.done ? "dl5-card is-done" : "dl5-card"} data-type={t.type} data-on={t.on}>
                 <span className="dl5-face">
@@ -77,11 +83,17 @@ export default function Daily4({ view, onBack, opened, onRoute }: { view: View4;
                         <Target4 k={`m:${go.lack.food}`} size={20} />
                         {lackLine4(foodName4(go.lack.food, view.travel?.names?.foods), go.lack.n)}
                       </small>
+                    ) : left ? (
+                      <small className="dl5-lack" data-wait="1">
+                        {wait!.what} {left}
+                      </small>
+                    ) : wait ? (
+                      <small className="dl5-lack" data-wait="0">{look.key?.startsWith("t:") ? "荷物が届きました" : "仕上がりました"}</small>
                     ) : null}
                   </span>
                   {go && onRoute ? (
-                    <button type="button" className="u4-btn is-sub dl5-go" aria-label={`${look.what}の行き方`} onClick={() => onRoute(go.goal)}>
-                      行き方
+                    <button type="button" className="u4-btn is-sub dl5-go" aria-label={wait?.ready ? `${look.what}: 受け取りに行く` : `${look.what}の行き方`} onClick={() => onRoute(go.goal, t.id)}>
+                      {wait?.ready ? "受け取る" : "行き方"}
                     </button>
                   ) : null}
                 </b>

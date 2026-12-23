@@ -22,7 +22,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Coin } from "../../../ui";
 import { tryLine4 } from "../../name4";
-import { pickOf4 } from "../../quest4";
+import { askedFirst4, pickOf4 } from "../../quest4";
 import { placeOf } from "../../district";
 import { takeClaim4 } from "../../due4";
 import { now4 } from "../../clock4";
@@ -61,9 +61,14 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
   const now = useNow4(15_000);
   const act = useAct4(send, notice);
   /** 入れる素材（鍵 → 本数） */
-  const [sel, setSel] = useState<Record<string, number>>({});
+  /* まだの依頼・いまの手順が名指す素材は、1本選んだ形で開く（枠が空いているとき。ほかの「選ぶ所」と同じ。VU-31-1） */
+  const asked = () => (e && e.used < e.cap ? askedFirst4(view, "edit", e.media.filter((m) => photoOf(m)), (m) => m.key)?.key ?? null : null);
+  const [sel, setSel] = useState<Record<string, number>>(() => {
+    const k = e?.done.n ? null : asked();
+    return k ? { [k]: 1 } : {};
+  });
   /** いちばん後に押した素材（画面の下の帯で、本数を選ぶ1つ） */
-  const [last, setLast] = useState<string | null>(null);
+  const [last, setLast] = useState<string | null>(() => Object.keys(sel)[0] ?? null);
   /** もどす素材（始まる前の1つ） */
   const [back, setBack] = useState<string | null>(null);
   /** 受け取った（乗り場の受け取りと同じ板） */
@@ -162,6 +167,9 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
     if (!r.ok) return;
     const t = (r.got?.edit as { taken?: { n: number; coins: number } } | undefined)?.taken;
     if (!t) return;
+    /* 受け取ったあと、依頼の素材を選んだ形にする（仕上がりがあるあいだは選べない） */
+    const k = asked();
+    if (k) setSel({ [k]: 1 });
     if (told) notice({ text: `コイン +${t.coins.toLocaleString("ja-JP")}`, art: "/game/ui/coin.webp", tone: "done", ms: 2000 });
     else setGot({ coins: t.coins, items });
   };

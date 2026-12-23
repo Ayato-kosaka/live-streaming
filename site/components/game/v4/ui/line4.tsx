@@ -92,11 +92,15 @@ export function Lines4() {
     set();
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(set);
     for (const x of [el, box, box.querySelector(":scope > header")]) if (x) ro?.observe(x);
+    /* 1行の字が替わって幅だけが伸びたとき（「送っています」→「電波が切れています」）。置き場の背は同じなので、上の見張りは鳴らない */
+    const mo = typeof MutationObserver === "undefined" ? null : new MutationObserver(set);
+    mo?.observe(el, { childList: true, subtree: true, characterData: true });
     /* 板が上がってくる途中は、頭がまだ下にある */
     box.addEventListener("animationend", set);
     window.addEventListener("resize", set);
     return () => {
       ro?.disconnect();
+      mo?.disconnect();
       box.removeEventListener("animationend", set);
       window.removeEventListener("resize", set);
     };

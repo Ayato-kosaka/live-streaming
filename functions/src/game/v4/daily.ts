@@ -158,6 +158,8 @@ function playing4(s: Life4): Ask4[] {
  * @param {World4} world 島の様子
  * @param {number} now いま
  * @param {number} end いつまでに終えるか（デイリーは、その日の終わり）
+ * @param {boolean} keep もう出した依頼か。待てば終えられるなら（ふさがった旅枠が空く・減った元気が戻る）終えられると
+ *   数える。出すときと同じに見ると、別の街へ旅に出すだけで依頼を引き直せた（V-G02-9）
  * @return {boolean} 終えられれば true
  */
 export function canDo4(
@@ -166,6 +168,7 @@ export function canDo4(
   world: World4,
   now: number,
   end = dayEnd4(now),
+  keep = false,
 ): boolean {
   const id = a.on.slice(2);
   if (playing4(s).some((p) => p.type === a.type && p.on === a.on)) return true;
@@ -173,7 +176,7 @@ export function canDo4(
   case "gather":
     return foodOf(a.on) !== null;
   case "trip":
-    return tripReady4(s, id, world.tripSlots ?? 1, now) < end;
+    return tripReady4(s, id, world.tripSlots ?? 1, now, keep) < end;
   case "cook": {
     /* 島で採れない材料（旅先の食材）だけは、いま手元に在ること */
     const r = s.recipes?.includes(id) ? recipe4(id) : null;
@@ -189,7 +192,8 @@ export function canDo4(
   case "edit":
     return editReady4(s, world, now, end).has(a.on);
   default:
-    return !!a.care && careOpen4(s, id, a.care, world.island, now);
+    return !!a.care &&
+      careOpen4(s, id, a.care, world.island, keep ? end - 1 : now);
   }
 }
 
@@ -517,7 +521,8 @@ export function swapDaily4(
   }
   d.tasks.forEach((t, i) => {
     const a = askOf4(t);
-    if (!a || t.n > 0 || t.done !== null || canDo4(a, s, world, now)) return;
+    if (!a || t.n > 0 || t.done !== null ||
+      canDo4(a, s, world, now, dayEnd4(now), true)) return;
     const used = d.tasks.filter((x) => x !== d.tasks[i])
       .map((x) => askKindOf(x));
     const id = `${d.day}-${next}`;

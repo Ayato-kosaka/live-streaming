@@ -732,6 +732,8 @@ export type IsleAct =
 
 /** 決めるボタンの候補（`Isle4.tsx` が組む。無いものは null） */
 export type IsleChoice<A> = {
+  /** 「行き方」で頼まれた用事の行き先に着いて、そこで押すもの（`errand4.ts`） */
+  errand?: A | null;
   /** 物語の層が借りた、その場でしかできない手順（物語の相手と話す・行き先で押す。`claim` の `here`） */
   here: A | null;
   /** 物語の手順が求める島の操作のうち、いま届くもの（`storyAsks`） */
@@ -748,6 +750,8 @@ export type IsleChoice<A> = {
 
 /**
  * **決めるボタンの順**（VU-43 の注。オーナー 2026-12-16 #384・2026-12-20）。上から1つ:
+ * 0. 遊ぶ人が「行き方」で選んだ行き先に着いたら、そこで押すもの（台所の前に物語の相手がいて、「話す」だけが出て台所に入れなかった。
+ *    「話す」は小さいボタンで隣に出す。`Isle4.tsx` の `side`。2026-12-23・記録 #435）
  * 1. その場でしかできない物語の手順 2. 物語の求める島の操作 3. 近くの住人の「話す」 4. 向いている遊び場
  * 5. どこでもできる物語の手順。
  * - 物語の求める操作（2）が、向いている遊び場と別の遊び場なら、向いている遊び場を先にする（手順が無いときと同じ並び）。
@@ -760,7 +764,7 @@ export type IsleChoice<A> = {
  */
 export function isleOrder<A>(c: IsleChoice<A>): A | null {
   const asked = c.spot !== null && !c.askedIsSpot ? null : c.asked;
-  return c.here ?? asked ?? c.folk ?? c.spot ?? c.anywhere ?? null;
+  return c.errand ?? c.here ?? asked ?? c.folk ?? c.spot ?? c.anywhere ?? null;
 }
 
 /** 料理を作る物語の手順（第3話の作る・第4話の料理の回数・第6話の2つ目のレシピ。`now.ts` の `COOK_STEP` と同じ） */

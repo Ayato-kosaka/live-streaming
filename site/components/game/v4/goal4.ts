@@ -15,18 +15,23 @@
  */
 
 import type { View4 } from "./api4";
-import { EATS4, PLACES4, RESTS4, districtAt, eatOf4, placeOf } from "./district";
+import { EATS4, ISLAND4, PLACES4, RESTS4, districtAt, eatOf4, placeOf } from "./district";
+import { sourceKey4 } from "./quest4";
 import { PLACE_SPOT4 } from "./signs4";
-import { eateryOf } from "./screens/place/fields4";
+import { editRoomOf, eateryOf } from "./screens/place/fields4";
 import { cookOf4 } from "./screens/place/useStoves4";
 import { dishLack4, nearestGatherAt, needFoods, reachable, shortNow } from "./story/now";
 
 /** 行き先 */
 export type Goal4 = {
-  /** 行き先の表の id（`PLACES4`）か、飲食店の扉の鍵か、`rest`（いる地区の休む場所） */
+  /** 行き先の表の id（`PLACES4`）か、飲食店の扉の鍵か、`plot:<名所の id>`（名所の前）か、`rest`（いる地区の休む場所） */
   place: string;
   /** 採集の場所のときだけ: この食材のポイントのうち、いちばん近いもの */
   foods?: readonly string[];
+  /** 採集の場所のときだけ: 手もとに持っていたい数（そろうまで案内を続ける。`errand4.ts`） */
+  want?: Readonly<Record<string, number>>;
+  /** そろったあとに行く所 */
+  then?: string;
 };
 
 /** 行き先を、描き手が引ける形にしたもの: 遊び場の鍵か、島の点 */
@@ -48,6 +53,8 @@ export const SPOT4: Readonly<Record<string, string>> = {
 export function wayOf4(place: string): Way4 | null {
   if (Object.hasOwn(SPOT4, place)) return { spot: SPOT4[place] };
   if (eatOf4(place)) return { spot: place };
+  const plot = place.startsWith("plot:") ? ISLAND4.plotSites.find((x) => `plot:${x.id}` === place) : null;
+  if (plot) return { at: plot.stand };
   const p = placeOf(place);
   return p && { at: p.at };
 }
@@ -83,13 +90,15 @@ export type Lack4 = { goal: Goal4; food: string; n: number };
  * 足りない材料をそろえに行く所。島で採れるものを先に（採集の場所）、旅先でしか手に入らないものだけなら乗り場。
  * @param view くらし
  * @param short 足りない材料（`now.ts` の `dishLack4`・`dishShort`）
- * @return 行き先と、足りない材料（足りていれば null）
+ * @return 行き先と、足りない材料（足りていれば null）。採集は、足りない食材が全部そろうまで続き、そろったら台所へ
  */
 export function lackGoal4(view: View4, short: readonly [string, number][]): Lack4 | null {
   const isle = short.filter(([f]) => Object.hasOwn(view.gather?.have ?? {}, f));
   const [first] = isle.length ? isle : short;
   if (!first) return null;
-  return { goal: isle.length ? { place: "gather", foods: isle.map(([f]) => f) } : { place: "busstop" }, food: first[0], n: first[1] };
+  const held = (f: string) => view.bag?.items.find((x) => x.key === `m:${f}`)?.n ?? 0;
+  const gather = (): Goal4 => ({ place: "gather", foods: isle.map(([f]) => f), want: Object.fromEntries(isle.map(([f, n]) => [f, held(f) + n])), then: "kitchen" });
+  return { goal: isle.length ? gather() : { place: "busstop" }, food: first[0], n: first[1] };
 }
 
 /** 足りない材料の1行（依頼のカード・台所） */
@@ -120,4 +129,29 @@ export function askGoal4(view: View4, look: { key: string | null; place: string 
     return { goal: { place: EATS4.find((e) => e.street === open?.id)?.doors[0].id ?? "diner" }, lack: null };
   }
   return { goal: { place: look.place }, lack: null };
+}
+
+/**
+ * **依頼が、時間を待っているだけか。**（旅の荷物・編集中のショート）出かけたあとも依頼は 0/1 のままなので、カードと案内が
+ * 「行き方」としか言わないと、乗り場へ行っても何もできない（遊んだ点検 2026-12-23）。あと何分かを言い、届いたら「受け取る」を言う。
+ * @param view くらし
+ * @param key 依頼の対象の鍵（`t:<街>`・素材）
+ * @param now いま
+ * @return `until` 受け取れる時刻・`what` 何を待つか・`ready` もう受け取れる（待ちが無ければ null）
+ */
+export function askWait4(view: View4, key: string | null, now: number): { until: number; what: string; ready: boolean } | null {
+  if (!key) return null;
+  if (key.startsWith("t:")) {
+    const t = view.travel;
+    const mine = t?.trips.find((x) => x.city === key.slice(2));
+    /* 行く街の荷物でなくても、枠がふさがっていれば、先に届くのを待つ */
+    const block = !mine && t && t.trips.length >= t.slots ? [...t.trips].sort((a, b) => a.endsAt - b.endsAt)[0] : null;
+    const x = mine ?? block;
+    return x ? { until: x.endsAt, what: mine ? "荷物が届くまで" : "ほかの旅の荷物が届くまで", ready: x.ready || x.endsAt <= now } : null;
+  }
+  const e = /^[vf]:/.test(key) ? editRoomOf(view) : null;
+  if (!e) return null;
+  if (e.done.items.some((x) => sourceKey4(x.key) === key)) return { until: now, what: "仕上がるまで", ready: true };
+  const b = e.busy.filter((x) => sourceKey4(x.key) === key).sort((x, y) => x.endsAt - y.endsAt)[0];
+  return b ? { until: b.endsAt, what: "仕上がるまで", ready: b.endsAt <= now } : null;
 }

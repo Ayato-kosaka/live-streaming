@@ -255,6 +255,7 @@ export function freeSlot(s: Life4, slots: number): string | null {
  * @param {string} id 都市
  * @param {number} slots 旅枠の数
  * @param {number} now いま
+ * @param {boolean} wait 旅枠がふさがっていれば、いちばん早く空く時刻に出るとして数えるか（もう出した依頼を残すかの判定）
  * @return {number} 時刻（受け取れなければ Infinity）
  */
 export function tripReady4(
@@ -262,16 +263,20 @@ export function tripReady4(
   id: string,
   slots: number,
   now: number,
+  wait = false,
 ): number {
   if (!s.hobbies?.travel) return Infinity;
-  const at = Object.values(isObj(s.trips) ? s.trips : {})
-    .filter((t) => isObj(t) && t.city === id).map((t) => t.endsAt);
+  const trips = Object.values(isObj(s.trips) ? s.trips : {}).filter(isObj);
+  const at = trips.filter((t) => t.city === id).map((t) => t.endsAt);
   const i = CITIES4.findIndex((c) => c.id === id);
   const lv = hobbyLevel4(s, "travel");
-  if (i >= 0 && cityOwned4(s, id) && lv >= cityLevel(i) &&
-    freeSlot(s, slots) !== null) {
+  /* 出られる時刻。枠の数を超えて出ている旅（前の章から持ち越した分）は、その数だけ終わるまで待つ */
+  const ends = trips.map((t) => t.endsAt).sort((a, b) => a - b);
+  const from = freeSlot(s, slots) !== null ? now :
+    wait ? Math.max(now, ends[trips.length - slots] ?? Infinity) : Infinity;
+  if (i >= 0 && cityOwned4(s, id) && lv >= cityLevel(i)) {
     at.push(...RIDES4.filter((r) => lv >= rideLevel(r))
-      .map((r) => now + tripMs4(s, r)));
+      .map((r) => from + tripMs4(s, r)));
   }
   return Math.min(Infinity, ...at);
 }

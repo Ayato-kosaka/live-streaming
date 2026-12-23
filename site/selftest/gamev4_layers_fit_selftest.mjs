@@ -354,11 +354,12 @@ async function drive(LEGS) {
     if (!top) {
       if (base !== "none") ok("line", has(".u4-notice"), `${name}: 知らせが出ない`);
       ok("line", has(".st4-tip") === (base === "none"), `${name}: 案内鳥の1行が${has(".st4-tip") ? "出る" : "出ない"}`);
-      /* 全画面の知らせは、下の帯のすぐ上（札や、できた写真の上にかぶせない） */
+      /* 全画面の知らせは、見出しの行の上（中身・札・決めるボタンに重ねない。「＜」と、右のコインの札は空ける） */
       if (base === "full") {
         const r = $(".u4-notice")?.getBoundingClientRect();
-        const foot = $(`${BOX.full} .pl4-foot`)?.getBoundingClientRect();
-        ok("line", r && foot && r.bottom <= foot.top && r.top > foot.top - 90, `full: 知らせが下の帯のすぐ上に無い（${r && Math.round(r.bottom)}・帯 ${foot && Math.round(foot.top)}）`);
+        const head = $(`${BOX.full} > header`).getBoundingClientRect();
+        const back = $(`${BOX.full} > header .u4-x`).getBoundingClientRect();
+        ok("line", r && r.top >= head.top && r.bottom <= head.bottom && r.left >= back.right, `full: 知らせが見出しの行に収まらない（${r && Math.round(r.top)}〜${r && Math.round(r.bottom)}・見出し ${Math.round(head.bottom)}）`);
       }
       if (base === "none") ok("line", has(".gm-toast-in"), "島の上に +N が出ない");
     }
@@ -369,6 +370,8 @@ async function drive(LEGS) {
       const t = `${name}: 「${e.textContent.trim().slice(0, 10)}」`;
       ok("line", r.top >= 0 && r.left >= 0 && r.right <= W && r.bottom <= H, `${t}が画面の外へ出る`);
       for (const k of [...keep, ...all.slice(i + 1)]) {
+        /* 全画面の知らせだけは、題と「？」に重なる（短いあいだだけ・指は通す） */
+        if (base === "full" && !top && e.matches(".u4-notice") && k.matches("h2, .hp4-q")) continue;
         /* 題は、箱ではなく字の幅で見る（箱は「×」の手前まで伸びている） */
         const t4 = document.createRange();
         t4.selectNodeContents(k);

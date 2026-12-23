@@ -17,6 +17,8 @@ import GameWear from "@/components/wardrobe/GameWear";
 import type { Body4, Hobby4, Res4, View4 } from "./api4";
 import type { DistrictId4, Place4 } from "./district";
 import type { Mode } from "../scene";
+import type { Goal4 } from "./goal4";
+import type { Who } from "./story/script";
 import HobbyScreen from "./screens/hobby/Hobby4";
 
 /** 島の画面が開ける板（`open` に渡す名前） */
@@ -87,6 +89,8 @@ export type HobbyScreenProps4 = {
   api: { me: () => Promise<Res4>; act: (body: Body4) => Promise<Res4> };
   close: () => void;
   open: (board: Board4) => void;
+  /** 行き方（板を閉じて、そこへの道を引く。島クエストの「布を外しに行く」） */
+  onRoute?: (to: Goal4) => void;
 };
 
 /**
@@ -155,13 +159,20 @@ export type StoryHost4 = {
    * 「自動で歩く」も戻らず、字だけでは進めなかった）
    */
   routing?: string | null;
+  /**
+   * 「行き方」で頼まれている用事（`errand4.ts`）。あるあいだ、帯は物語でなくこれを出し、押すと `drop` で用事をやめて物語の案内に
+   * 戻る。物語の層の引いた道は捨てられ、用事が終わったときに `routing` が null になって引き直す
+   */
+  errand?: { title: string; text: string; n: string | null; hint: string | null } | null;
+  /** 用事をやめる */
+  drop?: () => void;
   /** 島の上の帯に1行出す（3秒ほどで消える） */
   say: (text: string) => void;
   /**
    * 決めるボタンを借りる（会話を始める「話す」など）。null で島の画面に返す。`here` はその場でしかできない手順（NPC と話す・
-   * 行き先で押す）で、近くの住人の「話す」より先に出す。ほか（どこでもできる手順）は、住人のそばでは住人の「話す」が先（#384）
+   * 行き先で押す）で、近くの住人の「話す」より先に出す（`who` は話す相手。行き方の行き先を先に出すあいだ、顔の小さいボタンにする）。ほか（どこでもできる手順）は、住人のそばでは住人の「話す」が先（#384）
    */
-  claim: (action: { label: string; run: () => void; here?: boolean } | null) => void;
+  claim: (action: { label: string; run: () => void; here?: boolean; who?: Who } | null) => void;
   /**
    * 物語の板を開いているあいだ、決めるボタンを隠す（true で隠す・false で戻す）。隠しているあいだは、決めるキー
    * （スペース・Enter）でも決めるボタンを走らせない。借りた中身（`claim`）は消さない。effect の片づけで false に戻す

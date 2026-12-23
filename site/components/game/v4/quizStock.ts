@@ -670,7 +670,7 @@ export const QUIZ_STOCK: readonly StockQuestion[] = [
   "id": "sufllaqe-a5",
   "dish": "sufllaqe",
   "kind": "A",
-  "q": "ティラナのスフラチェ（ピタパンの包み）について、ガイドに書いてあることは？",
+  "q": "ティラナのスフラキ（ピタパンの包み）について、ガイドに書いてあることは？",
   "right": [
    "街の小さな店や屋台で売っている",
    "ドネルやジロと並んで売っている"

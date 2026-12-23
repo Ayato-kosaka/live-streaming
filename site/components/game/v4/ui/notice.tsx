@@ -15,9 +15,9 @@
  * **知らせは順番待ちにしない**（`noticeQueue.ts`）。同じ種類は1枚に数を足す（コイン +4 → +8）。違うものは、持ち物などの板の上では
  * 3枚まで重ね、島の上と全画面では**横に2つまで並べて1段**にする（3段に積むと、まん中に立つ主人公が隠れた。レビュー 2026-12-23）。島の上で出た知らせは、
  * 板を開いたら消す（板の題と品に重なる）
- * 置き場は、島の上では画面の下の中央（`hud4.ts` の `HUD4.notice`）。全画面（施設・趣味）でも同じ下の中央で、決めるボタンのすぐ上
- * （押した指の先で返事が返る。前は上に積み、札や、できた写真の上に3秒かぶさった。2026-12-23）。持ち物などの板は、画面の上の1行の
- * 置き場（`line4.tsx`。板の外の空きに入る）。
+ * 置き場は、島の上では画面の下の中央（`hud4.ts` の `HUD4.notice`）。全画面（施設・趣味）では見出しの行の上（`HeadNotices`。中身にも
+ * 決めるボタンにも重ならない）。持ち物などの板は、画面の上の1行の置き場（`line4.tsx`。板の外の空きに入る）。
+ * 名所の進みは、押して板を開いたら消す（開いた板の上に残らない）。
  *
  * **いつ出すかは `layer4.ts` の表**（`notice`・`gain`）。会話・思い出・受け取りの札を読んでいるあいだは、知らせも祝いも待たせ、閉じてから
  * 出す（題と一言の真上に重なって読めなかった。祝いのカードが会話と台所の画面をふさいでいた。Q1-3）。施設の画面のあいだの知らせ
@@ -31,7 +31,7 @@ import { InnerBack4 } from "./inner4";
 import { onNotify4, useLayer4, useStage4 } from "./layer4";
 import { Line4 } from "./line4";
 import { noticeMs4 } from "./noticeMs";
-import { addNotice4, shownNotices4, type Queued4 } from "./noticeQueue";
+import { addNotice4, shownNotices4, sumOf4, type Queued4 } from "./noticeQueue";
 import { Ph4 } from "./phrase4";
 import { Modal4 } from "./modal4";
 import { Target4 } from "./Target4";
@@ -97,6 +97,7 @@ function QuestLine({ q, bump, onOpen }: { q: readonly Quest4[]; bump: number; on
 /** 知らせ1枚（自分の長さだけ出て、消える。数が足されたら数え直す） */
 function NoticeCard({ n, fly, onEnd, onQuest }: { n: Queued4<Notice4>; fly: boolean; onEnd: (id: number) => void; onQuest?: () => void }) {
   const ms = n.ms ?? noticeMs4(n.text);
+  const sum = sumOf4(n.text);
   useEffect(() => {
     const t = window.setTimeout(() => onEnd(n.id), ms);
     return () => window.clearTimeout(t);
@@ -104,11 +105,11 @@ function NoticeCard({ n, fly, onEnd, onQuest }: { n: Queued4<Notice4>; fly: bool
   return (
     <>
       <div className={["u4-notice", n.tone === "done" ? "is-done" : "", n.quest ? "is-quest" : ""].filter(Boolean).join(" ")} role="status" aria-live="polite">
-        {n.quest ? <QuestLine q={n.quest} bump={n.bump} onOpen={onQuest} /> : null}
+        {n.quest ? <QuestLine q={n.quest} bump={n.bump} onOpen={onQuest && (() => (onEnd(n.id), onQuest()))} /> : null}
         {n.art ? <img src={n.art} alt="" width={40} height={40} /> : null}
         {n.text ? (
           <span key={n.bump} className={n.bump ? "is-bump" : undefined}>
-            {typeof n.text === "string" ? <Ph4 t={n.text} /> : n.text}
+            {sum ? <SumText {...sum} /> : typeof n.text === "string" ? <Ph4 t={n.text} /> : n.text}
           </span>
         ) : null}
       </div>
@@ -117,23 +118,32 @@ function NoticeCard({ n, fly, onEnd, onQuest }: { n: Queued4<Notice4>; fly: bool
   );
 }
 
-/** 全画面の知らせの置き場（下の帯のすぐ上。帯が無ければ画面の下） */
-function FootNotices({ box, children }: { box: Element | null; children: ReactNode }) {
+/**
+ * 全画面の知らせの置き場: **見出しの行の上**（「＜」の右から、コインの札の手前まで）。題だけに重なり、中身・札・決めるボタンには
+ * 重ならない。前は決めるボタンのすぐ上で、できあがりの一言・ペットの「元気」の値・クイズの5つ目の選択肢を隠した（2026-12-23・記録 #435）
+ */
+function HeadNotices({ box, children }: { box: Element | null; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || !box) return;
+    const head = box?.querySelector(":scope > header");
+    if (!el || !head) return;
     const set = () => {
-      const foot = box.querySelector(".pl4-foot") ?? null;
-      const y = foot ? foot.getBoundingClientRect().top : Math.min(window.innerHeight, box.getBoundingClientRect().bottom) - 8;
-      el.style.setProperty("--u4-foot", `${Math.max(8, Math.round(window.innerHeight - y) + 8)}px`);
+      const h = head.getBoundingClientRect();
+      const back = head.querySelector(".u4-x")?.getBoundingClientRect();
+      const keep = head.querySelector(".pl4-purse")?.getBoundingClientRect();
+      /* 電波の1行が見出しの空きに入っていれば、その手前まで（`line4.tsx`） */
+      const net = document.querySelector('.l4[data-at="board"] .l4-in > :not(:empty)')?.getBoundingClientRect();
+      const stops = [window.innerWidth - 8, keep?.width ? keep.left - 6 : Infinity, net?.width && net.top < h.bottom && net.bottom > h.top ? net.left - 6 : Infinity];
+      const left = Math.round((back?.right ?? 0) + 6);
+      el.style.setProperty("--u4-head-top", `${Math.round(h.top)}px`);
+      el.style.setProperty("--u4-head-h", `${Math.round(h.height)}px`);
+      el.style.setProperty("--u4-head-left", `${left}px`);
+      el.style.setProperty("--u4-head-w", `${Math.round(Math.min(...stops)) - left}px`);
     };
     set();
-    /* 帯の背は、選んだ品や段で替わる */
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(set);
-    ro?.observe(box);
-    const foot = box.querySelector(".pl4-foot");
-    if (foot) ro?.observe(foot);
+    ro?.observe(head);
     window.addEventListener("resize", set);
     return () => {
       ro?.disconnect();
@@ -141,9 +151,19 @@ function FootNotices({ box, children }: { box: Element | null; children: ReactNo
     };
   });
   return (
-    <div ref={ref} className="u4-notices is-foot">
+    <div ref={ref} className="u4-notices is-head">
       {children}
     </div>
+  );
+}
+
+/** 「トマト +1」の字。名前が長ければ名前だけを「…」で省き、数は折らない・切らない（「+」と「1」が2行に割れた） */
+function SumText({ name, n }: { name: string; n: number }) {
+  return (
+    <span className="u4-sum">
+      <span>{name.replace(/\+$/, "")}</span>
+      <span>+{n.toLocaleString("ja-JP")}</span>
+    </span>
   );
 }
 
@@ -284,7 +304,7 @@ export function useNotices4(onQuest?: () => void) {
             )}
             {gain && (gain.quick || phase === "card") && <GainCard key={gain.id} gain={gain} onClose={closeGain} />}
             {cards && !board ? <div className="u4-notices">{cards}</div> : null}
-            {cards && full ? <FootNotices box={front?.box ?? null}>{cards}</FootNotices> : null}
+            {cards && full ? <HeadNotices box={front?.box ?? null}>{cards}</HeadNotices> : null}
             {cards && board && !full ? <Line4 from="notice">{cards}</Line4> : null}
           </div>,
           document.body,

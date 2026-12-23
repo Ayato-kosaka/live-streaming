@@ -374,9 +374,30 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 }
 /* 横に持ったスマホ: スティックと決めるボタンのあいだ（196px 上げると、上の1行と重なった） */
 @media (max-height: 480px) { .u4-notices { bottom: calc(18px + env(safe-area-inset-bottom)); } }
-/* 全画面の上では、下の帯（決めるボタン）のすぐ上 */
-.u4-notices.is-foot { bottom: var(--u4-foot, 96px); }
-.u4-notices > .u4-notice { min-height: 44px; padding-top: 3px; padding-bottom: 3px; font-size: 15px; }
+/* 全画面の上では、見出しの行の上（「＜」とコインの札は空ける。`notice.tsx` の `HeadNotices`） */
+.u4-notices.is-head {
+  top: var(--u4-head-top, 0px);
+  bottom: auto;
+  left: var(--u4-head-left, 56px);
+  right: auto;
+  width: var(--u4-head-w, calc(100vw - 64px));
+  height: var(--u4-head-h, 64px);
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0;
+}
+.u4-notices.is-head > .u4-notice { min-width: 0; max-width: 100%; flex: 0 1 auto; padding: 3px 12px 3px 6px; gap: 6px; font-size: 14px; }
+.u4-notices.is-head > .u4-notice:not(:has(> img)) { padding-left: 14px; }
+.u4-notices.is-head > .u4-notice.is-quest { flex: none; }
+.u4-notices.is-head > .u4-notice > span { line-height: 1.25; }
+/* 名所の進みは、効いた名所の数だけ（ほかは絵） */
+.u4-notices.is-head .u4-quest:has(.is-hot) > li:not(.is-hot) b { display: none; }
+.u4-notices.is-head .u4-quest > li.is-hot { font-size: 15px; }
+/* 「トマト +1」: 名前だけを省き、数は切らない */
+.u4-sum { display: flex; min-width: 0; gap: 0.3em; }
+.u4-sum > span:first-child { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
+.u4-sum > span:last-child { flex: none; white-space: nowrap; }
+.u4-notices > .u4-notice { min-width: 0; min-height: 44px; padding-top: 3px; padding-bottom: 3px; font-size: 15px; }
 .u4-notices > .u4-notice > img { width: 34px; height: 34px; }
 .u4-notices:has(> .u4-notice ~ .u4-notice) > .u4-notice { padding-right: 12px; gap: 6px; }
 .u4-notice {

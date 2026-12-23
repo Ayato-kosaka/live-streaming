@@ -38,6 +38,12 @@ export const eatAct4 = (street: string): string => `${street.replace(/の通り$
 /** 乗り場の前の決めるボタン（届いた旅の荷物があるとき。`Isle4.tsx`） */
 export const TRIP_HOME_ACT4 = `${name("busstop")}で、荷物を受け取る`;
 
+/** 枠がぜんぶ旅に出ていて、荷物を待つだけのとき（「旅に出る」と言って、入ると出られなかった） */
+export const TRIP_WAIT_ACT4 = `${name("busstop")}で、旅の荷物を見る`;
+
+/** 火にかけたまま台所を出たとき（「料理する」のままだと、待っている料理があると分からず焦がした） */
+export const COOK_ON_ACT4 = "料理の続きをする";
+
 /** 旅の荷物が届いたときの島の知らせの1行（`Isle4.tsx`。旅から帰ってくるのは自分で、待つのは荷物。決定の記録 0122） */
 export const TRIP_HOME_LINE4 = `旅の荷物が届きました。${name("busstop")}で受け取れます`;
 

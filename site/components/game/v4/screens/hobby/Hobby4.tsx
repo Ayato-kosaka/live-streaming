@@ -27,7 +27,7 @@ import { Ph4 } from "../../ui/phrase4";
 import { Done4, Meter4, Stars4 } from "../../ui/state";
 import { Target4 } from "../../ui/Target4";
 import { Mark4 } from "../place/Marks4";
-import { towerOf } from "../place/fields4";
+import { veiledOf4 } from "../../built4";
 import { writeFollow } from "../../story/follow";
 import HobbyBook4 from "./HobbyBook4";
 import { QUEST4, ROW_OF4, gainLook4, gainShort4, hobbyName4, ladderRows4, packGains4, plotNeeds4, rowNeeds4, skillShort4, veilNames4, type GainLook4, type HobbyRow4, type HobbyShow4, type HobbyView4, type Need4 } from "./hobby4";
@@ -63,7 +63,7 @@ export default function Hobby4(props: HobbyScreenProps4) {
   return <HobbyScreen key={`${props.id}:${props.tab}`} {...props} />;
 }
 
-function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
+function HobbyScreen({ view, id, tab: asked, close, api, onRoute }: HobbyScreenProps4) {
   /* 口の答えは、描く前に1か所でそろえる（知らない種類・欠けた欄で落ちない。`tidy4.ts`） */
   const v = useMemo<HobbyView4>(() => tidyHobby4(view, Object.keys(QUEST4)), [view]);
   const row = v.hobbies.find((h) => h.id === id);
@@ -114,7 +114,7 @@ function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
             }}
           />
         ) : null}
-        {tab === "quest" ? <Quest h={id} v={v} veiled={(towerOf(view)?.veils ?? []).filter((x) => x.state === "veil").map((x) => x.id)} /> : null}
+        {tab === "quest" ? <Quest h={id} v={v} veiled={veiledOf4(view)} onRoute={onRoute} /> : null}
         {tab === "care" ? <Care v={v} /> : null}
       </div>
     </FullScreen4>
@@ -306,7 +306,7 @@ function Plots({ plots, asks }: { plots: readonly Plot4[]; asks: HobbyView4["ask
   );
 }
 
-function Quest({ h, v, veiled = [] }: { h: Hobby4; v: HobbyView4; veiled?: readonly string[] }) {
+function Quest({ h, v, veiled = [], onRoute }: { h: Hobby4; v: HobbyView4; veiled?: readonly string[]; onRoute?: HobbyScreenProps4["onRoute"] }) {
   const rows = v.coop?.rows ?? [];
   const row = rows.find((r) => r.hobby === h) ?? rows.find((r) => r.kind === ROW_OF4[h]);
   if (!row) return <p className="u5-empty">島のようすを読み込めませんでした。少し待ってから開き直してください。</p>;
@@ -336,11 +336,31 @@ function Quest({ h, v, veiled = [] }: { h: Hobby4; v: HobbyView4; veiled?: reado
         </div>
       </section>
 
-      {/* 建ったのにまだ布をかぶっている名所がある人へ、外し方を1行（名所写真家を始めていなくても外せる。決定の記録 0092・0105） */}
+      {/* 完成したのに、まだ布を外していない名所（新しい順に3つまで）。外すまで頭に残し、行き方を出す（名所写真家を始めていなくても
+          外せる。決定の記録 0092・0105） */}
       {land && veiled.length > 0 ? (
-        <p className="hb5-qveil" data-veil={veiled.length}>
-          {veilNames4(veiled)}が布をかぶっています。島で前に立ち「布を外す」を押すと見られます
-        </p>
+        <section className="hb5-sec" data-veil={veiled.length}>
+          <h3 className="hb5-h">完成しました</h3>
+          <ul className="hb5-veils">
+            {veiled
+              .slice(-VEIL_ROWS)
+              .reverse()
+              .map((x) => (
+                <li key={x}>
+                  <Target4 k={`l:${x}`} size={44} />
+                  <span>
+                    <b>{veilNames4([x])}</b>
+                    <small>布を外しに行く</small>
+                  </span>
+                  {onRoute ? (
+                    <button type="button" className="u4-btn is-sub" aria-label={`${veilNames4([x])}の行き方`} onClick={() => onRoute({ place: `plot:${x}` })}>
+                      行き方
+                    </button>
+                  ) : null}
+                </li>
+              ))}
+          </ul>
+        </section>
       ) : null}
       {land && row.next !== null ? (
         <section className="hb5-sec">
@@ -376,6 +396,9 @@ function Quest({ h, v, veiled = [] }: { h: Hobby4; v: HobbyView4; veiled?: reado
     </div>
   );
 }
+
+/** 布を外していない名所を並べる数（1つ外すと、次が出る） */
+const VEIL_ROWS = 3;
 
 /* ================================================================ お世話（ペット。VU-20） */
 

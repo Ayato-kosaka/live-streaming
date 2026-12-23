@@ -680,6 +680,48 @@ add("QA-3 替え: 1つも進んでいない依頼が終えられなくなった�
   return true;
 });
 
+add("QA-21 待てば終えられる依頼は替わらない: 旅の依頼があるのに別の街へ出して旅枠がふさがっても、荷物が届いて出直せば今日届くなら替えない（届いたまま受け取っていなくても同じ）。出直しても今日届かなければ替わる。世話の依頼は、ほかの世話で元気が無くなっても替えない（V-G02-9。別の街へ出すだけで依頼を引き直せた）", (env) => {
+  const ride = {ride: "walk"};
+  let trips = 0;
+  let pets = 0;
+  for (let d = 0; d < 40; d++) {
+    const now = D0 + d * DAY + 10 * H;
+    const {s, world} = rich(env, now);
+    s.uid = `uidWAIT${d}`;
+    const h = hand(env, {...world, tripSlots: 1}, s.uid);
+    const cur = h.me(s, now);
+    const at = now + REST + MIN;
+    const end = D0 + (d + 1) * DAY;
+    const i = cur.daily.tasks.findIndex((t) => t.type === "trip");
+    if (i >= 0) {
+      const t = cur.daily.tasks[i];
+      const city = h.view(cur, now).travel.cities.find((c) => c.open && `t:${c.id}` !== t.on).id;
+      const go = h.act(cur, {type: "trip.go", city, ...ride}, at);
+      must(go.ok, `旅に出られない（${go.why}）`);
+      const [away] = Object.values(go.s.trips);
+      must(away.endsAt < end - 5 * H, "戻る前に日が替わる旅で確かめている");
+      for (const later of [at + 1000, away.endsAt + MIN]) {
+        const next = h.me(go.s, later);
+        must(next.daily.tasks[i].id === t.id, `別の街へ旅に出したら、旅の依頼が替わった（${t.on}）`);
+      }
+      /* 枠が今日のうちに空かなければ、終えられないので替わる */
+      const late = clone(go.s);
+      for (const x of Object.values(late.trips)) x.endsAt = end + H;
+      must(h.me(late, at + 1000).daily.tasks[i].id !== t.id, "今日のうちに枠が空かないのに、旅の依頼が残った");
+      trips += 1;
+    }
+    const j = cur.daily.tasks.findIndex((t) => t.type === "pet" && !t.on.endsWith(":feed"));
+    if (j >= 0) {
+      const tired = clone(cur);
+      for (const id of tired.pets) Object.assign(tired.petState[id], {energy: 0, energyAt: at});
+      must(h.me(tired, at).daily.tasks[j].id === cur.daily.tasks[j].id, "元気が減っただけで、世話の依頼が替わった");
+      pets += 1;
+    }
+  }
+  must(trips >= (env.broken ? 1 : 5) && pets >= (env.broken ? 1 : 5), `旅 ${trips}・世話 ${pets} 日だけ`);
+  return true;
+});
+
 add("QA-4 撮影の依頼の名所は、次の1回で必ず撮れる（撮れる名所の全部 × 習熟度の全部 × 乱数）。撮り終えたあとと、撮れない名所の依頼では、いつもの抽選に戻る（V-G02-9）", (env) => {
   const marks = env.rules.plotOrder().map((p) => p.id);
   const now = D0 + 12 * H;
@@ -988,14 +1030,14 @@ const breaks = {
   "as-level": {why: "撮影の依頼で、名所が建っているか・布・習熟度を見ない",
     patches: B(DAILY, [".some((x) => x.m.plot.id === id)", ".length >= 0"]), red: ["QA-1a", "QA-1b", "QA-15"]},
   "as-trip": {why: "旅枠と、荷物が今日届くかを見ない",
-    patches: B(DAILY, ["return (0, travel_1.tripReady4)(s, id, (_a = world.tripSlots) !== null && _a !== void 0 ? _a : 1, now) < end;",
-      "return !!((_a = s.hobbies) === null || _a === void 0 ? void 0 : _a.travel);"]), red: ["QA-1a", "QA-1b", "QA-15", "QA-19"]},
+    patches: B(DAILY, ["return (0, travel_1.tripReady4)(s, id, (_a = world.tripSlots) !== null && _a !== void 0 ? _a : 1, now, keep) < end;",
+      "return !!((_a = s.hobbies) === null || _a === void 0 ? void 0 : _a.travel);"]), red: ["QA-1a", "QA-1b", "QA-15", "QA-19", "QA-21"]},
   "as-edit": {why: "編集が今日のうちに仕上がるかを見ない",
     patches: B("game/v4/studio", ["settleEdit(t, lanes, end - 1);", "settleEdit(t, lanes, end + 1e10);"]), red: ["QA-1d"]},
   "as-care": {why: "その世話がいまできるかを見ない",
-    patches: B(DAILY, ["return !!a.care && (0, pet_1.careOpen4)(s, id, a.care, world.island, now);", "return !!a.care;"]), red: ["QA-1a", "QA-1b", "QA-15"]},
+    patches: B(DAILY, ["return !!a.care &&\n                (0, pet_1.careOpen4)(s, id, a.care, world.island, keep ? end - 1 : now);", "return !!a.care;"]), red: ["QA-1a", "QA-1b", "QA-15"]},
   "as-order": {why: "開いた種類を、1つおきにしか出さない（はじめの日が3件にならない）",
-    patches: B(DAILY, ["const rows = o.kinds.map(", "const rows = o.kinds.filter((k) => k !== \"trip\").map("]), red: ["QA-1a", "QA-1b", "QA-19"]},
+    patches: B(DAILY, ["const rows = o.kinds.map(", "const rows = o.kinds.filter((k) => k !== \"trip\").map("]), red: ["QA-1a", "QA-1b", "QA-19", "QA-21"]},
   "as-recent": {why: "出した対象の控えを読まない",
     patches: B(DAILY, ["(_b = (_a = s.daily) === null || _a === void 0 ? void 0 : _a.recent) !== null && _b !== void 0 ? _b : []", "[]"]), red: ["QA-2"]},
   "as-head": {why: "操作で使ったあと、数える前に依頼を替える",
@@ -1003,6 +1045,8 @@ const breaks = {
       "for (const d of did) {\n        (0, daily_1.swapDaily4)(s, c.world, c.uid, c.now);\n        (0, level_1.noteEvent)(s, d.ev);"]), red: ["QA-1a", "QA-1b", "QA-1d", "QA-15"]},
   "as-keep": {why: "進めた依頼も替える",
     patches: B(DAILY, ["if (!a || t.n > 0 || t.done !== null ||", "if (!a ||"]), red: ["QA-3", "QA-15"]},
+  "as-wait": {why: "旅枠がふさがった・元気が減っただけで、待てば終えられる依頼を替える",
+    patches: B(DAILY, ["canDo4(a, s, world, now, (0, day_1.dayEnd4)(now), true)", "canDo4(a, s, world, now)"]), red: ["QA-21"]},
   "as-wish": {why: "撮影が、望む名所を受け取らない",
     patches: B("game/v4/photo", ["`l:${x.m.plot.id}` === wish", "false"]), red: ["QA-1a", "QA-1b", "QA-4", "QA-14", "QA-15"]},
   "as-old": {why: "前の版の、種類だけの依頼を数えない",

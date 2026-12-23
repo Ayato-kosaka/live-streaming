@@ -331,7 +331,12 @@
 }
 
 /* 布をかぶった名所の外し方の1行（島クエストの札。決定の記録 0105） */
-.hb5-qveil { margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--u4-ground-2); color: var(--u4-ink); font-size: 14px; font-weight: 800; line-height: 1.45; }
+.hb5-veils { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hb5-veils > li { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 2px var(--u4-main); }
+.hb5-veils > li > span:not(.u4-target) { display: grid; flex: 1; gap: 1px; min-width: 0; }
+.hb5-veils b { font-size: 16px; font-weight: 900; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+.hb5-veils small { font-size: 13px; font-weight: 700; }
+.hb5-veils .u4-btn { flex: none; width: auto; min-width: 88px; min-height: 44px; margin: 0; padding: 0 14px; font-size: 15px; white-space: nowrap; }
 
 /* 写真の品（料理・名所）は縦長・横長のまま来るので、角丸の正方形に切りそろえる（絵の品は今のまま。2026-12-22） */
 .hb5-gain-art > img.is-photo { object-fit: cover; border-radius: 14px; }
