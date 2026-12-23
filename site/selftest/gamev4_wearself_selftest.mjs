@@ -13,6 +13,7 @@
  *            その姿が対象。あやとの姿で歩く人はあやと。島の外の入口〈渡さない〉はいままでどおり棚だけ）
  *  2. wire   島の画面が着せ替えの2か所とも歩く姿の値（`charId`）を渡し、`GameWear` が板へ渡し、板の見本の体が
  *            `wearSelfOf` の答えから引かれている
+ *  3. door   `/me` の「着せ替え」の札の絵も同じ式で決まる（2026-12-23 の点検: 棚が引けないだけで、札だけあやとの姿だった）
  *
  * どの足にも、守りを1本外すと狙った足だけが赤くなる対照（`BREAK=`）がある（`docs/island-standards.md` §15）。
  * 0=通った / 1=落ちた / 2=確かめられなかった
@@ -34,6 +35,8 @@ const FILES = {
   panel: join(SITE, "components", "wardrobe", "WearPanel.tsx"),
   game: join(SITE, "components", "wardrobe", "GameWear.tsx"),
   isle: join(SITE, "components", "game", "v4", "Isle4.tsx"),
+  door: join(SITE, "components", "wardrobe", "WearDoor.tsx"),
+  my: join(SITE, "components", "me", "MyPage.tsx"),
 };
 for (const [k, p] of Object.entries(FILES)) if (!existsSync(p)) stop(`${k}（${p}）が無い`);
 const SRC = Object.fromEntries(Object.entries(FILES).map(([k, p]) => [k, readFileSync(p, "utf8")]));
@@ -53,6 +56,8 @@ const CONTROLS = [
   /* 直す前: 口に届かないのを「居ない」に倒す */
   ["downisnone", ["rule"], "self", "return { id: last, wait: !last };", "return { id: null, wait: false };"],
   ["nopass", ["wire"], "isle", "close={closeSheet} self={charId} selfWait={selfChar.wait} />", "close={closeSheet} />"],
+  ["doorayato", ["door"], "door", "t.kind === \"wait\" ? null : AYATO_SRC", "AYATO_SRC"],
+  ["doornopass", ["door"], "my", " self={self} />", " />"],
 ];
 
 function load(src) {
@@ -113,6 +118,13 @@ function legs(src) {
     if (!/self=\{self \?\? null\}/.test(src.game)) return "GameWear が歩く姿を板へ渡していない";
     if (!/wearSelfOf\(s\.st === "ok" \? \{ st: "ok", who: s\.who, pics: pics\.length \} : s, self, selfWait\)/.test(src.panel)) return "板が対象を wearSelfOf で決めていない";
     if (!/const body = target\.kind === "wait" \? null : walker \? charImg\(walker, 640\)/.test(src.panel)) return "見本の体が、歩く姿から引かれていない";
+    return null;
+  })();
+  /* 3. door */
+  out.door = (() => {
+    if (!src.my.includes('<WearDoor shelf={shelf} at="me" self={self} />') || !src.my.includes("useShelfSelf(")) return "/me が、自分のキャラクターを札に渡していない";
+    if (!/wearSelfOf\(/.test(src.door) || !src.door.includes('t.kind === "wait" ? null : AYATO_SRC')) return "札が、まだ分からない人をあやとの姿にする";
+    if (/\?\? AYATO_SRC/.test(src.door)) return "札が、引けなかった人をあやとの姿にする";
     return null;
   })();
   return out;

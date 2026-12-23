@@ -10,6 +10,13 @@ import TripDoor from "./TripDoor";
 export const ALL_HREF = "/all";
 export const ALL_LABEL = "島のなか ぜんぶ";
 
+/** 1行に入らない名前の、折ってよい所。語の途中（「やってほし｜いこと」）で折らない */
+const FOLD: Record<string, string[]> = { やってほしいこと: ["やって", "ほしいこと"] };
+
+const Name = ({ label }: { label: string }) => (
+  <span>{FOLD[label] ? FOLD[label].map((w) => <i key={w}>{w}</i>) : label}</span>
+);
+
 /**
  * 島に建っている軒ぜんぶ ＋「ぜんぶ」の一覧。
  *
@@ -59,12 +66,12 @@ export default function PlaceList() {
             // 厚みが「どこかへ行ける」と嘘をつく（`docs/island-design.md` 3-3）。
             <span className="ifoot-door is-here" aria-current="page">
               <img src={`/sprites/${d.icon}.webp`} alt="" loading="lazy" />
-              {d.label}
+              <Name label={d.label} />
             </span>
           ) : (
             <Link href={d.href} prefetch={false} className="ifoot-door">
               <img src={`/sprites/${d.icon}.webp`} alt="" loading="lazy" />
-              {d.label}
+              <Name label={d.label} />
             </Link>
           )}
         </li>
