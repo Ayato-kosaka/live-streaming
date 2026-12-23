@@ -350,6 +350,8 @@ export type Served4 =
       why?: string;
       got?: Json;
       me: Json;
+      /** 聞かれた操作の番号のうち、もう済んでいるもの → 前の結果（`Job4.asked` を渡したときだけ） */
+      landed?: Record<string, Json>;
       /** 書いたか */
       wrote: boolean;
       /** 書類に残った、Ver.4 の一覧で読めない鍵の数（VM-5。口は誤りの記録に出す） */
@@ -380,6 +382,11 @@ export type Job4 = {
    * 渡すのは切り替えの PR から（移行の文書 表8-7）。Ver.4 の側はキャラクターの入れ物の名前を持たない
    */
   card?: string | null;
+  /**
+   * 届いたかを聞く操作の番号（`me` のときだけ。V-X08-2）。返事が電波で消えた操作を、画面が二重に送らずに
+   * 確かめるため。書類の `ops`（直近の控え）に在れば済んでいる
+   */
+  asked?: readonly string[];
 };
 
 /* ============================================ 人ごとの書類のほかの書類（段12） */
@@ -583,10 +590,27 @@ export async function serve4(db: Db, j0: Job4, reg: Reg4): Promise<Served4> {
     ...(r.why ? {why: r.why} : {}),
     ...(r.got ? {got: r.got} : {}),
     me: view4(r.s, c, reg),
+    ...(job.asked ? {landed: landedOf4(r.s, job.asked)} : {}),
     wrote: r.wrote,
     unknown: unknownOfPlayer4(r.s as unknown as Json).length,
     ...(cardFailed !== null ? {cardFailed} : {}),
   };
+}
+
+/**
+ * 聞かれた操作のうち、もう済んでいるものと、その結果。
+ * @param {Life4} s 書類
+ * @param {string[]} asked 聞かれた番号
+ * @return {Record<string, Json>} 番号 → 結果（結果の無い操作は空）
+ */
+function landedOf4(s: Life4, asked: readonly string[]): Record<string, Json> {
+  const out: Record<string, Json> = {};
+  for (const o of s.ops ?? []) {
+    if (isObj(o) && typeof o.op === "string" && asked.includes(o.op)) {
+      out[o.op] = isObj(o.got) ? o.got as Json : {};
+    }
+  }
+  return out;
 }
 
 /* ============================================ 配信のアラートの札（段13） */

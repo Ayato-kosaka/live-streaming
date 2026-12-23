@@ -1173,9 +1173,9 @@ add("PL-1 途中から戻っても引き直さない（同じ1回・同じ中身
   const doc = dump(f)[TR(ME)];
   need(b.ok && b.got.resumed === true && b.got.play.id === a.got.play.id, "続きにならない");
   need(same(doc.play.cook.plan.answers, ans) && doc.play.cook.seed === 101, "中身を引き直した");
-  /* 済んだ段は保つ（出ていた段は、締め切りを過ぎたので「逃した」で続く。VM-10） */
+  /* 済んだ段は保つ（出ていた段は、離れているあいだに引っ込んでいる。VM-10） */
   need(doc.play.cook.steps[0].judge === "hit" && b.got.play.steps[0].judge === "hit" &&
-    doc.play.cook.steps.length === 2 && doc.play.cook.steps[1].judge === "miss", "済んだ段を失った");
+    doc.play.cook.steps.length === 1, "済んだ段を失った・離れていた段を決めた");
   need(doc.coins === coins0 - 1 && doc.playDay.n === 1, "材料を重ねて使った・回数に数えた");
   return true;
 });
@@ -1196,19 +1196,18 @@ add("PL-2 判定の済んだ段は保ち、段は順に1つずつ。種・控え
   return true;
 });
 
-add("PL-3 時間の限りのある段は、離れていたら次の取引の頭で「逃した」にする（VM-10）", async (env) => {
+add("PL-3 時間の限りのある段が出たまま離れたら、締め切りのあとの取引の頭で引っ込める。逃したにはせず、いちど出したことは残す（VM-10・V-X08-4）", async (env) => {
   const f = seedDb({[TR(ME)]: cookReady(env)});
   await serveIt(env, f, {type: "sample.start"}, T0, 303);
   /* 出してから10秒の締め切りを過ぎて戻る（読み出しの取引の頭で片づく） */
   const r = await env.sv.serve4(f.db, {uid: ME, who: {operator: true, tester: false, open: false},
     now: T0 + 60_000, seed: 1, world: W1, route: "trial", act: null}, env.reg);
   const p = dump(f)[TR(ME)].play.cook;
-  need(r.wrote && p.steps.length === 1 && p.steps[0].judge === "miss" && p.steps[0].at === T0 + 10_000,
-    `逃した段にならない: ${JSON.stringify(p.steps)}`);
-  need(p.shownAt === null, "まだ出ていない段の時間を進めた");
+  need(r.wrote && p.steps.length === 0, `離れていた段を決めた: ${JSON.stringify(p.steps)}`);
+  need(p.shownAt === null && p.called === 0, `出ていた段を引っ込めない（出した時刻 ${p.shownAt}・出した段 ${p.called}）`);
   await env.sv.serve4(f.db, {uid: ME, who: {operator: true, tester: false, open: false},
     now: T0 + 10 * H, seed: 1, world: W1, route: "trial", act: null}, env.reg);
-  need(dump(f)[TR(ME)].play.cook.steps.length === 1, "出ていない段を逃した扱いにした");
+  need(dump(f)[TR(ME)].play.cook.steps.length === 0, "出ていない段を逃した扱いにした");
   return true;
 });
 
@@ -1415,8 +1414,12 @@ const breaks = {
   "pl-keep": {why: "判定の済んだ段の2度目を受け付けない",
     patches: B("game/v4/play", "if (i < p.steps.length)\n        return { step: p.steps[i], already: true };", ""),
     red: ["PL-2"]},
-  "pl-miss": {why: "締め切りを過ぎた段を逃した扱いにしない",
-    patches: B("game/v4/play", "if (due === null || now <= due)", "if (true)"),
+  "pl-pull": {why: "締め切りを過ぎた段を、出たままにする",
+    patches: B("game/v4/play", "return due !== null && now > due && pullShown(p);", "return false;"),
+    red: ["PL-3"]},
+  "pl-miss": {why: "直す前: 締め切りを過ぎた段を、離れていただけでも「逃した」にする",
+    patches: B("game/v4/play", "return due !== null && now > due && pullShown(p);",
+      "if (due === null || now <= due) return false; p.steps = [...p.steps, { i: p.steps.length, input: null, judge: \"miss\", at: due }]; return pullShown(p);"),
     red: ["PL-1", "PL-3"]},
   "pl-limit": {why: "1日に始める回数を数えない",
     patches: B("game/v4/play", "k_gen_1.K[\"K-63\"] - (0, day_1.todayCount)(s.playDay, now)",

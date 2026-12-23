@@ -474,7 +474,9 @@ export function caller(http, clock) {
         out.body = structuredClone(b);
       },
     };
-    out.handled = await http.handleGame({method, path, auth, body}, res, deps);
+    /* 口（`islandApi.ts`）と同じに、道と `?ops=` を分けて渡す */
+    const u = new URL(path, "http://x");
+    out.handled = await http.handleGame({method, path: u.pathname, auth, body, ops: u.searchParams.get("ops") ?? undefined}, res, deps);
     return out;
   };
   return {call, quota, deps};

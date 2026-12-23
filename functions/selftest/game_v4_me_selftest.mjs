@@ -231,12 +231,35 @@ add("ME-6 書類の道・id・入れ物の名前は、画面に返さない（`m
   return true;
 });
 
+add("ME-7 返事が消えた操作は、`me?ops=<番号>` で済んだかを確かめられる: 済んでいればその結果が `landed` に入り、済んでいない番号・ほかの人の番号・形の違う番号は入らない。聞いただけでは何も実行しない。同じ番号の送り直しは重ねて数えない（V-X08-2・G-92）", async (env) => {
+  const {call, f} = rig(env);
+  await call("GET", "/game/v4/me", "Bearer a");
+  await call("GET", "/game/v4/me", "Bearer t");
+  const buy = {op: newOp(), type: "shop.buy", key: "m:flour", n: 1};
+  const never = newOp();
+  /* 買ったが、返事は画面に届かなかった */
+  const lost = await call("POST", "/game/v4/act", "Bearer a", buy);
+  need(lost.body.ok, `見本の前提（小麦を買える）が崩れた（${lost.body.why}）`);
+  const writes = f.stats.writes.length;
+  const r = await call("GET", `/game/v4/me?ops=${buy.op},${never},x`, "Bearer a");
+  need(r.status === 200 && JSON.stringify(Object.keys(r.body.landed ?? {})) === JSON.stringify([buy.op]) &&
+    JSON.stringify(r.body.landed[buy.op]) === JSON.stringify(lost.body.got), `済んだ操作の結果を返さない（${JSON.stringify(r.body.landed)}）`);
+  need(r.body.me.coins === lost.body.me.coins && !f.stats.writes.slice(writes).some((p) => /gameTrial|gamePlayers/.test(p)), "聞いただけで、くらしを書いた");
+  const other = await call("GET", `/game/v4/me?ops=${buy.op}`, "Bearer t");
+  need(JSON.stringify(other.body.landed) === "{}", `ほかの人の操作の結果を返した（${JSON.stringify(other.body.landed)}）`);
+  const plain = await call("GET", "/game/v4/me", "Bearer a");
+  need(!("landed" in plain.body), "聞いていないのに landed を返した");
+  const twice = await call("POST", "/game/v4/act", "Bearer a", buy);
+  need(twice.body.ok && twice.body.me.coins === lost.body.me.coins, "同じ番号の送り直しで、2回買った");
+  return true;
+});
+
 /* ================================================================ 対照 */
 
 const B = (rel, from, to) => ({[rel]: [[from, to]]});
 const breaks = {
   "me-nocard": {why: "キャラクターの書類の道を、取引に渡さない",
-    patches: B("game/v4/http4", "        act: parsed,\n        card,\n", "        act: parsed,\n"),
+    patches: B("game/v4/http4", "card }, (isMe &&", "}, (isMe &&"),
     red: ["ME-1", "ME-2", "ME-4", "ME-5"]},
   "me-actcard": {why: "道を `me` のときだけ引く（操作の答えの card が消え、本番の着せ替えが札に写らない）",
     patches: B("game/v4/http4", "        cardOf4(deps, who, isMe),\n", "        isMe ? cardOf4(deps, who, isMe) : null,\n"),
@@ -256,8 +279,11 @@ const breaks = {
   "me-trialwrite": {why: "切り替えの前の試しでも、キャラクターの書類に写す",
     patches: B("game/v4/serve", "    if (job.route !== \"live\")\n        return { ok: false, why: \"trial\" };\n", ""),
     red: ["ME-5"]},
+  "me-landed": {why: "済んだかを聞かれても、返さない（画面は、届かなかったと思って2回買う）",
+    patches: B("game/v4/serve", "asked.includes(o.op)", "false"),
+    red: ["ME-7"]},
   "me-leak": {why: "画面に返すくらしに、キャラクターの書類の道を載せる",
-    patches: B("game/v4/http4", "res.json(Object.assign({ ok: true, me: out.me },", "res.json(Object.assign({ ok: true, me: Object.assign({}, out.me, { cardPath: card }) },"),
+    patches: B("game/v4/http4", "Object.assign({ ok: true, me: out.me },", "Object.assign({ ok: true, me: Object.assign({}, out.me, { cardPath: card }) },"),
     red: ["ME-6"]},
 };
 

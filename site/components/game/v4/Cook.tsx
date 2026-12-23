@@ -64,7 +64,7 @@ export default function Cook({
       setRuns(runsRef.current);
       if (prev) {
         next.marks.forEach((m, i) => {
-          if (m && !prev.marks[i] && m.by !== "leave") {
+          if (m && !prev.marks[i]) {
             const n = ++popN.current;
             setPops((x) => ({ ...x, [slot]: { g: m.g, n } }));
           }

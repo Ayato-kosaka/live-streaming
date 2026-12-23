@@ -204,7 +204,8 @@ function cookOnce(env, s, taps) {
     now += Math.max(0, p.next.at - p.clock);
     const sh = act(env, cur, {type: "cook.show", stove: 1, i}, {...c, now});
     need(sh.ok, `合図 ${i} を出せない（${sh.why}）`);
-    now += 100;
+    /* 逃しは、出ているあいだを見ていて過ぎたときだけ（V-X08-4） */
+    now += tap === null ? p.grace : 100;
     const r = act(env, sh.s, {type: "cook.step", stove: 1, i, t: tap === null ? null : p.next.at + tap}, {...c, now});
     need(r.ok, `合図 ${i} を送れない（${r.why}）`);
     cur = r.s;
