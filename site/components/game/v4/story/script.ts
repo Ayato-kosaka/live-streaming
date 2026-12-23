@@ -217,9 +217,9 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "talk:takashi.c2": { kind: "talk", who: "takashi", lines: [
     { who: "takashi", text: "やあ、タカシ！ ……ん？ 日本の人は、みんなタカシだろう？" },
     { who: "takashi", text: "わしはジョージアから、いろんな国を回ってきた。旅はいいぞ", em: ["ジョージア"] },
-    { who: "takashi", text: "まずは近くの街まで、旅に出してごらん。何を持ち帰るかは、帰ってのお楽しみだ" },
+    { who: "takashi", text: "まずは近くの街まで、旅に出てごらん。買ったものは、あとから荷物で届くからな" },
   ] },
-  "k77:dispatch": { kind: "guide", act: "乗り場から、はじめての旅に出す" },
+  "k77:dispatch": { kind: "guide", act: "乗り場から、はじめての旅に出る" },
   "memory:c2": { kind: "memory", memory: {
     date: "2026-09-29", place: "アルバニア・ティラナ",
     title: "「史上最悪のホステル」の翌朝",
@@ -227,7 +227,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "-XSFRIeEpSw", at: 60,
   } },
   "talk:takashi.c2end": { kind: "talk", who: "takashi", lines: [
-    { who: "takashi", text: "いい顔になったな、タカシ。旅は、帰りを待つのも楽しいもんだ" },
+    { who: "takashi", text: "いい顔になったな、タカシ。旅の荷物は、届くのを待つのも楽しいもんだ" },
     { who: "takashi", text: "宿の台所に、料理の好きなおやじがいる。会ってみるといい", em: ["宿の台所"] },
   ] },
 
@@ -384,7 +384,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     { who: "takashi", text: "おう、タカシ。この島にも、だいぶ慣れてきたな" },
     { who: "takashi", text: "そろそろ、もう少し遠くの街へも行ってみないか" },
   ] },
-  "k77:trip2city": { kind: "guide", act: "2つ目の街へ旅に出す" },
+  "k77:trip2city": { kind: "guide", act: "2つ目の街へ旅に出る" },
   "open:daily": { kind: "open", act: "今日のデイリーを開く",
     lead: { who: "takashi", text: "島のみんなの頼まれごとも、気が向いたら手伝ってやってくれ。島民レベルが上がって、次の趣味が開くぞ" } },
   "talk:nextlevel.c5end": { kind: "talk", who: "nextlevel", lines: [
@@ -423,7 +423,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     { who: "takashi", text: "黄色い2番の市バスでターミナルまで行って、スコピエ行きの、最後の1席に乗れたんだと" },
     { who: "takashi", text: "わしらも、もう一度出かけようじゃないか" },
   ] },
-  "k77:dispatch2": { kind: "guide", act: "もう一度、旅に出す" },
+  "k77:dispatch2": { kind: "guide", act: "もう一度、旅に出る" },
   "memory:c6": { kind: "memory", memory: {
     date: "2026-10-12", place: "アルバニア・ティラナ → 北マケドニア・スコピエ",
     title: "スコピエ行きの最後の1席",

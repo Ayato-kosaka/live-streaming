@@ -633,7 +633,7 @@ function check(m, text) {
     /* 帯の手順の行動の場所のまわりでは、物語の先生の一言を借りない（次にやることはいつも1つ。VU-43） */
     ok("claim", want(c3cook, chef) === null, "宿の台所で料理する手順なのに、台所のシェフおじの一言を借りる");
     const c2go = storyAt("c2", "k77:dispatch", { done: ["c1"] });
-    ok("claim", want(c2go, takashi) === null, "乗り場で旅に出す手順なのに、タカシおじさんの一言を借りる");
+    ok("claim", want(c2go, takashi) === null, "乗り場で旅に出る手順なのに、タカシおじさんの一言を借りる");
     ok("claim", want(c4sell, chef, { focus: "kitchen" }) === null, "物語の先生の一言が、遊び場の前で決めるボタンをふさぐ");
     ok("claim", want(storyAt("c2", "k77:dispatch", { done: ["c1"] }), chef) === null, "まだ会っていないシェフおじの一言を借りる");
     const breadQuiz = { chapter: null, ready: false, level: null, step: null, open: [{ chapter: "recipe:hottarakashi-bread", step: "quiz:water", until: null, choices: ["a", "b", "c"] }], done: ["c1", "c2", "c3", "c4", "c5g", "c6", "c7"] };
@@ -799,7 +799,7 @@ function check(m, text) {
     ok("asks", !A(pasta, folk), "第3話のパスタのあいだ、住人を物語の求める操作に数える");
     ok("asks", A(storyAt("c1", "k77:shake"), shake) && !A(storyAt("c1", "k77:shake"), pick) && A(storyAt("c1", "k77:pick"), pick), "第1話の「拾う」「揺する」で、その種類の採集ポイントだけを求める操作にしていない");
     const dispatch = storyAt("c2", "k77:dispatch");
-    ok("asks", A(dispatch, busstop) && !A(dispatch, kitchen) && !A(dispatch, shake), "「乗り場から、はじめての旅に出す」で、乗り場だけを求める操作にしていない（そばの住人の「話す」が「旅に出る」をふさぐ）");
+    ok("asks", A(dispatch, busstop) && !A(dispatch, kitchen) && !A(dispatch, shake), "「乗り場から、はじめての旅に出る」で、乗り場だけを求める操作にしていない（そばの住人の「話す」が「旅に出る」をふさぐ）");
     ok("asks", A(storyAt("c4", "k77:buyRecipe"), { kind: "spot", id: "recipe" }) && !A(storyAt("c4", "k77:buyRecipe"), store), "「レシピを買う」で、レシピ屋だけを求める操作にしていない");
     /* 物語の手順が求めていない場面では、住人の「話す」を先に出す（チュートリアル中も住人と話せる。#384） */
     ok("asks", !A(storyAt("c2", "talk:takashi.c2"), busstop) && !A(storyAt("c1", "memory:c1"), shake) && !A(null, shake) && !A(storyAt("c6", "go:diner-back"), kitchen),

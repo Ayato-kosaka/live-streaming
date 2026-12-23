@@ -124,6 +124,11 @@ async function sideDoc(doc, now, chapter, step, o) {
   };
 }
 
+/** 届いている旅の荷物1つ（`functions/src/game/v4/travel.ts` の `Trip4`）。`hit` は珍品が入っているか */
+const parcelOf = (city, ride, now, hit) => ({
+  city, ride, startedAt: now - 7_200_000, endsAt: now - 60_000, haul: { items: { "m:tomato": 2, "m:olive": 1, "m:wheat": 2 }, coins: 45 }, rare: null, hit, xp: 10, buff: null, old: false,
+});
+
 /**
  * 遊ぶ人の状態。`named: true` の状態は、`states` でその状態を名指しした場面・動画だけを回す（名指しの無い場面は回さない）。
  * `rich` は、既存の人の書類を、5つの趣味が全部開いた人に上げたもの（遊び方の図と同じ人。`play_figs.mjs` の `rich`）。
@@ -255,6 +260,34 @@ export const STATES = [
     from: "existing",
     named: true,
     patch: (doc, now) => sideDoc(doc, now, "c3", "k77:eat", { level: "cook" }),
+  },
+  /*
+   * **旅に行って、荷物を受け取る人**（VU-93・決定の記録 0122）。`trip-first` は、はじめての旅の頭（第2話の `dispatch`）。`trip-home` は、はじめての
+   * 荷物が届いている人（第4話の `receiveTrip`。受け取ると思い出の場面が開く）。`trip-more` は、荷物が2つ届いている人（1つに珍品。物語は進まない）
+   */
+  {
+    id: "trip-first",
+    label: "第2話の「はじめての旅に出る」の頭",
+    from: "existing",
+    named: true,
+    patch: async (doc, now) => ({ ...(await sideDoc(doc, now, "c2", "k77:dispatch", { level: "cook" })), trips: {} }),
+  },
+  {
+    id: "trip-home",
+    label: "はじめての旅の荷物が届いている人（第4話）",
+    from: "existing",
+    named: true,
+    patch: async (doc, now) => ({ ...(await sideDoc(doc, now, "c4", "k77:receiveTrip", { level: "cook" })), trips: { 1: parcelOf("tirana", "bus", now, false) } }),
+  },
+  {
+    id: "trip-more",
+    label: "旅の荷物が2つ届いている人（物語は第6話まで済み）",
+    from: "existing",
+    named: true,
+    patch: async (doc, now) => {
+      const d = await sideDoc(doc, now, "c7", "talk:bird.c7", { level: "remaining" });
+      return { ...d, rares: {}, xp: { ...d.xp, travel: 0 }, trips: { 1: parcelOf("tirana", "bus", now, false), 2: parcelOf("skopje", "walk", now, true) } };
+    },
   },
   {
     id: "side-coins",
@@ -857,11 +890,11 @@ export const SCENES = [
   { id: "town-garden-wide", label: "街並み：旧市街の中庭の菜園（引き）", do: [["peek", "at:2800,1100", 0.3], ["wait", 1500], ["shot"]] },
   /*
    * 住人との会話。島のボタンはどの手順のあいだも出す（VU-43 の注）。降りた直後は案内鳥のそばで物語の相手と話すボタンが
-   * 先に出るので、物語を第2話の「はじめての旅に出す」まで進めてから、住人のそばに立つ。住人は立っている主人公から空けて歩く（scene.ts の `FOLK_GAP_ME`）
+   * 先に出るので、物語を第2話の「はじめての旅に出る」まで進めてから、住人のそばに立つ。住人は立っている主人公から空けて歩く（scene.ts の `FOLK_GAP_ME`）
    */
   { id: "npc-folk", label: "住人との会話", states: ["new"], do: [["tutorial", "until:k77:dispatch"], ["seekFolk", "話す", "wide"], ["press", "話す"], ["talkOpens"], ["wait", 900], ["shot"]] },
   /*
-   * 島民レベルが上がったときの祝いの札（`.u4-gain`）。初めての人が第2話の「はじめての旅に出す」を終えると島民レベル 2 に
+   * 島民レベルが上がったときの祝いの札（`.u4-gain`）。初めての人が第2話の「はじめての旅に出る」を終えると島民レベル 2 に
    * 上がる（受入の巡回の通しのプレイの記録）。物語が進んで置き場の書類が変わるので、いちばん最後に回す。物語を遊ぶ人と同じ押しかたで、その次の手順（第2話の思い出）まで進めて札を撮る
    */
   { id: "levelup", label: "島民レベルが上がった（祝いの札）", states: ["new"], do: [["tutorial", "until:memory:c2"], ["close"], ["waitFor", ".u4-gain"], ["wait", 700], ["shot"]] },
@@ -895,6 +928,22 @@ export const SCENES = [
    * 第3話「コンロで料理を作る」まで進め、そこから遊ぶ人と同じ押しかたで1品目ができるまで続けて、途中を撮る
    */
   { id: "c3-cook", label: "第3話 コンロの料理（足りない食材の帯・採集の点・調理中・合図）", accept: "⑪⑫", named: true, states: ["story"], do: [["story", "until:k77:cook"], ["cookWatch"]] },
+  /*
+   * **旅の一連**（VU-93・決定の記録 0122）。乗り場で選ぶ → 発つ場面 → 島に戻って荷物を待つ → 届いた荷物を受け取る → 旅先の写真。
+   * 見る所: 場面のあいだ島の自分が見えない・場面のあと乗り場の板が閉じている・待つ字が「荷物が届くまで」・写真を続けて2枚見せない
+   */
+  {
+    id: "trip-go", label: "旅：出発 → 発つ場面 → 荷物を待つ", accept: "#1966", states: ["trip-first"], fresh: true,
+    do: [["board", "travel"], ["wait", 1200], ["shot", "01-station"], ["click", 'button.u4-btn:has-text("出発")'], ["waitFor", ".dp"], ["wait", 500], ["shot", "02-leave"], ["wait", 900], ["shot", "03-there"], ["gone", ".dp"], ["wait", 900], ["shot", "04-after"], ["memory"], ["endTalk"], ["wait", 1200], ["shot", "05-wait"], ["board", "travel"], ["wait", 1200], ["shot", "06-parcel"]],
+  },
+  {
+    id: "trip-skip", label: "旅：発つ場面を押して飛ばす", accept: "#1966", states: ["trip-more"], fresh: true,
+    do: [["board", "travel"], ["wait", 1200], ["shot", "01-arrived"], ["click", 'button.u4-btn:has-text("荷物を受け取る")'], ["waitFor", ".st4-got"], ["wait", 1200], ["shot", "02-open"], ["click", ".st4-got button.u4-btn"], ["wait", 900], ["click", 'button.u4-btn:has-text("荷物を受け取る")'], ["waitFor", ".st4-got"], ["wait", 1200], ["shot", "03-rare"], ["click", ".st4-got button.u4-btn"], ["wait", 900], ["shot", "04-empty"], ["click", 'button.u4-btn:has-text("出発")'], ["waitFor", ".dp"], ["wait", 450], ["click", ".dp-skip"], ["gone", ".dp"], ["wait", 700], ["shot", "05-back"]],
+  },
+  {
+    id: "trip-first-parcel", label: "旅：はじめての荷物（受け取ると思い出の場面が開く）", accept: "#1966", states: ["trip-home"], fresh: true,
+    do: [["wait", 1500], ["shot", "01-notice"], ["board", "travel"], ["wait", 1200], ["click", 'button.u4-btn:has-text("荷物を受け取る")'], ["waitFor", ".st4-got"], ["wait", 1200], ["shot", "02-open"], ["click", ".st4-got button.u4-btn"], ["memory"], ["wait", 900], ["shot", "03-memory"]],
+  },
 ];
 
 /**
@@ -976,7 +1025,7 @@ export const VIDEOS = [
   { id: "text-tutorial-photo", label: "字だけのプレイ: 新しく始めた人のチュートリアル（名所写真家を選ぶ。第1話〜第8話の終わり）", states: ["isle1"], play: true, do: [["textPlay", "tutorial-photo"]] },
   { id: "text-photo-wait", label: "字だけのプレイ: 名所が建っていない島で、名所写真家の撮る手順の待ちの補足が出るまで", states: ["nolm"], play: true, do: [["textPlay", "photo-wait"]] },
   { id: "text-recipe", label: "字だけのプレイ: 一般公開の戻しのあとの人が、チュートリアル途中でレシピを買い、帯から物語を切り替えて受け取るまで", states: ["reset"], play: true, do: [["textPlay", "recipe"]] },
-  { id: "text-trip", label: "字だけのプレイ: 一般公開の戻しのあとの人が、旅先を買って受け取り、旅に出して帰って受け取るまで", states: ["reset"], play: true, do: [["textPlay", "trip"]] },
+  { id: "text-trip", label: "字だけのプレイ: 一般公開の戻しのあとの人が、旅先を買って受け取り、旅に出て荷物を受け取るまで", states: ["reset"], play: true, do: [["textPlay", "trip"]] },
   { id: "text-dish", label: "字だけのプレイ: 美食家を選んだ人が、レシピ屋で料理を買って受け取り、料理通りで食べるまで", states: ["gourmet"], play: true, do: [["textPlay", "dish"]] },
   { id: "text-side-eat", label: "字だけのプレイ: 作った料理を先に売った人が、第3話の「食べる」を越えるまで", states: ["side-eat"], play: true, do: [["textPlay", "side-eat"]] },
   { id: "text-side-media", label: "字だけのプレイ: 素材を先に売った人が、第5話の「編集所に素材を入れる」を越えるまで", states: ["side-media"], play: true, do: [["textPlay", "side-media"]] },
@@ -1357,8 +1406,27 @@ function districtName(G, x) {
 
 /* ------------------------------------------------------------------ 画面を読む・押す */
 
+/**
+ * 旅に発つ短い場面（`.dp`。決定の記録 0122）が出ていれば、押して飛ばす。場面のあいだは下の画面を押せないので、画面を読む前に
+ * 片づける（場面が済むと口の答えが画面に映る）
+ * @param {import("playwright-core").Page} page 画面
+ * @return {Promise<void>}
+ */
+async function skipDepart(page) {
+  for (let i = 0; i < 12; i++) {
+    const on = await page.evaluate(() => {
+      const el = document.querySelector(".dp");
+      if (el && !el.hasAttribute("data-out")) el.click();
+      return !!el;
+    }).catch(() => false);
+    if (!on) return;
+    await sleep(250);
+  }
+}
+
 /** いまの画面（印は `SEL`） */
 async function look(page) {
+  await skipDepart(page);
   return page
     .evaluate(
       ([S, H]) => {
@@ -1887,6 +1955,12 @@ async function op(t, [name0, ...args]) {
         return followRun(t, args[0]);
       case "cookWatch":
         return cookWatch(t, args[0]);
+      case "gone":
+        /* 出ていたものが消えるまで（旅に発つ場面が終わって、島に戻るまで） */
+        await page.waitForSelector(args[0], { state: "detached", timeout: 15_000 }).catch(() => {
+          throw new Missing(`「${args[0]}」が消えない`);
+        });
+        return;
       case "waitFor":
         await page.waitForSelector(args[0], { state: "visible", timeout: Number(args[1]) || 15_000 }).catch(() => {
           throw new Missing(`「${args[0]}」が出ない`);
@@ -2696,7 +2770,7 @@ async function restNearby(t, back) {
 
 /**
  * **時計を進める**（通しのプレイだけ。`t.clock` のとき）。置き場の時計と画面の時計（`page.clock`）を同じだけ進める。
- * 呼ぶのは画面が待ちを示しているあいだだけ（料理の完成・旅の帰り・採集の生え直し。決定の記録 0090 の改め 2026-12-16）。
+ * 呼ぶのは画面が待ちを示しているあいだだけ（料理の完成・旅の荷物・採集の生え直し。決定の記録 0090 の改め 2026-12-16）。
  * データの書き換え・状態の差し込みはしない
  * @param {object} t 撮る回の持ち物
  * @param {number} ms 進める秒（ミリ秒）
@@ -2875,7 +2949,7 @@ async function dailyMove(t, sec) {
 /**
  * **デイリー依頼のために開いた板の1手**（字だけの長い回。`textPlay`）。`tutorial` の板の手と同じ決まり: 受け取った品の札 →
  * 済んだら閉じる → コンロ → 店・塔 → 待ち → 品を選ぶ → 金のボタン2回まで → 閉じる。帯が島民レベルの待ちの1行なので、帯の字では
- * 板の中の押すものを選べない（前は料理に火をかけず、旅にも出さずに板を閉じ、デイリーが1件も済まなかった。2026-12-22）
+ * 板の中の押すものを選べない（前は料理に火をかけず、旅にも出ずに板を閉じ、デイリーが1件も済まなかった。2026-12-22）
  * @param {object} t 撮る回の持ち物
  * @param {object} s いまの画面（`look`）
  * @return {Promise<string>} したこと
@@ -2938,7 +3012,7 @@ async function dailyBoard(t, s) {
 }
 
 /** 進んだかの印（手順が同じでも、40回の数・持ち物・コイン・レベルが動けば「進んだ」。止まりの時計を戻す） */
-/* 始まっている章の手順（買った行き先・レシピ・名所の物語）が進んだら、メインの手順が同じでも進んでいる（第5話「2つ目の街へ旅に出す」で、
+/* 始まっている章の手順（買った行き先・レシピ・名所の物語）が進んだら、メインの手順が同じでも進んでいる（第5話「2つ目の街へ旅に出る」で、
    レシピ屋で買った行き先の物語を進めるあいだ。2026-12-17） */
 const sigOf = (me) =>
   me
@@ -3043,8 +3117,8 @@ async function tutorial(t, goal = "end", floor = undefined) {
     if (!s.wait && x.bandWait) s.wait = "採集の生え直し";
     const tick = Date.now();
     /*
-     * 待ちを「いまの手順の待ち」として扱うのは、物語の待ちの板か、施設で何かをする手順（拾う・作る・旅に出す…）のときだけ。
-     * 話す・思い出を見る・行く手順のときに開いている施設の残り時間（例: 旅に出した直後の乗り場の「あと 4:59」）は、その手順の待ちではない
+     * 待ちを「いまの手順の待ち」として扱うのは、物語の待ちの板か、施設で何かをする手順（拾う・作る・旅に出る…）のときだけ。
+     * 話す・思い出を見る・行く手順のときに開いている施設の残り時間（例: 旅に出た直後の乗り場の「あと 4:59」）は、その手順の待ちではない
      */
     const holds = !!s.wait && (!!s.story || !/^(talk|memory|go):/.test(now ?? ""));
     if (floor && now === floor) floorHit = true;
@@ -3219,7 +3293,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
         continue;
       }
       if (holds) {
-        /* デイリーの待ち（旅の帰り・編集の仕上がり。1時間を超える）は、20秒ずつでは待ちだけで数分かかる。1分ずつ進める */
+        /* デイリーの待ち（旅の荷物・編集の仕上がり。1時間を超える）は、20秒ずつでは待ちだけで数分かかる。1分ずつ進める */
         if (daily && s.wait === "残り時間の札") await advance(t, 60_000);
         else await tickClock(s);
         await sleep(250);
@@ -3264,7 +3338,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
       await sleep(t.pace ?? 1200);
       continue;
     }
-    /* 旅の帰り・料理・編集を待つあいだ（帯は「待つあいだ、島で拾う」）: 拾って過ごす代わりに、時計を進めて待つ */
+    /* 旅の荷物・料理・編集を待つあいだ（帯は「待つあいだ、島で拾う」）: 拾って過ごす代わりに、時計を進めて待つ */
     if (/^待つあいだ/.test(String(s.band ?? "")) && !s.story && !s.sheet) {
       await advance(t, 60_000);
       idleFrom = tick;
@@ -3393,7 +3467,7 @@ async function expectAim(t) {
 
 /**
  * いまの手順で、決めるボタンを押してよいか。人に話す手順ではその人の「（名前）と話す」だけ、
- * 行き先の手順では押さない（着けば進む）。ほかの手順（拾う・料理する・旅に出す…）は住人との「話す」以外を押す
+ * 行き先の手順では押さない（着けば進む）。ほかの手順（拾う・料理する・旅に出る…）は住人との「話す」以外を押す
  */
 function actFits(step, act) {
   const [kind, rest = ""] = String(step).split(":");
@@ -3407,7 +3481,7 @@ function actFits(step, act) {
 
 /**
  * **帯が、いまの手順の代わりに物語の続きの会話を指していて、決めるボタンがその人と話すか**（帯と決めるボタンが同じ「（名前）と話す」）。
- * 第5話「2つ目の街へ旅に出す」で行ける街が1つのあいだ、帯はレシピ屋で買った行き先の物語の「タカシおじさんと話す」を指す
+ * 第5話「2つ目の街へ旅に出る」で行ける街が1つのあいだ、帯はレシピ屋で買った行き先の物語の「タカシおじさんと話す」を指す
  * （`story/now.ts` の `tripLead`。撮れる名所が0のときの名所の物語の続きも同じ形）。いまの手順は導入クエストのままなので、
  * `actFits` は話すボタンを押さず、そばに着いても押さないまま止まる。帯と同じ字のボタンだけを押す（通り道のほかの人は押さない）
  * @param {string | null} band 帯の字
@@ -3841,6 +3915,7 @@ export function leftMs(s) {
  * @return {Promise<object>} 読み
  */
 async function textLook(page) {
+  await skipDepart(page);
   return page
     .evaluate((S) => {
       const vis = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
@@ -4038,8 +4113,8 @@ export const TEXT_ROUTES = {
   "photo-wait": { label: "名所が建っていない島で、撮る手順の待ちの補足が出るまで", waitHint: /名所を建てています.*建つと撮れます/ },
   /* (2) チュートリアルの途中でレシピを買い、左上の帯から物語を切り替えて、レシピを受け取るまで（オーナー 2026-12-20） */
   recipe: { label: "チュートリアル途中でレシピを買い、帯から物語を切り替えて受け取るまで", want: { kind: "recipe", name: "ほったらかしパン" } },
-  /* (3) 旅先を買って受け取り、旅に出して帰って受け取るまで */
-  trip: { label: "旅先を買って受け取り、旅に出して帰って受け取るまで", want: { kind: "trip", name: null } },
+  /* (3) 旅先を買って受け取り、旅に出て荷物を受け取るまで */
+  trip: { label: "旅先を買って受け取り、旅に出て荷物を受け取るまで", want: { kind: "trip", name: null } },
   /* (4) 美食家の料理をレシピ屋で買って受け取り、料理通りで食べるまで（2026-12-21。美食家 Lv1 で棚が空だった） */
   dish: { label: "美食家の料理をレシピ屋で買って受け取り、料理通りで食べるまで", want: { kind: "dish", name: null } },
   /* (5) 寄り道した人・前からの利用者（記録 #409）。`past` の手順を越えたら合格 */
@@ -4079,7 +4154,7 @@ async function textPlay(t, route) {
     tries.set(k, c + 1);
     return true;
   };
-  /* 字が当たるか: 字の並び・末尾の動詞か、押せるものに出る行き方の場所の名前が帯にも出るか（「乗り場から旅に出る」と「乗り場から、はじめての旅に出す」） */
+  /* 字が当たるか: 字の並び・末尾の動詞か、押せるものに出る行き方の場所の名前が帯にも出るか（「乗り場から旅に出る」と「乗り場から、はじめての旅に出る」） */
   /* 場所の名前で当てるのは帯の字（する事）だけ。補足の「乗り場にいます」（話す相手の居場所）で、乗り場の「旅に出る」を押さない */
   let bandText = "";
   /** いまの補足（「（場所）でできます」の場所で当てる） */
@@ -4087,7 +4162,7 @@ async function textPlay(t, route) {
   const hit = (label, txt) => {
     if (textHits(label, txt)) return true;
     const p = placeIn(label, places);
-    /* 補足が「（場所）でできます」と、する場所を名指すときも当てる（第5話「2つ目の街へ旅に出す」／「乗り場でできます」で、
+    /* 補足が「（場所）でできます」と、する場所を名指すときも当てる（第5話「2つ目の街へ旅に出る」／「乗り場でできます」で、
        乗り場の「乗り場から旅に出る」を押せず止まった。字だけのプレイの長い回 2026-12-22）。「（場所）にいます」は居場所なので当てない */
     return !!p && (bandText.includes(p) || doHere.includes(`${p}でできます`));
   };
@@ -4104,7 +4179,7 @@ async function textPlay(t, route) {
   let pressFor = "";
   let blind = 0;
   let lastKey = "";
-  /** 乗り場の板で旅に出したときに覚えていた帯の鍵（板を閉じて、帯を読み直す） */
+  /** 乗り場の板で旅に出たときに覚えていた帯の鍵（板を閉じて、帯を読み直す） */
   let departed = "";
   /** 最後に読んだ帯 */
   let mem = null;
@@ -4354,13 +4429,13 @@ async function textPlay(t, route) {
     if (s.sheet) {
       const sh = s.sheet;
       const sk = `${rk}|${sh.title}|${g}`;
-      /* 旅に出したら板を閉じて、帯を読み直す（遊ぶ人も、出発したら島に戻る）。板を開いているあいだ帯は隠れ、覚えた「旅に出す」の
+      /* 旅に出たら板を閉じて、帯を読み直す（遊ぶ人も、出発したら島に戻る）。板を開いているあいだ帯は隠れ、覚えた「旅に出る」の
          ままなので、次の手順（デイリーを開く）に替わっても受け取りと出発を繰り返して止まった（字だけの長い回 2026-12-22） */
       if (sh.title === "乗り場" && departed && departed === rk) {
         departed = "";
         await op(t, ["close"]).catch(() => {});
         await sleep(600);
-        did("旅に出したので、乗り場の板を閉じる");
+        did("旅に出たので、乗り場の板を閉じる");
         continue;
       }
       const ps = await lookPlace(page);
@@ -4477,14 +4552,14 @@ async function textPlay(t, route) {
           }
         }
       }
-      /* 乗り場: 行き先を受け取ったあと、その街へ旅に出す・帰ったら受け取る */
+      /* 乗り場: 行き先を受け取ったあと、その街へ旅に出る・荷物が届いたら受け取る */
       if (sh.title === "乗り場" && want?.kind === "trip" && want.story && (server.last()?.story?.done ?? []).includes(want.story)) {
         const take = sh.buttons.find((b) => !b.off && b.text.includes("受け取る"));
         if (take && want.sent) {
           await pressText(page, SEL.sheet, "button", take.text);
           await sleep(1500);
           want.taken = true;
-          did("乗り場で旅を受け取る");
+          did("乗り場で旅の荷物を受け取る");
           continue;
         }
         if (!want.sent) {
@@ -4512,7 +4587,7 @@ async function textPlay(t, route) {
             await pressText(page, SEL.sheet, "button", go.text);
             await sleep(1500);
             want.sent = true;
-            did(`乗り場で「${want.name}」へ旅に出す`);
+            did(`乗り場で「${want.name}」へ旅に出る`);
             continue;
           }
         }
@@ -4591,9 +4666,9 @@ async function textPlay(t, route) {
           continue;
         }
       }
-      /* 帰ってきた・できあがったものの「受け取る」は、いつ押しても先へ進む */
+      /* 届いた・できあがったものの「受け取る」は、いつ押しても先へ進む */
       /* 「コインを受け取った」（編集所の仕上がりの札）も同じ（押さないと札が残って止まった。字だけのプレイ 2026-12-21 #1934） */
-      /* 「持ち物に入れた」（帰ってきた旅の札）も同じ。デイリー依頼で旅を受け取ったあと、帯が乗り場を言わないと押さず、札が残って
+      /* 「持ち物に入れた」（届いた旅の荷物の札）も同じ。デイリー依頼で旅を受け取ったあと、帯が乗り場を言わないと押さず、札が残って
          止まった（字だけの長い回 2026-12-22 run 50991862176） */
       const take = sh.buttons.find((b) => !b.off && /受け取(る|った)|持ち物に入れた/.test(b.text));
       if (take && tryOnce(`take|${sk}|${take.text}`, 2)) {
@@ -4640,14 +4715,14 @@ async function textPlay(t, route) {
       continue;
     }
     /* ---- 4. 島の上 */
-    /* 旅の帰り・料理・編集を待つあいだ（帯は「待つあいだ、島で拾う」）: 1回は帯のとおり拾い、そのあとは残りの時間だけ時計を進める */
+    /* 旅の荷物・料理・編集を待つあいだ（帯は「待つあいだ、島で拾う」）: 1回は帯のとおり拾い、そのあとは残りの時間だけ時計を進める */
     if (/^待つあいだ/.test(bandText) && !tryOnce(`waitpick|${rk}`, 6)) {
       await advance(t, leftMs(text) || 20_000);
       did("待つあいだに拾ったので、残りの時間を待つ");
       await sleep(t.clock ? 400 : 1000);
       continue;
     }
-    /* 運転の目的（決めた品を買う・旅に出す）: 帯の外の遊び。行き方で施設へ歩く */
+    /* 運転の目的（決めた品を買う・旅に出る）: 帯の外の遊び。行き方で施設へ歩く */
     if (want && !want.bought && (route === "trip" ? /^第[3-9]話/.test(band?.title ?? "") : route === "dish" ? true : /レシピ屋でレシピを/.test(text))) {
       /* 歩いて着いたあとに戸口の決めるボタン（「レシピ屋に入る」）が出た: 押して入る（着く前に押した1回で入れなかったとき） */
       if (s.act && !s.actOff && /レシピ屋/.test(s.act) && tryOnce(`wantact|${g}|${Math.floor(sec() / 20)}`, 1)) {
@@ -4669,7 +4744,7 @@ async function textPlay(t, route) {
         const s1 = await look(page);
         if (s1.act && s1.act.includes("乗り場")) await page.click(SEL.act).catch(() => {});
         await sleep(1500);
-        did("乗り場へ行く（旅に出す・受け取る）");
+        did("乗り場へ行く（旅に出る・受け取る）");
         continue;
       }
       if (want.sent) {
@@ -4937,7 +5012,7 @@ function textSummary(rows) {
     for (const w of why) L.push(`- ${w}`);
     for (const s of n.stalls ?? []) L.push(`- 止まりの静止画: \`${s.file}\``);
     if (n.exceptions && Object.keys(n.exceptions).length) L.push(`- 字の外の手（例外）: ${Object.entries(n.exceptions).map(([k, v]) => `${k === "daily" ? "島民レベル待ちのデイリー" : k === "rest" ? "スタミナ切れで休む" : k === "back" ? "島の画面を離れたので戻る" : k} ${v}回`).join("・")}`);
-    if (n.want) L.push(`- 買った品: ${n.want.label ?? "（買えていない）"}・帯の切り替え ${n.want.followed ? "した" : "していない"}${n.want.kind === "trip" ? `・旅に出す ${n.want.sent ? "した" : "していない"}・受け取る ${n.want.taken ? "した" : "していない"}` : ""}${n.want.kind === "dish" ? `・料理通りで入る ${n.want.entered ? "した" : "していない"}・食べる ${n.want.ate ? "した" : "していない"}` : ""}`);
+    if (n.want) L.push(`- 買った品: ${n.want.label ?? "（買えていない）"}・帯の切り替え ${n.want.followed ? "した" : "していない"}${n.want.kind === "trip" ? `・旅に出る ${n.want.sent ? "した" : "していない"}・受け取る ${n.want.taken ? "した" : "していない"}` : ""}${n.want.kind === "dish" ? `・料理通りで入る ${n.want.entered ? "した" : "していない"}・食べる ${n.want.ate ? "した" : "していない"}` : ""}`);
     const qs = n.quests ?? [];
     if (qs.length) {
       L.push("");

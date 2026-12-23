@@ -24,8 +24,8 @@
  *              一覧の行を押しても始まる。図鑑の行は「物語を見る」から言う
  *  9. landmark 名所が1つも建っていない島で撮る手順のあいだ、帯の補足が、なぜ進まないかと進みの見どころを言う（VS-14）。
  *              布をかぶった名所は、全部の区画で、印の所に着けば「布を外す」が出る（島の開きの口が読めないあいだも。記録 #405）
- * 10. home     帰ってきた旅（帰る時刻を過ぎた旅を含む）を数え、島の知らせの1行と、乗り場の前の「旅の荷物を受け取る」で言う
- *              （本番で、帰った旅を受け取っていない人が遊んだ10人中6人いた。2026-12-21）
+ * 10. home     届いた旅の荷物（届く時刻を過ぎた旅を含む）を数え、島の知らせの1行と、乗り場の前の「荷物を受け取る」で言う
+ *              （本番で、届いた荷物を受け取っていない人が遊んだ10人中6人いた。2026-12-21）
  *
  * ## 対照（わざと壊すと、その足だけが落ちる）
  *
@@ -114,7 +114,7 @@ const CONTROLS = [
   ["landmark-act", "landmark", "Isle4.tsx", "      const at = plot4(pl.id, island?.open, veils);", '      const at = island?.open[pl.id] ? plot4(pl.id, island.open, veils) : "site";'],
   ["landmark-veil", "landmark", "Isle4.tsx", 'if (vl?.kind === "veil" && Math.hypot(pos.x - vl.at[0], (pos.y - vl.at[1]) * 1.4) < VEIL_NEAR) return `plot:${vl.id}`;', ""],
   ["landmark-aim", "landmark", "Layer4.tsx", "          : lmWait\n            ? null\n            : veil", "          : veil"],
-  /* 帰る時刻を過ぎた旅を数えない・乗り場の前のボタンが替わらない・知らせを出さない */
+  /* 届く時刻を過ぎた旅を数えない・乗り場の前のボタンが替わらない・知らせを出さない */
   ["home-time", "home", SIGNS, "x.ready || x.endsAt <= now", "x.ready"],
   ["home-act", "home", "Isle4.tsx", 'if (id === "busstop" && home > 0) return { label: TRIP_HOME_ACT4, run, tone: "main" };', ""],
   ["home-tell", "home", "Isle4.tsx", "if (home > (before ?? 0)) tell(TRIP_HOME_LINE4);", ""],
@@ -266,7 +266,7 @@ function check(m, text) {
   {
     const stories = { ...m.CHAPTER_STEPS };
     for (const id of Object.keys(m.CHAPTERS)) if (!stories[id]) stories[id] = server.itemSteps4(id);
-    const PLACE = /乗り場|宿|台所|売店|市場|料理通り|展望|レシピ屋|編集所|ペットの家|採集|印のところ|印の所|島で|どこでも|メニュー|休む場所|コンロ|旅で持ち帰る/;
+    const PLACE = /広場|乗り場|宿|台所|売店|市場|料理通り|展望|レシピ屋|編集所|ペットの家|採集|印のところ|印の所|島で|どこでも|メニュー|休む場所|コンロ|旅で持ち帰る/;
     const em = (t) => Math.round([...t].reduce((x, c) => x + (/[\x20-\x7e]/.test(c) ? 0.6 : 1), 0) * 10) / 10;
     let n = 0;
     for (const [ch, steps] of Object.entries(stories)) {
@@ -394,10 +394,10 @@ function check(m, text) {
   {
     const i = stripComments(text["Isle4.tsx"]);
     const trips = [{ ready: false, endsAt: NOW - 1 }, { ready: true, endsAt: NOW + 60_000 }, { ready: false, endsAt: NOW + 60_000 }];
-    ok("home", m.tripsHome4(trips, NOW) === 2, `帰ってきた旅を ${m.tripsHome4(trips, NOW)} と数える（帰る時刻を過ぎた旅と ready の旅の2つのはず）`);
-    ok("home", /受け取/.test(m.TRIP_HOME_ACT4) && /乗り場/.test(m.TRIP_HOME_ACT4) && /帰って/.test(m.TRIP_HOME_LINE4) && /乗り場で受け取れます/.test(m.TRIP_HOME_LINE4), "帰ってきた旅の字が、どこで何をするかを言わない");
-    ok("home", i.includes('if (id === "busstop" && home > 0) return { label: TRIP_HOME_ACT4, run, tone: "main" };'), "帰ってきた旅があっても、乗り場の前のボタンが「旅に出る」のまま");
-    ok("home", i.includes("if (home > (before ?? 0)) tell(TRIP_HOME_LINE4);"), "旅が帰ってきても、島で知らせない");
+    ok("home", m.tripsHome4(trips, NOW) === 2, `届いた旅の荷物を ${m.tripsHome4(trips, NOW)} と数える（届く時刻を過ぎた旅と ready の旅の2つのはず）`);
+    ok("home", /受け取/.test(m.TRIP_HOME_ACT4) && /乗り場/.test(m.TRIP_HOME_ACT4) && /荷物が届/.test(m.TRIP_HOME_LINE4) && /乗り場で受け取れます/.test(m.TRIP_HOME_LINE4), "届いた荷物の字が、どこで何をするかを言わない");
+    ok("home", i.includes('if (id === "busstop" && home > 0) return { label: TRIP_HOME_ACT4, run, tone: "main" };'), "届いた荷物があっても、乗り場の前のボタンが「旅に出る」のまま");
+    ok("home", i.includes("if (home > (before ?? 0)) tell(TRIP_HOME_LINE4);"), "荷物が届いても、島で知らせない");
   }
   return bad;
 }

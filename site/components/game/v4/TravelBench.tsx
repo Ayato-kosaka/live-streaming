@@ -4,9 +4,9 @@
  * **島のくらし Ver.4 の確かめ台の、旅歩きの欄。**（#1765。`/me/game-v4` だけが使う）
  *
  * 口が返す `travel`（`functions/src/game/v4/travel.ts` の `travelView`）を並べる。行き先の都市と乗り物を選んで
- * `{type: "trip.go", city, ride}` を送り、帰った旅は `{type: "trip.take", slot}` で受け取る。旅のあいだも、ほかの欄は
+ * `{type: "trip.go", city, ride}` を送り、届いた荷物は `{type: "trip.take", slot}` で受け取る。旅のあいだも、ほかの欄は
  * そのまま押せる（V-C01-1）。選ぶところには都市・乗り物・かかる時間だけを出し、持ち帰る数と確率は出さない（V-C01-5）。
- * 受け取ったときは、珍品を食材より先に大きく出す（V-E04-3）。帰っていない旅には、時間短縮のボタン（`Boost`。ジュエル・広告）を
+ * 受け取ったときは、珍品を食材より先に大きく出す（V-E04-3）。届いていない荷物には、時間短縮のボタン（`Boost`。ジュエル・広告）を
  * 出す（V-C01-6）。
  *
  * 見た目の作り込みはあとの段（島の上の乗り場と旅の演出）。ここは、決まりどおりに進むかを運営とテスターが見るための台。
@@ -26,7 +26,7 @@ function span(min: number): string {
   return min % 60 === 0 ? `${min / 60}時間` : min > 60 ? `${Math.floor(min / 60)}時間${min % 60}分` : `${min}分`;
 }
 
-/** 帰るまでの残りを「あと 9:41」「あと 2:05:00」に */
+/** 届くまでの残りを「あと 9:41」「あと 2:05:00」に */
 function left(ms: number): string {
   const s = Math.max(0, Math.ceil(ms / 1000));
   const h = Math.floor(s / 3600);
@@ -46,8 +46,8 @@ function rareOf(id: string, t: Travel4): { name: string; src: string | null } {
 /** 旅の操作で起きたことを1行に（確かめ台の上の知らせ。中身は欄の中に出す） */
 export function travelLine(got: Record<string, unknown> | undefined): string | null {
   const sent = got?.sent as { endsAt: number } | undefined;
-  if (sent) return `旅に出しました（${clock(sent.endsAt)} に帰る）`;
-  return got?.trip ? "旅を受け取りました" : null;
+  if (sent) return `旅に出ました（荷物は ${clock(sent.endsAt)} に届く）`;
+  return got?.trip ? "旅の荷物を受け取りました" : null;
 }
 
 type Props = {
@@ -67,7 +67,7 @@ export default function TravelBench({ t, boost, busy, onSend }: Props) {
   const [got, setGot] = useState<Received4 | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
-  /* 帰っていない旅があるあいだだけ、1秒ごとに残りを進める（受け取れるかは口が決める） */
+  /* 届いていない荷物があるあいだだけ、1秒ごとに残りを進める（受け取れるかは口が決める） */
   const waiting = t.trips.some((x) => x.endsAt > now);
   useEffect(() => {
     if (!waiting) return;
@@ -108,7 +108,7 @@ export default function TravelBench({ t, boost, busy, onSend }: Props) {
             </div>
           ) : null}
           <p className="tr4-got-h">
-            {name(got.city)}から帰ってきました{got.firstCity ? "（はじめての都市）" : ""}
+            {name(got.city)}の荷物が届きました{got.firstCity ? "（はじめての都市）" : ""}
           </p>
           <p className="lv4-sub">
             {items.map(([k, n]) => `${foodName(k.replace(/^m:/, ""), t.names?.foods)} ${n}`).join("・") || "食材なし"}
@@ -152,11 +152,11 @@ export default function TravelBench({ t, boost, busy, onSend }: Props) {
               ) : (
                 <span className="tr4-when">
                   <b>{left(x.endsAt - now)}</b>
-                  <span className="lv4-sub">{clock(x.endsAt)} に帰る</span>
+                  <span className="lv4-sub">{clock(x.endsAt)} に届く</span>
                 </span>
               )}
               {!ready && boost && boost.trips[slot] ? (
-                <Boost b={boost} aim={{ target: "trip", slot }} cost={boost.trips[slot]} label="いますぐ帰ってくる"
+                <Boost b={boost} aim={{ target: "trip", slot }} cost={boost.trips[slot]} label="いますぐ届く"
                   busy={busy} onSend={send} />
               ) : null}
             </li>
@@ -190,9 +190,9 @@ export default function TravelBench({ t, boost, busy, onSend }: Props) {
         <div className="lv4-row">
           <button type="button" className="lv4-btn is-gold" disabled={busy || full || !pick || !by}
             onClick={() => void send({ type: "trip.go", city, ride })}>
-            {pick && by ? `${pick.name}へ${by.name}で旅に出す` : "旅に出す"}
+            {pick && by ? `${pick.name}へ${by.name}で出発` : "出発"}
           </button>
-          {full ? <span className="lv4-sub tr4-full">旅枠が空くと、次の旅に出せます</span> : null}
+          {full ? <span className="lv4-sub tr4-full">旅枠が空くと、次の旅に出られます</span> : null}
         </div>
       </div>
     </section>

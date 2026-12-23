@@ -182,7 +182,7 @@ export function bagStart(story: StoryNow | null | undefined, dishes: readonly st
 
 /**
  * **板の中の操作で帯の手順が進んだあと、板を閉じて島に戻すか。**
- * - 次の手順が思い出の場面（旅に出した直後の第2話・食べ歩きの第5話・2度目の旅の第6話）→ 閉じる（場面は島の上に出る）
+ * - 次の手順が思い出の場面（旅に出た直後の第2話・食べ歩きの第5話・2度目の旅の第6話）→ 閉じる（場面は島の上に出る）
  * - 終えた手順が、板でする手順（食べる）→ 閉じる（次の手順の帯と決めるボタンが島に出る）
  * - 終えた手順が、建物に入って済んだ歩く手順 → 閉じない（入った店で、これから買い物をする）
  * - ほか（料理を作り終えた・画面を開いた…）→ 閉じない（遊んでいる板をふさがない）
@@ -700,16 +700,16 @@ export function veilAim(v: VeilLead, here: Pick<Here, "district" | "points" | "n
   return v.kind === "veil" ? { route: v.at, at: v.at } : aimOf(v.st, here, done);
 }
 
-/* ======================================================= 9. 2つ目の街へ旅に出す手順で、行ける街が1つのとき（レシピ屋へ） */
+/* ======================================================= 9. 2つ目の街へ旅に出る手順で、行ける街が1つのとき（レシピ屋へ） */
 
 /**
  * 口の旅歩きの欄のうち、ここが読む所（`api4.ts` の `Travel4` の `cities` と `trips`。`open` は持っていて、旅歩きのレベルも届いて
- * いる街。`trips` は出ている旅）
+ * いる街。`trips` は待っている荷物）
  */
 export type TravelNow = { cities: readonly { id: string; open: boolean }[]; trips?: readonly { ready: boolean; endsAt: number }[] | null };
 
 /**
- * **出ている旅のうち、いちばん早く帰る時刻**（1つでも帰っている・出ている旅が無いなら null）。旅の受け取りの手順で、
+ * **待っている旅の荷物のうち、いちばん早く届く時刻**（1つでも届いている・待っている荷物が無いなら null）。荷物の受け取りの手順で、
  * 残り時間を言うのに使う（VU-66）
  * @param travel 口の旅歩きの欄
  * @param now いま
@@ -728,7 +728,7 @@ export const TRIP_BAND = "レシピ屋で行き先を買う";
 export type TripLead = { kind: "shop" } | { kind: "step"; st: StepNow };
 
 /**
- * **2つ目の街へ旅に出す手順で、行ける街が1つのときの案内**（V-C02-2・決定の記録 0092・物語の仕様 表4-4 の注「スコピエを含む
+ * **2つ目の街へ旅に出る手順で、行ける街が1つのときの案内**（V-C02-2・決定の記録 0092・物語の仕様 表4-4 の注「スコピエを含む
  * ほかの行き先はレシピ屋で買う」）。帯の手順が第5話の `k77:trip2city` で、乗り場で選べる街（口の `open`）が1つ以下なら、乗り場では
  * 2つ目の街へ出せない（ほかの街は影絵で、選んであるのは行ったことのあるティラナ）。乗り場を指したままにせず、帯・印・「いまやること」・
  * 物語の求める施設（`Isle4.tsx` の `askedId`）は次の1つを指す（VU-43「次にやることはいつも1つ」。撮れる名所が0のときの `veilLead` と同じ形）:
@@ -883,7 +883,7 @@ const cheap = (rows: readonly { price: number }[] | null | undefined) => (rows?.
  * 帯の手順に要る物が手もとに無いなら、先にすること1つ（あれば null）。何が無いか（`why`）を添える
  * @param st 手順
  * @param v 口の欄
- * @param now いま（旅の帰る時刻・料理のできる時刻と比べる）
+ * @param now いま（荷物の届く時刻・料理のできる時刻と比べる）
  * @param seen 口の欄を受け取った時刻
  * @return 先にする手順と、足りないもの
  */
@@ -921,12 +921,12 @@ function lackOf(st: StepNow, v: LackView, now: number, seen: number): { step: st
       return left ? { step: "k77:lack:wait", why: `料理ができるまで、${left}` } : null;
     }
     case "k77:receiveTrip": {
-      /* 旅がまだ帰らない: 乗り場へ行かせて待たせず、島で拾うを指す（拾ったものは、次の「売店で売る」と料理に使う） */
+      /* 荷物がまだ届かない: 乗り場へ行かせて待たせず、島で拾うを指す（拾ったものは、次の「売店で売る」と料理に使う） */
       const left = waitLeft(tripBack(v.travel, now), now);
-      return left ? { step: "k77:lack:wait", why: `旅の帰りまで、${left}` } : null;
+      return left ? { step: "k77:lack:wait", why: `荷物が届くまで、${left}` } : null;
     }
     case "k77:receiveEdit": {
-      /* 編集がまだできない: 編集所の前で待たせない（旅の帰りと同じ） */
+      /* 編集がまだできない: 編集所の前で待たせない（旅の荷物と同じ） */
       const ends = v.edit?.done?.n ? [] : (v.edit?.busy ?? []).map((x) => x.endsAt);
       const left = ends.length ? waitLeft(Math.min(...ends), now) : null;
       return left ? { step: "k77:lack:wait", why: `編集ができるまで、${left}` } : null;
@@ -951,7 +951,7 @@ function lackOf(st: StepNow, v: LackView, now: number, seen: number): { step: st
  * （記録 #409）。帯・印・決めるボタン・「いまやること」・売店の最初の札が同じ1つを指すよう、島の画面が物語の欄に1回だけ足す
  * @param story 物語の欄（追う物語を当てたあと。`follow.ts` の `withFollow`）
  * @param v 口の欄
- * @param now いま（旅の帰る時刻・料理のできる時刻と比べる）
+ * @param now いま（荷物の届く時刻・料理のできる時刻と比べる）
  * @param seen 口の欄を受け取った時刻
  * @return 物語の欄（替えるものが無ければそのまま）
  */

@@ -40,7 +40,7 @@ export type Coop4 = {
 
 const ROW: Record<Row["kind"], { name: string; unit: string }> = {
   landmark: { name: "建った名所", unit: "軒" },
-  tripSlot: { name: "同時に出せる旅", unit: "つ" },
+  tripSlot: { name: "いちどに待てる旅の荷物", unit: "つ" },
   stove: { name: "コンロ", unit: "台" },
   editSlot: { name: "同時に編集できるショート", unit: "本" },
 };

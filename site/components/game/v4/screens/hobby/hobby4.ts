@@ -437,7 +437,7 @@ export const nextNums4 = (cur: number, n: number, unit: string): string => {
  * 建物の絵は、いまの島に建っている物（`PLACE_ART4`）から引く（前の版の島の停留所や編集所の絵が残っていた）
  */
 export const QUEST4: Record<CoopRow4["kind"], { title: string; unit: string; art: string; nextArt?: (cur: number) => string; next: (n: number, cur: number) => string }> = {
-  tripSlot: { title: "乗り場から出せる旅", unit: "つ", art: PLACE_ART4.busstop, nextArt: () => "errand-coach", next: (n, cur) => `${nextNums4(cur, n, "つ目")}の旅` },
+  tripSlot: { title: "いちどに待てる旅の荷物", unit: "つ", art: PLACE_ART4.busstop, nextArt: () => "errand-coach", next: (n, cur) => `${nextNums4(cur, n, "つ目")}の荷物` },
   /* 台所は宿の中にある。大きい絵は宿、次に増えるものはコンロ */
   stove: { title: "宿の台所のコンロ", unit: "台", art: PLACE_ART4.hostel, nextArt: (cur) => `stove-${(cur % 8) + 1}:open`, next: (n, cur) => `${nextNums4(cur, n, "台目")}のコンロ` },
   /* 机だけの絵は無いので、机とパソコンの見える窓の絵を寄せて見せる（`Hobby4.tsx` の `data-look="desk"`） */
@@ -448,7 +448,7 @@ export const QUEST4: Record<CoopRow4["kind"], { title: string; unit: string; art
 /** 進める遊び（数えの種類）→ 絵と言葉 */
 export const NEED4: Record<string, { art: string; label: string }> = {
   cook: { art: iconSrc4("cook"), label: "料理を作る" },
-  trip: { art: iconSrc4("travel"), label: "旅から帰る" },
+  trip: { art: iconSrc4("travel"), label: "旅の荷物を受け取る" },
   dine: { art: iconSrc4("gourmet"), label: "お店で食べる" },
   shot: { art: iconSrc4("photo"), label: "名所を撮る" },
   gather: { art: placeArt4("gather") ?? iconSrc4("bag"), label: "食材を拾う" },

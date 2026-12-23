@@ -276,7 +276,7 @@ export default function Layer4(host: StoryHostFace4) {
   const veil = veilLead(story, view ? towerOf(view) : null);
   /* 名所が1つも建っていない島で撮る手順を待つあいだ（VS-14）。帯は待つことを言い、展望台を指さない（`now.ts` の `landmarkWait`） */
   const lmWait = landmarkWait(story, view ? towerOf(view) : null);
-  /* 2つ目の街へ旅に出す手順で、行ける街が1つ（ほかの街はレシピ屋で買って物語を終えると行ける）: 乗り場では出せないので、帯・印は
+  /* 2つ目の街へ旅に出る手順で、行ける街が1つ（ほかの街はレシピ屋で買って物語を終えると行ける）: 乗り場では出せないので、帯・印は
      レシピ屋か、買った行き先の物語の続きを指す（`now.ts` の `tripLead`。口の旅歩きの欄を読む） */
   const trip = tripLead(story, view?.travel ?? null);
   /* なでる手順で、迎えた子がまだ家に来ていない: 帯・印はその子の物語の続きを指す（`now.ts` の `petLead`） */
@@ -653,8 +653,8 @@ export default function Layer4(host: StoryHostFace4) {
 
   /* ------------------------------------------------------------ 板の操作のあとの思い出の場面（VU-43）
 
-     帯の手順が、導入クエストの行動（旅に出す・食べ歩き…）から思い出の場面に替わったら、その場で場面を開く（板は島の画面が
-     閉じる。`now.ts` の `closeAfter`）。旅に出した直後の第2話の場面が、乗り場の板を閉じて決めるボタンを押すまで出なかった。
+     帯の手順が、導入クエストの行動（旅に出る・食べ歩き…）から思い出の場面に替わったら、その場で場面を開く（板は島の画面が
+     閉じる。`now.ts` の `closeAfter`）。旅に出た直後の第2話の場面が、乗り場の板を閉じて決めるボタンを押すまで出なかった。
      開き直したとき（前の帯が無い）は開かない */
 
   const bandNow = story ? bandStep(story) : null;

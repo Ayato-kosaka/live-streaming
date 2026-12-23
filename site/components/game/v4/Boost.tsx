@@ -42,10 +42,10 @@ const AD_PAD_MS = 800;
 export function boostLine(got: Record<string, unknown> | undefined): string | null {
   const b = got?.boost as { target: string; by: string; jewels?: number; ms: number } | undefined;
   if (b) {
-    const what = b.target === "trip" ? "旅" : "編集";
+    const trip = b.target === "trip";
     return b.by === "jewel" ?
-      `ジュエル ${b.jewels} 個で、${what}をいますぐ終えました` :
-      `広告を見て、${what}を ${Math.max(1, Math.round(b.ms / 60_000))} 分早めました`;
+      `ジュエル ${b.jewels} 個で、${trip ? "荷物がすぐ届きました" : "編集をいますぐ終えました"}` :
+      `広告を見て、${trip ? "荷物が届くの" : "編集"}を ${Math.max(1, Math.round(b.ms / 60_000))} 分早めました`;
   }
   if (got?.ad) return "広告を流しています";
   return typeof got?.jewels === "number" ? `ジュエルを ${got.jewels} 個受け取りました` : null;

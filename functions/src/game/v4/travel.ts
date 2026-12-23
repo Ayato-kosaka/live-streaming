@@ -136,7 +136,7 @@ export function rideMs(r: Ride4): number {
 }
 
 /**
- * **はじめての旅か**（導入クエストの「旅に出す」の行動も、終えた記録もまだ無い。`intro`）。
+ * **はじめての旅か**（導入クエストの「旅に出る」の行動も、終えた記録もまだ無い。`intro`）。
  * @param {Life4} s 書類
  * @return {boolean} はじめてなら true
  */
@@ -313,7 +313,7 @@ export type Dispatched = {
 };
 
 /**
- * **旅に出す。** 断るときは理由（`level` 開いていない都市か乗り物・`full` 旅枠が空いていない）。
+ * **旅に出る。** 断るときは理由（`level` 開いていない都市か乗り物・`full` 旅枠が空いていない）。
  * @param {Life4} s 書類（書き換える）
  * @param {string} cityId 都市
  * @param {Ride4} ride 乗り物の段

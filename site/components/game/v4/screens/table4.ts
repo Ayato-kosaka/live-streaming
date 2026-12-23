@@ -113,7 +113,7 @@ export function dailyLook4(type: string, target: string | null): DailyLook4 {
         ? { who: "bird", line: "木をゆすると、何か落ちてくるかもしれないよ", what: "木をゆする", art: placeArt4("gather") ?? "/sprites/signpost.webp" }
         : { who: "bird", line: "島に落ちている食材、拾ってきてくれる？", what: "食材を拾う", art: materialArt("tomato") };
     case "trip":
-      return { who: "takashi", line: "タカシ、旅に出てこい。土産話を待っとるぞ", what: "旅から帰る", art: placeArt4("busstop") ?? "/sprites/signpost.webp" };
+      return { who: "takashi", line: "タカシ、旅に出てこい。土産話を待っとるぞ", what: "旅の荷物を受け取る", art: placeArt4("busstop") ?? "/sprites/signpost.webp" };
     case "cook":
       return { who: "chef", line: "腹をすかせた客がいる。料理を頼むぞ", what: "料理を作る", art: placeArt4("kitchen") ?? "/tip/treat.webp" };
     case "dine":

@@ -263,7 +263,8 @@
 .st4-city > img { max-width: 56px; max-height: 56px; object-fit: contain; }
 .st4-where { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 900; }
 .st4-where img { width: 44px; height: 26px; object-fit: contain; }
-.st4-time { grid-column: 2; }
+.st4-time { display: grid; gap: 1px; grid-column: 2; }
+.st4-time > small { font-size: 13px; font-weight: 800; }
 .st4-road { position: relative; display: flex; align-items: center; gap: 10px; }
 .st4-road .u4-meter-bar { height: 12px; }
 .st4-road .u4-meter-bar > i { transition: width 1s linear; }
@@ -306,7 +307,7 @@
 .st4-card.is-locked .st4-card-art > img { filter: grayscale(1) opacity(0.45); }
 .st4-card.is-locked b { color: rgba(91, 63, 21, 0.62); }
 
-/* 帰ってきた旅の受け取り（珍品が先・大きく。V-E04-3） */
+/* 届いた旅の荷物（珍品が先・大きく。V-E04-3） */
 .st4-got-scrim { position: fixed; inset: 0; z-index: calc(var(--u4-z) + 8); background: rgba(12, 40, 52, 0.42); }
 .st4-got {
   position: fixed;
@@ -327,7 +328,9 @@
   box-shadow: 0 10px 30px rgba(12, 40, 52, 0.35);
   transform: translate(-50%, -50%);
   box-sizing: border-box;
+  animation: st4-got-in 0.24s cubic-bezier(0.2, 0.9, 0.25, 1.08);
 }
+@keyframes st4-got-in { from { opacity: 0; transform: translate(-50%, -46%) scale(0.94); } }
 .st4-got h3 { margin: 0; color: var(--u4-head); font-size: 20px; font-weight: 900; }
 .st4-rare { display: grid; justify-items: center; gap: 4px; width: 100%; padding: 12px 8px; border-radius: 18px; background: #fff7d6; box-shadow: inset 0 0 0 2px #ffcf4d; }
 .st4-rare > img { width: 132px; height: 132px; object-fit: contain; }
@@ -336,8 +339,20 @@
 .st4-got .u4-grid { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .st4-got .u4-btn { width: 100%; margin-top: 4px; }
 .st4-coins { font-size: 18px; }
+/* 荷物に入っていた旅先の写真（アルバムの写真と同じ紙・判子 `story/moment4.css`）。珍品があるときは、珍品より小さく横に並べる */
+.st4-post { display: grid; justify-items: center; gap: 12px; width: 100%; margin: 0; }
+.st4-post .st4-mo-print { width: min(76%, calc(30svh * 1.25)); margin: 8px 0 0; box-sizing: border-box; }
+.st4-post figcaption { display: grid; gap: 1px; }
+.st4-post small { color: var(--u4-main); font-size: 13px; font-weight: 800; }
+.st4-post b { font-size: 16px; font-weight: 900; line-height: 1.35; text-wrap: balance; }
+.st4-got[data-rare] .st4-post { grid-template-columns: 116px minmax(0, 1fr); align-items: center; gap: 18px; text-align: left; }
+.st4-got[data-rare] .st4-post .st4-mo-print { width: 116px; margin: 6px 0 4px; padding: 5px 5px 6px; }
+.st4-got[data-rare] .st4-mo-print::before { width: 48px; height: 15px; top: -7px; }
+.st4-got[data-rare] .st4-mo-stamp { width: 40px; height: 40px; border-width: 2px; outline-offset: -5px; }
+.st4-got[data-rare] .st4-mo-stamp > small { font-size: 8px; }
+.st4-got[data-rare] .st4-mo-stamp > b { font-size: 11px; }
 
-/* 出発した旅（乗り物が右へ走り去る。動きを減らす設定では出さない） */
+/* 出たばかりの旅（乗り物が右へ走り去る。動きを減らす設定では出さない） */
 .st4-trip.is-new .st4-where img { animation: st4-go 1.2s ease-in; }
 @keyframes st4-go {
   0% { transform: translateX(0); }

@@ -22,7 +22,7 @@
  *            物語の先生の一言・ほかの章の会話を借りない手順、HUD とメニューの印
  *  5. close  板の中の操作で手順が進んだら板を閉じるか: 次が思い出の場面・終えた手順が食べる → 閉じる。料理を作り終えた・
  *            手順が替わらない → 閉じない。島の画面の2つの送り口がこれを通し、物語の層が思い出の場面をその場で開く
- *            （旅に出した直後の第2話の場面が、乗り場の板を閉じるまで出なかった）
+ *            （旅に出た直後の第2話の場面が、乗り場の板を閉じるまで出なかった）
  *  6. need   採集の案内は、いま要る食材（手順やレシピが求めるもの。`shortNow`・`needFoods`）のポイントへ導く: 小麦粉が要る
  *            料理の手順では小麦粉の場所へ、はちみつが要る手順でははちみつの場所へ（宿にもっと近いほかの食材の場所があっても）。
  *            要る食材が決まらない手順（第1話の「拾う」）だけ、食材を問わず宿に近いもの。物語の層・島の画面の「いまやること」・
@@ -33,7 +33,7 @@
  *            名所が1つも建っていない島（VS-14）・美食家の撮らない手順は展望台／店のまま。展望台の画面は、撮れる名所が0なら
  *            「のぞく」を押せなくし、布の所へ行く1行を出す（押すと `no-landmark` で断られていた。V-F01-1・G-155）
  *
- *  8. trip   第5話「2つ目の街へ旅に出す」（`k77:trip2city`）で、乗り場で選べる街が1つ（ほかの街はレシピ屋で買って物語を終えると
+ *  8. trip   第5話「2つ目の街へ旅に出る」（`k77:trip2city`）で、乗り場で選べる街が1つ（ほかの街はレシピ屋で買って物語を終えると
  *            行ける。V-C02-2・決定の記録 0092・表4-4 の注）なら、帯・印・「いまやること」・求める施設は乗り場でなくレシピ屋を指し、
  *            レシピ屋の板は買える最初の行き先を選んだ形で開く。買った行き先の物語の途中なら、その物語の次の手順（タカシおじさんと
  *            話す）を指し、そばに着けば決めるボタンを借りる（帯の手順ではない会話として返さない）。**対照: 選べる街が2つになったら
@@ -42,7 +42,7 @@
  *  9. pet    第7話「迎えた子をなでる」（`k77:petCare`）で、迎えた子の物語がまだ終わっておらず家にいないなら、帯・印・「いまやること」は
  *            その子の物語の次の手順（案内鳥と話す）を指す。家に1匹でもいれば、なでる手順のまま（記録 #408）
  *
- *  10. wait  旅の帰り・料理のでき上がり・編集のでき上がりを待つ手順は、帰る・できるまで「待つあいだ、島で拾う」に替わり、残りの時間を言う。
+ *  10. wait  旅の荷物・料理のでき上がり・編集のでき上がりを待つ手順は、届く・できるまで「待つあいだ、島で拾う」に替わり、残りの時間を言う。
  *            帰れば・できれば元の手順に戻り、鍋の合図が残っているあいだ・空いたコンロがある料理の回数の手順は替えない。
  *            台所と乗り場は、待つほかにすることが無いあいだ、押せないボタンでなく「島に戻る」を出す（決定の記録 0115）
  *
@@ -87,8 +87,8 @@ const TS_SRC = { [NOW]: readFileSync(join(GAME, NOW), "utf8"), [SCRIPT]: readFil
 const CONTROLS = [
   /* 手順が名指す料理を見ない（移行者のほったらかしパンが、第3話のパスタより先に選ばれる） */
   ["dish-named", "dish", NOW, "if (named && recipes.some((r) => r.id === named)) return named;", ""],
-  /* 旅の帰り・鍋の合図・空いたコンロを見ない、できたことを島で知らせない（待ちの案内） */
-  ["wait-trip", "wait", NOW, "旅の帰りまで、${left}` } : null;", "旅の帰りまで、${left}` } && null : null;"],
+  /* 旅の荷物・鍋の合図・空いたコンロを見ない、できたことを島で知らせない（待ちの案内） */
+  ["wait-trip", "wait", NOW, "荷物が届くまで、${left}` } : null;", "荷物が届くまで、${left}` } && null : null;"],
   ["wait-call", "wait", NOW, ": r.play.next ? null : seen", ": seen"],
   ["wait-free", "wait", NOW, 'if (st.step !== "k77:cook" && row.some((r) => !r.play)) return null;', ""],
   ["wait-tell", "wait", "Isle4.tsx", "return tell(DISH_UP_LINE4)", "return"],
@@ -148,7 +148,7 @@ const CONTROLS = [
   ["bag-full", "bag", NOW, "return boardStepOf(story)?.board === \"bag\" && !!stamina && stamina.v >= stamina.max;", "return false;"],
   /* 満タンでも、物語の層が決めるボタンで持ち物を開く */
   ["bag-full-unwired", "bag", "Layer4.tsx", "board === null && !full) {", "board === null) {"],
-  /* 次が思い出の場面でも板を閉じない（旅に出した直後の場面が乗り場の板の裏に隠れる） */
+  /* 次が思い出の場面でも板を閉じない（旅に出た直後の場面が乗り場の板の裏に隠れる） */
   ["close-memory", "close", NOW, '  if (kindOf(b.step) === "memory") return true;\n', ""],
   /* 板の部品の送り口（料理・旅の受け取り）が、板を閉じる判断を通さない */
   ["close-layer", "close", "Layer4.tsx", 'kindOf(st.step) !== "memory") return;', 'kindOf(st.step) === "nothing") return;'],
@@ -185,7 +185,7 @@ const CONTROLS = [
   ["trip-asks", "trip", AIM, "const a = to ?? aimOf(st, here, story.done);", "const a = aimOf(st, here, story.done);"],
   /* 物語の層の印が、案内を通さない（乗り場を指したまま） */
   ["trip-layer", "trip", "Layer4.tsx", "            : trip\n              ? tripAim(trip, here, story.done)\n", "            : false\n              ? tripAim(trip, here, story.done)\n"],
-  /* 物語の層の帯が、案内を通さない（帯は「2つ目の街へ旅に出す」のまま） */
+  /* 物語の層の帯が、案内を通さない（帯は「2つ目の街へ旅に出る」のまま） */
   ["trip-band", "trip", "Layer4.tsx", "? { text: tripBand(trip), hint:", "? { text: band0?.text ?? \"\", hint:"],
   /* 物語の続きの会話を、帯の手順ではない会話として返す（帯が「タカシおじさんと話す」なのに、そばで決めるボタンが出ない） */
   ["trip-want", "trip", "Layer4.tsx", "const want = wantOff(storyLed, here, want0) ? null : want0;", "const want = wantOff(story, here, want0) ? null : want0;"],
@@ -636,7 +636,7 @@ function check(m, text) {
     const spotOf = (p) => SPOT[p];
     const recipe = D.placeOf("recipe").at;
     const takashi = m.standOf("takashi");
-    /* 長い回（2026-12-16・版 609dd33c）の止まった形: 第5話（美食家）の「2つ目の街へ旅に出す」。乗り場で選べるのはティラナだけ（スコピエ・ソフィアは影絵） */
+    /* 長い回（2026-12-16・版 609dd33c）の止まった形: 第5話（美食家）の「2つ目の街へ旅に出る」。乗り場で選べるのはティラナだけ（スコピエ・ソフィアは影絵） */
     const at = storyAt("c5g", "k77:trip2city", ["c1", "c2", "c3", "c4"]);
     const one = { cities: [{ id: "tirana", open: true }, { id: "skopje", open: false }, { id: "sofia", open: false }] };
     const two = { cities: [{ id: "tirana", open: true }, { id: "skopje", open: true }, { id: "sofia", open: false }] };
@@ -715,8 +715,8 @@ function check(m, text) {
     const why = (story, v, now = T) => m.withLack(story, v, now, T)?.lack?.why ?? "";
     const trip = storyAt("c4", "k77:receiveTrip", ["c1", "c2", "c3"]);
     const out = (...ends) => ({ travel: { cities: [], trips: ends.map((e) => ({ ready: false, endsAt: T + e })) } });
-    ok("wait", led(trip, out(9 * MIN, 3 * MIN)) === "c4:k77:lack:wait" && /3分/.test(why(trip, out(9 * MIN, 3 * MIN))), "旅が帰るまで、残り時間と「待つあいだ、島で拾う」を出さない");
-    ok("wait", led(trip, out(3 * MIN), T + 3 * MIN) === "c4:k77:receiveTrip", "旅が帰っても、受け取りの手順に戻らない");
+    ok("wait", led(trip, out(9 * MIN, 3 * MIN)) === "c4:k77:lack:wait" && /3分/.test(why(trip, out(9 * MIN, 3 * MIN))), "荷物が届くまで、残り時間と「待つあいだ、島で拾う」を出さない");
+    ok("wait", led(trip, out(3 * MIN), T + 3 * MIN) === "c4:k77:receiveTrip", "荷物が届いても、受け取りの手順に戻らない");
     ok("wait", led(trip, { travel: { cities: [], trips: [] } }) === "c4:k77:receiveTrip", "旅が出ていないのに待たせる");
     const pot = (o) => ({ play: { durMs: 60_000, clock: 20_000, next: null, done: false, ...o } });
     const cook = storyAt("c3", "k77:cook", ["c1", "c2"]);

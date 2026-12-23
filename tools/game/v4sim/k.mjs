@@ -594,7 +594,7 @@ const K = {
     value: [
       { stage: 1, ev: "pick", xp: 50, label: "初めて拾う" },
       { stage: 1, ev: "shake", xp: 50, label: "初めて揺する・掘る" },
-      { stage: 1, ev: "dispatch", xp: 50, label: "初めて旅に出す" },
+      { stage: 1, ev: "dispatch", xp: 50, label: "初めて旅に出る" },
       { stage: 2, ev: "cook", xp: 80, label: "初めて料理を作る（はじめの配りもの）" },
       { stage: 2, ev: "eat", xp: 40, label: "料理を食べる" },
       { stage: 2, ev: "sellShop", xp: 40, label: "売店で売る" },
@@ -604,11 +604,11 @@ const K = {
       { stage: 3, ev: "media1", xp: 40, label: "選んだ趣味を初めて遊ぶ" },
       { stage: 3, ev: "enqueue", xp: 30, label: "素材を編集所に入れる" },
       { stage: 3, ev: "receiveEdit", xp: 40, label: "編集を受け取る" },
-      { stage: 3, ev: "trip2city", xp: 30, label: "2つ目の都市へ旅に出す" },
+      { stage: 3, ev: "trip2city", xp: 30, label: "2つ目の都市へ旅に出る" },
       { stage: 4, ev: "media2", xp: 40, label: "残りの趣味を初めて遊ぶ" },
       { stage: 4, ev: "sellMedia", xp: 30, label: "素材を売店で売る" },
       { stage: 4, ev: "cook2", xp: 30, label: "2つ目のレシピで作る" },
-      { stage: 4, ev: "dispatch2", xp: 30, label: "もう一度旅に出す" },
+      { stage: 4, ev: "dispatch2", xp: 30, label: "もう一度旅に出る" },
       { stage: 5, ev: "adoptPet", xp: 60, label: "ペットを迎える" },
       { stage: 5, ev: "petCare", xp: 40, label: "ペットの世話をする" },
     ],
@@ -675,7 +675,7 @@ const K = {
     bal: ["BAL-42", "BAL-31"],
   },
   "K-83": {
-    what: "はじめての旅が帰るまでの時間（どの乗り物でも。2回目からは K-21）",
+    what: "はじめての旅の荷物が届くまでの時間（どの乗り物でも。2回目からは K-21）",
     value: { min: 3 },  // 分
     how: T,
     by: "運営（決定の記録 0115。2026-12-22）",

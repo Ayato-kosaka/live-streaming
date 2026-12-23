@@ -42,8 +42,8 @@ import "./facility4.css";
 export type PlaceProps4 = {
   view: View4;
   busy: boolean;
-  /** 島の画面の送り口（答えを島に映し、行動への返事を出す） */
-  send: (body: Body4) => Promise<Res4>;
+  /** 島の画面の送り口（答えを島に映し、行動への返事を出す）。`before` は、答えを映す前に見せ終えるもの（乗り場だけが使う） */
+  send: (body: Body4, before?: (r: Res4) => Promise<void> | void) => Promise<Res4>;
   /** 口を直に呼ぶ（クッキングの合図。答えは島の画面に映り、返事も出る） */
   api: { me: () => Promise<Res4>; act: (body: Body4) => Promise<Res4> };
   /** 知らせを1つ出す（断り・レシピを買ったなど、島の画面の返事が拾わないもの） */
@@ -81,10 +81,10 @@ export const whyPlace4 = (why: string, type?: string): string => WHY_PLACE[why] 
  * @param notice 知らせ
  * @return 送る関数（答えを返す）
  */
-export function useAct4(send: (body: Body4) => Promise<Res4>, notice: (n: Notice4) => void) {
+export function useAct4(send: PlaceProps4["send"], notice: (n: Notice4) => void) {
   return useCallback(
-    async (body: Body4): Promise<Res4> => {
-      const r = await send(body);
+    async (body: Body4, before?: (r: Res4) => Promise<void> | void): Promise<Res4> => {
+      const r = await send(body, before);
       if (!r.ok) notice({ text: whyPlace4(r.why, body.type) });
       return r;
     },

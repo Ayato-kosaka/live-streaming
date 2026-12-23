@@ -33,9 +33,9 @@ export const WHY4: Record<string, string> = {
   stamina: "スタミナが足りません。",
   "stamina-guard": "うまくいきませんでした。もう一度押してください。",
   level: "旅歩きのレベルが上がると行けます。",
-  full: "いまは旅に出せる人がいっぱいです。帰った旅を受け取ってからね。",
-  "not-yet": "その旅は、まだ帰っていません。",
-  "no-trip": "その旅は、もう受け取っています。",
+  full: "いまは待てる荷物がいっぱいです。受け取ってから、次の旅に出てね。",
+  "not-yet": "その荷物は、まだ届いていません。",
+  "no-trip": "その荷物は、もう受け取っています。",
   down: "島に届きませんでした。電波の良いところで、もう一度押してください。",
   coins: "コインが足りません。",
   active: "同じ効き目が続いています。",
@@ -73,7 +73,7 @@ export const WHY4: Record<string, string> = {
 const COOK_WHY4 = { "no-play": "そのコンロは空いています。" };
 const PHOTO_WHY4 = { "no-play": "この回は、もう撮り終わっています。もう一度のぞいてみてね。" };
 const DINE_WHY4 = { "no-play": "このお店の問題は、もう終わっています。席を選び直してね。" };
-/** 同じ理由でも、操作によって言い方が変わるもの（`full` は旅では「出せる人がいっぱい」、食べるでは「おなかがいっぱい」） */
+/** 同じ理由でも、操作によって言い方が変わるもの（`full` は旅では「待てる荷物がいっぱい」、食べるでは「おなかがいっぱい」） */
 const WHY_ACT4: Record<string, Record<string, string>> = {
   "cook.show": COOK_WHY4,
   "cook.step": COOK_WHY4,

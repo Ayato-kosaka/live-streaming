@@ -53,14 +53,20 @@ export const NEED_AT: Readonly<Record<string, string>> = {
 };
 
 /**
- * 話す人がいる場所の名前（場所の表の `npc` から引く。子猫は料理通りの奥の店先）。
+ * 場所の表の施設の前に立っていない人の、居場所の名前。案内鳥は物語の行き先としては乗り場の組だが、立っているのは島に降り立つ
+ * 広場の入口（`district.ts` の `GUIDE_AT`）で、「乗り場にいます」と言うと、乗り場へ行ってもいなかった（2026-12-23）
+ */
+const STANDS: Readonly<Partial<Record<Who, string>>> = { bird: "広場の入口", kitten: "料理通りの奥の店先" };
+
+/**
+ * 話す人がいる場所の名前（`STANDS`、無ければ場所の表の `npc` から引く）。
  * @param who 話す人
  * @return 場所の名前（決まらなければ null）
  */
 export function whereOf(who: Who): string | null {
-  if (who === "kitten") return "料理通りの奥の店先";
-  const key = who === "bird" ? "guide" : who;
-  const p = Object.values(PLACES4).find((x) => x.npc && Object.hasOwn(x.npc, key));
+  const own = STANDS[who];
+  if (own) return own;
+  const p = Object.values(PLACES4).find((x) => x.npc && Object.hasOwn(x.npc, who));
   return p ? p.name : null;
 }
 
@@ -141,7 +147,7 @@ export function needsLine(needs: StepNow["needs"], name: (food: string) => strin
  * - 品をそろえる: 要る食材ごとの数と手に入れ方（`needsLine`）
  * - 導入クエストの行動: 行動の場所（食べる・趣味を選ぶはメニューの板）
  * @param st 手順
- * @param opt 食材の名前・いま・終えた章（選ばなかった趣味の場所を決める）・出ている旅が帰る時刻（`now.ts` の `tripBack`）
+ * @param opt 食材の名前・いま・終えた章（選ばなかった趣味の場所を決める）・待っている荷物が届く時刻（`now.ts` の `tripBack`）
  * @return 字（足すことが無ければ null）
  */
 export function hintOf(
@@ -182,7 +188,7 @@ export function hintOf(
       if (st.step === "k77:eat") return "メニューの「持ち物」から";
       /* 待つあいだ: 帯の1行には、残りの時間（`now.ts` の `withLack`）が先に入る。足すと右で切れる（390 の画面）ので、何も足さない */
       if (st.step === "k77:lack:wait") return null;
-      /* 旅が帰るまでは、残り時間（VU-66）。帰ったら、下で乗り場を言う */
+      /* 荷物が届くまでは、残り時間（VU-66）。届いたら、下で乗り場を言う */
       if (st.step === "k77:receiveTrip") {
         const left = waitLeft(opt.back ?? null, opt.now);
         if (left) return `${left}。島で遊んで待てます`;

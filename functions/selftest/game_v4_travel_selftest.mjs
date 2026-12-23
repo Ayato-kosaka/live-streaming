@@ -237,7 +237,7 @@ add("TR-1 都市と乗り物を選んで出し、待って、受け取る。時�
   }
   need(r.s.coins - b.s.coins === got.coins + (r.got.progress?.coins ?? 0), "コインが入らない");
   need(!r.s.trips["trip-1"] && !view(env, r.s, ctx({now: t.endsAt})).trips.length, "受け取った旅が残った");
-  /* はじめての旅（旅に出すをまだしていない人）だけは、どの乗り物でも K-83 の長さで帰る。画面に出す時間も同じ。持ち帰る数と
+  /* はじめての旅（旅に出るをまだしていない人）だけは、どの乗り物でも K-83 の長さで帰る。画面に出す時間も同じ。持ち帰る数と
      コインは変わらず、2回目からは K-21（決定の記録 0115） */
   const first = K["K-83"].min;
   need(first > 0 && first < K["K-21"].walk, `はじめての旅の長さ ${first} 分が、徒歩より短くない`);
@@ -752,7 +752,7 @@ add("XP-3 J-7 の答えが B になっても、K-51 の差し替えだけで、�
 /* ---------------- 行動の数え（導入クエスト・デイリー） ---------------- */
 
 /**
- * 導入クエストの途中（旅に出す手順の手前）の書類。
+ * 導入クエストの途中（旅に出る手順の手前）の書類。
  * @param {object} env 一式
  * @param {object} c 文脈
  * @return {object} 書類
@@ -792,7 +792,7 @@ add("EV-1 出すと dispatch、2度目から dispatch2、2つ目の都市へ初�
   return true;
 });
 
-const STEP3 = "{ \"stage\": 1, \"ev\": \"dispatch\", \"xp\": 50, \"label\": \"初めて旅に出す\" }";
+const STEP3 = "{ \"stage\": 1, \"ev\": \"dispatch\", \"xp\": 50, \"label\": \"初めて旅に出る\" }";
 add("EV-2 J-6 の答えが B になっても、K-77 の差し替えだけで、受け取るだけの手順に替わる", (env) => {
   const e2 = env.with({"game/v4/k.gen": [[STEP3,
     "{ \"stage\": 1, \"ev\": \"receiveTrip\", \"xp\": 50, \"label\": \"旅を受け取る\" }"]]});
@@ -1058,7 +1058,7 @@ add("SIM-2 旅と習熟度の K は試算の写しと同じで、レベルの表
     "end: st.t + v(k, \"K-21\")[len] * 60",
     "if (!st.dex.city.has(tr.city)) { st.dex.city.add(tr.city); gainXp(st, \"travel\", v(k, \"K-55\")); }",
     "gainXp(st, \"travel\", v(k, \"K-26\")[tr.len]);",
-    /* 「もう一度旅に出す」を2本目から数える（EV-1 と同じ読み。表2-9） */
+    /* 「もう一度旅に出る」を2本目から数える（EV-1 と同じ読み。表2-9） */
     "if (again) intro(st, \"dispatch2\");",
   ]) {
     need(SIM_SRC.includes(src), `試算の式が変わった（この見張りの写しを直す）: ${src}`);
@@ -1196,10 +1196,10 @@ const breaks = {
   "ev-take": {why: "受け取っても行動を数えない",
     patches: B("game/v4/parts/travel", "events: [\"receiveTrip\"] };", "events: [] };"),
     red: ["EV-1", "EV-2"]},
-  "ev-d2": {why: "1本目から「もう一度旅に出す」を数える",
+  "ev-d2": {why: "1本目から「もう一度旅に出る」を数える",
     patches: B("game/v4/travel", "if (before > 0)\n        events.push(\"dispatch2\");", "events.push(\"dispatch2\");"),
     red: ["EV-1"]},
-  "st-pay": {why: "旅に出すときにスタミナを使う",
+  "st-pay": {why: "旅に出るときにスタミナを使う",
     patches: {"game/v4/parts/travel": [
       ["type: \"trip.go\",\n    hobby: \"travel\",", "type: \"trip.go\", stamina: \"shake\",\n    hobby: \"travel\","],
       ["const r = (0, travel_1.dispatchTrip)(",

@@ -88,6 +88,7 @@ import { COVER_ISLE, DROP4, GROUND4, court4, shape4 } from "./shape4";
 import { DECK4, EATS4, GATHER4, ISLAND4, PLACES4, districtAt, eatOf4, placeOf, restIntent, restNear, type DistrictId4 } from "./district";
 import { boostLine, boostOf } from "./Boost";
 import Station4 from "./screens/place/Station4";
+import { useDepart } from "./depart/useDepart";
 import Kitchen4 from "./screens/place/Kitchen4";
 import RecipeShop4 from "./screens/place/RecipeShop4";
 import Store4 from "./screens/place/Store4";
@@ -337,13 +338,13 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const follow = useFollow();
   /* 口の欄を受け取った時刻（火にかけた料理のでき上がりは、口の調理の時計とこの時刻から見積もる。`story/now.ts` の `potsAt`） */
   const seenAt = useMemo(() => now4(), [view0]); // eslint-disable-line react-hooks/exhaustive-deps -- 受け取るたびに取り直す
-  /* 帰ってきて受け取っていない旅・できあがって受け取っていない料理の数と、いまの分（下の数え直しが入れる） */
+  /* 届いて受け取っていない旅の荷物・できあがって受け取っていない料理の数と、いまの分（下の数え直しが入れる） */
   const [home, setHome] = useState(0);
   const [dishUp, setDishUp] = useState(0);
   const [minute, setMinute] = useState(0);
   const view = useMemo(() => {
-    /* 物が無くてできない手順は、先にすることに替える（`story/now.ts` の `withLack`。VU-67）。旅と料理は待つと済むので、
-       帰った・できた数が変わったときと、分が替わったとき（帯の「あと7分」）も組み直す */
+    /* 物が無くてできない手順は、先にすることに替える（`story/now.ts` の `withLack`。VU-67）。旅の荷物と料理は待つと済むので、
+       届いた・できた数が変わったときと、分が替わったとき（帯の「あと7分」）も組み直す */
     const story = withLack(withFollow(view0?.story, follow), view0, now4(), seenAt);
     return view0 && story && story !== view0.story ? { ...view0, story } : view0;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- home・dishUp・minute は、時刻が過ぎたことの合図として読む
@@ -383,10 +384,12 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   reloadRef.current = reload;
   /** 操作を1つ送り、答えを映す。`prev` は映す直前のくらし（返事で増えた数を比べる。並んで送った操作の分を二重に数えない） */
   const runAct = useCallback(
-    async (body: Body4): Promise<{ r: Res4; prev: View4 | null }> => {
+    async (body: Body4, before?: (r: Res4) => Promise<void> | void): Promise<{ r: Res4; prev: View4 | null }> => {
       const n = order.start("act");
       const r = await api.act(body);
       const prev = seenView.current;
+      /* 答えを映す前に見せるもの（旅に発つ場面・届いた荷物の板）。答えはもう届いているので、閉じてもやり直しにならない */
+      if (before) await before(r);
       if (r.me && order.act(n)) {
         setView((seenView.current = r.me));
         return { r, prev };
@@ -394,7 +397,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       /* 届いたか分からない・あとから始めた操作をもう映していた: いまのくらしを読み直す */
       if (!r.me) order.miss(n);
       void reloadRef.current();
-      return { r, prev: r.me ?? null };
+      return { r, prev: before ? prev : (r.me ?? null) };
     },
     [api, order],
   );
@@ -494,7 +497,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
   /**
    * 板の中の操作で物語の手順が進み、次の手順がその板の外にあるときは、板を閉じて島に戻す（VU-43・VU-45「物語の手順を
-   * 終えた → 帯が次の手順に替わる」）。旅に出した直後の思い出の場面（第2話）が、乗り場の板を閉じるまで出なかった。
+   * 終えた → 帯が次の手順に替わる」）。旅に出た直後の思い出の場面（第2話）が、乗り場の板を閉じるまで出なかった。
    * 食べ終えた持ち物の板も閉じる（次の「図鑑を開く」の帯と決めるボタンが見える）。判断は `story/now.ts` の `closeAfter`
    */
   const leaveFor = useCallback((prev: View4 | null, r: Res4) => {
@@ -503,7 +506,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   }, []);
 
   const send = useCallback(
-    async (body: Body4): Promise<Res4> => {
+    async (body: Body4, before?: (r: Res4) => Promise<void> | void): Promise<Res4> => {
       if (!signedIn) return { ok: false, why: "signin" };
       const key = flightOf4(body);
       /* 同じ実・同じ名所を、答えの前にもう1回送らない（2回目は断られるだけ） */
@@ -513,7 +516,15 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       const sent = body.type === "story.tip" ? null : beginSend4();
       try {
         const was = viewRef.current;
-        const { r, prev } = await runAct(body);
+        const { r, prev } = await runAct(
+          body,
+          before &&
+            ((a) => {
+              /* 口はもう答えた（「送っています」を残さない） */
+              sent?.();
+              return before(a);
+            }),
+        );
         take(r, storyOp4(body.type));
         reply(prev, r);
         leaveFor(was, r);
@@ -678,6 +689,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const uid = mock ? null : (auth.user?.uid ?? null);
   const selfChar = useSelfChar(uid, auth.me?.channelId ?? auth.user?.channelId, () => realApi(auth.token).character());
   const charId = selfChar.id;
+  /** 旅に発つ場面（乗り場の画面が始める。板が閉じても続くので、ここに置く。決定の記録 0122） */
+  const depart = useDepart(charId);
   const look: Look = useMemo(() => (charId ? { kind: "char", id: charId } : { kind: "ayato" }), [charId]);
   useEffect(() => {
     scene.current?.setLook(figureOf(look));
@@ -1099,18 +1112,18 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
    * 前は `isleActFits`・`onlyPlace` が施設をふさぎ、料理の回数の手順のあいだレシピ屋に入れなかった
    */
   const story = view?.story ?? null;
-  /* 2つ目の街へ旅に出す手順で、行ける街が1つなら、物語の求める施設はレシピ屋（帯・印と同じ。`story/now.ts` の `tripLead`） */
+  /* 2つ目の街へ旅に出る手順で、行ける街が1つなら、物語の求める施設はレシピ屋（帯・印と同じ。`story/now.ts` の `tripLead`） */
   const trip = tripLead(story, view?.travel ?? null);
   /* なでる手順で迎えた子がまだ家にいなければ、その子の物語の続き（帯・印と同じ。`now.ts` の `petLead`） */
   const petSt = petLead(story, view ? petHouseOf(view) : null);
   /* 着せ替えの手順のあいだは、メニューからでも物語からでも、作った料理を選んだ形で開く（持ち物の「手に持つ」と同じ。VU-32・VU-43） */
   const wearFirst = useMemo(() => wearStart(story, holdsOf(view).map((h) => h.key)), [story, view]);
   /*
-   * **帰ってきた旅**（受け取っていない数）。島の上で、帰ってきたことと、乗り場で受け取れることを字で言う。前は物語の手順
-   * （第3話「旅から帰ってきたら、乗り場で受け取る」）のほかに、帰ったことを島の画面で言うところが無く、本番で遊んだ10人中6人に
+   * **届いた旅の荷物**（受け取っていない数）。島の上で、届いたことと、乗り場で受け取れることを字で言う。前は物語の手順
+   * （第3話「旅から帰ってきたら、乗り場で受け取る」）のほかに、届いたことを島の画面で言うところが無く、本番で遊んだ10人中6人に
    * 受け取っていない旅が7件残っていた（2026-12-21。読むだけの道具 `python/admin/game_v4_coop_check.py`）。
-   * 帰る時刻は口を読み直さなくても過ぎるので、15秒ごとに数え直す。増えたとき（島に来たときに帰っていたものを含む）に知らせを1行
-   * 出し、乗り場の前の決めるボタンを「旅の荷物を受け取る」にする（`tripsHome4`）
+   * 届く時刻は口を読み直さなくても過ぎるので、15秒ごとに数え直す。増えたとき（島に来たときに届いていたものを含む）に知らせを1行
+   * 出し、乗り場の前の決めるボタンを「荷物を受け取る」にする（`tripsHome4`）
    */
   const homeSeen = useRef<number | null>(null);
   /** 火にかけた料理も同じ（台所の画面が「できたら知らせるよ」と言って島へ戻す。`Kitchen4.tsx`） */
@@ -1362,7 +1375,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     const a = st1 ? aimOf(st1, { district: district.current, points: v?.gather?.points ?? [], need }, v?.story?.done ?? []) : null;
     /* 撮る手順で撮れる名所が0なら、展望台でなく布をかぶった名所か、名所の物語の続きへ（帯・印と同じ。`now.ts` の `veilLead`） */
     const veil = v?.story ? veilLead(v.story, towerOf(v)) : null;
-    /* 2つ目の街へ旅に出す手順で行ける街が1つなら、乗り場でなくレシピ屋か、買った行き先の物語の続きへ（帯・印と同じ。`now.ts` の `tripLead`） */
+    /* 2つ目の街へ旅に出る手順で行ける街が1つなら、乗り場でなくレシピ屋か、買った行き先の物語の続きへ（帯・印と同じ。`now.ts` の `tripLead`） */
     const trip = v?.story ? tripLead(v.story, v.travel ?? null) : null;
     const to = veil
       ? veilAim(veil, { district: district.current, points: v?.gather?.points ?? [] }, v?.story?.done ?? [])
@@ -1563,7 +1576,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "travel":
         return (
           <Guard name="乗り場" reset={v}>
-            <Station4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
+            <Station4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} depart={depart.start} />
           </Guard>
         );
       case "gourmet":
@@ -1767,6 +1780,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       {studio}
       {sheets && createPortal(sheets, document.body)}
       {notices.node}
+      {depart.node}
       <Sending4 at={own && boardId && !WORLD4.has(boardId) ? "full" : sheet || props.menuOpen ? "over" : "isle"} />
     </div>
   );

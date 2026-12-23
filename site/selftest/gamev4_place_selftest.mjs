@@ -52,7 +52,7 @@ const BREAKS = [
   ["menustudio", "wire", "Isle4.tsx", "const openBoard = useCallback((id: Board4) => {\n", "const openBoard = useCallback((id: Board4) => {\n    if (id === \"bag\") return setSheet({ kind: \"studio\" });\n"],
   ["select", "words", "place/Station4.tsx", "<ul className=\"st4-pick is-ride\"", "<select className=\"st4-pick\"></select><ul className=\"st4-pick is-ride\""],
   ["selectpet", "words", "place/PetHouse4.tsx", '<ul className="u4-grid pt5-dishes">', '<select className="pt5-dishes"></select><ul className="u4-grid pt5-dishes">'],
-  ["inner", "words", "place/Station4.tsx", "旅から帰ってきたら、次の旅に出られます", "旅枠があいたら、次の旅に出られます"],
+  ["inner", "words", "place/Station4.tsx", "荷物が届いたら、次の旅に出られます", "旅枠があいたら、次の旅に出られます"],
   ["eat", "kitchen", "place/Kitchen4.tsx", 'notice({ text: whyPlace4("no-material") });', 'notice({ text: whyPlace4("no-material") }); void act({ type: "dish.eat", key: "d:x" });'],
   ["mediaonly", "sell", "place/Store4.tsx", "sellRows4(view as View4 & SellIn4)", "sellRows4({ shop } as View4 & SellIn4)"],
   ["nopics", "pics", "place/MarketPlace4.tsx", "pics: m.pics", "pics: undefined"],

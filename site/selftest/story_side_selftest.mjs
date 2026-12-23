@@ -220,7 +220,7 @@ function shoot(p, v) {
   return p.act({ type: "photo.finish" });
 }
 
-/** 旅に出す（枠が空くまで待ち、帰っていれば受け取る） */
+/** 旅に出る（枠が空くまで待ち、帰っていれば受け取る） */
 function sendTrip(p, v, city) {
   const t = v.travel;
   if (t.trips.length >= t.slots) return takeTrip(p, v);

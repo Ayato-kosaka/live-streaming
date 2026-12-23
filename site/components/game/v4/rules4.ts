@@ -46,7 +46,7 @@ export const RULES4_CHAPTERS: readonly Rules4Chapter[] = [
   {
     id: "travel",
     title: "旅歩き",
-    claim: "都市と乗り物を選んで出し、帰ったら受け取る。乗り物の段が時間と持ち帰りを決める。",
+    claim: "都市と乗り物を選んで出かけ、届いた荷物を受け取る。乗り物の段が時間と持ち帰りを決める。",
     ks: ["K-21", "K-22", "K-23", "K-24", "K-25", "K-26"],
   },
   {

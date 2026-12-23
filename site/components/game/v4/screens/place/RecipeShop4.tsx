@@ -77,7 +77,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
     }),
   };
   /* 第4話「レシピを買う」の手順なら、買える最初のレシピを選んだ形で開く（一番の操作が「買う」。VU-43。`story/now.ts`）。
-     第5話「2つ目の街へ旅に出す」で行ける街が1つなら、買える最初の行き先を選んだ形で開く（`tripStart`） */
+     第5話「2つ目の街へ旅に出る」で行ける街が1つなら、買える最初の行き先を選んだ形で開く（`tripStart`） */
   const [pick, setPick] = useState<{ kind: Kind; id: string } | null>(() => {
     const id = recipeStart(view.story ?? null, recipes, view.coins);
     const trip = id ? null : tripStart(view.story ?? null, view.travel, rows.trip, view.coins);

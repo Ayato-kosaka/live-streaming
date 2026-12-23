@@ -108,6 +108,24 @@ export function albumOf(story: StoryNow | null): Chapter4[] {
 }
 
 /**
+ * **その街の写真**（旅の荷物を受け取る板に入れる1枚を選ぶもと）。アルバムにもう貼ってある、その街の1枚から選ぶ。物語より先に
+ * 見せないので、あとで開く思い出を先に見せてしまわない。まだ1枚も無い人（前の版で行けるようになった街）には、街に着いた日の場面。
+ * @param story 物語の欄
+ * @param city 街の id
+ * @param name 街の名前（思い出の場所の終わりと比べる）
+ * @return ページ（写真を持つものがあれば、それだけ）
+ */
+export function cityPages(story: StoryNow | null, city: string, name: string): Page4[] {
+  const got = albumOf(story)
+    .flatMap((c) => c.pages)
+    .filter((p) => p.place.endsWith(name));
+  const own = pageOf(`trip:${city}`, `memory:trip:${city}.2`);
+  const all = got.length ? got : own ? [own] : [];
+  const shot = all.filter((p) => p.photo);
+  return shot.length ? shot : all;
+}
+
+/**
  * アルバムに貼った枚数。
  * @param story 物語の欄
  * @return 枚数

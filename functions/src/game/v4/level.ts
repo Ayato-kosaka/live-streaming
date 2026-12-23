@@ -397,7 +397,7 @@ export function introSteps(): readonly IntroStep[] {
 
 /**
  * 趣味を遊んだと数える行動（クッキングの段の終わりの `n:` の条件で数える。V-G01-2）。
- * 旅歩きは「旅に出す」、クッキングは「作れた」、美食家は「入って食べる」、名所写真家は「撮る」、
+ * 旅歩きは「旅に出る」、クッキングは「作れた」、美食家は「入って食べる」、名所写真家は「撮る」、
  * ペットは「世話」（数値の試算 `sim.mjs` の `plays` と同じ行動）
  */
 export const PLAY_EV: Readonly<Record<Hobby4, string>> = {
