@@ -80,7 +80,7 @@ button[data-sending="over"]::after {
 .gi-frame:is([data-talk], [data-view="far"]) .play-side { visibility: hidden; }
 
 /* 島の決めるボタンの答えを待つあいだは、物語の帯をふさがないよう、スタミナの段の下に出す */
-body:has(.play-act[aria-busy="true"]) .sd4 { inset-block-start: calc(134px + env(safe-area-inset-top)); }
+body:has(.play-act[aria-busy="true"]) .sd4 { inset-block-start: calc(174px + env(safe-area-inset-top)); }
 
 /* 画面の上の1行。板の見出しより上に出し、押す所をふさがない */
 .sd4 {
