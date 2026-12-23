@@ -119,6 +119,8 @@ import { useFresh4 } from "./useFresh4";
 import { WALK_ISLAND4, walkMark4, wearOf4, type WearIn4 } from "./walk4";
 import { carryOf } from "@/lib/held";
 
+/** 名所の布を外す見せ場（`scene.ts` の `unveil`）の終わりを待つ上限 */
+const UNVEIL_MAX_MS = 9000;
 /** 帯に1行を出しておく長さ */
 const SAY_MS = 3600;
 /** 島の開き（名所の予定地）を読み直す間 */
@@ -913,11 +915,21 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         const at = plot4(plot, island?.open, veils);
         if (at === "veil") {
           if (!signedIn) return setSheet({ kind: "signin" });
-          /* 布が外れたら、名所の姿を見せて祝う（帯の字だけが替わって、外したのに何も起きなかったように見えた） */
+          /* 布が外れたら、島の中で布が落ちて名所が姿を現すところを見せてから、名前を添えて祝う（前は札が先に開いて、その裏で
+             終わっていた）。描き手が作り直されて終わりを知らせないことがあるので、時間でも祝う */
           void send({ type: "landmark.unveil", landmark: plot }).then((r) => {
             const pl = PLOTS.find((p) => p.id === plot);
             const art = plotArt4(plot);
-            if (r.ok && pl) celebrate({ title: "名所が、姿を見せた！", rows: art ? [{ art, label: <span className="p4-unveil">{pl.name}</span> }] : [] });
+            if (!r.ok || !pl) return;
+            let shown = false;
+            const cheer = () => {
+              if (shown) return;
+              shown = true;
+              celebrate({ title: "名所が、姿を見せた！", rows: art ? [{ art, label: <span className="p4-unveil">{pl.name}</span> }] : [] });
+            };
+            window.setTimeout(cheer, UNVEIL_MAX_MS);
+            if (scene.current) scene.current.unveil(plot, cheer);
+            else cheer();
           });
           return;
         }
@@ -977,7 +989,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
    * （第3話「旅から帰ってきたら、乗り場で受け取る」）のほかに、帰ったことを島の画面で言うところが無く、本番で遊んだ10人中6人に
    * 受け取っていない旅が7件残っていた（2026-12-21。読むだけの道具 `python/admin/game_v4_coop_check.py`）。
    * 帰る時刻は口を読み直さなくても過ぎるので、15秒ごとに数え直す。増えたとき（島に来たときに帰っていたものを含む）に知らせを1行
-   * 出し、乗り場の前の決めるボタンを「帰った旅を受け取る」にする（`tripsHome4`）
+   * 出し、乗り場の前の決めるボタンを「旅の荷物を受け取る」にする（`tripsHome4`）
    */
   const homeSeen = useRef<number | null>(null);
   /** 火にかけた料理も同じ（台所の画面が「できたら知らせるよ」と言って島へ戻す。`Kitchen4.tsx`） */
@@ -1290,6 +1302,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     /* 遊び場の前は、物語の層にも「遊び場の前」と見せる（長く続く手順・画面を開く手順は、遊び場の前では借りない） */
     focus,
     board: sheet?.kind === "board" ? sheet.id : null,
+    covered: props.menuOpen || !!talk || (!!sheet && sheet.kind !== "board"),
     placeOf,
     near: nearTo,
     open: needIn,

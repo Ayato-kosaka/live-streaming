@@ -223,7 +223,7 @@ export default function Layer4(host: StoryHostFace4) {
   /** 案内鳥の1行が出ているか（小さい写真と重ねない） */
   const [tipOn, setTipOn] = useState(false);
   /* 手順を1つ済ませた直後は、その行動の思い出を先に出す（次の会話・次の手順の板は、閉じたあとに出る。VS-4-1） */
-  const { card: moment, chip, done: momentDone } = useMoments(story, near, board, tipOn);
+  const { card: moment, chip, done: momentDone } = useMoments(story, near, board, tipOn, panel !== null || !!host.covered);
   const shown: Panel | null = moment
     ? { kind: "moment", now: moment }
     : (story || panel?.kind === "greet") && near && board === null
@@ -890,7 +890,7 @@ export default function Layer4(host: StoryHostFace4) {
                 ? { text: actOf(pet) ?? "", hint: hintOf(pet, hintOpt) }
                 : story.lack
                   ? /* 物が無くて先にすることを指しているあいだは、足りないものを先に言う（VU-67） */
-                    { text: actOf(story.lack.st) ?? "", hint: `${story.lack.why}。${hintOf(story.lack.st, hintOpt) ?? ""}` }
+                    { text: actOf(story.lack.st) ?? "", hint: [story.lack.why, hintOf(story.lack.st, hintOpt)].filter(Boolean).join("。") }
                   : null;
   const band: (Band & { wait?: boolean; one?: boolean }) | null = !band0 ? null : sub ? { text: sub.text, n: sub.n ?? null, wait: sub.wait, one: sub.one } : band0;
   const plain = band !== null && band === band0;

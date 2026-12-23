@@ -7,8 +7,10 @@
  *   （口の答えが前後して届くと、手順が戻ってまた進んだように見える）
  * - 島の上（近景・板なし）ではすぐ、売店・レシピ屋の板の中では、買った・売ったの返事を見てから出す。ほかの板（料理・旅・撮影…）は
  *   できたものを見る板なので、閉じてから出す
- * - **続けて閉じさせない。** 思い出の場面か1枚を見て閉じてから 30 秒のあいだに次の1枚が来たら、大きく開かず、画面のはしに小さい写真で
+ * - **続けて閉じさせない。** 思い出の場面か1枚を見て閉じてから 30 秒のあいだに次の1枚が来たら、大きく開かず、帯の下に小さい写真で
  *   見せてアルバムへ入れる（押さなくてよい。`Moment4.tsx` の `MomentChip`。決定の記録 0115）。どの1枚も、あとからアルバムで見られる
+ * - **小さい写真は、島だけが見えているときに1回だけ。** 会話・メニュー・板のあいだは待つ。出ている途中で何かが開いたら、見たことにして引っ込め、
+ *   閉じたあとに出し直さない（メニューと話し相手の顔に重なり、閉じると同じ写真がもう一度出ていた）
  * - 中身の束が読めなければ、出さずに進む（物語は止めない）
  */
 
@@ -39,9 +41,10 @@ export type MomentsNow = { card: Shown4 | null; chip: Shown4 | null; done: () =>
  * @param near 近景か
  * @param board 開いている板
  * @param tip 案内鳥の1行（`Tips4.tsx`）が出ているか。小さい写真は、1行が消えてから出す（1行の字に重なるため）
+ * @param covered 会話の板・メニュー・住人との会話などが開いているか（小さい写真は重ねない）
  * @return いま出す1枚（大きい1枚か、小さい写真。無ければどちらも null）と、大きい1枚を済ませる口
  */
-export function useMoments(story: StoryNow | null, near: boolean, board: Board4 | null, tip = false): MomentsNow {
+export function useMoments(story: StoryNow | null, near: boolean, board: Board4 | null, tip = false, covered = false): MomentsNow {
   const [queue, setQueue] = useState<readonly Shown4[]>([]);
   const was = useRef<StoryNow | null>(null);
   const seen = useRef(new Set<string>());
@@ -95,9 +98,15 @@ export function useMoments(story: StoryNow | null, near: boolean, board: Board4 
   const may = head !== null && near && (board === null || (over && late === head.key));
   const fresh = may && way.current.key !== head.key;
   const tiny = fresh ? performance.now() - looked.current < QUIET_MS : way.current.small;
-  /* 小さい写真は、案内鳥の1行が消えるまで出さない（板を開いて引っ込んだ1枚が、戻るときも同じ） */
-  const on = may && !(tiny && tip);
+  /* 小さい写真は、案内鳥の1行が消えて、島だけが見えるまで出さない */
+  const clear = near && board === null && !covered;
+  const on = may && !(tiny && (tip || !clear));
   if (on && fresh) way.current = { key: head.key, small: tiny };
+  /* 出ている途中で何かが開いた: 見たことにして、出し直さない */
+  const cut = head !== null && way.current.key === head.key && way.current.small && !clear;
+  useEffect(() => {
+    if (cut) setQueue((q) => q.slice(1));
+  }, [cut]);
   const small = on && tiny;
   const chipKey = small ? head.key : "";
   useEffect(() => {

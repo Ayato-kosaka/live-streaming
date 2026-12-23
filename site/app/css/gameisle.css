@@ -35,6 +35,9 @@
   width: 100%;
   height: var(--gi-h);
   overflow: hidden;
+  /* 隠した表紙の絵が枠より約22px大きく、hidden のままだと、焦点を移したときに枠の中身ごとずれることがある（右と下に海の色が出た）。
+     clip は送れない（知らないブラウザは上の hidden のまま） */
+  overflow: clip;
   /* 描き手と同じ海の色。絵が届く前・絵の外 */
   background: #3aa8c8;
   -webkit-tap-highlight-color: transparent;
