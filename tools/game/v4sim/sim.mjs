@@ -436,6 +436,7 @@ function initState(k, persona, R) {
     starts: { cook: 0, dine: 0, photo: 0 },
     tripCities: new Set(), lastCity: -1,
     ads: { day: -1, used: 0 },
+    sticky: { day: -1, used: 0 },
     shopCook: { coinsIn: 0, coinsOut: 0 },
     unlockDay: {},
     events: [],
@@ -664,6 +665,25 @@ function enqueue(st) {
   }
   E.maxQueue = Math.max(E.maxQueue, E.queue.length + E.slots.filter(Boolean).length);
   return n;
+}
+
+/**
+ * ショートの提案の付せんの特典（K-73。決定の記録 0111）: 編集所に入っている素材の編集が、いまぜんぶ終わる。
+ * `sticky` の型は、1日 K-73 の回数だけ、閉じる前（その日の素材を全部入れたあと。いちばん得な時機）に貼る。
+ * 空なら貼らない（実装は1回分を取っておき、次に入れた素材に使う）
+ */
+function useSticky(st) {
+  if (!st.persona.sticky) return false;
+  const d = gameDay(st.k, st.t);
+  if (st.sticky.day !== d) st.sticky = { day: d, used: 0 };
+  if (st.sticky.used >= v(st.k, "K-73").perDay || !editBusy(st)) return false;
+  const E = st.edit;
+  E.done = [...(E.done ?? []), ...E.slots.filter(Boolean).map((x) => x.item), ...E.queue];
+  E.slots = E.slots.map(() => null);
+  E.queue = [];
+  E.lastDone = st.t;
+  st.sticky.used++;
+  return true;
 }
 
 function editBusy(st) { return st.edit.queue.length + st.edit.slots.filter(Boolean).length; }
@@ -1055,8 +1075,7 @@ function shopDay(st) {
 }
 
 function sellTo(st, coins, key, hobby) {
-  const s = shopDay(st), cap = v(st.k, "K-57").buybackCapPerDay;
-  if (s.buyback + coins > cap) return false;
+  const s = shopDay(st);
   s.buyback += coins; st.coins += coins; add(st, "in", key, coins);
   if (hobby) st.hobbyCoins[hobby] += coins;
   return true;
@@ -1364,6 +1383,7 @@ export function simulate(k, persona0, seed) {
     receiveTrips(st);
     while (st.open.travel && st.trips.includes(null) && dispatch(st, chooseLen(st, nextGap - st.t)));
     enqueue(st);
+    while (useSticky(st)) { receiveEdits(st); enqueue(st); }
     m.unqueued = st.inv.media.length;
     while (adoptPet(st));
     storyTick(st);

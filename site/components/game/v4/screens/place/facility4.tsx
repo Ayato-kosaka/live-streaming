@@ -42,6 +42,8 @@ export type PlaceProps4 = {
   /** 知らせを1つ出す（断り・レシピを買ったなど、島の画面の返事が拾わないもの） */
   notice: (n: Notice4) => void;
   onBack: () => void;
+  /** 画面を閉じて、行き先への道を引く（行き先の表の id か、飲食店街の `eat:<地区>`。`Isle4.tsx` の `goRoute`） */
+  onRoute?: (to: string) => void;
 };
 
 /** 施設だけの断り（ほかは `why4`） */
@@ -52,8 +54,8 @@ const WHY_PLACE: Record<string, string> = {
   stove: "そのコンロは、まだ使えません。",
   early: "少し早かったみたい。もう一度どうぞ。",
   "not-done": "まだできあがっていません。",
-  owned: "そのレシピは、もう持っています。",
-  story: "そのレシピは、お話の中で手に入ります。",
+  owned: "それは、もう持っています。",
+  story: "それは、お話の中で手に入ります。",
   gone: "その品は、もう売り切れました。",
   "sold-out": "その品は、もう売り切れました。",
   "bad-play": "うまくいきませんでした。もう一度どうぞ。",
@@ -194,7 +196,18 @@ export function PickBar4({ art, name, sub, action, extra }: { art: string | null
  * @param label 読み上げの見出し
  */
 export function Bought4({ rows, label, onStory }: {
-  rows: readonly { id: string; art: string | null; name: string; line: string | null; story?: string; hint?: string | null }[];
+  rows: readonly {
+    id: string;
+    art: string | null;
+    name: string;
+    line: string | null;
+    story?: string;
+    hint?: string | null;
+    /** 札の字（省くと「準備中」） */
+    tag?: string;
+    /** 右のボタン（「物語を見る」の代わり。受け取った料理の「道を出す」） */
+    go?: { word: string; run: () => void };
+  }[];
   label: string;
   /** 「物語を見る」（図鑑。押すと左上の札がその物語の次にすることを出す。VU-66）。無ければボタンを出さない */
   onStory?: (story: string) => void;
@@ -208,12 +221,16 @@ export function Bought4({ rows, label, onStory }: {
           <span className="pl4-pick-t">
             <b>
               {r.name}
-              <span className="pl4-bought-tag">{BOUGHT_WORD}</span>
+              <span className={r.tag ? "pl4-bought-tag is-got" : "pl4-bought-tag"}>{r.tag ?? BOUGHT_WORD}</span>
             </b>
             {r.line ? <span className="pl4-bought-line">つぎは「{r.line}」</span> : null}
             {r.hint ? <span className="pl4-bought-hint">{r.hint}</span> : null}
           </span>
-          {onStory && r.story ? (
+          {r.go ? (
+            <button type="button" className="u4-btn is-sub pl4-bought-go" onClick={r.go.run}>
+              {r.go.word}
+            </button>
+          ) : onStory && r.story ? (
             <button type="button" className="u4-btn is-sub pl4-bought-go" data-story={r.story} onClick={() => onStory(r.story!)}>
               物語を見る
             </button>

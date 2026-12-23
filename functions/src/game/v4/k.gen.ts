@@ -106,8 +106,8 @@ export const K = {
   "K-55": 20,
   /** 料理の売値（材料との差） */
   "K-56": {"factor":1.4},
-  /** 売店の買い取り値・販売値・1日の上限 */
-  "K-57": {"buyback":{"basic":4,"regional":15},"sale":{"basic":16},"mediaDirect":"K-45 × K-46","buybackCapPerDay":1500,"saleCapPerDay":40},
+  /** 売店の買い取り値・販売値 */
+  "K-57": {"buyback":{"basic":4,"regional":15},"sale":{"basic":16},"mediaDirect":"K-45 × K-46"},
   /** 市場の値段の段・口数・手数料・期限 */
   "K-58": {"tiers":[1,1.25,1.5,2,3],"slots":5,"fee":0.1,"expiryHours":72},
   /** 共同クエストの人数の係数 */
@@ -138,8 +138,8 @@ export const K = {
   "K-71": {"starDist":[0.3,0.35,0.25,0.07,0.03],"highPerLevel":0.015},
   /** ペットの満腹の量・減る速さ・ご飯1皿で戻る量と、機嫌が下がる線 */
   "K-72": {"max":100,"lossPerHour":2.5,"perDish":35,"moodLine":30,"growthMult":0.5},
-  /** ショートの提案の付せんの特典（1人1日の件数と、編集を早める分） */
-  "K-73": {"perDay":1,"editMin":30},
+  /** ショートの提案の付せんの特典が付く、1人1日の回数 */
+  "K-73": {"perDay":1},
   /** 島民レベルでのスタミナの上限の増え方 */
   "K-74": {"perLevel":5,"maxBonus":50},
   /** 島の休む場所でのスタミナの戻る速さ */

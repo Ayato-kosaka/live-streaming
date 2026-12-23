@@ -17,7 +17,7 @@ import type { BagItem4 } from "../api4";
 /* ================================================================ メニューのアイコン（VU-6・VU-18） */
 
 /** 画面を開くアイコンの鍵（`site/public/game/ui/menu4/<鍵>.webp`） */
-export type Icon4 = "level" | "daily" | "bag" | "wear" | Hobby4 | "route" | "howto";
+export type Icon4 = "level" | "daily" | "bag" | "wear" | Hobby4 | "album" | "route" | "howto";
 
 /** 画面を開くアイコンの絵 */
 export const iconSrc4 = (k: Icon4): string => `/game/ui/menu4/${k}.webp`;
@@ -39,6 +39,7 @@ export const ICON_GROUND4: Record<Icon4, string> = {
   gourmet: ground(55),
   pet: ground(340),
   photo: ground(150),
+  album: ground(75),
   route: ground(175),
   howto: ground(120),
 };
@@ -126,6 +127,16 @@ export function dailyLook4(type: string, target: string | null): DailyLook4 {
     default:
       return { who: "bird", line: "島のみんなが、頼みごとをしたいって", what: "島のお手伝い", art: "/tip/bird-s.webp" };
   }
+}
+
+/**
+ * 依頼をしに行く所（行き先の表の id。「行き方」のボタンが道を引く）。依頼の型が増えて表に無ければ null（ボタンを出さない）
+ * @param type 依頼の型
+ * @return 行き先
+ */
+export function dailyPlace4(type: string): string | null {
+  const to: Record<string, string> = { gather: "gather", trip: "busstop", cook: "kitchen", dine: "diner", photo: "tower", edit: "edit", pet: "petshop" };
+  return Object.hasOwn(to, type) ? to[type] : null;
 }
 
 /* ================================================================ 品（VU-31・VU-32） */

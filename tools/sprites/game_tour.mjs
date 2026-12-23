@@ -39,7 +39,7 @@
  *   同じ道から中継する**（`route.mjs` の `relayChars`）。住人とほかの人（撮影の台の見本の歩く人。絵は名簿から選んだ視聴者さんの
  *   キャラクター）を、本番と同じ絵で写すため（受入は撮影の台の画面が本番と同じ見た目であることが前提。`docs/island-standards.md` §4）。
  *   中継できなかった絵の人は写さない（代わりの人形・箱型の人形には落とさない）。数は表の「住人とほかの人」の行。
- *   撮った絵は受入の資料（Actions の成果物）にだけ置き、公開の場所に置かない（公開の面に焼く `play_figs.mjs` は `CHAR_RELAY=off`）
+ *   撮った絵は受入の資料（Actions の成果物）にだけ置き、公開の場所に置かない（公開の面に焼く `play_figs.mjs` は、中継先をつながらない番地にして主人公のほかの人を写さない）
  *
  * ## 出すもの（`OUT`。既定は `out/game_tour/`。中身は git に入れない。置き場に `.gitignore` を置く）
  *
@@ -48,7 +48,7 @@
  * - `contact.png`（一覧を1枚で。場面名の字入り。`contact.html` はその元）
  * - `summary.md`（全部の表。Actions の要約に出す）と `pr.md`（PR に貼る5行＋表）
  *
- * 終了コード: 0＝回し切った（撮れなかった場面があっても 0。表に出す）／2＝回せなかった（手元の配りでない・島が1度も起きない・
+ * 終了コード: 0＝回し切った（撮れなかった場面があっても 0。表に出す。トップページの表紙の最初の1枚と描いたあとが違えば 1）／2＝回せなかった（手元の配りでない・島が1度も起きない・
  * 偽の口を起こせない）。受入の道具なので、品質の良し悪しでは赤くしない。
  *
  * ## 守ること
@@ -64,6 +64,7 @@ import { register } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { coverLook } from "./cover_look.mjs";
 import { fromRoot, loadPlaywright, repoRoot } from "./repo.mjs";
 import { offline, relayChars, relayTally, standInTally, RELAY_ORIGIN, STAND_INS } from "./route.mjs";
 
@@ -240,6 +241,20 @@ export const STATES = [
     from: "existing",
     named: true,
     patch: (doc, now) => sideDoc(doc, now, "c5g", "k77:enqueue", { level: "choice", drop: /^[vf]:/ }),
+  },
+  {
+    id: "moment-sell",
+    label: "第4話の「売店で、あまったものを売る」の頭（一歩ごとの思い出・アルバム）",
+    from: "existing",
+    named: true,
+    patch: (doc, now) => sideDoc(doc, now, "c4", "k77:sellShop", { level: "cook" }),
+  },
+  {
+    id: "moment-eat",
+    label: "第3話の「自分の分も食べて、元気をつけよう」の頭（一歩ごとの思い出を閉じた直後の帯）",
+    from: "existing",
+    named: true,
+    patch: (doc, now) => sideDoc(doc, now, "c3", "k77:eat", { level: "cook" }),
   },
   {
     id: "side-coins",
@@ -676,6 +691,8 @@ const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takas
  * | `waitAct <字>` | 決めるボタンにその字が出るまで待つ（住人が通りかかるのを待つ） |
  * | `page <道>` | サイトの面を開く（`/play`） |
  * | `wait <ms>` | 待つ |
+ * | `cover` | トップページの表紙を、まっさらな端末で2回開く。最初の1枚（描き手の束を止めた画）と描いたあとを重ね、違えば失敗（`cover_look.mjs`） |
+ * | `cover-chapter` | 同じ島を出す章の島の面（`/island/<章>`）を、同じ物差しで |
  * | `shot [後ろに付ける名前]` | 画面を撮る |
  * | `sheetShots` | 板を撮る（長ければ下へ送って3枚まで） |
  * | `fullShot` | 面の全体を撮る |
@@ -690,6 +707,12 @@ const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takas
  * 名指し（id か `accept`）したときだけ回す（既定の「全部」の巡回の長さと表を変えない）
  */
 export const SCENES = [
+  /*
+   * トップページの表紙（島に降りる前）。最初の1枚と、描き手が描いたあとを、まっさらな端末で撮って重ねる。食い違えば赤にする
+   * （2026-12-19 から4日間、1枚だけ前の版の島のまま残り、読み込みのあとに島がまるごと替わっていた。巡回は降りたあとしか見ていなかった）
+   */
+  { id: "cover", label: "トップページの表紙（最初の1枚と、描いたあと）", states: ["new"], own: true, do: [["cover"]] },
+  { id: "cover-chapter", label: "章の島の面（最初の1枚と、描いたあと）", states: ["new"], own: true, do: [["cover", "/island/balkans.html"]] },
   { id: "field", label: "フィールド（島に降りた直後）", accept: "②③⑧", fresh: true, do: [["wait", 1500], ["shot"]] },
   { id: "overview", label: "島全体の俯瞰（島をながめる）", accept: "⑧", do: [["far"], ["wait", 1800], ["shot"]] },
   { id: "menu", label: "メニュー（全アイコン）", accept: "①⑧⑨", do: [["menu"], ["wait", 600], ["shot"]] },
@@ -704,6 +727,26 @@ export const SCENES = [
   /* 図鑑はメニューの項目ではなく、各趣味の画面の「図鑑」タブ（VU-16・VU-22）。メニューからクッキングを開いて札を押す。
      初めての人（new）はクッキングがまだ開いていない（タイルは島民レベルの板を開く）ので、続けて遊んでいる人だけ */
   { id: "book", label: "図鑑（クッキングの図鑑タブ）", accept: "⑭", states: ["existing"], do: [["tile", "cook"], ["wait", 800], ["tab", "図鑑"], ["wait", 600], ["shot"]] },
+  /* 一歩ごとの思い出（物語の仕様 VS-4-1）: 売店で1つ売ると、板の上に配信の1枚が出る。続けて押しても、下の品は売れない。貼ったら、
+     メニューの下のアルバムに残っている */
+  {
+    id: "moment-store",
+    label: "売店で売る → 配信の思い出の1枚 → アルバム",
+    accept: "VS-4-1",
+    named: true,
+    states: ["moment-sell"],
+    do: [["board", "store"], ["wait", 1200], ["shot", "01-before"], ["mash"], ["shot", "02-moment"], ["click", ".st4-mo .is-gold"], ["wait", 900], ["shot", "03-after"], ["close"], ["wait", 600], ["tile", "album"], ["wait", 1500], ["shot", "04-album"], ["click", ".st4-al-item"], ["wait", 800], ["shot", "05-one"]],
+  },
+  {
+    /* 元気が出る → 思い出の1枚 → 貼った直後に、帯を1回押して補足の全文が出る（1枚が消えたあとに、押せない層が残らない） */
+    id: "moment-eat",
+    label: "持ち物から食べる → 配信の思い出の1枚 → すぐ帯を押す",
+    accept: "VS-4-1",
+    named: true,
+    states: ["moment-eat"],
+    do: [["tile", "bag"], ["wait", 800], ["click", 'button:has-text("食べる")'], ["waitFor", ".st4-mo"], ["wait", 900], ["shot", "01-moment"], ["click", ".st4-mo .is-gold"], ["click", ".st4-band"], ["waitFor", ".st4-band[data-open]"], ["shot", "02-band"]],
+  },
+  { id: "album", label: "アルバム（物語で済ませた手順の思い出）", accept: "VS-4-1", named: true, states: ["existing", "rich", "new"], do: [["tile", "album"], ["wait", 1800], ["sheetShots"]] },
   { id: "route", label: "行き方", accept: "⑬", do: [["tile", "route"], ["wait", 800], ["sheetShots"]] },
   ...HOBBIES.flatMap((h) => [
     /* 名所写真家は初めての人にはまだ開いていない（受入の⑮「未開放の趣味を押した場面」。押すと Lv0 の趣味の画面が開く。決定の記録 0105） */
@@ -827,7 +870,7 @@ export const SCENES = [
    * 住人との会話。島のボタンはどの手順のあいだも出す（VU-43 の注）。降りた直後は案内鳥のそばで物語の相手と話すボタンが
    * 先に出るので、物語を第2話の「はじめての旅に出す」まで進めてから、住人のそばに立つ。住人は立っている主人公から空けて歩く（scene.ts の `FOLK_GAP_ME`）
    */
-  { id: "npc-folk", label: "住人との会話", states: ["new"], do: [["tutorial", "until:k77:dispatch"], ["seekFolk", "話す"], ["press", "話す"], ["talkOpens"], ["wait", 900], ["shot"]] },
+  { id: "npc-folk", label: "住人との会話", states: ["new"], do: [["tutorial", "until:k77:dispatch"], ["seekFolk", "話す", "wide"], ["press", "話す"], ["talkOpens"], ["wait", 900], ["shot"]] },
   /*
    * 島民レベルが上がったときの祝いの札（`.u4-gain`）。初めての人が第2話の「はじめての旅に出す」を終えると島民レベル 2 に
    * 上がる（受入の巡回の通しのプレイの記録）。物語が進んで置き場の書類が変わるので、いちばん最後に回す。物語を遊ぶ人と同じ押しかたで、その次の手順（第2話の思い出）まで進めて札を撮る
@@ -1121,7 +1164,7 @@ async function loadPw() {
  * `@/…`・拡張子の無い import・JSON は、`gamedef.mjs` と同じ受け口で解く。firebase の2つは、読まれても
  * 使われない（`serve.ts` から先は firebase を読まない）ので、空の写しを渡す。
  */
-async function loadGame() {
+export async function loadGame() {
   const site = pathToFileURL(join(ROOT, "site") + "/").href;
   register(
     "data:text/javascript," +
@@ -1170,7 +1213,7 @@ export async function load(url, ctx, next) {
  * 1つの文脈（端末×状態×撮る回）の口。書類は文脈ごとに別（新規は空、既存は移行した書類）。
  * 乱数の種は呼ばれた順に決めた値（同じ台本なら同じ答え）。
  */
-async function makeServer(G, state) {
+export async function makeServer(G, state) {
   const { db, docs } = G.harness.makeDb();
   const uid = "tour";
   const who = { operator: false, tester: false, open: true };
@@ -1416,8 +1459,19 @@ async function boot(t, { cover = true } = {}) {
   for (let i = 0; i < 40 && t.server.stats.me <= me0; i++) await sleep(250);
   await sleep(1200);
   /* 起きたての近景の倍率を控える（`peek` の倍率の基準。peek のあとの `where().s` は peek の倍率になるので使わない） */
-  const w = (await look(page)).where;
-  if (w?.s && !t.baseS) t.baseS = w.s;
+  if (t.baseS) return;
+  /* 降りるときの寄りが終わるまで待つ（混んだ箱では寄りの途中を控え、遠い倍率のまま会話を撮っていた） */
+  let w = (await look(page)).where;
+  const seen = [w?.s];
+  for (let i = 0, calm = 0; i < 60 && calm < 3; i++) {
+    await sleep(250);
+    const v = (await look(page)).where;
+    calm = v?.s && w?.s && Math.abs(v.s - w.s) < 0.001 ? calm + 1 : 0;
+    w = v;
+    seen.push(v?.s);
+  }
+  if (process.env.SHOW_BASE) console.log("近景の倍率:", seen.map((v) => v?.toFixed?.(2)).join(" "));
+  if (w?.s) t.baseS = w.s;
 }
 
 /** 場面の頭: 板・メニュー・会話を閉じ、近景の大きいカメラに戻す（島の外の面にいたら開き直す） */
@@ -1505,6 +1559,35 @@ async function endTalk(t) {
 }
 
 /** 操作1つ。`t` は撮る回の持ち物（page・server・files・notes・name） */
+/**
+ * 表紙の最初の1枚と、描いたあとを比べる（`cover_look.mjs`）。ログインしていない初めての人として開き、島の開きは本番の答えを使う
+ * （名所が新しく建って、最初の1枚が古くなったことも、ここで分かる）。食い違いは場面の失敗にする（終了コード 1）
+ */
+async function coverScene(t, path = "/index.html") {
+  const { load, readIsle, builtSince } = await import("./gameposter.mjs");
+  const isle = await readIsle();
+  const { was } = await load();
+  const m = await coverLook({
+    open: async () => {
+      const ctx = await newContext(t.browser, t.pw, t.dev, null);
+      await t.server.attach(ctx);
+      await ctx.route(/\/island-api\/game\/island$/, (r) => (isle ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(isle) }) : r.fulfill({ status: 503, body: "{}" })));
+      return ctx;
+    },
+    url: `${ORIGIN}${path}`,
+    dpr: t.dev.dpr,
+    save: (kind, png) => {
+      const file = `${t.name}-${kind}.png`;
+      writeFileSync(join(OUT, file), png);
+      t.files.push(file);
+    },
+  });
+  const since = isle ? await builtSince(isle, was) : [];
+  const bad = [...since.map((id) => `名所 ${id} が、最初の1枚を焼いたあとに建った（消えた）。node tools/sprites/gameposter.mjs で焼き直す`), ...m.bad];
+  t.notes.cover = { diff: Math.round(m.lay.diff * 1000) / 10, swap: Math.round(m.swap.diff * 1000) / 10, swapSeen: m.swap.seen, shift: [m.lay.dx, m.lay.dy], signs: m.first.doors.filter((d) => d.plate).length, isle: isle ? "本番" : "届かない", bad };
+  if (bad.length) throw new Error(`表紙が入れ替わる: ${bad.join("／")}`);
+}
+
 async function op(t, [name0, ...args]) {
   const { page } = t;
   const optional = name0.endsWith("?");
@@ -1513,6 +1596,8 @@ async function op(t, [name0, ...args]) {
     switch (name) {
       case "wait":
         return sleep(Number(args[0]) || 500);
+      case "cover":
+        return coverScene(t, args[0]);
       case "menu": {
         await endTalk(t);
         const s = await look(page);
@@ -1660,6 +1745,47 @@ async function op(t, [name0, ...args]) {
         const s = await look(page);
         if (!s.act || !s.act.includes(args[0])) throw new Missing(`決めるボタンに「${args[0]}」が出ない（出ているのは「${s.act ?? "無し"}」）`);
         await page.click(SEL.act);
+        return;
+      }
+      case "mash": {
+        /* 「1つ売る」を続けて押す指（80 ミリ秒おき）。思い出の1枚が出ても、読む前に閉じず、下の品も続けて売れない */
+        const b = page.locator('button:has-text("1つ売る")').last();
+        const box = await b.boundingBox({ timeout: 8000 }).catch(() => null);
+        if (!box) throw new Missing("「1つ売る」が出ない");
+        const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+        /* 押す間は画面の中の時計で刻む（この道具から1押しずつ送ると、混んだ箱では間が 0.45 秒を超えて「続けて押した指」にならない）。
+           1枚が出る前から押し続け、出てから 1.2 秒まで押す */
+        const r = await page.evaluate(
+          ([px, py]) =>
+            new Promise((done) => {
+              const t0 = performance.now();
+              const o = { sold: 0, more: 0, gap: 0, still: false, shown: false };
+              let born = 0;
+              let last = t0;
+              const id = setInterval(() => {
+                const now = performance.now();
+                const card = document.querySelector(".st4-mo");
+                if (card && !born) born = now;
+                o.gap = Math.max(o.gap, Math.round(now - last));
+                last = now;
+                const b = document.elementFromPoint(px, py)?.closest("button") ?? null;
+                if (b && !b.disabled) {
+                  if (b.textContent.trim() === "1つ売る") o[born ? "more" : "sold"] += 1;
+                  b.click();
+                }
+                if ((born && now - born >= 1200) || now - t0 >= 12_000) {
+                  clearInterval(id);
+                  setTimeout(() => done({ ...o, shown: born > 0, still: !!document.querySelector(".st4-mo:not([data-out] *)") }), 500);
+                }
+              }, 80);
+            }),
+          [x, y],
+        );
+        t.notes.mash = r;
+        if (!r.shown) throw new Missing("売っても、思い出の1枚が出ない");
+        if (r.gap >= 450) throw new Missing(`画面が重くて、押す間が ${r.gap} ミリ秒あいた（続けて押した指にならない）`);
+        if (r.more) throw new Error(`思い出の1枚が出ているあいだに、下の「1つ売る」が ${r.more} 回押せた`);
+        if (!r.still) throw new Error("続けて押した指で、思い出の1枚が読む前に閉じた");
         return;
       }
       case "waitAct": {
@@ -2935,7 +3061,7 @@ async function dailyBoard(t, s) {
       return "品を選ぶ";
     }
   }
-  const gold = left("gold", 2) ? await page.$(`:is(${SEL.sheet}) :is(button.is-gold, button.u4-btn):not(:disabled):not(.pl4-bought-go)`) : null;
+  const gold = left("gold", 2) ? await page.$(`:is(${SEL.sheet}) :is(button.is-gold, button.u4-btn):not(:disabled):not(.pl4-bought-go):not([data-story])`) : null;
   const text = gold ? ((await gold.textContent()) ?? "").trim() : "";
   if (gold) await gold.click().catch(() => {});
   else await op(t, ["close"]).catch(() => {});
@@ -3268,8 +3394,9 @@ async function tutorial(t, goal = "end", floor = undefined) {
       const k = `${at}|${sig}|${s.sheet}`;
       const n = sheetTries.get(k) ?? 0;
       sheetTries.set(k, n + 1);
-      /* 準備中の行の「物語を見る」は追う物語を替える脇のボタン（VU-66）。押すと帯がその物語に向き、通しのプレイの手順の物差しとずれる */
-      const gold = n < 2 ? await page.$(`:is(${SEL.sheet}) :is(button.is-gold, button.u4-btn):not(:disabled):not(.pl4-bought-go)`) : null;
+      /* 準備中の行の「物語を見る」は追う物語を替える脇のボタン（VU-66）。押すと帯がその物語に向き、通しのプレイの手順の物差しとずれる。
+         買った直後の帯の同じボタン（`data-story`。記録 #413）も同じ */
+      const gold = n < 2 ? await page.$(`:is(${SEL.sheet}) :is(button.is-gold, button.u4-btn):not(:disabled):not(.pl4-bought-go):not([data-story])`) : null;
       if (gold) await gold.click().catch(() => {});
       else await op(t, ["close"]);
       await sleep(t.pace ?? 1200);
@@ -3569,9 +3696,9 @@ async function runScenes(browser, pw, G, dev, state, rows) {
   const page = await ctx.newPage();
   const errs = { page: [], console: [], net: 0 };
   watchErrors(page, errs);
-  const t = { page, server, G, files: [], notes: {}, name: "", state };
+  const t = { page, server, G, files: [], notes: {}, name: "", state, browser, pw, dev };
   let booted = false;
-  try {
+  if (scenes.some((s) => !s.own)) try {
     await boot(t);
     booted = true;
   } catch (e) {
@@ -3581,7 +3708,7 @@ async function runScenes(browser, pw, G, dev, state, rows) {
     const name = `${dev.id}-${state.id}-${sc.id}`;
     const row = { kind: "shot", device: dev.id, state: state.id, scene: sc.id, label: sc.label, ok: false, missing: false, files: [], reason: null, jsErrors: 0, consoleErrors: 0, notes: {} };
     rows.push(row);
-    if (!booted) {
+    if (!booted && !sc.own) {
       row.reason = "島が起きない";
       continue;
     }
@@ -3590,7 +3717,7 @@ async function runScenes(browser, pw, G, dev, state, rows) {
     const ms0 = Date.now();
     try {
       if (sc.fresh) await boot(t);
-      else await reset(t);
+      else if (!sc.own) await reset(t);
       for (const o of sc.do) await op(t, o);
       row.ok = t.files.length > 0;
       if (!row.ok) row.reason = "撮る操作が無い";
@@ -3600,10 +3727,10 @@ async function runScenes(browser, pw, G, dev, state, rows) {
         row.reason = e.message;
       } else {
         row.reason = `失敗: ${String(e.message || e).split("\n")[0].slice(0, 140)}`;
-        await shot(t, "error").catch(() => {});
+        if (!sc.own) await shot(t, "error").catch(() => {});
       }
     }
-    const s = await look(page);
+    const s = sc.own ? {} : await look(page);
     row.files = t.files;
     row.notes = { ...t.notes, act: s.act ?? undefined, band: s.band ?? undefined };
     row.jsErrors = errs.page.length - e0.page;
@@ -3856,6 +3983,8 @@ async function textLook(page) {
       const storyRead = story
         ? {
             title: story.getAttribute("aria-label"),
+            /* 一歩ごとの思い出の1枚か、思い出の場面（どちらも題を控える。物語の仕様 VS-4-1） */
+            moment: story.getAttribute("data-moment") ?? (story.querySelector(".st4-mem") ? "memory" : null),
             follow: [...story.querySelectorAll("button[data-follow]")].map((b) => ({ text: tx(b), on: b.getAttribute("aria-pressed") === "true" })),
             choices: [...story.querySelectorAll(".st4-choices button:not(:disabled)")].length,
             gold: [...story.querySelectorAll("button.is-gold:not(:disabled)")].map((b) => tx(b)),
@@ -4054,7 +4183,7 @@ async function textPlay(t, route) {
   if (!R) throw new Missing(`字のプレイの運転「${route}」が無い`);
   const t0 = Date.now();
   const sec = () => Math.round((Date.now() - t0) / 1000);
-  const tp = { route, goalLabel: `${R.label}${SAVE_FROM ? "・控えの続きから" : ""}`, steps: [], stalls: [], cut: [], quests: [], acts: [], reached: false, lastBand: null, exceptions: {} };
+  const tp = { route, goalLabel: `${R.label}${SAVE_FROM ? "・控えの続きから" : ""}`, steps: [], stalls: [], cut: [], quests: [], acts: [], moments: [], reached: false, lastBand: null, exceptions: {} };
   t.notes.textplay = tp;
   const maxMs = TUTORIAL.maxSec * 1000;
   const want = R.want ? { ...R.want, bought: false, story: null, followed: false, taken: false, sent: false, city: null, entered: false, ate: false } : null;
@@ -4239,6 +4368,14 @@ async function textPlay(t, route) {
     }
     /* ---- 2. 物語の板（会話・思い出・押す・一覧） */
     if (s.story) {
+      /* 一歩ごとの思い出・思い出の場面は、初めて出たときに題を控えて1枚撮る（`MOMENT_SHOTS=0` で撮らない） */
+      if (s.story.moment && !tp.moments.some((m) => m.title === s.story.title)) {
+        tp.moments.push({ sec: sec(), key: s.story.moment, title: s.story.title, over: !!s.sheet });
+        if (process.env.MOMENT_SHOTS !== "0") {
+          await sleep(700);
+          await shot(t, `moment-${String(tp.moments.length).padStart(2, "0")}`).catch(() => {});
+        }
+      }
       if (s.story.follow.length) {
         /* 追う物語の一覧（帯を押すと出る）。買った品の名前の行を選ぶ */
         const name = want?.name;
@@ -4691,7 +4828,8 @@ async function textPlay(t, route) {
     }
     /* 補足が切れている: 帯を押して全文を読む（押して読めなければ、読めないまま記録する） */
     if (band.cut && !full.has(key)) {
-      if (tryOnce(`cut|${key}`)) {
+      /* 箱が混んでいると帯の1押しが 3 秒で届かないことがある。3回押しても読めなければ、読めないと記録する */
+      if (tryOnce(`cut|${key}`, 3)) {
         await clickBand();
         const s1 = await textLook(page);
         if (s1.band && !s1.band.cut) full.set(key, s1.band.hint);
@@ -4701,7 +4839,7 @@ async function textPlay(t, route) {
           await page.keyboard.press("Escape");
           await sleep(400);
         }
-        if (!full.has(key)) tp.cut.push(band.hint ?? "");
+        if (!full.has(key) && !tryOnce(`cutleft|${key}`, 2)) tp.cut.push(band.hint ?? "");
         did("帯を押して補足の全文を読む");
         continue;
       }
@@ -4949,6 +5087,12 @@ export function summarize(rows, meta) {
   }
   const fell = rows.filter((r) => r.notes?.fell);
   if (fell.length) L.push(`- **気づいたこと**: 板を閉じただけで表紙（全景）に戻された（${fell.map((r) => `${combos.find((c) => c.key === `${r.device}-${r.state}`)?.label ?? ""} ${r.label}`).join("、")}）`);
+  for (const r of shots.filter((x) => x.notes?.cover)) {
+    const c = r.notes.cover;
+    L.push(
+      `- ${r.label}（${combos.find((x) => x.key === `${r.device}-${r.state}`)?.label}）: ${c.bad.length ? `**最初の1枚と描いたあとが違う** — ${c.bad.join("／")}` : "最初の1枚と描いたあとが同じ島"}（違う升 ${c.diff}%・入れ替わりの途中 ${c.swapSeen ? `${c.swap}%（${c.swapSeen}こま）` : "撮れなかった"}・ずれ ${c.shift.join(", ")}px・名札 ${c.signs}枚・島の開き ${c.isle}）`,
+    );
+  }
   L.push(`- 一覧の1枚: \`contact.png\`。場面ごとの画は \`<端末>-<状態>-<場面>.png\``);
   /* 撮影の道具が作った見え方（本番の崩れと読まないための断り。2026-12-16 の受入の審査が、複製の住人と見本の歩く人を本番の崩れとして採点した） */
   const rl = meta.relay ?? { asked: 0, relayed: 0, failed: 0 };
@@ -5253,6 +5397,10 @@ export async function main() {
   const stuck = tourStalls(rows);
   for (const w of stuck) console.log(`game_tour: チュートリアルが止まった ${w}`);
   if (stuck.length) process.exitCode = 1;
+  /* 表紙が入れ替わったら赤にする（人が全部の画を見比べなくても分かるように） */
+  const swapped = shots.filter((r) => r.scene.startsWith("cover") && !r.ok);
+  for (const r of swapped) console.log(`game_tour: 表紙 ${r.device}（${r.scene}）: ${r.notes?.cover?.bad.join("／") || r.reason}`);
+  if (swapped.length) process.exitCode = 1;
 }
 
 /* 直に起こされたときだけ回す（`game_play.mjs` と自己テストは読むだけ） */

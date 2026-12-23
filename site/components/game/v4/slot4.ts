@@ -47,6 +47,8 @@ export type Board4 =
   | "photo"
   /** ペットの家 */
   | "pet"
+  /** アルバム（世界を残す板。物語の仕様 VS-4-1。`story/Album4.tsx`） */
+  | "album"
   /** 趣味の画面（全画面。VU-20。中身は次の段の `HobbyScreen4`） */
   | HobbyBoard4;
 
@@ -102,6 +104,8 @@ export type WearScreenProps4 = {
    * （歩いているのは自分のキャラクターなのに、着せ替えがあやとの姿、を起こさない。`components/wardrobe/self.ts`）
    */
   self?: string | null;
+  /** 歩く姿がまだ決まっていないか（決まるまで、着せ替えはあやとの姿を見せない） */
+  selfWait?: boolean;
 };
 
 /*

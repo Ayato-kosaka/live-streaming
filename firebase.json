@@ -238,6 +238,32 @@
     ],
     "headers": [
       {
+        "source": "/@(index|about|all|apps|board|cards|design|friends|goods|island|kitchen|legends|me|months|play|privacy|roulette|streams|tip|tokushoho|travel|updates).txt",
+        "headers": [
+          {
+            "key": "Refresh",
+            "value": "0; url=/"
+          },
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex"
+          }
+        ]
+      },
+      {
+        "source": "/@(about|all|apps|board|cards|design|friends|goods|island|kitchen|legends|me|months|play|privacy|roulette|streams|tip|tokushoho|travel|updates)/**/*.txt",
+        "headers": [
+          {
+            "key": "Refresh",
+            "value": "0; url=/"
+          },
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex"
+          }
+        ]
+      },
+      {
         "source": "**",
         "headers": [
           {

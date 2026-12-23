@@ -9,7 +9,7 @@
  *
  *  1. gate   分かれ道の表（`v4/gate4.ts` の `layerOf`）。目印が無い・`v3` のあいだ、テスターではない人と
  *            ログインしていない人はいまの版・運営とテスターは Ver.4。目印が `v4` なら全員 Ver.4、戻すと戻る。
- *            最初の1枚（`?poster=`）はいつもいまの版。答えが分からないあいだは、この端末で前に決めた方
+ *            見本の口はいつもいまの版。答えが分からないあいだは、この端末で前に決めた方
  *            （前に決めたことが無ければいまの版）。口の答えは、口の関所の表（`functions/src/game/v4/serve.ts` の
  *            `routeOf`・`docs/island-api.md`）どおりに組んで渡す。口の側の関所は `functions/selftest/` の見張りが見る
  *  2. wire   島の枠（`GameLive.tsx`）は分かれ道（`PlayPick.tsx`）だけを取りにいき、Ver.4 の島（`v4/Isle4.tsx`）は
@@ -64,15 +64,17 @@ function stop(why) {
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
 const CONTROLS = [
   ["closedv4", "gate", "gate4.ts", 'closed: "v3"', 'closed: "v4"'],
-  ["poster", "gate", "gate4.ts", '  if (i.poster) return "v3";\n', ""],
+  ["mock", "gate", "gate4.ts", '  if (i.mock) return "v3";\n', ""],
+  ["guessold", "gate", "gate4.ts", "return hint ?? COVER_LAYER;", 'return hint ?? "v3";'],
+  ["signinold", "gate", "gate4.ts", 'closed: "v3" }', 'closed: "v3", signin: "v3" }'],
   ["hintfirst", "gate", "gate4.ts", "  const known = knownOf(i);\n  if (known) return known;\n", ""],
   ["waitall", "gate", "gate4.ts", "  return i.probe === null;\n", "  return true;\n"],
   ["guestfirst", "gate", "gate4.ts", "return i.open === null && !i.openMiss;", "return false;"],
   ["guestforever", "gate", "gate4.ts", "return i.open === null && !i.openMiss;", "return i.open === null;"],
   ["nowait", "wire", "PlayPick.tsx", "  if (waitOf(gate)) return null;\n", ""],
-  ["eager", "wire", "PlayPick.tsx", 'const Isle4 = dynamic(() => retryImport(() => import("./v4/Isle4")), { ssr: false });', 'import Isle4 from "./v4/Isle4";'],
+  ["eager", "wire", "PlayPick.tsx", 'const Isle4 = dynamic(() => import("./v4/Isle4"), { ssr: false });', 'import Isle4 from "./v4/Isle4";'],
   ["ungate", "wire", "PlayPick.tsx", 'if (layerOf(gate) === "v4") return <Isle4', "if (gate) return <Isle4"],
-  ["bypass", "wire", "GameLive.tsx", 'retryImport(() => import("./PlayPick")', 'retryImport(() => import("./PlayLayer")'],
+  ["bypass", "wire", "GameLive.tsx", 'dynamic(() => import("./PlayPick")', 'dynamic(() => import("./PlayLayer")'],
   ["unwrap", "guard", "Isle4.tsx",
     '          <Guard name="市場" reset={v}>\n            <MarketPlace4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />\n          </Guard>\n',
     "            <MarketPlace4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />\n"],
@@ -145,14 +147,14 @@ function answerOf(mode, who) {
 /** 誰でも読む島の開きの `v4`（`functions/src/game/http.ts`。目印が `v4` のときだけ true） */
 const openOf = (mode) => mode === "v4";
 
-function gateLeg({ layerOf, knownOf, waitOf }) {
+function gateLeg({ layerOf, knownOf, waitOf, COVER_LAYER }) {
   const bad = [];
   const want = (label, got, exp) => {
     if (got !== exp) bad.push(`${label}: ${got}（${exp} のはず）`);
   };
-  const run = (mode, who, hint = null, poster = false) => {
+  const run = (mode, who, hint = null, mock = false) => {
     const signedIn = who !== "out";
-    return layerOf({ poster, signedIn, probe: signedIn ? answerOf(mode, who) : null, open: signedIn ? null : openOf(mode), hint });
+    return layerOf({ mock, signedIn, probe: signedIn ? answerOf(mode, who) : null, open: signedIn ? null : openOf(mode), hint });
   };
   /* 目印の前（無い・v3）: テスターではない人とログインしていない人は、いまの版。前に Ver.4 を描いた端末でも */
   for (const mode of [null, "v3"]) {
@@ -168,25 +170,27 @@ function gateLeg({ layerOf, knownOf, waitOf }) {
   /* 戻すと戻る（v4 を描いた端末の印が残っていても） */
   want("目印を v3 に戻したテスターではない人", run("v3", "viewer", "v4"), "v3");
   want("目印を v3 に戻したログインしていない人", run("v3", "out", "v4"), "v3");
-  /* 最初の1枚はいつもいまの版 */
-  for (const mode of [null, "v4"]) for (const who of ["viewer", "out", "operator"]) want(`最初の1枚（${mode}・${who}）`, run(mode, who, "v4", true), "v3");
-  /* 答えが分からないあいだ（ログインの途中・届かない・保守中）は、端末の印。印が無ければいまの版 */
-  want("ログインの途中・印なし", layerOf({ poster: false, signedIn: undefined, probe: null, open: null, hint: null }), "v3");
-  want("ログインの途中・印 v4", layerOf({ poster: false, signedIn: undefined, probe: null, open: null, hint: "v4" }), "v4");
+  /* 見本の口はいつもいまの版 */
+  for (const mode of [null, "v4"]) for (const who of ["viewer", "out", "operator"]) want(`見本の口（${mode}・${who}）`, run(mode, who, "v4", true), "v3");
+  /* 答えが分からないあいだ（ログインの途中・届かない・保守中）は、端末の印。印が無ければ、表紙の止まった1枚に焼いてある島
+     （`COVER_LAYER`。違う島を描くと、表紙の1枚と入れ替わって見える。2026-12-23） */
+  want("ログインの途中・印なし", layerOf({ signedIn: undefined, probe: null, open: null, hint: null }), COVER_LAYER);
+  want("ログインの途中・印 v4", layerOf({ signedIn: undefined, probe: null, open: null, hint: "v4" }), "v4");
   for (const why of ["down", "maintenance", "limit"]) {
-    want(`${why}・印なし`, layerOf({ poster: false, signedIn: true, probe: why, open: null, hint: null }), "v3");
-    want(`${why}・印 v4`, layerOf({ poster: false, signedIn: true, probe: why, open: null, hint: "v4" }), "v4");
+    want(`${why}・印なし`, layerOf({ signedIn: true, probe: why, open: null, hint: null }), COVER_LAYER);
+    want(`${why}・印 v4`, layerOf({ signedIn: true, probe: why, open: null, hint: "v4" }), "v4");
   }
-  want("島の開きをまだ読んでいない・印なし", layerOf({ poster: false, signedIn: false, probe: null, open: null, hint: null }), "v3");
-  /* ログインが切れた（signin）は、ログインしていない人と同じくいまの版 */
-  want("ログインが切れた", layerOf({ poster: false, signedIn: true, probe: "signin", open: null, hint: "v4" }), "v3");
+  want("島の開きが届かない・印なし", layerOf({ signedIn: false, probe: null, open: null, openMiss: true, hint: null }), COVER_LAYER);
+  /* ログインが切れた（signin）は、目印を言い当てない（前に決めた方。無ければ表紙の1枚の島） */
+  for (const hint of ["v4", null]) want(`ログインが切れた（印 ${hint}）`, layerOf({ signedIn: true, probe: "signin", open: null, hint }), "v4");
+  want("ログインが切れたときは印を書かない", knownOf({ signedIn: true, probe: "signin", open: null, hint: null }), null);
   /* 端末に残す印は、目印を言い当てたときだけ */
-  want("保守中は印を書かない", knownOf({ poster: false, signedIn: true, probe: "maintenance", open: null, hint: null }), null);
-  want("最初の1枚は印を書かない", knownOf({ poster: true, signedIn: true, probe: "ok", open: null, hint: null }), null);
+  want("保守中は印を書かない", knownOf({ signedIn: true, probe: "maintenance", open: null, hint: null }), null);
+  want("見本の口は印を書かない", knownOf({ mock: true, signedIn: true, probe: "ok", open: null, hint: null }), null);
   /* 前に決めたことの無い端末で答えを待つあいだは、どちらも描かない（いまの版を一瞬写さない）。
-     答えが返ったら待たない（届かない・保守中でも。いまの版へ落ちる）。印のある端末・最初の1枚は待たない */
+     答えが返ったら待たない（届かない・保守中でも。表紙の1枚の島へ落ちる）。印のある端末・見本の口は待たない */
   if (typeof waitOf !== "function") return "待つかを決める関数（waitOf）が無い";
-  const w = (signedIn, probe, hint, poster = false) => waitOf({ poster, signedIn, probe, open: null, hint });
+  const w = (signedIn, probe, hint, mock = false) => waitOf({ mock, signedIn, probe, open: null, hint });
   want("答え待ち・印なしは待つ", w(true, null, null), true);
   want("ログインの途中・印なしは待つ", w(undefined, null, null), true);
   want("答え待ち・印 v4 は待たない", w(true, null, "v4"), false);
@@ -194,13 +198,13 @@ function gateLeg({ layerOf, knownOf, waitOf }) {
   for (const why of ["ok", "closed", "down", "maintenance", "limit", "signin"]) want(`答え ${why}・印なしは待たない`, w(true, why, null), false);
   /* ログインしていない人は、島の開きの答えを待つ（待たずにいまの版を作ると、Ver.4 の島と2つ作る。#410）。答えが返った・
      届かなかったら待たない */
-  const g = (open, hint, openMiss = false) => waitOf({ poster: false, signedIn: false, probe: null, open, openMiss, hint });
+  const g = (open, hint, openMiss = false) => waitOf({ signedIn: false, probe: null, open, openMiss, hint });
   want("ログインしていない人・開きの答え待ち・印なしは待つ", g(null, null), true);
   want("ログインしていない人・印 v4 は待たない", g(null, "v4"), false);
   want("ログインしていない人・開きが v4 なら待たない", g(true, null), false);
   want("ログインしていない人・開きが v4 でなければ待たない", g(false, null), false);
   want("ログインしていない人・開きが届かなければ待たない", g(null, null, true), false);
-  want("最初の1枚は待たない", w(true, null, null, true), false);
+  want("見本の口は待たない", w(true, null, null, true), false);
   return bad.length ? bad.slice(0, 4).join(" / ") : true;
 }
 
@@ -209,10 +213,10 @@ function gateLeg({ layerOf, knownOf, waitOf }) {
 function wireLeg(src) {
   const live = src["GameLive.tsx"];
   const pick = src["PlayPick.tsx"];
-  if (!/dynamic\(\(\) => (?:retryImport\(\(\) => )?import\("\.\/PlayPick"\)/.test(live)) return "島の枠が分かれ道を取りにいかない";
+  if (!/dynamic\(\(\) => import\("\.\/PlayPick"\)/.test(live)) return "島の枠が分かれ道を取りにいかない";
   if (/from "\.\/PlayLayer"|import\("\.\/PlayLayer"\)/.test(live.replace(/import type[^;]+;/g, ""))) return "島の枠が、いまの版の層を直に取りにいく";
   if (/from "\.\/v4\/Isle4"/.test(pick)) return "分かれ道が Ver.4 の島を束に入れている（後から取りにいかない）";
-  if (!/const Isle4 = dynamic\(\(\) => (?:retryImport\(\(\) => )?import\("\.\/v4\/Isle4"\)/.test(pick)) return "分かれ道が Ver.4 の島を後から取りにいかない";
+  if (!/const Isle4 = dynamic\(\(\) => import\("\.\/v4\/Isle4"\)/.test(pick)) return "分かれ道が Ver.4 の島を後から取りにいかない";
   const uses = [...pick.matchAll(/<Isle4\b/g)];
   if (uses.length !== 1) return `Ver.4 の島を描く所が ${uses.length} か所`;
   const line = pick.slice(pick.lastIndexOf("\n", uses[0].index), uses[0].index);
@@ -223,7 +227,7 @@ function wireLeg(src) {
   /* 描き手の Ver.4 の口は、Ver.4 の島だけが使う */
   const layer = src["PlayLayer.tsx"];
   if (/\bv4:|setSpots\(/.test(layer)) return "いまの版の層が、描き手の Ver.4 の口を使う";
-  if (!src["Isle4.tsx"].includes("v4: { drop: DROP }") || !/setSpots\(spots\)/.test(src["Isle4.tsx"])) return "Ver.4 の島が描き手の Ver.4 の口を使っていない";
+  if (!src["Isle4.tsx"].includes("v4: { drop: DROP4, ground: GROUND4, shown: COVER_ART.built }") || !/setSpots\(spots\)/.test(src["Isle4.tsx"])) return "Ver.4 の島が描き手の Ver.4 の口を使っていない";
   const scene = src["scene.ts"];
   if (!/const dropSpot = new Set\(opts\.v4\?\.drop \?\? \[\]\);/.test(scene) || !/let extra: ExtraSpot\[\] = \[\];/.test(scene)) {
     return "描き手の Ver.4 の口が、渡されないときに空で始まらない（いまの島が変わる）";

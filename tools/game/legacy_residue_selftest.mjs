@@ -108,8 +108,8 @@ const DRILLS = [
   ["コメントの中の旧版の字と import は数えない",
     {overlay: plus(`${V4}/Isle4.tsx`, '/* 野鳥冒険・かまど */ // import X from "./CookBench"; "vet-clinic"')}, null],
   ["検証用の画面どうしの import は数えない", {overlay: plus(`${V4}/ProtoBench.tsx`, 'import X from "./CookBench";')}, null],
-  ["遊び方の面の図（/play/fig/）と、道しるべの札の絵は数えない",
-    {overlay: plus("site/app/play/page.tsx", 'export const F = <img src="/play/fig/hero.webp" alt="" />;\nexport const T = <img className="tile-icon" src="/sprites/signpost.webp" alt="" />;')}, null],
+  ["遊び方の面の写し（/play/fig/）・挿し絵（/play/art/）・メニューのアイコンと、道しるべの札の絵は数えない",
+    {overlay: plus("site/app/play/page.tsx", 'export const F = <img src="/play/fig/start.webp" alt="" />;\nexport const A = <img src="/play/art/cover.webp" alt="" />;\nexport const M = <img src="/game/ui/menu4/walk-128.webp" alt="" />;\nexport const T = <img className="tile-icon" src="/sprites/signpost.webp" alt="" />;')}, null],
 ];
 
 console.log("\n# 対照: 1行足した写しで数え直すと、狙った区分だけが動く");

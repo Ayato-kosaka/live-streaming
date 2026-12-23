@@ -24,6 +24,7 @@ import {CHAPTER_ITEMS4, CITIES4} from "./content4";
 import {RECIPES4, recipePrice4, shelf} from "./cook";
 import {
   RARITY4,
+  STREETS4,
   gourmetLevel,
   servable,
   streetOf,
@@ -151,9 +152,25 @@ export function dishWhere4(s: Life4, row: DishRow4, lv: number): DishWhere4 {
 /** 料理の在りか（`dishWhere4`） */
 export type DishWhere4 = "done" | "story" | "chapter" | "shelf" | "later";
 
-/** 美食家の棚の1つ（`photo` は料理の写真。画面の絵はこれを使う） */
+/**
+ * 美食家の棚の1つ（`photo` は料理の写真。画面の絵はこれを使う。`street` はその料理の出る飲食店街の名前。
+ * 買う前と買った直後に「どこの店で食べられるか」を出す）
+ */
 export type DishShelf4 = {id: string; name: string; city: string;
-  rarity: Rarity4; level: number; price: number; photo: string};
+  rarity: Rarity4; level: number; price: number; photo: string;
+  street: string};
+
+/** 買って、まだ受け取っていない料理1つ */
+export type DishBought4 = {id: string; name: string; photo: string;
+  street: string};
+
+/**
+ * 飲食店街の名前（表に無ければ空の字）。
+ * @param {string} id 飲食店街
+ * @return {string} 名前
+ */
+const streetName4 = (id: string): string =>
+  STREETS4.find((x) => x.id === id)?.name ?? "";
 
 /**
  * **美食家の棚**（あやとが配信で食べた料理。並ぶ幅は美食家の習熟度 K-37 の `unlockLv`。V-C04-4・V-C04-7）。
@@ -164,22 +181,25 @@ export type DishShelf4 = {id: string; name: string; city: string;
 export function dishShelf4(s: Life4): DishShelf4[] {
   const lv = gourmetLevel(s);
   return dishTable4().filter((row) => dishWhere4(s, row, lv) === "shelf")
-    .map(({d, rarity, level, price}) => ({id: d.id, name: d.name,
-      city: d.city, rarity, level, price, photo: d.photo}));
+    .map(({d, rarity, level, price, street}) => ({id: d.id, name: d.name,
+      city: d.city, rarity, level, price, photo: d.photo,
+      street: streetName4(street)}));
 }
 
 /**
  * **買って、まだ受け取っていない料理**（レシピ屋の「準備中」の行の名前と絵。VU-61 の注）。
  * @param {Life4} s 書類
- * @return {{id: string, name: string, photo: string}[]} 買った順
+ * @return {DishBought4[]} 買った順
  */
-export function dishBought4(s: Life4):
-  {id: string; name: string; photo: string}[] {
-  const out: {id: string; name: string; photo: string}[] = [];
+export function dishBought4(s: Life4): DishBought4[] {
+  const out: DishBought4[] = [];
   for (const story of startedItems4(s)) {
     if (!story.startsWith("dish:") || itemDone4(s, story)) continue;
     const d = QUIZ_DISHES4.find((x) => `dish:${x.id}` === story);
-    if (d) out.push({id: d.id, name: d.name, photo: d.photo});
+    if (d) {
+      out.push({id: d.id, name: d.name, photo: d.photo,
+        street: streetName4(streetOf(d)?.id ?? "")});
+    }
   }
   return out;
 }
@@ -291,7 +311,7 @@ export type ShelfView4 = {
   travel: TripShelf4[];
   gourmet: DishShelf4[];
   /** 買って、まだ受け取っていない料理（名前と絵。準備中の行） */
-  gourmetBought: {id: string; name: string; photo: string}[];
+  gourmetBought: DishBought4[];
 };
 
 /**

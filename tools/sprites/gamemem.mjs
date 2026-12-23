@@ -6,9 +6,10 @@
  *   RUNS=3 OUT=/tmp/gm.json BUDGET=tools/sprites/gamemem_budget.json node tools/sprites/gamemem.mjs
  *   BREAK=1 BUDGET=tools/sprites/gamemem_budget.json ...                                       # 対照: わざと 4096×4096 を2枚足して、赤くなるか
  *   CRASHED=1 ...                                                                              # 前の歩く画面が落ちた端末（軽くする段 1 で歩けるか）
- *   CRASHED=3 ...                                                                              # 3回続けて落ちた端末（歩く画面を作らず、表紙のままか）
+ *   CRASHED=3 ...                                                                              # 3回続けて落ちた端末（WebGL を使わない段 3 で歩けるか）
+ *   TIER=2 ...                                                                                 # 段を決め打ちして測る（手元の配りだけ。既定は 0 ＝ いちばん重い段）
  *
- * 終了コード: 0＝予算の内（BUDGET が無ければ測れたら 0）/ 1＝予算を超えた・歩けなかった（`CRASHED=3` は表紙のままでなかった）/
+ * 終了コード: 0＝予算の内（BUDGET が無ければ測れたら 0）/ 1＝予算を超えた・歩けなかった/
  * 2＝測れなかった（島が出ない・ブラウザが無い）
  *
  * ## なぜ要るか（2026-12-11）
@@ -30,10 +31,11 @@
  * | heap | JS のヒープ（使っている分） | CDP `Performance.getMetrics` の `JSHeapUsedSize` を 200ms ごと |
  * | tex | 描き手の内部の絵（GPU の置き場）の、生きている合計 | WebGL の `texImage2D`／`texStorage2D`／`generateMipmap`／`deleteTexture` を横で数える（幅×高さ×4、ミップマップは 4/3） |
  * | canvas | 生きているキャンバスの画素の合計 | `getContext` を呼んだキャンバスの 幅×高さ×4。幅・高さを替えたらその場で、捨てられたら（GC）引く |
- * | decoded | 絵を開いた大きさの合計（累積） | `drawImage`・`texImage2D` に渡された絵の 自然な幅×高さ×4（同じ絵の要素は1回） |
+ * | decoded | 絵を開いた大きさの合計（累積） | `drawImage`・`texImage2D` に渡された絵の 自然な幅×高さ×4（同じ絵の要素は1回。`ImageBitmap` は閉じたら引く） |
  * | rss / gpu | 描くプロセス・GPU プロセスの記憶の山 | `/proc/<pid>/status` の `VmHWM`（Linux の上だけ。CI の GPU はソフトなので絵の置き場はここに載る） |
  * | bytes | 取りにいったバイト数 | CDP `Network.loadingFinished` の `encodedDataLength` |
  * | long | 長い仕事（50ms 超）の最長と合計 | `PerformanceObserver` の longtask |
+ * | frame | 近景で歩いているあいだの、画面の書き換えの間（中央・95%） | `requestAnimationFrame` の呼ばれる間。**描くのが重いと、これが伸びる** |
  *
  * **測る仕掛けが測るものを変えない**（`docs/island-standards.md` §23.11）: 横で数えるだけで、絵もキャンバスも握らない
  * （キャンバスは `WeakRef`、捨てたかは `FinalizationRegistry` で知る）。
@@ -48,8 +50,13 @@
  * ## 落ちない逃げ道（`site/components/game/guard.ts`・決定の記録 0076）
  *
  * `CRASHED=n` は、ページを開く前に「前の歩く画面が落ちた」印（`gi-walk-run`）と、段 n−1 を置く。描き手はそれを読んで
- * 段 n で始める。段 1・2 は軽くして歩けること、段 3 は歩く画面を作らず、表紙（止まった島と入口の札）のままで、
- * 「島を歩く」が出ていないことを見る。
+ * 段 n で始める。**どの段でも歩けること**を見る（段 3 は WebGL を使わず、ふつうのキャンバスに描く。決定の記録 0108。
+ * 前の段 3 は歩く画面を作らなかった）。
+ *
+ * ## 段（`site/components/game/tier.ts`）
+ *
+ * 遊びながらの上げ下げが測りの途中で起きると、回ごとに違うものを測る。手元の配りでは段を決め打ちする（`?tier=`。既定は
+ * いちばん重い 0）。予算は段ごと（`gamemem_budget.json` の `tiers`。0 は `limits`）。測った段は枠の `data-tier` で読む
  */
 import { greetDone } from "./greet4.mjs";
 import { chromium } from "playwright-core";
@@ -77,6 +84,8 @@ const PATH = process.env.PAGE || "/";
 const BREAK = process.env.BREAK === "1";
 /** 前の歩く画面が何回続けて落ちた端末として開くか（`guard.ts` の段。0 はふつう） */
 const CRASHED = Math.max(0, Math.min(3, Number(process.env.CRASHED || 0)));
+/** 段の決め打ち（手元の配りだけ。落ちた端末として開くときは、印で決まる段のまま） */
+const TIER = !LOCAL || CRASHED ? null : Math.max(0, Math.min(3, Number(process.env.TIER || 0)));
 /** 歩けたとする向きの数（4 方向のうち） */
 const WALK_MIN = 2;
 
@@ -153,7 +162,7 @@ const INIT = () => {
     });
   }
   /* ---- 絵を開いた大きさ（drawImage・texImage2D に渡された絵。同じ要素は1回） ---- */
-  const opened = new WeakSet();
+  const opened = new WeakMap();
   const open = (src) => {
     if (!src || typeof src !== "object" || opened.has(src)) return;
     let wd = 0;
@@ -168,8 +177,8 @@ const INIT = () => {
       ht = src.height;
       name = "ImageBitmap";
     } else return;
-    opened.add(src);
     const b = wd * ht * 4;
+    opened.set(src, b);
     g.decoded += b;
     g.decodedN++;
     g.top.push([b, `${name} ${wd}x${ht}`]);
@@ -177,6 +186,15 @@ const INIT = () => {
     g.top.length = Math.min(g.top.length, 400);
     bump();
   };
+  /* 送ったあとに閉じた絵（地面の板）は、画素をその場で返しているので引く */
+  if (typeof ImageBitmap !== "undefined") {
+    const cl = ImageBitmap.prototype.close;
+    ImageBitmap.prototype.close = function () {
+      g.decoded -= opened.get(this) || 0;
+      opened.delete(this);
+      return cl.call(this);
+    };
+  }
   const di = CanvasRenderingContext2D.prototype.drawImage;
   CanvasRenderingContext2D.prototype.drawImage = function (src, ...rest) {
     open(src);
@@ -289,6 +307,15 @@ const INIT = () => {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 4096, 4096, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     w.__gmHold = [c, gc2, gl, t];
   };
+  /* 画面の書き換えの間（近景で歩いているあいだだけ数える） */
+  g.fr = [];
+  let lastF = 0;
+  const beat = (t) => {
+    if (g.phase === "walk" && g.pressing && lastF) g.fr.push(Math.round((t - lastF) * 10) / 10);
+    lastF = t;
+    requestAnimationFrame(beat);
+  };
+  requestAnimationFrame(beat);
   try {
     new PerformanceObserver((l) => {
       for (const e of l.getEntries()) g.lt.push([g.phase, Math.round(e.duration)]);
@@ -378,34 +405,9 @@ async function once(n) {
     const errs = [];
     page.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
     page.on("crash", () => errs.push("ページが落ちた（crash）"));
-    const url = LOCAL ? at(PATH) : ORIGIN + PATH;
+    const url0 = LOCAL ? at(PATH) : ORIGIN + PATH;
+    const url = TIER === null ? url0 : `${url0}${url0.includes("?") ? "&" : "?"}tier=${TIER}`;
     await page.goto(url, { waitUntil: "commit", timeout: 120000 });
-    if (CRASHED >= 3) {
-      /* 歩く画面を作らない段: 表紙の止まった島が出て、「島を歩く」は隠れ、押しても近景にならない */
-      await page.waitForSelector(".gi-frame[data-still]", { timeout: 90000 });
-      await sleep(WAIT_S * 1000);
-      r.still = await page.evaluate(() => ({
-        walkShown: (() => {
-          const b = document.querySelector(".gi-walk");
-          return !!b && getComputedStyle(b).visibility !== "hidden";
-        })(),
-        view: document.querySelector(".gi-frame")?.getAttribute("data-view") || null,
-        canvases: document.querySelectorAll("canvas.play-canvas").length,
-        signs: document.querySelectorAll(".gi-frame a[href]").length,
-      }));
-      /* 隠れたボタンの位置を触ると下の入口の札を押してしまうので、ボタンそのものを押す */
-      await page.evaluate(() => document.querySelector(".gi-walk")?.click());
-      await sleep(3000);
-      r.still.afterTap = await page.evaluate(() => document.querySelector(".gi-frame")?.getAttribute("data-view") || null);
-      r.still.canvasesAfter = await page.evaluate(() => document.querySelectorAll("canvas.play-canvas").length);
-      r.walkedDirs = 0;
-      sampling = false;
-      await sampler;
-      r.heap = Object.fromEntries(Object.entries(heap).map(([k, v]) => [k, MB(v)]));
-      r.errors = errs.slice(0, 5);
-      await ctx.close();
-      return r;
-    }
     await page.waitForSelector(".gi-walk", { state: "visible", timeout: 90000 });
     await sleep(WAIT_S * 1000);
     /* 押す */
@@ -433,9 +435,11 @@ async function once(n) {
     let moved = 0;
     let prev = start;
     for (const k of ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"]) {
+      await page.evaluate(() => (window.__gm.pressing = true));
       await page.keyboard.down(k);
       await sleep(STEP_MS);
       await page.keyboard.up(k);
+      await page.evaluate(() => (window.__gm.pressing = false));
       await sleep(300);
       const now = await dotAt();
       if (prev && now && Math.hypot(now[0] - prev[0], now[1] - prev[1]) > 0.05) moved++;
@@ -449,11 +453,12 @@ async function once(n) {
         return null;
       }
     });
+    r.tier = await page.evaluate(() => document.querySelector("[data-tier]")?.getAttribute("data-tier") ?? null);
     r.walkMs = Date.now() - t0;
     await sleep(SETTLE_MS);
     sampling = false;
     await sampler;
-    const gm = await page.evaluate(() => ({ peak: window.__gm.peak, top: window.__gm.top, lt: window.__gm.lt, decodedN: window.__gm.decodedN, glCanvas: [...document.querySelectorAll("canvas.play-canvas")].map((c) => `${c.width}x${c.height}`) }));
+    const gm = await page.evaluate(() => ({ peak: window.__gm.peak, top: window.__gm.top, lt: window.__gm.lt, decodedN: window.__gm.decodedN, fr: window.__gm.fr, glCanvas: [...document.querySelectorAll("canvas.play-canvas")].map((c) => `${c.width}x${c.height}`) }));
     r.heap = Object.fromEntries(Object.entries(heap).map(([k, v]) => [k, MB(v)]));
     r.tex = Object.fromEntries(Object.entries(gm.peak).map(([k, v]) => [k, MB(v.tex)]));
     r.canvas = Object.fromEntries(Object.entries(gm.peak).map(([k, v]) => [k, MB(v.canvas)]));
@@ -464,6 +469,8 @@ async function once(n) {
     r.decodedBig = gm.top.filter(([bb]) => bb > 1e6).map(([bb, s]) => `${MB(bb)} ${s}`);
     r.decodedN = gm.decodedN;
     r.playCanvas = gm.glCanvas;
+    const fr = gm.fr.sort((a, b) => a - b);
+    r.frame = fr.length ? { med: fr[Math.floor(fr.length / 2)], p95: fr[Math.floor(fr.length * 0.95)], n: fr.length } : null;
     r.bytes = Object.fromEntries(Object.entries(bytes).map(([k, v]) => [k, MB(v)]));
     const lts = (ph) => gm.lt.filter((x) => x[0] === ph).map((x) => x[1]);
     r.long = Object.fromEntries(["cover", "tap", "walk"].map((ph) => [ph, { max: Math.max(0, ...lts(ph)), sum: lts(ph).reduce((a, c) => a + c, 0) }]));
@@ -494,20 +501,6 @@ for (let i = 1; i <= RUNS; i++) {
 }
 if (OUT) fs.writeFileSync(OUT, JSON.stringify(rows, null, 1));
 
-if (CRASHED >= 3) {
-  /* 歩く画面を作らない段の合否: 表紙の止まった島のまま・「島を歩く」が出ていない・押しても近景にならない・描き手が無い */
-  let bad = 0;
-  console.log(`\n### ${LABEL}（3回続けて落ちた端末として開く。${W}x${H}・画素比${DPR}）\n`);
-  console.log("| 回 | 島を歩く | 近景になった | 描き手のキャンバス | 入口の札 | 合否 |\n| --- | --- | --- | ---: | ---: | --- |");
-  for (const r of rows) {
-    const s = r.still;
-    const pass = !r.error && s && !s.walkShown && s.view !== "near" && s.afterTap !== "near" && s.canvasesAfter === 0 && s.signs > 0;
-    if (!pass) bad++;
-    console.log(`| ${r.run} | ${s ? (s.walkShown ? "出ている" : "隠れている") : "—"} | ${s ? (s.afterTap === "near" ? "なった" : "ならない") : "—"} | ${s?.canvasesAfter ?? "—"} | ${s?.signs ?? "—"} | ${pass ? "通る" : `**落ちる**${r.error ? `（${r.error}）` : ""}`} |`);
-  }
-  process.exit(bad ? 1 : 0);
-}
-
 /* 表（中央の回） */
 const ok = rows.filter((r) => !r.error);
 if (!ok.length) {
@@ -527,8 +520,10 @@ line("キャンバス", (r, ph) => r.canvas[ph]);
 line("開いた絵（累積）", (r, ph) => r.decoded[ph]);
 line("取りにいった", (r, ph) => r.bytes[ph]);
 line("長い仕事の最長（ms）", (r, ph) => r.long[ph].max);
+line("長い仕事の合計（ms）", (r, ph) => r.long[ph].sum);
 console.log(`\n- 合計の山（ヒープ＋キャンバス＋描き手の絵）: ${med((r) => r.sumPeak)} MB / 描くプロセスの山: ${med((r) => r.rssPeak) ?? "—"} MB / GPU プロセスの山: ${med((r) => r.gpuPeak) ?? "—"} MB`);
 console.log(`- 押してから近景: ${med((r) => r.nearMs)} ms / 歩けた向き: ${ok.map((r) => r.walkedDirs).join(",")}（4 が満点。${WALK_MIN} 以上で歩けた）/ 口を本番へ回した: ${ok.map((r) => r.proxied).join(",")} 件`);
+console.log(`- 歩いているあいだの書き換えの間: 中央 ${med((r) => r.frame?.med) ?? "—"} ms・95% ${med((r) => r.frame?.p95) ?? "—"} ms / 段: ${ok.map((r) => r.tier ?? "—").join(",")}`);
 if (CRASHED) console.log(`- 軽くする段（前の歩く画面が ${CRASHED} 回続けて落ちた端末として開いた）: ${ok.map((r) => r.lite).join(",")}`);
 console.log(`- 描き手のキャンバス: ${ok[0].playCanvas.join(",")} / 山の時の大きいキャンバス: ${ok[0].canvasTopAtPeak.join(", ")}`);
 console.log(`- 大きく開いた絵: ${ok[0].decodedTop.join(" / ")}`);
@@ -547,7 +542,9 @@ if (BUDGET) {
     sumMB: med((r) => r.sumPeak),
   };
   console.log("\n| 予算 | 測った | 上限 | 合否 |\n| --- | ---: | ---: | --- |");
-  for (const [k, lim] of Object.entries(B.limits || {})) {
+  /* 段ごとの上限（書いていない段・段の無い版は、いちばん重い段の上限） */
+  const lims = B.tiers?.[ok[0].tier] ?? B.limits ?? {};
+  for (const [k, lim] of Object.entries(lims)) {
     const v = got[k];
     const pass = v != null && v <= lim;
     if (!pass) bad++;

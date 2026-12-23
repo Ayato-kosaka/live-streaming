@@ -301,10 +301,11 @@ const ART_CALL = /\b(?:art|gameSize|sceneDish|menuTileArt|tileImg|materialArt|pi
 /** 遊び方の面の借りた絵（島の絵の写しを立てる・旧版の画面の写し・ほったらかしパン） */
 const PLAY_BORROWED = /<Stand\b|<Ayato\b|<Shot\b|\/play\/shot\/|hottarakashi-bread/g;
 /**
- * 遊び方の面の図の置き場（VU-39「図は実際のゲームの画面の撮影から作る」。`site/public/play/fig/<id>.webp`）。
- * 面に出す絵の道はここの図だけ。ほかの絵の道（`/game/…` の島の絵・旧版の画面の写しなど）は借りた絵として数える
+ * 遊び方の面の絵の置き場（VU-39。実際の画面の撮影 `site/public/play/fig/<id>.webp` と、この面のために描いた挿し絵
+ * `site/public/play/art/<id>.webp`）と、メニューのアイコン（`MENU4_ART`。ゲームの中と同じ Ver.4 の印）。
+ * 面に出す絵の道はここだけ。ほかの絵の道（`/game/…` の島の絵・旧版の画面の写しなど）は借りた絵として数える
  */
-const PLAY_FIG = "/play/fig/";
+const PLAY_OWN = ["/play/fig/", "/play/art/", MENU4_ART];
 /** 面の道しるべの札（ほかの面へのリンクの札。サイトの全部の面で同じ形）。図ではないので、その行の絵は数えない */
 const PLAY_TILE = /className="tile-icon"/;
 
@@ -475,7 +476,7 @@ export async function census(o = {}) {
       if (!PLAY_TILE.test(text)) {
         /* 図の置き場の外の絵の道（上の借りた絵で数えたものは2回数えない） */
         for (const m of text.matchAll(IMG_PATH)) {
-          if (!m[1].startsWith(PLAY_FIG) && !new RegExp(PLAY_BORROWED.source).test(m[1])) add("howto", f, n, `図の外の絵 ${m[1]}`);
+          if (!PLAY_OWN.some((d) => m[1].startsWith(d)) && !new RegExp(PLAY_BORROWED.source).test(m[1])) add("howto", f, n, `図の外の絵 ${m[1]}`);
         }
         if (ART_CALL.test(text)) add("howto", f, n, `島の絵を鍵で引く ${text.trim().slice(0, 60)}`);
       }

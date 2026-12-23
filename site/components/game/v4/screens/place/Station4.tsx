@@ -252,6 +252,7 @@ export default function Station4({ view, busy, send, notice, onBack }: PlaceProp
               <div className="st4-rare">
                 <img src={rare.art} alt="" width={132} height={132} draggable={false} />
                 <b>{rare.name}</b>
+                {rareFrom?.line ? <span>{rareFrom.line}</span> : null}
                 {rareFrom?.src ? <span>{[rareFrom.city, streamDay(rareFrom.src.date)].filter(Boolean).join("・")}</span> : null}
               </div>
             ) : null}

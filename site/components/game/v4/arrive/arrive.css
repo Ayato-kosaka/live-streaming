@@ -1,0 +1,396 @@
+/* =========================================================
+   島に着くまでの場面（`Arrive.tsx`）。決定の記録 0109・VU-68〜VU-70
+
+   ## 動きの決まり
+   **動かすのは transform と opacity だけ。** この場面のあいだ、主の処理は島を組み立てていて、詰まることがある。
+   合成の側だけで動くものなら、詰まっているあいだも止まらない。left・width・background-position・filter・mask は
+   動かさない（見張り `site/selftest/arrive_selftest.mjs` がこのファイルの @keyframes を読んで落とす）。
+
+   ## こまの数
+   どの動きも steps() で、出した瞬間からの 1/30 秒の目盛りにそろえてある。目盛りのあいだは画が1つも変わらないので、
+   端末は描き直さない（60こまの滑らかさより、島の組み立てに力を残す。合成の重さが 0.70 → 0.45 コア。弱い端末の形で 0.28）。
+   弱い端末（data-weak）は 1/20 秒で、雪も降らせない。**1つでも目盛りから外れた動きを足すと、毎こま描き直しに戻る。**
+   長さは 0.1 秒の倍数にし、段の数を「秒 × 30」「秒 × 20」で2か所に書く（見張りが数を突き合わせる）。
+
+   ## 寸法
+   `--u`（場面の物差し。バスの横幅は `--bus` = 0.74u）を画面の縦横から1つ決め、街・林・道・人は全部それに対する比で置く。縦持ち・横持ち・PC で
+   同じ絵の並びになる。`--ground` は車輪が着く線（画面の下から）。
+   ========================================================= */
+
+.ar {
+  --u: clamp(230px, min(100vw, 60vh), 640px);
+  --u: clamp(230px, min(100vw, 60dvh), 640px);
+  --bus: calc(var(--u) * 0.74);
+  --ground: 29%;
+  position: fixed;
+  inset: 0;
+  /* 島の枠（近景の 2147482000）の上、下から出る板（2147483000）の下 */
+  z-index: 2147482500;
+  overflow: hidden;
+  contain: strict;
+  background: #dfe6f6;
+  color: #5b3a15;
+  touch-action: none;
+  overscroll-behavior: contain;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  animation: ar-in 0.22s ease-out both;
+}
+/*
+ * 場面が覆っているあいだ、下の表紙の動きは止めて、描かせない。見えない所でも、動いている間は端末が合成を続けて、
+ * 島の組み立てと取り合う（GPU の無い箱で、押してから島に着くまで 20 秒 → 17 秒。決定の記録 0109）。
+ * 場面が出そろってから隠し、着いて消え始めたら戻す
+ */
+.gi-frame[data-ride] > *:not(.ar) { visibility: hidden !important; transition: visibility 0s 0.24s !important; }
+.gi-frame[data-ride] *:not(.ar, .ar *) { animation-play-state: paused !important; }
+/* 島の束が落ちて「読み込み直す」が出たら、場面は退く（`v4/Guard.tsx` の whole） */
+.gi-frame:has(> [role="alert"]) > .ar { display: none; }
+.ar img { display: block; -webkit-user-drag: none; }
+.ar-stage { position: absolute; inset: 0; transform-origin: 50% calc(100% - var(--ground) - var(--u) * 0.3); }
+.ar-stage > * { position: absolute; }
+
+/* ---- 空（夜明け前 → 朝）。進みに合わせて朝の空が重なる ---- */
+.ar-sky,
+.ar-day { inset: 0 0 var(--ground); }
+.ar-sky { background: linear-gradient(#5f7cc0 0%, #93a4dc 30%, #cfc0ea 56%, #ffd9cf 78%, #ffe9cf 100%); }
+.ar-day { background: linear-gradient(#5db4f0 0%, #9ad4f8 40%, #d6effd 75%, #fff4dc 100%); transition: opacity 1.4s ease-out; }
+.ar-sun {
+  left: 50%;
+  bottom: calc(var(--ground) + var(--u) * 0.12);
+  width: calc(var(--u) * 1.5);
+  height: calc(var(--u) * 1.5);
+  margin-left: calc(var(--u) * -0.35);
+  background: radial-gradient(circle, rgba(255, 246, 214, 0.95) 0 12%, rgba(255, 226, 170, 0.5) 24%, rgba(255, 214, 170, 0) 66%);
+}
+
+/* ---- 山（いちばん遠い）・林。絵と裏返しを交互に並べて、継ぎ目を合わせる（2枚で1組・2組で1周） ---- */
+.ar-far,
+.ar-mid,
+.ar-near {
+  left: 0;
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.ar-far > i,
+.ar-mid > i { display: flex; flex: none; height: 100%; }
+.ar-far > i::before,
+.ar-far > i::after,
+.ar-mid > i::before,
+.ar-mid > i::after { content: ""; flex: none; width: calc(var(--tile) + 1px); margin-right: -1px; height: 100%; background: url("/game/arrive/mountains.webp") 0 0 / 100% 100% no-repeat; }
+.ar-mid > i::before,
+.ar-mid > i::after { background-image: url("/game/arrive/forest.webp"); }
+.ar-far > i::after,
+.ar-mid > i::after { transform: scaleX(-1); }
+.ar-far {
+  --tile: max(55vw, calc(var(--u) * 1.7));
+  bottom: calc(var(--ground) - 2px);
+  height: calc(var(--tile) * 0.335);
+  animation: ar-slide 150s steps(4500) infinite;
+}
+@keyframes ar-slide { to { transform: translateX(-50%); } }
+
+/* ---- 街。1周（--cycle）のうち 1/6 ＋ 前後だけ画面に居る ---- */
+.ar-city {
+  --own: calc(var(--u) * 1.62);
+  left: 0;
+  bottom: calc(var(--ground) + var(--u) * 0.045);
+  width: var(--own);
+  height: calc(var(--u) * 0.86);
+  background: center bottom / contain no-repeat;
+  transform: translateX(-100%);
+  will-change: transform;
+  animation: ar-pass var(--cycle) steps(315) var(--at) infinite;
+}
+@keyframes ar-pass {
+  0% { transform: translateX(100vw); }
+  25%, 100% { transform: translateX(-100%); }
+}
+
+/* ---- 雪原・林・道 ---- */
+.ar-field { inset: auto 0 0; height: calc(var(--ground) + var(--u) * 0.055); background: linear-gradient(#f7f9fe, #e4ebf8 26%, #cfdaef); }
+.ar-mid {
+  --tile: max(52vw, calc(var(--u) * 1.6));
+  bottom: calc(var(--ground) - var(--u) * 0.035);
+  height: calc(var(--tile) * 0.1816);
+  animation: ar-slide 26s steps(780) infinite;
+}
+.ar-road {
+  left: 0;
+  right: 0;
+  bottom: calc(var(--ground) - var(--u) * 0.115);
+  height: calc(var(--u) * 0.13);
+  overflow: hidden;
+  background: linear-gradient(#f4f7fd 0 10%, #aab6cf 12%, #b9c4da 46%, #a5b1ca 86%, #f4f7fd 90%);
+}
+.ar-road > i {
+  position: absolute;
+  top: 47%;
+  left: 0;
+  width: calc(100% + var(--u) * 0.4);
+  height: 9%;
+  border-radius: 9px;
+  background: repeating-linear-gradient(90deg, #f3f6fd 0 calc(var(--u) * 0.12), transparent 0 calc(var(--u) * 0.2));
+  will-change: transform;
+  animation: ar-dash 0.6s steps(18) infinite;
+}
+@keyframes ar-dash { to { transform: translateX(calc(var(--u) * -0.2)); } }
+
+/* ---- バス ---- */
+.ar-bus {
+  left: 50%;
+  bottom: calc(var(--ground) - var(--u) * 0.075);
+  width: var(--bus);
+  height: calc(var(--bus) * 1.027);
+  margin-left: calc(var(--bus) * -0.5);
+}
+.ar-bus > *,
+.ar-bob > * { position: absolute; }
+.ar-shade { left: 4%; right: 2%; bottom: -3%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(74, 85, 120, 0.55), rgba(74, 85, 120, 0)); }
+.ar-bob { inset: 0; will-change: transform; transform-origin: 50% 100%; animation: ar-bob 1.2s steps(9) infinite; }
+@keyframes ar-bob {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  25% { transform: translateY(-0.7%) rotate(-0.2deg); }
+  50% { transform: translateY(-0.9%) rotate(0); }
+  75% { transform: translateY(0.1%) rotate(0.2deg); }
+}
+/* 絵が届くまでの形（絵が届いたら、同じ所を隠す） */
+.ar-shape { left: 5%; right: 12%; top: 27%; bottom: 12%; border-radius: 10%; background: linear-gradient(#f6f9ff 0 5%, #8cc63f 6% 72%, #ef8a2b 73% 84%, #7cb836 85%); }
+.ar-body { inset: 0; background: url("/game/arrive/bus.webp") center / 100% 100% no-repeat; }
+.ar-window { left: 22.4%; top: 27.8%; width: 49.6%; height: 38.7%; border-radius: 12% / 15%; overflow: hidden; background: linear-gradient(#ffe9b0, #ffd078 60%, #eea75a); }
+.ar-seat { position: absolute; bottom: -12%; width: 27%; height: 68%; border-radius: 26% 26% 0 0; background: linear-gradient(#3f8fb5, #2f6f94); }
+.ar-seat:nth-child(1) { left: 3%; }
+.ar-seat:nth-child(2) { right: 3%; }
+.ar-hero { position: absolute; inset: 0; will-change: transform; transform-origin: 50% 120%; animation: ar-sway 2.4s steps(18) infinite; }
+.ar-hero > img { position: absolute; max-width: none; object-fit: fill; }
+@keyframes ar-sway {
+  0%, 100% { transform: translateY(0) rotate(-1.6deg); }
+  25% { transform: translateY(-2.2%) rotate(0); }
+  50% { transform: translateY(0) rotate(1.6deg); }
+  75% { transform: translateY(-2.2%) rotate(0); }
+}
+.ar-hero + .ar-hero { animation-delay: -0.6s; }
+.ar-glass { position: absolute; inset: 0; background: linear-gradient(112deg, rgba(255, 255, 255, 0) 12%, rgba(255, 255, 255, 0.34) 13% 22%, rgba(255, 255, 255, 0) 23% 28%, rgba(255, 255, 255, 0.22) 29% 32%, rgba(255, 255, 255, 0) 33%); }
+.ar-wheel {
+  width: 21.9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #4a4d57 url("/game/arrive/wheel.webp") center / 100% 100%;
+  will-change: transform;
+  animation: ar-roll 0.7s steps(21) infinite;
+}
+.ar-wheel.is-rear { left: 12.5%; bottom: 0.2%; }
+.ar-wheel.is-front { left: 62.2%; bottom: 0.2%; }
+@keyframes ar-roll { to { transform: rotate(360deg); } }
+.ar-puff { left: -4%; bottom: 6%; width: 8%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, rgba(226, 233, 247, 0.9) 60%, rgba(226, 233, 247, 0) 72%); opacity: 0; will-change: transform, opacity; animation: ar-puff 1.5s steps(9) infinite; }
+.ar-puff:nth-child(3) { animation-delay: -0.5s; }
+.ar-puff:nth-child(4) { animation-delay: -1s; }
+@keyframes ar-puff {
+  0% { transform: translate(60%, 0) scale(0.4); opacity: 0; }
+  20% { transform: translate(-50%, -36%) scale(0.9); opacity: 0.9; }
+  40% { transform: translate(-130%, -68%) scale(1.3); opacity: 0.65; }
+  60% { transform: translate(-190%, -92%) scale(1.6); opacity: 0.4; }
+  80% { transform: translate(-232%, -109%) scale(1.8); opacity: 0.18; }
+  100% { transform: translate(-260%, -120%) scale(1.9); opacity: 0; }
+}
+
+/* ---- 案内鳥（先を飛ぶ） ---- */
+.ar-bird {
+  left: calc(50% + var(--u) * 0.26);
+  bottom: calc(var(--ground) + var(--u) * 0.63);
+  width: calc(var(--u) * 0.21);
+  will-change: transform;
+  animation: ar-bird 2.4s steps(9) infinite;
+}
+.ar-bird > span { display: block; aspect-ratio: 331 / 268; background: center / contain no-repeat; transform: scaleX(-1); }
+@keyframes ar-bird {
+  0%, 100% { transform: translate(0, 0) rotate(3deg); }
+  12.5%, 87.5% { transform: translate(1.3%, -3%) rotate(2.1deg); }
+  25%, 75% { transform: translate(4.5%, -10%) rotate(0); }
+  37.5%, 62.5% { transform: translate(7.7%, -17%) rotate(-2.1deg); }
+  50% { transform: translate(9%, -20%) rotate(-3deg); }
+}
+
+/* ---- 手前の雪と木（いちばん速い） ---- */
+.ar-near {
+  --tile: calc(max(100vw, var(--u) * 1.4) * 1.5);
+  bottom: 0;
+  height: calc(var(--ground) - var(--u) * 0.09);
+  animation: ar-slide 6.4s steps(192) infinite;
+}
+.ar-near > i { position: relative; display: block; flex: none; width: var(--tile); height: 100%; background: linear-gradient(transparent 13%, #e9effa 13%, #d3ddf1); }
+.ar-near b { position: absolute; border-radius: 50%; background: radial-gradient(ellipse at 42% 0%, #fff 30%, #eaf0fb 72%); }
+.ar-near b:nth-of-type(1) { left: -6%; top: 2%; width: 46%; height: 56%; }
+.ar-near b:nth-of-type(2) { left: 32%; top: 6%; width: 40%; height: 46%; }
+.ar-near b:nth-of-type(3) { left: 64%; top: 1%; width: 44%; height: 56%; }
+.ar-near u { position: absolute; left: 24%; bottom: 40%; width: calc(var(--u) * 0.28); height: calc(var(--u) * 0.39); background: url("/game/prop/tree-fir-snow.webp") center bottom / contain no-repeat; }
+
+/* ---- 雪（1枚だけ。大きい面を重ねると、弱い端末で合成が重い） ---- */
+.ar-snow {
+  inset: -420px 0 0;
+  background-image:
+    radial-gradient(circle at 12% 9%, #fff 0 1.6px, transparent 2.2px),
+    radial-gradient(circle at 62% 22%, #fff 0 2px, transparent 2.6px),
+    radial-gradient(circle at 34% 41%, #fff 0 3px, rgba(255, 255, 255, 0) 4.2px),
+    radial-gradient(circle at 88% 48%, #fff 0 1.8px, transparent 2.4px),
+    radial-gradient(circle at 20% 66%, #fff 0 1.5px, transparent 2.1px),
+    radial-gradient(circle at 74% 74%, #fff 0 3.6px, rgba(255, 255, 255, 0) 5px),
+    radial-gradient(circle at 48% 92%, #fff 0 2px, transparent 2.6px);
+  background-size: 210px 210px;
+  opacity: 0.9;
+  will-change: transform;
+  animation: ar-fall 5.4s steps(162) infinite;
+}
+@keyframes ar-fall { to { transform: translate(-210px, 420px); } }
+
+/* ---- 旅の一言（切符の形）。街と同じ時計で入れ替わる ---- */
+.ar-words { position: absolute; left: 0; right: 0; top: calc(max(4.5vh, 14px) + env(safe-area-inset-top)); display: grid; justify-items: center; }
+.ar-word {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  width: min(88vw, 400px);
+  padding: 12px 20px 14px;
+  border-radius: 18px;
+  background: #fffaf0;
+  box-shadow: 0 0 0 3px #fff, 0 6px 0 rgba(120, 98, 140, 0.28), 0 14px 26px rgba(74, 85, 120, 0.22);
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  text-align: center;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: ar-word var(--cycle) linear var(--at) infinite;
+}
+.ar-word-date { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #8a6a3c; }
+.ar-word-date > i { width: 5px; height: 5px; border-radius: 50%; background: #e2874a; }
+.ar-word-city { font-size: 28px; line-height: 1.25; font-weight: 900; letter-spacing: 0.04em; color: #4b2f10; }
+.ar-word-say { font-size: 16px; line-height: 1.5; font-weight: 700; color: #5b3a15; word-break: keep-all; text-wrap: balance; }
+/* 7 秒ぶん = 16.66%。入り 0.35 秒・出 0.35 秒。最初の街は、出したときにもう見えている */
+@keyframes ar-word {
+  0%, 0.5% { opacity: 0; transform: translateY(10px) scale(0.97); }
+  1.4%, 16.7% { opacity: 1; transform: none; }
+  17.5%, 100% { opacity: 0; transform: translateY(-8px) scale(0.98); }
+}
+
+/* ---- 進みの帯（下）---- */
+.ar-low {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(max(3.6vh, 14px) + env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.ar-route { position: relative; width: min(74vw, 420px); height: 40px; }
+.ar-route-line { position: absolute; left: 4px; right: 34px; bottom: 8px; height: 6px; border-radius: 6px; background: repeating-linear-gradient(90deg, #fff 0 10px, rgba(255, 255, 255, 0) 0 18px), rgba(120, 134, 176, 0.42); }
+.ar-route-run { position: absolute; left: 0; right: 40px; bottom: 9px; height: 30px; transition: transform 0.9s cubic-bezier(0.25, 0.8, 0.4, 1); will-change: transform; }
+/* 本当の進みの間も、少しずつ前へ（止まったように見せない） */
+.ar-route-creep { position: absolute; inset: 0; will-change: transform; animation: ar-creep 40s steps(200) both; }
+@keyframes ar-creep { from { transform: translateX(0); } to { transform: translateX(16%); } }
+.ar-route-bus { position: absolute; left: -23px; bottom: 0; width: 46px; height: 29px; background: url("/game/arrive/bus-s.webp") center / contain no-repeat; }
+.ar-route-isle { position: absolute; right: -6px; bottom: 0; width: 44px; height: 36px; background: url("/game/arrive/isle-s.webp") center bottom / contain no-repeat; }
+.ar-cap { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 0.06em; color: #51618c; }
+
+/* 長くかかったとき・始まらないときの戻り口 */
+.ar-late {
+  box-sizing: border-box;
+  width: min(88vw, 400px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 11px 16px 17px;
+  border-radius: 20px;
+  background: #fffaf0;
+  box-shadow: 0 0 0 3px #fff, 0 10px 26px rgba(74, 85, 120, 0.3);
+  animation: ar-in 0.25s ease-out both;
+}
+.ar-late > p { grid-column: 1 / -1; margin: 0; text-align: center; font-size: 15px; font-weight: 800; line-height: 1.5; }
+.ar-late > button {
+  min-height: 48px;
+  border: 2.5px solid #a86115;
+  border-radius: 999px;
+  background: #fff;
+  color: #5b3a15;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  box-shadow: 0 5px 0 #a86115;
+  cursor: pointer;
+}
+.ar-late > button.is-main { background: #ffd34d; }
+.ar-late > button:active { transform: translateY(4px); box-shadow: 0 1px 0 #a86115; }
+.ar-late > button:focus-visible { outline: 3px solid #2f6f94; outline-offset: 3px; }
+
+/* ---- 着いた: 窓へ寄りながら明るくなり、島が現れる ---- */
+.ar-flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 55%, #fff 0 30%, #eaf4ff 100%); opacity: 0; pointer-events: none; }
+.ar[data-out] { pointer-events: none; animation: ar-gone 0.62s linear both; }
+.ar[data-out] .ar-stage { animation: ar-dive 0.62s cubic-bezier(0.5, 0, 0.8, 0.6) both; }
+.ar[data-out] .ar-words,
+.ar[data-out] .ar-low { animation: ar-off 0.16s ease-out both; }
+.ar[data-out] .ar-flash { animation: ar-flash 0.62s linear both; }
+@keyframes ar-in { from { opacity: 0; } }
+@keyframes ar-off { to { opacity: 0; } }
+@keyframes ar-dive { to { transform: scale(2.1); } }
+@keyframes ar-flash {
+  0% { opacity: 0; }
+  42%, 100% { opacity: 1; }
+}
+@keyframes ar-gone {
+  0%, 42% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---- 横持ち（背の低い画面）: 切符は左上、進みは下のまん中 ---- */
+@media (max-height: 480px) {
+  .ar { --u: clamp(220px, min(46vw, 82vh), 420px); --bus: calc(var(--u) * 0.74); --ground: 25%; }
+  .ar-words { top: calc(14px + env(safe-area-inset-top)); left: calc(18px + env(safe-area-inset-left)); right: auto; justify-items: start; }
+  .ar-word { width: min(42vw, 330px); padding: 9px 16px 11px; }
+  .ar-word-city { font-size: 23px; }
+  .ar-word-say { font-size: 14px; }
+  .ar-bus { left: 60%; }
+  .ar-bird { left: calc(60% + var(--u) * 0.4); bottom: calc(var(--ground) + var(--u) * 0.45); }
+  .ar-low { bottom: calc(8px + env(safe-area-inset-bottom)); gap: 2px; }
+  .ar-cap { font-size: 12px; }
+  /* 戻り口は切符の下（本人の姿に重ねない） */
+  .ar-late { position: fixed; left: calc(18px + env(safe-area-inset-left)); bottom: calc(44px + env(safe-area-inset-bottom)); width: min(42vw, 330px); padding: 10px 14px 15px; }
+}
+/* 小さい縦持ち: 切符とバスのあいだに、案内鳥の飛ぶ所を残す */
+@media (min-height: 481px) and (max-height: 720px) {
+  .ar { --u: min(92vw, 53vh); --bus: calc(var(--u) * 0.74); --ground: 27%; }
+  .ar-words { top: calc(10px + env(safe-area-inset-top)); }
+  .ar-word { padding: 8px 16px 10px; }
+  .ar-word-city { font-size: 24px; }
+  .ar-word-say { font-size: 15px; line-height: 1.4; }
+  .ar-bird { bottom: calc(var(--ground) + var(--u) * 0.6); }
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  .ar { --ground: 26%; }
+  .ar-bird { left: calc(50% + var(--u) * 0.46); bottom: calc(var(--ground) + var(--u) * 0.5); }
+  .ar-sun { margin-left: calc(var(--u) * 0.1); }
+  .ar-word { width: 440px; }
+  .ar-word-city { font-size: 32px; }
+  .ar-word-say { font-size: 18px; }
+}
+
+/* ---- 弱い端末: 1/20 秒の目盛りで、雪は降らせない ---- */
+.ar[data-weak] .ar-snow { display: none; }
+.ar[data-weak] .ar-far { animation-timing-function: steps(3000); }
+.ar[data-weak] .ar-mid { animation-timing-function: steps(520); }
+.ar[data-weak] .ar-city { animation-timing-function: steps(210); }
+.ar[data-weak] .ar-road > i { animation-timing-function: steps(12); }
+.ar[data-weak] .ar-bob { animation-timing-function: steps(6); }
+.ar[data-weak] .ar-hero { animation-timing-function: steps(12); }
+.ar[data-weak] .ar-wheel { animation-timing-function: steps(14); }
+.ar[data-weak] .ar-puff { animation-timing-function: steps(6); }
+.ar[data-weak] .ar-bird { animation-timing-function: steps(6); }
+.ar[data-weak] .ar-near { animation-timing-function: steps(128); }
+
+/* ---- 静かな1枚（前に落ちた端末・動きを減らす設定） ---- */
+.ar[data-still] .ar-snow { display: none; }
+.ar[data-still] .ar-stage *,
+.ar[data-still] .ar-stage { animation: none; will-change: auto; }
+.ar[data-still] .ar-city { left: 50%; transform: translateX(-34%); }
+.ar[data-still] .ar-puff { display: none; }
+.ar[data-still] .ar-word { opacity: 1; animation: none; }

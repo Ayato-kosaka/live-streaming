@@ -88,7 +88,7 @@ const CONTROLS = [
   /* 図鑑に準備中の行が無い・「物語を見る」が追う物語にしない */
   ["book-row", "book", "HobbyBook4.tsx", '<Bought4 rows={bought} label="準備中" onStory={onStory} />', ""],
   ["book-follow", "book", "Hobby4.tsx", "writeFollow(story);\n              close();", "close();"],
-  ["book-shop", "book", "RecipeShop4.tsx", "onStory={(story) => (writeFollow(story), onBack())}", ""],
+  ["book-shop", "book", "RecipeShop4.tsx", " onStory={toStory} />\n              ))}", " />\n              ))}"],
   /* 島の画面が追う物語を足さない・帯を押しても一覧を出さない・入った建物とそろった品で送らない */
   ["wired-isle", "wired", "Isle4.tsx", "const story = withLack(withFollow(view0?.story, follow), view0);", "const story = view0?.story;"],
   ["wired-band", "wired", "Layer4.tsx", 'open({ kind: "follow" })', "setRouteN((n) => n + 1)"],
@@ -304,7 +304,7 @@ function check(m, text) {
     const h = stripComments(text["Hobby4.tsx"]);
     ok("book", /onStory=\{\(story\) => \{\s*writeFollow\(story\);\s*close\(\);/.test(h), "図鑑の「物語を見る」が、追う物語にして島に戻らない");
     const r = stripComments(text["RecipeShop4.tsx"]);
-    ok("book", r.includes("onStory={(story) => (writeFollow(story), onBack())}"), "レシピ屋の準備中の行に「物語を見る」が無い");
+    ok("book", r.includes("rows={bought[s.kind]} label={`${s.title}（準備中）`} onStory={toStory}") && /const toStory = \(story: string\) => \{\s*writeFollow\(story\);\s*onBack\(\);/.test(r) && r.includes("onClick={() => toStory(gotRow.story)}"), "レシピ屋の準備中の行に「物語を見る」が無い");
     const f = stripComments(text["facility4.tsx"]);
     ok("book", /onStory && r\.story \?[^]*?onClick=\{\(\) => onStory\(r\.story!\)\}>\s*物語を見る/.test(f), "準備中の行の部品が「物語を見る」を描かない");
   }

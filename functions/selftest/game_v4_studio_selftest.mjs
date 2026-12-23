@@ -14,7 +14,7 @@
  * 捌けて受け取れる**ことは LO-1。**改造したクライアントが言い張れるものが無い**ことは LK-1。
  *
  * 足（確かめ）は条ごと。名前の頭は 編集所 ED（V-B08-n が ED-n）・共同と個人 FT（V-F03-n が FT-n）・
- * 付せんの特典 TP（V-A06-n が TP-n）・付せんの口 API・行動の数え EV・ログアウト LO・言い張り LK・試算 SIM・
+ * 付せんの特典 TP（V-A06-n が TP-n。TP-6 は空のとき・TP-7 は書き先・TP-8 は同時）・付せんの口 API・行動の数え EV・ログアウト LO・言い張り LK・試算 SIM・
  * 画面に返す素材の絵 VW。
  *
  * ## 対照
@@ -620,9 +620,15 @@ function tipDb(env, s) {
     f,
     mark: (theme, now) => env.tp.markTip4(f.db, ME, theme, now),
     doc: () => structuredClone(f.docs.get(TR(ME)).v),
+    put: (x) => f.docs.set(TR(ME), {v: structuredClone(x), ver: 1}),
   };
 }
-const SHORTS = "shorts";
+/** 本番の書類と、切り替えの目印（V-T の移行。`shape.ts` の `switchOf`） */
+const PL = (uid) => `gamePlayers/${ISL}_${uid}`;
+const SWITCH = "gameConfig/switch";
+/** 本番で立っているショートのテーマ（`GET /notes/themes` の id。2026-12-22 に本番で確かめた） */
+const SHORTS = "shorts-idea";
+const SHORTS2 = "shorts-improvement-idea";
 /* TS の表は字で読まない。島じゅうで1本の読み方（`tools/sprites/tsread.mjs`）を通す */
 const THEMES = must(readArray(readFileSync(join(REPO, "site/content/themes.ts"), "utf8"), "THEME_ROWS",
   {keys: ["id"], idKey: "id"}), "themes.ts の THEME_ROWS").map((x) => x.id);
@@ -630,11 +636,11 @@ const THEMES = must(readArray(readFileSync(join(REPO, "site/content/themes.ts"),
 const jst = (y, mo, d, h, mi = 0) => Date.UTC(y, mo - 1, d, h - 9, mi);
 
 add("TP-3 ゲームの報酬に結びつく意見は、ショートのテーマの付せんだけ。ほかのテーマの付せんでは何も書かない。付せんの字や名前をゲームに写さない（V-A06-3）", async (env) => {
-  need(THEMES.length > 10 && !THEMES.includes(SHORTS), `見本の前提が崩れた（テーマ ${THEMES.length} 件）`);
-  need(env.tp.isShortTheme4(SHORTS), "ショートのテーマを特典の対象にしない");
+  need(THEMES.length > 10 && !THEMES.some((x) => x.startsWith("shorts")), `見本の前提が崩れた（テーマ ${THEMES.length} 件）`);
+  for (const x of [SHORTS, SHORTS2, "shorts"]) need(env.tp.isShortTheme4(x), `ショートのテーマ「${x}」を特典の対象にしない`);
   const s = quiet(env);
   const t = tipDb(env, s);
-  for (const theme of [...THEMES, "", "Shorts", "shorts-"]) {
+  for (const theme of [...THEMES, "", "Shorts", "shorts-", "shortstory", "my-shorts"]) {
     need(await t.mark(theme, T0) === false, `「${theme}」の付せんで特典の印が付く`);
   }
   need(same(t.doc(), s), "ほかのテーマの付せんで、島の書類が書き換わる");
@@ -647,72 +653,166 @@ add("TP-3 ゲームの報酬に結びつく意見は、ショートのテーマ�
   return true;
 });
 
-add("TP-4 ショートのテーマの付せんで、その人の編集が K-73 の分だけ早まる。特典は1人1日1件で、日本時間0時に戻る。2件目からも貼れて、特典は付かない（V-A06-4。BAL-41 の実装側）", async (env) => {
+add("TP-4 ショートのテーマに貼ると、編集中と順番待ちの素材の編集がぜんぶ終わり、すぐ受け取れる。特典は1人1日1回で、日本時間0時に戻る。2枚目からも貼れて、特典は付かない（V-A06-4。BAL-41 の実装側）", async (env) => {
   const K = env.K;
   const per = K["K-73"].perDay;
-  const bonus = K["K-73"].editMin * MIN;
-  const m = editMin(K, 1) * MIN;
   const vk = V(env);
-  /* 日本時間 12/20 23:50 に1本入れて、23:59 に付せんを3件 */
+  const fk = F(env);
+  /* 日本時間 12/20 23:50 に、枠より多く入れる（貼る前: 1本もできていない） */
   const t1 = jst(2026, 12, 20, 23, 50);
   const c1 = ctx({now: t1});
-  const s = ok(act(env, quiet(env, {media: {[vk]: 8}, c: c1}), add1({[vk]: 8}), c1), "入れる");
+  const s = ok(act(env, quiet(env, {media: {[vk]: 14, [fk]: 6}, c: c1}), add1({[vk]: 6, [fk]: 2}), c1), "入れる");
+  const v0 = view(env, s, c1);
+  need(v0.done.n === 0 && v0.used === 8 && v0.queue.length > 0, "見本の前提が崩れた（待ちが無い）");
+  need(same(v0.tip, {today: 0, perDay: per, held: false, swept: null}), `貼る前の特典の欄が違う: ${JSON.stringify(v0.tip)}`);
   const t = tipDb(env, s);
+  /* 23:59 に付せんを3枚 */
   const late = jst(2026, 12, 20, 23, 59);
   const marks = [];
   for (let i = 0; i < 3; i++) marks.push(await t.mark(SHORTS, late + i * 1000));
-  need(same(marks, Array.from({length: 3}, (_, i) => i < per)), `1日の特典が ${per} 件で止まらない（${marks}）`);
-  const r1 = me(env, t.doc(), ctx({now: late + 5000}));
-  const v1 = view(env, r1, ctx({now: late + 5000}));
-  need(v1.tip.today === per && v1.tip.perDay === per && v1.tip.min === K["K-73"].editMin, "画面の今日の特典の数が違う");
-  /* 残りの仕事（枠の残り + 待ち × 1本の時間）が、特典なしより K-73 の分だけ少ない */
-  const rest = (x, now) => Object.values(x.edit.lanes).reduce((acc, l) => acc + l.endsAt - now, 0) + x.edit.queue.length * m;
-  const plain = me(env, structuredClone(s), ctx({now: late + 5000}));
-  const gained = rest(plain, late + 5000) - rest(r1, late + 5000);
-  need(near(gained, per * bonus) && !r1.edit.boost, `早まった分が K-73 の ${K["K-73"].editMin}分 × ${per} にならない（${gained / MIN}分）`);
-  /* もう一度読んでも、同じ日の印で二度早まらない */
-  const r1b = me(env, r1, ctx({now: late + 9000}));
-  need(same(r1b.edit.lanes, r1.edit.lanes) && r1b.edit.done.length === r1.edit.done.length, "同じ日の印で、読むたびに早まる");
+  need(same(marks, Array.from({length: 3}, (_, i) => i < per)), `1日の特典が ${per} 回で止まらない（${marks}）`);
+  const cL = ctx({now: late + 5000});
+  const r1 = me(env, t.doc(), cL);
+  const v1 = view(env, r1, cL);
+  need(v1.used === 0 && !v1.busy.length && !v1.queue.length && v1.done.n === 8, `編集が全部は終わらない（できた ${v1.done.n}・残り ${v1.used}）`);
+  need(r1.edit.done.every((d) => d.at === late + 5000), "できた時刻が、特典を使った時刻でない");
+  need(same(v1.tip, {today: per, perDay: per, held: false, swept: {at: late + 5000, n: 8}}), `使ったあとの特典の欄が違う: ${JSON.stringify(v1.tip)}`);
+  /* 受け取りは1回だけで、量は待って上がったときと同じ（V-B08-9） */
+  const g = act(env, r1, take(), cL);
+  const want = 6 * rewardK(K, "video", 3, "common") + 2 * rewardK(K, "photo", 2, "common");
+  need(g.ok && g.got.edit.taken.n === 8 && g.got.edit.taken.coins === want, `特典で上がった分の報酬が変わる（${g.got?.edit?.taken?.coins} / ${want}）`);
+  need(view(env, g.s, cL).tip.swept === null, "受け取ったあとも、特典で上がった印が残る");
+  need(act(env, g.s, take(), cL).why === "no-done", "特典で上がった分を、2回受け取れる");
+  /* 同じ日に入れ直しても、2回目は終わらない（日をまたぐ前の2枚目） */
+  const again = ok(act(env, g.s, add1({[vk]: 3}), cL), "入れ直す");
+  t.put(again);
+  need(await t.mark(SHORTS2, late + 59_999 - 1000) === false, "同じ日に、もう1つのショートのテーマで2回目の特典が付く");
+  const r1b = me(env, t.doc(), ctx({now: late + 59_999}));
+  need(r1b.edit.done.length === 0 && view(env, r1b, ctx({now: late + 59_999})).used === 3, "同じ日の2枚目で、編集が終わる");
   /* 日本時間0時で戻る（朝4時ではない） */
-  t.f.docs.set(TR(ME), {v: structuredClone(r1b), ver: 1});
+  t.put(r1b);
   need(await t.mark(SHORTS, jst(2026, 12, 20, 23, 59) + 59_999) === false, "0時の前に、次の日の特典が付く");
-  need(await t.mark(SHORTS, jst(2026, 12, 21, 0, 0)) === true, "日本時間0時で、特典の数が戻らない");
-  need(await t.mark(SHORTS, jst(2026, 12, 21, 3, 59)) === false && await t.mark(SHORTS, jst(2026, 12, 21, 4, 1)) === false, "朝4時の区切りで、もう一度特典が付く");
-  const r2 = me(env, t.doc(), ctx({now: jst(2026, 12, 21, 4, 2)}));
+  const m0 = jst(2026, 12, 21, 0, 0);
+  need(await t.mark(SHORTS, m0) === true, "日本時間0時で、特典の数が戻らない");
+  const r2 = me(env, t.doc(), ctx({now: m0 + 1000}));
+  need(r2.edit.done.length === 3 && !r2.edit.queue.length, "次の日の特典で、編集が終わらない");
   need(!r2.edit.tips?.[env.day.day4(late)], "前の日の印が、書類に残り続ける");
-  need(r2.edit.tip?.day === env.day.day4(jst(2026, 12, 21, 0, 0)) && r2.edit.tip.n === per, "次の日の特典が、編集に入らない");
-  /* 付せんの口: 貼れたあとに印を書き、しくじっても貼れたまま */
+  need(r2.edit.tip?.day === env.day.day4(m0) && r2.edit.tip.n === per, "次の日の特典が、書類に残らない");
+  t.put(r2);
+  need(await t.mark(SHORTS, jst(2026, 12, 21, 3, 59)) === false && await t.mark(SHORTS, jst(2026, 12, 21, 4, 1)) === false, "朝4時の区切りで、もう一度特典が付く");
+  /* 付せんの口: 貼れたあとに印を書き、しくじっても貼れたまま。特典が付いたときだけ答えに足す */
   const api = srcOf(env, "islandApi");
   const p = api.indexOf("const ref = NOTES.doc();");
   const setAt = api.indexOf("await ref.set(", p);
-  const hookAt = api.indexOf("await noteShortTip(theme, who.uid, now);", p);
+  const hookAt = api.indexOf("await noteShortTip(theme, who.uid, now)", p);
   const jsonAt = api.indexOf("res.json(", setAt);
   need(p > 0 && setAt > p && hookAt > setAt && hookAt < jsonAt, "付せんの口が、貼る前に特典の印を書く（印がしくじると付せんが貼れない）");
-  need(/if \(!priv && who\)\n\s+await noteShortTip\(theme, who\.uid, now\);/.test(api), "付せんの口が、公開の付せんでログインした人にだけ印を書く形でない");
+  need(/const perk = !priv && who \? await noteShortTip\(theme, who\.uid, now\) : false;/.test(api), "付せんの口が、公開の付せんでログインした人にだけ印を書く形でない");
+  need(/\(perk \? \{ perk: true \} : \{\}\)/.test(api.slice(jsonAt, jsonAt + 300)), "特典が付いたことを、付せんの口が返さない");
   const body = api.slice(api.indexOf("async function noteShortTip("), api.indexOf("async function privateStickies("));
-  need(/try \{[\s\S]*markTip4\(db, uid, theme, now\);[\s\S]*\}\s*catch \(e\) \{[\s\S]*logger\.warn/.test(body), "特典の印のしくじりが、付せんの口まで投げる");
+  need(/try \{[\s\S]*return await tip\.markTip4\(db, uid, theme, now\);[\s\S]*\}\s*catch \(e\) \{[\s\S]*logger\.warn[\s\S]*return false;/.test(body), "特典の印のしくじりが、付せんの口まで投げる");
   return true;
 });
 
-add("TP-5 付せんの特典に重複を防ぐ仕組みを置かない: 同じ中身を毎日貼っても、毎日1件ずつ付く。読まずに日をまたいでも失われない。配信中かどうかで変えない（V-A06-5）", async (env) => {
-  const K = env.K;
-  const s = quiet(env);
+add("TP-5 付せんの特典に重複を防ぐ仕組みを置かない: 同じ中身を毎日貼っても、毎日1回ずつ付く。配信中かどうかで変えない（V-A06-5）", async (env) => {
+  const vk = V(env);
+  let s = quiet(env, {media: {[vk]: 9}});
   const t = tipDb(env, s);
   const days = [jst(2026, 12, 20, 12), jst(2026, 12, 21, 12), jst(2026, 12, 22, 9)];
-  for (const d of days) need(await t.mark(SHORTS, d) === true, `${new Date(d).toISOString()} の付せんで特典が付かない`);
-  const r = me(env, t.doc(), ctx({now: days[2] + MIN}));
-  need(r.edit.boost === days.length * K["K-73"].editMin * MIN, `読まずに日をまたいだ特典が失われる（${(r.edit.boost ?? 0) / MIN}分）`);
+  for (const d of days) {
+    const c = ctx({now: d});
+    s = ok(act(env, t.doc(), add1({[vk]: 3}), c), "入れる");
+    t.put(s);
+    need(await t.mark(SHORTS, d + 1000) === true, `${new Date(d).toISOString()} の付せんで特典が付かない`);
+    const c2 = ctx({now: d + 2000});
+    const r = me(env, t.doc(), c2);
+    need(r.edit.done.length === 3, `${new Date(d).toISOString()} の特典で、編集が終わらない`);
+    t.put(ok(act(env, r, take(), c2), "受け取る"));
+  }
   for (const name of ["game/v4/tip4", "game/v4/studio", "game/v4/parts/studio"]) {
     need(!/live|stream|配信中/i.test(srcOf(env, name).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")), `${name} が配信中かどうかを見る`);
   }
   return true;
 });
 
+add("TP-6 編集所が空のときに貼った人は損をしない: 1回分を取っておき、次に入れた素材の全部に使う。日をまたいでも消えず、使えば無くなり、貯まるのは1回分だけ（V-A06-4）", async (env) => {
+  const vk = V(env);
+  const t = tipDb(env, quiet(env, {media: {[vk]: 20}}));
+  const d1 = jst(2026, 12, 20, 12);
+  need(await t.mark(SHORTS, d1) === true, "空のときに貼ると、特典が付かない");
+  const r = me(env, t.doc(), ctx({now: d1 + MIN}));
+  const v = view(env, r, ctx({now: d1 + MIN}));
+  need(v.tip.held === true && v.tip.today === 1 && v.tip.swept === null && v.done.n === 0, `取っておいた1回が画面に出ない: ${JSON.stringify(v.tip)}`);
+  t.put(r);
+  /* 次の日も空のまま貼る（貯まるのは1回分） */
+  const d2 = jst(2026, 12, 21, 12);
+  need(await t.mark(SHORTS, d2) === true, "次の日の付せんで、特典の印が付かない");
+  /* 3日目に入れる: 日をまたいでも、入れた全部がすぐ上がる */
+  const c3 = ctx({now: jst(2026, 12, 22, 9)});
+  const a = ok(act(env, t.doc(), add1({[vk]: 7}), c3), "入れる");
+  const va = view(env, a, c3);
+  need(va.done.n === 7 && va.used === 0 && va.tip.held === false && va.tip.swept?.n === 7, `取っておいた1回で、入れた全部が上がらない（${va.done.n}本・${JSON.stringify(va.tip)}）`);
+  need(va.tip.today === 0, "取っておいた1回を使うと、今日の分まで使ったことになる");
+  /* 2回目に入れた分は、ふつうに待つ（2回分は貯まらない） */
+  const b = ok(act(env, a, add1({[vk]: 5}), c3), "もう一度入れる");
+  need(view(env, b, c3).used === 5 && view(env, b, c3).done.n === 7, "使ったはずの1回が、もう一度効く");
+  return true;
+});
+
+add("TP-7 特典の印は、ゲームの口と同じ書類に書く: 本番に切り替わったあと（v4・check）は本番の書類、まだなら試しの書類。保守中と、目印が読めないときは書かない。始めていない人の書類は作らない（V-A06-4）", async (env) => {
+  const s = quiet(env);
+  const cases = [
+    ["目印なし", null, "trial"], ["v3", {mode: "v3"}, "trial"], ["check", {mode: "check"}, "players"],
+    ["v4", {mode: "v4"}, "players"], ["stop", {mode: "stop"}, null], ["読めない", {mode: "?"}, null],
+  ];
+  for (const [name, sw, want] of cases) {
+    const f = makeDb();
+    if (sw) f.docs.set(SWITCH, {v: sw, ver: 0});
+    f.docs.set(TR(ME), {v: structuredClone(s), ver: 0});
+    f.docs.set(PL(ME), {v: structuredClone(s), ver: 0});
+    const put = await env.tp.markTip4(f.db, ME, SHORTS, T0);
+    const got = {trial: !!f.docs.get(TR(ME)).v.edit?.tips, players: !!f.docs.get(PL(ME)).v.edit?.tips};
+    need(put === (want !== null), `${name}: 書いたかの答えが違う（${put}）`);
+    need(got.trial === (want === "trial") && got.players === (want === "players"), `${name}: 書き先が違う（${JSON.stringify(got)}）`);
+  }
+  const f = makeDb();
+  f.docs.set(SWITCH, {v: {mode: "v4"}, ver: 0});
+  need(await env.tp.markTip4(f.db, ME, SHORTS, T0) === false && !f.docs.has(PL(ME)) && !f.docs.has(TR(ME)), "始めていない人の書類を、付せんのために作る");
+  return true;
+});
+
+add("TP-8 同時に来ても特典は1回: 2台から同時に貼っても印は1つ、貼るのと受け取りが重なっても、編集は1回だけ上がり、受け取りも1回だけ（V-A06-4）", async (env) => {
+  const K = env.K;
+  const vk = V(env);
+  const f = makeDb();
+  const mine = ctx({uid: UID.t});
+  const s = ok(act(env, quiet(env, {media: {[vk]: 12}, c: mine}), add1({[vk]: 6}), mine), "入れる");
+  f.docs.set(TR(UID.t), {v: structuredClone(s), ver: 0});
+  const {call, clock} = v4Caller(env, f);
+  clock.t = T0 + MIN;
+  const marks = await Promise.all(Array.from({length: 4}, (_, i) => env.tp.markTip4(f.db, UID.t, i % 2 ? SHORTS : SHORTS2, T0 + MIN)));
+  need(marks.filter(Boolean).length === K["K-73"].perDay, `同時に貼ると、特典が ${marks.filter(Boolean).length} 回付く`);
+  const doc = () => f.docs.get(TR(UID.t)).v;
+  need(doc().edit.tips[env.day.day4(T0)] === K["K-73"].perDay, "同時に貼ると、印が増える");
+  const takes = await Promise.all(Array.from({length: 3}, () => call("POST", "/game/v4/act", "Bearer t", {...take(), op: newOp()})));
+  need(takes.filter((r) => r.body?.ok).length === 1, `同時に受け取ると、${takes.filter((r) => r.body?.ok).length} 回通る`);
+  need(doc().coins === 6 * rewardK(K, "video", 3, "common"), `同時に受け取ったコインが違う（${doc().coins}）`);
+  /* 貼るのと、入れるのが重なる: どちらが先でも、入れた分は1回だけ上がる */
+  clock.t = T0 + DAY;
+  const [m, a] = await Promise.all([env.tp.markTip4(f.db, UID.t, SHORTS, clock.t),
+    call("POST", "/game/v4/act", "Bearer t", {...add1({[vk]: 6}), op: newOp()})]);
+  need(m === true && a.body?.ok, "貼るのと入れるのが重なると、どちらかが通らない");
+  const got = await call("POST", "/game/v4/act", "Bearer t", {...take(), op: newOp()});
+  const tk = got.body?.got?.edit?.taken;
+  need(got.body?.ok && tk?.n === 6 && tk.coins === 6 * rewardK(K, "video", 3, "common") && !doc().edit.queue.length, `貼るのと入れるのが重なると、特典が消えるか二重になる（${JSON.stringify(tk)}）`);
+  return true;
+});
+
 /* ---------------- 付せんの口 ---------------- */
 
-add("API-1 付せんの口は、ショートのテーマの特典を書くために、ゲームの島の書類（いまはテスト用の gameTrial/ だけ）を1件だけ取引で書く。ゲームの口から、特典の印を書く道は無い", (env) => {
+add("API-1 付せんの口は、ショートのテーマの特典を書くために、ゲームのその人の書類（目印が指すほう）を1件だけ取引で書く。ゲームの口から、特典の印を書く道は無い", (env) => {
   const tip = srcOf(env, "game/v4/tip4");
-  need(/db\.doc\(`\$\{shape_1\.NAMES\.trial\}\/\$\{\(0, shape_1\.playerDocId\)\(uid\)\}`\)/.test(tip), "特典の印の書き先が、テスト用の島の書類でない");
+  need(/db\.doc\(`\$\{place\}\/\$\{\(0, shape_1\.playerDocId\)\(uid\)\}`\)/.test(tip), "特典の印の書き先が、目印の指す、その人の書類でない");
   need(/tx\.update\(ref, patch\)/.test(tip) && !/tx\.set\(/.test(tip), "特典の印を、書類の丸ごとで書く（ほかの欄を消す）");
   const users = [];
   const walk = (dir) => {
@@ -855,14 +955,20 @@ add("SIM-3 報酬と直接売る値が試算と同じ（全料理・全名所×�
   return true;
 });
 
-add("SIM-4 付せんの特典は1日 K-73 件までで、1日に早まる分が広告1回（K-65）を超えない。BAL-41 が通る", async (env) => {
+add("SIM-4 付せんの特典（1日 K-73 回・編集所の中身の全部がすぐ上がる）の進め方が、試算の useSticky と同じ。BAL-41 が通る", async (env) => {
   const k = KSRC.cloneK();
   const K = env.K;
-  const t = tipDb(env, quiet(env));
-  for (let i = 0; i < 6; i++) await t.mark(SHORTS, T0 + i * H);
-  const r = me(env, t.doc(), ctx({now: T0 + 7 * H}));
-  const got = (Number(r.edit.boost) || 0) / MIN;
-  need(got === K["K-73"].perDay * K["K-73"].editMin && got <= K["K-65"].adMin, `1日の特典が ${got}分（広告1回 ${K["K-65"].adMin}分）`);
+  need(same(k["K-73"].value, K["K-73"]) && same(Object.keys(K["K-73"]), ["perDay"]), "K-73 の写しが正本と違う");
+  const src = readFileSync(join(REPO, "tools/game/v4sim/sim.mjs"), "utf8");
+  need(src.includes("E.done = [...(E.done ?? []), ...E.slots.filter(Boolean).map((x) => x.item), ...E.queue];") &&
+    src.includes("if (st.sticky.used >= v(st.k, \"K-73\").perDay || !editBusy(st)) return false;"), "試算の特典の進め方が変わった（見張りを直す）");
+  const vk = V(env);
+  const cap = K["K-42"];
+  const t = tipDb(env, ok(act(env, quiet(env, {media: {[vk]: cap}}), add1({[vk]: cap})), "満杯まで入れる"));
+  for (let i = 0; i < 6; i++) await t.mark(SHORTS, T0 + MIN + i * 1000);
+  const c = ctx({now: T0 + 2 * MIN});
+  const r = me(env, t.doc(), c);
+  need(r.edit.done.length === cap && view(env, r, c).used === 0 && r.edit.tip.n === K["K-73"].perDay, `満杯の ${cap} 本が全部は上がらない（${r.edit.done.length}本）`);
   balOk(k, "BAL-41");
   return true;
 });
@@ -874,7 +980,7 @@ const breaks = {
   "ed-photo": {why: "写真素材を列に入れない（動画だけ）",
     patches: B("game/v4/studio", "const m = /^[vf]:[a-z0-9-]{1,60}:(\\d{1,2})$/.exec(key);",
       "const m = /^[v]:[a-z0-9-]{1,60}:(\\d{1,2})$/.exec(key);"),
-    red: ["ED-1", "ED-5", "ED-7", "FT-2", "LO-1", "VW-1"]},
+    red: ["ED-1", "ED-5", "ED-7", "FT-2", "LO-1", "VW-1", "TP-4"]},
   "ed-hobby": {why: "編集所を美食家の趣味にする",
     patches: B("game/v4/parts/studio", "type: \"edit.add\",", "type: \"edit.add\", hobby: \"gourmet\","),
     red: ["ED-1", "FT-2"]},
@@ -890,20 +996,20 @@ const breaks = {
   "ed-level": {why: "処理中の1本の終わる時刻を、いまのレベルで書き直す",
     patches: B("game/v4/studio", "const ms = (0, gourmet_1.editMs4)((0, gourmet_1.gourmetLevel)(s));\n    for (let guard",
       "const ms = (0, gourmet_1.editMs4)((0, gourmet_1.gourmetLevel)(s));\n    for (const l of Object.values(e.lanes)) if (l && typeof l.startedAt === \"number\") l.endsAt = l.startedAt + ms;\n    for (let guard"),
-    red: ["ED-5", "ED-9", "SIM-1", "TP-4"]},
+    red: ["ED-5", "ED-9", "SIM-1"]},
   "ed-cut": {why: "美食家のレベルで1本の時間を縮めない",
     patches: B("game/v4/gourmet", "const cut = Math.min(e.cutMax, e.cutPerLevel * (Math.max(1, lv) - 1));", "const cut = 0;"),
     red: ["ED-5", "SIM-1", "SIM-2"]},
   "ed-keep": {why: "受け取ったあとも、できた分を消さない（何度も受け取れる）",
     patches: B("game/v4/studio", "const n = e.done.length;\n    e.done = [];", "const n = e.done.length;"),
-    red: ["ED-6"]},
+    red: ["ED-6", "TP-4", "TP-5", "TP-8"]},
   "ed-expire": {why: "できた分を、上がってから30日で消す",
     patches: B("game/v4/studio", "    takeTips(e, now);\n", "    e.done = e.done.filter((d) => now - d.at < 30 * 86400000);\n    takeTips(e, now);\n"),
     red: ["ED-6"]},
   "ed-star": {why: "報酬に素材の星を引き継がない（いつも星1）",
     patches: B("game/v4/shop", "return Math.round(e.base[kind] * (0, quality_1.starMult)(star) * e.rarityMult[rarity]);",
       "return Math.round(e.base[kind] * (0, quality_1.starMult)(1) * e.rarityMult[rarity]);"),
-    red: ["ED-7", "ED-9", "LK-1", "SIM-3"]},
+    red: ["ED-7", "ED-9", "LK-1", "SIM-3", "TP-4", "TP-8"]},
   "ed-bag": {why: "列に入れても、持ち物から出さない（直接売ると編集の両方を受け取れる）",
     patches: B("game/v4/studio", "(0, bag_1.takeItem4)(s, s.island, key, n);\n", ""),
     red: ["ED-2", "ED-8"]},
@@ -911,10 +1017,10 @@ const breaks = {
     patches: B("game/v4/studio", "if (at.length < n)\n        return { why: \"started\" };",
       "if (at.length < n) {\n        for (const [id, l] of Object.entries(e.lanes)) if (at.length < n && l.key === key) { delete e.lanes[id]; at.push(-1); }\n    }"),
     red: ["ED-8"]},
-  "ed-boost": {why: "時間の短縮で上がった1本は、報酬を星1にする",
+  "ed-boost": {why: "時間の短縮や付せんの特典で上がった1本は、報酬を星1にする",
     patches: B("game/v4/studio", "e.done.push({ key: l.key, at: now });",
       "e.done.push({ key: l.key.replace(/:\\d+$/, \":1\"), at: now });"),
-    red: ["ED-9"]},
+    red: ["ED-9", "TP-4", "TP-8"]},
   "vw-noart": {why: "画面に返す素材の行に、素材の絵の参照を付けない",
     patches: B("game/v4/studio", "const media = (0, bookview_1.mediaRef4)(key);", "const media = null;"),
     red: ["VW-1"]},
@@ -923,7 +1029,7 @@ const breaks = {
     red: ["VW-1"]},
   "ed-noboost": {why: "時間の短縮を、編集に効かせない",
     patches: B("game/v4/studio", "function useBoost(e, lanes, now, ms) {\n", "function useBoost(e, lanes, now, ms) {\n    return;\n"),
-    red: ["ED-9", "TP-4"]},
+    red: ["ED-9"]},
   "ed-slow": {why: "1本の基礎の時間を K-44 の6倍にする（閉じてから上がるまでが K-64 を超える）",
     patches: B("game/v4/gourmet", "return e.baseMin * 60000 * (1 - cut);", "return 6 * e.baseMin * 60000 * (1 - cut);"),
     red: ["ED-1", "ED-2", "ED-4", "ED-5", "ED-9", "ED-10", "EV-1", "FT-2", "LK-1", "LO-1", "SIM-1"]},
@@ -946,11 +1052,29 @@ const breaks = {
     ]},
     red: ["LK-1"]},
   "tp-theme": {why: "どのテーマの付せんにも、特典の印を付ける",
-    patches: B("game/v4/tip4", "return exports.SHORT_THEMES4.includes(theme);", "return typeof theme === \"string\";"),
+    patches: B("game/v4/tip4", "return SHORT_THEME.test(theme);", "return typeof theme === \"string\";"),
     red: ["TP-3"]},
+  "tp-oldid": {why: "ショートのテーマを `shorts` の1つだけにする（2026-12-22 まで。本番のテーマに当たらない）",
+    patches: B("game/v4/tip4", "return SHORT_THEME.test(theme);", "return theme === \"shorts\";"),
+    red: ["TP-3", "TP-4", "TP-5", "TP-6", "TP-7", "TP-8", "SIM-4"]},
+  "tp-trial": {why: "特典の印を、いつも試しの書類に書く（2026-12-22 まで。公開のあと誰にも届かない）",
+    patches: B("game/v4/tip4", "return sw.mode === \"v3\" ? shape_1.NAMES.trial : shape_1.NAMES.players;", "return shape_1.NAMES.trial;"),
+    red: ["TP-7"]},
+  "tp-lanes": {why: "特典で、編集中の分だけを終わらせる（順番待ちは残す）",
+    patches: B("game/v4/studio", "    e.lanes = {};\n    e.queue = [];\n", "    e.lanes = {};\n    e.done.length -= e.queue.length;\n"),
+    red: ["TP-4", "TP-5", "TP-6", "TP-8", "SIM-4"]},
+  "tp-lost": {why: "空のときに貼った特典を、取っておかずに捨てる",
+    patches: B("game/v4/studio", "    if (!n)\n        return;\n    for (const [, l] of lanes)", "    if (!n) {\n        delete e.sweep;\n        return;\n    }\n    for (const [, l] of lanes)"),
+    red: ["TP-6", "TP-8"]},
+  "tp-stay": {why: "使った特典を消さない（入れるたびにぜんぶ終わる）",
+    patches: B("game/v4/studio", "    delete e.sweep;\n}", "}"),
+    red: ["TP-4", "TP-6"]},
+  "tp-race": {why: "特典の印を、取引で読み直さずに書く（同時に貼ると何回も付く）",
+    patches: B("game/v4/tip4", "return db.runTransaction(async (tx) => {", "return ((run) => run({ get: async (r) => { const d = await r.get(); await new Promise((f) => setTimeout(f, 5)); return d; }, update: (r, v) => r.update(v) }))(async (tx) => {"),
+    red: ["TP-8"]},
   "tp-cap": {why: "付せんの特典に、1日の上限を置かない",
     patches: B("game/v4/tip4", "if (n >= k_gen_1.K[\"K-73\"].perDay)\n        return null;", ""),
-    red: ["TP-4"]},
+    red: ["TP-4", "TP-8"]},
   "tp-twice": {why: "同じ日の印を、読むたびに特典にする",
     patches: B("game/v4/studio", "const give = closed ? 0 : Math.max(0, Math.min(posted, t.perDay) - had);",
       "const give = closed ? 0 : Math.max(0, Math.min(posted, t.perDay));"),
@@ -962,18 +1086,18 @@ const breaks = {
   "tp-dedupe": {why: "前の日の印が残っていると、次の日の特典を付けない（連投を止める）",
     patches: B("game/v4/tip4", "const n = postedOn(raw, day);",
       "const n = postedOn(raw, day) + Object.keys((raw.edit && raw.edit.tips) || {}).length;"),
-    red: ["TP-4", "TP-5"]},
+    red: ["TP-4", "TP-6", "TP-8"]},
   "tp-write": {why: "特典の印を書類の丸ごとで書く",
     patches: B("game/v4/tip4", "tx.update(ref, patch);", "tx.set(ref, patch, { merge: true });"),
-    red: ["API-1", "TP-3", "TP-4", "TP-5", "SIM-4"]},
+    red: ["API-1", "TP-3", "TP-4", "TP-5", "TP-6", "TP-7", "TP-8", "SIM-4"]},
   "api-before": {why: "付せんを貼る前に、特典の印を書く",
     patches: {islandApi: [
-      ["            if (!priv && who)\n                await noteShortTip(theme, who.uid, now);\n", ""],
-      ["const ref = NOTES.doc();", "if (!priv && who)\n                await noteShortTip(theme, who.uid, now);\n            const ref = NOTES.doc();"],
+      ["            const perk = !priv && who ? await noteShortTip(theme, who.uid, now) : false;\n", ""],
+      ["const ref = NOTES.doc();", "const perk = !priv && who ? await noteShortTip(theme, who.uid, now) : false;\n            const ref = NOTES.doc();"],
     ]},
     red: ["TP-4"]},
   "api-throw": {why: "特典の印のしくじりを、付せんの口まで投げる",
-    patches: B("islandApi", "    catch (e) {\n        firebase_functions_1.logger.warn(\"short tip mark failed\", String(e));\n    }",
+    patches: B("islandApi", "    catch (e) {\n        firebase_functions_1.logger.warn(\"short tip mark failed\", String(e));\n        return false;\n    }",
       "    finally { }"),
     red: ["TP-4"]},
 };

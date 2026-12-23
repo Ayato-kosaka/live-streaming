@@ -59,9 +59,9 @@ export type Shelf4 = {
   cook: { id: string; level: number; price: number }[];
   travel: { id: string; name: string; level: number; price: number }[];
   /** 美食家の料理（`photo` は料理の写真。料理の記録に絵の無い料理も、これで棚に並ぶ） */
-  gourmet: { id: string; name: string; city: string; rarity: string; level: number; price: number; photo?: string }[];
+  gourmet: { id: string; name: string; city: string; rarity: string; level: number; price: number; photo?: string; street?: string }[];
   /** 買って、まだ受け取っていない料理（準備中の行の名前と絵。前の口は返さない） */
-  gourmetBought?: { id: string; name: string; photo: string }[];
+  gourmetBought?: { id: string; name: string; photo: string; street?: string }[];
 };
 
 /** 島民レベルの画面の「使えるようになる機能」の鍵（`level.ts` の `Feature4`） */
@@ -103,8 +103,8 @@ export type BagItem4 = {
   media?: { photo: string; card: boolean; v: string; date: string; mark: "video" | "camera" };
   /** 珍品の絵の鍵（絵の表に無い新しい珍品） */
   rareArt?: string | null;
-  /** どこで手に入れたか（都市・配信の日付） */
-  from?: { city?: string; src?: { date: string; v: string } };
+  /** どこで手に入れたか（都市・配信の日付。珍品は、配信でそこであったことの1行 `line` も。V-E04-3） */
+  from?: { city?: string; src?: { date: string; v: string }; line?: string };
   /** 手に持てる品なら、着せ替えの品の鍵 */
   hold?: string;
 };

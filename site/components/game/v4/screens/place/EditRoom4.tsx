@@ -14,6 +14,8 @@
  * - **仕上がり**は、できた素材の写真とコインの数を並べ、主役のボタン「受け取る」（`edit.take`）。受け取ったら
  *   乗り場の受け取りと同じ板で、仕上がった素材の写真と「コイン +N」を返す（全画面では HUD の財布が消えているため）
  * - 主役のボタンは1つ（VU-7）: 仕上がりがあれば「受け取る」、無ければ「編集に入れる」
+ * - **ショートの案の付箋**（`Fusen4.tsx`。V-A06-6）: 施設のイラストのすぐ下にいつも入口を置き、その場で書いて貼る。
+ *   編集がぜんぶ終わったら祝いの板を1回出し、そのまま受け取れる。素材をはじめて入れた直後に、一度だけ声をかける
  * - 画面に「同時処理」「予約の列」などの内部の言い方と、列の上限・報酬の式を出さない（VU-8）
  */
 
@@ -27,6 +29,7 @@ import { Stars4 } from "../../ui/state";
 import Hurry4 from "./Hurry4";
 import { PlaceScreen4, useAct4, type PlaceProps4 } from "./facility4";
 import { Badge4, Mark4 } from "./Marks4";
+import { FusenBand4, FusenDone4, FusenPad4, useFusenDests4, useFusenSeen4 } from "./Fusen4";
 import { TimeLeft4, useNow4 } from "./Time4";
 import { clock4, editRoomOf, type Line4 } from "./fields4";
 import "./editroom4.css";
@@ -57,6 +60,13 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
   const [back, setBack] = useState<string | null>(null);
   /** 受け取った（乗り場の受け取りと同じ板） */
   const [got, setGot] = useState<{ coins: number; items: Line4[] } | null>(null);
+  /** 付箋を書く板 */
+  const [pad, setPad] = useState(false);
+  /** 入口を揺らす（はじめの声かけ） */
+  const [nudge, setNudge] = useState(false);
+  const bandRef = useRef<HTMLDivElement>(null);
+  const dests = useFusenDests4();
+  const { seen, keep } = useFusenSeen4();
   const apiRef = useRef(api);
   apiRef.current = api;
 
@@ -71,6 +81,9 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
   const title = placeOf("edit")?.name ?? "ショート編集所";
   if (!e) return null;
 
+  /** 編集中と順番待ちの数 */
+  const editWork = e.used;
+  const swept = e.tip.swept && seen && e.tip.swept.at !== seen.at && !pad && !got ? e.tip.swept : null;
   const room = Math.max(0, e.cap - e.used);
   const media = e.media.filter((m) => photoOf(m));
   const chosen = Object.entries(sel).filter(([k, n]) => n > 0 && media.some((m) => m.key === k));
@@ -90,14 +103,34 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
   const add = async () => {
     if (!total) return;
     const r = await act({ type: "edit.add", items: Object.fromEntries(chosen) });
-    if (r.ok) setSel({});
+    if (!r.ok) return;
+    setSel({});
+    /* はじめて素材を入れたとき（まだ付箋を知らない人に）一度だけ、入口まで連れていく */
+    if (seen && !seen.hint && dests.length && !e.tip.today && !e.tip.held) {
+      keep({ hint: true });
+      setNudge(true);
+      bandRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
   };
-  const take = async () => {
+  /* 付箋を貼れた: 編集所を読み直す（終わった素材はそこで仕上がりに移り、下の祝いが出る） */
+  const posted = async (perk: boolean) => {
+    setPad(false);
+    keep({ hint: true });
+    if (!perk) return notice({ text: "付箋を貼ったよ。ありがとう！", tone: "done", ms: 2500 });
+    const r = await api.me();
+    if (!r.ok) notice({ text: "付箋を貼ったよ。編集所を開き直すと、編集がぜんぶ終わっているよ。", tone: "done", ms: 4000 });
+    else if (!editWork) notice({ text: "付箋を貼ったよ。ありがとう！", tone: "done", ms: 2500 });
+  };
+  /* 付箋の祝いの板から受け取ったときは、同じ写真の板をもう1枚重ねず、コインを知らせで返す */
+  const take = async (told = false) => {
     const items = e.done.items;
+    if (e.tip.swept) keep({ at: e.tip.swept.at });
     const r = await act({ type: "edit.take" });
     if (!r.ok) return;
     const t = (r.got?.edit as { taken?: { n: number; coins: number } } | undefined)?.taken;
-    if (t) setGot({ coins: t.coins, items });
+    if (!t) return;
+    if (told) notice({ text: `コイン +${t.coins.toLocaleString("ja-JP")}`, art: "/game/ui/coin.webp", tone: "done", ms: 2000 });
+    else setGot({ coins: t.coins, items });
   };
   /* 時間短縮の結果は知らせで返す（乗り場と同じ） */
   const hurry = async (body: Body4): Promise<Res4> => {
@@ -129,6 +162,11 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
 
   return (
     <PlaceScreen4 place="edit" title={title} help="studio" onBack={onBack} main={main}>
+      {dests.length ? (
+        <div ref={bandRef} className={nudge ? "fs4-band-at is-nudge" : "fs4-band-at"} onAnimationEnd={() => setNudge(false)}>
+          <FusenBand4 tip={e.tip} work={editWork} onWrite={() => setPad(true)} />
+        </div>
+      ) : null}
       {e.done.n ? (
         <section className="er4-done" aria-label="できあがり">
           <h3 className="pl4-h">できあがり</h3>
@@ -151,7 +189,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
         編集中
         {e.lastAt && e.lastAt > now ? <small className="er4-last">ぜんぶ仕上がるのは {clock4(e.lastAt)}ごろ</small> : null}
       </h3>
-      <ul className="er4-lanes">
+      <ul className={e.busy.length ? "er4-lanes" : "er4-lanes is-idle"}>
         {lanes.map((b, i) =>
           b ? (
             <li key={i} className="er4-lane">
@@ -207,6 +245,17 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
         <p className="pl4-empty">動画と写真の素材は、料理通りのお店と、名所を撮ると手に入るよ。</p>
       )}
 
+      {pad ? <FusenPad4 dests={dests} work={editWork} perk={e.tip.today < e.tip.perDay && !e.tip.held} onClose={() => setPad(false)} onPosted={(perk) => void posted(perk)} /> : null}
+      {swept ? (
+        <FusenDone4
+          n={swept.n}
+          photos={doneItems.flatMap((x) => Array.from({ length: x.n }, (_, i) => ({ key: `${x.key}#${i}`, src: photoOf(x)! })))}
+          coins={e.done.coins}
+          busy={busy}
+          onTake={() => void take(true)}
+          onClose={() => keep({ at: swept.at })}
+        />
+      ) : null}
       {got ? (
         <>
           <div className="st4-got-scrim" onClick={() => setGot(null)} aria-hidden="true" />

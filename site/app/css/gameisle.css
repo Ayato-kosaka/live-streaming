@@ -86,7 +86,6 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
 }
 .gi-poster img {
   position: absolute;
@@ -102,8 +101,9 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 @media (min-width: 431px) {
   .gi-poster img { width: var(--ww); height: var(--wh); transform: translate(var(--wl), var(--wt)); }
 }
-/* 描き手が描き終わったら、200ms で入れ替える（同じ解で、同じ所に同じ島が描かれている） */
-.gi-frame[data-live] .gi-poster { opacity: 0; visibility: hidden; }
+/* 描き手が描き終わったら入れ替える（同じ解で、同じ所に同じ島が描かれている）。1枚は、描いた島が下で出きるまで（下の 0.2s）
+   濃さ 1 のまま上に残し、出きってから消す。前は2枚を同時に薄くしていて、途中の0.2秒、後ろの海の青が島ぜんぶに透けて瞬いた */
+.gi-frame[data-live] .gi-poster { opacity: 0; visibility: hidden; transition: opacity 0s linear 0.2s, visibility 0s linear 0.2s; }
 
 /* 描き手の絵。描き終わるまでは見せない（途中の島が、止まった1枚の上に出ないように） */
 .gi-world { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity 0.2s ease; }
@@ -139,6 +139,8 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   -webkit-tap-highlight-color: transparent;
 }
 .gi-door:focus-visible { outline: none; }
+/* 名札の出る軒を、札の無い軒の上に置く（家並みの詰まった島では、札が後ろの軒の絵に掛かる。札を押したら、その札の面へ行く） */
+.gi-door[data-sign] { z-index: 1; }
 /* 家の絵の箱が 44px に満たない入口（スマホの配信 32×70・やってほしいこと 42×38 など）は、見た目を変えずに
    押せる範囲だけを箱の中心から 48×48 まで広げる（reachwatch の下限 48。44 だと「住んでる人」34x64 と「配信」30x66 が割れた）（第5周レビュー bugs 13。絵が大きい家は箱のまま） */
 .gi-door::before {
@@ -146,8 +148,9 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   position: absolute;
   left: min(0px, calc(50% - 24px));
   right: min(0px, calc(50% - 24px));
-  top: min(0px, calc(50% - 24px));
-  bottom: min(0px, calc(50% - 24px));
+  /* --mt --mb は、隣の札に隠れて足りないぶん（`farCss`） */
+  top: min(calc(0px - var(--mt, 0px)), calc(50% - 24px));
+  bottom: min(calc(0px - var(--mb, 0px)), calc(50% - 24px));
 }
 .gi-door:focus-visible .gi-plate { outline: 3px solid #fffdf6; outline-offset: 2px; }
 .gi-plate {
@@ -203,16 +206,17 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 .gi-door:not([data-sign]) .gi-plate { visibility: hidden; }
 .gi-door:not([data-sign]):focus-visible { outline: 3px solid #fffdf6; outline-offset: 2px; }
 
-/* 立て札のしっぽ: 札の下ふちから、指す建物へ下向きの三角（入口の札は `farCss` が真下に点のあるときだけ --to:1 と --tx を書く） */
+/* 立て札のしっぽ: 札の下ふちから、指す建物への三角（`farCss` が、札のすぐ下に点のあるときは下向き、足元に出した札は上向き（--tt・--tr）で書く） */
 .gi-tail {
   position: absolute;
   left: var(--tx, 50%);
-  top: calc(100% + 1px);
+  top: var(--tt, calc(100% + 1px));
   width: 12px;
   height: 7px;
   margin-left: -6px;
   background: var(--frame-deep);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform: rotate(var(--tr, 0deg));
   opacity: var(--to, 0);
   pointer-events: none;
 }
@@ -260,14 +264,10 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-/* 歩く画面が続けて落ちた端末（`guard.ts` の段 3・0076）は、島を歩くを出さない。箱は残す（全景の札の解を変えない） */
-.gi-frame[data-still] .gi-walk { visibility: hidden; }
 /* 島のくらしを止めているあいだ（`GAME_PAUSED`。緊急停止 2026-12-13）の札。箱・金の札・縁は島を歩くと同じで、
-   光の輪と足踏みは出さない（遊べる見た目にしない）。押すと遊び方の面へ。字は2行（大型アップデート／準備中）。
-   軽い見え方の端末（段 3）でも出す（告知は誰にでも届ける） */
+   光の輪と足踏みは出さない（遊べる見た目にしない）。押すと遊び方の面へ。字は2行（大型アップデート／準備中） */
 .gi-walk.is-paused { text-decoration: none; padding-right: 14px; }
 .gi-walk.is-paused::after { animation: none; opacity: 0; }
-.gi-frame[data-still] .gi-walk.is-paused { visibility: visible; }
 .gi-walk.is-paused .gi-walk-cap { display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.12; }
 .gi-pause-top { font-size: 12.5px; font-weight: 800; letter-spacing: 0.02em; }
 .gi-pause-cap { font-size: 18px; letter-spacing: 0.12em; }
@@ -320,8 +320,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 /* じゅんび中（押してから歩く画面が出るまで）: 靴の絵を進みの輪に替え、押しても沈まない */
 .gi-walk.is-busy { cursor: progress; }
 .gi-walk.is-busy:active { transform: none; box-shadow: 0 var(--pop-d2) 0 var(--frame-deep), inset 0 -3px 0 rgba(206, 131, 39, 0.3), 3px 8px 10px var(--cast); }
-.gi-walk-ring,
-.gi-veil-ring {
+.gi-walk-ring {
   flex: none;
   display: block;
   box-sizing: border-box;
@@ -331,21 +330,24 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 }
 .gi-walk-ring { width: 30px; height: 30px; margin: 0 7px; border-width: 4px; border-color: rgba(168, 97, 21, 0.22); border-top-color: var(--frame-dark); }
 @keyframes gi-spin { to { transform: rotate(360deg); } }
-/* 暗転の幕（0.5 秒を超えて待つときだけ）。島の絵・札の上、HUD の下 */
-.gi-veil {
+/* 描き手をその場で作り直しているあいだ（`begin.ts`。描く置き場を失った端末）。雪の明るい地に輪だけ */
+.gi-again {
   position: absolute;
   inset: 0;
-  z-index: 3;
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse 80% 70% at 50% 45%, rgba(18, 24, 44, 0.38), rgba(18, 24, 44, 0.62));
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+  background: linear-gradient(#cfe3f1, #eef4fa 60%, #dfeaf4);
 }
-.gi-veil[data-on] { opacity: 1; visibility: visible; transition: opacity 0.25s ease; }
-.gi-veil-ring { width: 56px; height: 56px; border-width: 6px; border-color: rgba(255, 253, 246, 0.28); border-top-color: #fffdf6; }
+.gi-again > span {
+  width: 52px;
+  height: 52px;
+  box-sizing: border-box;
+  border: 6px solid rgba(58, 120, 150, 0.2);
+  border-top-color: #3a7896;
+  border-radius: 50%;
+  animation: gi-again 0.9s linear infinite;
+}
+@keyframes gi-again { to { transform: rotate(360deg); } }
 .gi-walk:focus-visible,
 .gm-watch:focus-visible,
 .gi-look:focus-visible,
@@ -590,9 +592,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   .gi-walk-print,
   .gi-walk-pic > img,
   .gi-walk::after { animation: none; }
-  .gi-walk-ring,
-  .gi-veil-ring { animation-duration: 2.4s; }
-  .gi-veil { transition: none; }
+  .gi-walk-ring { animation-duration: 2.4s; }
 }
 
 /* ---- 角のボタンを「島を歩く」の靴と同じ作りにそろえる（茶の縁・陰・左上の光。r3 の指摘） ----

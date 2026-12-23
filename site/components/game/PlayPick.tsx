@@ -11,7 +11,7 @@
  * - ログインしている人: Ver.4 の口（`GET /game/v4/me`）に1回だけ聞く。`closed`（目印の前でテスターではない）は
  *   このタブのあいだ覚えて、聞き直さない
  * - ログインしていない人: 誰でも読む島の開き（`GET /game/island`）の `v4` を読む（いまの版の層も同じ答えを読む）
- * - 見本の口（`?gamemock=`）と最初の1枚（`?poster=`）は、いつもいまの版。手元の配りで `?v4mock=1` のときだけ、
+ * - 見本の口（`?gamemock=`）は、いつもいまの版。手元の配りで `?v4mock=1` のときだけ、
  *   ログインを待たずに Ver.4 の口に聞く（撮影の台が口の答えを差し込む。`local.ts` の `onLocal`）
  */
 
@@ -22,10 +22,9 @@ import { API_BASE } from "@/lib/api";
 import PlayLayer, { type PlayProps } from "./PlayLayer";
 import { realApi } from "./api";
 import { mockFlagOf, onLocal } from "./local";
-import { retryImport } from "./retry";
 import { knownOf, layerOf, probe4, readHint, waitOf, writeHint } from "./v4/gate4";
 
-const Isle4 = dynamic(() => retryImport(() => import("./v4/Isle4")), { ssr: false });
+const Isle4 = dynamic(() => import("./v4/Isle4"), { ssr: false });
 
 /** `closed` を覚えておく鍵（このタブのあいだだけ。人ごと） */
 const CLOSED_KEY = "island-game:v4-closed";
@@ -49,8 +48,8 @@ function rememberClosed(uid: string | null) {
 
 export default function PlayPick(props: PlayProps) {
   const auth = useAuth();
-  /* 見本の口と最初の1枚は、いつもいまの版（聞きにいかない） */
-  const still = useMemo(() => !!props.poster || mockFlagOf() !== null, [props.poster]);
+  /* 見本の口は、描く島が決まっている（聞きにいかない） */
+  const still = useMemo(() => mockFlagOf() !== null, []);
   const v4mock = useMemo(() => !still && onLocal() && new URLSearchParams(window.location.search).has("v4mock"), [still]);
   const [hint] = useState(readHint);
   const signedIn = v4mock ? true : auth.user === undefined ? undefined : !!auth.user;
@@ -98,7 +97,7 @@ export default function PlayPick(props: PlayProps) {
   }, [still, signedIn, open]);
 
   const gate = {
-    poster: still,
+    mock: still,
     signedIn,
     probe: probe && probe.uid === uid ? probe.why : null,
     open,

@@ -1,5 +1,5 @@
 /**
- * 歩く画面が**描く置き場（WebGL）を失ったまま戻らない**とき、段を上げて読み直すことの見張り（`site/components/game/guard.ts` の `watchLost`）。
+ * 歩く画面が**描く置き場（WebGL）を失ったまま戻らない**とき、段を上げてその場で作り直させることの見張り（`site/components/game/guard.ts` の `watchLost`）。
  *
  *     node site/selftest/game_lost_selftest.mjs
  *     BREAK=bubble node site/selftest/game_lost_selftest.mjs   # 守りを1つ外した写しで回す → 1
@@ -10,7 +10,7 @@
  * 上に重ねた札とボタンだけが残る。戻ってくれば Pixi が描き直すが、戻らなければそのまま止まる。
  * 落ちたページの逃げ道（決定の記録 0076・`markRunning`）はページごと消えたときしか拾わないので、こちらを足した。
  *
- * ## 足（5本）
+ * ## 足（6本）
  *
  *  1. giveup   見えているあいだに失い、待つ長さのうちに戻らない → 段を**ちょうど1つ**上げて呼び手に知らせる（1回だけ）。
  *              歩く画面の順（段を読む → 印を置く → 見張る）で回し、置いた印を「前に落ちた」と二重に数えない
@@ -18,6 +18,9 @@
  *  3. hidden   裏へ回したあいだに失うのは数えない。裏のまま戻らなくても知らせない。見えるところへ戻って、なお戻らなければ知らせる
  *  4. away     見えているあいだに失って、待つ長さのうちに裏へ回したら、裏にいるあいだは知らせない
  *  5. reload   知らせたあと読み直した次のページは、上げた段で始まる。いちばん軽い段より上には上げない
+ *
+ *  6. tier     端末の手がかりで軽い段から動いていたら、**動いていた段**の1つ上へ上げる（失ったときも、落ちたときも）。
+ *              呼んだあとも見張り続け、作り直した描き手がまた失えばもう1つ上げる
  *
  * guard.ts は**その場で TypeScript から JS に落として**動かす（写しを置かない）。時計・window・document・
  * 画布の箱は偽物。画布の出来事は泡立たないので、偽の箱は捕まえる側（capture）の受け手にしか届けない（本物と同じ）。
@@ -51,13 +54,15 @@ try {
 
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足（並び）, 元の字, 置き換える字] */
 const CONTROLS = [
-  ["bubble", ["giveup", "hidden", "reload"], 'host.addEventListener("webglcontextlost", lost, true);', 'host.addEventListener("webglcontextlost", lost);'],
-  ["noup", ["giveup", "reload"], "const lv = Math.min(LITE_MAX, liteLevel() + 1) as Lite;", "const lv = liteLevel();"],
+  ["bubble", ["giveup", "hidden", "reload", "tier"], 'host.addEventListener("webglcontextlost", lost, true);', 'host.addEventListener("webglcontextlost", lost);'],
+  ["noup", ["giveup", "reload", "tier"], "const lv = Math.min(LITE_MAX, Math.max(liteLevel(), cur) + 1) as Lite;", "const lv = liteLevel();"],
   ["nowait", ["restore", "hidden"], "    down = false;\n    window.clearTimeout(timer);\n", ""],
+  ["nocur", ["tier"], "Math.max(liteLevel(), cur) + 1", "liteLevel() + 1"],
+  ["nolv", ["tier"], "Math.max(lv, Number(run!.lv) || 0) + 1", "lv + 1"],
   ["inback", ["hidden"], 'if (document.visibilityState !== "hidden") arm();', "arm();"],
   ["keepon", ["away"], 'if (document.visibilityState === "hidden") window.clearTimeout(timer);', 'if (document.visibilityState === "hidden") void 0;'],
 ];
-const LEGS = ["giveup", "restore", "hidden", "away", "reload"];
+const LEGS = ["giveup", "restore", "hidden", "away", "reload", "tier"];
 const LOST_MS = Number((SRC.match(/const LOST_MS = (\d+);/) || [])[1]);
 if (!LOST_MS) stop("guard.ts に LOST_MS が見つかりません");
 
@@ -247,13 +252,33 @@ function legs(src) {
     return "";
   });
 
+  check("tier", () => {
+    const store = makeStore();
+    const a = start(src, store, 1);
+    a.w.canvas("webglcontextlost");
+    a.w.pass(LOST_MS * 2);
+    if (lvOf(store) !== 2) return `段 1 で動いていて失ったのに、段 ${lvOf(store)}（2 のはず）`;
+    a.w.canvas("webglcontextlost");
+    a.w.pass(LOST_MS * 2);
+    if (a.gave() !== 2 || lvOf(store) !== 3) return `作り直したあとにまた失った: 知らせ ${a.gave()} 回・段 ${lvOf(store)}（2 回・3 のはず）`;
+    /* 段 1 で動いていたページが、印を残したまま落ちた（pagehide が来ない） */
+    const s2 = makeStore();
+    start(src, s2, 1);
+    clock.now += 5000;
+    const b = start(src, s2);
+    if (b.lite !== 2) return `段 1 で動いていて落ちた次のページが、段 ${b.lite}（2 のはず）`;
+    if (!b.w.g.crashed()) return "落ちたあとのページで crashed が偽";
+    return "";
+  });
+
   return out;
 }
 
-/** 歩く画面の順に起こす（`PlayLayer.tsx`: 段を読む → 印を置く → 見張る） */
-function start(src, store) {
+/** 歩く画面の順に起こす（`begin.ts`: 段を読む → 印を置く → 見張る） */
+function start(src, store, tier = 0) {
   const w = page(src, store);
   const lite = w.g.liteLevel();
+  if (tier) w.g.noteTier(tier);
   w.g.markRunning();
   let gave = 0;
   const unwatch = w.g.watchLost(w.host, () => gave++);
@@ -280,7 +305,7 @@ if (only) {
   process.exit(bad ? 1 : 0);
 }
 
-console.log("# 描く置き場（WebGL）を失ったまま戻らないとき、段を上げて読み直す");
+console.log("# 描く置き場（WebGL）を失ったまま戻らないとき、段を上げて作り直させる");
 const r = legs(SRC);
 let bad = 0;
 for (const n of LEGS) {

@@ -398,7 +398,7 @@ export type IslandDef = {
   /** 住人の歩く楕円（上から順に `FOLK_MAX` 人まで割り当てる） */
   residentsWander: WanderDef[];
   /** 引きのための島の外形（box）と、スマホで西へ寄せる上限（単位）。数の定数は `layout.ts` */
-  far: { box: Rect; westLean: number };
+  far: { box: Rect; westLean: number; below?: readonly string[] };
   /** 平らな地面の絵（石だたみ・敷石・水路）。人や物より必ず下 */
   ground: PropDef[];
   /** 平らな絵のうち、歩いて入れない所 */

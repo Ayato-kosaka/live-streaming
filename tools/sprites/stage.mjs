@@ -32,7 +32,7 @@ export const STAGES = [
     zoom: ".gi-look",
     land: [],
     /** 共有画像には要らないもの（押す道具・案内・時計・今日の板） */
-    chrome: ".gi-walk,.gi-look,.gi-atlas,.gm-watch,.gi-stick,.gi-zoom,.gi-veil,.scroll-cue,.today",
+    chrome: ".gi-walk,.gi-look,.gi-atlas,.gm-watch,.gi-stick,.gi-zoom,.ar,.scroll-cue,.today",
     shore: null,
   },
   {

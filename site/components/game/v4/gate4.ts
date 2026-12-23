@@ -10,9 +10,12 @@
  * | ログインしていない | 誰でも読む島の開き（`GET /game/island`）の `v4` | 付かない（いまの版） | `v4: true`（Ver.4） |
  *
  * - **答えが分からないあいだ**（ログインの途中・口に届かない・保守中）は、この端末で前に決めた方（`HINT_KEY`）。
- *   前に決めたことが無ければ、いまの版。ただし、前に決めたことが無い端末で答えを待つあいだは、ログインしている人も
- *   していない人も、どちらも描かずに表紙のまま待つ（`waitOf`）。テスターではない人の島は、目印が `v4` になるまで1画素も変わらない
- * - 最初の1枚を作るとき（`?poster=`）は、いつもいまの版（表紙の止まった1枚は、いまの島の絵）
+ *   前に決めたことが無ければ、**表紙の止まった1枚に焼いてある島**（`COVER_LAYER`。Ver.4）。前はいまの版にしていたので、
+ *   全員が Ver.4 になったあとも、口に届かない初めての人にだけ前の島が出ていた。前に決めたことが無い端末で答えを待つあいだは、
+ *   ログインしている人もしていない人も、どちらも描かずに表紙のまま待つ（`waitOf`。2つの島を続けて作らない。記録 #410）
+ * - 見本の口（`?gamemock=`。手元の配りだけ）は、いつもいまの版
+ * - **目印を長く `v3` に戻すときは、表紙も戻す**: `COVER_LAYER` と `../islands/cover.ts` をいまの版にして、最初の1枚を焼き直す
+ *   （`node tools/sprites/gameposter.mjs`）。目印だけ戻すと、表紙の1枚が Ver.4・描いた島がいまの版になり、島がまるごと入れ替わる
  *
  * 画面とサーバーを知らない純粋な関数（`layerOf`）と、端末に残す印の読み書きだけを置く。確かめは
  * `site/selftest/gamev4_island_selftest.mjs`。
@@ -21,10 +24,13 @@
 /** どちらの島を描くか */
 export type Layer = "v3" | "v4";
 
+/** 表紙の止まった1枚（`../islands/cover.ts`）に焼いてある島。答えが分からないときに描くのも、この島 */
+export const COVER_LAYER: Layer = "v4";
+
 /** 決めるのに使うもの */
 export type GateIn = {
-  /** 最初の1枚を作るとき */
-  poster: boolean;
+  /** 見本の口（`?gamemock=`）で開いた（いまの版の確かめ） */
+  mock?: boolean;
   /** ログインしているか（まだ分からなければ undefined） */
   signedIn: boolean | undefined;
   /** Ver.4 の口の答え（`"ok"` か断られた理由。まだ聞いていなければ null。ログインしている人だけ） */
@@ -39,10 +45,11 @@ export type GateIn = {
 
 /**
  * Ver.4 の口の答えのうち、目印を言い当てているもの。`ok` は Ver.4 で遊べる、`closed` は目印が立つ前で
- * テスターではない、`signin` はログインが切れた（ログインしていない人と同じく、いまの版）。
- * 保守中（`maintenance`）・届かない（`down`）・1日の枠（`limit`）は目印を言い当てないので、前に決めた方のまま
+ * テスターではない。保守中（`maintenance`）・届かない（`down`）・1日の枠（`limit`）・ログインが切れた（`signin`）は
+ * 目印を言い当てないので、前に決めた方のまま。前は `signin` をいまの版にしていたので、全員が Ver.4 になったあと、
+ * ログインの切れた人にだけ、表紙の1枚と違う前の島が出ていた
  */
-const DECIDES: Record<string, Layer> = { ok: "v4", closed: "v3", signin: "v3" };
+const DECIDES: Record<string, Layer> = { ok: "v4", closed: "v3" };
 
 /**
  * どちらの島を描くか（上の表）。
@@ -50,10 +57,19 @@ const DECIDES: Record<string, Layer> = { ok: "v4", closed: "v3", signin: "v3" };
  * @return 描く島
  */
 export function layerOf(i: GateIn): Layer {
-  if (i.poster) return "v3";
+  if (i.mock) return "v3";
   const known = knownOf(i);
   if (known) return known;
-  return i.hint === "v4" ? "v4" : "v3";
+  return guessOf(i.hint);
+}
+
+/**
+ * 答えが分からないときの島: この端末で前に決めた方、無ければ表紙の1枚に焼いてある島。先読み（`../warm.ts`）も同じものを温める
+ * @param hint 端末に残した印
+ * @return 描く島
+ */
+export function guessOf(hint: Layer | null): Layer {
+  return hint ?? COVER_LAYER;
 }
 
 /**
@@ -62,7 +78,7 @@ export function layerOf(i: GateIn): Layer {
  * @return 描く島か null
  */
 export function knownOf(i: GateIn): Layer | null {
-  if (i.poster) return null;
+  if (i.mock) return null;
   if (i.signedIn === true) return i.probe !== null ? (DECIDES[i.probe] ?? null) : null;
   if (i.signedIn === false) return i.open === null ? null : i.open ? "v4" : "v3";
   return null;
@@ -71,18 +87,18 @@ export function knownOf(i: GateIn): Layer | null {
 /**
  * **どちらの島も描かずに、表紙のまま待つか。** この端末で前に決めたことが無く、答えをまだ聞いていないあいだは待つ。
  *
- * - ログインしている（かログインの途中の）人: Ver.4 の口の答え。いまの版の島を先に描くと、Ver.4 で遊ぶ人にもいまの版の島が
- *   一瞬写り、いまの版の口（`GET /game/me`）を叩いてしまう。答え（`probe4`）は12秒で必ず返るので、待ちは終わる
+ * - ログインしている（かログインの途中の）人: Ver.4 の口の答え。答えを見ずに描くと、違ったときに2つの島を続けて作る。
+ *   答え（`probe4`）は12秒で必ず返るので、待ちは終わる
  * - ログインしていない人: 島の開きの答え。前は待たずにいまの版を描いていたので、全員 Ver.4 に替わった日（2026-12-19）から、
  *   初めて来た人の端末は**いまの版の島を丸ごと作って捨て、Ver.4 の島を作り直していた**（押してから近景まで 11秒 → 28秒・
  *   開いた絵の合計 126MB → 281MB。`gamemem`。記録 #410）。届かなかったら（`openMiss`）待ちは終わる
  *
- * 返った答えが目印を言い当てないとき（届かない・保守中）は待たずに、上の表のとおり（前に決めた方、無ければいまの版）
+ * 返った答えが目印を言い当てないとき（届かない・保守中）は待たずに、上の表のとおり（前に決めた方、無ければ表紙の1枚の島）
  * @param i 決めるのに使うもの
  * @return 待つなら true
  */
 export function waitOf(i: GateIn): boolean {
-  if (i.poster || i.hint !== null) return false;
+  if (i.mock || i.hint !== null) return false;
   if (i.signedIn === false) return i.open === null && !i.openMiss;
   return i.probe === null;
 }
@@ -112,7 +128,7 @@ export function writeHint(l: Layer): void {
     if (l === "v4") localStorage.setItem(HINT_KEY, "v4");
     else localStorage.removeItem(HINT_KEY);
   } catch {
-    /* 覚えられない端末では、毎回いまの版の島から始めて、答えが来たら替わるだけ */
+    /* 覚えられない端末では、開くたびに答えを待つだけ */
   }
 }
 

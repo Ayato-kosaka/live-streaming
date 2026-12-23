@@ -600,6 +600,19 @@
    ],
    "refs": "市バスはトラム・乗り合いの小型バス、都市の絵は光の本屋・歩いた国",
    "how": "1品1つの会話"
+  },
+  {
+   "step": 40,
+   "title": "流行語と盛り上がった回から足した珍品（2026-12-22・決定の記録 0112）",
+   "keys": [
+    "rare-boza",
+    "rare-kutsu",
+    "rare-donabe",
+    "rare-ferriswheel",
+    "rare-bananacake"
+   ],
+   "refs": "REF1 いちごの飲むヨーグルト・REF2 回転木馬（いまの珍品の画風）",
+   "how": "1つの会話で続けて描く"
   }
  ],
  "assets": [
@@ -11040,6 +11053,236 @@
    "estWebpBytes": 400000,
    "note": "2026-12-15 画像の第2便: 配信（2026-12-06 ティミショアラ）で歩いた統一広場の「カラフルな建物の広場」。名所の予定地は島に無いので、名所の鍵（<名所>:built）にしない",
    "drawStep": 31
+  },
+  {
+   "key": "rare-boza",
+   "manifestKeys": [
+    "rare-boza"
+   ],
+   "ja": "珍品: ボザ（ソフィア。麦を発酵させた飲みもの。ふたの小さい大きなペットボトルと、とろりとしたコップ1杯）",
+   "group": "rare",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    360,
+    360
+   ],
+   "bakePx": "360×360",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/item/rare-boza.webp",
+   "usedBy": "島のくらし Ver.4（旅歩きの中身）",
+   "layoutCount": 0,
+   "subject": "VIEW: an item for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the object itself, filling about 85% of the image in its longest direction; no shadow under it, no table, no hand, no box, no snow, no sparkles or glow rings.\n\nSUBJECT: A rare treasure item: a big chubby one-litre clear plastic bottle of boza, the thick creamy light-beige Bulgarian drink made from fermented wheat, almost full of the opaque beige drink, with a small warm-brown screw cap that looks a little too small for the big bottle, and a wide cream-coloured wrap-around band printed only with a golden ear of wheat (no writing). Right in front of the bottle, one short round glass filled with the same thick beige drink with a soft creamy top, and one golden ear of wheat leaning against the bottle.",
+   "specificChecks": "字・ロゴが無い／ひと目で麦の飲みものと分かる",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 30000,
+   "note": "2026-12-22 に足した（オーナーのご依頼「配信で盛り上がった内容をレアアイテムに」。決定の記録 0112）",
+   "drawStep": 40,
+   "bakeAs": "item",
+   "bakeWidth": 360
+  },
+  {
+   "key": "rare-kutsu",
+   "manifestKeys": [
+    "rare-kutsu"
+   ],
+   "ja": "珍品: ぼくのくつ（ティラナ。みんなと靴屋を3軒まわって選んだ、黒いセール品の靴）",
+   "group": "rare",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    360,
+    360
+   ],
+   "bakePx": "360×360",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/item/rare-kutsu.webp",
+   "usedBy": "島のくらし Ver.4（旅歩きの中身）",
+   "layoutCount": 0,
+   "subject": "VIEW: an item for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the object itself, filling about 85% of the image in its longest direction; no shadow under it, no table, no hand, no box, no snow, no sparkles or glow rings.\n\nSUBJECT: A rare treasure item: a brand-new pair of black sports sneakers, chubby and cute, the left shoe standing and the right shoe leaning on it at a slight angle so both are clearly seen: matte black knit upper, thick soft white bouncy sole, black laces tied in a neat bow, a small red loop at the heel, a clean shiny new look. Completely plain sides: no stripes, no logo, no brand mark, no writing.",
+   "specificChecks": "字・ロゴ・ブランドの線が無い／黒い靴1足",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 30000,
+   "note": "2026-12-22 に足した（オーナーのご依頼「配信で盛り上がった内容をレアアイテムに」。決定の記録 0112）",
+   "drawStep": 40,
+   "bakeAs": "item",
+   "bakeWidth": 360
+  },
+  {
+   "key": "rare-donabe",
+   "manifestKeys": [
+    "rare-donabe"
+   ],
+   "ja": "珍品: 北マケドニア風の土鍋（スコピエ。みんなで探しまわって見つからなかった、豆の料理の器）",
+   "group": "rare",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    360,
+    360
+   ],
+   "bakePx": "360×360",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/item/rare-donabe.webp",
+   "usedBy": "島のくらし Ver.4（旅歩きの中身）",
+   "layoutCount": 0,
+   "subject": "VIEW: an item for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the object itself, filling about 85% of the image in its longest direction; no shadow under it, no table, no hand, no box, no snow, no sparkles or glow rings.\n\nSUBJECT: A rare treasure item: a small traditional Macedonian earthenware cooking pot for one person: a round, wide and shallow terracotta clay dish with two little loop handles, glossy warm reddish-brown glaze inside and on the rim, a simple hand-painted ring of cream-coloured dots and waves around the outside, filled with golden baked white beans in tomato sauce with one dried red pepper on top.",
+   "specificChecks": "字が無い／素焼きの平たい鍋と豆",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 30000,
+   "note": "2026-12-22 に足した（オーナーのご依頼「配信で盛り上がった内容をレアアイテムに」。決定の記録 0112）",
+   "drawStep": 40,
+   "bakeAs": "item",
+   "bakeWidth": 360
+  },
+  {
+   "key": "rare-ferriswheel",
+   "manifestKeys": [
+    "rare-ferriswheel"
+   ],
+   "ja": "珍品: 観覧車（ブカレスト。クリスマスマーケットの観覧車を手に持てる置物に）",
+   "group": "rare",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    360,
+    360
+   ],
+   "bakePx": "360×360",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/item/rare-ferriswheel.webp",
+   "usedBy": "島のくらし Ver.4（旅歩きの中身）",
+   "layoutCount": 0,
+   "subject": "VIEW: an item for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the object itself, filling about 85% of the image in its longest direction; no shadow under it, no table, no hand, no box, no snow, no sparkles or glow rings.\n\nSUBJECT: A rare treasure item: a small hand-sized Christmas-market Ferris wheel ornament: a round white and golden wheel with tiny warm glowing bulbs along the rim and the spokes, eight little round open gondolas in red, green and gold hanging from the rim, a golden star at the centre of the wheel, two sturdy white legs, standing on a small round polished wooden base with a gold rim. No people in the gondolas.",
+   "specificChecks": "字・ロゴが無い／ひと目で観覧車と分かる",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 30000,
+   "note": "2026-12-22 に足した（オーナーのご依頼「配信で盛り上がった内容をレアアイテムに」。決定の記録 0112）",
+   "drawStep": 40,
+   "bakeAs": "item",
+   "bakeWidth": 360
+  },
+  {
+   "key": "rare-bananacake",
+   "manifestKeys": [
+    "rare-bananacake"
+   ],
+   "ja": "珍品: お祝いのバナナケーキ（ベオグラード。誕生日の配信で、みんなにおめでとうと言われながら食べたひと切れ）",
+   "group": "rare",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    360,
+    360
+   ],
+   "bakePx": "360×360",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/item/rare-bananacake.webp",
+   "usedBy": "島のくらし Ver.4（旅歩きの中身）",
+   "layoutCount": 0,
+   "subject": "VIEW: an item for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the object itself, filling about 85% of the image in its longest direction; no shadow under it, no table, no hand, no box, no snow, no sparkles or glow rings.\n\nSUBJECT: A rare treasure item: a thick rich slice of banana cake on a small round white plate: moist golden-brown banana sponge in three layers with pale cream between them, a smooth cream top, three round slices of fresh banana and a small curl of banana peel-yellow chocolate on top, and one small lit birthday candle in soft red stuck in the top.",
+   "specificChecks": "字が無い／バナナと分かる",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 30000,
+   "note": "2026-12-22 に足した（オーナーのご依頼「配信で盛り上がった内容をレアアイテムに」。決定の記録 0112）",
+   "drawStep": 40,
+   "bakeAs": "item",
+   "bakeWidth": 360
   }
  ],
  "keep": [

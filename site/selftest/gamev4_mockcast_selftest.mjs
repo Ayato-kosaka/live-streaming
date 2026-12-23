@@ -23,7 +23,8 @@
  *              取りにいって返す。同じ絵は1回だけ取る。届かない・絵でない・中継先に無い絵は 404（代わりの人形・配信者の絵に
  *              落とさない＝その人は写らない）。`CHAR_RELAY=off` なら中継しない
  *  6. tour     受入の撮影（`game_tour.mjs`）は、代わりの絵のあとに中継を登録し（後に登録した route が先に当たる）、表に
- *              中継の数と、撮った画に箱型の人形が何人いたかを出す。公開の面に焼く図（`play_figs.mjs`）は中継しない
+ *              中継の数と、撮った画に箱型の人形が何人いたかを出す。公開の面に焼く図（`play_figs.mjs`）は
+ *              本番から中継せず、中継先をつながらない番地にして主人公のほかの人を写さない（決定の記録 0114）
  *
  * TS と道具の .mjs は本体をそのまま Node で読む（TS は型の取り除き）。対照の写しは、読み込みの口が URL の印（`?ctl=名前`）の
  * 付いた組だけ字を置き換えて読む（本体のファイルは触らない）。画面の部品は字がそのまま在るかを見る。
@@ -94,7 +95,7 @@ const CONTROLS = [
   /* 表に箱型の人形の数を出さない */
   ["tour-dolls", "tour", "game_tour.mjs", "・うち箱型の人形 ${wk.dolls} 人", ""],
   /* 公開の面に焼く図が、本番から中継した視聴者さんの絵を写す */
-  ["figs-relay", "tour", "play_figs.mjs", '        CHAR_RELAY: "off",\n', ""],
+  ["figs-relay", "tour", "play_figs.mjs", '        CHAR_RELAY: NOBODY,\n', ""],
 ];
 const LEGS = ["bots", "pets", "isle", "villager", "relay", "tour"];
 
@@ -389,7 +390,8 @@ async function runLegs(ctl) {
     if (!md.includes("12 / 13") || !md.includes("（1 回）の人は写さない")) return "表に中継の数（本番の絵で返した数・写さなかった数）が無い";
     if (!md.includes("箱型の人形 0 人")) return "表に、撮った画の箱型の人形の数が無い";
     if (!md.includes("pipo-xmas 1")) return "表に、見本の歩く人が連れていたペットが無い";
-    if (!bare(text["play_figs.mjs"]).includes('CHAR_RELAY: "off",')) return "公開の面に焼く図（play_figs）が、本番から中継した絵を写す";
+    const figs = bare(text["play_figs.mjs"]);
+    if (!figs.includes("CHAR_RELAY: NOBODY,") || !/const NOBODY = "http:\/\/127\.0\.0\.1:9";/.test(figs)) return "公開の面に焼く図（play_figs）が、主人公のほかの人（本番から中継した絵・代わりの絵）を写す";
     return true;
   });
   return out;
