@@ -1829,7 +1829,11 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
             ) : (
               <>
                 {/* ログインのボタンは、メニューの上の段の1か所だけ（決定の記録 0101・G-86）。ここからは、押せばそこが開く */}
-                <p className="g-lead">ログインすると、料理を作ったり、旅に出たりできます。メニューからログインできます。</p>
+                <p className="g-lead">
+                  {["ログインすると、", "料理を作ったり、", "旅に出たりできます。", "メニューからログインできます。"].map((t) => (
+                    <span key={t} style={{ display: "inline-block" }}>{t}</span>
+                  ))}
+                </p>
                 <button
                   type="button"
                   className="u4-btn"
