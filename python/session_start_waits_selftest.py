@@ -95,6 +95,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -467,11 +468,18 @@ def main() -> int:
 
     print("[2] 対照（足を1本ずつ抜くと、ここが赤くなるか）")
     miss = []
+
+    def drill(leg: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(Path(__file__).resolve())],
+                              env=dict(os.environ, BREAK=leg),
+                              capture_output=True, text=True, encoding="utf-8",
+                              timeout=300, check=False)
+
+    # 対照は1本ずつ別の子・別の一時の置き場。ほとんどが gh の身代わりを待つ秒なので並べる
+    with ThreadPoolExecutor(3) as pool:
+        ran = dict(zip(BREAKS, pool.map(drill, BREAKS)))
     for leg, (_, _, should) in BREAKS.items():
-        r = subprocess.run([sys.executable, str(Path(__file__).resolve())],
-                           env=dict(os.environ, BREAK=leg),
-                           capture_output=True, text=True, encoding="utf-8",
-                           timeout=300, check=False)
+        r = ran[leg]
         if r.returncode == 2:
             print(f"  ✕ BREAK={leg} → 2（当て先を見失った）: {r.stdout.strip()[-200:]}")
             miss.append(leg)

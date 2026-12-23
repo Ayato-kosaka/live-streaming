@@ -52,6 +52,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -560,15 +561,23 @@ def drill() -> tuple[list[str], int]:
     seen = {leg for leg in LEGS if not missing(leg) and (leg != "real" or shutil.which("ffmpeg"))}
     env = {k: v for k, v in os.environ.items() if k != "SELECTEXPR_FFMPEG_DIRS"}  # 子は PATH の ffmpeg だけ
     bad, tried = [], 0
-    for name, (_, _, _, want, real_if, why) in CUTS.items():
-        want = set(want) | ({"real"} if traits.get(real_if) else set())
-        want &= seen
+    wants = {name: (set(c[3]) | ({"real"} if traits.get(c[4]) else set())) & seen for name, c in CUTS.items()}
+
+    def pulled(name: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(Path(__file__).resolve())], capture_output=True, text=True,
+                              env=dict(env, BREAK=name), timeout=600, check=False)
+
+    # 子は1つずつ別の写しで回り、時間の大半は ffmpeg の返事待ち。並べて回し、答えは表の順に見る
+    todo = [name for name in CUTS if wants[name]]
+    with ThreadPoolExecutor(max(2, os.cpu_count() or 2)) as pool:
+        runs = dict(zip(todo, pool.map(pulled, todo)))
+    for name, (_, _, _, _, _, why) in CUTS.items():
+        want = wants[name]
         if not want:
             print(f"  – BREAK={name}（{why}）は当てていない（落ちるはずの足が、この箱では見られない）")
             continue
         tried += 1
-        r = subprocess.run([sys.executable, str(Path(__file__).resolve())], capture_output=True, text=True,
-                           env=dict(env, BREAK=name), timeout=600, check=False)
+        r = runs[name]
         line = [ln for ln in r.stdout.splitlines() if ln.startswith("LEGS_FAILED ")]
         got = set(json.loads(line[-1][len("LEGS_FAILED "):])) if line else None
         hit = got == want and r.returncode == 1

@@ -10,15 +10,15 @@
  *     済んだかを読むときに確かめて、済んでいれば成功の返事を出す）・seek（返事だけが消えた受け取りは、待っているうちに
  *     確かめて、受け取った中身を画面へ返す。届いていなかったときは同じ番号の1回で受け取る）・mem（思い出の板は、通信を待たずに閉じる）・tower（塔は、答えが来るまで止めた枠を残す）
  *
- * 部品は TS をその場で tsc に通して動かす（写しを置かない）。`BREAK` なしで回すと、対照が狙った足だけを赤くすることも見る。
+ * 部品は TS をその場で JS に直して動かす（写しを置かない）。`BREAK` なしで回すと、対照が狙った足だけを赤くすることも見る。
  */
 
-import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { emitProject } from "./tsout.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GAME = join(SITE, "components", "game");
@@ -83,11 +83,8 @@ function compile(src) {
     compilerOptions: { target: "ES2022", lib: ["dom", "ES2022"], module: "commonjs", moduleResolution: "node", esModuleInterop: true, skipLibCheck: true, outDir: join(work, "out"), rootDir: join(work, "src") },
     files,
   }));
-  try {
-    execFileSync(join(SITE, "node_modules", ".bin", "tsc"), ["-p", join(work, "tsconfig.json")], { stdio: "pipe" });
-  } catch {
-    /* 型の文句は tsc 本体が見る */
-  }
+  /* 型の文句は tsc 本体が見る */
+  emitProject(join(work, "tsconfig.json"));
   /* フックは部品の外で呼べないので、`useRef` だけの偽の React を渡す */
   mkdirSync(join(work, "out"), { recursive: true });
   writeFileSync(join(work, "out", "react-stub.js"), "exports.useRef=(v)=>({current:v});exports.useEffect=()=>{};exports.useState=(v)=>[v,()=>{}];");

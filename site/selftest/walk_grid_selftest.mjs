@@ -165,7 +165,19 @@ function makeWorld(def, pad, bare, edge, fine, cut, built) {
   const GW = Math.ceil(def.world.w / CELL);
   const GH = Math.ceil(def.world.h / CELL);
   const free = new Uint8Array(GW * GH);
-  const clearOf = (x, y, p) => walkable(x, y) && obs.every((o) => Math.hypot(x - o.x, (y - o.y) * 2) >= o.r + p);
+  /* 当たりの円は200あまりあり、総当たりがこの確かめの時間の半分だった（2026-12-23。遅い日に 209 秒）。
+     円を囲む四角の外なら距離を測らない——縦か横だけで半径以上離れていれば、距離も必ず半径以上（答えは同じ） */
+  const clearOf = (x, y, p) => {
+    if (!walkable(x, y)) return false;
+    for (const o of obs) {
+      const m = o.r + p;
+      const dx = x - o.x;
+      const dy = (y - o.y) * 2;
+      if (dx >= m || dx <= -m || dy >= m || dy <= -m) continue;
+      if (!(Math.hypot(dx, dy) >= m)) return false;
+    }
+    return true;
+  };
   /* 描き手の `edgeOk`: 升の中心から edge の8点（四隅と上下左右）がどれも歩ける */
   const AROUND = [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]];
   const edgeOk = (x, y) => !edge || AROUND.every(([a, b]) => walkable(x + a * edge, y + b * edge));
@@ -326,6 +338,7 @@ function makeWorld(def, pad, bare, edge, fine, cut, built) {
     for (const o of obs) {
       const dx = x - o.x;
       const dy = (y - o.y) * 2;
+      if (dx >= o.r || dx <= -o.r || dy >= o.r || dy <= -o.r) continue;
       const d = Math.hypot(dx, dy);
       if (d < o.r && d > 0.001) {
         x = o.x + (dx / d) * o.r;

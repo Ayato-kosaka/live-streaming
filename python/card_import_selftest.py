@@ -58,6 +58,37 @@ except Exception as e:  # noqa: BLE001
     print(f"道具が読めません: {type(e).__name__}: {e}")
     sys.exit(2)
 
+# **同じ写真を測る・webp にする、は1度だけにする。** 足と対照で同じ偽の zip を20回通し、同じ47枚を20回
+# 測って webp に直していた（この1本の時間の8割。2026-12-23）。どちらも本物の口に通した答えを、渡した中身を
+# 鍵に控えて返すだけで、守り（guards）のうち webp の書きかたが見る `stripExif` は鍵に入れる。
+# ほかの守りを書きかたに足したのに鍵に足し忘れると、その対照が赤くならず、下の表で落ちる
+_MEASURED: dict = {}
+_WEBP: dict = {}
+_real_measure, _real_write = scan.measure, scan.write_webp
+
+
+def _measure_once(raw, *a):
+    k = (scan.sha256(raw), a)
+    if k not in _MEASURED:
+        _MEASURED[k] = _real_measure(raw, *a)   # 読めない写真は投げる（控えない）
+    m, keep = _MEASURED[k]
+    return dict(m), keep.copy()
+
+
+def _write_once(im, path, quality):
+    k = (im.mode, im.size, scan.sha256(im.tobytes()), quality, guards.on("stripExif"),
+         tuple((n, scan.sha256(bytes(im.info.get(n) or b""))) for n in ("icc_profile", "exif", "xmp")))
+    if k in _WEBP:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(_WEBP[k])
+        return im.size
+    size = _real_write(im, path, quality)
+    _WEBP[k] = path.read_bytes()
+    return size
+
+
+scan.measure, scan.write_webp, pack.write_webp = _measure_once, _write_once, _write_once
+
 DIR = "Takeout/Google Photos/Photos from 2025/"
 RANGE = ("2025-01-01", "2025-06-30")
 # 見張りの閾値。本番の config.json を調整しても、ここの足は動かない（形だけは下で突き合わせる）

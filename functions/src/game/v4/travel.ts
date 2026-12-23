@@ -112,10 +112,20 @@ export function cityLevel(i: number): number {
  * @return {number} レベル
  */
 export function foodTravelLevel4(food: string): number {
-  const at = CITIES4.flatMap((c, i) =>
-    c.regional.includes(food) ? [cityLevel(i)] : []);
-  return at.length ? Math.min(...at) : 1;
+  if (!FOOD_LEVEL4) {
+    FOOD_LEVEL4 = new Map();
+    for (const [i, c] of CITIES4.entries()) {
+      for (const f of c.regional) {
+        const had = FOOD_LEVEL4.get(f) ?? Infinity;
+        FOOD_LEVEL4.set(f, Math.min(had, cityLevel(i)));
+      }
+    }
+  }
+  return FOOD_LEVEL4.get(food) ?? 1;
 }
+
+/** 地域の素材 → 要るレベルの控え（都市の表は動かないので1回だけ組む。図鑑と棚が、レシピの材料ごとに引く） */
+let FOOD_LEVEL4: Map<string, number> | null = null;
 
 /**
  * 乗り物の段を開く旅歩きのレベル（K-25 の `vehicles`）。

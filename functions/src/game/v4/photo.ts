@@ -116,10 +116,19 @@ export type Landmark4 = {plot: Plot; order: number; rarity: Rarity4};
  * 撮れる名所の一覧（建った姿の絵のある予定地を、建つ順に）。
  * @return {Landmark4[]} 名所
  */
-export function landmarks4(): Landmark4[] {
-  return plotOrder().map((plot, order) => ({plot, order,
-    rarity: LANDMARK_RARITY4[order % LANDMARK_RARITY4.length]}));
+export function landmarks4(): readonly Landmark4[] {
+  if (!LANDMARKS4) {
+    LANDMARKS4 = plotOrder().map((plot, order) => ({plot, order,
+      rarity: LANDMARK_RARITY4[order % LANDMARK_RARITY4.length]}));
+  }
+  return LANDMARKS4;
 }
+
+/**
+ * 名所の一覧の控え。予定地の表は動かないので1回だけ組む（`shelf.ts` の `dishTable4` と同じ）。前は名所を1つ引くたびに
+ * 予定地を並べ直していて、画面ぜんぶ（`view4`）の1回で 700回を越え、読み出しも操作もそのぶん待たせていた
+ */
+let LANDMARKS4: readonly Landmark4[] | null = null;
 
 /**
  * 名所を引く。撮れない名所なら null。

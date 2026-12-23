@@ -43,6 +43,7 @@ import {
   builtOf,
   camSpeed4,
   landmarks4,
+  type Landmark4,
   landmarkView,
   photoLevel,
   unlockLv,
@@ -256,14 +257,14 @@ function gourmetAt(s: Life4, lv: number, island: string): HobbyGain4[] {
 }
 
 /** 章の島ごとの名所（`marksOf` の答え。名所の並びは動かないので、島ごとに1回だけ組む） */
-const MARKS_OF = new Map<string, ReturnType<typeof landmarks4>>();
+const MARKS_OF = new Map<string, readonly Landmark4[]>();
 
 /**
  * その章の島の名所（読み出しのたび・段ごとに名所の並びを組み直さない。決定の記録 0105）。
  * @param {string} island 章の島
  * @return {Landmark4[]} 名所
  */
-function marksOf(island: string): ReturnType<typeof landmarks4> {
+function marksOf(island: string): readonly Landmark4[] {
   const hit = MARKS_OF.get(island);
   if (hit) return hit;
   const here = new Set(islandPlots4(island).map((p) => p.id));
@@ -276,13 +277,14 @@ function marksOf(island: string): ReturnType<typeof landmarks4> {
  * 名所写真家のそのレベルで増えるもの（その章の島の名所。撮ったことのある名所だけ名前と絵を返す）。
  * @param {Life4} s 書類
  * @param {number} lv レベル
- * @param {World4} world 島の様子（建った名所）
+ * @param {World4} world 島の様子（章の島）
+ * @param {ReadonlySet<string>} built 建った名所
+ * @param {ReadonlySet<string>} open 撮れる名所（布を外して、物語を終えた）
  * @return {HobbyGain4[]} 並び
  */
-function photoAt(s: Life4, lv: number, world: World4): HobbyGain4[] {
+function photoAt(s: Life4, lv: number, world: World4,
+  built: ReadonlySet<string>, open: ReadonlySet<string>): HobbyGain4[] {
   const own = s.hobbies?.photo ? photoLevel(s) : 0;
-  const built = new Set(builtOf(world).map((m) => m.plot.id));
-  const open = unveiledOf4(s, world);
   const out: HobbyGain4[] = [];
   for (const m of marksOf(world?.island ?? "")) {
     if (unlockLv(m.order) !== lv) continue;
@@ -322,12 +324,17 @@ export function hobbyLadder4(s: Life4, h: Hobby4, world: World4):
   HobbyStep4[] {
   const island = world?.island ?? "";
   const out: HobbyStep4[] = [];
+  /* 建った名所と撮れる名所は段で変わらない。段ごとに数え直さず、梯子の頭で1回だけ数える */
+  const marks = h === "photo" ? {
+    built: new Set(builtOf(world).map((m) => m.plot.id)),
+    open: unveiledOf4(s, world),
+  } : null;
   for (let lv = 1; lv <= K["K-51"].cap; lv++) {
     const gains =
       h === "travel" ? travelAt(s, lv) :
         h === "cook" ? cookAt(s, lv) :
           h === "gourmet" ? gourmetAt(s, lv, island) :
-            h === "photo" ? photoAt(s, lv, world) : petAt(lv);
+            marks ? photoAt(s, lv, world, marks.built, marks.open) : petAt(lv);
     out.push({level: lv, gains});
   }
   return out;

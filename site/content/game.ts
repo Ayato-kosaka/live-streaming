@@ -269,8 +269,17 @@ function rng(seed: number): () => number {
   };
 }
 
-/** 1周ぶんの山札（並べ替え済み）。周ごとに並びが変わる */
-function deckCycle(seed: number, cycle: number): MaterialId[] {
+/** 直前にめくった1周ぶん。1回のおつかいは同じ周を続けて何枚もめくるので、枚数ぶん並べ直さない */
+let lastDeck: { seed: number; cycle: number; cards: readonly MaterialId[] } | null = null;
+
+/** 1周ぶんの山札（並べ替え済み）。同じ種・同じ周なら、いつも同じ並び */
+function deckCycle(seed: number, cycle: number): readonly MaterialId[] {
+  if (lastDeck?.seed !== seed || lastDeck.cycle !== cycle) lastDeck = { seed, cycle, cards: shuffledDeck(seed, cycle) };
+  return lastDeck.cards;
+}
+
+/** 1周ぶんの山札を並べ替える。周ごとに並びが変わる */
+function shuffledDeck(seed: number, cycle: number): MaterialId[] {
   const cards: MaterialId[] = [];
   for (const m of MATERIALS) for (let i = 0; i < m.cards; i++) cards.push(m.id);
   const r = rng((seed ^ Math.imul(cycle + 1, 0x9e3779b1)) >>> 0);
@@ -1316,7 +1325,11 @@ export function stepIsland(prev: IslandBook, t: IslandTally, active: number, now
       people[x.id] = who;
       return;
     }
-    for (const [k, n] of Object.entries(questSnapshot(x.needs ?? [], t))) if (!(k in was)) was[k] = n;
+    /* 足りない鍵だけ数える（ふだんは全部そろっている） */
+    for (const n of x.needs ?? []) {
+      const k = needKey(n);
+      if (!(k in was)) was[k] = tallyOf(k, t);
+    }
     if (people[x.id] === undefined) people[x.id] = who;
   };
   for (const p of PLOTS) if (base[p.id] !== undefined) start(p);

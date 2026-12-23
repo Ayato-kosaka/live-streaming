@@ -804,10 +804,18 @@ add("GM-14 席に1度出た店は、その席を使うまで変わらない。�
 
 /* ---------------- 食事のクイズ（12.2） ---------------- */
 
+/**
+ * 写しの道具の `--check`。読むのは木にあるファイルだけで、対照の細工（読み込んだ `lib/` の字）に関わらないので、
+ * 1度だけ起こす（対照ごとに起こすと、この自己テストの3割がここだった）
+ */
+let checked = null;
+const quizCheck = () => (checked ??= spawnSync(process.execPath,
+  [join(REPO, "functions/tools/v4quiz.mjs"), "--check"], {encoding: "utf8"}));
+
 add("QZ-0 サーバーの在庫は、島の画面の在庫（quizStock.ts）と1字も違わない。写しの道具の --check が通る（在庫を2か所に手で写さない）", (env) => {
   need(same(env.qg.QUIZ_DISHES4, SITE_STOCK.QUIZ_DISHES), "店と料理が、島の画面の在庫と違う");
   need(same(env.qg.QUIZ_STOCK4, SITE_STOCK.QUIZ_STOCK), "問題が、島の画面の在庫と違う");
-  const r = spawnSync(process.execPath, [join(REPO, "functions/tools/v4quiz.mjs"), "--check"], {encoding: "utf8"});
+  const r = quizCheck();
   need(r.status === 0, `写しの道具の --check が落ちた（${r.status}: ${(r.stderr || r.stdout).slice(0, 200)}）`);
   return true;
 });

@@ -283,12 +283,52 @@ export function parseAct4(
 /* ======================================================= 書類を作る */
 
 /**
- * 深い写し（書類は JSON の値だけを持つ）。
+ * 深い写し（書類は JSON の値だけを持つ。答えは `JSON.parse(JSON.stringify(v))` と同じ: 値の無い欄は落ち、
+ * 配列の中の値の無い所と数でない数は null になる）。
+ *
+ * 操作1回で書類を2度写す。字にして読み直すと、操作1つの計算の半分がここだった（2026-12-23 に測った）ので、
+ * 素の入れ物と配列はそのまま写し、ほかの種類（時刻など）だけを字に通す。
  * @param {T} v 値
  * @return {T} 写し
  */
 function clone<T>(v: T): T {
-  return JSON.parse(JSON.stringify(v)) as T;
+  return copy(v) as T;
+}
+
+/**
+ * `clone` の中身。
+ * @param {unknown} v 値
+ * @return {unknown} 写し（JSON に無い値なら undefined）
+ */
+function copy(v: unknown): unknown {
+  if (v === null || typeof v === "string" || typeof v === "boolean") return v;
+  if (typeof v === "number") return Number.isFinite(v) ? v + 0 : null;
+  if (typeof v !== "object") return viaText(v);
+  if (Array.isArray(v)) {
+    const out: unknown[] = [];
+    for (let i = 0; i < v.length; i++) out.push(copy(v[i]) ?? null);
+    return out;
+  }
+  const proto = Object.getPrototypeOf(v);
+  if ((proto !== Object.prototype && proto !== null) ||
+    typeof (v as Json).toJSON === "function" ||
+    Object.prototype.hasOwnProperty.call(v, "__proto__")) return viaText(v);
+  const out: Json = {};
+  for (const k of Object.keys(v)) {
+    const x = copy((v as Json)[k]);
+    if (x !== undefined) out[k] = x;
+  }
+  return out;
+}
+
+/**
+ * 字に通した写し（素の入れ物でないもの。JSON に無い値は undefined のまま返す）。
+ * @param {unknown} v 値
+ * @return {unknown} 写し
+ */
+function viaText(v: unknown): unknown {
+  const t = JSON.stringify(v);
+  return t === undefined ? undefined : JSON.parse(t);
 }
 
 /**
@@ -568,7 +608,74 @@ export function prepare(raw: Json | null, c: Ctx4, reg: Reg4): Life4 | null {
  * @return {boolean} 変わったか
  */
 function changed(s: Life4, raw: Json | null): boolean {
-  return JSON.stringify(s) !== JSON.stringify(raw);
+  return !sameText(s, raw);
+}
+
+/**
+ * 2つの値を JSON の字にしたとき、同じ字になるか（`JSON.stringify(a) === JSON.stringify(b)` と同じ答え）。
+ *
+ * 字にして比べると、書類1つの操作で大きい字を2つ作る。操作1つの計算の1割がここだった（2026-12-23 に測った）ので、
+ * 素の入れ物と配列は歩いて比べ、違うところで止まる。鍵の並びが違えば「違う」（字にしたときと同じ）。
+ * ほかの種類（時刻など）だけを字に通す。
+ * @param {unknown} a 片方
+ * @param {unknown} b もう片方
+ * @return {boolean} 同じ字になるか
+ */
+function sameText(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a === typeof b &&
+    (typeof a === "string" || typeof a === "boolean")) return false;
+  if (typeof a === "number" && typeof b === "number") {
+    return !Number.isFinite(a) && !Number.isFinite(b);
+  }
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+      if (!sameText(inList(a[i]), inList(b[i]))) return false;
+    }
+    return true;
+  }
+  if (!plainBox(a) || !plainBox(b)) {
+    return JSON.stringify(a) === JSON.stringify(b);
+  }
+  const ka = Object.keys(a).filter((k) => hasText(a[k]));
+  const kb = Object.keys(b).filter((k) => hasText(b[k]));
+  if (ka.length !== kb.length) return false;
+  for (let i = 0; i < ka.length; i++) {
+    const k = ka[i];
+    if (k !== kb[i] || !sameText(a[k], b[k])) return false;
+  }
+  return true;
+}
+
+/**
+ * JSON の字になる値か（値の無い欄と関数は、入れ物から落ちる）。
+ * @param {unknown} v 値
+ * @return {boolean} なるか
+ */
+function hasText(v: unknown): boolean {
+  return v !== undefined && typeof v !== "function" && typeof v !== "symbol";
+}
+
+/**
+ * 配列の中の値（字にならない値は null になる）。
+ * @param {unknown} v 値
+ * @return {unknown} 値か null
+ */
+function inList(v: unknown): unknown {
+  return hasText(v) ? v : null;
+}
+
+/**
+ * 素の入れ物か（字にする決まりを自分で持つ値・配列・クラスの値は含まない）。
+ * @param {unknown} v 値
+ * @return {boolean} 素の入れ物か
+ */
+function plainBox(v: unknown): v is Json {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return false;
+  const proto = Object.getPrototypeOf(v);
+  return (proto === Object.prototype || proto === null) &&
+    typeof (v as Json).toJSON !== "function";
 }
 
 /**

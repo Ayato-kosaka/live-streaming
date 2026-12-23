@@ -49,6 +49,7 @@ import sys
 import tempfile
 import time
 import traceback
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -320,10 +321,16 @@ def drill() -> list[str]:
     """守りを1つずつ外して、**その守りの足だけ**が落ちるかを見る"""
     print("[対照] 守りを1つずつ外すと、その足だけが落ちるか")
     bad = []
+
+    def pulled(name: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(Path(__file__).resolve())], capture_output=True,
+                              text=True, env=dict(os.environ, BREAK=name), timeout=240, check=False)
+
+    # 子の時間はほとんどが「入れ終わりを待つ」待ち（CPU は1割）。並べて回し、答えは表の順に見る
+    with ThreadPoolExecutor(max(2, os.cpu_count() or 2)) as pool:
+        runs = dict(zip(CUTS, pool.map(pulled, CUTS)))
     for name, (_, _, _, want, why) in CUTS.items():
-        env = dict(os.environ, BREAK=name)
-        r = subprocess.run([sys.executable, str(Path(__file__).resolve())], capture_output=True,
-                           text=True, env=env, timeout=240, check=False)
+        r = runs[name]
         line = [ln for ln in r.stdout.splitlines() if ln.startswith("LEGS_FAILED ")]
         got = set(json.loads(line[-1][len("LEGS_FAILED "):])) if line else None
         hit = got == want and r.returncode == 1
