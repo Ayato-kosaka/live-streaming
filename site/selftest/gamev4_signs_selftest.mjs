@@ -11,7 +11,7 @@
  *  1. names     行き方の一覧の行き先の名前が、島で見える施設の名前と同じ字。島の近景には札を貼らないので、見える名前は
  *               施設の前の決めるボタンの字（`signs4.ts` の `SPOT_ACT4`）と、施設の画面の見出し（`screens/place/*.tsx` の
  *               `PlaceScreen4` の `title`）。ボタンのある行き先はボタンの字に名前が入り、画面のある行き先は見出しが名前と同じ。
- *               どちらも無い行き先は `ROUTE_NOSIGN4`（採集の場所）だけ。島に名前の見えない「宿」の戸口は一覧に出さない。
+ *               どちらも無い行き先は `ROUTE_NOSIGN4`（採集の場所と、店が並ぶ料理通り）だけ。島に名前の見えない「宿」の戸口は一覧に出さない。
  *               行き方の画面と島の決めるボタンが、この表を読む
  *  2. district  島の帯に地区の名前（旧市街・新市街）を出さない（案内鳥が話すのは物語の案内だけ）。島の画面の知らせは案内鳥の
  *               顔を付けない（`tell`）
@@ -177,7 +177,7 @@ function check(m, text) {
     const nameOf = (id) => m.PLACES4[id]?.name;
     const tt = titles(text, nameOf);
     ok("names", !m.ROUTE_IDS4.includes("hostel"), "行き方に、島に名前の見えない「宿」の戸口が出る（入れるのは中庭の「宿の台所」だけ）");
-    ok("names", JSON.stringify([...m.ROUTE_NOSIGN4]) === JSON.stringify(["gather"]), `札の無い行き先が ${JSON.stringify(m.ROUTE_NOSIGN4)}（採集の場所だけのはず。足すなら理由を表に書く）`);
+    ok("names", JSON.stringify([...m.ROUTE_NOSIGN4]) === JSON.stringify(["gather", "diner"]), `札の無い行き先が ${JSON.stringify(m.ROUTE_NOSIGN4)}（採集の場所と料理通りだけのはず。足すなら理由を表に書く）`);
     const seen = new Set();
     for (const id of m.ROUTE_IDS4) {
       const name = nameOf(id);

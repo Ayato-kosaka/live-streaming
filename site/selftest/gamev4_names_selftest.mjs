@@ -40,7 +40,6 @@ const SRC = {
   cell: readFileSync(join(V4, "ui/ItemCell4.tsx"), "utf8"),
   pics: readFileSync(join(V4, "pics.ts"), "utf8"),
   place: readFileSync(join(V4, "screens/place/facility4.css"), "utf8"),
-  eatery: readFileSync(join(V4, "screens/place/eatery4.css"), "utf8"),
   hobby: readFileSync(join(V4, "screens/hobby/hobby4.css"), "utf8"),
 };
 
@@ -108,7 +107,7 @@ const LEGS = {
     need(!bad.length, bad.join("・"));
   },
   async css(s) {
-    for (const [file, sel] of [["place", ".pl4-name"], ["place", ".pl4-pick-t > b"], ["eatery", ".ea4-own b"], ["eatery", ".ea4-name b"], ["hobby", ".hb5-cell-name"]]) {
+    for (const [file, sel] of [["place", ".pl4-name"], ["place", ".pl4-pick-t > b"], ["hobby", ".hb5-cell-name"]]) {
       need(rule(s[file], sel).includes("word-break: keep-all"), `${sel} が、語の途中でも折る`);
     }
   },

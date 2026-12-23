@@ -42,7 +42,7 @@ const FILES = {
   place: "screens/place/facility4.tsx",
   pet: "screens/place/PetHouse4.tsx",
   tower: "screens/place/Tower4.tsx",
-  eatery: "screens/place/Eatery4.tsx",
+  meal: "world/gourmet/Meal.tsx",
   kitchen: "screens/place/Kitchen4.tsx",
   aim: "story/aim.ts",
   script: "story/script.ts",
@@ -138,7 +138,7 @@ const LEGS = {
   async why(s) {
     const known = new Set([
       ...Object.keys(tableOf(s.reply, "WHY4")), ...Object.keys(tableOf(s.place, "WHY_PLACE")), ...Object.keys(tableOf(s.pet, "WHY")),
-      ...Object.keys(tableOf(s.tower, "WHY")), ...Object.keys(tableOf(s.eatery, "WHY")),
+      ...Object.keys(tableOf(s.tower, "WHY")),
     ]);
     const all = serverWhys();
     need(all.size > 30, `口の理由が ${all.size} しか読めない`);
@@ -152,7 +152,7 @@ const LEGS = {
     need(a.every(Boolean) && new Set(a).size === 3 && /コンロ/.test(a[0]) && !/コンロ/.test(a[1] + a[2]), `「終わっている」の言い分けが無い（${a.join("／")}）`);
     need(/おなか/.test(say("dish.eat", "full") ?? "") && !/おなか/.test(tableOf(s.reply, "WHY4").full), "食べるときの「いっぱい」が、旅の字と同じ");
     need(!Object.hasOwn(tableOf(s.place, "WHY_PLACE"), "no-play"), "施設の共通の字が、終わった1回をコンロの字で言う");
-    need(s.kitchen.includes('whyPlace4(why, "cook.step")') && s.tower.includes('whyPlace4(why, "photo.shoot")') && s.eatery.includes('whyPlace4(why, "gourmet.answer")'), "台所・塔・飲食店が、操作の種類を渡していない");
+    need(s.kitchen.includes('whyPlace4(why, "cook.step")') && s.tower.includes('whyPlace4(why, "photo.shoot")') && s.meal.includes('whyPlace4(r.why, "gourmet.finish")') && s.meal.includes("whyPlace4(r.why, b.type)"), "台所・塔・飲食店が、操作の種類を渡していない");
   },
   async wait(s) {
     const at = s.aim.indexOf("export function waitingLine(");

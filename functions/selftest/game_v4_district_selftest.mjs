@@ -314,7 +314,7 @@ function envOf(patches) {
     case "s-diner": {
       /* 料理通りを旧市街の市場の通りの飲食店街（スコピエの通り）に戻す（決定の記録 0094 の前の置き場） */
       const old = env.EATS4.find((e) => e.district === "oldtown");
-      env.PLACES4.diner = {...env.PLACES4.diner, district: "oldtown", at: [old.area.x, old.area.y], back: clone(old.shops[0])};
+      env.PLACES4.diner = {...env.PLACES4.diner, district: "oldtown", at: clone(old.doors[0].at), back: clone(old.shops[0])};
       break;
     }
     default: break;
@@ -486,8 +486,8 @@ add("S-2 置き場の要件（表2-2・VU-57 の改め）: 遊び始め→乗り
       need(Math.abs(P[id].at[1] - DM.MARKET_Y4) <= 60 && env.districtAt(P[id].at) === "oldtown", `${id} が旧市街の市場の通りに無い（${P[id].at}）`);
     }
     need(Object.values(P).filter((p) => p.building === "seedShed").length === 1 && D.seedShed, "編集所が1か所でない");
-    const eats = env.EATS4.find((e) => same([e.area.x, e.area.y], P.diner.at));
-    need(eats && eats.shops.length >= 2 && eats.shops.length <= 3, "料理通りが飲食店街でないか、店が2〜3でない");
+    const eats = env.EATS4.find((e) => e.doors.some((x) => same(x.at, P.diner.at)));
+    need(eats && eats.shops.length >= 2 && eats.shops.length <= 3, "料理通りの点が、どの飲食店街の店の扉の前でもないか、大きい店が2〜3でない");
     need(eats.shops.some((s) => same(s, P.diner.back)), "料理通りの奥の店が、店の置き場に無い");
   }));
 
@@ -580,7 +580,7 @@ add("D-8 島の物（VU-57・VU-58）: 飲食店街ごとに建物の1階の店�
     for (const d of env.DISTRICTS4) {
       need(env.homes.some((h) => h.spot === `eat:${d.id}`), `${d.id} の飲食店の建物が無い`);
       const fronts = at(`eats-${d.id}`);
-      need(fronts.length >= 1 && fronts.every((p) => /^eatery-/.test(p.art)), `${d.id} の店構え ${fronts.map((p) => p.art)}`);
+      need(fronts.some((p) => /^eatery-/.test(p.art)) && fronts.every((p) => /^(eatery-|lamp-|flower-|shop-|cafe-|rug-|bench)/.test(p.art)), `${d.id} の店構え ${fronts.map((p) => p.art)}`);
       const r = env.RESTS4.find((q) => q.district === d.id);
       const benches = at(r.id).filter((p) => p.art === "rest-bench");
       need(benches.length === 2, `${d.id} の休む場所のベンチ ${benches.length}`);
@@ -738,8 +738,8 @@ add("S-7 新市街の施設と売店の絵（目録に届いた絵を、描き�
 
 add("S-8 料理通りの飲食店街に、章が渡す料理の出る通りが在る（決定の記録 0094）: 料理通りへ歩かせる章（go:diner）がそれより前に渡す料理（reward:dish。第5話のスフラキ）は、口の表でその料理が入る飲食店街（STREETS4）が、料理通りの飲食店街と同じ",
   wrap((env) => {
-    const eats = env.EATS4.find((e) => same([e.area.x, e.area.y], env.PLACES4.diner.at));
-    need(eats, `料理通り (${env.PLACES4.diner.at}) が飲食店街の面でない`);
+    const eats = env.EATS4.find((e) => e.doors.some((x) => same(x.at, env.PLACES4.diner.at)));
+    need(eats, `料理通り (${env.PLACES4.diner.at}) が飲食店街の店の扉の前でない`);
     let seen = 0;
     for (const ch of STORY) {
       const at = ch.steps.indexOf("go:diner");
@@ -770,10 +770,11 @@ add("S-9 施設に入る所は、絵の扉の前（利用者の付箋 2026-12-22
       ["レシピ屋", P.recipe.at, at("recipe-shop", D.recipe)],
       ["ショート編集所", P.edit.at, at("office-studio", homeOf("office-studio"))],
       ["展望の塔", P.tower.at, at("tower", homeOf("tower"))],
-      ...env.EATS4.flatMap((e) => e.doors.map((d, i) => {
-        const h = env.homes.filter((x) => x.spot?.startsWith(`eat:${e.district}`))[i];
-        return [`${e.name}の店${i + 1}`, d.at, h ? at(h.id, h) : [Infinity, 0], h?.spot === d.id];
-      })),
+      ...DM.SHOPS4.map((q) => {
+        const h = homeOf(q.home);
+        const d = env.EATS4.flatMap((e) => e.doors).find((x) => x.id === q.spot);
+        return [`料理店 ${q.id}`, d?.at ?? [0, 0], h ? at(h.id, h) : [Infinity, 0], !!d && h?.spot === q.spot];
+      }),
     ];
     const npcs = Object.values(P).flatMap((p) => Object.entries(p.npc ?? {}));
     for (const [what, p, door, key = true] of rows) {
@@ -784,7 +785,9 @@ add("S-9 施設に入る所は、絵の扉の前（利用者の付箋 2026-12-22
         need(Math.hypot(p[0] - q[0], (p[1] - q[1]) * 1.4) > ARRIVE4, `${what}の扉の前が、${who} の「話す」と重なる`);
       }
       for (const [other, q] of rows) {
-        need(other === what || Math.hypot(p[0] - q[0], (p[1] - q[1]) * 1.4) > 100, `${what}と${other}の点が近すぎる`);
+        /* 小さな店は軒を並べる（間口 84）。入るボタンは近いほうの店に出る */
+        const row = /^料理店/.test(what) && /^料理店/.test(other) ? 84 : 100;
+        need(other === what || Math.hypot(p[0] - q[0], (p[1] - q[1]) * 1.4) > row, `${what}と${other}の点が近すぎる`);
       }
     }
   }));

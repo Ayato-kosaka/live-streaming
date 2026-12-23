@@ -23,8 +23,6 @@ import type { View4 } from "../api4";
 import { FullScreen4 } from "../ui/panel";
 import { Done4, Meter4 } from "../ui/state";
 import { MenuIcon4 } from "../Menu4";
-import { EATS4 } from "../district";
-import { eateryOf } from "./place/fields4";
 import { dailyLook4, dailyPlace4, personOf } from "./table4";
 import "../ui/ui4.css";
 import "./screens4.css";
@@ -35,13 +33,8 @@ const dayLabel = (day: string) => {
   return m ? `${Number(m[1])}月${Number(m[2])}日` : day;
 };
 
-/** 依頼をしに行く所（食べる依頼は、いま空いている店のある通りの扉の前。空きが無ければ料理通り） */
-function goalOf(view: View4, type: string): string | null {
-  const to = dailyPlace4(type);
-  if (to !== "diner") return to;
-  const open = eateryOf(view)?.streets.find((s) => s.seats.some((x) => x.free && x.dish));
-  return EATS4.find((e) => e.street === open?.id)?.doors[0].id ?? to;
-}
+/** 依頼をしに行く所（食べる依頼も料理通りまで。どの店が開いているかは、歩いて見つける。V-C04-11） */
+const goalOf = (type: string): string | null => dailyPlace4(type);
 
 export default function Daily4({ view, onBack, opened, onRoute }: { view: View4; onBack: () => void; opened: SendStep4; onRoute?: (to: string) => void }) {
   useOpened("daily", view.story, opened);
@@ -61,7 +54,7 @@ export default function Daily4({ view, onBack, opened, onRoute }: { view: View4;
           {tasks.map((t) => {
             const look = dailyLook4(t.type, t.target);
             const who = personOf(look.who);
-            const goal = t.done ? null : goalOf(view, t.type);
+            const goal = t.done ? null : goalOf(t.type);
             return (
               <li key={t.id} className={t.done ? "dl5-card is-done" : "dl5-card"} data-type={t.type}>
                 <span className="dl5-face">

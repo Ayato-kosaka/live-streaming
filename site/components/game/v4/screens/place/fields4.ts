@@ -54,13 +54,15 @@ export type Eatery4View = {
   streets: {
     id: string;
     name: string;
-    seats: { seat: number; free: boolean; backAt: number | null; dish: Dish4 | null }[];
+    seats: { seat: number; free: boolean; backAt: number | null; dish: Dish4 | null; /** 島のどこに開いているか（`shop:<店>`・`cart:<置き場>`。V-C04-11） */ at: string | null }[];
   }[];
   /** 持っている料理（前の口は返さない） */
   dishes?: OwnDish4[];
   play: {
     id: string;
     dish: Dish4 & { intro: string; memory: string };
+    /** 入った所（席の `at` と同じ形） */
+    at: string;
     total: number;
     steps: { i: number; pts: number; picked: number[]; right: number[] }[];
     next: Ask4 | null;

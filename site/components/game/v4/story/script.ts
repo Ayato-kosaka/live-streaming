@@ -363,7 +363,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   } },
   "go:diner": { kind: "go", act: "料理通りの店へ行く" },
   "k77:media1": { kind: "guide", act: "選んだ趣味を1回やる", by: {
-    c5g: "空いている席で食べて、問いに答える",
+    c5g: "灯りのついた店で食べて、問いに答える",
     c5p: "展望の塔から、島の名所を撮る",
   } },
   "memory:c5g": { kind: "memory", memory: {

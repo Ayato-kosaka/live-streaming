@@ -1,17 +1,41 @@
 "use client";
 
 /**
- * **島の中の遊び: 美食家（通りの匂い → 店を見つける → 席に着く）。**（VU-95）
+ * **島の中の遊び: 美食家（通りの匂い → 店を見つける → 席に着く → 写真）。**（VU-95）
  *
- * まだ中身が無い（`ready: false`）。この箱の中だけで作り、できたら `ready: true` にする。使える口は `../stage.ts`・`../plays.ts`
+ * | ファイル | 持つもの |
+ * | --- | --- |
+ * | `table.ts` | 気配の数・店の寸法・ひとこと（1つの表） |
+ * | `store.ts` | どこにどの店が開いているか（口の `at`） |
+ * | `road.ts` | 匂いの帯が乗る、道の並び |
+ * | `shop.ts` | 店の見え方（開いた・閉まった・仕込み中）と、頭の上の印 |
+ * | `room.ts` | 席（透けた壁の奥の部屋・机・皿・湯気） |
+ * | `Layer.tsx` | 歩いているあいだの気配 |
+ * | `Meal.tsx` | 席に着いてから、店を出るまで |
  */
 
+import type { ExtraSpot } from "../../../scene";
+import type { View4 } from "../../api4";
+import { SHOPS4 } from "../../district";
 import type { WorldPlay4 } from "../plays";
+import Layer from "./Layer";
+import { actWord4, doing4, openOf4 } from "./store";
+
+/** 開いた店と屋台だけが、決めるボタンの的になる。閉まった店は、行き先（道を出す先）としてだけ残す */
+function spots(v: View4): ExtraSpot[] {
+  const opens = openOf4(v);
+  const shops = SHOPS4.map((s) => ({ id: s.spot, x: s.stand[0], y: s.stand[1], focus: opens.some((o) => o.at === s.at) }));
+  const carts = opens.filter((o) => o.at.startsWith("cart:")).map((o) => ({ id: o.spot, x: o.stand[0], y: o.stand[1], focus: true }));
+  return [...shops, ...carts];
+}
 
 export const gourmet4: WorldPlay4 = {
   id: "gourmet",
-  ready: false,
-  spots: () => [],
-  act: () => null,
-  Layer: () => null,
+  ready: true,
+  spots,
+  act: (spot, v) => {
+    const o = openOf4(v).find((x) => x.spot === spot);
+    return o ? { label: actWord4(o), run: () => doing4.enter?.(spot) } : null;
+  },
+  Layer,
 };

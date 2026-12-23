@@ -15,7 +15,7 @@
  * あわせて、受入の巡回の場面の選びかた（`SCENES=accept`・名指しの場面・物語を進める場面の順）と、場面を絞った行の表を見る。
  */
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -147,15 +147,16 @@ const siteHooks = () =>
   /* `SIGNS4` で、ほかの枝の看板の表を当てて見られる（既定は手元の表） */
   const signs = await import(new URL(process.env.SIGNS4 || "../../site/components/game/v4/signs4.ts", import.meta.url).href);
   const { SPOT_ACT4, TRIP_HOME_ACT4 } = signs;
-  const { EATS4 } = await import(new URL("district.ts", new URL(process.env.SIGNS4 || "../../site/components/game/v4/signs4.ts", import.meta.url)).href);
   hooks.deregister();
-  /* 飲食店のボタンの字は、画面の字を作る所から引く（通りの名前から作る `eatAct4`。まだ無い版は、島の画面に書いてある字）。
-     どちらからも引けなければ落とす（字の置き場が替わったのに、古い字のまま合格しない） */
-  const isle = readFileSync(join(root, "site/components/game/v4/Isle4.tsx"), "utf8");
-  const eats = signs.eatAct4 ? EATS4.map((e) => signs.eatAct4(e.name)) : isle.includes('if (id.startsWith("eat:")) return { label: "店に入る",') ? ["店に入る"] : [];
+  /* 飲食店のボタンの字は、店ごとの名前（`world/gourmet/store.ts` の `actWord4`）。店の名前は、問いの在庫（`tools/game/quiz/stock/*.json`）から引く */
+  const store = readFileSync(join(root, "site/components/game/v4/world/gourmet/store.ts"), "utf8");
+  ok(store.includes('(o.resume ? "席にもどる" : `${o.dish.shop}に入る`)'), "飲食店のボタンの字は「席にもどる」か「（店の名前）に入る」");
+  const stock = join(root, "tools/game/quiz/stock");
+  const shops = readdirSync(stock).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(stock, f), "utf8")).dish.shop);
+  const eats = [...shops.map((x) => `${x}に入る`), "席にもどる"];
   ok(eats.length > 0 && eats.every((x) => dailyFits("dine", x)), `デイリー「dine」: 画面の字「${eats.join("・") || "引けない"}」を押す`);
   ok(eats.length > 0 && eats.every((x) => ["cook", "trip", "photo", "edit", "pet", "gather"].every((k) => !dailyFits(k, x))) && Object.values(SPOT_ACT4).every((x) => !dailyFits("dine", x)), "対照: 飲食店のボタンはほかの依頼では押さず、食べる依頼ではほかの施設（売店・レシピ屋に入る）のボタンを押さない");
-  ok(eats.every((x) => !dailyFits("dine", x.replace("入る", "はいる"))), "対照: 画面の字が替わったら、食べる依頼のボタンに合わなくなる（上の行が落ちる）");
+  ok(eats.filter((x) => x.endsWith("入る")).every((x) => !dailyFits("dine", x.replace("入る", "はいる"))), "対照: 画面の字が替わったら、食べる依頼のボタンに合わなくなる（上の行が落ちる）");
   const home = { cook: "kitchen", trip: "busstop", photo: "tower", edit: "seedShed", pet: "petshop" };
   for (const [type, spot] of Object.entries(home)) {
     ok(dailyFits(type, SPOT_ACT4[spot]), `デイリー「${type}」: 画面の字「${SPOT_ACT4[spot]}」を押す`);
@@ -302,8 +303,9 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
   ok(JSON.stringify(quizPicks(["無料で食べられた", "客は誰も頼んでいなかった"], "白っぽい乳のソースがたっぷり。")) === "[0]", "ヒントと重なる項目が無ければ、はじめの項目を1つ選ぶ（何も選ばずに答えない）");
   ok(JSON.stringify(quizPicks(["お寿司のよう", "おにぎりのよう", "甘いクレープ"], "甘いクレープのようだった")) === "[2]", "対照: ひらがなだけの重なり（「のよう」）では選ばない");
   ok(JSON.stringify(placeMove({ ...ask({ hint: HINT, hintButton: false }), right: [0, 2] })) === JSON.stringify(placeMove(ask({ hint: HINT, hintButton: false }))), "口の正しい項目を渡しても、選ぶ項目は変わらない（画面の字だけで選ぶ）");
-  ok(placeMove(ask({ phase: "review" }))?.kind === "next" && placeMove({ place: "diner", phase: "finish" })?.kind === "next", "答え合わせと「ぜんぶの問題に答えたよ」は下のボタン（つぎの問題・けっかを見る）");
-  ok(placeMove({ place: "diner", phase: "done" })?.kind === "close", "食べ終えたカードが出たら板を閉じる（物語とデイリーは食べ終えた時点で進む。V-C05-4）");
+  ok(placeMove(ask({ phase: "review" }))?.kind === "next" && placeMove(ask({ phase: "review", opts: [] }))?.kind === "next", "答え合わせは下のボタン（つぎへ・写真を撮る）");
+  ok(placeMove({ place: "diner", phase: "shoot" })?.kind === "snap", "全部答えたら、丸いボタンで料理を撮る（撮った時に食べ終える）");
+  ok(placeMove({ place: "diner", phase: "done" })?.kind === "leave" && placeMove({ place: "diner", phase: "wait" })?.kind === "wait", "料理の名前と星が出たら画面を押して店を出る。席に着く途中・写真ができる途中は待つ");
   ok(placeMove({ place: "diner", phase: null }) === null && placeMove({ place: "kitchen" }) === null && placeMove(null) === null, "対照: 席を選ぶ段・ほかの施設は受け持たない（金のボタンの押しかたのまま）");
   ok(placeMove({ place: "tower", shutter: "on" })?.kind === "shoot" && placeMove({ place: "tower", shutter: "off" })?.kind === "wait" && placeMove({ place: "tower", done: true })?.kind === "close" && placeMove({ place: "tower", shutter: null }) === null,
     "塔: シャッターが押せれば撮る・撮った直後は待つ・撮れた写真のカードで閉じる・のぞく前は受け持たない");
@@ -325,9 +327,12 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
   ok(placeMove({ ...tiredDiner, tired: false }) === null && placeMove({ place: "tower", tired: false, shutter: null }) === null, "対照: 断られていなければ、席を選ぶ段・のぞく前は受け持たない（入る・撮るは金のボタンの押しかたのまま）");
   ok(placeMove({ place: "kitchen", tired: true }) === null, "対照: 休みに行くのは入る・撮るでスタミナを使う店と塔だけ（ほかの施設は受け持たない）");
   /* 画面の断りの1行と、読み手の字がそろっているか（画面の字が替わったら、読み手が気づけずにまた止まる） */
-  for (const f of ["Eatery4.tsx", "Tower4.tsx"]) {
-    const src = readFileSync(join(root, "site/components/game/v4/screens/place", f), "utf8");
-    ok(/`スタミナが足りません\$\{/.test(src) && /className="pl4-foot-line"/.test(src), `${f}: スタミナの断りを、下の1行（pl4-foot-line）に「スタミナが足りません」で出す`);
+  {
+    const src = readFileSync(join(root, "site/components/game/v4/screens/place/Tower4.tsx"), "utf8");
+    ok(/`スタミナが足りません\$\{/.test(src) && /className="pl4-foot-line"/.test(src), "Tower4.tsx: スタミナの断りを、下の1行（pl4-foot-line）に「スタミナが足りません」で出す");
+    const lay = readFileSync(join(root, "site/components/game/v4/world/gourmet/Layer.tsx"), "utf8");
+    ok(lay.includes('head: "スタミナが足りません"') && lay.includes('className="ge-say"') && lay.includes("<b>{say.head}</b>"), "店先のひとこと（ge-say）の頭に「スタミナが足りません」を出す");
+    ok(reader.includes('document.querySelectorAll(".ge-say b")') && reader.includes('document.querySelector(".ge-meal")'), "読み手は、店先のひとことと島の中の席を見る");
   }
   ok(reader.includes(".u4-full .pl4-foot-line") && reader.includes("/^スタミナが足りません/"), "読み手は、下の1行が「スタミナが足りません」で始まるかを見る");
   const restAt0 = tour.indexOf('if (pm.kind === "rest")');

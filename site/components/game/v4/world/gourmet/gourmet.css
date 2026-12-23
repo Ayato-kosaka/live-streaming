@@ -1,0 +1,239 @@
+/*
+ * **美食家の、上に重ねる字と押すもの。**（VU-95。板・全画面・暗幕は置かない。形は `../world4.css` にそろえる）
+ */
+
+/* ---------------------------------------------------------------- 店先のひとこと（つり看板） */
+
+.ge-say {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  width: max-content;
+  max-width: min(270px, calc(100% - 24px));
+  box-sizing: border-box;
+  padding: 7px 15px 8px;
+  border: 2.5px solid #6d3f1a;
+  border-radius: 13px;
+  background: linear-gradient(#a86a35, #8e5426);
+  box-shadow: inset 0 1.5px 0 rgba(255, 220, 160, 0.55), 0 3px 5px rgba(57, 40, 20, 0.35);
+  color: #fffaf0;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+}
+.ge-say > b { font-size: 16px; font-weight: 900; color: #ffe39a; }
+.ge-say > * { animation: wd-in 0.22s ease-out both; }
+
+/* 匂いの帯を押す所（見えない。帯そのものが目印） */
+.ge-smell {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  pointer-events: auto;
+}
+.ge-smell:focus-visible { outline: 3px solid #ff8a3d; }
+
+/* ---------------------------------------------------------------- 食べながら答える（画面の下半分） */
+
+.ge-meal { position: absolute; inset: 0; z-index: 6; }
+.ge-stand {
+  position: absolute;
+  left: calc(10px + env(safe-area-inset-left));
+  top: calc(10px + env(safe-area-inset-top));
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(50, 33, 16, 0.72);
+  color: #fffaf0;
+  pointer-events: auto;
+}
+.ge-ask {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 8px;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px 12px 12px;
+  border-radius: 26px;
+  background: rgba(50, 33, 16, 0.82);
+  color: #fffaf0;
+  pointer-events: auto;
+  animation: wd-up 0.22s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.ge-bar { display: block; height: 6px; margin: 0 6px; overflow: hidden; border-radius: 99px; background: rgba(255, 250, 240, 0.2); }
+.ge-bar > span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ffb03a, #ffe08a); transform-origin: 0 50%; }
+.ge-ask[data-review] .ge-bar { visibility: hidden; }
+.ge-q { display: flex; align-items: center; gap: 8px; min-height: 48px; }
+.ge-q > p { flex: 1; margin: 0; text-align: center; }
+.ge-qt { font-size: 18px; font-weight: 900; line-height: 1.4; }
+.ge-word { font-size: 23px; font-weight: 900; color: #cfe0f0; animation: wd-pop 0.26s cubic-bezier(0.2, 1.7, 0.4, 1) both; }
+.ge-word[data-good] { color: #ffdc6a; }
+.ge-hint-b { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 224, 138, 0.2); color: #ffe08a; }
+.ge-hint { margin: -4px 4px 0; font-size: 15px; font-weight: 700; line-height: 1.5; text-align: center; color: #ffeec2; }
+.ge-opts { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: dense; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ge-opts > li { display: grid; }
+.ge-opts > li[data-wide] { grid-column: span 2; }
+.ge-ask { --ge-h: 56px; }
+.ge-ask[data-rows="4"] { --ge-h: 48px; }
+.ge-ask[data-rows="4"] .ge-opts { gap: 6px; }
+.wd4 .ge-opt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: var(--ge-h);
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 18px;
+  background: #fffaf0;
+  box-shadow: 0 3px 0 #c9ab7f;
+  color: #4a2f1b;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  transition: transform 0.1s ease-out, background 0.1s linear;
+}
+.ge-opt:active { transform: translateY(2px); box-shadow: 0 1px 0 #c9ab7f; }
+.wd4 .ge-opt[data-state="on"] { background: #ffd766; box-shadow: 0 0 0 3.5px #ff8a3d; transform: scale(1.02); }
+.wd4 .ge-opt[data-state="hit"] { background: #bff0b4; box-shadow: 0 0 0 3.5px #2f9d4c; }
+.wd4 .ge-opt[data-state="missed"] { background: #fffaf0; box-shadow: 0 0 0 3.5px #2f9d4c; }
+.wd4 .ge-opt[data-state="wrong"] { background: #f4cfc4; box-shadow: 0 0 0 3px #c4503a; }
+.wd4 .ge-opt[data-state="off"] { background: #cfc3af; box-shadow: none; color: #6b5a44; }
+.ge-opt:is([data-state="hit"], [data-state="missed"], [data-state="wrong"])::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: -6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #2f9d4c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='5.400' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E") center / contain;
+  animation: wd-pop 0.24s cubic-bezier(0.2, 1.8, 0.4, 1) both;
+}
+.ge-opt[data-state="wrong"]::after { background: #c4503a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 8l8 8M16 8l-8 8' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center / contain; }
+.wd4 .ge-go { justify-self: stretch; min-width: 0; min-height: var(--ge-h); padding: 0 8px; border-radius: 18px; }
+.wd4 .ge-go:disabled { background: rgba(255, 250, 240, 0.16); color: rgba(255, 250, 240, 0.86); font-size: 16px; }
+.ge-oops { margin: 0; font-size: 15px; font-weight: 800; text-align: center; color: #ffd0b8; }
+.ge-oops.is-alone { position: absolute; left: 16px; right: 16px; bottom: calc(146px + env(safe-area-inset-bottom)); paint-order: stroke; -webkit-text-stroke: 4px #4a2f1b; color: #fff; }
+
+/* ---------------------------------------------------------------- 撮る */
+
+.ge-finder { position: absolute; left: 50%; top: 27%; transform: translate(-50%, -50%); animation: ge-focus 0.3s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.ge-finder > i { position: absolute; width: 34px; height: 34px; border: 4px solid #fff; filter: drop-shadow(0 1px 2px rgba(40, 24, 10, 0.6)); }
+.ge-finder > i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 10px 0 0; }
+.ge-finder > i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 10px 0 0; }
+.ge-finder > i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 10px; }
+.ge-finder > i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 10px; }
+@keyframes ge-focus { from { opacity: 0; transform: translate(-50%, -50%) scale(1.35); } }
+.ge-shutter {
+  position: absolute;
+  left: 50%;
+  bottom: calc(52px + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  margin-left: -44px;
+  padding: 0;
+  border: 6px solid #fff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 36%, #ffdf82, #ffbe26);
+  box-shadow: 0 0 0 4px rgba(74, 47, 27, 0.65), 0 6px 12px rgba(40, 24, 10, 0.4);
+  color: #4a2f1b;
+  pointer-events: auto;
+  animation: wd-pop 0.28s cubic-bezier(0.2, 1.6, 0.4, 1) both, ge-beat 0.9s ease-in-out 0.3s infinite;
+}
+.ge-shutter:is(:active, [data-down]) { background: #ffb000; transform: scale(0.92); }
+@keyframes ge-beat { 50% { transform: scale(1.06); } }
+.ge-flash { position: absolute; inset: 0; background: #fff; animation: ge-flash 0.5s ease-out both; }
+@keyframes ge-flash { from { opacity: 0.95; } to { opacity: 0; } }
+.ge-print { position: absolute; left: 0; top: 0; z-index: 2; }
+.ge-print > img {
+  display: block;
+  width: min(46vw, 190px);
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  padding: 0;
+  border: 9px solid #fffdf8;
+  border-bottom-width: 26px;
+  border-radius: 5px;
+  background: #fffdf8;
+  box-shadow: 0 4px 12px rgba(40, 24, 10, 0.45), 0 0 0 1px rgba(74, 47, 27, 0.25);
+  object-fit: cover;
+  transform: rotate(-3deg);
+  transition: width 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+  animation: ge-print 0.75s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.ge-print[data-step="show"] > img { width: min(34vw, 150px); animation: none; }
+@keyframes ge-print { 0% { transform: scale(1.5) rotate(0); filter: brightness(2.6) saturate(0.2); } 45% { transform: scale(0.96) rotate(-4deg); filter: brightness(1.7); } 100% { transform: rotate(-3deg); filter: none; } }
+.ge-next { position: absolute; inset: 0; border: 0; background: none; pointer-events: auto; }
+.ge-meal .wd-name { top: calc(26px + env(safe-area-inset-top)); pointer-events: none; }
+.ge-meal .wd-name-1 > b { white-space: pre-line; }
+/* 名前の後ろだけ、店の壁を落ち着かせる（窓と飾りの上で、字が読めない） */
+.ge-meal[data-step="show"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 46%;
+  background: linear-gradient(rgba(46, 28, 12, 0.72), rgba(46, 28, 12, 0.5) 45%, rgba(46, 28, 12, 0));
+  animation: wd-fade 0.3s ease-out both;
+}
+.ge-memo {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: calc(34px + env(safe-area-inset-bottom));
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 12px 18px;
+  border-radius: 20px;
+  background: rgba(50, 33, 16, 0.78);
+  color: #fffaf0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.6;
+  text-align: center;
+  pointer-events: none;
+  animation: wd-in 0.3s ease-out 1.4s both;
+}
+
+@media (max-height: 700px) {
+  .ge-ask { gap: 6px; padding: 9px 10px 10px; }
+  .ge-qt { font-size: 17px; }
+  .ge-q { min-height: 46px; }
+  .ge-opts { gap: 6px; }
+  .ge-ask { --ge-h: 52px; }
+}
+@media (max-width: 360px) {
+  .wd4 .ge-opt { padding: 4px 8px; }
+}
+/* 横にしたスマホ・低い窓は、部屋の右に問いを置く */
+@media (max-height: 460px) {
+  .ge-ask { left: 44%; right: 8px; bottom: 6px; max-width: none; max-height: calc(100% - 12px); overflow-y: auto; touch-action: pan-y; }
+  .ge-ask { --ge-h: 48px; }
+  .ge-shutter { bottom: 14px; width: 76px; height: 76px; margin-left: -38px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ge-ask, .ge-say > *, .ge-word, .ge-memo, .ge-finder, .ge-print > img { animation-name: wd-fade; }
+  .ge-shutter { animation: wd-fade 0.2s both; }
+  .ge-print > img { transition: none; }
+}

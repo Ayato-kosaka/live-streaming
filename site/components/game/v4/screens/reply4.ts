@@ -10,6 +10,7 @@
  * 字は遊ぶ人の言葉だけ（VU-8）。断りの字（`WHY4`）も、仕組みの言い方を出さない。
  */
 
+import { eateryOf } from "./place/fields4";
 import { UI_ART } from "../../art";
 import type { Hobby4, Progress4, View4 } from "../api4";
 import type { Gain4, Notice4 } from "../ui/notice";
@@ -172,11 +173,13 @@ export function replyOf4(prev: View4 | null, next: View4, got: Record<string, un
 }
 
 /**
- * 次に何かが戻る時刻（スタミナの次の1つ・採集のポイント。読み直す合図）。欄が無くても投げない。
+ * 次に何かが戻る時刻（スタミナの次の1つ・採集のポイント・飲食店の席。読み直す合図）。欄が無くても投げない。
  * @param v 口の答え
  * @return 時刻（無ければ null）
  */
 export function nextChange4(v: View4): number | null {
-  const at = [v.stamina?.nextAt, v.gather?.waiting?.pick?.nextAt, v.gather?.waiting?.shake?.nextAt].filter((x): x is number => typeof x === "number");
+  /* 飲食店の席が戻る時刻も（歩いているあいだに、閉まっていた店が開く。V-C04-3） */
+  const seats = (eateryOf(v)?.streets ?? []).flatMap((st) => st.seats.map((x) => x.backAt));
+  const at = [v.stamina?.nextAt, v.gather?.waiting?.pick?.nextAt, v.gather?.waiting?.shake?.nextAt, ...seats].filter((x): x is number => typeof x === "number");
   return at.length ? Math.min(...at) : null;
 }

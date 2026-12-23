@@ -425,7 +425,7 @@ const EATS_PARK_Y = 2672;
 export const EAT_CARTS: readonly { id: string; street: string; at: XY; back?: true }[] = [
   { id: "ring-1", street: "s1", at: [3650, 2010] },
   { id: "ring-2", street: "s1", at: [2060, 1870], back: true },
-  { id: "old-1", street: "s2", at: [3000, 1400] },
+  { id: "old-1", street: "s2", at: [3014, 1400] },
   { id: "old-2", street: "s2", at: [4560, 1395] },
   { id: "old-3", street: "s2", at: [1480, 2230], back: true },
   { id: "new-1", street: "s3", at: [3900, 2035] },
@@ -1059,15 +1059,15 @@ const EATERY_FRONT: PropDef[] = [
      左右 21 の外に置く */
   prop("eats-park", "eatery-oldtown", 2262, EATS_PARK_Y + 60),
   prop("eats-park", "eatery-newtown", 2392, EATS_PARK_Y + 62, true),
-  prop("eats-park", "lamp-gas-snow", 2188, EATS_PARK_Y + 44),
-  prop("eats-park", "lamp-gas-snow", 2328, EATS_PARK_Y + 48),
+  prop("lamps", "lamp-gas-snow", 2166, EATS_PARK_Y + 44),
+  prop("lamps", "lamp-gas-snow", 2263, EATS_PARK_Y + 48),
   prop("eats-park", "flower-box", 2168, 2636),
   prop("eats-park-w", "flower-box", 1822, 2636),
-  prop("eats-ring", "eatery-newtown", 3752, 1994),
-  prop("eats-ring", "lamp-gas-snow", 3840, 1972),
-  prop("eats-ring", "flower-box", 3636, 1890),
-  prop("eats-ring", "flower-box", 3844, 1892, true),
-  prop("eats-old", "lamp-gas-snow", 2304, 1734),
+  prop("eats-row", "eatery-newtown", 3752, 1994),
+  prop("lamps", "lamp-gas-snow", 3880, 1972),
+  prop("eats-row", "flower-box", 3636, 1890),
+  prop("eats-row", "flower-box", 3844, 1892, true),
+  prop("lamps", "lamp-gas-snow", 2304, 1734),
   prop("eats-old", "flower-box", 2296, 1656),
 ];
 

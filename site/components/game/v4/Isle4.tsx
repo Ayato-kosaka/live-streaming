@@ -113,12 +113,11 @@ import { WORLD_BOARDS4 } from "./story/tips";
 import { hudVars4 } from "./hud4";
 import Hud4 from "./screens/Hud4";
 import { plotArt4 } from "./screens/hobby/hobby4";
-import { DISH_UP_ACT4, DISH_UP_LINE4, SPOT_ACT4, TRIP_HOME_ACT4, TRIP_HOME_LINE4, eatAct4, farLine4, tripsHome4 } from "./signs4";
+import { DISH_UP_ACT4, DISH_UP_LINE4, SPOT_ACT4, TRIP_HOME_ACT4, TRIP_HOME_LINE4, farLine4, tripsHome4 } from "./signs4";
 import Level4 from "./screens/Level4";
 import Daily4 from "./screens/Daily4";
 import Bag4 from "./screens/Bag4";
 import Route4 from "./screens/Route4";
-import Eatery4 from "./screens/place/Eatery4";
 import Tower4 from "./screens/place/Tower4";
 import { petHouseOf, towerOf } from "./screens/place/fields4";
 import PetHouse4 from "./screens/place/PetHouse4";
@@ -917,13 +916,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
   const sheetRef = useRef(sheet);
   sheetRef.current = sheet;
-  /** 飲食店の画面に出す飲食店街（店の前から入ったときだけ。閉じたら忘れる） */
-  const eatStreet = useRef<string | null>(null);
   /** 持ち物を開く札（スタミナから開いたときだけ料理の札。閉じたら忘れる） */
   const bagTab = useRef<"dish" | null>(null);
   useEffect(() => {
     if (sheet) return;
-    eatStreet.current = null;
     bagTab.current = null;
   }, [sheet]);
   /** 島の中へ来た遊びの場所への道を出す（下の `routeTo` を入れる。板を開く代わり） */
@@ -1074,11 +1070,6 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         if (!signedIn) return linking ? tell(LINKING) : setSheet({ kind: "signin" });
         const v = viewRef.current;
         return v ? play.act(id, v)?.run() : undefined;
-      }
-      if (id.startsWith("eat:")) {
-        /* 入った店の前の飲食店街の席を出す（飲食店の画面。VU-60） */
-        eatStreet.current = eatOf4(id)?.street ?? null;
-        return needIn("gourmet");
       }
       if (id === "seedShed") {
         /* ショート編集所（島の施設だけから開く全画面。VU-16・VU-60） */
@@ -1242,7 +1233,6 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       const verb = p.verb === "pick" ? "拾う" : p.verb === "dig" ? "掘る" : "揺する";
       return { label: `${foodLabel(p.food, view?.travel?.names?.foods)}を${verb}`, run, tone: "main", key: id };
     }
-    if (id.startsWith("eat:")) return { label: eatAct4(eatOf4(id)?.name ?? PLACES4.diner.name), run, tone: "main" };
     if (id.startsWith("town:")) {
       const place = PLACES.find((p) => `town:${p.id}` === id);
       return place ? { label: `${place.label}へ`, run, tone: "go" } : null;
@@ -1680,12 +1670,6 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         return (
           <Guard name="乗り場" reset={v}>
             <Station4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} depart={depart.start} />
-          </Guard>
-        );
-      case "gourmet":
-        return (
-          <Guard name="飲食店" reset={v}>
-            <Eatery4 view={v} street={eatStreet.current} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} onRoute={goRoute} />
           </Guard>
         );
       case "photo":

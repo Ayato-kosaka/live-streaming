@@ -1,0 +1,437 @@
+"use client";
+
+/**
+ * **通りの店と、その気配。**（VU-95 の段1〜4・9・10 と、閉まった店をのぞく・買った料理の灯り）
+ *
+ * 毎コマ、主人公のまわりの店だけを見て、開いた店の気配（匂いの帯・音・灯り）を起こす。開いている店の並びは、字では
+ * どこにも出さない。店に入ってからは `Meal.tsx`
+ */
+
+import { useEffect, useRef, useState } from "react";
+import { emit } from "../../act/bus";
+import { SHOPS4 } from "../../district";
+import { eateryOf } from "../../screens/place/fields4";
+import { Ph4 } from "../../ui/phrase4";
+import { usePress4 } from "../../ui/press4";
+import { scent4 } from "../fx";
+import type { PlayProps4 } from "../plays";
+import type { P4 } from "../stage";
+import { setAir4, setScene4 } from "../tier4";
+import { useTick4 } from "../World4";
+import Meal from "./Meal";
+import { roadTo4, warmRoad4 } from "./road";
+import { mark4, openShop4, shutShop4, type Shop4View } from "./shop";
+import { doing4, near4, openOf4, type Open4 } from "./store";
+import { AIR4, DISH4, look4 } from "./table";
+import "./gourmet.css";
+
+const RANK = { common: 0, uncommon: 1, rare: 2 } as const;
+/** もう見つけた店・もう振り向いた店（同じ席では1度だけ。引きへ戻って降り直しても、覚えている） */
+const found = new Set<string>();
+const turned = new Set<string>();
+/** 持っている料理（新しく増えた分に、灯りを点ける場面を出す。はじめて読んだときは控えるだけ） */
+let owned: Set<string> | null = null;
+
+const dist = (a: P4, b: readonly [number, number]) => Math.hypot(a.x - b[0], a.y - b[1]);
+/** 道の点の、主人公の手前 `gap` から `len` ぶんだけ（はじめが店の側） */
+function tail(pts: readonly P4[], gap: number, len: number): P4[] {
+  const out: P4[] = [];
+  let d = 0;
+  for (let i = pts.length - 1; i > 0; i--) {
+    const [a, b] = [pts[i], pts[i - 1]];
+    const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const at = (x: number) => ({ x: a.x + ((b.x - a.x) * x) / l, y: a.y + ((b.y - a.y) * x) / l });
+    if (d + l > gap && !out.length) out.push(at(Math.max(0, gap - d)));
+    if (d + l > gap + len) {
+      out.push(at(gap + len - d));
+      break;
+    }
+    if (out.length) out.push(b);
+    d += l;
+  }
+  return out.reverse();
+}
+
+type Say = { at: P4; key: string; head?: string; text: string };
+
+export default function Layer({ stage, view, call, away }: PlayProps4) {
+  const [say, setSay] = useState<Say | null>(null);
+  const [meal, setMeal] = useState<Open4 | null>(null);
+  const [smell, setSmell] = useState(false);
+  const live = useRef({ view, away, meal });
+  live.current = { view, away, meal };
+  const sayEl = useRef<HTMLDivElement>(null);
+  const smellEl = useRef<HTMLButtonElement>(null);
+  /** 帯の来るほうへ、画面1枚ぶんの所 */
+  const ahead = useRef<P4 | null>(null);
+
+  /** 建てた店（置き場の字 → いまの見え方） */
+  const built = useRef(new Map<string, { state: string; open: Shop4View | null; shut: ReturnType<typeof shutShop4> | null; die: number }>());
+  const band = useRef<{ fx: ReturnType<typeof scent4>; key: string; x: number; y: number } | null>(null);
+  const still = useRef({ t: 0, done: "" });
+  const ring = useRef(0);
+  /** 店を出たあとの、次の気配（出るまでの秒 → 流れている秒） */
+  const after = useRef<{ t: number; key: string | null } | null>(null);
+  /** 灯りを点けて見せる店（場面のあいだ、暗いまま置く） */
+  const reveal = useRef<{ at: string; done: boolean } | null>(null);
+  const busy = useRef(false);
+  /** 見つけた「！」が消えるまで、店先のひとことを待たせる（重なると、どちらも読めない） */
+  const wow = useRef<{ key: string; t: number }>({ key: "", t: 0 });
+  const calmed = (key: string, dt: number) => {
+    const w = wow.current;
+    return w.key !== key || (w.t += dt) > 0.75;
+  };
+
+  useEffect(() => {
+    /* 道の表は、手の空いた所で先に作る（はじめての気配で、コマを落とさない） */
+    const ric = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1500));
+    const id = ric(() => warmRoad4());
+    const map = built.current;
+    return () => {
+      (window.cancelIdleCallback ?? window.clearTimeout)(id as number);
+      for (const b of map.values()) {
+        b.open?.off();
+        b.shut?.off();
+      }
+      map.clear();
+      band.current = null;
+      setAir4("gourmet", false);
+    };
+  }, [stage]);
+
+  const dropBand = () => {
+    band.current?.fx.off();
+    band.current = null;
+    ahead.current = null;
+    setSmell(false);
+  };
+  /** 店から主人公の手前まで、道の上に帯を引く */
+  const drawBand = (o: Open4, me: P4, power: number, len: number) => {
+    const b = band.current;
+    if (!b || b.key !== o.key || Math.hypot(b.x - me.x, b.y - me.y) > 46) {
+      const road = roadTo4(o.at, o.stand, me);
+      const pts = tail(road.pts, 64, len);
+      if (pts.length < 2) return dropBand();
+      if (b && b.key === o.key) {
+        b.fx.path(pts);
+        b.x = me.x;
+        b.y = me.y;
+      } else {
+        b?.fx.off();
+        band.current = { fx: scent4(stage, pts, { color: DISH4[o.dish.id]?.color ?? 0xffb35c, up: 30, w: RANK[o.dish.rarity] === 2 ? 21 : 17 }), key: o.key, x: me.x, y: me.y };
+      }
+      const go = tail(road.pts, (stage.size().w * 0.8) / stage.scale(), 40);
+      ahead.current = go.length ? go[go.length - 1] : { x: o.stand[0], y: o.stand[1] };
+      setSmell(true);
+    }
+    band.current?.fx.strength(power);
+  };
+
+  /* ------------------------------------------------------------ 毎コマ */
+  useTick4(stage, (dt) => {
+    const { view: v, away: stop, meal: eating } = live.current;
+    const g = eateryOf(v);
+    const me = stage.me();
+    const opens = openOf4(v);
+    const mine = new Set((g?.dishes ?? []).map((d) => d.id));
+
+    /* 1. 近くの店を建てる・離れた店を片づける・開いた閉まったを替える */
+    const map = built.current;
+    const put = (at: string, foot: readonly [number, number], stand: readonly [number, number], o: Open4 | null, dish: string) => {
+      const b = map.get(at);
+      const d = dist(me, foot);
+      if (d > (b ? AIR4.drop : AIR4.build)) {
+        if (b) {
+          b.open?.off();
+          b.shut?.off();
+          map.delete(at);
+        }
+        return;
+      }
+      if (eating?.at === at && b?.open) return;
+      const dark = reveal.current?.at === at && !reveal.current.done;
+      const state = o ? `open:${o.key}` : mine.has(dish) ? "prep" : "shut";
+      if (b && b.state !== state) {
+        /* 閉まるときは、灯りが落ちてから替える */
+        if (b.open && !o && !b.die) {
+          b.open.lit(false);
+          b.die = 0.7;
+          return;
+        }
+        if (b.die && (b.die -= dt) > 0) return;
+        b.open?.off();
+        b.shut?.off();
+        map.delete(at);
+      }
+      const now = map.get(at);
+      if (!now)
+        map.set(at, {
+          state,
+          die: 0,
+          open: o ? openShop4(stage, { at, foot: [foot[0], foot[1]], stand: [stand[0], stand[1]], dish: o.dish.id, rank: RANK[o.dish.rarity], dark }) : null,
+          shut: o ? null : shutShop4(stage, { at, foot: [foot[0], foot[1]], dish, prep: state === "prep" }),
+        });
+    };
+    for (const s of SHOPS4) {
+      const o = opens.find((x) => x.at === s.at) ?? null;
+      put(s.at, s.foot, s.stand, o, s.dishes.find((x) => mine.has(x)) ?? s.dishes[0]);
+    }
+    for (const at of [...map.keys()])
+      if (at.startsWith("cart:") && !opens.some((o) => o.at === at) && eating?.at !== at) {
+        const b = map.get(at)!;
+        if (!b.die) {
+          b.open?.lit(false);
+          b.die = 0.7;
+        } else if ((b.die -= dt) <= 0) {
+          b.open?.off();
+          map.delete(at);
+        }
+      }
+    for (const o of opens) if (o.at.startsWith("cart:")) put(o.at, o.foot, o.stand, o, o.dish.id);
+
+    if (eating || busy.current || stop) {
+      if (band.current) dropBand();
+      setAir4("gourmet", false);
+      if (say && (eating || stop)) setSay(null);
+      return;
+    }
+
+    /* 2. いちばん近い開いた店の、気配 */
+    let best: Open4 | null = null;
+    let bd = Infinity;
+    for (const o of opens) {
+      const d = dist(me, o.stand);
+      const seen = stage.inView({ x: o.foot[0], y: o.foot[1] - 36 }, -22);
+      if (d < AIR4.sound || seen) near4.set(o.key, o.at);
+      else near4.delete(o.key);
+      const shopView = map.get(o.at)?.open;
+      /* 見つけた（店が画面に入った瞬間。1つの席に1度） */
+      if (seen && !found.has(o.key) && shopView && d < AIR4.sound) {
+        found.add(o.key);
+        turned.add(o.key);
+        wow.current = { key: o.key, t: 0 };
+        shopView.find();
+        const rare = RANK[o.dish.rarity];
+        emit({ id: "shopBell", rare: rare === 2, near: 1 - d / AIR4.sound, pan: Math.max(-1, Math.min(1, (o.foot[0] - me.x) / 200)) });
+        emit({ id: "notice" });
+        mark4(stage, "find");
+        if (!me.walking) stage.body("notice", { to: { x: o.foot[0], y: o.foot[1] - 40 } });
+      }
+      shopView?.near(1 - Math.max(0, Math.min(1, (d - 40) / (AIR4.door - 10))));
+      if (d < bd) {
+        bd = d;
+        best = o;
+      }
+    }
+
+    /* 3. 店を出たあとの、次の気配 */
+    const next = after.current;
+    if (next) {
+      next.t += dt;
+      const o = next.key ? opens.find((x) => x.key === next.key) : best;
+      if (!o || bd < AIR4.door || next.t > AIR4.nextIn + AIR4.nextFor) after.current = null;
+      else if (next.t > AIR4.nextIn) {
+        if (!next.key) {
+          next.key = o.key;
+          mark4(stage, "smell");
+          turned.add(o.key);
+          if (!me.walking) stage.body("look", { to: { x: o.foot[0], y: o.foot[1] } });
+          emit({ id: "scent", near: 0.45, pan: o.foot[0] < me.x ? -0.7 : 0.7 });
+        }
+        const q = next.t - AIR4.nextIn;
+        drawBand(o, me, Math.min(1, q / 0.5, (AIR4.nextFor - q) / 0.6), 560);
+        setAir4("gourmet", true);
+      }
+    }
+    if (!after.current) {
+      if (best && bd < AIR4.scent && bd > AIR4.door * 0.8) {
+        const o = best;
+        /* 近いほど濃い。店が見えたら、帯はひと歩み引いて、灯りに主役をゆずる */
+        const seen = stage.inView({ x: o.foot[0], y: o.foot[1] - 36 }, -22);
+        drawBand(o, me, (0.55 + 0.45 * (1 - bd / AIR4.scent)) * (seen ? 0.62 : 1), 760);
+        if (!turned.has(o.key) && band.current) {
+          turned.add(o.key);
+          mark4(stage, "smell");
+          if (!me.walking) stage.body("look", { to: { x: o.foot[0], y: o.foot[1] } });
+        }
+      } else if (band.current) dropBand();
+      setAir4("gourmet", !!band.current);
+    }
+    ring.current -= dt;
+    if (best && bd < AIR4.sound && ring.current <= 0) {
+      ring.current = AIR4.every;
+      emit({ id: "scent", near: 1 - bd / AIR4.sound, pan: Math.max(-1, Math.min(1, (best.foot[0] - me.x) / 320)) });
+    }
+
+    /* 4. 扉の前: ひとこと（店の名前は、看板の下と決めるボタン） */
+    let want: Say | null = null;
+    if (best && bd < AIR4.door && calmed(best.key, dt)) want = { at: { x: best.foot[0], y: best.foot[1] - look4(best.at, RANK[best.dish.rarity] === 2).h }, key: best.key, head: best.dish.shop, text: DISH4[best.dish.id]?.call ?? "" };
+
+    /* 5. 閉まった店の前で立ち止まると、のぞきこむ */
+    still.current.t = me.walking ? 0 : still.current.t + dt;
+    let shut: (typeof SHOPS4)[number] | null = null;
+    let sd: number = AIR4.peekNear;
+    for (const s of SHOPS4) {
+      const d = dist(me, s.stand);
+      if (d < sd && !opens.some((o) => o.at === s.at)) {
+        sd = d;
+        shut = s;
+      }
+    }
+    if (!shut) still.current.done = "";
+    else if (g?.open !== undefined) {
+      const dish = shut.dishes.find((x) => mine.has(x)) ?? shut.dishes[0];
+      if (still.current.t > AIR4.peek && still.current.done !== shut.id && (!best || bd > AIR4.door)) {
+        still.current.done = shut.id;
+        const l = look4(shut.at, false);
+        map.get(shut.at)?.shut?.peek();
+        stage.body("peek", { to: { x: shut.foot[0] + l.win.x, y: shut.foot[1] + l.win.y } });
+        emit({ id: "peek" });
+      }
+      if (still.current.done === shut.id && !want && (v.shelf?.gourmet ?? []).some((x) => x.id === dish))
+        want = { at: { x: shut.foot[0], y: shut.foot[1] - look4(shut.at, false).h }, key: `shelf:${shut.id}`, text: "この店の話が、レシピ屋にあります" };
+    }
+    if (want?.key !== tired.current?.key) tired.current = null;
+    if ((want?.key ?? null) !== (say?.key ?? null) && !tired.current) setSay(want);
+
+    /* 6. 上に重ねる字と、帯を押す所 */
+    const e = sayEl.current;
+    if (e && say) {
+      const p = stage.toScreen(say.at);
+      const s = stage.safe();
+      const w = e.offsetWidth / 2;
+      const hh = e.offsetHeight;
+      e.style.transform = `translate(${Math.max(s.x0 + w, Math.min(stage.size().w - 8 - w, p.x)).toFixed(1)}px, ${Math.max(s.y0 + hh + 4, p.y - 6).toFixed(1)}px) translate(-50%, -100%)`;
+    }
+    const b = smellEl.current;
+    if (b && ahead.current) {
+      const a = ahead.current;
+      const p = stage.toScreen({ x: me.x + (a.x - me.x) * 0.5, y: me.y + (a.y - me.y) * 0.5 - 30 });
+      const s = stage.safe();
+      b.style.transform = `translate(${Math.max(s.x0 + 34, Math.min(s.x1 - 34, p.x)).toFixed(1)}px, ${Math.max(s.y0 + 34, Math.min(s.y1 - 34, p.y)).toFixed(1)}px) translate(-50%, -50%)`;
+    }
+  });
+  /** スタミナが足りないときなど、押したあとのひとこと（店の前を離れるまで、店のひとことと入れ替えて出す） */
+  const tired = useRef<{ key: string } | null>(null);
+
+  /* ------------------------------------------------------------ 入る */
+  const start = (spot: string) => {
+    const { view: v, meal: m } = live.current;
+    const o = openOf4(v).find((x) => x.spot === spot);
+    const g = eateryOf(v);
+    if (!o || m || busy.current || !g) return;
+    if (!o.resume && !g.canPay) {
+      stage.body("down");
+      tired.current = { key: o.key };
+      setSay({ at: { x: o.foot[0], y: o.foot[1] - look4(o.at, false).h }, key: o.key, head: "スタミナが足りません", text: "ベンチで休むか、料理を食べましょう" });
+      return;
+    }
+    if (!setScene4("gourmet", true)) return;
+    setSay(null);
+    after.current = null;
+    setMeal(o);
+  };
+  useEffect(() => {
+    doing4.enter = start;
+    return () => void (doing4.enter = null);
+  });
+
+  /* ------------------------------------------------------------ 買った料理の店に、灯りが点く */
+  const ids = (eateryOf(view)?.dishes ?? []).map((d) => d.id).join(",");
+  useEffect(() => {
+    if (!eateryOf(view)?.open) return;
+    const now = new Set(ids ? ids.split(",") : []);
+    if (!owned || !ids) {
+      owned = now;
+      return;
+    }
+    if (away || meal || busy.current) return;
+    const fresh = [...now].find((x) => !owned!.has(x));
+    if (!fresh) return;
+    const was = owned;
+    owned = now;
+    /* はじめの1皿は、足もとの気配から自分で見つける */
+    if (!was.size) return;
+    const o = openOf4(live.current.view).find((x) => x.dish.id === fresh);
+    const s = SHOPS4.find((x) => x.dishes.includes(fresh));
+    const at = o ?? s;
+    if (!at || !setScene4("gourmet", true)) return;
+    busy.current = true;
+    reveal.current = { at: at.at, done: false };
+    /* もう建っていたら、暗いところから */
+    built.current.get(at.at)?.open?.lit(false);
+    const far = stage.shot({ at: { x: at.foot[0], y: at.foot[1] - 34 }, zoom: 1.35, ms: 620 });
+    let over = false;
+    const ts: number[] = [];
+    const end = () => {
+      if (over) return;
+      over = true;
+      ts.forEach((t) => window.clearTimeout(t));
+      free();
+      if (reveal.current) reveal.current.done = true;
+      built.current.get(at.at)?.open?.lit(true);
+      far(420);
+      busy.current = false;
+      reveal.current = null;
+      setScene4("gourmet", false);
+    };
+    const free = stage.pointer((e) => e.type === "down" && end());
+    ts.push(
+      window.setTimeout(() => {
+        if (reveal.current) reveal.current.done = true;
+        const b = built.current.get(at.at);
+        emit({ id: "lampOn" });
+        b?.open?.lit(true);
+        b?.open?.find();
+        b?.shut?.peek();
+        emit({ id: "shopBell", rare: false, near: 0.7, pan: 0 });
+      }, 800),
+      window.setTimeout(end, 2300),
+    );
+    return end;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 料理が増えて、島に戻ったときだけ
+  }, [ids, away, meal]);
+
+  const follow = usePress4(() => ahead.current && void stage.goTo(ahead.current));
+
+
+  return (
+    <>
+      {smell && !meal && !away ? <button ref={smellEl} type="button" className="ge-smell" aria-label="匂いのするほうへ歩く" {...follow} /> : null}
+      {say && !meal && !away ? (
+        <div ref={sayEl} key={say.key + say.text} className="ge-say" role="status">
+          {say.head ? <b>{say.head}</b> : null}
+          <span>
+            <Ph4 t={say.text} />
+          </span>
+        </div>
+      ) : null}
+      {meal ? (
+        <Meal
+          key={meal.key}
+          stage={stage}
+          view={view}
+          call={call}
+          shop={meal}
+          away={away}
+          onRefuse={(why) => {
+            tired.current = { key: meal.key };
+            setMeal(null);
+            setScene4("gourmet", false);
+            stage.body("down");
+            setSay({ at: { x: meal.foot[0], y: meal.foot[1] - look4(meal.at, false).h }, key: meal.key, text: why });
+          }}
+          onEnd={(ate) => {
+            if (ate) {
+              after.current = { t: 0, key: null };
+              emit({ id: "shopBell", rare: false, near: 1, pan: 0 });
+            }
+            near4.delete(meal.key);
+            setMeal(null);
+            setScene4("gourmet", false);
+          }}
+        />
+      ) : null}
+    </>
+  );
+}

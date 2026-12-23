@@ -2617,9 +2617,9 @@ export function quizPicks(opts, hint) {
 /**
  * **施設の画面の中で、通しのプレイが次に押すもの**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。
  * 板の金のボタンを2回まで押す決まりの外で、遊ぶ人と同じ手で進める画面だけを受け持つ（ほかは null を返し、いままでの押しかた）。
- * - **料理通りの店の問い**（`screens/place/Eatery4.tsx`。正しいものを全部選んで「こたえる」が3問）: ヒントを開いて読み
- *   （料理通りの店のヒントは点を引かない）、`quizPicks` で選んだ組に合わせて項目を押し、そろったら「こたえる」。答え合わせと
- *   「ぜんぶの問題に答えたよ」は下のボタン（「つぎの問題」「けっかを見る」）。食べ終えたカードが出たら板を閉じる
+ * - **料理通りの店の問い**（島の中の席 `world/gourmet/Meal.tsx`。正しいものを全部選んで「これ！」が3問）: ヒントを開いて読み
+ *   （料理通りの店のヒントは点を引かない）、`quizPicks` で選んだ組に合わせて項目を押し、そろったら「これ！」。答え合わせは
+ *   「つぎへ」「写真を撮る」、そのあと丸いボタンで料理を撮る（`snap`）。料理の名前と星が出たら、画面を押して店を出る（`leave`）
  *   （物語の「選んだ趣味を1回やる」と、デイリーの「店で食べる」は食べ終えた時点で進む。全部まちがえても星1の素材で終える。V-C05-4）。
  *   **口の答え（正しい項目）は覗かない**: 正しい項目は答えて判定したあとにだけ口が返す（V-C05-11）。読むのは画面の字だけ
  * - **塔の撮影**（`screens/place/Tower4.tsx`。手ぶれする枠をシャッターで撮るのが3回）: シャッターが押せるときに押す。
@@ -2629,14 +2629,16 @@ export function quizPicks(opts, hint) {
  *   V-D03-5）: 板を閉じ、そばの休む場所で休んでから戻る（`restNearby`。V-D03-4・V-D05-5「入店と撮影の場所から歩いてすぐ」）。
  *   押せないボタンの前で板を開け閉めし続け、長い回の第5話「選んだ趣味を1回やる」で止まった（2026-12-16、4881秒。スタミナ 8・入店 12）
  * @param {object | null} p 画面の様子（`lookPlace`）
- * @return {{ kind: "hint" | "answer" | "next" | "close" | "shoot" | "wait" | "rest" } | { kind: "toggle", i: number } | null} 押すもの
+ * @return {{ kind: "hint" | "answer" | "next" | "close" | "shoot" | "wait" | "rest" | "snap" | "leave" } | { kind: "toggle", i: number } | null} 押すもの
  */
 export function placeMove(p) {
   if (!p) return null;
   if ((p.place === "diner" || p.place === "tower") && p.tired && BREAK !== "tired") return { kind: "rest" };
   if (p.place === "tower") return p.done ? { kind: "close" } : p.shutter === "on" ? { kind: "shoot" } : p.shutter === "off" ? { kind: "wait" } : null;
   if (p.place !== "diner" || !p.phase) return null;
-  if (p.phase === "done") return { kind: "close" };
+  if (p.phase === "wait") return { kind: "wait" };
+  if (p.phase === "shoot") return { kind: "snap" };
+  if (p.phase === "done") return { kind: "leave" };
   if (p.phase !== "ask") return { kind: "next" };
   if (!p.hint && p.hintButton) return { kind: "hint" };
   const want = quizPicks(p.opts.map((o) => o.text), p.hint);
@@ -2668,10 +2670,11 @@ async function lookPlay(page) {
 
 /**
  * 施設の画面の様子（`placeMove` が読む）。**画面の字と押せるかだけを読む**（口の答え・確かめの口は読まない）:
- * - 料理通りの店（`.pl4[data-place="diner"]`）: 段（問い `ask`・答え合わせ `review`・全部答えた `finish`・食べ終えた `done`）、
+ * - 料理通りの店（島の中の席 `.ge-meal`）: 段（問い `ask`・答え合わせ `review`・撮る `shoot`・食べ終えた `done`・ほか `wait`）、
  *   問いの字、ヒントの字（開いていれば）、ヒントのボタンが在るか、項目の字と選んでいるか
  * - 塔（`.pl4[data-place="tower"]`）: シャッターが押せるか（`on`・`off`。無ければ null）と、撮れた写真のカードが出ているか
- * - どちらも `tired`: 下の1行（`.pl4-foot-line`）が「スタミナが足りません」で始まるか（入る・撮るがスタミナで断られている。V-D03-5）
+ * - どちらも `tired`: 塔は下の1行（`.pl4-foot-line`）、店は店先のひとこと（`.ge-say`）が「スタミナが足りません」で始まるか
+ *   （入る・撮るがスタミナで断られている。V-D03-5）
  * @param {import("playwright-core").Page} page 画面
  * @return {Promise<object | null>} 様子
  */
@@ -2685,26 +2688,21 @@ async function lookPlace(page) {
         const b = document.querySelector(".u4-full .tw4-shutter");
         return { place, tired, done: !!document.querySelector(".u4-full .tw4-done"), shutter: vis(b) ? (b.disabled ? "off" : "on") : null };
       }
-      if (place !== "diner") return place ? { place } : null;
-      const sec = document.querySelector(".u4-full .ea4-q");
-      const foot = [...document.querySelectorAll(".u4-full .pl4-foot button.u4-btn")].filter(vis).map((b) => b.textContent.trim());
-      const phase = document.querySelector(".u4-full .ea4-done")
-        ? "done"
-        : sec
-          ? sec.classList.contains("is-review") ? "review" : "ask"
-          : foot.includes("けっかを見る") ? "finish" : null;
-      const h = sec?.querySelector(".ea4-hint");
+      if (place) return { place };
+      /* 料理通りの店は、島の中の席（`world/gourmet/Meal.tsx`）。施設の画面は無い */
+      const meal = document.querySelector(".ge-meal");
+      if (!meal) return [...document.querySelectorAll(".ge-say b")].some((el) => vis(el) && /^スタミナが足りません/.test(el.textContent.trim())) ? { place: "diner", phase: null, tired: true, opts: [] } : null;
+      const sec = meal.querySelector(".ge-ask");
+      const h = sec?.querySelector(".ge-hint");
+      const step = meal.getAttribute("data-step");
       return {
-        place,
-        phase,
-        tired,
-        q: sec?.querySelector(".ea4-qt")?.textContent.trim() ?? null,
+        place: "diner",
+        phase: step === "eat" && sec ? (sec.hasAttribute("data-review") ? "review" : "ask") : step === "shoot" ? "shoot" : step === "show" ? "done" : "wait",
+        tired: false,
+        q: sec?.querySelector(".ge-qt")?.textContent.trim() ?? null,
         hint: vis(h) ? h.textContent.replace(/\s+/g, " ").trim() : null,
-        hintButton: vis(sec?.querySelector(".ea4-hint-b")),
-        opts: [...(sec?.querySelectorAll(".ea4-opts .ea4-opt") ?? [])].map((o) => ({
-          text: (o.querySelector("span:not(.ea4-box)")?.textContent ?? o.textContent).trim(),
-          on: o.getAttribute("aria-pressed") === "true",
-        })),
+        hintButton: vis(sec?.querySelector(".ge-hint-b")),
+        opts: [...(sec?.querySelectorAll(".ge-opts .ge-opt") ?? [])].map((o) => ({ text: o.textContent.trim(), on: o.getAttribute("aria-pressed") === "true" })),
       };
     })
     .catch(() => null);
@@ -2717,10 +2715,11 @@ async function lookPlace(page) {
  * @return {Promise<void>}
  */
 async function pressPlace(page, m) {
-  const foot = ".u4-full .pl4-foot button.u4-btn:not(:disabled)";
-  if (m.kind === "hint") await page.click(".u4-full .ea4-q .ea4-hint-b", { timeout: 3000 }).catch(() => {});
-  else if (m.kind === "toggle") await (await page.$$(".u4-full .ea4-opts button.ea4-opt"))[m.i]?.click({ timeout: 3000 }).catch(() => {});
-  else if (m.kind === "answer" || m.kind === "next") await page.click(foot, { timeout: 3000 }).catch(() => {});
+  if (m.kind === "hint") await page.click(".ge-hint-b", { timeout: 3000 }).catch(() => {});
+  else if (m.kind === "toggle") await (await page.$$(".ge-opts button.ge-opt"))[m.i]?.click({ timeout: 3000 }).catch(() => {});
+  else if (m.kind === "answer" || m.kind === "next") await page.click(".ge-go:not(:disabled)", { timeout: 3000 }).catch(() => {});
+  else if (m.kind === "snap") await page.click(".ge-shutter", { timeout: 3000, force: true }).catch(() => {});
+  else if (m.kind === "leave") await page.click(".ge-next", { timeout: 3000 }).catch(() => {});
   else if (m.kind === "shoot") {
     /* 遊ぶ人と同じく、手ぶれする枠が名所の影に重なるのを待って押す（画面の枠と影の位置だけを見る。4秒で重ならなければそのまま押す） */
     await page
@@ -2737,6 +2736,22 @@ async function pressPlace(page, m) {
       .catch(() => {});
     await page.click(".u4-full .tw4-shutter:not(:disabled)", { timeout: 3000, force: true }).catch(() => {});
   }
+}
+
+/**
+ * 料理通りの店の席（島の中。板は開かない）にいるあいだの1手。いなければ null。2つの回し方（手順の表・字だけ）が同じ手を使う
+ * @param {object} t 撮る回の持ち物
+ * @return {Promise<{ p: object, kind: string } | null>} 画面の様子と、押したもの
+ */
+async function seatStep(t) {
+  const p = await lookPlace(t.page);
+  if (p?.place !== "diner") return null;
+  const m = placeMove(p);
+  if (!m) return null;
+  if (m.kind === "rest") await restNearby(t, "diner");
+  else await pressPlace(t.page, m);
+  await sleep(m.kind === "toggle" || m.kind === "wait" ? 300 : (t.pace ?? 900));
+  return { p, kind: m.kind };
 }
 
 /** 島の上のスタミナ（HUD の `aria-label`「スタミナ 8 / 110。…」。画面の字だけ） */
@@ -2855,13 +2870,13 @@ export function dailyAim(me, task, spots, where) {
   return DAILY_AT[task.type] ? { type: task.type, at: DAILY_AT[task.type] } : null;
 }
 
-/** デイリーで歩いた先の決めるボタン（施設の字は `site/components/game/v4/signs4.ts` の `SPOT_ACT4`・`TRIP_HOME_ACT4`・`eatAct4`。
-    飲食店は「店に入る」と、通りの街の名前の付く「ティラナの店に入る」のどちらも。「売店に入る」は通さない） */
+/** デイリーで歩いた先の決めるボタン（施設の字は `site/components/game/v4/signs4.ts` の `SPOT_ACT4`・`TRIP_HOME_ACT4`。
+    飲食店は、店ごとの名前の「◯◯に入る」と「席にもどる」。入る字のほかの施設は通さない） */
 const DAILY_ACT = {
   gather: /を(拾う|揺する|掘る)$/,
   cook: /^宿の台所(で料理する|で、料理を受け取る)$/,
   trip: /^乗り場(から旅に出る|で、荷物を受け取る)$/,
-  dine: /^(?:.+の)?店に入る$/,
+  dine: /^(?!(?:売店|レシピ屋|ショート編集所|ペットの家)に入る$).+に入る$|^席にもどる$/,
   photo: /^展望の塔にのぼる$/,
   edit: /^ショート編集所に入る$/,
   pet: /^ペットの家に入る$/,
@@ -2899,7 +2914,7 @@ export function dailyWalk({ type, act, auto, where, at }) {
 }
 
 /** デイリーの施設 → 描き手の遊び場の鍵（場所の ID と違うものだけ。`Isle4.tsx` の `PLACE_SPOT`） */
-const DAILY_SPOT = { edit: "seedShed", diner: "eat:ring" };
+const DAILY_SPOT = { edit: "seedShed" };
 
 /** デイリーの行き先の点。施設は描き手の遊び場の点（道はそこへ引かれる）、無ければ場所の表の点 */
 async function dailyPoint(t, at) {
@@ -2907,6 +2922,40 @@ async function dailyPoint(t, at) {
   const p = await t.page.evaluate(([H, id]) => window[H].spots().find((x) => x.id === id) ?? null, [HOOK, DAILY_SPOT[at] ?? at]).catch(() => null);
   const xy = t.G.district.placeOf(at)?.at;
   return p ?? (xy ? { x: xy[0], y: xy[1] } : null);
+}
+
+/**
+ * **開いている店を、歩いて見つける**（VU-95。どの店が開いているかは、画面のどこにも書いていない）。遊ぶ人と同じ手: 匂いの帯が
+ * 見えたらそちらを押し、見えなければ通りの次の店先まで歩く。決めるボタンが店の名前になったら着いた。口の答えは読まない
+ * @param {object} t 撮る回の持ち物
+ * @return {Promise<boolean>} 見つけたか
+ */
+async function findEatery(t) {
+  const { page, G } = t;
+  let left = [...G.district.SHOPS4];
+  const go = async (to) => {
+    await page.evaluate(([H, x]) => window[H].route(x), [HOOK, to]).catch(() => {});
+    await sleep(900);
+    if ((await look(page)).auto) {
+      await page.click(SEL.auto, { timeout: 3000 }).catch(() => {});
+      await settle(page, 40_000);
+    }
+    await page.evaluate((H) => window[H].route(null), HOOK).catch(() => {});
+  };
+  for (let k = 0; k < 24; k++) {
+    const s = await look(page);
+    if (dailyFits("dine", s.act)) return true;
+    if (await page.click(".ge-smell", { timeout: 400, force: true }).then(() => true, () => false)) {
+      await settle(page, 12_000);
+      continue;
+    }
+    const far = (a) => Math.hypot(a.stand[0] - (s.where?.x ?? 0), a.stand[1] - (s.where?.y ?? 0));
+    const near = left.toSorted((a, b) => far(a) - far(b))[0];
+    if (!near) return false;
+    left = left.filter((x) => x !== near);
+    await go([near.stand[0], near.stand[1]]);
+  }
+  return false;
 }
 
 /**
@@ -3037,6 +3086,7 @@ async function dailyMove(t, sec) {
     t.dailyNow = { id: task.id, day, type: to.type, visit: (t.dailyNow?.visit ?? 0) + 1 };
     const why = await dailyGo(t, to);
     await page.evaluate((H) => window[H].route(null), HOOK).catch(() => {});
+    if (to.type === "dine" && !why) await findEatery(t);
     let a = await look(page);
     /* 着いた所に住人がいると「話す」が先に出る。通り過ぎるまで少し待つ（8秒まで） */
     for (let k = 0; k < 10 && !why && !dailyFits(to.type, a.act); k++) {
@@ -3113,7 +3163,7 @@ async function dailyBoard(t, s) {
     else if (pm.kind === "close") await op(t, ["close"]).catch(() => {});
     else await pressPlace(page, pm);
     await sleep(pm.kind === "toggle" || pm.kind === "wait" ? 300 : pm.kind === "shoot" ? 1100 : 900);
-    return `店・塔の画面: ${pm.kind}`;
+    return `塔の画面: ${pm.kind}`;
   }
   if (s.wait) {
     await advance(t, s.wait === "残り時間の札" ? 60_000 : /調理中/.test(s.wait) ? 1500 : 20_000);
@@ -3475,6 +3525,29 @@ async function tutorial(t, goal = "end", floor = undefined) {
       else await op(t, ["close"]);
       await sleep(t.pace ?? 1200);
       continue;
+    }
+    /* 料理通りの店の席（島の中。板は開かない）: 段か問いが替わったら進んでいる（止まりの時計を戻す） */
+    const seat = await seatStep(t);
+    if (seat) {
+      const pk = JSON.stringify([seat.p.phase, seat.p.q]);
+      if (pk !== placeSig) {
+        placeSig = pk;
+        idleFrom = tick;
+      }
+      dbg(`${sec()}秒 料理通りの席 ${seat.p.phase ?? "断り"} → ${seat.kind}`);
+      continue;
+    }
+    /* 料理通りに着いたが、店のボタンが出ていない: 匂いと灯りをたどって、開いている店を探す（1手順に2回まで） */
+    if (/灯りのついた/.test(String(s.band ?? "")) && !s.auto && !dailyFits("dine", s.act)) {
+      const fk = `${now}|${sig}|eatery`;
+      if ((tileTries.get(fk) ?? 0) < 2) {
+        tileTries.set(fk, (tileTries.get(fk) ?? 0) + 1);
+        if (await findEatery(t)) await tap(page, SEL.act);
+        idleFrom = Date.now();
+        anchor = null;
+        await sleep(t.pace ?? 900);
+        continue;
+      }
     }
     /* 旅の荷物・料理・編集を待つあいだ（帯は「待つあいだ、島で拾う」）: 拾って過ごす代わりに、時計を進めて待つ */
     if (/^待つあいだ/.test(String(s.band ?? "")) && !s.story && !s.sheet) {
@@ -4102,7 +4175,7 @@ async function textLook(page) {
           stoves: inSheet(S.stove).filter((b) => b.tagName === "BUTTON" && !b.disabled).map((b) => b.getAttribute("aria-label") ?? ""),
           picks: inSheet(".lv5-choose .lv5-pick").map((b) => ({ text: tx(b), on: b.getAttribute("aria-checked") === "true" })),
           places: inSheet(".rt5-place b").map((b) => tx(b)),
-          got: inSheet(".st4-got, .pl4-got, .tw4-done, .ea4-done").length > 0,
+          got: inSheet(".st4-got, .pl4-got, .tw4-done").length > 0,
         };
       }
       const menu = q(S.menuPanel);
@@ -4564,6 +4637,18 @@ async function textPlay(t, route) {
       if (what) did(`デイリーの板「${w.sheet}」: ${what}`);
       continue;
     }
+    /* 料理通りの店の席（島の中。板は開かない） */
+    const seat = s.sheet ? null : await seatStep(t);
+    if (seat) {
+      if (want?.kind === "dish" && seat.p.phase) want.entered = true;
+      if (want?.kind === "dish" && seat.kind === "leave" && !want.ate) {
+        want.ate = true;
+        did(`料理通りで「${want.name}」を食べ終える`);
+      }
+      if (seat.kind === "rest") tp.exceptions.rest = (tp.exceptions.rest ?? 0) + 1;
+      did(seat.kind === "rest" ? "スタミナが足りないので休む場所で休む（例外）" : `料理通りの席: ${seat.kind}`);
+      continue;
+    }
     if (s.sheet) {
       const sh = s.sheet;
       const sk = `${rk}|${sh.title}|${g}`;
@@ -4578,11 +4663,6 @@ async function textPlay(t, route) {
       }
       const ps = await lookPlace(page);
       const pm = placeMove(ps);
-      /* 受け取った料理の席に入って、食べ終えたカードが出た（`text-dish` の合格。カードは下の `close` で閉じる） */
-      if (want?.kind === "dish" && want.entered && ps?.place === "diner" && ps.phase === "done" && !want.ate) {
-        want.ate = true;
-        did(`料理通りで「${want.name}」を食べ終える`);
-      }
       if (pm) {
         if (pm.kind === "rest") {
           tp.exceptions.rest = (tp.exceptions.rest ?? 0) + 1;
@@ -4593,39 +4673,8 @@ async function textPlay(t, route) {
         if (pm.kind === "close") await op(t, ["close"]).catch(() => {});
         else await pressPlace(page, pm);
         await sleep(pm.kind === "toggle" || pm.kind === "wait" ? 300 : 900);
-        did(`店・塔の画面: ${pm.kind}`);
+        did(`塔の画面: ${pm.kind}`);
         continue;
-      }
-      /* 料理通り: 受け取った料理の席を、席の料理の名前で選んで入る（`text-dish`）。食べ終えたカードが出たら合格 */
-      if (ps?.place === "diner" && want?.kind === "dish" && want.story && (server.last()?.story?.done ?? []).includes(want.story)) {
-        if (!want.entered && !ps.phase) {
-          const seat = await page
-            .evaluate((nm) => {
-              const b = [...document.querySelectorAll(".u4-full button.ea4-seat")].find((x) => (x.querySelector(".ea4-name b")?.textContent ?? "").includes(nm));
-              if (!b) return null;
-              if (b.getAttribute("aria-pressed") !== "true") b.click();
-              return b.querySelector(".ea4-name b")?.textContent.trim() ?? "";
-            }, want.name)
-            .catch(() => null);
-          if (seat !== null && tryOnce(`dinerseat|${g}`, 3)) {
-            await sleep(600);
-            const go = await page.$(".u4-full .pl4-foot button.u4-btn:not(:disabled)");
-            if (go) {
-              await go.click();
-              await sleep(1500);
-              want.entered = true;
-              did(`料理通りで「${seat}」の席に入る`);
-              continue;
-            }
-          }
-          if (seat === null && tryOnce(`dinerwait|${g}|${Math.floor(sec() / 60)}`, 1)) {
-            /* 席が準備中（受け取った料理の席がまだ空かない）。画面の「◯時に空きます」まで時計を進める */
-            await advance(t, 60_000);
-            await sleep(t.clock ? 400 : 1000);
-            did("料理通りの席が空くのを待つ");
-            continue;
-          }
-        }
       }
       /* 行き方の一覧が開いている（ここで開いたものではない）: 閉じる */
       if (sh.places.length) {
@@ -4894,17 +4943,16 @@ async function textPlay(t, route) {
     }
     /* 料理を受け取ったあと: 帯の最後の字（「料理を料理通りのお店に出す」）の料理を食べに、料理通りへ。着いたら店に入る */
     if (want?.kind === "dish" && want.story && (me?.story?.done ?? []).includes(want.story) && !want.ate) {
-      if (s.act && !s.actOff && /店に入る|料理通り/.test(s.act) && tryOnce(`dineract|${g}|${Math.floor(sec() / 20)}`, 1)) {
+      if (dailyFits("dine", s.act) && !s.actOff && tryOnce(`dineract|${g}|${Math.floor(sec() / 20)}`, 1)) {
         await page.click(SEL.act).catch(() => {});
         await sleep(1500);
         did(`料理通りの「${s.act}」`);
         continue;
       }
       if (tryOnce(`diner|${want.entered}|${g}|${Math.floor(sec() / 60)}`, 1) && (await goTo("料理通り"))) {
-        const s1 = await look(page);
-        if (s1.act && /店に入る|料理通り/.test(s1.act)) await page.click(SEL.act).catch(() => {});
+        if (await findEatery(t)) await page.click(SEL.act).catch(() => {});
         await sleep(1500);
-        did("料理通りへ行く（受け取った料理を食べる）");
+        did("料理通りへ行き、開いている店を探して入る（受け取った料理を食べる）");
         continue;
       }
     }
