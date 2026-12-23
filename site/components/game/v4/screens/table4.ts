@@ -132,7 +132,7 @@ export type DailyLook4 = { who: Who; line: string; what: string; key: string | n
 export function dailyLook4(t: Task4): DailyLook4 {
   const on = t.on ?? "";
   const d = doOf4(t) as DailyDo4 | null;
-  const text = askText4({ ...t, on }, { n: t.need });
+  const text = askText4({ ...t, on }, { n: t.need > 1 ? t.need : undefined, short: true });
   if (d && Object.hasOwn(DAILY4, d) && text) {
     const row = DAILY4[d];
     return { who: row.who, line: row.line(shortName4(nameOfKey4(on))), what: text, key: on, art: artOfKey4(on) ?? "", place: row.place };

@@ -247,7 +247,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
           if (!look) return null;
           return (
             <li key={x.kind}>
-              <button type="button" className="pt5-care" disabled={busy || wait || tired} onClick={() => void send({ type: "pet.care", pet: one.id, kind: x.kind }, one.id)}>
+              <button type="button" className="pt5-care" data-care={x.kind} disabled={busy || wait || tired} onClick={() => void send({ type: "pet.care", pet: one.id, kind: x.kind }, one.id)}>
                 <span className="pt5-care-ico">
                   <Mark4 k={look.mark} size={26} />
                 </span>

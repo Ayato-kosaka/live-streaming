@@ -1231,12 +1231,13 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     if (id.startsWith("plot:")) {
       const pl = PLOTS.find((p) => `plot:${p.id}` === id);
       if (!pl) return null;
+      /* いちばん長い名前でも、折れる所で2行に収まる（工事中の長い名前は「の工事」を省く） */
       const at = plot4(pl.id, island?.open, veils);
       const name = shortName4(nameOfKey4(`l:${pl.id}`));
-      if (at === "site") return { label: name.length > 8 ? "工事中の名所を見る" : `${name}の工事を見る`, run, tone: "main" };
+      if (at === "site") return { label: name.length > 11 ? `${name}を見る` : `${name}の工事を見る`, run, tone: "main" };
       if (at === "veil") return { label: "布を外す", run, tone: "main", key: id };
       if (at !== "built") return null; /* 布を外して、物語の途中 */
-      return { label: name.length > 8 ? "建物を見る" : `${name}を見る`, run, tone: "main" };
+      return { label: `${name}を見る`, run, tone: "main" };
     }
     /* 施設の決めるボタンの字は、行き方の行き先の名前と同じ表から（`screens/place/signs4.ts`。島の看板の字） */
     return SPOT_ACT4[id] ? { label: SPOT_ACT4[id], run, tone: "main" } : null;

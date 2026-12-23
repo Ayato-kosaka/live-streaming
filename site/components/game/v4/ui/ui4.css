@@ -392,14 +392,18 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
   to { transform: none; opacity: 1; }
 }
 /* 名所の進み（絵と数を軒の数だけ1段に。効いた名所を先に大きく） */
-.u4-notice.is-quest { padding: 4px 14px 4px 8px; }
+.u4-notice.is-quest { flex: none; padding: 4px 14px 4px 8px; }
 .u4-notices[data-at="isle"]:has(> .u4-notice ~ .u4-notice) > .u4-notice.is-quest { padding-right: 10px; }
-.u4-quest { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.u4-quest > li { display: flex; align-items: center; gap: 1px; font-size: 13px; }
+.u4-quest { display: flex; align-items: center; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.u4-quest > li { display: flex; flex: none; align-items: center; gap: 1px; font-size: 12px; white-space: nowrap; }
 .u4-quest > li.is-hot { font-size: 18px; }
 .u4-quest .u4-target > img { border-radius: 8px; }
 .u4-notice .u4-quest b { color: var(--u4-ink); }
 .u4-notice .u4-quest .is-hot b { color: var(--u4-main); }
+/* 幅の狭いスマホで品の札と横に並ぶとき、効いた名所のほかは絵だけにする（数まで出すと「+」と数が2行に割れた） */
+@media (max-width: 385px) {
+  .u4-notices[data-at="isle"]:has(> .u4-notice ~ .u4-notice) .u4-quest > li:not(.is-hot) b { display: none; }
+}
 /* 同じ種類がまとまって数が増えた（コイン +4 → +8）: 字だけが弾む */
 .u4-notice .is-bump { display: inline-block; animation: u4-bump 0.22s ease-out; }
 @keyframes u4-bump {
@@ -555,6 +559,10 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 /* ---------------------------------------------------------------- 対象の絵と名前（`Target4.tsx`） */
 
 .u4-target { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+/* 選ぶ所の品の右上に重ねる、効く名所と依頼の印（`PickMark4`） */
+.u4-pickmark { position: absolute; z-index: 1; top: -7px; right: -4px; display: inline-flex; align-items: center; gap: 1px; padding: 1px 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 1px 3px rgba(91, 63, 21, 0.28); pointer-events: none; }
+.u4-pickmark > img { border-radius: 50%; }
+.u4-pickmark .u4-target { display: block; line-height: 0; }
 .u4-target > img { flex: none; object-fit: contain; }
 .u4-target > img.is-photo { object-fit: cover; border-radius: 22%; }
 .u4-target > span { min-width: 0; font-weight: 800; line-height: 1.35; word-break: keep-all; }

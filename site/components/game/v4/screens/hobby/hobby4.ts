@@ -443,7 +443,7 @@ const CAN_OF4: Record<Count4, { can: readonly AskKind4[]; first: string }> = {
 const NEED_MAX4 = 6;
 
 /** 対象の鍵と、本人がいまできるか */
-export type Need4 = { key: string; can: boolean };
+export type Need4 = { key: string; can: boolean; /** 名前も出す（まだできないものは絵だけ） */ name: boolean };
 
 /**
  * 施設の行（コンロ・旅の枠・編集の机）を進めるもの。いま作れる料理・行ける街・手もとの素材（VU-23）。
@@ -456,7 +456,7 @@ export function rowNeeds4(by: readonly Count4[], asks: Asks4 | undefined): Need4
     const row = CAN_OF4[k];
     if (!row) return [];
     const can = row.can.flatMap((c) => asks?.can[c] ?? []).filter(canName4);
-    return can.length ? can.slice(0, NEED_MAX4).map((key) => ({ key, can: true })) : [{ key: row.first, can: false }];
+    return can.length ? can.slice(0, NEED_MAX4).map((key) => ({ key, can: true, name: true })) : [{ key: row.first, can: false, name: true }];
   });
 }
 
@@ -468,11 +468,16 @@ export function rowNeeds4(by: readonly Count4[], asks: Asks4 | undefined): Need4
  */
 export function plotNeeds4(p: Plot4, asks: Asks4 | undefined): Need4[] {
   const can = new Set(Object.values(asks?.can ?? {}).flat());
-  return [...p.likes, ...(p.shot ? [p.shot] : [])]
-    .filter(canName4)
-    .map((key) => ({ key, can: can.has(key) }))
-    .sort((a, b) => Number(b.can) - Number(a.can));
+  const list = [...p.likes, ...(p.shot ? [p.shot] : [])].filter(canName4).map((key) => ({ key, can: can.has(key) })).sort((a, b) => Number(b.can) - Number(a.can));
+  /* いまできるものが1つも無い軒は、頭の1つだけ名前を出す（絵だけの並びにしない） */
+  return list.map((x, i) => ({ ...x, name: x.can || i === 0 }));
 }
+
+/** 布をかぶっている名所の名前（2か所までは名指し） */
+export const veilNames4 = (ids: readonly string[]) => {
+  const names = ids.map((id) => `l:${id}`).filter(canName4).map((k) => nameOfKey4(k));
+  return names.length ? `${names.slice(0, 2).join("と")}${names.length > 2 ? "など" : ""}` : "建った名所";
+};
 
 /** 趣味の名前（表の1か所を引く） */
 export const hobbyName4 = (h: Hobby4) => HOBBY_NAME4[h];

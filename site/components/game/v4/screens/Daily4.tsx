@@ -23,7 +23,8 @@ import type { SendStep4 } from "../open4";
 import type { View4 } from "../api4";
 import { FullScreen4 } from "../ui/panel";
 import { Done4, Meter4 } from "../ui/state";
-import { wrapName4 } from "../ui/ItemCell4";
+import { wrapAsk4 } from "../ui/ItemCell4";
+import { Ph4 } from "../ui/phrase4";
 import { Target4 } from "../ui/Target4";
 import { MenuIcon4 } from "../Menu4";
 import { EATS4 } from "../district";
@@ -74,11 +75,11 @@ export default function Daily4({ view, onBack, opened, onRoute }: { view: View4;
                 </span>
                 <p className="dl5-line">
                   <b>{who.name}</b>
-                  {look.line}
+                  <Ph4 t={look.line} />
                 </p>
                 <span className="dl5-art">{look.key ? <Target4 k={look.key} size={44} /> : <img src={look.art} alt="" width={44} height={44} draggable={false} />}</span>
                 <b className="dl5-what">
-                  <span>{wrapName4(look.what)}</span>
+                  <span>{wrapAsk4(look.what)}</span>
                   {goal && onRoute ? (
                     <button type="button" className="u4-btn is-sub dl5-go" aria-label={`${look.what}の行き方`} onClick={() => onRoute(goal)}>
                       行き方

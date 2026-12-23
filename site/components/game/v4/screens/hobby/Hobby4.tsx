@@ -29,7 +29,7 @@ import { Mark4 } from "../place/Marks4";
 import { towerOf } from "../place/fields4";
 import { writeFollow } from "../../story/follow";
 import HobbyBook4 from "./HobbyBook4";
-import { QUEST4, ROW_OF4, gainLook4, gainShort4, hobbyName4, ladderRows4, packGains4, plotNeeds4, rowNeeds4, skillShort4, type GainLook4, type HobbyRow4, type HobbyShow4, type HobbyView4, type Need4 } from "./hobby4";
+import { QUEST4, ROW_OF4, gainLook4, gainShort4, hobbyName4, ladderRows4, packGains4, plotNeeds4, rowNeeds4, skillShort4, veilNames4, type GainLook4, type HobbyRow4, type HobbyShow4, type HobbyView4, type Need4 } from "./hobby4";
 import { tidyHobby4 } from "./tidy4";
 import "../../ui/ui4.css";
 import "../screens4.css";
@@ -113,7 +113,7 @@ function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
             }}
           />
         ) : null}
-        {tab === "quest" ? <Quest h={id} v={v} veiled={(towerOf(view)?.veils ?? []).filter((x) => x.state === "veil").length} /> : null}
+        {tab === "quest" ? <Quest h={id} v={v} veiled={(towerOf(view)?.veils ?? []).filter((x) => x.state === "veil").map((x) => x.id)} /> : null}
         {tab === "care" ? <Care v={v} /> : null}
       </div>
     </FullScreen4>
@@ -254,15 +254,16 @@ function Needs({ list }: { list: readonly Need4[] }) {
   return (
     <ul className="hb5-needs">
       {list.map((x) => (
-        <li key={x.key}>
-          <Target4 k={x.key} size={30} name on={x.can} />
+        <li key={x.key} data-can={x.can ? 1 : 0}>
+          {/* いまできるものは名前まで。まだのものは絵だけを小さく（軒が4つ並ぶ板で、全部に名前を出すと1軒で画面が埋まる） */}
+          <Target4 k={x.key} size={x.name ? 30 : 26} name={x.name} on={x.can} />
         </li>
       ))}
     </ul>
   );
 }
 
-function Quest({ h, v, veiled = 0 }: { h: Hobby4; v: HobbyView4; veiled?: number }) {
+function Quest({ h, v, veiled = [] }: { h: Hobby4; v: HobbyView4; veiled?: readonly string[] }) {
   const rows = v.coop?.rows ?? [];
   const row = rows.find((r) => r.hobby === h) ?? rows.find((r) => r.kind === ROW_OF4[h]);
   if (!row) return <p className="u5-empty">島のようすを読み込めませんでした。少し待ってから開き直してください。</p>;
@@ -292,9 +293,9 @@ function Quest({ h, v, veiled = 0 }: { h: Hobby4; v: HobbyView4; veiled?: number
       </section>
 
       {/* 建ったのにまだ布をかぶっている名所がある人へ、外し方を1行（名所写真家を始めていなくても外せる。決定の記録 0092・0105） */}
-      {land && veiled > 0 ? (
-        <p className="hb5-qveil" data-veil={veiled}>
-          建った名所が布をかぶっています。島で名所の前に立ち「布を外す」を押すと見られます
+      {land && veiled.length > 0 ? (
+        <p className="hb5-qveil" data-veil={veiled.length}>
+          {veilNames4(veiled)}が布をかぶっています。島で前に立ち「布を外す」を押すと見られます
         </p>
       ) : null}
       {land && row.next !== null ? (

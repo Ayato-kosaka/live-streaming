@@ -62,7 +62,7 @@
 
 /* ---------------------------------------------------------------- つぎに編集・素材（持ち物と同じマス） */
 
-.er4-back { width: 100%; margin-top: 10px; }
+.u4-btn.er4-back { width: 100%; margin-top: 10px; }
 .er4-cell { position: relative; }
 .er4-cell > .pl4-name { margin-top: 3px; }
 /* 選んだ本数（マスの右上） */

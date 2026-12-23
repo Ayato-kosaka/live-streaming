@@ -32,6 +32,8 @@ const WORDS4 =
  * @return 切れ目を入れた名前
  */
 export const wrapName4 = (name: string): string => name.replace(/^[^（]+/, (s) => s.replace(WORDS4, "$1\u200b")).replace(/(.)（/g, "$1\u200b（");
+/** 頼みの文（「レーズンくるみパンを1皿作る」）。名前の切れ目に足して、「から」「を」のあとで折れる（「受／け取る」と割れない） */
+export const wrapAsk4 = (text: string): string => wrapName4(text).replace(/(から|を|の(?=動画|写真|荷物))(?=[^\u200b])/g, "$1\u200b");
 /**
  * マスと帯の名前。「（」の前で必ず改める（2行目を「（」から始める）。箱は `white-space: pre-line`。
  * @param name 名前

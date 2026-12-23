@@ -15,6 +15,9 @@
 
 import { wrapName4 } from "./ItemCell4";
 import { artOfKey4, canName4, nameOfKey4 } from "../name4";
+import { shortName4 } from "../say4";
+import type { Pick4 } from "../quest4";
+import { iconSrc4 } from "../screens/table4";
 import "./ui4.css";
 
 /** 写真の対象（お店の料理と、その動画） */
@@ -26,7 +29,23 @@ export function Target4({ k, size = 40, name = false, on = false }: { k: string;
   return (
     <span className={["u4-target", name ? "has-name" : "", on ? "is-on" : ""].filter(Boolean).join(" ")} data-key={k} title={name ? undefined : label}>
       <img src={artOfKey4(k)!} alt={name ? "" : label} width={size} height={size} style={{ width: size, height: size }} className={PHOTO.test(k) ? "is-photo" : undefined} draggable={false} />
-      {name ? <span>{wrapName4(label)}</span> : null}
+      {name ? <span>{wrapName4(shortName4(label))}</span> : null}
+    </span>
+  );
+}
+
+/**
+ * **選ぶ所の品に添える小さい絵**（VU-31-1 の「選ぶところ」）: デイリー依頼に要る品にはメニューのデイリーのアイコン、効く名所があればその名所。
+ * 品のマスに重ねる（置く側のマスは `position: relative`）。何も無ければ出さない
+ */
+export function PickMark4({ p }: { p: Pick4 }) {
+  if (!p.asked && !p.plots.length) return null;
+  return (
+    <span className="u4-pickmark">
+      {p.asked ? <img src={iconSrc4("daily")} alt="デイリー依頼の品" width={22} height={22} draggable={false} data-asked="1" /> : null}
+      {p.plots.map((id) => (
+        <Target4 key={id} k={`l:${id}`} size={24} />
+      ))}
     </span>
   );
 }

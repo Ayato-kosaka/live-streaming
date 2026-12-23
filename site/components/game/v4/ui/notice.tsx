@@ -75,7 +75,7 @@ function QuestLine({ q, bump }: { q: readonly Quest4[]; bump: number }) {
     <ul className="u4-quest">
       {q.map((x) => (
         <li key={x.id} className={x.hot ? "is-hot" : undefined} data-plot={x.id}>
-          <Target4 k={`l:${x.id}`} size={x.hot ? 36 : 26} />
+          <Target4 k={`l:${x.id}`} size={x.hot ? 36 : 24} />
           <b key={bump} className={bump ? "is-bump" : undefined}>
             +{x.add.toLocaleString("ja-JP")}
           </b>

@@ -26,7 +26,7 @@ import { FullScreen4 } from "../ui/panel";
 import { Done4, Meter4 } from "../ui/state";
 import { MenuIcon4 } from "../Menu4";
 import type { Now4 } from "../story/lead";
-import { wrapName4 } from "../ui/ItemCell4";
+import { wrapAsk4 } from "../ui/ItemCell4";
 import { Target4 } from "../ui/Target4";
 import { FEATURE4 } from "./feature4";
 import { why4 } from "./reply4";
@@ -132,7 +132,7 @@ export default function Level4({
             {now.text ? (
               <p className="lv5-next">
                 {now.key ? <Target4 k={now.key} size={40} /> : null}
-                <span>{wrapName4(now.text)}</span>
+                <span>{wrapAsk4(now.text)}</span>
               </p>
             ) : null}
             <button type="button" className="u4-btn" onClick={onNow}>

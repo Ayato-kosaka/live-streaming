@@ -32,9 +32,11 @@ import { homeLine } from "../../depart/scene";
 import { boughtOf } from "../../story/bought";
 import { waitLeft } from "../../story/left";
 import { movedOf } from "../../story/moments";
+import { pickOf4 } from "../../quest4";
 import { closeAfter } from "../../story/now";
 import { InnerBack4 } from "../../ui/inner4";
 import { ItemCell4 } from "../../ui/ItemCell4";
+import { PickMark4 } from "../../ui/Target4";
 import { Reading4 } from "../../ui/layer4";
 import { itemLook4 } from "../table4";
 import Hurry4 from "./Hurry4";
@@ -259,7 +261,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
               >
                 <span className="st4-card-art">{art ? <img src={art} alt="" width={96} height={76} loading="lazy" draggable={false} /> : null}</span>
                 <b>{c.name}</b>
-                {c.open ? null : <Lock4 />}
+                {c.open ? <PickMark4 p={pickOf4(view, "trip", `t:${c.id}`)} /> : <Lock4 />}
               </button>
             </li>
           );

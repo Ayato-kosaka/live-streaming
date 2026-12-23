@@ -65,7 +65,7 @@
 }
 .m4-in-lead { margin: 0; font-size: 15px; font-weight: 800; color: var(--u4-ink); }
 .m4-in .signin-warn { margin: 0; font-size: 13px; }
-.m4-in-go { width: 100%; }
+.u4-btn.m4-in-go { width: 100%; }
 .m4-in-say { margin: 0; font-size: 13px; color: #b3261e; }
 .m4-basic,
 .m4-hobby,
@@ -425,7 +425,7 @@
 .dl5-what { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 16px; font-weight: 800; }
 /* 見た目は 34px（5件が1画面に収まる背を変えない）。押せる所は上下に 5px 広げて 44px */
 .dl5-what > span { word-break: keep-all; line-height: 1.35; }
-.dl5-go { position: relative; flex: none; min-height: 34px; padding: 0 14px; font-size: 14px; }
+.u4-btn.dl5-go { position: relative; flex: none; min-height: 34px; padding: 0 14px; font-size: 14px; }
 .dl5-go::after { content: ""; position: absolute; inset: -5px -4px; }
 .dl5-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; min-height: 28px; }
 .dl5-prog { flex: 1 1 auto; min-width: 0; }

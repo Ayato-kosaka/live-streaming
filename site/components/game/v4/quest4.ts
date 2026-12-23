@@ -53,7 +53,7 @@ export function shownPlots4(plots: readonly Plot4[]): Plot4[] {
 export function addQuest4(before: readonly Plot4[] | undefined, got: readonly Quest4[]): void {
   const s = load();
   for (const q of got) {
-    const at = Math.max(s[q.id] ?? 0, before?.find((p) => p.id === q.id)?.have ?? 0);
+    const at = Math.max(s[q.id] ?? 0, before?.find((p) => p?.id === q.id)?.have ?? 0);
     s[q.id] = at + q.add;
   }
   keep();
@@ -65,3 +65,27 @@ export function addQuest4(before: readonly Plot4[] | undefined, got: readonly Qu
  * @return 並べたもの
  */
 export const questLine4 = (quest: readonly Quest4[]): Quest4[] => quest.filter((q) => q.add > 0).sort((a, b) => Number(b.hot) - Number(a.hot) || b.add - a.add);
+
+/** 選ぶ所の品に添えるもの: 効く名所と、デイリー依頼に要る品か */
+export type Pick4 = { plots: string[]; asked: boolean };
+
+/** 素材（`v:` 動画・`f:` 写真）を、もとの対象（お店の料理 `o:`・名所 `l:`）の鍵にする。ほかの鍵はそのまま */
+export const sourceKey4 = (key: string): string => {
+  const [head, id] = key.split(":");
+  return head === "v" ? `o:${id}` : head === "f" ? `l:${id}` : key;
+};
+
+/**
+ * 選ぶ所の品1つに、効く名所と依頼の印を付けるか（VU-31-1 の「選ぶところ」。前の口では何も付かない）。
+ * @param view くらし
+ * @param type 選んですること（依頼の種類）
+ * @param key 選ぶ品の鍵（`t:tirana`・`v:sufllaqe:2`）
+ * @return 効く名所（板の並び）と、まだ達成していない依頼の品か
+ */
+export function pickOf4(view: { coop?: { plots?: readonly Plot4[] }; daily?: { tasks: readonly { type: string; on?: string; done: boolean }[] } }, type: string, key: string): Pick4 {
+  const on = sourceKey4(key);
+  return {
+    plots: (view.coop?.plots ?? []).filter((p) => p?.shot === on || !!p?.likes?.includes(on)).map((p) => p.id),
+    asked: (view.daily?.tasks ?? []).some((t) => t?.type === type && !t.done && !!t.on && sourceKey4(t.on) === on),
+  };
+}
