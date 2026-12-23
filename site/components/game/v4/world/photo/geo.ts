@@ -25,7 +25,7 @@ export const LINE = { sea: 0.3, far: 0.345, near: 0.65, shore: 0.735, rail: 0.75
 
 /** 影を並べる幅（横に長い画面では、まん中に寄せる） */
 export const bandOf = (W: number, H: number): { x: number; w: number } => {
-  const w = Math.min(W, H * 1.15);
+  const w = Math.min(W, H * 1.45);
   return { x: (W - w) / 2, w };
 };
 
@@ -41,10 +41,11 @@ export const faceOf = (s: Shade4): string => (s.form === "any" ? ["any", "any1",
  */
 export function placeOf(s: Shade4, W: number, H: number): { x: number; foot: number; w: number; h: number } {
   const b = bandOf(W, H);
-  const k = [0.8, 1, 1.22][clamp(Math.round(s.size), 1, 3) - 1];
+  /* 横に長い画面は幅が余るので、影も少し大きく */
+  const k = (W > H * 1.2 ? 1.12 : 1) * [0.8, 1, 1.22][clamp(Math.round(s.size), 1, 3) - 1];
   const a = ASPECT[faceOf(s)] ?? ASPECT.any;
   let h = Math.max(46, mix(0.105, 0.19, s.y) * H * k);
-  const wide = mix(0.25, 0.4, s.y) * b.w * (0.75 + 0.2 * k);
+  const wide = mix(0.25, 0.4, s.y) * b.w * (0.75 + 0.2 * Math.min(k, 1.22));
   if (h * a > wide) h = wide / a;
   const w = h * a;
   return { x: clamp(b.x + b.w * s.x, b.x + w / 2 + 6, b.x + b.w - w / 2 - 6), foot: mix(LINE.far, LINE.near, s.y) * H, w, h };
@@ -52,7 +53,7 @@ export function placeOf(s: Shade4, W: number, H: number): { x: number; foot: num
 
 /** 撮るときに見える範囲（口の 0〜1 を写す箱） */
 export function finderOf(W: number, H: number): Box {
-  const w = Math.min(W * 1.1, 520, H * 0.7);
+  const w = Math.min(W, 520, H * 0.7);
   return { x: (W - w) / 2, y: H * 0.1, w, h: w * 0.9 };
 }
 
@@ -110,6 +111,6 @@ export function lampsOf(size: number, backs: readonly number[], every: number, n
   const off = backs.filter((t) => t > now).sort((a, b) => a - b);
   return Array.from({ length: size }, (_, i) => {
     const k = i - (size - off.length);
-    return k < 0 ? 1 : 0.62 * clamp(1 - (off[k] - now) / Math.max(1, every)) ** 1.6;
+    return k < 0 ? 1 : 0.4 * clamp(1 - (off[k] - now) / Math.max(1, every)) ** 1.6;
   });
 }

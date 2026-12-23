@@ -12,6 +12,7 @@
 import type { Texture } from "pixi.js";
 import { now4 } from "../../clock4";
 import { ISLAND4 } from "../../district";
+import { HUD4 } from "../../hud4";
 import type { Body4, Res4 } from "../../api4";
 import { towerOf, type Shot4, type Tower4View } from "../../screens/place/fields4";
 import { whyPlace4 } from "../../screens/place/facility4";
@@ -31,9 +32,8 @@ export type Ui = {
   can: boolean;
   tell: string | null;
   name: { name: string; stars: number; line: string; fresh: boolean } | null;
-  fly: { from: Pt; art: string } | null;
 };
-export const OFF: Ui = { phase: "off", can: false, tell: null, name: null, fly: null };
+export const OFF: Ui = { phase: "off", can: false, tell: null, name: null };
 
 /** 塔だけの断り（ほかは施設の `whyPlace4`） */
 const WHY: Record<string, string> = {
@@ -285,6 +285,8 @@ export class Play4 {
     const s = this.deck.spot(i);
     if (!s) return;
     this.deck.ring.t = 0;
+    /* 輪がまだ出ていなければ、はじめから影の上に出す（画面の角から飛んでこないように） */
+    if (this.deck.ring.show < 0.1) Object.assign(this.deck.ring, this.deck.mid(s));
     s.shake = 0.45;
     if (!quiet) emit({ id: "aimOn" });
   }
@@ -431,7 +433,7 @@ export class Play4 {
       if (++n % 2) deck.trail(q);
     });
     deck.glowAt(null);
-    deck.ripple(deck.toScreen({ x: s.x, y: s.foot }), 0xfff3c4);
+    deck.ripple(s, 0xfff3c4);
     s.shake = 1;
     emit({ id: "shade", kira: s.v.kira > 1 });
     this.aimBody("aim", s);
@@ -482,7 +484,7 @@ export class Play4 {
     const n = wobbles(s.v);
     for (let k = 0; k < n || !answer(); k++) {
       s.shake = 0.75;
-      this.deck.ripple(this.deck.toScreen({ x: s.x, y: s.foot }));
+      this.deck.ripple(s);
       emit({ id: "shake1" });
       await this.wait(0.42 + ((k * 7 + s.v.i) % 3) * 0.12);
       if (k > 40) break;
@@ -652,11 +654,23 @@ export class Play4 {
     this.skip = null;
     if (got.first) {
       emit({ id: "bag" });
-      deck.setCard(null);
-      this.set({ name: null, fly: { from: stage.toWorld(up()), art: builtArt(lm.id) } });
-      await this.wait(1);
+      this.set({ name: null });
+      /* 掲げた1枚が、そのまま図鑑のある右上へ飛んでいく */
+      const a = up();
+      const b = { x: deck.W - HUD4.buttons.right - HUD4.buttons.size / 2, y: HUD4.buttons.top + HUD4.buttons.size / 2 };
+      const calm = stage.calm();
+      let n = 0;
+      await this.wait(calm ? 0.4 : 0.7, (p) => {
+        if (calm) return;
+        const e = p * p * (2.6 - 1.6 * p);
+        const q = { x: a.x + (b.x - a.x) * e + Math.sin(p * Math.PI) * 26, y: a.y + (b.y - a.y) * e };
+        deck.cardAt(q, 1 - 0.72 * e, e * 0.6);
+        if (++n % 3 === 0) deck.trail(q);
+      });
       emit({ id: "first" });
-      this.set({ fly: null });
+      deck.setCard(null);
+      deck.burst(b, 8, 0xffe08a, 80);
+      await this.wait(0.2);
     } else this.set({ name: null });
     await this.next(s, false);
   }
@@ -673,7 +687,7 @@ export class Play4 {
     await this.wait(0.72, (p) => {
       s.sink = ease(p);
     });
-    deck.ripple(deck.toScreen({ x: s.x, y: s.foot }));
+    deck.ripple(s);
     deck.dropPrints();
     await this.wait(0.2);
     await this.next(s, false);

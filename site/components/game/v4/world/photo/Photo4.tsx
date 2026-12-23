@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * **塔からの眺めの、画面の部品。**（VU-97）島の画の上に重ねるのは、左下の「降りる」・右下の「撮る」・1行・名前と星・
- * 図鑑へ飛ぶ1枚だけ。段の進みは `play.ts`、絵は `draw.ts`
+ * **塔からの眺めの、画面の部品。**（VU-97）島の画の上に重ねるのは、左下の「降りる」・右下の「撮る」・1行・名前と星だけ。
+ * 段の進みは `play.ts`、絵は `draw.ts`
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -10,7 +10,7 @@ import { towerOf } from "../../screens/place/fields4";
 import { InnerBack4 } from "../../ui/inner4";
 import { usePress4 } from "../../ui/press4";
 import type { PlayProps4 } from "../plays";
-import { Fly4, Name4, Tell4 } from "../Tell4";
+import { Name4, Tell4 } from "../Tell4";
 import { setScene4 } from "../tier4";
 import { OFF, Play4, type Ui } from "./play";
 import { onClimb4 } from "./climb";
@@ -81,7 +81,6 @@ export function Photo4({ stage, view, call, away, route }: PlayProps4) {
       ) : null}
       {ui.tell ? <Tell4 text={ui.tell} /> : null}
       {ui.name ? <Name4 name={ui.name.name} stars={ui.name.stars} line={ui.name.line} fresh={ui.name.fresh} /> : null}
-      {ui.fly ? <Fly4 stage={stage} from={ui.fly.from} art={ui.fly.art} size={92} /> : null}
     </div>
   );
 }

@@ -383,7 +383,8 @@ export const STATES = [
   /*
    * **塔からの眺めで撮る人**（VU-97。`world_film.mjs` の `PLAY=photo`）。`rich` の書類に、布を外して物語を終えた名所と
    * 残りの撮影の機会を置く。`photo` 名所8つ・機会5つ／`photo-two` 名所2つ／`photo-one` 機会1つ／`photo-dark` 機会0（1つが
-   * もうすぐ戻る）／`photo-mid` 1枚撮った所で閉じた人／`photo-old` 影を選べる前の画面で始めた1回の途中
+   * もうすぐ戻る）／`photo-mid` 1枚撮った所で閉じた人／`photo-old` 影を選べる前の画面で始めた1回の途中／
+   * `photo-rare` いちばん手前に珍しい名所の影
    */
   ...[
     ["photo", "塔からの眺めで撮る人", {}],
@@ -391,6 +392,7 @@ export const STATES = [
     ["photo-one", "撮影の機会が残り1つの人", { used: 4 }],
     ["photo-dark", "撮影の機会を使い切った人", { used: 5 }],
     ["photo-mid", "1枚撮った所で閉じた人", { play: "mid" }],
+    ["photo-rare", "手前に、珍しい名所の影が来ている人", { rare: true }],
     ["photo-old", "影を選べる前の画面で始めた1回の途中の人", { play: "old" }],
   ].map(([id, label, o]) => ({
     id,
@@ -415,6 +417,7 @@ export const STATES = [
         story: { ...rich.story, done: { ...rich.story?.done, ...marks } },
         local: { ...rich.local, [isl]: { ...local, shots } },
       };
+      if (o.rare) d.local[isl].shade = { 4: { lm: lms.find((m) => m.rarity === "rare").plot.id, n: 1 } };
       if (o.play) {
         const w = { island: isl, landmarks: lms.length, built: lms.map((m) => m.plot.id) };
         const r = P.startPhoto(d, w, now - 60_000, 7, "tour-photo", "tour", 1);

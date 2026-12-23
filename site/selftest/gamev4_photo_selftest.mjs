@@ -47,7 +47,7 @@ const BREAKS = [
   ["crowd", "berth", "server", "[0.78, 0.05]", "[0.52, 0.05]"],
   ["sky", "berth", "geo", "far: 0.345", "far: 0.28"],
   ["same", "face", "geo", "s.i * 3 + s.n", "s.n"],
-  ["glow", "lamp", "geo", "0.62 * clamp", "1.4 * clamp"],
+  ["glow", "lamp", "geo", "0.4 * clamp", "1.4 * clamp"],
   ["count", "lamp", "geo", "size - off.length", "size - off.length - 1"],
   ["astray", "fly", "geo", "Math.sin(p * Math.PI) * up", "Math.cos(p * Math.PI) * up"],
   ["reroll", "fly", "geo", "(s.i * 7 + s.n * 5) % 3", "Math.floor(Math.random() * 97) % 3"],

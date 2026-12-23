@@ -102,9 +102,9 @@ function heap(parts: (typeof HEAPS)[string], sil: Readonly<Record<string, Textur
     c.restore();
   }
   c.globalCompositeOperation = "destination-out";
-  const g = c.createLinearGradient(0, cv.height * 0.45, 0, cv.height);
+  const g = c.createLinearGradient(0, cv.height * 0.55, 0, cv.height);
   g.addColorStop(0, "rgba(0,0,0,0)");
-  g.addColorStop(1, "rgba(0,0,0,.85)");
+  g.addColorStop(1, "rgba(0,0,0,.6)");
   c.fillStyle = g;
   c.fillRect(0, 0, cv.width, cv.height);
   return new Texture({ source: new CanvasSource({ resource: cv, autoGenerateMipmaps: true }) });
@@ -500,8 +500,8 @@ export class Deck {
     const body = sprite();
     const water = sprite();
     const mist = Array.from({ length: 4 }, () => puff(10, 0xf3f8fd, 0));
-    const stars = Array.from({ length: v.kira > 1 ? 7 : v.kira ? 3 : 0 }, () => {
-      const r = 7 + v.kira;
+    const stars = Array.from({ length: v.kira > 1 ? 9 : v.kira ? 3 : 0 }, () => {
+      const r = v.kira > 1 ? 13 : 8;
       const g = new Graphics();
       g.star(0, 0, 4, r, r * 0.3).fill(v.kira > 1 ? 0xffe27a : 0xffffff);
       g.alpha = 0;
@@ -555,7 +555,10 @@ export class Deck {
     return { x: this.W / 2, y: this.H * 0.4, sx: this.W / 2, sy: this.H * 0.4, z: 1 };
   }
   camMix(a: typeof this.cam, b: typeof this.cam, p: number): void {
-    const e = ease(p);
+    /* 動きを減らす設定では、寄らずに、薄い霧の向こうで画が替わる */
+    const calm = this.stage.calm();
+    this.cut = calm ? 1 - Math.abs(2 * clamp(p) - 1) : 0;
+    const e = calm ? (p < 0.5 ? 0 : 1) : ease(p);
     for (const k of ["x", "y", "sx", "sy", "z"] as const) this.cam[k] = mix(a[k], b[k], e);
   }
 
@@ -571,6 +574,8 @@ export class Deck {
       const p = (k + (lite ? 0 : (this.t * 1.5) % 1)) / n;
       if (p > 0.94) continue;
       const q = arcAt(this.hand, r, p);
+      /* 輪の中までは描かない（影の上に点が重なって、形が読めなくなる） */
+      if (Math.hypot(q.x - r.x, q.y - r.y) < r.r + 6) continue;
       const s = mix(4.6, 2.6, p);
       this.arc.circle(q.x, q.y, s + 1.6).fill({ color: 0x35507a, alpha: 0.35 * r.show });
       this.arc.circle(q.x, q.y, s).fill({ color: r.on ? GOLD : 0xffffff, alpha: r.show });
@@ -608,14 +613,15 @@ export class Deck {
     this.marks.addChild(g);
     this.bits.push({ g, x: p.x, y: p.y, vx: 0, vy: 12, t: 0, T: 0.4 });
   }
-  /** 霧に広がる輪（光が届いた・光が消えた） */
-  ripple(p: Pt, color = 0xffffff): void {
+  /** 霧に広がる輪（光が届いた・ゆらいだ・沈んだ）。眺めの組に置くので、カメラが寄っても影の足元から離れない */
+  ripple(s: Spot, color = 0xffffff): void {
+    const w = clamp(s.w * 0.36, 22, 48);
     for (const k of [0, 1]) {
       const g = new Graphics();
-      g.ellipse(0, 0, 40, 15).stroke({ color, width: 5 });
-      g.position.set(p.x, p.y);
-      this.marks.addChild(g);
-      this.bits.push({ g, x: p.x, y: p.y, vx: 0, vy: 0, t: -k * 0.14, T: 0.62, grow: 2.2, g0: 0.5 });
+      g.ellipse(0, 0, w, w * 0.36).stroke({ color, width: 4 });
+      g.position.set(s.x, s.foot);
+      this.hero.addChildAt(g, 0);
+      this.bits.push({ g, x: s.x, y: s.foot, vx: 0, vy: 0, t: -k * 0.14, T: 0.62, grow: 2.2, g0: 0.5 });
     }
   }
   /** ぱっと散る星 */
@@ -690,6 +696,7 @@ export class Deck {
     this.flashT = 0;
   }
   private flashT = 9;
+  private cut = 0;
 
   /** 撮った1枚（枠の中に写っていたもの）。画面の左下へ縮んで重なる */
   print(cam: PhotoCam, look: PhotoLook, t: number, s: Spot, n: number): void {
@@ -959,7 +966,9 @@ export class Deck {
       s.core.alpha = a * (s.v.y < 0.3 ? 0.88 : 0.95);
       s.water.alpha = a * 0.2;
       s.water.position.set(quake * 0.5, 1);
-      const rim = s.rimTo;
+      /* 珍しい影は、選んでいるあいだ輪郭もうっすら光る（撮るときの「いま」の光と混ざらないよう、霧に包まれたら消す） */
+      const rare = s.v.kira > 1 && !s.rimTo && !s.mistTo ? 0.42 + (lite || calm ? 0 : 0.2 * Math.sin(this.t * 2.4)) : 0;
+      const rim = Math.max(s.rimTo, rare * up * (1 - s.sink) * (1 - this.murk * 0.4));
       const cur = s.rim[0].alpha;
       const next = calm ? rim * 0.9 : cur + (rim * 0.9 - cur) * (1 - Math.exp(-dt * 26));
       for (const r of s.rim) r.alpha = next;
@@ -978,12 +987,15 @@ export class Deck {
       });
     });
 
+    const soon = this.lampTo.findIndex((v) => v < 1);
     this.lamps.forEach((l, i) => {
       const v = this.lampTo[i] ?? 0;
       l.v += (v - l.v) * (calm ? 1 : 1 - Math.exp(-dt * 9));
       l.on.alpha = l.v;
       const f = lite ? 1 : 0.9 + 0.1 * Math.sin(this.t * 6 + i * 2);
-      l.halo.alpha = l.v > 0.9 ? 0.75 * f : l.v * 0.45;
+      /* 次に灯るランタンだけ、火種がふくらんだりしぼんだりする（もうすぐ灯る、が見える） */
+      const ember = i === soon ? 0.24 + (v / 0.4) * 0.3 + (lite ? 0 : 0.1 * Math.sin(this.t * 2.2)) : 0;
+      l.halo.alpha = l.v > 0.9 ? 0.75 * f : Math.max(ember, l.v * 0.45);
       l.hop = Math.max(0, l.hop - dt);
       const h = l.hop && !calm ? Math.sin((l.hop / 0.5) * Math.PI * 4) * l.hop : 0;
       l.on.rotation = l.off.rotation = h * 0.5;
@@ -992,6 +1004,7 @@ export class Deck {
     this.flashT += dt;
     this.flashG.clear();
     if (this.flashT < 0.26) this.flashG.rect(0, 0, this.W, this.H).fill({ color: 0xffffff, alpha: (calm ? 0.35 : 0.9) * (1 - this.flashT / 0.26) ** 1.5 });
+    if (this.cut > 0.01) this.flashG.rect(0, 0, this.W, this.H).fill({ color: 0xe6f3fb, alpha: this.cut });
     this.ring.t += dt;
     this.drawAim(lite);
     this.stepBits(dt, calm);
