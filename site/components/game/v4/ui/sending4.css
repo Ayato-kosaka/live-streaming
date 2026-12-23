@@ -144,3 +144,5 @@ body:has(.st4-isle, .gt) .sd4[data-at="isle"] { inset-block-start: calc(8px + en
   button[data-sending]::after, .sd4 p { animation: none; }
   .sd4 i, .play-act-wait { animation-duration: 2.4s; }
 }
+/* 島をながめているあいだ（表紙の形）は、入口の名札に重なるので出さない。島へ戻れば出る */
+body:has(.gi-frame[data-view="far"]) .sd4 { visibility: hidden; }
