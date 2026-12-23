@@ -581,6 +581,21 @@
   --dio-rock: #b89e7e;
   --dio-rock-lo: #96795a;
 }
+/* いまの島（バルカン）は、降りると冬の島。雪の原・雪をかぶった岸・冷たい青の水（`shapes.ts` の `winter`） */
+[data-ch="balkans"] {
+  --ci-shelf: #a9e4f2;
+  --ci-sand: #f3ead9;
+  --ci-grass-a: #ffffff;
+  --ci-grass-b: #dfe9fa;
+  --ci-cliff: #9aa9c8;
+  --dio-sea: #3b9be0;
+  --dio-sea-deep: #1467b4;
+  --dio-wet: #d8d3cf;
+  --dio-soil-hi: #cbb09a;
+  --dio-soil: #a98972;
+  --dio-rock: #b3b8c8;
+  --dio-rock-lo: #8d94aa;
+}
 [data-ch="middle-east"] {
   /* 乾いた土。草は黄へ寄せる */
   --ci-shelf: #86e2d0;

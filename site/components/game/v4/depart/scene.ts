@@ -29,17 +29,19 @@ export type Car = {
   tall: number;
   /** 場面の物差し（`--u`）に対する絵の横幅 */
   wide: number;
-  /** 顔を出す窓: まん中の横・窓の下のふちの縦・窓の幅 */
-  seat: { x: number; sill: number; w: number };
+  /** 顔が見える窓: まん中の横・窓の下のふちの縦・窓の幅・窓の縦 ÷ 幅 */
+  seat: { x: number; sill: number; w: number; up: number };
+  /** 絵の下から切る割合（止まっている絵の、タイヤの下の雪の山。走っているあいだも付いてきて見えた。タイヤと影は場面が描く） */
+  under: number;
   /** 車輪のまん中（横）と、縦・直径（絵の横に対する割合） */
   wheels: { x: readonly number[]; y: number; d: number };
 };
 
 /** 乗り物 → 寸法（徒歩は歩く姿なので持たない）。絵は `screens/place/look4.ts` の `rideArt4` */
 export const CARS: Readonly<Partial<Record<Ride4, Car>>> = {
-  bus: { tall: 571 / 1119, wide: 1.04, seat: { x: 53.5, sill: 59.4, w: 8.6 }, wheels: { x: [15.1, 74.9], y: 83.2, d: 11.4 } },
-  mini: { tall: 498 / 707, wide: 0.9, seat: { x: 40.7, sill: 58.8, w: 10 }, wheels: { x: [21.6, 76], y: 86.7, d: 16 } },
-  flix: { tall: 626 / 1559, wide: 1.08, seat: { x: 52.4, sill: 50.4, w: 7.8 }, wheels: { x: [16.7, 28.7, 75.1], y: 83, d: 10.8 } },
+  bus: { tall: 571 / 1119, wide: 1.04, seat: { x: 53.5, sill: 59.4, w: 8.6, up: 1.28 }, under: 12.5, wheels: { x: [15.1, 74.9], y: 83.2, d: 11.4 } },
+  mini: { tall: 498 / 707, wide: 0.9, seat: { x: 40.7, sill: 58.8, w: 10, up: 1.16 }, under: 10, wheels: { x: [21.6, 76], y: 86.7, d: 16 } },
+  flix: { tall: 626 / 1559, wide: 1.08, seat: { x: 52.4, sill: 50.4, w: 12, up: 0.76 }, under: 10.5, wheels: { x: [16.7, 28.7, 75.1], y: 83, d: 10.8 } },
 };
 
 /**

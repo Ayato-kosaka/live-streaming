@@ -74,11 +74,12 @@ const CONTROLS = [
   ["keyhidden", "host", "Isle4.tsx", "    shownAction?.run();\n", "    action?.run();\n"],
   ["loudstory", "host", "Isle4.tsx", "        take(r, storyOp4(body.type));", "        take(r);"],
   ["mutestory", "host", "host4.ts", '  return type.startsWith("story.");', '  return type.startsWith("story") || type.startsWith("shop.");'],
-  ["timeout", "route", "Isle4.tsx", "    routeWant.current = GOAL4;\n    setGoal({ x: to[0], y: to[1] });",
+  ["timeout", "route", "Isle4.tsx", "    routeWant.current = routeKeep.current = GOAL4;\n    setGoal({ x: to[0], y: to[1] });",
     '    setGoal({ x: to[0], y: to[1] });\n    window.setTimeout(() => scene.current?.setRoute("goal"), 0);'],
   ["order", "route", "Isle4.tsx",
     "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current);",
     "    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current);\n    scene.current?.setSpots(spots);"],
+  ["forgetroute", "route", "Isle4.tsx", "        if (routeKeep.current) routeWant.current = routeKeep.current;\n", ""],
   ["nowait", "route", "host4.ts", "  if (want === GOAL4 && !spots.some((s) => s.id === GOAL4)) return want;\n", ""],
   /* 行き方で引いた点への道が着いて消えても、帯の印を引き直さない（だれが引いたかを、描き手の鍵で見分けていた。記録 #405） */
   ["samegoal", "route", "host4.ts", "  return route ? (byMenu ? BY_MENU + route.id : route.id) : null;", "  return route ? route.id : null;"],
@@ -316,10 +317,11 @@ function routeLeg(src, { host }) {
     has(isle, "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current);\n  }, [spots, tick]);",
       "点を渡す effect の中で、点を渡したあとに行き先を引かない"),
     has(layer, "    if (waits) {\n      routed.current = !!routeKey && !!a;\n      return;\n    }", "行き方の道を歩いているあいだも、物語の層が道を引く・消す"),
-    has(routeTo, "    routeWant.current = GOAL4;\n    setGoal({ x: to[0], y: to[1] });", "点を行き先にするとき、点を足して待つ形になっていない"),
+    has(routeTo, "    routeWant.current = routeKeep.current = GOAL4;\n    setGoal({ x: to[0], y: to[1] });", "点を行き先にするとき、点を足して待つ形になっていない"),
+    has(isle, "        if (routeKeep.current) routeWant.current = routeKeep.current;\n", "描き手を作り直したとき、行き方の道を引き直していない"),
     /setTimeout/.test(routeTo) ? "行き先を setTimeout で引く（点が渡る前に引くことがある）" : null,
     has(isle, "    route: (to) => routeTo(to, false),\n    routing: routing4(route, !!route?.byMenu),", "物語の層の引いた道を、行き方の道と見分けて渡していない"),
-    has(isle, "onRoute: (r) => setRouteNow(r && { ...r, byMenu: routeByMenu.current }),", "描き手の道に、だれが引いたかを付けていない"),
+    has(isle, "setRouteNow(r && { ...r, byMenu: routeByMenu.current });", "描き手の道に、だれが引いたかを付けていない"),
     has(isle, "if (goal) out.push({ id: GOAL4, x: goal.x, y: goal.y, focus: false });", "足す点の鍵が、待つ行き先の鍵（GOAL4）と違う"),
   );
 }

@@ -3,7 +3,7 @@
  *
  *     node site/selftest/depart_selftest.mjs
  *
- * ## 何を見ているか（足は6本）
+ * ## 何を見ているか（足は7本）
  *
  *  1. time    場面は 1〜3 秒。動きの長さが `scene.ts` と `depart.css` でそろい、場面が終わる前に街に着いている
  *  2. motion  動き（@keyframes）が `transform` と `opacity` だけで出来ている
@@ -13,6 +13,7 @@
  *  5. words   画面に出る字（口の返す文も）が、「旅に出ている」「旅から帰る」を待つ意味で使っていない（配信の思い出の文は
  *             その日の出来事なので見ない）
  *  6. photo   どの街にも、荷物に入れる写真がある。物語より先に、まだ見ていない思い出を出さない
+ *  7. seat    本人の顔は窓の枠の内だけに見え（屋根と車体の上にはみ出さない）、止まっている絵のタイヤの下の雪は切る
  *
  * 足ごとに、わざと壊した写しを通して落ちることも見る（下の `CONTROLS`）
  */
@@ -178,6 +179,19 @@ const LEGS_OF = {
     }
     return bad;
   },
+  seat(s) {
+    const bad = [];
+    const rule = plain(s.css).split(".dp-seat {")[1]?.split("}")[0] ?? "";
+    if (!/overflow:\s*hidden/.test(rule) || /clip-path/.test(rule)) bad.push("窓の枠で切っていない");
+    for (const [ride, c] of Object.entries(s.scene.CARS)) {
+      /* 窓は車体の内。切る線は、タイヤのまん中より下（タイヤの上半分と車体を切らない） */
+      const top = c.seat.sill - (c.seat.w * c.seat.up) / c.tall;
+      if (!(top > 8 && c.seat.sill < 70)) bad.push(`${ride} の窓が車体の外`);
+      if (!(c.under >= 8 && 100 - c.under > c.wheels.y)) bad.push(`${ride} の、タイヤの下の雪を切っていない`);
+    }
+    if (!s.view.includes("clipPath: `inset(0 0 ${car.under}% 0)`")) bad.push("絵の下を切っていない");
+    return bad;
+  },
   photo(s) {
     const bad = [];
     const none = { open: [], done: [] };
@@ -208,6 +222,8 @@ const CONTROLS = [
   ["words", (s) => ({ ...s, extra: 'export const x = `旅の帰りまで、${1}`;' })],
   ["words", (s) => ({ ...s, extra: "// 旅から帰ってきた\nexport const x = '旅から帰ってきました';" })],
   ["photo", (s) => ({ ...s, pages: () => [] })],
+  ["seat", (s) => ({ ...s, css: s.css.replace("overflow: hidden; border-radius: calc(var(--s) * 0.12);", "clip-path: inset(-60% -80% 0 -80%);") })],
+  ["seat", (s) => ({ ...s, view: s.view.replace("inset(0 0 ${car.under}% 0)", "none") })],
 ];
 
 let bad = 0;

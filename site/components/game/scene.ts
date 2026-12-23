@@ -66,7 +66,7 @@ import { bedLooks, farmStage, type BedLook, type FarmStage } from "./farm";
 import { STORE_AT, STORE_LABEL, keeperOf, keepersOn } from "./keepers";
 import { rideOf } from "./rides";
 import { NAMES } from "./words";
-import { GROUND_RES, lotProps, paintGround, paintGroundAsync } from "./ground";
+import { GROUND_RES, lotBlocks, lotProps, paintGround, paintGroundAsync } from "./ground";
 import { sliceStart, tick as cut, yieldMain } from "./slice";
 import { hold, paint } from "./hold";
 import type { Figure } from "./look";
@@ -1601,6 +1601,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   for (const o of lotProps(def)) {
     const s = put(o.art, o.x, o.y, 0, undefined, o.flip);
     if (s) lotDecor.set(o.site, [...(lotDecor.get(o.site) ?? []), s]);
+  }
+  /** 空き区画の当たり（木・畝・植え込み・止まっている車）。予定地が置かれたら半径を 0 にする */
+  const lotObs = new Map<string, { ob: Ob; r: number }[]>();
+  for (const b of lotBlocks(def)) {
+    const ob: Ob = { x: b.x, y: b.y, r: b.r };
+    obstacles.push(ob);
+    lotObs.set(b.site, [...(lotObs.get(b.site) ?? []), { ob, r: b.r }]);
   }
   /* ベンチに座っている人（にぎわい。G-36: 人数や進み具合ではない）。座っているので、ベンチの上に描く */
   await cut(987);
@@ -4278,6 +4285,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const bare = !here && bareYet;
       /* 空き区画の飾りは、何も置いていない予定地のあいだだけ */
       for (const o of lotDecor.get(id) ?? []) o.visible = bare;
+      for (const o of lotObs.get(id) ?? []) {
+        if (o.ob.r === (bare ? o.r : 0)) continue;
+        o.ob.r = bare ? o.r : 0;
+        gridDirty = true;
+      }
       if (pl.ob && pl.ob.r !== (here ? pl.obR : 0)) {
         pl.ob.r = here ? pl.obR : 0;
         gridDirty = true;

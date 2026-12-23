@@ -94,12 +94,13 @@ export default function Depart4({ to, who, out, still, onSkip }: Props) {
         </div>
         {car && art ? (
           <div className="dp-car" style={{ "--wide": car.wide, "--tall": car.tall } as CSSProperties}>
+            <span className="dp-under" />
             <span className="dp-puff" />
             <span className="dp-puff" />
             <span className="dp-puff" />
             <div className="dp-body">
-              <img className="dp-car-art" src={art} alt="" draggable={false} />
-              <span className="dp-seat" style={{ left: `${car.seat.x}%`, bottom: `${100 - car.seat.sill}%`, "--w": car.seat.w } as CSSProperties}>
+              <img className="dp-car-art" src={art} alt="" draggable={false} style={{ clipPath: `inset(0 0 ${car.under}% 0)` }} />
+              <span className="dp-seat" style={{ left: `${car.seat.x}%`, bottom: `${100 - car.seat.sill}%`, "--w": car.seat.w, "--up": car.seat.up } as CSSProperties}>
                 <Figure who={who} className="dp-rider" />
               </span>
             </div>
