@@ -8,7 +8,7 @@
  *  1. time    場面は 1〜3 秒。動きの長さが `scene.ts` と `depart.css` でそろい、場面が終わる前に街に着いている
  *  2. motion  動き（@keyframes）が `transform` と `opacity` だけで出来ている
  *  3. art     乗り物・街・道の絵が置き場に在り、徒歩のほかの乗り物は全部、窓と車輪の寸法を持つ
- *  4. once    自分が二重に出ない・二度見せない: 答えを映すのは場面が白くなってから。荷物の板を閉じるまで物語を進めない。
+ *  4. once    自分が二重に出ない・二度見せない: 答えを映すのは場面を見終えてから。島へは直接溶かし、白い画を挟まない。荷物の板を閉じるまで物語を進めない。
  *             物語が進んだ受け取りでは、荷物の中の写真を出さない
  *  5. words   画面に出る字（口の返す文も）が、「旅に出ている」「旅から帰る」を待つ意味で使っていない（配信の思い出の文は
  *             その日の出来事なので見ない）
@@ -61,7 +61,7 @@ const SRC = {
   isle: read("Isle4.tsx"),
   extra: "",
 };
-const SCENE = { GO_MS: scene.GO_MS, STILL_MS: scene.STILL_MS, WHITE_MS: scene.WHITE_MS, OUT_MS: scene.OUT_MS };
+const SCENE = { GO_MS: scene.GO_MS, STILL_MS: scene.STILL_MS, OUT_MS: scene.OUT_MS };
 
 /* ======================================================= 読む道具 */
 
@@ -120,17 +120,17 @@ const WORDS = [...tree(V4), ...tree(join(SITE, "app", "play")), ...tree(join(ROO
 const LEGS_OF = {
   time(s) {
     const bad = [];
-    if (s.scene.GO_MS < 1000 || s.scene.GO_MS + s.scene.WHITE_MS + s.scene.OUT_MS > 3000) bad.push(`場面が 1〜3 秒でない（${s.scene.GO_MS} + ${s.scene.OUT_MS}）`);
+    if (s.scene.GO_MS < 1000 || s.scene.GO_MS + s.scene.OUT_MS > 3000) bad.push(`場面が 1〜3 秒でない（${s.scene.GO_MS} + ${s.scene.OUT_MS}）`);
     if (s.scene.STILL_MS < 1000 || s.scene.STILL_MS > s.scene.GO_MS) bad.push("静かな1枚が短すぎるか長すぎる");
     const run = ms(s.css, "var(--run)") + ms(s.css, "var(--wait)");
     if (run > s.scene.GO_MS - 200) bad.push(`街に着く前に終わる（${run}）`);
-    for (const [sel, name, want] of [['.dp[data-out="2"]', "dp-gone", s.scene.OUT_MS], [".dp[data-out] .dp-white", "dp-white", s.scene.WHITE_MS]]) {
+    for (const [sel, name, want] of [['.dp[data-out="2"]', "dp-gone", s.scene.OUT_MS]]) {
       const a = animOf(s.css, sel).split(" ");
       if (a[0] !== name || ms(s.css, a[1] ?? "") !== want) bad.push(`${sel} の長さが scene.ts と違う`);
     }
-    /* 白くなりきる所で島に戻す */
-    const full = (parseFloat(frames(s.css).get("dp-white").split("%")[1].split("}").pop()) / 100) * s.scene.WHITE_MS;
-    if (Math.abs(full - s.scene.WHITE_MS) > 40) bad.push(`白くなりきる時刻（${full.toFixed(0)}）と WHITE_MS が違う`);
+    /* 場面の下で島に戻し、島へ直接溶かす。白い幕を敷くと、遅い端末で真っ白な画面が1秒近く続く */
+    if (/dp-white/.test(plain(s.css) + s.view)) bad.push("場面と島のあいだに、白い幕を挟む");
+    if (/\.dp\[data-out(="1")?\] \{[^}]*(animation|opacity)/.test(plain(s.css))) bad.push("島の支度を待たずに、場面が薄れる");
     return bad;
   },
   motion(s) {
@@ -159,7 +159,7 @@ const LEGS_OF = {
     const bad = [];
     const need = (ok, w) => ok || bad.push(w);
     need(s.station.includes("(a) => trip.answer(a.ok)"), "答えを映す前に、場面の終わりを待っていない");
-    need(s.station.includes("trip.land(full || closeAfter(") && s.use.includes("r.closing && document.querySelector(BOARD)"), "乗り場の板が閉じたのを見ずに、白い光を薄くする");
+    need(s.station.includes("trip.land(full || closeAfter(") && s.use.includes("r.closing && document.querySelector(BOARD)"), "乗り場の板が閉じたのを見ずに、場面を薄くする");
     need(s.isle.indexOf("if (before) await before(r);") > 0 && s.isle.indexOf("if (before) await before(r);") < s.isle.indexOf("order.act(n)"), "島の画面が、答えを映す前に待っていない");
     need(s.isle.includes("{depart.node}"), "場面を島の画面が描いていない");
     need(s.station.includes("opened.current = done"), "荷物の板を閉じるまで待っていない");
@@ -222,6 +222,8 @@ const BASE = { ...SRC, scene: SCENE, rides: K["K-21"], pages: pack.cityPages };
 const CONTROLS = [
   ["time", (s) => ({ ...s, scene: { ...s.scene, GO_MS: 4000 } })],
   ["time", (s) => ({ ...s, css: s.css.replace("animation: dp-gone 0.36s", "animation: dp-gone 0.9s") })],
+  ["time", (s) => ({ ...s, view: s.view.replace("</div>", '<div className="dp-white" /></div>') })],
+  ["time", (s) => ({ ...s, css: `${s.css}\n.dp[data-out] { animation: dp-gone 0.36s linear both; }` })],
   ["motion", (s) => ({ ...s, css: s.css.replace("@keyframes dp-roll { to { transform: rotate(2160deg); } }", "@keyframes dp-roll { to { left: 50%; } }") })],
   ["art", (s) => ({ ...s, css: s.css.replace("/game/arrive/wheel.webp", "/game/arrive/none.webp") })],
   ["art", (s) => ({ ...s, rides: { ...s.rides, train: 1 } })],

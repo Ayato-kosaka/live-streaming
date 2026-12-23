@@ -4,7 +4,7 @@
  * **旅に発つ短い場面。**（決まりと寸法は `scene.ts`、いつ出して消すかは `useDepart.tsx`、動きは `depart.css`）
  *
  * 乗り場から、選んだ乗り物で街へ。バスは止まった所に描き、島の乗り場・道・街を横へ流す（カメラが乗り物を追う）。
- * 街に着いたら、買ったものを荷物で送り、白い光のあとに島へ戻る。絵は、島に着くまでの場面（`../arrive/`）と乗り場の画面の物を使う。
+ * 街に着いたら、買ったものを荷物で送り、場面が島へ溶ける。絵は、島に着くまでの場面（`../arrive/`）と乗り場の画面の物を使う。
  */
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -53,7 +53,7 @@ type Props = {
   to: Leave;
   /** 本人の姿（無ければあやと） */
   who: Rider | null;
-  /** 1 白くなって島の支度を待つ・2 薄れて消えていく */
+  /** 1 覆ったまま島の支度を待つ・2 薄れて消えていく */
   out: 0 | 1 | 2;
   /** 動かない1枚にする */
   still: boolean;
@@ -140,7 +140,6 @@ export default function Depart4({ to, who, out, still, onSkip }: Props) {
       <button ref={skip} type="button" className="dp-skip">
         スキップ
       </button>
-      <div className="dp-white" aria-hidden="true" />
     </div>,
     document.body,
   );
