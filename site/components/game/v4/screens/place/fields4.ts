@@ -74,6 +74,10 @@ export type Dined4 = { dish: string; star: number; first: boolean; item: string 
 
 export const eateryOf = (v: View4) => (v as View4 & { gourmet?: Eatery4View }).gourmet;
 
+/** その通りで、いま食べられる席の数（始めていない・読めていないときは 0） */
+export const seatsOpen4 = (e: Eatery4View | undefined, street: string): number =>
+  e?.open ? (e.streets.find((s) => s.id === street)?.seats.filter((x) => x.free && x.dish).length ?? 0) : 0;
+
 /* ================================================================ 名所写真家（塔） */
 
 export type Tower4View = {

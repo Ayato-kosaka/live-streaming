@@ -758,7 +758,7 @@ add("BK-8 料理の部は、開いたレシピと開いていないレシピを�
   const after = book({...bought, story: {done: {}, ...bought.story, items: [...(bought.story?.items ?? []), `recipe:${one}`]}});
   need(n(after, "bought") === 1 && n(after, "shop") === n(book(bought), "shop") - 1, `買ったレシピの開き方: とちゅう ${n(after, "bought")}・買える ${n(after, "shop")}`);
   /* どの部の影絵にも、手に入れ方を付ける（料理だけに付けていたので、ほかの図鑑は「？？？」が並ぶだけだった） */
-  const WAYS = {dine: ["story", "bought", "shop", "later"], sight: ["shot"], trip: ["trip", "rare"], pet: ["adopt"]};
+  const WAYS = {dine: ["story", "bought", "shop", "later"], sight: ["shot", "veil", "build", "grow"], trip: ["trip", "rare", "goal", "bought", "story", "wait", "far"], pet: ["adopt"]};
   const parts = view(env, s).book.parts;
   /* 見本の人は全部の料理を受け取っている。受け取って、まだ食べていない料理は影絵にせず、名前を返す（VU-94）。影絵は、はじめたばかりの人で見る */
   const mine = parts.find((p) => p.id === "dine").items.filter((x) => x.at === null);

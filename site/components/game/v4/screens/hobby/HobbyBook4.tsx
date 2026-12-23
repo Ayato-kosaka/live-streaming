@@ -37,6 +37,8 @@ import { placeArt4 } from "../table4";
 import { boughtOf } from "../../story/bought";
 import { storyLabel } from "../../story/items";
 import { nextOf4 } from "../../story/whereNext";
+import { openOf4 } from "../../places4";
+import type { PlaceId4 } from "../../district";
 import { CHAPTERS } from "../../story/script";
 import { Bought4 } from "../place/facility4";
 import { cityArt4, foodName4 } from "../place/look4";
@@ -60,6 +62,11 @@ export const HOW_LINE4 = {
   trip: "旅で見つける",
   rare: "旅でまれに見つかる",
   adopt: "ペットの家で迎える",
+  goal: "行き先をレシピ屋で買う",
+  far: "レベルが上がると行ける",
+  veil: "布を外すと撮れる",
+  build: "島に建つと撮れる",
+  grow: "レベルが上がると撮れる",
 } as const;
 export type How4 = keyof typeof HOW_LINE4;
 /** 手に入れ方と、要る旅歩きのレベル */
@@ -83,6 +90,8 @@ function Under({ t }: { t: string }) {
 }
 const How = ({ w }: { w: Way4 }) => <Under t={howLine4(w)} />;
 
+const SHOT_LINE = "M10 14h44v38H10zM16 20h32v22H16zM18 42l9-11 7 8 5-5 9 8M40 26a2.500 2.500 0 1 0 .1 0";
+const TRIP_LINE = "M10 30h44l-5 22H15zM18 30a14 14 0 0 1 28 0M22 36v10M32 36v10M42 36v10";
 const DISH_LINE = "M10 44h44M14 44a18 18 0 0 1 36 0M32 26v-5M28 20h8M8 50h48";
 /**
  * 手に入れ方ごとの線の絵（料理＝ふたをした皿・名所＝写真の枠・食材＝かご・珍品＝包み・ペット＝足あと）。中身の正体は見せない
@@ -95,8 +104,13 @@ const UNKNOWN: Record<How4, string> = {
   later: DISH_LINE,
   wait: DISH_LINE,
   eat: "M32 18a16 16 0 1 0 0 32a16 16 0 0 0 0-32M32 26a8 8 0 1 0 0 16a8 8 0 0 0 0-16M8 16v10a4 4 0 0 0 8 0V16M12 30v20M54 16c-5 3-5 14 0 16v18",
-  shot: "M10 14h44v38H10zM16 20h32v22H16zM18 42l9-11 7 8 5-5 9 8M40 26a2.500 2.500 0 1 0 .1 0",
-  trip: "M10 30h44l-5 22H15zM18 30a14 14 0 0 1 28 0M22 36v10M32 36v10M42 36v10",
+  shot: SHOT_LINE,
+  veil: SHOT_LINE,
+  build: SHOT_LINE,
+  grow: SHOT_LINE,
+  trip: TRIP_LINE,
+  goal: TRIP_LINE,
+  far: TRIP_LINE,
   rare: "M12 28h40v24H12zM9 20h46v8H9zM32 20v32M32 20c-6-10-16-6-12 0M32 20c6-10 16-6 12 0",
   adopt: "M32 34c-7 0-13 7-12 12 1 6 8 4 12 4s11 2 12-4c1-5-5-12-12-12M17 26a4 5 0 1 0 .1 0M27 16a4 5 0 1 0 .1 0M37 16a4 5 0 1 0 .1 0M47 26a4 5 0 1 0 .1 0",
 };
@@ -286,7 +300,9 @@ function Detail({ h, it, v, group, back }: { h: Hobby4; it: BookItem4; v: HobbyV
   const pet = key.startsWith("p:") ? findPet(idOf(key)) : null;
   const count = countLine(it);
   const photo = !!it.art;
-  const next = nextOf4(key, v);
+  /* まだ始めていない施設へは送らない */
+  const to = nextOf4(key, v);
+  const next = to && openOf4(v, to.go as PlaceId4).open === false ? null : to;
   return (
     <div className="hb5-detail" data-item={key}>
       <button type="button" className="bg5-back" onClick={back}>
@@ -502,7 +518,7 @@ export default function HobbyBook4({
       {mine.length ? (
         <>
           <h3 className="hb5-h is-dark">
-            {h === "gourmet" ? "まだ食べていない" : <>まだ作っていない<small>宿の台所で作れる</small></>}
+            {h === "gourmet" ? "まだ食べていない" : <>まだ作っていない{openOf4(v, "kitchen").open === false ? null : <small>宿の台所で作れる</small>}</>}
           </h3>
           <ul className="u4-grid hb5-grid">
             {mine.map((x) => (

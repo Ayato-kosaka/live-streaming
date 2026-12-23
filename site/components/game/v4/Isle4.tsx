@@ -96,7 +96,7 @@ import type { Settled4 } from "./lost4";
 import { realApi4, type Body4, type Hobby4, type Received4, type Res4, type View4 } from "./api4";
 import { COVER_ART } from "../cover.gen";
 import { COVER_ISLE, DROP4, GROUND4, court4, shape4 } from "./shape4";
-import { DECK4, EATS4, GATHER4, ISLAND4, PLACES4, districtAt, eatOf4, placeOf, RESTS4, restIntent, restNear, type DistrictId4 } from "./district";
+import { DECK4, EATS4, GATHER4, ISLAND4, PLACES4, districtAt, eatOf4, placeOf, RESTS4, restIntent, restNear, type DistrictId4, type PlaceId4 } from "./district";
 import { boostLine, boostOf } from "./Boost";
 import Station4 from "./screens/place/Station4";
 import { useDepart } from "./depart/useDepart";
@@ -106,7 +106,7 @@ import Store4 from "./screens/place/Store4";
 import MarketPlace4 from "./screens/place/MarketPlace4";
 import { V4Defs } from "./ui";
 import Guard from "./Guard";
-import Menu4, { MenuSignIn4, HOBBY4_NAME, lockLevel4, type Tile4 } from "./Menu4";
+import Menu4, { MenuSignIn4, HOBBY4_NAME, type Tile4 } from "./Menu4";
 import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4 } from "./slot4";
 import type { StoryHostFace4 } from "./story/Layer4";
 import { aimOf, bandStep, isleOrder, storyAsks } from "./story/aim";
@@ -117,7 +117,7 @@ import { holdsOf } from "@/components/wardrobe/model";
 import { hudVars4 } from "./hud4";
 import Hud4 from "./screens/Hud4";
 import { plotArt4 } from "./screens/hobby/hobby4";
-import { SPOT_ACT4, eatAct4, farLine4 } from "./signs4";
+import { PLACE_SPOT4, SPOT_ACT4, eatAct4, farLine4 } from "./signs4";
 import { askClaim4, DUE4, NO_DUE4, dueAct4, dueCount4, dueLine4, dueNews4, dueTimes4, type Due4, type DueCount4 } from "./due4";
 import Level4 from "./screens/Level4";
 import Daily4 from "./screens/Daily4";
@@ -131,6 +131,7 @@ import EditRoom4 from "./screens/place/EditRoom4";
 import { LANDED4, MISSED4, NEW_DAY4, replyOf4 } from "./screens/reply4";
 import { why4, whyLoad4, type Op4 } from "./why4";
 import { useNext4 } from "./next4";
+import { openOf4, openStreet4 } from "./places4";
 import { useNotices4 } from "./ui/notice";
 import { useLayer4, useStage4 } from "./ui/layer4";
 import { Lines4 } from "./ui/line4";
@@ -233,8 +234,8 @@ const PLACE_SPOT: Record<string, string> = {
   petshop: "petshop",
 };
 
-/** 1つの趣味のためだけの施設 → その趣味（始まる前は、入口に錠と始まるレベルを出す） */
-const HOBBY_SPOT: Readonly<Record<string, Hobby4>> = { kitchen: "cook", petshop: "pet", tower: "photo" };
+/** 描き手の遊び場の鍵 → 行き先（使えない施設の入口に、錠と始まるレベルを出す） */
+const SPOT_PLACE: ReadonlyMap<string, PlaceId4> = new Map(Object.entries(PLACE_SPOT4).map(([id, spot]) => [spot, id as PlaceId4]));
 
 /** 布をかぶった名所の立つ点に「着いた」とみる近さ（縦は 1.4 倍に縮めて測る。遊び場の近さ `REACH` に、立つ点が区画の際にあって届き切らない分を足す） */
 const VEIL_NEAR = REACH * 1.4;
@@ -1323,12 +1324,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       return { label: pl.name.length > 8 ? "建物を見る" : `${pl.name}を見る`, run, tone: "main" };
     }
     /* まだ始まっていない趣味の施設: 入る前に、錠と始まるレベルを言う（前は「料理する」と出し、入ると1行だけの空の部屋だった） */
-    const hobby = HOBBY_SPOT[id];
-    if (view && hobby && !view.hobbies.some((h) => h.id === hobby && h.open) && !view.choice?.includes(hobby)) {
-      const lv = lockLevel4(view, hobby);
-      const name = PLACES4[id as "kitchen" | "petshop" | "tower"].name;
-      if (lv) return { label: `${name}は島民レベル${lv}から`, run, tone: "main", lock: true };
-    }
+    const at = SPOT_PLACE.get(id);
+    const shut = at ? openOf4(view, at) : null;
+    if (at && view && shut?.open === false && !view.choice?.includes(shut.hobby) && shut.level > view.resident.level)
+      return { label: `${PLACES4[at].name}は島民レベル${shut.level}から`, run, tone: "main", lock: true };
     /* 施設の決めるボタンの字は、行き方の行き先の名前と同じ表から（`screens/place/signs4.ts`。島の看板の字） */
     return SPOT_ACT4[id] ? { label: SPOT_ACT4[id], run, tone: "main" } : null;
   };
@@ -1680,7 +1679,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     const g = id === "gather" && pos ? nearestGatherAt(reachable(view?.gather), pos.x, pos.y, view ? needFoods(shortNow(view, cookOf4(view))) : []) : null;
     /* 休む場所は、いる地区のもの */
     const rest = id === "rest" ? (RESTS4.find((r) => r.district === district.current) ?? RESTS4[0]).at : null;
-    routeTo(g ?? rest ?? id);
+    /* 料理通りは、いま食べられる席のある通り */
+    routeTo(g ?? rest ?? (id === "diner" ? openStreet4(view) : id));
   };
   /** 持ち物を「料理」で開く（スタミナが足りない店・塔から） */
   const eatNow = () => {

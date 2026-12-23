@@ -13,6 +13,7 @@ import { NPCS, type Who } from "../story/script";
 import { dishPic4, foodPic4, mediaPic4, rarePic4 } from "../pics";
 import type { Hobby4 } from "../api4";
 import type { BagItem4 } from "../api4";
+import type { PlaceId4 } from "../district";
 
 /* ================================================================ メニューのアイコン（VU-6・VU-18） */
 
@@ -84,7 +85,7 @@ export const HOBBY_LINE4: Record<Hobby4, string> = {
   cook: "宿の台所へ来い。まずは1品、作ってみな",
   gourmet: "料理通りに、おいしい店がたくさんあるんだよね。いっしょに行こうよ",
   photo: "展望の塔からの夕日、いっしょに撮りに行こうよ",
-  pet: "ペットの家の前で、小さな子猫が待っているみたい",
+  pet: "料理通りの奥で、小さな子猫が待っているみたい",
 };
 
 /** 島民レベル1の1行（案内鳥） */
@@ -175,7 +176,7 @@ export function itemLook4(it: BagItem4): ItemLook4 {
  * 行き方・デイリー依頼・島クエストは、全部この表を引く（前は画面ごとに前の島の建物の絵を持っていて、行き方で見た建物を
  * 探しても島に無かった。レビュー 2026-12-22）。島の建物を替えたらここも替える（`isle_cover_selftest.mjs` が突き合わせる）
  */
-export const PLACE_ART4: Record<string, string> = {
+export const PLACE_ART4: Readonly<Record<PlaceId4, string>> = {
   busstop: "bus-terminal",
   hostel: "han",
   kitchen: "stove-1:open",
@@ -189,7 +190,7 @@ export const PLACE_ART4: Record<string, string> = {
   gather: "gather-olive-ripe",
 };
 export const placeArt4 = (id: string): string | null => {
-  const k = PLACE_ART4[id];
+  const k = Object.hasOwn(PLACE_ART4, id) ? PLACE_ART4[id as PlaceId4] : null;
   if (!k) return null;
   return k.startsWith("/") ? k : picSrc(k);
 };
@@ -201,14 +202,3 @@ export const EATERY_ART4: Readonly<Record<string, string>> = { oldtown: "eatery-
  * @param district 地区
  */
 export const eateryArt4 = (district: string): string | null => (EATERY_ART4[district] ? picSrc(EATERY_ART4[district]) : null) ?? placeArt4("diner");
-
-/** 場所で遊ぶ趣味（無い場所は、いつでも行ける） */
-export const PLACE_HOBBY4: Record<string, Hobby4> = {
-  busstop: "travel",
-  kitchen: "cook",
-  recipe: "cook",
-  diner: "gourmet",
-  edit: "gourmet",
-  tower: "photo",
-  petshop: "pet",
-};
