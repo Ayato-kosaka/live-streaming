@@ -18,7 +18,7 @@
  * | wear | 740×360 | 着せ替えの品の1段目が画面の内に見え、マスが指で押せる大きさで、札の字が切れない |
  * | quiz | 740×360・360×640 | クイズの選択肢が、開いたときに3つ以上見える |
  * | post | 844×390・640×360・390×844 | 旅の荷物の札で、写真と題が「持ち物に入れた」のまわりの地の色に隠れない（2026-12-23。題の下半分が欠けていた） |
- * | plots | 390×664 | 名所の板を開いたとき、同時に進む4軒の名前と進みの帯が全部見える（前は2軒で画面が埋まった。#426） |
+ * | plots | 390×664 | 名所の板を開いたとき、同時に進む4軒の名前と進みの帯が全部見える（前は2軒で画面が埋まった。#435） |
  * | daily | 390×844 | デイリー依頼の5件が、材料の足りない依頼が交じっても全部見える（VU-28） |
  */
 
@@ -28,6 +28,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { loader } from "./tsload.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const V4 = join(SITE, "components", "game", "v4");
@@ -69,37 +70,6 @@ const CONTROLS = [
   ["quiz", "quiz", "eatery", "@media (max-height: 480px) and (min-width: 560px) {\n  .ea4-play", "@media (max-height: 1px) {\n  .ea4-play"],
   ["post", "post", "place", "  .st4-got > :not(.u4-btn) + .u4-btn { margin-top: 12px; }\n", "  .st4-got > .u4-btn.u4-btn { margin-top: 4px !important; }\n"],
 ];
-
-/** `@/` と相対の道を引いて、TS を CommonJS に落として読む。css は読まない。`swap` は差し替える字（ファイル → 字） */
-function loader(swap) {
-  const cache = new Map();
-  const find = (base) => ["", ".tsx", ".ts", "/index.tsx", "/index.ts"].map((x) => base + x).find((p) => existsSync(p) && /\.(tsx?|json)$/.test(p));
-  const load = (file) => {
-    if (cache.has(file)) return cache.get(file).exports;
-    const mod = { exports: {} };
-    cache.set(file, mod);
-    const src = swap.get(file) ?? readFileSync(file, "utf8");
-    if (file.endsWith(".json")) return (mod.exports = JSON.parse(src));
-    const out = ts.transpileModule(src, {
-      fileName: file,
-      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
-    }).outputText;
-    const r = (id) => {
-      if (id.endsWith(".css")) return {};
-      /* 全画面の枠は `document.body` へ出す。ここでは、その場に描く */
-      if (id === "react-dom") return { createPortal: (n) => n };
-      if (!id.startsWith("@/") && !id.startsWith(".")) return req(id);
-      const f = find(id.startsWith("@/") ? join(SITE, id.slice(2)) : join(dirname(file), id));
-      if (!f) throw new Error(`${id} が見つからない（${file}）`);
-      return load(f);
-    };
-    new Function("require", "module", "exports", out)(r, mod, mod.exports);
-    return mod.exports;
-  };
-  return load;
-}
-
-
 
 const h = React.createElement;
 const PIC = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'/%3E";

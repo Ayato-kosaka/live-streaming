@@ -94,7 +94,8 @@
 
 /* スタミナが足りない人への2つの道 */
 .pl4-tired { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
-.pl4-tired > .u4-btn { flex: 1 1 9em; min-width: 0; }
+/* 料理の名前が長いときは、2つのボタンを縦に並べる（横に並べると名前が語の途中で折れた） */
+.pl4-tired > .u4-btn { flex: 1 1 auto; min-width: 0; max-width: 100%; word-break: keep-all; }
 
 /* まだ選べないもの */
 .pl4-lock { position: absolute; top: 4px; right: 4px; }

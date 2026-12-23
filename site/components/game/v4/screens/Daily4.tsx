@@ -24,7 +24,6 @@ import type { SendStep4 } from "../open4";
 import type { View4 } from "../api4";
 import { FullScreen4 } from "../ui/panel";
 import { Done4, Meter4 } from "../ui/state";
-import { wrapAsk4 } from "../ui/ItemCell4";
 import { Ph4 } from "../ui/phrase4";
 import { Target4 } from "../ui/Target4";
 import { MenuIcon4 } from "../Menu4";
@@ -71,7 +70,7 @@ export default function Daily4({ view, onBack, opened, onRoute }: { view: View4;
                 <span className="dl5-art">{look.key ? <Target4 k={look.key} size={40} /> : <img src={look.art} alt="" width={40} height={40} draggable={false} />}</span>
                 <b className="dl5-what">
                   <span>
-                    {wrapAsk4(look.what)}
+                    <Ph4 t={look.what} />
                     {/* 材料が足りない依頼は、何がいくつ足りないかを言い、行き方もその材料の所へ引く（台所で「足りません」と止めない） */}
                     {go?.lack ? (
                       <small className="dl5-lack" data-lack={go.lack.food}>

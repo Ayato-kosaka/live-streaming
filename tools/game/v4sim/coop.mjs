@@ -69,15 +69,18 @@ export function build(k, log, crowd) {
     ({ kind, by, have: 0, list: v(k, "K-60").projects.filter((p) => p.kind === kind) }));
   rows.forEach(goal);
   for (const e of log) {
+    /* 順は実装のまとめ（`step4`）と同じ: 遊びを足す → 人が減っていれば残りを軽くする → 届いたものを開く。先に軽くすると、その1回の分だけ
+       量がずれて、開く日が1回早くなっていた（2026-12-23） */
+    for (const f of rows) if (f.by === e.k) f.have += e.w;
+    for (const w of on) w.n += e.w * q.unit[e.k] * (hot(w.m, e) ? q.like : 1);
     const now = at(e.t);
     if (now < n) {
-      for (const f of rows) f.need = f.have + Math.max(0, f.need - f.have) * now / n;
-      for (const w of on) w.need = w.n + Math.ceil((w.need - w.n) * now / n - 1e-6);
+      const ease = (have, need) => have + Math.ceil(Math.max(0, need - have) * now / n - 1e-6);
+      for (const f of rows) f.need = ease(f.have, f.need);
+      for (const w of on) w.need = ease(w.n, w.need);
     }
     n = now;
     for (const f of rows) {
-      if (f.by !== e.k) continue;
-      f.have += e.w;
       while (f.list.length && f.have >= f.need) {
         const p = f.list.shift();
         f.have -= f.need;
@@ -85,7 +88,6 @@ export function build(k, log, crowd) {
         facilities.push({ id: p.id, kind: f.kind, at: e.t });
       }
     }
-    for (const w of on) w.n += e.w * q.unit[e.k] * (hot(w.m, e) ? q.like : 1);
     for (;;) {
       const i = on.findIndex((w) => w.n >= w.need);
       if (i < 0) break;

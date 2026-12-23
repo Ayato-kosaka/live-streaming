@@ -222,13 +222,13 @@ const breaks = {
     why: "キャラクターの書類の道をそのまま返す",
     patches: {
       "game/v4/engine": [["        card: c.card === true,", "        card: c.card,"]],
-      "game/v4/serve": [["ads: adsOn4(route), card: !!job.card };", "ads: adsOn4(route), card: job.card };"]],
+      "game/v4/serve": [["ads: adsOn4(route), card: !!job.card,", "ads: adsOn4(route), card: job.card,"]],
     },
     red: [checks[1].name],
   },
   cardoff: {
     why: "口が渡したキャラクターの書類の道を、くらしに写さない",
-    patches: {"game/v4/serve": [["ads: adsOn4(route), card: !!job.card };", "ads: adsOn4(route) };"]]},
+    patches: {"game/v4/serve": [["ads: adsOn4(route), card: !!job.card,", "ads: adsOn4(route),"]]},
     red: [checks[1].name],
   },
 };

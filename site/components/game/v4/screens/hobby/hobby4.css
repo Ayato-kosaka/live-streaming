@@ -267,7 +267,7 @@
 .hb5-plot-main { display: grid; flex: 1; gap: 3px; min-width: 0; }
 .hb5-plot-main > b { font-size: 16px; font-weight: 900; line-height: 1.3; word-break: keep-all; }
 .hb5-plot-main > .u4-meter { width: 100%; }
-.hb5-best { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 14px; font-weight: 700; line-height: 1.3; }
+.hb5-best { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 14px; font-weight: 700; line-height: 1.3; word-break: keep-all; }
 .hb5-best.is-on { color: var(--u4-done-ink); font-weight: 800; }
 .hb5-plot-more { flex: none; color: var(--u4-head); transition: transform 0.15s; }
 .hb5-plots > .is-open .hb5-plot-more { transform: rotate(180deg); }

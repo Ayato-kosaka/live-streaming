@@ -473,16 +473,26 @@ add("CO-5 段を越えると、コンロ（K-70: 1→2→4→6台）・同時処
   return true;
 });
 
-add("CO-6 試算と同じ遊び（時刻・種類・対象）を実装のまとめに流すと、名所も施設も、開く日が試算と同じになる（5人・1人・200人・途中で20人から3人に減る島。42日ぶん。K-59・K-60・K-85・超えた分の持ち越し。数値の仕様 BAL-32・BAL-33・BAL-43 の値が、そのまま実装の値になる）", (env) => {
+add("CO-6 試算と同じ遊び（時刻・種類・対象）を実装のまとめに流すと、名所も施設も、開く日が試算と同じになる（5人・1人・7人・30人・200人・途中で20人から3人に減る島。42日ぶん。K-59・K-60・K-85・超えた分の持ち越し。数値の仕様 BAL-32・BAL-33・BAL-43 の値が、そのまま実装の値になる）", (env) => {
   const ids = idMap(env);
   const c = sim();
-  for (const name of ["small", "solo", "large", "fade"]) {
-    const isle = c.isle(name);
+  for (const name of ["small", "solo", "seven", "thirty", "large", "fade"]) {
+    const half = c.isle(name);
+    /* 試算の1回の重みは「人数 ÷ 種の数（2）」で半端が出る。本物の数えは整数なので、人数と重みを2倍にそろえてから比べる（量は人数に
+       比例する。半端のままだと、人が減った島の残りの切り上げが、実装とだけ1回ずれる。2026-12-23） */
+    const log = half.log.map((e) => ({...e, w: e.w * 2}));
+    need(env.K["K-59"].alpha === 1 && log.every((e) => Number.isInteger(e.w)), `${name}: 重みが整数にそろわない`);
+    const crowd = (t) => half.crowd(t) * 2;
+    const isle = {...COOP.build(c.k, log, crowd), log, crowd};
     const want = COOP.daysOf(c.k, isle);
+    const moved = Object.entries(COOP.daysOf(c.k, half)).filter(([id, day]) => day !== want[id] && !(Math.abs(day - want[id]) < 0.05));
+    need(!moved.length, `${name}: 2倍にそろえると、試算の日が動く（${moved.map(([id]) => id)}）`);
     const got = implDays(env, isle);
     let hit = 0;
     for (const [id, day] of Object.entries(want)) {
-      const mine = got[ids.get(id)] ?? Infinity;
+      /* `名所N` は N 軒目に建った名所。効く遊びの偏りで、置いた順と建つ順は入れ替わる（2026-12-23）ので、試算の側の建った名所で引く */
+      const nth = /^名所(\d+)$/.exec(id);
+      const mine = got[nth ? isle.marks[Number(nth[1]) - 1]?.id : ids.get(id)] ?? Infinity;
       need(day === mine || Math.abs(day - mine) < 1e-6, `${name} の ${id}: 実装 ${mine.toFixed(3)}日・試算 ${day.toFixed(3)}日`);
       if (Number.isFinite(day)) hit += 1;
     }

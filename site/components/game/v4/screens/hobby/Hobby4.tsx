@@ -22,7 +22,8 @@ import { MenuIcon4, lockLine4 } from "../../Menu4";
 import type { HobbyScreenProps4, HobbyTab4 } from "../../slot4";
 import { useOpened } from "../../useOpened";
 import { FullScreen4, Tabs4 } from "../../ui/panel";
-import { wrapAsk4, wrapName4 } from "../../ui/ItemCell4";
+import { wrapName4 } from "../../ui/ItemCell4";
+import { Ph4 } from "../../ui/phrase4";
 import { Done4, Meter4, Stars4 } from "../../ui/state";
 import { Target4 } from "../../ui/Target4";
 import { Mark4 } from "../place/Marks4";
@@ -256,7 +257,9 @@ function Needs({ list }: { list: readonly Need4[] }) {
       {list.map((x) => (
         <li key={x.key} className={x.can ? "is-on" : undefined} data-can={x.can ? 1 : 0}>
           <Target4 k={x.key} size={30} />
-          <span>{wrapAsk4(x.say)}</span>
+          <span>
+            <Ph4 t={x.say} />
+          </span>
         </li>
       ))}
     </ul>
@@ -285,7 +288,9 @@ function Plots({ plots, asks }: { plots: readonly Plot4[]; asks: HobbyView4["ask
                 {best && !open ? (
                   <span className={best.can ? "hb5-best is-on" : "hb5-best"} data-can={best.can ? 1 : 0}>
                     <Target4 k={best.key} size={22} />
-                    {best.say}
+                    <span>
+                      <Ph4 t={best.say} />
+                    </span>
                   </span>
                 ) : null}
               </span>

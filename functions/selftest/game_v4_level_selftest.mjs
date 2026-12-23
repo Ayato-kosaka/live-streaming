@@ -1181,7 +1181,8 @@ const breaks = {
   "lv-entry": {why: "数える行動のたびに島民経験値を足す（入口を増やす）",
     patches: B("game/v4/engine", "(0, level_1.noteEvent)(s, d.ev);",
       "(0, level_1.noteEvent)(s, d.ev); (0, level_1.gainResident)(s, 1);"),
-    red: ["LV-3", "IQ-1", "IQ-3", "DL-5", "UN-5", "IQ-6"]},
+    /* UN-5（開く日）は、名指しのデイリーで1日に数える行動が減り、1つずつ足しても日をまたがなくなったので外した（2026-12-23） */
+    red: ["LV-3", "IQ-1", "IQ-3", "DL-5", "IQ-6"]},
   "un-order": {why: "選ぶ段で残りも開く",
     patches: B("game/v4/level", "if (c && lv >= u.remaining)", "if (c && lv >= u.choice)"),
     red: ["UN-1", "IQ-4", "UN-5"]},

@@ -28,7 +28,7 @@ import { Help4 } from "../../Help4";
 import { BOUGHT_WORD } from "../../story/bought";
 import { askText4 } from "../../name4";
 import type { NeedRows } from "../../story/hint";
-import { wrapAsk4 } from "../../ui/ItemCell4";
+import { Ph4 } from "../../ui/phrase4";
 import { dishInBag4 } from "../table4";
 import { foodPic4 } from "../../pics";
 import type { Help4Id } from "../../help4";
@@ -78,7 +78,9 @@ export function Tired4({ view, cost, onRoute, onEat }: Pick<PlaceProps4, "view" 
       <span className="pl4-tired">
         {eat && onEat ? (
           <button type="button" className="u4-btn" onClick={onEat}>
-            {wrapAsk4(eat)}
+            <span>
+              <Ph4 t={eat} />
+            </span>
           </button>
         ) : null}
         {onRoute ? (

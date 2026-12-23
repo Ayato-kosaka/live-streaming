@@ -345,6 +345,17 @@ async function run(src) {
         s.reach = true;
         const m2 = await api.me();
         ok("lost", m2.settled?.length === 1 && m2.settled[0].got === null && !(await api.me()).settled?.length, "届いていなかったことを、1度だけ知らせない");
+        /* 画面だけ先に配られた数分: 済んだかを答えない前の口（`landed` が無い）には、「買えていなかった」と言わない。口がそろえば、済んでいたと言う */
+        who = "u3";
+        s.asks = false;
+        s.lose = true;
+        await api.act(buy);
+        s.lose = false;
+        const paid = s.coins;
+        ok("lost", !(await api.me()).settled?.length, "前の口の答えで、済んだ買い物を「買えていなかった」と言う");
+        s.asks = true;
+        ok("lost", (await api.me()).settled?.[0]?.got?.bought === "m:flour" && s.coins === paid, "口がそろったあとに、済んでいた買い物を言わない");
+        who = "u1";
         /* ほかの人の番号を送らない・コンロの操作は控えない */
         s.lose = true;
         await api.act(buy);

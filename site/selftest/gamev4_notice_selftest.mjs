@@ -205,7 +205,8 @@ const BREAKS = {
   nowhy: ["口の理由の字を1つ落とす", "why", "reply", '  jewels: "ジュエルが足りません。",\n', ""],
   stovefall: ["終わった1回を、施設の共通の字でコンロと言う（直す前）", "act", "place", 'const WHY_PLACE: Record<string, string> = {', 'const WHY_PLACE: Record<string, string> = {\n  "no-play": "そのコンロは空いています。",'],
   dough: ["待つ手順の断りを、いつも同じ字にする（直す前）", "wait", "aim", "const line = waitingLine(scriptOf(st.step, \"wait\")?.label);", 'const line = STORY_WHY["not-yet"];'],
-  longfold: ["「・」でつないだ2つを、1つの語にする（直す前）", "fold", "phrase", "[^\\s、。・]{1,6}", "[^\\s、。]{1,6}"],
+  /* 「・」を語に含めても、いまは長い塊を分ける段が「・」のあとで切るので、対照は「1語に固める」の段そのものを外す（2026-12-23） */
+  longfold: ["決まった言葉（島民経験値 +40）を、1つに固めない（直す前）", "fold", "phrase", "for (let i = from + 1; i < from + m[0].length; i++) cuts.delete(i);", ""],
   twice: ["台所でも、もらった材料の数を言う（直す前）", "once", "kitchen", "      notice({ text: say.text,", "      notice({ text: `${say.who} +${1}` });\n      notice({ text: say.text,"],
 };
 async function run(s) {
