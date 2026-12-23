@@ -404,7 +404,7 @@ export const STATES = [
       const rich = await FIG_STATES.find((s) => s.id === "rich").patch(doc, now);
       const { QUIZ_DISHES4 } = await import(pathToFileURL(fromRoot("functions/src/game/v4/quiz.gen.ts")).href);
       const t = now - 86_400_000;
-      const last = QUIZ_DISHES4.filter((d) => d.city !== "tirana").at(-1).id;
+      const last = QUIZ_DISHES4.filter((d) => d.city !== "ティラナ").at(-1).id;
       const done = { ...rich.story?.done, ...Object.fromEntries(QUIZ_DISHES4.map((d) => [`dish:${d.id}`, d.id === last ? now - 60_000 : t])) };
       const dex = { ...rich.dex, ...Object.fromEntries(QUIZ_DISHES4.map((d) => [`o:${d.id}`, t])) };
       delete dex[`o:${last}`];
