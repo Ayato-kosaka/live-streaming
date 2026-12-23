@@ -13,7 +13,9 @@
  */
 
 import type { ComponentType } from "react";
+import type { ShelfHook } from "@/components/me/Wardrobe";
 import GameWear from "@/components/wardrobe/GameWear";
+import type { SelfRead } from "@/components/wardrobe/self";
 import type { Body4, Hobby4, Res4, View4 } from "./api4";
 import type { DistrictId4, Place4 } from "./district";
 import type { Mode } from "../scene";
@@ -98,10 +100,12 @@ export type WearScreenProps4 = {
   api: { me: () => Promise<Res4>; act: (body: Body4) => Promise<Res4> };
   close: () => void;
   /**
-   * 島を歩く姿（キャラクターの id。あやとの姿なら null）。着せ替えの対象は、この値と同じものにする
+   * 自分の姿の読み（島を歩く姿を決めた値）。着せ替えの対象は、この値と同じものにする
    * （歩いているのは自分のキャラクターなのに、着せ替えがあやとの姿、を起こさない。`components/wardrobe/self.ts`）
    */
-  self?: string | null;
+  self: SelfRead;
+  /** 歩く姿を決めたのと同じ、キャラクターの棚。撮影の台は null */
+  shelf: ShelfHook | null;
 };
 
 /*

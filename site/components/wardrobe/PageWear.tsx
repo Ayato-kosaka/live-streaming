@@ -14,6 +14,7 @@ import { holdBack } from "@/components/game/backStack";
 import { pausedFor } from "@/components/game/pause";
 import { realApi4, type Body4, type Res4, type View4 } from "@/components/game/v4/api4";
 import type { ShelfHook } from "@/components/me/Wardrobe";
+import { useSelf } from "./useSelf";
 import WearPanel, { type WearGame } from "./WearPanel";
 
 /**
@@ -55,9 +56,10 @@ function useWearGame(on: boolean) {
   return { view, game, act, load };
 }
 
-export default function PageWear({ shelf, onClose }: { shelf: ShelfHook | null; onClose: () => void }) {
+export default function PageWear({ shelf, onClose }: { shelf: ShelfHook; onClose: () => void }) {
   const { user, me, owner } = useAuth();
   const g = useWearGame(!!user && !pausedFor(owner === "yes"));
+  const self = useSelf(shelf);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   /* 端末の戻る・Esc で閉じる。ページを送らない */
@@ -86,6 +88,7 @@ export default function PageWear({ shelf, onClose }: { shelf: ShelfHook | null; 
       name={me?.nickname || user?.name || null}
       onClose={onClose}
       onRetry={() => void g.load()}
+      self={self}
     />
   );
 }

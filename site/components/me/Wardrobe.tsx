@@ -64,6 +64,8 @@ const SAY = {
 };
 
 export type ShelfHook = {
+  /** 読みに行っているか（`useMyShelf` の引数。false のあいだの `wait` は、待っても替わらない） */
+  on: boolean;
   s: MyShelf;
   /** 着替えている最中の1枚。**このあいだは、どれも押せない** */
   busy: string | null;
@@ -79,13 +81,17 @@ export type ShelfHook = {
  * @param on 読みに行ってよいか（ログインしてチャンネルを結んでいるとき）
  */
 export function useMyShelf(on: boolean): ShelfHook {
-  const { token } = useAuth();
+  const { token, user, me, reloadMe } = useAuth();
+  const uid = user?.uid ?? null;
+  const channelId = me?.channelId;
   const [s, setS] = useState<MyShelf>({ st: "wait" });
   const [busy, setBusy] = useState<string | null>(null);
   const [say, setSay] = useState("");
   /** 二重押しの関所。state は描き直すまで古いので、同じ瞬間の2回目はこちらで止める */
   const going = useRef(false);
   const alive = useRef(true);
+  /** 何回目の読みか。**あとから出した読みだけを映す**（人が替わる前の答えを、次の人の棚にしない） */
+  const turn = useRef(0);
 
   useEffect(() => {
     alive.current = true;
@@ -95,27 +101,41 @@ export function useMyShelf(on: boolean): ShelfHook {
   }, []);
 
   const load = useCallback(async () => {
+    const mine = ++turn.current;
+    const now = () => alive.current && turn.current === mine;
     try {
       const t = await token();
       if (!t) {
-        if (alive.current) setS({ st: "down" });
+        if (now()) setS({ st: "down" });
         return;
       }
       const r = await withRead(getMyWardrobe(t));
-      if (!alive.current) return;
+      if (!now()) return;
       setS(
         r.character
           ? { st: "ok", who: r.character.id, w: { wearing: r.wearing, outfits: r.outfits ?? [] } }
           : { st: "none" },
       );
     } catch {
-      if (alive.current) setS({ st: "down" });
+      if (now()) setS({ st: "down" });
     }
   }, [token]);
 
+  /* 読むのは、人が替わったときと読んでよくなったとき。前の人の棚は残さない */
   useEffect(() => {
+    turn.current++;
+    setS({ st: "wait" });
     if (on) void load();
-  }, [on, load]);
+  }, [on, uid, load]);
+
+  /* チャンネルを結んだ。**結ぶ前の「居ない」「読めない」だけを読み直す**（読めている棚は読み直さない） */
+  const st = useRef(s.st);
+  st.current = s.st;
+  useEffect(() => {
+    if (!on || !channelId || (st.current !== "none" && st.current !== "down")) return;
+    setS({ st: "wait" });
+    void load();
+  }, [on, channelId, load]);
 
   const wear = useCallback(
     async (outfit: string) => {
@@ -145,8 +165,12 @@ export function useMyShelf(on: boolean): ShelfHook {
   );
 
   const reload = useCallback(() => {
-    if (on) void load();
-  }, [on, load]);
+    /* 自分をまだ読めていなければ、そこから（棚は結んだチャンネルが分かってから読む面がある） */
+    if (!me) reloadMe();
+    if (!on) return;
+    setS((was) => (was.st === "down" ? { st: "wait" } : was));
+    void load();
+  }, [on, load, me, reloadMe]);
 
-  return { s, busy, say, wear, reload };
+  return { on, s, busy, say, wear, reload };
 }

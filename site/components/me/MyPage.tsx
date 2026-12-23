@@ -14,6 +14,8 @@ import IslandMe from "@/components/live/IslandMe";
 import MeHero from "./MeHero";
 import { outfitPic, useMyShelf, wornOutfit } from "./Wardrobe";
 import WearDoor from "@/components/wardrobe/WearDoor";
+import { useSelf } from "@/components/wardrobe/useSelf";
+import { charImg } from "@/lib/charImg";
 import { heldOf, wearOf } from "@/lib/held";
 import MyStuff, { type Bag } from "./MyStuff";
 import ReadAgain, { WaitingPanel } from "./ReadAgain";
@@ -57,6 +59,7 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
   /* 着せ替えの棚。**チャンネルを結んだ人だけ読みに行く**（結んでいなければ口は必ず
      `character: null` を返すので、1本ぶん無駄に引かない）。結び終わったら読みに行く。 */
   const shelf = useMyShelf(!!user && !!me?.channelId);
+  const self = useSelf(shelf);
 
   const load = useCallback(async () => {
     const t = await token();
@@ -149,7 +152,7 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
         name={me?.nickname || user.name}
         face={face}
         channelId={me?.channelId}
-        wear={wornSrc && shelf.s.st === "ok" ? { id: shelf.s.who, src: wornSrc } : undefined}
+        wear={wornSrc && shelf.s.st === "ok" ? { id: shelf.s.who, src: wornSrc } : self.st === "ok" ? { id: self.id, src: charImg(self.id, 256) } : undefined}
         /* 棚が読めていれば、持つ料理もそこから（島の便りより新しい）。前の口は欄を返さない */
         held={shelf.s.st === "ok" && shelf.s.w.wearing.dish !== undefined ? heldOf(shelf.s.w.wearing.dish) : undefined}
         /* Ver.4 の着せ替えを写した人は、その品（図鑑から選んだ料理・珍品・写真）。アラートと同じ `wearOf` で決める
@@ -187,7 +190,7 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
       {/* 着せ替えの入口。押すと、島のくらしと同じ着せ替えの板が開く（VU-34。`components/wardrobe/`）。
           出すのは、キャラクターを持つ人と、島のくらしを開いているときのログインした人（`WearDoor.tsx`）。
           じぶんのものより上に置くのは、着替えた絵が立ち位置の1枚に写るのを、同じ画面の中で見られるようにするため。 */}
-      <WearDoor shelf={shelf} at="me" />
+      <WearDoor shelf={shelf} self={self} at="me" />
 
       <MyStuff
         stickies={stickies}

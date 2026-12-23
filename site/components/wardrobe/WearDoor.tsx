@@ -15,8 +15,10 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { AYATO_SRC } from "@/lib/ayatoArt";
 import { useAuth } from "@/lib/auth";
+import { charImg } from "@/lib/charImg";
 import { pausedFor } from "@/components/game/pause";
 import { outfitPic, type ShelfHook } from "@/components/me/Wardrobe";
+import type { SelfRead } from "./self";
 import "./wardrobe.css";
 
 const PageWear = lazy(() => import("./PageWear"));
@@ -40,13 +42,17 @@ function useGameOpen(): boolean {
   return open;
 }
 
-export default function WearDoor({ shelf, at }: { shelf: ShelfHook; at: "me" | "tip" }) {
+/**
+ * @param self 自分の姿（`useSelf`）。`/me` だけが渡す。棚が空の人・名簿でだけ結ばれた人にも、自分の絵の札を出す。
+ *   `/tip` は棚に絵が在る人だけに出すので要らない（住人の名簿を応援所の束に入れない）
+ */
+export default function WearDoor({ shelf, self, at }: { shelf: ShelfHook; self?: SelfRead; at: "me" | "tip" }) {
   const [open, setOpen] = useState(false);
   const gameOpen = useGameOpen();
   const look = hasLook(shelf);
-  const show = at === "tip" ? look : look || gameOpen;
+  const show = at === "tip" ? look : look || self?.st === "ok" || gameOpen;
   if (!show) return null;
-  const pic = wornPic(shelf, at === "tip" ? 128 : 256) ?? AYATO_SRC;
+  const pic = wornPic(shelf, at === "tip" ? 128 : 256) ?? (self?.st === "ok" ? charImg(self.id, 256) : AYATO_SRC);
   return (
     <>
       {at === "tip" ? (

@@ -60,7 +60,6 @@ import { PLACES } from "@/components/island/layout";
 import { rosterOf } from "@/components/island/roster";
 import { MATERIALS, PETS, PLOTS, isPlaced, plotOrder, type IslandState, type MaterialId } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
-import { RESIDENTS } from "@/content/residents";
 import { charImg } from "@/lib/charImg";
 import { realApi } from "../api";
 import { liteLevel, markRunning, watchLost } from "../guard";
@@ -93,7 +92,10 @@ import type { StoryHostFace4 } from "./story/Layer4";
 import { aimOf, bandStep, isleOrder, storyAsks } from "./story/aim";
 import { closeAfter, eatFull, hudAim, menuAim, nearestGatherAt, needFoods, petLead, reachable, shortNow, tripAim, tripLead, veilAim, veilLead, wearStart, withLack } from "./story/now";
 import { cookOf4 } from "./screens/place/useStoves4";
+import { useMyShelf } from "@/components/me/Wardrobe";
 import { holdsOf } from "@/components/wardrobe/model";
+import type { SelfRead } from "@/components/wardrobe/self";
+import { useSelf } from "@/components/wardrobe/useSelf";
 import { WORLD_BOARDS4 } from "./story/tips";
 import { hudVars4 } from "./hud4";
 import Hud4 from "./screens/Hud4";
@@ -153,6 +155,8 @@ const WEAR_OK = { pet: (id: string) => PETS.some((p) => p.id === id), dish: (slu
 
 /** 撮影の台（`?v4mock=1`）で、見本の歩く人のうち2人に連れさせるペット（ほかの人の画面のペット。V-A03-1） */
 const MOCK_PETS4 = mockWalk.petsOf(PETS, new Date());
+/** 撮影の台で遊ぶ人の姿（キャラクターの居ない人。あやとの姿で歩く） */
+const MOCK_SELF4: SelfRead = { st: "none", why: "character" };
 
 /** Ver.4 に無い遊びの建物（決めるボタンの的にしない。撤去は #1776） */
 const DROP = ["farm", "errand", "vet", "coop"] as const;
@@ -597,24 +601,14 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     up.current.onGuide(null);
   }, []);
 
-  /* 姿: 描いたキャラクターを持つ人は、その姿で歩く（いまの版の層と同じ引き方。口で引けなければ住人の名簿をチャンネルで）。
-     持たない人・ログインしていない人・撮影の台は、あやとの決まった姿 */
-  const [charId, setCharId] = useState<string | null>(null);
+  /* 姿: 描いたキャラクターを持つ人は、その姿で歩く（口で引けなければ住人の名簿をチャンネルで。`wardrobe/self.ts`）。
+     持たない人・ログインしていない人・撮影の台は、あやとの決まった姿。**名簿はチャンネルが分かったときに引き直す**
+     （前は人が替わったときに1回だけで、開き直した人はチャンネルが分かる前に引き終えて、あやとの姿のまま歩いた） */
   const uid = mock ? null : (auth.user?.uid ?? null);
-  useEffect(() => {
-    if (!uid) return setCharId(null);
-    let alive = true;
-    void realApi(auth.token)
-      .character()
-      .then((id) => {
-        const known = auth.user?.channelId ? RESIDENTS.find((r) => r.channel === auth.user?.channelId)?.icon : undefined;
-        if (alive) setCharId(id ?? known ?? null);
-      });
-    return () => {
-      alive = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- 引き直すのは人が替わったときだけ
-  }, [uid]);
+  const shelf = useMyShelf(!!uid);
+  const selfRead = useSelf(shelf);
+  const self = mock ? MOCK_SELF4 : selfRead;
+  const charId = self.st === "ok" ? self.id : null;
   const look: Look = useMemo(() => (charId ? { kind: "char", id: charId } : { kind: "ayato" }), [charId]);
   useEffect(() => {
     scene.current?.setLook(figureOf(look));
@@ -1326,7 +1320,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "wear":
         return WearScreen4 ? (
           <Guard name="着せ替え" reset={v}>
-            <WearScreen4 view={v} item={wearItem ?? wearFirst} busy={busy} api={boardApi} close={closeSheet} self={charId} />
+            <WearScreen4 view={v} item={wearItem ?? wearFirst} busy={busy} api={boardApi} close={closeSheet} self={self} shelf={mock ? null : shelf} />
           </Guard>
         ) : null;
       case "store":
@@ -1428,7 +1422,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       ? view
         ? boardOf(boardId, view)
         : boardId === "wear" && WearScreen4
-          ? <WearScreen4 view={null} item={null} busy={busy} api={boardApi} close={closeSheet} self={charId} />
+          ? <WearScreen4 view={null} item={null} busy={busy} api={boardApi} close={closeSheet} self={self} shelf={mock ? null : shelf} />
           : <Route4 view={null} onClose={closeSheet} onGo={goRoute} />
       : null;
 
