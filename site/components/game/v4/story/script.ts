@@ -1445,7 +1445,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "hJ6vFAGX3rI", at: 2550, photo: "/game/story/memory-dish-banitsa-2.webp",
     links: [{ label: "旅の記事", href: "/travel/bulgaria/sofia/banitsa" }],
   } },
-  "reward:dish:banitsa": { kind: "reward", act: "料理をソフィアとブカレストの通りに出す", recipe: "バニツァ" },
+  "reward:dish:banitsa": { kind: "reward", act: "ソフィアとブカレストの通りに出す", recipe: "バニツァ" },
   /* dish:musaka（ムサカ） */
   "talk:nextlevel.dish:musaka.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "ソフィアの女性市場の食堂は、料理を100gずつ量って売ってくれるんだ" },
@@ -1458,7 +1458,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "aGOz5otlEs8", at: 6570, photo: "/game/story/memory-dish-musaka-2.webp",
     links: [{ label: "街の案内「ソフィア」", href: "/travel/bulgaria/sofia" }],
   } },
-  "reward:dish:musaka": { kind: "reward", act: "料理をソフィアとブカレストの通りに出す", recipe: "ムサカ" },
+  "reward:dish:musaka": { kind: "reward", act: "ソフィアとブカレストの通りに出す", recipe: "ムサカ" },
   /* dish:mekitsa（メキツァ（揚げパン）） */
   "talk:nextlevel.dish:mekitsa.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "メキツァは、ブルガリアの揚げパンだよ" },
@@ -1471,7 +1471,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "KjB_aBsTIf0", at: 2730, photo: "/game/story/memory-dish-mekitsa-2.webp",
     links: [{ label: "旅の記事", href: "/travel/bulgaria/sofia/mekitsa" }],
   } },
-  "reward:dish:mekitsa": { kind: "reward", act: "料理をソフィアとブカレストの通りに出す", recipe: "メキツァ（揚げパン）" },
+  "reward:dish:mekitsa": { kind: "reward", act: "ソフィアとブカレストの通りに出す", recipe: "メキツァ（揚げパン）" },
   /* dish:sarmale（サルマーレ） */
   "talk:nextlevel.dish:sarmale.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "チャンネル登録2000人のお祝いに、あやとはブカレストでサルマーレを食べたんだ。フレッドも一緒だったんだって" },
@@ -1484,7 +1484,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "NecEObN9ZA0", at: 4560, photo: "/game/story/memory-dish-sarmale-2.webp",
     links: [{ label: "旅の記事", href: "/travel/romania/bucharest/sarmale" }],
   } },
-  "reward:dish:sarmale": { kind: "reward", act: "料理をソフィアとブカレストの通りに出す", recipe: "サルマーレ" },
+  "reward:dish:sarmale": { kind: "reward", act: "ソフィアとブカレストの通りに出す", recipe: "サルマーレ" },
   /* dish:papanasi（パパナシ（揚げドーナツ）） */
   "talk:nextlevel.dish:papanasi.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "ルーマニアの最後の日、あやとは雪のブカレストを歩いて、パパナシを食べに行ったんだ" },
@@ -1497,7 +1497,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "1wQXy-RaWN4", at: 3480, photo: "/game/story/memory-dish-papanasi-2.webp",
     links: [{ label: "旅の記事", href: "/travel/romania/bucharest/papanasi" }],
   } },
-  "reward:dish:papanasi": { kind: "reward", act: "料理をソフィアとブカレストの通りに出す", recipe: "パパナシ（揚げドーナツ）" },
+  "reward:dish:papanasi": { kind: "reward", act: "ソフィアとブカレストの通りに出す", recipe: "パパナシ（揚げドーナツ）" },
 };
 
 /**
