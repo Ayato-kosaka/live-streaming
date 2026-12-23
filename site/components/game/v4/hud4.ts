@@ -92,20 +92,6 @@ export function hudVars4(): Record<string, string> {
 }
 
 /**
- * 左上の帯の箱（物語の層がそのまま `style` に渡せる形）。高さは最小 48px、幅は右上のボタンの列の手前まで。
- * @return style
- */
-export function bandBox4(): { position: "absolute"; left: string; top: string; minHeight: number; maxWidth: string } {
-  return {
-    position: "absolute",
-    left: `calc(${HUD4.band.left}px + env(safe-area-inset-left))`,
-    top: `calc(${HUD4.band.top}px + env(safe-area-inset-top))`,
-    minHeight: HUD4.band.height,
-    maxWidth: `calc(100% - ${HUD4.band.left + HUD4.band.right}px)`,
-  };
-}
-
-/**
  * 右上のボタンの縦の位置。
  * @param id ボタン
  * @return 上からの px
