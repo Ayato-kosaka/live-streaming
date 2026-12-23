@@ -499,7 +499,7 @@ export default function Layer4(host: StoryHostFace4) {
   const readKey = read && story?.open.some((x) => stepKey(x) === stepKey(read)) ? stepKey(read) : "";
   const reading = !!readKey && !readLate;
   const hereTalk: Here = atAim && aimAt ? { ...here, near: (at) => here.near(at) || (at[0] === aimAt[0] && at[1] === aimAt[1]) } : here;
-  const want0 = !shown && !reading && storyLed && near && board === null ? wantOf(storyLed, hereTalk) : null;
+  const want0 = !shown && storyLed && near && !reading && board === null ? wantOf(storyLed, hereTalk) : null;
   const want = wantOff(storyLed, here, want0) ? null : want0;
   let act: Act | null = null;
   if (want) {

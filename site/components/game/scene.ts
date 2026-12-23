@@ -1956,6 +1956,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     /* 実の方を向いて、かがむ */
     if (Math.hypot(e.x - me.x, e.y - me.y) > 6) face(e.x - me.x, e.y - me.y);
     reach = { id, t: 0, end: null, joy: false };
+    /* 飛ばす実の絵は、答えを待つあいだに読んでおく */
+    if (e.art) void need(e.art, (px) => CATCH_H / px);
     if (f) shaking.set(id, { e, f, t: 0, end: null, hop: false });
   }
   function stepShake(dt: number) {
