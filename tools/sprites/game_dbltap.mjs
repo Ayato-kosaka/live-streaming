@@ -13,6 +13,8 @@ import { pathToFileURL } from "node:url";
 
 /** 入口（遊び場の鍵）と、施設の画面の目印 */
 export const DOORS = ["kitchen", "petshop", "busstop", "store", "market", "recipe", "tower", "seedShed"];
+/** この回で見る入口（`ONLY=kitchen,petshop` で絞る） */
+const ONLY = process.env.ONLY ? process.env.ONLY.split(",") : DOORS;
 /** 2度目を押す時: 1度目から 90 ミリ秒後と、押した点に新しいボタンが見えてから 60 ミリ秒後（いちばん誤って押しやすい） */
 const GAPS = ["90", "new"];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -62,7 +64,7 @@ export async function runDoubleTaps(browser, { G, makeServer, states, origin }) 
         await sleep(200);
       }
     };
-    for (const door of DOORS) {
+    for (const door of ONLY) {
       for (const gap of GAPS) {
         const row = { door, gap, sent: [], why: null };
         rows.push(row);
