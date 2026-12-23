@@ -14,6 +14,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { registerHooks } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -383,12 +384,34 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   ok(T.judgeText({ ...good, quests: [{ stage: "第3話", board: "宿の台所のコンロ", bad: ["いまの数が 3（口は 2）"] }] }).length === 1, "対照: 板の数が合わなければ不合格");
   ok(T.judgeText({ ...good, reached: false }).length === 1, "対照: 目標に届かなければ不合格");
   const tv = T.VIDEOS.filter((v) => v.id.startsWith("text-"));
-  ok(tv.length === Object.keys(T.TEXT_ROUTES).length && tv.length === 10 && T.TEXT_ROUTES.dish && tv.every((v) => v.play) && T.videosFor("").every((v) => !v.id.startsWith("text-")), "字のプレイの10の道（PR の4つと、長い回の名所写真家・名所の待ちと、寄り道の4つ）は通しのプレイとして名指しでだけ回る");
+  ok(tv.length === Object.keys(T.TEXT_ROUTES).length && tv.length === 11 && T.TEXT_ROUTES.dish && tv.every((v) => v.play) && T.videosFor("").every((v) => !v.id.startsWith("text-")), "字のプレイの11の道（PR の4つと、長い回の名所写真家・名所の待ちと、寄り道の4つと、第8話だけの道）は通しのプレイとして名指しでだけ回る");
   /* 長い回のチュートリアルは、本番と同じく名所が1つ建った島から始める（名所が無い島では、撮る手順が名所が建つまで進まない。VS-14） */
   const isle = T.STATES.find((x) => x.id === "isle1");
   ok(!!isle?.seed && ["text-tutorial", "text-tutorial-photo"].every((id) => T.VIDEOS.find((v) => v.id === id)?.states?.[0] === "isle1"), "チュートリアルの2つの道は、名所が1つ建った島（isle1）から始める");
   ok(T.TEXT_ROUTES.tutorial.hobby === "美食家" && T.TEXT_ROUTES["tutorial-photo"].hobby === "名所写真家" && T.TEXT_ROUTES["photo-wait"].waitHint.test("島のみんなで名所を建てています。建つと撮れます"), "長い回の道が、美食家・名所写真家を選び、名所の待ちの補足を合格の印にする");
   ok(!T.TEXT_ROUTES["photo-wait"].waitHint.test("展望の塔でできます"), "対照: 待ちを言わない補足（「展望の塔でできます」）では名所の待ちの道は合格しない");
+  {
+    /* 新しく始めた人の通しの終点は、骨組みのメインの最後の話（話を足したのに、毎晩の通しが前の話で終わると、足した話を誰も通さない） */
+    /* 画面の表は拡張子なしで読み合う（Next の書き方）ので、無ければ `.ts` を足して解く。焼いた JSON は型の印を添える */
+    const hooks = registerHooks({
+      resolve(spec, ctx, next) {
+        const s = spec.startsWith("@/") ? new URL(`../../site/${spec.slice(2)}`, import.meta.url).href : spec;
+        try {
+          const r = next(s, ctx);
+          return r.url.endsWith(".json") ? { ...r, importAttributes: { ...ctx.importAttributes, type: "json" } } : r;
+        } catch (e) {
+          if (/\.(ts|mjs|json)$/.test(s)) throw e;
+          return next(`${s}.ts`, ctx);
+        }
+      },
+    });
+    const { CHAPTER_STEPS } = await import(new URL("../../site/components/game/v4/story/aim.ts", import.meta.url).href);
+    hooks.deregister();
+    const last = `c${Math.max(...Object.keys(CHAPTER_STEPS).filter((x) => x[0] === "c" && x[1] >= "0" && x[1] <= "9").map((x) => parseInt(x.slice(1), 10)))}`;
+    ok(!!last && ["tutorial", "tutorial-photo", `chapter${last?.slice(1)}`].every((r) => T.TEXT_ROUTES[r]?.goal === last), `長い回の2つの道と、最後の話だけの道の終点が、メインの最後の話（${last}）`);
+    const wait = T.STATES.find((x) => x.id === "after7");
+    ok(!!wait?.seed && !!wait?.patch && T.TEXT_ROUTES.chapter8?.daily && T.VIDEOS.find((v) => v.id === "text-chapter8")?.states?.[0] === "after7", "第8話だけの道は、第8話が開くのを待つ帯から始める");
+  }
   ok(T.STATES.some((x) => x.id === "reset" && x.named), "一般公開の戻しのあとの人（reset）で始める");
   const wf = readFileSync(join(root, ".github/workflows/game_tour.yml"), "utf8");
   const job = wf.split(/\n  (?=[a-z-]+:\n)/).find((b) => b.startsWith("text-play:")) ?? "";

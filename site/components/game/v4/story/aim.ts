@@ -9,6 +9,7 @@
  *
  * - 島の画面の遊び場の動き（料理する・売店に入る など）を、物語がふさがないようにする。長く続く手順（品をそろえる・
  *   待つ）と、メニューからも開ける手順（図鑑・着せ替えなど）と、物語の先生の一言は、遊び場の前（`focus` がある所）では借りない
+ * - 趣味を1回やる手順（`play:`。第8話から。VS-27）も送らない（口が行動から読む）
  * - **画面を開く手順（`open:`）は層から送らない**（板が開いたときに板の部品が送る。`open4.ts`）。導入クエストの手順（`k77:`）と
  *   `choose` も送らない（口が行動から読む）
  *
@@ -57,6 +58,8 @@ export type StoryNow = {
   done: readonly string[];
   /** 「つぎの趣味を選ぶ」が島民レベルを待っているなら、選べるようになる島民レベル（決定の記録 0102） */
   chooseAt?: number | null;
+  /** 島民レベルを待っているなら、届くまでにあといくつの島民経験値が要るか（口の `left`。古い口は返さない） */
+  left?: number | null;
   /**
    * 帯の手順の代わりに指す1つ（口は返さない）。物が無くて帯の手順ができないあいだの、先にすること（`now.ts` の `withLack`。
    * `why` は足りないもの）と、物語の続きを指すあいだの、その手順（`now.ts` の `ledStory`）
@@ -120,6 +123,7 @@ export const CHAPTER_STEPS: Readonly<Record<string, readonly string[]>> = {
     "talk:bird.c7", "go:store", "go:diner-back", "talk:kitten.c7", "memory:c7", "go:petshop", "k77:adoptPet", "k77:petCare",
     "wear:pet", "talk:bird.c7end",
   ],
+  c8: ["talk:bird.c8", "go:tower", "play:photo", "talk:nextlevel.c8", "memory:c8", "talk:bird.c8end"],
   "recipe:hottarakashi-bread": [
     "talk:fred.bread", "memory:bread1", "go:market", "own:flour:2", "go:kitchen", "talk:chef.bread", "quiz:water", "tap:knead",
     "wait:ferment", "tap:lid", "memory:bread2", "wait:rest", "tap:bake", "memory:bread3", "reward:recipe:hottarakashi-bread",
@@ -218,6 +222,16 @@ export function bandOf(story: StoryNow | null | undefined): Band | null {
   return null;
 }
 
+/**
+ * **帯が島民レベルを待っているか**（進める手順が1つも無く、つぎの話・つぎの趣味が島民レベルで開く）。このあいだの帯は、
+ * 補足に「あといくつ・何でたまるか」を出し、押すとデイリー依頼の画面を開く（VU-43・VS-3）。
+ * @param story 物語の欄
+ * @return 待っているか
+ */
+export function levelWait(story: StoryNow | null | undefined): boolean {
+  return !!story && bandStep(story) === null && !story.ready && story.chapter !== null && story.level !== null;
+}
+
 /* ======================================================= 2. 目的地（VS-3） */
 
 /** 行き先。`route` は島の画面の行き方に渡すもの（場所の ID か点）、`at` は着いたかを見る点 */
@@ -271,6 +285,8 @@ export const GUIDE_AT: Readonly<Record<string, string | null>> = {
   adoptPet: "petshop",
   petCare: "petshop",
   choose: null,
+  /* 第8話から先の趣味の手順（`play:<行動>`。VS-27。口が行動から読む） */
+  "play:photo": "tower",
 };
 
 /** 物が無いあいだに先にすること（`script.ts` の `LACK_STEPS`）の行き先 */

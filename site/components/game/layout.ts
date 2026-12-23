@@ -486,6 +486,8 @@ export function makeGeo(def: IslandDef) {
   }
   /** その橋をいま渡れるか（初日の橋か、予定地が建った橋） */
   const isOpen = (b: GeoBridge) => b.dayOne || (!!b.plot && !!open[b.plot]);
+  /** その予定地が建っているか（建った橋の予定地は、足元を歩ける。`grid.ts` が読む） */
+  const isBuilt = (plot: string) => !!open[plot];
   /** 開いている橋の板の帯の上か。両端を結ぶ線から walkW/2 以内 */
   function onBridge(x: number, y: number): boolean {
     for (const b of bridges) {
@@ -856,6 +858,7 @@ export function makeGeo(def: IslandDef) {
     inBank,
     bridges,
     isOpen,
+    isBuilt,
     onBridge,
     onPier,
     setOpen,

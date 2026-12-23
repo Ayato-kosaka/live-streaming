@@ -43,7 +43,7 @@ import { RESIDENTS } from "@/content/residents";
 import { greetOf, linesOf } from "@/content/chatter";
 import { GAME_ISLAND, PET, PETS, PLOTS, SKIP, STOVES, WALK_SPEED, WEAR_DEFAULT, findCrop, isPlaced, plotOrder, type ActResult, type HobbyId, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
 import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";
-import { liteLevel, markRunning, watchLost } from "./guard";
+import { runScene } from "./begin";
 import { mockFlagOf } from "./local";
 import { holdBack, markDoor } from "./backStack";
 import { holdForLeave, releasePaint } from "./hold";
@@ -631,64 +631,52 @@ export default function PlayLayer(props: PlayProps) {
   const roster = useMemo(() => rosterOf(folk.filter((f) => f.icon), FOLK_MAX, jstDay(new Date())), [folk]);
 
   useEffect(() => {
-    let dead = false;
-    let made: Scene | null = null;
-    /* 歩く画面が動いているあいだの印（端末の中で落ちたら、次に開いたとき軽くして始める。`guard.ts`・0076）。
-       段は印を置く前に読む（置いた印を、前に落ちた印と読まない） */
-    const lite = poster ? 0 : liteLevel();
-    const unmark = poster ? null : markRunning();
-    /* 描く置き場（WebGL）を失って戻らなければ、段を上げて読み直す（島の絵が消えて札だけ残るのを止める。`guard.ts`） */
-    const unlost = poster ? null : watchLost(els.host, () => window.location.reload());
-    createScene({
-      def,
+    const stop = runScene<Scene>({
       host: els.host,
-      surface: els.surface,
-      keys: els.keys,
-      stick: { base: els.stickBase, knob: els.stickKnob },
-      folk: roster.map((f) => ({ icon: f.icon, held: null })),
-      poster: poster ? def.poster[poster] : undefined,
-      lite,
-      ev: {
-        onFocus: (id) => setFocus(id),
-        onReady: () => {
-          setReady(true);
-          readyRef.current();
-        },
-        onAction: () => runAction.current(),
-        onArrive: (id) => arrive.current(id),
-        onZoom: (i, n) => zoomRef.current?.(i, n),
-        onMode: (m, phase) => up.current.onMode(m, phase),
-        onFolk: (near) => folkSeen.current(near),
-        onMove: (x, y) => {
-          walkStep.current(x, y);
-          up.current.onMove(x, y);
-        },
-        onFarmBed: (field) => {
-          farmBed.current = field;
-        },
-        onRoute: (r) => setRouteNow(r),
-        onFarTap: (id) => farTap.current(id),
+      island: def.key,
+      poster: !!poster,
+      make: (b) =>
+        createScene({
+          def,
+          host: els.host,
+          surface: els.surface,
+          keys: els.keys,
+          stick: { base: els.stickBase, knob: els.stickKnob },
+          folk: roster.map((f) => ({ icon: f.icon, held: null })),
+          poster: poster ? def.poster[poster] : undefined,
+          ...b,
+          ev: {
+            onFocus: (id) => setFocus(id),
+            onReady: () => {
+              setReady(true);
+              readyRef.current();
+            },
+            onAction: () => runAction.current(),
+            onArrive: (id) => arrive.current(id),
+            onZoom: (i, n) => zoomRef.current?.(i, n),
+            onMode: (m, phase) => up.current.onMode(m, phase),
+            onFolk: (near) => folkSeen.current(near),
+            onMove: (x, y) => {
+              walkStep.current(x, y);
+              up.current.onMove(x, y);
+            },
+            onFarmBed: (field) => {
+              farmBed.current = field;
+            },
+            onRoute: (r) => setRouteNow(r),
+            onFarTap: (id) => farTap.current(id),
+          },
+        }),
+      put: (s) => {
+        scene.current = s;
+        if (!s) return setReady(false);
+        bindZoom?.((d) => s.zoomBy?.(d));
+        setTick((n) => n + 1);
       },
-    })
-      .then((s) => {
-        if (dead) s.destroy();
-        else {
-          made = s;
-          scene.current = s;
-          bindZoom?.((d) => s.zoomBy?.(d));
-          setTick((n) => n + 1);
-        }
-      })
-      .catch(() => {
-        /* 描けない端末（WebGL が無い）。表紙の絵と入口のリンクがそのまま残る */
-      });
+    });
     return () => {
-      dead = true;
       bindZoom?.(null);
-      made?.destroy();
-      scene.current = null;
-      unlost?.();
-      unmark?.();
+      stop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 描き手は1回だけ作る
   }, []);
