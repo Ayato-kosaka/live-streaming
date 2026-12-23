@@ -18,6 +18,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { Rule4 } from "./layer4";
 import { Modal4 } from "./modal4";
+import { TERMS4 } from "../terms4";
 import "./ui4.css";
 
 const CloseMark = () => (
@@ -108,7 +109,7 @@ export function WorldPanel4({
 export function FullScreen4({
   title,
   onBack,
-  backLabel = "島へもどる",
+  backLabel = TERMS4.home,
   children,
   help,
   id,

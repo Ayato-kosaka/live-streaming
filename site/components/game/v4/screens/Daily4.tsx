@@ -26,6 +26,7 @@ import { MenuIcon4 } from "../Menu4";
 import { EATS4 } from "../district";
 import { eateryOf } from "./place/fields4";
 import { dailyLook4, dailyPlace4, personOf } from "./table4";
+import { TERMS4 } from "../terms4";
 import "../ui/ui4.css";
 import "./screens4.css";
 
@@ -75,8 +76,8 @@ export default function Daily4({ view, onBack, opened, onRoute }: { view: View4;
                 <b className="dl5-what">
                   {look.what}
                   {goal && onRoute ? (
-                    <button type="button" className="u4-btn is-sub dl5-go" aria-label={`${look.what}の行き方`} onClick={() => onRoute(goal)}>
-                      行き方
+                    <button type="button" className="u4-btn is-sub dl5-go" aria-label={`${look.what}へ${TERMS4.route}`} onClick={() => onRoute(goal)}>
+                      {TERMS4.route}
                     </button>
                   ) : null}
                 </b>

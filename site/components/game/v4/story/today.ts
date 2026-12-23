@@ -39,7 +39,7 @@ export const storyOver = (s: StoryNow | null | undefined): boolean =>
 export function todayNext(v: TodayView | null | undefined, now: number, seen: number = now): Today4 {
   if (v?.travel?.trips?.some((t) => t.ready || t.endsAt <= now)) return { act: "届いた荷物を受け取りに行く", go: { route: "busstop" } };
   if (dishReady(v?.cook?.row ?? [], seen, now)) return { act: "できた料理を受け取りに行く", go: { route: "kitchen" } };
-  if (v?.edit?.done?.n || v?.edit?.busy?.some((b) => b.endsAt <= now)) return { act: "できた動画を受け取りに行く", go: { route: "edit" } };
+  if (v?.edit?.done?.n || v?.edit?.busy?.some((b) => b.endsAt <= now)) return { act: "できたショートを受け取りに行く", go: { route: "edit" } };
   if (v?.daily?.tasks.some((t) => !t.done)) return { act: "今日のデイリー依頼をする", go: { board: "daily" } };
   if (!v?.hobbies?.some((h) => h.id === "cook" && h.open)) return { act: "島民レベルを見る", go: { board: "level" } };
   if (v.shelf?.cook.some((r) => r.price <= (v.coins ?? 0))) return { act: "新しいレシピを見に行く", go: { route: "recipe" } };

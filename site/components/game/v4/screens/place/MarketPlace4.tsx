@@ -17,8 +17,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Body4, View4 } from "../../api4";
+import { now4 } from "../../clock4";
 import { takeClaim4 } from "../../due4";
 import { sellRows4, type SellIn4 } from "../../sell4";
+import { untilAt } from "../../story/left";
 import { Tabs4 } from "../../ui/panel";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Done4, Meter4, Stars4 } from "../../ui/state";
@@ -60,10 +62,6 @@ type Market4 = {
 /** 手数料（`market.ts` の `marketFee4` と同じ式: 切り捨て、最低1） */
 const feeOf = (total: number, rate: number) => Math.max(1, Math.floor(total * rate));
 
-/** 月日と時刻（島の時計は日本時間） */
-const when = (at: number) =>
-  new Date(at).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tokyo" });
-
 /**
  * N 個を安い段から集めたときの額と、送る「いくらまで」の段（ボタンの約束と結果をそろえる）。
  * @param steps 売り台の段
@@ -85,11 +83,11 @@ function plan(steps: Board4["steps"], n: number): { n: number; coins: number; ma
 }
 
 /** 自分の出品1つのいま（売れたかどうかは札と帯が、いくらになったかは売り上げの額が言うので、ここでは繰り返さない） */
-function stateOf(l: Mine4): string | null {
+function stateOf(l: Mine4, now: number): string | null {
   if (l.status === "cancelled") return "取り下げました";
   if (l.status === "done" && l.left === 0) return null;
   if (l.expired) return "期限が過ぎました";
-  return `${when(l.expiresAt)}まで`;
+  return untilAt(l.expiresAt, now);
 }
 
 type Tab = "buy" | "sell" | "mine";
@@ -119,7 +117,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
       g?.did === "list"
         ? `${g.n}こを売りに出した`
         : g?.did === "cancel"
-          ? "取り下げて、持ち物にもどした"
+          ? "取り下げて、持ち物に戻した"
           : g?.did === "claim"
             ? g.coins > 0
               ? `売り上げ コイン +${g.coins.toLocaleString("ja-JP")}`
@@ -381,7 +379,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
                           売り上げ <Price4 n={x.proceeds} />
                         </span>
                       ) : null}
-                      {stateOf(x)}
+                      {stateOf(x, now4())}
                     </span>
                     {open ? (
                       <button type="button" className="u4-btn is-sub" disabled={busy} onClick={() => void act({ type: "market.cancel", id: x.id })}>

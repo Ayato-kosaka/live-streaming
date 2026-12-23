@@ -36,6 +36,7 @@ import type { HobbyRow4 } from "../hobby/hobby4";
 import { Bought4, CellName4, Phrases4, PickBar4, PlaceScreen4, Price4, useAct4, type PlaceProps4 } from "./facility4";
 import { cityArt4, foodName4 } from "./look4";
 import { cookOf4 } from "./useStoves4";
+import { TERMS4, routeTo4 } from "../../terms4";
 
 const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
 
@@ -113,7 +114,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
       line: null,
       tag: "受け取った",
       hint: whereOf("dish", d.streetName),
-      ...(onRoute && at ? { go: { word: "道を出す", run: () => onRoute(`eat:${at}`) } } : {}),
+      ...(onRoute && at ? { go: { word: TERMS4.route, run: () => onRoute(`eat:${at}`) } } : {}),
     };
   });
   const shelves = SHELVES.filter((s) => isOpen(s.hobby));
@@ -229,7 +230,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
               </p>
               {onRoute ? (
                 <button type="button" className="u4-btn" data-route="kitchen" onClick={() => onRoute("kitchen")}>
-                  台所への道を出す
+                  {routeTo4("台所")}
                 </button>
               ) : null}
             </div>

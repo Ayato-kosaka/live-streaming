@@ -11,6 +11,7 @@
 import type { View4 } from "./api4";
 import { PLACES4, type PlaceId4 } from "./district";
 import { DISH_UP_ACT4, DISH_UP_LINE4, TRIP_HOME_ACT4, TRIP_HOME_LINE4, tripsHome4 } from "./signs4";
+import { TERMS4 } from "./terms4";
 
 export type Due4 = "trip" | "dish" | "edit" | "market";
 export type DueCount4 = Record<Due4, number>;
@@ -19,7 +20,7 @@ export type DueCount4 = Record<Due4, number>;
 export const DUE4: readonly { id: Due4; place: PlaceId4; spot: string; board: string; line: string; act: string }[] = [
   { id: "trip", place: "busstop", spot: "busstop", board: "travel", line: TRIP_HOME_LINE4, act: TRIP_HOME_ACT4 },
   { id: "dish", place: "kitchen", spot: "kitchen", board: "cook", line: DISH_UP_LINE4, act: DISH_UP_ACT4 },
-  { id: "edit", place: "edit", spot: "seedShed", board: "studio", line: `ショートが仕上がりました。${PLACES4.edit.name}で受け取れます`, act: `${PLACES4.edit.name}で、動画を受け取る` },
+  { id: "edit", place: "edit", spot: "seedShed", board: "studio", line: `ショートが仕上がりました。${PLACES4.edit.name}で受け取れます`, act: `${PLACES4.edit.name}で、${TERMS4.shortTake}` },
   { id: "market", place: "market", spot: "market", board: "market", line: `${PLACES4.market.name}に出した物が売れました。${PLACES4.market.name}で受け取れます`, act: `${PLACES4.market.name}で、売り上げを受け取る` },
 ];
 

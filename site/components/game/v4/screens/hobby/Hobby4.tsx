@@ -29,6 +29,7 @@ import { writeFollow } from "../../story/follow";
 import HobbyBook4 from "./HobbyBook4";
 import { NEED4, QUEST4, ROW_OF4, gainLook4, gainShort4, hobbyName4, ladderRows4, packGains4, skillShort4, type GainLook4, type HobbyRow4, type HobbyShow4, type HobbyView4 } from "./hobby4";
 import { tidyHobby4 } from "./tidy4";
+import { TERMS4, backTo4 } from "../../terms4";
 import "../../ui/ui4.css";
 import "../screens4.css";
 import "./hobby4.css";
@@ -85,7 +86,7 @@ function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
     <FullScreen4
       title={hobbyName4(id)}
       onBack={inner ? inner.back : close}
-      backLabel={inner ? "図鑑にもどる" : undefined}
+      backLabel={inner ? backTo4("図鑑") : undefined}
       id={`hobby-${id}`}
       lead={<MenuIcon4 k={id} size={44} />}
       tail={
@@ -358,7 +359,7 @@ function Care({ v }: { v: HobbyView4 }) {
                 </ul>
                 {x.tricks.next ? (
                   <div className="hb5-pet-row is-wide">
-                    <span>つぎに覚える芸「{trick(x.tricks.next.id)}」</span>
+                    <span>{TERMS4.nextTrick}「{trick(x.tricks.next.id)}」</span>
                     <Meter4 n={x.tricks.next.n} need={x.tricks.next.need} label="芸の練習" />
                   </div>
                 ) : null}

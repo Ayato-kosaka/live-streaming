@@ -31,29 +31,21 @@ import { takeClaim4 } from "../../due4";
 import type { StartTrip4 } from "../../depart/useDepart";
 import { homeLine } from "../../depart/scene";
 import { boughtOf } from "../../story/bought";
-import { waitLeft } from "../../story/left";
+import { leftAt, waitLeft } from "../../story/left";
 import { movedOf } from "../../story/moments";
 import { closeAfter } from "../../story/now";
 import { offline4 } from "../../ui/net4";
 import { GotCard4 } from "../../ui/gotcard4";
-import { ItemCell4 } from "../../ui/ItemCell4";
+import { ItemCell4, brName4 } from "../../ui/ItemCell4";
 import { itemLook4 } from "../table4";
 import Hurry4 from "./Hurry4";
 import TripPhoto4, { warmTripPhoto } from "./TripPhoto4";
 import { Bought4, Lock4, PlaceScreen4, useAct4, type PlaceProps4 } from "./facility4";
 import { cityArt4, rideArt4 } from "./look4";
+import { TERMS4 } from "../../terms4";
 
 /** かかる時間を「10分」「8時間」「1時間30分」に */
 const span = (min: number) => (min % 60 === 0 ? `${min / 60}時間` : min > 60 ? `${Math.floor(min / 60)}時間${min % 60}分` : `${min}分`);
-
-/** 届くまでの残りを「あと 9:41」「あと 2:05:00」に */
-function left(ms: number): string {
-  const s = Math.max(0, Math.ceil(ms / 1000));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const ss = String(s % 60).padStart(2, "0");
-  return h ? `あと ${h}:${String(m).padStart(2, "0")}:${ss}` : `あと ${m}:${ss}`;
-}
 
 /** 配信の日付（`2025-10-03` → 2025年10月3日の配信） */
 const streamDay = (date: string) => {
@@ -188,7 +180,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
     <>
       <p className="pl4-foot-line">荷物が届いたら、次の旅に出られます。届いたら島で知らせるね</p>
       <button type="button" className="u4-btn" onClick={onBack}>
-        島に戻る
+        {TERMS4.home}
       </button>
     </>
   ) : (
@@ -240,7 +232,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
                     <span className="u4-meter-bar" aria-hidden="true">
                       <i style={{ width: `${pct}%` }} />
                     </span>
-                    <b className="st4-left">{left(Math.min(total, x.endsAt - now))}</b>
+                    <b className="st4-left">{leftAt(Math.min(x.endsAt, now + total), now)}</b>
                   </span>
                 </span>
               )}
@@ -276,7 +268,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
                 }}
               >
                 <span className="st4-card-art">{art ? <img src={art} alt="" width={96} height={76} draggable={false} /> : null}</span>
-                <b>{c.name}</b>
+                <b>{brName4(c.name)}</b>
                 {c.open ? null : <Lock4 />}
               </button>
             </li>

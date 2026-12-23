@@ -15,7 +15,7 @@ import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
+export const SITE = process.env.SITE4 ?? join(dirname(fileURLToPath(import.meta.url)), "..");
 const req = createRequire(join(SITE, "package.json"));
 
 /** 見張れない（依存や読む物が無い）ときの止まり方 */

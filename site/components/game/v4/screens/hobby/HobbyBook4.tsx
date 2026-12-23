@@ -40,6 +40,7 @@ import { nextOf4 } from "../../story/whereNext";
 import { CHAPTERS } from "../../story/script";
 import { Bought4 } from "../place/facility4";
 import { cityArt4, foodName4 } from "../place/look4";
+import { backTo4 } from "../../terms4";
 
 /** 口が足す3つ: 持っているがまだ使っていないレシピ・料理 `own`（料理・外食の部）・まだのものの手に入れ方 `how`（どの部も）・要る旅歩きのレベル `travel` */
 type Item4 = BookItem4 & { own?: true; how?: How4; travel?: number };
@@ -293,7 +294,7 @@ function Detail({ h, it, v, group, back }: { h: Hobby4; it: BookItem4; v: HobbyV
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
           <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        図鑑にもどる
+        {backTo4("図鑑")}
       </button>
       <InnerBack4 onClose={back} />
       <div className={photo ? "bg5-big is-photo" : "bg5-big"}>

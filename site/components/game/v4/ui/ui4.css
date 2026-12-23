@@ -116,7 +116,6 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-width: 48px;
   min-height: 48px;
   padding: 0 20px;
   border: 0;
@@ -129,6 +128,10 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
   box-shadow: var(--u4-thick);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  /* ボタンの字は、語の途中で折らない（狭い行で「取り下／げる」と2行になっていた）。折れるのは空きと読点だけ。ボタンは字の幅より縮まない */
+  min-width: min-content;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 .u4-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(91, 63, 21, 0.28); }
 .u4-btn:disabled { opacity: 0.5; cursor: default; }

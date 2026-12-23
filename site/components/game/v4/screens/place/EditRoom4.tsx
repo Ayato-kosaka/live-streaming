@@ -35,7 +35,8 @@ import { CellName4, Count4x, PickBar4, PlaceScreen4, useAct4, type PlaceProps4 }
 import { Badge4, Mark4 } from "./Marks4";
 import { FusenBand4, FusenDone4, FusenPad4, useFusenDests4, useFusenSeen4 } from "./Fusen4";
 import { TimeLeft4, useNow4 } from "./Time4";
-import { clock4, editRoomOf, type Line4 } from "./fields4";
+import { editRoomOf, type Line4 } from "./fields4";
+import { clockAt } from "../../story/left";
 import "./editroom4.css";
 
 /** 素材の写真（絵の無い素材は並べない。VU-10） */
@@ -235,7 +236,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
 
       <h3 className="pl4-h">
         編集中
-        {e.lastAt && e.lastAt > now ? <small className="er4-last">ぜんぶ仕上がるのは {clock4(e.lastAt)}ごろ</small> : null}
+        {e.lastAt && e.lastAt > now ? <small className="er4-last">ぜんぶ仕上がるのは {clockAt(e.lastAt)}</small> : null}
       </h3>
       <ul className={e.busy.length ? "er4-lanes" : "er4-lanes is-idle"}>
         {lanes.map((b, i) =>

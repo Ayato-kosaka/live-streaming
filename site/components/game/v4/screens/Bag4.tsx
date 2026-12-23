@@ -24,6 +24,7 @@ import { bagStart, eatFull } from "../story/now";
 import { PLACES4 } from "../district";
 import { why4 } from "./reply4";
 import { itemLook4 } from "./table4";
+import { TERMS4, backTo4 } from "../terms4";
 import "../ui/ui4.css";
 import "./screens4.css";
 
@@ -39,7 +40,6 @@ const TABS: readonly { id: Tab; label: string }[] = [
 /** 空のときの1行（次にすること） */
 /** 空の札から行ける所（行き先の表の id。「道を出す」で道を引く） */
 const TO: Partial<Record<Tab, string>> = { all: "gather", food: "gather", dish: "kitchen", media: "diner", rare: "busstop", tool: "store" };
-const TO_WORD = "道を出す";
 const EMPTY: Record<Tab, string> = {
   all: "島で食材を拾ってみよう",
   food: "島で食材を拾ってみよう",
@@ -101,7 +101,7 @@ export default function Bag4({
   /* 使い所の1行と、そこへの道（食材・素材は持ち物の板では使えない。どこで使う物かが分からないまま溜まっていた） */
   const use = (() => {
     if (sel?.it.tab === "food" && view.hobbies.some((h) => h.id === "cook" && h.open)) return { to: "kitchen", line: `${PLACES4.kitchen.name}で料理に使えるよ` };
-    if (sel?.it.tab === "media" && view.levels?.some((r) => r.level <= view.resident.level && r.features.includes("edit"))) return { to: "edit", line: `${PLACES4.edit.name}で動画にできるよ` };
+    if (sel?.it.tab === "media" && view.levels?.some((r) => r.level <= view.resident.level && r.features.includes("edit"))) return { to: "edit", line: `${PLACES4.edit.name}で${TERMS4.short}にできるよ` };
     return null;
   })();
 
@@ -126,7 +126,7 @@ export default function Bag4({
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
               <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            持ち物にもどる
+            {backTo4("持ち物")}
           </button>
           <InnerBack4 onClose={() => setPick(null)} />
           <div className="bg5-big">
@@ -154,7 +154,7 @@ export default function Bag4({
             {use ? <p className="bg5-from">{use.line}</p> : null}
             {use && onRoute ? (
               <button type="button" className="u4-btn" data-route={use.to} onClick={() => onRoute(use.to)}>
-                行き方
+                {TERMS4.route}
               </button>
             ) : null}
             {sel.it.hold && onHold ? (
@@ -184,7 +184,7 @@ export default function Bag4({
               <p>{EMPTY[tab]}</p>
               {TO[tab] && onRoute ? (
                 <button type="button" className="u4-btn" data-route={TO[tab]} onClick={() => onRoute(TO[tab]!)}>
-                  {TO_WORD}
+                  {TERMS4.route}
                 </button>
               ) : null}
             </div>

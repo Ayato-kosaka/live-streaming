@@ -16,6 +16,7 @@ import { HOBBY_NAME4, PLACE_ART4, iconSrc4, placeArt4 } from "../table4";
 import { cityArt4 } from "../place/look4";
 import type { Mark4Key } from "../place/Marks4";
 import { tidyRow4 } from "./tidy4";
+import { TERMS4 } from "../../terms4";
 
 /* ================================================================ 口の欄の形 */
 
@@ -455,7 +456,7 @@ export const NEED4: Record<string, { art: string; label: string }> = {
   dine: { art: iconSrc4("gourmet"), label: "お店で食べる" },
   shot: { art: iconSrc4("photo"), label: "名所を撮る" },
   gather: { art: placeArt4("gather") ?? iconSrc4("bag"), label: "食材を拾う" },
-  edit: { art: placeArt4("edit") ?? iconSrc4("gourmet"), label: "ショートを仕上げる" },
+  edit: { art: placeArt4("edit") ?? iconSrc4("gourmet"), label: TERMS4.shortDone },
 };
 
 /**

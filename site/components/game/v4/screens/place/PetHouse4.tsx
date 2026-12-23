@@ -37,7 +37,9 @@ import { useNow4 } from "./Time4";
 import { now4 } from "../../clock4";
 import { boughtOf } from "../../story/bought";
 import { writeFollow } from "../../story/follow";
-import { clock4, petHouseOf, type Care4, type PetHouse4View, type PetOne4 } from "./fields4";
+import { petHouseOf, type Care4, type PetHouse4View, type PetOne4 } from "./fields4";
+import { clockAt } from "../../story/left";
+import { TERMS4 } from "../../terms4";
 import "./pethouse4.css";
 
 /** 世話の名前と図（V-C08-1。ご飯はご飯の段） */
@@ -286,7 +288,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
                   <Mark4 k={look.mark} size={26} />
                 </span>
                 <b>{look.label}</b>
-                <small>{wait ? `${clock4(x.at as number)}から` : tired ? "元気が足りない" : " "}</small>
+                <small>{wait ? clockAt(x.at as number) : tired ? "元気が足りない" : " "}</small>
               </button>
             </li>
           );
@@ -326,7 +328,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
       {one.tricks.next ? (
         <div className="pt5-next">
           <span>つぎは「{trickName(one.tricks.next.id)}」</span>
-          <Meter4 n={one.tricks.next.n} need={one.tricks.next.need} label={`つぎの芸「${trickName(one.tricks.next.id)}」の練習`} />
+          <Meter4 n={one.tricks.next.n} need={one.tricks.next.need} label={`${TERMS4.nextTrick}「${trickName(one.tricks.next.id)}」の練習`} />
         </div>
       ) : null}
 

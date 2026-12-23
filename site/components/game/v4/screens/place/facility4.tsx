@@ -39,6 +39,7 @@ import { lockLine4 } from "../../Menu4";
 import type { Hobby4 } from "../../api4";
 import { why4 } from "../reply4";
 import { placeArt4 } from "../table4";
+import { TERMS4 } from "../../terms4";
 import "../../ui/ui4.css";
 import "./facility4.css";
 
@@ -388,7 +389,7 @@ export function Soon4({ view, hobby }: { view: View4; hobby: Hobby4 }) {
 /** 施設がまだ使えないときの、下の1つのボタン（島に戻ると、帯が次にすることを言う） */
 export const soonMain4 = (onBack: () => void): ReactNode => (
   <button type="button" className="u4-btn" onClick={onBack}>
-    島にもどる
+    {TERMS4.home}
   </button>
 );
 
