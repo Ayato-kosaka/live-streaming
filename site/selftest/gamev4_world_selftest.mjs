@@ -46,6 +46,7 @@ const SRC = Object.fromEntries(Object.entries(FILES).map(([k, p]) => [k, read(p)
 
 /** 対照: わざと壊して、落ちることを見る（名前・見る足・ファイル・元の字・壊した字） */
 const BREAKS = [
+  ["fire", "state", "tier", '!airs.has("cook") && !now.pick', "!now.pick"],
   ["order", "front", "tier", '"depart", "talk", "memory", "board", "menu", "unveil", "scene", "notice"', '"depart", "scene", "talk", "memory", "board", "menu", "unveil", "notice"'],
   ["notice", "front", "tier", "waitNotice: !!on.scene || ", "waitNotice: "],
   ["ends", "front", "tier", 'away ? "pause" : "run"', 'away ? null : "run"'],
@@ -128,6 +129,13 @@ const LEGS = {
     if (!t.worldNow4().air) return "気配が1つ残っているのに、足あとが戻る";
     t.setAir4("photo", false);
     if (t.worldNow4().air) return "気配が離れても、足あとが薄いまま";
+    if (!t.mayScent4()) return "何も無いのに、店の匂いを引っ込める";
+    t.setAir4("cook", true);
+    if (t.mayScent4()) return "火の合図の上に、店の匂いが重なる";
+    t.setAir4("cook", false);
+    const pk = t.holdPick4();
+    if (t.mayScent4()) return "選び口の上に、店の匂いが重なる";
+    pk();
     const a = t.holdPick4();
     const b = t.holdPick4();
     a();

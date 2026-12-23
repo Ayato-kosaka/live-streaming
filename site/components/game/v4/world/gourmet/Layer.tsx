@@ -16,7 +16,7 @@ import { usePress4 } from "../../ui/press4";
 import { scent4 } from "../fx";
 import type { PlayProps4 } from "../plays";
 import type { P4 } from "../stage";
-import { setAir4, setScene4 } from "../tier4";
+import { mayScent4, setAir4, setScene4 } from "../tier4";
 import { useTick4 } from "../World4";
 import Meal from "./Meal";
 import { roadTo4, warmRoad4 } from "./road";
@@ -192,10 +192,11 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
       }
     for (const o of opens) if (o.at.startsWith("cart:")) put(o.at, o.foot, o.stand, o, o.dish.id);
 
-    if (eating || busy.current || stop) {
+    const hush = !mayScent4();
+    if (eating || busy.current || stop || hush) {
       if (band.current) dropBand();
       setAir4("gourmet", false);
-      if (say && (eating || stop)) setSay(null);
+      if (say && (eating || stop || hush)) setSay(null);
       return;
     }
 
