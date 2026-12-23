@@ -381,8 +381,8 @@
   .st4-got:not([data-rare]) > .st4-post,
   .st4-got > .st4-rare { grid-column: 1; grid-row: 2 / span 3; align-self: start; }
   .st4-got:not([data-rare]) .st4-post .st4-mo-print { width: min(170px, calc((100svh - 250px) * 1.25)); }
-  /* 珍品があるときは、右の列に食材と写真が縦に並ぶ。食材のマスを小さくして、写真の下まで1枚に入れる */
-  .st4-got[data-rare] .u4-grid { grid-template-columns: repeat(auto-fill, 68px); }
+  /* 珍品があるときは、右の列に食材と写真が縦に並ぶ。食材のマスを小さくして、写真の下まで1枚に入れる（下の、広い施設の格子の決まりより強くする） */
+  .u4-full .st4-got[data-rare] > .u4-grid.u4-grid { grid-template-columns: repeat(auto-fill, 68px); }
   .st4-got[data-rare] .st4-post .st4-mo-print { width: 110px; margin: 4px 0 6px; }
   .st4-got > .st4-rare { grid-template-columns: minmax(0, 1fr) !important; justify-items: center !important; text-align: center !important; }
   .st4-got > .st4-rare > img { grid-row: auto !important; width: 60px !important; height: 60px !important; }

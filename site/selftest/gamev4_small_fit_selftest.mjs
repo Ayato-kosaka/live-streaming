@@ -120,7 +120,8 @@ function scenes(load) {
   const post = `<figure class="st4-post"><div class="st4-mo-print"><img src="${PIC}" alt="" width="640" height="512"><span class="st4-mo-stamp"><small>2026</small><b>9.28</b></span></div><figcaption><small>荷物に入っていた写真</small><b>1泊1400円の宿</b></figcaption></figure>`;
   const foods = `<ul class="u4-grid">${Array.from({ length: 2 }, () => `<li>${html(h(ItemCell4, { art: PIC, name: "x", n: 2 }))}</li>`).join("")}</ul><span class="st4-coins">+45</span>`;
   const rare = `<div class="st4-rare"><img src="${PIC}" alt="" width="132" height="132"><b>ギア</b><span>市場で売っていた車のギアに、みんなで盛り上がった</span><span>スコピエ・2026年11月7日の配信</span></div>`;
-  const got = (x, body) => `<div class="st4-got"${x}><h3>ティラナの荷物が届いた</h3>${body}<button type="button" class="u4-btn">持ち物に入れた</button></div>`;
+  /* 本物と同じく、広い施設の画面の中に置く（格子の決まりが、画面の種類で替わる） */
+  const got = (x, body) => `<div class="u4-full is-wide" data-screen="place-busstop"><div class="st4-got"${x}><h3>ティラナの荷物が届いた</h3>${body}<button type="button" class="u4-btn">持ち物に入れた</button></div></div>`;
   for (const [w, t] of [[844, 390], [640, 360], [390, 844]]) out.push(["post", w, t, got("", post + foods)], ["post", w, t, got(' data-rare="1"', rare + foods + post)]);
   return out;
 }
