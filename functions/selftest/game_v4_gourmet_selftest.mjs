@@ -190,6 +190,11 @@ function quiet(env, c = ctx(), open = true) {
 }
 /** 画面に返す形の美食家の欄 */
 const view = (env, s, c = ctx()) => env.en.view4(s, c, env.reg).gourmet;
+/**
+ * 同じ欄を、美食家の部品だけから（`view4` が呼ぶ部品そのもの）。席を何千回も引く足は、くらし1人分を毎回ぜんぶ組み立てると
+ * 回し役の1本の上限（300秒）に近づくので、こちらで引く。`view` と同じ答えになることは、その足が最初に確かめる
+ */
+const seatsView = (env, s, c = ctx()) => env.parts.PARTS.find((p) => p.name === "gourmet").view(s, c);
 /** 空いている席の1つ目（飲食店街の順 → 席の番号の順） */
 function firstFree(g, skip = null) {
   for (const st of g.streets) {
@@ -754,10 +759,11 @@ add("GM-14 席に1度出た店は、その席を使うまで変わらない。�
     const owned = [...go.ownedDishes4(s)];
     if (i % 2) for (const id of owned.slice(8)) delete s.story.done[`dish:${id}`];
     for (const id of owned) s.dex[`o:${id}`] = T0 - DAY;
+    need(same(view(env, s, c), seatsView(env, s, c)), "美食家の部品の答えが、画面に返す欄と違う");
     for (const st of view(env, s, c).streets) {
       for (const first of [0, 1]) {
         const other = 1 - first;
-        const seat = (doc, now, k) => view(env, doc, ctx({uid, now})).streets.find((x) => x.id === st.id).seats[k];
+        const seat = (doc, now, k) => seatsView(env, doc, ctx({uid, now})).streets.find((x) => x.id === st.id).seats[k];
         const a = seat(s, T0, first).dish;
         const b = seat(s, T0, other).dish;
         if (!a || !b) continue;
