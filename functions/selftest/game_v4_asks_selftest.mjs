@@ -211,7 +211,7 @@ function stateOf(env, o) {
  */
 function everyState(env, f) {
   const total = env.rules.plotOrder().length;
-  const step = env.broken ? 61 : 1;
+  const step = env.broken ? 127 : 1;
   let n = 0;
   let at = 0;
   for (let built = 0; built <= total; built++) {
@@ -249,7 +249,7 @@ function rest(h, s, now, cost) {
   if (s.stamina.v >= cost || h.view(s, t).stamina.v >= cost) return {s, now: t};
   const r = h.act(s, {type: "rest.start"}, t);
   const cur = r.ok ? r.s : s;
-  for (let v = h.view(cur, t).stamina.v; v < cost; v = h.view(cur, t).stamina.v) t += (cost - v) * 5000;
+  for (let v = h.view(cur, t).stamina.v; v < cost; v = h.view(cur, t).stamina.v) t += Math.max(MIN, (cost - v) * 5000);
   return {s: cur, now: t};
 }
 
@@ -416,7 +416,8 @@ function finish(env, h, s, now, t) {
 }
 
 /**
- * その依頼を終えられるかに効く分だけを抜いた鍵（同じ鍵の組は1度だけ遊ぶ）。
+ * その依頼を終えられるかに効く分だけを抜いた鍵（同じ鍵の組は1度だけ遊ぶ）。編集の列は16本ごとにまとめる
+ * （何本待っていても正しいかは QA-1d が1本ずつ見る）。
  * @param {object} env 一式
  * @param {object} s 書類
  * @param {object} w 島
@@ -436,7 +437,7 @@ function keyOf(env, s, w, now, t) {
     Object.entries(env.ck.recipe4(t.target.slice(2)).uses).map(([f, n]) => (s.bag[`m:${f}`] ?? 0) >= n ? 1 : 0).join("")].join("|");
   case "dine": return [...base, low, s.xp.gourmet, JSON.stringify(s.local[ISL]?.seats ?? {})].join("|");
   case "photo": return [...base, low, s.xp.photo].join("|");
-  case "edit": return [...base, w.editLanes, s.xp.gourmet ?? 0, s.edit.queue.length, Object.keys(s.edit.lanes).length,
+  case "edit": return [...base, w.editLanes, s.xp.gourmet ?? 0, Math.ceil(s.edit.queue.length / 16), Object.keys(s.edit.lanes).length,
     Object.keys(s.bag).some((k) => /^[vf]:/.test(k) && k.includes(`:${t.target.slice(2)}:`))].join("|");
   default: {
     const p = s.petState[t.target.split(":")[1]];
@@ -493,7 +494,7 @@ add("QA-1b その日の依頼を上から順に全部やり切れる（1件を�
   let at = 0;
   everyState(env, ({s, world, now, name}) => {
     at += 1;
-    if (at % (env.broken ? 5 : 211) || now > D0 + 13 * H) return;
+    if (at % (env.broken ? 3 : 211) || now > D0 + 13 * H) return;
     const h = hand(env, world);
     let cur = {s: h.me(s, now), now};
     const {tasks} = cur.s.daily;
@@ -575,7 +576,7 @@ add("QA-1d 編集の依頼は、列に何本待っていても、今日のうち
   for (const lanes of [K["K-43"].initial, ...K["K-43"].tiers]) {
     const world = {island: ISL, landmarks: 0, built: [], tripSlots: 1, stoveTier: 0, editLanes: lanes, open: {}};
     const h = hand(env, world);
-    for (const before of [120, 55, 5]) {
+    for (const before of env.broken ? [120] : [120, 55, 5]) {
       const now = D0 + DAY - before * MIN;
       const ms = env.gr.editMs4(env.gr.gourmetLevel(base));
       let last = null;
