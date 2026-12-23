@@ -1,0 +1,18 @@
+対照 ok（判定の足3本を折って、3本とも落ちた）／上限 810.0KB
+測らない面: /roulette … 島ではなく、OBS に映すルーレットをそのまま写した面（docs/island-world.md 2章）。1920px の配信画面なので、幅 390px の指の大きさで測る面ではない。popcheck.mjs も同じ理由で前から外している
+見る面 1枚（書き出し /home/runner/work/live-streaming/live-streaming/site/.next-after / 配り先 http://127.0.0.1:4402 / 幅390・dpr2・送らない）
+route.mjs 根=/home/runner/work/live-streaming/live-streaming / 手元の絵 住人0 視聴者0 ショート0 キャラ0
+
+判定する量（圧後・書体を除く）  面                                     JS   HTML    CSS    SVG     画像    データ    その他   書体   FCPまで  口  外部
+    779.3KB  /                                  280.9   53.3   87.6    0.6  356.9      -      -   193.4   730.4KB   3    0
+
+見た面 1枚 / 測れた面 1枚 / 開けなかった面 0枚 / FCP が取れなかった面 0枚
+いちばん重い 779.3KB / 中央 779.3KB / いちばん軽い 779.3KB（圧前の合計で言うと いちばん重い 1993.7KB）
+いちばん重い面（/）の内訳:
+      283.6KB  画像  /game/poster/balkans-phone.webp
+       53.3KB  HTML  /
+       53.1KB  JS  /_next/static/chunks/4bd1b696-100b9d70ed4e49c1.js
+       45.3KB  JS  /_next/static/chunks/1255-cce78028293608f6.js
+       41.0KB  JS  /_next/static/chunks/7672-7b27e6c8b64a7cf4.js
+       40.5KB  JS  /_next/static/chunks/1429-d9ae197655186c7a.js
+上限 810.0KB を超えた面はありません（1面中 0枚）

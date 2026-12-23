@@ -1,0 +1,370 @@
+[
+ {
+  "side": "before",
+  "id": "empty",
+  "label": "書類は在るが棚が空",
+  "t1": {
+   "big": "自分/plain-640.webp",
+   "mini": "自分/plain-256.webp",
+   "over": 0
+  },
+  "t2": {
+   "big": "自分/plain-640.webp",
+   "mini": "自分/plain-256.webp",
+   "over": 0
+  }
+ },
+ {
+  "side": "before",
+  "id": "roster",
+  "label": "名簿でだけ結ばれている",
+  "t1": {
+   "big": "自分/plain-640.webp",
+   "mini": "自分/plain-256.webp",
+   "over": 0
+  },
+  "t2": {
+   "big": "自分/plain-640.webp",
+   "mini": "自分/plain-256.webp",
+   "over": 0
+  }
+ },
+ {
+  "side": "before",
+  "id": "shelf2",
+  "label": "棚に絵が2枚",
+  "t1": {
+   "big": "自分/plain-640.webp",
+   "mini": "自分/plain-256.webp",
+   "over": 0
+  },
+  "t2": {
+   "big": "tip/pipo-sit.webp",
+   "mini": "tip/pipo-sit.webp",
+   "over": 0
+  }
+ },
+ {
+  "side": "before",
+  "id": "none",
+  "label": "キャラクターが居ない",
+  "t1": {
+   "big": "characters/自分",
+   "mini": "枠なし",
+   "over": 0
+  },
+  "t2": {
+   "big": "characters/自分",
+   "mini": "枠なし",
+   "over": 0
+  }
+ },
+ {
+  "side": "before",
+  "id": "channel",
+  "label": "チャンネルを結んでいない",
+  "t1": {
+   "big": "characters/自分",
+   "mini": "枠なし",
+   "over": 0
+  },
+  "t2": {
+   "big": "characters/自分",
+   "mini": "枠なし",
+   "over": 0
+  }
+ },
+ {
+  "side": "before",
+  "id": "down",
+  "label": "棚が読めない・断られた",
+  "t1": {
+   "big": null,
+   "mini": "枠なし",
+   "over": 0
+  },
+  "t2": {
+   "big": null,
+   "mini": "枠なし",
+   "over": 0
+  }
+ },
+ {
+  "side": "before",
+  "id": "rosterdown",
+  "label": "名簿に居て、棚が読めない",
+  "t1": {
+   "big": "自分/plain-640.webp",
+   "mini": "自分/plain-256.webp",
+   "over": 0
+  },
+  "t2": {
+   "big": "自分/plain-640.webp",
+   "mini": "自分/plain-256.webp",
+   "over": 0
+  }
+ },
+ {
+  "side": "before",
+  "id": "medown",
+  "label": "自分を読めない",
+  "t1": {
+   "big": null,
+   "mini": "枠なし",
+   "over": 0
+  },
+  "t2": {
+   "big": null,
+   "mini": "枠なし",
+   "over": 0
+  }
+ },
+ {
+  "side": "before",
+  "id": "mewait",
+  "label": "自分を読んでいる途中（棚の口は「居ない」）",
+  "t1": {
+   "big": "characters/自分",
+   "mini": "枠なし",
+   "over": 0
+  },
+  "t2": {
+   "big": "characters/自分",
+   "mini": "枠なし",
+   "over": 0
+  }
+ },
+ {
+  "side": "before",
+  "id": "again",
+  "label": "読めないあと、読み直しを押す",
+  "t1": {
+   "big": null,
+   "mini": "枠なし",
+   "over": 0
+  },
+  "t2": {
+   "big": null,
+   "mini": "枠なし",
+   "over": 0
+  },
+  "button": 0
+ },
+ {
+  "side": "before",
+  "id": "wait",
+  "label": "読んでいる途中",
+  "t1": {
+   "big": null,
+   "mini": "枠なし",
+   "over": 0
+  },
+  "t2": {
+   "big": null,
+   "mini": "枠なし",
+   "over": 0
+  }
+ },
+ {
+  "side": "before",
+  "id": "out",
+  "label": "ログインしていない",
+  "t1": {
+   "big": "characters/自分",
+   "mini": "枠なし",
+   "over": 0
+  },
+  "t2": {
+   "big": "characters/自分",
+   "mini": "枠なし",
+   "over": 0
+  }
+ },
+ {
+  "side": "after",
+  "id": "empty",
+  "label": "書類は在るが棚が空",
+  "t1": {
+   "big": "自分/plain-640.webp",
+   "mini": "自分/plain-256.webp",
+   "over": 0
+  },
+  "t2": {
+   "big": "自分/plain-640.webp",
+   "mini": "自分/plain-256.webp",
+   "over": 0
+  }
+ },
+ {
+  "side": "after",
+  "id": "roster",
+  "label": "名簿でだけ結ばれている",
+  "t1": {
+   "big": "自分/plain-640.webp",
+   "mini": "自分/plain-256.webp",
+   "over": 0
+  },
+  "t2": {
+   "big": "自分/plain-640.webp",
+   "mini": "自分/plain-256.webp",
+   "over": 0
+  }
+ },
+ {
+  "side": "after",
+  "id": "shelf2",
+  "label": "棚に絵が2枚",
+  "t1": {
+   "big": "自分/plain-640.webp",
+   "mini": "自分/plain-256.webp",
+   "over": 0
+  },
+  "t2": {
+   "big": "tip/pipo-sit.webp",
+   "mini": "tip/pipo-sit.webp",
+   "over": 0
+  }
+ },
+ {
+  "side": "after",
+  "id": "none",
+  "label": "キャラクターが居ない",
+  "t1": {
+   "big": null,
+   "mini": "字: 読み込んでいます…",
+   "over": 0
+  },
+  "t2": {
+   "big": "characters/自分",
+   "mini": "字: あなたの絵が来ると、ここに出ます",
+   "over": 0
+  }
+ },
+ {
+  "side": "after",
+  "id": "channel",
+  "label": "チャンネルを結んでいない",
+  "t1": {
+   "big": "characters/自分",
+   "mini": "字: あなたの絵が来ると、ここに出ます",
+   "over": 0
+  },
+  "t2": {
+   "big": "characters/自分",
+   "mini": "字: あなたの絵が来ると、ここに出ます",
+   "over": 0
+  }
+ },
+ {
+  "side": "after",
+  "id": "down",
+  "label": "棚が読めない・断られた",
+  "t1": {
+   "big": "characters/自分",
+   "mini": "字: 読めませんでした",
+   "over": 0
+  },
+  "t2": {
+   "big": "characters/自分",
+   "mini": "字: 読めませんでした",
+   "over": 0
+  }
+ },
+ {
+  "side": "after",
+  "id": "rosterdown",
+  "label": "名簿に居て、棚が読めない",
+  "t1": {
+   "big": "自分/plain-640.webp",
+   "mini": "自分/plain-256.webp",
+   "over": 0
+  },
+  "t2": {
+   "big": "自分/plain-640.webp",
+   "mini": "自分/plain-256.webp",
+   "over": 0
+  }
+ },
+ {
+  "side": "after",
+  "id": "medown",
+  "label": "自分を読めない",
+  "t1": {
+   "big": "characters/自分",
+   "mini": "字: 読めませんでした",
+   "over": 0
+  },
+  "t2": {
+   "big": "characters/自分",
+   "mini": "字: 読めませんでした",
+   "over": 0
+  }
+ },
+ {
+  "side": "after",
+  "id": "mewait",
+  "label": "自分を読んでいる途中（棚の口は「居ない」）",
+  "t1": {
+   "big": null,
+   "mini": "字: 読み込んでいます…",
+   "over": 0
+  },
+  "t2": {
+   "big": "characters/自分",
+   "mini": "字: 読めませんでした",
+   "over": 0
+  }
+ },
+ {
+  "side": "after",
+  "id": "again",
+  "label": "読めないあと、読み直しを押す",
+  "t1": {
+   "big": "characters/自分",
+   "mini": "字: 読めませんでした",
+   "over": 0
+  },
+  "t2": {
+   "big": "characters/自分",
+   "mini": "字: 読めませんでした",
+   "over": 0
+  },
+  "button": 1,
+  "pressed": true,
+  "t3": {
+   "big": "自分/plain-640.webp",
+   "mini": "自分/plain-256.webp",
+   "over": 0
+  }
+ },
+ {
+  "side": "after",
+  "id": "wait",
+  "label": "読んでいる途中",
+  "t1": {
+   "big": null,
+   "mini": "字: 読み込んでいます…",
+   "over": 0
+  },
+  "t2": {
+   "big": null,
+   "mini": "字: 読み込んでいます…",
+   "over": 0
+  }
+ },
+ {
+  "side": "after",
+  "id": "out",
+  "label": "ログインしていない",
+  "t1": {
+   "big": "characters/自分",
+   "mini": "枠なし",
+   "over": 0
+  },
+  "t2": {
+   "big": "characters/自分",
+   "mini": "枠なし",
+   "over": 0
+  }
+ }
+]

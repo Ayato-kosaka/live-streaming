@@ -1,0 +1,7 @@
+route.mjs 根=/home/runner/work/live-streaming/live-streaming / 手元の絵 住人0 視聴者0 ショート0 キャラ0
+  1/2    191.5KB 10本  400:167 700:195 900:149  /index.html  （JS の前だけの字 3）
+  2/2    528.3KB 15本  400:0 700:543 900:66  /updates.html  （JS の前だけの字 1）
+
+2面  合計 0.70MB  中央 528.3KB  -> /tmp/shots/w.json
+route.mjs 本物で返した枚数: ショート 0/2 / キャラ 0/10
+route.mjs ⚠ ショート と キャラ は1枚も本物を返せていません（python3 tools/sprites/avatars.py / chars.py で先に落とす）

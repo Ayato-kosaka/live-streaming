@@ -1,0 +1,792 @@
+数えた面 321 枚
+書き出し 321 面
+読み込みの流れから 321 枚ぶん
+落とす: ZenMaruGothic-Regular.ttf
+落とす: ZenMaruGothic-Bold.ttf
+落とす: ZenMaruGothic-Black.ttf
+  書体に字形が無い字 400:118  700:371  900:119
+  冷たい束に回した字 400:1236 700:375 900:868
+  切り分けの種類 898
+  切り分けの種類 303
+  切り分けの種類 1278
+● 太さ 400（1227 字）
+  束0    334字    26KB  <- 183面
+  束1    254字    58KB  <- 2面
+  束2    104字    23KB  <- 6面
+  束3    100字    21KB  <- 34面
+  束4     99字     5KB  <- 67面
+  束5     94字    22KB  <- 17面
+  束6     85字    17KB  <- 17面
+  束7     77字    17KB  <- 41面
+  束8     53字    11KB  <- 52面
+  束9     17字     4KB  <- 37面
+  束10      8字     1KB  <- 52面
+  束11   1236字   246KB  <- 0面（冷たい束。出たときだけ取りに行く）
+  束12      2字     0KB  <- 183面
+● 太さ 700（2088 字）
+  束0    442字    48KB  <- 183面
+  束1    239字    57KB  <- 27面
+  束2    237字    56KB  <- 79面
+  束3    233字    53KB  <- 117面
+  束4    210字    48KB  <- 100面
+  束5    189字    46KB  <- 75面
+  束6    138字    30KB  <- 154面
+  束7    129字    30KB  <- 103面
+  束8     99字     5KB  <- 68面
+  束9     95字    23KB  <- 101面
+  束10     75字    18KB  <- 96面
+  束11    375字    69KB  <- 0面（冷たい束。出たときだけ取りに行く）
+  束12      2字     0KB  <- 183面
+● 太さ 900（1595 字）
+  束0    482字    56KB  <- 183面
+  束1    159字    38KB  <- 50面
+  束2    125字    28KB  <- 109面
+  束3    125字    28KB  <- 145面
+  束4    121字    29KB  <- 93面
+  束5    113字    25KB  <- 160面
+  束6    110字    26KB  <- 111面
+  束7     99字     5KB  <- 67面
+  束8     98字    21KB  <- 143面
+  束9     81字    21KB  <- 122面
+  束10     80字    18KB  <- 76面
+  束11    868字   182KB  <- 0面（冷たい束。出たときだけ取りに行く）
+  束12      2字     0KB  <- 183面
+  travel/bulgaria/sofia 400   1197字   188KB
+  travel/bulgaria/sofia 700    605字    73KB
+  travel/bulgaria/sofia 900    582字    76KB
+  travel/bulgaria/sofia/yogurt 400    468字    54KB
+  travel/bulgaria/sofia/yogurt 700    388字    37KB
+  travel/bulgaria/sofia/yogurt 900    384字    35KB
+  travel/bulgaria/sofia/xmas 400    447字    48KB
+  travel/bulgaria/sofia/xmas 700    385字    36KB
+  travel/bulgaria/sofia/xmas 900    384字    35KB
+  travel/bulgaria/sofia/banitsa 400    457字    50KB
+  travel/bulgaria/sofia/banitsa 700    386字    37KB
+  travel/bulgaria/sofia/banitsa 900    383字    35KB
+  travel/bulgaria/sofia/hotspring 400    465字    50KB
+  travel/bulgaria/sofia/hotspring 700    387字    37KB
+  travel/bulgaria/sofia/hotspring 900    385字    36KB
+  travel/bulgaria/sofia/nevsky 400    462字    49KB
+  travel/bulgaria/sofia/nevsky 700    387字    37KB
+  travel/bulgaria/sofia/nevsky 900    381字    35KB
+  travel/bulgaria/sofia/mekitsa 400    435字    45KB
+  travel/bulgaria/sofia/mekitsa 700    383字    36KB
+  travel/bulgaria/sofia/mekitsa 900    381字    36KB
+  travel/bulgaria/sofia/biryani 400    467字    52KB
+  travel/bulgaria/sofia/biryani 700    397字    38KB
+  travel/bulgaria/sofia/biryani 900    381字    34KB
+  travel/bulgaria/sofia/xmas-hotwine 400    471字    52KB
+  travel/bulgaria/sofia/xmas-hotwine 700    390字    37KB
+  travel/bulgaria/sofia/xmas-hotwine 900    379字    34KB
+  travel/bulgaria/sofia/flixbus 400    441字    46KB
+  travel/bulgaria/sofia/flixbus 700    384字    36KB
+  travel/bulgaria/sofia/flixbus 900    382字    35KB
+  travel/north-macedonia/skopje 400   1016字   151KB
+  travel/north-macedonia/skopje 700    701字    92KB
+  travel/north-macedonia/skopje 900    532字    64KB
+  travel/north-macedonia/skopje/oldtown 400    511字    60KB
+  travel/north-macedonia/skopje/oldtown 700    386字    37KB
+  travel/north-macedonia/skopje/oldtown 900    389字    36KB
+  travel/north-macedonia/skopje/kosmos 400    456字    48KB
+  travel/north-macedonia/skopje/kosmos 700    384字    37KB
+  travel/north-macedonia/skopje/kosmos 900    392字    36KB
+  travel/north-macedonia/skopje/square 400    476字    55KB
+  travel/north-macedonia/skopje/square 700    393字    39KB
+  travel/north-macedonia/skopje/square 900    401字    39KB
+  travel/north-macedonia/skopje/panpan 400    428字    43KB
+  travel/north-macedonia/skopje/panpan 700    377字    35KB
+  travel/north-macedonia/skopje/panpan 900    389字    37KB
+  travel/north-macedonia/skopje/clement 400    456字    49KB
+  travel/north-macedonia/skopje/clement 700    379字    35KB
+  travel/north-macedonia/skopje/clement 900    387字    36KB
+  travel/north-macedonia/skopje/debar-maalo 400    452字    48KB
+  travel/north-macedonia/skopje/debar-maalo 700    383字    37KB
+  travel/north-macedonia/skopje/debar-maalo 900    381字    35KB
+  travel/north-macedonia/skopje/stray-cats 400    485字    55KB
+  travel/north-macedonia/skopje/stray-cats 700    397字    39KB
+  travel/north-macedonia/skopje/stray-cats 900    394字    37KB
+  travel/north-macedonia/skopje/cookie 400    431字    45KB
+  travel/north-macedonia/skopje/cookie 700    388字    37KB
+  travel/north-macedonia/skopje/cookie 900    393字    38KB
+  travel/romania/bucharest 400    898字   135KB
+  travel/romania/bucharest 700    613字    82KB
+  travel/romania/bucharest 900    539字    67KB
+  travel/romania/bucharest/couscous 400    462字    51KB
+  travel/romania/bucharest/couscous 700    393字    39KB
+  travel/romania/bucharest/couscous 900    376字    34KB
+  travel/romania/bucharest/nightlife 400    464字    52KB
+  travel/romania/bucharest/nightlife 700    397字    39KB
+  travel/romania/bucharest/nightlife 900    386字    36KB
+  travel/romania/bucharest/sukiyaki 400    447字    49KB
+  travel/romania/bucharest/sukiyaki 700    385字    37KB
+  travel/romania/bucharest/sukiyaki 900    385字    36KB
+  travel/romania/bucharest/sarmale 400    420字    43KB
+  travel/romania/bucharest/sarmale 700    383字    37KB
+  travel/romania/bucharest/sarmale 900    384字    35KB
+  travel/romania/bucharest/starbucks 400    440字    46KB
+  travel/romania/bucharest/starbucks 700    382字    36KB
+  travel/romania/bucharest/starbucks 900    380字    35KB
+  travel/romania/bucharest/curry 400    429字    44KB
+  travel/romania/bucharest/curry 700    376字    35KB
+  travel/romania/bucharest/curry 900    388字    36KB
+  travel/romania/bucharest/military-museum 400    450字    48KB
+  travel/romania/bucharest/military-museum 700    399字    41KB
+  travel/romania/bucharest/military-museum 900    392字    38KB
+  travel/romania/bucharest/papanasi 400    442字    46KB
+  travel/romania/bucharest/papanasi 700    374字    34KB
+  travel/romania/bucharest/papanasi 900    378字    34KB
+  travel/romania/timisoara/mcdonalds 400    454字    49KB
+  travel/romania/timisoara/mcdonalds 700    383字    37KB
+  travel/romania/timisoara/mcdonalds 900    378字    34KB
+  travel/serbia/belgrade 400    911字   132KB
+  travel/serbia/belgrade 700    629字    79KB
+  travel/serbia/belgrade 900    536字    66KB
+  travel/serbia/belgrade/ice 400    435字    46KB
+  travel/serbia/belgrade/ice 700    380字    36KB
+  travel/serbia/belgrade/ice 900    382字    35KB
+  travel/serbia/belgrade/mic 400    470字    52KB
+  travel/serbia/belgrade/mic 700    389字    37KB
+  travel/serbia/belgrade/mic 900    392字    37KB
+  travel/serbia/belgrade/fortress 400    492字    56KB
+  travel/serbia/belgrade/fortress 700    392字    38KB
+  travel/serbia/belgrade/fortress 900    389字    36KB
+  travel/serbia/belgrade/bus-station 400    447字    47KB
+  travel/serbia/belgrade/bus-station 700    390字    38KB
+  travel/serbia/belgrade/bus-station 900    384字    36KB
+  travel/serbia/belgrade/xmas-market 400    430字    44KB
+  travel/serbia/belgrade/xmas-market 700    389字    38KB
+  travel/serbia/belgrade/xmas-market 900    380字    35KB
+  travel/romania/bucharest/xmas-market 400    461字    51KB
+  travel/romania/bucharest/xmas-market 700    387字    37KB
+  travel/romania/bucharest/xmas-market 900    387字    36KB
+  travel/serbia/belgrade/saint-sava 400    426字    43KB
+  travel/serbia/belgrade/saint-sava 700    386字    37KB
+  travel/serbia/belgrade/saint-sava 900    386字    35KB
+  travel/croatia/dubrovnik 400    914字   137KB
+  travel/croatia/dubrovnik 700    572字    73KB
+  travel/croatia/dubrovnik 900    549字    67KB
+  travel/croatia/split 400    836字   123KB
+  travel/croatia/split 700    560字    72KB
+  travel/croatia/split 900    538字    65KB
+  travel/croatia/split/steak 400    428字    44KB
+  travel/croatia/split/steak 700    377字    35KB
+  travel/croatia/split/steak 900    382字    36KB
+  travel/albania/shkoder 400    809字   116KB
+  travel/albania/shkoder 700    544字    66KB
+  travel/albania/shkoder 900    511字    59KB
+  travel/greece/athens 400    946字   137KB
+  travel/greece/athens 700    634字    77KB
+  travel/greece/athens 900    530字    64KB
+  travel/albania/tirana 400    864字   126KB
+  travel/albania/tirana 700    584字    75KB
+  travel/albania/tirana 900    539字    66KB
+  travel/albania/tirana/hostel 400    449字    48KB
+  travel/albania/tirana/hostel 700    379字    36KB
+  travel/albania/tirana/hostel 900    383字    35KB
+  travel/albania/tirana/airport 400    462字    51KB
+  travel/albania/tirana/airport 700    378字    35KB
+  travel/albania/tirana/airport 900    382字    35KB
+  travel/albania/tirana/gjelltore 400    412字    40KB
+  travel/albania/tirana/gjelltore 700    378字    35KB
+  travel/albania/tirana/gjelltore 900    381字    35KB
+  travel/albania/tirana/mosque 400    417字    41KB
+  travel/albania/tirana/mosque 700    380字    35KB
+  travel/albania/tirana/mosque 900    391字    36KB
+  travel/albania/tirana/sufllaqe 400    452字    48KB
+  travel/albania/tirana/sufllaqe 700    384字    37KB
+  travel/albania/tirana/sufllaqe 900    387字    35KB
+  travel/albania/tirana/walk 400    491字    56KB
+  travel/albania/tirana/walk 700    392字    38KB
+  travel/albania/tirana/walk 900    393字    36KB
+  travel/turkey/istanbul 400    915字   137KB
+  travel/turkey/istanbul 700    567字    72KB
+  travel/turkey/istanbul 900    500字    57KB
+  travel/uk/london 400    911字   138KB
+  travel/uk/london 700    591字    78KB
+  travel/uk/london 900    502字    58KB
+  travel/turkey/istanbul/blue 400    481字    53KB
+  travel/turkey/istanbul/blue 700    386字    36KB
+  travel/turkey/istanbul/blue 900    388字    36KB
+  travel/turkey/istanbul/galata 400    464字    50KB
+  travel/turkey/istanbul/galata 700    381字    36KB
+  travel/turkey/istanbul/galata 900    393字    37KB
+  travel/turkey/istanbul/ferry 400    487字    56KB
+  travel/turkey/istanbul/ferry 700    380字    35KB
+  travel/turkey/istanbul/ferry 900    377字    34KB
+  travel/turkey/istanbul/touts 400    472字    53KB
+  travel/turkey/istanbul/touts 700    387字    38KB
+  travel/turkey/istanbul/touts 900    386字    36KB
+  travel/turkey/istanbul/arrival 400    490字    55KB
+  travel/turkey/istanbul/arrival 700    388字    37KB
+  travel/turkey/istanbul/arrival 900    380字    35KB
+  travel/armenia/yerevan 400    923字   139KB
+  travel/armenia/yerevan 700    593字    78KB
+  travel/armenia/yerevan 900    527字    62KB
+  travel/georgia/kazbegi 400    825字   119KB
+  travel/georgia/kazbegi 700    562字    70KB
+  travel/georgia/kazbegi 900    503字    56KB
+  travel/georgia/tbilisi 400    890字   132KB
+  travel/georgia/tbilisi 700    691字    96KB
+  travel/georgia/tbilisi 900    518字    60KB
+  travel/georgia/batumi 400    823字   120KB
+  travel/georgia/batumi 700    703字   100KB
+  travel/georgia/batumi 900    512字    59KB
+  travel/georgia/kutaisi 400    338字    27KB
+  travel/georgia/kutaisi 700    372字    35KB
+  travel/georgia/kutaisi 900    378字    35KB
+  travel/georgia/borjomi 400    338字    27KB
+  travel/georgia/borjomi 700    377字    35KB
+  travel/georgia/borjomi 900    388字    37KB
+  travel/georgia/zugdidi 400    338字    27KB
+  travel/georgia/zugdidi 700    375字    35KB
+  travel/georgia/zugdidi 900    377字    34KB
+  travel/georgia/mestia 400    338字    27KB
+  travel/georgia/mestia 700    373字    35KB
+  travel/georgia/mestia 900    371字    33KB
+  travel/georgia/kutaisi/cheese-bread 400    456字    49KB
+  travel/georgia/kutaisi/cheese-bread 700    380字    36KB
+  travel/georgia/kutaisi/cheese-bread 900    378字    35KB
+  travel/georgia/kutaisi/walk 400    472字    51KB
+  travel/georgia/kutaisi/walk 700    382字    36KB
+  travel/georgia/kutaisi/walk 900    384字    36KB
+  travel/georgia/borjomi/arrival 400    493字    56KB
+  travel/georgia/borjomi/arrival 700    387字    37KB
+  travel/georgia/borjomi/arrival 900    393字    37KB
+  travel/georgia/borjomi/falls-hike 400    482字    55KB
+  travel/georgia/borjomi/falls-hike 700    380字    36KB
+  travel/georgia/borjomi/falls-hike 900    377字    34KB
+  travel/georgia/borjomi/quiet-town 400    489字    55KB
+  travel/georgia/borjomi/quiet-town 700    381字    37KB
+  travel/georgia/borjomi/quiet-town 900    388字    37KB
+  travel/georgia/zugdidi/walk 400    482字    55KB
+  travel/georgia/zugdidi/walk 700    407字    42KB
+  travel/georgia/zugdidi/walk 900    404字    40KB
+  travel/georgia/zugdidi/eat-drink 400    471字    52KB
+  travel/georgia/zugdidi/eat-drink 700    392字    38KB
+  travel/georgia/zugdidi/eat-drink 900    392字    37KB
+  travel/georgia/batumi/sunset 400    508字    59KB
+  travel/georgia/batumi/sunset 700    386字    37KB
+  travel/georgia/batumi/sunset 900    397字    38KB
+  travel/georgia/batumi/night 400    469字    53KB
+  travel/georgia/batumi/night 700    390字    38KB
+  travel/georgia/batumi/night 900    388字    37KB
+  travel/georgia/mestia/first-days 400    526字    62KB
+  travel/georgia/mestia/first-days 700    393字    38KB
+  travel/georgia/mestia/first-days 900    398字    38KB
+  travel/georgia/tbilisi/ropeway 400    472字    53KB
+  travel/georgia/tbilisi/ropeway 700    383字    37KB
+  travel/georgia/tbilisi/ropeway 900    379字    35KB
+  travel/georgia/tbilisi/botanical 400    473字    52KB
+  travel/georgia/tbilisi/botanical 700    381字    36KB
+  travel/georgia/tbilisi/botanical 900    380字    35KB
+  travel/georgia/tbilisi/hill 400    467字    50KB
+  travel/georgia/tbilisi/hill 700    384字    37KB
+  travel/georgia/tbilisi/hill 900    384字    35KB
+  travel/georgia/kazbegi/bus 400    475字    53KB
+  travel/georgia/kazbegi/bus 700    382字    36KB
+  travel/georgia/kazbegi/bus 900    381字    35KB
+  travel/georgia/kazbegi/valley 400    480字    54KB
+  travel/georgia/kazbegi/valley 700    385字    37KB
+  travel/georgia/kazbegi/valley 900    382字    36KB
+  travel/armenia/yerevan/sevan 400    557字    70KB
+  travel/armenia/yerevan/sevan 700    390字    38KB
+  travel/armenia/yerevan/sevan 900    380字    35KB
+  travel/armenia/yerevan/bus 400    472字    53KB
+  travel/armenia/yerevan/bus 700    379字    36KB
+  travel/armenia/yerevan/bus 900    394字    38KB
+  travel/armenia/yerevan/lake 400    462字    51KB
+  travel/armenia/yerevan/lake 700    377字    35KB
+  travel/armenia/yerevan/lake 900    381字    35KB
+  travel/armenia/yerevan/cascade 400    452字    48KB
+  travel/armenia/yerevan/cascade 700    389字    37KB
+  travel/armenia/yerevan/cascade 900    382字    35KB
+  travel/armenia/yerevan/memorial 400    493字    57KB
+  travel/armenia/yerevan/memorial 700    383字    36KB
+  travel/armenia/yerevan/memorial 900    373字    33KB
+  travel/armenia/yerevan/bakery 400    452字    48KB
+  travel/armenia/yerevan/bakery 700    383字    36KB
+  travel/armenia/yerevan/bakery 900    384字    35KB
+  travel/armenia/yerevan/market 400    491字    56KB
+  travel/armenia/yerevan/market 700    387字    37KB
+  travel/armenia/yerevan/market 900    385字    35KB
+  travel/egypt/siwa 400    861字   128KB
+  travel/egypt/siwa 700    550字    69KB
+  travel/egypt/siwa 900    515字    60KB
+  travel/egypt/cairo/giza 400    479字    55KB
+  travel/egypt/cairo/giza 700    380字    36KB
+  travel/egypt/cairo/giza 900    392字    37KB
+  travel/egypt/cairo/arrival 400    510字    59KB
+  travel/egypt/cairo/arrival 700    381字    36KB
+  travel/egypt/cairo/arrival 900    393字    38KB
+  travel/egypt/cairo/food 400    498字    58KB
+  travel/egypt/cairo/food 700    384字    37KB
+  travel/egypt/cairo/food 900    387字    36KB
+  travel/egypt/luxor/arrival 400    492字    57KB
+  travel/egypt/luxor/arrival 700    389字    38KB
+  travel/egypt/luxor/arrival 900    390字    37KB
+  travel/egypt/luxor/west-bank 400    509字    60KB
+  travel/egypt/luxor/west-bank 700    389字    38KB
+  travel/egypt/luxor/west-bank 900    391字    37KB
+  travel/cyprus/larnaca/airport 400    496字    57KB
+  travel/cyprus/larnaca/airport 700    396字    39KB
+  travel/cyprus/larnaca/airport 900    384字    36KB
+  travel/cyprus/larnaca/after-egypt 400    465字    50KB
+  travel/cyprus/larnaca/after-egypt 700    383字    36KB
+  travel/cyprus/larnaca/after-egypt 900    389字    37KB
+  travel/cyprus/nicosia/first-week 400    527字    62KB
+  travel/cyprus/nicosia/first-week 700    390字    38KB
+  travel/cyprus/nicosia/first-week 900    405字    40KB
+  travel/cyprus/nicosia/old-town 400    474字    52KB
+  travel/cyprus/nicosia/old-town 700    382字    36KB
+  travel/cyprus/nicosia/old-town 900    404字    39KB
+  travel/france/south-france/villages 400    495字    56KB
+  travel/france/south-france/villages 700    396字    39KB
+  travel/france/south-france/villages 900    391字    37KB
+  travel/france/south-france/baux-collioure 400    500字    56KB
+  travel/france/south-france/baux-collioure 700    395字    38KB
+  travel/france/south-france/baux-collioure 900    382字    35KB
+  travel/france/paris/arrival 400    486字    55KB
+  travel/france/paris/arrival 700    380字    36KB
+  travel/france/paris/arrival 900    387字    36KB
+  travel/france/paris/walk 400    506字    59KB
+  travel/france/paris/walk 700    387字    37KB
+  travel/france/paris/walk 900    397字    38KB
+  travel/france/paris/baguette 400    510字    61KB
+  travel/france/paris/baguette 700    383字    37KB
+  travel/france/paris/baguette 900    390字    37KB
+  travel/france/paris/seine-cruise 400    477字    53KB
+  travel/france/paris/seine-cruise 700    388字    37KB
+  travel/france/paris/seine-cruise 900    383字    35KB
+  travel/france/paris/first-week 400    494字    57KB
+  travel/france/paris/first-week 700    392字    39KB
+  travel/france/paris/first-week 900    388字    37KB
+  travel/jordan/dead-sea/beach 400    488字    56KB
+  travel/jordan/dead-sea/beach 700    386字    37KB
+  travel/jordan/dead-sea/beach 900    388字    36KB
+  travel/jordan/amman/food 400    479字    54KB
+  travel/jordan/amman/food 700    385字    36KB
+  travel/jordan/amman/food 900    387字    36KB
+  travel/jordan/amman/walk 400    502字    58KB
+  travel/jordan/amman/walk 700    389字    38KB
+  travel/jordan/amman/walk 900    394字    38KB
+  travel/jordan/amman/citadel 400    476字    53KB
+  travel/jordan/amman/citadel 700    384字    37KB
+  travel/jordan/amman/citadel 900    388字    37KB
+  travel/jordan/amman/arrival 400    454字    49KB
+  travel/jordan/amman/arrival 700    385字    37KB
+  travel/jordan/amman/arrival 900    382字    35KB
+  travel/jordan/petra/town 400    490字    56KB
+  travel/jordan/petra/town 700    388字    38KB
+  travel/jordan/petra/town 900    388字    36KB
+  travel/jordan/petra/dinner 400    452字    48KB
+  travel/jordan/petra/dinner 700    394字    38KB
+  travel/jordan/petra/dinner 900    383字    35KB
+  travel/jordan/petra/ruins 400    480字    54KB
+  travel/jordan/petra/ruins 700    392字    38KB
+  travel/jordan/petra/ruins 900    402字    39KB
+  legends/india-street-food 400    904字   136KB
+  legends/india-street-food 700    460字    51KB
+  legends/india-street-food 900    540字    66KB
+  travel/egypt/siwa/lake 400    486字    56KB
+  travel/egypt/siwa/lake 700    399字    40KB
+  travel/egypt/siwa/lake 900    390字    37KB
+  travel/egypt/siwa/sunset 400    486字    55KB
+  travel/egypt/siwa/sunset 700    384字    37KB
+  travel/egypt/siwa/sunset 900    389字    36KB
+  travel/azerbaijan/baku 400    338字    27KB
+  travel/azerbaijan/baku 700    376字    35KB
+  travel/azerbaijan/baku 900    424字    43KB
+  travel/azerbaijan/baku/old-town 400    511字    62KB
+  travel/azerbaijan/baku/old-town 700    382字    36KB
+  travel/azerbaijan/baku/old-town 900    382字    35KB
+  travel/azerbaijan/baku/food 400    461字    50KB
+  travel/azerbaijan/baku/food 700    389字    37KB
+  travel/azerbaijan/baku/food 900    384字    36KB
+  travel/azerbaijan/baku/border-bus 400    454字    48KB
+  travel/azerbaijan/baku/border-bus 700    381字    36KB
+  travel/azerbaijan/baku/border-bus 900    391字    36KB
+  travel/uk/birmingham/balti 400    450字    48KB
+  travel/uk/birmingham/balti 700    385字    37KB
+  travel/uk/birmingham/balti 900    398字    39KB
+  travel/uk/liverpool/dock 400    504字    58KB
+  travel/uk/liverpool/dock 700    384字    36KB
+  travel/uk/liverpool/dock 900    395字    38KB
+  travel/uk/chester/walls 400    465字    50KB
+  travel/uk/chester/walls 700    386字    37KB
+  travel/uk/chester/walls 900    394字    37KB
+  travel/uk/glasgow/walk 400    485字    54KB
+  travel/uk/glasgow/walk 700    380字    36KB
+  travel/uk/glasgow/walk 900    396字    38KB
+  travel/uk/bath/roman-baths 400    495字    56KB
+  travel/uk/bath/roman-baths 700    380字    36KB
+  travel/uk/bath/roman-baths 900    391字    37KB
+  travel/uk/bristol/walk 400    482字    54KB
+  travel/uk/bristol/walk 700    378字    35KB
+  travel/uk/bristol/walk 900    392字    37KB
+  travel/uk/london/guard 400    508字    60KB
+  travel/uk/london/guard 700    384字    36KB
+  travel/uk/london/guard 900    392字    38KB
+  travel/belgium/liege/waffle 400    449字    48KB
+  travel/belgium/liege/waffle 700    381字    36KB
+  travel/belgium/liege/waffle 900    398字    39KB
+  travel/belgium/liege/walk 400    470字    53KB
+  travel/belgium/liege/walk 700    381字    36KB
+  travel/belgium/liege/walk 900    397字    38KB
+  travel/belgium/liege/outdoors 400    448字    47KB
+  travel/belgium/liege/outdoors 700    376字    35KB
+  travel/belgium/liege/outdoors 900    385字    36KB
+  travel/belgium/brussels/choco-moules 400    475字    53KB
+  travel/belgium/brussels/choco-moules 700    391字    38KB
+  travel/belgium/brussels/choco-moules 900    390字    37KB
+  travel/belgium/brussels/saturday 400    457字    50KB
+  travel/belgium/brussels/saturday 700    380字    35KB
+  travel/belgium/brussels/saturday 900    385字    36KB
+  travel/germany/berlin 400    338字    27KB
+  travel/germany/berlin 700    380字    37KB
+  travel/germany/berlin 900    393字    38KB
+  travel/germany/berlin/arrival 400    457字    50KB
+  travel/germany/berlin/arrival 700    386字    37KB
+  travel/germany/berlin/arrival 900    385字    36KB
+  travel/germany/berlin/wall 400    472字    52KB
+  travel/germany/berlin/wall 700    388字    38KB
+  travel/germany/berlin/wall 900    382字    35KB
+  travel/germany/berlin/sweets 400    431字    43KB
+  travel/germany/berlin/sweets 700    383字    36KB
+  travel/germany/berlin/sweets 900    383字    36KB
+  travel/germany/cologne 400    339字    27KB
+  travel/germany/cologne 700    385字    37KB
+  travel/germany/cologne 900    389字    37KB
+  travel/germany/cologne/arrival 400    445字    47KB
+  travel/germany/cologne/arrival 700    382字    36KB
+  travel/germany/cologne/arrival 900    390字    37KB
+  travel/germany/cologne/cathedral 400    452字    49KB
+  travel/germany/cologne/cathedral 700    387字    37KB
+  travel/germany/cologne/cathedral 900    393字    37KB
+  travel/germany/cologne/airport 400    447字    47KB
+  travel/germany/cologne/airport 700    380字    36KB
+  travel/germany/cologne/airport 900    382字    36KB
+■ 面ごとに落ちる書体（焼いた実寸。ここに無い字は端末の書体に落ちる）
+  index              152KB
+  island/nordic      358KB
+  travel             323KB
+  kitchen            232KB
+  streams            393KB
+  board              235KB
+  friends            225KB
+  travel/finland     787KB
+  404                365KB
+  about              358KB
+  all                691KB
+  apps               557KB
+  apps/nanikore      520KB
+  apps/nanitabeyo    651KB
+  apps/spelieve      517KB
+  cards              340KB
+  cards/import       133KB
+  design             661KB
+  goods              439KB
+  goods/stickers     427KB
+  island             356KB
+  island/balkans     311KB
+  island/caucasus    603KB
+  island/caucasus/streams   388KB
+  island/europe      449KB
+  island/europe/streams   388KB
+  island/iran-walk   364KB
+  island/iran-walk/streams   244KB
+  island/middle-east   520KB
+  island/middle-east/streams   350KB
+  island/nordic/day/1   711KB
+  island/nordic/day/2   635KB
+  island/nordic/day/3   692KB
+  island/nordic/day/4   642KB
+  island/nordic/day/5   687KB
+  island/nordic/day/6   665KB
+  island/nordic/day/7   692KB
+  island/nordic/day/8   701KB
+  island/nordic/day/9   644KB
+  island/nordic/day/depart   663KB
+  island/nordic/guide   921KB
+  island/nordic/streams   302KB
+  kitchen/acqua-pazza   470KB
+  kitchen/ajillo     420KB
+  kitchen/assassins-pasta   294KB
+  kitchen/az-curry   284KB
+  kitchen/az-pilaf   313KB
+  kitchen/az-salad   200KB
+  kitchen/biryani    450KB
+  kitchen/carbonara   399KB
+  kitchen/chawanmushi   394KB
+  kitchen/cheese-olive-focaccia   507KB
+  kitchen/chicken-couscous   353KB
+  kitchen/chicken-cream-stew   368KB
+  kitchen/chicken-curry   492KB
+  kitchen/chicken-katsu-don   336KB
+  kitchen/chicken-sukiyaki   353KB
+  kitchen/choco-cheesecake   398KB
+  kitchen/compote    338KB
+  kitchen/crepe      329KB
+  kitchen/egg-sandwich   213KB
+  kitchen/french-toast   153KB
+  kitchen/fruit-juice   191KB
+  kitchen/galette    437KB
+  kitchen/garlic-tomato   336KB
+  kitchen/german-potato   252KB
+  kitchen/gyoza      399KB
+  kitchen/hottarakashi-bread   476KB
+  kitchen/iwashi-hiyashi   284KB
+  kitchen/iwashi-paella   419KB
+  kitchen/iwashi-shioyaki   400KB
+  kitchen/kamatama-udon   549KB
+  kitchen/karaage    391KB
+  kitchen/karaage-teishoku   292KB
+  kitchen/kebab      296KB
+  kitchen/korokke    363KB
+  kitchen/margherita   354KB
+  kitchen/nanban-5   507KB
+  kitchen/ojakhuri   415KB
+  kitchen/okonomiyaki   373KB
+  kitchen/olive-margherita   452KB
+  kitchen/oshinko    283KB
+  kitchen/pepper-pot-au-feu   428KB
+  kitchen/pot-au-feu   363KB
+  kitchen/raisin-walnut-bread   448KB
+  kitchen/roast-chicken   211KB
+  kitchen/russian-soup   369KB
+  kitchen/shkmeruli-pasta   377KB
+  kitchen/takikomi-gohan   338KB
+  kitchen/tamagoyaki   361KB
+  kitchen/tavce-gravce   442KB
+  kitchen/tempura    401KB
+  kitchen/tomato-chicken-rice   288KB
+  kitchen/tortilla   353KB
+  legends            449KB
+  legends/egypt-festival   394KB
+  legends/india-street-food   254KB（ひとりぶん）
+  legends/iran-walk   602KB
+  legends/iwashi-festival   275KB
+  legends/kazbegi    559KB
+  legends/million-views   541KB
+  legends/newyear-24h   287KB
+  legends/nordic     580KB
+  legends/roulette-georgia   357KB
+  legends/thousand-subs   204KB
+  me                 207KB
+  me/desk            174KB
+  me/game-proto      416KB
+  me/game-rules      128KB
+  me/game-v4         231KB
+  me/roulette        157KB
+  months             345KB
+  months/2026-01     371KB
+  months/2026-02     401KB
+  months/2026-03     341KB
+  months/2026-04     422KB
+  months/2026-05     499KB
+  months/2026-06     401KB
+  months/2026-07     422KB
+  months/2026-08     475KB
+  months/2026-09     437KB
+  months/2026-10     437KB
+  months/2026-11     415KB
+  play               670KB
+  privacy            749KB
+  roulette             0KB
+  streams/cooking    421KB
+  streams/making     561KB
+  streams/meeting    503KB
+  streams/monthly    561KB
+  streams/walk       490KB
+  tip                572KB
+  tokushoho          615KB
+  travel/albania     708KB
+  travel/albania/shkoder   242KB（ひとりぶん）
+  travel/albania/tirana   268KB（ひとりぶん）
+  travel/albania/tirana/airport   123KB（ひとりぶん）
+  travel/albania/tirana/gjelltore   112KB（ひとりぶん）
+  travel/albania/tirana/hostel   121KB（ひとりぶん）
+  travel/albania/tirana/mosque   114KB（ひとりぶん）
+  travel/albania/tirana/sufllaqe   121KB（ひとりぶん）
+  travel/albania/tirana/walk   131KB（ひとりぶん）
+  travel/armenia     673KB
+  travel/armenia/yerevan   280KB（ひとりぶん）
+  travel/armenia/yerevan/bakery   121KB（ひとりぶん）
+  travel/armenia/yerevan/bus   128KB（ひとりぶん）
+  travel/armenia/yerevan/cascade   121KB（ひとりぶん）
+  travel/armenia/yerevan/lake   122KB（ひとりぶん）
+  travel/armenia/yerevan/market   129KB（ひとりぶん）
+  travel/armenia/yerevan/memorial   128KB（ひとりぶん）
+  travel/armenia/yerevan/sevan   144KB（ひとりぶん）
+  travel/austria     462KB
+  travel/azerbaijan   744KB
+  travel/azerbaijan/baku   106KB（ひとりぶん）
+  travel/azerbaijan/baku/border-bus   121KB（ひとりぶん）
+  travel/azerbaijan/baku/food   124KB（ひとりぶん）
+  travel/azerbaijan/baku/old-town   134KB（ひとりぶん）
+  travel/belgium     686KB
+  travel/belgium/brussels   342KB
+  travel/belgium/brussels/choco-moules   129KB（ひとりぶん）
+  travel/belgium/brussels/saturday   121KB（ひとりぶん）
+  travel/belgium/liege   454KB
+  travel/belgium/liege/outdoors   118KB（ひとりぶん）
+  travel/belgium/liege/waffle   124KB（ひとりぶん）
+  travel/belgium/liege/walk   128KB（ひとりぶん）
+  travel/bulgaria    735KB
+  travel/bulgaria/sofia   338KB（ひとりぶん）
+  travel/bulgaria/sofia/banitsa   123KB（ひとりぶん）
+  travel/bulgaria/sofia/biryani   125KB（ひとりぶん）
+  travel/bulgaria/sofia/flixbus   119KB（ひとりぶん）
+  travel/bulgaria/sofia/hotspring   124KB（ひとりぶん）
+  travel/bulgaria/sofia/mekitsa   118KB（ひとりぶん）
+  travel/bulgaria/sofia/nevsky   122KB（ひとりぶん）
+  travel/bulgaria/sofia/prices   685KB
+  travel/bulgaria/sofia/xmas   121KB（ひとりぶん）
+  travel/bulgaria/sofia/xmas-hotwine   124KB（ひとりぶん）
+  travel/bulgaria/sofia/yogurt   127KB（ひとりぶん）
+  travel/croatia/dubrovnik   277KB（ひとりぶん）
+  travel/croatia/split   260KB（ひとりぶん）
+  travel/croatia/split/steak   115KB（ひとりぶん）
+  travel/cyprus      642KB
+  travel/cyprus/larnaca   466KB
+  travel/cyprus/larnaca/after-egypt   125KB（ひとりぶん）
+  travel/cyprus/larnaca/airport   133KB（ひとりぶん）
+  travel/cyprus/nicosia   506KB
+  travel/cyprus/nicosia/first-week   140KB（ひとりぶん）
+  travel/cyprus/nicosia/old-town   128KB（ひとりぶん）
+  travel/czech       436KB
+  travel/egypt       679KB
+  travel/egypt/cairo   472KB
+  travel/egypt/cairo/arrival   134KB（ひとりぶん）
+  travel/egypt/cairo/food   133KB（ひとりぶん）
+  travel/egypt/cairo/giza   129KB（ひとりぶん）
+  travel/egypt/luxor   456KB
+  travel/egypt/luxor/arrival   133KB（ひとりぶん）
+  travel/egypt/luxor/west-bank   136KB（ひとりぶん）
+  travel/egypt/siwa   258KB（ひとりぶん）
+  travel/egypt/siwa/lake   134KB（ひとりぶん）
+  travel/egypt/siwa/sunset   130KB（ひとりぶん）
+  travel/estonia     822KB
+  travel/france      690KB
+  travel/france/paris   472KB
+  travel/france/paris/arrival   128KB（ひとりぶん）
+  travel/france/paris/baguette   135KB（ひとりぶん）
+  travel/france/paris/first-week   133KB（ひとりぶん）
+  travel/france/paris/seine-cruise   127KB（ひとりぶん）
+  travel/france/paris/walk   135KB（ひとりぶん）
+  travel/france/south-france   359KB
+  travel/france/south-france/baux-collioure   130KB（ひとりぶん）
+  travel/france/south-france/villages   133KB（ひとりぶん）
+  travel/georgia     821KB
+  travel/georgia/batumi   280KB（ひとりぶん）
+  travel/georgia/batumi/night   128KB（ひとりぶん）
+  travel/georgia/batumi/sunset   135KB（ひとりぶん）
+  travel/georgia/borjomi   100KB（ひとりぶん）
+  travel/georgia/borjomi/arrival   132KB（ひとりぶん）
+  travel/georgia/borjomi/falls-hike   125KB（ひとりぶん）
+  travel/georgia/borjomi/quiet-town   130KB（ひとりぶん）
+  travel/georgia/kazbegi   247KB（ひとりぶん）
+  travel/georgia/kazbegi/bus   125KB（ひとりぶん）
+  travel/georgia/kazbegi/valley   128KB（ひとりぶん）
+  travel/georgia/kutaisi    97KB（ひとりぶん）
+  travel/georgia/kutaisi/cheese-bread   121KB（ひとりぶん）
+  travel/georgia/kutaisi/walk   124KB（ひとりぶん）
+  travel/georgia/mestia    95KB（ひとりぶん）
+  travel/georgia/mestia/first-days   139KB（ひとりぶん）
+  travel/georgia/tbilisi   289KB（ひとりぶん）
+  travel/georgia/tbilisi/botanical   123KB（ひとりぶん）
+  travel/georgia/tbilisi/hill   124KB（ひとりぶん）
+  travel/georgia/tbilisi/ropeway   125KB（ひとりぶん）
+  travel/georgia/zugdidi    97KB（ひとりぶん）
+  travel/georgia/zugdidi/eat-drink   128KB（ひとりぶん）
+  travel/georgia/zugdidi/walk   137KB（ひとりぶん）
+  travel/germany     648KB
+  travel/germany/berlin   102KB（ひとりぶん）
+  travel/germany/berlin/arrival   124KB（ひとりぶん）
+  travel/germany/berlin/sweets   116KB（ひとりぶん）
+  travel/germany/berlin/wall   126KB（ひとりぶん）
+  travel/germany/cologne   103KB（ひとりぶん）
+  travel/germany/cologne/airport   120KB（ひとりぶん）
+  travel/germany/cologne/arrival   122KB（ひとりぶん）
+  travel/germany/cologne/cathedral   124KB（ひとりぶん）
+  travel/greece/athens   279KB（ひとりぶん）
+  travel/hungary     377KB
+  travel/jordan      721KB
+  travel/jordan/amman   446KB
+  travel/jordan/amman/arrival   122KB（ひとりぶん）
+  travel/jordan/amman/citadel   128KB（ひとりぶん）
+  travel/jordan/amman/food   128KB（ひとりぶん）
+  travel/jordan/amman/walk   135KB（ひとりぶん）
+  travel/jordan/dead-sea   293KB
+  travel/jordan/dead-sea/beach   130KB（ひとりぶん）
+  travel/jordan/petra   469KB
+  travel/jordan/petra/dinner   122KB（ひとりぶん）
+  travel/jordan/petra/ruins   132KB（ひとりぶん）
+  travel/jordan/petra/town   131KB（ひとりぶん）
+  travel/latvia      800KB
+  travel/lithuania   776KB
+  travel/netherlands   343KB
+  travel/north-macedonia   770KB
+  travel/north-macedonia/skopje   308KB（ひとりぶん）
+  travel/north-macedonia/skopje/clement   120KB（ひとりぶん）
+  travel/north-macedonia/skopje/cookie   121KB（ひとりぶん）
+  travel/north-macedonia/skopje/debar-maalo   121KB（ひとりぶん）
+  travel/north-macedonia/skopje/kale   525KB
+  travel/north-macedonia/skopje/kosmos   121KB（ひとりぶん）
+  travel/north-macedonia/skopje/matka   672KB
+  travel/north-macedonia/skopje/oldtown   134KB（ひとりぶん）
+  travel/north-macedonia/skopje/panpan   115KB（ひとりぶん）
+  travel/north-macedonia/skopje/prices   742KB
+  travel/north-macedonia/skopje/square   134KB（ひとりぶん）
+  travel/north-macedonia/skopje/stray-cats   133KB（ひとりぶん）
+  travel/north-macedonia/skopje/vodno   527KB
+  travel/poland      787KB
+  travel/romania     691KB
+  travel/romania/bucharest   284KB（ひとりぶん）
+  travel/romania/bucharest/couscous   124KB（ひとりぶん）
+  travel/romania/bucharest/curry   117KB（ひとりぶん）
+  travel/romania/bucharest/military-museum   128KB（ひとりぶん）
+  travel/romania/bucharest/nightlife   128KB（ひとりぶん）
+  travel/romania/bucharest/papanasi   115KB（ひとりぶん）
+  travel/romania/bucharest/sarmale   116KB（ひとりぶん）
+  travel/romania/bucharest/starbucks   118KB（ひとりぶん）
+  travel/romania/bucharest/sukiyaki   124KB（ひとりぶん）
+  travel/romania/bucharest/xmas-market   125KB（ひとりぶん）
+  travel/romania/timisoara   211KB
+  travel/romania/timisoara/mcdonalds   121KB（ひとりぶん）
+  travel/serbia      673KB
+  travel/serbia/belgrade   277KB（ひとりぶん）
+  travel/serbia/belgrade/bus-station   121KB（ひとりぶん）
+  travel/serbia/belgrade/fortress   132KB（ひとりぶん）
+  travel/serbia/belgrade/ice   118KB（ひとりぶん）
+  travel/serbia/belgrade/mic   127KB（ひとりぶん）
+  travel/serbia/belgrade/saint-sava   116KB（ひとりぶん）
+  travel/serbia/belgrade/xmas-market   117KB（ひとりぶん）
+  travel/slovakia    338KB
+  travel/sweden      787KB
+  travel/turkey      740KB
+  travel/turkey/istanbul   267KB（ひとりぶん）
+  travel/turkey/istanbul/arrival   128KB（ひとりぶん）
+  travel/turkey/istanbul/blue   126KB（ひとりぶん）
+  travel/turkey/istanbul/ferry   126KB（ひとりぶん）
+  travel/turkey/istanbul/galata   124KB（ひとりぶん）
+  travel/turkey/istanbul/touts   128KB（ひとりぶん）
+  travel/uae         499KB
+  travel/uk          749KB
+  travel/uk/bath     410KB
+  travel/uk/bath/roman-baths   130KB（ひとりぶん）
+  travel/uk/birmingham   384KB
+  travel/uk/birmingham/balti   124KB（ひとりぶん）
+  travel/uk/bristol   389KB
+  travel/uk/bristol/walk   127KB（ひとりぶん）
+  travel/uk/chester   462KB
+  travel/uk/chester/walls   126KB（ひとりぶん）
+  travel/uk/glasgow   487KB
+  travel/uk/glasgow/walk   129KB（ひとりぶん）
+  travel/uk/liverpool   386KB
+  travel/uk/liverpool/dock   134KB（ひとりぶん）
+  travel/uk/london   276KB（ひとりぶん）
+  travel/uk/london/guard   135KB（ひとりぶん）
+  updates            525KB
+全部で 21253KB / 453 本（うち冷たい束 3 本。先には取りに行かれない。ひとりぶん 414 本）
+面ごとの1枚 138 枚: site/public/fonts/solo/, site/app/_solo/solo-pages.ts
+書いた: site/app/css/fonts.css, tools/fonts/buckets.txt, tools/fonts/absent.json
