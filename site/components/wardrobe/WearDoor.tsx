@@ -18,7 +18,8 @@ import { useAuth } from "@/lib/auth";
 import { pausedFor } from "@/components/game/pause";
 import { charImg } from "@/lib/charImg";
 import { outfitPic, type ShelfHook } from "@/components/me/Wardrobe";
-import { wearSelfOf, type SelfChar } from "./self";
+import { wearSelfOf, type SelfChar, type SelfMe } from "./self";
+import { useSelfRead } from "./useSelfChar";
 import "./wardrobe.css";
 
 const PageWear = lazy(() => import("./PageWear"));
@@ -45,20 +46,21 @@ function useGameOpen(): boolean {
 /**
  * 札の絵。**棚が引けないだけで、あやとの姿を出さない**（VU-35）。島を歩く姿と同じ決まり（`self.ts`）で選び、まだ言えなければ空ける
  */
-function doorPic(shelf: ShelfHook, self: SelfChar | undefined, w: 128 | 256): string | null {
+function doorPic(shelf: ShelfHook, self: SelfChar | undefined, me: SelfMe | undefined, w: 128 | 256): string | null {
   const s = shelf.s;
-  const t = wearSelfOf(s.st === "ok" ? { st: "ok", who: s.who, pics: s.w.outfits.length } : s, self?.id, self?.wait);
+  const t = wearSelfOf(s.st === "ok" ? { st: "ok", who: s.who, pics: s.w.outfits.length } : s, self?.id, self?.wait, me);
   if (t.kind === "char") return charImg(t.id, w) ?? null;
-  return t.kind === "shelf" ? wornPic(shelf, w) : t.kind === "wait" ? null : AYATO_SRC;
+  return t.kind === "shelf" ? wornPic(shelf, w) : t.kind === "wait" || t.kind === "down" ? null : AYATO_SRC;
 }
 
 export default function WearDoor({ shelf, at, self }: { shelf: ShelfHook; at: "me" | "tip"; self?: SelfChar }) {
   const [open, setOpen] = useState(false);
   const gameOpen = useGameOpen();
+  const read = useSelfRead();
   const look = hasLook(shelf);
   const show = at === "tip" ? look : look || gameOpen;
   if (!show) return null;
-  const pic = doorPic(shelf, self, at === "tip" ? 128 : 256);
+  const pic = doorPic(shelf, self, read.me, at === "tip" ? 128 : 256);
   return (
     <>
       {at === "tip" ? (

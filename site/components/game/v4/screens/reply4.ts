@@ -14,6 +14,7 @@ import { UI_ART } from "../../art";
 import type { Hobby4, Progress4, View4 } from "../api4";
 import type { Gain4, Notice4 } from "../ui/notice";
 import { CHAPTERS } from "../story/script";
+import { gotLines4, type WhereView4 } from "../story/whereNext";
 import { FEATURE4 } from "./feature4";
 import { hobbyGainRows4, type HobbyRow4 } from "./hobby/hobby4";
 import { HOBBY_LINE4, HOBBY_NAME4, iconSrc4, itemLook4 } from "./table4";
@@ -149,6 +150,11 @@ export function replyOf4(prev: View4 | null, next: View4, got: Record<string, un
   for (const [k, h] of Object.entries(XP_OF)) {
     const xp = (got?.[k] as { xp?: unknown } | undefined)?.xp;
     if (typeof xp === "number" && xp > 0) notices.push({ text: `${HOBBY_NAME4[h]} +${xp}`, art: iconSrc4(h) });
+  }
+
+  /* 受け取った中身を、次にどこで使うか（VU-94。受け取った手順のすぐあとに、行く場所を1行で） */
+  if (prev?.story && next.story) {
+    for (const g of gotLines4(prev.story.done, next.story.done, next as WhereView4)) notices.push({ text: g.line, art: iconSrc4(g.hobby), tone: "done", ms: 4000 });
   }
 
   /* 話を終えた報酬（第8話から先。VS-27） */

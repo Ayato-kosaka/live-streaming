@@ -80,6 +80,10 @@ export const DOOR_DX4: Readonly<Record<string, number>> = {
   "shop-skopje-1": -84,
   "shop-skopje-2": -52,
   "tirana-block": -46,
+  /* 街の入口の家（鍵は絵） */
+  "residents-ohrid-house": -16,
+  "cooked-dishes-mehana": -23,
+  "apps-workshop": -31,
 };
 /**
  * 絵の扉の前の立つ所
@@ -203,7 +207,7 @@ const house = (street: string, x: number, y: number, w: number, d: number, h: nu
   h,
   art,
   footprint: { w, d },
-  stand: [x, y + stand],
+  stand: stand4(art, x, y, stand),
   signAnchor: sign,
   nearSignAnchorY: sign === "below" ? y + 4 : y - 130,
   sprite: "hut-home",

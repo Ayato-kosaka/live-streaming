@@ -6,7 +6,8 @@
  *
  *  1. play   トップページに遊び方（`/play`）の札があり、「島のなか ぜんぶ」では部品の見本と別の棚に並ぶ
  *  2. me     島のメニューから「じぶんのこと」（`/me`）へ行ける（ログインした人だけ）
- *  3. signin ログインの要る板を押した人に、その場でログインの1押しを出す（「右上のメニューから」と言って行き来させない）。着せ替えも同じ
+ *  3. signin ログインの要る板を押した人が、「メニューを開く」の1押しでログインの入口へ着く（見えていない「右上」を名指さない）。
+ *            ログインのボタンは、メニューのほかには途中で切れた人の1枚だけ（決定の記録 0101・G-86）
  *  4. lost   遊んでいる途中でログインが切れたら、断りの1行で終わらせず、ログインの1枚を出して、済んだら同じ画面へ戻す
  *  5. words  いま居る島を「いた島」と言わない。遊び方の「島に降りる」が、着く所（広場）を言う
  *  6. foot   ページ下の一覧の名前を、板からはみ出させない（1行に止めて切らない）
@@ -24,7 +25,7 @@ const ts = createRequire(join(SITE, "package.json"))("typescript");
 const V4 = "components/game/v4/";
 const P = {
   home: "app/page.tsx", dir: "content/directory.ts", menu: `${V4}Menu4.tsx`, isle: `${V4}Isle4.tsx`, play4: `${V4}play4.ts`,
-  wear: "components/wardrobe/WearPanel.tsx", span: "components/isle/span.ts", way: "app/css/way.css", list: "components/ui/PlaceList.tsx",
+  wear: "components/wardrobe/WearPanel.tsx", gamewear: "components/wardrobe/GameWear.tsx", span: "components/isle/span.ts", way: "app/css/way.css", list: "components/ui/PlaceList.tsx",
 };
 const bare = (s) => s.replace(/\/\*[^]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 const SRC = Object.fromEntries(Object.entries(P).map(([k, p]) => [k, bare(readFileSync(join(SITE, p), "utf8"))]));
@@ -34,8 +35,11 @@ const CONTROLS = [
   ["nocard", "play", "home", 'className="hjoin" href={hrefOf("/play")}', 'className="hjoin" href={hrefOf("/board")}'],
   ["mixed", "play", "dir", "p.path !== PLAY && ", ""],
   ["nome", "me", "isle", '      if (id === "me") return leave("/me");\n', ""],
-  ["roundabout", "signin", "isle", "<MenuSignIn4\n", "<i\n"],
-  ["wearline", "signin", "wear", 'who === "out" ? <SignedOut />', 'who === "out" ? null'],
+  ["roundabout", "signin", "isle", "                    setSheet(null);\n                    up.current.setMenuOpen(true);", "                    setSheet(null);"],
+  ["noentry", "signin", "menu", "{signedOut ? <MenuSignIn4 /> : null}", ""],
+  ["second", "signin", "isle", ") : sheet.lost ? (", ") : true ? ("],
+  ["wearline", "signin", "wear", 'signIn ? <SignedOut /> : <SignedOutLine />', "<SignedOut />"],
+  ["wearpass", "signin", "gamewear", "signIn={false}", ""],
   ["silent", "lost", "isle", 'r.why === "signin" && !storyOp4(body.type)) lostIn.current();', "false) lostIn.current();"],
   ["was", "words", "span", "if (from != null && to == null) return", "if (false) return"],
   ["pier", "words", "play4", '"広場に到着。"', '"乗り場に到着。"'],
@@ -49,11 +53,13 @@ function run(src) {
   ok("play", /id: "game",[^]*?p\.path === PLAY\)/.test(src.dir) && src.dir.includes("p.path !== PLAY && "), "遊び方が、部品の見本と同じ棚に並ぶ");
   ok("me", src.menu.includes('onTile("me")') && /signedOut \? null : \(\s*<li>[^]*?onTile\("me"\)/.test(src.menu) && src.isle.includes('if (id === "me") return leave("/me");'), "島のメニューから、じぶんのことへ行けない");
   const sheet = src.isle.slice(src.isle.indexOf('{sheet.kind === "signin" && ('));
-  ok("signin", sheet.slice(0, 1600).includes("<MenuSignIn4\n"), "ログインの要る板に、ログインの1押しが無い");
-  ok("signin", src.wear.includes('who === "out" ? <SignedOut />'), "着せ替えの板に、ログインの1押しが無い");
+  ok("signin", /setSheet\(null\);\s*up\.current\.setMenuOpen\(true\);[^]{0,60}メニューを開く/.test(sheet.slice(0, 1600)), "ログインの要る板から、メニューのログインの入口へ行けない");
+  ok("signin", src.menu.includes("{signedOut ? <MenuSignIn4 /> : null}"), "メニューに、ログインの入口が無い");
+  ok("signin", src.isle.split("<MenuSignIn4").length === 2 && /sheet\.lost \? \(\s*(\{?\s*)<MenuSignIn4/.test(sheet.slice(0, 1600)), "ログインのボタンが、メニューと、途中で切れた人の1枚のほかにも在る");
+  ok("signin", src.wear.includes('who === "out" ? signIn ? <SignedOut /> : <SignedOutLine />') && src.gamewear.includes("signIn={false}"), "島の中の着せ替えに、ログインのボタンが在る");
   for (const k of ["isle", "wear"]) ok("signin", !src[k].includes("右上のメニューから"), `${P[k]}: 「右上のメニューから」と言って行き来させる`);
   ok("lost", src.isle.includes('if (!r.ok && r.why === "signin" && !storyOp4(body.type)) lostIn.current();') && /setSheet\(\{ kind: "signin", lost: true, then:/.test(src.isle), "途中でログインが切れても、ログインの1枚が出ない");
-  ok("lost", /sheet\.lost\s*\? \(\) => \{\s*void reload\(\);\s*goThen\(\);/.test(src.isle), "ログインし直しても、元の画面へ戻らない");
+  ok("lost", /onIn=\{\(\) => \{\s*void reload\(\);\s*goThen\(\);/.test(src.isle), "ログインし直しても、元の画面へ戻らない");
   {
     const js = ts.transpileModule(src.span, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
     const mod = { exports: {} };
