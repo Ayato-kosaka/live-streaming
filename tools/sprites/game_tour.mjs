@@ -1193,7 +1193,7 @@ function blind(why) {
  * Playwright を読む。CI は `tools/sprites/node_modules` の playwright-core（1.56）、手元の箱は箱に入っている版
  * （`/opt/node-tools`）。**install はしない・版は上げない。**
  */
-async function loadPw() {
+export async function loadPw() {
   if (process.env.PLAYWRIGHT_MODULE) return import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
   try {
     return loadPlaywright();
