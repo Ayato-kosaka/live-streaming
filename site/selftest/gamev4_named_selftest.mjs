@@ -10,7 +10,7 @@
  * 「料理を作る」という字は、デイリー・物語の帯・遊び方・空の棚に、別々に書いてあった。1か所を直しても、ほかの画面が前の
  * 言い方のまま残る。ここは、**本物のサーバー（`serve4`）が返すくらしを、本物の画面に描かせて**、頼みの全部に名前と絵が在るかを見る。
  *
- * ## 足（8本）
+ * ## 足
  *
  *  1. gen      名前の写し（`names4.gen.ts`）がサーバーの表と同じ（`functions/tools/v4names.mjs --check`）
  *  2. names    全部の種類 × 全部の対象で、頼みの文に対象の名前が入り、絵のファイルが在る
@@ -23,6 +23,7 @@
  *  7. gap      画面とサーバーの版がずれているあいだ（別々に配る）: 前の口の答えでも、同じ画面がどれも落ちず、空にならない。
  *              前の画面が読む欄を、いまの口が返し続けている
  *  8. seen     名所の進みは、見せた値より戻らず、建つ数を超えない（`quest4.ts`）
+ *  9. pick     行き先・編集の素材を選ぶ所で、効く名所と依頼の品に印が付く（`pickOf4`。達成した依頼・前の口では付かない）
  *
  * 0=通った / 1=落ちた / 2=見張れない
  */
@@ -386,10 +387,32 @@ async function legs(edit = {}) {
       delete globalThis.window;
     }
   });
+  leg("pick", () => {
+    const pickOf = quest4.pickOf4;
+    let hits = 0;
+    for (const { label, me } of LIVES) {
+      for (const p of me.coop?.plots ?? []) {
+        for (const key of [...p.likes, ...(p.shot ? [p.shot] : [])]) {
+          if (!pickOf(me, "trip", key).plots.includes(p.id)) return `${label}: 「${p.name}」に効く ${key} に、名所の印が付かない`;
+          /* 素材は、動画 `v:`・写真 `f:` と星の付いた鍵で並ぶ */
+          const media = key.startsWith("o:") ? `v:${key.slice(2)}:2` : key.startsWith("l:") ? `f:${key.slice(2)}:1` : null;
+          if (!media) continue;
+          hits += 1;
+          if (!pickOf(me, "edit", media).plots.includes(p.id)) return `${label}: 「${p.name}」に効く素材 ${media} に、名所の印が付かない`;
+        }
+      }
+    }
+    if (!hits) return "素材の効く名所が1軒も無い（見張れていない）";
+    const day = { daily: { tasks: [{ type: "edit", on: "o:byrek", done: false }, { type: "trip", on: "t:tirana", done: true }] } };
+    if (!pickOf(day, "edit", "v:byrek:1").asked || pickOf(day, "dine", "v:byrek:1").asked) return "依頼の素材に印が付かない（または、ほかの種類の依頼にも付く）";
+    if (pickOf(day, "trip", "t:tirana").asked) return "達成した依頼の行き先に、印が残っている";
+    for (const none of [{}, { coop: { plots: [null, { id: "x" }] }, daily: { tasks: [null, {}] } }]) if (pickOf(none, "trip", "t:tirana").plots.length) return "前の口・読めない名所で、印が付く";
+    for (const f of ["Station4.tsx", "EditRoom4.tsx"]) if (!readFileSync(join(V4, "screens", "place", f), "utf8").includes("<PickMark4 p={pickOf4(view, ")) return `${f} の選ぶ品に、効く名所の印が無い`;
+  });
   return out;
 }
 
-const LEGS = ["gen", "names", "words", "single", "band", "screens", "gap", "seen"];
+const LEGS = ["gen", "names", "words", "single", "band", "screens", "gap", "seen", "pick"];
 const F = (...n) => join(V4, ...n);
 /** [名前, 落ちるはずの足, 書き換え] */
 const CONTROLS = [
@@ -411,6 +434,8 @@ const CONTROLS = [
   ["mustplots", ["gap"], { [F("screens", "hobby", "tidy4.ts")]: [["const plots = Array.isArray(c.plots)\n    ? objs(c.plots)", "const plots = true\n    ? (c.plots as Any[])"]] }],
   /* 自分の分を重ねない */
   ["back", ["seen"], { [F("quest4.ts")]: [["Math.max(p.have, s[p.id] ?? 0)", "p.have"]] }],
+  /* 素材の鍵を、もとの料理・名所に直さない */
+  ["media", ["pick"], { [F("quest4.ts")]: [['return head === "v" ?', 'return head === "never" ?']] }],
 ];
 
 const print = (r) => LEGS.reduce((n, l) => (console.log(`  ${r[l] === true ? "ok" : "NG"}   ${l}${r[l] === true ? "" : `  … ${r[l]}`}`), n + (r[l] === true ? 0 : 1)), 0);

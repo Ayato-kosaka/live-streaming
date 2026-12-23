@@ -10,6 +10,7 @@
  * 帯が指す物語の続きの会話を押す手を外す（`BREAK=leadtalk`）と、その足（「2つ目の街へ旅に出る」の止まり）だけが落ちる。
  * 島民レベルが足りない導入クエストの手順を数えない守りを外す（`BREAK=reach`）と、その足（第6話の待ちの「まだやっていない趣味を1回やる」の止まり）だけが落ちる。
  * デイリーで依頼の施設のボタンだけを押す守りを外す（`BREAK=dailyact`）と、その足（記録 #407 の追記 の止まり）だけが落ちる。
+ * 依頼が名指しする対象を見ない形に戻す（`BREAK=dailyon`）と、その足（名指しの採集・料理・食べ歩き）だけが落ちる。
  * 着いたら歩かない守りを外す（`BREAK=dailywalk`）と、その足（着いた所からフレッドの所へ歩く）だけが落ちる。
  * 本物の運転（書き出し・ブラウザ）は Actions の `game_tour.yml` の `play` の仕事で回る。
  * あわせて、受入の巡回の場面の選びかた（`SCENES=accept`・名指しの場面・物語を進める場面の順）と、場面を絞った行の表を見る。
@@ -117,6 +118,17 @@ ok(bandFits("k77:pick", "乗り場の近くで、落ちているものを拾う"
   ok(at({ type: "cook" }, { ...me, cook: { ...me.cook, recipes: [{ ...me.cook.recipes[0], can: 1 }] } }) === '"kitchen"', "対照: 作れる品があれば台所へ");
   ok(at({ type: "edit" }) === '"diner"' && at({ type: "edit" }, { ...me, edit: { ...me.edit, media: [{ key: "v:a:1", n: 1 }] } }) === '"edit"' && at({ type: "edit" }, { ...me, edit: { ...me.edit, done: { n: 1 } } }) === '"edit"',
     "編集のデイリー: 素材も仕上がりも無ければ料理通りの店へ、あれば編集所へ");
+  /* 名指しの依頼（決定の記録 0126）: いちばん近い点・作れる最初の品のままだと、頼まれた物が1つも進まない */
+  ok(at({ type: "gather", target: "pick", on: "m:honey" }) === "[900,120]" && at({ type: "gather", on: "m:olive", verb: "shake" }) === "[200,520]" && at({ type: "gather", on: "m:rice" }) === "null",
+    "名指しの採集: 近いトマトを通り越して、頼まれたあまいものの点へ。その食材の点が出ていなければ行かない（BREAK=dailyon の足）");
+  {
+    const two = { ...me, cook: { ...me.cook, recipes: [{ ...me.cook.recipes[0], id: "soup", uses: { tomato: 1 }, can: 1 }, me.cook.recipes[0]] } };
+    ok(at({ type: "cook", on: "d:bread" }, two) === "[900,120]" && at({ type: "cook", on: "d:soup" }, two) === '"kitchen"', "名指しの料理: ほかの品が作れても台所へ行かず、頼まれた料理の足りない食材へ（BREAK=dailyon の足）");
+    const eats = [{ street: "balkan", doors: [{ id: "eat:b1" }] }, { street: "tirana", doors: [{ id: "eat:t1" }] }];
+    const e = { ...me, eatery: { streets: [{ id: "balkan", seats: [{ free: true, dish: { id: "burek" } }] }, { id: "tirana", seats: [{ free: true, dish: { id: "byrek" } }] }] } };
+    ok(dailyAim(e, { type: "dine", on: "o:byrek" }, spots, here0, eats)?.at === "eat:t1" && dailyAim(e, { type: "dine", on: "o:none" }, spots, here0, eats)?.at === "diner", "名指しの食べ歩き: その料理が出ている通りの店へ。席が無ければ料理通りの入口へ（BREAK=dailyon の足）");
+  }
+  ok(bandWaits("川に浮かぶ木の帆船の完成を待つ") && !bandWaits("川に浮かぶ木の帆船の話を聞く"), "いま建てている名所の名前で待つ帯も、名所の待ち");
   ok(bandWaits("島に名所が建つのを待つ") && !bandWaits("料理通りの店へ行く") && !bandWaits(null), "名所が建つのを待つ帯（VS-14）のあいだはデイリーで遊ぶ。ほかの帯では手順を進める");
   ok(readFileSync(join(root, "site/components/game/v4/story/now.ts"), "utf8").includes('LANDMARK_WAIT_BAND = "島に名所が建つのを待つ"'), "名所の待ちの帯の字が、画面の字（now.ts）と同じ");
   const tour = readFileSync(join(here, "game_tour.mjs"), "utf8");
@@ -447,6 +459,13 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   const row = { kind: "stove", now: 2, max: 4, next: 4, have: 30, need: 120 };
   ok(T.questBad({ now: 2, max: 4, next: "3台目と4台目のコンロ", have: 30, need: 120 }, row).length === 0, "板: 口の数と同じなら合う");
   ok(T.questBad({ now: 2, max: 4, next: "4台目のコンロ", have: 30, need: 120 }, row).length === 1, "対照: 次が「4台目」だけ（3台目を飛ばす。2026-12-21 の指摘）なら合わない");
+  {
+    const land = { kind: "landmark", now: 1, max: 23, next: 2, have: 0, need: 0 };
+    const plots = [{ id: "a", name: "帆船", have: 512, need: 750 }, { id: "b", name: "食堂", have: 1700, need: 1650 }];
+    const seen = (over = {}) => ({ now: 1, max: 23, next: null, have: null, need: null, plots: [{ id: "a", art: true, have: 512, need: 750, ...over }, { id: "b", art: true, have: 1650, need: 1650 }] });
+    ok(T.questBad(seen(), land, plots).length === 0 && T.questBad(seen({ have: 520 }), land, plots).length === 0, "名所の板: 同時に建てている軒ごとに絵と進みが出て、自分の分を先に重ねた値（口より多い）も合う");
+    ok(T.questBad(seen({ have: 500 }), land, plots).length === 1 && T.questBad(seen({ art: false }), land, plots).length === 1 && T.questBad({ ...seen(), plots: seen().plots.slice(0, 1) }, land, plots).length === 1, "対照: 進みが口より戻る・絵が無い・1軒しか並ばない、のどれでも合わない");
+  }
   ok(T.questBad({ now: 3, max: 4, next: "3台目と4台目のコンロ", have: 30, need: 120 }, row).length >= 1, "対照: いまの数を1つずらすと合わない（BREAK=quest の足）");
   ok(T.questBad({ now: 1, max: 2, next: "2つ目の旅", have: 0, need: 120 }, { kind: "tripSlot", now: 1, max: 2, next: 2, have: 18, need: 120 }).length === 1, "対照: 島の進みの帯が 0 のまま（口は 18。旅歩きの島クエストが進まない指摘）なら合わない");
   /* 判定 */

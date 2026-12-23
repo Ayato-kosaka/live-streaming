@@ -832,7 +832,9 @@ add("LK-1 口が返すもの（読み出し・始める・撮る）に、撮っ�
   need(lm && last.got.photo.star > 0, "口から撮れた名所を明かさない");
   const m = env.ph.landmarkOf(lm);
   for (const b of bodies) {
-    const txt = JSON.stringify(b);
+    /* 名指しの依頼・いま撮れるものの一覧・建設中の名所・図鑑は、だれのくらしでも名前を持つ（V-G02-6・VU-31-1）。撮っている
+       最中の影がそのどれかは言わない。影と答えの欄だけを見る */
+    const txt = JSON.stringify(b, (k, v) => ["asks", "daily", "plots"].includes(k) ? undefined : v);
     for (const bad of [lm, m.plot.name, "bands", "\"seed\"", "\"lm\""]) {
       need(!txt.includes(bad), `撮っているあいだの口の返しに ${bad} が入る`);
     }

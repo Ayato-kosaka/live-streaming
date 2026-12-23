@@ -70,13 +70,20 @@ import { offline, relayChars, relayTally, standInTally, RELAY_ORIGIN, STAND_INS 
 
 /* ============================================================================================ 台本 */
 
+/** スマホの画面の大きさ（`360x560` の形。書かれていなければ iPhone の Safari の見える高さ） */
+const phoneView = (v) => {
+  const m = /^(\d{3})x(\d{3})$/.exec(v ?? "");
+  return m ? { width: Number(m[1]), height: Number(m[2]) } : { width: 390, height: 664 };
+};
+
 /** 端末。`ctx` は Playwright の newContext に渡す。スマートフォンの画は既定で2倍（3倍は `PHONE_DPR=3`） */
 export const DEVICES = [
   {
     id: "phone",
     label: "スマホ",
     iphone: true,
-    ctx: { viewport: { width: 390, height: 664 }, screen: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+    /* `PHONE=360x560` で小さい端末の大きさに替える */
+    ctx: { viewport: phoneView(process.env.PHONE), screen: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
     dpr: Number(process.env.PHONE_DPR || 2),
   },
   { id: "pc", label: "PC", ctx: { viewport: { width: 1280, height: 800 } }, dpr: 1 },
@@ -761,6 +768,8 @@ const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takas
  * | `zoomOut` | 「見わたす」で引いた近景へ |
  * | `near <遊び場>` | 近景をその遊び場（島の定義の点の id。例 `seedShed`＝ショート編集所の戸口）の前へ降ろし直す（確かめの口の `near`） |
 | `peek <所> [倍率]` | 主人公とカメラをその所へ置く（`district:<id>`・`npc:<who>`・`place:<id>`・`island:center`。倍率はいまの近景に掛ける数） |
+ * | `pickOne` | いちばん近い点に立って1回拾う（品と、進んだ名所の知らせ） |
+ * | `sites` | 口が建設中と返す名所の区画を1つずつ撮る |
  * | `reroute <場所> [beside]` | 話す手順の途中で（`beside` は先に相手のそばまで歩いて）、行き方の一覧からその場所へ歩き、着いたあとに帯の相手へ「自動で歩く」で戻って話せるか |
  * | `veilWalk` | 布をかぶった名所へ「自動で歩く」で着き、「布を外す」を押す（着いた所の1枚も撮る） |
  * | `press <字>` | 決めるボタンの字がその字を含めば押す |
@@ -875,6 +884,18 @@ export const SCENES = [
   })),
   { id: "hold-wide", label: "島を歩く姿の手の品（珍品・引き）", accept: "#1909", named: true, states: ["hold-rare"], do: [["peek", "place:store", 0.7], ["wait", 2500], ["shot"]] },
   /* 島の発展はメニューに置かず、各趣味の「島クエスト」タブ（VU-16・VU-23） */
+  /*
+   * **対象の名前で言う頼み**（決定の記録 0126）を、5つの状態で並べて見る: 帯・デイリー・島クエスト（名所と施設）・島民レベル・
+   * 遊んだ直後の知らせ・4か所の工事。`SCENES=quest-*` か `SCENES=0126` で回す
+   */
+  { id: "quest-band", label: "帯と「いまやること」の頼み", accept: "0126", named: true, fresh: true, states: ["q-new", "q-mid", "q-all", "q-nopet", "q-nolm"], do: [["wait", 2500], ["endTalk"], ["wait", 800], ["shot"]] },
+  { id: "quest-daily", label: "デイリー依頼（名指し）", accept: "0126", named: true, states: ["q-new", "q-mid", "q-all", "q-nopet", "q-nolm"], do: [["tile", "daily"], ["wait", 900], ["sheetShots"]] },
+  { id: "quest-land", label: "島クエスト：同時に建てている名所", accept: "0126", named: true, states: ["q-new", "q-mid", "q-all", "q-nopet", "q-nolm"], do: [["board", "hobby:photo:quest"], ["wait", 900], ["sheetShots"]] },
+  { id: "quest-stove", label: "島クエスト：コンロ", accept: "0126", named: true, states: ["q-new", "q-mid", "q-all", "q-nopet", "q-nolm"], do: [["board", "hobby:cook:quest"], ["wait", 900], ["sheetShots"]] },
+  { id: "quest-level", label: "島民レベルの「いまやること」", accept: "0126", named: true, states: ["q-new", "q-mid", "q-all", "q-nopet", "q-nolm"], do: [["tile", "level"], ["wait", 900], ["sheetShots"]] },
+  { id: "quest-bag", label: "持ち物（空の札の1行）", accept: "0126", named: true, states: ["q-new", "q-mid", "q-all", "q-nopet", "q-nolm"], do: [["tile", "bag"], ["wait", 900], ["sheetShots"]] },
+  { id: "quest-news", label: "採った直後の知らせ（品と、進んだ名所）", accept: "0126", named: true, fresh: true, states: ["q-new", "q-mid", "q-all", "q-nopet", "q-nolm"], do: [["wait", 2500], ["endTalk"], ["pickOne"], ["shot"]] },
+  { id: "quest-sites", label: "工事中の名所の4か所", accept: "0126", named: true, states: ["q-new", "q-mid", "q-all", "q-nopet", "q-nolm"], do: [["sites"]] },
   { id: "coop", label: "島の発展（クッキングの島クエストタブ）", states: ["existing"], do: [["tile", "cook"], ["wait", 800], ["tab", "島クエスト"], ["wait", 600], ["shot"]] },
   /* 買って、まだ受け取っていない品の「準備中」の行（VU-61 の注。名指ししたときだけ回す） */
   /* 美食家 Lv1 の人のレシピ屋の美食家の棚と、美食家の画面の「レベルごとに増えるもの」（2026-12-21 の指摘。同じ料理が出るか。記録 #402） */
@@ -1390,7 +1411,7 @@ export async function makeServer(G, state) {
            島の画面は知らず、布をかぶった名所の前で「予定地を見る」が出て、名所写真家の道が止まった（run 50970614053） */
         if (p === "/game/island" && req.method() === "GET" && !state.noIsland) {
           const isle = (await db.doc(`gameIsland/${G.chapter.CHAPTER4}`).get()).data() ?? {};
-          const body = { island: "balkans", cooks: {}, errands: {}, harvests: {}, open: isle.open ?? {}, people: {}, first: null, at: clock() };
+          const body = { island: "balkans", cooks: {}, errands: {}, harvests: {}, open: isle.open ?? {}, ...(isle.base ? { base: isle.base } : {}), people: {}, first: null, at: clock() };
           return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
         }
         const k = p.split("/").slice(0, 3).join("/");
@@ -1835,6 +1856,31 @@ async function op(t, [name0, ...args]) {
         const scale = (t.baseS || (await look(page)).where?.s || 2) * (Number(args[1]) || 1);
         await page.evaluate(([H, x, y, k]) => window[H].peek(x, y, k), [HOOK, p[0], p[1], scale]);
         t.notes.at = `${args[0]} (${p[0]}, ${p[1]})`;
+        return;
+      }
+      case "pickOne": {
+        /* いる所にいちばん近い「拾う」の点に立って、1回拾う（島クエストに効く品を手に入れた直後の知らせを撮る） */
+        const to = dailyAim(t.server.last(), { type: "gather", target: "pick" }, t.G.district.GATHER4, (await look(page)).where);
+        if (!to) throw new Missing("いま拾える点が無い");
+        await op(t, ["peek", `at:${to.at[0]},${to.at[1]}`]);
+        await page.waitForFunction((q) => /を拾う$/.test(document.querySelector(q)?.textContent?.trim() ?? ""), SEL.act, { timeout: 8000 }).catch(() => {
+          throw new Missing("点に立っても「拾う」が出ない");
+        });
+        await page.click(SEL.act);
+        await sleep(1300);
+        return;
+      }
+      case "sites": {
+        /* 口が「建設中」と返す名所の区画を1つずつ、引いた近景で撮る */
+        const plots = t.server.last()?.coop?.plots ?? [];
+        t.notes.sites = plots.map((x) => x.id);
+        for (const x of plots) {
+          const p = await page.evaluate(([H, id]) => window[H].spots().find((q) => q.id === id) ?? null, [HOOK, `plot:${x.id}`]);
+          if (!p) throw new Missing(`名所「${x.id}」の区画が島の定義に無い`);
+          await op(t, ["peek", `at:${Math.round(p.x)},${Math.round(p.y)}`, 0.5]);
+          await sleep(1600);
+          await shot(t, x.id);
+        }
         return;
       }
       case "reroute":
@@ -3209,6 +3255,15 @@ async function dailyBoard(t, s) {
   if (d.on && left("named", 3) && (await pickNamed(page, G.names.nameOfKey4(d.on, "")))) {
     await sleep(900);
     return `「${G.names.nameOfKey4(d.on, "")}」を選ぶ`;
+  }
+  /* お世話の依頼: その世話のボタン（ごはんは下の「あげる」。金のボタンとして押す） */
+  if (d.care && d.care !== "feed" && left("care", 2)) {
+    const b = await page.$(`:is(${SEL.sheet}) .pt5-care[data-care="${d.care}"]:not(:disabled)`);
+    if (b) {
+      await b.click().catch(() => {});
+      await sleep(900);
+      return `お世話「${d.care}」`;
+    }
   }
   const want = TUTORIAL.picks[DAILY_PICK[d.type]];
   if (want && !(await page.$(`:is(${SEL.sheet}) [aria-pressed="true"]`)) && left("pick", 3)) {

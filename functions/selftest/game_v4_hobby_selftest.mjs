@@ -82,11 +82,11 @@ const ENGINE = "game/v4/engine";
 /** 美食家の在庫は大きいので一式で1つだけ読み、ほかの読み込みに差す */
 const STOCK = "game/v4/quiz.gen";
 
-/** 画面の側の絵の表（レシピ屋の画面が、絵の引けない品を格子に入れない。`RecipeShop4.tsx`・`pics.ts`・`look4.ts`） */
+/** 画面の側の絵の表（レシピ屋の画面が、絵の引けない品を格子に入れない。`RecipeShop4.tsx`・`pics.ts`・`name4.ts`） */
 const SITE = "@site";
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), "..", "..");
 /**
- * 画面の側の絵の表を読む（細工 `[元の字, 置き換える字]` を `look4.ts`・`content/game.ts` の字に当てる）。
+ * 画面の側の絵の表を読む（細工 `[元の字, 置き換える字]` を `name4.ts`・`content/game.ts` の字に当てる）。
  * @param {string[][]} patches 細工
  * @return {object} 絵の表
  */
@@ -94,7 +94,7 @@ function siteOf(patches) {
   const read = (f) => patches.reduce((t, [a, b]) => t.replace(a, b), readFileSync(join(ROOT, f), "utf8"));
   const art = new Set(Object.keys(JSON.parse(readFileSync(join(ROOT, "site/public/game/art.json"), "utf8"))));
   /* TS は字の読み手の1本（`tools/sprites/tsread.mjs`）で読む（自前の正規表現で読まない。#694） */
-  const city = Object.fromEntries(readMap(read("site/components/game/v4/screens/place/look4.ts"), "CITY_ART4")
+  const city = Object.fromEntries(readMap(read("site/components/game/v4/name4.ts"), "CITY_ART4")
     .map(([k, v]) => [String(k).replace(/^"|"$/g, ""), String(v).replace(/^"|"$/g, "")]));
   const dishes = new Set(must(readArray(read("site/content/game.ts"), "GAME_RECIPES", {keys: ["slug"]}), "content/game.ts の GAME_RECIPES")
     .map((r) => r.slug));
