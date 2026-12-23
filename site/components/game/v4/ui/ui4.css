@@ -559,6 +559,8 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 
 /* ================================================================ 板の中から開く1枚の札（`gotcard4.tsx`） */
 
+/* 開いた箱そのものに焦点が入ったとき（`modal4.tsx`）は縁を出さない。縁を出すのは、中の押せるもの */
+:has(> [data-modal4]):focus { outline: none; }
 .st4-got-scrim { position: fixed; inset: 0; z-index: var(--z4-got); background: rgba(12, 40, 52, 0.42); }
 .st4-got {
   position: fixed;

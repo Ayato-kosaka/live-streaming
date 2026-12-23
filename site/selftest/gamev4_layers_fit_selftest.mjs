@@ -329,6 +329,14 @@ async function drive(LEGS) {
   Object.defineProperty(navigator, "onLine", { configurable: true, get: () => false });
   dispatchEvent(new Event("offline"));
   await sleep(60);
+  /* 切れているあいだ出続ける電波の1行は、広い画面なら板の頭の空きに入り、分類や品に乗らない */
+  if (W >= 640) for (const board of ["full", "world", "tall"]) {
+    await clear();
+    window.put({ board });
+    await sleep(500);
+    const low = $(`${BOX[board]} > header`).getBoundingClientRect().bottom;
+    ok("line", $(".sd4 > p").getBoundingClientRect().bottom <= low, `${board}: 頭が空いているのに、電波の1行が中身に乗る`);
+  }
   for (const base of bases) for (const top of [null, "got", "gain", "moment"]) {
     /* 祝いと思い出は、出てよい板の上だけ（出ない組は、上の「待つ」で見た） */
     if ((top === "moment" && base !== "none") || (top === "gain" && !["none", "world", "tall"].includes(base))) continue;
@@ -355,7 +363,10 @@ async function drive(LEGS) {
       const t = `${name}: 「${e.textContent.trim().slice(0, 10)}」`;
       ok("line", r.top >= 0 && r.left >= 0 && r.right <= W && r.bottom <= H, `${t}が画面の外へ出る`);
       for (const k of [...keep, ...all.slice(i + 1)]) {
-        const q = k.getBoundingClientRect();
+        /* 題は、箱ではなく字の幅で見る（箱は「×」の手前まで伸びている） */
+        const t4 = document.createRange();
+        t4.selectNodeContents(k);
+        const q = (/^H[23]$/.test(k.tagName) ? t4 : k).getBoundingClientRect();
         const lap = Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1;
         ok("line", !lap, `${t}が「${(k.getAttribute("aria-label") || k.textContent).trim().slice(0, 10)}」に重なる`);
       }
@@ -399,7 +410,7 @@ const PAST = `{const st=[null];let at=0;const H=History.prototype;Object.defineP
 const run1 = (args) => new Promise((done, fail) => execFile(CHROME, args, { timeout: 120000, maxBuffer: 1e8 }, (e, out) => (e ? fail(e) : done(out))));
 async function run(swap, views) {
   const b = bundle(swap);
-  const work = process.env.KEEP || mkdtempSync(join(tmpdir(), "layers-"));
+  const work = mkdtempSync(join(tmpdir(), "layers-"));
   const doc = join(work, "stage.html");
   writeFileSync(doc, `<!doctype html><html class="gi-lock"><meta charset=utf-8><meta name=viewport content="width=device-width"><style>*{box-sizing:border-box}body{margin:0;font:700 16px/1.6 sans-serif}.g-sr{position:absolute;width:1px;height:1px;overflow:hidden}\n${b.css}\n${STILL}</style><body><div id=root></div><script>${PAST};requestAnimationFrame=(f)=>setTimeout(()=>f(performance.now()),16);${b.js}</script></body></html>`);
   try {
@@ -418,7 +429,7 @@ async function run(swap, views) {
   } catch (e) {
     return stop(`ブラウザで描けない: ${String(e?.message ?? e).split("\n")[0]}`);
   } finally {
-    if (!process.env.KEEP) rmSync(work, { recursive: true, force: true });
+    rmSync(work, { recursive: true, force: true });
   }
 }
 const swapOf = ([name, , file, from, to]) => {

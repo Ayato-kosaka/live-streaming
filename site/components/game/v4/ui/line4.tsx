@@ -10,7 +10,7 @@
  * | いま前にあるもの | 置き場 |
  * | --- | --- |
  * | 島の上（何も重なっていない） | 帯とスタミナの下（島の枠の中） |
- * | 板（全画面・メニュー・持ち物…） | 板の外の上に空きがあればそこ。無ければ、板の頭のすぐ下。題・「？」・「×」にはかけない |
+ * | 板（全画面・メニュー・持ち物…） | 板の外の上に空きがあればそこ → 板の頭の、題と「×」のあいだが空いていればそこ → 板の頭のすぐ下。題・「？」・「×」にはかけない |
  * | 会話・思い出の1枚（HUD が消えている） | 画面のいちばん上 |
  * | 島をながめている（板なし） | 出さない（入口の名札に重なる。島へ戻れば出る） |
  *
@@ -44,7 +44,23 @@ export function linesAt4(s: Pick<Front4, "board" | "card" | "far" | "may">): "bo
   return s.may.hud ? "isle" : "top";
 }
 
-/** 板の外の上の空きに入るか、頭の下か（画面の上からの px。安全域を除く） */
+/** 板の頭に描かれているもの（題の字・ボタン・コインの札）の左右の端 */
+function marksOf(head: Element): [number, number][] {
+  const out: [number, number][] = [];
+  for (const e of head.querySelectorAll("*")) {
+    if (e.firstElementChild && !e.matches("button, a")) continue;
+    let r = e.getBoundingClientRect();
+    if (e.textContent && !e.matches("button, a")) {
+      const t = document.createRange();
+      t.selectNodeContents(e);
+      r = t.getBoundingClientRect();
+    } else if (!e.matches("button, a, img, svg, canvas")) continue;
+    if (r.width) out.push([r.left, r.right]);
+  }
+  return out;
+}
+
+/** 板の外の上の空きに入るか、頭の空きに入るか、頭の下か（画面の上からの px。安全域を除く） */
 function topOf(line: HTMLElement, box: Element, full: boolean): number {
   const head = box.querySelector(":scope > header");
   /* 札には頭が無い（画面のまん中に出る）。いちばん上に置く */
@@ -53,7 +69,12 @@ function topOf(line: HTMLElement, box: Element, full: boolean): number {
   const tall = line.offsetHeight - safe;
   const room = box.getBoundingClientRect().top - safe;
   if (!full && room >= tall + 16) return 8;
-  return Math.max(8, Math.round(head.getBoundingClientRect().bottom - safe) + 6);
+  const h = head.getBoundingClientRect();
+  const l = line.getBoundingClientRect();
+  const half = Math.max(0, ...[...line.querySelectorAll<HTMLElement>(".l4-in > *")].map((e) => e.offsetWidth)) / 2 + 8;
+  const mid = (l.left + l.right) / 2;
+  if (tall <= h.height && marksOf(head).every(([a, b]) => b < mid - half || a > mid + half)) return Math.round(h.top - safe + (h.height - tall) / 2);
+  return Math.max(8, Math.round(h.bottom - safe) + 6);
 }
 
 /** 置き場（島に1つ） */
