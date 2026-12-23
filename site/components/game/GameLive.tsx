@@ -46,6 +46,7 @@ import { takeEarlyWalk } from "./early";
 import { checkStale, renew } from "@/lib/fresh";
 import Fallen from "@/components/fresh/Fallen";
 import Guard from "./v4/Guard";
+import { openSound } from "./v4/sound/tap";
 import { usePress4 } from "./v4/ui/press4";
 import Ride from "./v4/arrive/Ride";
 import { useRide } from "./v4/arrive/useRide";
@@ -889,6 +890,8 @@ export default function GameLive({
           holdFrames(250);
           /* じゅんび中は押しても何もしない（二度押しで段の頼みが重ならないように） */
           if (busy) return;
+          /* 音は、人が押した操作の中でしか開けられない */
+          openSound();
           focusNext.current = "surface";
           /* 先に押した所より、いま頼んだ「島を歩く」。表紙で押した建物の板やページが、島に着いてから開かない */
           setFirstTap(null);

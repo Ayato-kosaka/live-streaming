@@ -39,6 +39,7 @@ import { HOBBY_NAME4, HOBBY_ORDER4, ICON_GROUND4, iconSrc4, type Icon4 } from ".
 import type { MenuAim } from "./story/now";
 import { LockMark4 } from "./ui/state";
 import { Modal4 } from "./ui/modal4";
+import SoundRow4 from "./sound/SoundRow4";
 import "./ui/ui4.css";
 import "./screens/screens4.css";
 
@@ -261,6 +262,7 @@ export default function Menu4({
               </li>
             )}
           </ul>
+          <SoundRow4 />
           {extra && <div className="gm-today">{extra}</div>}
         </div>
       </section>

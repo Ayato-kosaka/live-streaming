@@ -158,7 +158,11 @@ type WithWear = { book?: { wear?: WearNow } };
  * `face` は島に立つ主の id（`npc-guide` など）か null。島の画面は描き手の会話のカメラ（主人公と相手のまん中・足元は
  * `layout.ts` の `FOOT_TALK`。住人との立ち話と同じ）に渡す
  */
-export type StoryHostFace4 = StoryHost4 & { face?: (npc: string | null) => void };
+export type StoryHostFace4 = StoryHost4 & {
+  face?: (npc: string | null) => void;
+  /** 島の立ち話を開く（住人と同じ板。開けたら true） */
+  chat?: (npc: string | null) => boolean;
+};
 
 /**
  * **会話の板の相手**（島に立つ主の id。無ければ null）。会話の板が開いているあいだ、カメラを主人公と相手のまん中へ寄せ、
@@ -442,7 +446,8 @@ export default function Layer4(host: StoryHostFace4) {
       if (s.kind === "talk") open({ kind: "talk", st: w.st, who: w.who, lines: s.lines, i: 0 });
       return;
     }
-    if (w.kind === "recall") return open({ kind: "recall", line: w.line });
+    /* 手順の外の先生は、ふだんの一言を話す（VS-2）。言葉の表が届いていないあいだだけ、終えた会話の最後の1行 */
+    if (w.kind === "recall") return hostRef.current.chat?.(npcOf(w.who)) ? undefined : open({ kind: "recall", line: w.line });
     const s = stepOf(w.st.step)!;
     if (s.kind === "memory") return open({ kind: "memory", st: w.st });
     if (s.kind === "open") return s.lead && !seen.current.has(stepKey(w.st)) ? open({ kind: "open", st: w.st }) : openBoard(w.st);

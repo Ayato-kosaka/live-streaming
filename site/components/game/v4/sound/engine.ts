@@ -11,7 +11,7 @@
  * - 音が鳴らない・読めないことを、画面では言わない。音が無くても遊べる作りなので、黙って続ける
  */
 import { liteLevel } from "../../guard";
-import { mockFlagOf } from "../../local";
+import { watched } from "../../local";
 import { on, type ActEvent } from "./act";
 import { Bank } from "./bank";
 import { CUES, LOOPS, type CueId, type LoopId } from "./cues";
@@ -55,7 +55,7 @@ let sleep: ReturnType<typeof setTimeout> | null = null;
 /* ---------------------------------------------------------------- 記録 */
 
 function note(h: Heard): void {
-  if (mockFlagOf() === null) return;
+  if (!watched()) return;
   const w = window as unknown as { __snd?: Heard[] };
   const a = (w.__snd ??= []);
   if (a.length < 5000) a.push(h);

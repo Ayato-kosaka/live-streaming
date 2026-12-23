@@ -13,6 +13,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { UI_ART } from "../art";
+import { emit } from "./act/bus";
 import type { View4 } from "./api4";
 import { PURSE4_GATHER_MS, PURSE4_SHOW_MS, purseDiff4, purseOf4, type Purse4 } from "./money4";
 import { useStage4 } from "./ui/layer4";
@@ -38,6 +39,7 @@ export function usePurse4(view: View4 | null) {
     if (!coins && !jewels) return;
     sum.current = { coins: 0, jewels: 0 };
     setPurse({ coins, jewels, k: Date.now() });
+    if (coins) emit({ id: "coin", n: coins });
     window.clearTimeout(hide.current);
     hide.current = window.setTimeout(() => setPurse(null), PURSE4_SHOW_MS);
   }, []);

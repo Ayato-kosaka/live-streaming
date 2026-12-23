@@ -157,7 +157,7 @@ function world(src) {
 
   const mod = { exports: {} };
   const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-  const req = (n) => (n === "react" ? React : n.endsWith("chime4") ? { chime4: () => void net.chimes++, unlockChime4() {} } : stop(`${n} を読もうとした`));
+  const req = (n) => (n === "react" ? React : n.endsWith("chime4") ? { chime4: () => void net.chimes++, unlockChime4() {}, soon4: () => () => {} } : n.endsWith("act/bus") ? { emit() {} } : stop(`${n} を読もうとした`));
   new Function("require", "module", "exports", "document", "window", "performance", "requestAnimationFrame", "cancelAnimationFrame", js)(
     req, mod, mod.exports, document, window, { now: () => now },
     (f) => (frames.set(++id, f), id),

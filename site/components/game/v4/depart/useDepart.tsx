@@ -11,6 +11,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { liteLevel } from "../../guard";
+import { emit } from "../act/bus";
 import type { Rider } from "../arrive/hero";
 import Depart4, { type Leave } from "./Depart4";
 import { GO_MS, GUARD_MS, OUT_MS, STILL_MS, WHITE_MS } from "./scene";
@@ -93,6 +94,7 @@ export function useDepart(self: string | null): { node: ReactNode; start: StartT
       back.current = document.activeElement;
       const still = liteLevel() >= 1 || reduced();
       setShow({ to, out: false, still });
+      if (to.ride !== "walk") emit({ id: "busOut" });
       r.timers.push(
         window.setTimeout(
           () => {

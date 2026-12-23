@@ -18,6 +18,9 @@ const param = (k: string) => (onLocal() ? new URLSearchParams(window.location.se
 /** 見本の口の字（`?gamemock=` の値。`mock.ts`）。手元の配りでなければ、付いていても null */
 export const mockFlagOf = (): string | null => param("gamemock");
 
+/** 確かめの台が見ているか（どちらの版の見本でも）。音と合図の記録（`window.__snd`・`window.__act`）は、このときだけ残す */
+export const watched = (): boolean => param("gamemock") !== null || param("v4mock") !== null;
+
 /**
  * この端末に残す鍵。**見本の口で遊んだ分は、本物の島の「見た」と分けて残す**
  * （見本で案内を進めた・工事を見た端末が、本物の島で案内や工事を飛ばさないように）

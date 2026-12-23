@@ -44,6 +44,8 @@ import { makeLate } from "./late";
 import { nearWalkers } from "./walkers";
 import { GATHER_SIZE, PLOT_BED, PROP_SIZE4, TOWN_PX, gatherShape, paintTown4 } from "./v4/town4";
 import { LOT_W4 } from "./v4/island4";
+import { emit } from "./v4/act/bus";
+import { groundAt } from "./v4/act/ground4";
 import { CanvasSource, Container, Graphics, ImageSource, Rectangle, Sprite, Texture, autoDetectRenderer, type Renderer } from "pixi.js";
 
 import { PLACES, type SpotId } from "@/components/island/layout";
@@ -437,7 +439,7 @@ export type Scene = {
    * かがんで手を伸ばす。`done` は置き物が1回跳ね、実が主人公の手元へ飛び、主人公が小さく跳ぶ。`stop` はそのまま止まる（断られた）。
    * 動きを減らす設定では動かさない
    */
-  gatherFx?: (spot: string, phase: "wait" | "done" | "stop") => void;
+  gatherFx?: (spot: string, phase: "wait" | "done" | "stop", verb?: "pick" | "shake" | "dig") => void;
   /** 主人公の足元（ワールド単位）・段・いま描いている倍率（px/単位）。確かめる道具のため */
   where: () => { x: number; y: number; mode: Mode; ready: boolean; s: number; look: string | null; cam: { x: number; y: number }; looking: boolean };
   /** 確かめる道具だけが使う: その場へ移り、倍率 s（px/単位）で見る（島ぜんぶを1枚に撮る）。次の `setMode` で解ける */
@@ -2111,7 +2113,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** 押して、口の答えを待っている採集の置き物（`gatherFx`）。`t` は始めてからの秒・`end` は止めにかかった秒 */
   const shaking = new Map<string, { e: ExtraSpot; f: (typeof fixtures)[number]; t: number; end: number | null; hop: boolean }>();
   /** 主人公の拾う動き。`t` は始めてからの秒・`end` は止めにかかった秒（まだ待っていれば null）・`joy` は拾えた。歩き出したら止める */
-  let reach: { id: string; t: number; end: number | null; joy: boolean } | null = null;
+  let reach: { id: string; t: number; end: number | null; joy: boolean; verb?: "pick" | "shake" | "dig"; /** 体が届いた回数 */ hits: number } | null = null;
+  /** 体が実や土に届いた・手に入った、の合図（音はここから鳴る。`v4/act/bus.ts`） */
+  const touched = (verb: "pick" | "shake" | "dig" | undefined, n: number) => {
+    if (verb === "pick") return n ? undefined : emit({ id: "pick" });
+    if (verb) emit({ id: verb === "dig" ? (n ? "dig2" : "dig1") : n ? "shake2" : "shake1" });
+  };
   /** 主人公の手元へ飛んでいる実 */
   const catches: { s: Sprite; t: number; x: number; y: number }[] = [];
   /** 1回かがむ長さ・待っているあいだのかがみ直しの間（秒） */
@@ -2130,6 +2137,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     reach.t += dt;
     if (reach.end !== null) reach.end += dt;
     const p = (reach.t % REACH_EVERY) / REACH_S;
+    /* かがみきった瞬間が、手が届いた瞬間 */
+    if (reach.t >= reach.hits * REACH_EVERY + REACH_S / 2 && (!reach.hits || reach.end === null)) touched(reach.verb, reach.hits++);
     /* 最初の1回は、答えが早く来ても最後までかがむ（一瞬で返る回線でも、手を伸ばしたことが見える） */
     const first = reach.t < REACH_S;
     const dip = p < 1 && (first || reach.end === null) ? Math.sin(p * Math.PI) : 0;
@@ -2151,6 +2160,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       c.s.position.set(c.x + (me.x - c.x) * e, c.y + (me.y - 40 - c.y) * e - Math.sin(p * Math.PI) * 34);
       c.s.alpha = p < 0.8 ? 1 : 1 - (p - 0.8) / 0.2;
       if (p >= 1) {
+        emit({ id: "get" });
         c.s.destroy();
         catches.splice(i, 1);
       }
@@ -2169,7 +2179,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       catches.push({ s, t: -late, x: e.x, y: e.y - 26 });
     });
   }
-  function gatherFx(id: string, phase: "wait" | "done" | "stop") {
+  function gatherFx(id: string, phase: "wait" | "done" | "stop", verb?: "pick" | "shake" | "dig") {
     const was = shaking.get(id);
     if (phase !== "wait") {
       if (reach?.id === id) {
@@ -2185,10 +2195,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     const e = extra.find((x) => x.id === id);
     const f = e && fixtures.find((x) => Math.hypot(e.x - x.g.at[0], e.y - x.g.at[1]) <= 30);
+    /* 動きを減らす設定では体が動かないので、押した瞬間が届いた瞬間 */
+    if (reduced?.matches) touched(verb, 0);
     if (reduced?.matches || !e) return;
     /* 実の方を向いて、かがむ */
     if (Math.hypot(e.x - me.x, e.y - me.y) > 6) face(e.x - me.x, e.y - me.y);
-    reach = { id, t: 0, end: null, joy: false };
+    reach = { id, t: 0, end: null, joy: false, verb, hits: 0 };
     /* 飛ばす実の絵は、答えを待つあいだに読んでおく */
     if (e.art) void need(e.art, (px) => CATCH_H / px);
     if (f) shaking.set(id, { e, f, t: 0, end: null, hop: false });
@@ -3539,6 +3551,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     left: true,
     walking: false,
     walkT: 0,
+    /** 何歩目か（立っていれば -1） */
+    beat: -1,
     target: null as { x: number; y: number } | null,
     path: [] as { x: number; y: number }[],
     stuck: 0,
@@ -5393,6 +5407,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     me.walking = moving;
     me.walkT = moving ? me.walkT + dt : 0;
+    /* 足が着いた瞬間（歩く絵の0と2のコマ・弾む姿の底）。歩き出しの1歩目も鳴らす */
+    const beat = moving ? Math.floor(isAyato && ayatoFrames ? me.walkT / 0.3 : (me.walkT * 10) / Math.PI) : -1;
+    if (beat !== me.beat && beat >= 0) emit({ id: "step", who: "me", ground: groundAt(geo, me.x, me.y) });
+    me.beat = beat;
     /* 自動で歩く道が終わった・止められた（着いた・ジョイスティック・矢印・見わたす）ら、ボタンを戻す */
     if (autoRoute && !me.target) {
       autoRoute = false;

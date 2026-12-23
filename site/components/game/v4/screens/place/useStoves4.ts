@@ -23,7 +23,8 @@
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { Body4, Res4, View4 } from "../../api4";
-import { chime4, unlockChime4 } from "./chime4";
+import { emit } from "../../act/bus";
+import { chime4, soon4, unlockChime4 } from "./chime4";
 
 export type Grade4 = "hit" | "miss";
 
@@ -172,6 +173,12 @@ export function useStoves4(
   const local = useRef<Record<number, Local>>({});
   const rootRef = useRef<HTMLUListElement>(null);
   const popN = useRef(0);
+  /** 合図の前ぶれの音の予約（コンロの番号 → 取り消す関数） */
+  const soon = useRef<Record<number, () => void>>({});
+  const hush = (no: number) => {
+    soon.current[no]?.();
+    delete soon.current[no];
+  };
   const away = useRef(false);
   const refuseRef = useRef(refuse);
   refuseRef.current = refuse;
@@ -200,6 +207,7 @@ export function useStoves4(
   /* 時計をいまの所で止める（動かすのは、サーバーの答えを受けた `adopt` だけ） */
   const freeze = (no: number) => {
     const l = local.current[no];
+    hush(no);
     if (!l) return;
     l.base = clockOf(no);
     l.pending = true;
@@ -217,6 +225,7 @@ export function useStoves4(
   };
 
   const adopt = (no: number, p: CookPlay4 | null) => {
+    hush(no);
     if (!p) {
       delete plays.current[no];
       delete local.current[no];
@@ -224,6 +233,7 @@ export function useStoves4(
       plays.current[no] = p;
       local.current[no] = { base: p.clock, t0: performance.now(), shown: -1, pending: false, ready: !p.next && p.done, late: null, lost: false };
       if (away.current) freeze(no);
+      else if (p.next && !p.failed) soon.current[no] = soon4(no, p.next.at - p.clock);
     }
     redraw();
   };
@@ -351,7 +361,7 @@ export function useStoves4(
           if (l.shown !== nx.i && t >= nx.at) {
             l.shown = nx.i;
             redraw();
-            chime4();
+            chime4(no);
             void show(no, nx.i);
           } else if (l.shown === nx.i && t > nx.at + p.grace) {
             void step(no, nx.i, null);
@@ -424,6 +434,7 @@ export function useStoves4(
         return out;
       });
       adopt(no, p);
+      emit({ id: "cookStart", slot: no });
       return true;
     } finally {
       setBusy(false);
@@ -434,6 +445,8 @@ export function useStoves4(
     const p = plays.current[no];
     const l = local.current[no];
     if (!p?.next || !l || l.pending || l.shown !== p.next.i) return;
+    unlockChime4();
+    emit({ id: "cookHit", slot: no });
     void step(no, p.next.i, Math.max(p.next.at, Math.round(clockOf(no))));
   };
 
@@ -450,6 +463,7 @@ export function useStoves4(
       const got = (r.got as { cooked?: Cooked4 } | undefined)?.cooked ?? null;
       adopt(no, null);
       if (!got) return;
+      if (!got.failed) emit({ id: "cookDone", slot: no });
       setServed((x) => ({ ...x, [no]: { dish: got.dish, star: got.failed ? null : got.star } }));
       cookedRef.current(got);
     } finally {

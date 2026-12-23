@@ -12,6 +12,7 @@
  * - 動きを減らす設定の人には、はじめから全文を出す
  */
 
+import { emit } from "../act/bus";
 import { useEffect, useState, type ReactNode } from "react";
 import { gameSize } from "../../art";
 import { phrases4 } from "../ui/phrase4";
@@ -161,6 +162,7 @@ export function TalkPage({ line, busy, onNext, onSkip, end }: {
     const t = window.setTimeout(() => setN((x) => Math.min(len, x + 1)), TYPE_MS);
     return () => window.clearTimeout(t);
   }, [n, len]);
+  useEffect(() => emit({ id: "talkLine", who: line.who }), [line]);
   const full = n >= len;
   const press = () => {
     if (!full) return setN(len);

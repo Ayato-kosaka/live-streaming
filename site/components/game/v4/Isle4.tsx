@@ -90,7 +90,7 @@ import { ICONS4, iconSrc4 } from "./screens/table4";
 import { faceOf } from "./story/Talk";
 import { NPCS, type Who } from "./story/script";
 import type { Settled4 } from "./lost4";
-import { realApi4, type Body4, type Hobby4, type Res4, type View4 } from "./api4";
+import { realApi4, type Body4, type Hobby4, type Received4, type Res4, type View4 } from "./api4";
 import { COVER_ART } from "../cover.gen";
 import { COVER_ISLE, DROP4, GROUND4, court4, shape4 } from "./shape4";
 import { DECK4, EATS4, GATHER4, ISLAND4, PLACES4, districtAt, eatOf4, placeOf, RESTS4, restIntent, restNear, type DistrictId4 } from "./district";
@@ -109,7 +109,7 @@ import type { StoryHostFace4 } from "./story/Layer4";
 import { aimOf, bandStep, isleOrder, storyAsks } from "./story/aim";
 import { closeAfter, dishesUp, eatFull, hudAim, menuAim, nearestGatherAt, needFoods, petLead, potsAt, reachable, shortNow, tripAim, tripLead, veilAim, veilLead, wearStart, withLack } from "./story/now";
 import { dailyDone, storyOver, todayNext } from "./story/today";
-import { cookOf4 } from "./screens/place/useStoves4";
+import { cookOf4, type Cooked4 } from "./screens/place/useStoves4";
 import { holdsOf } from "@/components/wardrobe/model";
 import { hudVars4 } from "./hud4";
 import Hud4 from "./screens/Hud4";
@@ -130,6 +130,9 @@ import { dayEnd4, nextChange4, waitChange4 } from "./next4";
 import { useNotices4 } from "./ui/notice";
 import { useLayer4, useStage4 } from "./ui/layer4";
 import { Lines4 } from "./ui/line4";
+import { emit } from "./act/bus";
+import { useIsleSound } from "./sound/useIsleSound";
+import { landWords4, words4 } from "./words/later4";
 import { GOAL4, plot4, routeAfterSpots4, routing4, storyOp4 } from "./host4";
 import Quiet from "./Quiet";
 import dynamic from "next/dynamic";
@@ -175,6 +178,8 @@ const TAP_LATE_MS = 2000;
 /** いる所と休んでいるかを突き合わせる間（`rest4.ts`） */
 const REST_TICK_MS = 500;
 /** つないでいるあいだに押したときの1行 */
+/** 入ると扉の音がする遊び場（飲食店は `eat:` の全部が鈴。`v4/act/bus.ts` の `door`） */
+const DOOR4: Readonly<Record<string, "wood" | "bell">> = { recipe: "wood", kitchen: "wood", seedShed: "wood", store: "bell", petshop: "bell" };
 const LINKING = "つないでいます…";
 
 /** 日本時間で数えた通算日数（住人の顔ぶれの日替わりの種。いまの版の層と同じ数え方） */
@@ -529,6 +534,13 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       const out = replyOf4(prev, r.me, r.got);
       out.gains.forEach(celebrate);
       out.notices.forEach(pushNotice);
+      /* 自分がしたことを、あとで住人が話す（`words/`。旅から帰った・初めての料理・こがした） */
+      const got = r.got as { trip?: Received4; cooked?: Cooked4 } | undefined;
+      const { trip, cooked } = got ?? {};
+      const city = trip?.city && (r.me ?? prev)?.travel?.cities.find((c) => c.id === trip.city)?.name;
+      const dish = cooked && recipeBySlug(cooked.dish)?.name;
+      if (city) words4()?.did4(whoNow.current || null, "trip", city);
+      if (dish && (cooked.failed || cooked.first)) words4()?.did4(whoNow.current || null, cooked.failed ? "burned" : "dish", dish);
     },
     [pushNotice, celebrate],
   );
@@ -556,6 +568,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         if (quiet || r.why === "signin") return;
         line = whyOf(r.why);
         bad = true;
+        emit({ id: "deny" });
       }
       if (!line) return;
       if (sheetRef.current) setNote({ text: line, bad });
@@ -837,6 +850,11 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
    * 撮影の台（`?v4mock=1`）では、同じ箱の別のタブと、島の住人の絵の見本の3人が歩く（いまの版の見本と同じ）
    */
   const authUid = auth.user?.uid ?? null;
+  /* 島に降りたら、来た日を書いて、言葉の表を読み始める（`words/later4.ts`） */
+  useEffect(() => {
+    if (down) landWords4(authUid);
+  }, [down, authUid]);
+  useIsleSound(scene, ready && mode === "near");
   const hasView = !!view;
   const walkLink = useMemo<WalkLink | null>(() => {
     if (!hasView) return null;
@@ -1059,18 +1077,22 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     [els.keys],
   );
   const openTalk = useCallback(
-    (icon: string) => {
-      if (up.current.mode !== "near" || sheetRef.current || talkingRef.current) return;
-      const lines = talkLines(icon, new Date(), Math.random, isle, false);
-      if (!lines.length) return;
+    (icon: string): boolean => {
+      if (up.current.mode !== "near" || sheetRef.current || talkingRef.current) return false;
+      /* ふだんの言葉（VS-8）。表がまだ届いていないとき・この人の言葉が無いときは、前の表で話す */
+      const open = island?.open ?? {};
+      const said = words4()?.say4(icon, { uid: authUid, built: PLOTS.filter((p) => isle.built.includes(p.id)).map((p) => ({ id: p.id, name: p.name, at: open[p.id] })), lv: viewRef.current?.resident?.level ?? 1 });
+      const lines = said?.length ? said : talkLines(icon, new Date(), Math.random, isle, false);
+      if (!lines.length) return false;
       up.current.setMenuOpen(false);
       const t: TalkNow = { icon, name: nameOf(icon), lines, i: 0 };
       talkingRef.current = t;
       setTalk(t);
       scene.current?.talk(icon);
       up.current.onTalk(true);
+      return true;
     },
-    [isle, nameOf],
+    [isle, island, authUid, nameOf],
   );
   const nextTalk = useCallback(() => {
     const t = talkingRef.current;
@@ -1113,7 +1135,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       if (!signedIn) return linking ? tell(LINKING) : setSheet({ kind: "signin" });
       if (flights.current.has(spot)) return;
       /* 押した瞬間に実を揺らす（答えは待たない。拾えたら跳ね、断られたら止まる） */
-      scene.current?.gatherFx?.(spot, "wait");
+      scene.current?.gatherFx?.(spot, "wait", p.verb);
       void send({ type: "gather", point: p.id }).then((r) => scene.current?.gatherFx?.(spot, r.ok ? "done" : "stop"));
     },
     [send, signedIn, linking, tell],
@@ -1122,6 +1144,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /** 遊び場1つで何をするか（決めるボタンと、押して着いたときで同じ） */
   const doSpot = useCallback(
     (id: string) => {
+      const door = id.startsWith("eat:") ? "bell" : DOOR4[id];
+      if (door && signedIn) emit({ id: "open", door });
       if (id.startsWith("g:")) return gatherAt(id);
       if (id.startsWith("eat:")) {
         /* 入った店の前の飲食店街の席を出す（飲食店の画面。VU-60） */
@@ -1363,8 +1387,11 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const waiting = !!shownAction?.key && flying.has(shownAction.key);
   /* 決めるキー: 画面に出ているボタンと同じものを、同じ条件で押す */
   runAction.current = () => {
-    if (sheetRef.current || talkingRef.current || waiting) return;
-    shownAction?.run();
+    if (!shownAction || sheetRef.current || talkingRef.current || waiting) return;
+    /* 採集は、体が届いた瞬間に鳴る（`scene.ts`）。押す音を重ねない */
+    const g = signedIn ? view?.gather?.points?.find((p) => `g:${p.id}` === shownAction.key) : undefined;
+    emit({ id: "press", verb: g?.verb });
+    shownAction.run();
   };
 
   /* Esc: 会話がいちばん先、次にシート（メニューの Esc は `Menu4.tsx`） */
@@ -1624,6 +1651,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     hideAction: setActionHidden,
     /* 物語の会話の板のあいだ、カメラを主人公と相手のまん中へ寄せ、足元を会話の割合にする（住人との立ち話と同じ描き手の
        会話のカメラ。相手の全身を板の上に見せる。VU-40。`Layer4.tsx` の `facePartner`） */
+    chat: (npc) => !!npc && openTalk(npc),
     face: (npc) => {
       talkTo.current = npc;
       scene.current?.talk(npc);

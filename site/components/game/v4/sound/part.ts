@@ -3,8 +3,7 @@
  *
  * 足音・採集・料理・お金・扉・声の合図は、ここではなく `engine.ts` が合図の口（`act.ts`）から直に聞く。板や台所は描き手の
  * 外の画面で、ここを通さないと鳴らない形にすると、描き手が無いときに音が消えるため。
- *
- * TODO(差し込み): `v4/act/host.ts` ができたら、下の `Host` を `import type { ActHost, ActPart } from "../act/host"` に替える。
+ * 島の画面は `useIsleSound.ts` から使う。
  */
 import { liteLevel } from "../../guard";
 import { makeGeo } from "../../layout";
@@ -13,7 +12,7 @@ import { aroundOf, birdWait, type Land } from "./amb";
 import { LOOPS, type LoopId } from "./cues";
 import { enterSound, leaveSound, sound } from "./tap";
 
-/** 部品が使う口（`ActHost` のうち、音に要る所だけ。仮置き） */
+/** 部品が使う口（描き手のうち、音に要る所だけ） */
 type Host = {
   me: { x: number; y: number };
   /** 島を見わたしているか（無ければ、近くを歩いている） */
