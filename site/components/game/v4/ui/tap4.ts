@@ -9,11 +9,13 @@
  *
  * - 押したときに、その辺り（`NEAR_PX`）に見えていた押せるものを控え、そのあと**新しく見えた物（別のボタンか、字の替わった同じ
  *   ボタン）と、見えた時刻**を控え続ける
- * - 次の押しが同じ辺りの新しい物で、見えてから `FRESH_MS` たっていなければ読まない。読まなかった押しは、そこから数え直す
+ * - 次の押しが同じ辺りの新しい物で、見えてから `FRESH_MS` たっていなければ読まない。**読まなかった押しでは数え直さない。** 数え直すと、
+ *   0.4 秒より短い間で押し続けるかぎり1度も読まれず、会話がいつまでも進まなかった（2026-12-23）。見えてから `FRESH_MS` で必ず読む
  * - 時刻は**画面に出たあと**から数える。部品が置かれた時刻から数えると、混んだ端末では、画面に出たときには守りが切れていた
  * - 押した時刻は `event.timeStamp`（指が触れた時刻）。処理が遅れて届いた押しも、出る前に押したものなら読まない
- * - 同じボタンを続けて押す（数の −・＋）のは、替わっていないので、いつもどおり読む。出た合図をすぐ押す遊び（鍋・シャッター）は
- *   `data-quick4` を付けて外す
+ * - 同じボタンを続けて押す（数の −・＋）のは、替わっていないので、いつもどおり読む
+ * - `data-quick4` を付けたボタンは、いつでも読む: 出た合図をすぐ押す遊び（鍋・シャッター）と、押すのが送りだけの物（会話の本文・
+ *   前後送り）。その押しも控えるので、会話が終わって同じ所に出たボタンは、続けて押した指では押されない
  * - キーボードと読み上げ（`detail` が 0 の click）は止めない
  */
 
@@ -66,11 +68,12 @@ export function guardTaps4(): () => void {
   let next = 1;
   const keyOf = (e: Element | null): string => {
     const b = e?.closest(PRESS) ?? null;
-    if (!b || b.hasAttribute("data-quick4")) return "";
+    if (!b) return "";
     let id = ids.get(b);
     if (!id) ids.set(b, (id = next++));
     return `${id}:${nameOf(b)}`;
   };
+  const quick = (e: Element) => !!e.closest(PRESS)?.hasAttribute("data-quick4");
   /** 押した点のまわりに、いま見えている押せる物（縦横 5 点ずつ見る） */
   const around = (x: number, y: number): Set<string> => {
     const out = new Set<string>();
@@ -105,11 +108,9 @@ export function guardTaps4(): () => void {
     if (e.button > 0 || !(e.target instanceof Element)) return;
     const key = keyOf(e.target);
     if (!key) return;
-    if (stale4(last, e.clientX, e.clientY, e.timeStamp, key)) {
+    if (!quick(e.target) && stale4(last, e.clientX, e.clientY, e.timeStamp, key)) {
       dropped.add(e.pointerId);
       dropClick = e.timeStamp;
-      /* 続けて押しているあいだは延びる（いま見えている物は、いま見えたことにする） */
-      mark(e.clientX, e.clientY, e.timeStamp, new Set(last!.had));
       return stop(e);
     }
     dropClick = -Infinity;
@@ -127,7 +128,7 @@ export function guardTaps4(): () => void {
     /* pointerdown のあとに、下の物が入れ替わって別の物に届いた click */
     if (last && e.target instanceof Element) {
       const key = keyOf(e.target);
-      if (key && stale4(last, e.clientX, e.clientY, e.timeStamp, key)) stop(e);
+      if (key && !quick(e.target) && stale4(last, e.clientX, e.clientY, e.timeStamp, key)) stop(e);
     }
   };
   const o = { capture: true } as const;

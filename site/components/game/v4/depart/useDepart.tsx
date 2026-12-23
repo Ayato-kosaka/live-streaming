@@ -10,6 +10,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { liteLevel } from "../../guard";
 import type { Rider } from "../arrive/hero";
 import Depart4, { type Leave } from "./Depart4";
@@ -84,15 +85,15 @@ export function useDepart(self: string | null): { node: ReactNode; start: StartT
       const el = back.current;
       if (el instanceof HTMLElement && el.isConnected && document.activeElement === document.body) el.focus({ preventScroll: true });
     };
-    let calm = 0;
     let from = 0;
-    /* 島の支度が済んで（閉じる板が消えて）2コマ描けたら、白い光を薄くする */
+    /* 島の支度が済んだ（閉じる板が消えた）コマで、白い光を薄くし始める。もう何コマか描けるのを待つと、1コマに時間のかかる端末ほど
+       白いままの時間が延びた（2026-12-23） */
     const hold = () => {
       if (run.current !== r) return;
       const late = performance.now() - from > HOLD_MS;
-      calm = r.landed && !(r.closing && document.querySelector(BOARD)) ? calm + 1 : 0;
-      if (calm < 3 && !late) return void window.requestAnimationFrame(hold);
-      setShow((s) => s && { ...s, out: 2 });
+      if (!(r.landed && !(r.closing && document.querySelector(BOARD))) && !late) return void window.requestAnimationFrame(hold);
+      /* 板が消えたのと同じコマで薄れ始める（次のコマに回すと、遅い端末では1コマぶん白いまま延びる） */
+      flushSync(() => setShow((s) => s && { ...s, out: 2 }));
       r.timers.push(window.setTimeout(gone, OUT_MS));
     };
     r.timers.push(

@@ -112,7 +112,7 @@
   width: 250px;
   height: 122px;
   padding: calc(8px + env(safe-area-inset-top)) 0 0 12px;
-  transition: opacity 0.15s ease 0.25s;
+  transition: opacity 0.2s ease;
 }
 .gi-frame ~ .hero-ui .hero-logo-full { display: block; width: 226px; margin: 0; }
 .gi-frame ~ .hero-ui .hero-logo-mark { display: none; width: 124px; margin: 0; }
@@ -135,7 +135,7 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
-  transition: opacity 0.15s ease 0.25s, visibility 0s linear 0.25s;
+  transition: opacity 0.2s ease, visibility 0s linear 0s;
 }
 .gi-frame ~ .hero-ui .hero-say:before {
   content: "";

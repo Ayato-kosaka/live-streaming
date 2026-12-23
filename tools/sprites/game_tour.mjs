@@ -65,7 +65,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { coverLook } from "./cover_look.mjs";
-import { runDoubleTaps } from "./game_dbltap.mjs";
+import { runDoubleTaps, runMashes } from "./game_dbltap.mjs";
 import { flipTable, runFlips } from "./game_flip.mjs";
 import { fromRoot, loadPlaywright, repoRoot } from "./repo.mjs";
 import { offline, relayChars, relayTally, standInTally, RELAY_ORIGIN, STAND_INS } from "./route.mjs";
@@ -5476,6 +5476,7 @@ export async function main() {
       flips.push(...(await runFlips(browser, { G, makeServer, states: STATES, origin: ORIGIN, out: OUT })));
       console.log("── 施設の入口の2度押し");
       doors.push(...(await runDoubleTaps(browser, { G, makeServer, states: STATES, origin: ORIGIN })));
+      doors.push(...(await runMashes(browser, { G, makeServer, states: STATES, origin: ORIGIN })));
     }
     meta.standIns = standInTally();
     meta.relay = relayTally();
@@ -5532,7 +5533,7 @@ export async function main() {
   const blank = flips.filter((r) => r.why);
   for (const r of blank) console.log(`game_tour: 切り替わり ${r.label}・${r.name}: ${r.why}`);
   const slips = doors.filter((r) => r.why);
-  for (const r of slips) console.log(`game_tour: 入口の2度押し ${r.door}（${r.gap}）: ${r.why}`);
+  for (const r of slips) console.log(`game_tour: 入口の2度押し・続けて押す ${r.door}（${r.gap}）: ${r.why}`);
   if (blank.length || slips.length) process.exitCode = 1;
 }
 

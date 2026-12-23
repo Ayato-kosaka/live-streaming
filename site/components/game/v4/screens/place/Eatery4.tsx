@@ -380,12 +380,13 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
         <p className="pl4-empty">ぜんぶの問題に答えたよ。</p>
       ) : null}
     </div>,
+    /* 「こたえる」と「つぎの問題」は、続けて押した指を `steady4.ts` が段ごとに見る（答え合わせを読まずに飛ばさず、押し続けても必ず進む） */
     phase === "ask" ? (
-      <button type="button" className="u4-btn" disabled={wait || !picked.length} onClick={() => void ask.answer()}>
+      <button type="button" className="u4-btn" data-quick4="" disabled={wait || !picked.length} onClick={() => void ask.answer()}>
         こたえる
       </button>
     ) : phase === "review" ? (
-      <button type="button" className="u4-btn" disabled={wait} onClick={() => (ask.more ? ask.toNext() : void finish())}>
+      <button type="button" className="u4-btn" data-quick4="" disabled={wait} onClick={() => (ask.more ? ask.toNext() : void finish())}>
         {ask.more ? "つぎの問題" : "けっかを見る"}
       </button>
     ) : phase === "finish" ? (

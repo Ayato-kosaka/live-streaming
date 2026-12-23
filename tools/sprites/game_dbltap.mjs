@@ -1,12 +1,16 @@
 /**
- * **施設の入口を2度押ししても、入った先の決定まで押されないか。**（VU-99）
+ * **施設の入口を2度押ししても、入った先の決定まで押されないか。会話や数を続けて押したら、必ず進むか。**（VU-99）
  *
- *     ORIGIN=http://127.0.0.1:4190 node tools/sprites/game_dbltap.mjs      # BREAK=tap で守りを外した対照（赤になるのが正しい）
+ *     ORIGIN=http://127.0.0.1:4193 node tools/sprites/game_dbltap.mjs      # BREAK=tap で守りを外した対照（赤になるのが正しい）
+ *     WHAT=mash MASH_GAPS=200,300,500 …                                    # 続けて押すほうだけ（ONLY=talk,quiz で絞る）
  *
  * 受入の巡回（`game_tour.mjs`）は、最後にこれも呼ぶ。入口の決めるボタンと、入った先の決定ボタンは同じ所に出る。2度押しで、
  * 食材を使って火にかけ、1つしかない料理をペットにあげ、選んでいない街へ発っていた（2026-12-23・記録 #426）。
  *
  * 入口の前に立たせ、間を変えて2度押し、**遊びの操作（`act`）が1つも送られない**ことを見る。物語の「開いた」だけの送りは数えない
+ *
+ * 守りの裏返しも見る。はじめの守りは、読まなかった押しのたびに時計を数え直していて、会話を 0.3〜0.5 秒おきに押すと、いつまでも
+ * 進まなかった（出す前の点検で見つかった）。続けて押す所を本物の画面で押し続け、進むことを見る
  */
 import { existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -116,6 +120,165 @@ export async function runDoubleTaps(browser, { G, makeServer, states, origin }) 
   return rows;
 }
 
+/**
+ * 続けて押す所。`open` で開き、`at` の物を `moves` 回ずつ押し続ける（`first` は開いてから先に押す物）。`mark` の字が替わった回数を数える。
+ * `share` は、押した回数のうち替わるべき割合（字の替わるボタンは守りが 0.4 秒おきに読むので、3回に1回）
+ */
+const MASHES = [
+  { id: "level", label: "島民レベルの前後送り", board: "level", at: ["[aria-label='前のレベル']", "[aria-label='次のレベル']"], mark: ".lv5-title", moves: 4, share: 0.6 },
+  { id: "count", label: "売店の数の増減", board: "store", first: ".pl4-main .u4-cell", at: ["[aria-label='1つ増やす']", "[aria-label='1つ減らす']"], mark: ".pl4-count", moves: 5, share: 0.6 },
+  { id: "album", label: "アルバムの前後送り", board: "album", first: ".st4-al-item", at: [".st4-al-nav button:last-child", ".st4-al-nav button:first-child"], mark: ".st4-mo-title", moves: 3, share: 0.6 },
+  { id: "edit", label: "編集所の「ぜんぶ選ぶ」「選びなおす」", board: "@seedShed", at: [".er4-all"], mark: ".er4-all", moves: 8, share: 0.25 },
+  { id: "quiz", label: "クイズの「つぎの問題」", board: "gourmet" },
+  { id: "shutter", label: "撮影のシャッター", board: "photo" },
+];
+const PLAIN = (s) => (s ?? "").replace(/[\u200b\s]/g, "");
+
+/**
+ * 続けて押して、進むかを見る。
+ * @param {import("playwright-core").Browser} browser ブラウザ
+ * @param {{ G: object, makeServer: Function, states: object[], origin: string }} o 巡回の道具
+ * @return {Promise<{ door: string, gap: string, why: string | null }[]>}
+ */
+export async function runMashes(browser, { G, makeServer, states, origin }) {
+  const gaps = (process.env.MASH_GAPS || "250").split(",").map(Number);
+  const only = process.env.ONLY?.split(",");
+  const rows = [];
+  const say = (door, gap, why, note) => {
+    rows.push({ door, gap: String(gap), why });
+    console.log(`game_dbltap: 続けて押す ${door}（${gap}ミリ秒おき）: ${why ?? note}`);
+  };
+  const stand = async (id) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: "ja-JP", timezoneId: "Asia/Tokyo" });
+    /* 続けて押す所の中身がそろった人（料理・名所・素材を持っている）は、遊び方の図の状態を使う */
+    const server = await makeServer(G, states.find((s) => s.id === id) ?? (await import("./play_figs.mjs")).STATES.find((s) => s.id === id));
+    await server.attach(ctx);
+    const page = await ctx.newPage();
+    const cdp = await ctx.newCDPSession(page);
+    await page.goto(`${origin}/index.html?v4mock=1&walk=1`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+    await page.waitForFunction(() => !!window.__game4 && document.querySelector(".gi-frame")?.dataset.view === "near" && document.querySelector(".gi-play")?.dataset.ready === "1", null, { timeout: 120_000 });
+    /** いま押せる物のまん中を1回押す（無ければ null） */
+    const tap = async (sel) => {
+      const at = await page.evaluate((q) => {
+        const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length && !x.disabled);
+        if (!e) return null;
+        const r = e.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > innerHeight) e.scrollIntoView({ block: "center" });
+        const s = e.getBoundingClientRect();
+        return [s.x + s.width / 2, s.y + s.height / 2];
+      }, sel);
+      if (!at) return null;
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: at[0], y: at[1] }] });
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      return at;
+    };
+    const read = (sel) => page.evaluate((q) => document.querySelector(q)?.textContent ?? "", sel);
+    return { ctx, page, tap, read };
+  };
+
+  /* 会話: 新しく始めた人の、最初の案内鳥の話を押し続ける（頁ごとに「全文を出す」「送る」の2回で足りる） */
+  if (!only || only.includes("talk"))
+    for (const gap of gaps) {
+      let on = null;
+      try {
+        on = await stand("new");
+        await on.page.waitForSelector(".st4-talk-text", { timeout: 60_000 });
+        const pages = new Set();
+        const t0 = Date.now();
+        let n = 0;
+        for (; n < 40; n++) {
+          const now = PLAIN(await on.read(".st4-isle.is-talk .st4-talk-words"));
+          if (!now) break;
+          pages.add(now.slice(0, 12));
+          await on.tap(".st4-talk-text");
+          await sleep(gap);
+        }
+        const most = pages.size * 4 + 2;
+        say("会話", gap, n > most ? `${pages.size} 頁に ${n} 回かかった（${n >= 40 ? "進まない" : `${most} 回まで`}）` : null, `${pages.size} 頁を ${n} 回・${((Date.now() - t0) / 1000).toFixed(1)} 秒で送れた`);
+      } catch (e) {
+        say("会話", gap, `回せない: ${String(e?.message ?? e).split("\n")[0].slice(0, 160)}`);
+      } finally {
+        await on?.ctx.close();
+      }
+    }
+
+  const list = MASHES.filter((m) => !only || only.includes(m.id));
+  if (!list.length) return rows;
+  let on = null;
+  try {
+    on = await stand("life");
+    const { page, tap, read } = on;
+    for (const m of list)
+      for (const gap of gaps) {
+        try {
+          /* 前の板を閉じてから開く（同じ板を開き直しても、中の段が残る） */
+          for (let i = 0; i < 3; i++) {
+            await page.evaluate(() => document.querySelector(".u4-full .u4-x, .u4-panel:not(.m4) .u4-x")?.click());
+            await sleep(400);
+          }
+          await page.evaluate((id) => (id[0] === "@" ? window.__game4.arrive(id.slice(1)) : window.__game4.open(id)), m.board);
+          await sleep(900);
+          if (m.first && !(await tap(m.first))) throw new Error("開く物が無い");
+          if (m.first) await sleep(700);
+          if (m.id === "quiz" || m.id === "shutter") {
+            /* 1問目に答える／のぞくまで、決めるボタンを押して進める */
+            const until = m.id === "quiz" ? ".ea4-q.is-review" : ".tw4-shutter";
+            for (let i = 0; i < 12 && !(await page.$(until)); i++) {
+              if (m.id === "quiz" && !(await page.$(".ea4-opt[aria-pressed='true']"))) await tap("button.ea4-opt");
+              await sleep(500);
+              await tap(".pl4-foot .u4-btn");
+              await sleep(700);
+            }
+            if (!(await page.$(until))) throw new Error("続けて押す所まで進めない");
+            const was = await read(".ea4-qt");
+            const t0 = Date.now();
+            let n = 0;
+            const gone = () => page.evaluate((q) => !document.querySelector(q), until);
+            for (; n < 60 && !(await gone()); n++) {
+              await tap(m.id === "quiz" ? ".pl4-foot .u4-btn" : until);
+              await sleep(gap);
+            }
+            const sec = (Date.now() - t0) / 1000;
+            const most = m.id === "quiz" ? 5 : 20;
+            say(m.label, gap, !(await gone()) || sec > most ? `${n} 回・${sec.toFixed(1)} 秒押しても進まない（${PLAIN(was).slice(0, 12)}）` : null, `${n} 回・${sec.toFixed(1)} 秒で次へ進んだ`);
+            continue;
+          }
+          /* 押すたびに替わる物。待たずに押し続け、画面の字が替わった回数を数える */
+          await page.evaluate((q) => {
+            const text = () => document.querySelector(q)?.textContent ?? "";
+            const it = (window.__mash = { n: 0, was: text() });
+            it.watch = new MutationObserver(() => {
+              const now = text();
+              if (now !== it.was) it.n++;
+              it.was = now;
+            });
+            it.watch.observe(document.body, { subtree: true, childList: true, characterData: true });
+          }, m.mark);
+          let pressed = 0;
+          let next = Date.now();
+          for (const sel of m.at)
+            for (let i = 0; i < m.moves; i++) {
+              if (!(await tap(sel))) break;
+              pressed++;
+              next = Math.max(next + gap, Date.now());
+              await sleep(next - Date.now());
+            }
+          await sleep(700);
+          const moved = await page.evaluate(() => (window.__mash.watch.disconnect(), window.__mash.n));
+          const want = Math.max(1, Math.floor(pressed * m.share));
+          say(m.label, gap, pressed < 3 ? `押せたのが ${pressed} 回だけ` : moved < want ? `${pressed} 回押して ${moved} 回しか替わらない（${want} 回以上）` : null, `${pressed} 回押して ${moved} 回替わった`);
+        } catch (e) {
+          say(m.label, gap, `回せない: ${String(e?.message ?? e).split("\n")[0].slice(0, 160)}`);
+        }
+      }
+  } catch (e) {
+    say("-", "-", `回せない: ${String(e?.message ?? e).split("\n")[0].slice(0, 160)}`);
+  } finally {
+    await on?.ctx.close();
+  }
+  return rows;
+}
+
 /* 直に起こされたとき。`game_tour.mjs` はこのファイルを読むので、待たずに起こす（ここで待つと、互いに待って進まない） */
 async function alone() {
   const { loadGame, makeServer, STATES } = await import("./game_tour.mjs");
@@ -123,7 +286,9 @@ async function alone() {
   const pw = await loadPlaywright();
   const exe = process.env.CHROME || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
   const browser = await (pw.chromium ?? pw.default.chromium).launch({ ...(existsSync(exe) ? { executablePath: exe } : {}), args: ["--no-sandbox", "--enable-unsafe-swiftshader"] });
-  const rows = await runDoubleTaps(browser, { G: await loadGame(), makeServer, states: STATES, origin: (process.env.ORIGIN || "").replace(/\/$/, "") });
+  const tools = { G: await loadGame(), makeServer, states: STATES, origin: (process.env.ORIGIN || "").replace(/\/$/, "") };
+  const what = process.env.WHAT || "tap,mash";
+  const rows = [...(what.includes("tap") ? await runDoubleTaps(browser, tools) : []), ...(what.includes("mash") ? await runMashes(browser, tools) : [])];
   await browser.close();
   process.exit(rows.some((r) => r.why) ? 1 : 0);
 }

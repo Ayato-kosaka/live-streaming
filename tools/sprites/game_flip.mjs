@@ -17,6 +17,8 @@
  * - 島の画布の大半が**真っ黒・真っ白・1色だけ**（海だけ・下地だけ）のコマが、1つでもあれば赤
  * - 「見わたす」「もどる」の途中で、画面の左右の端が海の色になるコマ（地面の板が抜けた）が在れば赤
  * - 押せなかった・コマが足りない（見ていないのと同じ）も赤
+ * - 「見わたす」「もどる」の途中で、描く段（画質）を必ず1回替える。枠の大きさが替わらないこの2つは、段が替わった瞬間にだけ真っ黒に
+ *   なり得るのに、替わるのを偶然に任せていたので、壊れた作りに戻しても緑だった。替えられなかった回も赤
  *
  * 数字が合格でも、**一覧画（`flip-<端末>.png`）は人が開いて見る。** 地面のモザイク・ボタンが飛ぶ、は数字に出ない。
  */
@@ -132,6 +134,28 @@ const rectOf = (page) =>
     return { x0: Math.max(0, r.left), y0: Math.max(0, r.top), x1: Math.min(innerWidth, r.right), y1: Math.min(innerHeight, r.bottom), w: innerWidth, h: innerHeight };
   });
 
+/**
+ * 画が動き始めたら、描く段を1つ替えてもらう（ページの中で走る）。遊びながら替わるのと同じ所で替わる（`scene.ts` の `askTier`）。
+ * ふつうのキャンバスの段（3）は描く道具ごと違うので、替えない
+ */
+function askTier() {
+  const cam = window.__gameCam;
+  const { s, tier } = cam.get();
+  const to = tier === 3 ? 3 : tier ? tier - 1 : 1;
+  const it = (window.__flipTier = { from: tier, to, at: 0, done: to === tier });
+  const until = performance.now() + 4500;
+  const look = () => {
+    const g = cam.get();
+    if (g.tier === to) it.done = true;
+    if (!it.at && (g.zooming || Math.abs(g.s / s - 1) > 0.02)) {
+      it.at = Date.now();
+      if (to !== tier) cam.tier(to);
+    }
+    if (performance.now() < until) requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+}
+
 /** 端末1つぶん */
 async function flipDevice(browser, { G, makeServer, state, origin, dev, steps, out }) {
   const ctx = await browser.newContext({ ...dev.ctx, locale: "ja-JP", timezoneId: "Asia/Tokyo" });
@@ -183,6 +207,8 @@ async function flipDevice(browser, { G, makeServer, state, origin, dev, steps, o
       on = true;
       await cdp.send("Page.startScreencast", { format: "jpeg", quality: 70, maxWidth: Math.min(W, 640), maxHeight: 844 });
       await sleep(350);
+      const swap = ["see", "back"].includes(st.id);
+      if (swap) await page.evaluate(askTier);
       const t0 = Date.now();
       await (dev.ctx.hasTouch ? page.touchscreen.tap(...at) : page.mouse.click(...at));
       await sleep(SPAN);
@@ -194,11 +220,14 @@ async function flipDevice(browser, { G, makeServer, state, origin, dev, steps, o
       /* 押す前のコマは、いちばん最後の1つだけ残す */
       const from = Math.max(0, got.findLastIndex((g) => g.at < 0));
       const kept = got.slice(from);
+      const swapped = swap ? await page.evaluate(() => window.__flipTier) : null;
       const share = await sharesOf(browser, kept, cut);
       /* 全景では、島のまわりに海があるのが正しい。端は「見わたす・もどる」だけで見る */
       if (!["see", "back"].includes(st.id)) for (const s of share) delete s.edge;
       Object.assign(row, { frames: kept.length, shares: kept.map((k, i) => ({ at: k.at, ...share[i] })), pics: kept }, judgeFlip(kept.map((k, i) => ({ at: k.at, share: share[i] }))));
-      console.log(`game_flip: ${dev.label}・${st.label}: コマ ${row.frames}・${row.why ?? "空のコマ 0"}`);
+      if (swap && !row.why && !(swapped?.at && swapped.done)) row.why = `途中で描く段を替えられない（${JSON.stringify(swapped)}）`;
+      if (swap) row.tier = swapped;
+      console.log(`game_flip: ${dev.label}・${st.label}: コマ ${row.frames}・${row.why ?? "空のコマ 0"}${swapped?.at ? `・描く段 ${swapped.from}→${swapped.to}（押して ${Math.round(swapped.at - t0)} ミリ秒）` : ""}`);
     }
     if (process.env.FLIP_RAW) {
       mkdirSync(join(out, "flip"), { recursive: true });

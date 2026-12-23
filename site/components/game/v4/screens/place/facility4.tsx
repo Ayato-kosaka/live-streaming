@@ -284,13 +284,13 @@ export function Count4x({ n, max, min = 1, all, onChange }: { n: number; max: nu
   const more = useStep4(n, 1, n >= max, onChange);
   return (
     <span className="pl4-count" role="group" aria-label="数">
-      <button type="button" className="pl4-step" aria-label="1つ減らす" {...less}>
+      <button type="button" className="pl4-step" data-quick4="" aria-label="1つ減らす" {...less}>
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
           <path d="M6 12h12" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" />
         </svg>
       </button>
       <b aria-live="polite">{n}</b>
-      <button type="button" className="pl4-step" aria-label="1つ増やす" {...more}>
+      <button type="button" className="pl4-step" data-quick4="" aria-label="1つ増やす" {...more}>
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
           <path d="M6 12h12M12 6v12" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" />
         </svg>

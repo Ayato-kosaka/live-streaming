@@ -51,8 +51,8 @@ export default function Album4({ view }: { view: View4 }) {
             <a href={memoryHref(one)} target="_blank" rel="noopener noreferrer">配信で見る（{timeLabel(one.at)}）</a>
           </p>
           <div className="st4-al-nav">
-            <button type="button" className="u4-btn is-sub" disabled={at === 0} onClick={() => setAt(at - 1)}>前の1枚</button>
-            <button type="button" className="u4-btn is-sub" disabled={at === all.length - 1} onClick={() => setAt(at + 1)}>次の1枚</button>
+            <button type="button" className="u4-btn is-sub" data-quick4="" disabled={at === 0} onClick={() => setAt(at - 1)}>前の1枚</button>
+            <button type="button" className="u4-btn is-sub" data-quick4="" disabled={at === all.length - 1} onClick={() => setAt(at + 1)}>次の1枚</button>
           </div>
           <button type="button" className="u4-btn" onClick={() => setAt(null)}>一覧にもどる</button>
         </div>

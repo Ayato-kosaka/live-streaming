@@ -3,14 +3,30 @@
  *
  *     node site/selftest/gamev4_tap_selftest.mjs
  *
- * 本物の画面での2度押しは `tools/sprites/game_dbltap.mjs`（受入の巡回の中）が見る。ここは式と、掛かっている所だけ
+ * 本物の画面での2度押し・続けて押す所は `tools/sprites/game_dbltap.mjs`（受入の巡回の中）が見る。ここは式と、守りを紙の画面で動かした
+ * ときの「2度押しは止める・続けて押せば必ず進む」、続けて押す所の印（`data-quick4`）
  */
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const V4 = join(dirname(fileURLToPath(import.meta.url)), "..", "components", "game", "v4");
-const { stale4, FRESH_MS, NEAR_PX, WATCH_MS } = await import(pathToFileURL(join(V4, "ui", "tap4.ts")).href);
+const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
+const V4 = join(SITE, "components", "game", "v4");
+const ts = createRequire(join(SITE, "package.json"))("typescript");
+/** 画面の部品に書いてある `<button>` の属性（名前 → 書いてある字） */
+const buttons = (file) => {
+  const src = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const out = [];
+  const walk = (n) => {
+    if ((ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) && n.tagName.getText() === "button")
+      out.push(new Map(n.attributes.properties.filter(ts.isJsxAttribute).map((a) => [a.name.getText(), a.initializer?.getText() ?? ""])));
+    ts.forEachChild(n, walk);
+  };
+  walk(src);
+  return out;
+};
+const { stale4, guardTaps4, FRESH_MS, NEAR_PX, WATCH_MS } = await import(pathToFileURL(join(V4, "ui", "tap4.ts")).href);
 let bad = 0;
 const ok = (c, w) => {
   console.log(`${c ? "ok" : "✕"}  ${w}`);
@@ -25,4 +41,103 @@ ok(!stale4(last([["2:火にかける", 1200]]), 100, 500, 1200 + FRESH_MS, "2:�
 ok(!stale4(last(), 100, 500 - NEAR_PX - 1, 1150, "2:火にかける"), "離れた所のボタンは読む");
 ok(!stale4(last(), 100, 500, 1000 + WATCH_MS, "2:火にかける"), "見終えたあとは読む（押せないままにしない）");
 ok(readFileSync(join(V4, "Isle4.tsx"), "utf8").includes("useEffect(guardTaps4, []);"), "島の画面に掛かっている");
+
+/* ---------------------------------------------------------------- 本物の守りを、紙の画面で動かす（続けて押しても必ず進む） */
+class Element {
+  constructor(label, attrs = {}) {
+    Object.assign(this, { label, attrs });
+  }
+  get textContent() {
+    return this.label;
+  }
+  getAttribute(k) {
+    return this.attrs[k] ?? null;
+  }
+  hasAttribute(k) {
+    return k in this.attrs;
+  }
+  closest() {
+    return this;
+  }
+}
+/**
+ * 1つの所を `gap` ミリ秒おきに押す。
+ * @param first はじめに見えている物
+ * @param on 押しが届いたとき（いま見えている物を受け取り、次に見える物を返す。替わるのは `lag` ミリ秒あと）
+ * @return 押しが届いた時刻
+ */
+function mash(first, on, { gap, ms, lag = 30, hold = 40 }) {
+  let now = 1000;
+  let at = first;
+  const heard = {};
+  const jobs = [];
+  const later = (t, f) => (jobs.push({ t, f }), jobs.sort((a, b) => a.t - b.t));
+  const real = { performance: globalThis.performance };
+  Object.assign(globalThis, {
+    Element,
+    window: { addEventListener: (k, f) => (heard[k] = f), removeEventListener: () => {} },
+    document: { elementFromPoint: () => at },
+    requestAnimationFrame: (f) => (later(now + 16, f), 1),
+    cancelAnimationFrame: () => {},
+  });
+  Object.defineProperty(globalThis, "performance", { value: { now: () => now }, configurable: true });
+  const off = guardTaps4();
+  const got = [];
+  const fire = (type, target) => {
+    let stopped = false;
+    heard[type]({ type, target, button: 0, pointerId: 1, detail: 1, clientX: 100, clientY: 500, timeStamp: now, cancelable: true, preventDefault: () => {}, stopImmediatePropagation: () => (stopped = true) });
+    return !stopped;
+  };
+  for (let t = now; t < 1000 + ms; t += gap)
+    later(t, () => {
+      const el = at;
+      fire("pointerdown", el);
+      later(now + hold, () => {
+        fire("pointerup", at);
+        /* 押したまま作り直されたボタンには、click は届かない */
+        if (at !== el || !fire("click", el)) return;
+        got.push(now - 1000);
+        const next = on(el, got.length);
+        if (next) later(now + lag, () => (at = next));
+      });
+    });
+  while (jobs.length && jobs[0].t < 1000 + ms) {
+    const j = jobs.shift();
+    now = j.t;
+    j.f();
+  }
+  off();
+  Object.defineProperty(globalThis, "performance", { value: real.performance, configurable: true });
+  return got;
+}
+/* 押すたびに、ボタンごと字が替わる（会話・「つぎへ」・拾う物の名前） */
+const NAMES = [..."あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほ"];
+for (const gap of [100, 200, 300, 400, 500]) {
+  const n = mash(new Element("はじめ"), (_, i) => new Element(NAMES[i % NAMES.length]), { gap, ms: 6000 }).length;
+  const want = Math.floor(6000 / (Math.ceil((FRESH_MS + 90) / gap) * gap + gap));
+  ok(n >= want, `字の替わるボタンを ${gap} ミリ秒おきに押しても進む（6秒で ${n} 回。${want} 回以上）`);
+  const q = mash(new Element("はじめ", { "data-quick4": "" }), (_, i) => new Element(NAMES[i % NAMES.length], { "data-quick4": "" }), { gap, ms: 6000 }).length;
+  ok(q >= Math.floor(6000 / gap) - 1, `会話の本文・前後送りは、${gap} ミリ秒おきの押しを全部読む（${q} 回）`);
+  const s = mash(new Element("1つ増やす"), () => null, { gap, ms: 3000 }).length;
+  ok(s >= Math.floor(3000 / gap) - 1, `替わらないボタンは、${gap} ミリ秒おきの押しを全部読む（${s} 回）`);
+}
+for (const gap of [90, 150, 250, 350]) {
+  const two = (attrs) => mash(new Element("入口", attrs), () => new Element("火にかける"), { gap, ms: gap * 2 }).length;
+  ok(two({}) === 1, `入口を ${gap} ミリ秒おきに2度押しても、新しく出た決定ボタンは押さない`);
+  ok(two({ "data-quick4": "" }) === 1, `会話の終わりを ${gap} ミリ秒おきに2度押しても、同じ所に出たボタンは押さない`);
+}
+
+/* ---------------------------------------------------------------- 続けて押す所の印（守りから外す） */
+for (const [file, cls, n] of [
+  ["story/Talk.tsx", "st4-talk-text", 1],
+  ["screens/place/facility4.tsx", "pl4-step", 2],
+  ["screens/Level4.tsx", "lv5-arrow", 2],
+  ["story/Album4.tsx", null, 2],
+  ["screens/place/Eatery4.tsx", null, 2],
+  ["screens/place/Tower4.tsx", "tw4-shutter", 1],
+  ["screens/place/StoveRow4.tsx", null, 1],
+]) {
+  const got = buttons(join(V4, file)).filter((a) => a.has("data-quick4") && (!cls || a.get("className")?.includes(cls)));
+  ok(got.length === n, `${file} の続けて押すボタン（${n}つ）が、守りから外れている`);
+}
 process.exit(bad ? 1 : 0);

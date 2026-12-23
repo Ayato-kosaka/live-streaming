@@ -6150,6 +6150,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     fitH = vh();
     renderer.resize(fitW, fitH, res);
   }
+  /** 確かめの道具が頼んだ段（見わたす・もどるの途中で必ず1回替えて、途中のコマを撮る。`tools/sprites/game_flip.mjs`） */
+  let askTier: Tier | null = null;
   function setTier(t: Tier) {
     if (t === tier) return;
     tier = t;
@@ -6328,7 +6330,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       ready = true;
       ev.onReady();
     }
-    if (governor && ready && !tr) {
+    if (askTier !== null) {
+      setTier(askTier);
+      askTier = null;
+    } else if (governor && ready && !tr) {
       const t2 = governor.frame(now, gap, performance.now() - began);
       if (t2 !== null) setTier(t2);
     }
@@ -6401,6 +6406,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         foot,
         mode,
         moving: !!tr,
+        zooming: !!zt,
+        tier,
         W: vw(),
         H: vh(),
         far: farOut(),
@@ -6408,6 +6415,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         focus,
         talking: !!talkF,
       }),
+      /** 描く段を替える（遊びながら替わるのと同じ所＝1コマ描いたあとで替わる） */
+      tier: (t: Tier) => (askTier = t),
       /** 引きの解を渡す（島の枠が渡すのと同じ口） */
       setFar: (out: FarOut) => (far = out),
       /** 島の外形だけを差し替えて引きを解く（並びの正本 layout.json の外形で、倍率と中心を確かめるため） */
