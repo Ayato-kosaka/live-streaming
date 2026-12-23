@@ -7,7 +7,7 @@
  */
 
 /** 板の外でも、そのままにするもの: 幕（押すと閉じる）・知らせの層・読み上げの1行・描かないもの */
-const KEEP = "[class*='-scrim'], .u4-layer, .st4-tip, [role='status'], [aria-live], script, style, link, next-route-announcer";
+const KEEP = "[class*='-scrim'], .u4-layer, .l4, [role='status'], [aria-live], script, style, link, next-route-announcer";
 
 type El = Element & { inert?: boolean };
 

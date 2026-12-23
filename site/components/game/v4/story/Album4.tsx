@@ -30,7 +30,7 @@ export default function Album4({ view, onClose }: { view: View4; onClose: () => 
     document.querySelector('[data-panel="album"] .u4-body')?.scrollTo({ top: 0 });
   }, [at]);
   return (
-    <WorldPanel4 title="アルバム" onClose={onClose} id="album" tall>
+    <WorldPanel4 title="アルバム" onClose={onClose} id="album" tall but={{ tip: true }}>
       {one && at !== null ? (
         <div className="st4-al-one">
           <InnerBack4 onClose={() => setAt(null)} />

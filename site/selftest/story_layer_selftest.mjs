@@ -23,7 +23,7 @@
  *  8. claim     借りる決めるボタンの順: 近づいた NPC と話す・着いた所で押すは遊び場の前でも借りる。どこでもできる操作のうち
  *               品をそろえる・待つ・画面を開く・身に付けるは遊び場の前では借りない。物語の先生は終えた会話の最後の1行で、
  *               会っていなければ借りない。フレッドとネクストレベルニキは借りない
- *  9. effects   決めるボタン（`claim`）・印（`route`）・歩かせない（`hold`）・決めるボタンを隠す（`hideAction`）を、effect の
+ *  9. effects   決めるボタン（`claim`）・印（`route`）・決めるボタンを隠す（`hideAction`）を、effect の
  *               中だけで呼ぶ（描くたびに呼ばない）
  * 10. lead      歩く手順の一言は、着いたときに出さない。送ったあとに板へ出すのは次の手順の一言だけ（着いて送った手順そのものの
  *               一言は出さない）。層の板から進めた続きでなく今の手順になった歩く手順は、まだ着いていなければ帯の知らせで
@@ -135,10 +135,10 @@ const CONTROLS = [
   ["claim-side", "claim", "v4/story/aim.ts", "    const side = sideStepOf(story, band, here, now);\n", "    const side = null as StepNow | null;\n"],
   /* 品をそろえる・待つ手順を、遊び場の前でも借りる（市場の「市場をのぞく」をふさぐ） */
   ["claim-weak", "claim", "v4/story/aim.ts", "(k !== null && WEAK.has(k) && here.focus === null)", "(k !== null && WEAK.has(k))"],
-  /* 描くたびに、歩かせないを返す */
+  /* 描くたびに、決めるボタンを戻す */
   ["effects-render", "effects", "Layer4.tsx",
     "const story: StoryNow | null = view?.story ?? null;\n",
-    "const story: StoryNow | null = view?.story ?? null;\n  hostRef.current.hold(false);\n"],
+    "const story: StoryNow | null = view?.story ?? null;\n  hostRef.current.hideAction(false);\n"],
   /* 着いた歩く手順の一言も、帯の知らせに出す（着いたあとに「まずは宿の台所へ行こう」） */
   ["lead-arrived", "lead", "v4/story/aim.ts", "return a && stepKey(a) === stepKey(st) ? null : st;", "return st;"],
   /* 送ったあとに、着いて送った歩く手順そのものの一言も板に出す */
@@ -168,7 +168,7 @@ const CONTROLS = [
   /* どこでもできる物語の手順（思い出を見る…）が、住人のそばでも「話す」より先に決めるボタンを取る（#384） */
   ["isle-here", "isle", "v4/story/aim.ts", "c.folk ?? c.spot ?? c.anywhere ?? null;", "c.anywhere ?? c.folk ?? c.spot ?? null;"],
   /* 物語の板のどれでも歩かせない（待つ手順の板を開いたままだと歩けない。#384） */
-  ["isle-walk", "isle", "Layer4.tsx", "const stopsWalk = shown !== null && STOPS_WALK.has(shown.kind);", "const stopsWalk = shown !== null;"],
+  ["isle-walk", "isle", "Layer4.tsx", '  step: "step",', '  step: "talk",'],
   /* 料理を作る手順で、採集ポイントを物語の求める操作に数えない（第3話「オリーブを揺する」が、揺する所のそばの住人の「話す」に負ける） */
   ["asks-cook", "asks", "v4/story/aim.ts", '  if (COOKING.test(st.step)) return act.kind === "gather" || act.id === "kitchen";\n', ""],
   /* 第1話の「拾う」で、揺する所も物語の求める操作に数える（決めるボタンの先が帯と違う） */
@@ -656,11 +656,11 @@ function check(m, text) {
     const press = src.indexOf("  bandRun.current = () => {\n");
     ok("effects", press > 0, "帯を押したときの手続きが読めない");
     const ranges = [...effectRanges(src), [press, src.indexOf("\n  };\n", press)]];
-    const calls = [...src.matchAll(/\.(claim|route|hold|hideAction)\(/g)];
+    const calls = [...src.matchAll(/\.(claim|route|hideAction)\(/g)];
     const outside = calls.filter((c) => !ranges.some(([a, b]) => c.index > a && c.index < b));
     ok("effects", outside.length === 0, `effect の外で呼んでいる: ${outside.map((c) => c[1]).join("・")}`);
-    for (const name of ["claim", "route", "hold"]) ok("effects", calls.some((c) => c[1] === name), `${name} を呼んでいない`);
-    ok("effects", !/\{[^}]*\b(claim|route|hold|hideAction)\b[^}]*\}\s*=\s*host\b/.test(src), "host から claim・route・hold・hideAction を取り出している（呼ぶ所が見えない）");
+    for (const name of ["claim", "route", "hideAction"]) ok("effects", calls.some((c) => c[1] === name), `${name} を呼んでいない`);
+    ok("effects", !/\{[^}]*\b(claim|route|hideAction)\b[^}]*\}\s*=\s*host\b/.test(src), "host から claim・route・hideAction を取り出している（呼ぶ所が見えない）");
   }
 
   /* 10. lead */
@@ -770,7 +770,7 @@ function check(m, text) {
     const layer = stripComments(text["Layer4.tsx"]);
     ok("isle", !/warm|ISLE_WORDS\.warm|WARM_LINE/.test(layer), "物語と別に「近くの食材」を帯・印に出す形が、層に戻っている");
     /* 歩かせないのは会話の板と思い出の場面だけ（押す・3択・待つ・品をそろえる・レシピの板のあいだは歩ける。#384） */
-    ok("isle", layer.includes("const stopsWalk = shown !== null && STOPS_WALK.has(shown.kind);") && layer.includes('new Set<Panel["kind"]>(["talk", "greet", "recall", "lines", "memory", "open", "wear", "moment"])') && !/STOPS_WALK[^;]*"step"/.test(layer),
+    ok("isle", /\n  step: "step",\n  follow: "step",\n/.test(layer) && layer.includes("useLayer4(shown ? LAYER_OF[shown.kind] : null);"),
       "物語の会話・思い出の場面のほかの板（待つ・3択…）のあいだも歩かせない");
     /* 島の「話す」は、ひとことを持つ人だけ（物語の先生は物語の層の「（名前）と話す」から話す。受入の巡回 npc-folk 2026-12-16） */
     ok(

@@ -15,20 +15,20 @@
  * **知らせは順番待ちにしない**（`noticeQueue.ts`）。同じ種類は1枚に数を足す（コイン +4 → +8）。違うものは、板の上では3枚まで重ね、
  * 島の上では**横に2つまで並べて1段**にする（3段に積むと、まん中に立つ主人公が隠れた。レビュー 2026-12-23）。島の上で出た知らせは、
  * 板を開いたら消す（板の題と品に重なる）
- * 置き場は、島の上では画面の下の中央（`hud4.ts` の `HUD4.notice`）、板を開いているあいだは上の端（押すボタンと、選んだ品の名前と
- * 数にかからない所。`layer4.ts` の `useBoard4`）。**会話・思い出・受け取りの板を読んでいるあいだは待たせ**、閉じてから出す
- * （`layer4.ts` の `useReading4`。題と一言の真上に重なって読めなかった）。
+ * 置き場は、島の上では画面の下の中央（`hud4.ts` の `HUD4.notice`）、板を開いているあいだは画面の上の1行の置き場（`line4.tsx`。電波・
+ * 案内鳥の1行の下に積む）。
  *
- * **会話・全画面の画面を開いているあいだ、祝いは待たせる**（`notices.hold(true)`。閉じたら `hold(false)` で出す）。
- * 祝いのカードが会話と台所の画面の上に残ってふさいでいた（Q1-3）。施設の画面のあいだの知らせ（品・経験値・コイン）は、
- * 祝いを追い越して出す（遊んだ返事を遅らせない。VU-45）
+ * **いつ出すかは `layer4.ts` の表**（`notice`・`gain`）。会話・思い出・受け取りの札を読んでいるあいだは、知らせも祝いも待たせ、閉じてから
+ * 出す（題と一言の真上に重なって読めなかった。祝いのカードが会話と台所の画面をふさいでいた。Q1-3）。施設の画面のあいだの知らせ
+ * （品・経験値・コイン）は、祝いを追い越して出す（遊んだ返事を遅らせない。VU-45）
  */
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { hudVars4 } from "../hud4";
 import { InnerBack4 } from "./inner4";
-import { onNotify4, useFront4 } from "./layer4";
+import { onNotify4, useLayer4, useStage4 } from "./layer4";
+import { Line4 } from "./line4";
 import { noticeMs4 } from "./noticeMs";
 import { addNotice4, shownNotices4, type Queued4 } from "./noticeQueue";
 import { Ph4 } from "./phrase4";
@@ -105,7 +105,7 @@ function GainCard({ gain, onClose }: { gain: Gain4; onClose: () => void }) {
       <InnerBack4 onClose={close} />
       <div className="u4-gain-scrim" onClick={close} aria-hidden="true" />
       <div className="u4-gain" role="dialog" aria-modal="true" aria-label={gain.title}>
-        <Modal4 />
+        <Modal4 kind="gain" />
         <h2>{gain.title}</h2>
         <div className="u4-gain-body">
           {lead.map((r, i) => (
@@ -154,17 +154,15 @@ function GainCard({ gain, onClose }: { gain: Gain4; onClose: () => void }) {
 
 /**
  * 知らせと祝いを持つ口。
- * @return push（知らせ）・celebrate（祝い）・hold（祝いを待たせる・出す）・node（描くもの）
+ * @return push（知らせ）・celebrate（祝い）・node（描くもの）
  */
 export function useNotices4() {
   const [queue, setQueue] = useState<Queued4<Notice4>[]>([]);
   const [gains, setGains] = useState<(Gain4 & { id: number })[]>([]);
   const [phase, setPhase] = useState<"burst" | "card">("burst");
-  /** 会話・全画面のあいだは祝いを待たせる（包む側が `hold` で立てる） */
-  const [held, hold] = useState(false);
   const seq = useRef(0);
-  const front = useFront4();
-  const board = front.board ?? null;
+  const { may, board: front } = useStage4();
+  const board = front !== null;
   const boardNow = useRef(board);
   boardNow.current = board;
   const push = useCallback((n: Notice4) => {
@@ -182,15 +180,13 @@ export function useNotices4() {
   useEffect(() => onNotify4(push), [push]);
   const end = useCallback((id: number) => setQueue((q) => q.filter((x) => x.id !== id)), []);
 
-  /** 祝いを出してよいか（会話・全画面・読ませている板のあいだは待たせる） */
-  const quiet = held || front.reading;
+  /** 祝いを待たせるか */
+  const quiet = !may.gain;
   /** いま出す祝い（待たせているあいだは無い。待たせた祝いは閉じたあと、祝いの全画面から出し直す） */
   const gain = quiet ? undefined : gains[0];
-  /**
-   * 読んでいるあいだ（会話・思い出・受け取り）は、知らせを待たせる。包む側の `hold` は施設の全画面でも立つので、板の型が
-   * 開いていない `hold`（会話・物語の板）だけを「読んでいる」とみなす
-   */
-  const wait = !!gain || front.reading || (held && !front.board);
+  const burst = !!gain && !gain.quick && phase === "burst";
+  /* 祝いの全画面の1行は板ではないので、ここで列に載せる（カードは中の `<Modal4 />` が載る） */
+  useLayer4(burst ? "gain" : null);
   useEffect(() => {
     if (!gain) return;
     setPhase(gain.quick ? "card" : "burst");
@@ -210,27 +206,23 @@ export function useNotices4() {
     setGains((q) => q.slice(1));
   }, []);
 
+  const cards = may.notice && queue.length ? shownNotices4(queue, !board).map((n) => <NoticeCard key={n.id} n={n} fly={!board} onEnd={end} />) : null;
   const node =
     typeof document === "undefined"
       ? null
       : createPortal(
           /* 置き場の数（`hud4.ts`）を、島の枠の外（body）へ出す知らせにも渡す */
           <div className="u4-layer" style={hudVars4() as CSSProperties}>
-            {gain && !gain.quick && phase === "burst" && (
+            {gain && burst && (
               <div className="u4-cele" role="status" aria-live="polite">
                 <p>{gain.title}</p>
               </div>
             )}
             {gain && (gain.quick || phase === "card") && <GainCard key={gain.id} gain={gain} onClose={closeGain} />}
-            {!wait && queue.length ? (
-              <div className="u4-notices" data-at={front.board ?? "isle"}>
-                {shownNotices4(queue, !board).map((n) => (
-                  <NoticeCard key={n.id} n={n} fly={!front.board} onEnd={end} />
-                ))}
-              </div>
-            ) : null}
+            {cards && !board ? <div className="u4-notices">{cards}</div> : null}
+            {cards && board ? <Line4 from="notice">{cards}</Line4> : null}
           </div>,
           document.body,
         );
-  return { push, celebrate, hold, node };
+  return { push, celebrate, node };
 }

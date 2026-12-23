@@ -37,7 +37,6 @@ import { holdBack } from "../backStack";
 import type { Hobby4, View4 } from "./api4";
 import { HOBBY_NAME4, HOBBY_ORDER4, ICON_GROUND4, iconSrc4, type Icon4 } from "./screens/table4";
 import type { MenuAim } from "./story/now";
-import { useBoard4 } from "./ui/layer4";
 import { LockMark4 } from "./ui/state";
 import { Modal4 } from "./ui/modal4";
 import "./ui/ui4.css";
@@ -121,7 +120,6 @@ export default function Menu4({
   const panel = useRef<HTMLElement>(null);
   const live = useRef({ open, setOpen, watch });
   live.current = { open, setOpen, watch };
-  useBoard4(open ? "world" : null);
   const close = useCallback((refocus: boolean) => {
     live.current.setOpen(false);
     if (refocus) live.current.watch?.focus({ preventScroll: true });
@@ -199,7 +197,7 @@ export default function Menu4({
     <>
       <div className="u4-scrim" onClick={() => close(false)} aria-hidden="true" />
       <section id="gm-panel" ref={panel} className="u4-panel m4" role="dialog" aria-modal="true" aria-label={UI.menu}>
-        <Modal4 />
+        <Modal4 kind="menu" />
         <header className="m4-head">
           <span className="m4-me">
             <img

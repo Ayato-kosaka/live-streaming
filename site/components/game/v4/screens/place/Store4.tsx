@@ -227,7 +227,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
   }
 
   return (
-    <PlaceScreen4 place="store" title="売店" help="shop" coins={view.coins} onBack={onBack} main={main}>
+    <PlaceScreen4 place="store" title="売店" help="shop" coins={view.coins} onBack={onBack} main={main} but={{ moment: true }}>
       <Tabs4 tabs={TABS} value={tab} onChange={turn} label="売店" />
       {tab === "buy" ? (
         <>

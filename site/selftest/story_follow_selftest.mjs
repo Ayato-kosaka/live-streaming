@@ -98,7 +98,7 @@ const CONTROLS = [
   ["wired-sub", "wired", "Layer4.tsx", "const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;", "const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : null;"],
   ["wired-list", "wired", "Layer4.tsx", "    if (sub && c.id === subbed) return sub.hint;\n", ""],
   ["wired-reroute", "wired", "Layer4.tsx", "    setRouteN((n) => n + 1);\n  }, [routing]);", "  }, [routing]);"],
-  ["wired-own", "wired", "Layer4.tsx", "const ownSt = story && near && board === null && !shown ? ownReady(story) : null;", "const ownSt = null as StepNow | null;"],
+  ["wired-own", "wired", "Layer4.tsx", "const ownSt = story && near && may.story && !shown ? ownReady(story) : null;", "const ownSt = null as StepNow | null;"],
   /* どこでもできる手順を帯から始めない・補足が「下のボタンから」に戻る・一覧の行で始めない・図鑑の行も「ここを押すと」と言う */
   ["press-starts", "press", AIM, 'if (k === "memory" || k === "reward" || k === "own") return true;', ""],
   ["press-band", "press", "Layer4.tsx", 'if (plain && bandSt && startsHere(bandSt)) return begin({ kind: "step", st: bandSt });', ""],
@@ -328,7 +328,7 @@ function check(m, text) {
     const l = stripComments(text["Layer4.tsx"]);
     ok("wired", l.includes('if (choices.length > 1) return open({ kind: "follow" })'), "帯を押しても、追う物語の一覧が出ない");
     ok("wired", l.includes("const entered = story && board !== null ? enteredGo(story, board) : null;"), "建物に入っても、歩く手順を送らない");
-    ok("wired", l.includes("const ownSt = story && near && board === null && !shown ? ownReady(story) : null;"), "品がそろっても、品をそろえる手順を送らない");
+    ok("wired", l.includes("const ownSt = story && near && may.story && !shown ? ownReady(story) : null;"), "品がそろっても、品をそろえる手順を送らない");
     ok("wired", l.includes('{bandSub ? <small className="st4-band-h">{bandSub}</small> : null}') && l.includes("const bandSub = over ? (next?.act ?? null) : ended ? DAILY_DONE_HINT : leveling ? waitHint(story?.left) : bandHint;"), "帯に補足が出ない");
     ok("wired", l.includes("const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;") && l.includes("hint: leadHint(lead, short, hintOpt.name)"), "採集の案内に替えた帯に、補足が出ない");
     ok("wired", l.includes("followChoices(story, bandSt).map((c) => (sub && c.id === subbed ? { ...c, act: sub.text } : c))") && l.includes("if (sub && c.id === subbed) return sub.hint;"), "帯を案内に替えたのに、一覧の行が台本の字・補足のまま（帯と食い違う）");

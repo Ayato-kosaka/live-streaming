@@ -9,7 +9,7 @@
 .wd-top {
   position: sticky;
   top: -4px;
-  z-index: 1;
+  z-index: var(--in4-1);
   display: grid;
   gap: 10px;
   margin: -4px -16px 0;
@@ -28,7 +28,7 @@
   .wd-top > .wd-stage { position: sticky; top: 0; grid-column: 1; grid-row: 1 / span 20; align-self: start; }
   .wd-top > :not(.wd-stage),
   .wd > :not(.wd-top) { grid-column: 2; min-width: 0; }
-  .wd-top > .u4-tabs { position: sticky; top: -4px; z-index: 1; padding: 4px 0; background: var(--u4-ground); }
+  .wd-top > .u4-tabs { position: sticky; top: -4px; z-index: var(--in4-1); padding: 4px 0; background: var(--u4-ground); }
   .wd-top > .u4-tabs { gap: 4px; }
   .wd-top > .u4-tabs > .u4-tab { flex: 1 1 auto; min-width: 0; padding: 0 5px; font-size: 13px; letter-spacing: -0.02em; }
   .wd .u4-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }

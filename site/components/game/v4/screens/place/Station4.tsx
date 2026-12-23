@@ -33,10 +33,8 @@ import { boughtOf } from "../../story/bought";
 import { waitLeft } from "../../story/left";
 import { movedOf } from "../../story/moments";
 import { closeAfter } from "../../story/now";
-import { InnerBack4 } from "../../ui/inner4";
+import { GotCard4 } from "../../ui/gotcard4";
 import { ItemCell4 } from "../../ui/ItemCell4";
-import { Reading4 } from "../../ui/layer4";
-import { Modal4 } from "../../ui/modal4";
 import { itemLook4 } from "../table4";
 import Hurry4 from "./Hurry4";
 import TripPhoto4 from "./TripPhoto4";
@@ -291,42 +289,36 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
       </ul>
 
       {got ? (
-        <>
-          <Reading4 />
-          <div className="st4-got-scrim" onClick={shut} aria-hidden="true" />
-          <div className="st4-got" role="dialog" aria-modal="true" aria-label="届いた旅の荷物" data-got="trip" data-rare={rare?.art ? "1" : undefined}>
-            <Modal4 />
-            <InnerBack4 onClose={shut} />
-            <h3>{cityOf(got.r.city)?.name ?? "旅"}の荷物が届いた</h3>
-            {got.photo && !rare?.art ? <TripPhoto4 story={view.story ?? null} city={got.r.city} name={cityOf(got.r.city)?.name} /> : null}
-            {rare?.art ? (
-              <div className="st4-rare">
-                <img src={rare.art} alt="" width={132} height={132} draggable={false} />
-                <b>{rare.name}</b>
-                {rareFrom?.line ? <span>{rareFrom.line}</span> : null}
-                {rareFrom?.src ? <span>{[rareFrom.city, streamDay(rareFrom.src.date)].filter(Boolean).join("・")}</span> : null}
-              </div>
-            ) : null}
-            {got.items.length ? (
-              <ul className="u4-grid">
-                {got.items.map((x) => (
-                  <li key={x.it.key}>
-                    <ItemCell4 art={x.art} name={x.name} n={x.n} star={x.it.star} />
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {got.r.coins > 0 ? (
-              <span className="st4-coins">
-                <Coin n={`+${got.r.coins.toLocaleString("ja-JP")}`} size={24} />
-              </span>
-            ) : null}
-            {got.photo && rare?.art ? <TripPhoto4 story={view.story ?? null} city={got.r.city} name={cityOf(got.r.city)?.name} /> : null}
-            <button type="button" className="u4-btn" onClick={shut} autoFocus>
-              持ち物に入れた
-            </button>
-          </div>
-        </>
+        <GotCard4 label="届いた旅の荷物" got="trip" rare={!!rare?.art} onClose={shut}>
+          <h3>{cityOf(got.r.city)?.name ?? "旅"}の荷物が届いた</h3>
+          {got.photo && !rare?.art ? <TripPhoto4 story={view.story ?? null} city={got.r.city} name={cityOf(got.r.city)?.name} /> : null}
+          {rare?.art ? (
+            <div className="st4-rare">
+              <img src={rare.art} alt="" width={132} height={132} draggable={false} />
+              <b>{rare.name}</b>
+              {rareFrom?.line ? <span>{rareFrom.line}</span> : null}
+              {rareFrom?.src ? <span>{[rareFrom.city, streamDay(rareFrom.src.date)].filter(Boolean).join("・")}</span> : null}
+            </div>
+          ) : null}
+          {got.items.length ? (
+            <ul className="u4-grid">
+              {got.items.map((x) => (
+                <li key={x.it.key}>
+                  <ItemCell4 art={x.art} name={x.name} n={x.n} star={x.it.star} />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {got.r.coins > 0 ? (
+            <span className="st4-coins">
+              <Coin n={`+${got.r.coins.toLocaleString("ja-JP")}`} size={24} />
+            </span>
+          ) : null}
+          {got.photo && rare?.art ? <TripPhoto4 story={view.story ?? null} city={got.r.city} name={cityOf(got.r.city)?.name} /> : null}
+          <button type="button" className="u4-btn" onClick={shut} autoFocus>
+            持ち物に入れた
+          </button>
+        </GotCard4>
       ) : null}
     </PlaceScreen4>
   );

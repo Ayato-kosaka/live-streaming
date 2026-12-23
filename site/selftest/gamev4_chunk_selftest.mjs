@@ -77,7 +77,7 @@ function load(src, more = {}) {
   }).outputText;
   const mod = { exports: {} };
   const names = Object.keys(more);
-  new Function("require", "module", "exports", ...names, out)(req, mod, mod.exports, ...names.map((k) => more[k]));
+  new Function("require", "module", "exports", ...names, out)((id) => (id === "./Shut4" ? { Shut4: () => null } : req(id)), mod, mod.exports, ...names.map((k) => more[k]));
   return mod.exports;
 }
 

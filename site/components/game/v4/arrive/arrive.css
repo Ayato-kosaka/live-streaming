@@ -25,7 +25,7 @@
   position: fixed;
   inset: 0;
   /* 島の枠（近景の 2147482000）の上、下から出る板（2147483000）の下 */
-  z-index: 2147482500;
+  z-index: var(--z4-arrive);
   overflow: hidden;
   contain: strict;
   background: #dfe6f6;
@@ -40,12 +40,13 @@
 /*
  * 場面が覆っているあいだ、下の表紙の動きは止めて、描かせない。見えない所でも、動いている間は端末が合成を続けて、
  * 島の組み立てと取り合う（GPU の無い箱で、押してから島に着くまで 20 秒 → 17 秒。決定の記録 0109）。
- * 場面が出そろってから隠し、着いて消え始めたら戻す
+ * 場面が出そろってから隠し、着いて消え始めたら戻す。
+ * **隠すものは名前で挙げる。**「場面のほか全部」と書いていたので、落ちたときの「ひらきなおす」まで隠れて、空と海だけになった
  */
-.gi-frame[data-ride] > *:not(.ar) { visibility: hidden !important; transition: visibility 0s 0.24s !important; }
-.gi-frame[data-ride] *:not(.ar, .ar *) { animation-play-state: paused !important; }
-/* 島の束が落ちて「読み込み直す」が出たら、場面は退く（`v4/Guard.tsx` の whole） */
-.gi-frame:has(> [role="alert"]) > .ar { display: none; }
+.gi-frame[data-ride] > :is(.gi-world, .gi-poster, .gi-doors, .gi-sign, .gi-walk, .gi-look, .gi-surface, .gi-stick, .gm, .gi-atlas, .gi-play) { visibility: hidden !important; transition: visibility 0s 0.24s !important; }
+.gi-frame[data-ride] > :is(.gi-world, .gi-poster, .gi-doors, .gi-sign, .gi-walk, .gi-look, .gi-surface, .gi-stick, .gm, .gi-atlas, .gi-play) * { animation-play-state: paused !important; }
+/* 島の束が落ちて「ひらきなおす」が出たら（`fresh/Fallen.tsx`）、場面は退き、下のものは押せず読まれなくする */
+.gi-frame:has(> [data-fallen]) > :is(.ar, .gi-world, .gi-poster, .gi-doors, .gi-sign, .gi-walk, .gi-look, .gi-surface, .gi-stick, .gm, .gi-atlas, .gi-play) { visibility: hidden !important; }
 .ar img { display: block; -webkit-user-drag: none; }
 .ar-stage { position: absolute; inset: 0; transform-origin: 50% calc(100% - var(--ground) - var(--u) * 0.3); }
 .ar-stage > * { position: absolute; }

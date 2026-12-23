@@ -30,6 +30,7 @@ import { foodPic4 } from "../../pics";
 import type { Help4Id } from "../../help4";
 import type { Body4, Res4, View4 } from "../../api4";
 import { FullScreen4, Tabs4 } from "../../ui/panel";
+import type { Rule4 } from "../../ui/layer4";
 import type { Notice4 } from "../../ui/notice";
 import { brName4, nameEm4 } from "../../ui/ItemCell4";
 import { LockMark4 } from "../../ui/state";
@@ -167,6 +168,7 @@ export function PlaceScreen4({
   main,
   hero = true,
   top,
+  but,
   onBack,
   children,
 }: {
@@ -178,6 +180,8 @@ export function PlaceScreen4({
   /** 上の施設のイラスト。画面の側が施設の絵を自分の場面に描くときだけ false（ペットの家の「うちの子」） */
   hero?: boolean;
   top?: string | null;
+  /** この施設だけ、`ui/layer4.ts` の規則と違うところ（売店・レシピ屋は、買った返事のあとに思い出を重ねてよい） */
+  but?: Partial<Rule4>;
   onBack: () => void;
   children: ReactNode;
 }) {
@@ -200,7 +204,7 @@ export function PlaceScreen4({
     </>
   );
   return (
-    <FullScreen4 title={title} onBack={onBack} help={head} id={`place-${place}`} wide={hero}>
+    <FullScreen4 title={title} onBack={onBack} help={head} id={`place-${place}`} wide={hero} but={but}>
       <div className="pl4" ref={box} data-place={place} onClick={showCell4}>
         {hero ? (
           <div className="pl4-hero" aria-hidden="true">

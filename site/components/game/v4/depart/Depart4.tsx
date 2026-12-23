@@ -16,7 +16,6 @@ import type { Rider } from "../arrive/hero";
 import { rideArt4 } from "../screens/place/look4";
 import { placeArt4 } from "../screens/table4";
 import { InnerBack4 } from "../ui/inner4";
-import { useReading4 } from "../ui/layer4";
 import type { Ride4 } from "../api4";
 import { CARS } from "./scene";
 import { Modal4 } from "../ui/modal4";
@@ -58,7 +57,6 @@ type Props = {
 
 export default function Depart4({ to, who, out, still, onSkip }: Props) {
   const skip = useRef<HTMLButtonElement>(null);
-  useReading4(!out);
   useEffect(() => skip.current?.focus({ preventScroll: true }), []);
   const car = CARS[to.ride];
   const art = car ? rideArt4(to.ride) : null;
@@ -76,8 +74,8 @@ export default function Depart4({ to, who, out, still, onSkip }: Props) {
       aria-label={`${to.name}へ出発`}
       onClick={onSkip}
     >
-      <Modal4 />
-      {/* 消え始めたら戻るの段を先に返す（下で乗り場の板が閉じる） */}
+      {/* 消え始めたら、列と戻るの段を先に返す（下で乗り場の板が閉じる） */}
+      {out ? null : <Modal4 kind="depart" />}
       {out ? null : <InnerBack4 onClose={onSkip} />}
       <div className="dp-stage" aria-hidden="true">
         <div className="dp-sky" />

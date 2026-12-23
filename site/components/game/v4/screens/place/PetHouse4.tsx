@@ -26,10 +26,8 @@ import { gameSize } from "../../../art";
 import { placeOf } from "../../district";
 import { dishPic4 } from "../../pics";
 import type { Body4, Res4 } from "../../api4";
-import { InnerBack4 } from "../../ui/inner4";
+import { GotCard4 } from "../../ui/gotcard4";
 import { ItemCell4 } from "../../ui/ItemCell4";
-import { Reading4 } from "../../ui/layer4";
-import { Modal4 } from "../../ui/modal4";
 import { Tabs4 } from "../../ui/panel";
 import { Done4, Meter4 } from "../../ui/state";
 import { Bought4, CellName4, PickBar4, PlaceScreen4, Price4, whyPlace4, type PlaceProps4 } from "./facility4";
@@ -183,42 +181,30 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
           ))}
         </ul>
         {asking && pickNow && price !== null ? (
-          <>
-            <Reading4 />
-            <div className="st4-got-scrim" onClick={() => setAsking(false)} aria-hidden="true" />
-            <div className="st4-got pt5-ask" role="dialog" aria-modal="true" aria-label={`${pickNow.name}を、家族に迎える？`}>
-              <Modal4 />
-              <InnerBack4 onClose={() => !busy && setAsking(false)} />
-              <img src={petArt(pickNow.art)!} alt="" draggable={false} />
-              <h3>{pickNow.name}を、家族に迎える？</h3>
-              <p>一度迎えた子とは、ずっといっしょだよ。</p>
-              <button type="button" className="u4-btn" disabled={busy} onClick={() => void send({ type: "pet.adopt", pet: pickNow.id }, pickNow.id).then((r) => r.ok && setMet(pickNow.id))} autoFocus>
-                迎える
-              </button>
-              <button type="button" className="u4-btn is-sub" disabled={busy} onClick={() => setAsking(false)}>
-                やめておく
-              </button>
-            </div>
-          </>
+          <GotCard4 label={`${pickNow.name}を、家族に迎える？`} className="pt5-ask" onClose={() => (busy ? false : setAsking(false))}>
+            <img src={petArt(pickNow.art)!} alt="" draggable={false} />
+            <h3>{pickNow.name}を、家族に迎える？</h3>
+            <p>一度迎えた子とは、ずっといっしょだよ。</p>
+            <button type="button" className="u4-btn" disabled={busy} onClick={() => void send({ type: "pet.adopt", pet: pickNow.id }, pickNow.id).then((r) => r.ok && setMet(pickNow.id))} autoFocus>
+              迎える
+            </button>
+            <button type="button" className="u4-btn is-sub" disabled={busy} onClick={() => setAsking(false)}>
+              やめておく
+            </button>
+          </GotCard4>
         ) : null}
         {friend ? (
-          <>
-            <Reading4 />
-            <div className="st4-got-scrim" onClick={() => setMet(null)} aria-hidden="true" />
-            <div className="st4-got pt5-ask" role="dialog" aria-modal="true" aria-label={`${friend.name}に会いに行こう！`} data-got="pet">
-              <Modal4 />
-              <InnerBack4 onClose={() => setMet(null)} />
-              {friend.art ? <img className="pt5-met" src={friend.art} alt="" draggable={false} /> : null}
-              <h3>{friend.name}に会いに行こう！</h3>
-              <p>{friend.name}が待っているよ。会えたら、いっしょに家へ帰ろう。</p>
-              <button type="button" className="u4-btn" onClick={() => meet(friend.story)} autoFocus>
-                会いに行く
-              </button>
-              <button type="button" className="u4-btn is-sub" onClick={() => setMet(null)}>
-                あとで
-              </button>
-            </div>
-          </>
+          <GotCard4 label={`${friend.name}に会いに行こう！`} className="pt5-ask" got="pet" onClose={() => setMet(null)}>
+            {friend.art ? <img className="pt5-met" src={friend.art} alt="" draggable={false} /> : null}
+            <h3>{friend.name}に会いに行こう！</h3>
+            <p>{friend.name}が待っているよ。会えたら、いっしょに家へ帰ろう。</p>
+            <button type="button" className="u4-btn" onClick={() => meet(friend.story)} autoFocus>
+              会いに行く
+            </button>
+            <button type="button" className="u4-btn is-sub" onClick={() => setMet(null)}>
+              あとで
+            </button>
+          </GotCard4>
         ) : null}
       </>,
       <>

@@ -127,10 +127,8 @@ export type StoryHost4 = {
   mode: Mode;
   /** 決めるボタンが向いている遊び場の鍵（`kitchen`・`inn`・`busstop` など。無ければ null） */
   focus: string | null;
-  /** 開いている板（開いていなければ null） */
+  /** 開いている板（開いていなければ null）。**どの板か**を見るときだけ使う。「前に何か出ているか」は `ui/layer4.ts` の `useStage4` */
   board: Board4 | null;
-  /** 板のほかに、島の上に何かが開いているか（メニュー・住人との会話・名所の板…）。小さい写真を重ねないために読む */
-  covered?: boolean;
   /** 場所の ID から場所を引く（`district.ts` の `placeOf`。台本の `go:<ID>` の ID） */
   placeOf: (id: string) => Place4 | null;
   /** 場所の ID か、点（ワールド座標）に、いま主人公が着いているか（遊び場の届く近さ） */
@@ -167,8 +165,6 @@ export type StoryHost4 = {
    * （スペース・Enter）でも決めるボタンを走らせない。借りた中身（`claim`）は消さない。effect の片づけで false に戻す
    */
   hideAction: (on: boolean) => void;
-  /** 物語の会話の板・思い出の場面を開いているあいだ、歩かせない（ほかの物語の板のあいだは歩ける。#384） */
-  hold: (on: boolean) => void;
 };
 
 /* 物語の PR 4 が、この1行を `export { default as StoryLayer4 } from "./story/…";` などに差し替える */

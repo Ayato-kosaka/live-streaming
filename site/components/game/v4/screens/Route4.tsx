@@ -38,7 +38,7 @@ export default function Route4({ view, onClose, onGo }: { view: View4 | null; on
     return st.seats.some((x) => x.backAt) ? "準備中" : null;
   };
   return (
-    <WorldPanel4 title="行き方" onClose={onClose} help={<Help4 id="route" />} id="route">
+    <WorldPanel4 title="行き方" onClose={onClose} help={<Help4 id="route" />} id="route" but={{ tip: true }}>
       {DISTRICTS4.map((d) => {
         const places = ROUTE_IDS4.map((id) => PLACES4[id]).filter((p) => p.district === d.id && p.id !== "diner");
         const eat = EATS4.filter((e) => e.district === d.id);

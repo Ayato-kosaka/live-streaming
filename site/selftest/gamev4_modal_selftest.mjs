@@ -8,7 +8,11 @@
  *
  *  1. shut   板から body まで、道の外の兄弟が全部 `inert` になる。板の幕・知らせの層はそのまま
  *  2. stack  板を重ねて1枚閉じても、下の板の外は `inert` のまま。最後の1枚で元に戻る。開く前から `inert` だったものは触らない
- *  3. all    `aria-modal` を名乗る箱の全部が、中に `<Modal4 />` を持つ（新しい板を足した人が置き忘れない。TS の木で読む）
+ *  3. all    `aria-modal` を名乗る箱の全部が、中に `<Modal4 kind="…" />` を持つ（新しい板を足した人が置き忘れない。TS の木で読む）
+ *  4. hand   `aria-modal` を手で書いてよいのは、枠の部品（下の `FRAMES`）だけ。施設の画面が自分で書いた札は、板の中に埋もれて
+ *            思い出の1枚の裏に出ていた。札は `GotCard4`・板は `WorldPanel4`・全画面は `FullScreen4` を使う
+ *  5. who    `aria-modal` を名乗らない `role="dialog"`（会話・手順の板・着くまでの場面の戻り口）は、前に出ている層の列に載る
+ *            部品（下の `LAYERS`。`useLayer4` を呼ぶ）だけ
  *
  * `inert4.ts` の本物を、箱だけの偽の DOM の上で動かす。0=通った / 1=落ちた
  */
@@ -27,14 +31,26 @@ const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.is
 const FILES = Object.fromEntries(DIRS.flatMap(walk).map((p) => [relative(SITE, p), readFileSync(p, "utf8")]));
 const INERT = readFileSync(join(SITE, "components/game/v4/ui/inert4.ts"), "utf8");
 
-const LEGS = ["shut", "stack", "all"];
+/** `aria-modal` の箱を持つ部品 */
+const FRAMES = new Set(["ui/panel.tsx", "ui/gotcard4.tsx", "ui/notice.tsx", "Menu4.tsx", "Shut4.tsx", "story/Moment4.tsx", "depart/Depart4.tsx"].map((f) => `components/game/v4/${f}`).concat("components/game/ui.tsx"));
+/** `aria-modal` でない会話・板 → 列に載せている所（住人との立ち話は `Isle4.tsx` が載せる） */
+const LAYERS = {
+  "components/game/Talk.tsx": ["components/game/v4/Isle4.tsx", 'useLayer4(talk ? "chat" : null)'],
+  "components/game/v4/story/Layer4.tsx": ["components/game/v4/story/Layer4.tsx", "useLayer4(shown ? LAYER_OF[shown.kind] : null)"],
+  "components/game/v4/arrive/Arrive.tsx": ["components/game/v4/arrive/Arrive.tsx", 'useLayer4(out ? null : "arrive")'],
+};
+/** 確かめ台（`/play/bench`）の中だけの部品 */
+const BENCH = new Set(["components/game/v4/PetBench.tsx", "components/game/v4/story/Talk.tsx"]);
+const LEGS = ["shut", "stack", "all", "hand", "who"];
 /** [名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
 const CONTROLS = [
   ["near", "shut", "inert", "at && at.parentElement && at !== document.body; at = at.parentElement", "at === root && at.parentElement; at = at.parentElement"],
   ["veil", "shut", "inert", "[class*='-scrim'], ", ""],
   ["count", "stack", "inert", "if (n > 0) held.set(el, n);\n      else {", "{"],
   ["own", "stack", "inert", "if (!n && el.inert) continue;", ""],
-  ["forget", "all", "components/game/v4/Menu4.tsx", "        <Modal4 />\n", ""],
+  ["forget", "all", "components/game/v4/Menu4.tsx", '        <Modal4 kind="menu" />\n', ""],
+  ["byhand", "hand", "components/game/v4/screens/place/EditRoom4.tsx", '        <GotCard4 label="ショートが仕上がった" got="edit" onClose={() => setGot(null)}>\n', '        <GotCard4 label="ショートが仕上がった" got="edit" onClose={() => setGot(null)}>\n<div aria-modal="true"><Modal4 kind="got" /></div>\n'],
+  ["loose", "who", "components/game/v4/story/Layer4.tsx", "  useLayer4(shown ? LAYER_OF[shown.kind] : null);\n", ""],
 ];
 
 /** 箱だけの偽の DOM。見分けは class の字だけ */
@@ -90,20 +106,31 @@ function run(src) {
     ok("stack", !p.isle.inert && p.off.inert, "元から押せないものを、押せるようにした");
   }
   let n = 0;
+  let who = 0;
   for (const [path, text] of Object.entries(src.files)) {
-    if (OLD.has(path) || !text.includes("aria-modal")) continue;
+    if (OLD.has(path) || !/aria-modal|role="(alert)?dialog"/.test(text)) continue;
     const sf = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
     const visit = (node) => {
       if (ts.isJsxElement(node) && node.openingElement.attributes.properties.some((a) => ts.isJsxAttribute(a) && a.name.getText() === "aria-modal" && a.initializer?.text === "true")) {
         n++;
-        const has = node.children.some((c) => ts.isJsxSelfClosingElement(c) && c.tagName.getText() === "Modal4");
+        const has = node.children.some((c) => /^(\{[^{]*)?<Modal4 kind="\w+"/.test(c.getText()));
+        ok("hand", FRAMES.has(path), `${path}:${sf.getLineAndCharacterOfPosition(node.getStart()).line + 1} が aria-modal を手で書いている（枠の部品を使う）`);
         ok("all", has, `${path}:${sf.getLineAndCharacterOfPosition(node.getStart()).line + 1} の板に <Modal4 /> が無い`);
+      }
+      if (ts.isJsxElement(node) && !BENCH.has(path)) {
+        const at = Object.fromEntries(node.openingElement.attributes.properties.filter((a) => ts.isJsxAttribute(a)).map((a) => [a.name.getText(), a.initializer?.text]));
+        if (/^(alert)?dialog$/.test(at.role ?? "") && at["aria-modal"] !== "true") {
+          const [f, call] = LAYERS[path] ?? [];
+          who++;
+          ok("who", f && src.files[f].includes(call), `${path}:${sf.getLineAndCharacterOfPosition(node.getStart()).line + 1} の板が、前に出ている層の列に載らない`);
+        }
       }
       ts.forEachChild(node, visit);
     };
     visit(sf);
   }
-  ok("all", n >= 10, `板が ${n} 個しか読めない`);
+  ok("who", who >= 3, `会話の板が ${who} 個しか読めない`);
+  ok("all", n >= 9, `板が ${n} 個しか読めない`);
   return bad;
 }
 

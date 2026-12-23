@@ -111,7 +111,6 @@ import { closeAfter, dishesUp, eatFull, hudAim, menuAim, nearestGatherAt, needFo
 import { dailyDone, storyOver, todayNext } from "./story/today";
 import { cookOf4 } from "./screens/place/useStoves4";
 import { holdsOf } from "@/components/wardrobe/model";
-import { WORLD_BOARDS4 } from "./story/tips";
 import { hudVars4 } from "./hud4";
 import Hud4 from "./screens/Hud4";
 import { plotArt4 } from "./screens/hobby/hobby4";
@@ -127,6 +126,8 @@ import PetHouse4 from "./screens/place/PetHouse4";
 import EditRoom4 from "./screens/place/EditRoom4";
 import { nextChange4, replyOf4, why4 } from "./screens/reply4";
 import { useNotices4 } from "./ui/notice";
+import { useLayer4, useStage4 } from "./ui/layer4";
+import { Lines4 } from "./ui/line4";
 import { GOAL4, plot4, routeAfterSpots4, routing4, storyOp4 } from "./host4";
 import Quiet from "./Quiet";
 import dynamic from "next/dynamic";
@@ -194,8 +195,6 @@ const TITLE: Partial<Record<Board4, string>> = {
 
 /** 自分で見出しと枠を持つ画面（`screens/`。全画面と世界を残す板。施設の画面は `screens/place/`） */
 const SCREENS4: ReadonlySet<Board4> = new Set<Board4>(["level", "daily", "bag", "route", "wear", "store", "market", "cook", "recipe", "travel", "gourmet", "photo", "pet", "album"]);
-/** 世界を残す板（開いていても HUD を消さない。VU-5・VU-14）。案内鳥の1行と同じ表（`story/tips.ts`）から引く */
-const WORLD4: ReadonlySet<string> = new Set<string>(WORLD_BOARDS4);
 
 /** 食材の名前（決まりの表に無い都市の素材は、口の `travel.names`） */
 /** 物語で話す人（顔の絵の先読み） */
@@ -319,7 +318,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const [island, setIsland] = useState<IslandState | null>(null);
   const [pos, setPos] = useState<StoryHostFace4["pos"]>(null);
   const [claimed, setClaimed] = useState<{ label: string; run: () => void; here?: boolean } | null>(null);
-  const [held, setHeld] = useState(false);
+  /** 名所の布が落ちる見せ場の途中か */
+  const [unveiling, setUnveiling] = useState(false);
   /** 物語の層が決めるボタンを隠しているか（物語の板を開いているあいだ。`StoryHost4.hideAction`） */
   const [actionHidden, setActionHidden] = useState(false);
   const show = useResidentShow();
@@ -863,12 +863,17 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     return best?.id ?? null;
   };
 
-  /* 板が開いている・物語が止めているあいだは歩かない */
   const talkingRef = useRef<TalkNow | null>(null);
   const [talk, setTalk] = useState<TalkNow | null>(null);
+  /** いま前に出ているものと、それを合わせた「いましてよいこと」（`ui/layer4.ts`）。板は自分で載り、板でないものはここで載せる */
+  const { may, bare, board: frontBoard } = useStage4();
+  useLayer4(mode === "far" ? "far" : null);
+  useLayer4(talk ? "chat" : null);
+  useLayer4(unveiling ? "unveil" : null);
+  useLayer4(sheet && !frontBoard ? "opening" : null);
   useEffect(() => {
-    scene.current?.setPaused(!!sheet || !!talk || held);
-  }, [sheet, talk, held, tick]);
+    scene.current?.setPaused(!may.walk);
+  }, [may.walk, tick]);
 
   /* ------------------------------------------------------------ 歩いた先（地区・休む場所） */
 
@@ -1100,12 +1105,14 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
             const art = plotArt4(plot);
             if (!r.ok || !pl) return;
             let shown = false;
+            setUnveiling(true);
             /* 札の絵は、見せ場のあいだに読んでおく（前は札が先に開き、絵の所が空のまま名前だけ出た） */
             const pic = new Image();
             if (art) pic.src = art;
             const cheer = () => {
               if (shown) return;
               shown = true;
+              setUnveiling(false);
               const late = new Promise((r) => window.setTimeout(r, 1500));
               void Promise.race([art ? pic.decode().catch(() => null) : null, late]).then(() => celebrate({ quick: true, title: "名所が、姿を見せた！", rows: art ? [{ art, label: <span className="p4-unveil">{pl.name}</span> }] : [] }));
             };
@@ -1369,7 +1376,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /* ------------------------------------------------------------ +N と赤い点 */
 
   /** コインとジュエルの増減。板が開いている・話しているあいだは貯めて、閉じたあとに出す（`purse4.tsx`） */
-  const purse = usePurse4(view, !!sheet || !!talk);
+  const purse = usePurse4(view);
   /** メニューのタイルの赤い点と、時計の赤い点（`fresh4.ts`） */
   const dots = useFresh4(view, mock);
   const markTile = dots.mark;
@@ -1469,8 +1476,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     }
     if (!keyed) els.keys.focus({ preventScroll: true });
   }, [els.keys]);
-  /** 島の上に何も重なっていない（板・会話・物語の板・メニュー） */
-  const bare = mode === "near" && !sheet && !talk && !held && !actionHidden && !props.menuOpen;
+  /* 島の上に何も重なっていなければ、キーを島へ返す */
   useEffect(() => {
     if (!bare) return;
     const id = requestAnimationFrame(backToIsle);
@@ -1524,7 +1530,6 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     /* 遊び場の前は、物語の層にも「遊び場の前」と見せる（長く続く手順・画面を開く手順は、遊び場の前では借りない） */
     focus,
     board: sheet?.kind === "board" ? sheet.id : null,
-    covered: props.menuOpen || !!talk || (!!sheet && sheet.kind !== "board"),
     placeOf,
     near: nearTo,
     open: needIn,
@@ -1535,7 +1540,6 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     say,
     claim: setClaimed,
     hideAction: setActionHidden,
-    hold: setHeld,
     /* 物語の会話の板のあいだ、カメラを主人公と相手のまん中へ寄せ、足元を会話の割合にする（住人との立ち話と同じ描き手の
        会話のカメラ。相手の全身を板の上に見せる。VU-40。`Layer4.tsx` の `facePartner`） */
     face: (npc) => {
@@ -1754,12 +1758,6 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const sideTalk = folkNear && focus && keeperOf(folkNear.icon)?.yields && !claimed?.here ? folkNear.icon : null;
   const sidePress = usePress4(() => sideTalk && openTalk(sideTalk), undefined);
 
-  /** HUD を消す（会話・全画面。世界を残す板とメニューのあいだは残す。VU-14） */
-  const hudHidden = !!talk || held || (!!boardId && !WORLD4.has(boardId)) || sheet?.kind === "landmark" || sheet?.kind === "signin" || sheet?.kind === "studio";
-  /* 島民レベル・習熟度の祝いは、会話・全画面のあいだ待たせ、閉じてから出す（カードが会話と台所の画面をふさいでいた。Q1-3） */
-  const holdGain = notices.hold;
-  useEffect(() => holdGain(hudHidden), [hudHidden, holdGain]);
-
 
   return (
     <div className="gi-play p4" data-ready={ready ? "1" : undefined} data-sheet={sheet ? "1" : undefined}>
@@ -1772,7 +1770,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
       <PurseBand4 purse={purse} />
 
-      {shownAction && !sheet && !talk && zoomBtn.zoom === "big" && (
+      {shownAction && may.walk && !sheet && zoomBtn.zoom === "big" && (
         <button type="button" className={`play-act is-${shownAction.tone}`} {...actPress} disabled={waiting} aria-busy={waiting || undefined} data-own-busy="">
           <span>
             <Ph4 t={shownAction.label} />
@@ -1782,7 +1780,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         </button>
       )}
 
-      {sideTalk && shownAction && mode === "near" && !sheet && !talk && !held && !props.menuOpen && zoomBtn.zoom === "big" && (
+      {sideTalk && shownAction && mode === "near" && may.walk && !sheet && zoomBtn.zoom === "big" && (
         <button type="button" className="play-side" data-side-talk={sideTalk} aria-label={`${nameOf(sideTalk)}と話す`} {...sidePress}>
           <img src={gameSize(sideTalk)?.src} alt="" width={38} height={38} draggable={false} />
           <span>話す</span>
@@ -1791,7 +1789,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
       {/* 自動で歩く（いまの G-128）。行き方の足あとが出ているあいだ、決めるボタンの上に出る。歩いている途中・見わたしの
           あいだ・板・会話・メニュー・物語が歩くのを止めているあいだは出さない */}
-      {route && !route.auto && mode === "near" && !sheet && !talk && !held && !props.menuOpen && zoomBtn.zoom === "big" && (
+      {route && !route.auto && mode === "near" && may.walk && !sheet && zoomBtn.zoom === "big" && (
         <button type="button" className={shownAction ? "play-auto is-up" : "play-auto"} aria-label="自動で歩く" {...autoPress}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <ellipse cx="8" cy="15" rx="3.2" ry="4.6" fill="currentColor" transform="rotate(-12 8 15)" />
@@ -1809,7 +1807,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       <Hud4
         ref={menuBtn}
         view={view}
-        hidden={hudHidden}
+        hidden={!may.hud}
         near={mode === "near"}
         dot={dots.any}
         menuOpen={props.menuOpen}
@@ -1848,7 +1846,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       {sheets && createPortal(sheets, document.body)}
       {notices.node}
       {depart.node}
-      <Sending4 at={own && boardId && !WORLD4.has(boardId) ? "full" : sheet || props.menuOpen ? "over" : "isle"} />
+      <Sending4 />
+      <Lines4 />
     </div>
   );
 }

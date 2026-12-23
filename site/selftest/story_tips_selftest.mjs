@@ -21,9 +21,9 @@
  *             `card` が false・欠ける（古い答え）・図鑑（`"book"`）やほかの板・板が閉じている・出したことがある・1行を覚えない口・
  *             答えが無いでは出さない。前と今を比べる判断（拾う・趣味・おなか）には混ざらない。`Tips4.tsx` が開いている板と
  *             答えをこの判断に渡す
- *  9. full    全画面（島民レベル・デイリー依頼・趣味・施設）と着せ替えを開いているあいだは1行を出さない（`tipShowsOver`）。板が
- *             開いていない・世界を残す板（持ち物・行き方。VU-5）では出す。`Tips4.tsx` が出せるかの判断にこれを入れ、島の画面
- *             （`Isle4.tsx` の `WORLD4`）は世界を残す板の並びを `WORLD_BOARDS4` から引く（同じ表を2つ持たない）
+ *  9. full    全画面（島民レベル・デイリー依頼・趣味・施設）と着せ替えを開いているあいだは1行を出さない。板の開いていない島の上と、
+ *             持ち物・行き方・アルバムの上には出す。どの層で出すかは `ui/layer4.ts` の表（全部の組は `gamev4_front_selftest.mjs`）。
+ *             ここは、`Tips4.tsx` がその答えを読むことと、重ねてよいと名乗る板がこの3つだけなことを見る
  *             （2026-12-14 の所見: ペットのおなかの1行が全画面の見出しに8秒重なった。12-15: 着せ替えの板に吹き出しが重なった）
  *
  * 10. read    読めた（3秒出ていた・押して消した）ときだけ「出した」と送る。読む前に会話や全画面で消えたら、並びの頭に戻す
@@ -53,8 +53,10 @@ const FILES = ["tips.ts", "script.ts"];
 /** 字だけを見るもの */
 const TEXT = ["Tips4.tsx"];
 const SRC = Object.fromEntries([...FILES, ...TEXT].map((f) => [f, readFileSync(join(STORY_DIR, f), "utf8")]));
-/** 島の画面（世界を残す板の並び `WORLD4` を tips.ts から引く。字だけを見る） */
-SRC["Isle4.tsx"] = readFileSync(join(SITE, "components", "game", "v4", "Isle4.tsx"), "utf8");
+/** 板の枠を使う画面（案内鳥の1行を重ねてよいと名乗っているかを、字だけで見る） */
+const GAME = join(SITE, "components");
+const BOARDS = ["game/v4/screens/Bag4.tsx", "game/v4/screens/Route4.tsx", "game/v4/story/Album4.tsx", "game/v4/story/AlbumDoor4.tsx", "wardrobe/WearPanel.tsx"];
+for (const f of BOARDS) SRC[f.split("/").at(-1)] = readFileSync(join(GAME, f), "utf8");
 const V4 = join(ROOT, "functions", "src", "game", "v4");
 
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
@@ -72,12 +74,10 @@ const CONTROLS = [
   ["wear-board", "wear", "tips.ts", "if (board !== WEAR_BOARD || !v", "if (board === null || !v"],
   ["wear-told", "wear", "tips.ts", "if (!Array.isArray(told) || told.includes(WEAR_OPEN)) return [];", "if (!Array.isArray(told)) return [];"],
   ["wear-unwired", "wear", "Tips4.tsx", "wearOpenTip(board, view)", "wearOpenTip(null, view)"],
-  ["full-any", "full", "tips.ts", "return board === null || (board !== WEAR_BOARD && WORLD_BOARDS4.includes(board));", "return true;"],
-  ["full-wear", "full", "tips.ts", "(board !== WEAR_BOARD && WORLD_BOARDS4.includes(board))", "WORLD_BOARDS4.includes(board)"],
-  ["full-isle", "full", "Isle4.tsx", "new Set<string>(WORLD_BOARDS4)", 'new Set<string>(["bag", "route", "wear"])'],
+  ["full-wear", "full", "WearPanel.tsx", 'title="着せ替え" onClose={onClose}', 'title="着せ替え" but={{ tip: true }} onClose={onClose}'],
   ["read-early", "read", "Tips4.tsx", "setTimeout(() => read(shown), READ_MS)", "setTimeout(() => read(shown), 0)"],
   ["read-drop", "read", "Tips4.tsx", "if (!sent.current.has(shown)) setQueue((q) => [shown, ...q]);", ""],
-  ["full-unwired", "full", "Tips4.tsx", " && tipShowsOver(board);", ";"],
+  ["full-unwired", "full", "Tips4.tsx", "useStage4().may.tip && ", ""],
 ];
 
 const LEGS = ["names", "words", "pick", "hobby", "pet", "told", "order", "wear", "full", "read"];
@@ -169,7 +169,7 @@ function variant(ctl, f) {
 async function build(ctl) {
   const files = Object.fromEntries(FILES.map((f) => [f, variant(ctl, f)]));
   const m = await compile(ctl && FILES.includes(ctl[2]) ? ctl[0] : "clean", files);
-  return { ...m, text: Object.fromEntries([...TEXT, "Isle4.tsx"].map((f) => [f, variant(ctl, f)])) };
+  return { ...m, text: Object.fromEntries([...TEXT, ...BOARDS.map((f) => f.split("/").at(-1))].map((f) => [f, variant(ctl, f)])) };
 }
 
 /* ======================================================= 見本の答え */
@@ -327,19 +327,12 @@ function check(m) {
 
   /* 9. full */
   {
-    const S = (b) => m.tipShowsOver(b);
-    ok("full", S(null) === true, "板が開いていないのに出さない");
-    for (const b of ["bag", "route"]) ok("full", S(b) === true, `世界を残す板（${b}）の上に出さない`);
-    ok("full", S("wear") === false, "着せ替えの板の上に、案内鳥の吹き出しを重ねて出す");
-    for (const b of ["level", "daily", "store", "market", "cook", "travel", "gourmet", "photo", "pet", "hobby:pet", "hobby:cook:book"]) {
-      ok("full", S(b) === false, `全画面（${b}）の見出しに重ねて出す`);
-    }
     const tsx = stripComments(m.text["Tips4.tsx"]);
-    ok("full", /const can = [^;]*tipShowsOver\(board\);/.test(tsx), "Tips4.tsx が、全画面を開いているかを出せるかの判断に入れていない");
-    /* 島の画面の世界を残す板は、この表から引く（片方だけ足した日に、1行が新しい板の見出しに重なる・世界を残す板で出なくなる） */
-    const isle = stripComments(m.text["Isle4.tsx"]);
-    ok("full", /const WORLD4[^\n]*= new Set<string>\(WORLD_BOARDS4\);/.test(isle) && /import \{ WORLD_BOARDS4 \} from "\.\/story\/tips";/.test(isle),
-      "島の画面（Isle4.tsx）の WORLD4 が、tips.ts の WORLD_BOARDS4 から引いていない（同じ表を2つ持つ）");
+    ok("full", /const can = useStage4\(\)\.may\.tip && mode === "near";/.test(tsx), "Tips4.tsx が、前に出ている層を出せるかの判断に入れていない");
+    for (const f of BOARDS.map((x) => x.split("/").at(-1))) {
+      const says = /but=\{\{ tip: true \}\}/.test(stripComments(m.text[f]));
+      ok("full", says === (f !== "WearPanel.tsx"), `${f} が、案内鳥の1行を重ねて${says ? "よい" : "はいけない"}と名乗っている`);
+    }
   }
 
   /* 10. read */

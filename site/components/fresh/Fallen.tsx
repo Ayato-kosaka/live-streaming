@@ -12,6 +12,7 @@
  *   絵が読めなければ、海の色の地に紙だけが残る
  */
 
+import { zOf4 } from "@/components/game/v4/ui/strata4";
 import { useEffect, useState, type CSSProperties } from "react";
 import { COVER_ART } from "@/components/game/cover.gen";
 import { checkStale, renew, reopen } from "@/lib/fresh";
@@ -39,7 +40,7 @@ const INK = "#5b3a15";
 const box: CSSProperties = {
   position: "fixed",
   inset: 0,
-  zIndex: 9000,
+  zIndex: zOf4("safe"),
   display: "flex",
   alignItems: "flex-end",
   justifyContent: "center",

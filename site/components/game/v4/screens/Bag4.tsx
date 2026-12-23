@@ -119,7 +119,7 @@ export default function Bag4({
   );
 
   return (
-    <WorldPanel4 title="持ち物" onClose={onClose} head={head} help={<Help4 id="bag" />} id="bag" tall>
+    <WorldPanel4 title="持ち物" onClose={onClose} head={head} help={<Help4 id="bag" />} id="bag" tall but={{ tip: true }}>
       {sel ? (
         <div className="bg5-detail" data-item={sel.it.key} ref={ref}>
           <button type="button" className="bg5-back" onClick={() => setPick(null)}>
