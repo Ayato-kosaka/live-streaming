@@ -340,6 +340,14 @@ export function makeCore4(h: CoreHost4) {
   const huds = new Set<symbol>();
   const dims = new Set<symbol>();
   let dim = 1;
+  /** 高い所からの眺めを出している口（主人公はその手前に立つ） */
+  let high: { owner: symbol } | null = null;
+  function land() {
+    if (!high) return;
+    high = null;
+    h.things.renderable = true;
+    if (!h.avatar.destroyed) h.things.addChild(h.avatar);
+  }
   let shown = false;
   function syncHud() {
     const x = shot;
@@ -549,6 +557,15 @@ export function makeCore4(h: CoreHost4) {
       body: (kind, opt) => (gone ? { done: Promise.resolve(), stop: () => {}, to: () => {} } : startMove(id, kind, opt)),
       reach,
       shot: (o) => (gone ? () => {} : shoot(id, o)),
+      aloft(on) {
+        if (!on) return void (high?.owner === id && land());
+        if (gone) return;
+        const box = layer("over");
+        high = { owner: id };
+        h.things.renderable = false;
+        /* 眺めを知らせの印より上に、主人公をその手前に */
+        h.over.addChild(box, h.avatar);
+      },
       lock(on) {
         if (!on) return void locks.delete(id);
         if (gone || locks.has(id)) return;
@@ -584,6 +601,7 @@ export function makeCore4(h: CoreHost4) {
         for (const f of [...offs]) f();
         for (const c of mine) if (!c.destroyed) c.destroy({ children: true });
         mine.clear();
+        if (high?.owner === id) land();
         for (const c of [made.under, made.over]) if (c && !c.destroyed) c.destroy({ children: true });
         locks.delete(id);
         huds.delete(id);
@@ -617,6 +635,7 @@ export function makeCore4(h: CoreHost4) {
     destroy() {
       dead = true;
       endMove();
+      land();
       going?.ok(false);
       going = null;
       for (const s of [...scopes]) s.dispose();

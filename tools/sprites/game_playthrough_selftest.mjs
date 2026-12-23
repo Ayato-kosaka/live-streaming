@@ -307,8 +307,8 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
   ok(placeMove({ place: "diner", phase: "shoot" })?.kind === "snap", "全部答えたら、丸いボタンで料理を撮る（撮った時に食べ終える）");
   ok(placeMove({ place: "diner", phase: "done" })?.kind === "leave" && placeMove({ place: "diner", phase: "wait" })?.kind === "wait", "料理の名前と星が出たら画面を押して店を出る。席に着く途中・写真ができる途中は待つ");
   ok(placeMove({ place: "diner", phase: null }) === null && placeMove({ place: "kitchen" }) === null && placeMove(null) === null, "対照: 席を選ぶ段・ほかの施設は受け持たない（金のボタンの押しかたのまま）");
-  ok(placeMove({ place: "tower", shutter: "on" })?.kind === "shoot" && placeMove({ place: "tower", shutter: "off" })?.kind === "wait" && placeMove({ place: "tower", done: true })?.kind === "close" && placeMove({ place: "tower", shutter: null }) === null,
-    "塔: シャッターが押せれば撮る・撮った直後は待つ・撮れた写真のカードで閉じる・のぞく前は受け持たない");
+  ok(placeMove({ place: "tower", shutter: "on" })?.kind === "shoot" && placeMove({ place: "tower", shutter: "off" })?.kind === "wait" && placeMove({ place: "tower", done: true })?.kind === "close" && placeMove({ place: "tower", phase: "climb", shutter: "off" })?.kind === "wait",
+    "塔: 「撮る」が出ていれば押す・登る途中と霧が割れるあいだは待つ・1回撮り終えて影の前に戻ったら降りる");
   /* 長い回 2026-12-16 の止まり: 問いの画面で金のボタン（ヒント・こたえる）を2回押して板を閉じた。施設の画面の中の手を先に見る */
   const tour = readFileSync(join(here, "game_tour.mjs"), "utf8");
   const pmAt = tour.indexOf("const pm = placeMove(ps);");
@@ -323,18 +323,21 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
    */
   const tiredDiner = { place: "diner", phase: null, tired: true, q: null, hint: null, hintButton: false, opts: [] };
   ok(placeMove(tiredDiner)?.kind === "rest", "スタミナで断られた料理通りの店: 板を閉じ、そばの休む場所で休んでから戻る（長い回 2026-12-16 の第5話の止まり）");
-  ok(placeMove({ place: "tower", tired: true, done: false, shutter: null })?.kind === "rest", "スタミナで断られた塔（のぞく前）: 同じく休む場所で休んでから戻る");
-  ok(placeMove({ ...tiredDiner, tired: false }) === null && placeMove({ place: "tower", tired: false, shutter: null }) === null, "対照: 断られていなければ、席を選ぶ段・のぞく前は受け持たない（入る・撮るは金のボタンの押しかたのまま）");
+  ok(placeMove({ place: "tower", tired: true, done: false, shutter: null })?.kind === "rest", "スタミナで断られた塔（影の前）: 同じく休む場所で休んでから戻る");
+  ok(placeMove({ ...tiredDiner, tired: false }) === null && placeMove({ place: "tower", tired: false, shutter: "on" })?.kind === "shoot", "対照: 断られていなければ、塔は撮り、席を選ぶ段は受け持たない（入る・撮るは金のボタンの押しかたのまま）");
   ok(placeMove({ place: "kitchen", tired: true }) === null, "対照: 休みに行くのは入る・撮るでスタミナを使う店と塔だけ（ほかの施設は受け持たない）");
   /* 画面の断りの1行と、読み手の字がそろっているか（画面の字が替わったら、読み手が気づけずにまた止まる） */
   {
-    const src = readFileSync(join(root, "site/components/game/v4/screens/place/Tower4.tsx"), "utf8");
-    ok(/`スタミナが足りません\$\{/.test(src) && /className="pl4-foot-line"/.test(src), "Tower4.tsx: スタミナの断りを、下の1行（pl4-foot-line）に「スタミナが足りません」で出す");
-    const lay = readFileSync(join(root, "site/components/game/v4/world/gourmet/Layer.tsx"), "utf8");
+    const at4 = (f) => readFileSync(join(root, "site/components/game/v4", f), "utf8");
+    const lay = at4("world/gourmet/Layer.tsx");
     ok(lay.includes('head: "スタミナが足りません"') && lay.includes('className="ge-say"') && lay.includes("<b>{say.head}</b>"), "店先のひとこと（ge-say）の頭に「スタミナが足りません」を出す");
     ok(reader.includes('document.querySelectorAll(".ge-say b")') && reader.includes('document.querySelector(".ge-meal")'), "読み手は、店先のひとことと島の中の席を見る");
+    /* 塔からの眺めは板が無いので、上の1行（`Tell4` の wd-tell）で言う */
+    ok(at4("world/photo/play.ts").includes('if (!this.p.canPay) return this.deny(whyOf("stamina", "photo.start"));') && at4("screens/reply4.ts").includes('stamina: "スタミナが足りません。"') && at4("world/photo/Photo4.tsx").includes("<Tell4 text={ui.tell} />"),
+      "world/photo/: スタミナの断りを、上の1行（wd-tell）に「スタミナが足りません」で出す");
+    ok(reader.includes('deck.querySelector(".wd-tell")') && reader.includes('getAttribute("data-took")') && at4("world/photo/Photo4.tsx").includes("data-took={took.current}"), "読み手は、塔の上の1行と、撮り終えた回数（data-took）を画面から読む");
   }
-  ok(reader.includes(".u4-full .pl4-foot-line") && reader.includes("/^スタミナが足りません/"), "読み手は、下の1行が「スタミナが足りません」で始まるかを見る");
+  ok(reader.split("/^スタミナが足りません/").length === 3, "読み手は、店先のひとことと塔の上の1行が「スタミナが足りません」で始まるかを見る");
   const restAt0 = tour.indexOf('if (pm.kind === "rest")');
   ok(restAt0 > pmAt && restAt0 < goldAt, "休みに行く手は、板の金のボタンを2回まで押して閉じる決まりより先に見る");
   const rest = tour.slice(tour.indexOf("async function restNearby("), tour.indexOf("async function advance("));

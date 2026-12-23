@@ -619,7 +619,7 @@ export type PhotoNow = { ready: boolean; pool?: number; veils?: readonly { id: s
  */
 export const LANDMARK_WAIT = "島のみんなで名所を建てています。建つと撮れます（進みはメニューの「名所写真家」の島クエストで見られます）";
 
-/** 同じあいだの帯の1行（展望台へは行かせない。行っても「まだ、遠くに何も見えない」と出るだけ） */
+/** 同じあいだの帯の1行（展望台へは行かせない。登っても、岸に予定地の柵が見えるだけ） */
 export const LANDMARK_WAIT_BAND = "島に名所が建つのを待つ";
 
 /**

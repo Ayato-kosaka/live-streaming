@@ -43,7 +43,7 @@ const SRC = { "Isle4.tsx": readFileSync(join(V4, "Isle4.tsx"), "utf8") };
 for (const f of readdirSync(PLACE)) if (/\.tsx?$/.test(f)) SRC[`place/${f}`] = readFileSync(join(PLACE, f), "utf8");
 for (const f of readdirSync(COOK)) if (/\.tsx?$/.test(f)) SRC[`cook/${f}`] = readFileSync(join(COOK, f), "utf8");
 if (!SRC["cook/Layer.tsx"] || !SRC["cook/useStoves4.ts"]) stop("world/cook/ が無い");
-for (const f of ["Station4", "RecipeShop4", "Store4", "MarketPlace4", "Tower4", "PetHouse4", "EditRoom4"]) {
+for (const f of ["Station4", "RecipeShop4", "Store4", "MarketPlace4", "PetHouse4", "EditRoom4"]) {
   if (!SRC[`place/${f}.tsx`] && !SRC[`place/${f}.ts`]) stop(`place/${f} が無い`);
 }
 
@@ -72,7 +72,6 @@ const BOARDS = {
   store: ["Store4"],
   market: ["MarketPlace4"],
   recipe: ["RecipeShop4"],
-  photo: ["Tower4"],
   pet: ["PetHouse4"],
 };
 const BENCHES = ["TravelBench", "CookBench", "ShopBench", "MarketBench", "GourmetBench", "PhotoBench", "PetBench", "StudioBench"];

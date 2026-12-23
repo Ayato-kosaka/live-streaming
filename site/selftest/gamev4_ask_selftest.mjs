@@ -23,8 +23,8 @@
  *  8. resume  2問目の途中で離れて開き直すと、2問目から、空の選びで始まる
  *  9. all     3問とも時間切れにしても、1問ずつ・1回ずつ送る（2問目・3問目の時計も効く）
  * 10. empty   何も選ばずに答えても、次の問いは送らない
- * 11. wire    問いの答えを送るのは `useAsk4.ts` の1か所だけ。塔の「撮る」は、段が替わった直後の押しを読まない（「のぞく」を続けて
- *             押した指で、1枚目と2枚目を撮っていた）
+ * 11. wire    問いの答えを送るのは `useAsk4.ts` の1か所だけ。塔の「撮る」（投げる・撮る・先へ）と、店の席の「写真を撮る」・名前と星の
+ *             画面は、段が替わった直後の押しを読まない（続けて押した指で、1枚目を撮り・最後の答え合わせを飛ばしていた）
  * 12. frame   段の替わった時計は、片づけの前の1コマを呼ばない（`useGameClock` を使う全部の遊びの守り）
  *
  * 0=通った / 1=落ちた / 2=確かめられなかった
@@ -49,7 +49,8 @@ try {
 const V4 = join(SITE, "components", "game", "v4");
 const ASK = readFileSync(join(V4, "screens", "place", "useAsk4.ts"), "utf8");
 const UI = readFileSync(join(V4, "ui.tsx"), "utf8");
-const TOWER = readFileSync(join(V4, "screens", "place", "Tower4.tsx"), "utf8");
+const TOWER = readFileSync(join(V4, "world", "photo", "play.ts"), "utf8");
+const MEAL = readFileSync(join(V4, "world", "gourmet", "Meal.tsx"), "utf8");
 const TAP = readFileSync(join(V4, "screens", "place", "steady4.ts"), "utf8");
 /** `ui.tsx` から、時計の口だけを抜く（ほかの部品は絵の読み込みを伴う） */
 function clockOf(src) {
@@ -371,14 +372,25 @@ const LEGS = {
       });
     }
     need(from.length === 1 && from[0].endsWith("useAsk4.ts"), `答えを送る所が ${from.join("・") || "無い"}`);
-    let shoot = null;
-    walk(parse("Tower4.tsx", src.tower ?? TOWER), (n) => {
-      if (ts.isVariableDeclaration(n) && n.name.getText() === "shoot") shoot = n;
+    const calls = (n, what) => {
+      let k = 0;
+      walk(n, (m) => void (k += ts.isCallExpression(m) && m.expression.getText() === what ? 1 : 0));
+      return k;
+    };
+    const parts = {};
+    walk(parse("play.ts", src.tower ?? TOWER), (n) => {
+      if (ts.isMethodDeclaration(n)) parts[n.name.getText()] = n;
     });
-    need(shoot, "塔に shoot が無い");
-    let asks = false;
-    walk(shoot, (n) => (asks ||= ts.isCallExpression(n) && n.expression.getText() === "steady"));
-    need(asks, "塔の「撮る」が、段の替わった直後の押しを読む");
+    for (const [m, what] of [["cast", "投げる"], ["press", "撮る"], ["show", "先へ"]]) {
+      need(parts[m], `塔に ${m} が無い`);
+      need(calls(parts[m], "this.hand.ok") === 1, `塔の「${what}」が、段の替わった直後の押しを読む`);
+    }
+    need(parts.set && calls(parts.set, "this.hand.turn") === 1, "塔の段が替わっても、数え直さない");
+    const eat = {};
+    walk(parse("Meal.tsx", src.meal ?? MEAL), (n) => {
+      if (ts.isVariableDeclaration(n) && n.initializer) eat[n.name.getText()] = n;
+    });
+    for (const [m, what] of [["go", "写真を撮る"], ["next", "店を出る"]]) need(eat[m] && calls(eat[m], "steady") === 1, `店の席の「${what}」が、段の替わった直後の押しを読む`);
   },
   async frame(src) {
     /* 時計だけを、使い切ったところで段ごと替える */
@@ -457,8 +469,9 @@ const BREAKS = {
   frame: ["段が替わっても、片づけまで前の時計を回す", ["frame"], () => ({ ask: ASK, ui: noGuard(UI) })],
   turn: ["時計が、問いの替わりを知らない", ["frame"], () => ({ ask: ASK, ui: noTurn(UI) })],
   carry: ["選びとヒントを、問いで分けない", ["timeout", "all"], () => ({ ask: swap(ASK, "pen?.key === key ? pen :", "pen ? pen :"), ui: UI })],
-  tap: ["段が替わった直後の押しも読む", ["mash"], () => ({ ask: ASK, ui: UI, tap: swap(TAP, "if (t - from.current >= TAP_MS) return true;", "return true;") })],
-  tower: ["塔の「撮る」が、段の替わった直後の押しも読む", ["wire"], () => ({ ask: ASK, ui: UI, tower: swap(TOWER, "p.look.freezeMs : !steady()) return;", "p.look.freezeMs : false) return;") })],
+  tap: ["段が替わった直後の押しも読む", ["mash"], () => ({ ask: ASK, ui: UI, tap: swap(TAP, "if (t - from >= TAP_MS) return true;", "return true;") })],
+  tower: ["塔の「撮る」が、段の替わった直後の押しも読む", ["wire"], () => ({ ask: ASK, ui: UI, tower: swap(TOWER, "r.n >= r.play.total || !this.hand.ok()) return;", "r.n >= r.play.total) return;") })],
+  meal: ["店の席の「写真を撮る」が、段の替わった直後の押しも読む", ["wire"], () => ({ ask: ASK, ui: UI, meal: swap(MEAL, "void (steady() && setStep(\"shoot\"))", "setStep(\"shoot\")") })],
   again: ["時間切れの印を見ない", ["down"], () => ({ ask: swap(ASK, "if (t < limit || fired.current === key) return;", "if (t < limit) return;"), ui: UI })],
   restart: ["届かなかったら、時計を頭から数え直す", ["down"], () => ({ ask: swap(ASK, "base: used.current.key === key ? used.current.t : 0,", "base: 0,"), ui: UI })],
 };

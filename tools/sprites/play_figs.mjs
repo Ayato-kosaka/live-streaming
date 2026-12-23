@@ -172,7 +172,7 @@ export const FIGS = [
   { id: "cook", device: "phone", state: "life", do: [["near", "kitchen"], ["wait", 1500], ["press", "料理する"], ["wait", 900], ["click", ".wd-go"], ["wait", 1500], ["shot"]] },
   /* 灯りのついた店の前（店は島の中に並ぶ。画面は開かない）。開く店は日で替わるので、焼いたら画を見る */
   { id: "gourmet", device: "phone", state: "life", do: [["peek", "at:2395,2668", 0.8], ["wait", 2600], ["shot"]] },
-  { id: "photo", device: "phone", state: "life", do: [["board", "photo"], ["wait", 1200], ["shot"]] },
+  { id: "photo", device: "phone", state: "life", do: [["near", "tower"], ["wait", 1500], ["press", "展望の塔にのぼる"], ["waitFor", '.ph4[data-phase="aim"]'], ["wait", 2500], ["shot"]] },
   { id: "pet", device: "phone", state: "life", do: [["board", "pet"], ["wait", 1200], ["shot"]] },
   { id: "daily", device: "phone", state: "life", do: [["board", "daily"], ["wait", 1200], ["shot"]] },
   /*

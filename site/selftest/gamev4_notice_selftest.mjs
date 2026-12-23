@@ -41,7 +41,7 @@ const FILES = {
   reply: "screens/reply4.ts",
   place: "screens/place/facility4.tsx",
   pet: "screens/place/PetHouse4.tsx",
-  tower: "screens/place/Tower4.tsx",
+  tower: "world/photo/play.ts",
   meal: "world/gourmet/Meal.tsx",
   kitchen: "world/cook/why.ts",
   aim: "story/aim.ts",
@@ -152,7 +152,7 @@ const LEGS = {
     need(a.every(Boolean) && new Set(a).size === 3 && /コンロ/.test(a[0]) && !/コンロ/.test(a[1] + a[2]), `「終わっている」の言い分けが無い（${a.join("／")}）`);
     need(/おなか/.test(say("dish.eat", "full") ?? "") && !/おなか/.test(tableOf(s.reply, "WHY4").full), "食べるときの「いっぱい」が、旅の字と同じ");
     need(!Object.hasOwn(tableOf(s.place, "WHY_PLACE"), "no-play"), "施設の共通の字が、終わった1回をコンロの字で言う");
-    need(s.kitchen.includes('why4(why, "cook.step")') && s.tower.includes('whyPlace4(why, "photo.shoot")') && s.meal.includes('whyPlace4(r.why, "gourmet.finish")') && s.meal.includes("whyPlace4(r.why, b.type)"), "台所・塔・飲食店が、操作の種類を渡していない");
+    need(s.kitchen.includes('why4(why, "cook.step")') && s.tower.includes("whyPlace4(why, type)") && s.tower.includes('"photo.shoot")') && s.meal.includes('whyPlace4(r.why, "gourmet.finish")') && s.meal.includes("whyPlace4(r.why, b.type)"), "台所・塔・飲食店が、操作の種類を渡していない");
   },
   async wait(s) {
     const at = s.aim.indexOf("export function waitingLine(");

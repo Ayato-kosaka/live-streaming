@@ -72,7 +72,7 @@ export const WHY4: Record<string, string> = {
 };
 /** もう終わっている1回に、続きを送ったとき（コンロ・撮影・飲食店） */
 const COOK_WHY4 = { "no-play": "そのコンロは空いています。" };
-const PHOTO_WHY4 = { "no-play": "この回は、もう撮り終わっています。もう一度のぞいてみてね。" };
+const PHOTO_WHY4 = { "no-play": "この影は、もう撮り終わっています。ほかの影を選んでみてください。" };
 const DINE_WHY4 = { "no-play": "このお店の問題は、もう終わっています。席を選び直してね。" };
 /** 同じ理由でも、操作によって言い方が変わるもの（`full` は旅では「待てる荷物がいっぱい」、食べるでは「おなかがいっぱい」） */
 const WHY_ACT4: Record<string, Record<string, string>> = {

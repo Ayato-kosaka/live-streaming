@@ -1,17 +1,24 @@
 "use client";
 
 /**
- * **島の中の遊び: 名所写真家（塔に登る → 影を選ぶ → 撮る）。**（VU-97）
+ * **島の中の遊び: 名所写真家（塔に登る → 影を選ぶ → 撮る）。**（VU-97。仕組みは V-C06・V-C07）
  *
- * まだ中身が無い（`ready: false`）。この箱の中だけで作り、できたら `ready: true` にする。使える口は `../stage.ts`・`../plays.ts`
+ * - `climb.ts` 塔の戸口のボタンから場面へ
+ * - `Photo4.tsx` 画面の部品（ボタン2つ・1行・名前と星）
+ * - `play.ts` 段の進みかた・指・時計・口とのやりとり
+ * - `draw.ts` 眺めの絵（海・霧・影・手すり・ランタン・輪・枠・掲げる1枚）
+ * - `geo.ts` 置き場と、「いま」の合図の数（自己テストが見る）
  */
 
+import { DECK4, placeOf } from "../../district";
 import type { WorldPlay4 } from "../plays";
+import { climb4 } from "./climb";
+import { Photo4 } from "./Photo4";
 
 export const photo4: WorldPlay4 = {
   id: "photo",
-  ready: false,
-  spots: () => [],
-  act: () => null,
-  Layer: () => null,
+  ready: true,
+  spots: () => [{ id: "tower", x: DECK4[0], y: DECK4[1], focus: true }],
+  act: (spot) => (spot === "tower" ? { label: `${placeOf("tower")?.name ?? "塔"}にのぼる`, run: climb4 } : null),
+  Layer: Photo4,
 };

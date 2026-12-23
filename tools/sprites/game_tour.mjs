@@ -428,6 +428,61 @@ export const STATES = [
     },
   })),
   /*
+   * **塔からの眺めで撮る人**（VU-97。`world_film.mjs` の `PLAY=photo`）。`rich` の書類に、布を外して物語を終えた名所と
+   * 残りの撮影の機会を置く。`photo` 名所8つ・機会5つ／`photo-two` 名所2つ／`photo-one` 機会1つ／`photo-dark` 機会0（1つが
+   * もうすぐ戻る）／`photo-mid` 1枚撮った所で閉じた人／`photo-old` 影を選べる前の画面で始めた1回の途中／
+   * `photo-rare` いちばん手前に珍しい名所の影／`photo-none` 建った名所が1つも無い
+   */
+  ...[
+    ["photo", "塔からの眺めで撮る人", {}],
+    ["photo-two", "建った名所が2つだけの島で撮る人", { lms: 2, lv: 1 }],
+    ["photo-one", "撮影の機会が残り1つの人", { used: 4 }],
+    ["photo-dark", "撮影の機会を使い切った人", { used: 5 }],
+    ["photo-mid", "1枚撮った所で閉じた人", { play: "mid" }],
+    ["photo-rare", "手前に、珍しい名所の影が来ている人", { rare: true }],
+    ["photo-none", "名所がまだ1つも建っていない島で登った人", { lms: 0, lv: 1 }],
+    ["photo-old", "影を選べる前の画面で始めた1回の途中の人", { play: "old" }],
+  ].map(([id, label, o]) => ({
+    id,
+    label,
+    from: "existing",
+    named: true,
+    async patch(doc, now) {
+      const load = (f) => import(pathToFileURL(fromRoot(f)).href);
+      const [{ STATES: FIG_STATES }, P, C] = await Promise.all([import("./play_figs.mjs"), load("functions/src/game/v4/photo.ts"), load("functions/src/game/v4/chapter.ts")]);
+      const rich = await FIG_STATES.find((s) => s.id === "rich").patch(doc, now);
+      const isl = C.CHAPTER4;
+      const lms = P.landmarks4().slice(0, o.lms ?? 8);
+      const marks = Object.fromEntries(lms.map((m) => [`landmark:${m.plot.id}`, now - 3_600_000]));
+      const SHOT_MS = 360_000;
+      const local = rich.local?.[isl] ?? { points: {}, seats: {}, shots: {} };
+      /* 使った機会。いちばん先に戻る1つは、撮り始めて 40 秒ほどで灯る */
+      const shots = Object.fromEntries(Array.from({ length: o.used ?? 0 }, (_, i) => [String(i), now - SHOT_MS + 40_000 + i * 70_000]));
+      const d = {
+        ...rich,
+        xp: { ...rich.xp, photo: (o.lv ?? 4) > 1 ? 2_000 : 0 },
+        stamina: { v: 100, at: now },
+        story: { ...rich.story, done: { ...rich.story?.done, ...marks } },
+        local: { ...rich.local, [isl]: { ...local, shots } },
+      };
+      if (o.rare) d.local[isl].shade = { 4: { lm: lms.find((m) => m.rarity === "rare").plot.id, n: 1 } };
+      if (o.play) {
+        const w = { island: isl, landmarks: lms.length, built: lms.map((m) => m.plot.id) };
+        const r = P.startPhoto(d, w, now - 60_000, 7, "tour-photo", "tour", 1);
+        if (!("play" in r)) throw new Error(`撮っている途中の書類を作れない（${r.why}）`);
+        const q = d.play.photo;
+        q.steps = [{ i: 0, input: { t: 1500 }, judge: o.play === "mid" ? "2" : "miss" }];
+        if (o.play === "old") delete q.plan.shade;
+      }
+      return d;
+    },
+    async seed(db, now) {
+      const load = (f) => import(pathToFileURL(fromRoot(f)).href);
+      const [P, C] = await Promise.all([load("functions/src/game/v4/photo.ts"), load("functions/src/game/v4/chapter.ts")]);
+      await db.doc(`gameIsland/${C.CHAPTER4}`).set({ open: Object.fromEntries(P.landmarks4().slice(0, o.lms ?? 8).map((m) => [m.plot.id, now - 86_400_000])) });
+    },
+  })),
+  /*
    * ログインしていない人（`?v4mock=guest`。島の画面はくらしを読まず、メニューをログインしていない人の形にする。`Isle4.tsx` の
    * `guestMock`）。全景・近景・メニューで何が見えるかを撮る（オーナー 2026-12-18「非ログインの人の仕様」）
    */
@@ -860,8 +915,8 @@ export const SCENES = [
   { id: "petshop-stand", label: "ペットの家の立つ所（公園の脇。戸口の前の東の角）", states: ["new"], do: [["near", "petshop"], ["wait", 1200], ["shot"]] },
   /* 浴場（旧市街の休む場所の建物。VU-57・決定の記録 0096）を押したときの行き先は市場の通りの南の中庭。浴場の戸口の前と、中庭の休む場所の近景を並べ、中庭から浴場が見えるかを見る */
   /* 名所写真家の撮る手順で、島に名所が建っているのに本人がまだ布を外していない（撮れる名所が0）。帯と印が展望台でなく布をかぶった
-     名所を指すか（展望台の前に立って、帯と向きの矢印を撮る）。展望台の画面は「のぞく」を押せず、布の所へ行く1行を出すか */
-  { id: "photo-veil", label: "名所写真家の撮る手順で、布を外す前（帯と展望台の画面）", states: ["veil"], do: [["peek", "place:tower"], ["wait", 1500], ["shot", "band"], ["board", "photo"], ["wait", 1200], ["shot"]] },
+     名所を指すか（展望台の前に立って、帯と向きの矢印を撮る）。塔に登ると「撮る」が出ず、岸に布をかぶった名所が見えるか */
+  { id: "photo-veil", label: "名所写真家の撮る手順で、布を外す前（帯と展望台の画面）", states: ["veil"], do: [["peek", "place:tower"], ["wait", 1500], ["shot", "band"], ["near", "tower"], ["wait", 1200], ["press", "展望の塔にのぼる"], ["waitFor", '.ph4[data-phase="aim"]'], ["wait", 1200], ["shot"]] },
   /* 印へ「自動で歩く」で着いたら「布を外す」が出て、押すと物語が始まる（第5話〈名所写真家〉。記録 #405）。島の開きの口が読めない人でも同じ */
   { id: "veil-walk", label: "布をかぶった名所へ歩いて、布を外す", states: ["veil", "veil-down"], do: [["peek", "place:tower"], ["wait", 1500], ["veilWalk"], ["wait", 900], ["shot"]] },
   { id: "hammam-press", label: "浴場の戸口の前と、浴場の押し先（旧市街の休む場所）", states: ["new"], do: [["peek", "at:2110,1208"], ["wait", 1200], ["shot", "door"], ["peek", "at:1950,1632"], ["wait", 1200], ["shot"]] },
@@ -2691,9 +2746,9 @@ export function quizPicks(opts, hint) {
  *   「つぎへ」「写真を撮る」、そのあと丸いボタンで料理を撮る（`snap`）。料理の名前と星が出たら、画面を押して店を出る（`leave`）
  *   （物語の「選んだ趣味を1回やる」と、デイリーの「店で食べる」は食べ終えた時点で進む。全部まちがえても星1の素材で終える。V-C05-4）。
  *   **口の答え（正しい項目）は覗かない**: 正しい項目は答えて判定したあとにだけ口が返す（V-C05-11）。読むのは画面の字だけ
- * - **塔の撮影**（`screens/place/Tower4.tsx`。手ぶれする枠をシャッターで撮るのが3回）: シャッターが押せるときに押す。
- *   撮った直後の押せないあいだは待つ（金のボタンが無いので、いままでの押しかたでは板を閉じていた）。撮れた写真のカードが出たら
- *   板を閉じる（「選ばなかった趣味を1回やる」は撮り終えた時点で進む）
+ * - **塔からの眺め**（`world/photo/`。影を選んで投げ、枠が重なるときに3回撮る）: 「撮る」が出ていれば押す（はじめから近い影に
+ *   輪が付いている）。出ていないあいだ（登る・ゆらぎ・霧が割れる）は待つ。1回撮り終えて影の前に戻ったら降りる（「選ばなかった
+ *   趣味を1回やる」は撮り終えた時点で進む）
  * - **スタミナが足りないと断られている店・塔**（席を選ぶ段・のぞく前に「スタミナが足りません」の1行が出て、入る・撮るが押せない。
  *   V-D03-5）: 板を閉じ、そばの休む場所で休んでから戻る（`restNearby`。V-D03-4・V-D05-5「入店と撮影の場所から歩いてすぐ」）。
  *   押せないボタンの前で板を開け閉めし続け、長い回の第5話「選んだ趣味を1回やる」で止まった（2026-12-16、4881秒。スタミナ 8・入店 12）
@@ -2703,7 +2758,7 @@ export function quizPicks(opts, hint) {
 export function placeMove(p) {
   if (!p) return null;
   if ((p.place === "diner" || p.place === "tower") && p.tired && BREAK !== "tired") return { kind: "rest" };
-  if (p.place === "tower") return p.done ? { kind: "close" } : p.shutter === "on" ? { kind: "shoot" } : p.shutter === "off" ? { kind: "wait" } : null;
+  if (p.place === "tower") return p.done ? { kind: "close" } : p.shutter === "on" ? { kind: "shoot" } : { kind: "wait" };
   if (p.place !== "diner" || !p.phase) return null;
   if (p.phase === "wait") return { kind: "wait" };
   if (p.phase === "shoot") return { kind: "snap" };
@@ -2741,8 +2796,9 @@ async function lookPlay(page) {
  * 施設の画面の様子（`placeMove` が読む）。**画面の字と押せるかだけを読む**（口の答え・確かめの口は読まない）:
  * - 料理通りの店（島の中の席 `.ge-meal`）: 段（問い `ask`・答え合わせ `review`・撮る `shoot`・食べ終えた `done`・ほか `wait`）、
  *   問いの字、ヒントの字（開いていれば）、ヒントのボタンが在るか、項目の字と選んでいるか
- * - 塔（`.pl4[data-place="tower"]`）: シャッターが押せるか（`on`・`off`。無ければ null）と、撮れた写真のカードが出ているか
- * - どちらも `tired`: 塔は下の1行（`.pl4-foot-line`）、店は店先のひとこと（`.ge-say`）が「スタミナが足りません」で始まるか
+ * - 塔からの眺め（`.ph4`）: 段（`data-phase`）・「撮る」が出ているか（`on`・`off`）・1回撮り終えて影の前に戻ったか、灯りが無いか
+ *   （`done`。どちらも、もう降りるところ）
+ * - どちらも `tired`: 塔は上の1行（`.wd-tell`）、店は店先のひとこと（`.ge-say`）が「スタミナが足りません」で始まるか
  *   （入る・撮るがスタミナで断られている。V-D03-5）
  * @param {import("playwright-core").Page} page 画面
  * @return {Promise<object | null>} 様子
@@ -2751,12 +2807,20 @@ async function lookPlace(page) {
   return page
     .evaluate(() => {
       const vis = (el) => !!el && el.getClientRects().length > 0;
-      const place = document.querySelector(".u4-full .pl4[data-place]")?.getAttribute("data-place") ?? null;
-      const tired = [...document.querySelectorAll(".u4-full .pl4-foot-line")].some((el) => vis(el) && /^スタミナが足りません/.test(el.textContent.trim()));
-      if (place === "tower") {
-        const b = document.querySelector(".u4-full .tw4-shutter");
-        return { place, tired, done: !!document.querySelector(".u4-full .tw4-done"), shutter: vis(b) ? (b.disabled ? "off" : "on") : null };
+      const deck = document.querySelector(".ph4[data-phase]");
+      if (deck) {
+        const phase = deck.getAttribute("data-phase");
+        const go = vis(deck.querySelector(".ph4-go"));
+        const took = Number(deck.getAttribute("data-took")) || 0;
+        return {
+          place: "tower",
+          phase,
+          tired: /^スタミナが足りません/.test(deck.querySelector(".wd-tell")?.textContent.trim() ?? ""),
+          done: phase === "aim" && (took > 0 || !go),
+          shutter: go ? "on" : "off",
+        };
       }
+      const place = document.querySelector(".u4-full .pl4[data-place]")?.getAttribute("data-place") ?? null;
       if (place) return { place };
       /* 料理通りの店は、島の中の席（`world/gourmet/Meal.tsx`）。施設の画面は無い */
       const meal = document.querySelector(".ge-meal");
@@ -2790,20 +2854,18 @@ async function pressPlace(page, m) {
   else if (m.kind === "snap") await page.click(".ge-shutter", { timeout: 3000, force: true }).catch(() => {});
   else if (m.kind === "leave") await page.click(".ge-next", { timeout: 3000 }).catch(() => {});
   else if (m.kind === "shoot") {
-    /* 遊ぶ人と同じく、手ぶれする枠が名所の影に重なるのを待って押す（画面の枠と影の位置だけを見る。4秒で重ならなければそのまま押す） */
+    /* 遊ぶ人と同じく、枠が影に重なって「撮る」が光るのを待って押す（狙う段ならすぐ押す。4秒で重ならなければそのまま押す） */
     await page
       .waitForFunction(
         () => {
-          const f = document.querySelector(".u4-full .tw4-frame:not(.is-ghost)")?.getBoundingClientRect();
-          const g = document.querySelector(".u4-full .tw4-shape")?.getBoundingClientRect();
-          if (!f || !g) return true;
-          return Math.hypot(f.x + f.width / 2 - (g.x + g.width / 2), f.y + f.height / 2 - (g.y + g.height / 2)) <= f.width * 0.15;
+          const d = document.querySelector(".ph4");
+          return !d || d.getAttribute("data-phase") !== "shoot" || d.hasAttribute("data-hot");
         },
         null,
         { timeout: 4000, polling: 40 },
       )
       .catch(() => {});
-    await page.click(".u4-full .tw4-shutter:not(:disabled)", { timeout: 3000, force: true }).catch(() => {});
+    await page.click(".ph4-go", { timeout: 3000, force: true }).catch(() => {});
   }
 }
 
@@ -4237,7 +4299,7 @@ async function textLook(page) {
             .map((b) => ({ text: tx(b) || b.getAttribute("aria-label") || "", off: b.disabled, gold: b.matches(".is-gold, .u4-btn") })),
           picks: inSheet(".lv5-choose .lv5-pick").map((b) => ({ text: tx(b), on: b.getAttribute("aria-checked") === "true" })),
           places: inSheet(".rt5-place b").map((b) => tx(b)),
-          got: inSheet(".st4-got, .pl4-got, .tw4-done").length > 0,
+          got: inSheet(".st4-got, .pl4-got").length > 0,
         };
       }
       const menu = q(S.menuPanel);

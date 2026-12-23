@@ -30,8 +30,8 @@
  *  7. veil   撮る手順（第5話〈名所写真家〉の `media1`・美食家を選んだ人の第6話の `media2`）で、名所が建っているのに撮れる名所
  *            （口の `pool`）が0なら、帯・印・「いまやること」は展望台でなく、布をかぶった名所の立つ点（帯「名所の布を外しに行く」）
  *            を指し、布を外して物語の途中なら、その物語の次の手順を指す。**対照: 布を外して物語を終えた後（`pool` 1）は展望台**。
- *            名所が1つも建っていない島（VS-14）・美食家の撮らない手順は展望台／店のまま。展望台の画面は、撮れる名所が0なら
- *            「のぞく」を押せなくし、布の所へ行く1行を出す（押すと `no-landmark` で断られていた。V-F01-1・G-155）
+ *            名所が1つも建っていない島（VS-14）・美食家の撮らない手順は展望台／店のまま。塔の眺めは、撮れる名所が0なら「撮る」を
+ *            出さず、布をかぶった名所に触れると降りて足あとを出す（V-F01-1・VU-97）
  *
  *  8. trip   第5話「2つ目の街へ旅に出る」（`k77:trip2city`）で、乗り場で選べる街が1つ（ほかの街はレシピ屋で買って物語を終えると
  *            行ける。V-C02-2・決定の記録 0092・表4-4 の注）なら、帯・印・「いまやること」・求める施設は乗り場でなくレシピ屋を指し、
@@ -71,7 +71,7 @@ const TEXT = {
   "Bag4.tsx": join(GAME, "v4", "screens", "Bag4.tsx"),
   "Isle4.tsx": join(GAME, "v4", "Isle4.tsx"),
   "Layer4.tsx": join(GAME, "v4", "story", "Layer4.tsx"),
-  "Tower4.tsx": join(GAME, "v4", "screens", "place", "Tower4.tsx"),
+  "world/photo/play.ts": join(GAME, "v4", "world", "photo", "play.ts"),
   "GameWear.tsx": join(GAME, "..", "wardrobe", "GameWear.tsx"),
   "WearPanel.tsx": join(GAME, "..", "wardrobe", "WearPanel.tsx"),
 };
@@ -174,8 +174,8 @@ const CONTROLS = [
   ["veil-layer", "veil", "Layer4.tsx", "          : veil\n            ? veilAim(veil, here, story.done)\n", "          : false\n            ? veilAim(veil, here, story.done)\n"],
   /* 島の画面の「いまやること」が、案内を通さない */
   ["veil-isle", "veil", "Isle4.tsx", "      routeTo(to.route);", "      routeTo((a ?? to).route);"],
-  /* 展望台の「のぞく」が、撮れる名所が0でも押せる（押すと「まだ、遠くに何も見えません。」で断られる） */
-  ["veil-tower", "veil", "Tower4.tsx", "disabled={busy || blind || weather", "disabled={busy || !p.ready || weather"],
+  /* 塔の眺めで布をかぶった名所に触れても、降りるだけで足あとが出ない */
+  ["veil-tower", "veil", "world/photo/play.ts", "this.leave([at[0], at[1]]);", "this.leave();"],
   /* 行ける街が2つ以上かを、持っているか（`open`）でなく並んでいる数で見る（影絵の街も数え、乗り場を指したまま） */
   ["trip-open", "trip", NOW, "if (travel.cities.filter((c) => c.open).length >= 2) return null;", "if (travel.cities.length >= 2) return null;"],
   /* 買った行き先の物語の途中でも、レシピ屋を指す（物語の続きのタカシおじさんへ導かない） */
@@ -624,15 +624,15 @@ function check(m, text) {
     /* 美食家の撮らない手順（第5話〈美食家〉の店で食べる・名所写真家を選んだ人の第6話の店で食べる）は、布の所へ引かない */
     ok("veil", m.veilLead(storyAt("c5g", "k77:media1", ["c1", "c2", "c3", "c4"]), veiled) === null, "第5話〈美食家〉の「店で食べる」で、布の所へ引く");
     ok("veil", m.veilLead(storyAt("c6", "k77:media2", ["c1", "c2", "c3", "c4", "c5p"]), veiled) === null, "名所写真家を選んだ人の第6話（店で食べる）で、布の所へ引く");
-    /* 画面: 物語の層の帯・印と、島の画面の「いまやること」が案内を通し、展望台は撮れる名所が0なら「のぞく」を押せない */
+    /* 画面: 物語の層の帯・印と、島の画面の「いまやること」が案内を通し、塔の眺めでは、影が無いので「撮る」が出ず、布の名所に触れると降りて足あとが出る */
     const layer = stripComments(text["Layer4.tsx"]);
     ok("veil", layer.includes("const veil = veilLead(story, view ? towerOf(view) : null);") && layer.includes("          : veil\n            ? veilAim(veil, here, story.done)\n") && layer.includes("? { text: veilBand(veil), hint:"),
       "物語の層の帯・印が、撮れる名所が0のときの案内を通さない");
     const isle = stripComments(text["Isle4.tsx"]);
     ok("veil", isle.includes("const veil = v?.story ? veilLead(v.story, towerOf(v)) : null;") && isle.includes("      routeTo(to.route);"), "島の画面の「いまやること」が、撮れる名所が0のときの案内を通さない");
-    const tw = stripComments(text["Tower4.tsx"]);
-    ok("veil", tw.includes("const veiled = p.ready && p.pool === 0;") && tw.includes("disabled={busy || blind || weather") && tw.includes('"名所の布を外しに行こう。"'),
-      "展望台の画面が、撮れる名所が0でも「のぞく」を押せる・布の所へ行く1行を出さない");
+    const tw = stripComments(text["world/photo/play.ts"]);
+    ok("veil", tw.includes("const can = !dark && list.length > 0 && this.p.open;") && tw.includes("this.leave([at[0], at[1]]);") && tw.includes("if (to) this.host.route(to);"),
+      "塔の眺めが、撮れる名所が0でも「撮る」を出す・布の名所に触れても足あとを出さない");
   }
   /* 8. trip */
   {

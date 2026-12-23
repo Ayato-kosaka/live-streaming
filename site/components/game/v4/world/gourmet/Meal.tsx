@@ -13,6 +13,7 @@ import { brName4 } from "../../ui/ItemCell4";
 import { whyPlace4 } from "../../screens/place/facility4";
 import { eateryOf, type Ask4, type Dined4 } from "../../screens/place/fields4";
 import { Mark4 } from "../../screens/place/Marks4";
+import { useSteady4 } from "../../screens/place/steady4";
 import { useAsk4 } from "../../screens/place/useAsk4";
 import { Ph4 } from "../../ui/phrase4";
 import { usePress4 } from "../../ui/press4";
@@ -250,12 +251,14 @@ export default function Meal({
   }, [step, dined, away]);
 
   /* ------------------------------------------------------------ 押すもの */
+  /* 段が替わった直後の押しは読まない（続けて押した指で、最後の答え合わせと、料理の名前と星を読まずに飛ばさない） */
+  const steady = useSteady4(`${step}:${step === "eat" ? `${ask.phase}:${ask.q?.i}` : ""}`);
   const go = usePress4(() => {
-    if (ask.phase === "review") return ask.more ? ask.toNext() : setStep("shoot");
+    if (ask.phase === "review") return ask.more ? ask.toNext() : void (steady() && setStep("shoot"));
     if (ask.picked.length) void ask.answer();
   });
   const shut = usePress4(() => void snap());
-  const next = usePress4(() => step === "show" && leave(true));
+  const next = usePress4(() => step === "show" && steady() && leave(true));
   const stand = usePress4(() => leave(false));
   useEffect(() => {
     const f = (e: KeyboardEvent) => {

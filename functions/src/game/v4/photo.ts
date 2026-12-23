@@ -9,14 +9,22 @@
  *    払う（V-C07-2）。`stamina.ts` の `beginPaid` で**新しい1回のときだけ1度払う**。
  *    終えていない1回があれば、その続き（V-C06-13）。
  *    島に名所が1つも建っていなければ始めない（何も使わない。V-C06-2・U-11 C）。
- *    空いた機会が無ければ始めない（V-C07-3。画面は「天候が悪くなって見えない」で見せる）。
- *    撮る対象はここでサーバーの種で引き、引き直さない
+ *    空いた機会が無ければ始めない（V-C07-3。画面は、手すりのランタンが消えた姿で見せる）。
+ *    撮る対象は、遊ぶ人が選んだ影（下の「影」）が湧いたときに引いてあり、ここでは引かない
  * 2. **撮る**（`shootPhoto`）: 3回（V-C06-3）、押した時刻だけを送る。判定はここ（V-X08-1）。
  *    判定の済んだ回は `play.ts` の `stepPlay` が保ち、同じ回の2度目は前の判定を返すだけ
  * 3. **終える**（`finishPhoto`）: 3回のいちばん良い星で写真素材 `f:<名所>:<星>` を1枚・
  *    図鑑の名所 `l:<名所>` と最高品質・経験値（K-41。初めての名所は K-55 を足す）を
  *    同じ取引で付け、何の名所かを明かす（V-C06-4・V-C06-10・V-C06-12）。
- *    3回とも外れなら、何も付けず、正体も明かさない
+ *    3回とも外れなら、何も付けず、正体も明かさない。撮った影は去り、同じ枠に次の影が湧く
+ *
+ * ## 霧の中の影（V-C06-2。決定の記録 0125）
+ *
+ * 影は、いつも K-16 の `count` 個だけ漂う（残りの機会の数とは別）。枠の番号ごとに「何の名所か」と
+ * 「その枠で何回目の影か」を `local.{島}.shade` に置く。引き直すのは、撮り終えたときと、置いてある名所が
+ * 撮れなくなったときだけ。待つ・開き直す・登り直す・習熟度が上がる、では変わらない。
+ * まだ `shade` の無い人の影は、本人・島・枠から決まる（`shadesOf4`。読むだけの口が書類を書かなくてよい）。
+ * 画面に返すのは、大きさ・形・きらめき・漂う場所だけで、名所の id・名前・候補・希少度・種は返さない（`shadeView`）
  *
  * ## 判定は「押した時刻」と「枠が対象の真ん中を通る時刻」のずれで決める（K-40）
  *
@@ -39,7 +47,7 @@
  *
  * 通り道の値・判定の幅・始めたときの習熟度は、始めたときに `play.photo.plan` に置く
  * （表1-7。V-X08-4）。画面に返すのは通り道の値だけで、**判定の幅と撮る対象の名所は返さない**
- * （返すのは影の大きさだけ。V-C06-2）。
+ * （返すのは影の見え方だけ。V-C06-2）。
  *
  * ## 撮る対象（K-39）
  *
@@ -74,8 +82,8 @@ import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
 import {endPlay, playsLeft, stepPlay, type StepOut} from "./play";
 import {starCap} from "./quality";
 import {beginPaid, canPay, staminaCost} from "./stamina";
-import {rng} from "./seed";
-import {type Life4, type Play4} from "./shape";
+import {rng, seedOf} from "./seed";
+import {type Life4, type Play4, type Shade4} from "./shape";
 
 /** 1回の機会で撮る回数（V-C06-3） */
 export const SHOTS4 = 3;
@@ -220,10 +228,142 @@ export function canShoot4(s: Life4, world: World4): boolean {
     landmarkPool4(world, photoLevel(s), unveiledOf4(s, world)).length > 0;
 }
 
-/** 影の大きさ（撮っているあいだに見せる手がかり。正体は見せない。V-C06-2） */
-const SIZE: Readonly<Record<Rarity4, number>> = {
-  common: 1, uncommon: 2, rare: 3,
+/* ======================================================= 霧の中の影（V-C06-2） */
+
+/** 影の形の型。`any` は、どの型でもない影 */
+export type Form4 =
+  "tower" | "bridge" | "dome" | "castle" | "stairs" | "ship" | "any";
+
+/**
+ * 建った姿の、形の型と背の高さ（1 低い・2 ふつう・3 高い）。希少度とは関係なく、絵の姿だけで決める
+ * （大きい影ほど珍しい、にすると、いつもいちばん大きい影を押すだけになる）。無い名所は「どの型でもない・ふつう」
+ */
+const BUILD4: Readonly<Record<string, readonly [Form4, 1 | 2 | 3]>> = {
+  "white-stairs": ["stairs", 3],
+  "river-galleon": ["ship", 2],
+  "queue-diner": ["any", 1],
+  "statue-bridge": ["bridge", 1],
+  "city-arch": ["bridge", 3],
+  "hill-fortress": ["castle", 2],
+  "canyon-boathouse": ["any", 2],
+  "terrace-cafe": ["any", 2],
+  "honey-fair": ["any", 1],
+  "spice-market": ["any", 1],
+  "mountain-cookie-stand": ["any", 1],
+  "yogurt-shop": ["any", 2],
+  "xmas-market-theatre": ["any", 2],
+  "mineral-baths": ["dome", 1],
+  "column-theatre": ["dome", 3],
+  "xmas-market-big": ["tower", 3],
+  "oldtown-terrace": ["any", 1],
+  "drip-coffee": ["any", 2],
+  "light-bookstore": ["dome", 3],
+  "ferris-wheel": ["dome", 3],
+  "space-capsule": ["dome", 2],
+  "sarmale-diner": ["any", 1],
+  "cobble-street": ["any", 2],
 };
+const buildOf = (id: string): readonly [Form4, 1 | 2 | 3] =>
+  BUILD4[id] ?? ["any", 2];
+
+/** 影が漂う場所（景色の 0〜1。`y` は 0 が沖・1 が手前）。どの2つも重ならない間をあけて置く */
+const BERTHS4: readonly (readonly [number, number])[] = [
+  [0.16, 0.5], [0.84, 0.72], [0.44, 0.05], [0.78, 0.05], [0.46, 0.97],
+];
+/** 場所のゆらぎ（0〜1 の幅の、まん中からの片側） */
+const BERTH_DX = 0.05;
+const BERTH_DY = 0.05;
+
+/** 画面に返す影1つ。何の名所かは言わない */
+export type ShadeView4 = {
+  /** 枠の番号（`photo.start` の `shade`） */
+  i: number;
+  /** その枠で何回目の影か（替わったことを、画面が知るため） */
+  n: number;
+  /** 影の大きさ（1〜3） */
+  size: number;
+  form: Form4;
+  /** きらめき（0〜2） */
+  kira: number;
+  /** 漂う場所（景色の 0〜1） */
+  x: number;
+  y: number;
+};
+
+type Pool4 = readonly {m: Landmark4; w: number}[];
+
+/**
+ * 重みで名所を1つ引く。
+ * @param {Pool4} pool 候補と重み（1つはある）
+ * @param {number} seed 種
+ * @return {string} 名所
+ */
+function drawShade(pool: Pool4, seed: number): string {
+  return pool[pickIndex(pool.map((x) => x.w), rng(seed >>> 0)())].m.plot.id;
+}
+
+/**
+ * **いま漂っている影**（枠の番号の順。書類は変えない）。置いてある影はそのまま、まだ無い枠と、置いてある名所が
+ * 撮れなくなった枠だけを、本人・島・枠・何回目か から引く。読むときも、撮り始めて書くときも、これを通る。
+ * @param {Life4} s 書類
+ * @param {World4} world 島の様子
+ * @param {string} uid 本人
+ * @param {Pool4} pool いま撮れる名所と重み
+ * @return {Shade4[]} 影（撮れる名所が無ければ空）
+ */
+export function shadesOf4(
+  s: Life4,
+  world: World4,
+  uid: string,
+  pool: Pool4,
+): Shade4[] {
+  if (!pool.length) return [];
+  const had = s.local?.[world.island]?.shade ?? {};
+  const can = new Set(pool.map((x) => x.m.plot.id));
+  return Array.from({length: sizeOf("shot")}, (_, i) => {
+    const cur = had[String(i)];
+    const n = Math.max(0, Math.floor(Number(cur?.n) || 0));
+    if (cur && can.has(String(cur.lm))) return {lm: String(cur.lm), n};
+    const key = `shade|${uid}|${world.island}|${i}|${n}`;
+    return {lm: drawShade(pool, seedOf(key)), n};
+  });
+}
+
+/**
+ * **影の見え方。** 撮れる名所が1つしか無い型は、型から正体が分かってしまうので、型の決まらない影
+ * （`any`。画面が、崩れた形を何通りか描き分ける）で返す。別の型の形で返さない（城に見えて階段が出ると、うそになる）。
+ * 大きさも、霧の具合で1段ずれることがある。だから手がかりは「たぶん」までで、答えにはならない。
+ * @param {Shade4} x 影
+ * @param {number} i 枠の番号
+ * @param {Pool4} pool いま撮れる名所
+ * @param {string} uid 本人
+ * @return {ShadeView4} 見え方
+ */
+export function shadeView(
+  x: Shade4,
+  i: number,
+  pool: Pool4,
+  uid: string,
+): ShadeView4 {
+  /* 名所を種に混ぜない（混ぜると、同じ名所の影がいつも同じ見え方になる） */
+  const r = rng(seedOf(`look|${uid}|${i}|${x.n}`));
+  const [form, tall] = buildOf(x.lm);
+  const alike = pool.filter((p) => buildOf(p.m.plot.id)[0] === form).length;
+  const [sr, kr, xr, yr] = [r(), r(), r(), r()];
+  const drift = sr < 0.2 ? -1 : sr < 0.4 ? 1 : 0;
+  const rare = landmarkOf(x.lm)?.rarity ?? "common";
+  const [bx, by] = BERTHS4[i % BERTHS4.length];
+  return {
+    i,
+    n: x.n,
+    size: Math.min(3, Math.max(1, tall + drift)),
+    form: alike > 1 ? form : "any",
+    kira: rare === "rare" ? 2 : rare === "uncommon" && kr < 0.5 ? 1 : 0,
+    x: Math.round((bx + (xr * 2 - 1) * BERTH_DX) * 1000) / 1000,
+    y: Math.round(Math.min(1, Math.max(0,
+      by + (yr * 2 - 1) * BERTH_DY)) * 1000) / 1000,
+  };
+}
 
 /* ======================================================= 判定の幅（K-40） */
 
@@ -422,6 +562,8 @@ export type PhotoPlan = {
   lm: string;
   /** 影の大きさ（1〜3） */
   size: number;
+  /** 選んだ影の見え方（影を選べる前に始めた1回には無い） */
+  shade: ShadeView4 | null;
   /** 始めたときの名所写真家の習熟度 */
   lv: number;
   /** 星の上限（K-52） */
@@ -442,6 +584,7 @@ export function planOf(p: Play4): PhotoPlan {
   return {
     lm: String(x.lm ?? ""),
     size: Number(x.size) || 1,
+    shade: x.shade ?? null,
     lv: Number(x.lv) || 1,
     cap: Number(x.cap) || 1,
     cam: x.cam as Cam4,
@@ -473,13 +616,16 @@ function shotsOf(s: Life4, island: string): Record<string, number> {
 
 /**
  * **撮影を始める**（V-C06-2・V-C07-2・V-D04-3）。終えていない1回があれば、その続き（何も使わない）。
- * 新しい1回は、名所 → 1日に始めた回数（K-63）→ スタミナ → 空いた機会 の順に見て、撮る対象を引き、機会を使い、
- * 最後にスタミナを1度払う（`beginPaid`）。断るときは何も変えない。
+ * 新しい1回は、名所 → 1日に始めた回数（K-63）→ スタミナ → 選んだ影 → 空いた機会 の順に見て、機会を使い、
+ * 最後にスタミナを1度払う（`beginPaid`）。断るときは何も変えない。漂っている影は、ここで書類に置く
+ * （次に読むときも同じ影になる）。
  * @param {Life4} s 書類（書き換える）
  * @param {World4} world 島の様子
  * @param {number} now いま
- * @param {number} seed サーバーの種（対象と通り道を決める。画面に返さない）
+ * @param {number} seed サーバーの種（通り道を決める。画面に返さない）
  * @param {string} op 操作の番号（1回の番号にする）
+ * @param {string} uid 本人
+ * @param {number} shade 選んだ影の枠の番号（影を選べる前の画面は送らないので、いちばん先の枠）
  * @return {{play: Play4, resumed: boolean} | {why: string}} 1回か、断る理由
  */
 export function startPhoto(
@@ -488,29 +634,34 @@ export function startPhoto(
   now: number,
   seed: number,
   op: string,
+  uid = "",
+  shade = 0,
 ): {play: Play4; resumed: boolean} | {why: string} {
   if (!s.play?.photo && !builtOf(world).length) return {why: "no-landmark"};
   return beginPaid(s, "photo", "photo", now, () => {
     const lv = photoLevel(s);
     const pool = landmarkPool4(world, lv, unveiledOf4(s, world));
     if (!pool.length) return {why: "no-landmark"};
+    const shades = shadesOf4(s, world, uid, pool);
+    const mine = shades[shade];
+    if (!mine) return {why: "no-shade"};
     const ms = recoverMs("shot");
     const size = sizeOf("shot");
     if (mapState(shotsOf(s, world.island), size, ms, now).free <= 0) {
       return {why: "no-chance"};
     }
-    const r = rng(seed >>> 0);
-    const m = pool[pickIndex(pool.map((x) => x.w), r())].m;
-    const cam = makeCam(r, lv);
+    const cam = makeCam(rng(seed >>> 0), lv);
     /* なにこれオーディオガイド（V-D04-3）が効いていれば、機会は減らない */
     let chance = "guide";
+    const l = localOf(s, world.island);
+    l.shade = Object.fromEntries(shades.map((x, i) => [String(i), x]));
     if (!spendBuff(s, "nanikore")) {
-      const l = localOf(s, world.island);
       const shots = {...shotsOf(s, world.island)};
       chance = takeFromMap(shots, size, ms, now) ?? "";
       l.shots = shots;
     }
-    const plan: PhotoPlan = {lm: m.plot.id, size: SIZE[m.rarity], lv,
+    const look = shadeView(mine, shade, pool, uid);
+    const plan: PhotoPlan = {lm: mine.lm, size: look.size, shade: look, lv,
       cap: starCap(lv), cam, w: widths4(lv)};
     return {id: op, seed: seed >>> 0, plan, paid: {chance}};
   });
@@ -632,17 +783,38 @@ export function photoXp(star: number, first: boolean): number {
 }
 
 /**
- * **撮影を終える**（V-C06-4・V-C06-10・V-C06-12）。3回撮っていなければ断る。
+ * 撮った影の枠に、次の影を湧かせる。影を1度も書いていない書類（影を選べる前に始めた1回）には何もしない。
  * @param {Life4} s 書類（書き換える）
- * @param {string} island 章の島
+ * @param {World4} world 島の様子
+ * @param {number} i 枠の番号
+ * @param {number} seed サーバーの種
+ */
+function nextShade(s: Life4, world: World4, i: number, seed: number): void {
+  const l = localOf(s, world.island);
+  const cur = l.shade?.[String(i)];
+  if (!cur) return;
+  const pool = landmarkPool4(world, photoLevel(s), unveiledOf4(s, world));
+  l.shade = {...l.shade, [String(i)]: {
+    lm: pool.length ? drawShade(pool, seed ^ 0x5bd1e995) : cur.lm,
+    n: (Number(cur.n) || 0) + 1}};
+}
+
+/**
+ * **撮影を終える**（V-C06-4・V-C06-10・V-C06-12）。3回撮っていなければ断る。撮れても外れても、撮った影は去り、
+ * 同じ枠に次の影が湧く（V-C06-2）。
+ * @param {Life4} s 書類（書き換える）
+ * @param {World4} world 島の様子
  * @param {number} now いま
+ * @param {number} seed サーバーの種（次の影を引く。画面に返さない）
  * @return {Shot4 | {why: string}} 結果か、断る理由
  */
 export function finishPhoto(
   s: Life4,
-  island: string,
+  world: World4,
   now: number,
+  seed: number,
 ): Shot4 | {why: string} {
+  const island = world.island;
   const p = s.play?.photo;
   if (!p) return {why: "no-play"};
   if (p.steps.length < SHOTS4) return {why: "not-done"};
@@ -650,6 +822,7 @@ export function finishPhoto(
   const star = Math.min(plan.cap,
     Math.max(0, ...p.steps.map((x) => Number(x.judge) || 0)));
   endPlay(s, "photo");
+  nextShade(s, world, plan.shade?.i ?? 0, seed);
   const m = landmarkOf(plan.lm);
   if (star <= 0 || !m) {
     return {star: 0, item: null, xp: 0, first: false, landmark: null};
@@ -672,6 +845,8 @@ export type PhotoPlayView4 = {
   startedAt: number;
   /** 影の大きさ（1〜3） */
   size: number;
+  /** 選んだ影の見え方（影を選べる前に始めた1回には無い） */
+  shade: ShadeView4 | null;
   /** 撮る回数 */
   total: number;
   cam: Cam4;
@@ -694,8 +869,16 @@ export type PhotoView4 = {
   pool: number;
   /** 建った名所の布の様子（本人ごと。布を外すと物語が始まる。V-F01-1） */
   veils: Veil4[];
-  /** 撮影の機会（V-C07-1） */
-  chances: {free: number; size: number; nextAt: number | null};
+  /**
+   * 霧の中の影（V-C06-2。撮っている影は除く。撮れる名所が無ければ空）。何の名所かは返さない
+   */
+  shades: ShadeView4[];
+  /**
+   * 撮影の機会（V-C07-1）。`backs` は使った機会がそれぞれ戻る時刻（早い順）、`everyMs` は1つが戻るまでの長さ
+   * （消えたランタンが、戻る時間をかけて明るくなる。V-C07-3）
+   */
+  chances: {free: number; size: number; nextAt: number | null;
+    backs: number[]; everyMs: number};
   /** なにこれオーディオガイドの残りの回数（効いていなければ 0） */
   guide: number;
   /** その日にあと何回始められるか（K-63） */
@@ -719,6 +902,7 @@ function playView(p: Play4): PhotoPlayView4 {
     id: p.id,
     startedAt: p.startedAt,
     size: plan.size,
+    shade: plan.shade,
     total: SHOTS4,
     cam: plan.cam,
     shots: p.steps.map((x) => ({i: x.i,
@@ -728,17 +912,26 @@ function playView(p: Play4): PhotoPlayView4 {
 }
 
 /**
- * **画面に返す名所写真家の欄**（撮っている名所・判定の幅・種は返さない）。
+ * **画面に返す名所写真家の欄**（影と撮っている名所の正体・判定の幅・種は返さない）。
  * @param {Life4} s 書類
  * @param {World4} world 島の様子
  * @param {number} now いま
+ * @param {string} uid 本人
  * @return {PhotoView4} 形
  */
-export function photoView(s: Life4, world: World4, now: number): PhotoView4 {
+export function photoView(
+  s: Life4,
+  world: World4,
+  now: number,
+  uid = "",
+): PhotoView4 {
   const lv = photoLevel(s);
-  const st = mapState(shotsOf(s, world.island), sizeOf("shot"),
-    recoverMs("shot"), now);
+  const ms = recoverMs("shot");
+  const used = shotsOf(s, world.island);
+  const st = mapState(used, sizeOf("shot"), ms, now);
   const p = s.play?.photo;
+  const pool = landmarkPool4(world, lv, unveiledOf4(s, world));
+  const busy = p ? planOf(p).shade?.i ?? -1 : -1;
   return {
     open: !!s.hobbies?.photo,
     level: lv,
@@ -746,9 +939,16 @@ export function photoView(s: Life4, world: World4, now: number): PhotoView4 {
     cost: staminaCost("photo"),
     canPay: canPay(s, "photo", now),
     ready: builtOf(world).length > 0,
-    pool: landmarkPool4(world, lv, unveiledOf4(s, world)).length,
+    pool: pool.length,
     veils: veilsOf4(s, world),
-    chances: {free: st.free, size: sizeOf("shot"), nextAt: st.nextAt},
+    shades: s.hobbies?.photo ? shadesOf4(s, world, uid, pool)
+      .map((x, i) => shadeView(x, i, pool, uid))
+      .filter((x) => x.i !== busy) : [],
+    chances: {free: st.free, size: sizeOf("shot"), nextAt: st.nextAt,
+      backs: Array.from({length: sizeOf("shot")},
+        (_, i) => (Number(used[String(i)]) || 0) + ms)
+        .filter((t) => t > now).sort((a, b) => a - b),
+      everyMs: ms},
     guide: audioGuideLeft(s),
     playsLeft: playsLeft(s, now),
     look: {frame: {...K["K-79"].frame}, swing: K["K-79"].swing,
