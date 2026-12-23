@@ -13,7 +13,7 @@ import { GATHER_SIZE, PLOT_BED, PROP_SIZE4, gatherShape } from "./v4/town4";
  * （当たりだけが残り、見えない壁になる）。`ground.ts` は大きく、先読み（`warm.ts`）に連れて来ないよう名前だけを持つ。
  * 増やし忘れは `site/selftest/gamev4_town_selftest.mjs` の lot が拾う
  */
-const LOT_ARTS = ["lamp-gas-snow", "bench-snow", "tree-fir-snow", "flower-box", "tree-plum", "parked-van-a", "parked-van-b", "parked-van-c"];
+const LOT_ARTS = ["lamp-gas-snow", "bench-snow", "tree-fir-snow", "tree-berry-snow", "parked-van-a", "parked-van-b", "parked-van-c"];
 
 /** はじめに読む絵（同じ絵は1回。目録に無い鍵は入れない） */
 export function firstArts(def: IslandDef): Art[] {

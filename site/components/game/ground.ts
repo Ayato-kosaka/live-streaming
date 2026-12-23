@@ -2587,8 +2587,8 @@ export function lotProps(def: Pick<Geo["def"], "paths" | "plotSites">): { site: 
     if (kind === "park") {
       const cy = y0 + (y1 - y0) * 0.46;
       at("tree-fir-snow", x0 + 30, y0 + 34);
-      at("tree-plum", x1 - 30, y0 + 36, true);
-      at("tree-plum", x0 + 34, y1 - 14);
+      at("tree-berry-snow", x1 - 30, y0 + 36, true);
+      at("tree-berry-snow", x0 + 34, y1 - 14);
       at("tree-fir-snow", x1 - 32, y1 - 12, true);
       at("bench-snow", cx - 78, cy + 12);
       at("bench-snow", cx + 78, cy + 12, true);
@@ -2601,15 +2601,14 @@ export function lotProps(def: Pick<Geo["def"], "paths" | "plotSites">): { site: 
         if (i % 2 === 0) at(VANS[(i / 2) % VANS.length], s.x + STALL_W / 2, s.y + STALL_D - 6, (i / 2) % 2 === 1);
       });
     } else {
-      at("tree-plum", x0 + 22, y0 + 26);
-      at("flower-box", x1 - 30, y0 + 30, true);
+      at("tree-berry-snow", x0 + 22, y0 + 26);
     }
   }
   return out;
 }
 
 /** 空き区画の立ち物の、足元の当たりの半径（単位）。車は横に長いので、当たりは `lotBlocks` が3つの円に分ける */
-const LOT_R: Readonly<Record<string, number>> = { "bench-snow": 16, "lamp-gas-snow": 8, "flower-box": 8, "tree-plum": 14 };
+const LOT_R: Readonly<Record<string, number>> = { "bench-snow": 16, "lamp-gas-snow": 8, "tree-berry-snow": 14 };
 /**
  * **空き区画の、通れない所**（木・ベンチ・街灯・止まっている車・植え込み・花壇・菜園の畝）。前は空き区画の物に当たりが無く、
  * 畝と植え込みの上を歩けた（第3周）。名所が置かれたら描き手が外す（`scene.ts` の `lotObs`。飾りを消すのと同じ所）

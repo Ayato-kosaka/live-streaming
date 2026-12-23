@@ -32,6 +32,7 @@ const BREAKS = [
   ["mid", "block", "v4/island4.ts", '[3888, 1395], [3891, 1365]', '[3870, 1395], [3873, 1365]'],
   ["beds", "lot", "ground.ts", 'for (const b of lotBeds({ x0, y0, x1, y1 })) band(', "for (const b of [] as { x: number; y: number; w: number; h: number }[]) band("],
   ["cars", "lot", "ground.ts", "if (i % 2 === 0) at(VANS[", "if (i > 98) at(VANS["],
+  ["summer", "lot", "ground.ts", 'at("tree-berry-snow", x0 + 22, y0 + 26);', 'at("tree-plum", x0 + 22, y0 + 26);'],
   ["unread", "lot", "firstArt.ts", '"parked-van-b", "parked-van-c"]', '"parked-van-c"]'],
   ["tinsel", "woods", "v4/island4.ts", 'const KINDS = ["tree-fir-plain",', 'const KINDS = ["tree-fir-snow",'],
   ["hut", "mill", "v4/town4.ts", "mill: [100, 62],", "mill: [100, 92],"],
@@ -136,6 +137,7 @@ function problems({ L, A, G, I4, D, T4, F }) {
   const covered = (site, x, y) => blocks.some((b) => b.site === site && Math.hypot(b.x - x, (b.y - y) * 2) < b.r + 14);
   for (const o of props) if (!covered(o.site, o.x, o.y)) bad("lot", `${o.site} の ${o.art} に当たりが無い`);
   /* 読む並びに無い絵は、置かれずに当たりだけが残る（見えない壁） */
+  for (const k of new Set(props.map((o) => o.art))) if (k.startsWith("tree-") && !/-(snow|plain|lights|winter|bare)$/.test(k)) bad("lot", `${k} は夏の葉の木（雪の地面に立てない。VU-51）`);
   const reads = new Set(F.firstArts(def).map((x) => x.src));
   for (const k of new Set(props.map((o) => o.art))) if (!reads.has(A.ART[k]?.src)) bad("lot", `${k} の絵を、描き手がはじめに読まない`);
   for (const [id, kind] of kinds) {
