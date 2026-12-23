@@ -138,6 +138,8 @@
 
 /* ---------------------------------------------------------------- 一行・知らせ */
 .wd-line { margin: 4px 0; font-size: 16px; line-height: 1.6; }
+.wd-line.is-why > span { display: block; }
+.wd-line.is-why > .wd-retry { margin-left: 0; }
 .wd-say {
   margin: 0;
   padding: 10px 14px;

@@ -603,7 +603,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
   /* 姿: 描いたキャラクターを持つ人は、その姿で歩く（口で引けなければ住人の名簿をチャンネルで。`wardrobe/self.ts`）。
      持たない人・ログインしていない人・撮影の台は、あやとの決まった姿。**名簿はチャンネルが分かったときに引き直す**
-     （前は人が替わったときに1回だけで、開き直した人はチャンネルが分かる前に引き終えて、あやとの姿のまま歩いた） */
+     （前は人が替わったときに1回だけで、チャンネルが分かる前に島が開くと、あやとの姿のまま歩いた） */
   const uid = mock ? null : (auth.user?.uid ?? null);
   const shelf = useMyShelf(!!uid);
   const selfRead = useSelf(shelf);
