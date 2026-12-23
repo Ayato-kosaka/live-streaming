@@ -17,8 +17,8 @@ import WearPanel from "./WearPanel";
 
 export default function GameWear({ view, item, api, close, self, selfWait }: WearScreenProps4) {
   const { user, me } = useAuth();
-  /* 撮影の台（`?v4mock=1`）は、ログインしていなくても島の画面が遊べる。板もそれに合わせる */
-  const mock = useMemo(() => onLocal() && new URLSearchParams(window.location.search).has("v4mock"), []);
+  /* 撮影の台（`?v4mock=1`）は、ログインしていなくても島の画面が遊べる。板もそれに合わせる（ログインしていない人の台 `guest` は、本物と同じに出す） */
+  const mock = useMemo(() => onLocal() && ![null, "guest"].includes(new URLSearchParams(window.location.search).get("v4mock")), []);
   const shelfOn = !!user && !!me?.channelId;
   const shelf = useMyShelf(shelfOn);
   const who = mock || user ? "in" : user === undefined ? "wait" : "out";

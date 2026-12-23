@@ -23,7 +23,7 @@ export const dailyDone = (v: TodayView | null | undefined): boolean => !!v?.dail
 export const DAILY_DONE_HINT = "今日の分はおしまい。また明日ね";
 
 /** 物語をいまあるところまで読み終えた人の帯 */
-export const OVER_BAND = "いまある物語は、ぜんぶ読んだよ";
+export const OVER_BAND = "いまの物語は、ここまで";
 
 /** いまある物語を、ぜんぶ読み終えたか（進める手順も、待っている話も無い） */
 export const storyOver = (s: StoryNow | null | undefined): boolean =>
