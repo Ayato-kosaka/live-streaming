@@ -279,7 +279,7 @@ async function run(src) {
     }
     {
       const { nextChange4, dayEnd4, waitChange4 } = c.m("next4.js");
-      const kv = JSON.parse(readFileSync(join(GAME, "v4/k4.gen.ts"), "utf8").match(/"K-76": (\{.*\}),?$/m)[1]).value.hourJst;
+      const kv = (await import("../../tools/game/v4sim/k.mjs")).cloneK()["K-76"].value.hourJst;
       const end = Date.UTC(2026, 11, 14, 15 + kv, 0, 0);
       const full = { day: "2026-12-14", stamina: { v: 5, max: 5, nextAt: null }, gather: { waiting: { pick: { n: 0, nextAt: null }, shake: { n: 0, nextAt: null } } } };
       ok("day", nextChange4(full) === end, "スタミナが満タンの人は、日が替わっても読み直さない");

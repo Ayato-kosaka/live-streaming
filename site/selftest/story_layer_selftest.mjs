@@ -770,7 +770,7 @@ function check(m, text) {
     const layer = stripComments(text["Layer4.tsx"]);
     ok("isle", !/warm|ISLE_WORDS\.warm|WARM_LINE/.test(layer), "物語と別に「近くの食材」を帯・印に出す形が、層に戻っている");
     /* 歩かせないのは会話の板と思い出の場面だけ（押す・3択・待つ・品をそろえる・レシピの板のあいだは歩ける。#384） */
-    ok("isle", /\n  step: "step",\n  follow: "step",\n/.test(layer) && layer.includes("useLayer4(shown ? LAYER_OF[shown.kind] : null);"),
+    ok("isle", layer.includes('\n  step: "step",\n  follow: "step",\n') && layer.includes("useLayer4(shown ? LAYER_OF[shown.kind] : null);"),
       "物語の会話・思い出の場面のほかの板（待つ・3択…）のあいだも歩かせない");
     /* 島の「話す」は、ひとことを持つ人だけ（物語の先生は物語の層の「（名前）と話す」から話す。受入の巡回 npc-folk 2026-12-16） */
     ok(

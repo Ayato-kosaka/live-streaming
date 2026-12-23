@@ -241,7 +241,11 @@ const LEGS = {
     const bad = [];
     const hide = s.css.split("}").find((r) => r.includes(".gi-frame[data-ride] >") && r.includes("visibility: hidden")) ?? "";
     if (!hide) bad.push("場面のあいだ枠の中を隠す決まりが読めない");
-    if (!hide.includes(':not(.ar, [role="alert"])')) bad.push("落ちたときの「ひらきなおす」まで隠す（海だけの画面で止まる）");
+    /* 隠すものは名前で挙げる（VU-99）。「自分のほか全部」の形は、あとから足したもの・落ちたときの1枚まで隠す */
+    const named = /\[data-ride\] > :is\(((?:\.[\w-]+(?:, )?)+)\) \{/.exec(hide)?.[1].split(", ") ?? [];
+    const own = [...s.fallen.matchAll(/className="([^"]+)"/g)].flatMap((m) => m[1].split(" ")).map((c) => `.${c}`);
+    if (!named.length || hide.includes(":not(") || hide.includes("> *")) bad.push("場面のあいだ隠すものを、名前で挙げていない（落ちたときの「ひらきなおす」まで隠す。海だけの画面で止まる）");
+    if (!own.length || named.some((c) => own.includes(c) || c === ".ar")) bad.push("落ちたときの「ひらきなおす」を、隠すものに挙げている");
     if (!s.fallen.includes('role="alert"')) bad.push('落ちたときの1枚が role="alert" でない（隠さない相手を見分けられない）');
     if (!s.live.includes("<Fallen walk />")) bad.push("島の束が落ちたときの1枚が、歩く画面に無い");
     return bad;
@@ -260,7 +264,7 @@ const CONTROLS = [
   ["seat", "hero", "Math.min(1.42, (winAr * share) / fig)", "1.42"],
   ["seat", "view", "const WINDOW_AR = ", "const WINDOW_AR = 2 * "],
   ["wired", "ride", "RIDE_LATE_MS = 20000", "RIDE_LATE_MS = 200000"],
-  ["fallen", "css", '> *:not(.ar, [role="alert"])', "> *:not(.ar)"],
+  ["fallen", "css", ".gi-frame[data-ride] > :is(.gi-world,", ".gi-frame[data-ride] > :not(.ar, .gi-world,"],
 ];
 
 let bad = 0;

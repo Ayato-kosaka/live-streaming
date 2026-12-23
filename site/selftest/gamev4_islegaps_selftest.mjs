@@ -73,10 +73,10 @@ const CONTROLS = [
   ["nopet", "pet", "walk4.ts", "    pet: w.pet && ok.pet(w.pet) ? w.pet : null,", "    pet: null,"],
   ["walkdist", "pet", "Isle4.tsx", "  /* ------------------------------------------------------------ 歩いた先（地区・休む場所） */", '  const walked = () => void api.act({ type: "pet.walk", d: 1 });'],
   ["firstshow", "purse", "money4.ts", "  if (!was) return null;", "  if (!was) was = { coins: 0, jewels: 0 };"],
-  ["nohold", "purse", "Isle4.tsx", "usePurse4(view, !!sheet || !!talk)", "usePurse4(view, false)"],
+  ["nohold", "purse", "purse4.tsx", "const hold = !useStage4().may.purse;", "const hold = false;"],
   ["coinfirst", "purse", "purse4.tsx",
-    '          {purse.jewels !== 0 && <PurseDiff4 kind="jewel" n={purse.jewels} />}\n          {purse.coins !== 0 && <PurseDiff4 kind="coin" n={purse.coins} />}',
-    '          {purse.coins !== 0 && <PurseDiff4 kind="coin" n={purse.coins} />}\n          {purse.jewels !== 0 && <PurseDiff4 kind="jewel" n={purse.jewels} />}'],
+    '            {purse.jewels !== 0 && <PurseDiff4 kind="jewel" n={purse.jewels} />}\n            {purse.coins !== 0 && <PurseDiff4 kind="coin" n={purse.coins} />}',
+    '            {purse.coins !== 0 && <PurseDiff4 kind="coin" n={purse.coins} />}\n            {purse.jewels !== 0 && <PurseDiff4 kind="jewel" n={purse.jewels} />}'],
   ["nofirst", "dot", "fresh4.ts", "    if (v === undefined || now[id] < v) {", "    if (now[id] < (v ?? 0)) {"],
   ["lvdot", "dot", "fresh4.ts", "out[h.id] = h.open ? 1 : 0;", "out[h.id] = h.open ? 1 + h.level : 0;"],
   ["dailydot", "dot", "fresh4.ts", "out[h.id] = h.open ? 1 : 0;", "out[h.id] = (h.open ? 1 : 0) + (v.daily?.tasks ?? []).filter((t) => !t.done).length;"],
@@ -85,6 +85,7 @@ const CONTROLS = [
   ["nohuddot", "dot", "Isle4.tsx", "        dot={dots.any}\n", "        dot={false}\n"],
   ["nowatch", "dot", "Isle4.tsx", "    up.current.onFresh(dots.any);", "    up.current.onFresh(false);"],
   ["noauto", "extra", "Isle4.tsx", "setRouteNow(r && { ...r, byMenu: routeByMenu.current });", ""],
+  ["autoheld", "extra", "Isle4.tsx", '{route && !route.auto && mode === "near" && may.walk && !sheet', '{route && !route.auto && mode === "near" && !sheet'],
   ["retryclosed", "extra", "Isle4.tsx", 'const NO_RETRY = new Set(["closed"]);', 'const NO_RETRY = new Set<string>();'],
   ["sharedseen", "v3", "fresh4.ts", 'export const SEEN_KEY4 = "menu4-seen-2";', 'export const SEEN_KEY4 = "menu-seen-2";'],
   ["leak", "v3", "PlayLayer.tsx", 'import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";', 'import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";\nimport { countsOf4 } from "./v4/fresh4";'],
@@ -216,7 +217,10 @@ function purseLeg(src, { money }) {
   const j = band.indexOf('kind="jewel"');
   const c = band.indexOf('kind="coin"', band.indexOf("export function PurseBand4"));
   return first(
-    has(isle, "usePurse4(view, !!sheet || !!talk)", "板が開いている・話しているあいだに +N を貯めない"),
+    has(isle, "usePurse4(view)", "Ver.4 の島が +N を数えない"),
+    /* 板・会話のあいだ貯めるかは、前にある層の表（`ui/layer4.ts` の `RULE4`。確かめは `gamev4_front_selftest.mjs`）が決める */
+    has(band, "const hold = !useStage4().may.purse;", "板が開いている・話しているあいだに +N を貯めない"),
+    has(band, "if (holdRef.current) return;", "貯めているあいだにも +N を出す"),
     has(isle, "<PurseBand4 purse={purse} />", "Ver.4 の島が +N を描かない"),
     j < 0 || c < 0 || j > c ? "並びがジュエル、コインでない（G-152）" : null,
     has(band, 'role="status" aria-live="polite"', "+N の読み上げの場所が無い"),
@@ -339,7 +343,7 @@ function extraLeg(src) {
   return first(
     has(isle, "setRouteNow(r && { ...r, byMenu: routeByMenu.current });", "行き方の道を描き手から受けない（自動で歩くを出せない）"),
     has(isle, "scene.current?.walkRoute()", "自動で歩くのボタンが道を歩かない"),
-    /\{route && !route\.auto && mode === "near" && !sheet && !talk && !held && !props\.menuOpen/.test(isle)
+    /\{route && !route\.auto && mode === "near" && may\.walk && !sheet /.test(isle)
       ? null
       : "自動で歩くを、歩いている途中・板・会話・メニュー・物語が止めているあいだにも出す",
     !a || a !== b ? `読み直す間がいまの版と違う（${a} / ${b}）` : null,

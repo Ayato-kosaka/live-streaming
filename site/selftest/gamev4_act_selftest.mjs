@@ -97,7 +97,7 @@ const LEGS = {
       if (Object.hasOwn(LATER, id)) ok(!said.has(id), `「${id}」を出す所ができた。LATER の表から外す`);
       else ok(said.has(id), `「${id}」の合図を、どこも出していない（島では鳴らない）`);
     }
-    for (const m of all.matchAll(/\bemit\(\{ id: "open"[^}]*\}/g)) ok(/door/.test(m[0]), "扉の種類の無い open を出している（鳴らない）");
+    for (const m of all.split('emit({ id: "open"').slice(1)) ok(m.slice(0, m.indexOf("}")).includes("door"), "扉の種類の無い open を出している（鳴らない）");
     NUM = `出している合図 ${[...said].sort().join("・")}（${src.map(([p]) => relative(GAME, p)).join("・")}）`;
   },
   ports(ok, edit) {
