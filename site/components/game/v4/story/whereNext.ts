@@ -7,7 +7,7 @@
  * 画面の部品を読まない（自己テスト `functions/selftest/game_v4_dish_where_selftest.mjs` がその場で読む）。
  */
 
-import { EATS4, PLACES4 } from "../district";
+import { EATS4, PLACES4, streetName4 } from "../district";
 import { CHAPTERS } from "./script";
 
 /** 口の `gourmet.dishes` の1つ（持っている料理。`functions/src/game/v4/gourmet.ts` の `OwnDish4`） */
@@ -53,7 +53,8 @@ export function nextOf4(key: string, v: WhereView4): Next4 | null {
       const go = d && eatGo4(d.street);
       if (!d || !st || !go) return null;
       const when = d.free ? "いま食べられます" : d.backAt ? `${clock(d.backAt)}に席が空きます` : d.eaten ? "ほかの料理が出ています" : "ほかの料理を食べると、席に出ます";
-      return { go, at: st.name, line: `${st.name}「${d.shop}」。${when}` };
+      const at = streetName4(st.id, st.name);
+      return { go, at, line: `${at}「${d.shop}」。${when}` };
     }
     default:
       return null;

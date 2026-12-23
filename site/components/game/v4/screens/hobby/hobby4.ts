@@ -40,7 +40,7 @@ export type DishWhere4 = "done" | "story" | "chapter" | "shelf" | "later";
 export const DISH_WHERE4: Record<DishWhere4, string> = {
   shelf: "レシピ屋で買える料理",
   story: "買った料理（受け取る前）",
-  done: "料理通りで食べられる料理",
+  done: "お店で食べられる料理",
   chapter: "お話の中で受け取る料理",
   later: "レベルが上がるとレシピ屋に並ぶ料理",
 };
@@ -49,7 +49,7 @@ export const DISH_WHERE4: Record<DishWhere4, string> = {
 export const DISH_WHERE_SHORT4: Record<DishWhere4, string> = {
   shelf: "レシピ屋で買える",
   story: "受け取る前",
-  done: "料理通りで食べられる",
+  done: "お店で食べられる",
   chapter: "お話でもらう",
   later: "レシピ屋に並ぶ",
 };

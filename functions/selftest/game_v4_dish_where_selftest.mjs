@@ -38,9 +38,10 @@ process.removeAllListeners("warning");
 let W;
 let D;
 let LAY;
+let S;
 try {
   const at = (p) => import(pathToFileURL(join(SITE, "components/game", p)).href);
-  [W, D, LAY] = await Promise.all([at("v4/story/whereNext.ts"), at("v4/district.ts"), at("layout.ts")]);
+  [W, D, LAY, S] = await Promise.all([at("v4/story/whereNext.ts"), at("v4/district.ts"), at("layout.ts"), at("v4/story/script.ts")]);
 } catch (e) {
   blind(`画面の側の表を読めない: ${String(e?.stack ?? e).slice(0, 300)}`);
 }
@@ -124,7 +125,7 @@ function reach(go) {
 const checks = [];
 const add = (name, run) => checks.push({name, run: async (env) => (await run(env), true)});
 
-add("W-1 どの料理も、買って受け取ると、図鑑に名前と絵が出て、店・通りの名前と、歩いて着ける行き先が引ける。受け取った知らせも通りの名前を言う", (env) => {
+add("W-1 どの料理も、受け取る手順は別の通りを言わず、買って受け取ると、図鑑に名前と絵が出て、店・通りの名前と、歩いて着ける行き先が引ける。受け取った知らせも通りの名前を言う", (env) => {
   for (const {d} of env.shelf.dishTable4()) {
     const c = ctx(`uidWHERE-${d.id}`);
     const s0 = rich(env, c.uid);
@@ -135,11 +136,15 @@ add("W-1 どの料理も、買って受け取ると、図鑑に名前と絵が�
     const n = W.nextOf4(`o:${d.id}`, v);
     need(n, `${d.id}: どこで食べられるかを引けない`);
     const st = env.go.streetOf(d);
-    need(n.at === st.name && n.line.includes(st.name) && n.line.includes(d.shop), `${d.id}: 店か通りの名前が無い（${n.line}）`);
+    const name = D.streetName4(st.id, st.name);
+    need(n.at === name && n.line.includes(name) && n.line.includes(d.shop), `${d.id}: 店か通りの名前が無い（${n.line}）`);
     need(D.eatsOfSpot4(n.go)?.street === st.id, `${d.id}: 行き先 ${n.go} が ${st.id} の通りでない`);
     reach(n.go);
+    /* 受け取る手順の字が、別の通りの名前を言わない（10の料理で、よその通りなのに「料理通り」と言っていた） */
+    const act = S.STEPS[`reward:dish:${d.id}`]?.act;
+    need(act && (name === D.PLACES4.diner.name || !act.includes(D.PLACES4.diner.name)), `${d.id}: 受け取る手順が別の通りを言う（${act}）`);
     const got = W.gotLines4([], [`dish:${d.id}`], v);
-    need(got.length === 1 && got[0].includes(st.name), `${d.id}: 受け取った知らせが通りを言わない（${got}）`);
+    need(got.length === 1 && got[0].includes(name), `${d.id}: 受け取った知らせが通りを言わない（${got}）`);
   }
 });
 

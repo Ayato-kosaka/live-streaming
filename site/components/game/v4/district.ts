@@ -338,3 +338,11 @@ export function placeOf(id: string): Place4 | null {
 /** 市場の通りの中心の y（確かめの道具が読む） */
 export const MARKET_Y4 = MARKET_STREET_Y;
 export { TOWN_DRAWN } from "./island4";
+
+/**
+ * **飲食店街の名前**（画面に出す字の1か所）。物語が歩かせる通り（`diner`）は、行き方・物語と同じ「料理通り」。ほかは口の名前（VU-68）
+ * @param street 口の飲食店街の id
+ * @param name 口の名前
+ * @return 画面に出す名前
+ */
+export const streetName4 = (street: string, name: string): string => (street === EATS_STORY.street ? PLACES4.diner.name : name);

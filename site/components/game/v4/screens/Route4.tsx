@@ -52,7 +52,8 @@ export default function Route4({ view, onClose, onGo }: { view: View4 | null; on
                   <li key={p.id}>
                     <button type="button" className={on ? "rt5-place" : "rt5-place is-dim"} data-place={p.id} onClick={() => onGo(p.id)}>
                       <span className="rt5-art">{art ? <img src={art} alt="" width={64} height={56} draggable={false} /> : null}</span>
-                      <b>{p.name}</b>
+                      {/* 長い通りの名前は「ソフィアと／ブカレストの通り」と句の切れ目で折る */}
+                      <b>{p.name.split(/(?<=と)/).map((x, i) => (i ? [<wbr key="w" />, x] : x))}</b>
                       {p.pic === "diner" && street ? <small className="rt5-sub">{left ? `空き ${left}` : "準備中"}</small> : null}
                       {h ? (
                         <span className="rt5-hobby" aria-label={HOBBY_NAME4[h]}>

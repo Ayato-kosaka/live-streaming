@@ -20,7 +20,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { gameSize } from "../../../art";
-import { EATS4, placeOf } from "../../district";
+import { EATS4, placeOf, streetName4 } from "../../district";
 import { useGameClock } from "../../ui";
 import type { Body4, Res4 } from "../../api4";
 import { Meter4, Stars4 } from "../../ui/state";
@@ -174,10 +174,10 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
     return head(
       <>
         {streets.map((st) => (
-          <section key={st.id} className="ea4-street" aria-label={st.name}>
+          <section key={st.id} className="ea4-street" aria-label={streetName4(st.id, st.name)}>
             {many ? (
               <h3 className="pl4-h">
-                {st.name}
+                {streetName4(st.id, st.name)}
                 <small className="ea4-left">{st.seats.some((x) => x.free) ? `空き ${st.seats.filter((x) => x.free).length}` : "準備中"}</small>
               </h3>
             ) : null}

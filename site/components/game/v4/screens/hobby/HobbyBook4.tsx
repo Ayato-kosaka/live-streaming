@@ -262,8 +262,9 @@ export default function HobbyBook4({ h, v, onStory, onGo }: { h: Hobby4; v: Hobb
         </ul>
       ) : (
         <ul className="u4-grid hb5-grid">
-          {part.items.map((x, i) => (
-            <Cell key={x.key ?? `s${i}`} h={h} it={x} at={h === "gourmet" && x.key ? nextOf4(x.key, v)?.at : null} onPick={(it) => setPick({ it, group: null })} />
+          {/* 受け取って、まだ食べていない料理が先頭（いちばん新しく手に入れたもの。VU-68） */}
+          {[...part.items.filter((x) => h === "gourmet" && x.own), ...part.items.filter((x) => h !== "gourmet" || !x.own)].map((x, i) => (
+            <Cell key={x.key ?? `s${i}`} h={h} it={x} at={h === "gourmet" && x.own ? "新しい料理" : null} onPick={(it) => setPick({ it, group: null })} />
           ))}
         </ul>
       )}
