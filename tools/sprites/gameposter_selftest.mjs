@@ -10,7 +10,7 @@
  * - 2026-12-19: 全員を Ver.4 の島へ替えたのに、1枚だけ前の版の島のまま残った。前の見張りは絵の目録しか見ておらず、
  *   島が替わっても・物の置き場を動かしても緑だった
  *
- * ## 足（7本）
+ * ## 足（8本）
  *  1. print   焼いたときの指紋（島の定義の全部・地面の描き方・絵の目録・写っている絵の中身）が、いまのものと同じ
  *  2. files   1枚が2つとも在り、中身が控え（`cover.gen.ts` の `v`。絵の道に付く）と同じ
  *  3. layer   表紙に焼く島（`islands/cover.ts`）が、答えの無いときに描く島（`gate4.ts` の `COVER_LAYER`）と同じ版
@@ -21,6 +21,8 @@
  *             家の下半分を取り、家を押したのに別の面が開いた）
  *  7. logo    最初の1枚が使う看板の箱（`farLayout.ts` の表）が、画面の CSS（`hero.css` の `.hero-logo`）の箱と同じ
  *             （看板の絵を替えた日に表だけ 9px 高くして、描いた瞬間に島と名札が縦へ 4.5px 動いた。2026-12-22）
+ *  8. small   札の無い家が、隣の札に隠れても、縦 48px は押せる（「住んでる人」が 390 で 44px・360 で 37px しか押せなかった。
+ *             重い見張りの reachwatch でしか見えず、出す前に気づけなかった。2026-12-23）
  *
  * あわせて、巡回が「最初の1枚と描いたあとが違う」と言う判定（`cover_look.mjs` の `coverBad`）を、見本の数で確かめる。
  *
@@ -68,6 +70,37 @@ function tapOver(css, d) {
   }
   return out;
 }
+/** 札の無い家で、隣の札に隠れていない縦が 48px に届かない所（幅ごと）。無ければ空 */
+function tapShort(css, d) {
+  const I = far.farIn(d);
+  const out = [];
+  for (const [w, h] of [[320, 568], [360, 640], [360, 740], [390, 664], [390, 844], [430, 932]]) {
+    const o = far.farLayout(I, w, h);
+    const s = css(o, w, h, I, null);
+    const plates = o.plates.filter((p) => p.kind === "door" && !p.mute).map((p) => p.rect);
+    const mute = o.plates.filter((p) => p.kind === "door" && p.mute);
+    if (!mute.length) out.push(`幅 ${w}: 札の無い家が1軒も読めない`);
+    for (const m of mute) {
+      const body = s.split(`[data-door="${m.id}"]{`)[1].split("}")[0];
+      const v = Object.fromEntries(body.split(";").map((x) => x.split(":")).map(([k, x]) => [k.slice(2), parseFloat(x)]));
+      const mid = v.hx + v.hw / 2, cy = v.hy + v.hh / 2;
+      const [x0, x1] = [Math.min(v.hx, mid - 24), Math.max(v.hx + v.hw, mid + 24)];
+      let [y0, y1] = [Math.min(v.hy - (v.mt || 0), cy - 24), Math.max(v.hy + v.hh + (v.mb || 0), cy + 24)];
+      for (const r of plates) {
+        /* 札の押せる面は縦 48px まで広がり、家の箱の手前で止まる */
+        const e = Math.max(0, (48 - (r[3] - r[1])) / 2);
+        const t = r[1] >= v.hy + v.hh ? Math.max(r[1] - e, v.hy + v.hh) : r[1];
+        const b = r[3] <= v.hy ? Math.min(r[3] + e, v.hy) : r[3];
+        if (r[0] >= x1 || r[2] <= x0 || t >= y1 || b <= y0) continue;
+        if (t > v.hy) y1 = Math.min(y1, t);
+        else y0 = Math.max(y0, b);
+      }
+      /* 320 は9軒が縦に詰まり、上の家との間が無い（あやとグッズ 45.6）。そこだけ 44 まで */
+      if (y1 - y0 < (w < 360 ? 44 : 47.5)) out.push(`幅 ${w}: ${m.id} の家が縦 ${Math.round((y1 - y0) * 10) / 10}px しか押せない`);
+    }
+  }
+  return out;
+}
 const text = (p) => readFileSync(join(SITE, "components", p), "utf8");
 const BASE = {
   def,
@@ -82,7 +115,7 @@ const BASE = {
 };
 
 function legs({ def: d, gen, files: fs, read, src, boot, css, far: solve, hero }) {
-  const out = { print: "", files: "", layer: "", wire: "", sign: "", tap: "", logo: "" };
+  const out = { print: "", files: "", layer: "", wire: "", sign: "", tap: "", logo: "", small: "" };
   const now = coverPrint(d, fs, read);
   if (now !== gen.print) out.print = `焼いたとき ${gen.print || "なし"}・いま ${now}`;
   if (!fs.length) out.print ||= "写っている絵の一覧が空";
@@ -106,6 +139,7 @@ function legs({ def: d, gen, files: fs, read, src, boot, css, far: solve, hero }
   const box = [...hero.matchAll(/\.gi-frame ~ \.hero-ui \.hero-logo \{[^}]*?width: (\d+)px;\s*height: (\d+)px;/g)].map((m) => `${m[1]}×${m[2]}`);
   const tab = [[390, 664], [390, 540], [1280, 688], [1280, 600]].map(([w, h]) => solve(I, w, h).hud.logo).map((r) => `${r[2]}×${r[3]}`);
   if (box.join() !== tab.join()) out.logo = `表 ${tab.join("・")}／CSS ${box.join("・")}`;
+  out.small = tapShort(css, d).slice(0, 6).join("／");
   return out;
 }
 
@@ -131,6 +165,8 @@ const CONTROLS = {
   nosign: ["sign", { ...BASE, boot: BASE.boot.replaceAll('".gi-sign"', '".none"') }],
   /* 札が掛かった家の側へも、押せる面を広げる（2026-12-23 に見つけたこと） */
   widetap: ["tap", { ...BASE, css: new Function(`return ${String(far.farCss).replace("want[1] = r[1]", "0")}`)() }],
+  /* 札に隠れた家の押せる面を、反対側へ伸ばさない（2026-12-23 に起きたこと） */
+  noreach: ["small", { ...BASE, css: new Function(`return ${String(far.farCss).replace("lack > 0", "false")}`)() }],
 };
 const red = (r) => Object.entries(r).filter(([, v]) => v).map(([k]) => k);
 
