@@ -611,7 +611,7 @@ const AREAS: AreaDef[] = [
   { id: "old-square-w", x: 2650, y: Math.round(yAt(LANE2, 2650) + 62), rx: 86, ry: 38, surface: "cobble-rough" },
   { id: "old-square-c", x: STEP_X.mid, y: Math.round(yAt(LANE2, STEP_X.mid) + 64), rx: 80, ry: 36, surface: "cobble-rough" },
   /* 市場の裏庭（香辛料の棚）と、旧市街のすその菜園の中庭 */
-  { id: "market-yard", x: 2440, y: 1600, rx: 220, ry: 50, surface: "cobble-rough" },
+  { id: "market-yard", x: 2440, y: 1590, rx: 220, ry: 60, surface: "cobble-rough" },
   { id: "old-garden", x: 1990, y: 1880, rx: 150, ry: 48, surface: "cobble-rough" },
   /* 公園と、乗り場の車寄せ（広場の南の口） */
   PARK,
@@ -809,11 +809,13 @@ export const GATHER_ROWS4: GatherRow4[] = [
    * 導入クエストの「料理を40回」の分析 2026-12-16: 小麦粉とはちみつが島の端の3か所ずつにしかなく、1皿 約5分かかった）。
    * 城壁の門と名残の壁の南の前（門をくぐって環状の大通りへ出たところ）。前は門の北（2,715・1,630）で、門と壁が拾う主人公の
    * 88% を隠した。門の北のほかの点も、門と壁の絵の背にかかる（決定の記録 0096）。次は門のま下（2,720）で、小屋の屋根に門の柱が
-   * 刺さって見えたので、門の西どなりの壁の前へ 88 寄せた（レビュー 2026-12-22）
+   * 刺さって見えた。門の西どなりの壁の前へ寄せても、足元が門の足元（1,679）より奥だと、門の石積みの袖（絵の幅 267）が小屋の東半分を
+   * 縦に断ち切った（レビュー 2026-12-22）ので、門と
+   * となりの並木（1,694）より手前（1,695）に立てる
    */
-  g("pick", 1, "mill", "flour", [2632, 1698], [2632, 1670]),
+  g("pick", 1, "mill", "flour", [2558, 1734], [2590, 1695]),
   g("pick", 2, "garden", "tomato", [2730, 1491]),
-  g("pick", 3, "garden", "paprika", [4160, 1391]),
+  g("pick", 3, "garden", "paprika", [4160, 1391], [4152, 1361]),
   g("pick", 4, "garden", "tomato", [4820, 1411]),
   /*
    * 拾う 5・6: 宿の前の広場の粉ひき小屋（小麦粉）、7: 同じ広場の巣箱（はちみつ）。宿の中庭の口から環状の大通りを渡った
@@ -841,7 +843,7 @@ export const GATHER_ROWS4: GatherRow4[] = [
   /* 拾う 17・19: 境目と旧市街の中庭の菜園（トマト。広場の南西の角で乗り場のそば。VU-43・下の路地のまん中）／18: パプリカの干し棚（北の家並みの東のはし） */
   g("pick", 17, "garden", "tomato", [3200, 1990]),
   g("pick", 18, "rack", "paprika", [4650, 1662]),
-  g("pick", 19, "garden", "tomato", [3870, 1395]),
+  g("pick", 19, "garden", "tomato", [3870, 1395], [3873, 1365]),
   /* 揺する 0〜3: 南の海沿いの大通りの南の歩道のふちのオリーブの林 */
   g("shake", 0, "olive", "olive", [2250, Y_SEA + 118], [2250, Y_SEA + 103]),
   g("shake", 1, "olive", "olive", [3350, Y_SEA + 118], [3350, Y_SEA + 103]),
@@ -850,7 +852,7 @@ export const GATHER_ROWS4: GatherRow4[] = [
   /* 掘る 4〜7: 町の外れの畑（川の西・東の外れ・南東の海沿い）。5 は道から 60 の内（地区の配置の D-3） */
   g("shake", 4, "field", "potato", [1060, 2300]),
   g("shake", 5, "field", "carrot", [1160, 2340]),
-  g("shake", 6, "field", "onion", [5860, 2200]),
+  g("shake", 6, "field", "onion", [5860, 2200], [5888, 2172]),
   g("shake", 7, "field", "garlic", [5480, Y_SEA + 118]),
   /*
    * 掘る 8〜9: 新市街と境目の集合住宅の家庭菜園（島の外へ出る大通りの北のふちの前庭・広場の西の角で宿のそば）。
@@ -859,7 +861,7 @@ export const GATHER_ROWS4: GatherRow4[] = [
    * 胸から足までにかかった。東や西へ寄せると、試算の歩く秒が変わって待ちのバランス（BAL-02）の端が落ちた（決定の記録 0096）
    */
   g("shake", 8, "field", "potato", [4290, 2360]),
-  g("shake", 9, "field", "carrot", [2960, 1930]),
+  g("shake", 9, "field", "carrot", [2960, 1930], [2968, 1902]),
 ];
 /** 採集の置き物の絵（実っている姿・採ったあとの姿）。食材ごと。絵が届くまでは畑と作物の絵で仮に描く */
 const GATHER_ART: Record<string, [string, string]> = {

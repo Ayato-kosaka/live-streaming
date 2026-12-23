@@ -15,7 +15,7 @@
  *  3. gather  採集の置き物と、遊ぶ人が立って採る所が、手前の家・施設の絵に隠れない（足元の線が手前の絵の矩形が、置き物の
  *             矩形にも、立つ所の主人公の矩形にも掛からない）。手前の屋根のすぐ上にも置かない（前に地面を `ROOF_CLEAR` 見せる）。
  *             手前の物は一般住宅・施設・街の入口の家と、名所の区画（建った日に描く）。名所の後ろの既知の残り
- *             （`PLOT_HIDDEN_KNOWN`）は無し。立つ所は車道の上でない（`phone-story-c3-cook-band`・`-near`）
+ *             （`PLOT_HIDDEN_KNOWN`）は無し。立つ所は車道の上でない（`phone-story-c3-cook-band`・`-near`）。城壁の門の石積みにも断ち切られない
  *  4. xray    手前の物に隠れた主人公は、物の濃さを変えずに、主人公の写しを重ねて見せる（前は手前の家・屋根・木が何枚も
  *             半透明で重なって崩れた。`phone-existing-cross`）
  *  5. wrap    会話の板は、語の中で折らない（「見るとい／いよ」）。言葉を塊に分け、塊は中で折らず、塊のあいだだけで折る
@@ -125,6 +125,8 @@ const BREAKS = [
   ["s5", "gather", "v4/island4.ts", 'g("shake", 5, "field", "carrot", [1160, 2340]),', 'g("shake", 5, "field", "carrot", [1222, 2499]),'],
   /* 同じ菜園を、乗り場の屋根のすぐ上（隠れはしないが、屋根に乗って見える。1回目の直しの位置）に戻す */
   ["p17roof", "gather", "v4/island4.ts", 'g("pick", 17, "garden", "tomato", [3200, 1990]),', 'g("pick", 17, "garden", "tomato", [3200, 2030]),'],
+  /* 城壁の門の前の粉ひき小屋を、門の足元より奥（直す前の位置。門の石積みの袖が小屋の東半分を断ち切る）に戻す */
+  ["p1gate", "gather", "v4/island4.ts", 'g("pick", 1, "mill", "flour", [2558, 1734], [2590, 1695]),', 'g("pick", 1, "mill", "flour", [2632, 1698], [2632, 1670]),'],
   /* 広場の粉ひき小屋を、旧市街の路地の上（前の干し棚の位置。南の家並みの屋根と名所の区画に隠れる）に戻す */
   ["p6", "gather", "v4/island4.ts", 'g("pick", 6, "mill", "flour", [3570, 1930]),', 'g("pick", 6, "mill", "flour", onLane(LANE2, 3450)),'],
   /* 広場の巣箱を、名所の区画（旧市街のテラス）の後ろ（前の干し棚の位置）に戻す（建った日に隠れる。既知の残りを増やす） */
@@ -151,6 +153,8 @@ const BREAKS = [
   ["npchide", "npc", "v4/district.ts", "const GUIDE_AT: XY = [LANDING_AT[0] + 1, LANDING_AT[1] + 81];", "const GUIDE_AT: XY = [LANDING_AT[0] - 60, LANDING_AT[1] + 81];"],
   /* 矢印の枠の上を、前の 34 に戻す（左上の矢印が帯と「島をながめる」の裏に入る） */
   ["arrowcss", "arrow", "isle4css", "--route-safe-top: calc(var(--h4-st-top) + var(--h4-st-h) + 28px + env(safe-area-inset-top, 0px));", "--route-safe-top: 34px;"],
+  /* 広い画面の右の余白を戻す（「見わたす」の丸の裏に隠れる） */
+  ["arrowwide", "arrow", "isle4css", "--route-safe-right: calc(var(--h4-zoom-w) + 38px + env(safe-area-inset-right, 0px));", "--route-safe-right: 34px;"],
   /* 描き手が枠の余白を使わない（どのふちからも 34） */
   ["arrowscene", "arrow", "scene", "const fits = v.w * lastS - ins[1] - ins[3] > 80 && v.h * lastS - ins[0] - ins[2] > 80;", "const fits = false;"],
   /* 縦の配信の枠を横（16:9）に戻す（左右の黒い帯が見える） */
@@ -453,7 +457,17 @@ function check(src, M) {
           (r.z > g0.y && (hit(r, ...fix) || (r.x0 < fix[1] && r.x1 > fix[0] && r.y0 < g0.y + ROOF_CLEAR))) ||
           (r.z > g0.at[1] + 2 && (hit(r, ...me) || (r.x0 < me[1] && r.x1 > me[0] && r.y0 < g0.at[1] + ROOF_CLEAR))),
       );
-      if (block.some((r) => r.kind !== "plot")) bad.push(`${id}（手前の ${block.map((r) => r.id).join("・")}）`);
+      /* 門と城壁の石積み（`-gate`・`-wall` の飾り）に、置き物の幅の 1 割より多く断ち切られない（粉ひき小屋の東半分が門の袖に隠れた） */
+      const stone = def.decor.filter((d) => /^city-(gate|wall)$/.test(d.art) && d.y > g0.y).filter((d) => {
+        const e = A.gameSize(d.art);
+        const h = T4.PROP_SIZE4[d.art][1];
+        if (!e) return true;
+        const w = (e.w * h) / (e.h * e.anchor[1]);
+        const x0 = d.x - w * (d.flip ? 1 - e.anchor[0] : e.anchor[0]);
+        return Math.min(x0 + w, fix[1]) - Math.max(x0, fix[0]) > fw * 0.1 && d.y - h < fix[3];
+      });
+      if (stone.length) bad.push(`${id}（手前の ${stone.map((d) => d.art).join("・")}）`);
+      else if (block.some((r) => r.kind !== "plot")) bad.push(`${id}（手前の ${block.map((r) => r.id).join("・")}）`);
       else if (block.length) plotOnly.push(id);
       else if (L.onCarriage(def, g0.at[0], g0.at[1])) bad.push(`${id}（立つ所が車道）`);
     }
@@ -566,14 +580,14 @@ function check(src, M) {
     const block = /@media \(max-width: 639\.98px\) \{\s*\.gi-frame\[data-v4\] \{([^}]*)\}/.exec(css);
     if (!block) return "縦持ちの Ver.4 の枠に矢印の余白が無い";
     const vars = { ...H4.hudVars4(), "--gi-low": "16px" };
-    const val = (k) => {
-      const m = new RegExp(`--route-safe-${k}: ([^;]+);`).exec(block[1]);
+    const val = (k, from = block[1]) => {
+      const m = new RegExp(`--route-safe-${k}: ([^;]+);`).exec(from);
       if (!m) return NaN;
       const expr = m[1].replace(/env\([^)]*\)\)?/g, "0px").replace(/var\((--[a-z0-9-]+)\)/g, (_, v) => vars[v] ?? "NaN").replace(/^calc\(|\)$/g, "");
       if (!/^[\d.px +-]+$/.test(expr)) return NaN;
       return expr.split("+").reduce((a, t) => a + parseFloat(t), 0);
     };
-    const [t, r, b, l] = ["top", "right", "bottom", "left"].map(val);
+    const [t, r, b, l] = ["top", "right", "bottom", "left"].map((k) => val(k));
     if (![t, r, b, l].every(Number.isFinite)) return `矢印の余白を読めない（${[t, r, b, l]}）`;
     /* HUD の置き場（縦持ち 390×844。確かめる側の物差し: `hud4.ts` の HUD4 と、枠の CSS の決めた数） */
     const W = 390;
@@ -607,7 +621,16 @@ function check(src, M) {
         if (Math.hypot(dx, dy) < R && !under.includes(name)) under.push(name);
       }
     }
-    return under.length ? `矢印が ${under.join("・")} の裏に入る（枠 ${x0},${y0}〜${x1},${y1}）` : true;
+    if (under.length) return `矢印が ${under.join("・")} の裏に入る（枠 ${x0},${y0}〜${x1},${y1}）`;
+    /* 広い画面（PC 1280×800）。帯は上のまん中（下の端 82）。余白が無いと 34 のままで、帯と「見わたす」の裏に隠れた（2026-12-22） */
+    const wide = /@media \(min-width: 640px\) \{\s*\.gi-frame\[data-v4\] \{([^}]*)\}/.exec(css);
+    if (!wide) return "広い画面の Ver.4 の枠に矢印の余白が無い";
+    const [wt, wr, wb, wl] = ["top", "right", "bottom", "left"].map((k) => val(k, wide[1]));
+    if (![wt, wr, wb, wl].every(Number.isFinite)) return `広い画面の矢印の余白を読めない（${[wt, wr, wb, wl]}）`;
+    const RW = 31;
+    const need = { 上: 82 + RW, 右: h.zoom.width + RW, 下: low + 76 + 52 + RW, 左: h.look.width + RW };
+    const short = Object.entries({ 上: wt, 右: wr, 下: wb, 左: wl }).filter(([k, v]) => v < need[k]).map(([k]) => k);
+    return short.length ? `広い画面で、矢印が HUD の裏に入る（${short.join("・")} の余白が足りない）` : true;
   })();
 
   out.memtall = (() => {

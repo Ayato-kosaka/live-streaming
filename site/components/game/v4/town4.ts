@@ -482,9 +482,12 @@ export const GATHER_SIZE: Record<string, [number, number]> = {
   spice: [96, 54],
   mill: [100, 92],
   rack: [74, 64],
-  crop: [56, 40],
-  plot: [56, 24],
+  /* 菜園と畑は、雪をかぶった木枠の区画（背は主人公の胸の下まで。前は 40 と 24 で、苗だけが石畳から生えて見えた） */
+  crop: [76, 52],
+  plot: [76, 52],
 };
+/** 菜園と畑の、木枠と土の絵の鍵。作物の絵（`crop-*`）はこの上に重ねる */
+export const PLOT_BED = "farm-plot-empty";
 
 /** 町の門と城壁（飾りとして置く物）の幅と背（単位。目録 `town4.json` の world） */
 export const PROP_SIZE4: Record<string, [number, number]> = {

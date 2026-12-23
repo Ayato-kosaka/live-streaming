@@ -70,7 +70,7 @@ const STONE = { min: 10.5, max: 13.5 } as const;
  * 明るさは島の絵（明るい冬の絵）に合わせて実物より少し上げ、彩度は実物どおり低く保つ（黄色に寄せない）
  */
 type Granite = { joint: string; tones: readonly string[]; odd: readonly string[]; curb: string; curbUnder: string };
-const GRANITE: { warm: Granite; cool: Granite } = {
+const GRANITE: { warm: Granite; cool: Granite; old: Granite } = {
   warm: {
     joint: "#83786a",
     tones: ["#cbbea7", "#c1b39b", "#d4c8b3", "#b8aa92", "#c6b89f", "#bfb4a2", "#cfc4b0"],
@@ -84,6 +84,14 @@ const GRANITE: { warm: Granite; cool: Granite } = {
     odd: ["#a29e97", "#dcdad6", "#b8ae9e", "#aab0b4"],
     curb: "#dbd8d2",
     curbUnder: "#8d8a83",
+  },
+  /* 旧市街の路地と市場の通り（Ver.4）。広場の暖と並べて同じ街に見え、家の色が映える、少し灰に寄せた石 */
+  old: {
+    joint: "#857d73",
+    tones: ["#c4bcae", "#b9b0a2", "#cec7ba", "#aea698", "#bfb6a6", "#c8c2b7"],
+    odd: ["#9c9488", "#d9d5cc", "#b7a48d", "#a8a59f"],
+    curb: "#dbd6cb",
+    curbUnder: "#8c857a",
   },
 };
 
@@ -1483,7 +1491,8 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
     const [[ax, ay], [bx, by]] = b.ends;
     const cx = (ax + bx) / 2 + 6;
     const cy = (ay + by) / 2 + 10;
-    const rx = Math.hypot(bx - ax, by - ay) / 2 + 6;
+    /* 両岸のたもと（石畳の上）には掛けない。水の上の橋の下にだけ落とす */
+    const rx = Math.max(20, Math.hypot(bx - ax, by - ay) / 2 - 36);
     const ry = b.artW / 2 + 4;
     soft(ctx, 6, ebox(cx, cy, rx, ry), (c) => ellipse(c, cx, cy, rx, ry, "rgba(40, 60, 90, 0.2)"));
   }
@@ -2289,8 +2298,6 @@ const TOWN_C = {
   walkRim: "#a49e93",
   curb: "#eeebe4",
   curbUnder: "#8b877f",
-  rough: ["#bdb6a9", "#aaa295", "#c9c2b5", "#9d958a", "#b3a99a"],
-  roughJoint: "#6e675d",
   step: "#cdc6b8",
   stepEdge: "#f1ede5",
   stepShadow: "#8a8276",
@@ -2344,17 +2351,32 @@ function zebra(ctx: CanvasRenderingContext2D, x: number, y: number, dx: number, 
   }
 }
 
-/** 不ぞろいの石畳（旧市街の路地。大きさと色のそろわない丸い石を、目地の上に詰める） */
-function roughStones(ctx: CanvasRenderingContext2D, r: () => number, pts: readonly XY[], w: number) {
-  for (const p of along(pts, 9)) {
-    for (let k = -w / 2 + 6; k <= w / 2 - 6; k += 10) {
-      const j = (r() - 0.5) * 5;
-      const x = p.x - p.dy * k + p.dx * j;
-      const y = p.y + p.dx * k + p.dy * j;
-      ctx.fillStyle = TOWN_C.rough[Math.floor(r() * TOWN_C.rough.length)];
-      ctx.beginPath();
-      ctx.ellipse(x, y, 3.6 + r() * 2.6, 3 + r() * 2.2, r() * Math.PI, 0, Math.PI * 2);
-      ctx.fill();
+/** 旧市街の角石の列の間（単位）と、列のうねり（高さと波の長さ） */
+const SETT = { row: 10.4, gap: 1.2, min: 10.5, max: 17, wave: 2.6, len: 34 } as const;
+
+/**
+ * 旧市街の石畳（路地・市場の通り・中庭）。**石の目は島の座標に固定した1枚の柄**で、道と広場のどこを切っても同じ石が続く
+ * （歩道の `slabs` と同じ考え）。前は道と広場ごとに平らな丸い石を並べていて、つなぎ目で石が途中で切れ、重なる所は二重に
+ * なった。広場の角石と並べると別の島の地面に見えた（レビュー 2026-12-22）。石は広場と同じ `stone`（影・面取り・つや・残り雪）で、
+ * 長さをそろえず、列をゆるくうねらせる（長く踏まれた旧市街の道）。乱数は石ごとの種で、見えている範囲に左右されない
+ */
+function oldSetts(ctx: CanvasRenderingContext2D, all: Box, within: (x: number, y: number) => boolean, g: Granite) {
+  const b = CLIP ?? all;
+  const r0 = Math.floor((b.y - 12) / SETT.row);
+  const r1 = Math.ceil((b.y + b.h + 12) / SETT.row);
+  for (let row = r0; row <= r1; row++) {
+    const rr = rng(77003 + row * 911);
+    let x = -rr() * SETT.max;
+    for (let k = 0; x < b.x + b.w + SETT.max; k++) {
+      const w = SETT.min + rr() * (SETT.max - SETT.min);
+      const cx = x + w / 2;
+      x += w;
+      if (cx < b.x - SETT.max) continue;
+      const cy = (row + 0.5) * SETT.row + SETT.wave * Math.sin(cx / SETT.len) + SETT.wave * 0.7 * Math.sin(cx / 91 + 1.3);
+      if (!within(cx, cy)) continue;
+      const ang = Math.atan((SETT.wave / SETT.len) * Math.cos(cx / SETT.len));
+      const rs = rng(Math.imul(row + 7, 73856093) ^ Math.imul(k + 3, 19349663));
+      stone(ctx, rs, cx, cy, w - SETT.gap, SETT.row - SETT.gap, ang, g);
     }
   }
 }
@@ -2760,7 +2782,7 @@ function terraceWalls(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
  * - 車道（`asphalt`）: 両側に歩道の帯（道の幅の 16%）と白い縁石、まん中に破線、アスファルト同士が交わる所の
  *   すべての腕に横断歩道
  * - 歩道（`sidewalk`）: 敷石の目地の格子。面（広場・車寄せ）も同じ
- * - 不ぞろいの石畳（`cobble-rough`）: 旧市街の路地と市場の通り。目地の上に丸い石
+ * - 不ぞろいの石畳（`cobble-rough`）: 旧市街の路地と市場の通り。長さのそろわない角石を、島の座標の1枚の柄で
  * - 階段（`steps`）: 段板の明るい縁と影を 12 ごとに
  * - 公園の砂利（`gravel`）: 砂色の下地に粒
  */
@@ -2836,21 +2858,13 @@ function paintTown(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
       layer(ctx, { x: 0, y: 0, w: def.world.w, h: def.world.h }, (c) => {
         c.lineCap = "round";
         c.lineJoin = "round";
-        union(c, ps, as, 0, TOWN_C.roughJoint);
+        const g = GRANITE.old;
+        union(c, ps, as, 0, g.joint);
         c.globalCompositeOperation = "source-atop";
-        for (const p of ps) roughStones(c, rng(9200 + Math.round(p.pts[0][0] + p.pts[0][1])), stretch(curve(p.pts), p.w / 2), p.w + 8);
-        for (const a of as) {
-          const ra = rng(9400 + Math.round(a.x + a.y));
-          c.save();
-          c.beginPath();
-          c.ellipse(a.x, a.y, a.rx, a.ry, 0, 0, Math.PI * 2);
-          c.clip();
-          /* 道の石が広場の中まで来ているので、目地の色で消してから敷く（2重に敷くと、そこだけ石が詰まって見えた） */
-          c.fillStyle = TOWN_C.roughJoint;
-          c.fillRect(a.x - a.rx, a.y - a.ry, a.rx * 2, a.ry * 2);
-          for (let y = a.y - a.ry; y <= a.y + a.ry; y += 10) roughStones(c, ra, [[a.x - a.rx, y], [a.x + a.rx, y]], 12);
-          c.restore();
-        }
+        const lines = ps.map((p) => ({ pts: curve(p.pts), r: p.w / 2 + 8 }));
+        const within = (x: number, y: number) =>
+          as.some((q) => ((x - q.x) / (q.rx + 8)) ** 2 + ((y - q.y) / (q.ry + 8)) ** 2 <= 1) || lines.some((l) => l.pts.slice(1).some((e, i) => segDist(x, y, l.pts[i], e) <= l.r));
+        oldSetts(c, { x: 0, y: 0, w: def.world.w, h: def.world.h }, within, g);
       });
     }
   }

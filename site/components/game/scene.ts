@@ -40,7 +40,7 @@
  * （札・住人・あやと・案内の輪は描かない。interaction.md 1.11）。表紙はこの絵を先に出し、描き手が届いたら入れ替える。
  */
 
-import { GATHER_SIZE, PROP_SIZE4, TOWN_PX, gatherShape, paintTown4 } from "./v4/town4";
+import { GATHER_SIZE, PLOT_BED, PROP_SIZE4, TOWN_PX, gatherShape, paintTown4 } from "./v4/town4";
 import { LOT_W4 } from "./v4/island4";
 import { CanvasSource, Container, Graphics, ImageSource, Rectangle, Sprite, Texture, autoDetectRenderer, type Renderer } from "pixi.js";
 
@@ -103,7 +103,7 @@ export { ACROSS, FOOT, SPAN_H };
 /** 足元の影の色。雪の上の家と木の影（`ground.ts`）と同じ青みの灰。前は草の上の色のままで、雪と石畳で緑の染みに見えた（2026-12-22） */
 const SHADE = 0x39425f;
 /** 人とペットの足元の影。ふちの硬い1枚の円に見えないよう、薄い円を外から内へ重ねてぼかす（段が輪に見えない細かさで） */
-const SHADE_STEPS = 7;
+const SHADE_STEPS = 18;
 function footShade(g: Graphics, x: number, y: number, rx: number, ry: number, alpha: number): void {
   for (let i = 0; i < SHADE_STEPS; i++) {
     const k = 1.2 - (0.72 * i) / (SHADE_STEPS - 1);
@@ -1397,11 +1397,16 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const { shape } = gatherShape(g0.ripe);
     const [fw, fh] = GATHER_SIZE[shape] ?? [60, 50];
     const mk = (key: string) => townPiece(key, fw, fh, g0.x, g0.y, g0.flip, 0, shape === "spice" ? fw : undefined);
+    /* 菜園と畑の作物の絵（`crop-*`）は、木枠の区画に重ねるために土も枠も持たない。区画の絵を下に敷く（敷かずに置いていて、
+       石畳と雪から苗が直に生えて見えた。レビュー 2026-12-22）。採ったあとの姿が空の区画なら、下に敷いた1枚で足りる */
+    if (g0.ripe.startsWith("crop-")) mk(PLOT_BED);
     const ripe = mk(g0.ripe);
-    const idle = mk(g0.idle);
+    const idle = g0.idle === PLOT_BED && ripe ? null : mk(g0.idle);
     if (ripe) ripe.visible = false;
     /* 粉ひき小屋と巣箱は、中を歩き抜けない（背のある置き物の中に主人公が入って、透けた影だけになっていた。レビュー 2026-12-22） */
     if (g0.group === "mill" || g0.group === "hive") obstacles.push({ x: g0.x, y: g0.y - 8, r: Math.round(fw * 0.3) });
+    /* 木枠の区画の中は歩き抜けない（枠の奥行きのまん中に、枠の幅の半分ほど） */
+    if (g0.group === "garden" || g0.group === "field") obstacles.push({ x: g0.x, y: g0.y - 14, r: Math.round(fw * 0.36) });
     return { g: g0, ripe, idle, top: g0.y - fh - 8 };
   });
   /** その点に立って採る置き物（行き先の印を、立つ点ではなく置き物の絵の上に出す。印が隣の街灯や屋根を指さない） */
@@ -1528,17 +1533,35 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const x1 = Math.max(ax, bx) + 6;
       const half = b.artW / 2;
       const deck = new Graphics();
-      deck.roundRect(x0 + 5, b.y - half + 8, x1 - x0, half * 2, 8).fill({ color: 0x1d6474, alpha: 0.3 });
-      deck.roundRect(x0, b.y - half, x1 - x0, half * 2, 8).fill(plank);
-      for (let x = x0 + 7; x < x1 - 2; x += 8.5) deck.rect(x, b.y - half + 4, 1.5, half * 2 - 8).fill({ color: 0x8a5a2b, alpha: 0.5 });
-      deck.roundRect(x0, b.y - half - 10, x1 - x0, 5, 2.5).fill(rail);
-      for (const x of [x0, (x0 + x1) / 2, x1 - 8]) deck.roundRect(x, b.y - half - 14, 8, 16, 3).fill(post);
+      /* 影は水の上にだけ落とす（たもとの石畳の上に、水の色の帯が出ていた。レビュー 2026-12-22） */
+      deck.roundRect(x0 + 26, b.y - half + 9, x1 - x0 - 52, half * 2, 8).fill({ color: 0x1d6474, alpha: 0.3 });
+      deck.roundRect(x0, b.y - half, x1 - x0, half * 2, 5).fill(0xa06a38);
+      /* 橋板: 1枚ずつ色をゆらし、上のふちに光・下のふちに影（まわりの立体の絵とそろえる） */
+      for (let x = x0 + 1.5, i = 0; x < x1 - 6; x += 12, i++) {
+        const w = Math.min(10.8, x1 - 1.5 - x);
+        deck.roundRect(x, b.y - half + 1.5, w, half * 2 - 3, 2.4).fill([0xcf9a62, 0xc48c54, 0xd6a56f, 0xc99259][(i * 7 + (i >> 1)) % 4]);
+        deck.roundRect(x + 1.2, b.y - half + 3, 1.6, half * 2 - 6, 0.8).fill({ color: 0xffe9c6, alpha: 0.38 });
+        for (const y of [b.y - half + 8, b.y + half - 22]) deck.circle(x + w / 2, y, 0.9).fill({ color: 0x6b4420, alpha: 0.7 });
+      }
+      /** 欄干1本（柱・横木・その上の雪・柱の灯り）。y は横木の上のふち */
+      const railOf = (g: Graphics, y: number) => {
+        g.roundRect(x0, y + 7, x1 - x0, 3.4, 1.7).fill(0x8d5a2c);
+        g.roundRect(x0, y, x1 - x0, 5, 2.5).fill(rail);
+        g.roundRect(x0 + 2, y - 2.4, x1 - x0 - 4, 4.2, 2.1).fill(0xf4f8fd);
+        for (const x of [x0 - 1, (x0 + x1) / 2 - 5, x1 - 9]) {
+          g.roundRect(x, y - 7, 10, 21, 3).fill(post);
+          g.roundRect(x + 1.4, y - 6, 2.4, 18, 1.2).fill({ color: 0xffd9a6, alpha: 0.28 });
+          g.ellipse(x + 5, y - 8, 7, 4).fill(0xf4f8fd);
+          g.circle(x + 5, y + 1, 2.8).fill(0xffd27a);
+          g.circle(x + 5, y + 1, 5.2).fill({ color: 0xffd27a, alpha: 0.28 });
+        }
+      };
+      railOf(deck, b.y - half - 10);
       deck.zIndex = b.y - half - 0.5;
       things.addChild(deck);
       tag(deck, `bridge:${b.id}:deck`, "bridge", () => b.y - half - 0.5);
       const fr = new Graphics();
-      fr.roundRect(x0, b.y + half - 12, x1 - x0, 5, 2.5).fill(rail);
-      for (const x of [x0, (x0 + x1) / 2, x1 - 8]) fr.roundRect(x, b.y + half - 16, 8, 16, 3).fill(post);
+      railOf(fr, b.y + half - 14);
       fr.zIndex = b.y + half;
       things.addChild(fr);
       tag(fr, `bridge:${b.id}:front`, "bridge", () => b.y + half);
@@ -2428,6 +2451,22 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     });
   }
   await cut(1717);
+  /** 建てている途中の淡い姿を、足元の線から何単位奥の並びに敷くか（隣の家と街路樹の足元より奥） */
+  const PLAN_BACK = 70;
+  /**
+   * 建てている途中の名所を、足場だけで見せるか（全景と表紙の1枚）。淡い姿は 1 軒が数十 px の引きでは、家並みに灰色の
+   * 半透明の板が重なって、壊れた絵に見えた（レビュー 2026-12-22）。近くまで来たら、何が建つかの淡い姿に替える
+   */
+  const planFar = (pl: { stage: string | null; onWater: boolean }) => pl.stage === "plan" && !pl.onWater && (poster || (mode === "far" && !tr));
+  /** 全景と近景で、途中の名所の見せ方（足場だけ・淡い姿）を替える */
+  function stepPlans() {
+    for (const pl of plots.values()) {
+      if (pl.stage !== "plan" || pl.onWater || pl.anim >= 0) continue;
+      const far = planFar(pl) && pl.kit.texture !== Texture.EMPTY;
+      pl.kit.visible = far;
+      pl.s.visible = !far && pl.s.texture !== Texture.EMPTY;
+    }
+  }
   /** Ver.4 の島では、置かれていない予定地を何も描かない（`CreateOpts.v4`。Q1-2: 工事まえの置き物が島に20近く並んでいた） */
   const bareYet = !!opts.v4;
   /**
@@ -2916,8 +2955,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** ほかの人の大きさ（主人公に対して） */
   await cut(2041);
   const WALKER_SCALE = 0.9;
-  /** 主人公とぴったり重なったほかの人を、描く位置だけ横へよける量（体の幅の半分ほど。単位） */
-  const WALKER_ASIDE = 26;
+  /** 主人公の前後に重なったほかの人を、描く位置だけ横へよけて空ける幅（体の幅ほど。単位） */
+  const WALKER_ASIDE = 40;
+  /** 奥・手前に何単位離れていれば、よけなくてよいか（体の背ほど。これより近いと、頭の上に人が生えて見える） */
+  const WALKER_DEEP = 58;
   await cut(2044);
   function makeWalker(w: WalkerIn): WalkerV {
     const p = charPlace(w.icon, CHAR_FIGURE);
@@ -3096,10 +3137,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
        * 主人公より目立つ」）。受けた位置をなぞって歩くので回り込ませず、重なりを見せない形にする
        */
       const over = Math.hypot(v.x - me.x, (v.y - me.y) * 2) < 40;
-      /* 同じ所に立つと、奥へ下げても1人に見える。描く位置だけ、体の半分ずつ横へよける（受けた位置は変えない。レビュー 2026-12-22） */
-      const near = clamp(1 - Math.hypot(v.x - me.x, (v.y - me.y) * 1.6) / 34, 0, 1);
+      /* 主人公のすぐ奥・手前に立つと、1人に見えたり、頭から人が生えて見えたりする。描く位置だけ、体の幅が空くまで横へよける
+         （受けた位置は変えない。レビュー 2026-12-22）。奥行きが体の背ほど離れるにつれて、よけを戻す */
+      const deep = clamp((WALKER_DEEP - Math.abs(v.y - me.y)) / 14, 0, 1);
       const side = v.x === me.x ? (v.key.charCodeAt(0) & 1 ? 1 : -1) : v.x < me.x ? -1 : 1;
-      const goal = near > 0 ? side * near * WALKER_ASIDE : 0;
+      const goal = side * Math.max(0, WALKER_ASIDE - Math.abs(v.x - me.x)) * deep;
       v.aside += (goal - v.aside) * Math.min(1, dt * 6);
       if (Math.abs(v.aside) < 0.1 && !goal) v.aside = 0;
       v.box.x = v.x + v.aside;
@@ -3876,6 +3918,19 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
       pl.stage = b ? "built" : "plan";
       pl.kit.visible = false;
+      /* 建てている途中の淡い姿は、隣の家と木より奥に敷く（手前にあると、家の壁に灰色の膜がかかって見えた。レビュー 2026-12-22）。
+         建ったら `showBuilt` が元の並びに戻す */
+      pl.s.zIndex = pl.site.y - (b ? 0 : PLAN_BACK);
+      if (!b && !pl.onWater) {
+        const kit = pl.kit;
+        waits.push(
+          needArt(pl.kitArt).then((t) => {
+            if (!t || pl.stage !== "plan") return;
+            kit.texture = t;
+            fit(kit, pl.kitArt, pl.kitFlip);
+          }),
+        );
+      }
       if (pl.lot) pl.lot.visible = false;
       pl.hit.visible = true;
       if (pl.yard) pl.yard.visible = !b;
@@ -3891,7 +3946,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
             if (!t || pl.built !== false) return;
             pl.s.texture = t;
             fit(pl.s, art);
-            pl.s.visible = true;
+            pl.s.visible = !planFar(pl);
           }),
         );
         continue;
@@ -5572,6 +5627,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       foot += (goal - foot) * (1 - Math.exp(-dt * 6));
       if (Math.abs(goal - foot) < 1e-4) foot = goal;
     }
+    stepPlans();
     const v = viewNow(now);
     const W = vw();
     const s = W / v.w;

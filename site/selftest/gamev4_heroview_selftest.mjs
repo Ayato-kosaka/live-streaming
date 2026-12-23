@@ -91,7 +91,7 @@ const BREAKS = [
   ["ring-bench", ["rest-ring"], "v4/island4.ts", `const REST_RING_BENCH = 56;`, `const REST_RING_BENCH = 45;`],
   ["plot-trees", ["plot:river-galleon", "plot:space-capsule", "plot:hill-fortress"], "v4/island4.ts", `    ...PLOT_SITES.map((p) => p.stand),\n  ];`, `  ];`],
   ["boathouse", ["plot:canyon-boathouse"], "v4/island4.ts", `const BOATHOUSE_STAND_DX = -40;`, `const BOATHOUSE_STAND_DX = 0;`],
-  ["pick1", ["pick1"], "v4/island4.ts", `"flour", [2632, 1698], [2632, 1670])`, `"flour", [2715, 1630], [2715, 1604])`],
+  ["pick1", ["pick1"], "v4/island4.ts", `"flour", [2558, 1734], [2590, 1695])`, `"flour", [2715, 1630], [2715, 1604])`],
   ["shake9", ["shake9"], "v4/island4.ts", `[SQUARE.x - SQUARE.rx + 48, SQUARE.y - 76]`, `[SQUARE.x - SQUARE.rx - 20, SQUARE.y - 28]`],
   ["pick15", ["pick15"], "v4/island4.ts", `"flour", [5830, 2140], [5830, 2110])`, `"flour", [5800, 2140], [5800, 2114])`],
   ["legends-h", ["town:about"], "v4/island4.ts", `S_DOOR, 250, 150, 274, "legends-rotunda")`, `S_DOOR, 250, 150, 300, "legends-rotunda")`],
