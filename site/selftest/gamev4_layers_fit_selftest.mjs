@@ -330,7 +330,7 @@ async function drive(LEGS) {
   dispatchEvent(new Event("offline"));
   await sleep(60);
   /* 切れているあいだ出続ける電波の1行は、広い画面なら板の頭の空きに入り、分類や品に乗らない */
-  if (W >= 640) for (const board of ["full", "world", "tall"]) {
+  if (W >= 640) for (const board of ["world", "tall"]) {
     await clear();
     window.put({ board });
     await sleep(500);
