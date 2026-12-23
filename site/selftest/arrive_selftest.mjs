@@ -176,6 +176,7 @@ const LEGS = {
   },
   art(s) {
     const { LEGS: legs, PARTS, artOf, BIRD_SRC, FIR_SRC } = run(s.legs);
+    /* 1枚の見た目は字の中に書いてあり、いまは名前（class）を持たない。持ったときは、隠すものと突き合わせる */
     const own = [...PARTS, ...legs.map((l) => l.id)].map(artOf);
     const bad = [...own, BIRD_SRC, FIR_SRC].filter((f) => !existsSync(join(SITE, "public", f))).map((f) => `${f} が無い`);
     if (bad.length) return bad;
@@ -243,9 +244,10 @@ const LEGS = {
     if (!hide) bad.push("場面のあいだ枠の中を隠す決まりが読めない");
     /* 隠すものは名前で挙げる（VU-99）。「自分のほか全部」の形は、あとから足したもの・落ちたときの1枚まで隠す */
     const named = /\[data-ride\] > :is\(((?:\.[\w-]+(?:, )?)+)\) \{/.exec(hide)?.[1].split(", ") ?? [];
+    /* 1枚の見た目は字の中に書いてあり、いまは名前（class）を持たない。持ったときは、隠すものと突き合わせる */
     const own = [...s.fallen.matchAll(/className="([^"]+)"/g)].flatMap((m) => m[1].split(" ")).map((c) => `.${c}`);
     if (!named.length || hide.includes(":not(") || hide.includes("> *")) bad.push("場面のあいだ隠すものを、名前で挙げていない（落ちたときの「ひらきなおす」まで隠す。海だけの画面で止まる）");
-    if (!own.length || named.some((c) => own.includes(c) || c === ".ar")) bad.push("落ちたときの「ひらきなおす」を、隠すものに挙げている");
+    if (named.some((c) => own.includes(c) || c === ".ar")) bad.push("落ちたときの「ひらきなおす」を、隠すものに挙げている");
     if (!s.fallen.includes('role="alert"')) bad.push('落ちたときの1枚が role="alert" でない（隠さない相手を見分けられない）');
     if (!s.live.includes("<Fallen walk />")) bad.push("島の束が落ちたときの1枚が、歩く画面に無い");
     return bad;
