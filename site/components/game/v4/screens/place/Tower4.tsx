@@ -26,6 +26,7 @@ import type { Body4, Res4 } from "../../api4";
 import { Stars4 } from "../../ui/state";
 import { PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { Badge4, Mark4 } from "./Marks4";
+import { useSteady4 } from "./steady4";
 import { clock4, towerOf, type Shot4 } from "./fields4";
 import "./tower4.css";
 
@@ -162,6 +163,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
   const shots = play?.shots ?? [];
   const full = !!play && shots.length >= play.total;
   const phase = done ? (snap ? "hold" : "done") : !play ? "deck" : full && !snap ? "finish" : "shoot";
+  const steady = useSteady4(phase);
   if (play) lastShape.current = { size: play.size, x: play.cam.target.x, y: play.cam.target.y };
 
   /* 送って、断られたら知らせで1行（施設の型の `useAct4` と同じ。塔だけの断りを足す） */
@@ -213,8 +215,8 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
     e?.preventDefault();
     if (!play || full || sending.current) return;
     const t = Math.round(game.current());
-    /* 撮った直後は、続けて押しても撮らない（押しまちがいで回を減らさない） */
-    if (shots.length && t < lastT.current + p.look.freezeMs) return;
+    /* 撮った直後は、続けて押しても撮らない（押しまちがいで回を減らさない）。「のぞく」を続けて押した指でも、1枚目を撮らない */
+    if (shots.length ? t < lastT.current + p.look.freezeMs : !steady()) return;
     sending.current = true;
     setPend(true);
     lastT.current = t;
@@ -281,7 +283,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
           )}
         </div>
       </>,
-      <button type="button" className="u4-btn" onClick={() => setDone(null)}>
+      <button type="button" className="u4-btn" onClick={() => steady() && setDone(null)}>
         もう一度ながめる
       </button>,
     );
@@ -379,6 +381,8 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
             className="u4-btn"
             disabled={busy || blind || weather || !p.canPay || p.playsLeft < 1}
             onClick={() => {
+              /* 「もう一度ながめる」と同じ所に出る（続けて押した指で、次の機会とスタミナを使わない） */
+              if (!steady()) return;
               setDone(null);
               void send({ type: "photo.start" });
             }}
