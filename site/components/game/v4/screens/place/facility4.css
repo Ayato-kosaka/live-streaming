@@ -121,7 +121,7 @@
 /* 名前の下に文があるときは、ボタンを下の段に下ろす */
 .pl4-pick[data-two] { flex-wrap: wrap; padding-right: 8px; padding-bottom: 8px; }
 .pl4-pick[data-two] .pl4-pick-t { flex-basis: calc(100% - 78px); }
-.pl4-pick[data-two] .pl4-pick-t > b { white-space: normal; font-size: 16px; line-height: 1.25; }
+.pl4-pick[data-two] .pl4-pick-t > b { white-space: pre-line; font-size: 16px; line-height: 1.25; text-wrap: balance; }
 .pl4-pick[data-two] .pl4-pick-sub { gap: 1px 10px; line-height: 1.4; }
 .pl4-pick[data-two] .pl4-pick-sub > :is(.pl4-away, .pl4-when, .pl4-got, .pl4-got ~ span) { flex: 1 1 100%; }
 .pl4-pick[data-two] .pl4-pick-do { flex: 1 1 100%; }
