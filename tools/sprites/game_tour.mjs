@@ -622,7 +622,7 @@ export const SEL = {
   stove: ".kc4-stove",
   /** 画面が「待っている」と示す札（物語の待ちの残り時間 `story/Steps.tsx`・施設の残り時間 `screens/place/Time4.tsx`） */
   /* 乗り場の旅の残りも同じ字の形（`.st4-left`）なので、物語の待ちは物語の板の中だけを見る。前は旅の残りを「物語の待ち」と読み、
-     止まりの理由が取り違えられていた（長い回 run 51188322880。記録 #411） */
+     止まりの理由が取り違えられていた（長い回 run 51188322880。記録 #407 の追記） */
   waitStory: ".st4-isle .st4-left:not(.is-ready)",
   waitTime: ".tm4[role=progressbar], .st4-road[role=progressbar]:not([aria-valuenow='100'])",
 };
@@ -2669,7 +2669,7 @@ const DAILY_ACT = {
 /**
  * **デイリーで歩いた先の決めるボタンを押してよいか**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。いまの依頼の
  * 施設のボタンだけを押す。前は出ているボタンを何でも押し、道がまだ出ていない遅い回では、いる所の施設に入っていた。料理通りへ行く
- * つもりで乗り場に入り、旅の出発と受け取りを繰り返して「待ちが明けない」で止まった（長い回 run 51188322880。記録 #411）
+ * つもりで乗り場に入り、旅の出発と受け取りを繰り返して「待ちが明けない」で止まった（長い回 run 51188322880。記録 #407 の追記）
  * @param {string} type 歩く先の型（`dailyAim` の `type`）
  * @param {string | null | undefined} act 決めるボタンの字
  * @return {boolean} 押してよいか

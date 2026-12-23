@@ -9,7 +9,7 @@
  * スタミナで断られた店と塔で休みに行く手を外す（`BREAK=tired`）と、その足（「スタミナで断られた」の2つ）だけが落ちる。
  * 帯が指す物語の続きの会話を押す手を外す（`BREAK=leadtalk`）と、その足（「2つ目の街へ旅に出す」の止まり）だけが落ちる。
  * 島民レベルが足りない導入クエストの手順を数えない守りを外す（`BREAK=reach`）と、その足（第6話の待ちの「まだやっていない趣味を1回やる」の止まり）だけが落ちる。
- * デイリーで依頼の施設のボタンだけを押す守りを外す（`BREAK=dailyact`）と、その足（記録 #411 の止まり）だけが落ちる。
+ * デイリーで依頼の施設のボタンだけを押す守りを外す（`BREAK=dailyact`）と、その足（記録 #407 の追記 の止まり）だけが落ちる。
  * 本物の運転（書き出し・ブラウザ）は Actions の `game_tour.yml` の `play` の仕事で回る。
  * あわせて、受入の巡回の場面の選びかた（`SCENES=accept`・名指しの場面・物語を進める場面の順）と、場面を絞った行の表を見る。
  */
@@ -139,7 +139,7 @@ const siteHooks = () =>
 
 {
   /*
-   * 長い回 run 51188322880（6071秒「待ちが明けない」。記録 #411）: 旅の依頼が済んだ乗り場の前で、次の「料理通りで食べる」の道が出る前に
+   * 長い回 run 51188322880（6071秒「待ちが明けない」。記録 #407 の追記）: 旅の依頼が済んだ乗り場の前で、次の「料理通りで食べる」の道が出る前に
    * 目の前の「乗り場から旅に出る」を押した。食べる依頼は乗り場では済まないので、旅の出発・待ち・受け取りを繰り返した
    */
   const hooks = siteHooks();
@@ -170,7 +170,7 @@ const siteHooks = () =>
   const loop = tour.slice(tour.indexOf("async function tutorial(t, goal"), tour.indexOf("t.notes.tutorial = {"));
   const stray = loop.indexOf("if (dailyStray(daily.type,");
   ok(stray > 0 && stray < loop.indexOf('if (daily && s.wait === "残り時間の札")'), "長い回は、残り時間を待つ前に、依頼と違う施設かを見る");
-  ok(/waitStory: "\.st4-isle \.st4-left/.test(tour) && /waitTime: "[^"]*\.st4-road/.test(tour), "乗り場の旅の残りを「物語の待ち」と読まない");
+  ok(tour.includes('waitStory: ".st4-isle .st4-left') && tour.includes('waitTime: ".tm4[role=progressbar], .st4-road'), "乗り場の旅の残りを「物語の待ち」と読まない");
 }
 
 /* ---------------------------------------------------------------- 動いたかの時計（#1852 の第4話「あまいものを拾う」） */

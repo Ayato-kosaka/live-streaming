@@ -50,8 +50,8 @@ env.STATES ||= env.MODE === "long" ? "isle1,at6" : "new,existing,rich";
 env.ASSIST = "0";
 env.STRICT = "1";
 env.OUT ||= "out/game_play";
-/* 1本の上限（秒）。長い回は日をまたぐ分だけ長い */
-env.TUTORIAL_SEC ||= env.MODE === "long" ? "7000" : "2700";
+/* 1本の上限（秒）。長い回は日をまたぐ分だけ長い（2026-12-23 の2本は 5753秒・6557秒。遅い実行機のぶんの余りを足す） */
+env.TUTORIAL_SEC ||= env.MODE === "long" ? "8400" : "2700";
 env.STALL_SEC ||= "40";
 /*
  * 長い回は画面の倍率を1にする。Actions のソフトウェア描画では倍率2だとコマが落ち、1コマで進む時間に上限があるので、主人公が
