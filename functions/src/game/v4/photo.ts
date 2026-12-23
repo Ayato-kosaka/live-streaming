@@ -76,6 +76,7 @@ import {starCap} from "./quality";
 import {beginPaid, canPay, staminaCost} from "./stamina";
 import {rng} from "./seed";
 import {type Life4, type Play4} from "./shape";
+import {type Why4} from "./why4";
 
 /** 1回の機会で撮る回数（V-C06-3） */
 export const SHOTS4 = 3;
@@ -481,6 +482,19 @@ function shotsOf(s: Life4, island: string): Record<string, number> {
 }
 
 /**
+ * 次の撮影の機会が戻る時刻（全部使えるなら null）。
+ * @param {Life4} s 書類
+ * @param {string} island 章の島
+ * @param {number} now いま
+ * @return {number | null} 時刻
+ */
+export function shotsNextAt4(s: Life4, island: string, now: number):
+  number | null {
+  return mapState(shotsOf(s, island), sizeOf("shot"), recoverMs("shot"), now)
+    .nextAt;
+}
+
+/**
  * **撮影を始める**（V-C06-2・V-C07-2・V-D04-3）。終えていない1回があれば、その続き（何も使わない）。
  * 新しい1回は、名所 → 1日に始めた回数（K-63）→ スタミナ → 空いた機会 の順に見て、撮る対象を引き、機会を使い、
  * 最後にスタミナを1度払う（`beginPaid`）。断るときは何も変えない。
@@ -489,7 +503,7 @@ function shotsOf(s: Life4, island: string): Record<string, number> {
  * @param {number} now いま
  * @param {number} seed サーバーの種（対象と通り道を決める。画面に返さない）
  * @param {string} op 操作の番号（1回の番号にする）
- * @return {{play: Play4, resumed: boolean} | {why: string}} 1回か、断る理由
+ * @return {{play: Play4, resumed: boolean} | {why: Why4}} 1回か、断る理由
  */
 export function startPhoto(
   s: Life4,
@@ -497,7 +511,7 @@ export function startPhoto(
   now: number,
   seed: number,
   op: string,
-): {play: Play4; resumed: boolean} | {why: string} {
+): {play: Play4; resumed: boolean} | {why: Why4} {
   if (!s.play?.photo && !builtOf(world).length) return {why: "no-landmark"};
   return beginPaid(s, "photo", "photo", now, () => {
     const lv = photoLevel(s);
@@ -645,13 +659,13 @@ export function photoXp(star: number, first: boolean): number {
  * @param {Life4} s 書類（書き換える）
  * @param {string} island 章の島
  * @param {number} now いま
- * @return {Shot4 | {why: string}} 結果か、断る理由
+ * @return {Shot4 | {why: Why4}} 結果か、断る理由
  */
 export function finishPhoto(
   s: Life4,
   island: string,
   now: number,
-): Shot4 | {why: string} {
+): Shot4 | {why: Why4} {
   const p = s.play?.photo;
   if (!p) return {why: "no-play"};
   if (p.steps.length < SHOTS4) return {why: "not-done"};

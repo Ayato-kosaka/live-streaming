@@ -30,9 +30,11 @@
  * いる章（パンを含む）と、それぞれのいまの手順・待ちの締め切りの時刻・終えた章・出した1行の名前（`tips`）。
  */
 
+import {soonest4} from "../cooldown";
 import {defineOp, type Part4} from "../engine";
 import {
-  TIP_NAMES, isStepId, markTip, settleFoods4, storyView, takeStep,
+  TIP_NAMES, isStepId, markTip, openChapters, settleFoods4, storyView,
+  takeStep, waitUntil,
 } from "../story";
 
 const stepOp = defineOp<{step: string; pick?: string}>({
@@ -69,4 +71,7 @@ export const storyPart: Part4 = {
   ops: [stepOp, tipOp],
   settle: (s, now, world) => settleFoods4(s, world.island, now),
   view: (s) => storyView(s),
+  /* 「少し待つ」手順が終わる時刻 */
+  next: (s, c) => soonest4(openChapters(s).map((ch) => waitUntil(s, ch)),
+    c.now),
 };

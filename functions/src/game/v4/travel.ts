@@ -44,6 +44,7 @@ import {K} from "./k.gen";
 import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
 import {rng, seedOf} from "./seed";
 import {isObj, type Life4, type Trip4} from "./shape";
+import {type Why4} from "./why4";
 
 /* ======================================================= 乗り物と都市 */
 
@@ -330,7 +331,7 @@ export type Dispatched = {
  * @param {number} slots 旅枠の数
  * @param {number} seed この取引の乱数のもと（新しい都市の山札の種にする）
  * @param {number} now いま
- * @return {Dispatched | {why: string}} 結果
+ * @return {Dispatched | {why: Why4}} 結果
  */
 export function dispatchTrip(
   s: Life4,
@@ -339,7 +340,7 @@ export function dispatchTrip(
   slots: number,
   seed: number,
   now: number,
-): Dispatched | {why: string} {
+): Dispatched | {why: Why4} {
   const i = CITIES4.findIndex((c) => c.id === cityId);
   const city = CITIES4[i];
   if (!city) return {why: "bad-request"};
@@ -411,14 +412,14 @@ export type Received = {
  * @param {string} slot 旅枠
  * @param {string} island 章の島（持ち物の置き場。U-06）
  * @param {number} now いま
- * @return {Received | {why: string}} 結果
+ * @return {Received | {why: Why4}} 結果
  */
 export function receiveTrip(
   s: Life4,
   slot: string,
   island: string,
   now: number,
-): Received | {why: string} {
+): Received | {why: Why4} {
   const trips = isObj(s.trips) ? s.trips : {};
   const t = trips[slot];
   if (!isObj(t)) return {why: "no-trip"};

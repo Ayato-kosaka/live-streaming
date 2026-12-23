@@ -55,6 +55,7 @@ import {
   meterUse,
   recoverMs,
   slotWait,
+  soonest4,
   type CareKind,
 } from "./cooldown";
 import {
@@ -64,6 +65,7 @@ import {K} from "./k.gen";
 import {gainHobbyXp, hobbyLevel4} from "./mastery";
 import {parseDishKey} from "./quality";
 import {type Life4, type PetState4} from "./shape";
+import {type Why4} from "./why4";
 
 const H = 3_600_000;
 
@@ -292,10 +294,10 @@ export function petsOnStory(s: Life4): string[] {
  * **迎える**（V-C09-1・V-C09-2）: コインを払い、その子の物語を始める（連れて帰るのは物語の最後。`bringPet4`）。
  * @param {Life4} s 書類（書き換える）
  * @param {string} id ペット
- * @return {Adopted4 | {why: string}} 結果か、断った理由
+ * @return {Adopted4 | {why: Why4}} 結果か、断った理由
  */
 export function adopt4(s: Life4, id: string):
-  Adopted4 | {why: string} {
+  Adopted4 | {why: Why4} {
   if (!isPet(id)) return {why: "bad-request"};
   const pets = Array.isArray(s.pets) ? s.pets : [];
   const story = storyId4("pet", id);
@@ -406,10 +408,10 @@ function grow(
  * @param {string} id ペット
  * @param {CareKind} kind 世話
  * @param {number} now いま
- * @return {Cared4 | {why: string}} 結果か、断った理由
+ * @return {Cared4 | {why: Why4}} 結果か、断った理由
  */
 export function care4(s: Life4, id: string, kind: CareKind, now: number):
-  Cared4 | {why: string} {
+  Cared4 | {why: Why4} {
   if (!hasPet(s, id)) return {why: "no-pet"};
   if (!isTimedCare(kind)) return {why: "bad-request"};
   const last = s.petState?.[id]?.care?.[kind];
@@ -439,7 +441,7 @@ export type Fed4 = Cared4 & {key: string; full: number};
  * @param {string} key 皿の鍵（`d:<料理>:<星>`）
  * @param {string} island 章の島（持ち物の部品の形をそろえる引数）
  * @param {number} now いま
- * @return {Fed4 | {why: string}} 結果か、断った理由
+ * @return {Fed4 | {why: Why4}} 結果か、断った理由
  */
 export function feed4(
   s: Life4,
@@ -447,7 +449,7 @@ export function feed4(
   key: string,
   island: string,
   now: number,
-): Fed4 | {why: string} {
+): Fed4 | {why: Why4} {
   if (!hasPet(s, id)) return {why: "no-pet"};
   const d = parseDishKey(key);
   const r = d ? recipe4(d.dish) : null;
@@ -527,6 +529,32 @@ export function feedable(s: Life4, key: string): boolean {
   const d = parseDishKey(key);
   const r = d ? recipe4(d.dish) : null;
   return !!d && !!r && r.pet && s.dex?.[`d:${d.dish}`] !== undefined;
+}
+
+/**
+ * ペットの欄が次に替わる時刻: 元気が1つ戻る・世話がまたできる・満腹度が1つ減る（機嫌の線も1皿ぶんの空きも、
+ * 満腹度の1つの替わり目で変わる）。
+ * @param {Life4} s 書類
+ * @param {number} now いま
+ * @return {number | null} 時刻（待っているものが無ければ null）
+ */
+export function petsNextAt4(s: Life4, now: number): number | null {
+  if (!s.hobbies?.pet) return null;
+  const perPoint = H / K["K-72"].lossPerHour;
+  const ids = (Array.isArray(s.pets) ? s.pets : []).filter((id) => isPet(id));
+  return soonest4(ids.flatMap((id) => {
+    const p = s.petState?.[id];
+    const full = fullNow(p, now);
+    /* ちょうどの整数を下回った次の1ミリ秒で、切り捨てた数が1つ減る */
+    const less = full > 0 ?
+      Math.floor(now + (full - Math.floor(full)) * perPoint) + 1 : null;
+    return [
+      meterNextAt({v: p?.energy, at: p?.energyAt}, energyRule(), now),
+      less,
+      ...TIMED_CARES4.map((kind) =>
+        now + slotWait(p?.care?.[kind], recoverMs("care", kind), now)),
+    ];
+  }), now);
 }
 
 /**

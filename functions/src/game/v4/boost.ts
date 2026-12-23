@@ -37,6 +37,7 @@ import {type Ctx4, type Json, type Put4, type Read4, type Row4} from "./engine";
 import {K} from "./k.gen";
 import {isObj, type Life4} from "./shape";
 import {boostEdit, lanesOf} from "./studio";
+import {type Why4} from "./why4";
 
 /* ======================================================= 対象 */
 
@@ -110,13 +111,13 @@ function soonestEdit(s: Life4, now: number): number | null {
  * @param {Life4} s 書類
  * @param {BoostAim} aim 対象
  * @param {number} now いま
- * @return {number | {why: string}} 残りか、断る理由
+ * @return {number | {why: Why4}} 残りか、断る理由
  */
 export function restOf(
   s: Life4,
   aim: BoostAim,
   now: number,
-): number | {why: string} {
+): number | {why: Why4} {
   if (aim.target === "edit") {
     const rest = soonestEdit(s, now);
     return rest === null ? {why: "no-target"} : rest;

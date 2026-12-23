@@ -291,6 +291,7 @@ function samplePart(env) {
   });
   return {
     name: "sample",
+    next: en.NEVER4,
     ops: [start, step, end],
     /* 時間の限りのある段: 出してから10秒 */
     settle: (s, now) => pl.settlePlay(s, "cook", now, (_plan, _i, at) => at + 10_000),

@@ -20,11 +20,14 @@
  * 画面に返す欄 `edit`（`studio.ts` の `editView`）。
  */
 
+import {soonest4} from "../cooldown";
+import {dayEnd4} from "../day";
 import {defineOp, type Part4} from "../engine";
 import {K} from "../k.gen";
 import {
   addEdit,
   backEdit,
+  busyLanes,
   editView,
   isMediaKey4,
   lanesOf,
@@ -97,4 +100,7 @@ export const studioPart: Part4 = {
   ops: [addOp, backOp, takeOp],
   settle: (s, now, world) => settleEdit(s, lanesOf(world), now),
   view: (s, c) => editView(s, c.world, c.now),
+  /* 次に仕上がる1本・日の切れ目（付箋の特典の、今日の数） */
+  next: (s, c) => soonest4([...busyLanes(s.edit).map(([, l]) => l.endsAt),
+    dayEnd4(c.now)], c.now),
 };

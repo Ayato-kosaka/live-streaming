@@ -38,12 +38,13 @@ import {WEAR_DEFAULT} from "../rules.gen";
 import {bagView4} from "./bagview";
 import {level4} from "./catalog";
 import {giveStarter} from "./cook";
-import {staminaMax} from "./cooldown";
+import {soonest4, staminaMax} from "./cooldown";
 import {tallyOf4, type Tally4} from "./coop";
 import {dailyHit, ensureDaily} from "./daily";
 import {day4} from "./day";
 import {hobbyLadder4, hobbyXp4} from "./hobbyview";
 import {K} from "./k.gen";
+import {placesView4} from "./places4";
 import {
   pinStamina,
   staminaGuard,
@@ -78,6 +79,7 @@ import {
   type Hobby4,
   type Life4,
 } from "./shape";
+import {type Op4, type Why4} from "./why4";
 
 /** 本文・結果の形 */
 export type Json = Record<string, unknown>;
@@ -153,12 +155,12 @@ export type Done4 =
    * 断っても書くもの（`puts`）は、人の書類を変えない片付けだけ（期限の過ぎた出品を売り台から
    * 下げる。G-44）。書いた回は、口が同じ操作を1度だけやり直す（`serve.ts`）
    */
-  | {ok: false; why: string; puts?: Put4[]};
+  | {ok: false; why: Why4; puts?: Put4[]};
 
 /** 操作の部品の1つ（`B` は形を見たあとの本文） */
 export type OpDef4<B> = {
-  /** 操作の名前（`type`） */
-  type: string;
+  /** 操作の名前（`type`。`why4.ts` の `OPS4` に、返しうる理由といっしょに書く） */
+  type: Op4;
   /** 本文の形だけを見る。違えば null（**何も書かず、1日の枠も使わない**。G-95） */
   parse(body: Json): B | null;
   /** 切り替えの前の試しの書類でだけ受ける */
@@ -186,7 +188,7 @@ export type OpDef4<B> = {
 
 /** 並びに入れる形（本文の型を消したもの） */
 export type AnyOp4 = {
-  type: string;
+  type: Op4;
   parse(body: Json): unknown;
   trialOnly?: boolean;
   hobby?: Hobby4;
@@ -204,6 +206,9 @@ export type AnyOp4 = {
 export function defineOp<B>(d: OpDef4<B>): AnyOp4 {
   return d as unknown as AnyOp4;
 }
+
+/** 時間がたっただけでは、画面に返す欄が変わらない部品（`Part4.next` に書く） */
+export const NEVER4 = "never";
 
 /** 段ごとの部品（操作の束と、取引の頭の片付けと、画面に足す欄） */
 export type Part4 = {
@@ -223,6 +228,16 @@ export type Part4 = {
   beforeOp?: (s: Life4, type: string, now: number) => void;
   /** 画面に返す形に足す欄（鍵は部品の名前） */
   view?: (s: Life4, c: Ctx4) => unknown;
+  /**
+   * この部品が画面に返す欄のうち、**次に中身が替わる時刻**（いま待っているものが無ければ null。時間では
+   * 替わらない部品は `NEVER4`）。画面はこの時刻にくらしを読み直す（`view4` の `nextAt`）。
+   *
+   * **省けない。** 前は画面が、スタミナ・採集・日の切れ目だけを自分で数えていて、ペットの元気・市場の期限・
+   * 編集の仕上がりは、開いたままだと古い値で止まった（2026-12-23 の総点検）。時間で替わる欄を足した人が、
+   * ここで気づけるように型で求める。
+   * 画面が手元の時計だけで描けるもの（鍋の合図・残り時間の字・短縮に要るジュエルの数）は数えない
+   */
+  next: ((s: Life4, c: Ctx4) => number | null) | typeof NEVER4;
   /**
    * 画面に返す形のために、取引のあとで読む書類（取引の外。段12。市場の売り台と自分の出品）。
    * 読んだものは `view` の `c.side` に入る
@@ -763,6 +778,18 @@ export function act4(
 /* ======================================================= 画面に返す形 */
 
 /**
+ * 画面に返す形の中身が、次に替わる時刻（スタミナの次の1つと、部品ごとの `next` のいちばん早いもの）。
+ * @param {Life4} s 書類
+ * @param {Ctx4} c 文脈
+ * @param {Reg4} reg 並び
+ * @return {number | null} 時刻（待っているものが無ければ null）
+ */
+function nextAt4(s: Life4, c: Ctx4, reg: Reg4): number | null {
+  return soonest4([staminaView(s, c.now).nextAt, ...reg.parts.map((p) =>
+    p.next === NEVER4 ? null : p.next(s, c))], c.now);
+}
+
+/**
  * **画面に返す形。** 種・操作の控え・デイリーに控えた操作の番号は返さない。
  * @param {Life4} s 書類
  * @param {Ctx4} c 文脈
@@ -791,6 +818,8 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
       nextCoins: levelCoins(lv + 1),
     },
     next: nextUnlock(s),
+    /* 施設が使えるか（画面は自分で判定しない。`places4.ts`） */
+    places: placesView4(s),
     /*
      * 島民レベルの画面の表（レベル1から現在の5つ先まで。VU-25・VU-27）。画面は式を組み直さない
      */
@@ -836,5 +865,6 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
   for (const part of reg.parts) {
     if (part.view) out[part.name] = part.view(s, c);
   }
+  out.nextAt = nextAt4(s, c, reg);
   return out;
 }

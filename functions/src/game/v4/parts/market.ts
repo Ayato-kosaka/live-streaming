@@ -26,6 +26,7 @@
  */
 
 import {addItem4, bagEntries4, takeItem4} from "../bag";
+import {soonest4} from "../cooldown";
 import {defineOp, type Ctx4, type Put4, type Read4, type Part4}
   from "../engine";
 import {
@@ -306,4 +307,10 @@ export const marketPart: Part4 = {
     ownRead("own", c.uid),
   ],
   view: (s, c) => marketView4(s, c),
+  /*
+   * 期限の切れる出品（自分の分と、売り台）。売れたかどうかは、ほかの人の操作で決まるので時刻では分からない
+   */
+  next: (_s, c) => soonest4([...ownListings4(c.side?.own),
+    ...listingsOf4(c.side?.board, c.world.island)]
+    .map((l) => (l.status === "open" ? l.expiresAt : null)), c.now),
 };

@@ -28,6 +28,7 @@
 import {bumpDay, todayCount} from "./day";
 import {K} from "./k.gen";
 import {type Life4, type Play4} from "./shape";
+import {type Why4} from "./why4";
 
 /** ミニゲームを持つ趣味（`play` の鍵） */
 export type PlayHobby = "cook" | "gourmet" | "photo";
@@ -128,14 +129,14 @@ export function playsLeft(s: Life4, now: number): number {
  * @param {PlaySlot} slot 置き場
  * @param {number} now いま
  * @param {Function} make 新しい1回の中身を作る（材料などを使う）。断るなら理由の字
- * @return {{play: Play4, resumed: boolean} | {why: string}} 1回か、断る理由
+ * @return {{play: Play4, resumed: boolean} | {why: Why4}} 1回か、断る理由
  */
 export function beginPlay(
   s: Life4,
   slot: PlaySlot,
   now: number,
-  make: () => Fresh | {why: string},
-): {play: Play4; resumed: boolean} | {why: string} {
+  make: () => Fresh | {why: Why4},
+): {play: Play4; resumed: boolean} | {why: Why4} {
   const cur = playAt(s, slot);
   if (cur) return {play: cur, resumed: true};
   if (playsLeft(s, now) <= 0) return {why: "quota"};

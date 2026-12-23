@@ -26,7 +26,7 @@ import {WEAR_RANGE} from "../../rules.gen";
 import {bookView4, canWear4, holdArt4, petShown4} from "../bookview";
 import {bookKind4} from "../book";
 import {isPet} from "../catalog";
-import {defineOp, type Part4} from "../engine";
+import {NEVER4, defineOp, type Part4} from "../engine";
 
 /** 着せ替えの本文（位置と大きさは送ったときだけ変える） */
 type WearBody = {
@@ -87,4 +87,6 @@ export const bookPart: Part4 = {
   name: "book",
   ops: [wearOp],
   view: (s) => bookView4(s),
+  /* 図鑑と着せ替えは、操作だけで替わる */
+  next: NEVER4,
 };

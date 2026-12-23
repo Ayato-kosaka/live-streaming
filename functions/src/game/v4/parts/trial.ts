@@ -16,7 +16,7 @@
  */
 
 import {EV_TO_KIND, ensureDaily} from "../daily";
-import {defineOp, fresh4, type Part4} from "../engine";
+import {NEVER4, defineOp, fresh4, type Part4} from "../engine";
 import {PLAY_EV, condOf, introSteps} from "../level";
 import {HOBBIES4, type Hobby4, type Life4} from "../shape";
 
@@ -112,4 +112,6 @@ export const trialPart: Part4 = {
   name: "trial",
   ops: [eventOp, xpOp, resetOp],
   view: (_s, c) => c.place === "trial" ? {events: trialEvents()} : null,
+  /* 試しの行動の一覧だけを返す */
+  next: NEVER4,
 };

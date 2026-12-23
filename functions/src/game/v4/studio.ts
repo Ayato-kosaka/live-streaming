@@ -38,6 +38,7 @@ import {type World4} from "./level";
 import {editReward4, mediaPrice, parseMediaKey} from "./shop";
 import {isStar} from "./quality";
 import {isObj, type ItemKey4, type Life4} from "./shape";
+import {type Why4} from "./why4";
 
 /** 枠1つの処理中（品の鍵・始めた時刻・終わる時刻だけ） */
 export type Lane4 = {key: ItemKey4; startedAt: number; endsAt: number};
@@ -138,7 +139,7 @@ function editOf(s: Life4): Edit4 {
  * @param {Edit4} e 編集所
  * @return {Array<[string, Lane4]>} 枠の id と処理中
  */
-function busyLanes(e: Edit4): [string, Lane4][] {
+export function busyLanes(e: Edit4): [string, Lane4][] {
   return Object.entries(e.lanes)
     .filter(([, l]) => isObj(l) && typeof l.endsAt === "number")
     .sort((a, b) => a[1].endsAt - b[1].endsAt ||
@@ -318,14 +319,14 @@ function used(e: Edit4): number {
  * @param {Array<[string, number]>} items 素材の鍵と数（並びの順に入れる）
  * @param {number} lanes 枠の数
  * @param {number} now いま
- * @return {{n: number} | {why: string}} 入れた数か、断る理由
+ * @return {{n: number} | {why: Why4}} 入れた数か、断る理由
  */
 export function addEdit(
   s: Life4,
   items: readonly [string, number][],
   lanes: number,
   now: number,
-): {n: number} | {why: string} {
+): {n: number} | {why: Why4} {
   const need: Record<string, number> = {};
   for (const [key, n] of items) {
     if (!isMediaKey4(key) || !parseMediaKey(key)) return {why: "bad-request"};
@@ -354,14 +355,14 @@ export function addEdit(
  * @param {string} key 素材の鍵
  * @param {number} n 数
  * @param {number} now いま
- * @return {{n: number} | {why: string}} 戻した数か、断る理由
+ * @return {{n: number} | {why: Why4}} 戻した数か、断る理由
  */
 export function backEdit(
   s: Life4,
   key: string,
   n: number,
   now: number,
-): {n: number} | {why: string} {
+): {n: number} | {why: Why4} {
   const e = editOf(s);
   const at: number[] = [];
   for (let i = e.queue.length - 1; i >= 0 && at.length < n; i--) {
@@ -384,9 +385,9 @@ export type Taken4 = {
 /**
  * **まとめて受け取る**（V-B08-6・V-B08-7）。できた分を全部コインに換える。無ければ `no-done`。
  * @param {Life4} s 書類（書き換える）
- * @return {Taken4 | {why: string}} 受け取った分か、断る理由
+ * @return {Taken4 | {why: Why4}} 受け取った分か、断る理由
  */
-export function takeEdit(s: Life4): Taken4 | {why: string} {
+export function takeEdit(s: Life4): Taken4 | {why: Why4} {
   const e = editOf(s);
   if (!e.done.length) return {why: "no-done"};
   const by = new Map<string, {n: number; coins: number}>();

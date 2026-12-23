@@ -252,6 +252,7 @@ function samplePart(env) {
   });
   return {
     name: "sample",
+    next: en.NEVER4,
     ops: [start("paid.dine", "gourmet", "dine"), start("paid.photo", "photo", "photo"),
       end("paid.dineEnd", "gourmet"), end("paid.photoEnd", "photo"),
       drain("bad.drain", null, 5), drain("bad.wrong", "dine", 5), buy, rest, eat],

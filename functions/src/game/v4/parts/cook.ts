@@ -48,6 +48,7 @@ import {
   cookXp,
   dishMs,
   dishValue,
+  doneAtOf,
   doneOf,
   failedOf,
   foodValue,
@@ -67,7 +68,8 @@ import {
   STOVES_MAX,
   type CookPlan,
 } from "../cook";
-import {day4} from "../day";
+import {soonest4} from "../cooldown";
+import {day4, dayEnd4} from "../day";
 import {learnCook4} from "../level";
 import {itemStarted4, startItem4, storyId4} from "../items";
 import {defineOp, type Ctx4, type Part4} from "../engine";
@@ -643,4 +645,13 @@ export const cookPart: Part4 = {
   ops: [startOp, showOp, stepOp, endOp, buyOp, eatOp, sellOp],
   settle: settleStoves,
   view: (s, c) => cookView(s, c),
+  /*
+   * 押し終えた1品ができあがる時刻と、日の切れ目（売店で売った額）。鍋の合図は、画面が手元の時計で数える
+   * （`clock` と `next` を渡してある）
+   */
+  next: (s, c) => soonest4([...Object.keys(stoveRow(s.play?.cook))
+    .map((no) => {
+      const x = cur(s, Number(no));
+      return x ? doneAtOf(x.p, x.plan, c.now) : null;
+    }), dayEnd4(c.now)], c.now),
 };

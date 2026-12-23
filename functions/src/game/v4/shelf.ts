@@ -53,6 +53,7 @@ import {builtOf, landmarks4} from "./photo";
 import {QUIZ_DISHES4, type QuizDish4} from "./quiz.gen";
 import {type Life4} from "./shape";
 import {cityLevel, cityOwned4} from "./travel";
+import {type Why4} from "./why4";
 
 /* ======================================================= 値段（K-33） */
 
@@ -319,10 +320,10 @@ export type Bought4 = {kind: "trip" | "dish"; id: string; coins: number;
  * @param {"trip" | "dish"} kind 棚
  * @param {string} id 中身
  * @param {number} price コイン
- * @return {Bought4 | {why: string}} 結果か、断る理由
+ * @return {Bought4 | {why: Why4}} 結果か、断る理由
  */
 function buy(s: Life4, kind: "trip" | "dish", id: string, price: number):
-  Bought4 | {why: string} {
+  Bought4 | {why: Why4} {
   const coins = Number(s.coins) || 0;
   if (coins < price) return {why: "coins"};
   const story = storyId4(kind, id);
@@ -335,9 +336,9 @@ function buy(s: Life4, kind: "trip" | "dish", id: string, price: number):
  * **行き先を買う**（V-C02-2）。棚に無い（習熟度が足りない・持っている・物語のあいだ）なら断る。
  * @param {Life4} s 書類（書き換える）
  * @param {string} id 都市
- * @return {Bought4 | {why: string}} 結果か、断る理由
+ * @return {Bought4 | {why: Why4}} 結果か、断る理由
  */
-export function buyTrip4(s: Life4, id: string): Bought4 | {why: string} {
+export function buyTrip4(s: Life4, id: string): Bought4 | {why: Why4} {
   const i = CITIES4.findIndex((c) => c.id === id);
   if (i < 0) return {why: "bad-request"};
   if (cityOwned4(s, id) || itemStarted4(s, storyId4("trip", id))) {
@@ -352,9 +353,9 @@ export function buyTrip4(s: Life4, id: string): Bought4 | {why: string} {
  * **料理を買う**（V-C04-7）。棚に無い（習熟度が足りない・持っている・物語のあいだ）なら断る。
  * @param {Life4} s 書類（書き換える）
  * @param {string} id 料理
- * @return {Bought4 | {why: string}} 結果か、断る理由
+ * @return {Bought4 | {why: Why4}} 結果か、断る理由
  */
-export function buyDish4(s: Life4, id: string): Bought4 | {why: string} {
+export function buyDish4(s: Life4, id: string): Bought4 | {why: Why4} {
   if (!RARITY4[id] || !QUIZ_DISHES4.some((d) => d.id === id)) {
     return {why: "bad-request"};
   }
@@ -373,10 +374,10 @@ export type Unveiled4 = {landmark: string; story: string};
  * @param {Life4} s 書類（書き換える）
  * @param {World4} world 島の様子
  * @param {string} id 名所の予定地の id
- * @return {Unveiled4 | {why: string}} 結果か、断る理由
+ * @return {Unveiled4 | {why: Why4}} 結果か、断る理由
  */
 export function unveil4(s: Life4, world: World4, id: string):
-  Unveiled4 | {why: string} {
+  Unveiled4 | {why: Why4} {
   if (!builtOf(world).some((m) => m.plot.id === id)) return {why: "not-built"};
   const story = storyId4("landmark", id);
   if (!startItem4(s, story)) return {why: "owned"};

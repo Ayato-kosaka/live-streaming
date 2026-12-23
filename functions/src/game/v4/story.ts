@@ -85,6 +85,7 @@ import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
 import {bringPet4} from "./pet";
 import {HOBBIES4, type Life4} from "./shape";
 import {foodCity4, type Where4} from "./shelf";
+import {type Why4} from "./why4";
 
 /* ======================================================= 章の骨組み */
 
@@ -790,7 +791,7 @@ export type Stepped4 = {
  * @param {string | undefined} pick 3択の問いで選んだもの
  * @param {string} island 章の島（袋を読む）
  * @param {number} now いま（サーバーの時計）
- * @return {Stepped4 | {why: string}} 結果か、断る理由
+ * @return {Stepped4 | {why: Why4}} 結果か、断る理由
  */
 export function takeStep(
   s: Life4,
@@ -798,7 +799,7 @@ export function takeStep(
   pick: string | undefined,
   island: string,
   now: number,
-): Stepped4 | {why: string} {
+): Stepped4 | {why: Why4} {
   if (!isStepId(step)) return {why: "bad-request"};
   const ch = openChapters(s).find((x) => stepNow(s, x) === step);
   if (!ch) return {why: "not-now"};
@@ -922,13 +923,13 @@ export type Tipped4 = {
  * @param {Life4} s 書類（書き換える）
  * @param {string} name 名前
  * @param {number} now いま（サーバーの時計）
- * @return {Tipped4 | {why: string}} 結果か、断る理由
+ * @return {Tipped4 | {why: Why4}} 結果か、断る理由
  */
 export function markTip(
   s: Life4,
   name: string,
   now: number,
-): Tipped4 | {why: string} {
+): Tipped4 | {why: Why4} {
   if (!TIP_NAMES.includes(name)) return {why: "bad-request"};
   const key = tipKey(name);
   const at = timeOf(s, key);

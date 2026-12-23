@@ -15,8 +15,9 @@
  * 出ていないポイントの場所は返さない（戻ってから出す）。
  */
 
+import {soonest4} from "../cooldown";
 import {defineOp, type Part4} from "../engine";
-import {gatherView, parsePoint, takePoint} from "../gather";
+import {gatherView, parsePoint, pointsOf, takePoint} from "../gather";
 
 const gatherOp = defineOp<{point: string}>({
   type: "gather",
@@ -35,4 +36,7 @@ export const gatherPart: Part4 = {
   name: "gather",
   ops: [gatherOp],
   view: (s, c) => gatherView(s, c.world.island, c.uid, c.now),
+  /* 次に戻るポイント */
+  next: (s, c) => soonest4(pointsOf(s, c.world.island, c.uid, c.now)
+    .map((x) => (x.wait > 0 ? c.now + x.wait : null)), c.now),
 };
