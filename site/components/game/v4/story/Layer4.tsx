@@ -88,7 +88,7 @@ import {
 } from "./aim";
 import { foodName4 } from "../screens/place/look4";
 import { cookOf4 } from "../screens/place/useStoves4";
-import { boardStepOf, eatFull, FULL_HINT, gatherLead, landmarkWait, LANDMARK_WAIT, LANDMARK_WAIT_BAND, leadBand, leadHint, ledStory, needFoods, petLead, pointDist, reachable, shortNow, TRIP_HINT, tripAim, tripBand, tripLead, VEIL_HINT, veilAim, veilBand, veilLead, wantOff } from "./now";
+import { boardStepOf, eatFull, FULL_HINT, gatherLead, landmarkWait, LANDMARK_WAIT, LANDMARK_WAIT_BAND, leadBand, leadHint, ledStory, needFoods, petLead, pointDist, reachable, shortNow, TRIP_HINT, tripAim, tripBack, tripBand, tripLead, VEIL_HINT, veilAim, veilBand, veilLead, wantOff } from "./now";
 import { petHouseOf, towerOf } from "../screens/place/fields4";
 import "./story4.css";
 import Tips4 from "./Tips4";
@@ -96,7 +96,7 @@ import { followChoices, writeFollow, type FollowChoice } from "./follow";
 import { ANYWHERE, hintOf } from "./hint";
 import { redraws4, yields4 } from "../host4";
 import { storyLabel } from "./items";
-import MomentCard from "./Moment4";
+import MomentCard, { MomentChip } from "./Moment4";
 import { useMoments, type Shown4 } from "./useMoments";
 
 /** 開いている板 */
@@ -220,8 +220,10 @@ export default function Layer4(host: StoryHostFace4) {
 
   const near = mode === "near";
   /** 板は、近景で、島の板が閉じていて、物語の欄が読めているときだけ出す（ログインしていない人のあいさつは物語の欄なし） */
+  /** 案内鳥の1行が出ているか（小さい写真と重ねない） */
+  const [tipOn, setTipOn] = useState(false);
   /* 手順を1つ済ませた直後は、その行動の思い出を先に出す（次の会話・次の手順の板は、閉じたあとに出る。VS-4-1） */
-  const [moment, momentDone] = useMoments(story, near, board);
+  const { card: moment, chip, done: momentDone } = useMoments(story, near, board, tipOn, panel !== null || !!host.covered);
   const shown: Panel | null = moment
     ? { kind: "moment", now: moment }
     : (story || panel?.kind === "greet") && near && board === null
@@ -849,7 +851,7 @@ export default function Layer4(host: StoryHostFace4) {
   /* ------------------------------------------------------------ 描く */
 
   /* 初めて起きたときの1行（VS-26）は、前の view と比べて起きたことを拾うので、物語の欄が無いときも描き続ける */
-  const tips = <Tips4 {...host} talking={shown !== null} />;
+  const tips = <Tips4 {...host} talking={shown !== null} quiet={chip !== null} onShown={setTipOn} />;
   const bird = flying ? <img className="st4-fly" src="/tip/bird-fly.webp" alt="" width={120} height={120} aria-hidden="true" /> : null;
   if (!story && !shown) return (
     <>
@@ -866,7 +868,7 @@ export default function Layer4(host: StoryHostFace4) {
   /* 帯の題と補足（どの物語の・どこで・いくつ。VU-66） */
   const bandSt = story ? bandStep(story) : null;
   const cityName = (id: string) => view?.travel?.cities.find((c) => c.id === id)?.name ?? null;
-  const hintOpt = { name: (f: string) => foodName4(f, names), now: Date.now(), done: story?.done, city: cityName };
+  const hintOpt = { name: (f: string) => foodName4(f, names), now: Date.now(), done: story?.done, city: cityName, back: tripBack(view?.travel ?? null, Date.now()) };
   /* 帯（一覧の行）を押せば始まる手順: 補足が「ここを押すと」と言っているものだけ（`aim.ts` の `bandStarts`）。画面を開く・品の数を
      言う補足の手順は、押すと補足の全文を出す（今までどおり。補足が1行で切れていても読める） */
   const startsHere = (st: StepNow) => bandStarts(st) && (hintOf(st, hintOpt) ?? "").includes(ANYWHERE);
@@ -888,7 +890,7 @@ export default function Layer4(host: StoryHostFace4) {
                 ? { text: actOf(pet) ?? "", hint: hintOf(pet, hintOpt) }
                 : story.lack
                   ? /* 物が無くて先にすることを指しているあいだは、足りないものを先に言う（VU-67） */
-                    { text: actOf(story.lack.st) ?? "", hint: `${story.lack.why}。${hintOf(story.lack.st, hintOpt) ?? ""}` }
+                    { text: actOf(story.lack.st) ?? "", hint: [story.lack.why, hintOf(story.lack.st, hintOpt)].filter(Boolean).join("。") }
                   : null;
   const band: (Band & { wait?: boolean; one?: boolean }) | null = !band0 ? null : sub ? { text: sub.text, n: sub.n ?? null, wait: sub.wait, one: sub.one } : band0;
   const plain = band !== null && band === band0;
@@ -906,7 +908,7 @@ export default function Layer4(host: StoryHostFace4) {
   const hintOfChoice = (c: FollowChoice) => {
     if (sub && c.id === subbed) return sub.hint;
     const st = story?.open.find((x) => x.chapter === c.id);
-    return st ? hintOf(st, { name: (f) => foodName4(f, names), now: Date.now(), done: story?.done, city: cityName }) : null;
+    return st ? hintOf(st, hintOpt) : null;
   };
   const bandKeyNow = bandSt ? `${bandSt.chapter}|${bandSt.step}|${band?.text ?? ""}` : "";
 
@@ -914,6 +916,7 @@ export default function Layer4(host: StoryHostFace4) {
     <>
       {tips}
       {bird}
+      {chip ? <MomentChip key={chip.key} shown={chip} /> : null}
       {band ? (
         <button
           type="button"
@@ -1155,7 +1158,7 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
         case "reward":
           body = (
             <>
-              {s.kind === "own" && s.lead ? <Say line={s.lead} /> : null}
+              {s.lead ? <Say line={s.lead} /> : null}
               {s.kind === "own" && hint(st) ? <p className="st4-need">{hint(st)}</p> : null}
               <button type="button" className="lv4-btn is-gold st4-go" disabled={busy} onClick={done}>{s.act}</button>
             </>

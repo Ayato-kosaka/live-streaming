@@ -10,7 +10,7 @@
  * - 起きたかは `tips.ts` の `tipsBetween`（口の答えの前と今を比べる）と `wearOpenTip`（開いている板が着せ替え `"wear"` で、
  *   口の答えの `card` が true）。出したことのある名前（`view.story.tips`）は出さない
  * - **1人1回。** 出したら `{type: "story.tip", tip}` を1回送る（口が `story.done` に覚え、端末を替えても2回出さない）
- * - 読み飛ばせる: タップか8秒で消える。説明の板は開かない。同時に2つ起きたら、1つずつ順に出す
+ * - 読み飛ばせる: タップか4秒で消える。説明の板は開かない。同時に2つ起きたら、1つずつ順に出す
  * - 出すのは近景（`mode === "near"`）で、会話の板が開いていないとき（`talking`）、かつ全画面（島民レベル・デイリー依頼・
  *   趣味・施設）を開いていないとき（`tips.ts` の `tipShowsOver`。1行が全画面の見出しに重なるため）。全画面のあいだに
  *   起きた1行は並べたまま待ち、閉じてから出す。世界を残す板（持ち物・着せ替え・行き方）はページの上に出るので、1行も
@@ -30,15 +30,19 @@ import { TIPS } from "./script";
 import { tipShowsOver, tipsBetween, wearOpenTip, type TipView } from "./tips";
 import "./story4.css";
 
-/** 1行が出ている長さ（ミリ秒。タップでも消える） */
-const SHOW_MS = 8000;
+/** 1行が出ている長さ（ミリ秒。タップでも消える）。1行を読み切れて、次の動きのじゃまをしない長さ */
+const SHOW_MS = 4000;
 
 type Props = StoryHost4 & {
   /** 物語の会話の板（思い出の場面を含む）が開いているか */
   talking?: boolean;
+  /** 小さい写真（`Moment4.tsx` の `MomentChip`）が出ているか。出ているあいだは次の1行を始めない（同じ場所に2枚重ねない） */
+  quiet?: boolean;
+  /** 1行が出た・消えた（小さい写真は、1行が消えるまで待つ） */
+  onShown?: (on: boolean) => void;
 };
 
-export default function Tips4({ view, mode, board, send, talking = false }: Props) {
+export default function Tips4({ view, mode, board, send, talking = false, quiet = false, onShown }: Props) {
   /** 前の口の答え（比べる相手） */
   const prev = useRef<TipView | null>(null);
   /** この画面で並べた名前（同じ1行を2度並べない） */
@@ -49,6 +53,8 @@ export default function Tips4({ view, mode, board, send, talking = false }: Prop
   sendRef.current = send;
   const [queue, setQueue] = useState<string[]>([]);
   const [shown, setShown] = useState<string | null>(null);
+  const onShownRef = useRef(onShown);
+  onShownRef.current = onShown;
 
   /* 口の答えが替わったら、起きたことを並べる */
   useEffect(() => {
@@ -71,18 +77,24 @@ export default function Tips4({ view, mode, board, send, talking = false }: Prop
 
   /* 出せるときに、並びの頭を1つ出す（ほかの端末で出したものは、出さずに捨てる） */
   useEffect(() => {
-    if (shown !== null || !can || queue.length === 0) return;
+    if (shown !== null || !can || quiet || queue.length === 0) return;
     const [head, ...rest] = queue;
     setQueue(rest);
     if (view?.story?.tips?.includes(head) || !TIPS[head]) return;
     setShown(head);
+    /* 出すのと同じ描き直しで伝える（1つ遅れると、そのあいだに小さい写真が出て重なる） */
+    onShownRef.current?.(true);
     if (!sent.current.has(head)) {
       sent.current.add(head);
       void sendRef.current({ type: "story.tip", tip: head }).catch(() => {});
     }
-  }, [shown, can, queue, view]);
+  }, [shown, can, quiet, queue, view]);
 
-  /* 出ているあいだ: 8秒で消える。引きになった・会話が始まった・全画面を開いたら、そこで消す */
+  useEffect(() => {
+    if (shown === null) onShownRef.current?.(false);
+  }, [shown]);
+
+  /* 出ているあいだ: 4秒で消える。引きになった・会話が始まった・全画面を開いたら、そこで消す */
   useEffect(() => {
     if (shown === null) return;
     if (!can) {

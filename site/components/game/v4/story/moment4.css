@@ -195,6 +195,57 @@
   .st4-mo-stamp { animation: none; }
 }
 
+/*
+ * 小さく見せる1枚（`Moment4.tsx` の `MomentChip`）。帯とスタミナの下・主人公の頭より上の段に出て、右上のメニュー（アルバムの入口）へ
+ * 吸い込まれて消える。案内鳥の1行（`.st4-tip`。同時には出さない）と同じ段で、左右 80 は「島をながめる」と「見わたす」を空ける。
+ * 指は取らない。長さは `useMoments.ts` の `CHIP_MS`
+ */
+.st4-mo-chip {
+  position: absolute;
+  top: max(calc(var(--h4-tip-top) + env(safe-area-inset-top)), calc(var(--st4-band-low, 0px) + 6px + var(--h4-tip-top) - var(--h4-look-top)));
+  right: 80px;
+  left: 80px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 260px;
+  margin-inline: auto;
+  padding: 4px 12px 4px 5px;
+  border: 2px solid var(--u4-head);
+  border-radius: 13px;
+  background: var(--u4-ground);
+  box-shadow: 0 4px 12px rgba(40, 26, 6, 0.26);
+  color: var(--u4-ink);
+  pointer-events: none;
+  animation: st4-mo-chip 3.4s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+@media (min-width: 640px) {
+  .st4-mo-chip { top: max(calc(14px + env(safe-area-inset-top)), calc(var(--st4-band-low, 0px) + 10px)); max-width: 320px; }
+}
+.st4-mo-chip-print {
+  flex: none;
+  padding: 2px 2px 4px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(60, 40, 10, 0.28);
+  transform: rotate(-3deg);
+}
+.st4-mo-chip-print > img { display: block; width: 52px; height: 41px; object-fit: cover; }
+.st4-mo-chip-body { min-width: 0; }
+.st4-mo-chip-body > small { display: block; color: var(--u4-head); font-size: 11px; font-weight: 800; line-height: 1.3; }
+.st4-mo-chip-body > b { display: block; font-size: 13px; font-weight: 900; line-height: 1.3; line-break: strict; word-break: auto-phrase; }
+@keyframes st4-mo-chip {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.9); }
+  8% { opacity: 1; transform: none; }
+  88% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translate(36vw, -110px) scale(0.2) rotate(8deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st4-mo-chip { animation: none; }
+}
+
 /* ------------------------------------------------------------------ アルバム */
 
 .st4-al-ch { margin: 0 0 20px; }

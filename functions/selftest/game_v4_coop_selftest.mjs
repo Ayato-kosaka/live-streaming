@@ -177,6 +177,8 @@ function life(env, c = ctx(env)) {
   s.daily = {day: env.day.day4(c.now), at: c.now, tasks: []};
   for (const h of ["travel", "cook", "gourmet", "photo", "pet"]) s.hobbies[h] = {at: c.now, by: "level"};
   s.coins = 1000;
+  /* 前に料理を作ったことのある人（はじめての1品はこげない。K-84） */
+  s.intro = {...s.intro, done: {...s.intro.done, cook: c.now - 1000}};
   return env.en.me4(s, c, env.reg).s;
 }
 

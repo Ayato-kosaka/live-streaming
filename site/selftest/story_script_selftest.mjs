@@ -92,7 +92,7 @@ const CONTROLS = [
   ["comments", "no-chat", "script.ts", 'video: "-XSFRIeEpSw", at: 60,', 'video: "-XSFRIeEpSw", at: 60, ...({ comments: ["いいね"] } as object),'],
   ["answer", "no-answer", "script.ts", 'hint: "ペットボトル1本で、コップ1杯と3分の1" },', 'hint: "ペットボトル1本で、コップ1杯と3分の1", ...({ answer: "375ml" } as object) },'],
   ["rename", "npc", "script.ts", 'name: "シェフおじ"', 'name: "シェフのおじさん"'],
-  ["words", "words", "script.ts", 'act: "宿の台所へ行く",', 'act: "宿の台所へ行く（記録しました）",'],
+  ["words", "words", "script.ts", 'act: "宿の台所へ行く" }', 'act: "宿の台所へ行く（記録しました）" }'],
   ["zero", "wait-left", "left.ts", "if (ms <= 0) return null;", "if (ms < 0) return null;"],
   /* 中身の物語の手順を1つ落とす（行き先ソフィアの受け取り）→ 足りない台本 1 */
   ["item-drop", "items", "script.ts", '"reward:trip:sofia":', '"reward:trip:sofias":'],
@@ -377,13 +377,15 @@ function check({ m, texts, aux }) {
        足りない数は `story_items_selftest.mjs` が数える（落とさない）。ここは章の手順だけを突き合わせる */
     const itemStep = (s) => m.storyOfStep(s) !== null;
     const missing = [...serverSteps].filter((s) => !scriptSteps.has(s) && !itemStep(s));
-    const extra = [...scriptSteps].filter((s) => !serverSteps.has(s) && !itemStep(s));
+    /* 章に無くても、中身の物語が歩く手順（`go:busstop`・`go:kitchen`）は在ってよい */
+    const shelfSteps = new Set(SHELF.allItemStories4().flatMap((id) => SHELF.itemSteps4(id) ?? []));
+    const extra = [...scriptSteps].filter((s) => !serverSteps.has(s) && !shelfSteps.has(s) && !itemStep(s));
     ok("steps", missing.length === 0, `台本に無い手順: ${missing.join("・")}`);
     ok("steps", extra.length === 0, `骨組みに無い手順: ${extra.join("・")}`);
     const sends = new Set(Object.keys(m.STEPS).filter((s) => m.sends(m.STEPS[s])));
     const notSent = [...STEP_IDS].filter((s) => (m.STEPS[s] || !itemStep(s) ? !sends.has(s) : !m.sends(m.stepOf(s))));
     /* 中身の物語の手順は、サーバーがその物語の手順の並びに在るものだけを受ける（`items.ts` の `storyOfStep4`） */
-    const overSent = [...sends].filter((s) => !STEP_IDS.has(s) && SHELF.storyOfStep4(s) === null);
+    const overSent = [...sends].filter((s) => !STEP_IDS.has(s) && !shelfSteps.has(s) && SHELF.storyOfStep4(s) === null);
     ok("steps", notSent.length === 0, `送るはずが送らない手順: ${notSent.join("・")}`);
     ok("steps", overSent.length === 0, `送ってはいけない手順を送る: ${overSent.join("・")}`);
     for (const [id, s] of Object.entries(m.STEPS)) {

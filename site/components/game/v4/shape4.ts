@@ -26,6 +26,7 @@ export const COVER_ISLE: Isle4Open = {
 /**
  * 島に描く予定地。**建った名所と、いま建てている1つだけ**（見た日の順の頭。ほかの予定地は何も置かない＝雪のまま）。
  * 置かれた時を持たない島（見本・巡回の偽の DB）では `isPlaced` が建設中の上限の軒数を返すので、ここで1つに絞る
+ * 布を外した名所は、物語の途中でも建った姿で描く（足場のままだと、布を外しても何も外れて見えない）
  * @param isle 島の開き
  * @param veils 本人の布の欄（省くと、みんなの島の姿）
  * @return 建っているか・置かれているか・いま建てている1つ
@@ -35,7 +36,7 @@ export function shape4(isle: Isle4Open, veils: Veils = NONE) {
   const building = plotOrder().find((p) => at(p.id) === "site" && isPlaced(isle, p.id))?.id ?? null;
   return {
     building,
-    built: Object.fromEntries(PLOTS.map((p) => [p.id, at(p.id) === "built"])),
+    built: Object.fromEntries(PLOTS.map((p) => [p.id, ["built", "story"].includes(at(p.id))])),
     placed: Object.fromEntries(PLOTS.map((p) => [p.id, at(p.id) !== "site" || p.id === building])),
   };
 }

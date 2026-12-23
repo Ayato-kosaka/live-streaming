@@ -447,7 +447,8 @@ function check(m, text) {
     const guides = ids.filter((id) => m.STEPS[id].kind === "guide").map((id) => (id.startsWith("k77:") ? id.slice(4) : id));
     ok("aim", guides.every((g) => keys.includes(g)) && keys.every((k) => guides.includes(k)), `導入クエストの行動と場所の表が合わない（表 ${keys.join("・")}）`);
     const inn = m.placeOf("hostel").at;
-    const nearest = (kind) => m.GATHER4[kind].reduce((a, p) => (Math.hypot(p[0] - inn[0], p[1] - inn[1]) < Math.hypot(a[0] - inn[0], a[1] - inn[1]) ? p : a));
+    /* 第1話の「拾う」は、第3話のパスタに使うトマトのうち近いもの（決定の記録 0115）。揺するは食材を問わない */
+    const nearest = (kind) => m.GATHER4[kind].filter((_, i) => kind !== "pick" || m.GATHER_FOODS4.pick[i] === "tomato").reduce((a, p) => (Math.hypot(p[0] - inn[0], p[1] - inn[1]) < Math.hypot(a[0] - inn[0], a[1] - inn[1]) ? p : a));
     const points = [...m.GATHER4.pick.map((_, i) => ({ kind: "pick", spot: i })), ...m.GATHER4.shake.map((_, i) => ({ kind: "shake", spot: i }))];
     const here = { district: "newtown", points };
     for (const [id, want] of Object.entries(EXPECT_GUIDE)) {
@@ -459,7 +460,7 @@ function check(m, text) {
       if (want === null) ok("aim", a === null, `${id} に印を出している（印なしのはず）`);
       else if (want.startsWith("gather:")) {
         const kind = want.slice(7);
-        ok("aim", !!a && same(a.at, nearest(kind)), `${id} の印 ${fmt(a?.at)} が、宿にいちばん近い${kind}の点 ${fmt(nearest(kind))} でない`);
+        ok("aim", !!a && same(a.at, nearest(kind)), `${id} の印 ${fmt(a?.at)} が、宿にいちばん近い${kind}の点（拾うはトマト） ${fmt(nearest(kind))} でない`);
         ok("aim", m.aimOf(st, { district: "newtown", points: [] }, []) === null, `${id}: 出ている点が無いのに印を出す`);
       } else if (want === "media:chosen") {
         ok("aim", m.aimOf({ ...st, chapter: "c5g" }, here, [])?.route === "diner" && m.aimOf({ ...st, chapter: "c5p" }, here, [])?.route === "tower", `${id} が選んだ趣味の場所（美食家は料理通り・名所写真家は展望台）でない`);
@@ -515,6 +516,12 @@ function check(m, text) {
         const story = storyAt(st.chapter, id, { main: isMain(st.chapter) });
         const at = goal === "rest" ? m.RESTS4.find((r) => r.district === d.id).at : a.at;
         const there = hereOf(m, at);
+        if (m.LOOK_IN.has(id)) {
+          /* 中を見て済む所（市場）は、着いただけでは進めない。決めるボタンは、その施設の「入る」を先に出す（決定の記録 0115） */
+          ok("go", m.arrivedGo(story, there) === null, `${id}（${d.name}）: 中を見る前に、着いただけで済ませる`);
+          ok("go", m.enteredGo(story, goal)?.step === id, `${id}（${d.name}）: 中を開いても済まない`);
+          continue;
+        }
         ok("go", m.arrivedGo(story, there)?.step === id, `${id}（${d.name}）: 行き先 ${fmt(at)} に立っても着いたと読まない`);
         const away = hereOf(m, [at[0] + 400, at[1] + 400]);
         ok("go", m.arrivedGo(story, away) === null, `${id}（${d.name}）: 離れているのに着いたと読む`);
@@ -619,16 +626,16 @@ function check(m, text) {
     ok("claim", want(storyAt("c3", "k77:cook"), far) === null, "導入クエストの手順で決めるボタンを借りる");
     /* 物語の先生: 終えた会話の最後の1行。会っていなければ借りない。遊び場の前では借りない */
     const c3cook = storyAt("c3", "k77:cook", { done: ["c1", "c2"] });
-    const c3eat = storyAt("c3", "k77:receiveTrip", { done: ["c1", "c2"] });
-    const r = want(c3eat, chef);
-    const lastC3 = m.STEPS["talk:chef.c3"].lines.at(-1);
+    const c4sell = storyAt("c4", "k77:sellShop", { done: ["c1", "c2", "c3"] });
+    const r = want(c4sell, chef);
+    const lastC3 = m.STEPS["talk:chef.c3end"].lines.at(-1);
     ok("claim", r?.kind === "recall" && r.who === "chef" && r.line === lastC3, `シェフおじの終えた会話の最後の1行を出さない（${JSON.stringify(r)}）`);
     /* 帯の手順の行動の場所のまわりでは、物語の先生の一言を借りない（次にやることはいつも1つ。VU-43） */
     ok("claim", want(c3cook, chef) === null, "宿の台所で料理する手順なのに、台所のシェフおじの一言を借りる");
     const c2go = storyAt("c2", "k77:dispatch", { done: ["c1"] });
     ok("claim", want(c2go, takashi) === null, "乗り場で旅に出す手順なのに、タカシおじさんの一言を借りる");
-    ok("claim", want(c3eat, chef, { focus: "kitchen" }) === null, "物語の先生の一言が、遊び場の前で決めるボタンをふさぐ");
-    ok("claim", want(storyAt("c3", "go:kitchen", { done: ["c1", "c2"] }), chef) === null, "まだ会っていないシェフおじの一言を借りる");
+    ok("claim", want(c4sell, chef, { focus: "kitchen" }) === null, "物語の先生の一言が、遊び場の前で決めるボタンをふさぐ");
+    ok("claim", want(storyAt("c2", "k77:dispatch", { done: ["c1"] }), chef) === null, "まだ会っていないシェフおじの一言を借りる");
     const breadQuiz = { chapter: null, ready: false, level: null, step: null, open: [{ chapter: "recipe:hottarakashi-bread", step: "quiz:water", until: null, choices: ["a", "b", "c"] }], done: ["c1", "c2", "c3", "c4", "c5g", "c6", "c7"] };
     const rb = m.recallOf("chef", breadQuiz);
     ok("claim", rb === m.STEPS["talk:chef.bread"].lines.at(-1), `いちばん新しい場面（パン）の最後の1行でない（${rb?.text}）`);
@@ -655,19 +662,20 @@ function check(m, text) {
 
   /* 10. lead */
   {
-    const hostel = m.placeOf("hostel").at;
-    const story = storyAt("c1", "go:hostel");
-    const away = hereOf(m, [hostel[0] + 600, hostel[1] + 400]);
-    ok("lead", m.leadToSay(story, away)?.step === "go:hostel", "着いていない歩く手順の一言を、帯の知らせに出さない");
-    ok("lead", m.leadToSay(story, hereOf(m, hostel)) === null, "着いた歩く手順の一言を、帯の知らせに出す（着いたあとに「まずは宿の台所へ行こう」）");
+    /* 第1〜4話に着くだけの手順は無い（決定の記録 0115）ので、一言を持つ歩く手順は第7話の「ペットの家へ行く」で見る */
+    const house = m.placeOf("petshop").at;
+    const story = storyAt("c7", "go:petshop");
+    const away = hereOf(m, [house[0] + 600, house[1] + 400]);
+    ok("lead", m.leadToSay(story, away)?.step === "go:petshop", "着いていない歩く手順の一言を、帯の知らせに出さない");
+    ok("lead", m.leadToSay(story, hereOf(m, house)) === null, "着いた歩く手順の一言を、帯の知らせに出す（着いたあとに「まずは行こう」）");
     ok("lead", m.leadToSay(story, hereOf(m, null)) === null, "描き手が動き出す前（足元が無い）に出す");
-    ok("lead", m.leadToSay(storyAt("c2", "go:busstop"), away) === null, "一言の無い歩く手順（乗り場へ行く）を出す");
+    ok("lead", m.leadToSay(storyAt("recipe:okonomiyaki", "go:busstop", { main: false }), away) === null, "一言の無い歩く手順（乗り場へ行く）を出す");
     ok("lead", m.leadToSay(storyAt("c1", "talk:bird.c1"), away) === null, "歩く手順でないのに出す");
     /* メインが段の趣味を待っているときは、帯に出るレシピの物語の歩く手順（章ごとの一言） */
     const bread = m.leadToSay(storyAt("recipe:hottarakashi-bread", "go:market", { main: false }), away);
     ok("lead", bread?.step === "go:market" && m.goLeadOf(bread)?.who === "fred", "帯に出るレシピの物語の歩く手順の一言（フレッド）を出さない");
-    const said = m.leadSay(m.goLeadOf({ chapter: "c1", step: "go:hostel", until: null }));
-    ok("lead", said === "案内鳥「まずは宿の台所へ行こう。乗り場から歩いてすぐだよ」", `帯の知らせの字が「（名前）「（一言）」」でない（${said}）`);
+    const said = m.leadSay(m.goLeadOf({ chapter: "c7", step: "go:petshop", until: null }));
+    ok("lead", said === "案内鳥「ペットの家に行ってみよう。あの子に、また会えるかもしれないよ」", `帯の知らせの字が「（名前）「（一言）」」でない（${said}）`);
     ok("lead", !BAN.test(said), `帯の知らせの字に仕組みの話がある（${said}）`);
     const src = stripComments(text["Layer4.tsx"]);
     const body = src.slice(src.indexOf("const after = "), src.indexOf("const hereNow = "));
@@ -794,7 +802,7 @@ function check(m, text) {
     ok("asks", A(dispatch, busstop) && !A(dispatch, kitchen) && !A(dispatch, shake), "「乗り場から、はじめての旅に出す」で、乗り場だけを求める操作にしていない（そばの住人の「話す」が「旅に出る」をふさぐ）");
     ok("asks", A(storyAt("c4", "k77:buyRecipe"), { kind: "spot", id: "recipe" }) && !A(storyAt("c4", "k77:buyRecipe"), store), "「レシピを買う」で、レシピ屋だけを求める操作にしていない");
     /* 物語の手順が求めていない場面では、住人の「話す」を先に出す（チュートリアル中も住人と話せる。#384） */
-    ok("asks", !A(storyAt("c2", "talk:takashi.c2"), busstop) && !A(storyAt("c1", "memory:c1"), shake) && !A(null, shake) && !A(storyAt("c1", "go:hostel"), kitchen),
+    ok("asks", !A(storyAt("c2", "talk:takashi.c2"), busstop) && !A(storyAt("c1", "memory:c1"), shake) && !A(null, shake) && !A(storyAt("c6", "go:diner-back"), kitchen),
       "話す・思い出・歩く手順・帯の無い人でも、島の操作を物語の求める操作に数える（住人の「話す」が出ない）");
     const isle = stripComments(text["Isle4.tsx"]);
     const act = isle.slice(isle.indexOf("const action: Action | null = useMemo("), isle.indexOf("const shownAction ="));

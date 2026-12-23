@@ -81,8 +81,9 @@
     left: calc(var(--h4-band-left) + env(safe-area-inset-left));
     right: calc(var(--h4-band-right) + env(safe-area-inset-right));
   }
-  /* 案内鳥の1行（`Tips4`）は帯とスタミナに重ねず、その下の段（島をながめるの下。左右 80 は左の列と右の「見わたす」を空ける）に出す */
-  .p4 .st4-tip { top: calc(var(--h4-tip-top) + env(safe-area-inset-top)); }
+  /* 案内鳥の1行（`Tips4`）は帯とスタミナに重ねず、その下の段（島をながめるの下。左右 80 は左の列と右の「見わたす」を空ける）に出す。
+     帯が背を伸ばしたときは、下の段と同じだけ下げる */
+  .p4 .st4-tip { top: max(calc(var(--h4-tip-top) + env(safe-area-inset-top)), calc(var(--st4-band-low, 0px) + 6px + var(--h4-tip-top) - var(--h4-look-top))); }
 }
 /*
  * 画面の外の行き先を指す矢印（描き手 `scene.ts` の `routeArrow`。白い丸にオレンジの三角）を置く枠の、画面のふちからの余白。
@@ -119,3 +120,12 @@
 
 /* 物語の板（思い出・手順の板。`Layer4.tsx` の `.st4-isle`）が開いているあいだ、板の角に掛かる望遠鏡を引っこめる */
 body:has(.st4-isle:not(.is-talk)) .gi-frame .gi-zoom { visibility: hidden; }
+/* 布を外した名所のカード（`Isle4.tsx` の `landmark.unveil` のあと）。1つだけなので、行の小さい絵でなく、名所を大きく見せて下に名前を置く */
+.u4-gain li:has(.p4-unveil) { flex-direction: column; gap: 6px; padding: 14px 12px; text-align: center; }
+.u4-gain li:has(.p4-unveil) img { width: 190px; height: 190px; animation: p4-unveil 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+@keyframes p4-unveil {
+  from { opacity: 0; transform: translateY(18px) scale(0.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .u4-gain li:has(.p4-unveil) img { animation: none; }
+}

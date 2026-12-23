@@ -297,7 +297,7 @@ export const FEATURES4: readonly {
   {id: "wear", stage: "cook", step: "wear:dish"},
   {id: "store", stage: "cook", step: "k77:sellShop"},
   {id: "market", stage: "cook", step: "go:market"},
-  {id: "recipe", stage: "cook", step: "go:recipe"},
+  {id: "recipe", stage: "cook", step: "talk:fred.c4"},
   {id: "rest", stage: "choice", step: "go:rest"},
   {id: "edit", stage: "choice", step: "go:edit"},
   {id: "daily", stage: "choice", step: "open:daily"},

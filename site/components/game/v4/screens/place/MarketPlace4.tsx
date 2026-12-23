@@ -4,6 +4,7 @@
  * **市場の画面。**（VU-60・VU-61・9章・19章。全画面。ほかの人との売り買い）
  *
  * - 上に市場のイラスト。札は「買う」「売りに出す」「出している物」の3つ（ラベルはいつも付ける）
+ * - 売り台が空なら、手もとの品を選んだ形で「売りに出す」へ誘うボタンを出す（のぞいただけで終わる場所にしない。決定の記録 0115）
  * - 買う: 売り台の品を品のマスの格子で（マスの下にいちばん安い値段）。選ぶと画面の下の帯で買う
  * - 売りに出す: 持ち物のうち市場に出せる品の格子。選ぶと、いくつ・1つの値段を絵の札で選び、画面の下の1つのボタンで出す
  * - 出している物: 自分の出品を絵と「売れた数の帯と分数」で。売り上げ・売れ残りは画面の下の1つのボタンで受け取る
@@ -151,6 +152,30 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
 
   let main = null;
   let setup = null;
+  /* 売り台が空のとき: 見て終わりにせず、手もとの品（料理を先に）を選んだ形で「売りに出す」へ誘う（出すかは自分で決める） */
+  const offer = sell.find((x) => x.s.key.startsWith("d:")) ?? sell[0];
+  if (tab === "buy" && !board.length && offer && !full) {
+    main = (
+      <button
+        type="button"
+        className="u4-btn"
+        onClick={() => {
+          setTab("sell");
+          choose(offer.s.key);
+        }}
+      >
+        {offer.s.key.startsWith("d:") ? "料理を売りに出してみる" : "売りに出してみる"}
+      </button>
+    );
+  }
+  /* 売り台も手もとも空: 押せる物の無い画面で終わらせず、島へ返す（並べるものは島で拾える） */
+  if (tab === "buy" && !board.length && !sell.length) {
+    main = (
+      <button type="button" className="u4-btn" onClick={onBack}>
+        島で拾ってくる
+      </button>
+    );
+  }
   if (tab === "buy" && pick) {
     const x = board.find((y) => y.b.key === pick);
     if (x) {
@@ -280,7 +305,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
             })}
           </ul>
         ) : (
-          <p className="pl4-empty">いまは、売りに出ている物がないよ</p>
+          <p className="pl4-empty">{offer ? "いまは、売りに出ている物がないよ。最初の1つを、並べてみない？" : "拾った物や料理を並べられるよ"}</p>
         )
       ) : null}
       {tab === "sell" ? (

@@ -39,6 +39,8 @@ export type CookPlay4 = {
   clock: number;
   failed: boolean;
   done: boolean;
+  /** はじめての1品か（合図が押すまで消えず、離れてもこげない。K-84） */
+  calm?: boolean;
 };
 
 /** 口が返すクッキングの欄（`parts/cook.ts` の `CookView4`。台所が読むところだけ） */
@@ -60,7 +62,8 @@ export const cookOf4 = (v: View4) => (v as View4 & { cook?: Cook4 }).cook;
 export type StoveFace4 =
   | { no: number; kind: "locked" }
   | { no: number; kind: "empty"; last: { dish: string; star: number | null } | null }
-  | { no: number; kind: "cook"; dish: string; live: boolean; pop: { g: Grade4; n: number } | null }
+  /** `calls` は、まだ押す合図が残っているか（残っているあいだに離れると、鍋は合図の手前で待つ。K-80） */
+  | { no: number; kind: "cook"; dish: string; live: boolean; calls: boolean; pop: { g: Grade4; n: number } | null }
   | { no: number; kind: "ready"; dish: string }
   | { no: number; kind: "burnt"; dish: string };
 
@@ -235,7 +238,8 @@ export function useStoves4(
           l.ready = true;
           redraw();
         }
-        const g = nx && l.shown === nx.i && !l.pending ? 1 - (t - nx.at) / p.grace : -1;
+        /* はじめての1品の合図は消えないので、残りの輪を減らさない（急かさない） */
+        const g = nx && l.shown === nx.i && !l.pending ? (p.calm ? 1 : 1 - (t - nx.at) / p.grace) : -1;
         paintStove4(rootRef.current, no, t / p.durMs, g);
       }
       id = requestAnimationFrame(frame);
@@ -336,7 +340,7 @@ export function useStoves4(
     else if (!p.next && (p.done || l?.ready)) faces.push({ no, kind: "ready", dish: p.recipe });
     else {
       const live = !!p.next && !!l && !l.pending && l.shown === p.next.i;
-      faces.push({ no, kind: "cook", dish: p.recipe, live, pop: pops[no] ?? null });
+      faces.push({ no, kind: "cook", dish: p.recipe, live, calls: !!p.next, pop: pops[no] ?? null });
     }
   }
   if (count < STOVES_MAX4) faces.push({ no: count + 1, kind: "locked" });

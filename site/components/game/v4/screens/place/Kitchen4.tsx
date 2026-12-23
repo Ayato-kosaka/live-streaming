@@ -84,6 +84,8 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
   const short = dishShort(view.story ?? null, c.recipes, have, st.faces.flatMap((f) => (f.kind === "cook" || f.kind === "ready" ? [f.dish] : [])), opt);
   /* 足りない食材のポイントがどれも出ていなければ、台所からいちばん近いポイント（島に戻ったときの帯と同じ1つ。待たせない） */
   const lead = gatherLead(short, reach, distFrom("kitchen"));
+  /* 火にかけている品（この画面でもうすることが無いときの案内に使う） */
+  const pots = st.faces.flatMap((f) => (f.kind === "cook" ? [f] : []));
 
   const fire = (no: number) => {
     if (!cur) return;
@@ -111,7 +113,8 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
   }, [nextDish]);
 
   /* 初めての1品の合図のあいだだけの1行（VS-26。`intro.step` は口が人ごとに覚える） */
-  const firstTap = view.intro?.step?.ev === "cook" && st.faces.some((f) => f.kind === "cook" && f.live);
+  const firstCook = view.intro?.step?.ev === "cook";
+  const firstTap = firstCook && st.faces.some((f) => f.kind === "cook" && f.live);
   const tapLine = firstTap ? <p className="pl4-foot-line kc4-first">{FIRST_TAP4}</p> : null;
 
   /* 一番の操作（1つ）: できた料理を受け取る → 空いたコンロで火にかける */
@@ -127,6 +130,34 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
           {lead.verb ? `${foodName4(lead.food, names)}を${(VERB_JA[lead.verb] ?? "拾う").replace(/う$/, "い").replace(/る$/, "り")}に行く` : "島にもどる"}
         </button>
       </>
+    ) : pots.length && (!empty || !canStart) ? (
+      /*
+       * 火にかけているあいだ（空いたコンロか材料が無く、ここでできることが無い）。押せない「火にかける」を置いたままにせず、
+       * 合図が残っていれば鍋を見ていること、残っていなければ島に戻ってよいことを言う（できたら島で知らせる。`Isle4.tsx`）。
+       * 合図が残っていても、光る前なら島に戻れる（離れているあいだ、鍋は光る手前で待つ。K-80）。光っているあいだは出さない
+       */
+      pots.some((f) => f.live) ? (
+        (tapLine ?? <p className="pl4-foot-line kc4-first">{FIRST_TAP4}</p>)
+      ) : pots.some((f) => f.calls) ? (
+        <>
+          <p className="pl4-foot-line">{firstCook ? "もうすぐ鍋が光るよ。光ったら押してね" : "鍋が光ったら、その鍋を押してね"}</p>
+          {firstCook ? null : (
+            <>
+              <p className="pl4-foot-line is-soft">島に戻っても、鍋は光る前で待っているよ</p>
+              <button type="button" className="u4-btn is-sub" onClick={onBack}>
+                島に戻る
+              </button>
+            </>
+          )}
+        </>
+      ) : (
+        <>
+          <p className="pl4-foot-line">できたら知らせるよ。島で待っていてね</p>
+          <button type="button" className="u4-btn" onClick={onBack}>
+            島に戻る
+          </button>
+        </>
+      )
     ) : empty ? (
       <>
         {tapLine}

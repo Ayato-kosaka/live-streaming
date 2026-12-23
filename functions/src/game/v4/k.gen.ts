@@ -1,6 +1,6 @@
 /* eslint-disable */
 /**
- * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-82 の 75 件）
+ * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-84 の 77 件）
  *
  * `functions/tools/v4k.mjs --write` が、正本の値（`value`）だけを写したもの。
  * ずれたら `functions/selftest/game_v4_migrate_selftest.mjs` が落ちる。
@@ -158,4 +158,8 @@ export const K = {
   "K-81": {"min":{"recipe:choco-cheesecake.10":10,"recipe:cheese-olive-focaccia.6":180,"recipe:tavce-gravce.5":480,"recipe:biryani.8":480,"recipe:chicken-couscous.8":10,"recipe:okonomiyaki.7":480}},
   /** 第8話から先のメインの話の、開く島民レベルと、終えたときの島民経験値・コイン */
   "K-82": {"c8":{"level":6,"xp":100,"coins":200}},
+  /** はじめての旅が帰るまでの時間（どの乗り物でも。2回目からは K-21） */
+  "K-83": {"min":3},
+  /** はじめての1品の、合図が出るまでの秒（2品目からは K-68 の区切り）。この1品は合図が消えず、こげない */
+  "K-84": {"signalSec":5},
 } as const;

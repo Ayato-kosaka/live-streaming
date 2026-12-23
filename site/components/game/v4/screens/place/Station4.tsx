@@ -125,12 +125,19 @@ export default function Station4({ view, busy, send, notice, onBack }: PlaceProp
   const first = ready[0];
   const main = first ? (
     <button type="button" className="u4-btn" disabled={busy} onClick={() => void take(first.slot)}>
-      帰ってきた旅を受け取る
+      旅の荷物を受け取る
     </button>
+  ) : full ? (
+    /* 旅枠が全部出ている（ここでできることが無い）: 押せない「出発」を置いたままにせず、島に戻る（帰ったら島で知らせる。`Isle4.tsx`） */
+    <>
+      <p className="pl4-foot-line">旅から帰ってきたら、次の旅に出られます。帰ったら島で知らせるね</p>
+      <button type="button" className="u4-btn" onClick={onBack}>
+        島に戻る
+      </button>
+    </>
   ) : (
     <>
-      {full ? <p className="pl4-foot-line">旅から帰ってきたら、次の旅に出られます</p> : null}
-      <button type="button" className="u4-btn" disabled={busy || full || !pick || !by} onClick={() => void go()}>
+      <button type="button" className="u4-btn" disabled={busy || !pick || !by} onClick={() => void go()}>
         {pick && by ? `${pick.name}へ ${by.name}で出発` : "行き先を選んでね"}
       </button>
     </>

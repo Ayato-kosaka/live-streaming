@@ -35,6 +35,25 @@ export function DateStamp({ date }: { date: string }) {
   );
 }
 
+/**
+ * **小さく見せる1枚**（続けて閉じさせないための形。`useMoments.ts` の `QUIET_MS`）。帯の下に写真が出て、メニュー（アルバムの入口）の
+ * ほうへ入っていく。押すものは無く、島の操作をふさがない。島の層の中に描く（板・メニューの上には出ない）
+ */
+export function MomentChip({ shown }: { shown: Shown4 }) {
+  const { m } = shown;
+  return (
+    <div className="st4-mo-chip" role="status" aria-live="polite" data-moment-chip={shown.key}>
+      <span className="st4-mo-chip-print">
+        <img src={m.photo} alt="" width={60} height={48} decoding="async" />
+      </span>
+      <span className="st4-mo-chip-body">
+        <small>アルバムに1枚</small>
+        <b>{m.title}</b>
+      </span>
+    </div>
+  );
+}
+
 export default function Moment4({ shown, onDone, box }: { shown: Shown4; onDone: () => void; box: Ref<HTMLDivElement> }) {
   const { m, n } = shown;
   const [out, setOut] = useState(false);

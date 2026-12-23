@@ -888,7 +888,7 @@ export const SCENES = [
     accept: "⑤",
     named: true,
     states: ["story"],
-    do: [["story", "until:talk:nextlevel.c1"], ["seekFolk", "話す", "wide"], ["shotAct", "話す", "stand"], ["press", "話す"], ["talkOpens"], ["wait", 900], ["shot"]],
+    do: [["story", "until:talk:nextlevel.c1end"], ["seekFolk", "話す", "wide"], ["shotAct", "話す", "stand"], ["press", "話す"], ["talkOpens"], ["wait", 900], ["shot"]],
   },
   /*
    * ⑪ コンロの調理中と合図（と、できた）・1品目の長さ ／ ⑫ 料理に足りない食材の帯と、近い採集の点の印。
@@ -3264,6 +3264,13 @@ async function tutorial(t, goal = "end", floor = undefined) {
       await sleep(t.pace ?? 1200);
       continue;
     }
+    /* 旅の帰り・料理・編集を待つあいだ（帯は「待つあいだ、島で拾う」）: 拾って過ごす代わりに、時計を進めて待つ */
+    if (/^待つあいだ/.test(String(s.band ?? "")) && !s.story && !s.sheet) {
+      await advance(t, 60_000);
+      idleFrom = tick;
+      await sleep(t.clock ? 400 : 1000);
+      continue;
+    }
     /*
      * 島に行き先の無い手順（食べる・図鑑・着せ替え…）は、遊ぶ人と同じくメニューのタイルを押して開く（1手順に2回まで）。
      * そのあいだ島の決めるボタン（そばの施設の「入る」など）は、いまの手順ではないので押さない
@@ -3727,6 +3734,17 @@ export function textHits(label, text) {
 
 /** 動詞だけでは当てない字（どの手順・どの建物にも出る） */
 const VERB_STOP = new Set(["話す", "入る", "行く", "見る", "開く", "押す", "閉じる", "選ぶ"]);
+
+/**
+ * 帯の字から「（場所）の近くで」を外す。することは場所の外（その近く）にあるので、その場所のボタンや行き方を選ぶ字ではない
+ * （第1話の「乗り場の近くで、落ちているものを拾う」で「乗り場から旅に出る」を押し続け、旅を12回くり返して止まった。
+ * 字だけのプレイ・幅 360・2026-12-23）
+ * @param {string | null | undefined} text 帯の字
+ * @return {string} 外した字
+ */
+export function notNear(text) {
+  return String(text ?? "").replace(/[^\s、。「」]+の近くで、?/g, "");
+}
 
 /**
  * 字の中に出る場所の名前（行き方の一覧の名前のうち、いちばん長く当たるもの）
@@ -4322,8 +4340,8 @@ async function textPlay(t, route) {
     const rb = s.band ?? mem?.band ?? null;
     const rk = s.band ? key : (mem?.key ?? "");
     const hint0 = rb ? (full.get(rk) ?? (rb.cut ? null : rb.hint)) : null;
-    const text = rb ? `${rb.text} ${hint0 ?? ""}` : "";
-    bandText = rb?.text ?? "";
+    const text = rb ? `${notNear(rb.text)} ${hint0 ?? ""}` : "";
+    bandText = notNear(rb?.text);
     doHere = hint0 ?? "";
     /* ---- 3. 施設の板 */
     /* 島民レベルを待つあいだに、デイリー依頼のために開いた板（例外） */
@@ -4622,6 +4640,13 @@ async function textPlay(t, route) {
       continue;
     }
     /* ---- 4. 島の上 */
+    /* 旅の帰り・料理・編集を待つあいだ（帯は「待つあいだ、島で拾う」）: 1回は帯のとおり拾い、そのあとは残りの時間だけ時計を進める */
+    if (/^待つあいだ/.test(bandText) && !tryOnce(`waitpick|${rk}`, 6)) {
+      await advance(t, leftMs(text) || 20_000);
+      did("待つあいだに拾ったので、残りの時間を待つ");
+      await sleep(t.clock ? 400 : 1000);
+      continue;
+    }
     /* 運転の目的（決めた品を買う・旅に出す）: 帯の外の遊び。行き方で施設へ歩く */
     if (want && !want.bought && (route === "trip" ? /^第[3-9]話/.test(band?.title ?? "") : route === "dish" ? true : /レシピ屋でレシピを/.test(text))) {
       /* 歩いて着いたあとに戸口の決めるボタン（「レシピ屋に入る」）が出た: 押して入る（着く前に押した1回で入れなかったとき） */

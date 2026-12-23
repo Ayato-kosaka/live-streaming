@@ -154,6 +154,10 @@ const COURT_OPEN = "court-stove-open";
 const COURT_SHUT = "court-stove-closed";
 /** 工事の動きの長さ（秒）。足場が揺れて、ガチャンガチャンのあとに建物が出る */
 const BUILD_SEC = 2.2;
+/** 名所の布を外す見せ場（`unveil`）の、寄る・布が落ちる・眺める・戻る の秒 */
+const UNVEIL_SEC = { in: 0.7, drop: 1, stay: 1.2, out: 0.6 } as const;
+/** 見せ場を始めてから、名所の絵が届くのを待つ上限（秒。届かなければ寄りを戻し、いつもの建つ動きに任せる） */
+const UNVEIL_WAIT_SEC = 4;
 const SEEN_KEY = "island-game:built-seen";
 /** 近景の札・案内の矢印を、切り替えの終わり（近景へ）・始め（全景へ）のこの長さで出し入れする（interaction.md 1.3） */
 const FADE_MS = 150;
@@ -393,6 +397,12 @@ export type Scene = {
    * 口の答えが返ってから呼ぶ（G-90）。動きを減らす設定では跳ねない
    */
   harvestFx: (field: string, art: string, bumper: boolean) => void;
+  /**
+   * **名所の布を外す見せ場**（Ver.4 の島。`SceneView.built` が真になる返事と一緒に呼ぶ）。カメラが名所の全体を映すまで引き、布と足場が
+   * 上から落ちて建った姿が出て、少し眺めてから主人公へ戻る。終わったら `done` を1回呼ぶ（見せられないときはすぐ呼ぶ）。
+   * そのあいだは歩かない
+   */
+  unveil: (id: string, done: () => void) => void;
   /** ほかの人を描き直す（近い順に上限まで。`walkers.ts`）。全景では描かない */
   setWalkers: (list: WalkerIn[]) => void;
   /** 自分の姿の今（印を書くため。`walkers.ts`） */
@@ -3633,7 +3643,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
   /** 行き方の道を、あやとが歩いて行く（「自動で歩く」。見わたしのあいだは歩かない。着いても板は開かない） */
   function walkRoute() {
-    if (!route || looking || mode !== "near") return;
+    if (!route || looking || show || mode !== "near") return;
     route.side = besideKeeper(route.x, route.y, me.x, me.y);
     route.fx = NaN;
     walkTo(route.id);
@@ -3967,7 +3977,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
       const art = plotArt(id, true, pl.site.h);
       /* 初めて見る人には、工事のあとに出す（見えたときに始める。`stepBuild`）。それまでは建つ前の姿のまま */
-      const fresh = !poster && !seenBuilt.has(id) && (viewReady || !opts.v4?.shown?.includes(id));
+      const fresh = !poster && (show?.id === id || (!seenBuilt.has(id) && (viewReady || !opts.v4?.shown?.includes(id))));
       if (fresh) {
         pl.anim = 0;
         const before = plotArt(id, false, pl.site.h);
@@ -4124,7 +4134,24 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (p < 1) return lerpView(zt.from, nearView(), ease(p));
       zt = null;
     }
+    if (show && mode === "near") return lerpView(nearView(), showView(show.pl.site), ease(show.k));
     return mode === "far" ? farView() : nearView();
+  }
+  /** 布を外す見せ場の途中（`unveil`）。`k` はカメラの寄り（0 はいつもの近景・1 は名所の全体）、`d` は布が落ち始めてからの秒 */
+  let show: { id: string; pl: PlotV; k: number; t: number; d: number; veil: Sprite | null; done: () => void } | null = null;
+  /** 名所の全体が入る近景（いつもの近景より大きくはしない。世界の端で止める） */
+  function showView(p: PlotSite): View {
+    const W = vw();
+    const H = vh();
+    const s = Math.min(sN(), (H * 0.56) / p.h, (W * 0.9) / p.w);
+    const w = W / s;
+    const h = H / s;
+    return {
+      x0: w >= WORLD.w ? (WORLD.w - w) / 2 : clamp(p.x - w / 2, 0, WORLD.w - w),
+      y0: h >= WORLD.h ? (WORLD.h - h) / 2 : clamp(p.y - p.h / 2 - h * 0.52, 0, WORLD.h - h),
+      w,
+      h,
+    };
   }
   /**
    * 近景の段を替える（G-131 の2段・G-144）。小は見わたし（歩かずカメラだけ動く）。ちかくへ戻すとカメラはあやとへ戻る。
@@ -4263,6 +4290,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
   function setMode(m: Mode, opt?: { at?: string; instant?: boolean }) {
     if (poster || m === mode) return;
+    endShow();
     const now = performance.now();
     const from = lastView;
     mode = m;
@@ -4327,7 +4355,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   let approaching: FolkV | null = null;
 
   /** 歩く入力（ジョイスティック・キー）を受けるか: 近景で、板・切り替え・会話の外 */
-  const canWalk = () => mode === "near" && !tr && !paused && !talkF;
+  const canWalk = () => mode === "near" && !tr && !paused && !talkF && !show;
 
   function stickOff() {
     stick.active = false;
@@ -4523,7 +4551,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const t = e.target as HTMLElement | null;
       if (t && t !== keyEl && t.closest("button, a")) return;
       e.preventDefault();
-      if (!paused && !tr && !talkF && !looking && (focus || folkNear)) ev.onAction();
+      if (!paused && !tr && !talkF && !looking && !show && (focus || folkNear)) ev.onAction();
     }
   }
   function keyup(e: KeyboardEvent) {
@@ -5223,14 +5251,126 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   /* ------------------------------------------------------------ 工事の動き（G-35） */
 
+  /**
+   * 建つ物が画面に見えているか。上の側は、足元が画面の内に入っていればよい（前は足元より 80 上まで入るのを待っていて、
+   * 横長の画面では、名所の前に立っても足元が上のふちに近く、工事の動きがいつまでも始まらなかった）
+   */
   function inView(x: number, y: number) {
     const v = lastView;
-    return x > v.x0 + 20 && x < v.x0 + v.w - 20 && y - 80 > v.y0 && y < v.y0 + v.h;
+    return x > v.x0 + 20 && x < v.x0 + v.w - 20 && y - 8 > v.y0 && y < v.y0 + v.h;
+  }
+  /* ---- 名所の布を外す見せ場（`Scene.unveil`） */
+  function unveil(id: string, done: () => void) {
+    const pl = plots.get(id);
+    endShow();
+    if (!pl || poster || mode !== "near" || tr || reduced?.matches) return done();
+    stopInput();
+    show = { id, pl, k: 0, t: 0, d: 0, veil: null, done };
+  }
+  /** 見せ場を終える（途中で終えたときも、布を残さず、受け手に1回だけ知らせる） */
+  function endShow() {
+    const x = show;
+    if (!x) return;
+    show = null;
+    if (x.veil) {
+      x.veil.texture.destroy(false);
+      x.veil.destroy();
+      settleBuilt(x.id, x.pl);
+    }
+    x.done();
+  }
+  /** 建った姿に落ち着かせて、見たことを覚える */
+  function settleBuilt(id: string, pl: PlotV) {
+    const art = plotArt(id, true, pl.site.h);
+    const bt = tex.get(art.src);
+    pl.anim = -1;
+    if (bt) showBuilt(pl, art, bt);
+    seenBuilt.add(id);
+    saveSeenBuilt(def.key, seenBuilt);
+    /* 建ち終わってから橋を開く（interaction.md 6.4） */
+    openBridges();
+  }
+  function stepShow(dt: number) {
+    if (!show) return;
+    const { id, pl } = show;
+    show.t += dt;
+    const bArt = plotArt(id, true, pl.site.h);
+    const vArt = plotArt(id, false, pl.site.h);
+    const bt = tex.get(bArt.src);
+    const vt = tex.get(vArt.src);
+    const fallen = show.d >= UNVEIL_SEC.drop;
+    /* 寄る（絵が届かなければ、上限まで待って戻る） */
+    if (!show.d) {
+      show.k = Math.min(1, show.k + dt / UNVEIL_SEC.in);
+      if (pl.built && bt && vt) {
+        if (show.k >= 1) show.d = 1e-6;
+      } else if (show.t > UNVEIL_WAIT_SEC) return endShow();
+      if (!show.d) return;
+    }
+    show.d += dt;
+    const d = show.d;
+    const { x, y, h, w } = pl.site;
+    if (!fallen && bt && vt) {
+      if (!show.veil) {
+        /* 建った姿を先に置き、その上に布と足場の絵を重ねて、上から落としていく */
+        pl.s.texture = bt;
+        fit(pl.s, bArt);
+        pl.s.position.set(x, y);
+        pl.s.visible = true;
+        pl.anim = 0;
+        const veil = new Sprite(new Texture({ source: vt.source, frame: vt.frame.clone() }));
+        fit(veil, vArt);
+        veil.position.set(x, y);
+        veil.zIndex = y + 0.01;
+        things.addChild(veil);
+        show.veil = veil;
+      }
+      const p = clamp(d / UNVEIL_SEC.drop, 0, 1);
+      const cut = Math.min(vt.height - 1, Math.round(vt.height * p * p));
+      const t = show.veil.texture;
+      t.frame.y = vt.frame.y + cut;
+      t.frame.height = vt.height - cut;
+      t.updateUvs();
+      show.veil.anchor.set(vArt.foot[0], (vArt.foot[1] * vt.height - cut) / (vt.height - cut));
+      /* 落ちていく布のふちに沿って、光の粒 */
+      const edge = y - h * (1 - p * p);
+      for (let i = 0; i < 9; i++) {
+        const a = Math.sin(i * 12.9 + d * 21);
+        dust.star(x + (i / 8 - 0.5) * w, edge + a * 9, 4, 9 + a * 4, 3).fill({ color: i % 2 ? 0xffd34d : 0xffffff, alpha: 0.9 });
+      }
+    } else if (show.veil) {
+      show.veil.texture.destroy(false);
+      show.veil.destroy();
+      show.veil = null;
+      settleBuilt(id, pl);
+    }
+    /* 落ちたあと: 紙吹雪と、両わきの雪けむり */
+    const a = d - UNVEIL_SEC.drop;
+    if (a > 0 && a < 1.8) {
+      const COLORS = [0xffd34d, 0xf2746b, 0x6fc3e8, 0x8fd06a, 0xffffff];
+      for (let i = 0; i < 34; i++) {
+        const seed = ((i * 73) % 97) / 97;
+        const side = (((i * 41) % 89) / 89 - 0.5) * 2;
+        const cx = x + side * (w * 0.35 + a * w * 0.3) + Math.sin(a * 5 + i) * 7;
+        const cy = y - h * (0.55 + seed * 0.5) - h * 0.5 * a + h * 0.62 * a * a;
+        dust.rect(cx, cy, 7, 4 + 4 * Math.abs(Math.sin(a * 9 + i))).fill({ color: COLORS[i % COLORS.length], alpha: clamp((1.8 - a) * 2, 0, 1) });
+      }
+      if (a < 0.6) {
+        for (let i = 0; i < 10; i++) {
+          const side = i % 2 ? 1 : -1;
+          dust.circle(x + side * (w * 0.3 + a * w * 0.5 * (0.5 + i / 10)), y - 8 - i * 2, 10 + a * 26).fill({ color: 0xffffff, alpha: 0.6 * (1 - a / 0.6) });
+        }
+      }
+    }
+    if (d > UNVEIL_SEC.drop + UNVEIL_SEC.stay) {
+      show.k = Math.max(0, show.k - dt / UNVEIL_SEC.out);
+      if (show.k <= 0) endShow();
+    }
   }
   function stepBuild(dt: number, t: number) {
     dust.clear();
     for (const [id, pl] of plots) {
-      if (pl.anim < 0 || !pl.built) continue;
+      if (pl.anim < 0 || !pl.built || show?.id === id) continue;
       const at = pl.site;
       if (pl.anim === 0 && !inView(at.x, at.y)) continue;
       const scaffold = tex.get(plotArt(id, false, pl.site.h).src);
@@ -5285,12 +5425,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
           }
         }
         if (p >= 1) {
-          pl.anim = -1;
-          if (bt) showBuilt(pl, bArt, bt);
-          seenBuilt.add(id);
-          saveSeenBuilt(def.key, seenBuilt);
-          /* 建ち終わってから橋を開く（interaction.md 6.4） */
-          openBridges();
+          settleBuilt(id, pl);
         }
       }
     }
@@ -5610,6 +5745,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       stepNpc(dt);
       stepFocus();
       stepBuild(dt, t);
+      stepShow(dt);
       stepRide(dt);
       stepCloth(dt);
       stepSnowSlide(dt);
@@ -5653,7 +5789,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     world.scale.set(s);
     /* 近景で止まっているときだけ画素にそろえる（絵がにじまない）。全景と切り替えの途中はそろえない
        （引きの解の中心と ±0.5 単位で合わせるため。0.4px/単位では 1px が 2.5 単位になる） */
-    const snap = !poster && mode === "near" && !tr && peekS === null;
+    const snap = !poster && mode === "near" && !tr && !show && peekS === null;
     const px = -v.x0 * s;
     const py = -v.y0 * s;
     world.position.set(snap ? Math.round(px * res) / res : px, snap ? Math.round(py * res) / res : py);
@@ -5896,6 +6032,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     setZoom,
     talk,
     harvestFx,
+    unveil,
     where: () => ({ x: me.x, y: me.y, mode, s: lastS, look: lookSrc, cam: { x: cam.x, y: cam.y }, looking }),
     setWalkers,
     pose: () => ({ x: me.x, y: me.y, dir: me.dir, left: me.left, walking: me.walking, mode: tr ? (tr.target as Mode) : mode }),

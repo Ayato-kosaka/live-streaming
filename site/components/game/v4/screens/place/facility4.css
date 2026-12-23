@@ -94,6 +94,7 @@
 }
 .pl4-foot > .u4-btn { width: 100%; }
 .pl4-foot-line { margin: 0; color: var(--u4-ink); font-size: 15px; font-weight: 800; text-align: center; }
+.pl4-foot-line.is-soft { margin-top: -4px; color: var(--ink-2); font-size: 13px; font-weight: 700; }
 
 /* 選んだ品の帯 */
 .pl4-pick {
