@@ -20,8 +20,12 @@ import type { AreaDef, IslandDef, XY } from "../islands/types";
 import { makeGeo } from "../layout";
 import {
   COURTYARD,
+  EAT_CARTS,
   EAT_DOORS,
   EAT_FRONTS,
+  EAT_SHOPS_SMALL,
+  EAT_STAND,
+  FACILITY_HOMES,
   GATHER_ROWS4,
   INN,
   LANDING_AT,
@@ -121,7 +125,7 @@ export type Eats4 = {
   shops: XY[];
   /** 通りの名前（口の `STREETS4` の `name` と同じ字。飲食店の画面の見出し・行き方・決めるボタンが同じ字を使う） */
   name: string;
-  /** 店の扉の前（遊び場の鍵と点。決めるボタンが出る所・行き方の行き先。店が2軒の通りは2つ） */
+  /** 店の扉の前（遊び場の鍵と点。決めるボタンが出る所。はじめが通りの代表で、行き方の行き先） */
   doors: { id: string; at: XY }[];
 };
 
@@ -134,6 +138,9 @@ const eatArea = (id: string, shops: readonly XY[]): AreaDef => {
   return { id, x: Math.round(x), y: Math.round(y + 6), rx: 120, ry: 40, surface: "cobble-rough" };
 };
 
+/** 小さな店の並ぶ所 → 飲食店街（`island4.ts` の `EAT_SHOPS_SMALL`） */
+const SMALL_STREET: Readonly<Record<string, string>> = { "eats-ring": "s1", "eats-old": "s2", "eats-park": "s3", "eats-park-w": "s3" };
+
 export const EATS4: readonly Eats4[] = DISTRICTS4.map((d) => {
   const shops = EAT_FRONTS[d.id].map((p) => [p[0], p[1]] as XY);
   return {
@@ -142,9 +149,60 @@ export const EATS4: readonly Eats4[] = DISTRICTS4.map((d) => {
     area: eatArea(`eats-${d.id}`, shops),
     shops,
     name: STREET_NAME4[d.street],
-    doors: EAT_DOORS[d.id].map((at, i) => ({ id: i ? `eat:${d.id}:${i + 1}` : `eat:${d.id}`, at: [at[0], at[1]] as XY })),
+    doors: [
+      ...EAT_DOORS[d.id].map((at, i) => ({ id: i ? `eat:${d.id}:${i + 1}` : `eat:${d.id}`, at: [at[0], at[1]] as XY })),
+      ...EAT_SHOPS_SMALL.filter((r) => SMALL_STREET[r.street] === d.street).map((r) => ({ id: `eat:${r.id}`, at: [r.x, r.y + EAT_STAND] as XY })),
+    ],
   };
 });
+
+/**
+ * **飲食店12軒**（V-D05-10 の表21-1）。どの料理も自分の店を1つ持つ。口の表（`functions/src/game/v4/gourmet.ts` の `SHOP_OF4`）と
+ * 同じ id で、自己テスト（`site/selftest/gamev4_eats_selftest.mjs`）が突き合わせる
+ */
+export type Shop4 = {
+  id: string;
+  /** 口が返す `at` の字 */
+  at: string;
+  /** 遊び場の点（`EATS4` の `doors` の id） */
+  spot: string;
+  street: string;
+  dishes: readonly string[];
+  /** 建物の足元（`FACILITY_HOMES`）と、扉の前の立つ所 */
+  home: string;
+  foot: XY;
+  stand: XY;
+};
+const shop4 = (id: string, home: string, spot: string, dishes: readonly string[]): Shop4 => {
+  const h = FACILITY_HOMES.find((x) => x.id === home)!;
+  const e = EATS4.find((x) => x.doors.some((d) => d.id === spot))!;
+  return { id, at: `shop:${id}`, spot, street: e.street, dishes, home, foot: [h.x, h.y], stand: e.doors.find((d) => d.id === spot)!.at };
+};
+export const SHOPS4: readonly Shop4[] = [
+  shop4("sufllaqe", "tirana-block", "eat:ring", ["sufllaqe"]),
+  shop4("byrek", "eat-byrek", "eat:byrek", ["byrek"]),
+  shop4("gjelltore", "eat-gjelltore", "eat:gjelltore", ["qofte"]),
+  shop4("kosmos", "shop-skopje-1", "eat:oldtown", ["kebapi", "tavche"]),
+  shop4("panpan", "shop-skopje-2", "eat:oldtown:2", ["bakery"]),
+  shop4("doner", "eat-doner", "eat:doner", ["doner"]),
+  shop4("chorba", "eat-chorba", "eat:chorba", ["leca-chorba"]),
+  shop4("cafe", "cafe-block", "eat:newtown", ["sarmale"]),
+  shop4("banitsa", "eat-banitsa", "eat:banitsa", ["banitsa"]),
+  shop4("mekitsa", "eat-mekitsa", "eat:mekitsa", ["mekitsa"]),
+  shop4("papanasi", "eat-papanasi", "eat:papanasi", ["papanasi"]),
+  shop4("musaka", "eat-musaka", "eat:musaka", ["musaka"]),
+];
+/** 屋台の置き場（出ているあいだだけ、点も絵も在る） */
+export type Cart4 = { id: string; at: string; spot: string; street: string; back: boolean; foot: XY; stand: XY };
+export const CARTS4: readonly Cart4[] = EAT_CARTS.map((c) => ({
+  id: c.id,
+  at: `cart:${c.id}`,
+  spot: `eat:cart:${c.id}`,
+  street: c.street,
+  back: !!c.back,
+  foot: [c.at[0], c.at[1]],
+  stand: [c.at[0], c.at[1] + EAT_STAND],
+}));
 
 /**
  * 遊び場の鍵から飲食店街を引く（店が2軒の通りは、どちらの扉でも同じ通り）
@@ -317,7 +375,7 @@ const placeList: Omit<Place4, "district">[] = [
   { id: "kitchen", name: "宿の台所", at: KITCHEN_AT, building: "kitchen", npc: { chef: CHEF_AT } },
   { id: "store", name: "売店", at: I.store!.stand, building: "store" },
   { id: "market", name: "市場", at: I.market.stand, building: "market" },
-  { id: "diner", name: "料理通り", at: [EATS_STORY.area.x, EATS_STORY.area.y], back: EATS_STORY.shops[0] },
+  { id: "diner", name: "料理通り", at: EATS_STORY.doors[0].at, back: EATS_STORY.shops[0] },
   { id: "tower", name: "展望の塔", at: DECK4, building: "tower" },
   { id: "recipe", name: "レシピ屋", at: I.recipe.stand, building: "recipe", npc: { fred: FRED_AT } },
   { id: "edit", name: "ショート編集所", at: I.seedShed!.stand, building: "seedShed" },

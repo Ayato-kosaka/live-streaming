@@ -78,8 +78,8 @@ const { FIELDS } = await import(pathToFileURL(join(SITE, "content/game.ts")).hre
  * 野鳥冒険・畑・機能ごとの5つの地区は持たない（VU-48・VU-59）
  */
 const V4 = !!DEF.townRules;
-/** 高さの帯（VU-52）。旧市街の家・新市街の街区・塔・あずまや・施設（G-130 の家と施設） */
-const BAND_H = { old: [220, 300], new: [300, 400], tower: [450, 600], pavilion: [120, 220], facility: BUILD_H.house };
+/** 高さの帯（VU-52）。旧市街の家・新市街の街区・塔・あずまや・通りの小さな飲食店（1階だけ。主人公の1.5〜1.8倍）・施設（G-130 の家と施設） */
+const BAND_H = { old: [220, 300], new: [300, 400], tower: [450, 600], pavilion: [120, 220], stand: [90, 110], facility: BUILD_H.house };
 
 let bad = 0;
 const rows = [];
