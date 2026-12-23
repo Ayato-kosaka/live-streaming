@@ -78,7 +78,7 @@ import { sayable, talkLines } from "../talk";
 import { LandmarkSheet } from "../IslandSheet";
 import type { PlayProps } from "../PlayLayer";
 import { realApi4, type Body4, type Hobby4, type Res4, type View4 } from "./api4";
-import { DECK4, EATS4, GATHER4, ISLAND4, PLACES4, districtAt, placeOf, restIntent, restNear, type DistrictId4 } from "./district";
+import { DECK4, GATHER4, ISLAND4, PLACES4, districtAt, eatSpots4, eatsOfSpot4, placeOf, restIntent, restNear, type DistrictId4 } from "./district";
 import { boostLine, boostOf } from "./Boost";
 import Station4 from "./screens/place/Station4";
 import Kitchen4 from "./screens/place/Kitchen4";
@@ -706,7 +706,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       { id: "tower", x: DECK4[0], y: DECK4[1], focus: true },
       /* ショート編集所の戸口（島の施設からだけ開く全画面。VU-16。島の定義の遊び場に入っていないので、ここで足す） */
       { id: "seedShed", x: PLACES4.edit.at[0], y: PLACES4.edit.at[1], focus: true },
-      ...EATS4.map((e) => ({ id: `eat:${e.district}`, x: e.area.x, y: e.area.y, focus: true })),
+      /* 飲食店は建物の扉ごと（前は通りの面のまん中の1点で、市場の通りでは2軒のあいだの何も無い所だけで入れた） */
+      ...eatSpots4().map((e) => ({ id: e.id, x: e.at[0], y: e.at[1], focus: true })),
     ];
     for (const p of points ?? []) {
       const at = GATHER4[p.kind]?.[p.spot];
@@ -887,7 +888,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       if (id.startsWith("g:")) return gatherAt(id);
       if (id.startsWith("eat:")) {
         /* 入った店の前の飲食店街の席を出す（飲食店の画面。VU-60） */
-        eatStreet.current = EATS4.find((e) => `eat:${e.district}` === id)?.street ?? null;
+        eatStreet.current = eatsOfSpot4(id)?.street ?? null;
         return needIn("gourmet");
       }
       if (id === "seedShed") {

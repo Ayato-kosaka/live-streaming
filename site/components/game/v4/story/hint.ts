@@ -47,14 +47,14 @@ export const NEED_AT: Readonly<Record<string, string>> = {
 };
 
 /**
- * 話す人がいる場所の名前（場所の表の `npc` から引く。子猫は料理通りの奥の店先）。
+ * 話す人がいる場所の名前（場所の表の `npc` から引く。子猫は料理通りの奥の店先、案内鳥は初めて降りる所）。
  * @param who 話す人
  * @return 場所の名前（決まらなければ null）
  */
 export function whereOf(who: Who): string | null {
   if (who === "kitten") return "料理通りの奥の店先";
-  const key = who === "bird" ? "guide" : who;
-  const p = Object.values(PLACES4).find((x) => x.npc && Object.hasOwn(x.npc, key));
+  if (who === "bird") return "広場の南、乗り場へ向かう道";
+  const p = Object.values(PLACES4).find((x) => x.npc && Object.hasOwn(x.npc, who));
   return p ? p.name : null;
 }
 

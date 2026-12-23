@@ -20,9 +20,11 @@ import type { AreaDef, IslandDef, XY } from "../islands/types";
 import { makeGeo } from "../layout";
 import {
   COURTYARD,
+  EAT_DOORS,
   EAT_FRONTS,
   GATHER_ROWS4,
   INN,
+  LANDING_AT,
   MARKET_STREET_Y,
   NEW_CROSS,
   OLD_GATE,
@@ -117,6 +119,8 @@ export type Eats4 = {
   area: AreaDef;
   /** 店の置き場（建物の1階の店の前の立つ所。はじめが「奥」の店） */
   shops: XY[];
+  /** 建物の扉の前（「店に入る」が出る点。建物1軒に1つ。はじめがその通りの代表） */
+  doors: XY[];
 };
 
 const eatArea = (id: string, shops: readonly XY[]): AreaDef => {
@@ -127,8 +131,22 @@ const eatArea = (id: string, shops: readonly XY[]): AreaDef => {
 
 export const EATS4: readonly Eats4[] = DISTRICTS4.map((d) => {
   const shops = EAT_FRONTS[d.id].map((p) => [p[0], p[1]] as XY);
-  return { street: d.street, district: d.id, area: eatArea(`eats-${d.id}`, shops), shops };
+  return { street: d.street, district: d.id, area: eatArea(`eats-${d.id}`, shops), shops, doors: EAT_DOORS[d.id].map((p) => [p[0], p[1]] as XY) };
 });
+
+/**
+ * 「店に入る」の遊び場の鍵と点（扉ごとに1つ）。はじめの扉は `eat:<地区>`、2軒目からは `eat:<地区>:<番号>`
+ * @return 鍵・点・飲食店街
+ */
+export const eatSpots4 = (): { id: string; at: XY; eats: Eats4 }[] =>
+  EATS4.flatMap((e) => e.doors.map((at, i) => ({ id: i ? `eat:${e.district}:${i}` : `eat:${e.district}`, at, eats: e })));
+
+/**
+ * 遊び場の鍵から飲食店街を引く（`eat:<地区>`・`eat:<地区>:<番号>`）。
+ * @param id 遊び場の鍵
+ * @return 飲食店街（違えば null）
+ */
+export const eatsOfSpot4 = (id: string): Eats4 | null => (id.startsWith("eat:") ? EATS4.find((e) => e.district === id.split(":")[1]) ?? null : null);
 
 /* ---------------------------------------------------------------- 基本採集の場所（V-D05-3・K-08・VU-58） */
 
@@ -234,7 +252,7 @@ export type Place4 = {
   /** 画面に出す名前 */
   name: string;
   district: DistrictId4;
-  /** 目的地の点（印を出す所。立つ所か面のまん中） */
+  /** 目的地の点（印を出す所。建物は扉の前） */
   at: XY;
   /** 料理通りの「奥の店」（第7話の子猫）。料理通りだけ */
   back?: XY;
@@ -262,7 +280,7 @@ const EATS_STORY = EATS4.find((e) => e.district === "ring")!;
  * 乗り場のそばの拾う所（VU-43 の最初の1回）は粉ひき小屋（拾う 14）
  */
 /** 物語の「採集の場所」は乗り場のそばの拾う所（初めて降りて 30 秒のうちに手で1回拾う。VU-43。粉ひき小屋） */
-const GATHER_NEAR: XY = GATHER4.pick.reduce((a, p) => (Math.hypot(p[0] - TERMINAL_AT[0], p[1] - TERMINAL_AT[1]) < Math.hypot(a[0] - TERMINAL_AT[0], a[1] - TERMINAL_AT[1]) ? p : a));
+const GATHER_NEAR: XY = GATHER4.pick.reduce((a, p) => (Math.hypot(p[0] - LANDING_AT[0], p[1] - LANDING_AT[1]) < Math.hypot(a[0] - LANDING_AT[0], a[1] - LANDING_AT[1]) ? p : a));
 
 /**
  * **施設の主の立ち位置**（表2-1。フレッドはレシピ屋・ネクストレベルニキは宿）。主は施設の前の、遊ぶ人が立つ所（`at`）を
@@ -276,20 +294,18 @@ const NEXTLEVEL_AT: XY = [INN.stand[0] + 40, INN.stand[1] - 18];
 const KITCHEN_AT: XY = [COURTYARD.x, COURTYARD.y + 35];
 const CHEF_AT: XY = [COURTYARD.x, COURTYARD.y - 20];
 /**
- * 乗り場の主（案内鳥とタカシおじさん）。広場の南の口の車寄せ（`terminal-apron`）の中、南北の大通り（avenue-c。幅 150）の
- * **両側の歩道の帯**（車道の外。`layout.ts` の `onCarriage`）に、通りをはさんで向かい合って立てる。立つ所と降り立つ点はあける。
- * - 乗り場の建物の背の後ろ（西）に立てると、建物の絵に隠れる。売店の絵（東）の後ろも同じ。歩道の帯は、どちらの絵の矩形にも掛からない
- * - 案内鳥は、前は立つ所の右 80 に立てたが、そこは売店の絵の陰で見えなかった（受入 2026-12-16）
- * - そのあと大通りの上（中心線から 7・33）に立てたが、車道の上だった（受入の審査 2026-12-16。たかしと案内鳥が車道に立つ）
- * 案内鳥は西の歩道の、降り立つ点の南 61（`ARRIVE` 64 の外・`ARRIVE`+24 の内）。物語の層は、話す手順の相手の `ARRIVE` に
- *   入ると行き方の道を消し、`ARRIVE`+24 より外へ出ると相手への道を引き直す（`story/Layer4.tsx`）。降り立つ点がその輪の内だと
- *   歩き出しで道が相手へ引き直され、相手が北の歩道（立つ所より北）だと旧市街・台所・市場など 25/50 の行き先へ自動で歩く途中で
- *   道が消えた（受入の巡回 2026-12-16「地区をまたいだ直後」が境目の広場で止まった）。ここなら 5/50（前の車道の上と同じ）。
- *   最初の会話（VU-42）では板の上のふちに立つ（スキップは板の中。`story/story4.css`）
- * たかしは東の歩道の、売店の立つ所より南（売店の前に立った主人公の頭と重ならない）
+ * 乗り場の主（タカシおじさん）は、乗り場の扉の東の脇（建物と南北の大通りの歩道のあいだ。停めたバスに隠れない側）。扉の前の、
+ * 遊ぶ人が立つ所はあける。前は広場の南の口の東の歩道に立ち、そこで「売店に入る」が出て、売店の入口がこの人の所に見えた
+ * （利用者の指摘 2026-12-23）
  */
-const TAKASHI_AT: XY = [TERMINAL_AT[0] + 117, TERMINAL_AT[1] + 63];
-const GUIDE_AT: XY = [TERMINAL_AT[0] + 1, TERMINAL_AT[1] + 81];
+const TAKASHI_AT: XY = [TERMINAL_AT[0] + 56, TERMINAL_AT[1] - 4];
+/**
+ * 案内鳥は、初めて降りる所（広場の南の口）の西の歩道（車道の外。`layout.ts` の `onCarriage`）。降り立つ点の南 61（`ARRIVE` 64 の外・
+ * `ARRIVE`+24 の内）。物語の層は、話す手順の相手の `ARRIVE` に入ると行き方の道を消し、`ARRIVE`+24 より外へ出ると相手への道を
+ * 引き直す（`story/Layer4.tsx`）。降り立つ点がその輪の内だと歩き出しで道が相手へ引き直され、自動で歩く途中で道が消えた
+ * （受入の巡回 2026-12-16）。最初の会話（VU-42）では板の上のふちに立つ（スキップは板の中。`story/story4.css`）
+ */
+const GUIDE_AT: XY = [LANDING_AT[0] + 1, LANDING_AT[1] + 81];
 
 const placeList: Omit<Place4, "district">[] = [
   { id: "busstop", name: "乗り場", at: TERMINAL_AT, building: "busstop", npc: { takashi: TAKASHI_AT, guide: GUIDE_AT } },
@@ -297,7 +313,7 @@ const placeList: Omit<Place4, "district">[] = [
   { id: "kitchen", name: "宿の台所", at: KITCHEN_AT, building: "kitchen", npc: { chef: CHEF_AT } },
   { id: "store", name: "売店", at: I.store!.stand, building: "store" },
   { id: "market", name: "市場", at: I.market.stand, building: "market" },
-  { id: "diner", name: "料理通り", at: [EATS_STORY.area.x, EATS_STORY.area.y], back: EATS_STORY.shops[0] },
+  { id: "diner", name: "料理通り", at: EATS_STORY.doors[0], back: EATS_STORY.shops[0] },
   { id: "tower", name: "展望の塔", at: DECK4, building: "tower" },
   { id: "recipe", name: "レシピ屋", at: I.recipe.stand, building: "recipe", npc: { fred: FRED_AT } },
   { id: "edit", name: "ショート編集所", at: I.seedShed!.stand, building: "seedShed" },
