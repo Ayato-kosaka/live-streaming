@@ -44,10 +44,13 @@ function useGameOpen(): boolean {
 export default function WearDoor({ shelf, at }: { shelf: ShelfHook; at: "me" | "tip" }) {
   const [open, setOpen] = useState(false);
   const gameOpen = useGameOpen();
+  const { me, meRead, linking } = useAuth();
   const look = hasLook(shelf);
   const show = at === "tip" ? look : look || gameOpen;
   if (!show) return null;
   const pic = wornPic(shelf, at === "tip" ? 128 : 256) ?? AYATO_SRC;
+  /* 誰の姿か決まるまでは、絵の場所だけ空けておく（あやとの姿を先に見せない） */
+  const waiting = me?.channelId ? shelf.s.st === "wait" : meRead === "wait" || linking;
   return (
     <>
       {at === "tip" ? (
@@ -57,7 +60,7 @@ export default function WearDoor({ shelf, at }: { shelf: ShelfHook; at: "me" | "
         </button>
       ) : (
         <button type="button" className="wd-door" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-          <img src={pic} alt="" />
+          {waiting ? <span className="wd-door-blank" aria-hidden="true" /> : <img src={pic} alt="" />}
           <span className="wd-door-t">
             <b>着せ替え</b>
             {/* 狭い幅で語の途中で折れないよう、ひとまとまりずつ折る */}

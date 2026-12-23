@@ -127,14 +127,14 @@ export function canWear4(s: Life4, key: string): boolean {
  * - `later`: その趣味のレベルが上がるとレシピ屋に並ぶ
  * - `wait`: 材料の街に旅歩きのレベルが届くか、前の物語を終えるとレシピ屋に並ぶ
  *
- * 外食は `eat`（持っていて、料理通りで食べる）、名所は `shot`（展望の塔で撮る）、旅の記録は `trip`（地域の素材）・
+ * 名所は `shot`（展望の塔で撮る）、旅の記録は `trip`（地域の素材）・
  * `rare`（珍品）、ペットは `adopt`（ペットの家で迎える）。どの部の影絵にも付ける（料理だけに付けていたので、
  * ほかの図鑑は「？？？」が並ぶだけだった）
  */
 export type BookHow4 = "shop" | "story" | "bought" | "later" | "wait" |
-  "eat" | "shot" | "trip" | "rare" | "adopt";
+  "shot" | "trip" | "rare" | "adopt";
 
-/** 在りか → 図鑑の開き方（料理の部は、持っているものが影絵にならないので `done` は来ない） */
+/** 在りか → 図鑑の開き方（持っているものは影絵にならないので `done` は来ない） */
 const HOW_OF4: Readonly<Record<Where4, BookHow4>> = {
   shelf: "shop", story: "bought", chapter: "story", done: "story",
   wait: "wait", later: "later",
@@ -159,8 +159,9 @@ export type BookItem4 = {
   /** 作ろうとして失敗したことがある（料理） */
   failed?: true;
   /**
-   * レシピを持っているが、まだ作っていない料理（料理の部だけ）。図鑑には載っていない（`at` は null）が、
-   * 影絵にしない（鍵を返す）。開いたレシピと開いていないレシピを、図鑑で一目で分けるため（#384 ⑭）
+   * 手に入れたが、まだ使っていないもの（持っていて作っていないレシピ・受け取って食べていない料理）。図鑑には載って
+   * いない（`at` は null）が、影絵にしない（鍵を返す）。影絵のままだと、受け取った品が図鑑のどこにも見えず、消えた
+   * ように見えた（#384 ⑭・VU-94）
    */
   own?: true;
   /**
@@ -231,7 +232,11 @@ function veil(items: BookItem4[]): BookItem4[] {
     if (x.at !== null) return {...x, ...kids};
     const failed = x.failed ? {failed: true as const} : {};
     /* 持っているレシピは、作る前でも鍵だけ返す（名前と絵は画面が料理の記録から引く） */
-    if (x.own) return {key: x.key, at: null, own: true as const, ...failed};
+    if (x.own) {
+      return x.key?.startsWith("d:") ?
+        {key: x.key, at: null, own: true as const, ...failed} :
+        {...x, at: null, ...kids};
+    }
     return {key: null, at: null, ...failed,
       ...(x.how ? {how: x.how} : {}),
       ...(x.travel ? {travel: x.travel} : {}), ...kids};
@@ -282,6 +287,7 @@ function cookItems(s: Life4): BookItem4[] {
 
 /**
  * 外食の部（美食家の在庫の店と料理）。手に入れ方は、レシピ屋の棚と同じ在りか（`dishWhere4`）から決める。
+ * 受け取って、まだ食べていない料理は `own`（影絵にせず、どの店で食べられるかを画面が出す。VU-94）。
  * @param {Life4} s 書類
  * @return {BookItem4[]} 項目
  */
@@ -291,12 +297,13 @@ function dineItems(s: Life4): BookItem4[] {
   return QUIZ_DISHES4.map((d) => {
     const row = rows.get(d.id);
     const where = row ? dishWhere4(s, row, lv) : "later";
-    const how: BookHow4 = where === "done" ? "eat" : HOW_OF4[where];
-    return withHow(itemOf(s, {key: `o:${d.id}`, fill: () => {
+    const it = itemOf(s, {key: `o:${d.id}`, fill: () => {
       const art = mediaRef4(`o:${d.id}`);
       return {name: d.name, src: {date: d.date, v: d.v},
         ...(art ? {art} : {})};
-    }}), how);
+    }});
+    if (it.at === null && where === "done") return {...it, own: true as const};
+    return withHow(it, HOW_OF4[where]);
   });
 }
 
