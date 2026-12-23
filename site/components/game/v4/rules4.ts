@@ -88,8 +88,8 @@ export const RULES4_CHAPTERS: readonly Rules4Chapter[] = [
   {
     id: "coop",
     title: "共同クエスト",
-    claim: "島の全員の数えで、名所・旅枠・コンロ・編集の枠が開く。",
-    ks: ["K-59", "K-60"],
+    claim: "名所は4軒ずつ並んで建ち、遊びの対象ごとに点が入る。旅枠・コンロ・編集の枠は、島の全員の数えで開く。",
+    ks: ["K-59", "K-60", "K-85"],
   },
   {
     id: "boost",

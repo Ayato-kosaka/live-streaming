@@ -13,6 +13,7 @@
  */
 
 import { COOKING, actOf, aimOf, bandStep, kindOf, type Aim, type Here, type StepNow, type StoryNow } from "./aim";
+import { SAY4 } from "../say4";
 import { stepOf } from "./items";
 import { waitLeft } from "./left";
 import { sellRows4, type SellIn4 } from "../sell4";
@@ -75,12 +76,14 @@ export function newestFirst<T extends DishPick>(recipes: readonly T[]): T[] {
 /**
  * **台所の板の「作る料理」の最初の選び。**
  * 1. いまの手順が料理を名指していて、そのレシピを持っている → その料理
- * 2. 作れる料理（材料がそろう）のうち、最後に教わったもの
- * 3. 作れる料理が無い → 採集だけでそろう料理のうち最後に教わったもの（`gatherable` を渡したとき。帯と印が、その料理の
+ * 2. いまの手順か、まだのデイリー依頼が名指す料理（`opt.asked`。`quest4.ts` の `askedFirst4`）。材料が足りず、ほかに作れる
+ *    料理があるときは選ばない（印は付いている。押せない品を選んだ形で開かない）
+ * 3. 作れる料理（材料がそろう）のうち、最後に教わったもの
+ * 4. 作れる料理が無い → 採集だけでそろう料理のうち最後に教わったもの（`gatherable` を渡したとき。帯と印が、その料理の
  *    足りない食材の採集の場所を指す。`dishShort`）。それも無ければ最後に教わったもの
  * @param story 物語の欄
  * @param recipes 持っているレシピ
- * @param gatherable 採集で出る食材か（渡さなければ 3 の前半を飛ばす）
+ * @param gatherable 採集で出る食材か（渡さなければ 4 の前半を飛ばす）
  * @return 料理の id（レシピが無ければ空）
  */
 export function firstDish(story: StoryNow | null | undefined, recipes: readonly (DishPick & { uses?: Readonly<Record<string, number>> })[], opt?: GatherOpt): string {
@@ -88,6 +91,8 @@ export function firstDish(story: StoryNow | null | undefined, recipes: readonly 
   if (named && recipes.some((r) => r.id === named)) return named;
   const order = newestFirst(recipes);
   const made = order.find((r) => r.can > 0)?.id;
+  const asked = recipes.find((r) => r.id === opt?.asked);
+  if (asked && (asked.can > 0 || !made)) return asked.id;
   if (made) return made;
   const near = opt ? gatherDish(recipes, opt)?.id : undefined;
   return near ?? order[0]?.id ?? "";
@@ -106,6 +111,8 @@ export type GatherOpt = {
   batch?: number;
   /** その食材の採集ポイントが、いま島に出ているか（渡さなければ出ているとみる） */
   out?: (food: string) => boolean;
+  /** 手順か依頼が名指す料理（台所の最初の選びだけが使う） */
+  asked?: string;
 };
 
 /**
@@ -208,6 +215,19 @@ export function closeAfter(prev: StoryNow | null | undefined, next: StoryNow | n
 /** 台所の板が読むレシピのうち、材料まで（口の `cook.recipes`） */
 export type DishUses = DishPick & { uses: Readonly<Record<string, number>> };
 
+/**
+ * 足りない材料（材料の並びのまま）。物語の手順・依頼のカード・台所が、同じ数え方で言う
+ * @param uses 1皿の材料
+ * @param have 食材 → 持っている数
+ * @param batch 何皿分か
+ * @return 食材と足りない数（足りていれば空）
+ */
+export function dishLack4(uses: Readonly<Record<string, number>>, have: (food: string) => number, batch = 1): [string, number][] {
+  return Object.entries(uses)
+    .map(([f, n]): [string, number] => [f, n * batch - have(f)])
+    .filter(([, n]) => n > 0);
+}
+
 /** 料理を作る物語の手順（第3話の作る・第4話の料理の課題（回数は K-77）・第6話の2つ目のレシピ）。名指しの料理が無い手順は採集だけでそろう料理を見る */
 const COOK_STEP = COOKING;
 
@@ -247,9 +267,7 @@ export function dishShort(
     r = gatherDish(recipes, { ...opt, have });
     if (!r) return null;
   }
-  const short = Object.entries(r.uses)
-    .map(([f, n]): [string, number] => [f, n * b - have(f)])
-    .filter(([, n]) => n > 0);
+  const short = dishLack4(r.uses, have, b);
   if (!short.length) return null;
   /* 名指しの無い手順: 足りない食材がどれも島に出ていなければ、いまある分（1皿でも）を作りに行く */
   if (!id && opt?.out && !short.some(([f]) => opt.out!(f)) && recipes?.some((x) => x.can > 0)) return null;
@@ -403,6 +421,17 @@ export function reachable<P extends { kind: string }>(gather: { points: readonly
   return (gather?.points ?? []).filter((p) => p.kind !== "shake" || gather?.canShake !== false);
 }
 
+/**
+ * 採集ポイントのうち、その点にいちばん近いもの。
+ * @param points ポイント（1つ以上）
+ * @param x 点
+ * @param y 点
+ * @return いちばん近いポイント
+ */
+export function nearestPoint<P extends { kind: string; spot: number }>(points: readonly P[], x: number, y: number): P {
+  return points.reduce((a, b) => (pointDist(b, x, y) < pointDist(a, x, y) ? b : a));
+}
+
 /** 採れるポイントが1つも無いあいだの帯（待てば必ず明ける待ち。K-09） */
 export const LEAD_WAIT = "島の実りが戻るのを待つ";
 
@@ -418,7 +447,7 @@ export const LEAD_WAIT = "島の実りが戻るのを待つ";
  */
 export function leadBand(lead: { food: string; verb: string | null; any: boolean }, name: (food: string) => string): string {
   if (!lead.verb) return LEAD_WAIT;
-  return `${name(lead.food)}を${VERB_JA[lead.verb] ?? "拾う"}`;
+  return SAY4[lead.verb as "pick" | "shake" | "dig"]({ name: name(lead.food) });
 }
 
 /** 採れる言い方（補足の「〜できます」の形） */
@@ -449,7 +478,7 @@ export function leadHint(
 /** 元気が満タンで食べられないあいだの帯の補足（揺する・掘るのポイントへ案内する。`eatFull`） */
 export const FULL_HINT = "印のところでできます";
 
-/** 撮れる名所が0のあいだの帯「名所の布を外しに行く」の補足（布をかぶった名所の前で、決めるボタンが「布を外す」になる） */
+/** 撮れる名所が0のあいだの帯「〈名所〉の布を外す」の補足（布をかぶった名所の前で、決めるボタンが「布を外す」になる） */
 export const VEIL_HINT = "名所の前で「布を外す」を押す";
 
 /** 行ける街が1つのあいだの帯「レシピ屋で行き先を買う」の補足（レシピ屋の棚の名前。`RecipeShop4.tsx`） */
@@ -625,6 +654,13 @@ export const LANDMARK_WAIT = "名所を建てています。建つと撮れま�
 export const LANDMARK_WAIT_BAND = "島に名所が建つのを待つ";
 
 /**
+ * 同じあいだの帯の1行。いま建てている名所の名前で言う（どれも建て始めていなければ `LANDMARK_WAIT_BAND`）。
+ * @param name いちばん早く建つ名所の名前
+ * @return 1行
+ */
+export const landmarkBand = (name: string | null): string => (name ? `${name}の完成を待つ` : LANDMARK_WAIT_BAND);
+
+/**
  * **島の名所を撮る手順か**: 第5話〈名所写真家〉の `media1`・第5話で美食家を選んだ人の第6話の `media2`・第8話から先の
  * `play:photo`（VS-27）
  * @param st 帯の手順
@@ -649,7 +685,7 @@ export function landmarkWait(story: StoryNow | null | undefined, photo: PhotoNow
 }
 
 /** 撮れる名所が0で、布をかぶった名所へ案内するときの帯の1行 */
-export const VEIL_BAND = "名所の布を外しに行く";
+export const veilText = (name: string): string => `${name}の布を外す`;
 
 /** 案内の先: 布をかぶった名所（名所の予定地の id と立つ点）か、布を外した名所の物語の次の手順 */
 export type VeilLead = { kind: "veil"; id: string; at: [number, number] } | { kind: "step"; st: StepNow };
@@ -683,12 +719,13 @@ export function veilLead(story: StoryNow | null | undefined, photo: PhotoNow | n
 }
 
 /**
- * 案内の先の帯の1行（布の所は `VEIL_BAND`、物語の続きはその手順の一言）。
+ * 案内の先の帯の1行（布の所は名所の名前で、物語の続きはその手順の一言）。
  * @param v 案内の先
+ * @param name 名所の名前を引く口
  * @return 1行
  */
-export function veilBand(v: VeilLead): string {
-  return v.kind === "veil" ? VEIL_BAND : (actOf(v.st) ?? VEIL_BAND);
+export function veilBand(v: VeilLead, name: (id: string) => string): string {
+  return v.kind === "veil" ? veilText(name(v.id)) : (actOf(v.st) ?? "");
 }
 
 /**

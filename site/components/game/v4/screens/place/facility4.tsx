@@ -26,10 +26,14 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Mous
 import { Coin } from "../../../ui";
 import { Help4 } from "../../Help4";
 import { BOUGHT_WORD } from "../../story/bought";
+import { askText4 } from "../../name4";
 import type { NeedRows } from "../../story/hint";
+import { wrapAsk4 } from "../../ui/ItemCell4";
+import { dishInBag4 } from "../table4";
 import { foodPic4 } from "../../pics";
 import type { Help4Id } from "../../help4";
 import type { Body4, Res4, View4 } from "../../api4";
+import type { Goal4 } from "../../goal4";
 import { FullScreen4, Tabs4 } from "../../ui/panel";
 import type { Rule4 } from "../../ui/layer4";
 import type { Notice4 } from "../../ui/notice";
@@ -53,31 +57,32 @@ export type PlaceProps4 = {
   /** 知らせを1つ出す（断り・レシピを買ったなど、島の画面の返事が拾わないもの） */
   notice: (n: Notice4) => void;
   onBack: () => void;
-  /** 画面を閉じて、行き先への道を引く（行き先の表の id か、飲食店街の `eat:<地区>`。`Isle4.tsx` の `goRoute`） */
-  onRoute?: (to: string) => void;
+  /** 画面を閉じて、行き先への道を引く（`goal4.ts`） */
+  onRoute?: (to: Goal4) => void;
   /** 持ち物の「料理」を開く（食べる・撮る分のスタミナが足りない人へ） */
   onEat?: () => void;
 };
 
 /**
- * **スタミナが足りない人へ**（料理通り・展望の塔の下の帯）。いくつ足りないかを言い（「あと4」は、残りが4とも読める）、すぐ戻せるほう（持っている料理を食べる）と、休む場所への
+ * **スタミナが足りない人へ**（料理通り・展望の塔の下の帯）。いくつ足りないかを言い（「あと4」は、残りが4とも読める）、すぐ戻せるほう（持っている料理を、名前で言う。押すと持ち物がその料理で開く）と、休む場所への
  * 道を出す。前は「次の1つは 18:52」とだけ言い、1つ戻っても足りないうえ、どうすれば戻るかが出なかった
  * @param cost 1回に使う数
  */
 export function Tired4({ view, cost, onRoute, onEat }: Pick<PlaceProps4, "view" | "onRoute" | "onEat"> & { cost: number }) {
   const n = cost - view.stamina.v;
-  const dish = !!view.bag?.items.some((x) => x.tab === "dish" && x.n > 0);
+  const first = dishInBag4(view);
+  const eat = first ? (askText4({ type: "cook", on: `d:${first.id}` }, { as: "eat", short: true }) ?? null) : null;
   return (
     <>
       <p className="pl4-foot-line">{`スタミナが${n > 0 ? n : ""}足りません`}</p>
       <span className="pl4-tired">
-        {dish && onEat ? (
+        {eat && onEat ? (
           <button type="button" className="u4-btn" onClick={onEat}>
-            料理を食べる
+            {wrapAsk4(eat)}
           </button>
         ) : null}
         {onRoute ? (
-          <button type="button" className={dish && onEat ? "u4-btn is-sub" : "u4-btn"} onClick={() => onRoute("rest")}>
+          <button type="button" className={eat && onEat ? "u4-btn is-sub" : "u4-btn"} onClick={() => onRoute({ place: "rest" })}>
             休む場所への道
           </button>
         ) : null}

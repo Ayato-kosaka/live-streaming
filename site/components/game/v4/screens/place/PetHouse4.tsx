@@ -21,13 +21,15 @@
  */
 
 import { useEffect, useState, type ReactNode } from "react";
-import { recipeBySlug } from "@/content/recipes";
+import { dishName4 } from "./look4";
 import { gameSize } from "../../../art";
 import { placeOf } from "../../district";
 import { dishPic4 } from "../../pics";
 import type { Body4, Res4 } from "../../api4";
 import { GotCard4 } from "../../ui/gotcard4";
 import { ItemCell4 } from "../../ui/ItemCell4";
+import { PickMark4 } from "../../ui/Target4";
+import { askedFirst4, pickOf4 } from "../../quest4";
 import { Tabs4 } from "../../ui/panel";
 import { Done4, Meter4 } from "../../ui/state";
 import { Bought4, CellName4, PickBar4, PlaceScreen4, Price4, Soon4, soonMain4, whyPlace4, type PlaceProps4 } from "./facility4";
@@ -63,7 +65,6 @@ const whyOf = (why: string) => WHY[why] ?? whyPlace4(why);
 
 /** 子の大きい絵（`pet-kuro` → `/game/pet/lg/kuro.webp`。背480）。`pet-` で始まらない絵は、絵の表の元の絵 */
 const petArt = (art: string | null) => (!art ? null : art.startsWith("pet-") ? `/game/pet/lg/${art.slice(4)}.webp` : (gameSize(art)?.src ?? null));
-const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
 
 /** 世話のあとの一言（子の絵の上） */
 function cheerOf(r: Res4, p: PetHouse4View): string | null {
@@ -124,7 +125,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
   };
 
   const shown: Tab = p.pets.length ? (tab ?? "home") : "adopt";
-  const one: PetOne4 | null = p.pets.find((x) => x.id === who) ?? p.pets[0] ?? null;
+  const one: PetOne4 | null = p.pets.find((x) => x.id === who) ?? askedFirst4(view, "pet", p.pets, (x) => `p:${x.id}`) ?? p.pets[0] ?? null;
   const tabs = p.pets.length ? (
     <Tabs4
       label="ペットの家"
@@ -245,6 +246,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
               <button type="button" className="pt5-who-b" aria-pressed={x.id === one.id} aria-label={x.name} onClick={() => setWho(x.id)}>
                 {petArt(x.art) ? <img src={petArt(x.art)!} alt="" draggable={false} /> : null}
                 {x.full.low ? <span className="u4-dot" aria-hidden="true" /> : null}
+                <PickMark4 p={pickOf4(view, "pet", `p:${x.id}`)} />
               </button>
             </li>
           ))}
@@ -281,12 +283,13 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
           if (!look) return null;
           return (
             <li key={x.kind}>
-              <button type="button" className="pt5-care" disabled={busy || wait || tired} onClick={() => void send({ type: "pet.care", pet: one.id, kind: x.kind }, one.id)}>
+              <button type="button" className="pt5-care" data-care={x.kind} disabled={busy || wait || tired} onClick={() => void send({ type: "pet.care", pet: one.id, kind: x.kind }, one.id)}>
                 <span className="pt5-care-ico">
                   <Mark4 k={look.mark} size={26} />
                 </span>
                 <b>{look.label}</b>
                 <small>{wait ? `${clock4(x.at as number)}から` : tired ? "元気が足りない" : " "}</small>
+                <PickMark4 p={pickOf4(view, "pet", `p:${one.id}`, x.kind)} />
               </button>
             </li>
           );
@@ -330,13 +333,18 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
         </div>
       ) : null}
 
-      <h3 className="pl4-h">ご飯</h3>
+      <h3 className="pl4-h">
+        <span>
+          ご飯
+          <PickMark4 inline p={pickOf4(view, "pet", `p:${one.id}`, "feed")} />
+        </span>
+      </h3>
       {dishes.length ? (
         <ul className="u4-grid pt5-dishes">
           {dishes.map((d) => (
             <li key={d.key} className="pl4-cell">
-              <ItemCell4 art={dishPic4(d.dish)!} name={dishName(d.dish)} n={d.n} star={d.star} selected={chosen?.key === d.key} onClick={() => setDish(d.key)} />
-              <CellName4 name={dishName(d.dish)} />
+              <ItemCell4 art={dishPic4(d.dish)!} name={dishName4(d.dish)} n={d.n} star={d.star} selected={chosen?.key === d.key} onClick={() => setDish(d.key)} />
+              <CellName4 name={dishName4(d.dish)} />
             </li>
           ))}
         </ul>
@@ -347,7 +355,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
       {chosen ? (
         <PickBar4
           art={dishPic4(chosen.dish)}
-          name={dishName(chosen.dish)}
+          name={dishName4(chosen.dish)}
           sub={<span>持っている {chosen.n}</span>}
           action={
             <button type="button" className="u4-btn" data-spend4="" disabled={busy || !one.full.room} onClick={() => void send({ type: "pet.feed", pet: one.id, key: chosen.key }, one.id)}>

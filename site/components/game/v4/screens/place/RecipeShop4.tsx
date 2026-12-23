@@ -26,7 +26,6 @@ import { useState } from "react";
 import { recipeStart, tripStart } from "../../story/now";
 import { boughtOf } from "../../story/bought";
 import { writeFollow } from "../../story/follow";
-import { recipeBySlug } from "@/content/recipes";
 import { now4 } from "../../clock4";
 import { dishPic4, foodPic4, mediaPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
@@ -34,10 +33,9 @@ import { eateryOf } from "./fields4";
 import { EATS4, PLACES4 } from "../../district";
 import type { HobbyRow4 } from "../hobby/hobby4";
 import { Bought4, CellName4, Phrases4, PickBar4, PlaceScreen4, Price4, useAct4, type PlaceProps4 } from "./facility4";
-import { cityArt4, foodName4 } from "./look4";
+import { cityArt4, foodName4, dishName4 } from "./look4";
 import { cookOf4 } from "./useStoves4";
 
-const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
 
 type Kind = "recipe" | "trip" | "dish";
 type Row = { kind: Kind; id: string; name: string; art: string; price: number; where: string[]; uses?: Record<string, number>; away?: Record<string, string> };
@@ -65,7 +63,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
   /* 絵の引けない品は格子に入れない（VU-10） */
   const recipes = (c?.shelf ?? []).filter((r) => !!dishPic4(r.id));
   const rows: Record<Kind, Row[]> = {
-    recipe: recipes.map((r) => ({ kind: "recipe", id: r.id, name: dishName(r.id), art: dishPic4(r.id)!, price: r.price, where: buyLine("recipe"), uses: r.uses, away: r.away })),
+    recipe: recipes.map((r) => ({ kind: "recipe", id: r.id, name: dishName4(r.id), art: dishPic4(r.id)!, price: r.price, where: buyLine("recipe"), uses: r.uses, away: r.away })),
     trip: (view.shelf?.travel ?? []).flatMap((x) => {
       const art = cityArt4(x.id);
       return art ? [{ kind: "trip" as const, id: x.id, name: x.name, art, price: x.price, where: buyLine("trip") }] : [];
@@ -93,7 +91,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
   const cityName = (id: string) => view.travel?.cities.find((x) => x.id === id)?.name ?? null;
   const names = { name: (f: string) => foodName4(f, view.travel?.names?.foods), city: cityName };
   const bought: Record<Kind, (ReturnType<typeof boughtOf>[number] & { art: string | null; name: string })[]> = {
-    recipe: boughtOf(view.story, "recipe", now, names).map((b) => ({ ...b, art: dishPic4(b.id), name: dishName(b.id) })),
+    recipe: boughtOf(view.story, "recipe", now, names).map((b) => ({ ...b, art: dishPic4(b.id), name: dishName4(b.id) })),
     trip: boughtOf(view.story, "trip", now).flatMap((b) => {
       const name = cityName(b.id);
       return name ? [{ ...b, art: cityArt4(b.id), name }] : [];
@@ -105,7 +103,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
   };
   /* 受け取って、まだ食べていない料理（飲食店の画面を開かなくても、受け取った料理と食べられる通りがここで分かる） */
   const ready = (eateryOf(view)?.dishes ?? []).filter((d) => !d.eaten).map((d) => {
-    const at = EATS4.find((e) => e.street === d.street)?.district;
+    const door = EATS4.find((e) => e.street === d.street)?.doors[0].id;
     return {
       id: d.id,
       art: mediaPic4(d.photo),
@@ -113,7 +111,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
       line: null,
       tag: "受け取った",
       hint: whereOf("dish", d.streetName),
-      ...(onRoute && at ? { go: { word: "道を出す", run: () => onRoute(`eat:${at}`) } } : {}),
+      ...(onRoute && door ? { go: { word: "道を出す", run: () => onRoute({ place: door }) } } : {}),
     };
   });
   const shelves = SHELVES.filter((s) => isOpen(s.hobby));
@@ -228,7 +226,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
                 <Phrases4 parts={["宿の台所で、", "作ってみよう"]} />
               </p>
               {onRoute ? (
-                <button type="button" className="u4-btn" data-route="kitchen" onClick={() => onRoute("kitchen")}>
+                <button type="button" className="u4-btn" data-route="kitchen" onClick={() => onRoute({ place: "kitchen" })}>
                   台所への道を出す
                 </button>
               ) : null}

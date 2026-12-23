@@ -16,7 +16,9 @@
  * - `dim`: 色を落とす（まだ開いていない）・`shadow`: 影絵（まだ手に入れていない。図鑑）・`selected`: 選んでいる
  */
 
+import type { Pick4 } from "../quest4";
 import { Count4, Stars4 } from "./state";
+import { PickMark4 } from "./Target4";
 import "./ui4.css";
 
 /**
@@ -32,6 +34,8 @@ const WORDS4 =
  * @return 切れ目を入れた名前
  */
 export const wrapName4 = (name: string): string => name.replace(/^[^（]+/, (s) => s.replace(WORDS4, "$1\u200b")).replace(/(.)（/g, "$1\u200b（");
+/** 頼みの文（「レーズンくるみパンを1皿作る」）。名前の切れ目に足して、「から」「を」のあとで折れる（「受／け取る」と割れない） */
+export const wrapAsk4 = (text: string): string => wrapName4(text).replace(/(から|を|の(?=動画|写真|荷物))(?=[^\u200b])/g, "$1\u200b");
 /**
  * マスと帯の名前。「（」の前で必ず改める（2行目を「（」から始める）。箱は `white-space: pre-line`。
  * @param name 名前
@@ -71,6 +75,7 @@ export function ItemCell4({
   dim = false,
   shadow = false,
   selected,
+  pick,
   onClick,
 }: {
   art: string;
@@ -80,14 +85,23 @@ export function ItemCell4({
   dim?: boolean;
   shadow?: boolean;
   selected?: boolean;
+  /** デイリー依頼の品・効く名所の印（`quest4.ts` の `pickOf4`。遊びの品を選ぶ所では必ず渡す） */
+  pick?: Pick4 | null;
   onClick?: () => void;
 }) {
   const cls = ["u4-cell", dim ? "is-dim" : "", shadow ? "is-shadow" : ""].filter(Boolean).join(" ");
-  return (
+  const cell = (
     <button type="button" className={cls} title={name} aria-label={`${name}${star > 0 ? ` 星${star}` : ""}${n > 1 ? ` ${n}こ` : ""}`} aria-pressed={selected} onClick={onClick}>
       <img src={art} alt="" width={64} height={64} draggable={false} />
       <Stars4 n={star} />
       <Count4 n={n} />
     </button>
+  );
+  if (!pick) return cell;
+  return (
+    <span className="u4-cellbox">
+      {cell}
+      <PickMark4 p={pick} />
+    </span>
   );
 }

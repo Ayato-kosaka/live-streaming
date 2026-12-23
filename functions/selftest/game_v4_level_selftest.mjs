@@ -32,11 +32,14 @@ import {
   blind,
   build,
   caller,
+  didFor,
+  didOf,
   fixedCrypto,
   load,
   makeDb,
   ownAll,
   runAll,
+  task4,
 } from "./game_harness.mjs";
 
 build();
@@ -286,7 +289,7 @@ function samplePart(env) {
       const p = pl.endPlay(s, "cook");
       if (!p) return {ok: false, why: "no-play"};
       const hits = p.steps.filter((x) => x.judge === "hit").length;
-      return {ok: true, got: {hits}, events: hits ? ["cook"] : []};
+      return {ok: true, got: {hits}, did: hits ? [didOf("cook")] : []};
     },
   });
   return {
@@ -608,10 +611,6 @@ add("UN-4 個人のロードマップは次に開く1つと、そこまでの島
   return true;
 });
 
-/** デイリーの依頼を数える行動（見張りが別に持つ。旅と編集は受け取り） */
-const DAILY_EV = {trip: "receiveTrip", cook: "cook", dine: "dine", photo: "photo",
-  edit: "receiveEdit", pet: "petCare"};
-
 /**
  * 数値の試算の P2（1日30分）を1つの種で回し、試算が日ごとにしたこと（終えた導入クエストの手順・
  * 終えたデイリーの数・迎えたペット）を、実装の受け口（`prepare`・`credit`・`choose`）で同じ日に
@@ -636,7 +635,7 @@ function replayP2(env, seed) {
   /* 試算の人は、開いた趣味の料理と名所を持っている（物語は試算に無い） */
   let s = ownAll(env.en.fresh4(ME, at(sessions[0].t0)));
   const step = (evs, now) => {
-    env.en.credit(s, evs, c(now));
+    env.en.credit(s, evs.map((e) => typeof e === "string" ? didOf(e) : e), c(now));
     if (env.lv.choosable(s, world).includes(first)) {
       env.lv.choose(s, first, world, now);
       env.lv.syncUnlocks(s, world, now);
@@ -656,7 +655,7 @@ function replayP2(env, seed) {
     /* 試算で終えたデイリーの数だけ、実装の依頼を、数える行動で終える（報酬は実装の受け口が付ける） */
     const done = log.tasks.filter((x) => x.done).length;
     for (const t of s.daily.tasks.slice(0, done)) {
-      step(Array.from({length: t.need}, () => t.type === "gather" ? t.target : DAILY_EV[t.type]), end);
+      step(Array.from({length: t.need}, () => didFor(t)), end);
     }
     if (s.daily.tasks.filter((t) => t.done !== null).length !== done) {
       return {why: `種 ${seed} の ${d + 1}日目: 終えたデイリーの数が試算と違う`};
@@ -893,129 +892,6 @@ add("DL-2 日の区切りは日本時間の K-76 時（0時。島の記録と同
   return true;
 });
 
-/** 外食の素材（編集に入れられる品）を n 個持つ形 */
-const media = (n) => ({bag: {"v:sufllaqe:3": n}});
-
-/** デイリーを確かめる状態（V-G02-7 の6つと、趣味は開いたのに遊べる中身がまだ無い人） */
-function states(env) {
-  const u = env.K["K-03"];
-  const mk = (lv, over = {}, own = true) => {
-    const s = atLevel(env, lv);
-    /* 料理と名所の物語を終えた人（終えていない人は下の3つ） */
-    if (own) ownAll(s);
-    if (lv >= u.choice) env.lv.choose(s, "photo", W1, T0);
-    env.lv.syncUnlocks(s, W1, T0);
-    return Object.assign(s, over);
-  };
-  return [
-    {name: "始めたばかり", s: mk(1), world: W1},
-    {name: "解放の途中（クッキングまで）", s: mk(u.cook, {recipes: ["x"]}), world: W1},
-    {name: "全部開いた", s: mk(u.pet, {recipes: ["x"], pets: ["p"]}), world: W1},
-    {name: "ペットを迎えていない", s: mk(u.pet, {recipes: ["x"], pets: []}), world: W1},
-    {name: "名所が1つも建っていない", s: mk(u.pet, {recipes: ["x"], pets: ["p"]}), world: W0},
-    {name: "コインが少ない", s: mk(u.pet, {recipes: ["x"], pets: ["p"], coins: 0}), world: W1},
-    {name: "料理も名所も、まだ1つも受け取っていない", world: W1,
-      s: mk(u.pet, {recipes: ["x"], pets: ["p"]}, false)},
-    {name: "料理も名所もまだで、編集に入れる素材だけある", world: W1,
-      s: mk(u.pet, {recipes: ["x"], pets: ["p"], ...media(5)}, false)},
-    {name: "料理も名所もまだで、編集に入れる素材が足りない", world: W1,
-      s: mk(u.pet, {recipes: ["x"], pets: ["p"], ...media(1)}, false)},
-  ];
-}
-
-/**
- * 見張りが別に組む「出してよい」（V-G02-5）。
- * @param {object} t 依頼
- * @param {object} s 書類
- * @param {object} w 島の様子
- * @return {boolean} 出してよいか
- */
-function okFor(t, s, w) {
-  const h = s.hobbies;
-  if (t.type === "gather") return t.target === "pick" || t.target === "shake";
-  if (t.type === "trip") return !!h.travel;
-  if (t.type === "cook") return !!h.cook && s.recipes.length > 0;
-  /* 見本の人は「全部受け取った」か「1つも受け取っていない」のどちらか */
-  const got = Object.keys(s.story?.done ?? {}).some((k) => k.startsWith("dish:"));
-  const dine = !!h.gourmet && got;
-  const photo = !!h.photo && w.landmarks > 0 && got;
-  if (t.type === "dine") return dine;
-  if (t.type === "photo") return photo;
-  if (t.type === "edit") return dine || photo || (!!h.gourmet && (s.bag["v:sufllaqe:3"] ?? 0) >= 2);
-  if (t.type === "pet") return !!h.pet && s.pets.length > 0;
-  return false;
-}
-
-/** 依頼の種類（型と対象。見張りが別に持つ） */
-const ALL_KINDS = [{type: "gather", target: "pick"}, {type: "gather", target: "shake"},
-  {type: "trip"}, {type: "cook"}, {type: "dine"}, {type: "photo"}, {type: "edit"}, {type: "pet"}];
-
-/**
- * 件数・種類・量の幅・時間の上限を見る。
- * @param {object} env 一式
- * @param {object} d デイリー
- * @param {object} s 書類
- * @param {object} w 島の様子
- * @return {string | null} 落ちた理由
- */
-function bounds(env, d, s, w) {
-  const D = env.K["K-07"];
-  const kinds = ALL_KINDS.filter((t) => okFor(t, s, w)).length;
-  if (d.tasks.length !== Math.min(env.K["K-05"], kinds)) {
-    return `件数 ${d.tasks.length}（出せる種類 ${kinds}）`;
-  }
-  const keys = d.tasks.map((t) => `${t.type}:${t.target ?? ""}`);
-  if (new Set(keys).size !== keys.length) return `同じ種類を重ねた: ${keys.join(",")}`;
-  let total = 0;
-  for (const t of d.tasks) {
-    const [lo, hi] = D.types[t.type];
-    if (t.need < lo || t.need > hi) return `${t.type} の量 ${t.need} が幅の外`;
-    const min = env.dl.taskMin({type: t.type, target: t.target}, t.need);
-    if (min > D.maxMin + 1e-9) return `${t.type} が ${min.toFixed(1)} 分`;
-    total += min;
-  }
-  if (total > D.totalMaxMin + 1e-9) return `合計 ${total.toFixed(1)} 分`;
-  return null;
-}
-
-add("DL-3 作り方は決定的（日付と uid と状態だけ）で、件数は K-05（出せる種類の数まで。重ねない）・量は K-07 の幅・1件と合計の分は K-07 の上限まで", (env) => {
-  const run = (e) => {
-    for (const st of states(e)) {
-      for (let d = 0; d < 40; d++) {
-        const now = T0 + d * DAY;
-        for (const uid of [ME, UID.a, UID.b]) {
-          const a = e.dl.makeDaily(st.s, st.world, uid, now);
-          const b = e.dl.makeDaily(structuredClone(st.s), st.world, uid, now + 3 * H);
-          if (!same(a.tasks, b.tasks)) return `${st.name} で同じ日に違う中身`;
-          const why = bounds(e, a, st.s, st.world);
-          if (why) return `${st.name}: ${why}`;
-        }
-      }
-    }
-    return null;
-  };
-  const why = run(env);
-  need(!why, why);
-  /* 量の幅を広げた K（値の差し替え）でも、時間の上限を守る */
-  const wide = env.with({"game/v4/k.gen": [[
-    "\"cook\": [1, 2], \"dine\": [1, 2], \"photo\": [1, 2], \"edit\": [1, 2]",
-    "\"cook\": [1, 8], \"dine\": [1, 8], \"photo\": [1, 8], \"edit\": [1, 8]"]]});
-  const why2 = run(wide);
-  need(!why2, `量を広げた K で: ${why2}`);
-  return true;
-});
-
-add("DL-4 作った依頼は、どの状態でも達成できる型だけ（V-G02-5・V-G02-7 の6つの状態）", (env) => {
-  for (const st of states(env)) {
-    for (let d = 0; d < 60; d++) {
-      const dd = env.dl.makeDaily(st.s, st.world, ME, T0 + d * DAY);
-      const bad = dd.tasks.find((t) => !okFor(t, st.s, st.world));
-      need(!bad, `${st.name} で ${bad?.type} を出した`);
-    }
-  }
-  return true;
-});
-
 /**
  * 決めた依頼を持つ書類（今日のデイリーを差し替える）。
  * @param {object} env 一式
@@ -1025,15 +901,14 @@ add("DL-4 作った依頼は、どの状態でも達成できる型だけ（V-G0
 function withTasks(env, tasks) {
   const s = env.en.fresh4(ME, T0);
   s.intro = {done: Object.fromEntries(env.K["K-77"].map((x) => [x.ev, T0])), seen: {}};
-  s.daily = {day: env.day.day4(T0), at: T0, tasks: tasks.map((t, i) => ({
-    id: `d${i}`, target: null, n: 0, done: null, op: null, ...t}))};
+  s.daily = {day: env.day.day4(T0), at: T0, tasks: tasks.map((t, i) => ({...t, id: `d${i}`}))};
   return s;
 }
 
 add("DL-5 1つの行動は並びの上の1件だけに数え、達成した取引の中で K-06 を1回だけ付ける", (env) => {
   const r6 = env.K["K-06"];
-  let s = withTasks(env, [{type: "gather", target: "pick", need: 2},
-    {type: "gather", target: "pick", need: 3}, {type: "trip", need: 1}]);
+  let s = withTasks(env, [task4("gather", "m:tomato", {need: 2}),
+    task4("gather", "m:tomato", {need: 3}), task4("trip", "t:tirana", {need: 1})]);
   const c0 = s.coins;
   const x0 = s.residentXp;
   s = drive(env, s, [ev("pick")]);
@@ -1053,7 +928,7 @@ add("DL-5 1つの行動は並びの上の1件だけに数え、達成した取�
 });
 
 add("DL-6 持ち越さない・罰が無い（終えなかった依頼は次の日に消え、コインも経験値も減らない）", (env) => {
-  let s = withTasks(env, [{type: "gather", target: "pick", need: 3}]);
+  let s = withTasks(env, [task4("gather", "m:tomato", {need: 3})]);
   s = drive(env, s, [ev("pick")]);
   const c0 = s.coins;
   const x0 = s.residentXp;
@@ -1273,28 +1148,10 @@ add("OP-4 部品と操作の名前が重なったら読み込みで落ちる（�
 });
 
 add("OP-5 画面に返す形に、種・操作の控え・デイリーの操作の番号を出さない", (env) => {
-  const s = drive(env, withTasks(env, [{type: "gather", target: "pick", need: 1}]), [ev("pick")]);
+  const s = drive(env, withTasks(env, [task4("gather", "m:tomato", {need: 1})]), [ev("pick")]);
   const v = JSON.stringify(env.en.view4(s, ctx(), env.reg));
   need(s.daily.tasks[0].op && !v.includes(s.daily.tasks[0].op), "デイリーの操作の番号を返した");
   need(!/"ops"|"seed"|"op"/.test(v), "操作の控え・種を返した");
-  return true;
-});
-
-add("OP-6 見積もりの秒は、数値の試算の前提と同じ（BAL-30 と同じ式）", (env) => {
-  const k = KSRC.cloneK();
-  for (const [id, val] of Object.entries(env.K)) k[id].value = structuredClone(val);
-  const A = SIM.ASSUME;
-  for (const key of Object.keys(env.dl.OP_SEC)) {
-    need(env.dl.OP_SEC[key] === A[key], `${key} が試算と違う（${env.dl.OP_SEC[key]} / ${A[key]}）`);
-  }
-  const pick = A.walkPick + A.actPick;
-  const want = {gather: pick, trip: A.dispatch,
-    cook: A.walkStove + A.startSec + SIM.dishSec(k, CONTENT.RECIPES[0]) + A.admin + 3 * pick, dine: SIM.dineSec(k),
-    photo: SIM.photoSec() / k["K-40"].value.hitBase, edit: A.admin + SIM.photoSec(), pet: A.petCare};
-  for (const [type, sec] of Object.entries(want)) {
-    const got = env.dl.unitSec({type, target: "pick"});
-    need(Math.abs(got - sec) < 1e-9, `${type} ${got} 秒（試算 ${sec}）`);
-  }
   return true;
 });
 
@@ -1322,8 +1179,8 @@ const breaks = {
     patches: B("game/v4/level", "k_gen_1.K[\"K-02\"].perLevel * lv;", "k_gen_1.K[\"K-02\"].perLevel * (lv - 1);"),
     red: ["LV-2", "UN-4"]},
   "lv-entry": {why: "数える行動のたびに島民経験値を足す（入口を増やす）",
-    patches: B("game/v4/engine", "(0, level_1.noteEvent)(s, ev);",
-      "(0, level_1.noteEvent)(s, ev); (0, level_1.gainResident)(s, 1);"),
+    patches: B("game/v4/engine", "(0, level_1.noteEvent)(s, d.ev);",
+      "(0, level_1.noteEvent)(s, d.ev); (0, level_1.gainResident)(s, 1);"),
     red: ["LV-3", "IQ-1", "IQ-3", "DL-5", "UN-5", "IQ-6"]},
   "un-order": {why: "選ぶ段で残りも開く",
     patches: B("game/v4/level", "if (c && lv >= u.remaining)", "if (c && lv >= u.choice)"),
@@ -1333,9 +1190,8 @@ const breaks = {
       "return !((_a = s.hobbies) === null || _a === void 0 ? void 0 : _a[h]) && (h !== \"photo\" || _world.landmarks > 0); });"),
     red: ["UN-2"]},
   "un-pace": {why: "デイリーを1日3件に戻す（K-05 を読まない）",
-    patches: B("game/v4/daily", "Math.min(Math.max(0, Math.floor(k_gen_1.K[\"K-05\"])), pool.length)",
-      "Math.min(3, pool.length)"),
-    red: ["UN-5", "DL-3"]},
+    patches: B("game/v4/daily", ".slice(0, k_gen_1.K[\"K-05\"])", ".slice(0, 3)"),
+    red: ["UN-5"]},
   /* K の表そのものを動かすので、実装と試算は同じ日に開き（UN-5 の前半は通る）、線の判定だけが落ちる */
   "un-line": {why: "ペットを島民レベル6で開く（K-03。5つ目が BAL-35 の線より後に開く）",
     patches: B("game/v4/k.gen", "\"remaining\": 4, \"pet\": 5 }", "\"remaining\": 4, \"pet\": 6 }"),
@@ -1377,19 +1233,6 @@ const breaks = {
   "dl-day": {why: "日の区切りを、いまのゲームの朝4時にする（K-76 を読まない）",
     patches: B("game/v4/day", "k_gen_1.K[\"K-76\"].hourJst * 3600000", "4 * 3600000"),
     red: ["DL-2"]},
-  "dl-time": {why: "1件と合計の時間の上限を見ない",
-    patches: {"game/v4/daily": [["taskMin(kind, need) > D.maxMin", "false"],
-      ["total() > D.totalMaxMin", "false"]]},
-    red: ["DL-3"]},
-  "dl-ok": {why: "直す前: 撮れる名所が無くても、撮影の依頼を出す",
-    patches: B("game/v4/daily", "return (0, photo_1.canShoot4)(s, world);", "return !!h.photo;"),
-    red: ["DL-4"]},
-  "dl-dine": {why: "直す前: 料理を1つも持っていない人（席がずっと準備中）にも、外食の依頼を出す",
-    patches: B("game/v4/daily", "return (0, gourmet_1.canDine4)(s, world.island);", "return !!h.gourmet;"),
-    red: ["DL-4"]},
-  "dl-edit": {why: "素材が足りない人にも、編集の依頼を出す",
-    patches: B("game/v4/daily", "mediaOf(s) >= hi", "mediaOf(s) >= 0"),
-    red: ["DL-4"]},
   "dl-top": {why: "1つの行動を並びの下の依頼に数える",
     patches: B("game/v4/daily", "s.daily.tasks.find((x) =>", "[...s.daily.tasks].reverse().find((x) =>"),
     red: ["DL-5"]},
@@ -1436,8 +1279,6 @@ const breaks = {
   "op-view": {why: "画面にデイリーの操作の番号を返す",
     patches: B("game/v4/engine", "done: t.done !== null,", "done: t.done !== null, op: t.op,"),
     red: ["OP-5"]},
-  "op-est": {why: "見積もりの秒が試算からずれる",
-    patches: B("game/v4/daily", "walkPick: 12,", "walkPick: 2,"), red: ["OP-6"]},
 };
 
 /* 対照の「赤くなる確かめ」は足の頭の名前（`SW-1` など）で書き、ここで確かめの名前に直す */

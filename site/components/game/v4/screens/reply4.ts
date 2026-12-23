@@ -3,7 +3,8 @@
  *
  * - 品を手に入れた: 持ち物（`view.bag`）の前と後を比べ、増えた品を「トマト +1」で（品のイラストが持ち物のボタンへ飛ぶ）
  * - 経験値が入った: 答えの中の趣味の経験値（旅の受け取りなど）を「旅歩き +30」で（趣味のアイコンつき）
- * - デイリー依頼を達成した: 「デイリー依頼 達成」と報酬の数（2秒）
+ * - 名所が進んだ: 進んだ名所の絵と「+25」「+5」を1枚で（VU-31-1。最初の品のすぐ次に並べる）
+ * - デイリー依頼を達成した: 「トマトを4こ拾う　達成」と報酬の数（2秒）
  * - 第8話から先の話を終えた: 「第8話のお礼」と報酬の数（VS-27）
  * - 島民レベル・趣味の習熟度が上がった: 短い祝いのあと、増えたもののカード（島民レベルの表 `view.levels` の行から）
  *
@@ -11,13 +12,14 @@
  */
 
 import { UI_ART } from "../../art";
-import type { Hobby4, Progress4, View4 } from "../api4";
+import type { Hobby4, Progress4, Quest4, View4 } from "../api4";
 import type { Gain4, Notice4 } from "../ui/notice";
+import { questLine4 } from "../quest4";
 import { CHAPTERS } from "../story/script";
 import { gotLines4, type WhereView4 } from "../story/whereNext";
 import { FEATURE4 } from "./feature4";
 import { hobbyGainRows4, type HobbyRow4 } from "./hobby/hobby4";
-import { HOBBY_LINE4, HOBBY_NAME4, iconSrc4, itemLook4 } from "./table4";
+import { dailyLook4, HOBBY_LINE4, HOBBY_NAME4, iconSrc4, itemLook4 } from "./table4";
 
 /** スタミナの印（左上のスタミナの帯 `Hud4.tsx` と同じ稲妻）。前は島民レベルのメダルを借りていて、何が増えたか絵で分からなかった */
 const STAMINA_ART4 = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#fff3c4"/><path d="M27 7 12 27.5h10L20 41l17-22H27z" fill="#f59a1b"/></svg>')}`;
@@ -103,6 +105,9 @@ const XP_OF: Record<string, Hobby4> = { trip: "travel", cooked: "cook", dined: "
 /** 品の知らせは、1回の操作で3つまで（残りは「ほか n 種類」） */
 const ITEM_MAX = 3;
 
+/** 答えの中の、名所の進み（前の口は返さない） */
+export const questOf4 = (got: Record<string, unknown> | undefined): Quest4[] => (Array.isArray(got?.quest) ? (got.quest as Quest4[]) : []);
+
 /**
  * 1回の操作の返事。
  * @param prev 操作の前の答え（無ければ品の知らせを出さない）
@@ -146,6 +151,10 @@ export function replyOf4(prev: View4 | null, next: View4, got: Record<string, un
     if (up.length > ITEM_MAX) notices.push({ text: `ほか ${up.length - ITEM_MAX} 種類` });
   }
 
+  /* 名所が進んだ（品の知らせの隣に並ぶように、2枚目に置く） */
+  const quest = questLine4(questOf4(got));
+  if (quest.length) notices.splice(Math.min(1, notices.length), 0, { text: "", quest, ms: 1800 });
+
   /* 趣味の経験値 */
   for (const [k, h] of Object.entries(XP_OF)) {
     const xp = (got?.[k] as { xp?: unknown } | undefined)?.xp;
@@ -170,9 +179,11 @@ export function replyOf4(prev: View4 | null, next: View4, got: Record<string, un
   /* デイリー依頼を達成した */
   if (p?.daily.length) {
     const r = next.daily?.reward;
+    const done = (next.daily?.tasks ?? []).filter((t) => p.daily.includes(t.id)).map(dailyLook4);
+    const what = done.length ? `${done[0].what}${done.length > 1 ? ` ほか${done.length - 1}件` : ""}　達成` : "デイリー依頼 達成";
     notices.push({
-      text: r ? `デイリー依頼 達成\nコイン +${r.coins * p.daily.length}・島民経験値 +${r.xp * p.daily.length}` : "デイリー依頼 達成",
-      art: iconSrc4("daily"),
+      text: r ? `${what}\nコイン +${r.coins * p.daily.length}・島民経験値 +${r.xp * p.daily.length}` : what,
+      art: done[0]?.art || iconSrc4("daily"),
       tone: "done",
       ms: 2000,
     });

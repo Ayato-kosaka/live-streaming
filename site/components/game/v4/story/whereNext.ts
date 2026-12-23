@@ -10,6 +10,7 @@
 import { EATS4, PLACES4 } from "../district";
 import type { Hobby4 } from "../api4";
 import type { OwnDish4 } from "../screens/place/fields4";
+import { nameOfKey4 } from "../name4";
 import { clock } from "./left";
 import { CHAPTERS } from "./script";
 
@@ -34,7 +35,7 @@ export function nextOf4(key: string, v: WhereView4): Next4 | null {
     case "d":
       return { go: "kitchen", at: PLACES4.kitchen.name, line: `${PLACES4.kitchen.name}で作れます` };
     case "t":
-      return { go: "busstop", at: PLACES4.busstop.name, line: `${PLACES4.busstop.name}から旅に出られます` };
+      return { go: "busstop", at: PLACES4.busstop.name, line: `${PLACES4.busstop.name}から${nameOfKey4(key, "次の街")}へ旅に出られます` };
     case "l":
       return { go: "tower", at: PLACES4.tower.name, line: `${PLACES4.tower.name}から撮れます` };
     case "p":

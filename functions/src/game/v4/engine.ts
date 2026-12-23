@@ -12,7 +12,7 @@
  *    （VM-11）、各部品の `settle`（時間の限りのある段の締め切りなど。VM-10）を呼ぶ
  * 2. **二重**: 同じ操作の番号が控えにあれば、前の結果を返して何もしない（G-92）
  * 3. **部品の `run`**: 写しに各部品の `beforeOp`（受ける操作の名前を見て、その前に片付けるもの。
- *    休むのをやめるなど）を当ててから、写しを書き換えて、結果（`got`）と行動（`events`）を返す。断ったら
+ *    休むのをやめるなど）を当ててから、写しを書き換えて、結果（`got`）と行動（`did`）を返す。断ったら
  *    写しを捨てる（頭で変わった分だけを書く）。続けて**スタミナの見張り**（`stamina.ts` の
  *    `staminaGuard`。段3）: 部品が `stamina` に書いていない動き（書いていない操作が減らす・
  *    K-12 と違う量を減らす・`eat` でない操作が戻す）は断って写しを捨てる（V-D03-2・V-D03-3・V-D03-8）
@@ -39,9 +39,11 @@ import {bagView4} from "./bagview";
 import {level4} from "./catalog";
 import {giveStarter} from "./cook";
 import {staminaMax} from "./cooldown";
-import {tallyOf4, type Tally4} from "./coop";
-import {dailyHit, ensureDaily} from "./daily";
+import {questGains4, tallyOf4, type Tally4} from "./coop";
+import {askOf4, asks4, dailyHit, ensureDaily, swapDaily4}
+  from "./daily";
 import {day4} from "./day";
+import {deedOf4, deedsOf4, type Did4} from "./did";
 import {hobbyLadder4, hobbyXp4} from "./hobbyview";
 import {K} from "./k.gen";
 import {
@@ -111,7 +113,18 @@ export type Ctx4 = {
    * 書類の道や名前は返さない（物語の初めて起きたときの1行。VS-26・#1810）。無ければ持たない
    */
   card?: boolean;
+  /**
+   * 前の画面からの操作か（口が本文の印 `NAMED_MARK4` の有無から決める）。前の画面は依頼を「料理を作る」と
+   * しか見せないので、デイリーを種類だけで数える（V-F01-6）
+   */
+  byKind?: boolean;
 };
+
+/**
+ * いまの画面が操作に付ける印（本文の `named: 1`。`api4.ts`）。名指しの依頼を見せる画面だと
+ * 口に伝える。前の画面からの操作（印の無い操作）が7日続けて0件になったら、`byKind` と外す
+ */
+export const NAMED_MARK4 = "named";
 
 /* ============================================ 人ごとの書類のほかの書類（段12） */
 
@@ -145,7 +158,9 @@ export type Put4 = {col: SideCol4; id: string; data: Json};
 /** 部品の `run` が返す結果 */
 export type Done4 =
   | {
-      ok: true; got?: Json; events?: string[]; puts?: Put4[];
+      ok: true; got?: Json; puts?: Put4[];
+      /** 起きたことと対象（`did.ts`）。導入クエスト・物語・デイリー・島の数えは、ここだけを読む */
+      did?: Did4[];
       /** 終えた記録を書いた章（物語の部品だけ。報酬は `credit` が付ける。VS-27） */
       sealed?: string[];
     }
@@ -507,14 +522,14 @@ function settleProgress(s: Life4, c: Ctx4, p: Progress4): void {
  * 島民経験値の入口は、メインストーリー（導入クエストと、第8話から先の話を終えた報酬 K-82）とデイリー（V-A04-2）。
  * 話を終えた報酬は、この操作で章の記録を書いた章（`sealed`）に付ける。記録は1度しか書かれないので、2度は付かない。
  * @param {Life4} s 書類（書き換える）
- * @param {string[]} events 行動
+ * @param {Did4[]} did 行動
  * @param {Ctx4} c 文脈
  * @param {string[]} sealed この操作で終えた記録を書いた章
  * @return {Progress4} 進んだもの
  */
 export function credit(
   s: Life4,
-  events: readonly string[],
+  did: readonly Did4[],
   c: Ctx4,
   sealed: readonly string[] = [],
 ): Progress4 {
@@ -531,10 +546,11 @@ export function credit(
     p.levels.push(...g.levels);
     p.coins += g.coins;
   }
-  for (const ev of events) {
-    noteEvent(s, ev);
-    noteStory(s, ev, c.now);
-    const t = dailyHit(s, ev, c.op, c.now);
+  for (const d of did) {
+    noteEvent(s, d.ev);
+    noteStory(s, d.ev, c.now);
+    const deed = deedOf4(d);
+    const t = deed ? dailyHit(s, deed, c.op, c.now, c.byKind) : null;
     if (!t) continue;
     p.daily.push(t.id);
     const r = K["K-06"];
@@ -689,7 +705,8 @@ function stamp(s: Life4, now: number): void {
 }
 
 /**
- * **読み出し（`me`）の取引。** その日の最初なら作ったデイリーを書く。変わらなければ書かない。
+ * **読み出し（`me`）の取引。** その日の最初なら作ったデイリーを書く。達成できなくなった依頼は、ここでだけ
+ * 替える（V-G02-9）。変わらなければ書かない。
  * @param {Json | null} raw 書類の中身
  * @param {Ctx4} c 文脈
  * @param {Reg4} reg 並び
@@ -698,6 +715,7 @@ function stamp(s: Life4, now: number): void {
 export function me4(raw: Json | null, c: Ctx4, reg: Reg4): Out4 {
   const s = prepare(raw, c, reg);
   if (!s) return {kind: "maintenance"};
+  swapDaily4(s, c.world, c.uid, c.now);
   const write = changed(s, raw);
   if (write) stamp(s, c.now);
   return {kind: "done", s, write, ok: true, puts: []};
@@ -745,17 +763,20 @@ export function act4(
   const guard = def.trialOnly ? null :
     staminaGuard(def.stamina, s, work, c.now);
   if (guard) return headOnly(false, {why: guard});
-  const p = credit(work, r.events ?? [], c, r.sealed ?? []);
+  const p = credit(work, r.did ?? [], c, r.sealed ?? []);
   for (const h of Object.keys(work.hobbies ?? {}) as Hobby4[]) {
     if (!before.has(h) && !p.unlocked.includes(h)) p.unlocked.push(h);
   }
   const moved = p.intro.length || p.daily.length || p.xp || p.coins ||
     p.levels.length || p.unlocked.length;
-  const got: Json = {...(r.got ?? {}), ...(moved ? {progress: p} : {})};
+  const deeds = def.trialOnly ? [] : deedsOf4(r.did ?? []);
+  const quest = questGains4(c.world.coop?.plots, deeds);
+  const got: Json = {...(r.got ?? {}), ...(moved ? {progress: p} : {}),
+    ...(quest.length ? {quest} : {})};
   work.ops = [...(work.ops ?? []), {op: act.op, got}].slice(-OPS_KEEP);
   stamp(work, c.now);
   /* 共同クエストの数え（V-F01-2）。数えるのはここの1か所で、各段の操作は変えない */
-  const tally = def.trialOnly ? null : tallyOf4(r.events ?? [], r.got);
+  const tally = tallyOf4(deeds);
   return {kind: "done", s: work, write: true, ok: true, got,
     puts: r.puts ?? [], tally};
 }
@@ -824,12 +845,18 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
         ...stepProgress(s, next),
       } : null,
     },
+    /*
+     * 名指しできるもの（画面の帯・「いまやること」・島クエストは、ここからだけ引く。`daily.ts` の `asks4`）
+     */
+    asks: asks4(s, c.world, c.now),
     daily: {
       day: today,
       reward: K["K-06"],
       tasks: (daily?.tasks ?? []).map((t) => ({
-        id: t.id, type: t.type, target: t.target, need: t.need, n: t.n,
-        done: t.done !== null,
+        id: t.id, type: t.type, need: t.need, n: t.n, done: t.done !== null,
+        /* `target` は前の画面が読む種類の別。いまの画面は `on` を読む */
+        target: t.target,
+        ...askOf4(t),
       })),
     },
   };

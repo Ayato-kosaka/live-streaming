@@ -13,6 +13,7 @@
  */
 
 import type { View4 } from "../api4";
+import type { Goal4 } from "../goal4";
 import { DISTRICTS4, EATS4, PLACES4 } from "../district";
 import { eateryOf } from "./place/fields4";
 import { ROUTE_IDS4 } from "../signs4";
@@ -23,7 +24,7 @@ import { HOBBY_NAME4, PLACE_HOBBY4, eateryArt4, placeArt4 } from "./table4";
 import "../ui/ui4.css";
 import "./screens4.css";
 
-export default function Route4({ view, onClose, onGo }: { view: View4 | null; onClose: () => void; onGo: (place: string) => void }) {
+export default function Route4({ view, onClose, onGo }: { view: View4 | null; onClose: () => void; onGo: (to: Goal4) => void }) {
   const open = (id: string) => {
     const h = PLACE_HOBBY4[id];
     return !h || !!view?.hobbies?.find((x) => x.id === h)?.open;
@@ -53,7 +54,7 @@ export default function Route4({ view, onClose, onGo }: { view: View4 | null; on
                 const on = open(p.id);
                 return (
                   <li key={p.id}>
-                    <button type="button" className={on ? "rt5-place" : "rt5-place is-dim"} data-place={p.id} onClick={() => onGo(p.id)}>
+                    <button type="button" className={on ? "rt5-place" : "rt5-place is-dim"} data-place={p.id} onClick={() => onGo({ place: p.id })}>
                       <span className="rt5-art">{art ? <img src={art} alt="" width={64} height={56} draggable={false} /> : null}</span>
                       <b>{p.name}</b>
                       {h ? (
@@ -71,7 +72,7 @@ export default function Route4({ view, onClose, onGo }: { view: View4 | null; on
                 const n = seatsOf(e.street);
                 return (
                   <li key={e.street}>
-                    <button type="button" className={on ? "rt5-place" : "rt5-place is-dim"} data-place={e.doors[0].id} onClick={() => onGo(e.doors[0].id)}>
+                    <button type="button" className={on ? "rt5-place" : "rt5-place is-dim"} data-place={e.doors[0].id} onClick={() => onGo({ place: e.doors[0].id })}>
                       <span className="rt5-art">{art ? <img src={art} alt="" width={64} height={56} draggable={false} /> : null}</span>
                       <b>{PLACES4.diner.name}</b>
                       <small className="rt5-sub">{e.name}</small>

@@ -39,6 +39,7 @@ import {firstDex} from "./book";
 import {boardTrip, landTrip, rareMult} from "./buff";
 import {foodName4, rareInfo4} from "./catalog";
 import {CHAPTER_ITEMS4, CITIES4, CITY_FOODS4, type City4} from "./content4";
+import {type Did4} from "./did";
 import {itemDone4, storyId4} from "./items";
 import {K} from "./k.gen";
 import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
@@ -247,6 +248,34 @@ export function freeSlot(s: Life4, slots: number): string | null {
   return null;
 }
 
+/**
+ * **その街の荷物を受け取れる、いちばん早い時刻**（デイリーの旅の依頼。V-G02-5）: もう向かっている（帰っている）
+ * 旅の荷物が届く時刻か、空いた旅枠からいま、届いている乗り物のうちいちばん早いもので出たときに届く時刻。
+ * @param {Life4} s 書類
+ * @param {string} id 都市
+ * @param {number} slots 旅枠の数
+ * @param {number} now いま
+ * @return {number} 時刻（受け取れなければ Infinity）
+ */
+export function tripReady4(
+  s: Life4,
+  id: string,
+  slots: number,
+  now: number,
+): number {
+  if (!s.hobbies?.travel) return Infinity;
+  const at = Object.values(isObj(s.trips) ? s.trips : {})
+    .filter((t) => isObj(t) && t.city === id).map((t) => t.endsAt);
+  const i = CITIES4.findIndex((c) => c.id === id);
+  const lv = hobbyLevel4(s, "travel");
+  if (i >= 0 && cityOwned4(s, id) && lv >= cityLevel(i) &&
+    freeSlot(s, slots) !== null) {
+    at.push(...RIDES4.filter((r) => lv >= rideLevel(r))
+      .map((r) => now + tripMs4(s, r)));
+  }
+  return Math.min(Infinity, ...at);
+}
+
 /* ======================================================= 山札 */
 
 /**
@@ -318,8 +347,8 @@ export type Dispatched = {
   city: string;
   ride: Ride4;
   endsAt: number;
-  /** 行動（導入クエストとデイリーの数え） */
-  events: string[];
+  /** 行動（導入クエストと物語の数え） */
+  did: Did4[];
 };
 
 /**
@@ -379,10 +408,11 @@ export function dispatchTrip(
   };
   s.trips = {...(isObj(s.trips) ? s.trips : {}), [slot]: trip};
 
-  const events = ["dispatch"];
-  if (fresh && before + 1 >= 2) events.push("trip2city");
-  if (before > 0) events.push("dispatch2");
-  return {slot, city: city.id, ride, endsAt: trip.endsAt, events};
+  const on = `t:${city.id}` as const;
+  const did: Did4[] = [{ev: "dispatch", on}];
+  if (fresh && before + 1 >= 2) did.push({ev: "trip2city", on});
+  if (before > 0) did.push({ev: "dispatch2", on});
+  return {slot, city: city.id, ride, endsAt: trip.endsAt, did};
 }
 
 /* ======================================================= 受け取る */

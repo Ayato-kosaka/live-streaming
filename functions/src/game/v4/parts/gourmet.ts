@@ -91,7 +91,8 @@ const finishOp = defineOp<Record<string, never>>({
   run(s, _b, c) {
     const r = finishMeal(s, c.world.island, c.now);
     if ("why" in r) return {ok: false, why: r.why};
-    return {ok: true, got: {dined: r}, events: ["dine"]};
+    return {ok: true, got: {dined: r},
+      did: [{ev: "dine", on: `o:${r.dish}`}]};
   },
 });
 

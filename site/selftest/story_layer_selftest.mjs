@@ -420,10 +420,10 @@ function check(m, text) {
     ok("band", m.bandOf(over)?.text === "生地をこねる", `メインが終わっているのに、帯がレシピの物語の手順でない（${m.bandOf(over)?.text}）`);
     const alone = { chapter: "c6", ready: false, level: 12, step: null, open: [], done: [] };
     ok("band", m.bandOf(alone)?.text === m.waitChapterLine("c6", 12) && /12/.test(m.bandOf(alone)?.text ?? ""), `待ちの章の1行が違う（${m.bandOf(alone)?.text}）`);
-    /* 島民レベルを待つあいだだけ、補足（あといくつ・何でたまるか）を出し、押すとデイリー依頼を開く（VU-43） */
+    /* 島民レベルを待つあいだだけ、補足（きょうの依頼の1件を名前で・あといくつ）を出し、押すとデイリー依頼を開く（VU-43） */
     const choosing = { chapter: "c4", ready: false, level: 3, chooseAt: 3, step: null, open: [], done: ["c1", "c2", "c3"] };
     ok("band", m.levelWait(alone) && m.levelWait(choosing) && !m.levelWait(both) && !m.levelWait(waiting) && !m.levelWait(over) && !m.levelWait(null), "島民レベルを待っているかの見分けが違う");
-    ok("band", m.waitHint(1100).length <= 22 && m.waitHint(380).includes("あと380") && m.waitHint(380).includes("デイリー依頼") && !/undefined|null/.test(m.waitHint(null) + m.waitHint(undefined)), `待つあいだの補足が違う（${m.waitHint(380)}）`);
+    ok("band", m.waitHint(380, "暗殺者のパスタを作る") === "暗殺者のパスタを作る・あと380" && m.waitHint(3300, "ほうれん草のパイをティラナの通りで食べる").length <= 22 && m.waitHint(3300, "ほうれん草のパイをティラナの通りで食べる").startsWith("ほうれん草のパイ") && m.waitHint(380) === "あと380" && !/でたまる/.test(m.waitHint(380, "暗殺者のパスタを作る")) && !/undefined|null/.test(m.waitHint(null) + m.waitHint(undefined) + m.waitHint(null, "暗殺者のパスタを作る")), `待つあいだの補足が違う（${m.waitHint(380)}）`);
     ok("band", m.bandOf({ chapter: null, ready: false, level: null, step: null, open: [], done: [] }) === null, "全部読み終えて何も無いのに帯を出す");
     ok("band", m.bandOf(null) === null && m.bandOf(undefined) === null, "物語の欄が無いのに帯を出す");
     const cook = storyAt("c4", "k77:n:cook:40", { progress: { n: 12, need: 40 } });
@@ -435,7 +435,7 @@ function check(m, text) {
       const st = storyAt(ch, id, { main: isMain(ch) });
       const got = m.bandOf(st)?.text ?? null;
       const s = m.STEPS[id];
-      const want = s.kind === "guide" ? m.guideAct(s, ch) : s.kind === "talk" || s.kind === "quiz" ? m.talkAct(s.who) : s.kind === "memory" ? m.ISLE_WORDS.memory : s.act;
+      const want = s.kind === "guide" ? m.guideAct(s) : s.kind === "talk" || s.kind === "quiz" ? m.talkAct(s.who) : s.kind === "memory" ? m.ISLE_WORDS.memory : s.act;
       ok("band", got === want, `${id} の帯「${got}」が台本の字「${want}」でない`);
       ok("band", !!got && !EMOJI.test(got) && !BAN.test(got), `${id} の帯の字「${got}」に絵文字か仕組みの話がある`);
     }

@@ -32,6 +32,7 @@
 import {addItem4, bagEntries4, itemCount4, takeItem4} from "./bag";
 import {mediaRef4, type MediaRef4} from "./bookview";
 import {day4} from "./day";
+import {sourceOf4} from "./did";
 import {editMs4, gourmetLevel} from "./gourmet";
 import {K} from "./k.gen";
 import {type World4} from "./level";
@@ -102,6 +103,74 @@ export function lanesOf(world: World4): number {
 export function isMediaKey4(key: string): boolean {
   const m = /^[vf]:[a-z0-9-]{1,60}:(\d{1,2})$/.exec(key);
   return !!m && isStar(Number(m[1]));
+}
+
+/**
+ * **`end` までに仕上げて受け取れる素材と、その時刻**（デイリーの編集の依頼。V-G02-5）。編集所に入れてある
+ * 素材の全部と、いま手元から1本入れたときの素材。書類の写しを `end` の直前まで本物と同じ `settleEdit` で進めて
+ * 見る。1本足したときに仕上がる時刻はどの素材でも同じなので、写しは素材の数によらず2回まで（前は素材ごとに書類の
+ * 全部を写していて、素材を多く持つ人の返事が4倍遅かった）。
+ * @param {Life4} s 書類
+ * @param {World4} world 島の様子
+ * @param {number} now いま
+ * @param {number} end 時刻
+ * @return {Map<string, number>} 元の鍵（`o:<お店の料理>`・`l:<名所>`）→ 仕上がる時刻
+ */
+export function editReady4(
+  s: Life4,
+  world: World4,
+  now: number,
+  end: number,
+): Map<string, number> {
+  const out = new Map<string, number>();
+  if (!s.hobbies?.gourmet && !s.hobbies?.photo) return out;
+  const lanes = lanesOf(world);
+  const copy = () => JSON.parse(JSON.stringify(s)) as Life4;
+  const doneOf = (t: Life4) => {
+    settleEdit(t, lanes, end - 1);
+    return editOf(t).done;
+  };
+  const note = (from: string, at: number) =>
+    out.set(from, Math.min(at, out.get(from) ?? Infinity));
+  for (const x of doneOf(copy())) note(sourceOf4(x.key), x.at);
+  const held = bagEntries4(s, s.island).map(([k]) => k)
+    .filter((k) => isMediaKey4(k) && parseMediaKey(k));
+  if (!held.length) return out;
+  const t = copy();
+  if ("why" in addEdit(t, [[held[0], 1]], lanes, now)) return out;
+  const n = (list: readonly {key: string}[]) =>
+    list.filter((x) => x.key === held[0]).length;
+  const before = n(editOf(s).done) + n(editOf(s).queue) +
+    n(busyLanes(editOf(s)).map(([, l]) => l));
+  /* 列は先に入れた順なので、足した1本は、同じ鍵の最後に仕上がる */
+  const mine = doneOf(t).filter((x) => x.key === held[0]);
+  if (mine.length <= before) return out;
+  const at = Math.max(...mine.map((x) => x.at));
+  for (const key of held) note(sourceOf4(key), at);
+  return out;
+}
+
+/**
+ * 手元と編集所に在る素材の、元の料理と名所（重ねない）。
+ * @param {Life4} s 書類
+ * @return {string[]} 元の鍵
+ */
+export function mediaFrom4(s: Life4): string[] {
+  const held = bagEntries4(s, s.island)
+    .map(([k]) => k).filter(isMediaKey4).map(sourceOf4);
+  return [...new Set([...held, ...editingFrom4(s)])];
+}
+
+/**
+ * 編集所に入れてある素材の、元の料理と名所（仕上がったもの・編集中・順番待ちの順。重ねない）。
+ * @param {Life4} s 書類
+ * @return {string[]} 元の鍵
+ */
+export function editingFrom4(s: Life4): string[] {
+  const e = editOf(s);
+  const keys = [...e.done.map((x) => x.key),
+    ...busyLanes(e).map(([, l]) => l.key), ...e.queue.map((x) => x.key)];
+  return [...new Set(keys.filter(isMediaKey4).map(sourceOf4))];
 }
 
 /**

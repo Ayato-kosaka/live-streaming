@@ -19,6 +19,7 @@
 
 import { useState } from "react";
 import { appBySlug } from "@/content/apps";
+import { artOfKey4, nameOfKey4, tryLine4 } from "../../name4";
 import type { Body4, Hobby4, View4 } from "../../api4";
 import { useOpened } from "../../useOpened";
 import { SELL_MAX4, sellAll4, sellBody4, sellCount4, sellRows4, type SellIn4 } from "../../sell4";
@@ -76,7 +77,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
     const used = r.got?.used as { app: string } | undefined;
     if (paid) setSold(true);
     if (paid) notice({ text: `コイン +${paid.coins.toLocaleString("ja-JP")}`, art: "/game/ui/coin.webp" });
-    if (used) notice({ text: `${appBySlug(used.app)?.name ?? "アプリ"}を使った`, art: appBySlug(used.app)?.logo ?? null, tone: "done" });
+    if (used) notice({ text: `${nameOfKey4(`b:${used.app}`, "アプリ")}を使った`, art: artOfKey4(`b:${used.app}`, null), tone: "done" });
     return r;
   };
   /* アプリの棚を開いたとき、物語のいまの手順が「アプリの棚を開く」なら1回送る（`open4.ts`） */
@@ -248,7 +249,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
               <li key={b.app} className={b.open ? "pl4-cell" : "pl4-cell is-locked"}>
                 <ItemCell4
                   art={appBySlug(b.app)!.logo!}
-                  name={`${appBySlug(b.app)?.name ?? b.app} ${b.price}コイン`}
+                  name={`${nameOfKey4(`b:${b.app}`, b.app)} ${b.price}コイン`}
                   n={b.have}
                   dim={!b.open}
                   selected={pick === `b:${b.app}`}
@@ -256,7 +257,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
                 />
                 {b.open ? null : <Lock4 />}
                 <span className="pl4-names">
-                  <CellName4 name={appBySlug(b.app)?.name ?? b.app} />
+                  <CellName4 name={nameOfKey4(`b:${b.app}`, b.app)} />
                   {b.open ? null : <span className="pl4-need">{HOBBY_NAME4[b.hobby]}で使える</span>}
                 </span>
                 <Price4 n={b.price} />
@@ -278,7 +279,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
           </ul>
         </>
       ) : (
-        <p className="pl4-empty">{sold ? "ぜんぶ売れたよ。また拾ったら持ってきてね" : "売れる物は、まだ持っていないよ。島で食材を拾ってみよう"}</p>
+        <p className="pl4-empty">{sold ? "ぜんぶ売れたよ。また拾ったら持ってきてね" : `売れる物は、まだ持っていないよ。${tryLine4(view, "pick", "島で、", "島を歩いてみよう")}`}</p>
       )}
     </PlaceScreen4>
   );

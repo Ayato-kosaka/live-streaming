@@ -27,7 +27,7 @@ const V4 = join(SITE, "components", "game", "v4");
 const NOW = "now.ts";
 const TODAY = "today.ts";
 const TEXT = Object.fromEntries(
-  ["story/Layer4.tsx", "Isle4.tsx", "screens/place/Eatery4.tsx", "screens/place/Tower4.tsx"].map((p) => [p, readFileSync(join(V4, p), "utf8")]),
+  ["story/Layer4.tsx", "story/lead.ts", "Isle4.tsx", "screens/place/Eatery4.tsx", "screens/place/Tower4.tsx"].map((p) => [p, readFileSync(join(V4, p), "utf8")]),
 );
 /** [名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
 const CONTROLS = [
@@ -120,7 +120,9 @@ async function run(ctl) {
   ok("over", !m.storyOver({ ...end, chooseAt: 9 }), "つぎの趣味を選ぶのを待つ人を、読み終えたと言う");
   ok("over", !m.storyOver({ ...end, open: [{ chapter: "pet:x", step: "p" }] }) && !m.storyOver({ ...end, done: [] }) && !m.storyOver(null), "物語の途中の人を、読み終えたと言う");
   ok("wire", text["story/Layer4.tsx"].includes("over ? (next?.act ?? null) : ended ? DAILY_DONE_HINT : leveling"), "帯の補足が、今日の答えを使わない");
-  ok("wire", text["Isle4.tsx"].includes("todayNext("), "「いまやること」が、今日の答えを使わない");
+  /* 「いまやること」は `lead.ts` の `nowOf` が答え、その中で今日の答え（`todayOf` ← `todayNext`）を読む（帯の補足と同じ1つ） */
+  ok("wire", text["Isle4.tsx"].includes("nowOf(") && text["story/lead.ts"].includes("todayOf(view, opt.now)") && text["story/lead.ts"].includes("todayNext(view, now)"), "「いまやること」が、今日の答えを使わない");
+  ok("wire", text["story/Layer4.tsx"].includes("todayOf(view, now4())"), "帯の補足が、「いまやること」と別の答えを読む");
   for (const p of ["screens/place/Eatery4.tsx", "screens/place/Tower4.tsx"]) ok("wire", text[p].includes("<Tired4 "), `${p}: スタミナが足りないとき、休む・食べるの道を出さない`);
   return bad;
 }

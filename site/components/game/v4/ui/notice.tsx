@@ -34,10 +34,14 @@ import { noticeMs4 } from "./noticeMs";
 import { addNotice4, shownNotices4, type Queued4 } from "./noticeQueue";
 import { Ph4 } from "./phrase4";
 import { Modal4 } from "./modal4";
+import { Target4 } from "./Target4";
+import type { Quest4 } from "../api4";
 import "./ui4.css";
 
 export type Notice4 = {
   text: ReactNode;
+  /** 名所の進み（VU-31-1。字の代わりに、名所の小さい絵と「+25」を軒の数だけ並べて1枚で出す。押すと名所の板） */
+  quest?: readonly Quest4[];
   /** 左に置く絵（品・趣味のアイコン） */
   art?: string | null;
   /** 品の絵をメニューのボタンへ飛ばす（持ち物はメニューから開く。板を開いているあいだはボタンが見えず、棚の字の上を横切るので飛ばさない） */
@@ -67,8 +71,31 @@ export type Gain4 = {
 /** 祝いの全画面の長さ */
 export const CELEBRATE_MS = 1200;
 
+/** 名所の進み（効いた名所を先に、大きく）。押すと、建てている名所の板を開く */
+function QuestLine({ q, bump, onOpen }: { q: readonly Quest4[]; bump: number; onOpen?: () => void }) {
+  const list = (
+    <ul className="u4-quest">
+      {q.map((x) => (
+        <li key={x.id} className={x.hot ? "is-hot" : undefined} data-plot={x.id}>
+          <Target4 k={`l:${x.id}`} size={x.hot ? 36 : 24} />
+          <b key={bump} className={bump ? "is-bump" : undefined}>
+            +{x.add.toLocaleString("ja-JP")}
+          </b>
+        </li>
+      ))}
+    </ul>
+  );
+  return onOpen ? (
+    <button type="button" className="u4-quest-go" aria-label="建てている名所を見る" onClick={onOpen}>
+      {list}
+    </button>
+  ) : (
+    list
+  );
+}
+
 /** 知らせ1枚（自分の長さだけ出て、消える。数が足されたら数え直す） */
-function NoticeCard({ n, fly, onEnd }: { n: Queued4<Notice4>; fly: boolean; onEnd: (id: number) => void }) {
+function NoticeCard({ n, fly, onEnd, onQuest }: { n: Queued4<Notice4>; fly: boolean; onEnd: (id: number) => void; onQuest?: () => void }) {
   const ms = n.ms ?? noticeMs4(n.text);
   useEffect(() => {
     const t = window.setTimeout(() => onEnd(n.id), ms);
@@ -76,11 +103,14 @@ function NoticeCard({ n, fly, onEnd }: { n: Queued4<Notice4>; fly: boolean; onEn
   }, [n.id, n.bump, ms, onEnd]);
   return (
     <>
-      <div className={n.tone === "done" ? "u4-notice is-done" : "u4-notice"} role="status" aria-live="polite">
+      <div className={["u4-notice", n.tone === "done" ? "is-done" : "", n.quest ? "is-quest" : ""].filter(Boolean).join(" ")} role="status" aria-live="polite">
+        {n.quest ? <QuestLine q={n.quest} bump={n.bump} onOpen={onQuest} /> : null}
         {n.art ? <img src={n.art} alt="" width={40} height={40} /> : null}
-        <span key={n.bump} className={n.bump ? "is-bump" : undefined}>
-          {typeof n.text === "string" ? <Ph4 t={n.text} /> : n.text}
-        </span>
+        {n.text ? (
+          <span key={n.bump} className={n.bump ? "is-bump" : undefined}>
+            {typeof n.text === "string" ? <Ph4 t={n.text} /> : n.text}
+          </span>
+        ) : null}
       </div>
       {fly && n.fly && n.art ? <img className="u4-fly" src={n.art} alt="" width={40} height={40} /> : null}
     </>
@@ -186,9 +216,10 @@ function GainCard({ gain, onClose }: { gain: Gain4; onClose: () => void }) {
 
 /**
  * 知らせと祝いを持つ口。
+ * @param onQuest 名所の進み（「+25」）を押したときに開く所（渡さなければ押せない）
  * @return push（知らせ）・celebrate（祝い）・node（描くもの）
  */
-export function useNotices4() {
+export function useNotices4(onQuest?: () => void) {
   const [queue, setQueue] = useState<Queued4<Notice4>[]>([]);
   const [gains, setGains] = useState<(Gain4 & { id: number })[]>([]);
   const [phase, setPhase] = useState<"burst" | "card">("burst");
@@ -239,7 +270,7 @@ export function useNotices4() {
     setGains((q) => q.slice(1));
   }, []);
 
-  const cards = may.notice && queue.length ? shownNotices4(queue, !board || full).map((n) => <NoticeCard key={n.id} n={n} fly={!board} onEnd={end} />) : null;
+  const cards = may.notice && queue.length ? shownNotices4(queue, !board || full).map((n) => <NoticeCard key={n.id} n={n} fly={!board} onEnd={end} onQuest={onQuest} />) : null;
   const node =
     typeof document === "undefined"
       ? null

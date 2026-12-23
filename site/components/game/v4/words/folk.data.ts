@@ -393,7 +393,7 @@ export const FOLK4: readonly Folk4[] = [
   {
     no: 39,
     icon: "1Ngr31whwrzOnlOah0MctMlsACXsMbIgM",
-    guide: "お料理は、材料をそろえてからどうぞ",
+    guide: "材料がそろいましたら、宿の台所へどうぞ",
     isle: "窓辺の鉢植えが、すてきでございますね",
     trip: [
       ["あやとさん、ホットドッグで手袋を汚しましたの", "f945"],
@@ -543,7 +543,7 @@ export const FOLK4: readonly Folk4[] = [
   {
     no: 54,
     icon: "1T0NAqeh241mWWnQlV6zmnbflznFtxLkr",
-    guide: "旅に出る前に、持ちものも見たほうが…ね",
+    guide: "乗り場へ行く前に、持ちものも見て…ね",
     isle: "雪の道、すべらないように…ゆっくりね",
     trip: [
       ["あやと、お湯のつもりで…お水を入れてたんだよ", "f932"],

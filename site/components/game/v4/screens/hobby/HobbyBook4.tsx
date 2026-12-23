@@ -23,6 +23,7 @@ import { cutAfter } from "@/lib/cut";
 import { useEffect, useState } from "react";
 import { findPet, findRare } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
+import { nameOfKey4 } from "../../name4";
 import { gameSize } from "../../../art";
 import type { Hobby4 } from "../../api4";
 import { now4 } from "../../clock4";
@@ -126,7 +127,7 @@ function dishStream(slug: string): { date: string; v: string; t?: number } | nul
 /** 項目の名前（口が返す名前。料理は料理の記録から引く） */
 function nameOf(it: BookItem4): string {
   if (!it.key) return "？？？";
-  if (it.key.startsWith("d:")) return recipeBySlug(idOf(it.key))?.name ?? it.name ?? "新しい料理";
+  if (it.key.startsWith("d:")) return nameOfKey4(it.key, it.name ?? "新しい料理");
   return it.name ?? "新しいもの";
 }
 
@@ -175,8 +176,8 @@ function known4(h: Hobby4, v: HobbyView4, has: ReadonlySet<string>): Known4[] {
   const out: Known4[] = [];
   for (const g of (v.hobbies.find((x) => x.id === h)?.ladder ?? []).flatMap((s) => s.gains)) {
     if (g.kind === "recipe") {
-      const r = recipeBySlug(g.id);
-      if (r) out.push({ key: `d:${g.id}`, name: r.name, art: dishPic4(g.id), want: { how: (g.where && WANT4[g.where]) || "shop", travel: g.travel } });
+      const name = nameOfKey4(`d:${g.id}`, "");
+      if (name) out.push({ key: `d:${g.id}`, name, art: dishPic4(g.id), want: { how: (g.where && WANT4[g.where]) || "shop", travel: g.travel } });
     } else if (g.kind === "dish" && g.id && g.name) out.push({ key: `o:${g.id}`, name: g.name, art: mediaPic4(g.photo), photo: true, want: { how: WANT4[g.where] ?? "shop" } });
   }
   return out.filter((x) => !!x.art && !has.has(x.key));

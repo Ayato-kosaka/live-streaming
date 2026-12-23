@@ -26,7 +26,8 @@ const gatherOp = defineOp<{point: string}>({
   run(s, b, c) {
     const r = takePoint(s, b.point, c.world.island, c.uid, c.now);
     if ("why" in r) return {ok: false, why: r.why};
-    return {ok: true, got: {gathered: r}, events: [r.kind]};
+    return {ok: true, got: {gathered: r},
+      did: [{ev: r.kind, on: `m:${r.food}`}]};
   },
 });
 

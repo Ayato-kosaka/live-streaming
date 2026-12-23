@@ -29,6 +29,7 @@ import {
   load,
   makeDb,
   runAll,
+  task4,
 } from "./game_harness.mjs";
 
 build();
@@ -625,8 +626,8 @@ add("MK-10 買った品は図鑑・最高品質・経験値・導入クエスト
   buyer.stamina = {v: 0, at: T0};
   /* その日のデイリーを置く（買うで進まないことを見る） */
   buyer.daily = {day: env.day.day4(T0), at: T0, tasks: [
-    {id: "d1", type: "cook", target: null, need: 1, n: 0, done: null},
-    {id: "d2", type: "sellShop", target: null, need: 1, n: 0, done: null},
+    task4("cook", dish.slice(0, dish.lastIndexOf(":")), {id: "d1"}),
+    task4("sellShop", dish, {id: "d2"}),
   ]};
   const seller = life(env, SELLER, {bag: {[dish]: 3, [media]: 2, [photo]: 2}});
   seller.stamina = {v: 0, at: T0};
@@ -785,7 +786,7 @@ const breaks = {
     red: ["MK-10"]},
   "mk-events": {why: "買うと、作った・売店で売ったと数える（デイリーと導入クエストが進む）",
     patches: B("game/v4/parts/market", "got: { market: { did: \"buy\", key: b.key, n: f.bought, coins: f.spent } } };",
-      "events: [\"cook\", \"sellShop\"], got: { market: { did: \"buy\", key: b.key, n: f.bought, coins: f.spent } } };"),
+      "did: [{ ev: \"cook\", on: \"d:raisin-walnut-bread\" }, { ev: \"sellShop\", on: b.key }], got: { market: { did: \"buy\", key: b.key, n: f.bought, coins: f.spent } } };"),
     red: ["MK-10"]},
   "mk-cache": {why: "売り台を控えずに毎回読む",
     patches: B("game/v4/serve", "if (kept && r.cacheMs && Math.abs(now - kept.at) < r.cacheMs) {", "if (false) {"),

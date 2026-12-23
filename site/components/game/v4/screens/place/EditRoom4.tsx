@@ -21,6 +21,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Coin } from "../../../ui";
+import { tryLine4 } from "../../name4";
+import { pickOf4 } from "../../quest4";
 import { placeOf } from "../../district";
 import { takeClaim4 } from "../../due4";
 import { now4 } from "../../clock4";
@@ -292,7 +294,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
         <ul className="u4-grid er4-media">
           {media.map((m) => (
             <li key={m.key} className="er4-cell">
-              <ItemCell4 art={photoOf(m)!} name={nameOf(m)} n={m.n} star={m.star} selected={!!sel[m.key]} onClick={() => more(m.key, m.n)} />
+              <ItemCell4 art={photoOf(m)!} name={nameOf(m)} n={m.n} star={m.star} selected={!!sel[m.key]} pick={sel[m.key] ? null : pickOf4(view, "edit", m.key)} onClick={() => more(m.key, m.n)} />
               <CellName4 name={m.name} />
               {sel[m.key] ? (
                 <span className="er4-n" role="status" aria-label={`${sel[m.key]}本を入れる`}>
@@ -307,7 +309,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
           ))}
         </ul>
       ) : (
-        <p className="pl4-empty">動画と写真の素材は、料理通りのお店と、名所を撮ると手に入るよ。</p>
+        <p className="pl4-empty">{tryLine4(view, "dine", "料理通りで、", "料理通りか、展望の塔をのぞいてみよう")}</p>
       )}
 
       {pad ? <FusenPad4 dests={dests} work={editWork} perk={e.tip.today < e.tip.perDay && !e.tip.held} onClose={() => setPad(false)} onPosted={(perk) => void posted(perk)} /> : null}

@@ -35,6 +35,7 @@ import { figureOf, type Look } from "../look";
 import { Coin, Jewel } from "../ui";
 import { holdBack } from "../backStack";
 import type { Hobby4, View4 } from "./api4";
+import { SIGNIN_LINE4 } from "./name4";
 import { HOBBY_NAME4, HOBBY_ORDER4, ICON_GROUND4, iconSrc4, type Icon4 } from "./screens/table4";
 import type { MenuAim } from "./story/now";
 import { LockMark4 } from "./ui/state";
@@ -279,7 +280,7 @@ export default function Menu4({
  * ログインの1押し（島のほかのログインと同じ字と流れ）。メニューの頭の下と、途中でログインが切れた人の1枚（`Isle4.tsx`）が使う。
  * メニューが開いたときにログインの一式を先に取っておく（押してから取りに行くと iPhone がポップアップを塞ぐ。`SignIn.tsx` と同じ）
  */
-export function MenuSignIn4({ lead = "ログインすると、料理を作ったり、旅に出たりできます。", onIn }: {
+export function MenuSignIn4({ lead = SIGNIN_LINE4, onIn }: {
   lead?: string;
   /** ログインが済んだ（ログインが切れた人の入り直し。前の人のまま入り直すと、島の側ではログインが済んだことが分からない） */
   onIn?: () => void;

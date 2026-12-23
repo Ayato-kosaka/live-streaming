@@ -19,7 +19,7 @@
  */
 
 import type { RefObject } from "react";
-import { recipeBySlug } from "@/content/recipes";
+import { dishName4 } from "./look4";
 import { dishPic4 } from "../../pics";
 import { Stars4 } from "../../ui/state";
 import type { StoveFace4 } from "./useStoves4";
@@ -31,7 +31,6 @@ export const STOVE_COOKING4 = "調理中";
 export const STOVE_WAIT4 = "つながり待ち";
 /** コンロの絵は8台ぶん（使えないコンロは布をかけた `-closed`） */
 const art = (no: number, closed: boolean) => `/game/stove/stove-${((no - 1) % 8) + 1}-${closed ? "closed" : "open"}.webp`;
-const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
 
 function Dish({ id }: { id: string }) {
   const src = dishPic4(id);
@@ -101,7 +100,7 @@ export default function StoveRow4({
               <button
                 type="button"
                 className={f.live ? "kc4-stove is-cook is-live" : f.wait ? "kc4-stove is-cook is-wait" : "kc4-stove is-cook"}
-                aria-label={f.live ? `${dishName(f.dish)}。いま押す` : f.wait ? `${dishName(f.dish)}。つながりを待っています` : `${dishName(f.dish)}を作っています`}
+                aria-label={f.live ? `${dishName4(f.dish)}。いま押す` : f.wait ? `${dishName4(f.dish)}。つながりを待っています` : `${dishName4(f.dish)}を作っています`}
                 aria-disabled={!f.live}
                 data-quick4=""
                 onPointerDown={press}
@@ -136,7 +135,7 @@ export default function StoveRow4({
               type="button"
               className={`kc4-stove is-${f.kind}`}
               disabled={busy}
-              aria-label={f.kind === "ready" ? `${dishName(f.dish)}を受け取る` : "こげた鍋を片づける"}
+              aria-label={f.kind === "ready" ? `${dishName4(f.dish)}を受け取る` : "こげた鍋を片づける"}
               onClick={() => onCollect(f.no)}
             >
               <span className="kc4-pot">

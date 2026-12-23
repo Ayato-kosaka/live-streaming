@@ -21,7 +21,7 @@ export const coopPart: Part4 = {
   name: "coop",
   ops: [],
   view: (s, c) => ({
-    ...(c.world.coop ?? {rows: [], counts: null}),
+    ...(c.world.coop ?? {rows: [], plots: [], counts: null}),
     card: alertCard4(s),
   }),
 };

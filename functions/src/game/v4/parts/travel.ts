@@ -44,8 +44,8 @@ const goOp = defineOp<{city: string; ride: Ride4}>({
   run(s, b, c) {
     const r = dispatchTrip(s, b.city, b.ride, slotsOf(c.world), c.seed, c.now);
     if ("why" in r) return {ok: false, why: r.why};
-    const {events, ...sent} = r;
-    return {ok: true, got: {sent}, events};
+    const {did, ...sent} = r;
+    return {ok: true, got: {sent}, did};
   },
 });
 
@@ -57,7 +57,8 @@ const takeOp = defineOp<{slot: string}>({
   run(s, b, c) {
     const r = receiveTrip(s, b.slot, c.world.island, c.now);
     if ("why" in r) return {ok: false, why: r.why};
-    return {ok: true, got: {trip: r}, events: ["receiveTrip"]};
+    return {ok: true, got: {trip: r},
+      did: [{ev: "receiveTrip", on: r.city ? `t:${r.city}` : null}]};
   },
 });
 

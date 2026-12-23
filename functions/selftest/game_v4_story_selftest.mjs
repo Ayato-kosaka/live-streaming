@@ -985,7 +985,7 @@ add("ST-20 仕組みを教える8つの手順は、どれも行動を出さず�
       const ch = r.got.story.chapter;
       if (!want.has(`${ch}/${id}`)) return;
       seen.add(`${ch}/${id}`);
-      need(r.got.progress === undefined && !r.got.events, `${id}: 行動が出た`);
+      need(r.got.progress === undefined && !r.got.did, `${id}: 行動が出た`);
       for (const k of ["residentXp", "coins", "bag", "bagAt", "stamina", "intro", "daily", "xp", "hobbies", "wear", "dex", "pets"]) {
         need(same(pre[k], r.s[k]), `${id}: ${k} が動いた`);
       }
@@ -1249,7 +1249,7 @@ const breaks = {
     red: ["ST-3", "ST-12", "ST-17", "ST-18", "ST-19", "ST-20", "ST-24"]},
   "st-events": {why: "物語の操作が行動を出す",
     patches: B("game/v4/parts/story", "return { ok: true, got: { story: r }, sealed: r.sealed };",
-      "return { ok: true, got: { story: r }, sealed: r.sealed, events: [\"sellShop\"] };"),
+      "return { ok: true, got: { story: r }, sealed: r.sealed, did: [{ ev: \"sellShop\", on: \"m:flour\" }] };"),
     /* レシピを持っていれば「レシピを買う」が済むので（keptRecipe）、行動を出すと、開いたレシピで導入クエストも進む */
     red: ["ST-3", "ST-6", "ST-12"]},
   "st-dish-give": {why: "美食家の章でスフラキを渡す手順が、料理を持っている記録を書かない（前の形: 物語を終えた料理だけが席に出て、持っている料理が0のまま）",

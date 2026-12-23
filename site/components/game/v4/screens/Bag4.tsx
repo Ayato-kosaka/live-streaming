@@ -14,6 +14,8 @@
 import { useMemo, useState } from "react";
 import { Coin, Jewel } from "../../ui";
 import type { BagItem4, BagTab4, Body4, Res4, View4 } from "../api4";
+import type { Goal4 } from "../goal4";
+import { tryLine4 } from "../name4";
 import { Help4 } from "../Help4";
 import { InnerBack4 } from "../ui/inner4";
 import { WorldPanel4, Tabs4, useKeepScroll4 } from "../ui/panel";
@@ -23,7 +25,7 @@ import { Stars4 } from "../ui/state";
 import { bagStart, eatFull } from "../story/now";
 import { PLACES4 } from "../district";
 import { why4 } from "./reply4";
-import { itemLook4 } from "./table4";
+import { dishInBag4, itemLook4 } from "./table4";
 import "../ui/ui4.css";
 import "./screens4.css";
 
@@ -40,13 +42,19 @@ const TABS: readonly { id: Tab; label: string }[] = [
 /** 空の札から行ける所（行き先の表の id。「道を出す」で道を引く） */
 const TO: Partial<Record<Tab, string>> = { all: "gather", food: "gather", dish: "kitchen", media: "diner", rare: "busstop", tool: "store" };
 const TO_WORD = "道を出す";
-const EMPTY: Record<Tab, string> = {
-  all: "島で食材を拾ってみよう",
-  food: "島で食材を拾ってみよう",
-  dish: "宿の台所で料理を作ってみよう",
-  media: "料理通りのお店で食べてみよう",
-  rare: "旅に出ると、めずらしい物が見つかるよ",
-  tool: "売店をのぞいてみよう",
+const emptyLine = (tab: Tab, view: View4): string => {
+  switch (tab) {
+    case "dish":
+      return tryLine4(view, "cook", "宿の台所で、", "宿の台所をのぞいてみよう");
+    case "media":
+      return tryLine4(view, "dine", "料理通りで、", "料理通りをのぞいてみよう");
+    case "rare":
+      return tryLine4(view, "trip", "めずらしい物をさがしに、", "乗り場をのぞいてみよう");
+    case "tool":
+      return "売店をのぞいてみよう";
+    default:
+      return tryLine4(view, "pick", "島で、", "島を歩いてみよう");
+  }
 };
 
 /** 配信の日付（`2025-10-03` → 2025年10月3日の配信） */
@@ -73,9 +81,12 @@ export default function Bag4({
   /** 手に持つ（着せ替えの画面を開く。開けないあいだは null でボタンを出さない） */
   onHold: ((hold: string) => void) | null;
   /** 品の使い所への道を出す（板を閉じて、足あとを引く） */
-  onRoute?: (place: string) => void;
-  /** 最初に開く札（島のスタミナから開いたときは料理の札。物語の手順の札があればそちらが先） */
-  tab?: "dish" | null;
+  onRoute?: (to: Goal4) => void;
+  /**
+   * 最初に開く札（島のスタミナから開いたときは料理の札。`eat` は、いちばん上の料理を選んだ形〈スタミナが足りない店・塔から。
+   * ボタンが料理の名前を言っている〉）。物語の手順の札があればそちらが先
+   */
+  tab?: "dish" | "eat" | null;
 }) {
   /* 絵の引けない品は格子に出さない（VU-10） */
   const items = useMemo(
@@ -92,8 +103,8 @@ export default function Bag4({
       items.filter((x) => x.it.tab === "dish").map((x) => x.it.key),
     ),
   );
-  const [tab, setTab] = useState<Tab>(start.tab === "all" && tab0 ? tab0 : start.tab);
-  const [pick, setPick] = useState<string | null>(start.pick);
+  const [tab, setTab] = useState<Tab>(start.tab === "all" && tab0 ? "dish" : start.tab);
+  const [pick, setPick] = useState<string | null>(start.pick ?? (tab0 === "eat" ? (dishInBag4(view)?.key ?? null) : null));
   const shown = tab === "all" ? items : items.filter((x) => x.it.tab === tab);
   const sel = pick ? items.find((x) => x.it.key === pick) ?? null : null;
   const st = view.stamina;
@@ -153,7 +164,7 @@ export default function Bag4({
             {sel.it.tab === "dish" && (st.v >= st.max || eatFull(view.story ?? null, st)) ? <p className="bg5-from">おなかがいっぱい。島で揺するか掘ると、おなかがすくよ</p> : null}
             {use ? <p className="bg5-from">{use.line}</p> : null}
             {use && onRoute ? (
-              <button type="button" className="u4-btn" data-route={use.to} onClick={() => onRoute(use.to)}>
+              <button type="button" className="u4-btn" data-route={use.to} onClick={() => onRoute({ place: use.to })}>
                 行き方
               </button>
             ) : null}
@@ -181,9 +192,9 @@ export default function Bag4({
           ) : (
             <div className="u5-empty">
               <img src="/tip/satchel.webp" alt="" width={96} height={96} draggable={false} />
-              <p>{EMPTY[tab]}</p>
+              <p>{emptyLine(tab, view)}</p>
               {TO[tab] && onRoute ? (
-                <button type="button" className="u4-btn" data-route={TO[tab]} onClick={() => onRoute(TO[tab]!)}>
+                <button type="button" className="u4-btn" data-route={TO[tab]} onClick={() => onRoute({ place: TO[tab]! })}>
                   {TO_WORD}
                 </button>
               ) : null}

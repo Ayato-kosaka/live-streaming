@@ -227,6 +227,14 @@
 .hb5-qhead-art { display: grid; place-items: center; flex: none; width: 96px; height: 96px; }
 .hb5-qhead-art > img { max-width: 96px; max-height: 96px; object-fit: contain; }
 .hb5-qhead-main { display: grid; gap: 6px; min-width: 0; }
+/* 名所の板は、4軒の進みを1画面に入れるので、頭を低くする */
+/* 縦に1列の画面だけ低くする（PC は左に大きい札を1枚立てる） */
+@media (max-width: 959.98px) {
+  .hb5-qhead.is-low { min-height: 0; padding-top: 6px; padding-bottom: 6px; }
+  .hb5-qhead.is-low .hb5-qhead-art, .hb5-qhead.is-low .hb5-qhead-art > img { width: 52px; height: 52px; }
+  .hb5-qhead.is-low .hb5-qhead-main { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; }
+  .hb5-qhead.is-low .hb5-qnum b { font-size: 26px; }
+}
 .hb5-qtitle { margin: 0; color: var(--u4-head); font-size: 15px; font-weight: 900; line-height: 1.4; }
 .hb5-qnum { margin: 0; color: var(--u4-ink); font-size: 18px; font-weight: 800; }
 .hb5-qnum b { color: var(--u4-main); font-size: 40px; font-weight: 900; line-height: 1; }
@@ -245,19 +253,25 @@
 .hb5-qnext-art[data-look="desk"] { overflow: hidden; }
 .hb5-qnext-art[data-look="desk"] > img { width: 80px; height: 90px; max-width: none; max-height: none; transform: translate(-39px, -28px) scale(2.5); }
 .hb5-qnext-name { color: var(--u4-ink); font-size: 18px; font-weight: 900; }
-.hb5-needs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
-.hb5-needs > li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 4px 12px 4px 4px;
-  border-radius: 999px;
-  background: var(--u4-ground-2);
-  font-size: 15px;
-  font-weight: 800;
-}
-.hb5-needs img { width: 36px; height: 36px; object-fit: contain; }
+.hb5-needs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.hb5-needs > li { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; padding: 3px 12px 3px 5px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px rgba(168, 97, 21, 0.22); font-size: 14px; font-weight: 800; }
+/* いまできるものは地に色を付け、まだのものは紙のまま絵の色を落とす（字は読める濃さのまま） */
+.hb5-needs > li > span { min-width: 0; line-height: 1.35; word-break: keep-all; }
+.hb5-needs > li.is-on { background: var(--u4-done-soft, #dff3d3); box-shadow: inset 0 0 0 1.5px var(--u4-done); }
+.hb5-needs > li:not(.is-on) img, .hb5-best:not(.is-on) img { filter: saturate(0.35) opacity(0.75); }
+.hb5-any { margin: 10px 4px 0; color: var(--u4-ink); font-size: 14px; font-weight: 700; }
+/* 建設中の名所（4軒まで。スマホの縦は1列・広い画面は2列） */
+.hb5-plots { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hb5-plots > li { border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1.5px rgba(168, 97, 21, 0.22); }
+.hb5-plot { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: inherit; background: none; color: var(--u4-ink); font: inherit; text-align: left; cursor: pointer; }
+.hb5-plot-main { display: grid; flex: 1; gap: 3px; min-width: 0; }
+.hb5-plot-main > b { font-size: 16px; font-weight: 900; line-height: 1.3; word-break: keep-all; }
+.hb5-plot-main > .u4-meter { width: 100%; }
+.hb5-best { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 14px; font-weight: 700; line-height: 1.3; }
+.hb5-best.is-on { color: var(--u4-done-ink); font-weight: 800; }
+.hb5-plot-more { flex: none; color: var(--u4-head); transition: transform 0.15s; }
+.hb5-plots > .is-open .hb5-plot-more { transform: rotate(180deg); }
+.hb5-plots .hb5-needs { gap: 6px; margin: 0; padding: 0 10px 10px; }
 .hb5-qmeter { padding: 0 4px; }
 .hb5-qmeter .u4-meter { width: 100%; }
 .hb5-qwait { margin: 0; color: var(--u4-ink); font-size: 15px; font-weight: 700; }

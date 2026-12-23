@@ -36,6 +36,7 @@ import {
   makeDb,
   runAll,
   ownAll,
+  task4,
 } from "./game_harness.mjs";
 
 build();
@@ -761,7 +762,7 @@ add("XP-3 J-7 の答えが B になっても、K-51 の差し替えだけで、�
 function introAt(env, c) {
   const s = ownAll(env.en.fresh4(c.uid, c.now), c.now);
   s.daily = {day: env.day.day4(c.now), at: c.now, tasks: [
-    {id: "d0", type: "trip", target: null, need: 1, n: 0, done: null, op: null}]};
+    task4("trip", "t:tirana", {id: "d0"})]};
   s.intro = {done: {pick: c.now, shake: c.now}, seen: {}};
   return me(env, s, c);
 }
@@ -1177,7 +1178,7 @@ const breaks = {
     red: ["XP-1", "SIM-1"]},
   "xp-early": {why: "経験値を、受け取りでなく出したときに入れる",
     patches: {"game/v4/travel": [
-      ["const events = [\"dispatch\"];", "(0, mastery_1.gainHobbyXp)(s, \"travel\", trip.xp); const events = [\"dispatch\"];"],
+      ["const did = [{ ev: \"dispatch\", on }];", "(0, mastery_1.gainHobbyXp)(s, \"travel\", trip.xp); const did = [{ ev: \"dispatch\", on }];"],
       ["const xp = Math.max(0, Math.floor(Number(t.xp) || 0)) +", "const xp = (t.old ? Math.max(0, Math.floor(Number(t.xp) || 0)) : 0) +"]]},
     red: ["TR-7", "XP-1", "SIM-1"]},
   "xp-down": {why: "負の経験値を足すとレベルが下がる",
@@ -1195,10 +1196,10 @@ const breaks = {
       "{ const x = Number((_a = s.xp) === null || _a === void 0 ? void 0 : _a[h]) || 0; return [0, 60, 160, 320, 600, 1200, 2300, 4000, 6600, 10500].filter((c) => x >= c).length; }"),
     red: ["XP-3"]},
   "ev-take": {why: "受け取っても行動を数えない",
-    patches: B("game/v4/parts/travel", "events: [\"receiveTrip\"] };", "events: [] };"),
+    patches: B("game/v4/parts/travel", "did: [{ ev: \"receiveTrip\", on: r.city ? `t:${r.city}` : null }] };", "did: [] };"),
     red: ["EV-1", "EV-2"]},
   "ev-d2": {why: "1本目から「もう一度旅に出る」を数える",
-    patches: B("game/v4/travel", "if (before > 0)\n        events.push(\"dispatch2\");", "events.push(\"dispatch2\");"),
+    patches: B("game/v4/travel", "if (before > 0)\n        did.push({ ev: \"dispatch2\", on });", "did.push({ ev: \"dispatch2\", on });"),
     red: ["EV-1"]},
   "st-pay": {why: "旅に出るときにスタミナを使う",
     patches: {"game/v4/parts/travel": [

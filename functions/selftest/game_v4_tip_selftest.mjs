@@ -419,7 +419,7 @@ const breaks = {
     red: ["TP-4"]},
   "tp-events": {why: "1行の操作が行動を出す（拾ったと数える）",
     patches: B("game/v4/parts/story", "return { ok: true, got: { tip: r } };",
-      "return { ok: true, got: { tip: r }, events: [\"pick\"] };"),
+      "return { ok: true, got: { tip: r }, did: [{ ev: \"pick\", on: \"m:flour\" }] };"),
     red: ["TP-4"]},
   "tp-view": {why: "画面に返す欄に、書いてある名前を出さない",
     patches: B("game/v4/story", "tips: tipsOf(s),", "tips: [],"),

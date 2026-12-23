@@ -15,19 +15,21 @@
 
 import { useMemo, useState } from "react";
 import { gameSize, picSrc } from "../../../art";
-import type { Hobby4 } from "../../api4";
+import type { Hobby4, Plot4 } from "../../api4";
 import { Help4 } from "../../Help4";
+import { shownPlots4 } from "../../quest4";
 import { MenuIcon4, lockLine4 } from "../../Menu4";
 import type { HobbyScreenProps4, HobbyTab4 } from "../../slot4";
 import { useOpened } from "../../useOpened";
 import { FullScreen4, Tabs4 } from "../../ui/panel";
-import { wrapName4 } from "../../ui/ItemCell4";
+import { wrapAsk4, wrapName4 } from "../../ui/ItemCell4";
 import { Done4, Meter4, Stars4 } from "../../ui/state";
+import { Target4 } from "../../ui/Target4";
 import { Mark4 } from "../place/Marks4";
 import { towerOf } from "../place/fields4";
 import { writeFollow } from "../../story/follow";
 import HobbyBook4 from "./HobbyBook4";
-import { NEED4, QUEST4, ROW_OF4, gainLook4, gainShort4, hobbyName4, ladderRows4, packGains4, skillShort4, type GainLook4, type HobbyRow4, type HobbyShow4, type HobbyView4 } from "./hobby4";
+import { QUEST4, ROW_OF4, gainLook4, gainShort4, hobbyName4, ladderRows4, packGains4, plotNeeds4, rowNeeds4, skillShort4, veilNames4, type GainLook4, type HobbyRow4, type HobbyShow4, type HobbyView4, type Need4 } from "./hobby4";
 import { tidyHobby4 } from "./tidy4";
 import "../../ui/ui4.css";
 import "../screens4.css";
@@ -111,7 +113,7 @@ function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
             }}
           />
         ) : null}
-        {tab === "quest" ? <Quest h={id} v={v} veiled={(towerOf(view)?.veils ?? []).filter((x) => x.state === "veil").length} /> : null}
+        {tab === "quest" ? <Quest h={id} v={v} veiled={(towerOf(view)?.veils ?? []).filter((x) => x.state === "veil").map((x) => x.id)} /> : null}
         {tab === "care" ? <Care v={v} /> : null}
       </div>
     </FullScreen4>
@@ -246,7 +248,60 @@ function Mastery({ h, row, lv, start }: { h: Hobby4; row: HobbyRow4; lv: number;
 
 /* ================================================================ 島クエスト（VU-23） */
 
-function Quest({ h, v, veiled = 0 }: { h: Hobby4; v: HobbyView4; veiled?: number }) {
+/** 進めるものの絵と、することの文（いまできるものに色を付ける） */
+function Needs({ list }: { list: readonly Need4[] }) {
+  if (!list.length) return null;
+  return (
+    <ul className="hb5-needs">
+      {list.map((x) => (
+        <li key={x.key} className={x.can ? "is-on" : undefined} data-can={x.can ? 1 : 0}>
+          <Target4 k={x.key} size={30} />
+          <span>{wrapAsk4(x.say)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * 建設中の名所（同時に4軒）。1軒を1段にして、4軒の進みが1画面で見渡せる: 絵・名前・帯・いちばんのおすすめ。
+ * 押すと、効くものを全部、することの文で出す（まだできないものも名前まで）
+ */
+function Plots({ plots, asks }: { plots: readonly Plot4[]; asks: HobbyView4["asks"] }) {
+  const [at, setAt] = useState<string | null>(null);
+  return (
+    <ul className="hb5-plots">
+      {plots.map((p) => {
+        const list = plotNeeds4(p, asks);
+        const best = list[0];
+        const open = at === p.id;
+        return (
+          <li key={p.id} data-plot={p.id} className={open ? "is-open" : undefined}>
+            <button type="button" className="hb5-plot" aria-expanded={open} onClick={() => setAt(open ? null : p.id)}>
+              <Target4 k={`l:${p.id}`} size={56} />
+              <span className="hb5-plot-main">
+                <b>{wrapName4(p.name)}</b>
+                <Meter4 n={p.have} need={p.need} label={`${p.name}の進み`} />
+                {best && !open ? (
+                  <span className={best.can ? "hb5-best is-on" : "hb5-best"} data-can={best.can ? 1 : 0}>
+                    <Target4 k={best.key} size={22} />
+                    {best.say}
+                  </span>
+                ) : null}
+              </span>
+              <svg className="hb5-plot-more" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            {open ? <Needs list={list} /> : null}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Quest({ h, v, veiled = [] }: { h: Hobby4; v: HobbyView4; veiled?: readonly string[] }) {
   const rows = v.coop?.rows ?? [];
   const row = rows.find((r) => r.hobby === h) ?? rows.find((r) => r.kind === ROW_OF4[h]);
   if (!row) return <p className="u5-empty">島のようすを読み込めませんでした。少し待ってから開き直してください。</p>;
@@ -254,12 +309,13 @@ function Quest({ h, v, veiled = 0 }: { h: Hobby4; v: HobbyView4; veiled?: number
   const art = picSrc(q.art) ?? "";
   const max = row.max ?? row.next ?? row.now;
   const land = row.kind === "landmark";
-  const nextName = land ? (row.plot?.name ?? q.next(0, row.now)) : q.next(row.next ?? 0, row.now);
   const nextArt = (q.nextArt ? gameSize(q.nextArt(row.now))?.src : null) ?? art;
   const need = row.need ?? 0;
+  const ways = rowNeeds4(row.by, v.asks);
+  const plots = land ? shownPlots4(v.coop?.plots ?? []) : [];
   return (
     <div className="hb5-quest">
-      <section className="hb5-qhead">
+      <section className={land ? "hb5-qhead is-low" : "hb5-qhead"}>
         <span className="hb5-qhead-art">
           <img src={art} alt="" draggable={false} />
         </span>
@@ -276,12 +332,21 @@ function Quest({ h, v, veiled = 0 }: { h: Hobby4; v: HobbyView4; veiled?: number
       </section>
 
       {/* 建ったのにまだ布をかぶっている名所がある人へ、外し方を1行（名所写真家を始めていなくても外せる。決定の記録 0092・0105） */}
-      {land && veiled > 0 ? (
-        <p className="hb5-qveil" data-veil={veiled}>
-          建った名所が布をかぶっています。島で名所の前に立ち「布を外す」を押すと見られます
+      {land && veiled.length > 0 ? (
+        <p className="hb5-qveil" data-veil={veiled.length}>
+          {veilNames4(veiled)}が布をかぶっています。島で前に立ち「布を外す」を押すと見られます
         </p>
       ) : null}
-      {row.next !== null ? (
+      {land && row.next !== null ? (
+        <section className="hb5-sec">
+          <h3 className="hb5-h">島のみんなで建てています</h3>
+          {plots.length ? (
+            <Plots plots={plots} asks={v.asks} />
+          ) : (
+            <p className="hb5-qwait">島のみんなが遊ぶと、つぎの名所の工事が始まります</p>
+          )}
+        </section>
+      ) : row.next !== null ? (
         <section className="hb5-sec">
           <h3 className="hb5-h">次に増えるもの</h3>
           <div className="hb5-qnext">
@@ -289,20 +354,12 @@ function Quest({ h, v, veiled = 0 }: { h: Hobby4; v: HobbyView4; veiled?: number
             <span className="hb5-qnext-art" data-look={row.kind === "editSlot" ? "desk" : undefined}>
               <img src={nextArt} alt="" draggable={false} />
             </span>
-            <b className="hb5-qnext-name">{nextName}</b>
+            <b className="hb5-qnext-name">{q.next(row.next, row.now)}</b>
           </div>
           <h3 className="hb5-h">島のみんなで集めています</h3>
-          <ul className="hb5-needs">
-            {row.by.map((k) =>
-              NEED4[k] ? (
-                <li key={k}>
-                  <img src={NEED4[k].art} alt="" draggable={false} />
-                  <span>{NEED4[k].label}</span>
-                </li>
-              ) : null,
-            )}
-          </ul>
           <div className="hb5-qmeter">{need > 0 ? <Meter4 n={row.have ?? 0} need={need} label="島の進み" /> : <p className="hb5-qwait">島のみんなが遊ぶと、ここから進みます</p>}</div>
+          <Needs list={ways.list} />
+          {ways.line ? <p className="hb5-any">{ways.line}</p> : null}
         </section>
       ) : (
         <div className="hb5-qall">

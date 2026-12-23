@@ -33,10 +33,12 @@ import { homeLine } from "../../depart/scene";
 import { boughtOf } from "../../story/bought";
 import { waitLeft } from "../../story/left";
 import { movedOf } from "../../story/moments";
+import { askedFirst4, pickOf4 } from "../../quest4";
 import { closeAfter } from "../../story/now";
 import { offline4 } from "../../ui/net4";
 import { GotCard4 } from "../../ui/gotcard4";
 import { ItemCell4 } from "../../ui/ItemCell4";
+import { PickMark4 } from "../../ui/Target4";
 import { itemLook4 } from "../table4";
 import Hurry4 from "./Hurry4";
 import TripPhoto4, { warmTripPhoto } from "./TripPhoto4";
@@ -76,7 +78,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
   const act = useAct4(send, notice);
   const openCities = t.cities.filter((c) => c.open);
   const openRides = t.rides.filter((r) => r.open);
-  const [city, setCity] = useState<string>(openCities[openCities.length - 1]?.id ?? "");
+  const [city, setCity] = useState<string>((askedFirst4(view, "trip", openCities, (c) => `t:${c.id}`) ?? openCities[openCities.length - 1])?.id ?? "");
   const [ride, setRide] = useState<Ride4>(openRides[0]?.id ?? "walk");
   const [got, setGot] = useState<Got | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
@@ -277,7 +279,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
               >
                 <span className="st4-card-art">{art ? <img src={art} alt="" width={96} height={76} draggable={false} /> : null}</span>
                 <b>{c.name}</b>
-                {c.open ? null : <Lock4 />}
+                {c.open ? <PickMark4 p={pickOf4(view, "trip", `t:${c.id}`)} /> : <Lock4 />}
               </button>
             </li>
           );

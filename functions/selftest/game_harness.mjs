@@ -353,13 +353,14 @@ function codeOf(file, rel, list) {
 }
 
 /**
- * `lib/` の1枚を、偽物を差して読み込む。
- * @param {string} name `lib/` からの名前（`game/http` など。`.js` なし）
+ * `lib/` の何枚かを、偽物を差して、**同じ1つの読み込み**で読む（部品どうしが同じ表・同じ控えを見る。
+ * 本番の1つの箱と同じ）。
+ * @param {string[]} names `lib/` からの名前（`game/http` など。`.js` なし）
  * @param {object} o `{holder, patches, stubs}`。patches は `{名前: [[外す字, 入れる字]]}`、
  *   stubs は `{名前: exports}`（`liveChat` など、`lib/` からの名前で）
- * @return {object} exports
+ * @return {object[]} 名前の順の exports
  */
-export function load(name, {holder, patches = {}, stubs = {}} = {}) {
+export function loadAll(names, {holder, patches = {}, stubs = {}} = {}) {
   const admin = fakeAdmin(holder);
   const loaded = new Map();
   const hits = new Map();
@@ -384,13 +385,23 @@ export function load(name, {holder, patches = {}, stubs = {}} = {}) {
     loaded.set(rel, mod.exports);
     return mod.exports;
   };
-  const out = one(join(LIB, name));
+  const out = names.map((name) => one(join(LIB, name)));
   for (const [rel, list] of Object.entries(patches)) {
     if ((hits.get(rel) ?? 0) !== list.length) {
       throw new Error(`細工が ${rel} に読み込まれていない（読み込みの道の外）`);
     }
   }
   return out;
+}
+
+/**
+ * `lib/` の1枚を、偽物を差して読み込む（{@link loadAll} の1枚だけの形）。
+ * @param {string} name `lib/` からの名前
+ * @param {object} o `loadAll` と同じ
+ * @return {object} exports
+ */
+export function load(name, o) {
+  return loadAll([name], o)[0];
 }
 
 /* ================================================================ 中身を持つ書類 */
@@ -419,6 +430,69 @@ export function ownAll(s, at = 1) {
 }
 
 /* ================================================================ 乱数 */
+
+/** 行動の名前 → 見本の対象（`did.ts` の `Did4` の `on`） */
+const DID_ON = {
+  pick: "m:flour", shake: "m:olive", cook: "d:raisin-walnut-bread", cook2: "d:assassins-pasta",
+  eat: "d:raisin-walnut-bread", buyRecipe: "d:assassins-pasta", dispatch: "t:skopje", dispatch2: "t:skopje",
+  trip2city: "t:tirana", receiveTrip: "t:skopje", dine: "o:bakery", photo: "l:white-stairs",
+  enqueue: "o:bakery", receiveEdit: "o:bakery", sellMedia: "o:bakery", sellShop: "m:flour",
+  adoptPet: "p:kuro", petCare: "p:kuro",
+};
+
+/**
+ * 行動の名前から、部品が返すのと同じ形（`did.ts` の `Did4`）を作る。
+ * @param {string} ev 行動
+ * @param {string} on 対象（無ければ見本）
+ * @return {object} 行動
+ */
+export function didOf(ev, on = DID_ON[ev]) {
+  if (on === undefined) blind(`行動 ${ev} の見本の対象が無い（game_harness.mjs の DID_ON）`);
+  return {ev, on, ...(ev === "petCare" ? {care: "pet"} : {})};
+}
+
+/** 数えの種類（表1-6） */
+export const KINDS = ["cook", "trip", "dine", "shot", "gather", "edit"];
+/** どの種類も0の数え */
+export const zero = () => Object.fromEntries(KINDS.map((k) => [k, 0]));
+/**
+ * 数え札を足し合わせたもの（まとめに渡す形）。`plays` に無い分は、対象の無い数えとして種類だけの鍵に入れる。
+ * @param {object} counts 数え
+ * @param {number} active 人数
+ * @param {object} plays 種類と対象の鍵 → 回数
+ * @return {object} 形
+ */
+export const sumOf = (counts, active = 1, plays = {}) => {
+  const all = {...zero(), ...counts};
+  const named = (k) => Object.entries(plays).reduce((a, [key, n]) => a + (key.startsWith(`${k}:`) ? n : 0), 0);
+  return {counts: all, plays: {...plays, ...Object.fromEntries(KINDS.map((k) => [k, all[k] - named(k)]))}, active};
+};
+
+/** デイリーの型 → その依頼を進める行動（採集はどちらでも同じ `gather` に数える） */
+const DAILY_EV = {gather: "pick", trip: "receiveTrip", cook: "cook", dine: "dine", photo: "photo", edit: "receiveEdit", pet: "petCare"};
+
+/** 島で揺する・掘る食材（ほかは拾う。`gather.ts` の表を写さず、ここで別に書く） */
+const SHAKE_FOODS = ["m:olive", "m:potato", "m:carrot", "m:onion", "m:garlic"];
+/**
+ * 名指しのデイリー1件の書類の形（`shape.ts` の `DailyTask4`）。**見本の依頼は、必ずこれで作る**（`on` と `target` の
+ * 分けかたが1か所で変えられる）。
+ * @param {string} type 依頼の型
+ * @param {string} on 対象の鍵（ペットは `p:<子>:<世話>`）
+ * @param {object} over 上書き（番号・量など）
+ * @return {object} 1件
+ */
+export const task4 = (type, on, over = {}) => ({id: "t0", type,
+  target: type === "gather" ? SHAKE_FOODS.includes(on) ? "shake" : "pick" : null, on, need: 1, n: 0, done: null, op: null, ...over});
+
+/**
+ * デイリーの1件を1つ進める行動。
+ * @param {object} t 依頼（`daily.tasks` の1件）
+ * @return {object} 行動
+ */
+export function didFor(t) {
+  const [, on, care] = /^(\w:[^:]+)(?::(\w+))?$/.exec(t.on) ?? blind(`依頼の対象が読めない: ${t.on}`);
+  return {...didOf(DAILY_EV[t.type], on), ...(care ? {care} : {})};
+}
 
 /**
  * 口の乱数（`crypto` の `randomInt`・`randomBytes`）を、決まった並びにした偽物。

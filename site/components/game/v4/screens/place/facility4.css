@@ -224,7 +224,7 @@
 .pl4-bought-line { color: var(--u4-main); font-size: 14px; font-weight: 800; line-height: 1.4; word-break: auto-phrase; }
 .pl4-bought + .pl4-h { margin-top: 20px; }
 .pl4-bought-row .pl4-pick-t { flex: 1 1 auto; min-width: 0; }
-.pl4-bought-go { flex: none; min-height: 44px; padding: 0 14px; font-size: 14px; }
+.u4-btn.pl4-bought-go { flex: none; min-height: 44px; padding: 0 14px; font-size: 14px; }
 /* 材料の並び（行の幅いっぱい。絵と数。そろったものは印） */
 .pl4-bought-row:has(.pl4-needs) { flex-wrap: wrap; }
 .pl4-bought-row:has(.pl4-needs) .pl4-pick-t { flex-basis: calc(100% - 180px); }
@@ -241,7 +241,7 @@
   .pl4-bought-row { flex-wrap: wrap; }
   .pl4-bought-row .pl4-pick-t,
   .pl4-bought-row:has(.pl4-needs) .pl4-pick-t { flex-basis: calc(100% - 60px); }
-  .pl4-bought-go { order: 2; flex: 1 1 100%; }
+  .u4-btn.pl4-bought-go { order: 2; flex: 1 1 100%; }
 }
 
 /* 札（買う・売るなど）の下の格子のすき間 */
@@ -318,6 +318,8 @@
 .st4-pick.is-ride .st4-card-art { height: 48px; }
 .st4-pick.is-ride .st4-card-art > img { max-height: 46px; }
 .st4-card b { font-size: 15px; font-weight: 900; line-height: 1.25; word-break: keep-all; }
+/* いちばん長い街の名前（「ティミショアラ」）を、狭いスマホの3列でも1行に収める */
+@media (max-width: 385px) { .st4-pick.is-city .st4-card b { font-size: 13px; } }
 .st4-card small { font-size: 13px; font-weight: 800; color: var(--u4-main); }
 .st4-card.is-locked .st4-card-art > img { filter: grayscale(1) opacity(0.45); }
 .st4-card.is-locked b { color: rgba(91, 63, 21, 0.62); }

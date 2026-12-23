@@ -37,6 +37,7 @@ import {
   makeDb,
   runAll,
   ownAll,
+  task4,
 } from "./game_harness.mjs";
 
 build();
@@ -614,7 +615,7 @@ add("GM-9 美食家の経験値は食事を終えたときだけ K-38（星で�
   const c = ctx();
   const s0 = quiet(env, c);
   s0.daily = {day: env.day.day4(c.now), at: c.now, tasks: [
-    {id: "t0", type: "dine", target: null, need: 1, n: 0, done: null, op: null}]};
+    task4("dine", `o:${planIn(act(env, s0, enterBody(firstFree(view(env, s0, c))), c).s).dish}`)]};
   const e = act(env, s0, enterBody(firstFree(view(env, s0, c))), c);
   need(e.ok && same(e.s.xp, s0.xp) && e.s.daily.tasks[0].n === 0, "入っただけで経験値・デイリーが動いた");
   const s1 = answerAll(env, e.s, c, "right");
@@ -1289,7 +1290,7 @@ const breaks = {
     red: ["GM-8"]},
   "gm-early": {why: "入っただけで、行動 dine を数える",
     patches: B("game/v4/parts/gourmet", "return { ok: true, got: { entered: { resumed: r.resumed, id: r.play.id } } };",
-      "return { ok: true, got: { entered: { resumed: r.resumed, id: r.play.id } }, events: [\"dine\"] };"),
+      "return { ok: true, got: { entered: { resumed: r.resumed, id: r.play.id } }, did: [{ ev: \"dine\", on: `o:${r.play.plan.dish}` }] };"),
     red: ["GM-9"]},
   "gm-quota": {why: "答える・終えるを、始める呼び出しと同じ game4-act の枠で数える",
     patches: B("game/v4/parts/gourmet", "inPlay: true,", ""),

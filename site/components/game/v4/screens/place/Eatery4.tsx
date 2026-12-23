@@ -29,6 +29,8 @@ import { EATS4, placeOf } from "../../district";
 import type { Body4, Res4 } from "../../api4";
 import { mediaPic4 } from "../../pics";
 import { brName4 } from "../../ui/ItemCell4";
+import { PickMark4 } from "../../ui/Target4";
+import { askedFirst4, pickOf4 } from "../../quest4";
 import { Meter4, Stars4 } from "../../ui/state";
 import { eateryArt4, placeArt4 } from "../table4";
 import { boughtOf } from "../../story/bought";
@@ -109,12 +111,13 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
     if (!street) return all;
     return [...all.filter((s) => s.id === street), ...all.filter((s) => s.id !== street)];
   }, [g, street]);
-  /* 選んでいる席（無い・もう空いていなければ、まだ食べていない料理の席、それも無ければ最初の空き）。店の前から入ったときは、はじめに選ぶのは
-     その通りの中だけ。「スコピエの店に入る」で入ったのに、ティラナの店が選ばれていて、押すとそこに入っていた（2026-12-23） */
+  /* 選んでいる席（無い・もう空いていなければ、いまの手順か依頼の料理の席、まだ食べていない料理の席、それも無ければ最初の空き）。店の前から
+     入ったときは、はじめに選ぶのはその通りの中だけ。「スコピエの店に入る」で入ったのに、ティラナの店が選ばれていて、押すとそこに
+     入っていた（2026-12-23） */
   const fresh = new Set((g?.dishes ?? []).filter((d) => !d.eaten).map((d) => d.id));
   const free = streets.flatMap((st) => st.seats.filter((x) => x.free && x.dish).map((x) => ({ street: st.id, seat: x.seat, dish: x.dish!.id })));
   const here = street ? free.filter((f) => f.street === street) : free;
-  const chosen = (pick && free.find((f) => f.street === pick.street && f.seat === pick.seat && f.dish === pick.dish)) ?? here.find((f) => fresh.has(f.dish)) ?? here[0] ?? null;
+  const chosen = (pick && free.find((f) => f.street === pick.street && f.seat === pick.seat && f.dish === pick.dish)) ?? askedFirst4(view, "dine", here, (f) => `o:${f.dish}`) ?? here.find((f) => fresh.has(f.dish)) ?? here[0] ?? null;
 
   const title = placeOf("diner")?.name ?? "料理通り";
   /** 準備中の席に出す店の絵（入った通りの店） */
@@ -198,6 +201,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
                         {d.eaten ? null : <i>はじめて</i>}
                       </em>
                     </span>
+                    <PickMark4 p={pickOf4(view, "dine", `o:${d.id}`)} />
                   </button>
                 </li>
               ))}
@@ -223,7 +227,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
                       : "この通りで食べられる料理は、まだ持っていないよ。美食家のレベルが上がると、レシピ屋に並ぶよ"}
                   </p>
                   {sold && onRoute && !(toShop && at?.id === st.id) ? (
-                    <button type="button" className="u4-btn is-sub" onClick={() => onRoute("recipe")}>
+                    <button type="button" className="u4-btn is-sub" onClick={() => onRoute({ place: "recipe" })}>
                       レシピ屋への道を出す
                     </button>
                   ) : null}
@@ -261,6 +265,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
                             <b>{brName4(d.name)}</b>
                             <small>{d.shop}</small>
                           </span>
+                          <PickMark4 p={pickOf4(view, "dine", `o:${d.id}`)} />
                         </button>
                       </li>
                     );
@@ -281,7 +286,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
             <Cost4 n={g.cost} />
           </button>
         ) : toShop ? (
-          <button type="button" className="u4-btn" onClick={() => onRoute?.("recipe")}>
+          <button type="button" className="u4-btn" onClick={() => onRoute?.({ place: "recipe" })}>
             レシピ屋への道を出す
           </button>
         ) : null}

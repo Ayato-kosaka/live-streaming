@@ -11,11 +11,13 @@ Ver.4 の島。件数と公開の id だけ）をまねた偽物。
 2. 次の段の始まりの数が戻る（コンロ3 = コンロ2 の始まり + 要る量。旅枠2 はそのまま残る）
 3. いまの版の計画（`field-2`・`hen-2`・形の違う名所）を `people` ごと外す
 4. 突き合わせの道具が、島の数えと札の合計の食い違いを言う／出す行に uid が混ざらない
+5. 突き合わせの道具が、建設中の名所の点・入れ残した回数・札より多く入れた種類を言う（決定の記録 0126）
 
 ## 対照（`BREAK=`。`docs/island-standards.md` §15）
 
   rebuild … 次の段の始まりの数を戻さない → [2] の1本だけが落ちる
   filter  … いまの版の計画を外さない → [3] の1本だけが落ちる
+  plays   … 対象の無い数えを足さない → [5] の1本だけが落ちる
 """
 
 import os
@@ -83,12 +85,21 @@ def run_checks():
     check("[4] 突き合わせが食い違いを言い、uid を出さない",
           any("食い違い cook,trip" in ln for ln in lines) and not chk.leaks(lines, secrets)
           and any("受け取っていない 1 件" in ln for ln in lines) and UID in secrets)
+    sh = [{"v": 4, "counts": {"cook": 5, "gather": 3}, "plays": {"cook:d:stew": 3, "gather:m:tomato": 3}}]
+    book = {"v": 4, "works": {"white-stairs": {"n": 40, "need": 5250}},
+            "seen": {"cook": 1, "cook:d:stew": 1, "gather:m:tomato": 4}}
+    works = chk.work_lines("島", book, chk.play_sums(sh, {"cook": 5, "gather": 3}))
+    check("[5] 建設中の名所と、入れ残し・入れすぎを言う",
+          works == ["島: 建設中の名所 white-stairs 40 / 5250 点",
+                    "島: 名所に入れ残した遊び 3 回・札より多く入れた種類 gather"]
+          and "控え（seen）なし" in chk.work_lines("島", {"works": {}}, {})[0])
     return fails
 
 
 def drill():
     """対照: 壊した子が、狙った1本だけで落ちるか。"""
-    want = {"rebuild": "[2] 次の段の始まりの数が戻る", "filter": "[3] いまの版の計画を外す"}
+    want = {"rebuild": "[2] 次の段の始まりの数が戻る", "filter": "[3] いまの版の計画を外す",
+            "plays": "[5] 建設中の名所と、入れ残し・入れすぎを言う"}
     bad = []
     for b, name in want.items():
         r = subprocess.run([sys.executable, __file__], env={**os.environ, "BREAK": b},
@@ -114,6 +125,9 @@ def main():
             new["base"] = {**d["base"], **new["base"]}
             return new, c
         rp.repair = keep_all
+    if BREAK == "plays":
+        sums = chk.play_sums
+        chk.play_sums = lambda sh, counts: {k: n for k, n in sums(sh, counts).items() if ":" in k}
     fails = run_checks()
     if BREAK:
         return 1 if fails else 0

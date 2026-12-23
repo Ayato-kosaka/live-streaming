@@ -49,6 +49,9 @@ export type StepNow = {
   needs?: readonly { food: string; n: number; have: number; at: readonly string[]; city?: string; level?: number; trip?: string }[];
   /** 買った中身の物語の、終えるまでに残っている手順の数（`api4.ts` の `StoryStep4.left`） */
   left?: number;
+  /** 対象の名前を入れた文と、対象の鍵（口は返さない。`named.ts` の `withNames` が足す） */
+  say?: string;
+  on?: string;
 };
 
 /** 物語の欄 */
@@ -73,7 +76,7 @@ export type StoryNow = {
 };
 
 /** 採集ポイント（口の `gather.points` のうち、ここが読む所） */
-export type PointNow = { kind: string; spot: number; food?: string };
+export type PointNow = { kind: string; spot: number; food?: string; verb?: string };
 
 /** 判断に要る、いまの島のようす */
 export type Here = {
@@ -192,7 +195,7 @@ export function actOf(st: StepNow): string | null {
   if (!s) return null;
   switch (s.kind) {
     case "guide":
-      return guideAct(s, st.chapter);
+      return guideAct(s, st.say);
     case "talk":
     case "quiz":
       return talkAct(s.who);
@@ -227,7 +230,7 @@ export function bandOf(story: StoryNow | null | undefined): Band | null {
 
 /**
  * **帯が島民レベルを待っているか**（進める手順が1つも無く、つぎの話・つぎの趣味が島民レベルで開く）。このあいだの帯は、
- * 補足に「あといくつ・何でたまるか」を出し、押すとデイリー依頼の画面を開く（VU-43・VS-3）。
+ * 補足にまだの依頼の1件とあといくつかを出し、押すとデイリー依頼の画面を開く（VU-43・VS-3）。
  * @param story 物語の欄
  * @return 待っているか
  */
@@ -319,28 +322,58 @@ function foodOf(p: PointNow): string | undefined {
 }
 
 /** 出ている採集ポイントのうち、宿の戸口（場所の ID `hostel`。帯では「乗り場の近く」と言う。VU-43）にいちばん近いもの（無ければ null） */
-function gatherAim(kind: string | null, points: readonly PointNow[], need: readonly string[] = []): Aim | null {
+/** ポイントの、島の上の置き場 */
+const spotOf = (p: PointNow): XY | undefined => (GATHER4 as Record<string, readonly XY[] | undefined>)[p.kind]?.[p.spot];
+
+function gatherPoint<P extends PointNow>(kind: string | null, points: readonly P[], need: readonly string[] = []): P | null {
   /* `kind` が null なら種類を問わない。いま要る食材（`need`）が決まっていれば、その食材のポイントのうち近いもの。
      要る食材のポイントが1つも出ていないとき・要る食材が決まらないときだけ、食材を問わず近いもの */
   const inn = placeOf("hostel")?.at;
   if (!inn) return null;
-  const pick = (want: (p: PointNow) => boolean): XY | null => {
-    let best: XY | null = null;
+  const pick = (want: (p: PointNow) => boolean): P | null => {
+    let best: P | null = null;
     let bestD = Infinity;
     for (const p of points) {
       if ((kind !== null && p.kind !== kind) || !want(p)) continue;
-      const at = (GATHER4 as Record<string, readonly XY[] | undefined>)[p.kind]?.[p.spot];
+      const at = spotOf(p);
       if (!at) continue;
       const d = Math.hypot(at[0] - inn[0], at[1] - inn[1]);
       if (d < bestD) {
-        best = at;
+        best = p;
         bestD = d;
       }
     }
     return best;
   };
   const fit = need.length ? pick((p) => need.includes(foodOf(p) ?? "")) : null;
-  return pointAim(fit ?? pick(() => true));
+  return fit ?? pick(() => true);
+}
+
+/** その採集のポイントへの行き先 */
+function gatherAim(kind: string | null, points: readonly PointNow[], need: readonly string[] = []): Aim | null {
+  const p = gatherPoint(kind, points, need);
+  return p ? pointAim(spotOf(p)) : null;
+}
+
+/** 手順の行き先の決まり（場所の ID か `gather:<種類>`・`media:…`。無ければ null） */
+const guideTo = (step: string): string | null => {
+  const ev = step.startsWith("k77:") ? step.slice("k77:".length) : step;
+  return Object.hasOwn(GUIDE_AT, ev) ? GUIDE_AT[ev] : (LACK_AT[ev] ?? null);
+};
+
+/** 採集の手順が探す食材（いま要る食材。最初に拾う手順で決まっていなければ `FIRST_PICK`） */
+const gatherNeed = (step: string, need: readonly string[]): readonly string[] => (need.length || step !== "k77:pick" ? need : FIRST_PICK);
+
+/**
+ * **採集の手順の印が指すポイント**（帯が「トマトを拾う」と言う食材を、印と同じ1つにする。`named.ts`）。
+ * @param st 手順
+ * @param points 出ている採集ポイント
+ * @param need いま要る食材
+ * @return ポイント（採集の手順でない・ポイントが無いなら null）
+ */
+export function pointFor<P extends PointNow>(st: StepNow, points: readonly P[], need: readonly string[]): P | null {
+  const to = guideTo(st.step);
+  return to?.startsWith("gather:") ? gatherPoint(to.slice("gather:".length), points, gatherNeed(st.step, need)) : null;
 }
 
 /**
@@ -369,16 +402,15 @@ export function aimOf(st: StepNow | null, here: Pick<Here, "district" | "points"
       return placeAim(id);
     }
     case "guide": {
-      const ev = st.step.startsWith("k77:") ? st.step.slice("k77:".length) : st.step;
-      if (ev === "lack:rest") return pointAim((RESTS4.find((r) => r.district === here.district) ?? RESTS4[0]).at);
+      if (st.step === "k77:lack:rest") return pointAim((RESTS4.find((r) => r.district === here.district) ?? RESTS4[0]).at);
       const need = here.need ?? [];
       if (need.length && COOKING.test(st.step)) {
         const g = gatherAim(null, here.points, need);
         if (g) return g;
       }
-      const to = Object.hasOwn(GUIDE_AT, ev) ? GUIDE_AT[ev] : (LACK_AT[ev] ?? null);
+      const to = guideTo(st.step);
       if (!to) return null;
-      if (to.startsWith("gather:")) return gatherAim(to.slice("gather:".length), here.points, need.length || ev !== "pick" ? need : FIRST_PICK);
+      if (to.startsWith("gather:")) return gatherAim(to.slice("gather:".length), here.points, gatherNeed(st.step, need));
       if (to === "media:chosen") {
         return st.chapter === "c5g" ? placeAim(MEDIA_AT.gourmet) : st.chapter === "c5p" ? placeAim(MEDIA_AT.photo) : null;
       }
