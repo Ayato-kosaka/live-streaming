@@ -183,12 +183,16 @@ const LEGS_OF = {
     const bad = [];
     const rule = plain(s.css).split(".dp-seat {")[1]?.split("}")[0] ?? "";
     if (!/overflow:\s*hidden/.test(rule) || /clip-path/.test(rule)) bad.push("窓の枠で切っていない");
-    for (const [ride, c] of Object.entries(s.scene.CARS)) {
+    for (const [ride, c] of Object.entries(scene.CARS)) {
       /* 窓は車体の内。切る線は、タイヤのまん中より下（タイヤの上半分と車体を切らない） */
       const top = c.seat.sill - (c.seat.w * c.seat.up) / c.tall;
       if (!(top > 8 && c.seat.sill < 70)) bad.push(`${ride} の窓が車体の外`);
       if (!(c.under >= 8 && 100 - c.under > c.wheels.y)) bad.push(`${ride} の、タイヤの下の雪を切っていない`);
     }
+    /* 山の絵は左右の端がつながらないので、くり返さずに裏返して並べる */
+    if (/mountains\.webp[^;]*repeat-x/.test(plain(s.css)) || !/\.dp-far::after \{ transform: scaleX\(-1\)/.test(plain(s.css))) bad.push("山の絵のつなぎ目が縦に切れて見える");
+    /* 読めない絵は、割れた印を出さずに隠す（絵の数だけ在ること） */
+    if (s.view.split("<img").length !== s.view.split('style.visibility = "hidden"').length) bad.push("読めない絵に、割れた印が出る");
     if (!s.view.includes("clipPath: `inset(0 0 ${car.under}% 0)`")) bad.push("絵の下を切っていない");
     return bad;
   },
@@ -223,6 +227,8 @@ const CONTROLS = [
   ["words", (s) => ({ ...s, extra: "// 旅から帰ってきた\nexport const x = '旅から帰ってきました';" })],
   ["photo", (s) => ({ ...s, pages: () => [] })],
   ["seat", (s) => ({ ...s, css: s.css.replace("overflow: hidden; border-radius: calc(var(--s) * 0.12);", "clip-path: inset(-60% -80% 0 -80%);") })],
+  ["seat", (s) => ({ ...s, css: s.css.replace(".dp-far::after { transform: scaleX(-1); }", "") })],
+  ["seat", (s) => ({ ...s, view: s.view.replace('style.visibility = "hidden"', "x") })],
   ["seat", (s) => ({ ...s, view: s.view.replace("inset(0 0 ${car.under}% 0)", "none") })],
 ];
 

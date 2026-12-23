@@ -34,11 +34,16 @@ function Figure({ who, className }: { who: Rider | null; className: string }) {
   return (
     <span className={className} style={box} data-self={me ? undefined : "ayato"}>
       <img
+        key={me ? me.id : "ayato"}
         src={me ? charImg(me.id, 256) : AYATO_SRC}
         alt=""
         draggable={false}
         style={{ left: `${(-x / w) * 100}%`, top: `${(-y / h) * 100}%`, width: `${100 / w}%`, height: `${100 / h}%` }}
-        onError={() => setBad(true)}
+        /* 代わりの絵も読めないときは、割れた印を出さずに空けておく（VU-91） */
+        onError={(e) => {
+          e.currentTarget.style.visibility = "hidden";
+          setBad(true);
+        }}
       />
     </span>
   );
@@ -82,7 +87,7 @@ export default function Depart4({ to, who, out, still, onSkip }: Props) {
         <div className="dp-far" />
         <div className="dp-field" />
         <div className="dp-world">
-          {stop ? <img className="dp-stop" src={stop} alt="" /> : null}
+          {stop ? <img className="dp-stop" src={stop} alt="" onError={(e) => (e.currentTarget.style.visibility = "hidden")} /> : null}
           <i className="dp-fir" style={{ "--x": 0.86 } as CSSProperties} />
           <i className="dp-fir is-s" style={{ "--x": 1.12 } as CSSProperties} />
           <i className="dp-fir" style={{ "--x": 1.42 } as CSSProperties} />
@@ -99,7 +104,7 @@ export default function Depart4({ to, who, out, still, onSkip }: Props) {
             <span className="dp-puff" />
             <span className="dp-puff" />
             <div className="dp-body">
-              <img className="dp-car-art" src={art} alt="" draggable={false} style={{ clipPath: `inset(0 0 ${car.under}% 0)` }} />
+              <img className="dp-car-art" src={art} alt="" draggable={false} onError={(e) => (e.currentTarget.style.visibility = "hidden")} style={{ clipPath: `inset(0 0 ${car.under}% 0)` }} />
               <span className="dp-seat" style={{ left: `${car.seat.x}%`, bottom: `${100 - car.seat.sill}%`, "--w": car.seat.w, "--up": car.seat.up } as CSSProperties}>
                 <Figure who={who} className="dp-rider" />
               </span>

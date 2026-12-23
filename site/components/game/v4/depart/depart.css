@@ -38,12 +38,14 @@
   --tile: max(60vw, calc(var(--u) * 1.7));
   left: 0;
   bottom: calc(var(--ground) - 2px);
-  width: calc(var(--tile) * 4);
+  display: flex;
   height: calc(var(--tile) * 0.335);
-  background: url("/game/arrive/mountains.webp") 0 100% / var(--tile) 100% repeat-x;
   will-change: transform;
   animation: dp-far var(--run) var(--ease) var(--wait) both;
 }
+/* 山の絵は左右の端がつながらない。2枚目を裏返して並べる（くり返すと、広い画面のまん中で山が縦に切れた） */
+.dp-far::before, .dp-far::after { content: ""; flex: none; width: calc(var(--tile) + 1px); margin-right: -1px; background: url("/game/arrive/mountains.webp") 0 100% / 100% 100% no-repeat; }
+.dp-far::after { transform: scaleX(-1); }
 @keyframes dp-far { to { transform: translateX(calc(var(--u) * -0.34)); } }
 .dp-field { inset: auto 0 0; height: calc(var(--ground) + var(--u) * 0.055); background: linear-gradient(#f7f9fe, #e4ebf8 26%, #cfdaef); }
 
