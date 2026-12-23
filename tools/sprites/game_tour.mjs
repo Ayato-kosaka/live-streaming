@@ -277,7 +277,7 @@ export const STATES = [
     label: "はじめての旅の荷物が届いている人（第4話）",
     from: "existing",
     named: true,
-    patch: async (doc, now) => ({ ...(await sideDoc(doc, now, "c4", "k77:receiveTrip", { level: "cook" })), trips: { 1: parcelOf("tirana", "bus", now, false) } }),
+    patch: async (doc, now) => ({ ...(await sideDoc(doc, now, "c4", "k77:receiveTrip", { level: "cook" })), trips: { "trip-1": parcelOf("tirana", "bus", now, false) } }),
   },
   {
     id: "trip-more",
@@ -286,7 +286,7 @@ export const STATES = [
     named: true,
     patch: async (doc, now) => {
       const d = await sideDoc(doc, now, "c7", "talk:bird.c7", { level: "remaining" });
-      return { ...d, rares: {}, xp: { ...d.xp, travel: 0 }, trips: { 1: parcelOf("tirana", "bus", now, false), 2: parcelOf("skopje", "walk", now, true) } };
+      return { ...d, rares: {}, xp: { ...d.xp, travel: 0 }, trips: { "trip-1": parcelOf("tirana", "bus", now, false), "trip-2": parcelOf("skopje", "walk", now, true) } };
     },
   },
   {
@@ -938,7 +938,7 @@ export const SCENES = [
   },
   {
     id: "trip-skip", label: "旅：発つ場面を押して飛ばす", accept: "#1966", states: ["trip-more"], fresh: true,
-    do: [["board", "travel"], ["wait", 1200], ["shot", "01-arrived"], ["click", 'button.u4-btn:has-text("荷物を受け取る")'], ["waitFor", ".st4-got"], ["wait", 1200], ["shot", "02-open"], ["click", ".st4-got button.u4-btn"], ["wait", 900], ["click", 'button.u4-btn:has-text("荷物を受け取る")'], ["waitFor", ".st4-got"], ["wait", 1200], ["shot", "03-rare"], ["click", ".st4-got button.u4-btn"], ["wait", 900], ["shot", "04-empty"], ["click", 'button.u4-btn:has-text("出発")'], ["waitFor", ".dp"], ["wait", 450], ["click", ".dp-skip"], ["gone", ".dp"], ["wait", 700], ["shot", "05-back"]],
+    do: [["board", "travel"], ["wait", 1200], ["shot", "01-arrived"], ["click", 'button.u4-btn:has-text("荷物を受け取る")'], ["waitFor", ".st4-got"], ["wait", 1200], ["shot", "02-open"], ["click", ".st4-got button.u4-btn"], ["wait", 900], ["click", 'button.u4-btn:has-text("荷物を受け取る")'], ["waitFor", ".st4-got"], ["wait", 1200], ["shot", "03-rare"], ["click", ".st4-got button.u4-btn"], ["wait", 900], ["shot", "04-empty"], ["click", 'button.u4-btn:has-text("出発")'], ["waitFor", ".dp"], ["wait", 450], ["click", ".dp-skip"], ["gone", ".dp"], ["wait", 700], ["shot", "05-back"], ["wait", 3500], ["shot", "06-home"]],
   },
   {
     id: "trip-first-parcel", label: "旅：はじめての荷物（受け取ると思い出の場面が開く）", accept: "#1966", states: ["trip-home"], fresh: true,

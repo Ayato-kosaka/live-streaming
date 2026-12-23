@@ -37,9 +37,9 @@ export type Car = {
 
 /** 乗り物 → 寸法（徒歩は歩く姿なので持たない）。絵は `screens/place/look4.ts` の `rideArt4` */
 export const CARS: Readonly<Partial<Record<Ride4, Car>>> = {
-  bus: { tall: 571 / 1119, wide: 1.12, seat: { x: 53.5, sill: 59.4, w: 8.6 }, wheels: { x: [15.1, 74.9], y: 83.2, d: 11.4 } },
+  bus: { tall: 571 / 1119, wide: 1.04, seat: { x: 53.5, sill: 59.4, w: 8.6 }, wheels: { x: [15.1, 74.9], y: 83.2, d: 11.4 } },
   mini: { tall: 498 / 707, wide: 0.9, seat: { x: 40.7, sill: 58.8, w: 10 }, wheels: { x: [21.6, 76], y: 86.7, d: 16 } },
-  flix: { tall: 626 / 1559, wide: 1.3, seat: { x: 52.4, sill: 50.4, w: 12 }, wheels: { x: [16.7, 28.7, 75.1], y: 83, d: 10.8 } },
+  flix: { tall: 626 / 1559, wide: 1.08, seat: { x: 52.4, sill: 50.4, w: 7.8 }, wheels: { x: [16.7, 28.7, 75.1], y: 83, d: 10.8 } },
 };
 
 /**

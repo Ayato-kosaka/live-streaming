@@ -9,7 +9,7 @@
   --u: clamp(230px, min(92vw, 56vh), 620px);
   --u: clamp(230px, min(92vw, 56dvh), 620px);
   --d: 2.6;
-  --ground: 30%;
+  --ground: 25%;
   --run: 1.8s;
   --wait: 0.14s;
   --ease: cubic-bezier(0.5, 0.02, 0.32, 1);
@@ -129,6 +129,8 @@
 .dp[data-ride="walk"] { --d: 2.05; }
 .dp-walk { left: 50%; bottom: calc(var(--ground) - var(--u) * 0.055); width: 0; height: 0; }
 .dp-shade { position: absolute; left: calc(var(--u) * -0.16); bottom: calc(var(--u) * -0.022); width: calc(var(--u) * 0.32); height: calc(var(--u) * 0.05); border-radius: 50%; background: radial-gradient(closest-side, rgba(74, 85, 120, 0.5), rgba(74, 85, 120, 0)); }
+/* あやとの絵は左を向いているので、進む右へ向ける */
+.dp [data-self="ayato"] > img { transform: scaleX(-1); }
 .dp-walker { --h: min(calc(var(--u) * 0.56), calc(var(--u) * 0.58 / var(--fig))); left: calc(var(--h) * var(--fig) / -2); bottom: 0; transform-origin: 50% 100%; will-change: transform; animation: dp-step 0.36s ease-in-out 0.12s 5 both; }
 @keyframes dp-step {
   0%, 100% { transform: translateY(0) rotate(-3deg) scale(1.02, 0.98); }
@@ -219,7 +221,7 @@
   .dp-walk { left: 58%; }
 }
 @media (min-width: 900px) and (min-height: 600px) {
-  .dp { --ground: 27%; }
+  .dp { --ground: 21%; }
   .dp-card { width: 420px; }
   .dp-card > b { font-size: 32px; }
 }

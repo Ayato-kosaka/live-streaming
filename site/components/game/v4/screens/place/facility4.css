@@ -346,11 +346,32 @@
 .st4-post small { color: var(--u4-main); font-size: 13px; font-weight: 800; }
 .st4-post b { font-size: 16px; font-weight: 900; line-height: 1.35; text-wrap: balance; }
 .st4-got[data-rare] .st4-post { grid-template-columns: 116px minmax(0, 1fr); align-items: center; gap: 18px; text-align: left; }
-.st4-got[data-rare] .st4-post .st4-mo-print { width: 116px; margin: 6px 0 4px; padding: 5px 5px 6px; }
+.st4-got[data-rare] .st4-post .st4-mo-print { width: 116px; margin: 6px 0 14px; padding: 5px 5px 6px; }
 .st4-got[data-rare] .st4-mo-print::before { width: 48px; height: 15px; top: -7px; }
 .st4-got[data-rare] .st4-mo-stamp { width: 40px; height: 40px; border-width: 2px; outline-offset: -5px; }
 .st4-got[data-rare] .st4-mo-stamp > small { font-size: 8px; }
 .st4-got[data-rare] .st4-mo-stamp > b { font-size: 11px; }
+/* 中身が多くて送る板でも、しまうボタンはいつも見えている */
+.st4-got > .u4-btn { position: sticky; bottom: 0; z-index: 1; box-shadow: var(--u4-thick), 0 0 0 17px var(--u4-ground); }
+/* 背の低い窓: 珍品の絵を左、名前と配信の1行を右に置いて、写真とボタンまで1画面に入れる */
+@media (max-height: 760px) {
+  .st4-got[data-rare] .st4-rare { grid-template-columns: 96px minmax(0, 1fr); align-items: center; justify-items: start; column-gap: 12px; padding: 8px 10px; text-align: left; }
+  .st4-got[data-rare] .st4-rare > span { font-size: 14px; }
+  .st4-got[data-rare] .st4-rare > img { grid-row: 1 / span 3; width: 96px; height: 96px; object-fit: contain; }
+}
+/* 横に持ったスマホ: 左に写真か珍品、右に中身 */
+@media (max-height: 480px) {
+  .st4-got { width: min(560px, calc(100vw - 32px)); max-height: calc(100svh - 20px); grid-template-columns: 200px minmax(0, 1fr); align-content: start; gap: 6px 16px; padding: 14px 18px 12px; }
+  .st4-got > * { grid-column: 2; }
+  .st4-got > h3,
+  .st4-got > .u4-btn,
+  .st4-got:not(:has(.st4-post)):not([data-rare]) > * { grid-column: 1 / -1; }
+  .st4-got:not([data-rare]) > .st4-post,
+  .st4-got > .st4-rare { grid-column: 1; grid-row: 2 / span 3; align-self: start; }
+  .st4-got:not([data-rare]) .st4-post .st4-mo-print { width: 170px; }
+  .st4-got > .st4-rare { grid-template-columns: minmax(0, 1fr) !important; justify-items: center !important; text-align: center !important; }
+  .st4-got > .st4-rare > img { grid-row: auto !important; width: 72px !important; height: 72px !important; }
+}
 
 /* 出たばかりの旅（乗り物が右へ走り去る。動きを減らす設定では出さない） */
 .st4-trip.is-new .st4-where img { animation: st4-go 1.2s ease-in; }

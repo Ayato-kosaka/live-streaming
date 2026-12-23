@@ -32,7 +32,7 @@ function Figure({ who, className }: { who: Rider | null; className: string }) {
   /* 枠は「描かれている範囲」の形。絵はその外の余白のぶんだけ大きく置く */
   const box = { "--fig": (w * ar) / h } as CSSProperties;
   return (
-    <span className={className} style={box}>
+    <span className={className} style={box} data-self={me ? undefined : "ayato"}>
       <img
         src={me ? charImg(me.id, 256) : AYATO_SRC}
         alt=""
