@@ -140,11 +140,6 @@ const CAST = {
     { s: "cart", h: 250, cx: 983, y: 110 },
     { s: "sack", h: 150, cx: 892, y: 70 },
   ],
-  about: [
-    { s: "hut-ayato", h: 300, cx: 884, y: 150 },
-    { s: "bench-short", h: 200, cx: 707, y: 82 },
-    { s: "pot-plant", h: 170, cx: 1035, y: 72 },
-  ],
   all: [
     { s: "signpost", h: 320, cx: 744, y: 140 },
     { s: "signpost-flags", h: 300, cx: 950, y: 124 },
@@ -270,6 +265,73 @@ export function clipped(cast = CAST, frame = FRAME, sizes = SIZES) {
   return out;
 }
 
+/**
+ * **情景で見せる札**（表紙と「あやとのこと」。`docs/adr/0120`）。物を3つ置く札とは組みかたが違う。
+ *
+ * Google の画像検索と検索結果の小さい絵は、**まん中だけを 4:3 か正方形に切って**縦 150px 前後で出す。
+ * 2026-12-23 まで表紙の札は島の引き（家が 1/60 の大きさ）で、縮むと何の絵か分からなかった。
+ * だから、名前と一言は `SQUARE`（まん中の正方形）、本人は `SAFE`（まん中 4:3）の中に、縮んでも読める大きさで置く。
+ *
+ * **場所・日付・本数は焼かない。** 旅が進んでも本当のことだけ（`docs/island-design.md` 8章の決めごと1）。
+ * - `bg` は `site/public` の下の絵。`at` は [左, 上, 幅]（1200×630 の枠の px）
+ * - `line` は名前の下に添える一言。`person` は手前に立つ本人（[左, 上, 幅]）。
+ *   `dim` は後ろの街を冬の宵の色に沈める（細かい家が、手前の名前と本人に競り勝たないように）
+ */
+const SAFE = { left: 180, right: 1020 };
+const SQUARE = { left: 285, right: 915 };
+const SCENE = {
+  home: {
+    bg: "game/poster/balkans-wide.webp", at: [-1090, -330, 2975],
+    mark: [292, 78, 440], line: "世界を旅して、毎晩生配信", plate: [292, 354, 440],
+    person: ["characters/ayato.webp", 706, 88, 312], dim: true,
+  },
+  about: {
+    bg: "characters/ayato-clay.webp", at: [0, -30, 1200],
+    mark: [292, 24, 224], line: CARDS.about.label, plate: [292, 462, 372],
+  },
+};
+
+/** 情景の札が、小さく切られても名前と本人を失わないか。外れたら焼かずに落ちる */
+export function unsafe(scenes = SCENE, safe = SAFE, square = SQUARE) {
+  const out = [];
+  for (const [k, c] of Object.entries(scenes)) {
+    for (const [what, l, w] of [["看板", c.mark[0], c.mark[2]], ["一言", c.plate[0], c.plate[2]],
+      ...(c.person ? [["本人", c.person[1], c.person[3]]] : [])]) {
+      const r = what === "本人" ? safe : square;
+      if (l < r.left || l + w > r.right) out.push(`${k}/${what}: まん中（${r.left}〜${r.right}）を外れる（${l}〜${l + w}）`);
+    }
+  }
+  return out;
+}
+
+function sceneHtml(c, cssHref) {
+  const size = Math.floor((c.plate[2] - 56) / [...c.line].length);
+  return `<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<link rel="stylesheet" href="${cssHref}">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1200px;height:630px;overflow:hidden}
+  body{position:relative;font-family:"Maru Island",system-ui,sans-serif}
+  img{position:absolute;display:block}
+  /* 冬の宵。雪の白を青く沈めると、家の窓と手前の2つが光って見える */
+  .dusk{position:absolute;inset:0;mix-blend-mode:multiply;background:linear-gradient(180deg,#4a68c8 0%,#7f9cf0 52%,#a9b8ff 100%)}
+  .mark{filter:drop-shadow(0 8px 5px rgba(32,40,60,.45))}
+  .person{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 10px 7px rgba(32,40,60,.45))}
+  .plate{
+    position:absolute;text-align:center;padding:16px 0 20px;white-space:nowrap;
+    background:linear-gradient(180deg,#fffbe8 0%,#fdf1cf 100%);
+    border:6px solid #f2b054;border-radius:26px;box-shadow:0 9px 5px rgba(32,40,60,.38);
+    font-weight:900;color:#5b3f15;line-height:1.15;
+  }
+</style></head><body>
+<img src="/${c.bg}" alt="" style="left:${c.at[0]}px;top:${c.at[1]}px;width:${c.at[2]}px${c.dim ? ";filter:blur(1.2px) saturate(1.5) contrast(1.08)" : ""}">
+${c.dim ? `<div class="dusk"></div>` : ""}
+${c.person ? `<img class="person" src="/${c.person[0]}" alt="" style="left:${c.person[1]}px;top:${c.person[2]}px;width:${c.person[3]}px">` : ""}
+<img class="mark" src="/logos/ayato-island-mark.webp" alt="" style="left:${c.mark[0]}px;top:${c.mark[1]}px;width:${c.mark[2]}px">
+<div class="plate" style="left:${c.plate[0]}px;top:${c.plate[1]}px;width:${c.plate[2]}px;font-size:${size}px">${c.line}</div>
+</body></html>`;
+}
+
 /** 1枚ぶんの HTML。地・島の看板・呼び名の札・その区画の物の4つしか置かない */
 function cardHtml(key, card, cssHref) {
   const prop = (c, cls) => {
@@ -367,7 +429,8 @@ async function main() {
     console.log("::error::焼く札が1枚もありません（ogCards.json が読めていない）");
     return 2;
   }
-  const noCast = keys.filter((k) => !CAST[k]);
+  const noCast = keys.filter((k) => !CAST[k] && !SCENE[k]);
+  const props = keys.filter((k) => !SCENE[k]);
   if (noCast.length) {
     console.log(`::error::置く物の決まっていない札: ${noCast.join(" ")}（CAST に足す）`);
     return 2;
@@ -376,7 +439,7 @@ async function main() {
   // 字が焼いた束に入っているか。入っていなければ豆腐で焼ける
   const cssText = readFileSync(repoPath("site/app/css/fonts.css"), "utf8");
   const bad = keys
-    .map((k) => [k, missingGlyphs(CARDS[k].label, cssText)])
+    .map((k) => [k, missingGlyphs(SCENE[k]?.line ?? CARDS[k].label, cssText)])
     .filter(([, m]) => m.length);
   if (bad.length) {
     for (const [k, m] of bad) console.log(`::error::${k}: 焼いた字に無い文字 ${m.join("")}（tools/fonts/subset.py を回す）`);
@@ -385,7 +448,8 @@ async function main() {
 
   // 置く物が本当に在るか。無い絵は空で写る
   const cut = [
-    ...clipped(Object.fromEntries(keys.map((k) => [k, CAST[k]]))),
+    ...clipped(Object.fromEntries(props.map((k) => [k, CAST[k]]))),
+    ...unsafe(Object.fromEntries(keys.filter((k) => SCENE[k]).map((k) => [k, SCENE[k]]))),
     ...clipped({ 地の模様: GARNISH }, GARNISH_FRAME),
   ];
   if (cut.length) {
@@ -394,8 +458,11 @@ async function main() {
   }
 
   const lost = [];
-  for (const k of keys) for (const c of CAST[k]) {
+  for (const k of props) for (const c of CAST[k]) {
     if (!existsSync(join(pub, "sprites", `${c.s}.webp`))) lost.push(`${k}: ${c.s}`);
+  }
+  for (const k of keys) for (const f of SCENE[k] ? [SCENE[k].bg, SCENE[k].person?.[0]].filter(Boolean) : []) {
+    if (!existsSync(join(pub, f))) lost.push(`${k}: ${f}`);
   }
   if (lost.length) {
     for (const l of lost) console.log(`::error::置く絵が無い ${l}`);
@@ -403,7 +470,7 @@ async function main() {
   }
 
   const pages = {};
-  for (const k of keys) pages[`/${k}.html`] = cardHtml(k, CARDS[k], "/__fonts.css");
+  for (const k of keys) pages[`/${k}.html`] = SCENE[k] ? sceneHtml(SCENE[k], "/__fonts.css") : cardHtml(k, CARDS[k], "/__fonts.css");
   const srv = await serve(pub, pages, cssText);
   const port = srv.address().port;
 
@@ -429,12 +496,13 @@ async function main() {
   //
   // 畳むのは置き場のため（1枚 346KB → 87KB。17枚で 5.9MB → 1.5MB）。
   // 絵はどれも平らな面と緩い階調なので、誤差拡散つきの 256 色で見分けがつかない
-  // （並べて比べた）。**写真を置く日が来たら、ここは考え直すこと。**
+  // （並べて比べた）。情景の札（`SCENE`）は階調が多く 256 色では縞が出るので、JPEG で置く。
   const py = made.map(([, big, dest]) => `shrink(${JSON.stringify(big)},${JSON.stringify(dest)})`).join("\n");
   execFileSync("python3", ["-I", "-c",
     "from PIL import Image\n" +
     "def shrink(a,b):\n" +
     "    im=Image.open(a).convert('RGB').resize((1200,630),Image.LANCZOS)\n" +
+    "    if b.endswith('.jpg'): im.save(b,quality=88,optimize=True,progressive=True,subsampling=0); return\n" +
     "    im.quantize(colors=256,method=Image.MEDIANCUT,dither=Image.FLOYDSTEINBERG).save(b,optimize=True)\n" +
     py]);
   rmSync(shots, { recursive: true, force: true });

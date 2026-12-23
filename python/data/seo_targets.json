@@ -3,7 +3,10 @@
   "site": "sc-domain:ayato-arigato.com",
   "origin": "https://ayato-arigato.com",
   "issue": 1262,
+  "_brand": "名前で探した人が着くか（週の表の0節）。queries は検索結果を実際に引く語、old は引っ越す前の家。ここが崩れたら、ほかの語より先に直す",
+  "brand": {"queries": ["あやと島", "あやと島 配信"], "old": "live-streaming-d3cac.web.app"},
   "targets": [
+    {"label": "あやと島（名前）", "page": "/", "image": true, "queries": ["あやと島", "あやと 島", "あやと島 配信", "あやと島 ゲーム"]},
     {"label": "ソフィア 見どころマップ", "page": "/travel/bulgaria/sofia", "image": true, "queries": ["ソフィア 見どころマップ", "ソフィア 見どころ マップ"]},
     {"label": "ソフィア 観光 マップ／地図", "page": "/travel/bulgaria/sofia", "image": true, "queries": ["ソフィア 観光 マップ", "ソフィア 観光 地図", "ブルガリア ソフィア 地図", "ソフィア 地図"]},
     {"label": "ソフィア 観光", "page": "/travel/bulgaria/sofia", "queries": ["ソフィア 観光", "ブルガリア ソフィア 観光"]},

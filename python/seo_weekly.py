@@ -90,6 +90,10 @@ LAG_DAYS = 3
 # 約14分）ので、4本ずつ並べる（1分 50回ほど。上限の 1/10）。1本ごとに少し待つ
 INSPECT_PAUSE = 0.25
 INSPECT_WORKERS = 4
+# 名前の検索（0節）を1語につき何回引くか。同じ語でも、出る回と出ない回がある（2026-12-23、PC で3回中1回だけ1位・
+# 2回は圏外）。1回だけ引くと、たまたま出た週に「出ている」と書いてしまう
+BRAND_TRIES = 3
+BRAND_PAUSE = 6
 # 理由の字は長いと表が崩れる。API の返事には鍵は入らない（入るのはサービスアカウントの名前まで）
 WHY_MAX = 140
 
@@ -352,6 +356,78 @@ def read_prev(issue: int, repo: str, gh_token: str | None) -> dict | None:
     return last
 
 
+def brand_section(cfg: dict, unread: list[str], serp, images, pause: float = BRAND_PAUSE) -> tuple[list[str], list[str]]:
+    """0節の「名前で探した人が着くか」。(表の行, 要対応の行)
+
+    Search Console は、打った人が少ない語を伏せる。「あやと島」は28日で1行も出ない（2026-12-23）ので、
+    **Search Console だけを見ていると、名前で出なくなっても分からない。** 検索結果を実際に引いて順位を見る。
+    0件しか返らなかった回は「圏外」ではなく「読めなかった」に数える（止められたときも0件になる）。
+    """
+    b = cfg.get("brand")
+    if not b:
+        return [], []
+    host = urllib.parse.urlsplit(cfg["origin"]).netloc
+    rows, act = [], []
+    for q in b["queries"]:
+        tries = []
+        for _ in range(BRAND_TRIES):
+            got = serp(q)
+            if got:
+                tries.append(got)
+            time.sleep(pause)
+        if len(tries) < BRAND_TRIES:
+            unread.append(f"名前の検索「{q}」: {BRAND_TRIES}回のうち {BRAND_TRIES - len(tries)}回は結果が0件（止められたか、画面の形が変わった）")
+        if not tries:
+            rows.append([q, "読めなかった", "読めなかった", "読めなかった"])
+            continue
+        ranks = [next((r["rank"] for r in t if urllib.parse.urlsplit(r["url"]).netloc == host), None) for t in tries]
+        old = any(urllib.parse.urlsplit(r["url"]).netloc == b["old"] for t in tries for r in t)
+        top = sum(1 for r in ranks if r == 1)
+        rows.append([q, f"{top}/{len(tries)}回", "・".join("圏外" if r is None else f"{r}位" for r in ranks),
+                     "**出ている**" if old else "出ていない"])
+        if top < len(tries):
+            act.append(f"「{q}」で {len(tries)}回中 {len(tries) - top}回、公式サイトが1位に出ていない")
+        if old:
+            act.append(f"「{q}」で旧ドメイン（{b['old']}）が出ている。`gsc_request.py` で旧い表紙の再クロールを頼む")
+        time.sleep(pause)
+    q = b["queries"][0]
+    pics = images(q)
+    if not pics:
+        unread.append(f"画像検索「{q}」: 結果が0件")
+        line = "画像検索は**読めなかった**。"
+    else:
+        own = [p for p in pics if urllib.parse.urlsplit(p["page"]).netloc == host]
+        line = (f"画像検索「{q}」の上位{len(pics)}枚のうち、自分の絵は {len(own)}枚"
+                + (f"（先頭は {own[0]['rank']}番目の `{urllib.parse.urlsplit(own[0]['img']).path}`）。" if own else "。"))
+        if not own:
+            act.append(f"画像検索「{q}」に自分の絵が1枚も出ていない")
+    return [table(["語", "1位に出た回", "引いた回ごとの順位", "旧ドメイン"], rows), "", line], act
+
+
+def acted(issue: int, repo: str, gh_token: str | None) -> str | None:
+    """前の週の表のあとに、次の手（Act）のコメントが書かれたか。書かれていなければ、その表の日付を返す。
+
+    毎週の定時の表は 2026-11-23〜12-21 に5回出たが、Act は 12-08 の1回だけだった（12-23 に数えた）。**表は出ていたのに、誰も手を決めていなかった。**
+    見分けるのは見出し: `## ` か `### ` の行に `Act` が入っているコメント（`docs/seo.md` 4章）
+    """
+    if not (repo and gh_token):
+        return None
+    last, done = None, False
+    for page in range(1, 20):
+        code, got, _ = http("GET", f"{GH_API}/repos/{repo}/issues/{issue}/comments?per_page=100&page={page}", gh_token)
+        if code != 200 or not isinstance(got, list):
+            return None
+        for c in got:
+            body = c.get("body") or ""
+            if MARK in body:
+                last, done = (c.get("created_at") or "")[:10] or "前の週", False
+            elif re.search(r"^#{2,3} .*\bAct\b", body, re.M):
+                done = True
+        if len(got) < 100:
+            break
+    return last if last and not done else None
+
+
 def audit_lines(path: str | None) -> tuple[list[str], bool]:
     """`seo_audit.py --expect` の出力から、合否の行だけを拾う。（行, 読めたか）"""
     if not path:
@@ -432,7 +508,8 @@ def score_section(cfg: dict, origin: str, p_now: dict | None, insp: dict, prev_m
 
 
 def build(cfg: dict, today: date, con: Console | None, auth_err: str | None,
-          prev_mark: dict | None, inspect_n: int | None, audit: str | None) -> tuple[str, int, dict]:
+          prev_mark: dict | None, inspect_n: int | None, audit: str | None,
+          no_act: str | None = None) -> tuple[str, int, dict]:
     origin = cfg["origin"]
     w = weeks(today)
     unread: list[str] = []
@@ -497,6 +574,17 @@ def build(cfg: dict, today: date, con: Console | None, auth_err: str | None,
     if auth_err:
         out.append("")
         out.append(f"**読めなかった**: {auth_err}。数はどれも書いていない（0 ではない）。")
+
+    # 0. 名前で探した人が着くか。**ここだけは、数ではなく合否で読む**
+    todo_lines = [f"{no_act} の表に、次の手（Act）が書かれていない"] if no_act else []
+    if SCORE:
+        import seo_compete
+        lines, act = brand_section(cfg, unread, seo_compete.serp, lambda q: seo_compete.images(q, 20))
+        todo_lines += act
+        if lines:
+            out += ["\n### 0. 名前で探した人が着くか（検索結果を実際に引いた）\n", *lines]
+    if todo_lines:
+        out += ["\n**要対応**\n", *(f"- {x}" for x in todo_lines)]
 
     # 1. 島ぜんたい
     out.append("\n### 1. 島ぜんたい（ウェブ検索）\n")
@@ -667,7 +755,8 @@ def main(argv: list[str]) -> int:
         auth_err = str(e)
 
     prev = read_prev(cfg["issue"], repo, gh_token)
-    body, code, mark = build(cfg, today, con, auth_err, prev, a.inspect, a.audit)
+    body, code, mark = build(cfg, today, con, auth_err, prev, a.inspect, a.audit,
+                             acted(cfg["issue"], repo, gh_token))
 
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
