@@ -1220,7 +1220,13 @@
    0.493,
    0.991
   ],
-  "k": 0.1818
+  "k": 0.1818,
+  "lo": {
+   "src": "/game/lo/eat/banitsa-shut.webp",
+   "w": 245,
+   "h": 242,
+   "of": "a82038ccf50b"
+  }
  },
  "eat-byrek": {
   "src": "/game/eat/byrek.webp",
@@ -1240,7 +1246,13 @@
    0.502,
    0.992
   ],
-  "k": 0.1818
+  "k": 0.1818,
+  "lo": {
+   "src": "/game/lo/eat/byrek-shut.webp",
+   "w": 254,
+   "h": 239,
+   "of": "bd4b77b68268"
+  }
  },
  "eat-cart": {
   "src": "/game/eat/cart.webp",
@@ -1290,7 +1302,13 @@
    0.507,
    0.992
   ],
-  "k": 0.1818
+  "k": 0.1818,
+  "lo": {
+   "src": "/game/lo/eat/chorba-shut.webp",
+   "w": 244,
+   "h": 238,
+   "of": "cc80234cfec3"
+  }
  },
  "eat-doner": {
   "src": "/game/eat/doner.webp",
@@ -1310,7 +1328,13 @@
    0.499,
    0.989
   ],
-  "k": 0.1818
+  "k": 0.1818,
+  "lo": {
+   "src": "/game/lo/eat/doner-shut.webp",
+   "w": 230,
+   "h": 250,
+   "of": "50b1677fe443"
+  }
  },
  "eat-gjelltore": {
   "src": "/game/eat/gjelltore.webp",
@@ -1330,7 +1354,13 @@
    0.487,
    0.991
   ],
-  "k": 0.1818
+  "k": 0.1818,
+  "lo": {
+   "src": "/game/lo/eat/gjelltore-shut.webp",
+   "w": 240,
+   "h": 257,
+   "of": "e695312e2778"
+  }
  },
  "eat-mekitsa": {
   "src": "/game/eat/mekitsa.webp",
@@ -1350,7 +1380,13 @@
    0.498,
    0.993
   ],
-  "k": 0.1818
+  "k": 0.1818,
+  "lo": {
+   "src": "/game/lo/eat/mekitsa-shut.webp",
+   "w": 243,
+   "h": 271,
+   "of": "aee109bbc819"
+  }
  },
  "eat-musaka": {
   "src": "/game/eat/musaka.webp",
@@ -1370,7 +1406,13 @@
    0.486,
    0.993
   ],
-  "k": 0.1818
+  "k": 0.1818,
+  "lo": {
+   "src": "/game/lo/eat/musaka-shut.webp",
+   "w": 243,
+   "h": 253,
+   "of": "975906c1f8ea"
+  }
  },
  "eat-papanasi": {
   "src": "/game/eat/papanasi.webp",
@@ -1390,7 +1432,13 @@
    0.492,
    0.99
   ],
-  "k": 0.1818
+  "k": 0.1818,
+  "lo": {
+   "src": "/game/lo/eat/papanasi-shut.webp",
+   "w": 248,
+   "h": 235,
+   "of": "9680afc21643"
+  }
  },
  "eat-shut-cafe-block": {
   "src": "/game/eat/over-cafe-block.webp",
@@ -5423,7 +5471,13 @@
   "anchor": [
    0.461,
    0.982
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/xmas-tree-plaza.webp",
+   "w": 677,
+   "h": 1170,
+   "of": "41972b715ec9"
+  }
  },
  "yogurt-shop:before": {
   "src": "/game/plot/yogurt-shop-before.webp",
