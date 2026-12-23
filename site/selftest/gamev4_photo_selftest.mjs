@@ -62,13 +62,18 @@ function geoOf(src) {
   };
   return run("geo");
 }
-/** 口の本の、影を置く場所とゆらぎ（字のまま読む。読めなければ、確かめたことにしない） */
+/** 口の本の、影を置く場所とゆらぎ（外に出していない定数なので、TS の木から値の式を取り出して計算する。読めなければ、確かめたことにしない） */
+function constOf(text, name) {
+  const file = ts.createSourceFile("a.ts", text, ts.ScriptTarget.ES2022, true);
+  for (const st of file.statements)
+    if (ts.isVariableStatement(st))
+      for (const d of st.declarationList.declarations)
+        if (d.name.getText(file) === name && d.initializer) return new Function(ts.transpileModule(`return (${d.initializer.getText(file)});`, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText)();
+  throw new Error(`${name} が読めない`);
+}
 function berthsOf(src) {
-  const all = /const BERTHS4[^=]*= \[\s*([\s\S]*?),?\s*\];/.exec(src.server)?.[1];
-  const num = (n) => Number(new RegExp(`const ${n} = ([\\d.]+);`).exec(src.server)?.[1] ?? NaN);
-  const list = all ? JSON.parse(`[${all}]`) : [];
-  const [dx, dy] = [num("BERTH_DX"), num("BERTH_DY")];
-  if (list.length < 5 || Number.isNaN(dx + dy)) throw new Error("口の BERTHS4・BERTH_DX・BERTH_DY が読めない");
+  const [list, dx, dy] = ["BERTHS4", "BERTH_DX", "BERTH_DY"].map((n) => constOf(src.server, n));
+  if (list.length < 5 || !(dx > 0 && dy > 0)) throw new Error("口の BERTHS4・BERTH_DX・BERTH_DY が読めない");
   return { list, dx, dy };
 }
 const SCREENS = [[390, 844], [390, 664], [360, 640], [1280, 720], [844, 390]];
@@ -77,7 +82,7 @@ const clamp = (v) => Math.max(0, Math.min(1, v));
 const LEGS = {
   signal(src) {
     const g = geoOf(src);
-    const k = JSON.parse(/"K-79": (\{.*?\}\}|\{.*\}),\n/.exec(src.k)?.[1] ?? "null");
+    const k = constOf(src.k, "K")["K-79"];
     if (!k?.hitR) return "口の K-79 が読めない";
     if (g.HIT !== k.hitR) return `光る線が ${g.HIT}、口の当たりの線は ${k.hitR}`;
     let prev = Infinity;

@@ -329,7 +329,7 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
   const eat = at4("screens/place/Eatery4.tsx");
   ok(/`スタミナが足りません\$\{/.test(eat) && /className="pl4-foot-line"/.test(eat), "Eatery4.tsx: スタミナの断りを、下の1行（pl4-foot-line）に「スタミナが足りません」で出す");
   /* 塔からの眺めは板が無いので、上の1行（`Tell4` の wd-tell）で言う */
-  ok(at4("world/photo/play.ts").includes('if (!this.p.canPay) return this.deny(whyOf("stamina", "photo.start"));') && /stamina: "スタミナが足りません/.test(at4("screens/reply4.ts") + at4("screens/place/facility4.tsx")) && at4("world/photo/Photo4.tsx").includes("<Tell4 text={ui.tell} />"),
+  ok(at4("world/photo/play.ts").includes('if (!this.p.canPay) return this.deny(whyOf("stamina", "photo.start"));') && at4("screens/reply4.ts").includes('stamina: "スタミナが足りません。"') && at4("world/photo/Photo4.tsx").includes("<Tell4 text={ui.tell} />"),
     "world/photo/: スタミナの断りを、上の1行（wd-tell）に「スタミナが足りません」で出す");
   ok(reader.includes('deck.querySelector(".wd-tell")') && reader.includes('getAttribute("data-took")') && at4("world/photo/Photo4.tsx").includes("data-took={took.current}"), "読み手は、塔の上の1行と、撮り終えた回数（data-took）を画面から読む");
   ok(reader.includes(".u4-full .pl4-foot-line") && reader.includes("/^スタミナが足りません/"), "読み手は、下の1行が「スタミナが足りません」で始まるかを見る");
