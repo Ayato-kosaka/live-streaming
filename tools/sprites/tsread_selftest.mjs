@@ -523,6 +523,10 @@ const ALLOW = {
     2,
     "`isle4.css` の `@property --route-safe-*` の宣言と、思い出の場面の縦の配信の枠の `aspect-ratio` を読む（CSS。TS ではない）",
   ],
+  "tools/sprites/gameposter_selftest.mjs": [
+    1,
+    "対照で絵の目録（`art.json`）の幅を1だけ書き替える1本（JSON。TS ではない）",
+  ],
   "tools/sprites/fontfaces.mjs": [
     3,
     "`app/css/fonts.css` の `@font-face` を読む口。書体の空振りを数える側（`fontbudget_selftest.mjs` も 2026-11-19 から）は、" +
