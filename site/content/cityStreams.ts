@@ -3488,6 +3488,13 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "title": "アルバニアで髭剃り探しにいこ！",
         "date": "2026-10-11"
       }
+    ],
+    "シュコドラ": [
+      {
+        "videoId": "vPRclj4cT2E",
+        "title": "🇦🇱アルバニア着いたから少し",
+        "date": "2026-12-22"
+      }
     ]
   },
   "north-macedonia": {
@@ -3897,6 +3904,16 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "Qyjl2ClEjE4",
         "title": "🇭🇷クロアチアのドゥブロブニクに遂についたぞおおおおおおお",
         "date": "2026-12-21"
+      },
+      {
+        "videoId": "FA-JvBJgVIQ",
+        "title": "🇭🇷クロアチアからバスでアルバニア行きます",
+        "date": "2026-12-22"
+      },
+      {
+        "videoId": "vPRclj4cT2E",
+        "title": "🇦🇱アルバニア着いたから少し",
+        "date": "2026-12-22"
       }
     ]
   }
