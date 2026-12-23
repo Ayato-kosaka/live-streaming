@@ -65,3 +65,9 @@
   .st4-mem-frame[data-tall] { height: min(58svh, 380px); }
   .st4-memwrap > .st4-end { position: sticky; bottom: -16px; padding: 6px 0 8px; background: var(--paper); }
 }
+/* 背の低い縦の電話（ブラウザの帯が出ている 390×664 など）: 縦の配信の画が高く、「とじる」が板の下に隠れて、送らないと見えなかった。
+   画を少し低くし、「とじる」は送らなくても下に見せる */
+@media (max-height: 760px) and (max-width: 639.98px) {
+  .st4-mem-frame[data-tall] { height: min(34svh, 380px); }
+  .st4-memwrap > .st4-end { position: sticky; bottom: -16px; padding: 6px 0 8px; background: var(--paper); }
+}
