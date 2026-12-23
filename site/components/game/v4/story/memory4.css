@@ -55,3 +55,13 @@
   white-space: normal;
   text-align: center;
 }
+/*
+ * 低い画面（横向きの電話）: 写真が画面の高さをぜんぶ使い、日付・一言・リンクが、送らないと見えなかった。写真の1枚（`moment4.css`）と
+ * 同じに、画と字を左右に並べ、「とじる」は送らなくても下に見せる
+ */
+@media (max-height: 520px) and (min-width: 560px) {
+  .st4-mem { grid-template-columns: minmax(0, 46%) minmax(0, 1fr); align-items: start; gap: 6px 14px; padding: 8px 10px; }
+  .st4-mem-frame { position: sticky; top: 0; }
+  .st4-mem-frame[data-tall] { height: min(58svh, 380px); }
+  .st4-memwrap > .st4-end { position: sticky; bottom: -16px; padding: 6px 0 8px; background: var(--paper); }
+}

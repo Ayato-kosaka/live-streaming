@@ -19,6 +19,7 @@ import { InnerBack4 } from "../ui/inner4";
 import { useReading4 } from "../ui/layer4";
 import type { Ride4 } from "../api4";
 import { CARS } from "./scene";
+import { Modal4 } from "../ui/modal4";
 import "./depart.css";
 
 /** 出かける先 */
@@ -75,6 +76,7 @@ export default function Depart4({ to, who, out, still, onSkip }: Props) {
       aria-label={`${to.name}へ出発`}
       onClick={onSkip}
     >
+      <Modal4 />
       {/* 消え始めたら戻るの段を先に返す（下で乗り場の板が閉じる） */}
       {out ? null : <InnerBack4 onClose={onSkip} />}
       <div className="dp-stage" aria-hidden="true">

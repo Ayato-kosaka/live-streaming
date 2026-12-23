@@ -53,6 +53,7 @@ import type { FarBoot, FarOut, Hud, HudKey } from "./farLayout";
 import type { Rect } from "./islands/types";
 import type { PlayEls } from "./PlayLayer";
 import type { Mode } from "./scene";
+import { shutOthers } from "./v4/ui/inert4";
 
 /* 歩く画面の束（取りにいって落ちたときの取り直しは、サイトの全部の束と同じ `@/lib/fresh` の `steadyAll`）。分かれ道（`PlayPick.tsx`）が、いまの版の遊ぶ層と Ver.4 の島のどちらかを描く（切り替えの目印1つで決まる） */
 const PlayLayer = dynamic(() => import("./PlayPick"), { ssr: false });
@@ -754,7 +755,10 @@ export default function GameLive({
     };
     document.addEventListener("gesturestart", no, { passive: false });
     document.addEventListener("touchmove", two, { passive: false });
+    /* 枠の外の表紙（見出しの帯・下の章）は隠れている。Tab と読み上げが、見えないリンクへ抜けない */
+    const open = frame.current ? shutOthers(frame.current) : null;
     return () => {
+      open?.();
       de.classList.remove("gi-lock");
       document.removeEventListener("gesturestart", no);
       document.removeEventListener("touchmove", two);

@@ -39,11 +39,12 @@ import { HOBBY_NAME4, HOBBY_ORDER4, ICON_GROUND4, iconSrc4, type Icon4 } from ".
 import type { MenuAim } from "./story/now";
 import { useBoard4 } from "./ui/layer4";
 import { LockMark4 } from "./ui/state";
+import { Modal4 } from "./ui/modal4";
 import "./ui/ui4.css";
 import "./screens/screens4.css";
 
 /** 項目の名前（押すと何を開くか） */
-export type Tile4 = "level" | "daily" | "bag" | "wear" | Hobby4 | "album" | "route" | "howto";
+export type Tile4 = "level" | "daily" | "bag" | "wear" | Hobby4 | "album" | "route" | "howto" | "me";
 
 /** 趣味の名前（`screens/table4.ts` と同じ表） */
 export const HOBBY4_NAME = HOBBY_NAME4;
@@ -198,6 +199,7 @@ export default function Menu4({
     <>
       <div className="u4-scrim" onClick={() => close(false)} aria-hidden="true" />
       <section id="gm-panel" ref={panel} className="u4-panel m4" role="dialog" aria-modal="true" aria-label={UI.menu}>
+        <Modal4 />
         <header className="m4-head">
           <span className="m4-me">
             <img
@@ -259,6 +261,15 @@ export default function Menu4({
                 <span>遊び方</span>
               </button>
             </li>
+            {/* 自分の付箋・カード・立ち位置の絵（`/me`）。ログインしていない人には、頭の下のログインが先 */}
+            {signedOut ? null : (
+              <li>
+                <button type="button" className="m4-link" data-tile="me" onClick={() => onTile("me")}>
+                  <img className="m4-link-me" src={face} alt="" width={32} height={32} draggable={false} />
+                  <span>じぶんのこと</span>
+                </button>
+              </li>
+            )}
           </ul>
           {extra && <div className="gm-today">{extra}</div>}
         </div>
@@ -269,17 +280,28 @@ export default function Menu4({
 }
 
 /**
- * ログインしていない人のメニューの頭の下: ログインの1押し（島のほかのログインと同じ字と流れ）。
+ * ログインの1押し（島のほかのログインと同じ字と流れ）。メニューの頭の下と、ログインの要る板を押したときの1枚（`Isle4.tsx`）が使う。
  * メニューが開いたときにログインの一式を先に取っておく（押してから取りに行くと iPhone がポップアップを塞ぐ。`SignIn.tsx` と同じ）
  */
-function MenuSignIn4() {
+export function MenuSignIn4({ lead = "ログインすると、料理を作ったり、旅に出たりできます。", onIn }: {
+  lead?: string;
+  /** ログインが済んだ（ログインが切れた人の入り直し。前の人のまま入り直すと、島の側ではログインが済んだことが分からない） */
+  onIn?: () => void;
+} = {}) {
   const { signIn, busy, error } = useAuth();
+  const was = useRef(false);
+  const done = useRef(onIn);
+  done.current = onIn;
+  useEffect(() => {
+    if (was.current && !busy && !error) done.current?.();
+    was.current = busy;
+  }, [busy, error]);
   useEffect(() => {
     void readySignIn().catch(() => {});
   }, []);
   return (
     <div className="m4-in g-signin" data-tile="signin">
-      <p className="m4-in-lead">ログインすると、料理を作ったり、旅に出たりできます。</p>
+      <p className="m4-in-lead">{lead}</p>
       <SignInWarn />
       <button type="button" className="u4-btn m4-in-go" onClick={() => void signIn()} disabled={busy}>
         {busy ? "つないでいます…" : "YouTubeでログイン"}

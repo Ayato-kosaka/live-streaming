@@ -36,6 +36,7 @@ import { closeAfter } from "../../story/now";
 import { InnerBack4 } from "../../ui/inner4";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Reading4 } from "../../ui/layer4";
+import { Modal4 } from "../../ui/modal4";
 import { itemLook4 } from "../table4";
 import Hurry4 from "./Hurry4";
 import TripPhoto4 from "./TripPhoto4";
@@ -294,6 +295,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
           <Reading4 />
           <div className="st4-got-scrim" onClick={shut} aria-hidden="true" />
           <div className="st4-got" role="dialog" aria-modal="true" aria-label="届いた旅の荷物" data-got="trip" data-rare={rare?.art ? "1" : undefined}>
+            <Modal4 />
             <InnerBack4 onClose={shut} />
             <h3>{cityOf(got.r.city)?.name ?? "旅"}の荷物が届いた</h3>
             {got.photo && !rare?.art ? <TripPhoto4 story={view.story ?? null} city={got.r.city} name={cityOf(got.r.city)?.name} /> : null}

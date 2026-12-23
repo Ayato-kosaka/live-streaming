@@ -29,6 +29,7 @@ import { InnerBack4 } from "../../ui/inner4";
 import { mediaPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Reading4 } from "../../ui/layer4";
+import { Modal4 } from "../../ui/modal4";
 import { Stars4 } from "../../ui/state";
 import Hurry4 from "./Hurry4";
 import { CellName4, Count4x, PickBar4, PlaceScreen4, useAct4, type PlaceProps4 } from "./facility4";
@@ -317,6 +318,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
           <Reading4 />
           <div className="st4-got-scrim" onClick={() => setGot(null)} aria-hidden="true" />
           <div className="st4-got" role="dialog" aria-modal="true" aria-label="ショートが仕上がった" data-got="edit">
+            <Modal4 />
             <InnerBack4 onClose={() => setGot(null)} />
             <h3>ショートが仕上がった！</h3>
             <ul className="er4-got-list">
