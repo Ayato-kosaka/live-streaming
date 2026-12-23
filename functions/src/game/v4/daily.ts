@@ -222,8 +222,10 @@ export function asksOf4(
   now: number,
   end = dayEnd4(now),
 ): Ask4[] {
-  return everyAsk(kind, s, world, now)
-    .filter((a) => canDo4(a, s, world, now, end));
+  const all = everyAsk(kind, s, world, now);
+  /* 食べ歩きの候補は、いま席に出ている料理そのもの（1品ごとに、席の全部を引き直さない） */
+  if (kind === "dine") return all;
+  return all.filter((a) => canDo4(a, s, world, now, end));
 }
 
 /** 導入クエストの手順 → 名指しする依頼の種類（遊びでない手順は無い） */

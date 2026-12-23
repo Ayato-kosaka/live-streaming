@@ -237,6 +237,12 @@ export function usable(q: QuizQ4): boolean {
 }
 
 /**
+ * 問題ごとの `usable` の答え。くらしを1回読むたびに、品書きの料理の数だけ在庫の全部を伏せ字の決まりで見直していた
+ * （名指しの対象を選ぶのに、読む回数が増えた）。問題は配ったあと変わらないので、1つにつき1回だけ見る
+ */
+const USABLE = new WeakMap<QuizQ4, boolean>();
+
+/**
  * その料理の、出してよい問題。
  * @param {string} dish 料理
  * @param {QuizQ4[]} stock 在庫
@@ -246,7 +252,14 @@ export function stockOf4(
   dish: string,
   stock: readonly QuizQ4[] = QUIZ_STOCK4,
 ): QuizQ4[] {
-  return stock.filter((q) => q.dish === dish && usable(q));
+  return stock.filter((q) => {
+    if (q.dish !== dish) return false;
+    const known = USABLE.get(q);
+    if (known !== undefined) return known;
+    const ok = usable(q);
+    USABLE.set(q, ok);
+    return ok;
+  });
 }
 
 /**
