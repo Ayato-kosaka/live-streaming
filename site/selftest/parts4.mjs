@@ -83,7 +83,16 @@ export function stage4({ swap = new Map(), stub = {} } = {}) {
   return {
     load: (rel) => load(find(join(SITE, rel)) ?? stop(`${rel} が無い`)),
     h: React.createElement,
-    html: (el) => serverMod.renderToStaticMarkup(el),
+    html: (el) => {
+      /* 全画面の板は `createPortal(…, document.body)` で出す（その場に描く）。body だけ在ることにする */
+      const was = globalThis.document;
+      globalThis.document ??= { body: {} };
+      try {
+        return serverMod.renderToStaticMarkup(el);
+      } finally {
+        if (was === undefined) delete globalThis.document;
+      }
+    },
   };
 }
 

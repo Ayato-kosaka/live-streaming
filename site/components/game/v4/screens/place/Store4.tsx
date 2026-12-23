@@ -29,7 +29,7 @@ import { ItemCell4 } from "../../ui/ItemCell4";
 import { Stars4 } from "../../ui/state";
 import { foodPic4 } from "../../pics";
 import { HOBBY_NAME4 } from "../table4";
-import { CellName4, Count4x, Lock4, PickBar4, PlaceScreen4, Price4, useAct4, useKinds4, type PlaceProps4 } from "./facility4";
+import { CellName4, Count4x, Lock4, PickBar4, PlaceScreen4, Price4, useAct4, useKinds4, type PlaceNow4 } from "./facility4";
 import { foodName4, lookOf4 } from "./look4";
 
 /** アプリのバフ1つ（`functions/src/game/v4/shop.ts` の `BuffView4`） */
@@ -66,7 +66,7 @@ const TABS: readonly { id: Tab; label: string }[] = [
   { id: "sell", label: "売る" },
 ];
 
-export default function Store4({ view, busy, send, api, notice, onBack }: PlaceProps4) {
+export default function Store4({ view, busy, send, api, notice, onBack }: PlaceNow4) {
   const shop = (view as View4 & { shop?: Shop4 }).shop;
   const act0 = useAct4(send, notice);
   /** この画面を開いてから売ったか（売り切った人に「まだ持っていないよ」と言わない） */

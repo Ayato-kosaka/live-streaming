@@ -30,13 +30,12 @@ import { GotCard4 } from "../../ui/gotcard4";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Tabs4 } from "../../ui/panel";
 import { Done4, Meter4 } from "../../ui/state";
-import { Bought4, CellName4, PickBar4, PlaceScreen4, Price4, Soon4, soonMain4, whyPlace4, type PlaceProps4 } from "./facility4";
+import { CellName4, PickBar4, PlaceScreen4, Price4, Soon4, soonMain4, whyPlace4, type PlaceNow4 } from "./facility4";
+import { BoughtList4, boughtRows4 } from "./bought4";
 import { placeArt4 } from "../table4";
 import { Mark4, type Mark4Key } from "./Marks4";
 import { useNow4 } from "./Time4";
 import { now4 } from "../../clock4";
-import { boughtOf } from "../../story/bought";
-import { writeFollow } from "../../story/follow";
 import { petHouseOf, type Care4, type PetHouse4View, type PetOne4 } from "./fields4";
 import { clockAt } from "../../story/left";
 import { TERMS4 } from "../../terms4";
@@ -82,7 +81,7 @@ type Tab = "home" | "adopt";
 /** 世話の一言を出しておく長さ（`pethouse4.css` の `pt5-cheer` と同じ） */
 const CHEER_MS = 2200;
 
-export default function PetHouse4({ view, busy, send: post, notice, onBack }: PlaceProps4) {
+export default function PetHouse4({ view, busy, send: post, notice, onBack }: PlaceNow4) {
   const p = petHouseOf(view);
   /* 札の「◯:◯◯から」の時刻ちょうどに押せるようにする（前は最大30秒、時刻を過ぎても灰色のままだった） */
   const soonest = Math.min(...(p?.pets ?? []).flatMap((x) => x.cares.map((c) => c.at ?? 0)).filter((at) => at > now4()), Infinity);
@@ -147,21 +146,14 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
     /* もう上がらない人に「レベルが上がると」と言わない（段の終わり・みんな迎えた） */
     const nextLv = p.capAt ?? null;
     /* 迎えて、まだ家に来ていない子（その子の物語の途中） */
-    const coming = boughtOf(view.story, "pet", now).flatMap((b) => {
-      const s = p.shop.find((x) => x.id === b.id);
-      return s && !p.pets.some((x) => x.id === b.id) ? [{ ...b, art: petArt(s.art), name: s.name }] : [];
-    });
-    const meet = (story: string) => {
-      writeFollow(story);
-      onBack();
-    };
+    const coming = boughtRows4(view, "pet", now, onBack).filter((b) => !p.pets.some((x) => x.id === b.id));
     const onWay = (id: string) => coming.some((x) => x.id === id);
     const friend = coming.find((x) => x.id === met) ?? null;
     const why = price === null ? (coming.length ? null : pickNow && nextLv ? `ペットのレベルが${nextLv}になると、もう1匹迎えられるよ。` : "みんな家族になったよ。うちの子と、いっしょに遊ぼう。") : view.coins < price ? "コインが足りません。" : null;
     return head(
       <>
         {tabs}
-        <Bought4 rows={coming.map((x) => ({ ...x, go: { word: "会いに行く", run: () => meet(x.story) } }))} label="これから会う子" />
+        <BoughtList4 rows={coming} label="これから会う子" />
         <ul className="pt5-shop">
           {open.map((s) => (
             <li key={s.id}>
@@ -197,11 +189,11 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
         ) : null}
         {friend ? (
           <GotCard4 label={`${friend.name}に会いに行こう！`} className="pt5-ask" got="pet" onClose={() => setMet(null)}>
-            {friend.art ? <img className="pt5-met" src={friend.art} alt="" draggable={false} /> : null}
+            <img className="pt5-met" src={petArt(p.shop.find((x) => x.id === friend.id)?.art ?? null) ?? friend.art} alt="" draggable={false} />
             <h3>{friend.name}に会いに行こう！</h3>
             <p>{friend.name}が待っているよ。会えたら、いっしょに家へ帰ろう。</p>
-            <button type="button" className="u4-btn" onClick={() => meet(friend.story)} autoFocus>
-              会いに行く
+            <button type="button" className="u4-btn" onClick={friend.go.run} autoFocus>
+              {friend.go.word}
             </button>
             <button type="button" className="u4-btn is-sub" onClick={() => setMet(null)}>
               あとで

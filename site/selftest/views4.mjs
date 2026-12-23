@@ -2,7 +2,7 @@
  * **画面に渡す「くらし」を、本物の口の中身（`functions/src/game/v4/`）で作る。**（確かめどうしで使う手。これ自体は確かめではない）
  *
  *     import { views4 } from "./views4.mjs";
- *     const V = await views4();        // { new, empty, bought, rich, max, poor, buffs, full, stall } … 名前 → 口の答え `me`
+ *     const V = await views4();        // { new, empty, bought, mid, rich, max, poor, buffs, full, stall } … 名前 → 口の答え `me`
  *
  * 手で書いた答えは、口の形が変わっても緑のままになる。ここは撮影の台（`tools/sprites/game_tour.mjs`）と同じ偽の置き場に
  * 書類を置き、`serve4` に聞いた答えをそのまま返す。
@@ -31,7 +31,6 @@ export async function views4(want = null) {
   const st = (id) => T.STATES.find((s) => s.id === id) ?? stop(`撮影の台に状態 ${id} が無い`);
   const rich = (d) => st("rich").patch(d, now);
   const built = async (db) => db.doc(`gameIsland/${CH.CHAPTER4}`).set({ open: Object.fromEntries(P.landmarks4().map((m) => [m.plot.id, now - 24 * H])) });
-  const dish2 = Q.QUIZ_DISHES4.slice(0, 2).map((x) => x.id);
   const lm = P.landmarks4()[0].plot.id;
   /** 物語を終えた印から、その中身の分を外す */
   const undo = (done, ids) => Object.fromEntries(Object.entries(done).filter(([k]) => !ids.some((i) => k === i || k.startsWith(`${i}:`))));
@@ -48,13 +47,29 @@ export async function views4(want = null) {
       from: "existing",
       patch: async (d) => {
         const r = await rich(d);
-        const rec = C.RECIPES4.find((x) => !x.story && x.id !== "hottarakashi-bread" && !IT.chapterGiven4({ kind: "recipe", id: x.id })).id;
-        const city = [...CO.CITIES4].reverse().find((c) => !IT.chapterGiven4({ kind: "trip", id: c.id })).id;
-        const items = [`recipe:${rec}`, `trip:${city}`, ...dish2.map((x) => `dish:${x}`), `pet:${pets[1]}`, `landmark:${lm}`];
-        const done = undo(r.story.done, items);
-        return { ...r, recipes: (Array.isArray(r.recipes) ? r.recipes : Object.keys(r.recipes)).filter((x) => x !== rec), pets: [...new Set([pets[0], pets[1]])], story: { ...r.story, done, items } };
+        const rec = C.RECIPES4.filter((x) => !x.story && x.id !== "hottarakashi-bread" && !IT.chapterGiven4({ kind: "recipe", id: x.id })).map((x) => x.id);
+        const own = Array.isArray(r.recipes) ? r.recipes : Object.keys(r.recipes);
+        const done = undo(r.story.done, [...rec.map((x) => `recipe:${x}`), ...CO.CITIES4.slice(3).map((c) => `trip:${c.id}`), ...Q.QUIZ_DISHES4.map((x) => `dish:${x.id}`), ...pets.map((x) => `pet:${x}`), `landmark:${lm}`]);
+        return { ...r, coins: 50_000, recipes: own.filter((x) => !rec.includes(x)), pets: [pets[0]], xp: { ...r.xp, pet: 9e6, gourmet: 9e6 }, story: { ...r.story, done, items: [] } };
       },
       seed: built,
+      acts: [
+        (me) => ({ type: "recipe.buy", recipe: me.cook.shelf[0].id }),
+        (me) => ({ type: "shelf.trip", city: me.shelf.travel[0].id }),
+        (me) => ({ type: "shelf.dish", dish: me.shelf.gourmet[0].id }),
+        (me) => ({ type: "pet.adopt", pet: me.pet.shop.find((x) => !x.adopted).id }),
+        { type: "landmark.unveil", landmark: lm },
+      ],
+    },
+    /* その続き: レシピの物語は材料をそろえる所まで、ほかの4つは最後まで進めた（迎えた子は家に来た） */
+    mid: {
+      get from() { return all.bought.from; },
+      patch: (d) => all.bought.patch(d),
+      seed: built,
+      get acts() {
+        const next = (me) => me.story.open.find((x) => x.chapter.includes(":") && !x.step.startsWith("own:"));
+        return [...all.bought.acts, { while: (me) => next(me) && { type: "story.step", step: next(me).step } }];
+      },
     },
     /* 何でも持っている人（星ちがいの同じ品を含む） */
     max: {
@@ -140,7 +155,10 @@ export async function views4(want = null) {
       return r.me;
     };
     let me = await call();
-    for (const a of s.acts ?? []) me = await call(a);
+    for (const a of s.acts ?? []) {
+      if (a.while) for (let b, i = 0; (b = a.while(me)) && i < 60; i++) me = await call(b);
+      else me = await call(typeof a === "function" ? a(me) : a);
+    }
     if (s.acts) me = await call();
     if (s.fill) {
       const room = me.edit.cap - me.edit.used;

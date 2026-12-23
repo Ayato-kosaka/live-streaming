@@ -59,13 +59,18 @@ export type PlaceProps4 = {
   /** 持ち物の「料理」を開く（食べる・撮る分のスタミナが足りない人へ） */
   onEat?: () => void;
 };
+/**
+ * **これから作る・直す施設は、こちらを使う。** 道を引く口が必ず在る（省けると、受け取らない画面で、空の案内が行き先を失って
+ * 行き止まりになった）。省ける `PlaceProps4` は、島の中の遊びに作り替えている3枚（台所・料理通り・塔）だけに残す
+ */
+export type PlaceNow4 = PlaceProps4 & { onRoute: (to: string) => void };
 
 /**
  * **スタミナが足りない人へ**（料理通り・展望の塔の下の帯）。いくつ足りないかを言い（「あと4」は、残りが4とも読める）、すぐ戻せるほう（持っている料理を食べる）と、休む場所への
  * 道を出す。前は「次の1つは 18:52」とだけ言い、1つ戻っても足りないうえ、どうすれば戻るかが出なかった
  * @param cost 1回に使う数
  */
-export function Tired4({ view, cost, onRoute, onEat }: Pick<PlaceProps4, "view" | "onRoute" | "onEat"> & { cost: number }) {
+export function Tired4({ view, cost, onRoute, onEat }: Pick<PlaceProps4, "view" | "onEat"> & { onRoute?: (to: string) => void; cost: number }) {
   const n = cost - view.stamina.v;
   const dish = !!view.bag?.items.some((x) => x.tab === "dish" && x.n > 0);
   return (
@@ -545,7 +550,7 @@ export function Bought4({ rows, label, onStory }: {
           </span>
           {r.needs ? <Needs4 rows={r.needs} /> : null}
           {r.go ? (
-            <button type="button" className="u4-btn is-sub pl4-bought-go" onClick={r.go.run}>
+            <button type="button" className="u4-btn is-sub pl4-bought-go" data-story={r.story} onClick={r.go.run}>
               {r.go.word}
             </button>
           ) : onStory && r.story ? (

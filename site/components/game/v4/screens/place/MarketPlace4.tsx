@@ -24,7 +24,7 @@ import { untilAt } from "../../story/left";
 import { Tabs4 } from "../../ui/panel";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Done4, Meter4, Stars4 } from "../../ui/state";
-import { CellName4, PickBar4, PlaceScreen4, Price4, useAct4, useKinds4, type PlaceProps4 } from "./facility4";
+import { CellName4, PickBar4, PlaceScreen4, Price4, useAct4, useKinds4, type PlaceNow4 } from "./facility4";
 import { lookOf4 } from "./look4";
 
 /** 売り台の品1つ */
@@ -97,7 +97,7 @@ const TABS: readonly { id: Tab; label: string }[] = [
   { id: "mine", label: "出している物" },
 ];
 
-export default function MarketPlace4({ view, busy, send, notice, onBack }: PlaceProps4) {
+export default function MarketPlace4({ view, busy, send, notice, onBack }: PlaceNow4) {
   const m = (view as View4 & { market?: Market4 }).market;
   const act0 = useAct4(send, notice);
   const [tab, setTab] = useState<Tab>("buy");

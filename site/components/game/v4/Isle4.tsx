@@ -1765,13 +1765,13 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "store":
         return (
           <Guard name="売店" reset={v}>
-            <Store4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
+            <Store4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} onRoute={goRoute} />
           </Guard>
         );
       case "market":
         return (
           <Guard name="市場" reset={v}>
-            <MarketPlace4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
+            <MarketPlace4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} onRoute={goRoute} />
           </Guard>
         );
       case "recipe":
@@ -1783,13 +1783,13 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "cook":
         return (
           <Guard name="宿の台所" reset={v}>
-            <Kitchen4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
+            <Kitchen4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} onRoute={goRoute} />
           </Guard>
         );
       case "travel":
         return (
           <Guard name="乗り場" reset={v}>
-            <Station4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} depart={depart.start} />
+            <Station4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} onRoute={goRoute} depart={depart.start} />
           </Guard>
         );
       case "gourmet":
@@ -1807,7 +1807,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "pet":
         return (
           <Guard name="ペットの家" reset={v}>
-            <PetHouse4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
+            <PetHouse4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} onRoute={goRoute} />
           </Guard>
         );
     }
@@ -1823,7 +1823,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /** ショート編集所（島の施設だけから開く全画面。くらしが読めるまでは読み込みの1枚） */
   const studioOf = (v: View4) => (
     <Guard name="ショート編集所" reset={v}>
-      <EditRoom4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
+      <EditRoom4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} onRoute={goRoute} />
     </Guard>
   );
   const studio = sheet?.kind === "studio" && view ? studioOf(view) : null;

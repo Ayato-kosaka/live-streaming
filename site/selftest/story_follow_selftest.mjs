@@ -50,6 +50,7 @@ const TEXT = {
   "Hobby4.tsx": join(V4, "screens", "hobby", "Hobby4.tsx"),
   "RecipeShop4.tsx": join(V4, "screens", "place", "RecipeShop4.tsx"),
   "facility4.tsx": join(V4, "screens", "place", "facility4.tsx"),
+  "bought4.tsx": join(V4, "screens", "place", "bought4.tsx"),
   "Layer4.tsx": join(V4, "story", "Layer4.tsx"),
   "Isle4.tsx": join(V4, "Isle4.tsx"),
 };
@@ -87,9 +88,9 @@ const CONTROLS = [
   /* 採集の案内に替えた帯の補足が、いくつ・どこでを出さない（#1934） */
   ["table-lead", "table", NOWTS, "  if (!lead.any) return `あと${n}つ。印の所で${CAN_JA[lead.verb] ?? \"拾えます\"}`;", "  if (!lead.any) return \"\";"],
   /* 図鑑に準備中の行が無い・「物語を見る」が追う物語にしない */
-  ["book-row", "book", "HobbyBook4.tsx", '<Bought4 rows={bought} label="準備中" onStory={onStory} />', ""],
-  ["book-follow", "book", "Hobby4.tsx", "writeFollow(story);\n              close();", "close();"],
-  ["book-shop", "book", "RecipeShop4.tsx", " onStory={toStory} />\n              ))}", " />\n              ))}"],
+  ["book-row", "book", "HobbyBook4.tsx", '<BoughtList4 rows={bought} label="準備中" />', ""],
+  ["book-follow", "book", "bought4.tsx", "writeFollow(b.story);\n          toIsland();", "toIsland();"],
+  ["book-shop", "book", "RecipeShop4.tsx", "onClick={gotRow.go.run}", "onClick={onBack}"],
   /* 島の画面が追う物語を足さない・帯を押しても一覧を出さない・入った建物とそろった品で送らない */
   ["wired-isle", "wired", "Isle4.tsx", "const story = withLack(withFollow(view0?.story, follow), view0, now4(), seenAt);", "const story = view0?.story;"],
   ["wired-band", "wired", "Layer4.tsx", 'open({ kind: "follow" })', "setRouteN((n) => n + 1)"],
@@ -314,11 +315,11 @@ function check(m, text) {
   /* 6. book */
   {
     const b = stripComments(text["HobbyBook4.tsx"]);
-    ok("book", b.includes('<Bought4 rows={bought} label="準備中" onStory={onStory} />') && b.includes("const bought = bookBought4(h, v, now4());"), "図鑑に、買って受け取る前の中身の行が無い");
+    ok("book", b.includes('<BoughtList4 rows={bought} label="準備中" />') && b.includes("const bought = boughtRows4(v, BOUGHT_OF4[h], now4(), onIsland);"), "図鑑に、買って受け取る前の中身の行が無い");
     const h = stripComments(text["Hobby4.tsx"]);
-    ok("book", /onStory=\{\(story\) => \{\s*writeFollow\(story\);\s*close\(\);/.test(h), "図鑑の「物語を見る」が、追う物語にして島に戻らない");
+    ok("book", h.includes("onIsland={close}") && /run: \(\) => \{\s*writeFollow\(b\.story\);\s*toIsland\(\);/.test(stripComments(text["bought4.tsx"])), "図鑑の「物語を見る」が、追う物語にして島に戻らない");
     const r = stripComments(text["RecipeShop4.tsx"]);
-    ok("book", r.includes("rows={boughtRows(s.kind)} label={`${s.title}（準備中）`} onStory={toStory}") && /const toStory = \(story: string\) => \{\s*writeFollow\(story\);\s*onBack\(\);/.test(r) && r.includes("onClick={() => toStory(gotRow.story)}"), "レシピ屋の準備中の行に「物語を見る」が無い");
+    ok("book", r.includes("<BoughtList4 key={s.kind} rows={boughtRows(s.kind)} label={`${s.title}（準備中）`} />") && ["recipe", "trip", "dish"].every((k) => r.includes(`${k}: boughtRows4(view, "${k}", now, onBack)`)) && r.includes("onClick={gotRow.go.run}"), "レシピ屋の準備中の行に「物語を見る」が無い");
     const f = stripComments(text["facility4.tsx"]);
     ok("book", /onStory && r\.story \?[^]*?onClick=\{\(\) => onStory\(r\.story!\)\}>\s*物語を見る/.test(f), "準備中の行の部品が「物語を見る」を描かない");
   }

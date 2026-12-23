@@ -34,11 +34,10 @@ import { Stars4 } from "../../ui/state";
 import { iconSrc4 } from "../table4";
 import { BOOK_LABEL4, PART_OF4, type BookItem4, type HobbyView4, type Where4 } from "./hobby4";
 import { placeArt4 } from "../table4";
-import { boughtOf } from "../../story/bought";
 import { storyLabel } from "../../story/items";
 import { nextOf4 } from "../../story/whereNext";
 import { CHAPTERS } from "../../story/script";
-import { Bought4 } from "../place/facility4";
+import { BOUGHT_OF4, BoughtList4, boughtRows4 } from "../place/bought4";
 import { cityArt4, foodName4 } from "../place/look4";
 import { backTo4 } from "../../terms4";
 
@@ -333,28 +332,6 @@ function Detail({ h, it, v, group, back }: { h: Hobby4; it: BookItem4; v: HobbyV
   );
 }
 
-/** 趣味ごとの、レシピ屋で買って受け取る前の中身の種類（`story/bought.ts`） */
-const BOUGHT_KIND4: Partial<Record<Hobby4, "recipe" | "trip" | "dish">> = { cook: "recipe", travel: "trip", gourmet: "dish" };
-
-/**
- * **買って受け取る前の中身**（図鑑の上に「準備中」の行で出し、「物語を見る」で左上の札をその物語にする。VU-66）。
- * 影絵のマスは鍵を持たないので、買ったレシピが図鑑で見えなかった（オーナー 2026-12-20「図鑑にクリームシチューが見えない」）。
- * 名前は台本の章の題、絵はレシピなら料理の絵・行き先なら都市の絵
- */
-export function bookBought4(h: Hobby4, v: Pick<HobbyView4, "story" | "travel">, now: number) {
-  const kind = BOUGHT_KIND4[h];
-  if (!kind) return [];
-  const names = {
-    name: (f: string) => foodName4(f, v.travel?.names?.foods),
-    city: (id: string) => v.travel?.cities.find((c) => c.id === id)?.name ?? null,
-  };
-  return boughtOf(v.story, kind, now, names).map((b) => ({
-    ...b,
-    name: CHAPTERS[b.story]?.title ?? storyLabel(b.story),
-    art: kind === "trip" ? cityArt4(b.id) : dishPic4(b.id),
-  }));
-}
-
 /**
  * 都市・子の見出しと、まだのものの名前。鍵の無い組は、ほかの画面で名前を見せているもの（乗り場の都市・ペットの家で会える子）を
  * 並びの順に当てる。数が合わなければ（版の違う間）当てない。
@@ -363,30 +340,31 @@ export function bookBought4(h: Hobby4, v: Pick<HobbyView4, "story" | "travel">, 
  * @param groups 図鑑の組
  * @return 組ごとの名前と絵（分からなければ null）
  */
-function groupFaces4(h: Hobby4, v: HobbyView4, groups: readonly BookItem4[]): ({ name: string; art: string | null } | null)[] {
+function groupFaces4(h: Hobby4, v: HobbyView4, groups: readonly BookItem4[]): ({ id: string; name: string; art: string | null } | null)[] {
   const has = new Set(groups.map((g) => g.key));
   const pets = v.pet?.shop ?? [];
   const cities = v.travel?.cities ?? [];
   const left =
     h === "pet"
-      ? pets.filter((p) => !p.adopted && !has.has(`p:${p.id}`)).map((p) => ({ name: p.name, art: gameSize(p.art)?.src ?? null }))
-      : (cities.length === groups.length ? cities : []).filter((c) => !has.has(`t:${c.id}`)).map((c) => ({ name: c.name, art: cityArt4(c.id) }));
+      ? pets.filter((p) => !has.has(`p:${p.id}`)).map((p) => ({ id: p.id, name: p.name, art: gameSize(p.art)?.src ?? null }))
+      : (cities.length === groups.length ? cities : []).filter((c) => !has.has(`t:${c.id}`)).map((c) => ({ id: c.id, name: c.name, art: cityArt4(c.id) }));
   return groups.map((g) => {
     if (!g.key) return left.shift() ?? null;
     const id = idOf(g.key);
-    return { name: g.name ?? "", art: g.key.startsWith("t:") ? cityArt4(id) : null };
+    return { id, name: g.name ?? "", art: g.key.startsWith("t:") ? cityArt4(id) : null };
   });
 }
 
 export default function HobbyBook4({
   h,
   v,
-  onStory,
+  onIsland,
   onInner,
 }: {
   h: Hobby4;
   v: HobbyView4;
-  onStory?: (story: string) => void;
+  /** 図鑑を閉じて島に戻る（「物語を見る」「会いに行く」のあと） */
+  onIsland: () => void;
   /** 詳しい板を開いた・閉じた（左上の「＜」が、島でなく一覧へ戻るように） */
   onInner?: (inner: { back: () => void } | null) => void;
 }) {
@@ -411,14 +389,16 @@ export default function HobbyBook4({
     keep();
     setPick({ it, group });
   };
-  const bought = bookBought4(h, v, now4());
+  /* **買って受け取る前の中身**（図鑑の上に「準備中」の行で出し、押すと左上の札をその物語にする。VU-66）。影絵のマスは鍵を
+     持たないので、買ったレシピが図鑑で見えなかった（オーナー 2026-12-20「図鑑にクリームシチューが見えない」） */
+  const bought = boughtRows4(v, BOUGHT_OF4[h], now4(), onIsland);
   const head = (
     <>
       <p className="hb5-count">
         <span>{BOOK_LABEL4[h]}</span>
         <b>{part.got}</b> / {part.of}
       </p>
-      <Bought4 rows={bought} label="準備中" onStory={onStory} />
+      <BoughtList4 rows={bought} label="準備中" />
     </>
   );
 
@@ -462,7 +442,7 @@ export default function HobbyBook4({
                         ))}
                       </ul>
                     ) : (
-                      <p className="hb5-tricks-n">{g.key ? "まだ芸を覚えていない" : HOW_LINE4.adopt}</p>
+                      <p className="hb5-tricks-n">{g.key ? "まだ芸を覚えていない" : HOW_LINE4[bought.some((b) => b.id === face?.id) ? "bought" : "adopt"]}</p>
                     )}
                   </div>
                 ) : (

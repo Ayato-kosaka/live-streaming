@@ -25,7 +25,6 @@ import { wrapName4 } from "../../ui/ItemCell4";
 import { Done4, Meter4, Stars4 } from "../../ui/state";
 import { Mark4 } from "../place/Marks4";
 import { towerOf } from "../place/fields4";
-import { writeFollow } from "../../story/follow";
 import HobbyBook4 from "./HobbyBook4";
 import { NEED4, QUEST4, ROW_OF4, gainLook4, gainShort4, hobbyName4, ladderRows4, packGains4, skillShort4, type GainLook4, type HobbyRow4, type HobbyShow4, type HobbyView4 } from "./hobby4";
 import { tidyHobby4 } from "./tidy4";
@@ -105,11 +104,7 @@ function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
             h={id}
             v={v}
             onInner={setInner}
-            onStory={(story) => {
-              /* 追う物語にして島に戻る（左上の札がその物語の次にすることを出す。VU-66） */
-              writeFollow(story);
-              close();
-            }}
+            onIsland={close}
           />
         ) : null}
         {tab === "quest" ? <Quest h={id} v={v} veiled={(towerOf(view)?.veils ?? []).filter((x) => x.state === "veil").length} /> : null}

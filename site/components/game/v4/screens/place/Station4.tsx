@@ -30,7 +30,6 @@ import { now4 } from "../../clock4";
 import { takeClaim4 } from "../../due4";
 import type { StartTrip4 } from "../../depart/useDepart";
 import { homeLine } from "../../depart/scene";
-import { boughtOf } from "../../story/bought";
 import { leftAt, waitLeft } from "../../story/left";
 import { movedOf } from "../../story/moments";
 import { closeAfter } from "../../story/now";
@@ -40,7 +39,8 @@ import { ItemCell4, brName4 } from "../../ui/ItemCell4";
 import { itemLook4 } from "../table4";
 import Hurry4 from "./Hurry4";
 import TripPhoto4, { warmTripPhoto } from "./TripPhoto4";
-import { Bought4, Lock4, PlaceScreen4, useAct4, type PlaceProps4 } from "./facility4";
+import { Lock4, PlaceScreen4, useAct4, type PlaceNow4 } from "./facility4";
+import { BoughtList4, boughtRows4 } from "./bought4";
 import { cityArt4, rideArt4 } from "./look4";
 import { TERMS4 } from "../../terms4";
 
@@ -60,7 +60,7 @@ type Got = { r: Received4; bonus: number; photo: boolean; rare: BagItem4 | null;
 /** 電波が切れているあいだに「出発」を押したとき */
 const OFFLINE_GO = "いまは電波が届いていません。つながったら、出発できます。";
 
-export default function Station4({ view, busy, send, notice, onBack, depart }: PlaceProps4 & { depart: StartTrip4 }) {
+export default function Station4({ view, busy, send, notice, onBack, depart }: PlaceNow4 & { depart: StartTrip4 }) {
   const t = view.travel;
   /** 旅歩きのレベル（習熟度は届いていて、まだ持っていない行き先は、レシピ屋で買うと行ける。決定の記録 0092） */
   const tlv = view.hobbies.find((h) => h.id === "travel")?.level ?? 0;
@@ -84,10 +84,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
 
   const cityOf = (id: string | null) => t.cities.find((c) => c.id === id);
   /* レシピ屋で買って、まだ受け取っていない行き先（準備中の行。もう行ける都市は入れない） */
-  const bought = boughtOf(view.story, "trip", now).flatMap((b) => {
-    const c = cityOf(b.id);
-    return c && !c.open ? [{ ...b, art: cityArt4(b.id), name: c.name }] : [];
-  });
+  const bought = boughtRows4(view, "trip", now, onBack).filter((b) => !cityOf(b.id)?.open);
   const boughtOfCity = (id: string) => bought.find((b) => b.id === id);
   const rideOf = (id: string | null) => t.rides.find((r) => r.id === id);
   const pick = t.cities.find((c) => c.id === city && c.open);
@@ -275,7 +272,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
           );
         })}
       </ul>
-      <Bought4 rows={bought} label="行き先（準備中）" />
+      <BoughtList4 rows={bought} label="行き先（準備中）" />
 
       <h3 className="pl4-h">乗り物</h3>
       <ul className="st4-pick is-ride" aria-label="乗り物">

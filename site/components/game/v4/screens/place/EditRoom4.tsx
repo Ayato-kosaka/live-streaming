@@ -31,7 +31,7 @@ import { mediaPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Stars4 } from "../../ui/state";
 import Hurry4 from "./Hurry4";
-import { CellName4, Count4x, PickBar4, PlaceScreen4, useAct4, type PlaceProps4 } from "./facility4";
+import { CellName4, Count4x, PickBar4, PlaceScreen4, useAct4, type PlaceNow4 } from "./facility4";
 import { Badge4, Mark4 } from "./Marks4";
 import { FusenBand4, FusenDone4, FusenPad4, useFusenDests4, useFusenSeen4 } from "./Fusen4";
 import { TimeLeft4, useNow4 } from "./Time4";
@@ -55,7 +55,7 @@ function Thumb({ x, size = 64 }: { x: Line4; size?: number }) {
   );
 }
 
-export default function EditRoom4({ view, busy, send, api, notice, onBack }: PlaceProps4) {
+export default function EditRoom4({ view, busy, send, api, notice, onBack }: PlaceNow4) {
   const e = editRoomOf(view);
   const now = useNow4(15_000);
   const act = useAct4(send, notice);
