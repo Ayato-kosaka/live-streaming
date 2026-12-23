@@ -38,6 +38,20 @@ button[data-sending="over"]::after {
 }
 @keyframes sd4-beat { 50% { opacity: 0.55; } }
 
+/* 島の決めるボタン: 2本目の指でも押した見た目にし、答えを待つあいだは押し込んだまま点を送る（`press4.ts`・`Isle4.tsx`） */
+.play-act[data-down], .play-act[aria-busy="true"] { transform: translateY(6px); box-shadow: 0 0 0 var(--frame-deep); }
+.play-auto[data-down] { transform: translateY(4px); box-shadow: 0 0 0 var(--frame-deep); }
+.play-act[aria-busy="true"] { filter: saturate(0.7) brightness(1.04); }
+.play-act-wait {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 3px solid rgba(92, 62, 16, 0.28);
+  border-top-color: #6b4712;
+  border-radius: 50%;
+  animation: sd4-turn 0.9s linear infinite;
+}
+
 /* 画面の上の1行。板の見出しより上に出し、押す所をふさがない */
 .sd4 {
   position: fixed;
@@ -77,5 +91,5 @@ button[data-sending="over"]::after {
 @keyframes sd4-turn { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   button[data-sending]::after, .sd4 p { animation: none; }
-  .sd4 i { animation-duration: 2.4s; }
+  .sd4 i, .play-act-wait { animation-duration: 2.4s; }
 }

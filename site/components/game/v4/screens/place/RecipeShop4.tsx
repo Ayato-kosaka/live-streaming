@@ -22,6 +22,7 @@ import { recipeStart, tripStart } from "../../story/now";
 import { boughtOf } from "../../story/bought";
 import { writeFollow } from "../../story/follow";
 import { recipeBySlug } from "@/content/recipes";
+import { now4 } from "../../clock4";
 import { dishPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { eateryOf } from "./fields4";
@@ -77,7 +78,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
   const [got, setGot] = useState<Row | null>(null);
   const sel = pick ? rows[pick.kind].find((r) => r.id === pick.id) ?? null : null;
   /* 買って、まだ受け取っていないもの（準備中の行。料理の名前と絵は口の `gourmetBought`） */
-  const now = Date.now();
+  const now = now4();
   const cityName = (id: string) => view.travel?.cities.find((x) => x.id === id)?.name ?? null;
   const names = { name: (f: string) => foodName4(f, view.travel?.names?.foods), city: cityName };
   const bought: Record<Kind, { id: string; art: string | null; name: string; line: string | null; story: string }[]> = {

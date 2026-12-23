@@ -65,6 +65,8 @@ function stop(why) {
 const CONTROLS = [
   ["closedv4", "gate", "gate4.ts", 'closed: "v3"', 'closed: "v4"'],
   ["poster", "gate", "gate4.ts", '  if (i.poster) return "v3";\n', ""],
+  ["v3default", "gate", "gate4.ts", '  return "v4";\n}', '  return "v3";\n}'],
+  ["signinv3", "gate", "gate4.ts", 'closed: "v3" };', 'closed: "v3", signin: "v3" };'],
   ["hintfirst", "gate", "gate4.ts", "  const known = knownOf(i);\n  if (known) return known;\n", ""],
   ["waitall", "gate", "gate4.ts", "  return i.probe === null;\n", "  return true;\n"],
   ["guestfirst", "gate", "gate4.ts", "return i.open === null && !i.openMiss;", "return false;"],
@@ -170,21 +172,22 @@ function gateLeg({ layerOf, knownOf, waitOf }) {
   want("目印を v3 に戻したログインしていない人", run("v3", "out", "v4"), "v3");
   /* 最初の1枚はいつもいまの版 */
   for (const mode of [null, "v4"]) for (const who of ["viewer", "out", "operator"]) want(`最初の1枚（${mode}・${who}）`, run(mode, who, "v4", true), "v3");
-  /* 答えが分からないあいだ（ログインの途中・届かない・保守中）は、端末の印。印が無ければいまの版 */
-  want("ログインの途中・印なし", layerOf({ poster: false, signedIn: undefined, probe: null, open: null, hint: null }), "v3");
+  /* 答えが分からないあいだ（ログインの途中・届かない・保守中・合言葉が取れない）は、印が在っても無くても Ver.4。全員が替わった
+     あとも既定がいまの版のままで、電波の谷で降りた人に前の島が出た */
+  want("ログインの途中・印なし", layerOf({ poster: false, signedIn: undefined, probe: null, open: null, hint: null }), "v4");
   want("ログインの途中・印 v4", layerOf({ poster: false, signedIn: undefined, probe: null, open: null, hint: "v4" }), "v4");
-  for (const why of ["down", "maintenance", "limit"]) {
-    want(`${why}・印なし`, layerOf({ poster: false, signedIn: true, probe: why, open: null, hint: null }), "v3");
+  for (const why of ["down", "maintenance", "limit", "signin"]) {
+    want(`${why}・印なし`, layerOf({ poster: false, signedIn: true, probe: why, open: null, hint: null }), "v4");
     want(`${why}・印 v4`, layerOf({ poster: false, signedIn: true, probe: why, open: null, hint: "v4" }), "v4");
   }
-  want("島の開きをまだ読んでいない・印なし", layerOf({ poster: false, signedIn: false, probe: null, open: null, hint: null }), "v3");
-  /* ログインが切れた（signin）は、ログインしていない人と同じくいまの版 */
-  want("ログインが切れた", layerOf({ poster: false, signedIn: true, probe: "signin", open: null, hint: "v4" }), "v3");
+  want("島の開きをまだ読んでいない・印なし", layerOf({ poster: false, signedIn: false, probe: null, open: null, hint: null }), "v4");
+  /* 合言葉が取れない（signin）は目印を言い当てない（端末の印を消さない・出ている島を替えない） */
+  want("合言葉が取れないときは印を書かない", knownOf({ poster: false, signedIn: true, probe: "signin", open: null, hint: "v4" }), null);
   /* 端末に残す印は、目印を言い当てたときだけ */
   want("保守中は印を書かない", knownOf({ poster: false, signedIn: true, probe: "maintenance", open: null, hint: null }), null);
   want("最初の1枚は印を書かない", knownOf({ poster: true, signedIn: true, probe: "ok", open: null, hint: null }), null);
   /* 前に決めたことの無い端末で答えを待つあいだは、どちらも描かない（いまの版を一瞬写さない）。
-     答えが返ったら待たない（届かない・保守中でも。いまの版へ落ちる）。印のある端末・最初の1枚は待たない */
+     答えが返ったら待たない（届かない・保守中でも。Ver.4 を描いて聞き直す）。印のある端末・最初の1枚は待たない */
   if (typeof waitOf !== "function") return "待つかを決める関数（waitOf）が無い";
   const w = (signedIn, probe, hint, poster = false) => waitOf({ poster, signedIn, probe, open: null, hint });
   want("答え待ち・印なしは待つ", w(true, null, null), true);

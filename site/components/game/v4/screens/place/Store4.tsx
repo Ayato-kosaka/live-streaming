@@ -153,7 +153,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
             <>
               <Price4 n={b.price} />
               <span>{!b.open ? `${HOBBY_NAME4[b.hobby]}を始めると使えます` : b.active ? "いま効いています" : effect(b)}</span>
-              <a href={`/apps/${b.app}`}>アプリの紹介</a>
+              <a href={`/apps/${b.app}`} target="_blank" rel="noopener">アプリの紹介</a>
             </>
           }
           extra={canUse ? buyBtn : null}

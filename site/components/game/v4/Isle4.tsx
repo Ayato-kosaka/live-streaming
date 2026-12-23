@@ -137,9 +137,7 @@ const REACH = ARRIVE;
 const FOLK_HOLD_MS = 1500;
 
 /**
- * 島の「話す」で話せる人か。物語の先生（タカシおじさん・シェフおじ・案内鳥）は自分のひとことを持たず（`keepers.ts` の表2-1）、
- * 言葉は物語の層の「（名前）と話す」から出る。島の「話す」を出すと、押しても会話が出ず、乗り場では「旅に出る」の決めるボタンを
- * ふさいでいた（受入の巡回 npc-folk 2026-12-16。そばにいたのがタカシおじさんだった）
+ * 島の「話す」で話せる人か（言葉を1つも持たない人に「話す」を出すと、押しても会話が出ない。受入の巡回 npc-folk 2026-12-16）
  * @param icon 住人の絵の鍵
  * @return 話せるか
  */
@@ -254,7 +252,7 @@ export type Game4Hook = {
   hideAction: (on: boolean) => void;
   /** 着いたことにする（描き手の `onArrive` と同じ口。`folk:<住人>` で立ち話が始まる。歩ける島の見張り `islewalk.mjs` が使う） */
   arrive: (id: string) => void;
-  /** 島にいる住人のうち、「話す」で話せる人の絵の鍵（物語の先生は自分の言葉を持たない。`hasWords`） */
+  /** 島にいる住人のうち、「話す」で話せる人の絵の鍵（`hasWords`） */
   folkIcons: () => string[];
 };
 
@@ -1175,7 +1173,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       asked: askedId ? spotAction(askedId) : null,
       /* 布を外す名所（区画）と、向いている隣の予定地（区画）が違うときは、布を外す名所を先に（上の `askedId`） */
       askedIsSpot: !!askedId && (askedId === focus || (askedId.startsWith("plot:") && !!focus?.startsWith("plot:"))),
-      folk: folkNear && mode === "near" ? { label: "話す", run: () => openTalk(folkNear.icon), tone: "main" } : null,
+      /* 乗り場・台所の戸口に立つ人は、遊び場に届いているあいだは譲る（`keepers.ts` の `yields`。下の `sideTalk`） */
+      folk: folkNear && mode === "near" && !(focus && keeperOf(folkNear.icon)?.yields) ? { label: "話す", run: () => openTalk(folkNear.icon), tone: "main" } : null,
       spot: focus ? spotAction(focus) : null,
       anywhere: claim,
     });
@@ -1616,6 +1615,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const zoomBtn = useLookAround(scene, mode, els, backToIsle);
   const actPress = usePress4(() => runAction.current(), backToIsle);
   const autoPress = usePress4(() => scene.current?.walkRoute(), backToIsle);
+  /* 遊び場に譲った人の「話す」（乗り場のタカシおじさん・台所のシェフおじ）。決めるボタンの上に小さく出し、どちらもふさがない */
+  const sideTalk = folkNear && focus && keeperOf(folkNear.icon)?.yields && !claimed?.here ? folkNear.icon : null;
+  const sidePress = usePress4(() => sideTalk && openTalk(sideTalk), undefined);
 
   /** HUD を消す（会話・全画面。世界を残す板とメニューのあいだは残す。VU-14） */
   const hudHidden = !!talk || held || (!!boardId && !WORLD4.has(boardId)) || sheet?.kind === "landmark" || sheet?.kind === "signin" || sheet?.kind === "studio";
@@ -1640,6 +1642,12 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
           <span>{shownAction.label}</span>
           {waiting && <i className="play-act-wait" aria-hidden="true" />}
           {shownAction.tone === "go" && <Icon name="right" size={18} />}
+        </button>
+      )}
+
+      {sideTalk && shownAction && !route && !sheet && !talk && !held && !props.menuOpen && zoomBtn.zoom === "big" && (
+        <button type="button" className="play-auto is-up" data-side-talk={sideTalk} {...sidePress}>
+          <span>{nameOf(sideTalk)}と話す</span>
         </button>
       )}
 

@@ -47,6 +47,8 @@ export type Keeper = {
    */
   at?: "recipe" | typeof STORE_AT;
   lines: readonly string[];
+  /** 遊び場に譲るか（乗り場・台所の戸口に立つ人。遊び場に届いているあいだは、決めるボタンを「旅に出る」「料理する」にし、「話す」はその上の小さいボタンにする） */
+  yields?: true;
 };
 
 export const KEEPERS: readonly Keeper[] = [
@@ -75,10 +77,41 @@ export const KEEPERS: readonly Keeper[] = [
       "きょうの棚も、ネクストレベルにそろってるよ",
     ],
   },
-  /* 物語の先生2人と案内鳥（表2-1）。台詞は物語の PR 4 で台本から出す */
-  { id: "npc-takashi", name: "タカシおじさん", lines: [] },
-  { id: "npc-chef", name: "シェフおじ", lines: [] },
-  { id: "npc-guide", name: "案内鳥", lines: [] },
+  /* 物語の先生2人と案内鳥（表2-1）。物語の台詞は台本（`v4/story/script.ts`）が持ち、ここは手順の外のひとこと（VS-2）。
+     前は空で、目立つ所に立っているのに、そばへ寄っても何も出ない日がほとんどだった */
+  {
+    id: "npc-takashi",
+    name: "タカシおじさん",
+    yields: true,
+    lines: [
+      "タカシ、荷物は軽いほうがいいぞ。旅は歩くからな",
+      "わしは乗り場が好きだ。帰ってくる顔が見えるからな",
+      "旅のはじめは、近くの街でいい。それで十分だ",
+      "みやげ話は、どんな荷物より軽いぞ",
+    ],
+  },
+  {
+    id: "npc-chef",
+    name: "シェフおじ",
+    yields: true,
+    lines: [
+      "火を見てろ。よそ見をすると、鍋は焦げる",
+      "……いい匂いがしたら、そこからが勝負だ",
+      "玉ねぎは急がせるな。待てば甘くなる",
+      "大鍋はいい。大勢で食える",
+    ],
+  },
+  {
+    id: "npc-guide",
+    name: "案内鳥",
+    yields: true,
+    lines: [
+      "高いところは得意だよ。どの路地も見わたせるよ",
+      "木の実なら、オリーブの林がいちばんだよ",
+      "シェフおじの鍋は、屋根の上でも匂いで分かるよ",
+      "迷ったら川を探してね。旧市街のすそに出るよ",
+    ],
+  },
 ];
 
 export const keeperOf = (id: string): Keeper | undefined => KEEPERS.find((k) => k.id === id);

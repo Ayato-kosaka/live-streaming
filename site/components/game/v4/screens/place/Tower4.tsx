@@ -18,6 +18,7 @@
  */
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { now4 } from "../../clock4";
 import { placeOf } from "../../district";
 import { useGameClock } from "../../ui";
 import { camAt } from "../../photoCam";
@@ -86,6 +87,8 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
   const [snap, setSnap] = useState<{ n: number; x: number; y: number; star: number | null | undefined } | null>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const sending = useRef(false);
+  /** 1枚の答えを待っているあいだ（動く枠を隠し、止めた枠だけを残す。前は枠が動き続け、押したのに撮れていないように見えた） */
+  const [pend, setPend] = useState(false);
   const lastT = useRef(0);
   /** 最後に撮っていた影（終えた直後、光が消えるまで景色に残す） */
   const lastShape = useRef({ size: 2, x: 0.5, y: 0.52 });
@@ -116,15 +119,15 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
     lastT.current = base;
   }, [base, play?.id]);
   useEffect(() => {
-    if (!snap) return;
+    if (!snap || pend) return;
     const id = window.setTimeout(() => setSnap(null), 900);
     return () => window.clearTimeout(id);
-  }, [snap]);
+  }, [snap, pend]);
   /* 撮影の機会が戻る時刻に、読み直す */
   const due = p && !play ? p.chances.nextAt : null;
   useEffect(() => {
     if (!due) return;
-    const timer = window.setTimeout(() => void api.me(), Math.min(30 * 60_000, Math.max(1000, due - Date.now() + 500)));
+    const timer = window.setTimeout(() => void api.me(), Math.min(30 * 60_000, Math.max(1000, due - now4() + 500)));
     return () => window.clearTimeout(timer);
   }, [api, due]);
 
@@ -148,6 +151,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
     /* 撮った直後は、続けて押しても撮らない（押しまちがいで回を減らさない） */
     if (shots.length && t < lastT.current + p.look.freezeMs) return;
     sending.current = true;
+    setPend(true);
     lastT.current = t;
     place(t);
     const at = camAt(play.cam, p.look, t);
@@ -169,6 +173,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
       }
     } finally {
       sending.current = false;
+      setPend(false);
     }
   };
 
@@ -249,7 +254,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
         {phase === "deck" && !blind && !weather ? <Shape size={2} x={0.5} y={0.52} w={look.frame.w * 0.7} /> : null}
         {phase === "deck" && (weather || blind) ? <div className="tw4-fog" aria-hidden="true" /> : null}
         {phase === "shoot" && play ? (
-          <div ref={frameRef} className="tw4-frame" style={frameStyle(play.cam.target.x, play.cam.target.y)} aria-hidden="true">
+          <div ref={frameRef} className="tw4-frame" style={{ ...frameStyle(play.cam.target.x, play.cam.target.y), visibility: pend ? "hidden" : undefined }} aria-hidden="true">
             <i />
             <i />
             <i />

@@ -24,6 +24,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { gameSize } from "../../../art";
+import { now4 } from "../../clock4";
 import { EATS4, placeOf } from "../../district";
 import { useGameClock } from "../../ui";
 import type { Body4, Res4 } from "../../api4";
@@ -118,7 +119,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
   const due = g?.streets.flatMap((s) => s.seats.map((x) => x.backAt ?? Infinity)).reduce((a, b) => Math.min(a, b), Infinity);
   useEffect(() => {
     if (!due || due === Infinity) return;
-    const timer = window.setTimeout(() => void api.me(), Math.min(30 * 60_000, Math.max(1000, due - Date.now() + 500)));
+    const timer = window.setTimeout(() => void api.me(), Math.min(30 * 60_000, Math.max(1000, due - now4() + 500)));
     return () => window.clearTimeout(timer);
   }, [api, due]);
 
@@ -185,7 +186,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
       </>
     ) : null);
     /* 買って、まだ受け取っていない料理（レシピ屋の「準備中」と同じ行。ここで食べられると思って来た人に、次にすることを返す） */
-    const waiting = boughtOf(view.story, "dish", Date.now()).flatMap((b) => {
+    const waiting = boughtOf(view.story, "dish", now4()).flatMap((b) => {
       const d = view.shelf?.gourmetBought?.find((x) => x.id === b.id);
       return d ? [{ ...b, art: d.photo, name: d.name, hint: d.street ? `受け取ると、${d.street}で食べられるよ` : null }] : [];
     });

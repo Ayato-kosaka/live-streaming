@@ -21,6 +21,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { hudVars4 } from "../hud4";
+import { useInner4 } from "./inner4";
 import "./ui4.css";
 
 export type Notice4 = {
@@ -81,6 +82,9 @@ export function useNotices4() {
     if (held) setPhase("burst");
   }, [held]);
   const closeGain = useCallback(() => setGains((q) => q.slice(1)), []);
+
+  /* 祝いのカードも戻るの1段を持つ（戻るでカードだけを閉じ、島から出ない） */
+  useInner4(!!gain && phase === "card", closeGain);
 
   const node =
     typeof document === "undefined"

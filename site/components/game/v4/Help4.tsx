@@ -12,6 +12,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { HELP4, help4Label, type Help4Id } from "./help4";
+import { useInner4 } from "./ui/inner4";
 import "./help4.css";
 
 /** 「？」と吹き出し。吹き出しは見出しの行の下に、板（いちばん近い `section`。板の見出しの行なら、その下の中身）の幅で出る */
@@ -54,6 +55,9 @@ export function Help4({ id }: { id: Help4Id }) {
     const x = Math.min(tb.width - 22, Math.max(22, bb.left + bb.width / 2 - tb.left));
     t.style.setProperty("--tail", `${Math.round(x)}px`);
   }, []);
+
+  /* 端末の戻るは、開いた「？」だけを閉じる（板を閉じない）。Esc は下の `key` が先に受ける */
+  useInner4(open, () => setOpen(false));
 
   useEffect(() => {
     if (!open) return;

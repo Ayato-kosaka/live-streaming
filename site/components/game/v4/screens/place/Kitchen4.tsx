@@ -23,6 +23,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { recipeBySlug } from "@/content/recipes";
+import { now4 } from "../../clock4";
 import { dishPic4, foodPic4 } from "../../pics";
 import { VERB_JA, distFrom, dishShort, firstDish, gatherLead, leadLine, newestFirst, reachable, stepDish } from "../../story/now";
 import { boughtOf } from "../../story/bought";
@@ -70,7 +71,7 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
 
   const cur = recipes.find((r) => r.id === sel) ?? null;
   /* レシピ屋で買って、まだ受け取っていないレシピ（準備中の行。持っているレシピは入れない） */
-  const bought = boughtOf(view.story, "recipe", Date.now())
+  const bought = boughtOf(view.story, "recipe", now4())
     .filter((b) => !c.recipes.some((r) => r.id === b.id))
     .map((b) => ({ ...b, art: dishPic4(b.id), name: dishName(b.id) }));
   const names = view.travel?.names?.foods;

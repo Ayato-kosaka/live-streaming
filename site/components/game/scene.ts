@@ -61,7 +61,7 @@ import {
 } from "@/lib/ayatoArt";
 import { ART, FARM_BED_W, bridgeArt, farmArt, gameSize, hasGameArt, MD_SLACK, baseOf, loOf, mdOf, plotArt, plotKitArt, rideArt, sceneDish, spriteArt, stoveArt, town4Art, townArt, unplaced, type Art } from "./art";
 import { bedLooks, farmStage, type BedLook, type FarmStage } from "./farm";
-import { STORE_AT, STORE_LABEL, keepersOn } from "./keepers";
+import { STORE_AT, STORE_LABEL, keeperOf, keepersOn } from "./keepers";
 import { rideOf } from "./rides";
 import { NAMES } from "./words";
 import { GROUND_RES, lotProps, paintGround, paintGroundAsync } from "./ground";
@@ -5068,7 +5068,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         fBest = f;
       }
     }
-    if (fBest && fRatio < near.ratio) setFocus(null, fBest);
+    /* 乗り場・台所の戸口に立つ人（`keepers.ts` の `yields`）は、遊び場と一緒に渡す（受け手がボタンを2つ出す。どちらもふさがない） */
+    if (fBest?.keeper && near.spot && keeperOf(fBest.icon)?.yields) setFocus(near.spot, fBest);
+    else if (fBest && fRatio < near.ratio) setFocus(null, fBest);
     else setFocus(near.spot, null);
     /* 畑の柵の中では、足元にいちばん近い区画に決めるボタンが効く（G-150。押して区画を選ぶ口は無くした。G-149） */
     const bedNow = focus === "farm" ? bedUnderfoot() : null;

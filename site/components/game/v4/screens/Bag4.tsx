@@ -15,6 +15,7 @@ import { useMemo, useState } from "react";
 import { Coin, Jewel } from "../../ui";
 import type { BagItem4, BagTab4, Body4, Res4, View4 } from "../api4";
 import { Help4 } from "../Help4";
+import { InnerBack4 } from "../ui/inner4";
 import { WorldPanel4, Tabs4 } from "../ui/panel";
 import { ItemCell4 } from "../ui/ItemCell4";
 import { Stars4 } from "../ui/state";
@@ -115,6 +116,7 @@ export default function Bag4({
             </svg>
             持ち物にもどる
           </button>
+          <InnerBack4 onClose={() => setPick(null)} />
           <div className="bg5-big">
             <img src={sel.look.art} alt="" width={168} height={168} draggable={false} />
           </div>

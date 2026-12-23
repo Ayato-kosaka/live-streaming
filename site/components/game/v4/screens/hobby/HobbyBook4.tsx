@@ -17,7 +17,9 @@ import { findPet, findRare } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { gameSize } from "../../../art";
 import type { Hobby4 } from "../../api4";
+import { now4 } from "../../clock4";
 import { dishPic4, foodPic4, rarePic4 } from "../../pics";
+import { InnerBack4 } from "../../ui/inner4";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Stars4 } from "../../ui/state";
 import { iconSrc4 } from "../table4";
@@ -129,6 +131,7 @@ function Detail({ h, it, group, back }: { h: Hobby4; it: BookItem4; group: BookI
         </svg>
         図鑑にもどる
       </button>
+      <InnerBack4 onClose={back} />
       <div className={photo ? "bg5-big is-photo" : "bg5-big"}>
         <img src={picOf(h, it)} alt="" width={168} height={168} draggable={false} />
       </div>
@@ -191,7 +194,7 @@ export default function HobbyBook4({ h, v, onStory }: { h: Hobby4; v: HobbyView4
   const part = v.book?.parts.find((p) => p.id === PART_OF4[h]);
   if (!part) return <p className="u5-empty">図鑑を読み込めませんでした。少し待ってから開き直してください。</p>;
   if (pick) return <Detail h={h} it={pick.it} group={pick.group} back={() => setPick(null)} />;
-  const bought = bookBought4(h, v, Date.now());
+  const bought = bookBought4(h, v, now4());
 
   const grouped = part.id === "trip" || part.id === "pet";
   return (

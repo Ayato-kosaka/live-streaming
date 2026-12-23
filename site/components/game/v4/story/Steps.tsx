@@ -13,6 +13,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { now4 } from "../clock4";
 import { Say } from "./Talk";
 import { clock, nextTick, waitLeft } from "./left";
 import type { StepScript } from "./script";
@@ -70,11 +71,11 @@ export function WaitStep({ s, until, busy, onDone }: {
   busy: boolean;
   onDone: () => void;
 }) {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(() => now4());
   useEffect(() => {
     const t = nextTick(until, now);
     if (t === null) return;
-    const id = setTimeout(() => setNow(Date.now()), t + 50);
+    const id = setTimeout(() => setNow(now4()), t + 50);
     return () => clearTimeout(id);
   }, [until, now]);
   const left = waitLeft(until, now);

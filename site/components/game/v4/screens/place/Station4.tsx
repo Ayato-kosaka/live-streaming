@@ -22,7 +22,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Coin } from "../../../ui";
 import type { BagItem4, Body4, Received4, Ride4 } from "../../api4";
 import { boostLine, boostOf } from "../../Boost";
+import { now4 } from "../../clock4";
 import { boughtOf } from "../../story/bought";
+import { InnerBack4 } from "../../ui/inner4";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { itemLook4 } from "../table4";
 import Hurry4 from "./Hurry4";
@@ -62,13 +64,13 @@ export default function Station4({ view, busy, send, notice, onBack }: PlaceProp
   const [ride, setRide] = useState<Ride4>(openRides[0]?.id ?? "walk");
   const [got, setGot] = useState<Got | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(() => now4());
 
   /* 帰っていない旅があるあいだだけ、1秒ごとに残りを進める（受け取れるかは口が決める） */
   const waiting = t.trips.some((x) => x.endsAt > now);
   useEffect(() => {
     if (!waiting) return;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
+    const timer = setInterval(() => setNow(now4()), 1000);
     return () => clearInterval(timer);
   }, [waiting]);
 
@@ -91,7 +93,7 @@ export default function Station4({ view, busy, send, notice, onBack }: PlaceProp
     if (r.ok) {
       const sent = r.got?.sent as { slot?: string } | undefined;
       setFresh(sent?.slot ?? null);
-      setNow(Date.now());
+      setNow(now4());
       notice({ text: `${pick.name}へ、${by.name}で出発した`, art: cityArt4(pick.id) });
     }
   };
@@ -107,7 +109,7 @@ export default function Station4({ view, busy, send, notice, onBack }: PlaceProp
     const r = await act({ type: "trip.take", slot });
     if (!r.ok) return;
     const rec = (r.got?.trip as Received4 | undefined) ?? null;
-    setNow(Date.now());
+    setNow(now4());
     if (!rec) return;
     const bag = r.me.bag?.items ?? [];
     const rare = rec.rare ? (bag.find((x) => x.tab === "rare" && x.id === rec.rare) ?? null) : null;
@@ -247,6 +249,7 @@ export default function Station4({ view, busy, send, notice, onBack }: PlaceProp
         <>
           <div className="st4-got-scrim" onClick={() => setGot(null)} aria-hidden="true" />
           <div className="st4-got" role="dialog" aria-modal="true" aria-label="帰ってきた旅" data-got="trip">
+            <InnerBack4 onClose={() => setGot(null)} />
             <h3>{cityOf(got.r.city)?.name ?? "旅"}から帰ってきた</h3>
             {rare?.art ? (
               <div className="st4-rare">

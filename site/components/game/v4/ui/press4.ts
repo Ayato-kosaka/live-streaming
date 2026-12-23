@@ -9,6 +9,7 @@
  * - 指・ペン: 押した指がボタンの中で離れたら、その場で実行する。すぐあとの click は、2回目として捨てる
  * - マウス: いままでどおり click
  * - キーボード・読み上げ（`detail` が 0 の click）: いつでも実行する
+ * - 押しているあいだ `data-down` を付ける（2本目の指では `:active` が立たないので、押した見た目はこれで描く。`sending4.css`）
  */
 
 import { useRef, type MouseEvent, type PointerEvent } from "react";
@@ -37,11 +38,13 @@ export function usePress4(run: () => void, after?: () => void) {
     onPointerDown: (e: PointerEvent<HTMLButtonElement>) => {
       if (e.pointerType === "mouse" || e.currentTarget.disabled) return;
       down.current = e.pointerId;
+      e.currentTarget.setAttribute("data-down", "");
       e.currentTarget.addEventListener("touchend", eat, { once: true, passive: false });
     },
     onPointerUp: (e: PointerEvent<HTMLButtonElement>) => {
       if (down.current !== e.pointerId) return;
       down.current = null;
+      e.currentTarget.removeAttribute("data-down");
       const r = e.currentTarget.getBoundingClientRect();
       if (e.clientX < r.left - SLOP || e.clientX > r.right + SLOP || e.clientY < r.top - SLOP || e.clientY > r.bottom + SLOP) return;
       did.current = performance.now();
@@ -49,7 +52,9 @@ export function usePress4(run: () => void, after?: () => void) {
       live.current.after?.();
     },
     onPointerCancel: (e: PointerEvent<HTMLButtonElement>) => {
-      if (down.current === e.pointerId) down.current = null;
+      if (down.current !== e.pointerId) return;
+      down.current = null;
+      e.currentTarget.removeAttribute("data-down");
     },
     onClick: (e: MouseEvent<HTMLButtonElement>) => {
       if (e.detail !== 0 && performance.now() - did.current < GHOST_MS) return;
