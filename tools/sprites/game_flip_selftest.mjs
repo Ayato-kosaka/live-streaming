@@ -1,9 +1,12 @@
 /**
- * 切り替わりの全コマの採点（`game_flip.mjs` の純粋な式）の自己テスト。ブラウザは要らない。
+ * 切り替わりの全コマの採点（`game_flip.mjs` の純粋な式）と、巡回から移した分（`game_tour.mjs` の `SIDE`）が PR ごとに必ず
+ * どこかで回ることの自己テスト。ブラウザは要らない。
  *
  *     node tools/sprites/game_flip_selftest.mjs
  */
+import { readFileSync } from "node:fs";
 import { emptyOf, judgeFlip, shareOf } from "./game_flip.mjs";
+import { DEVICES, SIDE, sideVideo, VIDEOS } from "./game_tour.mjs";
 
 let bad = 0;
 const ok = (c, w) => {
@@ -30,4 +33,21 @@ ok(judgeFlip(seq(night, night, { ...night, dark: 0.55 }, night, night, night)).w
 const hole = { ...isle, edge: 0.9 };
 ok(judgeFlip(seq(isle, isle, hole, isle, isle, isle)).bad[0]?.kind === "端が海の色", "地面の板が抜けて、端だけ海の色のコマで赤にする");
 ok(judgeFlip(seq(hole, hole, hole, hole, hole, isle)).why === null, "もともと海ぎわに立っているときは赤にしない");
+/*
+ * 巡回の仕事から外した分は、渡し先が在ることまで見る。巡回の終わりに足した検査は、遅い実行機の日に1つも回らずに打ち切られた。
+ * 外した側だけ直して渡し先が無いと、こんどは打ち切りの赤も出ないまま、誰も回さなくなる
+ */
+const here = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
+const play = here("./game_play.mjs");
+const flow = here("../../.github/workflows/game_tour.yml");
+ok(/for \(const x of SIDE\)/.test(play) && /\.\.\.x\.env/.test(play), "通しのプレイが、移した分（SIDE）を1つ残らず回す");
+const job = flow.slice(flow.indexOf("\n  play:\n"), flow.indexOf("\n  play-long:\n"));
+ok(/if: .*pull_request/.test(job) && job.includes("node tools/sprites/game_play.mjs"), "通しのプレイの仕事が PR ごとに回る");
+ok(SIDE.some((x) => x.env.FLIP === "1"), "切り替わりの全コマと、入口を続けて押す検査を、移した分が回す");
+for (const x of SIDE) {
+  const ids = x.env.VIDEOS === "none" ? [] : x.env.VIDEOS.split(",");
+  ok(ids.every((id) => VIDEOS.some((v) => v.id === id && !v.play)), `移した動画の名前が台本に在る（${x.id}）`);
+}
+ok(DEVICES.some((d) => VIDEOS.some((v) => sideVideo(d, v))), "移した動画が1つも無いのに、移したと言わない");
+ok(!sideVideo(DEVICES.find((d) => d.id === "phone"), { id: "walk" }), "スマホの動画は、巡回に残す");
 process.exit(bad ? 1 : 0);
