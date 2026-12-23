@@ -336,7 +336,7 @@ export function realApi4(token: Token, who: () => string = () => ""): Api4 {
     },
     act: async (body) => {
       const id = who();
-      const op = LOST.op(id, body, newOp);
+      const op = LOST.op(id, body, newOp, Date.now());
       const r = await withRetry(() => call("/act", { method: "POST", body: JSON.stringify({ ...body, op }) }, token));
       LOST.sent(id, body, op, !r.ok && r.why === "down", Date.now());
       return r;

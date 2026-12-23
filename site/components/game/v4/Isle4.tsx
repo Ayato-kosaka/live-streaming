@@ -402,8 +402,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     const n = order.start("me");
     const r = await api.me();
     const prev = seenView.current;
-    if (r.me && order.me(n)) setView((seenView.current = r.me));
-    if (r.ok) for (const x of r.settled ?? []) settledRef.current(prev, r.me, x);
+    const fresh = !!r.me && order.me(n);
+    if (r.me && fresh) setView((seenView.current = r.me));
+    /* 映さなかった答え（別の操作を送っている途中）では、増えた数を言わない。その操作の答えが、同じ増えた分を言う */
+    if (r.ok) for (const x of r.settled ?? []) settledRef.current(fresh ? prev : r.me, r.me, x);
     return r;
   }, [api, order]);
   const reload = useCallback(async () => {

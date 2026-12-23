@@ -61,7 +61,9 @@ const CONTROLS = [
   ["memwait", "mem", "v4/story/Layer4.tsx", 'if (shown?.kind === "memory") memRead(shown.st);', 'if (shown?.kind === "memory") void step(shown.st);'],
   ["yesterday", "day", "next4.ts", ", dayEnd4(v.day)]", "]"],
   ["onceonly", "day", "v4/Isle4.tsx", "}, [view, due, reload]);", "}, [due, reload]);"],
-  ["twobuy", "lost", "lost4.ts", "all.get(keyOf(who, body))?.op ?? fresh()", "fresh()"],
+  ["twobuy", "lost", "lost4.ts", "? x.op : fresh();", "? fresh() : fresh();"],
+  ["hasty", "lost", "lost4.ts", "now - x.done < LANDED_HOLD_MS", "false"],
+  ["plustwo", "lost", "v4/Isle4.tsx", "settledRef.current(fresh ? prev : r.me, r.me, x)", "settledRef.current(prev, r.me, x)"],
   ["noask", "lost", "api4.ts", "const ops = LOST.ask(id);", "const ops: string[] = [];"],
   ["crossed", "lost", "lost4.ts", "const keyOf = (who: string, body: Sent) => `${who} ", "const keyOf = (_who: string, body: Sent) => `u1 "],
   ["ghostfade", "tower", "tower4.css", ".tw4-frame.is-ghost.is-held { animation: none; }", ""],
@@ -262,7 +264,7 @@ async function run(src) {
     {
       const { noticeMs4 } = c.m("noticeMs.js");
       ok("notice", noticeMs4("トマト +1") === 1500, "品を手に入れた知らせが1.5秒でない");
-      ok("notice", noticeMs4("さきほどの操作は、島に届いていませんでした。もう一度押してください。") >= 3000, "届かなかった知らせが、読み終わる前に消える");
+      ok("notice", noticeMs4("さっきの分は、届いていませんでした。もう一度押してください。") >= 3000, "届かなかった知らせが、読み終わる前に消える");
     }
     {
       const l = src["v4/story/Layer4.tsx"];
@@ -325,6 +327,17 @@ async function run(src) {
         const m = await api.me();
         ok("lost", m.settled?.length === 1 && m.settled[0].got?.bought === "m:flour" && m.settled[0].body.key === "m:flour", `済んでいた買い物を、読んだときに確かめない（${JSON.stringify(m.settled)}）`);
         ok("lost", !(await api.me()).settled?.length, "同じことを2度知らせる");
+        /* 済んでいたと分かった直後（知らせを読む前）の押し直しは、2つめを買わない。読み終わったあとの1回は買う */
+        const had = s.coins;
+        const b3 = await api.act(buy);
+        ok("lost", b3.ok && s.coins === had, "知らせと同時に押した「もう一度」で、2つめを買った");
+        const clock = Date.now;
+        await (async () => { s.lose = true; await api.act(buy); s.lose = false; await api.me(); })();
+        Date.now = () => clock() + 5_000;
+        const had2 = s.coins;
+        await api.act(buy);
+        Date.now = clock;
+        ok("lost", s.coins === had2 - 10, "読み終わったあとの、次の1つが買えない");
         /* 本当に届いていなかった: 1度だけ知らせ、番号は控えたまま */
         s.reach = false;
         await api.act(buy);
@@ -346,6 +359,7 @@ async function run(src) {
         await api.act({ type: "cook.start", stove: 0 });
         s.lose = false;
         ok("lost", !(await api.me()).settled?.length, "コンロの操作を控えた（古い答えで、鍋の時計がずれる）");
+        ok("lost", src["v4/Isle4.tsx"].includes("settledRef.current(fresh ? prev : r.me, r.me, x)"), "押し直しと読み出しの両方が、増えた数を言う（1つ買って「+2」）");
       } finally {
         Object.assign(globalThis, was);
       }

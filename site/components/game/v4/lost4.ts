@@ -7,6 +7,7 @@
  * - 届いたか分からない操作は、番号を中身ごと控える。同じ中身の押し直しは、同じ番号で送る（サーバーは1回しか数えない。G-92）
  * - くらしを読むたびに、控えた番号が済んだかを聞く（`GET /me?ops=…` → `landed`）。済んでいれば、ふつうに成功したときの返事を
  *   出す。済んでいなければ「届いていませんでした」を1度だけ言う。遅れて届くことがあるので、番号は少しのあいだ控え続ける
+ * - 済んでいたと分かった直後の押し直しは、まだ知らせを読んでいない人の「もう一度」なので、同じ番号のまま送る
  * - 自分で送り直す操作（コンロ・休む・物語）は控えない。コンロの返事は時刻つきで、あとから古い答えを映すと鍋の時計がずれる
  * - 控えは人ごと。同じページで別の人がログインし直しても、前の人の番号を送らない
  *
@@ -17,17 +18,19 @@
 const OWN = /^(cook|rest|story)\./;
 /** 済んでいないと分かったあとも、番号を控えておく長さ（ミリ秒。途中で止まっていた要求が、あとから届くことがある） */
 export const LOST_KEEP_MS = 120_000;
+/** 済んでいたと分かったあとも、押し直しを同じ操作とみなす長さ（ミリ秒。知らせを読み終わるまで） */
+export const LANDED_HOLD_MS = 2_500;
 /** 1回に聞く番号の数（`functions/src/game/v4/http4.ts` の `ASK_MAX4`） */
 const ASK_MAX = 8;
 
 type Sent = { type: string } & Record<string, unknown>;
-type Lost = { op: string; body: Sent; at: number; told: boolean };
+type Lost = { op: string; body: Sent; at: number; told: boolean; /** 済んでいたと分かった時刻 */ done?: number };
 /** 控えた操作の、分かったこと。`got` があれば済んでいた */
 export type Settled4<B extends Sent = Sent> = { body: B; got: Record<string, unknown> | null };
 
 export type Lost4 = {
   /** 送る番号（控えがあれば同じ番号） */
-  op: (who: string, body: Sent, fresh: () => string) => string;
+  op: (who: string, body: Sent, fresh: () => string, now: number) => string;
   /** 送った結果。`down` なら控える。答えが来たら控えを消す */
   sent: (who: string, body: Sent, op: string, down: boolean, now: number) => void;
   /** くらしを読むときに聞く番号 */
@@ -41,24 +44,29 @@ export function makeLost4(): Lost4 {
   const keyOf = (who: string, body: Sent) => `${who} ${JSON.stringify(body)}`;
   const mine = (who: string) => [...all].filter(([k]) => k.startsWith(`${who} `));
   return {
-    op: (who, body, fresh) => all.get(keyOf(who, body))?.op ?? fresh(),
+    op: (who, body, fresh, now) => {
+      const x = all.get(keyOf(who, body));
+      return x && (x.done === undefined || now - x.done < LANDED_HOLD_MS) ? x.op : fresh();
+    },
     sent: (who, body, op, down, now) => {
       if (OWN.test(body.type)) return;
       if (down) all.set(keyOf(who, body), { op, body, at: now, told: false });
       else all.delete(keyOf(who, body));
     },
-    ask: (who) => mine(who).slice(-ASK_MAX).map(([, x]) => x.op),
+    ask: (who) => mine(who).filter(([, x]) => x.done === undefined).slice(-ASK_MAX).map(([, x]) => x.op),
     heard: (who, asked, landed, now) => {
       const out: Settled4[] = [];
       for (const [k, x] of mine(who)) {
-        if (!asked.includes(x.op)) continue;
+        if (!asked.includes(x.op) || x.done !== undefined) continue;
         const got = landed?.[x.op];
-        if (got) out.push({ body: x.body, got });
-        else if (landed && !x.told) {
+        if (got) {
+          x.done = now;
+          out.push({ body: x.body, got });
+        } else if (landed && !x.told) {
           x.told = true;
           out.push({ body: x.body, got: null });
         }
-        if (got || now - x.at > LOST_KEEP_MS) all.delete(k);
+        if (!got && now - x.at > LOST_KEEP_MS) all.delete(k);
       }
       return out;
     },

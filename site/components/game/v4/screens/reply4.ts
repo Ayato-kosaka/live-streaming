@@ -175,8 +175,8 @@ export function replyOf4(prev: View4 | null, next: View4, got: Record<string, un
 }
 
 /** 返事が消えていた操作が、届いていた・届いていなかった（`lost4.ts`） */
-export const LANDED4 = "さきほどの操作は、島に届いていました。";
-export const MISSED4 = "さきほどの操作は、島に届いていませんでした。もう一度押してください。";
+export const LANDED4 = "さっきの分は、届いていました。";
+export const MISSED4 = "さっきの分は、届いていませんでした。もう一度押してください。";
 
 /** 日が替わったときの1行（デイリー依頼・店の品・広告の回数は、日の切れ目で替わる） */
 export const NEW_DAY4 = "新しい依頼が届いたよ。";

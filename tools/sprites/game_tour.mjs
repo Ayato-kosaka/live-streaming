@@ -1287,7 +1287,7 @@ export async function makeServer(G, state) {
   if (state.seed) await state.seed(db, clock());
   /* 控えの続きから始める回（`SAVE_FROM`）は、書類を控えのとおりに置き直す */
   for (const [path, v] of Object.entries(saved?.docs ?? {})) await db.doc(path).set(v);
-  async function answer(method, path, body) {
+  async function answer(method, path, body, ops = null) {
     const route = G.sv.routeOf(await G.sv.readSwitch4(db), who);
     if (route === "closed" || route === "maintenance") return [route === "closed" ? 403 : 503, { ok: false, why: route }];
     let act = null;
@@ -1298,11 +1298,11 @@ export async function makeServer(G, state) {
     const world = await G.sv.readWorld(db);
     n += 1;
     const seed = (1234567 + n * 2654435761) >>> 0;
-    const out = await G.sv.serve4(db, { uid, who, now: clock(), seed, world, route, act, card: null }, G.parts.REG4);
+    const out = await G.sv.serve4(db, { uid, who, now: clock(), seed, world, route, act, card: null, ...(ops !== null && !act ? { asked: ops.split(",") } : {}) }, G.parts.REG4);
     if (!("me" in out)) return [503, { ok: false, why: out.route }];
     last = out.me;
     if (!out.ok) return [out.why === "bad-request" ? 400 : 200, { ok: false, why: out.why, me: out.me }];
-    return [200, { ok: true, me: out.me, ...(out.got ? { got: out.got } : {}) }];
+    return [200, { ok: true, me: out.me, ...(out.got ? { got: out.got } : {}), ...(out.landed ? { landed: out.landed } : {}) }];
   }
   return {
     stats,
@@ -1330,7 +1330,7 @@ export async function makeServer(G, state) {
           }
           let res;
           try {
-            res = await answer(req.method(), p, body);
+            res = await answer(req.method(), p, body, new URL(req.url()).searchParams.get("ops"));
           } catch (e) {
             res = [500, { ok: false, why: "down" }];
             dbg("口が投げた", String(e).slice(0, 200));
