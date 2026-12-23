@@ -110,7 +110,7 @@ import Menu4, { MenuSignIn4, HOBBY4_NAME, lockLevel4, type Tile4 } from "./Menu4
 import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4 } from "./slot4";
 import type { StoryHostFace4 } from "./story/Layer4";
 import { aimOf, bandStep, isleOrder, storyAsks } from "./story/aim";
-import { closeAfter, dishesUp, eatFull, hudAim, menuAim, nearestGatherAt, needFoods, petLead, potsAt, reachable, shortNow, tripAim, tripLead, veilAim, veilLead, wearStart, withLack } from "./story/now";
+import { closeAfter, eatFull, hudAim, menuAim, nearestGatherAt, needFoods, petLead, reachable, shortNow, tripAim, tripLead, veilAim, veilLead, wearStart, withLack } from "./story/now";
 import { dailyDone, storyOver, todayNext } from "./story/today";
 import { cookOf4, type Cooked4 } from "./screens/place/useStoves4";
 import { holdsOf } from "@/components/wardrobe/model";
@@ -118,7 +118,7 @@ import { hudVars4 } from "./hud4";
 import Hud4 from "./screens/Hud4";
 import { plotArt4 } from "./screens/hobby/hobby4";
 import { SPOT_ACT4, eatAct4, farLine4 } from "./signs4";
-import { askClaim4, DUE4, NO_DUE4, dueAct4, dueCount4, dueLine4, dueNews4, dueTimes4, type Due4, type DueCount4 } from "./due4";
+import { askClaim4, NO_DUE4, dueAct4, dueAgain4, dueCount4, dueLine4, dueNews4, dueTaken4, dueTimes4, sameDue4, type Due4, type DueCount4 } from "./due4";
 import Level4 from "./screens/Level4";
 import Daily4 from "./screens/Daily4";
 import Bag4 from "./screens/Bag4";
@@ -330,6 +330,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const [down, setDown] = useState(false);
   /** 案内鳥の1行（`img` は鳥の代わりに出す姿。一般住宅の住人。VU-56） */
   const [toast, setToast] = useState<{ text: string; img?: string; due?: boolean } | null>(null);
+  /** まだ言っていない受け取り（`due4.ts`）と、いま言っているもの */
+  const [news, setNews] = useState<readonly Due4[]>([]);
+  const saying = useRef<{ ids: readonly Due4[]; at: number }>({ ids: [], at: 0 });
   const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
   /** 送っている途中の操作（`flightOf4` の鍵）。押せなくするのは、その操作のボタンだけ */
   const flights = useRef(new Set<string>());
@@ -384,7 +387,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const follow = useFollow();
   /* 口の欄を受け取った時刻（火にかけた料理のでき上がりは、口の調理の時計とこの時刻から見積もる。`story/now.ts` の `potsAt`） */
   const seenAt = useMemo(() => now4(), [view0]); // eslint-disable-line react-hooks/exhaustive-deps -- 受け取るたびに取り直す
-  /* 島で待っている受け取り（旅の荷物・料理・ショート・市場の売り上げ）の数と、いまの分（下の数え直しが入れる） */
+  /* 島で待っている受け取りの数（`due4.ts` の表の種類ごと）と、いまの分（下の数え直しが入れる） */
   const [due, setDue] = useState<DueCount4>(NO_DUE4);
   const [minute, setMinute] = useState(0);
   const view = useMemo(() => {
@@ -404,6 +407,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
    */
   const say = useCallback((text: string, img?: string) => {
     setToast({ text, img });
+    /* 受け取りの知らせを、読む前に置き換えた。このあと、もう一度言う */
+    const again = dueAgain4(saying.current.ids, performance.now() - saying.current.at);
+    saying.current = { ids: [], at: 0 };
+    if (again.length) setNews((w) => [...again, ...w]);
   }, []);
   /* 消すまでの長さは、**見えてから**数える（描き手を待つあいだに出した知らせが、見える前に消えていた）。字の長い1枚は長めに */
   useEffect(() => {
@@ -1269,35 +1276,31 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /* 着せ替えの手順のあいだは、メニューからでも物語からでも、作った料理を選んだ形で開く（持ち物の「手に持つ」と同じ。VU-32・VU-43） */
   const wearFirst = useMemo(() => wearStart(story, holdsOf(view).map((h) => h.key)), [story, view]);
   /*
-   * **島で待っている受け取り**（旅の荷物・できた料理・仕上がったショート・市場の売り上げ。種類と字は `due4.ts` の1つの表）。
+   * **島で待っている受け取り**（種類・数え方・字は `due4.ts` の1つの表）。
    * 前は届いたことを島の画面で言うところが無く、本番で遊んだ10人中6人に受け取っていない旅が7件残っていた（2026-12-21。
    * 読むだけの道具 `python/admin/game_v4_coop_check.py`）。時刻は口を読み直さなくても過ぎるので、15秒ごとと、その時刻に数え直す。
    * 増えたとき（島に来たときに待っていたものを含む）に、**島に降りきって何も重なっていないときを待って**知らせを1枚出し、
    * 施設の前の決めるボタンを受け取りに替える
    */
   const dueSeen = useRef<DueCount4 | null>(null);
-  /** まだ言っていない受け取り */
-  const [news, setNews] = useState<readonly Due4[]>([]);
   /** この来島で、もう1枚出したか（最初の1枚に「おかえり」を付ける） */
   const greeted = useRef(false);
-  const pots = view0 ? cookOf4(view0)?.row : undefined;
   useEffect(() => {
     const count = () => {
       const now = now4();
-      const next = dueCount4(viewRef.current, dishesUp(pots, seenAt, now), now);
-      setDue((d) => (DUE4.every((x) => d[x.id] === next[x.id]) ? d : next));
+      const next = dueCount4(view0, now);
+      setDue((d) => (sameDue4(d, next) ? d : next));
       setMinute(Math.floor(now / 60_000));
     };
     count();
     /* できあがりは1分ほどなので、その時刻に合わせて数える（15秒おきでは、立ちつくして待つ） */
-    const at = [...potsAt(pots, seenAt).flatMap((t) => (t !== null && t > now4() ? [t] : [])), ...dueTimes4(view0, now4())];
-    const soon = at.filter((t) => t - now4() < 24 * 3600_000).map((t) => window.setTimeout(count, t - now4() + 100));
+    const soon = dueTimes4(view0, now4()).filter((t) => t - now4() < 24 * 3600_000).map((t) => window.setTimeout(count, t - now4() + 100));
     const id = window.setInterval(count, 15_000);
     return () => {
       soon.forEach((t) => window.clearTimeout(t));
       window.clearInterval(id);
     };
-  }, [view0, pots, seenAt]);
+  }, [view0]);
   const openNow = sheet?.kind === "board" ? sheet.id : (sheet?.kind ?? null);
   useEffect(() => {
     if (!view0) return;
@@ -1305,7 +1308,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     dueSeen.current = due;
     setNews((w) => dueNews4(w, was, due, openNow));
     /* 受け取ったら、知らせはすぐ消す（受け取ったあとも「受け取れます」と言い続けない） */
-    if (DUE4.some((d) => (was?.[d.id] ?? 0) > 0 && due[d.id] === 0)) setToast((t) => (t?.due ? null : t));
+    if (dueTaken4(was, due)) {
+      saying.current = { ids: [], at: 0 };
+      setToast((t) => (t?.due ? null : t));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 数が変わったときだけ
   }, [due, !view0]);
   /** 島に降りきって、知らせを隠すものが何も重なっていない（`ui/layer4.ts`） */
@@ -1315,13 +1321,14 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     const text = dueLine4(news, !greeted.current);
     greeted.current = true;
     setNews([]);
+    saying.current = { ids: news, at: performance.now() };
     if (text) setToast({ text, img: "", due: true });
   }, [clear, news, toast]);
   /** 遊び場1つの決めるボタン（字の無い遊び場は null。物語の手順では変えない） */
   const spotAction = (id: string): Action | null => {
     const run = () => doSpot(id);
     const got = dueAct4(id, due);
-    if (got) return { label: got, run: () => (askClaim4(id), run()), tone: "main" };
+    if (got) return { label: got, run: () => (askClaim4(id, due), run()), tone: "main" };
     if (id.startsWith("g:")) {
       const p = view?.gather?.points?.find((q) => `g:${q.id}` === id);
       if (!p) return null;
@@ -1753,7 +1760,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "route":
         return (
           <Guard name="行き方" reset={v}>
-            <Route4 view={v} onClose={closeSheet} onGo={goRoute} />
+            <Route4 view={v} due={due} onClose={closeSheet} onGo={goRoute} />
           </Guard>
         );
       case "wear":

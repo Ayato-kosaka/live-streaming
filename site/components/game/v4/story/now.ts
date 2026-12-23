@@ -843,26 +843,18 @@ export function potsAt(row: PotRow, seen: number): (number | null)[] {
 }
 
 /**
- * できあがった料理（こげていないもの）が、受け取られずにコンロに載っているか。片づけるだけの鍋は「受け取る」と言わない
- * @param row 口のコンロの並び
- * @param seen その並びを受け取った時刻
- * @param now いま
- * @return 載っているか
- */
-export function dishReady(row: PotRow, seen: number, now: number): boolean {
-  return dishesUp((row ?? []).filter((r) => !r.play?.failed), seen, now) > 0;
-}
-
-/**
- * できあがって、まだ受け取っていない料理の数（島の知らせと、台所の前の決めるボタンが読む）
+ * できあがって、まだ受け取っていない料理の数（**こげた鍋は数えない**。片づけるだけの鍋は「受け取る」と言わない）
  * @param row 口のコンロの並び
  * @param seen その並びを受け取った時刻
  * @param now いま
  * @return 数
  */
 export function dishesUp(row: PotRow, seen: number, now: number): number {
-  return potsAt(row, seen).filter((t) => t !== null && t <= now).length;
+  return potsAt((row ?? []).filter((r) => !r.play?.failed), seen).filter((t) => t !== null && t <= now).length;
 }
+
+/** こげて、片づけるだけの鍋の数 */
+export const burntPots = (row: PotRow): number => (row ?? []).filter((r) => r.play?.failed).length;
 
 /** 口の欄のうち、ここが読む所（`api4.ts` の `View4`。読み込みの順でどれが無くてもよい） */
 export type LackView = Omit<SellIn4, "cook"> & {
@@ -943,7 +935,7 @@ function lackOf(st: StepNow, v: LackView, now: number, seen: number, done: reado
          空いたコンロがあれば次の1品を作りに行ける */
       const row = v.cook?.row ?? [];
       /* できた料理が待っている: 「料理を作る」と言わず、受け取りを言う（知らせを見逃した人が、もう1品作るのだと読んだ） */
-      if (dishReady(row, seen, now)) return { step: "k77:lack:dish", why: "" };
+      if (dishesUp(row, seen, now)) return { step: "k77:lack:dish", why: "" };
       const pots = potsAt(row, seen);
       if (!pots.length || pots.some((t) => t === null || t <= now)) return null;
       if (st.step !== "k77:cook" && row.some((r) => !r.play)) return null;

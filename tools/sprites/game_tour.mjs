@@ -2929,16 +2929,16 @@ export function dailyAim(me, task, spots, where) {
   return DAILY_AT[task.type] ? { type: task.type, at: DAILY_AT[task.type] } : null;
 }
 
-/** デイリーで歩いた先の決めるボタン（施設の字は `site/components/game/v4/signs4.ts` の `SPOT_ACT4`・`TRIP_HOME_ACT4`・`eatAct4`。
+/** デイリーで歩いた先の決めるボタン（施設の字は `site/components/game/v4/signs4.ts` の `SPOT_ACT4`・`eatAct4` と、`due4.ts` の `DUE4` の `act`。
     飲食店は「店に入る」と、通りの街の名前の付く「ティラナの店に入る」のどちらも。「売店に入る」は通さない） */
 const DAILY_ACT = {
   gather: /を(拾う|揺する|掘る)$/,
-  cook: /^宿の台所(で料理する|で、料理を受け取る)$/,
+  cook: /^宿の台所(で料理する|で、料理を受け取る|で、鍋を片づける)$/,
   trip: /^乗り場(から旅に出る|で、荷物を受け取る)$/,
   dine: /^(?:.+の)?店に入る$/,
   photo: /^展望の塔にのぼる$/,
-  edit: /^ショート編集所に入る$/,
-  pet: /^ペットの家に入る$/,
+  edit: /^ショート編集所(に入る|で、動画を受け取る)$/,
+  pet: /^ペットの家(に入る|で、ご飯をあげる)$/,
 };
 
 /**

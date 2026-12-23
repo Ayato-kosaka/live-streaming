@@ -736,6 +736,7 @@ function check(m, text) {
     ok("wait", led(cook, at([pot({ failed: true, done: true })])) === "c3:k77:cook", "こげた鍋だけなのに「できた料理を受け取る」と言う");
     ok("wait", led(cook, at([pot({ next: { i: 1, at: 30_000 } })])) === "c3:k77:cook", "鍋の合図が残っているのに、台所から離す（合図の手前で鍋が待ち、できあがらない）");
     ok("wait", led(many, at([pot({}), { play: null }])) === "c4:k77:n:cook:40", "空いたコンロがあるのに、次の1品へ案内しない");
+    ok("wait", m.dishesUp([pot({ failed: true, done: true })], T, T) === 0 && m.burntPots([pot({ failed: true, done: true }), pot({ done: true })]) === 1, "こげた鍋を、できあがった料理に数える");
     ok("wait", m.dishesUp([pot({}), pot({ done: true })], T, T) === 1 && m.dishesUp([pot({}), pot({ done: true })], T, T + 40_000) === 2, "できあがった料理の数が合わない");
     const edit = storyAt("c5g", "k77:receiveEdit", ["c1", "c2", "c3", "c4"]);
     const room = (o) => ({ edit: { media: [], busy: [{ endsAt: T + 5 * MIN }], done: { n: 0 }, ...o } });
@@ -743,7 +744,7 @@ function check(m, text) {
     const kc = stripComments(text["Kitchen4.tsx"]);
     ok("wait", kc.includes("pots.length && (!empty || !canStart)") && kc.includes("pots.some((f) => f.calls)") && kc.includes("できたら知らせるよ。島で待っていてね"), "台所が、火にかけているあいだ「島に戻る」を出さない（合図が残っているときの言い分けが無い）");
     const isle = stripComments(text["Isle4.tsx"]);
-    ok("wait", isle.includes("const text = dueLine4(news, !greeted.current);") && isle.includes("dueCount4(viewRef.current, dishesUp(pots, seenAt, now), now)") && isle.includes('const got = dueAct4(id, due);\n    if (got) return { label: got, run: () => (askClaim4(id), run()), tone: "main" };'), "料理ができたことを、島で知らせない");
+    ok("wait", isle.includes("const text = dueLine4(news, !greeted.current);") && isle.includes("dueCount4(view0, now)") && isle.includes('const got = dueAct4(id, due);\n    if (got) return { label: got, run: () => (askClaim4(id, due), run()), tone: "main" };'), "料理ができたことを、島で知らせない");
   }
   return bad;
 }

@@ -59,9 +59,9 @@ const FOLLOW = "v4/story/follow.ts";
 const HINT = "v4/story/hint.ts";
 const NOWTS = "v4/story/now.ts";
 const SCRIPT = "v4/story/script.ts";
-const SIGNS = "v4/signs4.ts";
+const DUE = "v4/due4.ts";
 const HOST4 = "v4/host4.ts";
-const TS_FILES = [AIM, FOLLOW, HINT, NOWTS, SCRIPT, SIGNS, HOST4];
+const TS_FILES = [AIM, FOLLOW, HINT, NOWTS, SCRIPT, DUE, HOST4];
 const TS_SRC = Object.fromEntries(TS_FILES.map((f) => [f, readFileSync(join(GAME, f), "utf8")]));
 
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
@@ -116,9 +116,9 @@ const CONTROLS = [
   ["landmark-veil", "landmark", "Isle4.tsx", 'if (vl?.kind === "veil" && Math.hypot(pos.x - vl.at[0], (pos.y - vl.at[1]) * 1.4) < VEIL_NEAR) return `plot:${vl.id}`;', ""],
   ["landmark-aim", "landmark", "Layer4.tsx", "          : lmWait\n            ? null\n            : veil", "          : veil"],
   /* 届く時刻を過ぎた旅を数えない・乗り場の前のボタンが替わらない・知らせを出さない */
-  ["home-time", "home", SIGNS, "x.ready || x.endsAt <= now", "x.ready"],
-  ["home-act", "home", "Isle4.tsx", 'if (got) return { label: got, run: () => (askClaim4(id), run()), tone: "main" };', ""],
-  ["home-twice", "home", "Isle4.tsx", "(askClaim4(id), run())", "run()"],
+  ["home-time", "home", DUE, "x.ready || x.endsAt <= now", "x.ready"],
+  ["home-act", "home", "Isle4.tsx", 'if (got) return { label: got, run: () => (askClaim4(id, due), run()), tone: "main" };', ""],
+  ["home-twice", "home", "Isle4.tsx", "(askClaim4(id, due), run())", "run()"],
   ["home-tell", "home", "Isle4.tsx", "const text = dueLine4(news, !greeted.current);", "const text = null;"],
 ];
 
@@ -187,7 +187,7 @@ async function build(ctl) {
   const key = tsCtl ? tsCtl[0] : "clean";
   if (built.has(key)) return built.get(key);
   const js = (f) => import(pathToFileURL(join(GAME, f)).href + (tsCtl ? `?ctl=${key}` : ""));
-  const m = { ...(await js(SCRIPT)), ...(await js(AIM)), ...(await js(NOWTS)), ...(await js(FOLLOW)), ...(await js(HINT)), ...(await js("v4/story/items.ts")), ...(await js(SIGNS)), ...(await js(HOST4)) };
+  const m = { ...(await js(SCRIPT)), ...(await js(AIM)), ...(await js(NOWTS)), ...(await js(FOLLOW)), ...(await js(HINT)), ...(await js("v4/story/items.ts")), ...(await js(DUE)), ...(await js(HOST4)) };
   built.set(key, m);
   return m;
 }
@@ -397,9 +397,9 @@ function check(m, text) {
   {
     const i = stripComments(text["Isle4.tsx"]);
     const trips = [{ ready: false, endsAt: NOW - 1 }, { ready: true, endsAt: NOW + 60_000 }, { ready: false, endsAt: NOW + 60_000 }];
-    ok("home", m.tripsHome4(trips, NOW) === 2, `届いた旅の荷物を ${m.tripsHome4(trips, NOW)} と数える（届く時刻を過ぎた旅と ready の旅の2つのはず）`);
-    ok("home", /受け取/.test(m.TRIP_HOME_ACT4) && /乗り場/.test(m.TRIP_HOME_ACT4) && /荷物が届/.test(m.TRIP_HOME_LINE4) && /乗り場で受け取れます/.test(m.TRIP_HOME_LINE4), "届いた荷物の字が、どこで何をするかを言わない");
-    ok("home", i.includes('const got = dueAct4(id, due);\n    if (got) return { label: got, run: () => (askClaim4(id), run()), tone: "main" };'), "届いた荷物があっても、乗り場の前のボタンが「旅に出る」のまま");
+    ok("home", m.dueCount4({ travel: { trips } }, NOW).trip === 2, `届いた旅の荷物を ${m.dueCount4({ travel: { trips } }, NOW).trip} と数える（届く時刻を過ぎた旅と ready の旅の2つのはず）`);
+    ok("home", /受け取/.test(m.DUE4.trip.act) && /乗り場/.test(m.DUE4.trip.act) && /荷物が届/.test(m.DUE4.trip.line) && /乗り場で受け取れます/.test(m.DUE4.trip.line), "届いた荷物の字が、どこで何をするかを言わない");
+    ok("home", i.includes('const got = dueAct4(id, due);\n    if (got) return { label: got, run: () => (askClaim4(id, due), run()), tone: "main" };'), "届いた荷物があっても、乗り場の前のボタンが「旅に出る」のまま");
     ok("home", i.includes("const text = dueLine4(news, !greeted.current);"), "荷物が届いても、島で知らせない");
   }
   return bad;
