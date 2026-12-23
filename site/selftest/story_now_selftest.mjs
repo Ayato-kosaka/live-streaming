@@ -147,7 +147,7 @@ const CONTROLS = [
   /* 食べる手順で満タンを見ない（持ち物の「食べる」が押せず止まる） */
   ["bag-full", "bag", NOW, "return boardStepOf(story)?.board === \"bag\" && !!stamina && stamina.v >= stamina.max;", "return false;"],
   /* 満タンでも、物語の層が決めるボタンで持ち物を開く */
-  ["bag-full-unwired", "bag", "Layer4.tsx", "board === null && !full) {", "board === null) {"],
+  ["bag-full-unwired", "bag", "Layer4.tsx", "may.story && !full) {", "may.story) {"],
   /* 次が思い出の場面でも板を閉じない（旅に出た直後の場面が乗り場の板の裏に隠れる） */
   ["close-memory", "close", NOW, '  if (kindOf(b.step) === "memory") return true;\n', ""],
   /* 板の部品の送り口（料理・旅の受け取り）が、板を閉じる判断を通さない */
@@ -448,7 +448,7 @@ function check(m, text) {
     const lay = stripComments(text["Layer4.tsx"]);
     ok(
       "bag",
-      g.includes("eatFull(view.story ?? null, st)") && lay.includes("board === null && !full) {") && stripComments(text["Isle4.tsx"]).includes("hudAim(story, eatFull(story, view?.stamina))"),
+      g.includes("eatFull(view.story ?? null, st)") && lay.includes("may.story && !full) {") && stripComments(text["Isle4.tsx"]).includes("hudAim(story, eatFull(story, view?.stamina))"),
       "満タンのあいだも、決めるボタンが持ち物を開く・持ち物に印が付く・持ち物の板に一言が無い",
     );
     const keys = ["o:diner-1:1", "d:assassins-pasta", "d:raisin-walnut-bread"];

@@ -16,8 +16,8 @@
  *  2. plots   Ver.4 の島には、建った名所と、いま建てている1つだけを描く。描き手（`scene.ts`）は `v4` を渡されたら
  *             置かれていない予定地を何も描かず（工事まえの置き物も区画も無い）、その足元を歩ける所に戻す。
  *             島の画面は置く予定地を「建った・見た日の順の頭の建設中1つ」に絞る
- *  3. gain    島民レベル・習熟度の祝いは、会話・全画面のあいだ待たせる（`ui/notice.tsx` の `hold`。島の画面が HUD を
- *             消す条件で立てる）
+ *  3. gain    島民レベル・習熟度の祝いは、会話・全画面のあいだ待たせる（`ui/notice.tsx` が `ui/layer4.ts` の `gain` を読む）。HUD も
+ *             同じ表の `hud` で消す
  *  4. folk    住人は、主人公と島に立つ NPC から空けた所だけを行き先に選び、家も降り立つ点から空ける
  *  5. far     全景（引き。枠の `data-view` が near でない）では HUD（右上のメニューのボタン）を出さず、右上の角は枠の
  *             「ほかの島」（`.gi-atlas`。/island へ）にする（G-129・記録 #362）。前は HUD を全景でも描き、道具の層（z 7）の
@@ -81,8 +81,8 @@ const BREAKS = [
   ["kit", "plots", "scene", "const bare = !here && bareYet;", "const bare = false;"],
   ["foot", "plots", "scene", "if (freeFoot(id, bare)) gridDirty = true;", ""],
   ["three", "plots", "shape", "|| p.id === building]))", "|| isPlaced(isle, p.id)]))"],
-  ["gain", "gain", "notice", "const quiet = held || front.reading;", "const quiet = false;"],
-  ["nohold", "gain", "isle", "useEffect(() => holdGain(hudHidden), [hudHidden, holdGain]);", ""],
+  ["gain", "gain", "notice", "const quiet = !may.gain;", "const quiet = false;"],
+  ["nohud", "gain", "isle", "hidden={!may.hud}", "hidden={false}"],
   ["walk", "folk", "scene", "const ok = (free || roomy(nx, ny, me.x, me.y)) && ", "const ok = true && "],
   ["home", "folk", "scene", "if (roomy(x, y, def.spawn.x, def.spawn.y)) return { x, y };", "return { x, y };"],
   ["farhud", "far", "css", '.gi-frame[data-v4]:not([data-view="near"]) .h4 {', '.gi-frame[data-v4][data-talk] .h4 {'],
@@ -156,10 +156,9 @@ function check(src, hud) {
 
   out.gain = (() => {
     const n = bare(src.notice);
-    if (!n.includes("const [held, hold] = useState(false);")) return "知らせの部品に、祝いを待たせる口が無い";
-    if (!n.includes("const quiet = held || front.reading;") || !n.includes("const gain = quiet ? undefined : gains[0];")) return "待たせているあいだも祝いを出す";
-    if (!n.includes("return { push, celebrate, hold, node };")) return "知らせの部品が hold を返さない";
-    if (!isle.includes("useEffect(() => holdGain(hudHidden), [hudHidden, holdGain]);")) return "島の画面が、会話・全画面のあいだ祝いを待たせない";
+    if (!n.includes("const { may, board: front } = useStage4();")) return "知らせの部品が、前に出ている層を読んでいない";
+    if (!n.includes("const quiet = !may.gain;") || !n.includes("const gain = quiet ? undefined : gains[0];")) return "待たせているあいだも祝いを出す";
+    if (!isle.includes("hidden={!may.hud}")) return "島の画面が、会話・全画面のあいだも HUD を出す";
     return true;
   })();
 

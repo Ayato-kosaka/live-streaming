@@ -13,7 +13,7 @@
 .gi-play {
   position: absolute;
   inset: 0;
-  z-index: 7;
+  z-index: var(--z4i-play);
   pointer-events: none;
   color: var(--ink);
   font-family: var(--font-body);
@@ -205,14 +205,14 @@
 .gm-scrim {
   position: absolute;
   inset: 0;
-  z-index: 8;
+  z-index: var(--z4i-scrim);
   /* 島を後ろへ下げる（0.12 では表紙の看板と主役を取り合った。r4）。板の幕（`.g-scrim`）と同じ濃さ */
   background: rgba(44, 34, 14, 0.26);
   -webkit-tap-highlight-color: transparent;
 }
 .gm-panel {
   position: absolute;
-  z-index: 9;
+  z-index: var(--z4i-panel);
   top: calc(96px + env(safe-area-inset-top));
   right: calc(8px + env(safe-area-inset-right));
   width: min(calc(100% - 16px), 320px);
@@ -352,10 +352,8 @@
 @media (min-width: 640px) {
   .gm-toast { top: calc(78px + env(safe-area-inset-top)); right: calc(92px + env(safe-area-inset-right)); }
 }
-/* Ver.4 の島は、上に物語の帯とスタミナの段があるので、その下のまん中（帯の裏に回って数字が読めなかった。記録 #425） */
-.gi-frame[data-v4] .gm-toast { z-index: 5; top: calc(174px + env(safe-area-inset-top)); right: 0; left: 0; display: flex; justify-content: center; }
-.gi-frame[data-v4] .gm-toast:empty { display: none; }
-@media (min-width: 640px) { .gi-frame[data-v4] .gm-toast { top: calc(96px + env(safe-area-inset-top)); } }
+/* Ver.4 の島は、画面の上の1行の置き場に積む（`v4/ui/line4.tsx`） */
+.gm-toast.p4-toast { position: static; }
 
 /* ---------------------------------------------------------------- 住人と話す板（近景だけ。interaction.md 4.4） */
 
@@ -370,7 +368,7 @@
 }
 .gt {
   position: absolute;
-  z-index: 2;
+  z-index: var(--z4p-talk);
   left: calc(12px + env(safe-area-inset-left));
   right: calc(12px + env(safe-area-inset-right));
   bottom: calc(16px + env(safe-area-inset-bottom));
@@ -520,7 +518,7 @@
 .play-sheets {
   position: fixed;
   inset: 0;
-  z-index: 2147483000;
+  z-index: var(--z4-board);
   color: var(--ink);
   font-family: var(--font-body);
   -webkit-tap-highlight-color: transparent;
@@ -528,13 +526,13 @@
 .g-scrim {
   position: absolute;
   inset: 0;
-  z-index: 10;
+  z-index: var(--in4-1);
   background: rgba(44, 34, 14, 0.28);
   touch-action: none;
 }
 .g-sheet {
   position: absolute;
-  z-index: 11;
+  z-index: var(--in4-2);
   left: 0;
   right: 0;
   bottom: 0;
@@ -1030,13 +1028,13 @@ button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 
  * ペット屋の確かめの板（`PetShopSheet.tsx`・`petAsk.ts`。レビュー r6 requests 高）。パネルの紙の上に重ね、
  * 紙の中を巻いても動かない（包む `.g-sheet` に合わせる）。絵・名前・値段・「手放せない」の1行と、はい／やめておく
  */
-.g-ask-scrim { position: absolute; inset: 0; z-index: 20; border-radius: 23px 23px 0 0; background: rgba(44, 34, 14, 0.32); }
+.g-ask-scrim { position: absolute; inset: 0; z-index: var(--in4-3); border-radius: 23px 23px 0 0; background: rgba(44, 34, 14, 0.32); }
 @media (min-width: 720px) {
   .g-ask-scrim { border-radius: 23px; }
 }
 .g-ask {
   position: absolute;
-  z-index: 21;
+  z-index: var(--in4-4);
   left: 50%;
   top: 50%;
   display: flex;
@@ -1236,7 +1234,7 @@ button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 
 .gh-route-go:active { transform: translateY(2px); box-shadow: none; }
 
 /* レベルが上がった1枚（G-108） */
-.gh-up-layer { z-index: 2147483001; }
+.gh-up-layer { z-index: var(--z4-got); }
 .gh-up-scrim { position: fixed; border-radius: 0; }
 .gh-up { position: fixed; width: min(340px, calc(100% - 32px)); max-height: calc(100% - 48px); overflow-y: auto; }
 .gh-up-tag { padding: 2px 12px; border-radius: 999px; background: #fff0b8; color: var(--frame-deep); font-size: 13px; font-weight: 900; }

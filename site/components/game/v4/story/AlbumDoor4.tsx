@@ -39,7 +39,7 @@ export default function AlbumDoor4(props: Props) {
   }, [off, load]);
   if (Book) return <Book {...props} />;
   return (
-    <WorldPanel4 title="アルバム" onClose={props.onClose} id="album" tall>
+    <WorldPanel4 title="アルバム" onClose={props.onClose} id="album" tall but={{ tip: true }}>
       <div className="st4-al-wait" role="status">
         <p>{off ? "電波が弱いようです。つながったら開きます" : "アルバムを開いています…"}</p>
         {off ? (

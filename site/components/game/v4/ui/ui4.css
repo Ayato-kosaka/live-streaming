@@ -23,7 +23,6 @@
   --u4-done-ink: var(--marker-ink, #3f5200);
   /* 板の厚み（1種類） */
   --u4-thick: 0 3px 0 rgba(91, 63, 21, 0.28);
-  --u4-z: 2147483000;
 }
 
 /* 島の上の字と板は、語のつなぎ目で折る（できるブラウザだけ。名前の切れ目 `WORDS4` と会話の `Ph4` は、できないブラウザのための下支え） */
@@ -170,12 +169,12 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 .u4-scrim {
   position: fixed;
   inset: 0;
-  z-index: var(--u4-z);
+  z-index: var(--z4-board);
   background: rgba(12, 40, 52, 0.42);
 }
 .u4-panel {
   position: fixed;
-  z-index: var(--u4-z);
+  z-index: var(--z4-board);
   left: 0;
   right: 0;
   bottom: 0;
@@ -249,7 +248,7 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 .u4-full {
   position: fixed;
   inset: 0;
-  z-index: var(--u4-z);
+  z-index: var(--z4-board);
   display: flex;
   flex-direction: column;
   background: var(--u4-ground);
@@ -359,26 +358,23 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 
 /* ================================================================ 知らせ・短い祝い・増えたもののカード（`notice.tsx`） */
 
-/* 知らせの置き場（3枚まで重なる）。島の上は画面の下の中央、板を開いているあいだは上の端（押すボタン・選んだ品の名前と数にかからない） */
+/* 島の上の知らせの置き場（画面の下の中央。主人公の足元より下に、横に並べて1段）。板を開いているあいだは `line4.css` */
 .u4-notices {
   position: fixed;
-  z-index: calc(var(--u4-z) + 5);
+  z-index: var(--z4-line);
   left: 0;
   right: 0;
   bottom: calc(var(--h4-notice-bottom, 196px) + env(safe-area-inset-bottom));
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  justify-content: center;
+  align-items: flex-end;
   gap: 6px;
+  padding: 0 8px;
   pointer-events: none;
 }
-/* 島の上は横に並べて1段（主人公の足元より下） */
-.u4-notices[data-at="isle"] { flex-direction: row; justify-content: center; align-items: flex-end; gap: 6px; padding: 0 8px; }
-.u4-notices[data-at="isle"] > .u4-notice { min-height: 44px; padding-top: 3px; padding-bottom: 3px; font-size: 15px; }
-.u4-notices[data-at="isle"] > .u4-notice > img { width: 34px; height: 34px; }
-.u4-notices[data-at="isle"]:has(> .u4-notice ~ .u4-notice) > .u4-notice { padding-right: 12px; gap: 6px; }
-.u4-notices[data-at="full"] { top: calc(66px + env(safe-area-inset-top)); bottom: auto; gap: 4px; }
-.u4-notices[data-at="world"] { top: calc(10px + env(safe-area-inset-top)); bottom: auto; gap: 4px; }
+.u4-notices > .u4-notice { min-height: 44px; padding-top: 3px; padding-bottom: 3px; font-size: 15px; }
+.u4-notices > .u4-notice > img { width: 34px; height: 34px; }
+.u4-notices:has(> .u4-notice ~ .u4-notice) > .u4-notice { padding-right: 12px; gap: 6px; }
 .u4-notice {
   position: relative;
   display: flex;
@@ -398,8 +394,7 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
   box-shadow: var(--u4-thick), 0 6px 16px rgba(12, 40, 52, 0.22);
   animation: u4-pop 0.18s ease-out;
 }
-.u4-notices[data-at="full"] > .u4-notice,
-.u4-notices[data-at="world"] > .u4-notice { min-height: 46px; padding: 4px 18px 4px 8px; font-size: 16px; }
+.l4-in > .u4-notice { min-height: 46px; padding: 4px 18px 4px 8px; font-size: 16px; }
 .u4-notice:not(:has(> img)) { padding-left: 20px; padding-right: 20px; }
 .u4-notice > img { flex: none; width: 40px; height: 40px; border-radius: 10px; object-fit: contain; }
 .u4-notice > span { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; text-wrap: pretty; white-space: pre-line; }
@@ -420,7 +415,7 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 /* 品のイラストが持ち物のボタンへ飛ぶ */
 .u4-fly {
   position: fixed;
-  z-index: calc(var(--u4-z) + 6);
+  z-index: var(--in4-1);
   left: 50%;
   bottom: calc(var(--h4-notice-bottom, 196px) + 6px);
   width: 40px;
@@ -439,7 +434,7 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 .u4-cele {
   position: fixed;
   inset: 0;
-  z-index: calc(var(--u4-z) + 20);
+  z-index: var(--z4-gain);
   display: grid;
   place-items: center;
   background: radial-gradient(circle at 50% 45%, rgba(255, 207, 77, 0.95), rgba(255, 207, 77, 0.55) 45%, rgba(12, 40, 52, 0.5) 75%);
@@ -469,7 +464,7 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 .u4-gain-scrim {
   position: fixed;
   inset: 0;
-  z-index: calc(var(--u4-z) + 9);
+  z-index: var(--z4-gain);
   background: rgba(12, 40, 52, 0.58);
   animation: u4-dim 0.2s ease-out;
 }
@@ -477,7 +472,7 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 /* 題・一覧・「とじる」の3段。送るのは一覧だけで、題と「とじる」はいつも見える（8行の札ごと送っていて、題が上のふちに張り付いた） */
 .u4-gain {
   position: fixed;
-  z-index: calc(var(--u4-z) + 10);
+  z-index: var(--z4-gain);
   left: 50%;
   top: 50%;
   display: flex;
@@ -561,3 +556,34 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 .st4-talk,
 .st4-tip,
 .st4-memwrap { word-break: auto-phrase; line-break: strict; overflow-wrap: anywhere; text-wrap: pretty; }
+
+/* ================================================================ 板の中から開く1枚の札（`gotcard4.tsx`） */
+
+/* 開いた箱そのものに焦点が入ったとき（`modal4.tsx`）は縁を出さない。縁を出すのは、中の押せるもの */
+:has(> [data-modal4]):focus { outline: none; }
+.st4-got-scrim { position: fixed; inset: 0; z-index: var(--z4-got); background: rgba(12, 40, 52, 0.42); }
+.st4-got {
+  position: fixed;
+  z-index: var(--z4-got);
+  left: 50%;
+  top: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(352px, calc(100vw - 32px));
+  max-height: calc((100svh - 48px) / var(--u4-big, 1));
+  overflow-y: auto;
+  padding: 20px 18px 16px;
+  border-radius: 22px;
+  background: var(--u4-ground);
+  color: var(--u4-ink);
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(12, 40, 52, 0.35);
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  animation: st4-got-in 0.24s cubic-bezier(0.2, 0.9, 0.25, 1.08);
+}
+@keyframes st4-got-in { from { opacity: 0; transform: translate(-50%, -46%) scale(0.94); } }
+/* 大きい画面は、下の全画面の中身（`.u4-full` の `--u4-big`）と同じだけ大きくする */
+@media (min-width: 1600px) and (min-height: 840px) { .st4-got { --u4-big: 1.3; zoom: var(--u4-big); } }
+@media (min-width: 2200px) and (min-height: 1200px) { .st4-got { --u4-big: 1.6; } }

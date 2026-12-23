@@ -19,7 +19,7 @@
  * - 名前は台本の表 `TIPS` に在るものだけ（口の閉じた表と同じ。`site/selftest/story_tips_selftest.mjs` が突き合わせる）
  * - 着せ替えは、開いた直後の答えでも出す（板を開いたことは前の答えと比べなくても分かる）。キャラクターを持たない人・
  *   古い答え（`card` が欠ける）には出さない（アラートに出る姿が無い）
- * - **全画面（島民レベル・デイリー依頼・趣味・施設）を開いているあいだは出さない**（`tipShowsOver`）。1行は画面の上の
+ * - **全画面（島民レベル・デイリー依頼・趣味・施設）を開いているあいだは出さない**（`ui/layer4.ts` の `tip`）。1行は画面の上の
  *   まん中に出るので、全画面の見出しに重なる（2026-12-14 の所見: ペットのおなかの1行が8秒、島民レベルの見出しを隠した）。
  *   起きた1行は並べたまま待ち、全画面を閉じてから出す。世界を残す板（持ち物・着せ替え・行き方。VU-5）の上には出す
  *
@@ -105,23 +105,6 @@ export function tipsBetween(prev: TipView | null, next: TipView | null): string[
 }
 
 /** 着せ替えの板（島の画面の `Board4`。図鑑は同じ板でも `"book"`） */
-/**
- * 世界を残す板（VU-5。開いていても島が見えていて、1行を重ねてよい板）。島の画面（`Isle4.tsx`）の `WORLD4` と同じ並び
- * （`site/selftest/story_tips_selftest.mjs` の full の足が突き合わせる）。ほかの板は全画面で、1行を出さない
- */
-export const WORLD_BOARDS4: readonly string[] = ["bag", "route", "wear", "album"];
-
-/**
- * **いま開いている板の上に、1行を出してよいか。** 板が開いていない・世界を残す板（着せ替えを除く）なら true、全画面と
- * 着せ替えなら false（着せ替えは品の棚と姿が画面の上まで来て、案内鳥の吹き出しが重なる。開いているあいだに起きた1行は
- * 閉じてから出す）。
- * @param board 島の画面の開いている板（開いていなければ null）
- * @return 出してよいか
- */
-export function tipShowsOver(board: string | null): boolean {
-  return board === null || (board !== WEAR_BOARD && WORLD_BOARDS4.includes(board));
-}
-
 const WEAR_BOARD = "wear";
 /** 着せ替えを開いたときの1行の名前 */
 const WEAR_OPEN = "wearOpen";

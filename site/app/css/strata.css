@@ -1,0 +1,38 @@
+/*
+ * 重なりの段（自動生成。手で直さない）。元は `components/game/v4/ui/strata4.ts`
+ *     node site/selftest/gamev4_strata_selftest.mjs --write
+ */
+:root {
+  --z4-isle: 2147482000;
+  --z4-arrive: 2147482100;
+  --z4-board: 2147482200;
+  --z4-moment: 2147482300;
+  --z4-got: 2147482400;
+  --z4-gain: 2147482500;
+  --z4-line: 2147482600;
+  --z4-depart: 2147482700;
+  --z4-safe: 2147482800;
+  --z4i-world: 0;
+  --z4i-surface: 1;
+  --z4i-doors: 2;
+  --z4i-sign: 3;
+  --z4i-tool: 4;
+  --z4i-play: 7;
+  --z4i-scrim: 8;
+  --z4i-panel: 9;
+  --z4p-talk: 2;
+  --z4p-story: 3;
+  --z4p-hud: 4;
+  --z4p-line: 5;
+  --in4-under: -1;
+  --in4-0: 0;
+  --in4-1: 1;
+  --in4-2: 2;
+  --in4-3: 3;
+  --in4-4: 4;
+  --in4-5: 5;
+  --in4-6: 6;
+  --in4-7: 7;
+  --in4-8: 8;
+  --in4-9: 9;
+}

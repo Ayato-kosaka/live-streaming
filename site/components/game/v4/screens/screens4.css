@@ -194,7 +194,7 @@
 
 /* ---------------------------------------------------------------- HUD（`screens/Hud4.tsx`。置き場は `hud4.ts`） */
 
-.h4 { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.h4 { position: absolute; inset: 0; z-index: var(--z4p-hud); pointer-events: none; }
 .h4[hidden] { display: none; }
 .h4-btn {
   position: absolute;
@@ -375,7 +375,7 @@
 .lv5-now {
   position: sticky;
   bottom: -20px;
-  z-index: 2;
+  z-index: var(--in4-2);
   display: flex;
   justify-content: center;
   margin: auto -16px -20px;

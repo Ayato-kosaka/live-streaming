@@ -19,7 +19,7 @@
  *   `story/now.ts` の `menuAim`）
  * - アイコンは `site/public/game/ui/menu4/<鍵>.webp`（地の色＋手にする物。`screens/table4.ts`）
  * - 赤い点は「新しく開いた趣味をまだ開いていない」だけ（VU-15。`fresh4.ts`）。色だけに頼らず、読み上げにも出す
- * - 閉じ方: 幕・とじる・Esc・戻る・焦点が外へ出た・項目を押した。閉じたら焦点を HUD のメニューのボタンへ返す
+ * - 閉じ方: 幕・とじる・Esc・戻る・項目を押した。閉じたら焦点を HUD のメニューのボタンへ返す
  * - ログインしていない人には、頭のすぐ下にログインの入口を1つだけ出す（オーナー 2026-12-18「メニューを開くとログインが表示されて
  *   たら嬉しい」）。字・押したときの流れ・押す前の一言は島のほかのログインと同じもの（`lib/auth.tsx` の `signIn`・
  *   `components/live/SignIn.tsx` の `SignInWarn`。同じ意味の字を2か所に書かない。standards 33.1）
@@ -37,7 +37,6 @@ import { holdBack } from "../backStack";
 import type { Hobby4, View4 } from "./api4";
 import { HOBBY_NAME4, HOBBY_ORDER4, ICON_GROUND4, iconSrc4, type Icon4 } from "./screens/table4";
 import type { MenuAim } from "./story/now";
-import { useBoard4 } from "./ui/layer4";
 import { LockMark4 } from "./ui/state";
 import { Modal4 } from "./ui/modal4";
 import "./ui/ui4.css";
@@ -118,10 +117,8 @@ export default function Menu4({
   signedOut?: boolean;
 }) {
   const first = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLElement>(null);
   const live = useRef({ open, setOpen, watch });
   live.current = { open, setOpen, watch };
-  useBoard4(open ? "world" : null);
   const close = useCallback((refocus: boolean) => {
     live.current.setOpen(false);
     if (refocus) live.current.watch?.focus({ preventScroll: true });
@@ -144,16 +141,9 @@ export default function Menu4({
       e.preventDefault();
       close(true);
     };
-    const root = panel.current;
-    const out = (e: Event) => {
-      const to = (e as FocusEvent).relatedTarget as Node | null;
-      if (to && root && !root.contains(to) && to !== w) live.current.setOpen(false);
-    };
     window.addEventListener("keydown", key);
-    root?.addEventListener("focusout", out);
     return () => {
       window.removeEventListener("keydown", key);
-      root?.removeEventListener("focusout", out);
       release();
     };
   }, [open, close]);
@@ -198,8 +188,8 @@ export default function Menu4({
   return createPortal(
     <>
       <div className="u4-scrim" onClick={() => close(false)} aria-hidden="true" />
-      <section id="gm-panel" ref={panel} className="u4-panel m4" role="dialog" aria-modal="true" aria-label={UI.menu}>
-        <Modal4 />
+      <section id="gm-panel" className="u4-panel m4" role="dialog" aria-modal="true" aria-label={UI.menu}>
+        <Modal4 kind="menu" />
         <header className="m4-head">
           <span className="m4-me">
             <img

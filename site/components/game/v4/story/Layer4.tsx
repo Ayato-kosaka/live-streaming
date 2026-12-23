@@ -22,7 +22,7 @@
  *   開いた・中身が替わったら、板の金のボタン（送る・閉じる。無ければ板そのもの）にフォーカスを移すので、Enter・Space
  *   でも送れる。フォーカスが板の外に出ていても、Enter・Space は板の金のボタンを押す。Esc は板を閉じる（思い出の場面は
  *   読み飛ばし＝送る）
- * - 決めるボタン（`claim`）・印（`route`）・歩かせない（`hold`）・決めるボタンを隠す（`hideAction`）は、effect の中だけで
+ * - 決めるボタン（`claim`）・印（`route`）・決めるボタンを隠す（`hideAction`）は、effect の中だけで
  *   呼ぶ（描くたびに呼ばない）
  *
  * Ver.4 の画面の仕様（`docs/island-game-v4-screens.md` VU-40〜VU-44）で足したもの:
@@ -103,6 +103,8 @@ import { Ph4 } from "../ui/phrase4";
 import { redraws4, yields4 } from "../host4";
 import { storyLabel } from "./items";
 import MomentCard, { MomentChip } from "./Moment4";
+import { RULE4, useLayer4, useStage4, type Stage4 } from "../ui/layer4";
+import { Line4 } from "../ui/line4";
 import { useMoments, type Shown4 } from "./useMoments";
 
 /** 開いている板 */
@@ -128,12 +130,22 @@ type Panel =
   /** 済んだ手順の思い出（物語の板より先に出す。VS-4-1） */
   | { kind: "moment"; now: Shown4 };
 
-/** 決めるボタンに貸すもの */
 /**
- * 歩かせない板（会話の板と思い出の場面。台本の一言の板・開く前の一言の板も会話の板）。押す・3択・待つ・品をそろえる・レシピの
- * 板（`step`）のあいだは歩ける（#384）
+ * 物語の板が、画面のどの層か（あいだに何を出してよいか・歩けるかは `ui/layer4.ts` の `RULE4`）。台本の一言の板・開く前の一言の板も
+ * 会話。押す・3択・待つ・品をそろえる・レシピの板と一覧は、開いたまま歩ける（#384）。1枚の思い出は `Moment4.tsx` が自分で載る
  */
-const STOPS_WALK: ReadonlySet<Panel["kind"]> = new Set<Panel["kind"]>(["talk", "greet", "recall", "lines", "memory", "open", "wear", "moment"]);
+const LAYER_OF: Record<Panel["kind"], Stage4 | null> = {
+  talk: "talk",
+  greet: "talk",
+  recall: "talk",
+  lines: "talk",
+  open: "talk",
+  wear: "talk",
+  memory: "memory",
+  step: "step",
+  follow: "step",
+  moment: null,
+};
 
 /** 借りる決めるボタン（`here` はその場でしかできない手順: 物語の相手と話す・行き先で押す。住人の「話す」より先。`Isle4.tsx`） */
 type Act = { key: string; label: string; run: () => void; here?: boolean };
@@ -246,13 +258,16 @@ export default function Layer4(host: StoryHostFace4) {
   /** 板は、近景で、島の板が閉じていて、物語の欄が読めているときだけ出す（ログインしていない人のあいさつは物語の欄なし） */
   /** 案内鳥の1行が出ているか（小さい写真と重ねない） */
   const [tipOn, setTipOn] = useState(false);
+  /** 前に出ている層を合わせた、いましてよいこと */
+  const { may } = useStage4();
   /* 手順を1つ済ませた直後は、その行動の思い出を先に出す（次の会話・次の手順の板は、閉じたあとに出る。VS-4-1） */
-  const { card: moment, chip, done: momentDone } = useMoments(story, near, board, tipOn, panel !== null || !!host.covered);
+  const { card: moment, chip, done: momentDone } = useMoments(story, near, tipOn);
   const shown: Panel | null = moment
     ? { kind: "moment", now: moment }
-    : (story || panel?.kind === "greet") && near && board === null
+    : (story || panel?.kind === "greet") && near && may.story
       ? panel
       : null;
+  useLayer4(shown ? LAYER_OF[shown.kind] : null);
   /*
    * いまの手順の料理の材料が足りない（第3話のパスタ・第4話の料理の課題（回数は K-77））: 帯・印は、足りない食材の採集の場所を指す（物語の手順で
    * 売店の品を買わせない。`now.ts` の `dishShort`・`gatherLead`）。島の画面の「いまやること」・行き方の「採集の場所」も
@@ -507,7 +522,7 @@ export default function Layer4(host: StoryHostFace4) {
   const readKey = read && story?.open.some((x) => stepKey(x) === stepKey(read)) ? stepKey(read) : "";
   const reading = !!readKey && !readLate;
   const hereTalk: Here = atAim && aimAt ? { ...here, near: (at) => here.near(at) || (at[0] === aimAt[0] && at[1] === aimAt[1]) } : here;
-  const want0 = !shown && storyLed && near && !reading && board === null ? wantOf(storyLed, hereTalk) : null;
+  const want0 = !shown && storyLed && near && !reading && may.story ? wantOf(storyLed, hereTalk) : null;
   const want = wantOff(storyLed, here, want0) ? null : want0;
   let act: Act | null = null;
   if (want) {
@@ -517,7 +532,7 @@ export default function Layer4(host: StoryHostFace4) {
        住人の「話す」より先にしない */
     const here = w.kind === "talk" || (w.kind === "step" && kindOf(w.st.step) === "tap");
     act = { key, label: wantLabel(w), run: () => begin(w), here };
-  } else if (!shown && near && board === null && !full) {
+  } else if (!shown && near && may.story && !full) {
     /* 板でする手順（食べるは持ち物の板。VU-32）: 決めるボタンでその板を開く（帯・決めるボタンが同じ1つを指す。VU-43。`now.ts`）。
        満タンで食べられないあいだは借りない（島の採集のボタンを出す） */
     const b = boardStepOf(story);
@@ -534,25 +549,17 @@ export default function Layer4(host: StoryHostFace4) {
     return () => hostRef.current.claim(null);
   }, [actKey, actLabel, actHere]);
 
-  /* ------------------------------------------------------------ 歩かせない・決めるボタンを隠す（板を開いているあいだ）
+  /* ------------------------------------------------------------ 決めるボタンを隠す（板を開いているあいだ）
 
      開いたときに1回ずつ呼び、閉じた・層が外れた（受け止めが投げた層を外したときも）片付けで戻す。
-     **歩かせないのは会話の板と思い出の場面のあいだだけ**（`STOPS_WALK`）。押す・3択・待つ・品をそろえる・レシピの板のあいだは
-     歩ける（決めるボタンだけ隠す）。前は物語の板のどれでも歩かせず、待つ手順の板を開いたままだと島を歩けなかった
-     （オーナー 2026-12-16 #384「チュートリアル中に住人と話せない・歩けない」） */
+     歩けるかは `LAYER_OF` の層が決める（`ui/layer4.ts` の `walk`） */
 
   const holding = shown !== null;
-  const stopsWalk = shown !== null && STOPS_WALK.has(shown.kind);
   useEffect(() => {
     if (!holding) return;
     hostRef.current.hideAction(true);
     return () => hostRef.current.hideAction(false);
   }, [holding]);
-  useEffect(() => {
-    if (!stopsWalk) return;
-    hostRef.current.hold(true);
-    return () => hostRef.current.hold(false);
-  }, [stopsWalk]);
   /* 会話の板のあいだは、カメラを相手と主人公のまん中へ寄せる（相手の全身を板の上に見せる。`facePartner`） */
   const partner = near ? facePartner(shown) : null;
   useEffect(() => {
@@ -684,7 +691,7 @@ export default function Layer4(host: StoryHostFace4) {
 
   const signedOut = auth.user === null && !view;
   const fresh = !!story && story.step?.step === FIRST_TALK && story.done.length === 0;
-  const startKey = near && board === null && !shown && pos ? (fresh ? "talk" : signedOut ? "greet" : "") : "";
+  const startKey = near && may.story && !shown && pos ? (fresh ? "talk" : signedOut ? "greet" : "") : "";
   /* 始めた種類ごとに1回（あいさつを出したあとにログインが確かめられた人にも、物語の最初の会話は出す） */
   const started = useRef("");
   const storyRef = useRef(story);
@@ -720,7 +727,7 @@ export default function Layer4(host: StoryHostFace4) {
      島を開いたときの帯の手順が「話す」なら、案内鳥が1行で言い直す（島の帯の知らせ。板は開かない）。このページで1回。
      最初の会話（自動で始まる）のときは言わない */
 
-  const resumeReady = !!story && !!pos && near && board === null && !shown && !flying;
+  const resumeReady = !!story && !!pos && near && may.story && !shown && !flying;
   const resumeRef = useRef<Who | null>(null);
   {
     const st = story && !fresh ? bandStep(story) : null;
@@ -739,7 +746,7 @@ export default function Layer4(host: StoryHostFace4) {
 
   /* ------------------------------------------------------------ 歩く手順（着いたら1回送る） */
 
-  const arrived = story && near && board === null && !shown && pos ? arrivedGo(story, here) : null;
+  const arrived = story && near && may.story && !shown && pos ? arrivedGo(story, here) : null;
   const arrivedKey = arrived ? stepKey(arrived) : "";
   /* 同じ所にいるあいだは送り直さない。離れたら忘れる */
   useAuto4(arrivedKey, busy, () => auto(arrived!, (r) => after(arrived!, r, false)));
@@ -784,7 +791,7 @@ export default function Layer4(host: StoryHostFace4) {
      島の帯の知らせで1回だけ出す（板は開かない。VS-2）。層の板から進めたときは `after` が先に板へ出して覚えるので、
      ここでは出さない。近景で、板・会話・思い出を開いていないときだけ */
 
-  const leadSt = story && near && board === null && !shown && pos ? leadToSay(story, here) : null;
+  const leadSt = story && near && may.story && !shown && pos ? leadToSay(story, here) : null;
   const leadKey = leadSt ? stepKey(leadSt) : "";
   const leadRef = useRef(leadSt);
   leadRef.current = leadSt;
@@ -813,7 +820,7 @@ export default function Layer4(host: StoryHostFace4) {
      要る食材が全部そろったら、押さなくても送る（売店で小麦を買っても何も起きなかった。記録 #398。`aim.ts` の `ownReady`）。
      板を閉じて島に戻ったときに送る（買い物の途中で一言を重ねない） */
 
-  const ownSt = story && near && board === null && !shown ? ownReady(story) : null;
+  const ownSt = story && near && may.story && !shown ? ownReady(story) : null;
   useAuto4(ownSt ? stepKey(ownSt) : "", busy, () =>
     auto(ownSt!, (r) => {
       say("材料がそろいました。");
@@ -892,7 +899,7 @@ export default function Layer4(host: StoryHostFace4) {
   const bandPress = usePress4(() => bandRun.current());
 
   /* 初めて起きたときの1行（VS-26）は、前の view と比べて起きたことを拾うので、物語の欄が無いときも描き続ける */
-  const tips = <Tips4 {...host} talking={shown !== null} quiet={chip !== null} onShown={setTipOn} />;
+  const tips = <Tips4 {...host} quiet={chip !== null} onShown={setTipOn} />;
   const bird = flying ? <img className="st4-fly" src="/tip/bird-fly.webp" alt="" width={120} height={120} aria-hidden="true" /> : null;
   if (!story && !shown) return (
     <>
@@ -902,7 +909,7 @@ export default function Layer4(host: StoryHostFace4) {
   );
   /* 帯（VU-43。背 44px 以上・字 16px 以上。押すと目的地を引き直す） */
   const over = storyOver(story);
-  const band0: Band | null = story && near && board === null && !shown && !reading && !flying ? (over ? { text: OVER_BAND, n: null } : bandOf(story)) : null;
+  const band0: Band | null = story && near && may.band && !shown && !reading && !flying ? (over ? { text: OVER_BAND, n: null } : bandOf(story)) : null;
   /* 足りない食材を採る（出ていなければ、いちばん近いポイントを採って空いた所に実りを出す）・満タンなら揺すっておなかをすかせる、の1行（帯は印と同じ1つを指す。VU-43） */
   const names = view?.travel?.names?.foods;
   const shake0 = full ? (view?.gather?.points ?? []).find((p) => p.kind === "shake") : undefined;
@@ -973,7 +980,11 @@ export default function Layer4(host: StoryHostFace4) {
     <>
       {tips}
       {bird}
-      {chip ? <MomentChip key={chip.key} shown={chip} /> : null}
+      {chip ? (
+        <Line4 from="chip">
+          <MomentChip key={chip.key} shown={chip} />
+        </Line4>
+      ) : null}
       {band ? (
         <button
           type="button"
@@ -1006,7 +1017,7 @@ export default function Layer4(host: StoryHostFace4) {
       {shown?.kind === "moment" ? (
         <MomentCard key={shown.now.key} shown={shown.now} onDone={momentDone} box={boxRef} />
       ) : shown ? (
-        <div ref={boxRef} className={isTalk ? "lv4 st4-isle is-talk" : "lv4 st4-isle"} role="dialog" aria-label={titleOf(shown)} tabIndex={-1}>
+        <div ref={boxRef} className={isTalk ? "lv4 st4-isle is-talk" : "lv4 st4-isle"} data-layer={LAYER_OF[shown.kind] ?? undefined} data-walk={RULE4[LAYER_OF[shown.kind] ?? "talk"].walk ? "" : undefined} role="dialog" aria-label={titleOf(shown)} tabIndex={-1}>
           <V4Defs />
           <PanelBody
             p={shown}

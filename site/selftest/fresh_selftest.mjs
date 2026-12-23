@@ -269,7 +269,7 @@ function rescue(S) {
 /* ---------------------------------------------------------------- 8. face */
 function face(S) {
   const lib = { checkStale: async () => false, renew: () => false, reopen: () => {} };
-  const mods = { "@/lib/fresh": lib, "@/components/clientlog/send": { reportClient: () => {} }, "@/components/game/cover.gen": { COVER_ART: { v: "0" } } };
+  const mods = { "@/lib/fresh": lib, "@/components/clientlog/send": { reportClient: () => {} }, "@/components/game/cover.gen": { COVER_ART: { v: "0" } }, "@/components/game/v4/ui/strata4": { zOf4: () => 0 } };
   const Fallen = load(S["Fallen.tsx"].replace("useState(true)", "useState(false)"), {}, mods);
   mods["@/components/fresh/Fallen"] = Fallen;
   for (const f of ["error.tsx", "global-error.tsx"]) {

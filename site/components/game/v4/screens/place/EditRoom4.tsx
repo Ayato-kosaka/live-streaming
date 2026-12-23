@@ -25,11 +25,9 @@ import { placeOf } from "../../district";
 import { now4 } from "../../clock4";
 import type { Body4, Res4 } from "../../api4";
 import { boostLine, boostOf } from "../../Boost";
-import { InnerBack4 } from "../../ui/inner4";
+import { GotCard4 } from "../../ui/gotcard4";
 import { mediaPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
-import { Reading4 } from "../../ui/layer4";
-import { Modal4 } from "../../ui/modal4";
 import { Stars4 } from "../../ui/state";
 import Hurry4 from "./Hurry4";
 import { CellName4, Count4x, PickBar4, PlaceScreen4, useAct4, type PlaceProps4 } from "./facility4";
@@ -314,31 +312,25 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
         />
       ) : null}
       {got ? (
-        <>
-          <Reading4 />
-          <div className="st4-got-scrim" onClick={() => setGot(null)} aria-hidden="true" />
-          <div className="st4-got" role="dialog" aria-modal="true" aria-label="ショートが仕上がった" data-got="edit">
-            <Modal4 />
-            <InnerBack4 onClose={() => setGot(null)} />
-            <h3>ショートが仕上がった！</h3>
-            <ul className="er4-got-list">
-              {got.items
-                .filter((x) => photoOf(x))
-                .slice(0, 6)
-                .map((x) => (
-                  <li key={x.key}>
-                    <Thumb x={x} size={72} />
-                  </li>
-                ))}
-            </ul>
-            <span className="st4-coins">
-              <Coin n={`+${got.coins.toLocaleString("ja-JP")}`} size={24} />
-            </span>
-            <button type="button" className="u4-btn" onClick={() => setGot(null)} autoFocus>
-              コインを受け取った
-            </button>
-          </div>
-        </>
+        <GotCard4 label="ショートが仕上がった" got="edit" onClose={() => setGot(null)}>
+          <h3>ショートが仕上がった！</h3>
+          <ul className="er4-got-list">
+            {got.items
+              .filter((x) => photoOf(x))
+              .slice(0, 6)
+              .map((x) => (
+                <li key={x.key}>
+                  <Thumb x={x} size={72} />
+                </li>
+              ))}
+          </ul>
+          <span className="st4-coins">
+            <Coin n={`+${got.coins.toLocaleString("ja-JP")}`} size={24} />
+          </span>
+          <button type="button" className="u4-btn" onClick={() => setGot(null)} autoFocus>
+            コインを受け取った
+          </button>
+        </GotCard4>
       ) : null}
     </PlaceScreen4>
   );

@@ -96,7 +96,7 @@ export function Sheet({
     <>
       <div className="g-scrim" onClick={onClose} aria-hidden />
       <section className={wide ? "g-sheet is-wide" : "g-sheet"} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
-        <Modal4 />
+        <Modal4 kind="sheet" />
         <header className="g-sheet-head">
           <h2>{title}</h2>
           <button className="g-close" onClick={onClose} aria-label="とじる">

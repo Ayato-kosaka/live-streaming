@@ -646,6 +646,8 @@ export const SEL = {
    * 自分の枠をまだ持たない施設の板（`.g-sheet`。`components/game/ui.tsx` の `Sheet`）。メニュー（`.m4`）は板に数えない
    */
   sheet: ".u4-panel:not(.m4), .u4-full, .g-sheet",
+  /** 板の中から開く1枚の札（受け取った・確かめる。板の外＝body の直下に出る。`ui/gotcard4.tsx`） */
+  got: ".st4-got",
   sheetBody: ":is(.u4-panel:not(.m4), .u4-full) > .u4-body, .g-sheet .g-sheet-body",
   sheetClose: ":is(.u4-panel:not(.m4), .u4-full) > .u4-head .u4-x, .g-sheet .g-close",
   /** 板の中のタブ */
@@ -3086,7 +3088,7 @@ async function dailyBoard(t, s) {
   const { page, server } = t;
   const d = t.dailyNow;
   const me = server.last();
-  const got = await page.$(`:is(${SEL.sheet}) .st4-got button.u4-btn`);
+  const got = await page.$(`${SEL.got} button.u4-btn`);
   if (got) {
     await got.click({ timeout: 3000, force: true }).catch(() => {});
     await sleep(600);
@@ -3372,7 +3374,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
     const daily = t.long && free ? (t.dailyNow ?? null) : null;
     if (s.sheet && daily) {
       /* 受け取った品の札は、上にかぶっている「受け取った」を先に押す。その依頼が済んでいれば板を閉じて次へ */
-      const got = await page.$(`:is(${SEL.sheet}) .st4-got button.u4-btn`);
+      const got = await page.$(`${SEL.got} button.u4-btn`);
       if (got) {
         await got.click({ timeout: 3000, force: true }).catch(() => {});
         await sleep(600);
@@ -4107,13 +4109,15 @@ async function textLook(page) {
           place: sheetEl.querySelector(".pl4[data-place]")?.getAttribute("data-place") ?? null,
           tabs: inSheet("[role=tab]").map((b) => ({ text: tx(b), on: b.getAttribute("aria-selected") === "true" })),
           cells: inSheet("button[aria-pressed]").map((b) => ({ label: b.getAttribute("aria-label") ?? tx(b), on: b.getAttribute("aria-pressed") === "true", off: b.disabled, shelf: b.closest("ul")?.getAttribute("aria-label") ?? null })),
-          buttons: inSheet("button:not([role=tab]):not([aria-pressed])")
+          /* 札が開いているあいだ、下の板は押せない（押せるのは札のボタンだけ） */
+          buttons: [...(q(S.got) ?? sheetEl).querySelectorAll("button:not([role=tab]):not([aria-pressed])")]
+            .filter(vis)
             .filter((b) => !b.matches(".u4-x, .g-close, .hp4-q"))
             .map((b) => ({ text: tx(b) || b.getAttribute("aria-label") || "", off: b.disabled, gold: b.matches(".is-gold, .u4-btn") })),
           stoves: inSheet(S.stove).filter((b) => b.tagName === "BUTTON" && !b.disabled).map((b) => b.getAttribute("aria-label") ?? ""),
           picks: inSheet(".lv5-choose .lv5-pick").map((b) => ({ text: tx(b), on: b.getAttribute("aria-checked") === "true" })),
           places: inSheet(".rt5-place b").map((b) => tx(b)),
-          got: inSheet(".st4-got, .pl4-got, .tw4-done, .ea4-done").length > 0,
+          got: vis(q(S.got)) || inSheet(".pl4-got, .tw4-done, .ea4-done").length > 0,
         };
       }
       const menu = q(S.menuPanel);
@@ -4129,7 +4133,7 @@ async function textLook(page) {
         sheet,
         menu: menu ? [...menu.querySelectorAll("[data-tile]")].filter(vis).map((b) => ({ id: b.getAttribute("data-tile"), text: tx(b) })) : null,
       };
-    }, { act: SEL.act, auto: SEL.auto, story: SEL.story, sheet: SEL.sheet, stove: SEL.stove, menuPanel: SEL.menuPanel, folkTalk: SEL.folkTalk })
+    }, { act: SEL.act, auto: SEL.auto, story: SEL.story, sheet: SEL.sheet, got: SEL.got, stove: SEL.stove, menuPanel: SEL.menuPanel, folkTalk: SEL.folkTalk })
     .then((r) => {
       /* 対照 `BREAK=hint`: 補足を読むところ（帯・帯を押して開いた全文・追う物語の一覧）のどれからも、入口の名前を外す */
       if (TEXT_BREAK === "hint") {
@@ -4146,8 +4150,8 @@ async function textLook(page) {
 async function pressText(page, scope, kind, text) {
   return page
     .evaluate(
-      ([scope, kind, text]) => {
-        const root = document.querySelector(scope);
+      ([scope, kind, text, got]) => {
+        const root = (kind === "button" && document.querySelector(got)) || document.querySelector(scope);
         if (!root) return false;
         const tx = (el) => (el.textContent ?? "").replace(/\u200b/g, "").replace(/\s+/g, " ").trim();
         const vis = (el) => el.getClientRects().length > 0;
@@ -4168,7 +4172,7 @@ async function pressText(page, scope, kind, text) {
         b.click();
         return true;
       },
-      [scope, kind, text],
+      [scope, kind, text, SEL.got],
     )
     .catch(() => false);
 }

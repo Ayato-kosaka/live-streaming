@@ -21,8 +21,6 @@
  * - 2枚目からも貼れる（特典は付かない。V-A06-4）。そのことは「今日のぶん」と言う
  */
 
-import { Reading4 } from "../../ui/layer4";
-import { Modal4 } from "../../ui/modal4";
 import { useEffect, useRef, useState } from "react";
 import { postSticky } from "@/lib/api";
 import { askRefusal } from "@/lib/ask";
@@ -30,7 +28,7 @@ import { useAuth } from "@/lib/auth";
 import { useDests } from "@/lib/dests";
 import { useLimits } from "@/lib/liveStats";
 import { holdBack } from "../../../backStack";
-import { InnerBack4 } from "../../ui/inner4";
+import { GotCard4 } from "../../ui/gotcard4";
 import { WorldPanel4 } from "../../ui/panel";
 import type { Fusen4View } from "./fields4";
 
@@ -279,34 +277,28 @@ export function FusenPad4({ dests, work, perk, onClose, onPosted }: { dests: Fus
  */
 export function FusenDone4({ n, photos, coins, busy, onTake, onClose }: { n: number; photos: { key: string; src: string }[]; coins: number; busy: boolean; onTake: () => void; onClose: () => void }) {
   return (
-    <>
-      <Reading4 />
-      <div className="st4-got-scrim" onClick={onClose} aria-hidden="true" />
-      <div className="st4-got fs4-done" role="dialog" aria-modal="true" aria-label="編集がぜんぶ終わった" data-got="fusen">
-        <Modal4 />
-        <InnerBack4 onClose={onClose} />
-        <FusenMark4 size={76} />
-        <h3>編集がぜんぶ終わった！</h3>
-        <ul className="fs4-done-list" aria-label={`${n}本`}>
-          {photos.slice(0, 8).map((p, i) => (
-            <li key={p.key} style={{ animationDelay: `${0.35 + i * 0.12}s` }}>
-              <img src={p.src} alt="" width={64} height={64} draggable={false} />
-              <i style={{ animationDelay: `${0.6 + i * 0.12}s` }} aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="16" height="16">
-                  <path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </i>
-            </li>
-          ))}
-        </ul>
-        <p className="fs4-done-n">
-          付箋をありがとう。<b>{n}本</b>が仕上がったよ
-        </p>
-        <button type="button" className="u4-btn" disabled={busy} onClick={onTake} autoFocus>
-          <img src="/game/ui/coin.webp" alt="" width={24} height={24} draggable={false} />
-          まとめて受け取る（+{coins.toLocaleString("ja-JP")}）
-        </button>
-      </div>
-    </>
+    <GotCard4 label="編集がぜんぶ終わった" className="fs4-done" got="fusen" onClose={onClose}>
+      <FusenMark4 size={76} />
+      <h3>編集がぜんぶ終わった！</h3>
+      <ul className="fs4-done-list" aria-label={`${n}本`}>
+        {photos.slice(0, 8).map((p, i) => (
+          <li key={p.key} style={{ animationDelay: `${0.35 + i * 0.12}s` }}>
+            <img src={p.src} alt="" width={64} height={64} draggable={false} />
+            <i style={{ animationDelay: `${0.6 + i * 0.12}s` }} aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16">
+                <path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </i>
+          </li>
+        ))}
+      </ul>
+      <p className="fs4-done-n">
+        付箋をありがとう。<b>{n}本</b>が仕上がったよ
+      </p>
+      <button type="button" className="u4-btn" disabled={busy} onClick={onTake} autoFocus>
+        <img src="/game/ui/coin.webp" alt="" width={24} height={24} draggable={false} />
+        まとめて受け取る（+{coins.toLocaleString("ja-JP")}）
+      </button>
+    </GotCard4>
   );
 }

@@ -18,6 +18,7 @@
  */
 
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useLayer4 } from "../ui/layer4";
 import { AYATO_ASPECT, AYATO_SRC } from "@/lib/ayatoArt";
 import { charImg } from "@/lib/charImg";
 import { UI } from "@/content/voice";
@@ -84,6 +85,8 @@ function Riders({ who }: { who: Rider | null }) {
 export default function Arrive({ p, out, still, weak, hero, late, onRetry, onBack }: Props) {
   const [ride] = useState(() => rideOf(turnNow()));
   const [who] = useState(hero);
+  /* 島が現れ始めるまでは、物語の会話も、思い出の1枚も始めない（場面の裏で始まっていた） */
+  useLayer4(out ? null : "arrive");
   /** 街の絵は、はじめは2つだけ読む（残りは先へ進んでから。ひと目で終わる待ちに6枚を運ばせない） */
   const [upto, setUpto] = useState(2);
   const first = useRef<HTMLButtonElement>(null);

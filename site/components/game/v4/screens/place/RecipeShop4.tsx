@@ -214,7 +214,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
   ) : null;
 
   return (
-    <PlaceScreen4 place="recipe" title="レシピ屋" help="recipe" coins={view.coins} onBack={onBack} main={main}>
+    <PlaceScreen4 place="recipe" title="レシピ屋" help="recipe" coins={view.coins} onBack={onBack} main={main} but={{ moment: true }}>
       {!shelves.length ? (
         <p className="pl4-empty">島民レベルが上がると、レシピが買えるよ</p>
       ) : (

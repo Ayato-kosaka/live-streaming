@@ -6,6 +6,7 @@
  *
  *   fonts  … 島で使う字だけを焼いた丸ゴシック（自動生成。tools/fonts/subset.py）
  *   tokens … 色・書体・影・角丸。ここを変えるとサイト全部の印象が変わる
+ *   strata … 重なりの段（自動生成。元は components/game/v4/ui/strata4.ts）
  *   island … 島のステージ、入口の札、住人、吹き出し
  *   hero   … 島の上に乗せる看板ロゴ
  *   pages  … 島の外のページ（パネル、タイル、見出し、各コーナー）
@@ -21,6 +22,7 @@
  */
 @import "./css/fonts.css";
 @import "./css/tokens.css";
+@import "./css/strata.css";
 @import "./css/island.css";
 @import "./css/hero.css";
 @import "./css/pages.css";
