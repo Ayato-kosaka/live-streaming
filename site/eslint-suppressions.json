@@ -10,11 +10,6 @@
       "count": 1
     }
   },
-  "components/game/v4/screens/hobby/hobby4.ts": {
-    "@typescript-eslint/switch-exhaustiveness-check": {
-      "count": 1
-    }
-  },
   "components/game/v4/screens/place/useStoves4.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 1
@@ -23,16 +18,6 @@
   "components/game/v4/story/Layer4.tsx": {
     "@typescript-eslint/switch-exhaustiveness-check": {
       "count": 2
-    }
-  },
-  "components/game/v4/story/Talk.tsx": {
-    "island/box": {
-      "count": 1
-    }
-  },
-  "components/game/v4/story/Tips4.tsx": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
     }
   },
   "components/game/v4/story/aim.ts": {

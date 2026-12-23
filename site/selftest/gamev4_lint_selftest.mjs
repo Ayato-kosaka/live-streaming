@@ -25,7 +25,7 @@ const req = createRequire(join(SITE, "package.json"));
 const DIRS = ["components/game", "components/wardrobe"];
 
 /** いま控えに残っている件数（ファイル × 規則）と、消し忘れの印の件数。**下げるだけ。上げない** */
-const LEFT = 11;
+const LEFT = 8;
 const LEFT_MARKS = 3;
 
 /** [名前, 規則, ファイル, 元の字, 漏れを書いた字] */

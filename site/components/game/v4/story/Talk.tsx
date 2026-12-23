@@ -216,7 +216,7 @@ export default function Talk({ who, lines, busy, onDone }: Props) {
   }
   const last = i >= lines.length - 1;
   return (
-    <div className="st4-board" role="dialog" aria-label={`${npc.name}と話す`}>
+    <div className="st4-board" role="group" aria-label={`${npc.name}と話す`}>
       <TalkPage key={i} line={lines[i]} busy={busy} onNext={() => (last ? onDone() : setI(i + 1))} onSkip={onDone} />
     </div>
   );
