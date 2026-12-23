@@ -1325,7 +1325,11 @@ export function stepIsland(prev: IslandBook, t: IslandTally, active: number, now
       people[x.id] = who;
       return;
     }
-    for (const [k, n] of Object.entries(questSnapshot(x.needs ?? [], t))) if (!(k in was)) was[k] = n;
+    /* 足りない鍵だけ数える（ふだんは全部そろっている） */
+    for (const n of x.needs ?? []) {
+      const k = needKey(n);
+      if (!(k in was)) was[k] = tallyOf(k, t);
+    }
     if (people[x.id] === undefined) people[x.id] = who;
   };
   for (const p of PLOTS) if (base[p.id] !== undefined) start(p);
