@@ -6,7 +6,8 @@
  *
  * 足: order（答えの新旧）・rest（休む）・clock（島の時計）・back（戻るの段）・press（指とマウスの押し方）・again（送り直す断り）・
  *     talk（案内役の3人が話せる）・hud（島の上のボタンは全部、2本目の指で押せる）・notice（読み終わるまで残す知らせ）・
- *     mem（思い出の板は、通信を待たずに閉じる）・tower（塔は、答えが来るまで止めた枠を残す）
+ *     mem（思い出の板は、通信を待たずに閉じる）・tower（塔は、答えが来るまで止めた枠を残す）・
+ *     sure（返事だけが消えた受け取りは、同じ番号で送り直して結果を受け取る）
  *
  * 部品は TS をその場で tsc に通して動かす（写しを置かない）。`BREAK` なしで回すと、対照が狙った足だけを赤くすることも見る。
  */
@@ -28,6 +29,7 @@ const FILES = {
   "press4.ts": "v4/ui/press4.ts",
   "again4.ts": "v4/story/again4.ts",
   "gate4.ts": "v4/gate4.ts",
+  "sure4.ts": "v4/sure4.ts",
   "noticeMs.ts": "v4/ui/noticeMs.ts",
 };
 /** 近景で歩いているあいだに出るボタンを持つ部品（字のまま読む） */
@@ -36,7 +38,7 @@ const SRC = Object.fromEntries(Object.entries(FILES).map(([k, p]) => [k, readFil
 for (const p of ["Tower4.tsx", "tower4.css"]) SRC[p] = readFileSync(join(GAME, "v4/screens/place", p), "utf8");
 SRC["keepers.ts"] = readFileSync(join(GAME, "keepers.ts"), "utf8");
 for (const p of HUD) SRC[p] = readFileSync(join(GAME, p), "utf8");
-const LEGS = ["order", "rest", "clock", "back", "press", "again", "talk", "hud", "notice", "mem", "tower"];
+const LEGS = ["order", "rest", "clock", "back", "press", "again", "talk", "hud", "notice", "mem", "tower", "sure"];
 const ts = createRequire(join(SITE, "package.json"))("typescript");
 
 /** [名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
@@ -55,6 +57,8 @@ const CONTROLS = [
   ["lookclick", "hud", "GameLive.tsx", '        className="gi-look"\n        {...lookPress}', '        className="gi-look"\n        onClick={() => setWant("far")}'],
   ["blink", "notice", "noticeMs.ts", "const PER_CHAR = 110;", "const PER_CHAR = 0;"],
   ["memwait", "mem", "v4/story/Layer4.tsx", 'if (shown?.kind === "memory") memRead(shown.st);', 'if (shown?.kind === "memory") void step(shown.st);'],
+  ["newnumber", "sure", "sure4.ts", "  if (!(await api.me()).ok) return r;\n  return api.act(body, op);", "  if (!(await api.me()).ok) return r;\n  return api.act(body);"],
+  ["swallow", "sure", "sure4.ts", '  if (r.ok || r.why !== "down" || OWN.test(body.type)) return r;', "  if (body) return r;"],
   ["ghostfade", "tower", "tower4.css", ".tw4-frame.is-ghost.is-held { animation: none; }", ""],
 ];
 
@@ -254,6 +258,32 @@ async function run(src) {
     {
       const l = src["v4/story/Layer4.tsx"];
       ok("mem", l.includes('if (shown?.kind === "memory") memRead(shown.st);') && l.includes('kindOf(st.step) === "memory" ? memRead(st)'), "思い出の「とじる」か戻るが、答えが来るまで閉じない");
+    }
+    {
+      const { sure4 } = c.m("sure4.js");
+      const srv = (lose, meOk = true) => {
+        const did = new Map();
+        const sent = [];
+        return {
+          sent, did,
+          me: async () => ({ ok: meOk }),
+          act: async (b, op) => {
+            sent.push([b.type, op]);
+            if (!did.has(op)) did.set(op, { n: did.size + 1 });
+            return sent.length <= lose ? { ok: false, why: "down" } : { ok: true, got: did.get(op) };
+          },
+        };
+      };
+      for (const type of ["trip.take", "cook.end", "gourmet.finish", "photo.finish", "market.claim"]) {
+        const s = srv(1);
+        const r = await sure4(s, { type }, "op1");
+        ok("sure", r.ok && r.got.n === 1 && s.did.size === 1, `${type}: 返事が消えると、受け取った中身を見せない（操作 ${s.did.size} 回）`);
+      }
+      const off = srv(9, false);
+      ok("sure", !(await sure4(off, { type: "trip.take" }, "op1")).ok && off.sent.length === 1, "電波が戻っていないのに送り直す");
+      const own = srv(1);
+      ok("sure", !(await sure4(own, { type: "cook.step" }, "op1")).ok && own.sent.length === 1, "自分で送り直す鍋の合図を、ここでも待たせる");
+      ok("sure", src["v4/Isle4.tsx"].includes("await sure4(api, body, newOp());"), "島の画面の送り口が sure4 を通らない");
     }
     {
       ok("tower", /\.tw4-frame\.is-ghost\.is-held \{ animation: none; \}/.test(src["tower4.css"]) && src["Tower4.tsx"].includes('snap.star === undefined ? "tw4-frame is-ghost is-held"'), "答えを待つあいだに止めた枠が薄れて、枠が1つも無くなる");

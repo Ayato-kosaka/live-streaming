@@ -309,7 +309,8 @@ async function withRetry(send: () => Promise<{ status: number; body: Res4 | null
 /** Ver.4 の口 */
 export type Api4 = {
   me(): Promise<Res4>;
-  act(body: Body4): Promise<Res4>;
+  /** `op` は操作の番号（省けば、この1回のために作る）。同じ番号には、口が前と同じ結果を返す（`sure4.ts`） */
+  act(body: Body4, op?: string): Promise<Res4>;
 };
 
 /**
@@ -320,8 +321,7 @@ export type Api4 = {
 export function realApi4(token: Token): Api4 {
   return {
     me: () => withRetry(() => call("/me", { method: "GET" }, token)),
-    act: (body) => {
-      const op = newOp();
+    act: (body, op = newOp()) => {
       return withRetry(() => call("/act", { method: "POST", body: JSON.stringify({ ...body, op }) }, token));
     },
   };

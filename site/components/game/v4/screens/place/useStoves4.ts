@@ -13,7 +13,7 @@
  * - 画面を離れた瞬間に、全部のコンロの時計を止める。戻ったら作りかけのコンロを「続きから」でサーバーに開き直してもらい、
  *   **その答えが来るまで、時計も合図も動かさない**（止めずに戻すと、離れていた秒数が丸ごと進み、出ていない合図まで
  *   出て、逃したことになって鍋が焦げる。V-C03-11）
- * - **押した1回は捨てない**（V-X08-4）。電波が切れて届かなかった「押した」は、押した時刻のまま控え、つながりしだい送り直す。
+ * - **押した1回は捨てない**（V-X08-4）。届かなかった・島の手入れ中・ログインが切れていた（`LATER`）「押した」は、押した時刻のまま控え、つながりしだい送り直す。
  *   サーバーは、遅れて届いても、押した時刻が合図の出ているあいだなら押せたと判定する。そのあいだ鍋は止まって待つ。台所を
  *   閉じても・ページを開き直しても残し（`LATE`）、次に開いたときに、続きから開き直すより先に送る
  * - 口は1本ずつ順に叩く（合図を出したと届く前に、押したが届かないように）
@@ -91,6 +91,12 @@ type Local = {
   /** いま、つながりが切れて待っている（画面の字に使う） */
   lost: boolean;
 };
+
+/**
+ * **待てば通る断り**（届かなかった・島の手入れ中・混んでいる・ログインが切れた）。押した1回も鍋も、その人のせいではないので、
+ * 控えたまま止めて送り直す。前は届かなかったときだけ控え、ほかは控えを捨てて開き直していて、時間どおりに押した鍋がこげた
+ */
+const LATER: ReadonlySet<string> = new Set(["down", "maintenance", "closed", "quota", "signin"]);
 
 /** つながりが切れているあいだ、送り直すまでの間（ms） */
 const LATE_MS = 3000;
@@ -258,7 +264,10 @@ export function useStoves4(
       if (!r.ok && r.why === "bad-request" && t !== null && (await call({ type: "cook.show", stove: no, i })).ok) r = await send();
       sending.current.delete(no);
       if (!r.ok) {
-        if (r.why === "down") return hold(no, { i, t });
+        if (LATER.has(r.why)) {
+          if (r.why !== "down" && !local.current[no]?.lost) refuseRef.current(r.why);
+          return hold(no, { i, t });
+        }
         keepLate(no, null);
         refuseRef.current(r.why);
         await resume(no);
@@ -297,7 +306,8 @@ export function useStoves4(
       if (!r.ok) {
         /* 出したと届いていない合図は、サーバーでは出ていない。開き直せば、同じ合図が手前から出る。押したあとなら、押した控えが先 */
         const l = local.current[no];
-        if (r.why === "down") {
+        if (LATER.has(r.why)) {
+          if (r.why !== "down" && l && !l.lost) refuseRef.current(r.why);
           if (l && !(l.late && l.late !== "resume")) hold(no, "resume");
           return;
         }
