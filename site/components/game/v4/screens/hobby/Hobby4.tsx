@@ -138,7 +138,7 @@ function Chip({ h, g }: { h: Hobby4; g: HobbyGain4 }) {
     <li className="hb5-chip" title={`${look.what} ${look.label}`}>
       {look.stars ? <Stars4 n={look.stars} size={13} inline /> : <img src={look.art ?? ""} alt="" className={look.shade ? "is-shade" : look.photo ? "is-photo" : undefined} draggable={false} />}
       <span>
-        {look.stars ? look.what : g.kind === "skill" ? skillShort4(g.id) : wrapName4(look.label)}
+        {look.stars ? look.what.replace(/^(作れる|撮れる)/, "$1\u200b") : g.kind === "skill" ? skillShort4(g.id) : wrapName4(look.label)}
         {/* 料理はどこで手に入るかを添える（2026-12-21 の指摘: ？？？ だけでは、レシピ屋で買えることが分からなかった） */}
         {g.kind === "dish" ? <small className="hb5-chip-where">{DISH_WHERE_SHORT4[g.where] ?? ""}</small> : null}
       </span>
