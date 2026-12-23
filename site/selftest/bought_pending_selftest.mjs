@@ -182,7 +182,7 @@ function check(m, text) {
   {
     const k = stripComments(text["Kitchen4.tsx"]);
     ok("kitchen", k.includes('<Bought4 rows={bought} label="作る料理（準備中）" />'), "台所に、準備中のレシピの行が無い");
-    ok("kitchen", k.includes('boughtOf(view.story, "recipe", Date.now())\n    .filter((b) => !c.recipes.some((r) => r.id === b.id))'), "台所の準備中に、もう持っているレシピが入る");
+    ok("kitchen", k.includes('boughtOf(view.story, "recipe", now4())\n    .filter((b) => !c.recipes.some((r) => r.id === b.id))'), "台所の準備中に、もう持っているレシピが入る");
     ok("kitchen", k.includes(") : bought.length ? null : ("), "準備中のレシピがあるのに「レシピ屋で、レシピを買ってみよう」を出す");
   }
 

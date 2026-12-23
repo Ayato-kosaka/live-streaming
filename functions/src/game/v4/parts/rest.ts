@@ -18,7 +18,11 @@ import {defineOp, type Part4} from "../engine";
 import {restAt, restStart, restStop} from "../stamina";
 
 /** 立たせない操作（休む部品の操作と、本人が押さずに画面が送る控え） */
-const REST_OPS: ReadonlySet<string> = new Set(["rest.start", "rest.stop", "story.tip"]);
+const REST_OPS: ReadonlySet<string> = new Set([
+  "rest.start",
+  "rest.stop",
+  "story.tip",
+]);
 
 const startOp = defineOp<Record<string, never>>({
   type: "rest.start",

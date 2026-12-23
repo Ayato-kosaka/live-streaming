@@ -143,7 +143,7 @@ const CONTROLS = [
   ["close-memory", "close", NOW, '  if (kindOf(b.step) === "memory") return true;\n', ""],
   /* 板の部品の送り口（料理・旅の受け取り）が、板を閉じる判断を通さない */
   ["close-layer", "close", "Layer4.tsx", 'kindOf(st.step) !== "memory") return;', 'kindOf(st.step) === "nothing") return;'],
-  ["close-unwired", "close", "Isle4.tsx", "        reply(prev, r);\n        leaveFor(prev, r);\n        return r;\n      },", "        reply(prev, r);\n        return r;\n      },"],
+  ["close-unwired", "close", "Isle4.tsx", "          reply(prev, r);\n          leaveFor(was, r);\n", "          reply(prev, r);\n"],
   /* 採集の行き先が、要る食材を見ない（食材を問わず宿にいちばん近いポイント＝小麦粉の場所へ。はちみつが要るのに） */
   ["need-aim", "need", AIM, 'const fit = need.length ? pick((p) => need.includes(foodOf(p) ?? "")) : null;', "const fit = null;"],
   /* 料理の手順でも、要る食材の採集へ導かない（料理の手順の行き先は台所のまま。足りない材料があっても） */
@@ -512,7 +512,7 @@ function check(m, text) {
     ok("close", m.closeAfter(c3("k77:cook"), c3("talk:nextlevel.c3")) === false, "料理を作り終えたときに、台所の板を閉じる（遊んでいる板をふさぐ）");
     ok("close", m.closeAfter(c2("k77:dispatch"), c2("k77:dispatch")) === false, "手順が替わらないのに板を閉じる");
     const isle = stripComments(text["Isle4.tsx"]);
-    ok("close", (isle.match(/leaveFor\(prev, r\);/g) ?? []).length === 2 && isle.includes("closeAfter(prev?.story ?? null, r.me?.story ?? null)"), "島の画面の2つの送り口（施設の板・板の部品の口）が、板を閉じる判断を通さない");
+    ok("close", (isle.match(/leaveFor\(was, r\);/g) ?? []).length === 2 && isle.includes("closeAfter(prev?.story ?? null, r.me?.story ?? null)"), "島の画面の2つの送り口（施設の板・板の部品の口）が、板を閉じる判断を通さない");
     const layer = stripComments(text["Layer4.tsx"]);
     /* 字の並びで見る（TS を正規表現で読まない。`tools/sprites/tsread_selftest.mjs`） */
     const memGuard = layer.indexOf('kindOf(st.step) !== "memory") return;');

@@ -518,7 +518,6 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   );
   /* 板の部品が口を直に呼んで受け取った答え（クッキング・美食家ほか）も、島の状態に映す。
    * 物語の「開く」手順（`open4.ts`）もここから送る（知らせの行と押せない間を出さない。進んだ手順は物語の欄に出る） */
-  const setViewFromBoard = useCallback((v: View4) => setView(v), []);
   const boardApi = useMemo(
     () => ({
       me: readMe,

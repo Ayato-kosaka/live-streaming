@@ -1,0 +1,241 @@
+/**
+ * **島の操作を、遅い通信・途切れ・端末の戻る・2本目の指で確かめる見張り。**（VU-90〜VU-92・V-D03-4）
+ *
+ *     node site/selftest/gamev4_net_selftest.mjs
+ *     BREAK=stale node site/selftest/gamev4_net_selftest.mjs   # 守りを1つ外した写しで回す → 1
+ *
+ * 足: order（答えの新旧）・rest（休む）・clock（島の時計）・back（戻るの段）・press（指とマウスの押し方）・again（送り直す断り）・
+ *     talk（案内役の3人が話せる）
+ *
+ * 部品は TS をその場で tsc に通して動かす（写しを置かない）。`BREAK` なしで回すと、対照が狙った足だけを赤くすることも見る。
+ */
+
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
+const GAME = join(SITE, "components", "game");
+const FILES = {
+  "backStack.ts": "backStack.ts",
+  "order4.ts": "v4/order4.ts",
+  "rest4.ts": "v4/rest4.ts",
+  "clock4.ts": "v4/clock4.ts",
+  "press4.ts": "v4/ui/press4.ts",
+  "again4.ts": "v4/story/again4.ts",
+};
+const SRC = Object.fromEntries(Object.entries(FILES).map(([k, p]) => [k, readFileSync(join(GAME, p), "utf8")]));
+SRC["keepers.ts"] = readFileSync(join(GAME, "keepers.ts"), "utf8");
+const LEGS = ["order", "rest", "clock", "back", "press", "again", "talk"];
+
+/** [名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
+const CONTROLS = [
+  ["stale", "order", "order4.ts", "if (going.size || n < actGot || n < meStart) return false;", "if (going.size) return false;"],
+  ["passing", "rest", "rest4.ts", 's.want === "rest.stop" || s.still >= REST_STILL_MS', "true"],
+  ["hammer", "rest", "rest4.ts", "if (s.miss > 0 && s.since < REST_AGAIN_MS[Math.min(s.miss, REST_AGAIN_MS.length) - 1]) return null;", ""],
+  ["ownclock", "clock", "clock4.ts", "Date.now() + skew;", "Date.now();"],
+  ["share", "back", "backStack.ts", "top.name === name || top.holders.size === 0", "true"],
+  ["refuse", "back", "backStack.ts", "h.onPop() === false", "(h.onPop(), false)"],
+  ["clickonly", "press", "press4.ts", "      did.current = performance.now();\n      live.current.run();\n", ""],
+  ["twice", "press", "press4.ts", "if (e.detail !== 0 && performance.now() - did.current < GHOST_MS) return;", ""],
+  ["giveup", "again", "again4.ts", 'new Set(["down", ', "new Set(["],
+  ["mute", "talk", "keepers.ts", '      "わしは乗り場が好きだ。帰ってくる顔が見えるからな",', '      "わしは乗り場が好きだ。帰ってくる顔が見えるからな。どこへ行ってきたかは、聞かんでも足取りで分かるもんだ。遠い街ほど、荷物は小さくなっとる",'],
+];
+
+function compile(src) {
+  const work = mkdtempSync(join(tmpdir(), "gv4net-"));
+  mkdirSync(join(work, "src"));
+  const files = Object.keys(FILES).map((n) => join(work, "src", n));
+  for (const n of Object.keys(FILES)) writeFileSync(join(work, "src", n), src[n]);
+  symlinkSync(join(SITE, "node_modules"), join(work, "node_modules"));
+  writeFileSync(join(work, "tsconfig.json"), JSON.stringify({
+    compilerOptions: { target: "ES2022", lib: ["dom", "ES2022"], module: "commonjs", moduleResolution: "node", esModuleInterop: true, skipLibCheck: true, outDir: join(work, "out"), rootDir: join(work, "src") },
+    files,
+  }));
+  try {
+    execFileSync(join(SITE, "node_modules", ".bin", "tsc"), ["-p", join(work, "tsconfig.json")], { stdio: "pipe" });
+  } catch {
+    /* 型の文句は tsc 本体が見る */
+  }
+  /* フックは部品の外で呼べないので、`useRef` だけの偽の React を渡す */
+  mkdirSync(join(work, "out"), { recursive: true });
+  writeFileSync(join(work, "out", "react-stub.js"), "exports.useRef=(v)=>({current:v});exports.useEffect=()=>{};exports.useState=(v)=>[v,()=>{}];");
+  for (const n of ["press4.js", "again4.js"]) {
+    const p = join(work, "out", n);
+    writeFileSync(p, readFileSync(p, "utf8").replace('require("react")', 'require("./react-stub.js")'));
+  }
+  const req = createRequire(join(work, "x.js"));
+  return { m: (n) => req(join(work, "out", n)), done: () => rmSync(work, { recursive: true, force: true }) };
+}
+
+const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+/** 履歴の偽物（`go` の popstate はあとから届く） */
+function fakeWindow() {
+  const on = {};
+  const list = [{}];
+  let at = 0;
+  const w = {
+    addEventListener: (n, f) => void (on[n] = f),
+    removeEventListener: () => {},
+    location: { pathname: "/" },
+    history: {
+      get state() { return list[at]; },
+      pushState: (s) => { list.splice(at + 1); list.push(s); at++; },
+      replaceState: (s) => void (list[at] = s),
+      go: (n) => setTimeout(() => { at = Math.max(0, at + n); on.popstate?.(); }, 0),
+    },
+  };
+  /* 端末の戻る。いちばん下の段で押したら、島の外へ出たことにする */
+  return { w, press: () => { if (at === 0) return "out"; at--; on.popstate?.(); return at; }, at: () => at };
+}
+
+async function run(src) {
+  const c = compile(src);
+  const bad = Object.fromEntries(LEGS.map((l) => [l, []]));
+  const ok = (leg, cond, what) => void (cond || bad[leg].push(what));
+  try {
+    {
+      const o = c.m("order4.js").makeOrder4();
+      const me1 = o.start("me");
+      const a1 = o.start("act");
+      ok("order", !o.me(me1), "操作を送っている途中の読み出しを映す（+1 の知らせが消える）");
+      ok("order", o.act(a1), "操作の答えを映さない");
+      ok("order", !o.me(me1), "操作より前に読み始めた答えで、操作のあとのくらしを上書きする");
+      const me2 = o.start("me");
+      ok("order", o.me(me2), "操作のあとに読み始めた答えを映さない");
+      const a2 = o.start("act");
+      const a3 = o.start("act");
+      ok("order", o.act(a3) && !o.act(a2), "あとから始めた操作の答えを、前の操作の答えで上書きする");
+      const a4 = o.start("act");
+      o.miss(a4);
+      ok("order", !o.sending() && o.me(o.start("me")), "届かなかった操作のあと、読み直しを映さない");
+    }
+    {
+      const { restNext4 } = c.m("rest4.js");
+      const s = { want: "rest.start", still: 0, sending: false, miss: 0, since: 0 };
+      ok("rest", restNext4(s) === null, "通り抜けただけで休む");
+      ok("rest", restNext4({ ...s, still: 1200 }) === "rest.start", "立ち止まっても休まない");
+      ok("rest", restNext4({ ...s, still: 9e4, miss: 1, since: 100 }) === null, "断られた直後に、続けて送る");
+      ok("rest", restNext4({ ...s, still: 9e4, miss: 1, since: 6000 }) === "rest.start", "届かなかったあと、送り直さない");
+      ok("rest", restNext4({ ...s, want: "rest.stop" }) === "rest.stop", "出たのに、すぐ立たない");
+      ok("rest", restNext4({ ...s, still: 9e4, sending: true }) === null, "送っている途中に重ねて送る");
+    }
+    {
+      const { now4, syncClock4 } = c.m("clock4.js");
+      const t = Date.now();
+      syncClock4(t + 300_050, t, t + 100);
+      ok("clock", Math.abs(now4() - Date.now() - 300_000) < 50, `5分遅れた端末の時計を、口の時計に合わせない（${now4() - Date.now()}）`);
+      syncClock4(undefined, t, t);
+      ok("clock", Math.abs(now4() - Date.now() - 300_000) < 50, "時刻の無い答えで、ずれを忘れる");
+    }
+    {
+      const f = fakeWindow();
+      globalThis.window = f.w;
+      const { holdBack, rootBack, backLayers } = c.m("backStack.js");
+      const shut = [];
+      const near = holdBack(() => void shut.push("near"), "near");
+      const board = holdBack(() => void shut.push("board"));
+      let stay = true;
+      const inner = holdBack(() => (stay ? false : void shut.push("inner")), "inner:1");
+      ok("back", backLayers().join() === "near,overlay,inner:1", `段の重なりが違う（${backLayers().join()}）`);
+      f.press();
+      await wait(20);
+      ok("back", backLayers().at(-1) === "inner:1" && f.at() === 3 && !shut.length, `閉じるのを断った板が、段を失う（${shut.join()}・深さ ${f.at()}）`);
+      stay = false;
+      f.press();
+      await wait(20);
+      f.press();
+      await wait(20);
+      ok("back", shut.join() === "inner,board", `戻る2回で閉じたのは ${shut.join()}（中の板、施設の順のはず）`);
+      near();
+      await wait(30);
+      ok("back", f.at() === 0, `島から出たのに、履歴の段が ${f.at()} 段残る`);
+      inner();
+      board();
+      f.w.history.pushState({ gameOverlay: 1 });
+      f.w.history.pushState({ gameOverlay: 2 });
+      rootBack();
+      await wait(30);
+      ok("back", f.at() === 0, "読み直したあとの表紙で、戻るが空振りする");
+      delete globalThis.window;
+    }
+    {
+      const { usePress4 } = c.m("press4.js");
+      const target = (disabled = false) => ({ disabled, setAttribute() {}, removeAttribute() {}, addEventListener() {}, getBoundingClientRect: () => ({ left: 0, top: 0, right: 100, bottom: 50 }) });
+      const ev = (o) => ({ pointerType: "touch", pointerId: 2, clientX: 50, clientY: 20, currentTarget: target(), detail: 1, ...o });
+      let n = 0;
+      const p = usePress4(() => n++);
+      p.onPointerDown(ev());
+      p.onPointerUp(ev());
+      ok("press", n === 1, `2本目の指（click が来ない）で押して ${n} 回`);
+      p.onClick(ev());
+      ok("press", n === 1 || n === 0, `1本の指で押して ${n} 回（あとの click を数える）`);
+      const was = n;
+      p.onPointerDown(ev({ pointerId: 3 }));
+      p.onPointerUp(ev({ pointerId: 3, clientX: 400 }));
+      ok("press", n === was, "ボタンの外で離しても押したことになる");
+      p.onClick(ev({ detail: 0 }));
+      ok("press", n === was + 1, "キーボードと読み上げで押せない");
+      let k = 0;
+      const mouse = usePress4(() => k++);
+      mouse.onPointerDown(ev({ pointerType: "mouse" }));
+      mouse.onPointerUp(ev({ pointerType: "mouse" }));
+      mouse.onClick(ev({ pointerType: "mouse" }));
+      ok("press", k === 1, `マウスで押して ${k} 回`);
+    }
+    {
+      const { again4 } = c.m("again4.js");
+      ok("again", again4("down") && again4("maintenance") && again4("quota"), "待てば通る断りで、送り直さない");
+      ok("again", !again4("own") && !again4("signin"), "待っても通らない断りで、送り直し続ける");
+    }
+    {
+      const at = src["keepers.ts"].indexOf("export const KEEPERS");
+      for (const id of ["npc-takashi", "npc-chef", "npc-guide"]) {
+        const head = src["keepers.ts"].indexOf(`id: "${id}"`, at);
+        const row = src["keepers.ts"].slice(head, src["keepers.ts"].indexOf("],", head));
+        const lines = [...row.matchAll(/^ {6}"(.+)",$/gm)].map((x) => x[1]);
+        ok("talk", head > 0 && lines.length >= 3 && row.includes("yields: true"), `${id}: そばに寄っても話せないか、遊び場をふさぐ`);
+        for (const l of lines) ok("talk", [...l].length <= 60, `${id}: ひとことが3行に入らない`);
+      }
+    }
+  } finally {
+    c.done();
+  }
+  return bad;
+}
+
+const swap = (ctl) => {
+  const n = SRC[ctl[2]].split(ctl[3]).length - 1;
+  if (n !== 1) {
+    console.log(`✕ 対照 ${ctl[0]}: 書き換える字が ${n} か所（1か所のはず）`);
+    process.exit(2);
+  }
+  return { ...SRC, [ctl[2]]: SRC[ctl[2]].replace(ctl[3], () => ctl[4]) };
+};
+const only = process.env.BREAK;
+const ctl0 = only ? CONTROLS.find((c) => c[0] === only) : null;
+if (only && !ctl0) {
+  console.log(`✕ 知らない BREAK: ${only}`);
+  process.exit(2);
+}
+let fell = 0;
+const first = await run(ctl0 ? swap(ctl0) : SRC);
+for (const l of LEGS) {
+  if (first[l].length) fell++;
+  console.log(first[l].length ? `✕  ${l}: ${first[l].join(" / ")}` : `ok  ${l}`);
+}
+if (!only) {
+  for (const ctl of CONTROLS) {
+    const got = await run(swap(ctl));
+    const red = LEGS.filter((l) => got[l].length);
+    const good = red.length === 1 && red[0] === ctl[1];
+    if (!good) fell++;
+    console.log(`[対照] BREAK=${ctl[0]} → ${good ? `○ ${ctl[1]} だけが落ちる` : `✕ 落ちた足: ${red.join("・") || "なし"}（狙いは ${ctl[1]}）`}`);
+  }
+}
+console.log(`足 ${LEGS.length} 本・対照 ${CONTROLS.length} 本 / 落ちた ${fell}`);
+process.exit(fell ? 1 : 0);
