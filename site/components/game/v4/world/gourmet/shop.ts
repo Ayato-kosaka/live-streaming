@@ -169,14 +169,20 @@ export function openShop4(stage: Stage4, o: { at: string; foot: XY; stand: XY; d
   };
 }
 
+/** 店と席の場面が足したものの札（部屋に重なるものを透かすときに、外す） */
+export const OWN4 = "ge-own";
+
 /** ひとかたまりの湯気が、ぽわっと上がる */
 export function puffs4(stage: Stage4, at: P4, z: number, k = 1): void {
   if (stage.calm()) return;
   const box = new Container();
+  box.label = OWN4;
   box.position.set(at.x, at.y);
   const drop = stage.put(box, "things", z);
   const list = Array.from({ length: stage.lite() ? 3 : 6 }, (_, i) => {
     const g = new Graphics().circle(0, 0, 9 + (i % 3) * 3).fill({ color: 0xffffff, alpha: 0.75 });
+    /* 動きはじめる前の1コマだけ、もとの大きさで出ていた */
+    g.visible = false;
     box.addChild(g);
     return { g, x: (i - 2.5) * 9, d: i * 0.05 };
   });
@@ -193,7 +199,7 @@ export function puffs4(stage: Stage4, at: P4, z: number, k = 1): void {
       p.g.visible = q > 0;
       p.g.position.set(p.x * ease(q) * k, -46 * ease(q) * k);
       p.g.scale.set((0.35 + 0.95 * ease(q)) * k);
-      p.g.alpha = 1 - q * q;
+      p.g.alpha = (1 - q * q) * Math.min(1, 0.15 + q * 3);
     }
   });
 }

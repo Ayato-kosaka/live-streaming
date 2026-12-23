@@ -6,6 +6,7 @@
 import { CanvasSource, Container, Graphics, Sprite, Texture } from "pixi.js";
 import type { P4, Stage4 } from "../stage";
 import type { XY } from "../../../islands/types";
+import { OWN4 } from "./shop";
 import { ROOM4, SEAT4 } from "./table";
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -257,9 +258,8 @@ export type Room4 = {
  */
 export function room4(stage: Stage4, o: { foot: XY; stand: XY; room: string | null; photo: string }): Room4 {
   const [sx, sy] = o.stand;
-  /** 部屋を開く前から在るもの（場面の中で足す湯気・ひと口・頭の上の印は、透かさない） */
+  /* 場面の中のもの（机・皿・湯気・ひと口）には `OWN4` の札を付け、透かさない。あとから通りかかった住人は透かす */
   const things = stage.layer("things");
-  const before = new Set<Container>(things.children);
   const box = new Container();
   const look = o.room ? ROOM4[o.room] : null;
   let tex: Texture | null = null;
@@ -303,9 +303,11 @@ export function room4(stage: Stage4, o: { foot: XY; stand: XY; room: string | nu
     s.height = PW * 1.84 * 0.74;
     food.addChild(s);
   });
+  for (const x of [box, chair, desk, dish]) x.label = OWN4;
   dish.visible = false;
   stage.put(dish, "things", sy + 1.2);
   const vapor = new Graphics();
+  vapor.label = OWN4;
   vapor.position.set(plate.x, plate.y - 4);
   stage.put(vapor, "things", sy + 1.4);
 
@@ -315,7 +317,7 @@ export function room4(stage: Stage4, o: { foot: XY; stand: XY; room: string | nu
     const me = stage.me();
     const bottom = sy + SEAT4.front;
     const over = (c: Container) =>
-      want > 0 && !!look && c.zIndex > o.foot[1] + 0.9 && c.zIndex < bottom + 86 && Math.abs(c.x - sx) < RW / 2 + 34 && Math.hypot(c.x - me.x, c.y - me.y) > 1 && before.has(c);
+      want > 0 && !!look && c.zIndex > o.foot[1] + 0.9 && c.zIndex < bottom + 86 && Math.abs(c.x - sx) < RW / 2 + 34 && Math.hypot(c.x - me.x, c.y - me.y) > 1 && c.label !== OWN4;
     for (const c of things.children) if (!veiled.has(c) && over(c)) veiled.set(c, { a: c.alpha, k: 0 });
     for (const [c, s] of veiled) {
       if (c.destroyed || c.parent !== things) {
@@ -409,6 +411,7 @@ export function room4(stage: Stage4, o: { foot: XY; stand: XY; room: string | nu
       const m = new Graphics().circle(0, 0, photo.width * 0.32).fill(0xffffff);
       g.addChild(m);
       g.mask = m;
+      g.label = OWN4;
       stage.put(g, "things", sy + 2);
       bites.push({ g, t: 0 });
       hop = 0.7;
