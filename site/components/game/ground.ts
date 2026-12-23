@@ -2479,14 +2479,24 @@ function slabs(ctx: CanvasRenderingContext2D, box: Box) {
   }
 }
 
-/** 砂利の粒 */
+/**
+ * 砂利の粒。丸い小石を寝かせて散らし、8つに1つは大きめで、下に影・上に照りを持つ（四角い点を等しく散らすと、近景で画面の
+ * ざらつきに見えた。飲食店街の店の前がこの道になった。VU-95）
+ */
 function gravelDots(ctx: CanvasRenderingContext2D, r: () => number, inside: (x: number, y: number) => boolean, box: Box, n: number) {
   for (let i = 0; i < n; i++) {
     const x = box.x + r() * box.w;
     const y = box.y + r() * box.h;
     if (!inside(x, y)) continue;
-    ctx.fillStyle = TOWN_C.gravelDots[i % TOWN_C.gravelDots.length];
-    ctx.fillRect(x, y, 1.6 + r() * 1.6, 1.4 + r() * 1.2);
+    const big = i % 8 === 0;
+    const w = big ? 2.2 + r() * 1.3 : 0.7 + r() * 0.8;
+    const h = w * (0.6 + r() * 0.2);
+    const c = TOWN_C.gravelDots[i % TOWN_C.gravelDots.length];
+    if (big) {
+      ellipse(ctx, x + 0.3, y + h * 0.45, w, h, "rgba(120, 100, 74, 0.28)");
+      ellipse(ctx, x, y, w, h, i % 16 ? "#cdc1ab" : "#e6decd");
+      ellipse(ctx, x - w * 0.25, y - h * 0.3, w * 0.5, h * 0.4, "rgba(255, 255, 255, 0.45)");
+    } else ellipse(ctx, x, y, w, h, c);
   }
 }
 
