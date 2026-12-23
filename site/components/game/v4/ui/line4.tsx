@@ -66,9 +66,10 @@ function topOf(line: HTMLElement, box: Element, full: boolean): number {
   /* 札には頭が無い（画面のまん中に出る）。いちばん上に置く */
   if (!head) return 8;
   const safe = parseFloat(getComputedStyle(line).borderTopWidth) || 0;
-  const tall = line.offsetHeight - safe;
+  /* 積んだ1つずつの下の間（`line4.css` の 6px）は、最後の1つの分を引く */
+  const tall = line.offsetHeight - safe - 6;
   const room = box.getBoundingClientRect().top - safe;
-  if (!full && room >= tall + 16) return 8;
+  if (!full && room >= tall + 8) return Math.min(8, Math.floor((room - tall) / 2));
   const h = head.getBoundingClientRect();
   const l = line.getBoundingClientRect();
   const half = Math.max(0, ...[...line.querySelectorAll<HTMLElement>(".l4-in > *")].map((e) => e.offsetWidth)) / 2 + 8;

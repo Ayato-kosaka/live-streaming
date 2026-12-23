@@ -54,7 +54,7 @@ const CONTROLS = [
   ["leak", "inert", `${V}/ui/inert4.ts`, "export function shutOthers(root: Element): () => void {", "export function shutOthers(root: Element): () => void {\n  if (root) return () => {};", [390, 844]],
   ["stay", "close", `${V}/ui/gotcard4.tsx`, 'className="st4-got-scrim" onClick={() => void onClose()}', 'className="st4-got-scrim"', [390, 844]],
   ["rush", "wait", `${V}/ui/layer4.ts`, "  got: NONE,", "  got: { ...NONE, gain: true, moment: true },", [390, 844]],
-  ["head", "line", `${V}/ui/line4.tsx`, "if (!full && room >= tall + 16) return 8;", "if (tall) return 8;", [844, 390]],
+  ["head", "line", `${V}/ui/line4.tsx`, "if (!full && room >= tall + 8) return Math.min(8, Math.floor((room - tall) / 2));", "if (tall) return 8;", [844, 390]],
   ["farnet", "net", `${V}/ui/line4.tsx`, '  if (s.board || s.card) return "board";\n  if (s.far) return null;', '  if (s.far) return null;\n  if (s.board || s.card) return "board";', [390, 844]],
   ["hideall", "fallen", `${V}/arrive/arrive.css`, ".gi-play) { visibility: hidden !important; transition", ".gi-play), .gi-frame[data-ride] > *:not(.ar) { visibility: hidden !important; transition", [390, 844]],
 ];
