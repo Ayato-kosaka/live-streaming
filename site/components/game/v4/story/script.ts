@@ -348,7 +348,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "talk:nextlevel.c4end": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "みんな大喜びだったよ。すっかり宿の一員だね" },
     { who: "nextlevel", text: "旅も料理も、島の『趣味』なんだ。つぎに覚える趣味を決めよう" },
-    { who: "nextlevel", text: "ぼくは料理通りへ、案内鳥は展望台へ案内できるよ" },
+    { who: "nextlevel", text: "ぼくは料理通りへ、案内鳥は展望の塔へ案内できるよ" },
   ] },
   choose: { kind: "guide", act: "つぎに始める趣味を、美食家か名所写真家から1つ選ぶ" },
 
@@ -369,7 +369,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "go:diner": { kind: "go", act: "料理通りの店へ行く" },
   "k77:media1": { kind: "guide", act: "選んだ趣味を1回やる", by: {
     c5g: "空いている席で食べて、問いに答える",
-    c5p: "展望台から、島の名所を撮る",
+    c5p: "展望の塔から、島の名所を撮る",
   } },
   "memory:c5g": { kind: "memory", memory: {
     date: "2026-09-30", place: "アルバニア・ティラナ",
@@ -398,10 +398,10 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
 
   /* ───────── 第5話（名所写真家）夕日の大階段 ───────── */
   "talk:bird.c5p": { kind: "talk", who: "bird", lines: [
-    { who: "bird", text: "広場の展望台から見える名所は、島のみんなで建てたものなんだ" },
+    { who: "bird", text: "旧市街の展望の塔から見える名所は、島のみんなで建てたものなんだ" },
     { who: "bird", text: "あやとも、ティラナで白い大階段を見に行ったんだよ。いまなら夕日の時間だね" },
   ] },
-  "go:tower": { kind: "go", act: "広場の展望台へ行く" },
+  "go:tower": { kind: "go", act: "旧市街の展望の塔へ行く" },
   "memory:c5p": { kind: "memory", memory: {
     date: "2026-10-03", place: "アルバニア・ティラナ",
     title: "ピラミッドの白い大階段",
@@ -416,7 +416,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   /* ───────── 第6話 最後の1席 ───────── */
   "talk:nextlevel.c6": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "まだやってない趣味も、1回やってみなよ" },
-    { who: "nextlevel", text: "料理通りの奥の店も、展望台からのながめも、どっちもいいところだよ" },
+    { who: "nextlevel", text: "料理通りの奥の店も、展望の塔からのながめも、どっちもいいところだよ" },
   ] },
   "k77:media2": { kind: "guide", act: "まだやっていない趣味を1回やる（店で食べるか、名所を撮る）" },
   "k77:sellMedia": { kind: "guide", act: "撮った素材を、売店で売る" },
@@ -479,9 +479,9 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "talk:bird.c8": { kind: "talk", who: "bird", lines: [
     { who: "bird", text: "あやとがスコピエにいた日の話、してもいい？" },
     { who: "bird", text: "配信を終えて、ひと息ついてたら、空が真っ赤になってきたんだって" },
-    { who: "bird", text: "ぼくたちも、広場の展望台へ行ってみよう。遠くまでよく見えるよ" },
+    { who: "bird", text: "ぼくたちも、旧市街の展望の塔へ行ってみよう。遠くまでよく見えるよ" },
   ] },
-  "play:photo": { kind: "guide", act: "展望台から、島の名所を1枚撮る" },
+  "play:photo": { kind: "guide", act: "展望の塔から、島の名所を1枚撮る" },
   "talk:nextlevel.c8": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "おっ、撮ってきたんだ。見せて見せて。……これは、ネクストレベル！" },
     { who: "nextlevel", text: "きれいなものって、だれかに見せたくなるよね" },

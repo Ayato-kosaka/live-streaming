@@ -577,6 +577,34 @@ export default function GameLive({
     /* 起きたら止めない（取りかけの絵は描き手がそのまま使う）。島が替わったときだけやり直す */
   }, [island, wake, open]);
 
+  /* 枠の中が送られたら 0 に戻す（`overflow: clip` を持たない端末。`gameisle.css` の `.gi-frame`） */
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const back = () => {
+      if (el.scrollLeft) el.scrollLeft = 0;
+      if (el.scrollTop) el.scrollTop = 0;
+    };
+    back();
+    el.addEventListener("scroll", back, { passive: true });
+    return () => el.removeEventListener("scroll", back);
+  }, []);
+  /* キーボードで動いているあいだだけ、島の面の焦点の輪を見せる（`gameisle.css` の `.gi-surface:focus-visible`） */
+  useEffect(() => {
+    const html = document.documentElement;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Tab") html.setAttribute("data-gi-keys", "1");
+    };
+    const press = () => html.removeAttribute("data-gi-keys");
+    window.addEventListener("keydown", key, true);
+    window.addEventListener("pointerdown", press, true);
+    return () => {
+      window.removeEventListener("keydown", key, true);
+      window.removeEventListener("pointerdown", press, true);
+      press();
+    };
+  }, []);
+
   /*
    * ---- 全景を解く（interaction.md 2.4） ----
    * 枠は描画の前の `<script>` と同じく `getBoundingClientRect` で測る（端数まで同じにする。86svh は 725.84px のように割れる）。

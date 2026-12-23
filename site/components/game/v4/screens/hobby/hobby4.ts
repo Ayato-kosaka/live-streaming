@@ -8,10 +8,10 @@
  */
 
 import { recipeBySlug } from "@/content/recipes";
-import { gameSize } from "../../../art";
+import { gameSize, picSrc } from "../../../art";
 import type { Hobby4, View4 } from "../../api4";
 import { dishPic4, foodPic4 } from "../../pics";
-import { HOBBY_NAME4, iconSrc4 } from "../table4";
+import { HOBBY_NAME4, PLACE_ART4, iconSrc4, placeArt4 } from "../table4";
 import { tidyRow4 } from "./tidy4";
 
 /* ================================================================ 口の欄の形 */
@@ -346,10 +346,10 @@ export const nextNums4 = (cur: number, n: number, unit: string): string => {
 
 /** 島クエストの行の見せ方。`next` は、いまの数と次の段の数から「次に増えるもの」の言葉 */
 export const QUEST4: Record<CoopRow4["kind"], { title: string; unit: string; art: string; next: (n: number, cur: number) => string }> = {
-  tripSlot: { title: "乗り場から出せる旅", unit: "つ", art: "bus-stop", next: (n, cur) => `${nextNums4(cur, n, "つ目")}の旅` },
-  stove: { title: "宿の台所のコンロ", unit: "台", art: "stove-4:open", next: (n, cur) => `${nextNums4(cur, n, "台目")}のコンロ` },
-  editSlot: { title: "ショート編集所の編集の机", unit: "台", art: "shorts-studio", next: (n, cur) => `${nextNums4(cur, n, "台目")}の編集の机` },
-  landmark: { title: "島に建つ名所", unit: "つ", art: "lookout-deck", next: () => "次の名所" },
+  tripSlot: { title: "乗り場から出せる旅", unit: "つ", art: PLACE_ART4.busstop, next: (n, cur) => `${nextNums4(cur, n, "つ目")}の旅` },
+  stove: { title: "宿の台所のコンロ", unit: "台", art: PLACE_ART4.kitchen, next: (n, cur) => `${nextNums4(cur, n, "台目")}のコンロ` },
+  editSlot: { title: "ショート編集所の編集の机", unit: "台", art: PLACE_ART4.edit, next: (n, cur) => `${nextNums4(cur, n, "台目")}の編集の机` },
+  landmark: { title: "島に建つ名所", unit: "つ", art: "xmas-market-big:built", next: () => "次の名所" },
 };
 
 /** 進める遊び（数えの種類）→ 絵と言葉 */
@@ -358,8 +358,8 @@ export const NEED4: Record<string, { art: string; label: string }> = {
   trip: { art: iconSrc4("travel"), label: "旅から帰る" },
   dine: { art: iconSrc4("gourmet"), label: "お店で食べる" },
   shot: { art: iconSrc4("photo"), label: "名所を撮る" },
-  gather: { art: gameSize("gather-shake-tree")?.src ?? iconSrc4("bag"), label: "食材を拾う" },
-  edit: { art: gameSize("shorts-studio")?.src ?? iconSrc4("gourmet"), label: "ショートを仕上げる" },
+  gather: { art: placeArt4("gather") ?? iconSrc4("bag"), label: "食材を拾う" },
+  edit: { art: placeArt4("edit") ?? iconSrc4("gourmet"), label: "ショートを仕上げる" },
 };
 
 /**
@@ -367,7 +367,7 @@ export const NEED4: Record<string, { art: string; label: string }> = {
  * @param id 名所
  * @return 絵
  */
-export const plotArt4 = (id: string): string | null => gameSize(`${id}:built`)?.src ?? null;
+export const plotArt4 = (id: string): string | null => picSrc(`${id}:built`);
 
 /** 趣味の名前（表の1か所を引く） */
 export const hobbyName4 = (h: Hobby4) => HOBBY_NAME4[h];

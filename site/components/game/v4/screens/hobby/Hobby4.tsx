@@ -14,7 +14,7 @@
  */
 
 import { useMemo, useState } from "react";
-import { gameSize } from "../../../art";
+import { gameSize, picSrc } from "../../../art";
 import type { Hobby4 } from "../../api4";
 import { Help4 } from "../../Help4";
 import { MenuIcon4, lockLine4 } from "../../Menu4";
@@ -242,7 +242,7 @@ function Quest({ h, v, veiled = 0 }: { h: Hobby4; v: HobbyView4; veiled?: number
   const row = rows.find((r) => r.hobby === h) ?? rows.find((r) => r.kind === ROW_OF4[h]);
   if (!row) return <p className="u5-empty">島のようすを読み込めませんでした。少し待ってから開き直してください。</p>;
   const q = QUEST4[row.kind];
-  const art = gameSize(q.art)?.src ?? "";
+  const art = picSrc(q.art) ?? "";
   const max = row.max ?? row.next ?? row.now;
   const land = row.kind === "landmark";
   const nextName = land ? (row.plot?.name ?? q.next(0, row.now)) : q.next(row.next ?? 0, row.now);
