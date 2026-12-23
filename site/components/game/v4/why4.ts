@@ -136,6 +136,13 @@ const BY_OP4 = {
 export const whyLines4 = (op: Op4): Readonly<Record<string, string>> => ({ ...SAME4, ...(BY_OP4 as Partial<Record<Op4, Record<string, string>>>)[op] });
 
 /**
+ * くらしを読めなかったときの1行（操作でないので、操作ごとの字は無い）。
+ * @param why 断りの理由
+ * @return 遊ぶ人に出す1行
+ */
+export const whyLoad4 = (why: string): string => (SAME4 as Readonly<Record<string, string>>)[why] ?? SAME4["bad-request"];
+
+/**
  * 断りの1行。
  * @param op 断られた操作
  * @param why 断りの理由（開いたままの前の画面が、まだ知らない理由を受け取ることもある。そのときも、いつもの1行を返す）

@@ -47,8 +47,10 @@ try {
 
 /** 断りの字の表が残っている画面（表の数）と、操作の名前を渡さない呼び方の残り（画面 → 数） */
 const LEFT = {
-  tables: { "screens/place/facility4.tsx": 1, "screens/place/PetHouse4.tsx": 1, "screens/place/Tower4.tsx": 1, "screens/place/Eatery4.tsx": 1 },
-  callers: { "Isle4.tsx": 1, "screens/Level4.tsx": 1, "screens/Bag4.tsx": 1, "screens/place/facility4.tsx": 1 },
+  /* 島の中の遊びへ作り替え中の2枚（作り替えで面ごと消える） */
+  tables: { "screens/place/Tower4.tsx": 1, "screens/place/Eatery4.tsx": 1 },
+  /* `whyPlace4` の1か所。呼ぶ台所・塔・飲食店が操作の名前を渡すようになったら消す */
+  callers: { "screens/place/facility4.tsx": 1 },
 };
 /**
  * いま本番に出ている画面（00177d5c）が知っている理由（`WHY4`・`WHY_PLACE`・施設ごとの表）。**画面を出したら撮り直す**:

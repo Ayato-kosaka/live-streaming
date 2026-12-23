@@ -159,7 +159,7 @@ const LEGS = {
     const a = [say("cook.step", "no-play"), say("photo.shoot", "no-play"), say("gourmet.answer", "no-play")];
     need(a.every(Boolean) && new Set(a).size === 3 && /コンロ/.test(a[0]) && !/コンロ/.test(a[1] + a[2]), `「終わっている」の言い分けが無い（${a.join("／")}）`);
     need(/おなか/.test(say("dish.eat", "full") ?? "") && !/おなか/.test(say("trip.go", "full")), "食べるときの「いっぱい」が、旅の字と同じ");
-    need(!Object.hasOwn(tableOf(s.place, "WHY_PLACE"), "no-play"), "施設の共通の字が、終わった1回をコンロの字で言う");
+    need(!/"no-play":/.test(s.place), "施設の共通の字が、終わった1回をコンロの字で言う");
     need(s.kitchen.includes('whyPlace4(why, "cook.step")') && s.tower.includes('whyPlace4(why, "photo.shoot")') && s.eatery.includes('whyPlace4(why, "gourmet.answer")'), "台所・塔・飲食店が、操作の種類を渡していない");
   },
   async wait(s) {
@@ -191,7 +191,7 @@ const BREAKS = {
   pile: ["島の上でも3枚積む（直す前）", "cap", "queue", "if (!isle) return", "if (true) return"],
   nocap: ["列に限りを置かない（直す前）", "cap", "queue", "out.length > KEEP_MAX ?", "false ?"],
   nowhy: ["口の理由の字を1つ落とす", "why", "whys", '  jewels: "ジュエルが足りません。",\n', ""],
-  stovefall: ["終わった1回を、施設の共通の字でコンロと言う（直す前）", "act", "place", 'const WHY_PLACE: Record<string, string> = {', 'const WHY_PLACE: Record<string, string> = {\n  "no-play": "そのコンロは空いています。",'],
+  stovefall: ["終わった1回を、施設の共通の字でコンロと言う（直す前）", "act", "place", 'export const whyPlace4 =', 'const WHY_PLACE: Record<string, string> = { "no-play": "そのコンロは空いています。" };\nexport const whyPlace4 ='],
   dough: ["待つ手順の断りを、いつも同じ字にする（直す前）", "wait", "aim", "const line = waitingLine(scriptOf(st.step, \"wait\")?.label);", 'const line = STORY_WHY["not-yet"];'],
   longfold: ["「・」でつないだ2つを、1つの語にする（直す前）", "fold", "phrase", "[^\\s、。・]{1,6}", "[^\\s、。]{1,6}"],
   twice: ["台所でも、もらった材料の数を言う（直す前）", "once", "kitchen", "      notice({ text: say.text,", "      notice({ text: `${say.who} +${1}` });\n      notice({ text: say.text,"],

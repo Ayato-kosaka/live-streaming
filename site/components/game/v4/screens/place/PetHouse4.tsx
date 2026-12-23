@@ -30,7 +30,8 @@ import { GotCard4 } from "../../ui/gotcard4";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Tabs4 } from "../../ui/panel";
 import { Done4, Meter4 } from "../../ui/state";
-import { Bought4, CellName4, PickBar4, PlaceScreen4, Price4, Soon4, soonMain4, whyPlace4, type PlaceProps4 } from "./facility4";
+import { why4, type Op4 } from "../../why4";
+import { Bought4, CellName4, PickBar4, PlaceScreen4, Price4, Soon4, soonMain4, type PlaceProps4 } from "./facility4";
 import { placeArt4 } from "../table4";
 import { Mark4, type Mark4Key } from "./Marks4";
 import { useNow4 } from "./Time4";
@@ -48,18 +49,6 @@ const CARE: Record<Care4, { label: string; mark: Mark4Key }> = {
   trick: { label: "芸", mark: "trick" },
   walk: { label: "散歩", mark: "walk" },
 };
-
-const WHY: Record<string, string> = {
-  "not-now": "まだできません。少ししてから、もう一度ね。",
-  energy: "元気が足りません。少し休ませてあげてね。",
-  full: "おなかがいっぱいです。",
-  "not-food": "その料理は、ご飯にできません。",
-  "not-dex": "作ったことのある料理だけ、ご飯にできます。",
-  "no-pet": "その子はいません。",
-  already: "もう迎えています。",
-  cap: "いまは、これ以上迎えられません。",
-};
-const whyOf = (why: string) => WHY[why] ?? whyPlace4(why);
 
 /** 子の大きい絵（`pet-kuro` → `/game/pet/lg/kuro.webp`。背480）。`pet-` で始まらない絵は、絵の表の元の絵 */
 const petArt = (art: string | null) => (!art ? null : art.startsWith("pet-") ? `/game/pet/lg/${art.slice(4)}.webp` : (gameSize(art)?.src ?? null));
@@ -109,11 +98,11 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
   if (!p) return null;
   if (!p.open) return head(<Soon4 view={view} hobby="pet" />, soonMain4(onBack));
 
-  /* 送って、断られたら知らせで1行（施設の型の `useAct4` と同じ。ペットだけの断りを足す）。うまくいけば子の絵の上に一言 */
+  /* 送って、断られたら知らせで1行（施設の型の `useAct4` と同じ）。うまくいけば子の絵の上に一言 */
   const send = async (body: Body4, pet: string | null) => {
     try {
       const r = await post(body);
-      if (!r.ok) notice({ text: whyOf(r.why) });
+      if (!r.ok) notice({ text: why4(body.type as Op4, r.why) });
       const next = (r.me ? petHouseOf(r.me) : null) ?? p;
       const line = cheerOf(r, next);
       if (line && pet) setCheer((c) => ({ pet, text: line, n: (c?.n ?? 0) + 1 }));

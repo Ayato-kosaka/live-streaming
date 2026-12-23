@@ -19,13 +19,13 @@ import { UI_ART } from "../../art";
 import { Help4 } from "../Help4";
 import { useOpened } from "../useOpened";
 import type { SendStep4 } from "../open4";
-import type { Hobby4, LevelRow4, View4 } from "../api4";
+import type { Hobby4, LevelRow4, View4, Why4 } from "../api4";
 import { notify4 } from "../ui/layer4";
 import { FullScreen4 } from "../ui/panel";
 import { Done4, Meter4 } from "../ui/state";
 import { MenuIcon4 } from "../Menu4";
 import { FEATURE4 } from "./feature4";
-import { why4 } from "./reply4";
+import { why4 } from "../why4";
 import { BIRD_FIRST4, BIRD_LINES4, HOBBY_LINE4, HOBBY_NAME4, TEACHER4, personOf } from "./table4";
 import "../ui/ui4.css";
 import "./screens4.css";
@@ -83,7 +83,7 @@ export default function Level4({
     const r = await choose(pick).catch(() => null);
     setSending(false);
     /* 断られた・届かなかったときも、必ず1行返す（前はボタンが元に戻るだけだった） */
-    if (!r?.ok) notify4({ text: why4(r?.why ?? "down") });
+    if (!r?.ok) notify4({ text: why4("choose", (r?.why as Why4 | undefined) ?? "down") });
   };
 
   return (

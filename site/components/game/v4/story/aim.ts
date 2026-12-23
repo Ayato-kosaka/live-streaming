@@ -35,6 +35,8 @@ import {
   type StepScript,
   type Who,
 } from "./script";
+import { why4 } from "../why4";
+import type { Why4 } from "../api4";
 
 /* ======================================================= 口の形（`api4.ts` の `StoryStep4`・`Story4` と同じ形。api4 を読まない） */
 
@@ -847,7 +849,8 @@ export function whyLine(why: string, st: StepNow, story: StoryNow | null | undef
     const line = waitingLine(scriptOf(st.step, "wait")?.label);
     return left ? `${line}（${left}）` : line;
   }
-  return Object.hasOwn(STORY_WHY, why) ? STORY_WHY[why] : STORY_WHY["bad-request"];
+  /* 手入れ中・混み合い・ログイン切れは、ほかの操作と同じ字（前は、どれも「もう一度押してください」だった） */
+  return why4("story.step", why as Why4);
 }
 
 /**

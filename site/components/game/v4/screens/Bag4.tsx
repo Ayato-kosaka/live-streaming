@@ -22,7 +22,7 @@ import { notify4 } from "../ui/layer4";
 import { Stars4 } from "../ui/state";
 import { bagStart, eatFull } from "../story/now";
 import { PLACES4 } from "../district";
-import { why4 } from "./reply4";
+import { why4 } from "../why4";
 import { itemLook4 } from "./table4";
 import "../ui/ui4.css";
 import "./screens4.css";
@@ -108,7 +108,7 @@ export default function Bag4({
   /* 食べる。断られたら知らせで1行返す（前は何も起きず、押せていないのか分からなかった） */
   const eat = async (key: string) => {
     const r = await send({ type: "dish.eat", key });
-    if (!r.ok) notify4({ text: why4(r.why, "dish.eat") });
+    if (!r.ok) notify4({ text: why4("dish.eat", r.why) });
   };
 
   const head = (

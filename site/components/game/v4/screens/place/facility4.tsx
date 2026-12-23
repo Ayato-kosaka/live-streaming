@@ -13,7 +13,7 @@
  * | `Price4` | 値段（コインの絵と数）。品のマスの下に置く |
  * | `Lock4` | まだ選べないもの（影絵の上に置く錠の図） |
  * | `Bought4` | 買ったが、まだ使えない品の行（絵・名前・いつ使えるかの札・次にすることの1行。`story/bought.ts`）。レシピ屋・台所・乗り場の一覧に置く |
- * | `whyPlace4` | 断りの1行（遊ぶ人の言葉。`reply4.ts` の `why4` に、施設だけの断りを足したもの） |
+ * | `whyPlace4` | 断りの1行（字は `why4.ts` の1枚。送った操作の名前を渡す） |
  * | `useAct4` | 送って、断られたら知らせ（`ui/notice.tsx`）で1行返す口 |
  *
  * - 見出しの字に習熟度・経験値の数を出さない（VU-61）。遊んだ結果は島の画面の知らせが返す（`reply4.ts`）
@@ -98,28 +98,13 @@ export function Cost4({ n }: { n: number | undefined }) {
   ) : null;
 }
 
-/** 施設だけの断り（ほかは `why4`） */
-const WHY_PLACE: Record<string, string> = {
-  "no-material": "材料が足りません。",
-  "no-recipe": "そのレシピを、まだ持っていません。",
-  stove: "そのコンロは、まだ使えません。",
-  early: "少し早かったみたい。もう一度どうぞ。",
-  "not-done": "まだできあがっていません。",
-  owned: "それは、もう持っています。",
-  story: "それは、お話の中で手に入ります。",
-  gone: "その品は、もう売り切れました。",
-  "sold-out": "その品は、もう売り切れました。",
-  claimed: "売れた分は、もう受け取っています。",
-  "bad-play": "うまくいきませんでした。もう一度どうぞ。",
-};
-
 /**
  * 断りの1行。
  * @param why 口の断りの理由
  * @param type 送った操作
  * @return 遊ぶ人に出す1行
  */
-export const whyPlace4 = (why: string, type?: string): string => WHY_PLACE[why] ?? why4(why, type);
+export const whyPlace4 = (why: string, type?: string): string => why4(why, type);
 
 /**
  * 送って、断られたら知らせで1行返す。
