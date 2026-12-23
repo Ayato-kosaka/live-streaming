@@ -10,7 +10,7 @@
 import { recipeBySlug } from "@/content/recipes";
 import { gameSize } from "../../../art";
 import type { Hobby4, View4 } from "../../api4";
-import { dishPic4, foodPic4 } from "../../pics";
+import { dishPic4, foodPic4, mediaPic4 } from "../../pics";
 import { HOBBY_NAME4, iconSrc4 } from "../table4";
 import { cityArt4 } from "../place/look4";
 import { tidyRow4 } from "./tidy4";
@@ -238,7 +238,7 @@ export function gainLook4(h: Hobby4, g: HobbyGain4): GainLook4 {
       return { art: null, label: `星${g.n}まで`, what: STAR_WHAT[h] ?? "星", stars: g.n };
     case "dish":
       return g.name
-        ? { art: g.photo ?? icon, photo: !!g.photo, label: g.name, what: DISH_WHERE4[g.where] ?? DISH_WHERE4.shelf }
+        ? { art: mediaPic4(g.photo) ?? icon, photo: !!g.photo, label: g.name, what: DISH_WHERE4[g.where] ?? DISH_WHERE4.shelf }
         : { art: icon, shade: true, label: "？？？", what: DISH_WHERE4[g.where] ?? DISH_WHERE4.later };
     case "landmark":
       return g.name ? { art: g.photo ?? icon, photo: !!g.photo, label: g.name, what: "撮れる名所" } : { art: icon, shade: true, label: "？？？", what: "撮れる名所" };
@@ -293,12 +293,12 @@ export const nextNums4 = (cur: number, n: number, unit: string): string => {
   return `${from}〜${n}${unit}`;
 };
 
-/** 島クエストの行の見せ方。`nextArt` は次に増えるもの1つの絵（無ければ `art`。建物の絵を2度並べると、何が増えるのか絵で分からない）。`next` は、いまの数と次の段の数から「次に増えるもの」の言葉 */
-export const QUEST4: Record<CoopRow4["kind"], { title: string; unit: string; art: string; nextArt?: string; next: (n: number, cur: number) => string }> = {
-  tripSlot: { title: "乗り場から出せる旅", unit: "つ", art: "bus-stop", next: (n, cur) => `${nextNums4(cur, n, "つ目")}の旅` },
-  stove: { title: "宿の台所のコンロ", unit: "台", art: "stove-4:open", next: (n, cur) => `${nextNums4(cur, n, "台目")}のコンロ` },
+/** 島クエストの行の見せ方。`nextArt` は、いまの数から、次に増えるもの1つの絵の鍵（無ければ `art`。建物の絵を2度並べると、何が増えるのか絵で分からない）。`next` は、いまの数と次の段の数から「次に増えるもの」の言葉 */
+export const QUEST4: Record<CoopRow4["kind"], { title: string; unit: string; art: string; nextArt?: (cur: number) => string; next: (n: number, cur: number) => string }> = {
+  tripSlot: { title: "乗り場から出せる旅", unit: "つ", art: "bus-stop", nextArt: () => "errand-coach", next: (n, cur) => `${nextNums4(cur, n, "つ目")}の旅` },
+  stove: { title: "宿の台所のコンロ", unit: "台", art: "kitchen-arcade-w", nextArt: (cur) => `stove-${(cur % 8) + 1}:open`, next: (n, cur) => `${nextNums4(cur, n, "台目")}のコンロ` },
   editSlot: { title: "ショート編集所の編集の机", unit: "台", art: "shorts-studio", next: (n, cur) => `${nextNums4(cur, n, "台目")}の編集の机` },
-  landmark: { title: "島に建つ名所", unit: "か所", art: "lookout-deck", nextArt: "plot-scaffold", next: () => "次の名所" },
+  landmark: { title: "島に建つ名所", unit: "か所", art: "lookout-deck", nextArt: () => "plot-scaffold", next: () => "次の名所" },
 };
 
 /** 進める遊び（数えの種類）→ 絵と言葉 */

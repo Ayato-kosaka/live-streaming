@@ -386,6 +386,8 @@
 .dl5-sum { color: var(--u4-head); font-size: 16px; font-weight: 900; }
 .dl5-sum b { font-size: 22px; }
 .dl5-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+/* PC の横幅では2列（560 の細い列のままだと、5件目が画面の下で切れ、左右は空いていた） */
+@media (min-width: 960px) { .dl5-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; } }
 .dl5-card {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);

@@ -19,7 +19,7 @@ import { findPet, findRare } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { gameSize } from "../../../art";
 import type { Hobby4 } from "../../api4";
-import { dishPic4, foodPic4, rarePic4 } from "../../pics";
+import { dishPic4, foodPic4, mediaPic4, rarePic4 } from "../../pics";
 import { ItemCell4, brName4 } from "../../ui/ItemCell4";
 import { useKeepScroll4 } from "../../ui/panel";
 import { Stars4 } from "../../ui/state";
@@ -98,7 +98,7 @@ function picOf(h: Hobby4, it: BookItem4): string {
   if (!it.key) return icon;
   const id = idOf(it.key);
   if (it.key.startsWith("d:")) return dishPic4(id) ?? icon;
-  if (it.art) return it.art.photo;
+  if (it.art) return mediaPic4(it.art.photo) ?? icon;
   if (it.key.startsWith("r:")) {
     const r = findRare(id);
     return (r ? gameSize(r.art)?.src : rarePic4(id)) ?? icon;

@@ -20,13 +20,24 @@ import { Count4, Stars4 } from "./state";
 import "./ui4.css";
 
 /**
- * 名前を「（」の前で改める（「スフラキ（豚の串焼き）」が「スフラキ（…」で切れないように、2行目を「（」から始める）。
- * 片仮名の長い名前は、語のつなぎ目に幅の無い切れ目を入れる（「チキンク／リームシチュー」のように語の途中で折れない）。
- * 名前を出す箱は `white-space: pre-line`。
- * @param name 名前
+ * 名前の折れる所。360 の幅のマス（12px で6字）に入る長さまで、語のつなぎ目に幅の無い切れ目を入れる（「アクアパッ／ツァ」
+ * 「すき／焼き」「ドーナ／ツ」のように語の途中で折れていた）。**名前を出す箱は `word-break: keep-all`**（切れ目のほかでは折らない）。
+ * 品を足して6字より長い切れ端が残ると、`site/selftest/gamev4_names_selftest.mjs` が赤くなる
  */
-export const brName4 = (name: string): string => name.replace(/(.)（/, "$1\n（").replace(WORDS4, "$1\u200b");
-const WORDS4 = /(これ|の|風|チキン|クリーム|チョコ|チーズ|オリーブ|オーディオ|トマト|ミートボール)(?=[ぁ-んァ-ヶ一-龠])/g;
+const WORDS4 =
+  /(の|風|・|これ|2000人|白い|浮かぶ|川に|揚げ|飲み屋|宇宙|アクア|いちご|オーディオ|オリーブ|くるみ|クッキー|クリスマス|クリーム|スパイスと|チーズ|チキン|チョコ|ティミ|テラス|トマト|ドリップ|はちみつ|ほったらかし|ミート|ミルクと|レーズン|白インゲン)(?=[ぁ-んァ-ヶ一-龠])(?![のとー])/g;
+/**
+ * 1行で流す所の名前（梯子の行など）。切れ目だけを入れ、「（」の前でも折れる。
+ * @param name 名前
+ * @return 切れ目を入れた名前
+ */
+export const wrapName4 = (name: string): string => name.replace(WORDS4, "$1\u200b").replace(/(.)（/g, "$1\u200b（");
+/**
+ * マスと帯の名前。「（」の前で必ず改める（2行目を「（」から始める）。箱は `white-space: pre-line`。
+ * @param name 名前
+ * @return 切れ目と改行を入れた名前
+ */
+export const brName4 = (name: string): string => name.replace(WORDS4, "$1\u200b").replace(/(.)（/, "$1\n（");
 
 export function ItemCell4({
   art,

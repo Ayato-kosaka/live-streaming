@@ -22,7 +22,7 @@ import { recipeStart, tripStart } from "../../story/now";
 import { boughtOf } from "../../story/bought";
 import { writeFollow } from "../../story/follow";
 import { recipeBySlug } from "@/content/recipes";
-import { dishPic4 } from "../../pics";
+import { dishPic4, mediaPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { eateryOf } from "./fields4";
 import { EATS4, PLACES4 } from "../../district";
@@ -61,7 +61,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
     /* 美食家の料理は、配信で食べた料理の写真（口の `photo`）。料理の記録の絵を持たない料理が多く、絵で絞ると棚が
        空になっていた（2026-12-21 の指摘: 美食家 Lv1 で1品も並ばない） */
     dish: (view.shelf?.gourmet ?? []).flatMap((x) => {
-      const art = x.photo ?? dishPic4(x.id);
+      const art = mediaPic4(x.photo) ?? dishPic4(x.id);
       return art ? [{ kind: "dish" as const, id: x.id, name: x.name, art, price: x.price, where: whereOf("dish", x.street) }] : [];
     }),
   };
@@ -88,7 +88,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
     }),
     dish: boughtOf(view.story, "dish", now).flatMap((b) => {
       const d = view.shelf?.gourmetBought?.find((x) => x.id === b.id);
-      return d ? [{ ...b, art: d.photo, name: d.name }] : [];
+      return d ? [{ ...b, art: mediaPic4(d.photo), name: d.name }] : [];
     }),
   };
   /* 受け取って、まだ食べていない料理（飲食店の画面を開かなくても、受け取った料理と食べられる通りがここで分かる） */
@@ -96,7 +96,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
     const at = EATS4.find((e) => e.street === d.street)?.district;
     return {
       id: d.id,
-      art: d.photo,
+      art: mediaPic4(d.photo),
       name: d.name,
       line: null,
       tag: "受け取った",

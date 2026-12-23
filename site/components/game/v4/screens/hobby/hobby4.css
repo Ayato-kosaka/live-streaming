@@ -100,7 +100,7 @@
 .hb5-later { color: var(--u4-ink); font-size: 13px; font-weight: 800; opacity: 0.7; }
 .hb5-chips { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0; padding: 0; list-style: none; }
 .hb5-chips.is-none { color: var(--u4-ink); font-size: 13px; font-weight: 800; opacity: 0.75; }
-.hb5-chip { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font-size: 13px; font-weight: 800; line-height: 1.3; }
+.hb5-chip { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font-size: 13px; font-weight: 800; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
 .hb5-chip > img { flex: none; width: 36px; height: 36px; object-fit: contain; }
 .hb5-chip-where { display: block; color: var(--u4-head); font-size: 11px; font-weight: 800; }
 
@@ -122,12 +122,13 @@
   line-height: 1.3;
   text-align: center;
   white-space: pre-line;
-  word-break: auto-phrase;
+  word-break: keep-all;
   overflow-wrap: anywhere;
 }
-/* 名前は2行まで。題が配信の題のままの長い料理（「あやとの◯◯」）が「あやとの…」で切れて、どれも同じ名前に見えた */
+@media (max-width: 379px) { .hb5-cell-name { font-size: 12px; } }
+/* 名前は3行まで（切れ目は `ItemCell4.tsx` の `brName4`）。題が配信の題のままの長い料理（「あやとの◯◯」）が「あやとの…」で切れて、どれも同じ名前に見えた */
 .hb5-cell-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
-.hb5-cell-name.is-how { color: #7a5a26; font-size: 12px; line-height: 1.25; }
+.hb5-cell-name.is-how { word-break: auto-phrase; color: #7a5a26; font-size: 12px; line-height: 1.25; }
 .hb5-groups { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .hb5-group { padding: 10px; border-radius: 18px; background: var(--u4-ground-2); }
 .hb5-group-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 4px 8px; font-size: 16px; }
@@ -287,4 +288,4 @@
 
 /* 写真の品（料理・名所）は縦長・横長のまま来るので、角丸の正方形に切りそろえる（絵の品は今のまま。2026-12-22） */
 .hb5-gain-art > img.is-photo { object-fit: cover; border-radius: 14px; }
-.hb5-chip > img.is-photo { object-fit: cover; object-position: 50% 50%; border-radius: 9px; }
+.hb5-chip > img.is-photo { object-fit: cover; border-radius: 9px; }

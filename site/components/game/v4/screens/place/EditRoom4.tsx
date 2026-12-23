@@ -24,6 +24,7 @@ import { Coin } from "../../../ui";
 import { placeOf } from "../../district";
 import type { Body4, Res4 } from "../../api4";
 import { boostLine, boostOf } from "../../Boost";
+import { mediaPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Reading4 } from "../../ui/layer4";
 import { Stars4 } from "../../ui/state";
@@ -36,7 +37,7 @@ import { clock4, editRoomOf, type Line4 } from "./fields4";
 import "./editroom4.css";
 
 /** 素材の写真（絵の無い素材は並べない。VU-10） */
-const photoOf = (x: Line4) => x.media?.photo ?? null;
+const photoOf = (x: Line4) => mediaPic4(x.media?.photo);
 /** 素材の名前（動画か写真かを添える） */
 const nameOf = (x: Line4) => `${x.name}（${x.kind === "video" ? "動画" : "写真"}）`;
 

@@ -15,7 +15,7 @@ import { recipeBySlug } from "@/content/recipes";
 import { MATERIALS } from "@/content/game";
 import { gameSize } from "../../../art";
 import type { BagItem4, Ride4, View4 } from "../../api4";
-import { dishPic4, foodPic4 } from "../../pics";
+import { dishPic4, foodPic4, mediaPic4 } from "../../pics";
 import { iconSrc4, itemLook4 } from "../table4";
 
 /** 都市 → 絵の目録の鍵 */
@@ -82,5 +82,5 @@ export function lookOf4(key: string, view: View4, more?: { names?: Record<string
     const app = appBySlug(id);
     return { name: app?.name ?? id, art: app?.logo ?? null, star: 0 };
   }
-  return { name: more?.names?.[key] ?? id, art: more?.pics?.[key] ?? null, star };
+  return { name: more?.names?.[key] ?? id, art: mediaPic4(more?.pics?.[key]), star };
 }

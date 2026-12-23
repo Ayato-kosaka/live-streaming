@@ -21,6 +21,7 @@ import { MenuIcon4, lockLine4 } from "../../Menu4";
 import type { HobbyScreenProps4, HobbyTab4 } from "../../slot4";
 import { useOpened } from "../../useOpened";
 import { FullScreen4, Tabs4 } from "../../ui/panel";
+import { wrapName4 } from "../../ui/ItemCell4";
 import { Done4, Meter4, Stars4 } from "../../ui/state";
 import { towerOf } from "../place/fields4";
 import { writeFollow } from "../../story/follow";
@@ -137,7 +138,7 @@ function Chip({ h, g }: { h: Hobby4; g: HobbyGain4 }) {
     <li className="hb5-chip" title={`${look.what} ${look.label}`}>
       {look.stars ? <Stars4 n={look.stars} size={13} inline /> : <img src={look.art ?? ""} alt="" className={look.shade ? "is-shade" : look.photo ? "is-photo" : undefined} draggable={false} />}
       <span>
-        {look.stars ? look.what : g.kind === "skill" ? skillShort4(g.id) : look.label}
+        {look.stars ? look.what : g.kind === "skill" ? skillShort4(g.id) : wrapName4(look.label)}
         {/* 料理はどこで手に入るかを添える（2026-12-21 の指摘: ？？？ だけでは、レシピ屋で買えることが分からなかった） */}
         {g.kind === "dish" ? <small className="hb5-chip-where">{DISH_WHERE_SHORT4[g.where] ?? ""}</small> : null}
       </span>
@@ -233,7 +234,7 @@ function Quest({ h, v, veiled = 0 }: { h: Hobby4; v: HobbyView4; veiled?: number
   const max = row.max ?? row.next ?? row.now;
   const land = row.kind === "landmark";
   const nextName = land ? (row.plot?.name ?? q.next(0, row.now)) : q.next(row.next ?? 0, row.now);
-  const nextArt = (q.nextArt ? gameSize(q.nextArt)?.src : null) ?? art;
+  const nextArt = (q.nextArt ? gameSize(q.nextArt(row.now))?.src : null) ?? art;
   const need = row.need ?? 0;
   return (
     <div className="hb5-quest">

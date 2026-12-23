@@ -27,6 +27,7 @@ import { gameSize } from "../../../art";
 import { EATS4, placeOf } from "../../district";
 import { useGameClock } from "../../ui";
 import type { Body4, Res4 } from "../../api4";
+import { mediaPic4 } from "../../pics";
 import { brName4 } from "../../ui/ItemCell4";
 import { Meter4, Stars4 } from "../../ui/state";
 import { placeArt4 } from "../table4";
@@ -188,7 +189,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
     /* 買って、まだ受け取っていない料理（レシピ屋の「準備中」と同じ行。ここで食べられると思って来た人に、次にすることを返す） */
     const waiting = boughtOf(view.story, "dish", Date.now()).flatMap((b) => {
       const d = view.shelf?.gourmetBought?.find((x) => x.id === b.id);
-      return d ? [{ ...b, art: d.photo, name: d.name, hint: d.street ? `受け取ると、${d.street}で食べられるよ` : null }] : [];
+      return d ? [{ ...b, art: mediaPic4(d.photo), name: d.name, hint: d.street ? `受け取ると、${d.street}で食べられるよ` : null }] : [];
     });
     const word = (d: OwnDish4) => (d.seat !== null ? "空きあり" : d.backAt ? `${clock4(d.backAt)}に空く` : "ほかの料理の番");
     const toSeat = (d: OwnDish4) => {
@@ -218,7 +219,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
                     aria-pressed={chosen?.dish === d.id && chosen.street === d.street}
                     onClick={() => toSeat(d)}
                   >
-                    <img src={d.photo} alt="" width={56} height={56} loading="lazy" draggable={false} />
+                    <img src={mediaPic4(d.photo) ?? d.photo} alt="" width={56} height={56} loading="lazy" draggable={false} />
                     <span>
                       <b>{brName4(d.name)}</b>
                       <small>{d.streetName}</small>

@@ -69,7 +69,7 @@
   line-height: 1.3;
   text-align: center;
   white-space: pre-line;
-  word-break: auto-phrase;
+  word-break: keep-all;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -128,7 +128,7 @@
   font-weight: 900;
   line-height: 1.2;
   white-space: pre-line;
-  word-break: auto-phrase;
+  word-break: keep-all;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -186,7 +186,7 @@
 .pl4-bought-row .pl4-pick-art { width: 50px; height: 50px; }
 .pl4-bought-row .pl4-pick-art > img { width: 44px; height: 44px; }
 .pl4-bought-row .pl4-pick-t > b { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; white-space: normal; font-size: 16px; }
-.pl4-bought-name { min-width: 0; white-space: pre-line; overflow-wrap: anywhere; word-break: auto-phrase; line-height: 1.35; }
+.pl4-bought-name { min-width: 0; white-space: pre-line; overflow-wrap: anywhere; word-break: keep-all; line-height: 1.35; }
 .pl4-bought-tag { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--u4-ground-2); color: var(--u4-head); font-size: 13px; font-weight: 900; }
 .pl4-bought-line { color: var(--u4-main); font-size: 14px; font-weight: 800; line-height: 1.4; word-break: auto-phrase; }
 .pl4-bought + .pl4-h { margin-top: 20px; }
@@ -500,7 +500,7 @@
 .pl4-mine .pl4-bought:first-of-type { margin-top: 0; }
 .pl4-bought-tag.is-got { background: var(--u4-done); color: var(--u4-done-ink); }
 /* 配信の写真の料理は、角丸の正方形に切りそろえる */
-.pl4-pick-art img:is([src^="/guide/"], [src^="/travel/"]) { aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+.pl4-pick-art img:is([src^="/guide/"], [src^="/travel/"], [src^="/game/dine/"]) { aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
 
 /*
  * PC の横幅（960 以上）: 左に施設のイラストと、その下に選んだ品と一番の操作・右に棚。560 の細い列が画面のまん中に残り、
