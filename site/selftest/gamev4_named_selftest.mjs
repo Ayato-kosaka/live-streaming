@@ -1,0 +1,434 @@
+/**
+ * **頼みは、いつも対象の名前と絵で言う。**（決定の記録 0126 の検査 QA-10・QA-12。`docs/island-game-v4.md` V-G02-6・V-F01-1、
+ * `docs/island-game-v4-screens.md` VU-28〜VU-31-1、物語の仕様 VS-12-1）
+ *
+ *     node site/selftest/gamev4_named_selftest.mjs
+ *     BREAK=word node site/selftest/gamev4_named_selftest.mjs   # 守りを1つ外した写しで回す → 1
+ *
+ * ## なぜ要るか（オーナー 2026-12-23「デイリーのクエストの内容が、料理を作るとか名所の写真を撮るとかみたいな感じで、全部抽象的」）
+ *
+ * 「料理を作る」という字は、デイリー・物語の帯・遊び方・空の棚に、別々に書いてあった。1か所を直しても、ほかの画面が前の
+ * 言い方のまま残る。ここは、**本物のサーバー（`serve4`）が返すくらしを、本物の画面に描かせて**、頼みの全部に名前と絵が在るかを見る。
+ *
+ * ## 足（8本）
+ *
+ *  1. gen      名前の写し（`names4.gen.ts`）がサーバーの表と同じ（`functions/tools/v4names.mjs --check`）
+ *  2. names    全部の種類 × 全部の対象で、頼みの文に対象の名前が入り、絵のファイルが在る
+ *  3. words    画面・物語・遊び方の字に、種類だけの頼み（「料理を作る」「名所を撮る」…）が無い。許す所は `ALLOW` の表に理由つき。
+ *              使われていない行が表に残っていても落ちる
+ *  4. single   対象の名前を引く所は `name4.ts` だけ（ほかの画面が、図鑑や一覧を自分で引かない）
+ *  5. band     物語の遊びの手順の帯が、どれも対象の名前で言え、幅 360 の2行（28字ぶん）に入る
+ *  6. screens  始めたばかり・途中・全部開いた・ペットのいない・名所の無い人の、デイリー・島クエスト・島民レベル・持ち物が、
+ *              種類だけの頼みを出さず、依頼と建設中の名所に絵と名前が在る
+ *  7. gap      画面とサーバーの版がずれているあいだ（別々に配る）: 前の口の答えでも、同じ画面がどれも落ちず、空にならない。
+ *              前の画面が読む欄を、いまの口が返し続けている
+ *  8. seen     名所の進みは、見せた値より戻らず、建つ数を超えない（`quest4.ts`）
+ *
+ * 0=通った / 1=落ちた / 2=見張れない
+ */
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+process.removeAllListeners("warning");
+const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = join(SITE, "..");
+const V4 = join(SITE, "components", "game", "v4");
+const FN = join(ROOT, "functions", "src", "game", "v4");
+const PUBLIC = join(SITE, "public");
+const req = createRequire(join(SITE, "package.json"));
+const stop = (why) => {
+  console.log(`✕ 見張れません: ${why}`);
+  process.exit(2);
+};
+let ts, React, server, TOUR, G;
+try {
+  ts = req("typescript");
+  React = req("react");
+  server = req("react-dom/server");
+  TOUR = await import("../../tools/sprites/game_tour.mjs");
+  G = await TOUR.loadGame();
+} catch (e) {
+  stop(`読めない（${e.message}）`);
+}
+
+/* ---------------------------------------------------------------- 組み立て */
+
+/** TS・TSX をその場で組み立てて読む（`hobby_tidy_selftest.mjs` と同じ形）。`edit` は対照の書き換え */
+function world(edit = {}) {
+  const cache = new Map();
+  const portal = { ...req("react-dom"), createPortal: (x) => x };
+  const find = (base) => ["", ".ts", ".tsx", ".js", "/index.ts", "/index.tsx"].map((e) => base + e).find((p) => existsSync(p) && /\.\w+$/.test(p));
+  const load = (file) => {
+    if (cache.has(file)) return cache.get(file).exports;
+    const mod = { exports: {} };
+    cache.set(file, mod);
+    if (file.endsWith(".json")) return (mod.exports = JSON.parse(readFileSync(file, "utf8")));
+    const out = ts.transpileModule(textOf(file, edit), { fileName: file, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
+    const r = (id) => {
+      if (id.endsWith(".css")) return {};
+      if (id === "react-dom") return portal;
+      const base = id.startsWith("@/") ? join(SITE, id.slice(2)) : id.startsWith(".") ? resolve(dirname(file), id) : null;
+      if (!base) return req(id);
+      const p = find(base);
+      if (!p) throw new Error(`${file} が読む ${id} が見つからない`);
+      return load(p);
+    };
+    new Function("require", "module", "exports", out)(r, mod, mod.exports);
+    return mod.exports;
+  };
+  return load;
+}
+/** ファイルの字（対照の書き換えを当てたもの） */
+function textOf(file, edit) {
+  let src = readFileSync(file, "utf8");
+  for (const [from, to] of edit[file] ?? []) {
+    if (src.split(from).length !== 2) stop(`対照の当て先が1つでない（${relative(ROOT, file)}）: ${from.slice(0, 60)}`);
+    src = src.replace(from, () => to);
+  }
+  return src;
+}
+globalThis.document = { body: {} };
+
+/* ---------------------------------------------------------------- 種類だけの言い方 */
+
+/** 対象の名前が無いまま、することだけを言う形（「スフラキを食べる」は当たらない） */
+const BARE = [
+  /(?<!の)料理を(?:\d+皿)?(?:作|食べ|ふるま)/, /名所を(?:\d+枚)?撮/, /(?<!の)写真を(?:\d+枚)?撮/, /(?<!の)動画を(?:\d+本)?(?:撮|仕上)/, /食材を(?:\d+[つこ本])?(?:拾|採|集|掘)/,
+  /お店で(?:何か)?食べ/, /(?<!へ)旅に(?:出|行)/, /品を売/, /(?<!の)素材を(?:入れ|売)/, /ペット(?:のお?世話|をなで)/, /木を(?:揺|ゆ)/, /土を掘/,
+  /(?:^|、)レシピを受け取/, /(?:^|、)材料をそろえ/, /旅の荷物を受け取/, /趣味を1回/, /名所の布/,
+];
+const bareIn = (t) => BARE.map((re) => re.exec(t)?.[0]).find(Boolean) ?? null;
+
+/** 読まないファイル（理由つき）。頼みの字を持たないものだけ */
+const SKIP = {
+  "quizStock.ts": "クイズの問いと手がかり（配信で起きたことの文。頼みではない）",
+  "story/moments.data.ts": "一歩ごとの思い出の記録（あやとが実際にしたことの文。頼みではない）",
+};
+/** 種類だけの言い方を許す所。[ファイル, その字, 理由]。**足すときは理由を書く。使われなくなった行は消す** */
+const HOWTO = "遊び方の説明（どの対象でも同じに働く仕組みの文。1つに名指しすると嘘になる）";
+const ALLOW = [
+  ["play4.ts", "木を揺すると、", HOWTO],
+  ["play4.ts", "右下に木を揺するボタン", "図の説明（撮った画の写っている物の名前）"],
+  ["play4.ts", "お店で食べる料理が", "レシピ屋に並ぶ品の種類の名前"],
+  ["play4.ts", "木を揺すったり", HOWTO],
+  ["play4.ts", "土を掘ったりすると、", HOWTO],
+  ["play4.ts", "料理を食べるか、", HOWTO],
+  ["screens/place/RecipeShop4.tsx", "〈名〉から旅に出られるよ", "買った行き先の使い道。行き先の名前と絵は、同じ行の頭に出ている"],
+  ["screens/place/Station4.tsx", "荷物が届いたら、次の旅に出られます", "旅の枠が空くのを待つあいだの状態。行き先は、上の一覧から選ぶ"],
+  ["screens/place/Station4.tsx", "旅に出られます", "空いている旅の枠の状態。行き先は、下の一覧から選ぶ"],
+  ["screens/reply4.ts", "受け取ってから、次の旅に出てね", "枠がいっぱいのときの断り。行き先は選んだあと"],
+  ["signs4.ts", "〈名〉から旅に出る", "乗り場の札（その場所で何ができるか）。行き先は中で選ぶ"],
+  ["story/items.ts", "材料をそろえる", "台本の無い物語の受け皿。台本の足りない物語は0本（`story_script_selftest.mjs` の items の足）なので、画面には出ない"],
+  ["story/script.ts", "まずは近くの街まで、旅に出てごらん", "タカシおじさんの台詞。頼みは、すぐ下の帯が「ティラナへ旅に出る」と名前で言う"],
+  ["story/script.ts", "ペットのお世話に慣れてきたね", "趣味の先生の祝いの台詞（すんだことを言う。頼みではない）"],
+];
+
+/** 字の並び（文字列・字の入ったテンプレート・JSX の字）を、TS の木から拾う。コメントは入らない */
+function stringsOf(file, edit) {
+  const out = [];
+  const src = ts.createSourceFile(file, textOf(file, edit), ts.ScriptTarget.ES2022, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const line = (n) => src.getLineAndCharacterOfPosition(n.getStart()).line + 1;
+  const walk = (n) => {
+    /* 名前の無い言い方の、ただ1つの置き場（前の口につないだあいだだけ使う。消す条件は `say4.ts`） */
+    if (ts.isVariableDeclaration(n) && n.name.getText(src) === "BARE4" && file === join(V4, "say4.ts")) return;
+    if (ts.isStringLiteralLike(n) || ts.isJsxText(n)) out.push({ text: n.text.trim(), line: line(n) });
+    /* 差し込みの前後は、名前の入る所を「〈名〉」にしてつなぐ（`${name}へ旅に出る` を、種類だけと読まない） */
+    if (ts.isTemplateExpression(n)) out.push({ text: n.head.text + n.templateSpans.map((s) => `〈名〉${s.literal.text}`).join(""), line: line(n) });
+    ts.forEachChild(n, walk);
+  };
+  walk(src);
+  return out;
+}
+const filesOf = (dir) => readdirSync(dir).flatMap((n) => {
+  const p = join(dir, n);
+  return statSync(p).isDirectory() ? filesOf(p) : /\.tsx?$/.test(n) ? [p] : [];
+});
+const SCREENS = filesOf(V4).filter((p) => !/Bench\.tsx$|\.gen\.ts$/.test(p));
+
+/* ---------------------------------------------------------------- 本物のくらし */
+
+const stateOf = (id) => TOUR.STATES.find((s) => s.id === id) ?? stop(`状態 ${id} が game_tour.mjs に無い`);
+/** 見る人（オーナーの言う5つの状態に、通しの道具の状態を当てる） */
+const PEOPLE = [
+  ["始めたばかり", "q-new"], ["途中", "q-mid"], ["全部開いた", "q-all"], ["ペットのいない人", "q-nopet"], ["名所の無い人", "q-nolm"],
+];
+const LIVES = [];
+for (const [label, id] of PEOPLE) {
+  const s = await TOUR.makeServer(G, stateOf(id));
+  const [code, a] = await s.answer("GET", "/game/v4/me", null);
+  if (code !== 200 || !a.me) stop(`${label} のくらしが読めない（${code}）`);
+  LIVES.push({ label, me: a.me });
+}
+const copy = (x) => JSON.parse(JSON.stringify(x));
+/** 前の口の答え（この変更の前に返していなかった欄を落とす） */
+function oldMouth(me) {
+  const v = copy(me);
+  delete v.asks;
+  delete v.coop?.plots;
+  /* 前の依頼は種類だけ（`target` は採集の動きだけ） */
+  for (const t of v.daily?.tasks ?? []) {
+    delete t.on;
+    delete t.verb;
+    delete t.care;
+  }
+  return v;
+}
+
+/* ---------------------------------------------------------------- 足 */
+
+const IDS = ["travel", "cook", "gourmet", "photo", "pet"];
+const plain = (html) => html.replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]*>/g, "\n").split("\n").map((x) => x.trim()).filter(Boolean);
+
+async function legs(edit = {}) {
+  const load = world(edit);
+  const out = {};
+  const leg = (name, f) => {
+    try {
+      out[name] = f() ?? true;
+    } catch (e) {
+      out[name] = `落ちた: ${String(e.message).split("\n")[0]}`;
+    }
+  };
+  const say = load(join(V4, "say4.ts"));
+  const name4 = load(join(V4, "name4.ts"));
+  const { withNames } = load(join(V4, "story", "named.ts"));
+  const { withLack } = load(join(V4, "story", "now.ts"));
+  const { withFollow } = load(join(V4, "story", "follow.ts"));
+  const { STEPS } = load(join(V4, "story", "script.ts"));
+  const { bandOf, actOf } = load(join(V4, "story", "aim.ts"));
+  const { nowOf } = load(join(V4, "story", "lead.ts"));
+  const Daily4 = load(join(V4, "screens", "Daily4.tsx")).default;
+  const Level4 = load(join(V4, "screens", "Level4.tsx")).default;
+  const Bag4 = load(join(V4, "screens", "Bag4.tsx")).default;
+  const Hobby = load(join(V4, "screens", "hobby", "Hobby4.tsx")).default;
+  const { replyOf4 } = load(join(V4, "screens", "reply4.ts"));
+  const quest4 = load(join(V4, "quest4.ts"));
+  const none = async () => ({ ok: true });
+  const api = { me: none, act: none };
+  /** くらしを、島の画面と同じ順に整える */
+  const lifeOf = (me) => ({ ...me, story: withNames(withLack(withFollow(me.story, null), me, Date.now(), {}), me) });
+  /** 遊ぶ人が見る画面（名前 → 描いた HTML） */
+  /* 名前の折れる所に入れた幅の無い切れ目（`wrapName4`）は、字の突き合わせでは読まない */
+  const el = (c, p) => server.renderToStaticMarkup(React.createElement(c, p)).replaceAll("\u200b", "");
+  const draw = (me) => {
+    const view = lifeOf(me);
+    const now = nowOf(view, { pos: { x: 0, y: 0 }, district: null }, { name: (f) => name4.nameOfKey4(`m:${f}`, f), now: Date.now(), done: view.story?.done ?? [] });
+    const got = {
+      デイリー依頼: el(Daily4, { view, onBack() {}, opened: none, onRoute() {} }),
+      島民レベル: el(Level4, { view, at: null, onBack() {}, onNow() {}, now, opened: none }),
+      持ち物: el(Bag4, { view, jewels: 0, busy: false, onClose() {}, send: none, onHold: null }),
+    };
+    for (const id of IDS) for (const tab of ["mastery", id === "pet" ? "care" : "quest"]) got[`${id} の ${tab}`] = el(Hobby, { view, id, tab, busy: false, send: none, api, close() {}, open() {} });
+    return { view, now, got };
+  };
+
+  leg("gen", () => {
+    try {
+      execFileSync(process.execPath, [join(ROOT, "functions", "tools", "v4names.mjs"), "--check"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    } catch (e) {
+      return String(e.stdout || e.stderr || e.message).trim();
+    }
+  });
+
+  leg("names", () => {
+    const fn = (f) => load(join(FN, f));
+    const { CITIES4, CITY_FOODS4 } = fn("content4.ts");
+    const { RECIPES4 } = fn("cook.ts");
+    const { QUIZ_DISHES4 } = fn("quiz.gen.ts");
+    const { PLOTS, PETS } = load(join(SITE, "content", "game.ts"));
+    const ids = (rows) => rows.map((r) => r.id);
+    const all = {
+      pick: ids(PLOTS).length ? Object.keys(say.COUNT4).map((x) => `m:${x}`) : [], go: ids(CITIES4).map((x) => `t:${x}`), trip: ids(CITIES4).map((x) => `t:${x}`), home: ids(CITIES4).map((x) => `t:${x}`),
+      cook: RECIPES4.map((r) => `d:${r.id ?? r.slug}`), dish: RECIPES4.map((r) => `d:${r.id ?? r.slug}`), dine: ids(QUIZ_DISHES4).map((x) => `o:${x}`), photo: ids(PLOTS).map((x) => `l:${x}`),
+      edit: [...ids(QUIZ_DISHES4).map((x) => `o:${x}`), ...ids(PLOTS).map((x) => `l:${x}`)], sell: [...ids(QUIZ_DISHES4).map((x) => `v:${x}`), ...ids(PLOTS).map((x) => `f:${x}`), ...ids(CITY_FOODS4).map((x) => `m:${x}`)],
+      pet: ids(PETS).map((x) => `p:${x}`),
+    };
+    for (const [a, b] of [["shake", "pick"], ["dig", "pick"], ["put", "edit"], ["take", "edit"], ["eat", "cook"], ["feed", "pet"], ["bath", "pet"], ["play", "pet"], ["trick", "pet"], ["walk", "pet"]]) all[a] = all[b];
+    const lost = Object.keys(say.SAY4).filter((d) => !all[d]?.length);
+    if (lost.length) return `対象の並びが無い種類: ${lost.join("・")}`;
+    let n = 0;
+    for (const [as, keys] of Object.entries(all)) {
+      for (const on of keys) {
+        const name = name4.nameOfKey4(on);
+        const art = name4.artOfKey4(on);
+        const text = name4.askText4({ type: "", on }, { as, n: 2 });
+        if (!text?.includes(name)) return `${as} × ${on} の文「${text}」に、名前「${name}」が無い`;
+        if (bareIn(text)) return `${as} × ${on} の文「${text}」が、種類だけの言い方`;
+        if (!art || !(art.startsWith("data:") || existsSync(join(PUBLIC, art.split("?")[0])))) return `${on} の絵が無い（${art}）`;
+        n += 1;
+      }
+    }
+    if (n < 280) return `見た組が ${n} しか無い`;
+  });
+
+  leg("words", () => {
+    const used = new Set();
+    const bad = [];
+    for (const f of [...SCREENS, join(SITE, "app", "play", "page.tsx")]) {
+      const rel = relative(V4, f);
+      if (SKIP[rel]) continue;
+      for (const { text, line } of stringsOf(f, edit)) {
+        const hit = bareIn(text);
+        if (!hit) continue;
+        const at = ALLOW.findIndex(([a, t]) => a === rel && text.includes(t));
+        if (at >= 0) used.add(at);
+        else bad.push(`${rel}:${line}「${text.slice(0, 60)}」`);
+      }
+    }
+    if (bad.length) return `種類だけの頼みが ${bad.length} か所: ${bad.join(" / ")}`;
+    const left = ALLOW.filter((_, i) => !used.has(i));
+    if (left.length) return `許す表に、もう無い字が残っている: ${left.map((x) => `${x[0]}「${x[1]}」`).join("・")}`;
+  });
+
+  leg("single", () => {
+    /* 図鑑の並び（名前と絵の正）から、1件を選んで `.name` を読む・名前の写しを読む */
+    const LIST = /^(PLOTS|MATERIALS|PETS|RARE_ITEMS|APPS)$/;
+    const bad = [];
+    for (const f of filesOf(V4)) {
+      const rel = relative(V4, f);
+      if (rel === "name4.ts" || rel === "names4.gen.ts") continue;
+      const src = ts.createSourceFile(f, textOf(f, edit), ts.ScriptTarget.ES2022, true, f.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+      const walk = (n) => {
+        if (ts.isPropertyAccessExpression(n) && n.name.text === "name" && ts.isCallExpression(n.expression)) {
+          const c = n.expression.expression;
+          const of = ts.isPropertyAccessExpression(c) && c.name.text === "find" && ts.isIdentifier(c.expression) ? c.expression.text : ts.isIdentifier(c) ? c.text : "";
+          if (LIST.test(of) || of === "recipeBySlug") bad.push(`${rel} の ${of}`);
+        }
+        if (ts.isImportDeclaration(n) && /names4\.gen$/.test(n.moduleSpecifier.text ?? "")) bad.push(`${rel} の names4.gen`);
+        ts.forEachChild(n, walk);
+      };
+      walk(src);
+    }
+    if (bad.length) return `対象の名前を、name4.ts を通さずに引いている: ${bad.join("・")}`;
+  });
+
+  leg("band", () => {
+    const em = (t) => [...t].reduce((a, c) => a + (/[\x20-\x7e]/.test(c) ? 0.6 : 1), 0);
+    const asks = Object.keys(STEPS).filter((id) => STEPS[id].kind === "guide" && typeof STEPS[id].act !== "string");
+    if (asks.length < 15) return `対象を言う手順が ${asks.length} しか無い`;
+    /** 名指しできた手順（どれか1人で言えればよい。持ち物が空の人は、先にすることを言う） */
+    const named = new Set();
+    for (const { label, me } of LIVES) {
+      for (const id of asks) {
+        const chapter = me.story?.step?.chapter ?? "c4";
+        const st = { chapter, step: id, until: null };
+        const story = withNames({ ...me.story, step: st, open: [st], lack: undefined }, me);
+        const text = actOf(story.step);
+        if (!text) return `${label}: ${id} の帯に字が無い`;
+        if (em(text) > 28) return `${label}: ${id} の帯「${text}」が ${em(text)} 字ぶん`;
+        if (story.step.on && !bareIn(text)) named.add(id);
+        else if (story.step.on) return `${label}: ${id} の帯「${text}」が、種類だけの言い方`;
+      }
+      const v = lifeOf(me);
+      if (v.story?.step && !bandOf(v.story)?.text) return `${label}: いまの帯に字が無い`;
+    }
+    const left = asks.filter((id) => !named.has(id));
+    if (left.length) return `だれのくらしでも、対象の名前で言えない手順: ${left.join("・")}`;
+  });
+
+  leg("screens", () => {
+    for (const { label, me } of LIVES) {
+      const { view, now, got } = draw(me);
+      for (const [where, html] of Object.entries(got)) {
+        for (const t of plain(html)) if (bareIn(t) && !ALLOW.some(([, w]) => t.includes(w))) return `${label}の${where}に「${t}」`;
+      }
+      const day = got["デイリー依頼"];
+      const tasks = view.daily?.tasks ?? [];
+      if (!tasks.length) return `${label}: デイリー依頼が1件も無い`;
+      for (const t of tasks) {
+        if (!day.includes(`data-on="${t.on}"`)) return `${label}: 依頼 ${t.on} の絵がカードに無い`;
+        const name = name4.nameOfKey4(t.on).replace(/（.*$/, "");
+        if (!day.replace(/<[^>]*>/g, "").includes(name)) return `${label}: 依頼のカードに「${name}」が無い`;
+      }
+      const plots = me.coop?.plots ?? [];
+      if (!plots.length) return `${label}: 建設中の名所が1軒も無い`;
+      const q = got["photo の quest"];
+      for (const p of plots) if (!q.includes(`data-plot="${p.id}"`) || !q.replace(/<[^>]*>/g, "").includes(p.name.replace(/（.*$/, ""))) return `${label}: 建設中の「${p.name}」が島クエストに無い`;
+      if (!now.text || bareIn(now.text)) return `${label}: 「いまやること」が「${now.text}」`;
+    }
+    if (!LIVES.some(({ me }) => (me.coop?.plots ?? []).length > 1)) return "同時に進む名所が1軒しか無い";
+  });
+
+  leg("gap", () => {
+    for (const { label, me } of LIVES) {
+      /* いまの画面 × 前の口 */
+      const { now, got } = draw(oldMouth(me));
+      for (const [where, html] of Object.entries(got)) if (plain(html).join("").length < 20) return `前の口: ${label}の${where}が空`;
+      if (!now.text) return `前の口: ${label}の「いまやること」が空`;
+      const cards = (got["デイリー依頼"].match(/dl5-what/g) ?? []).length;
+      if (cards < (me.daily?.tasks ?? []).length) return `前の口: ${label}のデイリー依頼のカードが ${cards} 枚しか無い`;
+      replyOf4(oldMouth(me), oldMouth(me), { coins: 4 });
+      replyOf4(me, me, { quest: "x" });
+      /* 前の画面 × いまの口（前の画面が必ず読む欄） */
+      const row = (me.coop?.rows ?? []).find((r) => r.kind === "landmark");
+      if (row?.next !== null && (!row?.plot?.id || !row.plot.name || typeof row.have !== "number" || typeof row.need !== "number")) return `前の画面: ${label}の名所の行に、1軒ぶんの欄（plot・have・need）が無い`;
+      for (const t of me.daily.tasks) if (!t.id || !t.type || !("target" in t) || typeof t.n !== "number" || typeof t.need !== "number") return `前の画面: 依頼 ${t.id} の欄が足りない`;
+    }
+  });
+
+  leg("seen", () => {
+    const store = new Map();
+    globalThis.window = { sessionStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) } };
+    try {
+      const p = (have) => [{ id: "a", name: "あ", have, need: 100, likes: [], shot: null }, { id: "b", name: "い", have: 5, need: 100, likes: [], shot: null }];
+      quest4.shownPlots4(p(40));
+      quest4.addQuest4(p(40), [{ id: "a", add: 25, hot: true }, { id: "b", add: 5, hot: false }]);
+      const one = quest4.shownPlots4(p(40)).map((x) => x.have);
+      if (one.join() !== "65,10") return `遊んだ直後の進みが ${one}（65,10 のはず）`;
+      const two = quest4.shownPlots4(p(66)).map((x) => x.have);
+      if (two.join() !== "66,10") return `島のまとめのあとの進みが ${two}（66,10 のはず。二重に足した）`;
+      quest4.addQuest4(p(66), [{ id: "a", add: 80, hot: true }]);
+      if (quest4.shownPlots4(p(66))[0].have !== 100) return "建つ数を超えて出す";
+    } finally {
+      delete globalThis.window;
+    }
+  });
+  return out;
+}
+
+const LEGS = ["gen", "names", "words", "single", "band", "screens", "gap", "seen"];
+const F = (...n) => join(V4, ...n);
+/** [名前, 落ちるはずの足, 書き換え] */
+const CONTROLS = [
+  /* 画面の1か所に、種類だけの頼みを書き戻す */
+  ["word", ["words", "screens"], { [F("screens", "Daily4.tsx")]: [['title="デイリー依頼"', 'title="料理を作る"']] }],
+  /* 物語の手順を、種類だけの字に戻す */
+  ["script", ["words"], { [F("story", "script.ts")]: [['"k77:petCare": { kind: "guide", act: { do: "pet" } },', '"k77:petCare": { kind: "guide", act: "ペットのお世話をする" },']] }],
+  /* 文の形から名前を落とす */
+  ["noname", ["names"], { [F("say4.ts")]: [["  walk: (f) => `${f.name}と散歩に行く`,", "  walk: () => `散歩に行く`,"]] }],
+  /* 街の絵を1つ落とす */
+  ["noart", ["names"], { [F("name4.ts")]: [['  sofia: "mineral-baths:built",\n', ""]] }],
+  /* 画面が、自分で図鑑を引く */
+  ["lookup", ["single"], { [F("screens", "place", "look4.ts")]: [["export const dishName4 = (id: string): string => nameOfKey4(`d:${id}`, id);", "export const dishName4 = (id: string): string => recipeBySlug(id)?.name ?? id;"]] }],
+  /* 口の名指しを読まない（帯が種類だけに戻る） */
+  ["noask", ["band"], { [F("story", "named.ts")]: [["const evs = view.asks?.ev ?? {};", "const evs = {} as Record<string, Ask4>;"]] }],
+  /* 名所を1軒しか並べない */
+  ["oneplot", ["screens"], { [F("screens", "hobby", "Hobby4.tsx")]: [["shownPlots4(v.coop?.plots ?? [])", "shownPlots4((v.coop?.plots ?? []).slice(0, 1))"]] }],
+  /* 建設中の名所の欄を必ず在るものとして読む（前の口で落ちる） */
+  ["mustplots", ["gap"], { [F("screens", "hobby", "tidy4.ts")]: [["const plots = Array.isArray(c.plots)\n    ? objs(c.plots)", "const plots = true\n    ? (c.plots as Any[])"]] }],
+  /* 自分の分を重ねない */
+  ["back", ["seen"], { [F("quest4.ts")]: [["Math.max(p.have, s[p.id] ?? 0)", "p.have"]] }],
+];
+
+const print = (r) => LEGS.reduce((n, l) => (console.log(`  ${r[l] === true ? "ok" : "NG"}   ${l}${r[l] === true ? "" : `  … ${r[l]}`}`), n + (r[l] === true ? 0 : 1)), 0);
+const only = process.env.BREAK;
+if (only) {
+  const c = CONTROLS.find((x) => x[0] === only) ?? stop(`知らない BREAK: ${only}`);
+  process.exit(print(await legs(c[2])) ? 1 : 0);
+}
+console.log("# 頼みは、いつも対象の名前と絵で言う");
+let bad = print(await legs());
+if (process.env.QUICK) process.exit(bad ? 1 : 0);
+console.log("\n# 対照: 守りを1本ずつ外すと、狙った足だけが落ちる");
+for (const [name, want, edit] of CONTROLS) {
+  const r = await legs(edit);
+  const red = LEGS.filter((l) => r[l] !== true);
+  const ok = red.join() === want.join();
+  if (!ok) bad += 1;
+  console.log(`  ${ok ? "ok" : "NG"}   BREAK=${name} → 落ちたのは ${red.join("・") || "なし"}${ok ? "" : `（${want.join("・")} のはず）`}  … ${String(red.map((l) => r[l])[0] ?? "").slice(0, 160)}`);
+}
+console.log(`\n足 ${LEGS.length} 本・対照 ${CONTROLS.length} 本 / 落ちた ${bad}`);
+process.exit(bad ? 1 : 0);

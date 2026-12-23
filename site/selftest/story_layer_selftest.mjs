@@ -435,7 +435,7 @@ function check(m, text) {
       const st = storyAt(ch, id, { main: isMain(ch) });
       const got = m.bandOf(st)?.text ?? null;
       const s = m.STEPS[id];
-      const want = s.kind === "guide" ? m.guideAct(s, ch) : s.kind === "talk" || s.kind === "quiz" ? m.talkAct(s.who) : s.kind === "memory" ? m.ISLE_WORDS.memory : s.act;
+      const want = s.kind === "guide" ? m.guideAct(s) : s.kind === "talk" || s.kind === "quiz" ? m.talkAct(s.who) : s.kind === "memory" ? m.ISLE_WORDS.memory : s.act;
       ok("band", got === want, `${id} の帯「${got}」が台本の字「${want}」でない`);
       ok("band", !!got && !EMOJI.test(got) && !BAN.test(got), `${id} の帯の字「${got}」に絵文字か仕組みの話がある`);
     }

@@ -80,7 +80,9 @@ const BREAKS = [
   ["stwide", "corner", "hud", "stamina: { gap: 6, width: 176, height: 48 },", "stamina: { gap: 6, width: 260, height: 48 },"],
   ["kit", "plots", "scene", "const bare = !here && bareYet;", "const bare = false;"],
   ["foot", "plots", "scene", "if (freeFoot(id, bare)) gridDirty = true;", ""],
-  ["three", "plots", "shape", "|| p.id === building]))", "|| isPlaced(isle, p.id)]))"],
+  ["three", "plots", "shape", "|| building.includes(p.id)]))", "|| isPlaced(isle, p.id)]))"],
+  /* 4軒いっしょに建てているのに、島には1軒しか出さない（直す前の形。決定の記録 0126） */
+  ["one", "plots", "shape", 'isPlaced(isle, p.id)).map((p) => p.id);', 'isPlaced(isle, p.id)).slice(0, 1).map((p) => p.id);'],
   ["gain", "gain", "notice", "const quiet = held || front.reading;", "const quiet = false;"],
   ["nohold", "gain", "isle", "useEffect(() => holdGain(hudHidden), [hudHidden, holdGain]);", ""],
   ["walk", "folk", "scene", "const ok = (free || roomy(nx, ny, me.x, me.y)) && ", "const ok = true && "],
@@ -149,8 +151,8 @@ function check(src, hud) {
     const arm = view.slice(view.indexOf("if (bare) {"), view.indexOf("if (!here) {"));
     if (!arm.includes("pl.kit.visible = false;") || !arm.includes("pl.lot.visible = false;") || !arm.includes("pl.stage = null;")) return "何も描かない予定地に、置き物か区画が残る";
     if (!view.includes("if (freeFoot(id, bare)) gridDirty = true;")) return "何も描かない予定地の足元が歩けないまま（見えない壁）";
-    if (!isle.includes("shape4(isleNow, landed ? veils : undefined)") || !src.shape.includes("plotOrder().find((p) => at(p.id) === \"site\" && isPlaced(")) return "島の画面が、いま建てている1つを見た日の順の頭から選ばない";
-    if (!isle.includes("placed: shape.placed,") || !src.shape.includes("placed: Object.fromEntries(PLOTS.map((p) => [p.id, at(p.id) !== \"site\" || p.id === building]))")) return "島の画面が、建ったものと建てている1つのほかの予定地も置く";
+    if (!isle.includes("shape4(isleNow, landed ? veils : undefined)") || !src.shape.includes("plotOrder().filter((p) => at(p.id) === \"site\" && isPlaced(isle, p.id)).map((p) => p.id);")) return "島の画面が、いま同時に建てている名所（K-85 の軒数）を、見た日の順に全部出さない";
+    if (!isle.includes("placed: shape.placed,") || !src.shape.includes("placed: Object.fromEntries(PLOTS.map((p) => [p.id, at(p.id) !== \"site\" || building.includes(p.id)]))")) return "島の画面が、建ったものと建てている名所のほかの予定地も置く";
     return true;
   })();
 

@@ -112,8 +112,10 @@ const built = new Map();
 async function script(src) {
   if (built.has(src)) return built.get(src);
   const dir = mkdtempSync(join(tmpdir(), "sface-"));
-  writeFileSync(join(dir, "script.ts"), src);
-  execFileSync(TSC, ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--strict", "--outDir", dir, join(dir, "script.ts")], { stdio: "inherit" });
+  writeFileSync(join(dir, "script.ts"), src.replace('from "../say4"', 'from "./say4.js"'));
+  /* 台本が読むのは、頼みの文の表（`say4.ts`）1つ */
+  writeFileSync(join(dir, "say4.ts"), readFileSync(join(STORY, "..", "say4.ts"), "utf8"));
+  execFileSync(TSC, ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--strict", "--outDir", dir, join(dir, "say4.ts"), join(dir, "script.ts")], { stdio: "inherit" });
   const m = await import(pathToFileURL(join(dir, "script.js")).href);
   built.set(src, m);
   return m;

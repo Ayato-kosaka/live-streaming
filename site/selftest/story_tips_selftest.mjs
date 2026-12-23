@@ -41,7 +41,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -49,7 +49,8 @@ const SITE = join(HERE, "..");
 const ROOT = join(SITE, "..");
 const TSC = join(SITE, "node_modules", ".bin", "tsc");
 const STORY_DIR = join(SITE, "components", "game", "v4", "story");
-const FILES = ["tips.ts", "script.ts"];
+/* `say4.ts`（頼みの文の表。台本が読む）は1つ上の置き場に在る */
+const FILES = ["tips.ts", "script.ts", "../say4.ts"];
 /** 字だけを見るもの */
 const TEXT = ["Tips4.tsx"];
 const SRC = Object.fromEntries([...FILES, ...TEXT].map((f) => [f, readFileSync(join(STORY_DIR, f), "utf8")]));
@@ -91,14 +92,14 @@ const LEGS = ["names", "words", "pick", "hobby", "pet", "told", "order", "wear",
 async function compile(tag, files) {
   const dir = mkdtempSync(join(tmpdir(), `tips-${tag}-`));
   const names = Object.keys(files);
-  for (const f of names) writeFileSync(join(dir, f), files[f].replace(/from "\.\/([\w.]+)"/g, 'from "./$1.js"'));
+  for (const f of names) writeFileSync(join(dir, basename(f)), files[f].replace(/from "\.{1,2}\/([\w.]+)"/g, 'from "./$1.js"'));
   execFileSync(
     TSC,
-    ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--strict", "--outDir", dir, ...names.map((f) => join(dir, f))],
+    ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--strict", "--outDir", dir, ...names.map((f) => join(dir, basename(f)))],
     { stdio: "inherit" },
   );
   const m = {};
-  for (const f of names) Object.assign(m, await import(pathToFileURL(join(dir, f.replace(/\.ts$/, ".js"))).href));
+  for (const f of names) Object.assign(m, await import(pathToFileURL(join(dir, basename(f, ".ts") + ".js")).href));
   return m;
 }
 

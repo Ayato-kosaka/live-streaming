@@ -134,6 +134,35 @@ const parcelOf = (city, ride, now, hit) => ({
  * `rich` は、既存の人の書類を、5つの趣味が全部開いた人に上げたもの（遊び方の図と同じ人。`play_figs.mjs` の `rich`）。
  * まだ開いていない趣味の画面は作らない（VU-24）ので、5つの趣味の画面と札は、この人で撮る
  */
+const stateOf = (id) => STATES.find((s) => s.id === id);
+/** 遊び方の図の状態の書類（`play_figs.mjs`） */
+async function figState(id, doc, now) {
+  const { STATES: FIG_STATES } = await import("./play_figs.mjs");
+  return FIG_STATES.find((s) => s.id === id).patch(doc, now);
+}
+/** 4軒の工事の途中（進みはばらばら。点と、要る点。建つ順の、まだ建っていない頭から） */
+const WORKS = [[512, 750], [640, 1650], [210, 2950], [90, 4450]];
+/**
+ * 島の書類に、同時に進む名所の工事を置く（`coop.ts` の `works`）。
+ * @param {object} db 偽の置き場
+ * @param {number} now いま
+ * @param {number} built 先に建った名所の数
+ * @return {Promise<void>}
+ */
+async function seedWorks(db, now, built) {
+  const P = await import(pathToFileURL(fromRoot("functions/src/game/v4/photo.ts")).href);
+  const C = await import(pathToFileURL(fromRoot("functions/src/game/v4/chapter.ts")).href);
+  const order = P.landmarks4().map((m) => m.plot.id);
+  const t = now - 86_400_000;
+  const on = order.slice(built, built + WORKS.length);
+  await db.doc(`gameIsland/${C.CHAPTER4}`).set({
+    v: 4, island: C.CHAPTER4, first: t - 86_400_000,
+    open: Object.fromEntries(order.slice(0, built).map((id) => [id, t])),
+    base: Object.fromEntries(on.map((id) => [id, {}])),
+    works: Object.fromEntries(on.map((id, i) => [id, { n: WORKS[i][0], need: WORKS[i][1] }])),
+    seen: {},
+  });
+}
 export const STATES = [
   { id: "new", label: "新規" },
   { id: "existing", label: "既存" },
@@ -380,6 +409,20 @@ export const STATES = [
       return STATES.find((s) => s.id === "veil").patch(doc, now);
     },
   },
+  /*
+   * **島クエストが同時に4軒進んでいる島**（K-85。本番は、島に最初の数えが入った日からいつもこの形）の、いろいろな人。デイリー・
+   * 島クエスト・「いまやること」・帯・知らせを、オーナーの言う5つの状態で見る（決定の記録 0126）。`gamev4_named_selftest.mjs` も
+   * 同じ状態を読む
+   */
+  { id: "q-new", label: "始めたばかり（名所の工事が4か所）", named: true, seed: (db, now) => seedWorks(db, now, 0) },
+  { id: "q-mid", label: "途中（第6話の頭・名所の工事が4か所）", from: "existing", named: true, patch: (doc, now) => stateOf("at6").patch(doc, now), seed: (db, now) => seedWorks(db, now, 1) },
+  { id: "q-all", label: "全部開いた（名所の工事が4か所）", from: "existing", named: true, patch: (doc, now) => figState("life", doc, now), seed: (db, now) => seedWorks(db, now, 2) },
+  {
+    id: "q-nopet", label: "ペットのいない人（名所の工事が4か所）", from: "existing", named: true,
+    patch: async (doc, now) => ({ ...(await figState("life", doc, now)), pets: [], pet: {} }),
+    seed: (db, now) => seedWorks(db, now, 2),
+  },
+  { id: "q-nolm", label: "名所が1つも建っていない人（名所の工事が4か所）", from: "existing", named: true, patch: (doc, now) => stateOf("veil").patch(doc, now), seed: (db, now) => seedWorks(db, now, 0) },
   /*
    * ログインしていない人（`?v4mock=guest`。島の画面はくらしを読まず、メニューをログインしていない人の形にする。`Isle4.tsx` の
    * `guestMock`）。全景・近景・メニューで何が見えるかを撮る（オーナー 2026-12-18「非ログインの人の仕様」）
@@ -1240,7 +1283,7 @@ export async function load(url, ctx, next) {
   );
   const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
   try {
-    const [sv, parts, eng, mig, harness, district, aim, script, chapter] = await Promise.all([
+    const [sv, parts, eng, mig, harness, district, aim, script, chapter, names] = await Promise.all([
       imp("functions/src/game/v4/serve.ts"),
       imp("functions/src/game/v4/parts.ts"),
       imp("functions/src/game/v4/engine.ts"),
@@ -1250,9 +1293,10 @@ export async function load(url, ctx, next) {
       imp("site/components/game/v4/story/aim.ts"),
       imp("site/components/game/v4/story/script.ts"),
       imp("functions/src/game/v4/chapter.ts"),
+      imp("site/components/game/v4/name4.ts"),
     ]);
     SCRIPT = script;
-    return { sv, parts, eng, mig, harness, district, aim, script, chapter };
+    return { sv, parts, eng, mig, harness, district, aim, script, chapter, names };
   } catch (e) {
     blind(`口の中身か島の定義を読めない（${String(e).split("\n")[0].slice(0, 200)}）`);
   }
@@ -1305,6 +1349,8 @@ export async function makeServer(G, state) {
     return [200, { ok: true, me: out.me, ...(out.got ? { got: out.got } : {}) }];
   }
   return {
+    /** 口の答え（画面を開かない確かめが、同じ状態の「くらし」を読む） */
+    answer,
     stats,
     last: () => last,
     /** 置き場の「いま」（進めた分を足した時刻） */
@@ -2812,17 +2858,19 @@ const DAILY_AT = { cook: "kitchen", trip: "busstop", dine: "diner", photo: "towe
 
 /**
  * **デイリー依頼1件の、次に歩く先**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。遊ぶ人と同じ選びかた:
+ * - 依頼は対象を名指しする（`on`。決定の記録 0126）。採集はその食材の点、料理はその料理だけを見る
  * - 採集は、出ている点のうち**いる所にいちばん近い点**（前は並びの先頭の点で、島の端まで歩いて時間を使い切った）
- * - 料理は、作れる品があれば台所。無ければ、採集だけでそろう品のうち足りない数がいちばん少ない品の、**足りない食材**の点
+ * - 料理は、作れれば台所。作れなければ、採集だけでそろうなら**足りない食材**の点
  *   （前は並びの先頭の点を拾い続け、トマトだけが増えて1品も作れない日があった）
  * - 編集は、入れる素材も編集中・仕上がりも無ければ、素材が手に入る料理通りの店（編集所の画面の1行のとおり）
  * @param {object | null} me 口の返事
- * @param {{ type: string, target?: string | null }} task 依頼
+ * @param {{ type: string, on?: string, target?: string | null }} task 依頼
  * @param {{ pick: readonly (readonly number[])[], shake: readonly (readonly number[])[] }} spots 採集の場所
  * @param {{ x: number, y: number } | null | undefined} where いる所
+ * @param {readonly { street: string, doors: readonly { id: string }[] }[]} [eats] 通りごとの店の扉（`district.ts` の `EATS4`）
  * @return {{ type: string, at: string | [number, number] } | null} 歩く先（いまはできなければ null）
  */
-export function dailyAim(me, task, spots, where) {
+export function dailyAim(me, task, spots, where, eats = []) {
   const points = me?.gather?.points ?? [];
   const canShake = me?.gather?.canShake !== false;
   const near = (ok) => {
@@ -2835,9 +2883,10 @@ export function dailyAim(me, task, spots, where) {
     }
     return best ? { type: "gather", at: [best.xy[0], best.xy[1] + 20] } : null;
   };
-  if (task.type === "gather") return near((p) => p.kind === (task.target === "shake" ? "shake" : "pick"));
+  const on = BREAK === "dailyon" ? null : task.on?.slice(2) ?? null;
+  if (task.type === "gather") return near((p) => (on ? p.food === on : p.kind === (task.target === "shake" ? "shake" : "pick")));
   if (task.type === "cook") {
-    const recipes = me?.cook?.recipes ?? [];
+    const recipes = (me?.cook?.recipes ?? []).filter((r) => !on || r.id === on);
     const busy = (me?.cook?.row ?? []).some((x) => x.play);
     if (busy || recipes.some((r) => r.can > 0)) return { type: "cook", at: DAILY_AT.cook };
     const have = new Map((me?.cook?.foods ?? []).map((f) => [f.food, f.n]));
@@ -2851,6 +2900,12 @@ export function dailyAim(me, task, spots, where) {
   if (task.type === "edit") {
     const e = me?.edit;
     if (e && !(e.media?.length || e.busy?.length || e.queue?.length || e.done?.n)) return { type: "dine", at: DAILY_AT.dine };
+  }
+  /* 食べる依頼は、その料理が出ている通りの店（画面の「行き方」と同じ。`Daily4.tsx` の `goalOf`） */
+  if (task.type === "dine" && on) {
+    const street = me?.eatery?.streets?.find((x) => x.seats.some((q) => q.free && q.dish?.id === on))?.id;
+    const door = eats.find((e) => e.street === street)?.doors[0]?.id;
+    if (door) return { type: "dine", at: door };
   }
   return DAILY_AT[task.type] ? { type: task.type, at: DAILY_AT[task.type] } : null;
 }
@@ -2963,16 +3018,40 @@ async function dailyGo(t, to) {
  */
 export const dailyStray = (type, place) => !!place && BREAK !== "dailyact" && DAILY_AT[type] !== place;
 
+/**
+ * 開いている板の中で、字に名前の入ったマスを押す（まだ選ばれていないもの）。名前の折れる所の幅の無い切れ目と「（◯◯）」は読まない
+ * @param {object} page 画面
+ * @param {string} name 対象の名前
+ * @return {Promise<boolean>} 押したか
+ */
+async function pickNamed(page, name) {
+  const want = String(name ?? "").replace(/（.*$/, "");
+  if (!want) return false;
+  return page
+    .evaluate(
+      ([sel, w]) => {
+        const box = [...document.querySelectorAll(sel)].find((x) => x.getClientRects().length > 0);
+        const cells = [...(box?.querySelectorAll("li button, .u4-grid button") ?? [])].filter((b) => !b.disabled && b.getAttribute("aria-pressed") !== null);
+        const b = cells.find((x) => (x.textContent + (x.getAttribute("aria-label") ?? "")).replace(/[\s\u200b]/g, "").includes(w));
+        if (!b || b.getAttribute("aria-pressed") === "true") return false;
+        b.click();
+        return true;
+      },
+      [SEL.sheet, want],
+    )
+    .catch(() => false);
+}
+
 /** デイリーの途中で開いた板で、品のマスを選ぶ手順（`TUTORIAL.picks` の鍵） */
 const DAILY_PICK = { edit: "k77:enqueue" };
 
 /**
  * 物語の手順が、遊ぶ人の手では進まない待ちか（島に名所が建つのを待つ。VS-14）。帯の字で読む（`story/now.ts` の
- * `LANDMARK_WAIT_BAND`）。このあいだ、遊ぶ人はデイリー依頼などで遊ぶ
+ * `landmarkBand`・`LANDMARK_WAIT_BAND`。いま建てている名所の名前で「〈名所〉の完成を待つ」と言う）。このあいだ、遊ぶ人はデイリー依頼などで遊ぶ
  * @param {string | null | undefined} band 帯の字
  * @return {boolean} 待ちか
  */
-export const bandWaits = (band) => band === "島に名所が建つのを待つ";
+export const bandWaits = (band) => /^(島に名所が建つの|.+の完成)を待つ$/.test(String(band ?? ""));
 
 /**
  * **日をまたぐ長い回の1手**（`MODE=long`）。物語の章が島民レベルを待っているあいだ（帯の手順が無い）、遊ぶ人と同じく
@@ -2998,7 +3077,7 @@ async function dailyRound(t, sec) {
 }
 
 /** 今日のデイリー依頼の進み（`cook 0/1` の並び） */
-const dailyLeft = (me) => (me?.daily?.tasks ?? []).map((x) => `${x.target ?? x.type} ${x.done ? "済" : `${x.n ?? "?"}/${x.need ?? "?"}`}`).join("・");
+const dailyLeft = (me) => (me?.daily?.tasks ?? []).map((x) => `${x.on ?? x.type} ${x.done ? "済" : `${x.n ?? "?"}/${x.need ?? "?"}`}`).join("・");
 
 /** `dailyRound` の1手の中身。したことの字を返す */
 async function dailyMove(t, sec) {
@@ -3010,7 +3089,7 @@ async function dailyMove(t, sec) {
   t.notes.days ??= [];
   let rec = t.notes.days.find((x) => x.day === day);
   if (day && !rec) {
-    rec = { day, sec, level: me?.resident?.level ?? null, tasks: tasks.map((x) => `${x.type}${x.target ? `:${x.target}` : ""}`), done: [], skipped: [] };
+    rec = { day, sec, level: me?.resident?.level ?? null, tasks: tasks.map((x) => `${x.type}${x.on ? `:${x.on}` : ""}`), done: [], skipped: [] };
     t.notes.days.push(rec);
     /* その日のデイリー依頼の画面を開いて見る（遊ぶ人が HUD のボタンから開くのと同じ） */
     await op(t, ["tile", "daily"]).catch(() => {});
@@ -3030,11 +3109,11 @@ async function dailyMove(t, sec) {
       if (rec && !rec.skipped.includes(task.type)) rec.skipped.push(task.type);
       continue;
     }
-    const to = dailyAim(me, task, G.district.GATHER4, (await look(page)).where);
+    const to = dailyAim(me, task, G.district.GATHER4, (await look(page)).where, G.district.EATS4);
     if (!to) continue;
     t.dailyTries.set(key, { sig, idle, all: was.all + 1 });
     /* 板の中の押しかた（`tutorial` の板の手）が、いまどの依頼で開いたかを読む */
-    t.dailyNow = { id: task.id, day, type: to.type, visit: (t.dailyNow?.visit ?? 0) + 1 };
+    t.dailyNow = { id: task.id, day, type: to.type, on: task.on ?? null, care: task.care ?? null, visit: (t.dailyNow?.visit ?? 0) + 1 };
     const why = await dailyGo(t, to);
     await page.evaluate((H) => window[H].route(null), HOOK).catch(() => {});
     let a = await look(page);
@@ -3051,7 +3130,7 @@ async function dailyMove(t, sec) {
       off = await page.click(SEL.act, { timeout: 3000 }).then(() => "", () => "（3秒で押せなかった）");
       await sleep(1200);
     }
-    return `デイリー「${task.target ?? task.type}」 → ${a.act ? `「${a.act}」${a.actOff ? "（押せない）" : fits ? off : "（押さない）"}` : "ボタン無し"}${why ? `（${why}）` : ""}`;
+    return `デイリー「${task.on ?? task.type}」 → ${a.act ? `「${a.act}」${a.actOff ? "（押せない）" : fits ? off : "（押さない）"}` : "ボタン無し"}${why ? `（${why}）` : ""}`;
   }
   /* こなせる依頼が無い: 日の切れ目まで時計を進める */
   const now = server.now();
@@ -3083,7 +3162,7 @@ async function dailyMove(t, sec) {
  * @return {Promise<string>} したこと
  */
 async function dailyBoard(t, s) {
-  const { page, server } = t;
+  const { page, server, G } = t;
   const d = t.dailyNow;
   const me = server.last();
   const got = await page.$(`:is(${SEL.sheet}) .st4-got button.u4-btn`);
@@ -3126,6 +3205,11 @@ async function dailyBoard(t, s) {
     (t.boardTries ??= new Map()).set(key, c + 1);
     return c < n;
   };
+  /* 依頼が名指しする品（料理・行き先・素材・ペット）のマスを、画面の字で選ぶ。1つの板で3回まで */
+  if (d.on && left("named", 3) && (await pickNamed(page, G.names.nameOfKey4(d.on, "")))) {
+    await sleep(900);
+    return `「${G.names.nameOfKey4(d.on, "")}」を選ぶ`;
+  }
   const want = TUTORIAL.picks[DAILY_PICK[d.type]];
   if (want && !(await page.$(`:is(${SEL.sheet}) [aria-pressed="true"]`)) && left("pick", 3)) {
     const cell = await page.$(`:is(${SEL.sheet}) ${want.grid} li button:not(:disabled)`);
@@ -3999,9 +4083,10 @@ export function menuNamed(text) {
  * - 帯の集めた数が要る数を超えない・いまが上限を超えない
  * @param {{ now: number | null, max: number | null, next: string | null, have: number | null, need: number | null }} seen 板の読み
  * @param {{ kind: string, now: number, max?: number | null, next: number | null, have?: number | null, need?: number | null }} row 口の行
+ * @param {readonly { id: string, name: string, have: number, need: number }[]} [plots] 口の建設中の名所
  * @return {string[]} 合わないところ（合っていれば空）
  */
-export function questBad(seen, row) {
+export function questBad(seen, row, plots = []) {
   const bad = [];
   const max = row.max ?? row.next ?? row.now;
   if (seen.now !== row.now) bad.push(`いまの数が ${seen.now}（口は ${row.now}）`);
@@ -4012,6 +4097,17 @@ export function questBad(seen, row) {
     const from = Math.min(row.now + 1, row.next);
     if (!nums.length) bad.push(`次に増えるものに番号が無い（「${seen.next ?? "無し"}」）`);
     else if (nums[0] !== from || nums[nums.length - 1] !== row.next) bad.push(`次に増えるものが「${seen.next}」（いま ${row.now} の次は ${from}、次の段は ${row.next}）`);
+  }
+  /* 名所の板は、同時に進む軒ごとに絵・名前・帯（決定の記録 0126）。口の並びと同じ軒が、前に見せた値より戻らず出る */
+  if (row.kind === "landmark") {
+    for (const p of plots) {
+      const b = (seen.plots ?? []).find((x) => x.id === p.id);
+      if (!b) bad.push(`建設中の「${p.name}」が板に無い`);
+      else if (!b.art) bad.push(`建設中の「${p.name}」に絵が無い`);
+      else if (b.need !== p.need || b.have < Math.min(p.have, p.need) || b.have > b.need) bad.push(`「${p.name}」の帯が ${b.have}/${b.need}（口は ${p.have}/${p.need}）`);
+    }
+    if ((seen.plots ?? []).length > plots.length) bad.push(`板に出た名所が ${seen.plots.length} 軒（口は ${plots.length} 軒）`);
+    return bad;
   }
   const need = row.need ?? 0;
   if (need > 0) {
@@ -4223,11 +4319,15 @@ async function questCheck(t, stage) {
           next: box.querySelector(".hb5-qnext-name")?.textContent.trim() ?? null,
           have: meter ? Number(meter.getAttribute("aria-valuenow")) : null,
           need: meter ? Number(meter.getAttribute("aria-valuemax")) : null,
+          plots: [...box.querySelectorAll("[data-plot]")].map((x) => {
+            const m = x.querySelector("[role=progressbar]");
+            return { id: x.getAttribute("data-plot"), art: !!x.querySelector("img"), have: Number(m?.getAttribute("aria-valuenow")), need: Number(m?.getAttribute("aria-valuemax")) };
+          }),
         };
       });
       if (seen && TEXT_BREAK === "quest" && seen.now !== null) seen.now += 1;
       const row = coopRowsOf(server.last()).find((r) => r.kind === b.kind) ?? null;
-      const bad = !seen ? ["板に島クエストが出ない"] : row ? questBad(seen, row) : [];
+      const bad = !seen ? ["板に島クエストが出ない"] : row ? questBad(seen, row, server.last()?.coop?.plots ?? []) : [];
       tp.quests.push({ stage, board: seen?.title ?? b.tile, seen, row: row ? { now: row.now, max: row.max ?? null, next: row.next ?? null, have: row.have ?? null, need: row.need ?? null } : null, bad });
       if (bad.length) await shot(t, `quest-${b.tile}-${tp.quests.length}`).catch(() => {});
       await op(t, ["close"]).catch(() => {});

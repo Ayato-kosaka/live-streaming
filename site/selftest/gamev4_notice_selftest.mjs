@@ -124,6 +124,20 @@ const LEGS = {
     add("トマト +2 と たまご +1");
     need(q.length === 4 && q[3].text === "トマト +2 と たまご +1", "数が2つ在る字を、まとめて壊した");
   },
+  /* 名所の進み（VU-31-1）: 続けて採っても1枚のまま、軒ごとに数を足し、効いた名所を先に出す。動いていない軒は出さない */
+  async quest(s) {
+    const m = await load(s.queue);
+    let q = [];
+    let id = 0;
+    const add = (quest) => (q = m.addNotice4(q, { text: "", quest }, ++id));
+    const one = [{ id: "a", add: 10, hot: false }, { id: "b", add: 25, hot: true }, { id: "c", add: 0, hot: false }];
+    for (let i = 0; i < 6; i++) add(one);
+    need(q.length === 1 && q[0].bump === 5, `6回採った名所の知らせが ${q.length} 枚になる`);
+    need(JSON.stringify(q[0].quest) === JSON.stringify([{ id: "b", add: 150, hot: true }, { id: "a", add: 60, hot: false }]), `軒ごとの数・並びが違う（${JSON.stringify(q[0].quest)}）`);
+    q = m.addNotice4(q, { text: "トマト +1" }, ++id);
+    need(q.length === 2, "品の知らせが、名所の知らせに混ざる");
+    need(m.shownNotices4(q, true).length === 2, "島の上で、品の知らせと名所の知らせが横に並ばない");
+  },
   async cap(s) {
     const m = await load(s.queue);
     let q = [];
@@ -169,6 +183,8 @@ const LEGS = {
 const BREAKS = {
   nomerge: ["同じ種類をまとめない（直す前）", "merge", "queue", "if (at >= 0) {", "if (at >= 0 && false) {"],
   pile: ["島の上でも3枚積む（直す前）", "cap", "queue", "if (!isle) return", "if (true) return"],
+  questpile: ["名所の進みを、採るたびに1枚積む", "quest", "queue", "if (was >= 0) return", "if (was >= 0 && false) return"],
+  questzero: ["動いていない名所も並べる", "quest", "queue", ".filter((q) => q.add > 0)", ".filter(() => true)"],
   nocap: ["列に限りを置かない（直す前）", "cap", "queue", "out.length > KEEP_MAX ?", "false ?"],
   nowhy: ["口の理由の字を1つ落とす", "why", "reply", '  jewels: "ジュエルが足りません。",\n', ""],
   stovefall: ["終わった1回を、施設の共通の字でコンロと言う（直す前）", "act", "place", 'const WHY_PLACE: Record<string, string> = {', 'const WHY_PLACE: Record<string, string> = {\n  "no-play": "そのコンロは空いています。",'],
