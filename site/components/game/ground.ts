@@ -30,7 +30,7 @@ const C = {
   snowBottom: "#e6ecf5",
   snowShadow: "#cdd7ea",
   grass: "#a9c98a",
-  tuftGreen: "#8fb872",
+  tuftDry: "#b5a676",
   tuftStraw: "#cbbf8c",
   shadow: "rgba(74, 85, 120, 0.32)",
   bank: "#e6ecf4",
@@ -1552,7 +1552,7 @@ function curbRing(ctx: CanvasRenderingContext2D, x: number, y: number, rx: numbe
 /** 雪から出た枯れ草の株（短い葉を3〜4本） */
 function tuft(ctx: CanvasRenderingContext2D, r: () => number, x: number, y: number) {
   const n = 3 + Math.floor(r() * 2);
-  const col = r() < 0.5 ? C.tuftGreen : C.tuftStraw;
+  const col = r() < 0.5 ? C.tuftDry : C.tuftStraw;
   const hgt = 4 + r() * 4;
   if (outside(x, y, 8, 10)) return;
   ctx.save();
