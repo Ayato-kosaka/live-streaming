@@ -67,6 +67,8 @@
  * 砂へ打ち寄せるようにして1続きの浜辺にする。水の色は、島の絵の下ぎわの海（全景を撮って測った値）
  */
 .hero:has(.gi-frame) ~ .isle-under { background: #39a8c7; }
+/* ページの上の余白（広い画面ほど広い）も同じ水にする。ここが地の色のままだと、波の上に紺の線が残る */
+.hero:has(.gi-frame) ~ .page.home { background: linear-gradient(#39a8c7, #39a8c7) 0 0 / 100% 40px no-repeat; }
 .hero:has(.gi-frame) ~ .page.home > .hchap:first-child > .hchap-foam {
   top: -16px;
   height: 36px;

@@ -99,6 +99,18 @@ import { firstArts } from "./firstArt";
 import { makeGrid } from "./grid";
 
 export { ACROSS, FOOT, SPAN_H };
+
+/** 足元の影の色。雪の上の家と木の影（`ground.ts`）と同じ青みの灰。前は草の上の色のままで、雪と石畳で緑の染みに見えた（2026-12-22） */
+const SHADE = 0x39425f;
+/** 人とペットの足元の影。ふちの硬い1枚の円に見えないよう、外へ薄く2段で落とす */
+const footShade = (g: Graphics, x: number, y: number, rx: number, ry: number, alpha: number) =>
+  g
+    .ellipse(x, y, rx * 1.12, ry * 1.12)
+    .fill({ color: SHADE, alpha: alpha * 0.4 })
+    .ellipse(x, y, rx * 0.92, ry * 0.92)
+    .fill({ color: SHADE, alpha: alpha * 0.4 })
+    .ellipse(x, y, rx * 0.68, ry * 0.68)
+    .fill({ color: SHADE, alpha: alpha * 0.4 });
 /** ジョイスティックの半径（画面 px）と、効き始め（割合） */
 const STICK_R = 46;
 /** 向きの決めかた（記録 #362）。横でないときに横へ移る比（ax ≥ ay × これ）と、横のまま居る比。横を優先する */
@@ -2073,7 +2085,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     await cut(1511);
     const stop = new Graphics();
     await cut(1513);
-    stop.ellipse(0, 0, 7, 2.6).fill({ color: 0x2f3d26, alpha: 0.25 });
+    stop.ellipse(0, 0, 7, 2.6).fill({ color: SHADE, alpha: 0.25 });
     await cut(1515);
     stop.roundRect(-1.8, -46, 3.6, 46, 1.6).fill(0x5d6470);
     await cut(1517);
@@ -2172,7 +2184,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         g.clear();
       });
     }
-    g.ellipse(0, 2, L * 0.55, 7).fill({ color: 0x2f3d26, alpha: 0.25 });
+    g.ellipse(0, 2, L * 0.55, 7).fill({ color: SHADE, alpha: 0.25 });
     if (R.key === "errand-tram") {
       const H = 36;
       g.moveTo(-6, -H).lineTo(-14, -H - 12).lineTo(8, -H - 12).stroke({ color: dark, width: 2.5 });
@@ -2307,7 +2319,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       g.moveTo(ax, ay - 7).quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 - 4, bx, by - 7).stroke({ color: 0xd9c08a, width: 1.4, alpha: 0.9 });
     }
     for (const [x, y] of posts) {
-      g.ellipse(x, y + 0.5, 3, 1.2).fill({ color: 0x2f3d26, alpha: 0.25 });
+      g.ellipse(x, y + 0.5, 3, 1.2).fill({ color: SHADE, alpha: 0.25 });
       g.roundRect(x - 1.6, y - 9, 3.2, 9.5, 1.2).fill(0x7a5634);
     }
     g.visible = false;
@@ -2722,7 +2734,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       held.visible = false;
       body.addChild(held);
       const sh = new Graphics();
-      sh.ellipse(1, 1, 14, 5).fill({ color: 0x2f3d26, alpha: 0.28 });
+      footShade(sh, 1, 1, 14, 5, 0.28);
       box.addChildAt(sh, 0);
       box.position.set(home.x, home.y);
       box.zIndex = home.y;
@@ -2789,7 +2801,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       held.visible = false;
       body.addChild(held);
       const sh = new Graphics();
-      sh.ellipse(1, 1, 15, 5).fill({ color: 0x2f3d26, alpha: 0.28 });
+      footShade(sh, 1, 1, 15, 5, 0.28);
       box.addChildAt(sh, 0);
       box.position.set(x, y);
       box.zIndex = y;
@@ -2923,7 +2935,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
        「どの画面でも主人公より目立つ」） */
     body.scale.set(WALKER_SCALE);
     const sh = new Graphics();
-    sh.ellipse(2 * WALKER_SCALE, 2 * WALKER_SCALE, 17 * WALKER_SCALE, 6 * WALKER_SCALE).fill({ color: 0x2f3d26, alpha: 0.32 });
+    footShade(sh, 2 * WALKER_SCALE, 2 * WALKER_SCALE, 17 * WALKER_SCALE, 6 * WALKER_SCALE, 0.32);
     box.addChildAt(sh, 0);
     box.position.set(w.x, w.y);
     box.zIndex = w.y;
@@ -3122,7 +3134,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (!id || !def) return;
     const box = new Container();
     const sh = new Graphics();
-    sh.ellipse(0, 1, 10 * WALKER_SCALE, 3.5 * WALKER_SCALE).fill({ color: 0x2f3d26, alpha: 0.28 });
+    footShade(sh, 0, 1, 10 * WALKER_SCALE, 3.5 * WALKER_SCALE, 0.28);
     box.addChild(sh);
     const fig = new Sprite(Texture.EMPTY);
     fig.anchor.set(0.5, 0.97);
@@ -3252,7 +3264,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   await cut(2293);
   const shadow = new Graphics();
   await cut(2295);
-  shadow.ellipse(2, 2, 17, 6).fill({ color: 0x2f3d26, alpha: 0.32 });
+  footShade(shadow, 2, 2, 17, 6, 0.32);
   await cut(2297);
   under.addChild(shadow);
   /** 弾むのは体だけ（影は地面に残す） */
@@ -3370,7 +3382,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   await cut(2354);
   const petShadow = new Graphics();
   await cut(2356);
-  petShadow.ellipse(0, 1, 10, 3.5).fill({ color: 0x2f3d26, alpha: 0.28 });
+  footShade(petShadow, 0, 1, 10, 3.5, 0.28);
   await cut(2358);
   petShadow.visible = false;
   await cut(2360);
@@ -3549,7 +3561,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     };
     const toe = blob(2.6, 5.4, 3.5);
     const heel = blob(-5.4, 2.9, 2.7);
-    for (const p of [toe, heel]) routeDots.poly(p).fill({ color: 0xff8a3d, alpha: 0.95 }).stroke({ color: 0xa8481a, width: 1.3, alpha: 0.85, alignment: 0.5 });
+    /* 白いふちを敷いてから載せる。石畳の茶色の石と同じ明るさで、ふちが無いと染みに見える */
+    for (const p of [toe, heel]) routeDots.poly(p).stroke({ color: 0xfffaf0, width: 4, alpha: 0.95, alignment: 0.5, join: "round" });
+    for (const p of [toe, heel]) routeDots.poly(p).fill(0xff7a26).stroke({ color: 0xb8480f, width: 1, alpha: 0.9, alignment: 0.5 });
   }
   /** 点の行き先の印を出す高さ（足元から。人の背 46 前後＋印の間。58 では頭から指1本ぶん浮いていた） */
   const ROUTE_MARK_UP = 50;
@@ -3660,7 +3674,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
     }
     routeDots.visible = true;
-    routeDots.alpha = 0.7 + 0.3 * Math.sin(t * 3);
+    routeDots.alpha = 0.9 + 0.1 * Math.sin(t * 3);
     /* 行き先（戸口の上の高さまで）が画面の中なら矢印は出さず、相手の頭の上に印を出す（VS-3・VU-43）。
        印の高さは、遊び場なら案内の矢印と同じ高さ、点（NPC の立ち位置・採集ポイント）なら人の背の上 */
     if (markAt(t, v, route)) {
@@ -3681,8 +3695,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const k = Math.min(Math.abs(hw / (dx || 1e-6)), Math.abs(hh / (dy || 1e-6)));
     routeArrow.position.set(cx + dx * k, cy + dy * k);
     routeArrow.rotation = Math.atan2(dy, dx);
-    routeArrow.scale.set(1 / lastS);
-    routeArrow.alpha = 0.85 + 0.15 * Math.sin(t * 4);
+    /* 透けさせると、木や屋台の上で向きが読めなくなる。目を引くのは大きさの脈で */
+    routeArrow.scale.set((1 + 0.07 * Math.sin(t * 4)) / lastS);
     routeArrow.visible = true;
   }
   await cut(2581);
