@@ -189,7 +189,7 @@ export function hintOf(
       /* 導入クエストの行動: 行動の場所（食べる・趣味を選ぶは板でする） */
       if (st.step === "k77:eat") return "メニューの「持ち物」から";
       /* 待つあいだ: 帯の1行には、残りの時間（`now.ts` の `withLack`）が先に入る。足すと右で切れる（390 の画面）ので、何も足さない */
-      if (st.step === "k77:lack:wait") return null;
+      if (st.step === "k77:lack:wait" || st.step === "k77:lack:rest") return null;
       /* 荷物が届くまでは、残り時間（VU-66）。届いたら、下で乗り場を言う */
       if (st.step === "k77:receiveTrip") {
         const left = waitLeft(opt.back ?? null, opt.now);

@@ -19,6 +19,7 @@ import { useReading4 } from "../ui/layer4";
 import { useTapGuard } from "./tapGuard";
 import type { Shown4 } from "./useMoments";
 import { Ph4 } from "../ui/phrase4";
+import { Modal4 } from "../ui/modal4";
 import "./moment4.css";
 
 /** 閉じる動きの長さ（`moment4.css` の `st4-mo-out` と同じ） */
@@ -84,6 +85,7 @@ export default function Moment4({ shown, onDone, box }: { shown: Shown4; onDone:
   return createPortal(
     <div className="st4-mo-scrim" data-out={out ? "1" : undefined}>
       <div ref={box} className="lv4 st4-isle st4-mo" role="dialog" aria-modal="true" aria-label={m.title} tabIndex={-1} data-moment={shown.key}>
+        <Modal4 />
         <p className="st4-mo-lead">このとき、こんなことがありました</p>
         <div className="st4-mo-print">
           <img src={m.photo} alt="" width={640} height={512} decoding="async" />

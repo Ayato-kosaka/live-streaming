@@ -220,7 +220,8 @@ const claimOp = defineOp<Record<string, never>>({
       puts.push(put({...l, proceeds: 0, left: l.left - back, status,
         live: status === "open"}, c.now));
     }
-    if (!puts.length) return {ok: false, why: "gone"};
+    /* ほかの端末・返事の消えた1回で、もう受け取り終えている。棚の売り切れ（`gone`）と同じ理由で返さない */
+    if (!puts.length) return {ok: false, why: "claimed"};
     s.coins = (Number(s.coins) || 0) + coins;
     return {ok: true, puts, got: {market: {did: "claim", n, coins}}};
   },

@@ -19,6 +19,8 @@
  *  4. noshow 合図を出したほうも届いていなければ、出してから、同じ1回を送る
  *  5. close  押した1回が届かないまま台所を閉じ、つながってから開き直しても、開き直しより先にその1回を送り、押せたになる
  *            （2026-12-22 の点検: 押した控えが画面と一緒に消え、開き直しだけが飛んで、こげていた）
+ *  6. later  島の手入れ中・混んでいる・ログインが切れた、で断られても、押した1回を捨てない（2026-12-23 の点検: 届かなかった
+ *            ときだけ控えていて、503・401・429 では時間どおりに押した鍋がこげた）。言うのは最初の1回だけ
  *
  * 0=通った / 1=落ちた / 2=確かめられなかった
  */
@@ -98,7 +100,7 @@ function world(src) {
 
   /* 口の写し（サーバーの1品） */
   const play = { steps: [], shownAt: null, anchor: { clock: 0, at: now } };
-  const net = { up: true, delay: 0, dropShow: false };
+  const net = { up: true, delay: 0, dropShow: false, why: "down" };
   const log = [];
   const clock = (hold) => {
     if (play.shownAt !== null) return AT + (now - play.shownAt);
@@ -141,7 +143,7 @@ function world(src) {
       const lost = !net.up || (net.dropShow && b.type === "cook.show");
       const send = () => {
         log.push({ ...b, lost, now });
-        ok(lost ? { ok: false, why: "down" } : serve(b));
+        ok(lost ? { ok: false, why: net.why } : serve(b));
       };
       if (net.delay) timer(send, net.delay, 0);
       else send();
@@ -281,6 +283,24 @@ const LEGS = {
     await w.run(DUR);
     need(w.face().kind === "ready", `できあがらない（${w.face().kind}）`);
   },
+  async later(src) {
+    for (const why of ["maintenance", "signin", "quota"]) {
+      const w = world(src);
+      w.net.why = why;
+      await w.boot();
+      for (let t = 0; t < 30_000 && !w.face().live; t += 100) await w.run(100);
+      w.net.up = false;
+      await w.tap();
+      const sent = w.log.at(-1);
+      await w.run(20_000);
+      need(w.face().kind === "cook" && w.face().wait, `${why}: 断られているあいだの鍋が ${w.face().kind}`);
+      need(w.said.length === 1 && w.said[0] === why, `${why}: 断りを ${w.said.length} 回言った`);
+      w.net.up = true;
+      await w.run(8_000);
+      const last = w.log.filter((x) => x.type === "cook.step").at(-1);
+      need(last && !last.lost && last.t === sent.t && w.play.steps[0]?.judge === "hit", `${why}: 押せたになっていない（${JSON.stringify(w.play.steps)}）`);
+    }
+  },
   async noshow(src) {
     const w = world(src);
     await w.boot();
@@ -326,8 +346,10 @@ const BREAKS = {
   nofreeze: ["離れるときも、開き直すときも時計を止めない（直す前）", ["away", "slow"], () =>
     swap("for (const key of Object.keys(plays.current)) freeze(Number(key));", "").replace(
       "    async (no: number) => {\n      freeze(no);\n", "    async (no: number) => {\n")],
-  drop: ["届かなかった「押した」を捨てて、開き直す（直す前）", ["line", "close"], () =>
-    swap('if (r.why === "down") return hold(no, { i, t });', "")],
+  drop: ["届かなかった「押した」を捨てて、開き直す（直す前）", ["line", "later", "close"], () =>
+    swap("          return hold(no, { i, t });\n", "")],
+  onlydown: ["届かなかったときだけ控える（直す前）", ["later"], () =>
+    swap('new Set(["down", "maintenance", "closed", "quota", "signin"])', 'new Set(["down"])')],
   forget: ["押した控えを、画面を閉じたら忘れる（直す前）", ["close"], () =>
     swap("if (late?.id === x.play.id) void step(x.stove, late.i, late.t);\n      else", "")],
   noreshow: ["出していないと返った「押した」を、そのまま断りにする", ["noshow"], () =>

@@ -22,6 +22,7 @@
  */
 
 import { Reading4 } from "../../ui/layer4";
+import { Modal4 } from "../../ui/modal4";
 import { useEffect, useRef, useState } from "react";
 import { postSticky } from "@/lib/api";
 import { askRefusal } from "@/lib/ask";
@@ -282,6 +283,7 @@ export function FusenDone4({ n, photos, coins, busy, onTake, onClose }: { n: num
       <Reading4 />
       <div className="st4-got-scrim" onClick={onClose} aria-hidden="true" />
       <div className="st4-got fs4-done" role="dialog" aria-modal="true" aria-label="編集がぜんぶ終わった" data-got="fusen">
+        <Modal4 />
         <InnerBack4 onClose={onClose} />
         <FusenMark4 size={76} />
         <h3>編集がぜんぶ終わった！</h3>

@@ -11,12 +11,13 @@
  *
  * - どちらも `document.body` へ出す（島の枠の外。重ね順は `ui4.css` の `--u4-z`）
  * - 戻る（端末の戻る・Esc）の受け持ちは、開いた側（`Isle4.tsx` のシートの `holdBack`・Esc）。ここは閉じる口を呼ぶだけ
- * - 開いたら焦点を板の頭へ移す（読み上げが板の名前から読む）
+ * - 開いたら焦点を板の頭へ移す（読み上げが板の名前から読む）。開いているあいだ、板の外は押せず読まれない（`modal4.tsx`）
  */
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useBoard4 } from "./layer4";
+import { Modal4 } from "./modal4";
 import "./ui4.css";
 
 const CloseMark = () => (
@@ -71,6 +72,7 @@ export function WorldPanel4({
     <>
       <div className="u4-scrim" onClick={onClose} aria-hidden="true" />
       <section className={tall ? "u4-panel is-tall" : "u4-panel"} role="dialog" aria-modal="true" aria-label={title} data-panel={id}>
+        <Modal4 />
         <header className="u4-head">
           <h2 className={help ? "u4-title is-help" : "u4-title"} ref={ref} tabIndex={-1}>
             {title}
@@ -125,6 +127,7 @@ export function FullScreen4({
   useBoard4("full");
   return createPortal(
     <section className={wide ? "u4-full is-wide" : "u4-full"} role="dialog" aria-modal="true" aria-label={title} data-screen={id}>
+      <Modal4 />
       <header className="u4-head">
         <button type="button" className="u4-x" aria-label={backLabel} onClick={onBack}>
           <BackMark />

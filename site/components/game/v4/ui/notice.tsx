@@ -32,6 +32,7 @@ import { onNotify4, useFront4 } from "./layer4";
 import { noticeMs4 } from "./noticeMs";
 import { addNotice4, shownNotices4, type Queued4 } from "./noticeQueue";
 import { Ph4 } from "./phrase4";
+import { Modal4 } from "./modal4";
 import "./ui4.css";
 
 export type Notice4 = {
@@ -104,6 +105,7 @@ function GainCard({ gain, onClose }: { gain: Gain4; onClose: () => void }) {
       <InnerBack4 onClose={close} />
       <div className="u4-gain-scrim" onClick={close} aria-hidden="true" />
       <div className="u4-gain" role="dialog" aria-modal="true" aria-label={gain.title}>
+        <Modal4 />
         <h2>{gain.title}</h2>
         <div className="u4-gain-body">
           {lead.map((r, i) => (
