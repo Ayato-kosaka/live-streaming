@@ -23,6 +23,7 @@
  *   8. **仕様の本体の表28-1 の「何を決める値か」が `k.mjs` の `what` と一字違わず同じ**（`docs/island-game-v4.md` 28章。
  *      `what` は実装の写し〈`*.gen.ts`〉にも渡るので、表を `what` に合わせる。外した番号の行は見ない。行が無いのも落とす）
  *   7. **試作で確定の値は、仮の範囲の端でも全部の制約が合格する**（`k.mjs` の `edges` を1つずつ当てる。落ちたら 1。
+ *      種1つで落ちた端は、素の値と同じ種2つで測り直して決める。
  *      端を持たない試作の値は名前を出す。試算に入らず実装の自己テストで確かめる値〈`check` を持つ〉は別に出す）
  *
  * 対照が効かないときは、数を出さずに 2 で止まる（`docs/island-standards.md` §15。0件はいちばん合格に見える）。
@@ -159,7 +160,9 @@ if (baseFails.size) problems.push(`素の値で落ちた制約: ${[...baseFails]
       const k = cloneK();
       if (k[id].value !== null && typeof k[id].value === "object" && !Array.isArray(k[id].value)) Object.assign(k[id].value, edge);
       else k[id].value = edge;
-      const fails = evaluate(k, true).filter((r) => !r.ok).map((r) => r.id);
+      const failsOf = (quick) => evaluate(k, quick).filter((r) => !r.ok).map((r) => r.id);
+      /* 速く見る回は、島を種1つで回す。落ちた端だけ、合否を決める本来の回し方（種2つ）で測り直す（線は変えない） */
+      const fails = failsOf(true).length ? failsOf(false) : [];
       tried.push(id);
       if (fails.length) bad.push(`${id} ${JSON.stringify(edge)} → ${fails.join("・")}`);
     }
