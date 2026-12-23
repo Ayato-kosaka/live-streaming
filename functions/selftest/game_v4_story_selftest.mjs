@@ -1079,7 +1079,8 @@ const breaks = {
   "st-events": {why: "物語の操作が行動を出す",
     patches: B("game/v4/parts/story", "return { ok: true, got: { story: r } };",
       "return { ok: true, got: { story: r }, events: [\"sellShop\"] };"),
-    red: ["ST-3"]},
+    /* レシピを持っていれば「レシピを買う」が済むので（keptRecipe）、行動を出すと、開いたレシピで導入クエストも進む */
+    red: ["ST-3", "ST-12"]},
   "st-dish-give": {why: "美食家の章でスフラキを渡す手順が、料理を持っている記録を書かない（前の形: 物語を終えた料理だけが席に出て、持っている料理が0のまま）",
     patches: B("game/v4/story", "else if (it.kind === \"dish\" && (0, items_1.chapterGiven4)(it)) {", "else if (false) {"),
     red: ["ST-22"]},
