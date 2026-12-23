@@ -27,12 +27,17 @@
  * `WAIT_MAX_SEC` の既定は、はじめての旅（徒歩。K-21 の `walk` 分）の長さに1分を足した秒（K-21 から読む。前は「はじめての旅が5分」
  * と読んで 420 秒にしていたが、徒歩の旅は10分で、旅の受け取りの手順が始まるのが早まると、明ける前に止まりと数えていた）。
  *
+ * そのあとに、巡回の仕事に収まらない分（`game_tour.mjs` の `SIDE`。切り替わりの全コマ・入口を続けて押す・PC の動画）を続けて回す
+ * （`SIDE=0` で外せる）。画は `OUT` の下の `flip/`・`pc-videos/`。
+ *
  * 出すもの（`OUT`。既定 `out/game_play/`）: 動画（webm）・`index.json`（手順ごとの秒・止まり・判定）・`summary.md`・`pr.md`
  *
  * 終了コード: 0＝全部合格／1＝どれかが止まった・目標に届かない・続きから始まらない・帯と目的地が出ない／2＝回せなかった
  */
 
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 const env = process.env;
 /* はじめての旅（徒歩）の長さ（K-21。分）。待ちの上限は、これに1分を足した秒 */
@@ -60,5 +65,25 @@ env.STALL_SEC ||= "40";
  */
 if (env.MODE === "long") env.PHONE_DPR ||= "1";
 
-const { main } = await import("./game_tour.mjs");
+const { main, SIDE } = await import("./game_tour.mjs");
 await main();
+
+/*
+ * 巡回の仕事に収まらない分（`SIDE`）を、PR ごとの通しのあとに続けて回す。通しの本数や端末を名指しした回（`PLAY`・`MODE=long`）と
+ * `SIDE=0` では回さない。1つが落ちても残りは回し、終了コードは重いほう（2＝回せなかった → 1＝不合格 → 0）を返す
+ */
+if (!env.PLAY && env.MODE !== "long" && env.SIDE !== "0") {
+  const codes = [];
+  for (const x of SIDE) {
+    console.log(`── ${x.label}`);
+    const t0 = Date.now();
+    /* 通しの決めごと（手助けなし・端末・上限）は引き継がない。撮る先だけ分ける（道具は始めに撮る先を空にする） */
+    const { DEVICES, STATES, ASSIST, STRICT, TUTORIAL_SEC, STALL_SEC, PLAY_CLOCK, PHONE_DPR, ...rest } = env;
+    const r = spawnSync(process.execPath, [fileURLToPath(new URL("./game_tour.mjs", import.meta.url))], { stdio: "inherit", env: { ...rest, ...x.env, OUT: `${env.OUT}/${x.id}` } });
+    const code = r.status ?? 2;
+    codes.push(code);
+    console.log(`game_play: ${x.label} ${code === 0 ? "合格" : `不合格（終了コード ${code}）`}（${Math.round((Date.now() - t0) / 1000)}秒）`);
+  }
+  const worst = codes.includes(2) ? 2 : Math.max(0, ...codes);
+  if (worst && process.exitCode !== 2) process.exitCode = worst;
+}

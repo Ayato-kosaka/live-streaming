@@ -999,7 +999,7 @@ export const SCENES = [
   },
   {
     id: "trip-skip", label: "旅：発つ場面を押して飛ばす", accept: "#1966", states: ["trip-more"], fresh: true,
-    do: [["board", "travel"], ["wait", 1200], ["shot", "01-arrived"], ["click", 'button.u4-btn:has-text("荷物を受け取る")'], ["waitFor", ".st4-got"], ["wait", 1200], ["shot", "02-open"], ["click", ".st4-got button.u4-btn"], ["wait", 900], ["click", 'button.u4-btn:has-text("荷物を受け取る")'], ["waitFor", ".st4-got"], ["wait", 1200], ["shot", "03-rare"], ["click", ".st4-got button.u4-btn"], ["wait", 900], ["shot", "04-empty"], ["click", 'button.u4-btn:has-text("出発")'], ["waitFor", ".dp"], ["wait", 450], ["click", ".dp-skip"], ["gone", ".dp"], ["wait", 700], ["shot", "05-back"], ["wait", 3500], ["shot", "06-home"]],
+    do: [["board", "travel"], ["wait", 1200], ["shot", "01-arrived"], ["click", 'button.u4-btn:has-text("荷物を受け取る")'], ["waitFor", ".st4-got"], ["wait", 1200], ["shot", "02-open"], ["click", ".st4-got button.u4-btn"], ["wait", 900], ["click", 'button.u4-btn:has-text("荷物を受け取る")'], ["waitFor", ".st4-got"], ["wait", 1200], ["shot", "03-rare"], ["click", ".st4-got button.u4-btn"], ["wait", 900], ["shot", "04-empty"], ["click", 'button.u4-btn:has-text("出発")'], ["waitFor", ".dp"], ["wait", 450], ["hit", ".dp-skip"], ["gone", ".dp"], ["wait", 700], ["shot", "05-back"], ["wait", 3500], ["shot", "06-home"]],
   },
   {
     id: "trip-first-parcel", label: "旅：はじめての荷物（受け取ると思い出の場面が開く）", accept: "#1966", states: ["trip-home"], fresh: true,
@@ -1204,6 +1204,18 @@ export function scenesFor(want, all = SCENES) {
   return all.filter((x) => ids.some((w) => (w === "accept" ? !!x.accept : w.endsWith("*") ? x.id.startsWith(w.slice(0, -1)) : x.id === w)));
 }
 const ONLY_SCENES = scenesFor(process.env.SCENES, EXT.SCENES ?? SCENES);
+/**
+ * **通しのプレイの仕事に回す分**（`game_play.mjs` が、通しのあとに続けて回す）。巡回の仕事は1本で上限が 90 分、遅い実行機の日は
+ * 静止画と動画だけで 81 分かかり、後ろに足した検査に届かないまま打ち切られた（2026-12-23）。減らさずに、空いている仕事へ移す。
+ * 名指しの無い巡回はこの分を回さず「どこで回るか」を1行出す。ここの行を消すときは、代わりに回る所を先に作る
+ * （`game_flip_selftest.mjs` が、行と渡し先の両方を見る）
+ */
+export const SIDE = [
+  { id: "flip", label: "切り替わりの全コマと、入口を続けて押す", env: { SCENES: "none", VIDEOS: "none", FLIP: "1" } },
+  { id: "pc-videos", label: "PC の動画（歩く・メニュー）", env: { DEVICES: "pc", SCENES: "none", VIDEOS: "walk,menu-flow,menu-walk", FLIP: "0" } },
+];
+/** 名指しの無い巡回で、通しのプレイの仕事に回した動画か */
+export const sideVideo = (dev, v) => SIDE.some((x) => x.env.DEVICES === dev.id && x.env.VIDEOS.split(",").includes(v.id));
 /**
  * 回す動画。通しのプレイ（`play: true`）は名指ししたときだけ回す（受入の巡回の既定の「全部」には入れない）
  * @param {string | undefined} want `VIDEOS` の字
@@ -2020,6 +2032,16 @@ async function op(t, [name0, ...args]) {
         const el = await page.waitForSelector(args[0], { state: "visible", timeout: 8000 }).catch(() => null);
         if (!el) throw new Missing(`「${args[0]}」が出ない`);
         await el.click();
+        return sleep(400);
+      }
+      case "hit": {
+        /* 動いている場面の中のボタンを、止まるのを待たずに押す（`click` は止まるのを待つので、押す前に場面が終わって「外れた」で落ちた） */
+        const ok = await page.evaluate((q) => {
+          const el = document.querySelector(q);
+          if (el instanceof HTMLElement) el.click();
+          return !!el;
+        }, args[0]);
+        if (!ok) throw new Missing(`「${args[0]}」が出ない`);
         return sleep(400);
       }
       case "followRun":
@@ -5502,11 +5524,13 @@ export async function main() {
   const exe = process.env.CHROME || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
   const browser = await pw.chromium.launch({ ...(existsSync(exe) ? { executablePath: exe } : {}), args: ["--no-sandbox", "--enable-unsafe-swiftshader"] });
   const rows = [];
-  /* 切り替わりの全コマ（`game_flip.mjs`）。場面・動画を絞った回では回さない（`FLIP=1` で足せる・`FLIP=0` で外せる） */
+  /* 切り替わりの全コマ（`game_flip.mjs`）。`FLIP=1` のときだけ（ふだんは `SIDE` で通しのプレイの仕事が回す） */
   const flips = [];
   /* 施設の入口の2度押し（`game_dbltap.mjs`。同じ回で回す） */
   const doors = [];
-  const flipOn = process.env.FLIP ? process.env.FLIP !== "0" : !process.env.SCENES && !process.env.VIDEOS;
+  const flipOn = !!process.env.FLIP && process.env.FLIP !== "0";
+  const whole = !process.env.SCENES && !process.env.VIDEOS && !process.env.SCRIPT;
+  if (whole && !flipOn) console.log(`game_tour: ${SIDE.map((x) => x.label).join("・")}は、通しのプレイ（game_play.mjs）の仕事で回す`);
   const t0 = Date.now();
   try {
     for (const dev of ONLY_DEVICES) {
@@ -5514,7 +5538,7 @@ export async function main() {
         console.log(`── ${dev.label}・${state.label}`);
         await runScenes(browser, pw, G, dev, state, rows);
         for (const v of ONLY_VIDEOS) {
-          if (!runsIn(v, state)) continue;
+          if (!runsIn(v, state) || (whole && sideVideo(dev, v))) continue;
           await runVideo(browser, pw, G, dev, state, v, rows);
         }
       }
