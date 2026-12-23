@@ -653,26 +653,6 @@ async function checkKeys() {
   await o.close();
 }
 
-/* ------------------------------------------------------------ 最初の1枚（poster） */
-
-/** 描き手を「窓だけを決まった倍率で描く」に切り替えて、1枚が出るか（焼く道具 gameposter.mjs と同じ開きかた。焼いた絵は書かない） */
-async function checkPoster() {
-  for (const kind of ["phone", "wide"]) {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    const errs = [];
-    page.on("pageerror", (e) => errs.push(String(e).slice(0, 120)));
-    await page.goto(`http://127.0.0.1:${SPORT}/island/balkans.html?play=1&poster=${kind}`, { waitUntil: "load" });
-    const got = await page
-      .waitForFunction(() => typeof window.__gamePoster === "string", null, { timeout: 60000 })
-      .then(
-        () => page.evaluate(() => window.__gamePoster.length),
-        () => 0,
-      );
-    row("最初の1枚が焼ける", kind, got > 10000 && !errs.length, `PNG の字数 ${got}・例外 ${errs.length}${errs[0] ? `（${errs[0]}）` : ""}`, "1枚が出る・例外 0");
-    await page.close();
-  }
-}
-
 /* ------------------------------------------------------------ 回す */
 
 const depthRows = [];
@@ -683,7 +663,6 @@ if (want("transition")) await checkTransition();
 if (want("tap")) await checkFarTap();
 if (want("folk")) await checkFolk();
 if (want("keys")) await checkKeys();
-if (want("poster")) await checkPoster();
 if (want("depth")) depthRows.push(...(await checkDepth()));
 if (want("perf")) await checkPerf();
 await browser.close();

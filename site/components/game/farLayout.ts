@@ -25,6 +25,7 @@ import {
   FAR_EDGE,
   FAR_MARGIN,
   FAR_MIN,
+  FAR_MIN_PHONE,
   FAR_NUDGE,
   FAR_PLATE,
   FAR_WEST_LEAN,
@@ -43,6 +44,8 @@ export type Hud = Partial<Record<HudKey, Rect>>;
 export type FarK = {
   PHONE_MAX: number;
   FAR_MIN: number;
+  /** 街がスマホの横幅に入らない島で、入るまで引く下限（無ければ `FAR_MIN` より引かない） */
+  FAR_MIN_PHONE?: number;
   FAR_MARGIN: number;
   FAR_WEST_LEAN: number;
   FAR_EDGE: number;
@@ -58,6 +61,10 @@ export type FarK = {
     artGap: number;
     lift: number;
     maxLead: number;
+    /** 札が、どの絵にも掛からない所を探してよい長さ（px）。これより遠くへは逃がさず、札の無い建物の屋根に掛ける */
+    nearLead: number;
+    /** 近くに空きが無いとき、ほかの札の付いた家の絵に掛けてよい深さ（px） */
+    artLap: number;
     leadLine: number;
     placePx: number;
     placeH: number;
@@ -65,8 +72,11 @@ export type FarK = {
   FAR_NUDGE: { step: number; max: number };
 };
 
-/** 入口の家1軒（R-20 の順）。art は家の絵の矩形（ワールド単位） */
-export type FarHouse = { id: string; label: string; x: number; y: number; h: number; art: Rect; anchor: "roof" | "below" };
+/**
+ * 入口の家1軒（R-20 の順）。art は家の絵の矩形（ワールド単位）。`mute` は名前の札を出さない軒（看板の無い軒。家の絵が押せる面）で、
+ * 札の置き場を取らない（見えない札のために、見える札の字を小さくしたり、遠くへ逃がしたりしない）
+ */
+export type FarHouse = { id: string; label: string; x: number; y: number; h: number; art: Rect; anchor: "roof" | "below"; mute?: boolean };
 /**
  * 札の当たりの相手（遊びの場所・予定地・ツリー・初日から在る橋）。art はワールド単位。
  * 絵が届いたら art.json の w・h・anchor から出す（layout の仮の矩形と違うことがある。例: 町の木の橋は
@@ -90,7 +100,7 @@ export type FarIn = {
 };
 
 /** 解いた札1枚。rect は枠の左上からの px。lead は札のまん中から家の札の点までの長さ（px） */
-export type FarPlate = { id: string; kind: "door" | "place" | "edge"; rect: Rect; lead: number; forced?: boolean };
+export type FarPlate = { id: string; kind: "door" | "place" | "edge"; rect: Rect; lead: number; forced?: boolean; mute?: boolean };
 
 export type FarOut = {
   /** カメラの中心（ワールド単位）と倍率（px/単位）。世界→画面は sx = (x − cx)·s + W/2、sy = (y − cy)·s + H/2 */
@@ -166,7 +176,10 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
     return Math.max(P.minW, label.length * f + P.pad);
   }
 
-  var houses = inp.houses;
+  /* 名前の札を出す軒が先、出さない軒（mute）があと。札を解くのは前の `houses` だけ */
+  var houses: FarHouse[] = [];
+  var muted: FarHouse[] = [];
+  for (var qi = 0; qi < inp.houses.length; qi++) (inp.houses[qi].mute ? muted : houses).push(inp.houses[qi]);
   var others = inp.others;
   var bx = inp.box;
   var bw = bx[2] - bx[0];
@@ -187,8 +200,8 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
     var top = h.anchor === "roof" ? (h.y - h.h - y) * s + H / 2 - P.lift - ph : (h.y - y) * s + H / 2 + P.lift;
     return [mx - w / 2, top, mx + w / 2, top + ph];
   }
-  /** 街の帯（1.4）: 9つの札の既定の位置と、9軒＋ツリーの絵の外接矩形（ワールド単位） */
-  function town(): Rect {
+  /** 街の帯（1.4）: 見える札の既定の位置と、9軒＋ツリーの絵の外接矩形（ワールド単位）。bare は絵だけ */
+  function town(bare?: boolean): Rect {
     var r: Rect = [Infinity, Infinity, -Infinity, -Infinity];
     function add(q: Rect) {
       r[0] = Math.min(r[0], q[0]);
@@ -200,9 +213,10 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
       var h = houses[i];
       var w = plateW(h.label, font) / s;
       var top = h.anchor === "roof" ? h.y - h.h - (P.lift + ph) / s : h.y + P.lift / s;
-      add([h.x - w / 2, top, h.x + w / 2, top + ph / s]);
+      if (!bare) add([h.x - w / 2, top, h.x + w / 2, top + ph / s]);
       add(h.art);
     }
+    for (var mi = 0; mi < muted.length; mi++) add(muted[mi].art);
     for (var j = 0; j < others.length; j++) if (others[j].kind === "tree") add(others[j].art);
     return r;
   }
@@ -210,7 +224,13 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
   /* ---- カメラ（1.4） ---- */
   var tb: Rect;
   if (phone) {
+    tb = town(true);
+    /* 街が横幅に入らない島（Ver.4 の島は東西 2,080 単位）は、9軒の絵がぜんぶ入るまで引く（G-82）。札は枠の中へずらせるので数えない */
+    var fit = (W - k.FAR_EDGE) / (tb[2] - tb[0]);
+    if (fit < s) s = Math.max(k.FAR_MIN_PHONE || k.FAR_MIN, fit);
+    var plain = tb;
     tb = town();
+    if ((tb[2] - tb[0]) * s > W - k.FAR_EDGE) tb = [plain[0], tb[1], plain[2], tb[3]];
     var topFree = 0;
     var botFree = H;
     for (var a = 0; a < huds.length; a++) {
@@ -222,8 +242,11 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
     cx = (tb[0] + tb[2]) / 2 - Math.min(inp.lean, Math.max(0, slack - 1));
   } else {
     s = Math.max(Math.min(W / (bw * k.FAR_MARGIN), H / (bh * k.FAR_MARGIN)), k.FAR_MIN);
-    if (bw * s > W - k.FAR_EDGE) cx = bx[0] + W / 2 / s;
-    else {
+    if (bw * s > W - k.FAR_EDGE) {
+      /* 島の幅が入らない枠（タブレットの縦）は、街のまん中に据える（島の外の海までは行かない） */
+      tb = town();
+      cx = Math.min(Math.max((tb[0] + tb[2]) / 2, bx[0] + W / 2 / s), bx[2] - W / 2 / s);
+    } else {
       /* 島の左端を、看板の右から 60px 戻した所へ（看板の絵の右は透けた余白。layout.json camera.far.rules.wide） */
       var logoR = box.logo ? box.logo[2] : 0;
       var left = Math.min(Math.max(logoR - 60, (W - bw * s) / 2), W - k.FAR_EDGE - bw * s);
@@ -264,9 +287,13 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
     for (i = 0; i < houses.length; i++) {
       var sr = home(houses[i], x, y, font);
       var ar = scr(houses[i].art, x, y);
+      /* 札は横へずらして枠に収められる（スマホで街の端の家の札） */
+      if (phone && sr[0] < P.edge) sr = [P.edge, sr[1], P.edge + sr[2] - sr[0], sr[3]];
+      if (phone && sr[2] > W - P.edge) sr = [W - P.edge - (sr[2] - sr[0]), sr[1], W - P.edge, sr[3]];
       if (sr[0] < P.edge || sr[2] > W - P.edge || sr[1] < P.edge || sr[3] > H - P.edge) return true;
       for (j = 0; j < huds.length; j++) if (gap(sr, huds[j]) < P.hudGap || gap(ar, huds[j]) < 0) return true;
     }
+    for (i = 0; i < muted.length; i++) for (j = 0; j < huds.length; j++) if (gap(scr(muted[i].art, x, y), huds[j]) < 0) return true;
     return false;
   }
   if (houses.length && bad(cx, cy)) {
@@ -291,19 +318,27 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
     arts.push(scr(houses[e].art, cx, cy));
     artOf.push("house:" + houses[e].id);
   }
+  for (var me = 0; me < muted.length; me++) {
+    arts.push(scr(muted[me].art, cx, cy));
+    artOf.push("house:" + muted[me].id);
+  }
   for (var g = 0; g < others.length; g++) {
     if (others[g].id.indexOf("reserved:") === 0) continue;
     arts.push(scr(others[g].art, cx, cy));
     artOf.push(others[g].id);
   }
   var edge = P.edge;
-  /** 当たり（2.2-2）。own はよけない絵（遊びの場所の札は自分の絵の上に乗ってよい） */
-  function hits(r: Rect, placed: Rect[], withArt: boolean, own: string): boolean {
+  /**
+   * 当たり（2.2-2）。own はよけない絵（遊びの場所の札は自分の絵の上に乗ってよい）。
+   * withArt: 2 は絵を全部よける・1 は札の付いた家の絵だけよける（軒先に artLap px まで掛かるのは許す）・0 は絵をよけない
+   */
+  function hits(r: Rect, placed: Rect[], withArt: number, own: string): boolean {
     var i;
     if (r[0] < edge || r[1] < edge || r[2] > W - edge || r[3] > H - edge) return true;
     for (i = 0; i < huds.length; i++) if (gap(r, huds[i]) < P.hudGap) return true;
     for (i = 0; i < placed.length; i++) if (gap(r, placed[i]) < P.gap) return true;
-    if (withArt) for (i = 0; i < arts.length; i++) if (artOf[i] !== own && gap(r, arts[i]) < P.artGap) return true;
+    var many = withArt === 2 ? arts.length : withArt === 1 ? houses.length : 0;
+    for (i = 0; i < many; i++) if (artOf[i] !== own && gap(r, arts[i]) < (withArt === 2 ? P.artGap : -P.artLap)) return true;
     return false;
   }
   /** 札の置き場の候補（plates.ts の around の8つ＋nooks の隙間の縁）。ax, ay は家の札の点 */
@@ -361,13 +396,13 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
   function leadOf(r: Rect, ax: number, ay: number): number {
     return Math.hypot((r[0] + r[2]) / 2 - ax, (r[1] + r[3]) / 2 - ay);
   }
-  /** 候補のうち当たらず、lead が maxLead 以内でいちばん短いもの */
-  function best(cands: Rect[], ax: number, ay: number, placed: Rect[], withArt: boolean, own: string): Rect | null {
+  /** 候補のうち当たらず、lead が reach 以内でいちばん短いもの */
+  function best(cands: Rect[], ax: number, ay: number, placed: Rect[], withArt: number, own: string, reach: number): Rect | null {
     var pick: Rect | null = null;
     var pl = Infinity;
     for (var i = 0; i < cands.length; i++) {
       var l = leadOf(cands[i], ax, ay);
-      if (l > P.maxLead || l >= pl) continue;
+      if (l > reach || l >= pl) continue;
       if (hits(cands[i], placed, withArt, own)) continue;
       pick = cands[i];
       pl = l;
@@ -391,7 +426,17 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
       var d0 = home(h, cx, cy, f);
       var an = anchorOf(h);
       var ar = arts[i];
-      var got = hits(d0, placed, true, "") ? best(candidates(d0, an[0], (h.y - cy) * s + H / 2, ar[2] - ar[0], ar[3] - ar[1], an[0], an[1], placed), an[0], an[1], placed, true, "") : d0;
+      /* 札は、指す家のそばに置く。どの絵にも掛からない所が近く（nearLead）に在ればそこ、無ければ、札の無い建物の屋根には掛けてよい
+         （家並みの詰まった島で、札が 100px 離れた通りまで逃げ、どの家の札か読めなかった） */
+      var got: Rect | null = d0;
+      if (hits(d0, placed, 2, "")) {
+        var cs = candidates(d0, an[0], (h.y - cy) * s + H / 2, ar[2] - ar[0], ar[3] - ar[1], an[0], an[1], placed);
+        /* いつもの所（屋根のすぐ上・足元のすぐ下）から、枠に収まるだけ横へずらした置きかた。家並みの中では、まずここ */
+        var dw = d0[2] - d0[0];
+        var dx0 = Math.min(Math.max(d0[0], edge), W - edge - dw);
+        var side: Rect = [dx0, d0[1], dx0 + dw, d0[3]];
+        got = best(cs, an[0], an[1], placed, 2, "", P.nearLead) || (hits(side, placed, 1, "") ? best(cs, an[0], an[1], placed, 1, "", P.maxLead) : side);
+      }
       if (!got) {
         lost.push(i);
         got = d0;
@@ -412,7 +457,7 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
       var d1 = home(hh, cx, cy, f);
       var a1 = anchorOf(hh);
       var r1 = arts[li];
-      var g1 = best(candidates(d1, a1[0], (hh.y - cy) * s + H / 2, r1[2] - r1[0], r1[3] - r1[1], a1[0], a1[1], others9), a1[0], a1[1], others9, false, "");
+      var g1 = best(candidates(d1, a1[0], (hh.y - cy) * s + H / 2, r1[2] - r1[0], r1[3] - r1[1], a1[0], a1[1], others9), a1[0], a1[1], others9, 0, "", P.maxLead);
       if (!g1) {
         var pw = d1[2] - d1[0];
         var px = Math.min(Math.max(d1[0], edge), W - edge - pw);
@@ -424,6 +469,8 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
     }
     break;
   }
+
+  for (var mu = 0; mu < muted.length; mu++) plates.push({ id: muted[mu].id, kind: "door", rect: home(muted[mu], cx, cy, f), lead: 0, mute: true });
 
   /* ---- 遊びの場所の小さい札（2.3）: 案内の行き先だけ（広い枠も）。置けなければ落とす ----
      引きで名前を出すのは看板の軒＋案内の行き先1つまで（island-design 3章4・6章。r4 で 1280 に札が15枚並んだ） */
@@ -441,7 +488,7 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
     var put: Rect | null = null;
     if (inside) {
       var d2: Rect = [mx2 - w2 / 2, art[1] - P.lift - P.placeH, mx2 + w2 / 2, art[1] - P.lift];
-      put = hits(d2, doorsPlaced, true, ot.id) ? best(candidates(d2, mx2, art[3], art[2] - art[0], art[3] - art[1], mx2, art[1], doorsPlaced), mx2, art[1], doorsPlaced, true, ot.id) : d2;
+      put = hits(d2, doorsPlaced, 2, ot.id) ? best(candidates(d2, mx2, art[3], art[2] - art[0], art[3] - art[1], mx2, art[1], doorsPlaced), mx2, art[1], doorsPlaced, 2, ot.id, P.maxLead) : d2;
       if (put) {
         doorsPlaced.push(put);
         plates.push({ id: ot.id, kind: "place", rect: put, lead: Math.round(leadOf(put, mx2, art[1]) * 10) / 10 });
@@ -453,11 +500,11 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
       var x3 = mx2 < W / 2 ? edge : W - edge - w3;
       var y3 = Math.min(Math.max(my2 - P.placeH / 2, edge), H - edge - P.placeH);
       var r3: Rect = [x3, y3, x3 + w3, y3 + P.placeH];
-      for (var dy = 0; dy < H && hits(r3, doorsPlaced, false, ""); dy += 2) {
+      for (var dy = 0; dy < H && hits(r3, doorsPlaced, 0, ""); dy += 2) {
         var up = y3 - dy;
         var dn = y3 + dy;
-        if (dn <= H - edge - P.placeH && !hits([x3, dn, x3 + w3, dn + P.placeH], doorsPlaced, false, "")) r3 = [x3, dn, x3 + w3, dn + P.placeH];
-        else if (up >= edge && !hits([x3, up, x3 + w3, up + P.placeH], doorsPlaced, false, "")) r3 = [x3, up, x3 + w3, up + P.placeH];
+        if (dn <= H - edge - P.placeH && !hits([x3, dn, x3 + w3, dn + P.placeH], doorsPlaced, 0, "")) r3 = [x3, dn, x3 + w3, dn + P.placeH];
+        else if (up >= edge && !hits([x3, up, x3 + w3, up + P.placeH], doorsPlaced, 0, "")) r3 = [x3, up, x3 + w3, up + P.placeH];
       }
       doorsPlaced.push(r3);
       plates.push({ id: ot.id, kind: "edge", rect: r3, lead: 0 });
@@ -508,7 +555,12 @@ export function farCss(o: FarOut, W: number, H: number, inp: FarIn, post: { phon
     var eh = Math.max(0, (P.tapH - (r[2] - r[0])) / 2);
     var want: Rect = [r[0] - eh, r[1] - ev, r[2] + eh, r[3] + ev];
     var block: Rect[] = [];
-    for (var b = 0; b < doors.length; b++) if (b !== a) block.push(doors[b].rect);
+    if (d.mute) {
+      /* 札の無い軒は、家の絵の箱だけ（家の絵が押せる面） */
+      css += '.gi-frame [data-door="' + d.id + '"]{--hx:' + n(hb[0]) + ";--hy:" + n(hb[1]) + ";--hw:" + n(hb[2] - hb[0]) + ";--hh:" + n(hb[3] - hb[1]) + "}";
+      continue;
+    }
+    for (var b = 0; b < doors.length; b++) if (b !== a && !doors[b].mute) block.push(doors[b].rect);
     for (var id in boxes) if (id !== d.id) block.push(boxes[id]);
     for (var c = 0; c < block.length; c++) {
       var q2 = block[c];
@@ -583,7 +635,7 @@ export function hudRects(W: number, H: number): Hud {
 
 /** `layout.ts` の定数を `FarIn.k` に詰める */
 function farK(): FarK {
-  return { PHONE_MAX, FAR_MIN, FAR_MARGIN, FAR_WEST_LEAN, FAR_EDGE, SIGN_PX_FAR, PLATE_H, FAR_PLATE, FAR_NUDGE };
+  return { PHONE_MAX, FAR_MIN, FAR_MIN_PHONE, FAR_MARGIN, FAR_WEST_LEAN, FAR_EDGE, SIGN_PX_FAR, PLATE_H, FAR_PLATE, FAR_NUDGE };
 }
 
 /*
@@ -607,7 +659,7 @@ export function farIn(def: IslandDef): FarIn {
   for (const p of PLACES) {
     const h = def.town[p.id];
     if (!h) continue;
-    houses.push({ id: p.id, label: p.label, x: h.x, y: h.y, h: h.h, art: houseArt(h), anchor: h.signAnchor });
+    houses.push({ id: p.id, label: p.label, x: h.x, y: h.y, h: h.h, art: houseArt(h), anchor: def.far.below?.includes(p.id) ? "below" : h.signAnchor, ...(p.sign ? {} : { mute: true }) });
   }
   const k = def.kitchen;
   const m = def.market;
@@ -626,7 +678,8 @@ export function farIn(def: IslandDef): FarIn {
       art: [Math.min(...sx) - STALL.w / 2, Math.min(...sy) - STALL.h, Math.max(...sx) + STALL.w / 2, Math.max(...sy)],
     },
     { id: "recipe", kind: "play", art: houseArt(def.recipe) },
-    { id: "errand", kind: "play", art: [e.x - GATE.half, e.y - GATE.h, e.x + GATE.half, Math.max(e.y, e.pier.to[1])] },
+    /* 冒険の入口を持たない島（Ver.4。VU-59）では、欄は型のために在るだけで何も建っていない */
+    ...(def.noErrand ? [] : [{ id: "errand", kind: "play" as const, art: [e.x - GATE.half, e.y - GATE.h, e.x + GATE.half, Math.max(e.y, e.pier.to[1])] as Rect }]),
   ];
   /*
    * 着せ替えの家（decisions2 1-7）。置き場は包み A が島の定義に足す（欄の名前は `wardrobe`、形は家1軒と同じ）。
@@ -701,7 +754,7 @@ function roundIn(inp: FarIn): FarIn {
     k: inp.k,
     box: r(inp.box),
     lean: inp.lean,
-    houses: inp.houses.map((h) => ({ id: h.id, label: h.label, x: h.x, y: h.y, h: h.h, art: r(h.art), anchor: h.anchor })),
+    houses: inp.houses.map((h) => ({ id: h.id, label: h.label, x: h.x, y: h.y, h: h.h, art: r(h.art), anchor: h.anchor, ...(h.mute ? { mute: true } : {}) })),
     others: inp.others.map((o) => (o.label ? { id: o.id, kind: o.kind, art: r(o.art), label: o.label } : { id: o.id, kind: o.kind, art: r(o.art) })),
   };
 }

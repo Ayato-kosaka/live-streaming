@@ -48,7 +48,7 @@
  * - `contact.png`（一覧を1枚で。場面名の字入り。`contact.html` はその元）
  * - `summary.md`（全部の表。Actions の要約に出す）と `pr.md`（PR に貼る5行＋表）
  *
- * 終了コード: 0＝回し切った（撮れなかった場面があっても 0。表に出す）／2＝回せなかった（手元の配りでない・島が1度も起きない・
+ * 終了コード: 0＝回し切った（撮れなかった場面があっても 0。表に出す。トップページの表紙の最初の1枚と描いたあとが違えば 1）／2＝回せなかった（手元の配りでない・島が1度も起きない・
  * 偽の口を起こせない）。受入の道具なので、品質の良し悪しでは赤くしない。
  *
  * ## 守ること
@@ -64,6 +64,7 @@ import { register } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { coverLook } from "./cover_look.mjs";
 import { fromRoot, loadPlaywright, repoRoot } from "./repo.mjs";
 import { offline, relayChars, relayTally, standInTally, RELAY_ORIGIN, STAND_INS } from "./route.mjs";
 
@@ -679,6 +680,7 @@ const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takas
  * | `waitAct <字>` | 決めるボタンにその字が出るまで待つ（住人が通りかかるのを待つ） |
  * | `page <道>` | サイトの面を開く（`/play`） |
  * | `wait <ms>` | 待つ |
+ * | `cover` | トップページの表紙を、まっさらな端末で2回開く。最初の1枚（描き手の束を止めた画）と描いたあとを重ね、違えば失敗（`cover_look.mjs`） |
  * | `shot [後ろに付ける名前]` | 画面を撮る |
  * | `sheetShots` | 板を撮る（長ければ下へ送って3枚まで） |
  * | `fullShot` | 面の全体を撮る |
@@ -693,6 +695,11 @@ const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takas
  * 名指し（id か `accept`）したときだけ回す（既定の「全部」の巡回の長さと表を変えない）
  */
 export const SCENES = [
+  /*
+   * トップページの表紙（島に降りる前）。最初の1枚と、描き手が描いたあとを、まっさらな端末で撮って重ねる。食い違えば赤にする
+   * （2026-12-19 から4日間、1枚だけ前の版の島のまま残り、読み込みのあとに島がまるごと替わっていた。巡回は降りたあとしか見ていなかった）
+   */
+  { id: "cover", label: "トップページの表紙（最初の1枚と、描いたあと）", states: ["new"], own: true, do: [["cover"]] },
   { id: "field", label: "フィールド（島に降りた直後）", accept: "②③⑧", fresh: true, do: [["wait", 1500], ["shot"]] },
   { id: "overview", label: "島全体の俯瞰（島をながめる）", accept: "⑧", do: [["far"], ["wait", 1800], ["shot"]] },
   { id: "menu", label: "メニュー（全アイコン）", accept: "①⑧⑨", do: [["menu"], ["wait", 600], ["shot"]] },
@@ -1529,6 +1536,35 @@ async function endTalk(t) {
 }
 
 /** 操作1つ。`t` は撮る回の持ち物（page・server・files・notes・name） */
+/**
+ * 表紙の最初の1枚と、描いたあとを比べる（`cover_look.mjs`）。ログインしていない初めての人として開き、島の開きは本番の答えを使う
+ * （名所が新しく建って、最初の1枚が古くなったことも、ここで分かる）。食い違いは場面の失敗にする（終了コード 1）
+ */
+async function coverScene(t) {
+  const { load, readIsle, builtSince } = await import("./gameposter.mjs");
+  const isle = await readIsle();
+  const { was } = await load();
+  const m = await coverLook({
+    open: async () => {
+      const ctx = await newContext(t.browser, t.pw, t.dev, null);
+      await t.server.attach(ctx);
+      await ctx.route(/\/island-api\/game\/island$/, (r) => (isle ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(isle) }) : r.fulfill({ status: 503, body: "{}" })));
+      return ctx;
+    },
+    url: `${ORIGIN}/index.html`,
+    dpr: t.dev.dpr,
+    save: (kind, png) => {
+      const file = `${t.name}-${kind}.png`;
+      writeFileSync(join(OUT, file), png);
+      t.files.push(file);
+    },
+  });
+  const since = isle ? await builtSince(isle, was) : [];
+  const bad = [...since.map((id) => `名所 ${id} が、最初の1枚を焼いたあとに建った（消えた）。node tools/sprites/gameposter.mjs で焼き直す`), ...m.bad];
+  t.notes.cover = { diff: Math.round(m.lay.diff * 1000) / 10, shift: [m.lay.dx, m.lay.dy], signs: m.first.doors.filter((d) => d.plate).length, isle: isle ? "本番" : "届かない", bad };
+  if (bad.length) throw new Error(`表紙が入れ替わる: ${bad.join("／")}`);
+}
+
 async function op(t, [name0, ...args]) {
   const { page } = t;
   const optional = name0.endsWith("?");
@@ -1537,6 +1573,8 @@ async function op(t, [name0, ...args]) {
     switch (name) {
       case "wait":
         return sleep(Number(args[0]) || 500);
+      case "cover":
+        return coverScene(t);
       case "menu": {
         await endTalk(t);
         const s = await look(page);
@@ -3518,9 +3556,9 @@ async function runScenes(browser, pw, G, dev, state, rows) {
   const page = await ctx.newPage();
   const errs = { page: [], console: [], net: 0 };
   watchErrors(page, errs);
-  const t = { page, server, G, files: [], notes: {}, name: "", state };
+  const t = { page, server, G, files: [], notes: {}, name: "", state, browser, pw, dev };
   let booted = false;
-  try {
+  if (scenes.some((s) => !s.own)) try {
     await boot(t);
     booted = true;
   } catch (e) {
@@ -3530,7 +3568,7 @@ async function runScenes(browser, pw, G, dev, state, rows) {
     const name = `${dev.id}-${state.id}-${sc.id}`;
     const row = { kind: "shot", device: dev.id, state: state.id, scene: sc.id, label: sc.label, ok: false, missing: false, files: [], reason: null, jsErrors: 0, consoleErrors: 0, notes: {} };
     rows.push(row);
-    if (!booted) {
+    if (!booted && !sc.own) {
       row.reason = "島が起きない";
       continue;
     }
@@ -3539,7 +3577,7 @@ async function runScenes(browser, pw, G, dev, state, rows) {
     const ms0 = Date.now();
     try {
       if (sc.fresh) await boot(t);
-      else await reset(t);
+      else if (!sc.own) await reset(t);
       for (const o of sc.do) await op(t, o);
       row.ok = t.files.length > 0;
       if (!row.ok) row.reason = "撮る操作が無い";
@@ -3549,10 +3587,10 @@ async function runScenes(browser, pw, G, dev, state, rows) {
         row.reason = e.message;
       } else {
         row.reason = `失敗: ${String(e.message || e).split("\n")[0].slice(0, 140)}`;
-        await shot(t, "error").catch(() => {});
+        if (!sc.own) await shot(t, "error").catch(() => {});
       }
     }
-    const s = await look(page);
+    const s = sc.own ? {} : await look(page);
     row.files = t.files;
     row.notes = { ...t.notes, act: s.act ?? undefined, band: s.band ?? undefined };
     row.jsErrors = errs.page.length - e0.page;
@@ -4909,6 +4947,12 @@ export function summarize(rows, meta) {
   }
   const fell = rows.filter((r) => r.notes?.fell);
   if (fell.length) L.push(`- **気づいたこと**: 板を閉じただけで表紙（全景）に戻された（${fell.map((r) => `${combos.find((c) => c.key === `${r.device}-${r.state}`)?.label ?? ""} ${r.label}`).join("、")}）`);
+  for (const r of shots.filter((x) => x.notes?.cover)) {
+    const c = r.notes.cover;
+    L.push(
+      `- トップページの表紙（${combos.find((x) => x.key === `${r.device}-${r.state}`)?.label}）: ${c.bad.length ? `**最初の1枚と描いたあとが違う** — ${c.bad.join("／")}` : "最初の1枚と描いたあとが同じ島"}（違う升 ${c.diff}%・ずれ ${c.shift.join(", ")}px・名札 ${c.signs}枚・島の開き ${c.isle}）`,
+    );
+  }
   L.push(`- 一覧の1枚: \`contact.png\`。場面ごとの画は \`<端末>-<状態>-<場面>.png\``);
   /* 撮影の道具が作った見え方（本番の崩れと読まないための断り。2026-12-16 の受入の審査が、複製の住人と見本の歩く人を本番の崩れとして採点した） */
   const rl = meta.relay ?? { asked: 0, relayed: 0, failed: 0 };
@@ -5213,6 +5257,10 @@ export async function main() {
   const stuck = tourStalls(rows);
   for (const w of stuck) console.log(`game_tour: チュートリアルが止まった ${w}`);
   if (stuck.length) process.exitCode = 1;
+  /* 表紙が入れ替わったら赤にする（人が全部の画を見比べなくても分かるように） */
+  const swapped = shots.filter((r) => r.scene === "cover" && !r.ok);
+  for (const r of swapped) console.log(`game_tour: 表紙 ${r.device}: ${r.notes?.cover?.bad.join("／") || r.reason}`);
+  if (swapped.length) process.exitCode = 1;
 }
 
 /* 直に起こされたときだけ回す（`game_play.mjs` と自己テストは読むだけ） */

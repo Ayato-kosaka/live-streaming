@@ -111,8 +111,6 @@ export type PlayProps = {
   folk: { icon: string; days: number; score?: number }[];
   /** 描き手を呼んだきっかけの「押した」（島の枠の中の位置）。描けたら、そこへ歩く */
   firstTap?: { x: number; y: number } | null;
-  /** 最初の1枚を作るとき（`tools/sprites/gameposter.mjs`） */
-  poster?: "phone" | "wide" | null;
   onReady: () => void;
   /** @deprecated 寄せ引きのボタンを、描き手につなぐ。+/− を無くすときに消す（interaction.md 5章） */
   bindZoom?: (fn: ((d: 1 | -1) => void) | null) => void;
@@ -189,7 +187,7 @@ export type GameSceneHook = {
 };
 
 export default function PlayLayer(props: PlayProps) {
-  const { island: islandKey, els, folk, firstTap, poster, onReady, bindZoom, onZoom, mode, pendingAt, far } = props;
+  const { island: islandKey, els, folk, firstTap, onReady, bindZoom, onZoom, mode, pendingAt, far } = props;
   const def = gameIslandOf(islandKey)!;
   const geo = useMemo(() => makeGeo(def), [def]);
   const auth = useAuth();
@@ -270,7 +268,6 @@ export default function PlayLayer(props: PlayProps) {
   /* ------------------------------------------------------------ 口 */
 
   useEffect(() => {
-    if (poster) return;
     if (mockFlag !== null) {
       let alive = true;
       void import("./mock").then((m) => {
@@ -289,7 +286,7 @@ export default function PlayLayer(props: PlayProps) {
       return;
     }
     setApi(realApi(auth.token));
-  }, [poster, mockFlag, auth.user, auth.token]);
+  }, [mockFlag, auth.user, auth.token]);
 
   const take = useCallback((m: Me) => {
     if (m.character !== undefined) character.current = m.character;
@@ -339,13 +336,12 @@ export default function PlayLayer(props: PlayProps) {
   }, [api, take]);
 
   const loadIsland = useCallback(async () => {
-    if (poster) return;
     /* 島の進み具合はログインしていなくても読める（口が公開している） */
     const reader = api ?? (mockFlag === null ? realApi(async () => null) : null);
     if (!reader) return;
     const s = await reader.island();
     if (s) setIsland(s);
-  }, [api, mockFlag, poster]);
+  }, [api, mockFlag]);
 
   const loadBoard = useCallback(() => {
     if (!api) return;
@@ -416,7 +412,7 @@ export default function PlayLayer(props: PlayProps) {
     };
   }, [who, own, api, mockFlag, auth.user]);
   /** 本人のキャラクターの絵の id。null は持っていない、undefined はまだ分からない */
-  const charId = poster ? null : who === null ? undefined : who === "out" ? null : own?.who === who ? own.id : undefined;
+  const charId = who === null ? undefined : who === "out" ? null : own?.who === who ? own.id : undefined;
   /* 口が「描いたキャラクターは無い」と言った人は、名簿で絵が引けてもあやとの姿で歩く */
   const look: Look | null =
     charId === undefined ? null : charId && me?.character !== false ? { kind: "char", id: charId } : { kind: "ayato" };
@@ -634,7 +630,6 @@ export default function PlayLayer(props: PlayProps) {
     const stop = runScene<Scene>({
       host: els.host,
       island: def.key,
-      poster: !!poster,
       make: (b) =>
         createScene({
           def,
@@ -643,7 +638,6 @@ export default function PlayLayer(props: PlayProps) {
           keys: els.keys,
           stick: { base: els.stickBase, knob: els.stickKnob },
           folk: roster.map((f) => ({ icon: f.icon, held: null })),
-          poster: poster ? def.poster[poster] : undefined,
           ...b,
           ev: {
             onFocus: (id) => setFocus(id),
@@ -691,12 +685,6 @@ export default function PlayLayer(props: PlayProps) {
     tapped.current = true;
     scene.current?.tapAt(firstTap.x, firstTap.y);
   }, [ready, firstTap]);
-
-  /* 最初の1枚を、作る道具に渡す */
-  useEffect(() => {
-    if (!ready || !poster) return;
-    (window as unknown as { __gamePoster?: string | null }).__gamePoster = scene.current?.posterPng() ?? null;
-  }, [ready, poster]);
 
   useEffect(() => {
     scene.current?.setHeld(held);
@@ -825,11 +813,11 @@ export default function PlayLayer(props: PlayProps) {
    */
   const uid = auth.user?.uid ?? null;
   const walkLink = useMemo<WalkLink | null>(() => {
-    if (poster || !me) return null;
+    if (!me) return null;
     if (mockFlag !== null) return mockWalk(`mock:${charId ?? "ayato"}`, { bots: 3, at: () => scene.current?.pose() ?? null });
     return uid ? restWalk(GAME_ISLAND, uid, auth.token) : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 鍵は人が替わったときだけ作り直す
-  }, [poster, !!me, mockFlag, uid, charId]);
+  }, [!!me, mockFlag, uid, charId]);
   const markRef = useRef<{ icon: string; wear: SceneView["wear"] } | null>(null);
   const walkShown = useRef<WalkerIn[]>([]);
   markRef.current = canWear && look?.kind === "char" ? { icon: look.id, wear: view.wear } : null;
@@ -1323,8 +1311,6 @@ export default function PlayLayer(props: PlayProps) {
         has,
       }
     : null;
-
-  if (poster) return null;
 
   /* ------------------------------------------------------------ 画面 */
 
