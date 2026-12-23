@@ -69,6 +69,8 @@ LEGACY_NAMED = {
     "site/selftest/firebase_selftest.mjs": "上の一覧の見張り",
     "python/seo_audit.py": "比べる相手（同じ中身を配っていないか）としての古いドメイン",
     "tools/sprites/prodcurl_selftest.mjs": "PASS に当たる名前で試す（偽のサーバで受け、本番には出ない）",
+    # 出ていたら知らせる相手（宛先ではない）
+    "python/data/seo_targets.json": "名前の検索に古いドメインの表紙が出ていないかを、毎週見る字（#1262）",
     # 記録（宛先ではない）
     "site/content/site.ts": "説明のコメント",
     "tools/sprites/sitemap-2026-11-13.txt": "日付つきの写しの見出し",
