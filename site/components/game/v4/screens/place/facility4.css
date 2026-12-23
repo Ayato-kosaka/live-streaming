@@ -330,6 +330,8 @@
 .st4-rare span { font-size: 15px; font-weight: 700; text-wrap: balance; }
 .st4-got .u4-grid { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .st4-got .u4-btn { width: 100%; margin-top: 4px; }
+/* はじめての街（飲食店街・塔の「はじめて」と同じ形） */
+.st4-first { display: inline-block; margin-left: 8px; vertical-align: 2px; padding: 2px 12px; border-radius: 999px; background: var(--u4-done); color: var(--u4-done-ink); font-size: 14px; font-weight: 900; line-height: 26px; }
 .st4-coins { font-size: 18px; }
 .st4-coins.is-bonus { font-size: 15px; font-weight: 800; }
 .st4-got-n { display: block; margin-top: 2px; font-size: 13px; font-weight: 800; line-height: 1.3; text-align: center; word-break: auto-phrase; }

@@ -309,7 +309,10 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
 
       {got ? (
         <GotCard4 label="届いた旅の荷物" got="trip" rare={!!rare?.art} onClose={shut}>
-          <h3>{cityOf(got.r.city)?.name ?? "旅"}の荷物が届いた</h3>
+          <h3>
+            {cityOf(got.r.city)?.name ?? "旅"}の荷物が届いた
+            {got.r.firstCity ? <span className="st4-first">はじめての街</span> : null}
+          </h3>
           {got.photo && !rare?.art ? <TripPhoto4 story={view.story ?? null} city={got.r.city} name={cityOf(got.r.city)?.name} /> : null}
           {rare?.art ? (
             <div className="st4-rare">
