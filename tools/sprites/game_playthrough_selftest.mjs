@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, stepNow, stallOf, moveClock, judgePlay, videosFor, bandFits, leadTalk, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
+const { goalReached, stepNow, stallOf, moveClock, judgePlay, videosFor, bandFits, leadTalk, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, levelWaitBand, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -127,6 +127,11 @@ ok(bandFits("k77:pick", "乗り場の近くで、落ちているものを拾う"
     const eats = [{ street: "balkan", doors: [{ id: "eat:b1" }] }, { street: "tirana", doors: [{ id: "eat:t1" }] }];
     const e = { ...me, eatery: { streets: [{ id: "balkan", seats: [{ free: true, dish: { id: "burek" } }] }, { id: "tirana", seats: [{ free: true, dish: { id: "byrek" } }] }] } };
     ok(dailyAim(e, { type: "dine", on: "o:byrek" }, spots, here0, eats)?.at === "eat:t1" && dailyAim(e, { type: "dine", on: "o:none" }, spots, here0, eats)?.at === "diner", "名指しの食べ歩き: その料理が出ている通りの店へ。席が無ければ料理通りの入口へ（BREAK=dailyon の足）");
+  }
+  {
+    /* 帯の字は画面の関数から取る（字を写しておくと、画面の言い方が替わった日に、島民レベルを待つあいだデイリーを1件もしなくなる。2026-12-23） */
+    const { script } = await loadGame();
+    ok(levelWaitBand(script.waitChapterLine("c8", 6)) && /デイリー依頼/.test(script.waitHint(40)) && !levelWaitBand(script.waitChapterLine("c8", null)) && !levelWaitBand("暗殺者のパスタを作る"), "島民レベルを待つ帯は、画面の字（waitChapterLine・waitHint）で見分ける");
   }
   ok(bandWaits("川に浮かぶ木の帆船の完成を待つ") && !bandWaits("川に浮かぶ木の帆船の話を聞く"), "いま建てている名所の名前で待つ帯も、名所の待ち");
   ok(bandWaits("島に名所が建つのを待つ") && !bandWaits("料理通りの店へ行く") && !bandWaits(null), "名所が建つのを待つ帯（VS-14）のあいだはデイリーで遊ぶ。ほかの帯では手順を進める");

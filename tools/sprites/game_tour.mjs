@@ -3091,6 +3091,8 @@ async function pickNamed(page, name) {
 /** デイリーの途中で開いた板で、品のマスを選ぶ手順（`TUTORIAL.picks` の鍵） */
 const DAILY_PICK = { edit: "k77:enqueue" };
 
+/** 次の話が、島民レベルが上がるのを待つ帯か（`story/script.ts` の `waitChapterLine`。「島民レベル6で、第8話へ」） */
+export const levelWaitBand = (band) => /^島民レベル\s*\d+\s*(で、|になると)/.test(String(band ?? ""));
 /**
  * 物語の手順が、遊ぶ人の手では進まない待ちか（島に名所が建つのを待つ。VS-14）。帯の字で読む（`story/now.ts` の
  * `landmarkBand`・`LANDMARK_WAIT_BAND`。いま建てている名所の名前で「〈名所〉の完成を待つ」と言う）。このあいだ、遊ぶ人はデイリー依頼などで遊ぶ
@@ -4713,7 +4715,7 @@ async function textPlay(t, route) {
     doHere = hint0 ?? "";
     /* ---- 3. 施設の板 */
     /* 島民レベルを待つあいだに、デイリー依頼のために開いた板（例外） */
-    if (s.sheet && (t.long || R.daily) && t.dailyNow && /島民レベル\s*\d+\s*になると/.test(bandText)) {
+    if (s.sheet && (t.long || R.daily) && t.dailyNow && levelWaitBand(bandText)) {
       const what = await dailyBoard(t, w);
       idleFrom = Date.now();
       if (what) did(`デイリーの板「${w.sheet}」: ${what}`);
@@ -5099,11 +5101,11 @@ async function textPlay(t, route) {
         continue;
       }
     }
-    /* 島民レベルを待つ（帯が「島民レベル n になると…」）: 長い回はデイリー依頼（例外）。PR の回は、最低の手順を過ぎていれば終える */
-    if (/島民レベル\s*\d+\s*になると/.test(band.text ?? "")) {
+    /* 島民レベルを待つ（帯が「島民レベル n で、第 m 話へ」）: 長い回はデイリー依頼（例外）。PR の回は、最低の手順を過ぎていれば終える */
+    if (levelWaitBand(band.text)) {
       /* 待つあいだに何をすればよいかが、画面の字で分かるか（VS-3・VU-43）。補足のとおり帯を押すと、デイリー依頼の画面が開く */
       if (R.daily && tryOnce("waitpress")) {
-        const asks = /押すとデイリー依頼/.test(hint0 ?? band.hint ?? "");
+        const asks = /デイリー依頼/.test(hint0 ?? band.hint ?? "");
         await clickBand();
         const s1 = await textLook(page);
         if (R.shots) await snapOnce(`sheet|${s1.sheet?.title}`);
