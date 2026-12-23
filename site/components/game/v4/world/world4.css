@@ -58,10 +58,13 @@ button.wd-bub { pointer-events: auto; cursor: pointer; }
 }
 .wd-bubble[data-size="edge"] .wd-tail::before {
   left: calc(var(--wd-b) * 0.44);
-  top: calc(var(--wd-b) * -0.2);
-  width: calc(var(--wd-b) * 0.4);
-  height: calc(var(--wd-b) * 0.4);
+  top: calc(var(--wd-b) * -0.27);
+  width: calc(var(--wd-b) * 0.36);
+  height: calc(var(--wd-b) * 0.54);
+  border-radius: 0;
   background: #ff8a3d;
+  transform: none;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 button.wd-bub:is(:active, [data-down]) .wd-dial { transform: scale(0.92); }
 button.wd-bub:focus-visible { outline: 3px solid #ff8a3d; border-radius: 50%; }
