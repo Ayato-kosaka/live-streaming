@@ -89,6 +89,7 @@ import { dishPic4, foodPic4 } from "./pics";
 import { ICONS4, iconSrc4 } from "./screens/table4";
 import { faceOf } from "./story/Talk";
 import { NPCS, type Who } from "./story/script";
+import type { Settled4 } from "./lost4";
 import { realApi4, type Body4, type Hobby4, type Res4, type View4 } from "./api4";
 import { COVER_ART } from "../cover.gen";
 import { COVER_ISLE, DROP4, GROUND4, court4, shape4 } from "./shape4";
@@ -124,7 +125,8 @@ import Tower4 from "./screens/place/Tower4";
 import { eateryOf, petHouseOf, towerOf } from "./screens/place/fields4";
 import PetHouse4 from "./screens/place/PetHouse4";
 import EditRoom4 from "./screens/place/EditRoom4";
-import { nextChange4, replyOf4, why4 } from "./screens/reply4";
+import { LANDED4, MISSED4, NEW_DAY4, replyOf4, why4 } from "./screens/reply4";
+import { dayEnd4, nextChange4, waitChange4 } from "./next4";
 import { useNotices4 } from "./ui/notice";
 import { GOAL4, plot4, routeAfterSpots4, routing4, storyOp4 } from "./host4";
 import Quiet from "./Quiet";
@@ -358,7 +360,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     if (!t && auth.user) throw new Error("no-token");
     return t;
   }, [mock, auth]);
-  const api = useMemo(() => realApi4(token), [token]);
+  const whoNow = useRef("");
+  whoNow.current = auth.user?.uid ?? "";
+  const api = useMemo(() => realApi4(token, () => whoNow.current), [token]);
   const [view0, setView] = useState<View4 | null>(() => (guestMock ? null : ((props.first as View4 | null) ?? null)));
   /* 追う物語（端末に保存した選び。帯・印・決めるボタン・「いまやること」が同じ1つを指す。`story/follow.ts`。VU-66） */
   const follow = useFollow();
@@ -399,10 +403,16 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const [order] = useState(makeOrder4);
   /** 最後に映したくらし（描き直しを待たない。操作の返事は、これと比べて出す） */
   const seenView = useRef(view0);
+  /** 返事が消えていた操作の、分かったこと（下の `settle`） */
+  const settledRef = useRef<(prev: View4 | null, me: View4, x: Settled4<Body4>) => void>(() => {});
   const readMe = useCallback(async (): Promise<Res4> => {
     const n = order.start("me");
     const r = await api.me();
-    if (r.me && order.me(n)) setView((seenView.current = r.me));
+    const prev = seenView.current;
+    const fresh = !!r.me && order.me(n);
+    if (r.me && fresh) setView((seenView.current = r.me));
+    /* 映さなかった答え（別の操作を送っている途中）では、増えた数を言わない。その操作の答えが、同じ増えた分を言う */
+    if (r.ok) for (const x of r.settled ?? []) settledRef.current(fresh ? prev : r.me, r.me, x);
     return r;
   }, [api, order]);
   const reload = useCallback(async () => {
@@ -484,11 +494,17 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
   /* ポイントやスタミナが戻る時刻に読み直す（欄が無くても投げない） */
   const turnAt = view ? nextChange4(view) : null;
+  /* 読み直しても次の時刻が同じことがある（日の切れ目だけを待つあいだ）。くらしが替わるたびに数え直す */
   useEffect(() => {
     if (!turnAt) return;
-    const timer = window.setTimeout(() => void reload(), Math.min(30 * 60_000, Math.max(1000, turnAt - now4() + 500)));
+    const timer = window.setTimeout(() => void reload(), waitChange4(turnAt, now4()));
     return () => window.clearTimeout(timer);
-  }, [turnAt, reload]);
+  }, [view, turnAt, reload]);
+  /* 端末が眠っていたあいだは、上の時計が進まない。画面を開いたときに日が替わっていれば、読み直す */
+  const dayEnd = dayEnd4(view?.day);
+  useEffect(() => {
+    if (sheet && dayEnd && now4() > dayEnd) void reload();
+  }, [sheet, dayEnd, reload]);
   /* 画面に戻ってきたら読み直す */
   useEffect(() => {
     const onShow = () => {
@@ -512,6 +528,14 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     },
     [pushNotice, celebrate],
   );
+
+  /* 遊んでいる途中で日が替わった: 新しいデイリー依頼を知らせる（開いた最初の答えでは出さない） */
+  const dayWas = useRef<string | null>(null);
+  useEffect(() => {
+    if (!view) return;
+    if (dayWas.current && dayWas.current !== view.day && view.daily?.tasks.length) pushNotice({ text: NEW_DAY4, art: iconSrc4("daily") });
+    dayWas.current = view.day;
+  }, [view, pushNotice]);
 
   /**
    * 送った答えを映す。施設の操作の1行は、板が開いていれば板の頭に、閉じていれば帯に出す。
@@ -541,6 +565,14 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
    * 終えた → 帯が次の手順に替わる」）。旅に出た直後の思い出の場面（第2話）が、乗り場の板を閉じるまで出なかった。
    * 食べ終えた持ち物の板も閉じる（次の「図鑑を開く」の帯と決めるボタンが見える）。判断は `story/now.ts` の `closeAfter`
    */
+  /* 返事が消えていた操作: 済んでいれば、ふつうに成功したときと同じ返事を出す（`lost4.ts`） */
+  settledRef.current = (prev, me, x) => {
+    if (!x.got) return pushNotice({ text: MISSED4 });
+    const r: Res4 = { ok: true, me, got: x.got };
+    pushNotice({ text: LANDED4 });
+    take(r);
+    reply(prev, r);
+  };
   const leaveFor = useCallback((prev: View4 | null, r: Res4) => {
     if (!r.ok || sheetRef.current?.kind !== "board") return;
     if (closeAfter(prev?.story ?? null, r.me?.story ?? null)) closeRef.current();

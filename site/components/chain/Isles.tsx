@@ -19,7 +19,8 @@ import {
   FUND_GOAL_YEN,
   type Chapter,
 } from "@/content/chapters";
-import { chapterCountrySlugs } from "@/content/stayChapters";
+import { chapterCountries } from "@/content/walked";
+import ChapCountries from "@/components/isle/ChapCountries";
 import { CHAPTER_STATS } from "@/content/chapterStats";
 import { chapterHref } from "./route";
 import { islandRadius } from "./shapes";
@@ -324,7 +325,11 @@ export default function Isles({ isles }: { isles: AtlasIsle[] }) {
                   <b>{st.people.toLocaleString()}</b>人
                 </span>
                 <span>
-                  <b>{chapterCountrySlugs(cur).length}</b>カ国
+                  {/* 島のページと同じ式（歩いている最中の国も数え、今日で数え直す） */}
+                  <b>
+                    <ChapCountries chapter={cur} baked={chapterCountries(cur).length} />
+                  </b>
+                  カ国
                 </span>
               </>
             )}

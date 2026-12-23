@@ -2891,7 +2891,9 @@ export const islandApi = onRequest(
         const game: typeof import("./game/http") = require("./game/http");
         if (
           await game.handleGame(
-            {method, path, auth: req.headers.authorization, body},
+            {method, path, auth: req.headers.authorization, body,
+              ops: typeof req.query?.ops === "string" ?
+                req.query.ops : undefined},
             res,
             {
               whoIs,

@@ -215,6 +215,8 @@ export type Play4 = {
   plan: Record<string, unknown>;
   steps: {i: number; input: unknown; judge: string; at: number}[];
   shownAt: number | null;
+  /** いちど出した段の番号（引っ込めたあとに遅れて届いた入力を見分ける。足した欄。無い書類は、まだ出していない） */
+  called?: number;
   /** 始めたときに使ったものの控え。返さない */
   paid: Record<string, unknown>;
 };

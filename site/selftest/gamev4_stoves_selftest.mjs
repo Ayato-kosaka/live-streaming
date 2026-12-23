@@ -19,6 +19,9 @@
  *  4. noshow 合図を出したほうも届いていなければ、出してから、同じ1回を送る
  *  5. close  押した1回が届かないまま台所を閉じ、つながってから開き直しても、開き直しより先にその1回を送り、押せたになる
  *            （2026-12-22 の点検: 押した控えが画面と一緒に消え、開き直しだけが飛んで、こげていた）
+ *  6. glance 光っている鍋から0.6秒離れて戻る・もう1台の端末で台所を開く、のどちらでもこげず、同じ合図がもう1度出て、押せばできあがる
+ *            （2026-12-23 の点検: サーバーが、出ていた合図を逃した扱いにしていた）
+ *  7. early  合図を出したのが早すぎたと返っても、断りを出さずに開き直す（人は何も押していない）
  *
  * 0=通った / 1=落ちた / 2=確かめられなかった
  */
@@ -97,8 +100,8 @@ function world(src) {
   let effects = [];
 
   /* 口の写し（サーバーの1品） */
-  const play = { steps: [], shownAt: null, anchor: { clock: 0, at: now } };
-  const net = { up: true, delay: 0, dropShow: false };
+  const play = { steps: [], shownAt: null, called: false, anchor: { clock: 0, at: now } };
+  const net = { up: true, delay: 0, dropShow: false, early: 0, chimes: 0 };
   const log = [];
   const clock = (hold) => {
     if (play.shownAt !== null) return AT + (now - play.shownAt);
@@ -115,20 +118,23 @@ function world(src) {
   };
   const serve = (b) => {
     if (b.type === "cook.start") {
-      if (play.shownAt !== null && !play.steps.length) play.steps = [{ i: 0, judge: "miss" }];
-      const p = pub();
-      play.anchor = { clock: p.clock, at: now };
+      /* 出ていた合図は引っ込める（逃しにしない。`play.ts` の `pullShown`） */
+      const at = play.shownAt !== null ? Math.max(play.anchor.clock, AT - HOLD) : pub().clock;
       play.shownAt = null;
+      play.anchor = { clock: at, at: now };
       return { ok: true, got: { cook: { play: pub() } } };
     }
     if (b.type === "cook.show") {
-      if (clock(false) < AT - 1_000) return { ok: false, why: "early" };
+      if (clock(false) < AT - 1_000 || net.early-- > 0) return { ok: false, why: "early" };
       play.shownAt ??= now;
+      play.called = true;
       return { ok: true, got: {} };
     }
     if (b.type === "cook.step") {
-      if (b.t !== null && play.shownAt === null && !play.steps.length) return { ok: false, why: "bad-request" };
       const judge = b.t !== null && b.t >= AT && b.t <= AT + GRACE ? "hit" : "miss";
+      /* 引っ込めた合図は、いちど出ていて、出ているあいだに押した1回だけを通す。押さずに過ぎたは、見ている画面の分だけ */
+      if (b.t !== null && play.shownAt === null && !(play.called && judge === "hit")) return { ok: false, why: "bad-request" };
+      if (b.t === null && (play.shownAt === null || now - play.shownAt < GRACE - 1_000)) return { ok: true, got: { cook: { step: { i: 0, judge: "wait" }, already: true, play: pub() } } };
       play.steps = [{ i: 0, judge }];
       play.anchor = { clock: judge === "hit" ? b.t : AT + GRACE, at: now };
       play.shownAt = null;
@@ -149,7 +155,7 @@ function world(src) {
 
   const mod = { exports: {} };
   const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-  const req = (n) => (n === "react" ? React : n.endsWith("chime4") ? { chime4() {}, unlockChime4() {} } : stop(`${n} を読もうとした`));
+  const req = (n) => (n === "react" ? React : n.endsWith("chime4") ? { chime4: () => void net.chimes++, unlockChime4() {} } : stop(`${n} を読もうとした`));
   new Function("require", "module", "exports", "document", "window", "performance", "requestAnimationFrame", "cancelAnimationFrame", js)(
     req, mod, mod.exports, document, window, { now: () => now },
     (f) => (frames.set(++id, f), id),
@@ -177,6 +183,8 @@ function world(src) {
   return {
     net, log, said, play,
     face: () => out.faces[0],
+    /** もう1台の端末で台所を開く（同じ口に、続きから） */
+    other: () => serve({ type: "cook.start", stove: 1 }),
     tap: async () => (out.tap(1), await settle()),
     /** 時計を進める（見えているあいだは毎コマ、裏では止まったまま） */
     async run(ms) {
@@ -255,8 +263,11 @@ const LEGS = {
     w.net.delay = 4_000;
     const n = w.log.length;
     await w.show();
-    await w.run(3_900);
-    need(!w.face().live && !w.log.slice(n).some((x) => x.type === "cook.show" || x.type === "cook.step"), "開き直しの答えの前に、合図を出した");
+    for (let t = 0; t < 3_900; t += 100) {
+      await w.run(100);
+      need(!w.face().live && !w.net.chimes, "開き直しの答えの前に、合図を出した");
+    }
+    need(!w.log.slice(n).some((x) => x.type === "cook.show" || x.type === "cook.step"), "開き直しの答えの前に、合図を出した");
     w.net.delay = 0;
     await w.run(200);
     await pressLive(w);
@@ -316,6 +327,42 @@ const LEGS = {
     await w.open();
     need(w.log[m]?.type === "cook.start", `届いた1回をまた送った（${w.log[m]?.type}）`);
   },
+  async glance(src) {
+    for (const how of ["離れて戻る", "もう1台で開く"]) {
+      const w = world(src);
+      await w.boot();
+      for (let k = 0; k < 3; k++) {
+        for (let t = 0; t < 30_000 && !w.face().live; t += 100) await w.run(100);
+        need(w.face().live, `${how}: 合図が出直さない（${k + 1}回目・${w.face().kind}）`);
+        await w.run(400);
+        need(w.log.filter((x) => x.type === "cook.show").length === k + 1, `${how}: 出し直した合図を、サーバーに言わない（${k + 1}回目）`);
+        if (how === "離れて戻る") {
+          await w.hide();
+          await w.run(600);
+          await w.show();
+        } else {
+          w.other();
+          await w.run(GRACE);
+        }
+        await w.run(300);
+        need(w.face().kind === "cook" && !w.play.steps.length, `${how}: 鍋が ${w.face().kind}（${JSON.stringify(w.play.steps)}）`);
+      }
+      await pressLive(w);
+      await w.run(DUR);
+      need(w.face().kind === "ready", `${how}: できあがらない（${w.face().kind}）`);
+    }
+  },
+  async early(src) {
+    const w = world(src);
+    await w.boot();
+    w.net.early = 1;
+    for (let t = 0; t < 30_000 && !w.log.some((x) => x.type === "cook.show"); t += 100) await w.run(100);
+    await w.run(500);
+    need(!w.said.length, `断りを出した（${w.said.join("・")}）`);
+    await pressLive(w);
+    await w.run(DUR);
+    need(w.face().kind === "ready", `できあがらない（${w.face().kind}）`);
+  },
 };
 
 const swap = (a, b) => {
@@ -330,6 +377,10 @@ const BREAKS = {
     swap('if (r.why === "down") return hold(no, { i, t });', "")],
   forget: ["押した控えを、画面を閉じたら忘れる（直す前）", ["close"], () =>
     swap("if (late?.id === x.play.id) void step(x.stove, late.i, late.t);\n      else", "")],
+  stuck: ["開き直したあと、同じ合図をもう1度出さない", ["glance", "early"], () =>
+    swap("shown: -1, pending: false", "shown: p.next && local.current[no]?.shown === p.next.i ? p.next.i : -1, pending: false")],
+  earlysay: ["早すぎた合図の断りを、画面に出す（直す前）", ["early"], () =>
+    swap("        /* 早すぎた・もう引っ込んでいた。", "        refuseRef.current(r.why);\n        /* 早すぎた・もう引っ込んでいた。")],
   noreshow: ["出していないと返った「押した」を、そのまま断りにする", ["noshow"], () =>
     swap('r.why === "bad-request" && t !== null', "false")],
 };

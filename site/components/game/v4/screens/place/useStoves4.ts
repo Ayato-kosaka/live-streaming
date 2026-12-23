@@ -222,7 +222,7 @@ export function useStoves4(
     redraw();
   };
 
-  /* 続きから（`cook.start {stove}`。出ていた合図は逃した扱い） */
+  /* 続きから（`cook.start {stove}`。出ていた合図は引っ込み、手前から出し直しになる） */
   const resume = useCallback(
     async (no: number) => {
       freeze(no);
@@ -247,7 +247,7 @@ export function useStoves4(
       const l = local.current[no];
       if (!l) return;
       freeze(no);
-      /* 答えが来るまで控えておく。画面を離れて戻っても、開き直し（出ていた合図は逃した扱い）より先に、これを送る */
+      /* 答えが来るまで控えておく。画面を離れて戻っても、開き直し（出ていた合図は引っ込む）より先に、これを送る */
       l.late = { i, t };
       if (t !== null) keepLate(no, { id: plays.current[no].id, i, t });
       redraw();
@@ -301,7 +301,7 @@ export function useStoves4(
           if (l && !(l.late && l.late !== "resume")) hold(no, "resume");
           return;
         }
-        refuseRef.current(r.why);
+        /* 早すぎた・もう引っ込んでいた。人は何も押していないので、断りは出さずに開き直す */
         await resume(no);
       }
     },
@@ -309,7 +309,7 @@ export function useStoves4(
   );
 
   /* 開いたとき: 作りかけのコンロを、いったん口の形で並べてから、続きから開き直す。前に押したまま届いていない1回があれば、
-     それを先に送る（開き直しが先だと、出ていた合図は逃した扱いになり、鍋が焦げた） */
+     それを先に送る（開き直しが先だと、合図が引っ込んで、押したのにもう1度押すことになる） */
   useEffect(() => {
     for (const x of c.row) if (x.play) adopt(x.stove, x.play);
     for (const x of c.row) {

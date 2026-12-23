@@ -6,7 +6,7 @@
  * - `cook.start` `{stove, recipe}` → 島のコンロ `stove`（1から）に、材料を1品ぶん使って料理を入れる。
  *   そのコンロに作りかけの1品があれば、本文のレシピを読まずに続きから
  * - `cook.show` `{stove, i}` → そのコンロの合図 i が出た（サーバーの時計で控える。締め切りはここから）
- * - `cook.step` `{stove, i, t}` → 合図 i を押した、調理の時計の時刻 `t`（押さずに過ぎた・離れたは
+ * - `cook.step` `{stove, i, t}` → 合図 i を押した、調理の時計の時刻 `t`（見ていて押さずに過ぎたは
  *   `null`）。合図の出ているあいだなら押せた、過ぎていれば逃した。サーバーが判定する
  * - `cook.end` `{stove}` → できあがった（または逃して失敗した）1品を受け取る。星を K-71 の確率で決めて、
  *   料理・経験値・図鑑・最高品質・失敗の記録を付け、コンロを空ける → 成功なら `cook`
@@ -26,7 +26,9 @@
  * - 1品の形は `play.ts`（始める・段・締め切り・終える）。島を離れているあいだは、合図が出ないので
  *   次の合図の手前で止まって待つ（`cookClock`）。途中で離れて戻ったときは、判定の済んだ合図を
  *   保ち、合図の並びを引き直さず、材料を重ねて使わない（V-X08-4・V-C03-11）。続きを開く呼び出し
- *   （作りかけのコンロへの `cook.start`）は、出ていた合図を逃した扱いにする（出ていたあいだに離れたのと同じ）
+ *   （作りかけのコンロへの `cook.start`）は、出ていた合図を引っ込め、手前から出し直す。離れた・ほかの端末で開いた・
+ *   電波が切れただけでは逃した扱いにしない。逃しは、合図の出ている鍋を見ている画面が「押さずに過ぎた」と
+ *   言ってきたときだけ
  * - `cook.show`・`cook.step`・`cook.end` は始めた1品の中の段の呼び出し
  *   （`inPlay`）。1日の枠は `game4-act` を使わず `game4-play` で数える
  *   （V-X08-2。1品の数は `cook.start` の K-63 で数える。`http4.ts`）
@@ -75,6 +77,7 @@ import {
   endPlay,
   markShown,
   playAt,
+  pullShown,
   publicPlay,
   settlePlay,
   stepPlay,
@@ -160,47 +163,31 @@ function cur(s: Life4, stove: number): {p: Play4; plan: CookPlan} | null {
 }
 
 /**
- * 続きを開いた: 出ていて判定の済んでいない合図を、逃した扱いにする（V-X08-4）。覚えているあいだは、合図を
- * 出す前に戻すだけ（戻ってから、もう一度出る）。
- * @param {Play4} p 1品（書き換える）
+ * **「押さずに過ぎた」を、逃したにしてよいか**（V-X08-4）。合図がいま出ていて、出してから猶予が過ぎているときだけ。
+ * 引っ込めた合図（離れて戻った・ほかの端末で開いた）への言い分は、前の画面が見ていた合図のことなので、逃しにしない。
+ * `earlyMs` は、出したと届くまでの遅れと、届いてからの遅れの差の分。
+ * @param {Play4} p 1品
  * @param {CookPlan} plan 中身
  * @param {number} now いま
+ * @return {boolean} 逃したにしてよいか
  */
-function leaveShown(p: Play4, plan: CookPlan, now: number): void {
-  if (p.shownAt === null || failedOf(p) || p.steps.length >= plan.n) return;
-  if (plan.calm) {
-    p.shownAt = null;
-    return;
-  }
-  const miss = {i: p.steps.length, input: null, judge: "miss", at: now};
-  p.steps = [...p.steps, miss];
-  p.shownAt = null;
+function passed(p: Play4, plan: CookPlan, now: number): boolean {
+  if (plan.calm) return true;
+  return p.shownAt !== null &&
+    now - p.shownAt >= plan.grace - K["K-80"].earlyMs;
 }
 
 /**
- * **遅れて届いた「押した」を通す**（V-X08-4「その時点までの入力で判定する」）。締め切りまでに届かず、取引の頭か開き直しで
- * 「逃した」にした合図でも、押した時刻が合図の出ているあいだなら、押せたに直す（電波が切れた間に押した1回で、鍋が焦げて材料が
- * 無くなっていた）。直すのは、いちばん後ろの、入力が届いていない（`input` が null の）逃しだけ。押さずに過ぎたと画面が言ってきた
- * 逃し（`t` が null）と、押した時刻が外れたものは直さない。覚えているあいだの1品（`calm`。K-84）は、そもそも逃した扱いに
- * しないので通さない。
- * @param {Play4} p 1品（書き換える）
+ * **引っ込めた合図への「押した」か**（V-X08-4「その時点までの入力で判定する」）。いちど出した合図で、押した時刻が
+ * 出ているあいだなら、引っ込めたあとに届いても押せた（電波が切れた間に押した1回・スマホで押した直後にPCで開いた）。
+ * @param {Play4} p 1品
  * @param {CookPlan} plan 中身
  * @param {number} i 合図
- * @param {number | null} t 押した、調理の時計の時刻
- * @param {number} now いま
- * @return {boolean} 直したか
+ * @param {number} t 押した、調理の時計の時刻
+ * @return {boolean} 通してよいか
  */
-function lateHit(
-  p: Play4, plan: CookPlan, i: number, t: number | null, now: number,
-): boolean {
-  if (plan.calm) return false;
-  const last = p.steps[i];
-  if (t === null || !last || i !== p.steps.length - 1) return false;
-  if (last.judge !== "miss" || last.input !== null) return false;
-  if (judgeInput(plan, i, {t}) !== "hit") return false;
-  p.steps = [...p.steps.slice(0, i),
-    {i, input: {t}, judge: "hit", at: now}];
-  return true;
+function lateHit(p: Play4, plan: CookPlan, i: number, t: number): boolean {
+  return p.called === i && judgeInput(plan, i, {t}) === "hit";
 }
 
 /**
@@ -256,7 +243,7 @@ const startOp = defineOp<{stove: number; recipe: string | null}>({
     if ("why" in r) return {ok: false, why: r.why};
     const plan = planOf(r.play);
     if (!plan) return {ok: false, why: "bad-play"};
-    if (r.resumed) leaveShown(r.play, plan, c.now);
+    if (r.resumed) pullShown(r.play);
     const play = publicCook(b.stove, r.play, plan, c.now);
     return {ok: true, got: {cook: {stove: b.stove, resumed: r.resumed, play}}};
   },
@@ -305,18 +292,26 @@ const stepOp = defineOp<{stove: number; i: number; t: number | null}>({
     const {p, plan} = x;
     if (b.i >= p.steps.length) {
       /* 逃したあとの合図は出さない。押した合図は、出した控えのあるものだけ（V-X08-2） */
-      if (failedOf(p) || b.i >= plan.n) return {ok: false, why: "bad-request"};
+      if (failedOf(p) || b.i !== p.steps.length || b.i >= plan.n) {
+        return {ok: false, why: "bad-request"};
+      }
+      /* 逃しにできない「押さずに過ぎた」: 何も決めず、いまの鍋を返す（画面はそこから続ける） */
+      if (b.t === null && !passed(p, plan, c.now)) {
+        return {ok: true, got: {cook: {stove: b.stove,
+          step: {i: b.i, judge: "wait"}, already: true,
+          play: publicCook(b.stove, p, plan, c.now)}}};
+      }
       if (b.t !== null) {
         const prev = p.steps.map((st) => (st.input as {t?: unknown} | null)?.t)
           .filter((t): t is number => typeof t === "number");
         const floor = Math.max(0, ...prev);
         const early = b.t < plan.at[b.i];
-        if (p.shownAt === null || b.t < floor || early) {
+        const seen = p.shownAt !== null || lateHit(p, plan, b.i, b.t);
+        if (!seen || b.t < floor || early) {
           return {ok: false, why: "bad-request"};
         }
       }
     }
-    const fixed = lateHit(p, plan, b.i, b.t, c.now);
     const slot = stoveSlot(b.stove);
     const out = stepPlay(s, slot, b.i, {t: b.t}, c.now, plan.n,
       (q, i, input) => judgeInput(q as unknown as CookPlan, i, input));
@@ -325,7 +320,7 @@ const stepOp = defineOp<{stove: number; i: number; t: number | null}>({
     if (!after) return {ok: false, why: "bad-play"};
     return {ok: true, got: {cook: {stove: b.stove,
       step: {i: out.step.i, judge: out.step.judge},
-      already: out.already && !fixed,
+      already: out.already,
       play: publicCook(b.stove, after.p, after.plan, c.now)}}};
   },
 });
@@ -628,7 +623,8 @@ export function cookView(s: Life4, c: Ctx4): CookView4 {
 }
 
 /**
- * 取引の頭: どのコンロでも、出ていて締め切りを過ぎた合図を逃した扱いにする（VM-10）。
+ * 取引の頭: どのコンロでも、出ていて締め切りを過ぎた合図を引っ込める（VM-10）。締め切りまで「押した」も「押さずに
+ * 過ぎた」も届かないのは、画面が見ていない（離れた・電波が切れた）とき。
  * @param {Life4} s 書類（書き換える）
  * @param {number} now いま
  * @return {boolean} 書き換えたか

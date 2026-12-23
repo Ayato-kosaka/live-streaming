@@ -36,7 +36,10 @@ export const WHY4: Record<string, string> = {
   full: "いまは待てる荷物がいっぱいです。受け取ってから、次の旅に出てね。",
   "not-yet": "その荷物は、まだ届いていません。",
   "no-trip": "その荷物は、もう受け取っています。",
-  down: "島に届きませんでした。電波の良いところで、もう一度押してください。",
+  /* 届いて済んだのに、返事だけが消えていることがある。「届きませんでした」と言い切らない（`lost4.ts`） */
+  down: "電波が弱いようです。つながったら、届いたかを確かめます。",
+  /* くらしを読めていない（押す物はまだ出ていない。つながったら自分で読み直す） */
+  unread: "島を読み込めません。つながったら、続きを出します。",
   coins: "コインが足りません。",
   active: "同じ効き目が続いています。",
   "no-item": "持っていません。",
@@ -171,12 +174,9 @@ export function replyOf4(prev: View4 | null, next: View4, got: Record<string, un
   return { notices, gains };
 }
 
-/**
- * 次に何かが戻る時刻（スタミナの次の1つ・採集のポイント。読み直す合図）。欄が無くても投げない。
- * @param v 口の答え
- * @return 時刻（無ければ null）
- */
-export function nextChange4(v: View4): number | null {
-  const at = [v.stamina?.nextAt, v.gather?.waiting?.pick?.nextAt, v.gather?.waiting?.shake?.nextAt].filter((x): x is number => typeof x === "number");
-  return at.length ? Math.min(...at) : null;
-}
+/** 返事が消えていた操作が、届いていた・届いていなかった（`lost4.ts`） */
+export const LANDED4 = "さっきの分は、届いていました。";
+export const MISSED4 = "さっきの分は、届いていませんでした。もう一度押してください。";
+
+/** 日が替わったときの1行（デイリー依頼・店の品・広告の回数は、日の切れ目で替わる） */
+export const NEW_DAY4 = "新しい依頼が届いたよ。";
