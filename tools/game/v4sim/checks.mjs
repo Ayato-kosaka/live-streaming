@@ -1,5 +1,5 @@
 /**
- * **島のくらし Ver.4 の数値の制約（BAL-01〜BAL-42）と、その対照（`BREAKS`）。**
+ * **島のくらし Ver.4 の数値の制約（BAL-01〜BAL-44）と、その対照（`BREAKS`）。**
  *
  * - 制約1つ = 何を測るか・どの遊ぶ人の型か・合格の範囲・根拠・測る関数（`measure`）
  * - 型（`PERSONAS`）は、数値の仕様 `docs/island-game-v4-balance.md` 0章の定義をそのまま写す
@@ -13,10 +13,13 @@ import { v, cloneK } from "./k.mjs";
 import { RECIPES, LANDMARKS, STREETS, CITIES } from "./content.mjs";
 import {
   simulate, rng, ASSUME, DAY, hobbyLevel, starCap, dishValue, editReward, cookBatch, cookStar, dishSec, stovesOf, quizStar, dineSec,
-  shotStar, photoStar, photoSec, editSec, landmarkPool, dishPool, dailyKinds, levelBonus,
+  shotStar, photoStar, photoSec, editSec, landmarkPool, dishPool, levelBonus,
 } from "./sim.mjs";
+import { COMMUNITIES, build, community, daysOf, longestGap } from "./coop.mjs";
 
 export const SEEDS = [1, 2, 3];
+/** 共同クエストの島を回す日数（最後の施設の段と、8軒目までが入る） */
+const ISLE_DAYS = 42;
 /** 島の記録の日付の切れ目（日本時間の時）。配信の記録・日誌は日本時間の暦の日付で数える */
 export const ISLAND_DAY_HOUR_JST = 0;
 const MC = 4000;
@@ -56,19 +59,23 @@ export const PERSONAS = {
   P8: { label: "8時間休まず（連打の上限の確かめ）", sessions: [{ at: 600, len: 480 }], days: 2, policy: "balanced", island: ISLANDS.max, start: "allOpen" },
 };
 
-/** 共同クエストの母数（0章）。人数と、型の混ざり方 */
-export const COMMUNITIES = {
-  small: { n: 5, mix: { P1: 1, P2: 2, P3: 1, P4: 1 } },
-  large: { n: 200, mix: { P1: 60, P2: 60, P3: 30, P4: 50 } },
-  solo: { n: 1, mix: { P2: 1 } },
-};
-
 /* ------------------------------------------------------------ 測る道具 */
 
 export function makeCtx(k) {
   const cache = new Map();
+  const isles = new Map();
   return {
     k,
+    /**
+     * 共同クエストの島を回した結果（同じ k の中では1回だけ）。7人の島で2度合わせ、ほかの人数はその島から始めて1度で合わせる
+     * （開く日は人数でほとんど変わらないので、1度で合う。`results/` の表は全部を2度ずつ合わせる）
+     */
+    isle(name) {
+      if (!isles.has(name)) {
+        isles.set(name, community(k, PERSONAS, COMMUNITIES[name], { days: ISLE_DAYS, ...(name === "seven" ? {} : { passes: 1, from: this.isle("seven") }) }));
+      }
+      return isles.get(name);
+    },
     /** 型を種ごとに回した結果（同じ k の中では1回だけ回す） */
     run(name) {
       if (!cache.has(name)) cache.set(name, SEEDS.map((s) => simulate(k, PERSONAS[name], s)));
@@ -113,34 +120,6 @@ export function hobbyRates(k, lv) {
   const lpool = landmarkPool(k, LANDMARKS.length, lv);
   const photo = mc(13, MC, (R) => { const s = photoStar(k, lv, 0.6, R); return s ? editReward(k, "photo", s, pickWeighted(lpool, R).m.rarity) : 0; }) / photoSec() * 60;
   return { cook, gourmet, photo };
-}
-
-/**
- * 共同クエストの各計画が開く日（人数 n・型の混ざり方 mix）。重みは K-60、条件は 基準 × n^α（K-59）。
- * 計画は種類（名所・旅枠・コンロ・同時処理枠）ごとに、前の1つが開いてから次の1つが始まる（いまの G-120・移行の仕様 VM-26）。
- * なので、同じ種類の後の計画は、前の計画の基準を足した量を、はじめから数えて届いた日に開く
- */
-export function coopDays(ctx, com) {
-  const k = ctx.k, W = v(k, "K-60").weights, alpha = v(k, "K-59").alpha;
-  const totalMix = sum(com.mix);
-  const perDay = { cook: 0, trip: 0, dine: 0, photo: 0, gather: 0, edit: 0 };
-  for (const [name, m] of Object.entries(com.mix)) {
-    const runs = ctx.run(name);
-    for (const key of Object.keys(perDay)) {
-      const avg = runs.reduce((s, r) => s + r.st.counts[key], 0) / runs.length / PERSONAS[name].days;
-      perDay[key] += avg * (m / totalMix) * com.n;
-    }
-  }
-  const weighted = (kind) => (kind === "all" ? Object.keys(perDay).reduce((s, x) => s + perDay[x] * W[x], 0) : perDay[kind] * W[kind]);
-  const out = {};
-  const cum = {};
-  for (const p of v(k, "K-60").projects) {
-    cum[p.kind] = (cum[p.kind] ?? 0) + p.base;
-    const need = cum[p.kind] * Math.pow(com.n, alpha);
-    const rate = weighted(p.count);
-    out[p.id] = rate > 0 ? need / rate : Infinity;
-  }
-  return out;
 }
 
 /* ------------------------------------------------------------ 制約 */
@@ -287,7 +266,7 @@ export const CHECKS = [
     ks: ["K-22", "K-23", "K-25"],
     measure(ctx) {
       const k = ctx.k, step = v(k, "K-22").citySizeStep;
-      const used = CITIES.map((_, i) => RECIPES.some((r) => r.city === i && r.reg > 0));
+      const used = CITIES.map((c) => RECIPES.some((r) => c.regional.some((f) => r.foods[f])));
       const rares = CITIES.every((c) => c.rares.length > 0);
       return { value: `上乗せ ${step}・素材を使うレシピがある都市 ${used.filter(Boolean).length}/${CITIES.length}`, ok: step <= 0 && used.every(Boolean) && rares };
     },
@@ -688,6 +667,32 @@ export const CHECKS = [
     },
   },
 
+  {
+    id: "BAL-44", axis: "デイリーの達成できること",
+    title: "名指しの依頼は、どの段階の人も終えられる",
+    persona: "P1・P2・P3・P6・P6m と、名所0の島の P2・スタミナとコインが0の P3（毎日の依頼を、その日の状態の写しで追いきる）",
+    metric: "作った依頼のうち、その日のうちに終えられないものの数・手を動かす分・候補が2つ以上ある型で、きのうと同じ対象の数。状態の組み合わせの全部は、実装の自己検査 `game_v4_asks` が別の検算で見る",
+    pass: "終えられない 0件・1件 K-07 の maxMin 以内・合計 totalMaxMin 以内・きのうと同じ対象 0件",
+    basis: "V-G02-5・V-G02-6・V-G02-9（あやと 2026-12-23。決定の記録 0126）",
+    ks: ["K-05", "K-07"],
+    measure(ctx) {
+      const D = v(ctx.k, "K-07");
+      let all = 0, open = 0, one = 0, tot = 0, rep = 0;
+      for (const p of ["P1", "P2", "P3", "P6", "P6m"].map((n) => PERSONAS[n]).concat([
+        { ...PERSONAS.P2, island: { ...ISLANDS.base, landmarks: 0 } }, { ...PERSONAS.P3, poor: true }])) {
+        const { st } = simulate(ctx.k, { ...p, days: Math.min(p.days, 14), daily: true, probe: true }, SEEDS[0]);
+        for (const d of st.dailyLog) {
+          all += d.tasks.length;
+          open += d.probe.tasks.filter((t) => !t.done).length;
+          one = Math.max(one, ...d.probe.tasks.map((t) => t.act)); tot = Math.max(tot, d.probe.act);
+          rep += d.tasks.filter((t) => t.rep && t.pool > 1).length;
+        }
+      }
+      return { value: `終えられない ${open}/${all}件・1件 最長 ${one.toFixed(1)}分・合計 最長 ${tot.toFixed(1)}分・きのうと同じ ${rep}件`,
+        ok: all > 100 && open === 0 && one <= D.maxMin && tot <= D.totalMaxMin && rep === 0 };
+    },
+  },
+
   /* ---------------- 共同クエスト ---------------- */
   {
     id: "BAL-32", axis: "共同クエスト", letter: "k",
@@ -695,9 +700,9 @@ export const CHECKS = [
     persona: "5人（P1・P2×2・P3・P4）と1人（P2）", metric: "はじめの名所・旅枠2・同時処理枠3 が開く日（5人）、はじめの名所が開く日（1人）",
     pass: "5人: 名所 7日以内・旅枠2 と枠3 14日以内。1人: 名所 14日以内",
     basis: "V-F01-3（1人でも始められる）・原則1（交流させない）。人数の係数は K-59",
-    ks: ["K-70", "K-43", "K-59", "K-60"],
+    ks: ["K-70", "K-43", "K-59", "K-60", "K-85"],
     measure(ctx) {
-      const s = coopDays(ctx, COMMUNITIES.small), o = coopDays(ctx, COMMUNITIES.solo);
+      const s = daysOf(ctx.k, ctx.isle("small")), o = daysOf(ctx.k, ctx.isle("solo"));
       const ok = s["名所1"] <= 7 && s["旅枠2"] <= 14 && s["同時処理枠3"] <= 14 && o["名所1"] <= 14;
       return { value: `5人: 名所 ${s["名所1"].toFixed(1)}日・旅枠2 ${s["旅枠2"].toFixed(1)}日・枠3 ${s["同時処理枠3"].toFixed(1)}日／1人: 名所 ${o["名所1"].toFixed(1)}日`, ok };
     },
@@ -710,8 +715,29 @@ export const CHECKS = [
     basis: "Ver.4 15節（共同クエストの母数）。章（1つの国）をおよそ1か月と置いた仮定（出所なし。5-1）で、最後の計画は章の終わりまで残る。計画は種類ごとに順に始まる（いまの G-120）",
     ks: ["K-59", "K-60"],
     measure(ctx) {
-      const d = coopDays(ctx, COMMUNITIES.large), last = Math.max(...Object.values(d));
+      const d = daysOf(ctx.k, ctx.isle("large")), last = Math.max(...v(ctx.k, "K-60").projects.filter((p) => p.kind !== "landmark").map((p) => d[p.id]));
       return { value: `名所 ${d["名所1"].toFixed(2)}日・最後 ${last.toFixed(1)}日`, ok: d["名所1"] >= 0.5 && last >= 30 };
+    },
+  },
+
+  {
+    id: "BAL-43", axis: "共同クエスト", letter: "k",
+    title: "名所が止まらず、後の名所ほど重い",
+    persona: "7人（1日5分×3回 2人・30分 3人・2時間 1人・受け取りだけ 1人）と、1人（30分）・30人・200人",
+    metric: "8軒目が建つ日・次の名所が建つまでの最長・レシピも店の料理も撮れる名所も持たない島で全部が建つか",
+    pass: "7人の8軒目 24〜33日・ほかは 35日以内。間の最長 14日以内（どの型も）。止まる名所 0軒",
+    basis: "#1905「7人見積もりで30日くらい」・V-F01-4（あやと 2026-12-23。決定の記録 0126）。7人の混ざり方は K-60 と同じ",
+    ks: ["K-59", "K-85"],
+    measure(ctx) {
+      const isles = ["seven", "solo", "thirty", "large"].map((name) => ({ name, b: ctx.isle(name) }));
+      const eighth = isles.map((x) => ({ name: x.name, day: (x.b.marks[7]?.at ?? Infinity) / DAY }));
+      const gap = Math.max(...isles.map((x) => longestGap(x.b, ISLE_DAYS)));
+      /* 効くものを1つもしない島（1種類の遊びだけ）でも、全部が建つか */
+      const stuck = Math.max(...Object.keys(v(ctx.k, "K-85").unit).filter((x) => x !== "pet").map((kind) =>
+        LANDMARKS.length - build(ctx.k, Array.from({ length: 80 }, (_, i) => ({ t: i, k: kind, id: "-", w: 1e4 })), 1).marks.length));
+      const label = { seven: "7人", solo: "1人", thirty: "30人", large: "200人" };
+      return { value: `8軒目 ${eighth.map((x) => `${label[x.name]} ${x.day.toFixed(1)}日`).join("・")}／間の最長 ${gap.toFixed(1)}日／止まる名所 ${stuck}軒`,
+        ok: eighth[0].day >= 24 && eighth[0].day <= 33 && eighth.every((x) => x.day <= 35) && gap <= 14 && stuck === 0 };
     },
   },
 
@@ -964,6 +990,8 @@ export const BREAKS = {
   "BAL-38": { kind: "値", alsoFails: ["BAL-16", "BAL-02", "BAL-04", "BAL-35"], note: "K-14 料理の回復を食材1つ 1 に（スタミナが尽き、2時間で集まる素材が減る）。BAL-16 も一緒に落ちる（2時間の型の1時間の稼ぎが下がり、外食の上限の比が上がるため）。BAL-02・BAL-04 も一緒に落ちる（導入クエストの料理の課題のあいだは、作った料理を食べてから揺する・掘るで手を埋めるので、回復が細ると手が止まる。2026-12-16 に試算を本物の採集に直してから結びついた）。BAL-35 も一緒に落ちる（この壊し方では5つ目の趣味が1日ほど早く開く。前から 11〜12日目に早まっていて、2026-12-23 に採集の置き場を動かして 10〜11日目になり、線の下の端 11日目を越えた。素の値は 12日目で線の内）", apply: (k) => { k["K-14"].value.perIngredient = 1; } },
   "BAL-39": { kind: "値", note: "K-68 Lv6 のレシピの合図を 10 に（ハートピアの Lv11 の数。並べた台数で追いつけない）", apply: (k) => { k["K-68"].value.signalsByLevel[5] = 10; } },
   "BAL-40": { kind: "値", note: "K-76 日の切れ目を 4時に（いまの島のくらしの形）", apply: (k) => { k["K-76"].value.hourJst = 4; } },
+  "BAL-43": { kind: "値", note: "K-85 段の量を全部 1.5 倍に（7人の8軒目が33日を超える）", apply: (k) => { k["K-85"].value.step = k["K-85"].value.step.map((x) => x * 1.5); } },
+  "BAL-44": { kind: "値", note: "K-07 料理の依頼を同じ料理4皿に（旅の素材が1皿ぶんしか無い日に終えられない）", apply: (k) => { k["K-07"].value.types.cook = [4, 4]; } },
   "BAL-42": { kind: "値", note: "K-78 Lv5→6 を前の 1100 に戻す（第8話が第7話の6〜7日後になる）", apply: (k) => { k["K-78"].value.need[4] = 1100; } },
   "BAL-41": { kind: "値", note: "K-73 特典の付く付せんを1日3回に", apply: (k) => { k["K-73"].value.perDay = 3; } },
 };

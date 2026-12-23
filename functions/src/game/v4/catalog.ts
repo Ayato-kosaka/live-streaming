@@ -26,6 +26,7 @@ import {
 import {BUFF_APPS4} from "./buff";
 import {islandOfDate4, islandPlots4} from "./chapter";
 import {CITY_FOODS4, NEW_DISHES4, NEW_RARES4} from "./content4";
+import {DEED4, type Deed4} from "./did";
 import {K} from "./k.gen";
 import {QUIZ_DISHES4} from "./quiz.gen";
 import {COUNTS4, type Count4} from "./shape";
@@ -371,6 +372,72 @@ export function landmark4(id: string): Project4 | null {
   const i = order.indexOf(id);
   const row = marks[Math.min(i < 0 ? marks.length - 1 : i, marks.length - 1)];
   return {...row, id};
+}
+
+/* ------------------------------------------------------- 名所に効く遊び */
+
+/** 同じころに建てている軒数だけ前の名所は、もう建っていて撮れる */
+const SHOT_BACK = K["K-85"].parallel;
+
+/**
+ * **その名所の進みに効く、撮影の名所**（V-F01-5）。並びの4軒前。2〜4軒目は1軒目、
+ * 1軒目は無し（まだどこも建っていない）。
+ * @param {string} id 名所
+ * @return {string | null} 撮る名所
+ */
+export function shotLikesOf(id: string): string | null {
+  const order = plotOrder().map((p) => p.id);
+  const i = order.indexOf(id);
+  return i > 0 ? order[Math.max(0, i - SHOT_BACK)] : null;
+}
+
+/** 名所に効くものの鍵（食材 `m:`・街 `t:`・料理 `d:`・お店の料理 `o:` と、撮る名所 `l:`） */
+export type Likes4 = {keys: readonly string[]; shot: string | null};
+
+const LIKES = new Map<string, Likes4>();
+
+/**
+ * 名所に効くものの鍵（名所の表 `PLOTS` の `likes` から組む。効くかの判定と画面の板が、同じ
+ * これを読む）。
+ * @param {string} id 名所
+ * @return {Likes4} 鍵
+ */
+export function likesOf4(id: string): Likes4 {
+  const hit = LIKES.get(id);
+  if (hit) return hit;
+  const q = PLOTS.find((p) => p.id === id)?.likes;
+  const shot = shotLikesOf(id);
+  const out = {
+    keys: q ? [...q.dish.map((x) => `d:${x}`), ...q.eat.map((x) => `o:${x}`),
+      ...q.city.map((x) => `t:${x}`), ...q.food.map((x) => `m:${x}`)] : [],
+    shot: shot === null ? null : `l:${shot}`,
+  };
+  LIKES.set(id, out);
+  return out;
+}
+
+/**
+ * その名所に効く遊びか。対象の無い数え（移行の前に出した旅・前の版が数えた分）と、ペットの
+ * 世話は効かない（1倍で入る）。
+ * @param {string} id 名所
+ * @param {Deed4} d 遊び
+ * @return {boolean} 効くか
+ */
+export function likes4(id: string, d: Pick<Deed4, "kind" | "on">): boolean {
+  if (d.on === null) return false;
+  const q = likesOf4(id);
+  return q.shot === d.on || q.keys.includes(d.on);
+}
+
+/**
+ * **遊び1回で、その名所に入る点**（K-85。整数）。効かない遊びも0にしない（V-F01-4）。
+ * @param {string} id 名所
+ * @param {Deed4} d 遊び
+ * @return {number} 点
+ */
+export function gain4(id: string, d: Pick<Deed4, "kind" | "on">): number {
+  const k = K["K-85"];
+  return k.unit[DEED4[d.kind].unit] * (likes4(id, d) ? k.like : 1);
 }
 
 /** はじめから在る施設（いまの決まり。`needs` が無いもの） */

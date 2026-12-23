@@ -300,13 +300,14 @@ const fakeFunctions = {
 const nodeRequire = createRequire(import.meta.url);
 
 /**
- * `lib/` の1枚を、偽物を差して読み込む。
- * @param {string} name `lib/` からの名前（`game/http` など。`.js` なし）
+ * `lib/` の何枚かを、偽物を差して、**同じ1つの読み込み**で読む（部品どうしが同じ表・同じ控えを見る。
+ * 本番の1つの箱と同じ）。
+ * @param {string[]} names `lib/` からの名前（`game/http` など。`.js` なし）
  * @param {object} o `{holder, patches, stubs}`。patches は `{名前: [[外す字, 入れる字]]}`、
  *   stubs は `{名前: exports}`（`liveChat` など、`lib/` からの名前で）
- * @return {object} exports
+ * @return {object[]} 名前の順の exports
  */
-export function load(name, {holder, patches = {}, stubs = {}} = {}) {
+export function loadAll(names, {holder, patches = {}, stubs = {}} = {}) {
   const admin = fakeAdmin(holder);
   const loaded = new Map();
   const hits = new Map();
@@ -338,13 +339,23 @@ export function load(name, {holder, patches = {}, stubs = {}} = {}) {
     loaded.set(rel, mod.exports);
     return mod.exports;
   };
-  const out = one(join(LIB, name));
+  const out = names.map((name) => one(join(LIB, name)));
   for (const [rel, list] of Object.entries(patches)) {
     if ((hits.get(rel) ?? 0) !== list.length) {
       throw new Error(`細工が ${rel} に読み込まれていない（読み込みの道の外）`);
     }
   }
   return out;
+}
+
+/**
+ * `lib/` の1枚を、偽物を差して読み込む（{@link loadAll} の1枚だけの形）。
+ * @param {string} name `lib/` からの名前
+ * @param {object} o `loadAll` と同じ
+ * @return {object} exports
+ */
+export function load(name, o) {
+  return loadAll([name], o)[0];
 }
 
 /* ================================================================ 中身を持つ書類 */
@@ -373,6 +384,38 @@ export function ownAll(s, at = 1) {
 }
 
 /* ================================================================ 乱数 */
+
+/** 行動の名前 → 見本の対象（`did.ts` の `Did4` の `on`） */
+const DID_ON = {
+  pick: "m:flour", shake: "m:olive", cook: "d:raisin-walnut-bread", cook2: "d:assassins-pasta",
+  eat: "d:raisin-walnut-bread", buyRecipe: "d:assassins-pasta", dispatch: "t:skopje", dispatch2: "t:skopje",
+  trip2city: "t:tirana", receiveTrip: "t:skopje", dine: "o:bakery", photo: "l:white-stairs",
+  enqueue: "o:bakery", receiveEdit: "o:bakery", sellMedia: "o:bakery", sellShop: "m:flour",
+  adoptPet: "p:kuro", petCare: "p:kuro",
+};
+
+/**
+ * 行動の名前から、部品が返すのと同じ形（`did.ts` の `Did4`）を作る。
+ * @param {string} ev 行動
+ * @param {string} on 対象（無ければ見本）
+ * @return {object} 行動
+ */
+export function didOf(ev, on = DID_ON[ev]) {
+  if (on === undefined) blind(`行動 ${ev} の見本の対象が無い（game_harness.mjs の DID_ON）`);
+  return {ev, on, ...(ev === "petCare" ? {care: "pet"} : {})};
+}
+
+/** デイリーの型 → その依頼を進める行動（採集は動きで決まる） */
+const DAILY_EV = {trip: "receiveTrip", cook: "cook", dine: "dine", photo: "photo", edit: "receiveEdit", pet: "petCare"};
+
+/**
+ * デイリーの1件を1つ進める行動。
+ * @param {object} t 依頼（`daily.tasks` の1件）
+ * @return {object} 行動
+ */
+export function didFor(t) {
+  return didOf(t.type === "gather" ? t.target : DAILY_EV[t.type]);
+}
 
 /**
  * 口の乱数（`crypto` の `randomInt`・`randomBytes`）を、決まった並びにした偽物。

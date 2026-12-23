@@ -73,7 +73,9 @@ const finishOp = defineOp<Record<string, never>>({
   run(s, _b, c) {
     const r = finishPhoto(s, c.world.island, c.now);
     if ("why" in r) return {ok: false, why: r.why};
-    return {ok: true, got: {photo: r}, events: r.star > 0 ? ["photo"] : []};
+    return {ok: true, got: {photo: r},
+      did: r.star > 0 && r.landmark ?
+        [{ev: "photo", on: `l:${r.landmark.id}`}] : []};
   },
 });
 

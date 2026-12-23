@@ -328,12 +328,19 @@ export type Island4 = {
   rolledAt?: number;
   /** 数えの種類（V-F01-2）→ 回数 */
   counts: Record<Count4, number>;
-  /** 料理 → 皿数（記録） */
-  cooks: Record<string, number>;
+  /**
+   * 料理 → 皿数。移行が写した記録で、Ver.4 は読まず、書き足さない（料理ごとの数は数え札の `plays`。
+   * 決定の記録 0126）
+   */
+  cooks?: Record<string, number>;
   /** 施設・名所 → 開いた時刻。一度書いたら動かさない */
   open: Record<string, number>;
   base: Record<string, Record<string, number>>;
   people: Record<string, number>;
+  /** 建設中の名所 → 点と、建つ量（`coop.ts` の `Work4`。0126 で足した欄） */
+  works?: Record<string, {n: number; need: number}>;
+  /** 名所にどこまで入れたか（遊びの種類と対象の鍵 → 回数。`coop.ts`） */
+  seen?: Record<string, number>;
   v: number;
   legacy?: Record<string, unknown>;
   pre?: Record<string, unknown> | null;

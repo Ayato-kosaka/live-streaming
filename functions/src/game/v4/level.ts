@@ -53,7 +53,8 @@ export type World4 = {
    * 形は `coop.ts` の `CoopView4`。ここで `coop.ts` を読み込まないのは、物語の台本の見張り
    * （`site/selftest/story_script_selftest.mjs`）が、この1枚を物語の骨組みと一緒に単独で通すため
    */
-  coop?: {rows: readonly unknown[]; counts: Readonly<Record<string, number>>};
+  coop?: {rows: readonly unknown[]; counts: Readonly<Record<string, number>>;
+    plots: readonly {id: string}[]};
 };
 
 /* ======================================================= 島民レベル */

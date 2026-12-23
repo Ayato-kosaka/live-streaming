@@ -8,9 +8,10 @@
  * `credit`）で進むので、この部品は行動を出さない。
  *
  * **あとの段の担当へ: 操作の部品はこの形で作る。** `defineOp` で `type`・`parse`（形だけ）・
- * `run`（書類の写しを書き換えて `{ok, got, events}` を返す）を書き、`Part4` にまとめて
- * `parts.ts` の並びに1行足す。行動（`events`）の名前は `daily.ts` の `EV_TO_KIND` と
- * K-77 の `ev`（`pick`・`dispatch`・`receiveTrip`・`cook`・`dine`・`photo` など）にそろえる。
+ * `run`（書類の写しを書き換えて `{ok, got, did}` を返す）を書き、`Part4` にまとめて
+ * `parts.ts` の並びに1行足す。行動は `did.ts` の `Did4`（名前と対象。
+ * 対象の書き忘れは型で落ちる）。名前は K-77 の `ev`（`pick`・`dispatch`・`receiveTrip`・
+ * `cook`・`dine`・`photo` など）にそろえる。
  */
 
 import {defineOp, type Part4} from "../engine";

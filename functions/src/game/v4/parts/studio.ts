@@ -31,6 +31,7 @@ import {
   settleEdit,
   takeEdit,
 } from "../studio";
+import {sourceOf4} from "../did";
 import {isObj} from "../shape";
 
 /** 1回の `edit.add` で受ける鍵の種類の数の上限（本文の大きさの守り） */
@@ -60,7 +61,8 @@ const addOp = defineOp<{items: [string, number][]}>({
   run(s, b, c) {
     const r = addEdit(s, b.items, lanesOf(c.world), c.now);
     if ("why" in r) return {ok: false, why: r.why};
-    return {ok: true, got: {edit: {added: r.n}}, events: ["enqueue"]};
+    return {ok: true, got: {edit: {added: r.n}},
+      did: b.items.map(([key]) => ({ev: "enqueue", on: sourceOf4(key)}))};
   },
 });
 
@@ -87,7 +89,8 @@ const takeOp = defineOp<Record<string, never>>({
     const r = takeEdit(s);
     if ("why" in r) return {ok: false, why: r.why};
     return {ok: true, got: {edit: {taken: r}},
-      events: Array.from({length: r.n}, () => "receiveEdit")};
+      did: r.items.flatMap((x) => Array.from({length: x.n},
+        () => ({ev: "receiveEdit", on: sourceOf4(x.key)} as const)))};
   },
 });
 

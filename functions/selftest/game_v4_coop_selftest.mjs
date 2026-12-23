@@ -11,8 +11,8 @@
  * 本物の `lib/game/v4/*.js` を、偽の Firestore（`game_harness.mjs`。取引は読んだ書類と問いが
  * 書き換わっていたらやり直す）で回す。本番にも資格情報にも触らない。数えの6種は、各段の本物の操作を
  * 成功と失敗の両方で通し、口（`/game/v4/act`）を2人で同時に叩いて、島の数え札が抜けない・重ならないことを
- * 見る。開く量は、試算（`tools/game/v4sim/checks.mjs` の `coopDays`）と同じ遊びの量を実装の
- * まとめ（`step4`）に流し、BAL-20・BAL-32・BAL-33 の値が同じになることを見る。期待する段と台数は、
+ * 見る。開く日は、試算（`tools/game/v4sim/coop.mjs`）と同じ遊びを実装のまとめ（`step4`）に流し、BAL-20・BAL-32・
+ * BAL-33・BAL-43 の値が同じになることを見る。期待する段と台数は、
  * この見張りが K の表から別に組む（受け口の関数の答えを写さない）。
  *
  * 足（確かめ）の名前の頭は CO。どの足にも、守りを1本外すと赤くなる対照（`BREAK=`）が1本以上ある
@@ -42,6 +42,7 @@ build();
 /* 試算（数え方と開く日の式の正本）。実装の細工は試算に届かない */
 const SIM = await import(pathToFileURL(join(REPO, "tools/game/v4sim/checks.mjs")).href);
 const SIMK = await import(pathToFileURL(join(REPO, "tools/game/v4sim/k.mjs")).href);
+const COOP = await import(pathToFileURL(join(REPO, "tools/game/v4sim/coop.mjs")).href);
 let simCtx = null;
 /** 試算の文脈（型を回した結果は1回だけ作り、どの細工でも同じものを使う） */
 const sim = () => (simCtx ??= SIM.makeCtx(SIMK.cloneK()));
@@ -345,33 +346,35 @@ function job(env, {uid, route = "trial", body = null, seed = 3, now = T0, card, 
 
 /* ---------------------------------------------------------- 島の発展 */
 
-/** 数えの種類（表1-6）。試算の `photo` は実装の `shot` */
+/** 数えの種類（表1-6） */
 const KINDS = ["cook", "trip", "dine", "shot", "gather", "edit"];
-const SIM_OF = {cook: "cook", trip: "trip", dine: "dine", shot: "photo", gather: "gather", edit: "edit"};
 const zero = () => Object.fromEntries(KINDS.map((k) => [k, 0]));
 /**
- * 数え札を足し合わせたもの（まとめに渡す形）。
+ * 数え札を足し合わせたもの（まとめに渡す形）。`plays` に無い分は、対象の無い数えとして種類だけの鍵に入れる。
  * @param {object} counts 数え
  * @param {number} active 人数
+ * @param {object} plays 種類と対象の鍵 → 回数
  * @return {object} 形
  */
-const sumOf = (counts, active = 1) => ({counts: {...zero(), ...counts}, cooks: {}, active});
+const sumOf = (counts, active = 1, plays = {}) => {
+  const all = {...zero(), ...counts};
+  const named = (k) => Object.entries(plays).reduce((a, [key, n]) => a + (key.startsWith(`${k}:`) ? n : 0), 0);
+  return {counts: all, plays: {...plays, ...Object.fromEntries(KINDS.map((k) => [k, all[k] - named(k)]))}, active};
+};
 
 /**
- * 計画の id（K-60 の行 → 実装の id）。この見張りが表1-6 と VM-26 から組む: 施設は `旅枠`→`trip-`・
+ * 計画の id（試算の id → 実装の id）。この見張りが表1-6 と VM-26 から組む: 施設は `旅枠`→`trip-`・
  * `コンロ`→`stove-`・`同時処理枠`→`lane-` に段の番号、名所は見た日の順の k 番目の予定地。
  * @param {object} env 一式
- * @return {Map<string, string>} K-60 の id → 実装の id
+ * @return {Map<string, string>} 試算の id → 実装の id
  */
 function idMap(env) {
   const out = new Map();
-  const order = env.rules.plotOrder();
   const head = {tripSlot: "trip", stove: "stove", editSlot: "lane"};
-  let mark = 0;
   for (const p of env.K["K-60"].projects) {
-    const n = Number(/(\d+)$/.exec(p.id)[1]);
-    out.set(p.id, p.kind === "landmark" ? order[mark++].id : `${head[p.kind]}-${n}`);
+    if (p.kind !== "landmark") out.set(p.id, `${head[p.kind]}-${Number(/(\d+)$/.exec(p.id)[1])}`);
   }
+  env.rules.plotOrder().forEach((p, i) => out.set(`名所${i + 1}`, p.id));
   return out;
 }
 
@@ -383,59 +386,50 @@ function idMap(env) {
  */
 const worldOf = (env, b) => env.sv.worldOf4(ISL, b.open, b);
 
-/**
- * 試算と同じ遊びの量（型の1日あたりの数え × 混ざり方 × 人数。`coopDays` と同じ足し方）を、実装の
- * まとめに流して、計画が開く日を測る。刻みは、はじめは細かく、あとは日数に比例して伸ばし、刻みの中で
- * 開いた計画は二分して詰める。
- * @param {object} env 一式
- * @param {object} com 母数（`COMMUNITIES` の1つ）
- * @param {string[]} want 測る計画（実装の id）
- * @return {Record<string, number>} 実装の id → 開いた日
- */
-function implDays(env, com, want) {
-  const c = sim();
-  const total = Object.values(com.mix).reduce((a, b) => a + b, 0);
-  const perDay = zero();
-  for (const [name, m] of Object.entries(com.mix)) {
-    const runs = c.run(name);
-    for (const k of KINDS) {
-      const avg = runs.reduce((s, r) => s + r.st.counts[SIM_OF[k]], 0) / runs.length / SIM.PERSONAS[name].days;
-      perDay[k] += avg * (m / total) * com.n;
-    }
-  }
-  const at = (b, t) => env.co.step4(b, sumOf(Object.fromEntries(KINDS.map((k) => [k, perDay[k] * t])), com.n),
-    T0 + t * DAY);
-  const got = {};
-  let b = env.co.bookOf4(null);
-  let t = 0;
-  for (let i = 0; i < 20_000 && want.some((id) => got[id] === undefined); i++) {
-    const t0 = t;
-    t += Math.max(0.001, t * 0.002);
-    const next = at(b, t);
-    /* 刻みの中で開いた計画は、前の刻みの書類から二分して、開いた日を詰める */
-    for (const id of Object.keys(next.open)) {
-      if (b.open[id] !== undefined || got[id] !== undefined) continue;
-      let lo = t0;
-      let hi = t;
-      for (let j = 0; j < 30; j++) {
-        const mid = (lo + hi) / 2;
-        if (at(b, mid).open[id] !== undefined) hi = mid;
-        else lo = mid;
-      }
-      got[id] = hi;
-    }
-    b = next;
-  }
-  return got;
-}
+/** 試算の遊びの種類 → 実装の数えの鍵（種類と対象の頭） */
+const keyOf = (env, e) => {
+  const mark = env.rules.PLOTS.some((p) => p.id === e.id);
+  return {cook: `cook:d:${e.id}`, trip: `trip:t:${e.id}`, dine: `dine:o:${e.id}`, photo: `shot:l:${e.id}`,
+    gather: `gather:m:${e.id}`, edit: `edit:${mark ? "l" : "o"}:${e.id}`}[e.k];
+};
 
 /**
- * 実装の日と試算の日が同じか（二分の幅と、条件の量の切り上げの分だけ許す）。
- * @param {number} impl 実装
- * @param {number} want 試算
- * @return {boolean} 同じか
+ * 試算の遊びの控え（時刻・種類・対象・人数の重み）を、そのまま実装のまとめに流して、計画が開いた日を測る。遊びをまとめて
+ * 流し、何かが開いた塊だけを1回ずつ流し直すので、1回ずつまとめたのと同じ時刻になる。
+ * @param {object} env 一式
+ * @param {object} isle 試算の島（`coop.mjs` の `community` の答え）
+ * @return {Record<string, number>} 実装の id → 開いた日
  */
-const near = (impl, want) => Number.isFinite(impl) && Math.abs(impl - want) <= 0.0005 + want * 0.001;
+function implDays(env, isle) {
+  const counts = zero();
+  const plays = {};
+  const put = (e) => {
+    const key = keyOf(env, e);
+    counts[key.slice(0, key.indexOf(":"))] += e.w;
+    plays[key] = (plays[key] ?? 0) + e.w;
+  };
+  const roll = (b, e) => env.co.step4(b, sumOf(counts, isle.n, plays), T0 + e.t * 1000);
+  let b = env.co.bookOf4(null);
+  const SIZE = 200;
+  for (let i = 0; i < isle.log.length; i += SIZE) {
+    const part = isle.log.slice(i, i + SIZE);
+    const was = [{...counts}, {...plays}];
+    part.forEach(put);
+    const next = roll(b, part.at(-1));
+    if (i > 0 && Object.keys(next.open).length === Object.keys(b.open).length) {
+      b = next;
+      continue;
+    }
+    Object.assign(counts, was[0]);
+    for (const k of Object.keys(plays)) delete plays[k];
+    Object.assign(plays, was[1]);
+    for (const e of part) {
+      put(e);
+      b = roll(b, e);
+    }
+  }
+  return Object.fromEntries(Object.entries(b.open).map(([id, t]) => [id, (t - T0) / DAY]));
+}
 
 /* ================================================================ 確かめ */
 
@@ -444,8 +438,13 @@ const add = (name, run) => checks.push({name, run});
 
 add("CO-1 数えは6種で、各段の本物の操作が成功したときだけ、その種類が1つ増える（成功した調理・受け取った旅・終えた外食・写真を得た撮影・拾う・揺する・受け取ったショート1本。V-F01-2）", (env) => {
   const s = life(env);
+  /* 対象（食材・街・料理・お店の料理・名所の鍵）も、同じ1回の `plays` に入る */
+  const HEAD = {gather: "m:", trip: "t:tirana", cook: `d:${env.ck.starterRecipe().id}`, dine: "o:", shot: "l:", edit: "o:"};
   const want = (out, kind, label) => {
     need(out.ok, `${label}: 成功しない（${out.why}）`);
+    const plays = Object.entries(out.tally?.plays ?? {});
+    need(plays.length === 1 && plays[0][1] === 1 && plays[0][0].startsWith(`${kind}:${HEAD[kind]}`),
+      `${label}: 対象つきの数えが ${JSON.stringify(out.tally?.plays)}`);
     need(same(out.tally?.counts, {[kind]: 1}), `${label}: 数えが ${JSON.stringify(out.tally?.counts)}（${kind} が1つのはず）`);
   };
   want(gatherOnce(env, s, "pick"), "gather", "拾う");
@@ -453,7 +452,6 @@ add("CO-1 数えは6種で、各段の本物の操作が成功したときだけ
   const cook = cookOnce(env, s, [0]);
   want(cook, "cook", "調理");
   need(cook.got.cooked.failed === false, "調理が成功していない");
-  need(same(cook.tally.cooks, {[env.ck.starterRecipe().id]: 1}), "作った料理の記録が無い");
   want(tripOnce(env, s, H).take, "trip", "旅の受け取り");
   const dine = dineOnce(env, s, 3).finish;
   want(dine, "dine", "外食");
@@ -511,6 +509,15 @@ add("CO-3 口（`/game/v4/act`）で遊ぶと、試しの島の数え札（`game
   const isl = pl.f.docs.get(TRIAL_ISLAND)?.v;
   need(isl?.counts?.gather === 1 && isl.first === T0 + 2 * MIN, `試しの島の書類がまとまらない: ${JSON.stringify(isl?.counts)}`);
   need(me.me.coop.counts.gather === 1, "島の発展の板に数えが出ない");
+  /* 名所の点と、どこまで入れたかの控えも、同じ書類に残る（落とすと、まとめのたびに引き継ぎが走る） */
+  need(Object.keys(isl.works ?? {}).length === 4 && Object.values(isl.works).every((w) => w.n >= 1) &&
+    Object.values(isl.seen ?? {}).some((n) => n === 1), `名所の点が書類に残らない: ${JSON.stringify([isl.works, isl.seen])}`);
+  need(me.me.coop.plots.length === 4 && me.me.coop.plots.every((p) => p.need > 0 && p.likes.length >= 7),
+    `建設中の名所が板に4軒出ない: ${JSON.stringify(me.me.coop.plots)}`);
+  /* 遊んだその場の答えに、建設中の名所ごとの点が入る */
+  const r2 = await pl.post("Bearer a", {type: "gather", point: env.gather.pointId("shake", 0)});
+  need(r2.ok && same(r2.got.quest?.map((x) => x.id), me.me.coop.plots.map((p) => p.id)) &&
+    r2.got.quest.every((x) => x.add === (x.hot ? 5 : 1)), `遊んだその場の点が ${JSON.stringify(r2.got?.quest)}`);
   need(!pl.f.docs.has(PROD_ISLAND), "本番の島の書類を書いた");
   const out = pl.f.stats.writes.filter((p) => !p.startsWith("gameTrial/"));
   need(!out.length, `試しの外に書いた: ${out}`);
@@ -573,45 +580,20 @@ add("CO-5 段を越えると、コンロ（K-70: 1→2→4→6台）・同時処
   return true;
 });
 
-add("CO-6 試算と同じ遊びの量を実装のまとめに流すと、開く日が試算と同じになる（BAL-32: 5人の名所・旅枠2・枠3と1人の名所、BAL-33: 200人の名所と最後の計画。人数の係数 K-59・条件の量 K-60・種類ごとに1つずつ・超えた分の持ち越し。違いは、実装が条件の量を回数に切り上げる1回ぶんまで）。BAL-32・BAL-33 の合否も同じ", (env) => {
+add("CO-6 試算と同じ遊び（時刻・種類・対象）を実装のまとめに流すと、名所も施設も、開く日が試算と同じになる（5人・1人・200人の島。42日ぶん。K-59・K-60・K-85・超えた分の持ち越し。数値の仕様 BAL-32・BAL-33・BAL-43 の値が、そのまま実装の値になる）", (env) => {
   const ids = idMap(env);
   const c = sim();
-  const K = env.K;
-  /* 同じ種類の k 番目の計画は、切り上げが k 回重なる。1回ぶん = 試算の日 ÷ 試算の条件の量（重みつき） */
-  const chain = {};
-  const cum = {};
-  const pos = {};
-  for (const p of K["K-60"].projects) {
-    chain[p.kind] = (chain[p.kind] ?? 0) + 1;
-    cum[p.kind] = (cum[p.kind] ?? 0) + p.base;
-    pos[p.id] = {k: chain[p.kind], cum: cum[p.kind]};
-  }
-  const close = (impl, want, id, n) =>
-    near(impl, want) || Math.abs(impl - want) <= want * pos[id].k / (pos[id].cum * Math.pow(n, K["K-59"].alpha)) + 0.0005;
-  const days = {};
-  const rows = [
-    ["small", ["名所1", "旅枠2", "同時処理枠3"]],
-    ["solo", ["名所1"]],
-    ["large", [...ids.keys()]],
-  ];
-  for (const [name, list] of rows) {
-    const com = SIM.COMMUNITIES[name];
-    const want = SIM.coopDays(c, com);
-    const got = implDays(env, com, list.map((id) => ids.get(id)));
-    days[name] = Object.fromEntries(list.map((id) => [id, got[ids.get(id)]]));
-    for (const id of list) {
-      need(close(got[ids.get(id)], want[id], id, com.n),
-        `${name} の ${id}: 実装 ${got[ids.get(id)]?.toFixed(3)}日・試算 ${want[id].toFixed(3)}日`);
+  for (const name of ["small", "solo", "large"]) {
+    const isle = c.isle(name);
+    const want = COOP.daysOf(c.k, isle);
+    const got = implDays(env, isle);
+    let hit = 0;
+    for (const [id, day] of Object.entries(want)) {
+      const mine = got[ids.get(id)] ?? Infinity;
+      need(day === mine || Math.abs(day - mine) < 1e-6, `${name} の ${id}: 実装 ${mine.toFixed(3)}日・試算 ${day.toFixed(3)}日`);
+      if (Number.isFinite(day)) hit += 1;
     }
-  }
-  /* 試算の制約（BAL-32・BAL-33）の合否が、実装で測った日でも同じ */
-  const s = days.small;
-  const ok32 = s["名所1"] <= 7 && s["旅枠2"] <= 14 && s["同時処理枠3"] <= 14 && days.solo["名所1"] <= 14;
-  const last = Math.max(...Object.values(days.large));
-  const ok33 = days.large["名所1"] >= 0.5 && last >= 30;
-  for (const [id, mine] of [["BAL-32", ok32], ["BAL-33", ok33]]) {
-    const r = SIM.CHECKS.find((x) => x.id === id).measure(c);
-    need(r.ok === mine, `${id}: 試算 ${r.ok ? "合格" : "不合格"}（${r.value}）・実装 ${mine ? "合格" : "不合格"}`);
+    need(hit >= 15, `${name} で開いた計画が ${hit} だけ（見張りが壊れている）`);
   }
   return true;
 });
@@ -633,21 +615,22 @@ add("CO-7 同時処理枠は K-43 の初めの数（2）から最大の段（6�
   return true;
 });
 
-add("CO-8 名所の予定地は、旅で実際に見た建物（見た配信つき）だけを、見た日の順に1軒ずつ置く。建っただけでは誰の図鑑にも載らず、撮れる対象が増える（V-F01-1・V-F01-3）", (env) => {
+add("CO-8 名所の予定地は、旅で実際に見た建物（見た配信つき）だけを、見た日の順に、同時に K-85 の軒数まで置く。建っただけでは誰の図鑑にも載らず、撮れる対象が増える（V-F01-1・V-F01-3）", (env) => {
   const order = env.rules.plotOrder().map((p) => p.id);
   need(env.rules.PLOTS.every((p) => /^[\w-]{11}$/.test(p.seen?.videoId ?? "") && /^\d{4}-\d{2}-\d{2}$/.test(p.seen?.date ?? "")),
     "見た配信の無い予定地がある");
   let b = env.co.step4(env.co.bookOf4(null), sumOf({gather: 1}), T0);
   const placed = [];
   let t = T0;
-  /* 1時間ごとに足す量は、名所の1人あたりの量（K-60。2026-12-20 から 109〜）より小さく、1回のまとめで2軒開かない幅 */
-  for (let i = 1; i <= 120 && placed.length < order.length; i++) {
-    const building = Object.keys(b.base).filter((id) => order.includes(id) && b.open[id] === undefined);
-    need(building.length <= 1, `建設中の名所が ${building.length} 軒`);
+  /* 1時間ごとに足す量は、1段の量（K-85）より小さく、1回のまとめで2軒開かない幅 */
+  for (let i = 1; i <= 300 && placed.length < order.length; i++) {
+    const building = order.filter((id) => b.works[id]);
+    need(building.length === Math.min(env.K["K-85"].parallel, order.filter((id) => b.open[id] === undefined).length),
+      `建設中の名所が ${building.length} 軒`);
     for (const id of building) if (!placed.includes(id)) placed.push(id);
     b = env.co.step4(b, sumOf({cook: i * 50, gather: 1}), (t += H));
   }
-  const all = Object.keys(b.base).filter((id) => env.rules.PLOTS.some((p) => p.id === id));
+  const all = Object.keys(b.works);
   need(all.every((id) => order.includes(id)), "絵の無い予定地・表に無い建物を置いた");
   need(same(placed, order.slice(0, placed.length)) && placed.length >= 8, `置いた順が見た日の順と違う: ${placed.slice(0, 5)}`);
   const w = worldOf(env, b);
@@ -662,7 +645,7 @@ const FRESH = "selftest-fresh-hall";
 const freshPatches = {
   "game/rules.gen": [
     ["exports.PLOTS_DRAWN = [\n", `exports.PLOTS_DRAWN = [\n    "${FRESH}",\n`],
-    ["exports.PLOTS = [\n", `exports.PLOTS = [\n    { id: "${FRESH}", name: "見本の建物", country: "serbia", seen: { videoId: "AAAAAAAAAAA", date: "2099-01-05", t: 60 }, article: "/travel", memory: "見本", stars: 1, needs: [] },\n`],
+    ["exports.PLOTS = [\n", `exports.PLOTS = [\n    { id: "${FRESH}", name: "見本の建物", country: "serbia", seen: { videoId: "AAAAAAAAAAA", date: "2099-01-05", t: 60 }, article: "/travel", memory: "見本", stars: 1, needs: [], likes: { food: ["onion"], city: ["sofia"], dish: ["ajillo"], eat: ["byrek"] } },\n`],
   ],
 };
 
@@ -767,9 +750,10 @@ add("CO-13 長く遊ばなくても失うものが無い（進んでいた計画
   const v0 = env.co.coopView4(b, {landmarks: 0, tripSlots: 1, stoves: 3, lanes: 2});
   const base = clone(b.base);
   const open = clone(b.open);
+  const works = clone(b.works);
   for (const days of [40, 120, 400]) {
     b = env.co.step4(b, sumOf({cook: 300, trip: 60, gather: 1}, 0), T0 + days * DAY);
-    need(same(b.base, base) && same(b.open, open), `${days}日あとに進みか開いたものが変わった`);
+    need(same(b.base, base) && same(b.open, open) && same(b.works, works), `${days}日あとに進みか開いたものが変わった`);
     const v = env.co.coopView4(b, {landmarks: 0, tripSlots: 1, stoves: 3, lanes: 2});
     need(same(v.rows.map((r) => r.ratio), v0.rows.map((r) => r.ratio)), `${days}日あとに進みが減った`);
   }
@@ -830,7 +814,9 @@ add("CO-16 島の発展の板の4種（旅枠・コンロ・同時処理枠・�
       need(row.next > row.now, `${kind} の次の数 ${row.next} が、いまの数 ${row.now} より大きくない`);
       /* その行の計画にちょうど届くだけ遊ぶ（超えた分は次へ持ち越すので、足りない分だけ足す） */
       const k = by[kind];
-      counts = {...counts, [k]: (counts[k] ?? 0) + (row.need - row.have)};
+      /* 名所の行だけ、量が点（遊び1回の点 K-85） */
+      const unit = kind === "landmark" ? env.K["K-85"].unit[k] : 1;
+      counts = {...counts, [k]: (counts[k] ?? 0) + Math.ceil((row.need - row.have) / unit)};
       b = env.co.step4(b, sumOf(counts), (t += MIN));
       const after = worldOf(env, b).coop.rows.find((r) => r.kind === kind);
       need(after.now === row.next, `${kind} の板が「次は ${row.next}」と言ったのに、開いたら ${after.now}`);
@@ -844,7 +830,7 @@ add("CO-17 いまの版の誰でも読む島の開き（`GET /game/island` の `
   const st = load("game/store", {holder: {db: f.db}, patches: only(env.patches, closure("game/store"))});
   const path = `gameIsland/${env.rules.GAME_ISLAND}`;
   const v4 = {v: 4, island: env.rules.GAME_ISLAND, counts: {...zero(), cook: 40, trip: 7}, cooks: {}, open: {"stove-2": T0},
-    base: {"trip-2": {trip: 2}}, people: {"trip-2": 3}, first: T0, rolledAt: T0};
+    works: {}, seen: {cook: 40, trip: 7}, base: {"trip-2": {trip: 2}}, people: {"trip-2": 3}, first: T0, rolledAt: T0};
   f.docs.set(path, {v: clone(v4), ver: 1});
   await st.islandNow(T0 + 5 * MIN);
   await st.islandNow(T0 + 10 * MIN);
@@ -866,12 +852,12 @@ const join2 = (...ps) => {
 };
 const breaks = {
   "co-ev": {why: "外食を数えの種類から外す",
-    patches: B("game/v4/coop", "    dine: \"dine\",\n", ""),
+    patches: B("game/v4/did", "    dine: \"dine\",\n", "    dine: null,\n"),
     red: ["CO-1"]},
   "co-fail": {why: "断った操作でも数え札に足す",
     patches: join2(
       B("game/v4/engine", "if (!r.ok)\n        return headOnly(false, { why: r.why,",
-        "if (!r.ok)\n        return headOnly(false, { tally: (0, coop_1.tallyOf4)([\"pick\"], null), why: r.why,"),
+        "if (!r.ok)\n        return headOnly(false, { tally: (0, coop_1.tallyOf4)([{ kind: \"gather\", on: \"m:flour\" }]), why: r.why,"),
       B("game/v4/serve", "const shard = out.ok && out.tally ?", "const shard = out.tally ?")),
     red: ["CO-2"]},
   "co-path": {why: "試しの島の書類を、本番の島の書類の道に書く",
@@ -896,12 +882,11 @@ const breaks = {
     patches: B("game/v4/catalog", "editSlot: \"lane\",", "editSlot: \"edit\","),
     red: ["CO-5", "CO-6", "CO-7", "CO-16"]},
   "co-plot": {why: "名所の予定地を、見た日の逆の順に置く",
-    patches: B("game/v4/coop", "const next = plotsOf(island).find(",
-      "const next = [...plotsOf(island)].reverse().find("),
+    patches: B("game/v4/coop", "const order = plotsOf(island);", "const order = [...plotsOf(island)].reverse();"),
     red: ["CO-6", "CO-8"]},
   "co-fresh": {why: "名所の予定地の表を、読み込んだ時点の写しで持ち続ける（足した名所が出ない）",
-    patches: B("game/v4/coop", "const next = plotsOf(island).find(",
-      "const next = (globalThis.__coopPlots || (globalThis.__coopPlots = plotsOf(island))).find("),
+    patches: B("game/v4/coop", "const order = plotsOf(island);",
+      "const order = (globalThis.__coopPlots || (globalThis.__coopPlots = plotsOf(island)));"),
     red: ["CO-9"]},
   "co-field": {why: "園芸の区画の振り替え先を、同時処理枠にする",
     patches: B("game/v4/migrate", "return (_a = nextTier(r.to, open)) !== null && _a !== void 0 ? _a : nextTier(r.overflow, open);",

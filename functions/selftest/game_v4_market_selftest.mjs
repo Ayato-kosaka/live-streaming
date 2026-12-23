@@ -785,7 +785,7 @@ const breaks = {
     red: ["MK-10"]},
   "mk-events": {why: "買うと、作った・売店で売ったと数える（デイリーと導入クエストが進む）",
     patches: B("game/v4/parts/market", "got: { market: { did: \"buy\", key: b.key, n: f.bought, coins: f.spent } } };",
-      "events: [\"cook\", \"sellShop\"], got: { market: { did: \"buy\", key: b.key, n: f.bought, coins: f.spent } } };"),
+      "did: [{ ev: \"cook\", on: \"d:raisin-walnut-bread\" }, { ev: \"sellShop\", on: b.key }], got: { market: { did: \"buy\", key: b.key, n: f.bought, coins: f.spent } } };"),
     red: ["MK-10"]},
   "mk-cache": {why: "売り台を控えずに毎回読む",
     patches: B("game/v4/serve", "if (kept && r.cacheMs && Math.abs(now - kept.at) < r.cacheMs) {", "if (false) {"),

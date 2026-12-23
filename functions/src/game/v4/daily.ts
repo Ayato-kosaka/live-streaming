@@ -22,6 +22,7 @@
  */
 
 import {day4} from "./day";
+import {DEED4, type Deed4} from "./did";
 import {canDine4} from "./gourmet";
 import {K} from "./k.gen";
 import {type World4} from "./level";
@@ -46,21 +47,6 @@ export const KINDS: readonly Kind[] = [
   {type: "edit", target: null},
   {type: "pet", target: null},
 ];
-
-/**
- * 行動 → 依頼の種類（V-G02-4）。旅と編集は受け取ったときの行動として数える。
- * 料理は成功した調理、撮影は写真を得た撮影（行動を出す側が、そのときだけ出す）
- */
-export const EV_TO_KIND: Readonly<Record<string, Kind>> = {
-  pick: {type: "gather", target: "pick"},
-  shake: {type: "gather", target: "shake"},
-  receiveTrip: {type: "trip", target: null},
-  cook: {type: "cook", target: null},
-  dine: {type: "dine", target: null},
-  photo: {type: "photo", target: null},
-  receiveEdit: {type: "edit", target: null},
-  petCare: {type: "pet", target: null},
-};
 
 /* ------------------------------------------------------- 見積もり */
 
@@ -294,24 +280,23 @@ export function ensureDaily(
 }
 
 /**
- * 行動を1つ、今日のデイリーの進みに数える（条件に合う、まだ終えていない依頼の並びの上の
+ * 数える行動を1つ、今日のデイリーの進みに数える（条件に合う、まだ終えていない依頼の並びの上の
  * 1件だけ）。その行動で終えた依頼を返す（報酬は呼ぶ側が同じ取引で付ける）。
  * @param {Life4} s 書類（書き換える）
- * @param {string} ev 行動
+ * @param {Deed4} d 数える行動
  * @param {string} op 操作の番号（終えた依頼に控える）
  * @param {number} now いま
  * @return {DailyTask4 | null} 終えた依頼
  */
 export function dailyHit(
   s: Life4,
-  ev: string,
+  d: Deed4,
   op: string,
   now: number,
 ): DailyTask4 | null {
-  const kind = EV_TO_KIND[ev];
-  if (!kind || !s.daily || s.daily.day !== day4(now)) return null;
+  if (!s.daily || s.daily.day !== day4(now)) return null;
   const t = s.daily.tasks.find((x) => x.done === null &&
-    x.type === kind.type && (x.target ?? null) === kind.target);
+    x.type === DEED4[d.kind].daily && (x.target ?? null) === (d.spot ?? null));
   if (!t) return null;
   t.n = Math.min(t.need, t.n + 1);
   if (t.n < t.need) return null;

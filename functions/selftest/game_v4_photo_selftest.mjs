@@ -1110,7 +1110,7 @@ const breaks = {
     patches: B("game/v4/photo", "if (!(0, buff_1.spendBuff)(s, \"nanikore\")) {", "if (true) {"),
     red: ["CH-5"]},
   "ev-miss": {why: "3回とも外れた撮影でも、行動 photo を出す",
-    patches: B("game/v4/parts/photo", "events: r.star > 0 ? [\"photo\"] : []", "events: [\"photo\"]"),
+    patches: B("game/v4/parts/photo", "did: r.landmark ? [{ ev: \"photo\", on: `l:${r.landmark.id}` }] : []", "did: [{ ev: \"photo\", on: \"l:white-stairs\" }]"),
     red: ["EV-1"]},
   "tm-freeze": {why: "撮ったあとの間（700ms）を見ない",
     patches: B("game/v4/photo", "if (prev !== null && !(t >= prev + k_gen_1.K[\"K-79\"].freezeMs)) {", "if (false) {"),

@@ -39,6 +39,7 @@ import {firstDex} from "./book";
 import {boardTrip, landTrip, rareMult} from "./buff";
 import {foodName4, rareInfo4} from "./catalog";
 import {CHAPTER_ITEMS4, CITIES4, CITY_FOODS4, type City4} from "./content4";
+import {type Did4} from "./did";
 import {itemDone4, storyId4} from "./items";
 import {K} from "./k.gen";
 import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
@@ -308,8 +309,8 @@ export type Dispatched = {
   city: string;
   ride: Ride4;
   endsAt: number;
-  /** 行動（導入クエストとデイリーの数え） */
-  events: string[];
+  /** 行動（導入クエストと物語の数え） */
+  did: Did4[];
 };
 
 /**
@@ -369,10 +370,11 @@ export function dispatchTrip(
   };
   s.trips = {...(isObj(s.trips) ? s.trips : {}), [slot]: trip};
 
-  const events = ["dispatch"];
-  if (fresh && before + 1 >= 2) events.push("trip2city");
-  if (before > 0) events.push("dispatch2");
-  return {slot, city: city.id, ride, endsAt: trip.endsAt, events};
+  const on = `t:${city.id}` as const;
+  const did: Did4[] = [{ev: "dispatch", on}];
+  if (fresh && before + 1 >= 2) did.push({ev: "trip2city", on});
+  if (before > 0) did.push({ev: "dispatch2", on});
+  return {slot, city: city.id, ride, endsAt: trip.endsAt, did};
 }
 
 /* ======================================================= 受け取る */

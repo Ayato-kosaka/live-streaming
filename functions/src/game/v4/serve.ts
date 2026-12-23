@@ -38,6 +38,7 @@ import {stoveTierOf, stovesOpen} from "./cook";
 import {
   addShard4,
   bookChanged4,
+  bookData4,
   bookOf4,
   coopView4,
   step4,
@@ -290,9 +291,8 @@ export async function islandNow4(
     }
     const next = step4(prev, sumShards4(docs, now), now, island);
     if (!bookChanged4(bookOf4(raw), next)) return next;
-    tx.set(ref, {...(raw ?? {}), island, counts: next.counts,
-      cooks: next.cooks, open: next.open, base: next.base,
-      people: next.people, first: next.first, rolledAt: now, v: 4});
+    tx.set(ref, {...(raw ?? {}), island, ...bookData4(next), rolledAt: now,
+      v: 4});
     return next;
   });
   const m = rollCache.get(db) ?? new Map();

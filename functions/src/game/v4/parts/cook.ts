@@ -66,6 +66,7 @@ import {
   type CookPlan,
 } from "../cook";
 import {day4} from "../day";
+import {sourceOf4, type Did4} from "../did";
 import {learnCook4} from "../level";
 import {itemStarted4, startItem4, storyId4} from "../items";
 import {defineOp, type Ctx4, type Part4} from "../engine";
@@ -381,7 +382,9 @@ const endOp = defineOp<{stove: number}>({
     s.xp = {...s.xp, cook: (Number(s.xp?.cook) || 0) + xp};
     const starter = starterRecipe();
     const second = !!starter && dish !== starter.id;
-    const events = ["cook", ...(second ? ["cook2"] : [])];
+    const on = `d:${dish}` as const;
+    const did: Did4[] = [{ev: "cook", on},
+      ...(second ? [{ev: "cook2", on} as const] : [])];
     const got: Cooked4 = {...base, failed: false, star, xp, first};
     /* 覚えているあいだは、何品か作るごとに、いま作った料理の材料を渡す（同じ往復だけが10回続かない。K-84・V-C03-14） */
     const made = learnCook4(s);
@@ -394,7 +397,7 @@ const endOp = defineOp<{stove: number}>({
       }
       got.treat = {n: made + 1, items};
     }
-    return {ok: true, got: {cooked: got}, events};
+    return {ok: true, got: {cooked: got}, did};
   },
 });
 
@@ -424,7 +427,7 @@ const buyOp = defineOp<{recipe: string}>({
     if (!startItem4(s, story)) return {ok: false, why: "owned"};
     s.coins = (Number(s.coins) || 0) - price;
     return {ok: true, got: {bought: {recipe: r.id, coins: price, story}},
-      events: ["buyRecipe"]};
+      did: [{ev: "buyRecipe", on: `d:${r.id}`}]};
   },
 });
 
@@ -445,7 +448,8 @@ const eatOp = defineOp<{key: string}>({
     const gain = eatGain(ingredientCount(r), d.star);
     if (!eatStamina(s, gain, c.now)) return {ok: false, why: "full"};
     takeItem4(s, c.world.island, b.key, 1);
-    return {ok: true, got: {ate: {key: b.key, gain}}, events: ["eat"]};
+    return {ok: true, got: {ate: {key: b.key, gain}},
+      did: [{ev: "eat", on: `d:${d.dish}`}]};
   },
 });
 
@@ -513,8 +517,9 @@ const sellOp = defineOp<{key: string; n: number}>({
     s.stall = {day, n: same ? Number(s.stall.n) || 0 : 0,
       sold: (same ? Number(s.stall.sold) || 0 : 0) + b.n, coins: paid + coins};
     return {ok: true, got: {sold: {key: b.key, n: b.n, coins}},
-      events: isMediaKey(b.key) ?
-        ["sellShop", "sellMedia"] : ["sellShop"]};
+      did: [{ev: "sellShop", on: b.key},
+        ...(isMediaKey(b.key) ?
+          [{ev: "sellMedia", on: sourceOf4(b.key)} as const] : [])]};
   },
 });
 

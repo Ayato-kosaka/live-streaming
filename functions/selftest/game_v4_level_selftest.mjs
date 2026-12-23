@@ -32,6 +32,8 @@ import {
   blind,
   build,
   caller,
+  didFor,
+  didOf,
   fixedCrypto,
   load,
   makeDb,
@@ -286,7 +288,7 @@ function samplePart(env) {
       const p = pl.endPlay(s, "cook");
       if (!p) return {ok: false, why: "no-play"};
       const hits = p.steps.filter((x) => x.judge === "hit").length;
-      return {ok: true, got: {hits}, events: hits ? ["cook"] : []};
+      return {ok: true, got: {hits}, did: hits ? [didOf("cook")] : []};
     },
   });
   return {
@@ -608,10 +610,6 @@ add("UN-4 個人のロードマップは次に開く1つと、そこまでの島
   return true;
 });
 
-/** デイリーの依頼を数える行動（見張りが別に持つ。旅と編集は受け取り） */
-const DAILY_EV = {trip: "receiveTrip", cook: "cook", dine: "dine", photo: "photo",
-  edit: "receiveEdit", pet: "petCare"};
-
 /**
  * 数値の試算の P2（1日30分）を1つの種で回し、試算が日ごとにしたこと（終えた導入クエストの手順・
  * 終えたデイリーの数・迎えたペット）を、実装の受け口（`prepare`・`credit`・`choose`）で同じ日に
@@ -636,7 +634,7 @@ function replayP2(env, seed) {
   /* 試算の人は、開いた趣味の料理と名所を持っている（物語は試算に無い） */
   let s = ownAll(env.en.fresh4(ME, at(sessions[0].t0)));
   const step = (evs, now) => {
-    env.en.credit(s, evs, c(now));
+    env.en.credit(s, evs.map((e) => typeof e === "string" ? didOf(e) : e), c(now));
     if (env.lv.choosable(s, world).includes(first)) {
       env.lv.choose(s, first, world, now);
       env.lv.syncUnlocks(s, world, now);
@@ -656,7 +654,7 @@ function replayP2(env, seed) {
     /* 試算で終えたデイリーの数だけ、実装の依頼を、数える行動で終える（報酬は実装の受け口が付ける） */
     const done = log.tasks.filter((x) => x.done).length;
     for (const t of s.daily.tasks.slice(0, done)) {
-      step(Array.from({length: t.need}, () => t.type === "gather" ? t.target : DAILY_EV[t.type]), end);
+      step(Array.from({length: t.need}, () => didFor(t)), end);
     }
     if (s.daily.tasks.filter((t) => t.done !== null).length !== done) {
       return {why: `種 ${seed} の ${d + 1}日目: 終えたデイリーの数が試算と違う`};
@@ -1323,8 +1321,8 @@ const breaks = {
     patches: B("game/v4/level", "k_gen_1.K[\"K-02\"].perLevel * lv;", "k_gen_1.K[\"K-02\"].perLevel * (lv - 1);"),
     red: ["LV-2", "UN-4"]},
   "lv-entry": {why: "数える行動のたびに島民経験値を足す（入口を増やす）",
-    patches: B("game/v4/engine", "(0, level_1.noteEvent)(s, ev);",
-      "(0, level_1.noteEvent)(s, ev); (0, level_1.gainResident)(s, 1);"),
+    patches: B("game/v4/engine", "(0, level_1.noteEvent)(s, d.ev);",
+      "(0, level_1.noteEvent)(s, d.ev); (0, level_1.gainResident)(s, 1);"),
     red: ["LV-3", "IQ-1", "IQ-3", "DL-5", "UN-5", "IQ-6"]},
   "un-order": {why: "選ぶ段で残りも開く",
     patches: B("game/v4/level", "if (c && lv >= u.remaining)", "if (c && lv >= u.choice)"),

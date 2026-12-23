@@ -1042,7 +1042,7 @@ const breaks = {
       "    if (!(s.hobbies && s.hobbies.gourmet))\n        return { why: \"locked\" };\n    settleEdit(s, lanes, now);\n    const e = editOf(s);\n    const total"),
     red: ["FT-2"]},
   "ev-none": {why: "受け取っても、行動を数えない",
-    patches: B("game/v4/parts/studio", "events: Array.from({ length: r.n }, () => \"receiveEdit\") };", "events: [] };"),
+    patches: B("game/v4/parts/studio", "did: r.items.flatMap((x) => Array.from({ length: x.n }, () => ({ ev: \"receiveEdit\", on: (0, did_1.sourceOf4)(x.key) }))) };", "did: [] };"),
     red: ["EV-1"]},
   "lk-claim": {why: "受け取るとき、画面が送ったコインを信じる",
     patches: {"game/v4/parts/studio": [

@@ -16,7 +16,7 @@
  *     `level.ts` の `stepProgress`（`intro.seen`）で読む。`intro.done` は経験値が入ったかで、
  *     K-77 の並びの順と段の関所で遅れるので、物語の進みには使わない
  *   - `play:<行動>`: 趣味を1回やる（第8話から。VS-27）。その手順に来た**あとに**した行動を、ほかの部品の
- *     行動（`events`）から記録する（`noteStory`。`engine.ts` の `credit` が呼ぶ）。画面は送らない
+ *     行動（`did`）から記録する（`noteStory`。`engine.ts` の `credit` が呼ぶ）。画面は送らない
  *   - `choose`: 3つ目の趣味を選んだか（書類の `hobbies` を読むだけ。記録しない）
  *   - `talk:`・`go:`・`memory:`・`tap:`・`open:<画面>`: 画面が送ったら、いまの手順なら記録する
  *     （`tap:` の回数は画面が数え、サーバーは1度記録する。`open:` は画面を開いた）。
@@ -747,7 +747,7 @@ export function sealChapters(s: Life4, now: number): string[] {
  * **した行動を、物語の趣味の手順（`play:<行動>`）に数える**（VS-27）。始まっている章のいまの手順が、その行動の手順なら
  * 記録する。手順に来る前の行動は数えない（来たあとの1回をしてもらう）。1つの行動で進むのは、章ごとに1手順だけ。
  * @param {Life4} s 書類（書き換える）
- * @param {string} ev 行動（部品の `events`）
+ * @param {string} ev 行動の名前（部品が返す `did` の `ev`）
  * @param {number} now いま
  * @return {string[]} 進めた章
  */
