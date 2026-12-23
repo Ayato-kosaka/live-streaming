@@ -63,7 +63,7 @@ export function Meter4({ n, need, label }: { n: number; need: number; label?: st
         <i style={{ width: `${pct}%` }} />
       </span>
       <b className="u4-meter-n">
-        {now} / {need}
+        {now.toLocaleString("ja-JP")} / {need.toLocaleString("ja-JP")}
       </b>
     </div>
   );

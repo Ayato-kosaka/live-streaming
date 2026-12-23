@@ -76,11 +76,13 @@ const CONTROLS = [
 ];
 
 const FAC = readFileSync(join(PLACE, "facility4.tsx"), "utf8");
-/** 開いただけで棚を送る字（無ければ空）。送ってよいのは、押したときの受け手だけ */
+/** 画面の中身が別の場面に替わったとき（クイズの次の問い・旅の荷物を開いたとき）に、先頭へ戻す所。開いた瞬間の値を覚えてから比べるので、開いただけでは送らない */
+const RETOP = /const was = useRef\(top\);\n\s*useEffect\(\(\) => \{\n\s*if \(was\.current === top\) return;[\s\S]*?\n\s*\}, \[top\]\);/;
+/** 開いただけで棚を送る字（無ければ空）。送ってよいのは、押したときの受け手と、場面が替わったときの `RETOP` だけ */
 function autoScroll(src) {
   const hand = src.slice(src.indexOf("function showCell4("), src.indexOf("\n}", src.indexOf("function showCell4(")));
   if (!hand.includes("scrollBy")) return "押したときの受け手 showCell4 が無い";
-  const rest = src.replace(hand, "").match(/scrollIntoView|scrollBy|scrollTo\b|scrollTop\s*=/);
+  const rest = src.replace(hand, "").replace(RETOP, "").match(/scrollIntoView|scrollBy|scrollTo\b|scrollTop\s*=/);
   return rest ? `showCell4 の外に ${rest[0]}` : "";
 }
 

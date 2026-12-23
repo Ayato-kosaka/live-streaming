@@ -441,7 +441,7 @@ export const QUEST4: Record<CoopRow4["kind"], { title: string; unit: string; art
   /* 台所は宿の中にある。大きい絵は宿、次に増えるものはコンロ */
   stove: { title: "宿の台所のコンロ", unit: "台", art: PLACE_ART4.hostel, nextArt: (cur) => `stove-${(cur % 8) + 1}:open`, next: (n, cur) => `${nextNums4(cur, n, "台目")}のコンロ` },
   /* 机だけの絵は無いので、机とパソコンの見える窓の絵を寄せて見せる（`Hobby4.tsx` の `data-look="desk"`） */
-  editSlot: { title: "ショート編集所の編集の机", unit: "台", art: PLACE_ART4.edit, nextArt: () => "shorts-studio", next: (n, cur) => `${nextNums4(cur, n, "台目")}の編集の机` },
+  editSlot: { title: "編集所の編集の机", unit: "台", art: PLACE_ART4.edit, nextArt: () => "shorts-studio", next: (n, cur) => `${nextNums4(cur, n, "台目")}の編集の机` },
   landmark: { title: "島に建つ名所", unit: "か所", art: "xmas-market-big:built", nextArt: () => "plot-scaffold", next: () => "次の名所" },
 };
 

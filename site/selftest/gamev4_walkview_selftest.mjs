@@ -152,7 +152,7 @@ const BREAKS = [
   /* 案内鳥を、乗り場の建物の背の後ろ（西。車道ではないが、乗り場の絵に隠れる）に立てる */
   ["npchide", "npc", "v4/district.ts", "const GUIDE_AT: XY = [LANDING_AT[0] + 1, LANDING_AT[1] + 81];", "const GUIDE_AT: XY = [LANDING_AT[0] - 60, LANDING_AT[1] + 81];"],
   /* 矢印の枠の上を、前の 34 に戻す（左上の矢印が帯と「島をながめる」の裏に入る） */
-  ["arrowcss", "arrow", "isle4css", "--route-safe-top: calc(var(--h4-st-top) + var(--h4-st-h) + 28px + env(safe-area-inset-top, 0px));", "--route-safe-top: 34px;"],
+  ["arrowcss", "arrow", "isle4css", "--route-safe-top: calc(max(var(--h4-st-top) + env(safe-area-inset-top, 0px), var(--st4-band-low, 0px) + 6px) + var(--h4-st-h) + 34px);", "--route-safe-top: 34px;"],
   /* 広い画面の右の余白を戻す（「見わたす」の丸の裏に隠れる） */
   ["arrowwide", "arrow", "isle4css", "--route-safe-right: calc(var(--h4-zoom-w) + 38px + env(safe-area-inset-right, 0px));", "--route-safe-right: 34px;"],
   /* 描き手が枠の余白を使わない（どのふちからも 34） */
@@ -311,7 +311,7 @@ const STALL_OVERLAP = 14;
  */
 const READ4 = {
   "eatery-bazaar": { sha: "0b8d62636c0b", eave: 0.6 },
-  "eatery-newtown": { sha: "aee1a7d7cb40", door: false },
+  "eatery-newtown": { sha: "eaec25b5c0a0", door: false },
   "eatery-oldtown": { sha: "3c6bfb4f5dd9", door: false },
   "bus-terminal": { sha: "9474c81df0e7", bus: false },
   "errand-coach-v4": { sha: "082276cb577f", window: [0.43, 0.72] },
@@ -584,9 +584,14 @@ function check(src, M) {
     const val = (k, from = block[1]) => {
       const m = new RegExp(`--route-safe-${k}: ([^;]+);`).exec(from);
       if (!m) return NaN;
-      const expr = m[1].replace(/env\([^)]*\)\)?/g, "0px").replace(/var\((--[a-z0-9-]+)\)/g, (_, v) => vars[v] ?? "NaN").replace(/^calc\(|\)$/g, "");
-      if (!/^[\d.px +-]+$/.test(expr)) return NaN;
-      return expr.split("+").reduce((a, t) => a + parseFloat(t), 0);
+      /* 帯の下の端（`--st4-band-low`）は `Layer4.tsx` が測って入れる。CSS だけを見るここでは、書いてある既定の値で計算する */
+      const expr = m[1]
+        .replace(/env\([^)]*\)/g, "0px")
+        .replace(/var\((--[a-z0-9-]+)(?:,\s*([^)]+))?\)/g, (_, v, or) => vars[v] ?? or ?? "NaN")
+        .replace(/calc\(/g, "(")
+        .replace(/px/g, "");
+      if (!/^(?:max|[\d. (),+-])+$/.test(expr)) return NaN;
+      return Function("max", `return ${expr};`)(Math.max);
     };
     const [t, r, b, l] = ["top", "right", "bottom", "left"].map((k) => val(k));
     if (![t, r, b, l].every(Number.isFinite)) return `矢印の余白を読めない（${[t, r, b, l]}）`;

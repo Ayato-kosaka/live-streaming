@@ -5630,7 +5630,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         if (!pl.wrap.length) dressPlot(pl, vt);
         pl.s.visible = false;
         pl.anim = 0;
-        const peek = new Sprite(new Texture({ source: bt.source, frame: bt.frame.clone() }));
+        /* 切り口を動かす絵。`dynamic` でないと、はじめの1段の高さのまま描かれ、布の後ろが空の雪に見えた */
+        const peek = new Sprite(new Texture({ source: bt.source, frame: bt.frame.clone(), dynamic: true }));
         fit(peek, bArt);
         peek.anchor.set(0, 0);
         peek.position.set(o.x, o.y);
@@ -5643,7 +5644,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       for (const s of pl.wrap) dropTop(s, vt, cut);
       show.peek.visible = cut > 0.01;
       show.peek.texture.frame.height = Math.max(1, Math.round(bt.frame.height * cut));
-      show.peek.texture.updateUvs();
+      show.peek.texture.update();
       /* 落ちていく布のふちに沿って、光の粒 */
       const edge = o.y + h * cut;
       for (let i = 0; i < 9; i++) {

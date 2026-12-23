@@ -38,7 +38,7 @@ const CONTROLS = [
   ["lost", "early", "early", 'w.${KEY}=1;d.documentElement', "d.documentElement"],
   ["again", "early", "early", "  w[KEY] = 2;\n", ""],
   ["unread", "early", "live", "if (takeEarlyWalk() && !paused())", "if (!paused() && false)"],
-  ["blind", "leave", "isle", "      if (!ok) return tellRef.current(", "      if (!ok) tellRef.current("],
+  ["blind", "leave", "isle", "        up.current.setMenuOpen(false);\n        return tellRef.current(", "        up.current.setMenuOpen(false);\n        tellRef.current("],
   ["always", "leave", "net", "  } catch {\n    return false;", "  } catch {\n    return true;"],
   ["square", "pics", "net", '      img.setAttribute(OFF, "");\n', ""],
   ["noretry", "pics", "net", '    window.addEventListener("online", again);\n    return () => {\n      window.clearTimeout(timer);', '    return () => {\n      window.clearTimeout(timer);'],
@@ -97,7 +97,7 @@ const CHECK = {
     need((await run({ onLine: true }, () => Promise.reject(new Error("net")))) === false, "読めない面を、届くことにする");
     need((await run({ onLine: true }, () => Promise.resolve({ ok: true }))) === true, "読める面へ出られない");
     const body = s.isle.slice(s.isle.indexOf("  const leave = useCallback("), s.isle.indexOf("    [router],"));
-    const a = body.indexOf("await reach4(href)"), b = body.indexOf("if (!ok) return tellRef.current("), c = body.indexOf("router.push(href)");
+    const a = body.indexOf("await reach4(href)"), b = body.indexOf("return tellRef.current("), c = body.indexOf("router.push(href)");
     need(a > 0 && b > a && c > b, "確かめる前に、島から出ている");
     need((s.isle.match(/router\.push\(/g) ?? []).length === 1, "確かめずに出る道が、ほかに在る");
   },
@@ -132,7 +132,7 @@ const CHECK = {
     need(img.asked === 1, "つながっても取り直さない");
     document.fire("load", { target: img });
     need(!img.at.has("data-off"), "読めたのに印が残る");
-    need(/img\[data-off\] \{[^}]*object-position/.test(s.css), "壊れた絵の四角を隠していない");
+    need(/img\[data-off\] \{[^}]*content: url\("data:image/.test(s.css), "壊れた絵の四角を隠していない");
   },
   album(s) {
     need(!/import\("\.\/story\/Album4"\)/.test(s.isle) && s.isle.includes("<AlbumDoor4 "), "アルバムの束を、扉を通さずに読んでいる");

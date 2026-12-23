@@ -144,11 +144,12 @@ function titles(text, nameOf) {
   for (const [f, src0] of Object.entries(text)) {
     if (!(f in TEXT) || !TEXT[f].startsWith(PLACE_DIR)) continue;
     const src = stripComments(src0);
-    const head = '<PlaceScreen4 place="';
+    const head = 'place="';
     for (let at = src.indexOf(head); at >= 0; at = src.indexOf(head, at + 1)) {
       const idEnd = src.indexOf('"', at + head.length);
       const id = src.slice(at + head.length, idEnd);
-      const rest = src.slice(idEnd + 1, idEnd + 40);
+      /* `top`（場面が替わったら先頭へ戻す印）は、どちらの側に在ってもよい */
+      const rest = src.slice(idEnd + 1, idEnd + 80).replace(/^ top=\{[^}]*\}/, "");
       let t = null;
       if (rest.startsWith(' title="')) t = rest.slice(8, rest.indexOf('"', 8));
       else if (rest.startsWith(" title={title}") && src.includes(`const title = placeOf("${id}")?.name`)) t = nameOf(id);
