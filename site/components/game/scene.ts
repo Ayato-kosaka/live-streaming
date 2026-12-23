@@ -767,11 +767,16 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
 
   /**
+   * この割合より縮めなくて済む絵は、縮めずにそのまま使う。縮めると GPU の置き場は減るが、縮めた写しのキャンバスが手元に残る。
+   * 軽くした段はキャンバスの予算が狭い（15〜20MB）ので控えめに、いちばん細かい段は GPU の予算のほうが狭いので多めに縮める
+   */
+  const asIs = () => (poster ? 0.8 : tier ? 0.72 : 0.9);
+  /**
    * 読んだ絵を、割合 `f`（読んだ絵の 1px に対する）まで縮めて画素の置き場にする。縮めなかったら `f` は 1。
    * `mip` が偽なら縮めた段（ミップマップ。画素の 1/3 を足す）を作らない（近景でしか使わない細かい絵）
    */
   function texOf(img: HTMLImageElement | ImageBitmap, f: number, mip = true): { t: Texture; f: number } {
-    if (f >= 0.8) return { t: new Texture({ source: new ImageSource({ resource: img, autoGenerateMipmaps: mip }) }), f: 1 };
+    if (f >= asIs()) return { t: new Texture({ source: new ImageSource({ resource: img, autoGenerateMipmaps: mip }) }), f: 1 };
     const cv = document.createElement("canvas");
     cv.width = Math.max(1, Math.round(img.width * f));
     cv.height = Math.max(1, Math.round(img.height * f));
@@ -5842,7 +5847,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 細かい絵を読んで差し替える（読み終わる前に要らなくなったら捨てる）。近景の細かさが中くらいの写しで足りる端末
    * （スマホ）はそれを、足りない端末は元の絵を読む。元の絵は開くと1枚 31〜42MB で、縮めた写しを作るとさらに
    * 15MB・絵の置き場に 20MB を握り、スマホで近景を歩くと描くプロセスが落ちた（#375・G-156）。
-   * 近景でしか使わないので、縮めた段（ミップマップ）は作らない
+   * 近景でしか使わないので、縮めた段（ミップマップ）は作らない。縮めて写すと、描き手のキャンバスが1枚 7〜9MB 残る
+   * （段1の予算は 15MB）。`asIs` まで縮めなくて済む絵は、そのまま送って画素を閉じる
    */
   function sharpen(url: string) {
     if (hiTex.has(url)) return;
@@ -5857,8 +5863,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const f0 = base ? base.f : 1;
       const by = Math.min(1, (k * pxMax * SPARE) / f0);
       /* 縮めずに使う絵は、送って画素を閉じる（中くらいの写しでも開くと1枚 5〜15MB ある）。縮めた絵は、写したら閉じる */
-      const got = by >= 0.8 ? { t: sendOnce(img), f: 1 } : texOf(img, by, false);
-      if (by < 0.8) closeImg(img);
+      const got = by >= asIs() ? { t: sendOnce(img), f: 1 } : texOf(img, by, false);
+      if (by < asIs()) closeImg(img);
       const hi = { t: got.t, f: f0 * got.f };
       owned.push(hi.t);
       srcUrl.set(hi.t.source, url);
