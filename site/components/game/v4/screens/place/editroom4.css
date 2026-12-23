@@ -90,7 +90,8 @@
   background: #fff7d6;
   box-shadow: inset 0 0 0 2px #ffcf4d;
 }
-.fs4-band.is-used { grid-template-columns: auto minmax(0, 1fr) auto; background: #fff; box-shadow: inset 0 0 0 2px var(--u4-ground-2); }
+.fs4-band:is(.is-used, .is-held) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.fs4-band.is-used { background: #fff; box-shadow: inset 0 0 0 2px var(--u4-ground-2); }
 .fs4-band.is-held { background: #f4fdf0; box-shadow: inset 0 0 0 2px var(--u4-done); }
 .fs4-band-at.is-nudge { animation: fs4-nudge 0.5s ease-in-out 2; }
 .fs4-t { display: grid; justify-items: start; gap: 4px; margin: 0; }
