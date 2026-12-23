@@ -15,6 +15,7 @@ import { albumOf, type Page4 } from "./momentPack";
 import { memoryThumb } from "./memoryArt";
 import { DateStamp } from "./Moment4";
 import { dateLabel, memoryHref, timeLabel } from "./script";
+import { Ph4 } from "../ui/phrase4";
 import "./moment4.css";
 
 const artOf = (p: Page4) => p.photo ?? memoryThumb(p.video) ?? "/tip/bird-s.webp";
@@ -39,12 +40,12 @@ export default function Album4({ view, onClose }: { view: View4; onClose: () => 
           </div>
           <div className="st4-mo-body">
             <p className="st4-mo-date"><span className="g-sr">{dateLabel(one.date)}・</span>{one.place}</p>
-            <h3 className="st4-mo-title">{one.title}</h3>
+            <h3 className="st4-mo-title"><Ph4 t={one.title} /></h3>
             {one.text.map((t) => (
-              <p key={t} className="st4-mo-text">{t}</p>
+              <p key={t} className="st4-mo-text"><Ph4 t={t} /></p>
             ))}
             {one.quotes.map((q) => (
-              <p key={q} className="st4-mo-quote">「{q}」</p>
+              <p key={q} className="st4-mo-quote"><Ph4 t={`「${q}」`} /></p>
             ))}
           </div>
           <p className="st4-mo-foot">

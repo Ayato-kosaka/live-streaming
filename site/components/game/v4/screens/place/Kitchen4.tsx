@@ -188,7 +188,8 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
         <ul className="kc4-need" aria-label={`${dishName(cur.id)}の材料`}>
           {Object.entries(cur.uses).map(([f, n]) => {
             const art = foodPic4(f);
-            const lack = Math.max(0, n - have(f));
+            /* いま火にかけているぶんで使った材料は、足りないと言わない（入れた直後に「あと2こ」と赤く出て、失敗に見えた） */
+            const lack = pots.some((x) => x.dish === cur.id) ? 0 : Math.max(0, n - have(f));
             const name = foodName4(f, names);
             return (
               <li key={f} className={lack ? "is-short" : undefined}>

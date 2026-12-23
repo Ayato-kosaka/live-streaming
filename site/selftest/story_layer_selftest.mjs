@@ -423,7 +423,7 @@ function check(m, text) {
     /* 島民レベルを待つあいだだけ、補足（あといくつ・何でたまるか）を出し、押すとデイリー依頼を開く（VU-43） */
     const choosing = { chapter: "c4", ready: false, level: 3, chooseAt: 3, step: null, open: [], done: ["c1", "c2", "c3"] };
     ok("band", m.levelWait(alone) && m.levelWait(choosing) && !m.levelWait(both) && !m.levelWait(waiting) && !m.levelWait(over) && !m.levelWait(null), "島民レベルを待っているかの見分けが違う");
-    ok("band", m.waitHint(1100).length <= 22 && m.waitHint(380).includes("あと380の経験値") && m.waitHint(380).includes("デイリー依頼") && !/undefined|null/.test(m.waitHint(null) + m.waitHint(undefined)), `待つあいだの補足が違う（${m.waitHint(380)}）`);
+    ok("band", m.waitHint(1100).length <= 22 && m.waitHint(380).includes("あと380") && m.waitHint(380).includes("デイリー依頼") && !/undefined|null/.test(m.waitHint(null) + m.waitHint(undefined)), `待つあいだの補足が違う（${m.waitHint(380)}）`);
     ok("band", m.bandOf({ chapter: null, ready: false, level: null, step: null, open: [], done: [] }) === null, "全部読み終えて何も無いのに帯を出す");
     ok("band", m.bandOf(null) === null && m.bandOf(undefined) === null, "物語の欄が無いのに帯を出す");
     const cook = storyAt("c4", "k77:n:cook:40", { progress: { n: 12, need: 40 } });

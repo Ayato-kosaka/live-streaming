@@ -26,13 +26,16 @@
   --u4-z: 2147483000;
 }
 
+/* 語の塊（`phrase4.tsx`）。塊の中では折らない */
+.u4-ph { white-space: nowrap; }
+
 /* ================================================================ 状態の部品4つ（`state.tsx`） */
 
-/* 数（右下。1 は出さない） */
+/* 数（右上。1 は出さない）。星は左下から5つでマスの幅いっぱいになるので、下の端に並べると4つ目と5つ目が隠れる */
 .u4-count {
   position: absolute;
-  right: 4px;
-  bottom: 3px;
+  right: 3px;
+  top: 3px;
   min-width: 24px;
   padding: 0 6px;
   border-radius: 999px;
@@ -217,6 +220,12 @@
   font-size: 20px;
   font-weight: 900;
 }
+/* 全画面の題は1行（「名所写真／家」のように折れて、札の行がその分だけ下がった）。狭い端末は字を下げ、左右の間を詰める */
+.u4-full > .u4-head > .u4-title { min-width: 0; white-space: nowrap; }
+@media (max-width: 379px) {
+  .u4-full > .u4-head { gap: 5px; padding-right: 8px; }
+  .u4-full > .u4-head > .u4-title { font-size: 18px; letter-spacing: -0.02em; }
+}
 /* 「？」を持つ見出しは字の幅だけ取り、「？」を字のすぐ右に置く（残りは `.u4-fill`） */
 .u4-title.is-help { flex: 0 1 auto; }
 .u4-fill { flex: 1 1 auto; }
@@ -300,6 +309,8 @@
 .u4-cell {
   position: relative;
   display: grid;
+  /* 行の高さを中身に任せると、縦に長い絵（珍品の一部）の 70% が絵そのものの背から決まり、上下が切れた */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   width: 100%;
   aspect-ratio: 1;
@@ -336,6 +347,11 @@
   gap: 6px;
   pointer-events: none;
 }
+/* 島の上は横に並べて1段（主人公の足元より下） */
+.u4-notices[data-at="isle"] { flex-direction: row; justify-content: center; align-items: flex-end; gap: 6px; padding: 0 8px; }
+.u4-notices[data-at="isle"] > .u4-notice { min-height: 44px; padding-top: 3px; padding-bottom: 3px; font-size: 15px; }
+.u4-notices[data-at="isle"] > .u4-notice > img { width: 34px; height: 34px; }
+.u4-notices[data-at="isle"]:has(> .u4-notice ~ .u4-notice) > .u4-notice { padding-right: 12px; gap: 6px; }
 .u4-notices[data-at="full"] { top: calc(66px + env(safe-area-inset-top)); bottom: auto; gap: 4px; }
 .u4-notices[data-at="world"] { top: calc(10px + env(safe-area-inset-top)); bottom: auto; gap: 4px; }
 .u4-notice {

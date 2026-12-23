@@ -44,6 +44,7 @@
 
 import "../game.css";
 import "./level4.css";
+import { Ph4 } from "./ui/phrase4";
 import "./isle4.css";
 
 import { withFollow } from "./story/follow";
@@ -1714,7 +1715,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
       {shownAction && !sheet && !talk && zoomBtn.zoom === "big" && (
         <button type="button" className={`play-act is-${shownAction.tone}`} {...actPress} disabled={waiting} aria-busy={waiting || undefined} data-own-busy="">
-          <span>{shownAction.label}</span>
+          <span>
+            <Ph4 t={shownAction.label} />
+          </span>
           {waiting && <i className="play-act-wait" aria-hidden="true" />}
           {shownAction.tone === "go" && <Icon name="right" size={18} />}
         </button>

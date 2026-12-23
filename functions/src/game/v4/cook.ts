@@ -275,7 +275,8 @@ export type CookPlan = {
   /** 合図が出ているあいだ（押せる猶予の ms。K-69。始めたときの習熟度で広げた値） */
   grace: number;
   /**
-   * はじめての1品か（K-84・V-C03-14）。合図はすぐ出て、押すまで消えない。離れても、押さずに過ぎても「逃した」にしない
+   * 覚えているあいだの1品か（K-84・V-C03-14）。合図はすぐ出て、押すまで消えない。離れても、押さずに過ぎても
+   * 「逃した」にしない
    */
   calm?: true;
 };
@@ -367,13 +368,17 @@ export function starOfSeed(lv: number, seed: number): number {
  * 1品の中身を作る（材料は呼ぶ側が使う）。
  * @param {Recipe4} r レシピ
  * @param {number} lv クッキングの習熟度
- * @param {boolean} first はじめての1品か（合図を1つだけ、すぐに出し、押すまで消さない。K-84・V-C03-14）
+ * @param {number | null} made 覚えているあいだ（導入クエストの「料理を10回」を終えるまで）に、もう作った品の数。
+ *   合図を1つだけ、すぐに出し、押すまで消さない。2品目からは火の時間も短い（K-84・V-C03-14）。覚え終えていれば null
  * @return {CookPlan} 中身
  */
-export function makePlan(r: Recipe4, lv: number, first = false): CookPlan {
-  const n = first ? 1 : signalsOf(r.tier);
-  const durMs = dishMs(n);
-  if (first) {
+export function makePlan(
+  r: Recipe4, lv: number, made: number | null = null,
+): CookPlan {
+  const learn = made !== null;
+  const n = learn ? 1 : signalsOf(r.tier);
+  const durMs = made ? Math.round(K["K-84"].againSec * 1000) : dishMs(n);
+  if (learn) {
     return {recipe: r.id, tier: r.tier, n, durMs, lv, grace: durMs,
       at: [Math.round(K["K-84"].signalSec * 1000)], calm: true};
   }
@@ -417,7 +422,7 @@ function anchorOf(p: Play4, plan: CookPlan): {clock: number; at: number} {
   const t = (last.input as {t?: unknown} | null)?.t;
   const from = plan.at[last.i];
   if (plan.calm) {
-    // はじめての1品は、押すまで待つあいだも火は通る（ゆっくり押しても、できあがりは遅れない）。実際に過ぎた時間は超えない
+    // 覚えているあいだは、押すまで待つあいだも火は通る（ゆっくり押しても、できあがりは遅れない）。実際に過ぎた時間は超えない
     const past = last.at - p.startedAt + K["K-80"].earlyMs;
     const at = typeof t === "number" ? Math.min(plan.durMs, past, t) : from;
     return {clock: Math.max(from, at), at: last.at};

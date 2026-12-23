@@ -177,7 +177,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
     </button>
   ) : media.length ? (
     <>
-      {room < 1 ? <p className="pl4-foot-line">いまは編集でいっぱいです。仕上がったら、また入れてね</p> : null}
+      {room < 1 ? <p className="pl4-foot-line">いまは、ぜんぶ編集中だよ。仕上がったら、また入れてね</p> : null}
       {cur ? (
         <PickBar4
           art={photoOf(cur)}

@@ -424,7 +424,7 @@ export function Bought4({ rows, label, onStory }: {
     <ul className="pl4-bought" aria-label={label}>
       {rows.map((r) => (
         <li key={r.id} className="pl4-bought-row" data-id={r.id}>
-          <span className="pl4-pick-art">{r.art ? <img src={r.art} alt="" width={44} height={44} loading="lazy" draggable={false} /> : null}</span>
+          <span className="pl4-pick-art">{r.art ? <img src={r.art} alt="" width={44} height={44} draggable={false} /> : null}</span>
           <span className="pl4-pick-t">
             <b>
               <span className="pl4-bought-name">{brName4(r.name)}</span>

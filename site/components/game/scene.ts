@@ -4242,6 +4242,14 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     held.scale.set(heldAt.sx, r.h / held.texture.height);
     heldFlip = false;
   }
+  /** 後ろを向いているあいだは、持ち物を体の奥に描く（手前のままだと、背中に料理が貼り付いて見えた。レビュー 2026-12-23） */
+  let heldIn = false;
+  function tuckHeld(back: boolean) {
+    if (back === heldIn) return;
+    heldIn = back;
+    body.setChildIndex(held, back ? 0 : body.children.length - 1);
+    xbody.setChildIndex(xheld, back ? 0 : xbody.children.length - 1);
+  }
   /** あやとの姿の横の段は左向きの絵なので、右へ歩くときは持ち物も一緒に返す（手から離れて見えないように） */
   function flipHeld(flip: boolean) {
     if (flip === heldFlip) return;
@@ -5177,6 +5185,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       fig.texture = ayatoFrames[me.dir][i];
       fig.scale.set(me.dir === "side" && !me.left ? -AYATO_K : AYATO_K, AYATO_K);
       flipHeld(me.dir === "side" && !me.left);
+      tuckHeld(me.dir === "back");
       body.y = moving && (i === 1 || i === 3) ? -AYATO_WALK_LIFT * AYATO_K : 0;
       body.rotation = 0;
     } else {

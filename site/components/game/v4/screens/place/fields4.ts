@@ -126,6 +126,8 @@ export type PetHouse4View = {
   open: boolean;
   cap: number;
   have: number;
+  /** 次に飼える数が増えるペットのレベル（もう増えなければ null） */
+  capAt?: number | null;
   /** 次に迎えるコイン（いまは迎えられなければ null） */
   price: number | null;
   shop: { id: string; name: string; from: string; art: string; adopted: boolean }[];

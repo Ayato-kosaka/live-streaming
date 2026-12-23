@@ -98,6 +98,7 @@ import { again4, useAuto4, type AutoEnd } from "./again4";
 import { usePress4 } from "../ui/press4";
 import { followChoices, writeFollow, type FollowChoice } from "./follow";
 import { ANYWHERE, hintOf } from "./hint";
+import { Ph4 } from "../ui/phrase4";
 import { redraws4, yields4 } from "../host4";
 import { storyLabel } from "./items";
 import MomentCard, { MomentChip } from "./Moment4";
@@ -167,6 +168,9 @@ const FIRST_TALK = "talk:bird.c1";
 /** 案内鳥が飛んで来るあいだ（ミリ秒。動きを減らす設定では 0） */
 const FLY_MS = 900;
 
+/** スマホの帯の「すること」が1行に入る字の数（幅 360・15px。これより長いと2行になり、補足は帯を押したときに出す） */
+const BAND_EM = 13.6;
+const bandEm = (t: string) => [...t].reduce((a, c) => a + (/[\x20-\x7e]/.test(c) ? 0.6 : 1), 0);
 /** 読み終えた思い出の板を、答えを待たずに閉じるまで（ミリ秒。速い回線では、この前に次の板へ続く） */
 const MEM_WAIT_MS = 700;
 
@@ -907,7 +911,7 @@ export default function Layer4(host: StoryHostFace4) {
   const hintOpt = { name: (f: string) => foodName4(f, names), now: now4(), done: story?.done, city: cityName, back: tripBack(view?.travel ?? null, now4()) };
   /* 帯（一覧の行）を押せば始まる手順: 補足が「ここを押すと」と言っているものだけ（`aim.ts` の `bandStarts`）。画面を開く・品の数を
      言う補足の手順は、押すと補足の全文を出す（今までどおり。補足が1行で切れていても読める） */
-  const startsHere = (st: StepNow) => bandStarts(st) && (hintOf(st, hintOpt) ?? "").includes(ANYWHERE);
+  const startsHere = (st: StepNow) => bandStarts(st) && (hintOf(st, hintOpt) ?? "").startsWith(ANYWHERE);
   /* 帯の手順の代わりに出す案内（採集・満腹・名所・旅）の字と補足。補足にも、どこで・何を・いくつを出す（#1934。§36.19）。
      物語の続きの手順を指すときは、その手順の補足。板（一覧）を開いて帯が隠れているあいだも同じものを一覧の行に出すので、帯とは別に組む */
   const sub: { text: string; hint: string | null; n?: string | null; wait?: boolean; one?: boolean } | null = !story
@@ -950,7 +954,7 @@ export default function Layer4(host: StoryHostFace4) {
   bandRun.current = () => {
     if (choices.length > 1) return open({ kind: "follow" });
     if (leveling) return hostRef.current.open("daily");
-    /* どこでもできる手順（思い出・受け取る・品をそろえる…）は、帯を押せば始まる（補足「ここを押すと、どこでもできます」。
+    /* どこでもできる手順（思い出・受け取る・品をそろえる…）は、帯を押せば始まる（補足「ここを押すと、…」。
        決めるボタンは遊び場・住人のそばでは遊び場・「話す」のものになる。`aim.ts` の `bandStarts`） */
     if (plain && bandSt && startsHere(bandSt)) return begin({ kind: "step", st: bandSt });
     /* 1つなら目的地を引き直し、切れていた補足・題を全文で出す（もう一度押すと1行に戻す） */
@@ -972,22 +976,25 @@ export default function Layer4(host: StoryHostFace4) {
           aria-live="polite"
           data-wait={band.wait ? "gather" : undefined}
           data-one={band.one ? "1" : undefined}
+          data-two={bandEm(band.text) > BAND_EM ? "1" : undefined}
           aria-haspopup={choices.length > 1 ? "dialog" : undefined}
           data-open={bandOpen === bandKeyNow && bandKeyNow ? "1" : undefined}
           {...bandPress}
         >
           <img src="/tip/bird-s.webp" alt="" width={34} height={34} />
           <span className="st4-band-col">
-            {bandTitle ? (
+            {bandTitle || band.n ? (
               <small className="st4-band-t">
                 <span>{bandTitle}</span>
                 {choices.length > 1 ? <span className="st4-band-more">ほか{choices.length - 1}つ ›</span> : null}
+                {band.n ? <b className="st4-band-n">{band.n}</b> : null}
               </small>
             ) : null}
-            <p>{band.text}</p>
+            <p>
+              <Ph4 t={band.text} />
+            </p>
             {bandSub ? <small className="st4-band-h">{bandSub}</small> : null}
           </span>
-          {band.n ? <b className="st4-band-n">{band.n}</b> : null}
         </button>
       ) : null}
       {shown?.kind === "moment" ? (
@@ -1011,7 +1018,7 @@ export default function Layer4(host: StoryHostFace4) {
             hint={(st) => {
               /* 板の中では「ここを押すと」は言わない（板の金のボタンがそれ） */
               const h = hintOf(st, { name: (f) => foodName4(f, names), now: now4(), city: cityName });
-              return h === ANYWHERE ? null : h;
+              return h?.startsWith(ANYWHERE) ? null : h;
             }}
             onFollow={(id) => {
               writeFollow(id);

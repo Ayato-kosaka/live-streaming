@@ -66,6 +66,7 @@ import {
   type CookPlan,
 } from "../cook";
 import {day4} from "../day";
+import {condOf, introDone, introSteps, stepProgress} from "../level";
 import {itemStarted4, startItem4, storyId4} from "../items";
 import {defineOp, type Ctx4, type Part4} from "../engine";
 import {K} from "../k.gen";
@@ -112,7 +113,7 @@ export type CookPlay4 = {
   failed: boolean;
   /** 終えられる（`cook.end` を呼べる） */
   done: boolean;
-  /** はじめての1品か（合図が消えず、離れてもこげない。K-84） */
+  /** 覚えているあいだの1品か（合図が消えず、離れてもこげない。K-84） */
   calm: boolean;
 };
 
@@ -159,17 +160,23 @@ function cur(s: Life4, stove: number): {p: Play4; plan: CookPlan} | null {
 }
 
 /**
- * **はじめての1品か**（導入クエストの「料理を作る」の行動も、終えた記録もまだ無い。`intro`。K-84・V-C03-14）。
+ * **覚えているあいだに、もう作った品の数**（導入クエストの「料理を10回」を終えるまで。`intro`。K-84・V-C03-14）。
+ * 前は1品目だけで、2品目からいきなり3秒の合図になり、よそ見のうちにこげて材料集めに戻った（レビュー 2026-12-23）。
  * @param {Life4} s 書類
- * @return {boolean} はじめてなら true
+ * @return {number | null} 作った数。覚え終えていれば null
  */
-export function firstCook4(s: Life4): boolean {
-  return !(Number(s.intro?.seen?.cook) > 0) &&
-    s.intro?.done?.cook === undefined;
+export function learnCook4(s: Life4): number | null {
+  const st = introSteps().find((x) => {
+    const c = condOf(x.ev);
+    return c.kind === "count" && c.hobby === "cook";
+  });
+  if (!st || introDone(s, st)) return null;
+  const {n, need} = stepProgress(s, st);
+  return n < need ? n : null;
 }
 
 /**
- * 続きを開いた: 出ていて判定の済んでいない合図を、逃した扱いにする（V-X08-4）。はじめての1品は、合図を
+ * 続きを開いた: 出ていて判定の済んでいない合図を、逃した扱いにする（V-X08-4）。覚えているあいだは、合図を
  * 出す前に戻すだけ（戻ってから、もう一度出る）。
  * @param {Play4} p 1品（書き換える）
  * @param {CookPlan} plan 中身
@@ -190,7 +197,7 @@ function leaveShown(p: Play4, plan: CookPlan, now: number): void {
  * **遅れて届いた「押した」を通す**（V-X08-4「その時点までの入力で判定する」）。締め切りまでに届かず、取引の頭か開き直しで
  * 「逃した」にした合図でも、押した時刻が合図の出ているあいだなら、押せたに直す（電波が切れた間に押した1回で、鍋が焦げて材料が
  * 無くなっていた）。直すのは、いちばん後ろの、入力が届いていない（`input` が null の）逃しだけ。押さずに過ぎたと画面が言ってきた
- * 逃し（`t` が null）と、押した時刻が外れたものは直さない。はじめての1品（`calm`。K-84）は、そもそも逃した扱いに
+ * 逃し（`t` が null）と、押した時刻が外れたものは直さない。覚えているあいだの1品（`calm`。K-84）は、そもそも逃した扱いに
  * しないので通さない。
  * @param {Play4} p 1品（書き換える）
  * @param {CookPlan} plan 中身
@@ -260,7 +267,7 @@ const startOp = defineOp<{stove: number; recipe: string | null}>({
         items[`m:${f}`] = n;
       }
       return {id: c.op, seed: c.seed >>> 0, paid: {items},
-        plan: makePlan(rec, cookLevel(s), firstCook4(s))};
+        plan: makePlan(rec, cookLevel(s), learnCook4(s))};
     });
     if ("why" in r) return {ok: false, why: r.why};
     const plan = planOf(r.play);

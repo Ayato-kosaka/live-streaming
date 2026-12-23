@@ -129,7 +129,9 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
     const open = p.shop.filter((s) => petArt(s.art));
     const pickNow = open.find((s) => s.id === cand && !s.adopted) ?? open.find((s) => !s.adopted) ?? null;
     const price = p.price;
-    const why = price === null ? "いまは、これ以上迎えられません。ペットのレベルが上がると、もう1匹迎えられるよ。" : view.coins < price ? "コインが足りません。" : null;
+    /* もう上がらない人に「レベルが上がると」と言わない（段の終わり・みんな迎えた） */
+    const nextLv = p.capAt ?? null;
+    const why = price === null ? (pickNow && nextLv ? `ペットのレベルが${nextLv}になると、もう1匹迎えられるよ。` : "みんな家族になったよ。うちの子と、いっしょに遊ぼう。") : view.coins < price ? "コインが足りません。" : null;
     return head(
       <>
         {tabs}

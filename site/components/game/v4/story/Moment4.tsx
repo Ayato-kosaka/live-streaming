@@ -18,6 +18,7 @@ import { dateLabel, memoryHref, timeLabel } from "./script";
 import { useReading4 } from "../ui/layer4";
 import { useTapGuard } from "./tapGuard";
 import type { Shown4 } from "./useMoments";
+import { Ph4 } from "../ui/phrase4";
 import "./moment4.css";
 
 /** 閉じる動きの長さ（`moment4.css` の `st4-mo-out` と同じ） */
@@ -90,11 +91,11 @@ export default function Moment4({ shown, onDone, box }: { shown: Shown4; onDone:
         </div>
         <div className="st4-mo-body">
           <p className="st4-mo-date"><span className="g-sr">{dateLabel(m.date)}・</span>{m.place}</p>
-          <h2 className="st4-mo-title">{m.title}</h2>
+          <h2 className="st4-mo-title"><Ph4 t={m.title} /></h2>
           {m.text.map((t) => (
-            <p key={t} className="st4-mo-text">{t}</p>
+            <p key={t} className="st4-mo-text"><Ph4 t={t} /></p>
           ))}
-          {m.quote ? <p className="st4-mo-quote">「{m.quote}」</p> : null}
+          {m.quote ? <p className="st4-mo-quote"><Ph4 t={`「${m.quote}」`} /></p> : null}
         </div>
         <div className="st4-mo-end">
           <button type="button" className="lv4-btn is-gold" onClick={close}>アルバムに貼る</button>

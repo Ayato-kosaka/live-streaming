@@ -12,7 +12,9 @@
  *
  * 使い方: 画面の根で `const notices = useNotices4();` を1つ持ち、`{notices.node}` を描く。祝いは知らせより先に出す。
  *
- * **知らせは順番待ちにしない**（`noticeQueue.ts`）。同じ種類は1枚に数を足し（コイン +4 → +8）、違うものは3枚まで重ねて見せる。
+ * **知らせは順番待ちにしない**（`noticeQueue.ts`）。同じ種類は1枚に数を足す（コイン +4 → +8）。違うものは、板の上では3枚まで重ね、
+ * 島の上では**横に2つまで並べて1段**にする（3段に積むと、まん中に立つ主人公が隠れた。レビュー 2026-12-23）。島の上で出た知らせは、
+ * 板を開いたら消す（板の題と品に重なる）
  * 置き場は、島の上では画面の下の中央（`hud4.ts` の `HUD4.notice`）、板を開いているあいだは上の端（押すボタンと、選んだ品の名前と
  * 数にかからない所。`layer4.ts` の `useBoard4`）。**会話・思い出・受け取りの板を読んでいるあいだは待たせ**、閉じてから出す
  * （`layer4.ts` の `useReading4`。題と一言の真上に重なって読めなかった）。
@@ -28,7 +30,8 @@ import { hudVars4 } from "../hud4";
 import { InnerBack4 } from "./inner4";
 import { onNotify4, useFront4 } from "./layer4";
 import { noticeMs4 } from "./noticeMs";
-import { SHOW_MAX, addNotice4, type Queued4 } from "./noticeQueue";
+import { addNotice4, shownNotices4, type Queued4 } from "./noticeQueue";
+import { Ph4 } from "./phrase4";
 import "./ui4.css";
 
 export type Notice4 = {
@@ -38,6 +41,8 @@ export type Notice4 = {
   /** 品の絵をメニューのボタンへ飛ばす（持ち物はメニューから開く。板を開いているあいだはボタンが見えず、棚の字の上を横切るので飛ばさない） */
   fly?: boolean;
   tone?: "plain" | "done";
+  /** 島の上で出た（板を開いたら消す。`push` が付ける） */
+  isle?: boolean;
   /** 出しておく長さ（既定は字の数で決まる。短い知らせは 1500ms。`noticeMs.ts`） */
   ms?: number;
 };
@@ -72,7 +77,7 @@ function NoticeCard({ n, fly, onEnd }: { n: Queued4<Notice4>; fly: boolean; onEn
       <div className={n.tone === "done" ? "u4-notice is-done" : "u4-notice"} role="status" aria-live="polite">
         {n.art ? <img src={n.art} alt="" width={40} height={40} /> : null}
         <span key={n.bump} className={n.bump ? "is-bump" : undefined}>
-          {n.text}
+          {typeof n.text === "string" ? <Ph4 t={n.text} /> : n.text}
         </span>
       </div>
       {fly && n.fly && n.art ? <img className="u4-fly" src={n.art} alt="" width={40} height={40} /> : null}
@@ -157,10 +162,17 @@ export function useNotices4() {
   const [held, hold] = useState(false);
   const seq = useRef(0);
   const front = useFront4();
+  const board = front.board ?? null;
+  const boardNow = useRef(board);
+  boardNow.current = board;
   const push = useCallback((n: Notice4) => {
     const id = ++seq.current;
-    setQueue((q) => addNotice4(q, n, id));
+    setQueue((q) => addNotice4(q, { ...n, isle: !boardNow.current }, id));
   }, []);
+  /* 島の上で出た知らせは、板を開いたら消す */
+  useEffect(() => {
+    if (board) setQueue((q) => (q.some((x) => x.isle) ? q.filter((x) => !x.isle) : q));
+  }, [board]);
   const celebrate = useCallback((g: Gain4) => {
     const id = ++seq.current;
     setGains((q) => [...q, { ...g, id }]);
@@ -210,7 +222,7 @@ export function useNotices4() {
             {gain && (gain.quick || phase === "card") && <GainCard key={gain.id} gain={gain} onClose={closeGain} />}
             {!wait && queue.length ? (
               <div className="u4-notices" data-at={front.board ?? "isle"}>
-                {queue.slice(0, SHOW_MAX).map((n) => (
+                {shownNotices4(queue, !board).map((n) => (
                   <NoticeCard key={n.id} n={n} fly={!front.board} onEnd={end} />
                 ))}
               </div>

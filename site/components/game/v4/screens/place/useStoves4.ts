@@ -44,7 +44,7 @@ export type CookPlay4 = {
   clock: number;
   failed: boolean;
   done: boolean;
-  /** はじめての1品か（合図が押すまで消えず、離れてもこげない。K-84） */
+  /** 覚えているあいだの1品か（導入クエストの「料理を10回」まで。合図が押すまで消えず、離れてもこげない。K-84） */
   calm?: boolean;
 };
 
@@ -351,7 +351,7 @@ export function useStoves4(
           l.ready = true;
           redraw();
         }
-        /* はじめての1品の合図は消えないので、残りの輪を減らさない（急かさない） */
+        /* 覚えているあいだの合図は消えないので、残りの輪を減らさない（急かさない） */
         const g = nx && l.shown === nx.i && !l.pending ? (p.calm ? 1 : 1 - (t - nx.at) / p.grace) : -1;
         paintStove4(rootRef.current, no, t / p.durMs, g);
       }

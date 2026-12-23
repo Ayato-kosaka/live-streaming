@@ -311,8 +311,8 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
           /* 押せる物の無い画面で終わらせない: 売れる物があれば下の「売りに出してみる」、何も無ければ「島で拾ってくる」（`main`）、
              出せる数がいっぱいなら「出している物」へ */
           <div className="pl4-empty">
-            <p>{!offer ? "拾った物や料理を並べられるよ" : full ? "いまは、売りに出ている物がないよ" : "いまは、売りに出ている物がないよ。最初の1つを、並べてみない？"}</p>
-            {offer && full ? (
+            <p>{mine.length ? "ほかの人の品は、まだないよ" : !offer ? "拾った物や料理を並べられるよ" : "いまは、売りに出ている物がないよ。最初の1つを、並べてみない？"}</p>
+            {mine.length ? (
               <button type="button" className="u4-btn is-sub" onClick={() => turn("mine")}>
                 出している物を見る
               </button>
@@ -350,6 +350,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
                   <span className="mp4-art">{l.art ? <img src={l.art} alt="" width={52} height={52} /> : null}</span>
                   <span className="mp4-line">
                     <b>{l.name}</b>
+                    <Stars4 n={l.star} size={13} inline />
                     <Price4 n={x.price} />
                   </span>
                   {x.sold >= x.qty ? <Done4 label="売り切れ" /> : <Meter4 n={x.sold} need={x.qty} label="売れた数" />}

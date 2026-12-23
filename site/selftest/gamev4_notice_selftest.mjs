@@ -129,7 +129,11 @@ const LEGS = {
     let q = [];
     for (let i = 1; i <= 20; i++) q = m.addNotice4(q, { text: `知らせ${"あ".repeat(i)}` }, i);
     need(m.SHOW_MAX === 3 && m.KEEP_MAX === 6 && q.length === 6 && q[5].id === 20, `列が ${q.length} 枚（見せる ${m.SHOW_MAX}）`);
-    need(s.notice.includes("queue.slice(0, SHOW_MAX)"), "描き手が SHOW_MAX で切っていない");
+    need(s.notice.includes("shownNotices4(queue, !board)"), "描き手が shownNotices4 で切っていない");
+    const mix = [{text: "トマト +1"}, {text: "旅歩き +30"}, {text: "いまは、電波が弱いようです"}, {text: "コイン +4"}].map((x, i) => ({...x, id: i, bump: 0}));
+    need(m.shownNotices4(mix, false).length === 3, "板の上で3枚まで見せない");
+    /* 島の上は1段だけ: 短いもの2つまで。長い1行はそれだけ（積むと、まん中に立つ主人公が隠れる。記録 #425） */
+    need(m.shownNotices4(mix, true).map((x) => x.id).join() === "0,1" && m.shownNotices4(mix.slice(2), true).map((x) => x.id).join() === "2", "島の上の知らせが1段に収まらない");
   },
   async why(s) {
     const known = new Set([
@@ -164,6 +168,7 @@ const LEGS = {
 
 const BREAKS = {
   nomerge: ["同じ種類をまとめない（直す前）", "merge", "queue", "if (at >= 0) {", "if (at >= 0 && false) {"],
+  pile: ["島の上でも3枚積む（直す前）", "cap", "queue", "if (!isle) return", "if (true) return"],
   nocap: ["列に限りを置かない（直す前）", "cap", "queue", "out.length > KEEP_MAX ?", "false ?"],
   nowhy: ["口の理由の字を1つ落とす", "why", "reply", '  jewels: "ジュエルが足りません。",\n', ""],
   stovefall: ["終わった1回を、施設の共通の字でコンロと言う（直す前）", "act", "place", 'const WHY_PLACE: Record<string, string> = {', 'const WHY_PLACE: Record<string, string> = {\n  "no-play": "そのコンロは空いています。",'],

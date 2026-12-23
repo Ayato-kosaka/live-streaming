@@ -22,7 +22,9 @@ import type { Who } from "./script";
  * できます」と言っていたが、下のボタンは遊び場の前では遊び場の、住人のそばでは「話す」のものになり、言ったとおりにならなかった
  * （字だけの通しのプレイ 2026-12-21。宿の台所の前で「レシピを受け取る」を読むと、下のボタンは「宿の台所で料理する」）
  */
-export const ANYWHERE = "ここを押すと、どこでもできます";
+export const ANYWHERE = "ここを押すと、";
+/** 続き（何が起きるかを言う。前の「どこでもできます」は、何が起きるかを言っていなかった） */
+const HERE = { memory: "思い出がひらきます", reward: "受け取れます", other: "始められます" } as const;
 
 /** 図鑑・レシピ屋の準備中の行の、どこでもできる手順の補足（その行の「物語を見る」で島に戻ると、左上の案内から始められる） */
 export const ANYWHERE_BOOK = "「物語を見る」で島に戻り、左上の案内を押すとできます";
@@ -156,7 +158,7 @@ export function hintOf(
 ): string | null {
   const s = stepOf(st.step);
   if (!s) return null;
-  const anywhere = opt.book ? ANYWHERE_BOOK : ANYWHERE;
+  const anywhere = opt.book ? ANYWHERE_BOOK : `${ANYWHERE}${s.kind === "memory" || s.kind === "reward" ? HERE[s.kind] : HERE.other}`;
   switch (s.kind) {
     case "talk":
     case "quiz": {

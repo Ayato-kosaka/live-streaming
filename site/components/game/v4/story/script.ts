@@ -324,7 +324,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   /* 市場はパンの章でも寄る。着いただけでは済まず、中を1度見たら済む（`aim.ts` の `LOOK_IN`。第4話とパンが同時に市場の前なら、
      1度見れば両方とも済む） */
   "go:market": { kind: "go", act: "市場をのぞく", by: {
-    c4: { who: "nextlevel", text: "市場では、ほかの人が出した材料が買えるし、作った料理も並べられるよ" },
+    c4: { who: "bird", text: "市場では、ほかの人が出した材料が買えるし、作った料理も並べられるよ" },
     "recipe:hottarakashi-bread": { who: "fred", text: "まずは小麦だね。市場まで歩いて、買っておいで" },
   } },
   "talk:fred.c4": { kind: "talk", who: "fred", lines: [
@@ -342,7 +342,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     lead: { who: "nextlevel", text: "こんなに作ったら、腕が上がったね。島民レベルが上がると、新しい趣味を1つ始められるよ" } },
   "talk:nextlevel.c4end": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "みんな大喜びだったよ。すっかり宿の一員だね" },
-    { who: "nextlevel", text: "旅も料理も、島の『趣味』なんだ。つぎに覚える趣味を決めよう" },
+    { who: "nextlevel", text: "旅も料理も、島の『趣味』なんだ。島になじんだら、つぎの趣味を選ぼう" },
     { who: "nextlevel", text: "ぼくは料理通りへ、案内鳥は展望の塔へ案内できるよ" },
   ] },
   choose: { kind: "guide", act: "つぎに始める趣味を、美食家か名所写真家から1つ選ぶ" },
@@ -1591,7 +1591,7 @@ export function talkAct(who: Who): string {
  * @return 字
  */
 export function waitChooseLine(level: number): string {
-  return `島民レベル ${level} になると、つぎの趣味を選べます`;
+  return `島民レベル${level}で、つぎの趣味`;
 }
 
 /**
@@ -1601,7 +1601,7 @@ export function waitChooseLine(level: number): string {
  * @return 字
  */
 export function waitHint(left: number | null | undefined): string {
-  return left ? `あと${left.toLocaleString("ja-JP")}の経験値。押すとデイリー依頼へ` : "押すとデイリー依頼へ";
+  return left ? `あと${left.toLocaleString("ja-JP")}・デイリー依頼でたまる` : "デイリー依頼でたまる";
 }
 
 /**
@@ -1612,7 +1612,7 @@ export function waitHint(left: number | null | undefined): string {
  */
 export function waitChapterLine(chapter: string, level: number | null): string {
   const no = CHAPTERS[chapter]?.no ?? chapterLabel(chapter);
-  return level !== null ? `島民レベル ${level} になると、${no}が始まります` : `前の話を読み終えると、${no}が始まります`;
+  return level !== null ? `島民レベル${level}で、${no}へ` : `前の話を読み終えると、${no}が始まります`;
 }
 
 /**

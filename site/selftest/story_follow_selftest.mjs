@@ -103,9 +103,9 @@ const CONTROLS = [
   ["press-starts", "press", AIM, 'if (k === "memory" || k === "reward" || k === "own") return true;', ""],
   ["press-band", "press", "Layer4.tsx", 'if (plain && bandSt && startsHere(bandSt)) return begin({ kind: "step", st: bandSt });', ""],
   ["press-row", "press", "Layer4.tsx", 'if (st && startsHere(st)) return begin({ kind: "step", st });', ""],
-  ["press-full", "press", "Layer4.tsx", ' && (hintOf(st, hintOpt) ?? "").includes(ANYWHERE);', ";"],
-  ["press-hint", "press", HINT, 'export const ANYWHERE = "ここを押すと、どこでもできます";', 'export const ANYWHERE = "どこでも、下のボタンからできます";'],
-  ["press-book", "press", HINT, "const anywhere = opt.book ? ANYWHERE_BOOK : ANYWHERE;", "const anywhere = ANYWHERE;"],
+  ["press-full", "press", "Layer4.tsx", ' && (hintOf(st, hintOpt) ?? "").startsWith(ANYWHERE);', ";"],
+  ["press-hint", "press", HINT, 'export const ANYWHERE = "ここを押すと、";', 'export const ANYWHERE = "どこでも、下のボタンからできます";'],
+  ["press-book", "press", HINT, "const anywhere = opt.book ? ANYWHERE_BOOK :", "const anywhere = false ? ANYWHERE_BOOK :"],
   /* 名所が建っていない島でも待ちを言わない（建っている島でも言う）・帯に出さない */
   ["landmark-ready", "landmark", NOWTS, "if (!story || !st || !photo || photo.ready) return false;", "if (!story || !st || !photo) return false;"],
   ["landmark-band", "landmark", "Layer4.tsx", "? { text: LANDMARK_WAIT_BAND, hint: LANDMARK_WAIT }", "? null"],
@@ -266,7 +266,7 @@ function check(m, text) {
   {
     const stories = { ...m.CHAPTER_STEPS };
     for (const id of Object.keys(m.CHAPTERS)) if (!stories[id]) stories[id] = server.itemSteps4(id);
-    const PLACE = /広場|乗り場|宿|台所|売店|市場|料理通り|展望|レシピ屋|編集所|ペットの家|採集|印のところ|印の所|島で|どこでも|メニュー|休む場所|コンロ|旅で持ち帰る/;
+    const PLACE = /広場|乗り場|宿|台所|売店|市場|料理通り|展望|レシピ屋|編集所|ペットの家|採集|印のところ|印の所|島で|どこでも|ここを押す|メニュー|休む場所|コンロ|旅で持ち帰る/;
     const em = (t) => Math.round([...t].reduce((x, c) => x + (/[\x20-\x7e]/.test(c) ? 0.6 : 1), 0) * 10) / 10;
     let n = 0;
     for (const [ch, steps] of Object.entries(stories)) {
@@ -345,7 +345,7 @@ function check(m, text) {
     const memory = Object.entries(stories).flatMap(([ch, ss]) => ss.filter((x) => m.stepOf(x)?.kind === "memory").map((step) => ({ chapter: ch, step, until: null })))[0];
     const talk = Object.entries(stories).flatMap(([ch, ss]) => ss.filter((x) => m.stepOf(x)?.kind === "talk").map((step) => ({ chapter: ch, step, until: null })))[0];
     const wait = Object.entries(stories).flatMap(([ch, ss]) => ss.filter((x) => m.stepOf(x)?.kind === "wait").map((step) => ({ chapter: ch, step })))[0];
-    ok("press", m.hintOf(reward, { name, now: NOW }) === m.ANYWHERE, `受け取る手順の補足が「${m.hintOf(reward, { name, now: NOW })}」`);
+    ok("press", m.hintOf(reward, { name, now: NOW }) === `${m.ANYWHERE}受け取れます` && m.hintOf(memory, { name, now: NOW }) === `${m.ANYWHERE}思い出がひらきます`, `受け取る手順の補足が「${m.hintOf(reward, { name, now: NOW })}」`);
     ok("press", m.hintOf(reward, { name, now: NOW, book: true }) === m.ANYWHERE_BOOK, "図鑑の準備中の行で、受け取る手順の補足が「ここを押すと」のまま（図鑑の行は押しても始まらない）");
     ok("press", m.bandStarts(reward, NOW) && m.bandStarts(memory, NOW), "受け取る・思い出の手順を、帯を押して始められない");
     ok("press", !m.bandStarts(talk, NOW) && !m.bandStarts({ chapter: "c3", step: "open:book", until: null }, NOW), "話す・画面を開く手順を、帯を押して始める（話すは相手のそば、開くは補足の全文を出すはず）");
@@ -353,7 +353,7 @@ function check(m, text) {
     ok("press", l.includes('if (plain && bandSt && startsHere(bandSt)) return begin({ kind: "step", st: bandSt });'), "帯を押しても、どこでもできる手順が始まらない");
     ok("press", l.includes('if (st && startsHere(st)) return begin({ kind: "step", st });'), "一覧の行を押しても、どこでもできる手順が始まらない");
     /* 補足が「ここを押すと」と言わない手順（品の数を言う品をそろえる・画面を開く）は、押すと補足の全文を出す（帯の補足が切れても読める） */
-    ok("press", l.includes('const startsHere = (st: StepNow) => bandStarts(st) && (hintOf(st, hintOpt) ?? "").includes(ANYWHERE);'), "補足が品の数を言う手順でも帯を押すと始まり、切れた補足の全文が読めない");
+    ok("press", l.includes('const startsHere = (st: StepNow) => bandStarts(st) && (hintOf(st, hintOpt) ?? "").startsWith(ANYWHERE);'), "補足が品の数を言う手順でも帯を押すと始まり、切れた補足の全文が読めない");
   }
 
   /* 9. landmark */

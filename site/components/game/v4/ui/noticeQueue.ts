@@ -8,7 +8,9 @@
  * - 同時に見せるのは `SHOW_MAX` 枚まで重ねて出す（待たせない）。列は `KEEP_MAX` 枚まで。あふれたら古い順に捨てる
  */
 
-/** 同時に見せる枚数 */
+/** 島の上で横に並べる数（1段） */
+export const ROW_MAX = 2;
+/** 同時に見せる枚数（板を開いているあいだ） */
 export const SHOW_MAX = 3;
 /** 列に残す枚数（見せている分を含む） */
 export const KEEP_MAX = 6;
@@ -25,6 +27,19 @@ export function sumOf4(text: unknown): { name: string; n: number } | null {
   if (typeof text !== "string") return null;
   const m = /^([^+]+\+)([\d,]+)$/.exec(text);
   return m ? { name: m[1], n: Number(m[2].replaceAll(",", "")) } : null;
+}
+
+/**
+ * いま見せる知らせ。板の上では古い順に `SHOW_MAX` 枚。島の上では1段だけ: 先頭が短い知らせ（「トマト +1」）なら、短いものを
+ * `ROW_MAX` 個まで横に並べ、長い1行なら、それだけを出す。
+ * @param q 列
+ * @param isle 島の上か
+ * @return 見せる知らせ
+ */
+export function shownNotices4<T extends { text: unknown }>(q: readonly Queued4<T>[], isle: boolean): Queued4<T>[] {
+  if (!isle) return q.slice(0, SHOW_MAX);
+  if (!q.length || !sumOf4(q[0].text)) return q.slice(0, 1);
+  return q.filter((x) => sumOf4(x.text)).slice(0, ROW_MAX);
 }
 
 /**

@@ -79,6 +79,8 @@ const TABS: readonly { id: Tab; label: string }[] = [
 
 /** 見本の箱（px）。左の大きな見本と、右の配信での姿 */
 const STAGE_H = 232;
+/** 横向きのスマホ（見本を左、札と一覧を右の2列にする。`wardrobe.css` と同じ条件） */
+const LOW = "(max-height: 480px) and (min-width: 560px)";
 const MINI_W = 112;
 const MINI_H = 170;
 /** 配信での姿の名札の段（16px の字で2行まで。短い名前は1行で真ん中に置く。`wardrobe.css` の `.wd-mini-box` と同じ数） */
@@ -468,17 +470,25 @@ function Stage({
 }) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<Rect | null>(null);
+  /* 見本の背。横向きのスマホでは板の背に収める（`wardrobe.css` の同じ条件） */
+  const [H, setH] = useState(STAGE_H);
   const drag = useRef<number | null>(null);
   const [w, setW] = useState(0);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const read = () => setW(Math.round(el.clientWidth));
+    const read = () => {
+      setW(Math.round(el.clientWidth));
+      setH(window.matchMedia(LOW).matches ? Math.max(132, Math.min(STAGE_H, Math.round(window.innerHeight * 0.86) - 92)) : STAGE_H);
+    };
     read();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(read);
-    ro.observe(el);
-    return () => ro.disconnect();
+    window.addEventListener("resize", read);
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(read);
+    ro?.observe(el);
+    return () => {
+      window.removeEventListener("resize", read);
+      ro?.disconnect();
+    };
   }, []);
   const at = (e: ReactPointerEvent<HTMLDivElement>) => {
     const f = frame.current;
@@ -513,13 +523,13 @@ function Stage({
     onNudge(v[0], v[1]);
   };
   /* 体を収める範囲: 横は箱の 6 割（品と子の置き場を左右に残す）、縦は床から上の 8 割強（頭の上に品を置ける） */
-  const area: Rect = { left: w * 0.2, top: STAGE_H * 0.13, width: w * 0.6, height: STAGE_H * 0.8 };
+  const area: Rect = { left: w * 0.2, top: H * 0.13, width: w * 0.6, height: H * 0.8 };
   return (
     <div className={mini ? "wd-stage has-mini" : "wd-stage"}>
       <div
         ref={box}
         className={movable ? "wd-big is-movable" : "wd-big"}
-        style={{ height: STAGE_H }}
+        style={{ height: H }}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
@@ -532,7 +542,7 @@ function Stage({
       >
         <span className="wd-floor" aria-hidden="true" />
         {!body ? <p className="wd-line wd-wait">読み込んでいます…</p> : null}
-        {body && w > 0 ? <Dressed body={body} carry={carry} pet={pet} width={w} height={STAGE_H} area={area} mode="stage" frame={frame} cue={movable} /> : null}
+        {body && w > 0 ? <Dressed body={body} carry={carry} pet={pet} width={w} height={H} area={area} mode="stage" frame={frame} cue={movable} /> : null}
       </div>
       {mini ? (
         <figure className="wd-mini">

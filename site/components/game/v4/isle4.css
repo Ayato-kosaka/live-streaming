@@ -115,6 +115,9 @@
     --route-safe-left: calc(132px + env(safe-area-inset-left, 0px));
   }
 }
+/* 決めるボタンの長い名前（「ネクストレベルニキと話す」）を、名前の途中で折らずに2行に収める */
+@media (max-width: 639.98px) { .p4 .play-act { padding: 0 14px; } }
+@media (max-width: 379px) { .p4 .play-act { padding: 0 10px; font-size: 15px; } }
 /* 住人と話しているあいだは HUD も隠す（枠の決まりと同じ） */
 .gi-frame[data-talk] .h4 { visibility: hidden; }
 
