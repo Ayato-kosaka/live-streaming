@@ -52,6 +52,36 @@ button[data-sending="over"]::after {
   animation: sd4-turn 0.9s linear infinite;
 }
 
+/* 遊び場に譲った人の「話す」（乗り場のタカシおじさんなど）。決めるボタンの上に小さく積み、「自動で歩く」が出ていれば、その上 */
+.play-side {
+  position: absolute;
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: calc(var(--side4, var(--gi-low)) + 76px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  max-width: calc(100% - 172px);
+  padding: 0 18px;
+  border: 3px solid var(--frame-dark);
+  border-radius: 999px;
+  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep), var(--shadow-1);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 900;
+  animation: play-pop 0.18s ease-out;
+}
+.play-side:active, .play-side[data-down] { transform: translateY(4px); box-shadow: 0 0 0 var(--frame-deep); }
+.gi-play:has(> .play-auto) > .play-side { bottom: calc(var(--side4, var(--gi-low)) + 140px); }
+@media (min-width: 640px) { .play-side { --side4: 86px; right: 16px; } }
+@media (min-width: 1024px) { .play-side { --side4: 18px; right: 20px; } }
+@media (prefers-reduced-motion: reduce) { .play-side { animation: none; } }
+.gi-frame:is([data-talk], [data-view="far"]) .play-side { visibility: hidden; }
+
+/* 島の決めるボタンの答えを待つあいだは、物語の帯をふさがないよう、スタミナの段の下に出す */
+body:has(.play-act[aria-busy="true"]) .sd4 { inset-block-start: calc(134px + env(safe-area-inset-top)); }
+
 /* 画面の上の1行。板の見出しより上に出し、押す所をふさがない */
 .sd4 {
   position: fixed;

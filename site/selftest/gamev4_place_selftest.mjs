@@ -112,10 +112,12 @@ function check(src) {
     if (!spot[1].includes('recipe: "recipe",')) return "レシピ屋の戸口がレシピ屋の板を開かない";
     if (/\bcookAt\b/.test(bare(isle))) return "台所とレシピ屋を、着いた戸口を覚える状態で分けている（板の名前で分ける）";
     /* ショート編集所は島の戸口（seedShed）からだけ開き、編集所の画面を描く（VU-16） */
-    const opens = bare(isle).split('setSheet({ kind: "studio" })').length - 1;
+    /* ログインを確かめている途中に戸口で押した人は、確かめられたら続きが開く（`then`。押し直させない）。その1つは戸口の続きとして数えない */
+    const code = bare(isle).replace('if (s.then === "studio") setSheet({ kind: "studio" });', "");
+    const opens = code.split('setSheet({ kind: "studio" })').length - 1;
     if (opens !== 1) return `ショート編集所を開く所が ${opens} か所（島の戸口の1か所だけのはず）`;
-    const shed = bare(isle).indexOf('id === "seedShed"');
-    const open = bare(isle).indexOf('setSheet({ kind: "studio" })');
+    const shed = code.indexOf('id === "seedShed"');
+    const open = code.indexOf('setSheet({ kind: "studio" })');
     if (shed < 0 || open < shed || open - shed > 400) return "ショート編集所が、島の戸口（seedShed）から開かない";
     if (!/import EditRoom4 from "\.\/screens\/place\/EditRoom4";/.test(isle) || !body.includes("<EditRoom4 ")) return "ショート編集所が EditRoom4 を描かない";
     return true;

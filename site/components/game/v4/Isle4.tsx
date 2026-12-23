@@ -12,7 +12,7 @@
  * - 3つの地区（バザール・新市街・旧市街）・建物・名所の予定地・基本採集の場所・休む場所・展望台・乗り場・飲食店街を、
  *   歩いて行ける形で置く。採集の場所は、口の答えで出ているものだけ食材の絵を足元に置き、近づくと決めるボタンが
  *   「拾う」「揺する」「掘る」になる。地区の名前は帯に出さない（案内鳥が話すのは物語の案内だけ。オーナー 2026-12-16 #384）
- * - 休む場所に入ると `rest.start`、出ると `rest.stop` を送る（V-D03-4。`district.ts` の `restIntent`）
+ * - 休む場所で立ち止まると `rest.start`、出ると `rest.stop` を送る（V-D03-4。`rest4.ts` の `restNext4`）
  * - 施設に着いて決めるボタンを押すと、Ver.4 の板が開く。乗り場・宿の台所・レシピ屋・売店・市場は施設の画面
  *   （`screens/place/`。全画面）、まだ画面の無い施設は確かめ台の部品（`*Bench.tsx`）を**中身を直さずに**シートで包む。
  *   どれも**1枚ずつ受け止め（`Guard`）の中に置く。** 描けなかった板には「いま開けませんでした」とだけ出し、
@@ -1644,8 +1644,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         </button>
       )}
 
-      {sideTalk && shownAction && !route && !sheet && !talk && !held && !props.menuOpen && zoomBtn.zoom === "big" && (
-        <button type="button" className="play-auto is-up" data-side-talk={sideTalk} {...sidePress}>
+      {sideTalk && shownAction && mode === "near" && !sheet && !talk && !held && !props.menuOpen && zoomBtn.zoom === "big" && (
+        <button type="button" className="play-side" data-side-talk={sideTalk} {...sidePress}>
           <span>{nameOf(sideTalk)}と話す</span>
         </button>
       )}

@@ -71,14 +71,14 @@ const CONTROLS = [
   ["overmenu", "route", "host4.ts", "  return !!routing?.startsWith(BY_MENU) && !asked && drawn === step;", "  return false && !!routing?.startsWith(BY_MENU) && !asked && drawn === step;"],
   ["layerover", "route", "Layer4.tsx", "    if (waits) {", "    if (waits && !a) {"],
   ["showhidden", "host", "Isle4.tsx", "  const shownAction = actionHidden ? null : action;", "  const shownAction = action;"],
-  ["keyhidden", "host", "Isle4.tsx", "  runAction.current = () => shownAction?.run();", "  runAction.current = () => action?.run();"],
+  ["keyhidden", "host", "Isle4.tsx", "    shownAction?.run();\n", "    action?.run();\n"],
   ["loudstory", "host", "Isle4.tsx", "        take(r, storyOp4(body.type));", "        take(r);"],
   ["mutestory", "host", "host4.ts", '  return type.startsWith("story.");', '  return type.startsWith("story") || type.startsWith("shop.");'],
   ["timeout", "route", "Isle4.tsx", "    routeWant.current = GOAL4;\n    setGoal({ x: to[0], y: to[1] });",
     '    setGoal({ x: to[0], y: to[1] });\n    window.setTimeout(() => scene.current?.setRoute("goal"), 0);'],
   ["order", "route", "Isle4.tsx",
-    "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current);",
-    "    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current);\n    scene.current?.setSpots(spots);"],
+    "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current);",
+    "    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current);\n    scene.current?.setSpots(spots);"],
   ["nowait", "route", "host4.ts", "  if (want === GOAL4 && !spots.some((s) => s.id === GOAL4)) return want;\n", ""],
   /* 行き方で引いた点への道が着いて消えても、帯の印を引き直さない（だれが引いたかを、描き手の鍵で見分けていた。記録 #405） */
   ["samegoal", "route", "host4.ts", "  return route ? (byMenu ? BY_MENU + route.id : route.id) : null;", "  return route ? route.id : null;"],
@@ -222,7 +222,7 @@ function hostLeg(src, { host }) {
     has(slot, "  hideAction: (on: boolean) => void;", "物語の層に渡すものに hideAction が無い"),
     has(isle, "    hideAction: setActionHidden,", "島の画面が物語の層に hideAction を渡さない"),
     has(isle, "  const shownAction = actionHidden ? null : action;", "隠しているあいだも決めるボタンを出す"),
-    has(isle, "  runAction.current = () => shownAction?.run();", "隠しているあいだも決めるキーで決めるボタンが走る"),
+    has(isle, "  runAction.current = () => {\n    if (sheetRef.current || talkingRef.current || waiting) return;\n    shownAction?.run();\n  };", "隠しているあいだも決めるキーで決めるボタンが走る"),
     /\{action && !sheet/.test(isle) ? "隠したボタンとは別に、決めるボタンを描く所がある" : null,
     has(isle, '{shownAction && !sheet && !talk && zoomBtn.zoom === "big" && (', "決めるボタンが、隠すかどうかを見ない"),
     has(isle, "        take(r, storyOp4(body.type));", "物語の操作の断りに、島の画面が字を出す"),
@@ -311,7 +311,7 @@ function routeLeg(src, { host }) {
   const r0 = isle.indexOf("const routeTo = useCallback(");
   const routeTo = isle.slice(r0, isle.indexOf("const nearTo = useCallback(", r0));
   return first(
-    has(isle, "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current);\n  }, [spots, tick]);",
+    has(isle, "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current);\n  }, [spots, tick]);",
       "点を渡す effect の中で、点を渡したあとに行き先を引かない"),
     has(layer, "    if (waits) {\n      routed.current = !!routeKey && !!a;\n      return;\n    }", "行き方の道を歩いているあいだも、物語の層が道を引く・消す"),
     has(routeTo, "    routeWant.current = GOAL4;\n    setGoal({ x: to[0], y: to[1] });", "点を行き先にするとき、点を足して待つ形になっていない"),
