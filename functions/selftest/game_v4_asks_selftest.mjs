@@ -770,7 +770,10 @@ add("QA-14 導入クエストの手順にも、対象を1つ名指しして返�
     doc.intro = {done: Object.fromEntries(steps.filter((x) => x !== ev).map((x) => [x, now - DAY])), seen: {}};
     /* 2つ目の街・2回目の旅は、もう1つの街へ旅に出た人の手順 */
     if (/2/.test(ev)) doc.decks = {tirana: {seed: 1, drawn: 0, count: 1}};
-    const {ask} = h.view(doc, now).intro.step ?? {};
+    const view = h.view(doc, now);
+    const ask = view.asks.ev[ev] ?? null;
+    /* 島クエスト・選ぶ所の印が読む種類ごとの一覧に、名指しした対象が必ず入っている */
+    must(!ask || ask.type === "sell" || ask.type === "eat" || Object.values(view.asks.can).some((keys) => keys.includes(ask.on)), `${ev} の ${ask?.on} が asks.can に無い`);
     must((ask !== null) === (ev in PLAY), `${ev}: ${JSON.stringify(ask)}`);
     if (!ask) continue;
     must(new RegExp(`^${PLAY[ev]}:.`).test(ask.on), `${ev} の対象が ${ask.on}`);
@@ -793,7 +796,7 @@ add("QA-14 導入クエストの手順にも、対象を1つ名指しして返�
   let cur = {s: doc, now};
   const names = [];
   for (let i = 0; i < 9; i++) {
-    const {ask} = h.view(cur.s, cur.now).intro.step;
+    const ask = h.view(cur.s, cur.now).asks.ev["n:cook:10"];
     names.push(ask.on);
     cur = play.cook(h, cur.s, ask.on.slice(2), cur.now);
     must(cur.ok, `${ask.on} を作れない（${cur.why}）`);
@@ -822,7 +825,7 @@ const breaks = {
   "as-level": {why: "撮影の依頼で、名所が建っているか・布・習熟度を見ない",
     patches: B(DAILY, [".some((x) => x.m.plot.id === id)", ".length >= 0"]), red: ["QA-1a", "QA-1b"]},
   "as-trip": {why: "旅枠と、荷物が今日届くかを見ない",
-    patches: B(DAILY, ["return (0, travel_1.tripBy4)(s, id, (_a = world.tripSlots) !== null && _a !== void 0 ? _a : 1, now, (0, day_1.dayEnd4)(now));",
+    patches: B(DAILY, ["return (0, travel_1.tripBy4)(s, id, (_a = world.tripSlots) !== null && _a !== void 0 ? _a : 1, now, end);",
       "return !!((_a = s.hobbies) === null || _a === void 0 ? void 0 : _a.travel);"]), red: ["QA-1a", "QA-1b"]},
   "as-edit": {why: "編集が今日のうちに仕上がるかを見ない",
     patches: B("game/v4/studio", ["settleEdit(t, lanes, end - 1);", "settleEdit(t, lanes, end + 1e10);"]), red: ["QA-1a", "QA-1d"]},

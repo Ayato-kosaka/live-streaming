@@ -27,12 +27,12 @@ import {DEED4, sourceOf4, type Deed4} from "./did";
 import {GATHER_FOODS, outOf4, type GatherVerb} from "./gather";
 import {seatsNow4, streetsOf4} from "./gourmet";
 import {K} from "./k.gen";
-import {chosenOf, condOf, type World4} from "./level";
+import {chosenOf, condOf, introSteps, type World4} from "./level";
 import {CARES4, careOpen4, type Care4} from "./pet";
 import {landmarkPool4, landmarks4, photoLevel, unveiledOf4} from "./photo";
 import {rng, seedOf} from "./seed";
 import {type DailyTask4, type Life4} from "./shape";
-import {editBy4, mediaFrom4} from "./studio";
+import {editBy4, editingFrom4, mediaFrom4} from "./studio";
 import {tripBy4} from "./travel";
 
 /** 依頼の型（V-G02-6。K-07 の鍵） */
@@ -120,15 +120,22 @@ export function askOf4(t: Pick<DailyTask4, "type" | "target">): Ask4 | null {
  * @param {Life4} s 書類
  * @param {World4} world 島の様子
  * @param {number} now いま
+ * @param {number} end いつまでに終えるか（デイリーは、その日の終わり）
  * @return {boolean} 終えられれば true
  */
-export function canDo4(a: Ask4, s: Life4, world: World4, now: number): boolean {
+export function canDo4(
+  a: Ask4,
+  s: Life4,
+  world: World4,
+  now: number,
+  end = dayEnd4(now),
+): boolean {
   const id = a.on.slice(2);
   switch (a.type) {
   case "gather":
     return foodOf(a.on) !== null;
   case "trip":
-    return tripBy4(s, id, world.tripSlots ?? 1, now, dayEnd4(now));
+    return tripBy4(s, id, world.tripSlots ?? 1, now, end);
   case "cook": {
     /* 島で採れない材料（旅先の食材）だけは、いま手元に在ること */
     const r = s.recipes?.includes(id) ? recipe4(id) : null;
@@ -142,7 +149,7 @@ export function canDo4(a: Ask4, s: Life4, world: World4, now: number): boolean {
       landmarkPool4(world, photoLevel(s), unveiledOf4(s, world))
         .some((x) => x.m.plot.id === id);
   case "edit":
-    return editBy4(s, a.on, world, now, dayEnd4(now));
+    return editBy4(s, a.on, world, now, end);
   default:
     return !!a.care && careOpen4(s, id, a.care, world.island, now);
   }
@@ -205,6 +212,7 @@ function everyAsk(
  * @param {Life4} s 書類
  * @param {World4} world 島の様子
  * @param {number} now いま
+ * @param {number} end いつまでに終えるか（デイリーは、その日の終わり）
  * @return {Ask4[]} 依頼
  */
 export function asksOf4(
@@ -212,8 +220,10 @@ export function asksOf4(
   s: Life4,
   world: World4,
   now: number,
+  end = dayEnd4(now),
 ): Ask4[] {
-  return everyAsk(kind, s, world, now).filter((a) => canDo4(a, s, world, now));
+  return everyAsk(kind, s, world, now)
+    .filter((a) => canDo4(a, s, world, now, end));
 }
 
 /** 導入クエストの手順 → 名指しする依頼の種類（遊びでない手順は無い） */
@@ -221,6 +231,7 @@ const STEP_KIND4: Readonly<Record<string, AskKind4>> = {
   pick: "pick", shake: "shake", dispatch: "trip", dispatch2: "trip",
   trip2city: "trip", receiveTrip: "trip", cook: "cook", cook2: "cook",
   enqueue: "edit", receiveEdit: "edit", petCare: "pet",
+  dine: "dine", photo: "photo",
 };
 
 /** 手順の対象（売る・食べるは、デイリーには無い種類） */
@@ -231,21 +242,34 @@ const STEP_HELD4: Readonly<Record<string, RegExp>> = {
   sellShop: /^[mdvf]:/, sellMedia: /^[vf]:/, eat: /^d:/,
 };
 
+/** 画面が名指しに使う1欄（`view4` の `asks`） */
+export type Asks4 = {
+  /** 種類ごとの、いま終えられる対象の鍵（空なら、いまはできない） */
+  can: Record<AskKind4, string[]>;
+  /** 手順の行動（K-77 の `ev` と、`dine`・`photo`）ごとの、名指しする対象 */
+  ev: Record<string, StepAsk4>;
+};
+
+/** 物語の手順の名指しで、旅と編集を待つ長さの上限（いちばん長い旅と、列いっぱいの編集より長い） */
+const FAR_MS = 30 * 86_400_000;
+
+/** K-77 に無い、対象を名指しする行動（第5・6・8話の撮る・食べると、物が無いときに先にすること） */
+const MORE_EV: readonly string[] = ["dine", "photo"];
+
 /**
- * **導入クエストのいまの手順で、名指しする対象**（物語の「料理を10回」も、いま作れる料理の名前で出す。
- * 決定の記録 0126）。デイリーと同じ候補（`asksOf4`）から選ぶ。料理は、作った回数の少ないものを先に。
- * 売る・食べるは、手持ちのいちばん多い品。
+ * **物語の手順で名指しする対象**（V-G02-5 と同じ候補から選ぶ。決定の記録 0126）。料理は、作った回数の少ないものを
+ * 先に。旅の「2つ目の街」は、行ったことのない街。編集の受け取りは、編集所に入れてあるもの。
  * @param {Life4} s 書類
  * @param {World4} world 島の様子
- * @param {number} now いま
- * @param {string} ev 手順の `ev`（K-77）
+ * @param {string} ev 手順の行動（K-77 の `ev` と `MORE_EV`）
+ * @param {Function} pool 種類ごとの候補
  * @return {StepAsk4 | null} 対象（対象の無い手順・いま何もできない手順は null）
  */
-export function introAsk4(
+function stepAsk(
   s: Life4,
   world: World4,
-  now: number,
   ev: string,
+  pool: (kind: AskKind4) => readonly Ask4[],
 ): StepAsk4 | null {
   const held = STEP_HELD4[ev];
   if (held) {
@@ -265,12 +289,40 @@ export function introAsk4(
   if (!kind) return null;
   const made = (a: Ask4) => Number(s.cooked?.[a.on.slice(2)]) || 0;
   const away = Object.values(s.trips ?? {}).map((t) => `t:${t.city}`);
-  const all = asksOf4(kind, s, world, now).filter((a) =>
+  /* 編集所: 入れる手順は手もとの素材、受け取る手順は入れてある素材 */
+  const room = editingFrom4(s);
+  const media = ev === "receiveEdit" ? room :
+    ev === "enqueue" ? mediaFrom4(s).filter((k) => !room.includes(k)) : [];
+  const all = pool(kind).filter((a) =>
     ev === "cook2" ? a.on !== `d:${starterRecipe()?.id}` :
       ev === "trip2city" ? s.decks?.[a.on.slice(2)] === undefined :
-        ev !== "receiveTrip" || !away.length || away.includes(a.on));
+        ev === "receiveTrip" ? !away.length || away.includes(a.on) :
+          !media.length || media.includes(a.on));
   if (kind === "cook") all.sort((a, b) => made(a) - made(b));
   return all[0] ?? null;
+}
+
+/**
+ * **いま名指しできるものの全部**（`view4` の `asks`）。画面は、帯・「いまやること」・島クエスト・選ぶ所の印を、
+ * ここからだけ引く（候補を組み直さない）。候補は種類ごとに1度だけ数える。デイリーと違い、日をまたいで届く旅・仕上がる
+ * 編集も入れる（物語の手順は、その日のうちに終えなくてよい。日の終わりで切ると、夜おそくに名指しが消える）。
+ * @param {Life4} s 書類
+ * @param {World4} world 島の様子
+ * @param {number} now いま
+ * @return {Asks4} 名指しできるもの
+ */
+export function asks4(s: Life4, world: World4, now: number): Asks4 {
+  const all = Object.fromEntries(ASK_KINDS4.map((k) =>
+    [k, asksOf4(k, s, world, now, now + FAR_MS)])) as
+    Record<AskKind4, Ask4[]>;
+  const can = Object.fromEntries(ASK_KINDS4.map((k) =>
+    [k, [...new Set(all[k].map((a) => a.on))]])) as Asks4["can"];
+  const ev: Asks4["ev"] = {};
+  for (const name of [...introSteps().map((st) => st.ev), ...MORE_EV]) {
+    const a = stepAsk(s, world, name, (k) => all[k]);
+    if (a) ev[name] = a;
+  }
+  return {can, ev};
 }
 
 /* ------------------------------------------------------- 作る */

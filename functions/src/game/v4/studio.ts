@@ -143,10 +143,20 @@ export function editBy4(
  * @return {string[]} 元の鍵
  */
 export function mediaFrom4(s: Life4): string[] {
+  const held = bagEntries4(s, s.island)
+    .map(([k]) => k).filter(isMediaKey4).map(sourceOf4);
+  return [...new Set([...held, ...editingFrom4(s)])];
+}
+
+/**
+ * 編集所に入れてある素材の、元の料理と名所（仕上がったもの・編集中・順番待ちの順。重ねない）。
+ * @param {Life4} s 書類
+ * @return {string[]} 元の鍵
+ */
+export function editingFrom4(s: Life4): string[] {
   const e = editOf(s);
-  const keys = [...bagEntries4(s, s.island).map(([k]) => k),
-    ...e.done.map((x) => x.key), ...busyLanes(e).map(([, l]) => l.key),
-    ...e.queue.map((x) => x.key)];
+  const keys = [...e.done.map((x) => x.key),
+    ...busyLanes(e).map(([, l]) => l.key), ...e.queue.map((x) => x.key)];
   return [...new Set(keys.filter(isMediaKey4).map(sourceOf4))];
 }
 
