@@ -19,6 +19,9 @@ import type { BagItem4 } from "../api4";
 /** 画面を開くアイコンの鍵（`site/public/game/ui/menu4/<鍵>.webp`） */
 export type Icon4 = "level" | "daily" | "bag" | "wear" | Hobby4 | "album" | "route" | "howto";
 
+/** 画面を開くアイコンの全部（島に降りたあとの先読み） */
+export const ICONS4: readonly Icon4[] = ["level", "daily", "bag", "wear", "travel", "cook", "gourmet", "photo", "pet", "album", "route", "howto"];
+
 /** 画面を開くアイコンの絵 */
 export const iconSrc4 = (k: Icon4): string => `/game/ui/menu4/${k}.webp`;
 

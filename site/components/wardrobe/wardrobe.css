@@ -29,7 +29,10 @@
   .wd-top > :not(.wd-stage),
   .wd > :not(.wd-top) { grid-column: 2; min-width: 0; }
   .wd-top > .u4-tabs { position: sticky; top: -4px; z-index: 1; padding: 4px 0; background: var(--u4-ground); }
-  .wd-top > .u4-tabs > .u4-tab { padding: 0 8px; }
+  .wd-top > .u4-tabs { gap: 4px; }
+  .wd-top > .u4-tabs > .u4-tab { flex: 1 1 auto; min-width: 0; padding: 0 5px; font-size: 13px; letter-spacing: -0.02em; }
+  .wd .u4-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wd .wd-looks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .wd-stage { gap: 8px; }
 }
 

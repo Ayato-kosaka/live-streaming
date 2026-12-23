@@ -30,7 +30,7 @@
 :where(.gi-play, .u4-panel, .u4-full) { word-break: auto-phrase; line-break: strict; text-wrap: pretty; overflow-wrap: anywhere; }
 
 /* 読めなかった絵（`net4.tsx`）。壊れた絵の四角を出さず、淡い丸い下地だけにする（つながったら取り直す） */
-img[data-off] { object-position: -9999px 0; border-radius: 14px; background: rgba(201, 138, 60, 0.16); }
+img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"); border-radius: 14px; background: rgba(201, 138, 60, 0.16); }
 
 /* 語の塊（`phrase4.tsx`）。塊の中では折らない */
 .u4-ph { white-space: nowrap; }

@@ -698,6 +698,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   /** いちばん大きく描くとき、ワールド1単位が画面の何画素になるか（絵を縮める上限。近景の倍率） */
   const pxMax = poster ? poster.res : sN() * 1.1 * res;
+  /** 絵を縮めるときの余裕。画面に描くときは `pxMax` がもう1割の余裕を持っているので、重ねない（重ねた分の画素は見えず、置き場だけが増えた） */
+  const SPARE = poster ? 1.1 : 1;
 
   /* ------------------------------------------------------------ 絵を読む */
 
@@ -800,7 +802,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (!img) return null;
       const base = small ? from!.f : 1;
       const kk = typeof k === "number" ? k : k(img.naturalHeight / base);
-      const got = texOf(img, Math.min(1, (kk * pxMax * 1.1) / base));
+      const got = texOf(img, Math.min(1, (kk * pxMax * SPARE) / base));
       owned.push(got.t);
       upload(got.t);
       tex.set(url, got.t);
@@ -5852,7 +5854,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       sharping--;
       if (!alive || !img || hiTex.get(url) !== null) return closeImg(img);
       const f0 = base ? base.f : 1;
-      const by = Math.min(1, (k * pxMax * 1.1) / f0);
+      const by = Math.min(1, (k * pxMax * SPARE) / f0);
       /* 縮めずに使う絵は、送って画素を閉じる（中くらいの写しでも開くと1枚 5〜15MB ある）。縮めた絵は、写したら閉じる */
       const got = by >= 0.8 ? { t: sendOnce(img), f: 1 } : texOf(img, by, false);
       if (by < 0.8) closeImg(img);

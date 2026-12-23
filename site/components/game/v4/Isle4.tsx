@@ -86,6 +86,7 @@ import { Sending4, beginSend4 } from "./ui/sending4";
 import { reach4, usePics4, useWarmPics4 } from "./ui/net4";
 import AlbumDoor4 from "./story/AlbumDoor4";
 import { dishPic4, foodPic4 } from "./pics";
+import { ICONS4, iconSrc4 } from "./screens/table4";
 import { faceOf } from "./story/Talk";
 import { NPCS, type Who } from "./story/script";
 import { realApi4, type Body4, type Hobby4, type Res4, type View4 } from "./api4";
@@ -279,7 +280,11 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       const ok = await reach4(href);
       wait();
       leaving.current = false;
-      if (!ok) return tellRef.current("電波が弱いようです。つながったら、もういちど押してね");
+      if (!ok) {
+        /* メニューから押した人にも、島の上の1行が見えるように、閉じてから言う */
+        up.current.setMenuOpen(false);
+        return tellRef.current("電波が弱いようです。つながったら、もういちど押してね");
+      }
       /* 端末の戻るで、表紙でなく、いまいた所へ帰る（`backStack.ts` の `markDoor`）。街の入口のほか（遊び方・名所の記事）は、
          いちばん近い遊び場の前 */
       const at = door ?? doorNear.current();
@@ -403,6 +408,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     () => [
       ...WHO4.map((w) => faceOf(w)?.src),
       ...["coin", "jewel"].map((x) => `/game/ui/${x}.webp`),
+      ...ICONS4.map(iconSrc4),
       ...MATERIALS.map((m) => foodPic4(m.id)),
       ...(cookOf4(viewRef.current ?? ({} as View4))?.recipes ?? []).map((r) => dishPic4(r.id)),
     ],

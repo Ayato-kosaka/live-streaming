@@ -15,7 +15,7 @@
  * | --- | --- | --- |
  * | title | 360×640 | 趣味5つの題（Lv10・「？」つき）が1行で、見出しの行からはみ出さない |
  * | star | 360×640 | ★5・99こ のマスで、星と個数が重ならない |
- * | wear | 740×360 | 着せ替えの品の1段目が、画面の内に見える |
+ * | wear | 740×360 | 着せ替えの品の1段目が画面の内に見え、マスが指で押せる大きさで、札の字が切れない |
  * | quiz | 740×360・360×640 | クイズの選択肢が、開いたときに3つ以上見える |
  */
 
@@ -110,7 +110,7 @@ function scenes(load) {
   out.push(["star", 360, 640, `<div class="u4-panel" style="position:static;padding:12px"><ul class="u4-grid">${Array.from({ length: 8 }, () => `<li>${html(h(ItemCell4, { art: PIC, name: "x", n: 99, star: 5, onClick: nop }))}</li>`).join("")}</ul></div>`]);
   /* 着せ替え: 見本の段と品の並びの骨組み（`WearPanel.tsx` の class のまま） */
   const cells = Array.from({ length: 9 }, () => `<li>${html(h(ItemCell4, { art: PIC, name: "x", n: 3, star: 3, onClick: nop }))}</li>`).join("");
-  out.push(["wear", 740, 360, `<div class="u4-full" style="position:static;height:360px;overflow:auto"><div style="height:64px"></div><div class="wd"><div class="wd-top"><div class="wd-stage"><div class="wd-big" style="height:240px"></div></div><label class="wd-size"><span>大きさ</span><input type="range"></label><div class="u4-tabs"><button class="u4-tab">見た目</button><button class="u4-tab">手に持つ</button><button class="u4-tab">ペット</button></div></div><ul class="u4-grid wd-grid">${cells}</ul></div></div>`]);
+  out.push(["wear", 740, 360, `<div class="u4-panel" style="position:static;width:560px;height:290px;margin:36px auto 0;padding:16px;overflow:hidden"><div style="height:52px"></div><div class="wd"><div class="wd-top"><div class="wd-stage"><div class="wd-big" style="height:220px"></div></div><div class="u4-tabs"><button class="u4-tab">姿</button><button class="u4-tab">手に持つもの</button><button class="u4-tab">いっしょに歩く子</button></div></div><ul class="u4-grid wd-grid">${cells}</ul></div></div>`]);
   const quiz = `<div class="u4-full pl4" style="position:static;overflow:auto"><div style="height:64px"></div><div class="pl4-main"><div class="ea4-play"><figure class="ea4-hero"><img src="${PIC}" alt=""><figcaption><b>スフラキ</b><small>ティラナの店</small></figcaption></figure><section class="ea4-q"><div class="ea4-q-top"><button class="ea4-hint-b">ヒント</button></div><p class="ea4-qt">この料理に使われているチーズは、どれでしょう</p><p class="ea4-qs">1つ選んでね</p><ul class="ea4-opts">${["カチカヴァル", "モッツァレラ", "フェタ", "ゴーダ", "リコッタ"].map((x) => `<li><button class="ea4-opt"><i class="ea4-box"></i>${x}</button></li>`).join("")}</ul></section></div></div></div>`;
   out.push(["quiz", 740, 360, quiz], ["quiz", 360, 640, quiz]);
   return out;
@@ -140,8 +140,14 @@ function measure(doc, leg, W, H) {
     return bad;
   }
   if (leg === "wear") {
-    const c = [...doc.querySelectorAll(".wd-grid .u4-cell")].filter((e) => rect(e).bottom <= H && rect(e).right <= W);
-    return c.length >= 3 ? [] : [`画面の内に見える品が ${c.length}`];
+    const c = [...doc.querySelectorAll(".wd-grid .u4-cell")].filter((e) => rect(e).bottom <= rect(doc.querySelector(".u4-panel")).bottom && rect(e).right <= W);
+    const tabs = doc.querySelector(".u4-tabs");
+    const last = [...tabs.children].at(-1);
+    return [
+      c.length >= 3 ? "" : `画面の内に見える品が ${c.length}`,
+      c.some((e) => rect(e).width < 56) ? "品のマスが小さすぎる" : "",
+      rect(last).right > rect(tabs).right + 1 || last.scrollWidth > last.clientWidth + 1 ? "札の字が切れる" : "",
+    ].filter(Boolean);
   }
   const o = [...doc.querySelectorAll(".ea4-opt")].filter((e) => rect(e).bottom <= H - (W < H ? 90 : 0));
   return o.length >= 3 ? [] : [`見える選択肢が ${o.length}`];
