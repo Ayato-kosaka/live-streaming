@@ -364,7 +364,7 @@ const MINI_NOTE: Record<"wait" | "down" | "none", readonly string[]> = {
 const WHY_AYATO: Record<"channel" | "character" | "down", readonly string[]> = {
   channel: ["いまは、あやとの姿です。", "YouTubeのチャンネルがつながると、", "あなたのキャラクターを読み込みます。"],
   character: ["いまは、あやとの姿です。", "あなたの絵が島に来ると、その姿で歩けます。"],
-  down: ["あなたのキャラクターを読めませんでした。", "いまは、あやとの姿です。"],
+  down: ["あなたのキャラクターを読めませんでした。"],
 };
 
 /** 姿の札: キャラクターの棚。1枚の人にも「いまの姿」として。キャラクターの居ない人は、あやとの姿と理由 */
@@ -379,7 +379,7 @@ function Looks({ shelf, s, target, onAgain }: { shelf: ShelfHook | null; s: MySh
     return (
       <>
         <OneLook src={charImg(target.id, 256)} />
-        {s.st === "down" ? <p className="wd-line">ほかの姿を読めませんでした。{again}</p> : null}
+        {s.st === "down" ? <p className="wd-line is-why"><span>ほかの姿を読めませんでした。</span>{again}</p> : null}
       </>
     );
   }
@@ -402,9 +402,9 @@ function Looks({ shelf, s, target, onAgain }: { shelf: ShelfHook | null; s: MySh
             {WHY_AYATO[why].map((t) => (
               <span key={t}>{t}</span>
             ))}
+            {why === "down" ? again : null}
           </p>
         ) : null}
-        {why === "down" ? <p className="wd-line is-why">{again}</p> : null}
       </>
     );
   }
