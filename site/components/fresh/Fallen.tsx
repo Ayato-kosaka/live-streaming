@@ -13,6 +13,7 @@
  */
 
 import { useEffect, useState, type CSSProperties } from "react";
+import { COVER_ART } from "@/components/game/cover.gen";
 import { checkStale, renew, reopen } from "@/lib/fresh";
 
 /** 続けて落ちたのを数える鍵と、続けてとみなす長さ */
@@ -30,6 +31,9 @@ function fallCount(): number {
     return 1;
   }
 }
+
+/** 表紙の止まった1枚（島の定義の束を連れてこないように、道はここで組む） */
+const posterSrc = (kind: "phone" | "wide") => `/game/poster/balkans-${kind}.webp?v=${COVER_ART.v}`;
 
 const INK = "#5b3a15";
 const box: CSSProperties = {
@@ -76,9 +80,9 @@ export default function Fallen({ title = "島を、うまく|ひらけません�
   return (
     <section role="alert" aria-busy={look || undefined} data-fallen={look ? "look" : "down"} style={box}>
       <picture aria-hidden="true">
-        <source media="(min-width: 431px)" srcSet="/game/poster/balkans-wide.webp" />
+        <source media="(min-width: 431px)" srcSet={posterSrc("wide")} />
         <img
-          src="/game/poster/balkans-phone.webp"
+          src={posterSrc("phone")}
           alt=""
           draggable={false}
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 58%" }}

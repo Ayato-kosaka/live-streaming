@@ -335,6 +335,8 @@ export type SceneOpts = {
     drop: readonly string[];
     /** 先に焼いた地面の板（`tools/sprites/groundbake.mjs`）。`tiles` は行ごとの在る無し（0 は海だけの板） */
     ground: { dir: string; print: string; tiles: readonly string[] };
+    /** 表紙の止まった1枚に、建った姿で写っている名所。はじめに描くときは工事から見せない（1枚と入れ替わって見える） */
+    shown?: readonly string[];
   };
 };
 
@@ -799,7 +801,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
      古い端末の上限（2048px）を越える */
   await cut(610);
   /** 先に焼いた地面（Ver.4 の島）。読めなかったら null にして、下でいままでどおり描く */
-  let baked = poster ? null : (opts.v4?.ground ?? null);
+  let baked = opts.v4?.ground ?? null;
   const bakedUrl = (name: string) => `${baked!.dir}/${name}.webp?v=${baked!.print}`;
   /**
    * 開いた地面を GPU へ送り、画素を閉じる（描く置き場が戻ったときは `groundBack` が読み直す）。キャンバスに描く段は、
@@ -820,7 +822,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   if (baked) {
     /* 島ぜんぶの1枚。引きの倍率で足りる小さいほうを選ぶ（スマホはいつも小さいほう） */
     const gl = (renderer as unknown as { gl?: WebGLRenderingContext }).gl;
-    const big = !!gl && spec.ground === "hi" && farLayout(farIn(def), vw(), vh()).s * res > 0.3 && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096;
+    const big = !!gl && spec.ground === "hi" && (poster ? poster.res : farLayout(farIn(def), vw(), vh()).s * res) > 0.3 && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096;
     if (big) farName = "far";
     const img = await openOnce(bakedUrl(farName));
     if (img) {
@@ -3784,7 +3786,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
       const art = plotArt(id, true, pl.site.h);
       /* 初めて見る人には、工事のあとに出す（見えたときに始める。`stepBuild`）。それまでは建つ前の姿のまま */
-      const fresh = !poster && !seenBuilt.has(id);
+      const fresh = !poster && !seenBuilt.has(id) && (viewReady || !opts.v4?.shown?.includes(id));
       if (fresh) {
         pl.anim = 0;
         const before = plotArt(id, false, pl.site.h);
