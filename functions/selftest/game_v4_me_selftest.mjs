@@ -236,7 +236,7 @@ add("ME-6 書類の道・id・入れ物の名前は、画面に返さない（`m
 const B = (rel, from, to) => ({[rel]: [[from, to]]});
 const breaks = {
   "me-nocard": {why: "キャラクターの書類の道を、取引に渡さない",
-    patches: B("game/v4/http4", "        act: parsed,\n        card,\n", "        act: parsed,\n"),
+    patches: B("game/v4/http4", "        card,\n", "        card: null,\n"),
     red: ["ME-1", "ME-2", "ME-4", "ME-5"]},
   "me-actcard": {why: "道を `me` のときだけ引く（操作の答えの card が消え、本番の着せ替えが札に写らない）",
     patches: B("game/v4/http4", "        cardOf4(deps, who, isMe),\n", "        isMe ? cardOf4(deps, who, isMe) : null,\n"),
