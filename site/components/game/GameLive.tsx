@@ -482,6 +482,14 @@ export default function GameLive({
   }, [busy]);
   const auth = useAuth();
   const ride = useRide({ busy, live, uid: auth.user === undefined ? undefined : (auth.user?.uid ?? null), token: auth.token });
+  /* 場面の「トップへ戻る」で戻ったら、場面が消えたところで、押した札へ目当てを戻す（表紙のままで `view` は動かない） */
+  const rideBack = useRef(false);
+  const riding = ride !== null;
+  useEffect(() => {
+    if (riding || !rideBack.current) return;
+    rideBack.current = false;
+    frame.current?.querySelector<HTMLElement>(".gi-walk")?.focus({ preventScroll: true });
+  }, [riding]);
 
   /*
    * 戻るで歩く画面の扉の段へ帰ってきた（扉からページへ出て、端末の戻るで戻った）なら、表紙を経ずに扉の前へ降りる
@@ -905,8 +913,7 @@ export default function GameLive({
           frame={frame}
           onBack={() => {
             setWant("far");
-            /* 表紙のまま（`view` は動いていない）なので、下が見えるようになったら、ここで押した札へ戻す */
-            requestAnimationFrame(() => requestAnimationFrame(() => frame.current?.querySelector<HTMLElement>(".gi-walk")?.focus({ preventScroll: true })));
+            rideBack.current = true;
           }}
         />
       )}
