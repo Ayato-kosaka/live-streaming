@@ -222,7 +222,7 @@ function CookTables() {
               <tr key={t}>
                 <th scope="row">Lv{t}</th>
                 <td>{signalsFor(COOK_K, t)}</td>
-                <td>{sec(dishMs(COOK_K, signalsFor(COOK_K, t)))}</td>
+                <td>{sec(dishMs(COOK_K, t))}</td>
               </tr>
             ))}
           </tbody>

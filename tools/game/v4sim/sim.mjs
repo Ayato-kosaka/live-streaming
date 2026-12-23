@@ -191,8 +191,8 @@ export function eatRestore(k, r, star) {
 /** そのレシピの合図の数（K-68。レシピが開く習熟度のレベルで増える） */
 export const signalsOf = (k, r) => v(k, "K-68").signalsByLevel[r.tier - 1];
 
-/** 1品が上がるまでの秒（K-68） */
-export const dishSec = (k, r) => v(k, "K-68").baseSec + v(k, "K-68").perSignalSec * signalsOf(k, r);
+/** 1品が上がるまでの秒（K-68。レシピが開く習熟度のレベルごと） */
+export const dishSec = (k, r) => v(k, "K-68").secByLevel[r.tier - 1];
 
 /** 合図の出る時刻（秒。1品を始めてから）: 1品の長さを合図の数 + 1 に等しく割った区切り。実装（functions/src/game/v4/cook.ts の signalTimes）も同じ */
 export const signalTimes = (k, r) => {

@@ -92,7 +92,7 @@ export const K4: Readonly<Record<string, K4Row>> = {
   "K-65": {"what":"時間短縮1回で進める量と、広告の1日の回数の上限","value":{"adMin":30,"jewelMin":15,"adPerDay":3},"how":"試算で確定","bal":["BAL-05"]},
   "K-66": {"what":"はじめの配りもの（最初のレシピ・その材料・コイン）","value":{"recipe":"raisin-walnut-bread","pick":9,"shake":0,"coins":300},"how":"試算で確定","bal":["BAL-34"]},
   "K-67": {"what":"切り替えで、開いた畑の区画を振り替える施設と段","value":{"to":"tripSlot","overflow":"stove","skipInitial":true,"notTo":"editSlot"},"how":"試算で確定","bal":["BAL-36"]},
-  "K-68": {"what":"クッキングの1品の秒と合図の数（レシピが開く習熟度のレベルごと）","value":{"baseSec":50,"perSignalSec":10,"signalsByLevel":[1,1,1,1,1,1]},"how":"試作で確定","range":"1品 60秒（baseSec 50）。上の端は運営の目安（1品目が 60秒以内・合図は1品に1回まで。オーナーの受入の指摘による）、下の端は試算（baseSec 45 で BAL-02 が落ちた。拾う採集の戻り K-09 の 9分のとき）","bal":["BAL-15","BAL-39","BAL-02"]},
+  "K-68": {"what":"クッキングの1品の秒と合図の数（レシピが開く習熟度のレベルごと）","value":{"secByLevel":[30,30,35,35,40,45],"signalsByLevel":[1,1,1,1,1,1]},"how":"試作で確定","range":"Lv1 は 30秒から。下の端は試算（29秒で BAL-26 が、27秒で BAL-39 が落ちた。6台に入れ終わる 18秒より前に、はじめの台の合図が出てしまう）、上の端は運営の目安（1品 60秒以内。オーナーの受入の指摘による）","bal":["BAL-15","BAL-39","BAL-02"]},
   "K-69": {"what":"合図が出ているあいだの秒（押せる猶予）と、習熟度での広がり","value":{"baseSec":3,"widenLv2":0.2,"widenLv10":0.5},"how":"試作で確定","range":"Lv1 で 2.5〜4秒。広がりは Lv2 で +20%・Lv10 で +50%（ハートピアの判定の広がりの数）","bal":["BAL-39","BAL-25"]},
   "K-70": {"what":"島のコンロの台数の段（並行して別々の料理を作れる数）","value":{"byTier":[1,2,4,6]},"how":"試算で確定","bal":["BAL-39","BAL-15","BAL-32","BAL-06"]},
   "K-71": {"what":"料理の星の出方（習熟度ごと）","value":{"starDist":[0.3,0.35,0.25,0.07,0.03],"highPerLevel":0.015},"how":"試算で確定","bal":["BAL-25","BAL-26","BAL-36"]},
@@ -108,5 +108,5 @@ export const K4: Readonly<Record<string, K4Row>> = {
   "K-81": {"what":"中身の物語（レシピの物語）の待つ手順の長さ（ほったらかしパンは VS-20 の8時間・2時間で、ここに入れない）","value":{"min":{"recipe:choco-cheesecake.10":10,"recipe:cheese-olive-focaccia.6":180,"recipe:tavce-gravce.5":480,"recipe:biryani.8":480,"recipe:chicken-couscous.8":10,"recipe:okonomiyaki.7":480}},"how":"試算で確定","by":"運営（決定の記録 0092 の実装。2026-12-16）","bal":[],"check":"実装の自己テスト（game_v4_items の IT-6）"},
   "K-82": {"what":"第8話から先のメインの話の、開く島民レベルと、終えたときの島民経験値・コイン","value":{"c8":{"level":6,"xp":100,"coins":200}},"how":"試算で確定","by":"運営（決定の記録 0107。2026-12-22）","bal":["BAL-42","BAL-31"]},
   "K-83": {"what":"はじめての旅の荷物が届くまでの時間（どの乗り物でも。2回目からは K-21）","value":{"min":3},"how":"試算で確定","by":"運営（決定の記録 0115。2026-12-22）","bal":[],"check":"実装の自己テスト（game_v4_travel の TR-1）"},
-  "K-84": {"what":"料理を覚えているあいだ（導入クエストの「料理を10回」まで）の1品の、合図が出るまでの秒と、2品目からの火の時間と、何品ごとに材料を何品ぶん渡すか。合図は消えず、こげない（覚え終えたら K-68・K-69）","value":{"signalSec":5,"againSec":30,"treatEvery":3,"treatDishes":2},"how":"試算で確定","by":"運営（決定の記録 0115。2026-12-23）","bal":[],"check":"実装の自己テスト（game_v4_cook の CK-4）"},
+  "K-84": {"what":"料理を覚えているあいだ（導入クエストの「料理を10回」まで）の1品の、合図が出るまでの秒と、2品目からの火の時間と、合図の猶予（K-69）の倍と、何品ごとに材料を何品ぶん渡すか。焦げた品の材料は返す（覚え終えたら K-68・K-69）","value":{"signalSec":5,"againSec":15,"graceTimes":2,"treatEvery":3,"treatDishes":2},"how":"試算で確定","by":"運営（決定の記録 0115。2026-12-23）","bal":[],"check":"実装の自己テスト（game_v4_cook の CK-4）"},
 };
