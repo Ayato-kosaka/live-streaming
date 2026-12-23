@@ -74,11 +74,11 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
   const [sel, setSel] = useState<string>(() => firstDish(view.story ?? null, recipes, opt));
   const cooked = (got: Cooked4) => {
     if (got.failed) notice({ text: `${dishName(got.dish)}は、こげてしまった`, art: dishPic4(got.dish) });
-    /* 覚えているあいだ、何品か作るごとに宿の人が材料をくれる（K-84） */
+    /* 覚えているあいだ、何品か作るごとに宿の人が材料をくれる（K-84）。何がいくつ増えたかは、持ち物の前後を比べる1か所
+       （`reply4.ts`）が言う。ここでも言うと、同じ知らせが足し合わさって2倍の数になった（R2） */
     if (got.treat) {
       const say = TREATS4[Math.max(0, Math.round(got.treat.n / 3) - 1) % TREATS4.length];
       notice({ text: say.text, art: gameSize(NPCS[say.who].art)?.src, ms: 4500 });
-      for (const [f, n] of Object.entries(got.treat.items)) notice({ text: `${foodName4(f, view.travel?.names?.foods)} +${n}`, art: foodPic4(f), ms: 4500 });
     }
   };
   const st = useStoves4(c, api.act, (why) => notice({ text: whyPlace4(why, "cook.step") }), cooked);

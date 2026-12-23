@@ -327,9 +327,14 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
   /* 画面の断りの1行と、読み手の字がそろっているか（画面の字が替わったら、読み手が気づけずにまた止まる） */
   for (const f of ["Eatery4.tsx", "Tower4.tsx"]) {
     const src = readFileSync(join(root, "site/components/game/v4/screens/place", f), "utf8");
-    ok(/`スタミナが足りません\$\{/.test(src) && /className="pl4-foot-line"/.test(src), `${f}: スタミナの断りを、下の1行（pl4-foot-line）に「スタミナが足りません」で出す`);
+    ok(/canPay[^\n]*\n?\s*[^\n]*<Tired4 view=|tired \? <Tired4 view=/.test(src), `${f}: スタミナで断るときに、スタミナが足りない人への帯（Tired4）を出す`);
   }
-  ok(reader.includes(".u4-full .pl4-foot-line") && reader.includes("/^スタミナが足りません/"), "読み手は、下の1行が「スタミナが足りません」で始まるかを見る");
+  const tired = readFileSync(join(root, "site/components/game/v4/screens/place/facility4.tsx"), "utf8").split("export function Tired4(")[1]?.split("\n}\n")[0] ?? "";
+  const line = /className="pl4-foot-line">\{`([^`]*)`\}/.exec(tired)?.[1] ?? "";
+  const seen = [4, 0].map((n) => line.replace(/\$\{[^}]*\}/, n ? String(n) : ""));
+  const reads = new RegExp(/\.test\(el\.textContent/.test(reader) ? /\/(\^スタミナ[^/]*)\//.exec(reader)?.[1] ?? "(?!)" : "(?!)");
+  ok(seen.join() === "スタミナが4足りません,スタミナが足りません" && seen.every((t) => reads.test(t)), `画面の断りの1行（${seen.join("・")}）を、読み手の式（${reads}）が読める`);
+  ok(reader.includes(".u4-full .pl4-foot-line") && !reads.test("スタミナがあと4"), "読み手は、下の1行だけを見て、足りないと言っていない字では休みに行かない");
   const restAt0 = tour.indexOf('if (pm.kind === "rest")');
   ok(restAt0 > pmAt && restAt0 < goldAt, "休みに行く手は、板の金のボタンを2回まで押して閉じる決まりより先に見る");
   const rest = tour.slice(tour.indexOf("async function restNearby("), tour.indexOf("async function advance("));

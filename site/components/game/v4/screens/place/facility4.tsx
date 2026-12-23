@@ -58,7 +58,7 @@ export type PlaceProps4 = {
 };
 
 /**
- * **スタミナが足りない人へ**（料理通り・展望の塔の下の帯）。あといくつかを言い、すぐ戻せるほう（持っている料理を食べる）と、休む場所への
+ * **スタミナが足りない人へ**（料理通り・展望の塔の下の帯）。いくつ足りないかを言い（「あと4」は、残りが4とも読める）、すぐ戻せるほう（持っている料理を食べる）と、休む場所への
  * 道を出す。前は「次の1つは 18:52」とだけ言い、1つ戻っても足りないうえ、どうすれば戻るかが出なかった
  * @param cost 1回に使う数
  */
@@ -67,7 +67,7 @@ export function Tired4({ view, cost, onRoute, onEat }: Pick<PlaceProps4, "view" 
   const dish = !!view.bag?.items.some((x) => x.tab === "dish" && x.n > 0);
   return (
     <>
-      <p className="pl4-foot-line">{n > 0 ? `スタミナがあと${n}` : "スタミナが足りません"}</p>
+      <p className="pl4-foot-line">{`スタミナが${n > 0 ? n : ""}足りません`}</p>
       <span className="pl4-tired">
         {dish && onEat ? (
           <button type="button" className="u4-btn" onClick={onEat}>

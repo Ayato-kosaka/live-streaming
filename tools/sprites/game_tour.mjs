@@ -2627,7 +2627,7 @@ export function quizPicks(opts, hint) {
  * - **塔の撮影**（`screens/place/Tower4.tsx`。手ぶれする枠をシャッターで撮るのが3回）: シャッターが押せるときに押す。
  *   撮った直後の押せないあいだは待つ（金のボタンが無いので、いままでの押しかたでは板を閉じていた）。撮れた写真のカードが出たら
  *   板を閉じる（「選ばなかった趣味を1回やる」は撮り終えた時点で進む）
- * - **スタミナが足りないと断られている店・塔**（席を選ぶ段・のぞく前に「スタミナが足りません」の1行が出て、入る・撮るが押せない。
+ * - **スタミナが足りないと断られている店・塔**（席を選ぶ段・のぞく前に「スタミナが（数）足りません」の1行が出て、入る・撮るのボタンが無い。
  *   V-D03-5）: 板を閉じ、そばの休む場所で休んでから戻る（`restNearby`。V-D03-4・V-D05-5「入店と撮影の場所から歩いてすぐ」）。
  *   押せないボタンの前で板を開け閉めし続け、長い回の第5話「選んだ趣味を1回やる」で止まった（2026-12-16、4881秒。スタミナ 8・入店 12）
  * @param {object | null} p 画面の様子（`lookPlace`）
@@ -2673,7 +2673,7 @@ async function lookPlay(page) {
  * - 料理通りの店（`.pl4[data-place="diner"]`）: 段（問い `ask`・答え合わせ `review`・全部答えた `finish`・食べ終えた `done`）、
  *   問いの字、ヒントの字（開いていれば）、ヒントのボタンが在るか、項目の字と選んでいるか
  * - 塔（`.pl4[data-place="tower"]`）: シャッターが押せるか（`on`・`off`。無ければ null）と、撮れた写真のカードが出ているか
- * - どちらも `tired`: 下の1行（`.pl4-foot-line`）が「スタミナが足りません」で始まるか（入る・撮るがスタミナで断られている。V-D03-5）
+ * - どちらも `tired`: 下の1行（`.pl4-foot-line`。`facility4.tsx` の `Tired4`）が「スタミナが（数）足りません」で始まるか（入る・撮るがスタミナで断られている。V-D03-5）
  * @param {import("playwright-core").Page} page 画面
  * @return {Promise<object | null>} 様子
  */
@@ -2682,7 +2682,7 @@ async function lookPlace(page) {
     .evaluate(() => {
       const vis = (el) => !!el && el.getClientRects().length > 0;
       const place = document.querySelector(".u4-full .pl4[data-place]")?.getAttribute("data-place") ?? null;
-      const tired = [...document.querySelectorAll(".u4-full .pl4-foot-line")].some((el) => vis(el) && /^スタミナが足りません/.test(el.textContent.trim()));
+      const tired = [...document.querySelectorAll(".u4-full .pl4-foot-line")].some((el) => vis(el) && /^スタミナが\d*足りません/.test(el.textContent.trim()));
       if (place === "tower") {
         const b = document.querySelector(".u4-full .tw4-shutter");
         return { place, tired, done: !!document.querySelector(".u4-full .tw4-done"), shutter: vis(b) ? (b.disabled ? "off" : "on") : null };

@@ -13,6 +13,8 @@
  *  3. why    口（`functions/src/game/v4/`）の断りの理由が、どれも画面の字の表に在る（在庫の無い字は「うまくいきませんでした」になる）
  *  4. act    同じ理由の言い分け: コンロ・撮影・飲食店の「終わっている」と、食べるときの「いっぱい」が、別の字
  *  5. wait   物語の待つ手順の断りが、待つものの名前から作られる（漬けている間に「生地」と言わない）
+ *  6. fold   報酬の1行（「コイン +25・島民経験値 +40」）が、言葉のとちゅうで折れない塊に分かれる
+ *  7. once   増えた品の「+n」を、持ち物の前後を比べる1か所のほかが言わない（2か所が言うと、足し合わさって2倍になる。R2）
  *
  * 0=通った / 1=落ちた / 2=確かめられなかった
  */
@@ -20,6 +22,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
+import { world } from "../../tools/game/sound/load.mjs";
 import { fileURLToPath } from "node:url";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -46,6 +49,7 @@ const FILES = {
   kitchen: "screens/place/Kitchen4.tsx",
   aim: "story/aim.ts",
   script: "story/script.ts",
+  phrase: "ui/phrase4.tsx",
 };
 const SRC = Object.fromEntries(Object.entries(FILES).map(([k, p]) => [k, readFileSync(join(V4, p), "utf8")]));
 
@@ -164,6 +168,18 @@ const LEGS = {
     need(!/生地/.test(m.waitingLine(undefined)), "名前の無い待ちを、生地と言う");
     need(s.aim.includes('waitingLine(scriptOf(st.step, "wait")?.label)'), "whyLine が、待つものの名前を渡していない");
   },
+  async fold(s) {
+    const file = join(V4, "ui", "phrase4.tsx");
+    const m = world({ globals: { window: {}, document: {}, Intl, process }, stub: { react: {}, "react/jsx-runtime": {} }, edit: (f, src) => (f === file ? s.phrase : src) })(file);
+    for (const [t, want] of [["デイリー依頼 達成　コイン +25・島民経験値 +40", ["デイリー依頼", "島民経験値 +40"]], ["第8話のお礼　コイン +200・島民経験値 +100", ["第8話の", "島民経験値 +100"]]]) {
+      const ps = [...m.phrases4(t)];
+      need(ps.join("") === t && want.every((w) => ps.includes(w)) && ps.every((p) => [...p].length <= 13), `「${t}」の塊: ${ps.join("｜")}`);
+    }
+  },
+  async once(s) {
+    const own = /notice\(\{ text: `[^`]*\+\$\{/;
+    for (const k of ["kitchen", "tower", "eatery", "pet"]) need(!own.test(s[k]), `${FILES[k]} が、増えた数を自分でも言う`);
+  },
 };
 
 const BREAKS = {
@@ -173,6 +189,8 @@ const BREAKS = {
   nowhy: ["口の理由の字を1つ落とす", "why", "reply", '  jewels: "ジュエルが足りません。",\n', ""],
   stovefall: ["終わった1回を、施設の共通の字でコンロと言う（直す前）", "act", "place", 'const WHY_PLACE: Record<string, string> = {', 'const WHY_PLACE: Record<string, string> = {\n  "no-play": "そのコンロは空いています。",'],
   dough: ["待つ手順の断りを、いつも同じ字にする（直す前）", "wait", "aim", "const line = waitingLine(scriptOf(st.step, \"wait\")?.label);", 'const line = STORY_WHY["not-yet"];'],
+  longfold: ["「・」でつないだ2つを、1つの語にする（直す前）", "fold", "phrase", "[^\\s、。・]{1,6}", "[^\\s、。]{1,6}"],
+  twice: ["台所でも、もらった材料の数を言う（直す前）", "once", "kitchen", "      notice({ text: say.text,", "      notice({ text: `${say.who} +${1}` });\n      notice({ text: say.text,"],
 };
 async function run(s) {
   const red = [];
