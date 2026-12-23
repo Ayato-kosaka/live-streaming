@@ -115,14 +115,16 @@
     --route-safe-left: calc(132px + env(safe-area-inset-left, 0px));
   }
 }
+/* ボタンの字の塊（`.u4-ph`）は行の中に流す（`.play-act span` の箱の決まりを受けない） */
+.play-act > span span { display: inline; overflow: visible; }
 /* 決めるボタンの長い名前（「ネクストレベルニキと話す」）を、名前の途中で折らずに2行に収める */
 @media (max-width: 639.98px) { .p4 .play-act { padding: 0 14px; } }
 @media (max-width: 379px) { .p4 .play-act { padding: 0 10px; font-size: 15px; } }
 /* 住人と話しているあいだは HUD も隠す（枠の決まりと同じ） */
 .gi-frame[data-talk] .h4 { visibility: hidden; }
 
-/* 物語の板（思い出・手順の板。`Layer4.tsx` の `.st4-isle`）が開いているあいだ、板の角に掛かる望遠鏡を引っこめる */
-body:has(.st4-isle:not(.is-talk)) .gi-frame .gi-zoom { visibility: hidden; }
+/* 物語の板（思い出・手順の板。`Layer4.tsx` の `.st4-isle`）が開いているあいだ、板の角に掛かる望遠鏡と「島をながめる」を引っこめる */
+body:has(.st4-isle:not(.is-talk)) .gi-frame :is(.gi-zoom, .gi-look) { visibility: hidden; }
 /* 布を外した名所のカード（`Isle4.tsx` の `landmark.unveil` のあと）。1つだけなので、行の小さい絵でなく、名所を大きく見せて下に名前を置く */
 .u4-gain li:has(.p4-unveil) { flex-direction: column; gap: 6px; padding: 14px 12px; text-align: center; }
 .u4-gain li:has(.p4-unveil) img { width: 190px; height: 190px; animation: p4-unveil 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) both; }

@@ -83,6 +83,11 @@ import { makeOrder4 } from "./order4";
 import { restNext4 } from "./rest4";
 import { usePress4 } from "./ui/press4";
 import { Sending4, beginSend4 } from "./ui/sending4";
+import { reach4, usePics4, useWarmPics4 } from "./ui/net4";
+import AlbumDoor4 from "./story/AlbumDoor4";
+import { dishPic4, foodPic4 } from "./pics";
+import { faceOf } from "./story/Talk";
+import { NPCS, type Who } from "./story/script";
 import { realApi4, type Body4, type Hobby4, type Res4, type View4 } from "./api4";
 import { COVER_ART } from "../cover.gen";
 import { COVER_ISLE, DROP4, GROUND4, court4, shape4 } from "./shape4";
@@ -183,8 +188,6 @@ const TITLE: Partial<Record<Board4, string>> = {
   pet: "ペット",
 };
 
-/** アルバム（一歩ごとの思い出の中身を抱えるので、開いたときに別の束で読む。VS-4-1） */
-const Album4 = dynamic(() => import("./story/Album4"), { ssr: false });
 
 /** 自分で見出しと枠を持つ画面（`screens/`。全画面と世界を残す板。施設の画面は `screens/place/`） */
 const SCREENS4: ReadonlySet<Board4> = new Set<Board4>(["level", "daily", "bag", "route", "wear", "store", "market", "cook", "recipe", "travel", "gourmet", "photo", "pet", "album"]);
@@ -192,6 +195,8 @@ const SCREENS4: ReadonlySet<Board4> = new Set<Board4>(["level", "daily", "bag", 
 const WORLD4: ReadonlySet<string> = new Set<string>(WORLD_BOARDS4);
 
 /** 食材の名前（決まりの表に無い都市の素材は、口の `travel.names`） */
+/** 物語で話す人（顔の絵の先読み） */
+const WHO4 = Object.keys(NPCS) as Who[];
 const foodLabel = (id: string, more?: Record<string, string>) => MATERIALS.find((m) => m.id === id)?.name ?? more?.[id] ?? id;
 
 /** 場所の ID → 描き手の遊び場の鍵（行き方の行き先） */
@@ -263,9 +268,18 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const geo = useMemo(() => makeGeo(def), [def]);
   const auth = useAuth();
   const router = useRouter();
-  /* 別の面へ出ていく。移り先が出るまで島の絵を描き直さない（いまの版の島と同じ。`../hold.ts`） */
+  /* 別の面へ出ていく。移り先が出るまで島の絵を描き直さない（いまの版の島と同じ。`../hold.ts`）。電波が切れていたら、島に残って
+     1行で言う（移ると、ブラウザの誤りの画面になって島に戻れない。記録 #425） */
+  const leaving = useRef(false);
   const leave = useCallback(
-    (href: string, door?: string) => {
+    async (href: string, door?: string) => {
+      if (leaving.current) return;
+      leaving.current = true;
+      const wait = beginSend4();
+      const ok = await reach4(href);
+      wait();
+      leaving.current = false;
+      if (!ok) return tellRef.current("電波が弱いようです。つながったら、もういちど押してね");
       /* 端末の戻るで、表紙でなく、いまいた所へ帰る（`backStack.ts` の `markDoor`）。街の入口のほか（遊び方・名所の記事）は、
          いちばん近い遊び場の前 */
       const at = door ?? doorNear.current();
@@ -275,7 +289,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     },
     [router],
   );
+  const tellRef = useRef<(text: string) => void>(() => {});
   useEffect(() => releasePaint, []);
+  usePics4();
   /** いまいる所にいちばん近い遊び場の鍵（採集の点は、戻るころには消えているので数えない） */
   const doorNear = useRef<() => string | null>(() => null);
   const scene = useRef<Scene | null>(null);
@@ -365,6 +381,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   }, []);
   /** 島の画面の知らせ（案内鳥の顔を付けない） */
   const tell = useCallback((text: string) => say(text, ""), [say]);
+  tellRef.current = tell;
 
   /* くらしの答えを映すのは、ここの2つだけ（古い答えで上書きしない。`order4.ts`） */
   const [order] = useState(makeOrder4);
@@ -381,6 +398,16 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     const r = await readMe();
     setWhy(r.ok ? null : r.why);
   }, [readMe, signedIn]);
+  /* よく使う小さい絵は、降りたあとの手の空いた時間に読んでおく（電波の切れた所でも、板の絵が欠けない） */
+  useWarmPics4(
+    () => [
+      ...WHO4.map((w) => faceOf(w)?.src),
+      ...["coin", "jewel"].map((x) => `/game/ui/${x}.webp`),
+      ...MATERIALS.map((m) => foodPic4(m.id)),
+      ...(cookOf4(viewRef.current ?? ({} as View4))?.recipes ?? []).map((r) => dishPic4(r.id)),
+    ],
+    ready && mode === "near",
+  );
   const reloadRef = useRef(reload);
   reloadRef.current = reload;
   /** 操作を1つ送り、答えを映す。`prev` は映す直前のくらし（返事で増えた数を比べる。並んで送った操作の分を二重に数えない） */
@@ -1540,7 +1567,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "album":
         return (
           <Guard name="アルバム" reset={v}>
-            <Album4 view={v} onClose={closeSheet} />
+            <AlbumDoor4 view={v} onClose={closeSheet} />
           </Guard>
         );
       case "route":

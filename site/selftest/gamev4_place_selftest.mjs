@@ -55,7 +55,7 @@ const BREAKS = [
   ["inner", "words", "place/Station4.tsx", "荷物が届いたら、次の旅に出られます", "旅枠があいたら、次の旅に出られます"],
   ["eat", "kitchen", "place/Kitchen4.tsx", 'notice({ text: whyPlace4("no-material") });', 'notice({ text: whyPlace4("no-material") }); void act({ type: "dish.eat", key: "d:x" });'],
   ["mediaonly", "sell", "place/Store4.tsx", "sellRows4(view as View4 & SellIn4)", "sellRows4({ shop } as View4 & SellIn4)"],
-  ["nopics", "pics", "place/MarketPlace4.tsx", "pics: m.pics", "pics: undefined"],
+  ["nopics", "pics", "place/MarketPlace4.tsx", "pics: m?.pics", "pics: undefined"],
 ];
 const LEGS = ["wire", "words", "kitchen", "sell", "pics"];
 
@@ -151,7 +151,7 @@ function check(src) {
   out.pics = (() => {
     const s = bare(src["place/MarketPlace4.tsx"] ?? "");
     const look = bare(src["place/look4.ts"] ?? "");
-    if (!/pics: m\.pics/.test(s)) return "市場が口の素材の絵（pics）を使わない";
+    if (!/pics: m\?\.pics/.test(s)) return "市場が口の素材の絵（pics）を使わない";
     if (!/more\?\.pics\?\.\[key\]/.test(look)) return "品の絵の引き方が、口の素材の絵を見ない";
     return true;
   })();

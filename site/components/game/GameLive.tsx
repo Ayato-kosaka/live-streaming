@@ -42,6 +42,7 @@ import { doorBack, holdBack, replaceUrl, rootBack } from "./backStack";
 import { pausedFor } from "./pause";
 import { holdFrames } from "./hold";
 import { mayPrebuild, resumeWalk } from "./begin";
+import { takeEarlyWalk } from "./early";
 import { checkStale, renew } from "@/lib/fresh";
 import Fallen from "@/components/fresh/Fallen";
 import Guard from "./v4/Guard";
@@ -522,6 +523,11 @@ export default function GameLive({
     focusNext.current = "surface";
     setWant("near");
   }, [open]);
+
+  /* 束が届く前に押されていたら、いま押されたのと同じに島へ降りる（`early.ts`） */
+  useEffect(() => {
+    if (takeEarlyWalk() && !paused()) walkBtn.current?.click();
+  }, [paused]);
 
   /*
    * 表紙を見ているあいだ、手の空いた時間に、歩く画面の束（描き手と板）と最初の一画面ぶんの絵を先読みする（`warm.ts`）。

@@ -21,7 +21,7 @@
  * - 色は `ui/ui4.css` の役割の5色だけ。押せるものの厚みは1種類（`.u4-btn`）
  */
 
-import { useCallback, useEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Coin } from "../../../ui";
 import { Help4 } from "../../Help4";
 import { BOUGHT_WORD } from "../../story/bought";
@@ -29,7 +29,7 @@ import type { NeedRows } from "../../story/hint";
 import { foodPic4 } from "../../pics";
 import type { Help4Id } from "../../help4";
 import type { Body4, Res4, View4 } from "../../api4";
-import { FullScreen4 } from "../../ui/panel";
+import { FullScreen4, Tabs4 } from "../../ui/panel";
 import type { Notice4 } from "../../ui/notice";
 import { brName4, nameEm4 } from "../../ui/ItemCell4";
 import { LockMark4 } from "../../ui/state";
@@ -125,6 +125,7 @@ function showCell4(e: MouseEvent<HTMLElement>): void {
  * @param help 見出しの右の「？」
  * @param coins 見出しの右に出すコイン（買い物の施設だけ）
  * @param main 一番の操作（画面の下に1つ）
+ * @param top 替わったら先頭まで送り戻す印（問い → 結果、出発の前 → 後。前の位置のままだと、題や荷物の行が画面の外だった）
  *
  * 人がマスを押したときだけ、その品が下の帯に隠れない所まで送る（`showCell4`）
  */
@@ -135,6 +136,7 @@ export function PlaceScreen4({
   coins,
   main,
   hero = true,
+  top,
   onBack,
   children,
 }: {
@@ -145,10 +147,18 @@ export function PlaceScreen4({
   main?: ReactNode;
   /** 上の施設のイラスト。画面の側が施設の絵を自分の場面に描くときだけ false（ペットの家の「うちの子」） */
   hero?: boolean;
+  top?: string | null;
   onBack: () => void;
   children: ReactNode;
 }) {
   const art = placeArt4(place);
+  const box = useRef<HTMLDivElement>(null);
+  const was = useRef(top);
+  useEffect(() => {
+    if (was.current === top) return;
+    was.current = top;
+    box.current?.closest(".u4-body")?.scrollTo({ top: 0 });
+  }, [top]);
   const head = (
     <>
       {typeof coins === "number" ? (
@@ -161,7 +171,7 @@ export function PlaceScreen4({
   );
   return (
     <FullScreen4 title={title} onBack={onBack} help={head} id={`place-${place}`} wide={hero}>
-      <div className="pl4" data-place={place} onClick={showCell4}>
+      <div className="pl4" ref={box} data-place={place} onClick={showCell4}>
         {hero ? (
           <div className="pl4-hero" aria-hidden="true">
             {art ? <img src={art} alt="" draggable={false} /> : null}
@@ -172,6 +182,34 @@ export function PlaceScreen4({
       {main ? <div className="pl4-foot">{main}</div> : null}
     </FullScreen4>
   );
+}
+
+/** 売る品の種類（持ち物の札と同じ言葉と並び） */
+type Kind4 = "all" | "food" | "dish" | "media" | "rare";
+const KINDS4: readonly { id: Kind4; label: string }[] = [
+  { id: "all", label: "すべて" },
+  { id: "food", label: "食材" },
+  { id: "dish", label: "料理" },
+  { id: "media", label: "素材" },
+  { id: "rare", label: "珍品" },
+];
+const kindOf4 = (key: string): Kind4 => (key.startsWith("m:") ? "food" : key.startsWith("d:") ? "dish" : key.startsWith("r:") ? "rare" : "media");
+
+/**
+ * 売る品を種類で絞る札（売店の「売る」・市場の「売りに出す」）。品が3段に収まるか、種類が1つだけなら札を出さない。
+ * @param rows 品
+ * @param key 品の鍵の引き方
+ * @return 絞った品と、札
+ */
+export function useKinds4<T>(rows: readonly T[], key: (x: T) => string): { shown: readonly T[]; tabs: ReactNode } {
+  const [kind, setKind] = useState<Kind4>("all");
+  const has = new Set(rows.map((x) => kindOf4(key(x))));
+  const on = rows.length > 12 && has.size > 1;
+  const now = on && has.has(kind) ? kind : "all";
+  return {
+    shown: now === "all" ? rows : rows.filter((x) => kindOf4(key(x)) === now),
+    tabs: on ? <Tabs4 tabs={KINDS4.filter((k) => k.id === "all" || has.has(k.id))} value={now} onChange={setKind} label="品の種類" /> : null,
+  };
 }
 
 /**

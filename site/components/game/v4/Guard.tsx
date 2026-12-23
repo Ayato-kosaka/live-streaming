@@ -16,7 +16,7 @@
  * 投げた板だけが替わること）。
  */
 
-import { Component, type ErrorInfo, type ReactNode } from "react";
+import { Component, useState, type ErrorInfo, type ReactNode } from "react";
 
 type Props = {
   /** 板の名前（開けなかったときの1枚に出す） */
@@ -45,12 +45,13 @@ const pill = { minHeight: 52, padding: "0 20px", borderRadius: 999, border: "2.5
  * 開き直す道を置く。島の CSS に頼らない
  */
 function Shut({ name }: { name: string }) {
+  const [weak, setWeak] = useState(false);
   return (
     <div role="alertdialog" aria-label={name} data-shut={name} style={{ position: "fixed", inset: 0, zIndex: 8000, display: "grid", placeItems: "center", padding: 20, background: "rgba(24, 58, 74, .55)", color: "#5b3a15" }}>
       <div style={{ ...paper, position: "relative", width: "min(100%, 360px)", padding: "34px 20px 22px", textAlign: "center" }}>
         <img src="/tip/bird-receive.webp" alt="" width={92} height={94} draggable={false} style={{ position: "absolute", left: "50%", top: -72, marginLeft: -46 }} />
         <p style={{ margin: "4px 0 18px", fontSize: 17, fontWeight: 900, lineHeight: 1.7 }}>
-          {name}を、いま開けませんでした。
+          {weak ? "電波が弱いようです。つながったら、もういちど押してね。" : `${name}を、いま開けませんでした。`}
         </p>
         <div style={{ display: "grid", gap: 12 }}>
           <button type="button" style={{ ...pill, background: "#ffd34d", boxShadow: "0 4px 0 #c98a1d" }} onClick={() => window.history.back()}>
@@ -62,7 +63,11 @@ function Shut({ name }: { name: string }) {
             onClick={() => {
               const u = new URL(window.location.href);
               u.searchParams.set("walk", "1");
-              window.location.replace(u.toString());
+              /* 電波が切れているまま読み直すと、ブラウザの誤りの画面になって島ごと失う。届くと分かってから読み直す */
+              fetch(u.toString(), { method: "HEAD", cache: "no-store" }).then(
+                () => window.location.replace(u.toString()),
+                () => setWeak(true),
+              );
             }}
           >
             ひらきなおす

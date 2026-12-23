@@ -476,8 +476,10 @@ export default function HobbyBook4({
     );
   }
 
-  const got = part.items.filter((x) => x.key);
-  const dark = splitDark4(part.items.filter((x) => !x.key), known4(h, v, new Set(got.map((x) => x.key!))), h);
+  const got = part.items.filter((x) => x.key && x.at !== null);
+  /* 持っているレシピで、まだ作っていない料理（「作った料理」の中に、作ったものと同じ姿で並んでいた。レビュー 2026-12-23） */
+  const mine = part.items.filter((x) => x.key && x.at === null);
+  const dark = splitDark4(part.items.filter((x) => !x.key), known4(h, v, new Set([...got, ...mine].map((x) => x.key!))), h);
   const hows = new Set(dark.known.map(howLine4));
   return (
     <div className="hb5-book" ref={ref}>
@@ -488,6 +490,18 @@ export default function HobbyBook4({
             <Cell key={x.key} h={h} it={x} onPick={(it) => show(it, null)} />
           ))}
         </ul>
+      ) : null}
+      {mine.length ? (
+        <>
+          <h3 className="hb5-h is-dark">
+            まだ作っていない<small>宿の台所で作れる</small>
+          </h3>
+          <ul className="u4-grid hb5-grid">
+            {mine.map((x) => (
+              <Cell key={x.key} h={h} it={x} onPick={(it) => show(it, null)} />
+            ))}
+          </ul>
+        </>
       ) : null}
       {dark.known.length || dark.rest.length ? (
         <h3 className="hb5-h is-dark">

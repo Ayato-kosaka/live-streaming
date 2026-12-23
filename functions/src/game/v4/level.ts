@@ -575,3 +575,19 @@ export function advanceIntro(s: Life4, now: number): IntroGain {
   }
   return {steps, gain};
 }
+
+/**
+ * **覚えているあいだに、もう作った品の数**（導入クエストの「料理を10回」を終えるまで。`intro`。K-84・V-C03-14）。
+ * 前は1品目だけで、2品目からいきなり3秒の合図になり、よそ見のうちにこげて材料集めに戻った（レビュー 2026-12-23）。
+ * @param {Life4} s 書類
+ * @return {number | null} 作った数。覚え終えていれば null
+ */
+export function learnCook4(s: Life4): number | null {
+  const st = introSteps().find((x) => {
+    const c = condOf(x.ev);
+    return c.kind === "count" && c.hobby === "cook";
+  });
+  if (!st || introDone(s, st)) return null;
+  const {n, need} = stepProgress(s, st);
+  return n < need ? n : null;
+}

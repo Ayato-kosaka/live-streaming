@@ -12,6 +12,7 @@
  * | 0.4秒 | 押したボタンの字が「送っています…」になる（狭いボタンは点3つ） |
  * | 2秒 | 画面の上に「つながりを待っています…」 |
  * | 5秒 | 同じ所の字が「電波が弱いようです…」になる |
+ * | 端末が切れていると言う | 何も送っていなくても、同じ所に「電波が切れています」（つながるまで） |
  *
  * 口を呼ぶ側（`Isle4.tsx` の `send` と板の口）が `beginSend4` を1回呼び、答えが来たら返した関数で終える。押したボタンは、
  * 窓で聞いた最後の押下から見つけるので、施設の画面ごとに書き足すものは無い。画面が自分から送るもの（物語の一言・休む・
@@ -20,6 +21,7 @@
 
 import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { useOffline4 } from "./net4";
 import "./sending4.css";
 
 /** ボタンの字が替わるまで・「つながりを待っています」まで・「電波が弱い」まで（ミリ秒） */
@@ -105,6 +107,7 @@ export function Sending4({ at }: { at: "isle" | "full" | "over" }) {
     () => line,
     () => "" as Line,
   );
+  const off = useOffline4();
   if (typeof document === "undefined") return null;
   return createPortal(
     <div className="sd4" data-at={at} role="status" aria-live="polite">
@@ -113,6 +116,8 @@ export function Sending4({ at }: { at: "isle" | "full" | "over" }) {
           <i aria-hidden="true" />
           {now === "weak" ? "電波が弱いようです…" : "つながりを待っています…"}
         </p>
+      ) : off ? (
+        <p data-off="">電波が切れています</p>
       ) : null}
     </div>,
     document.body,

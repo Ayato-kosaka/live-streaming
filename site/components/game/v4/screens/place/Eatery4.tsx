@@ -140,7 +140,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
   /** 準備中の席に出す店の絵（入った通りの店） */
   const art = eateryArt(street ?? streets[0]?.id ?? null);
   const head = (body: ReactNode, main?: ReactNode) => (
-    <PlaceScreen4 place="diner" title={title} help="gourmet" onBack={onBack} main={main}>
+    <PlaceScreen4 top={`${phase}:${phase === "ask" ? next?.i : review}`} place="diner" title={title} help="gourmet" onBack={onBack} main={main}>
       {body}
     </PlaceScreen4>
   );
@@ -191,7 +191,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
       const d = view.shelf?.gourmetBought?.find((x) => x.id === b.id);
       return d ? [{ ...b, art: mediaPic4(d.photo), name: d.name, hint: d.street ? `受け取ると、${d.street}で食べられるよ` : null }] : [];
     });
-    const word = (d: OwnDish4) => (d.seat !== null ? "空きあり" : d.backAt ? `${clock4(d.backAt)}に空く` : "ほかの料理の番");
+    const word = (d: OwnDish4) => (d.seat !== null ? "空きあり" : d.backAt ? `${clock4(d.backAt)}に空く` : "いまは出ていない");
     const toSeat = (d: OwnDish4) => {
       if (d.seat !== null) setPick({ street: d.street, seat: d.seat, dish: d.id });
       document.getElementById(`ea4-${d.street}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -351,7 +351,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
   const word = step ? (step.right.every((i) => step.picked.includes(i)) && step.picked.every((i) => step.right.includes(i)) ? "ぜんぶ正解！" : step.pts > 0 ? "おしい！" : "ざんねん…") : null;
 
   return head(
-    <>
+    <div className="ea4-play">
       <figure className="ea4-hero">
         <img src={play.dish.photo} alt={play.dish.name} draggable={false} />
         <figcaption>
@@ -416,7 +416,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
       ) : phase === "finish" ? (
         <p className="pl4-empty">ぜんぶの問題に答えたよ。</p>
       ) : null}
-    </>,
+    </div>,
     phase === "ask" ? (
       <button type="button" className="u4-btn" disabled={busy} onClick={() => void answer()}>
         こたえる

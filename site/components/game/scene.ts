@@ -3802,7 +3802,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (!inView) return false;
     const fx = fixtureAt(at.x, at.y);
     const top = fx?.top ?? markY.get(at.id) ?? at.y - ROUTE_MARK_UP;
-    routeMark.position.set(fx?.g.x ?? at.x, top + Math.sin(t * 4) * 5);
+    const mx = fx?.g.x ?? at.x;
+    /* 主人公がその真下に立ったら、印を頭の上まで上げる（髪に重なっていた） */
+    const head = me.y - ROUTE_HEAD;
+    const over = Math.abs(mx - me.x) < 34 && top > head && top < me.y;
+    routeMark.position.set(mx, (over ? head : top) + Math.sin(t * 4) * 5);
     routeMark.scale.set(1 / lastS);
     routeMark.visible = true;
     return true;
@@ -3810,6 +3814,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** 矢印の半径（画面の px）と、人の足元から顔のまん中までの高さ（単位）。矢印が顔に重ならないようにずらすのに使う */
   const ROUTE_CLEAR = 24;
   const ROUTE_FACE = 46;
+  /** 足元から頭のてっぺんの上（印の下の角が髪に掛からない高さ）まで */
+  const ROUTE_HEAD = 96;
   function drawRoute(t: number, v: View) {
     if (!route || mode !== "near" || tr || show) {
       routeDots.visible = false;
@@ -3881,12 +3887,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     /* 話す相手の顔に重なるときは、枠のふちに沿ってずらす（スマホの乗り場で、相手の髪に矢印が乗った。レビュー 2026-12-22） */
     const onSide = Math.abs(dx) * k > hw - 1;
     const r = ROUTE_CLEAR / lastS;
-    for (const f of folk) {
+    for (const f of [me, ...folk]) {
       const gx = routeArrow.x - f.x;
       const gy = routeArrow.y - (f.y - ROUTE_FACE);
       const nx = r + 20;
       const ny = r + 26;
-      if (!f.box.visible || Math.abs(gx) >= nx || Math.abs(gy) >= ny) continue;
+      if ((f !== me && !(f as (typeof folk)[number]).box.visible) || Math.abs(gx) >= nx || Math.abs(gy) >= ny) continue;
       if (onSide) routeArrow.y = clamp(routeArrow.y + (gy < 0 ? -ny : ny) - gy, cy - hh, cy + hh);
       else routeArrow.x = clamp(routeArrow.x + (gx < 0 ? -nx : nx) - gx, cx - hw, cx + hw);
     }
@@ -3953,7 +3959,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const n = Math.max(1, Math.round(o.w / o.h / (t.width / t.height)));
     const each = (o.w * 1.04) / n;
     for (let i = 0; i < n; i++) {
-      const s = new Sprite(new Texture({ source: t.source, frame: t.frame.clone() }));
+      const s = new Sprite(new Texture({ source: t.source, frame: t.frame.clone(), dynamic: true }));
       s.anchor.set(0.5, 1);
       s.width = each * 1.06;
       s.height = o.h * 1.03;
@@ -3976,6 +3982,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     s.texture.frame.y = full.frame.y + c;
     s.texture.frame.height = full.frame.height - c;
     s.texture.updateUvs();
+    /* 絵の大きさも測り直させる（切り口だけ替えると、残りの絵が元の高さに引き伸ばされる） */
+    s.texture.update();
   }
   function showBuilt(pl: PlotV, art: Art, t: Texture) {
     undress(pl);

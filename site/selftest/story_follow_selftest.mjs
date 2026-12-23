@@ -104,7 +104,7 @@ const CONTROLS = [
   ["press-band", "press", "Layer4.tsx", 'if (plain && bandSt && startsHere(bandSt)) return begin({ kind: "step", st: bandSt });', ""],
   ["press-row", "press", "Layer4.tsx", 'if (st && startsHere(st)) return begin({ kind: "step", st });', ""],
   ["press-full", "press", "Layer4.tsx", ' && (hintOf(st, hintOpt) ?? "").startsWith(ANYWHERE);', ";"],
-  ["press-hint", "press", HINT, 'export const ANYWHERE = "ここを押すと、";', 'export const ANYWHERE = "どこでも、下のボタンからできます";'],
+  ["press-hint", "press", HINT, 'export const ANYWHERE = "ここを押すと、";', 'export const ANYWHERE = "どこでも、下から";'],
   ["press-book", "press", HINT, "const anywhere = opt.book ? ANYWHERE_BOOK :", "const anywhere = false ? ANYWHERE_BOOK :"],
   /* 名所が建っていない島でも待ちを言わない（建っている島でも言う）・帯に出さない */
   ["landmark-ready", "landmark", NOWTS, "if (!story || !st || !photo || photo.ready) return false;", "if (!story || !st || !photo) return false;"],

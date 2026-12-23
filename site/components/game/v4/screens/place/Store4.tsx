@@ -28,7 +28,7 @@ import { ItemCell4 } from "../../ui/ItemCell4";
 import { Stars4 } from "../../ui/state";
 import { foodPic4 } from "../../pics";
 import { HOBBY_NAME4 } from "../table4";
-import { CellName4, Count4x, Lock4, PickBar4, PlaceScreen4, Price4, useAct4, type PlaceProps4 } from "./facility4";
+import { CellName4, Count4x, Lock4, PickBar4, PlaceScreen4, Price4, useAct4, useKinds4, type PlaceProps4 } from "./facility4";
 import { foodName4, lookOf4 } from "./look4";
 
 /** アプリのバフ1つ（`functions/src/game/v4/shop.ts` の `BuffView4`） */
@@ -88,6 +88,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
   const rows = sellRows4(view as View4 & SellIn4)
     .map((r) => ({ r, look: lookOf4(r.key, view) }))
     .filter((x) => !!x.look.art);
+  const kinds = useKinds4(rows, (x) => x.r.key);
   const [start] = useState(() =>
     storeStart(
       view.story ?? null,
@@ -260,15 +261,18 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
           </ul>
         </>
       ) : rows.length ? (
-        <ul className="u4-grid" aria-label="売る">
-          {rows.map(({ r, look }) => (
-            <li key={r.key} className="pl4-cell">
-              <ItemCell4 art={look.art!} name={`${look.name} ${r.value}コイン`} n={r.n} star={r.kind === "food" ? 0 : r.star} selected={pick === r.key} onClick={() => choose(r.key)} />
-              <CellName4 name={look.name} />
-              <Price4 n={r.value} />
-            </li>
-          ))}
-        </ul>
+        <>
+          {kinds.tabs}
+          <ul className="u4-grid" aria-label="売る">
+            {kinds.shown.map(({ r, look }) => (
+              <li key={r.key} className="pl4-cell">
+                <ItemCell4 art={look.art!} name={`${look.name} ${r.value}コイン`} n={r.n} star={r.kind === "food" ? 0 : r.star} selected={pick === r.key} onClick={() => choose(r.key)} />
+                <CellName4 name={look.name} />
+                <Price4 n={r.value} />
+              </li>
+            ))}
+          </ul>
+        </>
       ) : (
         <p className="pl4-empty">売れる物は、まだ持っていないよ。島で食材を拾ってみよう</p>
       )}

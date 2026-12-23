@@ -145,7 +145,7 @@
 .st4-mo-foot > a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   color: var(--u4-main);
 }
 /* 閉じる（写真がアルバムへ入るように小さくなる。幕は動きのあいだも押した指を受け止める） */
@@ -306,6 +306,8 @@
   font-size: 26px;
   font-weight: 900;
 }
+.st4-al-wait { display: grid; gap: 16px; justify-items: center; align-content: center; min-height: 220px; font-size: 16px; font-weight: 800; text-align: center; }
+.st4-al-wait p { margin: 0; }
 .st4-al-zero { margin: 24px 0; text-align: center; font-size: 16px; line-height: 1.7; }
 /* 1枚を大きく */
 .st4-al-one { display: grid; gap: 12px; max-width: 460px; margin: 0 auto; }

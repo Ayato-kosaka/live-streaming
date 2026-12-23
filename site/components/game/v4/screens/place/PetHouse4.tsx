@@ -253,7 +253,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
                   <Mark4 k={look.mark} size={26} />
                 </span>
                 <b>{look.label}</b>
-                <small>{wait ? `${clock4(x.at as number)}から` : tired ? "元気がない" : " "}</small>
+                <small>{wait ? `${clock4(x.at as number)}から` : tired ? "元気が足りない" : " "}</small>
               </button>
             </li>
           );

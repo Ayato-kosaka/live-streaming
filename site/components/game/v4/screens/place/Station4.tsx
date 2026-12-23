@@ -185,7 +185,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
   const rareFrom = got?.rare?.from;
 
   return (
-    <PlaceScreen4 place="busstop" title="乗り場" help="travel" onBack={onBack} main={main}>
+    <PlaceScreen4 place="busstop" top={fresh} title="乗り場" help="travel" onBack={onBack} main={main}>
       <h3 className="pl4-h">旅の荷物</h3>
       <ul className="st4-trips">
         {Array.from({ length: Math.max(t.slots, t.trips.length) }, (_, i) => {

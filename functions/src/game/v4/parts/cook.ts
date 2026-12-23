@@ -66,7 +66,7 @@ import {
   type CookPlan,
 } from "../cook";
 import {day4} from "../day";
-import {condOf, introDone, introSteps, stepProgress} from "../level";
+import {learnCook4} from "../level";
 import {itemStarted4, startItem4, storyId4} from "../items";
 import {defineOp, type Ctx4, type Part4} from "../engine";
 import {K} from "../k.gen";
@@ -157,22 +157,6 @@ function cur(s: Life4, stove: number): {p: Play4; plan: CookPlan} | null {
   const p = playAt(s, stoveSlot(stove));
   const plan = p ? planOf(p) : null;
   return p && plan ? {p, plan} : null;
-}
-
-/**
- * **覚えているあいだに、もう作った品の数**（導入クエストの「料理を10回」を終えるまで。`intro`。K-84・V-C03-14）。
- * 前は1品目だけで、2品目からいきなり3秒の合図になり、よそ見のうちにこげて材料集めに戻った（レビュー 2026-12-23）。
- * @param {Life4} s 書類
- * @return {number | null} 作った数。覚え終えていれば null
- */
-export function learnCook4(s: Life4): number | null {
-  const st = introSteps().find((x) => {
-    const c = condOf(x.ev);
-    return c.kind === "count" && c.hobby === "cook";
-  });
-  if (!st || introDone(s, st)) return null;
-  const {n, need} = stepProgress(s, st);
-  return n < need ? n : null;
 }
 
 /**
@@ -354,6 +338,8 @@ export type Cooked4 = {
   star: number | null;
   /** 押せた合図の数 */
   hit: number;
+  /** 覚えているあいだに渡した材料（食材 → 数）と、いくつ目の品か（K-84） */
+  treat?: {n: number; items: Record<string, number>};
   /** 逃した合図の数 */
   miss: number;
   /** 入ったクッキングの経験値 */
@@ -397,6 +383,17 @@ const endOp = defineOp<{stove: number}>({
     const second = !!starter && dish !== starter.id;
     const events = ["cook", ...(second ? ["cook2"] : [])];
     const got: Cooked4 = {...base, failed: false, star, xp, first};
+    /* 覚えているあいだは、何品か作るごとに、いま作った料理の材料を渡す（同じ往復だけが10回続かない。K-84・V-C03-14） */
+    const made = learnCook4(s);
+    const t = K["K-84"];
+    if (made !== null && (made + 1) % t.treatEvery === 0) {
+      const items: Record<string, number> = {};
+      for (const [f, n] of Object.entries(recipe4(dish)?.uses ?? {})) {
+        addItem4(s, c.world.island, `m:${f}`, n * t.treatDishes, c.now);
+        items[f] = n * t.treatDishes;
+      }
+      got.treat = {n: made + 1, items};
+    }
     return {ok: true, got: {cooked: got}, events};
   },
 });

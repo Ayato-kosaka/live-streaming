@@ -22,10 +22,12 @@
  */
 
 import { useEffect, useRef, useState } from "react";
+import { gameSize } from "../../../art";
 import { recipeBySlug } from "@/content/recipes";
 import { now4 } from "../../clock4";
 import { dishPic4, foodPic4 } from "../../pics";
 import { VERB_JA, distFrom, dishShort, firstDish, gatherLead, leadLine, newestFirst, reachable, stepDish } from "../../story/now";
+import { NPCS, type Who } from "../../story/script";
 import { boughtOf } from "../../story/bought";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Bought4, CellName4, PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
@@ -34,6 +36,12 @@ import StoveRow4 from "./StoveRow4";
 import { cookOf4, useStoves4, type Cook4, type Cooked4 } from "./useStoves4";
 
 const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
+/** 材料をくれるときの一言（3・6・9品目） */
+const TREATS4: readonly { who: Who; text: string }[] = [
+  { who: "chef", text: "いい手つきだ。材料を足しておいたぞ" },
+  { who: "nextlevel", text: "いい匂いだね。材料を持ってきたよ" },
+  { who: "chef", text: "もうすぐ、みんなに行きわたるな。これも使え" },
+];
 /** 初めての1品の合図のあいだだけ出す1行（VS-26） */
 export const FIRST_TAP4 = "光っている鍋を押す";
 
@@ -66,6 +74,12 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
   const [sel, setSel] = useState<string>(() => firstDish(view.story ?? null, recipes, opt));
   const cooked = (got: Cooked4) => {
     if (got.failed) notice({ text: `${dishName(got.dish)}は、こげてしまった`, art: dishPic4(got.dish) });
+    /* 覚えているあいだ、何品か作るごとに宿の人が材料をくれる（K-84） */
+    if (got.treat) {
+      const say = TREATS4[Math.max(0, Math.round(got.treat.n / 3) - 1) % TREATS4.length];
+      notice({ text: say.text, art: gameSize(NPCS[say.who].art)?.src, ms: 4500 });
+      for (const [f, n] of Object.entries(got.treat.items)) notice({ text: `${foodName4(f, view.travel?.names?.foods)} +${n}`, art: foodPic4(f), ms: 4500 });
+    }
   };
   const st = useStoves4(c, api.act, (why) => notice({ text: whyPlace4(why, "cook.step") }), cooked);
 

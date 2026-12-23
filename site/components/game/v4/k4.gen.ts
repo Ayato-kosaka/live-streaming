@@ -108,5 +108,5 @@ export const K4: Readonly<Record<string, K4Row>> = {
   "K-81": {"what":"中身の物語（レシピの物語）の待つ手順の長さ（ほったらかしパンは VS-20 の8時間・2時間で、ここに入れない）","value":{"min":{"recipe:choco-cheesecake.10":10,"recipe:cheese-olive-focaccia.6":180,"recipe:tavce-gravce.5":480,"recipe:biryani.8":480,"recipe:chicken-couscous.8":10,"recipe:okonomiyaki.7":480}},"how":"試算で確定","by":"運営（決定の記録 0092 の実装。2026-12-16）","bal":[],"check":"実装の自己テスト（game_v4_items の IT-6）"},
   "K-82": {"what":"第8話から先のメインの話の、開く島民レベルと、終えたときの島民経験値・コイン","value":{"c8":{"level":6,"xp":100,"coins":200}},"how":"試算で確定","by":"運営（決定の記録 0107。2026-12-22）","bal":["BAL-42","BAL-31"]},
   "K-83": {"what":"はじめての旅の荷物が届くまでの時間（どの乗り物でも。2回目からは K-21）","value":{"min":3},"how":"試算で確定","by":"運営（決定の記録 0115。2026-12-22）","bal":[],"check":"実装の自己テスト（game_v4_travel の TR-1）"},
-  "K-84": {"what":"料理を覚えているあいだ（導入クエストの「料理を10回」まで）の1品の、合図が出るまでの秒と、2品目からの火の時間。合図は消えず、こげない（覚え終えたら K-68・K-69）","value":{"signalSec":5,"againSec":30},"how":"試算で確定","by":"運営（決定の記録 0115。2026-12-23）","bal":[],"check":"実装の自己テスト（game_v4_cook の CK-4）"},
+  "K-84": {"what":"料理を覚えているあいだ（導入クエストの「料理を10回」まで）の1品の、合図が出るまでの秒と、2品目からの火の時間と、何品ごとに材料を何品ぶん渡すか。合図は消えず、こげない（覚え終えたら K-68・K-69）","value":{"signalSec":5,"againSec":30,"treatEvery":3,"treatDishes":2},"how":"試算で確定","by":"運営（決定の記録 0115。2026-12-23）","bal":[],"check":"実装の自己テスト（game_v4_cook の CK-4）"},
 };

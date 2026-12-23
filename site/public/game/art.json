@@ -315,7 +315,13 @@
   "anchor": [
    0.497,
    0.977
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/chestnut-cart.webp",
+   "w": 237,
+   "h": 250,
+   "of": "cc69313bb72c"
+  }
  },
  "chicken": {
   "src": "/game/material/chicken.webp",

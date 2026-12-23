@@ -701,6 +701,18 @@ add("CK-4 料理を覚えているあいだ（導入クエストの「料理を1
   at9.intro.seen.cook = need10 - 1;
   const last = act(env, at9, {type: "cook.start", stove: 1, recipe: BREAD}, ctx({now: T0 + H}));
   need(last.got.cook.play.calm === true, `${need10}回目の品で、もうふつうの合図になる`);
+  /* 何品か作るごとに、いま作った料理の材料を渡す（K-84 の treatEvery・treatDishes）。ほかの回は渡さない */
+  const T84 = K["K-84"];
+  const uses = env.cook.recipe4(BREAD).uses;
+  for (const n of [T84.treatEvery - 1, T84.treatEvery, T84.treatEvery + 1]) {
+    const w = structuredClone(sh.s);
+    w.intro.seen.cook = n - 1;
+    const hit = act(env, w, {type: "cook.step", stove: 1, i: 0, t: at}, ctx({now: T0 + at}));
+    const r = act(env, hit.s, {type: "cook.end", stove: 1}, ctx({now: T0 + p0.durMs}));
+    const got = Object.fromEntries(Object.keys(uses).map((f) => [f, (r.s.bag[`m:${f}`] ?? 0) - (w.bag[`m:${f}`] ?? 0)]));
+    const want = Object.fromEntries(Object.entries(uses).map(([f, x]) => [f, n === T84.treatEvery ? x * T84.treatDishes : 0]));
+    need(r.ok && same(got, want) && !!r.got.cooked.treat === (n === T84.treatEvery), `${n}品目に渡した材料が違う（${JSON.stringify(got)}）`);
+  }
   const done = structuredClone(end.s);
   done.intro.seen.cook = need10;
   const after = act(env, done, {type: "cook.start", stove: 1, recipe: BREAD}, ctx({now: T0 + H}));

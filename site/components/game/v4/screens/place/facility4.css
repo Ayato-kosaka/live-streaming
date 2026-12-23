@@ -3,7 +3,8 @@
  * 上に施設のイラスト、下に一番の操作を1つ（VU-60・VU-7）。品の格子は持ち物と同じマス（`.u4-grid`・`ItemCell4`）
  */
 
-.pl4 { padding-bottom: 8px; }
+/* 最後の行の名前と値段が下の帯に掛からないだけの余白 */
+.pl4 { padding-bottom: 20px; }
 
 /* 施設のイラスト（紙の型。平ら） */
 .pl4-hero {
@@ -90,7 +91,8 @@
 .u4-full[data-screen^="place-"] > .u4-body { padding-bottom: 0; }
 .pl4-foot {
   position: sticky;
-  bottom: 0;
+  /* 端末の画面の比が半端だと、帯の下に1px だけ中身がのぞくので、画面の外へ少し出す */
+  bottom: -2px;
   z-index: 2;
   display: flex;
   flex-direction: column;
@@ -483,8 +485,15 @@
 }
 /* 進みの帯（React の外で毎フレーム書く） */
 .kc4-bar { position: relative; display: block; width: 84%; height: 8px; overflow: hidden; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px rgba(91, 63, 21, 0.22); }
+.kc4-bar.is-none { visibility: hidden; }
 .kc4-bar > i { position: absolute; inset: 0; border-radius: 999px; background: var(--u4-main); transform: scaleX(0); transform-origin: 0 50%; }
 .kc4-cap { min-height: 18px; font-size: 13px; font-weight: 900; line-height: 18px; white-space: nowrap; }
+.kc4-stove.is-empty .kc4-cap { display: grid; justify-items: center; }
+.kc4-stove.is-empty .kc4-cap > span { grid-area: 1 / 1; }
+.kc4-last { animation: kc4-gone 0.4s ease-in 2.6s both; }
+.kc4-free.is-late { animation: kc4-come 0.4s ease-out 3s both; }
+@keyframes kc4-gone { to { opacity: 0; } }
+@keyframes kc4-come { from { opacity: 0; } to { opacity: 1; } }
 .kc4-stove.is-ready .kc4-cap { color: var(--u4-done-ink); }
 .kc4-stove.is-live .kc4-cap { color: #a85100; }
 /* 電波が切れて止まって待っている鍋（絵を少し沈める。押した1回は控えてある） */

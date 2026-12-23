@@ -59,7 +59,7 @@ export type Cook4 = {
 };
 
 /** 受け取った結果（`parts/cook.ts` の `Cooked4`） */
-export type Cooked4 = { stove: number; dish: string; failed: boolean; star: number | null; xp: number; first: boolean };
+export type Cooked4 = { stove: number; dish: string; failed: boolean; star: number | null; xp: number; first: boolean; treat?: { n: number; items: Record<string, number> } };
 
 export const cookOf4 = (v: View4) => (v as View4 & { cook?: Cook4 }).cook;
 

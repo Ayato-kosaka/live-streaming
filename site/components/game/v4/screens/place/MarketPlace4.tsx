@@ -19,7 +19,7 @@ import type { Body4, View4 } from "../../api4";
 import { Tabs4 } from "../../ui/panel";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Done4, Meter4, Stars4 } from "../../ui/state";
-import { CellName4, PickBar4, PlaceScreen4, Price4, useAct4, type PlaceProps4 } from "./facility4";
+import { CellName4, PickBar4, PlaceScreen4, Price4, useAct4, useKinds4, type PlaceProps4 } from "./facility4";
 import { lookOf4 } from "./look4";
 
 /** 売り台の品1つ */
@@ -127,6 +127,10 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
     if (body.type !== "market.buy") setPick(null);
     return r;
   };
+  const more = { names: m?.names, pics: m?.pics };
+  const look = (key: string) => lookOf4(key, view, more);
+  const sell = (m?.sell ?? []).map((s) => ({ s, l: look(s.key) })).filter((x) => !!x.l.art);
+  const kinds = useKinds4(sell, (x) => x.s.key);
   if (!m) {
     return (
       <PlaceScreen4 place="market" title="市場" help="market" onBack={onBack}>
@@ -134,10 +138,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
       </PlaceScreen4>
     );
   }
-  const more = { names: m.names, pics: m.pics };
-  const look = (key: string) => lookOf4(key, view, more);
   const board = m.board.map((b) => ({ b, l: look(b.key) })).filter((x) => !!x.l.art && x.b.steps.some((s) => s.qty > 0));
-  const sell = m.sell.map((s) => ({ s, l: look(s.key) })).filter((x) => !!x.l.art);
   const mine = m.mine.map((x) => ({ x, l: look(x.key) }));
   /* 出せない理由は2つ（枠がいっぱい・受け取り待ちが上限）。次にすることが違うので分けて言う */
   const claimFirst = m.unclaimed.n >= m.unclaimed.cap;
@@ -259,7 +260,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
             ))}
           </ul>
           <p className="mp4-get">
-            ぜんぶ売れたら <b>{total ? (total - feeOf(total, m.fee)).toLocaleString("ja-JP") : 0}</b> コイン
+            ぜんぶ売れると <b>{total ? (total - feeOf(total, m.fee)).toLocaleString("ja-JP") : 0}</b> コイン
           </p>
         </div>
       );
@@ -326,8 +327,9 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
           {sell.length ? (
             <>
               {setup ? <h3 className="pl4-h">ほかの品</h3> : null}
+              {kinds.tabs}
               <ul className="u4-grid" aria-label="売りに出せる物">
-                {sell.map(({ s, l }) => (
+                {kinds.shown.map(({ s, l }) => (
                   <li key={s.key} className="pl4-cell">
                     <ItemCell4 art={l.art!} name={l.name} n={s.n} star={l.star} selected={pick === s.key} onClick={() => choose(s.key)} />
                     <CellName4 name={l.name} />

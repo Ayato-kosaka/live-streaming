@@ -77,9 +77,15 @@ export default function StoveRow4({
               <button type="button" className="kc4-stove is-empty" disabled={busy || !canStart} aria-label="このコンロで火にかける" onClick={() => onStart(f.no)}>
                 <span className="kc4-pot">
                   <img className="kc4-art" src={art(f.no, false)} alt="" draggable={false} />
-                  {last ? <Dish id={last.dish} /> : null}
+                  {last ? <span className="kc4-last"><Dish id={last.dish} /></span> : null}
                 </span>
-                <span className="kc4-cap">{last ? last.star === null ? "こげた…" : <Stars4 n={last.star} size={13} inline /> : "あき"}</span>
+                {/* 進みの帯の場所を空けておく（火にかけた・受け取ったのたびに、下の並びが上下に動かない） */}
+                <span className="kc4-bar is-none" aria-hidden="true" />
+                <span className="kc4-cap">
+                  {/* 受け取った品の出来は少しのあいだだけ見せて、「あき」に戻る（星が残ったままだと、空いているのか分からなかった） */}
+                  {last ? <span className="kc4-last">{last.star === null ? "こげた…" : <Stars4 n={last.star} size={13} inline />}</span> : null}
+                  <span className={last ? "kc4-free is-late" : "kc4-free"}>あき</span>
+                </span>
               </button>
             </li>
           );
@@ -136,6 +142,7 @@ export default function StoveRow4({
                 <img className="kc4-art" src={art(f.no, false)} alt="" draggable={false} />
                 <Dish id={f.dish} />
               </span>
+              <span className="kc4-bar is-none" aria-hidden="true" />
               <span className="kc4-cap">{f.kind === "ready" ? "できた！" : "こげた…"}</span>
             </button>
           </li>
