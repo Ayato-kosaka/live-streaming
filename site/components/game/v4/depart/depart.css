@@ -136,7 +136,8 @@
 .dp-shade { position: absolute; left: calc(var(--u) * -0.16); bottom: calc(var(--u) * -0.022); width: calc(var(--u) * 0.32); height: calc(var(--u) * 0.05); border-radius: 50%; background: radial-gradient(closest-side, rgba(74, 85, 120, 0.5), rgba(74, 85, 120, 0)); }
 /* あやとの絵は左を向いているので、進む右へ向ける */
 .dp [data-self="ayato"] > img { transform: scaleX(-1); }
-.dp-walker { --h: min(calc(var(--u) * 0.56), calc(var(--u) * 0.58 / var(--fig))); left: calc(var(--h) * var(--fig) / -2); bottom: 0; transform-origin: 50% 100%; will-change: transform; animation: dp-step 0.36s ease-in-out 0.12s 5 both; }
+.dp-walker { --h: min(calc(var(--u) * 0.56), calc(var(--u) * 0.58 / var(--fig))); left: calc(var(--h) * var(--fig) / -2); bottom: 0; transform-origin: 50% 100%; will-change: transform; animation: dp-step 0.36s ease-in-out 0.12s 4 both; }
+/* 足は、街が止まるより先に止める（着いたあとも足だけが動いて見えた） */
 @keyframes dp-step {
   0%, 100% { transform: translateY(0) rotate(-3deg) scale(1.02, 0.98); }
   25% { transform: translateY(-5%) rotate(0) scale(0.99, 1.01); }

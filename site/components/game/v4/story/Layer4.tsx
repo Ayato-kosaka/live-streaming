@@ -185,9 +185,6 @@ const FIRST_TALK = "talk:bird.c1";
 /** 案内鳥が飛んで来るあいだ（ミリ秒。動きを減らす設定では 0） */
 const FLY_MS = 900;
 
-/** スマホの帯の「すること」が1行に入る字の数（幅 360・15px。これより長いと2行になり、補足は帯を押したときに出す） */
-const BAND_EM = 13.6;
-const bandEm = (t: string) => [...t].reduce((a, c) => a + (/[\x20-\x7e]/.test(c) ? 0.6 : 1), 0);
 /** 読み終えた思い出の板を、答えを待たずに閉じるまで（ミリ秒。速い回線では、この前に次の板へ続く） */
 const MEM_WAIT_MS = 700;
 
@@ -235,17 +232,28 @@ export default function Layer4(host: StoryHostFace4) {
    * 補足の行に重なって読めなかった（「乗り場の近くで、落ちているものを拾う」の補足「…（印のところ）」。字だけのプレイ 2026-12-21）。
    * 下の段は、この値より下へ下がる（`isle4.css`・`screens4.css`）
    */
+  const [bandTwo, setBandTwo] = useState(false);
   const [bandEl, setBandEl] = useState<HTMLButtonElement | null>(null);
   useEffect(() => {
     const el = bandEl;
     const frame = el?.closest<HTMLElement>(".gi-frame") ?? null;
     if (!el || !frame) return;
+    const two = () => {
+      const p = el.querySelector("p");
+      /* 本当に2行になったときだけ、補足を引っ込める（字の数で決めると、1行に収まる幅でも補足が消えた） */
+      if (p) setBandTwo(p.scrollHeight > 1.5 * parseFloat(getComputedStyle(p).lineHeight));
+    };
     const put = () => frame.style.setProperty("--st4-band-low", `${Math.round(el.getBoundingClientRect().bottom - frame.getBoundingClientRect().top)}px`);
     put();
+    two();
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(put);
     ro?.observe(el);
+    const p = el.querySelector("p");
+    const rp = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(two);
+    if (p) rp?.observe(p);
     return () => {
       ro?.disconnect();
+      rp?.disconnect();
       frame.style.removeProperty("--st4-band-low");
     };
   }, [bandEl]);
@@ -998,7 +1006,7 @@ export default function Layer4(host: StoryHostFace4) {
           aria-live="polite"
           data-wait={band.wait ? "gather" : undefined}
           data-one={band.one ? "1" : undefined}
-          data-two={bandEm(band.text) > BAND_EM ? "1" : undefined}
+          data-two={bandTwo ? "1" : undefined}
           aria-haspopup={choices.length > 1 ? "dialog" : undefined}
           data-open={bandOpen === bandKeyNow && bandKeyNow ? "1" : undefined}
           {...bandPress}
@@ -1015,7 +1023,7 @@ export default function Layer4(host: StoryHostFace4) {
             <p>
               <Ph4 t={band.text} />
             </p>
-            {bandSub ? <small className="st4-band-h">{bandSub}</small> : null}
+            {bandSub ? <small className="st4-band-h">{bandOpen !== bandKeyNow && bandSub === LANDMARK_WAIT ? LANDMARK_WAIT.split("（")[0] : bandSub}</small> : null}
           </span>
         </button>
       ) : null}

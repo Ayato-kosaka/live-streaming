@@ -12,7 +12,7 @@
  * - 習熟度・経験値・星の上限・コンロの台数・合図の数と秒を字で出さない（VU-8・VU-61）。結果は島の画面の知らせ
  *
  * - 初めて作る1品（導入クエストの「初めて料理を作る」がまだ）のあいだ、合図が出たら一番の操作の上に1行
- *   「光っている鍋を押す」を出す（物語の仕様 VS-26 の1回だけの1行。済めば口の `intro.step` が次へ移り、二度と出ない。
+ *   「光っているところを押す」を出す（物語の仕様 VS-26 の1回だけの1行。済めば口の `intro.step` が次へ移り、二度と出ない。
  *   #384 ⑪）。仕組みは説明しない
  *
  * - レシピ屋で買って、まだ受け取っていないレシピは、作る料理の格子の下に「準備中」の行で出し、次にすることを1行添える
@@ -25,6 +25,7 @@ import { useEffect, useRef, useState } from "react";
 import { gameSize } from "../../../art";
 import { recipeBySlug } from "@/content/recipes";
 import { now4 } from "../../clock4";
+import { takeClaim4 } from "../../due4";
 import { dishPic4, foodPic4 } from "../../pics";
 import { VERB_JA, distFrom, dishShort, firstDish, gatherLead, leadLine, newestFirst, reachable, stepDish } from "../../story/now";
 import { NPCS, type Who } from "../../story/script";
@@ -43,7 +44,7 @@ const TREATS4: readonly { who: Who; text: string }[] = [
   { who: "chef", text: "もうすぐ、みんなに行きわたるな。これも使え" },
 ];
 /** 初めての1品の合図のあいだだけ出す1行（VS-26） */
-export const FIRST_TAP4 = "光っている鍋を押す";
+export const FIRST_TAP4 = "光っているところを押す";
 
 export default function Kitchen4(props: PlaceProps4) {
   const c = cookOf4(props.view);
@@ -127,6 +128,15 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
     setSel(nextDish);
   }, [nextDish]);
 
+  /* 島の「料理を受け取る」で入ったら、同じボタンをもう一度押させず、そのまま受け取る */
+  const takeNow = useRef(() => {});
+  takeNow.current = () => {
+    if (done?.kind === "ready" && !st.busy) void st.collect(done.no);
+  };
+  useEffect(() => {
+    if (takeClaim4("dish")) takeNow.current();
+  }, []);
+
   /* 初めての1品の合図のあいだだけの1行（VS-26。`intro.step` は口が人ごとに覚える） */
   const firstCook = view.intro?.step?.ev === "cook";
   const firstTap = firstCook && st.faces.some((f) => f.kind === "cook" && f.live);
@@ -155,10 +165,10 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
         (tapLine ?? <p className="pl4-foot-line kc4-first">{FIRST_TAP4}</p>)
       ) : pots.some((f) => f.calls) ? (
         <>
-          <p className="pl4-foot-line">{firstCook ? "もうすぐ鍋が光るよ。光ったら押してね" : "鍋が光ったら、その鍋を押してね"}</p>
+          <p className="pl4-foot-line">{firstCook ? "もうすぐ光るよ。光ったら押してね" : "光ったら、そこを押してね"}</p>
           {firstCook ? null : (
             <>
-              <p className="pl4-foot-line is-soft">島に戻っても、鍋は光る前で待っているよ</p>
+              <p className="pl4-foot-line is-soft">島に戻っても、光る前で待っているよ</p>
               <button type="button" className="u4-btn is-sub" onClick={onBack}>
                 島に戻る
               </button>

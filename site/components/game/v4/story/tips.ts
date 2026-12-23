@@ -9,7 +9,7 @@
  * | --- | --- | --- |
  * | `pick` | 拾った数が 0 → 1 以上 | `intro.step`（導入クエスト K-77 の最初の手順「初めて拾う」`pick` の進み `n`。済むと次の手順に替わる） |
  * | `hobby:<趣味>` | その趣味のレベルが 1 → 2 以上（趣味ごと） | `hobbies[].level` |
- * | `petHungry` | 迎えた子の誰かが、ご飯をあげられるところまでおなかをすかせた | `pet.pets[].full.room`（ペットの板と同じ欄。口の `feedRoom` の答えで、式を写さない） |
+ * | `petHungry` | 迎えた子の誰かが、おなかをすかせた | `pet.pets[].full.low`（ペットの板と同じ欄。口の `feedRoom` の答えで、式を写さない） |
  * | `wearOpen` | キャラクターを持つ人が、着せ替えの板を開いた（`wearOpenTip`） | 島の画面の開いている板 `board` が `"wear"`（図鑑の `"book"` は同じ板でも数えない）と、`card === true`（口がキャラクターの書類の有無だけを返す。移行の文書 表8-15） |
  *
  * - 拾う・趣味のレベルは、前の答えがあるときだけ（開いた直後の答えでは、いつ起きたか分からない。開くたびに
@@ -36,8 +36,8 @@ export type TipView = {
   hobbies: readonly { id: string; level: number }[];
   /** 物語の欄（物語の部品の無い口は返さない）。`tips` は出した1行の名前 */
   story?: { tips?: readonly string[] };
-  /** ペットの欄（ペットの部品の無い口は返さない）。`full.room` は1皿ぶんの空きがあるか */
-  pet?: { pets: readonly { id: string; name?: string; full: { room: boolean } }[] };
+  /** ペットの欄（ペットの部品の無い口は返さない）。`full.low` は機嫌の線より下か */
+  pet?: { pets: readonly { id: string; name?: string; full: { low: boolean } }[] };
   /** キャラクターの書類を持つか（口が書類の有無だけを返す。古い答えでは欠ける） */
   card?: boolean;
 };
@@ -70,12 +70,12 @@ function levelOf(v: TipView, id: string): number | null {
 }
 
 /**
- * ご飯をあげられるところまでおなかをすかせている、迎えた子。
+ * おなかをすかせている、迎えた子（ペットの家の札「おなかがすいた…」と同じ線。前は1皿ぶん空いただけで言い、札は「ごきげん」だった）。
  * @param v 口の答え
  * @return その子の id
  */
 function hungryOf(v: TipView): Set<string> {
-  return new Set((v.pet?.pets ?? []).filter((p) => p.full?.room === true).map((p) => p.id));
+  return new Set((v.pet?.pets ?? []).filter((p) => p.full?.low === true).map((p) => p.id));
 }
 
 /**

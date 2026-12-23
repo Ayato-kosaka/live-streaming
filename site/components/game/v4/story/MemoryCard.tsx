@@ -23,6 +23,7 @@ import { useEffect, useState, type SyntheticEvent } from "react";
 import { memoryArts, memoryThumb, pillarboxed, THUMB_MIN_W } from "./memoryArt";
 import { Say } from "./Talk";
 import { useTapGuard } from "./tapGuard";
+import { Ph4 } from "../ui/phrase4";
 import { dateLabel, MEMORY_PHOTO, memoryHref, timeLabel, type Memory } from "./script";
 import "./memory4.css";
 
@@ -107,7 +108,7 @@ export default function MemoryCard({ m, busy, onDone }: Props) {
               ) : (
                 <span className="st4-mem-titleart" aria-hidden="true">
                   <img src="/tip/bird-s.webp" alt="" width={44} height={44} />
-                  <b>{m.title}</b>
+                  <b><Ph4 t={m.title} /></b>
                   <small>
                     {dateLabel(m.date)}の配信
                   </small>
@@ -123,7 +124,7 @@ export default function MemoryCard({ m, busy, onDone }: Props) {
         </div>
         <figcaption className="st4-mem-cap">
           <p className="st4-mem-date">{dateLabel(m.date)}・{m.place}</p>
-          <p className="st4-mem-title">{m.title}</p>
+          <p className="st4-mem-title"><Ph4 t={m.title} /></p>
           {m.quotes.map((q) => (
             <p key={q} className="st4-quote">「{q}」</p>
           ))}

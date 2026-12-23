@@ -90,6 +90,8 @@
   font-weight: 900;
   animation: play-pop 0.18s ease-out;
 }
+/* まだ入れない所の札: 金のボタンにせず、小さい地の色の札にする（押すと、中の1枚だけが読める） */
+.play-act.is-lock { min-height: 48px; background: var(--paper); border-width: 2px; color: var(--ink-2); font-size: 14.5px; }
 .play-act.is-go { background: linear-gradient(var(--paper) 0 46%, var(--paper-2)); }
 /* 字は切らない（「黄色い湯の館の工事を見る」が 390px で「…」になっていた）。入らなければ2行に、文節で釣り合うように折る
    （「黄色い湯の館の／工事を見る」。文節で折れない端末でも、1字だけが2行目に落ちないよう balance） */

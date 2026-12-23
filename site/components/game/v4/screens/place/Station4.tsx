@@ -27,12 +27,14 @@ import type { BagItem4, Body4, Received4, Res4, Ride4 } from "../../api4";
 import { artOf } from "../../arrive/legs";
 import { boostLine, boostOf } from "../../Boost";
 import { now4 } from "../../clock4";
+import { takeClaim4 } from "../../due4";
 import type { StartTrip4 } from "../../depart/useDepart";
 import { homeLine } from "../../depart/scene";
 import { boughtOf } from "../../story/bought";
 import { waitLeft } from "../../story/left";
 import { movedOf } from "../../story/moments";
 import { closeAfter } from "../../story/now";
+import { offline4 } from "../../ui/net4";
 import { GotCard4 } from "../../ui/gotcard4";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { itemLook4 } from "../table4";
@@ -60,7 +62,11 @@ const streamDay = (date: string) => {
 };
 
 /** 受け取った荷物（中身は、受け取ったあとの持ち物から絵を引く）。`photo` は旅先の写真を入れるか */
-type Got = { r: Received4; photo: boolean; rare: BagItem4 | null; items: { it: BagItem4; n: number; art: string; name: string }[] };
+/** `bonus` は、荷物のほかに増えたコイン（物語や依頼のごほうび。島に戻って出る数と、板の数をそろえる） */
+type Got = { r: Received4; bonus: number; photo: boolean; rare: BagItem4 | null; items: { it: BagItem4; n: number; art: string; name: string }[] };
+
+/** 電波が切れているあいだに「出発」を押したとき */
+const OFFLINE_GO = "いまは電波が届いていません。つながったら、出発できます。";
 
 export default function Station4({ view, busy, send, notice, onBack, depart }: PlaceProps4 & { depart: StartTrip4 }) {
   const t = view.travel;
@@ -104,8 +110,19 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
   /* 荷物に入れる写真の束も、先に読んでおく（開いた板があとから伸びない） */
   useEffect(warmTripPhoto, []);
 
+  /* 島の「荷物を受け取る」で入ったら、同じボタンをもう一度押させず、そのまま受け取る */
+  const takeNow = useRef(() => {});
+  takeNow.current = () => {
+    if (ready[0] && !busy) void take(ready[0].slot);
+  };
+  useEffect(() => {
+    if (takeClaim4("trip")) takeNow.current();
+  }, []);
+
   const go = async () => {
     if (!pick || !by) return;
+    /* 電波が切れていると分かっているときは、場面を始めない（最後まで見せてから「届きませんでした」になった） */
+    if (offline4()) return notice({ text: OFFLINE_GO });
     /* 場面は押した瞬間に始め、口の答えはそのあいだに受け取る。答えを映す（板が閉じる・物語が進む）のは、画面が白くなってから */
     const trip = depart({ city: pick.id, name: pick.name, ride: by.id, rideName: by.name });
     const r = await act({ type: "trip.go", city: pick.id, ride: by.id }, (a) => trip.answer(a.ok));
@@ -156,7 +173,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
       if (it && look?.art) items.push({ it, n, art: look.art, name: look.name });
     }
     /* 物語が進んだ受け取り: 閉じたあとに思い出（写真つき）が開くので、写真を続けて2枚見せない */
-    setGot({ r: rec, photo: !movedOf(view.story ?? null, r.me.story ?? null).length, rare, items });
+    setGot({ r: rec, bonus: Math.max(0, r.me.coins - view.coins - rec.coins), photo: !movedOf(view.story ?? null, r.me.story ?? null).length, rare, items });
     return true;
   };
 
@@ -307,6 +324,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
               {got.items.map((x) => (
                 <li key={x.it.key}>
                   <ItemCell4 art={x.art} name={x.name} n={x.n} star={x.it.star} />
+                  <small className="st4-got-n">{x.name}</small>
                 </li>
               ))}
             </ul>
@@ -314,6 +332,11 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
           {got.r.coins > 0 ? (
             <span className="st4-coins">
               <Coin n={`+${got.r.coins.toLocaleString("ja-JP")}`} size={24} />
+            </span>
+          ) : null}
+          {got.bonus > 0 ? (
+            <span className="st4-coins is-bonus">
+              ごほうび <Coin n={`+${got.bonus.toLocaleString("ja-JP")}`} size={20} />
             </span>
           ) : null}
           {got.photo && rare?.art ? <TripPhoto4 story={view.story ?? null} city={got.r.city} name={cityOf(got.r.city)?.name} /> : null}

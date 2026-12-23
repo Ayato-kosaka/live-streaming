@@ -325,7 +325,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
      1度見れば両方とも済む） */
   "go:market": { kind: "go", act: "市場をのぞく", by: {
     c4: { who: "bird", text: "市場では、ほかの人が出した材料が買えるし、作った料理も並べられるよ" },
-    "recipe:hottarakashi-bread": { who: "fred", text: "まずは小麦だね。市場まで歩いて、買っておいで" },
+    "recipe:hottarakashi-bread": { who: "fred", text: "まずは小麦だね。足りなければ、売店か市場で買えるよ。市場をのぞいておいで" },
   } },
   "talk:fred.c4": { kind: "talk", who: "fred", lines: [
     { who: "fred", text: "いらっしゃい。ここはレシピ屋。旅先の料理を、1枚ずつ集めてるんだ" },

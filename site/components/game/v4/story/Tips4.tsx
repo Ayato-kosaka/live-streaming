@@ -117,7 +117,7 @@ export default function Tips4({ view, mode, board, send, quiet = false, onShown 
 
   if (shown === null || !can) return null;
   /* 誰のことかを言う（何匹も暮らしていると、どの子か分からない） */
-  const who = shown === "petHungry" ? (view as TipView | null)?.pet?.pets?.find((p) => p.full?.room === true)?.name : null;
+  const who = shown === "petHungry" ? (view as TipView | null)?.pet?.pets?.find((p) => p.full?.low === true)?.name : null;
   const text = who ? TIPS[shown].replace(/^おなか/, `${who}、おなか`) : TIPS[shown];
   if (!text) return null;
   return (

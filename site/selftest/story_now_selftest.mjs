@@ -743,7 +743,7 @@ function check(m, text) {
     const kc = stripComments(text["Kitchen4.tsx"]);
     ok("wait", kc.includes("pots.length && (!empty || !canStart)") && kc.includes("pots.some((f) => f.calls)") && kc.includes("できたら知らせるよ。島で待っていてね"), "台所が、火にかけているあいだ「島に戻る」を出さない（合図が残っているときの言い分けが無い）");
     const isle = stripComments(text["Isle4.tsx"]);
-    ok("wait", isle.includes("const text = dueLine4(news, !greeted.current);") && isle.includes("dueCount4(viewRef.current, dishesUp(pots, seenAt, now), now)") && isle.includes('const got = dueAct4(id, due);\n    if (got) return { label: got, run, tone: "main" };'), "料理ができたことを、島で知らせない");
+    ok("wait", isle.includes("const text = dueLine4(news, !greeted.current);") && isle.includes("dueCount4(viewRef.current, dishesUp(pots, seenAt, now), now)") && isle.includes('const got = dueAct4(id, due);\n    if (got) return { label: got, run: () => (askClaim4(id), run()), tone: "main" };'), "料理ができたことを、島で知らせない");
   }
   return bad;
 }

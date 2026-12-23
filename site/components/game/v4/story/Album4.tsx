@@ -68,7 +68,7 @@ export default function Album4({ view }: { view: View4 }) {
                 <li key={p.step}>
                   <button type="button" className="st4-al-item" onClick={() => setAt(all.indexOf(p))}>
                     <img src={artOf(p)} alt="" width={640} height={512} loading={ci === 0 && pi < 6 ? "eager" : "lazy"} decoding="async" referrerPolicy="no-referrer" />
-                    <b>{p.title}</b>
+                    <b><Ph4 t={p.title} /></b>
                     <small>{dateLabel(p.date)}</small>
                   </button>
                 </li>

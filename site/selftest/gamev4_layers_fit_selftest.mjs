@@ -109,7 +109,7 @@ import { Shut4 } from "@/${V}/Shut4";
 import Fallen from "@/components/fresh/Fallen";
 import { Sheet } from "@/${G}/ui";
 
-const hungry = { story: { tips: [] }, pet: { pets: [{ id: "cat", name: "ねこ", full: { room: true } }] } } as any;
+const hungry = { story: { tips: [] }, pet: { pets: [{ id: "cat", name: "ねこ", full: { room: true, low: true } }] } } as any;
 const long = Array.from({ length: 24 }, (_, i) => <button key={i} type="button" className="u4-btn">品 {i + 1}</button>);
 const send = async () => ({ ok: true });
 const x = <button type="button" className="hp4-q" aria-label="使い方">？</button>;

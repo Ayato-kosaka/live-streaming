@@ -76,6 +76,28 @@ export function dueLine4(ids: readonly Due4[], back: boolean): string | null {
   return `${hi}${on.map((d) => PLACES4[d.place].name).join("・")}で、受け取れるものがあります`;
 }
 
+/** 島の「◯◯を受け取る」で入った（入った先が1回だけ読み、そのまま受け取る。`takeClaim4`） */
+let asked: { id: Due4; at: number } | null = null;
+/** 覚えておく長さ（ミリ秒。板の組み立てを読むあいだ） */
+const ASK_MS = 10_000;
+/**
+ * 島の受け取りのボタンを押した
+ * @param spot 遊び場
+ */
+export const askClaim4 = (spot: string): void => {
+  const d = DUE4.find((x) => x.spot === spot);
+  asked = d ? { id: d.id, at: Date.now() } : null;
+};
+/**
+ * 島の受け取りのボタンで入ったか（読んだら消す）
+ * @param id 種類
+ */
+export const takeClaim4 = (id: Due4): boolean => {
+  const hit = asked?.id === id && Date.now() - asked.at < ASK_MS;
+  asked = null;
+  return hit;
+};
+
 /** 施設の前の決めるボタンの字（受け取れるものが無ければ null） */
 export const dueAct4 = (spot: string, n: DueCount4): string | null => DUE4.find((d) => d.spot === spot && n[d.id] > 0)?.act ?? null;
 

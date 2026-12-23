@@ -49,7 +49,7 @@ import "./isle4.css";
 
 import { withFollow } from "./story/follow";
 import { useFollow } from "./story/useFollow";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
@@ -118,7 +118,7 @@ import { hudVars4 } from "./hud4";
 import Hud4 from "./screens/Hud4";
 import { plotArt4 } from "./screens/hobby/hobby4";
 import { SPOT_ACT4, eatAct4, farLine4 } from "./signs4";
-import { DUE4, NO_DUE4, dueAct4, dueCount4, dueLine4, dueNews4, dueTimes4, type Due4, type DueCount4 } from "./due4";
+import { askClaim4, DUE4, NO_DUE4, dueAct4, dueCount4, dueLine4, dueNews4, dueTimes4, type Due4, type DueCount4 } from "./due4";
 import Level4 from "./screens/Level4";
 import Daily4 from "./screens/Daily4";
 import Bag4 from "./screens/Bag4";
@@ -240,6 +240,8 @@ const VEIL_NEAR = REACH * 1.4;
 const whyOf = why4;
 
 /** `key` は、その遊び場を口へ送っている途中かを見分ける鍵（`flightOf4`）。口を使わないボタン（店に入る・話す）には無い */
+/** 決めるボタンの中身が替わってから、押しを読むまで（ミリ秒。人が替わったのに気づくまで） */
+const SWAP_MS = 300;
 type Action = { label: string; run: () => void; tone: "main" | "go"; key?: string; lock?: boolean };
 
 /**
@@ -1317,7 +1319,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const spotAction = (id: string): Action | null => {
     const run = () => doSpot(id);
     const got = dueAct4(id, due);
-    if (got) return { label: got, run, tone: "main" };
+    if (got) return { label: got, run: () => (askClaim4(id), run()), tone: "main" };
     if (id.startsWith("g:")) {
       const p = view?.gather?.points?.find((q) => `g:${q.id}` === id);
       if (!p) return null;
@@ -1402,12 +1404,20 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     // eslint-disable-next-line react-hooks/exhaustive-deps -- spotAction は view・island（遊び場の様子）だけで決まる
   }, [claimed, folkNear, mode, focus, doSpot, openTalk, view, island, askedId, due]);
   /** 出す決めるボタン（物語の層が隠しているあいだは、ボタンも決めるキーも無い） */
-  const shownAction = actionHidden ? null : action;
+  /* 自動で歩いているあいだは、まだ入れない所の札を出さない（目的と違うボタンを、通りがかりに押させない） */
+  const shownAction = actionHidden || (action?.lock && route?.auto) ? null : action;
+  /* 歩いているあいだに中身が替わったボタンは、替わった直後の押しを読まない（「あまいものを拾う」を押した指で、台所に入った） */
+  const actSeen = useRef({ label: "", at: 0 });
+  useLayoutEffect(() => {
+    const label = shownAction?.label ?? "";
+    if (label !== actSeen.current.label) actSeen.current = { label, at: label && actSeen.current.label ? performance.now() : 0 };
+  }, [shownAction?.label]);
   /** 押した操作の答えを待っているか（そのボタンだけを押せなくする） */
   const waiting = !!shownAction?.key && flying.has(shownAction.key);
   /* 決めるキー: 画面に出ているボタンと同じものを、同じ条件で押す */
   runAction.current = () => {
     if (!shownAction || sheetRef.current || talkingRef.current || waiting) return;
+    if (performance.now() - actSeen.current.at < SWAP_MS) return;
     /* 採集は、体が届いた瞬間に鳴る（`scene.ts`）。押す音を重ねない */
     const g = signedIn ? view?.gather?.points?.find((p) => `g:${p.id}` === shownAction.key) : undefined;
     emit({ id: "press", verb: g?.verb });
@@ -1912,7 +1922,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       {toast && ready && (
         <div className="play-band is-say" role="status" aria-live="polite">
           {toast.img === "" ? null : <img src={toast.img ?? "/tip/bird-s.webp"} alt="" width={34} height={34} />}
-          <p>{toast.text}</p>
+          <p><Ph4 t={toast.text} /></p>
         </div>
       )}
       {waitMe && !toast && bare && (
@@ -1929,7 +1939,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       <PurseBand4 purse={purse} />
 
       {shownAction && may.walk && !sheet && zoomBtn.zoom === "big" && (
-        <button type="button" className={`play-act is-${shownAction.tone}`} {...actPress} disabled={waiting} aria-busy={waiting || undefined} data-own-busy="">
+        <button type="button" className={shownAction.lock ? "play-act is-lock" : `play-act is-${shownAction.tone}`} {...actPress} disabled={waiting} aria-busy={waiting || undefined} data-own-busy="">
           {shownAction.lock && <LockMark4 size={18} />}
           <span>
             <Ph4 t={shownAction.label} />

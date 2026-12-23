@@ -166,6 +166,9 @@ const LEGS_OF = {
     need(s.station.includes("useEffect(() => () => opened.current?.(), [])"), "乗り場が閉じたときに、待ちを解いていない");
     need(s.station.includes("photo: !movedOf("), "思い出が続く受け取りで、写真を2枚見せる");
     need(s.use.includes("liteLevel() >= 1 || reduced()"), "動きを減らす設定で、静かな1枚にしていない");
+    need(/if \(offline4\(\)\) return notice\([\s\S]*?const trip = depart\(/.test(s.station), "電波が切れていると分かっているのに、旅に発つ場面を始める");
+    need(s.use.includes("new Image().src = self ? charImg(self, 256) : AYATO_SRC;"), "主人公の絵を先に読まない（電波が切れてから発つと、道に主人公が居ない）");
+    need(Number(/dp-step ([\d.]+)s ease-in-out ([\d.]+)s (\d+) both/.exec(s.css)?.slice(1).reduce((a, x, i) => (i === 0 ? { d: +x } : i === 1 ? { ...a, w: +x } : a.d * +x + a.w), null)) <= 1.7, "街に着いたあとも、足だけが動く");
     need(s.view.includes("<InnerBack4 onClose={onSkip} />") && s.view.includes("onClick={onSkip}"), "押す・戻るで飛ばせない");
     return bad;
   },
@@ -225,6 +228,8 @@ const CONTROLS = [
   ["once", (s) => ({ ...s, station: s.station.replace(", (a) => trip.answer(a.ok)", "") })],
   ["once", (s) => ({ ...s, use: s.use.replace("r.closing && document.querySelector(BOARD)", "false") })],
   ["once", (s) => ({ ...s, station: s.station.replace("photo: !movedOf(", "photo: true || !movedOf(") })],
+  ["once", (s) => ({ ...s, station: s.station.replace("if (offline4()) return notice({ text: OFFLINE_GO });", "") })],
+  ["once", (s) => ({ ...s, css: s.css.replace("0.12s 4 both", "0.12s 5 both") })],
   ["words", (s) => ({ ...s, extra: 'export const x = `旅の帰りまで、${1}`;' })],
   ["words", (s) => ({ ...s, extra: "// 旅から帰ってきた\nexport const x = '旅から帰ってきました';" })],
   ["photo", (s) => ({ ...s, pages: () => [] })],

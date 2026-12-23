@@ -11,6 +11,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { AYATO_SRC } from "@/lib/ayatoArt";
+import { charImg } from "@/lib/charImg";
 import { liteLevel } from "../../guard";
 import { emit } from "../act/bus";
 import type { Rider } from "../arrive/hero";
@@ -61,6 +63,8 @@ export function useDepart(self: string | null): { node: ReactNode; start: StartT
   useEffect(() => {
     let gone = false;
     setWho(null);
+    /* 絵そのものも先に読む（電波が切れてから発つと、道に主人公が居なかった） */
+    new Image().src = self ? charImg(self, 256) : AYATO_SRC;
     if (!self) return;
     import("@/content/characterBox").then(
       (m) => !gone && setWho({ id: self, box: m.charBox(self) }),

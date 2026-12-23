@@ -50,7 +50,7 @@ export function MomentChip({ shown }: { shown: Shown4 }) {
       </span>
       <span className="st4-mo-chip-body">
         <small>アルバムに1枚</small>
-        <b>{m.title}</b>
+        <b><Ph4 t={m.title} /></b>
       </span>
     </div>
   );

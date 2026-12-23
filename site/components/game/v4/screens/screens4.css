@@ -238,6 +238,8 @@
   animation: h4-aim-poke 0.9s ease-in-out infinite alternate;
   pointer-events: none;
 }
+/* スマホでは、物語の帯がボタンのすぐ左まで来る（三角が帯の最後の字にくっついた）。橙の輪だけで指す */
+@media (max-width: 639.98px) { .h4-btn[data-aim]::before { display: none; } }
 @keyframes h4-aim { from { transform: scale(0.92); opacity: 1; } to { transform: scale(1.18); opacity: 0.15; } }
 @keyframes h4-aim-poke { from { transform: translateX(-4px); } to { transform: translateX(2px); } }
 @media (prefers-reduced-motion: reduce) {

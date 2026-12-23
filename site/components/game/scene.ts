@@ -5563,6 +5563,16 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
       /* いま決めるボタンの的の住人（話そうとして主人公が近づいた人）は、空ける距離に縛らない */
       const free = f.keeper || f === folkNear;
+      /* 話しかけられる近さの住人は、足を止めて待つ。歩いて離れると、押そうとした「話す」が消えた（2026-12-23）。主人公に重なるときだけ、
+         下の決まりで一歩よける。主人公が離れて的でなくなったら、また歩き出す */
+      if (f === folkNear && !f.keeper && footDist(f.x, f.y, me.x, me.y) >= BODY_GAP) {
+        f.tx = f.x;
+        f.ty = f.y;
+        f.wait = Math.max(f.wait, FOLK_MAKE_ROOM);
+        f.body.y = 0;
+        f.body.rotation = 0;
+        continue;
+      }
       if (f.wait > 0) {
         f.wait -= dt;
         f.body.y = 0;

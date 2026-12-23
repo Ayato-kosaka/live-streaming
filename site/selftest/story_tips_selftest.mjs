@@ -13,7 +13,7 @@
  *             着せ替えの1行は、表7-1 の要旨（配信のアラートにもこの姿で出る）を言う
  *  3. pick    拾った数が 0 → 1 以上で出す。開いた直後（前の答えが無い）・もう拾っていた・まだ拾っていないでは出さない
  *  4. hobby   趣味のレベルが 1 → 2 以上で、その趣味の1行を出す（趣味ごと・同時なら趣味の並びの順）。2 → 3・開いた直後では出さない
- *  5. pet     迎えた子が、ご飯をあげられるところ（ペットの板と同じ `full.room`）までおなかをすかせたら出す。開いた直後でも出す。
+ *  5. pet     迎えた子が、ペットの家の札が「おなかがすいた…」になるところ（`full.low`）で出す。開いた直後でも出す。
  *             前の答えでもうすかせていた子・満腹の子・迎えた子がいないでは出さない
  *  6. told    出したことのある名前（`story.tips`）は出さない。1行を覚えない口（`story.tips` が無い）・答えが無いでは何も出さない
  *  7. order   同時に起きたら 拾う → 趣味 → おなか の順で、同じ名前を2度返さない。台本に無い名前（知らない趣味）は返さない
@@ -66,7 +66,8 @@ const CONTROLS = [
   ["digits", "words", "script.ts", "作れる料理が、これからふえていくよ", "作れる料理が、レベル2でふえるよ"],
   ["pick-step", "pick", "tips.ts", "  return 1;\n}", "  return 0;\n}"],
   ["hobby-any", "hobby", "tips.ts", "was <= 1 && typeof h.level", "was < h.level && typeof h.level"],
-  ["pet-full", "pet", "tips.ts", ".filter((p) => p.full?.room === true)", ".filter((p) => !!p.full)"],
+  ["pet-full", "pet", "tips.ts", ".filter((p) => p.full?.low === true)", ".filter((p) => !!p.full)"],
+  ["pet-room", "pet", "tips.ts", "p.full?.low === true", "p.full?.room === true"],
   ["pet-again", "pet", "tips.ts", "some((id) => !before.has(id))", "some((id) => !!id)"],
   ["told", "told", "tips.ts", "&& !told.includes(name) &&", "&&"],
   ["old-mouth", "told", "tips.ts", "if (!Array.isArray(told)) return [];", "if (!Array.isArray(told)) return tipsBetween(prev, { ...next, story: { tips: [] } });"],
@@ -200,7 +201,7 @@ function V(o = {}) {
     hobbies: Object.entries(lv).map(([id, level]) => ({ id, open: true, by: null, level })),
     story: o.tips === undefined ? { chapter: "c1", ready: true, level: null, step: null, open: [], done: [] }
       : { chapter: "c1", ready: true, level: null, step: null, open: [], done: [], tips: o.tips },
-    ...(o.pets ? { pet: { pets: Object.entries(o.pets).map(([id, room]) => ({ id, full: { v: room ? 40 : 100, max: 100, low: false, lowAt: null, room } })) } } : {}),
+    ...(o.pets ? { pet: { pets: Object.entries(o.pets).map(([id, low]) => ({ id, full: { v: low === true ? 20 : low === "room" ? 44 : 100, max: 100, low: low === true, lowAt: null, room: !!low } })) } } : {}),
   };
 }
 
@@ -283,6 +284,7 @@ function check(m) {
     ok("pet", eq(T(V({ ...S, pets: { cat: true } }), V({ ...S, pets: { cat: true, dog: true } })), ["petHungry"]), "新しく迎えた子がすかせたのに出ない");
     ok("pet", eq(T(V({ ...S, pets: { cat: true } }), V({ ...S, pets: { cat: true } })), []), "前の答えでもうすかせていたのに、もう一度出した");
     ok("pet", eq(T(V({ ...S, pets: { cat: false } }), V({ ...S, pets: { cat: false } })), []), "満腹なのに出した");
+    ok("pet", eq(T(null, V({ ...S, pets: { cat: "room" } })), []), "1皿ぶん空いただけ（札は「ごきげん」）で、おなかがすいたと言う");
     ok("pet", eq(T(null, V({ ...S, pets: { cat: false } })), []), "開いた直後に、満腹の子で出した");
     ok("pet", eq(T(V(S), V(S)), []) && eq(T(null, V(S)), []), "迎えた子がいないのに出した");
   }

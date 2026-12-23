@@ -75,7 +75,7 @@ const CONTROLS = [
   ["choices-on", "choices", FOLLOW, "on: band?.chapter === st.chapter", "on: false"],
   /* 建物に入っても歩く手順を済ませない・済ませたあとに板を閉じる */
   ["entered-store", "entered", AIM, '  store: ["store"],\n', ""],
-  ["entered-close", "entered", NOWTS, '  if (a.step.startsWith("go:")) return false;\n', ""],
+  ["entered-close", "entered", NOWTS, '  if (a.step.startsWith("go:") || a.step.startsWith("wear:")) return false;\n', ""],
   /* そろっていなくても進める */
   ["own-every", "own", AIM, "st.needs.every((x) => x.have >= x.n)", "st.needs.some((x) => x.have >= x.n)"],
   /* 補足が場所・回数・数を出さない */
@@ -108,6 +108,7 @@ const CONTROLS = [
   ["press-book", "press", HINT, "const anywhere = opt.book ? ANYWHERE_BOOK :", "const anywhere = false ? ANYWHERE_BOOK :"],
   /* 名所が建っていない島でも待ちを言わない（建っている島でも言う）・帯に出さない */
   ["landmark-ready", "landmark", NOWTS, "if (!story || !st || !photo || photo.ready) return false;", "if (!story || !st || !photo) return false;"],
+  ["landmark-long", "landmark", NOWTS, '"名所を建てています。建つと撮れます（', '"島のみんなで名所を建てています。建つと撮れます（'],
   ["landmark-band", "landmark", "Layer4.tsx", "? { text: LANDMARK_WAIT_BAND, hint: LANDMARK_WAIT }", "? null"],
   /* 島の開きの口が読めないあいだ、布の欄を見ずに予定地と言う（直す前の形）・字と動きが `plot4` を見ない・案内が布の所を指さない */
   ["landmark-open", "landmark", HOST4, 'return veils.get(id) ?? (open?.[id] ? "built" : "site");', 'return open?.[id] ? (veils.get(id) ?? "built") : "site";'],
@@ -116,7 +117,8 @@ const CONTROLS = [
   ["landmark-aim", "landmark", "Layer4.tsx", "          : lmWait\n            ? null\n            : veil", "          : veil"],
   /* 届く時刻を過ぎた旅を数えない・乗り場の前のボタンが替わらない・知らせを出さない */
   ["home-time", "home", SIGNS, "x.ready || x.endsAt <= now", "x.ready"],
-  ["home-act", "home", "Isle4.tsx", 'if (got) return { label: got, run, tone: "main" };', ""],
+  ["home-act", "home", "Isle4.tsx", 'if (got) return { label: got, run: () => (askClaim4(id), run()), tone: "main" };', ""],
+  ["home-twice", "home", "Isle4.tsx", "(askClaim4(id), run())", "run()"],
   ["home-tell", "home", "Isle4.tsx", "const text = dueLine4(news, !greeted.current);", "const text = null;"],
 ];
 
@@ -329,7 +331,7 @@ function check(m, text) {
     ok("wired", l.includes('if (choices.length > 1) return open({ kind: "follow" })'), "帯を押しても、追う物語の一覧が出ない");
     ok("wired", l.includes("const entered = story && board !== null ? enteredGo(story, board) : null;"), "建物に入っても、歩く手順を送らない");
     ok("wired", l.includes("const ownSt = story && near && may.story && !shown ? ownReady(story) : null;"), "品がそろっても、品をそろえる手順を送らない");
-    ok("wired", l.includes('{bandSub ? <small className="st4-band-h">{bandSub}</small> : null}') && l.includes("const bandSub = over ? (next?.act ?? null) : ended ? DAILY_DONE_HINT : leveling ? waitHint(story?.left) : bandHint;"), "帯に補足が出ない");
+    ok("wired", l.includes('{bandSub ? <small className="st4-band-h">{bandOpen !== bandKeyNow && bandSub === LANDMARK_WAIT ? LANDMARK_WAIT.split("（")[0] : bandSub}</small> : null}') && l.includes("const bandSub = over ? (next?.act ?? null) : ended ? DAILY_DONE_HINT : leveling ? waitHint(story?.left) : bandHint;"), "帯に補足が出ない");
     ok("wired", l.includes("const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;") && l.includes("hint: leadHint(lead, short, hintOpt.name)"), "採集の案内に替えた帯に、補足が出ない");
     ok("wired", l.includes("followChoices(story, bandSt).map((c) => (sub && c.id === subbed ? { ...c, act: sub.text } : c))") && l.includes("if (sub && c.id === subbed) return sub.hint;"), "帯を案内に替えたのに、一覧の行が台本の字・補足のまま（帯と食い違う）");
     ok("wired", /if \(!redraws4\(was, routing\) \|\| !routed\.current \|\| !aimRef\.current\) return;\s*setRouteN\(\(n\) => n \+ 1\);/.test(l) && i.includes("routing: routing4(route, !!route?.byMenu),"), "行き方で引いた別の道が着いて消えても、帯の印を引き直さない");
@@ -364,6 +366,7 @@ function check(m, text) {
     ok("landmark", m.landmarkWait(c5p, { ready: true, pool: 1, veils: [] }) === false, "名所が建っている島で、待ちを言う");
     ok("landmark", m.landmarkWait(midStory(), { ready: false }) === false, "撮る手順でないのに、名所の待ちを言う");
     ok("landmark", /名所を建てています/.test(m.LANDMARK_WAIT) && /建つと撮れます/.test(m.LANDMARK_WAIT) && /島クエスト/.test(m.LANDMARK_WAIT), `待ちの補足が「${m.LANDMARK_WAIT}」（なぜ進まないか・どこで進みを見るか）`);
+    ok("landmark", [...m.LANDMARK_WAIT.split("（")[0]].length <= 19, `待ちの補足の頭「${m.LANDMARK_WAIT.split("（")[0]}」が、帯の1行に入らない`);
     ok("landmark", l.includes("? { text: LANDMARK_WAIT_BAND, hint: LANDMARK_WAIT }") && l.includes("const lmWait = landmarkWait(story, view ? towerOf(view) : null);"), "名所の待ちを、帯の字と補足に出さない");
     ok("landmark", /: lmWait\s*\?\s*null\s*: veil/.test(l), "名所の待ちのあいだも、印が展望台を指す（行っても撮れない）");
     /* 布をかぶった名所の立つ点に着いたら、隣の予定地を向いていても「布を外す」が決めるボタンに出る（第5話〈名所写真家〉。2026-12-22） */
@@ -396,7 +399,7 @@ function check(m, text) {
     const trips = [{ ready: false, endsAt: NOW - 1 }, { ready: true, endsAt: NOW + 60_000 }, { ready: false, endsAt: NOW + 60_000 }];
     ok("home", m.tripsHome4(trips, NOW) === 2, `届いた旅の荷物を ${m.tripsHome4(trips, NOW)} と数える（届く時刻を過ぎた旅と ready の旅の2つのはず）`);
     ok("home", /受け取/.test(m.TRIP_HOME_ACT4) && /乗り場/.test(m.TRIP_HOME_ACT4) && /荷物が届/.test(m.TRIP_HOME_LINE4) && /乗り場で受け取れます/.test(m.TRIP_HOME_LINE4), "届いた荷物の字が、どこで何をするかを言わない");
-    ok("home", i.includes('const got = dueAct4(id, due);\n    if (got) return { label: got, run, tone: "main" };'), "届いた荷物があっても、乗り場の前のボタンが「旅に出る」のまま");
+    ok("home", i.includes('const got = dueAct4(id, due);\n    if (got) return { label: got, run: () => (askClaim4(id), run()), tone: "main" };'), "届いた荷物があっても、乗り場の前のボタンが「旅に出る」のまま");
     ok("home", i.includes("const text = dueLine4(news, !greeted.current);"), "荷物が届いても、島で知らせない");
   }
   return bad;

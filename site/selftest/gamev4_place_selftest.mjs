@@ -19,6 +19,9 @@
  *  4. sell    売店の「売る」は、くらしの全体（食材・料理・動画素材・写真素材）から行を作る（V-B07-1）
  *  5. pics    市場は、口が返した素材の絵（`market.pics`）で品の絵を引く（VU-10。売り台の品は持ち物に無いことがある）
  *
+ *  6. clear   次にすることと、使うもの・引かれるものが、押す前に分かる: レシピ屋は売り物が「買ったもの」より上・飲食店は入った通りの中から
+ *             選ぶ・入店とのぞくのボタンにスタミナの数・市場に手数料の額・島の「受け取る」で入ったら、そのまま受け取る・荷物の品に名前
+ *
  * どの足にも、守りを1本外すと狙った足だけが赤くなる対照（`BREAK=`）がある（`docs/island-standards.md` §15）。
  * 読むのは字だけ（組み立てない）。型は `npx tsc --noEmit` が見る。
  */
@@ -55,9 +58,17 @@ const BREAKS = [
   ["inner", "words", "place/Station4.tsx", "荷物が届いたら、次の旅に出られます", "旅枠があいたら、次の旅に出られます"],
   ["eat", "kitchen", "place/Kitchen4.tsx", 'notice({ text: whyPlace4("no-material") });', 'notice({ text: whyPlace4("no-material") }); void act({ type: "dish.eat", key: "d:x" });'],
   ["mediaonly", "sell", "place/Store4.tsx", "sellRows4(view as View4 & SellIn4)", "sellRows4({ shop } as View4 & SellIn4)"],
+  ["mineup", "clear", "place/RecipeShop4.tsx", "          {(full ? [] : shelves).map((s) => (\n", "          {mine ? null : null}\n          {(full ? [] : shelves).map((s) => (\n"],
+  ["street", "clear", "place/Eatery4.tsx", "?? here.find((f) => fresh.has(f.dish)) ?? here[0] ?? null", "?? free[0] ?? null"],
+  ["cost", "clear", "place/Eatery4.tsx", "<Cost4 n={g.cost} />", ""],
+  ["costtower", "clear", "place/Tower4.tsx", "<Cost4 n={p.cost} />", ""],
+  ["fee", "clear", "place/MarketPlace4.tsx", "市場の手数料", "のこり"],
+  ["claim", "clear", "place/Station4.tsx", 'if (takeClaim4("trip")) takeNow.current();', ""],
+  ["claimdish", "clear", "place/Kitchen4.tsx", 'if (takeClaim4("dish")) takeNow.current();', ""],
+  ["names", "clear", "place/Station4.tsx", '<small className="st4-got-n">{x.name}</small>', ""],
   ["nopics", "pics", "place/MarketPlace4.tsx", "pics: m?.pics", "pics: undefined"],
 ];
-const LEGS = ["wire", "words", "kitchen", "sell", "pics"];
+const LEGS = ["wire", "words", "kitchen", "sell", "pics", "clear"];
 
 /** 注記を外した字（`/* *\/` と行の `//`。字の中の `https://` は残す） */
 const bare = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
@@ -138,6 +149,19 @@ function check(src) {
       if (kitchen.includes(`"${t}`)) return `宿の台所が ${t} を送る（食べる・売る・買うは持ち物・売店・市場・レシピ屋）`;
     }
     if (!kitchen.includes('"cook.start"')) return "宿の台所が料理を始めない（cook.start が無い）";
+    return true;
+  })();
+
+  out.clear = (() => {
+    const [r, e, t, m, s, k, d] = ["RecipeShop4", "Eatery4", "Tower4", "MarketPlace4", "Station4", "Kitchen4", "EditRoom4"].map((f) => bare(src[`place/${f}.tsx`]));
+    const shelf = r.indexOf("{(full ? [] : shelves).map(");
+    if (shelf < 0 || r.indexOf("{mine ?") < shelf) return "レシピ屋で、買ったものが売り物より上に積もる";
+    if (!r.includes('<details className="pl4-fold"')) return "レシピ屋の受け取った料理を畳まない";
+    if (!e.includes("const here = street ? free.filter((f) => f.street === street) : free;") || !e.includes("?? here.find((f) => fresh.has(f.dish)) ?? here[0] ?? null")) return "入った通りとは別の街の店が選ばれる";
+    if (!e.includes("<Cost4 n={g.cost} />") || !t.includes("<Cost4 n={p.cost} />")) return "決めるボタンに、使うスタミナの数が無い";
+    if (!m.includes("市場の手数料 {feeOf(total, m.fee)") || !m.includes("売店なら {(shop * n)")) return "市場が、引かれる手数料と売店の値を言わない";
+    for (const [name, code, id] of [["乗り場", s, "trip"], ["台所", k, "dish"], ["編集所", d, "edit"], ["市場", m, "market"]]) if (!code.includes(`if (takeClaim4("${id}")) takeNow.current();`)) return `島の「受け取る」で${name}に入っても、もう一度押させる`;
+    if (!s.includes('<small className="st4-got-n">{x.name}</small>')) return "届いた荷物の品に名前が無い";
     return true;
   })();
 

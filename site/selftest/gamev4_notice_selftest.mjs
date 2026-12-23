@@ -171,7 +171,7 @@ const LEGS = {
   async fold(s) {
     const file = join(V4, "ui", "phrase4.tsx");
     const m = world({ globals: { window: {}, document: {}, Intl, process }, stub: { react: {}, "react/jsx-runtime": {} }, edit: (f, src) => (f === file ? s.phrase : src) })(file);
-    for (const [t, want] of [["デイリー依頼 達成　コイン +25・島民経験値 +40", ["デイリー依頼", "島民経験値 +40"]], ["第8話のお礼　コイン +200・島民経験値 +100", ["第8話の", "島民経験値 +100"]]]) {
+    for (const [t, want] of [["デイリー依頼 達成　コイン +25・島民経験値 +40", ["デイリー依頼", "島民経験値 +40"]], ["第8話のお礼　コイン +200・島民経験値 +100", ["第8話の", "島民経験値 +100"]], ["第2話 結構好きかもしれん、おしまい。", ["結構好きかもしれん、"]], ["火力の弱いコンロで、約1か月ぶりのクッキング", ["約1か月ぶりの"]]]) {
       const ps = [...m.phrases4(t)];
       need(ps.join("") === t && want.every((w) => ps.includes(w)) && ps.every((p) => [...p].length <= 13), `「${t}」の塊: ${ps.join("｜")}`);
     }

@@ -190,7 +190,8 @@
  * PC の横幅: うちの子の画面を2列にする（左に子と世話、右におなか・芸・ご飯）。スマホの1列のままだと、左右が空いているのに、
  * ご飯の列が下の札に隠れていた（2026-12-23）
  */
-@media (min-width: 960px) {
+/* 横に持ったスマホも同じ2列（1列だと、お世話のボタンが「あげる」の帯の裏に半分隠れた） */
+@media (min-width: 960px), (min-width: 640px) and (max-height: 480px) {
   .u4-full:not(.is-wide)[data-screen="place-petshop"] > :is(.u4-head, .u4-body) { max-width: 960px; }
   .pl4[data-place="petshop"] .pl4-main:has(> .pt5-pet) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: min-content; column-gap: 32px; }
   .pl4-main:has(> .pt5-pet) > * { grid-column: 2; }

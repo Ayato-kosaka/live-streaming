@@ -8,14 +8,17 @@
  * - 買う: 売り台の品を品のマスの格子で（マスの下にいちばん安い値段）。選ぶと画面の下の帯で買う
  * - 売りに出す: 持ち物のうち市場に出せる品の格子。選ぶと、いくつ・1つの値段を絵の札で選び、画面の下の1つのボタンで出す
  * - 出している物: 自分の出品を絵と「売れた数の帯と分数」で。売り上げ・売れ残りは画面の下の1つのボタンで受け取る
- * - **相手は選べず、名前も出ない**（G-41・G-42）。手数料の割合は書かず、「ぜんぶ売れたら受け取れる額」だけ出す
+ * - **相手は選べず、名前も出ない**（G-41・G-42）。手数料は割合でなく引かれる額で書き、売店で売ったときの額を添える（4コインで出して
+ *   「3コイン」とだけ出て、なぜ減るのかも、売店のほうが得なことも分からなかった。2026-12-23）
  * - 品の絵は持ち物の表から、持っていない素材（動画・写真）は口が返す絵（`market.pics`）から。絵の無い品は出さない（VU-10）
  *
  * 口は確かめ台と同じ: `market.buy {key, qty, maxStep}`・`market.list {key, lot, step}`・`market.cancel {id}`・`market.claim`。
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Body4, View4 } from "../../api4";
+import { takeClaim4 } from "../../due4";
+import { sellRows4, type SellIn4 } from "../../sell4";
 import { Tabs4 } from "../../ui/panel";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Done4, Meter4, Stars4 } from "../../ui/state";
@@ -127,6 +130,15 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
     if (body.type !== "market.buy") setPick(null);
     return r;
   };
+  /* 島の「売り上げを受け取る」で入ったら、「出している物」を開いて、そのまま受け取る */
+  const takeNow = useRef(() => {});
+  takeNow.current = () => {
+    setTab("mine");
+    if (!busy) void act({ type: "market.claim" });
+  };
+  useEffect(() => {
+    if (takeClaim4("market")) takeNow.current();
+  }, []);
   const more = { names: m?.names, pics: m?.pics };
   const look = (key: string) => lookOf4(key, view, more);
   const sell = (m?.sell ?? []).map((s) => ({ s, l: look(s.key) })).filter((x) => !!x.l.art);
@@ -231,6 +243,8 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
       const n = lots.includes(lot) ? lot : (lots[0] ?? 1);
       const each = x.s.prices[step] ?? x.s.prices[0] ?? 0;
       const total = n * each;
+      /* 売店で同じ品を売ったときの1つの値（比べられるように添える） */
+      const shop = sellRows4(view as SellIn4).find((r) => r.key === x.s.key)?.value ?? 0;
       setup = (
         <div className="mp4-setup" data-setup={x.s.key}>
           <div className="mp4-sel">
@@ -263,6 +277,8 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
           </ul>
           <p className="mp4-get">
             ぜんぶ売れると <b>{total ? (total - feeOf(total, m.fee)).toLocaleString("ja-JP") : 0}</b> コイン
+            {total ? <small>市場の手数料 {feeOf(total, m.fee).toLocaleString("ja-JP")}</small> : null}
+            {total && shop > 0 ? <small>売店なら {(shop * n).toLocaleString("ja-JP")}</small> : null}
           </p>
         </div>
       );

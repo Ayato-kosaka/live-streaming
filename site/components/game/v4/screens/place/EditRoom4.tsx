@@ -22,6 +22,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Coin } from "../../../ui";
 import { placeOf } from "../../district";
+import { takeClaim4 } from "../../due4";
 import { now4 } from "../../clock4";
 import type { Body4, Res4 } from "../../api4";
 import { boostLine, boostOf } from "../../Boost";
@@ -82,6 +83,12 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
     const timer = window.setTimeout(() => void apiRef.current.me(), Math.min(30 * 60_000, Math.max(1000, due - now4() + 500)));
     return () => window.clearTimeout(timer);
   }, [due]);
+
+  /* 島の「動画を受け取る」で入ったら、同じボタンをもう一度押させず、そのまま受け取る */
+  const takeNow = useRef(() => {});
+  useEffect(() => {
+    if (takeClaim4("edit")) takeNow.current();
+  }, []);
 
   const title = placeOf("edit")?.name ?? "ショート編集所";
   if (!e) return null;
@@ -155,6 +162,9 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
     if (!t) return;
     if (told) notice({ text: `コイン +${t.coins.toLocaleString("ja-JP")}`, art: "/game/ui/coin.webp", tone: "done", ms: 2000 });
     else setGot({ coins: t.coins, items });
+  };
+  takeNow.current = () => {
+    if (e.done.n && !busy) void take();
   };
   /* 時間短縮の結果は知らせで返す（乗り場と同じ） */
   const hurry = async (body: Body4): Promise<Res4> => {
