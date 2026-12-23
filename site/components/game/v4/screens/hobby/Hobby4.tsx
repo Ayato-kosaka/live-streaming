@@ -59,7 +59,7 @@ export default function Hobby4(props: HobbyScreenProps4) {
   return <HobbyScreen key={`${props.id}:${props.tab}`} {...props} />;
 }
 
-function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
+function HobbyScreen({ view, id, tab: asked, close, api, go }: HobbyScreenProps4) {
   /* 口の答えは、描く前に1か所でそろえる（知らない種類・欠けた欄で落ちない。`tidy4.ts`） */
   const v = useMemo<HobbyView4>(() => tidyHobby4(view, Object.keys(QUEST4)), [view]);
   const row = v.hobbies.find((h) => h.id === id);
@@ -99,6 +99,7 @@ function HobbyScreen({ view, id, tab: asked, close, api }: HobbyScreenProps4) {
           <HobbyBook4
             h={id}
             v={v}
+            onGo={go}
             onStory={(story) => {
               /* 追う物語にして島に戻る（左上の札がその物語の次にすることを出す。VU-66） */
               writeFollow(story);

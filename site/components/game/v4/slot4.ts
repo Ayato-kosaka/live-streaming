@@ -87,6 +87,8 @@ export type HobbyScreenProps4 = {
   api: { me: () => Promise<Res4>; act: (body: Body4) => Promise<Res4> };
   close: () => void;
   open: (board: Board4) => void;
+  /** 板を閉じて、行き先を示す（行き方と同じ道案内。場所の ID か飲食店街 `eat:<地区>`） */
+  go: (place: string) => void;
 };
 
 /**

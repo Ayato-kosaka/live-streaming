@@ -32,9 +32,11 @@ import {
   RARE_SRC4,
   type StreamSrc4,
 } from "./content4";
+import {itemDone4, storyId4} from "./items";
 import {landmarkOf, landmarkView, landmarks4} from "./photo";
 import {QUIZ_DISHES4} from "./quiz.gen";
 import {type Life4} from "./shape";
+import {cityOwned4} from "./travel";
 
 /* ======================================================= 絵の参照（22章） */
 
@@ -132,8 +134,9 @@ export type BookItem4 = {
   /** 作ろうとして失敗したことがある（料理） */
   failed?: true;
   /**
-   * レシピを持っているが、まだ作っていない料理（料理の部だけ）。図鑑には載っていない（`at` は null）が、
-   * 影絵にしない（鍵を返す）。開いたレシピと開いていないレシピを、図鑑で一目で分けるため（#384 ⑭）
+   * 手に入れたが、まだ使っていないもの（持っていて作っていないレシピ・受け取って食べていない料理・行けるようになって
+   * 行っていない都市）。図鑑には載っていない（`at` は null）が、影絵にしない（鍵を返す）。
+   * 影絵のままだと、受け取った品が図鑑のどこにも見えず、消えたように見えた（#384 ⑭・決定の記録 0117）
    */
   own?: true;
   /**
@@ -192,10 +195,30 @@ function veil(items: BookItem4[]): BookItem4[] {
     if (x.at !== null) return {...x, ...kids};
     const failed = x.failed ? {failed: true as const} : {};
     /* 持っているレシピは、作る前でも鍵だけ返す（名前と絵は画面が料理の記録から引く） */
-    if (x.own) return {key: x.key, at: null, own: true as const, ...failed};
+    if (x.own) {
+      return x.key?.startsWith("d:") ?
+        {key: x.key, at: null, own: true as const, ...failed} :
+        {...x, at: null, ...kids};
+    }
     return {key: null, at: null, ...failed,
       ...(x.how ? {how: x.how} : {}), ...kids};
   });
+}
+
+/**
+ * 手に入れて、まだ使っていないものに `own` を付け、まだのものの先頭へ寄せる（ほかはもとの並びのまま）。
+ * @param {BookItem4[]} items もとの並びの項目
+ * @param {Function} has 手に入れたか（鍵の `:` のあと）
+ * @return {BookItem4[]} 項目
+ */
+function withOwn(
+  items: BookItem4[],
+  has: (id: string) => boolean,
+): BookItem4[] {
+  const own = (x: BookItem4) => x.at === null && !!x.key &&
+    has(x.key.slice(x.key.indexOf(":") + 1));
+  return [...items.filter(own).map((x) => ({...x, own: true as const})),
+    ...items.filter((x) => !own(x))];
 }
 
 /**
@@ -241,11 +264,13 @@ function cookItems(s: Life4): BookItem4[] {
  * @return {BookItem4[]} 項目
  */
 function dineItems(s: Life4): BookItem4[] {
-  return QUIZ_DISHES4.map((d) => itemOf(s, {key: `o:${d.id}`, fill: () => {
-    const art = mediaRef4(`o:${d.id}`);
-    return {name: d.name, src: {date: d.date, v: d.v},
-      ...(art ? {art} : {})};
-  }}));
+  const items = QUIZ_DISHES4.map((d) => itemOf(s, {key: `o:${d.id}`,
+    fill: () => {
+      const art = mediaRef4(`o:${d.id}`);
+      return {name: d.name, src: {date: d.date, v: d.v},
+        ...(art ? {art} : {})};
+    }}));
+  return withOwn(items, (id) => itemDone4(s, storyId4("dish", id)));
 }
 
 /**
@@ -257,6 +282,7 @@ function sightItems(s: Life4): BookItem4[] {
   const order = landmarks4().map((m, i) => ({m, i}))
     .sort((a, b) => a.m.plot.seen.date.localeCompare(b.m.plot.seen.date) ||
       a.i - b.i);
+  /* 撮っていない名所は、布を外したあとも影絵のまま（名所の正体は撮れるまで明かさない。V-C06-2・V-E03-4） */
   return order.map(({m}) => itemOf(s, {key: `l:${m.plot.id}`, fill: () => {
     const art = mediaRef4(`l:${m.plot.id}`);
     return {name: m.plot.name,
@@ -282,7 +308,7 @@ function rareSrc(id: string): StreamSrc4 | null {
  * @return {BookItem4[]} 都市の項目（中に素材と珍品）
  */
 function tripItems(s: Life4): BookItem4[] {
-  return CITIES4.map((c) => {
+  return withOwn(CITIES4.map((c) => {
     const foods = c.regional.map((f) => {
       const own = CITY_FOODS4.find((x) => x.id === f)?.src ?? c.src;
       return itemOf(s, {key: `m:${f}`,
@@ -297,7 +323,7 @@ function tripItems(s: Life4): BookItem4[] {
     const city = itemOf(s, {key: `t:${c.id}`,
       fill: () => ({name: c.name, src: c.src})});
     return {...city, items: [...foods, ...rares]};
-  });
+  }), (id) => !!s.hobbies?.travel && cityOwned4(s, id));
 }
 
 /**

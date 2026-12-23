@@ -46,7 +46,7 @@ import {CHAPTERS4} from "./chapter";
 import {recoverMs, slotWait} from "./cooldown";
 import {rng, seedOf} from "./daily";
 import {K} from "./k.gen";
-import {itemDone4, storyId4} from "./items";
+import {itemDone4, itemTime4, storyId4} from "./items";
 import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
 import {endPlay, stepPlay, type StepOut} from "./play";
 import {
@@ -321,11 +321,19 @@ export function ownedDishes4(s: Life4): Set<string> {
 
 /**
  * **受け取って、まだ食べていない料理**（図鑑の外食 `o:<料理>` が無いもの）。その街の通りの空いた席に先に出す。
+ * 並びは受け取った新しい順（席より多いときも、いちばん新しい料理は必ず出る。同じ時刻なら表の順）。
  * @param {Life4} s 書類
  * @return {Set<string>} 料理
  */
 export function freshDishes4(s: Life4): Set<string> {
-  return new Set([...ownedDishes4(s)].filter((id) => !s.dex?.[`o:${id}`]));
+  const at = (id: string) => {
+    const story = storyId4("dish", id);
+    return itemTime4(s, story, story) ?? 0;
+  };
+  return new Set([...ownedDishes4(s)].filter((id) => !s.dex?.[`o:${id}`])
+    .map((id, i) => ({id, i, at: at(id)}))
+    .sort((a, b) => b.at - a.at || a.i - b.i)
+    .map((x) => x.id));
 }
 
 /**
@@ -477,7 +485,10 @@ export function streetDishes(
     .filter((o) => slotWait(o.t, ms, now) <= 0)
     .sort((a, b) => a.back - b.back || a.seat - b.seat);
   for (const o of order) {
-    const news = pool.filter((x) => fresh?.has(x.d.id));
+    /* まだ食べていない料理のうち、まだ出していない、いちばん新しいもの1つ */
+    const next = [...(fresh ?? [])].find((id) => !taken.has(id) &&
+      pool.some((x) => x.d.id === id));
+    const news = pool.filter((x) => x.d.id === next);
     const first = news.some((x) => !taken.has(x.d.id)) ? news : pool;
     const d = drawSeat(first, island, uid, street, o.seat, o.back, taken);
     out[o.seat] = d;
@@ -799,6 +810,8 @@ export type SeatView4 = {
 export type OwnDish4 = {
   id: string;
   name: string;
+  /** 店の名前 */
+  shop: string;
   photo: string;
   /** 出る飲食店街（`STREETS4` の id と名前） */
   street: string;
@@ -950,8 +963,8 @@ function ownIn(
     .map((d) => {
       const at = st.seats.find((x) => x.free && x.dish?.id === d.id);
       const free = st.seats.some((x) => x.free);
-      return {id: d.id, name: d.name, photo: d.photo, street: st.id,
-        streetName: st.name, eaten: !!s.dex?.[`o:${d.id}`],
+      return {id: d.id, name: d.name, shop: d.shop, photo: d.photo,
+        street: st.id, streetName: st.name, eaten: !!s.dex?.[`o:${d.id}`],
         seat: at ? at.seat : null,
         backAt: at || free || !backs.length ? null : Math.min(...backs)};
     });

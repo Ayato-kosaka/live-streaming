@@ -186,6 +186,11 @@ function quiet(env, c = ctx(), open = true) {
   if (open) s.hobbies = {...s.hobbies, gourmet: {at: c.now, by: "level"}};
   return s;
 }
+/** どの料理も食べたことがある人にする（まだの料理は、重みの引きより先に、受け取った新しい順で席へ出る。V-C04-3） */
+function fed(env, s) {
+  s.dex = {...s.dex, ...Object.fromEntries(env.qg.QUIZ_DISHES4.map((d) => [`o:${d.id}`, T0]))};
+  return s;
+}
 /** 画面に返す形の美食家の欄 */
 const view = (env, s, c = ctx()) => env.en.view4(s, c, env.reg).gourmet;
 /** 空いている席の1つ目（飲食店街の順 → 席の番号の順） */
@@ -348,7 +353,7 @@ add("GM-2 空席は本人だけのもので、通りごとに K-15 の数。1席
   const K = env.K;
   const ms = seatMs(K);
   const c = ctx();
-  const s0 = quiet(env, c);
+  const s0 = fed(env, quiet(env, c));
   const g = view(env, s0, c);
   need(g.streets.length === K["K-15"].streets, "画面の通りの数が K-15 と違う");
   for (const st of g.streets) {
@@ -374,6 +379,7 @@ add("GM-2 空席は本人だけのもので、通りごとに K-15 の数。1席
   need(seatOf(at(T0 + 3 * MIN + ms), B).free, "2つ目の席が戻らない");
   /* 口を通して: テスターが全部の席を使っても、あやとの席は1つも減らない。書くのは人ごとの試しの書類だけ */
   const f = seedDb(env, [UID.t, UID.owner]);
+  for (const u of [UID.t, UID.owner]) fed(env, f.docs.get(TR(u)).v);
   const {call} = v4Caller(env, f);
   const first = await call("GET", "/game/v4/me", "Bearer owner");
   const n = K["K-15"].streets * K["K-15"].seatsPerStreet;
@@ -461,7 +467,7 @@ add("GM-4 出会える店と料理は習熟度で増え、珍しい店ほど高�
     need(Math.abs(got - p.w / tot) < 0.03, `${p.d.id}: 引いた割合 ${got.toFixed(3)} が重み ${(p.w / tot).toFixed(3)} と違う`);
   }
   /* 時刻: 使っていない席も、使って戻った席も、昼でも夜でも同じ店 */
-  const s = quiet(env);
+  const s = fed(env, quiet(env));
   const used = meal(env, s, ctx(), "none").s;
   for (const doc of [s, used]) {
     const day = Array.from({length: 24}, (_, h) => view(env, doc, ctx({now: T0 + DAY + h * H})).streets);
@@ -677,7 +683,7 @@ add("GM-12 同じ通りの空いた席に、同じ料理を並べない（2席�
   for (let i = 0; i < 120; i++) {
     const uid = `uidSELFTESTSEAT${String(i).padStart(12, "0")}`;
     const c = ctx({uid});
-    const s = quiet(env, c);
+    const s = fed(env, quiet(env, c));
     const lv = go.gourmetLevel(s);
     for (const st of view(env, s, c).streets) {
       const street = go.STREETS4.find((x) => x.id === st.id);
@@ -1182,7 +1188,7 @@ const breaks = {
     red: ["GM-13"]},
   "gm-unlock": {why: "習熟度で開く希少度（K-37 の unlockLv）を見ない",
     patches: B("game/v4/gourmet", "if (lv < g.unlockLv[rarity])\n        return 0;", ""),
-    red: ["GM-4", "GM-7", "SIM-2"]},
+    red: ["GM-4", "SIM-2"]},
   "gm-fee": {why: "入店でコインを取る",
     patches: B("game/v4/gourmet", "const l = (0, bag_1.localOf)(s, island);", "s.coins -= 10; const l = (0, bag_1.localOf)(s, island);"),
     red: ["GM-5"]},

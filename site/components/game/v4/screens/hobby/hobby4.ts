@@ -9,6 +9,7 @@
 
 import { recipeBySlug } from "@/content/recipes";
 import { gameSize } from "../../../art";
+import type { WhereView4 } from "../../story/whereNext";
 import type { Hobby4, View4 } from "../../api4";
 import { dishPic4, foodPic4 } from "../../pics";
 import { HOBBY_NAME4, iconSrc4 } from "../table4";
@@ -92,6 +93,8 @@ export type BookItem4 = {
   best?: number;
   n?: number;
   failed?: true;
+  /** 手に入れて、まだ使っていない（作っていないレシピ・食べていない料理・行っていない都市） */
+  own?: true;
   src?: { date: string; v: string; t?: number };
   art?: { photo: string; card: boolean; v: string; date: string; mark: "video" | "camera" };
   items?: BookItem4[];
@@ -128,6 +131,8 @@ export type HobbyView4 = Omit<View4, "hobbies"> & {
   book?: BookView4;
   coop?: { rows?: CoopRow4[] };
   pet?: PetView4;
+  /** 飲食店街と、持っている料理（`story/whereNext.ts` が読む） */
+  gourmet?: WhereView4["gourmet"];
 };
 
 /* ================================================================ 部と趣味（VU-22） */
