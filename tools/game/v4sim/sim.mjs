@@ -42,10 +42,16 @@ export const ASSUME = {
 };
 
 const DAY = 86400;
+/** 料理の id → 料理と、材料を「旅で持ち帰る素材」「島で採れる食材」に分けたもの（1回の試算で何十万回も引く） */
+const PARTS = new Map(RECIPES.map((r) => {
+  const all = Object.entries(r.foods);
+  return [r.id, { r, all, reg: all.filter(([f]) => isReg(f)), near: all.filter(([f]) => !isReg(f)) }];
+}));
+const recipeOf = (id) => PARTS.get(id).r;
 /** その料理の、旅で持ち帰る素材 */
-const regFoods = (r) => Object.keys(r.foods).filter(isReg);
+const regFoods = (r) => PARTS.get(r.id).reg.map(([f]) => f);
 /** 旅の素材が手持ちで足りるか（島で採れる食材は、足りなくても採れる） */
-const regOk = (st, r) => regFoods(r).every((f) => (st.inv.food[f] ?? 0) >= r.foods[f]);
+const regOk = (st, r) => PARTS.get(r.id).reg.every(([f, q]) => (st.inv.food[f] ?? 0) >= q);
 /** 数える遊び1回を、時刻と対象つきで控える（共同クエストの試算 `coop.mjs` が読む） */
 const logEv = (st, k, id) => { st.log.push({ t: st.t, k, id }); };
 
@@ -324,7 +330,7 @@ function deckFor(k, city, R) {
 export function landmarkPool(k, built, photoLv) {
   const L = v(k, "K-39");
   return (Array.isArray(built) ? LANDMARKS.filter((m) => built.includes(m.id)) : LANDMARKS.slice(0, built))
-    .filter((m) => photoLv >= 1 + Math.floor(m.order / L.unlockLvStep))
+    .filter((m) => photoLv >= Math.min(v(k, "K-51").cap, 1 + Math.floor(m.order / L.unlockLvStep)))
     .map((m) => ({ m, w: L.weights[m.rarity] * (1 + L.newerWeightBonus * m.order) }));
 }
 
@@ -390,7 +396,7 @@ export function candidates(st) {
     const fly = [...new Set(st.trips.filter(Boolean).map((x) => CITIES[x.city].id))];
     o.trip = st.trips.includes(null) ? openCities(st).map((i) => CITIES[i].id) : fly;   // 枠がふさがっていれば、もう向かっている先だけ
   }
-  if (st.open.cook) o.cook = [...st.recipes].filter((id) => regOk(st, RECIPES.find((r) => r.id === id)));
+  if (st.open.cook) o.cook = [...st.recipes].filter((id) => regOk(st, recipeOf(id)));
   if (st.open.gourmet) o.dine = [...new Set(seatDishes(st).filter((d, i) => d && st.seats[i] <= st.t).map((d) => d.id))];
   if (st.open.photo) o.photo = landmarkPool(k, marksOf(st), lvOf(st, "photo")).map((x) => x.m.id);
   if (st.open.gourmet || st.open.photo) o.edit = [...new Set([...st.inv.media, ...st.edit.queue, ...st.edit.slots.filter(Boolean).map((x) => x.item), ...(st.edit.done ?? [])].map((m) => m.id))];
@@ -462,7 +468,7 @@ function aimDaily(st) {
     } else if (t.kind === "photo") {
       const s = doPhoto(st, t.target) || (freeIdx(st.opps, st.t) >= 0 ? restTo(st, c.photo) : 0); if (s) return s;
     } else if (t.kind === "cook") {
-      const r = RECIPES.find((x) => x.id === t.target);
+      const r = recipeOf(t.target);
       if (canMake(st, r)) return doCook(st, r);
       if (!regOk(st, r)) continue;
       const lack = new Set(Object.entries(r.foods).filter(([f, q]) => q > (st.inv.food[f] ?? 0)).map(([f]) => f));
@@ -592,7 +598,7 @@ function initState(k, persona, R) {
     const s = v(k, "K-66");
     // はじめの配りもの: 食材の数を、そのレシピの食材の並び（小麦・小麦・はちみつ…）に順に配る（実装 `cook.ts` の giveStarter）
     st.recipes.add(s.recipe);
-    const r0 = RECIPES.find((r) => r.id === s.recipe);
+    const r0 = recipeOf(s.recipe);
     const row = (set) => Object.entries(r0.foods).filter(([f]) => set.includes(f)).flatMap(([f, q]) => new Array(q).fill(f));
     dealFoods(st, row(PICK_FOODS), s.pick); dealFoods(st, row(SHAKE_FOODS), s.shake);
     st.coins = s.coins; add(st, "in", "starter", s.coins);
@@ -819,7 +825,7 @@ function editBusy(st) { return st.edit.queue.length + st.edit.slots.filter(Boole
 
 /** r を n 皿作れるだけの手持ちがあるか（食材は入れ替えがきかない） */
 function canMake(st, r, n = 1) {
-  for (const [f, q] of Object.entries(r.foods)) if ((st.inv.food[f] ?? 0) < q * n) return false;
+  for (const [f, q] of PARTS.get(r.id).all) if ((st.inv.food[f] ?? 0) < q * n) return false;
   return true;
 }
 
@@ -827,7 +833,7 @@ function canCook(st, notStarter) {
   if (!st.open.cook) return null;
   let best = null;
   for (const id of st.recipes) {
-    const r = RECIPES.find((x) => x.id === id);
+    const r = recipeOf(id);
     if (notStarter && r.id === v(st.k, "K-66").recipe) continue;
     const have = canMake(st, r);
     if (have && (!best || r.tier > best.tier || (r.tier === best.tier && !st.dex.recipe.has(r.id)))) best = r;
@@ -947,18 +953,17 @@ function shortFoods(st, onlyGather, batch) {
   const out = new Set([...outPts(st, "pick"), ...(staOk ? outPts(st, "shake") : [])].map((p) => p.food));
   let best = null, bn = Infinity;
   for (const id of [...st.recipes].reverse()) {
-    const r = RECIPES.find((x) => x.id === id);
+    const r = recipeOf(id);
     if (onlyGather ? r.reg > 0 : !regOk(st, r)) continue;
     let n = 0;
-    for (const [f, q] of Object.entries(r.foods)) {
-      if (isReg(f)) continue;
+    for (const [f, q] of PARTS.get(id).near) {
       const lack = Math.max(0, q * batch - (st.inv.food[f] ?? 0));
       n += lack + (lack && !out.has(f) ? 1000 : 0);
     }
     if (n < bn) { bn = n; best = r; }
   }
   if (!best) return new Set();
-  return new Set(Object.entries(best.foods).filter(([f, q]) => !isReg(f) && q * batch > (st.inv.food[f] ?? 0)).map(([f]) => f));
+  return new Set(PARTS.get(best.id).near.filter(([f, q]) => q * batch > (st.inv.food[f] ?? 0)).map(([f]) => f));
 }
 
 /**
@@ -974,7 +979,7 @@ function shortFoods(st, onlyGather, batch) {
 function guidedCook(st) {
   const k = st.k, batch = stovesOf(k, st.stoveTier ?? st.persona.island.stoveTier);
   for (const id of st.recipes) {
-    const r = RECIPES.find((x) => x.id === id);
+    const r = recipeOf(id);
     if (r.reg === 0 && canMake(st, r, batch)) return doCook(st, canCook(st));
   }
   const short = shortFoods(st, true, batch);

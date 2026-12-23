@@ -18,8 +18,8 @@
  *   5. **対照が狙いどおりに落ちる**: `BREAK=` の値で、狙った制約が落ち、ほかは落ちない（申告した結びつきだけは一緒に
  *      落ちてよい）。狙いが落ちない対照は、測りが数えていない（2）
  *   6. **数値の仕様の表が揃っている**: `docs/island-game-v4-balance.md` の 2章に全部の K、1章に BAL の全部
- *   0. **試算の歩く秒の表（`walk.gen.mjs`）が島と同じ**（`walk.mjs` で焼き直して突き合わせる。島の置き場・道・場所ごとの
- *      食材を直したのに焼き直していなければ 1）
+ *   0. **ゲームから焼いた2枚の表が、いまのゲームと同じ**: 歩く秒の表（`walk.gen.mjs`。島の置き場・道・場所ごとの食材）と、
+ *      中身の表（`list.gen.mjs`。都市・料理・お店の料理・名所と、名所に効くもの）。直したのに焼き直していなければ 1
  *   8. **仕様の本体の表28-1 の「何を決める値か」が `k.mjs` の `what` と一字違わず同じ**（`docs/island-game-v4.md` 28章。
  *      `what` は実装の写し〈`*.gen.ts`〉にも渡るので、表を `what` に合わせる。外した番号の行は見ない。行が無いのも落とす）
  *   7. **試作で確定の値は、仮の範囲の端でも全部の制約が合格する**（`k.mjs` の `edges` を1つずつ当てる。落ちたら 1。
@@ -43,18 +43,19 @@ const problems = [];
 const noCount = [];
 const say = (ok, msg) => console.log(`${ok ? "ok  " : "NG  "} ${msg}`);
 
-// 0. 試算の歩く秒の表が島と同じ
-{
-  const r = spawnSync(process.execPath, [join(HERE, "walk.mjs")], { encoding: "utf8" });
+// 0. ゲームから焼いた2枚の表が、いまのゲームと同じ
+for (const [tool, what] of [["walk", "歩く秒の表（walk.gen.mjs）が島の道・置き場・食材"], ["list", "中身の表（list.gen.mjs）がゲームの都市・料理・お店の料理・名所"]]) {
+  const r = spawnSync(process.execPath, [join(HERE, `${tool}.mjs`)], { encoding: "utf8" });
   const ok = r.status === 0;
-  say(ok, ok ? "試算の歩く秒の表（walk.gen.mjs）が島の道・置き場・食材と同じ" : `試算の歩く秒の表が島と違う・読めない: ${(r.stdout + r.stderr).trim().split("\n").pop()}`);
-  if (!ok) problems.push("walk.gen.mjs が古い（node tools/game/v4sim/walk.mjs --write）");
+  say(ok, `試算の${what}と${ok ? "同じ" : `違う・読めない: ${(r.stdout + r.stderr).trim().split("\n").pop()}`}`);
+  if (!ok) problems.push(`${tool}.gen.mjs が古い（node tools/game/v4sim/${tool}.mjs --write）`);
 }
 // 1. 同じ種なら同じ結果
+const base = evaluate(cloneK());
 {
-  const a = JSON.stringify(evaluate(cloneK())), b = JSON.stringify(evaluate(cloneK()));
-  say(a === b, "同じ種で2回回して、同じ表になる");
-  if (a !== b) problems.push("決まった種で結果が揺れる");
+  const same = JSON.stringify(base) === JSON.stringify(evaluate(cloneK()));
+  say(same, "同じ種で2回回して、同じ表になる");
+  if (!same) problems.push("決まった種で結果が揺れる");
 }
 
 // 2. K-01 からいちばん大きい番号まで
@@ -94,7 +95,6 @@ const say = (ok, msg) => console.log(`${ok ? "ok  " : "NG  "} ${msg}`);
 }
 
 // 4. 素の値
-const base = evaluate(cloneK());
 const baseFails = new Set(base.filter((r) => !r.ok).map((r) => r.id));
 say(!baseFails.size, `素の値で ${base.length} の制約のうち ${base.length - baseFails.size} が合格`);
 if (baseFails.size) problems.push(`素の値で落ちた制約: ${[...baseFails].join(" ")}`);
@@ -159,7 +159,7 @@ if (baseFails.size) problems.push(`素の値で落ちた制約: ${[...baseFails]
       const k = cloneK();
       if (k[id].value !== null && typeof k[id].value === "object" && !Array.isArray(k[id].value)) Object.assign(k[id].value, edge);
       else k[id].value = edge;
-      const fails = evaluate(k).filter((r) => !r.ok).map((r) => r.id);
+      const fails = evaluate(k, true).filter((r) => !r.ok).map((r) => r.id);
       tried.push(id);
       if (fails.length) bad.push(`${id} ${JSON.stringify(edge)} → ${fails.join("・")}`);
     }
