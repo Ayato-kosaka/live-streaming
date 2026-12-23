@@ -65,8 +65,12 @@ const FADE_MS = 260;
 const REACH_STEP = 40;
 /** 道を引くまでの見積もり（まっすぐの距離の何倍か） */
 const DETOUR = 1.3;
+/** 掲げた皿と料理のぶん、印を上げる（単位） */
+const LIFT_UP = 34;
 /** 画面の左右のふちに寄せるときの余白（px。泡の半径 32 と、あいだ） */
 const EDGE_SIDE = 40;
+/** 左右の丸いボタンの下の名前（「島をながめる」「見わたす」）に、泡が掛からないぶん（px） */
+const EDGE_LABEL = 46;
 /** 帯もボタンも引っ込んでいるときの余白（px） */
 const EDGE_BARE = 44;
 /** 気配のあいだの、物語の足あとの濃さ */
@@ -75,11 +79,13 @@ const DIM = 0.3;
 export function makeCore4(h: CoreHost4) {
   /* ------------------------------------------------------------ 手の物・椅子・印（はじめて使うときに作る） */
 
-  let gear: { seat: Graphics; front: Container; item: Graphics; load: Sprite; hands: Graphics; mark: Graphics } | null = null;
+  let gear: { back: Graphics; seat: Graphics; front: Container; item: Graphics; load: Sprite; hands: Graphics; mark: Graphics } | null = null;
   function gearOf() {
     if (gear) return gear;
+    const back = new Graphics();
     const seat = new Graphics();
-    seat.visible = false;
+    drawSeat(back, seat);
+    back.visible = seat.visible = false;
     const front = new Container();
     const item = new Graphics();
     const load = new Sprite(Texture.EMPTY);
@@ -87,8 +93,9 @@ export function makeCore4(h: CoreHost4) {
     front.addChild(item, load);
     const hands = new Graphics();
     const mark = new Graphics();
+    h.avatar.addChildAt(back, 0);
     h.avatar.addChild(seat, hands, front, mark);
-    gear = { seat, front, item, load, hands, mark };
+    gear = { back, seat, front, item, load, hands, mark };
     return gear;
   }
 
@@ -112,7 +119,7 @@ export function makeCore4(h: CoreHost4) {
     move = null;
     h.held.alpha = 1;
     if (gear) {
-      gear.seat.visible = gear.front.visible = gear.hands.visible = gear.mark.visible = false;
+      gear.back.visible = gear.seat.visible = gear.front.visible = gear.hands.visible = gear.mark.visible = false;
       gear.load.texture = Texture.EMPTY;
     }
     m.end();
@@ -157,8 +164,7 @@ export function makeCore4(h: CoreHost4) {
     turn(kind, m.to);
     const g = gearOf();
     g.front.visible = !!hold;
-    g.seat.visible = kind === "sit";
-    if (kind === "sit") drawSeat(g.seat, m.seat);
+    g.back.visible = g.seat.visible = m.seat;
     if (hold) {
       drawGear(g.item, hold);
       /* 手に物を持つあいだ、着せ替えで持たせた品は引っ込める（手が2つに増えて見える） */
@@ -249,7 +255,7 @@ export function makeCore4(h: CoreHost4) {
       g.front.scale.x = side;
       g.front.rotation = p.gear.rot * side;
     }
-    g.seat.scale.x = side;
+    g.back.scale.x = g.seat.scale.x = side;
     g.hands.visible = p.hands > 0.02;
     if (g.hands.visible) {
       drawHands(g.hands, size.w, size.h * p.sy);
@@ -260,7 +266,8 @@ export function makeCore4(h: CoreHost4) {
     g.mark.visible = !!p.mark;
     if (p.mark) {
       drawMark(g.mark, p.mark.k, p.mark.v, calm ? 0.3 : m.t, size.h * p.sy);
-      g.mark.position.set(p.x * side, p.y);
+      /* 掲げた物があれば、その上に開く */
+      g.mark.position.set(p.x * side, p.y - (m.kind === "lift" && m.hold ? LIFT_UP : 0));
     }
     return { ...p, side };
   }
@@ -526,7 +533,7 @@ export function makeCore4(h: CoreHost4) {
         if (h.el.dataset.show) return { x0: EDGE_BARE, y0: EDGE_BARE, x1: w - EDGE_BARE, y1: H - EDGE_BARE };
         /* 上は帯と元気の下、下はボタンの上（足あとの矢印と同じ余白）。左右は泡の半分だけ空ける */
         const ins = h.insets(now());
-        return { x0: EDGE_SIDE, y0: cap(ins[0], H * 0.4), x1: w - EDGE_SIDE, y1: H - cap(ins[2], H * 0.4) };
+        return { x0: EDGE_SIDE, y0: cap(ins[0] + EDGE_LABEL, H * 0.4), x1: w - EDGE_SIDE, y1: H - cap(ins[2], H * 0.4) };
       },
       scale: () => h.rect().s,
       size: h.size,

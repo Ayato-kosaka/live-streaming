@@ -47,7 +47,7 @@ button.wd-bub { pointer-events: auto; cursor: pointer; }
 .wd-tail::before {
   content: "";
   position: absolute;
-  left: calc(var(--wd-b) * 0.46);
+  left: calc(var(--wd-b) * 0.39);
   top: calc(var(--wd-b) * -0.14);
   width: calc(var(--wd-b) * 0.28);
   height: calc(var(--wd-b) * 0.28);

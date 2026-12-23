@@ -64,25 +64,18 @@ export function drawGear(g: Graphics, k: Hold4): void {
 }
 
 /**
- * 椅子と、座った脚。**体の手前に描く**（姿は1枚の立ち絵なので、後ろに椅子を置くと、椅子の上に立って見えた）。
- * 樽の腰掛けが立ち絵の脚を隠し、前へ折った膝を描く。向いている側が +x
- * @param stool 腰掛けも描くか（置き物の椅子に座るときは、膝だけ）
+ * 椅子。背もたれは体の後ろ、座る面と前の脚は**体の手前**（姿は1枚の立ち絵なので、椅子をぜんぶ後ろに置くと、椅子の上に
+ * 立って見えた。座る面を腿の前に通すと、下に足がのぞいて、腰かけて見える）。背もたれは、向いている側の反対
  */
-export function drawSeat(g: Graphics, stool: boolean): void {
-  g.clear();
-  if (stool) {
-    g.poly([-16, -15, 16, -15, 14, 2, -14, 2]).fill(0xb9793a).stroke({ color: INK, width: 1.8, join: "round" });
-    for (const x of [-7, 0, 7]) g.moveTo(x, -13).lineTo(x * 0.9, 1).stroke({ color: 0x8a5a2b, width: 1.1 });
-    g.rect(-15, -8, 30, 3).fill(0x7c8694);
-    g.ellipse(0, -16, 17.5, 5.6).fill(0xe5574d).stroke({ color: INK, width: 1.7 });
-    g.ellipse(-2, -17.4, 12, 2.6).fill({ color: 0xff8d7f, alpha: 0.8 });
-  }
-  /* 膝 → すね → 靴（手前と奥の2本） */
-  for (const [x, y, c] of [[-3, -1.5, 0x23232c], [2, 0, 0x33333f]] as const) {
-    g.moveTo(x - 3, -19 + y).quadraticCurveTo(x + 14, -21 + y, x + 14, -8 + y).stroke({ color: INK, width: 10, cap: "round", join: "round" });
-    g.moveTo(x - 3, -19 + y).quadraticCurveTo(x + 14, -21 + y, x + 14, -8 + y).stroke({ color: c, width: 7.4, cap: "round", join: "round" });
-    g.ellipse(x + 17, -4 + y, 6.4, 3.8).fill(0xfffdf6).stroke({ color: INK, width: 1.5 });
-  }
+export function drawSeat(back: Graphics, front: Graphics): void {
+  back.clear();
+  front.clear();
+  for (const x of [-19, -9]) back.roundRect(x - 2, -48, 4, 50, 2).fill(0x8a5a2b).stroke({ color: INK, width: 1.4 });
+  for (const y of [-45, -34]) back.roundRect(-21, y, 14, 6, 2.6).fill(0xc98a3c).stroke({ color: INK, width: 1.4 });
+  for (const x of [-15, 14]) front.roundRect(x - 2.2, -11, 4.4, 13, 1.8).fill(0x8a5a2b).stroke({ color: INK, width: 1.4 });
+  front.roundRect(-19, -13.5, 37, 5.4, 2.4).fill(0xb9793a).stroke({ color: INK, width: 1.5 });
+  front.roundRect(-18, -18.5, 35, 7, 3.4).fill(0xe5574d).stroke({ color: INK, width: 1.6 });
+  front.roundRect(-14, -17.4, 27, 2, 1).fill({ color: 0xffa79b, alpha: 0.8 });
 }
 
 /** 頭を抱える手（`w` は姿の横幅・`h` は背） */

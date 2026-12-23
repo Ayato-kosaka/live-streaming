@@ -18,6 +18,7 @@
  * | `NOTEXT=1` | 字と数を全部消す（字なしで伝わるかを見る） |
  * | `THUMB=1` | 画面の下半分だけを押す（上を押す台本は、そこで止まる） |
  * | `SHOW` | 見本のどれを出すか（`stoves`・`pick`・`tell`・`name`・`fly`・`scent`・`fog`） |
+ * | `COST=1` | 見本だけ。見本を出したコマと出さないコマを交互に 6 回ずつ測り、重さの比を出す（`LITE=1` と一緒に） |
  * | `CROP=x,y,w,h` | 1枚ごとに切り抜く（画面の px） |
  * | `OUT` | 1枚の置き場（既定 `out/world_film/<遊び>-<state>.png`） |
  *
@@ -254,6 +255,25 @@ for (const p of plan) {
     shots.push({ t: p.t, png: (await page.screenshot({ timeout: 90_000 }).catch(() => Buffer.alloc(0))).toString("base64"), bad: fail });
     break;
   }
+}
+
+if (env.COST === "1" && PLAY === "demo") {
+  /* 同じ頁の中で、出す・消すを交互に測る（混んだ箱でも、比は動きにくい） */
+  const one = async (what) => {
+    await page.evaluate((b) => window.__world4.show(b), what);
+    await page.clock.runFor(700);
+    const t = performance.now();
+    await page.clock.runFor(2000);
+    return performance.now() - t;
+  };
+  const on = [];
+  const off = [];
+  for (let i = 0; i < 6; i++) {
+    off.push(await one(null));
+    on.push(await one(env.SHOW || "stoves"));
+  }
+  const mid = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
+  console.log(`world_film: 重さ ${(mid(on) / mid(off)).toFixed(2)} 倍（2秒ぶんのコマ。出さない ${Math.round(mid(off))}ms・出す ${Math.round(mid(on))}ms）`);
 }
 
 /* ------------------------------------------------------------ 1枚に並べる */

@@ -99,7 +99,7 @@ export default function Demo4({ stage, away }: { stage: StageScope4; away: boole
     }
     if (show === "fog") {
       const m = stage.me();
-      fx.push(fog4(stage, { x: m.x - 230, y: m.y - 330, w: 460, h: 170 }, { alpha: 0.95 }), twinkle4(stage, { x: m.x + 60, y: m.y - 160 }, { w: 90, h: 120 }), ripple4(stage, { x: m.x, y: m.y + 40 }));
+      fx.push(fog4(stage, { x: m.x - 110, y: m.y - 190, w: 220, h: 80 }, { alpha: 0.95 }), twinkle4(stage, { x: m.x + 45, y: m.y - 20 }, { w: 50, h: 70 }), ripple4(stage, { x: m.x, y: m.y + 40 }));
     }
     if (show === "name") {
       const m = stage.me();
