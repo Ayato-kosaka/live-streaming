@@ -327,6 +327,8 @@ export function room4(stage: Stage4, o: { foot: XY; stand: XY; room: string | nu
       const to = over(c) ? 1 : 0;
       s.k = calm ? to : s.k + Math.sign(to - s.k) * Math.min(Math.abs(to - s.k), dt * 5);
       c.alpha = s.a * (1 - s.k);
+      /* いっしょに島にいる人の濃さは、描き手が毎コマ書き戻す。透けきる所で、描くのを止める */
+      c.renderable = s.k < 0.7;
       if (!to && s.k <= 0) veiled.delete(c);
     }
   };
@@ -423,7 +425,10 @@ export function room4(stage: Stage4, o: { foot: XY; stand: XY; room: string | nu
     },
     off() {
       stop();
-      for (const [c, s] of veiled) if (!c.destroyed) c.alpha = s.a;
+      for (const [c, s] of veiled) if (!c.destroyed) {
+        c.alpha = s.a;
+        c.renderable = true;
+      }
       veiled.clear();
       for (const b of bites) if (!b.g.destroyed) b.g.destroy({ children: true });
       for (const x of [box, chair, desk, dish, vapor]) if (!x.destroyed) x.destroy({ children: true });
