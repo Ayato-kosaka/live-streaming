@@ -217,7 +217,7 @@ export const PLAY4_CHAPTERS: readonly Play4Chapter[] = [
           ["料理が増えるほど、", "街の匂いも増えて、", "めずらしい店に出会えます。"],
         ],
         art: { id: "gourmet", alt: "旧市街の路地の席で、土鍋の料理をスマホで撮るあやと" },
-        fig: { id: "gourmet", shot: "灯りのついた小さなお店の前。匂いの帯が流れてくる通りと、右下の「入る」のボタン" },
+        fig: { id: "gourmet", shot: "灯りのついた小さなお店の前。隣はまだ閉まったお店。右下に「入る」のボタン" },
       },
       {
         id: "photo",

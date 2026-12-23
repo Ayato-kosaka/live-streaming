@@ -209,6 +209,11 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
       if (d < AIR4.sound || seen) near4.set(o.key, o.at);
       else near4.delete(o.key);
       const shopView = map.get(o.at)?.open;
+      /* 席を立ったばかりの店は、もう知っている（見つけた印を出し直さない） */
+      if (o.resume) {
+        found.add(o.key);
+        turned.add(o.key);
+      }
       /* 見つけた（店が画面に入った瞬間。1つの席に1度） */
       if (seen && !found.has(o.key) && shopView && d < AIR4.sound) {
         found.add(o.key);
