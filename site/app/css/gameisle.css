@@ -170,8 +170,9 @@ html[data-gi-keys] .gi-surface:focus-visible { box-shadow: inset 0 0 0 3px rgba(
   position: absolute;
   left: min(0px, calc(50% - 24px));
   right: min(0px, calc(50% - 24px));
-  top: min(0px, calc(50% - 24px));
-  bottom: min(0px, calc(50% - 24px));
+  /* --mt --mb は、隣の札に隠れて足りないぶん（`farCss`） */
+  top: min(calc(0px - var(--mt, 0px)), calc(50% - 24px));
+  bottom: min(calc(0px - var(--mb, 0px)), calc(50% - 24px));
 }
 .gi-door:focus-visible .gi-plate { outline: 3px solid #fffdf6; outline-offset: 2px; }
 .gi-plate {
