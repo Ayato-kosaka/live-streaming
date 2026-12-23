@@ -309,7 +309,8 @@ export function settleEdit(s: Life4, lanes: number, now: number): boolean {
  * @return {number} 数
  */
 function used(e: Edit4): number {
-  return e.queue.length + busyLanes(e).length;
+  const k = shownEdit4(e);
+  return k.queue.length + busyLanes(k).length;
 }
 
 /**
@@ -457,6 +458,18 @@ function lineOf(key: string): MediaLine4 {
       name: key.split(":")[1] ?? key, star, media};
 }
 
+/**
+ * 編集所のうち、画面に返す分（品の表から消えた素材は、書類に残して返さない。番号の字がそのまま出ていた）。
+ * @param {Edit4} e 編集所
+ * @return {Edit4} 返す分
+ */
+function shownEdit4(e: Edit4): Edit4 {
+  const known = (x: {key: string}) => parseMediaKey(x.key) !== null;
+  return {...e, queue: e.queue.filter(known), done: e.done.filter(known),
+    lanes: Object.fromEntries(Object.entries(e.lanes)
+      .filter(([, l]) => known(l)))};
+}
+
 /** 画面に返す編集所の欄 */
 export type EditView4 = {
   /** 同時処理枠の数（K-43）と上限 */
@@ -530,7 +543,7 @@ export function lastAtOf(
  * @return {EditView4} 形
  */
 export function editView(s: Life4, world: World4, now: number): EditView4 {
-  const e = editOf(s);
+  const e = shownEdit4(editOf(s));
   const lanes = lanesOf(world);
   const lv = gourmetLevel(s);
   const ms = editMs4(lv);

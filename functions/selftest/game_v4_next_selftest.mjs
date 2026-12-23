@@ -133,7 +133,7 @@ const CASES = {
     return T0 + (600_000 - 210_000) - env.K["K-80"].earlyMs;
   }},
   edit: {part: "edit", make(s) {
-    s.edit = {queue: [], lanes: {"lane-1": {key: "f:charles-bridge:3", startedAt: T0 - MIN, endsAt: T0 + 40 * MIN}}, done: []};
+    s.edit = {queue: [], lanes: {"lane-1": {key: "f:river-galleon:3", startedAt: T0 - MIN, endsAt: T0 + 40 * MIN}}, done: []};
     return T0 + 40 * MIN;
   }},
   seat: {part: "gourmet", make(s, env) {
@@ -215,7 +215,7 @@ const checks = [
     s.pets = ["kuro", "shiro"];
     s.petState = Object.fromEntries(s.pets.map((id, i) => [id, {bond: 0, energy: 3, energyAt: T0 - 1000 - i * 37_000, full: 80, fullAt: T0 - i * 51_000, care: {}, tricks: {}}]));
     s.trips = {"trip-1": {city: "sofia", ride: "walk", startedAt: T0 - MIN, endsAt: T0 + 20 * MIN, seed: 1}};
-    s.edit = {queue: [], lanes: {"lane-1": {key: "f:charles-bridge:3", startedAt: T0, endsAt: T0 + 25 * MIN}}, done: []};
+    s.edit = {queue: [], lanes: {"lane-1": {key: "f:river-galleon:3", startedAt: T0, endsAt: T0 + 25 * MIN}}, done: []};
     (s.local[W.island] ??= {}).shots = {0: T0 - MIN};
     let now = T0;
     let n = 0;

@@ -541,7 +541,10 @@ export function travelView(s: Life4, slots: number, now: number): TravelView {
       .filter((id) => isObj(trips[id]))
       .map((id) => {
         const t = trips[id];
-        return {slot: id, city: t.city ?? null, ride: t.ride ?? null,
+        /* 表から消えた街・乗り物は、前の冒険から移した旅と同じく、名前なしで返す */
+        const city = CITIES4.find((c) => c.id === t.city)?.id ?? null;
+        const ride = RIDES4.find((x) => x === t.ride) ?? null;
+        return {slot: id, city, ride,
           startedAt: Number(t.startedAt), endsAt: Number(t.endsAt),
           ready: now >= Number(t.endsAt), old: !!t.old};
       }),

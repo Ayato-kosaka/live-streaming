@@ -39,6 +39,7 @@ import {bagView4} from "./bagview";
 import {level4} from "./catalog";
 import {giveStarter} from "./cook";
 import {soonest4, staminaMax} from "./cooldown";
+import {repair4, settlePlays4} from "./repair4";
 import {tallyOf4, type Tally4} from "./coop";
 import {dailyHit, ensureDaily} from "./daily";
 import {day4} from "./day";
@@ -444,11 +445,11 @@ function sameKind(v: unknown, d: unknown): boolean {
  * コイン・島民経験値・持つ位置が欠けた人には、画面に返す形からその欄ごと消えると分かった）
  * 値の入っている欄は触らない。欠けた欄・種類の違う欄だけを素の値（空・0・決まった位置）にする。
  * はじめの配りもの（コイン K-66・最初のレシピ）は配らない（作り直しで2度配らない）。
- * 今日のデイリーが壊れていれば捨てる（取引の頭の `ensureDaily` が作り直す）。
+ * 入れ物の中の1件ずつは `repair4.ts` が検める。
  * @param {Life4} s 書類の写し（書き換える）
  * @param {string} uid 本人
  * @param {number} now いま
- * @return {number} そろえた欄の数
+ * @return {number} そろえた欄と、直した1件の数
  */
 export function fill4(s: Life4, uid: string, now: number): number {
   const t = s as unknown as Json;
@@ -468,12 +469,7 @@ export function fill4(s: Life4, uid: string, now: number): number {
       n++;
     }
   }
-  if (t.daily !== undefined &&
-    !(isObj(t.daily) && Array.isArray(t.daily.tasks))) {
-    delete t.daily;
-    n++;
-  }
-  return n;
+  return n + repair4(s, now);
 }
 
 /* ======================================================= 行動の数え */
@@ -613,6 +609,7 @@ export function prepare(raw: Json | null, c: Ctx4, reg: Reg4): Life4 | null {
   } else {
     s = clone(raw) as unknown as Life4;
     fill4(s, c.uid, c.now);
+    settlePlays4(s, c.world.island, c.now);
   }
   const p = noProgress();
   const lv0 = residentLevel(s.residentXp);
@@ -622,6 +619,14 @@ export function prepare(raw: Json | null, c: Ctx4, reg: Reg4): Life4 | null {
   for (const part of reg.parts) part.settle?.(s, c.now, c.world);
   return s;
 }
+
+/**
+ * 依頼の表（K-07）に在る種類か（表から消えた種類は、書類に残して画面に返さない）。
+ * @param {object} t 依頼
+ * @return {boolean} 在れば true
+ */
+const knownTask4 = (t: {type: string}): boolean =>
+  Object.keys(K["K-07"].types).includes(t.type);
 
 /**
  * 変わったか（書くかどうか）。
@@ -871,7 +876,7 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
     daily: {
       day: today,
       reward: K["K-06"],
-      tasks: (daily?.tasks ?? []).map((t) => ({
+      tasks: (daily?.tasks ?? []).filter(knownTask4).map((t) => ({
         id: t.id, type: t.type, target: t.target, need: t.need, n: t.n,
         done: t.done !== null,
       })),

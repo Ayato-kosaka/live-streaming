@@ -90,7 +90,7 @@ const xpOp = defineOp<{hobby: Hobby4; n: number}>({
     b.n <= 10000 ? {hobby: b.hobby as Hobby4, n: b.n} : null,
   run(s, b) {
     if (!s.hobbies?.[b.hobby]) return {ok: false, why: "locked"};
-    s.xp = {...s.xp, [b.hobby]: (Number(s.xp?.[b.hobby]) || 0) + b.n};
+    s.xp = {...s.xp, [b.hobby]: s.xp[b.hobby] + b.n};
     return {ok: true, got: {}};
   },
 });

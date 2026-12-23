@@ -225,7 +225,7 @@ const CASES = {
   },
   edit(env) {
     const s = base(env);
-    s.edit = {queue: [], lanes: {}, done: [{key: "f:charles-bridge:3", coins: 30, at: T0 - MIN}]};
+    s.edit = {queue: [], lanes: {}, done: [{key: "f:river-galleon:3", coins: 30, at: T0 - MIN}]};
     const t = turn(env, s, {type: "edit.take"});
     return t.bad ?? match(env, t, {board: t.got.edit.taken.coins});
   },
@@ -283,7 +283,7 @@ checks.push(
   }},
   {name: "GT-lost", run(env) {
     const s = base(env);
-    s.edit = {queue: [], lanes: {}, done: [{key: "f:charles-bridge:3", coins: 30, at: T0 - MIN}]};
+    s.edit = {queue: [], lanes: {}, done: [{key: "f:river-galleon:3", coins: 30, at: T0 - MIN}]};
     const t = turn(env, s, {type: "edit.take"});
     if (t.bad) return t.bad;
     const said = env.rp.replyOf4(t.prev, t.next, t.got, true);

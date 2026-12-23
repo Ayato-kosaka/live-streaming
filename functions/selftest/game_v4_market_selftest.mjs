@@ -785,7 +785,7 @@ const breaks = {
       "return l.status === \"open\" && l.left > 0;"),
     red: ["MK-3", "MK-6"]},
   "mk-mint": {why: "買う人のコインを減らさない（売り買いがコインを生む）",
-    patches: B("game/v4/parts/market", "s.coins = (Number(s.coins) || 0) - f.spent;\n", ""),
+    patches: B("game/v4/parts/market", "s.coins = s.coins - f.spent;\n", ""),
     red: ["MK-3", "MK-4", "MK-5"]},
   "mk-race": {why: "買いの候補を取引の外で読む（同時の買いで数え直さない）",
     patches: B("game/v4/serve", "side: await readSide(db, tx, route, reads, job.now, job.uid)", "side: await readSide(db, null, route, reads, job.now, job.uid)"),

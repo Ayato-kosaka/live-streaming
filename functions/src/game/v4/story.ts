@@ -84,7 +84,7 @@ import {
 import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
 import {bringPet4} from "./pet";
 import {HOBBIES4, type Life4} from "./shape";
-import {foodCity4, type Where4} from "./shelf";
+import {allItemStories4, foodCity4, type Where4} from "./shelf";
 import {type WhyOf4} from "./why4";
 
 /* ======================================================= 章の骨組み */
@@ -595,7 +595,7 @@ function needMet(s: Life4, ch: Chapter4): boolean {
  * @return {boolean} 始まっていれば true
  */
 export function chapterOpen(s: Life4, ch: Chapter4): boolean {
-  if (ch.kind === "item") return startedItems4(s).includes(ch.id);
+  if (ch.kind === "item") return startedKnown4(s).includes(ch.id);
   const before = ch.after.length === 0 || ch.after.some((id) => {
     const a = chapterOf(id);
     return a !== null && chapterDone(s, a);
@@ -620,13 +620,31 @@ export function mainNow(s: Life4): Chapter4 | null {
   return null;
 }
 
+/** 品の表に在る中身の物語（1回だけ組む。章が渡す中身も入れる） */
+let KNOWN4: ReadonlySet<string> | null = null;
+
+/**
+ * 始めた中身の物語のうち、品の表に在るもの（表から消えた中身は、書類に残し、画面にも進みにも出さない。番号の字が
+ * そのまま「買ったもの」に出ていた）。
+ * @param {Life4} s 書類
+ * @return {string[]} 物語の id（始めた順）
+ */
+export function startedKnown4(s: Life4): string[] {
+  KNOWN4 ??= new Set([...allItemStories4(), ...STORY.map((ch) => ch.id)]);
+  const known = KNOWN4;
+  return startedItems4(s).filter((id) => {
+    const it = parseStory4(id);
+    return known.has(id) || (it !== null && chapterGiven4(it));
+  });
+}
+
 /**
  * 始めた中身の物語の章（始めた順。`story.items`）。
  * @param {Life4} s 書類
  * @return {Chapter4[]} 章
  */
 export function itemChapters(s: Life4): Chapter4[] {
-  return startedItems4(s).map(itemChapter)
+  return startedKnown4(s).map(itemChapter)
     .filter((ch): ch is Chapter4 => ch !== null);
 }
 
@@ -1117,7 +1135,7 @@ export function storyView(s: Life4): StoryView4 {
     open,
     done: [...STORY.filter((ch) => ch.kind === "main"), ...itemChapters(s)]
       .filter((ch) => chapterDone(s, ch)).map((ch) => ch.id),
-    items: startedItems4(s),
+    items: startedKnown4(s),
     tips: tipsOf(s),
     chooseAt,
   };

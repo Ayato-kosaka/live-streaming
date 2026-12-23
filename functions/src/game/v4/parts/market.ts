@@ -136,7 +136,7 @@ const cancelOp = defineOp<{id: string}>({
     if (l.status === "cancelled") return {ok: false, why: "already"};
     if (l.status !== "open") return {ok: false, why: "gone"};
     if (l.left > 0) addItem4(s, c.world.island, l.key, l.left, c.now);
-    s.coins = (Number(s.coins) || 0) + l.proceeds;
+    s.coins = s.coins + l.proceeds;
     const next: Listing4 = {...l, status: "cancelled", left: 0, proceeds: 0,
       live: false};
     return {ok: true, puts: [put(next, c.now)],
@@ -181,7 +181,7 @@ const buyOp = defineOp<BuyBody>({
       .map((l) => put({...l, status: "done"}, c.now));
     const f = fill4(cands, b.qty, prices[b.maxStep], c.uid, c.now);
     if (f.bought === 0) return {ok: false, why: "sold-out", puts: swept};
-    if ((Number(s.coins) || 0) < f.spent) {
+    if (s.coins < f.spent) {
       return {ok: false, why: "coins", puts: swept};
     }
     const byId = new Map(cands.map((l) => [l.id, l]));
@@ -194,7 +194,7 @@ const buyOp = defineOp<BuyBody>({
         proceeds: l.proceeds + x.n * x.price - x.fee,
         status: left > 0 ? "open" : "done"}, c.now));
     }
-    s.coins = (Number(s.coins) || 0) - f.spent;
+    s.coins = s.coins - f.spent;
     addItem4(s, island, b.key, f.bought, c.now);
     const done = new Set(sold.map((p) => p.id));
     return {ok: true, puts: [...swept.filter((p) => !done.has(p.id)), ...sold],
@@ -230,7 +230,7 @@ const claimOp = defineOp<Record<string, never>>({
      * 開いたままの前の画面も知っている理由（`already`）で返す（新しい理由は「もう一度押して」と言わせてしまう）
      */
     if (!puts.length) return {ok: false, why: "already"};
-    s.coins = (Number(s.coins) || 0) + coins;
+    s.coins = s.coins + coins;
     return {ok: true, puts, got: {market: {did: "claim", n, coins}}};
   },
 });
