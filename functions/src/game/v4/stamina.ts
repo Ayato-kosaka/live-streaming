@@ -209,16 +209,16 @@ export function payStamina(s: Life4, act: StaminaAct, now: number): boolean {
  * @param {StaminaAct} act 払う行動（`dine`・`photo`）
  * @param {number} now いま
  * @param {Function} make 新しい1回の中身を作る（席・撮影の機会を使う）。断るなら理由の字
- * @return {{play: Play4, resumed: boolean} | {why: Why4}} 1回か、断る理由
+ * @return {{play: Play4, resumed: boolean} | {why: string}} 1回か、断る理由
  */
-export function beginPaid(
+export function beginPaid<W extends Why4>(
   s: Life4,
   slot: PlaySlot,
   act: StaminaAct,
   now: number,
-  make: () => Fresh | {why: Why4},
-): {play: Play4; resumed: boolean} | {why: Why4} {
-  return beginPlay(s, slot, now, () => {
+  make: () => Fresh | {why: W},
+): {play: Play4; resumed: boolean} | {why: W | "quota" | "stamina"} {
+  return beginPlay<W | "stamina">(s, slot, now, () => {
     if (!canPay(s, act, now)) return {why: "stamina"};
     const f = make();
     if ("why" in f) return f;

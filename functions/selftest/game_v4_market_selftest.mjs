@@ -372,6 +372,11 @@ add("MK-3 2人で、出品 → 購入 → 受け取り → 期限切れの戻り
   const cx = await p.post(SELLER, {type: "market.cancel", id: l1.got.market.id});
   need(cx.ok && cx.got.market.n === 1 && cx.got.market.coins === 0 && by(l1).status === "cancelled" && p.bag(SELLER, food) === 6,
     `取り下げで残りが戻らない（${JSON.stringify(cx.got ?? cx.why)}）`);
+  /* 取り下げ直しは「済んでいる」、売れた品の取り下げは「売り場から下がっている」（字が別。何も動かない） */
+  const cx2 = await p.post(SELLER, {type: "market.cancel", id: l1.got.market.id});
+  const cs = await p.post(SELLER, {type: "market.cancel", id: l2.got.market.id});
+  need(!cx2.ok && cx2.why === "already" && !cs.ok && cs.why === "gone" && p.bag(SELLER, food) === 6,
+    `取り下げ直し ${cx2.why}・売れた品 ${cs.why}`);
   /* ほかの人の出品は下げられない */
   const l4 = await list(p, SELLER, dish, 1, 0);
   const steal = await p.post(BUYER, {type: "market.cancel", id: l4.got.market.id});
@@ -575,7 +580,7 @@ add("MK-8 名前を出さない・相手を選べない: 売り台と答えに�
   p.set(OTHER, (d) => (d.coins = c0));
   const once = await p.post(OTHER, {type: "market.claim"});
   const twice = await p.post(OTHER, {type: "market.claim"});
-  need(once.ok && !twice.ok && twice.why === "claimed" && p.coins(OTHER) === c0 + once.got.market.coins,
+  need(once.ok && !twice.ok && twice.why === "already" && p.coins(OTHER) === c0 + once.got.market.coins,
     `受け取りを2度できた（${JSON.stringify(twice.got ?? twice.why)}）`);
   /* 答えに、ほかの人の名前・出品の id・出した時刻が入らない */
   const seen = JSON.stringify([await p.me(BUYER), b]);
@@ -726,6 +731,8 @@ add("MK-12 1つの出品は、何回に分けて売れても、受け取る額�
 
 const B = (rel, from, to) => ({[rel]: [[from, to]]});
 const breaks = {
+  "mk-cancelwhy": {why: "直す前: 取り下げ直しも、売れた品と同じ「もう無い」で断る",
+    patches: B("game/v4/parts/market", "why: \"already\" };\n        if (l.status !== \"open\")", "why: \"gone\" };\n        if (l.status !== \"open\")"), red: ["MK-3"]},
   "mk-buff": {why: "バフの品（b:）を出せる種類に足す",
     patches: B("game/v4/market", "{ head: \"f\", star: true, what: \"写真素材\" },",
       "{ head: \"f\", star: true, what: \"写真素材\" },\n    { head: \"b\", star: false, what: \"バフ\" },"),

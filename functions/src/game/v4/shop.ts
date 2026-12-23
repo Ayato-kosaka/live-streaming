@@ -45,7 +45,7 @@ import {landmarkOf} from "./photo";
 import {isStar, starMult} from "./quality";
 import {type PlaceId4} from "./places4";
 import {isObj, type Hobby4, type Life4} from "./shape";
-import {type Why4} from "./why4";
+import {type WhyOf4} from "./why4";
 
 /* ======================================================= 売店が売る品 */
 
@@ -111,7 +111,7 @@ export type Bought4 = {key: string; n: number; coins: number};
  * @param {number} n 個数
  * @param {string} island 章の島（持ち物の置き場）
  * @param {number} now いま
- * @return {Bought4 | {why: Why4}} 買ったものか、断る理由
+ * @return {Bought4 | {why: string}} 買ったものか、断る理由
  */
 export function buyShop(
   s: Life4,
@@ -119,7 +119,7 @@ export function buyShop(
   n: number,
   island: string,
   now: number,
-): Bought4 | {why: Why4} {
+): Bought4 | {why: WhyOf4<"shop.buy">} {
   const price = salePrice(key);
   if (price === null || !Number.isInteger(n) || n < 1) {
     return {why: "bad-request"};
@@ -150,14 +150,14 @@ export function buyShop(
  * @param {BuffApp4} app アプリ
  * @param {string} island 章の島（持ち物の置き場）
  * @param {number} now いま
- * @return {Active4 | {why: Why4}} 効かせたバフか、断る理由
+ * @return {Active4 | {why: string}} 効かせたバフか、断る理由
  */
 export function useBuffItem(
   s: Life4,
   app: BuffApp4,
   island: string,
   now: number,
-): Active4 | {why: Why4} {
+): Active4 | {why: WhyOf4<"buff.use">} {
   const def = buffDef(app);
   if (!def) return {why: "bad-request"};
   if (!s.hobbies?.[def.hobby]) return {why: "locked"};

@@ -225,7 +225,7 @@ const startOp = defineOp<{stove: number; recipe: string | null}>({
       busy >= stovesOpen(c.world))) {
       return {ok: false, why: "stove"};
     }
-    const r = beginPlay(s, slot, c.now, () => {
+    const r = beginPlay<"no-material" | "no-recipe">(s, slot, c.now, () => {
       const rec = recipe4(String(b.recipe));
       if (!rec || !(s.recipes ?? []).includes(rec.id)) {
         return {why: "no-recipe"};

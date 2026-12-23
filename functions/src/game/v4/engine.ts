@@ -79,7 +79,7 @@ import {
   type Hobby4,
   type Life4,
 } from "./shape";
-import {type Op4, type Why4} from "./why4";
+import {type Op4, type Why4, type WhyOf4} from "./why4";
 
 /** 本文・結果の形 */
 export type Json = Record<string, unknown>;
@@ -144,8 +144,8 @@ export type Row4 = {id: string; data: Json};
 /** 書く1件（中身の全部を書く。同じ取引で読んだものに重ねて作る） */
 export type Put4 = {col: SideCol4; id: string; data: Json};
 
-/** 部品の `run` が返す結果 */
-export type Done4 =
+/** 部品の `run` が返す結果（断りの理由は、その操作が `OPS4` に書いたものだけ） */
+export type Done4<O extends Op4 = Op4> =
   | {
       ok: true; got?: Json; events?: string[]; puts?: Put4[];
       /** 終えた記録を書いた章（物語の部品だけ。報酬は `credit` が付ける。VS-27） */
@@ -155,12 +155,18 @@ export type Done4 =
    * 断っても書くもの（`puts`）は、人の書類を変えない片付けだけ（期限の過ぎた出品を売り台から
    * 下げる。G-44）。書いた回は、口が同じ操作を1度だけやり直す（`serve.ts`）
    */
-  | {ok: false; why: Why4; puts?: Put4[]};
+  | {ok: false; why: WhyOf4<O>; puts?: Put4[]};
 
-/** 操作の部品の1つ（`B` は形を見たあとの本文） */
-export type OpDef4<B> = {
+/**
+ * 操作の部品の1つ（`B` は形を見たあとの本文）。操作の名前ごとの形を並べたもので、`type` に書いた名前の
+ * `OPS4` に無い理由を `run` が返すと、ここの型検査で落ちる
+ */
+export type OpDef4<B> = {[O in Op4]: OpShape4<B, O>}[Op4];
+
+/** 操作の部品1つの形 */
+type OpShape4<B, O extends Op4> = {
   /** 操作の名前（`type`。`why4.ts` の `OPS4` に、返しうる理由といっしょに書く） */
-  type: Op4;
+  type: O;
   /** 本文の形だけを見る。違えば null（**何も書かず、1日の枠も使わない**。G-95） */
   parse(body: Json): B | null;
   /** 切り替えの前の試しの書類でだけ受ける */
@@ -183,7 +189,7 @@ export type OpDef4<B> = {
    */
   reads?(body: B, c: Ctx4): Read4[];
   /** 書類の写しを書き換える。断るときは `{ok: false}`（写しは捨てる） */
-  run(s: Life4, body: B, c: Ctx4): Done4;
+  run(s: Life4, body: B, c: Ctx4): Done4<O>;
 };
 
 /** 並びに入れる形（本文の型を消したもの） */
@@ -577,7 +583,7 @@ export type Out4 =
       /** 書くか（変わったときだけ） */
       write: boolean;
       ok: boolean;
-      why?: string;
+      why?: Why4;
       got?: Json;
       /** 同じ番号の2度目だった */
       again?: boolean;

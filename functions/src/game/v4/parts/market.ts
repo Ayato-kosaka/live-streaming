@@ -129,9 +129,12 @@ const cancelOp = defineOp<{id: string}>({
   run(s, b, c) {
     const [l] = ownListings4(c.side?.one);
     /* **自分のものだけ。** ほかの人のものは「無い」と同じに答える */
-    if (!l || l.id !== b.id || l.seller !== c.uid || l.status !== "open") {
+    if (!l || l.id !== b.id || l.seller !== c.uid) {
       return {ok: false, why: "gone"};
     }
+    /* もう取り下げてある（ほかの端末・返事の消えた1回）と、売れたか期限で売り台から下がったものは、言うことが違う */
+    if (l.status === "cancelled") return {ok: false, why: "already"};
+    if (l.status !== "open") return {ok: false, why: "gone"};
     if (l.left > 0) addItem4(s, c.world.island, l.key, l.left, c.now);
     s.coins = (Number(s.coins) || 0) + l.proceeds;
     const got = {did: "cancel", key: l.key, n: l.left, coins: l.proceeds};
@@ -221,8 +224,11 @@ const claimOp = defineOp<Record<string, never>>({
       puts.push(put({...l, proceeds: 0, left: l.left - back, status,
         live: status === "open"}, c.now));
     }
-    /* ほかの端末・返事の消えた1回で、もう受け取り終えている。棚の売り切れ（`gone`）と同じ理由で返さない */
-    if (!puts.length) return {ok: false, why: "claimed"};
+    /*
+     * ほかの端末・返事の消えた1回で、もう受け取り終えている。棚の売り切れ（`gone`）と同じ理由で返さない。
+     * 開いたままの前の画面も知っている理由（`already`）で返す（新しい理由は「もう一度押して」と言わせてしまう）
+     */
+    if (!puts.length) return {ok: false, why: "already"};
     s.coins = (Number(s.coins) || 0) + coins;
     return {ok: true, puts, got: {market: {did: "claim", n, coins}}};
   },

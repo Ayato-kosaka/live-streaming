@@ -41,7 +41,7 @@ try {
 const FILES = {
   queue: "ui/noticeQueue.ts",
   notice: "ui/notice.tsx",
-  reply: "screens/reply4.ts",
+  whys: "why4.ts",
   place: "screens/place/facility4.tsx",
   pet: "screens/place/PetHouse4.tsx",
   tower: "screens/place/Tower4.tsx",
@@ -56,6 +56,7 @@ const SRC = Object.fromEntries(Object.entries(FILES).map(([k, p]) => [k, readFil
 /** 口の断りの理由のうち、遊ぶ人の画面に出ないもの（理由つき） */
 const HIDDEN = {
   trial: "検証用の画面だけの操作（遊ぶ人の画面には押す所が無い）",
+  "no-character": "検証用の画面だけの操作（自分のキャラクターを借りる口の断り）",
   cap: "着せ替えの保存数の歯止め。画面が先に数を絞る",
   missing: "物語の材料の内訳の中の印。断りとして返さない",
 };
@@ -107,6 +108,8 @@ async function load(src) {
   const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
   return import(`data:text/javascript;base64,${Buffer.from(js).toString("base64")}`);
 }
+/** 断りの字の表（`why4.ts`）を、読んだ字のまま動かす */
+const whyMod = (s, file = join(V4, "why4.ts")) => world({ edit: (f, src) => (f === join(V4, "why4.ts") ? s.whys : src) })(file);
 const need = (ok, m) => {
   if (!ok) throw new Error(m);
 };
@@ -140,21 +143,22 @@ const LEGS = {
     need(m.shownNotices4(mix, true).map((x) => x.id).join() === "0,1" && m.shownNotices4(mix.slice(2), true).map((x) => x.id).join() === "2", "島の上の知らせが1段に収まらない");
   },
   async why(s) {
-    const known = new Set([
-      ...Object.keys(tableOf(s.reply, "WHY4")), ...Object.keys(tableOf(s.place, "WHY_PLACE")), ...Object.keys(tableOf(s.pet, "WHY")),
-      ...Object.keys(tableOf(s.tower, "WHY")), ...Object.keys(tableOf(s.eatery, "WHY")),
-    ]);
+    /* 字の表は `why4.ts` の1枚。操作の名前つきで引き、いつもの1行に落ちない理由だけを「字が在る」と数える（操作×理由の
+       全部のマスは `gamev4_why_selftest.mjs`） */
+    const { why4, whyLines4 } = whyMod(s);
+    const { OPS4 } = whyMod(s, join(FN, "why4.ts"));
+    const known = new Set(Object.keys(OPS4).flatMap((op) => Object.keys(whyLines4(op)).filter((w) => w === "bad-request" || why4(op, w) !== why4(op, "bad-request"))));
+    known.add("stamina-guard"); // いつもの1行と同じ字（わざと。元気の書きかけを直したあと、もう一度押せば通る）
     const all = serverWhys();
     need(all.size > 30, `口の理由が ${all.size} しか読めない`);
     const lost = [...all].filter(([w]) => !known.has(w) && !Object.hasOwn(HIDDEN, w)).map(([w, f]) => `${w}（${f}）`);
     need(!lost.length, `画面の字の無い断り: ${lost.join("・")}`);
   },
   async act(s) {
-    const by = tableOf(s.reply, "WHY_ACT4");
-    const say = (type, why) => (by[type]?.ref ? tableOf(s.reply, by[type].ref) : by[type])?.[why];
+    const say = whyMod(s).why4;
     const a = [say("cook.step", "no-play"), say("photo.shoot", "no-play"), say("gourmet.answer", "no-play")];
     need(a.every(Boolean) && new Set(a).size === 3 && /コンロ/.test(a[0]) && !/コンロ/.test(a[1] + a[2]), `「終わっている」の言い分けが無い（${a.join("／")}）`);
-    need(/おなか/.test(say("dish.eat", "full") ?? "") && !/おなか/.test(tableOf(s.reply, "WHY4").full), "食べるときの「いっぱい」が、旅の字と同じ");
+    need(/おなか/.test(say("dish.eat", "full") ?? "") && !/おなか/.test(say("trip.go", "full")), "食べるときの「いっぱい」が、旅の字と同じ");
     need(!Object.hasOwn(tableOf(s.place, "WHY_PLACE"), "no-play"), "施設の共通の字が、終わった1回をコンロの字で言う");
     need(s.kitchen.includes('whyPlace4(why, "cook.step")') && s.tower.includes('whyPlace4(why, "photo.shoot")') && s.eatery.includes('whyPlace4(why, "gourmet.answer")'), "台所・塔・飲食店が、操作の種類を渡していない");
   },
@@ -186,7 +190,7 @@ const BREAKS = {
   nomerge: ["同じ種類をまとめない（直す前）", "merge", "queue", "if (at >= 0) {", "if (at >= 0 && false) {"],
   pile: ["島の上でも3枚積む（直す前）", "cap", "queue", "if (!isle) return", "if (true) return"],
   nocap: ["列に限りを置かない（直す前）", "cap", "queue", "out.length > KEEP_MAX ?", "false ?"],
-  nowhy: ["口の理由の字を1つ落とす", "why", "reply", '  jewels: "ジュエルが足りません。",\n', ""],
+  nowhy: ["口の理由の字を1つ落とす", "why", "whys", '  jewels: "ジュエルが足りません。",\n', ""],
   stovefall: ["終わった1回を、施設の共通の字でコンロと言う（直す前）", "act", "place", 'const WHY_PLACE: Record<string, string> = {', 'const WHY_PLACE: Record<string, string> = {\n  "no-play": "そのコンロは空いています。",'],
   dough: ["待つ手順の断りを、いつも同じ字にする（直す前）", "wait", "aim", "const line = waitingLine(scriptOf(st.step, \"wait\")?.label);", 'const line = STORY_WHY["not-yet"];'],
   longfold: ["「・」でつないだ2つを、1つの語にする（直す前）", "fold", "phrase", "[^\\s、。・]{1,6}", "[^\\s、。]{1,6}"],

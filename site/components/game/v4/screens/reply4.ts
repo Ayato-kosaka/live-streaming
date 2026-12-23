@@ -7,11 +7,12 @@
  * - 第8話から先の話を終えた: 「第8話のお礼」と報酬の数（VS-27）
  * - 島民レベル・趣味の習熟度が上がった: 短い祝いのあと、増えたもののカード（島民レベルの表 `view.levels` の行から）
  *
- * 字は遊ぶ人の言葉だけ（VU-8）。断りの字（`WHY4`）も、仕組みの言い方を出さない。
+ * 字は遊ぶ人の言葉だけ（VU-8）。断りの字は `../why4.ts` の1枚が持つ。
  */
 
 import { UI_ART } from "../../art";
-import type { Hobby4, Progress4, View4 } from "../api4";
+import type { Hobby4, Progress4, View4, Why4 } from "../api4";
+import { why4 as sayWhy4, type Op4 } from "../why4";
 import type { Gain4, Notice4 } from "../ui/notice";
 import { CHAPTERS } from "../story/script";
 import { gotLines4, type WhereView4 } from "../story/whereNext";
@@ -22,80 +23,17 @@ import { HOBBY_LINE4, HOBBY_NAME4, iconSrc4, itemLook4 } from "./table4";
 /** スタミナの印（左上のスタミナの帯 `Hud4.tsx` と同じ稲妻）。前は島民レベルのメダルを借りていて、何が増えたか絵で分からなかった */
 const STAMINA_ART4 = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#fff3c4"/><path d="M27 7 12 27.5h10L20 41l17-22H27z" fill="#f59a1b"/></svg>')}`;
 
-/** 断りの理由 → 遊ぶ人に出す1行 */
-export const WHY4: Record<string, string> = {
-  signin: "ログインが切れました。ログインしなおすと、続きから遊べます。",
-  closed: "いまは遊べません。少し待ってから開き直してください。",
-  maintenance: "いまは島の手入れ中です。少し待ってから開き直してください。",
-  quota: "うまくいきませんでした。少し待ってから、もう一度押してください。",
-  "bad-request": "うまくいきませんでした。もう一度押してください。",
-  locked: "まだ始めていない趣味です。",
-  "not-now": "まだ戻っていないみたい。少し待ってね。",
-  stamina: "スタミナが足りません。",
-  "stamina-guard": "うまくいきませんでした。もう一度押してください。",
-  level: "旅歩きのレベルが上がると行けます。",
-  full: "いまは待てる荷物がいっぱいです。受け取ってから、次の旅に出てね。",
-  "not-yet": "その荷物は、まだ届いていません。",
-  "no-trip": "その荷物は、もう受け取っています。",
-  /* 届いて済んだのに、返事だけが消えていることがある。「届きませんでした」と言い切らない（`lost4.ts`） */
-  down: "電波が弱いようです。つながったら、届いたかを確かめます。",
-  /* くらしを読めていない（押す物はまだ出ていない。つながったら自分で読み直す） */
-  unread: "島を読み込めません。つながったら、続きを出します。",
-  coins: "コインが足りません。",
-  active: "同じ効き目が続いています。",
-  "no-item": "持っていません。",
-  "queue-full": "いまはこれ以上入れられません。仕上がってから、また入れてね。",
-  "no-done": "仕上がった動画は、まだありません。",
-  started: "作り始めたものは、もどせません。",
-  "listing-limit": "いまは売りに出せる数がいっぱいです。売れるか取り下げると、また出せます。",
-  "claim-first": "先に「出している物」で、売れた分と売れ残りを受け取ってください。",
-  jewels: "ジュエルが足りません。",
-  ticket: "広告を最後まで見られませんでした。もう一度どうぞ。",
-  "ad-limit": "いまは、これ以上早められません。少し待ってね。",
-  "ad-off": "いまは広告を出せません。",
-  "no-target": "もう終わっています。開き直してね。",
-  "no-play": "もう終わっています。開き直してね。",
-  settled: "もう終わっています。開き直してね。",
-  "not-owned": "まだ持っていません。",
-  "not-worn": "いまは身につけていません。",
-  "not-built": "島に名所が建つと、できるようになります。",
-  "no-character": "その姿は、まだ選べません。",
-  "no-landmark": "まだ、遠くに何も見えません。",
-  "no-chance": "天候が悪くて、いまはよく見えません。",
-  "no-art": "その姿は、まだ選べません。",
-  "no-material": "材料が足りません。",
-  "no-pet": "その子はいません。",
-  "not-started": "まだ始まっていません。",
-  "not-done": "まだできあがっていません。",
-  already: "もう済んでいます。",
-  owned: "それは、もう持っています。",
-  gone: "もうありません。開き直してね。",
-  seat: "その席は、いま空いていません。",
-  wrong: "ちがうみたい。もう一度見てみてね。",
-};
-/** もう終わっている1回に、続きを送ったとき（コンロ・撮影・飲食店） */
-const COOK_WHY4 = { "no-play": "そのコンロは空いています。" };
-const PHOTO_WHY4 = { "no-play": "この回は、もう撮り終わっています。もう一度のぞいてみてね。" };
-const DINE_WHY4 = { "no-play": "このお店の問題は、もう終わっています。席を選び直してね。" };
-/** 同じ理由でも、操作によって言い方が変わるもの（`full` は旅では「待てる荷物がいっぱい」、食べるでは「おなかがいっぱい」） */
-const WHY_ACT4: Record<string, Record<string, string>> = {
-  "cook.show": COOK_WHY4,
-  "cook.step": COOK_WHY4,
-  "cook.end": COOK_WHY4,
-  "cook.start": COOK_WHY4,
-  "photo.shoot": PHOTO_WHY4,
-  "photo.finish": PHOTO_WHY4,
-  "gourmet.answer": DINE_WHY4,
-  "gourmet.finish": DINE_WHY4,
-  "dish.eat": { full: "おなかがいっぱい。島で揺するか掘ると、おなかがすくよ。", "no-item": "その料理は、もう持っていません。" },
-};
+/** 操作の名前を渡さない前の呼び方で、操作ごとに意味の変わる理由をどの操作の字で言うか（前の画面と同じ字） */
+const LOOSE4: Record<string, Op4> = { "not-now": "gather", full: "trip.go", "not-yet": "trip.take", "no-item": "market.list", owned: "recipe.buy", "not-done": "cook.end" };
+
 /**
- * 断りの1行。
+ * 断りの1行（**前の呼び方。** 字は `../why4.ts` の1枚。新しく書く所は `why4(操作, 理由)` を使う。
+ * 残りの数は `gamev4_why_selftest.mjs` の足 callers が数える）。
  * @param why 口の断りの理由
- * @param type 送った操作（同じ理由の言い分けに使う）
+ * @param type 送った操作
  * @return 遊ぶ人に出す1行
  */
-export const why4 = (why: string, type?: string): string => (type ? WHY_ACT4[type]?.[why] : undefined) ?? WHY4[why] ?? "うまくいきませんでした。もう一度押してください。";
+export const why4 = (why: string, type?: string): string => sayWhy4((type ?? LOOSE4[why] ?? "region.go") as Op4, why as Why4);
 
 /** 答えの中の、趣味の経験値の欄（欄の名前 → 趣味） */
 const XP_OF: Record<string, Hobby4> = { trip: "travel", cooked: "cook", dined: "gourmet", photo: "photo", cared: "pet", fed: "pet" };

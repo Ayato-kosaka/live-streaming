@@ -129,14 +129,14 @@ export function playsLeft(s: Life4, now: number): number {
  * @param {PlaySlot} slot 置き場
  * @param {number} now いま
  * @param {Function} make 新しい1回の中身を作る（材料などを使う）。断るなら理由の字
- * @return {{play: Play4, resumed: boolean} | {why: Why4}} 1回か、断る理由
+ * @return {{play: Play4, resumed: boolean} | {why: string}} 1回か、断る理由
  */
-export function beginPlay(
+export function beginPlay<W extends Why4>(
   s: Life4,
   slot: PlaySlot,
   now: number,
-  make: () => Fresh | {why: Why4},
-): {play: Play4; resumed: boolean} | {why: Why4} {
+  make: () => Fresh | {why: W},
+): {play: Play4; resumed: boolean} | {why: W | "quota"} {
   const cur = playAt(s, slot);
   if (cur) return {play: cur, resumed: true};
   if (playsLeft(s, now) <= 0) return {why: "quota"};

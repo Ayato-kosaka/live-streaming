@@ -24,7 +24,7 @@ export const COMMON4 = ["signin", "closed", "maintenance", "quota",
 /** 操作の中で決まる断り（綴りの正はここ） */
 export const WHYS4 = [
   "active", "ad-limit", "ad-off", "already", "bad-play", "cap", "claim-first",
-  "claimed", "coins", "early", "energy", "full", "gone", "jewels", "level",
+  "coins", "early", "energy", "full", "gone", "jewels", "level",
   "listing-limit", "locked", "no-art", "no-chance", "no-done", "no-item",
   "no-landmark", "no-material", "no-pet", "no-play", "no-recipe", "no-target",
   "no-trip", "not-built", "not-dex", "not-done", "not-food", "not-now",
@@ -63,9 +63,9 @@ export const OPS4 = {
   "gourmet.finish": ["locked", "no-play", "not-done"],
   choose: ["not-now"],
   "market.list": ["claim-first", "listing-limit", "no-item"],
-  "market.cancel": ["gone"],
+  "market.cancel": ["already", "gone"],
   "market.buy": ["coins", "sold-out"],
-  "market.claim": ["claimed"],
+  "market.claim": ["already"],
   "photo.start": ["locked", "no-chance", "no-landmark", "stamina"],
   "photo.shoot": ["locked", "no-play"],
   "photo.finish": ["locked", "no-play", "not-done"],
@@ -77,7 +77,7 @@ export const OPS4 = {
   "rest.stop": ["not-now"],
   "shelf.trip": ["coins", "locked", "not-yet", "owned"],
   "shelf.dish": ["coins", "locked", "not-yet", "owned"],
-  "landmark.unveil": ["locked", "not-built", "owned"],
+  "landmark.unveil": ["already", "locked", "not-built"],
   "shop.buy": ["coins", "locked"],
   "buff.use": ["active", "locked", "no-item"],
   "edit.add": ["no-item", "queue-full"],
@@ -94,6 +94,13 @@ export const OPS4 = {
 
 /** 操作の名前 */
 export type Op4 = keyof typeof OPS4;
+
+/**
+ * その操作の部品が返してよい理由（`OPS4` の行と、どの操作でも起きるもののうち、部品の中で決まる3つ）。
+ * 部品と、部品が呼ぶ関数の戻りの型はこれで書く（`Why4` と書くと、表に足し忘れた理由が型を素通りする）
+ */
+export type WhyOf4<O extends Op4> = typeof OPS4[O][number] |
+  "bad-request" | "quota" | "closed";
 
 /**
  * 操作が返しうる理由（`OPS4` に、綴りの表に無い理由を書くと、ここの型検査で落ちる）。

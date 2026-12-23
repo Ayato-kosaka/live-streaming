@@ -59,7 +59,7 @@ import {
 import {beginPaid, canPay, staminaCost} from "./stamina";
 import {rng, seedOf} from "./seed";
 import {type Life4, type Local4, type Play4} from "./shape";
-import {type Why4} from "./why4";
+import {type WhyOf4} from "./why4";
 
 /* ======================================================= 店と料理の表 */
 
@@ -737,7 +737,7 @@ export type EnterReq = {street: string; seat: number; dish?: string};
  * @param {number} seed サーバーの種（出題を決める。画面に返さない）
  * @param {string} op 操作の番号（1回の番号にする）
  * @param {QuizQ4[]} stock 在庫
- * @return {{play: Play4, resumed: boolean} | {why: Why4}} 1回か、断る理由
+ * @return {{play: Play4, resumed: boolean} | {why: string}} 1回か、断る理由
  */
 export function enterShop(
   s: Life4,
@@ -748,13 +748,13 @@ export function enterShop(
   seed: number,
   op: string,
   stock: readonly QuizQ4[] = QUIZ_STOCK4,
-): {play: Play4; resumed: boolean} | {why: Why4} {
+): {play: Play4; resumed: boolean} | {why: WhyOf4<"gourmet.enter">} {
   const street = streetsOf4(island).find((x) => x.id === req.street);
   if (!street || !Number.isInteger(req.seat) || req.seat < 0 ||
     req.seat >= seatCount()) {
     return {why: "bad-request"};
   }
-  return beginPaid(s, "gourmet", "dine", now, () => {
+  return beginPaid<"gone" | "seat">(s, "gourmet", "dine", now, () => {
     const times = seatTimes(s.local?.[island], street.id);
     if (slotWait(times[req.seat], seatMs(), now) > 0) return {why: "seat"};
     const lv = gourmetLevel(s);
@@ -862,13 +862,13 @@ export type Dined4 = {
  * @param {Life4} s 書類（書き換える）
  * @param {string} island 章の島
  * @param {number} now いま
- * @return {Dined4 | {why: Why4}} 結果か、断る理由
+ * @return {Dined4 | {why: string}} 結果か、断る理由
  */
 export function finishMeal(
   s: Life4,
   island: string,
   now: number,
-): Dined4 | {why: Why4} {
+): Dined4 | {why: WhyOf4<"gourmet.finish">} {
   const p = s.play?.gourmet;
   if (!p) return {why: "no-play"};
   const plan = planOf(p);

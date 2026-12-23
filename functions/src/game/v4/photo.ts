@@ -76,7 +76,7 @@ import {starCap} from "./quality";
 import {beginPaid, canPay, staminaCost} from "./stamina";
 import {rng} from "./seed";
 import {type Life4, type Play4} from "./shape";
-import {type Why4} from "./why4";
+import {type WhyOf4} from "./why4";
 
 /** 1回の機会で撮る回数（V-C06-3） */
 export const SHOTS4 = 3;
@@ -503,7 +503,7 @@ export function shotsNextAt4(s: Life4, island: string, now: number):
  * @param {number} now いま
  * @param {number} seed サーバーの種（対象と通り道を決める。画面に返さない）
  * @param {string} op 操作の番号（1回の番号にする）
- * @return {{play: Play4, resumed: boolean} | {why: Why4}} 1回か、断る理由
+ * @return {{play: Play4, resumed: boolean} | {why: string}} 1回か、断る理由
  */
 export function startPhoto(
   s: Life4,
@@ -511,9 +511,10 @@ export function startPhoto(
   now: number,
   seed: number,
   op: string,
-): {play: Play4; resumed: boolean} | {why: Why4} {
+): {play: Play4; resumed: boolean} | {why: WhyOf4<"photo.start">} {
   if (!s.play?.photo && !builtOf(world).length) return {why: "no-landmark"};
-  return beginPaid(s, "photo", "photo", now, () => {
+  type Why = "no-chance" | "no-landmark";
+  return beginPaid<Why>(s, "photo", "photo", now, () => {
     const lv = photoLevel(s);
     const pool = landmarkPool4(world, lv, unveiledOf4(s, world));
     if (!pool.length) return {why: "no-landmark"};
@@ -659,13 +660,13 @@ export function photoXp(star: number, first: boolean): number {
  * @param {Life4} s 書類（書き換える）
  * @param {string} island 章の島
  * @param {number} now いま
- * @return {Shot4 | {why: Why4}} 結果か、断る理由
+ * @return {Shot4 | {why: string}} 結果か、断る理由
  */
 export function finishPhoto(
   s: Life4,
   island: string,
   now: number,
-): Shot4 | {why: Why4} {
+): Shot4 | {why: WhyOf4<"photo.finish">} {
   const p = s.play?.photo;
   if (!p) return {why: "no-play"};
   if (p.steps.length < SHOTS4) return {why: "not-done"};
