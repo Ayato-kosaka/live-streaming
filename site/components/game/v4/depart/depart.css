@@ -2,7 +2,7 @@
    旅に発つ短い場面（`Depart4.tsx`）。決定の記録 0122・VU-93
 
    - 動かすのは transform と opacity だけ（島の描き手が下で動いているあいだも、合成の側だけで進む）
-   - 長さは `scene.ts` の `GO_MS`（2.3秒）・`OUT_MS`（0.56秒）と組
+   - 長さは `scene.ts` の `GO_MS`（2.3秒）・`WHITE_MS`（0.2秒）・`OUT_MS`（0.36秒）と組
    - `--u` は場面の物差し（`../arrive/arrive.css` と同じ決め方）、`--d` は乗り場から街までの長さ、`--ground` は道の線（画面の下から）
    ========================================================= */
 .dp {
@@ -202,16 +202,19 @@
 
 /* ---- 白い光のあと、島へ ---- */
 .dp-white { position: absolute; inset: 0; background: radial-gradient(circle at 50% 60%, #fff 0 34%, #eaf4ff 100%); opacity: 0; pointer-events: none; }
-.dp[data-out] { pointer-events: none; animation: dp-gone 0.56s linear both; }
-.dp[data-out] .dp-white { animation: dp-white 0.56s linear both; }
+/* 白くなりきったら、下で乗り場の板が閉じるのを待ち（`data-out="1"`）、閉じたのを見てから薄れる（`data-out="2"`）。時間だけで薄れていた
+   あいだは、混んだ端末で乗り場の板がもう一度見えた（2026-12-23） */
+.dp[data-out] { pointer-events: none; }
+.dp[data-out="2"] { animation: dp-gone 0.36s linear both; }
+.dp[data-out] .dp-white { animation: dp-white 0.2s linear both; }
 .dp[data-out] .dp-skip { visibility: hidden; }
 @keyframes dp-in { from { opacity: 0; } }
 @keyframes dp-white {
   0% { opacity: 0; }
-  32%, 100% { opacity: 1; }
+  90%, 100% { opacity: 1; }
 }
 @keyframes dp-gone {
-  0%, 44% { opacity: 1; }
+  0% { opacity: 1; }
   100% { opacity: 0; }
 }
 

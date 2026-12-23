@@ -10,14 +10,21 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { liteLevel } from "../../guard";
 import { emit } from "../act/bus";
 import type { Rider } from "../arrive/hero";
 import Depart4, { type Leave } from "./Depart4";
-import { GO_MS, GUARD_MS, OUT_MS, STILL_MS, WHITE_MS } from "./scene";
+import { GO_MS, GUARD_MS, HOLD_MS, OUT_MS, STILL_MS, WHITE_MS } from "./scene";
 
 /** 出ている場面を、答えに合わせて終える口 */
-export type Trip4 = { answer: (ok: boolean) => Promise<void> };
+export type Trip4 = {
+  answer: (ok: boolean) => Promise<void>;
+  /** 答えを映し終えた。`closing` は、このあと乗り場の板が閉じるか（閉じたのを見てから、白い光を薄くする） */
+  land: (closing: boolean) => void;
+};
+/** 乗り場の板（`ui/panel.tsx` の目印） */
+const BOARD = '[data-screen="place-busstop"]';
 /** 乗り場の画面が使う形 */
 export type StartTrip4 = (to: Leave) => Trip4;
 
@@ -30,6 +37,9 @@ type Run = {
   out: boolean;
   /** 白くなった（島に戻してよい） */
   white: boolean;
+  /** 答えを映し終えた（映すものが無い・待たないときも true）。`closing` は板が閉じるのを待つか */
+  landed: boolean;
+  closing: boolean;
   wait: (() => void)[];
   timers: number[];
 };
@@ -41,7 +51,7 @@ const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").ma
  * @return 描くものと、場面を始める口
  */
 export function useDepart(self: string | null): { node: ReactNode; start: StartTrip4 } {
-  const [show, setShow] = useState<{ to: Leave; out: boolean; still: boolean } | null>(null);
+  const [show, setShow] = useState<{ to: Leave; out: 0 | 1 | 2; still: boolean } | null>(null);
   const run = useRef<Run | null>(null);
   const born = useRef(0);
   const back = useRef<Element | null>(null);
@@ -68,16 +78,31 @@ export function useDepart(self: string | null): { node: ReactNode; start: StartT
   const end = useCallback((r: Run) => {
     if (r.out) return;
     r.out = true;
-    setShow((s) => s && { ...s, out: true });
+    setShow((s) => s && { ...s, out: 1 });
+    const gone = () => {
+      if (run.current !== r) return;
+      run.current = null;
+      setShow(null);
+      const el = back.current;
+      if (el instanceof HTMLElement && el.isConnected && document.activeElement === document.body) el.focus({ preventScroll: true });
+    };
+    let from = 0;
+    /* 島の支度が済んだ（閉じる板が消えた）コマで、白い光を薄くし始める。もう何コマか描けるのを待つと、1コマに時間のかかる端末ほど
+       白いままの時間が延びた（2026-12-23） */
+    const hold = () => {
+      if (run.current !== r) return;
+      const late = performance.now() - from > HOLD_MS;
+      if (!(r.landed && !(r.closing && document.querySelector(BOARD))) && !late) return void window.requestAnimationFrame(hold);
+      /* 板が消えたのと同じコマで薄れ始める（次のコマに回すと、遅い端末では1コマぶん白いまま延びる） */
+      flushSync(() => setShow((s) => s && { ...s, out: 2 }));
+      r.timers.push(window.setTimeout(gone, OUT_MS));
+    };
     r.timers.push(
-      window.setTimeout(() => free(r), WHITE_MS),
       window.setTimeout(() => {
-        if (run.current !== r) return;
-        run.current = null;
-        setShow(null);
-        const el = back.current;
-        if (el instanceof HTMLElement && el.isConnected && document.activeElement === document.body) el.focus({ preventScroll: true });
-      }, OUT_MS),
+        free(r);
+        from = performance.now();
+        hold();
+      }, WHITE_MS),
     );
   }, []);
 
@@ -88,12 +113,12 @@ export function useDepart(self: string | null): { node: ReactNode; start: StartT
         old.timers.forEach((t) => window.clearTimeout(t));
         free(old);
       }
-      const r: Run = { seen: false, told: false, out: false, white: false, wait: [], timers: [] };
+      const r: Run = { seen: false, told: false, out: false, white: false, landed: false, closing: false, wait: [], timers: [] };
       run.current = r;
       born.current = performance.now();
       back.current = document.activeElement;
       const still = liteLevel() >= 1 || reduced();
-      setShow({ to, out: false, still });
+      setShow({ to, out: 0, still });
       if (to.ride !== "walk") emit({ id: "busOut" });
       r.timers.push(
         window.setTimeout(
@@ -107,8 +132,13 @@ export function useDepart(self: string | null): { node: ReactNode; start: StartT
       return {
         answer: (ok) => {
           r.told = true;
+          if (!ok) r.landed = true;
           if (!ok || r.seen) end(r);
           return r.white ? Promise.resolve() : new Promise<void>((done) => void r.wait.push(done));
+        },
+        land: (closing) => {
+          r.closing = closing;
+          r.landed = true;
         },
       };
     },
@@ -120,6 +150,8 @@ export function useDepart(self: string | null): { node: ReactNode; start: StartT
     const r = run.current;
     if (!r || performance.now() - born.current < GUARD_MS) return;
     r.seen = true;
+    /* 答えより先に飛ばした: 映すものがまだ無いので、待たずに薄くする */
+    if (!r.told) r.landed = true;
     end(r);
   }, [end]);
 

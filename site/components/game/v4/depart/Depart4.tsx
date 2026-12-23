@@ -53,8 +53,8 @@ type Props = {
   to: Leave;
   /** 本人の姿（無ければあやと） */
   who: Rider | null;
-  /** 消えていくところ */
-  out: boolean;
+  /** 1 白くなって島の支度を待つ・2 薄れて消えていく */
+  out: 0 | 1 | 2;
   /** 動かない1枚にする */
   still: boolean;
   onSkip: () => void;
@@ -70,7 +70,7 @@ export default function Depart4({ to, who, out, still, onSkip }: Props) {
   return createPortal(
     <div
       className="dp"
-      data-out={out ? "1" : undefined}
+      data-out={out || undefined}
       data-still={still ? "1" : undefined}
       data-ride={to.ride}
       data-depart={to.city}

@@ -3,7 +3,7 @@
  * ここは YouTube の画と、画が読めないときの題の絵だけ。
  */
 /* YouTube の画（hqdefault は 4:3 で、16:9 の動画は上下に黒い帯が付く）。枠いっぱいに切って敷き、帯を見せない */
-.st4-mem-photo.is-thumb { object-fit: cover; background: #2b2218; }
+.st4-mem-photo.is-thumb { object-fit: cover; background: #f0e0b8; }
 /* 画の上の再生の印と時刻の札が、明るい画の上でも読めるように、下に薄い影を敷く */
 .st4-mem-play.is-thumb::after,
 .st4-mem-play.is-photo::after {

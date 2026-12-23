@@ -82,11 +82,14 @@ import { now4 } from "./clock4";
 import { makeOrder4 } from "./order4";
 import { restNext4 } from "./rest4";
 import { usePress4 } from "./ui/press4";
+import { LockMark4 } from "./ui/state";
+import { guardTaps4 } from "./ui/tap4";
 import { Sending4, beginSend4 } from "./ui/sending4";
 import { reach4, usePics4, useWarmPics4 } from "./ui/net4";
 import AlbumDoor4 from "./story/AlbumDoor4";
 import { dishPic4, foodPic4 } from "./pics";
-import { ICONS4, iconSrc4 } from "./screens/table4";
+import { ICONS4, iconSrc4, placeArt4 } from "./screens/table4";
+import { cityArt4, rideArt4 } from "./screens/place/look4";
 import { faceOf } from "./story/Talk";
 import { NPCS, type Who } from "./story/script";
 import type { Settled4 } from "./lost4";
@@ -103,7 +106,7 @@ import Store4 from "./screens/place/Store4";
 import MarketPlace4 from "./screens/place/MarketPlace4";
 import { V4Defs } from "./ui";
 import Guard from "./Guard";
-import Menu4, { MenuSignIn4, HOBBY4_NAME, type Tile4 } from "./Menu4";
+import Menu4, { MenuSignIn4, HOBBY4_NAME, lockLevel4, type Tile4 } from "./Menu4";
 import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4 } from "./slot4";
 import type { StoryHostFace4 } from "./story/Layer4";
 import { aimOf, bandStep, isleOrder, storyAsks } from "./story/aim";
@@ -227,6 +230,9 @@ const PLACE_SPOT: Record<string, string> = {
   petshop: "petshop",
 };
 
+/** 1つの趣味のためだけの施設 → その趣味（始まる前は、入口に錠と始まるレベルを出す） */
+const HOBBY_SPOT: Readonly<Record<string, Hobby4>> = { kitchen: "cook", petshop: "pet", tower: "photo" };
+
 /** 布をかぶった名所の立つ点に「着いた」とみる近さ（縦は 1.4 倍に縮めて測る。遊び場の近さ `REACH` に、立つ点が区画の際にあって届き切らない分を足す） */
 const VEIL_NEAR = REACH * 1.4;
 
@@ -234,7 +240,7 @@ const VEIL_NEAR = REACH * 1.4;
 const whyOf = why4;
 
 /** `key` は、その遊び場を口へ送っている途中かを見分ける鍵（`flightOf4`）。口を使わないボタン（店に入る・話す）には無い */
-type Action = { label: string; run: () => void; tone: "main" | "go"; key?: string };
+type Action = { label: string; run: () => void; tone: "main" | "go"; key?: string; lock?: boolean };
 
 /**
  * 送っているあいだ、何を押せなくするか。前は島に1つで、実を拾う答えを待つあいだ、店に入る・別の実を拾うまで全部止まっていた
@@ -429,9 +435,14 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /* よく使う小さい絵は、降りたあとの手の空いた時間に読んでおく（電波の切れた所でも、板の絵が欠けない） */
   useWarmPics4(
     () => [
+      /* メニューのアイコンがいちばん先（降りてすぐ押す。丸だけのメニューが見えていた） */
+      ...ICONS4.map(iconSrc4),
       ...WHO4.map((w) => faceOf(w)?.src),
       ...["coin", "jewel"].map((x) => `/game/ui/${x}.webp`),
-      ...ICONS4.map(iconSrc4),
+      /* 施設の板の頭の絵と、乗り場の行き先・乗り物（入った瞬間に空の枠で出ない） */
+      ...Object.keys(PLACE_SPOT).map(placeArt4),
+      ...(viewRef.current?.travel?.cities ?? []).map((c) => cityArt4(c.id)),
+      ...(viewRef.current?.travel?.rides ?? []).map((r) => rideArt4(r.id)),
       ...MATERIALS.map((m) => foodPic4(m.id)),
       ...(cookOf4(viewRef.current ?? ({} as View4))?.recipes ?? []).map((r) => dishPic4(r.id)),
     ],
@@ -789,6 +800,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const selfChar = useSelfChar(uid, auth.me?.channelId ?? auth.user?.channelId, () => realApi(auth.token).character());
   const charId = selfChar.id;
   /** 旅に発つ場面（乗り場の画面が始める。板が閉じても続くので、ここに置く。決定の記録 0122） */
+  /* 続けて押した指が、押した場所に新しく出たボタンまで押さない（島のどの画面にも掛かる） */
+  useEffect(guardTaps4, []);
   const depart = useDepart(charId);
   const look: Look = useMemo(() => (charId ? { kind: "char", id: charId } : { kind: "ayato" }), [charId]);
   useEffect(() => {
@@ -1324,6 +1337,13 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       if (at === "veil") return { label: "布を外す", run, tone: "main", key: id };
       if (at !== "built") return null; /* 布を外して、物語の途中 */
       return { label: pl.name.length > 8 ? "建物を見る" : `${pl.name}を見る`, run, tone: "main" };
+    }
+    /* まだ始まっていない趣味の施設: 入る前に、錠と始まるレベルを言う（前は「料理する」と出し、入ると1行だけの空の部屋だった） */
+    const hobby = HOBBY_SPOT[id];
+    if (view && hobby && !view.hobbies.some((h) => h.id === hobby && h.open) && !view.choice?.includes(hobby)) {
+      const lv = lockLevel4(view, hobby);
+      const name = PLACES4[id as "kitchen" | "petshop" | "tower"].name;
+      if (lv) return { label: `${name}は島民レベル${lv}から`, run, tone: "main", lock: true };
     }
     /* 施設の決めるボタンの字は、行き方の行き先の名前と同じ表から（`screens/place/signs4.ts`。島の看板の字） */
     return SPOT_ACT4[id] ? { label: SPOT_ACT4[id], run, tone: "main" } : null;
@@ -1910,6 +1930,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
       {shownAction && may.walk && !sheet && zoomBtn.zoom === "big" && (
         <button type="button" className={`play-act is-${shownAction.tone}`} {...actPress} disabled={waiting} aria-busy={waiting || undefined} data-own-busy="">
+          {shownAction.lock && <LockMark4 size={18} />}
           <span>
             <Ph4 t={shownAction.label} />
           </span>

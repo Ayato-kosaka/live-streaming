@@ -242,7 +242,7 @@ const LEGS = {
     const bad = [];
     const hide = s.css.split("}").find((r) => r.includes(".gi-frame[data-ride] >") && r.includes("visibility: hidden")) ?? "";
     if (!hide) bad.push("場面のあいだ枠の中を隠す決まりが読めない");
-    /* 隠すものは名前で挙げる（VU-99）。「自分のほか全部」の形は、あとから足したもの・落ちたときの1枚まで隠す */
+    /* 隠すものは名前で挙げる（VU-100）。「自分のほか全部」の形は、あとから足したもの・落ちたときの1枚まで隠す */
     const named = /\[data-ride\] > :is\(((?:\.[\w-]+(?:, )?)+)\) \{/.exec(hide)?.[1].split(", ") ?? [];
     /* 1枚の見た目は字の中に書いてあり、いまは名前（class）を持たない。持ったときは、隠すものと突き合わせる */
     const own = [...s.fallen.matchAll(/className="([^"]+)"/g)].flatMap((m) => m[1].split(" ")).map((c) => `.${c}`);

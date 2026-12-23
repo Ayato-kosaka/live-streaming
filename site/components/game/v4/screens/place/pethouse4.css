@@ -185,3 +185,18 @@
 .pt5-cand .u4-done { margin-top: 4px; min-height: 26px; font-size: 13px; }
 .pt5-cand:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .pt5-art.is-happy, .pt5-met, .pt5-cheer { animation: none; } }
+
+/*
+ * PC の横幅: うちの子の画面を2列にする（左に子と世話、右におなか・芸・ご飯）。スマホの1列のままだと、左右が空いているのに、
+ * ご飯の列が下の札に隠れていた（2026-12-23）
+ */
+@media (min-width: 960px) {
+  .u4-full:not(.is-wide)[data-screen="place-petshop"] > :is(.u4-head, .u4-body) { max-width: 960px; }
+  .pl4[data-place="petshop"] .pl4-main:has(> .pt5-pet) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: min-content; column-gap: 32px; }
+  .pl4-main:has(> .pt5-pet) > * { grid-column: 2; }
+  .pl4-main:has(> .pt5-pet) > .u4-tabs { grid-column: 1 / -1; }
+  .pl4-main:has(> .pt5-pet) > .pt5-who { grid-column: 1; grid-row: 2; }
+  .pl4-main:has(> .pt5-pet) > .pt5-pet { grid-column: 1; grid-row: 2 / span 7; }
+  .pl4-main:has(> .pt5-who) > .pt5-pet { grid-row: 3 / span 6; }
+  .pl4-main:has(> .pt5-pet) > .pt5-cares { grid-column: 1; grid-row: 9; }
+}

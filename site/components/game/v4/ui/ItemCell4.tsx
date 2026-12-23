@@ -85,7 +85,7 @@ export function ItemCell4({
   const cls = ["u4-cell", dim ? "is-dim" : "", shadow ? "is-shadow" : ""].filter(Boolean).join(" ");
   return (
     <button type="button" className={cls} title={name} aria-label={`${name}${star > 0 ? ` 星${star}` : ""}${n > 1 ? ` ${n}こ` : ""}`} aria-pressed={selected} onClick={onClick}>
-      <img src={art} alt="" width={64} height={64} loading="lazy" draggable={false} />
+      <img src={art} alt="" width={64} height={64} draggable={false} />
       <Stars4 n={star} />
       <Count4 n={n} />
     </button>

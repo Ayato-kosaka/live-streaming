@@ -30,7 +30,7 @@ import { VERB_JA, distFrom, dishShort, firstDish, gatherLead, leadLine, newestFi
 import { NPCS, type Who } from "../../story/script";
 import { boughtOf } from "../../story/bought";
 import { ItemCell4 } from "../../ui/ItemCell4";
-import { Bought4, CellName4, PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
+import { Bought4, CellName4, PlaceScreen4, Soon4, soonMain4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { foodName4 } from "./look4";
 import StoveRow4 from "./StoveRow4";
 import { cookOf4, useStoves4, type Cook4, type Cooked4 } from "./useStoves4";
@@ -50,8 +50,8 @@ export default function Kitchen4(props: PlaceProps4) {
   const open = props.view.hobbies.some((h) => h.id === "cook" && h.open);
   if (!c || !open) {
     return (
-      <PlaceScreen4 place="kitchen" title="宿の台所" help="cook" onBack={props.onBack}>
-        <p className="pl4-empty">島民レベルが上がると、ここで料理ができるよ</p>
+      <PlaceScreen4 place="kitchen" title="宿の台所" help="cook" onBack={props.onBack} main={soonMain4(props.onBack)}>
+        <Soon4 view={props.view} hobby="cook" />
       </PlaceScreen4>
     );
   }
@@ -176,7 +176,7 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
     ) : empty ? (
       <>
         {tapLine}
-        <button type="button" className="u4-btn" disabled={st.busy || !canStart} onClick={() => fire(empty.no)}>
+        <button type="button" className="u4-btn" data-spend4="" disabled={st.busy || !canStart} onClick={() => fire(empty.no)}>
           {/* 名前が長い品は「〜を／火にかける」で折る（「かけ／る」と語の途中で折らない。ボタンは flex なので外の1つの span に包む） */}
           {cur ? (canStart ? <span><span className="kc4-nowrap">{dishName(cur.id)}を</span><span className="kc4-nowrap">火にかける</span></span> : "材料が足りません") : "作る料理を選んでね"}
         </button>

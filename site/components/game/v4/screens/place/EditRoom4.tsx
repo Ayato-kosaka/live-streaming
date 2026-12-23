@@ -184,7 +184,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
           sub={cur.kind === "video" ? "動画" : "写真"}
           count={<Count4x n={sel[cur.key]} min={0} max={most(cur.key, cur.n)} all={cur.n > 1} onChange={(n) => put(cur.key, n)} />}
           action={
-            <button type="button" className="u4-btn" disabled={busy} onClick={() => void add()}>
+            <button type="button" className="u4-btn" data-spend4="" disabled={busy} onClick={() => void add()}>
               {`${total}本を編集に入れる`}
             </button>
           }

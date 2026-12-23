@@ -1,5 +1,5 @@
 /**
- * **前に何かが出ているあいだ、ほかの出し物が待つか・出るかを、重なりうる全部の組で見る。**（VU-99。`components/game/v4/ui/layer4.ts`）
+ * **前に何かが出ているあいだ、ほかの出し物が待つか・出るかを、重なりうる全部の組で見る。**（VU-100。`components/game/v4/ui/layer4.ts`）
  *
  *     node site/selftest/gamev4_front_selftest.mjs
  *     BREAK=got node site/selftest/gamev4_front_selftest.mjs   # 守りを1つ外した写しで回す → 1

@@ -1,5 +1,5 @@
 /**
- * **同時に出る組の全部を、本物の部品と本物の css で本物のブラウザに出し、上にあるべきものが上に来て、閉じられ、戻れるか。**（VU-99・VU-100）
+ * **同時に出る組の全部を、本物の部品と本物の css で本物のブラウザに出し、上にあるべきものが上に来て、閉じられ、戻れるか。**（VU-100・VU-101）
  *
  *     node site/selftest/gamev4_layers_fit_selftest.mjs
  *     BREAK=under node site/selftest/gamev4_layers_fit_selftest.mjs        # 対照を1本だけ → 1

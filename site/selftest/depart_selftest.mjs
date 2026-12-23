@@ -120,16 +120,16 @@ const WORDS = [...tree(V4), ...tree(join(SITE, "app", "play")), ...tree(join(ROO
 const LEGS_OF = {
   time(s) {
     const bad = [];
-    if (s.scene.GO_MS < 1000 || s.scene.GO_MS + s.scene.OUT_MS > 3000) bad.push(`場面が 1〜3 秒でない（${s.scene.GO_MS} + ${s.scene.OUT_MS}）`);
+    if (s.scene.GO_MS < 1000 || s.scene.GO_MS + s.scene.WHITE_MS + s.scene.OUT_MS > 3000) bad.push(`場面が 1〜3 秒でない（${s.scene.GO_MS} + ${s.scene.OUT_MS}）`);
     if (s.scene.STILL_MS < 1000 || s.scene.STILL_MS > s.scene.GO_MS) bad.push("静かな1枚が短すぎるか長すぎる");
     const run = ms(s.css, "var(--run)") + ms(s.css, "var(--wait)");
     if (run > s.scene.GO_MS - 200) bad.push(`街に着く前に終わる（${run}）`);
-    for (const [sel, name] of [[".dp[data-out]", "dp-gone"], [".dp[data-out] .dp-white", "dp-white"]]) {
+    for (const [sel, name, want] of [['.dp[data-out="2"]', "dp-gone", s.scene.OUT_MS], [".dp[data-out] .dp-white", "dp-white", s.scene.WHITE_MS]]) {
       const a = animOf(s.css, sel).split(" ");
-      if (a[0] !== name || ms(s.css, a[1] ?? "") !== s.scene.OUT_MS) bad.push(`${sel} の長さが OUT_MS と違う`);
+      if (a[0] !== name || ms(s.css, a[1] ?? "") !== want) bad.push(`${sel} の長さが scene.ts と違う`);
     }
     /* 白くなりきる所で島に戻す */
-    const full = (parseFloat(frames(s.css).get("dp-white").split("%")[1].split("}").pop()) / 100) * s.scene.OUT_MS;
+    const full = (parseFloat(frames(s.css).get("dp-white").split("%")[1].split("}").pop()) / 100) * s.scene.WHITE_MS;
     if (Math.abs(full - s.scene.WHITE_MS) > 40) bad.push(`白くなりきる時刻（${full.toFixed(0)}）と WHITE_MS が違う`);
     return bad;
   },
@@ -159,6 +159,7 @@ const LEGS_OF = {
     const bad = [];
     const need = (ok, w) => ok || bad.push(w);
     need(s.station.includes("(a) => trip.answer(a.ok)"), "答えを映す前に、場面の終わりを待っていない");
+    need(s.station.includes("trip.land(full || closeAfter(") && s.use.includes("r.closing && document.querySelector(BOARD)"), "乗り場の板が閉じたのを見ずに、白い光を薄くする");
     need(s.isle.indexOf("if (before) await before(r);") > 0 && s.isle.indexOf("if (before) await before(r);") < s.isle.indexOf("order.act(n)"), "島の画面が、答えを映す前に待っていない");
     need(s.isle.includes("{depart.node}"), "場面を島の画面が描いていない");
     need(s.station.includes("opened.current = done"), "荷物の板を閉じるまで待っていない");
@@ -217,11 +218,12 @@ const LEGS_OF = {
 const BASE = { ...SRC, scene: SCENE, rides: K["K-21"], pages: pack.cityPages };
 const CONTROLS = [
   ["time", (s) => ({ ...s, scene: { ...s.scene, GO_MS: 4000 } })],
-  ["time", (s) => ({ ...s, css: s.css.replace("animation: dp-gone 0.56s", "animation: dp-gone 0.9s") })],
+  ["time", (s) => ({ ...s, css: s.css.replace("animation: dp-gone 0.36s", "animation: dp-gone 0.9s") })],
   ["motion", (s) => ({ ...s, css: s.css.replace("@keyframes dp-roll { to { transform: rotate(2160deg); } }", "@keyframes dp-roll { to { left: 50%; } }") })],
   ["art", (s) => ({ ...s, css: s.css.replace("/game/arrive/wheel.webp", "/game/arrive/none.webp") })],
   ["art", (s) => ({ ...s, rides: { ...s.rides, train: 1 } })],
   ["once", (s) => ({ ...s, station: s.station.replace(", (a) => trip.answer(a.ok)", "") })],
+  ["once", (s) => ({ ...s, use: s.use.replace("r.closing && document.querySelector(BOARD)", "false") })],
   ["once", (s) => ({ ...s, station: s.station.replace("photo: !movedOf(", "photo: true || !movedOf(") })],
   ["words", (s) => ({ ...s, extra: 'export const x = `旅の帰りまで、${1}`;' })],
   ["words", (s) => ({ ...s, extra: "// 旅から帰ってきた\nexport const x = '旅から帰ってきました';" })],

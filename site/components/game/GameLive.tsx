@@ -447,6 +447,8 @@ export default function GameLive({
   const focusNext = useRef<"surface" | "walk" | null>(null);
   /** 島をながめる。歩きながら、もう片方の指でも押せる（VU-90） */
   const lookPress = usePress4(() => {
+    /* 物語の札・会話が出ているあいだは、島を離れない */
+    if (document.querySelector(".st4-isle")) return;
     focusNext.current = "walk";
     setWant("far");
   });

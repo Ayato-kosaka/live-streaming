@@ -1,5 +1,5 @@
 /**
- * **ゲームの画面の前後が、段の表の1か所だけで決まっているか。**（VU-99。`components/game/v4/ui/strata4.ts`）
+ * **ゲームの画面の前後が、段の表の1か所だけで決まっているか。**（VU-100。`components/game/v4/ui/strata4.ts`）
  *
  *     node site/selftest/gamev4_strata_selftest.mjs
  *     node site/selftest/gamev4_strata_selftest.mjs --write          # 表から app/css/strata.css を作り直す

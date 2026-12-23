@@ -508,9 +508,11 @@ function loadImage(url: string): Promise<HTMLImageElement | null> {
  * 1回だけ GPU へ送って手放す絵（地面の板と、近景の細かい建物）。`ImageBitmap` で開くと、開く仕事が描く手を止めず、送ったあとに閉じて画素を
  * その場で返せる（`Image` は、いつ返すかを端末が決める）。作れない端末では `Image`
  */
-async function openOnce(url: string): Promise<HTMLImageElement | ImageBitmap | null> {
+async function openOnce(url: string, had?: Promise<Blob | null>): Promise<HTMLImageElement | ImageBitmap | null> {
   if (typeof createImageBitmap === "function") {
     try {
+      const b = await had;
+      if (b) return await createImageBitmap(b);
       const r = await fetch(url);
       if (r.ok) return await createImageBitmap(await r.blob());
     } catch {
@@ -1055,8 +1057,46 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const eyeGo = { x: 0, y: 0 };
   /** いま映っている世界の矩形（板が届いたときに、画面の中かを見る） */
   const shown = { x0: 0, y0: 0, x1: 0, y1: 0 };
-  /** 届いた板が1コマで濃くなる量（8コマで出きる） */
-  const TILE_FADE = 0.12;
+  /** 届いた板が濃くなりきるまで（ミリ秒）。コマの数で数えると、描くのが遅い端末ほど長くぼけて見える */
+  const TILE_IN_MS = 130;
+  /** 倍率が替わったあと、見える所の板がそろうのを待って、いっぺんに出す上限（ミリ秒） */
+  const TILE_WAIT_MS = 1500;
+  let tileLv = "";
+  let tileSettle = 0;
+  let tileAt = 0;
+  /**
+   * 次に映る所の板を、圧縮したまま（1枚 3〜30KB）取っておく。押してから取りに行くと、その分だけぼけた地面が見える。
+   * 全景では降りる所の板、近景では見わたしたときの板
+   */
+  const tileWarm = new Map<string, Promise<Blob | null>>();
+  const TILE_WARM_MAX = 96;
+  const saving = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  function tileLevel(k: number): "hi" | "lo" {
+    return spec.ground === "hi" && (sNear(vw(), vh()) / k) * res > 1.7 ? "hi" : "lo";
+  }
+  let warmFor = "";
+  function warmTiles(x: number, y: number, k: number) {
+    if (!baked || saving) return;
+    const lv = tileLevel(k);
+    const id = `${lv}:${Math.round(x / FINE)}:${Math.round(y / FINE)}:${vw()}:${vh()}`;
+    if (id === warmFor) return;
+    warmFor = id;
+    const s = sNear(vw(), vh()) / k;
+    const [w, h] = [vw() / s, vh() / s];
+    const m = FINE / 4;
+    const top = y - h * FOOT;
+    for (let j = Math.max(0, Math.floor((top - m) / FINE)); j <= Math.floor((top + h + m) / FINE); j++)
+      for (let i = Math.max(0, Math.floor((x - w / 2 - m) / FINE)); i <= Math.floor((x + w / 2 + m) / FINE); i++) {
+        const key = `${lv}:${i}:${j}`;
+        if (baked.tiles[j]?.[i] !== "1" || tileWarm.has(key) || fineTiles.has(key) || tileBusy.has(key)) continue;
+        const p = fetch(bakedUrl(`${lv}/${i}-${j}`), { priority: "low" } as RequestInit)
+          .then((r) => (r.ok ? r.blob() : null))
+          .catch(() => null);
+        tileWarm.set(key, p);
+        void p.then((b) => b || tileWarm.delete(key));
+      }
+    for (const k0 of [...tileWarm.keys()].slice(0, Math.max(0, tileWarm.size - TILE_WARM_MAX))) tileWarm.delete(k0);
+  }
   /**
    * 先に焼いた地面の板を、カメラの周りだけ読んで貼る（`groundbake.mjs`）。細かさは映る倍率で選び（見わたす・画素比 1 は
    * 軽い写し）、段の上限を越えた分は長く映っていない順に手放す。**歩くほど増えない**
@@ -1066,23 +1106,37 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     shown.y0 = v.y0;
     shown.x1 = v.x0 + v.w;
     shown.y1 = v.y0 + v.h;
-    const lv = spec.ground === "hi" && sN() * res > 1.7 ? "hi" : "lo";
+    const lv = tileLevel(nearK);
+    const step = Math.min(1, Math.max(0, now - tileAt) / TILE_IN_MS);
+    tileAt = now;
+    if (lv !== tileLv || tr || zt) {
+      tileLv = lv;
+      tileSettle = now + TILE_WAIT_MS;
+    }
     const has = (i: number, j: number) => baked!.tiles[j]?.[i] === "1";
-    const range = (m: number) => ({
-      i0: Math.max(0, Math.floor((v.x0 - m) / FINE)),
-      j0: Math.max(0, Math.floor((v.y0 - m) / FINE)),
-      i1: Math.min(Math.ceil(WORLD.w / FINE) - 1, Math.floor((v.x0 + v.w + m) / FINE)),
-      j1: Math.min(Math.ceil(WORLD.h / FINE) - 1, Math.floor((v.y0 + v.h + m) / FINE)),
+    const range = (m: number, q: View = v) => ({
+      i0: Math.max(0, Math.floor((q.x0 - m) / FINE)),
+      j0: Math.max(0, Math.floor((q.y0 - m) / FINE)),
+      i1: Math.min(Math.ceil(WORLD.w / FINE) - 1, Math.floor((q.x0 + q.w + m) / FINE)),
+      j1: Math.min(Math.ceil(WORLD.h / FINE) - 1, Math.floor((q.y0 + q.h + m) / FINE)),
     });
+    /* 切り替えの途中は、行き先で見える所の板を先に読む（途中の広い画で島じゅうの板を読みに行くと、着いた所の板があとになる） */
+    const to = tr || zt ? nearView() : v;
     const see = range(0);
     let covered = !tr;
     for (let j = see.j0; j <= see.j1 && covered; j++) for (let i = see.i0; i <= see.i1; i++) if (has(i, j) && (fineTiles.get(`${lv}:${i}:${j}`)?.s.alpha ?? 0) < 1) covered = false;
     /* 見える所を板が全部覆っていれば、下の1枚は塗らない（塗る画素が半分になる）。キャンバスに描く段は板の継ぎ目に
        下の色が出るので残す */
     for (const g of baseGround) g.visible = !covered || spec.canvas;
-    const near = range(FINE / 2);
-    const cx = v.x0 + v.w / 2;
-    const cy = v.y0 + v.h / 2;
+    const near = range(FINE / 2, to);
+    const cx = to.x0 + to.w / 2;
+    const cy = to.y0 + to.h / 2;
+    /* 倍率が替わったら、見える所の板がそろうまで出さずに待ち、いっぺんに濃くする（1枚ずつ替わると、ぼけた所と鮮明な所の
+       まっすぐな継ぎ目が走る）。待つあいだは、前の細かさの板が見えている */
+    const goal = range(0, to);
+    let whole = true;
+    for (let j = goal.j0; j <= goal.j1 && whole; j++) for (let i = goal.i0; i <= goal.i1; i++) if (has(i, j) && !fineTiles.has(`${lv}:${i}:${j}`) && (tileFail.get(`${lv}:${i}:${j}`) ?? 0) < now) whole = false;
+    const wait = !whole && now < tileSettle;
     /* 動いている向きは、先の板まで読んでおく（半枚ぶんだけでは、歩く先の地面がぼけた四角で出て、あとから細かくなった） */
     const [mx, my] = [cx - eyeAt.x, cy - eyeAt.y];
     if (mx || my) {
@@ -1102,12 +1156,22 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         if (f) {
           f.used = now;
           /* 届いた板は短く溶けて出る（下の粗い1枚から、板の四角のふちが見える形で入れ替わらない。レビュー 2026-12-22） */
-          if (f.s.alpha < 1) f.s.alpha = Math.min(1, f.s.alpha + TILE_FADE);
+          if (f.s.alpha < 1 && !wait) f.s.alpha = Math.min(1, f.s.alpha + step);
         } else if (!tileBusy.has(key) && (tileFail.get(key) ?? 0) < now) miss.push({ i, j, d: Math.hypot((i + 0.5) * FINE - cx, (j + 0.5) * FINE - cy) });
       }
     }
     /* 細かさが替わったら、いまの細かさの板がそろってから前の板を手放す（ぼけた地面を見せない） */
     if (covered) for (const k of [...fineTiles.keys()]) if (!k.startsWith(lv)) fineDrop(k);
+    /* いま映っている前の細かさの板は、同じ所に次の板が出きるまで「使っている」と数える。数えないと、上限を超えたときに
+       次の板より先に捨てられ、下の粗い1枚がモザイクのように見えた（2026-12-23） */
+    for (const [k, f] of fineTiles) {
+      const [, i, j] = k.split(":").map(Number);
+      if (i < see.i0 || i > see.i1 || j < see.j0 || j > see.j1) continue;
+      /* いまの細かさの板も、映っているあいだは捨てない（切り替えの途中は、行き先の外の板がまだ映っている。下の1枚を塗らないと
+         決めたコマで捨てると、その四角だけ海の色が見えた） */
+      if (k.startsWith(lv)) f.used = now;
+      else if ((fineTiles.get(`${lv}:${i}:${j}`)?.s.alpha ?? 0) < 1) f.used = now;
+    }
     let bytes = 0;
     for (const f of fineTiles.values()) bytes += f.bytes ?? 0;
     if (bytes > spec.groundBytes) {
@@ -1122,7 +1186,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (!miss.length && one && bytes + one * 4 < spec.groundBytes) {
       const ax = Math.abs(eyeGo.x) > 0.5 ? Math.sign(eyeGo.x) : 0;
       const ay = Math.abs(eyeGo.y) > 0.5 ? Math.sign(eyeGo.y) : 0;
-      const far = range(FINE * 1.75);
+      const far = range(FINE * 1.75, to);
       for (let j = ay < 0 ? far.j0 : near.j0; j <= (ay > 0 ? far.j1 : near.j1); j++)
         for (let i = ax < 0 ? far.i0 : near.i0; i <= (ax > 0 ? far.i1 : near.i1); i++) {
           const key = `${lv}:${i}:${j}`;
@@ -1135,7 +1199,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     for (const { i, j } of miss.slice(0, Math.max(0, 4 - tileBusy.size))) {
       const key = `${lv}:${i}:${j}`;
       tileBusy.add(key);
-      void openOnce(bakedUrl(`${lv}/${i}-${j}`)).then((img) => {
+      void openOnce(bakedUrl(`${lv}/${i}-${j}`), tileWarm.get(key)).then((img) => {
         tileBusy.delete(key);
         if (gone || fineTiles.has(key)) return closeImg(img);
         if (!img) {
@@ -1150,17 +1214,36 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         sp.scale.set(Math.min(FINE, WORLD.w - i * FINE) / iw, Math.min(FINE, WORLD.h - j * FINE) / ih);
         /* 画面の外で届いた板と、キャンバスに描く段は、溶かさずに置く */
         const seen = i * FINE < shown.x1 && (i + 1) * FINE > shown.x0 && j * FINE < shown.y1 && (j + 1) * FINE > shown.y0;
-        sp.alpha = seen && !spec.canvas ? TILE_FADE : 1;
+        sp.alpha = seen && !spec.canvas ? 0 : 1;
         fine.addChild(sp);
         fineTiles.set(key, { s: sp, t, used: performance.now(), bytes: iw * ih * 4 });
       });
     }
+    /* 見える所がそろって手が空いたら、「見わたす」（いまが見わたしなら「もどる」）で映る所の板を取っておく */
+    if (!miss.length && !tr && !zt && !tileBusy.size) warmTiles(me.x, me.y, looking ? 1 : NEAR_SMALL_K);
   }
   function stepFine(v: View, now: number) {
-    const want = !poster && (!!baked || tier < 2) && (mode === "near" ? !tr || tr.target === "near" : !!tr && tr.target === "near");
+    const may = !poster && (!!baked || tier < 2);
+    /* 島をながめる途中は、細かい板を出したまま、画が引けるにつれて薄くする（押した瞬間に隠すと、まだ寄っている画の地面が
+       いっせいに崩れて見えた） */
+    if (may && tr && tr.target === "far") {
+      const a = tr.from.w;
+      const b = farView().w;
+      fine.alpha = b > a ? clamp(1 - ((v.w - a) / (b - a) - 0.12) / 0.4, 0, 1) : 1;
+      fine.visible = fine.alpha > 0;
+      for (const g of baseGround) g.visible = true;
+      return;
+    }
+    fine.alpha = 1;
+    const want = may && mode === "near";
     fine.visible = want;
     if (!want) {
       for (const g of baseGround) g.visible = true;
+      /* 表紙（全景）を見ているあいだに、降りる所の板を取っておく */
+      if (may && baked && !tr && ready && (tick & 63) === 0) {
+        const p = landed ? me : (startAt() ?? spawnPoint());
+        warmTiles(p.x, p.y, 1);
+      }
       return;
     }
     if (baked) return stepBaked(v, now);
@@ -4663,8 +4746,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 例外は会話中だけ（板が下3割を覆うので 0.50）
    */
   function footGoal(): number {
-    return talkF ? FOOT_TALK : FOOT;
+    /* 横向きのスマホは、会話の板が画面の下半分を占める。2人とも板の上に出る高さへ上げる */
+    return talkF ? (vh() < LOW_H ? FOOT_TALK_LOW : FOOT_TALK) : FOOT;
   }
+  /** 横向きのスマホとみなす枠の縦（px）と、そのときの会話中の足元の割合 */
+  const LOW_H = 520;
+  const FOOT_TALK_LOW = 0.36;
 
   /** 近景に降りた（1回目は降り立つ点、2回目からは最後に居た所） */
   await cut(2954);
@@ -6371,11 +6458,18 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 1 秒近く真っ黒になった。記録 #425）
    */
   let refit = false;
+  /** いまの画布の寸法 */
+  let fitW = vw();
+  let fitH = vh();
   function fitCanvas() {
     if (!refit || glDown) return;
     refit = false;
-    renderer.resize(vw(), vh(), res);
+    fitW = vw();
+    fitH = vh();
+    renderer.resize(fitW, fitH, res);
   }
+  /** 確かめの道具が頼んだ段（見わたす・もどるの途中で必ず1回替えて、途中のコマを撮る。`tools/sprites/game_flip.mjs`） */
+  let askTier: Tier | null = null;
   function setTier(t: Tier) {
     if (t === tier) return;
     tier = t;
@@ -6386,16 +6480,18 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     opts.onTier?.(t);
   }
 
-  function frame(now: number) {
+  /** `force` は、枠の大きさが替わったコマ（下の `ResizeObserver`）。描くのを飛ばさない */
+  function frame(now: number, force?: unknown) {
     if (!alive || !running) return;
+    const must = force === true;
     /* 「島を歩く」を押した直後は、押した見た目を先に出すため、島の描き直しを飛ばす（`hold.ts`） */
-    if (!poster && hold.until > now) {
+    if (!poster && !must && hold.until > now) {
       last = now;
       raf = requestAnimationFrame(frame);
       return;
     }
     /* 段の描く回数の上限（30 回/秒の段は、1つおきに飛ばす） */
-    if (!poster && spec.fps && now - last < 1000 / spec.fps - 6) {
+    if (!poster && !must && spec.fps && now - last < 1000 / spec.fps - 6) {
       raf = requestAnimationFrame(frame);
       return;
     }
@@ -6404,7 +6500,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const gap = now - last;
     /* 描く間が空いても、歩く速さは変えない（前は 0.05 秒で頭打ちで、毎秒 10 回しか描けない端末では半分の速さでしか歩けなかった）。
        当たりは小さい歩みで見るので、歩くのと住人は 0.05 秒ずつに割って進める */
-    const dt = Math.min(0.25, gap / 1000);
+    const dt = Math.max(0, Math.min(0.25, gap / 1000));
     const parts = Math.max(1, Math.ceil(dt / 0.05));
     last = now;
     const t = now / 1000;
@@ -6552,7 +6648,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       ready = true;
       ev.onReady();
     }
-    if (governor && ready && !tr) {
+    if (askTier !== null) {
+      setTier(askTier);
+      askTier = null;
+    } else if (governor && ready && !tr) {
       const t2 = governor.frame(now, gap, performance.now() - began);
       if (t2 !== null) setTier(t2);
     }
@@ -6611,7 +6710,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   /* 大きさが変わったら描き直す（向き・アドレスバー・キーボード）。 */
   const ro = new ResizeObserver(() => {
-    if (!poster) refit = true;
+    if (poster) return;
+    refit = true;
+    /* 端末を回した・枠が全画面になったコマの中で描き直す。次のコマまで待つと、前の寸法の絵が左上に残り、残りが海の色だけになる
+       （この受け手は、画面に出る直前に呼ばれる） */
+    if (!running || glDown || (vw() === fitW && vh() === fitH)) return;
+    cancelAnimationFrame(raf);
+    frame(performance.now(), true);
   });
   ro.observe(host);
   lastView = viewNow(performance.now());
@@ -6630,6 +6735,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         foot,
         mode,
         moving: !!tr,
+        zooming: !!zt,
+        tier,
         W: vw(),
         H: vh(),
         far: farOut(),
@@ -6637,6 +6744,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         focus,
         talking: !!talkF,
       }),
+      /** 描く段を替える（遊びながら替わるのと同じ所＝1コマ描いたあとで替わる） */
+      tier: (t: Tier) => (askTier = t),
       /** 引きの解を渡す（島の枠が渡すのと同じ口） */
       setFar: (out: FarOut) => (far = out),
       /** 島の外形だけを差し替えて引きを解く（並びの正本 layout.json の外形で、倍率と中心を確かめるため） */

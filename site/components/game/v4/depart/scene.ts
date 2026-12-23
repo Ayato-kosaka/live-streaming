@@ -18,8 +18,10 @@ export const GO_MS = 2300;
 export const STILL_MS = 1300;
 /** 白くなり始めてから、島へ戻す（答えを映して板を閉じる）まで */
 export const WHITE_MS = 200;
-/** 白くなり始めてから、場面が消えるまで（`depart.css` の `dp-gone` と組） */
-export const OUT_MS = 560;
+/** 白い光が薄れて、場面が消えるまで（`depart.css` の `dp-gone` と組） */
+export const OUT_MS = 360;
+/** 島の支度（板が閉じる）を、白い光の下で待つ上限 */
+export const HOLD_MS = 1800;
 /** 「出発」の2度押しで飛ばさないように、出てすぐは押しても飛ばさない長さ */
 export const GUARD_MS = 350;
 
