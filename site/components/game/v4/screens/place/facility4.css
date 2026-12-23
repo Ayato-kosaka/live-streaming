@@ -548,4 +548,6 @@
   .u4-full.is-wide[data-screen^="place-"] .pl4-hero > img { max-height: 92px; margin-bottom: 6px; }
   .u4-full.is-wide[data-screen^="place-"] .pl4-main { grid-area: 1 / 2; min-width: 0; }
   .u4-full.is-wide[data-screen^="place-"] .pl4-foot { grid-area: 1 / 1; position: sticky; top: 112px; bottom: auto; max-width: none; margin: 112px 0 0; padding: 0; background: none; box-shadow: none; }
+  /* マスは縦持ちの4列と同じ幅を保つ（狭いと「フォカッチャ」が語の途中で折れる） */
+  .u4-full.is-wide[data-screen^="place-"] .u4-grid { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); }
 }
