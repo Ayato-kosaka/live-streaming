@@ -71,9 +71,9 @@ type Way4 = { how: How4; travel?: number };
  */
 export const howLine4 = (w: Way4): string => (w.how === "wait" && w.travel ? `旅歩きのレベル${w.travel}で並ぶ` : HOW_LINE4[w.how]);
 
-/** 手に入れ方の1行。2行になるときは「レシピ屋で／買える」と句の切れ目で折る（語の途中で折らない） */
-function How({ w }: { w: Way4 }) {
-  return howLine4(w)
+/** 名前の下の1行（手に入れ方・通りの名前）。2行になるときは「レシピ屋で／買える」と句の切れ目で折る（語の途中で折らない） */
+function Under({ t }: { t: string }) {
+  return t
     .split(/(?<=[のと])(?!ち)|(?<=[でが])(?!る)/)
     .map((p) => (
       <span key={p} className="hb5-how-part">
@@ -81,6 +81,7 @@ function How({ w }: { w: Way4 }) {
       </span>
     ));
 }
+const How = ({ w }: { w: Way4 }) => <Under t={howLine4(w)} />;
 
 const DISH_LINE = "M10 44h44M14 44a18 18 0 0 1 36 0M32 26v-5M28 20h8M8 50h48";
 /**
@@ -272,7 +273,7 @@ function Cell({ h, it, onPick, bare = false, at }: { h: Hobby4; it: Item4; onPic
       <ItemCell4 art={picOf(h, it)} name={name} n={it.n ?? 0} star={it.best ?? 0} onClick={() => onPick(it)} />
       {/* 見出しに名前がある並び（ペット）では、絵の下で繰り返さない */}
       {bare ? null : <span className="hb5-cell-name">{brName4(name)}</span>}
-      {at ? <span className="hb5-cell-name is-how">{at}</span> : null}
+      {at ? <span className="hb5-cell-name is-how"><Under t={at} /></span> : null}
     </li>
   );
 }
