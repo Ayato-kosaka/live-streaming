@@ -211,7 +211,7 @@ const LEGS = {
       has("goPlay.current(PLACE_OF4[play.id])", "板の代わりに、場所への道を出さない") ??
       has("play.act(id, v)?.run()", "遊びの点を押しても、その遊びが受けない") ??
       has("if (worldNow4().scene) return void", "場面のあいだに、帯の1行が出る") ??
-      has("setSpots(spots, hush4())", "台所の点が、遊びの点と二重に在る") ??
+      has("setHush(hush4())", "台所の点が、遊びの点と二重に在る") ??
       has("sheet.id : world.scene", "物語の層に、場面のあいだが伝わらない（会話が場面の前で始まる）") ??
       has("const hudHidden = !!talk || held || !!world.scene ||", "場面のあいだに、手に入れた知らせが出る") ??
       has("away={front.away}", "会話や板が前に来ても、遊びが止まらない") ??

@@ -842,10 +842,12 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /** 描き手に引くのを待っている行き先（遊び場の鍵か `goal`。`routeTo` が置き、下の effect が引く） */
   const routeWant = useRef<string | null>(null);
   useEffect(() => {
-    scene.current?.setSpots(spots, hush4());
+    scene.current?.setSpots(spots);
     /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */
     routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current);
   }, [spots, tick]);
+  /* 島の定義の遊び場のうち、島の中の遊びが自分の点を出しているもの（台所）は、的にしない */
+  useEffect(() => void scene.current?.setHush(hush4()), [tick]);
 
   doorNear.current = () => {
     const at = up.current.mode === "near" ? scene.current?.where() : null;

@@ -424,9 +424,10 @@ export type Scene = {
   /**
    * 島の定義の遊び場に点を足す（Ver.4 の島だけが呼ぶ。`v4/Isle4.tsx`）。呼ぶたびに全部を差し替える。
    * `focus` の点は決めるボタンの的になり、どの点も行き方（`setRoute`）の行き先になる。`art` の点は、その絵を足元に置く。
-   * `hush` は、決めるボタンの的から外す、島の定義の遊び場（島の中の遊びが、自分の点を出しているとき。行き先としては残る）
    */
-  setSpots: (list: ExtraSpot[], hush?: readonly string[]) => void;
+  setSpots: (list: ExtraSpot[]) => void;
+  /** 決めるボタンの的から外す、島の定義の遊び場（Ver.4 の島の中の遊びが、自分の点を出しているとき。行き先としては残る） */
+  setHush: (ids: readonly string[]) => void;
   /**
    * 採集の置き物と主人公を動かす（Ver.4 の島だけ。押したことを、口の答えを待たずに見せる）。`wait` は置き物が揺れ続け、主人公が
    * かがんで手を伸ばす。`done` は置き物が1回跳ね、実が主人公の手元へ飛び、主人公が小さく跳ぶ。`stop` はそのまま止まる（断られた）。
@@ -637,7 +638,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const dropSpot = new Set(opts.v4?.drop ?? []);
   /** 足した点（`setSpots`。Ver.4 の島だけ） */
   let extra: ExtraSpot[] = [];
-  /** いまだけ的から外す遊び場（`setSpots` の `hush`） */
+  /** いまだけ的から外す遊び場（`setHush`） */
   let hushed: ReadonlySet<string> = new Set();
   /** 島の中の遊びの差し込み口（Ver.4 の島だけ。作り終わりに入る） */
   let core: Core4 | null = null;
@@ -2107,8 +2108,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
     }
   }
-  function setSpots(list: ExtraSpot[], hush: readonly string[] = []) {
-    hushed = new Set(hush);
+  function setSpots(list: ExtraSpot[]) {
     /* 着いたあとに残した印（`pin`）の点が消えた（採り終えた・行き先を外した）ら、印も消す。何も無い所を指し続けない */
     if (pin && extra.some((e) => e.id === pin?.id) && !list.some((e) => e.id === pin?.id)) pin = null;
     extra = list.slice();
@@ -6462,6 +6462,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     setWalkers,
     pose: () => ({ x: me.x, y: me.y, dir: me.dir, left: me.left, walking: me.walking, mode: tr ? (tr.target as Mode) : mode }),
     setSpots,
+    setHush: (ids) => void (hushed = new Set(ids)),
     gatherFx,
     stage: () => core?.open() ?? null,
     peek(x, y, s) {
