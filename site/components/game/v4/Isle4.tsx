@@ -1719,7 +1719,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     if (hb) {
       return HobbyScreen4 ? (
         <Guard name="趣味" reset={v}>
-          <HobbyScreen4 view={v} id={hb.id} tab={hb.tab} busy={busy} send={send} api={boardApi} close={closeSheet} open={needIn} />
+          <HobbyScreen4 view={v} id={hb.id} tab={hb.tab} busy={busy} send={send} api={boardApi} close={closeSheet} open={needIn} onRoute={goRoute} />
         </Guard>
       ) : (
         boardOf(hb.id, v)

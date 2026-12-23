@@ -141,6 +141,14 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 .u4-tab:focus-visible,
 .u4-cell:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
 
+/* 行き止まりの無い案内（`ui/guide4.tsx`）。背の高い板では、まん中より少し上に置く */
+.u4-guide { display: grid; justify-items: center; gap: 12px; margin: 24px 8px; color: var(--u4-ink); font-size: 17px; font-weight: 800; line-height: 1.6; text-align: center; }
+.u4-guide > p { margin: 0; }
+.u4-guide > p + p { margin-top: -12px; }
+.u4-guide > p > .u4-lock { position: static; display: inline-grid; margin-right: 8px; vertical-align: -4px; }
+.u4-guide > img { display: block; }
+.u4-panel.is-tall .u4-guide { margin-top: 24svh; }
+
 /* 閉じる・戻る（48px の丸） */
 .u4-x {
   display: grid;

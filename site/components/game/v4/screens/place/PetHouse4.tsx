@@ -30,7 +30,7 @@ import { GotCard4 } from "../../ui/gotcard4";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Tabs4 } from "../../ui/panel";
 import { Done4, Meter4 } from "../../ui/state";
-import { CellName4, PickBar4, PlaceScreen4, Price4, Soon4, soonMain4, whyPlace4, type PlaceNow4 } from "./facility4";
+import { CellName4, PickBar4, PlaceScreen4, Price4, whyPlace4, type PlaceNow4 } from "./facility4";
 import { BoughtList4, boughtRows4 } from "./bought4";
 import { placeArt4 } from "../table4";
 import { Mark4, type Mark4Key } from "./Marks4";
@@ -39,6 +39,7 @@ import { now4 } from "../../clock4";
 import { petHouseOf, type Care4, type PetHouse4View, type PetOne4 } from "./fields4";
 import { clockAt } from "../../story/left";
 import { TERMS4 } from "../../terms4";
+import { GuideTo4 } from "../../ui/guide4";
 import "./pethouse4.css";
 
 /** 世話の名前と図（V-C08-1。ご飯はご飯の段） */
@@ -81,7 +82,7 @@ type Tab = "home" | "adopt";
 /** 世話の一言を出しておく長さ（`pethouse4.css` の `pt5-cheer` と同じ） */
 const CHEER_MS = 2200;
 
-export default function PetHouse4({ view, busy, send: post, notice, onBack }: PlaceNow4) {
+export default function PetHouse4({ view, busy, send: post, notice, onBack, onRoute }: PlaceNow4) {
   const p = petHouseOf(view);
   /* 札の「◯:◯◯から」の時刻ちょうどに押せるようにする（前は最大30秒、時刻を過ぎても灰色のままだった） */
   const soonest = Math.min(...(p?.pets ?? []).flatMap((x) => x.cares.map((c) => c.at ?? 0)).filter((at) => at > now4()), Infinity);
@@ -107,8 +108,9 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
       {body}
     </PlaceScreen4>
   );
+  const road = { view, onRoute, onHome: onBack };
   if (!p) return null;
-  if (!p.open) return head(<Soon4 view={view} hobby="pet" />, soonMain4(onBack));
+  if (!p.open) return head(<GuideTo4 g={{ why: "locked", hobby: "pet" }} {...road} />);
 
   /* 送って、断られたら知らせで1行（施設の型の `useAct4` と同じ。ペットだけの断りを足す）。うまくいけば子の絵の上に一言 */
   const send = async (body: Body4, pet: string | null) => {
@@ -226,7 +228,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
   const dishes = p.dishes.filter((d) => dishPic4(d.dish));
   const chosen = dishes.find((d) => d.key === dish) ?? dishes[0] ?? null;
   const trickName = (id: string) => p.trickNames.find((t) => t.id === id)?.name ?? "";
-  const feedWhy = !dishes.length ? "あげられる料理がありません。宿の台所で作ってきてね。" : !one.full.room ? one.full.v >= one.full.max ? `${one.name}は、おなかがいっぱい。` : `${one.name}は、まだ食べきれないみたい。` : null;
+  const feedWhy = dishes.length && !one.full.room ? one.full.v >= one.full.max ? `${one.name}は、おなかがいっぱい。` : `${one.name}は、まだ食べきれないみたい。` : null;
   const c = cheer && cheer.pet === one.id ? cheer : null;
 
   return head(
@@ -334,7 +336,9 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
             </li>
           ))}
         </ul>
-      ) : null}
+      ) : (
+        <GuideTo4 g={{ why: "empty", line: "あげられる料理がありません。宿の台所で作ってきてね。", go: { to: "kitchen" } }} soft {...road} />
+      )}
     </>,
     <>
       {feedWhy ? <p className="pl4-foot-line">{feedWhy}</p> : null}

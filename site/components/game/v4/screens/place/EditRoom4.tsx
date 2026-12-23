@@ -37,6 +37,7 @@ import { FusenBand4, FusenDone4, FusenPad4, useFusenDests4, useFusenSeen4 } from
 import { TimeLeft4, useNow4 } from "./Time4";
 import { editRoomOf, type Line4 } from "./fields4";
 import { clockAt } from "../../story/left";
+import { GuideTo4 } from "../../ui/guide4";
 import "./editroom4.css";
 
 /** 素材の写真（絵の無い素材は並べない。VU-10） */
@@ -55,7 +56,7 @@ function Thumb({ x, size = 64 }: { x: Line4; size?: number }) {
   );
 }
 
-export default function EditRoom4({ view, busy, send, api, notice, onBack }: PlaceNow4) {
+export default function EditRoom4({ view, busy, send, api, notice, onBack, onRoute }: PlaceNow4) {
   const e = editRoomOf(view);
   const now = useNow4(15_000);
   const act = useAct4(send, notice);
@@ -180,14 +181,17 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
   const boost = boostOf(view);
   const doneItems = e.done.items.filter((x) => photoOf(x));
 
+  const road = { view, onRoute, onHome: onBack };
   /* 一番の操作（1つ）: 仕上がりがあれば受け取る、無ければ選んだ素材を編集に入れる */
   const main = e.done.n ? (
     <button type="button" className="u4-btn" disabled={busy} onClick={() => void take()}>
       仕上がったショートを受け取る
     </button>
+  ) : room < 1 ? (
+    /* もう入らない（素材を持っていても選べない）: 押せない「素材を選んでね」を置かず、島に戻る（仕上がったら島で知らせる） */
+    <GuideTo4 g={{ why: "full", line: "いまは、ぜんぶ編集中だよ。仕上がったら、また入れてね", go: { home: true } }} {...road} />
   ) : media.length ? (
     <>
-      {room < 1 ? <p className="pl4-foot-line">いまは、ぜんぶ編集中だよ。仕上がったら、また入れてね</p> : null}
       {cur ? (
         <PickBar4
           art={photoOf(cur)}
@@ -275,7 +279,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
           {backNow ? (
             <button type="button" className="u4-btn is-sub er4-back" disabled={busy} onClick={() => void act({ type: "edit.back", key: backNow.key, n: 1 }).then((r) => r.ok && setBack(null))}>
               <Mark4 k="back" size={18} />
-              {backNow.name}を持ち物にもどす
+              {backNow.name}を持ち物に戻す
             </button>
           ) : null}
         </>
@@ -308,7 +312,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
           ))}
         </ul>
       ) : (
-        <p className="pl4-empty">動画と写真の素材は、料理通りのお店と、名所を撮ると手に入るよ。</p>
+        <GuideTo4 g={{ why: "empty", line: "動画と写真の素材は、料理通りのお店で食べるか、名所を撮ると手に入るよ", go: [{ to: "diner" }, { to: "tower" }] }} {...road} />
       )}
 
       {pad ? <FusenPad4 dests={dests} work={editWork} perk={e.tip.today < e.tip.perDay && !e.tip.held} onClose={() => setPad(false)} onPosted={(perk) => void posted(perk)} /> : null}

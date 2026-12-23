@@ -21,7 +21,6 @@
  * 口は確かめ台と同じ `{type: "recipe.buy", recipe}`・`{type: "shelf.trip", city}`・`{type: "shelf.dish", dish}`。
  */
 
-import { cutAfter } from "@/lib/cut";
 import { useState } from "react";
 import { recipeStart, tripStart } from "../../story/now";
 import { recipeBySlug } from "@/content/recipes";
@@ -29,13 +28,16 @@ import { now4 } from "../../clock4";
 import { dishPic4, foodPic4, mediaPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { eateryOf } from "./fields4";
-import { EATS4, PLACES4 } from "../../district";
+import { EATS4, PLACES4, type PlaceId4 } from "../../district";
 import type { HobbyRow4 } from "../hobby/hobby4";
 import { CellName4, Phrases4, PickBar4, PlaceScreen4, Price4, useAct4, type PlaceNow4 } from "./facility4";
 import { BoughtList4, boughtRows4, type BoughtRow4 } from "./bought4";
 import { cityArt4, foodName4 } from "./look4";
 import { cookOf4 } from "./useStoves4";
-import { TERMS4, routeTo4 } from "../../terms4";
+import { TERMS4 } from "../../terms4";
+import { GuideTo4 } from "../../ui/guide4";
+import { openOf4 } from "../../places4";
+import type { Hobby4, View4 } from "../../api4";
 
 const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
 
@@ -43,10 +45,10 @@ type Kind = "recipe" | "trip" | "dish";
 type Row = { kind: Kind; id: string; name: string; art: string; price: number; where: string[]; uses?: Record<string, number>; away?: Record<string, string> };
 
 /** 棚の見出し（趣味の名前と、並ぶもの） */
-const SHELVES: readonly { kind: Kind; hobby: string; title: string; more: string }[] = [
-  { kind: "recipe", hobby: "cook", title: "クッキングのレシピ", more: "クッキングや旅歩きのレベルが上がるか、お話が進むと、新しいレシピが並ぶよ" },
-  { kind: "trip", hobby: "travel", title: "旅歩きの行き先", more: "旅歩きのレベルが上がるか、お話が進むと、新しい行き先が並ぶよ" },
-  { kind: "dish", hobby: "gourmet", title: "美食家の料理", more: "美食家のレベルが上がるか、お話が進むと、新しい料理が並ぶよ" },
+const SHELVES: readonly { kind: Kind; hobby: Hobby4; title: string; use: PlaceId4; more: string }[] = [
+  { kind: "recipe", hobby: "cook", title: "クッキングのレシピ", use: "kitchen", more: "クッキングや旅歩きのレベルが上がるか、お話が進むと、新しいレシピが並ぶよ" },
+  { kind: "trip", hobby: "travel", title: "旅歩きの行き先", use: "busstop", more: "旅歩きのレベルが上がるか、お話が進むと、新しい行き先が並ぶよ" },
+  { kind: "dish", hobby: "gourmet", title: "美食家の料理", use: "diner", more: "美食家のレベルが上がるか、お話が進むと、新しい料理が並ぶよ" },
 ];
 
 /** 趣味の画面の「増えるもの」のうち、この棚に並ぶ種類 */
@@ -57,6 +59,12 @@ const whereOf = (kind: Kind, street?: string): string =>
   kind === "recipe" ? `${PLACES4.kitchen.name}で作れるよ` : kind === "trip" ? `${PLACES4.busstop.name}から旅に出られるよ` : `${street || PLACES4.diner.name}で食べられるよ`;
 /** 買う前の1行（買っても、お話を終えるまでは使えない。句の並び） */
 const buyLine = (kind: Kind, street?: string): string[] => ["お話のあと、", whereOf(kind, street)];
+
+/** 棚の趣味のうち、いちばん早く始められるもの（口の `places`。前の口なら最初の趣味） */
+const lockedFirst = (view: View4): Hobby4 => {
+  const o = openOf4(view, "recipe");
+  return o.open === false ? o.hobby : "cook";
+};
 
 export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute }: PlaceNow4) {
   const act = useAct4(send, notice);
@@ -107,6 +115,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
     };
   });
   const shelves = SHELVES.filter((s) => isOpen(s.hobby));
+  const road = { view, onRoute, onHome: onBack };
   /** その棚に、これから並ぶものがあるか（趣味の画面の「増えるもの」の在りか。古い口は在りかを返さないので、あるとみる） */
   const willCome = (s: (typeof SHELVES)[number]): boolean => {
     const row = view.hobbies.find((x) => x.id === s.hobby) as HobbyRow4 | undefined;
@@ -200,23 +209,16 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
   return (
     <PlaceScreen4 place="recipe" title="レシピ屋" help="recipe" coins={view.coins} onBack={onBack} main={main} but={{ moment: true }}>
       {!shelves.length ? (
-        <p className="pl4-empty">島民レベルが上がると、レシピが買えるよ</p>
+        <GuideTo4 g={{ why: "locked", hobby: lockedFirst(view) }} {...road} />
       ) : (
         <>
           {/* 全部買った人には、棚ごとに同じ字を並べず、1つにまとめて祝い、使える所への道を出す */}
           {full ? (
-            <div className="pl4-full">
-              <img src="/tip/pipo-cheer.webp" alt="" width={104} height={104} draggable={false} />
-              <b>レシピ屋の品を、ぜんぶ買ったよ！</b>
-              <p>
-                <Phrases4 parts={["宿の台所で、", "作ってみよう"]} />
-              </p>
-              {onRoute ? (
-                <button type="button" className="u4-btn" data-route="kitchen" onClick={() => onRoute("kitchen")}>
-                  {routeTo4("台所")}
-                </button>
-              ) : null}
-            </div>
+            <GuideTo4
+              g={{ why: "full", line: "レシピ屋の品を、ぜんぶ買ったよ！ 宿の台所で、作ってみよう", go: { to: "kitchen" } }}
+              art={<img src="/tip/pipo-cheer.webp" alt="" width={104} height={104} draggable={false} />}
+              {...road}
+            />
           ) : null}
           {(full ? [] : shelves).map((s) => (
           <div key={s.kind} className="pl4-shelf" data-shelf={s.kind}>
@@ -237,7 +239,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
                 ))}
               </ul>
             ) : (
-              <p className="pl4-empty">{willCome(s) ? <Phrases4 parts={cutAfter(`いま買えるものは、ないよ。${s.more}`, /[、。や]|レベルが|新しい/g)} /> : "ぜんぶ買ったよ"}</p>
+              <GuideTo4 g={willCome(s) ? { why: "empty", line: `いま買えるものは、ないよ。${s.more}`, go: { to: s.use } } : { why: "full", line: "ぜんぶ買ったよ", go: { to: s.use } }} soft {...road} />
             )}
           </div>
           ))}

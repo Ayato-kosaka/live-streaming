@@ -46,10 +46,9 @@
 .pl4-note { margin: 0; color: var(--u4-ink); font-size: 15px; font-weight: 700; }
 .pl4-empty { margin: 18px 8px; color: var(--u4-ink); font-size: 17px; font-weight: 800; text-align: center; line-height: 1.6; }
 
-/* 全部買った人の1枚（レシピ屋） */
-.pl4-full { display: grid; justify-items: center; gap: 10px; padding: 28px 12px; text-align: center; }
-.pl4-full b { font-size: 19px; font-weight: 900; }
-.pl4-full p { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+/* 下の帯に出す案内（編集所がいっぱい） */
+.pl4-foot > .u4-guide { width: 100%; margin: 0; gap: 8px; font-size: 16px; }
+.pl4-foot > .u4-guide > .u4-btn { width: 100%; }
 
 /* 値段（品のマスの下） */
 .pl4-price {

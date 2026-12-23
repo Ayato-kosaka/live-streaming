@@ -26,6 +26,7 @@ import { ItemCell4 } from "../../ui/ItemCell4";
 import { Done4, Meter4, Stars4 } from "../../ui/state";
 import { CellName4, PickBar4, PlaceScreen4, Price4, useAct4, useKinds4, type PlaceNow4 } from "./facility4";
 import { lookOf4 } from "./look4";
+import { GuideTo4, type Guide4 } from "../../ui/guide4";
 
 /** 売り台の品1つ */
 type Board4 = { key: string; prices: number[]; steps: { step: number; price: number; qty: number }[] };
@@ -97,7 +98,7 @@ const TABS: readonly { id: Tab; label: string }[] = [
   { id: "mine", label: "出している物" },
 ];
 
-export default function MarketPlace4({ view, busy, send, notice, onBack }: PlaceNow4) {
+export default function MarketPlace4({ view, busy, send, notice, onBack, onRoute }: PlaceNow4) {
   const m = (view as View4 & { market?: Market4 }).market;
   const act0 = useAct4(send, notice);
   const [tab, setTab] = useState<Tab>("buy");
@@ -121,7 +122,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
           : g?.did === "claim"
             ? g.coins > 0
               ? `売り上げ コイン +${g.coins.toLocaleString("ja-JP")}`
-              : "売れ残りを持ち物にもどした"
+              : "売れ残りを持ち物に戻した"
             : null;
     if (text) notice({ text, tone: "done" });
     /* 買ったあとは、同じ品が残っていれば選んだまま（続けて買うたびに棚から選び直させない。売り切れれば帯は消える） */
@@ -137,6 +138,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
   useEffect(() => {
     if (takeClaim4("market")) takeNow.current();
   }, []);
+  const road = { view, onRoute, onHome: onBack };
   const more = { names: m?.names, pics: m?.pics };
   const look = (key: string) => lookOf4(key, view, more);
   const sell = (m?.sell ?? []).map((s) => ({ s, l: look(s.key) })).filter((x) => !!x.l.art);
@@ -144,7 +146,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
   if (!m) {
     return (
       <PlaceScreen4 place="market" title="市場" help="market" onBack={onBack}>
-        <p className="pl4-empty">いまは開いていません。少し待ってから来てね</p>
+        <GuideTo4 g={{ why: "empty", line: "いまは開いていません。少し待ってから来てね", go: { home: true } }} {...road} />
       </PlaceScreen4>
     );
   }
@@ -164,30 +166,14 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
 
   let main = null;
   let setup = null;
-  /* 売り台が空のとき: 見て終わりにせず、手もとの品（料理を先に）を選んだ形で「売りに出す」へ誘う（出すかは自分で決める） */
+  /* 売り台が空のとき: 見て終わりにせず、手もとの品（料理を先に）を選んだ形で「売りに出す」へ誘う（出すかは自分で決める）。手もとも空なら、
+     並べるものを島で拾える。もう出しているなら「出している物」へ */
   const offer = sell.find((x) => x.s.key.startsWith("d:")) ?? sell[0];
-  if (tab === "buy" && !board.length && offer && !full) {
-    main = (
-      <button
-        type="button"
-        className="u4-btn"
-        onClick={() => {
-          setTab("sell");
-          choose(offer.s.key);
-        }}
-      >
-        {offer.s.key.startsWith("d:") ? "料理を売りに出してみる" : "売りに出してみる"}
-      </button>
-    );
-  }
-  /* 売り台も手もとも空: 押せる物の無い画面で終わらせず、島へ返す（並べるものは島で拾える） */
-  if (tab === "buy" && !board.length && !sell.length) {
-    main = (
-      <button type="button" className="u4-btn" onClick={onBack}>
-        島で拾ってくる
-      </button>
-    );
-  }
+  const bare: Guide4 = mine.length
+    ? { why: "empty", line: "ほかの人の品は、まだないよ", go: { word: "出している物を見る", run: () => turn("mine") } }
+    : offer
+      ? { why: "empty", line: "いまは、売りに出ている物がないよ。最初の1つを、並べてみない？", go: { word: offer.s.key.startsWith("d:") ? "料理を売りに出してみる" : "売りに出してみる", run: () => (setTab("sell"), choose(offer.s.key)) } }
+      : { why: "empty", line: "拾った物や料理を並べられるよ", go: { to: "gather" } };
   if (tab === "buy" && pick) {
     const x = board.find((y) => y.b.key === pick);
     if (x) {
@@ -325,16 +311,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
             })}
           </ul>
         ) : (
-          /* 押せる物の無い画面で終わらせない: 売れる物があれば下の「売りに出してみる」、何も無ければ「島で拾ってくる」（`main`）、
-             出せる数がいっぱいなら「出している物」へ */
-          <div className="pl4-empty">
-            <p>{mine.length ? "ほかの人の品は、まだないよ" : !offer ? "拾った物や料理を並べられるよ" : "いまは、売りに出ている物がないよ。最初の1つを、並べてみない？"}</p>
-            {mine.length ? (
-              <button type="button" className="u4-btn is-sub" onClick={() => turn("mine")}>
-                出している物を見る
-              </button>
-            ) : null}
-          </div>
+          <GuideTo4 g={bare} {...road} />
         )
       ) : null}
       {tab === "sell" ? (
@@ -354,7 +331,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
               </ul>
             </>
           ) : (
-            <p className="pl4-empty">売りに出せる物を、まだ持っていないよ</p>
+            <GuideTo4 g={{ why: "empty", line: "売りに出せる物を、まだ持っていないよ。島で拾ってみよう", go: { to: "gather" } }} {...road} />
           )}
         </>
       ) : null}
@@ -392,7 +369,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
             })}
           </ul>
         ) : (
-          <p className="pl4-empty">まだ何も売りに出していないよ</p>
+          <GuideTo4 g={{ why: "empty", line: "まだ何も売りに出していないよ", go: sell.length ? { word: "売りに出す物を選ぶ", run: () => turn("sell") } : { to: "gather" } }} {...road} />
         )
       ) : null}
     </PlaceScreen4>

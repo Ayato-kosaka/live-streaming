@@ -43,6 +43,7 @@ import { Lock4, PlaceScreen4, useAct4, type PlaceNow4 } from "./facility4";
 import { BoughtList4, boughtRows4 } from "./bought4";
 import { cityArt4, rideArt4 } from "./look4";
 import { TERMS4 } from "../../terms4";
+import { GuideTo4 } from "../../ui/guide4";
 
 /** かかる時間を「10分」「8時間」「1時間30分」に */
 const span = (min: number) => (min % 60 === 0 ? `${min / 60}時間` : min > 60 ? `${Math.floor(min / 60)}時間${min % 60}分` : `${min}分`);
@@ -60,7 +61,7 @@ type Got = { r: Received4; bonus: number; photo: boolean; rare: BagItem4 | null;
 /** 電波が切れているあいだに「出発」を押したとき */
 const OFFLINE_GO = "いまは電波が届いていません。つながったら、出発できます。";
 
-export default function Station4({ view, busy, send, notice, onBack, depart }: PlaceNow4 & { depart: StartTrip4 }) {
+export default function Station4({ view, busy, send, notice, onBack, onRoute, depart }: PlaceNow4 & { depart: StartTrip4 }) {
   const t = view.travel;
   /** 旅歩きのレベル（習熟度は届いていて、まだ持っていない行き先は、レシピ屋で買うと行ける。決定の記録 0092） */
   const tlv = view.hobbies.find((h) => h.id === "travel")?.level ?? 0;
@@ -85,6 +86,8 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
   const cityOf = (id: string | null) => t.cities.find((c) => c.id === id);
   /* レシピ屋で買って、まだ受け取っていない行き先（準備中の行。もう行ける都市は入れない） */
   const bought = boughtRows4(view, "trip", now, onBack).filter((b) => !cityOf(b.id)?.open);
+  /** レベルは届いていて、まだ買っていない行き先があるか（錠の都市を押したときだけ言っていて、道が無かった） */
+  const shelf = t.cities.some((c) => !c.open && c.owned === false && c.lv <= tlv && !bought.some((b) => b.id === c.id));
   const boughtOfCity = (id: string) => bought.find((b) => b.id === id);
   const rideOf = (id: string | null) => t.rides.find((r) => r.id === id);
   const pick = t.cities.find((c) => c.id === city && c.open);
@@ -273,6 +276,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
         })}
       </ul>
       <BoughtList4 rows={bought} label="行き先（準備中）" />
+      {shelf ? <GuideTo4 g={{ why: "empty", line: "レシピ屋で行き先を買うと、行ける街が増えるよ", go: { to: "recipe" } }} soft view={view} onRoute={onRoute} onHome={onBack} /> : null}
 
       <h3 className="pl4-h">乗り物</h3>
       <ul className="st4-pick is-ride" aria-label="乗り物">

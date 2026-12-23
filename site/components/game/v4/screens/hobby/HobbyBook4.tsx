@@ -40,6 +40,7 @@ import { CHAPTERS } from "../../story/script";
 import { BOUGHT_OF4, BoughtList4, boughtRows4 } from "../place/bought4";
 import { cityArt4, foodName4 } from "../place/look4";
 import { backTo4 } from "../../terms4";
+import { GuideTo4 } from "../../ui/guide4";
 
 /** 口が足す3つ: 持っているがまだ使っていないレシピ・料理 `own`（料理・外食の部）・まだのものの手に入れ方 `how`（どの部も）・要る旅歩きのレベル `travel` */
 type Item4 = BookItem4 & { own?: true; how?: How4; travel?: number };
@@ -377,7 +378,7 @@ export default function HobbyBook4({
     onInner({ back: () => setPick(null) });
     return () => onInner(null);
   }, [open, onInner]);
-  if (!part) return <p className="u5-empty">図鑑を読み込めませんでした。少し待ってから開き直してください。</p>;
+  if (!part) return <GuideTo4 g={{ why: "empty", line: "図鑑を読み込めませんでした。少し待ってから開き直してください。", go: { home: true } }} view={null} onRoute={onIsland} onHome={onIsland} />;
   if (pick) {
     return (
       <div ref={ref}>

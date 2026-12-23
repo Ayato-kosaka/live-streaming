@@ -31,6 +31,8 @@ import { foodPic4 } from "../../pics";
 import { HOBBY_NAME4 } from "../table4";
 import { CellName4, Count4x, Lock4, PickBar4, PlaceScreen4, Price4, useAct4, useKinds4, type PlaceNow4 } from "./facility4";
 import { foodName4, lookOf4 } from "./look4";
+import { GuideTo4 } from "../../ui/guide4";
+import { lockLine4 } from "../../Menu4";
 
 /** アプリのバフ1つ（`functions/src/game/v4/shop.ts` の `BuffView4`） */
 type Buff4 = {
@@ -66,7 +68,7 @@ const TABS: readonly { id: Tab; label: string }[] = [
   { id: "sell", label: "売る" },
 ];
 
-export default function Store4({ view, busy, send, api, notice, onBack }: PlaceNow4) {
+export default function Store4({ view, busy, send, api, notice, onBack, onRoute }: PlaceNow4) {
   const shop = (view as View4 & { shop?: Shop4 }).shop;
   const act0 = useAct4(send, notice);
   /** この画面を開いてから売ったか（売り切った人に「まだ持っていないよ」と言わない） */
@@ -117,7 +119,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceN
   if (!shop) {
     return (
       <PlaceScreen4 place="store" title="売店" help="shop" onBack={onBack}>
-        <p className="pl4-empty">いまは開いていません。少し待ってから来てね</p>
+        <GuideTo4 g={{ why: "empty", line: "いまは開いていません。少し待ってから来てね", go: { home: true } }} view={view} onRoute={onRoute} onHome={onBack} />
       </PlaceScreen4>
     );
   }
@@ -180,7 +182,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceN
           sub={
             <>
               <Price4 n={b.price} />
-              <span>{!b.open ? `${HOBBY_NAME4[b.hobby]}を始めると使えます` : b.active ? "いま効いています" : effect(b)}</span>
+              <span>{!b.open ? `${HOBBY_NAME4[b.hobby]}は、${lockLine4(view, b.hobby)}` : b.active ? "いま効いています" : effect(b)}</span>
               {/* 別の画面で開く（同じ画面で開くと、遊んでいた島が閉じて読み込みからになる） */}
               <a href={`/apps/${b.app}`} target="_blank" rel="noopener">
                 アプリの紹介
@@ -281,7 +283,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceN
           </ul>
         </>
       ) : (
-        <p className="pl4-empty">{sold ? "ぜんぶ売れたよ。また拾ったら持ってきてね" : "売れる物は、まだ持っていないよ。島で食材を拾ってみよう"}</p>
+        <GuideTo4 g={{ why: "empty", line: sold ? "ぜんぶ売れたよ。また拾ったら持ってきてね" : "売れる物は、まだ持っていないよ。島で食材を拾ってみよう", go: { to: "gather" } }} view={view} onRoute={onRoute} onHome={onBack} />
       )}
     </PlaceScreen4>
   );

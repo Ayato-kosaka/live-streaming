@@ -326,3 +326,6 @@
 
 /* 次に使う所の1行（VU-94。図鑑の詳しい板） */
 .hb5-where { margin: 4px 0 0; padding: 10px 14px; border-radius: 14px; background: var(--u4-ground-2); color: var(--u4-ink); font-size: 15px; font-weight: 700; line-height: 1.5; text-align: center; text-wrap: balance; }
+/* お世話の札: おなかがすいた子の印と、足元の道 */
+.hb5-low { padding: 2px 10px; border-radius: 999px; background: #ffe3df; color: #b3261e; font-size: 13px; font-weight: 800; }
+.hb5-go { display: grid; margin-top: 16px; }
