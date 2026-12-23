@@ -28,6 +28,7 @@ import { useAuth } from "@/lib/auth";
 import { useDests } from "@/lib/dests";
 import { useLimits } from "@/lib/liveStats";
 import { holdBack } from "../../../backStack";
+import { InnerBack4 } from "../../ui/inner4";
 import { WorldPanel4 } from "../../ui/panel";
 import type { Fusen4View } from "./fields4";
 
@@ -279,6 +280,7 @@ export function FusenDone4({ n, photos, coins, busy, onTake, onClose }: { n: num
     <>
       <div className="st4-got-scrim" onClick={onClose} aria-hidden="true" />
       <div className="st4-got fs4-done" role="dialog" aria-modal="true" aria-label="編集がぜんぶ終わった" data-got="fusen">
+        <InnerBack4 onClose={onClose} />
         <FusenMark4 size={76} />
         <h3>編集がぜんぶ終わった！</h3>
         <ul className="fs4-done-list" aria-label={`${n}本`}>

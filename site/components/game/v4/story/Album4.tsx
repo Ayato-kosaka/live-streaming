@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { WorldPanel4 } from "../ui/panel";
 import type { View4 } from "../api4";
+import { InnerBack4 } from "../ui/inner4";
 import { albumOf, type Page4 } from "./momentPack";
 import { memoryThumb } from "./memoryArt";
 import { DateStamp } from "./Moment4";
@@ -31,6 +32,7 @@ export default function Album4({ view, onClose }: { view: View4; onClose: () => 
     <WorldPanel4 title="アルバム" onClose={onClose} id="album" tall>
       {one && at !== null ? (
         <div className="st4-al-one">
+          <InnerBack4 onClose={() => setAt(null)} />
           <div className="st4-mo-print">
             <img src={artOf(one)} alt="" width={640} height={512} decoding="async" referrerPolicy="no-referrer" />
             <DateStamp date={one.date} />

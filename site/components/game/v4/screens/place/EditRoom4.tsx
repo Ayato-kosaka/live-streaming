@@ -22,8 +22,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Coin } from "../../../ui";
 import { placeOf } from "../../district";
+import { now4 } from "../../clock4";
 import type { Body4, Res4 } from "../../api4";
 import { boostLine, boostOf } from "../../Boost";
+import { InnerBack4 } from "../../ui/inner4";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Stars4 } from "../../ui/state";
 import Hurry4 from "./Hurry4";
@@ -74,7 +76,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
   const due = e?.busy.length ? Math.min(...e.busy.map((b) => b.endsAt)) : null;
   useEffect(() => {
     if (!due) return;
-    const timer = window.setTimeout(() => void apiRef.current.me(), Math.min(30 * 60_000, Math.max(1000, due - Date.now() + 500)));
+    const timer = window.setTimeout(() => void apiRef.current.me(), Math.min(30 * 60_000, Math.max(1000, due - now4() + 500)));
     return () => window.clearTimeout(timer);
   }, [due]);
 
@@ -260,6 +262,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
         <>
           <div className="st4-got-scrim" onClick={() => setGot(null)} aria-hidden="true" />
           <div className="st4-got" role="dialog" aria-modal="true" aria-label="ショートが仕上がった" data-got="edit">
+            <InnerBack4 onClose={() => setGot(null)} />
             <h3>ショートが仕上がった！</h3>
             <ul className="er4-got-list">
               {got.items

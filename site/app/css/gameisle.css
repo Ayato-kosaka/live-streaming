@@ -425,7 +425,7 @@ html[data-gi-keys] .gi-surface:focus-visible { box-shadow: inset 0 0 0 3px rgba(
   filter: drop-shadow(3px 7px 6px var(--cast, rgba(78, 96, 72, 0.28)));
 }
 .gi-look-front { transition: transform 0.06s ease-out; }
-.gi-look:active .gi-look-front { transform: translateY(3px); }
+.gi-look:is(:active, [data-down]) .gi-look-front { transform: translateY(3px); }
 .gm-art {
   position: absolute;
   left: 0;

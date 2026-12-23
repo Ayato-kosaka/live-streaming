@@ -12,6 +12,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { now4 } from "../../clock4";
 import { left4 } from "./fields4";
 import "../../ui/ui4.css";
 import "./time4.css";
@@ -22,10 +23,10 @@ import "./time4.css";
  * @return いまの時刻
  */
 export function useNow4(ms: number): number {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(() => now4());
   useEffect(() => {
     const tick = () => {
-      if (document.visibilityState !== "hidden") setNow(Date.now());
+      if (document.visibilityState !== "hidden") setNow(now4());
     };
     const id = window.setInterval(tick, ms);
     document.addEventListener("visibilitychange", tick);

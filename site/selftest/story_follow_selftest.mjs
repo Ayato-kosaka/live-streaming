@@ -91,7 +91,7 @@ const CONTROLS = [
   ["book-follow", "book", "Hobby4.tsx", "writeFollow(story);\n              close();", "close();"],
   ["book-shop", "book", "RecipeShop4.tsx", " onStory={toStory} />\n              ))}", " />\n              ))}"],
   /* 島の画面が追う物語を足さない・帯を押しても一覧を出さない・入った建物とそろった品で送らない */
-  ["wired-isle", "wired", "Isle4.tsx", "const story = withLack(withFollow(view0?.story, follow), view0, Date.now(), seenAt);", "const story = view0?.story;"],
+  ["wired-isle", "wired", "Isle4.tsx", "const story = withLack(withFollow(view0?.story, follow), view0, now4(), seenAt);", "const story = view0?.story;"],
   ["wired-band", "wired", "Layer4.tsx", 'open({ kind: "follow" })', "setRouteN((n) => n + 1)"],
   ["wired-enter", "wired", "Layer4.tsx", "const entered = story && board !== null ? enteredGo(story, board) : null;", "const entered = null as StepNow | null;"],
   /* 採集・満腹・名所・旅の案内に替えた帯に補足を出さない・行き方の別の道が着いて消えても印を引き直さない（#1934） */
@@ -312,7 +312,7 @@ function check(m, text) {
   /* 6. book */
   {
     const b = stripComments(text["HobbyBook4.tsx"]);
-    ok("book", b.includes('<Bought4 rows={bought} label="準備中" onStory={onStory} />') && b.includes("const bought = bookBought4(h, v, Date.now());"), "図鑑に、買って受け取る前の中身の行が無い");
+    ok("book", b.includes('<Bought4 rows={bought} label="準備中" onStory={onStory} />') && b.includes("const bought = bookBought4(h, v, now4());"), "図鑑に、買って受け取る前の中身の行が無い");
     const h = stripComments(text["Hobby4.tsx"]);
     ok("book", /onStory=\{\(story\) => \{\s*writeFollow\(story\);\s*close\(\);/.test(h), "図鑑の「物語を見る」が、追う物語にして島に戻らない");
     const r = stripComments(text["RecipeShop4.tsx"]);
@@ -324,7 +324,7 @@ function check(m, text) {
   /* 7. wired */
   {
     const i = stripComments(text["Isle4.tsx"]);
-    ok("wired", i.includes("const story = withLack(withFollow(view0?.story, follow), view0, Date.now(), seenAt);") && i.includes("const follow = useFollow();"), "島の画面が、追う物語を口の欄に足さない");
+    ok("wired", i.includes("const story = withLack(withFollow(view0?.story, follow), view0, now4(), seenAt);") && i.includes("const follow = useFollow();"), "島の画面が、追う物語を口の欄に足さない");
     const l = stripComments(text["Layer4.tsx"]);
     ok("wired", l.includes('if (choices.length > 1) return open({ kind: "follow" })'), "帯を押しても、追う物語の一覧が出ない");
     ok("wired", l.includes("const entered = story && board !== null ? enteredGo(story, board) : null;"), "建物に入っても、歩く手順を送らない");
@@ -385,7 +385,7 @@ function check(m, text) {
       ok("landmark", m.plot4(p.id, null, new Map()) === "site" && m.plot4(p.id, { [p.id]: 1 }, new Map()) === "built" && m.plot4(p.id, null, new Map([[p.id, "story"]])) === "story", `${p.id} の予定地・建った名所・物語の途中を取り違える`);
     }
     const isle = stripComments(text["Isle4.tsx"]);
-    ok("landmark", isle.includes('      const at = plot4(pl.id, island?.open, veils);\n      if (at === "site") return { label: "予定地を見る", run, tone: "main" };\n      if (at === "veil") return { label: "布を外す", run, tone: "main" };\n'), "決めるボタンの字が、予定地の様子（`plot4`）を見ない");
+    ok("landmark", isle.includes('      const at = plot4(pl.id, island?.open, veils);\n      if (at === "site") return { label: "予定地を見る", run, tone: "main" };\n      if (at === "veil") return { label: "布を外す", run, tone: "main", key: id };\n'), "決めるボタンの字が、予定地の様子（`plot4`）を見ない");
     ok("landmark", isle.includes('        const at = plot4(plot, island?.open, veils);\n        if (at === "veil") {\n') && isle.includes("landmark.unveil"), "「布を外す」を押したときの動きが、字と別の決まりを見る");
     ok("landmark", /待つ/.test(m.LANDMARK_WAIT_BAND) && !/撮る/.test(m.LANDMARK_WAIT_BAND), `待ちの帯が「${m.LANDMARK_WAIT_BAND}」`);
   }

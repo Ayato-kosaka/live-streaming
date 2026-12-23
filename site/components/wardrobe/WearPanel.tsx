@@ -125,7 +125,7 @@ function SignedOutLine() {
   return (
     <div className="wd-out">
       <Stage body={AYATO_SRC} carry={null} pet={null} mini={null} movable={false} />
-      <p className="wd-line">ログインすると、着せ替えができます。</p>
+      <p className="wd-line">ログインすると、着せ替えができます。右上のメニューからログインできます。</p>
     </div>
   );
 }

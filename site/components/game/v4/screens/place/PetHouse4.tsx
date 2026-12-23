@@ -23,6 +23,7 @@ import { gameSize } from "../../../art";
 import { placeOf } from "../../district";
 import { dishPic4 } from "../../pics";
 import type { Body4, Res4 } from "../../api4";
+import { InnerBack4 } from "../../ui/inner4";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Tabs4 } from "../../ui/panel";
 import { Done4, Meter4 } from "../../ui/state";
@@ -152,6 +153,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
           <>
             <div className="st4-got-scrim" onClick={() => setAsking(false)} aria-hidden="true" />
             <div className="st4-got pt5-ask" role="dialog" aria-modal="true" aria-label={`${pickNow.name}を、家族に迎える？`}>
+              <InnerBack4 onClose={() => !busy && setAsking(false)} />
               <img src={petArt(pickNow.art)!} alt="" draggable={false} />
               <h3>{pickNow.name}を、家族に迎える？</h3>
               <p>一度迎えた子とは、ずっといっしょだよ。</p>

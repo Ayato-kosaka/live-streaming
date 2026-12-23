@@ -1,0 +1,145 @@
+/* 送っているあいだの見せ方（VU-91。`sending4.tsx`） */
+
+/* 送っているボタンは薄くしない（コインが足りない・満腹の「押せない」と分ける） */
+button[aria-busy="true"]:disabled { opacity: 1; cursor: progress; }
+button[data-sending-rel] { position: relative; }
+button[data-sending] { transition: none; }
+button:is([data-sending="text"], [data-sending="dots"]) { color: transparent !important; }
+button:is([data-sending="text"], [data-sending="dots"]) > * { visibility: hidden; }
+button[data-sending]::after {
+  content: "送っています…";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: var(--sd4-ink);
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 1;
+  transform: none;
+  animation: sd4-beat 1.2s ease-in-out infinite;
+}
+button[data-sending="dots"]::after { content: "…"; font-size: 22px; letter-spacing: 1px; }
+button[data-sending="over"]::after {
+  inset: auto 6px 6px;
+  height: 30px;
+  border-radius: 999px;
+  background: #fffdf6;
+  color: #4a3410;
+  font-size: 13px;
+  box-shadow: 0 1px 4px rgba(60, 40, 10, 0.25);
+}
+@keyframes sd4-beat { 50% { opacity: 0.55; } }
+
+/* 島の決めるボタン: 2本目の指でも押した見た目にし、答えを待つあいだは押し込んだまま点を送る（`press4.ts`・`Isle4.tsx`） */
+.play-act[data-down], .play-act[aria-busy="true"] { transform: translateY(6px); box-shadow: 0 0 0 var(--frame-deep); }
+.play-auto[data-down] { transform: translateY(4px); box-shadow: 0 0 0 var(--frame-deep); }
+.play-act[aria-busy="true"] { filter: saturate(0.7) brightness(1.04); }
+.play-act-wait {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 3px solid rgba(92, 62, 16, 0.28);
+  border-top-color: #6b4712;
+  border-radius: 50%;
+  animation: sd4-turn 0.9s linear infinite;
+}
+
+/*
+ * 遊び場に譲った人の「話す」（乗り場のタカシおじさんなど）。決めるボタンの上の段に、顔と「話す」だけで小さく置く（名前は頭の上に
+ * 出ている）。「自動で歩く」も出ていれば、そちらは足あとの丸だけにして同じ段の右に並べる。右下に3段積むと、360px の画面で島の
+ * 右下の半分をふさいだ
+ */
+.play-side {
+  position: absolute;
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: calc(var(--side4, var(--gi-low)) + 76px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 52px;
+  padding: 0 16px 0 5px;
+  border: 3px solid var(--frame-dark);
+  border-radius: 999px;
+  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep), var(--shadow-1);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 900;
+  white-space: nowrap;
+  animation: play-pop 0.18s ease-out;
+}
+.play-side > img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff6e2;
+  object-fit: cover;
+  object-position: 50% 6%;
+}
+.play-side:active, .play-side[data-down] { transform: translateY(4px); box-shadow: 0 0 0 var(--frame-deep); }
+.gi-play:has(> .play-auto) > .play-side { margin-right: 60px; }
+.gi-play:has(> .play-side) > .play-auto.is-up { width: 52px; padding: 0; }
+.gi-play:has(> .play-side) > .play-auto.is-up > span { display: none; }
+@media (min-width: 640px) { .play-side { --side4: 86px; right: 16px; } }
+@media (min-width: 1024px) { .play-side { --side4: 18px; right: 20px; } }
+@media (prefers-reduced-motion: reduce) { .play-side { animation: none; } }
+.gi-frame:is([data-talk], [data-view="far"]) .play-side { visibility: hidden; }
+
+/* 画面の上の1行。押す所をふさがない（置き場は、いま見えているもので決める。`sending4.tsx` の `at`） */
+.sd4 {
+  position: fixed;
+  inset: calc(8px + env(safe-area-inset-top)) 0 auto;
+  z-index: 2147483040;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.sd4 p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 24px);
+  min-height: 44px;
+  margin: 0;
+  padding: 0 18px 0 14px;
+  border-radius: 999px;
+  background: #4a3410;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.3;
+  box-shadow: 0 3px 12px rgba(40, 26, 4, 0.35);
+  animation: sd4-in 0.22s ease-out;
+}
+.sd4 i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffd35c;
+  border-radius: 50%;
+  animation: sd4-turn 0.9s linear infinite;
+}
+/* 島の上: 物語の帯・メニュー・スタミナの段の下 */
+.sd4[data-at="isle"] { inset-block-start: calc(174px + env(safe-area-inset-top)); }
+/* 広い画面は、スタミナが左に寄っていて、まん中が帯のすぐ下から空いている */
+@media (min-width: 768px) { .sd4[data-at="isle"] { inset-block-start: calc(96px + env(safe-area-inset-top)); } }
+/* 全画面の板: 見出しの行（64px）の下 */
+.sd4[data-at="full"] { inset-block-start: calc(68px + env(safe-area-inset-top)); }
+/* 会話・思い出の板は下から上がる。帯は消えているので、いちばん上 */
+body:has(.st4-isle, .gt) .sd4[data-at="isle"] { inset-block-start: calc(8px + env(safe-area-inset-top)); }
+@keyframes sd4-in { from { opacity: 0; transform: translateY(-10px); } }
+@keyframes sd4-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  button[data-sending]::after, .sd4 p { animation: none; }
+  .sd4 i, .play-act-wait { animation-duration: 2.4s; }
+}

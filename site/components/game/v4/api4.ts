@@ -11,6 +11,7 @@
 
 import { API_BASE } from "@/lib/api";
 import { newOp } from "../api";
+import { syncClock4 } from "./clock4";
 
 /** 趣味（Ver.4 の5つ） */
 export type Hobby4 = "travel" | "cook" | "gourmet" | "photo" | "pet";
@@ -18,6 +19,8 @@ export type Hobby4 = "travel" | "cook" | "gourmet" | "photo" | "pet";
 /** 口が返す形（`engine.ts` の `view4`） */
 export type View4 = {
   place: "trial" | "live";
+  /** 口の時計の、いま（画面の時計を合わせる。`clock4.ts`。前の口は返さない） */
+  now?: number;
   day: string;
   coins: number;
   /** `nextAt` は次の1つが戻る時刻（満タンなら null）。`restAt` は島の休む場所で休み始めた時刻（休んでいなければ null） */
@@ -252,10 +255,19 @@ type Token = () => Promise<string | null>;
 const WAIT_MS = 12000;
 const RETRY_MS = [700, 2000];
 
+/** 合言葉を待つ上限を付ける（電波の谷では、合言葉の取り直しも返ってこない。待ち続けると、やり直しにも進めない） */
+function within<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise((ok, no) => {
+    const timer = setTimeout(() => no(new Error("timeout")), ms);
+    p.then(ok, no).finally(() => clearTimeout(timer));
+  });
+}
+
 async function call(path: string, init: RequestInit, token: Token): Promise<{ status: number; body: Res4 | null }> {
-  const t = await token();
+  const t = await within(token(), WAIT_MS);
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), WAIT_MS);
+  const sent = Date.now();
   try {
     const res = await fetch(`${API_BASE}/game/v4${path}`, {
       ...init,
@@ -265,6 +277,7 @@ async function call(path: string, init: RequestInit, token: Token): Promise<{ st
     let body: Res4 | null = null;
     try {
       body = (await res.json()) as Res4;
+      syncClock4(body?.me?.now, sent, Date.now());
     } catch {
       body = null;
     }
@@ -301,7 +314,7 @@ export type Api4 = {
 
 /**
  * 本物の口。
- * @param token 合言葉（押すたびに取り直す）
+ * @param token 合言葉（押すたびに取り直す）。取れなかったときは投げる（届かなかったのと同じにやり直す。null は合言葉なしで聞く）
  * @return 口
  */
 export function realApi4(token: Token): Api4 {

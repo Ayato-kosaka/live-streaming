@@ -155,6 +155,9 @@ export function withRead<T>(p: Promise<T>, ms: number = READ_MS): Promise<T> {
   ]);
 }
 
+/** 前にログインした端末で、引き継ぎを待つ上限。過ぎたら、いったんログインの入口を出す（引き継ぎは続ける） */
+const HOLD_MS = 10_000;
+
 /** YouTube のチャンネルを1つだけ読む許可。名前とアイコンを取るために使う。 */
 const YOUTUBE_SCOPE = "https://www.googleapis.com/auth/youtube.readonly";
 
@@ -496,20 +499,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
        （引き継ぎのほうが先に済んで、結ぶ前の自分が先に読めることがある） */
     if (back) setLinking(true);
     let gone = false;
-    // ログインがまだ有効になっていないと、状態が一度も返ってこないことがある。
-    // 待ち続けると画面にログインの入口が出ないので、少し待って諦める。
-    giveUp.current = setTimeout(() => setFbUser((v) => (v === undefined ? null : v)), 2500);
+    // 状態が一度も返ってこないことがある。待ち続けると画面にログインの入口が出ないので、待つ上限を切る。
+    // ここに来るのは前にログインした端末だけなので、短く切らない（2.5秒で切っていて、遅い回線では
+    // ログインしている人が「ログインすると遊べます」と言われていた）。切ったあとに届いても、下で引き継ぐ。
+    giveUp.current = setTimeout(() => setFbUser((v) => (v === undefined ? null : v)), HOLD_MS);
     (async () => {
-      let k: Kit;
-      try {
-        k = await readySignIn();
-      } catch {
-        clearTimeout(giveUp.current);
-        setFbUser(null);
-        setLinking(false);
-        return;
+      let k: Kit | null = null;
+      /* 一式が届かなかった（電波の谷）。1回であきらめて「ログインしていない」にせず、間を空けて取り直す */
+      for (let n = 0; !k; n++) {
+        try {
+          k = await readySignIn();
+        } catch {
+          if (gone) return;
+          setLinking(false);
+          await new Promise((ok) => setTimeout(ok, Math.min(2000 * 2 ** n, 30000)));
+        }
+        if (gone) return;
       }
-      if (gone) return;
       watch(k);
       if (!back) return;
       /* リダイレクトで出ていって、戻ってきた。結果を受け取って、押したときと同じ道へ */

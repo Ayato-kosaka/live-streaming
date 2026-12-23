@@ -16,6 +16,7 @@
  * React も `@/` も読まない（自己テスト `site/selftest/story_layer_selftest.mjs` がその場で tsc に通して読むため）。
  */
 
+import { now4 } from "../clock4";
 import { keeperStand } from "../../keepers";
 import type { XY } from "../../islands/types";
 import { GATHER4, GATHER_FOODS4, ISLAND4, RESTS4, placeOf, restNear, type DistrictId4 } from "../district";
@@ -538,7 +539,7 @@ export type Want =
  * @param now いま（待つ手順の締め切りと比べる）
  * @return 帯から始められるか
  */
-export function bandStarts(st: StepNow, now: number = Date.now()): boolean {
+export function bandStarts(st: StepNow, now: number = now4()): boolean {
   const k = kindOf(st.step);
   if (k === "memory" || k === "reward" || k === "own") return true;
   if (k === "wait") return st.until !== null && st.until <= now;
@@ -608,7 +609,7 @@ export function sideStepOf(story: StoryNow, band: StepNow | null, here: Here, no
  * @param now いま（待つ手順の締め切りと比べる）
  * @return 借りるもの（借りないなら null）
  */
-export function wantOf(story: StoryNow, here: Here, now: number = Date.now()): Want | null {
+export function wantOf(story: StoryNow, here: Here, now: number = now4()): Want | null {
   const band = bandStep(story);
   const all = band ? [band, ...story.open.filter((x) => x !== band)] : [...story.open];
   for (const st of all) {

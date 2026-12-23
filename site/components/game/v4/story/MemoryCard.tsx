@@ -135,7 +135,7 @@ export default function MemoryCard({ m, busy, onDone }: Props) {
             {(m.links ?? []).map((l) => (
               <li key={l.href}>
                 {l.href.startsWith("/") ? (
-                  <a href={l.href}>{l.label}</a>
+                  <a href={l.href} target="_blank" rel="noopener">{l.label}</a>
                 ) : (
                   <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
                 )}
