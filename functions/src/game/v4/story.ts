@@ -47,7 +47,6 @@
  */
 
 import {itemCount4} from "./bag";
-import {CITY_FOODS4} from "./content4";
 import {GATHER_FOODS} from "./gather";
 import {saleFoods4} from "./shop";
 import {bookKind4, firstDex, type BookPart4} from "./book";
@@ -77,7 +76,7 @@ import {
 import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
 import {bringPet4} from "./pet";
 import {HOBBIES4, type Life4} from "./shape";
-import {foodTravelLevel4} from "./travel";
+import {foodCity4, type Where4} from "./shelf";
 
 /* ======================================================= 章の骨組み */
 
@@ -823,10 +822,12 @@ export type StoryStep4 = {
 /** 品をそろえる手順の、要る食材1つ */
 export type OwnNeed4 = {
   food: string; n: number; have: number; at: NeedAt4[];
-  /** その街への旅でだけ持ち帰る食材なら、街の id */
+  /** 旅でだけ持ち帰る食材なら、採りに行く街の id（もう行ける街があればそこ） */
   city?: string;
-  /** 採れる街に旅歩きのレベルがまだ届いていなければ、要るレベル（市場で買うほうを先に案内する） */
+  /** その街に旅歩きのレベルがまだ届いていなければ、要るレベル（市場で買うほうを先に案内する） */
   level?: number;
+  /** その街へまだ行けなければ、行き先の在りか（`shelf` ならレシピ屋で買うのが先。`shelf.ts` の `Where4`） */
+  trip?: Where4;
 };
 /** 食材の手に入れ方 */
 export type NeedAt4 = "store" | "pick" | "shake" | "dig" | "trip";
@@ -864,12 +865,13 @@ export function needsOf4(s: Life4, step: string): OwnNeed4[] | null {
     pairs.push([o.key.slice(2), o.n]);
   }
   return pairs.map(([food, n]) => {
-    const city = CITY_FOODS4.find((x) => x.id === food)?.city;
-    const level = foodTravelLevel4(food);
+    const at = needAt4(food);
+    const c = at.includes("trip") ? foodCity4(s, food) : null;
     return {
-      food, n, have: itemCount4(s, "", `m:${food}`), at: needAt4(food),
-      ...(city ? {city} : {}),
-      ...(level > hobbyLevel4(s, "travel") ? {level} : {}),
+      food, n, have: itemCount4(s, "", `m:${food}`), at,
+      ...(c ? {city: c.city} : {}),
+      ...(c && c.level > hobbyLevel4(s, "travel") ? {level: c.level} : {}),
+      ...(c?.where ? {trip: c.where} : {}),
     };
   });
 }

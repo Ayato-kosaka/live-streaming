@@ -6,7 +6,8 @@
  * | 部品 | 使い方 |
  * | --- | --- |
  * | `PlaceScreen4` | 施設の全画面。上に施設のイラスト（`table4.ts` の `placeArt4`。島の行き方と同じ絵）、下に**一番の操作を1つだけ**（`main`）。`<PlaceScreen4 place="busstop" title="乗り場" help="travel" onBack={close} main={…}>…</PlaceScreen4>` |
- * | `PickBar4` | 格子で選んだ品の帯（絵・名前・値段と、その品の一番の操作）。`main` に渡す |
+ * | `PickBar4` | 格子で選んだ品の帯（絵・名前・値段と、その品の一番の操作）。`main` に渡す。名前の下に文があるときは `below` でボタンを下の段へ |
+ * | `Phrases4` | 句の切れ目でだけ折る字（語の途中で折らない） |
  * | `Price4` | 値段（コインの絵と数）。品のマスの下に置く |
  * | `Lock4` | まだ選べないもの（影絵の上に置く錠の図） |
  * | `Bought4` | 買ったが、まだ使えない品の行（絵・名前・いつ使えるかの札・次にすることの1行。`story/bought.ts`）。レシピ屋・台所・乗り場の一覧に置く |
@@ -22,6 +23,8 @@ import { useCallback, type ReactNode } from "react";
 import { Coin } from "../../../ui";
 import { Help4 } from "../../Help4";
 import { BOUGHT_WORD } from "../../story/bought";
+import type { NeedRows } from "../../story/hint";
+import { foodPic4 } from "../../pics";
 import type { Help4Id } from "../../help4";
 import type { Body4, Res4, View4 } from "../../api4";
 import { FullScreen4 } from "../../ui/panel";
@@ -166,16 +169,33 @@ export function Lock4() {
 }
 
 /**
+ * 句の切れ目でだけ折る字（「つぎは／「フレッドと話す」」）。狭い列で「フ／レッド」「作れ／る」と語の途中で折れていた。
+ * @param parts 句の並び（続けて1つの文になる）
+ */
+export function Phrases4({ parts }: { parts: readonly string[] }) {
+  return (
+    <>
+      {parts.map((p, i) => (
+        <span key={i} className="kc4-nowrap">
+          {p}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/**
  * 格子で選んだ品の帯（画面の下。絵・名前・ひとこと・値段と、一番の操作）。
  * @param art 品の絵
  * @param name 名前
  * @param sub 名前の下の1行（星・持っている数など）
  * @param action 一番の操作（`.u4-btn` を1つ）
  * @param extra 二番目の操作（`.u4-btn.is-sub`）
+ * @param below ボタンを名前の下の自分の段へ下ろす（名前の下に文があるとき。横に並べると、字の列が5字ぶんしか残らなかった）
  */
-export function PickBar4({ art, name, sub, action, extra }: { art: string | null; name: string; sub?: ReactNode; action: ReactNode; extra?: ReactNode }) {
+export function PickBar4({ art, name, sub, action, extra, below = false }: { art: string | null; name: string; sub?: ReactNode; action: ReactNode; extra?: ReactNode; below?: boolean }) {
   return (
-    <div className="pl4-pick" role="group" aria-label={name}>
+    <div className="pl4-pick" role="group" aria-label={name} data-two={below ? true : undefined}>
       <span className="pl4-pick-art">{art ? <img src={art} alt="" width={56} height={56} draggable={false} /> : null}</span>
       <span className="pl4-pick-t">
         <b>{name}</b>
@@ -190,7 +210,46 @@ export function PickBar4({ art, name, sub, action, extra }: { art: string | null
 }
 
 /**
- * **買ったが、まだ使えない品の行**（レシピ屋・台所・乗り場の一覧。VU-61 の注）。札は「あと3つで作れる」、下に次にすることの1行。
+ * 材料の並び（絵と「持っている数/要る数」。そろったものは印）と、足りないものの手に入れ方。
+ * @param rows 並び（`story/hint.ts` の `needRows`）
+ */
+function Needs4({ rows }: { rows: NeedRows }) {
+  return (
+    <div className="pl4-needs">
+      <ul aria-label="材料">
+        {rows.cells.map((c) => {
+          const art = foodPic4(c.food);
+          return (
+            <li key={c.food} className={c.ok ? "is-ok" : undefined} title={c.name} aria-label={c.ok ? `${c.name} そろった` : `${c.name} ${c.have}/${c.n}`}>
+              {art ? <img src={art} alt="" width={30} height={30} loading="lazy" draggable={false} /> : <span>{c.name}</span>}
+              {c.ok ? (
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path d="M5 12.5l4.6 4.6L19 7.5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              ) : (
+                <b>
+                  {c.have}/{c.n}
+                </b>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {rows.how.map((h) => (
+        <p key={h.at}>
+          <Phrases4 parts={[...h.names.map((x, i) => `${x}${i < h.names.length - 1 ? "・" : ""}`)]} />
+          <small>
+            <Phrases4 parts={h.at.split(/(?<=[・、])/)} />
+          </small>
+        </p>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * **買ったが、まだ使えない品の行**（レシピ屋・台所・乗り場の一覧。VU-61 の注）。札は「お話のあとで作れる」、下に次にすることの1行。
+ * 材料をそろえるところなら、材料を絵と「持っている数/要る数」で並べ、足りないものの手に入れ方を行の幅いっぱいで添える。
  * 押す操作は置かない（進めるのは島の上の決めるボタンと、NPC のそばの「話す」。一番の操作は1つのまま。VU-7）。
  * @param rows 品（絵・名前・次にすること）
  * @param label 読み上げの見出し
@@ -203,9 +262,11 @@ export function Bought4({ rows, label, onStory }: {
     line: string | null;
     story?: string;
     hint?: string | null;
+    /** 材料の並び（`story/hint.ts` の `needRows`） */
+    needs?: NeedRows;
     /** 札の字（受け取ったものなど。無ければ `soon`） */
     tag?: string;
-    /** いつ使えるかの字（「あと3つで作れる」。`story/bought.ts` の `soonWord`。省くと「準備中」） */
+    /** いつ使えるかの字（「お話のあとで作れる」。`story/bought.ts` の `soonWord`。省くと「準備中」） */
     soon?: string;
     /** 右のボタン（「物語を見る」の代わり。受け取った料理の「道を出す」） */
     go?: { word: string; run: () => void };
@@ -218,16 +279,21 @@ export function Bought4({ rows, label, onStory }: {
   return (
     <ul className="pl4-bought" aria-label={label}>
       {rows.map((r) => (
-        <li key={r.id} className="pl4-bought-row">
+        <li key={r.id} className="pl4-bought-row" data-id={r.id}>
           <span className="pl4-pick-art">{r.art ? <img src={r.art} alt="" width={44} height={44} loading="lazy" draggable={false} /> : null}</span>
           <span className="pl4-pick-t">
             <b>
               {r.name}
               <span className={r.tag ? "pl4-bought-tag is-got" : "pl4-bought-tag"}>{r.tag ?? r.soon ?? BOUGHT_WORD}</span>
             </b>
-            {r.line ? <span className="pl4-bought-line">つぎは「{r.line}」</span> : null}
+            {r.line ? (
+              <span className="pl4-bought-line">
+                <Phrases4 parts={["つぎは", `「${r.line}」`]} />
+              </span>
+            ) : null}
             {r.hint ? <span className="pl4-bought-hint">{r.hint}</span> : null}
           </span>
+          {r.needs ? <Needs4 rows={r.needs} /> : null}
           {r.go ? (
             <button type="button" className="u4-btn is-sub pl4-bought-go" onClick={r.go.run}>
               {r.go.word}

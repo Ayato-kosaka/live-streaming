@@ -734,6 +734,11 @@ add("IQ-2 先にやってあった手順は、出たときにすぐ済みにす�
   s = drive(env, s, [ev("dispatch"), ev("cook"), ev("eat")]);
   need(s.intro.done.sellShop !== undefined, "先にした「売店で売る」が、出たときに済みにならない");
   need(env.lv.introNext(s).ev === "buyRecipe", `次の手順: ${env.lv.introNext(s).ev}`);
+  /* レシピ屋に並ぶレシピをもう持っている人には、もう1つ買わせない（棚が空のことがある）。はじめの配りものと章が渡すレシピは数えない */
+  const step = env.K["K-77"].find((x) => x.ev === "buyRecipe");
+  const have = (...ids) => env.lv.stepProgress({...s, recipes: ids}, step).n;
+  need(have(env.K["K-66"].recipe, "assassins-pasta") === 0, "もらっただけのレシピで、買う手順が済む");
+  need(have(env.K["K-66"].recipe, "hottarakashi-bread") === 1, "レシピ屋のレシピをもう持っているのに、もう1つ買うことを求める");
   return true;
 });
 
@@ -1348,6 +1353,9 @@ const breaks = {
   "iq-seen": {why: "先にやってあった行動を数えない",
     patches: B("game/v4/level", "if (!cap)\n            continue;", "continue;"),
     red: ["IQ-1", "IQ-2", "IQ-3", "IQ-4", "LV-3", "UN-5", "IQ-6"]},
+  "iq-kept": {why: "レシピ屋のレシピをもう持っている人にも、もう1つ買うことを求める",
+    patches: B("game/v4/level", "|| keptRecipe(s, c.ev)", ""),
+    red: ["IQ-2"]},
   "iq-cond": {why: "段の終わりの回数の条件を読まない（全部1度の行動として読む）",
     patches: B("game/v4/level", "/^n:([a-z]+):(\\d+)$/", "/^$/"),
     red: ["IQ-1", "IQ-3", "IQ-4", "LV-3", "UN-5", "IQ-6"]},

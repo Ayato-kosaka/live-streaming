@@ -20,7 +20,7 @@
  */
 
 import {PETS} from "../rules.gen";
-import {CHAPTER_ITEMS4, CITIES4} from "./content4";
+import {CHAPTER_ITEMS4, CITIES4, type City4} from "./content4";
 import {
   RECIPES4,
   recipePrice4,
@@ -204,6 +204,32 @@ export function tripWhere4(s: Life4, i: number, lv: number): Where4 {
   const story = storyId4("trip", id);
   if (itemStarted4(s, story)) return "story";
   return cityLevel(i) > lv ? "later" : shelfReady4(s, story) ? "shelf" : "wait";
+}
+
+/**
+ * 食材の採れる街と、本人がそこへ行けるか。`where` は、行ける街なら無し。行けない街なら、その行き先の在りか
+ * （`tripWhere4`。`shelf` はレシピ屋で買える・`story` は買ってお話のとちゅう・`later` は旅歩きのレベルがまだ）
+ */
+export type FoodCity4 = {city: string; name: string; level: number;
+  where?: Where4};
+
+/**
+ * **その食材を採りに行く街**（採れる街のうち、もう行ける街。無ければ、いちばん早く行けるようになる街）。レベルだけを見て
+ * 「◯◯への旅で持ち帰る」と案内すると、行き先をまだ買っていない人が乗り場の鍵で止まる（2026-12-22 の点検）。
+ * @param {Life4} s 書類
+ * @param {string} food 食材
+ * @return {FoodCity4 | null} 街（どの街でも採れない食材は null）
+ */
+export function foodCity4(s: Life4, food: string): FoodCity4 | null {
+  const lv = hobbyLevel4(s, "travel");
+  const at = CITIES4.map((c: City4, i) => ({c, i, level: cityLevel(i)}))
+    .filter(({c}) => c.regional.includes(food))
+    .sort((a, b) => a.level - b.level || a.i - b.i);
+  if (!at.length) return null;
+  const can = at.find(({c, level}) => level <= lv && cityOwned4(s, c.id));
+  const {c, i, level} = can ?? at[0];
+  return {city: c.id, name: c.name, level,
+    ...(can ? {} : {where: tripWhere4(s, i, lv)})};
 }
 
 /**

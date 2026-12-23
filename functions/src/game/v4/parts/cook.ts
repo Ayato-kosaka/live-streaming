@@ -81,9 +81,11 @@ import {
   stoveSlot,
 } from "../play";
 import {dishKey, parseDishKey, starCap} from "../quality";
+import {foodCity4} from "../shelf";
 import {mediaPrice, NO_CAP4} from "../shop";
 import {eatGain, eatStamina} from "../stamina";
 import {type Life4, type Play4} from "../shape";
+import {needAt4} from "../story";
 
 /* ======================================================= 1品の形 */
 
@@ -487,9 +489,12 @@ export type CookView4 = {
   recipes: {id: string; level: number; uses: Record<string, number>;
     signals: number; sec: number; can: number; starter: boolean;
     got: number}[];
-  /** レシピ屋に並ぶもの（`uses` は材料。買う前に、何が要るかを見せる） */
+  /**
+   * レシピ屋に並ぶもの（`uses` は材料。買う前に、何が要るかを見せる）。`away` は、旅でしか採れない材料のうち、
+   * 採れる街の行き先をまだ持っていないもの（食材 → 街の名前。買ってから行けないと知ることのないように）
+   */
   shelf: {id: string; level: number; price: number;
-    uses: Record<string, number>}[];
+    uses: Record<string, number>; away?: Record<string, string>}[];
   /** 持っている料理（星ごと。`value` は売店の買い取り値、`gain` は食べて戻るスタミナ） */
   dishes: {key: string; dish: string; star: number; n: number; value: number;
     gain: number}[];
@@ -555,8 +560,14 @@ export function cookView(s: Life4, c: Ctx4): CookView4 {
     stoves,
     grace: graceMs(lv),
     recipes,
-    shelf: shelf(s).map((r) =>
-      ({id: r.id, level: r.tier, price: recipePrice4(r), uses: {...r.uses}})),
+    shelf: shelf(s).map((r) => {
+      const away = Object.fromEntries(Object.keys(r.uses).flatMap((f) => {
+        const c = needAt4(f).includes("trip") ? foodCity4(s, f) : null;
+        return c?.where ? [[f, c.name]] : [];
+      }));
+      return {id: r.id, level: r.tier, price: recipePrice4(r),
+        uses: {...r.uses}, ...(Object.keys(away).length ? {away} : {})};
+    }),
     dishes,
     foods,
     stall: {coins: soldToday(s, c.now), cap: NO_CAP4},

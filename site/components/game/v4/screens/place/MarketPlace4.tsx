@@ -80,10 +80,10 @@ function plan(steps: Board4["steps"], n: number): { n: number; coins: number; ma
   return { n: n - left, coins, maxStep };
 }
 
-/** 自分の出品1つのいま */
-function stateOf(l: Mine4): string {
+/** 自分の出品1つのいま（売れたかどうかは札と帯が、いくらになったかは売り上げの額が言うので、ここでは繰り返さない） */
+function stateOf(l: Mine4): string | null {
   if (l.status === "cancelled") return "取り下げました";
-  if (l.status === "done" && l.left === 0) return "売り切れました";
+  if (l.status === "done" && l.left === 0) return null;
   if (l.expired) return "期限が過ぎました";
   return `${when(l.expiresAt)}まで`;
 }
@@ -316,7 +316,14 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
                   </span>
                   {x.sold >= x.qty ? <Done4 label="売り切れ" /> : <Meter4 n={x.sold} need={x.qty} label="売れた数" />}
                   <span className="mp4-state">
-                    <span>{stateOf(x)}</span>
+                    <span className="mp4-now">
+                      {x.proceeds > 0 ? (
+                        <span className="mp4-sum">
+                          売り上げ <Price4 n={x.proceeds} />
+                        </span>
+                      ) : null}
+                      {stateOf(x)}
+                    </span>
                     {open ? (
                       <button type="button" className="u4-btn is-sub" disabled={busy} onClick={() => void act({ type: "market.cancel", id: x.id })}>
                         取り下げる

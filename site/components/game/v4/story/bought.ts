@@ -12,7 +12,7 @@
 import { actOf, type StepNow } from "./aim";
 import { waitLeft } from "./left";
 import { stepOf } from "./items";
-import { hintOf } from "./hint";
+import { hintOf, needRows, type NeedRows } from "./hint";
 
 /** 準備中の行の札の字（残りが分からないとき） */
 export const BOUGHT_WORD = "準備中";
@@ -21,18 +21,17 @@ export const BOUGHT_WORD = "準備中";
 const SOON: Readonly<Record<"recipe" | "trip" | "dish", string>> = { recipe: "作れる", trip: "行ける", dish: "食べられる" };
 
 /**
- * 準備中の行の札（「あと3つで作れる」）。「準備中」だけでは、買ったのに作れない理由も、いつ作れるかも分からなかった
- * （通しのプレイ 2026-12-22）。「つ」で数えられるのは9まで。10を超える長いお話（ほったらかしパンは15）は、数でなく
- * 「お話のあとで作れる」と言う。
+ * 準備中の行の札（「お話のあとで作れる」。最後の1つだけは「つぎで作れる」）。「準備中」だけでは、買ったのに作れない理由も、いつ
+ * 作れるかも分からなかった（通しのプレイ 2026-12-22）。残りの手順の数は言わない（「あと8つで作れる」は、すぐ下に並ぶ材料の数に
+ * 読めた。同日の点検）。
  * @param kind 中身の種類
  * @param left 残っている手順の数（いまの手順を含む。古い口は返さない）
  * @return 字
  */
-export const soonWord = (kind: "recipe" | "trip" | "dish", left?: number): string =>
-  !left || left < 1 ? `もうすぐ${SOON[kind]}` : left === 1 ? `つぎで${SOON[kind]}` : left > 9 ? `お話のあとで${SOON[kind]}` : `あと${left}つで${SOON[kind]}`;
+export const soonWord = (kind: "recipe" | "trip" | "dish", left?: number): string => `${left === 1 ? "つぎで" : "お話のあとで"}${SOON[kind]}`;
 
-/** 買って、まだ使えない中身1つ（`line` は次にすることの1行。決まらなければ null。`soon` は札の字。`story` は物語の id。図鑑の「物語を見る」が追う物語にする） */
-export type Bought = { id: string; line: string | null; soon: string; story: string; hint: string | null };
+/** 買って、まだ使えない中身1つ（`needs` は、品をそろえる手順の材料の並び。あるときは `hint` の代わりに絵で出す。`line` は次にすることの1行。決まらなければ null。`soon` は札の字。`story` は物語の id。図鑑の「物語を見る」が追う物語にする） */
+export type Bought = { id: string; line: string | null; soon: string; story: string; hint: string | null; needs?: NeedRows };
 
 /** ここが読む物語の欄（口の `story` のうち、始めた中身・終えた章・いまの手順） */
 export type BoughtStory = {
@@ -80,8 +79,9 @@ export function boughtOf(
     if (out.some((b) => b.id === id)) continue;
     const st = story.open.find((x) => x.chapter === sid);
     /* 補足（どこで・いくつ。`hint.ts`）は、食材の名前を渡されたときだけ（図鑑・レシピ屋） */
-    const hint = st && names ? hintOf(st, { ...names, now, done: story.done, book: true }) : null;
-    out.push({ id, line: st ? boughtLine(st, now) : null, soon: soonWord(kind, st?.left), story: sid, hint });
+    const needs = st && names ? needRows(st.needs, names.name, names.city) : null;
+    const hint = st && names && !needs ? hintOf(st, { ...names, now, done: story.done, book: true }) : null;
+    out.push({ id, line: st ? boughtLine(st, now) : null, soon: soonWord(kind, st?.left), story: sid, hint, ...(needs ? { needs } : {}) });
   }
   return out;
 }

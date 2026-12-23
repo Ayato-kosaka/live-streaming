@@ -861,6 +861,20 @@ add("RC-2 材料の採れる街に旅歩きのレベルが届いていないレ�
   const need1 = (travel) => env.story.needsOf4(cook(env, {travel}), `own:recipe:${BUY}`).find((x) => x.food === "sarmale-cabbage");
   need(need1(1).level === levelFor("sarmale-cabbage") && need1(1).city === "timisoara", `行けない街のレベルが付かない（${JSON.stringify(need1(1))}）`);
   need(need1(6).level === undefined, "行ける街なのに、要るレベルが付いた");
+  /* レベルが届いていても、行き先をまだ買っていない街は「旅で持ち帰る」と言わない（前は乗り場の鍵に当たった）。棚の品にも街の名前を添える */
+  const TAV = "tavce-gravce";
+  const beans = (extra) => env.story.needsOf4({...cook(env, {travel: 1}), ...extra}, `own:recipe:${TAV}`).find((x) => x.food === "white-beans");
+  const st = (done, items) => ({story: {...cook(env, {}).story, done, items}});
+  need(beans(st({}, [])).trip === "shelf", `買っていない街の在りか: ${JSON.stringify(beans(st({}, [])))}`);
+  need(beans(st({}, ["trip:skopje"])).trip === "story", "買ってお話のとちゅうの街の在りかが違う");
+  need(beans(st({"trip:skopje": T0}, ["trip:skopje"])).trip === undefined, "行ける街なのに、行き先の在りかが付いた");
+  const away = (extra) => view(env, {...cook(env, {xp: xpOf(K, 2), recipes: [], travel: 1}), ...extra}).shelf.find((x) => x.id === TAV)?.away;
+  need(same(away(st({}, [])), {"white-beans": "スコピエ"}), `棚の品が、まだ行けない街を言わない（${JSON.stringify(away(st({}, [])))}）`);
+  need(away(st({"trip:skopje": T0}, ["trip:skopje"])) === undefined, "行ける街を、まだ行けないと言う");
+  /* いくつかの街で採れる食材は、もう行ける街を言う */
+  const chicken = (extra) => env.story.needsOf4({...cook(env, {travel: 6}), ...extra}, "own:chicken:1")[0];
+  need(chicken(st({}, [])).trip === "shelf" && chicken(st({"trip:bucharest": T0}, [])).city === "bucharest" && !chicken(st({"trip:bucharest": T0}, [])).trip,
+    `鶏肉の採れる街: ${JSON.stringify([chicken(st({}, [])), chicken(st({"trip:bucharest": T0}, []))])}`);
   return true;
 });
 
@@ -1430,6 +1444,9 @@ const breaks = {
   "story-shelf": {why: "章が渡すレシピもレシピ屋に並べる（並ぶので買える）",
     patches: B("game/v4/items", "if (!it || chapterGiven4(it))", "if (!it)"),
     red: ["RC-1", "STORY-1"]},
+  "need-owned": {why: "直す前: 行き先を買っていない街の材料も「旅で持ち帰る」とだけ案内する（レベルだけを見る）",
+    patches: B("game/v4/shelf", "level <= lv && (0, travel_1.cityOwned4)(s, c.id)", "level <= lv"),
+    red: ["RC-2"]},
   "story-buy": {why: "物語で開くレシピを、習熟度が足りない扱いで断る（story で断らない）",
     patches: B("game/v4/parts/cook", "if (r.story)\n            return { ok: false, why: \"story\" };", ""),
     red: ["STORY-1"]},

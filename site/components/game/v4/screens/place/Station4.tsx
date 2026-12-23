@@ -196,15 +196,15 @@ export default function Station4({ view, busy, send, notice, onBack }: PlaceProp
                 type="button"
                 className={c.open ? "st4-card" : "st4-card is-locked"}
                 aria-pressed={c.open && c.id === city}
-                aria-label={c.open ? c.name : `${c.name}（${boughtOfCity(c.id) ? "準備中" : "まだ行けません"}）`}
+                aria-label={c.open ? c.name : `${c.name}（${boughtOfCity(c.id)?.soon ?? "まだ行けません"}）`}
                 onClick={() => {
                   if (c.open) return setCity(c.id);
                   const b = boughtOfCity(c.id);
                   notice({
                     text: b
                       ? b.line
-                        ? `${c.name}は準備中。つぎは「${b.line}」`
-                        : `${c.name}は準備中です`
+                        ? `${c.name}は、${b.soon}。つぎは「${b.line}」`
+                        : `${c.name}は、${b.soon}`
                       : c.owned === false && c.lv <= tlv
                         ? "レシピ屋で行き先を買うと行けます"
                         : "旅歩きのレベルが上がると行けます",

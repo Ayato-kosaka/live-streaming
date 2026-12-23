@@ -120,7 +120,7 @@ export type StoryStep4 = {
   /** 3択の問いなら、選択肢（正解は返らない） */
   choices?: string[];
   /** 品をそろえる手順なら、要る食材ごとの数・持っている数・手に入れ方（`story.ts` の `OwnNeed4`。古い口は返さない） */
-  needs?: { food: string; n: number; have: number; at: string[]; city?: string; level?: number }[];
+  needs?: { food: string; n: number; have: number; at: string[]; city?: string; level?: number; trip?: string }[];
   /** 買った中身の物語なら、終えるまでに残っている手順の数（いまの手順を含む。古い口は返さない） */
   left?: number;
 };

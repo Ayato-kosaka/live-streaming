@@ -78,13 +78,13 @@ export const RECIPE_WHERE4: Record<Where4, string> = {
   wait: "お話が進むとレシピ屋に並ぶレシピ",
   later: "レシピ屋に並ぶレシピ",
 };
-/** 名所の字（建つ・布を外すまで撮れない） */
+/** 名所の字（建つ・布を外すまで撮れない。`later` は、建っていてレベルだけ足りないもの） */
 export const MARK_WHERE4: Record<MarkWhere4, string> = {
   shot: "撮った名所",
   ready: "撮れる名所",
   veil: "布を外すと撮れる名所",
   build: "島に建つと撮れる名所",
-  later: "撮れる名所",
+  later: "撮れるようになる名所",
 };
 
 /** 同じものの短い字（梯子の行の名前の下） */

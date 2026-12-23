@@ -348,7 +348,9 @@ const checks = [
       const want = ["shot", "ready", "veil", ...lms.slice(3).map(() => "build")].sort();
       if (!same(marks, want)) return `名所の様子が違う: ${marks}`;
       if (all({...p, xp: {}, dex: {}}, "photo", "landmark", w3).filter((x) => x.where === "later").length < 1) return "まだのレベルの名所が later でない";
-      if (all({...p, hobbies: {}, dex: {}}, "photo", "landmark", w3).some((x) => x.where !== "later")) return "まだ始めていない名所写真家で「撮れる」と言う";
+      if (all({...p, hobbies: {}, dex: {}}, "photo", "landmark", w3).some((x) => !["later", "build"].includes(x.where))) return "まだ始めていない名所写真家で「撮れる」と言う";
+      /* 建っていない名所は、レベルが足りなくても「島に建つと撮れる」（レベルが上がっただけでは撮れない） */
+      if (all({...p, xp: {}, dex: {}}, "photo", "landmark", {...w3, landmarks: 0, built: []}).some((x) => x.where !== "build")) return "建っていない名所を、レベルが上がれば撮れると言う";
       return true;
     },
   },
@@ -527,7 +529,7 @@ const breaks = {
   },
   mark: {
     why: "直す前: 建っていない名所も、レベルが届けば撮れると言う",
-    patches: {[HV]: [["built.has(m.plot.id) ? \"veil\" : \"build\"", "\"ready\""]]},
+    patches: {[HV]: [["!built.has(m.plot.id) ? \"build\" :", ""]]},
     red: ["HB-where"],
   },
   cityart: {

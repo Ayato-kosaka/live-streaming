@@ -81,8 +81,8 @@ const CONTROLS = [
   /* 補足が場所・回数・数を出さない */
   ["table-talk", "table", HINT, "return w ? `${w}にいます` : null;", "return null;"],
   ["table-tap", "table", HINT, 'return s.taps > 1 ? `${at}「${s.label}」を${s.taps}回押す` : `${at}「${s.label}」を押す`;', "return null;"],
-  ["table-own", "table", HINT, "const got = `${name(x.food)} ${Math.min(x.have, x.n)}/${x.n}`;", "const got = name(x.food);"],
-  ["table-market", "table", HINT, 'if (x.at.includes("trip")) at.splice', 'if (false) at.splice'],
+  ["table-own", "table", HINT, "`${c.name} ${c.have}/${c.n}`", "c.name"],
+  ["table-market", "table", HINT, 'if (!x.at.includes("trip")) return', 'if (true) return'],
   ["table-store", "table", SCRIPT, 'act: "売店に入る"', 'act: "売店に寄る"'],
   /* 採集の案内に替えた帯の補足が、いくつ・どこでを出さない（#1934） */
   ["table-lead", "table", NOWTS, "  if (!lead.any) return `あと${n}つ。印の所で${CAN_JA[lead.verb] ?? \"拾えます\"}`;", "  if (!lead.any) return \"\";"],
@@ -291,7 +291,11 @@ function check(m, text) {
     /* 旅でしか採れない食材は市場も添え、まだ行けない街なら市場を先に、行けるようになるレベルを言う */
     const ownHint = (need) => m.hintOf({ chapter: "recipe:okonomiyaki", step: "own:recipe:okonomiyaki", until: null, needs: [{ food: "cabbage", n: 2, have: 0, at: ["trip"], city: "timisoara", ...need }] }, { name: () => "キャベツ", now: NOW, city: () => "ティミショアラ" });
     ok("table", ownHint({ level: 4 }) === "キャベツ 0/2（市場で買う・旅歩きのレベル4で行けるティミショアラへの旅で持ち帰る）", `まだ行けない街の食材の補足が「${ownHint({ level: 4 })}」`);
+    ok("table", ownHint({ trip: "shelf" }) === "キャベツ 0/2（市場で買う・レシピ屋でティミショアラの行き先を買って、旅で持ち帰る）", `行き先をまだ買っていない街の食材の補足が「${ownHint({ trip: "shelf" })}」`);
     ok("table", ownHint({}) === "キャベツ 0/2（ティミショアラへの旅で持ち帰る・市場で買う）", `行ける街の食材の補足が「${ownHint({})}」`);
+    /* 同じ手に入れ方は1つにまとめ、そろったものは言わない（足りないものが、並んだ字に埋もれた） */
+    const many = m.hintOf({ chapter: "recipe:x", step: "own:recipe:x", until: null, needs: [{ food: "onion", n: 1, have: 1, at: ["shake"] }, { food: "tomato", n: 1, have: 0, at: ["store", "pick"] }, { food: "spice", n: 2, have: 1, at: ["store", "pick"] }] }, { name: (f) => f, now: NOW });
+    ok("table", many === "tomato 0/1・spice 1/2（売店で買う・拾う）", `足りない材料の補足が「${many}」`);
     ok("table", m.actOf({ chapter: "c7", step: "go:store", until: null }) === "売店に入る", "「売店に寄る」のまま（着いたあと何をするかが読めない）");
     /* 帯を採集・満腹・名所・旅の案内に替えたときの補足（#1934。第4話の料理の課題の「あまいものを拾う 2/10」に補足が無かった） */
     const lh = m.leadHint({ food: "honey", verb: "pick", need: "honey", any: false }, { short: [["honey", 1]] }, name);
@@ -309,7 +313,7 @@ function check(m, text) {
     const h = stripComments(text["Hobby4.tsx"]);
     ok("book", /onStory=\{\(story\) => \{\s*writeFollow\(story\);\s*close\(\);/.test(h), "図鑑の「物語を見る」が、追う物語にして島に戻らない");
     const r = stripComments(text["RecipeShop4.tsx"]);
-    ok("book", r.includes("rows={bought[s.kind]} label={`${s.title}（準備中）`} onStory={toStory}") && /const toStory = \(story: string\) => \{\s*writeFollow\(story\);\s*onBack\(\);/.test(r) && r.includes("onClick={() => toStory(gotRow.story)}"), "レシピ屋の準備中の行に「物語を見る」が無い");
+    ok("book", r.includes("rows={boughtRows(s.kind)} label={`${s.title}（準備中）`} onStory={toStory}") && /const toStory = \(story: string\) => \{\s*writeFollow\(story\);\s*onBack\(\);/.test(r) && r.includes("onClick={() => toStory(gotRow.story)}"), "レシピ屋の準備中の行に「物語を見る」が無い");
     const f = stripComments(text["facility4.tsx"]);
     ok("book", /onStory && r\.story \?[^]*?onClick=\{\(\) => onStory\(r\.story!\)\}>\s*物語を見る/.test(f), "準備中の行の部品が「物語を見る」を描かない");
   }

@@ -122,8 +122,8 @@ export type HobbySkill4 =
  * - `shot`: 撮った
  * - `ready`: 撮れる（建って、布を外して、物語を終えた）
  * - `veil`: 建っていて、まだ布を外していない（物語のとちゅうも）
- * - `build`: まだ島に建っていない
- * - `later`: 名所写真家のレベルが上がると撮れる
+ * - `build`: まだ島に建っていない（レベルが届いていなくても。上がっただけでは撮れないので先に言う）
+ * - `later`: 建っていて、名所写真家のレベルが上がると撮れる
  */
 export type MarkWhere4 = "shot" | "ready" | "veil" | "build" | "later";
 
@@ -289,9 +289,8 @@ function photoAt(s: Life4, lv: number, world: World4): HobbyGain4[] {
     const shot = s.dex?.[`l:${m.plot.id}`] !== undefined;
     out.push({kind: "landmark", name: shot ? m.plot.name : null,
       photo: shot ? landmarkView(m).photo : null,
-      where: shot ? "shot" : lv > own ? "later" :
-        open.has(m.plot.id) ? "ready" :
-          built.has(m.plot.id) ? "veil" : "build"});
+      where: shot ? "shot" : !built.has(m.plot.id) ? "build" :
+        lv > own ? "later" : open.has(m.plot.id) ? "ready" : "veil"});
   }
   out.push(...starGain(lv));
   if (grew(lv, (n) => -camSpeed4(n))) out.push({kind: "skill", id: "camera"});

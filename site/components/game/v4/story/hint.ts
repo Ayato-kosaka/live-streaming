@@ -60,29 +60,71 @@ export function whereOf(who: Who): string | null {
   return p ? p.name : null;
 }
 
+/** 要る食材1つの、画面に出す形（絵と数の並び。`ok` はそろった） */
+export type NeedCell = { food: string; name: string; have: number; n: number; ok: boolean };
+/** 要る食材の並びと、足りないものの手に入れ方（同じ手に入れ方は1行にまとめる） */
+export type NeedRows = { cells: NeedCell[]; how: { names: string[]; at: string }[] };
+
 /**
- * 要る食材の数の1行（「小麦 1/2（売店で買う・拾う）、白インゲン豆 0/1（スコピエへの旅で持ち帰る・市場で買う）」）。そろったものは後ろへ。
- * 旅でしか採れない食材は、ほかの人が市場に出していることがあるので、市場も添える。その街にまだ行けない人には、市場を先に、
- * 旅は行けるようになる旅歩きのレベルつきで言う（「旅で持ち帰る」だけでは、行けない街を探して乗り場で止まった）。
+ * 食材1つの手に入れ方の字（「売店で買う・拾う」）。旅でしか採れない食材は、ほかの人が市場に出していることがあるので、市場も
+ * 添える。その街へまだ行けない人には、市場を先に、旅は行けるようになる道（旅歩きのレベル・レシピ屋で行き先を買う）を言う
+ * （「旅で持ち帰る」だけでは、行けない街を探して乗り場の鍵で止まった）。
+ * @param x 口の `needs` の1つ
+ * @param city 街の名前
+ * @return 字
+ */
+function needHow(x: NonNullable<StepNow["needs"]>[number], city?: (id: string) => string | null): string {
+  if (!x.at.includes("trip")) return x.at.map((a) => NEED_AT[a] ?? a).join("・");
+  const c = (x.city ? city?.(x.city) : null) ?? null;
+  const away = x.level
+    ? `旅歩きのレベル${x.level}で行ける${c ?? "街"}への旅で持ち帰る`
+    : x.trip === "shelf"
+      ? `レシピ屋で${c ?? "街"}の行き先を買って、旅で持ち帰る`
+      : x.trip === "story"
+        ? `${c ?? "街"}のお話のあと、旅で持ち帰る`
+        : x.trip
+          ? `お話が進むと行ける${c ?? "街"}への旅で持ち帰る`
+          : null;
+  return away ? `${NEED_AT.market}・${away}` : `${c ? `${c}への` : ""}${NEED_AT.trip}・${NEED_AT.market}`;
+}
+
+/**
+ * **要る食材の並びと、足りないものの手に入れ方。** 足りないものが先。前は「トマト 0/1（売店で買う・拾う）、スパイス 0/2（売店で
+ * 買う・拾う）…」を1つの文でつなぎ、スマホで9行の字の塊になって、何が足りないのか探せなかった（2026-12-22 の点検）。
  * @param needs 口の `needs`
  * @param name 食材の名前
- * @param city 街の名前（その街への旅でだけ持ち帰る食材）
+ * @param city 街の名前
+ * @return 並び（要る食材が無ければ null）
+ */
+export function needRows(needs: StepNow["needs"], name: (food: string) => string, city?: (id: string) => string | null): NeedRows | null {
+  if (!needs?.length) return null;
+  const rows = [...needs].sort((a, b) => Number(a.have >= a.n) - Number(b.have >= b.n));
+  const how: NeedRows["how"] = [];
+  for (const x of rows) {
+    if (x.have >= x.n) continue;
+    const at = needHow(x, city);
+    const same = how.find((h) => h.at === at);
+    if (same) same.names.push(name(x.food));
+    else how.push({ names: [name(x.food)], at });
+  }
+  return { cells: rows.map((x) => ({ food: x.food, name: name(x.food), have: Math.min(x.have, x.n), n: x.n, ok: x.have >= x.n })), how };
+}
+
+/**
+ * 同じものの1行（帯の補足。「トマト 0/1・スパイス 0/2（売店で買う・拾う）、白インゲン豆 0/1（…）」）。そろったものは言わない
+ * （全部そろったときだけ「そろった」）。
+ * @param needs 口の `needs`
+ * @param name 食材の名前
+ * @param city 街の名前
  * @return 字（要る食材が無ければ null）
  */
 export function needsLine(needs: StepNow["needs"], name: (food: string) => string, city?: (id: string) => string | null): string | null {
-  if (!needs?.length) return null;
-  const rows = [...needs].sort((a, b) => Number(a.have >= a.n) - Number(b.have >= b.n));
-  return rows
-    .map((x) => {
-      const got = `${name(x.food)} ${Math.min(x.have, x.n)}/${x.n}`;
-      if (x.have >= x.n) return `${got}（そろった）`;
-      const c = x.city ? city?.(x.city) : null;
-      const trip = `${x.level ? `旅歩きのレベル${x.level}で行ける${c ?? "街"}への` : c ? `${c}への` : ""}${NEED_AT.trip}`;
-      const at = x.at.map((a) => (a === "trip" ? trip : NEED_AT[a] ?? a));
-      if (x.at.includes("trip")) at.splice(x.level ? 0 : at.length, 0, NEED_AT.market);
-      return `${got}（${at.join("・")}）`;
-    })
-    .join("、");
+  const r = needRows(needs, name, city);
+  if (!r) return null;
+  const count = (names: readonly string[]) =>
+    r.cells.filter((c) => names.includes(c.name)).map((c) => `${c.name} ${c.have}/${c.n}`).join("・");
+  if (!r.how.length) return `${count(r.cells.map((c) => c.name))}（そろった）`;
+  return r.how.map((h) => `${count(h.names)}（${h.at}）`).join("、");
 }
 
 /**
