@@ -23,7 +23,7 @@
 import {PETS} from "../rules.gen";
 import {bookKind4, type BookPart4} from "./book";
 import {foodName4, rareInfo4} from "./catalog";
-import {RECIPES4, recipe4, recipePrice4} from "./cook";
+import {RECIPES4, cookLevel, recipe4, recipePrice4} from "./cook";
 import {
   CITIES4,
   CITY_FOODS4,
@@ -35,6 +35,7 @@ import {
 import {landmarkOf, landmarkView, landmarks4} from "./photo";
 import {QUIZ_DISHES4} from "./quiz.gen";
 import {type Life4} from "./shape";
+import {recipeWhere4, type Where4} from "./shelf";
 
 /* ======================================================= 絵の参照（22章） */
 
@@ -114,6 +115,23 @@ export function canWear4(s: Life4, key: string): boolean {
 /* ======================================================= 図鑑の並び */
 
 /**
+ * まだ開いていないレシピの開き方。習熟度の画面とレシピ屋の棚と同じ在りか（`shelf.ts` の `recipeWhere4`）から決める。前は
+ * 章が渡すかどうかだけで分け、棚に並んでいないレシピまで全部「レシピ屋で買える」と言っていた（2026-12-22 の点検）
+ * - `shop`: いまレシピ屋に並んでいる
+ * - `story`: 章の物語で受け取る（`CHAPTER_ITEMS4.recipe`）
+ * - `bought`: 買って、物語のとちゅう
+ * - `later`: クッキングのレベルが上がるとレシピ屋に並ぶ
+ * - `wait`: 材料の街に旅歩きのレベルが届くか、前の物語を終えるとレシピ屋に並ぶ
+ */
+export type BookHow4 = "shop" | "story" | "bought" | "later" | "wait";
+
+/** 在りか → 図鑑の開き方（持っているものは影絵にならないので `done` は来ない） */
+const HOW_OF4: Readonly<Record<Where4, BookHow4>> = {
+  shelf: "shop", story: "bought", chapter: "story", done: "story",
+  wait: "wait", later: "later",
+};
+
+/**
  * 図鑑の項目1つ。まだのもの（影絵）は `key: null` と `at: null` だけ（料理は失敗の記録も、旅の記録と
  * ペットは子の項目も）。影絵からは対象を辿れない（名所の正体は撮れるまで明かさない。V-C06-2）
  */
@@ -137,10 +155,12 @@ export type BookItem4 = {
    */
   own?: true;
   /**
-   * まだ開いていないレシピの開き方（料理の部の影絵だけ）。`story` は章が渡す（`CHAPTER_ITEMS4.recipe`）、
-   * `shop` はレシピ屋で買う。どの料理かは明かさない（鍵・名前は返さない）
+   * まだ開いていないレシピの開き方（料理の部の影絵だけ。`BookHow4`）。どの料理かは明かさない
+   * （鍵・名前は返さない）
    */
-  how?: "shop" | "story";
+  how?: BookHow4;
+  /** `how` が `wait` で、材料の街に旅歩きのレベルが届いていないときの、要るレベル */
+  travel?: number;
   /** 元になった配信（料理は画面が料理の記録から引く） */
   src?: StreamSrc4 & {t?: number};
   /** 素材の絵（外食・名所） */
@@ -194,7 +214,8 @@ function veil(items: BookItem4[]): BookItem4[] {
     /* 持っているレシピは、作る前でも鍵だけ返す（名前と絵は画面が料理の記録から引く） */
     if (x.own) return {key: x.key, at: null, own: true as const, ...failed};
     return {key: null, at: null, ...failed,
-      ...(x.how ? {how: x.how} : {}), ...kids};
+      ...(x.how ? {how: x.how} : {}),
+      ...(x.travel ? {travel: x.travel} : {}), ...kids};
   });
 }
 
@@ -219,6 +240,7 @@ function g141(items: BookItem4[]): BookItem4[] {
  */
 function cookItems(s: Life4): BookItem4[] {
   const own = new Set(Array.isArray(s.recipes) ? s.recipes : []);
+  const lv = s.hobbies?.cook ? cookLevel(s) : 0;
   const order = RECIPES4.map((r, i) => ({r, i}))
     .sort((a, b) => Number(own.has(b.r.id)) - Number(own.has(a.r.id)) ||
       recipePrice4(a.r) - recipePrice4(b.r) || a.i - b.i);
@@ -229,7 +251,11 @@ function cookItems(s: Life4): BookItem4[] {
     if (s.fails?.[r.id] !== undefined) it.failed = true;
     if (it.at === null) {
       if (own.has(r.id)) it.own = true;
-      else it.how = r.story ? "story" : "shop";
+      else {
+        const w = recipeWhere4(s, r, lv);
+        it.how = HOW_OF4[w.where];
+        if (it.how === "wait" && w.travel) it.travel = w.travel;
+      }
     }
     return it;
   });

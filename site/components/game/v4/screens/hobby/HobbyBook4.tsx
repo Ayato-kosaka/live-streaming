@@ -7,7 +7,8 @@
  *   中身は口の `book` の部（`bookview.ts`。並びは載った新しい順・まだのものは後ろ。影絵は鍵も名前も来ない）
  * - 上に「n / m」。格子は絵が主役で、名前は押したあとの詳しい板で見せる。まだのものは影絵と「？？？」
  * - 料理の部は、開いたレシピ（持っているレシピ。まだ作っていなくても絵と名前）と、開いていないレシピ（影絵と、
- *   開き方の1行「レシピ屋で買える」「物語で開く」）を一目で分ける（#384 ⑭。口の `own`・`how`。`bookview.ts`）
+ *   開き方の1行「レシピ屋で買える」「レベルが上がると並ぶ」「お話でもらう」など）を一目で分ける（#384 ⑭。口の `own`・`how`。
+ *   `bookview.ts`）。「買える」は、いまレシピ屋に並んでいるものだけ
  * - 押すと大きいイラスト・名前・いちばん良い星・数・元の配信の日付とサムネイル・配信への1押し
  * - 旅の記録は都市ごと、ペットは迎えた子ごとにまとめる（子の中に素材・珍品／覚えた芸）
  */
@@ -30,10 +31,23 @@ import { cityArt4, foodName4 } from "../place/look4";
 import "./recipebook4.css";
 
 /** 料理の部の項目（口が足す2つ: 持っているがまだ作っていないレシピ `own`・開いていないレシピの開き方 `how`） */
-type Item4 = BookItem4 & { own?: true; how?: "shop" | "story" };
+type Item4 = BookItem4 & { own?: true; how?: keyof typeof HOW_LINE4; travel?: number };
 
-/** 開いていないレシピの1行（数・確率を書かない。開き方だけ） */
-export const HOW_LINE4 = { shop: "レシピ屋で買える", story: "物語で開く" } as const;
+/** 開いていないレシピの1行（数・確率を書かない。開き方だけ。習熟度の画面の `gainShort4` と同じ言葉） */
+export const HOW_LINE4 = {
+  shop: "レシピ屋で買える",
+  story: "お話でもらう",
+  bought: "お話のとちゅう",
+  later: "レベルが上がると並ぶ",
+  wait: "お話が進むと並ぶ",
+} as const;
+/**
+ * 開いていないレシピの1行（材料の街に旅歩きのレベルが届いていなければ、要るレベル）。
+ * @param it 項目
+ * @return 字（口が開き方を返さない・知らない開き方なら null）
+ */
+export const howLine4 = (it: Pick<Item4, "how" | "travel">): string | null =>
+  it.how === "wait" && it.travel ? `旅歩きのレベル${it.travel}で並ぶ` : ((it.how && HOW_LINE4[it.how]) ?? null);
 
 const idOf = (key: string) => key.slice(key.indexOf(":") + 1);
 const watch = (v: string, t?: number) => `https://www.youtube.com/watch?v=${v}${t ? `&t=${t}s` : ""}`;
@@ -84,7 +98,7 @@ function countLine(it: BookItem4): string | null {
 /** 格子の1マス（まだのものは押せない影絵） */
 function Cell({ h, it, onPick }: { h: Hobby4; it: Item4; onPick: (it: BookItem4) => void }) {
   if (!it.key) {
-    const how = it.how ? HOW_LINE4[it.how] : null;
+    const how = howLine4(it);
     return (
       <li className={how ? "hb5-cell is-locked" : "hb5-cell"} data-how={it.how}>
         <span className="u4-cell is-shadow" aria-label={how ? `まだ開いていないレシピ。${how}` : "まだ載っていない"}>
@@ -99,7 +113,7 @@ function Cell({ h, it, onPick }: { h: Hobby4; it: Item4; onPick: (it: BookItem4)
         </span>
         <span className={how ? "hb5-cell-name rb4-how" : "hb5-cell-name is-shadow"}>
           {/* 2行になるときは「レシピ屋で／買える」と句の切れ目で折る（語の途中で折らない） */}
-          {how ? how.split(/(?<=で)/).map((p) => <span key={p} className="rb4-how-part">{p}</span>) : "？？？"}
+          {how ? how.split(/(?<=[のと])(?!ち)|(?<=[でが])(?!る)/).map((p) => <span key={p} className="rb4-how-part">{p}</span>) : "？？？"}
         </span>
       </li>
     );

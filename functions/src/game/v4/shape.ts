@@ -197,6 +197,11 @@ export type Local4 = {
   spots?: Record<string, number>;
   /** 飲食店街 → 席の番号の順に、使った時刻（使っていない席は 0。段6で読み方を決めた。`gourmet.ts`） */
   seats: Record<string, number[]>;
+  /**
+   * 飲食店街 → 席の番号の順に、その席に出ている料理の id（決まっていない席・使った席は空の字）。その席を使うまで
+   * 変えない（`gourmet.ts` の `holdSeats4`。足した欄。無い書類は、いま見えている料理が次の取引で入る）
+   */
+  seatDish?: Record<string, string[]>;
   shots: Record<string, number>;
 };
 

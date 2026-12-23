@@ -183,8 +183,10 @@ function quiet(env, c = ctx(), open = true) {
   const s0 = ownAll(env.en.fresh4(c.uid, c.now), c.now);
   s0.daily = {day: env.day.day4(c.now), at: c.now, tasks: []};
   const s = me(env, s0, c);
-  if (open) s.hobbies = {...s.hobbies, gourmet: {at: c.now, by: "level"}};
-  return s;
+  if (!open) return s;
+  s.hobbies = {...s.hobbies, gourmet: {at: c.now, by: "level"}};
+  /* 開いたあとの読み出し（空いた席の料理が書類に決まる。V-C04-3） */
+  return me(env, s, c);
 }
 /** 画面に返す形の美食家の欄 */
 const view = (env, s, c = ctx()) => env.en.view4(s, c, env.reg).gourmet;
@@ -738,6 +740,63 @@ add("GM-13 受け取って、まだ食べていない料理は、その街の通
   return true;
 });
 
+add("GM-14 席に1度出た店は、その席を使うまで変わらない。隣の席に入る前・入ったあと・食べ終えたあと・隣の席が戻ったあと・レベルが上がったあとで、同じ店のまま（V-C04-3。前は、片方の席に入るともう片方の店が別の料理に入れ替わった）", (env) => {
+  const {go, K} = env;
+  const ms = seatMs(K);
+  let pairs = 0;
+  let clash = 0;
+  for (let i = 0; i < 60; i++) {
+    const uid = `uidSELFTESTHOLD${String(i).padStart(13, "0")}`;
+    const c = ctx({uid});
+    const s = quiet(env, c);
+    s.xp = {...s.xp, gourmet: xpFor(K, 1 + (i % 4))};
+    /* 持っている料理は、街ごとに少ない順（序盤ほど起きやすい）。ほかは食べたことがある */
+    const owned = [...go.ownedDishes4(s)];
+    if (i % 2) for (const id of owned.slice(8)) delete s.story.done[`dish:${id}`];
+    for (const id of owned) s.dex[`o:${id}`] = T0 - DAY;
+    for (const st of view(env, s, c).streets) {
+      for (const first of [0, 1]) {
+        const other = 1 - first;
+        const seat = (doc, now, k) => view(env, doc, ctx({uid, now})).streets.find((x) => x.id === st.id).seats[k];
+        const a = seat(s, T0, first).dish;
+        const b = seat(s, T0, other).dish;
+        if (!a || !b) continue;
+        pairs += 1;
+        const street = go.STREETS4.find((x) => x.id === st.id);
+        const raw = [0, 1].map((k) => go.seatDish(ISL, uid, street, k, 0, go.gourmetLevel(s), go.ownedDishes4(s))?.id);
+        if (raw[0] === raw[1] && a.id !== b.id) clash += 1;
+        const keep = (doc, now, when) => {
+          const x = seat(doc, now, other);
+          need(x.free && x.dish?.id === b.id, `${st.id}-${other}: ${when}、${b.id} が ${x.dish?.id ?? "準備中"} に替わった（隣で食べたのは ${a.id}）`);
+        };
+        const w = {street: st.id, seat: first, dish: a};
+        const e = act(env, s, enterBody(w, {dish: a.id}), c);
+        need(e.ok, `画面に出た料理で入れない（${e.why}）`);
+        keep(e.s, T0 + 1, "隣の席に入ったあと");
+        const d = meal(env, s, c, "right", w);
+        keep(d.s, T0 + MIN, "隣で食べ終えたあと");
+        keep(me(env, d.s, ctx({uid, now: T0 + 2 * MIN})), T0 + 2 * MIN, "開き直したあと");
+        /* 隣の席が戻ったあと（戻った時刻の順が入れ替わる）も、戻った席が同じ店を並べない */
+        const back = T0 + ms + MIN;
+        keep(d.s, back, "隣の席が戻ったあと");
+        const again = seat(d.s, back, first);
+        const pool = go.poolOf(street, go.gourmetLevel(d.s), undefined, undefined, go.ownedDishes4(d.s));
+        need(again.free && again.dish && (pool.length < 2 || again.dish.id !== b.id), `${st.id}-${first}: 戻った席が、隣と同じ店（${b.id}）を出した`);
+        /* その店の席にも入れる（画面と、入る口が同じ店を読む） */
+        const b2 = act(env, {...d.s, stamina: {v: K["K-11"], at: back}}, enterBody({street: st.id, seat: other}, {dish: b.id}), ctx({uid, now: back}));
+        need(b2.ok && planIn(b2.s).dish === b.id, `残しておいた席に入れない（${b2.why}）`);
+        /* レベルが上がっても（出会える料理が増えても）、出ている店は替わらない */
+        const up = me(env, s, c);
+        up.xp = {...up.xp, gourmet: xpFor(K, 10)};
+        /* 1品しか出せず2席に並んでいた通りだけは、増えた料理に替わる（同じ店を2枚並べない。GM-12） */
+        if (a.id !== b.id) keep(up, T0 + MIN, "レベルが上がったあと");
+      }
+    }
+  }
+  need(pairs > 0 && clash > 0, `見本の前提: 2席とも店の出る通り ${pairs}・席の種が重なる通り ${clash}`);
+  return true;
+});
+
 /* ---------------- 食事のクイズ（12.2） ---------------- */
 
 add("QZ-0 サーバーの在庫は、島の画面の在庫（quizStock.ts）と1字も違わない。写しの道具の --check が通る（在庫を2か所に手で写さない）", (env) => {
@@ -1167,19 +1226,23 @@ const breaks = {
     red: ["GM-1", "GM-2", "SIM-3"]},
   "gm-seatms": {why: "席が戻るまでの時間を K-15 の倍にする",
     patches: B("game/v4/gourmet", "return (0, cooldown_1.recoverMs)(\"seat\");", "return (0, cooldown_1.recoverMs)(\"seat\") * 2;"),
-    red: ["GM-2", "GM-3", "SIM-3"]},
+    red: ["GM-2", "GM-3", "GM-14", "SIM-3"]},
   "gm-reroll": {why: "席に出る料理を、決まった種でなく呼ぶたびに変わる数で引く",
     /* Math.random だと、まれに GM-2 が偶然そろって赤にならない（2026-12-13 に1回）。
      * 呼ぶたびに進む決まった列なら、毎回同じ赤になる */
-    patches: B("game/v4/gourmet", "const r = (0, daily_1.rng)((0, daily_1.seedOf)(",
-      "const r = (0, daily_1.rng)((globalThis.__gmRe = (Math.imul(globalThis.__gmRe ?? 0x9e3779b9, 1103515245) + 12345) >>> 0) + 0 * (0, daily_1.seedOf)("),
-    red: ["GM-2", "GM-3", "GM-4", "GM-12"]},
+    patches: B("game/v4/gourmet", "const r = (0, seed_1.rng)((0, seed_1.seedOf)(",
+      "const r = (0, seed_1.rng)((globalThis.__gmRe = (Math.imul(globalThis.__gmRe ?? 0x9e3779b9, 1103515245) + 12345) >>> 0) + 0 * (0, seed_1.seedOf)("),
+    red: ["GM-3", "GM-12", "GM-14"]},
   "gm-samedish": {why: "同じ通りの席の料理を、先の席に出た料理と重なっても引き直さない",
     patches: B("game/v4/gourmet", "if (!taken.has(first.id))\n        return first;", "return first;"),
-    red: ["GM-12"]},
+    red: ["GM-12", "GM-14"]},
   "gm-fresh": {why: "直す前: 受け取ったばかりの料理を先に出さない（珍しい料理が抽選で出ない）",
-    patches: B("game/v4/gourmet", "const first = news.some((x) => !taken.has(x.d.id)) ? news : pool;", "const first = pool;"),
+    patches: B("game/v4/gourmet", "const newLeft = () => news.some((x) => !taken.has(x.d.id));", "const newLeft = () => false;"),
     red: ["GM-13"]},
+  "gm-hold": {why: "直す前: 席に出た料理を覚えず、空いた席だけを相手に毎回引き直す（片方に入ると、もう片方の店が替わる）",
+    patches: B("game/v4/gourmet", "const raw = (_a = l === null || l === void 0 ? void 0 : l.seatDish) === null || _a === void 0 ? void 0 : _a[street];",
+      "const raw = undefined;"),
+    red: ["GM-14"]},
   "gm-unlock": {why: "習熟度で開く希少度（K-37 の unlockLv）を見ない",
     patches: B("game/v4/gourmet", "if (lv < g.unlockLv[rarity])\n        return 0;", ""),
     red: ["GM-4", "GM-7", "SIM-2"]},
@@ -1192,7 +1255,7 @@ const breaks = {
       ["if ((0, cooldown_1.slotWait)(times[req.seat], seatMs(), now) > 0)\n            return { why: \"seat\" };", ""],
       [".filter((o) => (0, cooldown_1.slotWait)(o.t, ms, now) <= 0)", ""],
     ]},
-    red: ["GM-5"]},
+    red: ["GM-5", "GM-10"]},
   "gm-redraw": {why: "続きから戻ると、1回を作り直す（出題を引き直す）",
     patches: B("game/v4/gourmet", "return (0, stamina_1.beginPaid)(s, \"gourmet\", \"dine\", now, () => {",
       "(0, play_1.endPlay)(s, \"gourmet\"); return (0, stamina_1.beginPaid)(s, \"gourmet\", \"dine\", now, () => {"),
@@ -1220,7 +1283,7 @@ const breaks = {
     red: ["GM-11"]},
   "gm-twice": {why: "終えたあとも1回を外さない（報酬を二度取れる）",
     patches: B("game/v4/gourmet", "(0, play_1.endPlay)(s, \"gourmet\");\n    const item", "const item"),
-    red: ["GM-2", "GM-5", "GM-6", "GM-7", "GM-9", "GM-10", "QZ-5", "SIM-3"]},
+    red: ["GM-2", "GM-5", "GM-6", "GM-7", "GM-9", "GM-10", "GM-14", "QZ-5", "SIM-3"]},
   "qz-copy": {why: "サーバーの在庫の料理の名前を、島の画面と違えて写す",
     patches: B("game/v4/quiz.gen", "\"name\": \"ほうれん草のパイ（ビュレク）\",", "\"name\": \"ほうれん草のパイ\","),
     red: ["QZ-0"]},

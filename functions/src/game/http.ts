@@ -231,8 +231,12 @@ export async function handleGame(
 
   /* **いまの版の遊ぶ口は、目印が無い・`v3` のときだけ通す**（`store.ts` の `Gate3` の表）。
      止めているあいだと切り替えたあとは、名乗りも1日の枠も見ずに、何も書かずに保守中と答える。
-     書く取引の中でも目印を読み直す（`mustPlay3`。入口で読んだあとに止めても書かない） */
-  if ((await gate3()) !== "v3") {
+     書く取引の中でも目印を読み直す（`mustPlay3`。入口で読んだあとに止めても書かない）。
+     運営のジュエルだけは、切り替えたあと（`v4`）も通す。ジュエルの台帳は版をまたいで1つで、Ver.4 の口も
+     同じ書類を読む（おわび・補てんを付ける道がほかに無い。止めているあいだは通さない） */
+  const gate = await gate3();
+  const grant = q.path === "/game/jewels";
+  if (gate !== "v3" && !(grant && gate === "v4")) {
     refuse(res, 503, "maintenance");
     return true;
   }

@@ -65,13 +65,15 @@ import {
   NEW_DISHES4,
   PET_FOOD4,
 } from "./content4";
-import {rng} from "./daily";
 import {GATHER_FOODS} from "./gather";
 import {shelfReady4, storyId4} from "./items";
 import {K} from "./k.gen";
 import {type World4} from "./level";
+import {hobbyLevel4} from "./mastery";
 import {starCap, starMult} from "./quality";
+import {rng} from "./seed";
 import {type Life4, type Play4} from "./shape";
+import {foodTravelLevel4} from "./travel";
 
 /* ======================================================= レシピ */
 
@@ -561,7 +563,18 @@ export function recipePrice4(r: Recipe4): number {
 }
 
 /**
+ * そのレシピの材料を全部そろえるのに要る旅歩きのレベル（`foodTravelLevel4` のいちばん高いもの）。
+ * @param {Recipe4} r レシピ
+ * @return {number} レベル
+ */
+export function recipeTravel4(r: Recipe4): number {
+  return Math.max(1, ...Object.keys(r.uses).map(foodTravelLevel4));
+}
+
+/**
  * レシピ屋にいま並ぶレシピ（持っていない・章が渡すレシピでない・開く習熟度がクッキングの習熟度以下。V-C03-7）。
+ * **材料の採れる街に旅歩きのレベルが届いていないレシピは、届くまで並べない**（買った物語が「材料をそろえる」で止まり、
+ * コインを払ったまま何日も進めなかった）。
  * 物語を始めた（買った）レシピと、並ぶのを待つレシピ（ほったらかしパンは第3話のあと。`items.ts` の `SHELF_AFTER4`）は
  * 並べない。
  * @param {Life4} s 書類
@@ -571,7 +584,9 @@ export function shelf(s: Life4): Recipe4[] {
   const lv = cookLevel(s);
   const own = new Set(s.recipes ?? []);
   // 章が渡すレシピ（印のあるレシピ）と、並ぶのを待つ物語は `shelfReady4` が外す
-  return RECIPES4.filter((r) => !own.has(r.id) && r.tier <= lv)
+  const trip = hobbyLevel4(s, "travel");
+  return RECIPES4.filter((r) => !own.has(r.id) && r.tier <= lv &&
+    recipeTravel4(r) <= trip)
     .filter((r) => shelfReady4(s, storyId4("recipe", r.id)))
     .sort((a, b) => a.tier - b.tier);
 }

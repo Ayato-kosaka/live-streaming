@@ -26,7 +26,7 @@ import { iconSrc4 } from "../table4";
 import { towerOf } from "../place/fields4";
 import { writeFollow } from "../../story/follow";
 import HobbyBook4 from "./HobbyBook4";
-import { DISH_WHERE_SHORT4, NEED4, QUEST4, ROW_OF4, gainLook4, hobbyName4, plotArt4, type HobbyGain4, type HobbyRow4, type HobbyView4 } from "./hobby4";
+import { NEED4, QUEST4, ROW_OF4, gainGot4, gainLook4, gainShort4, hobbyName4, plotArt4, type HobbyGain4, type HobbyRow4, type HobbyView4 } from "./hobby4";
 import { tidyHobby4 } from "./tidy4";
 import "../../ui/ui4.css";
 import "../screens4.css";
@@ -134,13 +134,15 @@ function GainCard({ h, g }: { h: Hobby4; g: HobbyGain4 }) {
 /** 梯子の1段の中の、小さい絵と字 */
 function Chip({ h, g }: { h: Hobby4; g: HobbyGain4 }) {
   const look = gainLook4(h, g);
+  const where = gainShort4(g);
   return (
     <li className="hb5-chip" title={`${look.what} ${look.label}`}>
       {look.stars ? <Stars4 n={look.stars} size={13} inline /> : <img src={look.art ?? ""} alt="" className={look.shade ? "is-shade" : look.photo ? "is-photo" : undefined} draggable={false} />}
       <span>
         {look.stars ? look.what : look.label}
-        {/* 料理はどこで手に入るかを添える（2026-12-21 の指摘: ？？？ だけでは、レシピ屋で買えることが分からなかった） */}
-        {g.kind === "dish" ? <small className="hb5-chip-where">{DISH_WHERE_SHORT4[g.where] ?? ""}</small> : null}
+        {/* どこで手に入るか・いま使えるかを添える（2026-12-21 の指摘: ？？？ だけでは、レシピ屋で買えることが分からなかった。
+            2026-12-22 に行き先・レシピ・名所にも足した） */}
+        {where ? <small className="hb5-chip-where">{where}</small> : null}
       </span>
     </li>
   );
@@ -196,6 +198,8 @@ function Mastery({ h, row, lv, start }: { h: Hobby4; row: HobbyRow4; lv: number;
         <ol className="hb5-ladder">
           {ladder.map((st) => {
             const state = st.level <= lv ? "done" : st.level === lv + 1 ? "next" : "later";
+            /* 届いた段の印は、中身が全部手にあるときだけ「済み」。まだ買っていない・建っていないものがあれば「開いた」 */
+            const got = st.gains.every(gainGot4);
             return (
               <li key={st.level} className={`hb5-step is-${state}`} data-state={state}>
                 <span className="hb5-step-lv">
@@ -220,7 +224,7 @@ function Mastery({ h, row, lv, start }: { h: Hobby4; row: HobbyRow4; lv: number;
                   <span className="hb5-chips is-none">―</span>
                 )}
                 <span className="hb5-step-st">
-                  {state === "done" ? <Done4 label="済み" /> : state === "next" ? <span className="hb5-next">次</span> : <span className="hb5-later">これから</span>}
+                  {state === "done" ? got ? <Done4 label="済み" /> : <span className="hb5-opened">開いた</span> : state === "next" ? <span className="hb5-next">次</span> : <span className="hb5-later">これから</span>}
                 </span>
               </li>
             );

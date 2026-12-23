@@ -18,15 +18,15 @@ Firestore に直に書くと、その決まりをここで二重に持つこと�
 
 `grantByOperator` は `readBook` で読むだけで、くらしを作らない。くらしの無い人に
 付けると、くらしの書類に `jewelDebt` だけが立ち、ジュエルの書類が1枚置かれる。
-あとで `ensureLife` が作るときは `starterLife` がその `jewelDebt` を引き継ぎ、
-置かれたジュエルも数えられるので、壊れはしない。
+あとで Ver.4 の口がくらしを作るとき（`engine.ts` の `prepare`）はその `jewelDebt` を
+引き継ぎ、置かれたジュエルも数えられるので、壊れはしない。
 
-それでも、**付ける前に `GET /game/me` を1回通す。** あやとが画面を開いたときと
-同じ道（`ensureLife`）でくらしが整い、前の数をそこで読める。
+それでも、**付ける前に `GET /game/v4/me` を1回通す。** あやとが画面を開いたときと
+同じ道でくらしが整い、前の数をそこで読める。
 
 ## 確かめ
 
-前と後の `GET /game/me` の `jewels` を比べる。負い目（`debt`）があると、付けた数は
+前と後の `GET /game/v4/me` の `boost.jewels` を比べる。負い目（`debt`）があると、付けた数は
 先にそちらを埋めるので、**「増えた数 + 減った負い目 = 付けた数」**で見る。
 同じ op の2回目は `already` が立ち、付けた数 0・前後の数が同じになる。
 
@@ -68,18 +68,16 @@ def operator_max() -> int:
 
 
 def jewels(token: str) -> dict:
-    """あやとのくらしのジュエル（`{n, debt, starter}`）。**数だけ返す。**"""
-    me = call("GET", "/game/me", token)
-    if not isinstance(me, dict) or not isinstance(me.get("jewels"), dict):
-        # 開いていない（closed）などは call が 4xx で止める。
-        # 200 でくらしが返らないのは、作れなかったということ
-        raise SystemExit("くらしが返ってきませんでした（GET /game/me）")
-    j = me["jewels"]
-    return {
-        "n": int(j.get("n") or 0),
-        "debt": int(j.get("debt") or 0),
-        "starter": int(j.get("starter") or 0),
-    }
+    """あやとのくらしのジュエル（`{n, debt}`）。**数だけ返す。**"""
+    out = call("GET", "/game/v4/me", token)
+    me = out.get("me") if isinstance(out, dict) else None
+    boost = me.get("boost") if isinstance(me, dict) else None
+    j = boost.get("jewels") if isinstance(boost, dict) else None
+    if not isinstance(j, dict):
+        # 開いていない（closed）・止めている（maintenance）は call が止める。
+        # 200 でジュエルが返らないのは、台帳が読めなかったということ
+        raise SystemExit("ジュエルの数が返ってきませんでした（GET /game/v4/me）")
+    return {"n": int(j.get("n") or 0), "debt": int(j.get("debt") or 0)}
 
 
 def main() -> int:
@@ -99,10 +97,7 @@ def main() -> int:
     log.info("あやとの札を取りました")
 
     before = jewels(token)
-    log.info(
-        "前: ジュエル %d（うち はじめの %d）・負い目 %d",
-        before["n"], before["starter"], before["debt"],
-    )
+    log.info("前: ジュエル %d・負い目 %d", before["n"], before["debt"])
 
     out = call(
         "POST",
@@ -120,10 +115,7 @@ def main() -> int:
     )
 
     after = jewels(token)
-    log.info(
-        "後: ジュエル %d（うち はじめの %d）・負い目 %d",
-        after["n"], after["starter"], after["debt"],
-    )
+    log.info("後: ジュエル %d・負い目 %d", after["n"], after["debt"])
     log.info("ジュエル %d → %d", before["n"], after["n"])
 
     # 増えた数 + 減った負い目 = 付けた数（負い目があれば先にそちらを埋める）

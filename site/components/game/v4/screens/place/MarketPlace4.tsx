@@ -80,10 +80,10 @@ function plan(steps: Board4["steps"], n: number): { n: number; coins: number; ma
   return { n: n - left, coins, maxStep };
 }
 
-/** 自分の出品1つのいま */
-function stateOf(l: Mine4): string {
+/** 自分の出品1つのいま（売れたかどうかは札と帯が、いくらになったかは売り上げの額が言うので、ここでは繰り返さない） */
+function stateOf(l: Mine4): string | null {
   if (l.status === "cancelled") return "取り下げました";
-  if (l.status === "done" && l.left === 0) return "売り切れました";
+  if (l.status === "done" && l.left === 0) return null;
   if (l.expired) return "期限が過ぎました";
   return `${when(l.expiresAt)}まで`;
 }
@@ -137,7 +137,9 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
   const board = m.board.map((b) => ({ b, l: look(b.key) })).filter((x) => !!x.l.art && x.b.steps.some((s) => s.qty > 0));
   const sell = m.sell.map((s) => ({ s, l: look(s.key) })).filter((x) => !!x.l.art);
   const mine = m.mine.map((x) => ({ x, l: look(x.key) }));
-  const full = m.slots.used >= m.slots.cap || m.unclaimed.n >= m.unclaimed.cap;
+  /* 出せない理由は2つ（枠がいっぱい・受け取り待ちが上限）。次にすることが違うので分けて言う */
+  const claimFirst = m.unclaimed.n >= m.unclaimed.cap;
+  const full = m.slots.used >= m.slots.cap;
   const claimable = m.mine.filter((l) => l.proceeds > 0 || (l.left > 0 && (l.expired || l.status !== "open")));
   const toClaim = claimable.reduce((a, l) => a + l.proceeds, 0);
 
@@ -236,10 +238,20 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
       );
       main = (
         <>
-          {full ? <p className="pl4-foot-line">いまは、これ以上は売りに出せません</p> : null}
-          <button type="button" className="u4-btn" disabled={busy || full || lots.length === 0} onClick={() => void act({ type: "market.list", key: x.s.key, lot: n, step })}>
-            {n}こを売りに出す
-          </button>
+          {full ? (
+            <p className="pl4-foot-line">いちどに出せるのは{m.slots.cap}つまで。売れるか取り下げると、また出せるよ</p>
+          ) : claimFirst ? (
+            <p className="pl4-foot-line">出した物を受け取ると、また出せるよ</p>
+          ) : null}
+          {full || claimFirst ? (
+            <button type="button" className="u4-btn" onClick={() => turn("mine")}>
+              出している物を見る
+            </button>
+          ) : (
+            <button type="button" className="u4-btn" disabled={busy || lots.length === 0} onClick={() => void act({ type: "market.list", key: x.s.key, lot: n, step })}>
+              {n}こを売りに出す
+            </button>
+          )}
         </>
       );
     }
@@ -304,7 +316,14 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
                   </span>
                   {x.sold >= x.qty ? <Done4 label="売り切れ" /> : <Meter4 n={x.sold} need={x.qty} label="売れた数" />}
                   <span className="mp4-state">
-                    <span>{stateOf(x)}</span>
+                    <span className="mp4-now">
+                      {x.proceeds > 0 ? (
+                        <span className="mp4-sum">
+                          売り上げ <Price4 n={x.proceeds} />
+                        </span>
+                      ) : null}
+                      {stateOf(x)}
+                    </span>
                     {open ? (
                       <button type="button" className="u4-btn is-sub" disabled={busy} onClick={() => void act({ type: "market.cancel", id: x.id })}>
                         取り下げる

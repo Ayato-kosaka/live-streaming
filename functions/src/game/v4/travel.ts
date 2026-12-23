@@ -40,9 +40,9 @@ import {boardTrip, landTrip, rareMult} from "./buff";
 import {foodName4, rareInfo4} from "./catalog";
 import {CHAPTER_ITEMS4, CITIES4, CITY_FOODS4, type City4} from "./content4";
 import {itemDone4, storyId4} from "./items";
-import {rng, seedOf} from "./daily";
 import {K} from "./k.gen";
 import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
+import {rng, seedOf} from "./seed";
 import {isObj, type Life4, type Trip4} from "./shape";
 
 /* ======================================================= 乗り物と都市 */
@@ -103,6 +103,18 @@ export function isRide(id: string): id is Ride4 {
 export function cityLevel(i: number): number {
   const lv = (K["K-25"].cities as readonly number[])[i];
   return typeof lv === "number" ? lv : Infinity;
+}
+
+/**
+ * **その食材を自分で手に入れるのに要る旅歩きのレベル**（旅でだけ持ち帰る地域の素材 = 都市の `regional`。採れる都市が
+ * いくつかあれば、いちばん低いレベル）。島で拾う・揺する・売店で買う食材は 1。
+ * @param {string} food 食材
+ * @return {number} レベル
+ */
+export function foodTravelLevel4(food: string): number {
+  const at = CITIES4.flatMap((c, i) =>
+    c.regional.includes(food) ? [cityLevel(i)] : []);
+  return at.length ? Math.min(...at) : 1;
 }
 
 /**

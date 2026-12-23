@@ -282,11 +282,12 @@ const dk = (dish, star) => `d:${dish}:${star}`;
  * @param {object} o 決めるもの
  * @return {object} 書類（読み出しのあと）
  */
-function cook(env, {xp = 0, bag = {}, coins = 1000, recipes = [BREAD], c = ctx()} = {}) {
+/* 旅歩きは、どの街にも届くレベル（材料の採れる街に届かないレシピは並ばない。RC-2 だけが下げて見る） */
+function cook(env, {xp = 0, bag = {}, coins = 1000, recipes = [BREAD], travel = 6, c = ctx()} = {}) {
   const s = env.en.fresh4(c.uid, c.now, c.world.island);
   s.residentXp = OPEN_XP;
   s.daily = {day: env.day.day4(c.now), at: c.now, tasks: []};
-  s.xp = {...s.xp, cook: xp};
+  s.xp = {...s.xp, cook: xp, travel: xpOf(env.K, travel)};
   s.bag = {...bag};
   s.bagAt = Object.fromEntries(Object.keys(bag).map((k) => [k, c.now]));
   s.coins = coins;
@@ -826,6 +827,54 @@ add("RC-1 レシピ屋に並ぶのは、持っていない・難しさがクッ�
   const poor = cook(env, {coins: price - 1});
   const pc = act(env, poor, {type: "recipe.buy", recipe: BUY});
   need(!pc.ok && pc.why === "coins" && pc.s.coins === price - 1 && !pc.write, "コインが足りないのに買えた・書いた");
+  return true;
+});
+
+add("RC-2 材料の採れる街に旅歩きのレベルが届いていないレシピは、並ばず買えない（並んでいるものは、どれも自分で材料をそろえられる）。届くと並ぶ。もう買った人は、足りない材料に要る旅歩きのレベルが分かる（前は、クッキング Lv1 の棚に並ぶお好み焼きを買うと、材料の街に行ける旅歩き Lv4 まで物語が止まった。V-C03-7・V-C02-4）", (env) => {
+  const K = env.K;
+  const cities = K["K-25"].cities;
+  /* 食材 → 自分で手に入れるのに要る旅歩きのレベル（この見張りが、都市の表と K-25 から組む） */
+  const own = new Set([...env.ga.GATHER_FOODS.pick, ...env.ga.GATHER_FOODS.shake].map((f) => f.food));
+  const levelFor = (f) => {
+    if (own.has(f)) return 1;
+    const at = env.c4.CITIES4.map((c, i) => c.regional.includes(f) ? cities[i] : Infinity);
+    return Math.min(...at);
+  };
+  const far = env.cook.RECIPES4.map((r) => [r.id, Math.max(...Object.keys(r.uses).map(levelFor))]);
+  need(far.every(([, n]) => Number.isFinite(n)), `どこでも手に入らない材料がある（${far.filter(([, n]) => !Number.isFinite(n)).map(([id]) => id)}）`);
+  need(far.some(([id, n]) => id === BUY && n > 1), "見本の前提（お好み焼きの材料は遠い街）が崩れた");
+  for (let travel = 1; travel <= 6; travel++) {
+    const s = cook(env, {xp: xpOf(K, 6), coins: 100000, recipes: [], travel});
+    const ids = view(env, s).shelf.map((x) => x.id);
+    for (const [id, n] of far) {
+      if (id === BREAD || id === AJILLO || STORY_DISHES.includes(id)) continue;
+      need(ids.includes(id) === (n <= travel), `旅歩き Lv${travel}: ${id}（要る Lv${n}）が${ids.includes(id) ? "並んだ" : "並ばない"}`);
+      if (n <= travel) continue;
+      const b = act(env, s, {type: "recipe.buy", recipe: id});
+      need(!b.ok && b.why === "not-yet" && !b.write, `旅歩き Lv${travel}: 並んでいない ${id} を買えた（${b.why}）`);
+    }
+  }
+  /* 並んだ品には材料を添える（買う前に見せる） */
+  const row = view(env, cook(env, {recipes: []})).shelf.find((x) => x.id === BUY);
+  need(same(row?.uses, env.cook.recipe4(BUY).uses), `棚の品に材料が無い（${JSON.stringify(row)}）`);
+  /* もう買った人（前の棚で買った）: 足りない材料に、要る旅歩きのレベルが付く。届けば付かない */
+  const need1 = (travel) => env.story.needsOf4(cook(env, {travel}), `own:recipe:${BUY}`).find((x) => x.food === "sarmale-cabbage");
+  need(need1(1).level === levelFor("sarmale-cabbage") && need1(1).city === "timisoara", `行けない街のレベルが付かない（${JSON.stringify(need1(1))}）`);
+  need(need1(6).level === undefined, "行ける街なのに、要るレベルが付いた");
+  /* レベルが届いていても、行き先をまだ買っていない街は「旅で持ち帰る」と言わない（前は乗り場の鍵に当たった）。棚の品にも街の名前を添える */
+  const TAV = "tavce-gravce";
+  const beans = (extra) => env.story.needsOf4({...cook(env, {travel: 1}), ...extra}, `own:recipe:${TAV}`).find((x) => x.food === "white-beans");
+  const st = (done, items) => ({story: {...cook(env, {}).story, done, items}});
+  need(beans(st({}, [])).trip === "shelf", `買っていない街の在りか: ${JSON.stringify(beans(st({}, [])))}`);
+  need(beans(st({}, ["trip:skopje"])).trip === "story", "買ってお話のとちゅうの街の在りかが違う");
+  need(beans(st({"trip:skopje": T0}, ["trip:skopje"])).trip === undefined, "行ける街なのに、行き先の在りかが付いた");
+  const away = (extra) => view(env, {...cook(env, {xp: xpOf(K, 2), recipes: [], travel: 1}), ...extra}).shelf.find((x) => x.id === TAV)?.away;
+  need(same(away(st({}, [])), {"white-beans": "スコピエ"}), `棚の品が、まだ行けない街を言わない（${JSON.stringify(away(st({}, [])))}）`);
+  need(away(st({"trip:skopje": T0}, ["trip:skopje"])) === undefined, "行ける街を、まだ行けないと言う");
+  /* いくつかの街で採れる食材は、もう行ける街を言う */
+  const chicken = (extra) => env.story.needsOf4({...cook(env, {travel: 6}), ...extra}, "own:chicken:1")[0];
+  need(chicken(st({}, [])).trip === "shelf" && chicken(st({"trip:bucharest": T0}, [])).city === "bucharest" && !chicken(st({"trip:bucharest": T0}, [])).trip,
+    `鶏肉の採れる街: ${JSON.stringify([chicken(st({}, [])), chicken(st({"trip:bucharest": T0}, []))])}`);
   return true;
 });
 
@@ -1387,11 +1436,17 @@ const breaks = {
       "if (false)\n            return { ok: false, why: \"not-done\" };"),
     red: ["RS-4"]},
   "rc-shelf": {why: "習熟度に関わらず、全部のレシピを並べる",
-    patches: B("game/v4/cook", "!own.has(r.id) && r.tier <= lv)", "!own.has(r.id))"),
+    patches: B("game/v4/cook", "!own.has(r.id) && r.tier <= lv &&", "!own.has(r.id) &&"),
     red: ["RC-1"]},
+  "rc-far": {why: "直す前: 材料の採れる街に行けるかを見ずに並べる",
+    patches: B("game/v4/cook", "recipeTravel4(r) <= trip)", "true)"),
+    red: ["RC-2"]},
   "story-shelf": {why: "章が渡すレシピもレシピ屋に並べる（並ぶので買える）",
     patches: B("game/v4/items", "if (!it || chapterGiven4(it))", "if (!it)"),
     red: ["RC-1", "STORY-1"]},
+  "need-owned": {why: "直す前: 行き先を買っていない街の材料も「旅で持ち帰る」とだけ案内する（レベルだけを見る）",
+    patches: B("game/v4/shelf", "level <= lv && (0, travel_1.cityOwned4)(s, c.id)", "level <= lv"),
+    red: ["RC-2"]},
   "story-buy": {why: "物語で開くレシピを、習熟度が足りない扱いで断る（story で断らない）",
     patches: B("game/v4/parts/cook", "if (r.story)\n            return { ok: false, why: \"story\" };", ""),
     red: ["STORY-1"]},

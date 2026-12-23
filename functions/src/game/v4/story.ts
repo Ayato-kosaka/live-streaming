@@ -51,7 +51,6 @@
  */
 
 import {itemCount4} from "./bag";
-import {CITY_FOODS4} from "./content4";
 import {GATHER_FOODS} from "./gather";
 import {saleFoods4} from "./shop";
 import {bookKind4, firstDex, type BookPart4} from "./book";
@@ -79,9 +78,10 @@ import {
   residentLevel,
   stepProgress,
 } from "./level";
-import {dexBonus, gainHobbyXp} from "./mastery";
+import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
 import {bringPet4} from "./pet";
 import {HOBBIES4, type Life4} from "./shape";
+import {foodCity4, type Where4} from "./shelf";
 
 /* ======================================================= 章の骨組み */
 
@@ -859,13 +859,22 @@ export type StoryStep4 = {
    * そろえるかが分からなかった。オーナー 2026-12-20。記録 #398）。足した欄で、前の画面は読まない
    */
   needs?: OwnNeed4[];
+  /**
+   * 買った中身の物語なら、終えるまでに残っている手順の数（いまの手順を含む）。「あと3つで作れる」と出すため
+   * （買った直後に「準備中」とだけ出て、いつ使えるのかが分からなかった。2026-12-22 の点検）
+   */
+  left?: number;
 };
 
 /** 品をそろえる手順の、要る食材1つ */
 export type OwnNeed4 = {
   food: string; n: number; have: number; at: NeedAt4[];
-  /** その街への旅でだけ持ち帰る食材なら、街の id */
+  /** 旅でだけ持ち帰る食材なら、採りに行く街の id（もう行ける街があればそこ） */
   city?: string;
+  /** その街に旅歩きのレベルがまだ届いていなければ、要るレベル（市場で買うほうを先に案内する） */
+  level?: number;
+  /** その街へまだ行けなければ、行き先の在りか（`shelf` ならレシピ屋で買うのが先。`shelf.ts` の `Where4`） */
+  trip?: Where4;
 };
 /** 食材の手に入れ方 */
 export type NeedAt4 = "store" | "pick" | "shake" | "dig" | "trip";
@@ -903,10 +912,13 @@ export function needsOf4(s: Life4, step: string): OwnNeed4[] | null {
     pairs.push([o.key.slice(2), o.n]);
   }
   return pairs.map(([food, n]) => {
-    const city = CITY_FOODS4.find((x) => x.id === food)?.city;
+    const at = needAt4(food);
+    const c = at.includes("trip") ? foodCity4(s, food) : null;
     return {
-      food, n, have: itemCount4(s, "", `m:${food}`), at: needAt4(food),
-      ...(city ? {city} : {}),
+      food, n, have: itemCount4(s, "", `m:${food}`), at,
+      ...(c ? {city: c.city} : {}),
+      ...(c && c.level > hobbyLevel4(s, "travel") ? {level: c.level} : {}),
+      ...(c?.where ? {trip: c.where} : {}),
     };
   });
 }
@@ -962,6 +974,7 @@ function stepView(s: Life4, ch: Chapter4): StoryStep4 | null {
     const needs = needsOf4(s, st);
     if (needs) out.needs = needs;
   }
+  if (ch.kind !== "main") out.left = ch.steps.length - ch.steps.indexOf(st);
   return out;
 }
 

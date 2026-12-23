@@ -31,9 +31,10 @@
 
 import {addItem4, itemCount4, localOf} from "./bag";
 import {recoverMs, slotWait, type PointKind} from "./cooldown";
-import {rng, seedOf, spotsOf} from "./daily";
+import {spotsOf} from "./daily";
 import {K} from "./k.gen";
 import {payStamina, staminaCost, staminaNow} from "./stamina";
+import {rng, seedOf} from "./seed";
 import {type Life4, type Local4} from "./shape";
 
 /** 採集ポイントの種類（V-D01-2）。並びは画面に返す順 */

@@ -19,40 +19,106 @@ import { tidyRow4 } from "./tidy4";
 /** 伸びる能力（`hobbyview.ts` の `HobbySkill4`） */
 export type HobbySkill4 = "carry" | "grace" | "cookLuck" | "edit" | "rareMeet" | "camera" | "trick";
 
-/** そのレベルで増えるもの1つ（`hobbyview.ts` の `HobbyGain4`） */
+/** そのレベルで増えるもの1つ（`hobbyview.ts` の `HobbyGain4`。`where` は本人から見た在りか。古い口は返さない） */
 export type HobbyGain4 =
-  | { kind: "city"; id: string; name: string; food: string }
+  | { kind: "city"; id: string; name: string; food: string; where?: Where4 }
   | { kind: "ride"; id: "walk" | "bus" | "mini" | "flix"; name: string }
-  | { kind: "recipe"; id: string }
+  | { kind: "recipe"; id: string; where?: Where4; travel?: number }
   | { kind: "star"; n: number }
-  | { kind: "dish"; id: string | null; name: string | null; photo: string | null; where: DishWhere4 }
-  | { kind: "landmark"; name: string | null; photo: string | null }
+  | { kind: "dish"; id: string | null; name: string | null; photo: string | null; where: Where4 }
+  | { kind: "landmark"; name: string | null; photo: string | null; where?: MarkWhere4 }
   | { kind: "pets"; n: number }
   | { kind: "skill"; id: HobbySkill4 };
 
-/** 料理の在りか（`shelf.ts` の `DishWhere4`。どこで手に入るか） */
-export type DishWhere4 = "done" | "story" | "chapter" | "shelf" | "later";
+/** レシピ屋で買う中身の、本人から見た在りか（`shelf.ts` の `Where4`。どこで手に入るか） */
+export type Where4 = "done" | "story" | "chapter" | "shelf" | "wait" | "later";
+/** 名所の、本人から見た様子（`hobbyview.ts` の `MarkWhere4`） */
+export type MarkWhere4 = "shot" | "ready" | "veil" | "build" | "later";
 
 /**
  * 料理の在りかの字（美食家の画面の「増えるもの」の2行目。どこで手に入るかを、遊ぶ人の言葉で。2026-12-21 の指摘:
  * 「？？？」が並ぶだけで、レシピ屋で買えることが分からなかった）。
  */
-export const DISH_WHERE4: Record<DishWhere4, string> = {
+export const DISH_WHERE4: Record<Where4, string> = {
   shelf: "レシピ屋で買える料理",
   story: "買った料理（受け取る前）",
   done: "料理通りで食べられる料理",
   chapter: "お話の中で受け取る料理",
+  wait: "お話が進むとレシピ屋に並ぶ料理",
   later: "レベルが上がるとレシピ屋に並ぶ料理",
 };
 
 /** 料理の在りかの短い字（梯子の行の名前の下。どこで手に入るか） */
-export const DISH_WHERE_SHORT4: Record<DishWhere4, string> = {
+export const DISH_WHERE_SHORT4: Record<Where4, string> = {
   shelf: "レシピ屋で買える",
   story: "受け取る前",
   done: "料理通りで食べられる",
   chapter: "お話でもらう",
+  wait: "お話が進むと並ぶ",
   later: "レシピ屋に並ぶ",
 };
+
+/**
+ * 行き先とレシピの在りかの字（カードの1行目）。レベルが上がって増えるのは「レシピ屋で買える」までで、使えるのは買ってお話を
+ * 終えたあと。前は「行ける都市」「作れるレシピ」と言っていて、レベルが上がったのに行けない・作れないと見えた（2026-12-22 の点検）
+ */
+export const CITY_WHERE4: Record<Where4, string> = {
+  shelf: "レシピ屋で買える行き先",
+  story: "買った行き先（お話のとちゅう）",
+  done: "行ける都市",
+  chapter: "お話の中で行けるようになる都市",
+  wait: "お話が進むとレシピ屋に並ぶ行き先",
+  later: "レシピ屋に並ぶ行き先",
+};
+export const RECIPE_WHERE4: Record<Where4, string> = {
+  shelf: "レシピ屋で買えるレシピ",
+  story: "買ったレシピ（お話のとちゅう）",
+  done: "作れるレシピ",
+  chapter: "お話の中で受け取るレシピ",
+  wait: "お話が進むとレシピ屋に並ぶレシピ",
+  later: "レシピ屋に並ぶレシピ",
+};
+/** 名所の字（建つ・布を外すまで撮れない。`later` は、建っていてレベルだけ足りないもの） */
+export const MARK_WHERE4: Record<MarkWhere4, string> = {
+  shot: "撮った名所",
+  ready: "撮れる名所",
+  veil: "布を外すと撮れる名所",
+  build: "島に建つと撮れる名所",
+  later: "撮れるようになる名所",
+};
+
+/** 同じものの短い字（梯子の行の名前の下） */
+const CITY_SHORT4: Record<Where4, string> = { ...DISH_WHERE_SHORT4, story: "お話のとちゅう", done: "行ける", chapter: "お話で行ける" };
+const RECIPE_SHORT4: Record<Where4, string> = { ...DISH_WHERE_SHORT4, story: "お話のとちゅう", done: "作れる" };
+const MARK_SHORT4: Record<MarkWhere4, string> = { shot: "撮った", ready: "撮れる", veil: "布を外すと撮れる", build: "島に建つと撮れる", later: "" };
+
+/**
+ * 梯子の行の、名前の下に添える短い字（どこで手に入るか・いま使えるか）。
+ * @param g 増えるもの
+ * @return 字（添えることが無ければ空）
+ */
+export function gainShort4(g: HobbyGain4): string {
+  switch (g.kind) {
+    case "dish":
+      return DISH_WHERE_SHORT4[g.where] ?? "";
+    case "city":
+      return g.where ? (CITY_SHORT4[g.where] ?? "") : "";
+    case "recipe":
+      return g.travel ? `旅歩きのレベル${g.travel}で並ぶ` : g.where ? (RECIPE_SHORT4[g.where] ?? "") : "";
+    case "landmark":
+      return g.where ? (MARK_SHORT4[g.where] ?? "") : "";
+    default:
+      return "";
+  }
+}
+
+/**
+ * もう手にあるか。レシピ屋で買うもの・名所は在りかで決まり、ほか（乗り物・星・腕前など）はレベルが届けば手に入る。
+ * @param g 増えるもの（レベルの届いた段のもの）
+ * @return 手にあれば true
+ */
+export const gainGot4 = (g: HobbyGain4): boolean =>
+  g.kind === "landmark" ? !g.where || g.where === "shot" || g.where === "ready" : g.kind === "city" || g.kind === "recipe" || g.kind === "dish" ? !g.where || g.where === "done" : true;
 
 /** 梯子の1段 */
 export type HobbyStep4 = { level: number; gains: HobbyGain4[] };
@@ -209,11 +275,11 @@ export function gainLook4(h: Hobby4, g: HobbyGain4): GainLook4 {
   const icon = iconSrc4(h);
   switch (g.kind) {
     case "city":
-      return { art: foodPic4(g.food) ?? icon, label: g.name, what: "行ける都市" };
+      return { art: foodPic4(g.food) ?? icon, label: g.name, what: (g.where && CITY_WHERE4[g.where]) || "レシピ屋に並ぶ行き先" };
     case "ride":
       return { art: (RIDE_ART[g.id] ? gameSize(RIDE_ART[g.id])?.src : null) ?? iconSrc4("travel"), label: g.name, what: "乗れる乗り物" };
     case "recipe":
-      return { art: dishPic4(g.id) ?? icon, label: recipeBySlug(g.id)?.name ?? "新しいレシピ", what: "作れるレシピ" };
+      return { art: dishPic4(g.id) ?? icon, label: recipeBySlug(g.id)?.name ?? "新しいレシピ", what: g.travel ? `旅歩きのレベル${g.travel}で並ぶレシピ` : (g.where && RECIPE_WHERE4[g.where]) || "レシピ屋に並ぶレシピ" };
     case "star":
       if (!(g.n > 0)) break;
       return { art: null, label: `星${g.n}まで`, what: STAR_WHAT[h] ?? "星", stars: g.n };
@@ -221,8 +287,10 @@ export function gainLook4(h: Hobby4, g: HobbyGain4): GainLook4 {
       return g.name
         ? { art: g.photo ?? icon, photo: !!g.photo, label: g.name, what: DISH_WHERE4[g.where] ?? DISH_WHERE4.shelf }
         : { art: icon, shade: true, label: "？？？", what: DISH_WHERE4[g.where] ?? DISH_WHERE4.later };
-    case "landmark":
-      return g.name ? { art: g.photo ?? icon, photo: !!g.photo, label: g.name, what: "撮れる名所" } : { art: icon, shade: true, label: "？？？", what: "撮れる名所" };
+    case "landmark": {
+      const what = (g.where && MARK_WHERE4[g.where]) || "撮れる名所";
+      return g.name ? { art: g.photo ?? icon, photo: !!g.photo, label: g.name, what } : { art: icon, shade: true, label: "？？？", what };
+    }
     case "pets":
       return { art: icon, label: `${g.n}匹`, what: "いっしょに暮らせる子" };
     case "skill":
@@ -247,6 +315,8 @@ export function hobbyGainRows4(raw: HobbyRow4 | undefined, from: number): { art:
   for (const st of row.ladder) {
     if (st.level <= from || st.level > row.level) continue;
     for (const g of st.gains) {
+      /* レベルが届いてもまだ並ばないものは、増えたと言わない */
+      if ((g.kind === "city" || g.kind === "recipe" || g.kind === "dish") && g.where === "wait") continue;
       const look = gainLook4(row.id, g);
       out.push({ art: look.art ?? iconSrc4(row.id), label: look.stars ? `${look.what} ${look.label}` : `${look.what}　${look.label}` });
     }

@@ -97,6 +97,7 @@
 .hb5-step-st { display: flex; justify-content: center; }
 .hb5-step-st .u4-done { font-size: 13px; }
 .hb5-next { padding: 4px 12px; border-radius: 999px; background: var(--u4-main); color: #fff; font-size: 14px; font-weight: 900; }
+.hb5-opened { color: var(--u4-main); font-size: 14px; font-weight: 900; }
 .hb5-later { color: var(--u4-ink); font-size: 13px; font-weight: 800; opacity: 0.7; }
 .hb5-chips { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0; padding: 0; list-style: none; }
 .hb5-chips.is-none { color: var(--u4-ink); opacity: 0.4; font-weight: 800; }

@@ -40,7 +40,8 @@ export const WHY4: Record<string, string> = {
   "queue-full": "いまはこれ以上入れられません。仕上がってから、また入れてね。",
   "no-done": "仕上がった動画は、まだありません。",
   started: "作り始めたものは、もどせません。",
-  "listing-limit": "いまは売りに出せる数がいっぱいです。",
+  "listing-limit": "いまは売りに出せる数がいっぱいです。売れるか取り下げると、また出せます。",
+  "claim-first": "先に「出している物」で、売れた分と売れ残りを受け取ってください。",
 };
 export const why4 = (why: string) => WHY4[why] ?? "うまくいきませんでした。もう一度押してください。";
 

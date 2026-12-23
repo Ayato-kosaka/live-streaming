@@ -19,6 +19,8 @@
  *   返さない。Ver.4 がまだ写していない書類は `wear4: null`（アラートはいまの料理を描く）
  * - AL-5 写しは本人のくらしの書類だけを読み、図鑑に載っていない品・迎えていない子は写さない（送られた値を使わない）
  *
+ * - AL-6 札への写しがしくじっても、着せ替えの答えは通る（書類には残っている）。同じ操作の番号を送り直すと、札が追いつく
+ *
  * 本物の `lib/wardrobe.js`・`lib/islandCharacter.js`・`lib/game/v4/*.js` を、偽の Firestore（`game_harness.mjs`）で回す。
  * 本番にも資格情報にも触らない。足（確かめ）の名前の頭は AL。
  *
@@ -217,6 +219,37 @@ add("AL-5 写し（`syncCard4`）は本人のくらしの書類だけを読み�
   return true;
 });
 
+add("AL-6 札への写しがしくじっても、着せ替えの答えは 200 で通り、くらしに残る（写せなかったことは答えに出さない）。同じ操作の番号を送り直すと札が追いつき、くらしは動かない", async (env) => {
+  const {call, life} = await live(env);
+  const pet = env.cat.PETS4[0];
+  /* キャラクターの書類に触る取引だけが落ちる置き場にする（混み合い・置き場の一時の不調の形） */
+  const doc = env.f.db.doc;
+  let down = true;
+  env.f.db.doc = (p) => {
+    if (down && p === CHAR_A) throw new Error("ABORTED: selftest");
+    return doc.call(env.f.db, p);
+  };
+  const body = wear("r:gear", pet);
+  const r = await call("POST", "/game/v4/act", "Bearer a", body)
+    .catch((e) => ({status: 500, body: {why: String(e?.message ?? e)}}));
+  need(r.status === 200 && r.body.ok, `写しのしくじりで着せ替えが断られた（${r.status} ${r.body?.why}）`);
+  need(!/cardFailed|ABORTED/.test(JSON.stringify(r.body)), "写しのしくじりの中身を答えに出した");
+  need(life(UID.a).wear?.item === "r:gear", "着せ替えがくらしに残っていない");
+  need(!env.f.docs.get(CHAR_A).v.wearing.item, "落ちたはずの写しが書かれた（見本が効いていない）");
+  /* 送り直し: 書類はもう同じ番号を知っているので書かない。札だけが追いつく */
+  down = false;
+  const before = JSON.stringify(life(UID.a));
+  const r2 = await call("POST", "/game/v4/act", "Bearer a", body);
+  need(r2.status === 200 && r2.body.ok, `送り直しが通らない（${r2.status} ${r2.body?.why}）`);
+  need(env.f.docs.get(CHAR_A).v.wearing.item?.key === "r:gear", "送り直しても札が追いつかない");
+  need(JSON.stringify(life(UID.a)) === before, "送り直しでくらしが動いた");
+  /* もう1度送っても、差が無いので札に書かない */
+  const n = charWrites(env.f);
+  await call("POST", "/game/v4/act", "Bearer a", body);
+  need(charWrites(env.f) === n, "差が無いのに札へ書いた");
+  return true;
+});
+
 /* ================================================================ 対照 */
 
 const B = (rel, from, to) => ({[rel]: [[from, to]]});
@@ -229,7 +262,7 @@ const breaks = {
     red: ["AL-2"]},
   "al-nopath": {why: "書類の道を返さない（持つ人の札に写らない）",
     patches: B("wardrobe", "return id ? islandCharacter_1.CHARACTERS.doc(id).path : null;", "return null;"),
-    red: ["AL-2", "AL-3", "AL-5"]},
+    red: ["AL-2", "AL-3", "AL-5", "AL-6"]},
   "al-dish": {why: "Ver.4 の写しで、いまの版の料理（wearing.dish）を消す",
     patches: B("game/v4/alert4", "\"wearing.pet\": card.pet, updatedAt", "\"wearing.pet\": card.pet, \"wearing.dish\": null, updatedAt"),
     red: ["AL-3"]},
@@ -242,6 +275,12 @@ const breaks = {
   "al-dex": {why: "図鑑に載っていない品も写す",
     patches: B("game/v4/alert4", "canWear4)(s, w.item)", "holdArt4)(w.item) !== null"),
     red: ["AL-5"]},
+  "al-throw": {why: "写しのしくじりを、着せ替えの失敗として返す（前の形）",
+    patches: B("game/v4/serve", "cardFailed = e instanceof Error ? e.message : \"?\";", "throw e;"),
+    red: ["AL-6"]},
+  "al-again": {why: "送り直しでは札に写さない（前の形。写しがしくじると、次に着せ替えるまで古いまま）",
+    patches: B("game/v4/serve", "if (r.ok && ((_b = job.act)", "if (r.ok && r.wrote && ((_b = job.act)"),
+    red: ["AL-6"]},
   "al-pet": {why: "迎えていない子も写す",
     patches: B("game/v4/bookview", "((_b = s.pets) !== null && _b !== void 0 ? _b : []).includes(id)", "true"),
     red: ["AL-5"]},

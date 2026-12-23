@@ -23,6 +23,7 @@
  * 渡し、ここは書き換えるだけ。数は K（`k.gen.ts`）からだけ読む。
  */
 
+import {CHAPTER_ITEMS4} from "./content4";
 import {K} from "./k.gen";
 import {HOBBIES4, type Hobby4, type Life4} from "./shape";
 
@@ -450,6 +451,19 @@ function keptPet(s: Life4, ev: string): boolean {
 }
 
 /**
+ * 「レシピ屋でレシピを買う」を、もう済んだとみるか。はじめの配りものと章が渡すレシピのほかに、レシピ屋に並ぶレシピを
+ * もう持っている人（買った記録の無い古い書類）に、もう1つ買うことを求めない。材料の街へまだ行けないレシピは
+ * 並ばないので（V-C03-7）、棚が空のまま、買う手順から進めなくなる（2026-12-22 の点検）。
+ * @param {Life4} s 書類
+ * @param {string} ev 行動
+ * @return {boolean} 済んだとみるなら true
+ */
+function keptRecipe(s: Life4, ev: string): boolean {
+  return ev === "buyRecipe" && (s.recipes ?? []).some((id) =>
+    id !== K["K-66"].recipe && !CHAPTER_ITEMS4.recipe[id]);
+}
+
+/**
  * 手順の進み（画面の「1/3」と、済んだかの判定に使う）。
  * @param {Life4} s 書類
  * @param {IntroStep} step 手順
@@ -461,7 +475,8 @@ export function stepProgress(
 ): {n: number; need: number} {
   const c = condOf(step.ev);
   if (c.kind === "once") {
-    return {n: keptPet(s, c.ev) ? 1 : Math.min(1, seenOf(s, c.ev)), need: 1};
+    const kept = keptPet(s, c.ev) || keptRecipe(s, c.ev);
+    return {n: kept ? 1 : Math.min(1, seenOf(s, c.ev)), need: 1};
   }
   return {n: Math.min(c.n, seenOf(s, PLAY_EV[c.hobby])), need: c.n};
 }

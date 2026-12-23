@@ -45,7 +45,9 @@ export type StepNow = {
   progress?: { n: number; need: number };
   choices?: readonly string[];
   /** 品をそろえる手順の、要る食材ごとの数（`api4.ts` の `StoryStep4.needs`） */
-  needs?: readonly { food: string; n: number; have: number; at: readonly string[]; city?: string }[];
+  needs?: readonly { food: string; n: number; have: number; at: readonly string[]; city?: string; level?: number; trip?: string }[];
+  /** 買った中身の物語の、終えるまでに残っている手順の数（`api4.ts` の `StoryStep4.left`） */
+  left?: number;
 };
 
 /** 物語の欄 */
