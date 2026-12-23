@@ -177,7 +177,11 @@
 .pt5-cand-art > img { max-width: 100%; height: 104px; object-fit: contain; }
 .pt5-cand b { font-size: 17px; font-weight: 900; }
 .pt5-cand small { font-size: 13px; font-weight: 700; }
+/* 迎えて、まだ家に来ていない子（「家族」の印は、家に来てから） */
+.pt5-soon { margin-top: 4px; padding: 0 10px; border-radius: 999px; background: #fff; color: var(--u4-main); font-size: 13px; font-weight: 900; line-height: 26px; box-shadow: inset 0 0 0 2px var(--u4-ground-2); }
+.pt5-met { animation: pt5-hop 0.6s ease-out 0.12s; }
+.pl4-bought + .pt5-shop { margin-top: 14px; }
 /* 絵の上に重ねない（帽子や耳が隠れた） */
 .pt5-cand .u4-done { margin-top: 4px; min-height: 26px; font-size: 13px; }
 .pt5-cand:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .pt5-art.is-happy, .pt5-cheer { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pt5-art.is-happy, .pt5-met, .pt5-cheer { animation: none; } }

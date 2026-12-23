@@ -706,7 +706,7 @@ export function veilAim(v: VeilLead, here: Pick<Here, "district" | "points" | "n
  * 口の旅歩きの欄のうち、ここが読む所（`api4.ts` の `Travel4` の `cities` と `trips`。`open` は持っていて、旅歩きのレベルも届いて
  * いる街。`trips` は待っている荷物）
  */
-export type TravelNow = { cities: readonly { id: string; open: boolean }[]; trips?: readonly { ready: boolean; endsAt: number }[] | null };
+export type TravelNow = { cities: readonly { id: string; open: boolean }[]; trips?: readonly { ready: boolean; endsAt: number }[] | null; slots?: number };
 
 /**
  * **待っている旅の荷物のうち、いちばん早く届く時刻**（1つでも届いている・待っている荷物が無いなら null）。荷物の受け取りの手順で、
@@ -874,6 +874,10 @@ export type LackView = Omit<SellIn4, "cook"> & {
   shelf?: { cook: readonly { price: number }[]; travel: readonly { price: number }[] } | null;
   travel?: TravelNow | null;
   pet?: { price: number | null } | null;
+  stamina?: { v: number } | null;
+  /** 1回に使うスタミナ（店で食べる・名所を撮る） */
+  gourmet?: { cost?: number; play?: unknown } | null;
+  photo?: { cost?: number; play?: unknown } | null;
 };
 
 /** 棚のいちばん安い値（空なら 0。売り切れは帯の手順のまま） */
@@ -885,9 +889,10 @@ const cheap = (rows: readonly { price: number }[] | null | undefined) => (rows?.
  * @param v 口の欄
  * @param now いま（荷物の届く時刻・料理のできる時刻と比べる）
  * @param seen 口の欄を受け取った時刻
+ * @param done 終えた章（第6話の「もう1つの趣味」がどちらかを決める）
  * @return 先にする手順と、足りないもの
  */
-function lackOf(st: StepNow, v: LackView, now: number, seen: number): { step: string; chapter?: string; why: string } | null {
+function lackOf(st: StepNow, v: LackView, now: number, seen: number, done: readonly string[]): { step: string; chapter?: string; why: string } | null {
   /** コインが足りなければ、売店で売る（「買う」と書かない。売店の「買う」の札と取り違える） */
   const coin = (price: number | null | undefined, what: string) => {
     const n = (price ?? 0) - (v.coins ?? Infinity);
@@ -899,7 +904,30 @@ function lackOf(st: StepNow, v: LackView, now: number, seen: number): { step: st
     const dine = !!v.hobbies?.find((h) => h.id === "gourmet")?.open;
     return { ...(dine ? { step: "k77:lack:dine" } : { step: "k77:media1", chapter: "c5p" }), why: `${what}素材が、手もとにありません` };
   };
+  /** 食べる・撮る分のスタミナが足りなければ、先に休む */
+  const tired = (which: "gourmet" | "photo") => {
+    const n = v.stamina && !v[which]?.play ? (v[which]?.cost ?? 0) - v.stamina.v : 0;
+    return n > 0 ? { step: "k77:lack:rest", why: `スタミナがあと${n}で、${which === "gourmet" ? "食べられます" : "撮れます"}` } : null;
+  };
+  /** 旅の枠がふさがっていれば: 届いた荷物を受け取るか、届くまで島で拾う（乗り場へ行っても「出発」が無い） */
+  const away = () => {
+    const trips = v.travel?.trips ?? [];
+    if (!v.travel?.slots || trips.length < v.travel.slots) return null;
+    const left = waitLeft(tripBack(v.travel, now), now);
+    return left ? { step: "k77:lack:wait", why: `荷物が届くまで、${left}` } : { step: "k77:lack:trip", why: "" };
+  };
   switch (st.step) {
+    case "k77:lack:dine":
+      return tired("gourmet");
+    case "k77:media1":
+      return tired(st.chapter === "c5p" ? "photo" : "gourmet");
+    case "k77:media2":
+      return done.includes("c5g") ? tired("photo") : done.includes("c5p") ? tired("gourmet") : null;
+    case "play:photo":
+      return tired("photo");
+    case "k77:dispatch":
+    case "k77:dispatch2":
+      return away();
     case "k77:eat":
       return v.bag && !v.bag.items.some((x) => x.tab === "dish" && x.n > 0) ? { step: "k77:cook", why: "食べる料理が、手もとにありません" } : null;
     case "k77:enqueue":
@@ -937,7 +965,7 @@ function lackOf(st: StepNow, v: LackView, now: number, seen: number): { step: st
     case "k77:buyRecipe":
       return coin(cheap(v.shelf?.cook), "レシピ");
     case "k77:trip2city":
-      return v.travel && v.travel.cities.filter((c) => c.open).length < 2 ? coin(cheap(v.shelf?.travel), "次の行き先") : null;
+      return v.travel && v.travel.cities.filter((c) => c.open).length < 2 ? coin(cheap(v.shelf?.travel), "次の行き先") : away();
     case "k77:adoptPet":
       return coin(v.pet?.price, "ペット");
     default:
@@ -963,7 +991,7 @@ export function withLack<S extends StoryNow>(story: S | null | undefined, v: Lac
   let why = "";
   /* 先にすることにも物が要ることがある（コインが無い → 売る → 売れるものが無い → 拾う） */
   for (let i = 0; i < 3; i++) {
-    const next = lackOf(st, v, now, seen);
+    const next = lackOf(st, v, now, seen, story.done);
     if (!next) break;
     why ||= next.why;
     st = { chapter: next.chapter ?? st0.chapter, step: next.step, until: null };

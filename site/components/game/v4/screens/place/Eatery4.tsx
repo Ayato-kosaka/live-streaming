@@ -33,7 +33,7 @@ import { Meter4, Stars4 } from "../../ui/state";
 import { eateryArt4, placeArt4 } from "../table4";
 import { boughtOf } from "../../story/bought";
 import { writeFollow } from "../../story/follow";
-import { Bought4, PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
+import { Bought4, PlaceScreen4, Tired4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { Badge4, Mark4 } from "./Marks4";
 import { clock4, eateryOf, type Ask4, type Dined4, type Dish4, type OwnDish4 } from "./fields4";
 import "./eatery4.css";
@@ -61,7 +61,7 @@ function eateryArt(street: string | null): string | null {
 
 type Pick = { street: string; seat: number; dish: string };
 
-export default function Eatery4({ view, street, busy, send: post, api, notice, onBack, onRoute }: PlaceProps4 & { street: string | null }) {
+export default function Eatery4({ view, street, busy, send: post, api, notice, onBack, onRoute, onEat }: PlaceProps4 & { street: string | null }) {
   const g = eateryOf(view);
   const [pick, setPick] = useState<Pick | null>(null);
   const [picked, setPicked] = useState<number[]>([]);
@@ -176,16 +176,15 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
   /* ---------------------------------------------------------------- 通り（席と料理の写真） */
   if (phase === "street") {
     const dishes = g.dishes ?? null;
-    const stamina = !g.canPay ? `スタミナが足りません${view.stamina.nextAt ? `（次の1つは ${clock4(view.stamina.nextAt)}）` : ""}` : null;
     const soon = streets.flatMap((st) => st.seats.flatMap((x) => (x.backAt ? [x.backAt] : []))).reduce((a, b) => Math.min(a, b), Infinity);
     const none = soon === Infinity ? "いま食べられる料理が、まだありません。" : `どの店も準備中です。${clock4(soon)}に空きます。`;
     const sel = chosen ? streets.find((s) => s.id === chosen.street) : null;
     const selDish = sel?.seats.find((x) => x.seat === chosen?.seat)?.dish ?? null;
-    const line: ReactNode = stamina ?? (!chosen ? none : selDish && sel ? (
+    const line: ReactNode = !chosen ? none : selDish && sel ? (
       <>
         <span className="kc4-nowrap">{selDish.name}</span> <small className="kc4-nowrap ea4-at">{sel.name}</small>
       </>
-    ) : null);
+    ) : null;
     /* 買って、まだ受け取っていない料理（レシピ屋の「準備中」と同じ行。ここで食べられると思って来た人に、次にすることを返す） */
     const waiting = boughtOf(view.story, "dish", now4()).flatMap((b) => {
       const d = view.shelf?.gourmetBought?.find((x) => x.id === b.id);
@@ -301,10 +300,12 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
           );
         })}
       </>,
-      <>
+      !g.canPay ? (
+        <Tired4 view={view} cost={g.cost ?? 0} onRoute={onRoute} onEat={onEat} />
+      ) : <>
         {line ? <p className="pl4-foot-line">{line}</p> : null}
         {chosen ? (
-          <button type="button" className="u4-btn" disabled={busy || !g.canPay} onClick={() => void enter()}>
+          <button type="button" className="u4-btn" disabled={busy} onClick={() => void enter()}>
             この店に入る
           </button>
         ) : null}
