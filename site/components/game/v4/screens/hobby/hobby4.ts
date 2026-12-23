@@ -8,6 +8,7 @@
  */
 
 import { recipeBySlug } from "@/content/recipes";
+import type { WhereView4 } from "../../story/whereNext";
 import { gameSize, picSrc } from "../../../art";
 import type { Hobby4, View4 } from "../../api4";
 import { dishPic4, foodPic4, mediaPic4 } from "../../pics";
@@ -200,6 +201,8 @@ export type HobbyView4 = Omit<View4, "hobbies"> & {
   book?: BookView4;
   coop?: { rows?: CoopRow4[] };
   pet?: PetView4;
+  /** 持っている料理（どの店で食べられるか。`story/whereNext.ts` が読む） */
+  gourmet?: WhereView4["gourmet"];
 };
 
 /* ================================================================ 部と趣味（VU-22） */

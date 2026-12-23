@@ -314,7 +314,7 @@ function envOf(patches) {
     case "s-diner": {
       /* 料理通りを旧市街の市場の通りの飲食店街（スコピエの通り）に戻す（決定の記録 0094 の前の置き場） */
       const old = env.EATS4.find((e) => e.district === "oldtown");
-      env.PLACES4.diner = {...env.PLACES4.diner, district: "oldtown", at: [old.area.x, old.area.y], back: clone(old.shops[0])};
+      env.PLACES4.diner = {...env.PLACES4.diner, district: "oldtown", at: clone(old.doors[0].at), back: clone(old.shops[0])};
       break;
     }
     default: break;
@@ -486,7 +486,7 @@ add("S-2 置き場の要件（表2-2・VU-57 の改め）: 遊び始め→乗り
       need(Math.abs(P[id].at[1] - DM.MARKET_Y4) <= 60 && env.districtAt(P[id].at) === "oldtown", `${id} が旧市街の市場の通りに無い（${P[id].at}）`);
     }
     need(Object.values(P).filter((p) => p.building === "seedShed").length === 1 && D.seedShed, "編集所が1か所でない");
-    const eats = env.EATS4.find((e) => same([e.area.x, e.area.y], P.diner.at));
+    const eats = env.EATS4.find((e) => e.doors.some((d) => same(d.at, P.diner.at)));
     need(eats && eats.shops.length >= 2 && eats.shops.length <= 3, "料理通りが飲食店街でないか、店が2〜3でない");
     need(eats.shops.some((s) => same(s, P.diner.back)), "料理通りの奥の店が、店の置き場に無い");
   }));
@@ -738,8 +738,8 @@ add("S-7 新市街の施設と売店の絵（目録に届いた絵を、描き�
 
 add("S-8 料理通りの飲食店街に、章が渡す料理の出る通りが在る（決定の記録 0094）: 料理通りへ歩かせる章（go:diner）がそれより前に渡す料理（reward:dish。第5話のスフラキ）は、口の表でその料理が入る飲食店街（STREETS4）が、料理通りの飲食店街と同じ",
   wrap((env) => {
-    const eats = env.EATS4.find((e) => same([e.area.x, e.area.y], env.PLACES4.diner.at));
-    need(eats, `料理通り (${env.PLACES4.diner.at}) が飲食店街の面でない`);
+    const eats = env.EATS4.find((e) => e.doors.some((d) => same(d.at, env.PLACES4.diner.at)));
+    need(eats, `料理通り (${env.PLACES4.diner.at}) が飲食店街の店の扉の前でない`);
     let seen = 0;
     for (const ch of STORY) {
       const at = ch.steps.indexOf("go:diner");
