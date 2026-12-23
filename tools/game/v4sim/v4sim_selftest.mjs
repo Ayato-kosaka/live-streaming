@@ -43,12 +43,12 @@ const problems = [];
 const noCount = [];
 const say = (ok, msg) => console.log(`${ok ? "ok  " : "NG  "} ${msg}`);
 
-// 0. ゲームから焼いた2枚の表が、いまのゲームと同じ
-for (const [tool, what] of [["walk", "歩く秒の表（walk.gen.mjs）が島の道・置き場・食材"], ["list", "中身の表（list.gen.mjs）がゲームの都市・料理・お店の料理・名所"]]) {
-  const r = spawnSync(process.execPath, [join(HERE, `${tool}.mjs`)], { encoding: "utf8" });
+// 0. ゲームから焼いた2枚の表が、いまのゲームと同じ（道具の名前は略さずに書く。`python/watch_census_selftest.py` が字で繋がりを数える）
+for (const [tool, what] of [["walk.mjs", "歩く秒の表（walk.gen.mjs）が島の道・置き場・食材"], ["list.mjs", "中身の表（list.gen.mjs）がゲームの都市・料理・お店の料理・名所"]]) {
+  const r = spawnSync(process.execPath, [join(HERE, tool)], { encoding: "utf8" });
   const ok = r.status === 0;
   say(ok, `試算の${what}と${ok ? "同じ" : `違う・読めない: ${(r.stdout + r.stderr).trim().split("\n").pop()}`}`);
-  if (!ok) problems.push(`${tool}.gen.mjs が古い（node tools/game/v4sim/${tool}.mjs --write）`);
+  if (!ok) problems.push(`${tool} の焼いた表が古い（node tools/game/v4sim/${tool} --write）`);
 }
 // 1. 同じ種なら同じ結果
 const base = evaluate(cloneK());
