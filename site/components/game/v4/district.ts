@@ -317,7 +317,7 @@ const placeList: Omit<Place4, "district">[] = [
   { id: "kitchen", name: "宿の台所", at: KITCHEN_AT, building: "kitchen", npc: { chef: CHEF_AT } },
   { id: "store", name: "売店", at: I.store!.stand, building: "store" },
   { id: "market", name: "市場", at: I.market.stand, building: "market" },
-  { id: "diner", name: "料理通り", at: [EATS_STORY.area.x, EATS_STORY.area.y], back: EATS_STORY.shops[0] },
+  { id: "diner", name: "料理通り", at: EATS_STORY.doors[0].at, back: EATS_STORY.shops[0] },
   { id: "tower", name: "展望の塔", at: DECK4, building: "tower" },
   { id: "recipe", name: "レシピ屋", at: I.recipe.stand, building: "recipe", npc: { fred: FRED_AT } },
   { id: "edit", name: "ショート編集所", at: I.seedShed!.stand, building: "seedShed" },
