@@ -85,48 +85,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  shots:
+  fonts:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 1
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - name: 書き出す（直した後 → 直す前）
+      - name: 書き出して測る
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
         run: |
           set -euo pipefail
           (cd site && npm ci --no-audit --no-fund)
           (cd tools/sprites && npm ci --no-audit --no-fund)
-          (cd site && NEXT_DIST_DIR=.next-after npx next build > /tmp/b1.log 2>&1) || { tail -40 /tmp/b1.log; exit 1; }
-          git fetch -q --depth=1 --no-tags origin 0695637dbb942566c8c53913b7de1ef29cc304b8
-          git checkout -q FETCH_HEAD -- site/components
-          rm -f site/components/wardrobe/useSelf.ts
-          (cd site && NEXT_DIST_DIR=.next-before npx next build > /tmp/b2.log 2>&1) || { tail -40 /tmp/b2.log; exit 1; }
-          git checkout -q HEAD -- site/components
-      - name: ブラウザを入れる
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
-        run: |
+          (cd site && NEXT_DIST_DIR=.next-4250 npx next build > /tmp/b1.log 2>&1) || { tail -40 /tmp/b1.log; exit 1; }
           sudo mkdir -p /opt/pw-browsers && sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
           node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium > /tmp/pw.log 2>&1
-      - name: 撮る
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
-        run: |
-          python3 -m http.server 4401 --bind 127.0.0.1 --directory site/.next-before > /dev/null 2>&1 &
-          python3 -m http.server 4402 --bind 127.0.0.1 --directory site/.next-after > /dev/null 2>&1 &
+          python3 -m http.server 4250 --directory site/.next-4250 > /dev/null 2>&1 &
           sleep 2
-          BEFORE=http://127.0.0.1:4401 AFTER=http://127.0.0.1:4402 OUT=/tmp/shots node tools/sprites/wear_shots.mjs
+          DIST=site/.next-4250 SPORT=4250 ONLY=/index.html,/updates.html OUT=/tmp/pub/w.json bash -c 'mkdir -p /tmp/pub; node tools/sprites/fontweigh.mjs'
       - name: 枝に置く
-        if: always()
         env:
           TOKEN: ${{ github.token }}
         run: |
-          cd /tmp/shots && git init -q -b media && git add -A
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "着せ替えの状態ごとの直す前と後"
-          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/review-media/wardrobe-own-figure
+          cd /tmp/pub && git init -q -b media && git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "書体の表の測り"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/review-media/wardrobe-own-figure-fonts
