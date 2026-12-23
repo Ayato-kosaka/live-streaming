@@ -335,7 +335,7 @@
   animation: u4-pop 0.18s ease-out;
 }
 .u4-notice > img { flex: none; width: 40px; height: 40px; object-fit: contain; }
-.u4-notice > span { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; text-wrap: pretty; }
+.u4-notice > span { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; text-wrap: pretty; white-space: pre-line; }
 .u4-notice b { color: var(--u4-main); }
 .u4-notice.is-done { background: var(--u4-done); color: var(--u4-done-ink); }
 .u4-notice.is-done b { color: var(--u4-done-ink); }

@@ -169,7 +169,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
           ) : null}
           {away.map(([f, c]) => (
             <span key={f} className="pl4-away">
-              <Phrases4 parts={[`${names.name(f)}は、`, `${c}に`, "行けるようになると", "採れるよ。", "市場でも買えるよ"]} />
+              <Phrases4 parts={[`${names.name(f)}は、`, "市場か、", `${c}に行けると`, "手に入るよ"]} />
             </span>
           ))}
           <span className="pl4-when">
@@ -242,7 +242,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
                 ))}
               </ul>
             ) : (
-              <p className="pl4-empty">{willCome(s) ? `いま買えるものは、ないよ。${s.more}` : "ぜんぶ買ったよ"}</p>
+              <p className="pl4-empty">{willCome(s) ? <Phrases4 parts={`いま買えるものは、ないよ。${s.more}`.split(/(?<=[、。や]|レベルが|新しい)/)} /> : "ぜんぶ買ったよ"}</p>
             )}
           </div>
           ))}

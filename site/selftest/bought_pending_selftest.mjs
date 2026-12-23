@@ -221,7 +221,7 @@ function check(m, text) {
   {
     const st = stripComments(text["Station4.tsx"]);
     ok("station", st.includes('<Bought4 rows={bought} label="行き先（準備中）" />') && st.includes('boughtOf(view.story, "trip", now)'), "乗り場に、準備中の行き先の行が無い");
-    ok("station", st.includes("const b = boughtOfCity(c.id);") && st.includes("は、${b.soon}。つぎは「${b.line}」"), "準備中の都市を押しても、次にすることを返さない");
+    ok("station", st.includes("const b = boughtOfCity(c.id);") && st.includes("は、${b.soon}\\nつぎは「${b.line}」"), "準備中の都市を押しても、次にすることを返さない");
   }
   return bad;
 }

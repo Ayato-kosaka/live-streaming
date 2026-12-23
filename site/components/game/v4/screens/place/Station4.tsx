@@ -203,7 +203,7 @@ export default function Station4({ view, busy, send, notice, onBack }: PlaceProp
                   notice({
                     text: b
                       ? b.line
-                        ? `${c.name}は、${b.soon}。つぎは「${b.line}」`
+                        ? `${c.name}は、${b.soon}\nつぎは「${b.line}」`
                         : `${c.name}は、${b.soon}`
                       : c.owned === false && c.lv <= tlv
                         ? "レシピ屋で行き先を買うと行けます"
