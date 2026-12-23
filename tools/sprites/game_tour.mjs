@@ -65,6 +65,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { coverLook } from "./cover_look.mjs";
+import { runDoubleTaps } from "./game_dbltap.mjs";
+import { flipTable, runFlips } from "./game_flip.mjs";
 import { fromRoot, loadPlaywright, repoRoot } from "./repo.mjs";
 import { offline, relayChars, relayTally, standInTally, RELAY_ORIGIN, STAND_INS } from "./route.mjs";
 
@@ -5414,7 +5416,7 @@ export function tourStalls(rows) {
 function cleanOut() {
   mkdirSync(OUT, { recursive: true });
   for (const f of readdirSync(OUT)) {
-    if (/\.(png|webm)$/.test(f) || ["index.json", "summary.md", "pr.md", "contact.html"].includes(f)) rmSync(join(OUT, f));
+    if (/\.(png|webm)$/.test(f) || ["index.json", "summary.md", "pr.md", "contact.html", "flip.json"].includes(f)) rmSync(join(OUT, f));
   }
   /* 出力は git に入れない（置き場ごと無視させる。リポジトリの .gitignore は触らない） */
   writeFileSync(join(OUT, ".gitignore"), "*\n");
@@ -5449,6 +5451,11 @@ export async function main() {
   const exe = process.env.CHROME || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
   const browser = await pw.chromium.launch({ ...(existsSync(exe) ? { executablePath: exe } : {}), args: ["--no-sandbox", "--enable-unsafe-swiftshader"] });
   const rows = [];
+  /* 切り替わりの全コマ（`game_flip.mjs`）。場面・動画を絞った回では回さない（`FLIP=1` で足せる・`FLIP=0` で外せる） */
+  const flips = [];
+  /* 施設の入口の2度押し（`game_dbltap.mjs`。同じ回で回す） */
+  const doors = [];
+  const flipOn = process.env.FLIP ? process.env.FLIP !== "0" : !process.env.SCENES && !process.env.VIDEOS;
   const t0 = Date.now();
   try {
     for (const dev of ONLY_DEVICES) {
@@ -5460,6 +5467,12 @@ export async function main() {
           await runVideo(browser, pw, G, dev, state, v, rows);
         }
       }
+    }
+    if (flipOn) {
+      console.log("── 切り替わりの全コマ");
+      flips.push(...(await runFlips(browser, { G, makeServer, states: STATES, origin: ORIGIN, out: OUT })));
+      console.log("── 施設の入口の2度押し");
+      doors.push(...(await runDoubleTaps(browser, { G, makeServer, states: STATES, origin: ORIGIN })));
     }
     meta.standIns = standInTally();
     meta.relay = relayTally();
@@ -5478,7 +5491,7 @@ export async function main() {
      */
     const outs = [
       ["index.json", () => writeFileSync(join(OUT, "index.json"), JSON.stringify(index, null, 1))],
-      ["summary.md", () => writeFileSync(join(OUT, "summary.md"), summarize(rows, meta))],
+      ["summary.md", () => writeFileSync(join(OUT, "summary.md"), summarize(rows, meta) + (flips.length ? flipTable(flips) : ""))],
       ["pr.md", () => writeFileSync(join(OUT, "pr.md"), prBody(rows, meta))],
       ["contact.png", () => (rows.some((r) => r.kind === "shot") ? contactSheet(browser, rows, meta) : null)],
     ];
@@ -5512,6 +5525,12 @@ export async function main() {
   const swapped = shots.filter((r) => r.scene.startsWith("cover") && !r.ok);
   for (const r of swapped) console.log(`game_tour: 表紙 ${r.device}（${r.scene}）: ${r.notes?.cover?.bad.join("／") || r.reason}`);
   if (swapped.length) process.exitCode = 1;
+  /* 切り替わりの途中で島が空になった・見られなかったら赤にする（1.5 秒待った1枚だけを見て、本番の真っ黒を通した。記録 #426） */
+  const blank = flips.filter((r) => r.why);
+  for (const r of blank) console.log(`game_tour: 切り替わり ${r.label}・${r.name}: ${r.why}`);
+  const slips = doors.filter((r) => r.why);
+  for (const r of slips) console.log(`game_tour: 入口の2度押し ${r.door}（${r.gap}）: ${r.why}`);
+  if (blank.length || slips.length) process.exitCode = 1;
 }
 
 /* 直に起こされたときだけ回す（`game_play.mjs` と自己テストは読むだけ） */
