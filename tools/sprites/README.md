@@ -33,8 +33,8 @@ pkill -f "next dev -p 3011"
 | --- | --- |
 | `page.mjs <パス> <出力> [幅] [高さ] [スクロール]` | 好きなページを1枚 |
 | `island.mjs` | 島の寄り・引きと fps |
-| `gameposter.mjs` | 遊ぶ島の**止まった1枚**（`site/public/game/poster/<島>-phone.webp` / `-wide.webp`）と控え（`site/components/game/cover.gen.ts`）を、描き手に描かせて焼き直す。最初の画面はこの絵と入口のリンクだけで、描き手はあとから届く（`components/game/GameIsland.tsx`）。島の定義・道・地面・絵を変えたときと、名所が新しく建ったときに回す（1分ほど。書き出しは要らない）。`node tools/sprites/gameposter.mjs`（焼いたものが新しいかだけ見るなら `--check`） |
-| `cover_look.mjs` | トップページの表紙の**最初の1枚と、描いたあと**を重ねて、島の違い・位置のずれ・名札のずれを数える部品。巡回（`game_tour.mjs` の `cover`）が使う |
+| `gameposter.mjs` | 遊ぶ島の**止まった1枚**（`site/public/game/poster/<島>-phone.webp` / `-wide.webp`）と控え（`site/components/game/cover.gen.ts`）を、描き手に描かせて焼き直す。最初の画面はこの絵と入口のリンクだけで、描き手はあとから届く（`components/game/GameIsland.tsx`）。島の定義・道・地面・絵を変えたときと、名所が新しく建ったときに回す。**描き手（`scene.ts`）の描き方だけを変えたとき（影の色・雪・縁の太さなど）は見張りが鳴らないので、忘れずに回す**（1分ほど。書き出しは要らない）。`node tools/sprites/gameposter.mjs`（焼いたものが新しいかだけ見るなら `--check`） |
+| `cover_look.mjs` | トップページの表紙の**最初の1枚と、描いたあと**を重ねて、島の違い・位置のずれ・名札のずれ・入れ替わりの途中の瞬きを数える部品。巡回（`game_tour.mjs` の `cover`）が使う |
 | `bandfit.mjs "<1行>" …` | 島の上の字の帯（`.play-band`）に、1行が**390 幅で何行で入るか**を本物の `game.css` と書体で描いて測る。判定は `site/selftest/tutorial_words_selftest.mjs`（案内は2行・知らせは3行まで）。字数では見ない（文節で折るので、入る字数は 16〜20字で揺れる） |
 | `gamecheck-contract.mjs` | 島のゲーム機能の作り直し（0053）の**包みのあいだの口**が切れていないか。`FAR_BOOT` が外の名前を読まない閉じた関数か（圧縮のあとも同じ答え）と、いまの島が起きて `__gameScene` の段・倍率・`data-view` の合わせ・時計の受け口・入口9つが答えるか。表1枚。`SPORT=<ポート> node tools/sprites/gamecheck-contract.mjs`（`--boot` で FAR_BOOT だけ）。各包みの検査は `gamecheck-<A〜D>.mjs` |
 | `gamecheck-owner.mjs` | 島のゲーム機能の**オーナーの言葉を1行ずつ**（「？」・建設の図鑑・物の前後・着せ替えの家・市場とおつかいの字・熟練・ジュエル・歩く段の全画面と送り・HUD の絵・降り立つ位置・おつかいの絵・ペット・畑・野菜・管理の面・NPC・ほかの人・例外とはみ出しと空の枠）。390×844 と 1280×800 で測り、通る／落ちる／未実装／一部の表（JSON と Markdown）を `OUT` に出す。並行の包みの印の名前は頭の `MARK` 1か所（`MARK_JSON` で差し替え）。`SPORT=<ポート> OUT=<置き場> node tools/sprites/gamecheck-owner.mjs` |

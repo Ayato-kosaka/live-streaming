@@ -10,13 +10,15 @@
  * - 2026-12-19: 全員を Ver.4 の島へ替えたのに、1枚だけ前の版の島のまま残った。前の見張りは絵の目録しか見ておらず、
  *   島が替わっても・物の置き場を動かしても緑だった
  *
- * ## 足（5本）
+ * ## 足（6本）
  *  1. print   焼いたときの指紋（島の定義の全部・地面の描き方・絵の目録・写っている絵の中身）が、いまのものと同じ
  *  2. files   1枚が2つとも在り、中身が控え（`cover.gen.ts` の `v`。絵の道に付く）と同じ
  *  3. layer   表紙に焼く島（`islands/cover.ts`）が、答えの無いときに描く島（`gate4.ts` の `COVER_LAYER`）と同じ版
  *  4. wire    表紙（`GameIsland.tsx`・`GameLive.tsx`）が島の定義を `cover.ts` からだけ引き、落ちたときの面も同じ絵の道を使う
  *  5. sign    章の島の面で、描画の前に解く並べ方（`farLayout.ts` の `bootMain`）が、章の名前の札の実測の箱で解いている
  *             （表のロゴの箱で解くと、描いたあとに島が縦へ 18px 動いた）
+ *  6. tap     隣の家に掛かった名札が、見えている札より広く、その家の押せる所を取らない（「あやとのこと」の札が、すぐ上の
+ *             家の下半分を取り、家を押したのに別の面が開いた）
  *
  * あわせて、巡回が「最初の1枚と描いたあとが違う」と言う判定（`cover_look.mjs` の `coverBad`）を、見本の数で確かめる。
  *
@@ -45,6 +47,25 @@ function bootCss(boot, d) {
   new Function("window", "document", `return ${boot}`)({}, doc)(far.farLayout, far.farCss, far.farIn(d), { posters: far.posterBoxes(d.poster), drop: ["say", "today"] });
   return st.textContent;
 }
+/** 名札の押せる面が、見えている札の外で、ほかの家に掛かっている所（幅ごと）。無ければ空 */
+function tapOver(css, d) {
+  const I = far.farIn(d);
+  const cut = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+  const out = [];
+  for (const [w, h] of [[320, 568], [360, 740], [390, 844], [430, 932], [768, 1024], [1280, 688], [1920, 1000]]) {
+    const o = far.farLayout(I, w, h);
+    const s = css(o, w, h, I, null);
+    const doors = [...s.matchAll(/\[data-door="([\w-]+)"\]\{(--hx[^}]*)\}/g)].map(([, id, body]) => {
+      const v = Object.fromEntries(body.split(";").map((x) => x.split(":")).map(([k, x]) => [k.slice(2), parseFloat(x)]));
+      const p = o.plates.find((x) => x.id === id);
+      const r = p.rect;
+      return { id, house: [v.hx, v.hy, v.hx + v.hw, v.hy + v.hh], plate: p.mute ? null : r, tap: p.mute ? null : [r[0] - v.hl, r[1] - v.ht, r[2] + v.hr, r[3] + v.hb] };
+    });
+    if (doors.length !== I.houses.length) out.push(`幅 ${w}: 入口が ${doors.length} しか読めない`);
+    for (const p of doors) if (p.tap) for (const q of doors) if (p !== q && cut(p.tap, q.house) - cut(p.plate, q.house) > 6) out.push(`幅 ${w}: ${p.id} の札が ${q.id} の家を取る`);
+  }
+  return out;
+}
 const text = (p) => readFileSync(join(SITE, "components", p), "utf8");
 const BASE = {
   def,
@@ -52,11 +73,12 @@ const BASE = {
   files,
   read: disk,
   boot: String(far.bootMain),
+  css: far.farCss,
   src: { island: text("game/GameIsland.tsx"), live: text("game/GameLive.tsx"), fallen: text("fresh/Fallen.tsx") },
 };
 
-function legs({ def: d, gen, files: fs, read, src, boot }) {
-  const out = { print: "", files: "", layer: "", wire: "", sign: "" };
+function legs({ def: d, gen, files: fs, read, src, boot, css }) {
+  const out = { print: "", files: "", layer: "", wire: "", sign: "", tap: "" };
   const now = coverPrint(d, fs, read);
   if (now !== gen.print) out.print = `焼いたとき ${gen.print || "なし"}・いま ${now}`;
   if (!fs.length) out.print ||= "写っている絵の一覧が空";
@@ -75,6 +97,7 @@ function legs({ def: d, gen, files: fs, read, src, boot }) {
   delete hud.say;
   delete hud.today;
   if (bootCss(boot, d) !== far.farCss(far.farLayout(I, W, H, hud), W, H, I, far.posterBoxes(d.poster))) out.sign = "章の名前の札の実測の箱で解いていない";
+  out.tap = tapOver(css, d).slice(0, 3).join("／");
   return out;
 }
 
@@ -96,6 +119,8 @@ const CONTROLS = {
   unwire: ["wire", { ...BASE, src: { ...BASE.src, island: BASE.src.island.replaceAll("coverIslandOf(", "gameIslandOf(") } }],
   /* 章の名前の札を測らず、表のロゴの箱で解く */
   nosign: ["sign", { ...BASE, boot: BASE.boot.replaceAll('".gi-sign"', '".none"') }],
+  /* 札が掛かった家の側へも、押せる面を広げる（2026-12-23 に見つけたこと） */
+  widetap: ["tap", { ...BASE, css: new Function(`return ${String(far.farCss).replace("want[1] = r[1]", "0")}`)() }],
 };
 const red = (r) => Object.entries(r).filter(([, v]) => v).map(([k]) => k);
 
@@ -109,7 +134,7 @@ if (only) {
 let bad = 0;
 for (const [k, v] of Object.entries(legs(BASE))) {
   if (v) bad++;
-  console.log(v ? `::error::表紙の最初の1枚（${k}）: ${v}。node tools/sprites/gameposter.mjs で焼き直す` : `  ok  ${k}`);
+  console.log(v ? `::error::表紙の最初の1枚（${k}）: ${v}${k === "print" || k === "files" ? "。node tools/sprites/gameposter.mjs で焼き直す" : ""}` : `  ok  ${k}`);
 }
 /* 読まない写し（md・xs）を足しただけでは鳴らない */
 const noisy = coverPrint(def, files, (p) => {
@@ -129,8 +154,8 @@ for (const [name, [leg, args]] of Object.entries(CONTROLS)) {
 }
 /* 巡回の表紙の段の判定 */
 {
-  const door = (o = {}) => ({ id: "map", href: "/map", plate: [100, 100, 160, 126], house: [105, 130, 155, 190], hit: "map", ...o });
-  const run = (lay, after = door()) => coverBad({ first: { doors: [door()] }, after: { doors: after ? [after] : [] }, lay: { diff: 0.02, dx: 0, dy: 0, ...lay } });
+  const door = (o = {}) => ({ id: "map", href: "/map", plate: [100, 100, 160, 126], house: [105, 130, 155, 190], hit: "map", houseHit: "map", ...o });
+  const run = (lay, after = door(), swap = { diff: 0.01, seen: 3 }) => coverBad({ swap, first: { doors: [door()] }, after: { doors: after ? [after] : [] }, lay: { diff: 0.02, dx: 0, dy: 0, ...lay } });
   const cases = [
     ["同じ島", run({}), 0],
     ["島が違う", run({ diff: 0.6 }), 1],
@@ -138,6 +163,8 @@ for (const [name, [leg, args]] of Object.entries(CONTROLS)) {
     ["名札が動く", run({}, door({ plate: [110, 100, 170, 126] })), 1],
     ["名札が家から離れている", run({}, door({ house: [105, 190, 155, 250] })), 1],
     ["名札を押してもほかの入口に当たる", run({}, door({ hit: "apps" })), 1],
+    ["家を押すと、隣の札の入口に当たる", run({}, door({ houseHit: "apps" })), 1],
+    ["入れ替わりの途中で島が透ける", run({}, door(), { diff: 0.56, seen: 3 }), 1],
     ["入口が消える", run({}, null), 1],
   ];
   for (const [name, got, n] of cases) {

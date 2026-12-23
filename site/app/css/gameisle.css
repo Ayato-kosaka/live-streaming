@@ -86,7 +86,6 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
 }
 .gi-poster img {
   position: absolute;
@@ -102,8 +101,9 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 @media (min-width: 431px) {
   .gi-poster img { width: var(--ww); height: var(--wh); transform: translate(var(--wl), var(--wt)); }
 }
-/* 描き手が描き終わったら、200ms で入れ替える（同じ解で、同じ所に同じ島が描かれている） */
-.gi-frame[data-live] .gi-poster { opacity: 0; visibility: hidden; }
+/* 描き手が描き終わったら入れ替える（同じ解で、同じ所に同じ島が描かれている）。1枚は、描いた島が下で出きるまで（下の 0.2s）
+   濃さ 1 のまま上に残し、出きってから消す。前は2枚を同時に薄くしていて、途中の0.2秒、後ろの海の青が島ぜんぶに透けて瞬いた */
+.gi-frame[data-live] .gi-poster { opacity: 0; visibility: hidden; transition: opacity 0s linear 0.2s, visibility 0s linear 0.2s; }
 
 /* 描き手の絵。描き終わるまでは見せない（途中の島が、止まった1枚の上に出ないように） */
 .gi-world { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity 0.2s ease; }

@@ -7,7 +7,8 @@
  *
  * 1. 描き手の束（`_next/static/chunks/`）を止めて開き、最初の1枚を撮る（遅い回線の人が見る画）
  * 2. 同じ端末で止めずに開き、描き手が描き終わったところ（`data-live`）を撮る
- * 3. 2枚を重ねて、島の枠の中の画素の差・ずれ・名札の動き・名札が家の上に在るか・押すと届く先を数える
+ * 3. 入れ替わりの 0.2秒を CDP で遅くして何こまか撮り、途中で島が透けない（後ろの海の青が出ない）ことも見る
+ * 4. 2枚を重ねて、島の枠の中の画素の差・ずれ・名札の動き・名札が家の上に在るか・押すと届く先を数える
  *
  * 住人・遊ぶ人・ほかの人は描いたあとにだけ居るので、差は 0 にならない。境は `LIMIT`（対照は版の違う島の2枚。2026-12-23 に測った）。
  */
@@ -16,6 +17,9 @@
 export const LIMIT = { diff: 0.12, shift: 1, plate: 2, gap: 24 };
 
 const FRAME = ".gi-frame";
+/** 入れ替わりの途中を撮るあいだの、動きの速さ（0.2秒 → 20秒）と、撮るこまの数の上限 */
+const SLOW = 0.01;
+const SWAP_SHOTS = 8;
 
 /** 島の枠の中を読む（名札の箱・家の箱・押したときに当たる入口） */
 const readDoors = (page) =>
@@ -32,8 +36,9 @@ const readDoors = (page) =>
         const p = a.querySelector(".gi-plate");
         const r = p.getBoundingClientRect();
         const shown = r.width > 0 && getComputedStyle(p).visibility !== "hidden" && getComputedStyle(p).display !== "none";
-        const top = shown ? document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) : null;
-        return { id: a.dataset.door, href: a.getAttribute("href"), plate: shown ? box(r) : null, house: [v("--hx"), v("--hy"), v("--hx") + v("--hw"), v("--hy") + v("--hh")], hit: top?.closest(".gi-door")?.dataset.door ?? null };
+        const at = (x, y) => document.elementFromPoint(x, y)?.closest(".gi-door")?.dataset.door ?? null;
+        const hr = a.getBoundingClientRect();
+        return { id: a.dataset.door, href: a.getAttribute("href"), plate: shown ? box(r) : null, house: [v("--hx"), v("--hy"), v("--hx") + v("--hw"), v("--hy") + v("--hh")], hit: shown ? at(r.x + r.width / 2, r.y + r.height / 2) : null, houseHit: at(hr.x + hr.width / 2, hr.y + hr.height / 2) };
       }),
     };
   }, FRAME);
@@ -95,11 +100,12 @@ export function overlay(page, a, b, frame, dpr) {
 
 /**
  * 測った数から、合わないところを1行ずつ出す（画面を知らない）。
- * @param {{first: object, after: object, lay: object}} m 最初の1枚・描いたあとの名札と、重ねた差
+ * @param {{first: object, after: object, lay: object, swap?: {diff: number, seen: number}}} m 最初の1枚・描いたあとの名札と、重ねた差。`swap` は入れ替わりの途中でいちばん違ったこま
  * @return {string[]} 合わないところ（無ければ空）
  */
-export function coverBad({ first, after, lay }) {
+export function coverBad({ first, after, lay, swap }) {
   const bad = [];
+  if (swap && swap.diff > LIMIT.diff) bad.push(`入れ替わりの途中で、島が透けて瞬く（違う升 ${(swap.diff * 100).toFixed(1)}%）`);
   if (lay.diff > LIMIT.diff) bad.push(`最初の1枚と描いたあとの島が違う（違う升 ${(lay.diff * 100).toFixed(1)}%。境 ${LIMIT.diff * 100}%）`);
   if (Math.abs(lay.dx) > LIMIT.shift || Math.abs(lay.dy) > LIMIT.shift) bad.push(`島の位置がずれる（${lay.dx}, ${lay.dy} px）`);
   for (const d of first.doors) {
@@ -119,6 +125,7 @@ export function coverBad({ first, after, lay }) {
       const gy = Math.max(0, y0 - b1, b0 - y1);
       if (Math.hypot(gx, gy) > LIMIT.gap) bad.push(`名札「${d.id}」が家から ${Math.hypot(gx, gy).toFixed(0)}px 離れている`);
     }
+    for (const [when, x] of [["最初の1枚", d], ["描いたあと", e]]) if (x.houseHit !== d.id) bad.push(`${when}で、入口「${d.id}」の家のまん中を押しても、その入口に当たらない（${x.houseHit ?? "ほかの物"}）`);
     if (!e.href) bad.push(`入口「${d.id}」の行き先が無い`);
   }
   return bad;
@@ -130,7 +137,7 @@ export function coverBad({ first, after, lay }) {
  * @param {() => Promise<import("playwright-core").BrowserContext>} o.open 口の代わりを付けた、まっさらな端末を開く
  * @param {string} o.url 表紙の道
  * @param {number} o.dpr 画の倍率
- * @param {(kind: "first" | "after", png: Buffer) => void} o.save 画を残す
+ * @param {(kind: "first" | "swap" | "after", png: Buffer) => void} o.save 画を残す
  * @return {Promise<object>} 測った数と、合わないところ（`bad`）
  */
 export async function coverLook({ open, url, dpr, save }) {
@@ -139,7 +146,13 @@ export async function coverLook({ open, url, dpr, save }) {
       const i = document.querySelector(".gi-poster img");
       return !!i?.complete && i.naturalWidth > 0;
     }, null, { timeout: 60_000 });
-    await page.evaluate(() => document.fonts.ready.then(() => true));
+    /* 絵は届いても、塗られるのは1こま遅れる（`decoding="async"`）。混んだ箱で、島の無い青い1枚を撮って「違う」と言った */
+    await page.evaluate(async () => {
+      await document.querySelector(".gi-poster img").decode();
+      await document.fonts.ready;
+      await Promise.all([...document.querySelectorAll(".gi-frame img")].filter((i) => i.currentSrc && i.loading !== "lazy").map((i) => i.decode().catch(() => {})));
+      for (let i = 0; i < 2; i++) await new Promise((ok) => requestAnimationFrame(ok));
+    });
     await page.waitForTimeout(400);
   };
   const c1 = await open();
@@ -155,14 +168,32 @@ export async function coverLook({ open, url, dpr, save }) {
   const c2 = await open();
   const p2 = await c2.newPage();
   await p2.goto(url, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await still(p2);
+  const cdp = await c2.newCDPSession(p2);
+  await cdp.send("Animation.enable");
+  await cdp.send("Animation.setPlaybackRate", { playbackRate: SLOW });
   /* 触らずに待つ（スマホは、表紙を見て12秒で描き手が起きる） */
   await p2.waitForSelector(`${FRAME}[data-live]`, { state: "attached", timeout: 150_000 });
+  /* 入れ替わりの途中のこま。`seen` は、描いた島が出きる前に撮れた数（0 なら、途中は見られていない） */
+  const swap = { diff: 0, seen: 0 };
+  let mid = null;
+  for (let i = 0; i < SWAP_SHOTS; i++) {
+    const world = () => p2.evaluate(() => Number(getComputedStyle(document.querySelector(".gi-world")).opacity));
+    const w0 = await world();
+    if (w0 >= 0.98) break;
+    const s = await p2.screenshot({ timeout: 60_000 });
+    const { diff } = await overlay(p2, a, s, first.frame, dpr);
+    if (w0 > 0.05) swap.seen++;
+    if (!mid || diff > swap.diff) [mid, swap.diff] = [s, diff];
+  }
+  if (mid) save("swap", mid);
+  await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
   await p2.waitForTimeout(2500);
   const after = await readDoors(p2);
   const b = await p2.screenshot({ timeout: 60_000 });
   save("after", b);
   const lay = await overlay(p2, a, b, first.frame, dpr);
   await c2.close();
-  const m = { first, after, lay };
+  const m = { first, after, lay, swap };
   return { ...m, bad: coverBad(m) };
 }

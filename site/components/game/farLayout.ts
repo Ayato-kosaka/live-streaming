@@ -527,7 +527,7 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
  * - 枠: `--fs`（札の字）・`--fh`（札の高さ）・`--fsc`（倍率）・`--fcx --fcy`（カメラ）・最初の1枚の置き場
  *   `--pl --pt --pw --ph`（スマホの1枚）と `--wl --wt --ww --wh`（431px からの1枚。`<picture>` と同じ切り替え）
  * - 入口1つ: 家の絵の箱 `--hx --hy --hw --hh`、札（家の箱からの相対）`--px --py --pw`、
- *   押せる面の広げ `--ht --hb --hl --hr`（縦 48px まで、ほかの札と家に重なる所は切る）、
+ *   押せる面の広げ `--ht --hb --hl --hr`（縦 48px まで、ほかの札と家に重なる所は切る。札そのものが掛かった家の側へは広げない）、
  *   引き出し線 `--lx --ly --ll --la`（lead が leadLine を越えた札だけ。2.2-6）
  */
 export function farCss(o: FarOut, W: number, H: number, inp: FarIn, post: { phone: PosterBox; wide: PosterBox } | null): string {
@@ -575,7 +575,11 @@ export function farCss(o: FarOut, W: number, H: number, inp: FarIn, post: { phon
       if (q2[0] >= want[2] || q2[2] <= want[0] || q2[1] >= want[3] || q2[3] <= want[1]) continue;
       var dx = Math.max(q2[0] - r[2], r[0] - q2[2]);
       var dy = Math.max(q2[1] - r[3], r[1] - q2[3]);
-      if (dy >= dx) {
+      if (dx < 0 && dy < 0) {
+        /* 札そのものが掛かっている家（家並みの詰まった所）。広げた分までその家の上へ出すと、家を押したのに隣の札の面が開くので、見えている札だけにする */
+        if (q2[1] < r[1]) want[1] = r[1];
+        if (q2[3] > r[3]) want[3] = r[3];
+      } else if (dy >= dx) {
         if (q2[3] <= r[1]) want[1] = Math.max(want[1], q2[3]);
         else if (q2[1] >= r[3]) want[3] = Math.min(want[3], q2[1]);
       } else if (q2[2] <= r[0]) want[0] = Math.max(want[0], q2[2]);

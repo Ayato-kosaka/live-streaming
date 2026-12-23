@@ -1563,7 +1563,7 @@ async function coverScene(t, path = "/index.html") {
   });
   const since = isle ? await builtSince(isle, was) : [];
   const bad = [...since.map((id) => `名所 ${id} が、最初の1枚を焼いたあとに建った（消えた）。node tools/sprites/gameposter.mjs で焼き直す`), ...m.bad];
-  t.notes.cover = { diff: Math.round(m.lay.diff * 1000) / 10, shift: [m.lay.dx, m.lay.dy], signs: m.first.doors.filter((d) => d.plate).length, isle: isle ? "本番" : "届かない", bad };
+  t.notes.cover = { diff: Math.round(m.lay.diff * 1000) / 10, swap: Math.round(m.swap.diff * 1000) / 10, swapSeen: m.swap.seen, shift: [m.lay.dx, m.lay.dy], signs: m.first.doors.filter((d) => d.plate).length, isle: isle ? "本番" : "届かない", bad };
   if (bad.length) throw new Error(`表紙が入れ替わる: ${bad.join("／")}`);
 }
 
@@ -4952,7 +4952,7 @@ export function summarize(rows, meta) {
   for (const r of shots.filter((x) => x.notes?.cover)) {
     const c = r.notes.cover;
     L.push(
-      `- ${r.label}（${combos.find((x) => x.key === `${r.device}-${r.state}`)?.label}）: ${c.bad.length ? `**最初の1枚と描いたあとが違う** — ${c.bad.join("／")}` : "最初の1枚と描いたあとが同じ島"}（違う升 ${c.diff}%・ずれ ${c.shift.join(", ")}px・名札 ${c.signs}枚・島の開き ${c.isle}）`,
+      `- ${r.label}（${combos.find((x) => x.key === `${r.device}-${r.state}`)?.label}）: ${c.bad.length ? `**最初の1枚と描いたあとが違う** — ${c.bad.join("／")}` : "最初の1枚と描いたあとが同じ島"}（違う升 ${c.diff}%・入れ替わりの途中 ${c.swapSeen ? `${c.swap}%（${c.swapSeen}こま）` : "撮れなかった"}・ずれ ${c.shift.join(", ")}px・名札 ${c.signs}枚・島の開き ${c.isle}）`,
     );
   }
   L.push(`- 一覧の1枚: \`contact.png\`。場面ごとの画は \`<端末>-<状態>-<場面>.png\``);
