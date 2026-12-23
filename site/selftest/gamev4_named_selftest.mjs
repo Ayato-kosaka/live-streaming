@@ -24,6 +24,7 @@
  *              前の画面が読む欄を、いまの口が返し続けている
  *  8. seen     名所の進みは、見せた値より戻らず、建つ数を超えない（`quest4.ts`）
  *  9. pick     行き先・編集の素材を選ぶ所で、効く名所と依頼の品に印が付く（`pickOf4`。達成した依頼・前の口では付かない）
+ * 10. figs     遊び方の図（デイリー依頼・島クエスト・島民レベル）が、いまの言い方で撮ってある（`play_figs.said.json`）
  *
  * 0=通った / 1=落ちた / 2=見張れない
  */
@@ -92,6 +93,9 @@ function textOf(file, edit) {
   return src;
 }
 globalThis.document = { body: {} };
+/** 遊び方の図に写っている字の控え（`tools/sprites/play_figs.mjs`）と、名所の名前（同じ図の見出し） */
+const FIGS_SAID = join(ROOT, "tools", "sprites", "play_figs.said.json");
+const PLOT_NAMES = new Set(world()(join(SITE, "content", "game.ts")).PLOTS.map((p) => p.name));
 
 /* ---------------------------------------------------------------- 種類だけの言い方 */
 
@@ -409,10 +413,21 @@ async function legs(edit = {}) {
     for (const none of [{}, { coop: { plots: [null, { id: "x" }] }, daily: { tasks: [null, {}] } }]) if (pickOf(none, "trip", "t:tirana").plots.length) return "前の口・読めない名所で、印が付く";
     for (const f of ["Station4.tsx", "EditRoom4.tsx"]) if (!readFileSync(join(V4, "screens", "place", f), "utf8").includes("<PickMark4 p={pickOf4(view, ")) return `${f} の選ぶ品に、効く名所の印が無い`;
   });
+  leg("figs", () => {
+    /* 遊び方の図は画なので、`play_figs.mjs` が焼くときに控えた字で見る。画面の言い方を変えたら、図も焼き直す */
+    const said = JSON.parse(textOf(FIGS_SAID, edit));
+    for (const id of ["daily", "coop", "level"]) {
+      if (!Array.isArray(said[id]) || said[id].length < 3) return `遊び方の図 ${id} に写っている字の控えが無い`;
+      const bare = said[id].map(bareIn).find(Boolean);
+      if (bare) return `遊び方の図 ${id} に「${bare}」が写っている（SPORT=<番号> FIGS=${id} node tools/sprites/play_figs.mjs で焼き直す）`;
+    }
+    const plots = said.coop.filter((x) => PLOT_NAMES.has(x));
+    if (plots.length < 3) return `遊び方の島クエストの図に、建てている名所が ${plots.length} 軒しか写っていない`;
+  });
   return out;
 }
 
-const LEGS = ["gen", "names", "words", "single", "band", "screens", "gap", "seen", "pick"];
+const LEGS = ["gen", "names", "words", "single", "band", "screens", "gap", "seen", "pick", "figs"];
 const F = (...n) => join(V4, ...n);
 /** [名前, 落ちるはずの足, 書き換え] */
 const CONTROLS = [
@@ -437,6 +452,11 @@ const CONTROLS = [
   /* 素材の鍵を、もとの料理・名所に直さない */
   ["media", ["pick"], { [F("quest4.ts")]: [['return head === "v" ?', 'return head === "never" ?']] }],
 ];
+
+CONTROLS.push(
+  /* 遊び方の図だけ、直す前の画面のまま残す */
+  ["oldfig", ["figs"], { [FIGS_SAID]: [['"daily": [', '"daily": [\n  "料理を作る",']] }],
+);
 
 const print = (r) => LEGS.reduce((n, l) => (console.log(`  ${r[l] === true ? "ok" : "NG"}   ${l}${r[l] === true ? "" : `  … ${r[l]}`}`), n + (r[l] === true ? 0 : 1)), 0);
 const only = process.env.BREAK;

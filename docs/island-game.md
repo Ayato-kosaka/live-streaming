@@ -724,6 +724,8 @@
 
 - **挿し絵**（`site/public/play/art/`）: この面のために描いた絵。何が楽しいかを見せる。頼み書きは `.claude/skills/chatgpt-image/game/play.json`、焼くのは `python3 tools/game/play_art.py`
 - **画面の写し**（`site/public/play/fig/`）: 実際のゲームの画面の撮影。操作と画面を見せる。画面を作り直したら、書き出しを配って `SPORT=<port> node tools/sprites/play_figs.mjs` で全部撮り直す（手で撮らない。2026-12-10、写しだけが古い道と名前のまま残った。#363）
+  - 頼みと名所の図（デイリー依頼・島クエスト・島民レベル）は、焼くときに写っている字を `tools/sprites/play_figs.said.json` に
+    控える。画面の言い方を変えて図を焼き直していないと、`site/selftest/gamev4_named_selftest.mjs` が赤になる
 
 **1枚の絵に、同じ人を2人以上写さない。** 画面の写しは、主人公と物語の人だけを写す（撮影の箱では、ほかの人が代わりの絵になり、同じ人が何人も重なって写る）。見せたいものを枠の真ん中に置き、何も入っていない画面・押せないボタンの画面を図にしない。
 

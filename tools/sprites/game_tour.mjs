@@ -156,7 +156,7 @@ const WORKS = [[512, 750], [640, 1650], [210, 2950], [90, 4450]];
  * @param {number} built 先に建った名所の数
  * @return {Promise<void>}
  */
-async function seedWorks(db, now, built) {
+export async function seedWorks(db, now, built) {
   const P = await import(pathToFileURL(fromRoot("functions/src/game/v4/photo.ts")).href);
   const C = await import(pathToFileURL(fromRoot("functions/src/game/v4/chapter.ts")).href);
   const order = P.landmarks4().map((m) => m.plot.id);
@@ -1350,6 +1350,8 @@ export async function makeServer(G, state) {
   }
   /* 島の書類（みんなで建てた名所など。遊ぶ人の書類の外）を置く状態は、ここで置く */
   if (state.seed) await state.seed(db, clock());
+  /* 台本（`play_figs.mjs`）は、ここを import すると互いの読み込みを待って止まるので、数だけ渡す */
+  if (state.works !== undefined) await seedWorks(db, clock(), state.works);
   /* 控えの続きから始める回（`SAVE_FROM`）は、書類を控えのとおりに置き直す */
   for (const [path, v] of Object.entries(saved?.docs ?? {})) await db.doc(path).set(v);
   async function answer(method, path, body) {
@@ -2103,6 +2105,8 @@ async function shot(t, suffix, opt = {}) {
    * ペット。絵の id は書かない（視聴者さんの素性）。近景でなければ渡っていない（0人）
    */
   const ws = await t.page.evaluate((H) => window[H]?.walkers?.() ?? null, HOOK).catch(() => null);
+  /* 開いている画面の字（`play_figs.mjs` だけが頼む。遊び方の図に写る言い方を、字として控える） */
+  if (process.env.SAID) t.notes.said = await t.page.evaluate(() => [...document.querySelectorAll('[role="dialog"]')].at(-1)?.innerText?.split("\n").map((x) => x.trim()).filter(Boolean) ?? []).catch(() => []);
   if (Array.isArray(ws)) {
     (t.notes.walkers ??= []).push({ file, shown: ws.length, dolls: ws.filter((w) => String(w.icon).startsWith("art:")).length, pets: ws.map((w) => w.pet).filter(Boolean) });
   }
