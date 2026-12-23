@@ -893,6 +893,25 @@ function doDine(st) {
   return sec;
 }
 
+/**
+ * 霧の中の影から1つ選ぶ（V-C06-2。影はいつも K-16 の数だけ漂い、撮った1つだけが入れ替わる）。
+ * 人は、いちばん光る影から選ぶ（珍しい影はいつも光り、やや珍しい影は半分だけ弱く光る。`photo.ts` の `shadeView`）
+ */
+export function pickShade(st, pool, size, R) {
+  const list = (st.shades ??= []);
+  for (let i = 0; i < size; i++) {
+    const at = list[i] && pool.find((x) => x.m.id === list[i].m.id);
+    if (at) continue;
+    const { m } = pick(pool, R);
+    list[i] = { m, kira: m.rarity === "rare" ? 2 : m.rarity === "uncommon" && R() < 0.5 ? 1 : 0 };
+  }
+  let b = 0;
+  if (st.persona?.shade !== "same") for (let i = 1; i < size; i++) if (list[i].kira > list[b].kira) b = i;
+  const { m } = list[b];
+  list[b] = null;
+  return { m };
+}
+
 function doPhoto(st) {
   const k = st.k, R = st.R;
   if (!st.open.photo) return 0;
@@ -906,7 +925,7 @@ function doPhoto(st) {
   if (st.buff.audio > 0) st.buff.audio--; else st.opps[i] = st.t + v(k, "K-16").recoverMin * 60;
   setStamina(st, stamina(st) - cost);
   st.starts.photo++;
-  const { m } = pick(pool, R);
+  const { m } = pickShade(st, pool, v(k, "K-16").count, R);
   const star = photoStar(k, lv, st.persona.skill ?? 0.6, R);
   const sec = photoSec();
   st.actSec.photo += sec;

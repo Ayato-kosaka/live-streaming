@@ -73,7 +73,7 @@ export class Play4 {
   private free = 0;
   private lampT = 0;
   /** 撮っている1回 */
-  private run: { spot: Spot; play: NonNullable<Tower4View["play"]>; t: number; n: number; hold: number; on: boolean; bad: Res4 | null; chain: Promise<unknown>; full: () => void } | null = null;
+  private run: { spot: Spot; play: NonNullable<Tower4View["play"]>; t: number; n: number; hold: number; on: boolean; best: boolean; bad: Res4 | null; chain: Promise<unknown>; full: () => void } | null = null;
   private skip: (() => void) | null = null;
   private zoom = 1;
 
@@ -217,7 +217,10 @@ export class Play4 {
   private onDeck(): void {
     const { stage } = this;
     stage.aloft(true);
-    this.shot = stage.shot({ at: () => ({ x: stage.me().x, y: stage.me().y }), fy: LINE.feet, zoom: this.zoom, ms: 0 });
+    /* 狭い画面では、主人公を少し左に。構えたカメラが「撮る」に隠れない */
+    const { w } = stage.size();
+    const aside = w < 600 ? w * 0.075 : 0;
+    this.shot = stage.shot({ at: () => ({ x: stage.me().x + aside / Math.max(0.2, stage.scale()), y: stage.me().y }), fy: LINE.feet, zoom: this.zoom, ms: 0 });
     this.look();
   }
   leave(to?: readonly [number, number]): void {
@@ -246,8 +249,13 @@ export class Play4 {
     this.set({ phase: "aim" });
     this.refresh();
     /* はじめから、近い影に輪が付いている */
-    const near = [...this.deck.spots].sort((a, b) => b.v.y - a.v.y)[0];
+    const near = this.nearSpot();
     if (near) this.put(near.v.i, true);
+  }
+  /** はじめに輪を付ける影（もう見えているうちの、いちばん手前。湧きかけの所に輪だけが浮かないように） */
+  private nearSpot(): Spot | undefined {
+    const seen = this.deck.spots.filter((s) => s.born > 0.5);
+    return [...(seen.length ? seen : this.deck.spots)].sort((a, b) => b.v.y - a.v.y)[0];
   }
   /** いまの機会と影に合わせる */
   private refresh(first = false): void {
@@ -261,7 +269,7 @@ export class Play4 {
     if (this.ui.phase === "aim" && can !== this.ui.can) this.set({ can });
     if (this.aim !== null && !this.deck.spot(this.aim)) this.aim = null;
     if (can && this.aim === null && this.ui.phase === "aim") {
-      const near = [...this.deck.spots].sort((a, b) => b.v.y - a.v.y)[0];
+      const near = this.nearSpot();
       if (near) this.put(near.v.i, true);
     }
     const hear = this.p.ready && this.p.pool === 0 && !(this.p.veils ?? []).some((v) => v.state === "veil");
@@ -510,7 +518,7 @@ export class Play4 {
     const last = play.shots[play.shots.length - 1];
     if (play.shots.length < play.total) {
       await new Promise<void>((full) => {
-        this.run = { spot: s, play, t: last ? last.t + this.p.look.freezeMs : 0, n: play.shots.length, hold: 0, on: false, bad: null, chain: Promise.resolve(), full };
+        this.run = { spot: s, play, t: last ? last.t + this.p.look.freezeMs : 0, n: play.shots.length, hold: 0, on: false, best: false, bad: null, chain: Promise.resolve(), full };
         this.set({ phase: "shoot" });
       });
     }
@@ -553,6 +561,9 @@ export class Play4 {
     if (g.on !== r.on) this.host.hot(g.on);
     if (g.on && !r.on) emit({ id: "aimOn" });
     r.on = g.on;
+    /* まん中に来た瞬間、影から星がこぼれる（いちばん良い1枚の押し時） */
+    if (g.best && !r.best) this.deck.burst(this.deck.mid(r.spot), 7, 0xfff0a8, Math.max(90, r.spot.h * this.deck.cam.z * 0.95));
+    r.best = g.best;
   }
   private press(): void {
     const r = this.run;
@@ -626,7 +637,7 @@ export class Play4 {
     emit({ id: "get" });
     this.set({ name: { name: lm.name, stars: got.star, line: `${dayOf(lm.date)}の配信で見ました`, fresh: got.first } });
     const from = deck.mid(s);
-    const up = () => ({ x: deck.hand.x, y: deck.hand.y - 26 * stage.scale() - 46 });
+    const up = () => ({ x: deck.hand.x, y: deck.hand.y - 26 * stage.scale() - 66 });
     await this.wait(0.42, (p) => {
       const e = ease(p);
       const q = up();

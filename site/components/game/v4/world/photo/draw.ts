@@ -8,7 +8,7 @@
 
 import { CanvasSource, Container, Graphics, Sprite, Texture, TilingSprite } from "pixi.js";
 import type { Stage4 } from "../stage";
-import { LINE, arcAt, at, bandOf, camAt, finderOf, placeOf, type Pt, type Shade4 } from "./geo";
+import { LINE, ASPECT, arcAt, at, bandOf, camAt, faceOf, finderOf, placeOf, type Pt, type Shade4 } from "./geo";
 import type { PhotoCam, PhotoLook } from "../../photoCam";
 
 const FX = "/game/fx/";
@@ -77,6 +77,62 @@ function whiten(t: Texture): Texture | null {
   return new Texture({ source: new CanvasSource({ resource: cv, autoGenerateMipmaps: true }) });
 }
 
+/**
+ * **型の決まらない影。** いくつかの形を重ねて、足元を霧に溶かす（何の形とも言えない影の塊になる）。
+ * [形, まん中の x（0〜1）, 足元からの上がり, 幅（0〜1）, 背（0〜1）, 裏返す]
+ */
+const HEAPS: Readonly<Record<string, readonly (readonly [string, number, number, number, number, boolean?])[]>> = {
+  any1: [["any", 0.56, 0, 0.9, 0.62, true], ["tower", 0.34, 0.1, 0.34, 0.9], ["dome", 0.62, 0, 0.7, 0.42]],
+  any2: [["dome", 0.36, 0, 0.62, 0.72], ["any", 0.66, 0, 0.68, 0.8, true], ["castle", 0.7, 0, 0.36, 0.98]],
+  any3: [["stairs", 0.3, 0, 0.56, 0.94, true], ["any", 0.7, 0, 0.6, 0.7], ["dome", 0.52, 0, 0.8, 0.5]],
+  any4: [["any", 0.32, 0, 0.62, 0.66], ["stairs", 0.66, 0, 0.62, 0.86], ["tower", 0.56, 0.2, 0.24, 0.8]],
+};
+function heap(parts: (typeof HEAPS)[string], sil: Readonly<Record<string, Texture>>, a: number): Texture | null {
+  const cv = document.createElement("canvas");
+  cv.width = Math.round(Math.min(268, 230 * a));
+  cv.height = Math.round(cv.width / a);
+  const c = cv.getContext("2d")!;
+  for (const [f, x, up, w, h, flip] of parts) {
+    const src = sil[f]?.source.resource as CanvasImageSource | undefined;
+    if (!src) return null;
+    c.save();
+    c.translate(cv.width * x, cv.height * (1 - up));
+    if (flip) c.scale(-1, 1);
+    c.drawImage(src, (-cv.width * w) / 2, -cv.height * h, cv.width * w, cv.height * h);
+    c.restore();
+  }
+  c.globalCompositeOperation = "destination-out";
+  const g = c.createLinearGradient(0, cv.height * 0.45, 0, cv.height);
+  g.addColorStop(0, "rgba(0,0,0,0)");
+  g.addColorStop(1, "rgba(0,0,0,.85)");
+  c.fillStyle = g;
+  c.fillRect(0, 0, cv.width, cv.height);
+  return new Texture({ source: new CanvasSource({ resource: cv, autoGenerateMipmaps: true }) });
+}
+
+/** 後ろから射す光（外へ行くほど消える） */
+function raysTex(color: string): Texture {
+  const n = 384;
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = n;
+  const c = cv.getContext("2d")!;
+  c.translate(n / 2, n / 2);
+  const g = c.createRadialGradient(0, 0, 0, 0, 0, n / 2);
+  g.addColorStop(0, `rgba(${color},.95)`);
+  g.addColorStop(0.45, `rgba(${color},.5)`);
+  g.addColorStop(1, `rgba(${color},0)`);
+  c.fillStyle = g;
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * TAU;
+    const w = i % 2 ? 0.07 : 0.13;
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.arc(0, 0, n / 2, a - w, a + w);
+    c.fill();
+  }
+  return new Texture({ source: new CanvasSource({ resource: cv }) });
+}
+
 export type Spot = {
   v: Shade4;
   box: Container;
@@ -112,6 +168,7 @@ export class Deck {
   private sea: Sprite | null = null;
   private fogs: { s: TilingSprite; v: number; y: number; h: number; a: number }[] = [];
   private thick: Sprite[] = [];
+  private mid1: TilingSprite[] = [];
   private spotsBox = new Container();
   private hero = new Container();
   private shore = new Container();
@@ -170,6 +227,14 @@ export class Deck {
         if (!w0) return;
         this.sil[f] = w0;
         this.owned.push(w0);
+        /* 全部そろったら、型の決まらない影を組む */
+        if (FORMS.every((x) => this.sil[x]))
+          for (const [k, parts] of Object.entries(HEAPS)) {
+            const h = heap(parts, this.sil, ASPECT[k]);
+            if (!h) continue;
+            this.sil[k] = h;
+            this.owned.push(h);
+          }
         for (const s of this.spots) this.dress(s);
       });
   }
@@ -207,7 +272,7 @@ export class Deck {
     this.sky.addChild(bg);
     this.img(`${FX}view-sea.webp`, H, (t) => {
       const s = new Sprite(t);
-      const k = Math.max((H * 0.9) / t.height, (W * 1.22) / t.width);
+      const k = Math.max((H * 1.12) / t.height, (W * 1.22) / t.width);
       s.scale.set(k);
       s.position.set(W / 2 - (t.width * k) / 2, horizon - t.height * k * 0.515);
       this.sea = s;
@@ -235,10 +300,19 @@ export class Deck {
       const p = puff(H * 0.15, 0xf0f5fb, 0);
       p.width = H * 0.42;
       p.height = H * 0.2;
-      p.position.set((i % n) * H * 0.14 - H * 0.14, H * (i < n ? 0.44 : 0.6) + Math.sin(i * 1.9) * H * 0.02);
+      p.position.set((i % n) * H * 0.14 - H * 0.14, H * (i < n ? 0.36 : 0.56) + Math.sin(i * 1.9) * H * 0.02);
       this.thick.push(p);
     }
     for (const p of this.thick) this.sky.addChild(p);
+
+    /* 影のあいだを流れる、薄い霧の帯（奥の影ほど霧の向こうに見える） */
+    for (const x of this.mid1) x.destroy();
+    this.mid1 = ([[0.44, 0.075, -4, 0.62], [0.545, 0.095, 6, 0.5]] as const).map(([y, h, v, a], k) => {
+      const s = fog(this.spotsBox, "fog-near", H * (y - h), H * h, v, a);
+      s.zIndex = H * y;
+      s.tilePosition.x = k * 190;
+      return s;
+    });
 
     /* 自分の島の岸: 手すりのすぐ向こうに、家の屋根と木が見える */
     const b = bandOf(W, H);
@@ -370,7 +444,7 @@ export class Deck {
     this.dress(s);
   }
   private dress(s: Spot): void {
-    const t = this.sil[s.v.form];
+    const t = this.sil[faceOf(s.v)] ?? this.sil[s.v.form];
     const depth = s.v.y;
     const tint = blend(FAR, NEAR, 0.25 + depth * 0.75);
     const put = (x: Sprite, tex: Texture, w: number, h: number) => {
@@ -665,12 +739,13 @@ export class Deck {
 
   /* ------------------------------------------------------------ 渦 → 名所 → 掲げる1枚 */
 
-  private swirl: { puffs: Sprite[]; at: Pt; r: number; a: number; to: number; gold: number; out: number } | null = null;
+  private swirl: { puffs: Sprite[]; lines: Graphics; at: Pt; r: number; a: number; to: number; gold: number; out: number } | null = null;
   swirlOn(s: Spot): void {
     const at0 = { x: s.x, y: s.foot - s.h * 0.5 };
     const puffs = Array.from({ length: this.stage.lite() ? 9 : 14 }, () => puff(1, 0xffffff, 0));
-    this.hero.addChild(...puffs);
-    this.swirl = { puffs, at: at0, r: Math.max(s.w, s.h) * 0.62, a: 0, to: 1, gold: 0, out: 0 };
+    const lines = new Graphics();
+    this.hero.addChild(...puffs, lines);
+    this.swirl = { puffs, lines, at: at0, r: Math.max(s.w, s.h) * 0.62, a: 0, to: 1, gold: 0, out: 0 };
   }
   swirlGold(): void {
     if (this.swirl) this.swirl.gold = 1;
@@ -684,10 +759,26 @@ export class Deck {
     w.a = Math.min(1, w.a + dt * 3.4);
     if (w.out) w.out = Math.min(1, w.out + dt * 1.7);
     if (w.out >= 1) {
-      for (const p of w.puffs) p.destroy();
+      for (const p of [...w.puffs, w.lines]) p.destroy();
       this.swirl = null;
       return;
     }
+    /* 渦の線（中へ巻き込む） */
+    w.lines.clear();
+    if (!calm)
+      for (let k = 0; k < 5; k++) {
+        const q = (this.t * 0.9 + k / 5) % 1;
+        const a0 = (k / 5) * TAU + this.t * 4.2;
+        const r0 = w.r * mix(1.25, 0.25, q);
+        for (let j = 0; j <= 9; j++) {
+          const a = a0 + j * 0.13;
+          const rr = r0 * (1 - j * 0.035);
+          const [x, y] = [w.at.x + Math.cos(a) * rr, w.at.y + Math.sin(a) * rr * 0.72];
+          if (j) w.lines.lineTo(x, y);
+          else w.lines.moveTo(x, y);
+        }
+        w.lines.stroke({ color: w.gold ? 0xffc93c : 0x9fc0dc, width: 3.4, alpha: 0.85 * Math.sin(q * Math.PI) * ease(w.a) * (1 - w.out), cap: "round", join: "round" });
+      }
     const n = w.puffs.length;
     w.puffs.forEach((p, i) => {
       const inner = i % 3;
@@ -703,15 +794,17 @@ export class Deck {
     });
   }
 
-  private reveal: { s: Sprite; rays: Graphics; glow: Sprite; h: number; t: number } | null = null;
+  private reveal: { s: Sprite; rays: Sprite; glow: Sprite; h: number; t: number } | null = null;
+  private rayTex: Record<string, Texture> = {};
   /** 名所を、影の立っていた所に色つきで立たせる */
   rise(s: Spot, tex: Texture | null, grand: boolean): void {
-    const rays = new Graphics();
-    const R = Math.max(s.w, s.h) * 1.5;
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * TAU;
-      rays.poly([0, 0, Math.cos(a - 0.1) * R, Math.sin(a - 0.1) * R, Math.cos(a + 0.1) * R, Math.sin(a + 0.1) * R]).fill({ color: grand ? 0xffdf7a : 0xffffff, alpha: grand ? 0.6 : 0.34 });
-    }
+    const key = grand ? "255,214,92" : "255,255,255";
+    let tex0 = this.rayTex[key];
+    if (!tex0) this.owned.push((tex0 = this.rayTex[key] = raysTex(key)));
+    const R = Math.max(s.w, s.h) * 1.7;
+    const rays = new Sprite(tex0);
+    rays.anchor.set(0.5);
+    rays.width = rays.height = R * 2;
     rays.position.set(s.x, s.foot - s.h * 0.55);
     const glow = puff(R * 0.62, grand ? 0xffeaa8 : 0xffffff, 0.85);
     glow.position.copyFrom(rays.position);
@@ -909,7 +1002,7 @@ export class Deck {
     this.waves.clear();
     if (this.root.visible && !lite)
       for (let i = 0; i < 9; i++) {
-        const y = this.H * (0.45 + 0.026 * i);
+        const y = this.H * (LINE.sea + 0.05 + 0.034 * i);
         const x = this.W * ((i * 0.377 + 0.1) % 1);
         const a = 0.5 + 0.5 * Math.sin(this.t * 1.1 + i * 2);
         this.waves.moveTo(x - 9 - i * 1.6, y).lineTo(x + 9 + i * 1.6, y).stroke({ color: 0xffffff, width: 1.6, alpha: 0.55 * a, cap: "round" });

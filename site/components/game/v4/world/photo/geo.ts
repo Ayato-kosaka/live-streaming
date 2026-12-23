@@ -21,7 +21,7 @@ export const REACH = 40;
 const SNAP = 14;
 
 /** 眺めの段の高さ（画面の背の割合） */
-export const LINE = { sea: 0.4, far: 0.425, near: 0.655, shore: 0.735, rail: 0.755, floor: 0.865, feet: 0.965 } as const;
+export const LINE = { sea: 0.3, far: 0.345, near: 0.65, shore: 0.735, rail: 0.755, floor: 0.865, feet: 0.965 } as const;
 
 /** 影を並べる幅（横に長い画面では、まん中に寄せる） */
 export const bandOf = (W: number, H: number): { x: number; w: number } => {
@@ -30,7 +30,10 @@ export const bandOf = (W: number, H: number): { x: number; w: number } => {
 };
 
 /** 影の形ごとの、幅 ÷ 背（`public/game/fx/shade-*.webp` の寸法） */
-export const ASPECT: Readonly<Record<string, number>> = { tower: 133 / 268, bridge: 268 / 96, dome: 268 / 151, castle: 268 / 233, stairs: 268 / 217, ship: 268 / 220, any: 268 / 180 };
+export const ASPECT: Readonly<Record<string, number>> = { tower: 133 / 268, bridge: 268 / 96, dome: 268 / 151, castle: 268 / 233, stairs: 268 / 217, ship: 268 / 220, any: 268 / 180, any1: 200 / 236, any2: 268 / 196, any3: 268 / 168, any4: 236 / 214 };
+
+/** 型の決まらない影（`any`）の、描き分け。並んだ5つの枠で、同じ形が隣り合わない */
+export const faceOf = (s: Shade4): string => (s.form === "any" ? ["any", "any1", "any2", "any3", "any4"][(((s.i * 3 + s.n) % 5) + 5) % 5] : s.form);
 
 /**
  * 影を立てる所。`y` が 0 なら沖（小さく高い所）、1 なら手前（大きく低い所）。
@@ -39,9 +42,9 @@ export const ASPECT: Readonly<Record<string, number>> = { tower: 133 / 268, brid
 export function placeOf(s: Shade4, W: number, H: number): { x: number; foot: number; w: number; h: number } {
   const b = bandOf(W, H);
   const k = [0.8, 1, 1.22][clamp(Math.round(s.size), 1, 3) - 1];
-  const a = ASPECT[s.form] ?? ASPECT.any;
-  let h = mix(0.092, 0.158, s.y) * H * k;
-  const wide = mix(0.235, 0.34, s.y) * b.w * (0.75 + 0.2 * k);
+  const a = ASPECT[faceOf(s)] ?? ASPECT.any;
+  let h = Math.max(46, mix(0.105, 0.19, s.y) * H * k);
+  const wide = mix(0.25, 0.4, s.y) * b.w * (0.75 + 0.2 * k);
   if (h * a > wide) h = wide / a;
   const w = h * a;
   return { x: clamp(b.x + b.w * s.x, b.x + w / 2 + 6, b.x + b.w - w / 2 - 6), foot: mix(LINE.far, LINE.near, s.y) * H, w, h };
@@ -49,8 +52,8 @@ export function placeOf(s: Shade4, W: number, H: number): { x: number; foot: num
 
 /** 撮るときに見える範囲（口の 0〜1 を写す箱） */
 export function finderOf(W: number, H: number): Box {
-  const w = Math.min(W * 0.94, 440, H * 0.62);
-  return { x: (W - w) / 2, y: H * 0.12, w, h: w * 0.9 };
+  const w = Math.min(W * 1.1, 520, H * 0.7);
+  return { x: (W - w) / 2, y: H * 0.1, w, h: w * 0.9 };
 }
 
 export const at = (b: Box, p: Pt): Pt => ({ x: b.x + b.w * p.x, y: b.y + b.h * p.y });
@@ -73,13 +76,16 @@ export function nearest(p: Pt, spots: readonly { i: number; x: number; y: number
 /** 当たりの線（枠の半分を 1 とした離れ。口の K-79 `hitR` と同じ。自己テストが突き合わせる） */
 export const HIT = 0.9;
 
+/** まん中に来た、と見せる近さ（影から星がこぼれる） */
+const BEST = 0.32;
+
 /**
  * **撮るときの合図。** 枠が影に重なっているあいだ（＝いま押せば撮れるあいだ）だけ輪郭が光り、霧が切れる。まん中ほど強い
  * @param d `fitDist` の離れ
  */
-export function signalOf(d: number): { on: boolean; rim: number; mist: number } {
+export function signalOf(d: number): { on: boolean; best: boolean; rim: number; mist: number } {
   const on = d < HIT;
-  return { on, rim: on ? 0.55 + 0.45 * (1 - d / HIT) : 0, mist: on ? 0.12 * (d / HIT) : clamp(0.3 + (d - HIT) * 0.9) };
+  return { on, best: d < BEST, rim: on ? 0.55 + 0.45 * (1 - d / HIT) : 0, mist: on ? 0.12 * (d / HIT) : clamp(0.3 + (d - HIT) * 0.9) };
 }
 /** その時刻の合図（遊んでいる時間の ms） */
 export const signalAt = (cam: PhotoCam, look: PhotoLook, t: number) => signalOf(fitDist(cam, look, t));

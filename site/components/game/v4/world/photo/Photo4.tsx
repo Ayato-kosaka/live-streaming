@@ -68,7 +68,7 @@ export function Photo4({ stage, view, call, away, route }: PlayProps4) {
       {aim ? (
         <button type="button" className="ph4-down" {...down}>
           <svg viewBox="0 0 24 24" width={20} height={20} aria-hidden="true">
-            <path d="M12 4v13M5.500 11.500 12 18l6.500-6.500" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M12 4v13M5.5 11.5 12 18l6.5-6.5" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           降りる
         </button>

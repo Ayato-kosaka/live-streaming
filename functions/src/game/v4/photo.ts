@@ -233,8 +233,6 @@ export function canShoot4(s: Life4, world: World4): boolean {
 /** 影の形の型。`any` は、どの型でもない影 */
 export type Form4 =
   "tower" | "bridge" | "dome" | "castle" | "stairs" | "ship" | "any";
-const FORMS4: readonly Form4[] =
-  ["tower", "bridge", "dome", "castle", "stairs", "ship", "any"];
 
 /**
  * 建った姿の、形の型と背の高さ（1 低い・2 ふつう・3 高い）。希少度とは関係なく、絵の姿だけで決める
@@ -270,7 +268,7 @@ const buildOf = (id: string): readonly [Form4, 1 | 2 | 3] =>
 
 /** 影が漂う場所（景色の 0〜1。`y` は 0 が沖・1 が手前）。どの2つも重ならない間をあけて置く */
 const BERTHS4: readonly (readonly [number, number])[] = [
-  [0.19, 0.5], [0.82, 0.68], [0.45, 0.06], [0.8, 0.12], [0.48, 0.95],
+  [0.16, 0.5], [0.84, 0.72], [0.44, 0.05], [0.78, 0.05], [0.46, 0.97],
 ];
 /** 場所のゆらぎ（0〜1 の幅の、まん中からの片側） */
 const BERTH_DX = 0.05;
@@ -332,7 +330,8 @@ export function shadesOf4(
 }
 
 /**
- * **影の見え方。** 撮れる名所が1つしか無い型は、型から正体が分かってしまうので、形をくじで決める（どの形にもなる）。
+ * **影の見え方。** 撮れる名所が1つしか無い型は、型から正体が分かってしまうので、型の決まらない影
+ * （`any`。画面が、崩れた形を何通りか描き分ける）で返す。別の型の形で返さない（城に見えて階段が出ると、うそになる）。
  * 大きさも、霧の具合で1段ずれることがある。だから手がかりは「たぶん」までで、答えにはならない。
  * @param {Shade4} x 影
  * @param {number} i 枠の番号
@@ -351,9 +350,6 @@ export function shadeView(
   const [form, tall] = buildOf(x.lm);
   const alike = pool.filter((p) => buildOf(p.m.plot.id)[0] === form).length;
   const [sr, kr, xr, yr] = [r(), r(), r(), r()];
-  /* くじの形は、隣り合う枠で同じにならない並びから（同じ影絵が並ぶと、選ぶ遊びに見えない） */
-  const lot = (seedOf(`form|${uid}`) % FORMS4.length + i * 3 + x.n) %
-    FORMS4.length;
   const drift = sr < 0.2 ? -1 : sr < 0.4 ? 1 : 0;
   const rare = landmarkOf(x.lm)?.rarity ?? "common";
   const [bx, by] = BERTHS4[i % BERTHS4.length];
@@ -361,7 +357,7 @@ export function shadeView(
     i,
     n: x.n,
     size: Math.min(3, Math.max(1, tall + drift)),
-    form: alike > 1 ? form : FORMS4[lot],
+    form: alike > 1 ? form : "any",
     kira: rare === "rare" ? 2 : rare === "uncommon" && kr < 0.5 ? 1 : 0,
     x: Math.round((bx + (xr * 2 - 1) * BERTH_DX) * 1000) / 1000,
     y: Math.round(Math.min(1, Math.max(0,

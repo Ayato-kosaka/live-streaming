@@ -786,7 +786,7 @@ add("SH-4 無い番号の影では始めず、機会もスタミナも影も減�
   return true;
 });
 
-add("SH-5 形は手がかりまで: 撮れる名所が1つしか無い型は、どの形にもなるので、形から正体が決まらない。2つ以上ある型は、その形で見える（V-C06-2）", (env) => {
+add("SH-5 形は手がかりまで: 撮れる名所が1つしか無い型は、型の決まらない影になる（別の型の形で見せない）。2つ以上ある型は、その形で見える（V-C06-2）", (env) => {
   const all = env.ph.landmarks4();
   const pool = (ids) => ids.map((id) => ({m: env.ph.landmarkOf(id), w: 1}));
   const forms = (id, ids) => {
@@ -799,7 +799,7 @@ add("SH-5 形は手がかりまで: 撮れる名所が1つしか無い型は、�
   };
   const lone = ["white-stairs", "river-galleon"].map((id) => forms(id, ["white-stairs", "river-galleon"]));
   for (const f of lone) {
-    need(Object.keys(f).length === 7 && Math.max(...Object.values(f)) < 1400 * 0.2, `1つしか無い型の形が偏る: ${JSON.stringify(f)}`);
+    need(same(Object.keys(f), ["any"]), `1つしか無い型が、形で分かる: ${JSON.stringify(f)}`);
   }
   const two = forms("mineral-baths", ["mineral-baths", "column-theatre", "white-stairs"]);
   need(same(Object.keys(two), ["dome"]), `同じ型が2つあるのに、その形で見えない: ${JSON.stringify(two)}`);
@@ -1245,7 +1245,7 @@ const breaks = {
     red: ["SH-2"]},
   "sh-time": {why: "読むたびに、影を全部引き直す",
     patches: M(B("game/v4/photo", "if (cur && can.has(String(cur.lm)))", "if (false)"),
-      B("game/v4/photo", "|${i}|${n}`;", "|${i}|${n}|${Math.random()}`;")),
+      B("game/v4/photo", "|${i}|${n}`;", "|${i}|${n}|${globalThis.q = (globalThis.q ?? 0) + 1}`;")),
     red: ["PH-1", "SH-2", "SH-3"]},
   "sh-stay": {why: "撮り終えても、同じ影が残る",
     patches: B("game/v4/photo", "    nextShade(s, world,", "    if (false) nextShade(s, world,"),
