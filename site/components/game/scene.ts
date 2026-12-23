@@ -391,8 +391,9 @@ export type Scene = {
    */
   setSpots: (list: ExtraSpot[]) => void;
   /**
-   * 採集の置き物を動かす（Ver.4 の島だけ。押したことを、口の答えを待たずに見せる）。`wait` は揺れ続け、`done` は1回跳ねて
-   * 止まり、`stop` はそのまま止まる（断られた）。動きを減らす設定では動かさない
+   * 採集の置き物と主人公を動かす（Ver.4 の島だけ。押したことを、口の答えを待たずに見せる）。`wait` は置き物が揺れ続け、主人公が
+   * かがんで手を伸ばす。`done` は置き物が1回跳ね、実が主人公の手元へ飛び、主人公が小さく跳ぶ。`stop` はそのまま止まる（断られた）。
+   * 動きを減らす設定では動かさない
    */
   gatherFx?: (spot: string, phase: "wait" | "done" | "stop") => void;
   /** 主人公の足元（ワールド単位）・段・いま描いている倍率（px/単位）。確かめる道具のため */
@@ -1875,11 +1876,75 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
   }
   /** 押して、口の答えを待っている採集の置き物（`gatherFx`）。`t` は始めてからの秒・`end` は止めにかかった秒 */
-  const shaking = new Map<string, { f: (typeof fixtures)[number]; t: number; end: number | null; hop: boolean }>();
+  const shaking = new Map<string, { e: ExtraSpot; f: (typeof fixtures)[number]; t: number; end: number | null; hop: boolean }>();
+  /** 主人公の拾う動き。`t` は始めてからの秒・`end` は止めにかかった秒（まだ待っていれば null）・`joy` は拾えた。歩き出したら止める */
+  let reach: { id: string; t: number; end: number | null; joy: boolean } | null = null;
+  /** 主人公の手元へ飛んでいる実 */
+  const catches: { s: Sprite; t: number; x: number; y: number }[] = [];
+  /** 1回かがむ長さ・待っているあいだのかがみ直しの間（秒） */
+  const REACH_S = 0.42;
+  const REACH_EVERY = 1.1;
+  /** 飛ぶ実の背・飛ぶ長さ（秒） */
+  const CATCH_H = 30;
+  const CATCH_S = 0.42;
+  /** 拾う動きの、いまの姿（`dip` は 0〜1 のかがみ・`hop` は跳ぶ高さ） */
+  function reachPose(dt: number, moving: boolean) {
+    if (!reach) return { dip: 0, hop: 0 };
+    if (moving) {
+      reach = null;
+      return { dip: 0, hop: 0 };
+    }
+    reach.t += dt;
+    if (reach.end !== null) reach.end += dt;
+    const p = (reach.t % REACH_EVERY) / REACH_S;
+    /* 最初の1回は、答えが早く来ても最後までかがむ（一瞬で返る回線でも、手を伸ばしたことが見える） */
+    const first = reach.t < REACH_S;
+    const dip = p < 1 && (first || reach.end === null) ? Math.sin(p * Math.PI) : 0;
+    if (first || reach.end === null) return { dip, hop: 0 };
+    const q = (reach.t - Math.max(REACH_S, reach.t - reach.end)) / 0.3;
+    if (q >= 1 || !reach.joy) {
+      reach = null;
+      return { dip: 0, hop: 0 };
+    }
+    return { dip: 0, hop: Math.sin(q * Math.PI) * 9 };
+  }
+  function stepCatches(dt: number) {
+    for (let i = catches.length - 1; i >= 0; i--) {
+      const c = catches[i];
+      c.t += dt;
+      const p = Math.min(1, Math.max(0, c.t / CATCH_S));
+      const e = p * p * (3 - 2 * p);
+      c.s.visible = c.t >= 0;
+      c.s.position.set(c.x + (me.x - c.x) * e, c.y + (me.y - 40 - c.y) * e - Math.sin(p * Math.PI) * 34);
+      c.s.alpha = p < 0.8 ? 1 : 1 - (p - 0.8) / 0.2;
+      if (p >= 1) {
+        c.s.destroy();
+        catches.splice(i, 1);
+      }
+    }
+  }
+  /** 実を置き物から主人公の手元へ飛ばす */
+  function throwFruit(e: ExtraSpot, late: number) {
+    if (!e.art) return;
+    void need(e.art, (px) => CATCH_H / px).then((t) => {
+      if (!t || !alive) return;
+      const s = new Sprite(t);
+      s.anchor.set(0.5);
+      s.scale.set(CATCH_H / t.height);
+      s.visible = false;
+      over.addChild(s);
+      catches.push({ s, t: -late, x: e.x, y: e.y - 26 });
+    });
+  }
   function gatherFx(id: string, phase: "wait" | "done" | "stop") {
     const was = shaking.get(id);
     if (phase !== "wait") {
+      if (reach?.id === id) {
+        reach.end = 0;
+        reach.joy = phase === "done";
+      }
       if (was) {
+        if (phase === "done") throwFruit(was.e, Math.max(0, REACH_S * 0.6 - was.t));
         was.end = 0;
         was.hop = phase === "done";
       }
@@ -1887,7 +1952,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     const e = extra.find((x) => x.id === id);
     const f = e && fixtures.find((x) => Math.hypot(e.x - x.g.at[0], e.y - x.g.at[1]) <= 30);
-    if (f && !reduced?.matches) shaking.set(id, { f, t: 0, end: null, hop: false });
+    if (reduced?.matches || !e) return;
+    /* 実の方を向いて、かがむ */
+    if (Math.hypot(e.x - me.x, e.y - me.y) > 6) face(e.x - me.x, e.y - me.y);
+    reach = { id, t: 0, end: null, joy: false };
+    if (f) shaking.set(id, { e, f, t: 0, end: null, hop: false });
   }
   function stepShake(dt: number) {
     for (const [id, v] of shaking) {
@@ -4811,6 +4880,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       body.y = -hop * 4.5;
       body.rotation = moving && me.dir === "side" ? (me.left ? -0.06 : 0.06) : 0;
     }
+    /* 拾う・揺する・掘る: かがんで手を伸ばし、拾えたら小さく跳ぶ（`gatherFx`） */
+    const pose = reachPose(dt, moving);
+    body.scale.set(1 + pose.dip * 0.05, 1 - pose.dip * 0.13);
+    body.y -= pose.hop;
+    if (pose.dip) body.rotation = me.dir === "side" ? (me.left ? -0.13 : 0.13) * pose.dip : 0;
     stepPet(dt, moving);
   }
 
@@ -5435,6 +5509,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     xray.position.copyFrom(avatar.position);
     xbody.position.copyFrom(body.position);
     xbody.rotation = body.rotation;
+    xbody.scale.copyFrom(body.scale);
     for (const [from, to] of [
       [fig, xfig],
       [held, xheld],
@@ -5535,6 +5610,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       stepSnowSlide(dt);
       stepFlies(dt);
       stepShake(dt);
+      stepCatches(dt);
       stepXray(dt);
       tellMove(now);
       /* 押しっぱなしの向きは、島が画面の外へ出たら捨てる（ホイールで送った・キーの押し上げを画面の外で離した） */

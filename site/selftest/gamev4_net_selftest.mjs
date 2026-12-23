@@ -5,7 +5,8 @@
  *     BREAK=stale node site/selftest/gamev4_net_selftest.mjs   # 守りを1つ外した写しで回す → 1
  *
  * 足: order（答えの新旧）・rest（休む）・clock（島の時計）・back（戻るの段）・press（指とマウスの押し方）・again（送り直す断り）・
- *     talk（案内役の3人が話せる）
+ *     talk（案内役の3人が話せる）・hud（島の上のボタンは全部、2本目の指で押せる）・notice（読み終わるまで残す知らせ）・
+ *     mem（思い出の板は、通信を待たずに閉じる）
  *
  * 部品は TS をその場で tsc に通して動かす（写しを置かない）。`BREAK` なしで回すと、対照が狙った足だけを赤くすることも見る。
  */
@@ -26,10 +27,16 @@ const FILES = {
   "clock4.ts": "v4/clock4.ts",
   "press4.ts": "v4/ui/press4.ts",
   "again4.ts": "v4/story/again4.ts",
+  "gate4.ts": "v4/gate4.ts",
+  "noticeMs.ts": "v4/ui/noticeMs.ts",
 };
+/** 近景で歩いているあいだに出るボタンを持つ部品（字のまま読む） */
+const HUD = ["GameLive.tsx", "v4/Isle4.tsx", "v4/screens/Hud4.tsx", "v4/story/Layer4.tsx"];
 const SRC = Object.fromEntries(Object.entries(FILES).map(([k, p]) => [k, readFileSync(join(GAME, p), "utf8")]));
 SRC["keepers.ts"] = readFileSync(join(GAME, "keepers.ts"), "utf8");
-const LEGS = ["order", "rest", "clock", "back", "press", "again", "talk"];
+for (const p of HUD) SRC[p] = readFileSync(join(GAME, p), "utf8");
+const LEGS = ["order", "rest", "clock", "back", "press", "again", "talk", "hud", "notice", "mem"];
+const ts = createRequire(join(SITE, "package.json"))("typescript");
 
 /** [名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
 const CONTROLS = [
@@ -37,12 +44,16 @@ const CONTROLS = [
   ["passing", "rest", "rest4.ts", 's.want === "rest.stop" || s.still >= REST_STILL_MS', "true"],
   ["hammer", "rest", "rest4.ts", "if (s.miss > 0 && s.since < REST_AGAIN_MS[Math.min(s.miss, REST_AGAIN_MS.length) - 1]) return null;", ""],
   ["ownclock", "clock", "clock4.ts", "Date.now() + skew;", "Date.now();"],
+  ["firstclock", "clock", "gate4.ts", "    syncClock4(body?.me?.now, sent, Date.now());\n", ""],
   ["share", "back", "backStack.ts", "top.name === name || top.holders.size === 0", "true"],
   ["refuse", "back", "backStack.ts", "h.onPop() === false", "(h.onPop(), false)"],
   ["clickonly", "press", "press4.ts", "      did.current = performance.now();\n      live.current.run();\n", ""],
   ["twice", "press", "press4.ts", "if (e.detail !== 0 && performance.now() - did.current < GHOST_MS) return;", ""],
   ["giveup", "again", "again4.ts", 'new Set(["down", ', "new Set(["],
   ["mute", "talk", "keepers.ts", '      "わしは乗り場が好きだ。帰ってくる顔が見えるからな",', '      "わしは乗り場が好きだ。帰ってくる顔が見えるからな。どこへ行ってきたかは、聞かんでも足取りで分かるもんだ。遠い街ほど、荷物は小さくなっとる",'],
+  ["lookclick", "hud", "GameLive.tsx", '        className="gi-look"\n        {...lookPress}', '        className="gi-look"\n        onClick={() => setWant("far")}'],
+  ["blink", "notice", "noticeMs.ts", "const PER_CHAR = 110;", "const PER_CHAR = 0;"],
+  ["memwait", "mem", "v4/story/Layer4.tsx", 'if (shown?.kind === "memory") memRead(shown.st);', 'if (shown?.kind === "memory") void step(shown.st);'],
 ];
 
 function compile(src) {
@@ -93,6 +104,26 @@ function fakeWindow() {
   return { w, press: () => { if (at === 0) return "out"; at--; on.popstate?.(); return at; }, at: () => at };
 }
 
+/**
+ * 島の上に出るボタン（class の頭が `play-`・`gi-`・`h4-`。物語の帯は `play-band`）と、その押し方。TS の木で読む
+ * @return [class, 受け手をまとめて渡しているか, onClick を直に持つか]
+ */
+function hudButtons(name, src) {
+  const out = [];
+  const walk = (n) => {
+    if ((ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) && n.tagName.getText() === "button") {
+      const at = n.attributes.properties;
+      const cls = at.find((a) => ts.isJsxAttribute(a) && a.name.getText() === "className")?.getText() ?? "";
+      const c = cls.match(/\b(?:play|gi|h4)-[a-z]+/)?.[0];
+      /* 表紙の「島を歩く」は、歩いているあいだは出ない。時計（`gm-watch`）はいまの版の島だけ */
+      if (c && c !== "gi-walk") out.push([c, at.some((a) => ts.isJsxSpreadAttribute(a) && /press/i.test(a.getText())), at.some((a) => ts.isJsxAttribute(a) && a.name.getText() === "onClick")]);
+    }
+    ts.forEachChild(n, walk);
+  };
+  walk(ts.createSourceFile(name, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX));
+  return out;
+}
+
 async function run(src) {
   const c = compile(src);
   const bad = Object.fromEntries(LEGS.map((l) => [l, []]));
@@ -131,6 +162,12 @@ async function run(src) {
       ok("clock", Math.abs(now4() - Date.now() - 300_000) < 50, `5分遅れた端末の時計を、口の時計に合わせない（${now4() - Date.now()}）`);
       syncClock4(undefined, t, t);
       ok("clock", Math.abs(now4() - Date.now() - 300_000) < 50, "時刻の無い答えで、ずれを忘れる");
+      /* 島を開いた最初の答え（`gate4.ts` の `probe4`）だけで、時計が合う */
+      const real = globalThis.fetch;
+      globalThis.fetch = async () => ({ json: async () => ({ ok: true, me: { now: Date.now() + 900_000 } }) });
+      await c.m("gate4.js").probe4("", "x");
+      globalThis.fetch = real;
+      ok("clock", Math.abs(now4() - Date.now() - 900_000) < 50, `島を開いた直後は、端末の時計のまま（ずれ ${now4() - Date.now()}）`);
     }
     {
       const f = fakeWindow();
@@ -201,6 +238,20 @@ async function run(src) {
         ok("talk", head > 0 && lines.length >= 3 && row.includes("yields: true"), `${id}: そばに寄っても話せないか、遊び場をふさぐ`);
         for (const l of lines) ok("talk", [...l].length <= 60, `${id}: ひとことが3行に入らない`);
       }
+    }
+    {
+      const all = HUD.flatMap((p) => hudButtons(p, src[p]));
+      ok("hud", all.length >= 8, `島の上のボタンが ${all.length} 個しか読めない`);
+      for (const [cls, press, click] of all) ok("hud", press && !click, `${cls}: 歩きながら2本目の指で押せない（\`usePress4\` を通っていない）`);
+    }
+    {
+      const { noticeMs4 } = c.m("noticeMs.js");
+      ok("notice", noticeMs4("トマト +1") === 1500, "品を手に入れた知らせが1.5秒でない");
+      ok("notice", noticeMs4("島に届きませんでした。電波の良い所で、もう一度押してください。") >= 3000, "届かなかった知らせが、読み終わる前に消える");
+    }
+    {
+      const l = src["v4/story/Layer4.tsx"];
+      ok("mem", l.includes('if (shown?.kind === "memory") memRead(shown.st);') && l.includes('kindOf(st.step) === "memory" ? memRead(st)'), "思い出の「とじる」か戻るが、答えが来るまで閉じない");
     }
   } finally {
     c.done();

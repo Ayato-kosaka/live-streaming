@@ -44,6 +44,7 @@ const GAME = join(SITE, "components", "game");
 const V4 = join(GAME, "v4");
 const read = (p) => readFileSync(p, "utf8");
 const SRC = {
+  "clock4.ts": read(join(V4, "clock4.ts")),
   "gate4.ts": read(join(V4, "gate4.ts")),
   "Quiet.tsx": read(join(V4, "Quiet.tsx")),
   "Isle4.tsx": read(join(V4, "Isle4.tsx")),

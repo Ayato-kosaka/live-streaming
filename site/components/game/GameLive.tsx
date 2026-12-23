@@ -46,6 +46,7 @@ import { mayPrebuild, resumeWalk } from "./begin";
 import { checkStale, renew } from "@/lib/fresh";
 import Fallen from "@/components/fresh/Fallen";
 import Guard from "./v4/Guard";
+import { usePress4 } from "./v4/ui/press4";
 import Ride from "./v4/arrive/Ride";
 import { useRide } from "./v4/arrive/useRide";
 import type { FarBoot, FarOut, Hud, HudKey } from "./farLayout";
@@ -443,6 +444,11 @@ export default function GameLive({
   const [said, setSaid] = useState("");
   /** 押したボタンで段を替えたときだけ、終わりで焦点を移す（読み込みや描き手の都合では焦点を動かさない） */
   const focusNext = useRef<"surface" | "walk" | null>(null);
+  /** 島をながめる。歩きながら、もう片方の指でも押せる（VU-90） */
+  const lookPress = usePress4(() => {
+    focusNext.current = "walk";
+    setWant("far");
+  });
   /** `<script>` が残した解く関数と数（無ければ束を取りにいく） */
   const fns = useRef<FarBoot | null>(null);
   const chapter = !cover;
@@ -894,10 +900,7 @@ export default function GameLive({
       <button
         type="button"
         className="gi-look"
-        onClick={() => {
-          focusNext.current = "walk";
-          setWant("far");
-        }}
+        {...lookPress}
       >
         <span className="gi-look-face" aria-hidden="true">
           <LookArt map={look} />

@@ -20,6 +20,8 @@
  * `site/selftest/gamev4_island_selftest.mjs`。
  */
 
+import { syncClock4 } from "./clock4";
+
 /** どちらの島を描くか */
 export type Layer = "v3" | "v4";
 
@@ -122,7 +124,8 @@ export function writeHint(l: Layer): void {
 }
 
 /**
- * Ver.4 の口に1回聞く（届かなければ `down`。聞き直すのは呼ぶ側）。
+ * Ver.4 の口に1回聞く（届かなければ `down`。聞き直すのは呼ぶ側）。答えはそのまま島の最初のくらしになるので、島の時計も
+ * ここで合わせる（`clock4.ts`。合わせないと、端末の時計がずれた人は、何か押すまで残り時間がずれて見えた）。
  * テスターではない人は、目印が立つまで `closed`（口は1日の枠を使わず、何も書かない）。
  * @param base 口の頭（`/island-api`）
  * @param token 合言葉
@@ -131,13 +134,15 @@ export function writeHint(l: Layer): void {
 export async function probe4(base: string, token: string | null): Promise<{ why: string; me: unknown }> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 12000);
+  const sent = Date.now();
   try {
     const res = await fetch(`${base}/game/v4/me`, {
       method: "GET",
       signal: ctl.signal,
       headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
     });
-    const body = (await res.json().catch(() => null)) as { ok?: boolean; why?: string; me?: unknown } | null;
+    const body = (await res.json().catch(() => null)) as { ok?: boolean; why?: string; me?: { now?: unknown } } | null;
+    syncClock4(body?.me?.now, sent, Date.now());
     if (body?.ok === true) return { why: "ok", me: body.me ?? null };
     return { why: typeof body?.why === "string" ? body.why : "down", me: null };
   } catch {

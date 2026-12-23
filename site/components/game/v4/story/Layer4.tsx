@@ -94,6 +94,7 @@ import Tips4 from "./Tips4";
 import { holdBack } from "../../backStack";
 import { now4 } from "../clock4";
 import { again4, useAuto4, type AutoEnd } from "./again4";
+import { usePress4 } from "../ui/press4";
 import { followChoices, writeFollow, type FollowChoice } from "./follow";
 import { ANYWHERE, hintOf } from "./hint";
 import { redraws4, yields4 } from "../host4";
@@ -165,6 +166,9 @@ const FIRST_TALK = "talk:bird.c1";
 /** 案内鳥が飛んで来るあいだ（ミリ秒。動きを減らす設定では 0） */
 const FLY_MS = 900;
 
+/** 読み終えた思い出の板を、答えを待たずに閉じるまで（ミリ秒。速い回線では、この前に次の板へ続く） */
+const MEM_WAIT_MS = 700;
+
 /** 画面が自分から送る手順が届かなかったときの1行（押すものが無いので「もう一度押して」と言わない） */
 const AUTO_WAIT = "電波が弱いようです。つながったら、続きが進みます。";
 
@@ -190,6 +194,11 @@ export default function Layer4(host: StoryHostFace4) {
 
   const auth = useAuth();
   const [panel, setPanel] = useState<Panel | null>(null);
+  /** いま開いている板（答えが来たときに見る） */
+  const panelRef = useRef(panel);
+  panelRef.current = panel;
+  /** 読み終えたが、まだ届いていない思い出の手順（`memRead`） */
+  const [read, setRead] = useState<StepNow | null>(null);
   const [busy, setBusy] = useState(false);
   /** 案内鳥が飛んで来ている（最初の会話・あいさつの前。VU-42） */
   const [flying, setFlying] = useState(false);
@@ -343,6 +352,8 @@ export default function Layer4(host: StoryHostFace4) {
     const line = got?.had ? hadLine(got.had) : doneLine(got);
     if (line) say(line);
     const next = r.me.story?.open.find((x) => x.chapter === st.chapter) ?? null;
+    /* 自分から送った手順の答えを待つあいだに、別の板を開いていたら、その板をかぶせ直さない（一言は、板を閉じたあとに島の帯で出る） */
+    if (!fromBoard && panelRef.current) return;
     const lead = unseenLead(next);
     if (lead) return open({ kind: "lines", lines: [lead] });
     /* 着いて送ったときは、板を開いていない（その間に開いた板を閉じない） */
@@ -371,6 +382,16 @@ export default function Layer4(host: StoryHostFace4) {
     if (!r) return;
     if (!r.ok) return refused(r, st);
     after(st, r, true);
+  };
+
+  /**
+   * 思い出の場面を読み終えた（「とじる」・Esc・端末の戻る）。**閉じるのに、通信を待たせない。** すぐ答えが来れば次の板へそのまま
+   * 続け、`MEM_WAIT_MS` を過ぎたら板だけ先に閉じ、読み終えたことはあとから届ける（下の `useAuto4`）。もう一度押したら、その場で
+   * 閉じる。前は答えが来るまで閉じず、電波が切れると「とじる」も戻るも効かないまま、思い出の板から出られなかった
+   */
+  const memRead = (st: StepNow) => {
+    if (read && stepKey(read) === stepKey(st)) return open(null);
+    setRead(st);
   };
 
   /** 画面を開く（層からは送らない。板の部品が開いたときに送る） */
@@ -709,6 +730,38 @@ export default function Layer4(host: StoryHostFace4) {
   /* 同じ所にいるあいだは送り直さない。離れたら忘れる */
   useAuto4(arrivedKey, busy, () => auto(arrived!, (r) => after(arrived!, r, false)));
 
+  /* ------------------------------------------------------------ 思い出を読み終えた（板は閉じて、あとから届ける。`memRead`） */
+
+  const readKey = read && story?.open.some((x) => stepKey(x) === stepKey(read)) ? stepKey(read) : "";
+  const onRead = () => {
+    const p = panelRef.current;
+    return p?.kind === "memory" && stepKey(p.st) === readKey;
+  };
+  useAuto4(readKey, busy, async () => {
+    const st = read!;
+    const end = await auto(
+      st,
+      (r) => {
+        setRead(null);
+        after(st, r, onRead());
+      },
+      (r) => {
+        setRead(null);
+        if (onRead()) open(null);
+        refused(r, st);
+      },
+    );
+    if (end === "later" && onRead()) open(null);
+    return end;
+  });
+  useEffect(() => {
+    if (!readKey) return;
+    const t = window.setTimeout(() => onRead() && open(null), MEM_WAIT_MS);
+    return () => window.clearTimeout(t);
+    // 閉じるのは、読み終えた思い出の鍵が立ったときに1回だけ
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readKey]);
+
   /* ------------------------------------------------------------ 歩く手順の一言（層の板から進めた続きでないとき）
 
      読み直した・島の行動で手前の手順が済んで、歩く手順が今の手順になったときは、まだ着いていなければ、その一言を
@@ -778,7 +831,7 @@ export default function Layer4(host: StoryHostFace4) {
 
   const escRef = useRef<() => void>(() => {});
   escRef.current = () => {
-    if (shown?.kind === "memory") void step(shown.st);
+    if (shown?.kind === "memory") memRead(shown.st);
     /* 済んだ手順の思い出は、`Moment4.tsx` が先に Esc を受ける。ここへ来るのは端末の戻る */
     else if (shown?.kind === "moment") momentDone();
     else open(null);
@@ -817,6 +870,10 @@ export default function Layer4(host: StoryHostFace4) {
   }, [holding]);
 
   /* ------------------------------------------------------------ 描く */
+
+  /* 帯も、歩きながらもう片方の指で押せる（VU-90）。押したときにすることは、下で帯の中身を決めてから入れる */
+  const bandRun = useRef<() => void>(() => {});
+  const bandPress = usePress4(() => bandRun.current());
 
   /* 初めて起きたときの1行（VS-26）は、前の view と比べて起きたことを拾うので、物語の欄が無いときも描き続ける */
   const tips = <Tips4 {...host} talking={shown !== null} />;
@@ -876,6 +933,16 @@ export default function Layer4(host: StoryHostFace4) {
     return st ? hintOf(st, { name: (f) => foodName4(f, names), now: now4(), done: story?.done, city: cityName }) : null;
   };
   const bandKeyNow = bandSt ? `${bandSt.chapter}|${bandSt.step}|${band?.text ?? ""}` : "";
+  bandRun.current = () => {
+    if (choices.length > 1) return open({ kind: "follow" });
+    /* どこでもできる手順（思い出・受け取る・品をそろえる…）は、帯を押せば始まる（補足「ここを押すと、どこでもできます」。
+       決めるボタンは遊び場・住人のそばでは遊び場・「話す」のものになる。`aim.ts` の `bandStarts`） */
+    if (plain && bandSt && startsHere(bandSt)) return begin({ kind: "step", st: bandSt });
+    /* 1つなら目的地を引き直し、切れていた補足・題を全文で出す（もう一度押すと1行に戻す） */
+    setBandOpen((k) => (k === bandKeyNow ? "" : bandKeyNow));
+    asked.current = true;
+    setRouteN((n) => n + 1);
+  };
 
   return (
     <>
@@ -891,16 +958,7 @@ export default function Layer4(host: StoryHostFace4) {
           data-one={band.one ? "1" : undefined}
           aria-haspopup={choices.length > 1 ? "dialog" : undefined}
           data-open={bandOpen === bandKeyNow && bandKeyNow ? "1" : undefined}
-          onClick={() => {
-            if (choices.length > 1) return open({ kind: "follow" });
-            /* どこでもできる手順（思い出・受け取る・品をそろえる…）は、帯を押せば始まる（補足「ここを押すと、どこでもできます」。
-               決めるボタンは遊び場・住人のそばでは遊び場・「話す」のものになる。`aim.ts` の `bandStarts`） */
-            if (plain && bandSt && startsHere(bandSt)) return begin({ kind: "step", st: bandSt });
-            /* 1つなら目的地を引き直し、切れていた補足・題を全文で出す（もう一度押すと1行に戻す） */
-            setBandOpen((k) => (k === bandKeyNow ? "" : bandKeyNow));
-            asked.current = true;
-            setRouteN((n) => n + 1);
-          }}
+          {...bandPress}
         >
           <img src="/tip/bird-s.webp" alt="" width={34} height={34} />
           <span className="st4-band-col">
@@ -928,7 +986,7 @@ export default function Layer4(host: StoryHostFace4) {
             onTalk={talkNext}
             onSkip={talkSkip}
             onGreet={greetNext}
-            onStep={(st, pick) => void step(st, pick)}
+            onStep={(st, pick) => (kindOf(st.step) === "memory" ? memRead(st) : void step(st, pick))}
             onOpen={openBoard}
             onWear={openWear}
             onClose={() => open(null)}
@@ -1078,7 +1136,7 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
       );
     case "memory": {
       const s = stepOf(p.st.step)!;
-      return s.kind === "memory" ? <MemoryCard key={p.st.step} m={s.memory} busy={busy} onDone={() => onStep(p.st)} /> : null;
+      return s.kind === "memory" ? <MemoryCard key={p.st.step} m={s.memory} busy={false} onDone={() => onStep(p.st)} /> : null;
     }
     case "open": {
       const s = stepOf(p.st.step)!;

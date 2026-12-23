@@ -22,6 +22,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { createPortal } from "react-dom";
 import { hudVars4 } from "../hud4";
 import { useInner4 } from "./inner4";
+import { noticeMs4 } from "./noticeMs";
 import "./ui4.css";
 
 export type Notice4 = {
@@ -31,7 +32,7 @@ export type Notice4 = {
   /** 品の絵をメニューのボタンへ飛ばす（持ち物はメニューから開く） */
   fly?: boolean;
   tone?: "plain" | "done";
-  /** 出しておく長さ（既定 1500ms） */
+  /** 出しておく長さ（既定は字の数で決まる。短い知らせは 1500ms。`noticeMs.ts`） */
   ms?: number;
 };
 
@@ -65,7 +66,7 @@ export function useNotices4() {
   /* 祝いのあいだは知らせを待たせる */
   useEffect(() => {
     if (!now || gain) return;
-    const t = window.setTimeout(() => setQueue((q) => q.slice(1)), now.ms ?? 1500);
+    const t = window.setTimeout(() => setQueue((q) => q.slice(1)), now.ms ?? noticeMs4(now.text));
     return () => window.clearTimeout(t);
   }, [now, gain]);
   useEffect(() => {

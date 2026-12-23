@@ -66,7 +66,7 @@ import { realApi } from "../api";
 import { runScene } from "../begin";
 import { holdBack, markDoor } from "../backStack";
 import { holdForLeave, releasePaint } from "../hold";
-import { materialArt } from "../art";
+import { gameSize, materialArt } from "../art";
 import { figureOf, type Look } from "../look";
 import { REACH as SPOT_REACH, REACH_KITCHEN, makeGeo } from "../layout";
 import { ARRIVE, FOLK_MAX, createScene, type ExtraSpot, type Scene, type SceneView, type WalkerIn } from "../scene";
@@ -1645,15 +1645,16 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       )}
 
       {sideTalk && shownAction && mode === "near" && !sheet && !talk && !held && !props.menuOpen && zoomBtn.zoom === "big" && (
-        <button type="button" className="play-side" data-side-talk={sideTalk} {...sidePress}>
-          <span>{nameOf(sideTalk)}と話す</span>
+        <button type="button" className="play-side" data-side-talk={sideTalk} aria-label={`${nameOf(sideTalk)}と話す`} {...sidePress}>
+          <img src={gameSize(sideTalk)?.src} alt="" width={38} height={38} draggable={false} />
+          <span>話す</span>
         </button>
       )}
 
       {/* 自動で歩く（いまの G-128）。行き方の足あとが出ているあいだ、決めるボタンの上に出る。歩いている途中・見わたしの
           あいだ・板・会話・メニュー・物語が歩くのを止めているあいだは出さない */}
       {route && !route.auto && mode === "near" && !sheet && !talk && !held && !props.menuOpen && zoomBtn.zoom === "big" && (
-        <button type="button" className={shownAction ? "play-auto is-up" : "play-auto"} {...autoPress}>
+        <button type="button" className={shownAction ? "play-auto is-up" : "play-auto"} aria-label="自動で歩く" {...autoPress}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <ellipse cx="8" cy="15" rx="3.2" ry="4.6" fill="currentColor" transform="rotate(-12 8 15)" />
             <ellipse cx="16" cy="8" rx="3.2" ry="4.6" fill="currentColor" transform="rotate(12 16 8)" />
@@ -1708,7 +1709,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       {studio}
       {sheets && createPortal(sheets, document.body)}
       {notices.node}
-      <Sending4 />
+      <Sending4 at={own && boardId && !WORLD4.has(boardId) ? "full" : sheet || props.menuOpen ? "over" : "isle"} />
     </div>
   );
 }

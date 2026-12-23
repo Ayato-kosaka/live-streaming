@@ -11,7 +11,7 @@
  * | すぐ | 押したボタンに `aria-busy`（薄くしない。押せないボタンと分ける） |
  * | 0.4秒 | 押したボタンの字が「送っています…」になる（狭いボタンは点3つ） |
  * | 2秒 | 画面の上に「つながりを待っています…」 |
- * | 5秒 | 同じ所の字が「電波が弱いようです。このまま待ってね」になる |
+ * | 5秒 | 同じ所の字が「電波が弱いようです…」になる |
  *
  * 口を呼ぶ側（`Isle4.tsx` の `send` と板の口）が `beginSend4` を1回呼び、答えが来たら返した関数で終える。押したボタンは、
  * 窓で聞いた最後の押下から見つけるので、施設の画面ごとに書き足すものは無い。画面が自分から送るもの（物語の一言・休む・
@@ -91,8 +91,12 @@ export function beginSend4(): () => void {
   };
 }
 
-/** 画面の上の1行（島に1つ。板の上にも出す） */
-export function Sending4() {
+/**
+ * 画面の上の1行（島に1つ。板の上にも出す）。
+ * @param at いま見えているもの。島の上ではスタミナの段の下、全画面の板では見出しの行の下、下から上がる板・メニューでは画面の
+ *   いちばん上に出す（帯・見出し・「もどる」をふさがない。物語の板のあいだは `sending4.css` がいちばん上へ上げる）
+ */
+export function Sending4({ at }: { at: "isle" | "full" | "over" }) {
   const now = useSyncExternalStore(
     (f) => {
       subs.add(f);
@@ -103,11 +107,11 @@ export function Sending4() {
   );
   if (typeof document === "undefined") return null;
   return createPortal(
-    <div className="sd4" role="status" aria-live="polite">
+    <div className="sd4" data-at={at} role="status" aria-live="polite">
       {now ? (
         <p>
           <i aria-hidden="true" />
-          {now === "weak" ? "電波が弱いようです。このまま待ってね" : "つながりを待っています…"}
+          {now === "weak" ? "電波が弱いようです…" : "つながりを待っています…"}
         </p>
       ) : null}
     </div>,
