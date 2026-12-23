@@ -20,7 +20,7 @@ import {
  * @param view くらし
  * @param story 物語の欄（追う物語と、物が無いときの先にすることを足したもの）
  * @param pos 主人公のいる所
- * @return 足りない食材・採る所・満腹か・布・名所の待ち・旅・迎えた子
+ * @return 足りない食材・採る所・満腹か・そのとき揺する所・布・名所の待ち・旅・迎えた子
  */
 export function leadsOf(view: View4 | null | undefined, story: StoryNow | null, pos: { x: number; y: number } | null) {
   /*
@@ -34,6 +34,10 @@ export function leadsOf(view: View4 | null | undefined, story: StoryNow | null, 
   const lead = lead0 && pos && lead0.points.length > 1 ? { ...lead0, points: [nearestPoint(lead0.points, pos.x, pos.y)] } : lead0;
   /* 食べる手順で元気が満タン（食べる操作は断られる。V-D03-6）: 元気を使う採集（揺する・掘る）を指す */
   const full = eatFull(story, view?.stamina);
+  /* どれを揺するかは1つに決めて、帯の字と印の両方がそれを読む（字が口の並びの先頭、印がいちばん近い所を引いていて、帯が「オリーブを
+     揺すって」なのに、印はにんじんの花壇に付いた。2026-12-23） */
+  const shake = full ? (view?.gather?.points ?? []).filter((p) => p.kind === "shake") : [];
+  const fullAt = shake.length ? (pos ? nearestPoint(shake, pos.x, pos.y) : shake[0]) : null;
   /* 撮る手順で、撮れる名所が0（本人がまだ布を外して物語を終えていない）: 布をかぶった名所か、布を外した名所の物語の続きを指す */
   const veil = veilLead(story, view ? towerOf(view) : null);
   /* 名所が1つも建っていない島で撮る手順を待つあいだ（VS-14）。帯は待つことを言い、展望台を指さない */
@@ -42,7 +46,7 @@ export function leadsOf(view: View4 | null | undefined, story: StoryNow | null, 
   const trip = tripLead(story, view?.travel ?? null);
   /* なでる手順で、迎えた子がまだ家に来ていない: その子の物語の続き */
   const pet = petLead(story, view ? petHouseOf(view) : null);
-  return { reach, short, lead, full, veil, lmWait, trip, pet };
+  return { reach, short, lead, full, fullAt, veil, lmWait, trip, pet };
 }
 export type Leads4 = ReturnType<typeof leadsOf>;
 
@@ -66,7 +70,7 @@ export function subBandOf(view: View4 | null | undefined, story: StoryNow | null
   if (!story) return null;
   if (l.lead) return { text: leadBand(l.lead, opt.name), hint: leadHint(l.lead, l.short, opt.name), n: bandOf(story)?.n ?? null, wait: !l.lead.verb, one: true };
   if (l.full) {
-    const p = (view?.gather?.points ?? []).find((x) => x.kind === "shake");
+    const p = l.fullAt;
     return { text: p?.food ? `${opt.name(p.food)}を${p.verb === "dig" ? "掘って" : "揺すって"}、おなかをすかせる` : "おなかがすくまで、島を歩く", hint: FULL_HINT };
   }
   if (l.lmWait) return { text: LANDMARK_WAIT_BAND, hint: LANDMARK_WAIT };
@@ -92,7 +96,7 @@ export function leadAimOf(story: StoryNow | null, l: Leads4, here: AimHere): Aim
   if (!story) return null;
   const gatherTo = (kind: string, points: Here["points"]): Aim | null =>
     aimOf({ ...(bandStep(story) ?? { chapter: "", until: null }), step: `k77:${kind}` }, { ...here, points }, story.done);
-  if (l.full) return gatherTo("shake", here.points.filter((p) => p.kind === "shake"));
+  if (l.full) return gatherTo("shake", l.fullAt ? [l.fullAt] : []);
   if (boardStepOf(story)) return null;
   if (l.lead) return l.lead.points.length ? gatherTo(l.lead.points[0].kind, l.lead.points) : null;
   if (l.lmWait) return null;

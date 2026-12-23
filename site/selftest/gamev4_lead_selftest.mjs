@@ -45,6 +45,7 @@ const CONTROLS = [
   ["choose", "level", "lead4", 'choose: { kind: "board", board: "level", tile: "level" },', ""],
   ["buffs", "same", "lead4", '"open:buffs": { kind: "place", place: "store" }', '"open:buffs": { kind: "board", board: "store", tile: "level" }'],
   ["quiz", "same", "aim", '    case "talk":\n    case "quiz":\n      return pointAim', '    case "quiz":\n      return null;\n    case "talk":\n      return pointAim'],
+  ["fullfirst", "same", "lead", "    const p = l.fullAt;\n", '    const p = (view?.gather?.points ?? []).find((x) => x.kind === "shake");\n'],
   ["full", "same", "lead", 'if (l.full) return gatherTo("shake"', 'if (false) return gatherTo("shake"'],
   ["lmwait", "same", "lead4", 'else if (l.lmWait) at = { kind: "wait", until: null };', ""],
   ["veil", "same", "lead4", 'else if (l.veil?.kind === "veil") at =', 'else if (false) at ='],
@@ -131,7 +132,7 @@ function check(m, text) {
   const at = (id) => m.placeOf(id).at;
   const PLOT = m.ISLAND4.plotSites[0].id;
   const fix = (x) => JSON.parse(JSON.stringify(x).replaceAll("PLOT", PLOT));
-  const points = Object.entries(m.GATHER4).flatMap(([kind, a]) => a.map((_, spot) => ({ id: `${kind}${spot}`, kind, spot, food: m.GATHER_FOODS4[kind]?.[spot]?.[0] ?? "tomato", verb: kind })));
+  const points = Object.entries(m.GATHER4).flatMap(([kind, a]) => a.map((_, spot) => ({ id: `${kind}${spot}`, kind, spot, food: m.GATHER_FOODS4[kind][spot], verb: kind })));
   /** くらしの欄 */
   const viewOf = (chapter, step, state = {}, story = {}) => {
     const s = fix(state);
@@ -192,7 +193,7 @@ function check(m, text) {
   for (const s of Object.keys(m.LACK_STEPS)) steps.push(["c4", s]);
   ok("same", steps.length > 300, `手順が ${steps.length} しか読めない`);
   const spots = [at("busstop"), at("tower")];
-  let cells = 0;
+  let cells = 0, named = 0;
   for (const [ch, step] of steps) for (const [sn, state] of Object.entries(STATES)) for (const pos of spots) {
     const v = viewOf(ch, step, state);
     const l = m.leadOf4(v, hereAt(pos), T);
@@ -211,10 +212,17 @@ function check(m, text) {
     if (Object.hasOwn(BOARD, own) && l.at.kind !== "gather") {
       ok("same", l.at.kind === "board" && l.at.board === BOARD[own] && (l.sub ?? "").includes(`メニューの「${TILE[l.at.tile]}」`), `${tag}: 開く画面（${l.at.board ?? l.at.kind}）と、帯の補足「${l.sub}」が違う`);
     } else ok("same", l.at.kind !== "board", `${tag}: 島でする手順が、画面を指す`);
+    /* 食材を名指しする帯は、印の付いた所のものを言う（「オリーブを揺すって」なのに、印がにんじんの花壇に付いた） */
+    if (l.at.kind === "gather" && points.some((p) => l.title.includes(m.foodName4(p.food)))) {
+      named++;
+      const food = points.find((p) => p.kind === l.at.gather && p.spot === l.at.spot)?.food;
+      ok("same", l.title.includes(m.foodName4(food)), `${tag}: 帯は「${l.title}」なのに、印は${m.foodName4(food)}の所`);
+    }
     const says = /^(ここを押すと|どこでも)/.test(l.sub ?? "");
     ok("why", (l.at.kind === "here") === says, `${tag}: 帯の補足は「${l.sub}」なのに、${l.at.kind === "here" ? "その場で始まる" : "押しても始まらない"}`);
     if (l.at.kind === "wait" || l.at.kind === "none") ok("why", !!l.sub, `${tag}: 行き先も、待つ理由の字も無い`);
   }
+  ok("same", named >= 10, `食材を名指しする帯が ${named} しか無い（見張りが空振りしている）`);
   const waits = viewOf("recipe:hottarakashi-bread", "wait:ferment", {}, { st: { until: T + 30 * MIN } });
   ok("why", m.leadOf4(waits, hereAt(spots[0]), T).at.kind === "wait" && m.leadOf4(waits, hereAt(spots[0]), T + 31 * MIN).at.kind === "here", "待つ手順が、時刻を過ぎても始められない・過ぎる前に始まる");
   const needs = viewOf("recipe:hottarakashi-bread", "own:flour:2", {}, { st: { needs: [{ food: "flour", n: 2, have: 0, at: ["store"] }] } });
@@ -332,7 +340,7 @@ function check(m, text) {
 }
 
 const strip = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
-const MODS = ["story/lead4.ts", "story/lead.ts", "story/now.ts", "story/aim.ts", "story/today.ts", "story/items.ts", "story/script.ts", "district.ts", "screens/table4.ts"];
+const MODS = ["screens/place/look4.ts", "story/lead4.ts", "story/lead.ts", "story/now.ts", "story/aim.ts", "story/today.ts", "story/items.ts", "story/script.ts", "district.ts", "screens/table4.ts"];
 async function run(c) {
   const texts = Object.fromEntries(Object.entries(TEXT).map(([k, f]) => [k, readFileSync(join(V4, f), "utf8")]));
   if (c) {
