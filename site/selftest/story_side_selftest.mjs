@@ -5,16 +5,16 @@
  *     BREAK=<対照の名前> node site/selftest/story_side_selftest.mjs
  *
  * 決まった進め方の通しのプレイ（`tools/sprites/game_textplay.mjs`）は、素材を売らずに編集所へ行き、作った料理を
- * 売らずに食べる。前からの利用者や、先に別のことをした人が、第7話の途中で止まっても、そこには映らない。
+ * 売らずに食べる。前からの利用者や、先に別のことをした人が、途中で止まっても、そこには映らない。
  *
  * ここは画面を使わず、口の本体（`functions/src/game/v4/`）と、画面が帯・印・決めるボタンに使う判断の本体
  * （`site/components/game/v4/story/`）を直につないで、**帯の言うとおりにだけ動く人**を歩かせる。帯の言うことが口に
  * 断られ続けたら「詰まり」。
  *
- *  1. 第1話の頭から第7話の終わりまで（選ぶ趣味2通り × 始まりの形）を通し、手順ごとの控えを取る
+ *  1. 第1話の頭から第8話の終わりまで（第8話の前は、デイリーで島民レベルを上げて待つ）（選ぶ趣味2通り × 始まりの形）を通し、手順ごとの控えを取る
  *  2. どの手順の控えからも、寄り道のあと（`HAZARDS`。料理・素材・持ち物を売り切った、コインが無い、元気が無い、
  *     コンロと旅の枠が埋まっている、レシピや行き先を先に買った、ほかの物語を追っている など）で、その手順を終えられるか
- *  3. 第7話を終えたあと2日ぶんのデイリーの依頼が、その場でできるか
+ *  3. 最後の話を終えたあと2日ぶんのデイリーの依頼が、その場でできるか
  *
  * 待てば明けるもの（コンロ・旅・編集・元気・デイリーの日替わり）は時計を進める。書類は口の操作か `HAZARDS` でだけ変わる。
  */
@@ -355,6 +355,8 @@ function obey(p, v) {
       return chapter === "c5p" ? shoot(p, v) : dine(p, v);
     case "k77:media2":
       return v.story.done.includes("c5g") ? shoot(p, v) : dine(p, v);
+    case "play:photo":
+      return shoot(p, v);
     case "k77:enqueue": {
       const m = v.edit.media.find((x) => x.n > 0);
       if (!m) return p.no("edit.add:no-media");
@@ -566,7 +568,7 @@ for (const [sid, [sname, make]] of Object.entries(STARTS)) {
         if (w) fail(h, `${label}・${key}・${hname}`, w);
       }
     }
-    /* 第7話のあと2日ぶんのデイリー */
+    /* 最後の話のあと2日ぶんのデイリー */
     if (at.has("終わり")) {
       const q = at.get("終わり").copy();
       const end = q.now + 2 * DAY;
@@ -578,7 +580,7 @@ for (const [sid, [sname, make]] of Object.entries(STARTS)) {
 }
 
 for (const [k, w] of mute) fail("button", k, w);
-console.log(`通し ${tally.walk} 本・寄り道 ${tally.side} 通り（起きようのない組み合わせ ${tally.skip} を除く）・第7話のあと ${tally.after} 本`);
+console.log(`通し ${tally.walk} 本・寄り道 ${tally.side} 通り（起きようのない組み合わせ ${tally.skip} を除く）・最後の話のあと ${tally.after} 本`);
 const by = {};
 for (const b of bad) (by[b.group] ??= []).push(b);
 for (const [g, xs] of Object.entries(by)) {

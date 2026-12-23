@@ -10,13 +10,14 @@
  * 止まった1枚も前の島で、押すと別の街に降りた。行き方・デイリー依頼・島クエストの建物の絵も前の島の建物で、見た絵を
  * 探しても島に無かった。撤去した冒険の停留所の柱だけは、降り立つ点の目の前に残っていた。
  *
- * ## 何を見ているか（足は4本）
+ * ## 何を見ているか（足は3本）
  *
  *  1. plates  表紙の面が解く島（`islands/cover.ts`）が Ver.4 の島で、スマホ2つと PC の枠で入口の札が全部、自分の家の絵の
  *             近く（家の札の点から `FAR_PLATE.maxLead` の内）に出る。`GameIsland`・`GameLive` がその島から解いている
  *  2. pics    行き方の絵の表（`PLACE_ART4`・`EATERY_ART4`）の鍵が、どれも島に建っている施設・置いてある小物の絵の鍵
  *  3. errand  冒険の入口の無い島（`noErrand`）で、描き手が停留所の柱（`errand-stop`）を置かない
- *  4. poster  最初の1枚を焼くとき（`cover`）は、いつも Ver.4 の島
+ *
+ * 最初の1枚の絵がいまの島で焼いたものかは `tools/sprites/gameposter_selftest.mjs`、どちらの版で描くかは `gamev4_island_selftest.mjs` が見る
  */
 
 import { readFileSync } from "node:fs";
@@ -41,7 +42,7 @@ export async function resolve(spec, ctx, next) {
 }`),
 );
 const imp = (p) => import(pathToFileURL(join(GAME, p)).href);
-const [D, C, I, F, T, G] = await Promise.all([imp("v4/district.ts"), imp("islands/cover.ts"), imp("islands/index.ts"), imp("farLayout.ts"), imp("v4/screens/table4.ts"), imp("v4/gate4.ts")]);
+const [D, C, I, F, T] = await Promise.all([imp("v4/district.ts"), imp("islands/cover.ts"), imp("islands/index.ts"), imp("farLayout.ts"), imp("v4/screens/table4.ts")]);
 const L = await imp("layout.ts");
 const read = (p) => readFileSync(join(GAME, p), "utf8");
 const FILES = { island: read("GameIsland.tsx"), live: read("GameLive.tsx"), scene: read("scene.ts") };
@@ -53,11 +54,10 @@ const BREAKS = {
   pics: (x) => ({ ...x, places: { ...x.places, market: "market-street" } }),
   eats: (x) => ({ ...x, eats: { ...x.eats, oldtown: "eatery-oldtown" } }),
   errand: (x) => ({ ...x, files: { ...x.files, scene: x.files.scene.replace("if (!noErrand) {\n    await cut(1507);", "{\n    await cut(1507);") } }),
-  poster: (x) => ({ ...x, layer: (i) => G.layerOf({ ...i, cover: false }) }),
 };
-const AIM = { plates: "plates", wire: "plates", pics: "pics", eats: "pics", errand: "errand", poster: "poster" };
+const AIM = { plates: "plates", wire: "plates", pics: "pics", eats: "pics", errand: "errand" };
 
-function check({ cover, files, places, eats, layer }) {
+function check({ cover, files, places, eats }) {
   const out = {};
   const v4 = D.ISLAND4;
   out.plates = (() => {
@@ -103,11 +103,10 @@ function check({ cover, files, places, eats, layer }) {
     return true;
   })();
   out.errand = !v4.noErrand ? "Ver.4 の島に冒険の入口が在ることになっている" : /if \(!noErrand\) \{\s*await cut\(1507\);[\s\S]{0,1600}errand-stop/.test(files.scene) ? true : "停留所の柱を、冒険の入口の無い島にも置く";
-  out.poster = layer({ poster: true, cover: true, signedIn: false, probe: null, open: null, hint: null }) === "v4" ? true : "最初の1枚を前の島で焼く";
   return out;
 }
 
-const base = { cover: C.coverIslandOf, files: FILES, places: T.PLACE_ART4, eats: T.EATERY_ART4, layer: G.layerOf };
+const base = { cover: C.coverIslandOf, files: FILES, places: T.PLACE_ART4, eats: T.EATERY_ART4 };
 const brk = process.env.BREAK;
 const now = check(brk ? BREAKS[brk](base) : base);
 let bad = 0;
@@ -122,5 +121,5 @@ if (!brk)
     console.log(`[対照] BREAK=${k} → ${good ? `○ ${AIM[k]} だけが落ちる` : `✕ 落ちた足: ${got.join("・") || "なし"}`}`);
     if (!good) bad++;
   }
-console.log(bad ? "落ちた" : "通った（足 4・対照 6）");
+console.log(bad ? "落ちた" : "通った（足 3・対照 5）");
 process.exit(bad ? 1 : 0);

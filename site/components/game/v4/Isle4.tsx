@@ -58,7 +58,7 @@ import Say from "@/components/ui/Say";
 import { HERO, UI } from "@/content/voice";
 import { PLACES } from "@/components/island/layout";
 import { rosterOf } from "@/components/island/roster";
-import { MATERIALS, PETS, PLOTS, isPlaced, plotOrder, type IslandState, type MaterialId } from "@/content/game";
+import { MATERIALS, PETS, PLOTS, isPlaced, type IslandState, type MaterialId } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { charImg } from "@/lib/charImg";
 import { useSelfChar } from "@/components/wardrobe/useSelfChar";
@@ -78,7 +78,8 @@ import { sayable, talkLines } from "../talk";
 import { LandmarkSheet } from "../IslandSheet";
 import type { PlayProps } from "../PlayLayer";
 import { realApi4, type Body4, type Hobby4, type Res4, type View4 } from "./api4";
-import { GROUND4_PRINT, GROUND4_TILES } from "./ground4.gen";
+import { COVER_ART } from "../cover.gen";
+import { COVER_ISLE, DROP4, GROUND4, court4, shape4 } from "./shape4";
 import { DECK4, EATS4, GATHER4, ISLAND4, PLACES4, districtAt, eatOf4, placeOf, restIntent, restNear, type DistrictId4 } from "./district";
 import { boostLine, boostOf } from "./Boost";
 import Station4 from "./screens/place/Station4";
@@ -155,11 +156,6 @@ const WEAR_OK = { pet: (id: string) => PETS.some((p) => p.id === id), dish: (slu
 
 /** 撮影の台（`?v4mock=1`）で、見本の歩く人のうち2人に連れさせるペット（ほかの人の画面のペット。V-A03-1） */
 const MOCK_PETS4 = mockWalk.petsOf(PETS, new Date());
-
-/** Ver.4 に無い遊びの建物（決めるボタンの的にしない。撤去は #1776） */
-const DROP = ["farm", "errand", "vet", "coop"] as const;
-/** 先に焼いた地面の板（`tools/sprites/groundbake.mjs`。決定の記録 0108） */
-const GROUND4 = { dir: "/game/ground/v4", print: GROUND4_PRINT, tiles: GROUND4_TILES };
 
 /** 施設の板の見出し（島民レベル・デイリー依頼・持ち物・行き方・着せ替え・趣味は、画面が自分で見出しを持つ） */
 const TITLE: Partial<Record<Board4, string>> = {
@@ -536,7 +532,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
           stick: { base: els.stickBase, knob: els.stickKnob },
           folk: roster.map((f) => ({ icon: f.icon, held: null })),
           ...b,
-          v4: { drop: DROP, ground: GROUND4 },
+          v4: { drop: DROP4, ground: GROUND4, shown: COVER_ART.built },
           ev: {
             onFocus: (id) => setFocus(id),
             onReady: () => {
@@ -616,38 +612,40 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /* 宿の中庭のコンロの開いている台数（口の `cook.stoves`。K-70）。描き手が島の定義の並びの前からこの台数を開いた姿で描く。
      クッキングがまだ開いていない人は欄が無いので、島の定義の姿（はじめの1台）のまま */
   const courtOpen = (view as (View4 & { cook?: { stoves?: number } }) | null)?.cook?.stoves ?? null;
-  /*
-   * 島に描く予定地は、**建った名所と、いま建てている1つだけ**（見た日の順の頭。ほかの予定地は何も置かない＝雪のまま。
-   * 描き手は `v4` を渡すと置かれていない予定地を描かない）。置かれた時を持たない島（見本・巡回の偽の DB）では
-   * `isPlaced` が建設中の上限の軒数を返すので、ここで1つに絞る（工事の姿が島に何軒も並ばない。Q1-2）
-   */
   /**
    * **建った名所のうち、本人がまだ布を外していない・物語の途中のもの**（`photo.ts` の `veilsOf4`。V-F01-1・決定の記録 0092）。
    * 布の絵がまだ無いので、布のあいだは建てている姿で描く（布の絵は別に要る）
    */
   const veils = useMemo(() => new Map((view ? towerOf(view)?.veils ?? [] : []).map((v) => [v.id, v.state])), [view]);
   /* 布をかぶった名所は建っている（島の開きがまだ読めていなくても、建てている途中の1つに数えない。`plot4`） */
-  const building = useMemo(
-    () => plotOrder().find((p) => plot4(p.id, island?.open, veils) === "site" && isPlaced(island ?? { open: {} }, p.id))?.id ?? null,
-    [island, veils],
-  );
+  /**
+   * **降りるまでは、みんなの島の姿で描く**（表紙の止まった1枚と同じもの）。島の開きの答えが届くまで・届かないときは、表紙の1枚を
+   * 焼いたときの建ち具合（`COVER_ISLE`）。本人の布（`veils`）と開いているコンロの数は、降りるときに映す（バスの場面の下で替わる）。
+   * 前は、答えの前は何も建っていない島・答えのあとは建った島・くらしが読めたら本人の布、と描いたあとに名所が2回入れ替わった
+   */
+  const [landed, setLanded] = useState(mode === "near");
+  useEffect(() => {
+    if (mode === "near") setLanded(true);
+  }, [mode]);
+  const isleNow = island ?? COVER_ISLE;
+  const shape = useMemo(() => shape4(isleNow, landed ? veils : undefined), [isleNow, landed, veils]);
+  const building = shape.building;
   const sceneView = useMemo<SceneView>(
     () => ({
       stoves: null,
       errand: null,
-      built: Object.fromEntries(PLOTS.map((p) => [p.id, plot4(p.id, island?.open, veils) === "built"])),
-      placed: Object.fromEntries(PLOTS.map((p) => [p.id, plot4(p.id, island?.open, veils) !== "site" || p.id === building])),
+      built: shape.built,
+      placed: shape.placed,
       wear: wearOf4(hold, WEAR_OK),
       skew: 0,
       guide: null,
-      court: courtOpen,
+      court: landed ? courtOpen : court4(isleNow),
     }),
-    [island, building, hold, courtOpen, veils],
+    [isleNow, shape, hold, courtOpen, landed],
   );
   useEffect(() => {
     scene.current?.setView(sceneView);
   }, [sceneView, tick]);
-
   /*
    * いまログインしているほかの人（近景だけ。いまの G-102〜G-104。`walk4.ts`）。読むのはくらしが読めた人、書くのは
    * 描いたキャラクターの姿で歩く人だけ。印の置き場は Ver.4 の島の名前（いまの版の島の人には見えない）。

@@ -476,6 +476,9 @@ const stamp = await p.evaluate(([root, markSel]) => {
   return {
     // 遊ぶ島の枠は色の持ち替えの印を持たない。1枚の絵の置き場（`/game/poster/<島>-wide.webp`）から読む
     島: isle?.getAttribute("data-theme") || /\/poster\/([^/]+?)-(?:phone|wide)\./.exec(document.querySelector(".gi-poster img")?.getAttribute("src") || "")?.[1] || "",
+    /* 島の絵の版（表紙の止まった1枚の道に付く中身の指紋。焼き直すと替わる）。字が同じでも、島の置き場や版が替わった夜は撮り直す
+       （2026-12-19 に全員を新しい版の島へ替えたあとも、共有の画は前の版の島のまま残っていた） */
+    島の版: /\?v=([0-9a-z]+)/.exec(document.querySelector(".gi-poster img")?.getAttribute("src") || "")?.[1] || "",
     看板: lines(".hero-logo"),
     帯: lines(".hero-say"),
     // 旅が終われば要素ごと消える。**消えたことも「変わった」**なので null で残す

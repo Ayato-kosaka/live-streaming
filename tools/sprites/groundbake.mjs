@@ -47,7 +47,7 @@ const FAR_LO = 0.25;
 /** webp の質 */
 const Q = 0.8;
 
-const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'])\/\/.*$/gm, "$1").replace(/\s+/g, " ");
+export const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'])\/\/.*$/gm, "$1").replace(/\s+/g, " ");
 
 /** 地面が読まない欄（物を置くだけの欄。変えても地面の絵は変わらない） */
 const NOT_GROUND = new Set(["key", "name", "decor", "trees", "far", "poster", "posts", "gatherSpots", "homes", "spawn", "reservedRule", "keepers", "blocks", "townRules"]);
@@ -94,7 +94,7 @@ export async function resolve(spec, ctx, next) {
 }
 
 /** ブラウザへ、site/ の .ts を1枚ずつ渡す（型を外し、`@/` と拡張子の無い import を道に直す） */
-function serve(path) {
+export function serve(path) {
   const file = join(SITE, path);
   if (path.endsWith(".json")) return `export default ${readFileSync(file, "utf8")};`;
   const src = stripTypeScriptTypes(readFileSync(file, "utf8"), { mode: "transform" });

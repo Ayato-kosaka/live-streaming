@@ -1,74 +1,128 @@
 /**
- * **表紙の最初の1枚（`site/public/game/poster/<島>-*.webp`）が、いまの絵の目録で焼かれているか。**
- *
- * 2026-12-09、最初の1枚を焼いた1分後にレシピ屋と着せ替えの家の絵が差し替わり、表紙では描き手が届いた瞬間に
- * 家がすり替わった（レビュー第1周）。焼いた道具（`gameposter.mjs`）が `poster/<島>.json` に目録の指紋を控えるので、
- * いまの目録（`site/public/game/art.json`）と食い違えば赤にする。直しかたは
- * `SPORT=<port> node tools/sprites/gameposter.mjs`（書き出しを配ってから）。
+ * **表紙の最初の1枚（`site/public/game/poster/`）が、いまの島で焼かれているか。**
  *
  *   node tools/sprites/gameposter_selftest.mjs
+ *   BREAK=moved node tools/sprites/gameposter_selftest.mjs   # わざと食い違わせて回す → 1
+ *
+ * 表紙は、止まった1枚を先に出し、描き手が届いたら同じ場所に描いた島へ入れ替える。1枚が古いと、描いた瞬間に島が替わって見える。
+ *
+ * - 2026-12-09: 1枚を焼いた1分後に家の絵が差し替わり、家がすり替わった
+ * - 2026-12-19: 全員を Ver.4 の島へ替えたのに、1枚だけ前の版の島のまま残った。前の見張りは絵の目録しか見ておらず、
+ *   島が替わっても・物の置き場を動かしても緑だった
+ *
+ * ## 足（4本）
+ *  1. print   焼いたときの指紋（島の定義の全部・地面の描き方・絵の目録・写っている絵の中身）が、いまのものと同じ
+ *  2. files   1枚が2つとも在り、中身が控え（`cover.gen.ts` の `v`。絵の道に付く）と同じ
+ *  3. layer   表紙に焼く島（`islands/cover.ts`）が、答えの無いときに描く島（`gate4.ts` の `COVER_LAYER`）と同じ版
+ *  4. wire    表紙（`GameIsland.tsx`・`GameLive.tsx`）が島の定義を `cover.ts` からだけ引き、落ちたときの面も同じ絵の道を使う
+ *
+ * あわせて、巡回が「最初の1枚と描いたあとが違う」と言う判定（`cover_look.mjs` の `coverBad`）を、見本の数で確かめる。
+ *
+ * 赤くなったら `node tools/sprites/gameposter.mjs`（1分ほど。書き出しは要らない）で焼き直す。
  */
-import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { KINDS, coverPrint, imagePrint, load } from "./gameposter.mjs";
+import { coverBad } from "./cover_look.mjs";
+import { repoRoot } from "./repo.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const POSTER = join(ROOT, "site", "public", "game", "poster");
-const ART = join(ROOT, "site", "public", "game", "art.json");
-
-/**
- * 目録の指紋（`gameposter.mjs` と同じ式）。行ごとの中くらいの写し（`md`）は外して数える: 最初の1枚は描き手の
- * `poster` の段で描き、その段は小さい写し（`lo`）か元の絵しか読まない（`scene.ts` の `stepSharp` は `poster` で返る）。
- * `md` を足しただけで「古い目録で焼かれている」と言わない（2026-12-11。#375・G-156 で `md` を足した）。スマホがはじめに読む
- * 極小の写し（`xs`）も、`poster` の段は読まない（`scene.ts` の `need0` は `poster` なら `loOf`。2026-12-22・記録 #410）
- */
-export const artPrint = (buf) => {
-  const art = JSON.parse(String(buf));
-  if (art && typeof art === "object") for (const e of Object.values(art)) if (e && typeof e === "object") {
-    delete e.md;
-    delete e.xs;
-  }
-  return createHash("sha256").update(JSON.stringify(art)).digest("hex").slice(0, 16);
+const SITE = join(repoRoot(), "site");
+const PUBLIC = join(SITE, "public");
+const disk = (p) => readFileSync(join(PUBLIC, p));
+const { def, was, files } = await load();
+const at = (p) => import(pathToFileURL(join(SITE, "components", "game", p)).href);
+const [{ ISLAND4 }, { gameIslandOf }, { COVER_LAYER }] = await Promise.all([at("v4/district.ts"), at("islands/index.ts"), at("v4/gate4.ts")]);
+const text = (p) => readFileSync(join(SITE, "components", p), "utf8");
+const BASE = {
+  def,
+  gen: was,
+  files,
+  read: disk,
+  src: { island: text("game/GameIsland.tsx"), live: text("game/GameLive.tsx"), fallen: text("fresh/Fallen.tsx") },
 };
 
-/** 島ごとの食い違い（無ければ空） */
-export function stale(posterDir, artBuf) {
-  const now = artPrint(artBuf);
-  const out = [];
-  const islands = new Set(
-    readdirSync(posterDir)
-      .filter((f) => f.endsWith(".webp"))
-      .map((f) => f.replace(/-(phone|wide)\.webp$/, "")),
-  );
-  for (const island of islands) {
-    const f = join(posterDir, `${island}.json`);
-    if (!existsSync(f)) {
-      out.push(`${island}: 焼いたときの目録の控え（poster/${island}.json）が無い`);
-      continue;
-    }
-    const was = JSON.parse(readFileSync(f, "utf8")).art;
-    if (was !== now) out.push(`${island}: 最初の1枚は古い目録で焼かれている（控え ${was} / いま ${now}）`);
+function legs({ def: d, gen, files: fs, read, src }) {
+  const out = { print: "", files: "", layer: "", wire: "" };
+  const now = coverPrint(d, fs, read);
+  if (now !== gen.print) out.print = `焼いたとき ${gen.print || "なし"}・いま ${now}`;
+  if (!fs.length) out.print ||= "写っている絵の一覧が空";
+  for (const k of KINDS) if (!existsSync(join(PUBLIC, d.poster[k].src))) out.files = `${d.poster[k].src} が無い`;
+  if (!out.files) {
+    const v = imagePrint(d, read);
+    if (v !== gen.v) out.files = `控え ${gen.v}・いまの絵 ${v}`;
   }
+  const want = COVER_LAYER === "v4" ? ISLAND4 : gameIslandOf(d.key);
+  if (d.name !== want.name || JSON.stringify(d.houses) !== JSON.stringify(want.houses) || JSON.stringify(d.town) !== JSON.stringify(want.town)) out.layer = `表紙に焼く島が ${COVER_LAYER} の島ではない`;
+  if (!src.island.includes("coverIslandOf(") || src.island.includes("gameIslandOf(")) out.wire = "GameIsland.tsx が cover.ts の島を使っていない";
+  else if (!src.live.includes("coverIslandOf(") || src.live.includes("gameIslandOf(")) out.wire = "GameLive.tsx が cover.ts の島を使っていない";
+  else if (!src.fallen.includes("COVER_ART.v")) out.wire = "Fallen.tsx の絵の道に、中身の指紋が付いていない";
   return out;
 }
 
-/* 対照: 同じ中身は通り、1字ちがえば落ちる */
-{
-  const a = Buffer.from('{"x":1}');
-  if (artPrint(a) !== artPrint(Buffer.from('{"x":1}'))) throw new Error("対照: 同じ中身の指紋が違う");
-  if (artPrint(a) === artPrint(Buffer.from('{"x":2}'))) throw new Error("対照: 違う中身の指紋が同じ");
-  /* 中くらいの写しを足しただけなら同じ、小さい写しが変われば違う */
-  const lo = '{"k":{"src":"/a.webp","lo":{"src":"/lo/a.webp","w":1}}}';
-  if (artPrint(Buffer.from(lo)) !== artPrint(Buffer.from('{"k":{"src":"/a.webp","lo":{"src":"/lo/a.webp","w":1},"md":{"src":"/md/a.webp","w":2},"xs":{"src":"/xs/a.webp","w":1}}}')))
-    throw new Error("対照: md・xs を足しただけで指紋が変わる");
-  if (artPrint(Buffer.from(lo)) === artPrint(Buffer.from('{"k":{"src":"/a.webp","lo":{"src":"/lo/a.webp","w":2}}}')))
-    throw new Error("対照: lo が変わったのに指紋が同じ");
-}
+const first = files.find((f) => f !== "/game/art.json") ?? "";
+const CONTROLS = {
+  /* 家を1軒動かした（目録は1字も変わらない） */
+  moved: ["print", { ...BASE, def: { ...def, homes: def.homes.map((h, i) => (i ? h : { ...h, x: h.x + 10 })) } }],
+  /* 道の幅を変えた */
+  road: ["print", { ...BASE, def: { ...def, paths: def.paths.map((p, i) => (i ? p : { ...p, w: p.w + 2 })) } }],
+  /* 目録の寸法が替わった */
+  manifest: ["print", { ...BASE, read: (p) => (p === "/game/art.json" ? String(disk(p)).replace(/"w": ?(\d+)/, (_, n) => `"w":${+n + 1}`) : disk(p)) }],
+  /* 目録はそのまま、写っている絵だけ描き替えた */
+  repaint: ["print", { ...BASE, read: (p) => (p === first ? Buffer.concat([disk(p), Buffer.from([0])]) : disk(p)) }],
+  /* 焼いた絵だけ置き換えて、控え（絵の道の字）を替えていない */
+  swapped: ["files", { ...BASE, read: (p) => (p === def.poster.phone.src ? Buffer.from("x") : disk(p)) }],
+  /* 前の版の島のまま（2026-12-19 に起きたこと） */
+  oldisle: ["print,layer", { ...BASE, def: gameIslandOf(def.key) }],
+  /* 表紙が前の引きかたに戻った */
+  unwire: ["wire", { ...BASE, src: { ...BASE.src, island: BASE.src.island.replaceAll("coverIslandOf(", "gameIslandOf(") } }],
+};
+const red = (r) => Object.entries(r).filter(([, v]) => v).map(([k]) => k);
 
-const bad = stale(POSTER, readFileSync(ART));
-if (bad.length) {
-  for (const b of bad) console.error(`::error::${b}。SPORT=<port> node tools/sprites/gameposter.mjs で焼き直す`);
-  process.exit(1);
+const only = process.env.BREAK;
+if (only) {
+  if (!CONTROLS[only]) process.exit(2);
+  const r = legs(CONTROLS[only][1]);
+  console.log(r);
+  process.exit(red(r).length ? 1 : 0);
 }
-console.log("ok 表紙の最初の1枚は、いまの絵の目録で焼かれている");
+let bad = 0;
+for (const [k, v] of Object.entries(legs(BASE))) {
+  if (v) bad++;
+  console.log(v ? `::error::表紙の最初の1枚（${k}）: ${v}。node tools/sprites/gameposter.mjs で焼き直す` : `  ok  ${k}`);
+}
+/* 読まない写し（md・xs）を足しただけでは鳴らない */
+const noisy = coverPrint(def, files, (p) => {
+  if (p !== "/game/art.json") return disk(p);
+  const art = JSON.parse(String(disk(p)));
+  for (const e of Object.values(art)) if (e && typeof e === "object" && e.src) e.xs = { src: "/x.webp", w: 1, h: 1 };
+  return JSON.stringify(art);
+});
+if (noisy !== coverPrint(def, files)) {
+  bad++;
+  console.log("  NG  読まない写しを足しただけで鳴る");
+}
+for (const [name, [leg, args]] of Object.entries(CONTROLS)) {
+  const got = red(legs(args)).join();
+  if (got !== leg) bad++;
+  console.log(`  ${got === leg ? "ok" : "NG"}  BREAK=${name} → 落ちた [${got}]（狙い ${leg}）`);
+}
+/* 巡回の表紙の段の判定 */
+{
+  const door = (o = {}) => ({ id: "map", href: "/map", plate: [100, 100, 160, 126], house: [105, 130, 155, 190], hit: "map", ...o });
+  const run = (lay, after = door()) => coverBad({ first: { doors: [door()] }, after: { doors: after ? [after] : [] }, lay: { diff: 0.02, dx: 0, dy: 0, ...lay } });
+  const cases = [
+    ["同じ島", run({}), 0],
+    ["島が違う", run({ diff: 0.6 }), 1],
+    ["島がずれる", run({ dx: 3 }), 1],
+    ["名札が動く", run({}, door({ plate: [110, 100, 170, 126] })), 1],
+    ["名札が家から離れている", run({}, door({ house: [105, 190, 155, 250] })), 1],
+    ["名札を押してもほかの入口に当たる", run({}, door({ hit: "apps" })), 1],
+    ["入口が消える", run({}, null), 1],
+  ];
+  for (const [name, got, n] of cases) {
+    if (got.length !== n) bad++;
+    console.log(`  ${got.length === n ? "ok" : "NG"}  巡回の判定「${name}」→ ${got.length} 件（狙い ${n}）`);
+  }
+}
+process.exit(bad ? 1 : 0);

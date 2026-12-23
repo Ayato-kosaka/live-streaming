@@ -24,7 +24,7 @@ import "@/app/css/gameisle.css";
 import { PLACES } from "@/components/island/layout";
 import { UI } from "@/content/voice";
 import { farBoot, farCss, farIn, farLayout, posterBoxes, type FarBootX, type FarIn, type Hud, type HudKey } from "./farLayout";
-import { coverIslandOf } from "./islands/cover";
+import { coverIslandOf, posterSrc } from "./islands/cover";
 import type { IslandDef } from "./islands/types";
 import GameLive, { type LookMap } from "./GameLive";
 
@@ -125,6 +125,7 @@ export default function GameIsland({
   /** 章の島の面では、島の名前の札がこの面の見出し（h1）になる（`IsleStage.tsx` と同じ） */
   sign?: { name: string; note: string };
 }) {
+  /* 焼くのは、描き手が描く版と同じ島（Ver.4）。名札・カメラ・止まった1枚・小さい地図がぜんぶここから出る */
   const def = coverIslandOf(island);
   if (!def) return null;
   const inp = farIn(def);
@@ -140,9 +141,9 @@ export default function GameIsland({
       <GameLive island={def.key} folk={folk} cover={cover} box={def.far.box} look={lookMap(def)}>
         <picture className="gi-poster">
           {/* 431px からは島ぜんぶの1枚（431〜639 の縦長の窓も、スマホの1枚では覆えない） */}
-          <source media="(min-width: 431px)" srcSet={def.poster.wide.src} />
+          <source media="(min-width: 431px)" srcSet={posterSrc(def.poster.wide.src)} />
           <img
-            src={def.poster.phone.src}
+            src={posterSrc(def.poster.phone.src)}
             alt=""
             width={Math.round(def.poster.phone.w * def.poster.phone.res)}
             height={Math.round(def.poster.phone.h * def.poster.phone.res)}

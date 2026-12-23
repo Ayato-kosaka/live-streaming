@@ -4,6 +4,7 @@
  * - 品を手に入れた: 持ち物（`view.bag`）の前と後を比べ、増えた品を「トマト +1」で（品のイラストが持ち物のボタンへ飛ぶ）
  * - 経験値が入った: 答えの中の趣味の経験値（旅の受け取りなど）を「旅歩き +30」で（趣味のアイコンつき）
  * - デイリー依頼を達成した: 「デイリー依頼 達成」と報酬の数（2秒）
+ * - 第8話から先の話を終えた: 「第8話のお礼」と報酬の数（VS-27）
  * - 島民レベル・趣味の習熟度が上がった: 短い祝いのあと、増えたもののカード（島民レベルの表 `view.levels` の行から）
  *
  * 字は遊ぶ人の言葉だけ（VU-8）。断りの字（`WHY4`）も、仕組みの言い方を出さない。
@@ -12,6 +13,7 @@
 import { UI_ART } from "../../art";
 import type { Hobby4, Progress4, View4 } from "../api4";
 import type { Gain4, Notice4 } from "../ui/notice";
+import { CHAPTERS } from "../story/script";
 import { FEATURE4 } from "./feature4";
 import { hobbyGainRows4, type HobbyRow4 } from "./hobby/hobby4";
 import { HOBBY_NAME4, iconSrc4, itemLook4 } from "./table4";
@@ -94,6 +96,16 @@ export function replyOf4(prev: View4 | null, next: View4, got: Record<string, un
   for (const [k, h] of Object.entries(XP_OF)) {
     const xp = (got?.[k] as { xp?: unknown } | undefined)?.xp;
     if (typeof xp === "number" && xp > 0) notices.push({ text: `${HOBBY_NAME4[h]} +${xp}`, art: iconSrc4(h) });
+  }
+
+  /* 話を終えた報酬（第8話から先。VS-27） */
+  if (p?.chapter) {
+    notices.push({
+      text: `${CHAPTERS[p.chapter.id]?.no ?? "物語"}のお礼　コイン +${p.chapter.coins}・島民経験値 +${p.chapter.xp}`,
+      art: UI_ART.coin,
+      tone: "done",
+      ms: 2000,
+    });
   }
 
   /* デイリー依頼を達成した */

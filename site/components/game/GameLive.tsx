@@ -39,7 +39,6 @@ import { useAuth, useOwner } from "@/lib/auth";
 import { hrefOf } from "@/content/kinds";
 import { UI } from "@/content/voice";
 import { doorBack, holdBack, replaceUrl } from "./backStack";
-import { posterOf } from "./local";
 import { pausedFor } from "./pause";
 import { holdFrames } from "./hold";
 import { mayPrebuild, resumeWalk } from "./begin";
@@ -420,7 +419,6 @@ export default function GameLive({
   const [woke, setWoke] = useState(false);
   /** 描き手が描き終わったか（止まった1枚を下げる） */
   const [live, setLive] = useState(false);
-  const [poster, setPoster] = useState<"phone" | "wide" | null>(null);
 
   /** 頼んだ段（描き手へ渡す）。いつも全景で始め、覚えない */
   const [want, setWant] = useState<Mode>("far");
@@ -762,15 +760,6 @@ export default function GameLive({
     if (cover) rememberVisit();
   }, [cover]);
 
-  /* 最初の1枚を作る道具（`tools/sprites/gameposter.mjs`）だけが使う。本番の面では開かない（`local.ts`） */
-  useEffect(() => {
-    const p = posterOf();
-    if (p) {
-      setPoster(p);
-      setWoke(true);
-    }
-  }, []);
-
   /* マウスのある広い画面は、画面が落ち着いたら待たずに島を動かす */
   useEffect(() => {
     if (paused() || !window.matchMedia("(min-width: 640px) and (hover: hover) and (pointer: fine)").matches || !mayPrebuild()) return;
@@ -835,7 +824,6 @@ export default function GameLive({
       className="gi-frame"
       ref={frame}
       data-live={live ? "1" : undefined}
-      data-poster={poster ?? undefined}
       data-view={view}
       data-ride={ride && !ride.out ? "1" : undefined}
       data-full={full ? "1" : undefined}
@@ -1001,7 +989,6 @@ export default function GameLive({
           els={els}
           folk={folk}
           firstTap={firstTap}
-          poster={poster}
           onReady={onReady}
           mode={want}
           pendingAt={pendingAt}
