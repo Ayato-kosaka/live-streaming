@@ -255,6 +255,9 @@ const checks = [
           placed.add(m[1] ?? m[2]);
           if (!/Bench\.tsx$/.test(file)) player.add(m[1] ?? m[2]);
         }
+        /* 趣味の画面は1枚で5つの趣味を出し、「？」もその趣味の鍵で引く */
+        if (file.endsWith("Hobby4.tsx") && src.includes("help={<Help4 id={id} />}"))
+          for (const id of X03_2_BOARDS.filter((x) => (e.place[x] ?? "").includes("趣味の画面の見出し"))) placed.add(id), player.add(id);
         if (/\bHELP\b[^;]*from "(?:\.\.\/)+words"/.test(src)) return `${file} が いまの版の HELP を読む`;
       }
       const miss = X03_2_BOARDS.filter((id) => !placed.has(id));
@@ -644,7 +647,7 @@ async function envOf(patches) {
   switch (patches.tag) {
     case "h-board": env.boards = env.boards.filter((id) => id !== "market"); delete env.help.market; break;
     case "h-place": delete env.place.studio; break;
-    case "t-two": env.help.cook = env.help.cook.replace("お手伝い。", "手伝います。"); break;
+    case "t-two": env.help.cook = env.help.cook.replace("見に行きましょう。", "見に行こう。"); break;
     case "t-dup": {
       const p = part("hobby", "cook");
       chapter("memory").parts = [{...p, id: "cook2", art: undefined, fig: {...p.fig, id: "cook2"}}];
@@ -654,7 +657,7 @@ async function envOf(patches) {
     }
     case "h-old": env.help.pet = env.help.pet.replace("いっしょに島を歩きます。", "いっしょに島を歩き、病気のときは病院へ。"); break;
     case "h-old-farm": env.help.shop = env.help.shop.replace("売店では食材を買えて", "売店では畑の食材を買えて"); break;
-    case "h-count": env.help.cook = env.help.cook.replace("ときどき", "1品につき2回"); break;
+    case "h-count": env.help.cook = env.help.cook.replace("コンロの上に", "1品につき2回、コンロの上に"); break;
     case "h-long": env.help.level += "島のみんなで見せ合える。"; break;
     case "h-inner": env.help.shop = env.help.shop.replace("アプリの棚には", "アプリのバフには"); break;
     case "w-board":
