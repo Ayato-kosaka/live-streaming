@@ -216,6 +216,8 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
   /* ------------------------------------------------------------ すること（主人公が順に回る） */
 
   const jobs = useRef<Job[]>([]);
+  /** いましていること（2度押しても、同じ皿を2回取りに行かない） */
+  const doing = useRef<Job | null>(null);
   const names = view.travel?.names?.foods;
   /** 手元（皿を受ける所） */
   const hands = useCallback((): P4 => {
@@ -319,7 +321,7 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
     free.current = false;
     try {
       while (jobs.current.length && !gone.current) {
-        const j = jobs.current.shift()!;
+        const j = (doing.current = jobs.current.shift()!);
         const at = standAt(j.no);
         const m = stage.me();
         const there = Math.hypot(m.x - at.x, (m.y - at.y) * 1.4) < 16 || (await stage.goTo(at)) || (!stage.me().walking && near(j.no, 86));
@@ -333,12 +335,13 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
         await live.current.DO[j.what](j);
       }
     } finally {
+      doing.current = null;
       free.current = true;
     }
   }, [stage, near, range]);
   const add = useCallback(
     (j: Job, first = false) => {
-      if (jobs.current.some((x) => x.no === j.no && x.what === j.what)) return;
+      if ([doing.current, ...jobs.current].some((x) => x?.no === j.no && x.what === j.what)) return;
       if (first) jobs.current.unshift(j);
       else jobs.current.push(j);
       void run();
@@ -432,7 +435,7 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
   const hotFace = hot ? faces.find((f) => f.no === hot.no) : null;
   return (
     <>
-      <Bubbles stage={stage} faces={faces} hot={warm ? hot : null} away={away} pick={pick} peek={peek} goldAt={goldAt} press={press} near={near} />
+      <Bubbles stage={stage} faces={faces} hot={warm ? hot : null} away={away} pick={pick} quiet={!!got} peek={peek} goldAt={goldAt} press={press} near={near} />
       {pick !== null && list?.items.length ? (
         <>
           <Look stage={stage} no={pick} foods={cur?.can ? cur.need.map((x) => x.food) : []} />
@@ -503,6 +506,7 @@ function Bubbles({
   hot,
   away,
   pick,
+  quiet,
   peek,
   goldAt,
   press,
@@ -513,6 +517,8 @@ function Bubbles({
   hot: { no: number; heat: number } | null;
   away: boolean;
   pick: number | null;
+  /** 皿を掲げているあいだ。火の合図のほかの泡を引っ込めて、皿と名前だけを見せる */
+  quiet: boolean;
   peek: ReturnType<typeof useStoves4>["peek"];
   goldAt: React.RefObject<Record<number, number>>;
   press: (no: number) => void;
@@ -528,6 +534,9 @@ function Bubbles({
   /** 前に立っている台（この台の泡だけ大きくする。隣の台の泡が、主人公の手元に被らない） */
   const [front, setFront] = useState(0);
   const frontRef = useRef(0);
+  /** 煮えているあいだに、つぎに使える台（見えている空きが無いときだけ、いちばん近い1台を画面のふちで指す） */
+  const [idle, setIdle] = useState(0);
+  const idleRef = useRef(0);
   useTick4(stage, (dt, now) => {
     if (now - last.current > 90) {
       last.current = now;
@@ -537,6 +546,13 @@ function Bubbles({
         return Math.hypot(m.x - a.x, m.y - a.y) < 34;
       });
       if ((at1?.no ?? 0) !== frontRef.current) setFront((frontRef.current = at1?.no ?? 0));
+      let to = 0;
+      if (at1 && live.current.faces.some((x) => x.kind === "cook")) {
+        const free = live.current.faces.filter((x) => x.kind === "empty");
+        if (free.length && !free.some((x) => x.no !== at1.no && stage.inView({ x: stoveAt(x.no).x, y: stoveAt(x.no).y - BUBBLE_UP }, 0)))
+          to = free.map((x) => ({ no: x.no, d: Math.hypot(stoveAt(x.no).x - m.x, stoveAt(x.no).y - m.y) })).sort((a, b) => a.d - b.d)[0].no;
+      }
+      if (to !== idleRef.current) setIdle((idleRef.current = to));
       const k = 1 / stage.scale();
       const f = stage.safe();
       const kept: { x: number; y: number; r: number }[] = [];
@@ -546,7 +562,7 @@ function Bubbles({
         let best: { dx: number; dy: number; x: number; y: number; r: number; hit: number } | null = null;
         for (const [ox, oy] of SHIFT) {
           const e = stage.edge({ x: s.x + ox * k, y: s.y - BUBBLE_UP + oy * k });
-          const r = e.out ? 24 : x.no === hot?.no || x.no === frontRef.current ? 33 : 19;
+          const r = e.out ? 24 : (x.kind === "cook" && x.live) || x.no === frontRef.current ? 33 : 19;
           const px = e.out ? e.x : Math.max(f.x0, Math.min(f.x1, e.x));
           const py = e.out ? e.y : Math.max(f.y0, Math.min(f.y1, e.y));
           const hit = kept.reduce((m, q) => Math.max(m, q.r + r + 2 - Math.hypot(q.x - px, q.y - py)), 0);
@@ -572,7 +588,6 @@ function Bubbles({
   return (
     <>
       {faces.map((f) => {
-        const hotOne = f.no === hot?.no;
         const live1 = f.kind === "cook" && f.live;
         const icon = live1 ? ICON.turner : f.kind === "ready" ? ICON.mitt : f.kind === "burnt" ? ICON.broom : f.kind === "empty" ? ICON.pot : undefined;
         const label = live1 ? "火を見る" : f.kind === "ready" ? "料理を受け取る" : f.kind === "burnt" ? "焦げた皿を片づける" : f.kind === "empty" ? "料理する" : "煮えています";
@@ -585,12 +600,12 @@ function Bubbles({
             label={label}
             /* 合図の泡は、選び口が出ていても押せる（選び口の外を押す面より前） */
             rank={rankOf(f)}
-            near={hotOne || f.no === front ? Infinity : 0}
-            edge={f.kind !== "empty"}
+            near={live1 || f.no === front ? Infinity : 0}
+            edge={f.kind !== "empty" || f.no === idle}
             onPress={() => press(f.no)}
             art={icon ?? (f.kind === "cook" ? dishPic4(f.dish) ?? ICON.pot : undefined)}
             dial={(): Dial4 => {
-              if (pick === f.no) return { off: true };
+              if (pick === f.no || (quiet && !live1)) return { off: true };
               const gold = goldAt.current[f.no];
               if (gold && performance.now() - gold < GOLD_MS) return { ring: 1, color: GOLD };
               if (f.kind === "empty") return {};
@@ -637,7 +652,7 @@ function Over({ stage, children }: { stage: Stage4; children: React.ReactNode })
     const m = stage.me();
     const s = stage.toScreen({ x: m.x, y: m.y - 104 });
     const w = stage.size().w;
-    if (el.current) el.current.style.transform = `translate3d(${Math.max(130, Math.min(w - 130, s.x)).toFixed(1)}px, ${Math.max(150, s.y).toFixed(1)}px, 0)`;
+    if (el.current) el.current.style.transform = `translate3d(${Math.max(130, Math.min(w - 130, s.x)).toFixed(1)}px, ${Math.max(stage.safe().y0, s.y).toFixed(1)}px, 0)`;
   });
   return (
     <div ref={el} className="ck-over">

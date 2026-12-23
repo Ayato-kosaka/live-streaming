@@ -416,7 +416,9 @@ export const STATES = [
         const steps = what === "cue" ? [] : [{ i: 0, input: { t: what === "burnt" ? null : cue }, judge: what === "burnt" ? "miss" : "hit", at: now - ago + cue + (what === "burnt" ? plan.grace : 0) }];
         pots.play.cook[String(i + 1)] = { id: `tour-pot-${i}`, startedAt: now - ago, seed: 7 + i, plan, steps, shownAt: null, paid: { items: {} } };
       });
-      return { ...life, play: pots.play, recipes: own, bag: Object.fromEntries(Object.entries({ ...life.bag, ...foods }).filter(([, n]) => n > 0)), cooked: Object.fromEntries(own.slice(0, 2).map((x) => [x, Math.max(1, Math.floor(o.made / 2))])), intro,
+      /* 覚えているあいだの人は、まだ何も作り終えていない（1品目に「はじめて」が付く） */
+      const dex = o.made > 9 ? life.dex : Object.fromEntries(Object.entries(life.dex ?? {}).filter(([k]) => !own.some((x) => k === `d:${x}`)));
+      return { ...life, dex, play: pots.play, recipes: own, bag: Object.fromEntries(Object.entries({ ...life.bag, ...foods }).filter(([, n]) => n > 0)), cooked: Object.fromEntries(own.slice(0, 2).map((x) => [x, Math.max(1, Math.floor(o.made / 2))])), intro,
         /* 案内鳥が「おなかがすいたみたい」と話しかけて、台の前をふさがない */
         petState: Object.fromEntries(Object.entries(life.petState ?? {}).map(([k, v]) => [k, { ...v, full: 100, fullAt: now }])) };
     },
@@ -1320,7 +1322,8 @@ export async function makeServer(G, state) {
    */
   const saved = SAVE_FROM ? JSON.parse(readFileSync(fromRoot(SAVE_FROM), "utf8")) : null;
   let skew = saved ? Math.max(0, saved.now - Date.now()) : 0;
-  const clock = () => Date.now() + skew;
+  let follow = null;
+  const clock = () => (follow ? follow() : Date.now()) + skew;
   await db.doc(G.sv.SWITCH_PATH).set({ mode: "v4", cutoverAt: 0, marketStopAt: null });
   if (state.id === "existing" || state.from === "existing") {
     const now = clock();
@@ -1354,6 +1357,10 @@ export async function makeServer(G, state) {
     last: () => last,
     /** 置き場の「いま」（進めた分を足した時刻） */
     now: clock,
+    /** 置き場の時計を、止めて進める画面の時計に合わせる（`world_film.mjs`。実の時計のままだと、撮るあいだに口だけ先へ進む） */
+    follow(fn) {
+      follow = fn;
+    },
     /** 置き場の時計を進める（ミリ秒）。進めた合計を返す */
     advance(ms) {
       skew += Math.max(0, ms);

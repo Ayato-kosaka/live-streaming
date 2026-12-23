@@ -24,8 +24,8 @@ export const shelfAt = (no: number): P4 => {
   const s = stoveAt(no);
   return { x: s.x, y: s.y - SHELF };
 };
-/** 泡の高さ（煙突の上） */
-export const BUBBLE_UP = 104;
+/** 泡の高さ（煙突に掛かる所。もっと上げると、奥の台の鍋に前の台の泡が乗り、どちらの台の泡か分からなくなる） */
+export const BUBBLE_UP = 86;
 /** 材料を渡してくれる宿の人（シェフおじ）の手元 */
 export const GIVER: P4 = { x: CHEF_AT4[0], y: CHEF_AT4[1] - 34 };
 /** 中庭が見えているとみる広さ（主人公から台まで） */

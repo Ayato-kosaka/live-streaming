@@ -402,7 +402,7 @@ const BREAKS = {
   noeve: ["戻った瞬間に合図を出す（構える間が無い）", ["far"], () => swap("export const EVE_MS = 600;", "export const EVE_MS = 0;")],
   slowhit: ["口の答えが来てから、押せたを知らせる", ["quick"], () =>
     swap('    stepRef.current(no, "hit");\n', "").replace("      const got = ", '      if (t !== null) stepRef.current(no, "hit");\n      const got = ')],
-  noundo: ["断られても、押せたのままにする", ["quick"], () => swap('if (t !== null) stepRef.current(no, "undo");\n        if (!got.already)', "if (!got.already)")],
+  noundo: ["断られても、押せたのままにする", ["quick"], () => swap('if (t !== null) stepRef.current(no, "undo");\n        /*', "/*")],
 };
 
 async function run(src) {

@@ -43,3 +43,5 @@
 .gi-frame:has(.wd-pick) .ck-see { opacity: 0; visibility: hidden; }
 @keyframes ck-shake { 25% { transform: translateX(-2px) rotate(-1deg); } 75% { transform: translateX(2px) rotate(1deg); } }
 @media (prefers-reduced-motion: reduce) { .wd4 .ck-see[data-heat="3"], .ck-need > li { animation: none; } }
+/* 選んでいるあいだは、手に入れた物の札を出さない（材料の丸に重なって、数が読めない） */
+body:has(.ck-need) .u4-notices { visibility: hidden; }

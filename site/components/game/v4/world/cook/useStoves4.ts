@@ -53,7 +53,7 @@ export type CookPlay4 = {
 /** 口が返すクッキングの欄（`parts/cook.ts` の `CookView4`。台所が読むところだけ） */
 export type Cook4 = {
   stoves: number;
-  /** `got` は教わった順（0 が最初。台所の板の並びと最初の選びに使う） */
+  /** `got` は教わった順（0 が最初。選び口の並びと最初の選びに使う） */
   recipes: { id: string; level: number; uses: Record<string, number>; can: number; got?: number }[];
   /** レシピ屋に並ぶレシピ（`uses` は1品の材料・`away` はそのうち、行き先をまだ持っていない街でしか採れないもの → 街の名前。古い口は返さない） */
   shelf: { id: string; level: number; price: number; uses?: Record<string, number>; away?: Record<string, string> }[];
@@ -269,7 +269,8 @@ export function useStoves4(
       /* 押せたは、押した瞬間に知らせてある（`tap`）。ここで知らせるのは、逃したと、押したのに逃した扱いだけ */
       if (got.step.judge === "miss") {
         if (t !== null) stepRef.current(no, "undo");
-        if (!got.already) stepRef.current(no, "miss");
+        /* 焦げたのを見届けていた（猶予が過ぎて、こちらから送った）なら、口が先に数え終えていても知らせる */
+        if (!got.already || t === null) stepRef.current(no, "miss");
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
