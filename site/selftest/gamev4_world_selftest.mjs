@@ -213,7 +213,7 @@ const LEGS = {
       has("if (worldNow4().scene) return void", "場面のあいだに、帯の1行が出る") ??
       has("setSpots(spots, hush4())", "台所の点が、遊びの点と二重に在る") ??
       has("sheet.id : world.scene", "物語の層に、場面のあいだが伝わらない（会話が場面の前で始まる）") ??
-      has("const wait = hudHidden || !!world.scene;", "場面のあいだに、手に入れた知らせが出る") ??
+      has("const hudHidden = !!talk || held || !!world.scene ||", "場面のあいだに、手に入れた知らせが出る") ??
       has("away={front.away}", "会話や板が前に来ても、遊びが止まらない") ??
       (/badge/.test(isle) ? "店の扉の上に、料理の写真の吹き出しがまだ在る（VU-95）" : null)
     );

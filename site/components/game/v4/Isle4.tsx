@@ -1787,12 +1787,11 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const sideTalk = folkNear && focus && keeperOf(folkNear.icon)?.yields && !claimed?.here ? folkNear.icon : null;
   const sidePress = usePress4(() => sideTalk && openTalk(sideTalk), undefined);
 
-  /** HUD を消す（会話・全画面。世界を残す板とメニューのあいだは残す。VU-14） */
-  const hudHidden = !!talk || held || (!!boardId && !WORLD4.has(boardId)) || sheet?.kind === "landmark" || sheet?.kind === "signin" || sheet?.kind === "studio";
+  /** HUD を消す（会話・全画面・島の中の遊びの場面。世界を残す板とメニューのあいだは残す。VU-14） */
+  const hudHidden = !!talk || held || !!world.scene || (!!boardId && !WORLD4.has(boardId)) || sheet?.kind === "landmark" || sheet?.kind === "signin" || sheet?.kind === "studio";
   /* 島民レベル・習熟度の祝いは、会話・全画面のあいだ待たせ、閉じてから出す（カードが会話と台所の画面をふさいでいた。Q1-3） */
   const holdGain = notices.hold;
-  const wait = hudHidden || !!world.scene;
-  useEffect(() => holdGain(wait), [wait, holdGain]);
+  useEffect(() => holdGain(hudHidden), [hudHidden, holdGain]);
   useEffect(() => setLookOut(zoomBtn.zoom === "small"), [zoomBtn.zoom]);
 
 
