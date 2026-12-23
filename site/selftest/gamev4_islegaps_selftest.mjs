@@ -84,7 +84,7 @@ const CONTROLS = [
   ["nomenudot", "dot", "Menu4.tsx", '            {dot && <i className="gm-tile-dot" aria-hidden="true" />}\n', ""],
   ["nohuddot", "dot", "Isle4.tsx", "        dot={dots.any}\n", "        dot={false}\n"],
   ["nowatch", "dot", "Isle4.tsx", "    up.current.onFresh(dots.any);", "    up.current.onFresh(false);"],
-  ["noauto", "extra", "Isle4.tsx", "        onRoute: (r) => setRouteNow(r && { ...r, byMenu: routeByMenu.current }),\n", ""],
+  ["noauto", "extra", "Isle4.tsx", "setRouteNow(r && { ...r, byMenu: routeByMenu.current });", ""],
   ["retryclosed", "extra", "Isle4.tsx", 'const NO_RETRY = new Set(["closed"]);', 'const NO_RETRY = new Set<string>();'],
   ["sharedseen", "v3", "fresh4.ts", 'export const SEEN_KEY4 = "menu4-seen-2";', 'export const SEEN_KEY4 = "menu-seen-2";'],
   ["leak", "v3", "PlayLayer.tsx", 'import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";', 'import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";\nimport { countsOf4 } from "./v4/fresh4";'],
@@ -337,7 +337,7 @@ function extraLeg(src) {
   const a = retry.exec(isle)?.[1];
   const b = retry.exec(play)?.[1];
   return first(
-    has(isle, "onRoute: (r) => setRouteNow(r && { ...r, byMenu: routeByMenu.current }),", "行き方の道を描き手から受けない（自動で歩くを出せない）"),
+    has(isle, "setRouteNow(r && { ...r, byMenu: routeByMenu.current });", "行き方の道を描き手から受けない（自動で歩くを出せない）"),
     has(isle, "scene.current?.walkRoute()", "自動で歩くのボタンが道を歩かない"),
     /\{route && !route\.auto && mode === "near" && !sheet && !talk && !held && !props\.menuOpen/.test(isle)
       ? null

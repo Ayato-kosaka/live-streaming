@@ -254,7 +254,7 @@ if (!DECOR_ONLY) {
     q.length === 0 && kinds.length > 0,
     `${kinds.length - q.length}/${kinds.length} 種（${kinds.map((k) => `${k.replace(/^(tree|lamp)-/, "")} ${r1(propH(k) / AVATAR_H)}`).join("・")}）${q.length ? `。外: ${q.join("・")}` : ""}`,
   );
-  control("建物", "樅の木の背を 140 にした定義", propProblems(DEF, (k) => (k === "tree-fir-snow" ? 140 : propH(k))));
+  control("建物", "樅の木の背を 140 にした定義", propProblems(DEF, (k) => (k === "tree-fir-plain" ? 140 : propH(k))));
   const lp = loProblems(DEF);
   const ln = new Set(makeGeo(DEF).buildings().flatMap((b) => artKeysOf(DEF, b).map((k) => gameSize(k)?.lo?.src).filter(Boolean))).size;
   row("建物", `絵の小さい写し（1単位 ${LO_PPU.join("〜")}px）と中くらいの写し（${MD_PPU.join("〜")}px）・元の絵と同じ。tools/game/art_lo.py`, lp.length === 0 && ln > 0, `${ln}枚${lp.length ? `。外: ${lp.slice(0, 4).join("・")}` : ""}`);
@@ -450,7 +450,9 @@ function roadProblems(def) {
   }
   /* 橋の板: 両の端につながる道の格（大通りがあれば大通り）の幅の帯に入る */
   for (const b of def.bridges) {
-    const touch = def.paths.filter((p) => b.ends.some(([x, y]) => polyDist(x, y, p.pts) <= 4));
+    /* 建つまで無い橋（`dayOne: false`）の道は、川の土手の手前で終える（橋の無いあいだ、道が川の上で切れて見えない。第3周） */
+    const reach = b.dayOne === false ? 70 : 4;
+    const touch = def.paths.filter((p) => b.ends.some(([x, y]) => polyDist(x, y, p.pts) <= reach));
     if (!touch.length) {
       out.push(`橋 ${b.id} につながる道が無い`);
       continue;

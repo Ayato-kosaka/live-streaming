@@ -122,10 +122,12 @@ export const NEAR_SMALL_K = (HOUSE_W * GOLDEN) / (FIGURE_W * ACROSS);
  * ここを import せず、`farIn()` が `FarIn.k` に詰めて渡す（`FAR_BOOT` に入る関数は外の名前を読めないため）。
  */
 /**
- * 寄りで、広い枠の縦に見せる世界（ワールド単位。G-131）。主人公が画面の縦の約 0.30。家1軒（300）は縦に収まりきらない近さ。
- * 190 から 200 へ（`ACROSS` と同じく倍率 0.95 倍。決定の記録 0073）
+ * 寄りで、広い枠の縦に見せる世界（ワールド単位。G-131）。主人公が画面の縦の約 0.19、家1軒（300）が縦に収まる。
+ * 前は 200 で、主人公が縦の 0.30 を占め、家の戸口に立つと屋根も名前の札も画面の外、行き先はいつも見えなかった（2026-12-23）
  */
-export const SPAN_H_NEAR = 200;
+export const SPAN_H_NEAR = 320;
+/** 寄りで、広い枠の倍率の下限（px/単位）。横に寝かせたスマホ（縦 390 前後）で、人が小さくなりすぎない */
+export const NEAR_MIN_S = 1.6;
 /** 会話中の足元の割合。板が下3割を覆うので、2人を上の6割に置く（interaction.md 4.7） */
 export const FOOT_TALK = 0.5;
 /** 引きの倍率の下限（px/単位。G-131）。建物2倍で、0.20 でも家は約 60px */
@@ -238,7 +240,7 @@ export const CELL = 16;
 /** 寄りの倍率（px/単位）。スマホは横幅で、広い枠は縦も見る（interaction.md 1.5） */
 export function sNear(W: number, H: number): number {
   const byW = W / (FIGURE_W * ACROSS);
-  return W < PHONE_MAX ? byW : Math.min(byW, H / SPAN_H_NEAR);
+  return W < PHONE_MAX ? byW : Math.min(byW, Math.max(NEAR_MIN_S, H / SPAN_H_NEAR));
 }
 
 /** 畑の柵の当たりの厚み（単位。辺の線から内と外へ、この半分ずつ）。G-150 */

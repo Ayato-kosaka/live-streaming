@@ -120,7 +120,7 @@ const BREAKS = [
   /* 広場の南西の角の菜園を、乗り場の屋根の後ろ（前の位置）に戻す */
   ["p17", "gather", "v4/island4.ts", 'g("pick", 17, "garden", "tomato", [3200, 1990]),', 'g("pick", 17, "garden", "tomato", [3200, 2075]),'],
   /* 路地の菜園を、街の入口の家（住んでる人の家）の後ろ（前の位置）に戻す */
-  ["p2", "gather", "v4/island4.ts", 'g("pick", 2, "garden", "tomato", [2730, 1491]),', 'g("pick", 2, "garden", "tomato", onLane(LANE1, 2900, 30)),'],
+  ["p2", "gather", "v4/island4.ts", 'g("pick", 2, "garden", "tomato", [2682, 1491]),', 'g("pick", 2, "garden", "tomato", onLane(LANE1, 2900, 30)),'],
   /* 畑を、名所の区画（像の橋）の後ろ（前の位置）に戻す（建った日に隠れる。既知の残りを増やす） */
   ["s5", "gather", "v4/island4.ts", 'g("shake", 5, "field", "carrot", [1160, 2340]),', 'g("shake", 5, "field", "carrot", [1222, 2499]),'],
   /* 同じ菜園を、乗り場の屋根のすぐ上（隠れはしないが、屋根に乗って見える。1回目の直しの位置）に戻す */
@@ -134,7 +134,11 @@ const BREAKS = [
   /* 写しを重ねない（隠れた主人公が見えない） */
   ["noxray", "xray", "scene", "      stepXray(dt);\n", "\n"],
   /* 手前の物を半透明にする前のやり方に戻す */
-  ["fade", "xray", "scene", "  const XRAY_A = 0.82;\n", "  const XRAY_A = 0.82;\n  const SEE_A = 0.45;\n"],
+  ["thick", "xray", "scene", "const XRAY_A = 0.34;", "const XRAY_A = 0.82;"],
+  ["norim", "xray", "scene", "rimOf(fig.texture,", "null && rimOf(fig.texture_,"],
+  /* 絵の矩形だけで「隠れた」とする */
+  ["boxhide", "xray", "scene", "if (cover ? cover[Math.floor(v * COVER_N) * COVER_N + Math.floor(u * COVER_N)] : u > 0.14 && u < 0.86 && v > 0.1) under.add(i);", "under.add(i);"],
+  ["fade", "xray", "scene", "  const XRAY_A = 0.34;\n", "  const XRAY_A = 0.34;\n  const SEE_A = 0.45;\n"],
   /* 塊の中でも折る */
   ["nowrap", "wrap", "css", ".gt-ph { white-space: nowrap; }", ".gt-ph { }"],
   /* ひらがなの語（助詞・送りがな・語尾）を前の塊に付けない */
@@ -142,7 +146,7 @@ const BREAKS = [
   /* 住人の言葉の頭のあいさつを外さない */
   ["hello", "greet", "talk.ts", ".map(timeless).filter(sayable);", ".filter(sayable);"],
   /* 夜の「おやすみなさい」を残す */
-  ["night", "greet", "talk.ts", 'return t.replace(HELLO_AT, "").replace(NIGHT_END, "").trim();', 'return t.replace(HELLO_AT, "").trim();'],
+  ["night", "greet", "talk.ts", 'return t.replace(HELLO_AT, "").replace(NIGHT_END, "$1").trim();', 'return t.replace(HELLO_AT, "").trim();'],
   /* 撮影の道具が、住人を配信者の絵で写す */
   ["ayato", "stand", "tour", "await offline(ctx, { stand: true });", "await offline(ctx);"],
   /* たかしを、大通りの車道の上（前の位置。中心線から 7）に戻す */
@@ -194,7 +198,7 @@ const BREAKS = [
   /* 乗り場の建物の絵を、読んでいない絵に差し替える */
   ["termpic", "terminal", "artJson", '"src": "/game/facility/bus-terminal.webp"', '"src": "/game/md/facility/bus-terminal.webp"'],
   /* 遠景の写しを、バスの入った前の絵から焼いたものに戻す */
-  ["termlo", "terminal", "artJson", '"of": "781f07b40891"\n  },\n  "md"', '"of": "5170bbe8e863"\n  },\n  "md"'],
+  ["termlo", "terminal", "artJson", '"of": "59fa5fd35414"\n  },\n  "md"', '"of": "5170bbe8e863"\n  },\n  "md"'],
   /* 乗り場の前のバスを、前の鍵（絵の表に無く、描かれない）に戻す */
   ["coachkey", "coach", "v4/island4.ts", 'prop("terminal", "errand-coach-v4", COACH[0], COACH[1])', 'prop("terminal", "errand-coach", COACH[0], COACH[1])'],
   /* バスを小さくする（主人公の頭が窓の段の上に出る） */
@@ -313,7 +317,7 @@ const READ4 = {
   "eatery-bazaar": { sha: "0b8d62636c0b", eave: 0.6 },
   "eatery-newtown": { sha: "eaec25b5c0a0", door: false },
   "eatery-oldtown": { sha: "3c6bfb4f5dd9", door: false },
-  "bus-terminal": { sha: "9474c81df0e7", bus: false },
+  "bus-terminal": { sha: "3e1e67a38fdf", bus: false },
   "errand-coach-v4": { sha: "082276cb577f", window: [0.43, 0.72] },
   "tirana-block": { sha: "71d13f237565" },
   "cafe-block": { sha: "312f0f3e6a16" },
@@ -485,6 +489,9 @@ function check(src, M) {
     if (!scene.includes("world.addChildAt(xray, world.getChildIndex(over));")) return "主人公の写しが、物より上・印より下に置かれない";
     const x = body(scene, "function stepXray(");
     if (!x.includes("xray.position.copyFrom(avatar.position);") || !x.includes("xbody.rotation = body.rotation;")) return "主人公の写しが本体と重ならない";
+    if (!(Number(/const XRAY_A = ([\d.]+);/.exec(scene)?.[1]) <= 0.5)) return "写しが濃く、建物の壁の表に貼り付いて見える（奥に居ると分かる薄さは 0.5 まで）";
+    if (!body(scene, "function hiddenBehind(").includes("cover[Math.floor(v * COVER_N) * COVER_N + Math.floor(u * COVER_N)]")) return "絵の透けた角に掛かっただけで、見えている主人公に輪郭が付く（濃い所で見ていない）";
+    if (!x.includes("rimOf(fig.texture,")) return "薄い写しだけで輪郭が無く、屋根や葉の模様に溶ける";
     return true;
   })();
 

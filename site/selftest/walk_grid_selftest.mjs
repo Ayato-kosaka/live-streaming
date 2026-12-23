@@ -47,6 +47,7 @@
  * - `nofine` 見通しの両端を 8 刻みに戻す → bridge が落ちる（市場の石の橋の北西の角）
  * - `nocut`  次の点への切り替えを見通しなしに戻す（14 手前でいつも切り替える）→ walk が落ちる（採集の場所どうしの道が、
  *            市場の石の橋の南東の角 (1709,1552) で止まる）
+ *            この2つは、カフェの角と香辛料の場所を守りが生まれた頃の所に戻した置き方（`COURSE`）で歩く
  * - `noedgetext` `grid.ts` の縁の8点と、描き手の細かい見通し・切り替えの見通しを外す → edge が落ちる
  */
 
@@ -440,6 +441,20 @@ const ISLES = [
   ["バルカン", BAL.BALKANS, [], false],
 ];
 
+/**
+ * 対照（`nopad`・`nocut`）だけが歩く、引っ掛かる道のある置き方。2026-12-23 に川沿いの大通りを通してカフェの角と香辛料の場所が動き、
+ * いまの島では守りを外しても止まる道が無くなった。守りが効いていることを、守りが生まれた頃の置き方で見続ける
+ */
+const OLD_SPICE = [1639, 1219];
+const COURSE = [
+  [
+    "前のカフェの角",
+    { ...DIS.ISLAND4, homes: DIS.ISLAND4.homes.map((h) => (h.kind === "cafe-block" ? { ...h, x: 1880 } : h)) },
+    V4_EXTRA.filter(([id]) => id.startsWith("採集 ")).map((p) => (p[0] === "採集 pick#10" ? [p[0], ...OLD_SPICE] : p)),
+    true,
+  ],
+];
+
 async function check(opt) {
   const bad = Object.fromEntries(LEGS.map((l) => [l, []]));
   let n = 0;
@@ -473,7 +488,7 @@ async function check(opt) {
     }
   }
   ok("text", Number.isFinite(ARRIVE_STOP) && ARRIVE_STOP > 0, "描き手に ARRIVE・ARRIVE_STOP が無い");
-  for (const [name, def, extra, bare] of ISLES) {
+  for (const [name, def, extra, bare] of opt.isles ?? ISLES) {
     const w = worldOf(def, pad, bare, edge, fine, cut);
     /* 2. inside: 歩ける升の四隅の内側が、どの足元にも入らない */
     let over = 0;
@@ -574,12 +589,12 @@ const noText = GRID_TEXT.replace("const FOOT_PAD = CELL / 2;", "const FOOT_PAD =
 const noEdgeText = GRID_TEXT.replace(/ok\[a \+ u\] & [^;]*;/, "ok[m + u + 1];");
 const noSeeText = SCENE_TEXT.replace(/const SEE_FINE = \d+;/, "").replace("if (d < 6 || (me.path.length && d < 14 && sees(me.x, me.y, me.path[0].x, me.path[0].y))) me.target", "if (d < (me.path.length ? 14 : 6)) me.target");
 const CONTROLS = [
-  ["nopad", ["inside", "walk"], { text: SCENE_TEXT, pad: 0, edge: 0, walk: "pairs", bridge: false }],
+  ["nopad", ["inside", "walk"], { text: SCENE_TEXT, pad: 0, edge: 0, walk: "pairs", bridge: false, isles: COURSE }],
   ["wide", ["reach"], { text: SCENE_TEXT, pad: CELL * 6, walk: false, bridge: false }],
   ["notext", ["text"], { text: SCENE_TEXT, grid: noText, walk: false, bridge: false }],
   ["noedge", ["bridge"], { text: SCENE_TEXT, edge: 0, walk: false }],
   ["nofine", ["bridge"], { text: SCENE_TEXT, fine: 0, walk: false }],
-  ["nocut", ["walk"], { text: SCENE_TEXT, cut: false, walk: "pairs", bridge: false }],
+  ["nocut", ["walk"], { text: SCENE_TEXT, cut: false, walk: "pairs", bridge: false, isles: COURSE }],
   ["noedgetext", ["edge"], { text: noSeeText, grid: noEdgeText, fine: 2, cut: true, walk: false, bridge: false }],
 ];
 

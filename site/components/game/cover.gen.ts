@@ -1,13 +1,13 @@
 /** 自動生成（`node tools/sprites/gameposter.mjs`）。手で直さない。表紙の止まった1枚を焼いたときの控え */
 export const COVER_ART = {
   /** 焼いたときの島の定義・絵・描き方の指紋（`tools/sprites/gameposter_selftest.mjs` が、いまのものと比べる） */
-  print: "bea1fae4ab8b0250",
+  print: "d013528fab98259b",
   /** 焼いた絵の中身の指紋（絵の道に付ける） */
-  v: "5b9b6b9f5b",
+  v: "87922aac40",
   /** 絵が届く前に敷く、にじんだ1枚（`GameIsland.tsx`） */
   blur: {
-    phone: "data:image/webp;base64,UklGRvIAAABXRUJQVlA4IOYAAADwBQCdASoUAB8APu1kqk2ppaQiMAgBMB2JaACpJ5Bv/s0EEB2AvawTUhNg8hrtBdoD74hNHZ4QHAD+xgFkb4ypmQ8j5wRbsfxtG324qUHFaDf+SZ+G/Vn/UT3aapgSutrdun3/kYPf/UvA6o+WcN++pC+j2d0+OSXmMRBiFWsoQyISDXejz0WvMDv57pCcCzOT9HZtsZFlLFlglmyuEgOpJTC/QKiIGDF6Ab+mZCvXkEjH/XpY73lKeVxuKZNiXlkE3KC+phOcpOXgnmOF+OBTn1P9N+6gggu2xInyhk1/pNqWI4AAAA==",
-    wide: "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAAAwBACdASoUAAsAPu1iqU2ppaOiMAgBMB2JbACxJUAAw0LQQwjhTMDTQAAA/pgt73sOrahFAIeLEWaaRJmggR5dRI5YNBsQde1kNG30jRWbLlA67WW4EMuO8xM8iZTN2O5Hb7X367eeaYHc79pZCuwAAAA=",
+    phone: "data:image/webp;base64,UklGRvwAAABXRUJQVlA4IPAAAADQBQCdASoUAB8APu1iqU2ppaOiMAgBMB2JZgCpJzFv/ngDKr1VQrrOorJeFuP5BaZ9s4KYaa/oAP7GAWRfV9KnXFoJ6vA8E8WXrNa2UFrj/pU3uR4tDN0tLODLuMS+INlXmYxWcQ4sAVRn5SNhhSd5dwGGACKyUck27+XH6ZDOKPZwEUAi17J+E7tss2KlQdfSX634E8lHnb/hum7E9WMe4ONfMggL1ikUrwd9WfPTBjeh7LzFMjVbt9vplkeKSNyTUVT+YDwYpZqiVMVEEViQfUZqYF6cQD3vhnBvc7bSqOT0+cIwg4+4BM5g7ggAAAA=",
+    wide: "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAAAQBACdASoUAAsAPu1kqU2ppaQiMAgBMB2JbAC06B0bP+aHoKLhwyybAAD+mDHzHNVGyApcYxpUCKBDmYhNRPXBwiCzapdOUlhI1MI7R1KExb+64TPFaXFcBTvNrom1S4mAAVJzk+2mk/H7StRg/5aXzNr6AAAA",
   },
   /** 写っている、みんなの島の建ち具合: 建った名所・開いたコンロ・置かれた予定地 */
   built: [

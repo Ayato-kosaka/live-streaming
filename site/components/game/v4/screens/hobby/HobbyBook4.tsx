@@ -17,6 +17,7 @@
  * - 旅の記録は都市ごと、ペットは迎えた子ごとにまとめる（子の中に素材・珍品／覚えた芸）
  */
 
+import { cutAfter } from "@/lib/cut";
 import { useEffect, useState } from "react";
 import { findPet, findRare } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
@@ -70,8 +71,7 @@ export const howLine4 = (w: Way4): string => (w.how === "wait" && w.travel ? `�
 
 /** 手に入れ方の1行。2行になるときは「レシピ屋で／買える」と句の切れ目で折る（語の途中で折らない） */
 function How({ w }: { w: Way4 }) {
-  return howLine4(w)
-    .split(/(?<=[のと])(?!ち)|(?<=[でが])(?!る)/)
+  return cutAfter(howLine4(w), /[のと](?!ち)|[でが](?!る)/g)
     .map((p) => (
       <span key={p} className="hb5-how-part">
         {p}

@@ -59,7 +59,11 @@ function Sit({ who, cx, share, onBad }: { who: Rider | null; cx: number; share: 
         alt=""
         draggable={false}
         style={{ left: `${s.left}%`, top: `${s.top}%`, width: `${s.width}%`, height: `${s.height}%` }}
-        onError={onBad}
+        /* 代わりの絵も読めないときは、割れた印を出さずに空けておく（VU-91） */
+        onError={(e) => {
+          e.currentTarget.style.visibility = "hidden";
+          onBad?.();
+        }}
       />
     </span>
   );

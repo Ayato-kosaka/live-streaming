@@ -38,12 +38,14 @@
   --tile: max(60vw, calc(var(--u) * 1.7));
   left: 0;
   bottom: calc(var(--ground) - 2px);
-  width: calc(var(--tile) * 4);
+  display: flex;
   height: calc(var(--tile) * 0.335);
-  background: url("/game/arrive/mountains.webp") 0 100% / var(--tile) 100% repeat-x;
   will-change: transform;
   animation: dp-far var(--run) var(--ease) var(--wait) both;
 }
+/* 山の絵は左右の端がつながらない。2枚目を裏返して並べる（くり返すと、広い画面のまん中で山が縦に切れた） */
+.dp-far::before, .dp-far::after { content: ""; flex: none; width: calc(var(--tile) + 1px); margin-right: -1px; background: url("/game/arrive/mountains.webp") 0 100% / 100% 100% no-repeat; }
+.dp-far::after { transform: scaleX(-1); }
 @keyframes dp-far { to { transform: translateX(calc(var(--u) * -0.34)); } }
 .dp-field { inset: auto 0 0; height: calc(var(--ground) + var(--u) * 0.055); background: linear-gradient(#f7f9fe, #e4ebf8 26%, #cfdaef); }
 
@@ -52,7 +54,7 @@
 @keyframes dp-world { to { transform: translateX(calc(var(--u) * var(--d) * -1)); } }
 .dp-world > * { position: absolute; bottom: 0; }
 .dp-stop { width: calc(var(--u) * 1.06); height: auto; left: calc(var(--u) * -0.62); bottom: calc(var(--u) * -0.05) !important; max-width: none; }
-.dp-fir { left: calc(var(--u) * var(--x) - var(--u) * 0.15); width: calc(var(--u) * 0.3); height: calc(var(--u) * 0.42); background: url("/game/prop/tree-fir-snow.webp") center bottom / contain no-repeat; }
+.dp-fir { left: calc(var(--u) * var(--x) - var(--u) * 0.15); width: calc(var(--u) * 0.3); height: calc(var(--u) * 0.42); background: url("/game/prop/tree-fir-plain.webp") center bottom / contain no-repeat; }
 .dp-fir.is-s { width: calc(var(--u) * 0.2); height: calc(var(--u) * 0.28); }
 .dp-city { left: calc(var(--u) * (var(--d) - 0.85)); width: calc(var(--u) * 1.7); height: calc(var(--u) * 0.92); background: center bottom / contain no-repeat; }
 
@@ -113,16 +115,19 @@
   100% { transform: translate(-260%, -120%) scale(1.9); opacity: 0; }
 }
 
-/* 窓から顔を出す本人（窓の下のふちから下は、車の中に隠れる） */
-.dp-seat { --s: calc(var(--u) * var(--wide) * var(--w) / 100); width: var(--s); height: calc(var(--s) * 2.6); margin-left: calc(var(--s) * -0.5); clip-path: inset(-60% -80% 0 -80%); }
+/* 車の下の影（絵の影は、タイヤの下の雪と一緒に切っている） */
+.dp-under { left: 3%; bottom: 1.5%; width: 94%; height: 12%; border-radius: 50%; background: radial-gradient(closest-side, rgba(74, 85, 120, 0.46) 60%, rgba(74, 85, 120, 0)); }
+
+/* 窓の中の本人（窓の枠の内だけに見える。前は顔が窓の枠より大きく、屋根と車体の上にはみ出していた） */
+.dp-seat { --s: calc(var(--u) * var(--wide) * var(--w) / 100); width: var(--s); height: calc(var(--s) * var(--up)); margin-left: calc(var(--s) * -0.5); overflow: hidden; border-radius: calc(var(--s) * 0.12); }
 .dp-rider,
 .dp-walker { position: absolute; display: block; width: calc(var(--h) * var(--fig)); height: var(--h); }
 .dp-rider > img,
 .dp-walker > img { position: absolute; max-width: none; object-fit: fill; }
-.dp-rider { --h: min(calc(var(--s) * 3.5), calc(var(--s) * 2.7 / var(--fig))); left: calc(50% - var(--h) * var(--fig) / 2); bottom: calc(var(--h) * -0.42); transform-origin: 50% 100%; will-change: transform; animation: dp-lean 0.92s ease-in-out infinite; }
+.dp-rider { --h: min(calc(var(--s) * var(--up) * 1.75), calc(var(--s) * 1.04 / var(--fig))); left: calc(50% - var(--h) * var(--fig) / 2); top: calc(var(--s) * var(--up) * 0.09); transform-origin: 50% 100%; will-change: transform; animation: dp-lean 0.92s ease-in-out infinite; }
 @keyframes dp-lean {
   0%, 100% { transform: rotate(-3deg); }
-  50% { transform: translateY(-3%) rotate(3deg); }
+  50% { transform: translateY(-2%) rotate(3deg); }
 }
 
 /* ---- 歩いて行く ---- */

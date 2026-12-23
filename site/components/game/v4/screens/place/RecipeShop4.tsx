@@ -21,6 +21,7 @@
  * 口は確かめ台と同じ `{type: "recipe.buy", recipe}`・`{type: "shelf.trip", city}`・`{type: "shelf.dish", dish}`。
  */
 
+import { cutAfter } from "@/lib/cut";
 import { useState } from "react";
 import { recipeStart, tripStart } from "../../story/now";
 import { boughtOf } from "../../story/bought";
@@ -261,7 +262,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
                 ))}
               </ul>
             ) : (
-              <p className="pl4-empty">{willCome(s) ? <Phrases4 parts={`いま買えるものは、ないよ。${s.more}`.split(/(?<=[、。や]|レベルが|新しい)/)} /> : "ぜんぶ買ったよ"}</p>
+              <p className="pl4-empty">{willCome(s) ? <Phrases4 parts={cutAfter(`いま買えるものは、ないよ。${s.more}`, /[、。や]|レベルが|新しい/g)} /> : "ぜんぶ買ったよ"}</p>
             )}
           </div>
           ))}

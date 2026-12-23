@@ -91,7 +91,7 @@ const CONTROLS = [
   ["wait-trip", "wait", NOW, "荷物が届くまで、${left}` } : null;", "荷物が届くまで、${left}` } && null : null;"],
   ["wait-call", "wait", NOW, ": r.play.next ? null : seen", ": seen"],
   ["wait-free", "wait", NOW, 'if (st.step !== "k77:cook" && row.some((r) => !r.play)) return null;', ""],
-  ["wait-tell", "wait", "Isle4.tsx", "return tell(DISH_UP_LINE4)", "return"],
+  ["wait-tell", "wait", "Isle4.tsx", "const text = dueLine4(news, !greeted.current);", "const text = null;"],
   /* 第3話の「コンロで料理を作る」から、作る料理の名指しを外す */
   ["dish-script", "dish", SCRIPT, 'act: "コンロで料理を作る", dish: "assassins-pasta" }', 'act: "コンロで料理を作る" }'],
   /* 教わった順で並べない（表の順の作れる最初の1品＝パンになる） */
@@ -736,7 +736,7 @@ function check(m, text) {
     const kc = stripComments(text["Kitchen4.tsx"]);
     ok("wait", kc.includes("pots.length && (!empty || !canStart)") && kc.includes("pots.some((f) => f.calls)") && kc.includes("できたら知らせるよ。島で待っていてね"), "台所が、火にかけているあいだ「島に戻る」を出さない（合図が残っているときの言い分けが無い）");
     const isle = stripComments(text["Isle4.tsx"]);
-    ok("wait", isle.includes("return tell(DISH_UP_LINE4)") && isle.includes('if (id === "kitchen" && dishUp > 0) return { label: DISH_UP_ACT4, run, tone: "main" };'), "料理ができたことを、島で知らせない");
+    ok("wait", isle.includes("const text = dueLine4(news, !greeted.current);") && isle.includes("dueCount4(viewRef.current, dishesUp(pots, seenAt, now), now)") && isle.includes('const got = dueAct4(id, due);\n    if (got) return { label: got, run, tone: "main" };'), "料理ができたことを、島で知らせない");
   }
   return bad;
 }

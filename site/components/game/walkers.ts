@@ -453,8 +453,9 @@ export function startWalk(o: WalkOpts): () => void {
     void o.link
       .read(since)
       .then((got) => {
-        if (!got) return;
-        for (const r of got) {
+        /* 読めなかった（電波が切れた）ときも、古い印を片づける所までは進む。前はここで帰っていて、切れているあいだ、
+           ほかの人がその場で足踏みし続け、居なくなった人も消えなかった */
+        for (const r of got ?? []) {
           if (r.key === self) continue;
           const had = rows.get(r.key);
           if (had && had.at > r.at) continue;
@@ -462,11 +463,18 @@ export function startWalk(o: WalkOpts): () => void {
           else rows.set(r.key, r);
           cursor = Math.max(cursor ?? 0, r.at - WALK.margin);
         }
-        if (cursor === null) cursor = since;
+        if (got && cursor === null) cursor = since;
         /* 上限で切れていなければ、次は今から（同じ印を読み直さない）。切れていたら続きから */
-        if (got.length < WALK.readMax) cursor = Math.max(cursor, now - WALK.margin);
+        if (got && got.length < WALK.readMax) cursor = Math.max(cursor ?? 0, now - WALK.margin);
         const tn = o.now();
-        for (const [k, r] of rows) if (r.at < tn - WALK.staleMs || (r.walking && r.at < tn - WALK.walkStaleMs)) rows.delete(k);
+        for (const [k, r] of rows) {
+          if (r.at < tn - WALK.staleMs) rows.delete(k);
+          else if (r.walking && r.at < tn - WALK.walkStaleMs) {
+            /* 読めているのに歩いている印が途切れた人は、もう居ない。読めていないだけなら、まず立ち止まらせる */
+            if (got) rows.delete(k);
+            else rows.set(k, { ...r, walking: false });
+          }
+        }
         const at = o.pose();
         const list = at && live() ? pickNear(rows.values(), at) : [];
         shown = list.length;
@@ -614,3 +622,20 @@ mockWalk.petsOf = (pets: readonly { id: string; from: string }[], when: Date, n 
     .slice(0, n)
     .map((p) => p.id);
 };
+
+/** いま出している人を、どれだけ近く数えるか（境で出たり消えたりさせない） */
+const WALKER_KEEP = 0.8;
+/**
+ * 描く人を、段の人数の上限まで近い順に選ぶ。前は出している人をいつも先に数えていて、人の多い日に、離れていった人が枠を
+ * 持ち続け、すぐ隣に来た人が描かれなかった（2026-12-23）
+ * @param list 届いた人
+ * @param max 段の上限
+ * @param at 主人公の足元
+ * @param shown いま出しているか
+ * @return 描く人
+ */
+export function nearWalkers<W extends { key: string; x: number; y: number }>(list: W[], max: number, at: { x: number; y: number }, shown: (key: string) => boolean): W[] {
+  if (list.length <= max) return list;
+  const far2 = (w: W) => (shown(w.key) ? WALKER_KEEP ** 2 : 1) * ((w.x - at.x) ** 2 + (w.y - at.y) ** 2);
+  return [...list].sort((a, b) => far2(a) - far2(b)).slice(0, max);
+}

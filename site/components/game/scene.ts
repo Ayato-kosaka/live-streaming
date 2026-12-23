@@ -40,6 +40,8 @@
  * （札・住人・あやと・案内の輪は描かない。interaction.md 1.11）。表紙はこの絵を先に出し、描き手が届いたら入れ替える。
  */
 
+import { makeLate } from "./late";
+import { nearWalkers } from "./walkers";
 import { GATHER_SIZE, PLOT_BED, PROP_SIZE4, TOWN_PX, gatherShape, paintTown4 } from "./v4/town4";
 import { LOT_W4 } from "./v4/island4";
 import { CanvasSource, Container, Graphics, ImageSource, Rectangle, Sprite, Texture, autoDetectRenderer, type Renderer } from "pixi.js";
@@ -64,7 +66,7 @@ import { bedLooks, farmStage, type BedLook, type FarmStage } from "./farm";
 import { STORE_AT, STORE_LABEL, keeperOf, keepersOn } from "./keepers";
 import { rideOf } from "./rides";
 import { NAMES } from "./words";
-import { GROUND_RES, lotProps, paintGround, paintGroundAsync } from "./ground";
+import { GROUND_RES, lotBlocks, lotProps, paintGround, paintGroundAsync } from "./ground";
 import { sliceStart, tick as cut, yieldMain } from "./slice";
 import { hold, paint } from "./hold";
 import type { Figure } from "./look";
@@ -124,11 +126,17 @@ const FACE_FLIP_MIN = 0.15;
 /** 見わたし（G-144）でジョイスティックを倒しきったときのカメラの速さ（見えている横幅の何倍/秒） */
 const LOOK_PAN = 1.1;
 const STICK_DZ = 0.14;
+/** 印の絵（矢印・足あと）を描く細かさ（1 倍の何倍か。寄りの倍率 × 画素比で、にじまない大きさ） */
+const MARK_PX = 6;
+/** 足あとの縦の縮み（地面は奥行きが縮んで見える） */
+const ROUTE_SQUASH = 0.72;
 /** 押した指がこれより動かず離れたら「押した」（歩く先を決める） */
 const TAP_SLOP = 10;
 const TAP_MS = 450;
 /** 描き終わりを待つ上限（ミリ秒）。絵が1枚届かなくても、島には入れる */
 const READY_MAX_MS = 6000;
+/** 主人公の姿が1枚も届いていないあいだ、「描けた」を待つ上限（ミリ秒）。影だけの島に降ろさない */
+const HERO_MAX_MS = 20_000;
 /** キャラクターの「描かれた部分」の大きさ（`look.ts` と同じ） */
 const CHAR_FIGURE = 46;
 /** 島を歩く住人の上限（重さのため。表紙の島の `outToday` と同じ考え） */
@@ -804,7 +812,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const from = lo ?? (md && (k as number) * pxMax <= md.f * MD_SLACK ? md : null);
     const p = (from ? loadImage(from.src) : Promise.resolve(null)).then(async (small) => {
       const img = small ?? (await loadImage(url));
-      if (!img) return null;
+      if (!img) {
+        loading.delete(url);
+        late.missed(url, () => void need0(url, k));
+        return null;
+      }
       const base = small ? from!.f : 1;
       const kk = typeof k === "number" ? k : k(img.naturalHeight / base);
       const got = texOf(img, Math.min(1, (kk * pxMax * SPARE) / base));
@@ -817,11 +829,15 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         loTex.set(url, { t: got.t, f: base * got.f });
         srcUrl.set(got.t.source, url);
       }
+      late.arrived(url, got.t);
       return got.t;
     });
     loading.set(url, p);
     return p;
   }
+
+  /** 読めなかった絵の読み直しと、届いたときの差し込み（`late.ts`）。1枚を作るときは待たない */
+  const late = makeLate<Texture>({ gone: () => gone || !!poster, had: (k) => tex.get(k), gate: () => buildGate, hidden: () => document.hidden });
   /**
    * 描き手を作るあいだ（`buildGate` が在るあいだ）は、絵が届いても、届いたあとの仕事（`.then`）を動かさない。
    * 作る仕事は割れ目ごとに主導権を返す（`slice.ts`）ので、割れ目のあいだに `.then` が先に動くと、
@@ -834,7 +850,14 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const p = need0(url, k);
     /* 作り終えて門が開いたとき、待たせていた続きを1つずつ別の仕事にする（まとめて動かすと、1回で 2 秒ほど止まる）。
        片づけたあとに届いた絵は、無かったことにする（受け手はどれも、絵が無ければ何もしない） */
-    return (buildGate ? buildGate.then(yieldMain).then(() => p) : p).then((t) => (gone ? null : t));
+    return late.hook(url, (buildGate ? buildGate.then(yieldMain).then(() => p) : p).then((t) => (gone ? null : t)));
+  }
+  /** 絵を何枚かまとめて待つ（ペットの歩きの組）。欠けていた1枚があとから届いたら、もう一度呼ぶ */
+  function needAll(urls: (string | null)[], k: (px: number) => number, f: (ts: (Texture | null)[]) => void) {
+    void Promise.all(urls.map((u) => (u ? need(u, k) : Promise.resolve(null)))).then((ts) => {
+      urls.forEach((u, i) => u && !ts[i] && late.when(u, () => needAll(urls, k, f)));
+      f(ts);
+    });
   }
   const needArt = (a: Art) => need(a.src, a.k);
 
@@ -981,23 +1004,53 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     fineTiles.delete(key);
   }
   /** 描く置き場が戻った（中身は空）。閉じた地面は Pixi が送り直せないので、読み直す */
+  let groundLost = false;
+  let groundTry: ReturnType<typeof setTimeout> | null = null;
   function groundBack() {
     if (!baked) return;
     for (const k of [...fineTiles.keys()]) fineDrop(k);
+    tileFail.clear();
+    groundLost = true;
+    groundRead(true);
+  }
+  /** 島ぜんぶの1枚を置き換える（前の1枚は手放す） */
+  function groundPut(t: Texture, iw: number, ih: number) {
     const g = baseGround[0];
+    const old = g.texture;
+    const i = owned.indexOf(old);
+    if (i >= 0) owned[i] = t;
+    g.texture = t;
+    g.scale.set(WORLD.w / iw, WORLD.h / ih);
+    old.destroy(true);
+  }
+  /**
+   * 島ぜんぶの1枚を読み直す。読めないあいだは、その場で粗く描いた地面を敷いておき（中身の無い1枚のままだと、地面が海の色になる）、
+   * 読めるまで 10 秒ごと・電波が戻ったとき・画面に戻ったときに読み直す（前は1回だけで、電波の無い所では直らなかった）
+   */
+  function groundRead(first = false) {
+    if (groundTry) clearTimeout(groundTry);
+    groundTry = null;
     void openOnce(bakedUrl(farName)).then((img) => {
-      if (!img || gone) return closeImg(img);
-      const old = g.texture;
-      const i = owned.indexOf(old);
-      const t = sendOnce(img);
-      if (i >= 0) owned[i] = t;
-      g.texture = t;
-      old.destroy(true);
+      if (gone || !groundLost) return closeImg(img);
+      if (img) {
+        groundLost = false;
+        const [iw, ih] = [img.width, img.height];
+        return groundPut(sendOnce(img), iw, ih);
+      }
+      if (first) {
+        const cv = paintGround(geo, { x: 0, y: 0, w: WORLD.w, h: WORLD.h, res: 0.3 });
+        groundPut(new Texture({ source: new CanvasSource({ resource: cv }) }), cv.width, cv.height);
+      }
+      if (groundTry) clearTimeout(groundTry);
+      groundTry = setTimeout(groundRead, 10_000);
     });
   }
   /** 読んでいる板と、読めなかった板（次に試す時刻） */
   const tileBusy = new Set<string>();
   const tileFail = new Map<string, number>();
+  /** カメラの前の位置と、動いている向き（-1〜1 にならしたもの。先読みに使う） */
+  const eyeAt = { x: 0, y: 0 };
+  const eyeGo = { x: 0, y: 0 };
   /** いま映っている世界の矩形（板が届いたときに、画面の中かを見る） */
   const shown = { x0: 0, y0: 0, x1: 0, y1: 0 };
   /** 届いた板が1コマで濃くなる量（8コマで出きる） */
@@ -1028,6 +1081,16 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const near = range(FINE / 2);
     const cx = v.x0 + v.w / 2;
     const cy = v.y0 + v.h / 2;
+    /* 動いている向きは、先の板まで読んでおく（半枚ぶんだけでは、歩く先の地面がぼけた四角で出て、あとから細かくなった） */
+    const [mx, my] = [cx - eyeAt.x, cy - eyeAt.y];
+    if (mx || my) {
+      const jump = Math.hypot(mx, my) > FINE;
+      const k = jump ? 0 : 0.12;
+      eyeGo.x += (Math.sign(mx) - eyeGo.x) * k;
+      eyeGo.y += (Math.sign(my) - eyeGo.y) * k;
+      eyeAt.x = cx;
+      eyeAt.y = cy;
+    }
     const miss: { i: number; j: number; d: number }[] = [];
     for (let j = near.j0; j <= near.j1; j++) {
       for (let i = near.i0; i <= near.i1; i++) {
@@ -1051,6 +1114,20 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         bytes -= f.bytes ?? 0;
         fineDrop(k);
       }
+    }
+    /* 先読みは、見える所がそろっていて、段の予算が空いているときだけ（読んでは手放すのをくり返さない） */
+    const one = fineTiles.size ? bytes / fineTiles.size : 0;
+    if (!miss.length && one && bytes + one * 4 < spec.groundBytes) {
+      const ax = Math.abs(eyeGo.x) > 0.5 ? Math.sign(eyeGo.x) : 0;
+      const ay = Math.abs(eyeGo.y) > 0.5 ? Math.sign(eyeGo.y) : 0;
+      const far = range(FINE * 1.75);
+      for (let j = ay < 0 ? far.j0 : near.j0; j <= (ay > 0 ? far.j1 : near.j1); j++)
+        for (let i = ax < 0 ? far.i0 : near.i0; i <= (ax > 0 ? far.i1 : near.i1); i++) {
+          const key = `${lv}:${i}:${j}`;
+          const f = fineTiles.get(key);
+          if (f) f.used = Math.max(f.used, now - 1);
+          else if (has(i, j) && !tileBusy.has(key) && (tileFail.get(key) ?? 0) < now) miss.push({ i, j, d: Math.hypot((i + 0.5) * FINE - cx, (j + 0.5) * FINE - cy) });
+        }
     }
     miss.sort((a, b) => a.d - b.d);
     for (const { i, j } of miss.slice(0, Math.max(0, 4 - tileBusy.size))) {
@@ -1241,9 +1318,34 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       f.s.position.set(f.x, f.y);
     }
   }
+  /**
+   * 印（矢印・足あと・押した輪）の絵を、画素を細かくして1回だけ描く。画面の描き手は軽さのために縁をならさない（`antialias: false`）ので、
+   * 図形のまま描くと、斜めの縁が階段の形に欠けて見えた。`w`×`h` は 1 倍での大きさ、原点は `ox`・`oy`
+   */
+  const markTex = (w: number, h: number, ox: number, oy: number, draw: (c: CanvasRenderingContext2D) => void): Texture => {
+    const cv = document.createElement("canvas");
+    cv.width = Math.ceil(w * MARK_PX);
+    cv.height = Math.ceil(h * MARK_PX);
+    const c = cv.getContext("2d")!;
+    c.scale(MARK_PX, MARK_PX);
+    c.translate(ox, oy);
+    c.lineJoin = "round";
+    draw(c);
+    const t = new Texture({ source: new CanvasSource({ resource: cv, autoGenerateMipmaps: true }) });
+    owned.push(t);
+    return t;
+  };
+  /** `markTex` の絵を、原点が (0,0) に来るように置く入れ物 */
+  const markSprite = (w: number, h: number, ox: number, oy: number, draw: (c: CanvasRenderingContext2D) => void): Sprite => {
+    const m = new Sprite(markTex(w, h, ox, oy, draw));
+    m.anchor.set(ox / w, oy / h);
+    return m;
+  };
   /** 行き方の足あと（地面の上・物の下。G-128） */
   await cut(826);
-  const routeDots = new Graphics();
+  /** 足あとの入れ物。奥行きの縮み（縦 0.72）は入れ物が掛ける */
+  const routeDots = new Container();
+  routeDots.scale.set(1, ROUTE_SQUASH);
   await cut(828);
   routeDots.visible = false;
   await cut(830);
@@ -1298,11 +1400,19 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   ): Sprite | null {
     if (!art) return null;
     const t = tex.get(art.src);
-    if (!t) return null;
-    const s = new Sprite(t);
+    /* 読めなかった絵は、空の置き物を立てておき、届いたら差し込む（読む予定の無い絵は、いままでどおり置かない） */
+    if (!t && !late.has(art.src)) return null;
+    const s = new Sprite(t ?? Texture.EMPTY);
     fit(s, art, opt.flip);
     s.position.set(x, y);
     s.zIndex = opt.z ?? sortOf(art, s);
+    if (!t)
+      late.when(art.src, (got) => {
+        if (s.destroyed || s.texture !== Texture.EMPTY) return;
+        s.texture = got;
+        fit(s, art, opt.flip);
+        s.zIndex = opt.z ?? sortOf(art, s);
+      });
     (opt.parent ?? things).addChild(s);
     if ((opt.parent ?? things) === things)
       tag(s, opt.label ?? art.src, opt.kind ?? "prop", () => opt.z ?? sortOf(art, s), art.sortUp ? () => s.y : undefined);
@@ -1492,6 +1602,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const s = put(o.art, o.x, o.y, 0, undefined, o.flip);
     if (s) lotDecor.set(o.site, [...(lotDecor.get(o.site) ?? []), s]);
   }
+  /** 空き区画の当たり（木・畝・植え込み・止まっている車）。予定地が置かれたら半径を 0 にする */
+  const lotObs = new Map<string, { ob: Ob; r: number }[]>();
+  for (const b of lotBlocks(def)) {
+    const ob: Ob = { x: b.x, y: b.y, r: b.r };
+    obstacles.push(ob);
+    lotObs.set(b.site, [...(lotObs.get(b.site) ?? []), { ob, r: b.r }]);
+  }
   /* ベンチに座っている人（にぎわい。G-36: 人数や進み具合ではない）。座っているので、ベンチの上に描く */
   await cut(987);
   {
@@ -1552,7 +1669,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const art = bridgeArt(b.id, b.artW);
     if (art && across) {
       const s = place(art, b.x, b.y + b.artW / 2, { label: `bridge:${b.id}`, kind: "bridge" });
-      if (s) splitBridge(s, art, b.artW, `bridge:${b.id}`);
+      if (s && !splitBridge(s, art, b.artW, `bridge:${b.id}`)) late.when(art.src, () => splitBridge(s, art, b.artW, `bridge:${b.id}`));
       return;
     }
     const plank = 0xd3a067;
@@ -3190,11 +3307,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   function setWalkers(list: WalkerIn[]) {
     if (poster) return;
     const seen = new Set<string>();
-    /* 段の人数の上限まで。いま出している人を優先し、残りは近い順（出たり消えたりさせない） */
-    if (list.length > spec.walkers) {
-      const far2 = (w: WalkerIn) => (walkers.has(w.key) ? 0 : 1e9) + (w.x - me.x) ** 2 + (w.y - me.y) ** 2;
-      list = [...list].sort((a, b) => far2(a) - far2(b)).slice(0, spec.walkers);
-    }
+    list = nearWalkers(list, spec.walkers, me, (k) => walkers.has(k));
     for (const w0 of list) {
       const n = walkerNudge(w0.key);
       const w: WalkerIn = { ...w0, ...offKeeper(w0.x + n.x, w0.y + n.y) };
@@ -3325,7 +3438,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     v.pet = p;
     const h = PET_H * WALKER_SCALE;
     const keys = [...def.walk, `${def.art}-sit`];
-    void Promise.all(keys.map((k) => (gameSize(k)?.src ? need(gameSize(k)!.src, (px) => h / px) : Promise.resolve(null)))).then((ts) => {
+    needAll(keys.map((k) => gameSize(k)?.src ?? null), (px) => h / px, (ts) => {
       if (v.pet !== p) return;
       p.walk = ts.slice(0, def.walk.length).filter((t): t is Texture => !!t);
       p.sit = ts[ts.length - 1] ?? p.walk[0] ?? null;
@@ -3371,7 +3484,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   /* ---- あやとの歩く絵（遊ぶ人があやとの姿のときと、町の人としてのあやと） ---- */
   await cut(2222);
-  const ayatoFrames: Record<Dir, Texture[]> | null = (() => {
+  const cutAyato = (): Record<Dir, Texture[]> | null => {
     const sheet = tex.get(AYATO_WALK_SRC);
     if (!sheet) return null;
     const frames: Record<Dir, Texture[]> = { side: [], front: [], back: [] };
@@ -3386,13 +3499,14 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
     }
     return frames;
-  })();
+  };
+  let ayatoFrames = cutAyato();
   await cut(2239);
   const AYATO_K = AVATAR_H / AYATO_WALK_FH;
 
   /* あやと（町の人）。遊ぶ人が自分のキャラクターで歩いているときだけ、家の前を行き来する */
   await cut(2243);
-  const npc = (() => {
+  const makeNpc = () => {
     if (!ayatoFrames || poster) return null;
     const about = def.town.about;
     const home = { x: about.x - 70, y: about.y + 80 };
@@ -3413,7 +3527,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       () => a.legacyZ,
     );
     return a;
-  })();
+  };
+  let npc = makeNpc();
 
   /* 遊ぶ人。1回目に近景へ降りるときは、降り立つ点で北（広場の目印）を向く（interaction.md 1.2） */
   await cut(2268);
@@ -3468,7 +3583,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const xbody = new Container();
   const xfig = new Sprite(Texture.EMPTY);
   const xheld = new Sprite(Texture.EMPTY);
-  xbody.addChild(xfig, xheld);
+  const xrim = new Sprite(Texture.EMPTY);
+  let rimFor: Texture | null = null;
+  xbody.addChild(xrim, xfig, xheld);
   xray.addChild(xbody);
   xray.visible = false;
   xray.alpha = 0;
@@ -3489,7 +3606,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const p =
       wait ??
       loadImage(url).then((img) => {
-        if (!img || !img.naturalWidth || !img.naturalHeight) return null;
+        if (!img || !img.naturalWidth || !img.naturalHeight) {
+          loading.delete(key);
+          late.missed(key, () => void needPhoto(url));
+          return null;
+        }
         const n = 256;
         const cv = document.createElement("canvas");
         cv.width = n;
@@ -3516,10 +3637,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         owned.push(t);
         upload(t);
         tex.set(key, t);
+        late.arrived(key, t);
         return t;
       });
     if (!wait) loading.set(key, p);
-    return (buildGate ? buildGate.then(yieldMain).then(() => p) : p).then((t) => (gone ? null : t));
+    return late.hook(key, (buildGate ? buildGate.then(yieldMain).then(() => p) : p).then((t) => (gone ? null : t)));
   }
   /** 身に付ける品の絵（料理か、めずらしい品。決定の記録 0061） */
   const heldSrc = (id: string) => {
@@ -3581,7 +3703,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const def = id ? findPet(id) : undefined;
     if (!def) return;
     const keys = [...def.walk, `${def.art}-sit`];
-    void Promise.all(keys.map((k) => (gameSize(k)?.src ? need(gameSize(k)!.src, (px) => PET_H / px) : Promise.resolve(null)))).then((ts) => {
+    needAll(keys.map((k) => gameSize(k)?.src ?? null), (px) => PET_H / px, (ts) => {
       if (pet.id !== id) return;
       pet.walk = ts.slice(0, def.walk.length).filter((t): t is Texture => !!t);
       pet.sit = ts[ts.length - 1] ?? pet.walk[0] ?? null;
@@ -3636,35 +3758,48 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   let isAyato = false;
   await cut(2429);
   let lookSrc: string | null = null;
+  /** 頼まれた姿（描いた姿が届くまであやとの姿で代わりに歩いているときも、これは頼まれたまま） */
+  let asked: Figure | null = null;
+  /** 歩きの絵が読めずに始まった: 届いたら、あやとの姿と町の人を作る */
+  late.when(AYATO_WALK_SRC, () => {
+    ayatoFrames ??= cutAyato();
+    npc ??= makeNpc();
+    if (lookSrc === "ayato") asAyato();
+    else if (npc) npc.s.visible = true;
+  });
   await cut(2431);
   avatar.visible = false;
   /* 最初の1枚には、あやと（遊ぶ人）を描かない（interaction.md 1.11） */
   await cut(2434);
   shadow.visible = !poster;
 
-  function setLook(f: Figure) {
-    if (f.kind === "ayato") {
-      lookSrc = "ayato";
-      figure = null;
-      isAyato = !!ayatoFrames;
-      if (ayatoFrames) {
-        fig.texture = ayatoFrames[me.dir][AYATO_WALK_REST];
-        fig.anchor.set(0.5, 1);
-        fig.scale.set(AYATO_K);
-      }
-      /* あやとの姿にも、持たせた品を持たせる（G-28。キャラクターが無くても着せ替えられる） */
-      layoutHeld();
-      held.visible = held.texture !== Texture.EMPTY && holding(view?.wear);
-      avatar.visible = !poster;
-      if (npc) npc.s.visible = false;
-      lookReady = true;
-      return;
+  /** あやとの姿にする（頼まれたときと、描いた姿が届くまでの代わり） */
+  function asAyato() {
+    lookSrc = "ayato";
+    figure = null;
+    isAyato = !!ayatoFrames;
+    if (ayatoFrames) {
+      fig.texture = ayatoFrames[me.dir][AYATO_WALK_REST];
+      fig.anchor.set(0.5, 1);
+      fig.scale.set(AYATO_K);
     }
+    /* あやとの姿にも、持たせた品を持たせる（G-28。キャラクターが無くても着せ替えられる） */
+    layoutHeld();
+    held.visible = held.texture !== Texture.EMPTY && holding(view?.wear);
+    avatar.visible = !poster;
+    if (npc) npc.s.visible = false;
+    /* 姿が1枚も無いうちは「描けた」にしない（影だけが歩く島に降ろさない） */
+    lookReady = isAyato;
+  }
+  function setLook(f: Figure) {
+    asked = f;
+    if (f.kind === "ayato") return asAyato();
     lookSrc = f.src;
     void need(f.src, (px) => f.h / px).then((t) => {
-      if (gone || lookSrc !== f.src) return;
-      /* 描いた姿が届かなかった。影だけで歩かせず、あやとの姿で歩かせる（メニューの顔と同じ。レビュー第1周） */
-      if (!t) return setLook({ kind: "ayato" });
+      if (gone || asked !== f) return;
+      /* 描いた姿が届かなかった。影だけで歩かせず、あやとの姿で歩かせる（メニューの顔と同じ。レビュー第1周）。届いたら着せ直す */
+      if (!t) return asAyato();
+      lookSrc = f.src;
       isAyato = false;
       const ratio = t.width / t.height || f.ar;
       figure = { ...f, w: f.h * ratio, foot: [f.foot[0], footAt(f.src, t, f.foot[1])] };
@@ -3680,25 +3815,51 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   /* 案内の矢印・押した印 */
   await cut(2474);
-  const guideMark = new Graphics();
+  const MARK_K = 1 / MARK_PX;
+  const poly = (c: CanvasRenderingContext2D, p: number[]) => {
+    c.beginPath();
+    for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]);
+    c.closePath();
+  };
+  const guideMark = markSprite(36, 48, 18, 34, (c) => {
+    c.fillStyle = "#ff8a3d";
+    c.strokeStyle = "#ff8a3d";
+    c.lineWidth = 4;
+    c.beginPath();
+    c.rect(-4, -28, 8, 20);
+    c.stroke();
+    c.fill();
+    poly(c, [-12, -9, 12, -9, 0, 6]);
+    c.stroke();
+    c.fill();
+  });
   await cut(2476);
-  guideMark.poly([-14, -10, 14, -10, 0, 8]).fill(0xff8a3d);
+  guideMark.scale.set(MARK_K);
   await cut(2478);
-  guideMark.roundRect(-6, -30, 12, 22, 5).fill(0xff8a3d);
   await cut(2480);
   guideMark.visible = false;
   await cut(2482);
   over.addChild(guideMark);
   /** 行き方の行き先が画面の外のとき、画面のふちに出す向きの矢印（画面の px で 1 倍。毎フレーム 1/倍率 に縮める） */
   await cut(2485);
-  const routeArrow = new Graphics();
-  await cut(2487);
   /* 白い丸の外へ、行き先の側だけ白いとがりを出し、中は細長い矢じり。前は中がほぼ正三角形で、斜めを指すと
-     どの角が先か読めなかった（レビュー 2026-12-22） */
-  routeArrow.poly([11, -15, 31, 0, 11, 15]).fill({ color: 0xffffff, alpha: 0.96 });
-  routeArrow.circle(0, 0, 19).fill({ color: 0xffffff, alpha: 0.96 });
-  await cut(2489);
-  routeArrow.poly([-11, -10, 22, 0, -11, 10, -5, 0]).fill(0xff7a26);
+     どの角が先か読めなかった（レビュー 2026-12-22）。白い地は1つの形で塗る（重ねて塗ると、合わせ目に濃い筋が出た） */
+  const routeArrow = markSprite(60, 48, 24, 24, (c) => {
+    c.shadowColor = "rgba(60,40,20,0.28)";
+    c.shadowBlur = 2.5 * MARK_PX;
+    c.shadowOffsetY = 1 * MARK_PX;
+    c.fillStyle = "#fff";
+    c.beginPath();
+    c.arc(0, 0, 19, 0.92, Math.PI * 2 - 0.92);
+    c.lineTo(31, 0);
+    c.closePath();
+    c.fill();
+    c.shadowColor = "transparent";
+    c.fillStyle = "#ff7a26";
+    poly(c, [-11, -10, 22, 0, -11, 10, -5, 0]);
+    c.fill();
+  });
+  await cut(2487);
   await cut(2491);
   routeArrow.visible = false;
   await cut(2493);
@@ -3707,9 +3868,24 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 行き方の行き先が画面の中のとき、相手の頭の上に出す印（VS-3・VU-43。前は画面の中では矢印を隠すだけで、印が無かった）。
    * 下向きの三角に白い縁。画面の px で 1 倍（毎フレーム 1/倍率 に縮める）
    */
-  const routeMark = new Graphics();
-  routeMark.poly([-17, -30, 17, -30, 0, 0]).fill({ color: 0xffffff, alpha: 0.95 });
-  routeMark.poly([-11, -26, 11, -26, 0, -6]).fill(0xff8a3d);
+  const routeMark = markSprite(44, 40, 22, 36, (c) => {
+    c.shadowColor = "rgba(60,40,20,0.28)";
+    c.shadowBlur = 2.5 * MARK_PX;
+    c.shadowOffsetY = 1 * MARK_PX;
+    c.fillStyle = "#fff";
+    c.strokeStyle = "#fff";
+    c.lineWidth = 3;
+    poly(c, [-15.5, -28.5, 15.5, -28.5, 0, -2]);
+    c.stroke();
+    c.shadowColor = "transparent";
+    c.fill();
+    c.fillStyle = "#ff8a3d";
+    c.strokeStyle = "#ff8a3d";
+    c.lineWidth = 2;
+    poly(c, [-10, -25.5, 10, -25.5, 0, -8]);
+    c.stroke();
+    c.fill();
+  });
   routeMark.visible = false;
   over.addChild(routeMark);
   /** 行き方（G-128）。足あとは足元から 48 動くたびに引き直す（道さがしは押して歩くのと同じ `plan`） */
@@ -3724,26 +3900,44 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 行き方の足あと1つ。雪に踏んだくつの跡の形（つま先の楕円と、かかとの小さな楕円）を進む向きへ寝かせ、縁を濃くする。
    * 前は橙の丸で、印刷した点線に見えた（レビュー 2026-12-22）
    */
-  function routeFoot(x: number, y: number, ux: number, uy: number, right: boolean) {
-    /* 地面は奥行きが縮んで見えるので、縦は 0.72 に寝かせる。つま先は少し外を向く */
-    const out = (right ? 1 : -1) * 0.16;
-    const dx = ux - uy * out;
-    const dy = uy + ux * out;
-    const blob = (at: number, rl: number, rw: number) => {
-      const pts: number[] = [];
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2;
-        const l = at + Math.cos(a) * rl;
-        const w = Math.sin(a) * rw;
-        pts.push(x + dx * l - dy * w, y + (dy * l + dx * w) * 0.72);
-      }
-      return pts;
-    };
-    const toe = blob(2.6, 5.4, 3.5);
-    const heel = blob(-5.4, 2.9, 2.7);
+  const footTex = markTex(28, 16, 14, 8, (c) => {
     /* 白いふちを敷いてから載せる。石畳の茶色の石と同じ明るさで、ふちが無いと染みに見える */
-    for (const p of [toe, heel]) routeDots.poly(p).stroke({ color: 0xfffaf0, width: 4, alpha: 0.95, alignment: 0.5, join: "round" });
-    for (const p of [toe, heel]) routeDots.poly(p).fill(0xff7a26).stroke({ color: 0xb8480f, width: 1, alpha: 0.9, alignment: 0.5 });
+    const shape = () => {
+      c.beginPath();
+      c.ellipse(2.6, 0, 5.4, 3.5, 0, 0, Math.PI * 2);
+      c.closePath();
+      c.moveTo(-2.5, 0);
+      c.ellipse(-5.4, 0, 2.9, 2.7, 0, 0, Math.PI * 2);
+    };
+    shape();
+    c.strokeStyle = "rgba(255,250,240,0.95)";
+    c.lineWidth = 4;
+    c.stroke();
+    c.fillStyle = "#ff7a26";
+    c.fill();
+    c.strokeStyle = "rgba(184,72,15,0.9)";
+    c.lineWidth = 1;
+    c.stroke();
+  });
+  /** いま出している足あとの数（入れ物の中の絵は使い回す） */
+  let feet = 0;
+  function clearFeet() {
+    feet = 0;
+    for (const c of routeDots.children) c.visible = false;
+  }
+  function routeFoot(x: number, y: number, ux: number, uy: number, right: boolean) {
+    /* つま先は少し外を向く */
+    const out = (right ? 1 : -1) * 0.16;
+    let f = routeDots.children[feet++];
+    if (!f) {
+      const n = new Sprite(footTex);
+      n.anchor.set(0.5);
+      n.scale.set(1 / MARK_PX);
+      f = routeDots.addChild(n);
+    }
+    f.visible = true;
+    f.position.set(x, y / ROUTE_SQUASH);
+    f.rotation = Math.atan2(uy + ux * out, ux - uy * out);
   }
   /** 点の行き先の印を出す高さ（足元から。人の背 46 前後＋印の間。58 では頭から指1本ぶん浮いていた） */
   const ROUTE_MARK_UP = 50;
@@ -3770,7 +3964,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     autoRoute = false;
     goal = route ? { id: route.id, x: route.x, y: route.y } : null;
     if (!route) {
-      routeDots.clear();
+      clearFeet();
       routeDots.visible = false;
       routeArrow.visible = false;
       routeMark.visible = false;
@@ -3816,7 +4010,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const head = me.y - ROUTE_HEAD;
     const over = Math.abs(mx - me.x) < 34 && top > head && top < me.y;
     routeMark.position.set(mx, (over ? head : top) + Math.sin(t * 4) * 5);
-    routeMark.scale.set(1 / lastS);
+    routeMark.scale.set(MARK_K / lastS);
     routeMark.visible = true;
     return true;
   }
@@ -3852,7 +4046,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       route.fy = me.y;
       const end = route.side ?? route;
       const pts = [{ x: me.x, y: me.y }, ...plan(end.x, end.y)];
-      routeDots.clear();
+      clearFeet();
       /* 足元のすぐ前は空ける。左右の足を交互に（進む向きの横へ 5 単位ずらす） */
       let at = 40;
       let foot = 0;
@@ -3907,11 +4101,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     routeArrow.rotation = Math.atan2(dy, dx);
     /* 透けさせると、木や屋台の上で向きが読めなくなる。目を引くのは大きさの脈で */
-    routeArrow.scale.set((1 + 0.07 * Math.sin(t * 4)) / lastS);
+    routeArrow.scale.set(((1 + 0.07 * Math.sin(t * 4)) * MARK_K) / lastS);
     routeArrow.visible = true;
   }
   await cut(2581);
-  const ripple = new Graphics();
+  const ripple = markSprite(72, 72, 36, 36, (c) => {
+    c.strokeStyle = "#fff";
+    c.lineWidth = 4;
+    c.beginPath();
+    c.arc(0, 0, 32, 0, Math.PI * 2);
+    c.stroke();
+  });
   await cut(2583);
   ripple.visible = false;
   await cut(2585);
@@ -4085,6 +4285,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const bare = !here && bareYet;
       /* 空き区画の飾りは、何も置いていない予定地のあいだだけ */
       for (const o of lotDecor.get(id) ?? []) o.visible = bare;
+      for (const o of lotObs.get(id) ?? []) {
+        if (o.ob.r === (bare ? o.r : 0)) continue;
+        o.ob.r = bare ? o.r : 0;
+        gridDirty = true;
+      }
       if (pl.ob && pl.ob.r !== (here ? pl.obR : 0)) {
         pl.ob.r = here ? pl.obR : 0;
         gridDirty = true;
@@ -5859,6 +6064,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     sharping++;
     void openOnce(base ? base.src : url).then((img) => {
       sharping--;
+      /* 読めなかったら、少しおいてからまた試す（前は二度と読まず、その建物だけぼけたままだった） */
+      if (alive && !img && hiTex.get(url) === null) setTimeout(() => hiTex.get(url) === null && hiTex.delete(url), 10_000);
       if (!alive || !img || hiTex.get(url) !== null) return closeImg(img);
       const f0 = base ? base.f : 1;
       const by = Math.min(1, (k * pxMax * SPARE) / f0);
@@ -5944,12 +6151,52 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * イトスギの陰に主人公がほぼ隠れていた。第3周・デザインの中）。建物の後ろの路地に入ると、手前の家・屋根・窓が何枚も
    * 半透明で重なって崩れ、主人公に掛からない木の矩形まで透けた（受入の審査 2026-12-16 `phone-story-c3-cook-band`・
    * `-near`・`phone-existing-cross`）。いまは絵の濃さを動かさず、主人公と同じ姿の写し（`xray`。物より上・印より下）を
-   * `XRAY_A` の濃さで重ねる。見えている所では写しが本体とぴったり重なるので変わらず、隠れた所だけが透けて見える。
-   * 近景だけ。掛かるかの見かたは前と同じ（足元の線が手前・背 48 以上・矩形が主人公の矩形に掛かる・濃さが半分以上の物）。
-   * 濃さは 0.55 では屋根や葉の模様に溶けて見失ったので、姿がはっきり分かる 0.82 にする（レビュー 2026-12-23。自動で歩く道は、
-   * そもそも隠れる所を避ける。`freshShade`）
+   * `XRAY_A` の濃さで重ね、まわりに明るい輪郭を出す。見えている所では写しが本体とぴったり重なるので変わらず、隠れた所だけが透けて見える。
+   * 近景だけ。掛かるかは、足元の線が手前・背 48 以上・濃さが半分以上の物の、絵の濃い所が、主人公の姿の点に掛かるかで見る（`hiddenBehind`）。
+   * 濃さだけで見せると、0.55 では屋根や葉の模様に溶け、0.82 では壁の表に貼り付いて、建物の前に居るように見えた。奥に居ると分かる
+   * 薄さにして、どこに居るかは輪郭で見せる（レビュー 2026-12-23。自動で歩く道は、そもそも隠れる所を避ける。`freshShade`）
    */
-  const XRAY_A = 0.82;
+  const XRAY_A = 0.34;
+  /** 隠れているときに姿のまわりへ出す、明るい輪郭の濃さと太さ（ワールド単位） */
+  const RIM_A = 0.9;
+  const RIM_W = 1.7;
+  /** 姿の絵の画素の置き場 → 輪郭だけの絵（姿の外へ `RIM_W` ふくらませて、姿の形を抜いた白） */
+  const rims = new Map<unknown, Texture["source"] | null>();
+  const rimCut = new Map<Texture, Texture>();
+  function rimOf(t: Texture, k: number): Texture | null {
+    const src = t.source;
+    let rim = rims.get(src);
+    if (rim === undefined) {
+      rim = null;
+      const img = src.resource as CanvasImageSource | undefined;
+      const w = src.pixelWidth;
+      const h = src.pixelHeight;
+      if (img && w && h) {
+        try {
+          const cv = document.createElement("canvas");
+          cv.width = w;
+          cv.height = h;
+          const c = cv.getContext("2d")!;
+          const d = Math.max(1, RIM_W / k);
+          for (let i = 0; i < 12; i++) c.drawImage(img, Math.cos((i / 6) * Math.PI) * d, Math.sin((i / 6) * Math.PI) * d);
+          c.globalCompositeOperation = "source-in";
+          c.fillStyle = "#fff6e0";
+          c.fillRect(0, 0, w, h);
+          c.globalCompositeOperation = "destination-out";
+          c.drawImage(img, 0, 0);
+          rim = new CanvasSource({ resource: cv, autoGenerateMipmaps: true });
+          owned.push(new Texture({ source: rim }));
+        } catch {
+          /* 描けない絵（画素を手放したもの）は、輪郭なしで透けた写しだけ */
+        }
+      }
+      rims.set(src, rim);
+    }
+    if (!rim) return null;
+    let cut = rimCut.get(t);
+    if (!cut) rimCut.set(t, (cut = new Texture({ source: rim, frame: t.frame })));
+    return cut;
+  }
   /** 主人公の体のまん中の高さ（足元から） */
   const BODY_MID = 32;
   /**
@@ -5965,11 +6212,41 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const y0 = c.y - th * c.anchor.y;
     return { x0: x0 + tw * 0.14, y0: y0 + th * 0.1, x1: x0 + tw * 0.86, y1: y0 + th };
   }
+  /**
+   * 絵の濃い所の升（横縦 `COVER_N` 等分。1＝向こうが見えない）。絵ごとに1回だけ作る。
+   * 絵の矩形で見ると、屋根の肩や枝の外の透けた角に掛かっただけで「隠れた」になり、見えている主人公に輪郭が付いた
+   */
+  const COVER_N = 32;
+  const covers = new Map<string, Uint8Array>();
+  function coverOf(t: Texture): Uint8Array | null {
+    /* 橋は1枚の絵を手前と奥に切って置くので、切り口も鍵に入れる（細かい絵に替わっても割合は同じ） */
+    const key = `${srcUrl.get(t.source) ?? t.source.uid}:${(t.frame.x / t.source.width).toFixed(2)}:${(t.frame.y / t.source.height).toFixed(2)}`;
+    const had = covers.get(key);
+    if (had) return had;
+    try {
+      const cv = document.createElement("canvas");
+      cv.width = cv.height = COVER_N;
+      const c = cv.getContext("2d", { willReadFrequently: true })!;
+      c.drawImage(t.source.resource as CanvasImageSource, t.frame.x * t.source.resolution, t.frame.y * t.source.resolution, t.frame.width * t.source.resolution, t.frame.height * t.source.resolution, 0, 0, COVER_N, COVER_N);
+      const d = c.getImageData(0, 0, COVER_N, COVER_N).data;
+      const out = new Uint8Array(COVER_N * COVER_N).map((_, i) => (d[i * 4 + 3] > 128 ? 1 : 0));
+      cv.width = cv.height = 0;
+      covers.set(key, out);
+      return out;
+    } catch {
+      /* 細かい絵は、送ったあとに画素を手放している。次に写しへ戻ったときに作る */
+      return null;
+    }
+  }
+  /** 主人公の姿の中で見る点（足元から）。このうち `HIDE_AT` 点より多く、手前の絵の濃い所に隠れたら「隠れた」 */
+  const BODY_PTS: [number, number][] = [-10, 0, 10].flatMap((x) => [-12, -22, -32, -42, -52].map((y): [number, number] => [x, y]));
+  const HIDE_AT = 3;
   function hiddenBehind(): boolean {
     const ax0 = me.x - 16;
     const ax1 = me.x + 16;
     const ay0 = me.y - 62;
     const ay1 = me.y - 6;
+    const under = new Set<number>();
     for (const c of things.children) {
       if (!(c instanceof Sprite) || !c.visible || c.alpha < 0.5 || c.zIndex <= me.y + 2) continue;
       const tw = c.texture.width * Math.abs(c.scale.x);
@@ -5977,13 +6254,25 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (th < 48) continue;
       const x0 = c.x - tw * (c.scale.x < 0 ? 1 - c.anchor.x : c.anchor.x);
       const y0 = c.y - th * c.anchor.y;
-      if (x0 < ax1 && x0 + tw > ax0 && y0 < ay1 && y0 + th > ay0) return true;
+      if (!(x0 < ax1 && x0 + tw > ax0 && y0 < ay1 && y0 + th > ay0)) continue;
+      const cover = coverOf(c.texture);
+      BODY_PTS.forEach(([px, py], i) => {
+        const across = (me.x + px - x0) / tw;
+        const u = c.scale.x < 0 ? 1 - across : across;
+        const v = (me.y + py - y0) / th;
+        if (u < 0 || v < 0 || u >= 1 || v >= 1) return;
+        /* 濃さを測れない絵は、透けたふちを除いた芯で見る（`coreOf` と同じ割合） */
+        if (cover ? cover[Math.floor(v * COVER_N) * COVER_N + Math.floor(u * COVER_N)] : u > 0.14 && u < 0.86 && v > 0.1) under.add(i);
+      });
+      if (under.size > HIDE_AT) return true;
     }
     return false;
   }
+  xfig.alpha = xheld.alpha = XRAY_A;
+  xrim.alpha = RIM_A;
   function stepXray(dt: number) {
     const k = Math.min(1, dt * 10);
-    const want = mode === "near" && !tr && avatar.visible && hiddenBehind() ? XRAY_A : 0;
+    const want = mode === "near" && !tr && avatar.visible && hiddenBehind() ? 1 : 0;
     xray.alpha += (want - xray.alpha) * k;
     if (want === 0 && xray.alpha < 0.02) xray.alpha = 0;
     xray.visible = xray.alpha > 0;
@@ -6004,6 +6293,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       to.position.copyFrom(from.position);
       to.rotation = from.rotation;
     }
+    /* 輪郭（歩く絵は1枚の中の切り口が替わるので、切り口が替わったときだけ作る） */
+    if (rimFor !== fig.texture) {
+      rimFor = fig.texture;
+      const rim = fig.texture === Texture.EMPTY ? null : rimOf(fig.texture, Math.abs(fig.scale.x));
+      xrim.visible = !!rim;
+      if (rim) xrim.texture = rim;
+    }
+    xrim.anchor.copyFrom(fig.anchor);
+    xrim.scale.copyFrom(fig.scale);
+    xrim.position.copyFrom(fig.position);
+    xrim.rotation = fig.rotation;
   }
 
   /*
@@ -6203,8 +6503,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (rippleT < 1) {
       rippleT = Math.min(1, rippleT + dt * 2.2);
       ripple.visible = true;
-      ripple.clear();
-      ripple.ellipse(0, 0, 10 + rippleT * 22, 4 + rippleT * 9).stroke({ width: 3, color: 0xffffff, alpha: 0.85 * (1 - rippleT) });
+      ripple.alpha = 0.85 * (1 - rippleT);
+      ripple.scale.set(((10 + rippleT * 22) / 32) * MARK_K, ((4 + rippleT * 9) / 32) * MARK_K);
     } else ripple.visible = false;
 
     /* 別の面へ出ていくあいだは絵だけ描かない（動き・選ばれた物は上で進めてある。`hold.ts` の `paint`） */
@@ -6228,7 +6528,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         ready = true;
         ev.onReady();
       }
-    } else if (!ready && !glDown && ((viewReady && lookReady) || now - born > READY_MAX_MS)) {
+    } else if (!ready && !glDown && ((viewReady && lookReady) || now - born > (lookReady ? READY_MAX_MS : HERO_MAX_MS))) {
       /* 描き終わり＝かまど・予定地・遊ぶ人の姿まで届いたところ。届かなくても、待つのは上限まで。描く置き場を失っているあいだは、
          1枚も描けていないので「描けた」にしない（表紙の1枚が先に消えて、何も無い画面になる） */
       ready = true;
@@ -6279,6 +6579,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (!poster) trim();
   };
   document.addEventListener("visibilitychange", vis);
+  /* 電波が戻った・画面に戻った: 読めなかった絵と地面を、待たずに読み直す */
+  const again = () => {
+    if (gone || document.hidden) return;
+    late.now();
+    tileFail.clear();
+    if (groundLost) groundRead();
+  };
+  if (!poster) {
+    window.addEventListener("online", again);
+    document.addEventListener("visibilitychange", again);
+  }
 
   /* 大きさが変わったら描き直す（向き・アドレスバー・キーボード）。 */
   const ro = new ResizeObserver(() => {
@@ -6415,6 +6726,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       io.disconnect();
       ro.disconnect();
       document.removeEventListener("visibilitychange", vis);
+      window.removeEventListener("online", again);
+      document.removeEventListener("visibilitychange", again);
+      if (groundTry) clearTimeout(groundTry);
+      late.stop();
       canvas.removeEventListener("webglcontextlost", glLost);
       canvas.removeEventListener("webglcontextrestored", glBack);
       surface.removeEventListener("pointerdown", down);

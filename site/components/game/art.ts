@@ -202,6 +202,8 @@ export const K_LANDMARK = 0.2;
 export const K_TREE = 0.23;
 /** 小物・屋台・茂み・岩 */
 export const K_PROP = 0.125;
+/** 駐車場のワゴン（絵の幅 480px → 122 単位） */
+const K_VAN = 0.255;
 /** 島に立つ大人（施設の主と物語の先生）。描かれた部分の背が主人公とそろう（前は小物の縮尺で主人公の7割の背になり、大人が子どもに見えた。2026-12-22） */
 const K_NPC = 0.162;
 /** 案内鳥（`npc-guide`）。背 36 前後（施設の主の 44 と、おつかいの小鳥の 29 のあいだ） */
@@ -281,6 +283,7 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
      木6種と広場のツリー（金の玉・星・電球）は描いた絵が `art.json` に在り、`hasGameArt` で借りより先に使う。借りは絵が消えたときの控え */
   ["xmas-tree-plaza", 0.17, 230, 124, { sprite: "tree-snow-tall" }],
   ["tree-fir-snow", K_TREE, 172, 110, { sprite: "tree-snow" }],
+  ["tree-fir-plain", K_TREE, 172, 110, { sprite: "tree-snow" }],
   ["tree-fir-lights", K_TREE, 172, 110, { sprite: "tree-pine" }],
   ["tree-birch-snow", K_TREE, 188, 88, { sprite: "tree-thin" }],
   ["tree-poplar-winter", K_TREE, 235, 64, { game: "tree-poplar" }],
@@ -296,6 +299,10 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
   ["lamp-gas-snow", K_PROP, 90, 30, { game: "lamp" }],
   ["bench-snow", K_PROP, 34, 56, { game: "bench" }],
   ["planter-fir", K_PROP, 18, 40, { game: "flower-box" }],
+  /* 駐車場に止まっているワゴン（空き区画。`ground.ts` の `lotProps`）。背は乗り場のバス（130）の 0.65 倍 */
+  ["parked-van-a", K_VAN, 84, 122, { game: "errand-minibus" }],
+  ["parked-van-b", K_VAN, 84, 122, { game: "errand-minibus" }],
+  ["parked-van-c", K_VAN, 84, 122, { game: "errand-minibus" }],
   /* 戸口の左右の花の箱（近景の作り込み）。絵は花の箱を借り、少し小さく置く */
   ["planter-door", K_PROP, 15, 32, { game: "flower-box" }],
   ["string-lights-warm", K_PROP, 60, 90, { game: "string-lights" }],
@@ -456,6 +463,8 @@ export function town4Art(key: string, h: number, fitW?: number): Art | null {
  */
 export const BRIDGE_ART: Record<string, string> = {
   "town-bridge": "bridge-town-wood",
+  /* 市場の通りの橋も、街の橋と同じ木の橋（幅に合わせて小さく）。前はこの1本だけ板の図形で、隣の絵の橋と別の物に見えた */
+  "market-bridge": "bridge-town-wood",
   "north-footbridge": "bridge-mountain-log",
 };
 /** 橋の絵（届いていなければ null） */
