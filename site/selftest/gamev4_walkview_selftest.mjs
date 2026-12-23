@@ -144,11 +144,11 @@ const BREAKS = [
   /* 撮影の道具が、住人を配信者の絵で写す */
   ["ayato", "stand", "tour", "await offline(ctx, { stand: true });", "await offline(ctx);"],
   /* たかしを、大通りの車道の上（前の位置。中心線から 7）に戻す */
-  ["npcroad", "npc", "v4/district.ts", "const TAKASHI_AT: XY = [TERMINAL_AT[0] + 117, TERMINAL_AT[1] + 63];", "const TAKASHI_AT: XY = [TERMINAL_AT[0] + 48, TERMINAL_AT[1] + 38];"],
+  ["npcroad", "npc", "v4/district.ts", "const TAKASHI_AT: XY = [TERMINAL_AT[0] + 56, TERMINAL_AT[1] - 4];", "const TAKASHI_AT: XY = [TERMINAL_AT[0] + 56, TERMINAL_AT[1] + 60];"],
   /* 案内鳥を、大通りの車道の上（前の位置。中心線から 33）に戻す */
-  ["npcbird", "npc", "v4/district.ts", "const GUIDE_AT: XY = [TERMINAL_AT[0] + 1, TERMINAL_AT[1] + 81];", "const GUIDE_AT: XY = [TERMINAL_AT[0] + 22, TERMINAL_AT[1] + 82];"],
+  ["npcbird", "npc", "v4/district.ts", "const GUIDE_AT: XY = [LANDING_AT[0] + 1, LANDING_AT[1] + 81];", "const GUIDE_AT: XY = [LANDING_AT[0] + 22, LANDING_AT[1] + 82];"],
   /* 案内鳥を、乗り場の建物の背の後ろ（西。車道ではないが、乗り場の絵に隠れる）に立てる */
-  ["npchide", "npc", "v4/district.ts", "const GUIDE_AT: XY = [TERMINAL_AT[0] + 1, TERMINAL_AT[1] + 81];", "const GUIDE_AT: XY = [TERMINAL_AT[0] - 60, TERMINAL_AT[1] + 81];"],
+  ["npchide", "npc", "v4/district.ts", "const GUIDE_AT: XY = [LANDING_AT[0] + 1, LANDING_AT[1] + 81];", "const GUIDE_AT: XY = [LANDING_AT[0] - 60, LANDING_AT[1] + 81];"],
   /* 矢印の枠の上を、前の 34 に戻す（左上の矢印が帯と「島をながめる」の裏に入る） */
   ["arrowcss", "arrow", "isle4css", "--route-safe-top: calc(var(--h4-st-top) + var(--h4-st-h) + 28px + env(safe-area-inset-top, 0px));", "--route-safe-top: 34px;"],
   /* 描き手が枠の余白を使わない（どのふちからも 34） */
@@ -172,9 +172,9 @@ const BREAKS = [
   /* パンの屋台を東へずらし、レシピ屋の戸口にかける */
   ["stalldoor", "scale", "v4/island4.ts", 'prop("market", "market-stall-bakery-v4", MARKET_X + 70,', 'prop("market", "market-stall-bakery-v4", MARKET_X + 150,'],
   /* 焼き場の西の店構えを、前の置き場（西の店の戸口の左 40。戸口にかかる）に戻す */
-  ["bazaardoor", "bazaar", "v4/island4.ts", "SKOPJE_SHOPS[0][0] - 50, BAZAAR_DOOR + 20)", "SKOPJE_SHOPS[0][0] - 40, BAZAAR_DOOR + 20)"],
+  ["bazaardoor", "bazaar", "v4/island4.ts", "SKOPJE_SHOPS[0][0] + 8, BAZAAR_DOOR + 20)", "SKOPJE_SHOPS[0][0] - 50, BAZAAR_DOOR + 20)"],
   /* 焼き場の西の店構えを、市場の橋のたもとに置く */
-  ["bazaarbridge", "bazaar", "v4/island4.ts", "SKOPJE_SHOPS[0][0] - 50, BAZAAR_DOOR + 20)", "MARKET_BRIDGE_E, BAZAAR_DOOR + 20)"],
+  ["bazaarbridge", "bazaar", "v4/island4.ts", "SKOPJE_SHOPS[0][0] + 8, BAZAAR_DOOR + 20)", "MARKET_BRIDGE_E, BAZAAR_DOOR + 20)"],
   /* 焼き場の店構えを低くする（軒が主人公の頭の高さ） */
   ["bazaarlow", "bazaar", "art.ts", '"eatery-bazaar": 118,', '"eatery-bazaar": 100,'],
   /* 焼き場の東の店構えを東へずらし、市場の札と野菜の屋台にかける */
@@ -846,7 +846,7 @@ function check(src, M) {
       if (z.h < 1.8 * P4 || z.h > 2.0 * P4) return `焼き場の店構えの背 ${z.h.toFixed(1)} が主人公の背の 1.8〜2.0 倍の外`;
       const [x0, x1] = spanOf(d, z);
       const at = `焼き場の店構え（${r1(x0)}〜${r1(x1)}）`;
-      for (const s of shops) if (cross(x0, x1, s.x - DOOR_HALF, s.x + DOOR_HALF)) return `${at}が ${s.id} の戸口（x ${s.x}）にかかる`;
+      for (const s of shops) if (cross(x0, x1, s.stand[0] - DOOR_HALF, s.stand[0] + DOOR_HALF)) return `${at}が ${s.id} の戸口（x ${s.stand[0]}）にかかる`;
       for (const [fx] of stands) if (cross(x0, x1, fx - HERO_HALF, fx + HERO_HALF)) return `${at}が戸口に立つ主人公（x ${fx} の左右 ${HERO_HALF.toFixed(0)}）にかかる`;
       if (cross(x0, x1, Math.min(...bx), Math.max(...bx))) return `${at}が市場の橋のたもと（${Math.min(...bx)}〜${Math.max(...bx)}）にかかる`;
       if (cross(x0, x1, signX - 8, signX + 8)) return `${at}が市場の札（x ${signX}）にかかる`;

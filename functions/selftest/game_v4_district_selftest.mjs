@@ -169,6 +169,8 @@ const NEXT = LAY.WALK_SEC.inDistrict;
 const NEAR = 10;
 /** 歩いて行ける */
 const WALKABLE = 15;
+/** 料理通りからペットの家（立つ所を扉の前にそろえたので 15 から改めた。VU-57・決定の記録 0108） */
+const TO_PET = 17;
 /** 名所が見える: 展望台から予定地までの単位と、見える数 */
 const VIEW = {r: 1000, n: 3};
 /** 採集の場所どうしの、散らす間（単位） */
@@ -296,13 +298,13 @@ function envOf(patches) {
     case "a-scene": env.sceneSrc = SCENE_SRC.replace("townPiece(h.kind,", "paintTown4(h.kind,"); break;
     case "a-lot": env.LOT_W4 = {}; break;
     case "s-pet":
-      /* ペットの家の立つ所を戸口のまん中に戻す（料理通りを境目の広場へ移したあと、16.2 秒になっていた置き場） */
-      env.PLACES4.petshop = {...env.PLACES4.petshop, at: [D.petShop.x, D.petShop.y + 34]};
+      /* ペットの家を大通りのカフェの西へ離す */
+      env.PLACES4.petshop = {...env.PLACES4.petshop, at: [D.petShop.x - 400, D.petShop.y + 34]};
       break;
     case "s-diner": {
       /* 料理通りを旧市街の市場の通りの飲食店街（スコピエの通り）に戻す（決定の記録 0094 の前の置き場） */
       const old = env.EATS4.find((e) => e.district === "oldtown");
-      env.PLACES4.diner = {...env.PLACES4.diner, district: "oldtown", at: [old.area.x, old.area.y], back: clone(old.shops[0])};
+      env.PLACES4.diner = {...env.PLACES4.diner, district: "oldtown", at: clone(old.doors[0]), back: clone(old.shops[0])};
       break;
     }
     default: break;
@@ -453,17 +455,18 @@ add("S-1 物語が歩かせる場所（VS-11 表2-2）: 場所の ID は英小�
     for (const id of ["nope", "", "toString", "__proto__", "diner-back"]) need(env.placeOf(id) === null, `知らない ID「${id}」で null を返さない`);
   }));
 
-add("S-2 置き場の要件（表2-2・VU-57 の改め）: 遊び始め→乗り場 10 秒・乗り場→宿 5 秒・宿→台所 5 秒・宿→売店 5 秒・台所→市場 15 秒・料理通りと奥の店→ペットの家 15 秒・宿から 10 秒以内に拾う所と揺する・掘る所・レシピ屋と市場は旧市街の市場の通り・編集所は1か所・料理通りは店2〜3で奥の店が在る",
+add("S-2 置き場の要件（表2-2・VU-57 の改め）: 遊び始め→乗り場 10 秒・遊び始め→宿 5 秒・乗り場→宿 10 秒・宿→台所 5 秒・宿→売店 10 秒・台所→市場 15 秒・料理通りと奥の店→ペットの家 17 秒・宿から 10 秒以内に拾う所と揺する・掘る所・レシピ屋と市場は旧市街の市場の通り・編集所は1か所・料理通りは店2〜3で奥の店が在る",
   wrap((env) => {
     const P = env.PLACES4;
     const rows = [
       ["遊び始め → 乗り場", sec(SPAWN, P.busstop.at), NEAR],
-      ["乗り場 → 宿", sec(P.busstop.at, P.hostel.at), NEXT],
+      ["遊び始め → 宿", sec(SPAWN, P.hostel.at), NEXT],
+      ["乗り場 → 宿", sec(P.busstop.at, P.hostel.at), NEAR],
       ["宿 → 宿の台所", sec(P.hostel.at, P.kitchen.at), NEXT],
-      ["宿 → 売店", sec(P.hostel.at, P.store.at), NEXT],
+      ["宿 → 売店", sec(P.hostel.at, P.store.at), NEAR],
       ["宿の台所 → 市場", sec(P.kitchen.at, P.market.at), WALKABLE],
-      ["料理通り → ペットの家", sec(P.diner.at, P.petshop.at), WALKABLE],
-      ["奥の店 → ペットの家", sec(P.diner.back, P.petshop.at), WALKABLE],
+      ["料理通り → ペットの家", sec(P.diner.at, P.petshop.at), TO_PET],
+      ["奥の店 → ペットの家", sec(P.diner.back, P.petshop.at), TO_PET],
       ["宿 → 拾う所", Math.min(...env.GATHER4.pick.map((p) => sec(P.hostel.at, p))), NEAR],
       ["宿 → 揺する・掘る所", Math.min(...env.GATHER4.shake.map((p) => sec(P.hostel.at, p))), NEAR],
     ];
@@ -473,12 +476,12 @@ add("S-2 置き場の要件（表2-2・VU-57 の改め）: 遊び始め→乗り
       need(Math.abs(P[id].at[1] - DM.MARKET_Y4) <= 60 && env.districtAt(P[id].at) === "oldtown", `${id} が旧市街の市場の通りに無い（${P[id].at}）`);
     }
     need(Object.values(P).filter((p) => p.building === "seedShed").length === 1 && D.seedShed, "編集所が1か所でない");
-    const eats = env.EATS4.find((e) => same([e.area.x, e.area.y], P.diner.at));
+    const eats = env.EATS4.find((e) => same(e.doors[0], P.diner.at));
     need(eats && eats.shops.length >= 2 && eats.shops.length <= 3, "料理通りが飲食店街でないか、店が2〜3でない");
     need(eats.shops.some((s) => same(s, P.diner.back)), "料理通りの奥の店が、店の置き場に無い");
   }));
 
-add("S-3 宿と NPC の立ち位置（VS-11・表2-1・VU-57）: 宿は隊商宿、タカシおじさんはバスターミナルの車寄せの中、シェフおじは宿の台所（かまどの広場）の中、フレッドはレシピ屋・ネクストレベルニキは宿の前（立つ所から 80 単位以内）、どれも建物の足元に掛からず歩いて着く",
+add("S-3 宿と NPC の立ち位置（VS-11・表2-1・VU-57）: 宿は隊商宿、案内鳥は初めて降りる所（広場の南の口）の中、タカシおじさんは乗り場・シェフおじは宿の台所（かまどの広場）の中、フレッドはレシピ屋・ネクストレベルニキは宿の前（立つ所から 80 単位以内）、どれも建物の足元に掛からず歩いて着く",
   wrap((env) => {
     need(D.inn?.art === "han" && env.homes.some((h) => h.spot === "inn" && h.kind === "han"), `宿が隊商宿でない（${D.inn?.art}）`);
     const ride = D.areas.find((a) => a.id === "terminal-apron");
@@ -486,7 +489,9 @@ add("S-3 宿と NPC の立ち位置（VS-11・表2-1・VU-57）: 宿は隊商宿
     const {chef} = env.PLACES4.kitchen.npc;
     const fred = env.PLACES4.recipe.npc?.fred;
     const nextlevel = env.PLACES4.hostel.npc?.nextlevel;
-    need(ride && inEll(takashi, ride) && inEll(guide, ride, 20), "タカシおじさんか案内鳥が乗り場の外");
+    need(ride && inEll(guide, ride, 20) && inEll(SPAWN, ride), "案内鳥が、初めて降りる所の外");
+    need(takashi && Math.hypot(takashi[0] - env.PLACES4.busstop.at[0], takashi[1] - env.PLACES4.busstop.at[1]) <= KEEPER_NEAR,
+      `タカシおじさんが乗り場の前にいない（${takashi}）`);
     need(inEll(chef, D.kitchen), "シェフおじが宿の台所の外");
     need(fred && Math.hypot(fred[0] - env.PLACES4.recipe.at[0], fred[1] - env.PLACES4.recipe.at[1]) <= KEEPER_NEAR,
       `フレッドがレシピ屋の前にいない（${fred}）`);
@@ -722,8 +727,8 @@ add("S-7 新市街の施設と売店の絵（目録に届いた絵を、描き�
 
 add("S-8 料理通りの飲食店街に、章が渡す料理の出る通りが在る（決定の記録 0094）: 料理通りへ歩かせる章（go:diner）がそれより前に渡す料理（reward:dish。第5話のスフラキ）は、口の表でその料理が入る飲食店街（STREETS4）が、料理通りの飲食店街と同じ",
   wrap((env) => {
-    const eats = env.EATS4.find((e) => same([e.area.x, e.area.y], env.PLACES4.diner.at));
-    need(eats, `料理通り (${env.PLACES4.diner.at}) が飲食店街の面でない`);
+    const eats = env.EATS4.find((e) => same(e.doors[0], env.PLACES4.diner.at));
+    need(eats, `料理通り (${env.PLACES4.diner.at}) が飲食店街の扉の前でない`);
     let seen = 0;
     for (const ch of STORY) {
       const at = ch.steps.indexOf("go:diner");
@@ -752,7 +757,7 @@ const breaks = {
   "d-spread": {why: "東の採集の場所を1か所に寄せた（場所ごとの食材と地区の両方がそろわなくなり、宿のそばの揺する・掘る所も無くなる）", red: [checks[2].name, checks[5].name, checks[8].name]},
   "d-tool": {why: "塔の背を 300 にした定義を道具に渡した", red: [checks[6].name]},
   "s-id": {why: "placeOf が petshop を引けない", red: [checks[7].name]},
-  "s-ride": {why: "乗り場の点を旧市街の東へ移した（バスターミナルの建物から離れる）", red: [checks[8].name, checks[14].name]},
+  "s-ride": {why: "乗り場の点を旧市街の東へ移した（バスターミナルの建物と、タカシおじさんから離れる）", red: [checks[8].name, checks[9].name, checks[14].name]},
   "s-npc": {why: "タカシおじさんを展望台の点に立たせた（乗り場の外で、展望台の点もふさぐ）", red: [checks[9].name, checks[15].name]},
   "s-stove": {why: "はじめのコンロを奥の列にした（市場・売店からはじめのコンロまでの秒も試算を越える）", red: [checks[10].name, checks[13].name]},
   "r-full": {why: "上限でも休み始める", red: [checks[11].name]},
@@ -767,7 +772,7 @@ const breaks = {
   "a-all": {why: "家の絵が1枚届くと、どの家もその絵になる", red: [checks[16].name]},
   "a-scene": {why: "描き手が一般住宅を差し替え口を通さず型で描く", red: [checks[16].name]},
   "a-lot": {why: "施設の区画の幅を外した（横に長いカフェ・乗り場と売店の絵が、背から決めた幅のまま隣と道に重なる）", red: [checks[17].name]},
-  "s-pet": {why: "ペットの家の立つ所を戸口のまん中に戻した（料理通りから 15 秒を越える）", red: [checks[8].name]},
+  "s-pet": {why: "ペットの家を西へ 400 離した（料理通りから 17 秒を越える）", red: [checks[8].name]},
   "s-diner": {why: "料理通りを旧市街の市場の通りの飲食店街（スコピエの通り）に戻した（スフラキはティラナの通りにだけ出る）", red: [checks[18].name]},
 };
 for (const [tag, b] of Object.entries(breaks)) b.patches = {tag};

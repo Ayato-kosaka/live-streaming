@@ -513,6 +513,11 @@ const OLD_PLOTS: PlotSite[] = [
 ];
 /* 滝つぼの船着き場の立つ所は、区画の真ん中から西へ 40（真南の路地の浴場の屋根の端が、真ん中に立つ主人公の足元にかかった。決定の記録 0096） */
 const BOATHOUSE_STAND_DX = -40;
+/**
+ * 観覧車と劇場前の市を東へ寄せる幅。売店の扉の前に立つ主人公に、観覧車の輪が 30% かかったため（売店の立つ所を扉の前へ移した
+ * 2026-12-23）。東は「やってほしいこと」の前をあける
+ */
+const WHEEL_EAST = 150;
 const PLOT_SITES: PlotSite[] = [
   ...OLD_PLOTS.map((p) => (p.id === "canyon-boathouse" ? { ...p, stand: [p.stand[0] + BOATHOUSE_STAND_DX, p.stand[1]] as XY } : p)),
   /* 川の西: 岩の丘の城。川: 銅像の橋（公園の西から畑へ渡る）・川に舫った帆船 */
@@ -522,8 +527,8 @@ const PLOT_SITES: PlotSite[] = [
   /* 海沿いの大通り: 円柱の劇場・観覧車・劇場前の市・スケート場の大きな市 */
   /* 円柱の劇場の背は 355（前は 380 で、屋根の端が北の大通りの伝説の円堂の戸口に立つ主人公の頭にかかった。決定の記録 0096） */
   plot("seafront", "column-theatre", "square-facing", X_B1 + W_AV2 / 2 + 60 + 210, SEA_DOOR, 420, 170, 355),
-  plot("seafront", "ferris-wheel", "waterfront-park", X_B2 + W_AV2 / 2 + 60 + 195, SEA_DOOR, 390, 170, 480),
-  plot("seafront", "xmas-market-theatre", "square-facing", X_B2 + W_AV2 / 2 + 60 + 390 + NEW_GAP + 180, SEA_DOOR, 360, 160, 300),
+  plot("seafront", "ferris-wheel", "waterfront-park", X_B2 + W_AV2 / 2 + 60 + 195 + WHEEL_EAST, SEA_DOOR, 390, 170, 480),
+  plot("seafront", "xmas-market-theatre", "square-facing", X_B2 + W_AV2 / 2 + 60 + 390 + NEW_GAP + 180 + WHEEL_EAST, SEA_DOOR, 360, 160, 300),
   plot("seafront", "xmas-market-big", "beach", X_B3 + W_AV2 / 2 + 60 + 210, SEA_DOOR, 420, 170, 340),
   /* 新市街の東の通り: サルマーレの食堂（ブカレストの大通りの食堂） */
   plot("east-street", "sarmale-diner", "old-town-street", X_B3 + W_AV2 / 2 + 60 + 165, EAST_DOOR, 330, 150, 300),
