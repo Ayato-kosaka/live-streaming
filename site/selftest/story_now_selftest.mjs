@@ -449,7 +449,7 @@ function check(m, text) {
     const b = m.bagStart(storyAt("c3", "open:book", ["c1", "c2"]), ["d:assassins-pasta:1"]);
     ok("bag", b.tab === "all" && b.pick === null, `ほかの手順で ${JSON.stringify(b)}（すべての札・選びなしのはず）`);
     const g = stripComments(text["Bag4.tsx"]);
-    ok("bag", g.includes("bagStart(") && g.includes('useState<Tab>(start.tab === "all" && tab0 ? tab0 : start.tab)') && g.includes("useState<string | null>(start.pick)"), "持ち物の画面が、最初の札と選びに bagStart を使っていない（スタミナから開いた札より物語の札が先）");
+    ok("bag", g.includes("bagStart(") && g.includes('useState<Tab>(start.tab === "all" && tab0 ? "dish" : start.tab)') && g.includes('useState<string | null>(start.pick ?? (tab0 === "eat" ?'), "持ち物の画面が、最初の札と選びに bagStart を使っていない（スタミナから開いた札より物語の札が先）");
     /* 食べる手順で元気が満タン: 食べる操作は断る（V-D03-6）まま、持ち物に印を付けず、帯と印は揺する・掘るへ（手順で詰まらない） */
     const eat = storyAt("c3", "k77:eat", ["c1", "c2"]);
     ok("bag", m.eatFull(eat, { v: 30, max: 30 }) && !m.eatFull(eat, { v: 21, max: 30 }) && !m.eatFull(storyAt("c3", "k77:cook", ["c1", "c2"]), { v: 30, max: 30 }), "食べる手順の満タンを見分けない");

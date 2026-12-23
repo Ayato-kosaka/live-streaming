@@ -150,6 +150,8 @@
 /* ---------------------------------------------------------------- ご飯（料理の絵の格子） */
 
 .pt5-dishes { margin-bottom: 4px; }
+/* 横に2列に並ぶ画面では、6列だと1マスが狭く「ほったらか／しパン」「フォカッ…」になった */
+@media (min-width: 640px) { .u4-grid.pt5-dishes { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); } }
 /* 迎える前の確かめ（板は施設の型の受け取りの板と同じ `.st4-got`） */
 .pt5-ask > img { width: 140px; height: 140px; object-fit: contain; }
 .pt5-ask > p { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.6; }

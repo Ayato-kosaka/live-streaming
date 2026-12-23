@@ -611,10 +611,12 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 
 .u4-target { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 /* 選ぶ所の品の右上に重ねる、効く名所と依頼の印（`PickMark4`） */
-.u4-pickmark { position: absolute; z-index: 1; top: -7px; right: -4px; display: inline-flex; align-items: center; gap: 1px; padding: 1px 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 1px 3px rgba(91, 63, 21, 0.28); pointer-events: none; }
+.u4-pickmark { position: absolute; z-index: var(--in4-1); top: -7px; right: -4px; display: inline-flex; align-items: center; gap: 1px; padding: 1px 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 1px 3px rgba(91, 63, 21, 0.28); pointer-events: none; }
 .u4-pickmark.is-inline { position: static; margin-left: 8px; vertical-align: middle; }
 /* 印の付く品のマス（マスは中身を切るので、印は外の箱に重ねる） */
 .u4-cellbox { position: relative; display: block; }
+/* 持っている数も右上なので、印のあるマスでは印の下へずらす（印の裏に数が隠れた） */
+.u4-cellbox:has(> .u4-pickmark) .u4-count { top: 24px; }
 .u4-pickmark > img { border-radius: 50%; }
 .u4-pickmark .u4-target { display: block; line-height: 0; }
 .u4-target > img { flex: none; object-fit: contain; }
