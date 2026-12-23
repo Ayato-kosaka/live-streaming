@@ -1,5 +1,5 @@
 /**
- * **幅360と、横向き740×360のスマホで、題・星・着せ替えの品・クイズの選択肢が読めて押せるか**を、本物の部品と css をブラウザに描いて px で見る。
+ * **幅360と、横向き740×360のスマホで、題・星・着せ替えの品・クイズの選択肢・荷物の写真の題が読めて押せるか**を、本物の部品と css をブラウザに描いて px で見る。
  *
  *     node site/selftest/gamev4_small_fit_selftest.mjs
  *     BREAK=title node site/selftest/gamev4_small_fit_selftest.mjs   # 対照を1本だけ（終了コード 1）
@@ -17,6 +17,7 @@
  * | star | 360×640 | ★5・99こ のマスで、星と個数が重ならない |
  * | wear | 740×360 | 着せ替えの品の1段目が画面の内に見え、マスが指で押せる大きさで、札の字が切れない |
  * | quiz | 740×360・360×640 | クイズの選択肢が、開いたときに3つ以上見える |
+ * | post | 844×390・640×360・390×844 | 旅の荷物の札で、写真と題が「持ち物に入れた」のまわりの地の色に隠れない（2026-12-23。題の下半分が欠けていた） |
  */
 
 import { execFileSync } from "node:child_process";
@@ -52,6 +53,7 @@ const CSS = {
   screens: join(V4, "screens/screens4.css"),
   hobby: join(V4, "screens/hobby/hobby4.css"),
   place: join(V4, "screens/place/facility4.css"),
+  moment: join(V4, "story/moment4.css"),
   eatery: join(V4, "screens/place/eatery4.css"),
   wear: join(SITE, "components/wardrobe/wardrobe.css"),
 };
@@ -61,6 +63,7 @@ const CONTROLS = [
   ["star", "star", "ui4", "  right: 3px;\n  top: 3px;\n  min-width: 24px;", "  right: 3px;\n  bottom: 3px;\n  min-width: 24px;"],
   ["wear", "wear", "wear", "@media (max-height: 480px) and (min-width: 560px) {", "@media (max-height: 1px) {"],
   ["quiz", "quiz", "eatery", "@media (max-height: 480px) and (min-width: 560px) {\n  .ea4-play", "@media (max-height: 1px) {\n  .ea4-play"],
+  ["post", "post", "place", "  .st4-got > :not(.u4-btn) + .u4-btn { margin-top: 12px; }\n", "  .st4-got > .u4-btn.u4-btn { margin-top: 4px !important; }\n"],
 ];
 
 /** `@/` と相対の道を引いて、TS を CommonJS に落として読む。css は読まない。`swap` は差し替える字（ファイル → 字） */
@@ -113,6 +116,12 @@ function scenes(load) {
   out.push(["wear", 740, 360, `<div class="u4-panel" style="position:static;width:560px;height:290px;margin:36px auto 0;padding:16px;overflow:hidden"><div style="height:52px"></div><div class="wd"><div class="wd-top"><div class="wd-stage"><div class="wd-big" style="height:220px"></div></div><div class="u4-tabs"><button class="u4-tab">姿</button><button class="u4-tab">手に持つもの</button><button class="u4-tab">いっしょに歩く子</button></div></div><ul class="u4-grid wd-grid">${cells}</ul></div></div>`]);
   const quiz = `<div class="u4-full pl4" style="position:static;overflow:auto"><div style="height:64px"></div><div class="pl4-main"><div class="ea4-play"><figure class="ea4-hero"><img src="${PIC}" alt=""><figcaption><b>スフラキ</b><small>ティラナの店</small></figcaption></figure><section class="ea4-q"><div class="ea4-q-top"><button class="ea4-hint-b">ヒント</button></div><p class="ea4-qt">この料理に使われているチーズは、どれでしょう</p><p class="ea4-qs">1つ選んでね</p><ul class="ea4-opts">${["カチカヴァル", "モッツァレラ", "フェタ", "ゴーダ", "リコッタ"].map((x) => `<li><button class="ea4-opt"><i class="ea4-box"></i>${x}</button></li>`).join("")}</ul></section></div></div></div>`;
   out.push(["quiz", 740, 360, quiz], ["quiz", 360, 640, quiz]);
+  /* 旅の荷物の札（`Station4.tsx` と `TripPhoto4.tsx` の class のまま）。珍品があるときは、写真が珍品の右の下に来る */
+  const post = `<figure class="st4-post"><div class="st4-mo-print"><img src="${PIC}" alt="" width="640" height="512"><span class="st4-mo-stamp"><small>2026</small><b>9.28</b></span></div><figcaption><small>荷物に入っていた写真</small><b>1泊1400円の宿</b></figcaption></figure>`;
+  const foods = `<ul class="u4-grid">${Array.from({ length: 2 }, () => `<li>${html(h(ItemCell4, { art: PIC, name: "x", n: 2 }))}</li>`).join("")}</ul><span class="st4-coins">+45</span>`;
+  const rare = `<div class="st4-rare"><img src="${PIC}" alt="" width="132" height="132"><b>ギア</b><span>市場で売っていた車のギアに、みんなで盛り上がった</span><span>スコピエ・2026年11月7日の配信</span></div>`;
+  const got = (x, body) => `<div class="st4-got"${x}><h3>ティラナの荷物が届いた</h3>${body}<button type="button" class="u4-btn">持ち物に入れた</button></div>`;
+  for (const [w, t] of [[844, 390], [640, 360], [390, 844]]) out.push(["post", w, t, got("", post + foods)], ["post", w, t, got(' data-rare="1"', rare + foods + post)]);
   return out;
 }
 const HOBBIES = ["旅歩き", "クッキング", "美食家", "名所写真家", "ペット"];
@@ -149,6 +158,16 @@ function measure(doc, leg, W, H) {
       rect(last).right > rect(tabs).right + 1 || last.scrollWidth > last.clientWidth + 1 ? "札の字が切れる" : "",
     ].filter(Boolean);
   }
+  if (leg === "post") {
+    const top = rect(doc.querySelector(".st4-got > .u4-btn")).top - 17;
+    const box = doc.querySelector(".st4-got");
+    return [
+      rect(doc.querySelector(".st4-post figcaption b")).bottom > top ? "写真の題が隠れる" : "",
+      rect(doc.querySelector(".st4-mo-print")).bottom > top ? "写真の下が隠れる" : "",
+      (doc.querySelector(".st4-rare") ? rect(doc.querySelector(".st4-rare")).bottom : 0) > top ? "珍品の札の下が隠れる" : "",
+      box.scrollHeight > box.clientHeight + 1 ? "札が1枚に収まらない" : "",
+    ].filter(Boolean);
+  }
   const o = [...doc.querySelectorAll(".ea4-opt")].filter((e) => rect(e).bottom <= H - (W < H ? 90 : 0));
   return o.length >= 3 ? [] : [`見える選択肢が ${o.length}`];
 }
@@ -159,7 +178,7 @@ function run(swap, shot) {
   const css = Object.entries(CSS).map(([k, f]) => swap.get(k) ?? readFileSync(f, "utf8")).join("\n");
   const work = mkdtempSync(join(tmpdir(), "smallfit-"));
   const page = join(work, "fit.html");
-  const doc = (body) => `<!doctype html><meta charset=utf-8><style>*{box-sizing:border-box}body{margin:0;font:700 16px/1.6 sans-serif}ul{list-style:none;margin:0;padding:0}.u4-full{position:static}${css}</style>${body}`;
+  const doc = (body) => `<!doctype html><meta charset=utf-8><style>*{box-sizing:border-box;animation:none!important}body{margin:0;font:700 16px/1.6 sans-serif}ul{list-style:none;margin:0;padding:0}.u4-full{position:static}${css}</style>${body}`;
   const esc = (s) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
   writeFileSync(
     page,

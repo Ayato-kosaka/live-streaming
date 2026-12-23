@@ -6,7 +6,7 @@
  * 本物の画面での2度押し・続けて押す所は `tools/sprites/game_dbltap.mjs`（受入の巡回の中）が見る。ここは式と、守りを紙の画面で動かした
  * ときの「2度押しは止める・続けて押せば必ず進む」、続けて押す所の印（`data-quick4`）
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -26,13 +26,13 @@ const buttons = (file) => {
   walk(src);
   return out;
 };
-const { stale4, guardTaps4, FRESH_MS, NEAR_PX, WATCH_MS } = await import(pathToFileURL(join(V4, "ui", "tap4.ts")).href);
+const { stale4, guardTaps4, FRESH_MS, NEAR_PX, SCRIM, SPEND_CAP_MS, SPEND_MS, WATCH_MS } = await import(pathToFileURL(join(V4, "ui", "tap4.ts")).href);
 let bad = 0;
 const ok = (c, w) => {
   console.log(`${c ? "ok" : "✕"}  ${w}`);
   if (!c) bad++;
 };
-const last = (seen = []) => ({ x: 100, y: 500, t: 1000, had: new Set(["1:台所で料理する"]), seen: new Map(seen) });
+const last = (seen = [], held = 1000) => ({ x: 100, y: 500, t: 1000, held, had: new Set(["1:台所で料理する"]), seen: new Map(seen) });
 ok(!stale4(null, 100, 500, 1200, "2:火にかける"), "はじめの押しは読む");
 ok(!stale4(last(), 100, 500, 1150, "1:台所で料理する"), "同じボタンを続けて押すのは読む（数の −・＋）");
 ok(stale4(last(), 100, 500, 1150, "2:火にかける"), "まだ画面に出たのを見ていないボタンは読まない");
@@ -40,6 +40,11 @@ ok(stale4(last([["2:火にかける", 1900]]), 100, 500, 1900 + FRESH_MS - 1, "2
 ok(!stale4(last([["2:火にかける", 1200]]), 100, 500, 1200 + FRESH_MS, "2:火にかける"), "見えてから間があれば読む");
 ok(!stale4(last(), 100, 500 - NEAR_PX - 1, 1150, "2:火にかける"), "離れた所のボタンは読む");
 ok(!stale4(last(), 100, 500, 1000 + WATCH_MS, "2:火にかける"), "見終えたあとは読む（押せないままにしない）");
+const FIRE = [["2:火にかける", 1200]];
+ok(stale4(last(FIRE), 100, 500, 1200 + FRESH_MS, "2:火にかける", true), "物を使う決定は、見えて 0.4 秒ではまだ読まない");
+ok(!stale4(last(FIRE), 100, 500, 1200 + SPEND_MS, "2:火にかける", true), "物を使う決定も、間をあけて押せば読む");
+ok(stale4(last(FIRE, 1500), 100, 500, 1500 + SPEND_MS - 1, "2:火にかける", true), "物を使う決定は、続けて押しているあいだ読まない");
+ok(!stale4(last(FIRE, 1200 + SPEND_CAP_MS - 50), 100, 500, 1200 + SPEND_CAP_MS, "2:火にかける", true), "続けて押していても、見えて 1.8 秒で必ず読む");
 ok(readFileSync(join(V4, "Isle4.tsx"), "utf8").includes("useEffect(guardTaps4, []);"), "島の画面に掛かっている");
 
 /* ---------------------------------------------------------------- 本物の守りを、紙の画面で動かす（続けて押しても必ず進む） */
@@ -56,8 +61,9 @@ class Element {
   hasAttribute(k) {
     return k in this.attrs;
   }
-  closest() {
-    return this;
+  /* `sel` を持つ物（押せる札でない物）は、守りが見る物の一覧に入っているときだけ引ける */
+  closest(q) {
+    return !this.attrs.sel || q.split(",").some((s) => s.trim() === this.attrs.sel) ? this : null;
   }
 }
 /**
@@ -125,6 +131,78 @@ for (const gap of [90, 150, 250, 350]) {
   const two = (attrs) => mash(new Element("入口", attrs), () => new Element("火にかける"), { gap, ms: gap * 2 }).length;
   ok(two({}) === 1, `入口を ${gap} ミリ秒おきに2度押しても、新しく出た決定ボタンは押さない`);
   ok(two({ "data-quick4": "" }) === 1, `会話の終わりを ${gap} ミリ秒おきに2度押しても、同じ所に出たボタンは押さない`);
+}
+/* 物を使う決定: 入口を押し続けても（3回・7回）押されない。もっと続けて押す人は、必ず進める */
+for (const [gap, times] of [[200, 7], [300, 3], [400, 3], [500, 3]]) {
+  const run = (attrs, n) => mash(new Element("入口"), () => new Element("火にかける", attrs), { gap, ms: gap * n }).length;
+  ok(run({ "data-spend4": "" }, times) === 1, `入口を ${gap} ミリ秒おきに${times}回押しても、物を使う決定は押さない`);
+  ok(run({ "data-spend4": "" }, Math.ceil((SPEND_CAP_MS + 200) / gap) + 2) > 1, `${gap} ミリ秒おきに押し続けると、物を使う決定も読む（止まったままにしない）`);
+}
+/* 暗い幕: 「メニュー」の2度目で閉じない・幕の2度目が下のボタンに当たらない */
+for (const gap of [100, 250, 350]) {
+  const scrim = () => new Element("", { sel: ".u4-scrim" });
+  ok(mash(new Element("メニュー"), scrim, { gap, ms: gap * 2 }).length === 1, `「メニュー」を ${gap} ミリ秒おきに2度押しても、開いた板が閉じない`);
+  ok(mash(scrim(), () => new Element("メニュー"), { gap, ms: gap * 2 }).length === 1, `暗い幕を ${gap} ミリ秒おきに2度押しても、下のボタンを押さない`);
+}
+
+/* ---------------------------------------------------------------- 物を使う決定の印（どの操作も、使うか使わないかのどちらかに入る） */
+/** 物・コイン・ジュエル・スタミナを使う操作（ボタンに `data-spend4` を付ける） */
+const SPEND = ["trip.go", "pet.feed", "pet.adopt", "cook.start", "gourmet.enter", "photo.start", "edit.add", "shop.buy", "shop.sell", "buff.use", "market.buy", "market.list", "recipe.buy", "shelf.trip", "shelf.dish", "boost.jewel", "dish.eat"];
+/** 使わない操作（受け取る・遊びの途中・時間で戻る元気だけ・取り消し） */
+const FREE = ["trip.take", "pet.care", "cook.step", "cook.show", "cook.end", "gourmet.answer", "gourmet.finish", "photo.shoot", "photo.finish", "edit.take", "edit.back", "market.claim", "market.cancel", "boost.ad", "boost.ticket"];
+const screens = readdirSync(join(V4, "screens"), { recursive: true }).filter((f) => /\.tsx?$/.test(f));
+const sent = new Set();
+let marks = 0;
+for (const f of screens) {
+  const file = join(V4, "screens", f);
+  const walk = (n) => {
+    if (ts.isPropertyAssignment(n) && n.name.getText() === "type")
+      (function lit(x) {
+        if (ts.isStringLiteral(x) && /^[a-z]+\.[a-z]+$/.test(x.text)) sent.add(x.text);
+        ts.forEachChild(x, lit);
+      })(n.initializer);
+    ts.forEachChild(n, walk);
+  };
+  walk(ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS));
+  if (file.endsWith("x")) marks += buttons(file).filter((a) => a.has("data-spend4")).length;
+}
+const lost = [...sent].filter((t) => !SPEND.includes(t) && !FREE.includes(t));
+ok(sent.size > 20 && !lost.length, `施設の画面が送る操作は、使う・使わないに分けてある（${lost.join("・") || `${sent.size} 種類`}）`);
+for (const [file, n] of [
+  ["Station4", 1],
+  ["PetHouse4", 2],
+  ["Kitchen4", 1],
+  ["StoveRow4", 1],
+  ["Eatery4", 1],
+  ["Tower4", 1],
+  ["EditRoom4", 1],
+  ["Store4", 4],
+  ["MarketPlace4", 3],
+  ["RecipeShop4", 1],
+  ["Hurry4", 1],
+  ["../Bag4", 1],
+]) {
+  const got = buttons(join(V4, "screens", "place", `${file}.tsx`)).filter((a) => a.has("data-spend4")).length;
+  marks -= got;
+  ok(got === n, `${file} の物を使う決定（${n}つ）に印がある（${got}）`);
+}
+ok(marks === 0, "上の表に無い画面に、物を使う決定の印は無い");
+{
+  const css = [];
+  for (const f of readdirSync(V4, { recursive: true }).filter((f) => f.endsWith(".tsx"))) {
+    const walk = (n) => {
+      /* 押すと閉じる幕だけ（押しても何も起きない幕は数えない） */
+      if ((ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) && n.tagName.getText() === "div") {
+        const at = new Map(n.attributes.properties.filter(ts.isJsxAttribute).map((a) => [a.name.getText(), a.initializer]));
+        const name = at.get("className");
+        if (at.has("onClick") && name && ts.isStringLiteral(name) && name.text.endsWith("scrim")) css.push(`.${name.text}`);
+      }
+      ts.forEachChild(n, walk);
+    };
+    walk(ts.createSourceFile(f, readFileSync(join(V4, f), "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX));
+  }
+  const known = SCRIM.split(",").map((s) => s.trim());
+  ok(css.length >= 4 && css.every((c) => known.includes(c)), `板の外の暗い幕は、どれも押せる物に数える（${[...new Set(css)].join(" ")}）`);
 }
 
 /* ---------------------------------------------------------------- 続けて押す所の印（守りから外す） */

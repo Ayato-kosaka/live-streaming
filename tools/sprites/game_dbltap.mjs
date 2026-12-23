@@ -9,6 +9,10 @@
  *
  * 入口の前に立たせ、間を変えて2度押し、**遊びの操作（`act`）が1つも送られない**ことを見る。物語の「開いた」だけの送りは数えない
  *
+ * 2回だけでなく、続けて何回か押す指も当てる（`RUNS`: 0.3 秒おき3回・0.4 秒おき3回・0.2 秒おき7回。390px と 360px）。2回の守りだけのときは、
+ * 3回目が決定になって、入っただけのつもりで料理をあげ、街へ発った（2026-12-23 の点検）。押し終えて間をあけた1回は、ちゃんと送られることも見る。
+ * 右上の「メニュー」と板の外の暗い幕の2度押しも見る（開いた板が閉じない・閉じた板が開き直さない）
+ *
  * 守りの裏返しも見る。はじめの守りは、読まなかった押しのたびに時計を数え直していて、会話を 0.3〜0.5 秒おきに押すと、いつまでも
  * 進まなかった（出す前の点検で見つかった）。続けて押す所を本物の画面で押し続け、進むことを見る
  */
@@ -21,18 +25,41 @@ export const DOORS = ["kitchen", "petshop", "busstop", "store", "market", "recip
 const ONLY = process.env.ONLY ? process.env.ONLY.split(",") : DOORS;
 /** 2度目を押す時: 1度目から 90 ミリ秒後と、押した点に新しいボタンが見えてから 60 ミリ秒後（いちばん誤って押しやすい） */
 const GAPS = ["90", "new"];
+/** 物・スタミナを使う決定が、入ってすぐの同じ所に出る入口と、そこを続けて押す形（間・回数） */
+const SPENDS = ["kitchen", "petshop", "busstop", "tower", "eat:ring"];
+const RUNS = [
+  [300, 3],
+  [400, 3],
+  [200, 7],
+];
+/** 見る画面の大きさ（ボタンの出る所が変わる） */
+const VIEWS = { p390: { width: 390, height: 844 }, p360: { width: 360, height: 640 } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
+ * 入口・メニュー・暗い幕を、2回と続けて何回か押す。
  * @param {import("playwright-core").Browser} browser ブラウザ
  * @param {{ G: object, makeServer: Function, states: object[], origin: string }} o 巡回の道具
  * @return {Promise<{ door: string, gap: string, sent: string[], why: string | null }[]>}
  */
-export async function runDoubleTaps(browser, { G, makeServer, states, origin }) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: "ja-JP", timezoneId: "Asia/Tokyo" });
+export async function runDoubleTaps(browser, tools) {
   const rows = [];
+  for (const id of process.env.VIEW ? process.env.VIEW.split(",") : Object.keys(VIEWS)) rows.push(...(await tapView(browser, tools, id)));
+  return rows;
+}
+
+/** 1つの画面の大きさで回す */
+async function tapView(browser, { G, makeServer, states, origin }, view) {
+  const ctx = await browser.newContext({ viewport: VIEWS[view], deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: "ja-JP", timezoneId: "Asia/Tokyo" });
+  const rows = [];
+  const note = (row, good) => {
+    rows.push(row);
+    console.log(`game_dbltap: ${view} ${row.door}（${row.gap}）: ${row.why ?? good}`);
+  };
   try {
-    const server = await makeServer(G, states.find((s) => s.id === (process.env.TAP_STATE || "rich")));
+    /* 5つの趣味が開いて、料理・食材・席がそろった人（どの入口にも、押せる決定がある） */
+    const want = process.env.TAP_STATE || "life";
+    const server = await makeServer(G, states.find((s) => s.id === want) ?? (await import("./play_figs.mjs")).STATES.find((s) => s.id === want));
     await server.attach(ctx);
     const page = await ctx.newPage();
     const cdp = await ctx.newCDPSession(page);
@@ -53,47 +80,74 @@ export async function runDoubleTaps(browser, { G, makeServer, states, origin }) 
         const add = window.addEventListener.bind(window);
         window.addEventListener = (t, f, o) => (["pointerdown", "click"].includes(t) && o && typeof o === "object" && o.capture && Object.keys(o).length === 1 ? undefined : add(t, f, o));
       });
-    await page.goto(`${origin}/index.html?v4mock=1&walk=1`, { waitUntil: "domcontentloaded", timeout: 60_000 });
-    await page.waitForFunction(() => !!window.__game4 && document.querySelector(".gi-frame")?.dataset.view === "near" && document.querySelector(".gi-play")?.dataset.ready === "1", null, { timeout: 120_000 });
+    /* 読み直しでなく、毎回この道から開く（続けて何度も読み直すと、落ちた端末とみなして島ぜんぶの画から始まる） */
+    const boot = async () => {
+      await page.goto(`${origin}/index.html?v4mock=1&walk=1`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+      await page.waitForFunction(() => !!window.__game4 && document.querySelector(".gi-frame")?.dataset.view === "near" && document.querySelector(".gi-play")?.dataset.ready === "1", null, { timeout: 120_000 });
+    };
+    await boot();
     const calm = async () => {
       for (let i = 0, n = 0; i < 80 && n < 4; i++) {
         const free = await page.evaluate(() => {
           const say = [...document.querySelectorAll("button")].find((x) => /^(スキップ|とじる|つぎへ|次へ)/.test(x.textContent.trim()) && x.getClientRects().length);
           if (say) return say.click(), false;
-          const back = document.querySelector(".u4-full .u4-back, .u4-full > .u4-head button");
+          const back = document.querySelector(".u4-full .u4-back, .u4-full > .u4-head button, .u4-panel .u4-x");
           if (back) return back.click(), false;
-          return !document.querySelector(".st4-isle, .u4-full, .u4-panel:not(.m4)");
+          return !document.querySelector(".st4-isle, .u4-full, .u4-panel");
         });
         n = free ? n + 1 : 0;
         await sleep(200);
       }
     };
-    for (const door of ONLY) {
-      for (const gap of GAPS) {
-        const row = { door, gap, sent: [], why: null };
-        rows.push(row);
-        await calm();
-        await page.evaluate((id) => window.__game4.near(id), door);
-        const at = await page
-          .waitForFunction(() => {
-            const r = document.querySelector(".play-act")?.getBoundingClientRect();
-            return r && r.width ? [r.x + r.width / 2, r.y + r.height / 2] : null;
-          }, null, { timeout: 8000 })
-          .then((h) => h.jsonValue(), () => null);
-        if (!at) {
-          row.why = "入口の決めるボタンが出ない";
-          continue;
-        }
-        await sleep(500);
-        sent.length = 0;
-        /* 2度目は、1度目の処理を待たずに指だけ置く（遅い端末で、画面が出る前に触れた形も入る） */
-        const tap = () =>
-          Promise.all([
-            cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: at[0], y: at[1] }] }),
-            cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }),
-          ]);
-        const a = tap();
-        if (gap === "new") {
+    /* 次の押しは、前の押しの処理を待たずに指だけ置く（遅い端末で、画面が出る前に触れた形も入る） */
+    const tap = (at) =>
+      Promise.all([
+        cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: at[0], y: at[1] }] }),
+        cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }),
+      ]);
+    /** `gap` ミリ秒おきに `n` 回押す */
+    const taps = async (at, gap, n) => {
+      const all = [];
+      for (let i = 0, next = Date.now(); i < n; i++) {
+        all.push(tap(at));
+        next += gap;
+        if (i < n - 1) await sleep(Math.max(0, next - Date.now()));
+      }
+      await Promise.all(all);
+    };
+    const middle = (sel) =>
+      page
+        .waitForFunction((q) => {
+          const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length && !x.disabled);
+          const r = e?.getBoundingClientRect();
+          return r && r.width ? [r.x + r.width / 2, r.y + r.height / 2] : null;
+        }, sel, { timeout: 8000 })
+        .then((h) => h.jsonValue(), () => null);
+    const board = () => page.evaluate(() => document.querySelector(".u4-full, .u4-panel:not(.m4)")?.getAttribute("aria-label") ?? null);
+    /** 入口の前に立って押す。`how` は押し方 */
+    const enter = async (door, gap, how) => {
+      const row = { door, gap, sent: [], why: null };
+      await calm();
+      await page.evaluate((id) => window.__game4.near(id), door);
+      const at = await middle(".play-act");
+      if (!at) return note({ ...row, why: "入口の決めるボタンが出ない" }), null;
+      await sleep(500);
+      sent.length = 0;
+      await how(at);
+      await sleep(1200);
+      row.sent = [...sent];
+      const opened = await board();
+      if (row.sent.length) row.why = `続けて押した指で ${row.sent.join("・")} が送られた`;
+      else if (!opened) row.why = "施設が開かない（守りが1度目まで止めている）";
+      note(row, `「${opened}」が開き、何も送られない`);
+      return row;
+    };
+    /* どの入口も2回。360px は、決定が同じ所に出る入口の続けて押す形だけを見る（回す長さを抑える） */
+    for (const door of DOORS.filter((d) => ONLY.includes(d) && view === "p390"))
+      for (const gap of GAPS)
+        await enter(door, gap === "new" ? "2回・見えてすぐ" : `2回・${gap}ミリ秒`, async (at) => {
+          if (gap !== "new") return taps(at, Number(gap), 2);
+          const a = tap(at);
           await page
             .waitForFunction(([x, y]) => {
               const b = document.elementFromPoint(x, y)?.closest("button, a");
@@ -101,19 +155,60 @@ export async function runDoubleTaps(browser, { G, makeServer, states, origin }) 
             }, at, { timeout: 2500, polling: 15 })
             .catch(() => {});
           await sleep(60);
-        } else await sleep(Number(gap));
-        await Promise.all([a, tap()]);
-        await sleep(1200);
-        row.sent = [...sent];
-        row.opened = await page.evaluate(() => document.querySelector(".u4-full, .u4-panel:not(.m4)")?.getAttribute("aria-label") ?? null);
-        if (row.sent.length) row.why = `2度押しで ${row.sent.join("・")} が送られた`;
-        else if (!row.opened) row.why = "施設が開かない（守りが1度目まで止めている）";
-        console.log(`game_dbltap: ${door}（${gap === "new" ? "見えてすぐ" : `${gap}ミリ秒`}）: ${row.why ?? `「${row.opened}」が開き、何も送られない`}`);
+          await Promise.all([a, tap(at)]);
+        });
+    for (const door of SPENDS.filter((d) => !process.env.ONLY || ONLY.includes(d))) {
+      let last = null;
+      for (const [gap, n] of RUNS) last = await enter(door, `${n}回・${gap}ミリ秒`, (at) => taps(at, gap, n));
+      /* 裏返し: 押し終えて間をあけた1回は、いつもどおり読む */
+      if (!last || last.why) continue;
+      const go = await middle("[data-spend4]");
+      if (!go) {
+        note({ door, gap: "間をあけて1回", sent: [], why: "押せる決定が無い（見本の状態が、この入口の守りを試せていない）" });
+        continue;
+      }
+      sent.length = 0;
+      await tap(go);
+      await sleep(1500);
+      note({ door, gap: "間をあけて1回", sent: [...sent], why: sent.length ? null : "決定が送られない（守りが止めたままにしている）" }, `${sent.join("・")} が送られる`);
+      /* 旅の場面・遊びの途中を片づける（次の入口は、開き直して始める） */
+      if (door !== SPENDS.at(-1)) await boot();
+    }
+    if (!process.env.ONLY || ONLY.includes("menu")) {
+      await boot();
+      /* 守りを通った押しだけが、ここまで届く */
+      await page.evaluate(() => {
+        window.__taps = [];
+        document.addEventListener("click", (e) => e.detail && window.__taps.push((e.target.closest?.("button, a")?.textContent || e.target.className || "?").toString().slice(0, 16)), true);
+      });
+      const menu = () => page.evaluate(() => !!document.querySelector(".u4-panel.m4"));
+      for (const gap of [100, 250]) {
+        await calm();
+        const at = await middle('.h4-btn[data-hud="menu"]');
+        if (!at) {
+          note({ door: "メニュー", gap: `2回・${gap}ミリ秒`, sent: [], why: "「メニュー」のボタンが出ない" });
+          break;
+        }
+        await sleep(500);
+        await taps(at, gap, 2);
+        await sleep(800);
+        note({ door: "メニュー", gap: `2回・${gap}ミリ秒`, sent: [], why: (await menu()) ? null : "開いた板が、2度目の押しで閉じる" }, "開いたまま残る");
+        /* 暗い幕の2度押し: 右上（下に「メニュー」）と、左上（下に物語の帯） */
+        for (const [name, x] of [["右上", at[0]], ["左上", 60]]) {
+          if (!(await menu())) await page.evaluate(() => window.__game4.menu(true));
+          await sleep(900);
+          await page.evaluate(() => void (window.__taps.length = 0));
+          await taps([x, at[1]], gap, 2);
+          await sleep(900);
+          const hit = await page.evaluate(() => window.__taps);
+          const why = hit.length > 1 ? `閉じたあと、下の「${hit[1]}」まで押される` : (await menu()) ? "板が閉じない" : null;
+          note({ door: `暗い幕の${name}`, gap: `2回・${gap}ミリ秒`, sent: [], why }, "閉じたまま残る");
+          await calm();
+        }
       }
     }
   } catch (e) {
-    rows.push({ door: "-", gap: "-", sent: [], why: `回せない: ${String(e?.message ?? e).split("\n")[0].slice(0, 160)}` });
-    console.log(`game_dbltap: ${rows.at(-1).why}`);
+    note({ door: "-", gap: "-", sent: [], why: `回せない: ${String(e?.message ?? e).split("\n")[0].slice(0, 160)}` });
   } finally {
     await ctx.close();
   }

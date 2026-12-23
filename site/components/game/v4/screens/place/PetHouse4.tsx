@@ -164,7 +164,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
               <img src={petArt(pickNow.art)!} alt="" draggable={false} />
               <h3>{pickNow.name}を、家族に迎える？</h3>
               <p>一度迎えた子とは、ずっといっしょだよ。</p>
-              <button type="button" className="u4-btn" disabled={busy} onClick={() => void send({ type: "pet.adopt", pet: pickNow.id }, pickNow.id).then((r) => r.ok && setTab("home"))} autoFocus>
+              <button type="button" className="u4-btn" data-spend4="" disabled={busy} onClick={() => void send({ type: "pet.adopt", pet: pickNow.id }, pickNow.id).then((r) => r.ok && setTab("home"))} autoFocus>
                 迎える
               </button>
               <button type="button" className="u4-btn is-sub" disabled={busy} onClick={() => setAsking(false)}>
@@ -317,7 +317,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
           name={dishName(chosen.dish)}
           sub={<span>持っている {chosen.n}</span>}
           action={
-            <button type="button" className="u4-btn" disabled={busy || !one.full.room} onClick={() => void send({ type: "pet.feed", pet: one.id, key: chosen.key }, one.id)}>
+            <button type="button" className="u4-btn" data-spend4="" disabled={busy || !one.full.room} onClick={() => void send({ type: "pet.feed", pet: one.id, key: chosen.key }, one.id)}>
               <Mark4 k="feed" size={20} />
               あげる
             </button>

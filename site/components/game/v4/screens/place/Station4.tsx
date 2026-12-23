@@ -177,7 +177,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
     </>
   ) : (
     <>
-      <button type="button" className="u4-btn" disabled={busy || !pick || !by} onClick={() => void go()}>
+      <button type="button" className="u4-btn" data-spend4="" disabled={busy || !pick || !by} onClick={() => void go()}>
         {pick && by ? `${pick.name}へ ${by.name}で出発` : "行き先を選んでね"}
       </button>
     </>

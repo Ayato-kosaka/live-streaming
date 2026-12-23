@@ -176,7 +176,7 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
     ) : empty ? (
       <>
         {tapLine}
-        <button type="button" className="u4-btn" disabled={st.busy || !canStart} onClick={() => fire(empty.no)}>
+        <button type="button" className="u4-btn" data-spend4="" disabled={st.busy || !canStart} onClick={() => fire(empty.no)}>
           {/* 名前が長い品は「〜を／火にかける」で折る（「かけ／る」と語の途中で折らない。ボタンは flex なので外の1つの span に包む） */}
           {cur ? (canStart ? <span><span className="kc4-nowrap">{dishName(cur.id)}を</span><span className="kc4-nowrap">火にかける</span></span> : "材料が足りません") : "作る料理を選んでね"}
         </button>

@@ -11,6 +11,11 @@
  *   ボタン）と、見えた時刻**を控え続ける
  * - 次の押しが同じ辺りの新しい物で、見えてから `FRESH_MS` たっていなければ読まない。**読まなかった押しでは数え直さない。** 数え直すと、
  *   0.4 秒より短い間で押し続けるかぎり1度も読まれず、会話がいつまでも進まなかった（2026-12-23）。見えてから `FRESH_MS` で必ず読む
+ * - **物・コイン・スタミナを使う決定（`data-spend4`）は、同じ所を続けて押しているあいだ読まない。** 0.4 秒で必ず読むと、入口を 0.3〜0.4 秒
+ *   おきに3回押した指の3回目が決定になり、入っただけのつもりで料理をあげ、街へ発った（2026-12-23）。最後の押しから `SPEND_MS` あいて
+ *   いれば読む。続けて押す人も止めないように、見えてから `SPEND_CAP_MS` で必ず読む
+ * - 板の外の暗い幕（`SCRIM`）も押せる物に数える。数えていないと、「メニュー」を素早く2回押すと2度目が幕に当たって開いた板が閉じ、
+ *   幕を2回押すと2度目が下の「メニュー」や物語の帯に当たった
  * - 時刻は**画面に出たあと**から数える。部品が置かれた時刻から数えると、混んだ端末では、画面に出たときには守りが切れていた
  * - 押した時刻は `event.timeStamp`（指が触れた時刻）。処理が遅れて届いた押しも、出る前に押したものなら読まない
  * - 同じボタンを続けて押す（数の −・＋）のは、替わっていないので、いつもどおり読む
@@ -21,6 +26,10 @@
 
 /** 替わってから、押しを読み始めるまで（ミリ秒） */
 export const FRESH_MS = 400;
+/** 物を使う決定（`data-spend4`）: 同じ所の最後の押し（読まなかった押しも）から、これだけあいていれば読む（ミリ秒） */
+export const SPEND_MS = 600;
+/** 物を使う決定も、見えてからこれだけたてば必ず読む（ミリ秒。`steady4.ts` の上限と同じ） */
+export const SPEND_CAP_MS = 1800;
 /** 押したあと、押した点の下を見続ける長さ（ミリ秒） */
 export const WATCH_MS = 1600;
 /** 同じ所を押したとみなす近さ（px） */
@@ -36,6 +45,8 @@ export type Tap4 = {
   had: ReadonlySet<string>;
   /** そのあと新しく見えた物 → 見えた時刻 */
   seen: Map<string, number>;
+  /** 同じ辺りで、最後に読まなかった押しの時刻（無ければ `t`） */
+  held: number;
 };
 
 /**
@@ -45,17 +56,21 @@ export type Tap4 = {
  * @param y 押した点
  * @param t 押した時刻
  * @param key 押した物
+ * @param spend 物を使う決定か（`data-spend4`）
  * @return 読まないなら true
  */
-export function stale4(last: Tap4 | null, x: number, y: number, t: number, key: string): boolean {
+export function stale4(last: Tap4 | null, x: number, y: number, t: number, key: string, spend = false): boolean {
   if (!last || last.had.has(key) || Math.hypot(x - last.x, y - last.y) > NEAR_PX) return false;
   const at = last.seen.get(key);
   /* 見えたところをまだ見ていない（画面に出る前に押した） */
   if (at === undefined) return t - last.t < WATCH_MS;
+  if (spend) return t - Math.max(at, last.held) < SPEND_MS && t - at < SPEND_CAP_MS;
   return t - at < FRESH_MS;
 }
 
-const PRESS = "button, a[href], [role='button'], summary, label, input, select";
+/** 板の外の暗い幕（押すと板を閉じる） */
+export const SCRIM = ".u4-scrim, .st4-got-scrim, .u4-gain-scrim, .g-scrim";
+const PRESS = `button, a[href], [role='button'], summary, label, input, select, ${SCRIM}`;
 /** 字も見る（「こたえる」→「つぎの問題」は、同じボタンの字だけが替わる）。数だけの替わりは同じ物とみなす */
 const nameOf = (e: Element) => (e.getAttribute("aria-label") ?? e.textContent ?? "").replace(/[0-9０-９.,:／/%\s]/g, "").slice(0, 40);
 
@@ -74,6 +89,7 @@ export function guardTaps4(): () => void {
     return `${id}:${nameOf(b)}`;
   };
   const quick = (e: Element) => !!e.closest(PRESS)?.hasAttribute("data-quick4");
+  const spend = (e: Element) => !!e.closest(PRESS)?.hasAttribute("data-spend4");
   /** 押した点のまわりに、いま見えている押せる物（縦横 5 点ずつ見る） */
   const around = (x: number, y: number): Set<string> => {
     const out = new Set<string>();
@@ -94,7 +110,7 @@ export function guardTaps4(): () => void {
     raf = requestAnimationFrame(watch);
   };
   const mark = (x: number, y: number, t: number, had: Set<string>) => {
-    last = { x, y, t, had, seen: new Map() };
+    last = { x, y, t, had, seen: new Map(), held: t };
     if (!raf) raf = requestAnimationFrame(watch);
   };
   /** 読まないと決めた指（その指の pointerup と click も読まない） */
@@ -108,7 +124,8 @@ export function guardTaps4(): () => void {
     if (e.button > 0 || !(e.target instanceof Element)) return;
     const key = keyOf(e.target);
     if (!key) return;
-    if (!quick(e.target) && stale4(last, e.clientX, e.clientY, e.timeStamp, key)) {
+    if (!quick(e.target) && stale4(last, e.clientX, e.clientY, e.timeStamp, key, spend(e.target))) {
+      if (last) last.held = e.timeStamp;
       dropped.add(e.pointerId);
       dropClick = e.timeStamp;
       return stop(e);
@@ -128,7 +145,7 @@ export function guardTaps4(): () => void {
     /* pointerdown のあとに、下の物が入れ替わって別の物に届いた click */
     if (last && e.target instanceof Element) {
       const key = keyOf(e.target);
-      if (key && !quick(e.target) && stale4(last, e.clientX, e.clientY, e.timeStamp, key)) stop(e);
+      if (key && !quick(e.target) && stale4(last, e.clientX, e.clientY, e.timeStamp, key, spend(e.target))) stop(e);
     }
   };
   const o = { capture: true } as const;

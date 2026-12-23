@@ -145,7 +145,7 @@ export default function Bag4({
           ) : null}
           <div className="bg5-verbs">
             {sel.it.tab === "dish" ? (
-              <button type="button" className="u4-btn" disabled={busy || st.v >= st.max} onClick={() => void eat(sel.it.key)}>
+              <button type="button" className="u4-btn" data-spend4="" disabled={busy || st.v >= st.max} onClick={() => void eat(sel.it.key)}>
                 食べる
               </button>
             ) : null}

@@ -269,7 +269,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
       <>
         {line ? <p className="pl4-foot-line">{line}</p> : null}
         {chosen ? (
-          <button type="button" className="u4-btn" disabled={busy || !g.canPay} onClick={() => void enter()}>
+          <button type="button" className="u4-btn" data-spend4="" disabled={busy || !g.canPay} onClick={() => void enter()}>
             この店に入る
           </button>
         ) : null}

@@ -379,6 +379,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
           <button
             type="button"
             className="u4-btn"
+            data-spend4=""
             disabled={busy || blind || weather || !p.canPay || p.playsLeft < 1}
             onClick={() => {
               /* 「もう一度ながめる」と同じ所に出る（続けて押した指で、次の機会とスタミナを使わない） */
