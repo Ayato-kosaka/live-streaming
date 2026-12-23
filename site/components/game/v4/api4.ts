@@ -13,6 +13,8 @@ import { API_BASE } from "@/lib/api";
 import { newOp } from "../api";
 import { syncClock4 } from "./clock4";
 import { makeLost4, seeks4, type Settled4 } from "./lost4";
+import type { PlaceId4 } from "./district";
+import type { Why4 as ServerWhy4 } from "../../../../functions/src/game/v4/why4";
 
 /** 趣味（Ver.4 の5つ） */
 export type Hobby4 = "travel" | "cook" | "gourmet" | "photo" | "pet";
@@ -56,7 +58,20 @@ export type View4 = {
   levels?: LevelRow4[];
   /** 持ち物（全種類を1つの欄で。新しく手に入れた順。`bagview.ts` の `bagView4`。VU-31） */
   bag?: { items: BagItem4[] };
+  /**
+   * 施設が使えるか（`functions/src/game/v4/places4.ts`）。画面は自分で判定せず、`places4.ts` の `openOf4` で読む。
+   * 前の口は返さない（「まだ分からない」として扱い、錠も「使える」も出さない）
+   */
+  places?: Record<PlaceId4, PlaceOpen4>;
+  /**
+   * くらしの中身が次に替わる時刻（口の時計。`engine.ts` の `Part4.next` のいちばん早いもの。待っているものが無ければ null）。
+   * この時刻に読み直す。前の口は返さない
+   */
+  nextAt?: number | null;
 };
+
+/** 施設1つの答え。使えないときは、始めれば使える趣味と、それが開く島民レベル */
+export type PlaceOpen4 = { open: true } | { open: false; hobby: Hobby4; level: number };
 
 /** レシピ屋の棚（`shelf.ts` の `ShelfView4`）。買うと中身の物語が始まる */
 export type Shelf4 = {
@@ -241,8 +256,11 @@ export type Progress4 = {
   chapter?: { id: string; xp: number; coins: number };
 };
 
-/** 断られた理由 */
-export type Why4 = "signin" | "closed" | "maintenance" | "quota" | "bad-request" | "down" | string;
+/**
+ * 断られた理由。綴りは口の表（`functions/src/game/v4/why4.ts`）が正で、写さずに型だけ読む。`sending` は画面だけの理由
+ * （前の操作をまだ送っているので、送らなかった）
+ */
+export type Why4 = ServerWhy4 | "sending";
 
 /** 操作の結果 */
 export type Got4 = { progress?: Progress4 } & Record<string, unknown>;

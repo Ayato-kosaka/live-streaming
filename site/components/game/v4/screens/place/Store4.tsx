@@ -20,6 +20,7 @@
 import { useState } from "react";
 import { appBySlug } from "@/content/apps";
 import type { Body4, Hobby4, View4 } from "../../api4";
+import type { PlaceId4 } from "../../district";
 import { useOpened } from "../../useOpened";
 import { SELL_MAX4, sellAll4, sellBody4, sellCount4, sellRows4, type SellIn4 } from "../../sell4";
 import { storeStart } from "../../story/now";
@@ -36,6 +37,8 @@ type Buff4 = {
   app: string;
   hobby: Hobby4;
   on: "trip" | "seat" | "shot";
+  /** 効く施設（`functions/src/game/v4/shop.ts` の `BUFF_PLACES4`。前の口は返さない） */
+  places?: readonly PlaceId4[];
   price: number;
   uses: number;
   open: boolean;
