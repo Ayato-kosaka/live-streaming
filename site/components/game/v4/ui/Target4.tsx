@@ -36,12 +36,13 @@ export function Target4({ k, size = 40, name = false, on = false }: { k: string;
 
 /**
  * **選ぶ所の品に添える小さい絵**（VU-31-1 の「選ぶところ」）: デイリー依頼に要る品にはメニューのデイリーのアイコン、効く名所があればその名所。
- * 品のマスに重ねる（置く側のマスは `position: relative`）。何も無ければ出さない
+ * 品のマスに重ねる（置く側は `position: relative`。品のマス `ItemCell4` は `pick` を渡すだけ）。見出しに添えるときは `inline`。
+ * 何も無ければ出さない。**選ぶ所の全部**は `gamev4_named_selftest.mjs` の `CHOOSERS` の表にある（選ぶ所を足したら1行足す）
  */
-export function PickMark4({ p }: { p: Pick4 }) {
+export function PickMark4({ p, inline = false }: { p: Pick4; inline?: boolean }) {
   if (!p.asked && !p.plots.length) return null;
   return (
-    <span className="u4-pickmark">
+    <span className={inline ? "u4-pickmark is-inline" : "u4-pickmark"}>
       {p.asked ? <img src={iconSrc4("daily")} alt="デイリー依頼の品" width={22} height={22} draggable={false} data-asked="1" /> : null}
       {p.plots.map((id) => (
         <Target4 key={id} k={`l:${id}`} size={24} />

@@ -14,6 +14,7 @@
 import { useMemo, useState } from "react";
 import { Coin, Jewel } from "../../ui";
 import type { BagItem4, BagTab4, Body4, Res4, View4 } from "../api4";
+import type { Goal4 } from "../goal4";
 import { tryLine4 } from "../name4";
 import { Help4 } from "../Help4";
 import { InnerBack4 } from "../ui/inner4";
@@ -80,7 +81,7 @@ export default function Bag4({
   /** 手に持つ（着せ替えの画面を開く。開けないあいだは null でボタンを出さない） */
   onHold: ((hold: string) => void) | null;
   /** 品の使い所への道を出す（板を閉じて、足あとを引く） */
-  onRoute?: (place: string) => void;
+  onRoute?: (to: Goal4) => void;
   /** 最初に開く札（島のスタミナから開いたときは料理の札。物語の手順の札があればそちらが先） */
   tab?: "dish" | null;
 }) {
@@ -160,7 +161,7 @@ export default function Bag4({
             {sel.it.tab === "dish" && (st.v >= st.max || eatFull(view.story ?? null, st)) ? <p className="bg5-from">おなかがいっぱい。島で揺するか掘ると、おなかがすくよ</p> : null}
             {use ? <p className="bg5-from">{use.line}</p> : null}
             {use && onRoute ? (
-              <button type="button" className="u4-btn" data-route={use.to} onClick={() => onRoute(use.to)}>
+              <button type="button" className="u4-btn" data-route={use.to} onClick={() => onRoute({ place: use.to })}>
                 行き方
               </button>
             ) : null}
@@ -190,7 +191,7 @@ export default function Bag4({
               <img src="/tip/satchel.webp" alt="" width={96} height={96} draggable={false} />
               <p>{emptyLine(tab, view)}</p>
               {TO[tab] && onRoute ? (
-                <button type="button" className="u4-btn" data-route={TO[tab]} onClick={() => onRoute(TO[tab]!)}>
+                <button type="button" className="u4-btn" data-route={TO[tab]} onClick={() => onRoute({ place: TO[tab]! })}>
                   {TO_WORD}
                 </button>
               ) : null}

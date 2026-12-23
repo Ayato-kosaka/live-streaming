@@ -125,7 +125,7 @@ ok(bandFits("k77:pick", "乗り場の近くで、落ちているものを拾う"
     const two = { ...me, cook: { ...me.cook, recipes: [{ ...me.cook.recipes[0], id: "soup", uses: { tomato: 1 }, can: 1 }, me.cook.recipes[0]] } };
     ok(at({ type: "cook", on: "d:bread" }, two) === "[900,120]" && at({ type: "cook", on: "d:soup" }, two) === '"kitchen"', "名指しの料理: ほかの品が作れても台所へ行かず、頼まれた料理の足りない食材へ（BREAK=dailyon の足）");
     const eats = [{ street: "balkan", doors: [{ id: "eat:b1" }] }, { street: "tirana", doors: [{ id: "eat:t1" }] }];
-    const e = { ...me, eatery: { streets: [{ id: "balkan", seats: [{ free: true, dish: { id: "burek" } }] }, { id: "tirana", seats: [{ free: true, dish: { id: "byrek" } }] }] } };
+    const e = { ...me, gourmet: { streets: [{ id: "balkan", seats: [{ free: true, dish: { id: "burek" } }] }, { id: "tirana", seats: [{ free: true, dish: { id: "byrek" } }] }] } };
     ok(dailyAim(e, { type: "dine", on: "o:byrek" }, spots, here0, eats)?.at === "eat:t1" && dailyAim(e, { type: "dine", on: "o:none" }, spots, here0, eats)?.at === "diner", "名指しの食べ歩き: その料理が出ている通りの店へ。席が無ければ料理通りの入口へ（BREAK=dailyon の足）");
   }
   {

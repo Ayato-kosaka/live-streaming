@@ -32,7 +32,7 @@ import { homeLine } from "../../depart/scene";
 import { boughtOf } from "../../story/bought";
 import { waitLeft } from "../../story/left";
 import { movedOf } from "../../story/moments";
-import { pickOf4 } from "../../quest4";
+import { askedFirst4, pickOf4 } from "../../quest4";
 import { closeAfter } from "../../story/now";
 import { InnerBack4 } from "../../ui/inner4";
 import { ItemCell4 } from "../../ui/ItemCell4";
@@ -73,7 +73,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
   const act = useAct4(send, notice);
   const openCities = t.cities.filter((c) => c.open);
   const openRides = t.rides.filter((r) => r.open);
-  const [city, setCity] = useState<string>(openCities[openCities.length - 1]?.id ?? "");
+  const [city, setCity] = useState<string>((askedFirst4(view, "trip", openCities, (c) => `t:${c.id}`) ?? openCities[openCities.length - 1])?.id ?? "");
   const [ride, setRide] = useState<Ride4>(openRides[0]?.id ?? "walk");
   const [got, setGot] = useState<Got | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);

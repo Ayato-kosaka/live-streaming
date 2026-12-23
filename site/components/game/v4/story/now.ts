@@ -76,12 +76,14 @@ export function newestFirst<T extends DishPick>(recipes: readonly T[]): T[] {
 /**
  * **台所の板の「作る料理」の最初の選び。**
  * 1. いまの手順が料理を名指していて、そのレシピを持っている → その料理
- * 2. 作れる料理（材料がそろう）のうち、最後に教わったもの
- * 3. 作れる料理が無い → 採集だけでそろう料理のうち最後に教わったもの（`gatherable` を渡したとき。帯と印が、その料理の
+ * 2. いまの手順か、まだのデイリー依頼が名指す料理（`opt.asked`。`quest4.ts` の `askedFirst4`）。材料が足りず、ほかに作れる
+ *    料理があるときは選ばない（印は付いている。押せない品を選んだ形で開かない）
+ * 3. 作れる料理（材料がそろう）のうち、最後に教わったもの
+ * 4. 作れる料理が無い → 採集だけでそろう料理のうち最後に教わったもの（`gatherable` を渡したとき。帯と印が、その料理の
  *    足りない食材の採集の場所を指す。`dishShort`）。それも無ければ最後に教わったもの
  * @param story 物語の欄
  * @param recipes 持っているレシピ
- * @param gatherable 採集で出る食材か（渡さなければ 3 の前半を飛ばす）
+ * @param gatherable 採集で出る食材か（渡さなければ 4 の前半を飛ばす）
  * @return 料理の id（レシピが無ければ空）
  */
 export function firstDish(story: StoryNow | null | undefined, recipes: readonly (DishPick & { uses?: Readonly<Record<string, number>> })[], opt?: GatherOpt): string {
@@ -89,6 +91,8 @@ export function firstDish(story: StoryNow | null | undefined, recipes: readonly 
   if (named && recipes.some((r) => r.id === named)) return named;
   const order = newestFirst(recipes);
   const made = order.find((r) => r.can > 0)?.id;
+  const asked = recipes.find((r) => r.id === opt?.asked);
+  if (asked && (asked.can > 0 || !made)) return asked.id;
   if (made) return made;
   const near = opt ? gatherDish(recipes, opt)?.id : undefined;
   return near ?? order[0]?.id ?? "";
@@ -107,6 +111,8 @@ export type GatherOpt = {
   batch?: number;
   /** その食材の採集ポイントが、いま島に出ているか（渡さなければ出ているとみる） */
   out?: (food: string) => boolean;
+  /** 手順か依頼が名指す料理（台所の最初の選びだけが使う） */
+  asked?: string;
 };
 
 /**
@@ -207,6 +213,19 @@ export function closeAfter(prev: StoryNow | null | undefined, next: StoryNow | n
 /** 台所の板が読むレシピのうち、材料まで（口の `cook.recipes`） */
 export type DishUses = DishPick & { uses: Readonly<Record<string, number>> };
 
+/**
+ * 足りない材料（材料の並びのまま）。物語の手順・依頼のカード・台所が、同じ数え方で言う
+ * @param uses 1皿の材料
+ * @param have 食材 → 持っている数
+ * @param batch 何皿分か
+ * @return 食材と足りない数（足りていれば空）
+ */
+export function dishLack4(uses: Readonly<Record<string, number>>, have: (food: string) => number, batch = 1): [string, number][] {
+  return Object.entries(uses)
+    .map(([f, n]): [string, number] => [f, n * batch - have(f)])
+    .filter(([, n]) => n > 0);
+}
+
 /** 料理を作る物語の手順（第3話の作る・第4話の料理の課題（回数は K-77）・第6話の2つ目のレシピ）。名指しの料理が無い手順は採集だけでそろう料理を見る */
 const COOK_STEP = COOKING;
 
@@ -246,9 +265,7 @@ export function dishShort(
     r = gatherDish(recipes, { ...opt, have });
     if (!r) return null;
   }
-  const short = Object.entries(r.uses)
-    .map(([f, n]): [string, number] => [f, n * b - have(f)])
-    .filter(([, n]) => n > 0);
+  const short = dishLack4(r.uses, have, b);
   if (!short.length) return null;
   /* 名指しの無い手順: 足りない食材がどれも島に出ていなければ、いまある分（1皿でも）を作りに行く */
   if (!id && opt?.out && !short.some(([f]) => opt.out!(f)) && recipes?.some((x) => x.can > 0)) return null;

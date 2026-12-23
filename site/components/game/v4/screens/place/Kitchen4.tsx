@@ -25,8 +25,10 @@ import { useEffect, useRef, useState } from "react";
 import { gameSize } from "../../../art";
 import { now4 } from "../../clock4";
 import { dishPic4, foodPic4 } from "../../pics";
-import { VERB_JA, distFrom, dishShort, firstDish, gatherLead, leadLine, newestFirst, reachable, stepDish } from "../../story/now";
+import { VERB_JA, distFrom, dishShort, firstDish, gatherLead, dishLack4, leadLine, newestFirst, reachable, stepDish } from "../../story/now";
 import { NPCS, type Who } from "../../story/script";
+import { lackGoal4 } from "../../goal4";
+import { askedFirst4, pickOf4 } from "../../quest4";
 import { boughtOf } from "../../story/bought";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Bought4, CellName4, PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
@@ -56,7 +58,7 @@ export default function Kitchen4(props: PlaceProps4) {
   return <Kitchen c={c} {...props} />;
 }
 
-function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
+function Kitchen({ c, view, api, notice, onBack, onRoute }: PlaceProps4 & { c: Cook4 }) {
   /*
    * 絵の引けない料理は格子に入れない（VU-10）。並びは教わった新しい順（持ち物の「新しく手に入れた順」と同じ。VU-31）。
    * 最初の選びは、いまの手順の料理（第3話は教わったばかりの暗殺者のパスタ）。手順に料理の指定が無ければ、作れる料理の
@@ -68,7 +70,7 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
   const gatherable = (food: string) => Object.hasOwn(view.gather?.have ?? {}, food);
   const have = (food: string) => view.bag?.items.find((x) => x.key === `m:${food}`)?.n ?? 0;
   const reach = reachable(view.gather);
-  const opt = { gatherable, have, batch: c.stoves, out: (f: string) => reach.some((p) => p.food === f) };
+  const opt = { gatherable, have, batch: c.stoves, out: (f: string) => reach.some((p) => p.food === f), asked: askedFirst4(view, "cook", recipes, (r) => `d:${r.id}`)?.id };
   const [sel, setSel] = useState<string>(() => firstDish(view.story ?? null, recipes, opt));
   const cooked = (got: Cooked4) => {
     if (got.failed) notice({ text: `${dishName4(got.dish)}は、こげてしまった`, art: dishPic4(got.dish) });
@@ -91,10 +93,14 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
   const done = st.faces.find((f) => f.kind === "ready") ?? st.faces.find((f) => f.kind === "burnt");
   const canStart = !!cur && cur.can > 0;
   /*
-   * いまの手順の料理の材料が足りない（第3話のパスタ・第4話の40回）: 一番の操作は「（食材）を拾いに行く」（板を閉じると、帯と印が
-   * その採集の場所を指す）。物語の手順で売店の品を買わせない（`now.ts` の `dishShort`・`gatherLead`）
+   * 選んだ料理の材料が足りない: 一番の操作は「（食材）を拾いに行く」（板を閉じて、その採集の場所へ道を引く）。押せない
+   * 「材料が足りません」で止めない。いまの手順の料理（第3話のパスタ・第4話の40回）は、並べて作る分までを足りないと数える。
+   * 物語の手順で売店の品を買わせない（`now.ts` の `dishShort`・`gatherLead`）
    */
-  const short = dishShort(view.story ?? null, c.recipes, have, st.faces.flatMap((f) => (f.kind === "cook" || f.kind === "ready" ? [f.dish] : [])), opt);
+  const told = dishShort(view.story ?? null, c.recipes, have, st.faces.flatMap((f) => (f.kind === "cook" || f.kind === "ready" ? [f.dish] : [])), opt);
+  const inPot = st.faces.some((f) => (f.kind === "cook" || f.kind === "ready") && f.dish === cur?.id);
+  const lack = cur && cur.can < 1 && !inPot ? lackGoal4(view, dishLack4(cur.uses, have)) : null;
+  const short = told && told.dish === cur?.id ? told : cur && lack?.goal.place === "gather" ? { dish: cur.id, short: dishLack4(cur.uses, have).filter(([f]) => gatherable(f)) } : null;
   /* 足りない食材のポイントがどれも出ていなければ、台所からいちばん近いポイント（島に戻ったときの帯と同じ1つ。待たせない） */
   const lead = gatherLead(short, reach, distFrom("kitchen"));
   /* 火にかけている品（この画面でもうすることが無いときの案内に使う） */
@@ -136,11 +142,18 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
       <button type="button" className="u4-btn" disabled={st.busy} onClick={() => void st.collect(done.no)}>
         {done.kind === "ready" ? `${dishName4(done.dish)}を受け取る` : "こげた鍋を片づける"}
       </button>
-    ) : empty && short && lead && cur?.id === short.dish ? (
+    ) : empty && short && lead && (short === told || !pots.length) ? (
       <>
         <p className="pl4-foot-line">{leadLine(lead, (f) => foodName4(f, names))}</p>
-        <button type="button" className="u4-btn" onClick={onBack}>
+        <button type="button" className="u4-btn" data-route="gather" onClick={() => (lead.verb && onRoute ? onRoute({ place: "gather", foods: [lead.food] }) : onBack())}>
           {lead.verb ? `${foodName4(lead.food, names)}を${(VERB_JA[lead.verb] ?? "拾う").replace(/う$/, "い").replace(/る$/, "り")}に行く` : "島にもどる"}
+        </button>
+      </>
+    ) : empty && lack && !pots.length ? (
+      <>
+        <p className="pl4-foot-line">{foodName4(lack.food, names)}は、旅先で手に入るよ</p>
+        <button type="button" className="u4-btn" data-route={lack.goal.place} onClick={() => (onRoute ? onRoute(lack.goal) : onBack())}>
+          乗り場へ行く
         </button>
       </>
     ) : pots.length && (!empty || !canStart) ? (
@@ -219,7 +232,7 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
         <ul className="u4-grid" style={{ marginTop: 10 }} aria-label="作る料理">
           {recipes.map((r) => (
             <li key={r.id} className="pl4-cell">
-              <ItemCell4 art={dishPic4(r.id)!} name={dishName4(r.id)} dim={r.can < 1} selected={r.id === sel} onClick={() => setSel(r.id)} />
+              <ItemCell4 art={dishPic4(r.id)!} name={dishName4(r.id)} dim={r.can < 1} selected={r.id === sel} pick={pickOf4(view, "cook", `d:${r.id}`)} onClick={() => setSel(r.id)} />
               <CellName4 name={dishName4(r.id)} />
             </li>
           ))}

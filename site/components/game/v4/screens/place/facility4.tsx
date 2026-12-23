@@ -29,6 +29,7 @@ import type { NeedRows } from "../../story/hint";
 import { foodPic4 } from "../../pics";
 import type { Help4Id } from "../../help4";
 import type { Body4, Res4, View4 } from "../../api4";
+import type { Goal4 } from "../../goal4";
 import { FullScreen4, Tabs4 } from "../../ui/panel";
 import type { Notice4 } from "../../ui/notice";
 import { brName4, nameEm4 } from "../../ui/ItemCell4";
@@ -49,8 +50,8 @@ export type PlaceProps4 = {
   /** 知らせを1つ出す（断り・レシピを買ったなど、島の画面の返事が拾わないもの） */
   notice: (n: Notice4) => void;
   onBack: () => void;
-  /** 画面を閉じて、行き先への道を引く（行き先の表の id か、飲食店街の `eat:<地区>`。`Isle4.tsx` の `goRoute`） */
-  onRoute?: (to: string) => void;
+  /** 画面を閉じて、行き先への道を引く（`goal4.ts`） */
+  onRoute?: (to: Goal4) => void;
 };
 
 /** 施設だけの断り（ほかは `why4`） */

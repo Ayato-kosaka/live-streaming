@@ -2951,9 +2951,9 @@ export function dailyAim(me, task, spots, where, eats = []) {
     const e = me?.edit;
     if (e && !(e.media?.length || e.busy?.length || e.queue?.length || e.done?.n)) return { type: "dine", at: DAILY_AT.dine };
   }
-  /* 食べる依頼は、その料理が出ている通りの店（画面の「行き方」と同じ。`Daily4.tsx` の `goalOf`） */
+  /* 食べる依頼は、その料理が出ている通りの店（画面の「行き方」と同じ。`goal4.ts` の `askGoal4`） */
   if (task.type === "dine" && on) {
-    const street = me?.eatery?.streets?.find((x) => x.seats.some((q) => q.free && q.dish?.id === on))?.id;
+    const street = me?.gourmet?.streets?.find((x) => x.seats.some((q) => q.free && q.dish?.id === on))?.id;
     const door = eats.find((e) => e.street === street)?.doors[0]?.id;
     if (door) return { type: "dine", at: door };
   }

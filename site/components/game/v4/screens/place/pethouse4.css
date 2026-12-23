@@ -104,6 +104,7 @@
 
 .pt5-cares { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
 .pt5-care {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 2px;

@@ -25,6 +25,8 @@ import { dishPic4 } from "../../pics";
 import type { Body4, Res4 } from "../../api4";
 import { InnerBack4 } from "../../ui/inner4";
 import { ItemCell4 } from "../../ui/ItemCell4";
+import { PickMark4 } from "../../ui/Target4";
+import { askedFirst4, pickOf4 } from "../../quest4";
 import { Reading4 } from "../../ui/layer4";
 import { Tabs4 } from "../../ui/panel";
 import { Done4, Meter4 } from "../../ui/state";
@@ -110,7 +112,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
   };
 
   const shown: Tab = p.pets.length ? (tab ?? "home") : "adopt";
-  const one: PetOne4 | null = p.pets.find((x) => x.id === who) ?? p.pets[0] ?? null;
+  const one: PetOne4 | null = p.pets.find((x) => x.id === who) ?? askedFirst4(view, "pet", p.pets, (x) => `p:${x.id}`) ?? p.pets[0] ?? null;
   const tabs = p.pets.length ? (
     <Tabs4
       label="ペットの家"
@@ -211,6 +213,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
               <button type="button" className="pt5-who-b" aria-pressed={x.id === one.id} aria-label={x.name} onClick={() => setWho(x.id)}>
                 {petArt(x.art) ? <img src={petArt(x.art)!} alt="" draggable={false} /> : null}
                 {x.full.low ? <span className="u4-dot" aria-hidden="true" /> : null}
+                <PickMark4 p={pickOf4(view, "pet", `p:${x.id}`)} />
               </button>
             </li>
           ))}
@@ -253,6 +256,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
                 </span>
                 <b>{look.label}</b>
                 <small>{wait ? `${clock4(x.at as number)}から` : tired ? "元気が足りない" : " "}</small>
+                <PickMark4 p={pickOf4(view, "pet", `p:${one.id}`, x.kind)} />
               </button>
             </li>
           );
@@ -296,7 +300,12 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
         </div>
       ) : null}
 
-      <h3 className="pl4-h">ご飯</h3>
+      <h3 className="pl4-h">
+        <span>
+          ご飯
+          <PickMark4 inline p={pickOf4(view, "pet", `p:${one.id}`, "feed")} />
+        </span>
+      </h3>
       {dishes.length ? (
         <ul className="u4-grid pt5-dishes">
           {dishes.map((d) => (

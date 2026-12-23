@@ -9,7 +9,8 @@
  * - **縦持ち 390×844 で5件が1画面に収まる背**（カード1枚 約132px）。顔と品の絵を左の1列にそろえ、名前は一言の頭に
  *   並べて1行を浮かせる。字は 16px のまま（名前のラベルだけ 13px）
  * - まだの依頼に「行き方」。押すと画面を閉じて、その依頼をする所への道を引く（行き方の画面と同じ道案内。依頼を読んでも、どこへ
- *   行けばよいかが分からなかった）。食べる依頼は、いま空いている店のある通りへ
+ *   行けばよいかが分からなかった）。行き先は `goal4.ts` の `askGoal4`（食べる依頼は、いま空いている店のある通り。料理の依頼で
+ *   材料が足りなければ、「小麦粉が あと2こ」を添えて、その材料の所へ）
  * - 受ける・受け取るボタンを置かない。達成したら帯の位置に「達成」の印（島の上の知らせは `Isle4.tsx`）
  * - 「何を」は、対象の絵（部品 `Target4`）と、図鑑の名前の入った文（`askText4`）。種類だけの字を出さない（V-G02-6）
  * - 依頼主は島の NPC（割り当てと一言は `table4.ts` の `dailyLook4`）。視聴者さんのキャラクターにしない
@@ -27,9 +28,9 @@ import { wrapAsk4 } from "../ui/ItemCell4";
 import { Ph4 } from "../ui/phrase4";
 import { Target4 } from "../ui/Target4";
 import { MenuIcon4 } from "../Menu4";
-import { EATS4 } from "../district";
-import { eateryOf } from "./place/fields4";
-import { dailyLook4, personOf, type DailyLook4 } from "./table4";
+import { askGoal4, lackLine4, type Goal4 } from "../goal4";
+import { foodName4 } from "./place/look4";
+import { dailyLook4, personOf } from "./table4";
 import "../ui/ui4.css";
 import "./screens4.css";
 
@@ -39,17 +40,7 @@ const dayLabel = (day: string) => {
   return m ? `${Number(m[1])}月${Number(m[2])}日` : day;
 };
 
-/** 依頼をしに行く所（採集はその食材のポイント、食べる依頼はその料理が出ている通りの扉の前。空きが無ければ料理通り） */
-function goalOf(view: View4, look: DailyLook4): string | null {
-  const id = look.key?.slice(2) ?? "";
-  if (look.place === "gather" && id) return `gather:${id}`;
-  if (look.place !== "diner") return look.place;
-  const seats = (ok: (dish: string) => boolean) => eateryOf(view)?.streets.find((s) => s.seats.some((x) => x.free && x.dish && ok(x.dish.id)));
-  const open = seats((d) => d === id) ?? seats(() => true);
-  return EATS4.find((e) => e.street === open?.id)?.doors[0].id ?? look.place;
-}
-
-export default function Daily4({ view, onBack, opened, onRoute }: { view: View4; onBack: () => void; opened: SendStep4; onRoute?: (to: string) => void }) {
+export default function Daily4({ view, onBack, opened, onRoute }: { view: View4; onBack: () => void; opened: SendStep4; onRoute?: (to: Goal4) => void }) {
   useOpened("daily", view.story, opened);
   const d = view.daily;
   const tasks = d?.tasks ?? [];
@@ -67,21 +58,30 @@ export default function Daily4({ view, onBack, opened, onRoute }: { view: View4;
           {tasks.map((t) => {
             const look = dailyLook4(t);
             const who = personOf(look.who);
-            const goal = t.done ? null : goalOf(view, look);
+            const go = t.done ? null : askGoal4(view, look);
             return (
               <li key={t.id} className={t.done ? "dl5-card is-done" : "dl5-card"} data-type={t.type} data-on={t.on}>
                 <span className="dl5-face">
-                  <img src={who.art} alt="" width={44} height={44} draggable={false} />
+                  <img src={who.art} alt="" width={40} height={40} draggable={false} />
                 </span>
                 <p className="dl5-line">
                   <b>{who.name}</b>
                   <Ph4 t={look.line} />
                 </p>
-                <span className="dl5-art">{look.key ? <Target4 k={look.key} size={44} /> : <img src={look.art} alt="" width={44} height={44} draggable={false} />}</span>
+                <span className="dl5-art">{look.key ? <Target4 k={look.key} size={40} /> : <img src={look.art} alt="" width={40} height={40} draggable={false} />}</span>
                 <b className="dl5-what">
-                  <span>{wrapAsk4(look.what)}</span>
-                  {goal && onRoute ? (
-                    <button type="button" className="u4-btn is-sub dl5-go" aria-label={`${look.what}の行き方`} onClick={() => onRoute(goal)}>
+                  <span>
+                    {wrapAsk4(look.what)}
+                    {/* 材料が足りない依頼は、何がいくつ足りないかを言い、行き方もその材料の所へ引く（台所で「足りません」と止めない） */}
+                    {go?.lack ? (
+                      <small className="dl5-lack" data-lack={go.lack.food}>
+                        <Target4 k={`m:${go.lack.food}`} size={20} />
+                        {lackLine4(foodName4(go.lack.food, view.travel?.names?.foods), go.lack.n)}
+                      </small>
+                    ) : null}
+                  </span>
+                  {go && onRoute ? (
+                    <button type="button" className="u4-btn is-sub dl5-go" aria-label={`${look.what}の行き方`} onClick={() => onRoute(go.goal)}>
                       行き方
                     </button>
                   ) : null}

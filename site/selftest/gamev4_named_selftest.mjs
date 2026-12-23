@@ -24,7 +24,13 @@
  *              前の画面が読む欄を、いまの口が返し続けている
  *  8. seen     名所の進みは、見せた値より戻らず、建つ数を超えない（`quest4.ts`）
  *  9. pick     行き先・編集の素材を選ぶ所で、効く名所と依頼の品に印が付く（`pickOf4`。達成した依頼・前の口では付かない）
- * 10. figs     遊び方の図（デイリー依頼・島クエスト・島民レベル）が、いまの言い方で撮ってある（`play_figs.said.json`）
+ * 10. route    依頼の「行き方」が、全部の種類 × 全部の対象・全部の店の扉で、島の行き先に解ける。材料の足りない料理の依頼は、
+ *              材料の所へ引き、カードと台所がその材料を言う（押せない「材料が足りません」で止めない）。引けない行き先は落とす
+ * 11. choose   品を選ぶ所の全部（`CHOOSERS` の表）を本物の部品で描き、依頼の品に印が付き、その品を選んだ形で開く。依頼の種類に、
+ *              選ぶ所の行か「選ぶ所が無い」理由のどちらかが必ずある
+ * 12. ways     名所の板と施設の板: 効くものを全部、することの文（「アヒージョを作る」）で言える。施設は例を3つまでにして、
+ *              ほかでも進むことを言う。まだ何もできない人に、1品だけを例に出さない。島民レベルから名所の板へ行ける
+ * 13. figs     遊び方の図（デイリー依頼・島クエスト・島民レベル）が、いまの言い方で撮ってある（`play_figs.said.json`）
  *
  * 0=通った / 1=落ちた / 2=見張れない
  */
@@ -102,7 +108,7 @@ const PLOT_NAMES = new Set(world()(join(SITE, "content", "game.ts")).PLOTS.map((
 /** 対象の名前が無いまま、することだけを言う形（「スフラキを食べる」は当たらない） */
 const BARE = [
   /(?<!の)料理を(?:\d+皿)?(?:作|食べ|ふるま)/, /名所を(?:\d+枚)?撮/, /(?<!の)写真を(?:\d+枚)?撮/, /(?<!の)動画を(?:\d+本)?(?:撮|仕上)/, /食材を(?:\d+[つこ本])?(?:拾|採|集|掘)/,
-  /お店で(?:何か)?食べ/, /(?<!へ)旅に(?:出|行)/, /品を売/, /(?<!の)素材を(?:入れ|売)/, /ペット(?:のお?世話|をなで)/, /木を(?:揺|ゆ)/, /土を掘/,
+  /お店で(?:何か)?食べ/, /(?<!へ)旅に(?:出|行)/, /品を売/, /(?<!の)素材を(?:入れ|売)/, /ペット(?:のお?世話|をなで)/, /(?<!の)木を(?:揺|ゆ)/, /土を掘/,
   /(?:^|、)レシピを受け取/, /(?:^|、)材料をそろえ/, /旅の荷物を受け取/, /趣味を1回/, /名所の布/,
 ];
 const bareIn = (t) => BARE.map((re) => re.exec(t)?.[0]).find(Boolean) ?? null;
@@ -411,7 +417,146 @@ async function legs(edit = {}) {
     if (!pickOf(day, "edit", "v:byrek:1").asked || pickOf(day, "dine", "v:byrek:1").asked) return "依頼の素材に印が付かない（または、ほかの種類の依頼にも付く）";
     if (pickOf(day, "trip", "t:tirana").asked) return "達成した依頼の行き先に、印が残っている";
     for (const none of [{}, { coop: { plots: [null, { id: "x" }] }, daily: { tasks: [null, {}] } }]) if (pickOf(none, "trip", "t:tirana").plots.length) return "前の口・読めない名所で、印が付く";
-    for (const f of ["Station4.tsx", "EditRoom4.tsx"]) if (!readFileSync(join(V4, "screens", "place", f), "utf8").includes("<PickMark4 p={pickOf4(view, ")) return `${f} の選ぶ品に、効く名所の印が無い`;
+  });
+
+  /** 依頼1件だけの、本人のくらし（物語の名指しは外す。`mod` で手持ちや席を替える） */
+  const only1 = (me, task, mod) => {
+    const v = copy(me);
+    v.story = null;
+    v.daily.tasks = [{ id: "t", need: 1, n: 0, done: false, target: null, ...task }];
+    mod?.(v);
+    return v;
+  };
+  const full = LIVES.find((x) => x.label === "全部開いた").me;
+  const Kitchen4 = load(join(V4, "screens", "place", "Kitchen4.tsx")).default;
+  const placeProps = { busy: false, send: none, api, notice() {}, onBack() {}, onRoute() {} };
+
+  leg("route", () => {
+    const goal4 = load(join(V4, "goal4.ts"));
+    const { EATS4, PLACE_IDS4, eatOf4 } = { ...load(join(V4, "district.ts")), PLACE_IDS4: load(join(V4, "signs4.ts")).ROUTE_IDS4 };
+    const { dailyLook4 } = load(join(V4, "screens", "table4.ts"));
+    const lost = (place) => !goal4.wayOf4(place);
+    for (const id of [...PLACE_IDS4, "hostel", ...EATS4.flatMap((e) => e.doors.map((d) => d.id))]) if (lost(id)) return `行き先 ${id} が引けない`;
+    if (goal4.wayOf4("eat:nowhere") || goal4.wayOf4("gather:tomato")) return "無い行き先が引けたことになる";
+    let n = 0;
+    const go = (v) => {
+      const look = dailyLook4(v.daily.tasks[0]);
+      const g = goal4.askGoal4(v, look);
+      if (!g) return `${v.daily.tasks[0].on} の依頼に行き先が無い`;
+      for (const pos of [null, { x: 1600, y: 1300 }]) if (!goal4.goalWay4(g.goal, v, pos)) return `${v.daily.tasks[0].on} の依頼の行き先 ${JSON.stringify(g.goal)} が引けない`;
+      n += 1;
+      return g;
+    };
+    /* 食べる: 料理が出ている通りの扉へ（どの通りでも） */
+    for (const st of full.gourmet.streets) {
+      const v = only1(full, { type: "dine", on: "o:byrek" }, (x) => x.gourmet.streets.forEach((s) => (s.seats = s.id === st.id ? [{ seat: 1, free: true, backAt: null, dish: { ...full.gourmet.streets[0].seats[0]?.dish, id: "byrek" } }] : [])));
+      const g = go(v);
+      if (typeof g === "string") return g;
+      if (eatOf4(g.goal.place)?.street !== st.id) return `${st.name}に出ている料理の行き方が、${g.goal.place} を指す`;
+    }
+    for (const { me } of LIVES) {
+      for (const t of me.daily.tasks) if (typeof go(only1(me, t)) === "string") return go(only1(me, t));
+      for (const [kind, keys] of Object.entries(me.asks?.can ?? {})) {
+        const type = kind === "pick" || kind === "shake" ? "gather" : kind;
+        for (const on of keys) {
+          const g = go(only1(me, { type, on, ...(type === "gather" ? { verb: kind } : type === "pet" ? { care: "bath" } : {}) }));
+          if (typeof g === "string") return g;
+          if (type === "gather" && g.goal.foods?.[0] !== on.slice(2)) return `${on} の行き方が、その食材を指さない`;
+        }
+      }
+    }
+    /* 作る: 材料が足りなければ材料の所、旅先の食材だけなら乗り場、火にかけていれば台所 */
+    let short = 0;
+    for (const r of full.cook.recipes) {
+      const bare = only1(full, { type: "cook", on: `d:${r.id}` }, (v) => ((v.bag.items = v.bag.items.filter((x) => !x.key.startsWith("m:"))), v.cook.recipes.forEach((x) => (x.can = 0)), v.cook.row.forEach((x) => (x.play = null))));
+      const g = go(bare);
+      if (typeof g === "string") return g;
+      const isle = Object.keys(r.uses).filter((f) => Object.hasOwn(full.gather.have, f));
+      const want = isle.length ? "gather" : "busstop";
+      if (g.goal.place !== want || !g.lack || (isle.length && g.goal.foods.join() !== isle.join())) return `材料の無い ${r.id} の行き方が ${JSON.stringify(g.goal)}（${want} のはず）`;
+      const name = name4.nameOfKey4(`m:${g.lack.food}`);
+      const day = el(Daily4, { view: bare, onBack() {}, opened: none, onRoute() {} });
+      if (!day.includes(`data-lack="${g.lack.food}"`) || !day.includes(`${name}が あと${g.lack.n}こ`)) return `依頼のカードが、足りない ${name} を言わない`;
+      const kit = el(Kitchen4, { view: { ...bare, cook: { ...bare.cook, recipes: [bare.cook.recipes.find((x) => x.id === r.id)] } }, ...placeProps });
+      if (kit.includes("材料が足りません") || !/data-route="(gather|busstop)"/.test(kit)) return `台所が、材料の無い ${r.id} で止まる（材料の所へ行くボタンが無い）`;
+      const lit = only1(bare, { type: "cook", on: `d:${r.id}` }, (v) => (v.cook.row[0].play = { recipe: r.id }));
+      if (go(lit).goal?.place !== "kitchen") return `火にかけている ${r.id} の行き方が、台所でない`;
+      short += 1;
+    }
+    if (short < 8 || n < 60) return `見た組が少ない（料理 ${short}・行き方 ${n}）`;
+    const isleTs = textOf(join(V4, "Isle4.tsx"), edit);
+    if (!isleTs.includes('if (mock || process.env.NODE_ENV !== "production") throw new Error(`行き先が引けない: ${to}`);')) return "引けない行き先を、試しの島で落とさない（黙って前の道が残る）";
+  });
+
+  leg("choose", () => {
+    const at = (f) => load(join(V4, "screens", "place", f)).default;
+    /**
+     * 品を選ぶ所。[画面, 選ぶ品の並び, 依頼の欄, くらしの直し, 選んだ形で開くか]。**選ぶ所を足したら1行足す**
+     */
+    const CHOOSERS = {
+      cook: ["Kitchen4.tsx", (v) => v.cook.recipes.map((r) => `d:${r.id}`), {}, (v) => v.cook.recipes.forEach((r) => (r.can = 1)), true],
+      dine: ["Eatery4.tsx", (v) => v.gourmet.streets.flatMap((s) => s.seats.flatMap((x) => (x.free && x.dish ? [`o:${x.dish.id}`] : []))), {}, null, true],
+      trip: ["Station4.tsx", (v) => v.travel.cities.filter((c) => c.open).map((c) => `t:${c.id}`), {}, null, true],
+      edit: ["EditRoom4.tsx", (v) => v.bag.items.filter((x) => /^[vf]:/.test(x.key)).map((x) => quest4.sourceKey4(x.key)), {}, null, false],
+      ...Object.fromEntries(["pet", "bath", "play", "trick", "walk", "feed"].map((care) => [care, ["PetHouse4.tsx", (v) => v.pet.pets.map((p) => `p:${p.id}`), { type: "pet", care }, null, null]])),
+    };
+    /* 子が2匹いる人（1匹だけだと、どの子を開いても当たる） */
+    const life = copy(full);
+    const [kid] = life.pet.pets;
+    life.pet.pets = [kid, { ...copy(kid), ...life.pet.shop.find((x) => x.id !== kid.id) }];
+    /** 選ぶ所の無い依頼と、その理由 */
+    const NONE = { pick: "島の実りの前で採る", shake: "島の木の前で揺する", dig: "島の畑の前で掘る", photo: "のぞくたびに、依頼の名所が必ず入る（V-G02-5）" };
+    const { DAILY_DO4 } = load(join(V4, "screens", "table4.ts"));
+    const none1 = DAILY_DO4.filter((d) => !CHOOSERS[d] && !NONE[d]);
+    if (none1.length) return `依頼の種類 ${none1.join("・")} に、選ぶ所の行も理由も無い`;
+    for (const [kind, [file, keysOf, extra, mod, opens]] of Object.entries(CHOOSERS)) {
+      const C = at(file);
+      const keys = [...new Set(keysOf(life))];
+      if (keys.length < 2) return `${file}: 選べる品が ${keys.length} つしか無い（見張れない）`;
+      for (const key of keys) {
+        const v = only1(life, { type: kind, on: key, ...extra }, (x) => (mod?.(x), (x.coop.plots = x.coop.plots.slice(0, 1).map((p) => ({ ...p, likes: [key], shot: null })))));
+        const html = el(C, { view: v, ...placeProps, street: null, depart: () => ({ answer: none }) });
+        const items = html.split(/<li\b/).filter((x) => x.includes('data-asked="1"'));
+        if (!html.includes('data-asked="1"')) return `${file}: 依頼の ${key} に印が付かない`;
+        if (!extra.type && !items.some((x) => x.includes(`data-key="l:${v.coop.plots[0].id}"`))) return `${file}: ${key} に、効く名所の印が付かない`;
+        if (opens && !items.some((x) => x.includes('aria-pressed="true"'))) return `${file}: 依頼の ${key} と違う品を選んだ形で開く`;
+        if (extra.type && !html.includes(`>${name4.nameOfKey4(key)}</h3>`)) return `${file}: 依頼の子（${key}）でない子を開く`;
+      }
+    }
+    /* 物語の名指しは、依頼より先 */
+    const [a, b] = full.travel.cities.filter((c) => c.open).map((c) => `t:${c.id}`);
+    const both = { story: { step: { step: "k77:dispatch", on: b }, open: [] }, daily: { tasks: [{ type: "trip", on: a, done: false }] } };
+    if (quest4.askedFirst4(both, "trip", [a, b], (x) => x) !== b) return "いまの手順の品より、依頼の品を先に選ぶ";
+  });
+
+  leg("ways", () => {
+    const { plotNeeds4, rowNeeds4, needSay4 } = load(join(V4, "screens", "hobby", "hobby4.ts"));
+    const { PLOTS } = load(join(SITE, "content", "game.ts"));
+    let n = 0;
+    for (const p of PLOTS) {
+      const keys = [...(p.likes?.food ?? []).map((x) => `m:${x}`), ...(p.likes?.city ?? []).map((x) => `t:${x}`), ...(p.likes?.dish ?? []).map((x) => `d:${x}`), ...(p.likes?.eat ?? []).map((x) => `o:${x}`)];
+      const list = plotNeeds4({ id: p.id, name: p.name, have: 0, need: 1, likes: keys, shot: `l:${p.id}` }, full.asks);
+      if (list.length !== keys.length + 1) return `「${p.name}」に効く ${keys.length + 1} つのうち ${list.length} つしか言えない`;
+      for (const x of list) if (!x.say.includes(name4.nameOfKey4(x.key).replace(/（.*$/, "")) || bareIn(x.say) || x.say.length <= name4.nameOfKey4(x.key).replace(/（.*$/, "").length) return `「${p.name}」の ${x.key} が「${x.say}」（すること まで言う）`;
+      n += list.length;
+    }
+    if (n < 150) return `見た組が ${n} しか無い`;
+    if (!needSay4("m:olive").includes("揺する") || !needSay4("m:potato").includes("掘る") || !needSay4("m:tomato").includes("拾う")) return "食材の採りかたを取り違える";
+    for (const by of [["cook"], ["trip"], ["dine", "shot"], ["edit"]]) {
+      const some = rowNeeds4(by, full.asks);
+      const zero = rowNeeds4(by, { can: {}, ev: {} });
+      if (!some.list.length || some.list.length > 3 || !/^ほかの.+でも進みます$/.test(some.line)) return `施設の板（${by}）の例が ${some.list.length} つ・「${some.line}」`;
+      if (zero.list.length || !/^どの.+でも進みます$/.test(zero.line)) return `まだ何もできない人の施設の板（${by}）に、例が ${zero.list.length} つ・「${zero.line}」`;
+    }
+    const board = el(Hobby, { view: full, id: "cook", tab: "quest", busy: false, send: none, api, close() {}, open() {} });
+    if (board.indexOf("hb5-qmeter") < 0 || (board.includes("hb5-needs") && board.indexOf("hb5-qmeter") > board.indexOf("hb5-needs"))) return "施設の進みの帯が、例の下にある";
+    const plots = el(Hobby, { view: full, id: "photo", tab: "quest", busy: false, send: none, api, close() {}, open() {} });
+    const rows = plots.split(/<li data-plot=/).slice(1);
+    if (rows.length !== full.coop.plots.length || rows.some((r) => !r.includes('role="progressbar"') || !r.includes("hb5-best") || !r.includes('aria-expanded="false"'))) return "名所の1段に、進みの帯・おすすめ・開くボタンのどれかが無い";
+    const level = el(Level4, { view: full, at: null, onBack() {}, onNow() {}, now: { text: "x" }, opened: none, onQuest() {} });
+    if (!level.includes("lv5-quest")) return "島民レベルに、建てている名所への入口が無い";
+    if (!textOf(join(V4, "Isle4.tsx"), edit).includes("onQuest={openQuest}")) return "島民レベルの入口が、名所の板に繋がっていない";
+    if (!textOf(join(V4, "ui", "notice.tsx"), edit).includes("onOpen={onQuest}")) return "「+25」の知らせを押しても、名所の板が開かない";
   });
   leg("figs", () => {
     /* 遊び方の図は画なので、`play_figs.mjs` が焼くときに控えた字で見る。画面の言い方を変えたら、図も焼き直す */
@@ -427,7 +572,7 @@ async function legs(edit = {}) {
   return out;
 }
 
-const LEGS = ["gen", "names", "words", "single", "band", "screens", "gap", "seen", "pick", "figs"];
+const LEGS = ["gen", "names", "words", "single", "band", "screens", "gap", "seen", "pick", "route", "choose", "ways", "figs"];
 const F = (...n) => join(V4, ...n);
 /** [名前, 落ちるはずの足, 書き換え] */
 const CONTROLS = [
@@ -438,19 +583,35 @@ const CONTROLS = [
   /* 文の形から名前を落とす */
   ["noname", ["names"], { [F("say4.ts")]: [["  walk: (f) => `${f.name}と散歩に行く`,", "  walk: () => `散歩に行く`,"]] }],
   /* 街の絵を1つ落とす */
-  ["noart", ["names"], { [F("name4.ts")]: [['  sofia: "mineral-baths:built",\n', ""]] }],
+  ["noart", ["names", "ways"], { [F("name4.ts")]: [['  sofia: "mineral-baths:built",\n', ""]] }],
   /* 画面が、自分で図鑑を引く */
-  ["lookup", ["single"], { [F("screens", "place", "look4.ts")]: [["export const dishName4 = (id: string): string => nameOfKey4(`d:${id}`, id);", "export const dishName4 = (id: string): string => recipeBySlug(id)?.name ?? id;"]] }],
+  ["lookup", ["single", "route", "choose"], { [F("screens", "place", "look4.ts")]: [["export const dishName4 = (id: string): string => nameOfKey4(`d:${id}`, id);", "export const dishName4 = (id: string): string => recipeBySlug(id)?.name ?? id;"]] }],
   /* 口の名指しを読まない（帯が種類だけに戻る） */
   ["noask", ["band"], { [F("story", "named.ts")]: [["const evs = view.asks?.ev ?? {};", "const evs = {} as Record<string, Ask4>;"]] }],
   /* 名所を1軒しか並べない */
-  ["oneplot", ["screens"], { [F("screens", "hobby", "Hobby4.tsx")]: [["shownPlots4(v.coop?.plots ?? [])", "shownPlots4((v.coop?.plots ?? []).slice(0, 1))"]] }],
+  ["oneplot", ["screens", "ways"], { [F("screens", "hobby", "Hobby4.tsx")]: [["shownPlots4(v.coop?.plots ?? [])", "shownPlots4((v.coop?.plots ?? []).slice(0, 1))"]] }],
   /* 建設中の名所の欄を必ず在るものとして読む（前の口で落ちる） */
   ["mustplots", ["gap"], { [F("screens", "hobby", "tidy4.ts")]: [["const plots = Array.isArray(c.plots)\n    ? objs(c.plots)", "const plots = true\n    ? (c.plots as Any[])"]] }],
   /* 自分の分を重ねない */
   ["back", ["seen"], { [F("quest4.ts")]: [["Math.max(p.have, s[p.id] ?? 0)", "p.have"]] }],
   /* 素材の鍵を、もとの料理・名所に直さない */
   ["media", ["pick"], { [F("quest4.ts")]: [['return head === "v" ?', 'return head === "never" ?']] }],
+  /* 店の扉の鍵が引けない（前の「:」で切っていた形と同じ結果） */
+  ["door", ["route"], { [F("goal4.ts")]: [["  if (eatOf4(place)) return { spot: place };\n", ""]] }],
+  /* 引けない行き先で、黙って前の道を残す */
+  ["silent", ["route"], { [F("Isle4.tsx")]: [['if (mock || process.env.NODE_ENV !== "production") throw new Error(`行き先が引けない: ${to}`);', ""]] }],
+  /* 材料が無くても台所へ引く */
+  ["nolack", ["route"], { [F("goal4.ts")]: [["const lack = ready ? null :", "const lack = true ? null :"]] }],
+  /* 台所だけ、材料の所へ行くボタンを出さない */
+  ["stuck", ["route"], { [F("screens", "place", "Kitchen4.tsx")]: [["const lack = cur && cur.can < 1 && !inPot ?", "const lack = null as ReturnType<typeof lackGoal4>; void inPot; void (false ?"], [": null;\n  const short = told", ": null);\n  const short = told"]] }],
+  /* 選ぶ所の1つが、印を渡さない */
+  ["nomark", ["choose"], { [F("screens", "place", "Kitchen4.tsx")]: [[" pick={pickOf4(view, \"cook\", `d:${r.id}`)}", ""]] }],
+  /* 選ぶ所の1つが、依頼の品と違う品を選んで開く */
+  ["other", ["choose"], { [F("screens", "place", "Station4.tsx")]: [["askedFirst4(view, \"trip\", openCities, (c) => `t:${c.id}`) ?? ", ""]] }],
+  /* 名所に効くものを、名前だけで言う */
+  ["nodo", ["ways"], { [F("screens", "hobby", "hobby4.ts")]: [["askText4({ type: \"\", on: key }, { as, short: true })", "nameOfKey4(key)"]] }],
+  /* まだ作れない人に、1品だけを例に出す */
+  ["single1", ["ways"], { [F("screens", "hobby", "hobby4.ts")]: [["() => true).slice(0, NEED_MAX4);", "() => true).slice(0, NEED_MAX4).concat(needs([\"d:assassins-pasta\"], () => false));"]] }],
 ];
 
 CONTROLS.push(

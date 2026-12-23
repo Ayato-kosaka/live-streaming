@@ -30,7 +30,6 @@ import { boostLine, boostOf } from "../../Boost";
 import { InnerBack4 } from "../../ui/inner4";
 import { mediaPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
-import { PickMark4 } from "../../ui/Target4";
 import { Reading4 } from "../../ui/layer4";
 import { Stars4 } from "../../ui/state";
 import Hurry4 from "./Hurry4";
@@ -286,9 +285,8 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
         <ul className="u4-grid er4-media">
           {media.map((m) => (
             <li key={m.key} className="er4-cell">
-              <ItemCell4 art={photoOf(m)!} name={nameOf(m)} n={m.n} star={m.star} selected={!!sel[m.key]} onClick={() => more(m.key, m.n)} />
+              <ItemCell4 art={photoOf(m)!} name={nameOf(m)} n={m.n} star={m.star} selected={!!sel[m.key]} pick={sel[m.key] ? null : pickOf4(view, "edit", m.key)} onClick={() => more(m.key, m.n)} />
               <CellName4 name={m.name} />
-              {sel[m.key] ? null : <PickMark4 p={pickOf4(view, "edit", m.key)} />}
               {sel[m.key] ? (
                 <span className="er4-n" role="status" aria-label={`${sel[m.key]}本を入れる`}>
                   <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">

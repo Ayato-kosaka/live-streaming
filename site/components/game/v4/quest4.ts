@@ -75,17 +75,48 @@ export const sourceKey4 = (key: string): string => {
   return head === "v" ? `o:${id}` : head === "f" ? `l:${id}` : key;
 };
 
+/** 依頼を読む所（口の `daily.tasks` の1件のうち、ここが読む欄） */
+type Asked = { type: string; on?: string; care?: string; done: boolean };
+type PickView = {
+  coop?: { plots?: readonly Plot4[] };
+  daily?: { tasks: readonly Asked[] };
+  story?: { step?: { step: string; on?: string } | null; open?: readonly { step: string; on?: string }[] } | null;
+};
+
+const asks = (view: PickView, type: string, on: string, care?: string): boolean =>
+  (view.daily?.tasks ?? []).some((t) => t?.type === type && !t.done && !!t.on && sourceKey4(t.on) === on && (!care || t.care === care));
+
 /**
  * 選ぶ所の品1つに、効く名所と依頼の印を付けるか（VU-31-1 の「選ぶところ」。前の口では何も付かない）。
  * @param view くらし
  * @param type 選んですること（依頼の種類）
- * @param key 選ぶ品の鍵（`t:tirana`・`v:sufllaqe:2`）
+ * @param key 選ぶ品の鍵（`t:tirana`・`v:sufllaqe:2`・`p:kuro`）
+ * @param care ペットの世話（世話のボタンに付けるとき。渡さなければ、その子への依頼のどれでも）
  * @return 効く名所（板の並び）と、まだ達成していない依頼の品か
  */
-export function pickOf4(view: { coop?: { plots?: readonly Plot4[] }; daily?: { tasks: readonly { type: string; on?: string; done: boolean }[] } }, type: string, key: string): Pick4 {
+export function pickOf4(view: PickView, type: string, key: string, care?: string): Pick4 {
   const on = sourceKey4(key);
   return {
     plots: (view.coop?.plots ?? []).filter((p) => p?.shot === on || !!p?.likes?.includes(on)).map((p) => p.id),
-    asked: (view.daily?.tasks ?? []).some((t) => t?.type === type && !t.done && !!t.on && sourceKey4(t.on) === on),
+    asked: asks(view, type, on, care),
   };
+}
+
+/**
+ * **選ぶ所を開いたときに、選んでおく品**（VU-31-1）。いまの手順が名指す品 → まだの依頼の品 → 無ければ null（呼ぶ側の
+ * いままでの決まり）。印の付いた品と違う品を選んだ形で開くと、そのまま決めるボタンを押した人が依頼を進められない。
+ * 同じ種類の依頼は1日に1件なので、2つは当たらない
+ * @param view くらし（物語の欄は `named.ts` の `withNames` を通したもの）
+ * @param type 選んですること（依頼の種類）
+ * @param rows いま選べる品
+ * @param keyOf 品の鍵
+ * @return 選んでおく品
+ */
+export function askedFirst4<T>(view: PickView, type: string, rows: readonly T[], keyOf: (row: T) => string): T | null {
+  const story = [view.story?.step, ...(view.story?.open ?? [])].flatMap((st) => (st?.on ? [sourceKey4(st.on)] : []));
+  for (const on of story) {
+    const hit = rows.find((r) => sourceKey4(keyOf(r)) === on);
+    if (hit) return hit;
+  }
+  return rows.find((r) => asks(view, type, sourceKey4(keyOf(r)))) ?? null;
 }

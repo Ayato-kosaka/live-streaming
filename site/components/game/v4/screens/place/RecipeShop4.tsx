@@ -102,7 +102,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
   };
   /* 受け取って、まだ食べていない料理（飲食店の画面を開かなくても、受け取った料理と食べられる通りがここで分かる） */
   const ready = (eateryOf(view)?.dishes ?? []).filter((d) => !d.eaten).map((d) => {
-    const at = EATS4.find((e) => e.street === d.street)?.district;
+    const door = EATS4.find((e) => e.street === d.street)?.doors[0].id;
     return {
       id: d.id,
       art: mediaPic4(d.photo),
@@ -110,7 +110,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
       line: null,
       tag: "受け取った",
       hint: whereOf("dish", d.streetName),
-      ...(onRoute && at ? { go: { word: "道を出す", run: () => onRoute(`eat:${at}`) } } : {}),
+      ...(onRoute && door ? { go: { word: "道を出す", run: () => onRoute({ place: door }) } } : {}),
     };
   });
   const shelves = SHELVES.filter((s) => isOpen(s.hobby));
@@ -234,7 +234,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
                 <Phrases4 parts={["宿の台所で、", "作ってみよう"]} />
               </p>
               {onRoute ? (
-                <button type="button" className="u4-btn" data-route="kitchen" onClick={() => onRoute("kitchen")}>
+                <button type="button" className="u4-btn" data-route="kitchen" onClick={() => onRoute({ place: "kitchen" })}>
                   台所への道を出す
                 </button>
               ) : null}

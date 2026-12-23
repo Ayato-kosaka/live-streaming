@@ -118,6 +118,9 @@ const DAILY4: Readonly<Record<DailyDo4, { who: Who; line: (name: string) => stri
   walk: { who: "bird", line: (n) => `${n}が、外を見ているよ`, place: "petshop" },
 };
 
+/** 依頼ですることの全部（自己テストが、選ぶ所の表と突き合わせる） */
+export const DAILY_DO4 = Object.keys(DAILY4) as DailyDo4[];
+
 /** 前の口の依頼（`on` が無い）の、頼む人の一言。消す条件は `say4.ts` の `BARE4` と同じ */
 const BARE_LINE4 = "今日も、お願いできるかな";
 

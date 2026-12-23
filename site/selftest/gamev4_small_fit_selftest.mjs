@@ -1,5 +1,5 @@
 /**
- * **幅360と、横向き740×360のスマホで、題・星・着せ替えの品・クイズの選択肢が読めて押せるか**を、本物の部品と css をブラウザに描いて px で見る。
+ * **小さいスマホ（幅360・横向き740×360・縦390×664）で、題・星・着せ替えの品・クイズの選択肢・名所の進み・依頼が読めて押せるか**を、本物の部品と css をブラウザに描いて px で見る。
  *
  *     node site/selftest/gamev4_small_fit_selftest.mjs
  *     BREAK=title node site/selftest/gamev4_small_fit_selftest.mjs   # 対照を1本だけ（終了コード 1）
@@ -17,6 +17,8 @@
  * | star | 360×640 | ★5・99こ のマスで、星と個数が重ならない |
  * | wear | 740×360 | 着せ替えの品の1段目が画面の内に見え、マスが指で押せる大きさで、札の字が切れない |
  * | quiz | 740×360・360×640 | クイズの選択肢が、開いたときに3つ以上見える |
+ * | plots | 390×664 | 名所の板を開いたとき、同時に進む4軒の名前と進みの帯が全部見える（前は2軒で画面が埋まった。#426） |
+ * | daily | 390×844 | デイリー依頼の5件が、材料の足りない依頼が交じっても全部見える（VU-28） |
  */
 
 import { execFileSync } from "node:child_process";
@@ -60,6 +62,8 @@ const CONTROLS = [
   ["title", "title", "ui4", ".u4-full > .u4-head > .u4-title { min-width: 0; white-space: nowrap; }", ".u4-full > .u4-head > .u4-title { min-width: 0; padding: 0 44px; }"],
   ["star", "star", "ui4", "  right: 3px;\n  top: 3px;\n  min-width: 24px;", "  right: 3px;\n  bottom: 3px;\n  min-width: 24px;"],
   ["wear", "wear", "wear", "@media (max-height: 480px) and (min-width: 560px) {", "@media (max-height: 1px) {"],
+  ["plots", "plots", "hobby", ".hb5-plot { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px;", ".hb5-plot { display: flex; align-items: center; gap: 10px; width: 100%; padding: 40px 10px;"],
+  ["daily", "daily", "screens", "  padding: 7px 12px;\n  border-radius: 18px;\n  background: #fff;", "  padding: 26px 12px;\n  border-radius: 18px;\n  background: #fff;"],
   ["quiz", "quiz", "eatery", "@media (max-height: 480px) and (min-width: 560px) {\n  .ea4-play", "@media (max-height: 1px) {\n  .ea4-play"],
 ];
 
@@ -113,6 +117,23 @@ function scenes(load) {
   out.push(["wear", 740, 360, `<div class="u4-panel" style="position:static;width:560px;height:290px;margin:36px auto 0;padding:16px;overflow:hidden"><div style="height:52px"></div><div class="wd"><div class="wd-top"><div class="wd-stage"><div class="wd-big" style="height:220px"></div></div><div class="u4-tabs"><button class="u4-tab">姿</button><button class="u4-tab">手に持つもの</button><button class="u4-tab">いっしょに歩く子</button></div></div><ul class="u4-grid wd-grid">${cells}</ul></div></div>`]);
   const quiz = `<div class="u4-full pl4" style="position:static;overflow:auto"><div style="height:64px"></div><div class="pl4-main"><div class="ea4-play"><figure class="ea4-hero"><img src="${PIC}" alt=""><figcaption><b>スフラキ</b><small>ティラナの店</small></figcaption></figure><section class="ea4-q"><div class="ea4-q-top"><button class="ea4-hint-b">ヒント</button></div><p class="ea4-qt">この料理に使われているチーズは、どれでしょう</p><p class="ea4-qs">1つ選んでね</p><ul class="ea4-opts">${["カチカヴァル", "モッツァレラ", "フェタ", "ゴーダ", "リコッタ"].map((x) => `<li><button class="ea4-opt"><i class="ea4-box"></i>${x}</button></li>`).join("")}</ul></section></div></div></div>`;
   out.push(["quiz", 740, 360, quiz], ["quiz", 360, 640, quiz]);
+  /* 名所の板: 名前のいちばん長い4軒。効くものは名所の1行のまま */
+  const Hobby = load(join(V4, "screens/hobby/Hobby4.tsx")).default;
+  const Daily4 = load(join(V4, "screens/Daily4.tsx")).default;
+  const { PLOTS } = load(join(SITE, "content/game.ts"));
+  const long = [...PLOTS].sort((a, b) => b.name.length - a.name.length).slice(0, 4);
+  const plots = long.map((p) => ({ id: p.id, name: p.name, have: 120, need: 540, likes: [...p.likes.dish.map((x) => `d:${x}`), ...p.likes.city.map((x) => `t:${x}`)], shot: null }));
+  const none = async () => ({ ok: true });
+  const view = {
+    day: "2026-12-23", coins: 0, resident: { level: 9, into: 0, need: 1 }, stamina: { v: 1, max: 1 }, story: null,
+    hobbies: ["travel", "cook", "gourmet", "photo", "pet"].map((id) => ({ id, open: true, level: 10, ladder: [] })),
+    coop: { rows: [{ kind: "landmark", hobby: "photo", now: 9, max: 23, next: 10, have: 120, need: 540, by: ["shot"] }], plots },
+    gather: { points: [], have: { olive: 0 } }, bag: { items: [] }, travel: { cities: [], trips: [], slots: 1, names: { foods: {} } },
+    cook: { stoves: 1, recipes: [{ id: "assassins-pasta", level: 1, uses: { olive: 2 }, can: 0 }], shelf: [], row: [] },
+    daily: { day: "2026-12-23", reward: { coins: 25, xp: 40 }, tasks: [["gather", "m:olive", { verb: "shake" }], ["cook", "d:assassins-pasta"], ["trip", "t:tirana"], ["dine", "o:sufllaqe"], ["pet", "p:kuro", { care: "bath" }]].map(([type, on, more], i) => ({ id: `t${i}`, type, on, target: null, n: 0, need: 1, done: false, ...more })) },
+  };
+  out.push(["plots", 390, 664, html(h(Hobby, { view, id: "photo", tab: "quest", busy: false, send: none, api: { me: none, act: none }, close: nop, open: nop }))]);
+  out.push(["daily", 390, 844, html(h(Daily4, { view, onBack: nop, opened: none, onRoute: nop }))]);
   return out;
 }
 const HOBBIES = ["旅歩き", "クッキング", "美食家", "名所写真家", "ペット"];
@@ -148,6 +169,13 @@ function measure(doc, leg, W, H) {
       c.some((e) => rect(e).width < 56) ? "品のマスが小さすぎる" : "",
       rect(last).right > rect(tabs).right + 1 || last.scrollWidth > last.clientWidth + 1 ? "札の字が切れる" : "",
     ].filter(Boolean);
+  }
+  if (leg === "plots" || leg === "daily") {
+    const rows = [...doc.querySelectorAll(leg === "plots" ? ".hb5-plots > li" : ".dl5-card")];
+    const seen = rows.filter((e) => rect(leg === "plots" ? e.querySelector(".u4-meter") : e).bottom <= H);
+    const want = leg === "plots" ? 4 : 5;
+    const wide = [...doc.querySelectorAll(".u4-full *")].some((e) => rect(e).right > W + 1);
+    return [seen.length < want ? `見える段が ${seen.length} / ${want}（最後の段の下は ${Math.round(Math.max(...rows.map((e) => rect(e).bottom)))}px）` : "", leg === "daily" && !doc.querySelector(".dl5-lack") ? "材料の足りない依頼が交じっていない" : "", wide ? "横にはみ出す" : ""].filter(Boolean);
   }
   const o = [...doc.querySelectorAll(".ea4-opt")].filter((e) => rect(e).bottom <= H - (W < H ? 90 : 0));
   return o.length >= 3 ? [] : [`見える選択肢が ${o.length}`];
@@ -197,7 +225,7 @@ if (only) {
   process.exit(reds(r).length ? 1 : 0);
 }
 let ng = 0;
-console.log("# 小さい画面で、題・星・着せ替えの品・クイズの選択肢が読めて押せる");
+console.log("# 小さい画面で、題・星・着せ替えの品・クイズの選択肢・名所の進み・依頼が読めて押せる");
 for (const x of run(new Map(), process.env.SHOT)) {
   if (x.bad.length) ng++;
   console.log(`  ${x.bad.length ? "NG  " : "ok  "} ${x.leg} ${x.at}${x.bad.length ? `: ${[...new Set(x.bad)].join(" / ")}` : ""}`);
