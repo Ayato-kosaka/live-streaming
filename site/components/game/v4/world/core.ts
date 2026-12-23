@@ -1,0 +1,615 @@
+/**
+ * **差し込み口の中身。**（型は `stage.ts`。描き手 `../../scene.ts` が1つだけ作り、使い手ごとに `open()` で口を渡す）
+ *
+ * 描き手には、体の傾き（`body`）・カメラ（`view`）・毎フレーム（`frame`）・指（`press`）・足あとの濃さ（`dimmed`）の
+ * 小さい穴だけを開けてある。**誰も使っていないあいだは、どの穴も何もしない**（いまの版の島の画は1画素も変わらない）
+ */
+
+import { Container, Graphics, Sprite, Texture } from "pixi.js";
+import { LOAD4, drawGear, drawHands, drawMark, drawSeat } from "./gear";
+import { FRONT4, MOTION_S, SIDE4, TOSS_AT, holdOf, poseOf, type Pose4 } from "./motion";
+import type { Edge4, Hold4, Motion4, MotionOpt4, Moving4, P4, Point4, ShotOpt4, StageScope4, Tick4 } from "./stage";
+
+type View = { x0: number; y0: number; w: number; h: number };
+
+/** 描き手が貸すもの */
+export type CoreHost4 = {
+  under: Container;
+  things: Container;
+  over: Container;
+  /** 主人公（足元が原点）と、弾む体、着せ替えで持たせた品 */
+  avatar: Container;
+  held: Sprite;
+  me: { x: number; y: number; dir: "side" | "front" | "back"; left: boolean; walking: boolean; target: P4 | null };
+  /** 最後に描いた窓と倍率 */
+  rect: () => View & { s: number };
+  size: () => { w: number; h: number };
+  world: { w: number; h: number };
+  /** いつもの近景の倍率 */
+  near: () => number;
+  /** 近景で、降りる・戻るの切り替えも見わたしもしていない */
+  free: () => boolean;
+  /** 会話・板が開いている（遊びは止まる） */
+  busy: () => boolean;
+  lite: () => boolean;
+  calm: () => boolean;
+  insets: (now: number) => number[];
+  plan: (x: number, y: number) => P4[];
+  goTo: (x: number, y: number) => void;
+  halt: () => void;
+  face: (dx: number, dy: number) => void;
+  /** 主人公の姿の大きさ（島の単位） */
+  figure: () => { w: number; h: number };
+  load: (url: string, k: number | ((px: number) => number)) => Promise<Texture | null>;
+  /** 引っ込める印を付ける箱（`gi-world`）と、絵の面 */
+  el: HTMLElement;
+  canvas: HTMLElement;
+  walkSpeed: number;
+};
+
+export type Core4 = ReturnType<typeof makeCore4>;
+
+const ease = (p: number) => p * p * (3 - 2 * p);
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+const mix = (a: View, b: View, p: number): View => ({ x0: a.x0 + (b.x0 - a.x0) * p, y0: a.y0 + (b.y0 - a.y0) * p, w: a.w + (b.w - a.w) * p, h: a.h + (b.h - a.h) * p });
+const cap = (n: number, m: number) => Math.max(0, Math.min(m, n));
+
+/** 引っ込める印の値（名所の布の見せ場は、名所の id を書く） */
+const SHOW = "stage";
+/** 会話・板が開いたときに、いつもの近景へ戻る長さと、閉じて続きへ戻る長さ（ミリ秒） */
+const YIELD_MS = 220;
+const RESUME_MS = 320;
+/** 動きを減らす設定で、画を替える長さ（ミリ秒） */
+const FADE_MS = 260;
+/** 道の秒を引き直すまでに、主人公が動く長さ（単位） */
+const REACH_STEP = 40;
+/** 道を引くまでの見積もり（まっすぐの距離の何倍か） */
+const DETOUR = 1.3;
+/** 画面の左右のふちに寄せるときの余白（px。泡の半径 32 と、あいだ） */
+const EDGE_SIDE = 40;
+/** 気配のあいだの、物語の足あとの濃さ */
+const DIM = 0.3;
+
+export function makeCore4(h: CoreHost4) {
+  /* ------------------------------------------------------------ 手の物・椅子・印（はじめて使うときに作る） */
+
+  let gear: { back: Container; seat: Graphics; front: Container; item: Graphics; load: Sprite; hands: Graphics; mark: Graphics } | null = null;
+  function gearOf() {
+    if (gear) return gear;
+    const back = new Container();
+    const seat = new Graphics();
+    drawSeat(seat);
+    seat.visible = false;
+    back.addChild(seat);
+    const front = new Container();
+    const item = new Graphics();
+    const load = new Sprite(Texture.EMPTY);
+    load.anchor.set(0.5, 1);
+    front.addChild(item, load);
+    const hands = new Graphics();
+    const mark = new Graphics();
+    h.avatar.addChildAt(back, 0);
+    h.avatar.addChild(hands, front, mark);
+    gear = { back, seat, front, item, load, hands, mark };
+    return gear;
+  }
+
+  type Move = {
+    kind: Motion4;
+    t: number;
+    total: number;
+    hold: Hold4 | null;
+    seat: boolean;
+    to: P4 | null;
+    /** 飛ばす前の材料（`toss`） */
+    fly: string[];
+    onLand?: () => void;
+    owner: symbol;
+    end: () => void;
+  };
+  let move: Move | null = null;
+  function endMove() {
+    const m = move;
+    if (!m) return;
+    move = null;
+    h.held.alpha = 1;
+    if (gear) {
+      gear.seat.visible = gear.front.visible = gear.hands.visible = gear.mark.visible = false;
+      gear.load.texture = Texture.EMPTY;
+    }
+    m.end();
+  }
+  function turn(kind: Motion4, to: P4 | null) {
+    if (to) {
+      const dx = to.x - h.me.x;
+      const dy = to.y - h.me.y;
+      /* 手の物を見せる動きは横を向く（台・窓は主人公の奥に在るので、背中を向けると手の物が体に隠れる） */
+      if (SIDE4.has(kind)) {
+        h.me.dir = "side";
+        if (Math.abs(dx) > 2) h.me.left = dx < 0;
+      } else if (FRONT4.has(kind)) {
+        h.me.dir = "front";
+        if (Math.abs(dx) > 2) h.me.left = dx < 0;
+      } else {
+        h.face(dx, dy);
+        if (Math.abs(dx) > 2) h.me.left = dx < 0;
+      }
+    } else if (SIDE4.has(kind)) h.me.dir = "side";
+    else if (FRONT4.has(kind)) h.me.dir = "front";
+  }
+  function startMove(owner: symbol, kind: Motion4, o: MotionOpt4 = {}): Moving4 {
+    endMove();
+    let end = () => {};
+    const done = new Promise<void>((ok) => (end = ok));
+    const arts = o.art == null ? [] : typeof o.art === "string" ? [o.art] : [...o.art];
+    const hold = holdOf(kind, o.hold, o.art);
+    const m: Move = {
+      kind,
+      t: 0,
+      total: o.ms !== undefined ? o.ms / 1000 : MOTION_S[kind],
+      hold,
+      seat: kind === "sit" && o.seat !== false,
+      to: o.to ?? null,
+      fly: kind === "toss" ? arts : [],
+      onLand: o.onLand,
+      owner,
+      end,
+    };
+    move = m;
+    turn(kind, m.to);
+    const g = gearOf();
+    g.front.visible = !!hold;
+    g.seat.visible = m.seat;
+    if (hold) {
+      drawGear(g.item, hold);
+      /* 手に物を持つあいだ、着せ替えで持たせた品は引っ込める（手が2つに増えて見える） */
+      h.held.alpha = 0;
+      const at = LOAD4[hold];
+      if (at && kind !== "toss" && arts[0])
+        void h.load(arts[0], (px) => at.h / px).then((t) => {
+          if (!t || move !== m) return;
+          g.load.texture = t;
+          g.load.scale.set(at.h / t.height);
+          g.load.position.set(at.x, at.y + 2);
+        });
+    }
+    return {
+      done,
+      stop: () => {
+        if (move === m) endMove();
+      },
+      to: (p) => {
+        m.to = p;
+        if (move === m) turn(kind, p);
+      },
+    };
+  }
+
+  /* ---- 手から飛ぶ材料 */
+  type Fly = { s: Sprite; a: P4; b: P4; t: number; T: number; done?: () => void };
+  const flies: Fly[] = [];
+  function throwArts(m: Move) {
+    const arts = m.fly;
+    m.fly = [];
+    const side = h.me.left ? -1 : 1;
+    const a = { x: h.me.x + side * 18, y: h.me.y - 34 };
+    const b = m.to ?? { x: h.me.x + side * 60, y: h.me.y - 20 };
+    arts.slice(0, h.lite() ? 3 : 6).forEach((url, i) => {
+      void h.load(url, (px) => 20 / px).then((t) => {
+        if (!t || dead) return;
+        const s = new Sprite(t);
+        s.anchor.set(0.5);
+        s.scale.set(20 / t.height);
+        s.visible = false;
+        h.over.addChild(s);
+        flies.push({ s, a, b, t: -i * 0.09, T: 0.46, done: m.onLand });
+      });
+    });
+  }
+  function stepFlies(dt: number) {
+    for (let i = flies.length - 1; i >= 0; i--) {
+      const f = flies[i];
+      f.t += dt;
+      const p = clamp(f.t / f.T, 0, 1);
+      f.s.visible = f.t >= 0;
+      f.s.position.set(f.a.x + (f.b.x - f.a.x) * p, f.a.y + (f.b.y - f.a.y) * p - Math.sin(p * Math.PI) * 38);
+      if (!h.calm()) f.s.rotation = p * 5;
+      if (p >= 1) {
+        f.s.destroy();
+        flies.splice(i, 1);
+        f.done?.();
+      }
+    }
+  }
+
+  /**
+   * 主人公の体の姿（描き手が歩きの姿を決めたあとに呼ぶ）。歩き出したら終わる
+   * @return 体に足す姿。何もしていなければ null
+   */
+  function body(dt: number, moving: boolean): (Pose4 & { side: 1 | -1 }) | null {
+    const m = move;
+    if (!m) return null;
+    if (moving) {
+      endMove();
+      return null;
+    }
+    m.t += dt;
+    if (m.fly.length && m.t >= TOSS_AT) throwArts(m);
+    if (m.t >= m.total) {
+      endMove();
+      return null;
+    }
+    const side = h.me.left ? -1 : 1;
+    const calm = h.calm();
+    const tilt = m.to && m.kind === "aim" ? clamp((h.me.y - 34 - m.to.y) / Math.max(30, Math.hypot(m.to.x - h.me.x, m.to.y - h.me.y)), -0.35, 1) * 0.8 : 0;
+    const p = poseOf(m.kind, m.t, { total: m.total, hold: m.hold, tilt, calm });
+    const g = gearOf();
+    const size = h.figure();
+    if (p.gear && m.hold) {
+      g.front.position.set(p.x * side + p.gear.x * side, p.y + p.gear.y);
+      g.front.scale.x = side;
+      g.front.rotation = p.gear.rot * side;
+    }
+    g.hands.visible = p.hands > 0.02;
+    if (g.hands.visible) {
+      drawHands(g.hands, size.w, size.h * p.sy);
+      g.hands.position.set(p.x * side, p.y);
+      g.hands.rotation = p.rot * side;
+      g.hands.alpha = p.hands;
+    }
+    g.mark.visible = !!p.mark;
+    if (p.mark) {
+      drawMark(g.mark, p.mark.k, p.mark.v, calm ? 0.3 : m.t, size.h * p.sy);
+      g.mark.position.set(p.x * side, p.y);
+    }
+    return { ...p, side };
+  }
+
+  /* ------------------------------------------------------------ カメラの見せ場 */
+
+  type Shot = { owner: symbol; o: ShotOpt4; from: View; t0: number; T: number; to: "want" | "near"; over: boolean };
+  let shot: Shot | null = null;
+  let fadeAt = -Infinity;
+  const now = () => performance.now();
+  function want(o: ShotOpt4): View {
+    const { w: W, h: H } = h.size();
+    let s = h.near() * (o.zoom ?? 1);
+    if (o.fit) s = Math.min(s, W / o.fit.w, H / o.fit.h);
+    const w = W / s;
+    const hh = H / s;
+    const at = typeof o.at === "function" ? o.at() : o.at;
+    const { w: ww, h: wh } = h.world;
+    return {
+      x0: w >= ww ? (ww - w) / 2 : clamp(at.x - w / 2, 0, ww - w),
+      y0: hh >= wh ? (wh - hh) / 2 : clamp(at.y - hh * (o.fy ?? 0.5), 0, wh - hh),
+      w,
+      h: hh,
+    };
+  }
+  function aim(x: Shot, to: "want" | "near", ms: number) {
+    const r = h.rect();
+    x.from = { x0: r.x0, y0: r.y0, w: r.w, h: r.h };
+    x.to = to;
+    x.t0 = now();
+    x.T = h.calm() ? 0 : ms;
+    if (h.calm()) fadeAt = x.t0;
+  }
+  function shoot(owner: symbol, o: ShotOpt4): (ms?: number) => void {
+    if (!h.free()) return () => {};
+    const x: Shot = { owner, o, from: { x0: 0, y0: 0, w: 1, h: 1 }, t0: 0, T: 0, to: "want", over: false };
+    aim(x, "want", o.ms ?? 380);
+    shot = x;
+    if (h.busy()) x.to = "near";
+    return (ms = 320) => {
+      if (shot !== x || x.over) return;
+      x.over = true;
+      if (x.to === "want") aim(x, "near", ms);
+    };
+  }
+  /** 見せ場をすぐ終える（引く・見わたす・名所の布の見せ場・片づけ） */
+  function cut() {
+    shot = null;
+  }
+  /**
+   * いま映す窓（描き手の近景の窓を、見せ場で置き換える）
+   * @param near いつもの近景の窓
+   */
+  function view(near: View, t: number): View {
+    const x = shot;
+    if (!x) return near;
+    if (h.busy() && x.to === "want") aim(x, "near", YIELD_MS);
+    else if (!h.busy() && x.to === "near" && !x.over) aim(x, "want", RESUME_MS);
+    const p = x.T > 0 ? clamp((t - x.t0) / x.T, 0, 1) : 1;
+    if (x.to === "near" && p >= 1) {
+      if (x.over) shot = null;
+      return near;
+    }
+    return mix(x.from, x.to === "want" ? want(x.o) : near, ease(p));
+  }
+
+  /* ------------------------------------------------------------ 使い手ごとに数えるもの */
+
+  const locks = new Set<symbol>();
+  const huds = new Set<symbol>();
+  const dims = new Set<symbol>();
+  let dim = 1;
+  let shown = false;
+  function syncHud() {
+    const x = shot;
+    const on = !h.busy() && h.free() && (huds.size > 0 || (!!x && x.to === "want" && !x.o.hud));
+    if (on === shown) return;
+    /* 名所の布の見せ場が使っている印は触らない */
+    if (h.el.dataset.show && h.el.dataset.show !== SHOW) return;
+    shown = on;
+    if (on) h.el.dataset.show = SHOW;
+    else delete h.el.dataset.show;
+  }
+  let fading = false;
+  function stepFade(t: number) {
+    const p = (t - fadeAt) / FADE_MS;
+    if (p >= 1) {
+      if (fading) h.canvas.style.opacity = "";
+      fading = false;
+      return;
+    }
+    fading = true;
+    h.canvas.style.opacity = String(0.15 + 0.85 * clamp(p, 0, 1));
+  }
+
+  const ticks = new Set<{ fn: Tick4 }>();
+  const points: { fn: (e: Point4) => void }[] = [];
+  /** 島の面で押している指 */
+  const down = new Set<number>();
+  function press(type: Point4["type"], e: { pointerId: number; clientX: number; clientY: number }, box: { left: number; top: number }): boolean {
+    if (type === "down") {
+      if (!points.length || h.busy() || !h.free()) return false;
+      down.add(e.pointerId);
+    } else if (!down.has(e.pointerId)) return false;
+    if (type === "up" || type === "cancel") down.delete(e.pointerId);
+    const r = h.rect();
+    const sx = e.clientX - box.left;
+    const sy = e.clientY - box.top;
+    const top = points[points.length - 1];
+    if (top) guard(() => top.fn({ type, id: e.pointerId, x: r.x0 + sx / r.s, y: r.y0 + sy / r.s, sx, sy }), () => points.splice(points.indexOf(top), 1));
+    return true;
+  }
+  /** 遊びの1行が投げても、島は止めない（その1つだけを外す） */
+  function guard(run: () => void, drop: () => void) {
+    try {
+      run();
+    } catch (e) {
+      drop();
+      console.error("[game-v4] 島の中の遊びの1つが止まりました", e);
+    }
+  }
+
+  /* ---- 歩いて行かせる */
+  let going: { p: P4; ok: (v: boolean) => void } | null = null;
+  function stepGo() {
+    if (!going || h.me.target) return;
+    const g = going;
+    going = null;
+    g.ok(Math.hypot(h.me.x - g.p.x, (h.me.y - g.p.y) * 1.4) < 40);
+  }
+
+  /* ---- 道の秒 */
+  const roads = new Map<string, { x: number; y: number; sec: number }>();
+  let planned = false;
+  function reach(p: P4): number {
+    const key = `${Math.round(p.x)}:${Math.round(p.y)}`;
+    const had = roads.get(key);
+    const { x, y } = h.me;
+    if (had && Math.hypot(had.x - x, had.y - y) < REACH_STEP) return had.sec;
+    const line = (Math.hypot(p.x - x, p.y - y) * DETOUR) / h.walkSpeed;
+    /* 1コマに引く道は1本だけ（台が6つ並んでも、コマを落とさない）。まだの点は、前の答えか見積もり */
+    if (planned) return had ? had.sec : line;
+    planned = true;
+    let d = 0;
+    let ax = x;
+    let ay = y;
+    for (const q of h.plan(p.x, p.y)) {
+      d += Math.hypot(q.x - ax, q.y - ay);
+      ax = q.x;
+      ay = q.y;
+    }
+    const sec = d / h.walkSpeed;
+    if (roads.size > 64) roads.clear();
+    roads.set(key, { x, y, sec });
+    return sec;
+  }
+
+  function frame(dt: number, t: number) {
+    planned = false;
+    stepGo();
+    stepFlies(dt);
+    syncHud();
+    stepFade(t);
+    const goal = dims.size && !h.busy() ? DIM : 1;
+    dim = h.calm() ? goal : Math.abs(goal - dim) < 0.01 ? goal : dim + (goal - dim) * (1 - Math.exp(-dt * 6));
+    if (!ticks.size) return;
+    const lite = h.lite() || h.calm();
+    const calm = h.calm();
+    for (const x of [...ticks]) if (ticks.has(x)) guard(() => x.fn(dt, t, lite, calm), () => ticks.delete(x));
+  }
+
+  let dead = false;
+  const scopes = new Set<StageScope4>();
+
+  /* ------------------------------------------------------------ 口を1つ渡す */
+
+  function open(): StageScope4 {
+    const id = Symbol("stage");
+    const made: { under?: Container; over?: Container } = {};
+    const mine = new Set<Container>();
+    const offs = new Set<() => void>();
+    const goners = new Set<() => void>();
+    let gone = false;
+    const toScreen = (p: P4): P4 => {
+      const r = h.rect();
+      return { x: (p.x - r.x0) * r.s, y: (p.y - r.y0) * r.s };
+    };
+    const once = (off: () => void) => {
+      const f = () => {
+        if (offs.delete(f)) off();
+      };
+      offs.add(f);
+      return f;
+    };
+    const layer = (l: "under" | "things" | "over") => (l === "things" ? h.things : (made[l] ??= h[l].addChild(new Container())));
+    const put = <T extends Container>(obj: T, l: "under" | "things" | "over" = "things", y?: number) => {
+      if (gone) {
+        obj.destroy({ children: true });
+        return () => {};
+      }
+      if (l === "things") obj.zIndex = y ?? obj.y;
+      else if (y !== undefined) obj.zIndex = y;
+      layer(l).addChild(obj);
+      mine.add(obj);
+      return () => {
+        if (mine.delete(obj) && !obj.destroyed) obj.destroy({ children: true });
+      };
+    };
+    const tex = (url: string, hh = 60) => h.load(url, (px) => hh / px).then((t) => (gone ? null : t));
+    const scope: StageScope4 = {
+      layer,
+      put,
+      sprite(url, o) {
+        const s = new Sprite(Texture.EMPTY);
+        s.anchor.set(...(o.anchor ?? [0.5, 1]));
+        s.position.set(o.x, o.y);
+        s.visible = false;
+        put(s, o.layer ?? "things", o.z ?? o.y);
+        void tex(url, o.h).then((t) => {
+          if (!t || s.destroyed) return;
+          s.texture = t;
+          const k = o.h / t.height;
+          s.scale.set(o.flip ? -k : k, k);
+          s.visible = true;
+        });
+        return s;
+      },
+      tex,
+      tick(fn) {
+        const x = { fn };
+        if (!gone) ticks.add(x);
+        return once(() => ticks.delete(x));
+      },
+      lite: () => h.lite() || h.calm(),
+      calm: h.calm,
+      toScreen,
+      toWorld(p) {
+        const r = h.rect();
+        return { x: r.x0 + p.x / r.s, y: r.y0 + p.y / r.s };
+      },
+      inView(p, pad = 0) {
+        const r = h.rect();
+        return p.x > r.x0 - pad && p.x < r.x0 + r.w + pad && p.y > r.y0 - pad && p.y < r.y0 + r.h + pad;
+      },
+      edge(p): Edge4 {
+        const { w, h: H } = h.size();
+        const s = toScreen(p);
+        const far = Math.hypot(p.x - h.me.x, p.y - h.me.y);
+        if (s.x >= 0 && s.x <= w && s.y >= 0 && s.y <= H) return { out: false, x: s.x, y: s.y, angle: 0, far };
+        /* 上は帯と元気の下、下はボタンの上（足あとの矢印と同じ余白）。左右は泡の半分だけ空ける */
+        const ins = h.insets(now());
+        const top = cap(ins[0], H * 0.4);
+        const bottom = cap(ins[2], H * 0.4);
+        const hw = w / 2 - EDGE_SIDE;
+        const hh = (H - top - bottom) / 2;
+        const cx = w / 2;
+        const cy = top + hh;
+        const dx = s.x - cx;
+        const dy = s.y - cy;
+        const k = Math.min(hw / Math.abs(dx || 1e-6), hh / Math.abs(dy || 1e-6));
+        return { out: true, x: cx + dx * k, y: cy + dy * k, angle: Math.atan2(dy, dx), far };
+      },
+      scale: () => h.rect().s,
+      size: h.size,
+      me: () => ({ x: h.me.x, y: h.me.y, dir: h.me.dir, left: h.me.left, walking: h.me.walking }),
+      face: (p) => h.face(p.x - h.me.x, p.y - h.me.y),
+      goTo(p) {
+        going?.ok(false);
+        going = null;
+        if (gone || h.busy() || !h.free()) return Promise.resolve(false);
+        h.goTo(p.x, p.y);
+        return new Promise<boolean>((ok) => (going = { p, ok }));
+      },
+      body: (kind, opt) => (gone ? { done: Promise.resolve(), stop: () => {}, to: () => {} } : startMove(id, kind, opt)),
+      reach,
+      shot: (o) => (gone ? () => {} : shoot(id, o)),
+      lock(on) {
+        if (!on) return void locks.delete(id);
+        if (gone || locks.has(id)) return;
+        locks.add(id);
+        h.halt();
+      },
+      hud(on) {
+        if (on) huds.delete(id);
+        else if (!gone) huds.add(id);
+      },
+      onGone(fn) {
+        goners.add(fn);
+        return () => void goners.delete(fn);
+      },
+      pointer(fn) {
+        const x = { fn };
+        if (!gone) points.push(x);
+        return once(() => {
+          const i = points.indexOf(x);
+          if (i >= 0) points.splice(i, 1);
+          if (!points.length) down.clear();
+        });
+      },
+      dim(on) {
+        if (on && !gone) dims.add(id);
+        else dims.delete(id);
+      },
+      dispose() {
+        if (gone) return;
+        gone = true;
+        scopes.delete(scope);
+        for (const f of [...goners]) guard(f, () => goners.delete(f));
+        for (const f of [...offs]) f();
+        for (const c of mine) if (!c.destroyed) c.destroy({ children: true });
+        mine.clear();
+        for (const c of [made.under, made.over]) if (c && !c.destroyed) c.destroy({ children: true });
+        locks.delete(id);
+        huds.delete(id);
+        dims.delete(id);
+        if (move?.owner === id) endMove();
+        if (shot?.owner === id && !shot.over) {
+          shot.over = true;
+          if (shot.to === "want") aim(shot, "near", RESUME_MS);
+        }
+      },
+    };
+    scopes.add(scope);
+    return scope;
+  }
+
+  return {
+    open,
+    body,
+    view,
+    frame,
+    press,
+    cut,
+    /** 主人公が指・矢印で歩けない（遊びが止めている・見せ場のあいだ） */
+    still: () => locks.size > 0 || (!!shot && !shot.over),
+    /** 遊び場・住人の的を出さない */
+    locked: () => locks.size > 0,
+    /** カメラがいつもの近景から外れている（画素にそろえない） */
+    shooting: () => !!shot,
+    /** 物語の足あと・矢印の濃さ（1 がいつも） */
+    dimmed: () => dim,
+    destroy() {
+      dead = true;
+      endMove();
+      going?.ok(false);
+      going = null;
+      for (const s of [...scopes]) s.dispose();
+      cut();
+      if (shown) delete h.el.dataset.show;
+    },
+  };
+}

@@ -1,0 +1,114 @@
+"use client";
+
+/**
+ * **島の物の上に浮かぶ丸い泡。**（VU-94 の表13-1）世界の点に付いて動き、離れると小さく（36px）、近いと大きく（64px）なる。
+ * 画面の外なら、ふちに寄って向きを指す。押せる広さはいつも 48px 以上
+ *
+ * 輪・時計は毎フレーム変わるので、数でなく**関数**（`dial`）で渡す（React は描き直さない）
+ */
+
+import { useRef, type CSSProperties, type ReactNode } from "react";
+import { usePress4 } from "../ui/press4";
+import type { P4, Stage4 } from "./stage";
+import { useTick4 } from "./World4";
+
+/** 輪の色（ちょうどよい・急ぐ・危ない） */
+export const RING4 = { good: "#35a853", hurry: "#ffb81c", bad: "#f0483a", plain: "#a86115" } as const;
+
+export type Dial4 = {
+  /** ふちの輪の残り（0〜1。無ければ輪を出さない） */
+  ring?: number;
+  color?: string;
+  /** まん中に埋まっていく扇の時計（0〜1。12時から右まわり） */
+  pie?: number;
+  /** ゆれる強さ（0〜1。動きを減らす設定では揺れない） */
+  shake?: number;
+  /** 出さない */
+  off?: boolean;
+};
+
+export type BubbleProps4 = {
+  stage: Stage4;
+  /** 物の足元の点 */
+  at: P4;
+  /** 足元から、泡の足まで（単位） */
+  up?: number;
+  /** まん中の絵。無ければ `children`（SVG など） */
+  art?: string;
+  children?: ReactNode;
+  /** 読み上げの名前（押せるときは、することを言う） */
+  label: string;
+  /** 押せる泡にする */
+  onPress?: () => void;
+  /** 毎フレーム聞く、輪と時計 */
+  dial?: () => Dial4;
+  /** 重なったときの前後（大きいほうが前） */
+  rank?: number;
+  /** 大きくなる近さ（単位） */
+  near?: number;
+  /** 画面の外でも、ふちに出すか（既定 true） */
+  edge?: boolean;
+};
+
+/** 泡のふちの丸（`viewBox` 64） */
+const R = 28.5;
+
+export function Bubble4({ stage, at, up = 78, art, children, label, onPress, dial, rank = 0, near = 170, edge = true }: BubbleProps4) {
+  const box = useRef<HTMLDivElement>(null);
+  const ring = useRef<SVGCircleElement>(null);
+  const pie = useRef<SVGCircleElement>(null);
+  const tail = useRef<HTMLElement>(null);
+  const was = useRef({ ring: -1, pie: -1, color: "", size: "", off: false, tail: NaN });
+  useTick4(stage, (_dt, now, _lite, calm) => {
+    const el = box.current;
+    if (!el) return;
+    const w = was.current;
+    const d = dial?.() ?? {};
+    const top = { x: at.x, y: at.y - up };
+    const e = stage.edge(top);
+    const off = !!d.off || (e.out && !edge);
+    if (off !== w.off) el.style.visibility = (w.off = off) ? "hidden" : "";
+    if (off) return;
+    const size = e.out ? "edge" : e.far < near ? "near" : "far";
+    if (size !== w.size) el.dataset.size = w.size = size;
+    /* 揺れは3段の強さで（危ないほど大きく）。ふだんは、ゆっくり浮き沈みする */
+    const sh = calm ? 0 : (d.shake ?? 0);
+    const dx = sh ? Math.sin(now * 0.06) * 3.5 * sh : 0;
+    const dy = calm || sh || e.out ? 0 : Math.sin(now * 0.0032 + at.x) * 2;
+    el.style.transform = `translate3d(${(e.x + dx).toFixed(1)}px, ${(e.y + dy).toFixed(1)}px, 0) rotate(${(sh ? Math.sin(now * 0.05) * 6 * sh : 0).toFixed(1)}deg)`;
+    const a = e.out ? e.angle : Math.PI / 2;
+    if (tail.current && a !== w.tail) tail.current.style.transform = `rotate(${(w.tail = a)}rad)`;
+    if (ring.current && d.ring !== undefined && Math.abs(d.ring - w.ring) > 0.003) ring.current.style.strokeDasharray = `${Math.max(0, Math.min(1, (w.ring = d.ring)))} 1.01`;
+    if (ring.current && d.color && d.color !== w.color) ring.current.style.stroke = w.color = d.color;
+    if (pie.current && d.pie !== undefined && Math.abs(d.pie - w.pie) > 0.003) pie.current.style.strokeDasharray = `${Math.max(0, Math.min(1, (w.pie = d.pie)))} 1.01`;
+    const has = `${d.ring !== undefined ? "r" : ""}${d.pie !== undefined ? "p" : ""}`;
+    if (el.dataset.dial !== has) el.dataset.dial = has;
+  });
+  const press = usePress4(() => onPress?.());
+  const inner = (
+    <>
+      <i ref={tail} className="wd-tail" aria-hidden="true" />
+      <svg className="wd-dial" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="30" className="wd-paper" />
+        <circle ref={pie} cx="32" cy="32" r="11" pathLength={1} className="wd-pie" />
+        <circle cx="32" cy="32" r={R} className="wd-groove" />
+        <circle ref={ring} cx="32" cy="32" r={R} pathLength={1} className="wd-ring" />
+      </svg>
+      <span className="wd-ico">{art ? <img src={art} alt="" draggable={false} /> : children}</span>
+    </>
+  );
+  const style: CSSProperties = { zIndex: rank };
+  return (
+    <div ref={box} className="wd-bubble" data-size="far" style={style}>
+      {onPress ? (
+        <button type="button" className="wd-bub" aria-label={label} {...press}>
+          {inner}
+        </button>
+      ) : (
+        <span className="wd-bub" role="img" aria-label={label}>
+          {inner}
+        </span>
+      )}
+    </div>
+  );
+}
