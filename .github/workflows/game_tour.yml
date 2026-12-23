@@ -84,6 +84,10 @@ on:
         description: 日をまたぐ長い回（yes で回す。毎晩は schedule が回す）
         required: false
         default: 'no'
+      long_play:
+        description: 長い回の運転（空なら最初の会話から5つの趣味まで。long6 で第6話の頭から。直しを早く確かめるとき）
+        required: false
+        default: ''
       media:
         description: 撮った静止画を枝 review-media/game-tour-<この字> に置く（あやとが開ける raw の URL にする。空なら置かない）
         required: false
@@ -360,7 +364,7 @@ jobs:
   play-long:
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.long == 'yes') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 180
 
     steps:
       - uses: actions/checkout@v5
@@ -406,6 +410,7 @@ jobs:
         env:
           PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
           MODE: long
+          PLAY: ${{ inputs.long_play || '' }}
           OUT: out/game_play_long
           TOUR_SHA: ${{ github.sha }}
         run: |
