@@ -55,6 +55,7 @@ export default function Talk({ t, onNext, onClose }: { t: TalkNow; onNext: () =>
     <div
       className={face ? "gt has-face" : "gt"}
       role="dialog"
+      data-layer="chat"
       aria-modal="false"
       aria-labelledby="gt-name"
       aria-describedby="gt-line"

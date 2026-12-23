@@ -1049,6 +1049,9 @@ export default function PlayLayer(props: PlayProps) {
           if (s.plot && builtOf(s.plot)) openSheet("landmark", s.plot);
           else openSheet("island", s.plot);
           return;
+        /* 着せ替えの家は、上の `WARDROBE_AT` で先に開いている */
+        case "wardrobe":
+          return;
       }
     },
     [geo, leave, needMe, openSheet, builtOf, openWardrobe, stepId, me, now, harvestAll],
@@ -1113,6 +1116,8 @@ export default function PlayLayer(props: PlayProps) {
         if (pl.name.length > 8) return { label: built ? "建物を見る" : "工事を見る", run, tone: "main" };
         return { label: built ? `${pl.name}を見る` : `${pl.name}の工事を見る`, run, tone: "main" };
       }
+      case "wardrobe":
+        return null;
     }
     return null;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- farmWake は畑の作物が実った時刻に字を替えるためだけ
