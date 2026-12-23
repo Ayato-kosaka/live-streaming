@@ -136,6 +136,8 @@ const BREAKS = [
   /* 手前の物を半透明にする前のやり方に戻す */
   ["thick", "xray", "scene", "const XRAY_A = 0.34;", "const XRAY_A = 0.82;"],
   ["norim", "xray", "scene", "rimOf(fig.texture,", "null && rimOf(fig.texture_,"],
+  /* 絵の矩形だけで「隠れた」とする */
+  ["boxhide", "xray", "scene", "if (cover ? cover[Math.floor(v * COVER_N) * COVER_N + Math.floor(u * COVER_N)] : u > 0.14 && u < 0.86 && v > 0.1) under.add(i);", "under.add(i);"],
   ["fade", "xray", "scene", "  const XRAY_A = 0.34;\n", "  const XRAY_A = 0.34;\n  const SEE_A = 0.45;\n"],
   /* 塊の中でも折る */
   ["nowrap", "wrap", "css", ".gt-ph { white-space: nowrap; }", ".gt-ph { }"],
@@ -488,6 +490,7 @@ function check(src, M) {
     const x = body(scene, "function stepXray(");
     if (!x.includes("xray.position.copyFrom(avatar.position);") || !x.includes("xbody.rotation = body.rotation;")) return "主人公の写しが本体と重ならない";
     if (!(Number(/const XRAY_A = ([\d.]+);/.exec(scene)?.[1]) <= 0.5)) return "写しが濃く、建物の壁の表に貼り付いて見える（奥に居ると分かる薄さは 0.5 まで）";
+    if (!body(scene, "function hiddenBehind(").includes("cover[Math.floor(v * COVER_N) * COVER_N + Math.floor(u * COVER_N)]")) return "絵の透けた角に掛かっただけで、見えている主人公に輪郭が付く（濃い所で見ていない）";
     if (!x.includes("rimOf(fig.texture,")) return "薄い写しだけで輪郭が無く、屋根や葉の模様に溶ける";
     return true;
   })();

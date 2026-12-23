@@ -32,6 +32,7 @@ const BREAKS = [
   ["mid", "block", "v4/island4.ts", '[3888, 1395], [3891, 1365]', '[3870, 1395], [3873, 1365]'],
   ["beds", "lot", "ground.ts", 'for (const b of lotBeds({ x0, y0, x1, y1 })) band(', "for (const b of [] as { x: number; y: number; w: number; h: number }[]) band("],
   ["cars", "lot", "ground.ts", "if (i % 2 === 0) at(VANS[", "if (i > 98) at(VANS["],
+  ["unread", "lot", "firstArt.ts", '"parked-van-b", "parked-van-c"]', '"parked-van-c"]'],
   ["tinsel", "woods", "v4/island4.ts", 'const KINDS = ["tree-fir-plain",', 'const KINDS = ["tree-fir-snow",'],
   ["hut", "mill", "v4/town4.ts", "mill: [100, 62],", "mill: [100, 92],"],
   ["mat", "mat", "ground.ts", "(def.townRules ? h.stand[0] : h.x)", "h.x"],
@@ -80,8 +81,8 @@ async function build(ctl) {
   }
   const tag = ctl ? `?ctl=${ctl[0]}` : "";
   const js = (f) => import(pathToFileURL(join(GAME, f)).href + tag);
-  const [L, A, G, I4, D, T4, K] = await Promise.all([js("layout.ts"), js("art.ts"), js("ground.ts"), js("v4/island4.ts"), js("v4/district.ts"), js("v4/town4.ts"), js("keepers.ts")]);
-  return { L, A, G, I4, D, T4, K };
+  const [L, A, G, I4, D, T4, K, F] = await Promise.all([js("layout.ts"), js("art.ts"), js("ground.ts"), js("v4/island4.ts"), js("v4/district.ts"), js("v4/town4.ts"), js("keepers.ts"), js("firstArt.ts")]);
+  return { L, A, G, I4, D, T4, K, F };
 }
 
 const segD = (x, y, [ax, ay], [bx, by]) => {
@@ -92,7 +93,7 @@ const segD = (x, y, [ax, ay], [bx, by]) => {
 const lineD = (x, y, pts) => Math.min(...pts.slice(1).map((b, i) => segD(x, y, pts[i], b)));
 const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
-function problems({ L, A, G, I4, D, T4 }) {
+function problems({ L, A, G, I4, D, T4, F }) {
   const def = D.ISLAND4;
   const geo = L.makeGeo(def);
   const out = [];
@@ -134,6 +135,9 @@ function problems({ L, A, G, I4, D, T4 }) {
   const blocks = G.lotBlocks(def);
   const covered = (site, x, y) => blocks.some((b) => b.site === site && Math.hypot(b.x - x, (b.y - y) * 2) < b.r + 14);
   for (const o of props) if (!covered(o.site, o.x, o.y)) bad("lot", `${o.site} の ${o.art} に当たりが無い`);
+  /* 読む並びに無い絵は、置かれずに当たりだけが残る（見えない壁） */
+  const reads = new Set(F.firstArts(def).map((x) => x.src));
+  for (const k of new Set(props.map((o) => o.art))) if (!reads.has(A.ART[k]?.src)) bad("lot", `${k} の絵を、描き手がはじめに読まない`);
   for (const [id, kind] of kinds) {
     const mine = blocks.filter((b) => b.site === id);
     if (kind === "garden" && mine.length < props.filter((o) => o.site === id).length + 5) bad("lot", `${id} の畝の上を歩ける`);

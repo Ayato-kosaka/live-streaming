@@ -6152,7 +6152,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 半透明で重なって崩れ、主人公に掛からない木の矩形まで透けた（受入の審査 2026-12-16 `phone-story-c3-cook-band`・
    * `-near`・`phone-existing-cross`）。いまは絵の濃さを動かさず、主人公と同じ姿の写し（`xray`。物より上・印より下）を
    * `XRAY_A` の濃さで重ね、まわりに明るい輪郭を出す。見えている所では写しが本体とぴったり重なるので変わらず、隠れた所だけが透けて見える。
-   * 近景だけ。掛かるかの見かたは前と同じ（足元の線が手前・背 48 以上・矩形が主人公の矩形に掛かる・濃さが半分以上の物）。
+   * 近景だけ。掛かるかは、足元の線が手前・背 48 以上・濃さが半分以上の物の、絵の濃い所が、主人公の姿の点に掛かるかで見る（`hiddenBehind`）。
    * 濃さだけで見せると、0.55 では屋根や葉の模様に溶け、0.82 では壁の表に貼り付いて、建物の前に居るように見えた。奥に居ると分かる
    * 薄さにして、どこに居るかは輪郭で見せる（レビュー 2026-12-23。自動で歩く道は、そもそも隠れる所を避ける。`freshShade`）
    */
@@ -6212,11 +6212,41 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const y0 = c.y - th * c.anchor.y;
     return { x0: x0 + tw * 0.14, y0: y0 + th * 0.1, x1: x0 + tw * 0.86, y1: y0 + th };
   }
+  /**
+   * 絵の濃い所の升（横縦 `COVER_N` 等分。1＝向こうが見えない）。絵ごとに1回だけ作る。
+   * 絵の矩形で見ると、屋根の肩や枝の外の透けた角に掛かっただけで「隠れた」になり、見えている主人公に輪郭が付いた
+   */
+  const COVER_N = 32;
+  const covers = new Map<string, Uint8Array>();
+  function coverOf(t: Texture): Uint8Array | null {
+    /* 橋は1枚の絵を手前と奥に切って置くので、切り口も鍵に入れる（細かい絵に替わっても割合は同じ） */
+    const key = `${srcUrl.get(t.source) ?? t.source.uid}:${(t.frame.x / t.source.width).toFixed(2)}:${(t.frame.y / t.source.height).toFixed(2)}`;
+    const had = covers.get(key);
+    if (had) return had;
+    try {
+      const cv = document.createElement("canvas");
+      cv.width = cv.height = COVER_N;
+      const c = cv.getContext("2d", { willReadFrequently: true })!;
+      c.drawImage(t.source.resource as CanvasImageSource, t.frame.x * t.source.resolution, t.frame.y * t.source.resolution, t.frame.width * t.source.resolution, t.frame.height * t.source.resolution, 0, 0, COVER_N, COVER_N);
+      const d = c.getImageData(0, 0, COVER_N, COVER_N).data;
+      const out = new Uint8Array(COVER_N * COVER_N).map((_, i) => (d[i * 4 + 3] > 128 ? 1 : 0));
+      cv.width = cv.height = 0;
+      covers.set(key, out);
+      return out;
+    } catch {
+      /* 細かい絵は、送ったあとに画素を手放している。次に写しへ戻ったときに作る */
+      return null;
+    }
+  }
+  /** 主人公の姿の中で見る点（足元から）。このうち `HIDE_AT` 点より多く、手前の絵の濃い所に隠れたら「隠れた」 */
+  const BODY_PTS: [number, number][] = [-10, 0, 10].flatMap((x) => [-12, -22, -32, -42, -52].map((y): [number, number] => [x, y]));
+  const HIDE_AT = 3;
   function hiddenBehind(): boolean {
     const ax0 = me.x - 16;
     const ax1 = me.x + 16;
     const ay0 = me.y - 62;
     const ay1 = me.y - 6;
+    const under = new Set<number>();
     for (const c of things.children) {
       if (!(c instanceof Sprite) || !c.visible || c.alpha < 0.5 || c.zIndex <= me.y + 2) continue;
       const tw = c.texture.width * Math.abs(c.scale.x);
@@ -6224,7 +6254,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (th < 48) continue;
       const x0 = c.x - tw * (c.scale.x < 0 ? 1 - c.anchor.x : c.anchor.x);
       const y0 = c.y - th * c.anchor.y;
-      if (x0 < ax1 && x0 + tw > ax0 && y0 < ay1 && y0 + th > ay0) return true;
+      if (!(x0 < ax1 && x0 + tw > ax0 && y0 < ay1 && y0 + th > ay0)) continue;
+      const cover = coverOf(c.texture);
+      BODY_PTS.forEach(([px, py], i) => {
+        const across = (me.x + px - x0) / tw;
+        const u = c.scale.x < 0 ? 1 - across : across;
+        const v = (me.y + py - y0) / th;
+        if (u < 0 || v < 0 || u >= 1 || v >= 1) return;
+        /* 濃さを測れない絵は、透けたふちを除いた芯で見る（`coreOf` と同じ割合） */
+        if (cover ? cover[Math.floor(v * COVER_N) * COVER_N + Math.floor(u * COVER_N)] : u > 0.14 && u < 0.86 && v > 0.1) under.add(i);
+      });
+      if (under.size > HIDE_AT) return true;
     }
     return false;
   }
