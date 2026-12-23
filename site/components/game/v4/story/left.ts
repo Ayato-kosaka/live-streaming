@@ -5,8 +5,12 @@
  * React も `@/` も読まない（見張りがその場で tsc に通して読むため）。
  */
 
+/** 端末の時計が口の時計より遅れて見える分（ミリ秒。`clock4.ts` の合わせの誤差）。切り上げる前に引く */
+const SKEW_MS = 3000;
+
 /**
- * 残り時間を「あと7時間12分」の形に。分は切り上げる（「あと0分」を出さない）。
+ * 残り時間を「あと7時間12分」の形に。分は切り上げる（「あと0分」を出さない）。時計のわずかなずれで、3分の旅に出た直後に
+ * 「あと4分」と言わない。
  * 締め切りが無い・過ぎたときは null（もう見に行ってよい）。
  * @param until 締め切りの時刻（ミリ秒）
  * @param now いま（ミリ秒）
@@ -16,7 +20,7 @@ export function waitLeft(until: number | null, now: number): string | null {
   if (until === null) return null;
   const ms = until - now;
   if (ms <= 0) return null;
-  const min = Math.ceil(ms / 60_000);
+  const min = Math.max(1, Math.ceil((ms - SKEW_MS) / 60_000));
   const h = Math.floor(min / 60);
   const m = min % 60;
   if (h === 0) return `あと${m}分`;

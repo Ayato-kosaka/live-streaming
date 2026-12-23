@@ -223,7 +223,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
                     <span className="u4-meter-bar" aria-hidden="true">
                       <i style={{ width: `${pct}%` }} />
                     </span>
-                    <b className="st4-left">{left(x.endsAt - now)}</b>
+                    <b className="st4-left">{left(Math.min(total, x.endsAt - now))}</b>
                   </span>
                 </span>
               )}

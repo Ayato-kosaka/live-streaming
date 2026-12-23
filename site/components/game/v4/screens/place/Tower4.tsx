@@ -24,7 +24,7 @@ import { useGameClock } from "../../ui";
 import { camAt } from "../../photoCam";
 import type { Body4, Res4 } from "../../api4";
 import { Stars4 } from "../../ui/state";
-import { PlaceScreen4, Soon4, soonMain4, Tired4, whyPlace4, type PlaceProps4 } from "./facility4";
+import { Cost4, PlaceScreen4, Soon4, soonMain4, Tired4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { Badge4, Mark4 } from "./Marks4";
 import { useSteady4 } from "./steady4";
 import { clock4, towerOf, type Shot4 } from "./fields4";
@@ -391,6 +391,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack, on
           >
             <Mark4 k="camera" size={22} />
             のぞく
+            <Cost4 n={p.cost} />
           </button>
         ) : null}
         {phase === "shoot" || phase === "hold" ? (

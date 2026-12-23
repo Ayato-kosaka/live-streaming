@@ -86,6 +86,18 @@ export function Tired4({ view, cost, onRoute, onEat }: Pick<PlaceProps4, "view" 
   );
 }
 
+/** 決めるボタンに添える、使うスタミナの数（押したあとに減って、はじめて気づくことがないように） */
+export function Cost4({ n }: { n: number | undefined }) {
+  return n ? (
+    <span className="pl4-cost" role="img" aria-label={`スタミナを${n}使う`}>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <path d="M13.5 2 5 13.5h5.6L9.5 22 19 9.8h-6.2z" fill="currentColor" />
+      </svg>
+      {n}
+    </span>
+  ) : null;
+}
+
 /** 施設だけの断り（ほかは `why4`） */
 const WHY_PLACE: Record<string, string> = {
   "no-material": "材料が足りません。",

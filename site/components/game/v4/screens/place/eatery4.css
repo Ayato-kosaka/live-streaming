@@ -119,11 +119,15 @@
   margin: 0 0 12px;
   overflow: hidden;
   aspect-ratio: 16 / 9;
-  max-height: 24svh;
+  /* 5つの選択肢が、下の「こたえる」に隠れない高さ（5つ目が在ると気づけず、それが正解だった。2026-12-23） */
+  max-height: min(24svh, 148px);
   width: 100%;
   border-radius: 22px;
   background: var(--u4-ground-2);
 }
+/* ヒントを開くと2〜3行のびる */
+.ea4-play:has(.ea4-q:not(.is-review) .ea4-hint) > .ea4-hero { max-height: 96px; }
+.ea4-play:has(.ea4-q:not(.is-review) .ea4-hint) > .ea4-hero figcaption { bottom: 12px; padding: 2px 12px; }
 .ea4-hero > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ea4-hero figcaption {
   position: absolute;

@@ -219,15 +219,6 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
         <p className="pl4-empty">島民レベルが上がると、レシピが買えるよ</p>
       ) : (
         <>
-          {mine ? (
-            <section className="pl4-mine" aria-label="買ったもの">
-              <h3 className="pl4-h">買ったもの</h3>
-              {shelves.map((s) => (
-                <Bought4 key={s.kind} rows={boughtRows(s.kind)} label={`${s.title}（準備中）`} onStory={toStory} />
-              ))}
-              <Bought4 rows={ready} label="受け取った料理" />
-            </section>
-          ) : null}
           {/* 全部買った人には、棚ごとに同じ字を並べず、1つにまとめて祝い、使える所への道を出す */}
           {full ? (
             <div className="pl4-full">
@@ -266,6 +257,27 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
             )}
           </div>
           ))}
+          {/* 買ったものは、売り物の下。上に並べると、進んだ人ほど売り物が画面の外へ下がっていった（2026-12-23） */}
+          {mine ? (
+            <section className="pl4-mine" aria-label="買ったもの">
+              <h3 className="pl4-h">買ったもの</h3>
+              {shelves.map((s) => (
+                <Bought4 key={s.kind} rows={boughtRows(s.kind)} label={`${s.title}（準備中）`} onStory={toStory} />
+              ))}
+              {ready.length ? (
+                <details className="pl4-fold" open={ready.length <= 2}>
+                  <summary>
+                    受け取った料理
+                    <small>{ready.length}品</small>
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                      <path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </summary>
+                  <Bought4 rows={ready} label="受け取った料理" />
+                </details>
+              ) : null}
+            </section>
+          ) : null}
         </>
       )}
     </PlaceScreen4>

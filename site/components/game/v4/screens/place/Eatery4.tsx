@@ -33,7 +33,7 @@ import { Meter4, Stars4 } from "../../ui/state";
 import { eateryArt4, placeArt4 } from "../table4";
 import { boughtOf } from "../../story/bought";
 import { writeFollow } from "../../story/follow";
-import { Bought4, PlaceScreen4, Tired4, whyPlace4, type PlaceProps4 } from "./facility4";
+import { Bought4, Cost4, PlaceScreen4, Tired4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { Badge4, Mark4 } from "./Marks4";
 import { useAsk4 } from "./useAsk4";
 import { useSteady4 } from "./steady4";
@@ -109,10 +109,12 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
     if (!street) return all;
     return [...all.filter((s) => s.id === street), ...all.filter((s) => s.id !== street)];
   }, [g, street]);
-  /* 選んでいる席（無い・もう空いていなければ、まだ食べていない料理の席、それも無ければ最初の空き。店の前から入ったときは、その通りの中で） */
+  /* 選んでいる席（無い・もう空いていなければ、まだ食べていない料理の席、それも無ければ最初の空き）。店の前から入ったときは、はじめに選ぶのは
+     その通りの中だけ。「スコピエの店に入る」で入ったのに、ティラナの店が選ばれていて、押すとそこに入っていた（2026-12-23） */
   const fresh = new Set((g?.dishes ?? []).filter((d) => !d.eaten).map((d) => d.id));
   const free = streets.flatMap((st) => st.seats.filter((x) => x.free && x.dish).map((x) => ({ street: st.id, seat: x.seat, dish: x.dish!.id })));
-  const chosen = (pick && free.find((f) => f.street === pick.street && f.seat === pick.seat && f.dish === pick.dish)) ?? free.find((f) => (!street || f.street === street) && fresh.has(f.dish)) ?? free[0] ?? null;
+  const here = street ? free.filter((f) => f.street === street) : free;
+  const chosen = (pick && free.find((f) => f.street === pick.street && f.seat === pick.seat && f.dish === pick.dish)) ?? here.find((f) => fresh.has(f.dish)) ?? here[0] ?? null;
 
   const title = placeOf("diner")?.name ?? "料理通り";
   /** 準備中の席に出す店の絵（入った通りの店） */
@@ -141,8 +143,12 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
   /* ---------------------------------------------------------------- 通り（席と料理の写真） */
   if (phase === "street") {
     const dishes = g.dishes ?? null;
-    const soon = streets.flatMap((st) => st.seats.flatMap((x) => (x.backAt ? [x.backAt] : []))).reduce((a, b) => Math.min(a, b), Infinity);
-    const none = soon === Infinity ? "いま食べられる料理が、まだありません。" : `どの店も準備中です。${clock4(soon)}に空きます。`;
+    /** 入った通りの名前と、そこで食べられる料理を持っていないか（はじめに見るのはこの通り） */
+    const at = street ? streets.find((s) => s.id === street) : null;
+    const bare = !!at && !!dishes && !dishes.some((d) => d.street === at.id);
+    const toShop = bare && !chosen && !!onRoute && (view.shelf?.gourmet ?? []).some((x) => x.street === at.name);
+    const soon = (at ? [at] : streets).flatMap((st) => st.seats.flatMap((x) => (x.backAt ? [x.backAt] : []))).reduce((a, b) => Math.min(a, b), Infinity);
+    const none = bare ? `${at.name}の料理は、まだ持っていないよ` : soon === Infinity ? "いま食べられる料理が、まだありません。" : `${at ? `${at.name}` : "どの店"}${at ? "は" : "も"}準備中です。${clock4(soon)}に空きます。`;
     const sel = chosen ? streets.find((s) => s.id === chosen.street) : null;
     const selDish = sel?.seats.find((x) => x.seat === chosen?.seat)?.dish ?? null;
     const line: ReactNode = !chosen ? none : selDish && sel ? (
@@ -216,7 +222,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
                       ? "この通りで食べられる料理は、まだ持っていないよ。レシピ屋で買えるよ"
                       : "この通りで食べられる料理は、まだ持っていないよ。美食家のレベルが上がると、レシピ屋に並ぶよ"}
                   </p>
-                  {sold && onRoute ? (
+                  {sold && onRoute && !(toShop && at?.id === st.id) ? (
                     <button type="button" className="u4-btn is-sub" onClick={() => onRoute("recipe")}>
                       レシピ屋への道を出す
                     </button>
@@ -272,6 +278,11 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
         {chosen ? (
           <button type="button" className="u4-btn" data-spend4="" disabled={busy} onClick={() => void enter()}>
             この店に入る
+            <Cost4 n={g.cost} />
+          </button>
+        ) : toShop ? (
+          <button type="button" className="u4-btn" onClick={() => onRoute?.("recipe")}>
+            レシピ屋への道を出す
           </button>
         ) : null}
       </>,

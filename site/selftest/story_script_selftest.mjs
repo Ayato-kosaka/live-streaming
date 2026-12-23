@@ -525,6 +525,8 @@ function check({ m, texts, aux }) {
     ok("wait-left", L(now + 8 * H, now) === "あと8時間", `8時間ちょうど → ${L(now + 8 * H, now)}`);
     ok("wait-left", L(now + 8 * H - 30_000, now) === "あと8時間", "7時間59分30秒は切り上げて あと8時間");
     ok("wait-left", L(now + 2 * H + 10 * 60_000, now) === "あと2時間10分", `2時間10分 → ${L(now + 2 * H + 10 * 60_000, now)}`);
+    ok("wait-left", L(now + 3 * 60_000 + 1500, now) === "あと3分", `3分の旅に出た直後（時計が1.5秒ずれている）→ ${L(now + 3 * 60_000 + 1500, now)}`);
+    ok("wait-left", L(now + 3 * 60_000 + 10_000, now) === "あと4分", "3分10秒は切り上げて あと4分");
     ok("wait-left", L(now + 1, now) === "あと1分", "1ミリ秒でも あと1分（あと0分を出さない）");
     ok("wait-left", L(now, now) === null, `締め切りちょうどは出さない（${L(now, now)}）`);
     ok("wait-left", L(now - 1, now) === null, "過ぎたら出さない");

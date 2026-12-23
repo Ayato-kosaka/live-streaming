@@ -135,8 +135,8 @@ function App() {
       {s.lines ? <Tips4 view={hungry} mode="near" board={s.board === "world" ? "bag" : null} send={send as any} {...({} as any)} /> : null}
       <Menu4 watch={null} open={s.board === "menu"} setOpen={shut} view={null} jewels={null} name={null} look={null} onTile={() => {}} />
       {s.board === "full" ? <FullScreen4 title="ショート編集所" onBack={shut} help={x} id="full" but={s.late ? { moment: true } : undefined}><div>{long}</div></FullScreen4> : null}
-      {s.board === "world" ? <WorldPanel4 title="持ち物" onClose={shut} help={x} id="bag" but={{ tip: true }}><div>{long.slice(0, 3)}</div></WorldPanel4> : null}
-      {s.board === "tall" ? <WorldPanel4 title="持ち物" onClose={shut} help={x} id="tall" tall but={{ tip: true }}><div>{long}</div></WorldPanel4> : null}
+      {s.board === "world" ? <WorldPanel4 title="持ち物" onClose={shut} help={x} id="bag"><div>{long.slice(0, 3)}</div></WorldPanel4> : null}
+      {s.board === "tall" ? <WorldPanel4 title="持ち物" onClose={shut} help={x} id="tall" tall><div>{long}</div></WorldPanel4> : null}
       {s.board === "signin" ? createPortal(<div className="play-sheets p4-sheets"><Sheet title="ログインすると遊べます" onClose={shut}><button type="button">ログイン</button></Sheet></div>, document.body) : null}
       {s.got ? (
         <GotCard4 label="ショートが仕上がった" got="edit" onClose={() => set((o: any) => ({ ...o, got: false }))}>
@@ -353,7 +353,7 @@ async function drive(LEGS) {
     ok("line", has(".sd4 > p"), `${name}: 電波の1行が出ない`);
     if (!top) {
       if (base !== "none") ok("line", has(".u4-notice"), `${name}: 知らせが出ない`);
-      ok("line", has(".st4-tip") === ["none", "world", "tall"].includes(base), `${name}: 案内鳥の1行が${has(".st4-tip") ? "出る" : "出ない"}`);
+      ok("line", has(".st4-tip") === (base === "none"), `${name}: 案内鳥の1行が${has(".st4-tip") ? "出る" : "出ない"}`);
       if (base === "none") ok("line", has(".gm-toast-in"), "島の上に +N が出ない");
     }
     const front = $(top ? BOX[top] : (BOX[base] ?? ".gi-play"));

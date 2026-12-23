@@ -122,7 +122,7 @@ const OWN: Partial<Record<Stage4, keyof Rule4>> = { talk: "story", memory: "stor
 
 export type Layer4 = {
   kind: Stage4;
-  /** この1枚だけ、規則と違うところ（持ち物・行き方・アルバムは案内鳥の1行を出してよい、など） */
+  /** この1枚だけ、規則と違うところ（売店・レシピ屋は思い出を出してよい、など） */
   but?: Partial<Rule4>;
   /** 箱（上の1行の置き場を測る） */
   box?: Element | null;

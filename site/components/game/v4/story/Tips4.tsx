@@ -12,9 +12,10 @@
  * - **1人1回。** 読めたら（3秒出ていたか、押して消したら）`{type: "story.tip", tip}` を1回送る（口が `story.done` に覚え、
  *   端末を替えても2回出さない）
  * - 読み飛ばせる: タップか8秒で消える。説明の板は開かない。同時に2つ起きたら、1つずつ順に出す
- * - 出してよいかは `ui/layer4.ts` の `tip`（会話・全画面・メニューのあいだは待つ。持ち物・行き方・アルバムは重ねて出してよい）、
+ * - 出してよいかは `ui/layer4.ts` の `tip`（会話・メニュー・どの板のあいだも待つ。島の出来事の1行なので、読んでいる板の上に残さない）、
  *   置き場は `ui/line4.tsx`（板の題・「？」・「×」にかけない）。出ている途中で引きになった・会話が始まった・全画面を開いたら、
- *   そこで消す。3秒より前に消えたものは読めていないので、並びの頭に戻し、出せるようになったらもう一度出す
+ *   そこで消す。読めていないものは並びの頭に戻し、もう一度出す。
+ *   読めたかは、出ていた時間の合計で数える（施設を続けて回る人に、島へ戻るたびに同じ1行が出続けた。2026-12-23）
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -47,6 +48,8 @@ export default function Tips4({ view, mode, board, send, quiet = false, onShown 
   const sent = useRef<Set<string>>(new Set());
   const sendRef = useRef(send);
   sendRef.current = send;
+  /** 1行ごとの、これまでに出ていた長さ（ミリ秒） */
+  const spent = useRef<Record<string, number>>({});
   const [queue, setQueue] = useState<string[]>([]);
   const [shown, setShown] = useState<string | null>(null);
   const onShownRef = useRef(onShown);
@@ -102,9 +105,11 @@ export default function Tips4({ view, mode, board, send, quiet = false, onShown 
       setShown(null);
       return;
     }
-    const seen = setTimeout(() => read(shown), READ_MS);
+    const [from, had] = [performance.now(), spent.current[shown] ?? 0];
+    const seen = setTimeout(() => read(shown), Math.max(0, READ_MS - had));
     const t = setTimeout(() => setShown(null), SHOW_MS);
     return () => {
+      spent.current[shown] = had + performance.now() - from;
       clearTimeout(seen);
       clearTimeout(t);
     };

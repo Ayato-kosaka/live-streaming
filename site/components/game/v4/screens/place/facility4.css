@@ -89,6 +89,9 @@
 .pl4-soon { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .pl4-empty > p { margin: 0 0 14px; word-break: auto-phrase; }
 
+/* 決めるボタンに添える、使うスタミナの数 */
+.pl4-cost { display: inline-flex; align-items: center; gap: 2px; margin-left: 8px; padding: 2px 10px 2px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); font-size: 15px; line-height: 1.4; }
+
 /* スタミナが足りない人への2つの道 */
 .pl4-tired { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
 .pl4-tired > .u4-btn { flex: 1 1 9em; min-width: 0; }
@@ -577,7 +580,15 @@
 .pl4-shelf[data-shelf="dish"] .pl4-pick-art img { aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
 
 /* レシピ屋の「買ったもの」（棚の上）と、受け取った料理の札 */
-.pl4-mine { margin-bottom: 6px; }
+.pl4-mine { margin: 20px 0 6px; }
+/* 受け取った料理は、何品たまっても1行に畳む */
+.pl4-fold { margin-top: 10px; }
+.pl4-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 16px; background: var(--u4-ground-2); font-size: 16px; font-weight: 900; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+.pl4-fold > summary::-webkit-details-marker { display: none; }
+.pl4-fold > summary > small { margin-left: auto; font-size: 14px; font-weight: 800; }
+.pl4-fold > summary > svg { flex: none; transition: transform 0.16s; }
+.pl4-fold[open] > summary > svg { transform: rotate(180deg); }
+.pl4-fold > summary:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
 .pl4-mine .pl4-bought:first-of-type { margin-top: 0; }
 .pl4-bought-tag.is-got { background: var(--u4-done); color: var(--u4-done-ink); }
 /* 配信の写真の料理は、角丸の正方形に切りそろえる */

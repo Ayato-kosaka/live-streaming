@@ -47,7 +47,7 @@ function useFocusHead() {
  * @param head 見出しの右に足すもの（通貨など）
  * @param help 見出しのすぐ右の「？」（`Help4`。1つだけ。§33.13）
  * @param id 撮影と確かめの目印（`data-panel`）
- * @param but この板だけ、`layer4.ts` の規則と違うところ（案内鳥の1行を重ねてよい板は `{ tip: true }`）
+ * @param but この板だけ、`layer4.ts` の規則と違うところ（思い出を重ねてよい板は `{ moment: true }`）
  */
 export function WorldPanel4({
   title,

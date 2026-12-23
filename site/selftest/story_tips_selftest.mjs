@@ -54,7 +54,7 @@ const FILES = ["tips.ts", "script.ts"];
 /** 字だけを見るもの */
 const TEXT = ["Tips4.tsx"];
 const SRC = Object.fromEntries([...FILES, ...TEXT].map((f) => [f, readFileSync(join(STORY_DIR, f), "utf8")]));
-/** 板の枠を使う画面（案内鳥の1行を重ねてよいと名乗っているかを、字だけで見る） */
+/** 板の枠を使う画面（案内鳥の1行を重ねてよいと名乗っていないかを、字だけで見る） */
 const GAME = join(SITE, "components");
 const BOARDS = ["game/v4/screens/Bag4.tsx", "game/v4/screens/Route4.tsx", "game/v4/story/Album4.tsx", "game/v4/story/AlbumDoor4.tsx", "wardrobe/WearPanel.tsx"];
 for (const f of BOARDS) SRC[f.split("/").at(-1)] = readFileSync(join(GAME, f), "utf8");
@@ -76,7 +76,9 @@ const CONTROLS = [
   ["wear-told", "wear", "tips.ts", "if (!Array.isArray(told) || told.includes(WEAR_OPEN)) return [];", "if (!Array.isArray(told)) return [];"],
   ["wear-unwired", "wear", "Tips4.tsx", "wearOpenTip(board, view)", "wearOpenTip(null, view)"],
   ["full-wear", "full", "WearPanel.tsx", 'title="着せ替え" onClose={onClose}', 'title="着せ替え" but={{ tip: true }} onClose={onClose}'],
-  ["read-early", "read", "Tips4.tsx", "setTimeout(() => read(shown), READ_MS)", "setTimeout(() => read(shown), 0)"],
+  ["read-early", "read", "Tips4.tsx", "Math.max(0, READ_MS - had)", "0"],
+  ["read-again", "read", "Tips4.tsx", "spent.current[shown] = had + performance.now() - from;", ""],
+  ["bag-tip", "full", "Bag4.tsx", 'id="bag" tall>', 'id="bag" tall but={{ tip: true }}>'],
   ["read-drop", "read", "Tips4.tsx", "if (!sent.current.has(shown)) setQueue((q) => [shown, ...q]);", ""],
   ["full-unwired", "full", "Tips4.tsx", "useStage4().may.tip && ", ""],
 ];
@@ -338,7 +340,7 @@ function check(m) {
     ok("full", /const can = useStage4\(\)\.may\.tip && mode === "near";/.test(tsx), "Tips4.tsx が、前に出ている層を出せるかの判断に入れていない");
     for (const f of BOARDS.map((x) => x.split("/").at(-1))) {
       const says = /but=\{\{ tip: true \}\}/.test(stripComments(m.text[f]));
-      ok("full", says === (f !== "WearPanel.tsx"), `${f} が、案内鳥の1行を重ねて${says ? "よい" : "はいけない"}と名乗っている`);
+      ok("full", !says, `${f} が、案内鳥の1行を板に重ねてよいと名乗っている`);
     }
   }
 
@@ -346,7 +348,8 @@ function check(m) {
   {
     const tsx = stripComments(m.text["Tips4.tsx"]);
     ok("read", tsx.split('type: "story.tip"').length - 1 === 1, "Tips4.tsx が、読めたとき（read）のほかでも story.tip を送る");
-    ok("read", /const READ_MS = 3000;/.test(tsx) && /setTimeout\(\(\) => read\(shown\), READ_MS\)/.test(tsx), "Tips4.tsx が、3秒出てから読めたことにしていない");
+    ok("read", /const READ_MS = 3000;/.test(tsx) && /setTimeout\(\(\) => read\(shown\), Math\.max\(0, READ_MS - had\)\)/.test(tsx), "Tips4.tsx が、3秒出てから読めたことにしていない");
+    ok("read", tsx.includes("spent.current[shown] = had + performance.now() - from;"), "Tips4.tsx が、出ていた時間を足していない（施設を回るあいだ、同じ1行が出続ける）");
     ok("read", /onClick=\{\(\) => \{\s*read\(shown\);\s*setShown\(null\);/.test(tsx), "Tips4.tsx が、押して消した1行を読めたことにしていない");
     ok("read", tsx.includes("if (!sent.current.has(shown)) setQueue((q) => [shown, ...q]);"), "Tips4.tsx が、読む前に消えた1行を並びの頭に戻していない");
   }

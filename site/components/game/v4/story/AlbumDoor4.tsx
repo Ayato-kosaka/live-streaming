@@ -40,7 +40,7 @@ export default function AlbumDoor4(props: Props) {
   }, [off, load]);
   /* 板は1枚のまま、中身だけを替える。中身と一緒に板ごと替えると、せり上がる動きが2回出て、アルバムが2度開いて見えた */
   return (
-    <WorldPanel4 title="アルバム" onClose={props.onClose} id="album" tall but={{ tip: true }}>
+    <WorldPanel4 title="アルバム" onClose={props.onClose} id="album" tall>
       {Book ? (
         <Book view={props.view} />
       ) : (
