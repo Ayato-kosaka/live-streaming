@@ -478,7 +478,8 @@ function wall(c: Ctx, W: number, H: number) {
 export const GATHER_SIZE: Record<string, [number, number]> = {
   olive: [70, 100],
   hive: [64, 52],
-  spice: [70, 54],
+  /* 香辛料は袋が3つ並ぶ横に長い絵。実っている姿と採ったあとの姿で背が違うので、幅のほうでそろえる（`scene.ts` の採集の置き物） */
+  spice: [96, 54],
   mill: [100, 92],
   rack: [74, 64],
   crop: [56, 40],

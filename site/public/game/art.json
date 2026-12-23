@@ -308,6 +308,15 @@
    0.978
   ]
  },
+ "chestnut-cart": {
+  "src": "/game/prop/chestnut-cart.webp",
+  "w": 859,
+  "h": 904,
+  "anchor": [
+   0.497,
+   0.977
+  ]
+ },
  "chicken": {
   "src": "/game/material/chicken.webp",
   "w": 360,
@@ -526,6 +535,15 @@
    "h": 502,
    "of": "f18637f14633"
   }
+ },
+ "city-tirana": {
+  "src": "/game/prop/city-tirana.webp",
+  "w": 1069,
+  "h": 1048,
+  "anchor": [
+   0.481,
+   0.974
+  ]
  },
  "city-wall": {
   "src": "/game/facility/city-wall.webp",
@@ -1542,32 +1560,32 @@
  },
  "gather-olive-idle": {
   "src": "/game/prop/gather-olive-idle.webp",
-  "w": 704,
-  "h": 935,
+  "w": 781,
+  "h": 946,
   "anchor": [
-   0.46,
-   0.959
+   0.47,
+   0.965
   ],
   "md": {
    "src": "/game/md/prop/gather-olive-idle.webp",
-   "w": 236,
-   "h": 314,
-   "of": "759a89abc0c9"
+   "w": 429,
+   "h": 520,
+   "of": "a6f89b2b19f0"
   }
  },
  "gather-olive-ripe": {
   "src": "/game/prop/gather-olive-ripe.webp",
-  "w": 797,
-  "h": 930,
+  "w": 777,
+  "h": 944,
   "anchor": [
-   0.471,
-   0.967
+   0.472,
+   0.968
   ],
   "md": {
    "src": "/game/md/prop/gather-olive-ripe.webp",
-   "w": 266,
-   "h": 310,
-   "of": "9ed398399a50"
+   "w": 427,
+   "h": 519,
+   "of": "aef2ed10ddf6"
   }
  },
  "gather-rack-idle": {
@@ -1611,32 +1629,32 @@
  },
  "gather-spice-idle": {
   "src": "/game/prop/gather-spice-idle.webp",
-  "w": 455,
-  "h": 500,
+  "w": 1218,
+  "h": 474,
   "anchor": [
-   0.484,
-   0.978
+   0.49,
+   0.954
   ],
   "md": {
    "src": "/game/md/prop/gather-spice-idle.webp",
-   "w": 277,
-   "h": 305,
-   "of": "33a9f73a8a06"
+   "w": 480,
+   "h": 187,
+   "of": "461b6493f9e3"
   }
  },
  "gather-spice-ripe": {
   "src": "/game/prop/gather-spice-ripe.webp",
-  "w": 486,
-  "h": 500,
+  "w": 890,
+  "h": 460,
   "anchor": [
-   0.47,
-   0.98
+   0.49,
+   0.967
   ],
   "md": {
    "src": "/game/md/prop/gather-spice-ripe.webp",
-   "w": 296,
-   "h": 305,
-   "of": "f834ca8c9e42"
+   "w": 478,
+   "h": 247,
+   "of": "b5c11227ed00"
   }
  },
  "gazebo": {
@@ -3195,6 +3213,15 @@
    0.982
   ]
  },
+ "pot-fir": {
+  "src": "/game/prop/pot-fir.webp",
+  "w": 303,
+  "h": 488,
+  "anchor": [
+   0.485,
+   0.969
+  ]
+ },
  "queue-diner:before": {
   "src": "/game/plot/queue-diner-before.webp",
   "w": 4452,
@@ -3790,6 +3817,15 @@
    "h": 467,
    "of": "89aa3e877e69"
   }
+ },
+ "snowman": {
+  "src": "/game/prop/snowman.webp",
+  "w": 388,
+  "h": 489,
+  "anchor": [
+   0.478,
+   0.967
+  ]
  },
  "space-capsule:before": {
   "src": "/game/plot/space-capsule-before.webp",

@@ -1381,8 +1381,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 入れ替えて見せる。採れるかは `setSpots` が渡す点（採集の場所の立つ所）で決まる
    */
   const fixtures = (def.gatherSpots ?? []).map((g0) => {
-    const [fw, fh] = GATHER_SIZE[gatherShape(g0.ripe).shape] ?? [60, 50];
-    const mk = (key: string) => townPiece(key, fw, fh, g0.x, g0.y, g0.flip);
+    const { shape } = gatherShape(g0.ripe);
+    const [fw, fh] = GATHER_SIZE[shape] ?? [60, 50];
+    const mk = (key: string) => townPiece(key, fw, fh, g0.x, g0.y, g0.flip, 0, shape === "spice" ? fw : undefined);
     const ripe = mk(g0.ripe);
     const idle = mk(g0.idle);
     if (ripe) ripe.visible = false;

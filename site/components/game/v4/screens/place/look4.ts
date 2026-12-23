@@ -20,7 +20,7 @@ import { iconSrc4, itemLook4 } from "../table4";
 
 /** 都市 → 絵の目録の鍵 */
 export const CITY_ART4: Readonly<Record<string, string>> = {
-  tirana: "white-stairs:built",
+  tirana: "city-tirana",
   skopje: "statue-bridge:built",
   sofia: "mineral-baths:built",
   bucharest: "light-bookstore:built",
