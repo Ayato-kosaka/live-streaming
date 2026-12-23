@@ -42,6 +42,7 @@ import {soonest4, staminaMax} from "./cooldown";
 import {tallyOf4, type Tally4} from "./coop";
 import {dailyHit, ensureDaily} from "./daily";
 import {day4} from "./day";
+import type {Got4} from "./got4";
 import {hobbyLadder4, hobbyXp4} from "./hobbyview";
 import {K} from "./k.gen";
 import {placesView4} from "./places4";
@@ -147,7 +148,7 @@ export type Put4 = {col: SideCol4; id: string; data: Json};
 /** 部品の `run` が返す結果（断りの理由は、その操作が `OPS4` に書いたものだけ） */
 export type Done4<O extends Op4 = Op4> =
   | {
-      ok: true; got?: Json; events?: string[]; puts?: Put4[];
+      ok: true; got?: Got4; events?: string[]; puts?: Put4[];
       /** 終えた記録を書いた章（物語の部品だけ。報酬は `credit` が付ける。VS-27） */
       sealed?: string[];
     }
@@ -772,7 +773,15 @@ export function act4(
   }
   const moved = p.intro.length || p.daily.length || p.xp || p.coins ||
     p.levels.length || p.unlocked.length;
-  const got: Json = {...(r.got ?? {}), ...(moved ? {progress: p} : {})};
+  /* 経験値は、どの部品から入っても、前と後の差で1度だけ言う（`got4.ts`） */
+  const xp: Partial<Record<Hobby4, number>> = {};
+  for (const h of HOBBIES4) {
+    const n = (Number(work.xp?.[h]) || 0) - (Number(s.xp?.[h]) || 0);
+    if (n > 0) xp[h] = n;
+  }
+  const got: Got4 = {...(r.got ?? {}),
+    ...(Object.keys(xp).length ? {xp} : {}),
+    ...(moved ? {progress: p} : {})};
   work.ops = [...(work.ops ?? []), {op: act.op, got}].slice(-OPS_KEEP);
   stamp(work, c.now);
   /* 共同クエストの数え（V-F01-2）。数えるのはここの1か所で、各段の操作は変えない */

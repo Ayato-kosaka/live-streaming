@@ -137,10 +137,10 @@ const cancelOp = defineOp<{id: string}>({
     if (l.status !== "open") return {ok: false, why: "gone"};
     if (l.left > 0) addItem4(s, c.world.island, l.key, l.left, c.now);
     s.coins = (Number(s.coins) || 0) + l.proceeds;
-    const got = {did: "cancel", key: l.key, n: l.left, coins: l.proceeds};
     const next: Listing4 = {...l, status: "cancelled", left: 0, proceeds: 0,
       live: false};
-    return {ok: true, puts: [put(next, c.now)], got: {market: got}};
+    return {ok: true, puts: [put(next, c.now)],
+      got: {market: {did: "cancel", key: l.key, n: l.left, coins: l.proceeds}}};
   },
 });
 
@@ -198,7 +198,8 @@ const buyOp = defineOp<BuyBody>({
     addItem4(s, island, b.key, f.bought, c.now);
     const done = new Set(sold.map((p) => p.id));
     return {ok: true, puts: [...swept.filter((p) => !done.has(p.id)), ...sold],
-      got: {market: {did: "buy", key: b.key, n: f.bought, coins: f.spent}}};
+      got: {market: {did: "buy", key: b.key, n: f.bought, coins: f.spent,
+        want: b.qty}}};
   },
 });
 

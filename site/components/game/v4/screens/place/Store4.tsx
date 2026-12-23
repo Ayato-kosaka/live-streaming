@@ -71,15 +71,11 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
   const act0 = useAct4(send, notice);
   /** この画面を開いてから売ったか（売り切った人に「まだ持っていないよ」と言わない） */
   const [sold, setSold] = useState(false);
-  /* 売った・使ったは知らせで返す（買った品は島の画面の返事が「品 +1」で返す） */
+  /* 売った・使った・買ったは、島の画面の返事（`../reply4.ts`）が1度だけ言う */
   const act = async (body: Body4) => {
     const r = await act0(body);
     if (!r.ok) return r;
-    const paid = r.got?.sold as { coins: number } | undefined;
-    const used = r.got?.used as { app: string } | undefined;
-    if (paid) setSold(true);
-    if (paid) notice({ text: `コイン +${paid.coins.toLocaleString("ja-JP")}`, art: "/game/ui/coin.webp" });
-    if (used) notice({ text: `${appBySlug(used.app)?.name ?? "アプリ"}を使った`, art: appBySlug(used.app)?.logo ?? null, tone: "done" });
+    if (r.got?.sold) setSold(true);
     return r;
   };
   /* アプリの棚を開いたとき、物語のいまの手順が「アプリの棚を開く」なら1回送る（`open4.ts`） */

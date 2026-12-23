@@ -110,22 +110,10 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
     setTab(t);
     setPick(null);
   };
-  /* 送って、出した・取り下げた・受け取ったは知らせで返す（買った品は島の画面の返事が「品 +n」で返す） */
+  /* 出した・取り下げた・受け取った・買ったは、島の画面の返事（`../reply4.ts`）が1度だけ言う */
   const act = async (body: Body4) => {
     const r = await act0(body);
     if (!r.ok) return r;
-    const g = r.got?.market as { did: string; n: number; coins: number } | undefined;
-    const text =
-      g?.did === "list"
-        ? `${g.n}こを売りに出した`
-        : g?.did === "cancel"
-          ? "取り下げて、持ち物にもどした"
-          : g?.did === "claim"
-            ? g.coins > 0
-              ? `売り上げ コイン +${g.coins.toLocaleString("ja-JP")}`
-              : "売れ残りを持ち物にもどした"
-            : null;
-    if (text) notice({ text, tone: "done" });
     /* 買ったあとは、同じ品が残っていれば選んだまま（続けて買うたびに棚から選び直させない。売り切れれば帯は消える） */
     if (body.type !== "market.buy") setPick(null);
     return r;
