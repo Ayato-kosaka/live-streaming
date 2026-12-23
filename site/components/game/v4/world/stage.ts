@@ -106,6 +106,8 @@ export interface Stage4 {
   /** 画面に映っているか（`pad` は世界の単位の余白。負なら内側） */
   inView(p: P4, pad?: number): boolean;
   edge(p: P4): Edge4;
+  /** 帯・元気・ボタンに隠れない広さ（島の枠の中の px）。引っ込んでいるあいだは、画面いっぱいに近い */
+  safe(): { x0: number; y0: number; x1: number; y1: number };
   /** 画面の倍率（px／単位） */
   scale(): number;
   /** 島の枠の大きさ（px） */

@@ -67,20 +67,19 @@ const REACH_STEP = 40;
 const DETOUR = 1.3;
 /** 画面の左右のふちに寄せるときの余白（px。泡の半径 32 と、あいだ） */
 const EDGE_SIDE = 40;
+/** 帯もボタンも引っ込んでいるときの余白（px） */
+const EDGE_BARE = 44;
 /** 気配のあいだの、物語の足あとの濃さ */
 const DIM = 0.3;
 
 export function makeCore4(h: CoreHost4) {
   /* ------------------------------------------------------------ 手の物・椅子・印（はじめて使うときに作る） */
 
-  let gear: { back: Container; seat: Graphics; front: Container; item: Graphics; load: Sprite; hands: Graphics; mark: Graphics } | null = null;
+  let gear: { seat: Graphics; front: Container; item: Graphics; load: Sprite; hands: Graphics; mark: Graphics } | null = null;
   function gearOf() {
     if (gear) return gear;
-    const back = new Container();
     const seat = new Graphics();
-    drawSeat(seat);
     seat.visible = false;
-    back.addChild(seat);
     const front = new Container();
     const item = new Graphics();
     const load = new Sprite(Texture.EMPTY);
@@ -88,9 +87,8 @@ export function makeCore4(h: CoreHost4) {
     front.addChild(item, load);
     const hands = new Graphics();
     const mark = new Graphics();
-    h.avatar.addChildAt(back, 0);
-    h.avatar.addChild(hands, front, mark);
-    gear = { back, seat, front, item, load, hands, mark };
+    h.avatar.addChild(seat, hands, front, mark);
+    gear = { seat, front, item, load, hands, mark };
     return gear;
   }
 
@@ -159,7 +157,8 @@ export function makeCore4(h: CoreHost4) {
     turn(kind, m.to);
     const g = gearOf();
     g.front.visible = !!hold;
-    g.seat.visible = m.seat;
+    g.seat.visible = kind === "sit";
+    if (kind === "sit") drawSeat(g.seat, m.seat);
     if (hold) {
       drawGear(g.item, hold);
       /* 手に物を持つあいだ、着せ替えで持たせた品は引っ込める（手が2つに増えて見える） */
@@ -250,6 +249,7 @@ export function makeCore4(h: CoreHost4) {
       g.front.scale.x = side;
       g.front.rotation = p.gear.rot * side;
     }
+    g.seat.scale.x = side;
     g.hands.visible = p.hands > 0.02;
     if (g.hands.visible) {
       drawHands(g.hands, size.w, size.h * p.sy);
@@ -424,7 +424,8 @@ export function makeCore4(h: CoreHost4) {
     stepFlies(dt);
     syncHud();
     stepFade(t);
-    const goal = dims.size && !h.busy() ? DIM : 1;
+    /* 場面・見せ場（帯とボタンを引っ込めた画）では足あとも消す */
+    const goal = shown ? 0 : dims.size && !h.busy() ? DIM : 1;
     dim = h.calm() ? goal : Math.abs(goal - dim) < 0.01 ? goal : dim + (goal - dim) * (1 - Math.exp(-dt * 6));
     if (!ticks.size) return;
     const lite = h.lite() || h.calm();
@@ -510,18 +511,22 @@ export function makeCore4(h: CoreHost4) {
         const s = toScreen(p);
         const far = Math.hypot(p.x - h.me.x, p.y - h.me.y);
         if (s.x >= 0 && s.x <= w && s.y >= 0 && s.y <= H) return { out: false, x: s.x, y: s.y, angle: 0, far };
-        /* 上は帯と元気の下、下はボタンの上（足あとの矢印と同じ余白）。左右は泡の半分だけ空ける */
-        const ins = h.insets(now());
-        const top = cap(ins[0], H * 0.4);
-        const bottom = cap(ins[2], H * 0.4);
+        const f = scope.safe();
         const hw = w / 2 - EDGE_SIDE;
-        const hh = (H - top - bottom) / 2;
+        const hh = (f.y1 - f.y0) / 2;
         const cx = w / 2;
-        const cy = top + hh;
+        const cy = f.y0 + hh;
         const dx = s.x - cx;
         const dy = s.y - cy;
         const k = Math.min(hw / Math.abs(dx || 1e-6), hh / Math.abs(dy || 1e-6));
         return { out: true, x: cx + dx * k, y: cy + dy * k, angle: Math.atan2(dy, dx), far };
+      },
+      safe() {
+        const { w, h: H } = h.size();
+        if (h.el.dataset.show) return { x0: EDGE_BARE, y0: EDGE_BARE, x1: w - EDGE_BARE, y1: H - EDGE_BARE };
+        /* 上は帯と元気の下、下はボタンの上（足あとの矢印と同じ余白）。左右は泡の半分だけ空ける */
+        const ins = h.insets(now());
+        return { x0: EDGE_SIDE, y0: cap(ins[0], H * 0.4), x1: w - EDGE_SIDE, y1: H - cap(ins[2], H * 0.4) };
       },
       scale: () => h.rect().s,
       size: h.size,

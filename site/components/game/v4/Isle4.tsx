@@ -1560,9 +1560,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     pos,
     mode,
     /* 遊び場の前は、物語の層にも「遊び場の前」と見せる（長く続く手順・画面を開く手順は、遊び場の前では借りない） */
-    focus,
-    /* 島の中の遊びの場面のあいだは、その遊びの板が開いているのと同じに見せる（会話・思い出・帯を場面の前に出さない。
+    /* `board`: 島の中の遊びの場面のあいだは、その遊びの板が開いているのと同じに見せる（会話・思い出・帯を場面の前に出さない。
        「料理通りへ行く」などの手順は、板を開いたときと同じに進む。`story/aim.ts` の `BOARD_GO`） */
+    focus,
     board: sheet?.kind === "board" ? sheet.id : world.scene,
     covered: props.menuOpen || !!talk || (!!sheet && sheet.kind !== "board"),
     placeOf,

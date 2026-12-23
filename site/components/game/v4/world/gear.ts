@@ -63,12 +63,26 @@ export function drawGear(g: Graphics, k: Hold4): void {
   }
 }
 
-/** 椅子（座る所の高さが、足元から 12 上） */
-export function drawSeat(g: Graphics): void {
+/**
+ * 椅子と、座った脚。**体の手前に描く**（姿は1枚の立ち絵なので、後ろに椅子を置くと、椅子の上に立って見えた）。
+ * 樽の腰掛けが立ち絵の脚を隠し、前へ折った膝を描く。向いている側が +x
+ * @param stool 腰掛けも描くか（置き物の椅子に座るときは、膝だけ）
+ */
+export function drawSeat(g: Graphics, stool: boolean): void {
   g.clear();
-  for (const x of [-10, 10]) g.roundRect(x - 1.8, -13, 3.6, 14, 1.4).fill(0x8a5a2b).stroke({ color: INK, width: 1.2 });
-  g.ellipse(0, -12, 15, 5).fill(0xc98a3c).stroke({ color: INK, width: 1.6 });
-  g.ellipse(0, -13.4, 12.6, 3.6).fill(0xe5574d);
+  if (stool) {
+    g.poly([-16, -15, 16, -15, 14, 2, -14, 2]).fill(0xb9793a).stroke({ color: INK, width: 1.8, join: "round" });
+    for (const x of [-7, 0, 7]) g.moveTo(x, -13).lineTo(x * 0.9, 1).stroke({ color: 0x8a5a2b, width: 1.1 });
+    g.rect(-15, -8, 30, 3).fill(0x7c8694);
+    g.ellipse(0, -16, 17.5, 5.6).fill(0xe5574d).stroke({ color: INK, width: 1.7 });
+    g.ellipse(-2, -17.4, 12, 2.6).fill({ color: 0xff8d7f, alpha: 0.8 });
+  }
+  /* 膝 → すね → 靴（手前と奥の2本） */
+  for (const [x, y, c] of [[-3, -1.5, 0x23232c], [2, 0, 0x33333f]] as const) {
+    g.moveTo(x - 3, -19 + y).quadraticCurveTo(x + 14, -21 + y, x + 14, -8 + y).stroke({ color: INK, width: 10, cap: "round", join: "round" });
+    g.moveTo(x - 3, -19 + y).quadraticCurveTo(x + 14, -21 + y, x + 14, -8 + y).stroke({ color: c, width: 7.4, cap: "round", join: "round" });
+    g.ellipse(x + 17, -4 + y, 6.4, 3.8).fill(0xfffdf6).stroke({ color: INK, width: 1.5 });
+  }
 }
 
 /** 頭を抱える手（`w` は姿の横幅・`h` は背） */

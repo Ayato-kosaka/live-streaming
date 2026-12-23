@@ -121,6 +121,8 @@ export const steam4 = (stage: Stage4, at: P4, o: { z?: number; size?: number } =
 
 /* ------------------------------------------------------------ 匂いの帯（店から、道に沿って流れてくる） */
 
+/** 帯の点の細かさ（単位） */
+const GRAIN = 8;
 /**
  * 匂いの帯。`path` は**店から**主人公の側への道の点の並び。帯は店で太く、先へ細く消える。店が画面の外でも、
  * 帯は道の上に乗っているので、画面のふちから流れこんで見える
@@ -139,14 +141,28 @@ export function scent4(stage: Stage4, path: readonly P4[], o: { color: number; u
     pts = [];
     L = 0;
     drawn = "";
-    /* 24 単位ごとの点に割り直し、角を丸める（折れた帯は、針金に見える） */
+    /* 細かい点に割り直し、角を丸める（折れた帯は、板に見える） */
     const raw: P4[] = [];
     for (let i = 0; i < p.length - 1; i++) {
-      const n = Math.max(1, Math.ceil(Math.hypot(p[i + 1].x - p[i].x, p[i + 1].y - p[i].y) / 24));
+      const n = Math.max(1, Math.ceil(Math.hypot(p[i + 1].x - p[i].x, p[i + 1].y - p[i].y) / GRAIN));
       for (let k = 0; k < n; k++) raw.push({ x: p[i].x + ((p[i + 1].x - p[i].x) * k) / n, y: p[i].y + ((p[i + 1].y - p[i].y) * k) / n });
     }
     if (p.length) raw.push(p[p.length - 1]);
-    for (let r = 0; r < 3; r++) for (let i = 1; i < raw.length - 1; i++) raw[i] = { x: (raw[i - 1].x + raw[i].x * 2 + raw[i + 1].x) / 4, y: (raw[i - 1].y + raw[i].y * 2 + raw[i + 1].y) / 4 };
+    for (let r = 0; r < 26; r++) for (let i = 1; i < raw.length - 1; i++) raw[i] = { x: (raw[i - 1].x + raw[i].x * 2 + raw[i + 1].x) / 4, y: (raw[i - 1].y + raw[i].y * 2 + raw[i + 1].y) / 4 };
+    /* 先は、くるりと巻く（匂いの絵の形。どちらが先かが、止めた画でも分かる） */
+    const e = raw[raw.length - 1];
+    const b = raw[raw.length - 4];
+    if (e && b) {
+      const way = e.x < b.x ? -1 : 1;
+      let a = Math.atan2(e.y - b.y, e.x - b.x);
+      let { x, y } = e;
+      for (let k = 0; k < 15; k++) {
+        a -= way * (0.16 + k * 0.035);
+        x += Math.cos(a) * 7;
+        y += Math.sin(a) * 7;
+        raw.push({ x, y });
+      }
+    }
     raw.forEach((q, i) => {
       if (i) L += Math.hypot(q.x - raw[i - 1].x, q.y - raw[i - 1].y);
       pts.push({ ...q, d: L });
@@ -155,40 +171,39 @@ export function scent4(stage: Stage4, path: readonly P4[], o: { color: number; u
   set(path);
   function draw(t: number, lite: boolean) {
     g.clear();
-    if (pts.length < 2) return;
+    if (pts.length < 6) return;
     /* 2本の帯が、よじれながら流れる。軽い段は1本 */
-    for (const lane of lite ? [0] : [0, 1]) {
-      const a: number[] = [];
-      const b: number[] = [];
-      const mid: P4[] = [];
-      pts.forEach((p, i) => {
+    for (const lane of lite ? [0] : [1, 0]) {
+      const mid = pts.map((p, i) => {
         const q = pts[Math.min(i + 1, pts.length - 1)];
         const o0 = pts[Math.max(i - 1, 0)];
         const l = Math.hypot(q.x - o0.x, q.y - o0.y) || 1;
+        const f = p.d / L;
+        /* 先の巻いた所は、揺らさない */
+        const calm = Math.min(1, (L - p.d) / 130);
+        const wave = (Math.sin(p.d * 0.026 - t * 2.4 + lane * 2.6) * (9 + 5 * lane) + lane * 9) * calm;
         const nx = -(q.y - o0.y) / l;
         const ny = (q.x - o0.x) / l;
-        const f = p.d / Math.max(1, L);
-        const wave = Math.sin(p.d * 0.034 - t * 2.6 + lane * 2.4) * (7 + 6 * lane);
-        const w = W * (lane ? 0.45 : 0.72) * (1 - 0.72 * f) * (0.78 + 0.22 * Math.sin(p.d * 0.05 - t * 3.4 + lane));
-        const x = p.x + nx * wave;
-        const y = p.y - up + ny * wave - 8 * Math.sin(p.d * 0.021 - t * 1.7);
-        mid.push({ x, y });
-        a.push(x + nx * w, y + ny * w);
-        b.unshift(x - nx * w, y - ny * w);
+        /* 店で太く、先で細い。両端はとがらせる */
+        const w = W * (lane ? 0.4 : 0.8) * (1 - 0.6 * f) * Math.min(1, p.d / 50) ** 0.7 * Math.min(1, (L - p.d) / 90) ** 0.6 * (0.82 + 0.18 * Math.sin(p.d * 0.04 - t * 3 + lane));
+        return { x: p.x + nx * wave, y: p.y - up + ny * wave, nx, ny, w };
       });
-      const poly = [...a, ...b];
-      g.poly(poly).fill({ color: o.color, alpha: (lane ? 0.5 : 0.42) * power });
-      g.poly(poly).stroke({ color: 0xffffff, width: 1.8, alpha: 0.55 * power, join: "round" });
+      const ribbon = (k: number, dy = 0) => {
+        const out: number[] = [];
+        for (const m of mid) out.push(m.x + m.nx * m.w * k, m.y + m.ny * m.w * k + dy);
+        for (let i = mid.length - 1; i >= 0; i--) out.push(mid[i].x - mid[i].nx * mid[i].w * k, mid[i].y - mid[i].ny * mid[i].w * k + dy);
+        return out;
+      };
+      /* 外のにじみ → 帯 → 上の明るい面（硬いふちを付けない） */
+      g.poly(ribbon(1.55)).fill({ color: o.color, alpha: 0.2 * power });
+      g.poly(ribbon(1)).fill({ color: o.color, alpha: (lane ? 0.55 : 0.6) * power });
+      g.poly(ribbon(0.42, -W * 0.16)).fill({ color: 0xffffff, alpha: 0.5 * power });
       if (lite) continue;
-      /* 帯の中を先へ走る、明るい筋（どちらへ流れているかが、止めた画でも分かる長さ） */
-      for (let k = 0; k < L; k += 150) {
-        const at = (k + t * 120) % L;
-        const i = pts.findIndex((p) => p.d >= at);
-        const j = pts.findIndex((p) => p.d >= Math.min(L, at + 46));
-        if (i < 1 || j <= i) continue;
-        g.moveTo(mid[i].x, mid[i].y);
-        for (let m = i + 1; m <= j; m++) g.lineTo(mid[m].x, mid[m].y);
-        g.stroke({ color: 0xffffff, width: 3.2, alpha: 0.75 * power, cap: "round", join: "round" });
+      /* 帯の中を先へ走る、明るい粒（どちらへ流れているか） */
+      for (let k = 0; k < L; k += 105) {
+        const at = (k + t * 130 + lane * 50) % L;
+        const m = mid[pts.findIndex((p) => p.d >= at)];
+        if (m) g.circle(m.x, m.y, 1.2 + m.w * 0.26).fill({ color: 0xffffff, alpha: 0.9 * power });
       }
     }
   }

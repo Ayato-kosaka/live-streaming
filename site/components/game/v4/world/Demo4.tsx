@@ -5,7 +5,7 @@
  * `window.__world4` から1つずつ動かして撮る）本物の口（コンロ・店・塔）には送らない。遊びの担当が、口の使い方を読むところ
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { EATS4, STOVES4 } from "../district";
 import { emit } from "../act/bus";
 import { Bubble4, RING4, type Dial4 } from "./Bubble4";
@@ -43,6 +43,8 @@ export default function Demo4({ stage, away }: { stage: StageScope4; away: boole
   const [picked, setPicked] = useState<string | null>(null);
   const born = useMemo(() => performance.now(), [show]); // eslint-disable-line react-hooks/exhaustive-deps -- 出し直すたびに数え直す
 
+  const paused = useRef(away);
+  paused.current = away;
   useEffect(() => {
     const w = window as unknown as { __world4?: World4Hook };
     let back: ((ms?: number) => void) | null = null;
@@ -66,7 +68,7 @@ export default function Demo4({ stage, away }: { stage: StageScope4; away: boole
         return ok;
       },
       air: (on) => setAir4("gourmet", on),
-      now: () => ({ ...worldNow4(), away }),
+      now: () => ({ ...worldNow4(), away: paused.current }),
       reach: (x, y) => stage.reach({ x, y }),
       goTo: (x, y) => stage.goTo({ x, y }),
       points: () => points,
@@ -75,7 +77,7 @@ export default function Demo4({ stage, away }: { stage: StageScope4; away: boole
       off();
       delete w.__world4;
     };
-  }, [stage, away]);
+  }, [stage]);
 
   /* 島に置く物 */
   useEffect(() => {

@@ -4851,7 +4851,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       e.preventDefault();
       /* 押しっぱなしの繰り返しは数えない（1回押したら1回）。押すものがあるかは受け手が決める: 前はここで、向いている遊び場か
          住人が居るときだけ渡していて、物語の相手と話す・思い出を見るなど、受け手だけが知る決めるボタンがキーで押せなかった */
-      if (!e.repeat && !paused && !tr && !talkF && !looking && !show && !core?.still()) ev.onAction();
+      if (core?.still()) return;
+      if (!e.repeat && !paused && !tr && !talkF && !looking && !show) ev.onAction();
     }
   }
   function keyup(e: KeyboardEvent) {

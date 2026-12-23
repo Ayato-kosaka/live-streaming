@@ -160,9 +160,10 @@ export function poseOf(kind: Motion4, t0: number, o: { total: number; hold: Hold
     }
     case "sit": {
       const k = o.calm ? 1 : ramp(t, 0, 0.22);
-      p.y = -12 * k - 8 * bump(t, 0, 0.22);
-      p.sy = 1 - 0.07 * k + (o.calm ? 0 : 0.012 * Math.sin(t * 3));
-      p.gear = { x: 17, y: -25, rot: 0 };
+      /* 小さく跳ねて、腰を落とす（脚は、手前に描く腰掛けと膝が隠す） */
+      p.y = -9 * bump(t, 0, 0.22) - 1 * k;
+      p.sy = 1 - 0.09 * k + (o.calm ? 0 : 0.012 * Math.sin(t * 3));
+      p.gear = { x: 19, y: -29, rot: 0 };
       return p;
     }
     case "stand":
