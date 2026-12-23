@@ -27,6 +27,8 @@ const nextConfig = {
   // 書き換え合って、消えた型ファイルを掴んだままビルドが落ちる。
   // 型は別に `npx tsc --noEmit` で見ているので、そのときだけ逃がせるようにする。
   typescript: { ignoreBuildErrors: process.env.NEXT_SKIP_TS === "1" },
+  /* lint は `npm run lint` で別に回す。書き出しに混ぜると、道具が在る箱だけで書き出しが止まり、配信中の直しが出せなくなる */
+  eslint: { ignoreDuringBuilds: true },
   /* 書き出した時刻。**焼いた HTML が「いつの答えか」を持たせるため。**
      `output: "export"` なので、企画が終わったかどうかは焼いた時点の答えしか
      持てない。持たせずに「全部これから」で焼くと、**去年終わった企画まで
