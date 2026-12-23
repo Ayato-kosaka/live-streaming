@@ -139,6 +139,8 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   -webkit-tap-highlight-color: transparent;
 }
 .gi-door:focus-visible { outline: none; }
+/* 名札の出る軒を、札の無い軒の上に置く（家並みの詰まった島では、札が後ろの軒の絵に掛かる。札を押したら、その札の面へ行く） */
+.gi-door[data-sign] { z-index: 1; }
 /* 家の絵の箱が 44px に満たない入口（スマホの配信 32×70・やってほしいこと 42×38 など）は、見た目を変えずに
    押せる範囲だけを箱の中心から 48×48 まで広げる（reachwatch の下限 48。44 だと「住んでる人」34x64 と「配信」30x66 が割れた）（第5周レビュー bugs 13。絵が大きい家は箱のまま） */
 .gi-door::before {
@@ -203,16 +205,17 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 .gi-door:not([data-sign]) .gi-plate { visibility: hidden; }
 .gi-door:not([data-sign]):focus-visible { outline: 3px solid #fffdf6; outline-offset: 2px; }
 
-/* 立て札のしっぽ: 札の下ふちから、指す建物へ下向きの三角（入口の札は `farCss` が真下に点のあるときだけ --to:1 と --tx を書く） */
+/* 立て札のしっぽ: 札の下ふちから、指す建物への三角（`farCss` が、札のすぐ下に点のあるときは下向き、足元に出した札は上向き（--tt・--tr）で書く） */
 .gi-tail {
   position: absolute;
   left: var(--tx, 50%);
-  top: calc(100% + 1px);
+  top: var(--tt, calc(100% + 1px));
   width: 12px;
   height: 7px;
   margin-left: -6px;
   background: var(--frame-deep);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform: rotate(var(--tr, 0deg));
   opacity: var(--to, 0);
   pointer-events: none;
 }

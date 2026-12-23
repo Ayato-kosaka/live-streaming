@@ -163,7 +163,8 @@ export const FAR_PLATE = {
   maxLead: 108,
   /** 札が、どの絵にも掛からない所を探してよい長さ。近くに無ければ札の無い建物の屋根に掛け、札の付いた家には artLap まで掛ける */
   nearLead: 34,
-  artLap: 14,
+  artLap: 18,
+  stray: 20,
   leadLine: 24,
   /** 遊びの場所の小さい札（広い枠だけ）の字と高さ */
   placePx: 13,

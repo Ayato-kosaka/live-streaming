@@ -65,6 +65,8 @@ export type FarK = {
     nearLead: number;
     /** 近くに空きが無いとき、ほかの札の付いた家の絵に掛けてよい深さ（px） */
     artLap: number;
+    /** 札と、指す家の絵の間がこれより開いたら、字を小さくして置き直す（px） */
+    stray: number;
     leadLine: number;
     placePx: number;
     placeH: number;
@@ -328,9 +330,11 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
     artOf.push(others[g].id);
   }
   var edge = P.edge;
+  /** いま札を置いている家（`houses` の番目） */
+  var mine = -1;
   /**
    * 当たり（2.2-2）。own はよけない絵（遊びの場所の札は自分の絵の上に乗ってよい）。
-   * withArt: 2 は絵を全部よける・1 は札の付いた家の絵だけよける（軒先に artLap px まで掛かるのは許す）・0 は絵をよけない
+   * withArt: 2 は絵を全部よける・1 は札の付いた家の絵だけよける（軒先に artLap px まで掛かるのは許す。いま置いている札が指す家 mine の絵は隠さない）・0 は絵をよけない
    */
   function hits(r: Rect, placed: Rect[], withArt: number, own: string): boolean {
     var i;
@@ -338,7 +342,7 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
     for (i = 0; i < huds.length; i++) if (gap(r, huds[i]) < P.hudGap) return true;
     for (i = 0; i < placed.length; i++) if (gap(r, placed[i]) < P.gap) return true;
     var many = withArt === 2 ? arts.length : withArt === 1 ? houses.length : 0;
-    for (i = 0; i < many; i++) if (artOf[i] !== own && gap(r, arts[i]) < (withArt === 2 ? P.artGap : -P.artLap)) return true;
+    for (i = 0; i < many; i++) if (artOf[i] !== own && gap(r, arts[i]) < (withArt === 2 ? P.artGap : i === mine ? -4 : -P.artLap)) return true;
     return false;
   }
   /** 札の置き場の候補（plates.ts の around の8つ＋nooks の隙間の縁）。ax, ay は家の札の点 */
@@ -421,11 +425,13 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
     plates = [];
     var placed: Rect[] = [];
     var lost: number[] = [];
+    var stray = false;
     for (var i = 0; i < houses.length; i++) {
       var h = houses[i];
       var d0 = home(h, cx, cy, f);
       var an = anchorOf(h);
       var ar = arts[i];
+      mine = i;
       /* 札は、指す家のそばに置く。どの絵にも掛からない所が近く（nearLead）に在ればそこ、無ければ、札の無い建物の屋根には掛けてよい
          （家並みの詰まった島で、札が 100px 離れた通りまで逃げ、どの家の札か読めなかった） */
       var got: Rect | null = d0;
@@ -441,10 +447,12 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
         lost.push(i);
         got = d0;
       }
+      if (gap(got, ar) > P.stray) stray = true;
       placed.push(got);
       plates.push({ id: h.id, kind: "door", rect: got, lead: Math.round(leadOf(got, an[0], an[1]) * 10) / 10 });
     }
-    if (!lost.length) break;
+    /* 置けても、家から離れた札があるうちは、字を1段ずつ下げて近くに置き直す（幅 320 で、札が1つ上の段の家並みまで逃げた） */
+    if (!lost.length && (!stray || f <= k.SIGN_PX_FAR.floor)) break;
     if (f > k.SIGN_PX_FAR.floor) {
       f -= 1;
       continue;
@@ -576,16 +584,26 @@ export function farCss(o: FarOut, W: number, H: number, inp: FarIn, post: { phon
     css += '.gi-frame [data-door="' + d.id + '"]{--hx:' + n(hb[0]) + ";--hy:" + n(hb[1]) + ";--hw:" + n(hb[2] - hb[0]) + ";--hh:" + n(hb[3] - hb[1]);
     css += ";--px:" + n(r[0] - hb[0]) + ";--py:" + n(r[1] - hb[1]) + ";--pw:" + n(r[2] - r[0]);
     css += ";--ht:" + n(r[1] - want[1]) + ";--hb:" + n(want[3] - r[3]) + ";--hl:" + n(r[0] - want[0]) + ";--hr:" + n(want[2] - r[2]);
-    /* しっぽ（立て札の下の三角）: 札の真下に家の札の点があるとき、その点へ向けて下に出す（`.gi-tail`）。
-       横や上に逃げた札は引き出し線が指す */
+    /* しっぽ（立て札の三角）: 札のすぐ下（足元に出す札はすぐ上）に家の札の点があるとき、その点へ向けて出す（`.gi-tail`）。
+       枠に収めるために横へずらした札も、点の真上なら出す。遠くへ逃げた札は引き出し線が指す */
+    var tail = false;
     for (var t = 0; t < inp.houses.length; t++) {
       var th = inp.houses[t];
       if (th.id !== d.id) continue;
       var tx = (th.x - o.cx) * s + W / 2;
       var ty = (th.anchor === "roof" ? th.y - th.h - o.cy : th.y - o.cy) * s + H / 2;
-      if (d.lead <= P.leadLine && ty >= r[3] - 1 && tx > r[0] + 6 && tx < r[2] - 6) css += ";--tx:" + n(tx - r[0]) + ";--to:1";
+      if (tx <= r[0] + 6 || tx >= r[2] - 6) continue;
+      var dn = ty - r[3];
+      var up = r[1] - ty;
+      if (dn >= -1 && (d.lead <= P.leadLine || dn <= 10)) {
+        tail = true;
+        css += ";--tx:" + n(tx - r[0]) + ";--to:1";
+      } else if (up >= -1 && up <= 10) {
+        tail = true;
+        css += ";--tx:" + n(tx - r[0]) + ";--to:1;--tt:-9px;--tr:180deg";
+      }
     }
-    if (d.lead > P.leadLine) {
+    if (d.lead > P.leadLine && !tail) {
       /* 引き出し線: 札のふちから家の札の点（屋根のてっぺん・足元）へ */
       var hs = inp.houses;
       for (var e = 0; e < hs.length; e++) {

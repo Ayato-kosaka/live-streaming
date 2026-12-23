@@ -3,7 +3,7 @@ export const COVER_ART = {
   /** 焼いたときの島の定義・絵・描き方の指紋（`tools/sprites/gameposter_selftest.mjs` が、いまのものと比べる） */
   print: "a219b78bdaa6a932",
   /** 焼いた絵の中身の指紋（絵の道に付ける） */
-  v: "4ca833e3ff",
+  v: "4a8dc68e82",
   /** 写っている、みんなの島の建ち具合: 建った名所・開いたコンロ・置かれた予定地 */
   built: [
     "white-stairs",
