@@ -118,6 +118,12 @@ function envOf(patches) {
       idToken: {verifiedClaims: async () => null},
     },
   });
+  /* 対照の回だけ、YouTube の答えを待つ上限を縮める。本物の数（2秒）で待つのは素の回が見ている。
+     23本の対照がどれも同じ2秒を寝て待ち、この1本の時間の8割が待ちだった（2026-12-23） */
+  if (Object.keys(patches).length) {
+    if (!(tip.TIP_LIVE_WAIT_MS > 200)) blind("tip.ts の TIP_LIVE_WAIT_MS が読めない");
+    tip.TIP_LIVE_WAIT_MS = 200;
+  }
   const clock = {t: T0};
   CLOCK = clock;
   const {call, quota} = caller(http, clock);

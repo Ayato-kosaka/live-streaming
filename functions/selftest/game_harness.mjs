@@ -52,6 +52,30 @@ const isPlain = (v) =>
   v[INC] === undefined && v[DEL] === undefined;
 
 /**
+ * 写しを作る（`structuredClone` と同じ答え）。
+ *
+ * 書類と口の答えはほとんどが JSON の値で、`structuredClone` は1回ごとに C++ の側へ渡して戻すぶん、
+ * 答えを1つ写すのに 1〜3ms かかる。7,000回叩く見張り（`game_v4_caps`）は、CPU の3割がここだった。
+ * だから素の入れ物と配列だけを自分で写し、ほかの種類（日付・Map・関数）は `structuredClone` に渡す
+ * （写せないものは、今までどおりそこで投げる）。
+ * @param {unknown} v 値
+ * @return {unknown} 写し
+ */
+export function copy(v) {
+  if (v === null || (typeof v !== "object" && typeof v !== "function" && typeof v !== "symbol")) return v;
+  if (Array.isArray(v)) {
+    const out = new Array(v.length);
+    for (let i = 0; i < v.length; i++) out[i] = copy(v[i]);
+    return out;
+  }
+  const proto = Object.getPrototypeOf(v);
+  if (proto !== Object.prototype && proto !== null) return structuredClone(v);
+  const out = {};
+  for (const k of Object.keys(v)) out[k] = copy(v[k]);
+  return out;
+}
+
+/**
  * 書く中身を、いまの中身に当てる（深い merge・`increment`・`delete`）。
  * @param {unknown} cur いまの値
  * @param {unknown} v 書く値
@@ -62,7 +86,7 @@ function apply(cur, v, merge) {
   if (v && typeof v === "object" && v[INC] !== undefined) {
     return (typeof cur === "number" ? cur : 0) + v[INC];
   }
-  if (!isPlain(v)) return structuredClone(v);
+  if (!isPlain(v)) return copy(v);
   const base = merge && isPlain(cur) ? {...cur} : {};
   for (const [k, x] of Object.entries(v)) {
     if (x && typeof x === "object" && x[DEL] !== undefined) {
@@ -125,13 +149,13 @@ export function makeDb() {
   /* 読んだ時点の中身を写して持つ（あとで書類を直に書き換えても、読んだものは変わらない） */
   const snapOf = (path) => {
     const d = docs.get(path);
-    const v = d ? structuredClone(d.v) : undefined;
+    const v = d ? copy(d.v) : undefined;
     return {
       id: path.split("/").pop(),
       exists: !!d,
       ref: docRef(path),
-      data: () => (v ? structuredClone(v) : undefined),
-      get: (k) => (v ? structuredClone(v[k]) : undefined),
+      data: () => (v ? copy(v) : undefined),
+      get: (k) => (v ? copy(v[k]) : undefined),
     };
   };
 
@@ -299,6 +323,35 @@ const fakeFunctions = {
 
 const nodeRequire = createRequire(import.meta.url);
 
+/** 読んだ `lib/` の字（道 → 字）と、組んだ関数（道と細工 → 関数）。`lib/` は見張りの頭で1度だけ書き出すので、途中で変わらない */
+const TEXT_OF = new Map();
+const CODE_OF = new Map();
+
+/**
+ * `lib/` の1枚を、細工を当てて関数にする。確かめ1本ごとに読み込み直す（中の控えを持ち越さない）のは
+ * 変えず、**読む・組む**だけを使い回す。前は確かめ × 対照の回数だけ、同じ字を読んで組み直していた。
+ * @param {string} file 道
+ * @param {string} rel `lib/` からの名前
+ * @param {string[][]} list 細工
+ * @return {Function} 1枚
+ */
+function codeOf(file, rel, list) {
+  const key = list.length ? `${file}\n${JSON.stringify(list)}` : file;
+  const hit = CODE_OF.get(key);
+  if (hit) return hit;
+  let src = TEXT_OF.get(file);
+  if (src === undefined) TEXT_OF.set(file, src = readFileSync(file, "utf8"));
+  for (const [from, to] of list) {
+    if (!src.includes(from)) {
+      throw new Error(`細工が当たらない（${rel}）: ${from}`);
+    }
+    src = src.split(from).join(to);
+  }
+  const fn = new Function("require", "exports", "module", "__filename", "__dirname", src);
+  CODE_OF.set(key, fn);
+  return fn;
+}
+
 /**
  * `lib/` の1枚を、偽物を差して読み込む。
  * @param {string} name `lib/` からの名前（`game/http` など。`.js` なし）
@@ -315,14 +368,9 @@ export function load(name, {holder, patches = {}, stubs = {}} = {}) {
     if (stubs[rel]) return stubs[rel];
     if (loaded.has(rel)) return loaded.get(rel);
     const file = join(LIB, `${rel}.js`);
-    let src = readFileSync(file, "utf8");
-    for (const [from, to] of patches[rel] ?? []) {
-      if (!src.includes(from)) {
-        throw new Error(`細工が当たらない（${rel}）: ${from}`);
-      }
-      src = src.split(from).join(to);
-      hits.set(rel, (hits.get(rel) ?? 0) + 1);
-    }
+    const list = patches[rel] ?? [];
+    const code = codeOf(file, rel, list);
+    if (list.length) hits.set(rel, list.length);
     const mod = {exports: {}};
     loaded.set(rel, mod.exports);
     const req = (id) => {
@@ -332,9 +380,7 @@ export function load(name, {holder, patches = {}, stubs = {}} = {}) {
       if (stubs[id]) return stubs[id];
       return nodeRequire(id);
     };
-    new Function("require", "exports", "module", "__filename", "__dirname", src)(
-      req, mod.exports, mod, file, dirname(file),
-    );
+    code(req, mod.exports, mod, file, dirname(file));
     loaded.set(rel, mod.exports);
     return mod.exports;
   };
@@ -471,7 +517,7 @@ export function caller(http, clock) {
         return res;
       },
       json: (b) => {
-        out.body = structuredClone(b);
+        out.body = copy(b);
       },
     };
     out.handled = await http.handleGame({method, path, auth, body}, res, deps);

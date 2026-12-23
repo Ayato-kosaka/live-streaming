@@ -39,7 +39,7 @@
  * 0＝通った / 1＝見つかった / 2＝数えるものが無い
  */
 
-import {execFileSync, spawnSync} from "node:child_process";
+import {execFile, execFileSync} from "node:child_process";
 import {cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync}
   from "node:fs";
 import {tmpdir} from "node:os";
@@ -1530,32 +1530,50 @@ if (CONTROL) {
     return box;
   };
 
+  /**
+   * 写しを1つ作って、この自己テスト（対照を回さない形）をその写しで回す。
+   * @param {string|null} broken 壊した `fundDesk.js`。null ならそのまま
+   * @return {Promise<{status: number|string, stdout: string}>} 終了コードと出た字
+   */
+  const runCopy = (broken) => {
+    const box = copyLib(broken);
+    return new Promise((done) => {
+      execFile(process.execPath, [fileURLToPath(import.meta.url)], {
+        env: {...process.env, FUND_LIB_DIR: box},
+        encoding: "utf8",
+        maxBuffer: 64 * 1024 * 1024,
+      }, (err, stdout) => {
+        rmSync(box, {recursive: true, force: true});
+        done({status: err ? (err.code ?? err.signal) : 0, stdout});
+      });
+    });
+  };
+
   /* **まず「壊していない写し」が緑であること。** 写しを作る途中で壊れても
      終了コードは同じなので、ここを見ないと対照にならない（#99） */
   {
-    const box = copyLib(null);
-    const run = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], {
-      env: {...process.env, FUND_LIB_DIR: box},
-      encoding: "utf8",
-    });
-    rmSync(box, {recursive: true, force: true});
+    const run = await runCopy(null);
     check("壊していない写しは緑のまま", run.status === 0,
       `終了コード ${run.status} / ${(run.stdout ?? "").slice(-200)}`);
   }
 
-  for (const [what, from, to, want] of BREAKS) {
+  /* 写しも子も1本ずつ別なので、4本ずつ並べる（空いた列が次を取る。答えは名指しの順に見る） */
+  const runs = new Map();
+  const queue = BREAKS.filter(([, from]) => src.includes(from));
+  await Promise.all(Array.from({length: 4}, async () => {
+    for (let b = queue.shift(); b; b = queue.shift()) {
+      runs.set(b, await runCopy(src.replace(b[1], b[2])));
+    }
+  }));
+  for (const b of BREAKS) {
+    const [what, from, , want] = b;
     if (!src.includes(from)) {
       // **壊す字が当たらない＝何も測っていない。** 緑で通さない
       check(`${what}: 壊す字が当たる`, false,
         `lib/fundDesk.js に「${from}」が無い`);
       continue;
     }
-    const box = copyLib(src.replace(from, to));
-    const run = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], {
-      env: {...process.env, FUND_LIB_DIR: box},
-      encoding: "utf8",
-    });
-    rmSync(box, {recursive: true, force: true});
+    const run = runs.get(b);
     const hit = (run.stdout ?? "").includes(`NG   ${want}`);
     check(`${what}: 「${want}」が赤くなる`, run.status === 1 && hit,
       `終了コード ${run.status} / その行が赤い: ${hit}`);
