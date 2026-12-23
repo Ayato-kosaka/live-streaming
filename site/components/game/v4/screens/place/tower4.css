@@ -109,6 +109,8 @@
 .tw4-frame i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 4px 4px; border-bottom-left-radius: 8px; }
 .tw4-frame i:nth-child(4) { right: 0; bottom: 0; border-width: 0 4px 4px 0; border-bottom-right-radius: 8px; }
 .tw4-frame.is-ghost { z-index: 3; animation: tw4-ghost 0.7s ease-out both; }
+/* 答えを待つあいだは、止めた枠を残す（答えが来てから薄れる）。前は0.7秒で消え、遅い回線では枠が1つも無い景色になった */
+.tw4-frame.is-ghost.is-held { animation: none; }
 .tw4-frame.is-ghost i { border-color: var(--gold, #ffcf4d); }
 .tw4-frame.is-ghost::after { display: none; }
 @keyframes tw4-ghost { from { opacity: 1; } to { opacity: 0; } }

@@ -262,7 +262,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
           </div>
         ) : null}
         {snap ? (
-          <div key={`g${snap.n}`} className="tw4-frame is-ghost" style={frameStyle(snap.x, snap.y)} aria-hidden="true">
+          <div key={`g${snap.n}`} className={snap.star === undefined ? "tw4-frame is-ghost is-held" : "tw4-frame is-ghost"} style={frameStyle(snap.x, snap.y)} aria-hidden="true">
             <i />
             <i />
             <i />

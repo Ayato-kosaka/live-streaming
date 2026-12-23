@@ -6,7 +6,7 @@
  *
  * 足: order（答えの新旧）・rest（休む）・clock（島の時計）・back（戻るの段）・press（指とマウスの押し方）・again（送り直す断り）・
  *     talk（案内役の3人が話せる）・hud（島の上のボタンは全部、2本目の指で押せる）・notice（読み終わるまで残す知らせ）・
- *     mem（思い出の板は、通信を待たずに閉じる）
+ *     mem（思い出の板は、通信を待たずに閉じる）・tower（塔は、答えが来るまで止めた枠を残す）
  *
  * 部品は TS をその場で tsc に通して動かす（写しを置かない）。`BREAK` なしで回すと、対照が狙った足だけを赤くすることも見る。
  */
@@ -33,9 +33,10 @@ const FILES = {
 /** 近景で歩いているあいだに出るボタンを持つ部品（字のまま読む） */
 const HUD = ["GameLive.tsx", "v4/Isle4.tsx", "v4/screens/Hud4.tsx", "v4/story/Layer4.tsx"];
 const SRC = Object.fromEntries(Object.entries(FILES).map(([k, p]) => [k, readFileSync(join(GAME, p), "utf8")]));
+for (const p of ["Tower4.tsx", "tower4.css"]) SRC[p] = readFileSync(join(GAME, "v4/screens/place", p), "utf8");
 SRC["keepers.ts"] = readFileSync(join(GAME, "keepers.ts"), "utf8");
 for (const p of HUD) SRC[p] = readFileSync(join(GAME, p), "utf8");
-const LEGS = ["order", "rest", "clock", "back", "press", "again", "talk", "hud", "notice", "mem"];
+const LEGS = ["order", "rest", "clock", "back", "press", "again", "talk", "hud", "notice", "mem", "tower"];
 const ts = createRequire(join(SITE, "package.json"))("typescript");
 
 /** [名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
@@ -54,6 +55,7 @@ const CONTROLS = [
   ["lookclick", "hud", "GameLive.tsx", '        className="gi-look"\n        {...lookPress}', '        className="gi-look"\n        onClick={() => setWant("far")}'],
   ["blink", "notice", "noticeMs.ts", "const PER_CHAR = 110;", "const PER_CHAR = 0;"],
   ["memwait", "mem", "v4/story/Layer4.tsx", 'if (shown?.kind === "memory") memRead(shown.st);', 'if (shown?.kind === "memory") void step(shown.st);'],
+  ["ghostfade", "tower", "tower4.css", ".tw4-frame.is-ghost.is-held { animation: none; }", ""],
 ];
 
 function compile(src) {
@@ -252,6 +254,9 @@ async function run(src) {
     {
       const l = src["v4/story/Layer4.tsx"];
       ok("mem", l.includes('if (shown?.kind === "memory") memRead(shown.st);') && l.includes('kindOf(st.step) === "memory" ? memRead(st)'), "思い出の「とじる」か戻るが、答えが来るまで閉じない");
+    }
+    {
+      ok("tower", /\.tw4-frame\.is-ghost\.is-held \{ animation: none; \}/.test(src["tower4.css"]) && src["Tower4.tsx"].includes('snap.star === undefined ? "tw4-frame is-ghost is-held"'), "答えを待つあいだに止めた枠が薄れて、枠が1つも無くなる");
     }
   } finally {
     c.done();
