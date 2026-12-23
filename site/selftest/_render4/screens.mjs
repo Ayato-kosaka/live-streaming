@@ -7,7 +7,7 @@
  * - `el(R, S)`: 部品の描き方。`S` はその人の画面の受け手（`me`・`send`・`notice` ほか。`stage()`）
  * - `all`: 1つの部品で中身が何通りも在るもの（会話・思い出）。中身の名前の一覧を返し、`el` の3つ目に渡る
  * - `none`: 単独では描けない・字も押す所も無いもの。理由を書く（ブラウザの側が見る）
- * - `look`: ブラウザでの開き方（`v4look.mjs`）。`state` は状態の名前、`do` は `game_tour.mjs` の手順と同じ言葉
+ * - `look`: ブラウザでの開き方（`v4look.mjs`）。`pick` は選ぶ品が並ぶ画面（札の名前か true）。`state` は状態の名前、`do` は `game_tour.mjs` の手順と同じ言葉
  * - `tabbed`: いちばん上の札は、札ごとに行が在る（押して替えない）
  * - `redo`: 作り替えの途中の画面（理由）。漏れの控えを作り替えのたびに直させないため、当たりは数えない。投げないことだけは見る
  */
@@ -26,28 +26,28 @@ const HOBBY = ["travel", "cook", "gourmet", "photo", "pet"];
 
 const place = (id, file, name, more = {}) => ({
   id, is: [`board:${id}`, "stage:full"], file: `${V}screens/place/${file}.tsx`, name, facility: true,
-  el: (C, S) => h(C.default, { ...S.place(), ...more.props?.(S) }), look: { state: "life", do: [["board", id]] }, ...more,
+  el: (C, S) => h(C.default, { ...S.place(), ...more.props?.(S) }), look: { state: "life", do: [["board", id]], ...(more.pick ? { pick: more.pick } : {}) }, ...more,
 });
 const steps = (R, kind) => Object.entries(R.script.STEPS).filter(([, s]) => s.kind === kind).map(([k]) => k);
 const step = (id, name, el) => ({ id: `step-${id}`, is: ["stage:step"], file: `${V}story/Steps.tsx`, person: false, all: (R) => steps(R, id), el: (C, S, k, R) => h(C[name], { s: R.script.STEPS[k], busy: false, onDone: no, ...el }) });
 
 export const SCREENS = [
-  place("store", "Store4", "売店"),
-  place("market", "MarketPlace4", "市場"),
+  place("store", "Store4", "売店", { pick: true }),
+  place("market", "MarketPlace4", "市場", { pick: "売りに出す" }),
   place("recipe", "RecipeShop4", "レシピ屋"),
-  place("travel", "Station4", "乗り場", { props: () => ({ depart: () => ({ answer: async () => {}, land: no }) }) }),
-  place("pet", "PetHouse4", "ペットの家"),
+  place("travel", "Station4", "乗り場", { pick: true, props: () => ({ depart: () => ({ answer: async () => {}, land: no }) }) }),
+  place("pet", "PetHouse4", "ペットの家", { pick: true }),
   place("cook", "Kitchen4", "宿の台所", { redo: REDO }),
   place("gourmet", "Eatery4", "料理通り", { redo: REDO, props: () => ({ street: null }) }),
   place("photo", "Tower4", "展望の塔", { redo: REDO }),
-  place("studio", "EditRoom4", "ショート編集所", { is: ["sheet:studio", "stage:full"], look: { state: "life", do: [["near", "seedShed"], ["press", "ショート編集所"]] } }),
+  place("studio", "EditRoom4", "ショート編集所", { is: ["sheet:studio", "stage:full"], look: { state: "life", do: [["near", "seedShed"], ["press", "ショート編集所"]], pick: true } }),
   ...HOBBY.flatMap((id) => ["mastery", "book", id === "pet" ? "care" : "quest"].map((tab) => ({
     id: `hobby-${id}-${tab}`, is: [`board:hobby:${id}`, `board:hobby:${id}:${tab}`, "stage:full"], file: `${V}screens/hobby/Hobby4.tsx`, name: `${id} の ${tab}`, tabbed: true,
     el: (C, S) => h(C.default, { view: S.me, id, tab, busy: false, send: S.send, api: S.api, close: S.open, open: S.open }), look: { state: "life", do: [["board", `hobby:${id}:${tab}`]] },
   }))),
   { id: "level", is: ["board:level", "stage:full"], file: `${V}screens/Level4.tsx`, name: "島民レベル", el: (C, S) => h(C.default, { view: S.me, at: null, onBack: S.open, onNow: S.open, opened: S.send, choose: (hobby) => S.send({ type: "choose", hobby }) }), look: { state: "life", do: [["board", "level"]] } },
   { id: "daily", is: ["board:daily", "stage:full"], file: `${V}screens/Daily4.tsx`, name: "デイリー依頼", el: (C, S) => h(C.default, { view: S.me, onBack: S.open, opened: S.send, onRoute: S.route }), look: { state: "life", do: [["board", "daily"]] } },
-  { id: "bag", is: ["board:bag", "stage:world"], file: `${V}screens/Bag4.tsx`, name: "持ち物", el: (C, S) => h(C.default, { view: S.me, jewels: 3, busy: false, onClose: S.open, send: S.send, onHold: S.open, onRoute: S.route, tab: null }), look: { state: "life", do: [["board", "bag"]] } },
+  { id: "bag", is: ["board:bag", "stage:world"], file: `${V}screens/Bag4.tsx`, name: "持ち物", el: (C, S) => h(C.default, { view: S.me, jewels: 3, busy: false, onClose: S.open, send: S.send, onHold: S.open, onRoute: S.route, tab: null }), look: { state: "life", do: [["board", "bag"]], pick: true } },
   { id: "route", is: ["board:route", "stage:world"], file: `${V}screens/Route4.tsx`, name: "行き方", el: (C, S) => h(C.default, { view: S.me, onClose: S.open, onGo: S.route }), look: { state: "life", do: [["board", "route"]] } },
   { id: "album", is: ["board:album", "stage:world"], file: `${V}story/Album4.tsx`, name: "アルバム", el: (C, S) => h(C.default, { view: S.me }), look: { state: "after7", do: [["board", "album"]] } },
   { id: "wear", is: ["board:wear", "stage:world"], file: "site/components/wardrobe/WearPanel.tsx", name: "着せ替え", el: (C, S) => h(C.default, { who: "in", view: S.me, game: "ok", act: S.send, shelf: null, onClose: S.open, signIn: false, self: null }), look: { state: "life", do: [["board", "wear"]] } },
@@ -55,7 +55,7 @@ export const SCREENS = [
   { id: "hud", is: [], file: `${V}screens/Hud4.tsx`, name: "島の上の帯", el: (C, S) => h(C.default, { view: S.me, hidden: false, near: true, dot: false, menuOpen: false, onButton: S.open, onStamina: S.open }), look: { state: "life", do: [] } },
   { id: "signin", is: ["sheet:signin", "stage:sheet"], name: "ログインの1行", none: "島の画面（Isle4.tsx）の中に直に書いてあり、部品として呼べない", look: { state: "guest", do: [["near", "kitchen"], ["press", "台所"]] } },
   { id: "landmark", is: ["sheet:landmark", "stage:sheet"], file: `${G}IslandSheet.tsx`, name: "名所の板", person: false, all: (R) => R.plots, el: (C, S, id) => h(C.LandmarkSheet, { id, close: no, leave: no }) },
-  { id: "talk", is: ["stage:talk"], file: `${V}story/Talk.tsx`, name: "物語の会話", person: false, all: (R) => steps(R, "talk"), el: (C, S, k, R) => R.script.STEPS[k].lines.map((line, i) => h(C.TalkPage, { key: i, line, busy: false, onNext: no, onSkip: no })), look: { state: "new", do: [["peek", "npc:takashi"], ["press", "話す"]] } },
+  { id: "talk", is: ["stage:talk"], file: `${V}story/Talk.tsx`, name: "物語の会話", person: false, all: (R) => steps(R, "talk"), el: (C, S, k, R) => R.script.STEPS[k].lines.map((line, i) => h(C.TalkPage, { key: i, line, busy: false, onNext: no, onSkip: no })), look: { state: "life", do: [["peek", "npc:takashi"], ["press", "話す"]] } },
   { id: "chat", is: ["stage:chat"], file: `${G}Talk.tsx`, name: "住人との立ち話", person: false, el: (C) => h(C.default, { t: { icon: "npc-takashi", name: "タカシおじさん", lines: ["やあ"], i: 0 }, onNext: no, onClose: no }) },
   step("tap", "TapStep"),
   step("quiz", "Quiz3", { choices: ["あ", "い", "う"], wrong: true, onPick: no }),
