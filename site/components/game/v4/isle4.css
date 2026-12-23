@@ -101,7 +101,8 @@
 @property --route-safe-left { syntax: "<length>"; inherits: true; initial-value: 34px; }
 @media (max-width: 639.98px) {
   .gi-frame[data-v4] {
-    --route-safe-top: calc(var(--h4-st-top) + var(--h4-st-h) + 28px + env(safe-area-inset-top, 0px));
+    /* スタミナの札の、いま居る所の下（帯が背を伸ばすと札も下がる。上の決まりと同じ式） */
+    --route-safe-top: calc(max(var(--h4-st-top) + env(safe-area-inset-top, 0px), var(--st4-band-low, 0px) + 6px) + var(--h4-st-h) + 34px);
     --route-safe-right: calc(var(--h4-zoom-w) + 24px + env(safe-area-inset-right, 0px));
     --route-safe-bottom: calc(var(--gi-low) + 152px);
     --route-safe-left: calc(var(--h4-st-left) + 18px + env(safe-area-inset-left, 0px));

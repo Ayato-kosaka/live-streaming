@@ -83,7 +83,16 @@ export default function Album4({ view, onClose }: { view: View4; onClose: () => 
           </section>
         ))
       ) : (
-        <p className="st4-al-zero">物語を進めると、あやとの旅の写真が<br />ここに増えていきます。</p>
+        <div className="st4-al-zero">
+          <ul className="st4-al-grid" aria-hidden="true">
+            {[0, 1, 2, 3].map((i) => (
+              <li key={i}>
+                <span className="st4-al-none" />
+              </li>
+            ))}
+          </ul>
+          <p>物語を進めると、あやとの旅の写真が<br />ここに増えていきます。</p>
+        </div>
       )}
     </WorldPanel4>
   );

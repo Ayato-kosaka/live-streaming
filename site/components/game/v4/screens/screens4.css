@@ -274,6 +274,8 @@
 /* ---------------------------------------------------------------- 共通 */
 
 .u4-panel.is-tall .u5-empty { margin-top: 28svh; }
+.u5-empty > img { display: block; margin: 0 auto 6px; }
+.u5-empty > p { margin: 0 0 14px; }
 .u5-empty { margin: 24px 8px; color: var(--u4-ink); font-size: 17px; font-weight: 800; text-align: center; }
 
 /* ---------------------------------------------------------------- 島民レベル（`Level4.tsx`） */

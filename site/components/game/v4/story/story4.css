@@ -257,6 +257,10 @@
   margin: 0 0 8px;
   font-weight: 700;
 }
+/* 閉じると、いちばんの操作を1段に並べる（右がいちばんの操作。会話の板と同じ背に収める） */
+.st4-do { display: flex; align-items: stretch; gap: 10px; margin-top: 10px; }
+.st4-do > .is-sub { flex: none; }
+.st4-do > .is-gold { flex: 1; min-width: 0; justify-content: center; white-space: normal; line-height: 1.25; }
 .st4-tapbtn {
   gap: 10px;
   min-width: 160px;

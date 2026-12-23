@@ -188,6 +188,8 @@ const FOLK_MAKE_ROOM = 0.6;
 const FOLK_RESUME = 0.4;
 /** 話し始めに、主人公の体1つ分の内から横へよける一歩の速さ（単位/秒。`BODY_GAP` ぶんを 0.4 秒ほどで） */
 const FOLK_ASIDE_SPEED = 120;
+/** 会話のあいだ、話す2人のまわりに空ける距離（体1つ半） */
+const TALK_ROOM = 96;
 /** 橋の絵を手前の欄干で2枚に分ける高さ（単位）。渡る人を、橋板の上・手前の欄干のうしろに描くため */
 const BRIDGE_RAIL = 16;
 /** ペット屋の札（決定の記録 0061） */
@@ -5290,7 +5292,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
               ny = near.y + (Math.sin(a3) * (near.gap + 12)) / 1.4;
             }
           }
-          const ok = free || roomy(nx, ny, me.x, me.y);
+          const ok = (free || roomy(nx, ny, me.x, me.y)) && (!talkF || footDist(nx, ny, talkF.x, talkF.y) >= TALK_ROOM);
           /* 的の住人も、主人公の体1つ分の内は行き先にしない。だれも車道は行き先にしない（受入の審査 2026-12-16） */
           const room = footDist(nx, ny, me.x, me.y) >= BODY_GAP && !onCarriage(def, nx, ny);
           if (ok && room && walkable(nx, ny) && obstacles.every((o) => Math.hypot(nx - o.x, (ny - o.y) * 2) > o.r + 10)) {
@@ -5326,7 +5328,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         f.wait = 1.5 + r() * 3.5;
         continue;
       }
-      const step = Math.min(d, 50 * dt);
+      const step = Math.min(d, (talkF ? FOLK_ASIDE_SPEED : 50) * dt);
       f.x += (dx / d) * step;
       f.y += (dy / d) * step;
       f.t += dt;
@@ -5499,6 +5501,29 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     /* 話しているあいだ隠さなかった同じ人の住人を、話し終わったら隠す */
     showFolk();
   }
+  /** 話し始めた2人のそばの住人を、外へ歩かせる（通りがかりの住人が、話す相手の顔に重なった。記録 #425） */
+  function clearTalk(f: FolkV) {
+    for (const o of folk) {
+      if (o === f || o.keeper || o.hold || !o.box.visible) continue;
+      const away = (x: number, y: number) => Math.min(footDist(x, y, me.x, me.y), footDist(x, y, f.x, f.y));
+      if (away(o.x, o.y) >= TALK_ROOM) continue;
+      let best: { x: number; y: number; d: number } | null = null;
+      for (const r of [TALK_ROOM + 12, TALK_ROOM + 60]) {
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2;
+          const x = o.x + Math.cos(a) * r;
+          const y = o.y + (Math.sin(a) * r) / 1.4;
+          const d = Math.hypot(x - o.x, y - o.y);
+          if ((!best || d < best.d) && away(x, y) >= TALK_ROOM && roomy(x, y, me.x, me.y) && walkable(x, y) && clearOf(x, y, 8) && !onCarriage(def, x, y)) best = { x, y, d };
+        }
+        if (best) break;
+      }
+      if (!best) continue;
+      o.tx = best.x;
+      o.ty = best.y;
+      o.wait = 0;
+    }
+  }
   function talk(icon: string | null) {
     if (poster) return;
     if (icon === null) {
@@ -5511,6 +5536,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (talkF && talkF !== f) talkEnd();
     stopInput();
     talkF = f;
+    clearTalk(f);
     f.talk = true;
     f.hold = false;
     /*

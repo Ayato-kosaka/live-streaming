@@ -1088,11 +1088,8 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
   onFollow: (id: string) => void;
   hint: (st: StepNow) => string | null;
 }) {
-  const close = (
-    <div className="lv4-row st4-end">
-      <button type="button" className="lv4-btn is-sub" onClick={onClose}>{ISLE_WORDS.close}</button>
-    </div>
-  );
+  const shut = <button type="button" className="lv4-btn is-sub" onClick={onClose}>{ISLE_WORDS.close}</button>;
+  const close = <div className="lv4-row st4-end">{shut}</div>;
   switch (p.kind) {
     case "moment":
       return null;
@@ -1190,8 +1187,7 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
       let body: ReactNode = null;
       switch (s.kind) {
         case "tap":
-          body = <TapStep key={st.step} s={s} busy={busy} onDone={done} />;
-          break;
+          return <TapStep key={st.step} s={s} busy={busy} onDone={done} close={shut} />;
         case "quiz":
           body = <Quiz3 s={s} choices={st.choices ?? []} busy={busy} wrong={wrong} onPick={(pick) => onStep(st, pick)} />;
           break;
@@ -1200,14 +1196,17 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
           break;
         case "own":
         case "reward":
-          body = (
+          /* 押す所は1段に並べる（板が高くなると、受け取っている2人の顔が隠れる。記録 #425） */
+          return (
             <>
               {s.lead ? <Say line={s.lead} /> : null}
               {s.kind === "own" && hint(st) ? <p className="st4-need">{hint(st)}</p> : null}
-              <button type="button" className="lv4-btn is-gold st4-go" disabled={busy} onClick={done}>{s.act}</button>
+              <div className="st4-do">
+                {shut}
+                <button type="button" className="lv4-btn is-gold st4-go" disabled={busy} onClick={done}><Ph4 t={s.act} /></button>
+              </div>
             </>
           );
-          break;
         default:
           body = null;
       }

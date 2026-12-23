@@ -308,6 +308,9 @@
 }
 .st4-al-wait { display: grid; gap: 16px; justify-items: center; align-content: center; min-height: 220px; font-size: 16px; font-weight: 800; text-align: center; }
 .st4-al-wait p { margin: 0; }
+.st4-al-zero > ul { max-width: 360px; margin: 0 auto 18px; grid-template-columns: 1fr 1fr; }
+.st4-al-zero li:nth-child(odd) { transform: rotate(-1.4deg); }
+.st4-al-zero li:nth-child(even) { transform: rotate(1.2deg); }
 .st4-al-zero { margin: 24px 0; text-align: center; font-size: 16px; line-height: 1.7; }
 /* 1枚を大きく */
 .st4-al-one { display: grid; gap: 12px; max-width: 460px; margin: 0 auto; }

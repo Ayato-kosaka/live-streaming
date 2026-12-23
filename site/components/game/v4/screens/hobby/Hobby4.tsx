@@ -306,7 +306,9 @@ function Quest({ h, v, veiled = 0 }: { h: Hobby4; v: HobbyView4; veiled?: number
         </section>
       ) : (
         <div className="hb5-qall">
+          <img src={art} alt="" draggable={false} />
           <Done4 label="ぜんぶそろいました" />
+          <p>{q.unit === "か所" ? "島のどこかで会いに行ってみよう" : "島のみんなで、ここまで大きくしました"}</p>
         </div>
       )}
     </div>
@@ -346,8 +348,8 @@ function Care({ v }: { v: HobbyView4 }) {
                   <Meter4 n={x.full.v} need={x.full.max} label="おなか" />
                 </div>
                 <div className="hb5-pet-row">
-                  <span>げんき</span>
-                  <Meter4 n={x.energy.v} need={x.energy.max} label="げんき" />
+                  <span>元気</span>
+                  <Meter4 n={x.energy.v} need={x.energy.max} label="元気" />
                 </div>
                 <ul className="hb5-tricks" aria-label="覚えた芸">
                   {x.tricks.learned.map((t) => (
@@ -356,7 +358,7 @@ function Care({ v }: { v: HobbyView4 }) {
                 </ul>
                 {x.tricks.next ? (
                   <div className="hb5-pet-row is-wide">
-                    <span>次に覚える芸「{trick(x.tricks.next.id)}」</span>
+                    <span>つぎに覚える芸「{trick(x.tricks.next.id)}」</span>
                     <Meter4 n={x.tricks.next.n} need={x.tricks.next.need} label="芸の練習" />
                   </div>
                 ) : null}

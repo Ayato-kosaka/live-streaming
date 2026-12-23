@@ -41,6 +41,8 @@
 .hb5-lv b { font-size: 44px; line-height: 1; }
 .hb5-lvstate { display: grid; gap: 6px; min-height: 56px; align-content: center; justify-items: start; }
 .hb5-lvstate .u4-meter { width: 100%; }
+/* いちばん上の札は、中身の幅で（PC は列いっぱいに伸びていた） */
+.hb5-lvstate > .u4-done { justify-self: center; }
 .hb5-state-h { color: var(--u4-head); font-size: 13px; font-weight: 900; }
 /* まだ始めていない趣味（Lv0）: 始め方の1行（VU-24） */
 .hb5-start { display: grid; gap: 2px; margin: 0; }
@@ -259,7 +261,9 @@
 .hb5-qmeter { padding: 0 4px; }
 .hb5-qmeter .u4-meter { width: 100%; }
 .hb5-qwait { margin: 0; color: var(--u4-ink); font-size: 15px; font-weight: 700; }
-.hb5-qall { display: flex; justify-content: center; margin: 24px 0 0; }
+.hb5-qall { display: grid; justify-items: center; gap: 12px; margin: 20px 0 0; text-align: center; }
+.hb5-qall > img { width: min(60%, 220px); height: 150px; object-fit: contain; }
+.hb5-qall > p { margin: 0; font-size: 16px; font-weight: 800; }
 
 /* ---------------------------------------------------------------- お世話（ペット） */
 

@@ -37,6 +37,9 @@ const TABS: readonly { id: Tab; label: string }[] = [
   { id: "tool", label: "道具" },
 ];
 /** 空のときの1行（次にすること） */
+/** 空の札から行ける所（行き先の表の id。「道を出す」で道を引く） */
+const TO: Partial<Record<Tab, string>> = { all: "gather", food: "gather", dish: "kitchen", media: "diner", rare: "busstop", tool: "store" };
+const TO_WORD = "道を出す";
 const EMPTY: Record<Tab, string> = {
   all: "島で食材を拾ってみよう",
   food: "島で食材を拾ってみよう",
@@ -176,7 +179,15 @@ export default function Bag4({
               ))}
             </ul>
           ) : (
-            <p className="u5-empty">{EMPTY[tab]}</p>
+            <div className="u5-empty">
+              <img src="/tip/satchel.webp" alt="" width={96} height={96} draggable={false} />
+              <p>{EMPTY[tab]}</p>
+              {TO[tab] && onRoute ? (
+                <button type="button" className="u4-btn" data-route={TO[tab]} onClick={() => onRoute(TO[tab]!)}>
+                  {TO_WORD}
+                </button>
+              ) : null}
+            </div>
           )}
         </div>
       )}

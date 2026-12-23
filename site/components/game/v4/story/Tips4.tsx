@@ -118,7 +118,9 @@ export default function Tips4({ view, mode, board, send, talking = false, quiet 
   }, [shown, can]);
 
   if (shown === null || !can) return null;
-  const text = TIPS[shown];
+  /* 誰のことかを言う（何匹も暮らしていると、どの子か分からない） */
+  const who = shown === "petHungry" ? (view as TipView | null)?.pet?.pets?.find((p) => p.full?.room === true)?.name : null;
+  const text = who ? TIPS[shown].replace(/^おなか/, `${who}、おなか`) : TIPS[shown];
   if (!text) return null;
   const node = (
     <div

@@ -122,6 +122,8 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
     const all = (row?.ladder ?? []).flatMap((x) => x.gains).filter((g) => g.kind === GAIN_OF[s.kind]) as { where?: string }[];
     return !all.length || all.some((g) => !g.where || g.where === "wait" || g.where === "later");
   };
+  /** どの棚も、全部買った */
+  const full = shelves.length > 0 && shelves.every((s) => !rows[s.kind].length && !willCome(s));
   /** 追う物語にして島に戻る（左上の札がその物語の次にすることを出す。VU-66） */
   const toStory = (story: string) => {
     writeFollow(story);
@@ -196,7 +198,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
           </span>
           {gotRow.line ? (
             <span>
-              <Phrases4 parts={["つぎは", `「${gotRow.line}」`]} />
+              <Phrases4 parts={["この物語は", `「${gotRow.line}」から`]} />
             </span>
           ) : null}
           {gotRow.hint ? <span className="pl4-bought-hint">{gotRow.hint}</span> : null}
@@ -225,7 +227,22 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
               <Bought4 rows={ready} label="受け取った料理" />
             </section>
           ) : null}
-          {shelves.map((s) => (
+          {/* 全部買った人には、棚ごとに同じ字を並べず、1つにまとめて祝い、使える所への道を出す */}
+          {full ? (
+            <div className="pl4-full">
+              <img src="/tip/pipo-cheer.webp" alt="" width={104} height={104} draggable={false} />
+              <b>レシピ屋の品を、ぜんぶ買ったよ！</b>
+              <p>
+                <Phrases4 parts={["宿の台所で、", "作ってみよう"]} />
+              </p>
+              {onRoute ? (
+                <button type="button" className="u4-btn" data-route="kitchen" onClick={() => onRoute("kitchen")}>
+                  台所への道を出す
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+          {(full ? [] : shelves).map((s) => (
           <div key={s.kind} className="pl4-shelf" data-shelf={s.kind}>
             <h3 className="pl4-h">{s.title}</h3>
             {rows[s.kind].length ? (

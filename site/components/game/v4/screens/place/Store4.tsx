@@ -66,13 +66,16 @@ const TABS: readonly { id: Tab; label: string }[] = [
 export default function Store4({ view, busy, send, api, notice, onBack }: PlaceProps4) {
   const shop = (view as View4 & { shop?: Shop4 }).shop;
   const act0 = useAct4(send, notice);
+  /** この画面を開いてから売ったか（売り切った人に「まだ持っていないよ」と言わない） */
+  const [sold, setSold] = useState(false);
   /* 売った・使ったは知らせで返す（買った品は島の画面の返事が「品 +1」で返す） */
   const act = async (body: Body4) => {
     const r = await act0(body);
     if (!r.ok) return r;
-    const sold = r.got?.sold as { coins: number } | undefined;
+    const paid = r.got?.sold as { coins: number } | undefined;
     const used = r.got?.used as { app: string } | undefined;
-    if (sold) notice({ text: `コイン +${sold.coins.toLocaleString("ja-JP")}`, art: "/game/ui/coin.webp" });
+    if (paid) setSold(true);
+    if (paid) notice({ text: `コイン +${paid.coins.toLocaleString("ja-JP")}`, art: "/game/ui/coin.webp" });
     if (used) notice({ text: `${appBySlug(used.app)?.name ?? "アプリ"}を使った`, art: appBySlug(used.app)?.logo ?? null, tone: "done" });
     return r;
   };
@@ -274,7 +277,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
           </ul>
         </>
       ) : (
-        <p className="pl4-empty">売れる物は、まだ持っていないよ。島で食材を拾ってみよう</p>
+        <p className="pl4-empty">{sold ? "ぜんぶ売れたよ。また拾ったら持ってきてね" : "売れる物は、まだ持っていないよ。島で食材を拾ってみよう"}</p>
       )}
     </PlaceScreen4>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LateArt from "@/components/guidebook/LateArt";
 import Icon from "@/components/ui/Icon";
 import Days from "@/components/atlas/Days";
 import Walked from "@/components/atlas/Walked";
@@ -43,10 +44,12 @@ export default function Meishi() {
 
   return (
     <div className="mei">
+      {/* 顔の絵は、近づいてから読む（`loading="lazy"` だけでは、Chrome が最初の1画面と一緒に読む） */}
+      <LateArt />
       <div className="mei-top">
         {/* 写真は「誰かが紙に貼ったもの」として置く（`docs/island-world.md` 6.2-3）。
             縁を付けてわずかに傾ける。裸で置かない。 */}
-        <span className="mei-face">
+        <span className="mei-face" data-gb-late="">
           {/* 出すのは 300px の枠。元は 1080px の jpg（72.7KB）で、
               **表示の 3.6倍**を運ばせていた。760px の webp（43.1KB）に
               落としてある（dpr2 で 2.5倍、dpr3 でも 2.5倍ぶんは残る）。

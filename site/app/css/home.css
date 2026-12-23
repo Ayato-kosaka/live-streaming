@@ -204,6 +204,9 @@
   box-shadow: 0 4px 10px -4px rgba(70, 96, 74, 0.4);
   rotate: -1.4deg;
 }
+.mei-face[data-gb-late] { width: 300px; aspect-ratio: 300 / 169; max-width: 100%; box-sizing: content-box; }
+.mei-face[data-gb-late] > img { display: none; }
+@media (scripting: none) { .mei-face[data-gb-late] > img { display: block; } }
 .mei-face img {
   display: block;
   width: 100%;

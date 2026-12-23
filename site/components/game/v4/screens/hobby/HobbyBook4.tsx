@@ -262,12 +262,13 @@ function Dark({ art, name, way, photo }: { art: string; name: string; way: Way4 
 }
 
 /** 格子の1マス（載ったもの・持っているレシピ。押すと詳しい板） */
-function Cell({ h, it, onPick }: { h: Hobby4; it: Item4; onPick: (it: BookItem4) => void }) {
+function Cell({ h, it, onPick, bare = false }: { h: Hobby4; it: Item4; onPick: (it: BookItem4) => void; bare?: boolean }) {
   const name = nameOf(it);
   return (
     <li className={it.art ? "hb5-cell is-photo" : it.own ? "hb5-cell is-own" : "hb5-cell"} data-own={it.own ? "" : undefined}>
       <ItemCell4 art={picOf(h, it)} name={name} n={it.n ?? 0} star={it.best ?? 0} onClick={() => onPick(it)} />
-      <span className="hb5-cell-name">{brName4(name)}</span>
+      {/* 見出しに名前がある並び（ペット）では、絵の下で繰り返さない */}
+      {bare ? null : <span className="hb5-cell-name">{brName4(name)}</span>}
     </li>
   );
 }
@@ -437,7 +438,7 @@ export default function HobbyBook4({
                   <div className="hb5-petrow">
                     <ul className="u4-grid hb5-grid is-one">
                       {g.key ? (
-                        <Cell h={h} it={{ ...g, items: g.items }} onPick={(it) => show(it, null)} />
+                        <Cell h={h} it={{ ...g, items: g.items }} onPick={(it) => show(it, null)} bare />
                       ) : (
                         <li className="hb5-cell">
                           <span className={face?.art ? "u4-cell is-dark" : "u4-cell is-unknown"} aria-hidden="true">
