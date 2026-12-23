@@ -365,4 +365,13 @@ EXCUSES: dict[str, str] = {
     "tools/sprites/dexspot.mjs":
         "図鑑の札の「今日いるところ」を1枚ずつ開いて見る。`dexdays.mjs` と同じく"
         "本番の口が要る（2026-09-19）",
+    "tools/game/sound/measure.mjs":
+        "島の音の波形を測って表に出す道具。測る所（`checkAll`）は `site/selftest/gamev4_sound_selftest.mjs` が"
+        "読み込んで毎 PR で回しているので、表を出す入口だけを断る（2026-12-22。3秒）",
+    "tools/game/sound/listen.mjs":
+        "節と曲の案を、オーナーが聴き比べるための音声に書き出す道具。`ffmpeg` が要り、島に流していない曲を測る。"
+        "譜面と、節1つの鳴り方は `gamev4_sound_selftest.mjs` が毎 PR で見ている。**案を直したときに手で回す**（2026-12-22。50秒）",
+    "tools/game/sound/mixdown.mjs":
+        "撮った動画に、島が残した記録から同じ音を重ねる道具。動画と記録が要る。重ねる所とずれの数え方は"
+        "`gamev4_sound_selftest.mjs` が毎 PR で見ている（2026-12-22）",
 }
