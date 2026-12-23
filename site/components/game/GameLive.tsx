@@ -991,7 +991,7 @@ export default function GameLive({
       </div>
 
       {/* 島の連なり（ほかの島）へ。島の移動は全景だけ */}
-      <Link className="gi-atlas" href="/island" prefetch={false} aria-label={UI.atlas}>
+      <Link className="gi-atlas" href="/island" prefetch={false} aria-label={`${UI.atlasCap}（${UI.atlas}）`}>
         <span className="gi-atlas-btn">
           <AtlasArt />
         </span>

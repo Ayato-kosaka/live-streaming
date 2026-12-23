@@ -47,7 +47,7 @@
 /* まだ始めていない趣味（Lv0）: 始め方の1行（VU-24） */
 .hb5-start { display: grid; gap: 2px; margin: 0; }
 .hb5-start b { color: var(--u4-head); font-size: 15px; font-weight: 900; }
-.hb5-start span { color: rgba(91, 63, 21, 0.78); font-size: 13px; font-weight: 700; line-height: 1.45; }
+.hb5-start span { color: var(--u4-dim); font-size: 13px; font-weight: 700; line-height: 1.45; }
 
 .hb5-gains {
   display: grid;
@@ -93,7 +93,9 @@
 }
 .hb5-step.is-next { box-shadow: inset 0 0 0 3px var(--u4-main); }
 .hb5-step.is-later { background: transparent; }
-.hb5-step.is-later .hb5-chips { opacity: 0.6; }
+/* まだ先の段は、絵だけを薄くする。字ごと薄くすると、いちばん知りたい「何が増えるか」が読めない */
+.hb5-step.is-later .hb5-chips :is(img, .hb5-mark) { opacity: 0.6; }
+.hb5-step.is-later :is(.hb5-chip, .hb5-chip-where) { color: var(--u4-dim); }
 .hb5-step-lv { color: var(--u4-head); font-size: 13px; font-weight: 900; text-align: center; }
 .hb5-step-lv b { font-size: 20px; }
 .hb5-step-lv.is-span b { display: block; font-size: 16px; line-height: 1.2; white-space: nowrap; }
@@ -101,7 +103,7 @@
 .hb5-step-st .u4-done { font-size: 13px; }
 .hb5-next { padding: 4px 12px; border-radius: 999px; background: var(--u4-main); color: #fff; font-size: 14px; font-weight: 900; }
 .hb5-opened { color: var(--u4-main); font-size: 14px; font-weight: 900; }
-.hb5-later { color: var(--u4-ink); font-size: 13px; font-weight: 800; opacity: 0.7; }
+.hb5-later { color: var(--u4-dim); font-size: 13px; font-weight: 800; }
 .hb5-chips { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0; padding: 0; list-style: none; }
 .hb5-chip { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font-size: 13px; font-weight: 800; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
 /* 伸びる能力の図（能力ごとに違う形。色は役割の主の色） */
@@ -142,7 +144,7 @@
 .hb5-group-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 4px 8px; font-size: 16px; }
 .hb5-group-h b { color: var(--u4-ink); font-weight: 900; }
 .hb5-group-h span { color: var(--u4-head); font-size: 14px; font-weight: 900; }
-.hb5-group.is-shadow .hb5-group-h b { opacity: 0.7; }
+.hb5-group.is-shadow .hb5-group-h b { color: var(--u4-dim); }
 .hb5-group .u4-cell { background: #fff; }
 .hb5-petrow { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: start; gap: 10px; }
 .hb5-grid.is-one { grid-template-columns: 1fr; }
@@ -160,9 +162,9 @@
   font-weight: 800;
   box-shadow: inset 0 0 0 1.5px rgba(168, 97, 21, 0.22);
 }
-.hb5-tricks > li.is-shadow { background: transparent; opacity: 0.5; }
+.hb5-tricks > li.is-shadow { background: transparent; color: var(--u4-dim); }
 .hb5-tricks.is-big { justify-content: center; }
-.hb5-tricks-n { margin: 0; align-self: center; color: var(--u4-ink); font-size: 14px; font-weight: 800; opacity: 0.75; }
+.hb5-tricks-n { margin: 0; align-self: center; color: var(--u4-dim); font-size: 14px; font-weight: 800; }
 /* まだのもの: 名前の分かるものは淡い絵、分からないものは手に入れ方ごとの1枚（線の絵・残りの数・手に入れ方） */
 .u4-cell.is-dark { background: rgba(122, 90, 38, 0.07); box-shadow: inset 0 0 0 2px rgba(122, 90, 38, 0.14); cursor: default; }
 .u4-cell.is-dark > img { filter: grayscale(0.75) opacity(0.5); }
@@ -193,7 +195,7 @@
 .hb5-detail { display: grid; justify-items: center; gap: 8px; text-align: center; }
 .hb5-detail .bg5-big.is-photo { overflow: hidden; }
 .hb5-detail .bg5-big.is-photo > img { width: 200px; height: 200px; object-fit: cover; }
-.hb5-local { margin: -4px 0 0; color: var(--u4-ink); font-size: 14px; font-weight: 700; opacity: 0.75; }
+.hb5-local { margin: -4px 0 0; color: var(--u4-dim); font-size: 14px; font-weight: 700; }
 .hb5-stream {
   display: flex;
   align-items: center;
@@ -281,7 +283,7 @@
 .hb5-pet-art > img { max-width: 80px; max-height: 80px; object-fit: contain; }
 .hb5-pet-main { display: grid; flex: 1 1 auto; gap: 8px; min-width: 0; }
 .hb5-pet-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; font-size: 18px; }
-.hb5-bond { display: inline-flex; align-items: center; gap: 2px; color: var(--u4-alert); font-size: 16px; font-weight: 900; }
+.hb5-bond { display: inline-flex; align-items: center; gap: 2px; color: var(--u4-ink); font-size: 16px; font-weight: 900; }
 .hb5-pet-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 13px; font-weight: 900; color: var(--u4-head); }
 .hb5-pet-row .u4-meter { width: 100%; }
 .hb5-pet-row.is-wide { grid-template-columns: minmax(0, 1fr); gap: 4px; }

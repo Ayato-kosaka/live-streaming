@@ -184,7 +184,7 @@ export function TalkPage({ line, busy, onNext, onSkip, end }: {
       </div>
       {/* 本文の箱そのものが押せるもの（Enter・Space でも押せるよう、板の金のボタンとして数える）。押すのは送りだけなので、続けて
           押した指をいつでも読む（`data-quick4`。`ui/tap4.ts`） */}
-      <button type="button" className="st4-talk-text is-gold" data-quick4="" onClick={press} aria-label={full ? ISLE_WORDS.next : line.text}>
+      <button type="button" className="st4-talk-text is-gold" data-quick4="" onClick={press} aria-label={full ? `${line.text} ${ISLE_WORDS.next}` : line.text}>
         <span className="st4-talk-words">
           <Words line={line} upto={n} />
         </span>
